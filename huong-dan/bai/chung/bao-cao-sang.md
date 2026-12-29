@@ -13,6 +13,14 @@ tiep: doc-so-moi-sang, nhin-ca-cong-ty
 
 Báo cáo soạn từ 7:30 mỗi ngày làm việc của bạn, tối đa {{trung_tam/bao_sang_chon.py:SO_VIEC}} việc. Mỗi việc có tên dự án, một câu, một số tiền và một nút.
 
+:::hinh bs-viec Màn Báo cáo sáng của Chủ hệ thống
+cau | Việc cần quyết | Tên dự án ở trên, việc ở dưới. Có nhãn Chưa chốt thì số còn có thể đổi.
+tien | Số tiền | Việc này đang ảnh hưởng bao nhiêu tiền.
+mo | Nút của việc | Mở đúng màn để xem và xử lý.
+cach | [[Cách gửi]] | Chỉ Chủ hệ thống thấy. Chọn tắt, soạn sẵn hoặc tự gửi vào chuông.
+da | [[Dự án được xét]] | Chỉ Chủ hệ thống thấy. Gạt tắt dự án không cần xét.
+:::
+
 1. Đọc từ trên xuống. Việc ảnh hưởng nhiều tiền đứng trước.
 2. Bấm nút của việc, như [[Xem quảng cáo]], [[Xem doanh số]], [[Xem đơn]], để mở đúng chỗ cần xem.
 3. Việc có nhãn "Chưa chốt" là số còn có thể đổi. Đọc lý do cạnh nhãn rồi hãy quyết.

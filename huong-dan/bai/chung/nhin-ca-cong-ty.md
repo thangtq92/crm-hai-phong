@@ -134,7 +134,7 @@ Văn phòng có bảy bối cảnh. Bấm [[Bối cảnh]] ở góc trên bên p
 | Khu làm việc ven hồ | Ba tầng trắng trải dài, sàn gỗ ra mặt hồ, trưa nắng |
 | Nhà gỗ đồi thông | Ba tầng gỗ trên chân đá, rừng thông, sương sớm |
 
-Hình đổi ngay tại chỗ. Muốn lần nào mở cũng là cảnh đó, bấm [[Đặt mặc định]] trên cảnh (điện thoại là hình cái ghim). Lựa chọn theo tài khoản của bạn nên sang máy khác vẫn đúng, người khác không bị đổi theo. Chưa đặt mặc định thì từng máy nhớ cảnh bạn chọn gần nhất.
+Hình đổi ngay tại chỗ. Muốn lần nào mở cũng là cảnh đó, bấm [[Đặt mặc định]] trên cảnh (điện thoại là hình cái ghim). Lựa chọn theo tài khoản của bạn nên sang máy khác vẫn đúng, người khác không bị đổi theo. Chưa đặt mặc định thì từng máy nhớ cảnh bạn chọn gần nhất. Máy yếu bị tắt hình giữa chừng thì lần sau mở, CRM dùng Mặt bằng một tầng cho nhẹ.
 
 Đổi bối cảnh không làm đổi con số nào. Mỗi phòng nằm ở một tầng hoặc một phần tầng, ai ngồi phòng nào vẫn theo CRM. Người sang phòng ở tầng khác thì đi thang máy. Tòa nhà, đường phố, cây, xe, thuyền và thang máy là hình minh họa.
 
@@ -160,13 +160,14 @@ Bấm vào tên phòng để mở thẻ của phòng.
 mo | Mô tả công việc | Phòng này lo những đầu việc nào.
 so | Số của phòng | Marketing là tiền quảng cáo, Vận hành là đơn chờ giao, sự cố. Phòng chưa có nguồn số thì không hiện mục này.
 o | [[Đang làm ở phòng]] | Người của phòng đang làm việc.
-khach | [[Sang phối hợp]] | Người phòng khác đang mở màn của phòng này.
+chua | Chưa sẵn sàng | Người của phòng chưa vào ca, chưa mở CRM hoặc đang tạm dừng.
 sua | [[Sửa mô tả]] | Chủ hệ thống và Giám đốc sửa cho đúng việc của công ty mình.
 :::
 
 - Bấm vào một người để xem đơn, cuộc liên hệ, việc đã xong trong ngày. Bấm tên phòng để chỉ xem phòng đó, bấm dấu đóng để về cả công ty.
 - Chuột trái kéo để dời, chuột phải kéo để xoay, lăn chuột để lại gần. Trên điện thoại dùng một ngón để dời, hai ngón để phóng to.
 - Bấm nút chạy ở góc dưới để xem lại cả ngày theo giờ, từ đó thấy khung giờ nào ra đơn.
+- Người phòng khác đang mở màn của phòng này thì nằm ở mục [[Sang phối hợp]] trong thẻ phòng.
 - [[Bảng số]] là cùng số liệu đó ở dạng bảng. [[Nguồn số]] nói rõ từng số lấy từ đâu.
 
 :::luu-y

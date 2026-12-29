@@ -15,9 +15,19 @@ Hiện chưa có việc nào được gắn vào, nên màn ghi [[Chưa có vi�
 
 ## Xem đề xuất rồi bấm
 
+:::hinh tlt-viec Khi đã có một việc được gắn vào (việc trong hình là ví dụ)
+tat | [[Tắt tất cả]] | Dừng ngay mọi việc CRM đang làm thay.
+viec | Khung của từng việc | Đang ở mức mấy, đã đề xuất bao nhiêu lần, sai bao nhiêu.
+cho | [[Chờ bấm]] | Các đề xuất đang đợi người xem.
+chay | [[Chạy]] | Đồng ý, CRM làm ngay.
+bo | [[Bỏ]] | Không làm, ghi lý do.
+:::
+
 1. Mở mục [[Chờ bấm]]. Mỗi dòng ghi đề xuất gì, [[Vì sao]] và [[Sẽ làm]] gì.
 2. Đúng thì bấm [[Chạy]]. Việc nào cho sửa chữ thì có nút [[Sửa]]. Không cần thì bấm [[Bỏ]] và ghi lý do.
 3. Chạy rồi mới thấy sai thì vào [[Đã xong]], bấm [[Báo sai]]. Việc nào hoàn lại được thì có sẵn ô [[Hoàn lại việc đã làm]].
+
+Lần chạy trước bị hỏng hoặc chưa xong thì CRM không tự làm lại, kể cả việc đang tự chạy. Đề xuất nằm ở Chờ bấm và ghi rõ lý do. Bạn xem việc đó đã tới đâu rồi mới bấm chạy lại. Chữ bạn đã sửa vẫn được giữ.
 
 Tình hình đã đổi so với lúc soạn thì CRM chưa chạy, soạn lại để bạn xem. Khách đã chặn liên hệ thì CRM không soạn, không chạy việc gọi hay nhắn.
 

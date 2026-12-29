@@ -52,7 +52,7 @@ Sửa xong, thanh dưới cùng ghi [[Có thay đổi chưa lưu]]. Bấm Lưu �
 - Mốc mới chỉ áp dụng cho lịch tạo từ lúc lưu.
 - Việc đã lên lịch trước đó giữ nguyên ngày.
 - Việc hôm nay, Chia khách cũ và báo cáo cùng đổi theo.
-- Dự án bán hàng theo size thì danh sách [[Chăm sau mua]] ở Việc hôm nay lấy theo mốc [[Mời mua lại]]. Chưa ai chọn mốc thì danh sách để trống.
+- Dự án bán hàng theo size thì danh sách [[Chăm sau mua]] ở Việc hôm nay lấy theo mốc [[Mời mua lại]]. Chưa ai chọn mốc thì danh sách để trống. Khách đang tạm dừng bán theo luật của dự án thì không vào danh sách.
 
 :::luu-y
 Phần nhịp mua lại chỉ hiện con số khi đã có đủ khách mua lại. Dự án mới thì cứ dùng mốc có sẵn, vài tháng sau quay lại xem.

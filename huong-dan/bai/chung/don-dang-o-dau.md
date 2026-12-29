@@ -23,7 +23,7 @@ len | [[Lên đơn]] | Tạo đơn mới.
 
 Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng nào, bao nhiêu đơn trễ. Không cần thì bấm nút Ẩn biểu đồ, muốn xem lại thì bấm lại nút đó.
 
-Trong bảng đơn, cột [[Tỷ lệ hoàn]] nằm giữa Nguồn và Thu COD, cho biết khách này từng nhận hay hoàn hàng, theo số của POS Cake. Dấu gạch ngang là POS Cake chưa ghi đơn nào. Rê chuột vào để xem số đơn thành công và số đơn hoàn. Cuộn xuống thì tiêu đề bảng vẫn đứng yên.
+Dự án nối POS Cake thì bảng đơn có cột [[Tỷ lệ hoàn]] giữa Nguồn và Thu COD, cho biết khách này từng nhận hay hoàn hàng, theo số của POS Cake. Dấu gạch ngang là POS Cake chưa ghi đơn nào. Rê chuột vào để xem số đơn thành công và số đơn hoàn. Cuộn xuống thì tiêu đề bảng vẫn đứng yên.
 
 ## Đơn này còn thu bao nhiêu
 

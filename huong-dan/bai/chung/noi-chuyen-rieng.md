@@ -17,11 +17,26 @@ Phần này có sẵn, không phải bật. Chưa ai hẹn thì CRM không nhắ
 2. Bấm [[Hẹn]], chọn ngày và giờ. Người kia có chuông ngay.
 3. Bận thì một trong hai người bấm [[Dời lịch]].
 
+:::hinh nc-ds Danh sách của quản lý
+ql | [[Với quản lý của bạn]] | Buổi giữa bạn và quản lý của bạn. Quản lý là người đặt lịch.
+nhom | [[Người bạn quản lý]] | Mỗi người một dòng, ghi lần nói chuyện gần nhất.
+mo | [[Mở buổi hẹn]] | Vào xem phần soạn sẵn, ghi chú và điều hứa.
+hen | [[Hẹn]] | Chọn ngày, giờ cho người chưa có lịch.
+:::
+
 Từ 8 giờ sáng ngày hẹn, cả hai được nhắc. Hôm sau chưa bấm xong buổi thì CRM hỏi quản lý một lần.
 
 Nhân viên không tự đặt lịch được. Muốn nói chuyện thì nhắn quản lý.
 
 ## Trong buổi
+
+:::hinh nc-buoi Màn của một buổi
+soan | [[CRM soạn sẵn]] | Đọc trước khi ngồi xuống nói chuyện.
+hua | [[Đã hứa lần trước]] | Làm rồi thì đánh dấu vào ô.
+ghi | Ghi chú của hai người | Điều cần nhớ sau buổi này.
+them | [[Thêm điều hứa]] | Chọn ai hứa, ghi sẽ làm gì, trước ngày nào.
+xong | [[Đã nói chuyện]] | Bấm khi nói chuyện xong, rồi hẹn buổi sau.
+:::
 
 Bên trái là phần [[CRM soạn sẵn]], tính từ lần nói chuyện trước. Chưa có lần nào thì tính {{trung_tam/noi_chuyen.py:CACH}} ngày gần đây. Đi từ trên xuống: điều đã hứa, việc đã xong, chỗ vướng, lời khen.
 

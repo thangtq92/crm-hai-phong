@@ -1,0 +1,3 @@
+[
+ {"ten": "tlt-viec", "vai": "quantri", "trang": "/an-cung/#tu-lam", "cho": 3500, "cao": 1100, "cat": "#trang", "buoc": ["const b=document.querySelector('[data-quet]');if(b){b.click();await cho(4500)}scrollTo(0,0)"], "diem": {"tat": "[data-tat]", "viec": ".tl-luoi > *", "cho": "[data-tl-nhom=cho]", "chay": "[data-tl-chay]", "bo": "[data-tl-bo]"}}
+]

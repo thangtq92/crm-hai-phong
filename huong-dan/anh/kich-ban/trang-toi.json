@@ -1,4 +1,4 @@
 [
- {"ten": "tto-dau", "vai": "mau-a", "trang": "/#trang-toi", "cho": 4000, "cao": 800, "diem": {"cau": "#trang [data-cau]", "vao": "#trang .tto-vao a", "ky": "#trang [data-ky='nay']", "so": "#trang .tm-nhom > *", "viec": "#trang .tto-dem", "cong": "#trang .tto-cong"}},
+ {"ten": "tto-dau", "vai": "mau-a", "trang": "/#trang-toi", "cho": 4000, "cao": 1100, "diem": {"cau": "#trang [data-cau]", "vao": "#trang .tto-vao a", "ky": "#trang [data-ky='nay']", "so": "#trang .tm-nhom > *", "viec": "#trang .tto-dem", "cong": "#trang .tto-cong"}},
 {"ten": "tto-vinh-danh", "vai": "mau-a", "trang": "/#trang-toi", "cho": 4500, "cao": 2600, "buoc": ["window.scrollTo(0,0);await cho(1500)"], "cat": "[data-vinh-danh]", "diem": {"nhat": ".vd-b1 .vd-mat", "hang": ".vd-doi li", "mat": ".vd-luoi > :nth-child(2) header", "ky": "[data-vd]"}}
 ]

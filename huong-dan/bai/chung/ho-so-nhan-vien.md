@@ -53,7 +53,7 @@ Mở Trang của tôi, xem tấm [[Người mới]]. Tấm này chỉ hiện khi
 2. Bấm [[Bắt đầu]], chọn người đi kèm. Chỉ bấm được trong {{trung_tam/nguoi_moi.py:HAN}} ngày đầu.
 3. Bấm [[Giao việc đầu tiên]]. Chọn việc nhỏ, làm xong được trong tuần đầu.
 
-Người đi kèm nhận một tin báo và không được thêm quyền xem nào. Muốn đổi người thì bấm nút ba chấm, chọn [[Đổi người đi kèm]]. Bắt đầu nhầm thì cũng ở đó, chọn [[Dừng theo dõi]].
+Người đi kèm nhận một tin báo và không được thêm quyền xem nào. Muốn đổi người thì bấm nút ba chấm, chọn [[Đổi người đi kèm]]. Người đi kèm nghỉ việc thì dòng của người mới ghi "đã nghỉ việc, cần đổi người", bạn đổi sớm. Bắt đầu nhầm thì cũng ở đó, chọn [[Dừng theo dõi]].
 
 Từ ngày 30, người mới viết một điều nên sửa ở công ty. Chỉ người viết, Quản trị nhân sự và Chủ hệ thống đọc được. Quản lý trực tiếp chỉ thấy là đã viết.
 

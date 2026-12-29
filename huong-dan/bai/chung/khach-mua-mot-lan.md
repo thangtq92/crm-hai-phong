@@ -43,7 +43,7 @@ Hàng dùng hết thì khách hiện trước ngày dự kiến hết {{loi/crm/
 
 Khách nằm trong danh sách {{loi/crm/sau_mua.py:CUA_SO}} ngày kể từ mốc. Nhân viên chỉ thấy khách mình phụ trách.
 
-CRM tự bỏ qua khách đã mua lại, đã từ chối, đang có sự cố, vừa được liên hệ trong {{loi/crm/khach_cu.py:NGHI_GOI}} ngày, hoặc đã nhận {{loi/crm/sau_mua.py:TOI_DA}} tin trong tháng.
+CRM tự bỏ qua khách đã mua lại, đã từ chối, đang có sự cố, đang tạm dừng bán theo luật của dự án, vừa được liên hệ trong {{loi/crm/khach_cu.py:NGHI_GOI}} ngày, hoặc đã nhận {{loi/crm/sau_mua.py:TOI_DA}} tin trong tháng.
 
 :::quan-ly
 Khoảng 1 trong 10 khách được để riêng, không hiện trong danh sách. Cuối danh sách, CRM so khách có nhắn với khách để riêng xem bên nào mua lại nhiều hơn. Chưa đủ khách thì CRM nói chưa đủ số, bạn đừng vội kết luận.

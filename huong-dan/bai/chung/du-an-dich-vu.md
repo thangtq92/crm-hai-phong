@@ -154,6 +154,7 @@ chep | [[Chép báo cáo]] | Chép bản nội bộ. Bản gửi khách phải d
 |---|---|
 | Sửa sau khi đã duyệt | Phải duyệt lại. Bản đã duyệt trước đó vẫn xem lại được nguyên văn |
 | Có hạng mục đang quá hạn | Nhắc riêng người soạn, không tự ghi vào bản gửi khách |
+| Chỉ số còn thiếu số của vài tuần | Ghi "chưa đủ số các tuần" cạnh con số. Nhập nốt ở màn Chỉ số rồi bấm [[Lấy lại số mới]] |
 | Có chữ nội bộ, số tiền, câu cấm | Hiện ở ô [[Đọc lại trước khi duyệt]] |
 | Số vừa thay đổi | Bấm [[Lấy lại số mới]]. Chữ đã sửa ở các mục sẽ mất, trừ lời mở đầu và lời nhắn thêm |
 

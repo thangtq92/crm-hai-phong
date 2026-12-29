@@ -4,14 +4,14 @@
 // Ảnh nào còn tên dự án, tên hàng thật thì không lưu.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const HD = path.dirname(import.meta.dirname), ANH = path.join(HD, 'anh'), KB = path.join(ANH, 'kich-ban'), U = 'http://127.0.0.1:' + process.env.CONG;
-const CAM = /An Cung|Msmile|Thezela|dầu gội|thảo mộc|đồ bộ|lụa|cung đình|haiphongglobal|\d{1,3}(\.\d{1,3}){3}\b(?!đ)|\b0(?!9000)\d{9}\b/i;
+const CAM = /An Cung|Msmile|Thezela|dầu gội|thảo mộc|đồ bộ(?! não)|lụa|cung đình|haiphongglobal|\d{1,3}(\.\d{1,3}){3}\b(?!đ)|\b0(?!9000)\d{9}\b/i;
 const cac = process.argv.slice(2), loc = process.env.ANH_NAO?.split(','), ds = fs.readdirSync(KB).filter(f => f.endsWith('.json') && (!cac.length || cac.includes(f.slice(0, -5)))).flatMap(f => JSON.parse(fs.readFileSync(path.join(KB, f), 'utf8').replace(/^\uFEFF/, ''))).filter(s => !loc || loc.includes(s.ten));
 const mk = fs.readFileSync(process.env.MAU_MK || path.join(HD, '..', '..', '..', 'slide-crm-hai-phong', 'mat-khau-thu.txt'), 'utf8').trim(), ngu = ms => new Promise(r => setTimeout(r, ms));
 const C = () => fs.readFileSync(path.join(tam, 'DevToolsActivePort'), 'utf8').split('\n')[0], tam = fs.mkdtempSync(path.join(os.tmpdir(), 'chup-'));
 // Chrome trên Windows nhả tệp chậm: chờ rồi xóa lại; lần nào vẫn sót (quá 1 giờ) thì lần sau dọn, để hồ sơ tạm không dồn đầy ổ C
 for (const f of fs.readdirSync(os.tmpdir())) if (f.startsWith('chup-')) try { const d = path.join(os.tmpdir(), f); if (Date.now() - fs.statSync(d).mtimeMs > 36e5) fs.rmSync(d, { recursive: true, force: true }); } catch { } // donCu
 const xoaHoSo = async () => { for (let i = 0; i < 25; i++) try { return fs.rmSync(tam, { recursive: true, force: true }); } catch { await new Promise(r => setTimeout(r, 200)); } };
-const cr = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=0`, `--user-data-dir=${tam}`, '--no-first-run', '--no-proxy-server', '--disable-extensions', '--remote-allow-origins=*', '--lang=vi', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+const cr = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', [...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--headless=new', `--remote-debugging-port=0`, `--user-data-dir=${tam}`, '--no-first-run', '--no-proxy-server', '--disable-extensions', '--remote-allow-origins=*', '--lang=vi', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore', env: { ...process.env, LANGUAGE: 'vi' } });
 setTimeout(() => { console.log('QUÁ GIỜ'); cr.kill(); process.exit(1); }, 30000 + 12000 * ds.length).unref();
 const MAY = { pc: [1100, 680, 1.5, false], dt: [390, 800, 1.6, true] };
 const TRO = `window.cho=ms=>new Promise(r=>setTimeout(r,ms));window.thay=e=>e&&e.getClientRects().length>0;window.tim=q=>{let e;try{e=[...document.querySelectorAll(q)].find(thay)}catch{}return e||[...document.querySelectorAll('button,a,summary,label,th,td,h1,h2,h3,b,small,span,p,div,dt,em')].filter(e=>thay(e)&&e.textContent.trim().startsWith(q)).sort((a,b)=>a.textContent.length-b.textContent.length)[0]};

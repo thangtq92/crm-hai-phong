@@ -125,7 +125,7 @@ def main():
     goc = os.environ.get('MAU_GOC') or os.path.join(os.path.dirname(os.path.dirname(KHO)), 'slide-crm-hai-phong', 'du-lieu')
     shutil.copytree(goc, dl, ignore=shutil.ignore_patterns('sao-luu', '*.log', 'nhat-ky-chay'))
     du_an(da)
-    ngay = (datetime.date.today() - datetime.date.fromisoformat(GOC_MAU)).days
+    ngay = (datetime.date.today() - datetime.date.fromisoformat(os.environ.get('MAU_NGAY') or GOC_MAU)).days  # MAU_NGAY: ngày dựng bộ dữ liệu ở MAU_GOC, khi không dùng bộ có sẵn
     for t in glob.glob(os.path.join(dl, '*', 'crm.db')):
         che(t, ngay)
     env = {**os.environ, 'HP_PORT': cong, 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': dl, 'HP_DU_AN': da, 'PYTHONUTF8': '1'}
@@ -134,7 +134,11 @@ def main():
     try:
         cho_san(dl, [os.path.basename(d) for d in glob.glob(os.path.join(da, '*')) if os.path.isfile(os.path.join(d, 'du_an.json'))])
     finally:
-        subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
+        if os.name == 'nt':
+            subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
+        else:
+            p.terminate()
+        p.wait(30)
     for t in sorted(glob.glob(os.path.join(DAY, 'gieo', '*.py'))):
         s = importlib.util.spec_from_file_location(os.path.basename(t)[:-3], t)
         m = importlib.util.module_from_spec(s)

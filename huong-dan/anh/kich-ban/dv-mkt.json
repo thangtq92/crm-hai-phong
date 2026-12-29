@@ -6,5 +6,5 @@
  {"ten": "mkt-chi-so", "vai": "mau-tn", "trang": "/mau-dv/#kpi", "cho": 4000, "cao": 700, "diem": {"ky": "[data-ky=thang]", "nhap": "[data-nhap]", "thanh": ".mk-dat", "muc": ".mk-muc", "dong": ".mk-kpi-bang .dv-ten"}, "buoc": []},
  {"ten": "mkt-rui-ro", "vai": "mau-tn", "trang": "/mau-dv/#rui-ro", "cho": 4000, "cao": 760, "diem": {"bang": ".mk-mt", "muc": ".mk-diem", "ai": "td[data-nhan='Người xử lý']", "them": "[data-them]"}, "buoc": []},
  {"ten": "mkt-hop", "vai": "mau-tn", "trang": "/mau-dv/#cuoc-hop", "cho": 4000, "cao": 620, "diem": {"quyet": ".mk-quyet", "viec": ".mk-hop section:nth-child(2)", "them": "[data-them]"}, "buoc": []},
- {"ten": "mkt-tong-quan", "vai": "mau-tn", "trang": "/mau-dv/#dashboard", "cho": 4000, "cao": 760, "diem": {"ket": ".mk-suc h2", "phan": ".mk-suc-phan a", "tuan": ".mk-tuan"}, "buoc": []}
+ {"ten": "mkt-tong-quan", "vai": "mau-tn", "trang": "/mau-dv/#dashboard", "cho": 4000, "cao": 1500, "diem": {"ket": ".mk-suc h2", "phan": ".mk-suc-phan a", "tuan": ".mk-tuan"}, "buoc": []}
 ]
