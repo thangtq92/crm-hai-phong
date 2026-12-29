@@ -12,12 +12,12 @@ import zipfile
 import zlib
 from xml.etree import ElementTree as ET
 
-from . import dich_vu as dv, dv_bai, dv_mkt as M, dv_sx, dv_vai
+from . import dich_vu as dv, dv_bai, dv_mkt as M, dv_sx, dv_tl_kt, dv_vai
 from .core import Loi, bay_gio, bo_dau, bo_dau_cau, chen, chuoi, doc_int, hom_nay, nhat_ky, rows
 from .doc_xlsx import cac_bang_xlsx, doc_ngay_o, sach
 
 DONG, LOAT = 1000, 50  # số dòng tối đa của một tệp, của một lần ghi
-TEN_BANG = {'hm': 'Kế hoạch, hạng mục', 'bai': 'Bài mạng xã hội', **{k: v['ten'] for k, v in dv_sx.LOAI.items()}}
+TEN_BANG = {'hm': 'Kế hoạch, hạng mục', 'bai': 'Bài mạng xã hội', 'kt': 'Tài liệu kỹ thuật', **{k: v['ten'] for k, v in dv_sx.LOAI.items()}}
 # mục: các tên cột có thể gặp, đã bỏ dấu. Đứng trước được ưu tiên
 CHUNG = {'ghi_chu': ['ghi chu', 'nhan xet', 'ghi chu nhan xet', 'nhan xet ghi chu', 'nhan xet kich ban'], 'tu': ['ngay bat dau', 'bat dau', 'ngay viet', 'start'], 'duyet': ['nguoi kiem duyet', 'nguoi duyet', 'nguoi duyet bai', 'nguoi duyet bai hai phong', 'nguoi duyet hai phong'],
          'tt': ['trang thai', 'trang thai bai viet', 'trang thai video', 'tien do'], 'tt_kb': ['tinh trang kich ban'], 'tt_sp': ['tinh trang video', 'tinh trang draft'], 'tt_duyet': ['trang thai duyet vnl', 'trang thai duyet', 'trang thai phe duyet', 'danh gia']}
@@ -26,6 +26,8 @@ COT = {
            'han': ['ket thuc', 'han', 'ngay ket thuc', 'deadline'], 'link': ['link file dinh kem', 'link dinh kem', 'link']},
     'bai': {'ten': ['ten bai', 'bai viet', 'tieu de', 'noi dung bai', 'chu de'], 'kenh': ['kenh', 'kenh dang', 'nen tang', 'kenh phan phoi'], 'nd': ['noi dung', 'noi dung bai viet', 'caption'], 'lam': ['nguoi viet', 'nguoi viet bai', 'nguoi phu trach'], 'ngay': ['ngay dang', 'ngay xuat ban', 'ngay dang tai'],
             'thiet_ke': ['link thiet ke', 'hinh anh', 'hinh anh media', 'link bai viet'], 'link': ['link bai dang', 'link dang', 'link da dang']},
+    'kt': {'ten': ['ten tai lieu', 'tai lieu', 'ten tai lieu ky thuat', 'ten file', 'ten'], 'nhom': ['nhom thiet bi', 'thiet bi', 'loai thiet bi', 'nhom', 'loai'], 'link': ['link', 'link tai lieu', 'link file dinh kem', 'link goc'], 'phien_ban': ['phien ban', 'ban', 'version'], 'ngay': ['ngay', 'ngay ban hanh', 'ngay cap nhat', 'ngay tai lieu'],
+           'tt': ['duoc dung cong khai', 'pham vi dung', 'trang thai', 'tinh trang', 'pham vi']},
 }
 _SX = {'ten': ['bai viet', 'ten bai', 'case study', 'video', 'sale kit', 'du an', 'ten du an', 'tieu de', 'ten'], 'lam': ['nguoi viet bai', 'nguoi viet', 'nguoi viet kich ban', 'nguoi thu thap'], 'lam2': ['nguoi lam video', 'nguoi lam sale kit', 'nguoi thuc hien'], 'dang': ['nguoi xuat ban', 'nguoi dang tai', 'nguoi dang'],
        'han': ['ngay nop', 'han', 'ngay nop video', 'ngay nop draft', 'ngay nop kich ban'], 'ngay': ['ngay xuat ban', 'ngay dang tai', 'ngay dang'], 'xong_ngay': ['ngay hoan thanh']}
@@ -139,7 +141,7 @@ def _la_link(bang, k):
 
 def _dang_co(db, bang):
     """{tên bỏ dấu: số mục đang có} để không nhập trùng."""
-    sql, a = ('SELECT ten FROM dv_sx WHERE bo=0 AND loai=?', (bang,)) if bang in dv_sx.LOAI else (f"SELECT ten FROM {'dv_hm' if bang == 'hm' else 'dv_bai'} WHERE bo=0", ())
+    sql, a = ('SELECT ten FROM dv_sx WHERE bo=0 AND loai=?', (bang,)) if bang in dv_sx.LOAI else (f"SELECT ten FROM {dict(hm='dv_hm', bai='dv_bai', kt='dv_tl_kt')[bang]} WHERE bo=0", ())
     kq = {}
     for r in db.execute(sql, a):
         kq[bo_dau(r[0])] = kq.get(bo_dau(r[0]), 0) + 1
@@ -186,6 +188,8 @@ def ghi(x, b):
         raise Loi(f'Mỗi lần ghi từ 1 đến {LOAT} dòng')
     if not x.co('hm_duyet'):
         raise Loi('Nhập bảng cũ mang theo cả trạng thái đã duyệt, nên cần thêm quyền duyệt', 403)
+    if bang == 'kt' and not x.co('tri_sua'):
+        raise Loi('Bạn chưa được sửa Kho tri thức', 403)
     db, tk, co = x.db, _tai_khoan(x.db), _dang_co(x.db, bang)
     nguoi = {bo_dau(str(k)): M.doc_nguoi(db, i, 'Người được chọn') for k, i in chon.items()}
     so = dict(moi=0, trung=0, chua_giao=0)
@@ -213,7 +217,7 @@ def ghi(x, b):
         if la:
             v['du'] = f"Người trên bảng cũ chưa có tài khoản: {', '.join(dict.fromkeys(la))}\n{v.get('du', '')}".strip()
         try:
-            so['chua_giao'] += {'hm': _hm, 'bai': _bai}.get(bang, _sx)(x, bang, v, ai)
+            so['chua_giao'] += {'hm': _hm, 'bai': _bai, 'kt': _kt}.get(bang, _sx)(x, bang, v, ai)
         except Loi as e:
             raise Loi(f'{ten}: {e.msg}', e.code) from None
         so['moi'] += 1
@@ -268,6 +272,14 @@ def _bai(x, _bang, v, ai):
     d = dict(ten=v['ten'], kenh=kenh, nd=v.get('nd', ''), thiet_ke=dv.doc_link(v.get('thiet_ke')), link=dv.doc_link(v.get('link')), ghi_chu=_ghi_chu(v, f"Kênh trên bảng cũ: {v['kenh']}" if v.get('kenh') else '')[:2000], viet_id=lam, duyet_id=_duyet(x.db, ai, [lam]), ngay=v['ngay'], tt=tt,
              dang_ngay=min(v['ngay'] or hom_nay(), hom_nay()) if tt == dv_bai.DANG else '', tra=(v.get('ghi_chu') or 'Bảng cũ ghi cần chỉnh sửa lại')[:2000] if sua else '', gui_luc=bay_gio() if tt == dv_bai.CHO else '')
     M.nk(x.db, 'bai', M.ghi(x.db, 'bai', None, d, x.user['id']), x.user['id'], 'Nhập từ bảng cũ', ', '.join(v[m] for m in ('tt', 'tt_duyet') if v.get(m)))
+    return 0
+
+
+def _kt(x, _bang, v, _ai):
+    """Chỉ chữ ghi rõ công khai, nội bộ mới được nhận. Chữ khác, hay công khai mà chưa có link, thì để chờ xác nhận."""
+    s = bo_dau_cau(v.get('tt', ''))
+    tt = 'noi_bo' if re.search(r'noi bo|^khong\b|chua cong khai', s) else 'cong_khai' if s in ('co', 'cong khai', 'dung cong khai', 'duoc dung cong khai', 'duoc dung') and v.get('link') else 'cho'
+    dv_tl_kt.luu(x, dict(ten=v['ten'], nhom=v.get('nhom', '')[:80], link=v.get('link'), phien_ban=v.get('phien_ban', '')[:40], ngay=v['ngay'], tt=tt, ghi_chu=_ghi_chu(v, f"Phạm vi dùng trên bảng cũ: {v['tt']}" if v.get('tt') and tt == 'cho' else '')))
     return 0
 
 

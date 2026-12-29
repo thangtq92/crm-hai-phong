@@ -1,14 +1,14 @@
 'use strict';
-/* Báo cáo tuần: bản nội bộ ở đây, bản gửi khách (soạn sẵn, sửa, duyệt) ở dv-bct.js */
+/* Báo cáo tuần: bản nội bộ ở đây, bản tuần, bản tháng gửi khách (soạn sẵn, sửa, duyệt) ở dv-bct.js. S.ban: '' nội bộ, 'tuan', 'thang' */
 (() => {
-  const S = { ngay: '', khach: false }, kSo = (n, dv) => n == null ? '–' : dv === 'đồng' ? fmt.tien(n) : `${fmt.so(n)}${dv ? ' ' + dv : ''}`;
+  const S = { ngay: '', thang: '', ban: '' }, kSo = (n, dv) => n == null ? '–' : dv === 'đồng' ? fmt.tien(n) : `${fmt.so(n)}${dv ? ' ' + dv : ''}`;
   App.page('bao-cao-tuan', {
     ten: 'Báo cáo tuần', icon: 'lich', quyen: ['xem_het'],
     async render(el) {
-      const dau = (d, nut = '') => html`<div class="dau"><div><h1>Báo cáo tuần</h1><p class="mo">${fmt.ngay(d.tu)} đến ${fmt.ngay(d.den)}${d.tu <= d.nay && d.nay <= d.den ? ', tuần này' : ''}</p></div><div class="nhom-nut"><button type="button" class="nut-icon" data-lui="-7" aria-label="Tuần trước">${icon('trai')}</button><button type="button" class="nut-icon" data-lui="7" aria-label="Tuần sau" ${d.den >= d.nay ? 'disabled' : ''}>${icon('phai')}</button>${nut}</div></div>
-        <div class="tab gach" role="group" aria-label="Bản báo cáo">${[['', 'Nội bộ'], ['1', `Gửi ${Dv.khach()}`]].map(([k, x]) => html`<button type="button" data-ban="${k}" aria-pressed="${String(!!k === S.khach)}">${x}</button>`)}</div>`;
-      const ganDau = d => { on(el, 'click', '[data-lui]', b => { S.ngay = congNgay(d.tu, +b.dataset.lui); App.lamMoi(); }); on(el, 'click', '[data-ban]', b => { S.khach = !!b.dataset.ban; App.lamMoi(); }); };
-      if (S.khach) return ganDau(await Dv.bct(el, S, dau));
+      const dau = (d, nut = '') => { const T = d.thang, nhan = T ? 'Tháng' : 'Tuần', het = T ? T >= d.nay.slice(0, 7) : d.den >= d.nay; return html`<div class="dau"><div><h1>Báo cáo ${nhan.toLowerCase()}</h1><p class="mo">${T ? `Tháng ${+T.slice(5)}/${T.slice(0, 4)}, từ ${fmt.ngay(d.tuan[0])} đến ${fmt.ngay(congNgay(d.tuan.at(-1), 6))}` : `${fmt.ngay(d.tu)} đến ${fmt.ngay(d.den)}`}${het ? `, ${nhan.toLowerCase()} này` : ''}</p></div><div class="nhom-nut"><button type="button" class="nut-icon" data-lui="-1" aria-label="${nhan} trước">${icon('trai')}</button><button type="button" class="nut-icon" data-lui="1" aria-label="${nhan} sau" ${het ? 'disabled' : ''}>${icon('phai')}</button>${nut}</div></div>
+        <div class="tab gach" role="group" aria-label="Bản báo cáo">${[['', 'Nội bộ'], ['tuan', `Tuần gửi ${Dv.khach()}`], ['thang', `Tháng gửi ${Dv.khach()}`]].map(([k, x]) => html`<button type="button" data-ban="${k}" aria-pressed="${String(k === S.ban)}">${x}</button>`)}</div>`; };
+      const ganDau = d => { on(el, 'click', '[data-lui]', b => { const n = +b.dataset.lui; if (d.thang) S.thang = congNgay(d.thang + '-15', n * 30).slice(0, 7); else S.ngay = congNgay(d.tu, n * 7); App.lamMoi(); }); on(el, 'click', '[data-ban]', b => { S.ban = b.dataset.ban; App.lamMoi(); }); };
+      if (S.ban) return ganDau(await Dv.bct(el, S, dau));
       const d = await api.get('/api/dv/tuan', S.ngay ? { ngay: S.ngay } : {}), t = d.tong, nayTuan = d.tu <= d.nay && d.nay <= d.den;
       const ngay = s => fmt.ngay(s).slice(0, 5), ai = h => h.lam_id ? App.tenNV(h.lam_id) : h.lam_ngoai || 'chưa giao';
       const PHAN = [['Đã xong trong tuần', 'xong', d.xong, ai, 'Tuần này chưa xong hạng mục nào.'], ['Đã gửi duyệt trong tuần', 'len', d.gui, h => `${ai(h)}, ${Dv.TT()[h.tt].toLowerCase()}`],
@@ -22,7 +22,7 @@
         ['Rủi ro mức cao', 'canh', { so: M.rr.length, ds: M.rr.map(r => ({ ...r, m: 'rr', phu: `${r.xl_id ? App.tenNV(r.xl_id) : 'chưa giao'}${r.han ? `, hạn ${ngay(r.han)}` : ''}` })) }]].filter(p => p[2].so).map(([ten, i, p]) => ({ ten, i, ds: p.ds, so: p.so, phu: x => x.phu })));
       const tieu = `Báo cáo tuần ${ngay(d.tu)} đến ${fmt.ngay(d.den)}`, tienDo = `Tiến độ chung: xong ${t.xong}/${t.tong} hạng mục`;
       const chu = () => [`${tieu}, ${App.meta.du_an.ten || TEN_DA}`, tienDo, ...PHAN.map(p => `\n${p.ten} (${p.so})\n` + (p.ds.length ? p.ds.map(h => `- ${h.ten}${p.phu(h) ? `: ${p.phu(h)}` : ''}`).join('\n') + (p.so > p.ds.length ? `\n- và ${p.so - p.ds.length} mục khác` : '') : p.rong))].join('\n');
-      ve(el, html`${dau(d, html`<button type="button" class="nut chinh" data-chep>${icon('chep')}Chép báo cáo</button>`)}
+      ve(el, html`${dau(d, html`<a class="nut" href="#bao-cao-nguoi">${icon('nguoi')}Từng người</a><button type="button" class="nut chinh" data-chep>${icon('chep')}Chép báo cáo</button>`)}
         ${Tam.nhom({ nhan: 'Tuần này', ds: [{ ten: 'Xong trong tuần', so: d.xong.so, icon: 'xong', mau: 'la', phu: `${t.xong}/${t.tong} cả dự án` }, { ten: 'Gửi duyệt', so: d.gui.so, icon: 'len', mau: 'xanh', phu: 'trong tuần' }, { ten: 'Trễ hạn', so: d.tre.so, icon: 'canh', mau: d.tre.so ? 'do' : 'xam', phu: 'tới hôm nay' }, { ten: 'Đang vướng', so: d.vuong.so, icon: 'dong_ho', mau: d.vuong.so ? 'cam' : 'xam', phu: 'tới hôm nay' }] })}
         <div class="dv-tuan">${PHAN.map(p => Tam.the({ icon: p.i, ten: p.ten, phu: String(p.so) }, p.ds.length ? html`<ul class="dv-gon">${p.ds.map(h => html`<li ${new An(h.m ? `data-mk="${h.m}" data-id="${+h.id}"` : `data-dv-mo="${+h.id}"`)}><div><button type="button" class="dv-ten">${h.ten}</button><small class="mo">${p.phu(h)}</small></div></li>`)}</ul>${p.so > p.ds.length ? html`<p class="mo">và ${p.so - p.ds.length} mục khác</p>` : ''}` : html`<p class="mo">${p.rong}</p>`))}</div>
         ${nayTuan ? '' : html`<p class="mo">Trễ hạn, đang vướng, chờ duyệt là tình trạng lúc này, không phải của tuần đang xem.</p>`}`);

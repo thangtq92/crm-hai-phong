@@ -3,7 +3,7 @@
 /* Menu của mọi dự án, một nơi duy nhất quyết định thứ tự. Xếp theo dòng việc: việc trong ngày, đơn và kho, kéo khách về, chăm khách, xem số, rồi tới kết nối và cài đặt.
    Ghi cả màn riêng của dự án (Msmile); dự án không có màn nào thì chỗ đó tự bỏ qua. Màn mới chưa ghi ở đây thì vào cuối nhóm nó khai (nhom) */
 const NHOM_MAN = [
-  ['Hằng ngày', ['dashboard', 'viec', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'doi-ngu', 'cuoc-hop', 'rui-ro', 'bao-cao-tuan', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly', 'ban-giao']],
+  ['Hằng ngày', ['dashboard', 'viec', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'doi-ngu', 'cuoc-hop', 'rui-ro', 'bao-cao-nguoi', 'bao-cao-tuan', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly', 'ban-giao']],
   ['Hồ sơ dự án', ['ho-so-da', 'hop-dong', 'nguon-luc', 'skill', 'tri-thuc']],
   ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho', 'so-khieu-nai']],
   ['Marketing', ['chien-dich', 'lich-noi-dung', 'san-xuat', 'kpi', 'mkt-nghien-cuu', 'mkt-noi-dung', 'phong-media', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],

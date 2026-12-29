@@ -4,6 +4,8 @@ Luật:
 - Chỉ lấy những cột khai tay trong soan(). Hạn gốc, số lần lùi, người làm, ghi chú, chỗ vướng, giờ, tiền, rủi ro không nằm trong câu hỏi nào nên không thể lọt ra.
 - Chỉ hạng mục cần khách duyệt hoặc đã chia cho khách, bài đã đăng hoặc đã duyệt lịch, chỉ số đã bật chia. Họ tên nhân viên lỡ nằm trong chữ thì thay bằng tên công ty, cả lúc soạn lẫn lúc người sửa lưu.
 - Một tuần một bản (dv_bct.tuan là thứ Hai, không trùng). Sửa sau khi duyệt thì về đang soạn. Mỗi lần duyệt chép nguyên văn sang dv_bct_ban, không câu lệnh nào sửa lại dòng đó.
+- Báo cáo tháng (dv_bct_thang.py) nằm chung bảng, chung luật, chung đường ghi; khác nhau ở KY: cột tuan dài 10 là thứ Hai của tuần, dài 7 là tháng.
+- Báo cáo tháng đã chốt số của tuần nào thì phần việc xong, bài đăng của tuần đó trích từ bản tháng, xem trich().
 - Ai đã đụng vào bản đang soạn thì không tự duyệt khi còn người duyệt khác, xem _duyet_duoc()."""
 import json
 import re
@@ -55,20 +57,51 @@ def _chi_so(db, thang):
         yield dau + (f"{_so(k['thuc'])}{dv_}" if k['thuc'] is not None else 'chưa có số') + (f", mục tiêu {_so(k['muc'])}{dv_}" if k['muc'] is not None else '') + (', chưa đủ số các tuần' if k['thieu'] and k['thuc'] is not None else '')
 
 
+def thang_cua(tu):
+    """Tháng của một tuần (thứ Hai `tu`) là tháng chứa thứ Năm, nên mỗi tuần chỉ nằm trong một báo cáo tháng."""
+    return cong_ngay(tu, 3)[:7]
+
+
+def trich(db, tu):
+    """Phần của tuần này trong báo cáo tháng → {xong, bai}. Bản tháng lấy số khi tuần chưa hết thì chưa đủ, trả None."""
+    r = one(db.execute('SELECT nd,lay_ngay FROM dv_bct WHERE tuan=?', (thang_cua(tu),)))
+    nd = json.loads(r['nd']) if r and r['lay_ngay'] > cong_ngay(tu, 6) else {}
+    return {k: nd[f'{k}_{tu}'] or TRONG[k] for k in ('xong', 'bai')} if f'xong_{tu}' in nd else None
+
+
+def _kem(h):
+    return f": {h['link']}" if h['link'] else ''
+
+
+def _kenh(b):
+    return f"{b['ten']} ({M.KENH.get(b['kenh'], 'Khác')})"
+
+
+def viec_tuan(db, tu):
+    """Dòng việc đã xong, bài đã đăng của một tuần. Báo cáo tuần và báo cáo tháng cùng lấy ở đây."""
+    return {'xong': _dong(*_hm(db, 'h.tt=3 AND h.xong_luc>=? AND h.xong_luc<?', (tu, cong_ngay(tu, 7)), 'h.xong_luc'), lambda h: h['ten'] + _kem(h)),
+            'bai': _dong(*_bai(db, 'tt=5 AND dang_ngay>=? AND dang_ngay<=?', (tu, cong_ngay(tu, 6)), 'dang_ngay'), lambda b: f"{_kenh(b)}, {_ngay(b['dang_ngay'])}{_kem(b)}")}
+
+
+def cho_khach(db):
+    return _dong(*_hm(db, "(h.tt=2 OR h.ben='khach' AND h.tt=0)", (), 'h.tt DESC,h.khach_han,h.han'),
+                 lambda h: ('' if h['ten'].lower().startswith('duyệt ') else 'Duyệt: ') + h['ten'] + (f", hẹn trả lời {_ngay(h['khach_han'])}" if h['khach_han'] else '') + _kem(h) if h['tt'] == dv.KHACH else h['ten'] + (f", hẹn {_ngay(h['han'])}" if h['han'] else ''))
+
+
+def sap_toi(db, tu, den):
+    return (_dong(*_hm(db, "h.ben='hp' AND h.tt<2 AND h.han>=? AND h.han<=?", (tu, den), 'h.han'), lambda h: f"{h['ten']}, hẹn {_ngay(h['han'])}")
+            + _dong(*_bai(db, 'tt=4 AND ngay>=? AND ngay<=?', (tu, den), 'ngay'), lambda b: f"Đăng bài {_kenh(b)}, {_ngay(b['ngay'])}"))
+
+
+def ghep(ds, trong=TRONG):
+    return {k: '\n'.join(' '.join(d.split()) for d in v) or trong.get(k, '') for k, v in ds.items()} | dict.fromkeys(TU_VIET, '')
+
+
 def soan(db, tu):
     """Chữ soạn sẵn cho tuần bắt đầu thứ Hai `tu` → {mục: chữ}. Trạng thái chờ và việc sắp tới tính lúc soạn."""
     den, nay = cong_ngay(tu, 6), hom_nay()
-    kem = lambda h: f": {h['link']}" if h['link'] else ''  # noqa: E731
-    kenh = lambda b: f"{b['ten']} ({M.KENH.get(b['kenh'], 'Khác')})"  # noqa: E731
-    tu_toi, den_toi = max(tu, nay), cong_ngay(den, 7)
-    ds = {'xong': _dong(*_hm(db, 'h.tt=3 AND h.xong_luc>=? AND h.xong_luc<?', (tu, cong_ngay(tu, 7)), 'h.xong_luc'), lambda h: h['ten'] + kem(h)),
-          'bai': _dong(*_bai(db, 'tt=5 AND dang_ngay>=? AND dang_ngay<=?', (tu, den), 'dang_ngay'), lambda b: f"{kenh(b)}, {_ngay(b['dang_ngay'])}{kem(b)}"),
-          'so': list(_chi_so(db, min(den, nay)[:7])),
-          'cho': _dong(*_hm(db, "(h.tt=2 OR h.ben='khach' AND h.tt=0)", (), 'h.tt DESC,h.khach_han,h.han'),
-                       lambda h: ('' if h['ten'].lower().startswith('duyệt ') else 'Duyệt: ') + h['ten'] + (f", hẹn trả lời {_ngay(h['khach_han'])}" if h['khach_han'] else '') + kem(h) if h['tt'] == dv.KHACH else h['ten'] + (f", hẹn {_ngay(h['han'])}" if h['han'] else '')),
-          'toi': _dong(*_hm(db, "h.ben='hp' AND h.tt<2 AND h.han>=? AND h.han<=?", (tu_toi, den_toi), 'h.han'), lambda h: f"{h['ten']}, hẹn {_ngay(h['han'])}")
-          + _dong(*_bai(db, 'tt=4 AND ngay>=? AND ngay<=?', (tu_toi, den_toi), 'ngay'), lambda b: f"Đăng bài {kenh(b)}, {_ngay(b['ngay'])}")}
-    return _che(db, {k: '\n'.join(' '.join(d.split()) for d in v) or TRONG[k] for k, v in ds.items()} | dict.fromkeys(TU_VIET, ''))
+    ds = viec_tuan(db, tu) | {'so': list(_chi_so(db, min(den, nay)[:7])), 'cho': cho_khach(db), 'toi': sap_toi(db, max(tu, nay), cong_ngay(den, 7))}
+    return _che(db, ghep(ds) | (trich(db, tu) or {}))
 
 
 def _che(db, nd):
@@ -77,11 +110,23 @@ def _che(db, nd):
 
 def viet(tu, lay_ngay, nd):
     """Nguyên văn bản khách nhận. Mục để trống thì không có trong bản."""
-    khoi = [f"Báo cáo tuần {_ngay(tu)} đến {ngay_vn(cong_ngay(tu, 6))}, {du_an.D['ten']}\nSố liệu tính tới {ngay_vn(lay_ngay)}"]
-    for k, ten, _, _ in PHAN:
+    return viet_khoi(f'Báo cáo tuần {_ngay(tu)} đến {ngay_vn(cong_ngay(tu, 6))}', lay_ngay, nd, PHAN)
+
+
+def viet_khoi(tieu, lay_ngay, nd, phan):
+    khoi = [f"{tieu}, {du_an.D['ten']}\nSố liệu tính tới {ngay_vn(lay_ngay)}"]
+    for k, ten, _, _ in phan:
         if nd.get(k):
-            khoi.append(nd[k] if k in TU_VIET else ten + '\n' + (nd[k] if nd[k] == TRONG[k] else '\n'.join('- ' + d for d in nd[k].split('\n'))))
+            khoi.append(nd[k] if k in TU_VIET else ten + '\n' + (nd[k] if nd[k] == TRONG[k.split('_')[0]] else '\n'.join('- ' + d for d in nd[k].split('\n'))))
     return '\n\n'.join(khoi)
+
+
+# độ dài cột tuan → cách soạn, cách viết, các phần, tên gọi. dv_bct_thang.py thêm loại tháng
+KY = {10: dict(soan=soan, viet=viet, phan=lambda ky: PHAN, ten=lambda ky: f'tuần {_ngay(ky)}')}
+
+
+def _ky(bc):
+    return KY[len(bc['tuan'])]
 
 
 # ---------- Đọc ----------
@@ -145,15 +190,20 @@ def _nhac(db):
 
 def xem(x, ngay=''):
     """Bản của một tuần. `duyet` là lần duyệt gần nhất, nguyên văn; chỉ bản này được chép, tải khi tt là đã duyệt."""
-    db, tu = x.db, _tuan(ngay)
-    kq = {'tu': tu, 'den': cong_ngay(tu, 6), 'nay': hom_nay(), 'phan': [dict(khoa=k, ten=t, dai=d, nhac=n) for k, t, d, n in PHAN], 'bc': None, 'duyet': None, 'cu': [], 'lich_su': [], 'soan': x.co('hm_giao') and x.co('ghi')}
+    tu = _tuan(ngay)
+    return {'tu': tu, 'den': cong_ngay(tu, 6), 'nay': hom_nay(), 'trich': thang_cua(tu) if trich(x.db, tu) else ''} | xem_ky(x, tu)
+
+
+def xem_ky(x, tu):
+    db = x.db
+    kq = {'phan': [dict(khoa=k, ten=t, dai=d, nhac=n) for k, t, d, n in KY[len(tu)]['phan'](tu)], 'bc': None, 'duyet': None, 'cu': [], 'lich_su': [], 'soan': x.co('hm_giao') and x.co('ghi')}
     r = db.execute('SELECT id FROM dv_bct WHERE tuan=?', (tu,)).fetchone()
     if not r:
         return kq
     bc = _lay(db, r[0])
     lan = rows(db.execute('SELECT lan,luc,duyet_ten ten FROM dv_bct_ban WHERE bct_id=? ORDER BY lan DESC LIMIT 50', (bc['id'],)))
     mo = bc['tt'] != DUYET
-    kq['bc'] = {k: bc[k] for k in ('id', 'so', 'tt', 'nd', 'tra', 'lay_ngay', 'sua_boi', 'updated')} | {'ten_tt': TT[bc['tt']], 'chu': viet(tu, bc['lay_ngay'], bc['nd']), 'nut': nut(db, bc, x.user), 'canh': canh(db, bc['nd']) if mo else [], 'nhac': _nhac(db) if mo else ''}
+    kq['bc'] = {k: bc[k] for k in ('id', 'so', 'tt', 'nd', 'tra', 'lay_ngay', 'sua_boi', 'updated')} | {'ten_tt': TT[bc['tt']], 'chu': _ky(bc)['viet'](tu, bc['lay_ngay'], bc['nd']), 'nut': nut(db, bc, x.user), 'canh': canh(db, bc['nd']) if mo else [], 'nhac': _nhac(db) if mo else ''}
     return kq | {'duyet': ban(db, bc['id'], lan[0]['lan']) if lan else None, 'cu': lan, 'lich_su': M.ds_nk(db, 'bct', bc['id'])}
 
 
@@ -177,20 +227,25 @@ def _ghi(x, bc, viec, ghi_them='', **d):
 
 def tao(x, b):
     """{ngay}: soạn bản của tuần đó. Đã có thì trả bản đang có, không soạn đè."""
-    tu, luc = _tuan(b.get('ngay')), bay_gio()
+    tu = _tuan(b.get('ngay'))
+    return tao_ky(x, tu, f'Việc đã xong, bài đã đăng trích từ báo cáo tháng {int(thang_cua(tu)[5:])}' if trich(x.db, tu) else '')
+
+
+def tao_ky(x, tu, ghi=''):
+    luc = bay_gio()
     r = x.db.execute('SELECT id FROM dv_bct WHERE tuan=?', (tu,)).fetchone()
     if r:
         return {'id': r[0], 'moi': False}
-    i = chen(x.db, 'dv_bct', dict(tuan=tu, nd=json.dumps(soan(x.db, tu), ensure_ascii=False), lay_ngay=hom_nay(), tay=json.dumps([x.user['id']]), sua_boi=x.user['id'], created=luc, updated=luc))
-    M.nk(x.db, 'bct', i, x.user['id'], 'Soạn báo cáo')
+    i = chen(x.db, 'dv_bct', dict(tuan=tu, nd=json.dumps(KY[len(tu)]['soan'](x.db, tu), ensure_ascii=False), lay_ngay=hom_nay(), tay=json.dumps([x.user['id']]), sua_boi=x.user['id'], created=luc, updated=luc))
+    M.nk(x.db, 'bct', i, x.user['id'], 'Soạn báo cáo', ghi)
     return {'id': i, 'moi': True}
 
 
-def _doc_nd(b):
-    if not isinstance(b, dict) or set(b) != {p[0] for p in PHAN} or not all(isinstance(v, str) for v in b.values()):
+def _doc_nd(b, phan):
+    if not isinstance(b, dict) or set(b) != {p[0] for p in phan} or not all(isinstance(v, str) for v in b.values()):
         raise Loi('Nội dung gửi lên chưa đúng')
     nd = {}
-    for k, ten, dai, _ in PHAN:
+    for k, ten, dai, _ in phan:
         s = chuoi(b.get(k), dai + 1)
         if len(s) > dai:
             raise Loi(f'{ten} dài quá {dai:,} chữ cái, rút gọn bớt'.replace(',', '.'))
@@ -209,7 +264,7 @@ def luu(x, b):
     """{id, so, nd: {mục: chữ}}, đủ mọi mục của PHAN"""
     bc = _lay(x.db, b.get('id'))
     _khop(bc, b)
-    nd = _che(x.db, _doc_nd(b.get('nd')))
+    nd = _che(x.db, _doc_nd(b.get('nd'), _ky(bc)['phan'](bc['tuan'])))
     if nd != bc['nd']:
         _doi(x, bc, nd, 'Sửa, phải duyệt lại' if bc['tt'] == DUYET else 'Sửa')
 
@@ -218,7 +273,7 @@ def lay_lai(x, b):
     """{id, so}: lấy số mới nhất vào bản đang có. Lời mở đầu, lời nhắn người viết thì giữ."""
     bc = _lay(x.db, b.get('id'))
     _khop(bc, b)
-    nd = soan(x.db, bc['tuan']) | {k: bc['nd'].get(k, '') for k in TU_VIET}
+    nd = _ky(bc)['soan'](x.db, bc['tuan']) | {k: bc['nd'].get(k, '') for k in TU_VIET}
     if nd != bc['nd'] or bc['lay_ngay'] != hom_nay():
         _doi(x, bc, nd, 'Lấy lại số mới', lay_ngay=hom_nay())
 
@@ -243,6 +298,6 @@ def buoc(x, b):
     if (c := canh(x.db, bc['nd'])) and b.get('da_xem') is not True:
         raise Loi('Còn chỗ cần đọc lại: ' + '. '.join(c), 409)
     lan = x.db.execute('SELECT COALESCE(MAX(lan),0)+1 FROM dv_bct_ban WHERE bct_id=?', (bc['id'],)).fetchone()[0]
-    chen(x.db, 'dv_bct_ban', dict(bct_id=bc['id'], lan=lan, nd=json.dumps(bc['nd'], ensure_ascii=False), chu=viet(bc['tuan'], bc['lay_ngay'], bc['nd']), duyet_id=uid, duyet_ten=x.user['name'], luc=bay_gio()))
+    chen(x.db, 'dv_bct_ban', dict(bct_id=bc['id'], lan=lan, nd=json.dumps(bc['nd'], ensure_ascii=False), chu=_ky(bc)['viet'](bc['tuan'], bc['lay_ngay'], bc['nd']), duyet_id=uid, duyet_ten=x.user['name'], luc=bay_gio()))
     _ghi(x, bc, f'Duyệt lần {lan}', '. '.join(c), tt=DUYET, tra='')
-    nhat_ky(x.db, uid, 'Duyệt báo cáo tuần gửi khách', f"Tuần {_ngay(bc['tuan'])}, lần {lan}")
+    nhat_ky(x.db, uid, 'Duyệt báo cáo gửi khách', f"{_ky(bc)['ten'](bc['tuan']).capitalize()}, lần {lan}")

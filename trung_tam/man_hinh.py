@@ -24,6 +24,7 @@ MAN = {
     'kpi': ('Chỉ số', 'Mục tiêu và kết quả theo tuần, tháng, quý, năm, có kịp tiến độ hay không.', 'bieudo', 'duong', '#2f62b5'),
     'rui-ro': ('Rủi ro và vấn đề', 'Chuyện có thể làm trễ dự án, ai xử lý, hạn nào.', 'canh', 'bang', '#cf4a3f'),
     'cuoc-hop': ('Cuộc họp', 'Biên bản, điều đã quyết và việc phải làm sau họp.', 'nguoi', 'the', '#7d68c4'),
+    'bao-cao-nguoi': ('Báo cáo công việc', 'Từng người trong đội xong gì, đang làm gì, trễ và vướng ở đâu, theo ngày hoặc tuần.', 'viec', 'bang', '#2f7de1'),
     'bao-cao-tuan': ('Báo cáo tuần dự án', 'Tuần này xong gì, tuần tới làm gì, đang vướng ở đâu.', 'lich', 'the', '#1f9d6b'),
     'tri-thuc': ('Kho tri thức', 'Tài liệu, số liệu đã chốt và câu không được dùng của dự án.', 'kho', 'the', '#7a5bd0'),
     'viec': ('Việc hôm nay', 'Danh sách khách cần gọi, cần chăm trong ngày, việc gấp nằm trên đầu.', 'viec', 'bang', '#2f7de1'),
