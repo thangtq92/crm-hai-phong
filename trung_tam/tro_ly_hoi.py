@@ -150,7 +150,7 @@ def _mot_bai(ma, s):
     o_ten, o_hoi = _o(ten), _o(f'{hoi} . {man}')
     for i in range(1, len(khuc) - 2, 3):
         dong = ([tom] + _chu_cua(khuc[0]) if i == 1 else []) + _chu_cua(khuc[i + 2])
-        muc = html.unescape(re.sub(r'<[^>]+>', '', khuc[i + 1])).strip()
+        muc = html.unescape(re.sub(r'<i\b[^>]*>.*?</i>|<[^>]+>', '', khuc[i + 1])).strip()  # bỏ số mục 1.2.1: số không phải chữ để tìm
         yield {'bai': ten, 'muc': muc, 'duong': f'/huong-dan/{ma}.html#{khuc[i]}', 'ma': ma, 'dong': dong, 'o': (_o(re.sub(r'^Bước \d+: ', '', muc)), o_ten, o_hoi, _o(' . '.join(dong)))}
 
 

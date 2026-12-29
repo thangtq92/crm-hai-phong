@@ -109,6 +109,8 @@ with May360(0) as m:
     kt('mọi đường trả về mở được, mục có thật', len(duong) > 40 and not hong, (len(duong), hong[:5]))
     r = tim('đổi mật khẩu')[1]['ds'][0]
     kt('kết quả đủ tên mục, tên bài, đoạn trích ngắn, không lẫn thẻ html', set(r) == {'bai', 'muc', 'duong', 'trich'} and 'mật khẩu' in r['trich'].lower() and len(r['trich']) <= 260 and '<' not in r['trich'], r)
+    ten_muc = [x['muc'] for q, _ in ds for x in tim(q)[1]['ds']]
+    kt('tên mục trong câu trả lời không dính số mục 1.2.1', len(ten_muc) > 40 and not any(re.match(r'\d+\.\d+', x) for x in ten_muc), ten_muc[:5])
     kt('hỏi cùng câu có dấu và không dấu đều ra cùng mục', tim('doi mat khau')[1]['ds'][0]['duong'] == r['duong'])
     kt('câu trống, quá ngắn, quá dài bị từ chối', [tim(q)[0] for q in ('', ' ', 'a', 'chấm công ' * 60)] == [400] * 4 and tim('x' * 300)[0] == 200)
     kt('câu có mã html không làm hỏng và không ra bài gượng ép', tim('<script>alert(1)</script>')[1].get('ds') == [])
