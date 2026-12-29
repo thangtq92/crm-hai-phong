@@ -76,4 +76,7 @@ const ctToiUu = (noi, d, di) => {
   $$('details[data-ctm-phep]', noi).forEach(o => o.addEventListener('toggle', () => o.open && mo(o)));
 };
 
-App.page('cau-truc', { ten: 'Cấu trúc mã', icon: 'may', render: veCauTruc });
+App.page('cau-truc', {
+  ten: 'Cấu trúc mã', icon: 'may',
+  render(el, q) { return veCauTruc(el, q); },
+});
