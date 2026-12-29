@@ -4,8 +4,8 @@
   const pt = (a, b) => b ? Math.round(a / b * 100) : 0;
   const giaiDoan = g => { const nay = homNay(), dang = g.tu && g.den && g.tu <= nay && nay <= g.den; return html`<li><a href="#ke-hoach?gd=${g.id}"><span><b>${g.ten}</b>${dang ? html`<em class="dv-dang">Đang chạy</em>` : ''}<small>${g.tu || g.den ? `${fmt.ngay(g.tu) || '…'} đến ${fmt.ngay(g.den) || '…'}` : 'Chưa đặt ngày'}</small></span>
     <span class="dv-thanh"><i style="width:${pt(g.xong, g.tong)}%"></i></span><span class="so">${g.xong}/${g.tong}${g.tre ? html`<small class="qua-han">${g.tre} trễ</small>` : ''}</span></a></li>`; };
-  const bam = h => h.nut.filter(v => ['duyet', 'khach_duyet'].includes(v) || v === 'gui' && h.lam_id === App.me.id);
-  const ds1 = (ten, i, ds, href, rong) => Tam.the({ icon: i, ten, nut: ds.length ? html`<a href="${href}">Xem hết</a>` : '' }, ds.length ? html`<ul class="dv-gon">${ds.map(h => html`<li data-dv-mo="${h.id}"><div><button type="button" class="dv-ten">${h.ten}</button><small class="mo">${[h.lam_id ? App.tenNV(h.lam_id) : h.lam_ngoai || 'Chưa giao', h.gd].filter(Boolean).join(' · ')}</small></div><span>${bam(h).length ? Dv.nutViec(h, bam(h)) : Dv.han(h)}</span></li>`)}</ul>` : html`<p class="mo">${rong}</p>`);
+  const bam = h => h.nut.filter(v => ['duyet', 'khach_duyet'].includes(v) || v === 'gui' && DvCung.la(h, App.me.id));
+  const ds1 = (ten, i, ds, href, rong) => Tam.the({ icon: i, ten, nut: ds.length ? html`<a href="${href}">Xem hết</a>` : '' }, ds.length ? html`<ul class="dv-gon">${ds.map(h => html`<li data-dv-mo="${h.id}"><div><button type="button" class="dv-ten">${h.ten}</button><small class="mo">${[DvCung.chu(h), h.gd].filter(Boolean).join(' · ')}</small></div><span>${bam(h).length ? Dv.nutViec(h, bam(h)) : Dv.han(h)}</span></li>`)}</ul>` : html`<p class="mo">${rong}</p>`);
   const ICON = { tien_do: 'bieudo', tre: 'dong_ho', nguoi: 'nguoi', cho: 'xong', kpi: 'dich', cd: 'loa', bai: 'lich', rui_ro: 'canh' };
   const HINH = { la: ['Tốt', '#1c9a6c'], cam: ['Để ý', '#e2852a'], do: ['Nguy', '#cf4a3f'], xam: ['–', '#8b97a8'] };
 

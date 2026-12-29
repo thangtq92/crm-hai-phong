@@ -7,7 +7,7 @@
 import datetime as dt
 import re
 
-from . import dich_vu as dv, dv_hd_ky as K, dv_ht as H, dv_mkt as M, dv_phoi_mang as G, dv_yc
+from . import dich_vu as dv, dv_cung_lam as cl, dv_hd_ky as K, dv_ht as H, dv_mkt as M, dv_phoi_mang as G, dv_yc
 from .core import Loi, bo_dau, chuoi, doc_int, hom_nay, one, rows
 
 MOI = 15           # số dòng mỗi cột một lần tải
@@ -26,11 +26,11 @@ def _ngay(a, b):
 def _hang_muc(x, nay):
     dk, a = dv.pham_vi(x)
     chan = dict(x.db.execute('SELECT truoc_id,COUNT(*) FROM dv_hm WHERE bo=0 AND tt<3 AND truoc_id IS NOT NULL GROUP BY 1').fetchall())
-    ds = rows(x.db.execute(f"""SELECT h.id,h.ten,h.nhom,h.tt,h.ben,h.lam_id,h.lam_ngoai,{G.CHO} duyet_id,h.dt_lam,h.dt_duyet,h.tu,h.han,h.khach_han,h.uu,h.vuong,substr(h.created,1,10) tao,substr(h.gui_luc,1,10) gui,substr(h.duyet_luc,1,10) duyet,p.tt truoc_tt
+    ds = rows(x.db.execute(f"""SELECT h.id,h.ten,h.nhom,h.tt,h.ben,h.lam_id,h.lam_ngoai,{G.CHO} duyet_id,h.dt_lam,h.dt_duyet,h.tu,h.han,h.khach_han,h.uu,h.vuong,substr(h.created,1,10) tao,substr(h.gui_luc,1,10) gui,substr(h.duyet_luc,1,10) duyet,p.tt truoc_tt,{cl.COT}
         FROM dv_hm h LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 WHERE {dk} AND h.tt<3 ORDER BY h.id LIMIT ?""", (*a, TOI_DA)))
     ra, chua = [], 0
     for h in ds:
-        r = dict(kieu='hm', id=h['id'], ten=h['ten'], u=None, dt=None, ngoai='', han=h['han'], uu=h['uu'], chan=chan.get(h['id'], 0), phu='', nhom=h['nhom'], lq={('u', h['lam_id']), ('u', h['duyet_id']), ('dt', h['dt_lam']), ('dt', h['dt_duyet'])})
+        r = dict(kieu='hm', id=h['id'], ten=h['ten'], u=None, dt=None, ngoai='', han=h['han'], uu=h['uu'], chan=chan.get(h['id'], 0), phu='', nhom=h['nhom'], lq={*(('u', i) for i in cl.nhom(h)), ('u', h['duyet_id']), ('dt', h['dt_lam']), ('dt', h['dt_duyet'])})
         if h['tt'] == dv.LAM and (h['tu'] > nay or h['truoc_tt'] is not None and h['truoc_tt'] < dv.XONG):
             chua += 1
             continue
@@ -146,7 +146,7 @@ def nguoi(x):
     giu = dict(db.execute('SELECT dt_id,COUNT(*) FROM dv_dk WHERE bo=0 GROUP BY 1').fetchall()) if x.co('hop-dong') else {}
     so = lambda d, i, k: (d.get(i) or {}).get(k) or 0  # noqa: E731
     khach = [p | dict(ten_vai=H.VAI[p['vai']][0], y_nghia=H.VAI[p['vai']][1], duyet_duoc=bool(H.VAI[p['vai']][2]), lam=so(lam, p['id'], 'n'), duyet=so(duyet, p['id'], 'n'), qua=so(lam, p['id'], 'q') + so(duyet, p['id'], 'q'), tre=so(duyet, p['id'], 'tre'), yc=gui.get(p['id'], 0), dk=giu.get(p['id'], 0)) for p in H.ds_dt(db)]
-    ta = {r['ai']: r for r in rows(db.execute(f"SELECT h.lam_id ai,SUM(h.tt=0) n,SUM(h.tt=0 AND h.han<>'' AND h.han<?) q FROM dv_hm h WHERE {dk} AND h.ben='hp' AND h.tt<3 GROUP BY 1", (nay, *a)))}
+    ta = {r['ai']: r for r in rows(db.execute(f"SELECT n.ai,SUM(h.tt=0) n,SUM(h.tt=0 AND h.han<>'' AND h.han<?) q FROM {cl.MOI_NGUOI} n JOIN dv_hm h ON h.id=n.hm WHERE {dk} AND h.ben='hp' AND h.tt<3 GROUP BY 1", (nay, *a)))}
     kiem = {r['ai']: r for r in rows(db.execute(f"SELECT {G.CHO} ai,COUNT(*) n,SUM(h.han<>'' AND h.han<?) q FROM dv_hm h WHERE {dk} AND h.tt=1 GROUP BY 1", (nay, *a)))}
     xl = dict(db.execute(f'SELECT y.xl_id,COUNT(*) FROM dv_yc y WHERE {dy} AND y.tt<3 GROUP BY 1', ay).fetchall())
     co_duyet = dv.nguoi_duyet(db)

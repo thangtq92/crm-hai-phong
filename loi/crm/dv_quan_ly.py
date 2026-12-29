@@ -3,7 +3,7 @@ import calendar
 import datetime as dt
 import re
 
-from . import dich_vu as dv, dv_duyet_cap, dv_ket_qua
+from . import dich_vu as dv, dv_cung_lam as cl, dv_duyet_cap, dv_ket_qua
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 CO_THE = ('lam_id', 'duyet_id', 'han', 'gd_id', 'uu', 'nhom', 'khach_duyet', 'cd_id')  # mục đổi được cho nhiều hạng mục một lần
@@ -76,7 +76,7 @@ def lap(db, user, b):
         if han in co:
             continue
         i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'duyet2_id', 'duyet3_id', 'uu', 'gio', 'cd_id', 'ben', 'chia', 'dt_lam', 'dt_duyet', 'dk_id')}, 'khach_duyet': bool(h['khach_duyet']),
-                              'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
+                              'cung': cl.cung(h), 'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
         db.execute('UPDATE dv_hm SET goc_id=? WHERE id=?', (goc['id'], i))
         moi += 1
         for t in muc:
@@ -128,14 +128,14 @@ def muc(x, b):
 
 # ---------- Đọc ----------
 def doi_ngu(db, ngay):
-    """Từng người: đang giữ gì, 7 ngày tới nặng tới đâu, trong `ngay` ngày qua làm ra sao. Đúng hạn: lần gửi duyệt cuối không muộn hơn hạn."""
+    """Từng người: đang giữ gì, 7 ngày tới nặng tới đâu, trong `ngay` ngày qua làm ra sao. Người cùng làm được đếm như người làm chính, giờ dự tính thì chia đều. Đúng hạn: lần gửi duyệt cuối không muộn hơn hạn."""
     nay = hom_nay()
     toi, tu = cong_ngay(nay, 7), cong_ngay(nay, -ngay)
-    ds = rows(db.execute("""SELECT u.id, COALESCE(SUM(h.tt<3),0) mo, COALESCE(SUM(h.tt=0),0) lam, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<:nay),0) tre, COALESCE(SUM(h.tt=0 AND h.uu=2),0) gap,
-        COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<=:toi),0) tuan, COALESCE(SUM(CASE WHEN h.tt=0 AND h.han<>'' AND h.han<=:toi THEN h.gio END),0) gio,
+    ds = rows(db.execute(f"""SELECT u.id, COALESCE(SUM(h.tt<3),0) mo, COALESCE(SUM(h.tt=0),0) lam, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<:nay),0) tre, COALESCE(SUM(h.tt=0 AND h.uu=2),0) gap,
+        COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<=:toi),0) tuan, ROUND(COALESCE(SUM(CASE WHEN h.tt=0 AND h.han<>'' AND h.han<=:toi THEN h.gio/{cl.SO_NGUOI} END),0),1) gio,
         COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu),0) xong, COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu AND h.han<>''),0) co_han, COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu AND h.han<>'' AND substr(h.gui_luc,1,10)<=h.han),0) dung,
         COALESCE(SUM(CASE WHEN h.tt=3 AND h.xong_luc>=:tu THEN MAX(h.lan-1,0) END),0) sua
-        FROM users u LEFT JOIN dv_hm h ON h.lam_id=u.id AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY tre DESC, tuan DESC, u.name""", dict(nay=nay, toi=toi, tu=tu)))
+        FROM users u LEFT JOIN {cl.MOI_NGUOI} n ON n.ai=u.id LEFT JOIN dv_hm h ON h.id=n.hm AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY tre DESC, tuan DESC, u.name""", dict(nay=nay, toi=toi, tu=tu)))
     cho = {r[0]: r[1] for r in db.execute(f"SELECT {dv_duyet_cap.DANG_CHO.format(h='')} ai,COUNT(*) FROM dv_hm WHERE bo=0 AND tt=1 GROUP BY 1 HAVING ai IS NOT NULL")}
     for n in ds:
         n['cho_duyet'] = cho.get(n['id'], 0)
@@ -155,8 +155,8 @@ def tuan(db, ngay='', khach=False):
 
     def lay(dk, *a, xep='h.uu DESC, h.han, h.id'):
         c = f'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE h.bo=0{loc} AND {dk}'
-        return {'so': db.execute('SELECT COUNT(*) ' + c, a).fetchone()[0], 'ds': rows(db.execute(f"""SELECT h.id,h.ten,h.lam_id,h.lam_ngoai,h.han,h.tt,h.uu,h.vuong,h.vuong_luc,h.xong_luc,h.gui_luc,h.duyet_luc,h.link,h.khach_duyet,g.ten gd
-            {c} ORDER BY {xep} LIMIT 60""", a))}
+        return {'so': db.execute('SELECT COUNT(*) ' + c, a).fetchone()[0], 'ds': [cl.hien(h) for h in rows(db.execute(f"""SELECT {cl.COT},h.id,h.ten,h.lam_id,h.lam_ngoai,h.han,h.tt,h.uu,h.vuong,h.vuong_luc,h.xong_luc,h.gui_luc,h.duyet_luc,h.link,h.khach_duyet,g.ten gd
+            {c} ORDER BY {xep} LIMIT 60""", a))]}
     return {'tu': tu, 'den': cong_ngay(het, -1), 'nay': nay, 'tong': dv.tong(db), 'xong': lay('h.tt=3 AND h.xong_luc>=? AND h.xong_luc<?', tu, het, xep='h.xong_luc'),
             'gui': lay('h.tt IN(1,2) AND h.gui_luc>=? AND h.gui_luc<?', tu, het, xep='h.gui_luc'), 'khach': lay('h.tt=2', xep='h.duyet_luc'), 'tre': lay("h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?", nay, xep='h.han'),
             'nay_ds': lay("h.tt<3 AND h.han>=? AND h.han<?", max(tu, nay), het, xep='h.han'),

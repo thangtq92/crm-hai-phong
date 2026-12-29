@@ -2,7 +2,7 @@
 
 Kết quả lưu theo từng lần gửi, đã nộp thì không sửa: muốn đổi thì trả sửa rồi gửi lần mới. Duyệt xong thì lần gửi đó mang dấu Đã duyệt.
 Ảnh nằm ở kho ảnh của dự án (anh.py), ở đây chỉ giữ mã. Khách ở cổng đối tác không thấy phần này."""
-from . import anh, core
+from . import anh, core, dv_cung_lam
 from .core import Loi, bay_gio, chen, chuoi, rows
 
 core.SCHEMA += """
@@ -58,8 +58,8 @@ def ds(db, hm):
 
 
 def duoc_ghi(x, h):
-    """Ghi được khó khăn, giải pháp: người làm hoặc người điều phối, khi hạng mục chưa xong."""
-    return h['tt'] < 3 and x.co('ghi') and (h['lam_id'] == x.user['id'] or x.co('hm_giao'))
+    """Ghi được khó khăn, giải pháp: người làm, người cùng làm hoặc người điều phối, khi hạng mục chưa xong."""
+    return h['tt'] < 3 and x.co('ghi') and (x.user['id'] in dv_cung_lam.nhom(h) or x.co('hm_giao'))
 
 
 def nhan_xet(x, b):

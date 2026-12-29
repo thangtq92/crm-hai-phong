@@ -5,7 +5,7 @@ Việc cha chỉ một cấp. Hoãn phải có lý do và ngày làm lại; ngà
 import calendar
 import datetime as dt
 
-from . import core, dich_vu as dv, dv_ht, dv_mkt as M
+from . import core, dich_vu as dv, dv_cung_lam, dv_ht, dv_mkt as M
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, ngay_vn, one, rows
 
 core.CHI_MUC += 'CREATE INDEX IF NOT EXISTS dvh_cha ON dv_hm(cha_id) WHERE cha_id IS NOT NULL;\n'
@@ -37,7 +37,7 @@ def ghi(db, user, id_, b):
             raise Loi(f'Tối đa {HO_TRO} người hỗ trợ')
         moi = {M.doc_nguoi(db, i, VAI[v], i if i in cu[v] else None) for i in ds} - {None}
         if v == 'u':
-            moi.discard(h['lam_id'])  # người làm chính thì không cần ghi là người hỗ trợ
+            moi -= dv_cung_lam.nhom(h)  # người làm chính, người cùng làm thì không cần ghi là người hỗ trợ
         if moi != set(cu[v]):
             db.execute('DELETE FROM dv_ph WHERE hm_id=? AND loai=?', (h['id'], v))
             for i in moi:
@@ -78,7 +78,7 @@ def chi_tiet(x, h):
     vai = rows(x.db.execute('SELECT loai,ai FROM dv_ph WHERE hm_id=? ORDER BY ai', (h['id'],)))
     return {'ho_tro': [v['ai'] for v in vai if v['loai'] == 'u'], 'gs': next((v['ai'] for v in vai if v['loai'] == 'gs'), None),
             'cha': one(x.db.execute(f'SELECT h.id,h.ten FROM dv_hm h WHERE h.id=? AND {dk}', (h['cha_id'], *a))) if h['cha_id'] else None,
-            'con': rows(x.db.execute(f'SELECT h.id,h.ten,h.tt,h.han,h.lam_id FROM dv_hm h WHERE h.cha_id=? AND {dk} ORDER BY h.han=\'\',h.han,h.id LIMIT 60', (h['id'], *a)))}
+            'con': [dv_cung_lam.hien(c) for c in rows(x.db.execute(f'SELECT h.id,h.ten,h.tt,h.han,h.lam_id,{dv_cung_lam.COT} FROM dv_hm h WHERE h.cha_id=? AND {dk} ORDER BY h.han=\'\',h.han,h.id LIMIT 60', (h['id'], *a)))]}
 
 
 def lam_cha(db):

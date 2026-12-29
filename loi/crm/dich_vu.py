@@ -5,7 +5,7 @@ Trả sửa ở bước nào cũng về 0 và bắt buộc có lý do. Trạng t
 Khách chưa đăng nhập: người của Hải Phong ghi lại kết quả khách duyệt, kèm tên người duyệt, ngày và bằng chứng."""
 import re
 
-from . import core, du_an, dv_duyet_cap as cap, dv_hs, dv_ht, dv_ket_qua, dv_mkt, nhan, quyen  # noqa: F401 dv_ht, dv_hs khai thêm bảng
+from . import core, du_an, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hs, dv_ht, dv_ket_qua, dv_mkt, nhan, quyen  # noqa: F401 dv_ht, dv_hs khai thêm bảng
 from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -85,7 +85,8 @@ def duoc_lam(h, user, duyet_khac):
     co, ds = (lambda k: quyen.co(user, k)), []
     if not co('ghi') or h['bo']:
         return ds
-    minh = h['lam_id'] == user['id']
+    lam = cl.nhom(h)  # người làm chính và người cùng làm có quyền như nhau
+    minh = user['id'] in lam
     if chua_giao(h):  # chưa ai nhận thì chưa có gì để gửi duyệt, việc duy nhất là giao người
         if co('hm_giao'):
             ds.append('giao')
@@ -93,7 +94,7 @@ def duoc_lam(h, user, duyet_khac):
         ds += ['gui', 'vuong']
     if h['tt'] < XONG and (minh or co('hm_giao')):
         ds.append('muc')
-    if h['tt'] == HP and co('hm_duyet') and (not minh or not duyet_khac - {user['id']}) and cap.duoc(h, user['id'], duyet_khac):
+    if h['tt'] == HP and co('hm_duyet') and (not minh or not duyet_khac - lam) and cap.duoc(h, user['id'], duyet_khac):
         ds += ['duyet', 'tra']
     if h['tt'] == KHACH and co('hm_khach'):
         ds += ['khach_duyet', 'khach_tra']
@@ -105,7 +106,7 @@ def duoc_lam(h, user, duyet_khac):
 
 
 def lay(db, id_, dk='h.bo=0', a=()):
-    h = one(db.execute(f'SELECT h.* FROM dv_hm h WHERE h.id=? AND {dk}', (doc_int(id_, 'Mã hạng mục'), *a)))
+    h = one(db.execute(f'SELECT h.*,{cl.COT} FROM dv_hm h WHERE h.id=? AND {dk}', (doc_int(id_, 'Mã hạng mục'), *a)))
     if not h:
         raise Loi('Không có hạng mục này, hoặc bạn không được xem', 404)
     return h
@@ -192,13 +193,16 @@ def luu(db, user, b, hoi_ly=False):
         raise Loi('Người duyệt phải khác người làm')
     if d['duyet_id'] and d['duyet_id'] != giu.get('duyet_id') and d['duyet_id'] not in nguoi_duyet(db):
         raise Loi('Người được chọn chưa có quyền duyệt. Đổi vai trò cho họ trước')
+    cung = cl.doc(db, cu, d, b)
     if cu:
         if cu['tt'] == KHACH and not d['khach_duyet']:
             raise Loi('Đang chờ khách duyệt nên không bỏ bước khách duyệt được')
         if b.get('updated') and b['updated'] != cu['updated']:
             raise Loi('Hạng mục vừa được người khác sửa. Mở lại để xem bản mới', 409)
         doi = {k: v for k, v in d.items() if v != cu[k]}
-        if not doi:
+        if doi_cung := cung != cl.cung(cu):
+            cl.luu(db, cu['id'], cung)
+        if not doi and not doi_cung:
             return cu['id']
         ly = chuoi(b.get('ly_do_han'), 300)
         if 'han' in doi:
@@ -211,9 +215,12 @@ def luu(db, user, b, hoi_ly=False):
             ten.append((f"hạn thành {core.ngay_vn(d['han'])}" if d['han'] else 'bỏ hạn') + (f". Lý do lùi: {ly or 'chưa ghi'}" if doi.get('lui') else ''))
         if 'lam_id' in doi or 'lam_ngoai' in doi:
             ten.append('người làm')
+        if doi_cung:
+            ten.append('người cùng làm')
         ghi_buoc(db, cu['id'], user['id'], 'Sửa', ', '.join(ten))
         return cu['id']
     id_ = _ghi(db, None, d | dict(boi=user['id']))
+    cl.luu(db, id_, cung)
     ghi_buoc(db, id_, user['id'], 'Tạo hạng mục')
     nhat_ky(db, user['id'], 'Thêm hạng mục', d['ten'])
     return id_
@@ -223,7 +230,7 @@ def buoc(db, user, id_, viec, b):
     """Chuyển trạng thái. Nơi duy nhất đổi tt, dùng cho cả nút trong dự án và nút ở phiếu giao việc của Trung tâm."""
     if viec not in BUOC:
         raise Loi('Thao tác không hợp lệ')
-    dk, a = ('h.bo=0', ()) if quyen.co(user, 'xem_het') else ('h.bo=0 AND (h.lam_id=? OR ? IN(h.duyet_id,h.duyet2_id,h.duyet3_id) OR h.boi=?)', [user['id']] * 3)
+    dk, a = ('h.bo=0', ()) if quyen.co(user, 'xem_het') else (f'h.bo=0 AND ({cl.LAM} OR ? IN(h.duyet_id,h.duyet2_id,h.duyet3_id) OR h.boi=?)', [user['id']] * 4)
     h, (tu, ten) = lay(db, id_, dk, a), BUOC[viec]
     duyet = nguoi_duyet(db)
     if h['tt'] != tu:
@@ -231,7 +238,7 @@ def buoc(db, user, id_, viec, b):
     if viec == 'gui' and chua_giao(h):
         raise Loi('Hạng mục chưa có người làm. Giao người trước rồi mới gửi duyệt')
     if viec not in duoc_lam(h, user, duyet):
-        raise Loi('Người làm không tự duyệt phần của mình. Nhờ người duyệt khác' if viec in ('duyet', 'tra') and h['lam_id'] == user['id'] else 'Bạn không có quyền làm bước này', 403)
+        raise Loi('Người làm không tự duyệt phần của mình. Nhờ người duyệt khác' if viec in ('duyet', 'tra') and user['id'] in cl.nhom(h) else 'Bạn không có quyền làm bước này', 403)
     nd, link, luc = chuoi(b.get('nd'), 2000), doc_link(b.get('link')), bay_gio()
     if viec in ('tra', 'khach_tra', 'mo_lai') and len(nd) < 5:
         raise Loi('Ghi rõ lý do để người làm biết phải sửa gì')
@@ -249,7 +256,7 @@ def buoc(db, user, id_, viec, b):
         con, d, ten = cap.qua(h, user['id'], luc, ten)
         if not con:
             d |= dict(tt=KHACH if h['khach_duyet'] else XONG, duyet_luc=luc, **(dv_ht.sang_khach(h, b) if h['khach_duyet'] else {'xong_luc': luc}))
-        if h['lam_id'] == user['id']:
+        if user['id'] in cl.nhom(h):
             ten = 'Tự duyệt, dự án chưa có người duyệt khác'
     elif viec == 'khach_duyet':
         ai, ngay = chuoi(b.get('khach_ten'), 80), doc_ngay(b.get('khach_ngay'), 'Ngày khách duyệt')
@@ -279,25 +286,26 @@ def nghi(db, cu, moi=None, boi=None):
     ten = lambda i: (one(db.execute('SELECT name FROM users WHERE id=?', (i,))) or {}).get('name', '')  # noqa: E731
     duyet = nguoi_duyet(db)
     dv_mkt.nghi(db, cu, moi)
-    for h in rows(db.execute('SELECT id,lam_id,duyet_id,duyet2_id,duyet3_id,tt FROM dv_hm WHERE bo=0 AND tt<3 AND (lam_id=? OR ? IN(duyet_id,duyet2_id,duyet3_id))', (cu, cu))):
-        d = {}
+    for h in rows(db.execute(f'SELECT h.id,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.tt,{cl.COT} FROM dv_hm h WHERE h.bo=0 AND h.tt<3 AND ({cl.LAM} OR ? IN(h.duyet_id,h.duyet2_id,h.duyet3_id))', (cu,) * 3)):
+        d, nhan, cung = {}, moi, set(cl.cung(h))
         if h['lam_id'] == cu:
-            d['lam_id'] = moi
+            d['lam_id'] = nhan = moi or cl.len_thay(db, h, cu)
         lam = d.get('lam_id', h['lam_id'])
         if h['duyet_id'] == cu:
-            d['duyet_id'] = moi if moi in duyet and moi not in (lam, h['duyet2_id'], h['duyet3_id']) else None
+            d['duyet_id'] = moi if moi in duyet and moi not in (lam, h['duyet2_id'], h['duyet3_id'], *cung) else None
         elif h['duyet_id'] and h['duyet_id'] == lam:
             d['duyet_id'] = None
-        d |= cap.nghi(h | d, cu, moi, duyet, lam)
+        d |= cap.nghi(h | d, cu, moi, duyet - cung, lam)
+        cl.nghi(db, cu, moi, [h | d])
         _ghi(db, h['id'], d)
-        ghi_buoc(db, h['id'], boi, 'Đổi người', f'{ten(cu)} nghỉ' + (f', chuyển cho {ten(moi)}' if moi else ', chưa có người nhận'))
+        ghi_buoc(db, h['id'], boi, 'Đổi người', f'{ten(cu)} nghỉ' + (f', chuyển cho {ten(nhan)}' if nhan else ', chưa có người nhận'))
 
 
 def dem(x):
     """Số trên menu: việc đang chờ chính người này bấm."""
     dk, a = pham_vi(x)
-    r = one(x.db.execute(f"""SELECT COALESCE(SUM(tt=1 AND COALESCE(lam_id,0)<>? AND COALESCE({cap.DANG_CHO.format(h='h.')}=?,? NOT IN(COALESCE(duyet2_id,0),COALESCE(duyet3_id,0)))),0) hp, COALESCE(SUM(tt=2),0) khach,
-        COALESCE(SUM(tt=0 AND lam_id=?),0) lam, COALESCE(SUM(tt=0 AND lam_id=? AND han<>'' AND han<?),0) tre FROM dv_hm h WHERE {dk}""", (x.user['id'],) * 5 + (hom_nay(), *a)))
+    r = one(x.db.execute(f"""SELECT COALESCE(SUM(tt=1 AND NOT COALESCE({cl.LAM},0) AND COALESCE({cap.DANG_CHO.format(h='h.')}=?,? NOT IN(COALESCE(duyet2_id,0),COALESCE(duyet3_id,0)))),0) hp, COALESCE(SUM(tt=2),0) khach,
+        COALESCE(SUM(tt=0 AND {cl.LAM}),0) lam, COALESCE(SUM(tt=0 AND {cl.LAM} AND han<>'' AND han<?),0) tre FROM dv_hm h WHERE {dk}""", (x.user['id'],) * 8 + (hom_nay(), *a)))
     bai = 0
     if x.co('lich-noi-dung') and x.co('hm_duyet'):
         bai = x.db.execute('SELECT COUNT(*) FROM dv_bai WHERE bo=0 AND tt=3 AND COALESCE(viet_id,0)<>? AND (duyet_id IS NULL OR duyet_id=?)', (x.user['id'],) * 2).fetchone()[0]

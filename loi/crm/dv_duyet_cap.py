@@ -3,6 +3,7 @@
 Cấp 1 là duyet_id, cấp 2 và 3 là duyet2_id, duyet3_id. Suốt lúc chờ nội bộ duyệt, tt vẫn là 1; cap là số cấp đã duyệt trong lần gửi này, cap_ai ghi 'người:lúc,người:lúc'.
 Cấp cuối duyệt thì mới sang khách hoặc xong. Trả sửa ở cấp nào cũng về đang làm, gửi lại thì duyệt từ cấp 1.
 Từ hai cấp trở lên thì chỉ đúng người của cấp đang chờ bấm được. Cấp để trống, hoặc người của cấp đó đã nghỉ, mất quyền duyệt, thì ai có quyền duyệt cũng bấm được, trừ người đã giữ cấp khác."""
+from . import dv_cung_lam as cl
 from .core import Loi, doc_int
 
 COT = ('duyet_id', 'duyet2_id', 'duyet3_id')
@@ -35,14 +36,14 @@ def duoc(h, uid, duyet):
         return True
     if (dang := nguoi(h)) in duyet:
         return uid == dang
-    return uid not in (khac := _khac(h)) or not duyet - khac - {h['lam_id']}
+    return uid not in (khac := _khac(h)) or not duyet - khac - cl.nhom(h)
 
 
 def nguoi_cho(h, duyet):
     """Một người cho phiếu giao việc của Trung tâm: người của cấp đang chờ, cấp để trống thì người đầu tiên duyệt được."""
     if so_cap(h) < 2 or h['tt'] != 1 or nguoi(h) in duyet:
         return nguoi(h)
-    return next((i for i in sorted(duyet - {h['lam_id']}) if duoc(h, i, duyet)), None)
+    return next((i for i in sorted(duyet - cl.nhom(h)) if duoc(h, i, duyet)), None)
 
 
 def qua(h, uid, luc, ten):

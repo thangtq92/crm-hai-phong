@@ -1,5 +1,5 @@
 """Ai lo mảng nào ở dự án Dịch vụ nhiều người. Mảng là ô Loại của hạng mục (dv_hm.nhom). Đọc từ việc đang mở, không có bảng phân công riêng để khỏi phải nhập lần hai: đổi người ở hạng mục là màn đổi theo. API ở api_dv_phoi.py."""
-from . import dich_vu as dv, dv_duyet_cap, dv_luc
+from . import dich_vu as dv, dv_cung_lam as cl, dv_duyet_cap, dv_luc
 from .core import bo_dau, hom_nay, rows
 
 TOI_DA = 3000  # số hạng mục đang mở được xét
@@ -10,7 +10,7 @@ CHUA = ''      # hạng mục chưa ghi loại
 def mo(x):
     """Hạng mục đang mở người gọi được xem, mỗi dòng kèm: ben đang giữ, ai: mã người giữ ('u-3', 'dt-5', 'n-Tên đội', '' là chưa rõ ai), qua: đã quá hạn."""
     dk, a = dv.pham_vi(x)
-    ds, nay = rows(x.db.execute(f'SELECT h.nhom,h.tt,h.ben,h.lam_id,h.lam_ngoai,{CHO} duyet_id,h.dt_lam,h.dt_duyet,h.han,h.khach_han FROM dv_hm h WHERE {dk} AND h.tt<3 ORDER BY h.id LIMIT ?', (*a, TOI_DA))), hom_nay()
+    ds, nay = rows(x.db.execute(f'SELECT {cl.COT},h.nhom,h.tt,h.ben,h.lam_id,h.lam_ngoai,{CHO} duyet_id,h.dt_lam,h.dt_duyet,h.han,h.khach_han FROM dv_hm h WHERE {dk} AND h.tt<3 ORDER BY h.id LIMIT ?', (*a, TOI_DA))), hom_nay()
     for h in ds:
         khach = h['tt'] == dv.KHACH or h['tt'] == dv.LAM and h['ben'] == 'khach'
         i = (h['dt_duyet'] if h['tt'] == dv.KHACH else h['dt_lam']) if khach else h['duyet_id'] if h['tt'] == dv.HP else h['lam_id']
@@ -21,7 +21,7 @@ def mo(x):
 
 def _tham_gia(h):
     """Mã những người có phần trong một hạng mục, dù lúc này việc đang ở ai."""
-    return {f'{k}-{v}' for k, v in (('u', h['lam_id']), ('u', h['duyet_id']), ('dt', h['dt_lam']), ('dt', h['dt_duyet']), ('n', h['lam_ngoai'] if h['ben'] == 'hp' else '')) if v}
+    return {f'{k}-{v}' for k, v in (*(('u', i) for i in cl.nhom(h)), ('u', h['duyet_id']), ('dt', h['dt_lam']), ('dt', h['dt_duyet']), ('n', h['lam_ngoai'] if h['ben'] == 'hp' else '')) if v}
 
 
 def cua_nguoi(ds):

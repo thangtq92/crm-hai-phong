@@ -10,7 +10,7 @@
       const ganDau = d => { on(el, 'click', '[data-lui]', b => { const n = +b.dataset.lui; if (d.thang) S.thang = congNgay(d.thang + '-15', n * 30).slice(0, 7); else S.ngay = congNgay(d.tu, n * 7); App.lamMoi(); }); on(el, 'click', '[data-ban]', b => { S.ban = b.dataset.ban; App.lamMoi(); }); };
       if (S.ban) return ganDau(await Dv.bct(el, S, dau));
       const d = await api.get('/api/dv/tuan', S.ngay ? { ngay: S.ngay } : {}), t = d.tong, nayTuan = d.tu <= d.nay && d.nay <= d.den;
-      const ngay = s => fmt.ngay(s).slice(0, 5), ai = h => h.lam_id ? App.tenNV(h.lam_id) : h.lam_ngoai || 'chưa giao';
+      const ngay = s => fmt.ngay(s).slice(0, 5), ai = h => DvCung.chu(h, 'chưa giao');
       const PHAN = [['Đã xong trong tuần', 'xong', d.xong, ai, 'Tuần này chưa xong hạng mục nào.'], ['Đã gửi duyệt trong tuần', 'len', d.gui, h => `${ai(h)}, ${Dv.TT()[h.tt].toLowerCase()}`],
         [`Đang chờ ${Dv.khach()} duyệt`, 'khach', d.khach, h => h.duyet_luc ? `gửi từ ${ngay(h.duyet_luc)}` : ''], ['Trễ hạn', 'canh', d.tre, h => `${ai(h)}, hạn ${ngay(h.han)}`], ['Đang vướng', 'canh', d.vuong, h => `${ai(h)}: ${h.vuong}`],
         ...(nayTuan ? [['Còn phải xong trong tuần này', 'viec', d.nay_ds, h => `${ai(h)}, hạn ${ngay(h.han)}`]] : []), ...(congNgay(d.den, 7) >= d.nay ? [['Kế hoạch tuần tới', 'lich', d.toi, h => `${ai(h)}, hạn ${ngay(h.han)}`, 'Chưa có hạng mục nào có hạn trong tuần tới.']] : [])].map(([ten, i, p, phu, rong]) => ({ ten, i, ds: p.ds, so: p.so, phu, rong })).filter(p => p.so || p.rong);

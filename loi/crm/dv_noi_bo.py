@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv, dv_bai, dv_bh, dv_duyet_cap as cap, dv_hd, dv_kpi, dv_thu, dv_yc
+from . import bao_tin, dich_vu as dv, dv_bai, dv_bh, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hd, dv_kpi, dv_thu, dv_yc
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -9,7 +9,7 @@ TOI_DA = 300
 def doi(db, b, q):
     """GET /noi-bo/dv/doi?v= : hạng mục đổi sau số v, kể cả đã bỏ. moi = số lớn nhất hiện có; nhỏ hơn v nghĩa là dữ liệu vừa được khôi phục, Trung tâm phải đọc lại từ đầu."""
     v = doc_int(q.get('v'), 'Số')
-    ds = rows(db.execute("""SELECT h.id,h.ten,h.mo_ta,h.xong_khi,h.link,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.boi,h.han,h.tt,h.tra,h.lan,h.v,h.bo,g.ten gd,
+    ds = rows(db.execute("SELECT h.id,h.ten,h.mo_ta,h.xong_khi,h.link,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.boi,h.han,h.tt,h.tra,h.lan,h.v,h.bo,g.ten gd," + cl.COT + """,
         (SELECT nd FROM dv_buoc WHERE hm_id=h.id AND viec='Gửi duyệt' ORDER BY id DESC LIMIT 1) bao FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0
         WHERE h.v>? ORDER BY h.v LIMIT ?""", (v, TOI_DA)))
     muc, duyet = {}, dv.nguoi_duyet(db)
@@ -17,7 +17,7 @@ def doi(db, b, q):
         muc.setdefault(i, []).append('- ' + ten)
     for h in ds:  # phiếu chỉ biết một người duyệt: người của cấp đang chờ
         h['duyet_id'] = cap.nguoi_cho(h, duyet)
-        for k in ('duyet2_id', 'duyet3_id', 'cap', 'cap_ai'):
+        for k in ('duyet2_id', 'duyet3_id', 'cap', 'cap_ai', 'cl'):
             del h[k]
     for h in ds:  # phiếu ở Trung tâm chỉ có mô tả, nên việc cần làm được ghi nối vào đó
         if h['id'] in muc:
@@ -53,11 +53,11 @@ def toan_canh(db, ky=None):
 
 
 def nguoi(db, ky):
-    """Từng người ở màn Tổng quan của Trung tâm: việc là hạng mục mình làm. Không có tiền, đơn, khách nên để None, không phải 0."""
+    """Từng người ở màn Tổng quan của Trung tâm: việc là hạng mục mình làm chính hoặc cùng làm. Không có tiền, đơn, khách nên để None, không phải 0."""
     nay, khong = hom_nay(), dict.fromkeys(('tien', 'don', 'tien_truoc', 'khach', 'lien_he', 'lai'))
     return [dict(r) | khong for r in db.execute("""SELECT u.id, u.name ten, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<?),0) qua_han, COALESCE(SUM(h.tt=0 AND h.han=?),0) viec_nay,
         COALESCE(SUM(h.tt=0 AND (h.han='' OR h.han>?)),0) sap, COALESCE(SUM(h.xong_luc>=? AND h.xong_luc<?),0) xong
-        FROM users u LEFT JOIN dv_hm h ON h.lam_id=u.id AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY u.name""", (nay, nay, nay, ky[0], cong_ngay(ky[1], 1)))]
+        FROM users u LEFT JOIN """ + cl.MOI_NGUOI + """ n ON n.ai=u.id LEFT JOIN dv_hm h ON h.id=n.hm AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY u.name""", (nay, nay, nay, ky[0], cong_ngay(ky[1], 1)))]
 
 
 def _hop_tac(db, ng):
@@ -92,10 +92,10 @@ def tin(db):
     """Việc chờ duyệt cho chuông. Người làm thì đã có phiếu giao việc lo, không báo hai lần."""
     ng, nay = bao_tin.Nguoi(db), hom_nay()
     khach = [r[0] for r in db.execute('SELECT id FROM dv_hm WHERE bo=0 AND tt=2')]
-    hp = rows(db.execute('SELECT id,lam_id,duyet_id,duyet2_id,duyet3_id,cap,cap_ai,tt FROM dv_hm WHERE bo=0 AND tt=1'))
+    hp = rows(db.execute(f'SELECT h.id,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.tt,{cl.COT} FROM dv_hm h WHERE h.bo=0 AND h.tt=1'))
     duyet, ds = ng.co('hm_duyet'), []
     for u in duyet:
-        cua = [h['id'] for h in hp if h['lam_id'] != u and (cap.duoc(h, u, set(duyet)) if cap.so_cap(h) > 1 else h['duyet_id'] in (None, u) or h['duyet_id'] not in duyet)]
+        cua = [h['id'] for h in hp if u not in cl.nhom(h) and (cap.duoc(h, u, set(duyet)) if cap.so_cap(h) > 1 else h['duyet_id'] in (None, u) or h['duyet_id'] not in duyet)]
         if cua:
             ds.append(bao_tin.mo('dv_duyet', 'dv_duyet', [u], cua, f'{len(cua)} hạng mục chờ bạn duyệt', '', '#cho-duyet', 'Duyệt ngay', 30))
     if khach:
@@ -106,6 +106,7 @@ def tin(db):
     vuong = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt=0 AND vuong<>''")]
     if vuong:
         ds.append(bao_tin.mo('dv_vuong', 'dv_vuong', ng.co('hm_giao'), vuong, f'{len(vuong)} hạng mục đang vướng', 'Người làm chờ được gỡ.', '#ke-hoach?tt=vuong', 'Xem', 4 * 60))
+    ds += (cung := list(cl.tin(db, ng)))
     sap, qua = dv_bai.can_nhac(db)
     vao, giao, nhan_bai = ng.co('lich-noi-dung'), set(ng.co('hm_giao')), set()
     for u in vao:  # bài chờ duyệt thì nhắc người duyệt, còn lại nhắc người viết; người lập kế hoạch được nhắc mọi bài
@@ -125,4 +126,4 @@ def tin(db):
             ds.append(bao_tin.mo('dv_rr', 'dv_rr', [u], ids, f'{len(ids)} rủi ro, vấn đề tới hạn xử lý', '', '#rui-ro?tt=tre', 'Xem', 24 * 60))
     hop_tac = list(_hop_tac(db, ng))
     ds += [t for _, t in hop_tac] + dv_bh.tin(db, ng)
-    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted({*rr, *(u for u, _ in hop_tac)}), 'dv_bh': ng.co('tri-thuc'), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}
+    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted({*rr, *(u for u, _ in hop_tac)}), 'dv_cung': sorted(t['ai'][0] for t in cung), 'dv_bh': ng.co('tri-thuc'), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}
