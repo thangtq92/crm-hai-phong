@@ -39,7 +39,7 @@ ss | [[So sánh]] | Đặt các vai trò cạnh nhau để thấy chỗ khác nh
 them | [[Thêm vai trò]] | Lấy quyền của vai gần giống nhất làm gốc rồi sửa.
 :::
 
-1. Chọn vai trò, bật tắt từng quyền. Có quyền đi cùng nhau thì CRM tự bật tắt theo.
+1. Chọn vai trò, bật tắt từng quyền. Có quyền đi cùng nhau thì CRM tự bật tắt theo. Mỗi vai trò cần ít nhất một màn hình, báo cáo hoặc màn marketing. Người chỉ làm marketing thì không phải bật Dashboard.
 2. Bấm [[Xem thử]].
 3. Bấm lưu ở thanh cuối màn. Thay đổi áp dụng ngay cho mọi người đang giữ vai trò đó.
 

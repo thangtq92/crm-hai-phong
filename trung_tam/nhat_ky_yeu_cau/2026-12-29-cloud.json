@@ -1071,5 +1071,37 @@
    }
   ],
   "xong_luc": "2026-12-29T11:12"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-vai-tro-marketing",
+  "luc": "2026-12-29T12:10",
+  "tt": "dang",
+  "hoi": "Cho phép tạo vai trò chỉ có màn marketing, không kèm Dashboard.",
+  "ket_qua": "Lưu được vai trò chỉ có màn marketing. Thử bằng trình duyệt trên An Cung và Msmile, khổ máy tính và điện thoại, vào đúng màn, không lỗi.",
+  "loai_vd": "quyen",
+  "van_de": "Luật cũ chỉ đếm nhóm Màn hình và Báo cáo, bỏ sót nhóm Marketing.",
+  "giai_phap": "Gom danh sách màn được tính về một chỗ trong quyen.py, dự án có màn riêng thì tự thêm.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và kiểm xong ở máy đám mây",
+    "luc": "2026-12-29T12:16"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/crm/quyen.py"
+   }
+  ],
+  "ban": "4.0"
  }
 ]

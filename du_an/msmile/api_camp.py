@@ -2,7 +2,7 @@
 import re
 from collections import defaultdict
 
-from crm import core
+from crm import core, quyen
 from crm.core import Loi, bo_dau, chen, chuoi, cong_ngay, doc_int, doc_ngay, ngay_vn, nhat_ky, one, route, rows, sua, tien
 
 from . import ads, anh_qc, nguon_so
@@ -10,6 +10,7 @@ from .ads import loai_camp
 from .api_ads import _nap_luc
 from .hang import chuan_ma, chuan_page, chuan_tk
 
+quyen.MAN_DU += ['ms_ads', 'ms_camp']  # vai trò chỉ làm quảng cáo thì không bắt kèm Dashboard
 LOAI = ['CBO', 'ABO', 'Postwin']
 KIEU = ['nb', 'moi']  # nhân bản, mới
 TT = {'de_xuat': 'Đề xuất', 'duyet': 'Đã duyệt', 'da_len': 'Đã lên'}

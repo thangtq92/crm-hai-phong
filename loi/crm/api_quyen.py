@@ -39,8 +39,8 @@ def luu_vai_tro(x):
     if not isinstance(ds, list) or any(not isinstance(k, str) or k not in quyen.TEN for k in ds):
         raise Loi('Danh sách quyền chưa đúng')
     ds = [k for k in quyen.TAT_CA if k in quyen.hieu_luc(ds)]
-    if not any(k in ds for k in [q[0] for q in quyen.NHOM[0][1]] + quyen.BAO_CAO):
-        raise Loi('Chọn ít nhất một màn hình hoặc báo cáo')
+    if not any(k in ds for k in quyen.MAN_DU):
+        raise Loi('Chọn ít nhất một màn hình, báo cáo hoặc màn marketing')
     trung = one(x.db.execute('SELECT id FROM vai_tro WHERE bo_dau(ten)=bo_dau(?) AND id<>?', (ten, ma)))
     if trung:
         raise Loi(f'Đã có vai trò tên "{ten}"')

@@ -65,6 +65,8 @@ CAN = {'media_ghi': ['phong-media', 'ghi'], 'media_duyet': ['phong-media', 'ghi'
 _MAN = [*(['tin-nhan'] if CO_CHAT else []), 'viec', 'khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'cham-diem']
 SALE = [*_MAN, 'dashboard', 'bc_tong_quan', 'bc_doanh_so', 'bc_hoi_thoai', 'ghi', 'nhan_khach', 'khach_nhap', 'don_tao']
 MKT = [k for k in ('mkt-noi-dung', 'mkt-quang-cao', 'mkt-nghien-cuu') if k in TEN]
+# Vai trò phải có ít nhất một quyền ở đây, để đăng nhập vào là có màn mở được. Dự án có màn marketing riêng thì tự thêm (xem du_an/msmile/api_camp.py)
+MAN_DU = [*(q[0] for q in NHOM[0][1]), *BAO_CAO, *MKT]
 _MKT_GD = [*MKT, *(k for k in ('mkt_tien',) if k in TEN)]
 # id: (tên, mô tả, quyền). 'quanly' luôn đủ quyền và không sửa được
 CO_SAN = {

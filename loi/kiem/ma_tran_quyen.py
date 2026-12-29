@@ -74,6 +74,18 @@ def kiem(t):
                 sai.append((r, p, st, d))
     t.ok('điều kiện trong thân chức năng cũng đúng', not sai, sai[:6])
 
+    # Vai trò chỉ có màn marketing: tạo được, vào được, mở đúng màn đó, không thấy khách và số bán hàng
+    rieng = [k for k in quyen.MAN_DU if k in quyen.MKT or k.startswith('ms_')]
+    for i, k in enumerate(rieng):
+        st, d = t.ql.post('vai_tro/luu', ten=f'Chỉ {k}', quyen=[k, 'ghi'])
+        t.ok(f'tạo được vai trò chỉ có {k}, không tự thêm quyền', st == 200 and set(quyen.json.loads(t.sql('SELECT quyen FROM vai_tro WHERE ten=?', f'Chỉ {k}')[0][0])) == {k, 'ghi'}, d)
+        t.ql.post('nhan_vien/luu', name=f'mk{i}', username=f'chimkt{i}', role=t.sql('SELECT id FROM vai_tro WHERE ten=?', f'Chỉ {k}')[0][0], active=True, password=t.mk)
+        ai = type(t.ql)(t.port)
+        ai.post('login', username=f'chimkt{i}', password=t.mk)
+        t.ok(f'vai trò chỉ có {k}: vào được phần mềm, không thấy Dashboard, khách, đơn', [ai.get(p)[0] for p in ('me', 'meta', 'viec/dem', 'nhip')] == [200] * 4 and [ai.get(p)[0] for p in ('dashboard', 'khach', 'don', 'viec')] == [403] * 4)
+    for ten, q in (('không quyền nào', []), ('chỉ quyền sửa', ['ghi']), ('chỉ quyền duyệt bài, thiếu màn đi kèm', ['mkt_duyet', 'ghi']), ('chỉ quyền cài đặt', ['cd_gia', 'ghi'])):
+        t.ok(f'vai trò {ten} thì vẫn báo', t.ql.post('vai_tro/luu', ten='Thiếu màn', quyen=[k for k in q if k in quyen.TEN])[0] == 400)
+
     # Nâng quyền: người có cd_nhan_vien không phải quản lý thì không tạo, không sửa được quản lý
     t.ql.post('vai_tro/luu', ten='Nhân sự', quyen=['khach', 'cd_nhan_vien', 'ghi', 'xem_het'])
     ns = t.sql('SELECT id FROM vai_tro WHERE ten=?', 'Nhân sự')[0][0]
