@@ -24,14 +24,14 @@
   };
 
   App.suaSx = async (s = null, loai = s?.loai, sau = () => App.lamMoi()) => {
-    if (!Sx.mot(loai)) await Sx.nap();
+    await Sx.nap(); /* luôn đọc lại để gợi ý ngành mới nhất */
     const l = Sx.mot(loai), ql = App.co('hm_giao'), c = await api.get('/api/dv/bai/chon'), x = s || { nd: {} }, ma = Dv.maMoi(), khoa = new Set(l.buoc.slice(0, x.tt || 0).map(b => b.can).filter(k => k && x.nd[k]));
     const hm = x.hm_id && !c.hm.some(h => h.id === x.hm_id) ? [{ id: x.hm_id, ten: x.hm || 'Đang chọn' }, ...c.hm] : c.hm;
     App.modal({ tieuDe: s ? 'Sửa' : `Thêm: ${l.ten}`, nut: 'Lưu', than: html`<div class="luoi">${o('Tên', html`<input name="ten" maxlength="200" autocomplete="off" value="${x.ten || ''}">`, { ca: true, bat: true })}
       ${ql ? html`${Object.entries(l.nguoi).map(([k, t]) => o(t, chon(k, Mk.dsNguoi(x[k]), x[k] || '', { rong: 'Chưa giao' })))}${o('Người duyệt', chon('duyet_id', Mk.dsNguoi(x.duyet_id).filter(u => c.nguoi_duyet.includes(u[0]) || u[0] === x.duyet_id), x.duyet_id || '', { rong: 'Ai có quyền duyệt cũng được' }))}` : ''}
       ${o('Bắt đầu', oNgay('tu', x.tu))}${o('Hạn', oNgay('han', x.han))}${loai === 'tu_lieu' ? '' : o('Dự kiến đăng', oNgay('ngay', x.ngay))}${ql && hm.length ? o('Thuộc hạng mục', chon('hm_id', hm.map(h => [h.id, h.ten]), x.hm_id || '', { rong: 'Không gắn' }), { ca: true }) : ''}
-      ${l.cot.map(k => o(k.ten, k.kieu === 'dai' ? html`<textarea name="o_${k.khoa}" rows="2" maxlength="4000">${x.nd[k.khoa] || ''}</textarea>` : k.kieu === 'link' ? html`<input name="o_${k.khoa}" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://" value="${x.nd[k.khoa] || ''}" ${khoa.has(k.khoa) ? 'readonly' : ''}>` : html`<input name="o_${k.khoa}" maxlength="300" autocomplete="off" value="${x.nd[k.khoa] || ''}">`, { ca: k.kieu === 'dai', goi: khoa.has(k.khoa) ? 'Đã nộp. Rút về hoặc mở lại thì sửa được' : '' }))}
-      ${o('Ghi chú', html`<textarea name="ghi_chu" rows="3" maxlength="4000">${x.ghi_chu || ''}</textarea>`, { ca: true })}</div>`,
+      ${l.cot.map(k => o(k.ten, k.kieu === 'dai' ? html`<textarea name="o_${k.khoa}" rows="2" maxlength="4000">${x.nd[k.khoa] || ''}</textarea>` : k.kieu === 'chon' ? chon('o_' + k.khoa, k.chon.map(c => [c, c]), x.nd[k.khoa] || '', { rong: 'Chưa chọn' }) : k.kieu === 'link' ? html`<input name="o_${k.khoa}" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://" value="${x.nd[k.khoa] || ''}" ${khoa.has(k.khoa) ? 'readonly' : ''}>` : html`<input name="o_${k.khoa}" maxlength="300" autocomplete="off" ${k.khoa === 'nganh' ? 'list=sx-nganh' : ''} value="${x.nd[k.khoa] || ''}">`, { ca: k.kieu === 'dai', goi: khoa.has(k.khoa) ? 'Đã nộp. Rút về hoặc mở lại thì sửa được' : '' }))}
+      ${o('Ghi chú', html`<textarea name="ghi_chu" rows="3" maxlength="4000">${x.ghi_chu || ''}</textarea>`, { ca: true })}<datalist id="sx-nganh">${Sx.nganh().map(n => html`<option value="${n}"></option>`)}</datalist></div>`,
       luu: async f => {
         if (!f.ten) throw new Error('Nhập tên');
         const nd = {}; for (const k of l.cot) { nd[k.khoa] = f['o_' + k.khoa] ?? ''; delete f['o_' + k.khoa]; }

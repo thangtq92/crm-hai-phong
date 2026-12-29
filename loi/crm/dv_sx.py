@@ -5,7 +5,7 @@ Bước làm có 'can' thì phải có link đó mới đi tiếp. Đã qua bư�
 import json
 
 from . import core, dv_mkt as M, quyen
-from .core import Loi, bay_gio, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, sua
+from .core import Loi, bay_gio, bo_dau_cau, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, sua
 
 core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS dv_sx(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, ten TEXT NOT NULL, tt INTEGER NOT NULL DEFAULT 0, xong INTEGER NOT NULL DEFAULT 0, nd TEXT NOT NULL DEFAULT '{}', ghi_chu TEXT NOT NULL DEFAULT '',
@@ -18,24 +18,28 @@ CREATE INDEX IF NOT EXISTS dvsx_hm ON dv_sx(hm_id) WHERE hm_id IS NOT NULL;
 """
 M.BANG['sx'] = ('dv_sx', 'mục sản xuất')
 
-# cột: (khóa, tên, kiểu chu|dai|link). bước: (tên, kiểu lam|duyet|xong, link phải có để đi tiếp)
+# cột: (khóa, tên, kiểu chu|dai|link|chon). Kiểu chon thêm danh sách lựa chọn (xếp từ tốt tới không có) và tên gọn để hiện ở danh sách. bước: (tên, kiểu lam|duyet|xong, link phải có để đi tiếp)
 _BAI = [('Ý tưởng', 'lam', ''), ('Đang viết', 'lam', 'ban_viet'), ('Chờ duyệt', 'duyet', ''), ('Chờ đăng', 'lam', 'link_dang'), ('Đã đăng', 'xong', '')]
 _KB = [('Brief', 'lam', ''), ('Viết kịch bản', 'lam', 'kich_ban'), ('Duyệt kịch bản', 'duyet', '')]
+_NGANH = ('nganh', 'Ngành', 'chu')  # loại có ô này thì xem, lọc được theo ngành
 _VIET = {'lam_id': 'Người viết', 'dang_id': 'Người đăng'}
 LOAI = {
     'web': dict(ten='Bài website', icon='dich', nguoi=_VIET, buoc=_BAI,
                 cot=[('tu_khoa', 'Từ khóa chính', 'chu'), ('tu_khoa_phu', 'Từ khóa phụ', 'dai'), ('nhom_tk', 'Nhóm từ khóa', 'chu'), ('intent', 'Ý định tìm kiếm', 'chu'), ('persona', 'Người đọc', 'chu'), ('muc_tieu', 'Mục tiêu bài', 'chu'), ('chu_de', 'Chủ đề', 'chu'),
                      ('ban_viet', 'Bài tiếng Việt', 'link'), ('ban_en', 'Bài tiếng Anh', 'link'), ('hinh', 'Hình ảnh', 'link'), ('link_dang', 'Link đã đăng', 'link')]),
-    'case': dict(ten='Case study', icon='viec', nguoi=_VIET, buoc=_BAI, cot=[('nganh', 'Ngành', 'chu'), ('nguon', 'Nguồn tư liệu', 'link'), ('ban_viet', 'Bài viết', 'link'), ('ban_en', 'Bản tiếng Anh', 'link'), ('hinh', 'Hình ảnh', 'link'), ('link_dang', 'Link đã đăng', 'link')]),
+    'case': dict(ten='Case study', icon='viec', nguoi=_VIET, buoc=_BAI, cot=[_NGANH, ('nguon', 'Nguồn tư liệu', 'link'), ('ban_viet', 'Bài viết', 'link'), ('ban_en', 'Bản tiếng Anh', 'link'), ('hinh', 'Hình ảnh', 'link'), ('link_dang', 'Link đã đăng', 'link')]),
     'video': dict(ten='Video', icon='loa', nguoi={'lam_id': 'Người viết kịch bản', 'lam2_id': 'Người làm video', 'dang_id': 'Người đăng'},
                   buoc=[*_KB, ('Dựng video', 'lam', 'ban_nhap'), ('Duyệt video', 'duyet', ''), ('Chờ đăng', 'lam', 'link_dang'), ('Đã đăng', 'xong', '')],
-                  cot=[('brief', 'Đề bài', 'link'), ('kich_ban', 'Kịch bản', 'link'), ('ban_nhap', 'Bản dựng thử', 'link'), ('ban_cuoi', 'Bản cuối', 'link'), ('nguon', 'Tài nguyên', 'link'), ('kenh', 'Kênh phân phối', 'chu'), ('link_dang', 'Link đã đăng', 'link')]),
+                  cot=[_NGANH, ('brief', 'Đề bài', 'link'), ('kich_ban', 'Kịch bản', 'link'), ('ban_nhap', 'Bản dựng thử', 'link'), ('ban_cuoi', 'Bản cuối', 'link'), ('nguon', 'Tài nguyên', 'link'), ('kenh', 'Kênh phân phối', 'chu'), ('link_dang', 'Link đã đăng', 'link')]),
     'kit': dict(ten='Sale kit', icon='hop', nguoi={'lam_id': 'Người viết kịch bản', 'lam2_id': 'Người làm sale kit', 'dang_id': 'Người phát hành'},
                 buoc=[*_KB, ('Làm bản nháp', 'lam', 'ban_nhap'), ('Duyệt bản nháp', 'duyet', ''), ('Ra bản cuối', 'lam', 'ban_cuoi'), ('Dùng được', 'xong', '')],
                 cot=[('nganh', 'Nhóm ngành', 'chu'), ('brief', 'Đề bài', 'link'), ('kich_ban', 'Kịch bản', 'link'), ('ban_nhap', 'Bản nháp', 'link'), ('ban_cuoi', 'Bản cuối', 'link'), ('nguon', 'Tài nguyên', 'link'), ('kenh', 'Kênh phân phối', 'chu')]),
-    'tin': dict(ten='Tin tức, sự kiện', icon='chuong', nguoi=_VIET, buoc=_BAI, cot=[('brief', 'Đề bài', 'link'), ('nguon', 'Nguồn tư liệu', 'link'), ('ban_viet', 'Bài viết', 'link'), ('ban_en', 'Bản tiếng Anh', 'link'), ('hinh', 'Hình ảnh', 'link'), ('link_dang', 'Link đã đăng', 'link')]),
+    'tin': dict(ten='Tin tức, sự kiện', icon='chuong', nguoi=_VIET, buoc=_BAI, cot=[_NGANH, ('brief', 'Đề bài', 'link'), ('nguon', 'Nguồn tư liệu', 'link'), ('ban_viet', 'Bài viết', 'link'), ('ban_en', 'Bản tiếng Anh', 'link'), ('hinh', 'Hình ảnh', 'link'), ('link_dang', 'Link đã đăng', 'link')]),
     'tu_lieu': dict(ten='Tư liệu dự án', icon='kho', nguoi={'lam_id': 'Người thu thập'}, buoc=[('Cần thu thập', 'lam', ''), ('Đang thu thập', 'lam', 'thu_muc'), ('Chờ kiểm', 'duyet', ''), ('Dùng được', 'xong', '')],
-                    cot=[('nganh', 'Ngành', 'chu'), ('khach', 'Chủ đầu tư, tổng thầu', 'chu'), ('dia_diem', 'Địa điểm', 'chu'), ('nam', 'Năm', 'chu'), ('thiet_bi', 'Thiết bị', 'dai'), ('thu_muc', 'Thư mục ảnh, tài liệu', 'link'), ('quyen_dung', 'Được dùng công khai', 'chu')]),
+                    cot=[('nganh', 'Nhóm dự án (ngành)', 'chu'),
+                         ('ky_thuat', 'Dữ liệu kỹ thuật', 'link'), ('ky_thuat_tt', 'Trạng thái tài liệu kỹ thuật', 'chon', ('Đã có', 'Chưa có', 'Không có'), 'Kỹ thuật'),
+                         ('hien_truong', 'Tư liệu hiện trường', 'link'), ('hien_truong_tt', 'Trạng thái tư liệu hiện trường', 'chon', ('Đã thu thập', 'Chưa thu thập', 'Không thể thu thập'), 'Hiện trường'),
+                         ('marketing', 'Tư liệu marketing', 'link'), ('khach', 'Chủ đầu tư, tổng thầu', 'chu'), ('dia_diem', 'Địa điểm', 'chu'), ('nam', 'Năm', 'chu'), ('thiet_bi', 'Thiết bị', 'dai'), ('thu_muc', 'Thư mục ảnh, tài liệu', 'link'), ('quyen_dung', 'Được dùng công khai', 'chu')]),
 }
 BUOC = {'toi': 'Chuyển bước', 'duyet': 'Duyệt', 'tra': 'Trả sửa', 'rut': 'Rút về để sửa', 'mo_lai': 'Mở lại để sửa'}
 NGUOI = ('lam_id', 'lam2_id', 'dang_id')
@@ -44,7 +48,13 @@ DAI = {'chu': 300, 'dai': 4000}
 
 def khai():
     """Khai báo các loại cho màn hình."""
-    return [dict(ma=k, ten=v['ten'], icon=v['icon'], nguoi=v['nguoi'], buoc=[dict(ten=t, kieu=ki, can=c) for t, ki, c in v['buoc']], cot=[dict(khoa=a, ten=t, kieu=ki) for a, t, ki in v['cot']]) for k, v in LOAI.items()]
+    return [dict(ma=k, ten=v['ten'], icon=v['icon'], nguoi=v['nguoi'], buoc=[dict(ten=t, kieu=ki, can=c) for t, ki, c in v['buoc']], cot=[dict(khoa=c[0], ten=c[1], kieu=c[2]) | (dict(chon=c[3], gon=c[4]) if c[2] == 'chon' else {}) for c in v['cot']]) for k, v in LOAI.items()]
+
+
+def lua_chon(cot, v):
+    """Lựa chọn khớp với chữ gửi lên, không kể hoa thường, dấu. None: không có trong danh sách."""
+    k = bo_dau_cau(v or '')
+    return next((c for c in cot[3] if bo_dau_cau(c) == k), None) if k else ''
 
 
 def doc_loai(v):
@@ -101,9 +111,13 @@ def doc_nd(loai, v, cu=None):
     v, kq = v if v is not None else {}, dict(cu or {})
     if not isinstance(v, dict) or set(v) - {c[0] for c in LOAI[loai]['cot']}:
         raise Loi('Có ô không thuộc loại này')
-    for k, ten, kieu in LOAI[loai]['cot']:
-        if k in v:
-            kq[k] = doc_link(v[k], ten) if kieu == 'link' else chuoi(v[k], DAI[kieu])
+    for cot in LOAI[loai]['cot']:
+        k, ten, kieu = cot[:3]
+        if k not in v:
+            continue
+        kq[k] = doc_link(v[k], ten) if kieu == 'link' else lua_chon(cot, chuoi(v[k], 80)) if kieu == 'chon' else chuoi(v[k], DAI[kieu])
+        if kq[k] is None:
+            raise Loi(f"{ten}: chọn một trong {', '.join(cot[3])}")
     return {k: t for k, t in kq.items() if t}
 
 
