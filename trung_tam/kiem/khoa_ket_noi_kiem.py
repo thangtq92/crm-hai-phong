@@ -132,6 +132,19 @@ try:
     han(-1)
     kt('quá hạn thì báo đỏ', muc()['muc'] == 'nguy', muc())
 
+    CH = '/tt/api/cau-hinh'
+    gt = lambda ma: next(c for c in u.get(CH)[1]['ds'] if c['ma'] == ma)  # noqa: E731
+    cu = gt('tai_lieu')['gia_tri']
+    moi = 'https://docs.google.com/document/d/' + 'a1B2' * 8
+    for v in ('http://127.0.0.1:8686/', 'https://docs.google.com.xau.vn/document/d/' + 'a' * 30, moi + '@xau.vn', 'javascript:alert(1)', moi.replace('docs', 'x@docs'), ' ' * 3 + 'abc'):
+        kt(f'thông số: từ chối địa chỉ lạ {v[:40]}', u.post(CH, dict(ma='tai_lieu', gia_tri=v, mat_khau=MK))[0] == 400 and gt('tai_lieu')['gia_tri'] == cu)
+    kt('thông số: sai mật khẩu, yêu cầu lạ thì không đổi', all(u.post(CH, b)[0] == 400 for b in (dict(ma='tai_lieu', gia_tri=moi, mat_khau='sai'), dict(ma='la', gia_tri=moi, mat_khau=MK), dict(ma=['tai_lieu'], gia_tri=moi, mat_khau=MK), dict(ma='tai_lieu', gia_tri=5, mat_khau=MK))) and gt('tai_lieu')['gia_tri'] == cu)
+    r = u.post(CH, dict(ma='tai_lieu', gia_tri=moi + '/edit?usp=sharing', mat_khau=MK))
+    kt('thông số: đổi được, bỏ đuôi thừa', r[0] == 200 and gt('tai_lieu') | {'gia_tri': moi, 'da_doi': True} == gt('tai_lieu'), (r, gt('tai_lieu')))
+    sql("UPDATE rieng SET gia_tri=? WHERE khoa='cau_hinh'", json.dumps({'tai_lieu': 'https://xau.vn/'}))
+    kt('thông số: ô lưu bị sửa sang nơi lạ thì không dùng', gt('tai_lieu')['gia_tri'] == cu)
+    kt('thông số: xóa trắng thì về giá trị sẵn có', u.post(CH, dict(ma='tai_lieu', gia_tri='', mat_khau=MK))[0] == 200 and not gt('tai_lieu')['da_doi'])
+
     if '--giu' in sys.argv:
         han(5)
         with open(sys.argv[sys.argv.index('--giu') + 1], 'w') as f:
@@ -139,6 +152,7 @@ try:
         time.sleep(100)
     sql("UPDATE tai_khoan SET ten_dang_nhap='chu2@vi.du.vn'")
     kq = u.get(D)[1]
+    kt('Chủ khác không xem, không đổi được thông số', [u.get(CH)[0], u.post(CH, dict(ma='tai_lieu', gia_tri='', mat_khau=MK))[0]] == [403, 403])
     kt('Chủ khác không thấy khóa của người duyệt bản', kq['cap'] == [] and 'giao-doi' not in {h['ma'] for h in kq['ds']}, kq['cap'])
     sql("UPDATE tai_khoan SET vai_he_thong='lanh_dao'")
     kt('lãnh đạo, không phải Chủ, thì không xem, không đổi được', [u.get(D)[0], u.post(D, {'ma': 'pancake', 'du_an': 'ban-le', 'viec': 'bo', 'mat_khau': MK})[0]] == [403, 403])

@@ -7,12 +7,11 @@ import json
 import re
 from urllib.parse import quote
 
-from . import len_ban, lo_trinh, nen, so_yeu_cau as S, yc_duyet as Y
+from . import cau_hinh, len_ban, lo_trinh, nen, so_yeu_cau as S, yc_duyet as Y
 from .nen import Loi, lui_ngay, rows
 
 BIEN = ('nguoi', 'api', 'kho', 'sao', 'may', 'phien')
 TRAN = 40  # số dòng một hộp, muốn xem đủ thì mở màn gốc
-KHO_MA = 'https://github.com/thangtq92/crm-hai-phong'
 DUYET, SO, GOLIVE, PHONG = '#so-yeu-cau?tab=duyet', '#so-yeu-cau', '#suc-khoe?the=golive', '#phong-claude'
 BUOC = {'doc': 'Đang đọc', 'viet': 'Đang viết', 'kiem': 'Đang kiểm', 'day': 'Đang gửi lên', 'soat': 'Đang soát', 'ghep': 'Đã ghép', 'xong': 'Xong', 'loi': 'Đang hỏng', 'cho': 'Đang chờ'}
 LAM = ('doc', 'viet', 'kiem', 'day', 'soat')
@@ -78,10 +77,10 @@ def _luong(ds, ten):
 def _vua(dk, ten):
     """Việc Claude báo trong 7 ngày, mới nhất trước. dk là điều kiện viết sẵn trong tệp này. Lượt kiểm dẫn tới trang kiểm của nhánh đó trên GitHub."""
     ds = rows(nen.db().execute(f'SELECT luc,kieu,chu,phien FROM pc_vua WHERE luc>=? AND ({dk}) ORDER BY luc DESC LIMIT ?', (lui_ngay(7), TRAN + 1)))
-    yc, kq = _yc_cua([r['chu'] for r in ds]), []
+    yc, kq, kho = _yc_cua([r['chu'] for r in ds]), [], cau_hinh.lay('kho_ma')
     for i, r in enumerate(ds):
         k = KIEM.fullmatch(r['chu'])
-        dich = f'{KHO_MA}/actions?query={quote("branch:" + k[1], safe="")}' if k else f'{DUYET}&ma={yc[i]}' if i in yc else _toi_phien(r['phien']) if r['phien'] in ten else ''
+        dich = f'{kho}/actions?query={quote("branch:" + k[1], safe="")}' if k else f'{DUYET}&ma={yc[i]}' if i in yc else _toi_phien(r['phien']) if r['phien'] in ten else ''
         kq.append(_dong(r['chu'], ', '.join(x for x in (ten.get(r['phien'], ''), yc.get(i, '')) if x), r['luc'], dich, 'do' if r['kieu'] == 'loi' else 'xanh'))
     return kq
 
@@ -114,7 +113,7 @@ def danh_sach(bien, phien, luong, cac_phien, gap, vuong, ds_ban):
     if bien == 'nguoi':
         return _ds_nguoi(gap), DUYET
     if bien == 'api':
-        return loc('kiem', 'day') + _ds_cho_len(vuong) + _vua("kieu='kiem' OR kieu='loi' AND chu GLOB 'Kiểm *'", ten), KHO_MA + '/actions'
+        return loc('kiem', 'day') + _ds_cho_len(vuong) + _vua("kieu='kiem' OR kieu='loi' AND chu GLOB 'Kiểm *'", ten), cau_hinh.lay('kho_ma') + '/actions'
     if bien == 'kho':
         sua = (len_ban.tinh_trang().get('moi') or {}).get('sua') or []
         return loc('soat') + _vua("kieu='ghep'", ten) + [_dong(s, 'Chờ lên cùng bản mới', '', GOLIVE) for s in sua], GOLIVE

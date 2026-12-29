@@ -4,7 +4,7 @@ hoi: Khóa POS, Facebook, AI sắp hỏng hoặc nghi bị lộ thì đổi ở 
 tom: Xem mọi khóa của các dự án trên một màn, thử, đổi, bỏ ngay tại đó. Khóa mới hỏng thì khóa cũ vẫn chạy.
 ai: giam_doc
 man: khoa-ket-noi
-tep: trung_tam/web/js/khoa-ket-noi.js, trung_tam/web/js/khoa-ket-noi-buoc.js, trung_tam/khoa_ket_noi.py, loi/crm/khoa_ket_noi.py
+tep: trung_tam/web/js/khoa-ket-noi.js, trung_tam/web/js/khoa-ket-noi-buoc.js, trung_tam/khoa_ket_noi.py, loi/crm/khoa_ket_noi.py, trung_tam/cau_hinh.py
 tiep: suc-khoe-he-thong, giu-ban-sao-du-lieu, cai-dat-he-thong
 ---
 Khóa là chìa để CRM lấy đơn từ POS Cake, chi phí từ Facebook, gọi AI. Khóa hỏng thì số ngừng về. Khóa lộ thì người lạ xem được đơn và khách.
@@ -40,6 +40,14 @@ Tin nhắn Pancake có khóa riêng từng Page. Google Sheet, Google Drive, h�
 ## Khóa CRM cấp cho máy khác
 
 Phần dưới cùng là khóa CRM tạo ra cho phiên Claude gọi vào. Mỗi khóa chỉ mở đúng một việc, dùng 90 ngày. Còn 14 ngày, rồi còn 3 ngày, CRM báo chuông cho Chủ. Chỉ người duyệt bản thấy phần này.
+
+## Thông số phần mềm
+
+Hai địa chỉ CRM dùng khi chạy: kho mã trên GitHub và tài liệu ghi yêu cầu. Đổi bằng nút [[Đổi]], có hỏi mật khẩu. Xóa trắng rồi lưu thì về địa chỉ sẵn có. Phần này cũng chỉ người duyệt bản thấy.
+
+## CRM tự canh các khóa
+
+Mỗi phút CRM soi tệp giữ khóa trên máy chủ. Tệp hỏng, không đọc được, hoặc người khác trên máy chủ đọc được thì Chủ nhận chuông. Xem lại ở Sức khỏe hệ thống, nhóm Bảo mật.
 
 ## Có người vừa đổi khóa mà không phải mình
 

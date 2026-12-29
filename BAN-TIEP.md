@@ -1,10 +1,12 @@
-# 6.0: Màn Kết nối và khóa gom mọi khóa về một chỗ, bấm Giao là đội Claude làm ngay, kéo rộng menu, màn Đơn hàng dễ nhìn hơn
+# 6.1: Màn Kết nối và khóa gom mọi khóa về một chỗ, bấm Giao là đội Claude làm ngay, kéo rộng menu, màn Đơn hàng dễ nhìn hơn
 
 Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra Claude để mở phiên cho đội, và Claude trên cloud ghi tiến độ về CRM bằng khóa riêng. Cả hai tắt cho tới khi chủ dự án tự tạo khóa. Bản này cũng cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026. Thêm một việc: sửa hàm tạo dữ liệu mẫu của dự án Dịch vụ trong phần lõi, chưa có mã duyệt YC. Màn Kết nối và khóa cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
 
 **Cập nhật**
 - Màn mới Kết nối và khóa, nhóm Hệ thống, chỉ Chủ hệ thống thấy: xem khóa POS Cake, Facebook, Claude, ChatGPT, Gemini của mọi dự án, cùng Google, hộp thư và khóa CRM cấp cho Claude. Thử, đổi, bỏ ngay tại chỗ, có từng bước lấy khóa. Khóa mới được thử trước, không dùng được thì khóa cũ vẫn chạy. Đổi và bỏ phải nhập lại mật khẩu, mọi Chủ nhận chuông.
 - Khóa CRM cấp cho Claude sắp hết hạn thì có chuông trước 14 ngày và 3 ngày.
+- CRM soi tệp giữ khóa mỗi phút. Tệp hỏng, không đọc được hoặc tài khoản khác trên máy chủ đọc được thì Chủ nhận chuông, và có dòng riêng ở nhóm Bảo mật của Sức khỏe hệ thống.
+- Địa chỉ kho mã và tài liệu ghi yêu cầu nay là thông số, đổi được ở cuối màn Kết nối và khóa, không phải sửa mã. Chỉ người duyệt bản đổi được, có hỏi mật khẩu.
 - Phòng Lập Trình và Sổ yêu cầu: bấm Giao là CRM mở ngay một phiên Claude trên cloud cho đội, kèm link để xem. Chỉ gửi mã việc. Mở được phiên thì việc mới chuyển ngăn, lỗi thì việc ở nguyên chỗ và báo rõ lý do. Chép lệnh vẫn còn, việc mới chép nằm riêng ở ngăn Đã chép lệnh.
 - Tên ngăn ở Duyệt việc nói đúng việc hơn: Chờ đội nhận, Đã giao đội.
 - Claude trên cloud báo tiến độ về Phòng Claude và Phòng Lập Trình bằng Khóa báo tiến độ. Khóa này chỉ ghi được tiến độ, không đọc và không sửa gì khác.
