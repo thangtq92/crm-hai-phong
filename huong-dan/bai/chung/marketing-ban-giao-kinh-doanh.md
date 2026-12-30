@@ -1,0 +1,68 @@
+---
+ten: Marketing bàn giao khách cho kinh doanh
+hoi: Làm sao khách marketing nuôi được không rơi mất khi sang phòng kinh doanh?
+tom: Một phiếu bàn giao có hạn trả lời nối hai phòng. Kinh doanh nhận thì mở cơ hội, trả lại thì phải nói thiếu gì, và cả hai cùng nhìn một hồ sơ khách.
+ai: quanly, truong_nhom, marketing
+man: kinh-doanh
+tep: du_an/vinalift/kd_giao.py, du_an/vinalift/kd_co_hoi.py, du_an/vinalift/kd_doc.py, du_an/vinalift/kd_360.py, du_an/vinalift/kd_phan_tich.py, du_an/vinalift/kd_chung.py, du_an/vinalift/web/js/kinh-doanh.js, du_an/vinalift/web/js/kd-co-hoi.js, du_an/vinalift/web/js/kd-khach.js, du_an/vinalift/web/js/kd-phan-tich.js
+tiep: quan-tri-marketing, quyen-tung-loai-du-an
+---
+Màn Kinh doanh có ở dự án Dịch vụ bán hàng cho doanh nghiệp và đã bật phần này. Khách ở đây chính là khách ở màn Khách mục tiêu, không nhập hai lần.
+
+## Một khách đi qua những chặng nào
+
+:::hinh kd-luong Luồng việc, mở ra là thấy việc chờ mình
+nuoi | Marketing nuôi | Khách chưa bàn giao, kèm số khách đã đủ chín.
+giao | Chờ kinh doanh nhận | Phiếu đã gửi, chưa ai trả lời.
+ban | Đang bán | Cơ hội đang mở.
+sau | Sau bán | Thiết bị khách đang dùng, để nhắc bảo hành và bảo trì.
+viec | [[Việc chờ bạn]] | Mỗi người thấy việc của mình. Bấm vào là mở đúng chỗ.
+:::
+
+## Marketing bàn giao
+
+Khách đủ chín khi có đủ năm điều: biết nhu cầu, biết ít nhất ba vai quyết định, khách đã trả lời, đã chấm điểm, biết tiêu chuẩn. Chưa đủ vẫn bàn giao được, phiếu ghi rõ phần còn thiếu.
+
+:::hinh kd-giao Phiếu bàn giao
+thieu | Phần còn thiếu | Hai phòng cùng thấy, không phải hỏi lại.
+han | Hạn trả lời | Hai ngày làm việc. Quá hạn thì phiếu đỏ.
+nut | Nhận, trả lại hoặc chia | Trưởng phòng chia phiếu chưa có người nhận.
+san | [[Khách marketing đang nuôi]] | Khách gần đủ điều kiện xếp trước.
+:::
+
+1. Ở tab Bàn giao, chọn khách rồi bấm [[Bàn giao]].
+2. Ghi dự án khách cần và tóm tắt đã nói chuyện tới đâu.
+3. Kinh doanh bấm [[Nhận, mở cơ hội]], hoặc [[Trả lại]] kèm lý do.
+
+## Kinh doanh theo cơ hội
+
+:::hinh kd-co-hoi Một cơ hội
+canh | Điều đáng lo | Máy nhắc khi đã báo giá mà chưa rõ người ký, bán ra nước ngoài mà thiếu điều kiện giao hàng.
+thang | Bốn bước | Có số ngày đã ở mỗi bước.
+tiep | [[Việc tiếp theo]] | Luôn có việc và ngày.
+buoc | [[Chuyển bước]] | Thắng, thua, hoãn đều phải ghi lý do.
+:::
+
+- [[Đánh giá chiều sâu]] có tám câu. Mỗi câu chọn chưa rõ, mới nghe nói hoặc có bằng chứng, kèm căn cứ.
+- Báo giá có từng bản. Người lập không tự duyệt được bản của mình.
+- Cần bảng thông số, video, bản dịch thì bấm [[Nhờ marketing]]. Yêu cầu hiện ở việc chờ của marketing.
+- Gửi báo giá hoặc thắng thì khách bên marketing tự lên giai đoạn tương ứng.
+
+:::luu-y
+Giá ngoại tệ chưa ghi tỷ giá thì không cộng vào tổng. Màn luôn nói còn bao nhiêu cơ hội chưa tính được.
+:::
+
+## Hồ sơ khách 360
+
+:::hinh kd-360 Mọi thứ về một khách
+nen | [[Nên làm tiếp]] | Rủi ro và dịp bán thêm, việc gấp đứng trước.
+dong | [[Dòng việc của cả hai phòng]] | Tiếp cận, bàn giao, cơ hội, báo giá trên một dòng thời gian.
+vai | [[Người quyết định]] | Vai nào chưa biết ai thì để trống cho thấy.
+tb | [[Thiết bị khách đang dùng]] | Ghi cả của hãng khác, để biết lúc nào nên chào.
+:::
+
+Khách nước ngoài có giờ địa phương ngay dưới tên, để biết lúc này gọi được không.
+
+## Đọc phân tích
+
+Tab Phân tích cho biết khách marketing đưa sang đi tới đâu, bước nào lâu nhất, thắng thua vì gì, theo thị trường, thiết bị và chiến dịch. Dưới {{du_an/vinalift/kd_phan_tich.py:MAU_IT}} cơ hội đã chốt thì màn ghi Ít quá, không tính tỷ lệ, để không kết luận vội.
