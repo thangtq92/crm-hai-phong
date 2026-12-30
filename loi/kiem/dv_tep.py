@@ -15,7 +15,7 @@ def _zip(*ten, dem=0):
     b = io.BytesIO()
     with zipfile.ZipFile(b, 'w') as z:
         for t in ten:
-            z.writestr(t, '<x/>')
+            z.writestr(zipfile.ZipInfo(t), '<x/>')  # ZipInfo giữ giờ cố định: dựng hai lần ra đúng một nội dung
         if dem:
             z.writestr('docProps/dem.bin', b'0' * dem)
     return b.getvalue()

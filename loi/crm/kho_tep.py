@@ -17,7 +17,7 @@ import zipfile
 MA = re.compile(r'[0-9a-f]{64}')
 MB = 1024 * 1024
 TOI_MB = 10
-TOI_DA = TOI_MB * MB  # mức của mỗi tệp. Trình duyệt báo trước theo mức này (core.js, TEP_TOI_DA), máy chủ kiểm lại
+TOI_DA = TOI_MB * MB  # mức của mỗi tệp. Trình duyệt báo trước theo mức này (o-tep.js, TEP_TOI_DA), máy chủ kiểm lại
 O_TRONG = 2 * 1024 ** 3  # ổ còn ít hơn mức này thì ngừng nhận tệp
 MOI_NGAY = 200  # số tệp mới một người gửi mỗi ngày
 MIME = 'application/octet-stream'  # không báo loại thật: trình duyệt chỉ tải về, máy chủ không đóng dấu vào tệp Excel gốc
