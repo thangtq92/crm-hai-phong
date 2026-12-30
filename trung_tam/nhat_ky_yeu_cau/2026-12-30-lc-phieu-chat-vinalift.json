@@ -1,0 +1,40 @@
+[
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-30T19:03",
+  "id": "lc-3012-phieu-chat-vinalift",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "ma": "viec/lc-chat-vinalift",
+  "duyet": [
+   "YC-123"
+  ],
+  "hoi": "Phiếu qt giao lc: sửa tận gốc lỗi TypeError ở màn Chat nội bộ của Vinalift, đã gặp 2 lần.",
+  "ket_qua": "GIAO VIỆC cho phiên lc, làm trước các việc khác vì đang ảnh hưởng người dùng. Cần làm: dựng lại lỗi từ màn Chat nội bộ mở trong Vinalift, tìm đúng chỗ gây lỗi, sửa ở đó. Xong khi: nêu được nguyên nhân, có phép kiểm hỏng trước khi sửa và đạt sau khi sửa, mở chat trong dự án Dịch vụ và dự án bán hàng đều không lỗi. Được sửa: trung_tam/web/js/trao-doi*.js, trung_tam/trao_doi*.py và bài kiểm của chúng. Không đụng: khach_web, khoa_*, loi/, du_an/. Không dựng lại được thì ghi đã thử gì, xin qt nội dung dòng lỗi ở Sổ lỗi, không sửa mò. Trước khi sửa: lấy main mới nhất, chạy ban-cat/ai_lam.py kèm tên tệp. Xong thì chạy kiem_truoc.py, đẩy, chờ GitHub xanh, rồi xếp lượt theo dòng LỊCH CHUNG ở viec/qt-dieu-phoi. Vướng thì ghi vào van_de ở dòng này rồi đẩy lên, không đoán.",
+  "loai_vd": "cho",
+  "van_de": "Dòng cũ lc-3012-chat-nb-vinalift ghi đang dựng lại lỗi, chưa thấy mã nào.",
+  "giai_phap": "Đã làm dở ở phiên cũ thì đẩy phần đó lên nhánh này rồi làm tiếp, đóng dòng cũ.",
+  "tien_trinh": [
+   {
+    "ten": "qt giao việc",
+    "luc": "2026-12-30T19:03"
+   },
+   {
+    "ten": "lc nhận",
+    "luc": ""
+   },
+   {
+    "ten": "Sửa xong, kiểm đạt",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp",
+    "luc": ""
+   }
+  ]
+ }
+]
