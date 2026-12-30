@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-30T19:39",
+  "id": "lc-3012-phieu-bai-phong-phat-trien",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "ma": "viec/lc-bai-phong-phat-trien",
+  "hoi": "Phiếu qt giao lc: bài hướng dẫn riêng cho Phòng phát triển hệ thống.",
+  "ket_qua": "GIAO VIỆC cho phiên lc, làm sau viec/lc-tien-trinh-ket. Cắt nhánh từ viec/qt-phong-phat-trien, nhánh này đã đặt sẵn. Phòng Lập Trình đổi tên thành Phòng phát triển hệ thống, xếp lại thành sáu bước: 1 Kế hoạch (Lộ trình, Đầu vào, Duyệt việc, Cấu trúc mã), 2 Giao việc (Điều phối), 3 Thực hiện (Phòng 5D, Phòng Claude), 4 Lên bản (Luồng GitHub, Lịch sử Golive), 5 Báo cáo (Báo cáo, Sổ yêu cầu), 6 Kinh nghiệm. Bài suc-khoe-he-thong.md đang dài 474 dòng và chứa cả phần này. Cần làm: tách mọi mục của phòng sang bài mới huong-dan/bai/chung/phong-phat-trien-he-thong.md, xếp theo đúng sáu bước, ngắn lại, nói theo việc chủ dự án cần làm; sửa huong-dan/muc-luc.json và các link trỏ sang mục cũ; thêm mã bài vào CHI_CHU trong huong-dan/dung.py. Chờ qt đẩy phần màn mới lên viec/qt-phong-phat-trien rồi đối chiếu chữ trên nút. Được sửa: huong-dan/. Không đụng trung_tam/ trừ dòng sổ của mình. Báo cáo khi xong: điền tk, phat_sinh, bai_hoc, agent theo trung_tam/nhat_ky_yeu_cau/DOC.md ở nhánh viec/qt-phong-phat-trien. Trước khi sửa: lấy main mới nhất, chạy ban-cat/ai_lam.py kèm tên tệp. Xong thì chạy kiem_truoc.py, đẩy, chờ GitHub xanh, rồi xếp lượt theo dòng LỊCH CHUNG ở viec/qt-dieu-phoi. Vướng thì ghi vào van_de ở dòng này rồi đẩy lên, không đoán.",
+  "loai_vd": "cho",
+  "van_de": "Tên nút phải khớp màn mới của qt.",
+  "giai_phap": "Tách và viết khung trước, khớp chữ sau.",
+  "tien_trinh": [
+   {
+    "ten": "qt giao việc",
+    "luc": "2026-12-30T19:39"
+   },
+   {
+    "ten": "lc nhận",
+    "luc": ""
+   },
+   {
+    "ten": "Xong",
+    "luc": ""
+   }
+  ]
+ }
+]
