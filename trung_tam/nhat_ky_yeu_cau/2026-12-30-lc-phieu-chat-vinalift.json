@@ -8,16 +8,16 @@
   "luc": "2026-12-30T19:03",
   "id": "lc-3012-phieu-chat-vinalift",
   "nhom": "sua_loi",
-  "tt": "dang",
+  "tt": "cho_len",
   "ma": "viec/lc-chat-vinalift",
   "duyet": [
    "YC-123"
   ],
   "hoi": "Phiếu qt giao lc: sửa tận gốc lỗi TypeError ở màn Chat nội bộ của Vinalift, đã gặp 2 lần.",
-  "ket_qua": "GIAO VIỆC cho phiên lc, làm trước các việc khác vì đang ảnh hưởng người dùng. Cần làm: dựng lại lỗi từ màn Chat nội bộ mở trong Vinalift, tìm đúng chỗ gây lỗi, sửa ở đó. Xong khi: nêu được nguyên nhân, có phép kiểm hỏng trước khi sửa và đạt sau khi sửa, mở chat trong dự án Dịch vụ và dự án bán hàng đều không lỗi. Được sửa: trung_tam/web/js/trao-doi*.js, trung_tam/trao_doi*.py và bài kiểm của chúng. Không đụng: khach_web, khoa_*, loi/, du_an/. Không dựng lại được thì ghi đã thử gì, xin qt nội dung dòng lỗi ở Sổ lỗi, không sửa mò. Trước khi sửa: lấy main mới nhất, chạy ban-cat/ai_lam.py kèm tên tệp. Xong thì chạy kiem_truoc.py, đẩy, chờ GitHub xanh, rồi xếp lượt theo dòng LỊCH CHUNG ở viec/qt-dieu-phoi. Vướng thì ghi vào van_de ở dòng này rồi đẩy lên, không đoán.",
+  "ket_qua": "Mở lại một phòng từ đường dẫn tới tin nhắn khi khung giữa đang báo không mở được: nay mở lại đủ, không hỏng màn. Bấm icon, thẻ việc, phiếu trên tin cũ đúng lúc máy chủ vừa khởi động lại: nay bỏ qua, không hỏng màn. Chủ đề của nhóm thuộc dự án khác không còn hiện trong dự án đang mở. Phép kiểm mới trao_doi_mo_kiem.py: mã cũ hỏng 7 trên 10, mã mới đạt 10 trên 10. Mở bằng trình duyệt ở Vinalift, một dự án bán hàng và Trung tâm đều không lỗi.",
   "loai_vd": "cho",
-  "van_de": "Dòng cũ lc-3012-chat-nb-vinalift ghi đang dựng lại lỗi, chưa thấy mã nào.",
-  "giai_phap": "Đã làm dở ở phiên cũ thì đẩy phần đó lên nhánh này rồi làm tiếp, đóng dòng cũ.",
+  "van_de": "Dựng lại được hai lỗi TypeError ở đúng màn Chat nội bộ trong Vinalift, bản cũ 0b35b4e9 cũng có hai chỗ này. Chưa xem được dòng lỗi gốc trong Sổ lỗi (máy cloud bị từ chối), nên chưa khẳng định được hai lần người dùng gặp là đúng hai chỗ này.",
+  "giai_phap": "Sửa ở chỗ mở phòng và ba nút trên tin trong trao-doi-man.js. Sau khi lên, xem Sổ lỗi vài ngày; còn dòng mới thì đối chiếu dòng lỗi đó.",
   "tien_trinh": [
    {
     "ten": "qt giao việc",
@@ -25,16 +25,17 @@
    },
    {
     "ten": "lc nhận",
-    "luc": ""
+    "luc": "2026-12-30T19:05"
    },
    {
     "ten": "Sửa xong, kiểm đạt",
-    "luc": ""
+    "luc": "2026-12-30T19:16"
    },
    {
     "ten": "Gộp",
     "luc": ""
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T19:16"
  }
 ]
