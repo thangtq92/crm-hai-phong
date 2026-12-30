@@ -8,12 +8,12 @@
   "luc": "2026-12-30T08:37",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_ban",
   "hoi": "Giao tài khoản lc làm các trang landing giới thiệu dịch vụ CRM, báo tiến độ lên CRM.",
-  "ket_qua": "GIAO VIỆC cho phiên lc: làm bộ trang landing giới thiệu và chào thuê CRM, bốn trang: (1) chung cho mọi doanh nghiệp, (2) bán hàng, (3) bán hàng nối POS, (4) dịch vụ. Viết trong thư mục mới landing/, mỗi trang một tệp HTML tự chạy, dùng chung một tệp kiểu và một tệp JS, không thư viện ngoài, không gọi địa chỉ ngoài. Mỗi trang có: câu mở nói đúng nỗi lo của chủ doanh nghiệp, phần mềm giải quyết ra sao, ảnh màn hình thật chụp từ dữ liệu mẫu, cách bắt đầu, câu hỏi thường gặp, nút liên hệ. Nội dung lấy từ mã và hướng dẫn đang có: trung_tam/tinh_nang.py, goi_ban.py, linh_vuc.py, mo_hinh.py, huong-dan/bai. Tính năng nào không có trong mã thì không viết. Không bịa số khách, lời khen, giải thưởng, phần trăm hiệu quả. Giá công ty chưa chốt nên chỉ để nút Nhận báo giá. Số điện thoại, Zalo, email, tên miền để chỗ trống có ghi rõ là chờ chủ dự án điền. Không ghi tên dự án, tên khách của công ty: kho đang công khai. Xong khi: bốn trang đẹp ở máy tính 1280 và điện thoại 390, không tràn ngang, không lỗi JS, chữ tiếng Việt đủ dấu, có ảnh chụp cả bốn trang gửi chủ dự án xem. Được sửa: landing/ và dòng sổ này. Không đụng loi/, trung_tam/ (trừ dòng sổ), du_an/, máy chủ. Mẫu liên hệ chưa gửi dữ liệu đi đâu, chỉ dựng giao diện. Đưa trang ra ngoài cho người lạ xem là việc phải hỏi riêng chủ dự án, làm xong thì dừng ở nhánh chờ duyệt.",
+  "ket_qua": "Xong bốn trang trong landing/: chung, bán hàng, bán hàng nối POS, dịch vụ. Dùng chung một tệp kiểu và một tệp JS, chữ và ảnh nằm trong thư mục, không gọi ra ngoài. Ảnh màn hình cắt từ ảnh dữ liệu mẫu của bộ hướng dẫn. Mẫu liên hệ theo đúng mã nối của bản 7.4, chưa điền địa chỉ nhận thì báo rõ là chưa gửi. Mở thử ở 1280 và 390: không tràn ngang, không lỗi JS. Chưa đăng ở đâu.",
   "loai_vd": "cho",
-  "van_de": "Tìm trong kho mã, Sổ yêu cầu và các trang đã đăng đều không thấy bản landing cũ. Chưa có giá, số liên hệ và tên miền để đặt trang.",
-  "giai_phap": "Làm mới từ tính năng thật. Chủ dự án có bản cũ, giá hoặc số liên hệ thì gửi, phiên lc điền vào.",
+  "van_de": "Loại dự án Dịch vụ đang khóa với công ty thuê (api_du_an.py, _khong_dv), nên trang Dịch vụ chưa bán được ngay, trang có nói rõ ở phần hỏi đáp. Đã có sẵn các trang bán gói CRM trên mạng do luồng khác làm, bốn trang này dùng lại vài hình 3D của các trang đó. Còn trống: số điện thoại, Zalo, email, tên miền, địa chỉ nhận khách.",
+  "giai_phap": "Chủ dự án xem ảnh, chọn có mở bản Dịch vụ cho công ty thuê không, cho thông tin liên hệ và nơi đăng. Các bước trước khi đăng ghi ở landing/DOC.md.",
   "tien_trinh": [
    {
     "ten": "Phiên qt giao việc",
@@ -21,7 +21,7 @@
    },
    {
     "ten": "Phiên lc làm bốn trang",
-    "luc": ""
+    "luc": "2026-12-30T19:25"
    },
    {
     "ten": "Chủ dự án duyệt",
