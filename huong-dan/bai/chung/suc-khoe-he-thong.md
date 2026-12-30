@@ -380,7 +380,7 @@ Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật C
 
 Thấy câu "Claude chưa báo về từ" là số của Claude đã cũ quá 10 phút. Yêu cầu và bản đang chạy vẫn là số thật.
 
-## Phòng phát triển hệ thống: sáu bước từ kế hoạch tới kinh nghiệm
+## Phòng phát triển hệ thống: sáu bước
 
 Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Đây là Phòng Lập Trình trước đây, xếp lại theo thứ tự làm việc. Dải sáu bước luôn nằm ở đầu màn, bước đang xem tô đậm:
 
