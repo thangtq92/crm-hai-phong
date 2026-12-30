@@ -48,9 +48,8 @@ def _cat(chu, xem):
 
 
 @lru_cache(128)
-def _phan_cat(ten, the, xem):
-    f = lay(ten)[0]
-    chu = f.data.decode('utf-8')
+def _phan_cat(ten, goc, xem):
+    chu = goc.data.decode('utf-8')
     if ten == 'tim.json':
         chu = json.dumps([d for d in json.loads(chu) if d[0] in xem], ensure_ascii=False)
     elif ten == 'man.json':
@@ -65,7 +64,8 @@ def _anh_cua(dau):
     """{tên ảnh: các bài có ảnh đó}."""
     kq = {}
     for t, *_ in dau:
-        for a in re.findall(r'<img src="([a-z0-9-]+\.jpg)"', lay(t)[0].data.decode('utf-8')):
+        f = lay(t)  # đang dựng lại thì tệp có thể vừa mất
+        for a in re.findall(r'<img src="([a-z0-9-]+\.jpg)"', f[0].data.decode('utf-8') if f else ''):
             kq.setdefault(a, set()).add(t[:-5])
     return kq
 
@@ -87,7 +87,7 @@ def cho(ten, u):
         return f if _bai_co_anh(ten) & xem else None
     if ten.endswith('.html') and ten != 'index.html' and ten[:-5] not in xem:
         return None
-    return _phan_cat(ten, f[0].the, xem), f[1]
+    return _phan_cat(ten, f[0], xem), f[1]
 
 
 def bai_cua(khoa, u=None):
