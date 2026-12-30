@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from . import goi_thue, kho_sao, nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G, yc_tu_xa
+from . import goi_thue, kho_sao, khoa_noi_dung, nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G, yc_tu_xa
 from .len_ban import dung_mk
 from .nen import Loi, bay_gio, ghi, nhat_ky, route, rows
 from .xem_tu_xa import con_han
@@ -57,7 +57,8 @@ def doc_duoc():
 
 def tinh_trang():
     d = _doc()
-    return {'noi': bool(d), 'doc': doc_duoc(), 'luc': d.get('luc', ''), 'duoi': d['dia_chi'].removesuffix('/fire')[-4:] if d else ''}
+    return {'noi': bool(d), 'doc': doc_duoc(), 'luc': d.get('luc', ''), 'duoi': d['dia_chi'].removesuffix('/fire')[-4:] if d else '',
+            'chan': khoa_noi_dung.cua(yc_tu_xa.DOC.o)['vuong']}
 
 
 def luu(uid, dia_chi, khoa):
@@ -242,7 +243,7 @@ def _quyen(x):
 
 @route('GET', '/tt/api/so-yeu-cau/giao-doi', vai=('chu',))
 def xem(x):
-    """-> {noi: đã dán khóa, doc: khóa đọc yêu cầu còn hạn, luc, duoi: 4 chữ cuối của mã lịch}. Không bao giờ trả khóa."""
+    """-> {noi: đã dán khóa, doc: khóa đọc yêu cầu còn hạn, luc, duoi: 4 chữ cuối của mã lịch, chan: lần gần nhất đội bị từ chối khi đọc việc, null là không vướng}. Không bao giờ trả khóa."""
     _quyen(x)
     return tinh_trang()
 

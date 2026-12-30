@@ -17,6 +17,7 @@ MUC = ('gap', 'lam', 'biet')
 LOAI = {
     # Tin của dự án: dự án tính, tin_du_an.py đưa vào chuông
     'khach_moi': ('Khách và đơn', 'Khách mới được chia cho bạn', 'Gộp nếu nhận nhiều khách cùng lúc', 'khach', 'xanh', 'lam', 'Sale được chia khách', 0),
+    'khach_web': ('Khách và đơn', 'Khách mới từ landing', 'Khách vừa để lại thông tin ở trang giới thiệu, hoặc bạn được giao một khách', 'khach', 'vang', 'gap', 'Người nhận của từng nơi nhận', 0),
     'toi_gio': ('Khách và đơn', 'Tới giờ gọi, việc quá hạn', 'Nhắc trước 10 phút theo giờ hẹn, và một tin đầu ngày', 'goi', 'vang', 'lam', 'Người giữ việc', 0),
     'don_vuong': ('Khách và đơn', 'Đơn giao lỗi, đang chuyển hoàn', 'Gọi cứu đơn càng sớm càng tốt', 'lui', 'do', 'gap', 'Sale của khách, quản lý dự án', 0),
     'hang_ve': ('Khách và đơn', 'Hàng khách chờ đã về', 'Gọi theo thứ tự ai chờ trước', 'kho', 'tot', 'lam', 'Người phụ trách khách', 0),

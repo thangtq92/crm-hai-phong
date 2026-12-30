@@ -22,7 +22,7 @@ from urllib.parse import quote
 from . import goi_thue, nen
 from .nen import Loi, ghi, one, rows
 
-CAM = {'admin', 'toi', 'huong-dan', 'trung-tam', 'tt', 'doi-tac', 'dt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
+CAM = {'admin', 'nhan', 'toi', 'huong-dan', 'trung-tam', 'tt', 'doi-tac', 'dt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
 MAY_CHU = os.environ.get('HP_MAY_DU_AN') or os.path.join(nen.LOI, 'server.py')  # bài kiểm trỏ sang dự án giả
 GIAN = (1, 2, 5, 10, 30, 60)  # giây chờ trước khi mở lại, chết liên tục thì chờ lâu dần
 _may = {}      # ma -> May

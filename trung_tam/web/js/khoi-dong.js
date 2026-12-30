@@ -2,10 +2,10 @@
 /* Khung Trung tâm: menu, điều hướng. Trang này chỉ gửi cho người đã đăng nhập; trang đăng nhập là một trang riêng (vao.js, dang-nhap.js) */
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
-const NHOM_QT = [['', ['tong-quan', 'bao-sang', 'muc-tieu', 'chat-nb', 'van-phong', 'bo-nao', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su', 'khach-thue', 'gioi-thieu']], ['Hệ thống', ['cai-dat-ht', 'khoa-ket-noi', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky', 'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'cau-truc', 'phong-claude']]];
+const NHOM_QT = [['', ['tong-quan', 'bao-sang', 'muc-tieu', 'chat-nb', 'van-phong', 'bo-nao', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su', 'khach-web', 'khach-thue', 'gioi-thieu']], ['Hệ thống', ['cai-dat-ht', 'khoa-ket-noi', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky', 'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'cau-truc', 'phong-claude']]];
 /* Màn nằm trong thẻ của màn khác: vào được màn cha thì menu chỉ hiện màn cha */
 const CHA = { 'so-yeu-cau': 'phong-lap-trinh', 'lo-trinh': 'phong-lap-trinh', 'cau-truc': 'phong-lap-trinh' }, chaCua = i => CHA[i] && App.duocVao(CHA[i]) ? CHA[i] : i;
-const NHOM_ND = [['', ['trang-toi', 'yeu-cau', 'chon', 'muc-tieu', 'noi-chuyen', 'chat-nb', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'xep-ca', 'phieu-luong', 'ho-so-toi']]];
+const NHOM_ND = [['', ['trang-toi', 'yeu-cau', 'chon', 'muc-tieu', 'khach-web', 'noi-chuyen', 'chat-nb', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'xep-ca', 'phieu-luong', 'ho-so-toi']]];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)?$/;
 /* Dòng chữ dưới logo Hải Phong, cùng chỗ với tên dự án ở trong từng dự án */
@@ -16,7 +16,7 @@ const manDau = ds => QT ? ['tong-quan', 'don-tu'].find(i => ds.includes(i)) || d
 App.laQT = () => !!App.me && App.me.vai !== 'thanh_vien';
 /* Màn thuộc khu đang mở. Người quản trị: bảng công cả công ty ở /admin; chưa có hồ sơ nhân viên thì khu làm việc không có chấm công, đơn từ */
 const oKhu = id => App.duocVao(id) && (QT ? QT_MAN.includes(id) && (id !== 'cham-cong' || App.me.ns.hr)
-  : ND_MAN.includes(id) && !(App.laQT() && (['bang-cong', 'xep-ca'].includes(id) || ['cham-cong', 'don-tu'].includes(id) && !App.me.ns.nv_id)));
+  : ND_MAN.includes(id) && !(App.laQT() && (['bang-cong', 'xep-ca', 'khach-web'].includes(id) || ['cham-cong', 'don-tu'].includes(id) && !App.me.ns.nv_id)));
 const manKhu = () => (QT ? QT_MAN : MAN).filter(oKhu);
 /* Đường dẫn cũ hoặc nút trỏ tới màn của khu kia: trả địa chỉ đúng khu, không thì '' */
 const khuKia = h => {
