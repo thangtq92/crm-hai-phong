@@ -16,11 +16,13 @@ Số trên chuông là số tin chưa đọc. Chuông nền đỏ là đang có 
 :::hinh ht-thong-bao-dt Chuông trên điện thoại
 chuong | Chuông | Ở góc trên, màn nào cũng có.
 gap | Nhóm Gấp | Làm trước. Sau đó tới Cần làm, cuối cùng là Để biết.
-mo | Nút trong tin | Chạm là tới đúng đơn, đúng việc.
+mo | Tiêu đề hoặc nút trong tin | Chạm là tới đúng đơn, đúng việc.
 tat | [[Xem tất cả, cách nhận]] | Mở danh sách đầy đủ và chọn loại tin muốn nhận.
 :::
 
 Tin chưa đọc đứng trên, xếp theo mức gấp. Mỗi mức một màu nền: đỏ là gấp, vàng là cần làm, xanh là để biết. Tin đã đọc nằm dưới, gom theo ngày.
+
+Chỉ cần biết, chưa phải làm gì thì bấm [[Đã đọc]] ngay trên tin: tin xuống dưới, số trên chuông giảm, bạn vẫn ở nguyên màn đang làm.
 
 Nhiều tin quá thì bấm [[Cần làm]] ở đầu khung. Lúc đó chỉ còn việc gấp và việc cần làm mà bạn chưa đọc.
 
@@ -60,6 +62,14 @@ Số tin chưa đọc hiện cả trên tên thẻ trình duyệt, đang ở th�
 ## Nghe tiếng ting ting, thấy tin ngay trên màn hình
 
 Đang mở CRM mà có tin mới thì máy kêu ting ting và một thẻ báo hiện ở góc trên. Tin gấp nằm lại tới khi bạn bấm.
+
+| Bấm trên thẻ báo | Kết quả |
+|---|---|
+| Tiêu đề tin, hoặc nút đầu tiên | Mở đúng đơn, đúng việc, đúng cuộc chat. Tin tự thành đã đọc |
+| [[Đã đọc]] | Đóng thẻ, tính là đã đọc, không chuyển màn |
+| [[Để sau]] | Đóng thẻ, tin vẫn chưa đọc và còn trên chuông |
+
+Tin công ty cần xác nhận không có [[Đã đọc]] trên thẻ. Bấm tiêu đề để đọc đủ rồi xác nhận trong chuông. Thẻ báo của Chat nội bộ thì bấm tiêu đề hoặc [[Trả lời]] để mở cuộc chat.
 
 Muốn thấy tin cả khi đang ở phần mềm khác hoặc đã đóng CRM thì bật một lần trên từng máy, cả máy tính lẫn điện thoại.
 
@@ -102,8 +112,8 @@ Phần này bật sẵn. Chủ hệ thống tắt hoặc bật lại ở [Cài �
 :::hinh ht-thong-bao Màn Thông báo của tôi
 chua | [[Chưa đọc]] | Chỉ hiện tin còn sót.
 gap | Màu của nhóm | Đỏ là gấp, vàng là cần làm, xanh là để biết.
-mo | Nút trong tin | Mở đúng chỗ cần xử lý.
-xn | [[Đã đọc]] | Tin công ty cần xác nhận. Bấm nút này thì người gửi mới biết bạn đã đọc.
+mo | Tiêu đề hoặc nút trong tin | Mở đúng chỗ cần xử lý.
+xn | [[Đã đọc]] nền đậm | Tin công ty cần xác nhận. Bấm nút này thì người gửi mới biết bạn đã đọc. Tin thường thì nút nền trắng, chỉ để dọn tin.
 het | [[Đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận vẫn phải bấm từng tin.
 cach | [[Cách nhận]] | Tắt bớt loại tin không cần.
 :::

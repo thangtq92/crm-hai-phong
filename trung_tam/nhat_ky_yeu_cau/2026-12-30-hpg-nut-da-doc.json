@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Dự án HPG - CTY 30/12, nút Đã đọc",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG - CTY",
+  "nguon_link": "https://claude.ai/code/session_01XARyJt8LzNGicUzhh4fUhL",
+  "id": "hpg-3012-nut-da-doc",
+  "luc": "2026-12-30T11:42",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Thông báo cần có thêm nút Đọc, ấn vào tiêu đề dẫn tới nội dung liên quan",
+  "ket_qua": "Thẻ báo nổi có thêm nút Đã đọc, đứng giữa nút chính và Để sau. Bấm tiêu đề thì mở đúng nội dung và tin thành đã đọc. Danh sách trong chuông và màn Thông báo của tôi: dấu tích nhỏ trước đây đổi thành nút Đã đọc có chữ, tiêu đề bấm được. Thẻ báo Chat nội bộ bấm tiêu đề thì mở cuộc chat. Đã thử bằng trình duyệt ở khổ máy tính và điện thoại.",
+  "van_de": "Tin công ty cần xác nhận mà cho bấm Đã đọc ngay trên thẻ thì người nhận xác nhận khi chưa đọc hết. Ảnh trong bài hướng dẫn chưa chụp lại vì bộ dữ liệu mẫu không có trên cloud. Chưa thử trên iPhone thật.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Tin cần xác nhận không có nút này trên thẻ, bấm tiêu đề thì mở chuông để đọc đủ rồi xác nhận. Ảnh hướng dẫn chụp lại trên máy của chủ dự án; số đánh trên ảnh cũ vẫn đúng chỗ.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-30T11:42"
+   },
+   {
+    "ten": "Viết xong, thử trên trình duyệt",
+    "luc": "2026-12-30T11:47"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "6.7"
+ }
+]
