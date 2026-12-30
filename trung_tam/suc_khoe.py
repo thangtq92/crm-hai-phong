@@ -295,6 +295,8 @@ def _vong():
             if lan and (not luc or luc < lui_ngay(1.5) or luc[:10] < nen.hom_nay() and 2 <= dt.datetime.now().hour < 6):
                 luu_kiem(c, 'du_lieu', kiem_du_lieu())
                 luu_kiem(c, 'dung_luong', giam_sat.dung_luong())
+                from . import ct_db  # tệp đó cần cau_truc_da, cau_truc_da cần tệp này
+                ct_db.do_het()
                 giam_sat.don(c)
                 for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('tu_choi', 'gio'), ('luu_luong', 'gio'), ('may', 'luc'), ('xem_nhieu', 'ngay')):
                     c.execute(f'DELETE FROM {b} WHERE {cot}<?', (lui_ngay(GIU)[:13],))

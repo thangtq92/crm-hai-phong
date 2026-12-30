@@ -49,6 +49,9 @@ CREATE TABLE IF NOT EXISTS nhan_vien(
 CREATE TABLE IF NOT EXISTS hop_dong(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), loai TEXT NOT NULL, so TEXT NOT NULL DEFAULT '',
   tu TEXT NOT NULL, den TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', bo INTEGER NOT NULL DEFAULT 0, tao TEXT);
 CREATE INDEX IF NOT EXISTS hd_nv ON hop_dong(nv_id);
+-- Tệp Word, Excel, PDF. loai nv: doi_id là nhân viên; hd: doi_id là hợp đồng. ma là dấu nội dung, tệp thật ở <dữ liệu>/trung-tam/anh/tai-lieu. Luật ở ns_tep.py
+CREATE TABLE IF NOT EXISTS tep(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, doi_id INTEGER NOT NULL, ten TEXT NOT NULL, duoi TEXT NOT NULL, nang INTEGER NOT NULL, ma TEXT NOT NULL, boi INTEGER, luc TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS tep_doi ON tep(loai, doi_id, bo);
 -- Vị trí chính là phong_id, chuc_danh của nhan_vien. Đây là các vị trí làm thêm; den trống = còn hiệu lực. Luật ở ns_kiem_nhiem.py
 CREATE TABLE IF NOT EXISTS kiem_nhiem(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), phong_id INTEGER NOT NULL REFERENCES phong(id), chuc_danh TEXT NOT NULL DEFAULT '', tu TEXT NOT NULL, den TEXT NOT NULL DEFAULT '', tao TEXT);
 CREATE INDEX IF NOT EXISTS kn_nv ON kiem_nhiem(nv_id);

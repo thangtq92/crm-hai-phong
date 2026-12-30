@@ -21,7 +21,7 @@ CRM có hai tầng. Trung tâm lo việc chung của cả công ty. Mỗi dự �
 | Nhận tin, xem ai chưa xem | Chuông trên thanh đầu | [Thông báo](thong-bao) |
 | Báo lỗi, xin thêm tính năng | Sổ yêu cầu | [Góp ý, báo lỗi](gop-y-phan-mem) |
 | Xem phiếu lương, hồ sơ | Phiếu lương, Hồ sơ của tôi | [Phiếu lương và hồ sơ](cong-luong-cua-toi) |
-| Hỏi cách làm | Nút Hướng dẫn cạnh tên màn | Mở đúng bài của màn đó |
+| Hỏi cách làm | Nút Hướng dẫn cạnh tên màn | Mở đúng bài của màn đó. Mục lục chỉ có phần dùng chung và bài của các màn bạn mở được |
 
 ## Tải lại bằng cách vuốt xuống
 

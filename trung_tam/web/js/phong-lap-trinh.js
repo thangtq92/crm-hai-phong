@@ -23,6 +23,7 @@
     ten: 'Phòng Lập Trình', icon: 'may',
     async render(el, q) {
       if (q.the === 'dau-vao') return css('phong-lap-trinh').then(() => veDauVao(el, q));
+      if (q.the === 'github') return Promise.all([css('phong-lap-trinh'), css('cau-truc'), ...['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'pl-github-canh', 'pl-github'].map(n => taiJs(`/tt/js/${n}.js`))]).then(() => veGitHub(el, q));
       let d = await api._goi(URL_), hen = 0, S = null, song = false, cu = '';
       ve(el, html`${plThe('phong-lap-trinh')}<div class="dau"><div><h1>Phòng Lập Trình</h1><p data-luc></p></div><a class="nut chinh" href="#phong-lap-trinh?the=dau-vao">${icon('chep')}<span>Giao việc cho đội</span></a></div>
         <div data-san><div class="khung-cho" style="height:min(70vh,620px)"></div></div>

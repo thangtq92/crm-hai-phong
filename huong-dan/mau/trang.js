@@ -91,4 +91,38 @@
   });
   if (cay && matchMedia('(max-width:900px)').matches) cay.open = false;
   else if (cay) { const b = cay.parentElement, a = cay.querySelector('[aria-current]'); if (a) b.scrollTop = a.getBoundingClientRect().top - b.getBoundingClientRect().top - b.clientHeight / 3; }
+  /* Cuộn tới mục nào thì mục đó sáng ở cây bên trái, cây tự trượt theo. Điện thoại không bày mục trong cây nên không phải tính */
+  const nutMuc = cay ? [...cay.querySelectorAll('.phan a')] : [], tieuDe = nutMuc.map(a => document.getElementById(a.hash.slice(1)));
+  if (nutMuc.length && tieuDe.every(Boolean)) {
+    const ben = cay.parentElement, goc = document.documentElement;
+    let dang = -1, chot = -1, cho = 0; // mục đang sáng; mục vừa bấm, giữ tới khi người đọc tự cuộn
+    const mucDang = () => {
+      const het = goc.scrollHeight - goc.clientHeight, le = parseFloat(getComputedStyle(goc).scrollPaddingTop) + 8;
+      const moc = tieuDe.map(h => h.getBoundingClientRect().top + scrollY - le); // cuộn tới đây thì tiêu đề lên sát dưới đầu trang
+      // Các mục cuối bài không lên tới đầu trang được: chia đều đoạn cuộn còn lại cho chúng, hết trang thì sáng mục cuối
+      const n = moc.filter(m => m <= het).length, dau = Math.max(0, moc[n - 1] || 0);
+      for (let i = n; i < moc.length; i++) moc[i] = dau + (het - dau) * (i - n + 1) / (moc.length - n);
+      return moc.filter(m => m <= scrollY + 1).length - 1;
+    };
+    const sang = () => {
+      cho = 0;
+      const i = chot >= 0 ? chot : mucDang();
+      if (i === dang) return;
+      nutMuc[dang]?.removeAttribute('aria-current'); dang = i;
+      const a = nutMuc[i]; if (!a) return;
+      a.setAttribute('aria-current', 'location');
+      const r = a.getBoundingClientRect(), b = ben.getBoundingClientRect();
+      if (r.height && (r.top < b.top + 40 || r.bottom > b.bottom - 40)) ben.scrollTop += r.top - b.top - b.height / 3;
+    };
+    const hen = () => { cho ||= requestAnimationFrame(sang); };
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, () => { chot = -1; }, { passive: true }));
+    document.addEventListener('click', e => { const h = e.target.closest('a[href^="#"]')?.hash, i = h ? nutMuc.findIndex(a => a.hash === h) : -1; if (i >= 0) { chot = i; hen(); } });
+    addEventListener('scroll', hen, { passive: true }); addEventListener('resize', hen);
+    addEventListener('load', () => { // mở thẳng vào một mục ở cuối bài: sáng đúng mục đó, miễn là nó đang nằm trên màn
+      const i = location.hash ? nutMuc.findIndex(a => a.hash === location.hash) : -1, y = i < 0 ? -1 : tieuDe[i].getBoundingClientRect().top;
+      if (y >= 0 && y < innerHeight) chot = i;
+      hen();
+    });
+    hen();
+  }
 })();

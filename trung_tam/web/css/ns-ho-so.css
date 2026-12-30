@@ -6,6 +6,7 @@
 .nh-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; } .nh-dl > div { min-width: 0; } .nh-dl dt { font-size: var(--chu-nho); color: var(--chu-mo); } .nh-dl dd { overflow-wrap: anywhere; } .nh-dong { white-space: pre-line; }
 .nh-tren { margin-bottom: 8px; }
 .nh-ds { list-style: none; margin: 0; padding: 0; } .nh-ds li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--vien); } .nh-ds li:first-child { border-top: 0; } .nh-ds li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .nh-ds li > .nhom-nut, .nh-ds li > .nut { flex: none; }
+.nh-ds > li:has(> div > .kho-tep) { align-items: flex-start; }
 .nh-ds small { display: block; color: var(--chu-mo); } .nh-ds b + .tt { margin-left: 8px; } .nh-bo > div { opacity: .6; }
 .nh-viec li { padding: 5px 0; } .nh-viec .kiem { flex: 1; min-width: 0; } .nh-viec input:checked + span { color: var(--chu-mo); }
 .nh-them-viec, .nh-them-viec input { min-width: 0; } .nh-them-viec { display: flex; gap: 8px; margin-top: 14px; } .nh-them-viec input { flex: 1; }

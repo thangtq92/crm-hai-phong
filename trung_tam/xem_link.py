@@ -7,7 +7,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 from . import anh as kho
-from . import chan_don, doc_html, huong_dan, man_hinh, nen, tai_ngoai, tep
+from . import chan_don, doc_html, huong_dan, huong_dan_quyen, man_hinh, nen, tai_ngoai, tep
 from .nen import Loi, bay_gio, lui_ngay, one
 
 TRANG_NANG, ANH_NANG = 1_000_000, 1_000_000  # byte: phần đầu trang được đọc; ảnh nặng hơn thì thẻ không hình
@@ -125,12 +125,22 @@ def nho(k, url, t, giu=GIU):
     return False
 
 
-def cua_tin(ds):
-    """{mã tin: thẻ} cho các dòng tc_tin có link. Nơi gọi đã xét người xem được đọc tin."""
+def _an_bai(url, the, uid):
+    """Thẻ của bài hướng dẫn mà người xem không được đọc: đổi thành thẻ chung, không lộ tên bài, mô tả, ảnh."""
+    if not the.get('anh', '').startswith('/huong-dan/') and '/huong-dan/' not in url:
+        return the
+    p = urlsplit(url).path
+    if not p.startswith('/huong-dan/') or huong_dan_quyen.duoc(huong_dan.ma_bai(p[11:]), huong_dan_quyen.nguoi(uid)):
+        return the
+    return {'tieu': tep.nhan.doi(man_hinh.TEN), 'mo': 'Mở trong CRM, cần đăng nhập', 'may': the['may'], 'anh': tep.anh_xem('xem-chung'), 'rong': 1200, 'cao': 630}
+
+
+def cua_tin(ds, uid):
+    """{mã tin: thẻ} cho các dòng tc_tin có link. Nơi gọi đã xét người xem (uid) được đọc tin."""
     ids = [r['id'] for r in ds if 'http' in r['nd']]
     if not ids:
         return {}
     kq = {}
     for r in nen.db().execute(f"SELECT g.tin_id,l.tieu,l.mo,l.may,l.anh,l.rong,l.cao FROM tc_tin_link g JOIN tc_link l ON l.khoa=g.khoa AND l.tieu<>'' WHERE g.tin_id IN({','.join('?' * len(ids))})", ids):
         kq[r[0]] = {'tieu': r[1], 'mo': r[2], 'may': r[3]} | ({'anh': r[4] if r[4].startswith('/') else '/tt/api/tc/link-anh?ma=' + r[4], 'rong': r[5], 'cao': r[6]} if r[4] else {})
-    return {r['id']: kq[r['id']] | {'url': tim(r['nd'])} for r in ds if r['id'] in kq}
+    return {r['id']: _an_bai(tim(r['nd']), kq[r['id']], uid) | {'url': tim(r['nd'])} for r in ds if r['id'] in kq}

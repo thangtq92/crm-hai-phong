@@ -1,0 +1,64 @@
+[
+ {
+  "phien": "Cloud 30/12, icon Chat và app iPhone",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsVcsvwHkxwQUhhG8W",
+  "id": "qt-3012-icon-chat",
+  "luc": "2026-12-30T11:37",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Tính năng Chat dùng rất nhiều: tạo icon cố định trên header, góc trên bên phải, dễ bấm, cả di động và PC. Trên di động thêm trải nghiệm để dùng như ứng dụng iPhone đời mới nhất.",
+  "ket_qua": "Nút Chat có số tin chưa đọc nằm góc trên bên phải ở mọi màn của Trung tâm và dự án, trừ lúc xem toàn màn hình và màn Tin nhắn khách. Điện thoại: tên màn thay logo khi cuộn, chạm lại thẻ đang mở để về đầu, vào cuộc trò chuyện trượt từ phải sang, bảng chọn bo tròn hơn, số chưa đọc trên biểu tượng khi đã đưa CRM ra Màn hình chính. Hiểu Chat là Chat nội bộ.",
+  "van_de": "Nhiều màn trên máy tính bỏ hẳn thanh trên nên nút không có chỗ đứng cố định. Thêm phần mới thì gói tải đầu của MSmile vượt trần 1 nghìn byte.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Các màn đó giữ lại thanh trên mảnh có tên màn, nút Tải lại và Chat. Chuyển phần điểm danh sang gói tải sau như Trung tâm đang làm, không nâng trần.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chụp màn trước khi sửa",
+    "luc": "2026-12-30T11:37"
+   },
+   {
+    "ten": "Làm xong, thử trên máy tính và iPhone giả lập",
+    "luc": "2026-12-30T11:49"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-icon-chat-ios"
+ },
+ {
+  "phien": "Cloud 30/12, icon Chat và app iPhone",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsVcsvwHkxwQUhhG8W",
+  "id": "qt-3012-menu-co-dinh",
+  "luc": "2026-12-30T11:41",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "PC và mobile cố định ô tài khoản ở cuối menu, có nút thu hẹp mở rộng thanh menu cố định. Menu trên di động bố trí sidebar như PC và tối ưu UX, UI.",
+  "ket_qua": "Ô tài khoản và nút thu gọn đứng yên cuối menu, danh sách màn cuộn phía sau. Trên điện thoại menu trượt ra từ mép trái, đúng nhóm như máy tính, hàng cao 46px; đóng bằng nút, vuốt trái, chạm ngoài hoặc nút Lùi. Bỏ tấm Tất cả màn hình cũ, các mục của nó đều có trong menu và ô tài khoản.",
+  "van_de": "Ô tài khoản và nút thu gọn trước đây trôi theo khi cuộn menu dài. Điện thoại dùng một tấm riêng, khác hẳn máy tính.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Dùng chung một menu cho cả hai, phần riêng của điện thoại nằm ở loi/web/js/khung-app.js và css cùng tên.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chụp màn trước khi sửa",
+    "luc": "2026-12-30T11:41"
+   },
+   {
+    "ten": "Làm xong, thử trên máy tính và iPhone giả lập",
+    "luc": "2026-12-30T11:49"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-icon-chat-ios"
+ }
+]
