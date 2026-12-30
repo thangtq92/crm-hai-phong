@@ -10,7 +10,7 @@
   "luc": "2026-12-30T14:11",
   "tt": "cho_ban",
   "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
-  "ket_qua": "7.2 đang chạy trên trang chính. NHẮN phiên qt, th: luồng này đang nhận việc đưa 7.3 lên bằng len.cmd trên máy Windows của chủ dự án, phiên khác đừng chạy. main nay là 3136070b, đã có 7.3 và phần sửa bài kiểm trên Windows, lệch lịch ở viec/qt-dieu-phoi. Sau 7.3 mới tới viec/qt-cau-hinh-may, viec/qt-noi-dung-khoa. Chờ kiểm trọn bộ, chưa lên.",
+  "ket_qua": "NHẮN qt: luồng này kiểm và đưa riêng 7.3 (3136070b) lên bằng len.cmd, không chuyển sang 7.4. 7.3 đã có lời đồng ý và đang kiểm dở. 7.3 lên rồi thì 7.4 không còn đổi du_an.json, nên máy chủ nhận được qua nút duyệt, khỏi kiểm lại trên Windows. Chưa lên. Bài học đã ghi vào CACH-LAM-VIEC.md, chot.py xếp bộ nặng.",
   "loai_vd": "cho",
   "van_de": "Lên bản có đổi khai báo phải qua bộ kiểm trên Windows, bộ này hỏng ở nhiều bài vì bài viết cho Linux hoặc thiếu tệp trong gói thử, không phải lỗi phần mềm.",
   "giai_phap": "Sửa từng bài cho chạy được trên cả hai máy, không bỏ hay nới phép nào. Đạt hết, có lời duyệt của chủ dự án thì lên.",
