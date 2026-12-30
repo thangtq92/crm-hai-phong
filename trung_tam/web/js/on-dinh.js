@@ -12,7 +12,7 @@ const odChu = d => [`BÁO CÁO ỔN ĐỊNH CRM, ${odLuc(d.luc)}`, d.nay.map(n =
   ...(d.som.length ? ['', 'Cảnh báo sớm', ...d.som.map(r => `- ${r.tieu}. ${r.ct}`)] : []), '', 'Sẵn sàng', ...d.san.map(r => `- ${r.dat ? 'Đạt' : 'Thiếu'}: ${r.ten}. ${r.ct}`)].join('\n');
 const odGiao = v => App.modal({ tieuDe: 'Giao Claude sửa', nut: 'Duyệt và giao Claude', huongDan: 'suc-khoe',
   than: html`<label class="o"><span>Nội dung yêu cầu</span><textarea name="hoi" rows="9" maxlength="2000" required>${`Xử lý tận gốc: ${v.tieu}. ${v.ct || ''}\n${(v.goc || []).length ? `Nguyên nhân nghi: ${v.goc.map(g => g.chu + (odMa(g) ? ` (${odMa(g)})` : '')).join('; ')}\n` : odMa(v.cho) ? `Chỗ cần xem: ${odMa(v.cho)}\n` : ''}Hướng làm: ${v.pa.b.join(' ')}\nThêm phép kiểm cho đúng tình huống này, kiểm đủ trước khi lên.`.slice(0, 1990)}</textarea></label><label class="o"><span>Mức ưu tiên</span>${chon('uu', [[1, 'Gấp'], [2, 'Cao'], [3, 'Thường'], [4, 'Khi rảnh']], v.muc === 'nguy' ? 1 : 2)}</label>`,
-  luu: async f => { const r = await api.post('/tt/api/so-yeu-cau/muc', { viec: 'them', hoi: f.hoi, uu: +f.uu, tt: 'hang' }), k = await api.get('/tt/api/so-yeu-cau/khoa').catch(() => ({})); setTimeout(() => ctGiaoXong({ ...r, khoa_doc: k.co })); } });
+  luu: async f => { await skTaiPhong(); const r = await api.post('/tt/api/so-yeu-cau/muc', { viec: 'them', hoi: f.hoi, uu: +f.uu, tt: 'hang' }), k = await api.get('/tt/api/so-yeu-cau/khoa').catch(() => ({})); setTimeout(() => ctGiaoXong({ ...r, khoa_doc: k.co })); } });
 const veOnDinh = async (el, q) => {
   const [d] = await Promise.all([api.get('/tt/api/on-dinh'), odTaiKieu()]), dang = d.vu.filter(v => !v.den), thieu = d.san.filter(r => !r.dat);
   const ds = l => html`<ul>${l.map(t => html`<li>${t}</li>`)}</ul>`, soan = l => html`<ol>${l.map(t => html`<li>${t}</li>`)}</ol>`;
@@ -35,5 +35,5 @@ const veOnDinh = async (el, q) => {
   skDoiThe(el);
   on(el, 'click', '[data-ond-chep]', async () => { try { await navigator.clipboard.writeText(odChu(d)); App.toast('Đã chép báo cáo'); } catch { App.toast('Trình duyệt không cho chép'); } });
   on(el, 'click', '[data-ond-giao]', b => { const [k, i] = b.dataset.ondGiao.split('|'); odGiao(d[k][i]); });
-  on(el, 'click', '[data-ond-tep]', async b => { await Promise.all([ctTaiKieu(), ctTaiDa()]); ctMoTep(b.dataset.ondTep); });
+  on(el, 'click', '[data-ond-tep]', async b => { await skTaiPhong(); await Promise.all([ctTaiKieu(), ctTaiDa()]); ctMoTep(b.dataset.ondTep); });
 };

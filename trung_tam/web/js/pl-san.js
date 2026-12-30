@@ -87,7 +87,7 @@
       } n2.globalAlpha = 1;
     }
     function vong(t) {
-      if (chet) return; if (!goc.isConnected) { chet = true; return; } requestAnimationFrame(vong); if (document.hidden) { truoc = t; return; } const dt = Math.min(.1, (t - (truoc || t)) / 1000); truoc = t; veDuong(t); if (t - latLuc > 300) { latLuc = t; const w = goc.getBoundingClientRect().right - 6; for (const e of $$('.vp-n', goc)) { const s = e.lastElementChild; if (s) e.toggleAttribute('data-lat', e.getBoundingClientRect().left + 10 + s.offsetWidth > w); } } /* sát mép phải thì lật nhãn sang trái */ if (!S.mo || !phat) return;
+      if (chet) return; if (!goc.isConnected) { chet = true; return; } requestAnimationFrame(vong); if (document.hidden || SAN.khuat) { truoc = t; return; } const dt = Math.min(.1, (t - (truoc || t)) / 1000); truoc = t; if (t - latLuc > 300) { latLuc = t; const w = goc.getBoundingClientRect().right - 6; for (const e of $$('.vp-n', goc)) { const s = e.lastElementChild; if (s) e.toggleAttribute('data-lat', e.getBoundingClientRect().left + 10 + s.offsetWidth > w); } } /* sát mép phải thì lật nhãn sang trái */ if (!S.mo || !phat) return;
       g += dt * toc; if (g >= PL.DAI) { g = PL.DAI - .01; phat = false; nutPhat(); } const i = PL.canhLuc(g); if (i !== canhCu) { canhCu = i; capNhat(); } else if (t - veTruc > 120) { veTruc = t; chayTruc(); }
     }
 
@@ -99,7 +99,7 @@
     const nhan = p => { const v = vaiCua(p.id), t = trangThai(v); return { ten: v.ngan, viec: p.duong ? `Đang sang ${PL.PHONG.find(q => q.id === p.o).ten}` : chuLop(v, t), mat: huy(v), tt: t.tt, khoa: S.mo + lop }; };
     const re = (id, h) => { h.classList.add('nho'); h.classList.remove('hep'); ve(h, than(vaiCua(id), 1)); return true; };
     const nha = { canh: PL.canh ||= PL.dungCanh(), PHONG: PL.PHONG, ten: 'Phòng Lập Trình nhìn từ trên cao', anh: { san: PL.ANH.san, dinh: PL.ANH.dinh, man: PL.anhMan(PL.ANH, bayGio()) } };
-    const mo3d = VP.San(goc, { chon: id => mo(id), phong: id => mo(id), nhan, the: re, hong: () => { chet = true; goc.remove(); } }, c => { o('cho').textContent = c; }, nha).then(s => {
+    const mo3d = VP.San(goc, { chon: id => mo(id), phong: id => mo(id), nhan, the: re, sauVe: t => { if (SAN && !chet) veDuong(t); }, hong: () => { chet = true; goc.remove(); } }, c => { o('cho').textContent = c; }, nha).then(s => {
       SAN = s; $('canvas', goc).after(nen); const b0 = s.luat.buoc.bind(s.luat); s.luat.buoc = dt => b0(dt * NHANH * toc); capNhat(); requestAnimationFrame(() => goc.classList.add('xong')); if (S.mo) doiCach(true, !yen); requestAnimationFrame(vong);
     });
     return { mo: id => mo(id, 1), mo3d, dat(d) { D = d; capNhat(); }, _xem: () => ({ g, S, SAN }), _nhay: nhay };

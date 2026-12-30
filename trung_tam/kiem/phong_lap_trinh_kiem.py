@@ -117,5 +117,15 @@ with May(8757) as m:
     kt('các tệp màn mở mới tải đều có và được nhắc tới', all(os.path.exists(os.path.join(WEB, *p.split('/'))) and (p.split('/')[1] if p.startswith('img') else p.split('/')[1].rsplit('.', 1)[0]) in man + doc('trung_tam', 'web', 'js', 'pl-san.js') for p in ('js/pl-san.js', 'js/pl-kich-ban.js', 'js/pl-mat-bang.js', 'js/pl-anh.js', 'css/phong-lap-trinh.css', 'img/pl-san.jpg', 'img/pl-dinh.png')))
     hinh = {v['ma']: doc('trung_tam', 'web', 'img', f"dt-{v['ma']}.svg") for v in q.get(D)[1]['vai'] if os.path.exists(os.path.join(WEB, 'img', f"dt-{v['ma']}.svg"))}
     kt('mỗi agent có gương mặt riêng, không lẫn mã chạy, biết đứng yên khi máy tắt chuyển động', len(hinh) == 11 == len(set(hinh.values())) and all('<script' not in s and 'http' not in s.replace('http://www.w3.org/2000/svg', '') and 'prefers-reduced-motion' in s for s in hinh.values()), sorted(hinh))
+    # Màn Hệ thống gọi hàm nằm ở gói Phòng Lập Trình mà quên tải gói đó thì bấm vào không chạy. taiJs đi qua skTaiPhong ở golive.js
+    sys.path.insert(0, GOC)
+    from trung_tam import tep as goi_tt  # noqa: E402
+    js = lambda g: {t: re.sub(r'/\*.*?\*/', '', doc('trung_tam', 'web', 'js', t + '.js'), flags=re.S) for t in goi_tt.SAU[g] if os.path.exists(os.path.join(WEB, 'js', t + '.js'))}  # noqa: E731
+    phong_js, he = js('phong-lap-trinh'), js('he-thong')
+    khai = {n for x in phong_js.values() for n in re.findall(r'^(?:const|let|(?:async )?function|class)\s+([\w$]{3,})', x, re.M)}
+    goi = {t: n for t, x in he.items() if (n := sorted(n for n in khai if re.search(r"(?<![\w$.'\"-])" + re.escape(n) + r"(?![\w$'-])", x)))}
+    kt('màn Hệ thống dùng hàm của gói Phòng Lập Trình thì tải gói đó trước', khai and goi and all('skTaiPhong()' in he[t] for t in goi), {t: n for t, n in goi.items() if 'skTaiPhong()' not in he[t]})
+    san = doc('trung_tam', 'web', 'js', 'vp-san.js')
+    kt('phòng 3D cuộn khuất thì ngừng vẽ, dọn thì thôi canh', 'new IntersectionObserver' in san and 'if (khuat) { chay = false; return; }' in san and 'theoMan.disconnect()' in san)
     ma_js = set(re.findall(r"'((?:dieu|phan-tich|trai|kien|thiet|lap-trinh|kiem|bao|dua)-[a-z-]+)'", doc('trung_tam', 'web', 'js', 'pl-kich-ban.js')))
     kt('kịch bản mô phỏng chỉ dùng agent có thật, và luôn ghi là việc mẫu', ma_js and ma_js <= tep and 'Mô phỏng bằng việc mẫu' in doc('trung_tam', 'web', 'js', 'pl-san.js'), ma_js - tep)

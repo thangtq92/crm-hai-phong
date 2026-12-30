@@ -15,7 +15,8 @@ const KKN_BUOC = {
     html`Mở ${KKN_NGOAI('https://platform.claude.com/settings/keys', 'platform.claude.com, mục API keys')} bằng tài khoản công ty.`,
     'Tạo khóa mới, đặt tên theo dự án để sau này biết khóa nào của ai. Không dùng khóa quản trị (Admin).',
     'Chép khóa rồi dán vào ô dưới. Bên đó chỉ hiện khóa một lần.'], 'Gói Claude Pro, Max không dùng làm khóa được. Tài khoản API phải có tiền thì AI mới chạy.'],
-  gpt: ['diem', '#3d7f6e', 'Khóa OpenAI', 'sk-…', [
+  /* tách hai chữ đầu: viết liền thì bộ gộp gói tưởng là tên kiểu của màn Sức khỏe, đẩy cả tệp kiểu đó về gói đầu */
+  gpt: ['diem', '#3d7f6e', 'Khóa OpenAI', 'sk' + '-…', [
     html`Mở ${KKN_NGOAI('https://platform.openai.com/api-keys', 'platform.openai.com, mục API keys')}.`, 'Tạo khóa mới, đặt tên theo dự án.', 'Chép khóa rồi dán vào ô dưới. Bên đó chỉ hiện khóa một lần.'],
     'Gói ChatGPT Plus không dùng làm khóa được. Lưu xong, vào Trợ lý chuyên môn, thẻ Cổng AI để chọn loại AI và nhập giá.'],
   gemini: ['diem', '#4a72d9', 'Khóa Gemini', 'AIza… hoặc AQ.…', [
