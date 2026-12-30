@@ -24,7 +24,7 @@
 .ch-nhom .cong-tac input { width: 34px; height: 20px; } .ch-nhom .cong-tac input::after { width: 16px; height: 16px; } .ch-nhom .cong-tac input:checked::after { transform: translateX(14px); }
 @media (min-width: 1700px) { .ch-cot { columns: 3; } }
 /* Màn rộng: chữ bên trái, chỗ và giờ cùng nút nằm một hàng bên phải */
-@media (min-width: 861px) { .tb-hop .tb-dong { grid-template-columns: 32px minmax(0, 1fr) auto 28px; align-items: center; padding-block: 8px; } .tb-hop .tb-dong > .tb-i { align-self: start; } .tb-hop .tb-dong > div:not(.tb-lam) { grid-column: 2; } .tb-hop .tb-lam { grid-column: 3; grid-row: 1; gap: 8px; } .tb-hop .tb-lam > small { flex: none; } .tb-hop .tb-doc { grid-column: 4; grid-row: 1; margin: 0; } }
+@media (min-width: 861px) { .tb-hop .tb-dong { grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; padding-block: 8px; } .tb-hop .tb-dong > .tb-i { align-self: start; } .tb-hop .tb-dong > div:not(.tb-lam) { grid-column: 2; } .tb-hop .tb-lam { grid-column: 3; grid-row: 1; gap: 8px; } .tb-hop .tb-lam > small { flex: none; } }
 @media (max-width: 1240px) {
   .tb-hai { grid-template-columns: minmax(0, 1fr); }
   .tb-hai > aside { order: -1; }
