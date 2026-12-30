@@ -132,7 +132,7 @@
   "id": "qt-3012-phong-phat-trien",
   "luc": "2026-12-30T19:36",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Coder và đội agent phải báo cáo việc, kết quả, khó khăn, phát sinh, cách xử lý, rút kinh nghiệm. Đồng bộ quy trình từ kế hoạch tới báo cáo. Đổi Phòng Lập Trình thành Phòng phát triển hệ thống, gom báo cáo, tab, luồng cũ cho tuần tự. Xong phần nào gom lên Git và Golive luôn.",
   "ket_qua": "Phòng phát triển hệ thống xếp theo sáu bước: Kế hoạch, Giao việc, Thực hiện, Lên bản, Báo cáo, Kinh nghiệm. Màn Báo cáo tính riêng từng tài khoản và từng agent từ Sổ yêu cầu. Màn Kinh nghiệm có 14 bài, nói rõ bài nào máy đã tự chặn. Từ 31/12/2026 việc xong mà thiếu báo cáo thì bài kiểm báo hỏng.",
   "loai_vd": "gioi_han",
@@ -150,11 +150,11 @@
    },
    {
     "ten": "Kiểm ở phiên, sửa ba chỗ bắt được",
-    "luc": "2026-12-30T20:06"
+    "luc": "2026-12-30T20:00"
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2026-12-30T20:07"
    },
    {
     "ten": "Lên trang chính",
