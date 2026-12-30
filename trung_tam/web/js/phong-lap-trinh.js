@@ -1,5 +1,5 @@
 'use strict';
-/* Phòng Lập Trình 5D: đội 10 agent làm việc theo năm bước, hai cổng duyệt. Số từ GET /tt/api/phong-lap-trinh (phong_lap_trinh.py).
+/* Phòng phát triển hệ thống, mở ra là bước Giao việc (Điều phối). Thẻ Đội agent 5D: đội 10 agent làm việc theo năm bước, hai cổng duyệt. Số từ GET /tt/api/phong-lap-trinh (phong_lap_trinh.py).
    Tệp nhỏ này nằm trong trang; phần 3D (vp-*.js của Văn phòng và pl-*.js) chỉ tải khi mở màn. Máy không vẽ được 3D thì bảng việc bên dưới vẫn đủ. */
 (() => {
   const URL_ = '/tt/api/phong-lap-trinh', NHIP = 20000, HONG = 'Chưa tải được phòng 3D. Kiểm tra mạng rồi thử lại', DA = window._vpTep ||= {};
@@ -20,13 +20,14 @@
   const o7 = (ten, v) => html`<div><dt>${ten}</dt><dd class="so">${v == null ? 'Chưa có' : fmt.so(v)}</dd></div>`;
 
   App.page('phong-lap-trinh', {
-    ten: 'Phòng Lập Trình', icon: 'may',
+    ten: 'Phòng phát triển hệ thống', icon: 'may',
     async render(el, q) {
       if (q.the === 'dau-vao') return css('phong-lap-trinh').then(() => veDauVao(el, q));
-      if (q.the === 'dieu-phoi') return Promise.all([css('phong-lap-trinh').then(() => css('pl-dieu-phoi')), taiJs('/tt/js/pl-dieu-phoi.js')]).then(() => veDieuPhoi(el));
-      if (q.the === 'github') return Promise.all([css('phong-lap-trinh'), css('cau-truc'), ...['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'pl-github-canh', 'pl-github'].map(n => taiJs(`/tt/js/${n}.js`))]).then(() => veGitHub(el, q));
+      if (q.the === 'bao-cao' || q.the === 'kinh-nghiem') return Promise.all([css('phong-lap-trinh').then(() => css('pl-bao-cao')), taiJs('/tt/js/pl-bao-cao.js')]).then(() => (q.the === 'bao-cao' ? veBaoCao : veKinhNghiem)(el, q));
+      if (q.the === 'dieu-phoi' || !q.the && !q.xem) return Promise.all([css('phong-lap-trinh').then(() => css('pl-dieu-phoi')), taiJs('/tt/js/pl-dieu-phoi.js')]).then(() => veDieuPhoi(el));
+      if (q.the === 'github') return Promise.all([css('phong-lap-trinh'), css('cau-truc'), plTaiTheo(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'pl-github-canh', 'pl-github'])]).then(() => veGitHub(el, q));
       let d = await api._goi(URL_), hen = 0, S = null, song = false, cu = '';
-      ve(el, html`${plThe('phong-lap-trinh')}<div class="dau"><div><h1>Phòng Lập Trình</h1><p data-luc></p></div><a class="nut chinh" href="#phong-lap-trinh?the=dau-vao">${icon('chep')}<span>Giao việc cho đội</span></a></div>
+      ve(el, html`${plThe('phong-lap-trinh', 'doi')}<div class="dau"><div><h1>Đội agent</h1><p data-luc></p></div><a class="nut chinh" href="#phong-lap-trinh?the=dau-vao">${icon('chep')}<span>Giao việc cho đội</span></a></div>
         <div data-san><div class="khung-cho" style="height:min(70vh,620px)"></div></div>
         <section class="khoi pl-gap"><div class="khoi-dau"><h2>Gặp cả đội</h2></div><ul class="pl-doi" data-doi></ul></section>
         <div class="pl-hai"><section class="khoi"><div class="khoi-dau"><h2>Đang kẹt ở đâu, gỡ thế nào</h2></div><div data-nghen></div></section>

@@ -1,4 +1,4 @@
-"""Luồng vận hành trên GitHub: tài khoản nào vừa đẩy gì lên, GitHub kiểm tới đâu, phần nào đã vào bản chính, máy chủ đã nhận bản nào (thẻ của Phòng Lập Trình).
+"""Luồng vận hành trên GitHub: tài khoản nào vừa đẩy gì lên, GitHub kiểm tới đâu, phần nào đã vào bản chính, máy chủ đã nhận bản nào (thẻ của Phòng phát triển hệ thống).
 
 Chỉ đọc phần ai cũng xem được của kho mã, không cần khóa, không gửi gì đi. Có người mở màn thì đọc danh sách nhánh 15 giây một lần (không tính lượt); không ai mở thì 5 phút một lần.
 Lượt kiểm và so nhánh thì tính lượt: GitHub cho 60 lượt một giờ khi không có khóa, ở đây tự giữ dưới TRAN_LUOT để chừa phần cho chỗ khác."""

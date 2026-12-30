@@ -1,4 +1,4 @@
-"""Luồng việc thật của các tài khoản, đọc thẳng từ kho mã trên GitHub: Phòng Lập Trình và Phòng Claude đúng cả khi không ai gửi báo cáo tiến độ.
+"""Luồng việc thật của các tài khoản, đọc thẳng từ kho mã trên GitHub: Phòng phát triển hệ thống và Phòng Claude đúng cả khi không ai gửi báo cáo tiến độ.
 
 Mỗi nhánh viec/<mã tài khoản>-<việc> chưa gộp là một việc. Tên và tình trạng lấy ở dòng Sổ yêu cầu nằm trong nhánh, bước suy từ lượt kiểm và giờ đẩy cuối.
 Chỉ đọc phần ai cũng xem được, không cần khóa, không gửi gì đi. Ghi vào đúng chỗ báo cáo tiến độ vẫn ghi (phong_claude.luu), mỗi tài khoản một phiên 'git-<mã>'.

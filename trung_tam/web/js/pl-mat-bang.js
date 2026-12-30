@@ -1,5 +1,5 @@
 'use strict';
-/* Phòng Lập Trình 5D, phần 1: mặt bằng 26 x 16 m, dựng bằng khối, đồ đạc của Văn phòng 5D (vp-hinh, vp-do, vp-mat-bang).
+/* Phòng phát triển hệ thống 5D, phần 1: mặt bằng 26 x 16 m, dựng bằng khối, đồ đạc của Văn phòng 5D (vp-hinh, vp-do, vp-mat-bang).
    Việc chảy một vòng: Hiểu, Thiết kế, cổng duyệt 1, Xây dựng, Soát chéo, cổng duyệt 2, Đưa lên. Đổi hình khối ở đây thì chạy lại:
    node ban-cat/nuong-van-phong.js <thư mục> 2 pl  rồi  python ban-cat/nuong-anh.py <thư mục> pl */
 (() => {

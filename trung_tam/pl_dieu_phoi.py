@@ -1,4 +1,4 @@
-"""Thẻ Điều phối của Phòng Lập Trình: ai đang giữ việc gì, việc tới chặng nào, ai phải làm gì tiếp, việc gì đang chờ chủ dự án, và còn thiếu cài đặt nào. Chủ dự án yêu cầu 30/12/2026.
+"""Thẻ Điều phối của Phòng phát triển hệ thống: ai đang giữ việc gì, việc tới chặng nào, ai phải làm gì tiếp, việc gì đang chờ chủ dự án, và còn thiếu cài đặt nào. Chủ dự án yêu cầu 30/12/2026.
 
 Không có số nào tự đặt: nhánh, lượt kiểm, bản chính, máy chủ thật lấy ở pl_github (đọc GitHub 15 giây một lần khi có người xem); tên việc, phiếu lấy ở dòng Sổ yêu cầu nằm trong nhánh (pl_git); máy nào đọc được việc lấy ở khoa_noi_dung.
 Phần riêng ở đây chỉ có ba thứ người bấm: mức token từng tài khoản, thứ tự lên bản, phiếu giao hay chuyển việc (bảng dp_phieu). CRM không đo được token và không mở được phiên của tài khoản khác, nên nói đúng như vậy trên màn.

@@ -47,13 +47,15 @@ Chủ dự án yêu cầu ngày 30/12/2026: làm tuần tự, có kế hoạch, 
 3. **Kiểm đủ ở phiên rồi mới đẩy.** `kiem_truoc.py` phải báo ĐẨY ĐƯỢC. Đẩy để dò lỗi là mất một vòng. GitHub bắt được lỗi mà lệnh này bỏ sót thì thêm phép đó vào `HAY_HONG_TT` hoặc `nhanh()` ngay trong chuyến.
 4. **Gom chuyến.** Các nhánh đã đạt kiểm thì phiên tới lượt ghép hết vào một nhánh, viết một `BAN-TIEP.md`, kiểm một lần, gộp một lần. Nhánh đã gom thì chủ nhánh không gộp riêng nữa.
 5. **Việc phải hỏi chủ dự án thì hỏi từ đầu chuyến**, không đợi tới lúc lên bản. Việc chờ trả lời thì tách ra, không giữ cả chuyến.
-6. **GitHub đang kiểm thì làm việc kế tiếp ở nhánh khác.** Không sửa thêm nhánh đang kiểm, vì đẩy mới là kiểm lại từ đầu.
+6. **Đẩy xong phải thấy lượt kiểm chạy.** Sau khoảng 30 giây, hỏi `gh api "repos/<kho>/actions/runs?head_sha=$(git rev-parse HEAD)" -q '.workflow_runs[].status'`. Không ra gì là GitHub bỏ sót lần đẩy: đẩy commit kế tiếp có thật, đừng ngồi chờ. Ngày 30/12/2026 mất 8 phút vì chờ một lượt kiểm không có.
+7. **Một lịch, một bên giữ lượt** (th đề nghị ngày 30/12/2026). Thứ tự lên bản chỉ ghi ở `viec/qt-dieu-phoi`, nhánh khác không ghi lịch riêng. Bên giữ lượt mới lấy số bản và viết `BAN-TIEP.md`; nhánh chờ thì kiểm sẵn, tới lượt mới ghép.
+8. **GitHub đang kiểm thì làm việc kế tiếp ở nhánh khác.** Không sửa thêm nhánh đang kiểm, vì đẩy mới là kiểm lại từ đầu.
 
 ### Chia luồng cho nhịp nhàng
 Chủ dự án yêu cầu ngày 29/12/2026. Phiên `qt` điều phối: xếp thứ tự lên bản, chỉ ra chỗ trùng. Điều phối không thay lời duyệt của chủ dự án.
 - **Nhận việc là phải có commit.** Nhánh đẩy lên mà chưa có commit nào thì `ai_lam.py` không hiện, bên kia không biết. Ngày 29/12/2026 hai bên cùng làm phần kiểm nhanh vì lỗi này.
 - **Chia theo vùng mã, không chia theo bước.** Mỗi luồng giữ trọn một vùng, từ máy chủ tới màn, ví dụ một luồng Trung tâm, một luồng bán hàng ở lõi. Hai luồng cùng vùng thì làm lần lượt.
-  Vùng đang giữ từ 29/12/2026: `qt` điều phối, phần kiểm, đưa lên; `lc` Trung tâm, Phòng Lập Trình, đội agent; `th` bán hàng và dự án dịch vụ (`loi/`, `du_an/`). Việc của chủ dự án giao thẳng thì đi trước vùng, miễn là không trùng tệp.
+  Vùng đang giữ từ 29/12/2026: `qt` điều phối, phần kiểm, đưa lên; `lc` Trung tâm, Phòng phát triển hệ thống, đội agent; `th` bán hàng và dự án dịch vụ (`loi/`, `du_an/`). Việc của chủ dự án giao thẳng thì đi trước vùng, miễn là không trùng tệp.
 - **Mỗi tài khoản tối đa hai nhánh đang mở.** Xong nhánh cũ rồi mới mở nhánh mới.
 - **Tệp ai cũng đụng** (`BAN-TIEP.md`, `huong-dan/da-soat.json`, `trung_tam/DOC.md`) chỉ sửa ở bước cuối, sau khi đã lấy `main` mới nhất.
 - **Một chuyến một lúc.** Nhánh tới lượt lên thì nhánh kia cứ làm tiếp nhưng chưa ghép `main`, để khỏi phải ghép và kiểm nhiều lần. Bản nhỏ thì gom hai, ba việc vào một chuyến.

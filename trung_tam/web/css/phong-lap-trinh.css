@@ -1,4 +1,4 @@
-/* Phòng Lập Trình 5D. Tải khi mở màn, sau ban-do.css và van-phong.css (dùng chung khung sân khấu, nhãn, thẻ) */
+/* Phòng phát triển hệ thống 5D. Tải khi mở màn, sau ban-do.css và van-phong.css (dùng chung khung sân khấu, nhãn, thẻ) */
 .bd-san.pl-san { height: max(480px, calc(100dvh - var(--cao-tren) - 150px)); background: #13294a; margin-bottom: 16px; }
 .pl-san canvas.pl-duong { pointer-events: none; cursor: default; } .pl-san.xong canvas.pl-duong { opacity: .9; }
 /* Bảng bên trái: đang xem gì, năm bước và hai cổng */

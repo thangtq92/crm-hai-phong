@@ -24,8 +24,8 @@ def _phut(ds):
 def _tom(ds, tk, chay, tu):
     """Số của một tài khoản. Lượt kiểm chỉ có từ khi CRM bắt đầu đọc GitHub, nên trả kèm đã đếm bao nhiêu lượt."""
     luot = [c for c in chay.values() if tk and c['nhanh'].startswith(f'viec/{tk}-') and c['kq'] in ('dat', 'hong') and c['tu'] >= tu]
-    return {'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in ds), 'mo': sum(d['tt'] in MO for d in ds), 'vuong': sum(bool(d['loai_vd']) for d in ds), 'phut': _phut(ds), 'kiem': len(luot), 'hong': sum(c['kq'] == 'hong' for c in luot),
-            'bai': sum(d['tk'] == tk for d in K.doc()) if tk else 0, 'thieu': sum(d['tt'] == 'xong' and not d.get('bai_hoc') for d in ds)}
+    return {'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in ds), 'cho_len': sum(d['tt'] == 'cho_len' for d in ds), 'mo': sum(d['tt'] in MO for d in ds), 'vuong': sum(bool(d['loai_vd']) for d in ds), 'phut': _phut(ds), 'kiem': len(luot), 'hong': sum(c['kq'] == 'hong' for c in luot),
+            'bai': sum(d['tk'] == tk for d in K.doc()) if tk else 0, 'thieu': sum(d['tt'] in ('xong', 'cho_len') and d['kieu'] == 'yeu_cau' and d['luc'] >= S.BAO_CAO_TU and not _co(d.get('bai_hoc')) for d in ds)}
 
 
 def _dong(d):

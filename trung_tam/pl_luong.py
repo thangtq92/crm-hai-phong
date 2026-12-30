@@ -1,4 +1,4 @@
-"""Việc của Phòng Lập Trình đang ở chặng nào, ai giữ, từ lúc nào (thẻ Đầu vào, pl_dau_vao.py).
+"""Việc của Phòng phát triển hệ thống đang ở chặng nào, ai giữ, từ lúc nào (thẻ Đầu vào, pl_dau_vao.py).
 
 Mỗi việc đúng một ngăn. Ngăn lấy từ hai nguồn, nguồn có tin mới hơn thì theo:
 - Quyết định đã ghi: ngăn ở Duyệt việc và trạng thái ở Sổ yêu cầu.

@@ -70,7 +70,7 @@
   "id": "qt-3012-kem-thoi-gian",
   "luc": "2026-12-30T19:28",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Mỗi tiến trình phản hồi luôn kèm thời gian dự kiến và cách tối ưu để xong nhanh. Áp dụng cho toàn bộ câu lệnh, tài khoản ở hệ thống.",
   "ket_qua": "Thêm quy tắc vào CLAUDE.md mục 1, mọi tài khoản đọc khi mở phiên. Thẻ Điều phối hiện số phút còn lại của lượt GitHub kiểm, tính từ các lượt thật.",
   "loai_vd": "gioi_han",
@@ -84,7 +84,7 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2026-12-30T19:50"
    }
   ]
  },
@@ -97,7 +97,7 @@
   "id": "qt-3012-ke-hoach-chuyen",
   "luc": "2026-12-30T19:33",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Chia đa luồng xử lý nhanh. Lần sau làm tuần tự có logic, đừng để lâu khi xử lý trên Git; chia kế hoạch và luồng gọi tối đa, chính xác để điều phối.",
   "ket_qua": "Gom phần của qt, lc, th vào một chuyến 7.5. Thêm mục Lên kế hoạch một chuyến vào CACH-LAM-VIEC.md. Bộ kiểm trước khi đẩy nay bắt được cả ba lỗi đã làm 7.4 hỏng: gọi ngược lớp, tệp bị .gitignore chặn, số liệu cấu trúc mã cũ.",
   "loai_vd": "kiem",
@@ -111,7 +111,52 @@
    },
    {
     "ten": "Vào main",
+    "luc": "2026-12-30T19:50"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3012-phong-phat-trien",
+  "luc": "2026-12-30T19:36",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Coder và đội agent phải báo cáo việc, kết quả, khó khăn, phát sinh, cách xử lý, rút kinh nghiệm. Đồng bộ quy trình từ kế hoạch tới báo cáo. Đổi Phòng Lập Trình thành Phòng phát triển hệ thống, gom báo cáo, tab, luồng cũ cho tuần tự. Xong phần nào gom lên Git và Golive luôn.",
+  "ket_qua": "Phòng phát triển hệ thống xếp theo sáu bước: Kế hoạch, Giao việc, Thực hiện, Lên bản, Báo cáo, Kinh nghiệm. Màn Báo cáo tính riêng từng tài khoản và từng agent từ Sổ yêu cầu. Màn Kinh nghiệm có 14 bài, nói rõ bài nào máy đã tự chặn. Từ 31/12/2026 việc xong mà thiếu báo cáo thì bài kiểm báo hỏng.",
+  "loai_vd": "gioi_han",
+  "van_de": "670 việc cũ không ghi ai làm nên không chia được cho từng tài khoản. Chưa việc nào ghi agent đã làm.",
+  "giai_phap": "Để riêng nhóm Chưa ghi ai làm, không đoán. Từ 31/12/2026 bắt buộc ghi.",
+  "ma": "viec/qt-phong-phat-trien",
+  "tien_trinh": [
+   {
+    "ten": "Đọc bảy màn cũ, chốt sáu bước",
+    "luc": "2026-12-30T19:41"
+   },
+   {
+    "ten": "Viết màn, thử với số thật",
+    "luc": "2026-12-30T19:52"
+   },
+   {
+    "ten": "Vào main",
     "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tk": "qt",
+  "phat_sinh": "Lỗi có sẵn: Luồng GitHub thỉnh thoảng không mở được vì tải tệp sai thứ tự, đã sửa. Lượt rà bảo mật thẻ Điều phối ra 11 điểm, đã sửa hết ở bản 7.6.",
+  "bai_hoc": "kn-day-ma-khong-kiem, kn-tai-song-song-sai-thu-tu, kn-trung-ten-lop-css",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "Rà thẻ Điều phối và đường đọc việc bằng khóa",
+    "ket_qua": "4 lỗi vừa, 7 lỗi nhẹ, không có lỗi nặng. Đã sửa hết ở 7.6"
    }
   ]
  }

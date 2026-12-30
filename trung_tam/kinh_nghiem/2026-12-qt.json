@@ -244,5 +244,71 @@
   "so": [
    "qt-3012-lich-chung"
   ]
+ },
+ {
+  "id": "kn-day-ma-khong-kiem",
+  "tk": "qt",
+  "mang": "git",
+  "loi": "Đẩy bản 7.5 lên GitHub, chờ 8 phút mới biết không có lượt kiểm nào chạy.",
+  "goc": "GitHub bỏ sót lần đẩy đó. Lệnh chờ chỉ hỏi trạng thái, không phân biệt đang chạy với không có lượt nào.",
+  "lam": "Đẩy xong 30 giây thì hỏi có lượt kiểm chưa, không có thì xử lý ngay.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "CACH-LAM-VIEC.md, mục Lên kế hoạch một chuyến"
+  },
+  "tu": [
+   ".github/",
+   "luot kiem"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-phong-phat-trien"
+  ]
+ },
+ {
+  "id": "kn-tai-song-song-sai-thu-tu",
+  "tk": "qt",
+  "mang": "giao_dien",
+  "loi": "Mở Luồng GitHub thỉnh thoảng hỏng, báo thiếu c5Mau.",
+  "goc": "Năm tệp vẽ tải song song, tệp nào về trước chạy trước, trong khi tệp sau dùng hàm của tệp trước ngay lúc nạp.",
+  "lam": "Tệp cần nhau lúc nạp thì tải bằng plTaiTheo, không dùng Promise.all với taiJs.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/pl_bao_cao_kiem.py, phép tìm cách tải song song"
+  },
+  "tu": [
+   "trung_tam/web/js/cau-truc",
+   "trung_tam/web/js/pl-",
+   "trung_tam/web/js/phong-lap-trinh.js"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-phong-phat-trien"
+  ]
+ },
+ {
+  "id": "kn-trung-ten-lop-css",
+  "tk": "qt",
+  "mang": "giao_dien",
+  "loi": "Dãy sáu bước mới làm vỡ danh sách bước ở phòng 3D, và ngược lại.",
+  "goc": "Cả hai cùng đặt tên lớp pl-buoc ở hai tệp css khác nhau.",
+  "lam": "Trước khi đặt tên lớp mới, tìm tên đó trong mọi tệp css, rồi chụp lại các màn dùng chung gói.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "Tìm bằng ban-cat/tim_ma.py trước khi đặt tên"
+  },
+  "tu": [
+   "trung_tam/web/css/"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-phong-phat-trien"
+  ]
  }
 ]
