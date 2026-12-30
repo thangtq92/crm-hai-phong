@@ -46,6 +46,7 @@ def tu_xa(x):
     from . import pl_dieu_phoi  # tệp đó đọc lại khóa ở đây
     DOC.kiem(x)
     ds, dp = _dang_lam(), pl_dieu_phoi.cho_coder()
+    ds.sort(key=lambda r: r['id'] not in dp['yc'])  # việc đã chỉ đích danh ai làm thì không bao giờ bị cắt
     anh = A.cua([r['khoa'] for r in ds[:TOI_DA]])
     return {'luc': bay_gio(), 'tong': len(ds), 'chuyen': [c | {'viec': che(c['viec'])} for c in dp['chuyen']], 'thu_tu': dp['thu_tu'], 'ds': [{'ma': Y.ma(r['id']), 'giao_cho': dp['yc'].get(r['id'], ''), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': che(r['tieu']), 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': che(r['hoi']), 'duyet_luc': r['doi'], 'gui': r['gui'],
             'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds[:TOI_DA]]}

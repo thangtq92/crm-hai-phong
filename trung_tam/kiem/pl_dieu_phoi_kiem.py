@@ -62,7 +62,7 @@ with May(0) as m:
     moi = [h[1], h[0], *h[2:]]
     kt('đổi được thứ tự, bản đứng sau phải chờ', lam('xep', ds=moi)[0] == 200 and xem()['hang'] == moi and viec()[moi[1]]['tiep'].startswith('Chờ bản đứng trước') and 'ghép' in viec()[moi[0]]['tiep'])
     kt('ghi được mức token', lam('token', tk='th', muc=1)[0] == 200 and next(t for t in xem()['tk'] if t['ma'] == 'th')['token'] == 1 and any(x['k'] == 'token' and x['tk'] == 'th' for x in xem()['can']))
-    for b in (dict(viec='token', tk='zz', muc=1), dict(viec='token', tk='qt', muc=9), dict(viec='token', tk='qt', muc=True), dict(viec='xep', ds=['../x']), dict(viec='xep', ds='x'), dict(viec='la'), dict(viec=['giao']), dict(viec='chuyen', ds=[]), dict(viec='chuyen', ds=[{'ma': {}, 'tk': 'qt'}]), dict(viec='thu', id='x'), dict(viec='giao', tk='lc', viec_lam=''), dict(viec='giao', tk=5, viec_lam='Làm việc này')):
+    for b in (dict(viec='token', tk='zz', muc=1), dict(viec='token', tk='qt', muc=9), dict(viec='token', tk='qt', muc=True), dict(viec='xep', ds=['../x']), dict(viec='xep', ds='x'), dict(viec='la'), dict(viec=['giao']), dict(viec='chuyen', ds=[]), dict(viec='chuyen', ds=[{'ma': {}, 'tk': 'qt'}]), dict(viec='thu', id='x'), dict(viec='giao', tk='lc', viec_lam=''), dict(viec='giao', tk=5, viec_lam='Làm việc này'), dict(viec='giao', tk=[], viec_lam='Làm việc này'), dict(viec='token', tk={}, muc=1), dict(viec='chuyen', ds=[{'ma': 'th-hong', 'tk': []}])):
         ma = q.post(A, b)[0]
         kt(f'từ chối yêu cầu lạ {str(b)[:60]}', 400 <= ma < 500, ma)
 
@@ -97,7 +97,17 @@ with May(0) as m:
     N[f'lc-yc-{so}-excel'], sha[f'lc-yc-{so}-excel'] = (1, None, 2, '', 'dang', False), 'd' * 40
     kho()
     kt('có nhánh mang số việc thì phiếu nhập vào nhánh đó', p['ma'] not in viec() and f'lc-yc-{so}-excel' in viec())
+    lam('chuyen', ds=[{'ma': f'lc-yc-{so}-excel', 'tk': 'qt'}])
+    kt('chuyển nhánh có số việc thì phiếu gốc đi theo, không giao cho hai người', [x['giao_cho'] for x in coder()['ds'] if x['ma'] == r['yc']] == ['qt'] and [y['tk'] for y in coder()['chuyen']] == ['qt'])
+    N[f'lc-yc-{so}-excel'] = (1, 'dat', 0, '', '', False)
+    kho()
+    kt('nhánh đã gộp thì phiếu chuyển tự hết', coder()['chuyen'] == [])
+    c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', ('pl_dieu_phoi', '{"token":{"qt":5},"thu_tu":5}'))
+    kt('ô riêng bị sửa hỏng thì màn vẫn mở', q.get(A)[0] == 200)
+    c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', ('pl_dieu_phoi', '[]'))
+    kt('ô riêng sai hẳn kiểu cũng vậy', q.get(A)[0] == 200 and q.get(A + '/nhip')[0] == 200 and 'ds' in coder())
     ma2 = lam('giao', tk='qt', viec_lam='Việc giao nhầm')[1]
+    c.execute("UPDATE yc_muc SET tt='gui' WHERE id=?", (int(ma2['yc'][3:]),))
     y = next(x for x in xem()['viec'] if x.get('yc') == ma2['yc'])
     kt('thu phiếu thì coder không thấy nữa', lam('thu', id=y['id_phieu'])[0] == 200 and y['ma'] not in viec() and ma2['yc'] not in {z['ma'] for z in coder()['ds']} and lam('thu', id=y['id_phieu'])[0] == 404)
     kho(doc=30)

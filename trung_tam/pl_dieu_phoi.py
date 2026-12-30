@@ -9,7 +9,7 @@ import json
 import re
 import statistics
 
-from . import khoa_noi_dung, len_ban, nen, pl_git, pl_github as G, yc_duyet, yc_giao_doi, yc_sua, yc_tu_xa
+from . import khoa_noi_dung, len_ban, nen, pl_git, pl_github as G, yc_duyet, yc_giao_doi, yc_ls_ghi, yc_sua, yc_tu_xa
 from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 from .pl_dau_vao import _quyen
 
@@ -38,7 +38,9 @@ def _rieng():
         d = json.loads(r[0]) if r else {}
     except ValueError:
         d = {}
-    return {'token': d.get('token') or {}, 'thu_tu': d.get('thu_tu') or []}
+    d = d if isinstance(d, dict) else {}
+    tk, tt = d.get('token'), d.get('thu_tu')
+    return {'token': {k: v for k, v in tk.items() if isinstance(v, dict)} if isinstance(tk, dict) else {}, 'thu_tu': [m for m in tt if isinstance(m, str)] if isinstance(tt, list) else []}
 
 
 def _phut(luc, nay):
@@ -53,10 +55,11 @@ def _lau(p):
 
 
 def phieu_mo():
-    """Phiếu còn hiệu lực. Việc mới mà mục ở Duyệt việc đã xong, đã xóa hay bị cất đi thì phiếu tự hết."""
-    xong = yc_duyet._da_xong()
-    ds = rows(nen.db().execute("SELECT p.* FROM dp_phieu p LEFT JOIN yc_muc m ON m.id=p.yc_id WHERE p.tt='cho' AND (p.yc_id IS NULL OR m.tt IN('hang','gui')) ORDER BY p.id DESC LIMIT ?", (SO_PHIEU,)))
-    return [p for p in ds if p['yc_id'] not in xong]
+    """Phiếu còn hiệu lực. Việc mới mà mục ở Duyệt việc đã xong, đã xóa hay bị cất đi thì phiếu tự hết. Phiếu chuyển hết khi nhánh đã gộp hay không còn."""
+    xong, g = yc_duyet._da_xong(), G.da_biet()
+    con = lambda n: not g['ref'] or 'viec/' + n in g['ref'] and not ((s := g['so'].get('viec/' + n)) and s['sha'] == g['ref']['viec/' + n] and s['hon'] == 0)  # noqa: E731
+    ds = rows(nen.db().execute("SELECT p.* FROM dp_phieu p LEFT JOIN yc_muc m ON m.id=p.yc_id WHERE p.tt='cho' AND (p.yc_id IS NULL OR m.tt IN('hang','gui')) ORDER BY p.id DESC"))
+    return [p for p in ds if p['yc_id'] not in xong and (not p['nhanh'] or con(p['nhanh']))][:SO_PHIEU]
 
 
 def _so_ban(chu):
@@ -98,9 +101,9 @@ def _viec(g, nay):
         v = {'ma': n['ma'], 'ten': b.get('ten') or re.sub(r'\s*\[[^\]]*(?:\]|$)', '', n['chu']).strip()[:120] or n['ma'][3:].replace('-', ' '), 'tk': c['tk'] if c else n['tk'], 'tu_tk': c['tu_tk'] if c else '', 'cd': cd, 'hong': n['tt'] == 'hong', 'im': cd == VIET and p >= IM and not doi and not hoi and not khai, 'hoi': hoi, 'khai': khai, 'cho_nhan': doi or cd == GIAO, 'phut': p, 'luc': n['luc'], 'phieu': b.get('phieu', ''), 'vuong': b.get('vuong', '') if cd < LUOT else '', 'id_phieu': c['id'] if c else None}
         ra.append(v)
         if m := re.search(r'-yc-(\d+)(?:-|$)', n['ma']):
-            tu_yc[int(m[1])] = v
+            tu_yc[int(m[1]), v['tk']] = v
     for p in phieu:
-        if p['yc_id'] and p['yc_id'] not in tu_yc:
+        if p['yc_id'] and (p['yc_id'], p['tk']) not in tu_yc:
             ra.append({'ma': f"p{p['id']}", 'ten': p['viec'], 'tk': p['tk'], 'tu_tk': '', 'cd': GIAO, 'hong': False, 'im': False, 'hoi': False, 'khai': False, 'cho_nhan': True, 'phut': _phut(p['luc'], nay), 'luc': p['luc'], 'phieu': '. '.join(filter(None, (p['viec'], p['xong_khi'] and 'Xong khi: ' + p['xong_khi'], p['khong_dung'] and 'Không đụng: ' + p['khong_dung']))), 'vuong': '', 'id_phieu': p['id'], 'yc': f"YC-{p['yc_id']}"})
     return ra
 
@@ -228,7 +231,7 @@ def cho_coder():
 
 # ---------- Ghi ----------
 def _tk(v):
-    if v not in G.TK:
+    if not isinstance(v, str) or v not in G.TK:
         raise Loi('Chọn tài khoản nhận việc')
     return v
 
@@ -272,8 +275,10 @@ def chuyen(uid, b):
                 c.execute("UPDATE dp_phieu SET tk=?,luc=? WHERE id=? AND tt='cho'", (tk, bay_gio(), v['id_phieu']))
             else:
                 c.execute("UPDATE dp_phieu SET tt='huy' WHERE nhanh=? AND tt='cho'", (v['ma'],))
+                if m := re.search(r'-yc-(\d+)(?:-|$)', v['ma']):  # phiếu gốc đi theo nhánh, kẻo hai người cùng được giao
+                    c.execute("UPDATE dp_phieu SET tk=? WHERE yc_id=? AND tt='cho'", (tk, int(m[1])))
                 if tk != v['ma'][:2]:  # trả về đúng chủ nhánh thì chỉ cần bỏ phiếu chuyển
-                    chen(c, 'dp_phieu', {'tk': tk, 'tu_tk': v['ma'][:2], 'nhanh': v['ma'], 'sha': sha.get('viec/' + v['ma'], ''), 'viec': f"Làm tiếp nhánh viec/{v['ma']}: {v['ten']}"[:300], 'boi': uid, 'luc': bay_gio()})
+                    chen(c, 'dp_phieu', {'tk': tk, 'tu_tk': v['ma'][:2], 'nhanh': v['ma'], 'sha': sha.get('viec/' + v['ma'], ''), 'viec': f"Làm tiếp nhánh viec/{v['ma']}, đọc phiếu trong nhánh đó", 'boi': uid, 'luc': bay_gio()})
             nhat_ky(uid, 'Sổ yêu cầu', f"Chuyển {v['ma']} từ {v['tk']} sang {tk}")
             so += 1
     return {'so': so}
@@ -286,7 +291,9 @@ def thu_phieu(uid, b):
     with ghi() as c:
         c.execute("UPDATE dp_phieu SET tt='huy' WHERE id=?", (p['id'],))
         if p['yc_id']:
-            c.execute("UPDATE yc_muc SET tt='tam' WHERE id=? AND tt='hang'", (p['yc_id'],))
+            cu = rows(c.execute("SELECT id,khoa,nguon,tt FROM yc_muc WHERE id=? AND tt IN('hang','gui')", (p['yc_id'],)))
+            c.execute("UPDATE yc_muc SET tt='tam' WHERE id=? AND tt IN('hang','gui')", (p['yc_id'],))
+            yc_ls_ghi.ghi_doi(c, cu, 'tam', uid, bay_gio())
         nhat_ky(uid, 'Sổ yêu cầu', f"Thu phiếu {p['id']} của {p['tk']}")
     return {'so': 1}
 
