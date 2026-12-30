@@ -5,13 +5,13 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
-  "luc": "2026-12-30T19:03",
+  "luc": "2026-12-30T19:21",
   "ma": "viec/qt-dieu-phoi",
   "id": "qt-3012-lich-chung",
   "nhom": "cong_cu",
   "tt": "dang",
   "hoi": "Chia việc cho qt, lc, th và thống nhất luồng. Mỗi lần một bản, theo thứ tự qt xếp.",
-  "ket_qua": "LỊCH CHUNG, thay lịch lúc 14:13. Chủ dự án cho 7.4 của qt vào main trước. (1) 7.4, nhánh viec/qt-noi-dung-khoa, GitHub xanh là gộp; trong đó có đủ 7.3. (2) Đưa 7.4 lên trang chính bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py, vì có khai báo Vinalift của 7.3; phiên HPG trên Windows làm. (3) lc: viec/lc-chat-vinalift, sửa lỗi nên đi trước. (4) th: viec/th-landing-sang-khach-hang. (5) lc: viec/lc-landing-dich-vu, bốn trang, đưa ra ngoài phải hỏi chủ dự án. (6) qt: nút chuyển khách landing sang dự án, sửa tiến trình phụ bị kẹt, viec/qt-cau-hinh-may. Bên nào tới lượt mà chưa xong thì bên xong trước đi trước, ghi lại vào sổ của mình.",
+  "ket_qua": "LỊCH CHUNG, thay lịch lúc 14:13. (1) XONG: 7.4 đã vào main, mã dd97a6e0, GitHub đạt đủ, có trọn 7.3 và phần sửa bài kiểm tới 3136070b. Phiên HPG lấy main này để kiểm trên Windows, không lên riêng 7.3. (2) Đưa 7.4 lên trang chính bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py, vì có khai báo Vinalift của 7.3; phiên HPG trên Windows làm. (3) lc: viec/lc-chat-vinalift, sửa lỗi nên đi trước. (4) th: viec/th-landing-sang-khach-hang. (5) lc: viec/lc-landing-dich-vu, bốn trang, đưa ra ngoài phải hỏi chủ dự án. (6) qt: nút chuyển khách landing sang dự án, sửa tiến trình phụ bị kẹt, viec/qt-cau-hinh-may. Bên nào tới lượt mà chưa xong thì bên xong trước đi trước, ghi lại vào sổ của mình.",
   "loai_vd": "gioi_han",
   "van_de": "Tài khoản Claude không thấy chat của nhau, lúc giao không có phiên lc, th nào đang mở. Phiếu chỉ được thấy khi phiên của họ mở và đọc git.",
   "giai_phap": "Người dùng tài khoản lc, th mở phiên, dán câu: chạy ban-cat/ai_lam.py, đọc phiếu GIAO VIỆC mang mã của mình rồi làm.",
@@ -22,7 +22,7 @@
    },
    {
     "ten": "7.4 vào main",
-    "luc": ""
+    "luc": "2026-12-30T19:21"
    },
    {
     "ten": "7.4 lên trang chính",
