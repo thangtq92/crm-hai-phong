@@ -1,0 +1,28 @@
+[
+ {
+  "id": "qt-3012-du-an-hai-phong-global",
+  "luc": "2026-12-30T15:38",
+  "phien": "Cloud 30/12, đội làm việc, lượt 4",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Khởi tạo dự án triển khai cho Hải Phong Global.",
+  "ket_qua": "Đã soạn thông tin dự án loại Dịch vụ, 3 giai đoạn, 8 hạng mục nháp lấy từ việc còn dở trong sổ. Đã tạo thử trọn vẹn qua đúng form trên máy mẫu, dữ liệu bịa: dự án mở được, kế hoạch có đủ 8 hạng mục. Trên trang chính chưa tạo.",
+  "loai_vd": "quyen",
+  "van_de": "Phiên cloud không vào được CRM thật, và khai báo dự án không đi theo bản cập nhật thường.",
+  "giai_phap": "Chủ dự án bấm Tạo dự án, điền theo bản soạn sẵn. Loại và đường dẫn tạo xong không đổi được nên xem kỹ hai ô này.",
+  "tien_trinh": [
+   {
+    "ten": "Soạn và tạo thử",
+    "luc": "2026-12-30T15:38"
+   },
+   {
+    "ten": "Chủ dự án tạo trên CRM",
+    "luc": ""
+   }
+  ]
+ }
+]
