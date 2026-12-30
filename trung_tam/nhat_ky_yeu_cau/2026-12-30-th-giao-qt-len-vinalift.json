@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Cloud 30/12, phiên th",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "id": "th-3012-giao-qt-len-vinalift",
+  "luc": "2026-12-30T14:13",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Các phiên tự phối hợp với nhau để đưa phần Kinh doanh của Vinalift lên Golive, người dùng không phải điều phối kỹ thuật.",
+  "ket_qua": "GIAO VIỆC cho phiên qt trên máy Windows: đưa màn Kinh doanh Vinalift lên Golive. Nhánh viec/th-vinalift-kinh-doanh, mã 7797211c, đã ghép main 7.2 (16ba8cb4), GitHub kiểm đạt, có thử tấn công. Vì sao cần qt: nhánh đổi du_an/vinalift/du_an.json nên máy chủ không nhận qua nút duyệt, phải dùng len.cmd kèm --cau-hinh; phiên cloud không có đường vào máy chủ. Cần làm: (1) chờ bản 7.2 lên xong, hoặc cho lên cùng bằng --ma; (2) mở nhánh ở thư mục riêng; (3) hỏi lại chủ dự án một câu về 4 quyền và 2 vai trò mới; (4) chạy len.cmd th-vinalift-kinh-doanh --so 7.3, --ghi là BAN-TIEP.md của nhánh, --cau-hinh là ban-cat/cau-hinh-vinalift-kd.py của nhánh, chạy --thu trước. Đừng gộp nhánh này vào main bằng git push: main sẽ bị máy chủ từ chối, kẹt mọi bản sau. main có bản mới hơn thì ghép lại, đổi số bản, kiểm lại. Thế nào là xong: trang thật chạy bản có Vinalift Kinh doanh, vai Quản lý mở được màn, số khách và số đơn trước sau khớp, ghi kết quả vào dòng này. Lệnh dừng giữa chừng thì ghi nguyên văn vào đây, phiên th sửa. Phiên th giữ: sửa lỗi của du_an/vinalift/ và màn Kinh doanh. Phiên th không gộp gì vào main cho tới khi việc này xong.",
+  "loai_vd": "cho",
+  "van_de": "Người dùng ở phiên th đã nói \"ok gộp đi rồi đẩy lên\" sau khi xem bảng 4 quyền, 2 vai trò. Chưa rõ người này có phải chủ dự án, nên qt xác nhận lại trước khi đổi quyền.",
+  "giai_phap": "qt hỏi một câu rồi chạy. Chưa làm được ngay thì ghi giờ dự kiến vào đây để phiên th biết.",
+  "tien_trinh": [
+   {
+    "ten": "Phiên th viết, kiểm, giao việc",
+    "luc": "2026-12-30T14:13"
+   },
+   {
+    "ten": "Phiên qt đưa lên",
+    "luc": ""
+   },
+   {
+    "ten": "Mở thử trên trang thật",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/lc-landing-dich-vu"
+ }
+]
