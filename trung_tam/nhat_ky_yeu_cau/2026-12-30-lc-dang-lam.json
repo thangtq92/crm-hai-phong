@@ -159,23 +159,24 @@
   "loai_vd": "loi",
   "id": "lc-3012-chat-nb-vinalift",
   "nhom": "sua_loi",
-  "tt": "dang",
+  "tt": "cho_len",
   "duyet": [
    "YC-123"
   ],
   "hoi": "Xử lý tận gốc lỗi TypeError ở màn Chat nội bộ của Vinalift, 2 lần.",
-  "ket_qua": "Đang dựng lại lỗi.",
-  "van_de": "Chưa rõ nguyên nhân.",
-  "giai_phap": "Dựng lại lỗi, sửa đúng chỗ, thêm phép kiểm.",
+  "ket_qua": "Đã sửa, làm tiếp ở dòng lc-3012-phieu-chat-vinalift.",
+  "van_de": "Trùng với phiếu qt giao, theo dõi ở dòng đó.",
+  "giai_phap": "Đóng cùng lúc với phiếu kia.",
   "tien_trinh": [
    {
     "ten": "Dựng lại lỗi",
-    "luc": ""
+    "luc": "2026-12-30T19:16"
    },
    {
     "ten": "Đưa lên",
     "luc": ""
    }
-  ]
+  ],
+  "ma": "viec/lc-chat-vinalift"
  }
 ]

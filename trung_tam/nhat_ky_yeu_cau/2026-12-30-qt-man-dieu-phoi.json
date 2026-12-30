@@ -1,0 +1,118 @@
+[
+ {
+  "id": "qt-3012-man-dieu-phoi",
+  "luc": "2026-12-30T19:17",
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Màn hình trên CRM để quản lý và điều khiển việc của qt, lc, th, token, thứ tự lên bản. Làm ảnh giao diện và mô phỏng cho xem trước.",
+  "ket_qua": "Đã viết thẻ Điều phối vào Phòng Lập Trình, chạy bằng dữ liệu thật từ GitHub: ai giữ việc gì, chặng nào, ai làm gì tiếp, việc chờ chủ dự án, giao và chuyển việc, token, thứ tự lên bản, bảng cài đặt tự đánh dấu. Đã thử bằng kho mã thật trên máy thử. Chưa lên Golive.",
+  "loai_vd": "gioi_han",
+  "van_de": "CRM không tự biết token còn lại của tài khoản Claude và không tự mở được phiên của tài khoản khác khi chưa nối lịch chạy.",
+  "giai_phap": "Token do người bấm đánh dấu. Đợt 1 lưu phiếu trong CRM, coder đọc bằng khóa chỉ đọc. Đợt 2 thêm nút mở phiên khi từng tài khoản đã nối.",
+  "tien_trinh": [
+   {
+    "ten": "Mô phỏng",
+    "luc": "2026-12-30T19:17"
+   },
+   {
+    "ten": "Viết vào CRM",
+    "luc": "2026-12-30T19:28"
+   },
+   {
+    "ten": "GitHub kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-man-dieu-phoi"
+ },
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3012-dieu-phoi-that",
+  "luc": "2026-12-30T19:28",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Tối ưu trực quan, dễ hiểu hơn, phải realtime, đúng luồng thật đang chạy, không phải số đẹp. Dùng nó cần cấu hình thế nào.",
+  "ket_qua": "Mọi số lấy từ kho mã, đọc 15 giây một lần khi có người xem. Mỗi việc ghi ai làm gì tiếp. Khối Cài đặt để dùng đủ kê sáu bước, bước nào xong là đo được, kèm cách làm và nút chép.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Bước chưa xong thì hiện ngay ở đầu màn.",
+  "ma": "viec/qt-man-dieu-phoi",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2026-12-30T19:28"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3012-kem-thoi-gian",
+  "luc": "2026-12-30T19:28",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Mỗi tiến trình phản hồi luôn kèm thời gian dự kiến và cách tối ưu để xong nhanh. Áp dụng cho toàn bộ câu lệnh, tài khoản ở hệ thống.",
+  "ket_qua": "Thêm quy tắc vào CLAUDE.md mục 1, mọi tài khoản đọc khi mở phiên. Thẻ Điều phối hiện số phút còn lại của lượt GitHub kiểm, tính từ các lượt thật.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên đang mở từ trước chỉ thấy quy tắc sau khi lấy main mới. Việc viết mã chưa có số đo nên màn không ghi giờ còn lại cho chặng Đang làm.",
+  "giai_phap": "Không đoán giờ trên màn. Người làm ghi ước tính khi báo tiến độ.",
+  "ma": "viec/qt-man-dieu-phoi",
+  "tien_trinh": [
+   {
+    "ten": "Viết quy tắc",
+    "luc": "2026-12-30T19:28"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3012-ke-hoach-chuyen",
+  "luc": "2026-12-30T19:33",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Chia đa luồng xử lý nhanh. Lần sau làm tuần tự có logic, đừng để lâu khi xử lý trên Git; chia kế hoạch và luồng gọi tối đa, chính xác để điều phối.",
+  "ket_qua": "Gom phần của qt, lc, th vào một chuyến 7.5. Thêm mục Lên kế hoạch một chuyến vào CACH-LAM-VIEC.md. Bộ kiểm trước khi đẩy nay bắt được cả ba lỗi đã làm 7.4 hỏng: gọi ngược lớp, tệp bị .gitignore chặn, số liệu cấu trúc mã cũ.",
+  "loai_vd": "kiem",
+  "van_de": "Bản 7.4 bị GitHub báo hỏng một lượt, mất thêm một vòng kiểm. Lệnh kiem_truoc báo đẩy được vì chưa có ba phép đó.",
+  "giai_phap": "Lỗi nào lọt tới GitHub thì thêm vào lệnh kiểm ở phiên ngay trong chuyến.",
+  "ma": "viec/qt-man-dieu-phoi",
+  "tien_trinh": [
+   {
+    "ten": "Sửa quy trình và lệnh kiểm",
+    "luc": "2026-12-30T19:33"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   }
+  ]
+ }
+]

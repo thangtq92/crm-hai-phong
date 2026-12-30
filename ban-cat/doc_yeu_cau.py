@@ -2,6 +2,7 @@
   python3 -X utf8 -B ban-cat/doc_yeu_cau.py --thu               chỉ thử khóa, in được hay không
   python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-12 YC-15         in đúng các việc này, bỏ trống là in hết
   python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-12 --anh <thư mục>   tải thêm ảnh của các việc đó
+  python3 -X utf8 -B ban-cat/doc_yeu_cau.py --cua lc            phiếu giao cho lc: việc mới, việc người khác chuyển sang, thứ tự lên bản
   --tk qt|lc|th   tài khoản đang chạy; bỏ trống thì lấy biến CRM_TK, không có nữa thì lấy theo tên nhánh viec/<mã>-..., không đoán
 Khóa do cổng mạng của môi trường cloud gắn vào dòng Authorization (Network secrets). Lệnh này chỉ gửi chữ giữ chỗ, không đọc, không in khóa.
 Gửi kèm cho CRM: mã tài khoản, cloud hay máy, mã phiên, tên môi trường ở biến CRM_NOI (tự đặt, ví dụ Đội làm việc). Không gửi email, tên người.
@@ -65,7 +66,9 @@ def main(a, goc=GOC):
     p.add_argument('--thu', action='store_true')
     p.add_argument('--anh')
     p.add_argument('--tk', default='')
+    p.add_argument('--cua', choices=('qt', 'lc', 'th'))
     t = p.parse_args(a)
+    t.tk = t.tk or t.cua or ''
     try:
         d = json.loads(goi(DUONG, t.tk, goc))
         can = {m.upper() for m in t.ma}
@@ -73,6 +76,11 @@ def main(a, goc=GOC):
         if t.thu:
             print(f"ĐỌC ĐƯỢC. CRM có {d['tong']} việc đã duyệt chưa xong.")
             return 0
+        if t.cua:
+            ds = [v for v in ds if v.get('giao_cho') == t.cua]
+            chuyen = [c for c in d.get('chuyen') or [] if c['tk'] == t.cua]
+            print(f'PHIẾU CỦA {t.cua}: {len(ds)} việc mới, {len(chuyen)} việc chuyển sang. Việc mới thì mở nhánh viec/{t.cua}-yc-<số>-<tên> để màn Điều phối nhận ra; việc chuyển sang thì làm tiếp đúng nhánh ghi ở đó.')
+            print(json.dumps({'chuyen': chuyen, 'thu_tu_len_ban': d.get('thu_tu') or []}, ensure_ascii=False, indent=1))
         print(json.dumps(ds, ensure_ascii=False, indent=1))
         if t.anh:
             os.makedirs(t.anh, exist_ok=True)

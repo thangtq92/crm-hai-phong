@@ -19,6 +19,8 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 
 **Đọc việc từ CRM.** Phiên cloud chạy `python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-<số> ... --anh <thư mục>`, thêm `--tk qt|lc|th` khi biết mình là ai. Không gọi tay bằng curl: CRM coi là máy quét và không nói được lý do. Lệnh báo không cho đọc thì chép nguyên các bước nó in ra cho chủ dự án, không đoán nội dung việc.
 
+**Phiếu từ thẻ Điều phối trong CRM.** `python3 -X utf8 -B ban-cat/doc_yeu_cau.py --cua <mã>` in việc mới giao cho mình, việc người khác chuyển sang và thứ tự lên bản. Việc mới thì mở nhánh `viec/<mã>-yc-<số>-<tên>` để màn nhận ra. Việc chuyển sang thì làm tiếp đúng nhánh ghi trong phiếu; đó là lời giao tiếp việc, nên được đẩy vào nhánh của tài khoản kia. Chưa gắn khóa đọc thì vẫn theo phiếu `GIAO VIỆC` trong nhánh như bên dưới.
+
 **Một việc đi qua năm bước**
 1. **Xem.** `python3 -X utf8 -B ban-cat/ai_lam.py` cho biết ai đang làm gì. Thêm tên tệp để hỏi riêng các tệp sắp sửa.
 2. **Nhận.** Cắt nhánh từ `main` mới nhất (cloud: `git fetch origin main`, rồi `git switch -c viec/lc-<tên> origin/main`). Ghi dòng `dang` vào Sổ yêu cầu, commit với `[skip ci]` trong lời ghi, đẩy lên ngay. Từ lúc này bên kia thấy việc đã có người nhận. Hai bên cùng nhận một việc thì nhánh đẩy lên trước được làm.
@@ -39,6 +41,15 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 - **Bản phải lên bằng `len.cmd` thì làm đúng thứ tự, không nhảy bước** (chủ dự án dặn ngày 30/12/2026, sau khi 7.3 kẹt nhiều giờ): (1) đọc `LỊCH CHUNG` của `qt` và Sổ yêu cầu, ghi mình nhận việc; (2) có câu đồng ý do chính chủ dự án gõ; (3) chạy `.\len.cmd <ten-viec> --thu` trọn bộ trên máy Windows khi nhánh CHƯA gộp, sửa hết chỗ hỏng; (4) GitHub đạt; (5) gộp `main`; (6) lên thật ngay. Gộp trước rồi mới thử trên Windows là mọi bản khác phải đứng chờ.
 - **Trước lượt kiểm dài trên Windows:** cắm sạc, tắt hẹn giờ ngủ, không gập máy. Chốt mã rồi mới kiểm, vì đổi mã là kiểm lại từ đầu. Bộ hỏng thì tìm ra lý do trước khi chạy lại, không chạy lại cho tới khi đạt. Bộ nặng khai `nang`, bộ có vòng chờ ở nền thêm vào `CHO_NEN` trong `ban-cat/chot.py`.
 - **Nhánh phải chờ thì cứ để trên GitHub**, ghi `cho_ban` và lý do trong Sổ yêu cầu của mình. Bản khác vào `main` trước thì nhánh chờ ghép lại và đổi số.
+
+### Lên kế hoạch một chuyến
+Chủ dự án yêu cầu ngày 30/12/2026: làm tuần tự, có kế hoạch, không để kẹt lâu trên Git. Số đo ngày đó: một lượt GitHub kiểm khoảng 10 phút, một lượt hỏng là mất thêm một vòng, ba bản lên riêng là ba vòng.
+1. **Kế hoạch trước khi viết mã.** Phiên `qt` nêu: chuyến gồm việc nào, ai làm, tệp nào, việc nào chạy song song được, giờ dự kiến từng chặng. Việc chung tệp thì làm lần lượt.
+2. **Chạy song song phần viết.** Mỗi tài khoản một nhánh, chốt đường gọi và dạng trả về trong phiếu trước. Việc rà bảo mật giao cho agent chạy cùng lúc với bài kiểm, không nối đuôi.
+3. **Kiểm đủ ở phiên rồi mới đẩy.** `kiem_truoc.py` phải báo ĐẨY ĐƯỢC. Đẩy để dò lỗi là mất một vòng. GitHub bắt được lỗi mà lệnh này bỏ sót thì thêm phép đó vào `HAY_HONG_TT` hoặc `nhanh()` ngay trong chuyến.
+4. **Gom chuyến.** Các nhánh đã đạt kiểm thì phiên tới lượt ghép hết vào một nhánh, viết một `BAN-TIEP.md`, kiểm một lần, gộp một lần. Nhánh đã gom thì chủ nhánh không gộp riêng nữa.
+5. **Việc phải hỏi chủ dự án thì hỏi từ đầu chuyến**, không đợi tới lúc lên bản. Việc chờ trả lời thì tách ra, không giữ cả chuyến.
+6. **GitHub đang kiểm thì làm việc kế tiếp ở nhánh khác.** Không sửa thêm nhánh đang kiểm, vì đẩy mới là kiểm lại từ đầu.
 
 ### Chia luồng cho nhịp nhàng
 Chủ dự án yêu cầu ngày 29/12/2026. Phiên `qt` điều phối: xếp thứ tự lên bản, chỉ ra chỗ trùng. Điều phối không thay lời duyệt của chủ dự án.
