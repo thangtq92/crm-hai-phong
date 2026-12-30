@@ -5,31 +5,31 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
-  "luc": "2026-12-30T19:21",
+  "luc": "2026-12-30T19:33",
   "ma": "viec/qt-dieu-phoi",
   "id": "qt-3012-lich-chung",
   "nhom": "cong_cu",
   "tt": "dang",
   "hoi": "Chia việc cho qt, lc, th và thống nhất luồng. Mỗi lần một bản, theo thứ tự qt xếp.",
-  "ket_qua": "LỊCH CHUNG, thay lịch lúc 14:13. (1) XONG: 7.4 đã vào main, mã dd97a6e0, GitHub đạt đủ, có trọn 7.3 và phần sửa bài kiểm tới 3136070b. Phiên HPG lấy main này để kiểm trên Windows, không lên riêng 7.3. (2) Đưa 7.4 lên trang chính bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py, vì có khai báo Vinalift của 7.3; phiên HPG trên Windows làm. (3) lc: viec/lc-chat-vinalift, sửa lỗi nên đi trước. (4) th: viec/th-landing-sang-khach-hang. (5) lc: viec/lc-landing-dich-vu, bốn trang, đưa ra ngoài phải hỏi chủ dự án. (6) qt: nút chuyển khách landing sang dự án, sửa tiến trình phụ bị kẹt, viec/qt-cau-hinh-may. Bên nào tới lượt mà chưa xong thì bên xong trước đi trước, ghi lại vào sổ của mình.",
+  "ket_qua": "LỊCH CHUNG lúc 19:33, thay mọi lịch trước. 7.4 đã ở main (dd97a6e0). CHUYẾN 7.5, qt gộp: viec/qt-man-dieu-phoi, đã gom trọn viec/lc-chat-vinalift và viec/th-landing-sang-khach-hang. lc và th KHÔNG gộp riêng hai nhánh đó nữa. Đưa lên trang chính: phiên HPG trên Windows bằng len.cmd kèm --cau-hinh, lấy bản mới nhất ở main. CHUYẾN 7.6, qt gom: viec/lc-tien-trinh-ket và viec/th-nut-chuyen-khach, làm song song, không chung tệp. RIÊNG: viec/lc-landing-dich-vu đã xong, chờ chủ dự án xem rồi mới đưa ra ngoài. Cách làm mới: xong thì để nhánh xanh, qt gom một chuyến, kiểm một lần.",
   "loai_vd": "gioi_han",
   "van_de": "Tài khoản Claude không thấy chat của nhau, lúc giao không có phiên lc, th nào đang mở. Phiếu chỉ được thấy khi phiên của họ mở và đọc git.",
   "giai_phap": "Người dùng tài khoản lc, th mở phiên, dán câu: chạy ban-cat/ai_lam.py, đọc phiếu GIAO VIỆC mang mã của mình rồi làm.",
   "tien_trinh": [
    {
-    "ten": "Xếp lịch, ghi phiếu",
-    "luc": "2026-12-30T19:03"
-   },
-   {
     "ten": "7.4 vào main",
     "luc": "2026-12-30T19:21"
    },
    {
-    "ten": "7.4 lên trang chính",
+    "ten": "7.5 vào main",
     "luc": ""
    },
    {
-    "ten": "lc, th nhận phiếu",
+    "ten": "Lên trang chính",
+    "luc": ""
+   },
+   {
+    "ten": "7.6 gom việc của lc, th",
     "luc": ""
    }
   ]
@@ -67,13 +67,13 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
-  "luc": "2026-12-30T19:03",
+  "luc": "2026-12-30T19:33",
   "ma": "viec/qt-dieu-phoi",
   "id": "qt-3012-giao-lc-landing",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_ban",
   "hoi": "Điều phối phần landing của phiên lc.",
-  "ket_qua": "GIAO THÊM cho phiên lc ở viec/lc-landing-dich-vu: form liên hệ nối thật vào CRM. Thẻ form có data-crm-nhan; tên ô ten, sdt, email, cong_ty, nhu_cau; ô tích đồng ý tên dong_y; ô ẩn website để trống; có <span data-crm-bao role=status>. Đoạn nối chép từ trung_tam/web/js/khach-web-ma.js trong bản 7.4, để địa chỉ nhận ở một biến đầu tệp, chờ chủ dự án lấy mã trong CRM rồi điền. Các phần khác giữ như phiếu cũ. Làm sau viec/lc-chat-vinalift.",
+  "ket_qua": "lc đã làm xong bốn trang landing ở viec/lc-landing-dich-vu. Chờ chủ dự án xem, chốt tên miền rồi mới đưa ra ngoài.",
   "loai_vd": "cho",
   "van_de": "Từ 08:37 nhánh chưa có mã nào.",
   "giai_phap": "Người dùng tài khoản lc mở phiên và dán câu mở đầu trong README.md là phiên thấy việc này.",
