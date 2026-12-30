@@ -109,7 +109,7 @@ Người có quyền lập kế hoạch bấm [[Đặt đích]] để ghi hết 
 
 ### Xem thử bằng dữ liệu mẫu
 
-Bấm [[Xem dữ liệu mẫu]] ở góc trên các màn của dự án để mở một bản riêng đã có sẵn việc, chiến dịch, bài đăng, báo cáo. Thử thêm, sửa, duyệt thoải mái, dữ liệu thật không đổi và người khác không thấy. Bấm [[Làm lại mẫu]] để về như lúc đầu, [[Về dữ liệu thật]] để thoát.
+Bấm [[Xem dữ liệu mẫu]] ở góc trên các màn của dự án để mở một bản riêng đã có sẵn việc, chiến dịch, bài đăng, báo cáo. Thử thêm, sửa, duyệt thoải mái, dữ liệu thật không đổi và người khác không thấy. Riêng tải tệp lên thì phải về dữ liệu thật. Bấm [[Làm lại mẫu]] để về như lúc đầu, [[Về dữ liệu thật]] để thoát.
 
 ### Lọc theo thời gian
 

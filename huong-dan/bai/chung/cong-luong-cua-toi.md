@@ -38,7 +38,7 @@ Lương tháng 10.000.000đ, tháng có 27 công chuẩn, chị Lan có 26 công
 phep | Phép năm | Còn mấy ngày, đã duyệt mấy ngày.
 sua | [[Sửa]] | Đổi số điện thoại, email, ngày sinh, địa chỉ, người liên hệ khẩn.
 khan | [[Người liên hệ khẩn]] | Nên có. Công ty gọi số này khi bạn gặp chuyện.
-hd | [[Hợp đồng]] | Loại hợp đồng và ngày hết hạn.
+hd | [[Hợp đồng]] | Loại hợp đồng, ngày hết hạn. Có tệp thì bấm tên tệp để tải bản của mình về.
 ts | [[Thiết bị đang giữ]] | Những thứ công ty giao cho bạn. Thiếu hoặc thừa thì báo ngay.
 :::
 

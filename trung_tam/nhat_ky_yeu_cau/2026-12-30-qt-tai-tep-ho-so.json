@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Cloud 30/12, Tải tệp hồ sơ",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJss5UNqhZE6Xz1qAtz",
+  "id": "qt-3012-tai-tep-ho-so",
+  "luc": "2026-12-30T11:18",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Cập nhật lại hồ sơ dự án, nhân viên, hợp đồng lao động, hợp đồng ký kết được phép tải bản word, pdf, excel lên hệ thống. Cảnh báo nếu dung lượng lớn hơn 10mb/file.",
+  "ket_qua": "Tải được Word, Excel, PDF ở bốn chỗ: hồ sơ nhân viên (mục Tài liệu mới), từng hợp đồng lao động, từng hợp đồng của dự án Dịch vụ, tab Tài liệu ở Hồ sơ dự án. Tệp hơn 10 MB thì hiện cảnh báo ghi tên, dung lượng và không tải lên. Tệp chỉ tải về được khi đúng quyền, không có link mở chung.",
+  "loai_vd": "gioi_han",
+  "van_de": "Lời giao chỉ nói cảnh báo, chưa nói có chặn hay không; đang chọn là chặn. Dự án bán lẻ chưa có hai màn Hồ sơ dự án, Hợp đồng nên chưa có chỗ tải. Chưa chụp lại ảnh trong bài hướng dẫn vì bộ dữ liệu để chụp nằm ở máy của chủ dự án.",
+  "giai_phap": "Muốn đổi mức hoặc cho qua sau cảnh báo thì sửa một chỗ ở máy chủ và một chỗ ở màn. Chụp lại ảnh ns-nv-mo, hd-ds, hs-mc ở lần cập nhật hướng dẫn tới.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, xem phần đang có",
+    "luc": "2026-12-30T11:20"
+   },
+   {
+    "ten": "Viết xong, thử trên máy tính và khổ điện thoại",
+    "luc": "2026-12-30T11:33"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "claude/project-thread-tpo68s"
+ }
+]
