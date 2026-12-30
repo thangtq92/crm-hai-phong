@@ -35,5 +35,38 @@
   ],
   "ma": "viec/qt-kiem-soat-loi-dem",
   "tham_chieu": []
+ },
+ {
+  "id": "qt-3012-hoi-len-het-chua",
+  "luc": "2026-12-30T21:42",
+  "phien": "Cloud 30/12, kiểm soát lỗi đêm",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "golive",
+  "tt": "cho_ban",
+  "tk": "qt",
+  "hoi": "Đẩy lên hết Golive chưa?",
+  "ket_qua": "CHƯA. CẢNH BÁO cho phiên đưa lên: KHÔNG chạy len.cmd với main 15f24043 (7.7). len.sh dòng 46 truyền du_an/msmile, còn ban-cat/cau-hinh-vinalift-kd.py ở main đòi đúng dự án vinalift nên sẽ dừng lúc CRM đang tắt rồi quay về bản cũ. Bản sửa nằm ở viec/lc-73-sua-bo-kiem (c6da1b13), GitHub đã đạt, chưa gộp vào main.",
+  "loai_vd": "loi",
+  "van_de": "Bản sửa phần khai báo của lc có sau khi 7.7 đã vào main.",
+  "giai_phap": "Gộp c6da1b13 vào main, kiểm đạt rồi mới đưa lên. Chờ chủ dự án chọn có gom luôn phần kiểm soát lỗi đêm và viec/lc-gom-du-ngay vào cùng bản không.",
+  "tien_trinh": [
+   {
+    "ten": "Tìm ra lỗi",
+    "luc": "2026-12-30T21:43"
+   },
+   {
+    "ten": "Gộp bản sửa",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/lc-73-sua-bo-kiem",
+  "tham_chieu": []
  }
 ]
