@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Cloud 30/12, Vinalift Roadmap",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkS9Q2JaYsvJbY4DwD",
+  "id": "qt-3012-luong-viec-that",
+  "luc": "2026-12-30T08:48",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Màn Việc của từng agent vẫn không có luồng việc chính xác.",
+  "ket_qua": "CRM tự đọc nhánh, kết quả kiểm và Sổ yêu cầu trên GitHub 5 phút một lần, nên Phòng Lập Trình và Phòng Claude hiện đúng ai đang làm việc gì, không cần khóa, không chờ ai gửi báo cáo.",
+  "loai_vd": "gioi_han",
+  "van_de": "Việc chưa đẩy lên GitHub thì màn chưa biết. Agent nào làm là suy từ bước và tên việc.",
+  "giai_phap": "Nhận việc thì đẩy nhánh ngay như quy định. Tên việc có thẻ [mã agent] thì tính đúng agent đó.",
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân: màn chỉ nhận việc qua lệnh báo có khóa",
+    "luc": "2026-12-30T08:52"
+   },
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-30T08:52"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-luong-viec-that"
+ }
+]
