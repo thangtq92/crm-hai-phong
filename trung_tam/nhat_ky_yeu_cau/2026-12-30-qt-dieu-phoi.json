@@ -4,32 +4,32 @@
   "kieu": "yeu_cau",
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
-  "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
-  "luc": "2026-12-30T14:13",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-30T19:03",
   "ma": "viec/qt-dieu-phoi",
   "id": "qt-3012-lich-chung",
   "nhom": "cong_cu",
   "tt": "dang",
-  "hoi": "Các tài khoản tự trao đổi, tự xếp lịch cho nhịp nhàng, chủ dự án không theo phần kỹ thuật.",
-  "ket_qua": "LỊCH CHUNG, mọi phiên đọc trước khi gộp. (1) main giữ ở 7.2, mã 16ba8cb4, tới khi 7.2 chạy trên trang chính. Chưa ai đẩy vào main, kể cả chỉ sửa sổ. (2) Kế tiếp là 7.3 của th, lên bằng len.cmd trên máy Windows, không ai đẩy 7.3 vào main bằng git push. (3) Sau đó viec/qt-cau-hinh-may, vì nhánh này đổi viec.py và cần khai địa chỉ trên từng máy, vào trước thì vướng lượt len.cmd của 7.3. (4) Các tệp sổ ở nhánh này đi kèm chuyến sau 7.3.",
+  "hoi": "Chia việc cho qt, lc, th và thống nhất luồng. Mỗi lần một bản, theo thứ tự qt xếp.",
+  "ket_qua": "LỊCH CHUNG, thay lịch lúc 14:13. Chủ dự án cho 7.4 của qt vào main trước. (1) 7.4, nhánh viec/qt-noi-dung-khoa, GitHub xanh là gộp; trong đó có đủ 7.3. (2) Đưa 7.4 lên trang chính bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py, vì có khai báo Vinalift của 7.3; phiên HPG trên Windows làm. (3) lc: viec/lc-chat-vinalift, sửa lỗi nên đi trước. (4) th: viec/th-landing-sang-khach-hang. (5) lc: viec/lc-landing-dich-vu, bốn trang, đưa ra ngoài phải hỏi chủ dự án. (6) qt: nút chuyển khách landing sang dự án, sửa tiến trình phụ bị kẹt, viec/qt-cau-hinh-may. Bên nào tới lượt mà chưa xong thì bên xong trước đi trước, ghi lại vào sổ của mình.",
   "loai_vd": "gioi_han",
-  "van_de": "Không phiên nào đang mở để nhắn thẳng, nên lịch để ở nhánh này. Phiên cloud không xem được máy chủ đang chạy bản nào.",
-  "giai_phap": "Chạy ban-cat/ai_lam.py là thấy nhánh này. Ai thấy lịch sai với thực tế thì ghi vào sổ trên nhánh của mình, phiên qt đọc và xếp lại.",
+  "van_de": "Tài khoản Claude không thấy chat của nhau, lúc giao không có phiên lc, th nào đang mở. Phiếu chỉ được thấy khi phiên của họ mở và đọc git.",
+  "giai_phap": "Người dùng tài khoản lc, th mở phiên, dán câu: chạy ban-cat/ai_lam.py, đọc phiếu GIAO VIỆC mang mã của mình rồi làm.",
   "tien_trinh": [
    {
-    "ten": "Xếp lịch, báo các tài khoản",
-    "luc": "2026-12-30T14:13"
+    "ten": "Xếp lịch, ghi phiếu",
+    "luc": "2026-12-30T19:03"
    },
    {
-    "ten": "7.2 chạy trên trang chính",
+    "ten": "7.4 vào main",
     "luc": ""
    },
    {
-    "ten": "7.3 lên bằng len.cmd",
+    "ten": "7.4 lên trang chính",
     "luc": ""
    },
    {
-    "ten": "Cấu hình máy vào main",
+    "ten": "lc, th nhận phiếu",
     "luc": ""
    }
   ]
@@ -40,27 +40,23 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
-  "luc": "2026-12-30T14:13",
+  "luc": "2026-12-30T19:03",
   "ma": "viec/qt-dieu-phoi",
   "id": "qt-3012-giao-th-73",
   "nhom": "golive",
-  "tt": "cho_ban",
+  "tt": "dang",
   "hoi": "Điều phối bản 7.3, màn Kinh doanh của Vinalift.",
-  "ket_qua": "Khớp với bản giao ở viec/th-giao-qt-len-vinalift, làm theo bản đó. Phiên th: đã xong phần mình, giữ nguyên mã 7797211c, chỉ sửa khi có lỗi. GIAO VIỆC cho phiên qt trên máy Windows: khi 7.2 đã chạy trên trang chính và chủ dự án đã đồng ý phần quyền, chạy len.cmd th-vinalift-kinh-doanh kèm --cau-hinh, chạy --thu trước. Không đẩy 7.3 vào main bằng git push. Chưa có giờ dự kiến.",
+  "ket_qua": "Quyền của 7.3 chủ dự án đã đồng ý lúc 14:16, ghi ở BAN-TIEP.md. 7.3 nằm trong 7.4 nên lên cùng một lượt bằng len.cmd kèm --cau-hinh. th không phải làm gì thêm cho 7.3, chuyển sang phiếu viec/th-landing-sang-khach-hang.",
   "loai_vd": "quyen",
   "van_de": "Bản có 4 quyền, 2 vai trò mới và đổi du_an.json nên máy chủ không nhận qua nút duyệt. Lời đồng ý ở phiên th chưa rõ có phải của chủ dự án. Phiên cloud không vào được máy chủ.",
   "giai_phap": "Phiên qt hỏi chủ dự án một lần về phần quyền, được trả lời thì ghi vào đây.",
   "tien_trinh": [
    {
-    "ten": "Giao phiên th",
-    "luc": "2026-12-30T14:13"
-   },
-   {
     "ten": "Chủ dự án đồng ý phần quyền",
-    "luc": ""
+    "luc": "2026-12-30T14:16"
    },
    {
-    "ten": "Phiên qt trên Windows đưa lên",
+    "ten": "Phiên trên Windows đưa lên",
     "luc": ""
    }
   ]
@@ -71,15 +67,15 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
-  "luc": "2026-12-30T14:13",
+  "luc": "2026-12-30T19:03",
   "ma": "viec/qt-dieu-phoi",
   "id": "qt-3012-giao-lc-landing",
   "nhom": "cong_cu",
   "tt": "dang",
   "hoi": "Điều phối phần landing của phiên lc.",
-  "ket_qua": "GIAO VIỆC cho phiên lc: làm tiếp viec/lc-landing-dich-vu theo đúng bản giao trong nhánh đó. Phần này chỉ nằm trong landing/ nên không vướng ai, làm luôn, không cần chờ lịch lên bản. Đẩy sau mỗi trang làm xong để các bên thấy tiến độ. Xong thì dừng ở nhánh, chưa gộp.",
+  "ket_qua": "GIAO THÊM cho phiên lc ở viec/lc-landing-dich-vu: form liên hệ nối thật vào CRM. Thẻ form có data-crm-nhan; tên ô ten, sdt, email, cong_ty, nhu_cau; ô tích đồng ý tên dong_y; ô ẩn website để trống; có <span data-crm-bao role=status>. Đoạn nối chép từ trung_tam/web/js/khach-web-ma.js trong bản 7.4, để địa chỉ nhận ở một biến đầu tệp, chờ chủ dự án lấy mã trong CRM rồi điền. Các phần khác giữ như phiếu cũ. Làm sau viec/lc-chat-vinalift.",
   "loai_vd": "cho",
-  "van_de": "Từ 08:37 nhánh chưa có mã nào, chưa rõ phiên lc đã nhận việc chưa.",
+  "van_de": "Từ 08:37 nhánh chưa có mã nào.",
   "giai_phap": "Người dùng tài khoản lc mở phiên và dán câu mở đầu trong README.md là phiên thấy việc này.",
   "tien_trinh": [
    {
