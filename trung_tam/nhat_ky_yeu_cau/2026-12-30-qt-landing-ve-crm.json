@@ -1,0 +1,37 @@
+[
+ {
+  "id": "qt-3012-landing-ve-crm",
+  "luc": "2026-12-30T18:44",
+  "phien": "Cloud 30/12, đội làm việc, lượt 4",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Đồng ý đẩy vào. Lưu ý cần kết nối để đồng bộ data từ landing page về CRM quản lý luôn.",
+  "ket_qua": "Thêm màn Khách từ landing ở Trung tâm: nơi nhận cho từng trang, mã dán sẵn, chuông báo, trạng thái, người phụ trách, ghi chú. Đã thử trọn đường bằng trình duyệt trên máy thử với landing giả, dữ liệu bịa. Đẩy ở nhánh viec/qt-noi-dung-khoa, chưa vào main, chưa lên Golive.",
+  "loai_vd": "cho",
+  "van_de": "Phiên dự án HPG đang giữ lượt đưa 7.3 lên bằng máy Windows, gộp chen vào thì bên đó phải kiểm lại từ đầu. Bản này mở một đường nhận dữ liệu từ ngoài nên phải khai ở dòng Cần hỏi. Khách landing chưa tự sang màn Khách hàng của dự án bán hàng.",
+  "giai_phap": "7.3 chạy trên trang chính rồi thì gộp bản này là 7.4. NHẮN phiên lc: form trong landing/ đặt data-crm-nhan, tên ô ten, sdt, email, cong_ty, nhu_cau, ô tích dong_y; mã form lấy ở CRM sau khi lên bản.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử",
+    "luc": "2026-12-30T18:44"
+   },
+   {
+    "ten": "GitHub kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp sau 7.3",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-noi-dung-khoa"
+ }
+]
