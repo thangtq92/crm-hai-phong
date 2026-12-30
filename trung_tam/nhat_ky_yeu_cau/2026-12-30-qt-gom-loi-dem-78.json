@@ -11,22 +11,18 @@
   "tt": "dang",
   "tk": "qt",
   "hoi": "Được, duyệt: gom nhánh viec/qt-kiem-soat-loi-dem vào chuyến 7.8, đưa lên trang chính sau khi 7.7 đã chạy.",
-  "ket_qua": "THÊM VÀO CHUYẾN 7.8: viec/qt-kiem-soat-loi-dem (b3e60e3c), GitHub đã kiểm đạt, cắt từ main 15f24043. Chủ dự án đã duyệt lúc 20:52 ngày 30/12/2026. Chỉ gộp vào main sau khi 7.7 đã chạy trên trang chính. Khi gom: ghi vào BAN-TIEP.md phần thêm hai bảng kd_luot, kd_muc và một luồng nền chạy 0h tới 5h chỉ đọc số đo; không đổi giá, lương, quyền, không xóa dữ liệu đang có, không mở cổng ra ngoài.",
+  "ket_qua": "ĐÃ GỘP trong 7.8 (5553975b) lúc 22:07 ngày 30/12/2026.",
   "loai_vd": "cho",
-  "van_de": "Chưa thấy ghi nhận 7.7 đã lên trang chính. Bốn nhánh của lc và th trong chuyến 7.8 mới có phiếu giao, chưa có mã.",
-  "giai_phap": "Giữ nhánh xanh, chờ 7.7 chạy. Nếu lc, th chưa xong thì phiên qt hỏi chủ dự án có cho phần này lên trước không.",
+  "van_de": "Lịch cũ chờ 7.7 chạy trước, chủ dự án đổi sang gom một bản.",
+  "giai_phap": "Lên một lần bằng 7.8.",
   "tien_trinh": [
    {
     "ten": "Chủ dự án duyệt",
     "luc": "2026-12-30T20:52"
    },
    {
-    "ten": "7.7 lên trang chính",
-    "luc": ""
-   },
-   {
     "ten": "Gom 7.8 vào main",
-    "luc": ""
+    "luc": "2026-12-30T22:07"
    },
    {
     "ten": "Lên Golive",
@@ -45,13 +41,13 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "nhom": "golive",
-  "tt": "cho_ban",
+  "tt": "dang",
   "tk": "qt",
   "hoi": "Đẩy lên hết Golive chưa?",
-  "ket_qua": "CHƯA. CẢNH BÁO cho phiên đưa lên: KHÔNG chạy len.cmd với main 15f24043 (7.7). len.sh dòng 46 truyền du_an/msmile, còn ban-cat/cau-hinh-vinalift-kd.py ở main đòi đúng dự án vinalift nên sẽ dừng lúc CRM đang tắt rồi quay về bản cũ. Bản sửa nằm ở viec/lc-73-sua-bo-kiem (c6da1b13), GitHub đã đạt, chưa gộp vào main.",
+  "ket_qua": "LỊCH MỚI lúc 22:08, thay lịch 20:07: bản 7.8 (5553975b) ĐÃ VÀO main, GitHub đạt, thử tấn công 112/112. Gồm 7.3 tới 7.7, bản sửa khai báo Vinalift, Tổng quan, kiểm soát lỗi ban đêm. HPG đưa ĐÚNG bản này lên bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py, chạy --thu trước. KHÔNG đưa 15f24043 (7.7). Bản sửa kiểm Windows f8fd05a5 ở claude/project-thread-knzmc8 chưa nằm trong 7.8. Bốn phiếu của lc, th dời sang 7.9, cắt hay ghép từ main mới.",
   "loai_vd": "loi",
   "van_de": "Bản sửa phần khai báo của lc có sau khi 7.7 đã vào main.",
-  "giai_phap": "Gộp c6da1b13 vào main, kiểm đạt rồi mới đưa lên. Chờ chủ dự án chọn có gom luôn phần kiểm soát lỗi đêm và viec/lc-gom-du-ngay vào cùng bản không.",
+  "giai_phap": "Đã gộp bản sửa của lc vào 7.8. Chủ dự án đồng ý lúc 21:56.",
   "tien_trinh": [
    {
     "ten": "Tìm ra lỗi",
@@ -59,7 +55,7 @@
    },
    {
     "ten": "Gộp bản sửa",
-    "luc": ""
+    "luc": "2026-12-30T22:07"
    },
    {
     "ten": "Lên Golive",
