@@ -90,12 +90,12 @@
   "luc": "2026-12-30T10:23",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Địa chỉ giao: gợi ý khi gõ, tách số nhà đường và phường xã tỉnh, theo địa chỉ mới và cũ.",
-  "ket_qua": "Đã viết ở nhánh riêng: gõ là gợi ý phường, xã mới và cũ, có dòng tách số nhà với phường xã tỉnh. Chưa gộp vào mã chính.",
+  "ket_qua": "Gõ là gợi ý phường, xã mới và cũ, có dòng tách số nhà với phường xã tỉnh. Chủ dự án đã đồng ý gộp, vào bản 6.7.",
   "van_de": "Yêu cầu nói làm như hai ảnh, ảnh không tới phiên này.",
   "loai_vd": "cho",
-  "giai_phap": "Chủ dự án xem ảnh màn mới, đúng ý thì đưa vào bản sau.",
+  "giai_phap": "Đã gửi ảnh màn mới để chủ dự án so, chủ dự án đồng ý gộp.",
   "duyet": [
    "YC-104"
   ],
@@ -105,7 +105,11 @@
     "luc": "2026-12-30T10:23"
    },
    {
-    "ten": "Chủ dự án xem",
+    "ten": "Chủ dự án đồng ý",
+    "luc": "2026-12-30T11:47"
+   },
+   {
+    "ten": "Lên Golive",
     "luc": ""
    }
   ],
