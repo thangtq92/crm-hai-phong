@@ -1,7 +1,7 @@
 'use strict';
 /* Phòng phát triển hệ thống: sáu bước nối nhau, bước nào cũng nằm trên cùng một dãy. Trong một bước có nhiều màn thì hiện thêm hàng thẻ nhỏ. Mỗi thẻ là một màn riêng, đường dẫn cũ vẫn mở đúng. Thẻ nào người xem không được vào thì không hiện */
 const PL_BUOC = [
-  ['Kế hoạch', 'Làm gì trước', [['lo-trinh', '', 'Lộ trình'], ['phong-lap-trinh', 'dau-vao', 'Việc chờ làm'], ['so-yeu-cau', 'duyet', 'Duyệt việc'], ['cau-truc', '', 'Cấu trúc mã']]],
+  ['Kế hoạch', 'Làm gì trước', [['lo-trinh', '', 'Lộ trình'], ['phong-lap-trinh', 'dau-vao', 'Việc chờ làm'], ['so-yeu-cau', 'duyet', 'Duyệt việc'], ['phong-lap-trinh', 'kiem-dem', 'Lỗi soi ban đêm'], ['cau-truc', '', 'Cấu trúc mã']]],
   ['Giao việc', 'Ai làm, thứ tự nào', [['phong-lap-trinh', 'dieu-phoi', 'Điều phối']]],
   ['Thực hiện', 'Đang làm tới đâu', [['phong-lap-trinh', 'doi', 'Đội agent'], ['phong-claude', '', 'Phòng Claude']]],
   ['Lên bản', 'Kiểm rồi đưa lên', [['phong-lap-trinh', 'github', 'Luồng GitHub'], ['suc-khoe', 'golive', 'Lịch sử Golive']]],

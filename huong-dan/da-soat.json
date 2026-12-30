@@ -676,6 +676,9 @@
   "loi/crm/quyen.py": "7f9465e84085"
  },
  "suc-khoe-he-thong": {
+  "trung_tam/kiem_dem.py": "6afb51703903",
+  "trung_tam/kd_soi.py": "16f40530b830",
+  "trung_tam/web/js/pl-kiem-dem.js": "313e473ead53",
   "trung_tam/pl_bao_cao.py": "984411dbb4ae",
   "trung_tam/kinh_nghiem.py": "92a0dbff7c0e",
   "trung_tam/web/js/pl-bao-cao.js": "1dd989309218",
@@ -691,10 +694,10 @@
   "trung_tam/web/js/cau-truc-db.js": "de2c27435c20",
   "trung_tam/web/js/pl-github-canh.js": "dee835b8b632",
   "trung_tam/web/js/pl-nhip.js": "fd8827f3e9f3",
-  "trung_tam/web/js/pl-the.js": "9117c2056eb7",
+  "trung_tam/web/js/pl-the.js": "a4cb779467ac",
   "trung_tam/phong_lap_trinh.py": "f67bb1e2f1c9",
   "trung_tam/doi_lap_trinh.py": "b8c31ff4b896",
-  "trung_tam/web/js/phong-lap-trinh.js": "72df37c95529",
+  "trung_tam/web/js/phong-lap-trinh.js": "f85c57a3d537",
   "trung_tam/web/js/pl-san.js": "f81f5e9866ed",
   "trung_tam/phong_claude.py": "54f50430438a",
   "trung_tam/phong_viec.py": "fdd10fb947e0",
