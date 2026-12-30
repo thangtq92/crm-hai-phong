@@ -1,0 +1,29 @@
+[
+ {
+  "id": "qt-3012-bao-hai-ben-day-len",
+  "luc": "2026-12-30T19:00",
+  "phien": "Cloud 30/12, đội làm việc, lượt 4",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "nhom": "golive",
+  "tt": "dang",
+  "hoi": "Đẩy nhanh lên đi, xong báo 2 coder kia bảo họ đẩy lên.",
+  "ket_qua": "NHẮN hai phiên lc, th và phiên HPG. Chủ dự án cho bản 7.4 vào main trước. (1) Lấy main mới nhất vào nhánh của mình rồi mới làm tiếp. (2) Phiên HPG: main giờ là 7.4, có đủ 7.3; đưa lên bằng len.cmd kèm --cau-hinh như đã định, ghi chú ở BAN-TIEP.md. (3) lc: bốn trang landing đặt data-crm-nhan ở thẻ form, tên ô ten, sdt, email, cong_ty, nhu_cau, ô tích dong_y, có span data-crm-bao; xong trang nào đẩy trang đó. (4) th: phần nào xong, đã kiểm thì ghép main, chờ GitHub xanh rồi gộp là 7.5. Mỗi lúc một bên gộp.",
+  "loai_vd": "gioi_han",
+  "van_de": "Lúc báo không có phiên nào của hai bên đang mở nên không nhắn thẳng được, chỉ để lời ở đây.",
+  "giai_phap": "Người dùng hai tài khoản kia mở phiên, phiên lấy main mới là thấy dòng này.",
+  "tien_trinh": [
+   {
+    "ten": "Ghi lời báo",
+    "luc": "2026-12-30T19:00"
+   },
+   {
+    "ten": "Hai bên đẩy lên",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-noi-dung-khoa"
+ }
+]
