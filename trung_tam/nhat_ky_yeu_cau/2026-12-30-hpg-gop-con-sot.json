@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Cloud 30/12, dự án HPG: gộp phần còn sót",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Dự án HPG - CTY",
+  "nguon_link": "https://claude.ai/code/session_01XARyJrH1a3f16AfCzjD1oV",
+  "nhom": "golive",
+  "id": "hpg-3012-gop-con-sot",
+  "luc": "2026-12-30T14:11",
+  "tt": "cho_ban",
+  "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
+  "ket_qua": "Đã soát mọi nhánh. Gộp ghi chép khảo sát website Vinalift và ba quy tắc xếp lượt gộp. Bản 7.2 đã ở main, kiểm đạt, chờ bấm duyệt. NHẮN luồng th: giữ nguyên nhánh viec/th-vinalift-kinh-doanh, chưa gộp vào main cho tới khi 7.2 đã lên Golive và chủ dự án đồng ý phần quyền.",
+  "loai_vd": "cho",
+  "van_de": "Bản 7.3 đổi khai báo dự án Vinalift nên máy chủ không tự lên được. Gộp trước thì 7.2 kẹt theo. Hai nhánh qt-cau-hinh-may và lc-landing-dich-vu còn chờ việc khác nên để nguyên.",
+  "giai_phap": "Chủ dự án duyệt 7.2 trong CRM trước, rồi gộp 7.3 và lên bằng len.cmd kèm tệp khai báo.",
+  "tien_trinh": [
+   {
+    "ten": "Soát nhánh, xếp thứ tự",
+    "luc": "2026-12-30T14:16"
+   },
+   {
+    "ten": "Bản 7.2 lên Golive",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án đồng ý 7.3, gộp, lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "claude/project-thread-knzmc8"
+ }
+]
