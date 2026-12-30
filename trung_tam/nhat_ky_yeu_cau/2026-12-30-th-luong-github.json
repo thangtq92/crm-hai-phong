@@ -33,5 +33,36 @@
    }
   ],
   "ma": "viec/th-luong-github"
+ },
+ {
+  "phien": "Cloud 30/12, tài khoản th",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "id": "th-3012-loi-va-du-an",
+  "luc": "2026-12-30T11:43",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "vuong",
+  "hoi": "Cấu trúc mã phải thể hiện rõ khu code lõi dùng chung và các dự án khác nối vào, trực quan, dễ nhìn.",
+  "ket_qua": "Cấu trúc mã có cách xem Lõi và dự án: lõi đứng giữa, từng dự án nối vào, khối xanh là dùng chung, khối cam là viết riêng, kèm bảng dự án nào dùng gì.",
+  "loai_vd": "gioi_han",
+  "van_de": "Chờ chủ dự án duyệt vì đụng phần Trung tâm. Máy thấy 7 chỗ lõi trỏ ngược sang Msmile, có thể báo nhầm vì dò theo tên hàm.",
+  "giai_phap": "Xem từng chỗ trong 7 chỗ đó rồi tách khỏi lõi nếu đúng.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-30T11:46"
+   },
+   {
+    "ten": "Chủ dự án duyệt",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/th-luong-github"
  }
 ]

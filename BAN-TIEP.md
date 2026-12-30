@@ -4,6 +4,7 @@ Cần hỏi: có, bản này gồm cả phần 6.4, 6.5, 6.6 chưa rõ đã lên
 
 **Cập nhật**
 - Phòng Lập Trình có thẻ Luồng GitHub: tài khoản nào vừa gửi gì, GitHub kiểm tới đâu, phần nào đã vào bản chính, máy chủ đang chạy bản nào. Vẽ 5D với ba bối cảnh, có nút chạy lại 24 giờ qua.
+- Cấu trúc mã có cách xem Lõi và dự án: khu lõi dùng chung ở giữa, từng dự án nối vào, thấy ngay dự án nào dùng bao nhiêu chức năng của lõi, viết riêng phần nào.
 - Phòng Lập Trình và Phòng Claude tự đọc nhánh, lượt kiểm và Sổ yêu cầu trên GitHub 5 phút một lần, nên bảng Việc của từng agent có việc thật, không cần ai gửi báo cáo.
 - Điện thoại: ở đầu trang vuốt xuống rồi thả tay thì CRM lấy lại số của màn, menu và chuông, không chớp trắng. Có ở Trung tâm và mọi dự án. Đang gõ dở hay đang tích chọn thì không tải lại.
 - Kế hoạch của dự án Dịch vụ (Vinalift, EIA) có thẻ Roadmap: quý này và bốn quý sau, phần trăm đã xong, việc gấp, đích từng quý. Ba kiểu xem: Hành trình, Cột quý, Dải. Trên máy tính kéo thẻ sang quý khác thì đổi hạn.

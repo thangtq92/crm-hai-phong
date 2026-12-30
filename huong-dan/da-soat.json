@@ -654,6 +654,7 @@
   "trung_tam/pl_nhom.py": "c68fa78edba4",
   "trung_tam/web/js/pl-dau-vao.js": "05e64052c6b6",
   "trung_tam/web/js/pl-github.js": "833850c0d5bd",
+  "trung_tam/web/js/cau-truc-loi.js": "9a7782e0d987",
   "trung_tam/web/js/pl-github-canh.js": "dee835b8b632",
   "trung_tam/web/js/pl-nhip.js": "fd8827f3e9f3",
   "trung_tam/web/js/pl-the.js": "785a9df4a14f",
@@ -725,7 +726,7 @@
   "trung_tam/cau_truc.py": "b6d8a9c538e6",
   "trung_tam/ct_phan_tich.py": "56be15196efd",
   "trung_tam/web/js/on-dinh.js": "4cff11920183",
-  "trung_tam/web/js/cau-truc.js": "bfbc2a229faf",
+  "trung_tam/web/js/cau-truc.js": "5f62c5ce5df6",
   "trung_tam/web/js/cau-truc-tep.js": "a99add2b725f"
  },
  "tai-khoan-du-an": {

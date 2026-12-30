@@ -1,6 +1,6 @@
 'use strict';
 /* Cấu trúc mã (màn #cau-truc): một thẻ của Phòng Lập Trình. Theo dự án ở cau-truc-du-an.js, theo mảng và theo vai ở cau-truc-mang.js, từng tệp ở cau-truc-tep.js */
-const CTM = '/tt/api/cau-truc', CT_XEM = [['', 'Theo dự án'], ['ke-hoach', 'Kế hoạch tổng thể'], ['5d', 'Không gian 5D'], ['vai', 'Nên tối ưu'], ['mang', 'Nối giữa các mảng'], ['so-do', 'Toàn hệ thống'], ['tep', 'Từng tệp']], CT_LOP = { man: 'ct_man', api: 'hai_chieu', trong: 'may', bang: 'ct_bang' };
+const CTM = '/tt/api/cau-truc', CT_XEM = [['', 'Theo dự án'], ['loi', 'Lõi và dự án'], ['ke-hoach', 'Kế hoạch tổng thể'], ['5d', 'Không gian 5D'], ['vai', 'Nên tối ưu'], ['mang', 'Nối giữa các mảng'], ['so-do', 'Toàn hệ thống'], ['tep', 'Từng tệp']], CT_LOP = { man: 'ct_man', api: 'hai_chieu', trong: 'may', bang: 'ct_bang' };
 Object.assign(_i, { ct_man: 'M3 5h18v12H3zM8 21h8M12 17v4', ct_bang: 'M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3' });
 const CT_MUC = { canh: ['Nên sửa', 'chu-y'], xem: ['Nên xem', 'xanh'], biet: ['Cần biết', ''], tot: ['Ổn', 'tot'] };
 const CTM_COT = { can_thu: 'Tệp đổi', chua_kiem: 'Độ nặng', hay_loi: 'Lần sửa lỗi', ham_thua: 'Số dòng', css_thua: 'Kiểu thừa', lap: 'Số chỗ', bang_im: 'Nơi ghi', nhieu_ghi: 'Nơi ghi', chi_dang_nhap: 'Dòng', cn_loi: 'Lượt lỗi', cn_cham: 'ms lúc chậm', cn_im: 'Số API', dai: 'Số dòng', ham_dai: 'Số dòng', trung: 'Dòng thừa', nong: 'Lần sửa', cung: 'Lần sửa chung', nut: 'Nơi dựa vào', vong: 'Tệp trong vòng', nguoc: 'Lần gọi', api_thua: 'Dòng', mo_coi: 'Số dòng' };
@@ -9,6 +9,7 @@ const ctDay = t => { const c = t.split('/'); c.pop(); return c.join(' / '); };
 /* Kiểu dáng và phần 5D nặng, chỉ tải khi mở tới */
 let _ctKieu; const ctTaiKieu = () => _ctKieu ||= new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/cau-truc.css', onload: ok, onerror: () => { e.remove(); _ctKieu = null; hong(new Error(loiMang())); } }); document.head.append(e); });
 const ctTai5D = async (...a) => { await Promise.all(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-5d'].map(t => taiJs(`/tt/js/${t}.js`))); return ct5D(...a); };
+const ctTaiLoi = async (...a) => { await Promise.all(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-loi'].map(t => taiJs(`/tt/js/${t}.js`))); return ctLoi(...a); };
 const veCauTruc = async (el, q) => {
   const di = o => App.diToi('cau-truc', Object.fromEntries(Object.entries(o).filter(([, v]) => v)));
   const dau = html`${plThe('cau-truc')}<div class="dau"><h1>Cấu trúc mã</h1></div>`;
@@ -26,7 +27,7 @@ const veCauTruc = async (el, q) => {
   on(el, 'click', '[data-ctm-xem]', b => di({ xem: b.dataset.ctmXem }));
   on(el, 'click', '[data-ctm-tep]', b => ctMoTep(b.dataset.ctmTep));
   on(el, 'click', '[data-ctm-mocn]', b => { const [ma, cn] = b.dataset.ctmMocn.split('|'); di({ ma, cn }); });
-  const cach = { '': ctDuAn, '5d': ctTai5D, vai: ctVai, mang: ctMang, tep: ctTungTep, 'ke-hoach': ctKeHoach }[xem];
+  const cach = { '': ctDuAn, '5d': ctTai5D, loi: ctTaiLoi, vai: ctVai, mang: ctMang, tep: ctTungTep, 'ke-hoach': ctKeHoach }[xem];
   if (cach) return cach(noi, d, q, di);
   /* ---------- Sơ đồ: hàng là vùng, cột là lớp, dây dày theo số mối nối ---------- */
   const o = Object.fromEntries(d.khoi.map(k => [ctO(k.vung, k.lop), k])), nhat = Math.max(...d.khoi.map(k => k.tep)), day = d.day.map(([a, b, n]) => ({ a, b, n }));
