@@ -12,7 +12,8 @@ from functools import lru_cache
 
 import doc_ma
 
-LOAI = {'ban-hang': 'an-cung', 'quang-cao': 'msmile', 'dich-vu': 'vinalift'}
+LOAI = {'ban-hang': 'an-cung', 'quang-cao': 'msmile', 'dich-vu': 'eia'}
+RIENG = ('vinalift',)  # dự án có thêm nhóm quyền, vai trò chỉ mình nó dùng: khai ở du_an.json, tài liệu chung không tả
 MA = r'''
 import importlib, json, sys
 sys.path.insert(0, sys.argv[1])
@@ -31,6 +32,18 @@ def doc(goc, du_an):
     if r.returncode:
         raise ValueError(f'không tính được quyền của {du_an}: {r.stderr[-300:]}')
     return json.loads(r.stdout)
+
+
+def doc_chung(goc, du_an):
+    """Như doc, bỏ phần riêng của dự án trong RIENG, để còn so được với bảng của loại."""
+    d = doc(goc, du_an)
+    if du_an not in RIENG:
+        return d
+    with open(os.path.join(goc, 'du_an', du_an, 'du_an.json'), encoding='utf-8-sig') as f:
+        kb = json.load(f)
+    bo = {q[0] for _, ds in kb['quyen'] for q in ds}
+    return dict(nhom=[n for n in d['nhom'] if not {q[0] for q in n[1]} <= bo], vai={k: [*v[:2], [q for q in v[2] if q not in bo]] for k, v in d['vai'].items() if k not in kb['vai_tro']},
+                can={k: v for k, v in d['can'].items() if k not in bo}, ten={k: v for k, v in d['ten'].items() if k not in bo})
 
 
 def _hang(o):

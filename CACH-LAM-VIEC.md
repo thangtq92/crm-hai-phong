@@ -33,6 +33,11 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 4. GitHub từ chối vì `main` đã đổi: bên kia vừa gộp trước. Làm lại từ bước 1, không bao giờ `--force`.
 5. Bản đủ điều kiện thì máy chủ tự lên hoặc chờ bấm duyệt trong CRM. Chỉ báo "đã lên" khi thấy bản đó đang chạy ở thẻ Lịch sử Golive.
 
+**Để không trùng số, không làm kẹt nhau** (bổ sung ngày 30/12/2026)
+- **Số bản thuộc nhánh đẩy lên trước.** Trước khi lấy số, xem số đang có trên `main` và trên các nhánh chưa gộp, rồi lấy số kế tiếp: `for b in $(git branch -r --no-merged origin/main); do echo "$b $(git show $b:BAN-TIEP.md | head -1 | cut -c1-60)"; done`.
+- **Bản đổi `du_an.json` hoặc `kich_ban.json` thì gộp sau cùng.** Máy chủ chỉ xét bản mới nhất đã kiểm đạt trên `main` và không tự lên bản có đổi hai tệp này, nên gộp sớm là mọi bản trước đó kẹt theo. Chỉ gộp khi đủ ba điều: bản đang có trên `main` đã lên Golive, chủ dự án đồng ý, có người sẵn sàng chạy `len.cmd --cau-hinh` ngay sau đó.
+- **Nhánh phải chờ thì cứ để trên GitHub**, ghi `cho_ban` và lý do trong Sổ yêu cầu của mình. Bản khác vào `main` trước thì nhánh chờ ghép lại và đổi số.
+
 ### Chia luồng cho nhịp nhàng
 Chủ dự án yêu cầu ngày 29/12/2026. Phiên `qt` điều phối: xếp thứ tự lên bản, chỉ ra chỗ trùng. Điều phối không thay lời duyệt của chủ dự án.
 - **Nhận việc là phải có commit.** Nhánh đẩy lên mà chưa có commit nào thì `ai_lam.py` không hiện, bên kia không biết. Ngày 29/12/2026 hai bên cùng làm phần kiểm nhanh vì lỗi này.

@@ -45,6 +45,8 @@ def kiem(t):
         ok('không có API bán lẻ ' + p, ql.get(p)[0] == 404, ql.get(p))
     st, trang = ql.goi('GET', '/')
     trang = trang.decode() if isinstance(trang, bytes) else str(trang)
+    from crm import giao_dien
+    ok('trang Dịch vụ có tệp bậc màu, thiếu thì nhãn và nền mất màu', 'bac-mau' in giao_dien.CHUNG)
     ok('trang có màn dịch vụ, không có màn bán lẻ', ql.co_man('ke-hoach') and not ql.co_man('don') and 'data-loai="dich_vu"' in trang)
     for p in ('nhan_vien', 'vai_tro', 'nhat_ky', 'sao_luu', 'mau/co', 'nhip', 'viec/dem'):
         ok('phần chung vẫn chạy: ' + p, ql.get(p)[0] == 200, ql.get(p))

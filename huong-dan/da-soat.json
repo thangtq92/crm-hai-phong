@@ -268,7 +268,7 @@
   "trung_tam/web/js/ns-luong.js": "40ff44548f48",
   "trung_tam/web/js/nhan-su.js": "032d17e3611a",
   "trung_tam/web/js/khoi-dong.js": "9b6369e3f415",
-  "loi/web/js/khoi-dong.js": "8b16538c14f7",
+  "loi/web/js/khoi-dong.js": "89e025d3f95e",
   "loi/web/js/cham-nhanh.js": "637ceb7080e8",
   "loi/web/js/keo-tai.js": "ea47f68a9917",
   "loi/web/js/chuong.js": "90e8de58a54e"
@@ -404,7 +404,7 @@
   "loi/crm/core.py": "a20fda0d072f",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tien-trinh.js": "a95379e441d5",
-  "loi/web/js/khoi-dong.js": "8b16538c14f7",
+  "loi/web/js/khoi-dong.js": "89e025d3f95e",
   "loi/web/js/quy-trinh.js": "0099b660ff21",
   "loi/web/js/tro-ly.js": "03dc867064cc",
   "loi/web/js/bc-mat-khach.js": "b456d68b4f7d",
@@ -482,12 +482,24 @@
   "loi/crm/api_lich.py": "ec4ce57734b9",
   "loi/crm/rules.py": "3d222ed14469"
  },
+ "marketing-ban-giao-kinh-doanh": {
+  "du_an/vinalift/kd_giao.py": "a79729ef533b",
+  "du_an/vinalift/kd_co_hoi.py": "ec83bc1d6389",
+  "du_an/vinalift/kd_doc.py": "4a053615c001",
+  "du_an/vinalift/kd_360.py": "3e3ae07c5134",
+  "du_an/vinalift/kd_phan_tich.py": "4a91d5bcecf2",
+  "du_an/vinalift/kd_chung.py": "f875172555e1",
+  "du_an/vinalift/web/js/kinh-doanh.js": "4e3a9b849760",
+  "du_an/vinalift/web/js/kd-co-hoi.js": "f2c6f4846c2a",
+  "du_an/vinalift/web/js/kd-khach.js": "4ef09f2d216d",
+  "du_an/vinalift/web/js/kd-phan-tich.js": "b9a9c736f2e8"
+ },
  "mot-ngay-voi-crm": {
   "loi/web/js/khung-app.js": "088a08f44dd5",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tro-ly.js": "03dc867064cc",
   "loi/web/js/dashboard.js": "37104b1cb69a",
-  "loi/web/js/khoi-dong.js": "8b16538c14f7",
+  "loi/web/js/khoi-dong.js": "89e025d3f95e",
   "loi/crm/rules.py": "3d222ed14469",
   "loi/web/js/huong-dan.js": "a251ddbe6fee",
   "loi/web/js/noi-lai.js": "49040e225d08",
@@ -623,7 +635,7 @@
   "loi/crm/dv_quyen.py": "f756982a729c",
   "du_an/msmile/du_an.json": "1a567a6d0c02",
   "du_an/an-cung/du_an.json": "3756069494bd",
-  "du_an/vinalift/du_an.json": "e0e54f2093ea",
+  "du_an/eia/du_an.json": "3f9c5cfdf5e0",
   "loi/web/js/phan-quyen.js": "33bf79abe3a2",
   "loi/web/js/cai-dat.js": "9de582ed6200"
  },
