@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-30T19:33",
+  "id": "th-3012-phieu-nut-chuyen-khach",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "ma": "viec/th-nut-chuyen-khach",
+  "hoi": "Phiếu qt giao th: nút chuyển khách từ landing sang dự án bán hàng, ở màn Khách từ landing.",
+  "ket_qua": "GIAO VIỆC cho phiên th, vì th viết phần nhận ở dự án nên nối nhanh nhất. Cắt nhánh từ viec/qt-man-dieu-phoi hoặc từ main khi 7.5 đã vào, vì cả hai đã có phần /noi-bo/khach-web của th. Cần làm ở Trung tâm: khách của nơi nhận có gắn dự án bán hàng thì có nút Chuyển sang dự án, gọi du_an.goi(ma, 'POST', '/noi-bo/khach-web', ...) với ma_gui kw:<số>:<lần gửi>; chuyển rồi thì ghi đã chuyển, có link mở đúng khách, không chuyển hai lần. Nơi nhận có công tắc Tự chuyển khách mới, mặc định tắt. Dự án đang tắt hay trả lỗi thì hiện nguyên câu lỗi, khách ở nguyên. Xong khi: có phép kiểm chuyển tay, tự chuyển, dự án tắt, bấm hai lần, người không có quyền; hướng dẫn khach-tu-landing cập nhật. Được sửa: trung_tam/khach_web.py, api_khach_web.py, nhan_khach.py, web/js/khach-web*.js, css khach-web, bài kiểm khach_web, DOC.md phần Khách từ landing. Không đụng: pl_*, khoa_*, trao_doi*, quyền, giá. Ước tính: một phiên vừa, chưa có số đo. Trước khi sửa: lấy main mới nhất, chạy ban-cat/ai_lam.py kèm tên tệp. Xong thì chạy kiem_truoc.py, đẩy, chờ GitHub xanh, rồi xếp lượt theo dòng LỊCH CHUNG ở viec/qt-dieu-phoi. Vướng thì ghi vào van_de ở dòng này rồi đẩy lên, không đoán.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Xong thì để ở nhánh, GitHub xanh, qt gom vào chuyến 7.6.",
+  "tien_trinh": [
+   {
+    "ten": "qt giao việc",
+    "luc": "2026-12-30T19:33"
+   },
+   {
+    "ten": "th nhận",
+    "luc": ""
+   },
+   {
+    "ten": "Xong, kiểm đạt",
+    "luc": ""
+   }
+  ]
+ }
+]
