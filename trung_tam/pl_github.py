@@ -23,7 +23,7 @@ REF = re.compile(rb'([0-9a-f]{40}) refs/(?:heads/(main|viec/[a-z]{2}-[a-z0-9-]{1
 HONG = ('failure', 'timed_out', 'startup_failure')
 TK = {'qt': 'Tài khoản chính', 'lc': 'Tài khoản thứ hai', 'th': 'Tài khoản thứ ba'}
 
-_khoa, _luot, _xem, _hoi_kiem = threading.Lock(), [], [-1e9], [-1e9]  # giờ các lượt đã tính; lần cuối có người xem; lần cuối hỏi lượt kiểm
+_khoa, _luot, _xem, _hoi_kiem, _nghi = threading.Lock(), [], [-1e9], [-1e9], [-1e9]  # giờ các lượt đã tính; lần cuối có người xem; lần cuối hỏi lượt kiểm; GitHub bảo hết lượt thì nghỉ tới lúc này
 
 
 def TAI(url):  # bài kiểm thay hàm này
@@ -31,13 +31,19 @@ def TAI(url):  # bài kiểm thay hàm này
 
 
 def _tinh(url):
-    """Một lượt có tính. Hết phần của giờ này thì thôi, không hỏi."""
+    """Một lượt có tính. Hết phần của giờ này, hay GitHub bảo hết lượt, thì trả None: danh sách nhánh vẫn đọc tiếp."""
     nay = time.monotonic()
     _luot[:] = [t for t in _luot if nay - t < 3600]
-    if len(_luot) >= TRAN_LUOT:
+    if len(_luot) >= TRAN_LUOT or nay < _nghi[0]:
         return None
     _luot.append(nay)
-    return json.loads(TAI(url))
+    try:
+        return json.loads(TAI(url))
+    except tai_ngoai.Hong as e:
+        if '(mã 403)' not in str(e) and '(mã 429)' not in str(e):
+            raise
+        _nghi[0] = nay + 900
+        return None
 
 
 def _gio(v):
@@ -60,6 +66,7 @@ def _doc_kiem(kho, s):
             continue
         kq = 'dang' if c['status'] != 'completed' else 'dat' if c['conclusion'] == 'success' else 'hong' if c['conclusion'] in HONG else 'bo'
         s['chay'][str(c['id'])] = {'nhanh': ten, 'sha': c['head_sha'], 'kq': kq, 'chu': ' '.join(str(c.get('display_title') or '').split())[:120], 'tu': _gio(c['created_at']), 'xong': '' if kq == 'dang' else _gio(c['updated_at'])}
+    s['kiem_luc'] = bay_gio()
     s['chay'] = dict(sorted(s['chay'].items(), key=lambda r: r[1]['tu'], reverse=True)[:GIU_CHAY])
 
 
@@ -166,7 +173,7 @@ def tong():
     main = s['ref'].get('main', '')
     cm = next((c for c in s['chay'].values() if c['nhanh'] == 'main' and c['sha'] == main), None)
     tk = list(TK) + sorted({n['tk'] for n in nhanh} - set(TK))
-    return {'kho': cau_hinh.lay('kho_ma'), 'luc': bay_gio(), 'doc': s['luc'], 'loi': s['loi'], 'dau': dau(s), 'tk': [{'id': 'tk:' + k, 'ma': k, 'ten': TK.get(k, 'Tài khoản ' + k)} for k in tk], 'nhanh': nhanh,
+    return {'kho': cau_hinh.lay('kho_ma'), 'luc': bay_gio(), 'doc': s['luc'], 'kiem_luc': s.get('kiem_luc', ''), 'loi': s['loi'], 'dau': dau(s), 'tk': [{'id': 'tk:' + k, 'ma': k, 'ten': TK.get(k, 'Tài khoản ' + k)} for k in tk], 'nhanh': nhanh,
             'kiem': sum(n['tt'] == 'dang' for n in nhanh), 'chinh': {'sha': main[:8], 'du': main in s['du'], 'luc': cm['tu'] if cm else s['thay'].get('main', ''), 'chu': cm['chu'] if cm else ''},
             'may': gl | {'ma': so_loi.BAN, 'khop': bool(so_loi.BAN) and main.startswith(so_loi.BAN), 'vuong': vuong[:200]}, 'vua': _vua(s, ds_ban)}
 

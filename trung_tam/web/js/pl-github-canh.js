@@ -27,7 +27,7 @@ const GH_CANH = {
     const kc = sang('chinh'); H(36, 0, 0, 15, 8, 22, c5Mau('#7f9cd6'), kc, .9, 1); H(36, 8, 0, 11, 2, 17, c5Mau('#a7bdea'), kc, .6); V('chinh', 36, 0, 15, 10, 22); o.chinh = [36, 10, 0];
     const mm = ghMayMau(d), km = sang('may'); H(57, 0, 0, 8, 2, 8, c5Mau('#c9d4e8'), km, .3); H(57, 2, 0, 4.4, 15, 4.4, c5Mau('#eef2fa'), km, .2); H(57, 17, 0, 5.6, 2.6, 5.6, mm, km * 1.2, 1); V('may', 57, 0, 8, 20, 8); o.may = [57, 18, 0];
     const [day, hat] = ghNoi(d, o, chon, dang, { vong: (p, q) => 2 + Math.hypot(p[0] - q[0], p[2] - q[2]) * .14, mo: .26, co: .95 });
-    return { hop, day, hat, vat, nhan: ghNhan(d, o, chon, 2.6), dinh: [], suong: c5Mau('#51608c'), xaS: 260, sang: 0, may: { t: [2, 3, 0], xoay: .34, cao: .5, xa: 108 } }; } },
+    return { hop, day, hat, vat, nhan: ghNhan(d, o, chon, 2.6), dinh: [], suong: c5Mau('#51608c'), xaS: 260, sang: 0, may: { t: [4, 3, 0], xoay: .3, cao: .52, xa: 116 } }; } },
   /* Bản chính là mặt trời, tài khoản là hành tinh, nhánh là vệ tinh; hành tinh xanh ở xa là máy chủ thật */
   sao: { ten: 'Hệ mặt trời', ta: 'Mặt trời là bản chính, mỗi hành tinh là một tài khoản, vệ tinh quanh nó là các phần việc. Phần nào kiểm đạt thì đi qua trạm kiểm vào mặt trời, rồi tới máy chủ thật.', nen: 'radial-gradient(90% 120% at 50% 40%, #2b2256 0%, #12143a 45%, #05060f 100%)', lam: (d, chon, dang) => {
     const cau = [], day0 = [], hat0 = [], vat = [], o = {}, S = d.tk.length, C = (id, x, y, z, r, m, sang) => { const k = ghSang(chon, id, d); cau.push(x, y, z, r, 0, 0, 0, 0, ...c5Nhat(m, k ? 1 : .35), k ? sang : .05); vat.push({ nut: id, x, y, z, r }); o[id] = [x, y, z]; }, vongQuy = (x, y, z, R, k) => day0.push(x, y, z, R, .1, 0, -1, .8, ...c5Mau('#9aa8e8'), k);

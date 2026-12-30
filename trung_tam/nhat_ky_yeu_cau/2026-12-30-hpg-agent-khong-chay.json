@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Cloud 30/12, dự án HPG - CTY",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqPr4Jw82hMqwKHCxR",
+  "id": "hpg-3012-agent-khong-chay",
+  "luc": "2026-12-30T11:23",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "tt": "cho_ban",
+  "hoi": "Chỗ Agent này tôi vẫn không thấy hoạt động, hãy kiểm tra lại cho tôi xem nào.",
+  "ket_qua": "Tìm ra hai nguyên nhân. Đội có chạy mỗi giờ và đọc được 35 việc đã duyệt, nhưng dừng vì lịch chạy không có quyền đẩy lên kho mã. Bảng Việc của từng agent chưa có nguồn số thật, bản sửa đã có mà chưa gộp. Đã thử bản sửa với dữ liệu thật trên GitHub, đưa vào bản 6.6 để chờ duyệt.",
+  "loai_vd": "quyen",
+  "van_de": "Lịch chạy của đội chưa gắn kho mã. Công cụ của phiên này không gắn kho vào lịch được.",
+  "giai_phap": "Chủ dự án thêm kho vào lịch ở claude.ai/code/routines và duyệt gộp bản sửa bảng.",
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân, thử bản sửa",
+    "luc": "2026-12-30T11:26"
+   },
+   {
+    "ten": "Chủ dự án thêm kho vào lịch, duyệt gộp",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "claude/project-thread-mpu5bp"
+ }
+]

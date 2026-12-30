@@ -89,6 +89,14 @@ with May(0) as m:
     hong.clear()
     G._luot.clear()
     kt('hết hỏng thì hết báo', G.mot_lan() and q.get(A)[1]['loi'] == '')
+    that, G._nghi[0] = G.TAI, -1e9
+    def het_luot(u):
+        if 'api.github.com' in u:
+            raise tai_ngoai.Hong('Trang không cho lấy ở địa chỉ này (mã 403)')
+        return that(u)
+    G.TAI, G._hoi_kiem[0], SHA['viec/lc-chua-kiem'] = het_luot, -1e9, 'b' * 40
+    kt('GitHub hết lượt thì danh sách nhánh vẫn mới, không báo hỏng', G.mot_lan() and q.get(A)[1]['loi'] == '' and any(x['ma'] == 'lc-chua-kiem' for x in q.get(A)[1]['nhanh']) and G._nghi[0] > 0)
+    G.TAI = that
     SHA['main'] = SHA['viec/th-kiem-hong']
     G.mot_lan()
     r = q.get(A)[1]

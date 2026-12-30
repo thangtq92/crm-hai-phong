@@ -420,6 +420,18 @@ Bấm nút Giao ở góc phải là CRM mở phiên cho đội làm ngay. Muốn
 
 Muốn giao việc cho cả đội thì bấm [[Giao việc cho đội]]. Tên việc Claude báo về có mã agent ở đầu thì tính đúng người đó. Không có mã thì màn suy từ bước và tên việc, trong thẻ có ghi rõ.
 
+### Luồng GitHub: việc đang chạy tới đâu
+
+Thẻ [[Luồng GitHub]] vẽ đường đi thật của mã: tài khoản gửi lên, GitHub kiểm, vào bản chính, rồi máy chủ thật nhận bản. Chỉ người giao việc cho đội thấy thẻ này.
+
+1. Chọn một trong ba bối cảnh: [[Cảng Hải Phòng]], [[Hệ mặt trời]], [[Năm tầng]]. Số liệu như nhau, chỉ khác cách vẽ. Máy nhớ bối cảnh bạn chọn.
+2. Nhìn màu: xám là chưa có lượt kiểm, cam là GitHub đang kiểm, xanh lá là kiểm đạt, đỏ là kiểm hỏng, xanh dương là đã vào bản chính.
+3. Nhìn hạt sáng: đó là việc xảy ra trong 10 phút qua hoặc đang chạy, chạy đúng chiều của việc. Không có hạt là đang yên.
+4. Bấm một vật để xem nó là gì, ai gửi, lúc nào. Kéo để xoay.
+5. Bấm [[Chạy lại 24 giờ qua]] để xem lại từng việc theo đúng thứ tự.
+
+Khi có người mở màn, CRM đọc GitHub 15 giây một lần. Kết quả kiểm lấy thưa hơn, vì GitHub giới hạn số lần hỏi, giờ lấy ghi ở đầu màn. Không đọc được thì màn ghi rõ đang xem số lúc nào. Việc chưa gửi lên GitHub thì màn chưa biết.
+
 ## Lộ trình phần mềm
 
 Ai xem được Sổ yêu cầu thì có thêm màn này. Không phải nhập gì: phần đã làm lấy từ lịch sử Golive, phần đang làm và sắp làm lấy từ sổ và thẻ Duyệt việc.
