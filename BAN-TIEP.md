@@ -7,7 +7,7 @@ Cần hỏi: có, bản này đổi khai báo dự án Vinalift: thêm 4 quyền
 - Thêm bài hướng dẫn Marketing bàn giao cho kinh doanh.
 
 **Đã sửa lỗi**
-- Không có.
+- Đo dung lượng dữ liệu: máy thiếu công cụ đo từng bảng thì vẫn đếm số dòng, không ghi nhầm là tệp hỏng. Máy chủ thật không gặp lỗi này.
 
 **Lỗi phát hiện, chưa sửa**
 - Đổi khóa ngay trong màn của từng dự án vẫn chưa hỏi mật khẩu, và khóa POS ở đó lưu mà chưa thử. Chờ chủ dự án chọn quản lý dự án có được tự đổi hay không.

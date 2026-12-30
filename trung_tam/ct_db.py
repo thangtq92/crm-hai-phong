@@ -22,6 +22,16 @@ CHO_TEP, CHO_DEM, GIU = 60, 3, 90  # giây tối đa cho một tệp, cho đếm
 _dang = threading.Lock()
 
 
+def _tung_bang(c):
+    """[(bảng, loại, byte)]. Bản sqlite không kèm dbstat (Python trên Windows) thì trả rỗng: thiếu dung lượng từng bảng, không phải tệp hỏng."""
+    try:
+        return c.execute("SELECT COALESCE(m.tbl_name,s.name),COALESCE(m.type,'table'),SUM(s.pgsize) FROM dbstat s LEFT JOIN sqlite_schema m ON m.name=s.name WHERE s.aggregate=1 GROUP BY 1,2").fetchall()
+    except sqlite3.OperationalError as e:
+        if 'no such table: dbstat' not in str(e):
+            raise
+        return []
+
+
 def do_tep(tep):
     """Một tệp: {ten, byte, trong, wal, loi, bang: {tên: [số dòng hoặc None, byte cả chỉ mục, byte chỉ mục]}}. Mở chỉ đọc, quá giờ thì dừng."""
     nang = lambda t: os.path.getsize(t) if os.path.exists(t) else 0  # noqa: E731
@@ -32,11 +42,13 @@ def do_tep(tep):
             c.set_progress_handler(lambda: time.monotonic() > het[0], 20000)
             o['trong'] = c.execute('PRAGMA freelist_count').fetchone()[0] * c.execute('PRAGMA page_size').fetchone()[0]
             bang = {b for b, in c.execute("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite!_%' ESCAPE '!'")}
-            for b, loai, n in c.execute("SELECT COALESCE(m.tbl_name,s.name),COALESCE(m.type,'table'),SUM(s.pgsize) FROM dbstat s LEFT JOIN sqlite_schema m ON m.name=s.name WHERE s.aggregate=1 GROUP BY 1,2"):
+            for b, loai, n in _tung_bang(c):
                 if b in bang:
                     r = o['bang'].setdefault(b, [None, 0, 0])
                     r[1] += n
                     r[2] += n if loai == 'index' else 0
+            for b in bang:  # bản sqlite không kèm dbstat, hoặc bảng ảo: vẫn đếm dòng, dung lượng để 0
+                o['bang'].setdefault(b, [None, 0, 0])
             for b, r in o['bang'].items():
                 het[0] = time.monotonic() + CHO_DEM
                 try:

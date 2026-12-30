@@ -10,10 +10,10 @@
   "luc": "2026-12-30T14:11",
   "tt": "cho_ban",
   "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
-  "ket_qua": "Chủ dự án báo 7.2 đã xong và đồng ý quyền của 7.3 lúc 14:16. Nhánh claude/project-thread-knzmc8 đã ghép 7.3, ghi chép website Vinalift và ba quy tắc xếp lượt. NHẮN luồng th: phiên này giữ lượt gộp 7.3, xin đừng gộp riêng nhánh viec/th-vinalift-kinh-doanh.",
+  "ket_qua": "7.2 đang chạy trên trang chính. 7.3 đã vào main, GitHub đạt hết. Chạy thử trên Windows hỏng một bài do máy thiếu dbstat, đã sửa trung_tam/ct_db.py và thêm phép kiểm. NHẮN luồng th: phiên này giữ lượt lên 7.3.",
   "loai_vd": "cho",
-  "van_de": "Bản 7.3 đổi khai báo dự án Vinalift nên máy chủ không tự lên được, phải chạy từ máy Windows. Máy đó đang chưa nối.",
-  "giai_phap": "Nối máy Windows, gộp 7.3 rồi lên ngay bằng len.cmd kèm tệp khai báo.",
+  "van_de": "Python trên Windows không kèm dbstat nên phần đo dung lượng của 7.0 ghi nhầm là lỗi. GitHub chạy Linux nên không thấy.",
+  "giai_phap": "Gộp bản sửa, chạy lại trọn bộ trên Windows, có lời duyệt của chủ dự án thì lên bằng len.cmd kèm tệp khai báo.",
   "tien_trinh": [
    {
     "ten": "Soát nhánh, xếp thứ tự",

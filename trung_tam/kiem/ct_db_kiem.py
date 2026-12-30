@@ -1,5 +1,6 @@
 """Kiểm cách xem Cơ sở dữ liệu: đo đúng dòng và dung lượng, không sửa tệp, bảng nào nhớ đệm, bảng nào mã không khai, và chỉ Chủ hệ thống xem được.
 Chạy: python -X utf8 -B trung_tam/kiem/ct_db_kiem.py"""
+import contextlib
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
@@ -37,7 +39,27 @@ with May(0) as m:
     truoc = bam(t)
     r = D.do_tep(t)
     o = r['bang']
-    kt('đếm đúng dòng, dung lượng tính cả chỉ mục', o['orders'][0] == 3000 and o['orders'][1] > o['orders'][2] > 4096 and o['cu_ky'][0] == 0, o)
+    try:
+        with contextlib.closing(sqlite3.connect(t)) as c:
+            co_dbstat = bool(c.execute('SELECT 1 FROM dbstat LIMIT 1').fetchone())
+    except sqlite3.OperationalError:  # Python trên Windows; GitHub và máy chủ đều có
+        co_dbstat = False
+    kt('đếm đúng dòng, dung lượng tính cả chỉ mục' + ('' if co_dbstat else ' (máy này thiếu dbstat, chỉ đếm dòng)'), o['orders'][0] == 3000 and (o['orders'][1] > o['orders'][2] > 4096 if co_dbstat else o['orders'][1:] == [0, 0]) and o['cu_ky'][0] == 0, o)
+
+    class Thieu(sqlite3.Connection):
+        def execute(self, sql, *a):
+            if 'dbstat' in sql:
+                raise sqlite3.OperationalError(LOI_GIA)
+            return super().execute(sql, *a)
+    goc, nk = sqlite3.connect, []
+    with mock.patch.object(D.sqlite3, 'connect', lambda *a, **k: goc(*a, factory=Thieu, **k)), mock.patch.object(D.logging, 'warning', lambda *a, **k: nk.append(a)):
+        LOI_GIA = 'no such table: dbstat'
+        r0 = D.do_tep(t)
+        n0 = len(nk)
+        LOI_GIA = 'database disk image is malformed'
+        r1 = D.do_tep(t)
+    kt('thiếu dbstat thì vẫn đếm dòng, không ghi lỗi', r0['bang']['orders'] == [3000, 0, 0] and r0['bang']['cu_ky'][0] == 0 and not r0['loi'] and not n0 and r0['trong'] == r['trong'], r0)
+    kt('lỗi khác khi đo thì vẫn báo và ghi nhật ký', r1['loi'] and len(nk) == 1, r1)
     kt('thấy chỗ trống chưa trả lại, đo không sửa tệp', r['trong'] > 200_000 and bam(t) == truoc, r['trong'])
     with open(os.path.join(m.tam, 'hong.db'), 'wb') as f:
         f.write(b'khong phai du lieu' * 500)
