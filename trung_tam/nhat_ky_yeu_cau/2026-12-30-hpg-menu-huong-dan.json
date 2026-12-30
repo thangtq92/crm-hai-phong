@@ -1,0 +1,52 @@
+[
+ {
+  "phien": "Cloud 30/12, dự án HPG - CTY",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpfCkbEteLRyyq5ZCv",
+  "id": "hpg-3012-huong-dan-menu-sang",
+  "luc": "2026-12-30T11:37",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Cuộn chuột tới đâu thì Active đúng menu đó.",
+  "ket_qua": "Trang hướng dẫn: cuộn tới mục nào thì mục đó sáng xanh đậm ở cây bên trái, cây tự trượt theo. Bấm mục nào thì sáng đúng mục đó, kể cả mục ngắn ở cuối bài.",
+  "loai_vd": "loi",
+  "van_de": "Trước đây trang chưa hề theo dõi chỗ đang đọc. Vệt sáng trong ảnh là màu lúc rê chuột, dễ tưởng nhầm là mục đang đọc.",
+  "giai_phap": "Tính mục đang đọc theo tiêu đề nằm ngay dưới đầu trang, và cho màu mục đang đọc khác hẳn màu rê chuột. Đã thử cuộn và bấm từng mục trên trình duyệt ở 5 bài. Điện thoại không bày mục trong cây nên không đổi.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong, thử trên trình duyệt",
+    "luc": "2026-12-30T11:39"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "claude/project-thread-ytgmds"
+ },
+ {
+  "phien": "Cloud 30/12, dự án HPG - CTY",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpfCkbEteLRyyq5ZCv",
+  "id": "hpg-3012-huong-dan-phan-quyen",
+  "luc": "2026-12-30T11:37",
+  "xong_luc": "2026-12-30T11:39",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Bạn đã phân quyền hướng dẫn cho từng dự án và những phần dùng chung từ core hệ thống chưa?",
+  "ket_qua": "Chưa. Trang hướng dẫn chỉ chặn người chưa đăng nhập, ai đăng nhập rồi cũng xem được cả 73 bài. Bài viết mới tách nội dung phần dùng chung và từng loại dự án, chưa ẩn hiện theo quyền.",
+  "loai_vd": "quyen",
+  "van_de": "Bản của khách thuê cũng dùng chung bộ bài này, nên đọc được cả bài vận hành nội bộ như mở khách thuê, đối tác giới thiệu, sức khỏe hệ thống.",
+  "giai_phap": "Đề xuất lọc ở máy chủ: phần lõi ai cũng thấy, bài của màn nào thì chỉ người mở được màn đó thấy, bài vận hành chỉ Chủ hệ thống thấy. Áp cho cả mục lục, ô tìm, ảnh, xem trước link và trợ lý hỏi đáp. Chờ chủ dự án đồng ý vì đụng quyền.",
+  "tien_trinh": [
+   {
+    "ten": "Kiểm trong mã và trả lời",
+    "luc": "2026-12-30T11:39"
+   }
+  ]
+ }
+]
