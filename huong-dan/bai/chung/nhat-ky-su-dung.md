@@ -53,7 +53,7 @@ la | [[Nơi mới]] | Người đó chưa vào từ mạng này trong 30 ngày t
 
 ## Có ai mở hoặc xuất quá nhiều không
 
-CRM so mỗi người với chính họ các ngày trước. Ai bỗng mở, lật xem hoặc xuất nhiều hơn hẳn ngày thường thì Chủ hệ thống nhận chuông ngay trong ngày. CRM chỉ đếm số lượng, không ghi lại tên khách nào.
+CRM so mỗi người với chính họ các ngày trước. Ai bỗng mở, lật xem hoặc xuất nhiều hơn hẳn ngày thường thì Chủ hệ thống nhận chuông ngay trong ngày. Tải nhiều tệp hợp đồng, tài liệu của dự án về cũng được tính. CRM chỉ đếm số lượng, không ghi lại tên khách nào.
 
 1. Hỏi người đó đang làm gì. Phần lớn là việc thật, như gọi lại khách cũ theo danh sách.
 2. Không rõ lý do thì đăng xuất máy của họ ở [Cài đặt hệ thống](cai-dat-he-thong) và đặt lại mật khẩu.
