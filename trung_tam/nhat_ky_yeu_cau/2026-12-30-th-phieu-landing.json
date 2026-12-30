@@ -33,5 +33,32 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "phien": "Cloud 30/12, th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2026-12-30T19:10",
+  "id": "th-3012-bao-qt-74-do",
+  "nhom": "golive",
+  "tt": "dang",
+  "ma": "viec/th-landing-sang-khach-hang",
+  "hoi": "Báo qt: GitHub kiểm bản 7.4 bị hỏng, mã d069d808, lượt 52745807738.",
+  "ket_qua": "NHẮN phiên qt, 7.4 chưa gộp được vì ba phép kiểm hỏng, chạy riêng lại vẫn hỏng. (1) khoa_noi_dung_kiem: tệp ban-cat/doc_yeu_cau.py không có trong nhánh nào trên GitHub, vì .gitignore chặn cả ban-cat/ mà chưa có dòng mở !/ban-cat/doc_yeu_cau.py; thêm dòng đó rồi git add; BAN-TIEP.md, CACH-LAM-VIEC.md và nút chép lệnh ở màn khóa đều nhắc tới tệp này. (2) lop, cả An Cung và Msmile: may_chu.py nạp thẳng api_khach_web.py; chuyển DUONG và hàm nhan xuống tệp lớp trong. (3) cau_truc_kiem: số liệu đường nào có phép kiểm lệch 23 đường, chạy lại ban-cat/cau-truc-git.py rồi commit. Nhóm hang của Msmile hỏng một lần vì mất kết nối, có thể do máy kiểm quá tải.",
+  "loai_vd": "loi",
+  "van_de": "7.4 đứng thì mọi bản sau, gồm phần của th và lc, đều chờ.",
+  "giai_phap": "qt sửa ba chỗ trên nhánh của mình rồi đẩy lại có [tan-cong]. th không sửa hộ vì nhánh thuộc qt.",
+  "tien_trinh": [
+   {
+    "ten": "th tìm ra nguyên nhân",
+    "luc": "2026-12-30T19:10"
+   },
+   {
+    "ten": "qt sửa, GitHub xanh",
+    "luc": ""
+   }
+  ]
  }
 ]
