@@ -74,7 +74,7 @@ Ban đầu phần này tắt. Chủ hệ thống bật bằng cách nhập 4 ho�
 CRM không tự bắt đầu cho ai. Quản lý bấm bắt đầu cho từng người thì đầu trang của người đó có tấm [[30 ngày đầu của bạn]], chia bốn mốc: ngày 1, 7, 14, 30.
 
 1. Gặp người đi kèm ghi trên tấm. Vướng gì hỏi người này trước. Người đó đã nghỉ việc thì nhờ quản lý chọn người khác.
-2. Bấm [[Đọc bài]] để đọc bài theo vị trí của bạn, đọc xong thì đánh dấu.
+2. Bấm [[Đọc bài]] để đọc bài theo vị trí của bạn, đọc xong thì đánh dấu. Dòng nào chưa có nút này là bạn chưa được mở màn của bài đó, nhờ quản lý mở quyền.
 3. Làm xong việc nhỏ đầu tiên quản lý giao. Việc được duyệt thì mục này tự xong.
 4. Từ ngày 30, bấm [[Viết]] để ghi một điều nên sửa ở công ty. Ai đọc được ghi ngay dưới ô nhập.
 

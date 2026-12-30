@@ -31,6 +31,8 @@ with May(8731) as m:
     m.kt('nhân viên thường xem được mục lục, có lối về CRM', ma == 200 and 'class="ve-crm"' in trang, ma)
     m.kt('trang có đủ chặn của CRM', "default-src 'self'" in a.td.get('content-security-policy', '') and a.td.get('x-content-type-options') == 'nosniff', a.td)
     m.kt('trang không cho nơi khác nhớ chung', 'public' not in a.td.get('cache-control', ''), a.td.get('cache-control'))
+    a = sep  # từ đây kiểm đủ mọi bài nên dùng Chủ hệ thống; ai đọc được bài nào thì huong_dan_quyen_kiem.py kiểm
+    trang = chu(a.get('/huong-dan/')[1])
     ds = sorted(set(re.findall(r'href="([a-z0-9-]+\.html)"', trang)) - {'index.html'})
     hong, anh = [], set()
     for x in ds:

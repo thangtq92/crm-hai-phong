@@ -314,16 +314,17 @@ class H(BaseHTTPRequestHandler):
         self.khung('/admin', 'tong-quan')
 
     def huong_dan(self, ten):
-        """Tài liệu hướng dẫn, phải đăng nhập. ten: tên tệp, bỏ trống là mục lục, man/<mã màn> là bài của màn đó."""
-        if not self.nguoi():
+        """Tài liệu hướng dẫn, phải đăng nhập, chỉ các bài người đó đọc được. ten: tên tệp, bỏ trống là mục lục, man/<mã màn> là bài của màn đó."""
+        u = self.nguoi()
+        if not u:
             return self.trang_bao(401, 'Đăng nhập để xem hướng dẫn', 'Tài liệu này dành cho người đang dùng CRM. Đăng nhập xong, mở lại trang này.', ('/', 'Đăng nhập'))
         if self.path.partition('?')[0] == '/huong-dan':  # thiếu gạch cuối thì ảnh, kiểu chữ sẽ gọi sai chỗ
             return self.sang('/huong-dan/')
         if ten.startswith('man/'):
-            return self.sang('/huong-dan/' + huong_dan.bai_cua(ten[4:]))
-        kq = huong_dan.lay(ten or 'index.html')
+            return self.sang('/huong-dan/' + huong_dan.bai_cua(ten[4:], u))
+        kq = huong_dan.cho(ten or 'index.html', u)
         if not kq:
-            return self.trang_bao(404, 'Chưa có bài này', 'Bài có thể đã đổi tên. Mở mục lục để tìm lại.', ('/huong-dan/', 'Mở mục lục'))
+            return self.trang_bao(404, 'Chưa có bài này', 'Bài đã đổi tên, hoặc thuộc màn bạn chưa được mở. Mở mục lục để tìm lại.', ('/huong-dan/', 'Mở mục lục'))
         self.tinh(kq)
 
     def tinh(self, kq):

@@ -2,7 +2,7 @@
 Quản lý bấm Bắt đầu cho từng người, CRM không tự bật cho ai. Chỉ người đang ở ngày 1 tới 30 mới bắt đầu được; hồ sơ thiếu ngày vào làm thì ghi thiếu, không đoán.
 Quyền lấy nguyên phần Nhân sự: xem theo ns_nen.duoc_xem, bấm theo ns_nen.duoc_duyet. Người đi kèm chỉ là một cái tên ghi vào đợt, không được thêm quyền nào.
 Điều nên sửa viết ở ngày 30: chỉ chính người viết, Quản trị nhân sự và Chủ hệ thống đọc được (AI_DOC, hiện ngay trên ô nhập)."""
-from . import giao_viec, huong_dan, nen, thong_bao
+from . import giao_viec, huong_dan, huong_dan_quyen, nen, thong_bao
 from . import ns_nen as N
 from .nen import Loi, one, route, rows, so_nguyen
 from .nguoi_moi_bai import MOC, ngay_thu, tien_do
@@ -215,6 +215,8 @@ def xem(x):
     m, minh = cua_minh(u), None
     if m:
         minh = hien([m], nay)[0] | {'ql_ten': m['ql_ten'], 'y': m['y'], 'y_mo': ngay_thu(m['ngay_vao'], nay) >= MOC[-1], 'ai_doc': AI_DOC, 'co_bai': huong_dan.lay('index.html') is not None}
+        for v in (v for moc in minh['moc'] for v in moc['viec'] if v.get('bai')):  # bài của màn chưa được mở thì không để link chết
+            v['bai'] = v['bai'] if huong_dan_quyen.duoc(v['bai'], u) else ''
     ds, tong = _dot_xem(u, (trang - 1) * moi, moi)
     bam, y = _duoc_bam(u), _y_doc(u, [r['id'] for r in ds])
     giao = None if giao_viec.het(u) else giao_viec.duoi(u)

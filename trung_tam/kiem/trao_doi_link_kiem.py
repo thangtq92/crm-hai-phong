@@ -126,8 +126,9 @@ with May(0) as m:
     kt('đường dẫn lạ: thẻ chung, không cho biết có thật hay không', la_['tieu'] == 'CRM Hải Phong' and la_['anh'].startswith('/tt/img/xem-chung'), la_)
     kt('link dạng /admin/<màn> cũng nhận ra', gui(b, f'{NHA}/admin/so-loi')['lk']['tieu'] == 'Sổ lỗi')
     if os.path.isfile(os.path.join(GOC, 'huong-dan', 'ra', 'trong-crm', 'khach-bi-bo-quen.html')) or os.path.isdir(os.path.join(GOC, 'trung_tam', 'web', 'huong-dan')):
-        k = gui(b, f'{NHA}/huong-dan/khach-bi-bo-quen.html#xem-danh-sach')['lk']
-        kt('bài hướng dẫn: tên bài, mô tả, ảnh lấy tại chỗ', 'Tìm khách đang rơi' in k['tieu'] and k['mo'] and k['anh'].startswith('/huong-dan/') and b.get(k['anh'])[0] == 200 and k['rong'] > 0, k)
+        kt('bài hướng dẫn người xem chưa được mở màn: thẻ chung', gui(b, f'{NHA}/huong-dan/khach-bi-bo-quen.html#xem-danh-sach')['lk']['tieu'] == 'CRM Hải Phong')
+        k = gui(b, f'{NHA}/huong-dan/cham-cong.html')['lk']
+        kt('bài hướng dẫn: tên bài, mô tả, ảnh lấy tại chỗ', 'Chấm công' in k['tieu'] and k['mo'] and k['anh'].startswith('/huong-dan/') and b.get(k['anh'])[0] == 200 and k['rong'] > 0, k)
         kt('bài không có, đường dẫn lùi thư mục: thẻ chung', [gui(b, f'{NHA}/huong-dan/{d}')['lk']['tieu'] for d in ('khong-co.html', '../../../etc/passwd', '..%2f..%2fcrm.db')] == ['CRM Hải Phong'] * 3)
     kt('link của CRM không gọi ra mạng', len(web.goi) == so, web.goi[so:])
 

@@ -32,7 +32,7 @@ Tin bạn gửi nằm bên phải, nền xanh. Tin của người khác nằm b�
 
 Tin dài bao nhiêu cũng gửi được, tối đa 20.000 chữ. Tin dài tự thu gọn trong khung chat, bấm [[Xem thêm]] để đọc hết.
 
-Dán link vào tin rồi gửi thì dưới tin có thẻ gồm ảnh, tiêu đề, mô tả và tên trang. Tin gửi đi ngay, thẻ hiện sau vài giây. Tin có nhiều link thì thẻ là của link đầu tiên. Trang nào phải đăng nhập mới xem được, hoặc không cho lấy, thì không có thẻ, link vẫn bấm được. Link một màn trong CRM chỉ hiện tên màn, không hiện số liệu.
+Dán link vào tin rồi gửi thì dưới tin có thẻ gồm ảnh, tiêu đề, mô tả và tên trang. Tin gửi đi ngay, thẻ hiện sau vài giây. Tin có nhiều link thì thẻ là của link đầu tiên. Trang nào phải đăng nhập mới xem được, hoặc không cho lấy, thì không có thẻ, link vẫn bấm được. Link một màn trong CRM chỉ hiện tên màn, không hiện số liệu. Link bài hướng dẫn chỉ hiện tên bài với người đọc được bài đó.
 
 Mỗi người thả một icon trên một tin. Thả icon khác thì icon mới thay icon cũ, bấm lại đúng icon đó là bỏ.
 
