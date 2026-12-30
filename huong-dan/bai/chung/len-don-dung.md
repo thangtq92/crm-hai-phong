@@ -35,7 +35,7 @@ Chọn món xong, có khi hiện thêm dòng [[Khách hay lấy cùng]]. Đó l�
 ## Bước 2: Kiểm địa chỉ, tiền, đọc lại cho khách
 
 :::hinh don-len-tien Đọc lại từng phần trước khi bấm Lên đơn
-dc | Địa chỉ giao | Đủ số nhà, phường xã, tỉnh thành.
+dc | Địa chỉ giao | Đủ số nhà, phường xã, tỉnh thành. Gõ tên phường, xã là có gợi ý theo địa chỉ mới và cũ, bấm để chọn.
 phi | [[Phí giao]] | Nhập số tiền, hoặc bấm [[Miễn phí]].
 hen | [[Thanh toán, hẹn giao]] | Khách trả khi nhận hay chuyển khoản, hẹn ngày nào.
 loi | [[Lời đọc]] | Mở ra để đọc nguyên đơn cho khách nghe.

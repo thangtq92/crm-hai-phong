@@ -1,6 +1,6 @@
 'use strict';
 /* Cấu trúc mã, cách xem Cơ sở dữ liệu: mỗi nơi có dữ liệu là một khu, cột cao theo dung lượng từng loại bảng; bên dưới là từng bảng nặng bao nhiêu, mấy dòng, tệp nào đọc và ghi. Số từ ct_db.py */
-const CTD_MAU = { chinh: '#3f78c9', ngoai: '#2f9e8f', dem: '#e08a2e', nhat_ky: '#7d68c4', cho: '#c2557d' }, CTD_TINH = { im: ['Chưa thấy nơi đọc', 'chu-y'], la: ['Mã không khai', 'chu-y'] };
+const CTD_MAU = { chinh: '#2a78d6', ngoai: '#eb6834', dem: '#1baf7a', nhat_ky: '#eda100', cho: '#e87ba4' }, CTD_TINH = { im: ['Chưa thấy nơi đọc', 'chu-y'], la: ['Mã không khai', 'chu-y'] };
 const CTD_Y = { chinh: 'Mất là không dựng lại được, phải có bản sao lưu.', ngoai: 'Lấy từ POS, Facebook, chat về. Phần lớn lấy lại được.', dem: 'Máy tự tính từ bảng khác để màn mở nhanh. Xóa hết cũng tự dựng lại.', nhat_ky: 'Ghi lại việc đã xảy ra. Hay phình to theo thời gian.', cho: 'Việc đang xếp hàng để gửi hoặc xử lý.' };
 const ctdByte = n => n == null ? '' : n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1).replace('.', ',') + ' GB' : n >= 10 * 2 ** 20 ? fmt.so(Math.round(n / 2 ** 20)) + ' MB' : n >= 2 ** 20 ? (n / 2 ** 20).toFixed(1).replace('.', ',') + ' MB' : n ? fmt.so(Math.ceil(n / 1024)) + ' KB' : '0';
 const ctdCong = (r, noi) => Object.entries(r.o).filter(([m]) => !noi || m === noi).reduce((a, [, v]) => ({ dong: a.dong + (v[0] || 0), byte: a.byte + v[1], muc: a.muc + v[2], thieu: a.thieu || v[0] == null }), { dong: 0, byte: 0, muc: 0, thieu: false });
