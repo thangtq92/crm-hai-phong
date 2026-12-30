@@ -48,5 +48,32 @@
     "luc": "2026-12-30T11:39"
    }
   ]
+ },
+ {
+  "phien": "Cloud 30/12, dự án HPG - CTY",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpfCkbEteLRyyq5ZCv",
+  "id": "hpg-3012-loc-huong-dan-theo-quyen",
+  "luc": "2026-12-30T11:42",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Chọn cách phân quyền cho 73 bài hướng dẫn CRM: Lọc theo quyền mở màn.",
+  "ket_qua": "Mỗi người chỉ thấy phần lõi và bài của các màn mình mở được, tính theo từng dự án. Bài vận hành chỉ Chủ hệ thống đọc. Áp cho mục lục, bài, ô tìm, ảnh, nút Hướng dẫn, thẻ link trong chat và Trợ lý hỏi cách dùng. Không đổi quyền của ai trong CRM.",
+  "loai_vd": "cho",
+  "van_de": "Tệp trung_tam/may_chu.py đang được nhánh viec/th-luong-github sửa ở chỗ khác. Đã thử ghép, không đụng nhau. Dự án đang tắt mà chưa từng hỏi được quyền thì bài của dự án đó tạm ẩn.",
+  "giai_phap": "Quyền lấy từ chính phần mềm lúc dựng bài và hỏi từng dự án, nên đổi vai trò là bài đổi theo sau hơn một phút. Giám đốc mở được màn Sức khỏe hệ thống nhưng không đọc bài của màn này, đúng lựa chọn đã duyệt.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong, thử theo từng vai",
+    "luc": "2026-12-30T11:50"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "claude/project-thread-ytgmds"
  }
 ]

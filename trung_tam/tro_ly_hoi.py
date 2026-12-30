@@ -17,7 +17,7 @@ from collections import Counter
 from functools import lru_cache
 from types import SimpleNamespace
 
-from . import giao_viec, huong_dan, tro_ly, trao_doi, trao_doi_phong, trao_doi_tin
+from . import giao_viec, huong_dan, huong_dan_quyen, tro_ly, trao_doi, trao_doi_phong, trao_doi_tin
 from .nen import Loi, ghi, route
 
 DAI = 300       # chữ một câu hỏi
@@ -222,13 +222,13 @@ def _trich(dong, K, cau, co_dau):
     return s if len(s) <= 220 else s[:220].rsplit(' ', 1)[0].rstrip(' ,.;:') + '…'
 
 
-def tim(q):
-    """Tối đa TOI_DA mục, sát nhất đứng đầu. Không mục nào đủ sát thì trả rỗng."""
+def tim(q, u):
+    """Tối đa TOI_DA mục, sát nhất đứng đầu, chỉ trong các bài người hỏi (u) đọc được. Không mục nào đủ sát thì trả rỗng."""
     cac, co_dau = _cac_cau(q)
-    K, tot = _chi_muc(), {}
+    K, tot, xem = _chi_muc(), {}, huong_dan_quyen.thay(u)
     for cau in cac:
         for i, (d, p) in _cham(K['co'], K, cau, co_dau).items() if K['muc'] else ():
-            if p >= NGUONG and d * p > tot.get(i, (0,))[0]:
+            if K['muc'][i]['ma'] in xem and p >= NGUONG and d * p > tot.get(i, (0,))[0]:
                 tot[i] = d * p, cau
     ra, dem = [], Counter()
     for i, (d, cau) in sorted(tot.items(), key=lambda x: -x[1][0]):
@@ -269,7 +269,7 @@ def _cau(v):
 @route('GET', '/tt/api/tro-ly/hoi')
 def hoi(x):
     tro_ly.can_bat(x)
-    return {'ds': tim(_cau(x.q.get('q', ''))), 'gui': nguoi_tren(x.user)}
+    return {'ds': tim(_cau(x.q.get('q', '')), x.user), 'gui': nguoi_tren(x.user)}
 
 
 @route('POST', '/tt/api/tro-ly/hoi')

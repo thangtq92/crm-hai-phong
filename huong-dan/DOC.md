@@ -74,6 +74,17 @@ Mục `man` trong `muc-luc.json` ghi màn nào mở bài nào: `"don": "don-dang
 
 Bản công khai bị chặn khi có địa chỉ máy chủ, tên miền, email, đường dẫn, mật khẩu, số điện thoại không phải số mẫu. Số mẫu chỉ dùng `0900000 1xx`, tên mẫu là chị Lan.
 
+## Ai đọc được bài nào
+
+Trong CRM, máy chủ cắt theo người đang đăng nhập (`trung_tam/huong_dan_quyen.py`). Áp cho mục lục, bài, ô tìm, ảnh, nút Hướng dẫn, thẻ link trong chat và Trợ lý hỏi cách dùng. Bản công khai và bản nội bộ không cắt.
+
+- `ai: moi_nguoi` hoặc không khai `man`: phần lõi, ai cũng đọc.
+- Còn lại: mở được ít nhất một màn của bài, ở bất kỳ dự án nào đang vào được. Màn của bài gồm mục `man:` và các màn có nút Hướng dẫn mở bài đó. Quyền của từng màn lấy từ `App.page(..., quyen)`, nên phải viết danh sách thẳng.
+- Bài vận hành ở `CHI_CHU` trong `dung.py`: chỉ Chủ hệ thống.
+- Công ty thuê: bài mà mọi màn đều ngoài gói hoặc thuộc đơn vị vận hành thì ẩn.
+
+Đổi quyền thì bài đổi theo sau tối đa hơn một phút.
+
 ## Mở công khai
 
 Chưa mở. Phải được người dùng đồng ý tên miền phụ trước. Khi đó điền `dia_chi` trong `muc-luc.json`: trang tự bỏ dòng chặn máy tìm kiếm và sinh `sitemap.xml`.

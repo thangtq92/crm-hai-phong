@@ -63,16 +63,16 @@ with May360(0) as m:
     kt = m.kt
     chu, tn, a, b, c, la, gd = (m.nguoi(t) for t in ('chu', 'tn', 'a', 'b', 'c', 'la', 'gd'))
     I = {t: u.get('/tt/api/toi')[1]['user']['id'] for t, u in dict(chu=chu, tn=tn, a=a, b=b, c=c, la=la, gd=gd).items()}
-    tim = lambda q, u=a: u.get(f'{D}?q={quote(q)}')  # noqa: E731
+    tim = lambda q, u=chu: u.get(f'{D}?q={quote(q)}')  # noqa: E731
     gui = lambda u, nd, **k: u.post(D, {'nd': nd, **k})  # noqa: E731
     tin = lambda u: [t['nd'] for p in u.get('/tt/api/tc/phong')[1]['phong'] for t in u.get(f"/tt/api/tc/tin?p={p['id']}")[1]['ds']]  # noqa: E731
 
     # Quyền
     kt('chưa đăng nhập thì 401', tim('chấm công', Nguoi(m.cong))[0] == 401 and gui(Nguoi(m.cong), 'chấm công')[0] == 401)
-    kt('chưa bật thì 403', tim('chấm công')[0] == 403 and gui(a, 'chấm công')[0] == 403)
+    kt('chưa bật thì 403', tim('chấm công', a)[0] == 403 and gui(a, 'chấm công')[0] == 403)
     chu.post('/tt/api/tro-ly/cai', {'cty': True})
 
-    # Tìm
+    # Tìm. Hỏi bằng Chủ hệ thống vì người này đọc được mọi bài; ai chỉ thấy bài nào thì huong_dan_quyen_kiem.py kiểm
     dau, ba, hong, duong = 0, 0, [], set()
     ds = [x.split('|') for x in CAU.split('\n')]
     tim('chấm công')  # lượt đầu dựng chỉ mục
@@ -102,7 +102,7 @@ with May360(0) as m:
     for d in sorted(duong):
         trang, _, phan = d.partition('#')
         if trang not in nho:
-            ma, than = a.get(trang)
+            ma, than = chu.get(trang)
             nho[trang] = (ma, than.decode() if isinstance(than, bytes) else '')
         if nho[trang][0] != 200 or f'<h2 id="{phan}"' not in nho[trang][1]:
             hong.append((d, nho[trang][0]))

@@ -255,16 +255,23 @@ def _ns_toi(u):
     return n if goi_thue.loc_man(['cham-cong']) else n | {'cham': False}
 
 
+def man_tt(u):
+    """Các màn của Trung tâm người này mở được. Menu và trang Hướng dẫn (huong_dan_quyen.py) cùng dùng."""
+    from . import noi_chuyen, ns_xep_ca, so_yeu_cau
+    v = u['vai_he_thong']
+    man = {'chu': ['tong-quan', 'bao-sang', 'van-phong', 'bo-nao', 'ban-do', 'du-an', 'nhan-su', 'khach-thue', 'gioi-thieu', 'nhat-ky', 'so-loi', 'khoa-ket-noi', 'suc-khoe', 'cau-truc', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'bao-sang', 'van-phong', 'bo-nao', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
+    man = [*man, 'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'phong-claude'] if so_yeu_cau.duoc_xem(u) else man
+    return goi_thue.loc_man([*man, 'trang-toi', 'yeu-cau', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *noi_chuyen.man(u), *ns_nen.man(u), *ns_xep_ca.man(u)])
+
+
 @route('GET', '/tt/api/toi', mo=True)
 def toi(x):
     if not x.user:
         return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']} | ({'khach': True} if goi_thue.LA_KHACH else {})
-    from . import boi_canh, noi_chuyen, ns_xep_ca, so_yeu_cau, tro_ly
+    from . import boi_canh, tro_ly
     v = x.user['vai_he_thong']
-    man = {'chu': ['tong-quan', 'bao-sang', 'van-phong', 'bo-nao', 'ban-do', 'du-an', 'nhan-su', 'khach-thue', 'gioi-thieu', 'nhat-ky', 'so-loi', 'khoa-ket-noi', 'suc-khoe', 'cau-truc', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'bao-sang', 'van-phong', 'bo-nao', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
-    man = [*man, 'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'phong-claude'] if so_yeu_cau.duoc_xem(x.user) else man
     nhac = goi_thue.cau_nhac() if goi_thue.LA_KHACH and (v == 'chu' or goi_thue.goi()['chi_xem']) else ''
-    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': goi_thue.loc_man([*man, 'trang-toi', 'yeu-cau', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *noi_chuyen.man(x.user), *ns_nen.man(x.user), *ns_xep_ca.man(x.user)]), 'ns': _ns_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'canh': boi_canh.cua(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': man_tt(x.user), 'ns': _ns_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'canh': boi_canh.cua(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
 
 @route('GET', '/tt/api/cua-toi')
