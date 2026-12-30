@@ -4,10 +4,10 @@ hoi: Khách bán gì, bán cho ai, muốn đi tới đâu, làm sao để ai và
 tom: Viết những điều quan trọng nhất về doanh nghiệp khách vào một chỗ, có người xác nhận và có ngày rà lại. Phần nào chưa chốt thì ghi rõ là đề xuất.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ho-so-da
-tep: loi/crm/dv_mc.py, loi/crm/dv_ho_so.py, loi/crm/dv_dich.py, loi/crm/api_dv_ho_so.py, loi/web/js/dv-ho-so.js
+tep: loi/crm/dv_mc.py, loi/crm/dv_ho_so.py, loi/crm/dv_dich.py, loi/crm/api_dv_ho_so.py, loi/crm/dv_tep.py, loi/crm/api_dv_tep.py, loi/web/js/dv-ho-so.js
 tiep: skill-soan-lenh-ai, chi-so-cac-ky, quan-tri-marketing
 ---
-Mỗi người hiểu khách một kiểu thì bài viết, quảng cáo và lời tư vấn cũng mỗi nơi một ý. Màn Hồ sơ dự án có bốn tab: [[Master Context]], [[Gói sản phẩm]], [[Kênh]] và [[Mục tiêu]].
+Mỗi người hiểu khách một kiểu thì bài viết, quảng cáo và lời tư vấn cũng mỗi nơi một ý. Màn Hồ sơ dự án có năm tab: [[Master Context]], [[Gói sản phẩm]], [[Kênh]], [[Mục tiêu]] và [[Tài liệu]].
 
 ## Master Context
 
@@ -61,9 +61,15 @@ con | Mục tiêu con | Thụt vào dưới mục tiêu mà nó phục vụ.
 
 Người chịu trách nhiệm bấm [[Ghi số]] để cập nhật, nên làm ít nhất mỗi tháng một lần. Mục tiêu không có số đầu hoặc số đích thì hiện [[Chưa đo được]].
 
+## Tài liệu
+
+Tab [[Tài liệu]] giữ tệp Word, Excel, PDF của dự án: hồ sơ năng lực, đề xuất, kế hoạch, báo cáo. Bấm [[Tải tệp lên]], chọn được nhiều tệp một lúc. Bấm tên tệp để tải về.
+
+Ai mở được Hồ sơ dự án đều thấy các tệp này, nên hợp đồng có ghi giá trị thì tải ở màn Hợp đồng. Mỗi tệp tối đa {{loi/crm/kho_tep.py:TOI_MB}} MB, nặng hơn thì CRM cảnh báo và không tải lên.
+
 ## Khách có thấy không
 
-Mặc định là không. Quản lý hoặc điều phối bấm [[Cho khách thấy]] ở từng phần Master Context đã chốt thì khách mới thấy phần đó. Gói, kênh, mục tiêu hiện chưa đưa ra cổng của khách.
+Mặc định là không. Quản lý hoặc điều phối bấm [[Cho khách thấy]] ở từng phần Master Context đã chốt thì khách mới thấy phần đó. Gói, kênh, mục tiêu, tài liệu hiện chưa đưa ra cổng của khách.
 
 :::do
 Người mới vào dự án đọc hồ sơ trong 15 phút là trả lời được: khách bán gì, cho ai, và điều gì không được nói.

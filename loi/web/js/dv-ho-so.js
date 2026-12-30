@@ -1,8 +1,8 @@
 'use strict';
 /* Hồ sơ dự án: Master Context (mỗi phần có nguồn, người chốt, phiên bản), gói sản phẩm, kênh triển khai, mục tiêu nối thành cây.
-   Địa chỉ: #ho-so-da?tab=mc|goi|kenh|dich, thêm &mo=mã để mở ngăn chi tiết, &loc= hoặc &tt= để lọc sẵn */
+   Địa chỉ: #ho-so-da?tab=mc|goi|kenh|dich|tep, thêm &mo=mã để mở ngăn chi tiết, &loc= hoặc &tt= để lọc sẵn */
 (() => {
-  const TAB = { mc: ['Master Context', ''], goi: ['Gói sản phẩm', 'Thêm gói'], kenh: ['Kênh', 'Thêm kênh'], dich: ['Mục tiêu', 'Thêm mục tiêu'] };
+  const TAB = { mc: ['Master Context', ''], goi: ['Gói sản phẩm', 'Thêm gói'], kenh: ['Kênh', 'Thêm kênh'], dich: ['Mục tiêu', 'Thêm mục tiêu'], tep: ['Tài liệu', ''] };
   const TT = [['Còn trống', 'xam'], ['Đề xuất', 'cam'], ['Đã chốt', 'la']], MO = [['b2b', 'Doanh nghiệp (B2B)'], ['b2c', 'Bán lẻ, cá nhân'], ['ca_hai', 'Cả hai']], BAC = [['', 'Chưa xếp bậc'], ['vao', 'Vào cửa'], ['chinh', 'Chính'], ['cao', 'Cao cấp']];
   const TT_GOI = [['Đang soạn', 'xam'], ['Đang bán', 'la'], ['Ngừng bán', 'cam']], TT_KENH = [['Chuẩn bị', 'xanh'], ['Đang chạy', 'la'], ['Tạm dừng', 'cam'], ['Bỏ', 'xam']], TT_DICH = ['Đang làm', 'Đã đạt', 'Không đạt', 'Dừng'];
   const CHANG = [['biet', 'Biết tới'], ['quan_tam', 'Quan tâm'], ['can_nhac', 'Cân nhắc'], ['mua', 'Quyết định mua'], ['giu', 'Giữ và giới thiệu']], CHU_TK = [['', 'Chưa rõ'], ['dn', 'Doanh nghiệp khách'], ['hp', 'Bên mình'], ['ag', 'Đơn vị thuê ngoài'], ['cn', 'Một cá nhân'], ['khong', 'Không cần tài khoản']], TAM = [['3nam', '3 năm'], ['nam', 'Năm'], ['quy', 'Quý'], ['thang', 'Tháng']];
@@ -21,13 +21,13 @@
     async render(el, q) {
       const tab = TAB[q.tab] ? q.tab : 'mc', L = { q: '', tt: q.tt ?? q.loc ?? '', mo_hinh: '', chang: '', trang: 1, moi_trang: soDong() }; let d;
       ve(el, html`<div class="dau hs-dau"><h1>Hồ sơ dự án</h1><div class="nhom-nut" data-nut></div></div><div class="tab gach" role="group" aria-label="Phần" data-tab></div><div data-o></div><div data-mu></div><div data-hinh></div>
-        ${tab === 'mc' ? '' : html`<div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm ${TAB[tab][0].toLowerCase()}" aria-label="Tìm" enterkeyhint="search">${tab === 'dich' ? '' : chon('mo_hinh', MO.slice(0, 2), '', { rong: 'Tất cả nhóm khách', nhan: 'Nhóm khách' })}${tab === 'kenh' ? chon('chang', CHANG, '', { rong: 'Tất cả chặng', nhan: 'Chặng' }) : ''}</div>`}<div data-ds class="${tab === 'mc' ? '' : 'bang the'}"></div>`);
-      const noi = $('[data-ds]', el), M = { mc: veMC, goi: veGoi, kenh: veKenh, dich: veDich }[tab];
-      const xem = () => { const v = M(d, L); veEm($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: String(L.tt), nhan: 'Lọc', ds: v.o })); ve($('[data-hinh]', el), v.hinh || ''); veEm(noi, v.ds); };
+        ${tab === 'mc' ? '' : html`<div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm ${TAB[tab][0].toLowerCase()}" aria-label="Tìm" enterkeyhint="search">${tab === 'dich' || tab === 'tep' ? '' : chon('mo_hinh', MO.slice(0, 2), '', { rong: 'Tất cả nhóm khách', nhan: 'Nhóm khách' })}${tab === 'kenh' ? chon('chang', CHANG, '', { rong: 'Tất cả chặng', nhan: 'Chặng' }) : ''}</div>`}<div data-ds class="${tab === 'mc' ? '' : 'bang the'}"></div>`);
+      const noi = $('[data-ds]', el), M = { mc: veMC, goi: veGoi, kenh: veKenh, dich: veDich, tep: veTep }[tab];
+      const xem = () => { const v = M(d, L); veEm($('[data-o]', el), v.o ? Tam.nhom({ thuoc: 'data-loc', dang: String(L.tt), nhan: 'Lọc', ds: v.o }) : ''); ve($('[data-hinh]', el), v.hinh || ''); veEm(noi, v.ds); };
       const tai = async () => {
         d = await App.nap(noi, () => api.get(`/api/dv/${tab}`, tab === 'mc' ? {} : L));
         ve($('[data-tab]', el), Object.entries(TAB).map(([k, [t]]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === tab)}">${t} ${k === 'mc' ? html`<span class="dem so">(${d.tab.mc}/${d.tab.phan})</span>` : dem(d.tab[k])}</button>`));
-        ve($('[data-nut]', el), tab === 'mc' ? html`<button type="button" class="nut chinh" data-ai>${icon('chep')}Bản cho AI</button>` : d.sua ? html`<button type="button" class="nut chinh" data-them>${icon('them')}${TAB[tab][1]}</button>` : '');
+        ve($('[data-nut]', el), tab === 'mc' ? html`<button type="button" class="nut chinh" data-ai>${icon('chep')}Bản cho AI</button>` : d.sua && TAB[tab][1] ? html`<button type="button" class="nut chinh" data-them>${icon('them')}${TAB[tab][1]}</button>` : '');
         ve($('[data-mu]', el), mu(d.mu)); xem();
       };
       const dat = Mk.ganLoc(el, L, () => tab === 'mc' ? xem() : tai()), mo = { mc: moMC, goi: moGoi, kenh: moKenh, dich: moDich }[tab];
@@ -38,8 +38,9 @@
       on(el, 'click', '[data-ghi-so]', (b, e) => { e.stopPropagation(); ghiSo(d.ds.find(r => r.id === +b.dataset.ghiSo)); });
       on(el, 'click', '[data-viet]', (b, e) => { e.stopPropagation(); suaMC(d.ds.find(r => r.id === b.dataset.viet)); });
       on(el, 'click', '[data-mo]', (r, e) => { if (!e.target.closest('a, [data-ghi-so], [data-viet]')) mo(r.dataset.mo); });
+      noi.addEventListener('doi-tep', tai);
       await tai();
-      if (q.mo) setTimeout(() => { history.replaceState(history.state, '', '#ho-so-da' + (tab === 'mc' ? '' : `?tab=${tab}`)); mo(q.mo); });
+      if (q.mo && mo) setTimeout(() => { history.replaceState(history.state, '', '#ho-so-da' + (tab === 'mc' ? '' : `?tab=${tab}`)); mo(q.mo); });
     },
   });
 
@@ -114,6 +115,9 @@
       mo: d => { const doi = () => { const k = $('[name=ben]', d).value === 'khach'; $('[data-ai-giu]', d).hidden = k; $('[data-dt-giu]', d).hidden = !k; }; doi(); on(d, 'change', '[name=ben]', doi); }, luu: async f => { await luuXong('kenh', f, r, ma); await sau(); } });
   };
   const moKenh = ganCT('kenh', suaKenh, 'Kênh không còn hiện trong hồ sơ. Chỉ dừng thì đổi trạng thái, để còn biết vì sao đã dừng.');
+
+  /* ---------- Tài liệu ---------- */
+  const veTep = (d, L) => ({ ds: html`<div class="hs-tep">${oTep({ ds: d.ds, sua: d.sua, duong: '/api/dv/tep', q: { loai: 'hs' }, rong: L.q ? 'Không có tệp nào khớp.' : 'Chưa có tệp nào. Tải hồ sơ năng lực, đề xuất, kế hoạch, báo cáo của dự án lên đây.', goi: 'Cả đội mở được Hồ sơ dự án đều thấy, hợp đồng thì tải ở màn Hợp đồng' })}</div>${phanTrang(d)}` });
 
   /* ---------- Mục tiêu ---------- */
   const soD = r => html`<b class="so">${r.nay_so == null ? chua() : Mk.so(r.nay_so)}</b> <span class="mo">/ ${r.den_so == null ? 'chưa có đích' : Mk.so(r.den_so, r.don_vi)}</span>`;

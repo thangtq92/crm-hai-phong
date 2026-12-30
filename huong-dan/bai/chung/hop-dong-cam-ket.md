@@ -4,7 +4,7 @@ hoi: Hai bên đã ký những gì, tháng này còn thiếu bao nhiêu, khi nà
 tom: Màn Hợp đồng giữ hợp đồng, phụ lục và từng điều khoản đang hiệu lực. Mỗi kỳ ghi số đã giao và số khách đã nghiệm thu, thiếu chỗ nào hiện màu đỏ chỗ đó.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: hop-dong
-tep: loi/crm/dv_thu.py, loi/crm/dv_vuot.py, loi/web/js/dv-thu-tien.js, loi/crm/dv_hd.py, loi/crm/dv_hd_ky.py, loi/crm/dv_hd_doc.py, loi/crm/dv_hd_soi.py, loi/crm/api_dv_hd.py, loi/web/js/dv-hop-dong.js
+tep: loi/crm/dv_thu.py, loi/crm/dv_vuot.py, loi/web/js/dv-thu-tien.js, loi/crm/dv_hd.py, loi/crm/dv_hd_ky.py, loi/crm/dv_hd_doc.py, loi/crm/dv_hd_soi.py, loi/crm/api_dv_hd.py, loi/crm/dv_tep.py, loi/web/js/dv-hop-dong.js
 tiep: phoi-hop-hai-ben, chi-so-cac-ky, du-an-dich-vu
 ---
 Hợp đồng ký xong thường nằm trong ngăn kéo, tới lúc nghiệm thu mới giở ra. Màn này đưa từng điều đã hứa ra trước mắt, kỳ nào thiếu thì thấy ngay trong kỳ đó.
@@ -18,11 +18,15 @@ han | Còn mấy ngày để báo | Đếm tới hạn phải báo trước, kh�
 con | Phụ lục, bảo mật, biên bản | Nằm ngay dưới hợp đồng gốc.
 :::
 
-1. Bấm [[Thêm hợp đồng]], dán link bản đã ký để ai cần thì mở được.
+1. Bấm [[Thêm hợp đồng]]. Lưu xong, mở hợp đồng, bấm [[Tải tệp lên]] ở mục Tệp hợp đồng để đưa bản Word, Excel, PDF lên. Có sẵn link bản đã ký thì dán vào ô link cũng được.
 2. Muốn thêm phụ lục, thỏa thuận bảo mật hay biên bản thì mở hợp đồng gốc, bấm dấu ba chấm rồi chọn loại.
 
 :::vi-du
 Hợp đồng hết ngày 30/6 và phải báo trước 30 ngày thì hạn thật là 31/5. CRM nhắc theo ngày 31/5.
+:::
+
+:::luu-y
+Mỗi tệp tối đa {{loi/crm/kho_tep.py:TOI_MB}} MB, nặng hơn thì CRM cảnh báo và không tải lên. Hợp đồng thường ghi giá trị, nên chỉ người được xem tiền hợp đồng mới thấy tệp. Khách không thấy.
 :::
 
 ## Điều khoản đang hiệu lực

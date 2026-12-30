@@ -110,7 +110,7 @@ def tao(that, user, lam_lai=False):
 
 def kiem(method, duong):
     """Lệnh ghi chỉ được đi vào phần Dịch vụ. Mọi lệnh khác (nhân viên, vai trò, sao lưu, ảnh, Phòng Media gọi AI...) đụng tới tệp, mạng hoặc cài đặt thật."""
-    if method != 'GET' and not duong.startswith('/api/dv/'):
+    if method != 'GET' and (not duong.startswith('/api/dv/') or duong.startswith('/api/dv/tep')):  # tệp tải lên nằm ở thư mục thật
         raise Loi(CHAN, 403)
 
 

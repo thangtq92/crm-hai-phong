@@ -190,8 +190,8 @@ def chia(x, b):
 
 
 def tab(db):
-    """Số trên bốn tab."""
-    return one(db.execute('SELECT (SELECT COUNT(*) FROM dv_mc WHERE tt=2) mc,(SELECT COUNT(*) FROM dv_goi WHERE bo=0) goi,(SELECT COUNT(*) FROM dv_kenh WHERE bo=0) kenh,(SELECT COUNT(*) FROM dv_dich WHERE bo=0) dich')) | {'phan': len(dv_mc.PHAN)}
+    """Số trên các tab."""
+    return one(db.execute('SELECT (SELECT COUNT(*) FROM dv_mc WHERE tt=2) mc,(SELECT COUNT(*) FROM dv_goi WHERE bo=0) goi,(SELECT COUNT(*) FROM dv_kenh WHERE bo=0) kenh,(SELECT COUNT(*) FROM dv_dich WHERE bo=0) dich,(SELECT COUNT(*) FROM dv_tep WHERE loai=\'hs\' AND bo=0) tep')) | {'phan': len(dv_mc.PHAN)}
 
 
 def mu_goi(db):

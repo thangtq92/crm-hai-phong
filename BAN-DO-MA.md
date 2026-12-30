@@ -30,6 +30,7 @@ Bài kiểm chạy bằng `KIEM_DU_AN=<mã> python3 -X utf8 -B loi/kiem_tra.py <
 | Tin nhắn khách, AI soạn trả lời | `loi/crm/api_chat.py`, `loi/crm/nguon/ai_chat.py` | `chat`, `chat_soan` |
 | Quảng cáo, lãi thật | `loi/crm/marketing.py`, `loi/crm/lai_don.py` | `marketing`, `lai_that` |
 | Dự án Dịch vụ: kế hoạch, duyệt hai bên, thu tiền | `loi/crm/dich_vu.py`, `loi/crm/dv_quyen.py` | `dich_vu`, `dv_nhieu_tang`, `dv_roadmap`, `dv_thu_tien` |
+| Tệp Word, Excel, PDF của hợp đồng, hồ sơ dự án | `loi/crm/dv_tep.py`, `loi/crm/kho_tep.py` | `dv_tep` |
 | Quyền theo vai | `loi/crm/quyen.py` | `quyen`, `ma_tran_quyen` |
 | Dữ liệu, `@route`, bộ nhớ đệm | `loi/crm/core.py`, `loi/crm/san_so.py` | `lop`, `bo_nho`, `ghi_trung` |
 
@@ -42,6 +43,7 @@ Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
 | Chat nội bộ | `trung_tam/trao_doi.py` | `trung_tam/kiem/trao_doi_kiem.py` |
 | Giao việc, mục tiêu | `trung_tam/giao_viec.py`, `trung_tam/muc_tieu.py` | `trung_tam/kiem/muc_tieu_kiem.py` |
 | Nhân sự: công, đơn từ, lương | `trung_tam/ns_nen.py`, `trung_tam/ns_bang_cong.py`, `trung_tam/ns_luong.py` | `trung_tam/kiem/ns_quyen_kiem.py`, `trung_tam/kiem/ns_luong_kiem.py` |
+| Tệp trong hồ sơ nhân viên, hợp đồng lao động | `trung_tam/ns_tep.py`, `loi/crm/kho_tep.py` | `trung_tam/kiem/ns_tep_kiem.py` |
 | Sổ yêu cầu, duyệt việc | `trung_tam/so_yeu_cau.py`, `trung_tam/yc_duyet.py`, `trung_tam/yc_giao_doi.py` | `trung_tam/kiem/so_yeu_cau_kiem.py`, `trung_tam/kiem/yc_duyet_kiem.py`, `trung_tam/kiem/yc_giao_doi_kiem.py` |
 | Sức khỏe hệ thống, Sổ lỗi | `trung_tam/suc_khoe.py`, `trung_tam/so_loi.py` | `trung_tam/kiem/suc_khoe_kiem.py`, `trung_tam/kiem/so_loi_kiem.py` |
 | Khách thuê, đối tác | `trung_tam/khach_thue.py`, `trung_tam/doi_tac.py` | `trung_tam/kiem/khach_thue_kiem.py`, `trung_tam/kiem/doi_tac_kiem.py` |
