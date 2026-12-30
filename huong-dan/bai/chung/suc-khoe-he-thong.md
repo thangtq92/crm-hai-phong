@@ -430,12 +430,12 @@ Thẻ [[Điều phối]] cho thấy ai đang giữ việc gì, việc tới đâ
 1. Đọc phần đầu màn trước: đó là việc đang chờ bạn, mỗi việc một nút.
 2. Giao việc: gõ vào [[Giao việc mới]], xem máy gợi ý ai, đổi người nếu muốn, bấm [[Giao việc]].
 3. Bấm [[Chép câu mở phiên]] và gửi cho người dùng tài khoản đó. Phiếu chỉ được đọc khi phiên của họ mở.
-4. Ai sắp hết token thì bấm vạch token ở hàng của họ. Màn hiện nút [[Chuyển việc]] để giao sang người khác. Phần đã đẩy lên git được làm tiếp, phần chưa đẩy thì không.
+4. Ai sắp hết lượt dùng Claude thì bấm vạch mức ở hàng của họ. Màn hiện nút [[Chuyển việc]] để giao sang người khác. Phần đã đẩy lên git được làm tiếp, phần chưa đẩy thì không.
 5. Muốn bản nào lên trước thì bấm mũi tên ở [[Thứ tự lên bản]].
 
 Khối [[Cài đặt để dùng đủ]] kê các bước phải có, bước nào xong thì tự có dấu. Mỗi tài khoản Claude phải gắn khóa một lần, cách làm ghi ngay trong từng dòng.
 
-CRM không đo được token còn lại và không tự mở phiên của tài khoản khác. Vạch token là do người bấm.
+CRM không đo được lượt dùng Claude còn lại và không tự mở phiên của tài khoản khác. Vạch mức là do người bấm.
 
 ### Luồng GitHub: việc đang chạy tới đâu
 

@@ -1,8 +1,9 @@
-# 7.4: Khách từ landing tự về CRM; thấy máy nào đang dùng khóa và cách sửa; kèm 7.3 màn Kinh doanh Vinalift
+# 7.5: Thẻ Điều phối giao và chuyển việc cho ba tài khoản; hết lỗi Chat nội bộ ở Vinalift; kèm 7.4 khách từ landing, 7.3 màn Kinh doanh Vinalift
 
-Cần hỏi: có. Phần 7.4 mở một đường nhận dữ liệu từ ngoài (/nhan/, chỉ nhận từ trang đã khai, chưa khai trang nào thì không nhận gì), thêm hai bảng giữ khách từ landing, chỉ Chủ hệ thống và người được chọn xem được; chủ dự án đồng ý gộp và yêu cầu nối landing ngày 30/12/2026. Không đổi giá, lương, không đổi quyền đang có, không xóa dữ liệu. Phần 7.3 đổi khai báo dự án Vinalift: thêm 4 quyền, 2 vai trò, vài bảng dữ liệu, không bỏ quyền của ai, không xóa dữ liệu, không đổi giá, lương, không mở cổng ra ngoài. Chủ dự án đã đồng ý lúc 14:16 ngày 30/12/2026. Phải lên bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py, sau khi bản 7.2 đã chạy
+Cần hỏi: có. Phần 7.5 thêm một bảng ghi phiếu giao việc, chỉ người giao việc cho đội dùng được; đường đọc việc bằng khóa trả thêm phiếu và thứ tự lên bản; không đổi giá, lương, quyền, không xóa dữ liệu. Phần 7.4 mở một đường nhận dữ liệu từ ngoài (/nhan/, chỉ nhận từ trang đã khai, chưa khai trang nào thì không nhận gì), thêm hai bảng giữ khách từ landing, chỉ Chủ hệ thống và người được chọn xem được; chủ dự án đồng ý gộp và yêu cầu nối landing ngày 30/12/2026. Không đổi giá, lương, không đổi quyền đang có, không xóa dữ liệu. Phần 7.3 đổi khai báo dự án Vinalift: thêm 4 quyền, 2 vai trò, vài bảng dữ liệu, không bỏ quyền của ai, không xóa dữ liệu, không đổi giá, lương, không mở cổng ra ngoài. Chủ dự án đã đồng ý lúc 14:16 ngày 30/12/2026. Phải lên bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py, sau khi bản 7.2 đã chạy
 
 **Cập nhật**
+- Phòng Lập Trình có thẻ Điều phối: mỗi tài khoản một hàng, mỗi việc đi qua sáu chặng, theo đúng GitHub và tự đổi. Đầu màn là việc đang chờ bạn. Giao việc mới có gợi ý giao ai, chuyển việc khi sắp hết token, đổi thứ tự lên bản, bảng cài đặt tự đánh dấu bước đã xong.
 - Màn mới Khách từ landing: khách để lại thông tin ở trang giới thiệu tự về CRM, báo chuông, có trạng thái, người phụ trách, ghi chú. Chủ hệ thống tạo nơi nhận cho từng trang rồi dán mã có sẵn. Khách gửi lại trong một ngày thì gộp.
 - Kết nối và khóa: dưới mỗi khóa CRM cấp cho Claude thấy máy nào, tài khoản nào vừa dùng, được hay bị từ chối, vì sao, và bốn bước sửa có nút chép sẵn. Hộp Giao cho đội báo trước khi lần gần nhất đội không đọc được việc.
 - Phiên Claude trên cloud đọc việc bằng lệnh ban-cat/doc_yeu_cau.py, không đọc được thì in luôn cách sửa.
@@ -10,6 +11,7 @@ Cần hỏi: có. Phần 7.4 mở một đường nhận dữ liệu từ ngoài
 - Thêm bài hướng dẫn Marketing bàn giao cho kinh doanh.
 
 **Đã sửa lỗi**
+- Chat nội bộ: mở lại phòng từ đường dẫn tới tin nhắn, bấm nút trên tin cũ lúc máy chủ vừa khởi động lại không còn hỏng màn. Chủ đề của nhóm thuộc dự án khác không còn hiện.
 - Đo dung lượng dữ liệu: máy thiếu công cụ đo từng bảng thì vẫn đếm số dòng, không ghi nhầm là tệp hỏng. Máy chủ thật không gặp lỗi này.
 
 **Lỗi phát hiện, chưa sửa**
@@ -17,11 +19,13 @@ Cần hỏi: có. Phần 7.4 mở một đường nhận dữ liệu từ ngoài
 - Đổi khóa ngay trong màn của từng dự án vẫn chưa hỏi mật khẩu, và khóa POS ở đó lưu mà chưa thử. Chờ chủ dự án chọn quản lý dự án có được tự đổi hay không.
 - Địa chỉ máy chủ còn nằm trong vài lệnh chạy ở máy Windows. Chờ tạo tệp cấu hình ở máy đó rồi mới bỏ được.
 - Lịch của đội trên Claude chưa gắn kho mã nên đội mở phiên được mà không đẩy mã lên được. Chủ dự án gắn trong phần sửa lịch.
-- Màn Chat nội bộ ở Vinalift từng báo lỗi 2 lần (YC-123), đang tìm nguyên nhân.
 - Điện thoại: ở chế độ Chọn, nhãn nhà mạng che chữ Thu COD. Tên người dài làm tràn nhãn lọc.
 - Sau khi xử lý hàng loạt, câu báo không nhắc lại các đơn đã bỏ qua ở bước xem trước.
 
 **Nguy cơ còn lại**
+- Thẻ Điều phối không đo được token và không tự mở phiên của tài khoản khác. Tên việc cập nhật chậm hơn chặng, tối đa khoảng 5 phút.
+- Dự án bán hàng đã nhận được khách từ landing ở phía trong, nhưng nút chuyển ở màn Khách từ landing chưa làm.
+- Lỗi Chat ở Vinalift sửa theo hai chỗ dựng lại được, chưa đối chiếu với dòng lỗi gốc trong Sổ lỗi.
 - Khách từ landing chưa tự sang màn Khách hàng của dự án bán hàng. Đang bật Chặn ngoài Việt Nam thì khách ở nước ngoài không gửi được form. Mới thử với trang giả, chưa thử trên landing thật.
 - Tên máy, tài khoản ở màn khóa do máy gọi tự khai, chỉ để xem.
 - Màn Kinh doanh mới thử bằng dữ liệu mẫu, chưa thử với khách thật của Vinalift và chưa mở trên iPhone thật.

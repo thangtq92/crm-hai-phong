@@ -40,6 +40,15 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 - **Bản đổi `du_an.json` hoặc `kich_ban.json` thì gộp sau cùng.** Máy chủ chỉ xét bản mới nhất đã kiểm đạt trên `main` và không tự lên bản có đổi hai tệp này, nên gộp sớm là mọi bản trước đó kẹt theo. Chỉ gộp khi đủ ba điều: bản đang có trên `main` đã lên Golive, chủ dự án đồng ý, có người sẵn sàng chạy `len.cmd --cau-hinh` ngay sau đó.
 - **Nhánh phải chờ thì cứ để trên GitHub**, ghi `cho_ban` và lý do trong Sổ yêu cầu của mình. Bản khác vào `main` trước thì nhánh chờ ghép lại và đổi số.
 
+### Lên kế hoạch một chuyến
+Chủ dự án yêu cầu ngày 30/12/2026: làm tuần tự, có kế hoạch, không để kẹt lâu trên Git. Số đo ngày đó: một lượt GitHub kiểm khoảng 10 phút, một lượt hỏng là mất thêm một vòng, ba bản lên riêng là ba vòng.
+1. **Kế hoạch trước khi viết mã.** Phiên `qt` nêu: chuyến gồm việc nào, ai làm, tệp nào, việc nào chạy song song được, giờ dự kiến từng chặng. Việc chung tệp thì làm lần lượt.
+2. **Chạy song song phần viết.** Mỗi tài khoản một nhánh, chốt đường gọi và dạng trả về trong phiếu trước. Việc rà bảo mật giao cho agent chạy cùng lúc với bài kiểm, không nối đuôi.
+3. **Kiểm đủ ở phiên rồi mới đẩy.** `kiem_truoc.py` phải báo ĐẨY ĐƯỢC. Đẩy để dò lỗi là mất một vòng. GitHub bắt được lỗi mà lệnh này bỏ sót thì thêm phép đó vào `HAY_HONG_TT` hoặc `nhanh()` ngay trong chuyến.
+4. **Gom chuyến.** Các nhánh đã đạt kiểm thì phiên tới lượt ghép hết vào một nhánh, viết một `BAN-TIEP.md`, kiểm một lần, gộp một lần. Nhánh đã gom thì chủ nhánh không gộp riêng nữa.
+5. **Việc phải hỏi chủ dự án thì hỏi từ đầu chuyến**, không đợi tới lúc lên bản. Việc chờ trả lời thì tách ra, không giữ cả chuyến.
+6. **GitHub đang kiểm thì làm việc kế tiếp ở nhánh khác.** Không sửa thêm nhánh đang kiểm, vì đẩy mới là kiểm lại từ đầu.
+
 ### Chia luồng cho nhịp nhàng
 Chủ dự án yêu cầu ngày 29/12/2026. Phiên `qt` điều phối: xếp thứ tự lên bản, chỉ ra chỗ trùng. Điều phối không thay lời duyệt của chủ dự án.
 - **Nhận việc là phải có commit.** Nhánh đẩy lên mà chưa có commit nào thì `ai_lam.py` không hiện, bên kia không biết. Ngày 29/12/2026 hai bên cùng làm phần kiểm nhanh vì lỗi này.

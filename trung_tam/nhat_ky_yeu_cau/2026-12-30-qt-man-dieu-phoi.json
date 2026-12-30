@@ -87,5 +87,32 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3012-ke-hoach-chuyen",
+  "luc": "2026-12-30T19:33",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Chia đa luồng xử lý nhanh. Lần sau làm tuần tự có logic, đừng để lâu khi xử lý trên Git; chia kế hoạch và luồng gọi tối đa, chính xác để điều phối.",
+  "ket_qua": "Gom phần của qt, lc, th vào một chuyến 7.5. Thêm mục Lên kế hoạch một chuyến vào CACH-LAM-VIEC.md. Bộ kiểm trước khi đẩy nay bắt được cả ba lỗi đã làm 7.4 hỏng: gọi ngược lớp, tệp bị .gitignore chặn, số liệu cấu trúc mã cũ.",
+  "loai_vd": "kiem",
+  "van_de": "Bản 7.4 bị GitHub báo hỏng một lượt, mất thêm một vòng kiểm. Lệnh kiem_truoc báo đẩy được vì chưa có ba phép đó.",
+  "giai_phap": "Lỗi nào lọt tới GitHub thì thêm vào lệnh kiểm ở phiên ngay trong chuyến.",
+  "ma": "viec/qt-man-dieu-phoi",
+  "tien_trinh": [
+   {
+    "ten": "Sửa quy trình và lệnh kiểm",
+    "luc": "2026-12-30T19:33"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   }
+  ]
  }
 ]
