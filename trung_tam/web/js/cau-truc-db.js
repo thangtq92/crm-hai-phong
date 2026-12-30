@@ -1,0 +1,47 @@
+'use strict';
+/* Cấu trúc mã, cách xem Cơ sở dữ liệu: mỗi nơi có dữ liệu là một khu, cột cao theo dung lượng từng loại bảng; bên dưới là từng bảng nặng bao nhiêu, mấy dòng, tệp nào đọc và ghi. Số từ ct_db.py */
+const CTD_MAU = { chinh: '#2a78d6', ngoai: '#eb6834', dem: '#1baf7a', nhat_ky: '#eda100', cho: '#e87ba4' }, CTD_TINH = { im: ['Chưa thấy nơi đọc', 'chu-y'], la: ['Mã không khai', 'chu-y'] };
+const CTD_Y = { chinh: 'Mất là không dựng lại được, phải có bản sao lưu.', ngoai: 'Lấy từ POS, Facebook, chat về. Phần lớn lấy lại được.', dem: 'Máy tự tính từ bảng khác để màn mở nhanh. Xóa hết cũng tự dựng lại.', nhat_ky: 'Ghi lại việc đã xảy ra. Hay phình to theo thời gian.', cho: 'Việc đang xếp hàng để gửi hoặc xử lý.' };
+const ctdByte = n => n == null ? '' : n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1).replace('.', ',') + ' GB' : n >= 10 * 2 ** 20 ? fmt.so(Math.round(n / 2 ** 20)) + ' MB' : n >= 2 ** 20 ? (n / 2 ** 20).toFixed(1).replace('.', ',') + ' MB' : n ? fmt.so(Math.ceil(n / 1024)) + ' KB' : '0';
+const ctdCong = (r, noi) => Object.entries(r.o).filter(([m]) => !noi || m === noi).reduce((a, [, v]) => ({ dong: a.dong + (v[0] || 0), byte: a.byte + v[1], muc: a.muc + v[2], thieu: a.thieu || v[0] == null }), { dong: 0, byte: 0, muc: 0, thieu: false });
+const ctdCanh = (d, chon) => {
+  const hop = [], kinh = [], nhan = [], vat = [], day = [], xam = c5Mau('#8b98ad'), c = chon?.nut, ma = Object.keys(d.vai), n = d.noi.length, moi = Math.min(3, Math.ceil(Math.sqrt(n))), hang = Math.ceil(n / moi);
+  const so = d.noi.map(r => ma.map(v => d.bang.filter(b => b.vai === v).reduce((a, b) => a + (b.o[r.ma]?.[1] || 0), 0))), lon = Math.sqrt(Math.max(1, ...so.flat())), nhat = (m, i) => !c || c === i ? m : m.map(v => v * .22 + .7);
+  d.noi.forEach((r, i) => { const h = Math.floor(i / moi), trong = Math.min(moi, n - h * moi), x = (i % moi - (trong - 1) / 2) * 40, z = (h - (hang - 1) / 2) * 27, w = 34;
+    hop.push(x, -.9, z, w, .9, 15, ...nhat(xam.map(v => v * .35 + .62), r.ma), 1, 0, 0); vat.push({ nut: r.ma, x, y: -.9, z, w, h: 14, d: 15 }); let cao = 0;
+    ma.forEach((v, j) => { const o = so[i][j], y = o ? .5 + 13 * Math.sqrt(o) / lon : 0, X = x + (j - (ma.length - 1) / 2) * 6.2; cao = Math.max(cao, y); if (o) { hop.push(X, 0, z, 4.4, y, 7, ...nhat(c5Mau(CTD_MAU[v]), r.ma), 1, .3, 0); if (o > 2 ** 20) nhan.push({ p: [X, y + .3, z + 3.6], chu: ctdByte(o), cap: 2 }); } else kinh.push(X, .2, z, 4.4, .2, 7, ...xam, .3, 0, 0); });
+    nhan.push({ p: [x, cao + 3, z - 4], chu: `${r.ten} ${ctdByte(r.byte)}`, cap: c === r.ma ? 0 : 1 }); });
+  return { hop, kinh, day, vat, nhan, dinh: [], suong: c5Mau('#dfe8f4'), xaS: 460, sang: 1, may: { t: [0, 3, 2], xoay: .2, cao: .6, xa: 62 + hang * 24 } };
+};
+/* Hỏi tới khi lượt đo đang chạy xong rồi vẽ lại; dừng khi màn đã đóng */
+const ctdCho = (nut, lai) => { nut.disabled = true; nut.textContent = 'Đang đo';
+  const hoi = async () => { if (!nut.isConnected) return; try { if (!(await api.get(CTM + '/db')).do.dang) return lai(); } catch { /* mất mạng một nhịp thì hỏi lại */ } setTimeout(hoi, 3000); }; setTimeout(hoi, 1500); };
+const ctDb = async (noi, d0, q, di) => {
+  const d = await api.get(CTM + '/db'), im = matchMedia('(prefers-reduced-motion: reduce)').matches, da = !!d.do.luc && d.noi.length, ten = Object.fromEntries(d.noi.map(r => [r.ma, r.ten])), vung = Object.fromEntries(d.vung), o = { noi: ten[q.noi] ? q.noi : '', vai: d.vai[q.vai] ? q.vai : '', tinh: CTD_TINH[q.tinh] || q.tinh === 'trong' ? q.tinh : '', tim: q.b || '' };
+  const nghi = d.bang.filter(r => r.tinh !== 'dung').length;
+  ve(noi, html`<section class="khoi c5"><div class="c5-dau"><h2>Dữ liệu nằm ở đâu, loại nào nặng</h2><p class="mo">Mỗi khu là dữ liệu của một nơi. Cột càng cao càng nặng, mỗi màu là một loại bảng.</p></div>
+      ${da ? html`<div class="c5-khung c5-sang" style="background:linear-gradient(#f7fafe 0%, #e4ecf7 60%, #cfdcee 100%)"><canvas tabindex="0" role="img" aria-label="Dung lượng dữ liệu của ${d.noi.length} nơi. Bảng bên dưới có đủ số. Dùng phím mũi tên để xoay, cộng trừ để phóng."></canvas><div class="c5-nhan" aria-hidden="true"></div>
+        <div class="c5-nut"><button type="button" data-c5="gan" aria-label="Lại gần">${icon('them')}</button><button type="button" data-c5="xa" aria-label="Ra xa"><span aria-hidden="true">−</span></button><button type="button" data-c5="xoay" aria-label="Tự xoay" aria-pressed="${!im}">${icon('lap')}</button><button type="button" data-c5="dau" aria-label="Về góc nhìn đầu">${icon('lui')}</button></div></div>
+      <div class="c5-tin" data-c5-tin aria-live="polite"></div>` : trong('Chưa đo kích thước', 'Bấm Đo ngay để máy đếm dung lượng và số dòng từng bảng. Máy cũng tự đo mỗi ngày một lần.')}
+      <p class="ctd-do"><span class="mo">${da ? `Đo lúc ${fmt.gio(d.do.luc)}.` : ''}</span><button type="button" class="nut be" data-ctd-do ${d.do.dang ? 'disabled' : ''}>${d.do.dang ? 'Đang đo' : da ? 'Đo lại' : 'Đo ngay'}</button></p></section>
+    <div class="ctd-vai">${Object.entries(d.vai).map(([k, t]) => { const ds = d.bang.filter(r => r.vai === k), b = ds.reduce((a, r) => a + ctdCong(r).byte, 0); return html`<button type="button" class="khoi" data-ctd-vai="${k}" aria-pressed="${o.vai === k}"><b><i style="background:${CTD_MAU[k]}"></i>${t}</b><span class="so">${ds.length} bảng${da ? `, ${ctdByte(b)}` : ''}</span><small class="mo">${CTD_Y[k]}</small></button>`; })}</div>
+    <section class="khoi"><div class="khoi-dau"><h2>Từng bảng</h2></div>
+      <div class="loc ctm-loc"><input type="search" name="tim" value="${o.tim}" placeholder="Tìm bảng" aria-label="Tìm bảng" autocomplete="off">${chon('noi', d.noi.map(r => [r.ma, r.ten]), o.noi, { rong: 'Mọi nơi', nhan: 'Nơi' })}${chon('tinh', [...Object.entries(CTD_TINH).map(([k, [t]]) => [k, t]), ['trong', 'Không có dòng nào']], o.tinh, { rong: 'Mọi tình trạng', nhan: 'Tình trạng' })}</div>
+      ${nghi ? html`<p class="mo">${nghi} bảng chưa thấy nơi đọc hoặc mã không khai. Máy dò theo chữ trong mã nên có thể sót: hỏi người viết trước khi bỏ bảng nào.</p>` : ''}<div data-ctd-bang></div></section>`);
+  const ghiBang = () => {
+    const tu = o.tim.trim().toLowerCase(), ds = d.bang.map(r => ({ ...r, c: ctdCong(r, o.noi) })).filter(r => (!o.vai || r.vai === o.vai) && (!o.noi || r.o[o.noi]) && (!tu || r.b.includes(tu)) && (!o.tinh || (o.tinh === 'trong' ? Object.keys(r.o).length && !r.c.dong && !r.c.thieu : r.tinh === o.tinh))).sort((a, b) => b.c.byte - a.c.byte), lon = Math.max(1, ds[0]?.c.byte || 0), hop = $('[data-ctd-bang]', noi);
+    if (!ds.length) return ve(hop, trong('Không có bảng nào', 'Thử bỏ bớt bộ lọc.'));
+    App.chiaTrang(hop, ds, t => html`<div class="bang the"><table><thead><tr><th>Bảng</th><th>Loại</th><th class="phai">Dung lượng</th><th class="phai">Số dòng</th><th class="phai">Tệp đọc, ghi</th><th>Nằm ở</th></tr></thead><tbody>${t.map(r => html`<tr><td class="dau-the"><b class="ctd-ten">${r.b}</b><small class="mo">${r.kho === 'tt' ? 'Trung tâm' : vung[r.vung] || ''}${r.tep ? html`, <button type="button" class="ctm-lien" data-ctm-tep="${r.tep}">${ctTen(r.tep)}</button>` : ''}</small>${CTD_TINH[r.tinh] ? html`<span class="nhan ${CTD_TINH[r.tinh][1]}">${r.tinh === 'im' && r.nhac ? 'Gọi gián tiếp' : CTD_TINH[r.tinh][0]}</span>` : ''}</td>
+      <td data-nhan="Loại"><span class="ctd-loai"><i style="background:${CTD_MAU[r.vai]}"></i>${d.vai[r.vai]}</span></td><td class="phai" data-nhan="Dung lượng">${da ? html`<b>${ctdByte(r.c.byte)}</b>${r.c.muc ? html`<small class="mo">chỉ mục ${ctdByte(r.c.muc)}</small>` : ''}<i class="ctd-vach"><u style="width:${Math.max(1, r.c.byte / lon * 100)}%;background:${CTD_MAU[r.vai]}"></u></i>` : 'Chưa đo'}</td><td class="phai" data-nhan="Số dòng">${!da ? 'Chưa đo' : r.c.thieu ? 'Chưa đếm được' : fmt.so(r.c.dong)}</td><td class="phai" data-nhan="Tệp đọc, ghi">${r.doc}, ${r.ghi}</td>
+      <td data-nhan="Nằm ở">${Object.entries(r.o).filter(([, v]) => v[0] !== 0).map(([m]) => ten[m]).join(', ') || (da ? 'Chưa nơi nào có dòng' : '')}</td></tr>`)}</tbody></table></div>`);
+  };
+  const lai = () => { const moi = noi.cloneNode(false); noi.replaceWith(moi); return ctDb(moi, d0, { ...q, ...o, b: o.tim }, di); };
+  if (da) c5San(noi, { lam: c => ctdCanh(d, c), nhan: c => c.nhan, tin: (e, c) => { const r = d.noi.find(x => x.ma === c?.nut); if (!r) return ve(e, html`<p class="mo">Bấm một khu để xem các tệp dữ liệu của nơi đó.</p>`);
+    ve(e, html`<p><b>${r.ten}: ${ctdByte(r.byte)}</b><br>${r.tep.map(t => `${t.ten} ${t.loi || ctdByte(t.byte)}${t.trong > 2 ** 20 ? `, trong đó ${ctdByte(t.trong)} là chỗ trống chưa trả lại` : ''}`).join('; ')}.</p><button type="button" class="nut be" data-ctd-noi="${r.ma}">Xem bảng của nơi này</button>`); } });
+  ghiBang();
+  on(noi, 'input', '[name=tim]', e => { o.tim = e.value; ghiBang(); }); on(noi, 'change', '.loc select', e => { o[e.name] = e.value; ghiBang(); });
+  on(noi, 'click', '[data-ctd-vai]', b => { o.vai = o.vai === b.dataset.ctdVai ? '' : b.dataset.ctdVai; $$('[data-ctd-vai]', noi).forEach(e => e.setAttribute('aria-pressed', e.dataset.ctdVai === o.vai)); ghiBang(); });
+  on(noi, 'click', '[data-ctd-noi]', b => { o.noi = b.dataset.ctdNoi; $('.loc [name=noi]', noi).value = o.noi; ghiBang(); $('[data-ctd-bang]', noi).scrollIntoView({ block: 'center', behavior: im ? 'auto' : 'smooth' }); });
+  on(noi, 'click', '[data-ctd-do]', async b => { await api.post(CTM + '/db/do', {}); ctdCho(b, lai); });
+  if (d.do.dang) ctdCho($('[data-ctd-do]', noi), lai);
+};
