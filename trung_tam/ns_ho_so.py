@@ -290,7 +290,7 @@ def mot(x):
         v['ai'] = ten.get(v.pop('xong_boi'), '')
     ql = one(d.execute('SELECT ten FROM nhan_vien WHERE id=?', (n['quan_ly_id'],))) if n['quan_ly_id'] else None
     kq = {'nv': nv, 'nguoi': N.gon([n])[0], 'nay': nay, 'da_nghi': _da_nghi(n, nay), 'minh': cua_minh, 'quan_ly': ql['ten'] if ql else '', 'ca': N.ca_cua(n)['ten'], 'tai_khoan': tk,
-          'hop_dong': hd, 'tai_san': rows(d.execute("SELECT * FROM tai_san WHERE nv_id=? ORDER BY tra<>'',giao DESC,id DESC", (n['id'],))), 'viec': viec, 'nam': int(nay[:4]), 'phep': N.phep(n, int(nay[:4])), 'kiem_nhiem': KN.vi_tri(d, n['id'], hr)}
+          'hop_dong': hd, 'tai_san': rows(d.execute("SELECT * FROM tai_san WHERE nv_id=? ORDER BY tra<>'',giao DESC,id DESC", (n['id'],))), 'viec': viec, 'nam': int(nay[:4]), 'phep': N.phep(n, int(nay[:4])), 'kiem_nhiem': KN.vi_tri(d, n['id'], hr), 'tep': TEP.gan(d, x, n, hd, hr)}
     if hr:
         a, b = _nhac_hd([n], nay, _hd_cuoi())
         kq |= {'nhac_hd': a[0] if a else None, 'nhac_tv': b[0] if b else None, 'loai_hd': LOAI_HD,
@@ -697,4 +697,5 @@ def luu_phong(x):
 
 
 from . import ns_chuc_danh as CD  # noqa: E402
-from . import ns_kiem_nhiem as KN  # noqa: E402  để cuối vì hai tệp này dùng lại các hàm kiểm dữ liệu ở trên
+from . import ns_kiem_nhiem as KN  # noqa: E402
+from . import ns_tep as TEP  # noqa: E402  để cuối vì ba tệp này dùng lại các hàm kiểm dữ liệu ở trên
