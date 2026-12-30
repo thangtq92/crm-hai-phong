@@ -1,0 +1,83 @@
+[
+ {
+  "id": "qt-3012-giao-doi-23-viec",
+  "luc": "2026-12-30T11:57",
+  "phien": "Cloud 30/12, đội làm việc, lượt 3",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc, nút Giao cho đội",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
+  "nhom": "cong_cu",
+  "tt": "vuong",
+  "hoi": "Giao cho đội 23 việc: YC-134, YC-132, YC-133, YC-131, YC-130, YC-87, YC-88, YC-89, YC-90, YC-91, YC-98, YC-105, YC-117, YC-118, YC-119, YC-120, YC-121, YC-126, YC-127, YC-128, YC-129, YC-135, YC-136.",
+  "ket_qua": "Chưa sửa mã việc nào. Không đọc được nội dung và ảnh của cả 23 việc nên không đoán để làm.",
+  "loai_vd": "quyen",
+  "van_de": "CRM trả 403 khi gọi đường đọc yêu cầu: gọi không khóa (mã 33513E72) và gọi với chữ giữ chỗ để thử cổng mạng có tự gắn khóa không (mã 560656BA). Máy cloud của phiên này không thấy khóa đọc yêu cầu nào. Hai lượt giao lúc 06:27 và 07:07 cũng dừng ở đây. Lệnh giao chỉ có mã, không có nhóm việc.",
+  "giai_phap": "Gắn Khóa đọc yêu cầu còn hạn vào môi trường cloud của lịch này, rồi đưa 23 việc lại vào hàng và giao thử một việc nhỏ trước. Theo sổ cũ, YC-105 còn chờ ảnh và chốt trạng thái đơn bên POS Cake; YC-117 tới YC-121 phải làm lần lượt sau YC-116.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc việc từ CRM",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-134",
+   "YC-132",
+   "YC-133",
+   "YC-131",
+   "YC-130",
+   "YC-87",
+   "YC-88",
+   "YC-89",
+   "YC-90",
+   "YC-91",
+   "YC-98",
+   "YC-105",
+   "YC-117",
+   "YC-118",
+   "YC-119",
+   "YC-120",
+   "YC-121",
+   "YC-126",
+   "YC-127",
+   "YC-128",
+   "YC-129",
+   "YC-135",
+   "YC-136"
+  ]
+ },
+ {
+  "phien": "Cloud 30/12, đội làm việc, lượt 3",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
+  "nhom": "golive",
+  "id": "qt-3012-dieu-phoi-gop",
+  "luc": "2026-12-30T14:12",
+  "tt": "cho_ban",
+  "hoi": "Kiểm tra có gì mới đẩy lên không; phiên này phải điều phối gộp.",
+  "ket_qua": "Đã soát các nhánh chưa gộp. Main đang ở bản 7.2, GitHub kiểm đạt. Chưa gộp thêm gì để 7.2 lên trước. Bản 7.3 đã kiểm đạt, chờ chủ dự án đồng ý phần quyền.",
+  "loai_vd": "quyen",
+  "van_de": "Bản 7.3 thêm 4 quyền, 2 vai trò và đổi khai báo dự án Vinalift. Máy chủ không tự lên bản có đổi khai báo, nên gộp trước là 7.2 bị kẹt theo.",
+  "giai_phap": "Đưa 7.2 lên trước. Chủ dự án đồng ý thì gộp 7.3, rồi lên bằng len.cmd kèm tệp khai báo trên máy Windows.",
+  "tien_trinh": [
+   {
+    "ten": "Soát nhánh, xếp thứ tự",
+    "luc": "2026-12-30T14:15"
+   },
+   {
+    "ten": "Đưa 7.2 lên Golive",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án đồng ý 7.3, gộp",
+    "luc": ""
+   }
+  ]
+ }
+]

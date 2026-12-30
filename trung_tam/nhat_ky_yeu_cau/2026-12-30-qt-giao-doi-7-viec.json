@@ -1,0 +1,35 @@
+[
+ {
+  "id": "qt-3012-giao-doi-7-viec",
+  "luc": "2026-12-30T06:27",
+  "phien": "Cloud 30/12, đội làm việc",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc, nút Giao cho đội",
+  "nguon_link": "",
+  "nhom": "cong_cu",
+  "tt": "vuong",
+  "hoi": "Giao cho đội bảy việc: YC-42, YC-44, YC-134, YC-132, YC-133, YC-131, YC-130.",
+  "ket_qua": "Chưa sửa mã. Không đọc được nội dung và ảnh nên chưa làm YC-130 tới YC-134. YC-42 đã có dòng ở nhánh viec/qt-gom-8h: câu chat cũ về khóa AI, không phải việc viết mã. YC-44 đang do phiên lc giữ, dòng lc-3012-cuu-don.",
+  "loai_vd": "quyen",
+  "van_de": "Gọi đường đọc yêu cầu theo cách dự án quy định thì CRM trả 403, chưa mở được từ nơi này, mã 261B837F. Có thể máy cloud của lịch này chưa được gắn khóa đọc, hoặc khóa đã đổi. Lệnh giao cũng chỉ có mã, không có nhóm việc.",
+  "giai_phap": "Chủ dự án tra mã 261B837F, gắn khóa đọc yêu cầu còn hạn vào môi trường cloud của lịch, rồi giao lại YC-130 tới YC-134. YC-44: chốt ai được gọi thay khi người chăm khách không trong ca.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc việc từ CRM",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-130",
+   "YC-131",
+   "YC-132",
+   "YC-133",
+   "YC-134"
+  ]
+ }
+]

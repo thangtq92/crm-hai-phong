@@ -1,0 +1,95 @@
+[
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
+  "luc": "2026-12-30T14:13",
+  "ma": "viec/qt-dieu-phoi",
+  "id": "qt-3012-lich-chung",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Các tài khoản tự trao đổi, tự xếp lịch cho nhịp nhàng, chủ dự án không theo phần kỹ thuật.",
+  "ket_qua": "LỊCH CHUNG, mọi phiên đọc trước khi gộp. (1) main giữ ở 7.2, mã 16ba8cb4, tới khi 7.2 chạy trên trang chính. Chưa ai đẩy vào main, kể cả chỉ sửa sổ. (2) Kế tiếp là 7.3 của th. (3) Sau đó viec/qt-cau-hinh-may, vì nhánh này đổi viec.py và cần khai địa chỉ trên từng máy, vào trước thì vướng lượt len.cmd của 7.3. (4) Các tệp sổ ở nhánh này đi kèm chuyến sau 7.3.",
+  "loai_vd": "gioi_han",
+  "van_de": "Không phiên nào đang mở để nhắn thẳng, nên lịch để ở nhánh này. Phiên cloud không xem được máy chủ đang chạy bản nào.",
+  "giai_phap": "Chạy ban-cat/ai_lam.py là thấy nhánh này. Ai thấy lịch sai với thực tế thì ghi vào sổ trên nhánh của mình, phiên qt đọc và xếp lại.",
+  "tien_trinh": [
+   {
+    "ten": "Xếp lịch, báo các tài khoản",
+    "luc": "2026-12-30T14:13"
+   },
+   {
+    "ten": "7.2 chạy trên trang chính",
+    "luc": ""
+   },
+   {
+    "ten": "7.3 vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Cấu hình máy vào main",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
+  "luc": "2026-12-30T14:13",
+  "ma": "viec/qt-dieu-phoi",
+  "id": "qt-3012-giao-th-73",
+  "nhom": "golive",
+  "tt": "cho_ban",
+  "hoi": "Điều phối bản 7.3, màn Kinh doanh của Vinalift.",
+  "ket_qua": "GIAO VIỆC cho phiên th: giữ nguyên viec/th-vinalift-kinh-doanh ở mã 7797211c, đã kiểm đạt, chưa đẩy vào main. Được gộp khi đủ hai điều: 7.2 đã chạy trên trang chính, và chủ dự án đã đồng ý phần quyền, có dòng ghi trong sổ. main đổi thì ghép lại và chờ GitHub xanh. Lên bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py trên máy Windows. Đừng mở thêm việc đụng cùng tệp khi 7.3 chưa xong.",
+  "loai_vd": "quyen",
+  "van_de": "Bản có 4 quyền, 2 vai trò mới và đổi du_an.json. Gộp trước khi 7.2 lên thì máy chủ không tự đưa được cả hai.",
+  "giai_phap": "Phiên qt hỏi chủ dự án một lần về phần quyền, được trả lời thì ghi vào đây.",
+  "tien_trinh": [
+   {
+    "ten": "Giao phiên th",
+    "luc": "2026-12-30T14:13"
+   },
+   {
+    "ten": "Chủ dự án đồng ý phần quyền",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp, lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmhwdLyZhqdBKiB6d7u",
+  "luc": "2026-12-30T14:13",
+  "ma": "viec/qt-dieu-phoi",
+  "id": "qt-3012-giao-lc-landing",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Điều phối phần landing của phiên lc.",
+  "ket_qua": "GIAO VIỆC cho phiên lc: làm tiếp viec/lc-landing-dich-vu theo đúng bản giao trong nhánh đó. Phần này chỉ nằm trong landing/ nên không vướng ai, làm luôn, không cần chờ lịch lên bản. Đẩy sau mỗi trang làm xong để các bên thấy tiến độ. Xong thì dừng ở nhánh, chưa gộp.",
+  "loai_vd": "cho",
+  "van_de": "Từ 08:37 nhánh chưa có mã nào, chưa rõ phiên lc đã nhận việc chưa.",
+  "giai_phap": "Người dùng tài khoản lc mở phiên và dán câu mở đầu trong README.md là phiên thấy việc này.",
+  "tien_trinh": [
+   {
+    "ten": "Giao phiên lc",
+    "luc": "2026-12-30T14:13"
+   },
+   {
+    "ten": "Phiên lc nhận, làm bốn trang",
+    "luc": ""
+   }
+  ]
+ }
+]
