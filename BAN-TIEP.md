@@ -1,8 +1,9 @@
-# 6.6: Phòng Lập Trình tự đọc luồng việc thật; Vuốt xuống để tải lại trên điện thoại; sửa thẻ báo trên iPhone và menu nhấp nháy; Roadmap dự án Dịch vụ; Giao việc cho đội rõ ba trạng thái; duyệt nhiều việc một lần; màn Kết nối và khóa; xử lý đơn hàng loạt; hướng dẫn phân quyền
+# 6.7: Lên đơn có gợi ý địa chỉ giao theo tên mới và cũ; Phòng Lập Trình đọc luồng việc thật; vuốt xuống để tải lại; Roadmap dự án Dịch vụ; duyệt nhiều việc một lần; màn Kết nối và khóa; xử lý đơn hàng loạt
 
-Cần hỏi: có, bản này gồm cả phần 6.4 và 6.5 chưa rõ đã lên hay chưa. Phần thêm ở 6.6 chỉ đọc kho mã công khai 5 phút một lần, không đổi giá, lương, quyền, không xóa dữ liệu. Phần thêm ở 6.5 không đổi giá, lương, quyền, không xóa dữ liệu; có thêm một bảng ghi đích từng quý. Phần 6.4: dự án lấy đơn từ POS Cake như MSmile nay hiện đủ nút xử lý nhiều đơn cho sale, trưởng nhóm và quản lý (quyền từng đơn không đổi, đơn của POS Cake vẫn bị khóa). Kèm hai chỗ sửa trong phần lõi chưa có mã duyệt YC: chặn ghi Đã thu tiền với đơn đang chờ sang POS Cake, và hàm tạo dữ liệu mẫu dự án Dịch vụ của bản 5.8. Màn Kết nối và khóa của bản 6.1 cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
+Cần hỏi: có, bản này gồm cả phần 6.4, 6.5 và 6.6 chưa rõ đã lên hay chưa. Phần thêm ở 6.7 chỉ là gợi ý khi gõ địa chỉ, không đổi giá, lương, quyền, dữ liệu. Phần thêm ở 6.6 chỉ đọc kho mã công khai 5 phút một lần, không đổi giá, lương, quyền, không xóa dữ liệu. Phần thêm ở 6.5 không đổi giá, lương, quyền, không xóa dữ liệu; có thêm một bảng ghi đích từng quý. Phần 6.4: dự án lấy đơn từ POS Cake như MSmile nay hiện đủ nút xử lý nhiều đơn cho sale, trưởng nhóm và quản lý (quyền từng đơn không đổi, đơn của POS Cake vẫn bị khóa). Kèm hai chỗ sửa trong phần lõi chưa có mã duyệt YC: chặn ghi Đã thu tiền với đơn đang chờ sang POS Cake, và hàm tạo dữ liệu mẫu dự án Dịch vụ của bản 5.8. Màn Kết nối và khóa của bản 6.1 cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
 
 **Cập nhật**
+- Lên đơn, sửa đơn, đổi hàng: gõ địa chỉ giao là có gợi ý phường, xã, tỉnh theo địa chỉ mới và cũ, không cần gõ dấu. Tên cũ có ghi nay là phường, xã nào. Hộp dưới ô tách riêng số nhà đường với phường xã tỉnh, thiếu số nhà thì báo. Không chọn gợi ý thì ô giữ nguyên chữ đã gõ.
 - Phòng Lập Trình và Phòng Claude tự đọc nhánh, lượt kiểm và Sổ yêu cầu trên GitHub 5 phút một lần, nên bảng Việc của từng agent có việc thật, không cần ai gửi báo cáo.
 - Điện thoại: ở đầu trang vuốt xuống rồi thả tay thì CRM lấy lại số của màn, menu và chuông, không chớp trắng. Có ở Trung tâm và mọi dự án. Đang gõ dở hay đang tích chọn thì không tải lại.
 - Kế hoạch của dự án Dịch vụ (Vinalift, EIA) có thẻ Roadmap: quý này và bốn quý sau, phần trăm đã xong, việc gấp, đích từng quý. Ba kiểu xem: Hành trình, Cột quý, Dải. Trên máy tính kéo thẻ sang quý khác thì đổi hạn.
@@ -50,6 +51,7 @@ Cần hỏi: có, bản này gồm cả phần 6.4 và 6.5 chưa rõ đã lên h
 - Sau khi xử lý hàng loạt, câu báo không nhắc lại các đơn đã bỏ qua ở bước xem trước.
 
 **Nguy cơ còn lại**
+- Gợi ý địa chỉ mới bấm thử ở form lên đơn, chưa bấm thử ở sửa đơn, đổi hàng và chưa gửi đơn sang POS Cake thật. Phường cũ bị chia cho nhiều phường mới thì CRM nêu hết, người lên đơn hỏi khách rồi chọn.
 - Việc chưa đẩy lên GitHub thì Phòng Lập Trình chưa biết. Việc chờ gộp, chờ duyệt dồn về Trưởng dự án; agent nào làm là suy từ bước và tên việc, trừ khi tên việc có thẻ mã agent.
 - Màn Kết nối và khóa mới thử với POS, Facebook, AI giả, chưa thử với khóa thật. Lần đầu nên bấm Thử từng khóa trước, rồi mới đổi.
 - Phần tự lấy tài liệu mới thử bằng tài liệu giả, vì máy viết mã không vào được Google. Đường lấy là đường của nút Tổng hợp yêu cầu đang chạy.
