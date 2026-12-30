@@ -208,4 +208,4 @@ def dung(d):
     dai = {t: sorted(((n, g, x) for n, g, x, _ in ds if x > HAM_DAI), key=lambda r: -r[2])[:6] for t, ds in d['ham'].items()}
     kiem = git.get('kiem') or {}
     return dict(man=d['man'], chung=d['chung'], thu_tu=d['thu_tu'], mang=mang(d), chay={k: v | {'kiem': kiem.get(k.split(' ', 2)[2], [])} for k, v in d['chay'].items()},
-                thua=sum(r['so'] for p in phep if p['k'] == 'ham_thua' for r in p['ds']) + len(d['thua']['css']), tep=d['tep'], day=d['day'], bang=d['bang'], duong=d['duong'], phep=phep, het=het, truoc=truoc, ham_dai={t: v for t, v in dai.items() if v})
+                thua=sum(r['so'] for p in phep if p['k'] == 'ham_thua' for r in p['ds']) + len(d['thua']['css']), tep=d['tep'], day=d['day'], bang=d['bang'], duong=d['duong'], phep=phep, het=het, truoc=truoc, chu=sorted(d['chu']), ham_dai={t: v for t, v in dai.items() if v})

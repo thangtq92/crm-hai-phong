@@ -80,5 +80,39 @@
    }
   ],
   "ma": "viec/qt-gom-8h"
+ },
+ {
+  "phien": "Cloud 30/12, tài khoản qt",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-goi-y-dia-chi",
+  "luc": "2026-12-30T10:23",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Địa chỉ giao: gợi ý khi gõ, tách số nhà đường và phường xã tỉnh, theo địa chỉ mới và cũ.",
+  "ket_qua": "Gõ là gợi ý phường, xã mới và cũ, có dòng tách số nhà với phường xã tỉnh. Chủ dự án đã đồng ý gộp, vào bản 6.7.",
+  "van_de": "Yêu cầu nói làm như hai ảnh, ảnh không tới phiên này.",
+  "loai_vd": "cho",
+  "giai_phap": "Đã gửi ảnh màn mới để chủ dự án so, chủ dự án đồng ý gộp.",
+  "duyet": [
+   "YC-104"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử xong",
+    "luc": "2026-12-30T10:23"
+   },
+   {
+    "ten": "Chủ dự án đồng ý",
+    "luc": "2026-12-30T11:47"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-goi-y-dia-chi"
  }
 ]

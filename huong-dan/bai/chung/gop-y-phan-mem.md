@@ -11,7 +11,7 @@ Góp ý trong nhóm chat hay trôi mất. Ghi ở đây thì có mã, có tình 
 
 ## Gửi một yêu cầu
 
-1. Mở [[Sổ yêu cầu]] ở menu trái, ngay dưới Trang của tôi. Trên điện thoại thì bấm [[Thêm]] ở thanh dưới.
+1. Mở [[Sổ yêu cầu]] ở menu trái, ngay dưới Trang của tôi. Trên điện thoại thì bấm [[Thêm]] ở thanh dưới để mở menu.
 2. Bấm [[Gửi yêu cầu]].
 3. Điền form rồi bấm [[Gửi yêu cầu]].
 

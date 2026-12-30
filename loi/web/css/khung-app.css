@@ -1,0 +1,48 @@
+/* Khung như ứng dụng (js/khung-app.js): nút Chat góc trên, ô tài khoản và nút thu gọn đứng yên cuối menu, menu trượt và thanh dưới trên điện thoại */
+
+/* ---------- Nút Chat góc trên bên phải, máy tính và điện thoại ---------- */
+.nut-chat { position: relative; order: 8; display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 40px; padding: 0 16px; border-radius: 11px; background: var(--chinh); color: var(--chinh-chu); font: 650 15px/1 var(--phong-so), system-ui, sans-serif; text-decoration: none; box-shadow: 0 3px 10px var(--chinh-mo-25); transition: transform var(--nhanh) var(--cong), background .15s; }
+.nut-chat .icon { width: 20px; height: 20px; } .nut-chat:hover { background: var(--lam-343); } .nut-chat:active { transform: scale(.96); } .nut-chat[aria-current] { background: var(--chinh-nhat); color: var(--chinh); box-shadow: none; }
+.nut-chat em { min-width: 22px; padding: 0 6px; border-radius: 99px; background: #fff; color: var(--chinh); font: 750 13px/22px var(--phong-so), sans-serif; text-align: center; } .nut-chat em:empty { display: none; } .nut-chat em.do { background: #d4372c; color: #fff; }
+.nut-ngan, .ben-man { display: none; }
+
+@media (min-width: 861px) {
+  /* Màn không có ô tìm khách vẫn giữ thanh trên, chỉ còn tên màn, nút Tải lại và Chat. Nút Chat nhờ vậy không đổi chỗ khi sang màn khác */
+  .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) { --cao-tren: 60px; } .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .tren { display: flex; } .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .tren :is(.tim, #them-khach) { display: none; }
+  .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .tren .ten-man { display: flex; align-items: center; min-width: 0; } .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .ten-man .hieu-dd { display: none; } .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .ten-man > span { font-size: 15px; font-weight: 600; color: var(--chu-mo); white-space: nowrap; }
+}
+
+/* ---------- Cuối menu: ô tài khoản và nút thu gọn luôn trong tầm mắt, danh sách màn cuộn phía sau ---------- */
+.ben { padding-bottom: 0; scroll-padding: 12px 0 84px; }
+.toi { display: flex; align-items: center; position: sticky; z-index: 2; bottom: 0; flex: none; gap: 4px; margin: auto -12px 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--ben-2); box-shadow: 0 -1px var(--ben-mo-14); }
+.toi #gon { display: grid; place-items: center; flex: none; width: 38px; height: 44px; padding: 0; color: var(--ben-chu); } .toi #gon:hover { background: var(--ben-mo-12); color: var(--ben-sang); }
+.gon .toi { flex-direction: column-reverse; } .gon .toi button { flex: none; } .gon .toi #gon { width: 40px; height: 38px; } .gon .toi #gon .icon { transform: scaleX(-1); }
+
+/* ---------- Điện thoại ---------- */
+@media (max-width: 860px) {
+  /* Thanh trên: nút mở menu bên trái, Chat và chuông bên phải */
+  .nut-ngan { display: inline-grid; flex: none; margin-left: -10px; } .tren .nut-ngan .icon { width: 24px; height: 24px; }
+  .tren .nut-chat { justify-content: center; width: 44px; min-height: 44px; padding: 0; border-radius: 12px; background: #ffffff24; color: #fff; box-shadow: none; } .tren .nut-chat .icon { width: 23px; height: 23px; } .tren .nut-chat > span { display: none; } .tren .nut-chat[aria-current] { background: #fff; color: var(--chinh-dam); }
+  .tren .nut-chat em { position: absolute; top: -3px; right: -4px; min-width: 19px; padding: 0 5px; background: #d4372c; color: #fff; font-size: 11.5px; line-height: 19px; box-shadow: 0 0 0 2px var(--chinh-dam); }
+  /* Cuộn xuống thì tên màn thay cho logo */
+  .tren .ten-man { position: relative; } .tren .ten-man > :is(.hieu-dd, span) { transition: opacity var(--nhanh), transform var(--vua) var(--cong); }
+  .tren .ten-man > span { position: absolute; inset: 0; display: block; align-content: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; opacity: 0; transform: translateY(10px); pointer-events: none; }
+  .da-cuon .tren .ten-man > span { opacity: 1; transform: none; } .da-cuon .tren .ten-man > .hieu-dd { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+
+  /* Menu bên trái như trên máy tính, trượt ra từ mép trái */
+  .khung > .ben:has(> .toi) { position: fixed; z-index: 30; inset: 0 auto 0 0; display: flex; width: min(320px, 86vw); height: auto; padding: env(safe-area-inset-top, 0px) 12px 0 calc(12px + var(--mep-trai)); overscroll-behavior: contain; touch-action: pan-y; transform: translateX(-102%); visibility: hidden; }
+  .khung.mo-ben > .ben:has(> .toi) { transform: none; visibility: visible; box-shadow: 12px 0 40px #00000059; }
+  .ben-man { position: fixed; z-index: 29; inset: 0; display: block; background: var(--lam-138-mo-45); opacity: 0; visibility: hidden; } .mo-ben .ben-man { opacity: 1; visibility: visible; }
+  html:not(.nhe) :is(.ben, .ben-man) { transition: transform .34s cubic-bezier(.32, .72, 0, 1), opacity .24s, visibility 0s .34s; } html:not(.nhe) .mo-ben :is(.ben, .ben-man) { transition-delay: 0s; }
+  .ben-keo { display: none; } .ben-dau { margin-right: 0; }
+  .ben a.muc { min-height: 46px; font-size: 16px; gap: 13px; border-radius: 12px; } .ben a.muc .icon { width: 21px; height: 21px; } .ben a.muc:active { background: var(--ben-mo-14); }
+  .ben h3 { font-size: 13px; } .ben h3 button { min-height: 40px; } .ben .ben-gap { width: 40px; height: 40px; min-height: 40px; } .ben h3 { margin: 8px 10px 0; } .ben-dau .o-du-an { min-height: 44px; } .ben-dau .o-du-an b { font-size: 16px; line-height: 20px; }
+  .toi { margin-left: calc(-12px - var(--mep-trai)); padding-left: calc(12px + var(--mep-trai)); padding-top: 10px; } .toi button { min-height: 52px; } .toi b { font-size: 16px; } .toi #gon { width: 48px; height: 48px; min-height: 48px; border-radius: 12px; background: var(--ben-mo-8); }
+
+  /* Thanh dưới: thẻ đang mở có nền bầu sau biểu tượng */
+  .duoi { box-shadow: none; } .duoi > * { gap: 3px; } .duoi [aria-current]::before { top: 5px; z-index: 0; width: 54px; height: 29px; border-radius: 15px; background: var(--chinh-nhat); } .duoi > :not(.cong-nhanh) > :is(.icon, span, em) { position: relative; z-index: 1; } .duoi > * > em { position: absolute !important; }
+  .duoi [aria-current] .icon { stroke-width: 2.3; }
+  /* Tên màn cỡ lớn ở đầu nội dung, bảng chọn bo tròn hơn */
+  .dau h1 { font-size: 24px; letter-spacing: -.01em; } .hop, .hop.nho, .hop.rong, .menu { border-radius: 24px 24px 0 0; } .menu button { min-height: 50px; border-radius: 12px; }
+}
+@media print { .nut-chat { display: none; } }

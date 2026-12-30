@@ -127,12 +127,14 @@
   });
 
   /* ---------- Ngăn kéo hồ sơ ---------- */
+  /* Tệp Word, Excel, PDF: loai hd là của một hợp đồng, nv là của cả hồ sơ */
+  const tepHS = (loai, id, ds, sua, them = {}) => oTep({ ds, sua, duong: A + '/tep', q: { loai, id }, ...them });
   const theHD = (h, sua) => html`<li class="${h.bo ? 'nh-bo' : ''}"><div><b>${h.loai}</b>${h.bo ? NS.nhan(['Đã bỏ', 'dung']) : h.con != null && h.con < 0 ? NS.nhan(['Hết hạn', 'dung']) : h.con != null && h.con <= 30 ? NS.nhan([`Còn ${h.con} ngày`, 'chu-y']) : ''}
-    <small>${fmt.ngay(h.tu)}${h.den ? ` tới ${fmt.ngay(h.den)}` : ', không thời hạn'}${h.so ? `, số ${h.so}` : ''}</small>${h.ghi_chu ? html`<small>${h.ghi_chu}</small>` : ''}</div>
+    <small>${fmt.ngay(h.tu)}${h.den ? ` tới ${fmt.ngay(h.den)}` : ', không thời hạn'}${h.so ? `, số ${h.so}` : ''}</small>${h.ghi_chu ? html`<small>${h.ghi_chu}</small>` : ''}${h.tep.length || sua && !h.bo ? tepHS('hd', h.id, h.tep, sua && !h.bo, { rong: '' }) : ''}</div>
     <span class="nhom-nut">${h.link ? html`<a class="nut be" href="${h.link}" target="_blank" rel="noopener noreferrer">Xem bản ký</a>` : ''}${sua && !h.bo ? html`<button type="button" class="nut-icon" data-hd-menu="${h.id}" aria-label="Thêm thao tác">${icon('menu')}</button>` : ''}</span></li>`;
   const theTS = (t, sua) => html`<li><div><b>${t.ten}</b>${t.tra ? NS.nhan(['Đã trả', 'dung']) : ''}<small>${t.ma ? t.ma + ', ' : ''}giao ${fmt.ngay(t.giao)}${t.tra ? `, trả ${fmt.ngay(t.tra)}` : ''}</small>${t.ghi_chu ? html`<small>${t.ghi_chu}</small>` : ''}</div>${sua && !t.tra ? html`<button type="button" class="nut be" data-tra="${t.id}">Ghi đã trả</button>` : ''}</li>`;
 
-  const TAB = { tin: 'Thông tin', hd: 'Hợp đồng', ts: 'Tài sản', viec: 'Việc cần làm' };
+  const TAB = { tin: 'Thông tin', hd: 'Hợp đồng', tep: 'Tài liệu', ts: 'Tài sản', viec: 'Việc cần làm' };
   const moHoSo = async (id, tab = 'tin', sau) => {
     let h, doiRoi = false;
     try { h = await api.get(A + '/mot', { id }); } catch (e) { return App.toast(e.message, 'loi'); }
@@ -146,6 +148,7 @@
         <h3>Cá nhân</h3>${dl([['Số điện thoại', goi(n.sdt)], ['Email', n.email ? html`<a href="mailto:${n.email}">${n.email}</a>` : chua('')], ['Ngày sinh', chua(fmt.ngay(n.ngay_sinh))], ['Giới tính', chua(Object.fromEntries(GIOI)[n.gioi])],
           ['Địa chỉ', chua(n.dia_chi), true], ['Người liên hệ khẩn', html`${n.khan_ten || n.khan_sdt ? html`${n.khan_ten} ${n.khan_sdt ? goi(n.khan_sdt) : ''}` : chua('')}`, true], n.ghi_chu && ['Ghi chú riêng của nhân sự', html`<span class="nh-dong">${n.ghi_chu}</span>`, true]])}`; },
       hd: () => { const con = h.hop_dong.some(i => !i.bo); return html`${h.nv.nghi_viec ? '' : html`<div class="nh-tren"><button type="button" class="nut ${con ? '' : 'chinh'}" data-them-hd>${icon('them')}${con ? 'Gia hạn, ký mới' : 'Thêm hợp đồng'}</button></div>`}${h.hop_dong.length ? html`<ul class="nh-ds">${h.hop_dong.map(i => theHD(i, true))}</ul>` : trong('Chưa có hợp đồng', 'Thêm vào để được nhắc trước khi hết hạn.')}`; },
+      tep: () => h.tep ? tepHS('nv', h.nv.id, h.tep, true, { rong: 'Chưa có tệp nào. Tải đơn xin việc, sơ yếu lý lịch, bằng cấp, quyết định lên đây.', goi: 'Chỉ Quản trị nhân sự và Chủ hệ thống thấy. Hợp đồng thì tải ở tab Hợp đồng để nhân viên cũng xem được' }) : html`<p class="mo">Tệp trong hồ sơ của bạn do Chủ hệ thống giữ.</p>`,
       ts: () => html`${h.nv.nghi_viec ? '' : html`<div class="nh-tren"><button type="button" class="nut" data-them-ts>${icon('them')}Giao thiết bị</button></div>`}${h.tai_san.length ? html`<ul class="nh-ds">${h.tai_san.map(t => theTS(t, true))}</ul>` : trong('Chưa giao thiết bị nào', 'Ghi laptop, điện thoại, thẻ... để khi nghỉ việc biết cần thu gì.')}`,
       viec: () => { const nhom = [['nghi', 'Khi nghỉ việc'], ['vao', 'Khi nhận người']].map(([k, t]) => [k, t, h.viec.filter(v => v.nhom === k)]).filter(i => i[2].length), k = h.nv.nghi_viec ? 'nghi' : 'vao';
         return html`${nhom.length ? nhom.map(([, t, ds]) => html`<h3>${t} <span class="mo so">${ds.filter(v => v.xong_luc).length}/${ds.length}</span></h3><ul class="nh-ds nh-viec">${ds.map(v => html`<li><label class="kiem"><input type="checkbox" data-xong="${v.id}" ${v.xong_luc ? 'checked' : ''}><span>${v.ten}${v.xong_luc ? html`<small>${[v.ai, fmt.ngayNgan(v.xong_luc)].filter(Boolean).join(', ')}</small>` : ''}</span></label>
@@ -153,7 +156,7 @@
           <div class="nh-them-viec" data-nhom="${k}"><input name="viec_moi" autocomplete="off" maxlength="150" placeholder="Thêm việc khác" aria-label="Việc mới"><button type="button" class="nut">Thêm</button></div>`; },
     };
     const hien = () => {
-      const n = h.nv, so = { hd: h.hop_dong.filter(i => !i.bo).length, ts: h.tai_san.filter(t => !t.tra).length, viec: h.viec.filter(v => !v.xong_luc && (v.nhom === 'nghi' || !n.nghi_viec)).length };
+      const n = h.nv, so = { tep: h.tep?.length, hd: h.hop_dong.filter(i => !i.bo).length, ts: h.tai_san.filter(t => !t.tra).length, viec: h.viec.filter(v => !v.xong_luc && (v.nhom === 'nghi' || !n.nghi_viec)).length };
       ve(khung, html`<div class="nh-dau">${chuDau(n.ten, 'lon', h.nguoi)}<div><h2>${n.ten}</h2><p class="mo">${[n.chuc_danh, h.nguoi.phong].filter(Boolean).join(', ') || n.ma}${NS.kiem(h.nguoi)}</p>${nhanNV(n, h.nay)}</div>
         <div class="nhom-nut"><button type="button" class="nut" data-sua>${icon('sua')}Sửa</button><button type="button" class="nut-icon" data-khac aria-label="Thêm thao tác">${icon('menu')}</button></div></div>
         ${h.nhac_hd ? html`<div class="nhac vang nh-nhac"><span>Hợp đồng ${conChu(h.nhac_hd.con)} (${fmt.ngay(h.nhac_hd.het)})</span><button type="button" class="nut be" data-them-hd>Ký hợp đồng mới</button></div>` : ''}
@@ -165,7 +168,7 @@
     const ctx = cu => ({ cu, loaiHD: h.loai_hd, nay: h.nay, vao: h.nv.ngay_vao });
     const cuoi = () => h.hop_dong.filter(i => !i.bo).sort((a, b) => (b.den || '9999').localeCompare(a.den || '9999'))[0];
     const viec = { hd: () => hopHD(h.nv, ctx(cuoi()), () => tai('hd')), chinh: () => hopChinh(h.nv, h.nhac_tv.het, h.nay, tai) };
-    on(d, 'click', '[data-tab]', b => { tab = b.dataset.tab; hien(); });
+    on(d, 'click', '[data-tab]', b => { tab = b.dataset.tab; hien(); }); d.addEventListener('doi-tep', () => tai());
     on(d, 'click', '[data-sua]', () => hopHoSo(h.nv, h.tai_khoan, tai));
     on(d, 'click', '[data-tk]', moTK); on(d, 'click', '[data-chinh]', viec.chinh); on(d, 'click', '[data-them-hd]', viec.hd);
     on(d, 'click', '[data-them-ts]', () => hopTS(h.nv, h.nay, tai));

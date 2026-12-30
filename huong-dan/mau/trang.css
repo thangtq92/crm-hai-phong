@@ -40,6 +40,8 @@ h1,h2,h3{color:var(--navy);line-height:1.25;text-wrap:balance;margin:0}
 .nhanh>summary:hover,.ben a:hover{background:#eaf1fb}.ben [aria-current],.ben [aria-current] i{background:#dbe9fd;color:var(--navy);font-weight:620}
 /* Số mục 1.2.1: chữ dài xuống dòng vẫn thẳng dưới chữ, bài từ 10 mục trở lên thì chừa sẵn chỗ hai chữ số */
 .ben .phan{margin:2px 0 6px 14px}.ben .phan a{padding:4px 8px;font-size:14px;color:var(--nhe)}.ben .phan i{min-width:0}.ben .phan.hai-so i{min-width:6.2ch}
+/* Mục đang đọc: đậm hơn hẳn màu lúc rê chuột, kẻo tưởng chỗ đang trỏ là chỗ đang đọc */
+.ben .phan [aria-current],.ben .phan [aria-current] i{background:var(--xanh);color:#fff;font-weight:inherit}
 .so-muc{flex:none;font-style:normal;color:var(--xanh);font-variant-numeric:tabular-nums}article h2{display:flex;gap:.45em}article h2 span{min-width:0}
 main{min-width:0}.bai main{padding-bottom:40px}.bai main>:not(article),article>:not(.hinh){max-width:780px}.bai main>.tiep{max-width:none}
 .duong{margin:0;font-size:14px;color:var(--nhe)}

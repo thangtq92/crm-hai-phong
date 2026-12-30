@@ -6,7 +6,7 @@ import sys
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(GOC, 'ban-cat'))
-from kiem_truoc import KHOA  # noqa: E402  một khuôn cho cả lúc sắp đẩy lẫn lúc quét
+from khuon_lo import KHOA  # noqa: E402  một khuôn cho cả lúc sắp đẩy lẫn lúc quét
 
 GIA = {'loi/kiem/chat.py', 'loi/kiem/chat_gia.py'}  # khóa bịa trong bài kiểm chat, ngắn hơn khóa thật
 TEP_CAM = ('bi-mat', '.pem', '.p12', '.pfx', 'id_rsa', 'id_ed25519', '.env', '.xlsx', '.xls', '.db', '.sqlite')

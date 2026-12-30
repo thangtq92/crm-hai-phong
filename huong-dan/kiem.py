@@ -87,7 +87,7 @@ def main():
         loai = {}
         for x in sorted(os.listdir(os.path.join(GOC, 'du_an'))):
             if x != '_mau' and os.path.isfile(os.path.join(GOC, 'du_an', x, 'du_an.json')):
-                loai[x] = [k for k, v in bang_quyen.LOAI.items() if bang_quyen.doc(GOC, x) == bang_quyen.doc(GOC, v)]
+                loai[x] = [k for k, v in bang_quyen.LOAI.items() if bang_quyen.doc_chung(GOC, x) == bang_quyen.doc(GOC, v)]
         dat('dự án nào cũng khớp đúng một bảng quyền trong tài liệu', loai and all(len(v) == 1 for v in loai.values()), str(loai))
         with open(os.path.join(ck, 'quyen-tung-loai-du-an.html'), encoding='utf-8') as f:
             s = f.read()

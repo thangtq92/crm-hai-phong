@@ -103,18 +103,6 @@ const mangYeu = () => { const c = navigator.connection; return !!c && (c.saveDat
 const nutTaiLai = () => html`<button type="button" class="nut nut-tai-lai" data-tai-lai title="Tải lại bản mới nhất" aria-label="Tải lại bản mới nhất">${icon('lap')}<span>Tải lại bản mới nhất</span></button>`;
 const MUC_TAI_LAI = { ten: 'Tải lại bản mới nhất', icon: 'lap', lam: () => App.taiLai() };
 
-/* Tấm "Thêm" trên điện thoại, dùng chung cho mọi dự án và Trung tâm. Hàng trên là màn người này hay mở mà thanh dưới chưa có, dưới là từng nhóm, mở một nhóm thì nhóm kia gập lại.
-   nhom = [[tên nhóm, [{ ten, icon, duong, roi }]]], roi: sang khu khác. duoi = các màn đã có ở thanh dưới */
-const tamMan = ({ logo, ten, nhom, duoi, cuoi = '' }) => {
-  const dem = demMan(), het = nhom.flatMap(n => n[1]), o_ = location.hash.split('?')[0] || '#' + App.hien, dang = m => m.duong === o_, o = m => html`<a href="${m.duong}" ${m.roi ? html`data-roi` : ''} ${dang(m) ? html`aria-current="page"` : ''}><i>${icon(m.icon)}</i><span>${m.ten}</span></a>`;
-  const hay = het.filter(m => dem[m.duong] > 1 && !duoi.includes(m.duong.slice(1))).sort((a, b) => dem[b.duong] - dem[a.duong]).slice(0, 4), mo = Math.max(0, nhom.findIndex(n => n[1].some(dang)));
-  const d = App.modal({ tieuDe: 'Tất cả màn hình', than: html`<div class="tam-hieu"><img src="${logo}" alt="Hải Phong Global"><b>${ten}</b></div>
-    ${hay.length ? html`<h3 class="tam-ten">Hay dùng</h3><div class="tam-man">${hay.map(o)}</div>` : ''}
-    <div class="tam-nhom">${nhom.map(([t, ds], i) => ds.length === 1 && ds[0].roi ? html`<a class="tam-dong" href="${ds[0].duong}" data-roi><b>${ds[0].ten}</b>${icon('phai')}</a>` : html`<details name="tam-nhom" ${i === mo ? html`open` : ''}><summary><b>${t}</b><small>${ds.map(m => m.ten).join(' · ')}</small>${icon('xuong')}</summary><div class="tam-man">${ds.map(o)}</div></details>`)}</div>${cuoi}` });
-  on(d, 'click', '[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); }); on(d, 'click', 'a:not([data-roi])', () => d.dong());
-  $$('details', d).forEach(x => x.addEventListener('toggle', () => { if (x.open) $$('details[open]', d).forEach(y => { if (y !== x) y.open = false; }); })); /* máy cũ chưa hiểu details cùng tên */
-  return d;
-};
 /* Nhóm trên menu bên trái gập lại được, máy nhớ lựa chọn. Dùng chung cho mọi dự án và Trung tâm. san: các nhóm gập sẵn khi người đó chưa chọn gì.
    Nhóm đang gập vẫn hiện màn đang mở, và có chấm đỏ khi bên trong có việc chờ */
 const MenuGap = {
@@ -128,10 +116,6 @@ const MenuGap = {
     on(goc, 'click', '[data-gap-het]', () => { const ds = cac(), het = ds.every(b => this.dong.has(b.dataset.nhom)); this.dong = new Set(het ? [] : ds.map(b => b.dataset.nhom)); ds.forEach(nhan); luu(); });
   },
 };
-const demMan = () => { try { return JSON.parse(nho.lay('hay-mo')) || {}; } catch { return {}; } };
-/* Mỗi lần mở một màn. Lâu dần giảm nửa để màn mới hay dùng còn lên được */
-const ghiMan = k => { const d = demMan(); d['#' + k] = (d['#' + k] || 0) + 1; if (d['#' + k] > 60) for (const i in d) d[i] = Math.floor(d[i] / 2); nho.dat('hay-mo', JSON.stringify(d)); };
-
 const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wifi hoặc 4G rồi thử lại' : 'Chưa kết nối được. Kiểm tra wifi hoặc 4G rồi thử lại';
 /* Đường đọc số mà máy chủ đã từ chối: các vòng tự hỏi lại dừng luôn, không gọi mãi. Từ chối vì vai trò thì đổi tham số cũng vậy nên nhớ cả đường;
    từ chối vì đúng khách, đơn đó không phải của mình thì chỉ nhớ đúng địa chỉ đã gọi. Đổi màn, bấm Thử lại hay vừa lưu gì đó thì quên hết và được hỏi lại */
@@ -172,7 +156,7 @@ const api = {
       .then(d => { _lan.delete(o); return d; }, e => { if (e.mang || e.ma >= 502) { _lan.set(o, lan); if (_lan.size > 20) _lan.delete(_lan.keys().next().value); } else _lan.delete(o); throw e; }).finally(() => { _kho.clear(); camLai.quen(); });
   },
   tep: (path, blob) => api._goi(path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: blob }),
-  upload: (path, file) => api._goi(path + '?ten=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: file }),
+  upload: (path, file, q = '', cho = 0) => api._goi(path + '?' + (q ? q + '&' : '') + 'ten=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: file, ...(cho ? { signal: AbortSignal.timeout(cho) } : {}) }).finally(() => _kho.clear()),
 };
 
 const dienThoai = () => matchMedia('(max-width: 860px)').matches, camUng = () => matchMedia('(pointer: coarse)').matches;
@@ -251,7 +235,7 @@ let _soMuc = Date.now(), _muc = 0, _lop = false, _urlLop = '', _tuLui = null, _n
 const danhMuc = () => { if (history.state?.i == null) _suaLS({ ...history.state, i: ++_soMuc }, ''); _muc = history.state.i; };
 const lopHop = () => {
   if (_roi || _tuLui) return;
-  const mo = !!$('dialog[open]') || !!App.dangLon?.();
+  const mo = !!$('dialog[open]') || !!App.dangLon?.() || !!App.nganMo?.();
   if (mo && !history.state?.hop && (dienThoai() || camUng())) { _dayLS({ i: _muc, hop: 1 }, ''); _lop = true; _urlLop = location.href; }
   else if (!mo && history.state?.hop) {
     const t = _tuLui = {}; history.back();
@@ -277,7 +261,7 @@ addEventListener('popstate', () => {
   if (!tuLop || history.state?.i == null) return;
   /* Hộp có đổi đường dẫn lúc đang mở thì chỗ vừa về lấy đường dẫn mới, không vẽ lại màn */
   if (location.href !== _urlLop) { _nuotHash = location.hash !== new URL(_urlLop).hash; _suaLS(history.state, '', _urlLop); }
-  if (!t) { const d = $$('dialog[open]').at(-1); if (d && !d.contains($('.dang-phong'))) d.thuDong ? d.thuDong() : d.close(); else App.thuNho?.(); }
+  if (!t) { const d = $$('dialog[open]').at(-1); if (d && !d.contains($('.dang-phong'))) d.thuDong ? d.thuDong() : d.close(); else if (App.nganMo?.()) App.ngan(false); else App.thuNho?.(); }
   lopHop();
   if (t?.sau) diHash(t.sau);
 });
@@ -344,7 +328,6 @@ const App = {
   /* Vẽ một màn, không nháy: màn cũ đứng yên tới khi màn mới sẵn sàng rồi mới thay một lần. Đã xem rồi thì hiện ngay số lần trước,
      hỏi lại máy chủ ngầm, có khác mới vẽ lại và chỉ khi người dùng chưa động vào màn. */
   async veMan(k, q, { conDung, giuCuon = false }) {
-    if (k !== App.hien) ghiMan(k);
     const el = $('#trang'), y = scrollY, cuonVe = App.cuonVe || 0, dung = giuCuon ? null : new Set(), ht = document.documentElement;
     App.cuonVe = 0;
     const lam = async () => {

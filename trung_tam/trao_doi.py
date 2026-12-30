@@ -208,7 +208,7 @@ def xep_tin(ds, uid=0):
             viec[r[0]].setdefault('phoi', []).append(r[1])
         for r in d.execute(f"SELECT w.tin_id,MAX(v.han) FROM tc_viec w JOIN giao_viec v ON v.id=w.viec_id AND v.bo=0 WHERE w.tin_id IN({dau_hoi(viec)}) GROUP BY 1", list(viec)):
             viec[r[0]]['han_phieu'] = r[1]
-    trich, link = _trich(d, uid, {r['trich_id'] for r in ds if r['trich_id']}), xem_link.cua_tin(ds)
+    trich, link = _trich(d, uid, {r['trich_id'] for r in ds if r['trich_id']}), xem_link.cua_tin(ds, uid)
     kq = []
     for r in ds:
         i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt', 'khan') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}

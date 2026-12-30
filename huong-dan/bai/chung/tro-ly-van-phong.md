@@ -69,7 +69,7 @@ bai | Bài tìm được | Bấm để mở đúng phần cần đọc, ở th�
 gui | [[Chưa đúng ý bạn? Hỏi quản lý]] | Gửi câu hỏi cho người phụ trách bạn trong Chat nội bộ.
 :::
 
-Trợ lý chỉ tìm trong tài liệu hướng dẫn, không tự nghĩ ra câu trả lời. Không có bài nào sát thì Trợ lý nói rõ, và cho bạn gửi câu hỏi tới quản lý. Tên người nhận luôn hiện trước khi gửi. Đừng ghi tên hay số điện thoại khách vào câu hỏi.
+Trợ lý chỉ tìm trong các bài hướng dẫn bạn đọc được, không tự nghĩ ra câu trả lời. Không có bài nào sát thì Trợ lý nói rõ, và cho bạn gửi câu hỏi tới quản lý. Tên người nhận luôn hiện trước khi gửi. Đừng ghi tên hay số điện thoại khách vào câu hỏi.
 
 ## Bật tắt Trợ lý
 

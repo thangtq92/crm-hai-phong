@@ -46,3 +46,8 @@ html:not(.nhe) .ve-dan :is(.sd-thanh, .sd-vach) u { transform-origin: 0 50%; ani
   .sd-gon.bang.the { display: flex; flex-direction: column; } .sd-gon .phan-trang { padding: 0 2px 8px; gap: 4px; flex-wrap: nowrap; white-space: nowrap; } .sd-gon .phan-trang > .nut-lon.hang { flex: none; justify-content: center; width: 36px; height: 44px; margin: 0; padding: 0; font-size: 0; } .sd-gon > .nut-lon.hang { order: 9; margin: 0 auto; min-height: 44px; } .sd-gon .sd-ten { min-height: 44px; margin-block: -8px; }
   .nk .phan-trang { padding: 6px 14px; } .nk ol { padding: 2px 14px; } .nk-ngay { padding: 7px 14px; } .nk li { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 1px 12px; padding: 10px 0; } .nk li::before { left: 16px !important; top: 48px !important; height: calc(100% - 52px) !important; } .nk .o-icon { grid-area: 1 / 1 / 3; align-self: start; } .nk-viec { grid-area: 1 / 2; } .nk time { grid-area: 1 / 3; font-size: 14px; } .nk-ai { grid-area: 2 / 2 / 3 / 4; font-size: 14px; } .nk-ai .dd { display: none; } .nk p { grid-area: 3 / 2 / 4 / 4; font-size: 14px; } .nk p:empty { display: none; } .nk-da { grid-area: 4 / 2 / 5 / 4; justify-content: flex-start; margin-top: 3px; } .nk-da:empty { display: none; }
 }
+/* Màn Nhật ký, cùng gói Hệ thống */
+.trang-nhat-ky .thanh-ky > :is(input, select) { width: auto; } .trang-nhat-ky .thanh-ky > input { min-width: 210px; }
+@media (max-width: 860px) {
+  .trang-nhat-ky .bang.the td.dau-the { order: -2; padding-right: 130px !important; } .trang-nhat-ky .bang.the td.ca-dong { order: -1; } .trang-nhat-ky .bang.the td.goc-the { font-size: 13px; }
+}

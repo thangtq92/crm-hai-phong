@@ -29,9 +29,9 @@ with May(8727) as m:
     m.kt('dấu nháy lẻ trong câu ngắn không bị che nhầm', so_loi.che("Can't find variable: tenKy") == "Can't find variable: tenKy")
     JS = r"""const s = require('fs').readFileSync(0, 'utf8'), che = eval(s.match(/const che = (.*);\n/)[1]);
 console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat(600) + "'"), che("Can't find variable: tenKy"), che('')]));"""
-    with open(os.path.join(GOC, 'loi', 'web', 'js', 'bao-loi.js'), encoding='utf-8') as f:
-        r = subprocess.run(['node', '-e', JS], input=f.read(), capture_output=True, text=True, encoding='utf-8', timeout=60)
-    m.kt('trình duyệt cũng che chữ quá dài trước khi gửi', r.returncode == 0 and json.loads(r.stdout) == ['Unexpected token, ‹…›', "Can't find variable: tenKy", ''], r.stdout + r.stderr[-300:])
+    with open(os.path.join(GOC, 'loi', 'web', 'js', 'bao-loi.js'), 'rb') as f:  # gửi byte: gửi chữ thì Windows đổi xuống dòng, không còn là đúng tệp đang chạy
+        r = subprocess.run(['node', '-e', JS], input=f.read(), capture_output=True, timeout=60)
+    m.kt('trình duyệt cũng che chữ quá dài trước khi gửi', r.returncode == 0 and json.loads(r.stdout) == ['Unexpected token, ‹…›', "Can't find variable: tenKy", ''], (r.stdout + r.stderr[-300:]).decode('utf-8', 'replace'))
     man = {}
     for ten in os.listdir(os.path.join(GOC, 'trung_tam', 'web', 'js')):
         with open(os.path.join(GOC, 'trung_tam', 'web', 'js', ten), encoding='utf-8') as f:

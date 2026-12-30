@@ -1,0 +1,37 @@
+[
+ {
+  "phien": "Cloud 30/12, dự án HPG: gộp phần còn sót",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Dự án HPG - CTY",
+  "nguon_link": "https://claude.ai/code/session_01XARyJrH1a3f16AfCzjD1oV",
+  "nhom": "golive",
+  "id": "hpg-3012-gop-con-sot",
+  "luc": "2026-12-30T14:11",
+  "tt": "cho_ban",
+  "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
+  "ket_qua": "7.2 đang chạy trên trang chính. 7.3 đã vào main, GitHub đạt hết. Chạy thử trên Windows hỏng một bài do máy thiếu dbstat, đã sửa trung_tam/ct_db.py và thêm phép kiểm. NHẮN luồng th: phiên này giữ lượt lên 7.3.",
+  "loai_vd": "cho",
+  "van_de": "Lên bản có đổi khai báo phải qua bộ kiểm trên Windows, bộ này hỏng ở nhiều bài vì bài viết cho Linux hoặc thiếu tệp trong gói thử, không phải lỗi phần mềm.",
+  "giai_phap": "Sửa từng bài cho chạy được trên cả hai máy, không bỏ hay nới phép nào. Đạt hết, có lời duyệt của chủ dự án thì lên.",
+  "tien_trinh": [
+   {
+    "ten": "Soát nhánh, xếp thứ tự",
+    "luc": "2026-12-30T14:16"
+   },
+   {
+    "ten": "Chủ dự án đồng ý quyền của 7.3",
+    "luc": "2026-12-30T14:16"
+   },
+   {
+    "ten": "Bản 7.2 lên Golive",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp 7.3, lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "claude/project-thread-knzmc8"
+ }
+]

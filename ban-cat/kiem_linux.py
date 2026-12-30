@@ -92,7 +92,7 @@ def danh_sach():
     for f in sorted(glob.glob(os.path.join(H, 'du_an', '*', 'kiem', 'kiem_*.py'))):  # bài riêng của từng dự án, cả thảy chừng 30 giây. Không qua máy Windows thì chỉ chỗ này chạy chúng
         ma, ten = os.path.relpath(f, H).replace(os.sep, '/').split('/')[1], os.path.basename(f)[:-3]
         if ten != 'kiem_luoi':
-            ds[f'loi-{ma}'].append((f'{ten} ({ma})', os.path.relpath(f, H), [], {}))
+            ds.get(f'loi-{ma}', ds['loi-an-cung']).append((f'{ten} ({ma})', os.path.relpath(f, H), [], {}))
     return {f'{k}-{i}': m for k, v in ds.items() for i, m in enumerate(chia(v), 1)}
 
 

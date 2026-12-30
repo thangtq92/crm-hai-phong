@@ -34,5 +34,78 @@
    "vượt trội",
    "tuyệt đối"
   ]
- }
+ },
+ "quyen": [
+  [
+   "Kinh doanh",
+   [
+    [
+     "kinh-doanh",
+     "Kinh doanh, khách 360",
+     "Bàn giao từ marketing, cơ hội, hồ sơ khách. Không quản lý thì chỉ thấy khách của mình"
+    ],
+    [
+     "kd_ql",
+     "Quản lý kinh doanh",
+     "Thấy và chia mọi khách, cơ hội, phiếu bàn giao"
+    ],
+    [
+     "kd_tien",
+     "Xem giá trị, báo giá",
+     "Tắt thì màn Kinh doanh không có số tiền nào"
+    ],
+    [
+     "kd_duyet",
+     "Duyệt báo giá",
+     "Không tự duyệt báo giá mình lập"
+    ]
+   ]
+  ]
+ ],
+ "vai_tro": {
+  "kinh_doanh": {
+   "ten": "Nhân viên kinh doanh",
+   "mo_ta": "Nhận khách từ marketing, theo cơ hội của mình",
+   "quyen": [
+    "dashboard",
+    "kinh-doanh",
+    "kd_tien",
+    "ghi"
+   ]
+  },
+  "truong_kd": {
+   "ten": "Trưởng phòng kinh doanh",
+   "mo_ta": "Chia khách, duyệt báo giá, xem phân tích",
+   "quyen": [
+    "dashboard",
+    "kinh-doanh",
+    "kd_ql",
+    "kd_tien",
+    "kd_duyet",
+    "ghi"
+   ]
+  }
+ },
+ "api": [
+  "api_kinh_doanh"
+ ],
+ "js": [
+  "kd-chung.js",
+  "kinh-doanh.js",
+  "kd-co-hoi.js",
+  "kd-khach.js",
+  "kd-phan-tich.js"
+ ],
+ "js_sau": {
+  "kinh-doanh": [
+   "kd-chung.js",
+   "kinh-doanh.js",
+   "kd-co-hoi.js",
+   "kd-khach.js",
+   "kd-phan-tich.js"
+  ]
+ },
+ "css": [
+  "kinh-doanh.css"
+ ]
 }

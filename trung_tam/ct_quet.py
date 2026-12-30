@@ -83,7 +83,7 @@ def doc_py(chu):
         elif isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) <= 40:
             nhac |= set(re.findall(r'[a-z_]\w{2,}', n.value))  # tệp được gọi bằng tên: nạp theo danh sách, chạy riêng
         if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) > 8:
-            tao |= {t.lower() for t in _TAO.findall(n.value)}
+            tao |= {t.lower() for t in _TAO.findall(n.value) if t.lower() != 'if'}
             for b, cach in tim_bang(n.value):
                 bang.setdefault(b, set()).add(cach)
     for n in ast.walk(cay):

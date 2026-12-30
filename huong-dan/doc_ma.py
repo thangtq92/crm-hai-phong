@@ -51,6 +51,34 @@ def gia_tri(goc, chu):
     return f'{v:,}'.replace(',', '.') if isinstance(v, int) else str(v)
 
 
+HAI_LOAI = {'cai-dat.js', 'media.js', 'trao-doi.js'}  # màn của lõi mà dự án bán hàng và dự án dịch vụ cùng dùng
+
+
+@lru_cache(None)
+def quyen_man(goc):
+    """{mã màn: {nơi: [quyền]}}: ở nơi đó, có một trong các quyền này thì mở được màn (App.duocVao ở core.js). Danh sách trống: ai vào được cũng mở được.
+    Nơi: 'tt' Trung tâm (ai mở được do máy chủ quyết, tai_khoan.man_tt), 'bl' dự án bán hàng, 'dv' dự án dịch vụ, hoặc mã dự án có màn riêng."""
+    ra = {}
+    for mau in ('loi/web/js/*.js', 'trung_tam/web/js/*.js', 'du_an/*/web/**/*.js', 'du_an/*/*.js'):
+        for f in glob.glob(os.path.join(goc, mau), recursive=True):
+            with open(f, encoding='utf-8') as g:
+                chu = re.sub(r'/\*.*?\*/', '', g.read(), flags=re.S)
+            p, ten = os.path.relpath(f, goc).replace(os.sep, '/').split('/'), os.path.basename(f)
+            noi = ['tt'] if p[0] == 'trung_tam' else [p[1]] if p[0] == 'du_an' else ['bl', 'dv'] if ten in HAI_LOAI else ['dv'] if ten.startswith('dv-') else ['bl']
+            for m in re.finditer(r"App\.page\((?:'([\w-]+)'|(\w+)),\s*\{", chu):
+                k = m[1] or (re.search(rf"\b{m[2]}\s*=\s*'([\w-]+)'", chu) or [None, None])[1]
+                if not k:
+                    raise ValueError(f'{ten}: không đọc được mã màn')
+                khai = re.split(r'\brender\b', chu[m.end():m.end() + 900])[0]
+                q = re.search(r'\bquyen:\s*(\[[^\]]*\])?', khai)
+                if q and not q[1]:
+                    raise ValueError(f'{ten}: màn {k} khai quyen không phải danh sách viết thẳng')
+                ds = [] if re.search(r'\bchung:\s*true', khai) else ast.literal_eval(q[1]) if q else [k]
+                for n in noi:
+                    ra.setdefault(k, {})[n] = ds
+    return ra
+
+
 @lru_cache(None)
 def cac_man(goc):
     """{mã màn: tên hiện trên menu} của phần chung, Trung tâm và từng dự án."""

@@ -4,7 +4,7 @@ hoi: Dự án của tôi có những vai trò nào, mỗi vai thấy gì và là
 tom: Xác định dự án thuộc loại nào, chọn vai trò theo bảng của loại đó, rồi mở màn Phân quyền để xem bảng đang dùng thật của dự án.
 ai: quanly, giam_doc, truong_nhom
 man:
-tep: loi/crm/quyen.py, loi/crm/dv_quyen.py, du_an/msmile/du_an.json, du_an/an-cung/du_an.json, du_an/vinalift/du_an.json, loi/web/js/phan-quyen.js, loi/web/js/cai-dat.js
+tep: loi/crm/quyen.py, loi/crm/dv_quyen.py, du_an/msmile/du_an.json, du_an/an-cung/du_an.json, du_an/eia/du_an.json, loi/web/js/phan-quyen.js, loi/web/js/cai-dat.js
 tiep: ai-xem-duoc-gi, dung-chung-moi-du-an, tai-khoan-du-an
 ---
 Mỗi dự án có bộ vai trò riêng. Một người có thể là [[Trưởng nhóm]] ở dự án này và Marketing ở dự án khác, quyền không lẫn sang nhau.
