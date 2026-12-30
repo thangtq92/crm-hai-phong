@@ -64,7 +64,7 @@ def nghen(vai, yc, gl, vuong, cu):
     if not cu:
         ds += [('vang', f'{ten[m]} đang giữ {vai[m]["dang"]} việc cùng lúc', 'Tách luồng hoặc giãn việc, tối đa 3 việc một lúc', '#phong-claude') for m in ten if vai[m]['dang'] > DON]
         ds += [('vang', f"{ten[m]}: {r['ten']} chưa đổi bước hơn {LAU} phút", 'Hỏi lại xem kẹt gì, hoặc chia nhỏ việc', '#phong-claude') for m in ten for r in vai[m]['ds'] if r['loai'] == 'dang' and _phut(r['luc']) > LAU]
-    ds += [('', f'{yc["duyet"]} việc đã duyệt, chưa ai nhận', 'Giao cho đội bằng lệnh /doi-ky-thuat', P.O_DUYET + '&ngan=hang')] if yc['duyet'] else []
+    ds += [('', f'{yc["duyet"]} việc đã duyệt, chưa ai nhận', 'Bấm vào đây, chọn việc rồi bấm Giao cho đội', P.O_DUYET + '&ngan=hang')] if yc['duyet'] else []
     ds.sort(key=lambda r: ('do', 'vang', '').index(r[0]))
     return [{'muc': m, 'chu': c[:200], 'cach': g, 'dich': o} for m, c, g, o in ds[:5]]
 

@@ -1,8 +1,13 @@
-# 6.4: Đầu vào có ô chọn để duyệt nhiều việc một lần; hướng dẫn phân quyền từng loại dự án và phần dùng chung; Sổ yêu cầu và Đầu vào tự cập nhật, tự lấy tài liệu mỗi 10 phút; màn Kết nối và khóa; Đơn hàng thêm nút xử lý hàng loạt; hướng dẫn đánh số mục
+# 6.5: Vuốt xuống để tải lại trên điện thoại; sửa thẻ báo trên iPhone và menu nhấp nháy; Roadmap dự án Dịch vụ; Giao việc cho đội rõ ba trạng thái; duyệt nhiều việc một lần; màn Kết nối và khóa; xử lý đơn hàng loạt; hướng dẫn phân quyền
 
-Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đủ nút xử lý nhiều đơn cho sale, trưởng nhóm và quản lý (quyền từng đơn không đổi, đơn của POS Cake vẫn bị khóa). Kèm hai chỗ sửa trong phần lõi chưa có mã duyệt YC: chặn ghi Đã thu tiền với đơn đang chờ sang POS Cake, và hàm tạo dữ liệu mẫu dự án Dịch vụ của bản 5.8. Màn Kết nối và khóa của bản 6.1 cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
+Cần hỏi: có, bản này gồm cả phần 6.4 chưa lên. Phần thêm ở 6.5 không đổi giá, lương, quyền, không xóa dữ liệu; có thêm một bảng ghi đích từng quý. Phần 6.4: dự án lấy đơn từ POS Cake như MSmile nay hiện đủ nút xử lý nhiều đơn cho sale, trưởng nhóm và quản lý (quyền từng đơn không đổi, đơn của POS Cake vẫn bị khóa). Kèm hai chỗ sửa trong phần lõi chưa có mã duyệt YC: chặn ghi Đã thu tiền với đơn đang chờ sang POS Cake, và hàm tạo dữ liệu mẫu dự án Dịch vụ của bản 5.8. Màn Kết nối và khóa của bản 6.1 cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
 
 **Cập nhật**
+- Điện thoại: ở đầu trang vuốt xuống rồi thả tay thì CRM lấy lại số của màn, menu và chuông, không chớp trắng. Có ở Trung tâm và mọi dự án. Đang gõ dở hay đang tích chọn thì không tải lại.
+- Kế hoạch của dự án Dịch vụ (Vinalift, EIA) có thẻ Roadmap: quý này và bốn quý sau, phần trăm đã xong, việc gấp, đích từng quý. Ba kiểu xem: Hành trình, Cột quý, Dải. Trên máy tính kéo thẻ sang quý khác thì đổi hạn.
+- Hộp Giao cho đội có ba trạng thái riêng: đang mở phiên, chưa rõ, chưa giao được. Chưa rõ thì có nút Đã thấy phiên để ghi là đã giao, khỏi giao trùng.
+- Phòng Lập Trình: khối Việc vào đội tiếp theo tự đổi sau vài giây, có số việc ở từng chặng. Phòng 3D cuộn khuất thì ngừng vẽ. Gói màn Hệ thống nhẹ từ 89 KB còn 32 KB.
+- Thêm phép kiểm cho 15 đường ghi dữ liệu trước đây chỉ được thử lượt bị từ chối. Không đổi gì trên màn.
 - Thẻ Đầu vào, chặng Chờ bạn duyệt: mỗi việc có ô chọn ở đầu dòng, có Chọn cả trang, rồi bấm một nút để duyệt hết các việc đã chọn. Dấu chọn giữ nguyên khi sang trang và khi màn tự cập nhật, tối đa 100 việc mỗi lần. Yêu cầu do nhân viên gửi không có ô chọn, vẫn phải mở ra đọc.
 - Hướng dẫn thêm hai bài. Phân quyền theo từng loại dự án: mọi vai trò, mọi quyền của dự án bán hàng, bán hàng có quản lý quảng cáo và dịch vụ. Phần dùng chung cho mọi dự án: ai mở được màn quản trị nào, việc nào mở màn nào. Bảng quyền lấy thẳng từ phần mềm. Bản này không đổi quyền của ai.
 - Màn mới Kết nối và khóa, nhóm Hệ thống, chỉ Chủ hệ thống thấy: xem khóa POS Cake, Facebook, Claude, ChatGPT, Gemini của mọi dự án, cùng Google, hộp thư và khóa CRM cấp cho Claude. Thử, đổi, bỏ ngay tại chỗ, có từng bước lấy khóa. Khóa mới được thử trước, không dùng được thì khóa cũ vẫn chạy. Đổi và bỏ phải nhập lại mật khẩu, mọi Chủ nhận chuông.
@@ -23,6 +28,9 @@ Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đ�
 - Các việc đã làm xong từ trước trong Sổ yêu cầu chuyển sang Đã xong.
 
 **Đã sửa lỗi**
+- iPhone: thẻ báo nổi, ví dụ báo khách mới chưa có ai nhận, bị kéo cao hết màn và hai nút dài theo. Nay thẻ cao đúng bằng nội dung.
+- Cuộn chuột trên menu bên trái thì các mục không còn sáng tắt liên tục.
+- Giao việc cho đội xong mà CRM vẫn báo chưa rõ vì mã phiên đổi dạng.
 - Cài đặt của dự án: hàng mục ở màn hẹp hết chồng chữ lên nhau.
 - Bấm ô ngày ở Bảng công, ô Tắt giảm hay Tăng ngân sách ở Tăng, tắt, lên camp không còn bật nhầm menu tài khoản. Sửa luôn vài chỗ cùng kiểu chưa ai báo: biểu mẫu khóa ở Trợ lý chuyên môn, nút Thử lại ở kho POS, nút tìm ở Phân tích Ads.
 - Đổi, ngắt Google Drive, tạo khóa mở bản sao, khai hoặc bỏ hộp thư gửi đều phải nhập lại mật khẩu của mình. Trước đây ai ngồi vào máy Chủ đang mở là chuyển được cả bản sao dữ liệu sang Drive khác. Mỗi lần đổi nơi giữ bản sao, mọi Chủ hệ thống nhận được chuông.
@@ -46,4 +54,5 @@ Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đ�
 - Chưa rõ vì sao lần bấm Giao 30 việc không có trả lời. Bản này để CRM ghi lại nguyên nhân cho lần sau.
 - AI đã tự dừng từ trước bản này thì không còn dải báo. Nên xem ở Cài đặt AI còn bật không.
 - Đang đứng cuối trang Duyệt việc mà có việc mới ở đầu danh sách thì dòng đang xem có thể xê dịch.
-- Chưa thử trên Safari và điện thoại thật.
+- Chưa thử trên Safari và điện thoại thật, gồm cả phần vuốt để tải lại và thẻ báo nổi. Lên xong nên mở trên iPhone xem một lần.
+- Roadmap mới thử bằng số liệu giả. Việc chưa có hạn nằm ở cột riêng, đặt hạn thì mới vào quý.

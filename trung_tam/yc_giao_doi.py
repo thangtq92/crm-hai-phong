@@ -22,7 +22,9 @@ from .xem_tu_xa import con_han
 MAY = 'https://api.anthropic.com'
 _DIA_CHI = re.compile(re.escape(MAY) + r'(/v1/claude_code/routines/trig_[A-Za-z0-9]{6,64}/fire)')
 _KHOA = re.compile(r'sk-ant-[A-Za-z0-9_-]{10,400}')
-_PHIEN = re.compile(r'session_[A-Za-z0-9]{6,80}')
+_PHIEN = re.compile(r'(?:session|cse)_([A-Za-z0-9]{6,80})')  # Claude dùng cả hai đầu mã cho cùng một phiên, link luôn là session_
+CHUNG = 'https://claude.ai/code'  # phiên chắc chắn đã mở nhưng không biết mã: dẫn tới danh sách phiên
+MA_CHUA_RO = 424      # màn dựa vào mã này để hiện hộp vàng "chưa rõ", khác lỗi chắc chắn chưa giao
 CHO, LON = 45, 65536  # giây chờ mỗi chặng (mở phiên có lúc lâu hơn 20 giây; màn chờ 60 giây); số byte trả lời tối đa
 MOI_GIO = 30          # trần của Claude cho một lịch
 GIU = 300             # giây giữ chỗ việc chưa rõ đã giao được chưa
@@ -133,12 +135,15 @@ def _goi(d, chu):
     except (OSError, http.client.HTTPException):
         raise ChuaRo('Mạng đứt giữa chừng') from None
     try:
-        ma = str(json.loads(than).get('claude_code_session_id'))
+        kq = json.loads(than)
+        ma, link, dung = str(kq.get('claude_code_session_id')), str(kq.get('claude_code_session_url')), kq.get('type') == 'routine_fire'
     except (ValueError, AttributeError, RecursionError):
         raise ChuaRo('Câu trả lời của Claude không đọc được') from None
-    if not _PHIEN.fullmatch(ma):
-        raise ChuaRo('Claude trả lời mà không kèm mã phiên')
-    return 'https://claude.ai/code/' + ma  # tự ghép từ mã, không dùng link lạ
+    if m := _PHIEN.fullmatch(ma) or _PHIEN.fullmatch(link.removeprefix(CHUNG + '/')):
+        return f'{CHUNG}/session_{m[1]}'  # tự ghép từ mã, không dùng link lạ
+    if dung:  # Claude xác nhận đã chạy, chỉ là mã phiên đổi dạng: không được coi là chưa giao, kẻo giao lần hai
+        return CHUNG
+    raise ChuaRo('Claude trả lời mà không kèm mã phiên')
 
 
 # ---------- Giao ----------
@@ -149,7 +154,7 @@ def _giu_cho(ids):
         for i in [i for i, (het, _) in _giu.items() if het <= nay]:
             del _giu[i]
         if cau := next((_giu[i][1] for i in ids if i in _giu), ''):
-            raise Loi(cau, 409)
+            raise Loi(cau, 409 if cau == DANG else MA_CHUA_RO)
         _luot[:] = [t for t in _luot if t > nay - 3600]
         if len(_luot) >= MOI_GIO:
             raise Loi(f'Đã giao {MOI_GIO} lần trong một giờ, bằng trần của Claude. Chờ thêm rồi giao tiếp', 429)
@@ -190,7 +195,7 @@ def giao(uid, ids):
         with _khoa:
             _giu.update(dict.fromkeys(ids, (time.monotonic() + GIU, cau)))
         nhat_ky(uid, 'Sổ yêu cầu', f"Giao đội chưa rõ kết quả ({e}): {', '.join(map(Y.ma, ids))}")
-        raise Loi(cau, 409) from None
+        raise Loi(cau, MA_CHUA_RO) from None
     except BaseException:
         _tha(ids)
         raise
@@ -200,7 +205,20 @@ def giao(uid, ids):
     except sqlite3.Error:  # khóa ghi quá lâu: vẫn đưa link để người giao không mở thêm phiên
         with _khoa:
             _giu.update(dict.fromkeys(ids, (time.monotonic() + GIU, CHUA_GHI + phien)))
-        raise Loi(CHUA_GHI + phien, 409) from None
+        raise Loi(CHUA_GHI + phien, MA_CHUA_RO) from None
+    _tha(ids)
+    return {'so': len(ds), 'phien': phien}
+
+
+def da_giao(uid, ids):
+    """Người giao đã thấy phiên trên Claude: ghi là đã giao, không gọi Claude. -> {so, phien}."""
+    with _khoa:
+        cau = [_giu[i][1] for i in ids if i in _giu]
+    if DANG in cau:
+        raise Loi(DANG, 409)
+    phien = next((c.removeprefix(CHUA_GHI) for c in cau if c.startswith(CHUA_GHI)), CHUNG)
+    ds = _viec(ids)
+    _ghi_giao(uid, ids, ds, phien)
     _tha(ids)
     return {'so': len(ds), 'phien': phien}
 
@@ -231,11 +249,11 @@ def xem(x):
 
 @route('POST', '/tt/api/so-yeu-cau/giao-doi', vai=('chu',))
 def lam(x):
-    """{viec:'giao', ids} -> {so, phien}; {viec:'luu', dia_chi, khoa, mat_khau}, {viec:'bo', mat_khau} -> như GET."""
+    """{viec:'giao', ids} hoặc {viec:'da_giao', ids} -> {so, phien}, chưa rõ đã giao chưa thì lỗi 424; {viec:'luu', dia_chi, khoa, mat_khau}, {viec:'bo', mat_khau} -> như GET."""
     _quyen(x)
     b, viec = x.body, x.body.get('viec')
-    if viec == 'giao':
-        return giao(x.user['id'], Y.cac_ma(b.get('ids'), Y.MOI_LAN))
+    if viec in ('giao', 'da_giao'):
+        return (giao if viec == 'giao' else da_giao)(x.user['id'], Y.cac_ma(b.get('ids'), Y.MOI_LAN))
     if viec not in ('luu', 'bo'):
         raise Loi('Việc cần làm chưa đúng')
     dia_chi, khoa = (v.strip() if isinstance(v, str) else '' for v in (b.get('dia_chi'), b.get('khoa')))

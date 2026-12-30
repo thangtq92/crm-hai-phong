@@ -160,12 +160,12 @@
   "nguon_link": "",
   "id": "th-3012-thieu-anh",
   "nhom": "sua_loi",
-  "tt": "vuong",
+  "tt": "cho_len",
   "hoi": "Hai lỗi bấm vào mục thì nhảy sang mục khác, mô tả bằng ô khoanh đỏ trong ảnh.",
-  "ket_qua": "Chưa sửa. Yêu cầu không nói màn nào, phải xem ảnh.",
-  "loai_vd": "cho",
-  "van_de": "Ảnh không tới phiên này. Tài liệu yêu cầu nằm ở docs.google.com, mạng của phiên không cho vào.",
-  "giai_phap": "Gửi ảnh YC-124-1 và YC-125-1 vào phiên, hoặc cho phép docs.google.com.",
+  "ket_qua": "Phiên lc đã tìm ra và sửa ở bản 6.2, xem dòng lc-3012-menu-nham. Phiên này không sửa gì.",
+  "loai_vd": "loi",
+  "van_de": "Khung trang và các màn dùng trùng một tên nút nên bấm một chỗ chạy hai việc.",
+  "giai_phap": "Nút của khung có tên riêng, có phép kiểm chặn trùng tên.",
   "duyet": [
    "YC-124",
    "YC-125"
@@ -176,7 +176,11 @@
     "luc": "2026-12-30T05:57"
    },
    {
-    "ten": "Nhận ảnh rồi sửa",
+    "ten": "Phiên lc sửa xong",
+    "luc": "2026-12-30T06:05"
+   },
+   {
+    "ten": "Lên Golive",
     "luc": ""
    }
   ]

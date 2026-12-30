@@ -4,7 +4,7 @@ hoi: Phần nào của CRM dự án nào cũng có, ai dùng, và việc nào th
 tom: Một tài khoản dùng cho mọi dự án. Nhân sự, trao đổi, giao việc và thông báo nằm ở Trung tâm. Mỗi dự án có bộ màn theo loại của nó.
 ai: moi_nguoi, quanly, giam_doc, truong_nhom
 man:
-tep: trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/web/js/ns-luong.js, trung_tam/web/js/nhan-su.js, trung_tam/web/js/khoi-dong.js, loi/web/js/khoi-dong.js, loi/web/js/cham-nhanh.js, loi/web/js/chuong.js
+tep: trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/web/js/ns-luong.js, trung_tam/web/js/nhan-su.js, trung_tam/web/js/khoi-dong.js, loi/web/js/khoi-dong.js, loi/web/js/cham-nhanh.js, loi/web/js/keo-tai.js, loi/web/js/chuong.js
 tiep: quyen-tung-loai-du-an, tai-khoan-du-an, trang-cua-toi
 ---
 CRM có hai tầng. Trung tâm lo việc chung của cả công ty. Mỗi dự án lo khách, đơn hoặc hạng mục của riêng nó. Dữ liệu dự án này không hiện ở dự án kia.
@@ -22,6 +22,12 @@ CRM có hai tầng. Trung tâm lo việc chung của cả công ty. Mỗi dự �
 | Báo lỗi, xin thêm tính năng | Sổ yêu cầu | [Góp ý, báo lỗi](gop-y-phan-mem) |
 | Xem phiếu lương, hồ sơ | Phiếu lương, Hồ sơ của tôi | [Phiếu lương và hồ sơ](cong-luong-cua-toi) |
 | Hỏi cách làm | Nút Hướng dẫn cạnh tên màn | Mở đúng bài của màn đó |
+
+## Tải lại bằng cách vuốt xuống
+
+Trên điện thoại, ở đầu trang, đặt ngón tay lên nội dung rồi vuốt xuống. Vòng tròn đổi sang màu đậm thì thả tay. CRM lấy lại số của màn đang mở, số trên menu và chuông.
+
+Đang gõ dở, đang tích chọn dòng hoặc đang mở hộp thì vuốt không tải lại, để bạn không mất phần đang làm. Trong Chat nội bộ, bản đồ và cảnh 3D cũng vậy.
 
 ## Màn quản trị mở cho ai
 

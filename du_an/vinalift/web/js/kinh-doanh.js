@@ -74,11 +74,11 @@
     async render(el, q) {
       await Kd.nap();
       const tab = TAB.some(t => t[0] === q.tab) ? q.tab : 'luong', ghi = Kd.k().quyen.ghi;
-      const nut = tab === 'khach' && !q.id ? html`<button type="button" class="nut chinh" data-them-khach>${icon('them')}Thêm khách</button>` : tab === 'co-hoi' ? html`<button type="button" class="nut chinh" data-them-ch>${icon('them')}Thêm cơ hội</button>` : '';
+      const nut = tab === 'khach' && !q.id ? html`<button type="button" class="nut chinh" data-them-b2b>${icon('them')}Thêm khách</button>` : tab === 'co-hoi' ? html`<button type="button" class="nut chinh" data-them-ch>${icon('them')}Thêm cơ hội</button>` : '';
       ve(el, html`<div class="dau"><div><h1>Kinh doanh</h1></div><div class="nhom-nut">${ghi ? nut : ''}</div></div><nav class="tab gach" aria-label="Phần">${TAB.map(([m, t]) => html`<button type="button" data-tab="${m}" aria-pressed="${String(m === tab)}">${t}</button>`)}</nav><div data-tab-noi></div>`);
       on(el, 'click', '[data-tab]', b => { location.hash = '#kinh-doanh?tab=' + b.dataset.tab; });
       on(el, 'click', '[data-them-ch]', b => App.lam(b, () => App.suaCoHoi()));
-      on(el, 'click', '[data-them-khach]', () => App.themKhachB2b());
+      on(el, 'click', '[data-them-b2b]', () => App.themKhachB2b());
       const noi = $('[data-tab-noi]', el);
       await ({ luong: manLuong, giao: manGiao, 'co-hoi': manCoHoi, khach: App.manKhach360, 'phan-tich': App.manPhanTich })[tab](noi, q);
       if (q.ch) setTimeout(() => { history.replaceState(history.state, '', '#kinh-doanh?tab=' + tab); App.moCoHoi(+q.ch); });
