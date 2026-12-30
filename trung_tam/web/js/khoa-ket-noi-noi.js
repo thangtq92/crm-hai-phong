@@ -30,9 +30,9 @@ const kknNoi = (k, nay) => {
   /* chỗ hỏng lên đầu; mỗi dòng là một đường nối: khóa, dây xanh liền hay đỏ đứt, máy */
   return html`<ul class="kkn-noi">${[...k.noi].sort((a, b) => la(b) - la(a)).map(r => { const [a, b] = kknAi(r), tot = r.kq === 'tot', gan = kknLau(r.luc, nay); return html`<li class="${tot ? 'tot' : la(r) ? 'xau' : 'cu'}">
     <div class="kkn-day" aria-hidden="true"><i>${icon('khoa')}</i><s></s><i>${KKN_HINH[r.may === 'cloud' ? 'cloud' : 'may']}</i></div>
-    <div class="kkn-ten"><b>${a}</b><small>${b}${r.nuoc ? `, ${r.nuoc}` : ''}</small></div>
+    <div class="kkn-ten"><b>${a}</b><small>${b}${r.nuoc ? `, ${r.nuoc}` : ''}${r.la ? ', chưa xác minh' : ''}</small></div>
     <div class="kkn-luc"><span class="tt ${tot ? 'tot' : la(r) ? 'xau' : ''}">${KKN_LD[r.kq]?.[0] || 'Bị từ chối'}</span><small title="${fmt.gio(r.luc)}"><span data-kkn-luc="${r.luc}">${gan}</span>${r.phien ? html` · <a href="https://claude.ai/code/${r.phien}" target="_blank" rel="noopener noreferrer">mở phiên</a>` : ''}</small></div>
-    ${la(r) ? html`<div class="kkn-vi"><p>${KKN_LD[r.kq]?.[1] || ''}${r.tot_luc ? ` Dùng được gần nhất ${kknLau(r.tot_luc, nay)}.` : ''}</p>${kknSua(r, k)}</div>` : ''}</li>`; })}</ul>`;
+    ${la(r) ? html`<div class="kkn-vi"><p>${KKN_LD[r.kq]?.[1] || ''}${r.tot_luc ? ` Dùng được gần nhất ${kknLau(r.tot_luc, nay)}.` : ''}${r.la ? ' CRM chưa xác minh được máy này. Không phải máy của bạn thì bỏ qua, đừng đổi khóa.' : ''}</p>${kknSua(r, k)}</div>` : ''}</li>`; })}</ul>`;
 };
 /* Dải đầu màn: khóa nào đang có máy bị từ chối, bấm là tới chỗ sửa */
 const kknDau = cap => cap.filter(k => k.vuong).map(k => html`<div class="nhac do kkn-dau" role="status">${icon('canh')}<div><b>${kknAi(k.vuong)[0]} chưa dùng được ${k.ten.toLowerCase()}</b><p>${KKN_LD[k.vuong.kq]?.[1] || 'CRM đã từ chối lượt gọi.'}</p></div><button type="button" class="nut" data-kkn-toi="${k.ma}">Sửa ngay</button></div>`);

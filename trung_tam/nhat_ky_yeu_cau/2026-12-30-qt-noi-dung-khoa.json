@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "dang",
   "hoi": "Phải có màn quản lý khóa và trạng thái khóa, lấy trạng thái mới nhất, đang liên kết tới môi trường, thiết bị, tài khoản nào. Phải gợi ý thì mới biết xử lý.",
   "ket_qua": "Màn Kết nối và khóa hiện nơi đang dùng từng khóa CRM cấp: môi trường, tài khoản, giờ gọi, phiên, được hay bị từ chối và vì sao, kèm từng bước sửa. Hộp Giao cho đội báo trước khi lần gần nhất đội không đọc được việc. Thêm lệnh ban-cat/doc_yeu_cau.py cho phiên cloud. Chưa gộp, chưa lên Golive.",
   "loai_vd": "quyen",
@@ -20,15 +20,15 @@
     "luc": "2026-12-30T14:47"
    },
    {
-    "ten": "Chủ dự án duyệt gộp",
-    "luc": ""
+    "ten": "Chủ dự án đồng ý gộp",
+    "luc": "2026-12-30T18:44"
    },
    {
     "ten": "Lên Golive",
     "luc": ""
    }
   ],
-  "ma": "claude/affectionate-curie-rwcavm"
+  "ma": "viec/qt-noi-dung-khoa"
  },
  {
   "id": "qt-3012-noi-dung-khoa-giao-dien",
@@ -39,7 +39,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "dang",
   "hoi": "Giao diện trực quan, dễ nhìn. Luôn nhớ UX, UI và tốc độ.",
   "ket_qua": "Mỗi máy là một dây nối với khóa: xanh là dùng được, đỏ là bị từ chối. Chỗ hỏng báo ngay đầu màn, có nút Sửa ngay. Cách sửa còn bốn ô, có nút chép sẵn. Đã xem trên khung máy tính và điện thoại, không tràn ngang. Chưa lên Golive.",
   "loai_vd": "",
@@ -59,7 +59,7 @@
     "luc": ""
    }
   ],
-  "ma": "claude/affectionate-curie-rwcavm"
+  "ma": "viec/qt-noi-dung-khoa"
  },
  {
   "id": "qt-3012-tien-trinh-con-ket",

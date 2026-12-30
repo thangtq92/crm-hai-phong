@@ -52,10 +52,10 @@ with May(8769) as m:
     time.sleep(1.1)  # giờ ghi tới giây: lượt sau phải mới hơn hẳn
     k2 = q.post(K, {'viec': 'tao', 'mat_khau': m.mk})[1]['khoa']
     for ten, khoa, can in (('A1', k1, 'cu'), ('A2', 'giu-cho', 'giu_cho'), ('A3', None, 'khong'), ('A4', 'hpx_' + 'a' * 43, 'nham'), ('A5', k2[:-3], 'dang'), ('A6', 'hpy_' + 'b' * 43, 'la')):
-        ma = goi(khoa, f'lc|cloud||{ten}')
+        ma = goi(khoa, f'lc|cloud|cse_nguoila123|{ten}')
         r = next((r for r in (dau(), *xem()['noi']) if r.get('ten') == ten), {})
-        kt(f'bị từ chối vì {can}', ma == 401 and r.get('kq') == can and r.get('tk') == 'lc', (ma, r))
-    kt('có chỗ vướng ở màn và ở hộp giao việc', (xem()['vuong'] or {}).get('tk') == 'lc' and (q.get(G)[1]['chan'] or {}).get('tk') == 'lc')
+        kt(f'bị từ chối vì {can}', ma == 401 and r.get('kq') == can and r.get('tk') == 'lc' and r['la'] is (can != 'cu') and bool(r.get('phien')) is (can == 'cu'), (ma, r))
+    kt('có chỗ vướng ở màn và ở hộp giao việc', (xem()['vuong'] or {}).get('ten') in ('A1', 'A2') and (q.get(G)[1]['chan'] or {}).get('tk') == 'lc')
     c.execute("UPDATE rieng SET gia_tri=json_set(gia_tri,'$.het','2020-01-01T00:00:00') WHERE khoa='yc_tu_xa'")
     kt('khóa hết hạn', goi(k2, 'th|may||A7') == 401 and dau().get('kq') in ('het', 'la') and any(r.get('ten') == 'A7' and r['kq'] == 'het' for r in xem()['noi']), xem()['noi'])
     luu = c.execute("SELECT gia_tri FROM rieng WHERE khoa='khoa_noi_dung'").fetchone()[0]

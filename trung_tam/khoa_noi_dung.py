@@ -14,12 +14,13 @@ from . import dai_nuoc, nen
 from .nen import bay_gio, lui_ngay
 
 O = 'khoa_noi_dung'  # ô trong bảng rieng: {ô của khóa: [nơi gọi]}
-GIU_TOT, GIU_HONG, GIU_NGAY = 8, 6, 30  # số nơi dùng được, số nơi bị từ chối giữ cho mỗi khóa; ngày
-NHAC_LAI, HONG_MOI_PHUT = 60, 20  # giây mới ghi lại cùng một nơi, cùng kết quả; số lần ghi lượt hỏng mỗi phút cho cả hệ thống
+GIU_TOT, GIU_HONG, GIU_LA, GIU_NGAY = 8, 6, 4, 30  # giữ cho mỗi khóa: nơi dùng được, nơi cầm khóa thật mà bị từ chối, nơi chưa xác minh; ngày
+NHAC_LAI, HONG_MOI_PHUT = 60, 20  # giây mới ghi lại cùng một nơi, cùng kết quả; số lần ghi lượt hỏng mỗi phút, máy cầm khóa thật và máy chưa xác minh tính riêng
 TOT = 'tot'
+THAT = (TOT, 'cu', 'het', 'cam', 'don')  # máy gọi đã cầm một khóa thật của CRM, nên lời khai đáng tin. Còn lại ai gọi cũng ra được: chưa xác minh
 _KHAI = re.compile(r'([a-z]{2})?\|(cloud|may)\|(?:(?:session|cse)_([A-Za-z0-9]{6,80}))?\|([^|]{0,240})')
 _TEN = re.compile(r'[\w -]{1,40}')  # không có dấu chấm, gạch chéo: người lạ không nhét được địa chỉ web vào màn của Chủ
-_khoa, _nho, _hong = threading.Lock(), {}, []
+_khoa, _nho, _hong = threading.Lock(), {}, {True: [], False: []}
 
 
 def khai(h):
@@ -54,17 +55,20 @@ def ghi_lai(k, h):
     """h: lượt gọi vừa trả lời xong. Hỏng ở đây không được làm hỏng lượt gọi."""
     try:
         kq, ip, ai = ly_do(k, h.headers, h.ma_tra), h.ip(), khai(h.headers)
-        noi = '|'.join((ai.get('tk', ''), ai['may'], ai['ten'])) if ai else dai_nuoc_mang(ip)
+        that = kq in THAT
+        if not that:
+            ai.pop('phien', None)  # không đưa link do người lạ chọn lên màn của Chủ
+        noi = ('' if that else 'la|') + '|'.join((ai.get('tk', ''), ai['may'], ai['ten'])) if ai else dai_nuoc_mang(ip)
         nay = time.monotonic()
         with _khoa:
             cu = _nho.get((k.o, noi))
             if cu and cu[0] == (kq, ai.get('phien')) and nay - cu[1] < NHAC_LAI:
                 return
             if kq != TOT:
-                _hong[:] = [t for t in _hong if t > nay - 60]
-                if len(_hong) >= HONG_MOI_PHUT:
+                ds = _hong[that] = [t for t in _hong[that] if t > nay - 60]
+                if len(ds) >= HONG_MOI_PHUT:
                     return
-                _hong.append(nay)
+                ds.append(nay)
             if len(_nho) > 500:
                 _nho.clear()
             _nho[k.o, noi] = (kq, ai.get('phien')), nay
@@ -75,7 +79,7 @@ def ghi_lai(k, h):
             truoc = next((r for r in tat.get(k.o, []) if r['noi'] == noi), {})
             luc = bay_gio()
             ds.insert(0, {'noi': noi, 'kq': kq, 'luc': luc, 'tot_luc': luc if kq == TOT else truoc.get('tot_luc', ''), 'ip': ip, 'nuoc': dai_nuoc.ten(nuoc[1]) if nuoc[0] == dai_nuoc.NGOAI else 'Việt Nam' if nuoc[1] == 'VN' else '', **ai})
-            tat[k.o] = [r for r in ds if r['kq'] == TOT][:GIU_TOT] + [r for r in ds if r['kq'] != TOT][:GIU_HONG]
+            tat[k.o] = [r for r in ds if r['kq'] == TOT][:GIU_TOT] + [r for r in ds if r['kq'] != TOT and r['kq'] in THAT][:GIU_HONG] + [r for r in ds if r['kq'] not in THAT][:GIU_LA]
             c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (O, json.dumps(tat, ensure_ascii=False)))
     except Exception:  # noqa: BLE001
         logging.warning('Không ghi được nơi dùng khóa', exc_info=True)
@@ -97,9 +101,9 @@ def _doc(c):
 
 def cua(o):
     """-> {noi: [{kq, luc, tot_luc, ip, nuoc, tk?, may?, phien?, ten?}] mới nhất trước, vuong: dòng bị từ chối cần xử lý hoặc None}.
-    Cần xử lý: bị từ chối sau lần dùng được gần nhất, và là máy của mình (có khai, hoặc cầm khóa thật của CRM), không phải máy lạ gõ cửa."""
+    Cần xử lý: bị từ chối sau lần dùng được gần nhất, và máy cầm khóa thật của CRM, hoặc gửi chữ giữ chỗ của dự án (môi trường chưa gắn khóa). Chữ đó công khai trong mã nên trường hợp sau có la=true: màn ghi rõ là chưa xác minh."""
     ds = sorted(_doc(nen.db()).get(o, []), key=lambda r: r['luc'], reverse=True)
     tot = max((r['tot_luc'] for r in ds), default='')
-    cua_minh = lambda r: r.get('may') or r['kq'] in ('giu_cho', 'cu', 'het', 'cam', 'don')  # noqa: E731
-    noi = [{k: v for k, v in r.items() if k != 'noi'} for r in ds]
+    cua_minh = lambda r: not r['la'] or r['kq'] == 'giu_cho' and r.get('may')  # noqa: E731
+    noi = [{k: v for k, v in r.items() if k != 'noi'} | {'la': r['kq'] not in THAT} for r in ds]
     return {'noi': noi, 'vuong': next((r for r in noi if r['kq'] != TOT and r['luc'] > tot and cua_minh(r)), None)}
