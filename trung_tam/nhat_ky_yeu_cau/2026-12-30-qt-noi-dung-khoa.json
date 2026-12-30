@@ -60,5 +60,37 @@
    }
   ],
   "ma": "claude/affectionate-curie-rwcavm"
+ },
+ {
+  "id": "qt-3012-tien-trinh-con-ket",
+  "luc": "2026-12-30T14:56",
+  "phien": "Cloud 30/12, đội làm việc, lượt 4",
+  "kieu": "tu_hoc",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự tìm khi chạy thử tấn công",
+  "nguon_link": "",
+  "nhom": "sua_loi",
+  "tt": "cho_ban",
+  "hoi": "Tiến trình phụ của Trung tâm có lúc kẹt mãi và giữ cổng mạng.",
+  "ket_qua": "Đã tìm ra nguyên nhân, chưa sửa. Hai máy mẫu tắt rồi mà tiến trình con còn kẹt, giữ cổng 8842 và 8844 nên lượt thử sau không mở được.",
+  "loai_vd": "loi",
+  "van_de": "subprocess.Popen dùng preexec_fn trong lúc đang chạy nhiều luồng: tiến trình con dọn kết nối SQLite của luồng khác rồi chờ một khóa không ai mở. Có ở api_sao_luu.py, cau_truc.py, pl_nhom.py, ra_ma.py. Máy chủ thật chạy cùng mã nên có thể gặp, chưa kiểm được.",
+  "giai_phap": "Bỏ preexec_fn, hạ ưu tiên bằng lệnh nice hoặc gọi os.nice ở đầu tiến trình phụ. Làm thành việc riêng.",
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân",
+    "luc": "2026-12-30T14:56"
+   },
+   {
+    "ten": "Sửa",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "Tài liệu Python, subprocess: preexec_fn không an toàn khi có nhiều luồng",
+    "link": "https://docs.python.org/3/library/subprocess.html"
+   }
+  ]
  }
 ]
