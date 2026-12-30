@@ -28,4 +28,23 @@ Màn Quản trị > Hệ thống > Sổ yêu cầu đọc các tệp ở đây. 
 | `duyet` | `["YC-12"]`, mã việc đã duyệt mà dòng này làm. Dòng `xong` thì mục đó tự sang Đã xong. Bỏ trống được |
 | `tham_chieu` | `[{"ten": "...", "link": "https://..."}]`, link bỏ trống được |
 
-Kiểm: `python -X utf8 -B trung_tam/kiem/so_yeu_cau_kiem.py`.
+## Báo cáo và kinh nghiệm
+
+Chủ dự án yêu cầu ngày 30/12/2026: coder nào, agent nào làm cũng phải báo cáo, và rút ra điều để lần sau không lặp lại. Việc giao từ 31/12/2026 mà `xong` hay `cho_len` thì thiếu một trong ba mục đầu là bài kiểm báo hỏng.
+
+| Trường | Ghi gì |
+|---|---|
+| `tk` | `qt`, `lc` hoặc `th`: tài khoản làm việc này |
+| `phat_sinh` | việc ngoài kế hoạch đã gặp và đã xử lý thế nào. Không có thì ghi `Không có` |
+| `bai_hoc` | lần sau làm khác đi điều gì. Đã ghi thành bài riêng thì nêu mã `kn-...`. Không có thì ghi `Không có` |
+| `agent` | `[{"ma": "bao-mat", "viec": "rà đường nhận khách", "ket_qua": "6 lỗi, đã sửa hết"}]`, có gọi agent thì ghi, không gọi thì bỏ trống. Phiên gọi agent là người ghi |
+
+`van_de` là khó khăn vướng phải, `giai_phap` là cách đã xử lý, như từ trước.
+
+**Bài học dùng lại được** thì ghi thêm vào `trung_tam/kinh_nghiem/<năm-tháng>-<mã>.json`:
+`{"id": "kn-<tên>", "tk", "mang", "loi": chuyện gì xảy ra, "goc": vì sao, "lam": lần sau làm gì, "chan": {"loai": "kiem|quy_tac|chua", "noi": nơi đang chặn}, "tu": [từ khóa, đầu đường dẫn tệp], "lan": [các ngày đã gặp], "so": [mã dòng trong sổ]}`. `mang`: `quy_trinh`, `git`, `kiem`, `ma`, `du_lieu`, `bao_mat`, `giao_dien`, `hieu`.
+- Gặp lại lỗi đã có bài thì thêm ngày vào `lan`, không viết bài mới. Lặp lại nghĩa là cách chặn chưa đủ: nâng từ `quy_tac` lên `kiem`.
+- Ưu tiên để máy chặn. Chỉ ghi `quy_tac` khi máy không kiểm được.
+- Trước khi sửa mã, `ban-cat/ai_lam.py <tệp>` tự in bài học dính tới tệp đó. Tìm theo từ: `ban-cat/kinh_nghiem.py <từ>`.
+
+Kiểm: `python -X utf8 -B trung_tam/kiem/so_yeu_cau_kiem.py`. Kiểm bài học: `python -X utf8 -B trung_tam/kiem/pl_bao_cao_kiem.py`.

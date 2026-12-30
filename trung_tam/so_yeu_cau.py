@@ -23,6 +23,10 @@ NGUON = {'claude': 'Chat Claude', 'doc': 'Tài liệu', 'slack': 'Slack', 'crm':
 BAT_BUOC = ('id', 'luc', 'phien', 'kieu', 'nguon', 'nguon_ten', 'nhom', 'tt', 'hoi', 'ket_qua', 'van_de', 'giai_phap')
 CHU = {'hoi': 2000, 'ket_qua': 1500, 'van_de': 1000, 'giai_phap': 1000}
 MOI_TOI_DA = 100
+# Báo cáo của người làm (chủ dự án yêu cầu 30/12/2026). Từ mốc này, việc xong phải có đủ tk, phat_sinh, bai_hoc; dòng cũ thì có hay không cũng được
+BAO_CAO_TU, TK = '2026-12-31T00:00', {'qt': 'Tài khoản chính', 'lc': 'Tài khoản thứ hai', 'th': 'Tài khoản thứ ba'}
+BAO_CAO = {'phat_sinh': 1000, 'bai_hoc': 1000}
+AGENT = ('phan-tich-nghiep-vu', 'trai-nghiem', 'kien-truc', 'thiet-ke', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len', 'dieu-phoi')
 GIO = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d')
 
 
@@ -59,7 +63,32 @@ def loi_dong(d):
         return 'tham_chieu phải là [{ten, link https}]'
     if not isinstance(d.get('duyet', []), list) or any(not re.fullmatch(r'YC-\d{1,9}', str(m)) for m in d.get('duyet', [])):
         return 'duyet phải là danh sách mã YC-<số>'
+    if sai := _loi_bao_cao(d):
+        return sai
     return 'tự học phải có nguồn tham chiếu' if d['kieu'] == 'tu_hoc' and not tc else ''
+
+
+def _loi_bao_cao(d):
+    if d.get('tk', '') not in ('', *TK):
+        return 'tk phải là qt, lc hoặc th'
+    if any(not isinstance(d.get(k, ''), str) or len(d.get(k, '')) > n for k, n in BAO_CAO.items()):
+        return 'phat_sinh, bai_hoc phải là chữ, tối đa 1000'
+    ag = d.get('agent', [])
+    if not isinstance(ag, list) or any(not isinstance(a, dict) or a.get('ma') not in AGENT or any(not isinstance(a.get(k), str) or not a[k].strip() or len(a[k]) > 500 for k in ('viec', 'ket_qua')) for a in ag):
+        return 'agent phải là [{ma: tên agent, viec, ket_qua}]'
+    if d['luc'] >= BAO_CAO_TU and d['kieu'] == 'yeu_cau' and d['tt'] in ('xong', 'cho_len') and (thieu := [k for k in ('tk', *BAO_CAO) if not str(d.get(k, '')).strip()]):
+        return 'việc xong phải có báo cáo, thiếu ' + ', '.join(thieu)
+    return ''
+
+
+def tai_khoan(d):
+    """Ai làm dòng này: đọc ở trường tk; dòng cũ thì suy từ mã dòng, tên nhánh, tên phiên. Không rõ thì '', không đoán."""
+    if d.get('tk'):
+        return d['tk']
+    for v, mau in ((d['id'], r'(qt|lc|th)-'), (d.get('ma', ''), r'viec/(qt|lc|th)-'), (d['phien'], r'.*(?:tài khoản |, )(qt|lc|th)\b')):
+        if m := re.match(mau, v or ''):
+            return m[1]
+    return ''
 
 
 @functools.lru_cache(1)

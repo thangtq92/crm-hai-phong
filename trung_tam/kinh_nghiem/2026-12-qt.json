@@ -1,0 +1,248 @@
+[
+ {
+  "id": "kn-tep-bi-gitignore",
+  "tk": "qt",
+  "mang": "git",
+  "loi": "Bài kiểm đạt ở máy cloud nhưng GitHub báo thiếu tệp ban-cat/doc_yeu_cau.py.",
+  "goc": "Thư mục ban-cat bị .gitignore chặn theo mặc định, tệp mới phải khai tên. Máy viết mã có sẵn tệp nên không thấy lỗi.",
+  "lam": "Thêm tệp vào ban-cat thì thêm dòng !/ban-cat/<tệp> vào .gitignore ngay.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "ban-cat/kiem_truoc.py, phép tìm tệp bị chặn"
+  },
+  "tu": [
+   "ban-cat/",
+   ".gitignore"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-ke-hoach-chuyen"
+  ]
+ },
+ {
+  "id": "kn-goi-nguoc-lop",
+  "tk": "qt",
+  "mang": "ma",
+  "loi": "May_chu.py nạp thẳng tệp api_khach_web.py, GitHub báo hỏng cả hai phần lõi.",
+  "goc": "Bộ kiểm trước khi đẩy chỉ chạy nhóm lop khi sửa loi/ hay du_an/, trong khi nhóm này soi cả trung_tam/.",
+  "lam": "Đường nhận từ ngoài đặt ở tệp riêng không mang tên api_, như nhan_khach.py, tc_tu_xa.py.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "ban-cat/kiem_truoc.py chạy nhóm lop cho mọi lần sửa mã"
+  },
+  "tu": [
+   "trung_tam/may_chu.py",
+   "trung_tam/api_"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-ke-hoach-chuyen"
+  ]
+ },
+ {
+  "id": "kn-so-lieu-cau-truc",
+  "tk": "qt",
+  "mang": "kiem",
+  "loi": "Thêm đường gọi API mới thì cau_truc_kiem hỏng vì số liệu cũ.",
+  "goc": "Tệp ct_git.json tính sẵn, không tự cập nhật theo mã.",
+  "lam": "Thêm hay bỏ đường gọi thì chạy ban-cat/cau-truc-git.py rồi commit cùng lượt.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "ban-cat/kiem_truoc.py chạy cau_truc_kiem"
+  },
+  "tu": [
+   "trung_tam/ct_git.json",
+   "duong goi moi"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-ke-hoach-chuyen"
+  ]
+ },
+ {
+  "id": "kn-may-mau-con-sot",
+  "tk": "qt",
+  "mang": "kiem",
+  "loi": "Bộ thử tấn công không mở được máy mẫu, tưởng là trùng bài chạy song song.",
+  "goc": "Tiến trình con của lượt trước kẹt và còn giữ cổng 8842. Đoán nguyên nhân trước khi đọc nhật ký nên mất một lượt chạy lại.",
+  "lam": "Bài báo không mở được máy thì đọc ra.txt và xem tiến trình còn sống trước, đừng chạy lại ngay.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "Bài này. Gốc đang sửa ở viec/lc-tien-trinh-ket"
+  },
+  "tu": [
+   "ban-cat/ra-soat/",
+   "cong dang ban"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-tien-trinh-con-ket"
+  ]
+ },
+ {
+  "id": "kn-preexec-fn",
+  "tk": "qt",
+  "mang": "ma",
+  "loi": "Tiến trình phụ kẹt mãi và giữ cổng mạng của máy chủ.",
+  "goc": "subprocess dùng preexec_fn trong lúc nhiều luồng đang chạy, tiến trình con chờ một khóa SQLite không ai mở.",
+  "lam": "Không dùng preexec_fn. Hạ ưu tiên bằng os.nice ở đầu chính tiến trình phụ.",
+  "chan": {
+   "loai": "chua",
+   "noi": ""
+  },
+  "tu": [
+   "preexec_fn",
+   "trung_tam/api_sao_luu.py",
+   "trung_tam/cau_truc.py",
+   "trung_tam/pl_nhom.py",
+   "trung_tam/ra_ma.py"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-tien-trinh-con-ket"
+  ]
+ },
+ {
+  "id": "kn-gop-khach-mat-so",
+  "tk": "qt",
+  "mang": "du_lieu",
+  "loi": "Khách gửi lại form với số khác thì bị gộp vào dòng cũ, mất số điện thoại mới.",
+  "goc": "Chỉ so một trong hai ô liên hệ rồi coi là một người. Bài kiểm chỉ thử trường hợp gửi lại y hệt.",
+  "lam": "Gộp hai bản ghi thì liệt kê từng ô có thể khác nhau và thử từng trường hợp. Khác thông tin liên hệ là hai dòng.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/khach_web_kiem.py"
+  },
+  "tu": [
+   "trung_tam/khach_web.py",
+   "gop trung khach"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-landing-ve-crm"
+  ]
+ },
+ {
+  "id": "kn-man-moi-phai-khai",
+  "tk": "qt",
+  "mang": "ma",
+  "loi": "Thêm màn mới thì ba bài kiểm hỏng: chuông chưa xếp giờ nghỉ, đường chưa có tên, thiếu ảnh xem trước.",
+  "goc": "Một màn mới phải khai ở nhiều nơi, không có danh sách.",
+  "lam": "Màn mới: tep.py, man_hinh.py, khoi-dong.js, tai_khoan.man_tt, SK_TEN ở suc-khoe.js, gio_nghi nếu có chuông, ảnh xem trước bằng ve-anh-xem.mjs, muc-luc.json.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "xem_man_kiem, suc_khoe_kiem, gio_nghi_kiem trong ban-cat/kiem_truoc.py"
+  },
+  "tu": [
+   "trung_tam/man_hinh.py",
+   "trung_tam/tep.py",
+   "man moi"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-landing-ve-crm"
+  ]
+ },
+ {
+  "id": "kn-ma-nho-trung-so",
+  "tk": "qt",
+  "mang": "kiem",
+  "loi": "Bài kiểm có việc YC-1 bị coi là đã xong nên danh sách trống, ba lần trong một ngày.",
+  "goc": "Mã nhỏ trùng với việc thật mà Sổ yêu cầu đã ghi xong.",
+  "lam": "Bài kiểm tạo việc ở Duyệt việc thì chèn trước một dòng yc_muc có id 90000.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "Câu chèn mẫu ở yc_tu_xa_kiem.py"
+  },
+  "tu": [
+   "trung_tam/kiem/",
+   "yc_muc"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-man-dieu-phoi"
+  ]
+ },
+ {
+  "id": "kn-403-che-ly-do",
+  "tk": "qt",
+  "mang": "hieu",
+  "loi": "Bốn lượt giao đội cùng dừng vì CRM trả 403, tưởng là bị chặn mạng.",
+  "goc": "Gọi bằng curl nên bị lớp chặn máy quét từ chối trước, che mất lý do thật là khóa chưa đúng.",
+  "lam": "Đọc việc bằng ban-cat/doc_yeu_cau.py. Gặp 403 thì hỏi ai từ chối, vì lớp nào, trước khi kết luận.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "CACH-LAM-VIEC.md, mục Đọc việc từ CRM"
+  },
+  "tu": [
+   "ban-cat/doc_yeu_cau.py",
+   "403"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-noi-dung-khoa"
+  ]
+ },
+ {
+  "id": "kn-mot-ban-mot-vong",
+  "tk": "qt",
+  "mang": "quy_trinh",
+  "loi": "Ba phần việc nhỏ xếp hàng lên riêng, mỗi phần chờ GitHub kiểm một vòng khoảng 10 phút.",
+  "goc": "Mỗi nhánh tự gộp, không ai gom.",
+  "lam": "Các nhánh đã xanh thì qt ghép vào một chuyến, kiểm một lần, gộp một lần.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "CACH-LAM-VIEC.md, mục Lên kế hoạch một chuyến"
+  },
+  "tu": [
+   "CACH-LAM-VIEC.md",
+   "gom chuyen"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-ke-hoach-chuyen"
+  ]
+ },
+ {
+  "id": "kn-phien-khong-mo",
+  "tk": "qt",
+  "mang": "quy_trinh",
+  "loi": "Phiếu giao việc nằm chờ nhiều giờ vì phiên của tài khoản kia không mở.",
+  "goc": "Không tài khoản nào thấy chat hay mở được phiên của tài khoản khác.",
+  "lam": "Giao phiếu xong thì báo chủ dự án câu mở phiên để gửi đi ngay, đừng chỉ ghi lên git rồi chờ.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "Nút Chép câu mở phiên ở thẻ Điều phối"
+  },
+  "tu": [
+   "viec/",
+   "phieu giao"
+  ],
+  "lan": [
+   "2026-12-30"
+  ],
+  "so": [
+   "qt-3012-lich-chung"
+  ]
+ }
+]

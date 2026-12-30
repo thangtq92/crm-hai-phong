@@ -80,6 +80,10 @@ def main(hoi):
             print(f'MAIN VỪA ĐỔI: {t}. Chạy git merge origin/main trước khi sửa')
         if not co:
             print('Không nhánh nào khác đang sửa các tệp này.')
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'trung_tam'))
+        import kinh_nghiem
+        if bai := kinh_nghiem.khop(hoi):
+            print(f'BÀI HỌC dính tới các tệp này, đọc trước khi sửa:\n{kinh_nghiem.in_ra(bai)}')
         return bool(co or cu)
     print(f'{len(ds)} việc chưa gộp')
     for n, luc, loi, tep in ds:
