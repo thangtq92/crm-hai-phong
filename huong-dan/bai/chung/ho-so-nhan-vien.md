@@ -4,7 +4,7 @@ hoi: Nhận người mới, ký hợp đồng, cho nghỉ việc thì làm gì t
 tom: Một chỗ giữ hồ sơ, vị trí, hợp đồng, thiết bị. CRM nhắc trước khi hợp đồng hoặc thử việc hết hạn.
 ai: quanly
 man: nhan-vien
-tep: trung_tam/ns_ho_so.py, trung_tam/ns_kiem_nhiem.py, trung_tam/ns_chuc_danh.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js, trung_tam/web/js/ns-chuc-danh.js, trung_tam/nguoi_moi.py, trung_tam/web/js/nguoi-moi.js
+tep: trung_tam/ns_ho_so.py, trung_tam/ns_kiem_nhiem.py, trung_tam/ns_chuc_danh.py, trung_tam/ns_tep.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js, trung_tam/web/js/ns-chuc-danh.js, trung_tam/nguoi_moi.py, trung_tam/web/js/nguoi-moi.js
 tiep: chot-cong-tinh-luong, ai-xem-duoc-gi
 ---
 Hợp đồng hết hạn không ai hay, người nghỉ rồi mà tài khoản vẫn mở. Màn Nhân viên gom những việc đó lên đầu trang để bạn xử lý trước. Màn này dành cho Quản trị nhân sự và Chủ hệ thống.
@@ -100,9 +100,9 @@ them | [[Thêm kiêm nhiệm]] | Chọn phòng, chọn chức danh, chọn ngày
 
 ## Hợp đồng, thiết bị, việc cần làm
 
-:::hinh ns-nv-mo Mỗi hồ sơ có bốn mục
+:::hinh ns-nv-mo Mỗi hồ sơ có năm mục
 nhac | Lời nhắc | Sắp hết hạn thì hiện ngay đầu hồ sơ, kèm nút xử lý.
-tab | Bốn mục | Thông tin, hợp đồng, tài sản, việc cần làm.
+tab | Năm mục | Thông tin, hợp đồng, tài liệu, tài sản, việc cần làm.
 tin | Thông tin công việc | Phòng, quản lý, ca làm, ngày phép.
 sua | [[Sửa]] | Đổi phòng, chức danh, quản lý, ca làm.
 khac | Nút ba gạch | Ghi nghỉ việc nằm ở đây.
@@ -111,6 +111,21 @@ khac | Nút ba gạch | Ghi nghỉ việc nằm ở đây.
 - Hết thử việc: bấm [[Chuyển chính thức]].
 - Hợp đồng sắp hết: mở mục Hợp đồng, bấm [[Gia hạn, ký mới]]. Hợp đồng cũ vẫn được giữ.
 - Giao máy, điện thoại: mở mục Tài sản, bấm [[Giao thiết bị]]. Nhận lại thì bấm [[Ghi đã trả]].
+
+## Tải tệp Word, Excel, PDF vào hồ sơ
+
+1. Mở hồ sơ. Hợp đồng lao động thì vào mục Hợp đồng, bấm [[Tải tệp lên]] ngay dưới hợp đồng đó. Giấy tờ khác thì vào mục [[Tài liệu]].
+2. Chọn một hoặc nhiều tệp. Tải xong, bấm tên tệp để lấy về máy.
+3. Tải nhầm thì bấm hình thùng rác cạnh tệp.
+
+| Tệp nằm ở | Ai xem được |
+|---|---|
+| Mục Hợp đồng | Quản trị nhân sự, Chủ hệ thống và chính nhân viên đó |
+| Mục Tài liệu | Chỉ Quản trị nhân sự và Chủ hệ thống |
+
+:::luu-y
+Mỗi tệp tối đa {{loi/crm/kho_tep.py:TOI_MB}} MB. Tệp nặng hơn thì CRM cảnh báo, ghi rõ tên và dung lượng, và không tải tệp đó lên. Nén lại hoặc tách nhỏ rồi tải lại. Tệp có macro hoặc đang đặt mật khẩu mở cũng không nhận.
+:::
 
 ## Khi có người nghỉ việc
 

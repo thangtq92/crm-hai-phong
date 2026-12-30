@@ -13,7 +13,7 @@ CHU = {'mo': '{} hồ sơ khách, đơn hàng đã mở', 'ds': '{} dòng danh s
 SAN = {'mo': 150, 'ds': 3000, 'xuat': 2000}  # dưới mức này không bao giờ báo
 LAN, IT_NGAY = 4, 5  # gấp mấy lần ngày thường; ít hơn từng này ngày có số thì chưa biết ngày thường, dùng sàn gấp đôi
 TOI_DA = 20000  # số bản ghi khác nhau nhớ cho mỗi người trong ngày
-MO = re.compile(r'/api/(?:(?:khach|don|chat)/(?:xem|lich_su|sua_xem)|dv/(?:hd|mc|yc)/mot)')  # hồ sơ khách, đơn; hợp đồng, hồ sơ, yêu cầu của dự án dịch vụ
+MO = re.compile(r'/api/(?:(?:khach|don|chat)/(?:xem|lich_su|sua_xem)|dv/(?:(?:hd|mc|yc)/mot|tep/tai))')  # hồ sơ khách, đơn; hợp đồng, hồ sơ, yêu cầu, tệp tải về của dự án dịch vụ
 DS = re.compile(r'/api/(?:khach|don|chat|bang|ban_do|dv/(?:hd|yc))')
 _gap, _dem, _khoa, _ngay = {}, {}, threading.Lock(), ''
 

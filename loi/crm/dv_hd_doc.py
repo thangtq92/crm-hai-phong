@@ -1,5 +1,5 @@
 """Các câu đọc của màn Hợp đồng: cây hợp đồng, điều khoản đang hiệu lực, bảng cam kết từng kỳ, đợt thanh toán. Gọi từ api_dv_hd.py."""
-from . import dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_loc_ky, dv_mkt as M, dv_thu, dv_vuot
+from . import dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_loc_ky, dv_mkt as M, dv_tep, dv_thu, dv_vuot
 from .core import Loi, bo_dau, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 
 KY_XEM = 13  # số kỳ hiện trong ngăn chi tiết của một điều khoản
@@ -55,6 +55,7 @@ def mot(x):
     if h['loai'] == 'pl':
         thay = {d['thay_id'] for d in h['dk']}
         h['ra'] = {'luc': next((n['luc'] for n in h['lich_su'] if n['viec'] == D.DA_RA), ''), 'ds': [_gon(d) | {'thay': d['id'] in thay} for d in theo.values() if d['goc_id'] == h['cha_id'] and d['hd_id'] != h['id'] and (d['hl'] or d['id'] in thay)]}
+    h['tep'] = dv_tep.cua_hd(x, h['id'])
     return h | {'ghi_dk': x.co('hd_sua') and h['tt'] != K.HET}
 
 

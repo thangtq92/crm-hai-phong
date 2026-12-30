@@ -57,3 +57,4 @@ h3 + :is(.nl-ds, .sk-dong, .sk-phan) { margin-top: 6px; } .nl-dau { flex-wrap: n
   .nl-kn .dv-dau { display: flex; margin: 2px 0; } .nl-dau-cham { grid-template-columns: minmax(0, 1fr); gap: 10px; } .nl-chon button, .nl-cham-dau select { min-height: 40px; } .nl-doi { gap: 12px; } .nl-hang { grid-template-columns: minmax(0, 1fr) 96px 42px; padding-bottom: 8px; border-bottom: 1px solid var(--vien); } .nl-hang > input { grid-column: 1 / -1; }
   .sk-cho { padding: 9px 12px; } .sk-cho li { display: grid; gap: 6px; } .sk-kq { display: grid; grid-template-columns: repeat(4, auto); } .sk-kq button { min-height: 40px; padding: 3px 4px; } .bang.the .sk-bang td.goc-the { text-align: right; } .sk-soan { grid-template-columns: minmax(0, 1fr); gap: 12px; } .sk-soan textarea { height: 110px; } .sk-lenh { max-height: 300px; } .sk-tt { display: none; }
 }
+/* Tab Tài liệu */ @media (min-width: 861px) { .hs-tep { padding: 14px 16px; } }
