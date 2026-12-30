@@ -10,15 +10,78 @@
   "nhom": "sua_loi",
   "tt": "cho_len",
   "hoi": "Lỗi popup di động, menu bị nhấp nháy khi scroll chuột.",
-  "ket_qua": "Thẻ báo nổi trên iPhone cao đúng bằng nội dung, nút không còn kéo dài hết màn; các khung nổi khác cũng được chặn cùng lỗi. Cuộn chuột trên menu bên trái thì các mục lướt qua dưới con trỏ không còn sáng tắt liên tục. Mã ở nhánh riêng, chưa gộp, chưa lên trang chính.",
+  "ket_qua": "Thẻ báo nổi trên iPhone cao đúng bằng nội dung, nút không còn kéo dài hết màn; các khung nổi khác cũng được chặn cùng lỗi. Cuộn chuột trên menu bên trái thì các mục lướt qua dưới con trỏ không còn sáng tắt liên tục. Nằm trong bản 6.5.",
   "loai_vd": "gioi_han",
   "van_de": "Lỗi popup chỉ có trên Safari của iPhone, máy thử không có Safari nên chưa thấy tận mắt sau khi sửa. Cách sửa giống chỗ đã sửa cho dòng thông báo ngày 27/12.",
   "giai_phap": "Lên bản xong mở lại trên iPhone xem thẻ báo khách mới một lần. Còn nhấp nháy ở menu khác thì gửi ảnh hoặc quay màn.",
   "tien_trinh": [
-   { "ten": "Nhận việc, đo lại lỗi", "luc": "2026-12-30T08:05" },
-   { "ten": "Sửa và kiểm xong", "luc": "" },
-   { "ten": "Lên Golive", "luc": "" }
+   {
+    "ten": "Nhận việc, đo lại lỗi",
+    "luc": "2026-12-30T08:05"
+   },
+   {
+    "ten": "Sửa và kiểm xong",
+    "luc": "2026-12-30T08:06"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
   ],
-  "ma": "viec/qt-popup-menu"
+  "ma": "viec/qt-ban-65"
+ },
+ {
+  "phien": "Cloud 30/12, Popup và menu",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkS9Q2JaYsvJbY4DwD",
+  "id": "qt-3012-gom-golive",
+  "luc": "2026-12-30T08:07",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "cho_len",
+  "hoi": "Xong phần này điều phối các coder gom gộp lên git, đẩy golive hết.",
+  "ket_qua": "Gom năm nhánh thành bản 6.5: popup và menu, Roadmap dự án Dịch vụ, Giao việc cho đội, tối ưu Phòng Lập Trình, phép kiểm 15 đường ghi. Bản 6.5 gồm cả phần 6.4 chưa lên.",
+  "loai_vd": "cho",
+  "van_de": "Nhánh địa chỉ máy chủ (qt-cau-hinh-may) để lại: gộp vào thì máy Windows ngừng kéo bản sao lưu về cho tới khi khai địa chỉ một lần. Bản 6.4 có phần Cần hỏi nên 6.5 vẫn phải bấm duyệt trong CRM.",
+  "giai_phap": "Chủ dự án bấm Duyệt ở Lịch sử Golive. Khai địa chỉ trên máy Windows xong thì gộp nhánh còn lại.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc và ghép các nhánh",
+    "luc": "2026-12-30T08:11"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-ban-65"
+ },
+ {
+  "phien": "Cloud 30/12, Popup và menu",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkS9Q2JaYsvJbY4DwD",
+  "id": "qt-3012-vuot-tai-lai",
+  "luc": "2026-12-30T08:10",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Trên di động mà vuốt xuống sẽ tải lại toàn trang mượt mà.",
+  "ket_qua": "Ở đầu trang vuốt xuống rồi thả tay thì CRM lấy lại số của màn, menu và chuông, màn cũ đứng yên tới khi có số mới nên không chớp trắng. Có bản phần mềm mới thì mở lại hẳn trang. Có ở Trung tâm và mọi dự án.",
+  "loai_vd": "gioi_han",
+  "van_de": "Đang gõ dở, đang tích chọn, trong Chat nội bộ, bản đồ, cảnh 3D thì vuốt không tải lại. Mới thử bằng Chrome giả điện thoại, chưa thử iPhone thật.",
+  "giai_phap": "Lên bản xong vuốt thử trên iPhone một lần.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-30T08:13"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-ban-65"
  }
 ]

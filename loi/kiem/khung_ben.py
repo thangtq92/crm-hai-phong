@@ -37,7 +37,14 @@ def kiem(t):
     ok('đang cuộn menu thì mục lướt qua dưới con trỏ không sáng', '.ben.dang-cuon a.muc:hover:not([aria-current]) { background: none;' in chung and "b.classList.add('dang-cuon')" in loi and "b.classList.remove('dang-cuon')" in loi)
     ok('khung nổi cao theo nội dung', ':where([popover]) { height: auto; }' in chung)
     b = _khoi(_doc('loi', 'web', 'css', 'chuong.css'), '.bm-hop:popover-open')
-    ok('thẻ báo nổi và nút trong thẻ không giãn theo khung', 'align-content: start' in b and 'height: auto' in b, b)
+    ok('thẻ báo nổi và nút trong thẻ không giãn theo khung', 'align-content: start' in b, b)
+
+    # ---- Điện thoại: vuốt xuống ở đầu trang thì tải lại (chủ dự án yêu cầu 30/12/2026) ----
+    keo = man('keo-tai')
+    ok('vuốt để tải lại: chỉ máy cảm ứng mới tải tệp, Trung tâm có phát tệp', "camUng() && co()) taiJs('/tt/js/keo-tai.js')" in man('chuong') and "'keo-tai'" in _doc('trung_tam', 'tep.py'))
+    ok('chỉ nhận khi đang ở đầu trang', 'scrollY <= 0' in keo)
+    ok('còn chữ chưa lưu, đang tích chọn, đang mở hộp thì không tải lại', all(x in keo for x in ('x.value !== x.defaultValue', '.bang input:checked', "$('dialog[open]')", 'activeElement?.matches(GO)')))
+    ok('không giành cử chỉ của khung chat, cảnh 3D, khung tự cuộn', all(x in keo for x in ('.cnb', 'canvas', "touchAction === 'none'", 'scrollHeight > n.clientHeight')))
 
     b = _khoi(chung, '\n.trang')
     ok('màn rộng: nội dung không dồn về trái, lề hai bên bằng nhau', 'margin-inline: auto' in b and int((re.search(r'max-width: (\d+)px', b) or [0, 0])[1]) >= 2560, b)

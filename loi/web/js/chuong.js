@@ -136,7 +136,7 @@
   /* Phần chung của giao việc (trung_tam/web/js/viec-chung.js): tải khi cần lần đầu */
   App.viecChung = () => taiJs('/tt/js/viec-chung.js').then(() => App.VC.san());
   App.TB = { LOC, HET, so, goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, VIEC, LAM };
-  App.chuong = () => { D = null; hien(); tai(); App.BM?.vao(); };
+  App.chuong = () => { D = null; hien(); tai(); App.BM?.vao(); if (camUng() && co()) taiJs('/tt/js/keo-tai.js').catch(() => { }); }; /* vuốt xuống để tải lại */
   matchMedia('(max-width: 860px)').addEventListener('change', () => { dongBang(); hien(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - luc > 3000) tai(); });
   setInterval(() => { if (Date.now() - luc > nhip() - 500) tai(); }, 4000);

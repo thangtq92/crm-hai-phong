@@ -27,7 +27,7 @@
 .tren .nut-tai-lai ~ .chuong { margin-left: 0; } /* nút Tải lại đã đẩy cả cụm sang phải */
 
 /* Thẻ báo nổi (js/bao-may.js): góc trên phải ở máy tính, mép trên ở điện thoại */
-.bm-hop { position: fixed; inset: 16px 16px auto auto; width: min(400px, calc(100vw - 24px)); margin: 0; padding: 0; border: 0; background: none; overflow: visible; } .bm-hop:popover-open { display: grid; gap: 10px; align-content: start; height: auto; } /* height, align-content: Safari trên iPhone kéo khung popover cao hết màn, thẻ và nút giãn theo */
+.bm-hop { position: fixed; inset: 16px 16px auto auto; width: min(400px, calc(100vw - 24px)); margin: 0; padding: 0; border: 0; background: none; overflow: visible; } .bm-hop:popover-open { display: grid; gap: 10px; align-content: start; } /* khung có cao hơn nội dung thì thẻ và nút cũng không giãn theo */
 .bm-the { display: grid; grid-template-columns: 46px minmax(0, 1fr) 32px; gap: 4px 13px; padding: 15px 12px 15px 16px; border-radius: 16px; background: var(--mat); color: var(--chu); box-shadow: 0 0 0 1px var(--chinh-mo-12), 0 18px 46px var(--lam-141-mo-30); animation: bm-vao .32s cubic-bezier(.2, 1.1, .4, 1); } .bm-the.di { opacity: 0; transform: translateY(-8px); transition: .18s; }
 .bm-the.gap { box-shadow: 0 0 0 2px var(--do), 0 18px 46px var(--lam-141-mo-35); }
 .bm-the small { display: block; font-size: 13px; color: var(--chu-mo); } .bm-the b { display: block; font-size: 16.5px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; } .bm-the p { display: -webkit-box; margin: 4px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--chu-mo); white-space: pre-line; overflow-wrap: anywhere; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }

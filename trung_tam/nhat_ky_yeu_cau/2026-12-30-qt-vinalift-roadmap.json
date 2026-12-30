@@ -10,7 +10,7 @@
   "nhom": "tinh_nang",
   "tt": "cho_len",
   "hoi": "Job Vinalift bổ sung thêm Roadmap như nghiệp vụ Hải Phong, chia mấy layout.",
-  "ket_qua": "Kế hoạch của dự án Dịch vụ (Vinalift, EIA) có thẻ Roadmap: quý này và bốn quý sau, phần trăm đã xong, việc gấp, đích từng quý. Ba kiểu Hành trình, Cột quý, Dải, dùng được cả trên điện thoại. Kéo thẻ sang quý khác thì đổi hạn. Mã ở nhánh riêng, chưa gộp, chưa lên trang chính.",
+  "ket_qua": "Kế hoạch của dự án Dịch vụ (Vinalift, EIA) có thẻ Roadmap: quý này và bốn quý sau, phần trăm đã xong, việc gấp, đích từng quý. Ba kiểu Hành trình, Cột quý, Dải, dùng được cả trên điện thoại. Kéo thẻ sang quý khác thì đổi hạn. Nằm trong bản 6.5.",
   "loai_vd": "gioi_han",
   "van_de": "Việc chưa có hạn không xếp được vào quý, nằm ở cột Chưa có hạn. Chưa thử với dữ liệu Vinalift thật và điện thoại thật.",
   "giai_phap": "Đặt hạn cho các việc đó, hoặc kéo thẻ vào quý trên máy tính. Lên bản xong mở màn thật xem lại một lần.",

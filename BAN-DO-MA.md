@@ -47,7 +47,7 @@ Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
 | Khách thuê, đối tác | `trung_tam/khach_thue.py`, `trung_tam/doi_tac.py` | `trung_tam/kiem/khach_thue_kiem.py`, `trung_tam/kiem/doi_tac_kiem.py` |
 
 ## Màn hình
-- Dự án: `loi/web/js/`, khai màn ở `loi/web/js/khoi-dong.js`, hàm chung ở `loi/web/js/core.js`.
+- Dự án: `loi/web/js/`, khai màn ở `loi/web/js/khoi-dong.js`, hàm chung ở `loi/web/js/core.js`. Vuốt xuống để tải lại trên điện thoại: `loi/web/js/keo-tai.js`.
 - Trung tâm: `trung_tam/web/js/`, danh sách tệp nạp ở `trung_tam/tep.py`, tên màn ở `trung_tam/man_hinh.py`.
 - Thanh lọc và thanh công cụ của mọi màn theo chung `loi/web/js/loc-hinh.js`. Chỉnh ở đây là đổi mọi màn.
 

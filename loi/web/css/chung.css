@@ -74,7 +74,7 @@ a { color: var(--chinh); }
 .ben a.muc { position: relative; display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 10px; border-radius: var(--bo); color: var(--ben-chu); text-decoration: none; font-weight: 500; }
 .hep:not(.gon) .ben a.muc { gap: 6px; padding: 0 8px; font-size: 14px; } .hep .ben a.muc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ben a.muc:hover { background: var(--ben-mo-8); color: var(--ben-sang); }
-.ben.dang-cuon a.muc:hover:not([aria-current]) { background: none; color: var(--ben-chu); } /* đang cuộn menu: các mục lướt qua dưới con trỏ không sáng lên rồi tắt (js/core.js) */
+.ben.dang-cuon a.muc:hover:not([aria-current]) { background: none; } /* đang cuộn menu: các mục lướt qua dưới con trỏ không sáng lên rồi tắt (js/core.js) */
 .ben a.muc[aria-current] { background: var(--ben-mo-12); color: var(--ben-sang); font-weight: 600; }
 .ben a.muc[aria-current]::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--vang-hp); }
 .ben a.muc[aria-current] .icon { color: var(--vang-hp); }
