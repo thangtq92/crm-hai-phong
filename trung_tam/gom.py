@@ -18,6 +18,7 @@ NHIP = int(os.environ.get('HP_NHIP_GOM') or 300)  # giây
 TU_DAU = '2020-01-01'
 CU = 60  # giây: mở Tổng quan mà số cũ hơn thì lấy lại
 _dang, _khoa = {}, threading.Lock()  # ma -> luồng đang lấy
+_tu, _cho = {}, {}  # ma -> ngày bắt đầu của lượt đang lấy; ma -> ngày bắt đầu của lượt rộng hơn phải lấy tiếp
 
 
 def _cong(ngay, n):
@@ -45,23 +46,36 @@ def _lay(ma, tu):
 
 
 def lay(ma, tu=None):
-    """Lấy số ở luồng riêng. Mỗi dự án một lượt tại một lúc. Trả luồng để ai cần thì chờ."""
+    """Lấy số ở luồng riêng. Mỗi dự án một lượt tại một lúc. Lượt đang chạy hẹp hơn thì lấy tiếp phần rộng hơn ngay sau đó, không bỏ.
+    Trả luồng để ai cần thì chờ."""
+    tu = tu or _cong(hom_nay(), -44)
+
     def chay_():
-        try:
-            _lay(ma, tu or _cong(hom_nay(), -44))
-        except Loi as e:
-            if e.code != 503:
-                logging.warning('Gom số %s: %s', ma, e.msg)
-        except Exception:
-            logging.exception('Gom số %s', ma)
-        finally:
-            with _khoa:
-                _dang.pop(ma, None)
+        a = tu
+        while a:
+            try:
+                _lay(ma, a)
+            except Loi as e:
+                if e.code != 503:
+                    logging.warning('Gom số %s: %s', ma, e.msg)
+            except Exception:
+                logging.exception('Gom số %s', ma)
+            finally:
+                with _khoa:
+                    a = _cho.pop(ma, None)
+                    if a:
+                        _tu[ma] = a
+                    else:
+                        _dang.pop(ma, None)
+                        _tu.pop(ma, None)
     with _khoa:
         t = _dang.get(ma)
         if not t:
             t = _dang[ma] = threading.Thread(target=chay_, daemon=True)
+            _tu[ma] = tu
             t.start()
+        elif tu < min(_tu[ma], _cho.get(ma, tu + '~')):
+            _cho[ma] = tu
         return t
 
 
