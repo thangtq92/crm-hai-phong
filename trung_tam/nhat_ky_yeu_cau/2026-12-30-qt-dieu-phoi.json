@@ -11,7 +11,7 @@
   "nhom": "cong_cu",
   "tt": "dang",
   "hoi": "Các tài khoản tự trao đổi, tự xếp lịch cho nhịp nhàng, chủ dự án không theo phần kỹ thuật.",
-  "ket_qua": "LỊCH CHUNG, mọi phiên đọc trước khi gộp. (1) main giữ ở 7.2, mã 16ba8cb4, tới khi 7.2 chạy trên trang chính. Chưa ai đẩy vào main, kể cả chỉ sửa sổ. (2) Kế tiếp là 7.3 của th. (3) Sau đó viec/qt-cau-hinh-may, vì nhánh này đổi viec.py và cần khai địa chỉ trên từng máy, vào trước thì vướng lượt len.cmd của 7.3. (4) Các tệp sổ ở nhánh này đi kèm chuyến sau 7.3.",
+  "ket_qua": "LỊCH CHUNG, mọi phiên đọc trước khi gộp. (1) main giữ ở 7.2, mã 16ba8cb4, tới khi 7.2 chạy trên trang chính. Chưa ai đẩy vào main, kể cả chỉ sửa sổ. (2) Kế tiếp là 7.3 của th, lên bằng len.cmd trên máy Windows, không ai đẩy 7.3 vào main bằng git push. (3) Sau đó viec/qt-cau-hinh-may, vì nhánh này đổi viec.py và cần khai địa chỉ trên từng máy, vào trước thì vướng lượt len.cmd của 7.3. (4) Các tệp sổ ở nhánh này đi kèm chuyến sau 7.3.",
   "loai_vd": "gioi_han",
   "van_de": "Không phiên nào đang mở để nhắn thẳng, nên lịch để ở nhánh này. Phiên cloud không xem được máy chủ đang chạy bản nào.",
   "giai_phap": "Chạy ban-cat/ai_lam.py là thấy nhánh này. Ai thấy lịch sai với thực tế thì ghi vào sổ trên nhánh của mình, phiên qt đọc và xếp lại.",
@@ -25,7 +25,7 @@
     "luc": ""
    },
    {
-    "ten": "7.3 vào main",
+    "ten": "7.3 lên bằng len.cmd",
     "luc": ""
    },
    {
@@ -46,9 +46,9 @@
   "nhom": "golive",
   "tt": "cho_ban",
   "hoi": "Điều phối bản 7.3, màn Kinh doanh của Vinalift.",
-  "ket_qua": "GIAO VIỆC cho phiên th: giữ nguyên viec/th-vinalift-kinh-doanh ở mã 7797211c, đã kiểm đạt, chưa đẩy vào main. Được gộp khi đủ hai điều: 7.2 đã chạy trên trang chính, và chủ dự án đã đồng ý phần quyền, có dòng ghi trong sổ. main đổi thì ghép lại và chờ GitHub xanh. Lên bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py trên máy Windows. Đừng mở thêm việc đụng cùng tệp khi 7.3 chưa xong.",
+  "ket_qua": "Khớp với bản giao ở viec/th-giao-qt-len-vinalift, làm theo bản đó. Phiên th: đã xong phần mình, giữ nguyên mã 7797211c, chỉ sửa khi có lỗi. GIAO VIỆC cho phiên qt trên máy Windows: khi 7.2 đã chạy trên trang chính và chủ dự án đã đồng ý phần quyền, chạy len.cmd th-vinalift-kinh-doanh kèm --cau-hinh, chạy --thu trước. Không đẩy 7.3 vào main bằng git push. Chưa có giờ dự kiến.",
   "loai_vd": "quyen",
-  "van_de": "Bản có 4 quyền, 2 vai trò mới và đổi du_an.json. Gộp trước khi 7.2 lên thì máy chủ không tự đưa được cả hai.",
+  "van_de": "Bản có 4 quyền, 2 vai trò mới và đổi du_an.json nên máy chủ không nhận qua nút duyệt. Lời đồng ý ở phiên th chưa rõ có phải của chủ dự án. Phiên cloud không vào được máy chủ.",
   "giai_phap": "Phiên qt hỏi chủ dự án một lần về phần quyền, được trả lời thì ghi vào đây.",
   "tien_trinh": [
    {
@@ -60,7 +60,7 @@
     "luc": ""
    },
    {
-    "ten": "Gộp, lên Golive",
+    "ten": "Phiên qt trên Windows đưa lên",
     "luc": ""
    }
   ]
