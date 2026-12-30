@@ -21,6 +21,7 @@
   const veSo = () => {
     const n = (so.chua || 0) + (so.chu_de || 0), chu = n > 99 ? '99+' : n || '';
     for (const b of $$(`[data-dem="${MAN}"]`)) { b.textContent = chu; b.title = n ? `${n} tin chưa đọc` : ''; b.classList.toggle('do', !!so.nhac); }
+    navigator.setAppBadge?.(n).catch(() => { }); /* số đỏ trên biểu tượng khi đã đưa CRM ra Màn hình chính */
     const t = document.title.replace(/^\(\d+\+?\) /, ''); document.title = chu ? `(${chu}) ${t}` : t;
   };
   const datSo = s => { if (s) { so = s; veSo(); } };
@@ -88,7 +89,7 @@
   const veCu = App.veMan;
   App.veMan = function (k, ...a) {
     const g = $('.khung');
-    if (g && k === MAN && !g.classList.contains('gon')) { g.classList.add('gon'); g.dataset.tamGon = '1'; $$('.ben .muc', g).forEach(m => { m.title ||= $('span', m)?.textContent || ''; }); }
+    if (g && k === MAN && !dienThoai() && !g.classList.contains('gon')) { g.classList.add('gon'); g.dataset.tamGon = '1'; $$('.ben .muc', g).forEach(m => { m.title ||= $('span', m)?.textContent || ''; }); }
     else if (g?.dataset.tamGon && k !== MAN) { delete g.dataset.tamGon; g.classList.remove('gon'); }
     const kq = veCu.call(App, k, ...a); veSo(); return kq;
   };

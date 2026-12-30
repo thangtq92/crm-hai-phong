@@ -46,6 +46,19 @@ def kiem(t):
     ok('còn chữ chưa lưu, đang tích chọn, đang mở hộp thì không tải lại', all(x in keo for x in ('x.value !== x.defaultValue', '.bang input:checked', "$('dialog[open]')", 'activeElement?.matches(GO)')))
     ok('không giành cử chỉ của khung chat, cảnh 3D, khung tự cuộn', all(x in keo for x in ('.cnb', 'canvas', "touchAction === 'none'", 'scrollHeight > n.clientHeight')))
 
+    # ---- Nút Chat góc trên, ô tài khoản đứng yên, menu trượt trên điện thoại (chủ dự án yêu cầu 30/12/2026) ----
+    ap, acss, tt = man('khung-app'), _doc('loi', 'web', 'css', 'khung-app.css'), _doc('trung_tam', 'web', 'js', 'khoi-dong.js')
+    for ten_, ma in (('dự án', js), ('Trung tâm', tt)):
+        ok(f'{ten_}: nút thu gọn nằm cạnh ô tài khoản, trong phần đứng yên cuối menu', bool(re.search(r'<div class="toi"><button type="button" data-ttk>.*?</button><button class="nut-icon" id="gon"', ma)) and ma.count('id="gon"') == 1)
+        ok(f'{ten_}: khung gọi phần dùng chung ngay sau khi vẽ', 'App.khungApp();' in ma)
+    b = _khoi(acss, '\n.toi')
+    ok('ô tài khoản dính đáy menu, có nền riêng nên không lẫn chữ cuộn phía sau', 'position: sticky' in b and 'bottom: 0' in b and 'background: var(--ben-2)' in b, b)
+    ok('nút Chat chỉ có khi người đó mở được Chat', '$(\'[data-nav="chat-nb"]\', g)' in ap and 'if (coChat)' in ap)
+    ok('nút Lùi đóng ngăn menu chứ không rời màn', 'App.nganMo?.()' in loi and 'App.ngan(false)' in loi and 'setTimeout(lopHop' in ap)
+    ok('ngăn mở thì phía sau không bấm trúng', 'p.inert = mo' in ap)
+    ok('nút Chat trên điện thoại đủ rộng để bấm', 'width: 44px; min-height: 44px' in _khoi(acss, '.tren .nut-chat'))
+    ok('Trung tâm có phát tệp khung', "'khung-app.js'" in _doc('trung_tam', 'tep.py') and "'khung-app.css'" in _doc('trung_tam', 'tep.py'))
+
     b = _khoi(chung, '\n.trang')
     ok('màn rộng: nội dung không dồn về trái, lề hai bên bằng nhau', 'margin-inline: auto' in b and int((re.search(r'max-width: (\d+)px', b) or [0, 0])[1]) >= 2560, b)
 

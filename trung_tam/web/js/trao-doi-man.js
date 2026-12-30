@@ -73,7 +73,7 @@
   const ap = (c, lai) => {
     const p = +c.p || 0, x = ['cd', 'viec', 'tb'].includes(c.x) ? c.x : '';
     if (p !== S.p || (+c.cd || 0) !== S.goc) NB.thoiChon();
-    const doiPhong = lai || p !== S.p || x !== xx; if (doiPhong) donPhong(p); S.p = p; xx = x; goc.classList.toggle('mo-p', !!(p || x));
+    const doiPhong = lai || p !== S.p || x !== xx; if (doiPhong) donPhong(p); S.p = p; xx = x; goc.classList.toggle('vua-lui', goc.classList.contains('mo-p') && !p && !x); goc.classList.toggle('mo-p', !!(p || x));
     if (doiPhong) { o1 = null; if (p) moPhong(p, +c.tin); else x ? veXem() : veTrong(); } else if (p && +c.tin) nhayToi(+c.tin); else if (p) saukhi(() => { if (dinh1) cuoi1(); });
     moCd(+c.cd || 0); NB.veDs();
   };

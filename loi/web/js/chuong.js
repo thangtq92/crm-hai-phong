@@ -72,7 +72,7 @@
     if (b && b.parentElement !== noi) { b.remove(); b = null; }
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.className = 'chuong'; b.dataset.chuong = ''; b.setAttribute('aria-haspopup', 'dialog');
-      if (oBen) $('#gon', oBen).before(b); else noi.append(b);
+      if (oBen) $('.ben-dau', oBen).after(b); else noi.append(b);
       b.addEventListener('click', () => moBang(b));
     }
     const n = D?.chua || 0;
