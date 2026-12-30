@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import sys
+import threading
 import time
 
 DAY = os.path.dirname(os.path.abspath(__file__))
@@ -19,6 +20,30 @@ with May360(0) as m:
     sys.path.insert(0, GOC)
     from trung_tam import toan_canh as tc
     kt = m.kt
+
+    # ---------- Gom số: lượt toàn bộ tới lúc lượt 45 ngày đang chạy thì phải được lấy tiếp ----------
+    from trung_tam import gom
+    lay_that, luot, mo = gom._lay, [], threading.Event()
+
+    def gia_lay(ma, tu):
+        luot.append(tu)
+        mo.wait(10)
+        if len(luot) == 1 and ma == 'loi':
+            raise RuntimeError('dự án đang mở lại')
+    gom._lay = gia_lay
+    for ma in ('thu', 'loi'):
+        luot.clear()
+        mo.clear()
+        ngan = gom.lay(ma)
+        cung = [gom.lay(ma, '2025-01-01'), gom.lay(ma, gom.TU_DAU), gom.lay(ma), gom.lay(ma, '2024-01-01')]
+        mo.set()
+        ngan.join(10)
+        kt(f'gom số ({ma}): lượt hẹp xong thì lấy tiếp đúng một lượt rộng nhất, không chạy chồng, không sót', luot == [gom._cong(gom.hom_nay(), -44), gom.TU_DAU] and all(x is ngan for x in cung) and not (gom._dang or gom._tu or gom._cho), luot)
+    luot.clear()
+    gom.lay('thu', gom.TU_DAU).join(10)
+    gom.lay('thu').join(10)
+    kt('gom số: lần gọi sau vẫn lấy bình thường', luot == [gom.TU_DAU, gom._cong(gom.hom_nay(), -44)], luot)
+    gom._lay = lay_that
 
     # ---------- 0. Số cũ trả ngay, tính lại ở nền ----------
     goi_that, dem, cham, hong = tc.du_an.goi, [], [0], [False]
