@@ -10,7 +10,7 @@
   "luc": "2026-12-30T14:11",
   "tt": "cho_ban",
   "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
-  "ket_qua": "7.2 đang chạy trên trang chính. 7.3 đã vào main, GitHub đạt hết. Chạy thử trên Windows hỏng một bài do máy thiếu dbstat, đã sửa trung_tam/ct_db.py và thêm phép kiểm. NHẮN luồng th: phiên này giữ lượt lên 7.3.",
+  "ket_qua": "NHẮN qt: luồng này kiểm và đưa riêng 7.3 (3136070b) lên bằng len.cmd, không chuyển sang 7.4. 7.3 đã có lời đồng ý và đang kiểm dở. 7.3 lên rồi thì 7.4 không còn đổi du_an.json, nên máy chủ nhận được qua nút duyệt, khỏi kiểm lại trên Windows. Chưa lên. Bài học đã ghi vào CACH-LAM-VIEC.md, chot.py xếp bộ nặng.",
   "loai_vd": "cho",
   "van_de": "Lên bản có đổi khai báo phải qua bộ kiểm trên Windows, bộ này hỏng ở nhiều bài vì bài viết cho Linux hoặc thiếu tệp trong gói thử, không phải lỗi phần mềm.",
   "giai_phap": "Sửa từng bài cho chạy được trên cả hai máy, không bỏ hay nới phép nào. Đạt hết, có lời duyệt của chủ dự án thì lên.",
@@ -20,15 +20,15 @@
     "luc": "2026-12-30T14:16"
    },
    {
-    "ten": "Chủ dự án đồng ý quyền của 7.3",
-    "luc": "2026-12-30T14:16"
+    "ten": "Chủ dự án đồng ý 7.3 và phần sửa",
+    "luc": "2026-12-30T18:50"
    },
    {
-    "ten": "Bản 7.2 lên Golive",
-    "luc": ""
+    "ten": "Gộp 7.3 và phần sửa vào main",
+    "luc": "2026-12-30T18:57"
    },
    {
-    "ten": "Gộp 7.3, lên Golive",
+    "ten": "7.3 lên Golive",
     "luc": ""
    }
   ],

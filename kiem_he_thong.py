@@ -64,15 +64,15 @@ try:
     for ma in truoc: kt(f'Thêm tôi vào {ma}', (r := chu.goi('POST', '/tt/api/nhan-su/du-an', {'id': toi, 'ma': ma, 'vai_tro': 'quanly'}))[0] == 200, r)
     kt('Ô chuyển dự án có đủ hai dự án', sorted(d['ma'] for d in chu.goi('GET', '/tt/api/cua-toi')[1]['ds']) == ['an-cung', 'msmile'])
     k = 'tu=2026-12-01&den=2026-12-24'
-    for _ in range(40):
-        tq = {d['ma']: d for d in chu.goi('GET', '/tt/api/tong-quan?' + k)[1]['ds']}
-        if sum(tq['an-cung']['ngay'].get('doanh_so', [0])): break
-        time.sleep(.25)
     bc = chu.goi('GET', '/an-cung/api/bao_cao?' + k)[1]['tong']['doanh_thu']
+    for _ in range(40):  # Trung tâm cộng dần ở nền: chờ tới khi đủ số, quá 10 giây vẫn lệch thì phép dưới báo hỏng
+        tq = {d['ma']: d for d in chu.goi('GET', '/tt/api/tong-quan?' + k)[1]['ds']}
+        if tq['an-cung']['ky']['doanh_so'] == bc and sum(tq['an-cung']['ngay'].get('doanh_so', [0])): break
+        time.sleep(.25)
     kt(f'An Cung: Trung tâm khớp màn Báo cáo ({bc:,})', tq['an-cung']['ky']['doanh_so'] == bc, tq['an-cung']['ky'])
     for _ in range(40):  # từ 27/11 số lấy từ POS Cake (tinh_tu trong du_an.json), ngày trước đó vẫn là bảng Doanh số cũ
         ms = next(d for d in chu.goi('GET', '/tt/api/tong-quan?tu=2026-11-01&den=2026-11-26')[1]['ds'] if d['ma'] == 'msmile')['ky']
-        if ms['doanh_so']: break
+        if ms['doanh_so'] == bang_cu: break
         time.sleep(.25)
     kt(f'Msmile: Trung tâm khớp bảng Doanh số cũ trước ngày lấy số từ POS ({bang_cu:,})', ms['doanh_so'] == bang_cu, ms)
     for ma in truoc:
