@@ -4,7 +4,7 @@ Trung tâm không giữ khóa của dự án: đổi, thử, bỏ đều chuyể
 Màn này không bao giờ trả một khóa nào, chỉ 4 chữ cuối. Đổi, bỏ phải nhập lại mật khẩu, có nhật ký và báo mọi Chủ."""
 import datetime as dt
 
-from . import du_an, goi_thue, gui_thu, ket_noi_api, len_ban, phan_luong, phong_claude, thong_bao, xem_tu_xa, yc_giao_doi, yc_tu_xa
+from . import du_an, goi_thue, gui_thu, ket_noi_api, khoa_noi_dung, len_ban, phan_luong, phong_claude, thong_bao, xem_tu_xa, yc_giao_doi, yc_tu_xa
 from .nen import Loi, bay_gio, nhat_ky, route, rows
 from .so_yeu_cau import duoc_xem
 
@@ -44,13 +44,13 @@ def cap(x):
         t = k.tinh_trang(x)
         if t['duoc']:
             con = _con(t['het'])
-            ra.append(dict(ma=ma, ten=k.ten, viec=viec, duong=duong, co=t['co'], tao=t['tao'], het=t['het'], dung=t['dung'], con=con, muc='tat' if not t['het'] else 'nguy' if not t['co'] else 'canh' if con <= SAP_HET else 'tot'))
+            ra.append(dict(ma=ma, ten=k.ten, viec=viec, duong=duong, co=t['co'], tao=t['tao'], het=t['het'], dung=t['dung'], con=con, muc='tat' if not t['het'] else 'nguy' if not t['co'] else 'canh' if con <= SAP_HET else 'tot', **khoa_noi_dung.cua(k.o)))
     return ra
 
 
 @route('GET', '/tt/api/khoa-ket-noi', vai=('chu',))
 def xem(x):
-    """-> {luc, ds: [{ma, ten, viec, ds: [{ma, ten, noi, muc, chu, ct, luc, duong, dat, co, duoi, doi}]}], cap: [...], tat: [tên dự án chưa trả lời]}. dat: thử, đổi, bỏ được ngay ở màn này."""
+    """-> {luc, ds: [{ma, ten, viec, ds: [{ma, ten, noi, muc, chu, ct, luc, duong, dat, co, duoi, doi}]}], cap: [{..., noi, vuong: xem khoa_noi_dung.cua}], tat: [tên dự án chưa trả lời]}. dat: thử, đổi, bỏ được ngay ở màn này."""
     chay = [m for m in list(du_an._khai) if du_an.dang_chay(m)]
     hoi = phan_luong.hoi(chay, lambda ma: du_an.goi(ma, 'GET', '/noi-bo/khoa', cho=CHO), CHO, 'Kết nối và khóa')
     kq = {m: d['ds'] for m, d in hoi.items() if isinstance(d, dict) and isinstance(d.get('ds'), list)}
@@ -70,6 +70,14 @@ def xem(x):
         he[h['ma']] = h
     thu_tu = [*TEN, 'chat', 'sheet', 'drive', 'thu', 'giao-doi']
     return {'luc': bay_gio(), 'ds': sorted(he.values(), key=lambda h: thu_tu.index(h['ma']) if h['ma'] in thu_tu else len(thu_tu)), 'cap': cap(x), 'tat': [du_an._khai[m]['ten'] for m in du_an._khai if m not in kq]}
+
+
+@route('GET', '/tt/api/khoa-ket-noi/noi', vai=('chu',))
+def noi_dung(x):
+    """-> {luc, cap: như ở đường trên}. Nhẹ, không hỏi dự án nào: màn hỏi lại đường này để có trạng thái mới nhất."""
+    if goi_thue.LA_KHACH or not duoc_xem(x.user):
+        raise Loi('Phần này chỉ dành cho người duyệt bản', 403)
+    return {'luc': bay_gio(), 'cap': cap(x)}
 
 
 @route('POST', '/tt/api/khoa-ket-noi', vai=('chu',))

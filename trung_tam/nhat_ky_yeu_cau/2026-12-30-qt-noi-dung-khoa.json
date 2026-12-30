@@ -1,0 +1,96 @@
+[
+ {
+  "id": "qt-3012-noi-dung-khoa",
+  "luc": "2026-12-30T14:30",
+  "phien": "Cloud 30/12, đội làm việc, lượt 4",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Phải có màn quản lý khóa và trạng thái khóa, lấy trạng thái mới nhất, đang liên kết tới môi trường, thiết bị, tài khoản nào. Phải gợi ý thì mới biết xử lý.",
+  "ket_qua": "Màn Kết nối và khóa hiện nơi đang dùng từng khóa CRM cấp: môi trường, tài khoản, giờ gọi, phiên, được hay bị từ chối và vì sao, kèm từng bước sửa. Hộp Giao cho đội báo trước khi lần gần nhất đội không đọc được việc. Thêm lệnh ban-cat/doc_yeu_cau.py cho phiên cloud. Chưa gộp, chưa lên Golive.",
+  "loai_vd": "quyen",
+  "van_de": "CRM không tự biết tài khoản Claude, phải do máy gọi tự khai. Môi trường của lịch chưa gắn khóa đúng: gọi bằng lệnh mới thì CRM trả 401, khóa chưa đúng hoặc đã hết hạn. Mã 403 các lượt trước là do bộ chặn máy quét, che mất lý do này.",
+  "giai_phap": "Chủ dự án gắn Khóa đọc yêu cầu vào Network secrets của môi trường. Gộp theo lịch chung, sau bản 7.3.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2026-12-30T14:47"
+   },
+   {
+    "ten": "Chủ dự án đồng ý gộp",
+    "luc": "2026-12-30T18:44"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-noi-dung-khoa"
+ },
+ {
+  "id": "qt-3012-noi-dung-khoa-giao-dien",
+  "luc": "2026-12-30T14:47",
+  "phien": "Cloud 30/12, đội làm việc, lượt 4",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Giao diện trực quan, dễ nhìn. Luôn nhớ UX, UI và tốc độ.",
+  "ket_qua": "Mỗi máy là một dây nối với khóa: xanh là dùng được, đỏ là bị từ chối. Chỗ hỏng báo ngay đầu màn, có nút Sửa ngay. Cách sửa còn bốn ô, có nút chép sẵn. Đã xem trên khung máy tính và điện thoại, không tràn ngang. Chưa lên Golive.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Chỉ vẽ lại khi trạng thái đổi. Lượt hỏi trạng thái mất khoảng 3 mili giây khi thử trên máy cloud, chưa đo trên máy chủ thật.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2026-12-30T14:47"
+   },
+   {
+    "ten": "Chủ dự án duyệt gộp",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-noi-dung-khoa"
+ },
+ {
+  "id": "qt-3012-tien-trinh-con-ket",
+  "luc": "2026-12-30T14:56",
+  "phien": "Cloud 30/12, đội làm việc, lượt 4",
+  "kieu": "tu_hoc",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự tìm khi chạy thử tấn công",
+  "nguon_link": "",
+  "nhom": "sua_loi",
+  "tt": "cho_ban",
+  "hoi": "Tiến trình phụ của Trung tâm có lúc kẹt mãi và giữ cổng mạng.",
+  "ket_qua": "Đã tìm ra nguyên nhân, chưa sửa. Hai máy mẫu tắt rồi mà tiến trình con còn kẹt, giữ cổng 8842 và 8844 nên lượt thử sau không mở được.",
+  "loai_vd": "loi",
+  "van_de": "subprocess.Popen dùng preexec_fn trong lúc đang chạy nhiều luồng: tiến trình con dọn kết nối SQLite của luồng khác rồi chờ một khóa không ai mở. Có ở api_sao_luu.py, cau_truc.py, pl_nhom.py, ra_ma.py. Máy chủ thật chạy cùng mã nên có thể gặp, chưa kiểm được.",
+  "giai_phap": "Bỏ preexec_fn, hạ ưu tiên bằng lệnh nice hoặc gọi os.nice ở đầu tiến trình phụ. Làm thành việc riêng.",
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân",
+    "luc": "2026-12-30T14:56"
+   },
+   {
+    "ten": "Sửa",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "Tài liệu Python, subprocess: preexec_fn không an toàn khi có nhiều luồng",
+    "link": "https://docs.python.org/3/library/subprocess.html"
+   }
+  ]
+ }
+]

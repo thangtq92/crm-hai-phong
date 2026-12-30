@@ -17,6 +17,8 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 | Gộp vào `main`, viết `BAN-TIEP.md`, đưa lên Golive | Được, theo `CLAUDE.md` mục 7 | Được, theo `CLAUDE.md` mục 7 |
 | Quyết việc phải hỏi riêng (giá, lương, quyền, xóa dữ liệu, mở ra ngoài) | Chủ dự án | Chủ dự án, không tự quyết |
 
+**Đọc việc từ CRM.** Phiên cloud chạy `python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-<số> ... --anh <thư mục>`, thêm `--tk qt|lc|th` khi biết mình là ai. Không gọi tay bằng curl: CRM coi là máy quét và không nói được lý do. Lệnh báo không cho đọc thì chép nguyên các bước nó in ra cho chủ dự án, không đoán nội dung việc.
+
 **Một việc đi qua năm bước**
 1. **Xem.** `python3 -X utf8 -B ban-cat/ai_lam.py` cho biết ai đang làm gì. Thêm tên tệp để hỏi riêng các tệp sắp sửa.
 2. **Nhận.** Cắt nhánh từ `main` mới nhất (cloud: `git fetch origin main`, rồi `git switch -c viec/lc-<tên> origin/main`). Ghi dòng `dang` vào Sổ yêu cầu, commit với `[skip ci]` trong lời ghi, đẩy lên ngay. Từ lúc này bên kia thấy việc đã có người nhận. Hai bên cùng nhận một việc thì nhánh đẩy lên trước được làm.

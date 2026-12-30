@@ -257,11 +257,11 @@ def _ns_toi(u):
 
 def man_tt(u):
     """Các màn của Trung tâm người này mở được. Menu và trang Hướng dẫn (huong_dan_quyen.py) cùng dùng."""
-    from . import noi_chuyen, ns_xep_ca, so_yeu_cau
+    from . import khach_web, noi_chuyen, ns_xep_ca, so_yeu_cau
     v = u['vai_he_thong']
     man = {'chu': ['tong-quan', 'bao-sang', 'van-phong', 'bo-nao', 'ban-do', 'du-an', 'nhan-su', 'khach-thue', 'gioi-thieu', 'nhat-ky', 'so-loi', 'khoa-ket-noi', 'suc-khoe', 'cau-truc', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'bao-sang', 'van-phong', 'bo-nao', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
     man = [*man, 'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'phong-claude'] if so_yeu_cau.duoc_xem(u) else man
-    return goi_thue.loc_man([*man, 'trang-toi', 'yeu-cau', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *noi_chuyen.man(u), *ns_nen.man(u), *ns_xep_ca.man(u)])
+    return goi_thue.loc_man([*man, 'trang-toi', 'yeu-cau', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *khach_web.man(u), *noi_chuyen.man(u), *ns_nen.man(u), *ns_xep_ca.man(u)])
 
 
 @route('GET', '/tt/api/toi', mo=True)
