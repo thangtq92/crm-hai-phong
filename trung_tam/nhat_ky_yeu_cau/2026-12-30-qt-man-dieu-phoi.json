@@ -1,0 +1,32 @@
+[
+ {
+  "id": "qt-3012-man-dieu-phoi",
+  "luc": "2026-12-30T19:17",
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Màn hình trên CRM để quản lý và điều khiển việc của qt, lc, th, token, thứ tự lên bản. Làm ảnh giao diện và mô phỏng cho xem trước.",
+  "ket_qua": "Đã làm bản mô phỏng bấm được và ảnh, gửi trong phiên. Thẻ Điều phối ở Phòng Lập Trình: cần bạn xử lý, việc đang chạy theo tài khoản, thứ tự lên bản, giao việc mới. Chưa viết vào CRM.",
+  "loai_vd": "gioi_han",
+  "van_de": "CRM không tự biết token còn lại của tài khoản Claude và không tự mở được phiên của tài khoản khác khi chưa nối lịch chạy.",
+  "giai_phap": "Token do người bấm đánh dấu. Đợt 1 lưu phiếu trong CRM, coder đọc bằng khóa chỉ đọc. Đợt 2 thêm nút mở phiên khi từng tài khoản đã nối.",
+  "tien_trinh": [
+   {
+    "ten": "Mô phỏng",
+    "luc": "2026-12-30T19:17"
+   },
+   {
+    "ten": "Chủ dự án chốt giao diện",
+    "luc": ""
+   },
+   {
+    "ten": "Viết vào CRM",
+    "luc": ""
+   }
+  ]
+ }
+]
