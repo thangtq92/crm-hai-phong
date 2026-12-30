@@ -55,8 +55,14 @@ with May(8757) as m:
         f.write('không phải json\n' + '\n'.join(map(json.dumps, dong)))
     with open(nk[:-6] + '.meta.json', 'w', encoding='utf-8') as f:
         json.dump({'description': 'Việc bịa'}, f)
-    os.symlink(nk, os.path.join(_t.name, 'lien-ket.output'))
-    d = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'do_token.py'), nk, os.path.join(_t.name, 'lien-ket.output')], capture_output=True, text=True, encoding='utf-8', timeout=60)
+    lk = os.path.join(_t.name, 'lien-ket.output')
+    try:
+        os.symlink(nk, lk)
+    except OSError:
+        if os.name != 'nt':
+            raise
+        lk = os.path.join(_t.name, '.', 'agent-bia.jsonl')  # Windows đòi quyền riêng mới tạo được liên kết: đưa cùng tệp hai lần bằng đường khác. Liên kết thật thì GitHub kiểm
+    d = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'do_token.py'), nk, lk], capture_output=True, text=True, encoding='utf-8', timeout=60)
     kt('đo token ra số đúng, không đếm trùng', d.returncode == 0 and 'Việc bịa' in d.stdout and 'model model-bia | lượt 2 | lệnh 1 | token mới 2.020 | đọc lại 10.000 | ra 100' in d.stdout and 'Bash 1.500 ký tự' in d.stdout and 'Tổng 1 agent' in d.stdout, d.stdout + d.stderr[-300:])
     kt('đo token không in nội dung lệnh hay kết quả', 'BIMAT' not in d.stdout + d.stderr)
     nhom = set(re.findall(r'`(\w+)`', ' '.join(d.rsplit('|', 2)[1] for d in doc('BAN-DO-MA.md').split('## Trung tâm')[0].splitlines() if d.startswith('| ') and 'loi/crm/' in d)))

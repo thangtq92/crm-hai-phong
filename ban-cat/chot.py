@@ -130,6 +130,10 @@ bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 co = {os.path.basename(f) for _, _, f, _, _ in bo_kiem}  # bài kiểm mới viết mà quên khai ở trên thì tự thêm, không bài nào nằm ngoài lượt kiểm
 bo_kiem[-1:-1] = [(f'Chưa khai trong chot.py: {f[:-3]}', B, os.path.join('trung_tam', 'kiem', f), [], 0) for f in sorted(os.listdir(os.path.join(B, 'trung_tam', 'kiem'))) if f.endswith('_kiem.py') and f not in co]
+# Bài đọc cả ban-cat, .claude, BAN-DO-MA.md, LICH-SU-GOLIVE.md. Gói không mang các phần đó nên chạy ở kho nguồn: cùng một bản mã, vẫn kiểm đủ từng phép
+CAN_KHO = {f'{x}_kiem.py' for x in ('lo_trinh', 'claude_nhip', 'noi_chuyen', 'phong_viec', 'phong_claude', 'cau_truc', 'cua_loi_doc', 'pl_chia', 'phong_ai', 'phong_lap_trinh', 'lo_khoa')}
+assert CAN_KHO <= {os.path.basename(x[2]) for x in bo_kiem}, 'bài trong CAN_KHO đã đổi tên'
+bo_kiem = [(n, nguon if os.path.basename(f) in CAN_KHO else c, f, a, ms) for n, c, f, a, ms in bo_kiem]
 os.environ.update(PYTHONUTF8='1', HP_GIAI_MA=os.path.join(nguon, 'ban-cat', 'sao-luu', 'giai-ma.ps1'), HP_CANH_MA=os.path.join(nguon, 'ban-cat', 'canh'), HP_KHACH_MA=os.path.join(nguon, 'ban-cat', 'khach'), HP_DAI_MA=os.path.join(nguon, 'ban-cat', 'dai-viet-nam.py'))  # chương trình máy chủ của khách thuê không nằm trong gói, bài kiểm lấy từ nguồn
 for x in ('CRM_DU_AN', 'KIEM_DU_AN'): os.environ.pop(x, None)
 assert 'KIEM_DU_AN' in open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read(), 'kiem_tra.py đổi cách chọn dự án'

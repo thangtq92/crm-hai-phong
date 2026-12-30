@@ -12,8 +12,8 @@
   "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
   "ket_qua": "7.2 đang chạy trên trang chính. 7.3 đã vào main, GitHub đạt hết. Chạy thử trên Windows hỏng một bài do máy thiếu dbstat, đã sửa trung_tam/ct_db.py và thêm phép kiểm. NHẮN luồng th: phiên này giữ lượt lên 7.3.",
   "loai_vd": "cho",
-  "van_de": "Python trên Windows không kèm dbstat nên phần đo dung lượng của 7.0 ghi nhầm là lỗi. GitHub chạy Linux nên không thấy.",
-  "giai_phap": "Gộp bản sửa, chạy lại trọn bộ trên Windows, có lời duyệt của chủ dự án thì lên bằng len.cmd kèm tệp khai báo.",
+  "van_de": "Lên bản có đổi khai báo phải qua bộ kiểm trên Windows, bộ này hỏng ở nhiều bài vì bài viết cho Linux hoặc thiếu tệp trong gói thử, không phải lỗi phần mềm.",
+  "giai_phap": "Sửa từng bài cho chạy được trên cả hai máy, không bỏ hay nới phép nào. Đạt hết, có lời duyệt của chủ dự án thì lên.",
   "tien_trinh": [
    {
     "ten": "Soát nhánh, xếp thứ tự",
