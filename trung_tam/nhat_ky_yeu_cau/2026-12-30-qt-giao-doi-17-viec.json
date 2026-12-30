@@ -1,0 +1,47 @@
+[
+ {
+  "id": "qt-3012-giao-doi-17-viec",
+  "luc": "2026-12-30T07:07",
+  "phien": "Cloud 30/12, đội làm việc, lượt 2",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc, nút Giao cho đội",
+  "nguon_link": "",
+  "nhom": "cong_cu",
+  "tt": "vuong",
+  "hoi": "Giao cho đội 17 việc: YC-134, YC-132, YC-133, YC-131, YC-130, YC-87, YC-88, YC-89, YC-90, YC-91, YC-98, YC-105, YC-117, YC-118, YC-119, YC-120, YC-121.",
+  "ket_qua": "Chưa sửa mã việc nào. Không đọc được nội dung và ảnh của cả 17 việc nên không đoán để làm.",
+  "loai_vd": "quyen",
+  "van_de": "CRM trả 403 khi gọi đường đọc yêu cầu, cả khi gửi thường (mã 464D63C5) lẫn khi gửi chữ giữ chỗ để cổng mạng gắn khóa (mã 1D60231A). Lượt giao trước lúc 06:27 cũng bị như vậy. Khóa đúng và còn hạn thì cửa vào cho qua, trừ khi địa chỉ bị chặn tay, nên nhiều khả năng máy cloud của lịch này chưa có khóa đúng. Lệnh giao chỉ có mã, không có nhóm việc.",
+  "giai_phap": "Gắn Khóa đọc yêu cầu còn hạn vào môi trường cloud của lịch này rồi giao lại. Theo sổ cũ, YC-105 còn chờ chủ dự án gửi ảnh và chốt trạng thái đơn bên POS Cake; YC-117 tới YC-121 là các đợt tái cấu trúc phải làm lần lượt sau YC-116.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc việc từ CRM",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-134",
+   "YC-132",
+   "YC-133",
+   "YC-131",
+   "YC-130",
+   "YC-87",
+   "YC-88",
+   "YC-89",
+   "YC-90",
+   "YC-91",
+   "YC-98",
+   "YC-105",
+   "YC-117",
+   "YC-118",
+   "YC-119",
+   "YC-120",
+   "YC-121"
+  ]
+ }
+]
