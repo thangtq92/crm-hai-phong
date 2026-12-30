@@ -110,5 +110,28 @@ kt('màn hình và nhật ký không hiện địa chỉ máy chủ, tệp khóa
 r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(BC, 'viec.py'), 'gop'], cwd=C, capture_output=True, text=True, encoding='utf-8'); kt('viec.py gop dừng: mã thoát 1, có dòng KẾT QUẢ', r.returncode == 1 and 'KẾT QUẢ: DỪNG' in r.stdout, r)
 shutil.copy(os.path.join(H, '..', 'len.cmd'), C); r = subprocess.run(['powershell', '-NoProfile', '-Command', f"cd '{C}'; .\\len.cmd mot --so 3.99 --tom 'câu có dấu' --ghi '{GHI_F}' --duyet ' '; exit $LASTEXITCODE"], capture_output=True, text=True, encoding='utf-8', errors='replace')
 kt('gõ .\\len.cmd trong PowerShell: nhận chữ có dấu, trả đúng mã thoát', r.returncode == 1 and 'thiếu lời duyệt' in r.stdout and 'câu có dấu' in doc(sorted([os.path.join(BC, 'nhat-ky', f) for f in os.listdir(os.path.join(BC, 'nhat-ky'))], key=os.path.getmtime)[-1]), r)
+# ---------- Soi gói: chỉ tệp kết quả thử tấn công của chính lượt kiểm được khác git ----------
+os.makedirs(os.path.join(BC, 'ra-soat'), exist_ok=True); shutil.copy(os.path.join(H, 'ra-soat', 'ket_qua.py'), os.path.join(BC, 'ra-soat'))
+SG = os.path.join(T, 'soi-goi'); SO_T = ph_len.SO_THU; w(os.path.join(C, SO_T), '{"cu": 1}\n'); g('add', SO_T); g('commit', '-qm', 'so thu cu')
+def soi(chu, them=()):
+    shutil.rmtree(SG, ignore_errors=True); ma = g('rev-parse', 'HEAD')
+    for f in g('ls-tree', '-r', '--name-only', ma, '--', 'chay.py', 'loi', 'trung_tam', 'du_an').splitlines(): w(os.path.join(SG, f), g('show', f'{ma}:{f}') and subprocess.run([GIT, '-C', C, 'show', f'{ma}:{f}'], capture_output=True).stdout.decode())
+    if chu is not None: w(os.path.join(SG, SO_T), chu)
+    for f in them: w(os.path.join(SG, f), 'la')
+    with tarfile.open(SG + '.tgz', 'w:gz') as t_: [t_.add(os.path.join(SG, x), x) for x in os.listdir(SG)]
+    return ph_len.soi_goi(SG + '.tgz', ma)
+import tarfile; sys.path.insert(0, os.path.join(BC, 'ra-soat')); import ket_qua as KQT; sys.path.pop(0)
+def thu(n1, n2, hong=0): KQT.luu('bao_mat', C, [(i >= hong, 'A', f'phep {i}', '') for i in range(n1)]); KQT.luu('tan_cong', C, [(True, 'A', f'do {i}', '') for i in range(n2)]); return KQT._chu(KQT.gop())
+s0 = thu(58, 21); kt('soi gói: số thử tấn công mới của lượt kiểm, hoặc bản trong git, đều qua', soi(s0) == [] and soi(None) == [], (soi(s0), soi(None)))
+kt('soi gói: tệp số liệu bị sửa một chữ thì dừng', soi(s0.replace('hep 3"', 'hep x"')) == [SO_T])
+kt('soi gói: tệp mã khác git thì vẫn dừng, kể cả khi số thử tấn công đúng', soi(s0, ['loi/a.py']) == ['loi/a.py'] and soi(s0, ['loi/la.py']) == ['loi/la.py'])
+kt('soi gói: có phép lọt thì dừng', soi(thu(58, 21, 1)) == [SO_T]); kt('soi gói: thiếu phép thì dừng', soi(thu(57, 21)) == [SO_T])
+# ---------- Tệp khai Kinh doanh cho Vinalift, gọi đúng như len.sh: tham số là thư mục msmile ----------
+DA = os.path.join(T, 'du_an_vl'); w(os.path.join(DA, 'msmile', 'du_an.json'), '{"ma": "msmile"}'); w(os.path.join(DA, 'vinalift', 'du_an.json'), '{"ma": "vinalift", "ten": "V"}')
+goi_cua = [x for x in doc(os.path.join(H, 'len.sh')).splitlines() if 'cau-hinh-$T.py' in x and 'python3' in x]
+khai = lambda: subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(H, 'cau-hinh-vinalift-kd.py'), os.path.join(DA, 'msmile')], capture_output=True, text=True, encoding='utf-8')
+r = khai(); d1 = doc(os.path.join(DA, 'vinalift', 'du_an.json')); r2 = khai(); d = json.loads(d1)
+kt('tệp khai Vinalift chạy đúng với cách len.sh gọi, chạy lần hai không đổi, không đụng Msmile', '$G/du_an/msmile' in goi_cua[0] and r.returncode == r2.returncode == 0 and set(d['vai_tro']) == {'kinh_doanh', 'truong_kd'} and len(d['quyen'][0][1]) == 4 and d['ten'] == 'V'
+   and doc(os.path.join(DA, 'vinalift', 'du_an.json')) == d1 and doc(os.path.join(DA, 'msmile', 'du_an.json')) == '{"ma": "msmile"}', (goi_cua, r, r2))
 kt('không sót thư mục tạm, không sót lượt dở', 'tam-' not in g('worktree', 'list'), g('worktree', 'list'))
 if '--in' in sys.argv: print(THU, '\n', '=' * 80, '\n', THAT)
