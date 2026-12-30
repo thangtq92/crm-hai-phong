@@ -108,12 +108,19 @@ with May(8761) as m:
     kt('thân chỉ có mã YC, việc gấp trước', json.loads(than) == {'text': 'YC-902, YC-901'}, than)
     x = q.get(D + '?ma=YC-901')[1]['ds'][0]
     kt('việc sang Đã giao đội, có link và giờ', x['tt'] == 'gui' and x['phien'] == r['phien'] and x['gui'], x)
-    dv = {v['id']: v for v in q.get(V + '?moi=100')[1]['ds'] if v.get('id')}
+    def lat_het(duong):
+        """Danh sách Đầu vào đủ mọi trang: một trang tối đa 100 dòng, sổ thật dài hơn thì phải lật hết."""
+        r, t = q.get(duong)[1], 2
+        while len(r['ds']) < r['tong'] and (them_ := q.get(f'{duong}&trang={t}')[1]['ds']):
+            r['ds'], t = r['ds'] + them_, t + 1
+        return r
+
+    dv = {v['id']: v for v in lat_het(V + '?moi=100')['ds'] if v.get('id')}
     kt('Đầu vào: có phiên nhận mới tính là Đội đang làm', dv[901]['ngan'] == 'dang' and dv[901]['phien'] == r['phien'] and dv[903]['ngan'] == 'san')
     kt('giao lại việc đã giao thì từ chối, không gọi thêm', giao(901)[0] == 409 and len(LUOT) == 1)
     kt('việc chưa duyệt, mã sai kiểu, mã không có thì từ chối', [q.post(G, {'viec': 'giao', 'ids': i})[0] for i in ([920], [], 'x', [903, 903], [True], [99999], list(range(1, 32)))] == [400] * 7 and len(LUOT) == 1)
     q.post(V, {'ids': [903]})
-    dv = {v['id']: v for v in q.get(V + '?moi=100')[1]['ds'] if v.get('id')}
+    dv = {v['id']: v for v in lat_het(V + '?moi=100')['ds'] if v.get('id')}
     kt('mới chép lệnh thì nói là Đã chép lệnh, không tính là đội đang làm', (dv[903]['ngan'], dv[903]['ten_tt'], dv[903]['phien']) == ('chep', 'Đã chép lệnh', ''), dv[903])
     q.post(D, {'viec': 'dat', 'ids': [901], 'tt': 'hang'})
     kt('đưa lại vào hàng thì hết link phiên cũ', q.get(D + '?ma=YC-901')[1]['ds'][0]['phien'] == '')
@@ -149,7 +156,7 @@ with May(8761) as m:
         KIEU['k'] = k
         ma, r = giao(i)
         kt(f'mã phiên dạng {k}: ghi là đã giao, link không lấy từ nơi lạ', ma == 200 and r['phien'] == link and ngan(i) == 'gui', (ma, r))
-    dv = {v['id']: v['ngan'] for v in q.get(V + '?moi=100')[1]['ds'] if v.get('id')}
+    dv = {v['id']: v['ngan'] for v in lat_het(V + '?moi=100')['ds'] if v.get('id')}
     kt('không rõ mã phiên vẫn tính là Đội đang làm, không phải mới chép lệnh', dv[932] == 'dang', dv[932])
     # Chưa rõ, người giao đã thấy phiên: ghi tay, không gọi Claude
     KIEU['k'], n = 'tot', len(LUOT)

@@ -61,8 +61,15 @@ with May(0) as m:
     q.post(G, {'viec': 'luu', 'dia_chi': 'https://api.anthropic.com/v1/claude_code/routines/trig_01ThuNghiem234/fire', 'khoa': 'sk-ant-' + 'oat01-' + 'KhoaGiaDeKiem_-7788', 'mat_khau': m.mk})
     khoa = q.post('/tt/api/phong-claude/khoa', {'viec': 'tao', 'mat_khau': m.mk})[1]['khoa']
 
+    def lat_het(duong):
+        """Danh sách Đầu vào đủ mọi trang: một trang tối đa 100 dòng, sổ thật dài hơn thì phải lật hết."""
+        r, t = q.get(duong)[1], 2
+        while len(r['ds']) < r['tong'] and (them_ := q.get(f'{duong}&trang={t}')[1]['ds']):
+            r['ds'], t = r['ds'] + them_, t + 1
+        return r
+
     def xem(ngan='', them=''):
-        return q.get(f'{P}/dau-vao?ngan={ngan}&moi=100{them}')[1]
+        return lat_het(f'{P}/dau-vao?ngan={ngan}&moi=100{them}')
 
     def khop(r):
         """Ba điều: mỗi việc một ngăn, tổng ngăn bằng tổng việc, số trên thẻ bằng số dòng khi bấm vào."""

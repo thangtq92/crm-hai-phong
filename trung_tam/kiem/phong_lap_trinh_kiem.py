@@ -96,11 +96,18 @@ with May(8757) as m:
     kt('bản chờ duyệt hiện ở cổng 2 và ở chỗ kẹt', r['cong'][1]['cho'] == 1 and any('Bản 9.1' in n['chu'] for n in r['nghen']), r['cong'])
 
     # ---------- Đầu vào ----------
+    def lat_het(duong):
+        """Danh sách Đầu vào đủ mọi trang: một trang tối đa 100 dòng, sổ thật dài hơn thì phải lật hết."""
+        r, t = q.get(duong)[1], 2
+        while len(r['ds']) < r['tong'] and (them_ := q.get(f'{duong}&trang={t}')[1]['ds']):
+            r['ds'], t = r['ds'] + them_, t + 1
+        return r
+
     V = D + '/dau-vao'
     kt('đầu vào: người không giao việc cho Claude thì không xem, không giao được', [a.get(V)[0], a.post(V, {'ids': [1]})[0]] == [403, 403])
     for i, (h, tt, uu) in enumerate((('Sửa chữ trên nút tải bảng công việc', 'hang', 2), ('Thêm bộ lọc cho Bảng lương, phân quyền ai được xem', 'hang', 1), ('- Xây dựng màn báo cáo mới\n- Có biểu đồ và bảng xuất Excel\n- Gửi thông báo khi trễ hạn', 'moi', 3), ('Đổi giá sản phẩm từ Excel', 'tam', 3))):
         c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,uu) VALUES(?,?,'tay',?,?,?,?)", (910000 + i, f'dv{i}', h, tt, luc(), uu))
-    r = q.get(V + '?moi=100')[1]
+    r = lat_het(V + '?moi=100')
     cua = {v['id']: v for v in r['ds'] if v.get('id')}
     kt('mỗi việc một dòng, đúng ngăn, tổng các ngăn bằng tổng việc', [cua[910000 + i]['ngan'] for i in range(4)] == ['san', 'san', 'duyet', 'sau'] and sum(n['so'] for n in r['ngan']) == r['tong'] and len({v['ma'] for v in r['ds']}) == len(r['ds']), r['ngan'])
     kt('đội theo cỡ việc: sửa chữ thì ít người, nhiều ý thì đủ 10', len(cua[910000]['doi']['vai']) == 3 and len(cua[910002]['doi']['vai']) == 10 and all(set(v['doi']['vai']) <= tep and v['doi']['vai'][-1] == 'dua-len' and 'kiem-thu' in v['doi']['vai'] and v['doi']['vi'] for v in r['ds']))
