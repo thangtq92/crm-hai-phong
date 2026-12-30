@@ -80,14 +80,23 @@ with May(0) as m:
     kt('chữ trong mã không bị nhận nhầm thành bảng', not [k for k in that['bang'] if re.fullmatch(r'(tt:)?(if|not|exists)', k)])
     kt('người khác không xem, không đo được', [m.nguoi(n).get(DAN)[0] for n in ('gd', 'a')] + [m.nguoi('gd').get(DAN + '/ram')[0], m.nguoi('gd').post(DAN + '/do', {})[0]] == [403] * 4)
     q = m.nguoi('chu')
+
+    def dat_luc(luc):
+        """Đặt giờ của lần đo trước: máy chậm thì lượt đo tự chạy chen vào, phép kiểm không được tùy vào nhanh chậm."""
+        with open(D.TEP + '.kiem', 'w', encoding='utf-8') as f:
+            json.dump(D.da_do() | {'luc': luc}, f)
+        os.replace(D.TEP + '.kiem', D.TEP)
+    dat_luc('')
     kt('bấm Đo lại thì chạy nền', q.post(DAN + '/do', {})[0] == 200)
-    for _ in range(120):
+    han = time.monotonic() + 200  # lượt đọc mã đầu tiên được phép tới 180 giây (cau_truc.quet)
+    while time.monotonic() < han:
         ma, r = q.get(DAN)
         if ma == 200 and r['do']['luc'] and not r['do']['dang']:
             break
         time.sleep(.5)
     tt = {x['b']: x for x in r['bang'] if x['kho'] == 'tt'} if ma == 200 else {}
     kt('đo thật: có số của Trung tâm, đủ các tệp', ma == 200 and tt['tai_khoan']['o']['trung-tam'][0] >= 3 and any(n['ma'] == 'trung-tam' and len(n['tep']) >= 2 for n in r['noi']) and len(r['lich']) == 1, str(r)[:300])
+    dat_luc(D.bay_gio())
     kt('vừa đo xong thì không đo dồn dập', q.post(DAN + '/do', {})[0] == 400)
     ma, r = q.get(DAN + '/ram')
     kt('nhớ đệm trong RAM', ma == 200 and r['ds'][0]['ma'] == 'trung-tam' and 'trung' in r['ds'][0], r)
