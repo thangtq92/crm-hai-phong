@@ -42,6 +42,7 @@ _so, _quen, _da_ghi, _khoa = OrderedDict(), OrderedDict(), OrderedDict(), thread
 _kho = None
 LOI_DOC = {}  # {đường GET chỉ đọc: hàm so khóa}, do xem_tu_xa.loi_doc khai. Đúng khóa còn hạn thì qua lớp 2, 3, 4; lớp 1 vẫn chặn được
 LOI_GHI = {}  # {(phương thức, đường): xem_tu_xa.Khoa}, do Khoa.loi_ghi khai. Chỉ có đường báo tiến độ; thêm đường khác phải được chủ dự án duyệt
+THEO = {}  # {(phương thức, đường): hàm nhận lượt gọi vừa xong}, do xem_tu_xa.Khoa khai: ghi nơi nào vừa dùng khóa, được hay bị từ chối
 mang = functools.lru_cache(4096)(tai_khoan._mang)
 
 
@@ -226,6 +227,8 @@ def con_khoa(ip, that=True):
 
 def sau(h, method):
     """Sau mỗi lượt: đếm điểm nghi ngờ của địa chỉ chưa đăng nhập. Có người của mình đang dùng ở đó thì không bao giờ khóa."""
+    if theo := THEO.get((method, h.sach)):
+        theo(h)
     ip = h.ip()
     muc_ = muc_may()
     if muc_ == TAT or ip in tai_khoan.MAY_NAY or h.sach == '/healthz':

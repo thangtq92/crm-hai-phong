@@ -362,9 +362,11 @@
   "loi/crm/page_so.py": "acc3e6c83fa5"
  },
  "ket-noi-va-khoa": {
-  "trung_tam/web/js/khoa-ket-noi.js": "c2a1929205e7",
+  "trung_tam/web/js/khoa-ket-noi.js": "7049c56c99f0",
   "trung_tam/web/js/khoa-ket-noi-buoc.js": "f1da63350270",
-  "trung_tam/khoa_ket_noi.py": "6fc882fe5c99",
+  "trung_tam/web/js/khoa-ket-noi-noi.js": "2b4a6b32db63",
+  "trung_tam/khoa_noi_dung.py": "9e700e96daef",
+  "trung_tam/khoa_ket_noi.py": "1819522ff9a2",
   "loi/crm/khoa_ket_noi.py": "516de91391b5",
   "trung_tam/cau_hinh.py": "fd0b067d6071"
  },
@@ -680,9 +682,9 @@
   "trung_tam/web/js/lo-trinh.js": "2130fca6ff5b",
   "trung_tam/web/js/so-yeu-cau.js": "109fd40bbc98",
   "trung_tam/yc_duyet.py": "bb50b4cf2a63",
-  "trung_tam/yc_giao_doi.py": "42e641bd5f3e",
-  "trung_tam/web/js/yc-giao-doi.js": "2e0ffb68acfc",
-  "trung_tam/xem_tu_xa.py": "9c2ca92df1a7",
+  "trung_tam/yc_giao_doi.py": "2be0de5772a5",
+  "trung_tam/web/js/yc-giao-doi.js": "6fff527b3ca1",
+  "trung_tam/xem_tu_xa.py": "3cc41ef33051",
   "trung_tam/web/js/xem-tu-xa.js": "d85a597c02df",
   "trung_tam/web/js/yc-duyet.js": "f4b50217ee11",
   "trung_tam/yc_sua.py": "84ade3c2842b",

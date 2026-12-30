@@ -4,7 +4,7 @@ hoi: Khóa POS, Facebook, AI sắp hỏng hoặc nghi bị lộ thì đổi ở 
 tom: Xem mọi khóa của các dự án trên một màn, thử, đổi, bỏ ngay tại đó. Khóa mới hỏng thì khóa cũ vẫn chạy.
 ai: giam_doc
 man: khoa-ket-noi
-tep: trung_tam/web/js/khoa-ket-noi.js, trung_tam/web/js/khoa-ket-noi-buoc.js, trung_tam/khoa_ket_noi.py, loi/crm/khoa_ket_noi.py, trung_tam/cau_hinh.py
+tep: trung_tam/web/js/khoa-ket-noi.js, trung_tam/web/js/khoa-ket-noi-buoc.js, trung_tam/web/js/khoa-ket-noi-noi.js, trung_tam/khoa_noi_dung.py, trung_tam/khoa_ket_noi.py, loi/crm/khoa_ket_noi.py, trung_tam/cau_hinh.py
 tiep: suc-khoe-he-thong, giu-ban-sao-du-lieu, cai-dat-he-thong
 ---
 Khóa là chìa để CRM lấy đơn từ POS Cake, chi phí từ Facebook, gọi AI. Khóa hỏng thì số ngừng về. Khóa lộ thì người lạ xem được đơn và khách.
@@ -40,6 +40,17 @@ Tin nhắn Pancake có khóa riêng từng Page. Google Sheet, Google Drive, h�
 ## Khóa CRM cấp cho máy khác
 
 Phần dưới cùng là khóa CRM tạo ra cho phiên Claude gọi vào. Mỗi khóa chỉ mở đúng một việc, dùng 90 ngày. Còn 14 ngày, rồi còn 3 ngày, CRM báo chuông cho Chủ. Chỉ người duyệt bản thấy phần này.
+
+Dưới mỗi khóa là dây nối tới từng máy vừa gọi: xanh là dùng được, đỏ là bị từ chối. Mỗi dòng có tên môi trường, tài khoản Claude, giờ gọi, đường mở phiên. Màn tự lấy lại 20 giây một lần, bấm [[Lấy trạng thái mới]] để lấy ngay. Tên và tài khoản do máy gọi tự khai, CRM không tự biết được.
+
+## Đội báo không đọc được việc
+
+1. Mở màn này. Đầu màn có dải đỏ ghi máy nào bị từ chối và vì sao. Bấm [[Sửa ngay]].
+2. Làm bốn ô từ trái sang: Lấy khóa, Mở đúng môi trường, Gắn khóa, Thử lại. Ô nào cần dán thì có nút chép sẵn.
+3. Bấm [[Chép câu thử]], dán vào một phiên Claude mới ở đúng môi trường đó.
+4. Dây nối chuyển từ đỏ sang xanh, ghi [[Dùng được]] là xong. Lúc này mới giao việc lại.
+
+Mỗi tài khoản Claude có môi trường riêng. Gắn khóa ở tài khoản này thì tài khoản kia vẫn phải gắn. Hộp Giao cho đội cũng báo trước khi lần gần nhất đội chưa đọc được việc.
 
 ## Thông số phần mềm
 

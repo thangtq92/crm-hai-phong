@@ -8,7 +8,7 @@ import re
 import secrets
 import time
 
-from . import chan_don, cua_vao, goi_thue, nen, so_loi, suc_khoe
+from . import chan_don, cua_vao, goi_thue, khoa_noi_dung, nen, so_loi, suc_khoe
 from .len_ban import dung_mk
 from .nen import Loi, bay_gio, lui_ngay, nhat_ky, route
 from .so_yeu_cau import duoc_xem
@@ -42,7 +42,8 @@ class Khoa:
     def tao(self, uid):
         khoa = self.dau + secrets.token_urlsafe(32)
         with nen.ghi() as d:
-            self._luu(d, {'bam': hashlib.sha256(khoa.encode()).hexdigest(), 'tao': bay_gio(), 'het': (dt.datetime.now() + dt.timedelta(days=HAN)).isoformat(timespec='seconds'), 'dung': ''})
+            truoc = self.doc()  # giữ dấu băm của ba khóa trước, chỉ để nói được "nơi này còn cầm khóa cũ"
+            self._luu(d, {'bam': hashlib.sha256(khoa.encode()).hexdigest(), 'tao': bay_gio(), 'het': (dt.datetime.now() + dt.timedelta(days=HAN)).isoformat(timespec='seconds'), 'dung': '', 'cu': [b for b in (truoc.get('bam'), *(truoc.get('cu') or [])) if b][:3]})
         nhat_ky(uid, self.ten, f'Tạo khóa mới, dùng {HAN} ngày')
         return khoa
 
@@ -99,11 +100,13 @@ class Khoa:
         """Khai các đường GET chỉ đọc mà đúng khóa này thì cửa vào cho qua, kể cả từ máy cloud ở nước ngoài. Không khai đường ghi. Chủ dự án duyệt 29/12/2026."""
         if not goi_thue.LA_KHACH:
             cua_vao.LOI_DOC.update(dict.fromkeys(duong, self.khop))
+            cua_vao.THEO.update({('GET', d): lambda h: khoa_noi_dung.ghi_lai(self, h) for d in duong})
 
     def loi_ghi(self, duong):
         """Khai một đường POST mà đúng khóa này thì cửa vào cho qua. Khóa phải có dòng tiêu đề riêng. Chủ dự án duyệt 29/12/2026 cho đúng đường báo tiến độ."""
         if not goi_thue.LA_KHACH:
             cua_vao.LOI_GHI['POST', duong] = self
+            cua_vao.THEO['POST', duong] = lambda h: khoa_noi_dung.ghi_lai(self, h)
 
     def tinh_trang(self, x):
         """-> {duoc, co, tao, het, dung}. Không bao giờ trả khóa hay dấu băm."""

@@ -84,7 +84,7 @@ with May(8761) as m:
     ngan = lambda i: q.get(f'{D}?ma=YC-{i}')[1]['tt']  # noqa: E731
 
     # ---------- Chưa nối ----------
-    kt('mặc định tắt', q.get(G)[1] == {'noi': False, 'doc': False, 'luc': '', 'duoi': ''}, q.get(G))
+    kt('mặc định tắt', q.get(G)[1] == {'noi': False, 'doc': False, 'luc': '', 'duoi': '', 'chan': None}, q.get(G))
     kt('chưa nối thì không gọi, việc ở nguyên', giao(901)[0] == 409 and ngan(901) == 'hang' and not LUOT)
 
     # ---------- Dán khóa ----------
@@ -94,7 +94,7 @@ with May(8761) as m:
     ma, r = dan(q, mat_khau='sai')
     kt('sai mật khẩu thì không lưu', ma == 400 and not q.get(G)[1]['noi'], r)
     ma, r = dan(q, dia_chi=f'  {URL}\n')
-    kt('dán được, chỉ thấy 4 chữ cuối của mã lịch', ma == 200 and r['noi'] and r['duoi'] == URL[-9:-5] and KHOA not in json.dumps(r) and set(r) == {'noi', 'doc', 'luc', 'duoi'}, r)
+    kt('dán được, chỉ thấy 4 chữ cuối của mã lịch', ma == 200 and r['noi'] and r['duoi'] == URL[-9:-5] and KHOA not in json.dumps(r) and set(r) == {'noi', 'doc', 'luc', 'duoi', 'chan'}, r)
     kt('khóa đọc yêu cầu chưa có thì không giao', giao(901)[0] == 409 and not LUOT)
     q.post('/tt/api/so-yeu-cau/khoa', {'viec': 'tao', 'mat_khau': m.mk})
     kt('có khóa đọc thì báo đọc được', q.get(G)[1]['doc'] is True)
