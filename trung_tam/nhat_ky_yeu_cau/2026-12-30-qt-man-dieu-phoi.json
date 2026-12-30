@@ -149,6 +149,10 @@
     "luc": "2026-12-30T19:52"
    },
    {
+    "ten": "Kiểm ở phiên, sửa ba chỗ bắt được",
+    "luc": "2026-12-30T20:06"
+   },
+   {
     "ten": "Vào main",
     "luc": ""
    },
@@ -158,7 +162,7 @@
    }
   ],
   "tk": "qt",
-  "phat_sinh": "Lỗi có sẵn: Luồng GitHub thỉnh thoảng không mở được vì tải tệp sai thứ tự, đã sửa. Lượt rà bảo mật thẻ Điều phối ra 11 điểm, đã sửa hết ở bản 7.6.",
+  "phat_sinh": "Lỗi có sẵn: Luồng GitHub thỉnh thoảng không mở được vì tải tệp sai thứ tự, đã sửa. Lượt rà bảo mật thẻ Điều phối ra 11 điểm, đã sửa hết ở bản 7.6. Gom thêm phần giúp lượt kiểm trên Windows của phiên HPG.",
   "bai_hoc": "kn-day-ma-khong-kiem, kn-tai-song-song-sai-thu-tu, kn-trung-ten-lop-css",
   "agent": [
    {
