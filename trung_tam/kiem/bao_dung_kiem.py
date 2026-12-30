@@ -81,6 +81,12 @@ const chuong = async () => {
   loc.href = 'http://may/?o=1#thong-bao'; /* Trung tâm dọn địa chỉ trước khi gọi chuông */
   App.BM.vao(); await nghi(); kq.doc = gui.filter(g => g[0].endsWith('tb/doc')).map(g => g[1]);
   App.BM.vao(); await nghi(); kq.docLai = gui.filter(g => g[0].endsWith('tb/doc')).length;
+  /* Thẻ báo nổi: tin thường có Đã đọc, tin cần xác nhận thì không; bấm tiêu đề mở nội dung */
+  const the = async t => { let n; App.BM.the = i => { n = i; }; tra.moi = { id: 9, luc: new Date().toISOString(), doc: '', muc: 'lam', tieu: 'Tin', nd: '', noi: 'Nhân sự', duong: '/du-an/#don', nut: 'Duyệt đơn', ...t }; w.localStorage.getItem = () => '0'; await App.TB.tai(); w.localStorage.getItem = () => null; tra.moi = null; return n; };
+  const toi = [], lamGoc = App.lam; App.roi = d => { toi.push(d); }; App.choDangNhap = false; App.lam = async (b, f) => f(); const dem = () => gui.filter(g => g[0].endsWith('tb/doc') && g[1].id === 9).length;
+  const t1 = await the({}), t2 = await the({ xac_nhan: 1 }), t3 = await the({ muc: 'biet' }), d0 = dem();
+  await t1.nut[1][1](); const d1 = dem(); await t1.mo(); await nghi(); const d2 = dem(); await t2.mo().catch(() => { });
+  kq.the = { nut: [t1, t2, t3].map(t => t.nut.map(i => i[0])), doc: [d1 - d0, d2 - d1, dem() - d2], toi }; App.lam = lamGoc;
   nap(6); await khai.render(rong(), { loc: 'chua', trang: '3' }); kq.trang = hoi.filter(h => h[1]?.trang).map(h => h[1].trang);
   const bao = (chua, an = false) => { hen.length = 0; kq.ve = 0; doc.hidden = an; App.TB.dat({ ...tra, chua }); hen.forEach(f => f()); return kq.ve; };
   kq.bot = bao(11); kq.bang = bao(12); kq.an = bao(11, true); el.isConnected = false; kq.roi = bao(11);
@@ -146,6 +152,9 @@ if not sai:
     kt('cổng mở: hiện đăng nhập', k['vao']['tieu'] == 'Đăng nhập', k['vao'])
     c = k['chuong']
     kt('mở từ thông báo màn hình: tin thành đã đọc dù địa chỉ đã bị dọn, chỉ một lần', c['doc'] == [{'id': 5}] and c['docLai'] == 1, c)
+    kt('thẻ báo nổi: tin thường có Đã đọc, tin cần xác nhận không có', c['the']['nut'] == [['Duyệt đơn', 'Đã đọc', 'Để sau'], ['Đọc tin', 'Để sau'], ['Duyệt đơn', 'Đã đọc']], c['the'])
+    kt('thẻ báo nổi: bấm Đã đọc hoặc bấm tiêu đề thì tin thành đã đọc, tin cần xác nhận thì chưa', c['the']['doc'] == [1, 1, 0], c['the'])
+    kt('thẻ báo nổi: chỉ bấm tiêu đề mới mở nội dung liên quan', c['the']['toi'] == ['/du-an/#don'], c['the'])
     kt('trang không còn tin mà bộ lọc còn tin: lùi về trang cuối, không báo đã đọc hết', c['trang'] == [3, 2], c)
     kt('tin đã đọc ở nơi khác: danh sách vẽ lại một lần cho khớp chuông', c['bot'] == 1, c)
     kt('số không giảm, thẻ đang ẩn, đã sang màn khác: không vẽ lại', (c['bang'], c['an'], c['roi']) == (0, 0, 0), c)

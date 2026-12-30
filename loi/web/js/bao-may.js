@@ -24,13 +24,13 @@
   let hop = null;
   const noi = () => { if (!hop?.isConnected) { hop = document.createElement('section'); hop.className = 'bm-hop'; hop.popover = 'manual'; hop.setAttribute('aria-label', 'Thông báo mới'); document.body.append(hop); } if (hop.matches(':popover-open')) hop.hidePopover(); hop.showPopover(); return hop; }; /* mở lại để luôn nằm trên hộp thoại */
   const bo = t => { if (!t.isConnected || t.classList.contains('di')) return; t.classList.add('di'); setTimeout(() => { t.remove(); if (hop && !hop.children.length && hop.matches(':popover-open')) hop.hidePopover(); }, 180); };
-  /* {khoa, tieu, nd, noi, icon, mau, gap, lau (giây, 0 là giữ tới khi bấm), nut: [[tên, việc]], anh (html thay biểu tượng)} */
+  /* {khoa, tieu, nd, noi, icon, mau, gap, lau (giây, 0 là giữ tới khi bấm), mo: việc làm khi bấm tiêu đề, nut: [[tên, việc]], anh (html thay biểu tượng)} */
   const the = n => {
     const h = noi(); for (const c of $$('[data-bm]', h)) if (c.dataset.bm === String(n.khoa)) c.remove(); while (h.children.length > 2) h.firstChild.remove();
     const t = document.createElement('article'); t.className = `bm-the ${n.gap ? 'gap' : ''}`; t.dataset.bm = n.khoa; t.setAttribute('role', n.gap ? 'alert' : 'status');
-    ve(t, html`<span class="bm-i ${n.mau || ''}">${n.anh || icon(n.icon || 'chuong')}</span><div><small>${n.noi || 'CRM'}</small><b>${n.tieu}</b>${n.nd ? html`<p>${n.nd}</p>` : ''}</div><button type="button" class="nut-icon bm-x" data-dong aria-label="Đóng">${icon('dong')}</button>
+    ve(t, html`<span class="bm-i ${n.mau || ''}">${n.anh || icon(n.icon || 'chuong')}</span><div><small>${n.noi || 'CRM'}</small><b>${n.mo ? html`<button type="button" class="tb-ten" data-mo>${n.tieu}</button>` : n.tieu}</b>${n.nd ? html`<p>${n.nd}</p>` : ''}</div><button type="button" class="nut-icon bm-x" data-dong aria-label="Đóng">${icon('dong')}</button>
       ${n.nut?.length ? html`<footer>${n.nut.map(([ten], i) => html`<button type="button" class="nut ${i ? '' : 'chinh'}" data-n="${i}">${ten}</button>`)}</footer>` : ''}`);
-    on(t, 'click', '[data-dong]', () => bo(t)); on(t, 'click', '[data-n]', b => { bo(t); n.nut[b.dataset.n][1]?.(); }); h.append(t);
+    on(t, 'click', '[data-dong]', () => bo(t)); on(t, 'click', '[data-mo]', () => { bo(t); n.mo(); }); on(t, 'click', '[data-n]', b => { bo(t); n.nut[b.dataset.n][1]?.(); }); h.append(t);
     if (n.lau !== 0) { let het = 0; const hen = () => { clearTimeout(het); het = setTimeout(() => bo(t), (n.lau || 12) * 1000); }; hen(); t.addEventListener('pointerenter', () => clearTimeout(het)); t.addEventListener('pointerleave', hen); }
     return () => bo(t);
   };
