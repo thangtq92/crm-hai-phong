@@ -104,7 +104,7 @@ with May(8768) as m:
     kt('lượt gọi lấy từ số đo thật của chính hệ thống', tt['cau-truc']['goi'] >= 20, tt['cau-truc'])
     don = q.get(A + '/chuc-nang?ma=tt&man=so-yeu-cau')[1]
     kt('đường đi một chức năng: màn, API, nghiệp vụ, bảng', don['man'] and len(don['api']) > 10 and don['nv'] and 'tt:yc_muc' in {b for b, *_ in don['bang']} and all(a['p'].startswith('/tt/api/') for a in don['api']) and don['day'], {k: len(v) for k, v in don.items() if isinstance(v, list)})
-    for t in ('css/cau-truc.css', 'js/cau-truc-5d-ve.js', 'js/cau-truc-5d-canh.js', 'js/cau-truc-5d.js'):
+    for t in ('css/cau-truc.css', 'js/cau-truc-5d-ve.js', 'js/cau-truc-5d-canh.js', 'js/cau-truc-5d-san.js', 'js/cau-truc-5d.js'):
         kt(f'phần tải khi mở tới: {t}', q.get('/tt/' + t)[0] == 200)
     kt('dự án, chức năng lạ thì từ chối', [q.get(A + u)[0] for u in ('/du-an?ma=../x', '/chuc-nang?ma=tt&man=x', '/khong-gian?ma=x')] == [404] * 3)
     vai = q.get(A + '/vai')[1]

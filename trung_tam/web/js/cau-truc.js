@@ -8,7 +8,7 @@ const ctTen = t => t.split('/').at(-1).replace(/^tt:/, ''), ctO = (v, l) => `${v
 const ctDay = t => { const c = t.split('/'); c.pop(); return c.join(' / '); };
 /* Kiểu dáng và phần 5D nặng, chỉ tải khi mở tới */
 let _ctKieu; const ctTaiKieu = () => _ctKieu ||= new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/cau-truc.css', onload: ok, onerror: () => { e.remove(); _ctKieu = null; hong(new Error(loiMang())); } }); document.head.append(e); });
-const ctTai5D = async (...a) => { await Promise.all(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d'].map(t => taiJs(`/tt/js/${t}.js`))); return ct5D(...a); };
+const ctTai5D = async (...a) => { await Promise.all(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-5d'].map(t => taiJs(`/tt/js/${t}.js`))); return ct5D(...a); };
 const veCauTruc = async (el, q) => {
   const di = o => App.diToi('cau-truc', Object.fromEntries(Object.entries(o).filter(([, v]) => v)));
   const dau = html`${plThe('cau-truc')}<div class="dau"><h1>Cấu trúc mã</h1></div>`;
