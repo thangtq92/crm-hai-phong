@@ -12,8 +12,8 @@
   "hoi": "Giao tài khoản lc làm các trang landing giới thiệu dịch vụ CRM, báo tiến độ lên CRM.",
   "ket_qua": "Xong bốn trang trong landing/: chung, bán hàng, bán hàng nối POS, dịch vụ. Dùng chung một tệp kiểu và một tệp JS, chữ và ảnh nằm trong thư mục, không gọi ra ngoài. Ảnh màn hình cắt từ ảnh dữ liệu mẫu của bộ hướng dẫn. Mẫu liên hệ theo đúng mã nối của bản 7.4, chưa điền địa chỉ nhận thì báo rõ là chưa gửi. Mở thử ở 1280 và 390: không tràn ngang, không lỗi JS. Chưa đăng ở đâu.",
   "loai_vd": "cho",
-  "van_de": "Loại dự án Dịch vụ đang khóa với công ty thuê (api_du_an.py, _khong_dv), nên trang Dịch vụ chưa bán được ngay, trang có nói rõ ở phần hỏi đáp. Đã có sẵn các trang bán gói CRM trên mạng do luồng khác làm, bốn trang này dùng lại vài hình 3D của các trang đó. Còn trống: số điện thoại, Zalo, email, tên miền, địa chỉ nhận khách.",
-  "giai_phap": "Chủ dự án xem ảnh, chọn có mở bản Dịch vụ cho công ty thuê không, cho thông tin liên hệ và nơi đăng. Các bước trước khi đăng ghi ở landing/DOC.md.",
+  "van_de": "Loại dự án Dịch vụ đang khóa với công ty thuê (api_du_an.py, _khong_dv), nên trang Dịch vụ chưa bán được ngay, trang có nói rõ ở phần hỏi đáp. Đã có sẵn các trang bán gói CRM trên mạng do luồng khác làm, bốn trang này dùng lại vài hình 3D của các trang đó. Còn trống: số điện thoại, Zalo, email, tên miền, địa chỉ nhận khách. Tệp .gitignore chỉ nhận các thư mục đã khai, chưa có landing/, nên đã thêm tay đúng các tệp của bốn trang, không sửa .gitignore vì ngoài phạm vi phiếu.",
+  "giai_phap": "Chủ dự án xem ảnh, chọn có mở bản Dịch vụ cho công ty thuê không, cho thông tin liên hệ và nơi đăng. Các bước trước khi đăng ghi ở landing/DOC.md. Lúc gộp, qt khai thêm landing/ vào .gitignore để tệp mới sau này không bị bỏ sót.",
   "tien_trinh": [
    {
     "ten": "Phiên qt giao việc",

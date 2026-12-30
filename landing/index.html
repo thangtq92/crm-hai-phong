@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Hải Phong: khách hàng, đơn hàng, công việc về một chỗ</title>
+<meta name="description" content="Phần mềm quản lý khách hàng, đơn hàng, công việc và nhân sự cho doanh nghiệp. Mở lên là biết việc gì đang kẹt và ai đang giữ.">
+<meta name="robots" content="noindex"><!-- Bản chờ duyệt. Bỏ dòng này khi chủ dự án cho đăng -->
+<link rel="icon" href="anh/bieu-tuong.svg">
+<link rel="stylesheet" href="chung.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+  <div class="w">
+    <a class="logo" href="index.html"><img src="anh/logo.svg" alt="Hải Phong Global" width="856" height="228"></a>
+    <nav aria-label="Các trang"><a href="index.html" aria-current=page>Tổng quan</a><a href="ban-hang.html">Bán hàng</a><a href="ban-hang-pos.html">Bán hàng nối POS</a><a href="dich-vu.html">Dịch vụ</a></nav>
+    <a class="nut gon" href="#lien-he">Nhận báo giá</a>
+  </div>
+</header>
+<main id="noi-dung">
+<section class="dau-chung">
+  <picture><source media="(max-width: 640px)" srcset="anh/mat-troi-m.webp" width="1500" height="844"><img class="nen" src="anh/mat-troi.webp" alt="" width="2000" height="1125" fetchpriority="high"></picture>
+  <div class="w">
+    <h1>Công ty vẫn chạy khi anh&nbsp;chị không ở đó chứ?</h1>
+    <p class="dan">CRM Hải Phong gom khách hàng, đơn hàng, công việc và con người về một chỗ. Mở lên là biết việc gì đang kẹt và ai đang giữ.</p>
+    <div class="hang"><a class="nut" href="#lien-he">Nhận báo giá</a><a class="lien" href="#noi-lo">Xem phần mềm lo việc gì</a></div>
+    <picture><source media="(max-width: 640px)" srcset="anh/tong-quan-m.webp" width="780" height="676"><img class="man" src="anh/tong-quan.webp" alt="Màn Tổng quan: doanh số tháng, đơn, khách mới, tỷ lệ khách cũ mua lại" width="1400" height="746" fetchpriority="high"></picture>
+  </div>
+</section>
+<section class="khoi" id="noi-lo">
+  <div class="w">
+    <div class="dau-khoi"><h2>Điều gì đang làm anh&nbsp;chị phải hỏi đi hỏi lại?</h2><p class="dan">Bấm vào câu giống mình nhất để xem đúng màn hình trả lời câu đó.</p></div>
+    <div class="chon" data-chon>
+      <div role="tablist" aria-orientation="vertical">
+        <button type="button" role="tab" id="lo-t0" aria-controls="lo-k0" aria-selected="true" tabindex="0">Hôm nay mỗi người phải làm gì?</button>
+        <button type="button" role="tab" id="lo-t1" aria-controls="lo-k1" aria-selected="false" tabindex="-1">Khách nào đang bị bỏ quên?</button>
+        <button type="button" role="tab" id="lo-t2" aria-controls="lo-k2" aria-selected="false" tabindex="-1">Số này có tin được không?</button>
+        <button type="button" role="tab" id="lo-t3" aria-controls="lo-k3" aria-selected="false" tabindex="-1">Việc đã giao đang tới đâu?</button>
+        <button type="button" role="tab" id="lo-t4" aria-controls="lo-k4" aria-selected="false" tabindex="-1">Nhân viên nghỉ thì khách đi theo?</button>
+      </div>
+      <div>
+        <div role="tabpanel" id="lo-k0" aria-labelledby="lo-t0">
+          <picture><source media="(max-width: 640px)" srcset="anh/dt-viec.webp" width="624" height="1270"><img class="man" src="anh/viec.webp" alt="Màn Việc hôm nay với danh sách khách cần gọi" width="1400" height="925" loading="lazy"></picture>
+          <h3>Mở máy lên là có sẵn danh sách</h3>
+          <p class="mo">Mỗi khách còn chăm được đều có một việc tiếp theo. Việc quá hạn đứng trên cùng, gọi xong ghi kết quả là CRM đặt lịch kế tiếp.</p>
+        </div>
+        <div role="tabpanel" id="lo-k1" aria-labelledby="lo-t1" hidden>
+          <img class="man" src="anh/roi.webp" alt="Ô Khách đang rơi khỏi quy trình: khách chờ chia, trống lịch, quá hạn chưa gọi" width="1400" height="350" loading="lazy">
+          <h3>Ba kiểu khách bị rơi, đếm ra từng người</h3>
+          <p class="mo">Chưa giao cho ai, đã giao mà không có lịch, có lịch mà quá hạn. Bấm vào con số là thấy đúng danh sách khách đó.</p>
+        </div>
+        <div role="tabpanel" id="lo-k2" aria-labelledby="lo-t2" hidden>
+          <picture><source media="(max-width: 640px)" srcset="anh/kiem-so-m.webp" width="780" height="693"><img class="man" src="anh/kiem-so.webp" alt="Màn Kiểm tra dữ liệu liệt kê chỗ bất thường" width="1400" height="878" loading="lazy"></picture>
+          <h3>CRM tự soát số trước khi anh chị phải hỏi</h3>
+          <p class="mo">Đơn đã giao mà chưa ghi thu tiền, khách không có người nhận, số lệch nhau: xếp theo mức gấp, kèm số tiền liên quan.</p>
+        </div>
+        <div role="tabpanel" id="lo-k3" aria-labelledby="lo-t3" hidden>
+          <picture><source media="(max-width: 640px)" srcset="anh/muc-tieu-m.webp" width="780" height="780"><img class="man" src="anh/muc-tieu.webp" alt="Màn Mục tiêu và việc chia theo cột: quá hạn, làm hôm nay, sắp tới, chờ duyệt" width="1400" height="933" loading="lazy"></picture>
+          <h3>Giao việc có người nhận và có hạn</h3>
+          <p class="mo">Mục tiêu quý chia xuống từng việc. Quá hạn, làm hôm nay, chờ duyệt nằm ở các cột riêng.</p>
+        </div>
+        <div role="tabpanel" id="lo-k4" aria-labelledby="lo-t4" hidden>
+          <picture><source media="(max-width: 640px)" srcset="anh/phan-quyen-m.webp" width="780" height="659"><img class="man" src="anh/phan-quyen.webp" alt="Màn Phân quyền của vai trò Nhân viên sale" width="1400" height="916" loading="lazy"></picture>
+          <h3>Mỗi người chỉ thấy phần của mình</h3>
+          <p class="mo">Nhân viên thấy khách mình phụ trách, chỉ người được cấp quyền mới xuất được danh sách. Lịch sử chăm khách ở lại công ty.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="khoi suong" id="chon-ban">
+  <div class="w">
+    <div class="dau-khoi"><h2>Ba cách làm ăn, ba bộ màn hình</h2><p class="dan">Chọn đúng cách anh chị đang kinh doanh để xem kỹ hơn.</p></div>
+    <div class="ba-cach">
+      <a href="ban-hang.html"><div class="cat"><picture><source media="(max-width: 640px)" srcset="anh/cham-lai-m.webp" width="780" height="702"><img class="" src="anh/cham-lai.webp" alt="" width="1400" height="924" loading="lazy"></picture></div><div class="chu"><h3>Bán hàng</h3><p>Có người bán, có khách hỏi, cần chốt đơn và giữ khách quay lại.</p><span class="lien">Xem bản Bán hàng</span></div></a>
+      <a href="ban-hang-pos.html"><div class="cat"><picture><source media="(max-width: 640px)" srcset="anh/ton-m.webp" width="780" height="600"><img class="" src="anh/ton.webp" alt="" width="1400" height="1216" loading="lazy"></picture></div><div class="chu"><h3>Bán hàng nối POS</h3><p>Đang bán trên POS Cake, muốn đơn và tồn kho tự về một chỗ.</p><span class="lien">Xem bản nối POS</span></div></a>
+      <a href="dich-vu.html"><div class="cat"><picture><source media="(max-width: 640px)" srcset="anh/cho-ai-m.webp" width="770" height="770"><img class="" src="anh/cho-ai.webp" alt="" width="1400" height="959" loading="lazy"></picture></div><div class="chu"><h3>Dịch vụ</h3><p>Làm dự án cho công ty khác, có hợp đồng, có duyệt hai bên.</p><span class="lien">Xem bản Dịch vụ</span></div></a>
+    </div>
+  </div>
+</section>
+<section class="khoi" id="nganh-hang">
+  <div class="w">
+    <div class="dau-khoi"><h2>Bán ngành nào, nhắc khách theo nhịp ngành đó</h2><p class="dan">Lịch chăm sau mua dựng sẵn theo ngành hàng. Anh chị sửa lại từng mốc được.</p></div>
+    <div class="nganh" id="nganh" role="group" aria-label="Chọn ngành hàng"></div>
+    <ol class="moc" id="moc" aria-live="polite"></ol>
+  </div>
+</section>
+<section class="khoi suong">
+  <div class="w kho">
+    <img class="" src="anh/kho-rieng.webp" alt="Một tủ dữ liệu có khóa riêng" width="654" height="636" loading="lazy">
+    <div><h2>Khách hàng là tài sản, để trong kho riêng</h2>
+    <ul class="y"><li><b>Mỗi doanh nghiệp một kho.</b> Người của công ty khác không vào được.</li><li><b>Quyền theo vai trò.</b> Ai xem gì, sửa gì đều bật tắt được ở một màn.</li><li><b>Bản sao dữ liệu.</b> CRM tự sao lưu, có thể nối thêm Google Drive của chính công ty anh chị.</li><li><b>Lấy ra được.</b> Hết hạn vẫn xem và tải dữ liệu về.</li></ul></div>
+  </div>
+</section>
+<section class="khoi" id="bat-dau">
+  <div class="w">
+    <div class="dau-khoi"><h2>Bắt đầu với bốn bước</h2></div>
+    <ol class="buoc">
+      <li><h3>Trao đổi</h3><p>Nói cho Hải Phong biết anh chị bán gì, đội có bao nhiêu người, đang vướng ở đâu.</p></li>
+      <li><h3>Chọn phần cần bật</h3><p>Nhận báo giá theo số người và phần tính năng. Chưa cần phần nào thì để sau.</p></li>
+      <li><h3>Đặt mật khẩu và vào</h3><p>Hải Phong gửi link kích hoạt. Vào là có sẵn khung theo ngành của anh chị.</p></li>
+      <li><h3>Đưa khách cũ vào</h3><p>Nhập từ Excel hoặc Google Sheet, xem trước rồi mới ghi, chia cho từng người gọi.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="khoi suong" id="hoi-dap">
+  <div class="w hoi">
+    <h2>Câu hỏi thường gặp</h2>
+    <div>
+        <details open><summary>Tôi không rành kỹ thuật, có dùng được không?</summary><p>Mỗi người chỉ cần mở một màn Việc hôm nay và làm từ trên xuống. Trong CRM có bài hướng dẫn cho từng màn.</p></details>
+        <details><summary>Khách cũ đang nằm trong Excel thì sao?</summary><p>Đưa vào được từ tệp Excel hoặc Google Sheet. CRM cho xem trước bao nhiêu khách mới, bao nhiêu trùng, dòng nào lỗi, rồi mới ghi. Chỉ cột số điện thoại là bắt buộc.</p></details>
+        <details><summary>Dữ liệu của tôi có lẫn với công ty khác không?</summary><p>Không. Mỗi doanh nghiệp có một CRM và một kho dữ liệu riêng. Người của công ty này không vào được công ty kia.</p></details>
+        <details><summary>Dùng trên điện thoại được không?</summary><p>Được. Mỗi việc là một thẻ, gọi và ghi kết quả bằng ngón cái. Riêng chấm công phải bấm trên máy tính.</p></details>
+        <details><summary>Chi phí tính thế nào?</summary><p>Theo số người dùng, số dự án và phần tính năng cần bật. Anh chị để lại thông tin, Hải Phong gửi báo giá theo đúng nhu cầu.</p></details>
+        <details><summary>Hết hạn thì dữ liệu ra sao?</summary><p>Cả công ty vẫn đăng nhập, xem và tải dữ liệu về được, chỉ không ghi thêm. Gia hạn xong là dùng tiếp, dữ liệu còn nguyên.</p></details>
+    </div>
+  </div>
+</section>
+<section class="khoi lien-he" id="lien-he">
+  <div class="w">
+    <div>
+      <h2>Kể cho Hải Phong nghe chỗ đang vướng</h2>
+      <p class="dan" style="margin-top:16px">Để lại thông tin, Hải Phong liên hệ và gửi báo giá theo đúng quy mô của anh chị.</p>
+      <dl>
+        <div><dt>Điện thoại</dt><dd data-lh="sdt">Chờ điền</dd></div>
+        <div><dt>Zalo</dt><dd data-lh="zalo">Chờ điền</dd></div>
+        <div><dt>Email</dt><dd data-lh="email">Chờ điền</dd></div>
+        <div><dt>Trang web</dt><dd data-lh="mien">Chờ điền</dd></div>
+      </dl>
+    </div>
+    <form data-crm-nhan>
+      <div class="doi">
+        <label>Họ tên<input name="ten" autocomplete="name" maxlength="80" required></label>
+        <label>Số điện thoại<input name="sdt" type="tel" autocomplete="tel" maxlength="20" required></label>
+        <label>Công ty<input name="cong_ty" autocomplete="organization" maxlength="120"></label>
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+      </div>
+      <label>Anh chị cần gì?<textarea name="nhu_cau" rows="3" maxlength="1000" placeholder="Ví dụ: 8 người, bán mỹ phẩm qua mạng, khách cũ không ai gọi lại"></textarea></label>
+      <input class="bay" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="dong-y"><input name="dong_y" type="checkbox" required><span>Tôi đồng ý để công ty liên hệ theo thông tin trên</span></label>
+      <button class="nut" type="submit">Nhận báo giá</button>
+      <span data-crm-bao role="status"></span>
+    </form>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="w">
+    <a class="logo" href="index.html"><img src="anh/logo.svg" alt="Hải Phong Global" width="856" height="228"></a>
+    <nav aria-label="Chân trang"><a href="index.html" aria-current=page>Tổng quan</a><a href="ban-hang.html">Bán hàng</a><a href="ban-hang-pos.html">Bán hàng nối POS</a><a href="dich-vu.html">Dịch vụ</a></nav>
+    <p>Ảnh màn hình chụp từ dữ liệu mẫu. Tên người, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p>
+  </div>
+</footer>
+<div class="day"><a class="nut" href="#lien-he">Nhận báo giá</a></div>
+<script src="chung.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Hải Phong nối POS Cake: đơn, tồn kho, hoàn hàng khớp một chỗ</title>
+<meta name="description" content="Nối POS Cake để đơn và tồn kho tự về CRM, so từng đơn lệch, gọi cứu đơn giao hụt, chăm khách mua lại.">
+<meta name="robots" content="noindex"><!-- Bản chờ duyệt. Bỏ dòng này khi chủ dự án cho đăng -->
+<link rel="icon" href="anh/bieu-tuong.svg">
+<link rel="stylesheet" href="chung.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+  <div class="w">
+    <a class="logo" href="index.html"><img src="anh/logo.svg" alt="Hải Phong Global" width="856" height="228"></a>
+    <nav aria-label="Các trang"><a href="index.html">Tổng quan</a><a href="ban-hang.html">Bán hàng</a><a href="ban-hang-pos.html" aria-current=page>Bán hàng nối POS</a><a href="dich-vu.html">Dịch vụ</a></nav>
+    <a class="nut gon" href="#lien-he">Nhận báo giá</a>
+  </div>
+</header>
+<main id="noi-dung">
+<section class="dau-pos">
+  <div class="w">
+    <h1>Cùng một ngày bán, hai nơi ra hai con số. Tin bên nào?</h1>
+    <p class="dan">CRM Hải Phong nối với POS Cake, lấy đơn và tồn kho về, rồi so từng đơn để chỉ ra đúng chỗ lệch.</p>
+    <div class="hai-so">
+      <div><h2>POS Cake</h2><dl><div><dt>Số đơn</dt><dd>42</dd></div><div><dt>Tổng tiền đơn</dt><dd>18.460.000đ</dd></div></dl></div>
+      <div class="giua">lệch<b>409.000đ</b></div>
+      <div><h2>CRM</h2><dl><div><dt>Số đơn</dt><dd>41</dd></div><div><dt>Tổng tiền đơn</dt><dd>18.051.000đ</dd></div></dl></div>
+    </div>
+    <p class="nho" style="margin-top:18px">Số trong ví dụ là dữ liệu mẫu.</p>
+    <div class="hang"><a class="nut" href="#lien-he">Nhận báo giá</a><a class="lien" href="#lech">Xem 409.000đ nằm ở đâu</a></div>
+  </div>
+</section>
+<section class="khoi" id="lech">
+  <div class="w">
+    <div class="dau-khoi"><h2>Tìm 409.000đ trong ba bước</h2><p class="dan">Không phải in hai bảng ra dò từng dòng.</p></div>
+    <div class="chon" data-chon>
+      <div role="tablist" aria-orientation="vertical">
+        <button type="button" role="tab" id="dc-t0" aria-controls="dc-k0" aria-selected="true" tabindex="0">Nhìn câu kết luận</button>
+        <button type="button" role="tab" id="dc-t1" aria-controls="dc-k1" aria-selected="false" tabindex="-1">Mở đơn bị lệch</button>
+        <button type="button" role="tab" id="dc-t2" aria-controls="dc-k2" aria-selected="false" tabindex="-1">Lấy lại cho đúng</button>
+      </div>
+      <div>
+        <div role="tabpanel" id="dc-k0" aria-labelledby="dc-t0">
+          <picture><source media="(max-width: 640px)" srcset="anh/doi-chieu-m.webp" width="780" height="451"><img class="man" src="anh/doi-chieu.webp" alt="Màn Đối chiếu POS: 3 đơn lệch trong 42 đơn, bảng tổng hai bên" width="1400" height="1000" loading="lazy"></picture>
+          <h3>3 đơn lệch trong 42 đơn</h3>
+          <p class="mo">Số đơn, tiền, phí giao, số món của hai bên đặt cạnh nhau. Mỗi nguyên nhân một dòng, cộng lại đúng bằng phần chênh.</p>
+        </div>
+        <div role="tabpanel" id="dc-k1" aria-labelledby="dc-t1" hidden>
+          <picture><source media="(max-width: 640px)" srcset="anh/mot-don-m.webp" width="780" height="624"><img class="man" src="anh/mot-don.webp" alt="Chi tiết một đơn lệch: POS Cake 718.000đ, CRM 698.000đ, kèm lý do và cách xử lý" width="1400" height="821" loading="lazy"></picture>
+          <h3>Lệch ở đâu, vì sao, nên làm gì</h3>
+          <p class="mo">Một đơn thiếu ở CRM trị giá 389.000đ. Một đơn khác giảm giá 20.000đ. Mỗi đơn ghi rõ chỗ khác và nút xử lý.</p>
+        </div>
+        <div role="tabpanel" id="dc-k2" aria-labelledby="dc-t2" hidden>
+          <picture><source media="(max-width: 640px)" srcset="anh/dong-bo-m.webp" width="780" height="800"><img class="man" src="anh/dong-bo.webp" alt="Màn Đồng bộ POS: chiều lấy về, chiều đẩy đi và các đơn chưa sang được" width="1400" height="1144" loading="lazy"></picture>
+          <h3>Sửa xong, so lại đúng đơn đó</h3>
+          <p class="mo">Bấm lấy đơn thiếu về hoặc ghi lại cho khớp. Mỗi đêm CRM tự so lại 7 ngày gần nhất, đơn lệch để lâu thì chuông báo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="khoi suong">
+  <div class="w">
+    <div class="xen">
+      <div><h2>Đừng hứa món đã hết</h2><p class="mo">Tồn kho lấy từ POS Cake, xem tới từng màu, từng size trước khi trả lời khách.</p>
+      <ul class="y"><li><b>Bán được</b> tách khỏi số có thật trong kho và hàng đang hoàn về.</li><li><b>Còn bán khoảng mấy ngày</b> tính theo sức bán gần đây.</li><li><b>Khách chờ hàng</b> xếp theo thứ tự, hàng về thì báo người phụ trách gọi.</li><li><b>Gợi ý nhập</b> từng màu, từng size. Anh chị duyệt rồi tự đặt hàng.</li></ul></div>
+      <figure><picture><source media="(max-width: 640px)" srcset="anh/ton-luoi-m.webp" width="780" height="457"><img class="man" src="anh/ton-luoi.webp" alt="Tồn kho một mẫu áo theo màu và size, ô đỏ là đã hết" width="1400" height="498" loading="lazy"></picture><figcaption>Mẫu còn 132 cái, nhưng màu Đen size S, M và XL đã hết.</figcaption></figure>
+    </div>
+    <div class="xen dao">
+      <div><h2>Giao hụt hôm nay, gọi ngay hôm nay</h2><p class="mo">Hãng báo giao chưa được là đơn hiện ở ô Cần cứu, kèm số lần đã thử và lý do hãng ghi.</p>
+      <ul class="y"><li><b>Xếp sẵn thứ tự gọi.</b> Đơn chưa ai gọi, thu hộ lớn đứng trước.</li><li><b>Tin nhắn soạn sẵn</b> theo lý do, nhân viên chép rồi tự gửi.</li><li><b>Số hay hoàn hàng</b> được cảnh báo ngay lúc gõ số điện thoại lên đơn.</li></ul></div>
+      <figure><picture><source media="(max-width: 640px)" srcset="anh/hoan-m.webp" width="780" height="1014"><img class="man" src="anh/hoan.webp" alt="Màn Hoàn theo POS Cake: 5 đơn cần cứu, lý do hãng ghi" width="1400" height="937" loading="lazy"></picture></figure>
+    </div>
+  </div>
+</section>
+<section class="khoi">
+  <div class="w">
+    <div class="dau-khoi"><h2>Bên nào giữ số nào</h2></div>
+    <table class="hai-chieu"><thead><tr><th>Dữ liệu</th><th>Ở POS Cake</th><th>Ở CRM</th></tr></thead><tbody>
+      <tr><th>Đơn hàng</th><td data-t="POS Cake">Lên đơn như đang làm</td><td data-t="CRM">Tự lấy về. Muốn lên đơn ở CRM rồi đẩy sang POS thì bật thêm chiều đẩy đi</td></tr>
+      <tr><th>Tồn kho, combo, khuyến mại</th><td data-t="POS Cake">Giữ và sửa ở đây</td><td data-t="CRM">Lấy về để xem, không sửa</td></tr>
+      <tr><th>Tình trạng giao</th><td data-t="POS Cake">Nhận tin từ hãng vận chuyển</td><td data-t="CRM">Báo đơn cần gọi, ghi kết quả gọi</td></tr>
+      <tr><th>Chăm khách sau mua</th><td data-t="POS Cake">Không phải làm gì</td><td data-t="CRM">Giao người, nhắc lịch, đo khách quay lại</td></tr>
+    </tbody></table>
+  </div>
+</section>
+<section class="khoi" id="bat-dau">
+  <div class="w">
+    <div class="dau-khoi"><h2>Nối POS Cake trong bốn bước</h2></div>
+    <ol class="buoc">
+      <li><h3>Tạo khóa ở POS Cake</h3><p>Chỉ cần lấy đơn về thì chọn khóa chỉ đọc.</p></li>
+      <li><h3>Tự dán vào CRM</h3><p>Người giữ khóa tự tay dán. Lưu xong chỉ còn hiện 4 ký tự cuối.</p></li>
+      <li><h3>Xem trước</h3><p>Mở vài đơn so mã, trạng thái, tổng tiền. Bước này CRM chưa ghi gì.</p></li>
+      <li><h3>Bật</h3><p>Số khớp thì bật. Từ đó đơn mới tự về.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="khoi suong" id="hoi-dap">
+  <div class="w hoi">
+    <h2>Câu hỏi thường gặp</h2>
+    <div>
+        <details open><summary>Có phải bỏ POS Cake không?</summary><p>Không. Anh chị vẫn lên đơn và quản kho ở POS Cake như cũ. CRM lấy số về để gọi khách, đối chiếu và chăm lại.</p></details>
+        <details><summary>Nối nhầm có làm hỏng số ở POS Cake không?</summary><p>Khóa chỉ đọc thì CRM không ghi được gì sang POS Cake. Chiều đẩy đơn đi là phần riêng, muốn dùng mới bật.</p></details>
+        <details><summary>Tồn kho cập nhật lúc nào?</summary><p>Bình thường 10 phút lấy một lần, trên màn có ghi giờ lấy gần nhất.</p></details>
+        <details><summary>Dùng phần mềm bán hàng khác thì có nối được không?</summary><p>Hiện CRM nối sẵn với POS Cake. Anh chị dùng phần mềm khác thì ghi vào ô bên dưới để Hải Phong trả lời cụ thể.</p></details>
+        <details><summary>Dữ liệu của tôi có lẫn với công ty khác không?</summary><p>Không. Mỗi doanh nghiệp có một CRM và một kho dữ liệu riêng. Người của công ty này không vào được công ty kia.</p></details>
+        <details><summary>Chi phí tính thế nào?</summary><p>Theo số người dùng, số dự án và phần tính năng cần bật. Anh chị để lại thông tin, Hải Phong gửi báo giá theo đúng nhu cầu.</p></details>
+    </div>
+  </div>
+</section>
+<section class="khoi lien-he" id="lien-he">
+  <div class="w">
+    <div>
+      <h2>Để hai con số về một</h2>
+      <p class="dan" style="margin-top:16px">Cho Hải Phong biết mỗi ngày anh chị có khoảng bao nhiêu đơn và mấy cửa hàng trên POS Cake.</p>
+      <dl>
+        <div><dt>Điện thoại</dt><dd data-lh="sdt">Chờ điền</dd></div>
+        <div><dt>Zalo</dt><dd data-lh="zalo">Chờ điền</dd></div>
+        <div><dt>Email</dt><dd data-lh="email">Chờ điền</dd></div>
+        <div><dt>Trang web</dt><dd data-lh="mien">Chờ điền</dd></div>
+      </dl>
+    </div>
+    <form data-crm-nhan>
+      <div class="doi">
+        <label>Họ tên<input name="ten" autocomplete="name" maxlength="80" required></label>
+        <label>Số điện thoại<input name="sdt" type="tel" autocomplete="tel" maxlength="20" required></label>
+        <label>Công ty<input name="cong_ty" autocomplete="organization" maxlength="120"></label>
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+      </div>
+      <label>Anh chị cần gì?<textarea name="nhu_cau" rows="3" maxlength="1000" placeholder="Ví dụ: 2 cửa hàng trên POS Cake, khoảng 100 đơn một ngày"></textarea></label>
+      <input class="bay" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="dong-y"><input name="dong_y" type="checkbox" required><span>Tôi đồng ý để công ty liên hệ theo thông tin trên</span></label>
+      <button class="nut" type="submit">Nhận báo giá</button>
+      <span data-crm-bao role="status"></span>
+    </form>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="w">
+    <a class="logo" href="index.html"><img src="anh/logo.svg" alt="Hải Phong Global" width="856" height="228"></a>
+    <nav aria-label="Chân trang"><a href="index.html">Tổng quan</a><a href="ban-hang.html">Bán hàng</a><a href="ban-hang-pos.html" aria-current=page>Bán hàng nối POS</a><a href="dich-vu.html">Dịch vụ</a></nav>
+    <p>Ảnh màn hình chụp từ dữ liệu mẫu. Tên người, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p>
+  </div>
+</footer>
+<div class="day"><a class="nut" href="#lien-he">Nhận báo giá</a></div>
+<script src="chung.js"></script>
+</body>
+</html>

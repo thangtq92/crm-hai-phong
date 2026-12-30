@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Hải Phong cho doanh nghiệp dịch vụ: biết việc đang nằm ở ai</title>
+<meta name="description" content="Quản lý dự án làm cho khách là công ty: kế hoạch, duyệt hai bên, hợp đồng, cam kết từng tháng và trang riêng cho khách tự xem.">
+<meta name="robots" content="noindex"><!-- Bản chờ duyệt. Bỏ dòng này khi chủ dự án cho đăng -->
+<link rel="icon" href="anh/bieu-tuong.svg">
+<link rel="stylesheet" href="chung.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+  <div class="w">
+    <a class="logo" href="index.html"><img src="anh/logo.svg" alt="Hải Phong Global" width="856" height="228"></a>
+    <nav aria-label="Các trang"><a href="index.html">Tổng quan</a><a href="ban-hang.html">Bán hàng</a><a href="ban-hang-pos.html">Bán hàng nối POS</a><a href="dich-vu.html" aria-current=page>Dịch vụ</a></nav>
+    <a class="nut gon" href="#lien-he">Nhận báo giá</a>
+  </div>
+</header>
+<main id="noi-dung">
+<section class="dau-dv">
+  <div class="w">
+    <div><h1>Khách hỏi tới đâu rồi. Ai trả lời được ngay?</h1>
+    <p class="dan">Bản Dịch vụ của CRM Hải Phong cho biết từng hạng mục đang nằm ở ai, từ bao giờ, và hợp đồng đã hứa những gì.</p>
+    <div class="hang"><a class="nut" href="#lien-he">Nhận báo giá</a><a class="lien" href="#duong-di">Xem một hạng mục đi thế nào</a></div></div>
+    <div class="canh"><img class="man" src="anh/suc-khoe.webp" alt="Màn Tổng quan dự án: sức khỏe dự án, tiến độ, trễ hạn, chờ duyệt" width="1400" height="916" fetchpriority="high"><div class="may"><img class="" src="anh/dt-cong.webp" alt="Trang khách tự xem trên điện thoại" width="624" height="1270" loading="lazy"></div></div>
+  </div>
+</section>
+<section class="khoi" id="duong-di">
+  <div class="w">
+    <div class="dau-khoi"><h2>Một hạng mục, hai lần duyệt, không ai nói chưa thấy</h2></div>
+    <ol class="duong">
+      <li style="--mau:#1a63c4"><b>Đang làm</b>Có người làm, có hạn. Vướng gì thì ghi ngay trên hạng mục.</li>
+      <li style="--mau:#d07c1c"><b>Bên mình duyệt</b>Người duyệt xem trước khi gửi khách, hoặc trả sửa.</li>
+      <li style="--mau:#6f5bc0"><b>Khách duyệt</b>Khách im lặng thì vẫn là chờ, không tính là đồng ý.</li>
+      <li style="--mau:#1c7f5c"><b>Xong</b>Giữ lại ai duyệt, lúc nào, đúng bản nào.</li>
+    </ol>
+    <div class="chon" data-chon>
+      <div role="tablist" aria-orientation="vertical">
+        <button type="button" role="tab" id="kh-t0" aria-controls="kh-k0" aria-selected="true" tabindex="0">Đang chờ mình hay chờ khách?</button>
+        <button type="button" role="tab" id="kh-t1" aria-controls="kh-k1" aria-selected="false" tabindex="-1">Ai đang làm, phần nào trễ?</button>
+        <button type="button" role="tab" id="kh-t2" aria-controls="kh-k2" aria-selected="false" tabindex="-1">Cả dự án dài tới đâu?</button>
+      </div>
+      <div>
+        <div role="tabpanel" id="kh-k0" aria-labelledby="kh-t0">
+          <picture><source media="(max-width: 640px)" srcset="anh/cho-ai-m.webp" width="770" height="770"><img class="man" src="anh/cho-ai.webp" alt="Màn Phối hợp hai bên: 12 việc chờ phía mình, 9 việc chờ khách" width="1400" height="959" loading="lazy"></picture>
+          <h3>Hai cột, mỗi việc ghi rõ đã chờ mấy ngày</h3>
+          <p class="mo">Ngày khách giữ không tính vào phần của mình. Có sẵn lời nhắc để chép gửi khách.</p>
+        </div>
+        <div role="tabpanel" id="kh-k1" aria-labelledby="kh-t1" hidden>
+          <picture><source media="(max-width: 640px)" srcset="anh/ke-hoach-m.webp" width="780" height="867"><img class="man" src="anh/ke-hoach.webp" alt="Màn Kế hoạch và hạng mục với người làm, tiến độ, hạn" width="1400" height="1137" loading="lazy"></picture>
+          <h3>Giao người làm và hạn ngay trên bảng</h3>
+          <p class="mo">Dán hạng mục từ Excel, chọn nhiều dòng rồi giao một lần. Người làm nhận phiếu và chuông báo.</p>
+        </div>
+        <div role="tabpanel" id="kh-k2" aria-labelledby="kh-t2" hidden>
+          <picture><source media="(max-width: 640px)" srcset="anh/thoi-gian-m.webp" width="780" height="702"><img class="man" src="anh/thoi-gian.webp" alt="Dòng thời gian các hạng mục theo giai đoạn, vạch đứng là hôm nay" width="1400" height="1137" loading="lazy"></picture>
+          <h3>Một dòng thời gian cho cả hai bên</h3>
+          <p class="mo">Vạch đứng là hôm nay. Phần nào đỏ là trễ, phần nào tím là đang chờ khách.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="khoi suong">
+  <div class="w xen">
+    <div><h2>Khách tự xem, tự bấm duyệt</h2><p class="mo">Mỗi người phía khách có một trang riêng, mang màu và logo của dự án. Họ không vào CRM và không thấy chuyện nội bộ.</p>
+    <ul class="y"><li><b>Chọn mục cho xem.</b> Hạng mục nào, hợp đồng nào, có hiện số tiền hay không.</li><li><b>Xem như khách</b> để soi lại đúng trang họ sẽ thấy trước khi mời.</li><li><b>Yêu cầu thêm việc</b> gửi thẳng vào CRM, có người trả lời và ngày hẹn.</li></ul></div>
+    <div class="hai-may"><div class="may"><img class="" src="anh/dt-cong.webp" alt="Trang chính của khách: việc cần trả lời, tiến độ chung" width="624" height="1270" loading="lazy"></div><div class="may"><img class="" src="anh/dt-duyet.webp" alt="Khách mở một hạng mục và bấm Duyệt hoặc Yêu cầu sửa" width="624" height="1026" loading="lazy"></div></div>
+  </div>
+</section>
+<section class="khoi">
+  <div class="w xen dao">
+    <div><h2>Hợp đồng ghi gì, tháng này đã giao bao nhiêu</h2><p class="mo">Từng điều khoản thành một dòng, mỗi tháng một ô với số cam kết, số đã giao và số khách đã nghiệm thu.</p>
+    <ul class="y"><li><b>Ô đỏ</b> là thiếu, thấy ngay trong tháng chứ không đợi tới lúc nghiệm thu.</li><li><b>Làm vượt</b> cũng hiện ra, để hỏi lại có tính tiền không.</li><li><b>Hạn báo gia hạn</b> đếm theo số ngày phải báo trước, không phải ngày hết hợp đồng.</li></ul></div>
+    <figure><picture><source media="(max-width: 640px)" srcset="anh/cam-ket-m.webp" width="780" height="501"><img class="man" src="anh/cam-ket.webp" alt="Bảng cam kết từng kỳ: bài viết, video, báo cáo theo tháng" width="1400" height="959" loading="lazy"></picture></figure>
+  </div>
+</section>
+<section class="khoi" id="bat-dau">
+  <div class="w">
+    <div class="dau-khoi"><h2>Dựng một dự án dịch vụ</h2></div>
+    <ol class="buoc">
+      <li><h3>Tên và khách hàng</h3><p>Ghi khách là ai, đội làm phía khách gồm những ai.</p></li>
+      <li><h3>Giai đoạn, hạng mục</h3><p>Gõ từng dòng hoặc dán từ Excel: tên, giai đoạn, loại, hạn.</p></li>
+      <li><h3>Người và vai trò</h3><p>Quản lý dự án, người duyệt, nhân viên làm, kế toán. Mỗi vai thấy một phần.</p></li>
+      <li><h3>Mời khách vào xem</h3><p>Soi lại trang khách sẽ thấy, tạo link rồi tự gửi cho đúng người.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="khoi suong" id="hoi-dap">
+  <div class="w hoi">
+    <h2>Câu hỏi thường gặp</h2>
+    <div>
+        <details open><summary>Khách của tôi có thấy chuyện nội bộ không?</summary><p>Không. Khách chỉ thấy những mục anh chị chia. Ghi chú nội bộ, việc chưa chia và số tiền đang ẩn đều không hiện.</p></details>
+        <details><summary>Khách không trả lời thì hạng mục có tự duyệt không?</summary><p>Không. Hạng mục vẫn ở bước chờ khách và đếm số ngày chờ, để anh chị biết khi nào cần nhắc.</p></details>
+        <details><summary>Bản Dịch vụ đã mở cho doanh nghiệp khác chưa?</summary><p>Hải Phong đang dùng bản này để làm dự án cho khách của mình. Thời điểm mở cho doanh nghiệp khác sẽ được trả lời khi anh chị liên hệ.</p></details>
+        <details><summary>Tệp hợp đồng để ở đâu?</summary><p>Tải Word, Excel, PDF lên ngay trong hợp đồng, mỗi tệp tối đa 10 MB. Chỉ người được xem tiền hợp đồng mới thấy tệp.</p></details>
+        <details><summary>Chi phí tính thế nào?</summary><p>Theo số người dùng, số dự án và phần tính năng cần bật. Anh chị để lại thông tin, Hải Phong gửi báo giá theo đúng nhu cầu.</p></details>
+    </div>
+  </div>
+</section>
+<section class="khoi lien-he" id="lien-he">
+  <div class="w">
+    <div>
+      <h2>Lần tới khách hỏi, anh chị trả lời được ngay</h2>
+      <p class="dan" style="margin-top:16px">Cho Hải Phong biết anh chị đang làm mấy dự án cùng lúc và đội có bao nhiêu người.</p>
+      <dl>
+        <div><dt>Điện thoại</dt><dd data-lh="sdt">Chờ điền</dd></div>
+        <div><dt>Zalo</dt><dd data-lh="zalo">Chờ điền</dd></div>
+        <div><dt>Email</dt><dd data-lh="email">Chờ điền</dd></div>
+        <div><dt>Trang web</dt><dd data-lh="mien">Chờ điền</dd></div>
+      </dl>
+    </div>
+    <form data-crm-nhan>
+      <div class="doi">
+        <label>Họ tên<input name="ten" autocomplete="name" maxlength="80" required></label>
+        <label>Số điện thoại<input name="sdt" type="tel" autocomplete="tel" maxlength="20" required></label>
+        <label>Công ty<input name="cong_ty" autocomplete="organization" maxlength="120"></label>
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+      </div>
+      <label>Anh chị cần gì?<textarea name="nhu_cau" rows="3" maxlength="1000" placeholder="Ví dụ: công ty thiết kế, 6 dự án song song, khách hay duyệt qua tin nhắn"></textarea></label>
+      <input class="bay" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="dong-y"><input name="dong_y" type="checkbox" required><span>Tôi đồng ý để công ty liên hệ theo thông tin trên</span></label>
+      <button class="nut" type="submit">Nhận báo giá</button>
+      <span data-crm-bao role="status"></span>
+    </form>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="w">
+    <a class="logo" href="index.html"><img src="anh/logo.svg" alt="Hải Phong Global" width="856" height="228"></a>
+    <nav aria-label="Chân trang"><a href="index.html">Tổng quan</a><a href="ban-hang.html">Bán hàng</a><a href="ban-hang-pos.html">Bán hàng nối POS</a><a href="dich-vu.html" aria-current=page>Dịch vụ</a></nav>
+    <p>Ảnh màn hình chụp từ dữ liệu mẫu. Tên người, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p>
+  </div>
+</footer>
+<div class="day"><a class="nut" href="#lien-he">Nhận báo giá</a></div>
+<script src="chung.js"></script>
+</body>
+</html>
