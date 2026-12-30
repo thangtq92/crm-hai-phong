@@ -10,7 +10,7 @@ Cần hỏi: có. Phần 7.4 mở một đường nhận dữ liệu từ ngoài
 - Thêm bài hướng dẫn Marketing bàn giao cho kinh doanh.
 
 **Đã sửa lỗi**
-- Không có.
+- Đo dung lượng dữ liệu: máy thiếu công cụ đo từng bảng thì vẫn đếm số dòng, không ghi nhầm là tệp hỏng. Máy chủ thật không gặp lỗi này.
 
 **Lỗi phát hiện, chưa sửa**
 - Tiến trình phụ của Trung tâm có lúc kẹt và giữ cổng mạng. Đã biết nguyên nhân (preexec_fn khi chạy nhiều luồng), chưa sửa.

@@ -1,5 +1,6 @@
 """Kiểm cách xem Cơ sở dữ liệu: đo đúng dòng và dung lượng, không sửa tệp, bảng nào nhớ đệm, bảng nào mã không khai, và chỉ Chủ hệ thống xem được.
 Chạy: python -X utf8 -B trung_tam/kiem/ct_db_kiem.py"""
+import contextlib
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
@@ -37,7 +39,27 @@ with May(0) as m:
     truoc = bam(t)
     r = D.do_tep(t)
     o = r['bang']
-    kt('đếm đúng dòng, dung lượng tính cả chỉ mục', o['orders'][0] == 3000 and o['orders'][1] > o['orders'][2] > 4096 and o['cu_ky'][0] == 0, o)
+    try:
+        with contextlib.closing(sqlite3.connect(t)) as c:
+            co_dbstat = bool(c.execute('SELECT 1 FROM dbstat LIMIT 1').fetchone())
+    except sqlite3.OperationalError:  # Python trên Windows; GitHub và máy chủ đều có
+        co_dbstat = False
+    kt('đếm đúng dòng, dung lượng tính cả chỉ mục' + ('' if co_dbstat else ' (máy này thiếu dbstat, chỉ đếm dòng)'), o['orders'][0] == 3000 and (o['orders'][1] > o['orders'][2] > 4096 if co_dbstat else o['orders'][1:] == [0, 0]) and o['cu_ky'][0] == 0, o)
+
+    class Thieu(sqlite3.Connection):
+        def execute(self, sql, *a):
+            if 'dbstat' in sql:
+                raise sqlite3.OperationalError(LOI_GIA)
+            return super().execute(sql, *a)
+    goc, nk = sqlite3.connect, []
+    with mock.patch.object(D.sqlite3, 'connect', lambda *a, **k: goc(*a, factory=Thieu, **k)), mock.patch.object(D.logging, 'warning', lambda *a, **k: nk.append(a)):
+        LOI_GIA = 'no such table: dbstat'
+        r0 = D.do_tep(t)
+        n0 = len(nk)
+        LOI_GIA = 'database disk image is malformed'
+        r1 = D.do_tep(t)
+    kt('thiếu dbstat thì vẫn đếm dòng, không ghi lỗi', r0['bang']['orders'] == [3000, 0, 0] and r0['bang']['cu_ky'][0] == 0 and not r0['loi'] and not n0 and r0['trong'] == r['trong'], r0)
+    kt('lỗi khác khi đo thì vẫn báo và ghi nhật ký', r1['loi'] and len(nk) == 1, r1)
     kt('thấy chỗ trống chưa trả lại, đo không sửa tệp', r['trong'] > 200_000 and bam(t) == truoc, r['trong'])
     with open(os.path.join(m.tam, 'hong.db'), 'wb') as f:
         f.write(b'khong phai du lieu' * 500)
@@ -58,14 +80,23 @@ with May(0) as m:
     kt('chữ trong mã không bị nhận nhầm thành bảng', not [k for k in that['bang'] if re.fullmatch(r'(tt:)?(if|not|exists)', k)])
     kt('người khác không xem, không đo được', [m.nguoi(n).get(DAN)[0] for n in ('gd', 'a')] + [m.nguoi('gd').get(DAN + '/ram')[0], m.nguoi('gd').post(DAN + '/do', {})[0]] == [403] * 4)
     q = m.nguoi('chu')
+
+    def dat_luc(luc):
+        """Đặt giờ của lần đo trước: máy chậm thì lượt đo tự chạy chen vào, phép kiểm không được tùy vào nhanh chậm."""
+        with open(D.TEP + '.kiem', 'w', encoding='utf-8') as f:
+            json.dump(D.da_do() | {'luc': luc}, f)
+        os.replace(D.TEP + '.kiem', D.TEP)
+    dat_luc('')
     kt('bấm Đo lại thì chạy nền', q.post(DAN + '/do', {})[0] == 200)
-    for _ in range(120):
+    han = time.monotonic() + 200  # lượt đọc mã đầu tiên được phép tới 180 giây (cau_truc.quet)
+    while time.monotonic() < han:
         ma, r = q.get(DAN)
         if ma == 200 and r['do']['luc'] and not r['do']['dang']:
             break
         time.sleep(.5)
     tt = {x['b']: x for x in r['bang'] if x['kho'] == 'tt'} if ma == 200 else {}
     kt('đo thật: có số của Trung tâm, đủ các tệp', ma == 200 and tt['tai_khoan']['o']['trung-tam'][0] >= 3 and any(n['ma'] == 'trung-tam' and len(n['tep']) >= 2 for n in r['noi']) and len(r['lich']) == 1, str(r)[:300])
+    dat_luc(D.bay_gio())
     kt('vừa đo xong thì không đo dồn dập', q.post(DAN + '/do', {})[0] == 400)
     ma, r = q.get(DAN + '/ram')
     kt('nhớ đệm trong RAM', ma == 200 and r['ds'][0]['ma'] == 'trung-tam' and 'trung' in r['ds'][0], r)

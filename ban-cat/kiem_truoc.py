@@ -14,13 +14,13 @@ from concurrent.futures import ThreadPoolExecutor
 
 import kiem_linux as K
 import tim_ma as M
+from khuon_lo import KHOA
 
 # Từng hỏng thật trên GitHub tháng 12/2026. Lỗi mới lọt tới GitHub thì thêm bài đó vào đây
 HAY_HONG_TT = {'ra_ma_kiem': 'ghép chữ vào câu lệnh dữ liệu', 'kiem_tra': 'gói tải đầu quá nặng, tệp màn chưa khai', 'xem_man_kiem': 'màn mới thiếu tên, ảnh', 'gio_nghi_kiem': 'loại chuông mới chưa xếp',
                'suc_khoe_kiem': 'đường mới chưa có tên dễ hiểu', 'tro_ly_hoi_kiem': 'đổi yêu cầu giả', 'so_yeu_cau_kiem': 'dòng sổ thiếu cột', 'ghi_chu_ban_kiem': 'BAN-TIEP.md thiếu mục', 'phong_lap_trinh_kiem': 'tài liệu trỏ tới tệp không còn'}
 HAY_HONG_LOI = ('lop', 'ma_tran_quyen', 'mau_chung', 'goi_khach')
 NHIEU = 25  # liên quan nhiều hơn chừng này bài thì là phần dùng chung, chạy chọn lọc không còn ý nghĩa
-KHOA = re.compile(r'sk-(?:ant|proj|live)-[\w-]{16,}|\bEAA[A-Za-z0-9]{40,}|\bAIza[\w-]{30,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_\w{30,}|\bxox[abp]-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY')
 
 
 def git(*a):
