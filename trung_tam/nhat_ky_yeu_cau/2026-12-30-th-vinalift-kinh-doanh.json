@@ -1,0 +1,36 @@
+[
+ {
+  "phien": "Cloud 30/12, th: Kinh doanh và khách 360 của Vinalift",
+  "nguon": "claude",
+  "nguon_ten": "Luồng th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "kieu": "yeu_cau",
+  "id": "th-3012-vinalift-kinh-doanh",
+  "luc": "2026-12-30T06:50",
+  "nhom": "tinh_nang",
+  "tt": "vuong",
+  "hoi": "tiếp tục tối ưu UX, UI job vinalift và các tính năng bổ sung để quản trị tốt hơn. built thêm tính năng về quản lý khách hàng, phân tích chiều sâu dự án, khách hàng 360 phù hợp nhất B2B và công nghiệp trong nước và thị trường quốc tế. làm quy trình luồng MKT ABM gắn liền vs phòng kinh doanh và bán hàng.",
+  "ket_qua": "Đã viết xong màn Kinh doanh của Vinalift: luồng việc, bàn giao từ marketing, cơ hội và báo giá, khách 360, phân tích. Thêm bài hướng dẫn. Chưa lên trang chính.",
+  "loai_vd": "gioi_han",
+  "van_de": "Bản này thêm 4 quyền, 2 vai trò, bảng dữ liệu mới và sửa một dòng ở phần lõi, nên phải có chủ dự án đồng ý trước khi gộp.",
+  "giai_phap": "Giữ trên máy làm việc, chờ chủ dự án đồng ý và chờ nhánh trước gộp xong.",
+  "tien_trinh": [
+   {
+    "ten": "Viết luật và bảng dữ liệu",
+    "luc": "2026-12-30T06:58"
+   },
+   {
+    "ten": "Viết màn, kiểm trên máy tính và điện thoại",
+    "luc": "2026-12-30T07:15"
+   },
+   {
+    "ten": "Chủ dự án đồng ý",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
