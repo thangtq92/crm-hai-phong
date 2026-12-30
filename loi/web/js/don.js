@@ -88,6 +88,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
   const coAnh = s => !!(s.anh?.length || App.meta.san_pham.find(x => x.ma === s.ma)?.anh?.length);
   /* Danh sách đơn: tối đa hai ảnh khác mã, chưa có ảnh thì chỉ để chữ */
   const anhDon = d => { const ds = (d.dong || []).filter((s, i, a) => coAnh(s) && a.findIndex(y => y.ma === s.ma) === i); return ds.length ? html`<span class="don-anh">${ds.slice(0, 2).map(s => anhDong(s))}</span>` : ''; };
+  on(document, 'focusin', 'dialog [name=address]', o => App.goiDiaChi(o)); /* gợi ý phường, xã; dùng cho lên đơn, sửa đơn, đổi hàng */
   const khongDau = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
   const lamMoi = () => App.lamMoi();
   const khiDong = (dlg, fn) => dlg.addEventListener('close', () => fn(), { once: true });
