@@ -8,7 +8,7 @@ import os
 import sqlite3
 import time
 
-from . import anh, ban_do, bao_tin, cho_khach, core, du_an, giao_dien, gio_nhan, ket_noi_api, khoa_ket_noi, kiem_so, mau_kho, nguon_so, quyen, rules, sao_luu, tang_toc, thanh_tich, toan_canh, van_phong, viec_sang
+from . import anh, ban_do, bao_tin, cho_khach, core, du_an, giao_dien, gio_nhan, ket_noi_api, khach_web, khoa_ket_noi, kiem_so, mau_kho, nguon_so, quyen, rules, sao_luu, tang_toc, thanh_tich, toan_canh, van_phong, viec_sang
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 if du_an.DV:
     from . import dich_vu, dv_noi_bo
@@ -280,7 +280,7 @@ def tang_toc_xem(db, b, q):
     return tang_toc.tinh_trang()
 
 
-DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'): tang_toc_xem, ('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/tao'): mau_tao, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('GET', '/noi-bo/noi-goc'): noi_goc, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/quyen'): quyen_nguoi, ('GET', '/noi-bo/mk'): mk,
+DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'): tang_toc_xem, ('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/tao'): mau_tao, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/khach-web'): khach_web.nhan, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('GET', '/noi-bo/noi-goc'): noi_goc, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/quyen'): quyen_nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin, ('GET', '/noi-bo/cho-tra-loi'): cho_tra_loi,
          ('GET', '/noi-bo/khoa'): khoa_ket_noi.xem, ('POST', '/noi-bo/khoa'): khoa_ket_noi.dat, ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/gio-nhan'): so_gio_nhan, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem, ('GET', '/noi-bo/viec-sang'): viec_sang.du_lieu}
 if du_an.DV:
