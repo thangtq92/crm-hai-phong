@@ -8,16 +8,25 @@
   "luc": "2026-12-30T07:44",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Job Vinalift bổ sung thêm Roadmap như nghiệp vụ Hải Phong, chia mấy layout.",
-  "ket_qua": "Đang làm: thẻ Roadmap trong Kế hoạch của dự án Dịch vụ, ba kiểu trình bày.",
-  "loai_vd": "",
-  "van_de": "Không có",
-  "giai_phap": "Lấy quý theo hạn của hạng mục, không bắt nhập lại.",
+  "ket_qua": "Kế hoạch của dự án Dịch vụ (Vinalift, EIA) có thẻ Roadmap: quý này và bốn quý sau, phần trăm đã xong, việc gấp, đích từng quý. Ba kiểu Hành trình, Cột quý, Dải, dùng được cả trên điện thoại. Kéo thẻ sang quý khác thì đổi hạn. Mã ở nhánh riêng, chưa gộp, chưa lên trang chính.",
+  "loai_vd": "gioi_han",
+  "van_de": "Việc chưa có hạn không xếp được vào quý, nằm ở cột Chưa có hạn. Chưa thử với dữ liệu Vinalift thật và điện thoại thật.",
+  "giai_phap": "Đặt hạn cho các việc đó, hoặc kéo thẻ vào quý trên máy tính. Lên bản xong mở màn thật xem lại một lần.",
   "tien_trinh": [
-   {"ten": "Nhận việc, xem Roadmap của Hải Phong", "luc": "2026-12-30T07:46"},
-   {"ten": "Viết và kiểm xong", "luc": ""},
-   {"ten": "Lên Golive", "luc": ""}
+   {
+    "ten": "Nhận việc, xem Roadmap của Hải Phong",
+    "luc": "2026-12-30T07:46"
+   },
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-30T07:54"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
   ],
   "ma": "viec/qt-vinalift-roadmap"
  }
