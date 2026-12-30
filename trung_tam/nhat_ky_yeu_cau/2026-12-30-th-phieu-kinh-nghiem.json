@@ -1,0 +1,33 @@
+[
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-30T19:39",
+  "id": "th-3012-phieu-rut-kinh-nghiem",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "ma": "viec/th-rut-kinh-nghiem",
+  "hoi": "Phiếu qt giao th: rút bài học từ các lần vướng cũ trong Sổ yêu cầu.",
+  "ket_qua": "GIAO VIỆC cho phiên th, làm sau viec/th-nut-chuyen-khach hoặc song song nếu còn token. Cắt nhánh từ viec/qt-phong-phat-trien, nhánh này đã đặt sẵn. Sổ có 772 dòng, 79 dòng vướng vì lỗi phần mềm, 20 dòng vì bài kiểm, 55 dòng vì hiểu chưa đúng, mà mới 8 dòng ghi bài học. Cần làm: đọc các dòng loai_vd là loi, kiem, hieu; gom những dòng cùng một nguyên nhân; viết 15 tới 30 bài vào trung_tam/kinh_nghiem/2026-12-th.json theo khuôn ở trung_tam/kinh_nghiem.py. Mỗi bài phải dẫn mã dòng ở so, ghi đủ các ngày đã gặp ở lan, và tra xem hiện có bài kiểm hay quy tắc nào chặn chưa; chưa có thì ghi chua. Không bịa bài không có dòng dẫn. Bài trùng với 2026-12-qt.json thì báo qt thêm ngày, không viết lại. Được sửa: chỉ tệp 2026-12-th.json và dòng sổ của mình. Báo cáo khi xong: điền tk, phat_sinh, bai_hoc, agent theo trung_tam/nhat_ky_yeu_cau/DOC.md ở nhánh viec/qt-phong-phat-trien. Trước khi sửa: lấy main mới nhất, chạy ban-cat/ai_lam.py kèm tên tệp. Xong thì chạy kiem_truoc.py, đẩy, chờ GitHub xanh, rồi xếp lượt theo dòng LỊCH CHUNG ở viec/qt-dieu-phoi. Vướng thì ghi vào van_de ở dòng này rồi đẩy lên, không đoán.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Để ở nhánh, qt gom vào chuyến 7.6.",
+  "tien_trinh": [
+   {
+    "ten": "qt giao việc",
+    "luc": "2026-12-30T19:39"
+   },
+   {
+    "ten": "th nhận",
+    "luc": ""
+   },
+   {
+    "ten": "Xong",
+    "luc": ""
+   }
+  ]
+ }
+]
