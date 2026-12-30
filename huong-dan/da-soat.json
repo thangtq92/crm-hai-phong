@@ -214,7 +214,7 @@
   "loi/crm/api_dich_vu.py": "7fc6aecb2720",
   "loi/crm/api_tri_thuc.py": "f93129159979",
   "loi/web/js/dv-chung.js": "9ad5b6ed092d",
-  "loi/web/js/dv-ke-hoach.js": "f7230ad52e64",
+  "loi/web/js/dv-ke-hoach.js": "5ba22df23979",
   "loi/web/js/dv-duyet.js": "a94097a92c04",
   "loi/web/js/dv-tri-thuc.js": "59cdaae8ef0f",
   "loi/web/js/dv-tong-quan.js": "0e0cee6c7437",
@@ -257,7 +257,10 @@
   "loi/web/js/dv-tl-kt.js": "3ffd31545b4b",
   "loi/crm/dv_cung_lam.py": "53137349277f",
   "loi/web/js/dv-cung-lam.js": "69a6f13a1317",
-  "loi/crm/dv_trao_doi.py": "fe00a12ae207"
+  "loi/crm/dv_trao_doi.py": "fe00a12ae207",
+  "loi/crm/dv_roadmap.py": "5ea916fa2992",
+  "loi/crm/api_dv_roadmap.py": "ce590dc4f95a",
+  "loi/web/js/dv-roadmap.js": "8a54927c9487"
  },
  "dung-chung-moi-du-an": {
   "trung_tam/tai_khoan.py": "e9fa15c8603c",
