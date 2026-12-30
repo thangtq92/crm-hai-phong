@@ -438,8 +438,9 @@
   "trung_tam/web/js/khach-web.js": "39dbc0302540",
   "trung_tam/web/js/khach-web-noi.js": "80c28c0c83ae",
   "trung_tam/web/js/khach-web-ma.js": "18c76056bbc8",
-  "trung_tam/khach_web.py": "87735ddadbee",
-  "trung_tam/api_khach_web.py": "c178e7354992"
+  "trung_tam/khach_web.py": "6d9ed8822023",
+  "trung_tam/api_khach_web.py": "ccc4c5ae0fa5",
+  "trung_tam/nhan_khach.py": "dac6a01c2f27"
  },
  "khach-xin-giam-gia": {
   "loi/web/js/cai-dat.js": "9de582ed6200",

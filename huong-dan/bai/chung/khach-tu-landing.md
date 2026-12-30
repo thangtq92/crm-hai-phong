@@ -4,7 +4,7 @@ hoi: Khách để lại số ở trang giới thiệu thì làm sao không bị 
 tom: Dán một đoạn mã vào landing page, khách để lại thông tin sẽ tự về CRM, báo chuông cho người nhận, có trạng thái và người phụ trách.
 ai: giam_doc, truong_nhom, sale
 man: khach-web
-tep: trung_tam/web/js/khach-web.js, trung_tam/web/js/khach-web-noi.js, trung_tam/web/js/khach-web-ma.js, trung_tam/khach_web.py, trung_tam/api_khach_web.py
+tep: trung_tam/web/js/khach-web.js, trung_tam/web/js/khach-web-noi.js, trung_tam/web/js/khach-web-ma.js, trung_tam/khach_web.py, trung_tam/api_khach_web.py, trung_tam/nhan_khach.py
 tiep: ket-noi-va-khoa, thong-bao, khach-moi-bi-nguoi
 ---
 Khách để lại số ở landing là lúc đang quan tâm nhất. Nằm trong email hay bảng tính thì dễ bị quên. Màn Khách từ landing gom mọi khách về một chỗ và báo chuông ngay.

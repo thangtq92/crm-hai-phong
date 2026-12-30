@@ -1,4 +1,4 @@
-"""Khách để lại thông tin ở landing page: nơi nhận (form), kiểm dữ liệu gửi vào, danh sách, trạng thái, người phụ trách. Chủ dự án yêu cầu 30/12/2026. Đường gọi: api_khach_web.py.
+"""Khách để lại thông tin ở landing page: nơi nhận (form), kiểm dữ liệu gửi vào, danh sách, trạng thái, người phụ trách. Chủ dự án yêu cầu 30/12/2026. Đường gọi: api_khach_web.py, nhan_khach.py.
 
 Đường nhận POST /nhan/<mã form> mở cho người chưa đăng nhập: chỉ nhận từ trang đã khai, có trần số lần theo địa chỉ mạng và theo form, có ô bẫy máy gửi rác. Trả lời luôn như nhau, không cho biết khách đã có hay chưa.
 Mã form nằm công khai trong trang web nên không phải khóa bí mật: chỉ gửi vào được, không đọc được gì.

@@ -15,7 +15,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_khach_web, api_sao_luu, bat_thuong, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, bat_thuong, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 from .noi import don_may, rut, san
@@ -220,8 +220,8 @@ class H(BaseHTTPRequestHandler):
                 return self.loi(*cam)
             if d.startswith('/dt/'):  # cổng đối tác: phiên, cookie, sổ đường riêng, không bao giờ xuống tới phần của nhân viên bên dưới
                 return cong_dt.phuc_vu(self, method, d, q, int(n))
-            if d.startswith(api_khach_web.DUONG):  # landing page gửi khách vào: chỉ ghi, tự xét trang và mã form
-                return api_khach_web.nhan(self, method, d, int(n))
+            if d.startswith(nhan_khach.DUONG):  # landing page gửi khách vào: chỉ ghi, tự xét trang và mã form
+                return nhan_khach.nhan(self, method, d, int(n))
             if d.startswith('/tt/api/'):
                 return self.api(method, d, q, int(n))
             if method == 'GET' and d == '/':
