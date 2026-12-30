@@ -86,7 +86,7 @@ const ctBang = async (noi, d0, q, di) => {
   $('[data-ctb-pv]', noi).addEventListener('change', e => den({ pv: e.target.value === 'het' ? '' : e.target.value }));
   on(noi, 'click', '[data-ctb-chia]', b => den({ chia: b.dataset.ctbChia === 'noi' ? '' : b.dataset.ctbChia }));
   on(noi, 'click', '[data-ctb-bang]', b => di({ xem: 'db', b: b.dataset.ctbBang })); on(noi, 'click', '[data-ctb-di]', b => di({ xem: b.dataset.ctbDi }));
-  const goc = noi.firstElementChild, con = () => goc.isConnected, cho = async gui => { if (await ctbDo(con, gui)) await ctBang(noi, d0, q, di); };
+  const goc = noi.firstElementChild, con = () => goc.isConnected, cho = async gui => { if (await ctbDo(con, gui)) { const moi = noi.cloneNode(false); noi.replaceWith(moi); await ctBang(moi, d0, q, di); } };
   $$('[data-ctd-do]', noi).forEach(b => b.addEventListener('click', () => App.lam(b, () => cho(true))));
   if (d.do.dang) cho(false).catch(() => {});
   api.get(CTM + '/db/ram').then(r => { const ds = (r.ds || []).filter(x => pv === 'het' || (pv === 'loi' ? x.ma !== 'trung-tam' : x.ma === ctbNoi(pv))); if (!con() || !ds.length) return;
