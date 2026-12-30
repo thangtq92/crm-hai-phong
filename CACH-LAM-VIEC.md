@@ -19,6 +19,8 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 
 **Đọc việc từ CRM.** Phiên cloud chạy `python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-<số> ... --anh <thư mục>`, thêm `--tk qt|lc|th` khi biết mình là ai. Không gọi tay bằng curl: CRM coi là máy quét và không nói được lý do. Lệnh báo không cho đọc thì chép nguyên các bước nó in ra cho chủ dự án, không đoán nội dung việc.
 
+**Phiếu từ thẻ Điều phối trong CRM.** `python3 -X utf8 -B ban-cat/doc_yeu_cau.py --cua <mã>` in việc mới giao cho mình, việc người khác chuyển sang và thứ tự lên bản. Việc mới thì mở nhánh `viec/<mã>-yc-<số>-<tên>` để màn nhận ra. Việc chuyển sang thì làm tiếp đúng nhánh ghi trong phiếu; đó là lời giao tiếp việc, nên được đẩy vào nhánh của tài khoản kia. Chưa gắn khóa đọc thì vẫn theo phiếu `GIAO VIỆC` trong nhánh như bên dưới.
+
 **Một việc đi qua năm bước**
 1. **Xem.** `python3 -X utf8 -B ban-cat/ai_lam.py` cho biết ai đang làm gì. Thêm tên tệp để hỏi riêng các tệp sắp sửa.
 2. **Nhận.** Cắt nhánh từ `main` mới nhất (cloud: `git fetch origin main`, rồi `git switch -c viec/lc-<tên> origin/main`). Ghi dòng `dang` vào Sổ yêu cầu, commit với `[skip ci]` trong lời ghi, đẩy lên ngay. Từ lúc này bên kia thấy việc đã có người nhận. Hai bên cùng nhận một việc thì nhánh đẩy lên trước được làm.

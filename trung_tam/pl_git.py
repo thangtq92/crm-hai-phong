@@ -51,7 +51,7 @@ def hoi_nhanh(kho, ten, sha, main):
     d = _dong_so(kho, sha, [f['filename'] for f in r.get('files') or ()], ten)
     chu = {k: ' '.join(str(d.get(k) or '').split()) for k in ('hoi', 'tt', 'ket_qua', 'van_de')}
     return kq | {'tu': cm[0]['commit']['committer']['date'], 'ten': chu['hoi'][:80] or ten[8:].replace('-', ' '), 'tt': chu['tt'],
-                 'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160]}
+                 'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160], 'phieu': chu['ket_qua'][:1500]}
 
 
 def _gio(v):

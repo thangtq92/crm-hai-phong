@@ -42,11 +42,12 @@ def dat(x):
 
 @route('GET', '/tt/api/so-yeu-cau/tu-xa', mo=True)
 def tu_xa(x):
-    """Cần dòng Authorization: Bearer <khóa>. -> {luc, tong, ds:[{ma, tt, muc, tieu, loai, nguoi_gui, hoi, duyet_luc, gui, anh:[{ten, ma}]}]}. nguoi_gui: vai trò và mã, không có tên."""
+    """Cần dòng Authorization: Bearer <khóa>. -> {luc, tong, chuyen:[{tk, tu, nhanh, viec, luc}], thu_tu:[mã nhánh], ds:[{ma, giao_cho, tt, muc, tieu, loai, nguoi_gui, hoi, duyet_luc, gui, anh:[{ten, ma}]}]}. nguoi_gui: vai trò và mã, không có tên."""
+    from . import pl_dieu_phoi  # tệp đó đọc lại khóa ở đây
     DOC.kiem(x)
-    ds = _dang_lam()
+    ds, dp = _dang_lam(), pl_dieu_phoi.cho_coder()
     anh = A.cua([r['khoa'] for r in ds[:TOI_DA]])
-    return {'luc': bay_gio(), 'tong': len(ds), 'ds': [{'ma': Y.ma(r['id']), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': che(r['tieu']), 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': che(r['hoi']), 'duyet_luc': r['doi'], 'gui': r['gui'],
+    return {'luc': bay_gio(), 'tong': len(ds), 'chuyen': [c | {'viec': che(c['viec'])} for c in dp['chuyen']], 'thu_tu': dp['thu_tu'], 'ds': [{'ma': Y.ma(r['id']), 'giao_cho': dp['yc'].get(r['id'], ''), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': che(r['tieu']), 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': che(r['hoi']), 'duyet_luc': r['doi'], 'gui': r['gui'],
             'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds[:TOI_DA]]}
 
 
