@@ -10,10 +10,10 @@
   "luc": "2026-12-30T14:11",
   "tt": "cho_ban",
   "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
-  "ket_qua": "Đã soát mọi nhánh. Gộp ghi chép khảo sát website Vinalift và ba quy tắc xếp lượt gộp. Bản 7.2 đã ở main, kiểm đạt, chờ bấm duyệt. NHẮN luồng th: chủ dự án đã đồng ý 4 quyền, 2 vai trò của bản 7.3 lúc 14:16 ngày 30/12/2026. Vẫn giữ nhánh viec/th-vinalift-kinh-doanh, chỉ gộp vào main khi 7.2 đã lên Golive.",
+  "ket_qua": "Chủ dự án báo 7.2 đã xong và đồng ý quyền của 7.3 lúc 14:16. Nhánh claude/project-thread-knzmc8 đã ghép 7.3, ghi chép website Vinalift và ba quy tắc xếp lượt. NHẮN luồng th: phiên này giữ lượt gộp 7.3, xin đừng gộp riêng nhánh viec/th-vinalift-kinh-doanh.",
   "loai_vd": "cho",
-  "van_de": "Bản 7.3 đổi khai báo dự án Vinalift nên máy chủ không tự lên được. Gộp trước thì 7.2 kẹt theo. Hai nhánh qt-cau-hinh-may và lc-landing-dich-vu còn chờ việc khác nên để nguyên.",
-  "giai_phap": "Chủ dự án duyệt 7.2 trong CRM trước, rồi gộp 7.3 và lên bằng len.cmd kèm tệp khai báo.",
+  "van_de": "Bản 7.3 đổi khai báo dự án Vinalift nên máy chủ không tự lên được, phải chạy từ máy Windows. Máy đó đang chưa nối.",
+  "giai_phap": "Nối máy Windows, gộp 7.3 rồi lên ngay bằng len.cmd kèm tệp khai báo.",
   "tien_trinh": [
    {
     "ten": "Soát nhánh, xếp thứ tự",
