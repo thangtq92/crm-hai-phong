@@ -156,7 +156,7 @@ const api = {
       .then(d => { _lan.delete(o); return d; }, e => { if (e.mang || e.ma >= 502) { _lan.set(o, lan); if (_lan.size > 20) _lan.delete(_lan.keys().next().value); } else _lan.delete(o); throw e; }).finally(() => { _kho.clear(); camLai.quen(); });
   },
   tep: (path, blob) => api._goi(path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: blob }),
-  upload: (path, file) => api._goi(path + '?ten=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: file }),
+  upload: (path, file, q = '', cho = 0) => api._goi(path + '?' + (q ? q + '&' : '') + 'ten=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: file, ...(cho ? { signal: AbortSignal.timeout(cho) } : {}) }).finally(() => _kho.clear()),
 };
 
 const dienThoai = () => matchMedia('(max-width: 860px)').matches, camUng = () => matchMedia('(pointer: coarse)').matches;
