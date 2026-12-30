@@ -6,11 +6,24 @@ const gdTai = () => api.get(GD).catch(() => ({}));
 const gdDuoc = g => g.noi && g.doc;
 /* Chưa nối, hoặc đội chưa đọc được việc: nút dẫn tới khối dán khóa */
 const gdNut = (g, so) => gdDuoc(g) ? html`<button type="button" class="nut chinh" data-giao-doi>${icon('len')}<span>Giao ${so} việc cho đội</span></button>` : html`<a class="nut chinh" href="${GD_KHOI}">${icon('khoa')}<span>${g.noi ? 'Tạo khóa đọc để giao' : 'Nối đội để giao việc'}</span></a>`;
-const gdLink = url => html`<a href="${url}" target="_blank" rel="noopener noreferrer">Mở phiên đang làm</a>`;
+const GD_CODE = 'https://claude.ai/code';
+const gdLink = url => html`<a href="${url}" target="_blank" rel="noopener noreferrer">${url === GD_CODE ? 'Tìm phiên trên Claude' : 'Mở phiên đang làm'}</a>`;
 const gdNhan = r => r.tt !== 'gui' ? '' : r.phien ? gdLink(r.phien) : html`<span class="tt chu-y" title="Chưa có phiên nào nhận qua CRM">Mới chép lệnh</span>`;
 /* Lỗi hiện ngay trong hộp và hộp không đóng, để người bấm đọc hết lý do */
 const gdLoi = async (h, fn) => { const e = $('[data-loi]', h); e.hidden = true; try { return await fn(); } catch (l) { e.textContent = l.message; e.hidden = false; throw l; } };
 const gdOLoi = html`<p class="nhac do gd-loi" data-loi role="alert" hidden></p>`;
+/* Ba trạng thái của một lần giao, mỗi lúc chỉ hiện một: đang mở phiên (xanh), chưa rõ (vàng), chưa giao được (đỏ) */
+const gdBao = (h, mau, hinh, dau, cau, nut = '') => { const o = $('[data-tt]', h); o.hidden = !dau; ve(o, dau ? html`<div class="nhac ${mau} gd-tt" role="${mau ? 'alert' : 'status'}">${icon(hinh)}<div><b>${dau}</b><p>${cau}</p>${nut}</div></div>` : ''); if (mau) o.scrollIntoView({ block: 'nearest' }); };
+/* 424: lệnh đã đi mà chưa biết phiên mở chưa. Máy chờ quá lâu cũng vậy. Mọi lỗi khác là chắc chắn chưa giao */
+const gdChuaRo = l => l.ma === 424 || l.mang === 'cham';
+const gdBaoLoi = (h, l) => {
+  const link = (l.message.match(/https:\/\/claude\.ai\/code\/session_\w+/) || [GD_CODE])[0];
+  if (gdChuaRo(l)) {
+    gdBao(h, 'vang', 'canh', link === GD_CODE ? 'Chưa rõ đội đã nhận việc chưa' : 'Đội đã nhận, CRM chưa ghi lại được', 'Đừng giao lần nữa, kẻo hai phiên làm trùng một việc. Mở Claude xem có phiên vừa tạo không. Có thì bấm Đã thấy phiên. Không có thì 5 phút nữa giao lại.',
+      html`<a class="nut" href="${link}" target="_blank" rel="noopener noreferrer">${link === GD_CODE ? 'Xem các phiên' : 'Mở phiên đang làm'}</a> <button type="button" class="nut chinh" data-da-giao>Đã thấy phiên</button>`);
+    $('footer .chinh', h).hidden = true; $('footer [data-dong]', h).textContent = 'Đóng';
+  } else gdBao(h, 'do', 'canh', 'Chưa giao được', `${l.message.replace(/\.$/, '')}. Các việc vẫn ở Chờ đội nhận.`, /khóa|địa chỉ gọi/i.test(l.message) ? html`<a class="nut" href="${GD_KHOI}" data-toi-khoa>Mở chỗ dán khóa</a>` : '');
+};
 /* Việc sắp giao gộp với nhau thế nào, máy tính ở pl_nhom.py. Chỉ để xem trước: chưa tính xong vẫn giao được */
 const gdNhom = async (h, ids) => {
   const o = $('[data-nhom]', h), r = await api._goi('/tt/api/phong-lap-trinh/nhom?ids=' + ids.join(',')).catch(() => ({ hong: true }));
@@ -22,12 +35,17 @@ const gdNhom = async (h, ids) => {
     ${r.chua_ro.length ? html`<section class="chua"><h3>Chưa rõ chỗ sửa</h3><ul>${r.chua_ro.map(dong)}</ul><p class="mo">Vẫn giao được. Đội xem ảnh, tự tìm chỗ hoặc hỏi lại bạn.</p></section>` : ''}`);
 };
 const gdGiao = (ids, xong) => App.modal({ tieuDe: `Giao ${ids.length} việc cho đội`, rong: 'nho', huongDan: 'phong-lap-trinh', nut: 'Giao cho đội',
-  than: html`<p>CRM mở một phiên Claude trên cloud để đội làm ngay. Lượt chạy tính vào gói Claude của bạn.</p><p class="mo">Chỉ gửi mã việc. Đội tự đọc nội dung và ảnh.</p><div class="gd-nhom" data-nhom aria-live="polite"></div>${gdOLoi}`,
-  mo: h => { gdNhom(h, ids); },
-  luu: (_, h) => gdLoi(h, async () => {
-    const r = await api.post(GD, { viec: 'giao', ids }, { signal: AbortSignal.timeout(60000) }); xong();
-    setTimeout(() => App.modal({ tieuDe: `Đội đã nhận ${r.so} việc`, rong: 'nho', than: html`<p>Mở phiên để xem đội làm tới đâu. Link này cũng nằm ở từng việc.</p><p><a class="nut chinh" data-phien href="${r.phien}" target="_blank" rel="noopener noreferrer">Mở phiên đang làm</a></p>` }));
-  }) });
+  than: html`<p>CRM mở một phiên Claude trên cloud để đội làm ngay. Lượt chạy tính vào gói Claude của bạn.</p><p class="mo">Chỉ gửi mã việc. Đội tự đọc nội dung và ảnh.</p><div class="gd-nhom" data-nhom aria-live="polite"></div><div data-tt data-loi hidden></div>`,
+  mo: h => {
+    gdNhom(h, ids); on(h, 'click', '[data-toi-khoa]', () => h.dong());
+    on(h, 'click', '[data-da-giao]', b => App.lam(b, async () => { const r = await api.post(GD, { viec: 'da_giao', ids }); h.dong(); xong(); App.toast(`Đã ghi ${r.so} việc là đã giao đội`); }));
+  },
+  luu: async (_, h) => {
+    gdBao(h, '', 'dong_ho', 'Đang mở phiên trên Claude', 'Có lúc mất gần một phút. Cứ để hộp này mở.');
+    let r; try { r = await api.post(GD, { viec: 'giao', ids }, { signal: AbortSignal.timeout(60000) }); } catch (l) { gdBaoLoi(h, l); throw l; }
+    xong();
+    setTimeout(() => App.modal({ tieuDe: `Đội đã nhận ${r.so} việc`, rong: 'nho', than: html`<p>${r.phien === GD_CODE ? 'Claude đã nhận nhưng không cho biết mã phiên. Phiên mới nhất trong danh sách là phiên của đội.' : 'Mở phiên để xem đội làm tới đâu. Link này cũng nằm ở từng việc.'}</p><p><a class="nut chinh" data-phien href="${r.phien}" target="_blank" rel="noopener noreferrer">${r.phien === GD_CODE ? 'Xem các phiên' : 'Mở phiên đang làm'}</a></p>` }));
+  } });
 /* Ô tên đăng nhập ẩn đứng ngay trước ô mật khẩu: trình duyệt điền tên vào đây, không điền nhầm lên ô phía trên. Không có name nên không gửi đi */
 const gdMk = () => html`<input type="text" class="an-chu" autocomplete="username" value="${App.me?.ten_dang_nhap || ''}" readonly tabindex="-1" aria-hidden="true">${o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Nhập lại để chắc là bạn' })}`;
 const gdDan = (g, lai) => App.modal({ tieuDe: g.noi ? 'Đổi khóa giao việc' : 'Nối đội với CRM', huongDan: 'phong-lap-trinh', nut: 'Lưu',
