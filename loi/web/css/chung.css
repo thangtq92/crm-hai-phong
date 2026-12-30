@@ -74,6 +74,7 @@ a { color: var(--chinh); }
 .ben a.muc { position: relative; display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 10px; border-radius: var(--bo); color: var(--ben-chu); text-decoration: none; font-weight: 500; }
 .hep:not(.gon) .ben a.muc { gap: 6px; padding: 0 8px; font-size: 14px; } .hep .ben a.muc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ben a.muc:hover { background: var(--ben-mo-8); color: var(--ben-sang); }
+.ben.dang-cuon a.muc:hover:not([aria-current]) { background: none; color: var(--ben-chu); } /* đang cuộn menu: các mục lướt qua dưới con trỏ không sáng lên rồi tắt (js/core.js) */
 .ben a.muc[aria-current] { background: var(--ben-mo-12); color: var(--ben-sang); font-weight: 600; }
 .ben a.muc[aria-current]::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--vang-hp); }
 .ben a.muc[aria-current] .icon { color: var(--vang-hp); }
@@ -131,6 +132,8 @@ a { color: var(--chinh); }
 .tab.gach { display: flex; gap: 22px; padding: 0; background: none; border-radius: 0; border-bottom: 1px solid var(--vien); margin-bottom: 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .tab.gach button { padding: 8px 0 10px; border-radius: 0; border-bottom: 2px solid transparent; } .tab.gach button[aria-pressed=true] { background: none; box-shadow: none; border-bottom-color: var(--vang-hp); }
 /* Bảng chọn nhỏ mở từ một nút (App.menu) */
+/* Khung nổi cao theo nội dung: trình duyệt đặt sẵn fit-content, Safari trên iPhone hiểu thành cao hết màn. :where để kiểu riêng của từng khung vẫn thắng */
+:where([popover]) { height: auto; }
 .menu { position: fixed; inset: auto; margin: 0; min-width: 190px; padding: 6px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); color: inherit; box-shadow: var(--bong-noi); }
 .menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 10px; border: 0; border-radius: var(--bo); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .menu button:hover, .menu button:focus-visible { background: var(--chinh-nhat); } .menu button.do { color: var(--do); } .menu .icon { color: var(--chu-mo); } .menu .do .icon { color: inherit; }
 

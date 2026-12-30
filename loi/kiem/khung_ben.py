@@ -32,6 +32,13 @@ def kiem(t):
     ok('thu gọn vẫn còn 64px', 'grid-template-columns: 64px' in _khoi(chung, '\n.khung.gon'))
     ok('Trung tâm chưa kéo được, giữ 224', 'rong-ben' not in _doc('trung_tam', 'web', 'js', 'khoi-dong.js'))
 
+    # ---- Cuộn menu không nhấp nháy, khung nổi không cao hết màn trên iPhone (chủ dự án báo 30/12/2026) ----
+    loi = man('core')
+    ok('đang cuộn menu thì mục lướt qua dưới con trỏ không sáng', '.ben.dang-cuon a.muc:hover:not([aria-current]) { background: none;' in chung and "b.classList.add('dang-cuon')" in loi and "b.classList.remove('dang-cuon')" in loi)
+    ok('khung nổi cao theo nội dung', ':where([popover]) { height: auto; }' in chung)
+    b = _khoi(_doc('loi', 'web', 'css', 'chuong.css'), '.bm-hop:popover-open')
+    ok('thẻ báo nổi và nút trong thẻ không giãn theo khung', 'align-content: start' in b and 'height: auto' in b, b)
+
     b = _khoi(chung, '\n.trang')
     ok('màn rộng: nội dung không dồn về trái, lề hai bên bằng nhau', 'margin-inline: auto' in b and int((re.search(r'max-width: (\d+)px', b) or [0, 0])[1]) >= 2560, b)
 

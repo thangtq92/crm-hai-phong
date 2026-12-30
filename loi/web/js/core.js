@@ -269,6 +269,8 @@ history.pushState = (s, t, u) => { (history.state?.hop ? _suaLS : _dayLS)(s, t, 
 const _moGoc = HTMLDialogElement.prototype.showModal;
 HTMLDialogElement.prototype.showModal = function () { this._tu = tieuDiem.vet(document.activeElement) || tieuDiem.cho; _moGoc.call(this); lopHop(); };
 addEventListener('scroll', () => _cuon.set(_muc, scrollY), { passive: true });
+/* Đang cuộn menu bên trái thì tạm tắt vệt sáng theo con trỏ, dừng cuộn mới sáng lại; nếu không, cả menu nhấp nháy */
+let _henBen; addEventListener('scroll', ({ target: b }) => { if (!b.matches?.('.ben')) return; b.classList.add('dang-cuon'); clearTimeout(_henBen); _henBen = setTimeout(() => b.classList.remove('dang-cuon'), 160); }, { capture: true, passive: true });
 addEventListener('popstate', () => {
   const tuLop = _lop, t = _tuLui; _tuLui = null; _lop = false;
   if (history.state?.hop) { _lop = true; _urlLop = location.href; return lopHop(); } /* lớp cũ không còn hộp nào: lùi tiếp luôn */

@@ -1,0 +1,24 @@
+[
+ {
+  "phien": "Cloud 30/12, Popup và menu",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkS9Q2JaYsvJbY4DwD",
+  "id": "qt-3012-popup-menu",
+  "luc": "2026-12-30T08:02",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Lỗi popup di động, menu bị nhấp nháy khi scroll chuột.",
+  "ket_qua": "Thẻ báo nổi trên iPhone cao đúng bằng nội dung, nút không còn kéo dài hết màn; các khung nổi khác cũng được chặn cùng lỗi. Cuộn chuột trên menu bên trái thì các mục lướt qua dưới con trỏ không còn sáng tắt liên tục. Mã ở nhánh riêng, chưa gộp, chưa lên trang chính.",
+  "loai_vd": "gioi_han",
+  "van_de": "Lỗi popup chỉ có trên Safari của iPhone, máy thử không có Safari nên chưa thấy tận mắt sau khi sửa. Cách sửa giống chỗ đã sửa cho dòng thông báo ngày 27/12.",
+  "giai_phap": "Lên bản xong mở lại trên iPhone xem thẻ báo khách mới một lần. Còn nhấp nháy ở menu khác thì gửi ảnh hoặc quay màn.",
+  "tien_trinh": [
+   { "ten": "Nhận việc, đo lại lỗi", "luc": "2026-12-30T08:05" },
+   { "ten": "Sửa và kiểm xong", "luc": "" },
+   { "ten": "Lên Golive", "luc": "" }
+  ],
+  "ma": "viec/qt-popup-menu"
+ }
+]
