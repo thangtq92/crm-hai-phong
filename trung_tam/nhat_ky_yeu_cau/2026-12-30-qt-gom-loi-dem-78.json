@@ -1,0 +1,39 @@
+[
+ {
+  "id": "qt-3012-gom-loi-dem-78",
+  "luc": "2026-12-30T20:52",
+  "phien": "Cloud 30/12, kiểm soát lỗi đêm",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "golive",
+  "tt": "dang",
+  "tk": "qt",
+  "hoi": "Được, duyệt: gom nhánh viec/qt-kiem-soat-loi-dem vào chuyến 7.8, đưa lên trang chính sau khi 7.7 đã chạy.",
+  "ket_qua": "THÊM VÀO CHUYẾN 7.8: viec/qt-kiem-soat-loi-dem (b3e60e3c), GitHub đã kiểm đạt, cắt từ main 15f24043. Chủ dự án đã duyệt lúc 20:52 ngày 30/12/2026. Chỉ gộp vào main sau khi 7.7 đã chạy trên trang chính. Khi gom: ghi vào BAN-TIEP.md phần thêm hai bảng kd_luot, kd_muc và một luồng nền chạy 0h tới 5h chỉ đọc số đo; không đổi giá, lương, quyền, không xóa dữ liệu đang có, không mở cổng ra ngoài.",
+  "loai_vd": "cho",
+  "van_de": "Chưa thấy ghi nhận 7.7 đã lên trang chính. Bốn nhánh của lc và th trong chuyến 7.8 mới có phiếu giao, chưa có mã.",
+  "giai_phap": "Giữ nhánh xanh, chờ 7.7 chạy. Nếu lc, th chưa xong thì phiên qt hỏi chủ dự án có cho phần này lên trước không.",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án duyệt",
+    "luc": "2026-12-30T20:52"
+   },
+   {
+    "ten": "7.7 lên trang chính",
+    "luc": ""
+   },
+   {
+    "ten": "Gom 7.8 vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-kiem-soat-loi-dem",
+  "tham_chieu": []
+ }
+]
