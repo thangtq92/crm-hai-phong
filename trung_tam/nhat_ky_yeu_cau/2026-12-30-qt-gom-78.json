@@ -1,0 +1,33 @@
+[
+ {
+  "id": "qt-3012-gom-78",
+  "luc": "2026-12-30T21:56",
+  "phien": "Cloud 30/12, kiểm soát lỗi đêm",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "golive",
+  "tt": "cho_len",
+  "tk": "qt",
+  "hoi": "Lên: gom 7.7, bản sửa đưa lên của lc, phần Tổng quan và kiểm soát lỗi ban đêm thành bản 7.8, gộp vào main để HPG đưa lên một lần.",
+  "ket_qua": "Đã gom ba nhánh thành 7.8. Lên trang chính bằng len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py ở máy Windows.",
+  "loai_vd": "loi",
+  "van_de": "7.7 trên main sẽ lên hỏng vì tệp khai báo Vinalift nhận nhầm thư mục msmile.",
+  "giai_phap": "Gộp bản sửa của lc cùng lượt.",
+  "phat_sinh": "Phần Tổng quan của lc xong đúng lúc nên gom luôn.",
+  "bai_hoc": "Trước khi báo bản sẵn sàng lên, chạy thử tệp khai báo với đúng tham số len.sh truyền.",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án duyệt",
+    "luc": "2026-12-30T21:56"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-gom-78",
+  "tham_chieu": []
+ }
+]
