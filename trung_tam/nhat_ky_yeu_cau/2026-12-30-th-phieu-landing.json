@@ -1,0 +1,37 @@
+[
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-30T19:03",
+  "id": "th-3012-phieu-landing-sang-du-an",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "ma": "viec/th-landing-sang-khach-hang",
+  "hoi": "Phiếu qt giao th: khách từ landing sang được màn Khách hàng của dự án bán hàng.",
+  "ket_qua": "GIAO VIỆC cho phiên th, bắt đầu sau khi 7.4 vào main vì cần phần nhận khách ở đó. Cần làm phần dự án: POST /noi-bo/khach-web {ma_gui: 'kw:<số>', ten, sdt, nhu_cau, trang, utm_campaign} trả {id, moi: true|false}. Số chưa có thì tạo khách mới, chưa giao ai, nguồn ghi là Landing, chạy đúng các bước tạo khách sẵn có. Số đã có thì không tạo trùng, không đổi người phụ trách, chỉ thêm một dòng ghi chú. Gửi lại cùng ma_gui thì không thêm gì. Dự án Dịch vụ trả 400 bằng câu dễ hiểu. Xong khi: có phép kiểm cho từng trường hợp trên, khách mới hiện ở Khách chưa giao ai, loi/GIAO-KEO.md có ghi đường này. Được sửa: tệp mới loi/crm/khach_web.py, một dòng khai đường ở loi/crm/noi_bo.py, bài kiểm, GIAO-KEO.md. Không đụng: trung_tam/, quyền, giá, lương, đơn hàng. Nút chuyển và phần gọi từ Trung tâm do qt làm sau khi phần này vào main. Trước khi sửa: lấy main mới nhất, chạy ban-cat/ai_lam.py kèm tên tệp. Xong thì chạy kiem_truoc.py, đẩy, chờ GitHub xanh, rồi xếp lượt theo dòng LỊCH CHUNG ở viec/qt-dieu-phoi. Vướng thì ghi vào van_de ở dòng này rồi đẩy lên, không đoán.",
+  "loai_vd": "cho",
+  "van_de": "Phải chờ 7.4 vào main.",
+  "giai_phap": "Trong lúc chờ, viết phần tạo khách và phép kiểm ở loi/ trước, không cần mã của 7.4.",
+  "tien_trinh": [
+   {
+    "ten": "qt giao việc",
+    "luc": "2026-12-30T19:03"
+   },
+   {
+    "ten": "th nhận",
+    "luc": ""
+   },
+   {
+    "ten": "Làm xong, kiểm đạt",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp",
+    "luc": ""
+   }
+  ]
+ }
+]
