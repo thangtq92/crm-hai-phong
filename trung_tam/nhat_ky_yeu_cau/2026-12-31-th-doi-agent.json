@@ -11,10 +11,10 @@
   "nhom": "tinh_nang",
   "tt": "dang",
   "hoi": "Đội agent và văn phòng cần theo Bộ nhận diện quy chuẩn của Hải Phong. Đội đông cần phân chia việc hợp lý, tránh dồn việc: Trưởng dự án cần 2 phó dự án hỗ trợ việc đa luồng, các vị trí khác tự điều chỉnh tăng giảm theo khối lượng việc mới.",
-  "ket_qua": "Đang làm. Tệp giữ: doi_lap_trinh.py, phong_lap_trinh.py, pl_dau_vao.py, pl_dinh_bien.py (mới), web/js/pl-*.js, web/css/phong-lap-trinh.css, web/img/dt-*.svg, pl-san.jpg, pl-dinh.png, .claude/agents, .claude/commands/doi-ky-thuat.md, bài kiểm phong_lap_trinh.",
+  "ket_qua": "Đội có thêm hai phó dự án: một người lo luồng làm, một người lo luồng ra. Khối Chia việc theo khối lượng cho biết mỗi vai cần mấy người, tính từ việc đang làm và việc sẵn sàng giao; lệnh chia việc và lời giao dùng cùng con số. Gương mặt, đồng phục, phòng 3D và màn hình trong Văn phòng theo bộ màu Hải Phong. Đã thử sáu bước và Văn phòng ở máy tính, điện thoại. Chờ GitHub đạt để qt gộp bản 8.2. Tệp giữ thêm: web/js/vp-anh.js, web/css/van-phong.css, ban-cat/chia_viec.py, so_yeu_cau.py.",
   "loai_vd": "",
-  "van_de": "Vùng này của lc. Chủ dự án giao thẳng cho th nên đi trước vùng, chưa thấy nhánh nào chung tệp.",
-  "giai_phap": "lc cần sửa các tệp trên thì ghi vào sổ, chờ nhánh này gộp.",
+  "van_de": "Vùng này của lc, chủ dự án giao thẳng cho th. Thời gian mỗi việc chỉ hiện khi có từ ba việc đã xong ghi rõ mã agent; hiện chưa đủ nên màn nói là chưa đủ số.",
+  "giai_phap": "lc chờ nhánh này gộp rồi sửa bài hướng dẫn. Đội báo tiến độ kèm mã agent thì số thời gian tự có.",
   "tien_trinh": [
    {
     "ten": "Nhận việc",
@@ -22,16 +22,17 @@
    },
    {
     "ten": "Hai phó dự án, quân số theo khối lượng",
-    "luc": ""
+    "luc": "2026-12-31T09:02"
    },
    {
     "ten": "Phòng và gương mặt theo nhận diện Hải Phong",
-    "luc": ""
+    "luc": "2026-12-31T09:02"
    },
    {
     "ten": "Kiểm, đưa vào chuyến của qt",
     "luc": ""
    }
-  ]
+  ],
+  "tk": "th"
  }
 ]

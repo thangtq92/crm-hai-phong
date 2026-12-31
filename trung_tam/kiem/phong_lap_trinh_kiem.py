@@ -1,4 +1,4 @@
-"""Kiểm Phòng phát triển hệ thống: ai xem được, tên 10 agent khớp kho mã, việc về đúng agent, chỗ kẹt có số chứng minh, chưa có tin thì không báo bằng 0, tệp màn tải được.
+"""Kiểm Phòng phát triển hệ thống: ai xem được, tên 12 agent khớp kho mã, việc về đúng agent, chỗ kẹt có số chứng minh, chưa có tin thì không báo bằng 0, tệp màn tải được.
 Chạy: python -X utf8 -B trung_tam/kiem/phong_lap_trinh_kiem.py"""
 import datetime as dt
 import json
@@ -35,7 +35,7 @@ with May(8757) as m:
     q = m.nguoi('quyetthang')
     ma, r = q.get(D)
     vai = {v['ma']: v for v in r.get('vai', [])}
-    kt('người giao việc xem được, đủ trưởng dự án và 10 agent, điều phối đứng ngay sau trưởng dự án', ma == 200 and [v['so'] for v in r['vai']] == [0, 10, *range(1, 10)] and r['vai'][1]['ma'] == 'dieu-phoi', ma)
+    kt('người giao việc xem được, đủ trưởng dự án và 12 agent, hai phó dự án rồi điều phối đứng ngay sau trưởng dự án', ma == 200 and [v['so'] for v in r['vai']] == [0, 11, 12, 10, *range(1, 10)] and [v['ma'] for v in r['vai'][1:4]] == ['pho-xay-dung', 'pho-chat-luong', 'dieu-phoi'], ma)
     tep = {f[:-3] for f in os.listdir(os.path.join(GOC, '.claude', 'agents')) if f.endswith('.md')}
     kt('tên agent trên màn khớp bản mô tả trong .claude/agents', set(vai) - {'truong'} == tep, set(vai) ^ tep)
     # Kiến thức nạp cho đội: đường dẫn nhắc tới phải có thật, agent nào cũng được chỉ tới bộ tri thức và lệnh tra cứu
@@ -45,7 +45,7 @@ with May(8757) as m:
     kt('tài liệu và tệp mã giao cho đội đọc đều có trong kho', not thieu, thieu)
     kt('mỗi agent có phần kiến thức phải nạp và lệnh tra cứu', all(bo + 'references/' in doc(f'.claude/agents/{x}.md') and 'ban-cat/tim_ma.py' in doc(f'.claude/agents/{x}.md') for x in tep))
     ai = {x for x in tep if 'kiem_truoc.py' in doc(f'.claude/agents/{x}.md') or 'kiem-truoc-khi-day' in doc(f'.claude/agents/{x}.md')}
-    kt('việc kiểm trước khi đẩy có đủ người giữ', ai == {'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len'}, ai)
+    kt('việc kiểm trước khi đẩy có đủ người giữ', ai == {'pho-xay-dung', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len'}, ai)
     # Đo token: nhật ký bịa, một lượt lặp hai dòng và một liên kết trỏ cùng tệp đều chỉ tính một lần
     nk = os.path.join(_t.name, 'agent-bia.jsonl')
     dung_ = lambda i, o, c: {'message': {'id': i, 'model': 'model-bia', 'usage': {'input_tokens': 10, 'cache_creation_input_tokens': 1000, 'cache_read_input_tokens': 5000, 'output_tokens': o}, 'content': c}}  # noqa: E731
@@ -77,6 +77,19 @@ with May(8757) as m:
     kt('phòng của agent, bước, cổng đều có trong mặt bằng', can and can <= phong, can - phong)
     kt('chưa ai báo thì số 7 ngày để trống, không báo bằng 0', r['cu'] and [r['bay_ngay'][k] for k in ('dat', 'hong', 'ghep')] == [None] * 3, r['bay_ngay'])
 
+    # ---------- Quân số theo khối lượng ----------
+    sys.path.insert(0, GOC)
+    from trung_tam import pl_chia, pl_dinh_bien as B  # noqa: E402
+    ng = lambda **k: {x: v['nguoi'] for x, v in B.tinh({a.replace('_', '-'): n for a, n in k.items()}).items()}  # noqa: E731
+    khong, mot, dong_ = ng(), ng(lap_trinh_may=1, kiem_thu=1), ng(lap_trinh_may=8, lap_trinh_man=7, kiem_thu=15, bao_mat=1)
+    kt('không có việc thì chỉ còn trưởng dự án, một luồng thì chưa cần phó', {k for k, n in khong.items() if n} == {'truong'} and {k for k, n in mot.items() if n} == {'truong', 'lap-trinh-may', 'kiem-thu'}, mot)
+    kt('nhiều luồng thì đủ hai phó, thêm người viết và người kiểm, không cắt bảo mật', [dong_[k] for k in ('pho-xay-dung', 'pho-chat-luong', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat')] == [1, 1, 2, 1, 2, 1], dong_)
+    t_ = B.tinh({'lap-trinh-may': 9}, B.tach([{'a'}, {'a', 'b'}, {'b'}, set(), set()]))['lap-trinh-may']
+    kt('việc chung chỗ sửa hoặc chưa rõ chỗ thì không tính là tách được, nên không thêm người vô ích', B.tach([{'a'}, {'b'}, {'c'}]) == 3 and B.tach([{'a'}, {'b'}, {'a', 'b'}]) == 1 and B.tach([]) == 0 and t_['nguoi'] == 2 and 'chung chỗ sửa' in t_['vi'], t_)
+    kt('thời gian một việc: chưa đủ ba việc đã xong thì không có số', B.moi_viec({'kiem-thu': [10, 20], 'bao-mat': [5, 90, 10]}) == {'bao-mat': 10} and B.tinh({'kiem-thu': 1})['kiem-thu']['phut'] is None)
+    thu = [ng(lap_trinh_may=i, lap_trinh_man=j, kiem_thu=i + j, bao_mat=j) for i in range(0, 40, 3) for j in range(0, 40, 4)]
+    kt('không bao giờ quá trần người viết, vai nào có việc cũng có người', all(t['lap-trinh-may'] + t['lap-trinh-man'] <= pl_chia.TRAN_CHAY for t in thu) and all((t[k] > 0) == (n > 0) for (i, j), t in zip([(i, j) for i in range(0, 40, 3) for j in range(0, 40, 4)], thu) for k, n in (('lap-trinh-may', i), ('lap-trinh-man', j), ('kiem-thu', i + j), ('bao-mat', j))))
+
     # ---------- Việc về đúng agent ----------
     c.execute("INSERT INTO pc_phien VALUES('p1','Phiên thử','chay',9,0,9,?,?)", (luc(), luc()))
     LUONG = (('[bao-mat] Rà nút tải', 'viet', 5, 'bao-mat', False), ('[khong-co] Nối bảng', 'viet', 5, 'lap-trinh-may', True), ('Dựng nút tải trên màn việc', 'viet', 5, 'lap-trinh-man', True), ('Soát quyền tải tệp', 'soat', 5, 'bao-mat', True),
@@ -93,6 +106,10 @@ with May(8757) as m:
     kt('đếm theo bước khớp số việc đang chạy', sum(b['dang'] for b in r['buoc']) == sum(v['dang'] for v in vai.values()) == 8, [b['dang'] for b in r['buoc']])
     ng = [n['chu'] for n in r['nghen']]
     kt('chỗ kẹt: việc hỏng đứng trước, việc đứng lâu có tên', 'đang hỏng' in ng[0] and any('Chạy bộ kiểm chưa đổi bước' in n for n in ng), ng)
+    c.execute("INSERT INTO pc_luong VALUES('p1','n1','[lap-trinh-man 2] Dựng bảng','viet',?,?,''),('p1','n2','[lap-trinh-man] Dựng thẻ','viet',?,?,''),('p1','n3','Ghép hai luồng','ghep',?,?,'')", [luc()] * 6)
+    r2 = {v['ma']: v for v in q.get(D)[1]['vai']}
+    kt('hai người cùng vai thì đếm là hai, việc ghép về phó dự án', r2['lap-trinh-man']['quan']['co'] == 2 and r2['lap-trinh-man']['nay']['dang'] == 3 and r2['pho-xay-dung']['nay']['xong'] == 1 and r2['pho-xay-dung']['quan']['nguoi'] == 1, r2['lap-trinh-man']['quan'])
+    c.execute("DELETE FROM pc_luong WHERE ma IN('n1','n2','n3')")
     bao(30)
     r = q.get(D)[1]
     kt('Claude im 30 phút: không agent nào còn tính là đang làm, không kết luận đứng lâu', r['cu'] and not any(v['nay']['dang'] for v in r['vai']) and not any('chưa đổi bước' in n['chu'] for n in r['nghen']))
@@ -116,12 +133,14 @@ with May(8757) as m:
     r = lat_het(V + '?moi=100')
     cua = {v['id']: v for v in r['ds'] if v.get('id')}
     kt('mỗi việc một dòng, đúng ngăn, tổng các ngăn bằng tổng việc', [cua[910000 + i]['ngan'] for i in range(4)] == ['san', 'san', 'duyet', 'sau'] and sum(n['so'] for n in r['ngan']) == r['tong'] and len({v['ma'] for v in r['ds']}) == len(r['ds']), r['ngan'])
-    kt('đội theo cỡ việc: sửa chữ thì ít người, nhiều ý thì đủ 10', len(cua[910000]['doi']['vai']) == 3 and len(cua[910002]['doi']['vai']) == 10 and all(set(v['doi']['vai']) <= tep and v['doi']['vai'][-1] == 'dua-len' and 'kiem-thu' in v['doi']['vai'] and v['doi']['vi'] for v in r['ds']))
+    kt('đội theo cỡ việc: sửa chữ thì ít người, nhiều ý thì đủ 12', len(cua[910000]['doi']['vai']) == 3 and len(cua[910002]['doi']['vai']) == 12 and all(set(v['doi']['vai']) <= tep and v['doi']['vai'][-1] == 'dua-len' and 'kiem-thu' in v['doi']['vai'] and v['doi']['vi'] for v in r['ds']))
     kt('việc đụng quyền, lương, giá thì có bảo mật và nhắc hỏi trước', 'bao-mat' in cua[910001]['doi']['vai'] and cua[910001]['doi']['hoi'] and cua[910003]['doi']['hoi'] and not cua[910000]['doi']['hoi'])
     kt('lọc sai thì từ chối', [q.get(V + d)[0] for d in ('?ngan=la', '?mang=la', '?moi=0', '?trang=0', '?moi=101')] == [400] * 5)
     kt('chỉ việc đã duyệt mới giao được, danh sách sai kiểu bị chặn', [q.post(V, {'ids': i})[0] for i in ([910002], [], 'x', [910000, 910000], [True], list(range(1, 32)))] == [400] * 6 and q.get('/tt/api/so-yeu-cau/duyet?ma=YC-910000')[1]['tt'] == 'hang')
+    can = q.get(D)[1]
+    kt('việc sẵn sàng giao được tính vào quân số', can['quan_so']['sap'] >= 2 and next(v for v in can['vai'] if v['ma'] == 'pho-chat-luong')['quan']['nguoi'] == 1, can['quan_so'])
     ma, k = q.post(V, {'ids': [910000, 910001]})
-    kt('lệnh giao kèm nguyên văn và đội của từng việc, việc sang Đã gửi', ma == 200 and k['so'] == 2 and '<<< YC-910001' in k['chu'] and '- YC-910000: cỡ nhỏ, lap-trinh-man, kiem-thu, dua-len.' in k['chu'] and 'Hỏi chủ dự án trước' in k['chu'] and q.get('/tt/api/so-yeu-cau/duyet?ma=YC-910000')[1]['tt'] == 'gui', k)
+    kt('lệnh giao kèm nguyên văn và đội của từng việc, việc sang Đã gửi', ma == 200 and k['so'] == 2 and '<<< YC-910001' in k['chu'] and '- YC-910000: cỡ nhỏ, lap-trinh-man, kiem-thu, dua-len.' in k['chu'] and 'Hỏi chủ dự án trước' in k['chu'] and 'Quân số cho cả lượt: pho-' in k['chu'] and q.get('/tt/api/so-yeu-cau/duyet?ma=YC-910000')[1]['tt'] == 'gui', k)
     toi = [u.get('/tt/api/toi')[1]['user']['quyen'] for u in (q, a)]
     kt('đủ thẻ cho người giao việc, nhân viên không có thẻ nào', {'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'cau-truc'} <= set(toi[0]) and not {'phong-lap-trinh', 'cau-truc'} & set(toi[1]), toi)
 
@@ -129,9 +148,16 @@ with May(8757) as m:
     man = doc('trung_tam', 'web', 'js', 'phong-lap-trinh.js') + doc('trung_tam', 'web', 'js', 'van-phong.js')
     kt('các tệp màn mở mới tải đều có và được nhắc tới', all(os.path.exists(os.path.join(WEB, *p.split('/'))) and (p.split('/')[1] if p.startswith('img') else p.split('/')[1].rsplit('.', 1)[0]) in man + doc('trung_tam', 'web', 'js', 'pl-san.js') for p in ('js/pl-san.js', 'js/pl-kich-ban.js', 'js/pl-mat-bang.js', 'js/pl-anh.js', 'css/phong-lap-trinh.css', 'img/pl-san.jpg', 'img/pl-dinh.png')))
     hinh = {v['ma']: doc('trung_tam', 'web', 'img', f"dt-{v['ma']}.svg") for v in q.get(D)[1]['vai'] if os.path.exists(os.path.join(WEB, 'img', f"dt-{v['ma']}.svg"))}
-    kt('mỗi agent có gương mặt riêng, không lẫn mã chạy, biết đứng yên khi máy tắt chuyển động', len(hinh) == 11 == len(set(hinh.values())) and all('<script' not in s and 'http' not in s.replace('http://www.w3.org/2000/svg', '') and 'prefers-reduced-motion' in s for s in hinh.values()), sorted(hinh))
+    kt('mỗi agent có gương mặt riêng, không lẫn mã chạy, biết đứng yên khi máy tắt chuyển động', len(hinh) == 13 == len(set(hinh.values())) and all('<script' not in s and 'http' not in s.replace('http://www.w3.org/2000/svg', '') and 'prefers-reduced-motion' in s for s in hinh.values()), sorted(hinh))
+    # Nhận diện: màu bước ở mặt bằng và ở css là một, đều nằm trong bảng màu thương hiệu; gương mặt không còn áo, nền ngoài bộ màu
+    hop = lambda x: int(x[1:3], 16) <= int(x[3:5], 16) <= int(x[5:7], 16)  # noqa: E731  dải xanh Hải Phong: đỏ ít nhất, lam nhiều nhất
+    goc_mau = dict(re.findall(r"(\w+): '(#\w{6})'", re.search(r'VP\.MAU = \{(.*?)\}', doc('trung_tam', 'web', 'js', 'vp-do.js'))[1]))
+    mb = {k: b or goc_mau[a] for k, a, b in re.findall(r"(\d|truong): (?:M\.(\w+)|'(#\w{6})')", re.search(r'PL\.MAU = \{(.*?)\}', doc('trung_tam', 'web', 'js', 'pl-mat-bang.js'))[1])}
+    css_ = doc('trung_tam', 'web', 'css', 'phong-lap-trinh.css')
+    cs = {k: re.search(re.escape(v) + r': (#\w{6});', css_)[1] for k, v in re.findall(r'\.pl-mat\.b(\d) \{ --m: var\((--[\w-]+)\)', css_)}
+    nen_ = {k: re.findall(r'stop-color="(#\w{6})"', s) for k, s in hinh.items()}
+    kt('đội agent theo nhận diện Hải Phong: năm bước dải xanh, vàng Bình minh cho ban dự án, đồng phục navy', mb == {('truong' if k == '0' else k): v for k, v in cs.items()} and mb['truong'] == '#C99D3E' and all(hop(mb[str(i)]) for i in range(1, 6)) and all('fill="#0D2B4D" d="M14 122' in s for s in hinh.values()) and all(hop(x) for k, ds in nen_.items() if k != 'truong' for x in ds) and 'VP.dongPhuc(' in doc('trung_tam', 'web', 'js', 'pl-san.js'), (mb, cs))
     # Màn Hệ thống gọi hàm nằm ở gói Phòng phát triển hệ thống mà quên tải gói đó thì bấm vào không chạy. taiJs đi qua skTaiPhong ở golive.js
-    sys.path.insert(0, GOC)
     from trung_tam import tep as goi_tt  # noqa: E402
     js = lambda g: {t: re.sub(r'/\*.*?\*/', '', doc('trung_tam', 'web', 'js', t + '.js'), flags=re.S) for t in goi_tt.SAU[g] if os.path.exists(os.path.join(WEB, 'js', t + '.js'))}  # noqa: E731
     phong_js, he = js('phong-lap-trinh'), js('he-thong')
@@ -140,5 +166,5 @@ with May(8757) as m:
     kt('màn Hệ thống dùng hàm của gói Phòng phát triển hệ thống thì tải gói đó trước', khai and goi and all('skTaiPhong()' in he[t] for t in goi), {t: n for t, n in goi.items() if 'skTaiPhong()' not in he[t]})
     san = doc('trung_tam', 'web', 'js', 'vp-san.js')
     kt('phòng 3D cuộn khuất thì ngừng vẽ, dọn thì thôi canh', 'new IntersectionObserver' in san and 'if (khuat) { chay = false; return; }' in san and 'theoMan.disconnect()' in san)
-    ma_js = set(re.findall(r"'((?:dieu|phan-tich|trai|kien|thiet|lap-trinh|kiem|bao|dua)-[a-z-]+)'", doc('trung_tam', 'web', 'js', 'pl-kich-ban.js')))
+    ma_js = set(re.findall(r"'((?:pho|dieu|phan-tich|trai|kien|thiet|lap-trinh|kiem|bao|dua)-[a-z-]+)'", doc('trung_tam', 'web', 'js', 'pl-kich-ban.js')))
     kt('kịch bản mô phỏng chỉ dùng agent có thật, và luôn ghi là việc mẫu', ma_js and ma_js <= tep and 'Mô phỏng bằng việc mẫu' in doc('trung_tam', 'web', 'js', 'pl-san.js'), ma_js - tep)

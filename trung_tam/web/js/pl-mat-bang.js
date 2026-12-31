@@ -5,10 +5,11 @@
 (() => {
   const VP = window.VP, DO = VP.DO, M = VP.MAU, { son, go, tham, san, kim, bong, den, man } = VP.CL, P2 = Math.PI / 2, W = 26, H = 16;
   const PL = window.PL ||= {};
-  /* Màu của năm bước, dùng cho dải sáng trên sàn, áo, nhãn và trục thời gian. b: số bước, c: số cổng duyệt */
-  PL.MAU = { 1: '#4FA3FF', 2: '#a88bff', 3: '#2fc58a', 4: '#ffb545', 5: '#ff7d6b', truong: '#EAC978' };
+  /* Màu của năm bước theo Cẩm nang thương hiệu: dải xanh Biển, Trời, Sương sáng dần theo tiến độ; vàng Bình minh chỉ cho ban điều hành và hai cổng duyệt.
+     Dùng cho dải sáng trên sàn, nhãn và trục thời gian. Xanh lá, đỏ để riêng cho đạt và hỏng. b: số bước, c: số cổng duyệt */
+  PL.MAU = { 1: M.bien, 2: M.troi, 3: '#8AC2FF', 4: '#BCDCFF', 5: M.suong, truong: M.vang };
   PL.PHONG = [
-    { id: 'hieu', ten: 'Hiểu yêu cầu', b: 1, cao: 3.7, o: [0, 0, 8, 6] }, { id: 'tke', ten: 'Thiết kế', b: 2, cao: 3.7, o: [8, 0, 17, 6] }, { id: 'truong', ten: 'Trưởng dự án', cao: 3.7, o: [17, 0, 26, 6] },
+    { id: 'hieu', ten: 'Hiểu yêu cầu', b: 1, cao: 3.7, o: [0, 0, 8, 6] }, { id: 'tke', ten: 'Thiết kế', b: 2, cao: 3.7, o: [8, 0, 17, 6] }, { id: 'truong', ten: 'Ban dự án', cao: 3.7, o: [17, 0, 26, 6] },
     { id: 'xay', ten: 'Xây dựng', b: 3, o: [16.5, 9.4, 26, 16] }, { id: 'soat', ten: 'Soát chéo', b: 4, o: [8, 9.4, 16.5, 16] }, { id: 'len', ten: 'Đưa lên', b: 5, o: [0, 9.4, 8, 16] },
     { id: 'cong1', ten: 'Duyệt thiết kế', c: 1, cao: 3, o: [17.2, 6.2, 20.8, 9.2] }, { id: 'cong2', ten: 'Duyệt đưa lên', c: 2, cao: 3, o: [5.8, 6.2, 9.4, 9.2] }];
   /* Đường việc đi trên sàn, [x, z] nối tiếp; mỗi đoạn thuộc bước nào */
@@ -46,10 +47,11 @@
     cho('tke', 10.4, 1.5, Math.PI, { w: 1.8, man: 2, man2: 3, haiMan: true }); cho('tke', 14, 3.7, Math.PI, { w: 1.8, man: 3, man2: 2, haiMan: true });
     D.vao(10.6, 4.7, 0, () => { D.hop(0, .92, 0, 2.2, .05, 1, go, M.soi, { r: .008, luoi: .12 }); for (const a of [-1, 1]) for (const b of [-1, 1]) D.hop(a * .98, 0, b * .4, .06, .92, .06, kim, M.song, { r: .004 }); D.vao(-.5, 0, .1, () => { const p = D.p.length; DO.toGiay(D); D.vao(.3, .05, -.2, () => DO.soIn(D)); for (let i = p + 1; i < D.p.length; i += 3) D.p[i] += .97; }); D.chan(0, 0, 2.2, 1); });
     diem('tke', 10.2, 3.85, Math.PI); diem('tke', 12.2, 4.7, P2); diem('tke', 9, 4.7, -P2); D.vao(16.9, 1.7, -P2, () => DO.tivi(D, 9, 2.1, .95)); D.vao(8.12, 1.2, P2, () => DO.bangTrang(D, 1.6)); D.vao(16.5, .5, 0, () => DO.cay(D, r, 2, 1.4)); D.vao(8.6, 5.4, 0, () => DO.cay(D, r, 0, 1.2));
-    /* ---- Trưởng dự án: bàn điều phối, bàn họp, màn lớn ---- */
+    /* ---- Ban điều hành: Trưởng dự án, hai phó dự án ngồi cùng hàng, Điều phối phía sau, bàn họp nhỏ ---- */
     cho('truong', 19.3, 1.9, Math.PI, { w: 2.1, d: .9, mat: M.oc, ghe: M.navy, lung: M.navy, haiMan: true, man: 4, man2: 10, loi: .8 });
+    cho('truong', 22.1, 1.9, Math.PI, { w: 1.6, ghe: M.navy, lung: M.navy, haiMan: true, man: 11, man2: 5 }); cho('truong', 24.4, 1.9, Math.PI, { w: 1.6, ghe: M.navy, lung: M.navy, haiMan: true, man: 7, man2: 8 });
     cho('truong', 19.2, 4.45, Math.PI, { w: 1.5, man: 10, man2: 4, haiMan: true });
-    D.vao(23, 3.2, 0, () => { DO.tham(D, 4, 3.4, '#52647b'); hopGhe('truong', DO.banHop(D, 2.6, 1.2, 3, r)); }); D.vao(25.86, 3.2, -P2, () => DO.tivi(D, 10, 2.4, .85)); for (const x of [22.4, 23.6]) D.vao(x, 3.2, 0, () => DO.denTha(D, 1.95, M.vang)); D.vao(17.55, .55, 0, () => DO.cay(D, r, 0, 1.6)); D.vao(25.4, .55, 0, () => DO.cay(D, r, 2, 1.4)); D.vao(17.12, 4.4, P2, () => DO.khung(D, 11, .92, 1.2, .95));
+    D.vao(24.1, 4.35, 0, () => { DO.tham(D, 2.8, 2.3, '#52647b'); hopGhe('truong', DO.banHop(D, 1.6, .9, 1, r)); }); D.vao(25.86, 4.3, -P2, () => DO.tivi(D, 10, 1.9, .85)); D.vao(24.1, 4.35, 0, () => DO.denTha(D, 1.95, M.vang)); D.vao(17.55, .55, 0, () => DO.cay(D, r, 0, 1.6)); D.vao(25.4, .55, 0, () => DO.cay(D, r, 2, 1.4)); D.vao(17.12, 4.4, P2, () => DO.khung(D, 11, .92, 1.2, .95));
     /* ---- 3. Xây dựng: hai bàn chính, một dãy bàn cho việc chạy song song ---- */
     cho('xay', 18.9, 11.5, 0, { w: 1.8, man: 5, man2: 11, haiMan: true }); cho('xay', 23, 12.9, 0, { w: 1.8, man: 6, man2: 3, haiMan: true });
     for (const x of [18.6, 20.2]) cho('xay', x, 14.9, 0, { w: 1.5, man: x < 21 ? 5 : 6, khongTu: true }); D.vao(25.86, 13.2, -P2, () => DO.bangTrang(D, 2)); D.vao(25.4, 15.4, 0, () => DO.cay(D, r, 0, 1.5)); D.vao(17, 10, 0, () => DO.cay(D, r, 1, 1)); D.vao(25.35, 10.1, 0, () => DO.mayIn(D));
