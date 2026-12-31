@@ -32,5 +32,95 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-31T08:54",
+  "tk": "qt",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "nhom": "cong_cu",
+  "id": "qt-3112-lich-chung",
+  "tt": "dang",
+  "ma": "viec/qt-dieu-phoi",
+  "tien_trinh": [
+   {
+    "ten": "qt ghi lịch, ràng buộc",
+    "luc": "2026-12-31T08:54"
+   },
+   {
+    "ten": "Xong",
+    "luc": ""
+   }
+  ],
+  "hoi": "Chủ dự án giao th hai việc: đội agent theo nhận diện Hải Phong và phương án mở rộng hệ thống. Nhờ qt điều phối cho chuẩn.",
+  "ket_qua": "LỊCH CHUNG lúc 08:54 ngày 31/12, thay mọi lịch trước. main đang là 8.1 (87089302). th: 1) viec/th-doi-agent, 2) viec/th-mo-rong-he-thong, hai nhánh chạy song song được vì không chung tệp. Hai phiếu cũ của th chuyển đi: nút chuyển khách landing về qt; rút bài học từ sổ để sau, ai xong trước thì nhận. lc: 1) viec/lc-tien-trinh-ket làm ngay, 2) viec/lc-bai-phong-phat-trien CHỜ th-doi-agent gộp xong vì cùng bài hướng dẫn. qt: nút chuyển khách, 50 việc đã giao khi đọc được CRM. Tệp th đang giữ thì qt và lc không sửa. Số bản: 8.2 dành cho th-doi-agent; mỗi lúc một bản, qt gộp khi GitHub đạt đủ.",
+  "giai_phap": "Mỗi tài khoản tối đa hai nhánh, tách theo tệp."
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-31T08:54",
+  "tk": "qt",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "nhom": "cong_cu",
+  "id": "qt-3112-bo-sung-doi-agent",
+  "tt": "dang",
+  "ma": "viec/th-doi-agent",
+  "tien_trinh": [
+   {
+    "ten": "qt ghi lịch, ràng buộc",
+    "luc": "2026-12-31T08:54"
+   },
+   {
+    "ten": "Xong",
+    "luc": ""
+   }
+  ],
+  "hoi": "Ghi thêm cho th: đội agent theo nhận diện, hai phó dự án, quân số theo khối lượng.",
+  "ket_qua": "RÀNG BUỘC cho viec/th-doi-agent. (1) Màu, logo theo loi/THIET-KE.md: xanh navy là chính, vàng chỉ để nhấn; dùng biến màu, không viết màu cứng. Sửa cả Văn phòng 5D, tệp vp-*.js, vp-*.jpg, vì chủ dự án nói cả văn phòng; hãy ghi thêm các tệp đó vào phần giữ. (2) Hai phó dự án phải có việc tách bạch, ví dụ một phó lo luồng làm (phân tích, thiết kế, lập trình), một phó lo luồng ra (kiểm, bảo mật, đưa lên). Mỗi phó có tệp trong .claude/agents, gương mặt, và mã trong AGENT ở so_yeu_cau.py, nếu không Sổ yêu cầu sẽ báo sai khi họ báo cáo. (3) Tăng giảm quân số phải tính từ số thật: việc chờ, việc đang làm, thời gian mỗi bước ở pl_luong, pl_git. Không có số thì ghi chưa đủ số, không vẽ số đẹp. Tăng người chỉ khi việc tách được không chung tệp; có trần để không phí token. (4) Bài kiểm đang đếm cứng 10 agent, 11 gương mặt: sửa theo số mới, không bỏ phép. (5) Không đổi đường gọi và dạng trả về đang dùng. pl-the.js, pl-dieu-phoi.js, pl-bao-cao.js cần sửa gì thì sửa ít nhất có thể. (6) Đổi doi_lap_trinh thì mở thử cả sáu bước, máy tính và điện thoại.",
+  "giai_phap": "th đọc trước khi viết mã, vướng thì ghi vào dòng của mình."
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-31T08:54",
+  "tk": "qt",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "nhom": "cong_cu",
+  "id": "qt-3112-bo-sung-mo-rong",
+  "tt": "dang",
+  "ma": "viec/th-mo-rong-he-thong",
+  "tien_trinh": [
+   {
+    "ten": "qt ghi lịch, ràng buộc",
+    "luc": "2026-12-31T08:54"
+   },
+   {
+    "ten": "Xong",
+    "luc": ""
+   }
+  ],
+  "hoi": "Ghi thêm cho th: phương án cấu trúc lại lõi và các dự án để mở rộng.",
+  "ket_qua": "RÀNG BUỘC cho viec/th-mo-rong-he-thong. (1) Nối tiếp Kế hoạch tổng thể 6 đợt đã có ở Cấu trúc mã, YC-116 tới YC-121, không lập kế hoạch thứ hai. Đợt 1 dựng lưới an toàn còn dở ở viec/qt-luoi-an-toan và viec/th-luoi-ban-hang: kiểm xem còn thiếu gì trước. (2) Quy mục tiêu ra số: một triệu đơn một ngày là khoảng 12 đơn mỗi giây trung bình; giờ cao điểm là giả định, phải nói rõ. Tách hai bài toán: một khách rất lớn, và hàng vạn khách nhỏ cùng thuê. (3) Đo trên dữ liệu sinh ra, máy thử, không đo tải lên máy chủ thật. Ghi máy đo, cỡ dữ liệu, số đọc, số ghi mỗi giây. (4) Kết quả là hai hoặc ba phương án, mỗi phương án có: chịu được bao nhiêu, chi phí mỗi tháng, thời gian, rủi ro, cách quay lại, và mốc số liệu nào thì mới cần sang chặng sau. Việc làm được ngay mà không đổi hạ tầng để riêng một chặng. (5) Chưa sửa lõi, chưa đổi loại cơ sở dữ liệu, chưa thuê gì, cho tới khi chủ dự án chọn. (6) Dữ liệu từng khách tách riêng là yêu cầu bắt buộc ở mọi phương án.",
+  "giai_phap": "Trình chủ dự án chọn trước, làm sau."
  }
 ]
