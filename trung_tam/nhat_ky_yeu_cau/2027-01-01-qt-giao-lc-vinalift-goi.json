@@ -1,0 +1,41 @@
+[
+ {
+  "id": "qt-0101-giao-lc-vinalift-goi-skill",
+  "luc": "2027-01-01T06:46",
+  "phien": "Chat 01/01, tri thức Vinalift",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "tu_van",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "viec/lc-vinalift-tri-thuc",
+  "hoi": "Thư mục tri thức Vinalift trên Drive đã đủ, giao qua lc đọc và nạp lên CRM.",
+  "ket_qua": "GIAO VIỆC lc, chủ dự án giao thẳng ngày 01/01/2027.\n(1) ĐỌC thư mục tri thức dự án trên Drive. Link do chủ dự án dán trong phiên lc.\n(2) SOẠN MỘT TỆP GÓI để nhập ở Trợ lý chuyên môn, thẻ Kho bối cảnh, nút Nhập gói. Dạng tệp theo loi/crm/dv_tc_goi.py và doc_skill, doc_ctx ở loi/crm/dv_tc.py: loai goi-tro-ly, ban 1, mã chữ thường không dấu. Tài liệu 07, 08, 12, 13, 15, 18, 19, 21 thành skill; 01, 20 và bản tóm tắt tri thức CMO thành tệp bối cảnh, để mat bằng 1.\n(3) Tài liệu 04, 11 thành hai bảng để thêm vào Sổ số liệu (tên, giá trị, nguồn, tình trạng) và Câu cấm (câu, viết thay bằng). Tài liệu 03 chỉ dùng đối chiếu.\n(4) TRÁNH TRÙNG: CRM Vinalift đã có 30 tài liệu kỹ thuật và gói 6 mục mã bắt đầu bằng vnl-: vnl-cong-ty, vnl-san-pham, vnl-du-an, vnl-quy-tac-viet, vnl-doi-chieu-thong-so, vnl-ra-tri-thuc. Không dùng lại các mã này. Tài liệu 20, 21 có thể gộp skill của tệp khác: mỗi skill giữ một bản mới nhất.\n(5) 14 phần Hồ sơ dự án đã soạn ngày 31/12: gửi lại chủ dự án cùng lượt này.\nXONG KHI: tệp gói nhập thử vào máy chủ tạm không lỗi, nhập lại không sinh trùng, đã gửi cho chủ dự án trong phiên lc kèm số mục phải thấy ở bước xem trước.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên giao việc chưa nối Google Drive nên chưa đọc được tài liệu, việc chia tệp ở trên dựa vào tên tệp. Không phiên Claude nào ghi thẳng vào CRM được, chủ dự án phải bấm Nhập gói.",
+  "giai_phap": "BẢO MẬT: kho công khai, không đưa tệp gói, nội dung, link Drive, tên người, tên khách, giá vào kho. Tệp gói chỉ gửi trong phiên lc. Hai tài liệu nói khác nhau thì ghi cả hai kèm ngày, không tự chọn. Được sửa: đúng tệp sổ này. Không viết mã, không gộp vào main.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao lc",
+    "luc": "2027-01-01T06:46"
+   },
+   {
+    "ten": "lc nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "lc gửi tệp gói",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án nhập vào CRM",
+    "luc": ""
+   }
+  ]
+ }
+]
