@@ -155,12 +155,18 @@ with May(0) as m:
     kt('mới một người gặp thì chưa giao dù khai một nghìn lần', not yc() and 'Mới một người' in lay(i)['tu_ly'], lay(i)['tu_ly'])
     don()
     do_duong('tin-tuc')
-    muc(web('w', loi=f'{DOC} 0912345678', dau=[f'{DOC} (tin-tuc.js:35:7)', 'g (trung.js:3:1)', f'h ({DOC}.js:1:1)']), tieu=DOC, cho={'vet': 'f'})
+    muc(web('w', loi=f'{DOC} 0912345678', dau=[f'{DOC} (tin-tuc.js:35:7)', f'{DOC}']), tieu=DOC, cho={'vet': 'f'})
     d.execute('UPDATE kd_muc SET bang=?', (json.dumps([DOC]),))
     T.chay(ngay, CAC)
     v = yc()
     h = json.dumps(v, ensure_ascii=False)
-    kt('máy chủ xác nhận và hai người gặp thì giao, chữ thô không lọt vào việc', len(v) == 1 and DOC.lower() not in h.lower() and '0912' not in h and 'trung.js' not in h and 'tin-tuc.js dòng 35' in h, h)
+    kt('máy chủ xác nhận và hai người gặp thì giao, chữ thô không lọt vào việc', len(v) == 1 and DOC.lower() not in h.lower() and '0912' not in h and 'tin-tuc.js dòng 35' in h, h)
+    for ten, dau in {'tệp chung': ['f (tin-tuc.js:35:7)', 'g (khac.js:3:1)'], 'tệp trùng tên': ['f (tin-tuc.js:35:7)', 'g (trung.js:3:1)'], 'tệp lạ': ['f (tin-tuc.js:35:7)', 'g (la.js:3:1)'], 'chỉ tệp ngoài danh sách': ['g (khac.js:3:1)']}.items():
+        don()
+        do_duong('tin-tuc')
+        i = muc(web('w', dau=dau))
+        T.chay(ngay, CAC)
+        kt(f'dấu vết .js có {ten}, ngoài TEP_MAN, thì không tự giao', not yc() and 'cần bạn duyệt' in lay(i)['tu_ly'], lay(i)['tu_ly'])
     kt('việc từ lỗi trình duyệt không bảo mở chữ thô ở Sổ lỗi', 'không mở câu chữ thô' in h and 'Đọc thêm' not in h and '1000' not in h, h)
     don()
     muc(loi('mc', noi='GET /tt/api/tin-tuc', dau=[]), dat=(0, 1, 1, 1, 1))
@@ -289,10 +295,13 @@ with May(0) as m:
     v = {lay(k)['yc'] for k in cung}
     h = dict(d.execute('SELECT * FROM yc_muc WHERE id=?', (min(v),)).fetchone())
     kt('nhiều lỗi cùng một đường trong một lượt thành một việc, mục khác đường hay không rõ đường thì riêng', len(v) == 1 and len(ra) == 4 and len({lay(k)['yc'] for k in rieng}) == 3 and d.execute('SELECT COUNT(*) FROM yc_muc').fetchone()[0] == dau_ + 4, (v, ra))
-    kt('việc gộp lấy mức nặng nhất, kể đủ các mục, đủ bốn bước', h['uu'] == 1 and h['tieu'].endswith('GET /api/pc trả lỗi máy chủ') and all(f'mục {k}' in h['hoi'] for k in cung) and all(x in h['hoi'] for x in ('KeyError', 'ValueError', '4. Kiểm đủ')) and all(lay(k)['tt'] == 'viec' for k in cung), h)
+    kt('việc gộp lấy mức nặng nhất, kể đủ các mục, đủ bốn bước', h['uu'] == 1 and h['tieu'].endswith('GET /api/pc trả lỗi máy chủ') and all(f'mục {k}' in h['hoi'].lower() for k in cung) and all(x in h['hoi'] for x in ('KeyError', 'ValueError', '4. Kiểm đủ')) and all(lay(k)['tt'] == 'viec' for k in cung), h)
     nhieu = [muc(loi(f'd{k}', noi='GET /tt/api/pe', loai='ValueError', dau=VET * 5)) for k in range(30)]
     h = d.execute('SELECT hoi FROM yc_muc WHERE id=?', (int(N.duyet(1, nhieu)['ma'][0][3:]),)).fetchone()[0]
-    kt('ba mươi mục cùng đường vẫn đủ bước cuối, còn kể số mọi mục', '4. Kiểm đủ rồi gộp' in h and all(str(k) in h for k in nhieu), len(h))
+    kt('ba mươi mục cùng đường vẫn đủ bước cuối, còn kể số mọi mục', h.index('4. Kiểm đủ rồi gộp') < h.index('Cùng đường này còn 29 mục') and all(str(k) in h for k in nhieu) and len(h) <= T.Y.DAI, len(h))
+    dai = [muc(loi(f'e{k}', noi='POST /tt/api/doi', loai='ValueError', dau=[f'trung_tam/{t}.py:{n + k} ham' for n, t in enumerate(('may_chu', 'yc_duyet', 'khac', 'tin_tuc', 'nen'), 5)])) for k in range(6)]
+    h = d.execute('SELECT hoi FROM yc_muc WHERE id=?', (int(N.duyet(1, dai)['ma'][0][3:]),)).fetchone()[0]
+    kt('sáu lỗi dấu vết dài: cảnh báo và bốn bước còn nguyên, chỉ phần kể bị bớt, không cắt giữa chữ', all(x in h for x in ('không tự đưa lên', '1. Chỉ sửa', '2. Xem', '3. Chưa sửa', S.soan_duyet([lay(dai[0])], S.ma_that(), S.so_lieu([lay(dai[0])]))[0][-60:], 'Cùng đường này còn 5 mục')) and len(h) <= T.Y.DAI and h[-1] in ').', h[-400:])
 
     # Cho lên bản: việc tự giao chỉ được gộp khi chủ dự án bấm lần hai
     ma_i = r['ds'][0]['yc']
@@ -302,9 +311,15 @@ with May(0) as m:
     d.execute("UPDATE yc_muc SET tt='tam' WHERE id=?", (lay(i)['yc'],))
     kt('lưu tạm cũng chưa phải là cho lên', T.chua_cho_len() == [ma_i])
     d.execute("UPDATE yc_muc SET tt='hang' WHERE id=?", (lay(i)['yc'],))
-    NHO = lambda **n: d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', ('pl_git', json.dumps({'loi': '', 'luc': nay, 'nhanh': n})))  # noqa: E731
+    NHO = lambda **n: d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', ('pl_git', json.dumps({'loi': '', 'luc': nen.bay_gio(), 'nhanh': n})))  # noqa: E731
     bam = lambda: q.post(A, {'viec': 'len_ban', 'ids': [i]})  # noqa: E731
     man = lambda: next(x['len_ly'] for x in q.get(A + '?tt=viec&moi=100')[1]['ds'] if x['id'] == i)  # noqa: E731
+    for ten, tra in {'chưa đọc lần nào': None, 'GitHub hỏng': {'loi': 'Chưa đọc được kho mã'}, 'đọc từ lâu': {'luc': '2026-01-01T00:00:00'}, 'còn nhánh chờ lượt sau': {'cho': 2}, 'một nhánh chưa tải được Sổ': {'nhanh': {'a': {'sha': 'a', 'hon': 1}}}}.items():
+        d.execute("DELETE FROM rieng WHERE khoa='pl_git'")
+        if tra:
+            d.execute('INSERT INTO rieng VALUES(?,?)', ('pl_git', json.dumps({'nhanh': {}, 'loi': '', 'luc': nen.bay_gio()} | tra)))
+        kt(f'{ten}: nói là chưa đọc được nhánh, không nói đội chưa báo', bam()[0] == 400 and all('Chưa đọc được đủ các nhánh' in x and 'chưa báo' not in x for x in (bam()[1]['loi'], man())), (bam(), man()))
+    NHO()
     kt('đội chưa báo sửa xong thì chưa cho lên được, màn nói vì sao', bam()[0] == 400 and 'chưa báo đã sửa xong' in bam()[1]['loi'] and 'chưa báo' in man() and T.chua_cho_len() == [ma_i], (bam(), man()))
     NHO(a={'sha': 'a', 'hon': 0, 'xong': [ma_i]}, b={'sha': 'b', 'hon': 2}, c={'sha': 'c', 'hon': 1, 'xong': ['YC-1']})
     kt('nhánh đã gộp, nhánh chưa đọc phần này, nhánh báo việc khác thì chưa tính', bam()[0] == 400 and T.chua_cho_len() == [ma_i])

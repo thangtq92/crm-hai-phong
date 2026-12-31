@@ -110,6 +110,18 @@ with May(0) as m:
     del luu['viec/th-bao-xong']['xong']  # như dữ liệu ghi từ bản trước
     G._luu(luu, '')
     kt('nhánh đọc từ bản trước chưa có phần này thì chưa tính, nhịp sau đọc lại', G.bao_xong() == set() and G.mot_lan() and G.bao_xong() == {33, 34})
+    kt('đọc đủ thì nói là đã đọc', not G.chua_doc(), G.da_biet())
+    SHA['viec/th-bao-xong'], so_hong[:] = 'c' * 40, ['viec/th-bao-xong']
+    G.mot_lan()
+    kt('Sổ của nhánh chưa tải được: nói là chưa đọc được, không coi là chưa báo xong', G.bao_xong() == set() and G.chua_doc())
+    so_hong.clear()
+    G.mot_lan()
+    kt('tải lại được thì có ngay ở nhịp sau, dù nhánh không đổi', G.bao_xong() == {33, 34} and not G.chua_doc())
+    hong[:] = [tai_ngoai.MatNoi('mất nối')]
+    G.mot_lan()
+    kt('GitHub hỏng thì giữ phần đã biết và nói chưa đọc được', G.bao_xong() == {33, 34} and G.chua_doc())
+    hong.clear()
+    G.mot_lan()
     NHANH['viec/th-bao-xong'] = (0, 2, None, None)
     SHA['viec/th-bao-xong'] = 'd' * 40
     G.mot_lan()

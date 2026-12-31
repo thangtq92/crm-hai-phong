@@ -78,8 +78,9 @@ def tao_viec(d, r, uid, hoi, tieu, tu=False, cung=()):
 def len_duoc(d, ids):
     """{số mục: '' là cho lên bản được, hoặc chữ nói vì sao chưa} của các việc tự giao chưa được cho lên. Đội báo đã sửa xong khi Sổ yêu cầu trên nhánh có dòng Chờ lên bản mang mã của việc."""
     xong = pl_git.bao_xong() | Y._da_xong()
+    chua = 'Chưa đọc được đủ các nhánh trên GitHub nên chưa biết đội đã sửa xong chưa. Vài phút nữa xem lại' if pl_git.chua_doc() else 'Đội chưa báo đã sửa xong ở Sổ yêu cầu'
     return {r['id']: 'Việc này đã bị xóa ở Sổ yêu cầu' if r['tt'] in (None, 'xoa') else f"Việc này đang ở ngăn {Y.TT.get(r['tt'], 'khác')} nên chưa cho lên được" if r['tt'] not in ('hang', 'gui')
-            else '' if r['yc'] in xong else 'Đội chưa báo đã sửa xong ở Sổ yêu cầu'
+            else '' if r['yc'] in xong else chua
             for r in d.execute("""SELECT k.id,k.yc,m.tt FROM kd_muc k LEFT JOIN yc_muc m ON m.id=k.yc AND m.khoa=k.tu_khoa
                                   WHERE k.tt='viec' AND k.tu_khoa<>'' AND k.len_luc='' AND k.id IN(SELECT value FROM json_each(?))""", (json.dumps(ids),)).fetchall()}
 

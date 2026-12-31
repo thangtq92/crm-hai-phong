@@ -100,6 +100,7 @@ with tempfile.TemporaryDirectory(prefix='kd-chac-') as T:
     kt('mục không phải lỗi phần mềm thì thôi', not C.chac(muc('trung-tam', 'canh_bao-dia'), S.ma_that(), so))
 
     # Lỗi ở Sổ lỗi
+    S.TEP_MAN = {'trung_tam/web/js/man.js', 'trung_tam/web/js/core.js'}
     E = dict(id=7, ma='trung-tam', nguon='may-chu', loai='KeyError', noi='GET /tt/api/lanh', loi='‹…›', dau=['trung_tam/nen.py:9 chay', 'trung_tam/chinh.py:4 lanh', 'trung_tam/phu.py:2 gon'], cuoi='2026-12-31T01:00:00', lan=9, ban='', tt='moi', nguoi=2)
     W = dict(nguon='trinh-duyet', loai='TypeError', noi='Màn man /api/lanh', dau=['f (man.js:5:1)'])
 
@@ -110,6 +111,8 @@ with tempfile.TemporaryDirectory(prefix='kd-chac-') as T:
     kt('lỗi trình duyệt: một người gặp, hay máy chủ chưa thấy hỏng thì thôi', not loi(**W, nguoi=1) and not loi(False, **W))
     kt('dấu vết ở tệp xương sống, tệp lạ, hay không có thì thôi', not any(loi(**W | {'dau': d}) for d in (['f (core.js:5:1)'], ['f (man.js:5:1)', 'g (core.js:5:1)'], ['f (man.js:5:1)', 'g (la.js:5:1)'], [], ['f']))
        and not any(loi(dau=d) for d in (['trung_tam/chinh.py:4 a', 'trung_tam/xuong.py:1 f'], ['trung_tam/nen.py:9 a'], [])))
+    S.TEP_MAN = {'trung_tam/web/js/khac.js'}
+    kt('dấu vết .js ngoài TEP_MAN thì thôi, lỗi máy chủ không bị ảnh hưởng', not loi(**W) and loi())
     kt('tái phát, loại lạ, hai đường, không đường, câu lỗi nhạy thì thôi', not any(loi(**k) for k in (dict(tt='tai_phat'), dict(loai='BO QUA'), dict(noi='GET /tt/api/lanh /api/khac'), dict(noi='Màn man'), dict(loi='Sai mật khẩu'))))
     kt('lỗi vừa bị đổi ở Sổ lỗi thì thôi', not C.chac(muc('trung-tam', 'su_co-8'), S.ma_that(), so))
     cau_truc.doc, cau_truc.DAY = cu_doc, cu_day

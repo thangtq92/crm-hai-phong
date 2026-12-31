@@ -138,7 +138,9 @@ def duong_lanh(that, ma, duong):
 
 
 def _vet_lanh(that, ma, duong, dau, web):
-    """Có dấu vết, dòng nào nêu tệp cũng đối chiếu được, không tệp nào là xương sống hay phần nhạy. Lỗi máy chủ: phần nhận yêu cầu, đứng trước tệp của đường đó, chỉ là lối vào nên không tính."""
+    """Có dấu vết, dòng nào nêu tệp cũng đối chiếu được, không tệp nào là xương sống hay phần nhạy. Lỗi trình duyệt: mọi tệp phải nằm trong TEP_MAN. Lỗi máy chủ: phần nhận yêu cầu, đứng trước tệp của đường đó, chỉ là lối vào nên không tính."""
+    if web and not S.vet_man(that[1], dau):
+        return False
     co, xuong = {x[0] for x in S._anh_em(that[0], ma, duong).values()}, _xuong()
     if not web:
         dau = dau[next((i for i, v in enumerate(dau) if v.partition(':')[0] in co), len(dau)):]

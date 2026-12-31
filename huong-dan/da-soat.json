@@ -692,7 +692,7 @@
   "trung_tam/web/js/tri-thuc.js": "95ed250e85aa",
   "trung_tam/kiem_dem.py": "1b7fef486657",
   "trung_tam/kd_soi.py": "b53132601188",
-  "trung_tam/kd_chac.py": "685828cf1942",
+  "trung_tam/kd_chac.py": "d98827640bb4",
   "trung_tam/web/js/pl-kiem-dem.js": "4d8302e55b5e",
   "trung_tam/pl_bao_cao.py": "ea565378f12d",
   "trung_tam/kinh_nghiem.py": "92a0dbff7c0e",
@@ -781,8 +781,8 @@
   "trung_tam/web/js/on-dinh.js": "924b8fb7a6da",
   "trung_tam/web/js/cau-truc.js": "6732d5d12480",
   "trung_tam/web/js/cau-truc-tep.js": "a99add2b725f",
-  "trung_tam/kd_tu_giao.py": "1119c6b57d94",
-  "trung_tam/kd_soan.py": "140f2df804aa"
+  "trung_tam/kd_tu_giao.py": "575a0a43dc26",
+  "trung_tam/kd_soan.py": "b6296ffc081a"
  },
  "tai-khoan-du-an": {
   "trung_tam/web/js/nhan-su.js": "5f828c205e52",
