@@ -48,7 +48,7 @@
   "ket_qua": "Phần giao người gọi đã viết. Phần báo trưởng nhóm có bản vá, chưa ghép.",
   "loai_vd": "",
   "van_de": "Sale chỉ xem được khách của mình nên người gọi thay chủ yếu là trưởng nhóm.",
-  "giai_phap": "Giao lc làm nốt ở phiếu qt-3112-giao-lc-don-so: báo trưởng nhóm khi quá 2 giờ, không nới quyền xem khách.",
+  "giai_phap": "Chuyển th làm nốt ở phiếu lc-3112-giao-th-cuu-don: báo trưởng nhóm khi quá 2 giờ, không nới quyền xem khách.",
   "tien_trinh": [
    {
     "ten": "Viết mã",
