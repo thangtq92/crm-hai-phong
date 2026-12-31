@@ -39,6 +39,8 @@ Tích ô vuông đầu dòng. Thanh nút hiện ngay trên bảng, thay chỗ h�
 
 Dự án lấy đơn từ POS Cake mà chưa bật đẩy đơn thì các nút này chỉ làm được với đơn lên ở CRM. Đơn của POS Cake được bỏ qua, CRM ghi rõ từng số đơn và lý do trước khi bạn xác nhận. Đơn thu hộ đang chờ sang POS Cake thì chưa ghi [[Đã thu tiền]] được, để khách không bị đòi tiền hai lần.
 
+Làm nhiều đơn một lượt xong, CRM nhắc lại các đơn đã bỏ qua kèm lý do, để bạn xử lý tiếp.
+
 ## Gọi đúng nhà mạng
 
 Cạnh mọi số điện thoại cần gọi, ở màn nào cũng vậy, có nhãn {{loi/crm/don_xl.py:MANG[viettel]}}, {{loi/crm/don_xl.py:MANG[vina]}}, {{loi/crm/don_xl.py:MANG[mobi]}} hoặc {{loi/crm/don_xl.py:MANG[khac]}}. Nhìn nhãn để cầm đúng sim gọi nội mạng.

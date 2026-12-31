@@ -53,6 +53,8 @@ Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-c
 - Chủ dự án ủy quyền ngày 29/12/2026: việc đã được duyệt, kiểm đủ và thử tấn công đạt hết thì Claude tự đưa lên, không hỏi lại từng bản, xong báo giờ lên.
 - Vẫn phải hỏi riêng khi bản có đổi giá, lương, quyền, khai báo dự án, xóa dữ liệu, mở cổng ra ngoài, hoặc khi có phép kiểm hỏng.
 
+- **Báo người dùng khi bản lên.** Trong `BAN-TIEP.md`, mỗi dòng Cập nhật, Đã sửa lỗi mà nhân viên thấy được thì khai ở cuối dòng: `[màn: don, khach; dự án: msmile]`. Dự án ghi mã, `tat-ca` hoặc `trung-tam`. Việc làm theo yêu cầu của nhân viên thì thêm `; yêu cầu: YC-12`, và mã đó phải có ở trường `duyet` của Sổ. Dòng chưa khai chỉ cấp quản lý nhận. Dòng về bảo mật, tên tệp mã thì không khai. `ghi_chu_ban_kiem.py` bắt màn, dự án không có thật.
+
 ## 8. Nhiều tài khoản Claude cùng code, bắt buộc
 Chi tiết: `CACH-LAM-VIEC.md`, mục Hai tài khoản. Chủ dự án yêu cầu ngày 29/12/2026.
 - Biết mình là ai trước khi làm: mã `qt` là tài khoản quyetthang, `lc` là tài khoản thứ hai, `th` là tài khoản thứ ba. Phiên không phải của quyetthang mà người dùng chưa nói mã thì hỏi, không đoán. Nhánh luôn là `viec/<mã>-<tên-việc>`, cắt từ `main` mới nhất.

@@ -77,12 +77,13 @@ LOAI = {
     'khen': ('Chat nội bộ', 'Có người khen bạn', 'Kèm giá trị công ty và câu họ viết', 'xong', 'tot', 'biet', 'Người được khen', 0),
     'yc_moi': ('Hệ thống', 'Nhân viên gửi yêu cầu vào Sổ yêu cầu', 'Góp ý, báo lỗi, đề xuất đang chờ duyệt', 'chep', 'vang', 'lam', 'Người giao việc cho Claude', 0),
     'yc_kq': ('Hệ thống', 'Yêu cầu của bạn được duyệt, không làm, đã xong', 'Kèm lý do khi không làm', 'chep', 'xanh', 'biet', 'Người gửi yêu cầu', 0),
+    'ban_len': ('Hệ thống', 'Bản mới đổi phần bạn dùng', 'Mỗi bản nhiều nhất một tin, chỉ khi có màn bạn mở được vừa đổi', 'may', 'xanh', 'biet', 'Người mở được màn vừa đổi ở dự án đó', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
     'may_la': ('Hệ thống', 'Tài khoản đăng nhập ở máy lạ', '', 'khoa', 'do', 'gap', 'Chính người đó', 2),
     'he_thong': ('Hệ thống', 'Web dừng, sao lưu hỏng, máy chủ quá tải, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
 }
 # Loại gắn với một dự án: bật tắt, luật riêng, lọc theo từng dự án. Loại khác là của cả công ty. khach_web gồm nơi nhận không thuộc dự án nào nên ở ngoài
-THEO_DA = {k for k, v in LOAI.items() if v[0] in ('Khách và đơn', 'Quảng cáo', 'Dự án dịch vụ') and k != 'khach_web'} | {'tom_tat', 'cho_ca', 'pos_dung', 'tu_lam'}
+THEO_DA = {k for k, v in LOAI.items() if v[0] in ('Khách và đơn', 'Quảng cáo', 'Dự án dịch vụ') and k != 'khach_web'} | {'tom_tat', 'cho_ca', 'pos_dung', 'tu_lam', 'ban_len'}
 CHI_CHU = {'khoa_fb', 'pos_dung', 'tu_lam', 'cho_ca'}  # cũng tới Chủ hệ thống: quản lý dự án không tắt hộ được
 SCHEMA = """
 -- gui: lúc gửi (luc đổi khi nhắc lại). nhan: lúc tới máy người nhận. xem: lúc hiện trong danh sách người đó mở. doc: đã đọc hoặc đã xử lý.
@@ -185,7 +186,7 @@ def nhan_duoc(u):
         kq.append('luong_cho')
     if N.la_hr(u):
         kq.append('hop_dong')
-    return kq + ['nhac_ten', 'viec_chat'] + (['khen'] if loi_khen.bat() else []) + ([] if goi_thue.LA_KHACH else ['yc_kq'] + ['yc_moi'] * so_yeu_cau.duoc_xem(u)) + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
+    return kq + ['nhac_ten', 'viec_chat'] + (['khen'] if loi_khen.bat() else []) + ([] if goi_thue.LA_KHACH else ['yc_kq', 'ban_len'] + ['yc_moi'] * so_yeu_cau.duoc_xem(u)) + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
 
 
 # ---------- Phát tin ----------
@@ -275,7 +276,7 @@ LOC = {'chua': " AND doc=''", 'lam': " AND doc='' AND muc<>'biet'"}  # lam: vi�
 @route('GET', '/tt/api/tb')
 def ds_tin(x):
     """Chưa đọc lên trước, trong đó việc gấp lên đầu; còn lại theo giờ. Mỗi tin kèm phần xử lý được ngay (xem tra_loi_tin.kem). Hiện ra ở đây tính là đã xem."""
-    from . import tra_loi_tin
+    from . import ban_len, tra_loi_tin
     dk, (moi, t) = 'tai_khoan_id=?' + LOC.get(x.q.get('loc'), '') + con_vao(x.user), trang(x.q)
     ts = [x.user['id']]
     co = rows(x.db.execute(f"SELECT DISTINCT i.ma,d.ten FROM (SELECT ma FROM tb_tin WHERE tai_khoan_id=? AND ma<>''{con_vao(x.user)}) i JOIN du_an d ON d.ma=i.ma ORDER BY d.thu_tu,d.id", ts))
@@ -286,6 +287,8 @@ def ds_tin(x):
                            (*ts, moi, (t - 1) * moi)))
     if chua := [i['id'] for i in ds if not i.pop('xem') and not i['doc']]:
         x.db.execute(f"UPDATE tb_tin SET xem=? WHERE id IN({','.join('?' * len(chua))})", (bay_gio(), *chua))
+    for i in ds:
+        i['con_loi'] = ban_len.con_loi(i['khoa'])
     tra_loi_tin.kem(ds, x.user)
     for i in ds:
         i['icon'], i['mau'] = (LOAI.get(i['loai']) or LOAI['cong_ty'])[3:5]

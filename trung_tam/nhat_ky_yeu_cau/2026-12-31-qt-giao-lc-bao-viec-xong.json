@@ -1,0 +1,41 @@
+[
+ {
+  "id": "qt-3112-giao-lc-bao-viec-xong",
+  "luc": "2026-12-31T14:00",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "viec/lc-bao-viec-xong",
+  "hoi": "Các tính năng mới được fix, update thì Phần mềm thông báo về các thành viên của job đó phụ trách và người gửi yêu cầu để họ nắm được",
+  "ket_qua": "Bản đã chạy trên trang chính thì mỗi người nhận nhiều nhất một tin, mức Để biết. Người gửi yêu cầu: tin nêu đúng yêu cầu, đã sửa gì, ở bản nào, nút mở thẳng màn vừa sửa và nút Còn lỗi mở sẵn phiếu gửi lại. Người dùng màn vừa đổi ở đúng dự án: một tin gộp các thay đổi của phần mình. Quản lý vẫn nhận tóm tắt cả bản. Tắt được ở Cách nhận, chung hoặc riêng từng dự án; ngoài ca thì để im. Bài kiểm riêng 25 phép đạt, đã mở thử ở máy tính và điện thoại.",
+  "loai_vd": "gioi_han",
+  "van_de": "Chủ dự án nói thành viên của job đó phụ trách. Làm theo cách hiểu của qt: người đang mở được màn vừa đổi ở dự án có đổi. Dòng viết trước bản này chưa khai màn nên bản đầu chỉ báo được ít người.",
+  "giai_phap": "Mỗi dòng trong ghi chú bản khai thêm màn, dự án, mã yêu cầu; bộ kiểm chặn khai sai. Dự án chưa trả lời quyền thì chờ tối đa 30 phút rồi mới gửi, để không sót người. Dòng nói chuyện bảo mật, tên tệp bị chặn ở cả lúc viết và lúc gửi.",
+  "phat_sinh": "Người gửi trước đây có tin Đã xong riêng, dễ thành hai tin cho một việc. Đã cho tin đó đứng chờ khi vừa lên bản.",
+  "bai_hoc": "Tin gửi một lần theo bản thì ghi dấu đã báo trước khi gửi, và gom đủ người trong một lượt. Gửi dần theo từng vòng dễ báo đôi khi quyền đổi giữa chừng.",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao lc",
+    "luc": "2026-12-31T14:00"
+   },
+   {
+    "ten": "lc nhận việc",
+    "luc": "2026-12-31T13:09"
+   },
+   {
+    "ten": "lc viết, kiểm xong",
+    "luc": "2026-12-31T13:25"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]

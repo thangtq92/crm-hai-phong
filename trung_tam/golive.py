@@ -18,8 +18,12 @@ def _nhom(ten):
     return next((n for dau, n in NHOM if t.startswith(dau)), '')
 
 
-def doc_chu(chu):
-    """[{so, luc, tom, moi, sua, ton, nguy}] bản mới nhất trước."""
+# Phần khai người nhận ở cuối dòng, chỉ ban_len.py dùng
+KHAI = re.compile(r'\s*\[màn:[^\[\]]*\]\s*$', re.I)
+
+
+def doc_chu(chu, khai=False):
+    """[{so, luc, tom, moi, sua, ton, nguy}] bản mới nhất trước. khai: giữ phần [màn: ...] ở cuối dòng."""
     tom = {(m[1], m[2].strip()): m[3].strip() for m in re.finditer(r'(?m)^\| \**(\d+\.\d+)[^|]*\| ([^|]+)\| ([^|]+)\|', chu)}
     kq = []
     for m in re.finditer(r'(?ms)^## (\d+\.\d+), ([^\n]+)\n(.*?)(?=^## |^---\s*$|\Z)', chu):
@@ -39,7 +43,7 @@ def doc_chu(chu):
                     n = dang
             if not y or not n or KY_THUAT.search(t):
                 continue
-            t = re.sub(r'\*\*|`', '', t).strip()
+            t = re.sub(r'\*\*|`', '', t if khai else KHAI.sub('', t)).strip()
             if t and t.lower().rstrip('.') not in ('không có', 'không', 'chưa có') and not t.lower().startswith('không có lỗi'):
                 b[n].append(t[0].upper() + t[1:])
         kq.append(b)

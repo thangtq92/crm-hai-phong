@@ -67,3 +67,7 @@
     e.preventDefault(); e.stopPropagation(); o.scrollTo({ top: 0, behavior: HTML.classList.contains('nhe') ? 'auto' : 'smooth' });
   }, true);
 })();
+
+/* Safari trên iPhone bỏ qua user-scalable=no nên chặn thêm ở đây. Ảnh đang mở lớn thì phóng riêng ảnh, mã ở phong-anh.js, chạm vào ảnh mới tải */
+for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchstart', e => { if (e.target.closest?.('.vc-xem img, .cnb-xem-anh img')) App.phongAnh(e); }, { capture: true, passive: true });

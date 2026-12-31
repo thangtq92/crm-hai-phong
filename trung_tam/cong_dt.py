@@ -79,7 +79,7 @@ def trang():
     ma = lambda t: f'{t}?v={f[0].the[1:-1]}' if (f := tep.lay(t)) else t  # noqa: E731
     man = ''.join(f' data-{k}="{ngoai}{(t := ma(nha))[len(nha):]}" data-{k}-nha="{t}"' for k, (ngoai, nha) in TEP.items())
     return tep.nhan.doi(f"""<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102b4f"><title>Cổng đối tác Hải Phong</title>
 <link rel="icon" href="{ma('/tt/img/icon-192.png')}"><link rel="stylesheet" href="{ma('/tt/css/doi-tac.css')}"></head>
 <body data-logo="{ma('/tt/img/logo-trang.png')}"{man}><div id="app"><p class="cho" role="status">Đang mở...</p></div><div id="bao" popover="manual" role="status" aria-live="polite"></div>

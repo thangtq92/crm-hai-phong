@@ -2,7 +2,7 @@
 :root { --chinh: #1b3a6b; --chinh-dam: #102b4f; --dong: #80622a; --chu: #1c2a41; --chu-mo: #586680; --nen: #f3f6fa; --mat: #fff; --vien: #e1e7f0; --vien-dam: #c2ccdb; --do: #b3261e; --do-nhat: #fdecea; --vang: #7a5100; --bo: 8px; --bong-noi: 0 12px 32px #102b4f2e; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
 body { margin: 0; font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--chu); background: var(--nen); }
 h1, p { margin: 0; }
 h1 { font-size: 23px; line-height: 1.25; font-weight: 680; letter-spacing: -.01em; }

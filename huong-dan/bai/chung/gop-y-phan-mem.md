@@ -48,7 +48,9 @@ mo | Tiêu đề | Bấm để đọc đủ, sửa hoặc rút.
 | Đã xong | Mở CRM bản mới là dùng được |
 | Không làm | Có ghi lý do ngay bên dưới |
 
-Yêu cầu của bạn được duyệt, xong hoặc không làm thì chuông báo cho bạn.
+Yêu cầu của bạn được duyệt, xong hoặc không làm thì chuông báo cho bạn. Tin báo xong ghi rõ đã sửa gì, ở bản nào.
+
+Đã xong mà vẫn sai thì bấm [[Còn lỗi]] trên tin đó, hoặc mở yêu cầu rồi bấm [[Còn lỗi, báo lại]]. CRM điền sẵn mã yêu cầu cũ, bạn ghi thêm hiện đang ra sao rồi gửi.
 
 ## Sửa hoặc rút lại
 

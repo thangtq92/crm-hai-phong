@@ -20,7 +20,7 @@ from khuon_lo import KHOA
 HAY_HONG_TT = {'ra_ma_kiem': 'ghép chữ vào câu lệnh dữ liệu', 'kiem_tra': 'gói tải đầu quá nặng, tệp màn chưa khai', 'xem_man_kiem': 'màn mới thiếu tên, ảnh', 'gio_nghi_kiem': 'loại chuông mới chưa xếp',
                'suc_khoe_kiem': 'đường mới chưa có tên dễ hiểu', 'tro_ly_hoi_kiem': 'đổi yêu cầu giả', 'so_yeu_cau_kiem': 'dòng sổ thiếu cột', 'ghi_chu_ban_kiem': 'BAN-TIEP.md thiếu mục', 'phong_lap_trinh_kiem': 'tài liệu trỏ tới tệp không còn',
                'cau_truc_kiem': 'thêm đường gọi mà chưa tính lại số liệu, chạy ban-cat/cau-truc-git.py'}
-HAY_HONG_LOI = ('lop', 'ma_tran_quyen', 'mau_chung', 'goi_khach')
+HAY_HONG_LOI = ('kho_khoa', 'lop', 'ma_tran_quyen', 'mau_chung', 'goi_khach')
 NHIEU = 25  # liên quan nhiều hơn chừng này bài thì là phần dùng chung, chạy chọn lọc không còn ý nghĩa
 
 
