@@ -209,6 +209,9 @@
   /* Màn hẹp hoặc đang chọn nhiều: hết chỗ thì nhãn nhà mạng xuống dòng, không đè lên cột tiền */
   .bang.the .don-khach .so-mang { display: inline-flex; flex-wrap: wrap; white-space: normal; } .bang.the .don-khach .so-dt { margin-right: 6px; } .bang.the .don-khach .mang { margin-left: 0; }
 }
+/* Máy rất hẹp: tên với số điện thoại một khối đủ rộng, trạng thái và tiền xuống dưới. Để cạnh nhau thì số đè lên Thu COD */
+@media (max-width: 379px) { .dang-chon.trang-don .bang.the tbody tr { grid-template: "khach" auto "tt" auto "tien" auto "hoan" auto "sp" auto / minmax(0, 1fr); } }
+@media (max-width: 339px) { .trang-don .bang.the tbody tr { grid-template: "khach" auto "tt" auto "tien" auto "hoan" auto "sp" auto / minmax(0, 1fr); } }
 @media (min-width: 861px) and (max-width: 1500px) { .trang-don .bang > table td.don-sp { width: 176px; max-width: 176px; min-width: 0; } .don-sp-o { max-width: 168px; } .trang-don .bang > table :is(td, th):not(:first-child) { padding-inline: 4px; } }
 /* Máy tính không vuốt được: không đủ chỗ thì xuống hàng, không giấu mục nào */
 @media (min-width: 861px) { .don-thanh .don-viec button { padding-inline: 9px; font-size: 13px; } .don-thanh .phan-trang { gap: 8px; } .trang-don :is(.goc-the, .don-giao, .don-goi-o, .don-nv) { padding-inline: 6px; } .trang-don .goc-the > .tt { font-size: 12px; padding-inline: 7px; } .trang-don .goc-the > .tt::before { display: none; } }
