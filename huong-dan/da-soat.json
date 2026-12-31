@@ -497,14 +497,16 @@
   "du_an/vinalift/tinh_nang.json": "c3d6402fc5ca",
   "du_an/vinalift/kd_giao.py": "a79729ef533b",
   "du_an/vinalift/kd_co_hoi.py": "ec83bc1d6389",
-  "du_an/vinalift/kd_doc.py": "4a053615c001",
+  "du_an/vinalift/kd_doc.py": "8623388f4651",
   "du_an/vinalift/kd_360.py": "3e3ae07c5134",
-  "du_an/vinalift/kd_phan_tich.py": "4a91d5bcecf2",
-  "du_an/vinalift/kd_chung.py": "f875172555e1",
-  "du_an/vinalift/web/js/kinh-doanh.js": "4e3a9b849760",
-  "du_an/vinalift/web/js/kd-co-hoi.js": "f2c6f4846c2a",
+  "du_an/vinalift/kd_phan_tich.py": "1cb02e584dfd",
+  "du_an/vinalift/kd_chung.py": "a3d5875800ca",
+  "du_an/vinalift/kd_phieu.py": "71a0a257a6a5",
+  "du_an/vinalift/kd_bang_chung.py": "b88541c0241a",
+  "du_an/vinalift/web/js/kinh-doanh.js": "8e87220b0697",
+  "du_an/vinalift/web/js/kd-co-hoi.js": "5cb762c82995",
   "du_an/vinalift/web/js/kd-khach.js": "4ef09f2d216d",
-  "du_an/vinalift/web/js/kd-phan-tich.js": "b9a9c736f2e8"
+  "du_an/vinalift/web/js/kd-phan-tich.js": "c7f9cea8198b"
  },
  "mot-ngay-voi-crm": {
   "loi/web/js/khung-app.js": "088a08f44dd5",
