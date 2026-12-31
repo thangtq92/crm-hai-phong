@@ -3,14 +3,16 @@
 Không có bảng riêng và không tự gọi ra ngoài: mọi số lấy lại từ đúng nguồn của màn gốc nên hai nơi luôn khớp. Chưa có số thì None hoặc '', không thay bằng 0.
 Chỉ trả tên nơi và số đếm. Không trả tên khách, tên bài, tên việc, câu yêu cầu."""
 import datetime as dt
+import logging
 
-from . import du_an, gui_thu, ket_noi_api, nen, nhip_song, phong_claude as P, phong_lap_trinh, pl_github, phong_marketing as M, phong_quang_cao, yc_giao_doi, yc_tu_gom
+from . import doi_lap_trinh as DOI, du_an, gui_thu, ket_noi_api, nen, nhip_song, phong_claude as P, phong_lap_trinh, pl_github, phong_marketing as M, phong_quang_cao, yc_giao_doi, yc_tu_gom
 from .nen import lui_ngay, rows
-from .pl_ban_do_khai import HE, HE_LA, PHONG, POS_DAY, RA, SU, TAY, TU, VAO
+from .pl_ban_do_khai import HE, HE_LA, PHONG, POS_DAY, SHEET_TAY, SU, TAY, TU, VAO
 
 VUA = 10  # phút: đường có dữ liệu chạy trong chừng này thì vẽ hạt
 TRE_GOM = 30  # phút: số của dự án đang chạy mà cũ hơn thì là gom trễ
 NANG = {'nguy': 0, 'canh': 1, 'tot': 2, 'tat': 3}
+KHONG_DOC = 'Chưa đọc được số'
 TT_AI = {'hong': 'Đang vướng', 'dang': 'Đang làm', 'doan': 'Có việc, chưa chắc đang chạy', 'cho': 'Đang chờ', 'ranh': 'Sẵn sàng', 'tat': 'Đang tắt', 'chua': 'Chưa nạp vào dự án', 'khong_ro': 'Chưa đọc được'}
 
 
@@ -44,6 +46,9 @@ def he_ngoai(api):
             khai = list(HE.get(h['ma'], HE_LA))
             if h['ma'] == 'pancake' and any(str(o[0]).startswith('Đơn chờ đẩy') for o in d['dong']):
                 khai.append(POS_DAY)
+            if h['ma'] == 'sheet' and not dict(o[:2] for o in d['dong']).get('Bảng tự lấy theo lịch'):
+                khai = SHEET_TAY
+                chua.append({'chu': f"Google Sheet của {d['ten']} chưa đặt lịch tự lấy", 'cach': 'Mở bảng, chọn lấy theo giờ hoặc theo ngày', 'dich': d['duong']})
             for chieu, cho_gi, cach, nhip in khai:
                 a, b = ('he:' + h['ma'], 'da:' + d['ma']) if chieu == VAO else ('da:' + d['ma'], 'he:' + h['ma'])
                 tay = cach == TAY  # đường chờ người bấm: hai chiều chung một bộ đếm nên không gán giờ, số lượt của chiều kia cho nó
@@ -55,7 +60,7 @@ def he_ngoai(api):
 def trong_nha(nhip, ds_da):
     noi, moc = {n['ma']: n for n in nhip['noi']}, _truoc(TRE_GOM)
     t = noi['trung-tam']
-    nut = [_nut('nguoi', 'nguoi', 'Người dùng', 'Nhân viên, quản lý mở CRM trên máy tính và điện thoại', 'tot', '' if nhip['nguoi'] is None else f"{nhip['nguoi']} người đang mở", '#su-dung'),
+    nut = [_nut('nguoi', 'nguoi', 'Người dùng', 'Nhân viên, quản lý mở CRM trên máy tính và điện thoại', 'tot', '' if nhip['nguoi'] is None else f"{nhip['nguoi']} người đang mở"),
            _nut('tt', 'tt', 'Trung tâm', 'Đăng nhập, quyền, gom số mọi dự án, chuông báo, sao lưu', t['muc'], t['chu'], '#suc-khoe')]
     day = [_duong('nguoi', 'tt', 'Thao tác trên màn hình', SU, 'Ngay khi bấm', t['muc'], t['chu'], lan=t['nam'], don_vi='lượt trong 5 phút', vua=t['nam'] > 0)]
     gom = {r['ma']: r['luc'] for r in rows(nen.db().execute('SELECT d.ma,s.luc FROM so_nay s JOIN du_an d ON d.id=s.du_an_id'))}
@@ -63,9 +68,10 @@ def trong_nha(nhip, ds_da):
         n, chay, luc = noi.get(d['ma']), d['trang_thai'] == 'chay', gom.get(d['ma'], '')
         muc, chu = (n['muc'], n['chu']) if n else ('tat', 'Đang tắt')
         nut.append(_nut('da:' + d['ma'], 'da', d['ten'], 'Dự án Dịch vụ' if d['loai'] == 'dich_vu' else 'Dự án bán hàng', muc, chu, f"/{d['ma']}/", n['logo'] if n else ''))
-        day.append(_duong('nguoi', 'da:' + d['ma'], 'Đơn, khách, việc nhân viên nhập và xem', SU, 'Ngay khi bấm', muc if chay else 'tat', chu, lan=n['nam'] if n and chay else None, don_vi='lượt trong 5 phút', dich=f"/{d['ma']}/", vua=bool(chay and n and n['nam'])))
+        day.append(_duong('nguoi', 'da:' + d['ma'], 'Đơn, khách, việc nhân viên nhập và xem', SU, 'Ngay khi bấm', muc if chay or muc == 'nguy' else 'tat', chu, lan=n['nam'] if n and chay else None, don_vi='lượt trong 5 phút', dich=f"/{d['ma']}/", vua=bool(chay and n and n['nam'])))
         tre = chay and luc < moc
-        day.append(_duong('da:' + d['ma'], 'tt', 'Doanh số, đơn, khách từng ngày', TU, '5 phút một lần', 'canh' if tre else 'tot' if chay else 'tat', ('Gom trễ' if luc else 'Chưa gom lần nào') if tre else '' if chay else 'Dự án đang tắt', luc, dich='#tong-quan'))
+        chet = n and n['muc'] == 'nguy'  # bật mà không trả lời: khác với chủ động tắt
+        day.append(_duong('da:' + d['ma'], 'tt', 'Doanh số, đơn, khách từng ngày', TU, '5 phút một lần', 'nguy' if chet else 'canh' if tre else 'tot' if chay else 'tat', chu if chet else ('Gom trễ' if luc else 'Chưa gom lần nào') if tre else '' if chay else 'Dự án đang tắt', luc, dich='#tong-quan'))
     return nut, day
 
 
@@ -112,12 +118,14 @@ def _cau(*cap):
 
 def ai_cn(L):
     """Đội Công nghệ. Chỉ ghi đang làm khi có bằng chứng, đúng luật của màn Đội agent."""
+    if not L:
+        return [_ai(v, 'khong_ro', '', None) for v in DOI.VAI]
     ra = []
     for v in L['vai']:
         n = v['nay']
         chac, doan = n['dang'] - n['doan'] - n['may'], n['doan'] + n['may']
         tt = 'hong' if n['hong'] else 'dang' if chac else 'doan' if doan else 'cho' if n['cho'] else 'ranh'
-        ra.append(_ai(v, tt, _cau((chac, 'việc đang làm'), (doan, 'việc chưa chắc đang chạy'), (n['cho'], 'việc đang chờ'), (n['hong'], 'việc bị vướng'), (n['im'], 'việc mất tin'), (n['xong'], 'việc xong trong 24 giờ')), {k: n[k] for k in ('dang', 'cho', 'hong', 'xong')}))
+        ra.append(_ai(v, tt, _cau((chac, 'việc đang làm'), (doan, 'việc chưa chắc đang chạy'), (n['cho'], 'việc đang chờ'), (n['hong'], 'việc bị vướng'), (n['im'], 'việc mất tin'), (n['xong'], 'việc xong trong 24 giờ')), {'dang': chac} | {k: n[k] for k in ('cho', 'hong', 'xong')}))
     return ra
 
 
@@ -131,23 +139,24 @@ def ai_doi(D, so):
     return ra
 
 
-def phong_ai(L):
+def phong_ai(L, hong):
     """(nơi, đường, chỗ chưa tự chạy, phòng) của bốn phòng."""
-    da, so, loi = M.chon(M.cac_du_an(), '')
-    qc = phong_quang_cao.so()
+    da, so, loi = _doc('Dự án của các đội AI', lambda: M.chon(M.cac_du_an(), ''), (None, None, KHONG_DOC), hong)
+    qc = _doc('Số quảng cáo', phong_quang_cao.so, [], hong)
     nut, day, chua, phong = [], [], [], []
     for ma, doi, ten, dich in PHONG:
         vai = ai_doi(M.DOI[doi], so) if doi else ai_cn(L)
         dem = {t: sum(v['tt'] == t for v in vai) for t in TT_AI}
         cau = _cau((dem['hong'], 'agent vướng'), (dem['dang'], 'agent đang làm'), (dem['cho'], 'agent đang chờ')) or ('Chưa đọc được dự án' if dem['khong_ro'] else 'Chưa nạp agent nào' if dem['chua'] == len(vai) else 'Không có việc đang chạy')
-        nut.append(_nut('ph:' + ma, 'ai', ten, f'{len(vai)} agent', 'canh' if dem['hong'] else 'tat' if doi and not (so and dem['chua'] < len(vai)) else 'tot', cau, dich))
+        nut.append(_nut('ph:' + ma, 'ai', ten, f'{len(vai)} agent', 'canh' if dem['hong'] else 'tat' if dem['khong_ro'] or dem['chua'] == len(vai) else 'tot', cau, dich))
         phong.append({'ma': ma, 'ten': ten, 'dich': dich, 'loi': loi if doi else '', 'du_an': da['ten'] if doi and da else '', 'dem': dem, 'vai': vai})
         if doi in ('mkt', 'media') and da and so:
             dang, cho = sum((v['so'] or {}).get('dang', 0) for v in vai), sum((v['so'] or {}).get('cho', 0) for v in vai)
             cach, nhip = (SU, 'AI tự chạy khi có đề bài') if so['cong'] else (TAY, 'Đang phải chép lệnh sang Claude')
             tro = f"/{da['ma']}/#tro-ly-cm"
-            day += [_duong('da:' + da['ma'], 'ph:' + ma, 'Đề bài, bối cảnh dự án', cach, nhip, lan=dang, don_vi='lượt đang chạy', dich=tro, vua=dang > 0),
-                    _duong('ph:' + ma, 'da:' + da['ma'], 'Bản nháp chờ người duyệt', cach, 'Làm xong là nộp', lan=cho, don_vi='bản chờ duyệt', dich=tro + '?tab=duyet', vua=False)]
+            muc, chu = ('tat', 'Chưa nạp agent nào') if dem['chua'] == len(vai) else ('tot', '')
+            day += [_duong('da:' + da['ma'], 'ph:' + ma, 'Đề bài, bối cảnh dự án', cach, nhip, muc, chu, lan=dang, don_vi='lượt đang chạy', dich=tro, vua=dang > 0),
+                    _duong('ph:' + ma, 'da:' + da['ma'], 'Bản nháp chờ người duyệt', cach, 'Làm xong là nộp', muc, chu, lan=cho, don_vi='bản chờ duyệt', dich=tro + '?tab=duyet', vua=False)]
     if so and not so['cong']:
         chua.insert(0, {'chu': 'Agent Marketing, Media, Quảng cáo chưa có AI tự chạy', 'cach': 'Gắn khóa ở Cổng AI. Trong lúc chờ, mỗi bước phải chép lệnh sang Claude rồi dán kết quả về', 'dich': f"/{da['ma']}/#tro-ly-cm?tab=cong"})
     for o in qc:
@@ -165,14 +174,19 @@ def cong_nghe(L):
     G = pl_github.tong()
     day_git = next((v['luc'] for v in G['vua'] if v['loai'] == 'day'), '')
     duyet = P.yeu_cau()['duyet']
-    nut = [_nut('he:doc', 'ngoai', 'Tài liệu yêu cầu', 'Google Docs ghi yêu cầu sửa CRM', 'canh' if gom['cau'] else 'tot', gom['cau'], '#so-yeu-cau?tab=duyet'), _nut('he:github', 'ngoai', 'GitHub', 'Giữ mã, tự kiểm trước khi lên bản', 'tot', '', '#phong-lap-trinh?the=github')]
+    doc = ('canh', gom['cau']) if gom['cau'] else ('tot', '') if luc_gom else ('tat', 'Chưa đọc lần nào')
+    git = ('canh', G['loi']) if G['loi'] else ('tot', '') if G['doc'] else ('tat', 'Chưa đọc lần nào')
+    lam = any(v['nay']['dang'] for v in L['vai'])
+    tin = ('tat', 'Chưa nhận tin lần nào') if not L['bao_luc'] else ('canh', 'Có việc đang làm mà lâu chưa có tin') if L['cu'] and lam else ('tot', 'Đội đang nghỉ' if L['cu'] else '')
+    ban = ('canh', f"Bản {gl['cho']} chờ duyệt") if gl['tt'] == 'cho_duyet' else ('canh', 'Lên bản đang vướng') if gl['tt'] == 'vuong' else git if git[0] != 'tot' else ('tot', '') if gl['luc'] else ('tat', 'Chưa nhận bản nào')
+    nut = [_nut('he:doc', 'ngoai', 'Tài liệu yêu cầu', 'Google Docs ghi yêu cầu sửa CRM', *doc, '#so-yeu-cau?tab=duyet'), _nut('he:github', 'ngoai', 'GitHub', 'Giữ mã, tự kiểm trước khi lên bản', *git, '#phong-lap-trinh?the=github')]
     noi = g['noi'] and g['doc'] and not g['chan']
-    day = [_duong('he:doc', 'tt', 'Yêu cầu mới', TU, '10 phút một lần', 'canh' if gom['cau'] else 'tot', gom['cau'], luc_gom, dich='#so-yeu-cau?tab=duyet'),
-           _duong('tt', 'ph:cn', 'Việc đã duyệt', TU if noi else TAY, 'Giao xong là đội nhận' if noi else 'Đang phải chép lệnh', 'tot', '', lan=duyet, don_vi='việc chờ đội nhận', dich='#phong-lap-trinh?the=dau-vao', vua=False),
-           _duong('ph:cn', 'tt', 'Tiến độ từng bước', TU, 'Đội làm tới đâu báo tới đó', 'tot', 'Chưa có tin mới' if L['cu'] else '', L['bao_luc'], dich='#phong-claude'),
-           _duong('ph:cn', 'he:github', 'Mã đã viết', SU, 'Viết xong là gửi', 'tot', '', day_git, lan=G['kiem'], don_vi='phần việc GitHub đang kiểm', dich='#phong-lap-trinh?the=github'),
-           _duong('he:github', 'tt', 'Bản mới đã kiểm', TU, 'Kiểm đạt, được duyệt thì máy chủ nhận', 'canh' if gl['tt'] in ('vuong', 'cho_duyet') else 'tot', f"Bản {gl['cho']} chờ duyệt" if gl['tt'] == 'cho_duyet' else 'Lên bản đang vướng' if gl['tt'] == 'vuong' else '', gl['luc'], dich='#suc-khoe?the=golive', vua=gl['tt'] == 'dang_len' or None)]
-    return nut, day, [] if noi else [{'chu': 'Việc đã duyệt chưa tự giao cho đội Công nghệ', 'cach': 'Nối lịch chạy của Claude ở Sổ yêu cầu', 'dich': '#so-yeu-cau?tab=duyet'}]
+    day = [_duong('he:doc', 'tt', 'Yêu cầu mới', TU, '10 phút một lần', *doc, luc_gom, dich='#so-yeu-cau?tab=duyet'),
+           _duong('tt', 'ph:cn', 'Việc đã duyệt', TAY, 'Bấm Giao cho đội là đội nhận' if noi else 'Đang phải chép lệnh', lan=duyet, don_vi='việc chờ đội nhận', dich='#phong-lap-trinh?the=dau-vao', vua=False),
+           _duong('ph:cn', 'tt', 'Tiến độ từng bước', TU, 'Đội làm tới đâu báo tới đó', *tin, L['bao_luc'], dich='#phong-claude'),
+           _duong('ph:cn', 'he:github', 'Mã đã viết', SU, 'Viết xong là gửi', *git, day_git, lan=G['kiem'] if G['doc'] else None, don_vi='phần việc GitHub đang kiểm', dich='#phong-lap-trinh?the=github'),
+           _duong('he:github', 'tt', 'Bản mới đã kiểm', TU, 'Kiểm đạt, được duyệt thì máy chủ nhận', *ban, gl['luc'], dich='#suc-khoe?the=golive', vua=gl['tt'] == 'dang_len' or None)]
+    return nut, day, [{'chu': 'Việc đã duyệt chưa tự giao cho đội Công nghệ', 'cach': 'Phải bấm Giao cho đội' if noi else 'Nối lịch chạy của Claude ở Sổ yêu cầu, nối xong chỉ còn một lần bấm', 'dich': '#so-yeu-cau?tab=duyet'}]
 
 
 def vuong(nut, day, phong):
@@ -192,11 +206,30 @@ def cac_da():
 
 
 # ---------- Ghép ----------
+def _doc(ten, lam, thay, hong):
+    """lam(), hoặc thay khi nguồn đó hỏng. Một nguồn hỏng không kéo cả bản đồ; tên nguồn vào hong để màn nói rõ chỗ chưa đọc được."""
+    try:
+        return lam()
+    except Exception:
+        logging.exception('Bản đồ 5D chưa đọc được: %s', ten)
+        hong.append(ten)
+        return thay
+
+
+def _nha_thieu(ds_da):
+    return [_nut('nguoi', 'nguoi', 'Người dùng', 'Nhân viên, quản lý mở CRM', 'tat', KHONG_DOC), _nut('tt', 'tt', 'Trung tâm', 'Đăng nhập, quyền, gom số mọi dự án', 'canh', KHONG_DOC, '#suc-khoe'),
+            *(_nut('da:' + d['ma'], 'da', d['ten'], 'Dự án Dịch vụ' if d['loai'] == 'dich_vu' else 'Dự án bán hàng', 'tat', KHONG_DOC, f"/{d['ma']}/") for d in ds_da)], []
+
+
 def gom():
-    ds_da, L = cac_da(), phong_lap_trinh.tong()
-    nha, ai = trong_nha(nhip_song.so_lieu(True), ds_da), phong_ai(L)
-    cac = [he_ngoai(ket_noi_api.xem()), landing(ds_da), cong_nghe(L), thu(), (*nha, []), ([], chuong(), []), ai[:3]]
+    hong, ds_da, rong = [], cac_da(), ([], [], [])
+    L = _doc('Đội Công nghệ', phong_lap_trinh.tong, None, hong)
+    nha = _doc('Nhịp dự án', lambda: trong_nha(nhip_song.so_lieu(True), ds_da), None, hong) or _nha_thieu(ds_da)
+    ai = phong_ai(L, hong)
+    cac = [_doc('Kết nối ngoài', lambda: he_ngoai(ket_noi_api.xem()), rong, hong), _doc('Khách từ landing', lambda: landing(ds_da), rong, hong),
+           _doc('GitHub và Sổ yêu cầu', lambda: cong_nghe(L), rong, hong) if L else rong, _doc('Hộp thư gửi', thu, rong, hong), (*nha, []), ([], _doc('Chuông báo', chuong, [], hong), []), ai[:3]]
     nut, day, chua = ([x for c in cac for x in c[i]] for i in range(3))
     co = {n['id'] for n in nut}
     day = [d for d in day if d['tu'] in co and d['den'] in co]
-    return {'nut': nut, 'day': day, 'phong': ai[3], 'chua': chua, 'vuong': vuong(nut, day, ai[3])}
+    thieu = [{'muc': 'canh', 'chu': f'{t}: chưa đọc được số', 'cach': 'CRM tự đọc lại. Quá 10 phút chưa hết thì xem Sức khỏe hệ thống', 'dich': '#suc-khoe'} for t in hong]
+    return {'nut': nut, 'day': day, 'phong': ai[3], 'chua': chua, 'vuong': thieu + vuong(nut, day, ai[3])}

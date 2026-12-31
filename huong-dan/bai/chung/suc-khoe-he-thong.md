@@ -395,7 +395,7 @@ Ai giao việc cho Claude thì có màn này trong nhóm **Phòng AI**. Đây l�
 |---|---|---|
 | 1. [[Kế hoạch]] | Xem việc nào nên làm trước, duyệt việc | Lộ trình, Việc chờ làm, Duyệt việc, Lỗi soi ban đêm, Cấu trúc mã |
 | 2. [[Giao việc]] | Giao cho ai, bản nào lên trước. Mở màn là đứng ở đây | Điều phối |
-| 3. [[Thực hiện]] | Xem đội đang làm tới đâu | Đội agent, Phòng Claude |
+| 3. [[Thực hiện]] | Xem dữ liệu chạy ở đâu, đội đang làm tới đâu | Đội agent, Bản đồ 5D, Phòng Claude |
 | 4. [[Lên bản]] | Xem GitHub kiểm, bản nào đã lên | Luồng GitHub, Lịch sử Golive |
 | 5. [[Báo cáo]] | Ai làm được gì, vướng gì, xử lý ra sao | Từng người làm, Sổ yêu cầu |
 | 6. [[Kinh nghiệm]] | Lỗi nào đã gặp, đã chặn chưa | Bài học |
@@ -545,6 +545,18 @@ Thẻ [[Luồng GitHub]] vẽ đường đi thật của mã: tài khoản gửi
 5. Bấm [[Chạy lại 24 giờ qua]] để xem lại từng việc theo đúng thứ tự.
 
 Khi có người mở màn, CRM đọc GitHub 15 giây một lần. Kết quả kiểm lấy thưa hơn, vì GitHub giới hạn số lần hỏi, giờ lấy ghi ở đầu màn. Không đọc được thì màn ghi rõ đang xem số lúc nào. Việc chưa gửi lên GitHub thì màn chưa biết.
+
+### Bản đồ 5D: dữ liệu đi đâu, agent nào đang làm
+
+Thẻ [[Bản đồ 5D]] ở bước Thực hiện vẽ cả hệ thống trên một hình: nơi gửi dữ liệu như POS Cake, Facebook, landing page; các dự án; Trung tâm; bốn phòng AI. Số tự làm mới khi đang mở màn. Chỉ người giao việc cho đội thấy thẻ này.
+
+1. Nhìn màu: xanh lá là chạy tốt, cam là cần xem, đỏ là đang hỏng, xám là chưa nối hoặc đang tắt. Hạt sáng chạy trên dây là có dữ liệu đi qua trong 10 phút vừa rồi.
+2. Bấm một nơi trên hình, hoặc một dòng ở [[Luồng dữ liệu]], để xem nó gửi gì, gửi lần cuối lúc nào, tự chạy hay chờ người bấm.
+3. Ở [[Chạy thử một luồng]], bấm [[Một đơn hàng]] để xem một đơn đi qua những đâu. Có sáu luồng. Đây là minh họa đường đi, không phải số thật. Bước nào ghi **Chưa nối** thì ngoài đời đang đứt ở đó.
+4. Xem [[Đang vướng]] trước, mỗi dòng có cách xử lý và nút mở đúng nơi. [[Chỗ chưa tự chạy]] là những chỗ còn phải nối hoặc phải bấm tay.
+5. Ở [[Agent đang làm gì]], bấm một agent để xem nhận gì, trả gì, đang giữ bao nhiêu việc.
+
+Đổi [[Ban đêm]], [[Ban ngày]] để đổi màu nền, số liệu như nhau. Một chỗ màu xám không phải là hỏng, chỉ là chưa ai nối.
 
 ## Tri thức hỏi AI: học lại từ những gì đã hỏi
 

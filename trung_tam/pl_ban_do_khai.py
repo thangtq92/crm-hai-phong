@@ -7,12 +7,13 @@ TU, SU, TAY = 'Tự động', 'Có việc là chạy', 'Chờ người bấm'
 
 # mã hệ thống: [(chiều, chở gì, cách chạy, nhịp)]. vao: từ hệ thống ngoài vào dự án
 HE = {
-    'pancake': [(VAO, 'Đơn, khách, sản phẩm, tồn kho', TU, 'Theo lịch ở màn Đồng bộ POS')],
+    'pancake': [(VAO, 'Đơn, khách, sản phẩm, tồn kho', TU, 'Khoảng 1 phút một lần')],
     'facebook': [(VAO, 'Tiền chi, kết quả từng camp', TU, 'Theo lịch của dự án'), (RA, 'Lệnh bật, tắt, lên camp', TAY, 'Người có quyền bấm mới gửi')],
-    'chat': [(VAO, 'Tin nhắn khách gửi Page', TU, 'Vài phút một lần'), (RA, 'Tin trả lời khách', TAY, 'Nhân viên bấm gửi')],
+    'chat': [(VAO, 'Tin nhắn khách gửi Page', TU, '30 giây một lần, nhanh hơn khi có người đang xem'), (RA, 'Tin trả lời khách', TAY, 'Nhân viên bấm gửi')],
     'claude': [(RA, 'Tin nhắn cần đọc', SU, 'Khi khách nhắn'), (VAO, 'Đơn nháp, tóm tắt', SU, 'Đọc xong là trả về')],
-    'sheet': [(VAO, 'Số từ bảng tính', TU, 'Theo lịch, hoặc bấm tay')],
+    'sheet': [(VAO, 'Số từ bảng tính', TU, 'Theo lịch đã đặt')],
 }
+SHEET_TAY = [(VAO, 'Số từ bảng tính', TAY, 'Chưa đặt lịch, bấm mới lấy')]
 HE_LA = [(VAO, 'Dữ liệu đồng bộ', TU, '')]  # kết nối mới chưa khai ở trên
 POS_DAY = (RA, 'Đơn tạo ở CRM', TU, 'Có đơn mới là đẩy')  # chỉ vẽ khi dự án bật đẩy đơn
 

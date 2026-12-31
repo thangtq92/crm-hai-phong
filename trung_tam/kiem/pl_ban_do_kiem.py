@@ -74,6 +74,30 @@ with May(0) as m:
     kt('số của agent Media trùng màn Phòng Media', so and v['media-bien-kich']['so']['dang'] == so['dang'] == 1 and v['media-bien-kich']['tt'] == 'dang' and v['media-anh']['tt'] == 'chua', (so, v['media-bien-kich']))
     kt('chưa gắn khóa AI thì ghi là chờ người bấm và nằm ở chỗ chưa tự chạy', any('chưa có AI tự chạy' in x['chu'] for x in d['chua']), d['chua'])
 
+    # Chưa biết thì không tô xanh, một nguồn hỏng không kéo cả màn
+    o = {r['id']: r for r in d['day']}
+    kt('tài liệu, GitHub chưa đọc lần nào thì không ghi là chạy tốt', o['he:doc>tt']['muc'] == 'tat' and o['ph:cn>he:github']['muc'] != 'tot' and next(n for n in d['nut'] if n['id'] == 'he:github')['muc'] != 'tot', (o['he:doc>tt'], o['ph:cn>he:github']))
+    kt('giao việc cho đội phải bấm nên ghi là chờ người bấm', o['tt>ph:cn']['cach'] == K.TAY and any('chưa tự giao' in x['chu'] for x in d['chua']))
+    giu = {(g, t): getattr(g, t) for g, t in ((B.nhip_song, 'so_lieu'), (B.ket_noi_api, 'xem'), (B.phong_lap_trinh, 'tong'), (B.gui_thu, 'tom_tat'), (B.phong_quang_cao, 'so'), (B.pl_github, 'tong'))}
+
+    def no(*_a):
+        raise RuntimeError('KHOABIMAT')
+    for (g, t), cu in giu.items():
+        setattr(g, t, no)
+        h = R._tinh()
+        kt(f'{g.__name__} hỏng thì phần khác vẫn lên, nói rõ chỗ chưa đọc được', len(h['phong']) == 4 and {'nguoi', 'tt'} <= {n['id'] for n in h['nut']} and any('chưa đọc được số' in v['chu'] for v in h['vuong']) and 'BIMAT' not in json.dumps(h), h['vuong'])
+        setattr(g, t, cu)
+    B.gom, that = no, B.gom
+    R._nho.update(luc=R.time.monotonic() - R.CU - 1)
+    try:
+        R.lay()
+        kt('số quá cũ mà không lấy được thì báo lỗi, không đưa số cũ như mới', False)
+    except RuntimeError:
+        kt('số quá cũ mà không lấy được thì báo lỗi, không đưa số cũ như mới', True)
+    B.gom = that
+    n, day, chua = B.he_ngoai([_he('sheet', ('x', True, nay, [['Bảng đang nối', 1], ['Bảng tự lấy theo lịch', 0]]), ('y', True, nay, [['Bảng tự lấy theo lịch', 1]]))])
+    kt('bảng tính chưa đặt lịch thì ghi là chờ người bấm', [r['cach'] for r in day] == [K.TAY, K.TU] and len(chua) == 1, day)
+
     # Hệ thống ngoài: nối, chưa nối, nối mới chưa khai, hai chiều
     n, day, chua = B.he_ngoai([_he('pancake', ('x', True, nay, [['Đơn chờ đẩy sang POS', 0]]), ('y', False, '', [])), _he('chat', ('x', True, nay, [])), _he('la-hoac', ('x', True, '', [])), _he('drive', ('trung-tam', True, nay, []))])
     o = {r['id']: r for r in day}

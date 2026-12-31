@@ -49,8 +49,8 @@ const veBanDo = async (el, q) => {
     plVa(o('chua'), d.chua.length ? html`<ul class="b5d-viec">${d.chua.slice(0, het ? undefined : B5D_CHUA).map(c => html`<li>${b5dDau('tat')}<span><b>${c.chu}</b><small>${c.cach}</small></span>${b5dMo(c.dich, 'Mở')}</li>`)}</ul>${!het && d.chua.length > B5D_CHUA ? html`<button type="button" class="nut be" data-b5d-het>Xem thêm ${d.chua.length - B5D_CHUA} chỗ</button>` : ''}` : html`<p class="b5d-yen">${icon('xong')}Mọi chỗ đều đã tự chạy</p>`);
   };
   const veSo = () => {
-    const chay = d.day.filter(r => r.vua).length, vuong = d.day.filter(xau).length, lam = d.phong.reduce((a, p) => a + p.vai.filter(v => v.tt === 'dang').length, 0), tong = d.phong.reduce((a, p) => a + p.vai.length, 0);
-    plVa(o('tom'), html`<li><small>Luồng đang chạy</small><b class="so">${chay}</b><em>trên ${d.day.length} luồng</em></li><li class="${vuong ? 'xau' : ''}"><small>Luồng vướng</small><b class="so">${vuong}</b><em>${vuong ? 'Dây đỏ, cam trên bản đồ' : 'Mọi luồng đều ổn'}</em></li><li><small>Agent đang làm</small><b class="so">${lam}</b><em>trên ${tong} agent</em></li><li><small>Chỗ chưa tự chạy</small><b class="so">${d.chua.length}</b><em>${d.chua.length ? 'Còn phải nối hoặc bấm tay' : 'Đã nối đủ'}</em></li>`);
+    const chay = d.day.filter(r => r.vua).length, vuong = d.vuong.length, lam = d.phong.reduce((a, p) => a + p.vai.filter(v => v.tt === 'dang').length, 0), tong = d.phong.reduce((a, p) => a + p.vai.length, 0);
+    plVa(o('tom'), html`<li><small>Luồng đang chạy</small><b class="so">${chay}</b><em>trên ${d.day.length} luồng</em></li><li class="${vuong ? 'xau' : ''}"><small>Chỗ đang vướng</small><b class="so">${vuong}</b><em>${vuong ? 'Kèm cách xử lý ở dưới' : 'Không có chỗ nào'}</em></li><li><small>Agent đang làm</small><b class="so">${lam}</b><em>trên ${tong} agent</em></li><li><small>Chỗ chưa tự chạy</small><b class="so">${d.chua.length}</b><em>${d.chua.length ? 'Còn phải nối hoặc bấm tay' : 'Đã nối đủ'}</em></li>`);
     veTin(); vePhong(); veDs(); veDuoi(); veThu();
   };
 

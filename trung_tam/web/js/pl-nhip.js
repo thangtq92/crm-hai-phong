@@ -11,11 +11,11 @@ const plDoc = async (url, the) => {
 /* nhip: đường trả {dau}. lay(): lấy số mới, vẽ, trả dấu mới (không có thì dùng dấu vừa hỏi). bao(tốt, giờ): báo dòng Cập nhật. Trả {ngay(lấy cả số), dau(d)}.
    Thẻ trình duyệt ẩn thì ngừng hẳn, mở lại hỏi ngay. Rời màn thì tự gỡ. Mất mạng thì thưa dần tới 30 giây */
 const plHoi = (el, nhip, { dau, lay, bao }) => {
-  let hen = 0, song = false, ban = false, lai = false, ep = false, hong = 0, the = '', luc = new Date();
+  let hen = 0, song = false, cho = 0, ban = false, lai = false, ep = false, hong = 0, the = '', luc = new Date();
   const go = () => { clearTimeout(hen); document.removeEventListener('visibilitychange', hoi); for (const s of ['online', 'noi-lai']) removeEventListener(s, hoi); };
   const hoi = async () => {
     clearTimeout(hen);
-    if (el.isConnected) song = true; else if (song) return go();  /* lúc vẽ lần đầu, màn chưa gắn vào trang */
+    if (el.isConnected) song = true; else if (song || ++cho > 1) return go();  /* lúc vẽ lần đầu, màn chưa gắn vào trang */
     if (document.hidden && !ep) return;
     if (ban) { lai = true; return; }
     ban = true;

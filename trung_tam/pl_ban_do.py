@@ -14,7 +14,7 @@ from .pl_dau_vao import _quyen
 from .phan_luong import gop
 
 GIU, CU = 15, 90  # giây: số cũ hơn GIU thì lấy lại ở luồng nền; cũ hơn CU thì người mở màn chờ lấy số mới
-_nho, _khoa = {'luc': 0.0, 'kq': None, 'dang': False}, threading.Lock()
+_nho, _khoa = {'luc': 0.0, 'kq': None, 'dang': False, 'thu': 0.0}, threading.Lock()
 
 
 def luong_mau(d):
@@ -50,7 +50,7 @@ def _nen_lay():
         gop('ban-do-5d', _tinh)
     except Exception:
         logging.exception('Chưa lấy được số cho Bản đồ 5D')
-        _nho['luc'] = time.monotonic() - GIU / 2  # hỏng thì giữ số cũ, chờ thêm rồi mới thử lại
+        _nho['thu'] = time.monotonic() + GIU / 2  # chờ thêm rồi mới thử lại. Không đụng luc: số cũ quá CU giây thì màn phải báo mất số, không giả là mới
     finally:
         _nho['dang'] = False
         nen.nha()
@@ -60,7 +60,7 @@ def lay():
     tuoi = time.monotonic() - _nho['luc']
     if not _nho['kq'] or tuoi > CU:
         return gop('ban-do-5d', _tinh)
-    if tuoi > GIU:
+    if tuoi > GIU and time.monotonic() > _nho['thu']:
         with _khoa:
             chay, _nho['dang'] = not _nho['dang'], True
         if chay:
