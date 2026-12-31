@@ -8,9 +8,9 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
   "nhom": "golive",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Đẩy nhanh lên đi, xong báo 2 coder kia bảo họ đẩy lên.",
-  "ket_qua": "NHẮN hai phiên lc, th và phiên HPG. Chủ dự án cho bản 7.4 vào main trước. (1) Lấy main mới nhất vào nhánh của mình rồi mới làm tiếp. (2) Phiên HPG: main giờ là 7.4, có đủ 7.3; đưa lên bằng len.cmd kèm --cau-hinh như đã định, ghi chú ở BAN-TIEP.md. (3) lc: bốn trang landing đặt data-crm-nhan ở thẻ form, tên ô ten, sdt, email, cong_ty, nhu_cau, ô tích dong_y, có span data-crm-bao; xong trang nào đẩy trang đó. (4) th: phần nào xong, đã kiểm thì ghép main, chờ GitHub xanh rồi gộp là 7.5. Mỗi lúc một bên gộp.",
+  "ket_qua": "NHẮN hai phiên lc, th và phiên HPG. Chủ dự án cho bản 7.4 vào main trước. (1) Lấy main mới nhất vào nhánh của mình rồi mới làm tiếp. (2) Phiên HPG: main giờ là 7.4, có đủ 7.3; đưa lên bằng len.cmd kèm --cau-hinh như đã định, ghi chú ở BAN-TIEP.md. (3) lc: bốn trang landing đặt data-crm-nhan ở thẻ form, tên ô ten, sdt, email, cong_ty, nhu_cau, ô tích dong_y, có span data-crm-bao; xong trang nào đẩy trang đó. (4) th: phần nào xong, đã kiểm thì ghép main, chờ GitHub xanh rồi gộp là 7.5. Mỗi lúc một bên gộp. Đã lên trang chính.",
   "loai_vd": "gioi_han",
   "van_de": "Lúc báo không có phiên nào của hai bên đang mở nên không nhắn thẳng được, chỉ để lời ở đây.",
   "giai_phap": "Người dùng hai tài khoản kia mở phiên, phiên lấy main mới là thấy dòng này.",
@@ -21,9 +21,10 @@
    },
    {
     "ten": "Hai bên đẩy lên",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
   ],
-  "ma": "viec/qt-noi-dung-khoa"
+  "ma": "viec/qt-noi-dung-khoa",
+  "xong_luc": "2026-12-31T08:39"
  }
 ]

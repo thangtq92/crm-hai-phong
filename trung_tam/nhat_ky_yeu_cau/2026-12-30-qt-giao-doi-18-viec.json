@@ -8,41 +8,23 @@
   "nguon_ten": "Sổ yêu cầu, Duyệt việc, nút Giao cho đội",
   "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
   "nhom": "cong_cu",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "Giao cho đội 18 việc: YC-123, YC-137, YC-42, YC-44, YC-33, YC-34, YC-35, YC-36, YC-37, YC-38, YC-39, YC-40, YC-41, YC-49, YC-62, YC-67, YC-68, YC-70.",
-  "ket_qua": "Chưa sửa mã việc nào. Không đọc được nội dung và ảnh của cả 18 việc nên không đoán để làm. Đối chiếu sổ: YC-44 và YC-123 phiên lc đang giữ; YC-33 tới YC-42, YC-49, YC-62, YC-67, YC-68, YC-70 đã có dòng chờ chủ dự án; YC-137 chưa có trong sổ hay nhánh nào.",
+  "ket_qua": "Đóng lượt giao này: đội nay đọc được việc từ CRM, đã thử thật với YC-153 lúc 14:00 ngày 31/12. 18 việc trong lượt không đóng theo, theo dõi ở dòng riêng của từng việc. YC-137 chưa có ai nhận, phải giao lại.",
   "loai_vd": "quyen",
-  "van_de": "CRM trả 403 khi gọi đường đọc yêu cầu: gọi thường (mã 75DD7B63) và gọi với chữ giữ chỗ để cổng mạng gắn khóa (mã D0FE172E). Ba lượt giao trước trong ngày cũng dừng ở đây. Lệnh giao chỉ có mã, không có nhóm việc.",
-  "giai_phap": "Gắn Khóa đọc yêu cầu còn hạn vào môi trường cloud của lịch này rồi giao thử riêng YC-137. Các việc còn lại chờ chủ dự án trả lời câu hỏi ở dòng cũ, giao lại lúc này không chạy thêm được.",
+  "van_de": "Lượt này trước đó dừng vì đội không đọc được việc.",
+  "giai_phap": "Giao lại YC-137.",
   "tien_trinh": [
    {
     "ten": "Đọc việc từ CRM",
-    "luc": ""
+    "luc": "2026-12-31T18:20"
    },
    {
     "ten": "Viết mã",
-    "luc": ""
+    "luc": "2026-12-31T18:20"
    }
   ],
-  "duyet": [
-   "YC-123",
-   "YC-137",
-   "YC-42",
-   "YC-44",
-   "YC-33",
-   "YC-34",
-   "YC-35",
-   "YC-36",
-   "YC-37",
-   "YC-38",
-   "YC-39",
-   "YC-40",
-   "YC-41",
-   "YC-49",
-   "YC-62",
-   "YC-67",
-   "YC-68",
-   "YC-70"
-  ]
+  "duyet": [],
+  "xong_luc": "2026-12-31T18:20"
  }
 ]

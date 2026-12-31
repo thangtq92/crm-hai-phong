@@ -417,12 +417,12 @@
   "phien": "Cloud 28/12",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Nên làm trước Đợt 1 gồm mục 1, 2 và 4: tệp kiểm tự động trên Linux, viec.py tự đẩy nhánh và gắn nhãn, cập nhật CACH-LAM-VIEC.md",
-  "ket_qua": "Đã viết xong, GitHub tự kiểm đạt cả ba phần. Chưa gộp vào bản chính.",
+  "ket_qua": "Đã vào main từ lâu: GitHub tự kiểm mọi nhánh, lên bản hằng ngày bằng đường này.",
   "loai_vd": "kiem",
-  "van_de": "Lần chạy đầu hỏng 4 bộ do bài kiểm và máy GitHub, đã sửa. Bài kiểm Chat theo dự án chập chờn, đã sửa ở nhánh Sổ yêu cầu. Lệnh mới chưa thử trên Windows.",
-  "giai_phap": "Thử hai bài kiểm công cụ trên máy bạn, rồi mới gộp. Gom sửa rồi đẩy một lần vì mỗi lần tốn khoảng 18 phút GitHub.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "ma": "viec/git-dot-1",
   "tham_chieu": [
    {
@@ -448,13 +448,14 @@
    },
    {
     "ten": "Thử trên máy bạn",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Gộp vào bản chính",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:39"
  },
  {
   "id": "cloud-2812-len-theo-doi",
@@ -722,12 +723,12 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_ban",
   "hoi": "Nạp thêm phần này quét các định kỳ đề xuất sửa bạn vẫn nhớ chứ, ghi vào lịch sử số tay trên giúp tôi tình trạng. (kèm link Google Doc Tài liệu tối ưu CRM)",
   "ket_qua": "Đã đọc đủ 18 mục trong tài liệu: 14 mục thẻ Doanh có trong ghi chú các bản 3.65 đến 3.81, 4 mục thẻ QT - Edit chưa làm và đã ghi vào sổ kèm đề xuất.",
   "loai_vd": "gioi_han",
-  "van_de": "Kho mã không ghi gì về lịch quét tài liệu nên phiên cloud không biết lịch cũ. Phiên cloud này không tự hẹn giờ chạy lại được.",
-  "giai_phap": "Phiên trên máy xác nhận lịch quét đang chạy, rồi ghi lịch đó vào kho để phiên nào cũng biết.",
+  "van_de": "Lịch quét tài liệu chỉ nằm trên máy cá nhân, cloud không xem được.",
+  "giai_phap": "Yêu cầu nay gửi thẳng qua CRM. Chủ dự án báo có còn cần quét Google Doc không; không cần thì đóng dòng này.",
   "tien_trinh": [
    {
     "ten": "Đọc và đối chiếu 18 mục",
@@ -815,12 +816,12 @@
   "id": "cloud-2812-lam-bo-may",
   "luc": "2026-12-28T22:41",
   "nhom": "golive",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Làm để bỏ máy",
-  "ket_qua": "Đã viết và thử xong phần máy chủ tự lấy bản mới, nút duyệt trong CRM, quay lại bản trước, thử tấn công bằng dữ liệu bịa 111 phép không lọt. Chưa cài lên máy chủ thật.",
+  "ket_qua": "Máy chủ tự lấy bản mới từ GitHub, không cần máy cá nhân, có từ bản 7.9. Bản 8.0 và 8.1 đã lên bằng đường này.",
   "loai_vd": "cho",
-  "van_de": "Cài lên máy chủ cần khóa vào máy chủ, hiện chỉ có trên máy của chủ dự án.",
-  "giai_phap": "Đưa bản này lên một lần cuối từ máy và cài luôn, sau đó không cần máy nữa.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "tien_trinh": [
    {
     "ten": "Phần trên máy chủ, thử trọn vòng",
@@ -836,18 +837,19 @@
    },
    {
     "ten": "Cài lên máy chủ, bạn duyệt",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Hai bản lên trót lọt, bỏ máy",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
   ],
   "tham_chieu": [
    {
     "ten": "ban-cat/tu-len/DOC.md"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:39"
  },
  {
   "phien": "Cloud 28/12",

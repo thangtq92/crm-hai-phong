@@ -1,8 +1,11 @@
-# 9.0: Siết quyền nhạy cảm về Chủ hệ thống, đổi khóa phải có mật khẩu; kèm 8.9 đội agent chuyển động, 8.8 báo bản mới và tắt phóng trang, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
+# 9.1: Thanh menu dưới điện thoại đổi theo chức năng, dọn mã thừa, chốt việc treo; kèm 9.0 siết quyền nhạy cảm về Chủ hệ thống, đổi khóa phải có mật khẩu; kèm 8.9 đội agent chuyển động, 8.8 báo bản mới và tắt phóng trang, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
 
 **Cập nhật**
+- Điện thoại: thanh dưới đổi theo chức năng đang mở, màn đã ghim và hay mở đứng trước. Menu đầy đủ mở ở nút ba gạch góc trên bên trái, Chat ở góc trên bên phải. [màn: trang-toi; dự án: trung-tam]
+- Bỏ khoảng 300 dòng mã, kiểu giao diện và đường API không còn nơi dùng. Màn hình, nút và số liệu giữ nguyên.
+- Việc chờ làm: chốt các dòng vướng và đang làm mà mã đã lên từ lâu. Dòng còn lại ghi rõ đang chờ ai, chờ gì. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chỉ Chủ hệ thống cấp được vai Quản lý, quyền Xem khách và số liệu cả đội, Xuất danh sách khách. Quản lý dự án vẫn chia các quyền khác. Gán người vào vai đang có các quyền này cũng bị chặn, kể cả gọi thẳng máy chủ hay làm hàng loạt.
 - Quyền mới Bật kết nối, đặt trần tiền, tách khỏi Sao lưu, dữ liệu mẫu: bật tắt POS Cake, đẩy đơn, chat, bật Facebook thật, trần tiền quảng cáo, trần và giá AI. Ban đầu chỉ Chủ có. Muốn giao cho quản lý, Chủ mở Phân quyền, vai Quản lý, bật quyền này. Khóa phần điều khiển Facebook và tắt AI thì quản lý vẫn làm được, để dừng tiêu tiền kịp lúc.
 - Quản lý dự án không khóa, không hạ vai được Chủ hệ thống. Dự án đã khóa một người thì mở ở Trung tâm không tự mở lại ở dự án, CRM ghi rõ tên dự án còn khóa.
@@ -35,6 +38,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Nơi nhận có công tắc Tự chuyển khách mới, mặc định tắt.
 
 **Đã sửa lỗi**
+- Màn Cấu trúc mã không còn báo thừa oan các đường API và tệp đang dùng. Phần soi bảo mật đọc thêm bốn tệp trước đây bị bỏ sót.
 - Người đã rời dự án vẫn đọc được tin cũ của dự án đó trên chuông.
 - Dự án dịch vụ: người vừa làm vừa có quyền duyệt rút tên mình ra lúc đang chờ duyệt rồi tự duyệt. Bài viết ở Lịch nội dung cũng vậy.
 - Màn Cuộc họp chỉ hiện với người xem cả dự án, dù người có quyền Cuộc họp mới là người được dùng. [màn: cuoc-hop; dự án: tat-ca]
@@ -46,7 +50,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Đổi khóa ngay trong dự án thì chưa báo chuông cho các Chủ khác. Đổi ở màn Kết nối và khóa thì có.
 - Link và khóa Google Sheet vẫn do người nạp dữ liệu tự nối, chưa nằm trong phần chỉ Chủ đổi.
 - Địa chỉ máy chủ còn nằm trong vài lệnh chạy ở máy Windows. Chờ tạo tệp cấu hình ở máy đó rồi mới bỏ được.
-- Lịch của đội trên Claude chưa gắn kho mã nên đội mở phiên được mà không đẩy mã lên được. Chủ dự án gắn trong phần sửa lịch.
+- Phòng Media: mở lại kịch bản, bỏ kịch bản, giao video có xử lý mà chưa có nút. Chờ chủ dự án chọn thêm nút hay bỏ.
 - Điện thoại: ở chế độ Chọn, nhãn nhà mạng che chữ Thu COD. Tên người dài làm tràn nhãn lọc.
 
 **Nguy cơ còn lại**

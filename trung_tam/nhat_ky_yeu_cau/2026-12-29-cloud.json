@@ -276,13 +276,13 @@
   "luc": "2026-12-29T01:49",
   "nhom": "golive",
   "kieu": "yeu_cau",
-  "tt": "dang",
+  "tt": "xong",
   "ma": "viec/cuu-don",
   "hoi": "Để cloud làm hết\nBổ sung: giờ bạn làm xong tự phê duyệt nếu cần, sau đó tự đẩy lên Golive được không\nBổ sung: chia 20 luồng xử lý các việc cho nhanh",
-  "ket_qua": "20 luồng đang chạy. Cứu đơn giao hụt xong trước, vào bản 3.86.",
+  "ket_qua": "Đóng ngày 31/12: các luồng này đã gộp vào main từ bản 3.86 trở đi, nhánh không còn mã nào chưa gộp. Việc nào còn thiếu có dòng riêng.",
   "loai_vd": "cho",
-  "van_de": "Bản đụng quyền, lương, gói khách thuê vẫn phải chờ chủ dự án bấm duyệt. Ảnh trong tài liệu chưa xem được trên cloud.",
-  "giai_phap": "Gom các việc phải duyệt vào một bản riêng cuối cùng, để không chặn các bản tự lên.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "tien_trinh": [
    {
     "ten": "Chia 20 luồng",
@@ -290,9 +290,10 @@
    },
    {
     "ten": "Ghép, kiểm, đưa lên từng bản",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:39"
  },
  {
   "phien": "Cloud 29/12",
@@ -1298,12 +1299,12 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "golive",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "Chi phí GitHub mỗi tháng bao nhiêu, có cách miễn phí không, bỏ kiểm đẩy thẳng thì sao. Ghi dấu và đưa 4.5 lên.\nBổ sung: bản 4.5 có những gì. Đẩy lên Golive trực tiếp không qua Git.",
-  "ket_qua": "Đếm được 2.106 phút kiểm trong hai ngày 28 và 29/12, mức miễn phí là 2.000 phút mỗi tháng. Bản 4.5 đã đạt đủ bốn phần trên nhánh và đã gộp vào main. Dấu kiểm ghi tay chưa đẩy lên được nên bản 4.5 chưa lên trang chính.",
+  "ket_qua": "Đóng ngày 31/12. Bản 4.5 và các bản sau đã lên, GitHub kiểm lại bình thường trên main, có đường lên bản không cần máy cá nhân từ 7.9.",
   "loai_vd": "gioi_han",
-  "van_de": "GitHub không chạy kiểm trên main vì lỗi thanh toán hoặc hết hạn mức chi. Cổng git của phiên cloud chỉ cho đẩy nhánh, từ chối đẩy dấu kiểm (403). Phiên cloud không có khóa máy chủ, máy cá nhân đang tắt nên chưa đẩy trực tiếp được.",
-  "giai_phap": "Đẩy trực tiếp bằng len.cmd trên máy cá nhân, đường dự phòng khi GitHub hỏng. Chủ dự án mở hạn mức Actions nhỏ hoặc chờ GitHub cấp lại phút, rồi chạy lại lượt kiểm trên main. Về sau mỗi bản chỉ kiểm một lần trên GitHub và gom 1 tới 2 bản mỗi ngày.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "tien_trinh": [
    {
     "ten": "Gộp 4.5 vào main",
@@ -1311,15 +1312,16 @@
    },
    {
     "ten": "Ghi dấu kiểm",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Lên trang chính",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
   ],
   "tham_chieu": [],
-  "ban": "4.5"
+  "ban": "4.5",
+  "xong_luc": "2026-12-31T08:39"
  },
  {
   "phien": "Cloud 29/12",

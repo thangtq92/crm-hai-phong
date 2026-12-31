@@ -8,9 +8,9 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Màn hình trên CRM để quản lý và điều khiển việc của qt, lc, th, token, thứ tự lên bản. Làm ảnh giao diện và mô phỏng cho xem trước.",
-  "ket_qua": "Đã viết thẻ Điều phối vào Phòng Lập Trình, chạy bằng dữ liệu thật từ GitHub: ai giữ việc gì, chặng nào, ai làm gì tiếp, việc chờ chủ dự án, giao và chuyển việc, token, thứ tự lên bản, bảng cài đặt tự đánh dấu. Đã thử bằng kho mã thật trên máy thử. Chưa lên Golive.",
+  "ket_qua": "Đã viết thẻ Điều phối vào Phòng Lập Trình, chạy bằng dữ liệu thật từ GitHub: ai giữ việc gì, chặng nào, ai làm gì tiếp, việc chờ chủ dự án, giao và chuyển việc, token, thứ tự lên bản, bảng cài đặt tự đánh dấu. Đã thử bằng kho mã thật trên máy thử. Đã lên trang chính.",
   "loai_vd": "gioi_han",
   "van_de": "CRM không tự biết token còn lại của tài khoản Claude và không tự mở được phiên của tài khoản khác khi chưa nối lịch chạy.",
   "giai_phap": "Token do người bấm đánh dấu. Đợt 1 lưu phiếu trong CRM, coder đọc bằng khóa chỉ đọc. Đợt 2 thêm nút mở phiên khi từng tài khoản đã nối.",
@@ -25,14 +25,15 @@
    },
    {
     "ten": "GitHub kiểm",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
   ],
-  "ma": "viec/qt-man-dieu-phoi"
+  "ma": "viec/qt-man-dieu-phoi",
+  "xong_luc": "2026-12-31T08:39"
  },
  {
   "phien": "Cloud 30/12, qt điều phối",
@@ -43,9 +44,9 @@
   "id": "qt-3012-dieu-phoi-that",
   "luc": "2026-12-30T19:28",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Tối ưu trực quan, dễ hiểu hơn, phải realtime, đúng luồng thật đang chạy, không phải số đẹp. Dùng nó cần cấu hình thế nào.",
-  "ket_qua": "Mọi số lấy từ kho mã, đọc 15 giây một lần khi có người xem. Mỗi việc ghi ai làm gì tiếp. Khối Cài đặt để dùng đủ kê sáu bước, bước nào xong là đo được, kèm cách làm và nút chép.",
+  "ket_qua": "Mọi số lấy từ kho mã, đọc 15 giây một lần khi có người xem. Mỗi việc ghi ai làm gì tiếp. Khối Cài đặt để dùng đủ kê sáu bước, bước nào xong là đo được, kèm cách làm và nút chép. Đã lên trang chính.",
   "loai_vd": "",
   "van_de": "Không có",
   "giai_phap": "Bước chưa xong thì hiện ngay ở đầu màn.",
@@ -57,9 +58,10 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:39"
  },
  {
   "phien": "Cloud 30/12, qt điều phối",
@@ -132,9 +134,9 @@
   "id": "qt-3012-phong-phat-trien",
   "luc": "2026-12-30T19:36",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Coder và đội agent phải báo cáo việc, kết quả, khó khăn, phát sinh, cách xử lý, rút kinh nghiệm. Đồng bộ quy trình từ kế hoạch tới báo cáo. Đổi Phòng Lập Trình thành Phòng phát triển hệ thống, gom báo cáo, tab, luồng cũ cho tuần tự. Xong phần nào gom lên Git và Golive luôn.",
-  "ket_qua": "Phòng phát triển hệ thống xếp theo sáu bước: Kế hoạch, Giao việc, Thực hiện, Lên bản, Báo cáo, Kinh nghiệm. Màn Báo cáo tính riêng từng tài khoản và từng agent từ Sổ yêu cầu. Màn Kinh nghiệm có 14 bài, nói rõ bài nào máy đã tự chặn. Từ 31/12/2026 việc xong mà thiếu báo cáo thì bài kiểm báo hỏng.",
+  "ket_qua": "Phòng phát triển hệ thống xếp theo sáu bước: Kế hoạch, Giao việc, Thực hiện, Lên bản, Báo cáo, Kinh nghiệm. Màn Báo cáo tính riêng từng tài khoản và từng agent từ Sổ yêu cầu. Màn Kinh nghiệm có 14 bài, nói rõ bài nào máy đã tự chặn. Từ 31/12/2026 việc xong mà thiếu báo cáo thì bài kiểm báo hỏng. Đã lên trang chính.",
   "loai_vd": "gioi_han",
   "van_de": "670 việc cũ không ghi ai làm nên không chia được cho từng tài khoản. Chưa việc nào ghi agent đã làm.",
   "giai_phap": "Để riêng nhóm Chưa ghi ai làm, không đoán. Từ 31/12/2026 bắt buộc ghi.",
@@ -154,11 +156,11 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Lên trang chính",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
   ],
   "tk": "qt",
@@ -170,6 +172,7 @@
     "viec": "Rà thẻ Điều phối và đường đọc việc bằng khóa",
     "ket_qua": "4 lỗi vừa, 7 lỗi nhẹ, không có lỗi nặng. Đã sửa hết ở 7.6"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:39"
  }
 ]

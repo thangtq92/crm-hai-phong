@@ -22,5 +22,11 @@
   "tep": "loi/crm/api_su_co.py",
   "ten": "GET /api/su_co",
   "ly_do": "Không màn nào gọi, nhưng bốn nhóm kiểm dùng để đối chiếu việc ghi, đóng sự cố và phạm vi người xem"
+ },
+ {
+  "phep": "ham_thua",
+  "tep": "trung_tam/ban_len.py",
+  "ten": "loi_khai",
+  "ly_do": "Bài kiểm ghi_chu_ban_kiem.py dùng để chặn ghi chú bản khai sai màn, dự án trước khi đẩy"
  }
 ]
