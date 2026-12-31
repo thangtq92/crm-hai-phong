@@ -9,7 +9,7 @@ import time
 
 from . import don_pos, page_so, quyen
 from .chong_don import ChongDon, anh_an_toan
-from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
+from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nha_doc, nhat_ky, one, route, rows
 from .nguon import ai_chat as ai, ai_soan, can_chu, can_mk, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
 
 QUYEN, CAI = 'tin-nhan', 'cd_du_lieu'
@@ -382,7 +382,7 @@ def danh_dau_doc(x):
 
 @route('POST', '/api/chat/anh', quyen=QUYEN)
 def anh(x):
-    """Ảnh đại diện khách (hoi), ảnh trong một tin (tin, i) hoặc ảnh của câu trả lời nhanh (hoi, mau). Dùng POST để không giữ lượt đọc dữ liệu trong lúc chờ mạng."""
+    """Ảnh đại diện khách (hoi), ảnh trong một tin (tin, i) hoặc ảnh của câu trả lời nhanh (hoi, mau). Chỉ đọc nên không xếp hàng chờ người đang lưu; chờ mạng thì nhả lượt đọc."""
     if x.body.get('tin'):
         t = one(x.db.execute('SELECT hoi_id,dinh FROM chat_tin WHERE id=?', (chuoi(x.body['tin'], 200),)))
         i, ds = doc_int(x.body.get('i') or 0, 'Ảnh', 0), json.loads(t['dinh']) if t else []
@@ -396,7 +396,7 @@ def anh(x):
     else:
         h = _mot(x, x.body.get('hoi'))
         u = ch.anh_khach(h['page_id'], h['psid']) if h['psid'] else ''
-    with ngoai_khoa():
+    with nha_doc(x.db):
         kq = ch.lay_anh(u) if u else None
     if not kq:
         raise Loi('Chưa lấy được ảnh này', 404)

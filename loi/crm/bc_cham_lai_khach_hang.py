@@ -6,6 +6,7 @@ Theo tuổi khách: chỉ tính người đã đủ N ngày kể từ lần đ�
 import datetime as dt
 import json
 import math
+import sys
 from bisect import bisect_right
 from collections import Counter
 from functools import lru_cache
@@ -16,11 +17,12 @@ from .bc_chung import _nguoi
 from .ban_do import CHUA_RO, CHUA_RO_KENH, TEN_TINH, _kenh, _phieu, tinh_cua
 from .bc_khach_hang import IT_MAU, dong_khach
 from .bc_san_pham import _giua
-from .core import Loi, chuoi, doc_int, hom_nay, nho, route
+from .core import DaCan, Loi, chuoi, co_byte, doc_int, hom_nay, nho, route
 from .rules import DUNG_HAN
 
 MOC = (30, 60, 90, 120, 180, 270, 365)
 MOC_CHINH = (90, 60, 30)  # mốc của tỷ lệ chính: lấy mốc dài nhất mà dữ liệu đã đủ
+KHONG_LAI, KHONG_MON = (0,) * len(MOC), {}  # khách mới mua một lần: chưa có tiền quay lại ở mốc nào, chưa có món lần hai. Dùng chung, không được sửa
 SO_THANG = (6, 12, 24)
 CUA_SO = 90          # so 90 ngày gần nhất với 90 ngày liền trước
 TOI_DA_SP, TOI_DA_NHOM, TOI_DA_TIEP = 100, 40, 8
@@ -44,21 +46,23 @@ def doc(db, ai):
     Lấy từ sổ khách (khach_so.lan), chỉ phần đổi theo người giữ khách, khu vực, kênh của gian hàng mới tính ở đây."""
     s, a = ('', []) if ai is None else (' AND COALESCE(c.owner_id,0)=?', [ai])
     ql = quyen.ds_quan_ly(db)  # cấp quản lý gom một nhóm
-    phieu, kq, so, kenh = _phieu(db), [], lru_cache(None)(lambda n: (_so(n), n[:7])), {}
+    phieu, kq, so, kenh = _phieu(db), DaCan(), lru_cache(None)(lambda n: (_so(n), n[:7])), {}
     kho, chung = {}, lambda d: kho.setdefault((*d.items(),), d)  # nhiều khách mua cùng ngày, cùng món: dùng chung một chỗ nhớ. Không được sửa các phần này
-    for r in db.execute(f"""SELECT c.id, s.lan, c.area, c.source, COALESCE(c.owner_id,0) nguoi, c.dnc, c.status FROM khach_so s JOIN customers c ON c.id=s.id
-            WHERE s.lan<>''{s} ORDER BY s.lan_luc, s.lan_don""", a):
-        lan, dau, sau, t, goc = json.loads(r['lan'])
+    ds = db.execute(f"""SELECT c.id, s.lan, c.area, c.source, COALESCE(c.owner_id,0) nguoi, c.dnc, c.status FROM khach_so s JOIN customers c ON c.id=s.id
+            WHERE s.lan<>''{s} ORDER BY s.lan_luc, s.lan_don""", a).fetchall()
+    for r, (lan, dau, sau, t, goc) in zip(ds, json.loads(f"[{','.join(r['lan'] for r in ds)}]")):  # giải mã một mẻ nhanh hơn gọi json.loads cho từng dòng
         if t is None:
             t = tinh_cua(r['area']) if r['area'] else CHUA_RO
         o = (r['source'], *goc)
         if o not in kenh:
             kenh[o] = _kenh(dict(zip(('source', 'page_id', 'utm_nguon', 'cua_hang', 'co_pos'), o)), phieu)
         lan = [(*so(n), tien) for n, tien in lan]
-        k = dict(id=r['id'], lan=lan, dau=chung(dau), sau=chung(sau), nguon=kenh[o], tinh=TEN_TINH[t] if t != CHUA_RO else KHONG_TEN,
+        k = dict(id=r['id'], lan=lan, dau=chung(dau), sau=chung(sau) if sau else KHONG_MON, nguon=kenh[o], tinh=TEN_TINH[t] if t != CHUA_RO else KHONG_TEN,
                  nguoi='ql' if r['nguoi'] in ql else str(r['nguoi']), goi_duoc=not r['dnc'] and r['status'] not in DUNG_HAN, cach=lan[1][0] - lan[0][0] if len(lan) > 1 else None)
-        k['sau_n'] = chung({n: _tien_trong(k, n) for n in MOC_CHINH})
+        k['sau_n'] = _tien_moc(lan) if len(lan) > 1 else KHONG_LAI
         kq.append(k)
+    mau = kq[::max(1, len(kq) // 200)]
+    kq.nang = sys.getsizeof(kq) + co_byte(list(kho.values()), 200) + sum(sys.getsizeof(k) + co_byte(k['lan']) + (0 if k['sau_n'] is KHONG_LAI else co_byte(k['sau_n'])) for k in mau) * len(kq) // max(1, len(mau))
     return kq
 
 
@@ -108,12 +112,15 @@ def _lai_trong(k, n):
     return k['cach'] is not None and k['cach'] <= n
 
 
-def _tien_trong(k, n):
-    """Tiền từ lần hai trở đi, trong n ngày kể từ lần đầu."""
-    if len(k['lan']) < 2:
-        return 0
-    han = k['lan'][0][0] + n
-    return sum(t for d, _, t in k['lan'][1:] if d <= han)
+def _tien_moc(lan):
+    """Tiền từ lần hai trở đi, trong n ngày kể từ lần đầu, lần lượt cho từng mốc trong MOC. lan xếp theo ngày nên đi một lượt là đủ."""
+    kq, tong, i = [], 0, 1
+    for n in MOC:
+        while i < len(lan) and lan[i][0] <= lan[0][0] + n:
+            tong += lan[i][2]
+            i += 1
+        kq.append(tong)
+    return tuple(kq) if tong else KHONG_LAI
 
 
 def _du_ngay(ds, nay):
@@ -141,11 +148,12 @@ def khac_ro(a, na, b, nb, z=1.96):
 def _dem(ds, n, nay):
     """(đã đủ n ngày, quay lại trong n ngày, tiền sau n ngày kể cả lần đầu)."""
     du = lai = tien = 0
+    m = MOC.index(n)
     for k in ds:
         ngay, _, dau = k['lan'][0]
         if nay - ngay >= n:
             du += 1
-            tien += dau + k['sau_n'][n]
+            tien += dau + k['sau_n'][m]
             lai += k['cach'] is not None and k['cach'] <= n
     return du, lai, tien
 
@@ -210,6 +218,12 @@ def _dot(ds, thang, nay):
     for k in ds:
         if k['lan'][0][1] in kho:
             kho[k['lan'][0][1]].append(k)
+        if len(k['lan']) == 1:  # đa số khách mới mua một lần
+            _, t, tien = k['lan'][0]
+            if t in vt:
+                tong[vt[t]]['tien_thang'] += tien
+                tong[vt[t]]['khach_thang'] += 1
+            continue
         co, lai = set(), set()
         for j, (_, t, tien) in enumerate(k['lan']):
             if t in vt:
@@ -236,10 +250,10 @@ def _dot(ds, thang, nay):
                     o[vt[m]][1] += tien
                     o[vt[m]][2] += 1
         tuoi, du_ngay, co_lai = [], _du_ngay(g, nay), [k for k in g if k['cach'] is not None]
-        for n in MOC:
+        for m, n in enumerate(MOC):
             so, tien_dau = du_ngay(n)
             lai = [k for k in co_lai if k['cach'] <= n and nay - k['lan'][0][0] >= n]
-            tuoi.append([so, len(lai), sum(_tien_trong(k, n) for k in lai), tien_dau])
+            tuoi.append([so, len(lai), sum(k['sau_n'][m] for k in lai), tien_dau])
         kq.append(dict(thang=t, so=len(g), tien_dau=sum(k['lan'][0][2] for k in g), lai=sum(len(k['lan']) > 1 for k in g), dang=not i,
                        tien_lai=sum(l[2] for k in g for l in k['lan'][1:]), don_lai=sum(len(k['lan']) - 1 for k in g), o=o, tuoi=tuoi))
     return kq, tong
@@ -251,14 +265,14 @@ def _tb_tuoi(ds, nay):
     đường cộng dồn có thể đi xuống dù không ai "thôi quay lại"."""
     kq, truoc, con, ty, moi = [], 0, 1.0, 0.0, 0.0
     du_ngay, lai = _du_ngay(ds, nay), [k for k in ds if k['cach'] is not None]
-    for n in MOC:
+    for i, n in enumerate(MOC):
         so, tien_dau = du_ngay(n)
         if so < IT_MAU or kq and kq[-1] is None:
             kq.append(None)
             continue
         lai = [k for k in lai if nay - k['lan'][0][0] >= n]
         a, b = (sum(_lai_trong(k, m) for k in lai) if m else 0 for m in (truoc, n))
-        them = sum(_tien_trong(k, n) - (_tien_trong(k, truoc) if truoc else 0) for k in lai)
+        them = sum(k['sau_n'][i] - (k['sau_n'][i - 1] if i else 0) for k in lai)
         con *= 1 - (b - a) / (so - a) if so > a else 1
         ty += them / (tien_dau or 1)
         moi += them / so
@@ -353,7 +367,7 @@ def cham_lai_khach_hang(x):
             'so_mon': _theo_nhom(khung, 'so_mon', {}, n, nay, chung, True), 'nguoi': _theo_nhom(khung, 'nguoi', ten_ng, n, nay, chung)}
 
     def chon(khoa, ten, xep=False):
-        dem = Counter(m for k in moi for m in (k['dau'] if khoa == 'sp' else (k[khoa],)))
+        dem = Counter(m for k in moi for m in k['dau']) if khoa == 'sp' else Counter([k[khoa] for k in moi])
         return [[v, ten.get(v, v), c] for v, c in sorted(dem.items(), key=lambda d: d[0] if xep else (-d[1], d[0]))][:200]
     tb = [chung[1], chung[0]]
     return {'nay': hn, 'bat_dau': bat_dau, 'so_thang': st, 'it_mau': IT_MAU, 'khach': len(ds), 'loc': {'chieu': chieu, 'gt': gt if chieu else ''},

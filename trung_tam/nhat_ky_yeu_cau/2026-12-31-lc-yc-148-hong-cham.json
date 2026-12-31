@@ -1,0 +1,47 @@
+[
+ {
+  "id": "lc-3112-yc-148-hong-cham",
+  "tk": "lc",
+  "luc": "2026-12-31T21:32",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Duyệt việc trên CRM: YC-148, 149, 150, 151, 152",
+  "nguon_link": "",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Sửa các chức năng đang hỏng hoặc chậm: YC-148, 149, 150, 151, 152.",
+  "ket_qua": "Đo trên máy thử, dữ liệu bịa. Sửa thiết lập dự án: dựng lại được một kiểu hỏng, dự án mở được nhưng đông người nên trả lời sau hơn 10 giây thì bị coi là hỏng và trả lại bản cũ; nay chờ tới hết 40 giây. Khai báo sai dạng thì báo rõ. Ảnh trong Tin nhắn khách thôi xếp hàng sau người đang lưu: có người lưu 3 giây thì từ 3,04 giây còn dưới 0,1 giây. Chăm lại khách hàng, đổi bộ lọc: 486 còn 239 phần nghìn giây. Phần cộng số của Sức khỏe hệ thống: 7 ngày 310 còn 77, 30 ngày 439 còn 92. Số trả ra giống hệt.",
+  "van_de": "Chưa đọc được Sổ lỗi thật. Lỗi dữ liệu số 94 ở An Cung chưa dựng lại được: 24 người dùng cùng lúc, kèm sao lưu, thu nhỏ dữ liệu, đều không hỏng; chỉ hỏng khi có chương trình khác giữ tệp quá 15 giây. Các đường nhịp, đếm việc, đếm tin, phiếu giảm giá cũng không ra lỗi. Lấy yêu cầu từ Google chậm vì chờ Google trả tài liệu.",
+  "giai_phap": "Sửa đúng chỗ dựng lại được. Phần còn lại cần nội dung Sổ lỗi rồi sửa tiếp, không đoán. Lấy yêu cầu từ Google đã có vòng tự lấy 10 phút một lần, muốn bấm là xong ngay thì phải đổi cách màn nhận kết quả, chờ duyệt riêng.",
+  "loai_vd": "loi",
+  "ma": "viec/lc-yc-148-hong-cham",
+  "phat_sinh": "Báo cáo Chăm lại khách hàng bị ước nặng gấp ba thật nên luôn bị đẩy khỏi bộ nhớ, kéo theo kết quả của màn khác. Đã cho tự khai đúng cỡ.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Dựng lại lỗi, đo, sửa phần máy chủ",
+    "ket_qua": "Sửa 4 chỗ, 3 bài kiểm mới. Chưa có người kiểm riêng"
+   }
+  ],
+  "bai_hoc": "Chậm không phải là hỏng: hạn chờ của bước kiểm sau khi mở lại phải bằng hạn chung, đừng dùng hạn mặc định của lệnh gọi.",
+  "tien_trinh": [
+   {
+    "ten": "Đo trước, dựng lại lỗi",
+    "luc": "2026-12-31T21:53"
+   },
+   {
+    "ten": "Sửa, có bài kiểm",
+    "luc": "2026-12-31T22:08"
+   },
+   {
+    "ten": "Người kiểm soát",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

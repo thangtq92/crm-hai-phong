@@ -141,7 +141,7 @@
   "trung_tam/web/js/ns-bang-cong.js": "c89f3907b8e3"
  },
  "do-cham-lai": {
-  "loi/crm/bc_cham_lai_khach_hang.py": "9540d625dbcf",
+  "loi/crm/bc_cham_lai_khach_hang.py": "17600c77b179",
   "loi/web/js/cham-lai-khach-hang.js": "001f14bafc84",
   "loi/web/js/cham-lai.js": "9c9da9316d77",
   "loi/crm/cham_lai.py": "9cb64a3fa705",
@@ -392,7 +392,7 @@
  },
  "khach-khong-nghe-may": {
   "loi/crm/rules.py": "b1dd732da3da",
-  "loi/crm/core.py": "50cc5e0bcd44",
+  "loi/crm/core.py": "2b72a87ce4d2",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tien-trinh.js": "a95379e441d5",
   "loi/web/js/mat-khach.js": "4e6dff14584b"
@@ -401,7 +401,7 @@
   "loi/crm/api_viec.py": "fd91f56adea8",
   "loi/crm/rules.py": "b1dd732da3da",
   "loi/crm/du_an.py": "7bf99a7a6ee8",
-  "loi/crm/core.py": "50cc5e0bcd44",
+  "loi/crm/core.py": "2b72a87ce4d2",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tien-trinh.js": "a95379e441d5",
   "loi/web/js/khoi-dong.js": "ae25c26ce7ce",
@@ -755,7 +755,7 @@
   "trung_tam/giam_sat.py": "e32f9501fb8e",
   "trung_tam/soi_tien_trinh.py": "d07e7eb63b74",
   "trung_tam/so_loi.py": "9257c80be682",
-  "trung_tam/suc_khoe.py": "6904f086a097",
+  "trung_tam/suc_khoe.py": "f29b9837ff28",
   "trung_tam/nhip_song.py": "446c870e9f0d",
   "trung_tam/web/js/sa-ban.js": "b7f1ac64718c",
   "trung_tam/web/js/sa-ban-ve.js": "12895d0ee3fd",
@@ -850,7 +850,7 @@
   "loi/web/js/chat.js": "054fbe8ca0bf",
   "loi/web/js/chat-soan.js": "10c3d40f0b3a",
   "loi/web/js/cho-khach.js": "f31972a2935a",
-  "loi/crm/api_chat.py": "0da0c4518206",
+  "loi/crm/api_chat.py": "2224c3b45d0e",
   "loi/crm/cho_khach.py": "35a7c2f667e7",
   "loi/crm/api_cho_khach.py": "c4d08a6a3646",
   "loi/crm/nguon/pk_chat.py": "b0d4a8ace90a",
@@ -950,10 +950,10 @@
   "loi/web/js/dong-bo.js": "ad84b4269614",
   "loi/crm/api_pos_hoan.py": "99a43f9d3835",
   "loi/crm/cuu_don.py": "460e4b0396bc",
+  "trung_tam/cuu_don.py": "e8aeb5e10995",
   "du_an/msmile/web/js/hoan-hang.js": "16e80afd504a",
   "du_an/msmile/api_hoan.py": "bc4a6c3b4a80",
   "du_an/msmile/web/js/doi-hang.js": "12632872a294",
-  "du_an/msmile/api_doi_hang.py": "54200fe14b71",
-  "trung_tam/cuu_don.py": "e8aeb5e10995"
+  "du_an/msmile/api_doi_hang.py": "54200fe14b71"
  }
 }
