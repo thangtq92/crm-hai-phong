@@ -1,0 +1,42 @@
+[
+ {
+  "id": "qt-3112-giao-doi-9-viec",
+  "luc": "2026-12-31T08:22",
+  "phien": "Cloud 31/12, đội làm việc",
+  "tk": "qt",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc, nút Giao cho đội",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmhnuE6tjqpNgLeu11y",
+  "nhom": "cong_cu",
+  "tt": "vuong",
+  "hoi": "Giao cho đội 9 việc: YC-139, YC-140, YC-141, YC-142, YC-143, YC-144, YC-145, YC-146, YC-147.",
+  "ket_qua": "Chưa sửa mã việc nào. Không đọc được nội dung và ảnh của cả 9 việc nên không đoán để làm. Đã tìm trong mọi nhánh trên GitHub: chưa nhánh nào nhắc tới 9 mã này.",
+  "loai_vd": "quyen",
+  "van_de": "Lệnh đọc việc ban-cat/doc_yeu_cau.py bị CRM trả 401, khóa chưa đúng hoặc đã hết hạn, gọi hai lần đều vậy. Giống lỗi đã ghi ngày 30/12/2026 ở lịch này. Lệnh giao chỉ có mã, không có nhóm việc.",
+  "giai_phap": "Mở Quản trị > Kết nối và khóa, phần Khóa đọc yêu cầu, xem lý do máy này bị từ chối. Gắn khóa còn hạn vào Network secrets của môi trường chạy lịch, thử bằng doc_yeu_cau.py --thu, đọc được rồi giao lại 9 việc.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "tien_trinh": [
+   {
+    "ten": "Đọc việc từ CRM",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-139",
+   "YC-140",
+   "YC-141",
+   "YC-142",
+   "YC-143",
+   "YC-144",
+   "YC-145",
+   "YC-146",
+   "YC-147"
+  ]
+ }
+]
