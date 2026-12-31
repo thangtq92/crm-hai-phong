@@ -1,0 +1,41 @@
+[
+ {
+  "id": "qt-3112-giao-lc-tat-zoom",
+  "luc": "2026-12-31T14:08",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "viec/lc-bao-viec-xong",
+  "hoi": "Trên di động đang zoom được, tắt chế độ zoom để không lộn xộn màn hình",
+  "ket_qua": "GIAO VIỆC lc, việc nhỏ, làm TRƯỚC phiếu báo việc xong, có thể ra bản riêng.\n1) Điện thoại, máy tính bảng: chụm hai ngón và chạm đúp không phóng to cả trang. Áp dụng ở dự án, Trung tâm, trang đăng nhập, cổng đối tác.\n2) Giữ nguyên chỗ cần phóng: xem ảnh to, bản đồ giao hàng, bản đồ 3D. Phóng ở trong khung đó, không phóng cả trang.\n3) Bài hướng dẫn vẫn phóng được.\nCHỖ SỬA: thẻ viewport ở loi/web/index.html, trung_tam/tep.py, trung_tam/cong_dt.py; touch-action ở chung.css.",
+  "loai_vd": "gioi_han",
+  "van_de": "iPhone bỏ qua user-scalable=no khi mở bằng Safari nên chỉ sửa thẻ viewport là chưa đủ, phải chặn thêm bằng touch-action và gesturestart. Người mắt kém mất cách phóng cả trang.",
+  "giai_phap": "KIỂM: vuốt cuộn trang, vuốt ngang bảng, kéo tải lại, kéo bản đồ, xem ảnh vẫn chạy như cũ; chạm nhanh hai lần vào nút vẫn ăn. Ô nhập giữ cỡ chữ 16px để iPhone không tự phóng. Thử được bằng máy giả lập thì ghi rõ là giả lập, nhờ chủ dự án thử trên iPhone thật. LÊN: tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao lc",
+    "luc": "2026-12-31T14:00"
+   },
+   {
+    "ten": "lc nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "lc viết, kiểm xong",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]
