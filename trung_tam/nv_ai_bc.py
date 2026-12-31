@@ -3,7 +3,7 @@
 import calendar
 import datetime as dt
 
-from . import doi_lap_trinh as DOI, nen, nv_ai_chat as CHAT, pl_dau_vao as V, so_yeu_cau as S
+from . import doi_lap_trinh as DOI, nen, nv_ai_chat as CHAT, nv_ai_git, pl_dau_vao as V, so_yeu_cau as S
 from .nen import Loi, bay_gio, hom_nay, route, rows
 
 KY = ('ngay', 'tuan', 'thang', 'quy', 'nam')
@@ -47,7 +47,7 @@ def tinh(tu, den):
             o['ds'].append({'ten': ten, 'phu': phu, 'luc': luc, 'yc': yc})
     ten = {v['ma']: v['ngan'] for v in DOI.VAI}
     d, het, moc = nen.db(), _sau(den), (dt.datetime.now() - dt.timedelta(hours=IM)).isoformat(timespec='seconds')
-    ma_yc = set()
+    ma_yc, git = set(), {r[0][len(nv_ai_git.TIEN):] for r in d.execute('SELECT DISTINCT phien FROM ai_viec WHERE substr(phien,1,4)=?', (nv_ai_git.TIEN,))}
     for r in rows(d.execute("SELECT * FROM ai_viec WHERE xong>=? AND xong<? ORDER BY xong DESC", (tu, het))):
         if r['ma'] not in kq:
             continue
@@ -55,7 +55,7 @@ def tinh(tu, den):
         if r['soat']:
             them(r['ma'], 'giup', r['ten'], r['ghi'], r['xong'], r['yc'])
         else:
-            them(r['ma'], 'xong', r['ten'], f"{ten[r['duyet']]} đã duyệt" if r['duyet'] in ten and r['duyet_luc'] else r['ghi'], r['xong'], r['yc'])
+            them(r['ma'], 'xong', r['ten'], f"{ten[r['duyet']]} đã duyệt" if r['duyet'] in ten and r['duyet_luc'] else r['ghi'] or r['duyet_ghi'], r['xong'], r['yc'])
     for r in rows(d.execute("SELECT * FROM ai_viec WHERE tt<>'xong' ORDER BY luc DESC")):
         if r['ma'] not in kq:
             continue
@@ -68,7 +68,7 @@ def tinh(tu, den):
     da_ghi = set()  # một việc hay được ghi lại ở nhiều dòng Sổ, chỉ đếm một lần
     for s in map(S.da_len, S.doc()):  # việc ghi tên agent trong Sổ, trừ việc đã đếm ở trên
         luc = s.get('xong_luc') or s['luc']
-        if s['kieu'] == 'tu_hoc' or s['tt'] not in ('xong', 'cho_len') or not tu <= luc[:10] <= den:
+        if s.get('ma') in git or s['kieu'] == 'tu_hoc' or s['tt'] not in ('xong', 'cho_len') or not tu <= luc[:10] <= den:
             continue
         yc = s.get('duyet') or []
         for a in {a['ma']: a for a in s.get('agent') or []}.values():

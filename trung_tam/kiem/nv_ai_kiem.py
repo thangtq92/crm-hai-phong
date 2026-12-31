@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
 
 sys.path.insert(0, GOC)
-from trung_tam import nv_ai as NV, nv_ai_bc as BC, nv_ai_chat as CHAT  # noqa: E402
+from trung_tam import nv_ai as NV, nv_ai_bc as BC, nv_ai_chat as CHAT, nv_ai_git as G  # noqa: E402
 
 T, B, N = '/tt/api/tc/', '/tt/api/doi-ai/', '/tt/api/phong-claude/nhip'
 
@@ -118,9 +118,34 @@ with May(8791) as m:
     cu = q.get(B + 'bao-cao?ky=nam&ngay=2025-03-01')[1]
     kt('kỳ trước không lẫn việc kỳ này', cu['nguoi'][0]['phan']['toi']['so'] == 0 and sum(i['phan']['giup']['so'] for i in cu['nguoi']) == 0)
 
+    # ---------- Đọc từ dòng Sổ trên GitHub, không cần khóa ----------
+    chay = lambda ma: subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f'import sys; sys.path.insert(0,{GOC!r})\nfrom trung_tam import nv_ai_chat as C\n{ma}'], env={**os.environ, 'HP_DU_LIEU': m.tam, 'HP_DU_AN': os.path.join(m.tam, 'du_an')}, capture_output=True, text=True, encoding='utf-8')  # noqa: E731
+
+    def git(buoc, hon=1, luc_=1, **k):
+        n = {'viec/th-thu': {'sha': 'x', 'main': 'y', 'hon': hon, 'luc': luc(luc_) + '+07:00', 'tu': luc(25) + '+07:00', 'doi': G.buoc_so({'hoi': 'Thêm nút in phiếu', 'duyet': ['YC-501'], 'tien_trinh': buoc} | k)}} if hon is not None else {}
+        c.execute("INSERT OR REPLACE INTO rieng VALUES('pl_git',?)", (json.dumps({'nhanh': n, 'loi': '', 'luc': luc()}),))
+        r = chay('from trung_tam import nv_ai_git as G; G.nhan(); G.nhan()')
+        kt('đọc từ GitHub không lỗi', r.returncode == 0, r.stderr[-600:])
+        return tin()
+
+    kv = lambda i, a: dict(c.execute("SELECT * FROM ai_viec WHERE phien='git:viec/th-thu' AND luong=? AND ma=?", (str(i), a)).fetchone() or {})  # noqa: E731
+    n = len(tin())
+    may, kiem = {'ten': 'Máy chủ', 'luc': '', 'ai': 'lap-trinh-may'}, {'ten': 'Kiểm độc lập', 'luc': '', 'ai': ['kiem-thu', 'la-lung']}
+    t = git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may, kiem])
+    kt('bước đang làm thành việc, bước chưa tới lượt thì chưa', len(t) == n + 1 and 'Máy chủ (Thêm nút in phiếu)' in t[-1]['nd'] and 'YC-501' in t[-1]['nd'] and kv(1, 'lap-trinh-may')['tt'] == 'lam' and not kv(2, 'kiem-thu'), t[-1])
+    t = git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may | {'luc': luc(3)[:16], 'kq': 'Đủ phép kiểm'}, kiem])
+    kt('bước có giờ trước lần đẩy cuối vẫn tính xong, nhờ duyệt', kv(1, 'lap-trinh-may')['tt'] == 'duyet' and kv(2, 'kiem-thu')['tt'] == 'lam', kv(1, 'lap-trinh-may'))
+    lai = {'ten': 'Sửa lại', 'luc': '', 'ai': 'lap-trinh-may'}
+    git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may | {'luc': luc(3)[:16]}, kiem | {'luc': luc(1)[:16], 'hong': 1, 'kq': 'Thiếu ngày'}, lai])
+    kt('người kiểm trả lại, bước sửa lại thay việc cũ', kv(1, 'lap-trinh-may')['tt'] == 'xong' and kv(1, 'lap-trinh-may')['xong'] == '' and kv(1, 'lap-trinh-may')['vong'] == 1 and kv(3, 'lap-trinh-may')['tt'] == 'lam', (kv(1, 'lap-trinh-may'), kv(3, 'lap-trinh-may')))
+    git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may | {'luc': luc(3)[:16]}, kiem | {'luc': luc(1)[:16], 'hong': 1}, lai | {'luc': luc(0)[:16]}, {'ten': 'Vào main', 'luc': '', 'ai': 'dua-len'}])
+    git([], hon=0, luc_=0)
+    v = kv(3, 'lap-trinh-may')
+    kt('nhánh vào bản chính thì chốt, không ghi khống là đã duyệt', v['tt'] == 'xong' and v['duyet_luc'] == '' and 'không ghi ai duyệt' in v['duyet_ghi'] and kv(4, 'dua-len')['xong'], v)
+    kt('dữ liệu lạ trong dòng Sổ không làm hỏng', [G.buoc_so(i) for i in ({}, {'tien_trinh': 5}, {'tien_trinh': ['x', {'ten': 1, 'ai': 7}]}, {'tien_trinh': [{'ten': 'a', 'ai': {'x': 1}}]})] == [None] * 4)
+
     # ---------- Tổng kết, chống dồn tin, rời nhóm ----------
     kt('chữ đội báo về được làm sạch', CHAT.sach('a <@5> +84 912.345.678 b' + 'x' * 200, 60).startswith('a @5> [số điện thoại] b') and len(CHAT.sach('x' * 200, 60)) == 60)
-    chay = lambda ma: subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f'import sys; sys.path.insert(0,{GOC!r})\nfrom trung_tam import nv_ai_chat as C\n{ma}'], env={**os.environ, 'HP_DU_LIEU': m.tam, 'HP_DU_AN': os.path.join(m.tam, 'du_an')}, capture_output=True, text=True, encoding='utf-8')  # noqa: E731
     r = [chay("C.TONG_KET='99:99'; C.tong_ket()"), len(tin()), chay("C.TONG_KET='00:00'; C.tong_ket(); C.tong_ket()"), chay("C.TONG_KET='00:00'; C.tong_ket()")]
     t = tin()
     kt('tổng kết cuối ngày: chưa tới giờ thì im, tới giờ thì một tin mỗi ngày do Điều phối gửi', all(i.returncode == 0 for i in (r[0], r[2], r[3])) and len(t) == r[1] + 1 and t[-1]['tk_id'] == AI['dieu-phoi'] and 'Tổng kết ngày' in t[-1]['nd'] and f"<@{AI['pho-chat-luong']}> 1" in t[-1]['nd'], (r[2].stderr[-500:], t[-1]))
@@ -135,11 +160,11 @@ with May(8791) as m:
     q.post(B + 'nhom', {'id': P})
     q.post(B + 'nhom', {'id': 0})
     kt('tắt thì cả đội rời nhóm, người ở lại', tv(P) == {1, 2, 5}, tv(P))
-    G = q.post(T + 'nhom', {'ten': 'HPG  - Phòng Công Nghệ', 'nguoi': [2]})[1]['phong']['id']
+    PG = q.post(T + 'nhom', {'ten': 'HPG  - Phòng Công Nghệ', 'nguoi': [2]})[1]['phong']['id']
     chay('C._tu_vao()')
-    kt('đã tắt thì máy không tự vào lại', tv(G) == {1, 2})
+    kt('đã tắt thì máy không tự vào lại', tv(PG) == {1, 2})
     c.execute("DELETE FROM rieng WHERE khoa='ai_nhom'")
     r = chay('C._tu_vao()')
-    kt('lần đầu tự vào đúng nhóm Phòng Công Nghệ', r.returncode == 0 and tv(G) == {1, 2} | set(AI.values()), r.stderr[-500:])
+    kt('lần đầu tự vào đúng nhóm Phòng Công Nghệ', r.returncode == 0 and tv(PG) == {1, 2} | set(AI.values()), r.stderr[-500:])
     kt('nhật ký có ghi ai đổi nhóm', so("SELECT COUNT(*) FROM nhat_ky WHERE viec='Đội AI' AND tai_khoan_id=1") >= 3)
     c.close()

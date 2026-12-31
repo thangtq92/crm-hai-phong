@@ -46,12 +46,15 @@ def nguoi_duyet(ma, ten):
 
 
 # ---------- Nhận tin đội báo ----------
-def nhan():
-    """Gọi sau mỗi lần đội báo tiến độ (phong_claude.luu). Ghi sổ xong mới nhắn vào nhóm, cùng một giao dịch nên không nhắn hai lần."""
-    if not (ds := _luong()):
+def nhan(ds=None, chot=None):
+    """Gọi sau mỗi lần đội báo tiến độ (phong_claude.luu), hoặc với các luồng đọc từ GitHub (nv_ai_git.py). Ghi sổ xong mới nhắn vào nhóm, cùng một giao dịch nên không nhắn hai lần."""
+    if not chot and not (ds := _luong()):
         return
+    ds = [r | {'ten': CHAT.sach(r['ten'], 200), 'ghi': CHAT.sach(r['ghi'], 200)} for r in _xep(ds)]
     with nen.ghi() as d:
         su = [s for r in ds if (s := _mot(d, r))]
+        if chot:
+            chot(d)
         d.execute("DELETE FROM ai_viec WHERE luc<? AND tt='xong' OR id IN(SELECT id FROM ai_viec ORDER BY id DESC LIMIT -1 OFFSET ?)", (lui_ngay(GIU_NGAY), TOI_DA))
         moc = (dt.datetime.now() - dt.timedelta(minutes=MOI)).isoformat(timespec='seconds')
         ai = CHAT.nhan(d, [s for s in su if s['luc'] >= moc])
@@ -65,7 +68,11 @@ def _luong():
         ma, ten, suy = PLT.cua_ai(r)
         if not suy:
             m = _YC.search(f"{ten} {r['ghi']}")
-            ds.append(r | {'luong': r['ma'], 'ma': ma, 'ten': CHAT.sach(ten, 120), 'ghi': CHAT.sach(r['ghi'], 200), 'yc': m[0].upper() if m else ''})
+            ds.append(r | {'luong': r['ma'], 'ma': ma, 'ten': CHAT.sach(ten, 120), 'yc': m[0].upper() if m else ''})
+    return ds
+
+
+def _xep(ds):
     soat = set(NGUOI_DUYET.values())
     return sorted(ds, key=lambda r: (r['luc'], r['ma'] in soat))
 
@@ -74,12 +81,15 @@ def _mot(d, r):
     """Một luồng làm sổ đổi thế nào. Trả việc cần nhắn {kieu, luc, viec, ...} hoặc None."""
     v = nen.one(d.execute('SELECT * FROM ai_viec WHERE phien=? AND luong=? AND ma=?', (r['phien'], r['luong'], r['ma'])))
     b = r['buoc']
+    if v and b in ('xong', 'loi') and r['phien'].startswith('git:'):  # giờ bước ghi tới phút, có thể trước lần đẩy cuối
+        r['luc'] = max(r['luc'], v['luc'])
     tt = 'lam' if b in P.LAM else 'cho' if b == 'cho' else 'vuong' if b == 'loi' else 'het'
     if v and (r['luc'] < v['luc'] or r['luc'] == v['luc'] and tt == v['tt'] or tt == 'het' and v['tt'] in ('duyet', 'xong') or v['tt'] == 'tra' and r['luc'] <= v['duyet_luc']):
         return None
     chung = {'ten': r['ten'], 'luc': r['luc'], 'ghi': r['ghi'], 'yc': r['yc'] or (v['yc'] if v else '')}
     moi = not v
     if moi:
+        d.execute("UPDATE ai_viec SET tt='xong',duyet_ghi='Đã làm lại ở việc sau' WHERE phien=? AND ma=? AND yc=? AND tt='tra'", (r['phien'], r['ma'], r['yc']))  # bước sửa lại là một luồng mới
         v = {'id': chen(d, 'ai_viec', {'phien': r['phien'], 'luong': r['luong'], 'ma': r['ma'], 'tt': 'lam', 'tu': r['tu'], **chung}), 'ma': r['ma'], 'tt': 'lam', 'vong': 0, 'duyet': '', 'tin': None}
     truoc, v = v['tt'], v | chung
     if tt in ('het', 'vuong') and (cho := _cho_duyet(d, v | {'phien': r['phien']})):  # đây là lượt duyệt cho việc của người khác
