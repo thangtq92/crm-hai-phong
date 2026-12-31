@@ -64,5 +64,9 @@ with May(8761) as m:
     kt('không trả tên khách', 'KHACHBIMAT' not in json.dumps(r))
     kt('đội lạ, dự án lạ thì từ chối', chu.get(D + '?doi=la')[0] == 400 and chu.get(D + '?da=khong-co')[0] == 404)
     kt('chỉ Chủ hệ thống xem được', [n.get(D)[0] for n in (tn, m.nguoi('hr'), m.nguoi('gd'))] == [403] * 3)
+    kt('cổng ghi đúng thứ đang đếm', [c['don_vi'] for c in r['cong']] == ['chiến dịch chưa bắt đầu', 'việc chờ duyệt'])
+    t = chu.post('/tt/api/du-an/bat', {'ma': 'tiep-thi', 'bat': False})
+    r = chu.get(D)
+    kt('dự án tắt: báo chưa có số, không nói là chưa nạp', t[0] == 200 and r[0] == 200 and not r[1]['co_so'] and r[1]['loi'] and r[1]['thieu'] is None and all(b['chinh'] is None and b['dang'] is None for b in r[1]['buoc']), (t, r))
     from trung_tam import goi_thue
     kt('công ty thuê không có màn này', 'phong-marketing' in goi_thue.CAM_MAN and D in goi_thue.CAM_API)

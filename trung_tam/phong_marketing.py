@@ -2,7 +2,7 @@
 
 Không có bảng riêng. Việc của agent, chiến dịch, bài, video lấy từ dự án (loi/crm/dv_mkt_so.py); khách lấy từ Khách từ landing. Chỉ hiện số đếm, không tên khách.
 Khách tính vào một ngành khi link đăng có utm_campaign bắt đầu bằng nganh-<mã ngành>, mã ở linh_vuc.py. Ví dụ nganh-my_pham."""
-from . import doi_marketing, doi_media, du_an, goi_thue, linh_vuc, nen
+from . import doi_marketing, doi_media, du_an, goi_thue, linh_vuc, nen, phan_luong
 from .nen import Loi, lui_ngay, route, rows
 
 DOI = {'mkt': doi_marketing, 'media': doi_media}
@@ -30,7 +30,9 @@ def chon(ds, ma):
         if not d:
             raise Loi('Không có dự án Dịch vụ này', 404)
         return d, *_hoi(ma)
-    kq = [(d, *_hoi(d['ma'])) for d in ds if d['trang_thai'] == 'chay'] or [(d, None, f"Dự án {d['ten']} đang tắt") for d in ds[:1]]
+    chay = {d['ma']: d for d in ds if d['trang_thai'] == 'chay'}
+    so = phan_luong.hoi(chay, lambda m: du_an.goi(m, 'GET', '/noi-bo/dv/marketing', cho=CHO), CHO, 'Marketing và Media')
+    kq = [(chay[m], None, v) if isinstance(v, str) else (chay[m], v, '') for m, v in so.items()] or [(d, None, f"Dự án {d['ten']} đang tắt") for d in ds[:1]]
     return max(kq, key=lambda r: len((r[1] or {}).get('vai') or ()), default=(None, None, ''))
 
 
@@ -61,7 +63,9 @@ def nghen(ma, doi, so, kh, thieu):
         them(kh['tre'], 'do', f"{kh['tre']} khách để lại tin quá một ngày chưa ai liên hệ", 'Gọi hoặc nhắn ngay, rồi đổi tình trạng', '#khach-web')
     if so:
         hong = sum(v['hong'] for k, v in so['vai'].items() if k.startswith(doi + '-'))
-        them(hong, 'do', f'{hong} lượt của trợ lý bị dừng trong 7 ngày', 'Mở ra xem lý do rồi chạy lại bước đó', o + 'tro-ly-cm?tab=luot')
+        them(hong, 'do', f'{hong} lượt của trợ lý bị dừng trong 7 ngày', 'Mở ra xem lý do rồi chạy lại bước đó', o + 'tro-ly-cm?tab=luot&tt=hong&cua=het')
+        cho = sum(v['cho'] for k, v in so['vai'].items() if k.startswith(doi + '-'))
+        them(cho, 'vang', f'{cho} lượt của trợ lý chờ duyệt', 'Đọc bản chốt rồi duyệt hoặc trả lại kèm góp ý', o + 'tro-ly-cm?tab=duyet')
         them(thieu, 'vang', f'Dự án còn thiếu {thieu} vai của đội', 'Vào Trợ lý chuyên môn, Kho bối cảnh, bấm Nhập gói', o + 'tro-ly-cm?tab=kho')
         them(not so['cong'], 'vang', 'Chưa có AI nào tự chạy', 'Gắn khóa AI ở Cổng AI. Trong lúc chờ, dùng Chép lệnh', o + 'tro-ly-cm?tab=cong')
         if doi == 'media':
@@ -84,13 +88,12 @@ def _chinh(doi, so):
     return {2: (so['cd'][0], 'chiến dịch đang chuẩn bị'), 3: (sum(so['bai'][:3]), 'bài đang soạn'), 4: (so['bai'][3], 'bài chờ duyệt'), 5: (so['bai'][4], 'bài đã lên lịch'), 6: (so['dang7'], 'bài đã đăng 7 ngày qua')}
 
 
-def _cong(doi, so, vai):
-    """{số cổng: đang chờ mấy việc}. Lượt trợ lý chờ duyệt tính vào cổng 2 của đội đó."""
-    luot = sum(v['nay']['cho'] for v in vai if v['nay'])
+def _cong(doi, so):
+    """{số cổng: đang chờ mấy việc ở đúng màn mà cổng đó mở tới}. Lượt trợ lý chờ duyệt nằm ở màn khác nên báo ở chỗ kẹt, không cộng vào đây."""
     if doi == 'media':
         b = so['video']['buoc']
-        return {1: b[2] + so['video']['cho_chi'], 2: b[4] + luot}
-    return {1: so['cd'][0], 2: so['bai'][3] + luot}
+        return {1: b[2] + so['video']['cho_chi'], 2: b[4]}
+    return {1: so['cd'][0], 2: so['bai'][3]}
 
 
 def _buoc(D, so, vai, chinh):
@@ -107,9 +110,9 @@ def tong(ma='', doi='mkt'):
     kh = khach(d['id'] if d else 0)
     o = f"/{d['ma']}/#" if d else ''
     noi = ('phong-media', 'phong-media') if doi == 'media' else ('chien-dich', 'lich-noi-dung')
-    cho = _cong(doi, so, vai) if so else {}
+    cho = _cong(doi, so) if so else {}
     return {'luc': nen.bay_gio(), 'doi': doi, 'du_an': [{k: x[k] for k in ('ma', 'ten')} for x in ds], 'da': d and {k: d[k] for k in ('ma', 'ten')}, 'loi': loi, 'co_so': bool(so), 'vai': vai, 'thieu': thieu if so else None,
-            'buoc': _buoc(D, so, vai, _chinh(doi, so) if so else {}), 'cong': [{'so': n, 'ten': t, 'sau': s, 'mo_ta': m, 'cho': cho.get(n), 'dich': o and o + noi[n - 1]} for n, t, s, m in D.CONG],
+            'buoc': _buoc(D, so, vai, _chinh(doi, so) if so else {}), 'cong': [{'so': n, 'ten': t, 'sau': s, 'mo_ta': m, 'cho': cho.get(n), 'don_vi': 'chiến dịch chưa bắt đầu' if doi == 'mkt' and n == 1 else 'việc chờ duyệt', 'dich': o and o + noi[n - 1]} for n, t, s, m in D.CONG],
             'khach': {k: kh[k] for k in ('tt', 'tong', 'tre')} | {'ngay': KY}, 'kpi': so and so['kpi'],
             'nganh': [{'k': k, 'ten': v[0], 'vi_du': v[1]} | kh['nganh'].get(k, {'khach': 0, 'chot': 0}) for k, v in linh_vuc.DS.items() if k != 'khac'],
             'nghen': nghen(d['ma'], doi, so, kh, thieu) if d else []}

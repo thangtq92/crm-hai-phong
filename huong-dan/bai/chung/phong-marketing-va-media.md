@@ -12,7 +12,7 @@ Làm nội dung mà không có thứ tự thì hay viết trước, nghĩ sau. M
 :::hinh phong-marketing-va-media Màn Marketing và Media
 tab | [[Phòng Marketing]], [[Phòng Media]] | Đổi giữa hai đội.
 buoc | Dải sáu bước | Số việc thật ở từng bước.
-cong | Ô viền vàng | Cổng duyệt. Có việc chờ thì bấm vào để tới đúng màn.
+cong | Ô viền vàng | Cổng duyệt. Có việc chờ thì bấm vào để tới đúng màn. Lượt của trợ lý chờ duyệt thì báo ở [[Đang kẹt ở đâu]].
 doi | Các gương mặt | Bấm một agent để xem việc và giao việc.
 :::
 

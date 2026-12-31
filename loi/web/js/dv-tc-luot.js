@@ -26,7 +26,7 @@
     ten: 'Đang chạy, lịch sử', L,
     async dung(el, q) {
       E = el; if (q.tt != null) L.tt = Tc.TT[q.tt] ? q.tt : '';
-      const het = App.co('xem_het') || Tc.duyet(); if (!het) L.cua = 'toi';
+      const het = App.co('xem_het') || Tc.duyet(); if (!het) L.cua = 'toi'; else if (q.cua === 'het' || q.cua === 'toi') L.cua = q.cua;
       ve(el, html`<div data-ds-luot><div class="loc dv-loc" data-khong-gom><input type="search" name="q" placeholder="Tìm trong lượt đã chạy" aria-label="Tìm" enterkeyhint="search" value="${L.q}">${chon('skill', Tc.d().skill.map(s => [s.ma, s.ten]), L.skill, { rong: 'Mọi skill', nhan: 'Skill' })}${het ? chon('cua', [['toi', 'Của tôi'], ['het', 'Cả dự án']], L.cua, { nhan: 'Của ai' }) : ''}</div><div class="tab tc-tt" role="group" aria-label="Tình trạng">${locTt()}</div><div class="tc-ds" data-ds></div></div><div data-mot hidden></div>`);
       const dat = o2 => { Object.assign(L, { trang: 1 }, o2); $$('[data-tt]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tt === L.tt))); return tai(); };
       on(el, 'input', '.loc [name=q]', tre(i => dat({ q: i.value.trim() }))); on(el, 'change', '.loc select', s => dat({ [s.name]: s.value }));
