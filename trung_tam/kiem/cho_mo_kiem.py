@@ -20,11 +20,12 @@ def kt(ten, ok, them=''):
     print(('  đạt   ' if ok else '  SAI   ') + ten + ('' if ok else f'  {them}'))
 
 
-def dat_may(khai=True, **k):
+def dat_may(khai=True, bat=0, **k):
     du_an._khai.clear()
     du_an._may.clear()
     if khai:
         du_an._khai['mot'] = {'ten': 'Một'}
+    du_an.theo_ma = lambda ma: {'id': 1, 'bat': bat}
     if k:
         m = du_an._may['mot'] = du_an.May('mot')
         m.__dict__.update(k)
@@ -37,6 +38,23 @@ kt('đang mở theo lệnh: đếm riêng', dat_may(muon_chay=True, trang_thai='
 kt('mở theo lệnh mà quá lâu: là hỏng', not dat_may(muon_chay=True, trang_thai='dang_mo', lenh=nay - du_an.CHO_LENH - 1))
 kt('tự chết, đang chờ mở lại hoặc đang tự mở lại: là hỏng', not dat_may(muon_chay=True, trang_thai='loi', lenh=0) and not dat_may(muon_chay=True, trang_thai='dang_mo', lenh=0))
 kt('mất thư mục, hỏng khai báo: là hỏng, kể cả khi chưa mở được lần nào', not dat_may(khai=False) and not dat_may(khai=False, muon_chay=False, trang_thai='tat'))
+kt('đang bật mà chưa có tiến trình nào: là hỏng', not dat_may(bat=1))
+
+
+def lenh_sau(viec):
+    """Dự án nhận lệnh mở từ lâu mà chưa chạy được, rồi làm `viec`. Trả: có bị đếm riêng không."""
+    dat_may(bat=1, muon_chay=True, trang_thai='dang_mo', lenh=nay - du_an.CHO_LENH - 1)
+    cu, du_an._trong_coi = du_an._trong_coi, lambda m: None
+    cu_db, du_an.nen.db = du_an.nen.db, lambda: O(execute=lambda *a: None)
+    try:
+        viec()
+    finally:
+        du_an._trong_coi, du_an.nen.db = cu, cu_db
+    return du_an.nghi_theo_lenh('mot')
+
+
+kt('treo quá hạn mà bấm mở lại nhiều lần: vẫn là hỏng', not lenh_sau(lambda: [du_an.mo_lai('mot') for _ in range(3)]))
+kt('tắt hẳn rồi bật lại: tính hạn mới', lenh_sau(lambda: (du_an.dong('mot'), du_an.mo('mot'))))
 
 
 def goi(loi):

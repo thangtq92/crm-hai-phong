@@ -180,7 +180,7 @@ def _trong_coi(m):
             while m.p.poll() is None and m.muon_chay:
                 try:
                     if _goi(m, 'GET', '/noi-bo/song', cho=5).get('ma') == m.ma:
-                        m.trang_thai, m.loi = 'chay', ''
+                        m.trang_thai, m.loi, m.lenh = 'chay', '', 0
                         m.san_sang.set()
                         break
                 except (Loi, OSError, http.client.HTTPException):
@@ -215,7 +215,7 @@ def _chay(ma):
         if m.luong and m.luong.is_alive():
             m.danh_thuc.set()  # đang chờ giãn cách thì mở luôn
             return m
-        m.muon_chay, m.trang_thai, m.loi, m.lenh = True, 'dang_mo', '', time.monotonic()
+        m.muon_chay, m.trang_thai, m.loi, m.lenh = True, 'dang_mo', '', m.lenh or time.monotonic()  # bấm mở lại khi còn chưa chạy được thì vẫn tính hạn từ lệnh đầu
         m.luong = threading.Thread(target=_trong_coi, args=(m,), daemon=True, name='du-an-' + ma)
         m.luong.start()
         return m
@@ -256,6 +256,7 @@ def dong(ma):
     d = theo_ma(ma)
     nen.db().execute('UPDATE du_an SET bat=0 WHERE id=?', (d['id'],))
     _dung(_lay(ma))
+    _lay(ma).lenh = 0
 
 
 def mo_lai(ma, cho=0):
@@ -403,7 +404,9 @@ def nghi_theo_lenh(ma):
     if ma not in _khai:
         return False
     m = _may.get(ma)
-    return not m or not m.muon_chay or m.trang_thai == 'dang_mo' and 0 < m.lenh > time.monotonic() - CHO_LENH
+    if not m:  # đang bật mà chưa mở được lần nào thì không phải do ai tắt
+        return not theo_ma(ma)['bat']
+    return not m.muon_chay or m.trang_thai == 'dang_mo' and 0 < m.lenh > time.monotonic() - CHO_LENH
 
 
 def goi(ma, method, duong, body=None, cho=10):

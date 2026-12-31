@@ -16,17 +16,18 @@
   "giai_phap": "Sửa chỗ chứng minh được, có bài kiểm dựng lại. Chỗ xem lại thấy đúng thì để nguyên: nhịp chung, đếm việc, đếm chat, giảm giá, danh sách việc, nguồn số, thông tin chung; gọi thử tham số xấu không ra lỗi 500. Chăm lại khách hàng 0,46 giây với 20.000 khách bịa, ảnh chat chậm vì chờ mạng ngoài và không giữ khóa ghi, nút Tổng hợp chờ Google. Cần chủ dự án chép nội dung các lỗi đánh số để làm tiếp.",
   "loai_vd": "gioi_han",
   "ma": "viec/lc-doi-loi-gap",
-  "duyet": [
-   "YC-138",
-   "YC-151"
-  ],
-  "phat_sinh": "Phần qt viết dở bỏ sót dự án mất khai báo, bị đếm như tắt theo lệnh. Đã sửa. Một bài kiểm của phần đó có lúc hụt nhịp, đã viết lại.",
+  "phat_sinh": "Phần qt viết dở bỏ sót dự án mất khai báo, bị đếm như tắt theo lệnh. Đã sửa. Một bài kiểm của phần đó có lúc hụt nhịp, đã viết lại. Người kiểm tìm thêm hai kẽ: dự án treo mà bấm mở lại liên tục thì không bao giờ bị tính là hỏng, và dự án đang bật nhưng không có tiến trình bị coi là tắt theo lệnh. Đã sửa, có phép kiểm. Chưa ghi YC nào là xong vì chưa đọc được Sổ lỗi thật để chứng minh.",
   "bai_hoc": "Bỏ một loại lượt ra khỏi số hỏng thì phải thử đủ các kiểu hỏng thật cạnh nó, và cho thấy số đã bỏ ra trên màn.",
   "agent": [
    {
     "ma": "lap-trinh-may",
     "viec": "hoàn thiện phần dở của qt, xét từng đường trong sáu yêu cầu",
     "ket_qua": "Hai phần đã commit, bảy lỗi đánh số còn chờ nội dung"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập trên máy thử, so số với bản main",
+    "ket_qua": "Không có lỗi chặn; nêu hai kẽ đếm, đã sửa; YC-138, 148 tới 152 chưa đủ bằng chứng để ghi xong"
    }
   ],
   "tien_trinh": [
