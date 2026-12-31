@@ -5,7 +5,7 @@ Màn hỏi `/nhip` vài giây một lần, chỉ nhận về dấu; dấu đổi
 import re
 import time
 
-from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, pl_luong as L, so_yeu_cau as S, yc_duyet as Y
+from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, pl_dinh_bien as B, pl_luong as L, so_yeu_cau as S, yc_duyet as Y
 from .nen import Loi, bay_gio, route, so_nguyen
 
 NGAN = [k for k, *_ in L.NGAN]
@@ -50,6 +50,11 @@ def pham_vi(d, chu):
             teps |= ts
     teps &= set(d['tep'])
     return {'cn': cn, 'tep': len(teps), 'goc': sum(d['tep'][t]['noi'] >= P.NHIEU_NOI for t in teps)} if cn else None
+
+
+def cho_sua(d, chu):
+    """{mã chức năng được nhắc tên}, rỗng là chưa rõ sửa ở đâu."""
+    return {(c['vung'], c['id']) for c in (pham_vi(d, chu) or {'cn': ()})['cn']}
 
 
 def doi(chu, mang, pv=None):
@@ -136,13 +141,15 @@ def giao(u, ids):
     """Chép lệnh, cách phụ khi chưa nối (giao thẳng: yc_giao_doi.py): lệnh của Duyệt việc cộng phần đội đề xuất từng việc. Chỉ việc đã duyệt mới ra lệnh được (yc_duyet.gui tự chặn)."""
     r, d = Y.gui(u, ids), _doc_ma()
     cua = {v['ma']: v for v in LT._mo() if v['noi'] == 'duyet'}
-    dong = []
+    dong, doi_, cho = [], [], []
     for m in (Y.ma(i) for i in ids):
         if v := cua.get(m):
             pv = pham_vi(d, v['chu'])
             t = doi(v['chu'], v['mang'], pv)
+            doi_.append(t['vai'])
+            cho.append(cho_sua(d, v['chu']))
             dong.append(f"- {m}: cỡ {t['ten_co'].lower()}, {', '.join(t['vai'])}." + (f" Chức năng liên quan: {', '.join(c['ten'] for c in pv['cn'])}, {pv['tep']} tệp." if pv else '') + (' Hỏi chủ dự án trước khi đưa lên.' if t['hoi'] else ''))
-    return r | {'chu': r['chu'] + '\n\nLàm theo .claude/commands/doi-ky-thuat.md. Đội máy gợi ý, trưởng dự án đổi được nếu có lý do:\n' + '\n'.join(dong)}
+    return r | {'chu': r['chu'] + '\n\nLàm theo .claude/commands/doi-ky-thuat.md. Đội máy gợi ý, trưởng dự án đổi được nếu có lý do:\n' + '\n'.join(dong) + f"\nQuân số cho cả lượt: {B.cau(B.tinh(B.dem(doi_), B.tach(cho)))}."}
 
 
 def _quyen(x):

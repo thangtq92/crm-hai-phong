@@ -13,6 +13,7 @@ import sys
 import ct_thua
 import ct_vet
 import ra_ma
+import uu_tien
 
 DOC_LAP = {'sw.js', 'vao.js', 'doi-tac.js', 'len-thu.js'}  # trang đứng riêng, tên trong đó không lẫn sang màn khác
 LOP = (('man', 'Màn hình'), ('api', 'Đường API'), ('trong', 'Nghiệp vụ'), ('bang', 'Bảng dữ liệu'))
@@ -236,5 +237,6 @@ def quet(goc):
 
 
 if __name__ == '__main__':
+    uu_tien.nhuong()
     import ct_phan_tich
     print(json.dumps(ct_phan_tich.dung(quet(sys.argv[1:])), ensure_ascii=False))

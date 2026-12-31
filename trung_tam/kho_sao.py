@@ -20,7 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import nen
+from . import nen, uu_tien
 from .noi import nen_tep
 
 API = os.environ.get('HP_GOOGLE_API') or 'https://www.googleapis.com'
@@ -327,5 +327,6 @@ def main(giu_may, giu_drive):
 
 
 if __name__ == '__main__':
+    uu_tien.nhuong()
     os.umask(0o077)
     sys.exit(main(int(sys.argv[1]), int(sys.argv[2])))

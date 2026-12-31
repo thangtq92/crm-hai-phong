@@ -11,7 +11,7 @@ import sys
 import threading
 import time
 
-from . import du_an, nen, pl_chia as C, pl_dau_vao as V, pl_nhom_quet as Q, yc_duyet as Y
+from . import du_an, nen, pl_chia as C, pl_dau_vao as V, pl_nhom_quet as Q, uu_tien, yc_duyet as Y
 from .nen import Loi, route, rows
 
 TRAN = 24_000_000
@@ -50,9 +50,8 @@ def mo_nen(tho):
 
 def dung():
     """Dựng chỉ mục trong tiến trình con, nhường máy cho việc khác."""
-    them = {'creationflags': 0x08004000} if os.name == 'nt' else {'preexec_fn': lambda: os.nice(15)}
     try:
-        with subprocess.Popen([sys.executable, '-X', 'utf8', '-B', Q.__file__], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **them) as p:
+        with subprocess.Popen([sys.executable, '-X', 'utf8', '-B', Q.__file__], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **uu_tien.MO) as p:
             try:
                 du_an.tat_theo(p)
                 tho = p.stdout.read(TRAN + 1)

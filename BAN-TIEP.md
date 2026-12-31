@@ -1,17 +1,16 @@
-# 8.1: Bật màn Kinh doanh của Vinalift và tạo dự án Hải Phong Global ngay trong CRM
+# 8.2: Đội agent theo nhận diện Hải Phong, có hai phó dự án; Msmile hết việc đã xử lý còn nằm lại
 
 Cần hỏi: không
 
 **Cập nhật**
-- Màn Dự án: thẻ Vinalift có nút Xem và bật cho màn Kinh doanh. Bấm vào thấy trước hai vai trò, bốn quyền sẽ thêm, nhập mật khẩu là bật. Chưa gán cho ai, chỉ người giao việc cho đội bấm được. Chủ dự án đồng ý ngày 31/12/2026.
-- Màn Dự án có sẵn bản soạn đủ của dự án Hải Phong Global: 3 giai đoạn, 8 hạng mục. Bấm Xem và tạo, xem lại rồi tạo.
-- Bật rồi thì thẻ dự án có lối vào nhanh Kinh doanh.
+- Đội agent và Văn phòng 5D dùng màu và logo theo bộ nhận diện Hải Phong. Thêm hai phó dự án chia việc với Trưởng dự án. Màn tính quân số từng vị trí theo số việc thật.
+- Sổ yêu cầu: 16 việc cũ đã làm xong được nối đúng mã, không còn nằm ở Đã giao đội.
 
 **Đã sửa lỗi**
-- Khai thêm tính năng cho dự án không còn phải chạy lệnh từ máy Windows. Dự án không mở được thì tự trả thiết lập cũ.
+- Việc hôm nay: gọi xác nhận đơn và bấm Đã xác nhận thì việc cập nhật giao hàng của đơn đó rời danh sách hôm nay, mai hiện lại nếu đơn vẫn chưa giao. Có ở mọi dự án bán hàng.
+- Tiến trình phụ của Trung tâm không còn bị kẹt và giữ cổng mạng.
 
 **Lỗi phát hiện, chưa sửa**
-- Tiến trình phụ của Trung tâm có lúc kẹt và giữ cổng mạng. Đã biết nguyên nhân (preexec_fn khi chạy nhiều luồng), chưa sửa.
 - Đổi khóa ngay trong màn của từng dự án vẫn chưa hỏi mật khẩu, và khóa POS ở đó lưu mà chưa thử. Chờ chủ dự án chọn quản lý dự án có được tự đổi hay không.
 - Địa chỉ máy chủ còn nằm trong vài lệnh chạy ở máy Windows. Chờ tạo tệp cấu hình ở máy đó rồi mới bỏ được.
 - Lịch của đội trên Claude chưa gắn kho mã nên đội mở phiên được mà không đẩy mã lên được. Chủ dự án gắn trong phần sửa lịch.

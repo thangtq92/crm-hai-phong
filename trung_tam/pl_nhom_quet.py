@@ -41,5 +41,7 @@ def nen_lai(cm):
 
 
 if __name__ == '__main__':
+    import uu_tien
+    uu_tien.nhuong()
     import pl_chia
     sys.stdout.buffer.write(nen_lai(pl_chia.lap_chi_muc(doc_ma())))

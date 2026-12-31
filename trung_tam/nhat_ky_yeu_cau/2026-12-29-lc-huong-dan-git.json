@@ -37,7 +37,7 @@
   "luc": "2026-12-29T22:44",
   "kieu": "hoi",
   "nhom": "tu_van",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Giờ cho đội Phòng Lập trình vận hành như thế nào hiệu quả.",
   "ket_qua": "Đề xuất: chọn cỡ đội theo việc, gom việc nhỏ thành một lượt, mỗi lúc một lượt lên Golive, chạy thử bằng nhóm sửa giao diện đang chờ.",
   "loai_vd": "cho",
@@ -50,10 +50,17 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2026-12-31T09:13"
+   },
+   {
+    "ten": "Lên trang chính",
     "luc": ""
    }
   ],
-  "tham_chieu": []
+  "tham_chieu": [],
+  "duyet": [
+   "YC-128"
+  ]
  },
  {
   "phien": "Cloud 29/12",

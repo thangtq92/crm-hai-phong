@@ -11,6 +11,11 @@ import sqlite3
 import subprocess
 import sys
 
+if __package__:
+    from . import uu_tien
+else:  # chạy thẳng tệp này, hoặc ct_quet.py nạp
+    import uu_tien
+
 DAI, NHIEU_DONG, TOI_DA = 300, 1000, 10
 BO = {'kiem', 'de-sau', '__pycache__', 'node_modules', 'du-lieu'}
 # Khóa có dạng riêng của từng hãng, hoặc gán thẳng một chuỗi dài lẫn chữ và số cho tên nghe như khóa
@@ -71,9 +76,8 @@ def ra(goc):
 
 def chay_rieng(goc, tat_theo=None):
     """Đọc mã trong tiến trình con, nhường máy cho việc khác. Hỏng thì None. tat_theo(tiến trình): gắn vào nhóm tắt cùng Trung tâm, để không chạy sót."""
-    them = {'creationflags': 0x08004000} if os.name == 'nt' else {'preexec_fn': lambda: os.nice(15)}  # không mở cửa sổ, ưu tiên thấp
     try:
-        with subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.abspath(__file__), *goc], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **them) as p:
+        with subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.abspath(__file__), *goc], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **uu_tien.MO) as p:
             try:
                 if tat_theo:
                     tat_theo(p)
@@ -140,4 +144,5 @@ def bang(kq, cham):
 
 
 if __name__ == '__main__':
+    uu_tien.nhuong()
     print(json.dumps(ra(sys.argv[1:])))

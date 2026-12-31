@@ -112,6 +112,17 @@ def kiem(t):
     s1.post('don/danh_dau', id=oa, kenh='goi_dien')
     x = mot(oa)
     ok('đổi nguồn không mất thẻ, nợ hàng', x['kenh'] == 'goi_dien' and x['kenh_tay'] == 1 and len(x['the']) == 2 and x['no_hang']['co'] == 1 and x['goi']['lan'] == 2, x)
+    # YC-140: đã gọi xác nhận xong mà việc vẫn nằm ở Việc hôm nay
+    han = lambda o: t.sql("SELECT due FROM tasks WHERE order_id=? AND kind='giao' AND status='cho'", o)[0][0]  # noqa: E731
+    con = lambda o: bool(t.sql("SELECT 1 FROM tasks WHERE order_id=? AND kind='giao' AND status='cho' AND due<=?", o, ng(0)))  # noqa: E731
+    t.sql("UPDATE tasks SET due=? WHERE order_id=? AND kind='giao'", ng(-2), oa)
+    s1.post('don/goi', id=oa, tt='khong_nghe')
+    ok('không nghe máy thì việc vẫn còn ở hôm nay', con(oa) and han(oa) == ng(-2), han(oa))
+    s1.post('don/goi', id=oa, tt='da_xac_nhan')
+    ok('đã xác nhận thì việc rời hôm nay, mai hiện lại nếu chưa giao', not con(oa) and han(oa) == ng(1), han(oa))
+    t.sql("UPDATE tasks SET due=? WHERE order_id=? AND kind='giao'", ng(5), oa)
+    s1.post('don/goi', id=oa, tt='da_xac_nhan')
+    ok('hẹn giao xa hơn thì giữ nguyên', han(oa) == ng(5), han(oa))
     ok('lọc nợ hàng, thẻ, nguồn', ids(no=1) == [oa] and ids(the='gui_lai') == [oa] and ids(the='hoan') == [] and ids(kenh='goi_dien') == [oa] and ids(kenh='goi_dien', goi='chua') == [])
 
     def so_nk():

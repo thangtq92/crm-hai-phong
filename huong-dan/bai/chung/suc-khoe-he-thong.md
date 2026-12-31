@@ -423,9 +423,9 @@ Mỗi bài ghi chuyện gì xảy ra, vì sao, lần sau làm gì. Đọc theo m
 
 Phiên Claude sắp sửa tệp nào thì máy tự đưa ra bài học dính tới tệp đó.
 
-### Đội agent: 10 agent làm việc thế nào
+### Đội agent: 12 agent làm việc thế nào
 
-Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Agent Điều phối và tiết kiệm ngồi ở phòng Trưởng dự án: chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong.
+Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Ban dự án ngồi chung một phòng: Trưởng dự án giữ yêu cầu của bạn, hai phó dự án đỡ việc khi có nhiều luồng (một người lo luồng làm: phân tích, thiết kế, viết mã; một người lo luồng ra: kiểm, bảo mật, đưa lên), Điều phối chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong.
 
 - [[Đang chạy]]: số thật lúc này, lấy từ phần Claude báo về, Duyệt việc và Golive. Chưa có việc nào báo về thì màn mở [[Mô phỏng]].
 - [[Mô phỏng]]: một việc mẫu đi hết năm bước, có cả lúc soát ra lỗi và trả lại đúng người. Đây không phải số thật. Dùng thanh dưới cùng để dừng, tua hoặc đổi tốc độ.
@@ -433,9 +433,11 @@ Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở ph�
 
 Bấm một agent để xem người đó nhận gì, trả gì, thế nào là xong và không được làm gì. Bấm tên phòng hoặc một dòng bên trái để tới đúng bước đó.
 
-Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười một gương mặt, người có viền màu là đang làm. Bấm vào gương mặt để tới chỗ người đó ngồi.
+Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười ba gương mặt, người có viền màu là đang làm. Bấm vào gương mặt để tới chỗ người đó ngồi.
 
-Bên dưới có bốn phần: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], [[Việc vào đội tiếp theo]] và bảng [[Việc của từng agent]]. Khối [[Việc vào đội tiếp theo]] ghi số việc ở từng chặng và tự đổi sau vài giây khi có việc đổi chặng, giờ cập nhật nằm ở góc phải. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
+Khối [[Chia việc theo khối lượng]] cho biết lúc này mỗi vai cần mấy người. Máy tính từ việc đang làm và việc đã duyệt sẵn sàng giao: mỗi người tối đa 3 việc, dồn hơn thì thêm người, không có việc thì nghỉ cho đỡ tốn. Người viết mã cộng lại không quá 3, và chỉ thêm khi các việc không chung chỗ sửa; kiểm thử và bảo mật có việc là luôn có người. Lệnh giao đội dùng đúng con số này.
+
+Bên dưới còn có: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], [[Việc vào đội tiếp theo]] và bảng [[Việc của từng agent]]. Khối [[Việc vào đội tiếp theo]] ghi số việc ở từng chặng và tự đổi sau vài giây khi có việc đổi chặng, giờ cập nhật nằm ở góc phải. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
 
 ### Đầu vào cho đội
 

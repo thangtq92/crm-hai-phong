@@ -3,8 +3,7 @@
    Hai cách xem: "Đang chạy" theo số Claude báo và cổng duyệt thật; "Mô phỏng" theo kịch bản mẫu ở pl-kich-ban.js. */
 (() => {
   const VP = window.VP, PL = window.PL, yen = matchMedia('(prefers-reduced-motion: reduce)').matches, NHANH = 1.35, P2 = Math.PI * 2;
-  const TT = v => (v / 255) ** 2.2, rgb = m => [1, 3, 5].map(i => TT(parseInt(m.slice(i, i + 2), 16)));
-  const mauVai = v => PL.MAU[v.buoc[0] || 'truong'], AO = {}, mac = v => AO[v.ma] ||= { loai: 3, ao: rgb(mauVai(v)).map(x => x * .62), quan: [.012, .02, .04] };
+  const mauVai = v => PL.MAU[v.buoc[0] || 'truong'], mac = v => VP.dongPhuc('pm', !!v.nu, new Date().getMonth() + 1); // đồng phục Hải Phong theo mùa, như Văn phòng
   const phut = p => p < 60 ? `${p} phút` : `${Math.floor(p / 60)} giờ ${p % 60} phút`;
 
   PL.san = (cho, d0, { BUOC_CHU }) => {
