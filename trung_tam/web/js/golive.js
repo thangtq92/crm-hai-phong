@@ -21,7 +21,8 @@ const veGolive = async (el, q) => {
   let loai = '', tim = '', doi; const boDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
   const khop = t => !tim || boDau(t).includes(tim);
   /* Đang lọc theo loại hoặc tìm chữ thì hiện luôn các dòng khớp dưới tên bản, không phải mở từng bản */
-  const dong = b => loai || tim ? GL_NHOM.filter(([k]) => !loai || k === loai).flatMap(([k, , , m]) => rieng(b, k).filter(t => khop(t) || khop(b.so) || khop(b.tom)).map(t => [t, m])) : [];
+  /* Tìm chữ mà không chọn loại thì tìm cả lỗi, lưu ý ghi ở bản cũ */
+  const dong = b => loai || tim ? GL_NHOM.filter(([k]) => !loai || k === loai).flatMap(([k, , , m]) => (!loai && CON.includes(k) ? b[k] : rieng(b, k)).filter(t => khop(t) || khop(b.so) || khop(b.tom)).map(t => [t, m])) : [];
   const bang = trang_ => html`<table><thead><tr><th>Phiên bản</th><th>Lên lúc</th><th>Nội dung chính</th><th>Gồm có</th></tr></thead><tbody>${trang_.map(b => html`<tr><td class="dau-the"><button type="button" class="sl-ten" data-mo="${ds.indexOf(b)}"><b>${b.so}</b></button>${b === nay ? html` <span class="tt tot">Đang chạy</span>` : ''}</td>
     <td class="gl-luc" data-nhan="Lên lúc">${b.luc}</td><td class="gl-tom"><button type="button" class="sl-ten" data-mo="${ds.indexOf(b)}">${b.tom || 'Xem chi tiết'}</button>${dong(b).length ? html`<ul>${dong(b).slice(0, 4).map(([t, m]) => html`<li class="${m}">${t}</li>`)}${dong(b).length > 4 ? html`<li class="mo">Còn ${dong(b).length - 4} mục, bấm để xem</li>` : ''}</ul>` : ''}</td>
     <td class="gl-gom" data-nhan="Gồm có">${GL_NHOM.filter(([k]) => CON.includes(k) ? b[k].length : rieng(b, k).length).map(([k, t, i, m]) => html`<span class="gl-nhan ${m}" title="${CON.includes(k) && b !== nay ? `${t} lúc lên bản này` : t}">${icon(i)}${CON.includes(k) ? b[k].length : rieng(b, k).length}</span>`)}</td></tr>`)}</tbody></table>`;

@@ -1,4 +1,4 @@
-# 9.5: Lịch sử Golive, Cấu trúc mã, Lộ trình đếm mỗi mục một lần; kèm 9.4 tắt hộp điểm danh trên điện thoại, bảng việc agent, 9.3 khách thuê mở lại nhanh, 9.2 đơn giao lỗi báo trưởng nhóm, 9.1 thanh dưới điện thoại, 9.0 siết quyền về Chủ, 8.9 đội agent, 8.8 báo bản mới, 8.7 Tri thức, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa
+# 9.5: Lịch sử Golive, Cấu trúc mã, Lộ trình đếm mỗi mục một lần; kèm 9.4 hộp điểm danh, bảng việc agent, 9.3 khách thuê mở nhanh, 9.2 đơn giao lỗi, 9.1 thanh dưới điện thoại, 9.0 siết quyền về Chủ, 8.9 đội agent, 8.8 báo bản mới, 8.7 Tri thức, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.4: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong
 
@@ -47,7 +47,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 
 **Đã sửa lỗi**
 - Lịch sử Golive cộng lặp: lỗi chưa sửa nay chỉ đếm danh sách của bản đang chạy, cập nhật và lỗi đã sửa đếm một lần ở bản đầu tiên có nó. [màn: suc-khoe; dự án: trung-tam]
-- Lộ trình phần mềm không còn đếm một việc nhiều lần khi bản sau chép lại ghi chú của bản trước. [màn: phong-lap-trinh; dự án: trung-tam]
+- Phần Đã làm ở Phòng phát triển hệ thống không còn đếm một việc nhiều lần khi bản sau chép lại ghi chú của bản trước. [màn: phong-lap-trinh; dự án: trung-tam]
 - Cấu trúc mã tính cả lần báo chậm vào số lỗi chưa sửa, nên lệch với Sức khỏe hệ thống. Nay ghi riêng.
 - Đơn hàng trên điện thoại: nhãn nhà mạng và số điện thoại không còn đè lên Thu COD, tên người dài không làm tràn nhãn lọc. [màn: don; dự án: tat-ca]
 - Duyệt hạng mục dịch vụ khi dữ liệu gửi lên sai kiểu thì báo câu dễ hiểu, không báo lỗi máy chủ.

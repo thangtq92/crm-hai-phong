@@ -44,6 +44,8 @@ with May(8769) as m:
     kt('đường hỏng dùng ở nhiều chức năng: tổng chỉ đếm một lần, đường lạ để riêng', len(dung) > 1 and sum(f['hong'] for f in cn) > da['tong']['hong'] == 20 and da['tong']['duong'] == 2 and da['tong']['ngoai']['hong'] == 3, (len(dung), da['tong']))
     sk = next(f for f in cn if f['id'] == 'suc-khoe')
     kt('lỗi phần mềm tách khỏi báo chậm, lỗi lâu không gặp để riêng', (sk['loi'], sk['bao'], da['tong']['loi'], da['tong']['cu']) == (1, 1, 1, 1) and {9001, 9002} <= set(sk['goc']), (sk, da['tong']))
+    v = {x['k']: ' '.join(x['cho']) for x in xem(chu, 'cn', muc)[1]['viec']}
+    kt('câu giao việc: lỗi và báo chậm nằm ở hai bước khác nhau', 'Lỗi số 9001' in v['cn_loi'] and '9002' not in v['cn_loi'] and 'Mục số 9002' in v['cn_cham'], v)
     sl.execute('DELETE FROM su_co WHERE id>9000')
     s.execute("DELETE FROM duong WHERE duong IN('GET /api/toi','GET /api/khong-man-nao')")
     than = {'loai': 'cn', 'muc': muc, 'hoi': r['hoi'], 'uu': 1}
