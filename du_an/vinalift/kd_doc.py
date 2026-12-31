@@ -2,7 +2,9 @@
 import json
 
 import da.kd_chung as K
+import da.kd_bang_chung as C
 import da.kd_giao as G
+import da.kd_phieu as T
 from crm import dv_abm as A, dv_mkt as M
 from crm.core import Loi, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -58,9 +60,10 @@ def gan(x, ds):
     cuoi = dict(x.db.execute('SELECT abm_id,MAX(ngay) FROM dv_abm_cham WHERE bo=0 AND kh=0 AND abm_id IN(SELECT value FROM json_each(?)) GROUP BY 1', (ma_k,)).fetchall())
     nguoi = dict(x.db.execute('SELECT abm_id,COUNT(*) FROM dv_abm_nguoi WHERE bo=0 AND abm_id IN(SELECT value FROM json_each(?)) GROUP BY 1', (ma_k,)).fetchall())
     bg = {b['ch_id']: b for b in rows(x.db.execute('SELECT ch_id,ban,gui_ngay,hieu_luc FROM vl_bg WHERE tt=3 AND ch_id IN(SELECT value FROM json_each(?)) ORDER BY ban', (ma,)))}
-    tien = x.co('kd_tien')
+    tien, pts = x.co('kd_tien'), T.theo_lo(x.db, ds)
     for h in ds:
         h['canh'], h['cham_cuoi'], h['so_nguoi'] = canh(h, cuoi.get(h['abm_id'], ''), nguoi.get(h['abm_id'], 0), bg.get(h['id'])), cuoi.get(h['abm_id'], ''), nguoi.get(h['abm_id'], 0)
+        h['canh'], h['pts'] = sorted(h['canh'] + T.canh(h, pts[h['id']]), key=lambda c: c['m'] != 'do'), pts[h['id']]
         h['ngoai'], h['dg'] = nuoc_ngoai(h), json.loads(h['dg'])
         h['diem'], h['vnd'], h['sua'] = sum(o['m'] for o in h['dg'].values()), K.quy_doi(h), K.sua_ch(x, h)
         if not tien:
@@ -170,4 +173,5 @@ def viec(x, uid, nay):
             r.append(dict(loai='Duyệt báo giá', m='cam', ten=b['khach'], nd=f"{b['ten']}, bản {b['ban']}", ngay=b['ngay'], ch_id=b['id']))
     for y in rows(db.execute('SELECT y.loai,y.nd,y.han,h.id,k.ten khach FROM vl_yc y JOIN vl_ch h ON h.id=y.ch_id AND h.bo=0 JOIN dv_abm k ON k.id=h.abm_id AND k.bo=0 WHERE y.bo=0 AND y.tt<2 AND y.lam_id=?', (uid,))):
         r.append(dict(loai='Làm ' + K.YC[y['loai']].lower(), m='do' if y['han'] and y['han'] < nay else 'xam', ten=y['khach'], nd=y['nd'][:160], ngay=y['han'], ch_id=y['id'], yc=1))
+    r += C.viec(x)
     return sorted(r, key=lambda v: (['do', 'cam', 'xam'].index(v['m']), v['ngay'] or '9999'))[:30]

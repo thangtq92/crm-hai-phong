@@ -16,7 +16,7 @@ TRA = {'chua_nhu_cau': 'Chưa có nhu cầu thật', 'sai_nguoi': 'Chưa gặp �
 KIEU_MUA = {'truc_tiep': 'Mua trực tiếp', 'canh_tranh': 'Chào giá cạnh tranh', 'thau_rong': 'Đấu thầu rộng rãi', 'thau_han_che': 'Đấu thầu hạn chế', 'tong_thau': 'Qua tổng thầu', 'chi_dinh': 'Chỉ định'}
 LY_DO = {'gia': 'Giá', 'ky_thuat': 'Giải pháp kỹ thuật', 'tien_do': 'Thời gian giao', 'chung_chi': 'Chứng chỉ, hồ sơ', 'quan_he': 'Quan hệ, lòng tin', 'dich_vu': 'Bảo hành, dịch vụ', 'du_an_dung': 'Dự án dừng', 'khac': 'Khác'}
 INCOTERMS = ['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP']  # bản 2020
-TIEN_TE = ['VND', 'USD', 'EUR', 'JPY', 'CNY', 'KRW', 'SGD', 'THB', 'AUD', 'GBP', 'INR', 'AED', 'SAR']
+TIEN_TE = ['VND', 'USD', 'EUR', 'JPY', 'CNY', 'KRW', 'SGD', 'THB', 'AUD', 'CAD', 'GBP', 'INR', 'AED', 'SAR']
 BG = ['Nháp', 'Chờ duyệt', 'Đã duyệt', 'Đã gửi khách', 'Trả lại']
 YC = {'datasheet': 'Bảng thông số', 'case': 'Dự án đã làm', 'catalogue': 'Catalogue, hồ sơ năng lực', 'video': 'Video, hình ảnh', 'dich': 'Bản dịch', 'so_sanh': 'Bảng so sánh', 'khac': 'Khác'}
 # Tám câu phải trả lời được trước khi tin là sẽ thắng. Mức 0 chưa rõ, 1 mới nghe nói, 2 có bằng chứng
@@ -29,7 +29,7 @@ NUOC = {'VN': ('Việt Nam', 'Asia/Ho_Chi_Minh', 'VND', 'Tiếng Việt', [0, 6]
         'MY': ('Malaysia', 'Asia/Kuala_Lumpur', 'USD', 'Tiếng Anh, tiếng Mã Lai', [0, 6]), 'ID': ('Indonesia', 'Asia/Jakarta', 'USD', 'Tiếng Indonesia, tiếng Anh', [0, 6]), 'PH': ('Philippines', 'Asia/Manila', 'USD', 'Tiếng Anh', [0, 6]),
         'IN': ('Ấn Độ', 'Asia/Kolkata', 'INR', 'Tiếng Anh', [0]), 'AE': ('Các tiểu vương quốc Ả Rập', 'Asia/Dubai', 'AED', 'Tiếng Anh, tiếng Ả Rập', [0, 6]), 'SA': ('Ả Rập Xê Út', 'Asia/Riyadh', 'SAR', 'Tiếng Anh, tiếng Ả Rập', [5, 6]),
         'QA': ('Qatar', 'Asia/Qatar', 'USD', 'Tiếng Anh, tiếng Ả Rập', [5, 6]), 'AU': ('Úc', 'Australia/Sydney', 'AUD', 'Tiếng Anh', [0, 6]), 'DE': ('Đức', 'Europe/Berlin', 'EUR', 'Tiếng Đức, tiếng Anh', [0, 6]),
-        'GB': ('Anh', 'Europe/London', 'GBP', 'Tiếng Anh', [0, 6]), 'US': ('Mỹ', 'America/New_York', 'USD', 'Tiếng Anh', [0, 6]), 'BR': ('Brazil', 'America/Sao_Paulo', 'USD', 'Tiếng Bồ Đào Nha', [0, 6])}
+        'GB': ('Anh', 'Europe/London', 'GBP', 'Tiếng Anh', [0, 6]), 'US': ('Mỹ', 'America/New_York', 'USD', 'Tiếng Anh', [0, 6]), 'CA': ('Canada', 'America/Toronto', 'CAD', 'Tiếng Anh, tiếng Pháp', [0, 6]), 'KH': ('Campuchia', 'Asia/Phnom_Penh', 'USD', 'Tiếng Khmer, tiếng Anh', [0, 6]), 'LA': ('Lào', 'Asia/Vientiane', 'USD', 'Tiếng Lào, tiếng Anh', [0, 6]), 'BR': ('Brazil', 'America/Sao_Paulo', 'USD', 'Tiếng Bồ Đào Nha', [0, 6])}
 NGAY_NHAN, DUNG_LAU, IM_LANG = 2, 30, 14  # ngày làm việc kinh doanh phải trả lời phiếu bàn giao; số ngày đứng một bước, không chạm khách thì nhắc
 
 
