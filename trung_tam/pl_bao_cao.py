@@ -6,14 +6,9 @@ import statistics
 from . import doi_lap_trinh, kinh_nghiem as K, pl_github as G, so_yeu_cau as S
 from .nen import bay_gio, chuoi, lui_ngay, route
 from .pl_dau_vao import _quyen
+from .pl_hang import _co
 
 MO = ('dang', 'cho_ban', 'vuong')
-RONG = ('', 'không có', 'khong co', 'chưa có')
-
-
-def _co(v):
-    """Câu có nội dung thật, không phải "Không có"."""
-    return str(v or '').strip().rstrip('.').lower() not in RONG
 
 
 def _phut(ds):

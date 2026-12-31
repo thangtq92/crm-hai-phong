@@ -4,7 +4,6 @@ Tính hết từ trường agent của Sổ yêu cầu, không ai chấm tay và
 Điểm: việc đã lên bản 10, làm xong chờ lên bản 5, có ghi bài học thêm 3. Mỗi agent một lần cho mỗi việc."""
 from . import so_yeu_cau as S
 from .nen import lui_ngay
-from .pl_bao_cao import _co
 
 DIEM = {'xong': 10, 'cho_len': 5}
 BAI = 3
@@ -17,6 +16,12 @@ HUY = (  # (mã, tên, điều kiện, cần bao nhiêu)
     ('chia_se', 'Chia sẻ', '5 việc có ghi bài học', 5),
     ('tram_tran', 'Trăm trận', 'Làm xong 100 việc', 100))
 GAN = 5
+RONG = ('', 'không có', 'khong co', 'chưa có')
+
+
+def _co(v):
+    """Câu có nội dung thật, không phải "Không có"."""
+    return str(v or '').strip().rstrip('.').lower() not in RONG
 
 
 def cap(diem):
