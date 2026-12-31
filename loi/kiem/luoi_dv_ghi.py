@@ -22,6 +22,8 @@ def kiem(t):
     _hop_dong(t, moi, ko)
     _rui_ro(t, moi, ko)
     _sau_hop(t, moi, ko)
+    for viec in ([], {}, ['duyet'], None, 1, 'la'):  # danh sách, cụm từng làm máy chủ báo lỗi 500 (TypeError)
+        ko(f'bước duyệt gửi sai kiểu {viec!r} thì báo lỗi dễ hiểu, không hỏng máy chủ', ql.post('dv/hm/buoc', id=1, viec=viec), 400)
     ok('chưa đăng nhập thì mọi đường đều chặn', all(la.post('dv/' + p, id=1, nd='x', tt=1, viec=[])[0] == 401 for p in ('abm/loi', 'cd/loi', 'ag/loi', 'sx/loi', 'bai/bo', 'dk/bo', 'dot/bo', 'rr/tt', 'hop/viec')))
 
 

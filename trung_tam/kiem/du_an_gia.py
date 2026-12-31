@@ -138,6 +138,16 @@ class H(BaseHTTPRequestHandler):
         if p == '/api/cham':
             time.sleep(float(q['s']))
             return self.json({})
+        if p == '/api/hong':
+            return self.json({'loi': 'hỏng thật'}, 500)
+        if p == '/api/dut':  # hứa 100 byte, gửi 5 byte rồi đóng
+            self.send_response(200)
+            self.send_header('Content-Length', '100')
+            self.end_headers()
+            self.wfile.write(b'12345')
+            self.wfile.flush()
+            self.close_connection = True
+            return None
         if p == '/api/chet':
             os._exit(1)
         self.json({'loi': 'Không có'}, 404)

@@ -15,7 +15,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, bat_thuong, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, bat_thuong, cho_mo, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 from .noi import don_may, rut, san
@@ -93,7 +93,7 @@ class H(BaseHTTPRequestHandler):
     def phuc_vu(self, method):
         """Đo từ lúc nhận đủ yêu cầu tới lúc bắt đầu trả lời, để mạng của người dùng chậm không bị tính cho máy chủ."""
         self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi, self.so_byte, self.sau = time.perf_counter(), 0, 0, None, None, 0, []
-        self.ly_do, self.ngoai = '', False
+        self.ly_do, self.ngoai, self.nghi = '', False, ''
         try:
             self.xu_ly(method)
         finally:
@@ -102,7 +102,9 @@ class H(BaseHTTPRequestHandler):
                     cua_vao.sau(self, method)
             finally:
                 nen.nha()  # trình duyệt giữ đường nối thêm 30 giây; kết nối dữ liệu thì trả ngay cho luồng khác
-            if self.ma_tra and not (self.sach in KHONG_DO and self.ma_tra == 200):
+            if self.nghi:
+                cho_mo.dem(self.nghi)
+            elif self.ma_tra and not (self.sach in KHONG_DO and self.ma_tra == 200):
                 ms = (self.xong - self.dau) * 1000
                 nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
                 suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte, self.ly_do)
@@ -483,6 +485,7 @@ class H(BaseHTTPRequestHandler):
             raise
         m = du_an.dang_chay(ma)
         if not m:
+            self.nghi = ma if du_an.nghi_theo_lenh(ma) else ''  # đếm riêng, không tính là hỏng
             return self.dang_tat(ma, la_trang)
         duong, mk = tho[len(ma) + 1:] + ('?' + q if q else ''), False
         if method == 'POST' and sau in tc_tu_xa.DOI_KHOA:

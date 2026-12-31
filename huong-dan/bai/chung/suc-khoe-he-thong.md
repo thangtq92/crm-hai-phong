@@ -207,6 +207,7 @@ Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu �
 Khối [[Cải tiến mỗi ngày]] nằm trong [[Chi tiết kỹ thuật]], chỉ Chủ hệ thống thấy. CRM lấy số đo của hôm qua, so với bảy ngày trước đó rồi chọn tối đa năm chỗ:
 
 - Màu đỏ: chỗ có lượt hỏng, sửa trước.
+- Lượt mở đúng lúc dự án mở lại hoặc bị tắt theo lệnh không tính là hỏng. Số lượt đó ghi cạnh dòng [[Lượt mở bị hỏng]] ở nhóm [[Tốc độ]]. Dự án tự chết hay trả lời quá lâu thì vẫn tính là hỏng.
 - Màu vàng: chỗ chậm hẳn so với tuần trước.
 - Màu xanh: chỗ đang ổn nhưng nhiều người chờ nhất, làm nhanh thì lợi nhất.
 
