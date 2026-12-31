@@ -9,11 +9,11 @@ tiep: doi-chieu-pos, ton-kho-dut-hang, don-dang-o-dau
 ---
 Nhập đơn ở hai nơi vừa tốn công vừa dễ sai. Nối một lần, đơn, tình trạng giao, sản phẩm và tồn kho tự về CRM.
 
-Màn Kết nối dành cho người quản lý dữ liệu. Làm lần đầu nên có người đang dùng POS Cake ngồi cạnh để so số.
+Màn Kết nối dành cho người quản lý dữ liệu. Riêng khóa thì chỉ Chủ hệ thống dán, đổi, xóa được. Làm lần đầu nên có người đang dùng POS Cake ngồi cạnh để so số.
 
 :::luong
 Tạo khóa | Làm ở POS Cake
-Dán khóa | Tự tay dán vào CRM
+Dán khóa | Chủ hệ thống tự tay dán vào CRM
 Xem trước | So vài đơn, CRM chưa ghi gì
 Bật | Đơn bắt đầu tự về
 :::
@@ -22,7 +22,7 @@ Bật | Đơn bắt đầu tự về
 
 :::hinh kho-ket-noi Màn Kết nối khi chưa có khóa
 buoc | Cách tạo khóa | Làm đúng thứ tự này ở POS Cake. Chỉ cần lấy đơn về thì chọn khóa chỉ đọc.
-khoa | Khóa API | Người giữ khóa tự dán vào ô này.
+khoa | Khóa API | Chủ hệ thống tự dán vào ô này, người khác không thấy ô.
 luu | [[Lưu khóa]] | Lưu xong CRM chỉ hiện 4 ký tự cuối của khóa.
 hd | [[Hướng dẫn]] | Mở ra các bước và cách xử lý lỗi thường gặp.
 :::
@@ -67,7 +67,7 @@ Cần số mới ngay thì bấm [[Lấy ngay]].
 | Khóa sai nhiều lần, bị khóa tạm | Chờ 5 phút rồi dán lại khóa đúng |
 | Đơn không về | Xem lần lấy gần nhất và lời báo lỗi, rồi bấm Lấy ngay |
 | Thiếu vài đơn mấy ngày trước | Bấm nút ba chấm, chọn [[Đối chiếu lại 7 ngày]] |
-| Nghi lộ khóa | Xóa khóa đó ở POS Cake, tạo khóa mới, rồi chọn [[Đổi khóa]] |
+| Nghi lộ khóa | Xóa khóa đó ở POS Cake, tạo khóa mới, rồi nhờ Chủ hệ thống chọn [[Đổi khóa]] |
 
 Chọn [[Tắt kết nối]] thì đơn mới thôi về.
 
