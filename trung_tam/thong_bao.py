@@ -393,7 +393,7 @@ def _don():
 
 
 def _vong():
-    from . import bao_cao_sang, cho_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nv
+    from . import bao_cao_sang, cho_khach, chuyen_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nv
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
@@ -402,6 +402,7 @@ def _vong():
         if lan % 10 == 4:
             _thu(_soi_he_thong)
             _thu(yc_nv.bao_xong)
+            _thu(chuyen_khach.tu_chuyen)  # dự án vừa bật lại thì khách landing đang chờ được chuyển tiếp
             threading.Thread(target=mt_so.nen_chay, daemon=True, name='muc-tieu').start()  # hỏi dự án có thể lâu, không giữ vòng chuông
         if ngay != nen.hom_nay() and (dt.datetime.now().hour >= 8 or NHIP < 10):
             ngay = nen.hom_nay()

@@ -19,7 +19,7 @@
   "loai_vd": "",
   "van_de": "Danh sách thừa trên màn báo oan: 3 đường API đang dùng ở màn Đối chiếu POS và Phân tích ads, 7 tệp Kinh doanh của Vinalift, tệp soi mã ban đêm. Xóa theo danh sách là hỏng màn. Bộ quét còn bỏ sót 4 tệp có tên bắt đầu bằng kiem_ nên phần soi bảo mật chưa từng đọc chúng. Lúc dọn, tôi từng gỡ nhầm hai hàm nền điểm danh, Trung tâm không mở được; bộ kiểm bắt được trước khi đẩy.",
   "giai_phap": "Lần từng đường gọi trước khi bỏ. Sửa bộ quét để hết báo oan và đọc đủ tệp. Chỗ cố ý giữ ghi vào trung_tam/ct_giu.json kèm lý do. Khôi phục hai hàm điểm danh vì NHAN-SU.md ghi để dành cho KPI. Giữ đường xem danh sách sự cố vì bốn nhóm kiểm dựa vào nó.",
-  "phat_sinh": "Đợt 5 (YC-120) nên làm 16 chỗ này trước: toan_canh.py (4), gom.py (2), pancake.py lúc nạp sản phẩm và dấu đổi (2), ads_that.py (2), api_chia_khach.py, cuu_don.py, api_nap_khach.py, mkt_quang_cao.py, su_dung.py, suc_khoe.py (mỗi tệp 1). Chưa đo giờ từng chỗ nên chưa nói được chỗ nào chậm nhất.",
+  "phat_sinh": "Đợt 5 (YC-120) nên làm 16 chỗ này trước: toan_canh.py (4), gom.py (2), pancake.py lúc nạp sản phẩm và dấu đổi (2), ads_that.py (2), api_chia_khach.py, cuu_don.py, api_nap_khach.py, mkt_quang_cao.py, su_dung.py, suc_khoe.py (mỗi tệp 1). Chưa đo giờ từng chỗ nên chưa nói được chỗ nào chậm nhất. Lúc GitHub kiểm xong thì bản 8.3 đã vào main trước, nên ghép lại thành 8.4 và kiểm thêm một vòng.",
   "bai_hoc": "Danh sách mã thừa chỉ là gợi ý. Bỏ hàm xong phải soát cả lệnh nạp chéo giữa các tệp và mở thử máy chủ, vì kiểm cú pháp từng tệp không thấy.",
   "agent": [],
   "tien_trinh": [
