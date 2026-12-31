@@ -1,29 +1,33 @@
-# 8.7: Tab Tri thức hỏi AI ở Sức khỏe hệ thống; kèm 8.6 ghim menu, thông báo theo dự án, 8.5 Vinalift và 8.4 khóa kết nối
+# 8.8: Bản lên thì báo người dùng phần vừa đổi và người gửi yêu cầu, tắt phóng trang trên điện thoại; kèm 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
 
 Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
 
 **Cập nhật**
+- Bản mới lên thì mỗi người nhận nhiều nhất một tin, chỉ khi có màn mình dùng vừa đổi. Tắt được ở Cách nhận. [màn: thong-bao; dự án: trung-tam]
+- Yêu cầu của bạn làm xong thì chuông báo đã sửa gì, ở bản nào, có nút mở thẳng màn và nút Còn lỗi để báo lại. [màn: yeu-cau; dự án: trung-tam]
+- Trên điện thoại, chụm hai ngón hoặc chạm đúp không còn phóng cả trang. Xem ảnh thì phóng ngay trong khung ảnh. [màn: trang-toi; dự án: trung-tam]
+- Người viết bản khai màn, dự án ở cuối mỗi dòng ghi chú. Dòng chưa khai chỉ cấp quản lý nhận.
 - Sức khỏe hệ thống chia hai tab: Số đo giữ nguyên như cũ, Tri thức hỏi AI là phần mới. Chỉ người xem được Sổ yêu cầu mới thấy tab mới, máy chủ kiểm lại.
-- Bản đồ tri thức: câu đã hỏi AI xếp theo 8 chủ đề, gộp câu trùng ý, có ô tìm, lọc tháng, bấm là mở đúng dòng trong Sổ.
+- Bản đồ tri thức: câu đã hỏi AI xếp theo 8 chủ đề, gộp câu trùng ý, có ô tìm, lọc tháng, bấm là mở đúng dòng trong Sổ. [màn: suc-khoe; dự án: trung-tam]
 - Ra lệnh tốt hơn: so lệnh xong ngay với lệnh bị hiểu sai, ví dụ thật, 7 mẫu câu có nút chép. Hiểu mã và AI: 10 bài ngắn.
 - Đề xuất làm tiếp: 9 tính năng, báo cáo kèm căn cứ. Nút Đưa vào Sổ yêu cầu chỉ đưa vào ngăn Chờ duyệt.
 - Lên xong, người giao việc cho AI nhận một tin chuông có nút mở thẳng tab.
-- Ghim menu: mỗi người ghim nhiều nhất 6 màn hay dùng lên đầu menu, xếp được thứ tự. Mỗi dự án một danh sách riêng, Trung tâm cũng có. Trên điện thoại các màn ghim nằm ở thanh dưới.
+- Ghim menu: mỗi người ghim nhiều nhất 6 màn hay dùng lên đầu menu, xếp được thứ tự. Mỗi dự án một danh sách riêng, Trung tâm cũng có. Trên điện thoại các màn ghim nằm ở thanh dưới. [màn: trang-toi; dự án: trung-tam]
 - Ghim sẵn theo vai trò: quản lý dự án đặt cho từng vai ở dự án mình, Chủ hệ thống đặt ở Trung tâm. Ai đã tự ghim thì giữ của mình. Ghim không mở thêm quyền.
-- Thông báo, Cách nhận: tắt bật từng loại riêng ở từng dự án. Tab Đã nhận lọc được theo dự án.
+- Thông báo, Cách nhận: tắt bật từng loại riêng ở từng dự án. Tab Đã nhận lọc được theo dự án. [màn: thong-bao; dự án: trung-tam]
 - Luật thông báo của dự án: Chủ hoặc quản lý đúng dự án đổi mức, bật tắt từng loại. Không vượt được luật bắt buộc của công ty.
-- Vinalift, màn Kinh doanh: mỗi cơ hội có Phiếu thông số kỹ thuật theo loại thiết bị. Máy đếm mục còn thiếu, nhắc từ bước Giải pháp kỹ thuật, báo đỏ khi đã báo giá. Có nút chép câu cần hỏi khách bằng tiếng Việt hoặc tiếng Anh.
-- Vinalift: tab Bằng chứng giữ chứng chỉ, dự án đã làm, biên bản thử. Trưởng phòng kinh doanh cho dùng, đủ chứng từ mới công khai được. Sắp hết hạn thì nhắc người giữ.
-- Vinalift: tab Phân tích có bảng khách nào đã vào danh sách nhà cung cấp (AVL), theo hạng. Thêm Canada, Campuchia, Lào và tiền CAD.
+- Vinalift, màn Kinh doanh: mỗi cơ hội có Phiếu thông số kỹ thuật theo loại thiết bị. Máy đếm mục còn thiếu, nhắc từ bước Giải pháp kỹ thuật, báo đỏ khi đã báo giá. Có nút chép câu cần hỏi khách bằng tiếng Việt hoặc tiếng Anh. [màn: kinh-doanh; dự án: vinalift]
+- Vinalift: tab Bằng chứng giữ chứng chỉ, dự án đã làm, biên bản thử. Trưởng phòng kinh doanh cho dùng, đủ chứng từ mới công khai được. Sắp hết hạn thì nhắc người giữ. [màn: kinh-doanh; dự án: vinalift]
+- Vinalift: tab Phân tích có bảng khách nào đã vào danh sách nhà cung cấp (AVL), theo hạng. Thêm Canada, Campuchia, Lào và tiền CAD. [màn: kinh-doanh; dự án: vinalift]
 - Khóa POS Cake, Facebook, Page Pancake, Claude, ChatGPT, Gemini và khóa phiên Claude Code: trong dự án chỉ Chủ hệ thống thấy ô dán, nút đổi, nút bỏ. Máy chủ cũng chặn, không chỉ ẩn nút. Quản lý dự án vẫn bật, tắt, chọn cửa hàng, chọn tài khoản quảng cáo, đặt mức tiền AI như cũ.
-- Khách từ landing: nút Chuyển sang dự án đưa khách sang màn Khách hàng của dự án bán hàng gắn ở nơi nhận. Số đã có thì ghi thêm vào hồ sơ cũ, không tạo khách trùng. Chuyển rồi có nút mở khách ở dự án.
+- Khách từ landing: nút Chuyển sang dự án đưa khách sang màn Khách hàng của dự án bán hàng gắn ở nơi nhận. Số đã có thì ghi thêm vào hồ sơ cũ, không tạo khách trùng. Chuyển rồi có nút mở khách ở dự án. [màn: khach-web; dự án: trung-tam]
 - Nơi nhận có công tắc Tự chuyển khách mới, mặc định tắt.
 
 **Đã sửa lỗi**
 - Người đã rời dự án vẫn đọc được tin cũ của dự án đó trên chuông.
 - Dự án dịch vụ: người vừa làm vừa có quyền duyệt rút tên mình ra lúc đang chờ duyệt rồi tự duyệt. Bài viết ở Lịch nội dung cũng vậy.
-- Màn Cuộc họp chỉ hiện với người xem cả dự án, dù người có quyền Cuộc họp mới là người được dùng.
-- Khách landing không còn phải nhập lại bằng tay ở dự án.
+- Màn Cuộc họp chỉ hiện với người xem cả dự án, dù người có quyền Cuộc họp mới là người được dùng. [màn: cuoc-hop; dự án: tat-ca]
+- Khách landing không còn phải nhập lại bằng tay ở dự án. [màn: khach-web; dự án: trung-tam]
 
 **Lỗi phát hiện, chưa sửa**
 - Rà quyền, chờ chủ dự án quyết: quản lý dự án tự cấp được quyền quản lý và xuất khách cho người khác; khóa người ở dự án và ở Trung tâm chưa đi cùng nhau.
@@ -39,6 +43,8 @@ Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt
 - Sau khi xử lý hàng loạt, câu báo không nhắc lại các đơn đã bỏ qua ở bước xem trước.
 
 **Nguy cơ còn lại**
+- Tắt phóng trang mới thử trên máy giả lập điện thoại. Cần thử trên iPhone thật: chụm ở một màn, trên bản đồ giao hàng, trên ảnh trong giao việc.
+- Báo bản mới dựa vào phần khai của người viết bản. Khai thiếu màn thì người dùng màn đó không được báo.
 - Tri thức hỏi AI xếp chủ đề bằng từ khóa nên có thể nhầm vài câu. Mới có 22 việc bị hiểu sai nên chưa kết luận được câu lệnh thường thiếu gì.
 - Tên khách trong câu đã hỏi được che theo cách gọi khách, anh, chị. Tên đứng một mình thì máy chưa nhận ra.
 - Khóa từng Page và khóa phiên Claude Code chỉ đổi được trong dự án, nên Chủ hệ thống phải là thành viên có vai quản lý của dự án đó.

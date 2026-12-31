@@ -71,6 +71,8 @@ Dưới cùng màn hình là các màn hay dùng, [[Chat]], nút dấu cộng v�
 
 Tên của bạn nằm yên ở cuối menu, bấm vào để đổi mật khẩu, tải lại hoặc đăng xuất. Đóng menu bằng nút cạnh tên, vuốt sang trái hoặc chạm ra ngoài. Đang cuộn dài thì chạm lại thẻ đang mở ở thanh dưới để về đầu trang.
 
+Màn hình CRM trên điện thoại không phóng to thu nhỏ cả trang nữa, nên không bị lệch khi lỡ chạm hai ngón. Cần xem kỹ ảnh thì mở ảnh lên, chụm hai ngón hoặc chạm đúp vào ảnh.
+
 ## Chọn trong bộ lọc
 
 Mỗi lựa chọn có hình đi kèm: ảnh nhân viên, huy hiệu kênh và hãng vận chuyển, biểu tượng trạng thái. Bấm vào ô để mở danh sách. Danh sách dài thì có ô [[Tìm nhanh]] ở trên cùng, gõ vài chữ không dấu cũng ra.
