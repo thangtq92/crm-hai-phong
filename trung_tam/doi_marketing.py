@@ -1,0 +1,35 @@
+"""Đội Marketing: Trưởng Marketing và 10 agent, sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Marketing hiện ra (phong_marketing.py).
+Cách làm chi tiết của từng vai là skill cùng mã ở Trợ lý chuyên môn của dự án, nạp bằng Nhập gói. Kho mã công khai nên không để hướng dẫn, bối cảnh của công ty ở đây."""
+
+BUOC = (  # (số bước, tên, xong bước này thì có gì)
+    (1, 'Nghiên cứu', 'Biết khách là ai, đau ở đâu, đối thủ nói gì, có nguồn'),
+    (2, 'Chiến lược', 'Phiếu chiến dịch và lịch tháng'),
+    (3, 'Sản xuất', 'Bài, trang, ảnh, video đủ bản để soát'),
+    (4, 'Soát chéo', 'Không còn lỗi nặng về số liệu, giọng, bảo mật'),
+    (5, 'Đăng và đón khách', 'Bài đã đăng, khách để lại tin được trả lời'),
+    (6, 'Đo và rút kinh nghiệm', 'Báo cáo tuần và điều phải đổi ở vòng sau'))
+CONG = (  # (số cổng, tên, đứng sau bước nào, duyệt cái gì)
+    (1, 'Duyệt kế hoạch', 2, 'Chủ doanh nghiệp duyệt chiến dịch trước khi sản xuất'),
+    (2, 'Duyệt bài', 4, 'Người phụ trách duyệt từng bài. Giá, quảng cáo, tên khách phải do chủ doanh nghiệp duyệt'))
+
+
+def vai(tien, ma, so, ten, ngan, buoc, viec, nhan, tra, khong):
+    return {'ma': tien + ma, 'so': so, 'ten': ten, 'ngan': ngan, 'buoc': buoc, 'viec': viec, 'nhan': nhan, 'tra': tra, 'khong': khong}
+
+
+def _v(*a):
+    return vai('mkt-', *a)
+
+
+VAI = (
+    _v('truong', 0, 'Trưởng Marketing', 'Trưởng Marketing', [], 'Chia việc cho đội, giữ đúng thông điệp và hạn, gom báo cáo', 'Mục tiêu của chủ doanh nghiệp', 'Bảng chia việc, báo cáo tuần', 'Không duyệt thay người'),
+    _v('nghien-cuu', 1, 'Nghiên cứu thị trường', 'Nghiên cứu', [1], 'Tìm hiểu từng ngành: khách, nỗi đau, đối thủ, câu khách hay hỏi', 'Tên ngành, câu hỏi cần trả lời', 'Hồ sơ ngành có nguồn', 'Không dùng dữ liệu của khách khác'),
+    _v('chien-luoc', 2, 'Chiến lược và chiến dịch', 'Chiến lược', [2], 'Chọn ngành, thông điệp, kênh, chỉ số và dấu hiệu dừng', 'Hồ sơ ngành, mục tiêu tháng', 'Phiếu chiến dịch, lịch tháng', 'Không tự đặt giá, không đổi định vị'),
+    _v('bien-tap', 3, 'Biên tập nội dung', 'Biên tập', [3], 'Viết bài Fanpage và chuyển thành bản cho từng kênh', 'Phiếu chiến dịch, ý của bài', 'Bài hoàn chỉnh cho từng kênh', 'Không đưa số không có nguồn'),
+    _v('website', 4, 'Website và SEO', 'Website, SEO', [3, 5], 'Viết trang giải pháp theo ngành, bài web, mô tả tìm kiếm', 'Hồ sơ ngành, từ khóa', 'Nội dung trang, tiêu đề, câu hỏi thường gặp', 'Không tự xuất bản'),
+    _v('thiet-ke', 5, 'Thiết kế', 'Thiết kế', [3], 'Dàn tài liệu bán hàng, bài ảnh, bìa đúng nhận diện, đặt ảnh ở Phòng Media', 'Bài đã viết, cỡ ảnh của kênh', 'Bố cục, chữ trên ảnh, đề bài ảnh', 'Không làm ngoài bộ nhận diện'),
+    _v('video', 6, 'Đề bài video', 'Đề bài video', [3], 'Đổi mục tiêu chiến dịch thành đề bài video, giao Phòng Media làm', 'Phiếu chiến dịch, nỗi đau của ngành', 'Đề bài video đủ khách, thông điệp, bằng chứng, hạn', 'Không giả người thật khi chưa được phép'),
+    _v('kiem-duyet', 7, 'Kiểm duyệt', 'Kiểm duyệt', [4], 'Bắt lỗi số liệu, lời hứa quá, giọng lệch, lộ thông tin', 'Bài chờ soát', 'Danh sách lỗi nặng, lỗi nhẹ', 'Không sửa bài rồi tự cho đạt'),
+    _v('cham-khach', 8, 'Chăm khách tiềm năng', 'Chăm khách', [5], 'Chấm khách để lại tin và soạn sẵn câu trả lời', 'Nhu cầu của khách, đã bỏ tên và số', 'Điểm, câu hỏi tiếp, tin soạn sẵn', 'Không tự gửi, không hứa giá'),
+    _v('quang-cao', 9, 'Quảng cáo', 'Quảng cáo', [5], 'Lên kế hoạch quảng cáo thử, đọc số, báo chỗ lỗ', 'Trang đích, ngân sách đã duyệt', 'Kế hoạch thử, đề xuất dừng hoặc giữ', 'Không tự bật chiến dịch, không tăng tiền'),
+    _v('do-luong', 10, 'Đo lường', 'Đo lường', [6], 'So số tuần với mục tiêu, chỉ ra điều phải đổi', 'Số của từng kênh, số khách để lại tin', 'Báo cáo tuần, ba việc đổi ở vòng sau', 'Không đoán số còn thiếu'))

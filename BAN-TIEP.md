@@ -1,8 +1,11 @@
-# 9.6: Đồng bộ đơn với POS Cake: chặn sai tiền khi hai bên cùng sửa, báo xác nhận hai chiều; kèm 9.5 đếm số mỗi mục một lần, 9.4 hộp điểm danh, bảng agent, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
+# 9.7: Màn Marketing và Media: hai đội agent, sáu bước, hai cổng duyệt, khách theo ngành; kèm 9.6 đồng bộ đơn với POS Cake chặn sai tiền, 9.5 đếm số mỗi mục một lần, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.4: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong. Riêng 9.6: CRM có thể báo Đã xác nhận sang POS Cake thật. Mặc định tắt, chỉ chạy khi người có quyền bật ở màn Đồng bộ POS
 
 **Cập nhật**
+- Màn Marketing và Media ở Quản trị: đội Marketing 11 agent, đội Media 13 agent, mỗi đội đi qua sáu bước và hai cổng duyệt. Số lấy từ việc thật của dự án Dịch vụ, chỗ nào kẹt thì có nút tới đúng nơi xử lý. [màn: phong-marketing; dự án: trung-tam]
+- Mở Marketing và Media là vào thẳng dự án Hải Phong Global. Trong dự án, màn Trợ lý chuyên môn có nút sang phòng này, chỉ Chủ hệ thống thấy. [màn: phong-marketing; dự án: trung-tam]
+- Khách để lại tin ở landing được đếm theo từng ngành, nhờ mã gắn vào cuối link. Bấm mã để chép. [màn: phong-marketing; dự án: trung-tam]
 - Đơn ghi kết quả gọi Đã xác nhận ở CRM thì POS Cake cũng sang bước Đã xác nhận, và ngược lại. Mặc định tắt, bật ở màn Đồng bộ POS. Bỏ tích ở CRM thì không lùi bước ở POS Cake, chỉ hiện cảnh báo. [màn: don, dong-bo; dự án: tat-ca; yêu cầu: YC-105]
 - Tắt rồi bật lại đồng bộ thì việc cũ không tự gửi, màn báo số đơn phải xác nhận tay.
 - Cấu trúc mã ghi rõ số lượt hỏng, số lỗi thật của từng dự án, mỗi thứ đếm một lần. Chức năng hỏng vì cùng một chỗ thì gộp một dòng, có nút mở Sổ lỗi. [màn: cau-truc; dự án: trung-tam]

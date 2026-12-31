@@ -27,7 +27,7 @@
     async render(el, q) {
       await Tc.nap(); E = el; Tc.dongLuot?.();
       const ma = q.luot ? 'luot' : coTab(q.tab) ? q.tab : 'dung', cac = THU.filter(coTab);
-      ve(el, html`<div class="dau"><h1>Trợ lý chuyên môn</h1></div><div class="tab gach tc-tabs" role="tablist" aria-label="Phần">${cac.map(m => html`<button type="button" role="tab" id="tc-tab-${m}" data-tab="${m}" aria-controls="tc-tam-${m}">${Tc.TAB[m].ten}<em class="so" hidden></em></button>`)}</div>${cac.map(m => html`<section role="tabpanel" id="tc-tam-${m}" data-tam-tab="${m}" aria-labelledby="tc-tab-${m}" hidden></section>`)}`);
+      ve(el, html`<div class="dau"><h1>Trợ lý chuyên môn</h1>${App.duAn?.tong_quan && App.duAn.nhan_su ? html`<a class="nut" href="/admin#phong-marketing?da=${document.documentElement.dataset.ma}">${icon('dich')}<span>Phòng Marketing và Media</span></a>` : ''}</div><div class="tab gach tc-tabs" role="tablist" aria-label="Phần">${cac.map(m => html`<button type="button" role="tab" id="tc-tab-${m}" data-tab="${m}" aria-controls="tc-tam-${m}">${Tc.TAB[m].ten}<em class="so" hidden></em></button>`)}</div>${cac.map(m => html`<section role="tabpanel" id="tc-tam-${m}" data-tam-tab="${m}" aria-labelledby="tc-tab-${m}" hidden></section>`)}`);
       on(el, 'click', '[data-tab]', b => Tc.sangTab(b.dataset.tab));
       on(el, 'keydown', '[data-tab]', (b, e) => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!n) return; e.preventDefault(); const ds = $$('[data-tab]', el), t = ds[(ds.indexOf(b) + n + ds.length) % ds.length]; t.focus(); Tc.sangTab(t.dataset.tab); });
       Tc.veDem(); await hien(ma, q);
