@@ -12,10 +12,10 @@
   "tt": "dang",
   "ma": "viec/qt-dieu-phoi",
   "hoi": "Đẩy lên Golive đi.",
-  "ket_qua": "GIAO VIỆC cho phiên HPG trên Windows, việc đầu tiên. Chủ dự án gõ trong chat với qt sáng 31/12/2026, nguyên văn: đẩy lên golive đi bạn. Bản cần lên: 7.8, mã 5553975b trên main, GitHub kiểm đạt đủ kể cả thử tấn công. Chạy len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py theo mục bản phải lên bằng len.cmd trong CACH-LAM-VIEC.md. Bản này có đổi khai báo dự án Vinalift nên máy chủ không tự lên. Lên xong thì ghi giờ, số bản vào Sổ yêu cầu và đẩy lên Git. Vướng thì ghi vào van_de rồi đẩy lên, không gộp thêm gì vào main.",
+  "ket_qua": "THU PHIẾU lúc 07:46. Phiên HPG KHÔNG chạy len.cmd nữa. Chủ dự án yêu cầu không phụ thuộc máy cá nhân, qt ra bản 7.9 ở viec/qt-tu-len đã tách khai báo Vinalift, máy chủ tự nhận từ GitHub, chủ dự án bấm Duyệt trong CRM. Nếu phiên HPG đã đưa 7.8 lên hoặc đang chạy dở thì ghi ngay vào dòng này và báo chủ dự án.",
   "loai_vd": "gioi_han",
   "van_de": "Phiên cloud không vào được máy chủ, không mở được phiên trên Windows.",
-  "giai_phap": "Ghi phiếu kèm lời đồng ý, phiên HPG chạy.",
+  "giai_phap": "Thay bằng bản 7.9 lên từ GitHub.",
   "phat_sinh": "Không có",
   "bai_hoc": "Không có",
   "tien_trinh": [
