@@ -65,8 +65,8 @@ with May(8729) as m:
     kt('màn theo vai', [('cai-dat-ht' in q, 'gui-tb' in q, 'thong-bao' in q) for q in (u.get(T + 'toi')[1]['user']['quyen'] for u in (chu, hr, a))] == [(True, True, True), (False, True, True), (False, False, True)])
     # ---------- Cách nhận, luật chung ----------
     k = {i['loai']: i for i in a.get(T + 'tb/cach')[1]['ds']}
-    kt('chỉ bày loại có thể tới mình', set(k) == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'yc_kq', 'nhac_ca', 'diem_danh', 'khong_dung', 'don_kq', 'noi_chuyen', 'phieu_luong', 'cong_ty', 'may_la'}, list(k))
-    kt('không có hồ sơ thì ít loại hơn', {i['loai'] for i in la.get(T + 'tb/cach')[1]['ds']} == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'yc_kq', 'cong_ty', 'may_la'})
+    kt('chỉ bày loại có thể tới mình', set(k) == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'yc_kq', 'ban_len', 'nhac_ca', 'diem_danh', 'khong_dung', 'don_kq', 'noi_chuyen', 'phieu_luong', 'cong_ty', 'may_la'}, list(k))
+    kt('không có hồ sơ thì ít loại hơn', {i['loai'] for i in la.get(T + 'tb/cach')[1]['ds']} == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'yc_kq', 'ban_len', 'cong_ty', 'may_la'})
     kt('không tắt được loại bắt buộc', a.post(T + 'tb/cach', {'loai': 'may_la', 'bat': False})[0] == 400 and a.post(T + 'tb/cach', {'loai': 'cong_ty', 'bat': False})[0] == 400)
     kt('loại bậy bị từ chối', a.post(T + 'tb/cach', {'loai': ['x'], 'bat': False})[0] == 400 and chu.post(T + 'tb/luat', {'loai': {}, 'bat': False})[0] == 400)
     a.post(T + 'tb/cach', {'loai': 'don_kq', 'bat': False})
@@ -304,7 +304,7 @@ with May(8729) as m:
     kt('chia hai lượt sát nhau cộng thành một dòng', [i['tieu'] for i in tin(a, 'khach_moi')] == ['Bạn được chia 6 khách mới'], tin(a))
     cach = lambda u: (lambda r: ({i['loai'] for i in r['ds']}, {d['ma']: {i['loai']: i['bat'] for i in d['ds']} for d in r['du_an']}))(u.get(T + 'tb/cach')[1])  # noqa: E731
     k, k_da = cach(a)
-    kt('tin dự án nằm riêng ở từng dự án', k_da == {'thu': {'khach_moi': True, 'don_vuong': True}} and not {'khach_moi', 'don_vuong'} & k, (k, k_da))
+    kt('tin dự án nằm riêng ở từng dự án', k_da == {'thu': {'khach_moi': True, 'don_vuong': True, 'ban_len': True}} and not {'khach_moi', 'don_vuong'} & k, (k, k_da))
     k |= set(k_da['thu'])
     kt('Cách nhận chỉ thêm loại dự án có thể gửi mình', {'khach_moi', 'don_vuong', 'nhac_ca'} <= k and not {'tom_tat', 'camp', 'pos_dung', 'la_lam'} & k, k)
     a.post(T + 'tb/cach', {'loai': 'khach_moi', 'bat': False})

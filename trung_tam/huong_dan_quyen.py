@@ -12,7 +12,7 @@ TRONG = {'man': {}, 'bai': {}}
 _khoa, _nguoi, _da = threading.Lock(), {}, {}
 
 
-def _bang():
+def bang():
     f = huong_dan.lay('quyen-bai.json')
     return json.loads(f[0].data) if f else TRONG
 
@@ -21,7 +21,7 @@ def nguoi(uid):
     return one(nen.db().execute('SELECT * FROM tai_khoan WHERE id=?', (uid,)))
 
 
-def _quyen_da(ma):
+def quyen_da(ma):
     """Quyền trong một dự án. Dự án đang tắt hoặc chậm thì dùng lần hỏi được gần nhất, chưa có lần nào thì coi như chưa có quyền gì ở đó."""
     nay = time.monotonic()
     het, kq = _da.get(ma, (0, None))
@@ -35,19 +35,25 @@ def _quyen_da(ma):
     return kq
 
 
+def man_o(u, ma, q, bang):
+    """Màn người này mở được ở một dự án. q: câu trả lời của quyen_da."""
+    v = tai_khoan.vao_du_an(u, ma)
+    if not isinstance(q, dict) or not v:
+        return set()
+    cua, co = set(q['quyen'].get(q['vai'].get(str(v['nguoi_id'])), ())), set()
+    for man, noi in bang['man'].items():
+        can = noi.get(ma, noi.get(q['loai']))
+        if can is not None and man not in q['tat'] and (not can or cua & set(can)):
+            co.add(man)
+    return co
+
+
 def _man_da(u, bang):
     """Màn người này mở được, gộp từ mọi dự án họ đang vào được."""
     cac = [d['ma'] for d in tai_khoan.du_an_cua(u['id'])]
-    hoi, co = phan_luong.hoi(cac, _quyen_da, CHO + 1, 'Hướng dẫn') if cac else {}, set()
+    hoi, co = phan_luong.hoi(cac, quyen_da, CHO + 1, 'Hướng dẫn') if cac else {}, set()
     for ma in cac:
-        q, v = hoi[ma], tai_khoan.vao_du_an(u, ma)
-        if not isinstance(q, dict) or not v:
-            continue
-        cua = set(q['quyen'].get(q['vai'].get(str(v['nguoi_id'])), ()))
-        for man, noi in bang['man'].items():
-            can = noi.get(ma, noi.get(q['loai']))
-            if can is not None and man not in q['tat'] and (not can or cua & set(can)):
-                co.add(man)
+        co |= man_o(u, ma, hoi[ma], bang)
     return co
 
 
@@ -60,15 +66,15 @@ def _tat():
 
 
 def _tinh(u):
-    bang = _bang()
+    b_ = bang()
     chu, tat = u['vai_he_thong'] == 'chu', _tat()
     if chu and not goi_thue.LA_KHACH:
-        return frozenset(bang['bai'])
-    co = set(tai_khoan.man_tt(u)) | _man_da(u, bang)
+        return frozenset(b_['bai'])
+    co = set(tai_khoan.man_tt(u)) | _man_da(u, b_)
     if chu:  # chủ công ty thuê: mọi bài của các màn có trong gói, kể cả dự án chưa mở
-        co |= {m for m, noi in bang['man'].items() if set(noi) & {'tt', 'bl', 'dv'}}
+        co |= {m for m, noi in b_['man'].items() if set(noi) & {'tt', 'bl', 'dv'}}
     ra = set()
-    for ma, b in bang['bai'].items():
+    for ma, b in b_['bai'].items():
         man = set(b['man']) - tat - {'chon'}  # màn Vào dự án ai cũng mở được, không nói lên quyền gì
         if b['man'] and not man or b['chu'] and not chu:
             continue

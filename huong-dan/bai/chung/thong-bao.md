@@ -4,7 +4,7 @@ hoi: Làm sao để không sót việc gấp, và biết ai đã xem, ai đã l�
 tom: Chuông xếp việc gấp lên đầu, bấm Xem việc là đọc đủ rồi nhận hoặc báo xong ngay tại đó. Người gửi xem được ai chưa xem, ai đang làm, ai trễ hạn.
 ai: moi_nguoi
 man: thong-bao, gui-tb
-tep: trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gio_nghi.py, trung_tam/web/js/cai-dat-ht.js, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
+tep: trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/ban_len.py, trung_tam/gio_nghi.py, trung_tam/web/js/cai-dat-ht.js, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
 tiep: mot-ngay-voi-crm, cai-dat-he-thong
 ---
 Đơn giao lỗi mà chiều mới biết thì khách đã đổi ý. Tin họp nhắn trong nhóm chat thì trôi mất, không rõ ai đã xem. Chuông của CRM gom mọi việc cần biết về một chỗ và xếp việc gấp lên trên.
@@ -119,6 +119,16 @@ cach | [[Cách nhận]] | Tắt bớt loại tin không cần.
 :::
 
 Làm ở nhiều dự án thì đổi ô [[Mọi nơi]] thành tên một dự án để chỉ xem tin của dự án đó. Bạn rời dự án nào thì tin của dự án đó không hiện nữa.
+
+## Bản mới lên thì ai được báo
+
+CRM lên bản mới thì mỗi người nhận nhiều nhất một tin, mức [[Để biết]]:
+
+- **Bạn từng gửi yêu cầu** và yêu cầu đó vừa xong: tin nêu đúng yêu cầu của bạn, đã sửa gì, ở bản nào. Bấm [[Mở màn vừa sửa]] để thử ngay. Vẫn sai thì bấm [[Còn lỗi]], CRM mở sẵn phiếu gửi lại, bạn chỉ ghi thêm đang ra sao.
+- **Bạn dùng màn vừa đổi**: tin liệt kê các thay đổi ở màn bạn mở được, trong dự án bạn đang làm. Phần bạn không dùng thì không báo.
+- **Quản lý** nhận tóm tắt cả bản như trước.
+
+Không muốn nhận thì tắt loại [[Bản mới đổi phần bạn dùng]] ở [[Cách nhận]], tắt chung hoặc tắt riêng từng dự án.
 
 ## Mỗi dự án nhận tin một kiểu
 

@@ -8,16 +8,16 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "ma": "viec/lc-bao-viec-xong",
   "hoi": "Các tính năng mới được fix, update thì Phần mềm thông báo về các thành viên của job đó phụ trách và người gửi yêu cầu để họ nắm được",
-  "ket_qua": "GIAO VIỆC lc, làm sau tab Tri thức hỏi AI, trước phần điện thoại.\nĐANG CÓ: len_ban.soi báo cả bản cho cấp quản lý; yc_bao.ket_qua báo người gửi khi yêu cầu xong, câu chung chung. Nhân viên dùng phần vừa sửa thì chưa được báo.\nCẦN:\n1) Báo khi bản ĐÃ LÊN Golive, không báo lúc mới vào main.\n2) Người phụ trách: người đang mở được màn vừa đổi, ở đúng dự án có đổi. Mỗi dòng Cập nhật, Đã sửa lỗi trong BAN-TIEP.md khai thêm màn và dự án. Dòng chưa khai thì chỉ cấp quản lý nhận như cũ, không gửi cả công ty.\n3) Người gửi yêu cầu: tin nêu đúng yêu cầu của họ, đã sửa gì, ở bản nào, nút mở thẳng màn đó và nút Còn lỗi để gửi lại. Nối qua mã YC ở trường duyet của Sổ.\n4) Mỗi người một tin gộp cho một bản, không trùng: đã nhận tin của người gửi hoặc của quản lý thì không nhận thêm tin cùng việc.\n5) Mức Để biết, theo luật im ngoài ca và Cách nhận từng dự án có ở 8.6.",
+  "ket_qua": "Bản đã chạy trên trang chính thì mỗi người nhận nhiều nhất một tin, mức Để biết. Người gửi yêu cầu: tin nêu đúng yêu cầu, đã sửa gì, ở bản nào, nút mở thẳng màn vừa sửa và nút Còn lỗi mở sẵn phiếu gửi lại. Người dùng màn vừa đổi ở đúng dự án: một tin gộp các thay đổi của phần mình. Quản lý vẫn nhận tóm tắt cả bản. Tắt được ở Cách nhận, chung hoặc riêng từng dự án; ngoài ca thì để im. Bài kiểm riêng 25 phép đạt, đã mở thử ở máy tính và điện thoại.",
   "loai_vd": "gioi_han",
-  "van_de": "Chủ dự án nói thành viên của job đó phụ trách. qt hiểu là người dùng màn, dự án vừa đổi. Chủ dự án nói khác thì làm theo chủ dự án.",
-  "giai_phap": "KIỂM: người không mở được màn đó, không thuộc dự án đó thì không nhận; bản lên hỏng hoặc còn chờ duyệt thì không báo; soi lại nhiều lượt chỉ báo một lần; tin không lộ tên khách, tên tệp mã, lỗ hổng bảo mật; mở thử ở máy tính và điện thoại; bộ kiểm chặn dòng BAN-TIEP khai màn không có thật. Cập nhật CLAUDE.md mục viết BAN-TIEP và bài hướng dẫn Thông báo. TRÙNG TỆP: th đang sửa phần quyền, chạy ban-cat/ai_lam.py trước. LÊN: tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md. Nhận việc thì đẩy một commit lên nhánh ngay.",
-  "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "van_de": "Chủ dự án nói thành viên của job đó phụ trách. Làm theo cách hiểu của qt: người đang mở được màn vừa đổi ở dự án có đổi. Dòng viết trước bản này chưa khai màn nên bản đầu chỉ báo được ít người.",
+  "giai_phap": "Mỗi dòng trong ghi chú bản khai thêm màn, dự án, mã yêu cầu; bộ kiểm chặn khai sai. Dự án chưa trả lời quyền thì chờ tối đa 30 phút rồi mới gửi, để không sót người. Dòng nói chuyện bảo mật, tên tệp bị chặn ở cả lúc viết và lúc gửi.",
+  "phat_sinh": "Người gửi trước đây có tin Đã xong riêng, dễ thành hai tin cho một việc. Đã cho tin đó đứng chờ khi vừa lên bản.",
+  "bai_hoc": "Tin gửi một lần theo bản thì ghi dấu đã báo trước khi gửi, và gom đủ người trong một lượt. Gửi dần theo từng vòng dễ báo đôi khi quyền đổi giữa chừng.",
   "agent": [],
   "tien_trinh": [
    {
@@ -30,7 +30,7 @@
    },
    {
     "ten": "lc viết, kiểm xong",
-    "luc": ""
+    "luc": "2026-12-31T13:25"
    },
    {
     "ten": "Lên trang chính",
