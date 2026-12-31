@@ -1,0 +1,31 @@
+[
+ {
+  "phien": "Cloud 31/12, tái cấu trúc đợt 2",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmhFkk4JBCtLvPiNHxS",
+  "id": "qt-3112-don-ma-thua",
+  "luc": "2026-12-31T09:15",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "tk": "qt",
+  "ma": "viec/qt-yc-117-don-ma-thua",
+  "duyet": ["YC-117"],
+  "hoi": "Hệ thống quá nặng và cồng kềnh, cần cấu trúc chuẩn thêm, sửa tài nguyên không hiệu quả, thuật toán chưa tối ưu. Kiểm tra lại tổng thể và đưa vào luồng xử lý.",
+  "ket_qua": "Đang làm đợt 2 của kế hoạch tổng thể: soát từng hàm, kiểu, đường API, tệp bị báo thừa. Soát thêm danh sách hỏi dữ liệu trong vòng lặp để chuẩn bị đợt 5.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Làm đúng thứ tự kế hoạch đã duyệt, mỗi đợt một bản.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {"ten": "Nhận việc, quét lại mã mới nhất", "luc": "2026-12-31T09:18"},
+   {"ten": "Soát và dọn", "luc": ""},
+   {"ten": "Kiểm trọn bộ, thử tấn công", "luc": ""},
+   {"ten": "Vào main", "luc": ""},
+   {"ten": "Lên trang chính", "luc": ""}
+  ]
+ }
+]
