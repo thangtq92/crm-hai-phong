@@ -6,15 +6,15 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "luc": "2026-12-31T17:35",
-  "ma": "viec/qt-doi-bang-agent",
+  "ma": "viec/lc-doi-bang-agent",
   "id": "qt-3112-doi-bang-agent",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "dang",
   "hoi": "Sao cứ chờ mà dồn việc 1 người, các người khác không có việc. Phải check kỹ xem đúng agent thực hiện đủ không, tôi thấy không ai làm việc thật gì cả. Đừng làm cho có đó mà không hiệu quả.",
   "ket_qua": "Bảng Việc của từng agent chỉ còn nói điều có bằng chứng. Việc chờ không ghi ai nhận nằm ở dòng riêng Chưa giao cho ai, bấm vào ra danh sách, không đổ cho Trưởng dự án. Mỗi agent hiện số việc xong, số lượt chạy 7 ngày, lần gần nhất và nguồn; không có thì ghi Chưa có ghi nhận. Phiên đã im thì ghi mất tin. Máy tự ghi lượt agent chạy bằng hook của kho, phiên không nạp hook thì đọc từ nhật ký phiên con. Từ 01/01/2027 bài kiểm bắt việc tính năng, sửa lỗi phải ghi người viết và người kiểm. Đã mở màn thật ở máy tính và điện thoại bằng dữ liệu mẫu.",
   "loai_vd": "loi",
-  "van_de": "Luồng báo bước chờ mà không có thẻ agent thì mã cũ dồn hết cho Trưởng dự án. Trong 7 ngày, 728 trên 732 việc xong không ghi agent nào. Môi trường cloud hiện tại chưa có Khóa báo tiến độ nên phiên ở đây không gửi tin về được. Chưa đọc được tên 16 việc chờ trên trang thật.",
-  "giai_phap": "Chủ dự án tạo Khóa báo tiến độ ở màn Phòng Claude, khai vào môi trường cloud với tên dòng X-Nhip-Key, thêm biến HP_NHIP=1. Bản lên rồi thì bấm dòng Chưa giao cho ai để biết tên từng việc.",
+  "van_de": "Luồng báo bước chờ mà không có thẻ agent thì mã cũ dồn hết cho Trưởng dự án. Trong 7 ngày, 728 trên 732 việc xong không ghi agent nào. Môi trường cloud hiện tại chưa có Khóa báo tiến độ nên phiên ở đây không gửi tin về được. Chưa đọc được tên 16 việc chờ trên trang thật. Khi lc nhận lại, bài kiểm hỏng 2 trên 29 phép: máy cloud chạy giờ UTC còn phần mềm và Sổ tính giờ Việt Nam; bài còn đọc Sổ thật nên hỏng trong 20 phút sau khi có dòng mới ghi cùng agent. Kiểm trước khi đẩy lộ thêm hai chỗ: so_hai_vai.py không nơi nào trong phần mềm gọi, và pl_git_kiem còn đòi việc chờ phải nằm ở Trưởng dự án.",
+  "giai_phap": "Chủ dự án tạo Khóa báo tiến độ ở màn Phòng Claude, khai vào môi trường cloud với tên dòng X-Nhip-Key, thêm biến HP_NHIP=1. Bản lên rồi thì bấm dòng Chưa giao cho ai để biết tên từng việc. Bài kiểm tự đặt giờ Việt Nam và báo luồng bằng giờ hiện tại, không bỏ phép nào. Phép soi hai vai chuyển hẳn vào bài kiểm của nó; pl_git_kiem đòi việc chờ không ghi ai nằm ở Chưa giao cho ai, đúng yêu cầu của việc này.",
   "tien_trinh": [
    {
     "ten": "Lần nguyên nhân",
@@ -25,13 +25,17 @@
     "luc": "2026-12-31T18:00"
    },
    {
+    "ten": "lc nhận lại, sửa bài kiểm, soát hook",
+    "luc": "2026-12-31T18:13"
+   },
+   {
     "ten": "Lên Golive",
     "luc": ""
    }
   ],
-  "tk": "qt",
-  "phat_sinh": "Việc của phiên đã im vẫn bị tính là đang làm khi phiên khác còn báo, đã sửa luôn. Chưa chạy thử hook trong một phiên Claude Code thật, mới thử bằng dữ liệu đúng dạng tài liệu.",
-  "bai_hoc": "Không biết ai làm thì ghi là không biết, đừng gán cho một người mặc định. Số lấy từ thẻ do người nhớ gắn thì sẽ thiếu, phải để máy tự ghi.",
+  "tk": "lc",
+  "phat_sinh": "Việc của phiên đã im vẫn bị tính là đang làm khi phiên khác còn báo, đã sửa luôn. Chưa chạy thử hook trong một phiên Claude Code thật, mới thử bằng dữ liệu đúng dạng tài liệu. lc đã thử câu lệnh hook khi thiếu python, thiếu thư mục kho, không ghi được tệp, mất mạng: đều im lặng, không chặn phiên. Đọc nhật ký phiên con thật ở máy cloud ra đúng lượt chạy. Vẫn chưa thấy Claude Code tự gọi hook trong phiên thật, chưa gửi thử về CRM vì chưa có khóa.",
+  "bai_hoc": "Không biết ai làm thì ghi là không biết, đừng gán cho một người mặc định. Số lấy từ thẻ do người nhớ gắn thì sẽ thiếu, phải để máy tự ghi. Bài kiểm có so giờ thì tự đặt múi giờ, và đừng để dữ liệu thật đang đổi quyết định đạt hay hỏng.",
   "agent": [
    {
     "ma": "kien-truc",
@@ -42,6 +46,11 @@
     "ma": "lap-trinh-may",
     "viec": "Viết phần ghi, gửi, nhận lượt chạy, sửa bảng và viết phép kiểm",
     "ket_qua": "Hai bài kiểm mới đạt hết; chưa có người kiểm độc lập"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Nhận tiếp từ qt: tìm nguyên nhân hai phép kiểm hỏng, soát hook",
+    "ket_qua": "Sửa ba bài kiểm, bỏ một tệp thừa, hook không phải sửa; chưa có người kiểm độc lập"
    }
   ]
  }
