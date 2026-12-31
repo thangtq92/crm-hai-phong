@@ -5,7 +5,7 @@ Việc tự giao dừng ở nhánh, chủ dự án duyệt mới gộp, mới l�
 import json
 import re
 
-from . import goi_thue, kd_soan, kd_soi as K, nen, so_loi, su_dung, suc_khoe, tep as tep_web, yc_duyet as Y, yc_sua
+from . import goi_thue, kd_soan, kd_soi as K, nen, pl_git, so_loi, su_dung, suc_khoe, tep as tep_web, yc_duyet as Y, yc_sua
 from .nen import Loi, bay_gio, ghi, lui_ngay, nhat_ky, one, rows
 
 MOI_DEM, DANG_MO, IM = 5, 10, 3  # việc giao mỗi đêm; việc tự giao chưa xong tới mức này thì thôi giao thêm; số ngày không gặp lại mới đóng lỗi
@@ -68,26 +68,38 @@ def viec_mo(d):
     return rows(d.execute("SELECT id,tieu,hoi FROM yc_muc WHERE tt IN('moi','hang','gui','tam') AND id NOT IN(SELECT value FROM json_each(?))", (json.dumps(sorted(Y._da_xong())),)))
 
 
-def tao_viec(d, r, uid, hoi, tieu, tu=False):
-    """Gọi trong ghi(): việc và ngăn của mục đổi cùng nhau hoặc không đổi gì. uid None là hệ thống."""
+def tao_viec(d, r, uid, hoi, tieu, tu=False, cung=()):
+    """Gọi trong ghi(): việc và ngăn của mục đổi cùng nhau hoặc không đổi gì. uid None là hệ thống. cung: các mục khác cùng một chỗ, vào chung việc này."""
     v = yc_sua.them(uid, hoi, UU[r['muc']], 'hang', dau=DAU if tu else 'tay', tieu=tieu, loai='sua')
-    d.execute("UPDATE kd_muc SET tt='viec',yc=?,ly='',tu_ly='',xong='',len_luc='',doi=?,doi_boi=?,tu_khoa=CASE WHEN ? THEN (SELECT khoa FROM yc_muc WHERE id=?) ELSE '' END WHERE id=?", (v['id'], bay_gio(), uid, tu, v['id'], r['id']))
+    d.execute("UPDATE kd_muc SET tt='viec',yc=?,ly='',tu_ly='',xong='',len_luc='',doi=?,doi_boi=?,tu_khoa=CASE WHEN ? THEN (SELECT khoa FROM yc_muc WHERE id=?) ELSE '' END WHERE id IN(SELECT value FROM json_each(?))", (v['id'], bay_gio(), uid, tu, v['id'], json.dumps([r['id'], *(k['id'] for k in cung)])))
     return v
+
+
+def len_duoc(d, ids):
+    """{số mục: '' là cho lên bản được, hoặc chữ nói vì sao chưa} của các việc tự giao chưa được cho lên. Đội báo đã sửa xong khi Sổ yêu cầu trên nhánh có dòng Chờ lên bản mang mã của việc."""
+    xong = pl_git.bao_xong() | Y._da_xong()
+    return {r['id']: 'Việc này đã bị xóa ở Sổ yêu cầu' if r['tt'] in (None, 'xoa') else f"Việc này đang ở ngăn {Y.TT.get(r['tt'], 'khác')} nên chưa cho lên được" if r['tt'] not in ('hang', 'gui')
+            else '' if r['yc'] in xong else 'Đội chưa báo đã sửa xong ở Sổ yêu cầu'
+            for r in d.execute("""SELECT k.id,k.yc,m.tt FROM kd_muc k LEFT JOIN yc_muc m ON m.id=k.yc AND m.khoa=k.tu_khoa
+                                  WHERE k.tt='viec' AND k.tu_khoa<>'' AND k.len_luc='' AND k.id IN(SELECT value FROM json_each(?))""", (json.dumps(ids),)).fetchall()}
 
 
 def cho_len(uid, ids):
     """Chủ dự án duyệt lần hai: việc tự giao đã sửa xong ở nhánh được gộp và lên bản."""
     with ghi() as d:
-        ds = rows(d.execute("SELECT id,yc FROM kd_muc WHERE tt='viec' AND tu_khoa<>'' AND len_luc='' AND id IN(SELECT value FROM json_each(?))", (json.dumps(ids),)))
-        if len(ds) != len(ids):
+        ly = len_duoc(d, ids)
+        if len(ly) != len(ids):
             raise Loi('Danh sách vừa đổi. Tải lại rồi chọn lại')
+        if chua := next(filter(None, ly.values()), ''):
+            raise Loi(chua)
+        ds = rows(d.execute('SELECT id,yc FROM kd_muc WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),)))
         d.executemany('UPDATE kd_muc SET len_luc=? WHERE id=?', [(bay_gio(), r['id']) for r in ds])
         nhat_ky(uid, VIEC, 'Cho lên bản việc tự giao: ' + ', '.join(Y.ma(r['yc']) for r in ds))
     return {'so': len(ds)}
 
 
 def chua_cho_len():
-    """Mã các việc tự giao chưa xong mà chủ dự án chưa cho lên bản, kể cả việc đã lưu tạm, loại trừ. ban-cat/chan_tu_giao.py dựa vào đây."""
+    """Mã các việc tự giao chưa xong mà chủ dự án chưa cho lên bản, kể cả việc đã lưu tạm, loại trừ, xóa. ban-cat/chan_tu_giao.py dựa vào đây."""
     return [Y.ma(r['id']) for r in nen.db().execute(f"""SELECT id FROM yc_muc m WHERE khoa LIKE '{DAU}#%' AND id NOT IN(SELECT value FROM json_each(?))
         AND NOT EXISTS(SELECT 1 FROM kd_muc k WHERE k.tu_khoa=m.khoa AND k.len_luc<>'') ORDER BY id""", (json.dumps(sorted(Y._da_xong())),))]
 

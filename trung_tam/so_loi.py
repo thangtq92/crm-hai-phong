@@ -181,6 +181,11 @@ def chay():
 
 
 # ---------- API ----------
+def cac_ma():
+    """Mã dự án có thật, kể cả dự án đang tắt, và Trung tâm."""
+    return {'trung-tam', *(r[0] for r in nen.db().execute('SELECT ma FROM du_an'))}
+
+
 @route('POST', '/tt/api/su-co')
 def nhan(x):
     """Trình duyệt tự báo. Mọi chữ đều che lại lần nữa ở đây, vì không tin phía gửi."""
@@ -194,7 +199,7 @@ def nhan(x):
             return {'ok': True}
     b = x.body
     ma, dau = chuoi(b.get('ma'), 31), b.get('dau') if isinstance(b.get('dau'), list) else []
-    if not re.fullmatch(r'tt|[a-z][a-z0-9-]{1,30}', ma):
+    if ma != 'tt' and (ma == 'trung-tam' or ma not in cac_ma()):
         raise Loi('Không rõ dự án')
     # Vết chỉ nhận dạng "tênHàm (tệp:dòng:cột)", không nhận chữ tự do
     dau = [m[0] for m in (re.match(r'[\w$.<>\[\] ]{0,80} ?\([\w./-]{0,80}(?::\d{1,7}){0,2}\)', str(v)) for v in dau[:10]) if m]

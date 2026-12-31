@@ -16,6 +16,7 @@ if os.name != 'nt':
     sys.modules['msvcrt'] = types.SimpleNamespace(locking=lambda *a: None, LK_LOCK=1, LK_NBLCK=1, LK_UNLCK=0)  # viec.py viết cho Windows, ở đây chỉ thử phần từ chối
 import chan_tu_giao as C  # noqa: E402
 import doc_yeu_cau as D  # noqa: E402
+import kiem_truoc as KT  # noqa: E402
 import viec as V  # noqa: E402
 
 kq = [0, 0]
@@ -73,6 +74,38 @@ with tempfile.TemporaryDirectory(prefix='chan-tu-giao-') as T:
     kt('quên khai trong Sổ vẫn bị bắt nhờ lời commit', 'YC-12' in C.ly_do(T, 'viec/lc-b', hoi=crm('YC-12')))
     nhanh('viec/lc-c', [{'id': 'a', 'duyet': ['YC-7'], 'tt': 'xong'}, {'id': 'b', 'duyet': ['YC-8']}], tep='cu.json')
     kt('chỉ tính dòng mới hoặc vừa sửa', C.cac_ma(T) == {'YC-7'}, C.cac_ma(T))
+    for ten in ('viec/lc-YC-12-x', 'viec/lc-yc12', 'viec/lc/yc-12', 'viec/lc_yc_12', 'viec/Yc_12'):
+        nhanh(ten)
+        kt(f'tên nhánh {ten} cũng bị bắt', 'YC-12' in C.ly_do(T, ten, hoi=crm('YC-12')))
+        g('checkout', '-q', 'main')
+        g('branch', '-q', '-D', ten)
+    for loi in ('x yc-12', 'x YC12', 'YC 12', 'YC_12_a', 'YC\u201312'):
+        nhanh('viec/lc-d', loi=loi)
+        kt(f'lời commit {loi!r} cũng bị bắt', 'YC-12' in C.ly_do(T, 'viec/lc-d', hoi=crm('YC-12')))
+    kt('chữ gần giống không thành mã', C.tim_ma('ayc-12 nyc12 YC-x 12') == set() and C.tim_ma('YC-012') == {'YC-12'})
+    for ten, ds, tep in (('duyet viết thường, thừa dấu cách', [{'id': 'a', 'duyet': [' yc-12']}], 'n.json'), ('tệp Sổ ở thư mục con', [{'id': 'a', 'duyet': ['YC-12']}], 'phu/n.json')):
+        nhanh('viec/lc-e', ds, tep=tep)
+        kt(f'{ten} cũng bị bắt', 'YC-12' in C.ly_do(T, 'viec/lc-e', hoi=crm('YC-12')))
+    for ten, ds, co in (('duyet là chữ', [{'id': 'a', 'duyet': 'YC-12'}], 'duyet phải là'), ('duyet là số', [{'id': 'a', 'duyet': 12}], 'duyet phải là'), ('duyet trống kiểu null', [{'id': 'a', 'duyet': None}], 'duyet phải là'), ('duyet lẫn số', [{'id': 'a', 'duyet': ['YC-15', 12]}], 'duyet phải là'),
+                        ('JSON hỏng', '[{"duyet":["YC-12"]', 'không phải JSON'), ('không phải danh sách', '{"duyet":["YC-12"]}', 'phải là danh sách các dòng'), ('dòng không phải nhóm trường', '["YC-12"]', 'phải là danh sách các dòng')):
+        nhanh('viec/lc-e', ds, tep='n.json')
+        ly = C.ly_do(T, 'viec/lc-e', hoi=crm())
+        kt(f'Sổ sai ({ten}) thì dừng, nói tệp nào', co in ly and 'n.json' in ly and 'Traceback' not in ly, ly)
+
+    def bao(ten, tep):
+        nhanh(ten)
+        with open(os.path.join(T, tep), 'w', encoding='utf-8') as f:
+            f.write('x')
+        g('add', '-A')
+        g('commit', '-q', '-m', 'thêm')
+        ra = io.StringIO()
+        with contextlib.redirect_stderr(ra):
+            ly = C.ly_do(T, ten, hoi=crm('YC-12'))
+        return ly, ra.getvalue()
+    kt('có sửa mã mà không nêu mã việc nào thì cảnh báo, không chặn', bao('viec/lc-f', 'a.py')[0] == '' and 'CẢNH BÁO' in bao('viec/lc-g', 'b.py')[1])
+    kt('chỉ sửa tài liệu thì không cảnh báo', bao('viec/lc-h', 'A.md') == ('', ''))
+    with open(os.path.join(GOC, 'CACH-LAM-VIEC.md'), encoding='utf-8') as f:
+        kt('hướng dẫn gộp ở cloud chạy chốt này ngay trước khi đẩy vào main', 'ban-cat/chan_tu_giao.py && git push origin HEAD:main' in f.read())
     g('checkout', '-q', 'main')
     kt('xét được nhánh khác mà không phải đứng ở đó', 'YC-12' in C.ly_do(T, dau='viec/lc-a', hoi=crm('YC-12')))
     kt('kho hỏng thì dừng', 'không đọc được nhánh' in C.ly_do(os.path.join(T, 'khong-co'), 'viec/lc-yc-1'))
@@ -103,6 +136,9 @@ with tempfile.TemporaryDirectory(prefix='chan-tu-giao-') as T:
     V.dang_viec, V.Khoa = cu[:2]
     with open(os.path.join(GOC, 'ban-cat', 'phat_hanh.py'), encoding='utf-8') as f:
         kt('phat_hanh.py cũng hỏi chốt này cho từng nhánh', "V.chan_tu_giao.ly_do(V.CHINH, f'viec/{t}', dau=f'viec/{t}'" in f.read())
+
+    # kiem_truoc.py nói rõ là chưa được gộp
+    kt('kết quả kiem_truoc: có việc chờ cho lên thì chỉ được đẩy nhánh', KT.ket_qua(5, [], 'việc YC-12') == '5 giây. ĐẨY NHÁNH ĐƯỢC, CHƯA ĐƯỢC GỘP: việc YC-12' and 'ĐẨY ĐƯỢC lên GitHub' in KT.ket_qua(5, [], '') and KT.ket_qua(5, ['a'], 'việc YC-12').startswith('5 giây. CHƯA ĐẨY ĐƯỢC'))
 
     # doc_yeu_cau.py nói rõ
     D.goi = lambda *a, **b: json.dumps({'tong': 2, 'ds': [{'ma': 'YC-12', 'tu_giao': True, 'anh': []}, {'ma': 'YC-15', 'tu_giao': False, 'anh': []}]}).encode()

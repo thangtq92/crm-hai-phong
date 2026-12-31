@@ -35,7 +35,7 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 ### Xếp lượt lên Golive
 1. `git fetch origin main`, rồi `git ls-remote origin "refs/kiem/$(git rev-parse origin/main)"`. Không in ra gì là bản trên `main` chưa kiểm xong hoặc hỏng: xem thẻ Actions, chờ xong hoặc sửa xong mới tới lượt mình.
 2. Có dòng in ra thì lấy `origin/main` vào nhánh mình. Viết `BAN-TIEP.md` với số bản kế tiếp số đang có trong tệp đó trên `main`. Dòng `Cần hỏi:` khai thật. Nếu bản trong tệp chưa lên Golive thì giữ nguyên các ý chưa lên của bên kia, thêm ý của mình vào, và giữ cả lý do `Cần hỏi` của họ.
-3. Kiểm, đẩy nhánh, chờ GitHub xanh trên đúng mã đó, rồi `git push origin HEAD:main`. Mã đã đạt đủ ở nhánh, có `[tan-cong]`, thì `main` dùng lại kết quả, không kiểm lần hai. Trên Windows dùng `viec.py gop`.
+3. Kiểm, đẩy nhánh, chờ GitHub xanh trên đúng mã đó, rồi `python3 -X utf8 -B ban-cat/chan_tu_giao.py && git push origin HEAD:main`. Lệnh đầu báo DỪNG là nhánh có việc CRM tự giao mà chủ dự án chưa bấm Cho lên bản, hoặc Sổ hỏng: không gộp. Mã đã đạt đủ ở nhánh, có `[tan-cong]`, thì `main` dùng lại kết quả, không kiểm lần hai. Trên Windows dùng `viec.py gop`.
 4. GitHub từ chối vì `main` đã đổi: bên kia vừa gộp trước. Làm lại từ bước 1, không bao giờ `--force`.
 5. Bản đủ điều kiện thì máy chủ tự lên hoặc chờ bấm duyệt trong CRM. Chỉ báo "đã lên" khi thấy bản đó đang chạy ở thẻ Lịch sử Golive.
 

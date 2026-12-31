@@ -100,7 +100,7 @@ with May(0) as m:
     kt('việc có số Sổ lỗi, số đo, đường, tệp có thật', all(x in h for x in ('Sổ lỗi số ', 'gặp 6 lần', 'GET /api/tin-tuc', 'trung_tam/tin_tuc.py dòng 12', 'trung_tam/tin_tuc.py dòng 20', 'KeyError')), h)
     kt('dòng ngoài tệp, tệp ngoài danh sách không vào việc', '999' not in h and 'may_chu' not in h, h)
     kt('dặn xem đã ai sửa chưa, dựng lại lỗi trước', all(x in h for x in ('đã có ai sửa chưa', 'bằng chứng', 'dựng lại lỗi')), h)
-    kt('việc dừng ở nhánh chờ chủ dự án, không bảo đưa lên bản', all(x in h for x in ('DỪNG Ở NHÁNH', 'Chờ bạn', 'Không tự gộp vào main', 'không tự đưa lên')) and 'mục 7' not in h and 'Đưa lên bản' not in h, h)
+    kt('việc dừng ở nhánh chờ chủ dự án, không bảo đưa lên bản', all(x in h for x in ('DỪNG Ở NHÁNH', 'cho_len', 'Chờ bạn', 'Không tự gộp vào main', 'không tự đưa lên')) and 'mục 7' not in h and 'Đưa lên bản' not in h, h)
     kt('người tạo là hệ thống ở mọi nơi ghi', v[0]['doi_boi'] is None and r['doi_boi'] is None and d.execute('SELECT boi FROM yc_ls WHERE khoa=?', (v[0]['khoa'],)).fetchone()[0] is None
        and d.execute("SELECT COUNT(*) FROM nhat_ky WHERE tai_khoan_id IS NULL AND chi_tiet LIKE 'CRM tự giao%'").fetchone()[0] == 1)
     kt('chạy lại trong đêm không ra việc thứ hai', T.chay(ngay, CAC) is None and len(yc()) == 1)
@@ -272,16 +272,27 @@ with May(0) as m:
     luong = loi('luong', noi='GET /tt/api/bang-luong/ky')
     lo = [muc(ban, tieu=DOC, cho={'vet': f'{DOC} (a.js:1:1)'}), muc(ban2, tieu=DOC), muc(luong), muc(0, khoa=f'hong_duong-trung-tam-GET /api/{DOC}', tieu=DOC), muc(0, khoa='canh_bao-dia', tieu=DOC), muc(0, khoa=f'canh_bao-{DOC} {DOC}', tieu=DOC)]
     d.execute('UPDATE kd_muc SET bang=? WHERE id IN(SELECT value FROM json_each(?))', (json.dumps([DOC]), json.dumps(lo)))
-    co = {x['id']: x['nhay'] for x in N.danh_sach('chu', '', 1, 30)['ds']}
-    kt('màn biết mục nào chạm phần nhạy', [co[x] for x in lo[1:3]] == [False, True] and co[lo[4]] is False, co)
-    chu = muc(loi('chu-nhay', loi='Sai mật khẩu', noi='GET /tt/api/khac')), muc(web('man-nhay', noi='Màn bang-luong'))
-    kt('chỉ câu lỗi hay tên màn nhạy cũng bị bỏ chọn sẵn', all(x['nhay'] for x in N.danh_sach('chu', '', 1, 30)['ds'] if x['id'] in chu))
-    d.execute('DELETE FROM kd_muc WHERE id IN(?,?)', chu)
+    kt('mã giả chưa đủ căn cứ thì không mục nào được chọn sẵn', not any(x['chac'] for x in N.danh_sach('chu', '', 1, 30)['ds']))
     kt('giao cả loạt trong một lần bấm', len(N.duyet(1, lo)['ma']) == 6)
     cau = [d.execute('SELECT hoi FROM yc_muc WHERE id=?', (lay(x)['yc'],)).fetchone()[0] for x in lo]
     kt('việc chủ dự án giao cũng không chép chữ thô', not any(DOC.lower() in x.lower() or '0912' in x or 'yc_duyet' in x for x in cau), cau)
     kt('có loại lỗi, số Sổ lỗi, đường, tệp đã đối chiếu, số đo', all(x in cau[0] for x in ('Loại khác', f'Sổ lỗi số {ban}', '/api/tin-tuc', 'trung_tam/web/js/tin-tuc.js:35', 'gặp 6 lần', '2 người gặp', 'do trình duyệt khai')) and all(x in cau[1] for x in ('ValueError', 'GET /api/khac', 'trung_tam/khac.py:9')) and 'chưa đối chiếu' in cau[3] and 'canh_bao' not in cau[5], cau)
     kt('việc chủ dự án giao không bị buộc dừng ở nhánh', all('DỪNG Ở NHÁNH' not in x and 'mục 7' in x for x in cau))
+
+    kt('mục CRM chưa chắc thì câu việc bắt khai Cần hỏi, chờ duyệt', all('khai Cần hỏi: có' in x and 'chờ duyệt trên CRM' in x for x in cau), cau)
+    kt('mục đã chắc thì không cần câu đó', 'Cần hỏi' not in S.soan_duyet([lay(lo[1])], S.ma_that(), S.so_lieu([lay(lo[1])]), True)[0])
+    dau_ = d.execute('SELECT COUNT(*) FROM yc_muc').fetchone()[0]
+    do_duong('pc')
+    cung = [muc(loi('c1', noi='GET /tt/api/pc')), muc(loi('c2', noi='POST /tt/api/pc', loai='ValueError')), muc(0, khoa='hong_duong-trung-tam-GET /api/pc', muc_='nguy'), muc(0, khoa='cham_duong-trung-tam-GET /api/pc')]
+    rieng = [muc(loi('c5', noi='GET /tt/api/pd')), muc(loi('c6', noi='GET /tt/api/khong-co')), muc(loi('c7', noi='GET /tt/api/khong-co', loai='ValueError'))]
+    ra = N.duyet(1, cung + rieng)['ma']
+    v = {lay(k)['yc'] for k in cung}
+    h = dict(d.execute('SELECT * FROM yc_muc WHERE id=?', (min(v),)).fetchone())
+    kt('nhiều lỗi cùng một đường trong một lượt thành một việc, mục khác đường hay không rõ đường thì riêng', len(v) == 1 and len(ra) == 4 and len({lay(k)['yc'] for k in rieng}) == 3 and d.execute('SELECT COUNT(*) FROM yc_muc').fetchone()[0] == dau_ + 4, (v, ra))
+    kt('việc gộp lấy mức nặng nhất, kể đủ các mục, đủ bốn bước', h['uu'] == 1 and h['tieu'].endswith('GET /api/pc trả lỗi máy chủ') and all(f'mục {k}' in h['hoi'] for k in cung) and all(x in h['hoi'] for x in ('KeyError', 'ValueError', '4. Kiểm đủ')) and all(lay(k)['tt'] == 'viec' for k in cung), h)
+    nhieu = [muc(loi(f'd{k}', noi='GET /tt/api/pe', loai='ValueError', dau=VET * 5)) for k in range(30)]
+    h = d.execute('SELECT hoi FROM yc_muc WHERE id=?', (int(N.duyet(1, nhieu)['ma'][0][3:]),)).fetchone()[0]
+    kt('ba mươi mục cùng đường vẫn đủ bước cuối, còn kể số mọi mục', '4. Kiểm đủ rồi gộp' in h and all(str(k) in h for k in nhieu), len(h))
 
     # Cho lên bản: việc tự giao chỉ được gộp khi chủ dự án bấm lần hai
     ma_i = r['ds'][0]['yc']
@@ -291,10 +302,34 @@ with May(0) as m:
     d.execute("UPDATE yc_muc SET tt='tam' WHERE id=?", (lay(i)['yc'],))
     kt('lưu tạm cũng chưa phải là cho lên', T.chua_cho_len() == [ma_i])
     d.execute("UPDATE yc_muc SET tt='hang' WHERE id=?", (lay(i)['yc'],))
+    NHO = lambda **n: d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', ('pl_git', json.dumps({'loi': '', 'luc': nay, 'nhanh': n})))  # noqa: E731
+    bam = lambda: q.post(A, {'viec': 'len_ban', 'ids': [i]})  # noqa: E731
+    man = lambda: next(x['len_ly'] for x in q.get(A + '?tt=viec&moi=100')[1]['ds'] if x['id'] == i)  # noqa: E731
+    kt('đội chưa báo sửa xong thì chưa cho lên được, màn nói vì sao', bam()[0] == 400 and 'chưa báo đã sửa xong' in bam()[1]['loi'] and 'chưa báo' in man() and T.chua_cho_len() == [ma_i], (bam(), man()))
+    NHO(a={'sha': 'a', 'hon': 0, 'xong': [ma_i]}, b={'sha': 'b', 'hon': 2}, c={'sha': 'c', 'hon': 1, 'xong': ['YC-1']})
+    kt('nhánh đã gộp, nhánh chưa đọc phần này, nhánh báo việc khác thì chưa tính', bam()[0] == 400 and T.chua_cho_len() == [ma_i])
+    NHO(a={'sha': 'a', 'hon': 2, 'xong': [ma_i]})
+    for ngan in ('loai', 'tam', 'moi'):
+        d.execute('UPDATE yc_muc SET tt=? WHERE id=?', (ngan, lay(i)['yc']))
+        kt(f'việc ở ngăn {ngan} thì không cho lên được dù đội báo xong', bam()[0] == 400 and 'ngăn' in man() and T.chua_cho_len() == [ma_i], (bam(), man()))
+    d.execute("UPDATE yc_muc SET tt='hang' WHERE id=?", (lay(i)['yc'],))
+    kt('đội báo xong, việc còn trong hàng thì hiện nút', man() == '')
     kt('chủ dự án bấm thì được, có ghi nhật ký', q.post(A, {'viec': 'len_ban', 'ids': [i]}) == (200, {'so': 1}) and T.chua_cho_len() == [] and d.execute("SELECT COUNT(*) FROM nhat_ky WHERE tai_khoan_id=1 AND chi_tiet LIKE 'Cho lên bản việc tự giao: %'").fetchone()[0] == 1)
     kt('bấm lần hai thì báo danh sách đã đổi', q.post(A, {'viec': 'len_ban', 'ids': [i]})[0] == 400)
     o1 = next(v for v in on_dinh.kem_viec([{'khoa': 'canh_bao-la', 'loai': 'dia'}, {'khoa': lay(i)['khoa'], 'loai': 'su_co'}]) if v['loai'] == 'su_co')
     kt('Báo cáo ổn định thấy mã việc và trạng thái', o1['viec'] == {'ma': r['ds'][0]['yc'], 'ten': 'Chờ đội nhận', 'mo': True}, o1)
+
+    # Xóa việc tự giao ở Sổ yêu cầu không mở được chốt gộp
+    don()
+    i, tay = muc(loi('a')), muc(loi('t', noi='GET /tt/api/khac'))
+    T.chay(ngay, CAC)
+    q.post(A, {'viec': 'duyet', 'ids': [tay]})
+    y, yt = lay(i)['yc'], lay(tay)['yc']
+    kt('xóa được', q.post('/tt/api/so-yeu-cau/muc', {'viec': 'xoa', 'ids': [y, yt]}) == (200, {'so': 2}))
+    kt('việc tự giao đã xóa vẫn chặn gộp, câu chữ đã bỏ; việc duyệt tay thì xóa hẳn như trước', T.chua_cho_len() == [f'YC-{y}'] and tuple(d.execute('SELECT tt,hoi,tieu FROM yc_muc WHERE id=?', (y,)).fetchone()) == ('xoa', '', '') and not d.execute('SELECT 1 FROM yc_muc WHERE id=?', (yt,)).fetchone(), T.chua_cho_len())
+    NHO(a={'sha': 'a', 'hon': 2, 'xong': [f'YC-{y}']})
+    kt('việc đã xóa thì không cho lên được', 'đã bị xóa' in bam()[1]['loi'] and 'đã bị xóa' in man() and T.chua_cho_len() == [f'YC-{y}'])
+    kt('việc đã xóa không tính vào số đang mở, không hiện ở ngăn nào', T._dang_mo(d) == 0 and not any(x['ma'] == f'YC-{y}' for t in ('moi', 'hang', 'loai') for x in q.get('/tt/api/so-yeu-cau/duyet?tt=' + t)[1]['ds']))
 
     # Khép vòng
     don()

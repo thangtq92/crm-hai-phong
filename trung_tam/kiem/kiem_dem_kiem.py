@@ -90,7 +90,7 @@ with May(0) as m:
             break
         time.sleep(1)
     m1 = dict(d.execute("SELECT * FROM kd_muc WHERE khoa LIKE 'hong_duong-%'").fetchone())
-    cau = kd_soan.soan_duyet(m1, kd_soan.ma_that(), kd_soan.so_lieu([m1]))
+    cau = kd_soan.soan_duyet([m1], kd_soan.ma_that(), kd_soan.so_lieu([m1]))
     kt('câu việc nêu đường, tệp, số đo', 'GET /api/hong-nang' in cau[1] and all(x in cau[0] for x in ('20 lượt hỏng trong 100 lượt', 'trung_tam/nen.py dòng 12')), cau)
     td = d.execute("SELECT id FROM kd_muc WHERE tt='theo_doi'").fetchone()[0]
     i = next(x['id'] for x in r['ds'] if 'hong-nang' in x['tieu'])

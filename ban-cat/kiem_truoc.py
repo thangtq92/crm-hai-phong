@@ -85,6 +85,12 @@ def nhanh(sua, dong):
     return ra
 
 
+def ket_qua(giay, hong, chan):
+    """Dòng cuối. chan: vì sao nhánh chưa được gộp vào main (chan_tu_giao.ly_do), '' là không vướng."""
+    return f'{giay:.0f} giây. ' + ('CHƯA ĐẨY ĐƯỢC, sửa xong chạy lại: ' + '; '.join(x[:120] for x in hong) if hong else f'ĐẨY NHÁNH ĐƯỢC, CHƯA ĐƯỢC GỘP: {chan}' if chan
+                                   else 'ĐẨY ĐƯỢC lên GitHub. Đây chưa phải dấu đạt, chờ GitHub kiểm đủ bộ rồi mới gộp.')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--liet-ke', dest='liet_ke', action='store_true')
@@ -117,8 +123,7 @@ def main():
         for b in ds:
             print(f'  {b[0]}')
         return 0
-    if ly := chan_tu_giao.ly_do(K.H, git('branch', '--show-current').strip(), 'origin/main'):
-        print('LƯU Ý, đẩy nhánh thì được nhưng CHƯA ĐƯỢC GỘP: ' + ly)
+    chan = chan_tu_giao.ly_do(K.H, git('branch', '--show-current').strip(), 'origin/main')
     giu = K.xep_hang()  # noqa: F841, giữ khóa tới hết hàm
     bd, hong = time.time(), nhanh(sua, dong)
     for x in hong:
@@ -137,7 +142,7 @@ def main():
             hong.append(r[0])
     if a.tan_cong and subprocess.run(['bash', 'ban-cat/ra-soat/chay-linux.sh', os.path.join(tempfile.mkdtemp(), 'scratchpad')], cwd=K.H).returncode:
         hong.append('thử tấn công')
-    print(f'\n{time.time() - bd:.0f} giây. ' + ('CHƯA ĐẨY ĐƯỢC, sửa xong chạy lại: ' + '; '.join(x[:120] for x in hong) if hong else 'ĐẨY ĐƯỢC lên GitHub. Đây chưa phải dấu đạt, chờ GitHub kiểm đủ bộ rồi mới gộp.'))
+    print('\n' + ket_qua(time.time() - bd, hong, chan))
     return 1 if hong else 0
 
 

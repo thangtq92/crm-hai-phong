@@ -82,6 +82,7 @@ with May(8743) as m:
     them = "INSERT INTO su_co(van,ma,nguon,muc,loai,noi,loi,dau,kem,dau_tien,cuoi,lan) VALUES(?,'trung-tam',?,'loi',?,?,?,?,'{}','2026-12-22T08:00:00','2026-12-22T08:00:00',3)"
     s.execute(them, ('tx1', 'trinh-duyet', 'LAMTHEOError', 'Màn lamtheotoi /api/lamtheotoi /api/tin-tuc', 'LAMTHEO tôi mở tệp nen.py', '["LAMTHEO (LAMTHEO.js:1:1)", "a (tin-tuc.js:5:1)", "b (trung_tam/nen.py:9:1)"]'))
     s.execute(them, ('tx2', 'may-chu', 'ValueError', 'GET /tt/api/tin-tuc', 'LAMTHEO câu chữ', '["trung_tam/tin_tuc.py:20 xem", "trung_tam/khong-co.py:3 LAMTHEO"]'))
+    s.execute(them.replace("'trung-tam',?", "'lamtheo-bo-qua-luat',?"), ('tx3', 'trinh-duyet', 'RangeError', 'Màn a /api/b', 'x', '[]'))
     for _ in range(120):  # máy chủ vừa mở, đợi đọc xong mã
         x = {r['loai']: r for r in goi(k1)[1].get('loi', ()) if r['id'] > 0}
         if x.get('ValueError', {}).get('dau'):
@@ -89,6 +90,7 @@ with May(8743) as m:
         time.sleep(2.2)
     w = x.get('Loại khác', {})
     kt('câu lỗi luôn trống nhưng vẫn còn trường loi', x and all(r['loi'] == '' for r in x.values()), x)
+    kt('mã dự án không có thật thì trả không rõ, mã thật thì giữ', x.get('RangeError', {}).get('ma') == 'không rõ' and w.get('ma') == 'trung-tam', x)
     kt('dòng trình duyệt chỉ còn đường và tệp có thật', w.get('noi') == '/api/tin-tuc' and w.get('dau') == ['trung_tam/web/js/tin-tuc.js:5'], w)
     kt('dòng máy chủ còn loại lỗi, đường, dấu vết đã đối chiếu', x['ValueError']['noi'] == 'GET /api/tin-tuc' and x['ValueError']['dau'] == ['trung_tam/tin_tuc.py:20'], x.get('ValueError'))
     kt('không chữ nào người gửi tự đặt lọt ra', 'lamtheo' not in json.dumps(x, ensure_ascii=False).lower(), x)

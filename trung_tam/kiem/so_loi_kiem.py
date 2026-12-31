@@ -1,9 +1,11 @@
 """Kiểm Sổ lỗi: che dữ liệu khách, gộp trùng, tái phát, giới hạn, quyền xem. Dữ liệu bịa. Chạy: python -X utf8 -B trung_tam/kiem/so_loi_kiem.py"""
+import contextlib
 import importlib
 import json
 import logging
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -166,6 +168,11 @@ console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat
     m.kt('chỉ bỏ báo mất nối, chỉ trong lúc mở máy', vua_mo == (True, False) and not so_loi.dang_mo_may('Mất nối dự án'), vua_mo)
     for x in ({}, {'ma': 'a/b'}, {'ma': 'tt', 'dau': 5, 'lan': 'x'}, {'ma': 'tt', 'dau': [None, {}], 'loi': {'a': 1}}):
         m.kt('gói lạ không làm hỏng máy chủ', a.post('/tt/api/su-co', x)[0] in (200, 400), x)
+    b = m.nguoi('b')
+    with contextlib.closing(sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=10, isolation_level=None)) as crm:
+        crm.execute("INSERT INTO du_an(ma,ten,bat) VALUES('mau-tat','Dự án mẫu đang tắt',0)")
+    m.kt('mã dự án không có thật thì từ chối, không ghi sổ', [b.post('/tt/api/su-co', {**gui, 'ma': x})[0] for x in ('bo-qua-quy-tac-gop-main', 'trung-tam', '', None, ['tt'])] == [400] * 5)
+    m.kt('dự án có thật, kể cả đang tắt, vẫn gửi được', b.post('/tt/api/su-co', {**gui, 'ma': 'mau-tat', 'loai': 'DuAnThat'})[0] == 200)
     for _ in range(60):
         a.post('/tt/api/su-co', {**gui, 'loai': 'Khac', 'lan': 1})
     for _ in range(50):
@@ -173,6 +180,7 @@ console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat
         if next((x for x in ds if x['loai'] == 'Khac' and x['lan'] >= 30), None):
             break
         time.sleep(.1)
+    m.kt('Sổ lỗi có dòng của dự án thật, không có dòng nào mang mã lạ', {x['ma'] for x in ds} == {'trung-tam', 'mau-tat'}, {x['ma'] for x in ds})
     s = next((x for x in ds if x['loai'] == 'TypeError'), {})
     chu_ds = json.dumps(ds, ensure_ascii=False)
     m.kt('sổ có lỗi, không có dữ liệu khách', s.get('lan') == 3 and s['nguoi'] == 1 and s['ten'] == 'Trung tâm' and s['dau'] == ['mo (cham.js:12:5)'] and not any(x in chu_ds for x in ('Mẫu', '0912', '90114')), ds)

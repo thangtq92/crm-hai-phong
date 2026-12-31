@@ -36,8 +36,8 @@ def da_biet():
     return json.loads(r[0]) if r else {'nhanh': {}, 'loi': '', 'luc': ''}
 
 
-def _dong_so(kho, sha, tep, ten):
-    """Dòng Sổ yêu cầu của nhánh này, {} nếu nhánh chưa ghi sổ."""
+def _cac_dong(kho, sha, tep):
+    """Mọi dòng Sổ yêu cầu ở các tệp mà nhánh này đổi."""
     ds = []
     for t in tep:
         if SO.fullmatch(t):
@@ -46,7 +46,22 @@ def _dong_so(kho, sha, tep, ten):
             except (tai_ngoai.Hong, ValueError, RecursionError):  # một tệp hỏng hay vừa đổi tên không được làm đứng cả lượt đọc
                 continue
             ds += [d for d in tho if isinstance(d, dict)] if isinstance(tho, list) else []
+    return ds
+
+
+def _dong_so(ds, ten):
+    """Dòng Sổ yêu cầu của nhánh này, {} nếu nhánh chưa ghi sổ."""
     return next((d for d in ds if d.get('ma') == ten), next((d for d in ds if d.get('tt') == 'dang'), ds[0] if ds else {}))
+
+
+def _ma_xong(ds):
+    """Mã YC mà nhánh ghi là đã sửa xong: dòng Xong hoặc Chờ lên bản, có mã ở duyet."""
+    return sorted({m for d in ds if d.get('tt') in ('xong', 'cho_len') and isinstance(d.get('duyet'), list) for m in d['duyet'] if isinstance(m, str) and re.fullmatch(r'YC-[1-9]\d{0,8}', m, re.A)})[:100]
+
+
+def bao_xong():
+    """{số YC} mà một nhánh chưa gộp ghi trong Sổ yêu cầu là đã sửa xong. Nhánh có phần mới mà chưa đọc lại thì đợi nhịp sau."""
+    return {int(m[3:]) for n in da_biet()['nhanh'].values() if n['hon'] for m in n.get('xong') or ()}
 
 
 def hoi_nhanh(kho, ten, sha, main):
@@ -55,10 +70,11 @@ def hoi_nhanh(kho, ten, sha, main):
     kq = {'sha': sha, 'main': main, 'hon': r['ahead_by'], 'luc': (cm[-1] if cm else r['merge_base_commit'])['commit']['committer']['date']}
     if not kq['hon']:
         return kq
-    d = _dong_so(kho, sha, [f['filename'] for f in r.get('files') or () if f.get('status') != 'removed'], ten)
+    ds = _cac_dong(kho, sha, [f['filename'] for f in r.get('files') or () if f.get('status') != 'removed'])
+    d = _dong_so(ds, ten)
     chu = {k: ' '.join(str(d.get(k) or '').encode('utf-8', 'replace').decode().split()) for k in ('hoi', 'tt', 'ket_qua', 'van_de')}
     return kq | {'tu': cm[0]['commit']['committer']['date'], 'ten': chu['hoi'][:80] or ten[8:].replace('-', ' '), 'tt': chu['tt'],
-                 'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160], 'phieu': chu['ket_qua'][:1500]}
+                 'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160], 'phieu': chu['ket_qua'][:1500], 'xong': _ma_xong(ds)}
 
 
 def _gio(v):
@@ -143,7 +159,7 @@ def mot_lan():
             if r['conclusion'] not in ('cancelled', 'skipped'):
                 chay.setdefault(r['head_branch'], {k: r[k] for k in ('head_sha', 'status', 'conclusion', 'updated_at')})
         biet, moc = {t: cu[t] for t in co if t in cu}, dt.datetime.now() - dt.timedelta(days=BO)
-        can = [t for t, s in co.items() if t not in biet or biet[t]['sha'] != s or biet[t]['hon'] and biet[t]['main'] != main and _gio(biet[t]['luc']) > moc]
+        can = [t for t, s in co.items() if t not in biet or biet[t]['sha'] != s or biet[t]['hon'] and 'xong' not in biet[t] or biet[t]['hon'] and biet[t]['main'] != main and _gio(biet[t]['luc']) > moc]
         thu_tu = list(chay)
         can.sort(key=lambda t: (t in biet, thu_tu.index(t) if t in chay else len(thu_tu)))
         for t in can[:SO_NHANH]:

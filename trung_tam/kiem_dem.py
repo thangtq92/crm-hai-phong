@@ -8,7 +8,7 @@ import json
 import logging
 import threading
 
-from . import du_an, goi_thue, kd_soan, kd_soi as K, kd_tu_giao as T, nen, so_loi, so_yeu_cau as S, suc_khoe, thong_bao, yc_bao, yc_duyet as Y, yc_sua
+from . import du_an, goi_thue, kd_chac, kd_soan, kd_soi as K, kd_tu_giao as T, nen, so_loi, so_yeu_cau as S, suc_khoe, thong_bao, yc_bao, yc_duyet as Y, yc_sua
 from .nen import Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 TU, DEN, CHUONG = 0, 5, 7  # giờ mở, giờ đóng khung soi; giờ bắt đầu báo chuông
@@ -192,15 +192,16 @@ def _lay(d, ids, tt):
 
 
 def duyet(uid, ids):
-    """Chỉ mục trưởng dự án đã soát đạt. Tạo việc và đổi ngăn trong cùng một lần ghi: bấm hai lần không ra hai việc."""
+    """Chỉ mục trưởng dự án đã soát đạt. Các mục cùng một đường thành một việc. Tạo việc và đổi ngăn trong cùng một lần ghi: bấm hai lần không ra hai việc."""
     ds = _lay(nen.db(), ids, ('chu',))
     that, so, ra = kd_soan.ma_that(), kd_soan.so_lieu(ds), []
     if not that[0]:  # chưa có mã để đối chiếu thì câu việc không nêu được chỗ sửa
         raise Loi('CRM đang đọc mã đang chạy nên chưa soạn được việc. Chờ một phút rồi bấm lại')
-    cau = {r['id']: kd_soan.soan_duyet(r, that, so) for r in ds}
+    viec = [(n, kd_soan.soan_duyet(n, that, so, all(kd_chac.chac(r, that, so) for r in n))) for n in kd_soan.nhom(ds, that, so)]
     with ghi() as d:
-        for r in _lay(d, ids, ('chu',)):
-            ra.append(T.tao_viec(d, r, uid, *cau[r['id']])['ma'])
+        _lay(d, ids, ('chu',))
+        for (r, *cung), cau in viec:
+            ra.append(T.tao_viec(d, r, uid, *cau, cung=cung)['ma'])
         nhat_ky(uid, 'Kiểm soát lỗi ban đêm', 'Duyệt tạo việc: ' + ', '.join(ra))
     return {'ma': ra}
 
@@ -233,8 +234,9 @@ def danh_sach(tt, ma, trang, moi):
     luot = {(r['ma'], r['luot']): r for r in rows(d.execute('SELECT * FROM kd_luot WHERE ngay=?', (ngay,)))}
     muc = rows(d.execute("SELECT * FROM kd_muc WHERE tt=? AND (?='' OR ma=?) ORDER BY muc='nguy' DESC,cuoi DESC,id DESC LIMIT ? OFFSET ?", (tt, ma, ma, moi, (trang - 1) * moi)))
     ds, that, so = [], kd_soan.ma_that() if tt == 'chu' else ({}, {}), kd_soan.so_lieu(muc) if tt == 'chu' and muc else None
+    ly_len = T.len_duoc(d, [r['id'] for r in muc]) if tt == 'viec' else {}
     for r in muc:
-        ds.append({k: r[k] for k in ('id', 'ma', 'loai', 'muc', 'tieu', 'dau', 'cuoi', 'dem', 'soat_luc', 'ly', 'tu_ly', 'doi')} | {'ten': ten.get(r['ma'], r['ma']), 'bang': json.loads(r['bang']), 'cho': json.loads(r['cho']), 'soat': json.loads(r['soat']), 'pa': K.phuong_an(r['loai']), 'yc': Y.ma(r['yc']) if r['yc'] else '', 'tu': bool(r['tu_khoa']), 'len_luc': r['len_luc'], 'nhay': tt == 'chu' and kd_soan.cham_nhay(r, that, so)})
+        ds.append({k: r[k] for k in ('id', 'ma', 'loai', 'muc', 'tieu', 'dau', 'cuoi', 'dem', 'soat_luc', 'ly', 'tu_ly', 'doi')} | {'ten': ten.get(r['ma'], r['ma']), 'bang': json.loads(r['bang']), 'cho': json.loads(r['cho']), 'soat': json.loads(r['soat']), 'pa': K.phuong_an(r['loai']), 'yc': Y.ma(r['yc']) if r['yc'] else '', 'tu': bool(r['tu_khoa']), 'len_luc': r['len_luc'], 'chac': tt == 'chu' and kd_chac.chac(r, that, so), 'len_ly': ly_len.get(r['id'], '')})
     lay = lambda m, n: luot.get((m, n)) or {}  # noqa: E731
     return {'luc': bay_gio(), 'khung': [TU, DEN], 'ngay': ngay, 'dem': {k: dem.get(k, 0) for k in TT}, 'ten_tt': TT, 'tt': tt, 'tong': dem.get(tt, 0), 'trang': trang, 'moi': moi, 'ds': ds, 'doc_ma': bool(that[0]), 'tu_giao': T.tinh_trang(),
             'du_an': [{'ma': m, 'ten': t, 'luot1': lay(m, 1).get('luc', ''), 'luot2': lay(m, 2).get('luc', ''), 'loi': lay(m, 2).get('loi') or lay(m, 1).get('loi') or '', 'cho': cho.get(m, 0)} for m, t in ten.items()]}
