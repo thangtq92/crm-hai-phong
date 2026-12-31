@@ -210,5 +210,69 @@
   "agent": [],
   "phat_sinh": "Không có",
   "bai_hoc": "Thêm thị trường mới thì soát tiền tệ, múi giờ, luật dữ liệu trước khi viết lời chào."
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-tinh-nang-chinh",
+  "luc": "2026-12-31T22:06",
+  "tt": "xong",
+  "hoi": "Khách chỉ cần vài tính năng chính của phần mềm: lập bảng phân tích chuyên sâu theo hướng này, đừng rộng lan man",
+  "ket_qua": "Có bảng phân tích tính năng nên bán trước, kèm việc phải xong trước khi nhận khách. Đã được thay bằng bản một giải pháp.",
+  "van_de": "Bản đầu còn hai lời chào, vẫn rộng.",
+  "giai_phap": "Chốt một lời chào duy nhất, tính năng khác bán thêm sau.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:06"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:10"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Bán phần mềm nhiều tính năng thì chọn một việc của khách, không kể danh sách.",
+  "xong_luc": "2026-12-31T22:10"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-mot-giai-phap",
+  "luc": "2026-12-31T22:10",
+  "tt": "xong",
+  "hoi": "Giải pháp quản lý khách hàng và chăm sóc lại khách cũ tăng trưởng lợi nhuận.",
+  "ket_qua": "Bảng phân tích, chiến dịch, lịch bài, kịch bản và bối cảnh của đội agent đã sửa theo một giải pháp, bốn màn.",
+  "van_de": "Chưa có giá, chưa có số thật được phép công bố, menu của khách mới còn dài.",
+  "giai_phap": "Tính điểm hòa vốn bằng số của từng shop, không hứa phần trăm. Làm bản gọn cho khách mới trước khi nhận khách.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:10"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:20"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Nói về lợi nhuận thì tính bằng số của khách, không hứa kết quả.",
+  "xong_luc": "2026-12-31T22:20"
  }
 ]
