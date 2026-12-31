@@ -16,7 +16,9 @@ import ssl
 import sys
 import threading
 import time
+from array import array
 from concurrent.futures import ThreadPoolExecutor
+from functools import reduce
 from operator import add
 
 from . import an_ninh, bat_thuong, cho_mo, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, soi_tien_trinh, tep
@@ -470,29 +472,69 @@ def _thu():
         return None
 
 
-def _toc(c, tu, den='9', dai=13):
-    """dai: theo_gio gộp theo giờ (13) hay theo ngày (10). Bảy ngày có vài chục nghìn dòng nên đọc ô đếm từng mẻ, mỗi dòng chỉ cộng một lần cho mỗi bảng."""
-    ma, dg, gio = {}, {}, {}
+NHO_NGAY = 9  # ngày đã qua thì số đo không đổi nữa nên nhớ sẵn phần đã cộng. Ngày cũ hơn đã được gop_ngay gộp thành một dòng mỗi đường, đọc thẳng cũng nhanh
+_ngay_cu = {}  # (tệp, ngày) -> (dấu của ngày đó, kết quả _cong_doan), vài MB
 
-    def cong(kho, k, lan, tong, lau, hong, o):
-        v = kho.get(k)
-        if v is None:
-            kho[k] = [lan, tong, lau, hong, o]
-        else:
-            v[0] += lan
-            v[1] += tong
-            v[2] = max(v[2], lau)
-            v[3] += hong
-            v[4] = list(map(add, v[4], o))
+
+def _cong_doan(c, tu, den):
+    """Cộng các dòng đo từ tu tới trước den, trả ({(mã, đường): v}, {giờ: v}), v = [lượt, từng số tong, lâu nhất, hỏng, ô đếm].
+    tong là số lẻ nên giữ từng số, để _gop cộng lần lượt đúng thứ tự dòng: cộng khác thứ tự thì phần đuôi lệch, làm tròn ra khác một đơn vị."""
+    dg, gio, ten = {}, {}, {}
     cur = c.execute('SELECT gio,ma,duong,lan,tong,lau,hong,o FROM duong WHERE gio>=? AND gio<?', (tu, den))
     while me := cur.fetchmany(2000):
-        for (g, m, d, *so, _), o in zip(me, json.loads(f"[{','.join(r[7] for r in me)}]")):
-            cong(dg, (m, d.replace('/api/hoi_quy', '/api/cham_lai_khach_hang')), *so, o)  # số đo ghi trước khi đổi tên thì gộp vào tên mới
-            if 'Tệp giao diện' not in d:  # tệp tĩnh đông và nhanh, gộp vào sẽ che mất chỗ chậm
-                cong(gio, g[:dai], *so, o)
+        for (g, m, d, lan, tong, lau, hong, _), o in zip(me, json.loads(f"[{','.join([r[7] for r in me])}]")):
+            t = ten.get(d)
+            if t is None:  # số đo ghi trước khi đổi tên thì gộp vào tên mới; tệp tĩnh đông và nhanh, gộp vào theo giờ sẽ che mất chỗ chậm
+                t = ten[d] = d.replace('/api/hoi_quy', '/api/cham_lai_khach_hang'), 'Tệp giao diện' not in d
+            for kho, k in ((dg, (m, t[0])), (gio, g)) if t[1] else ((dg, (m, t[0])),):
+                v = kho.get(k)
+                if v is None:
+                    kho[k] = [lan, array('d', (tong,)), lau, hong, o]
+                else:
+                    v[0] += lan
+                    v[1].append(tong)
+                    v[2] = max(v[2], lau)
+                    v[3] += hong
+                    v[4] = [*map(add, v[4], o)]
+    return dg, gio
+
+
+def _gop(kho, k, v):
+    """Cộng thêm v của _cong_doan vào kho[k]."""
+    cu = kho.get(k) or (0, 0, 0, 0, (0,) * len(v[4]))
+    kho[k] = [cu[0] + v[0], reduce(add, v[1], cu[1]), max(cu[2], v[2]), cu[3] + v[3], [*map(add, cu[4], v[4])]]
+
+
+def _cac_doan(c, tu, den):
+    """Lần lượt _cong_doan của từng đoạn trong khoảng, ngày đã qua thì lấy bản nhớ sẵn. Dấu gồm số dòng, tổng lượt, thời gian, số lượt hỏng của ngày: ai ghi thêm hay gộp lại đều làm nó đổi."""
+    ngay = [n for i in range(NHO_NGAY, 0, -1) if tu <= (n := lui_ngay(i)[:10]) and n + 'U' <= den]  # 'T' đứng trước 'U': n + 'U' là hết ngày n
+    if not ngay:
+        yield _cong_doan(c, tu, den)
+        return
+    dau = {r[0]: tuple(r) for r in c.execute('SELECT substr(gio,1,10),COUNT(*),SUM(lan),SUM(tong),SUM(lau),SUM(hong) FROM duong WHERE gio>=? AND gio<? GROUP BY 1', (ngay[0], ngay[-1] + 'U'))}
+    han = lui_ngay(NHO_NGAY)[:10]
+    for k in [k for k in list(_ngay_cu) if k[1] < han]:
+        _ngay_cu.pop(k, None)
+    yield _cong_doan(c, tu, ngay[0])
+    for n in ngay:
+        co = _ngay_cu.get((_tep(), n))
+        if not co or co[0] != dau.get(n):
+            co = _ngay_cu[_tep(), n] = dau.get(n), _cong_doan(c, n, n + 'U')
+        yield co[1]
+    yield _cong_doan(c, ngay[-1] + 'U', den)
+
+
+def _toc(c, tu, den='9', dai=13):
+    """dai: theo_gio gộp theo giờ (13) hay theo ngày (10)."""
+    ma, dg, gio = {}, {}, {}
+    for theo_duong, theo_gio in _cac_doan(c, tu, den):
+        for k, v in theo_duong.items():
+            _gop(dg, k, v)
+        for g, v in theo_gio.items():
+            _gop(gio, g[:dai], v)
     for (m, d), v in dg.items():
         if 'Tệp giao diện' not in d:
-            cong(ma, m, *v)
+            _gop(ma, m, [v[0], (v[1],), *v[2:]])
 
     def gon(v):
         return dict(lan=v[0], tb=round(v[1] / v[0]), lau=round(v[2]), hong=v[3], p50=phan_vi(v[4], 50, v[2]), p95=phan_vi(v[4], 95, v[2]), tong=round(v[1]))
