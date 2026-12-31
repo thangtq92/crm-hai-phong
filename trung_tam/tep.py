@@ -105,7 +105,7 @@ def _trang_goc(ds_css=CSS, ds_js=JS):
     js = ''.join(f'<script src="{d}"></script>\n' for d in co('js', ds_js))
     return nhan.doi(f"""<!doctype html>
 <html lang="vi" data-ma="tt"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#102b4f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -164,7 +164,7 @@ def trang_chan(ma, cho):
     """Trang của người bị chặn ở cửa. Kiểu nằm ngay trong trang vì các tệp khác cũng bị chặn."""
     lau = f'Thử lại sau {max(1, round(cho / 60))} phút. ' if cho else ''
     return f"""<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Chưa mở được</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="robots" content="noindex,nofollow"><title>Chưa mở được</title>
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:#102b4f;color:#1c2a41;font:16px/1.55 "Segoe UI",system-ui,sans-serif}}main{{max-width:360px;padding:30px;border-radius:16px;background:#fff;text-align:center}}h1{{margin:0 0 8px;font-size:21px}}p{{margin:0;color:#586680}}b{{display:inline-block;margin-top:16px;padding:8px 18px;border-radius:10px;background:#eaf1f9;color:#102b4f;font:700 20px/1.3 Consolas,monospace;letter-spacing:.12em}}</style></head>
 <body><main><h1>Chưa mở được trang này</h1><p>{lau}Nếu bạn là người của công ty hoặc khách của dự án, đọc mã dưới đây cho người phụ trách.</p><b>{ma}</b></main></body></html>""".encode()
 
@@ -179,7 +179,7 @@ def noi_goc(ma, dong):
 def trang_bao(tieu, mo, nut, tu_lai=0):
     e = html.escape
     return f"""<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="robots" content="noindex,nofollow">
 {f'<meta http-equiv="refresh" content="{tu_lai}">' if tu_lai else ''}<title>{e(tieu)}</title><link rel="stylesheet" href="/tt/css/vao.css"></head>
 <body><main class="cong"><div><img class="cong-logo" src="/tt/img/logo-trang.png" alt="{e(nhan.doi('Hải Phong Global'))}">
 <div class="cong-hop"><h1>{e(tieu)}</h1><p class="mo">{e(mo)}</p><a class="nut chinh to" href="{e(nut[0])}">{e(nut[1])}</a></div></div></main></body></html>""".encode()

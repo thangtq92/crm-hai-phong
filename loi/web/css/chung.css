@@ -27,6 +27,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Không phóng cả trang bằng hai ngón hay chạm đúp, vẫn cuộn dọc, ngang. Ảnh lớn, bản đồ, hình 3D tự phóng trong khung của nó */
+html { touch-action: pan-x pan-y; }
 html:has(.cong) { overflow-y: auto !important; }
 html { overflow-y: scroll; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 15px/1.5 var(--phong); color: var(--chu); background: var(--nen); }

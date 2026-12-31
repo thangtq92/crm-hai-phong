@@ -8,16 +8,16 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "ma": "viec/lc-bao-viec-xong",
   "hoi": "Trên di động đang zoom được, tắt chế độ zoom để không lộn xộn màn hình",
-  "ket_qua": "GIAO VIỆC lc, việc nhỏ, làm TRƯỚC phiếu báo việc xong, có thể ra bản riêng.\n1) Điện thoại, máy tính bảng: chụm hai ngón và chạm đúp không phóng to cả trang. Áp dụng ở dự án, Trung tâm, trang đăng nhập, cổng đối tác.\n2) Giữ nguyên chỗ cần phóng: xem ảnh to, bản đồ giao hàng, bản đồ 3D. Phóng ở trong khung đó, không phóng cả trang.\n3) Bài hướng dẫn vẫn phóng được.\nCHỖ SỬA: thẻ viewport ở loi/web/index.html, trung_tam/tep.py, trung_tam/cong_dt.py; touch-action ở chung.css.",
+  "ket_qua": "Trên điện thoại, máy tính bảng, chụm hai ngón và chạm đúp không còn phóng cả trang ở dự án, Trung tâm, trang đăng nhập, cổng đối tác. Ảnh mở lớn trong giao việc, yêu cầu, chat thì phóng riêng ảnh: chụm hai ngón, chạm đúp, kéo xem góc khác. Bài hướng dẫn vẫn phóng được như cũ. Máy giả lập Android: trước khi sửa trang phóng tới 5 lần, sau khi sửa giữ nguyên; cuộn trang, vuốt ngang, chạm nhanh hai lần vào nút, vuốt sang ảnh sau vẫn chạy.",
   "loai_vd": "gioi_han",
-  "van_de": "iPhone bỏ qua user-scalable=no khi mở bằng Safari nên chỉ sửa thẻ viewport là chưa đủ, phải chặn thêm bằng touch-action và gesturestart. Người mắt kém mất cách phóng cả trang.",
-  "giai_phap": "KIỂM: vuốt cuộn trang, vuốt ngang bảng, kéo tải lại, kéo bản đồ, xem ảnh vẫn chạy như cũ; chạm nhanh hai lần vào nút vẫn ăn. Ô nhập giữ cỡ chữ 16px để iPhone không tự phóng. Thử được bằng máy giả lập thì ghi rõ là giả lập, nhờ chủ dự án thử trên iPhone thật. LÊN: tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md.",
-  "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "van_de": "Mới thử bằng máy giả lập Android, chưa thử trên iPhone thật. Chưa chụm thử được trên bản đồ giao hàng vì máy thử không có dự án. Người mắt kém mất cách phóng cả trang.",
+  "giai_phap": "Nhờ chủ dự án thử trên iPhone: chụm hai ngón ở một màn bất kỳ, rồi chụm trên bản đồ giao hàng và trên một ảnh trong giao việc. Bản đồ và hình 3D tự xử lý cử chỉ trong khung nên phần sửa này không chạm tới. Cần chữ to hơn thì chỉnh cỡ chữ trong cài đặt của máy.",
+  "phat_sinh": "Khung xem ảnh trước đây nhờ phóng cả trang mới xem được chi tiết, tắt zoom thì mất. Đã thêm phóng ngay trong khung ảnh.",
+  "bai_hoc": "Tắt một cử chỉ của trình duyệt thì tìm các màn đang sống nhờ cử chỉ đó và thay bằng cách riêng trước khi tắt.",
   "agent": [],
   "tien_trinh": [
    {
@@ -30,7 +30,7 @@
    },
    {
     "ten": "lc viết, kiểm xong",
-    "luc": ""
+    "luc": "2026-12-31T13:15"
    },
    {
     "ten": "Lên trang chính",
