@@ -1,0 +1,47 @@
+[
+ {
+  "id": "lc-3112-loi-tu-giao",
+  "luc": "2026-12-31T19:20",
+  "phien": "Cloud 31/12, đội lc",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "tt": "dang",
+  "hoi": "Vẫn còn rất nhiều lỗi, phải tự động đẩy sang việc sửa cho agent hàng ngày",
+  "ket_qua": "Đã viết trên nhánh, chưa gộp, chưa lên. Chủ dự án giao thẳng trong phiên lc nên không có mã YC. Sau đêm soi, lỗi phần mềm đã soát đạt tự thành việc cho đội, tối đa 5 việc mỗi đêm, dừng khi còn 10 việc chưa xong. Lỗi có thể đụng tiền, lương, quyền, khóa, xóa dữ liệu, đẩy đơn vẫn chờ bạn duyệt. Việc xong 3 ngày không gặp lại thì lỗi tự thành Đã sửa. Có công tắc tắt ngay ở màn Lỗi soi ban đêm.",
+  "van_de": "Đêm soi đã tìm và soát lỗi nhưng dừng ở ngăn Chờ duyệt, nên đội không có việc để nhận nếu bạn chưa bấm. Chữ trong Sổ lỗi thì ai mở CRM cũng gửi lên được, tự giao nguyên văn là để người ngoài ra lệnh cho đội.",
+  "loai_vd": "cho",
+  "giai_phap": "Nối đoạn còn thiếu. Câu việc tự giao chỉ gồm số và phần đối chiếu được với mã đang chạy, không chép chữ nào từ câu lỗi. Phần nhạy nhận ra bằng tên đường, tệp, dấu vết, quyền khai ở đường và bảng đường đó ghi.",
+  "phat_sinh": "Việc vừa sửa xong mà số đo cũ còn trong 7 ngày thì đêm soi coi là gặp lại, tự giao sẽ giao lặp mỗi đêm. Đã ghi lúc máy chủ thấy việc xong và chỉ tính số đo sau lúc đó.",
+  "bai_hoc": "Trước khi cho máy tự làm một bước trước đây có người bấm, tìm chữ người ngoài gửi được vào bước đó và tìm vòng lặp mà người bấm vẫn đang chặn hộ.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết phần tự giao, công tắc, khép vòng và phép kiểm",
+    "ket_qua": "Viết xong trên nhánh, chờ người khác soát"
+   }
+  ],
+  "ma": "viec/lc-loi-tu-giao",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong trên nhánh",
+    "luc": "2026-12-31T19:38"
+   },
+   {
+    "ten": "Soát bảo mật, kiểm trọn bộ",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   },
+   {
+    "ten": "Xem đêm đầu tự giao đúng việc",
+    "luc": ""
+   }
+  ]
+ }
+]
