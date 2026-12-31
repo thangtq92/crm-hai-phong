@@ -4,9 +4,9 @@ const YCS = '/tt/api/so-yeu-cau/muc';
 const YCS_MAU = { 1: 'do', 2: 'cam', 3: 'xanh', 4: 'mo' };
 const ycUu = (r, ten) => html`<span class="yc-uu ${YCS_MAU[r.uu]}">${ten[r.uu]}</span>`;
 
-/* r trống là thêm mới. Thêm thì kèm ảnh được luôn; sửa thì ảnh nằm ở hộp chi tiết. Form dùng chung với nhân viên (yc-form.js) */
-const ycSoan = (d, r) => App.ycForm({
-  tieuDe: r ? `Sửa ${r.ma}` : 'Thêm yêu cầu', nut: r ? 'Lưu' : 'Thêm', ten: d, r: r && { ...r, anh: [] }, cu: !!r && !(r.tieu && r.loai), mo: 1870, anh: 10, duong: r ? '' : YCA,
+/* r trống là thêm mới, san là phần điền sẵn. Thêm thì kèm ảnh được luôn; sửa thì ảnh nằm ở hộp chi tiết. Form dùng chung với nhân viên (yc-form.js) */
+const ycSoan = (d, r, san) => App.ycForm({
+  tieuDe: r ? `Sửa ${r.ma}` : 'Thêm yêu cầu', nut: r ? 'Lưu' : 'Thêm', ten: d, r: r ? { ...r, anh: [] } : san && { tieu: '', loai: '', uu: 3, anh: [], ...san }, cu: !!r && !(r.tieu && r.loai), mo: 1870, anh: 10, duong: r ? '' : YCA,
   dan: r?.tt === 'gui' ? 'Việc này đã giao đội. Sửa chữ thì nó về lại ô Chờ đội nhận.' : r?.nguoi ? 'Người gửi và cả công ty đọc được phần chữ này.' : 'Ghi rõ màn nào, muốn khác hiện nay ở chỗ nào.',
   them: r ? '' : html`<label class="yc-duyet-luon"><input type="checkbox" name="duyet" checked> Duyệt luôn, đưa vào ô Chờ đội nhận</label>`,
   luu: async ({ anh, bo, ...v }, f) => {

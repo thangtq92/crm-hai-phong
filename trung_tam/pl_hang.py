@@ -1,0 +1,68 @@
+"""Hồ sơ từng agent: cấp bậc, hạng trong đội, huy hiệu, việc gần đây. phong_lap_trinh.tong() kèm vào từng vai, màn Đội agent hiện ra (web/js/pl-doi.js).
+
+Tính hết từ trường agent của Sổ yêu cầu, không ai chấm tay và không có bảng riêng. Việc không ghi agent nào làm thì không tính cho ai, không đoán.
+Điểm: việc đã lên bản 10, làm xong chờ lên bản 5, có ghi bài học thêm 3. Mỗi agent một lần cho mỗi việc."""
+from . import so_yeu_cau as S
+from .nen import lui_ngay
+from .pl_bao_cao import _co
+
+DIEM = {'xong': 10, 'cho_len': 5}
+BAI = 3
+CAP = ((1, 'Lính mới', 0), (2, 'Vào guồng', 30), (3, 'Cứng tay', 100), (4, 'Cao thủ', 250), (5, 'Huyền thoại', 600))  # (số cấp, tên, từ bao nhiêu điểm)
+HUY = (  # (mã, tên, điều kiện, cần bao nhiêu)
+    ('mo_hang', 'Mở hàng', 'Làm xong việc đầu tiên', 1),
+    ('chay_may', 'Cháy máy', 'Xong 3 việc trong một ngày', 3),
+    ('deu_tay', 'Đều tay', '5 trong 7 ngày gần nhất có việc xong', 5),
+    ('muot', 'Mượt', '10 việc gần nhất không việc nào vướng', 10),
+    ('chia_se', 'Chia sẻ', '5 việc có ghi bài học', 5),
+    ('tram_tran', 'Trăm trận', 'Làm xong 100 việc', 100))
+GAN = 5
+
+
+def cap(diem):
+    """{so, ten, tu, ke: {ten, tu} hoặc None khi đã cao nhất}."""
+    i = max(k for k, c in enumerate(CAP) if diem >= c[2])
+    return {'so': CAP[i][0], 'ten': CAP[i][1], 'tu': CAP[i][2], 'ke': {'ten': CAP[i + 1][1], 'tu': CAP[i + 1][2]} if i + 1 < len(CAP) else None}
+
+
+def _ngay(d):
+    return (d.get('xong_luc') or d['luc'])[:10]
+
+
+def _huy(xong, tuan):
+    """Mỗi huy hiệu đi tới đâu. xong: việc đã xong của một agent, mới nhất trước."""
+    ngay, muot = {}, 0
+    for d in xong:
+        ngay[_ngay(d)] = ngay.get(_ngay(d), 0) + 1
+    for d in xong:
+        if d.get('loai_vd'):
+            break
+        muot += 1
+    co = {'mo_hang': len(xong), 'chay_may': max(ngay.values(), default=0), 'deu_tay': sum(n >= tuan for n in ngay), 'muot': muot, 'chia_se': sum(_co(d.get('bai_hoc')) for d in xong), 'tram_tran': len(xong)}
+    return [{'ma': m, 'ten': t, 'mo': mo, 'co': min(co[m], can), 'can': can, 'dat': co[m] >= can} for m, t, mo, can in HUY]
+
+
+def ho_so():
+    return tinh(map(S.da_len, S.doc()), lui_ngay(6)[:10])
+
+
+def luat():
+    return {'diem': {**DIEM, 'bai': BAI}, 'cap': [{'so': s, 'ten': t, 'tu': d} for s, t, d in CAP]}
+
+
+def tinh(so, tuan):
+    """so: các dòng Sổ. tuan: ngày đầu của 7 ngày gần nhất. -> {mã agent: hồ sơ}."""
+    cua = {m: [] for m in S.AGENT}
+    for d in sorted((d for d in so if d['kieu'] != 'tu_hoc'), key=lambda d: d['luc'], reverse=True):
+        for a in {a['ma']: a for a in d.get('agent') or []}.values():
+            cua[a['ma']].append((d, a))
+    kq = {}
+    for m, ds in cua.items():
+        xong = [d for d, _ in ds if d['tt'] in DIEM]
+        diem = sum(DIEM[d['tt']] + BAI * _co(d.get('bai_hoc')) for d in xong)
+        kq[m] = {'ma': m, 'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in xong), 'cho_len': sum(d['tt'] == 'cho_len' for d in xong), 'tuan': sum(_ngay(d) >= tuan for d in xong), 'diem': diem, 'cap': cap(diem), 'huy': _huy(xong, tuan),
+                 'gan': [{'id': d['id'], 'luc': d['luc'], 'tt': d['tt'], 'ban': d.get('ban', ''), 'viec': a['viec'], 'ket_qua': a['ket_qua']} for d, a in ds[:GAN]]}
+    for r in kq.values():  # bằng điểm thì cùng hạng; chưa có điểm thì chưa xếp
+        r['hang'] = 1 + sum(o['diem'] > r['diem'] for o in kq.values()) if r['diem'] else None
+    return kq
+
