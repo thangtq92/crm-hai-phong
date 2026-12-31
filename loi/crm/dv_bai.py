@@ -77,6 +77,8 @@ def luu(x, b):
         raise Loi('Người duyệt phải khác người viết')
     if d['duyet_id'] and d['duyet_id'] != g.get('duyet_id') and d['duyet_id'] not in dich_vu.nguoi_duyet(db):
         raise Loi('Người được chọn chưa có quyền duyệt')
+    if cu and cu['tt'] == CHO and cu['viet_id'] == x.user['id'] != d['viet_id']:  # đổi tên người viết rồi tự duyệt
+        raise Loi('Bài đang chờ duyệt thì bạn không tự rút tên mình ra được. Rút bài về rồi hãy đổi người viết')
     if cu and cu['tt'] >= CHO:
         doi = [t for k, t in KHOA.items() if d[k] != cu[k]]
         if doi:

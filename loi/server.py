@@ -25,8 +25,9 @@ from crm.san import dau, san_gui
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
-for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_tep', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nh', 'dv_nhap', 'dv_ke_ky', 'dv_kieu', 'dv_roadmap', 'dv_ket_qua', 'dv_bc', 'dv_ls_duyet', 'dv_abm', 'dv_tc', 'dv_mau', 'media', 'media_lam', 'nhan_dien') if du_an.DV else ('anh', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua', 'nhan_dien'):
+for m in ('anh', 'ghim', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_tep', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nh', 'dv_nhap', 'dv_ke_ky', 'dv_kieu', 'dv_roadmap', 'dv_ket_qua', 'dv_bc', 'dv_ls_duyet', 'dv_abm', 'dv_tc', 'dv_mau', 'media', 'media_lam', 'nhan_dien') if du_an.DV else ('anh', 'ghim', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua', 'nhan_dien'):
     importlib.import_module('crm.api_' + m)
+api_ghim = sys.modules['crm.api_ghim']
 for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'mat_khach', 'cham_lai_khach_hang') if BAN_LE else ():
     importlib.import_module('crm.bc_' + m)
 if du_an.D['ket_noi']:
@@ -49,7 +50,7 @@ CONG_KHAI = os.environ.get('CRM_CONG_KHAI', '')  # bản cho team thử qua mạ
 KHOA_THU = {'/api/setup', '/api/mau/xoa', '/api/nhan_vien/luu', '/api/password', '/api/vai_tro/luu', '/api/vai_tro/xoa'} if CONG_KHAI else set()
 GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
 MAY_NAY = ('127.0.0.1', '::1')
-KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon', '/api/xuat/bang', '/api/xuat/cot', '/api/dv/mau'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
+KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon', '/api/tuy_chon/ghim', '/api/xuat/bang', '/api/xuat/cot', '/api/dv/mau'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
 MO_KHOA = {}  # {đường mở nhận gói lớn: (hàm kiểm khóa gọi trước khi đọc gói, số byte tối đa)}
 CHI_DOC = {'/api/nhap/xem', '/api/dv/nhap/xem', '/api/xuat/bang', '/api/anh/gon', '/api/dv/mau', '/api/dv/tc/goi/xem', '/api/dv/tc/uoc', '/api/nhan_dien/tinh', '/api/nhan_dien/doc'}  # lệnh gửi lên nhưng không ghi cơ sở dữ liệu: không bắt người khác chờ trong lúc phân tích tệp
@@ -121,7 +122,7 @@ def me(x):
         tai = x.ip in MAY_NAY and not CONG_KHAI
         return {'user': None, 'trung_tam': noi_bo.CO, 'du_an': {'ma': du_an.MA, 'ten': du_an.TEN, 'logo': du_an.D['logo']}, 'can_cai': cai, 'tai_may_chu': tai, 'co_ban_sao': cai and tai and sao_luu.co_ban_dung_duoc()}
     vt = one(x.db.execute('SELECT ten FROM vai_tro WHERE id=?', (x.user['role'],)))
-    return {'trung_tam': noi_bo.CO, 've_trung_tam': bool(x.user.get('tt')), 'user': {**{k: x.user[k] for k in ('id', 'name', 'username', 'role', 'anh', 'gioi')}, 'tuy_chon': json.loads(x.user.get('tuy_chon') or '{}'), 'vai_tro': vt['ten'] if vt else '', 'quyen': sorted(x.user['quyen'])}}
+    return {'trung_tam': noi_bo.CO, 've_trung_tam': bool(x.user.get('tt')), 'user': {**{k: x.user[k] for k in ('id', 'name', 'username', 'role', 'anh', 'gioi')}, 'chu': x.user.get('chu') is True, 'tuy_chon': json.loads(x.user.get('tuy_chon') or '{}'), 'ghim_vai': api_ghim.theo_vai(x.db).get(x.user['role']) or [], 'vai_tro': vt['ten'] if vt else '', 'quyen': sorted(x.user['quyen'])}}
 
 
 @route('POST', '/api/setup')

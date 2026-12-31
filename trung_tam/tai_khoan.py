@@ -268,10 +268,10 @@ def man_tt(u):
 def toi(x):
     if not x.user:
         return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']} | ({'khach': True} if goi_thue.LA_KHACH else {})
-    from . import boi_canh, tro_ly
+    from . import boi_canh, ghim, tro_ly
     v = x.user['vai_he_thong']
     nhac = goi_thue.cau_nhac() if goi_thue.LA_KHACH and (v == 'chu' or goi_thue.goi()['chi_xem']) else ''
-    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': man_tt(x.user), 'ns': _ns_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'canh': boi_canh.cua(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': man_tt(x.user), 'ns': _ns_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'canh': boi_canh.cua(x.user['id']), 'khach': goi_thue.LA_KHACH, 'ghim': ghim.cua(x.user)}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
 
 @route('GET', '/tt/api/cua-toi')

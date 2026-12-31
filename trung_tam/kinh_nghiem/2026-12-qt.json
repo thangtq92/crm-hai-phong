@@ -357,5 +357,50 @@
   "so": [
    "qt-3112-vinalift-dung"
   ]
+ },
+ {
+  "id": "kn-viec-cu-chua-noi-ma",
+  "tk": "qt",
+  "mang": "quy_trinh",
+  "loi": "Trong 50 việc đang chờ có 16 việc đã làm xong từ trước, suýt làm lại.",
+  "goc": "Dòng trong sổ ghi chờ chủ dự án mà không ghi mã YC, nên CRM tạo lại thành việc mới ở Duyệt việc.",
+  "lam": "Trước khi nhận loạt việc thì so nguyên câu với sổ. Làm xong ghi mã vào trường duyet ngay.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "CLAUDE.md mục 7, ghi mã vào trường duyet"
+  },
+  "tu": [
+   "trung_tam/nhat_ky_yeu_cau/",
+   "trung lap"
+  ],
+  "lan": [
+   "2026-12-31"
+  ],
+  "so": [
+   "qt-3112-50-viec-da-giao"
+  ]
+ },
+ {
+  "id": "kn-so-dong-lam-ma",
+  "tk": "qt",
+  "mang": "du_lieu",
+  "loi": "Xóa khách landing cuối rồi có khách mới thì khách mới bị nhận nhầm là người cũ khi chuyển sang dự án.",
+  "goc": "Dùng số dòng làm mã gửi sang nơi khác. SQLite cấp lại số của dòng cuối vừa xóa.",
+  "lam": "Mã gửi ra ngoài phải là mã ngẫu nhiên lưu cùng dòng. Lệnh ghi kết quả phải khớp cả mã đó.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/chuyen_khach_kiem.py"
+  },
+  "tu": [
+   "trung_tam/chuyen_khach.py",
+   "trung_tam/khach_web.py",
+   "ma_gui"
+  ],
+  "lan": [
+   "2026-12-31"
+  ],
+  "so": [
+   "qt-3112-chuyen-khach"
+  ]
  }
 ]

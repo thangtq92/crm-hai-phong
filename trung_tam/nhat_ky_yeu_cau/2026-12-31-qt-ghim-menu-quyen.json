@@ -1,0 +1,43 @@
+[
+ {
+  "phien": "Cloud 31/12, Luồng Code 1",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "tk": "qt",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "Đọc mã, rà chồng chéo phân quyền các nghiệp vụ",
+    "ket_qua": "17 chỗ, 3 lỗi rõ đã sửa, còn lại chờ chủ dự án quyết"
+   }
+  ],
+  "loai_vd": "gioi_han",
+  "van_de": "Rà quyền thấy 17 chỗ. Ba lỗi rõ đã sửa. Các chỗ còn lại là cách phân quyền, phải chủ dự án quyết mới sửa.",
+  "giai_phap": "Ghim lưu theo từng người ở từng dự án, vai trò có danh sách sẵn. Luật thông báo có thêm lớp dự án, không vượt được luật bắt buộc của công ty.",
+  "phat_sinh": "Người đã rời dự án vẫn đọc được tin cũ của dự án đó trên chuông. Đã chặn.",
+  "bai_hoc": "Chặn tự duyệt phải chặn cả đường đổi tên người làm lúc đang chờ duyệt, không chỉ chặn ở nút Duyệt.",
+  "id": "qt-3112-ghim-menu-quyen",
+  "luc": "2026-12-31T10:30",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "ma": "viec/qt-ghim-menu-quyen",
+  "hoi": "Thêm tính năng cho phép ghim tối đa 6 menu hay sử dụng theo từng cấp độ tài khoản, dự án. Phần thông báo cũng chia quyền về từng dự án. Rà soát lại các nghiệp vụ khác nữa để không bị chồng chéo phân quyền",
+  "ket_qua": "Ghim được 6 màn ở từng dự án và ở Trung tâm. Thông báo tắt, bật, đặt luật riêng từng dự án. Sửa ba lỗi quyền: màn Cuộc họp ẩn sai người, người làm rút tên rồi tự duyệt ở hạng mục và ở bài viết. Đã mở thử trên máy tính và cỡ điện thoại.",
+  "tien_trinh": [
+   {
+    "ten": "Viết, rà quyền, kiểm, mở thử màn",
+    "luc": "2026-12-31T12:35"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt",
+    "luc": ""
+   }
+  ]
+ }
+]

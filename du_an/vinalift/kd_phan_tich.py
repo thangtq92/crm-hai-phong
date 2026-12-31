@@ -4,7 +4,7 @@ import json
 
 import da.kd_chung as K
 import da.kd_doc as D
-from crm import dv_mkt as M
+from crm import dv_abm as A, dv_mkt as M
 from crm.core import cong_ngay, hom_nay, rows
 
 MAU_IT = 5
@@ -63,9 +63,21 @@ def xem(x):
              ly_thang=_dem([K.LY_DO[h['ma_ly_do']] for h in thang if h['ma_ly_do']]), ly_thua=_dem([K.LY_DO[h['ma_ly_do']] for h in chot if h['buoc'] == K.THUA and h['ma_ly_do']]), doi_thu=_dem([t.strip() for h in chot if h['buoc'] == K.THUA for t in h['doi_thu'].split(',') if t.strip()]),
              thi_truong=_gom(ds, lambda h: [t for t in h['thi_truong'].split(' & ') if t] or ([h['nuoc']] if h['nuoc'] else []), tien), thiet_bi=_gom(ds, lambda h: [h['thiet_bi']] if h['thiet_bi'] else [], tien), chien_dich=_gom(ds, lambda h: [h['cd']] if h['cd'] else ['Không gắn chiến dịch'], tien),
              kieu_mua=_gom(ds, lambda h: [K.KIEU_MUA[h['kieu_mua']]] if h['kieu_mua'] else [], tien))
+    r['avl'] = _avl(x)
     if tien:
         r |= _tien([h for h in het if h['buoc'] < K.THANG], nay)
     return r
+
+
+def _avl(x):
+    """Đang ở đâu trong danh sách nhà cung cấp của khách, theo hạng: [{hang, tong, chua, nop, duyet, tu_choi, trong}]. trong: chưa ai ghi."""
+    dk, a = K.pv_khach(x)
+    g = {}
+    for hang, avl, n in x.db.execute(f'SELECT k.hang,k.avl,COUNT(*) FROM dv_abm k WHERE {dk} GROUP BY 1,2', a):
+        o = g.setdefault(hang, dict(hang=hang, tong=0, trong=0, **{m: 0 for m in A.AVL}))
+        m = avl if avl in A.AVL else 'trong'
+        o['tong'], o[m] = o['tong'] + n, o[m] + n
+    return [g[h] for h in sorted(g, key=lambda h: (not h, h))]
 
 
 def _dem(ds):

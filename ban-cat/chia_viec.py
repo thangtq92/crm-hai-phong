@@ -11,7 +11,7 @@ import sys
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, GOC)
-from trung_tam import pl_chia as C, pl_dau_vao as V  # noqa: E402
+from trung_tam import pl_chia as C, pl_dau_vao as V, pl_dinh_bien as B  # noqa: E402
 from trung_tam.pl_nhom_quet import doc_ma  # noqa: E402
 
 
@@ -28,8 +28,12 @@ def tim_cho(ma, ds):
 
 def lam(ds):
     ma = doc_ma()
-    return C.xep(C.lap_chi_muc(ma), [{'ma': str(v['ma']), 'hoi': v['hoi'], 'muc': C.MUC.get(v.get('muc'), 3), 'co': V.doi(v['hoi'], '')['co'],
+    doi = {str(v['ma']): V.doi(v['hoi'], '')['vai'] for v in ds}
+    r = C.xep(C.lap_chi_muc(ma), [{'ma': str(v['ma']), 'hoi': v['hoi'], 'muc': C.MUC.get(v.get('muc'), 3), 'co': V.doi(v['hoi'], '')['co'],
                                       'cho': tim_cho(ma, v.get('cho')), 'trung': v.get('trung')} for v in ds])
+    # yêu cầu trùng chỉ tính một lần; chưa rõ chỗ sửa thì chưa giao nên chưa tính người
+    r['quan_so'] = B.tinh(B.dem(doi[k[0]] for lo in r['luot'] for g in lo for k in g['viec']), max(map(len, r['luot']), default=0))
+    return r
 
 
 def in_bang(r):
@@ -40,6 +44,8 @@ def in_bang(r):
             so += 1
             print(f"  {so}. {', '.join(' = '.join(v) for v in g['viec'])}: khoảng {g['luot']} lượt gọi, {g['model']}" + (', việc lớn: phân tích trước' if g['lon'] else ''))
             print('     ' + ', '.join(g['tep']))
+    if r['luot']:
+        print(f"\nQuân số cần: {B.cau(r['quan_so'])}. Vai không có tên thì không gọi.")
     if r['chua_ro']:
         print(f"\nChưa rõ chỗ sửa, xem ảnh rồi thêm \"cho\" trước khi giao: {', '.join(r['chua_ro'])}")
     if r['gia_rieng']:

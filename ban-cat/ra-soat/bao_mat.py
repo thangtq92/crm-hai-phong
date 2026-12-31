@@ -29,7 +29,7 @@ MA_GOC, CO_BANG = '', False  # May() điền: thư mục mã đang thử, có b�
 BAN_CAT = os.path.dirname(O_DAY)
 MAU = os.environ.get('MAU_THU') or next(p for p in (os.path.join(BAN_CAT, *['..'] * n, 'slide-crm-hai-phong') for n in range(1, 6)) if os.path.isdir(p))  # chạy được cả ở thư mục việc riêng
 CONG = int(os.environ.get('CONG_BM', 8842))  # hai phiên chạy cùng lúc thì đặt CONG_BM khác nhau
-CHI_XEM_DUOC = ('/api/tuy_chon', '/api/xuat/bang', '/api/xuat/cot')  # lệnh gửi lên mà người chỉ xem dùng được: tùy chọn, cột xuất của chính mình; đóng bảng đang xem thành tệp
+CHI_XEM_DUOC = ('/api/tuy_chon', '/api/tuy_chon/ghim', '/api/xuat/bang', '/api/xuat/cot')  # lệnh gửi lên mà người chỉ xem dùng được: tùy chọn, menu ghim, cột xuất của chính mình; đóng bảng đang xem thành tệp
 CHAN = ('Tài khoản của bạn chưa được mở chức năng này', 'Tài khoản của bạn chỉ được xem, không sửa được dữ liệu')
 kq = []
 

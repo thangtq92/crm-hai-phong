@@ -194,6 +194,8 @@ def luu(db, user, b, hoi_ly=False):
     if d['duyet_id'] and d['duyet_id'] != giu.get('duyet_id') and d['duyet_id'] not in nguoi_duyet(db):
         raise Loi('Người được chọn chưa có quyền duyệt. Đổi vai trò cho họ trước')
     cung = cl.doc(db, cu, d, b)
+    if cu and cu['tt'] == HP and user['id'] in cl.nhom(cu) and user['id'] not in {d['lam_id'], *cung}:  # rút tên mình rồi tự bấm Duyệt là lách luật ở duoc_lam
+        raise Loi('Bạn vừa làm hạng mục đang chờ duyệt này nên không tự rút tên mình ra được. Nhờ người duyệt trả lại rồi hãy đổi người làm')
     dong = cap.doc_dong(cu, giu | d, b, cung, nguoi_duyet(db))
     if 'mot_ky' in b:
         d['mot_ky'] = int(b['mot_ky'] is True)

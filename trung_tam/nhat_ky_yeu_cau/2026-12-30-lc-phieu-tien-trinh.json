@@ -1,0 +1,38 @@
+[
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-30T19:33",
+  "id": "lc-3012-phieu-tien-trinh-ket",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "ma": "viec/lc-tien-trinh-ket",
+  "hoi": "Phiếu qt giao lc: tiến trình phụ của Trung tâm có lúc kẹt và giữ cổng mạng.",
+  "ket_qua": "Đã sửa, để ở nhánh chờ qt gom. Bốn tiến trình phụ (sao lưu, đọc cấu trúc mã, dựng chỉ mục mã, đếm chất lượng mã) không còn mở bằng preexec_fn. Chúng tự hạ ưu tiên ở câu đầu tiên khi chạy, qua một tệp dùng chung uu_tien.py. Windows giữ nguyên cách cũ. Phép kiểm mới uu_tien_kiem.py đạt 8/8: chặn viết lại preexec_fn trong mọi tệp mã, chạy thật cả bốn tiến trình và đọc đúng mức ưu tiên thấp. Trả mã cũ vào thì phép kiểm báo sai.",
+  "loai_vd": "loi",
+  "van_de": "Chưa dựng lại được đúng lúc kẹt, nên sửa theo nguyên nhân qt đã tìm. ra_ma.py được nạp theo hai cách (theo gói và chạy thẳng tệp) nên phải nạp uu_tien theo cả hai.",
+  "giai_phap": "qt gom vào bản kế tiếp, khi đó bỏ dòng tiến trình phụ kẹt khỏi mục Lỗi phát hiện, chưa sửa trong BAN-TIEP.md, và ghi bài học kn-preexec-fn là đã có phép kiểm uu_tien_kiem.py chặn.",
+  "tien_trinh": [
+   {
+    "ten": "qt giao việc",
+    "luc": "2026-12-30T19:33"
+   },
+   {
+    "ten": "lc nhận",
+    "luc": "2026-12-31T09:00"
+   },
+   {
+    "ten": "Xong, kiểm đạt",
+    "luc": "2026-12-31T09:06"
+   },
+   {
+    "ten": "qt gộp vào main",
+    "luc": ""
+   }
+  ],
+  "tk": "lc"
+ }
+]

@@ -41,7 +41,7 @@ Bước nào hỏng thì bấm [[Chạy lại bước này]], không phải làm
 Chưa có khóa AI vẫn dùng được: chọn cổng chép tay, bấm [[Chép lệnh]], dán vào AI đang dùng, rồi dán câu trả lời về và bấm [[Gửi kết quả]].
 
 :::quan-ly
-Tab [[Kho bối cảnh]]: bấm [[Nhập gói]] để đưa skill và bối cảnh vào, xem trước rồi mới ghi. Tệp [[Nội bộ]] không gửi cho AI, trừ khi bạn tự bật ở đúng tệp đó. Tab [[Bộ skill]] để bật, tắt, sửa skill. Tab [[Cổng AI]] để dán khóa, chọn model, nhập giá và đặt [[Trần chi mỗi ngày]]. Khóa đã lưu không hiện lại.
+Tab [[Kho bối cảnh]]: bấm [[Nhập gói]] để đưa skill và bối cảnh vào, xem trước rồi mới ghi. Tệp [[Nội bộ]] không gửi cho AI, trừ khi bạn tự bật ở đúng tệp đó. Tab [[Bộ skill]] để bật, tắt, sửa skill. Tab [[Cổng AI]] để chọn model, nhập giá và đặt [[Trần chi mỗi ngày]]. Khóa thì chỉ Chủ hệ thống dán, bỏ được, đã lưu không hiện lại.
 :::
 
 ## Chiến dịch
@@ -92,7 +92,7 @@ them | [[Thêm bài]] | Bấm dấu cộng trong một ngày thì ngày đăng �
 
 :::luong
 Ý tưởng, Đang viết, Thiết kế | Người viết tự chuyển qua lại giữa ba bước này
-Chờ duyệt | Gửi duyệt rồi thì chữ bài khóa lại, muốn sửa phải rút về
+Chờ duyệt | Gửi duyệt rồi thì chữ bài khóa lại, muốn sửa hoặc đổi người viết là chính mình thì phải rút về
 Đã lên lịch | Người duyệt chốt ngày và giờ đăng
 Đã đăng | Dán link bài, CRM ghi ngày đăng để tính đúng hẹn
 :::

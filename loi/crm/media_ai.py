@@ -8,7 +8,7 @@ import threading
 from . import core, media_kb, media_lenh, media_mau
 from . import media as M
 from .core import Loi, bay_gio, chen, doc_int, hom_nay, nhat_ky, one, sua
-from .nguon import ai_chat, luu_khoa
+from .nguon import ai_chat
 
 VIEC = {'phan_tich': 'Phân tích mẫu', 'kich_ban': 'Viết kịch bản'}
 MAC_DINH = {'model': 'claude-opus-5-6', 'tran_lan': 30, 'tran_usd': 2}  # mức tự đặt, người duyệt đổi trong Cài đặt của màn
@@ -27,22 +27,6 @@ def luu_cai(x, b):
     d = dict(model=M.khoa_trong(b.get('model'), ai_chat.MODEL, 'Loại AI', rong=False), tran_lan=doc_int(b.get('tran_lan'), 'Số lượt mỗi ngày', 0, 500), tran_usd=doc_int(b.get('tran_usd'), 'Trần USD mỗi ngày', 0, 100))
     x.db.execute("INSERT OR REPLACE INTO settings(key,value) VALUES('media_ai',?)", (json.dumps(d),))
     nhat_ky(x.db, x.user['id'], 'Sửa mức dùng AI phòng Media', f"{d['tran_lan']} lượt, {d['tran_usd']} USD mỗi ngày")
-
-
-def doi_khoa(x, khoa):
-    """Lưu hoặc xóa khóa Claude của dự án. Hỏi thử Claude trước (không tốn tiền), nhả khóa ghi trong lúc chờ."""
-    khoa = khoa.strip() if isinstance(khoa, str) else ''
-    if khoa and not ai_chat.DANG_KHOA.fullmatch(khoa):
-        raise Loi('Khóa Claude bắt đầu bằng sk-ant-. Chép lại cả dòng khóa')
-    if khoa:
-        model = cai(x.db)['model']
-        with core.ngoai_khoa():
-            try:
-                ai_chat.thu_khoa(khoa, model)
-            except ai_chat.LoiAI as e:
-                raise Loi(e.msg) from None
-    luu_khoa(ai_chat.KHOA, khoa)
-    nhat_ky(x.db, x.user['id'], 'Lưu khóa Claude' if khoa else 'Xóa khóa Claude', 'Từ Phòng Media')
 
 
 def da_dung(db):
@@ -94,7 +78,7 @@ def chay(x, b):
     """{viec, id}: nhận việc, trả {id} để màn hỏi lại kết quả. Vượt trần ngày thì từ chối trước khi gọi ra ngoài."""
     db, khoa = x.db, ai_chat.khoa()
     if not khoa:
-        raise Loi('Dự án chưa có khóa Claude. Dùng Chép lệnh, hoặc nhờ người quản lý thêm khóa', 409)
+        raise Loi('Dự án chưa có khóa Claude. Dùng Chép lệnh, hoặc nhờ Chủ hệ thống thêm khóa', 409)
     _don_treo(db)
     viec, v, m, he, nd, khuon = _soan(x, b)
     c = cai(db)

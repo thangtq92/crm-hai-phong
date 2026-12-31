@@ -71,6 +71,7 @@ a { color: var(--chinh); }
 .ben h3:has(.ben-gap) { display: flex; align-items: center; gap: 6px; }
 .ben .ben-gap { display: grid; place-items: center; flex: none; width: 26px; height: 26px; min-height: 0; margin-right: -4px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--ben-mo); cursor: pointer; } .ben-gap:hover { background: var(--ben-mo-12); color: var(--ben-sang); } .ben-gap .icon { width: 16px; height: 16px; } .gon .ben .ben-gap { display: none; }
 .khung:not(.gon) .ben-nhom:has([aria-expanded=false]) a.muc:not([aria-current]) { display: none; }
+.ben-ghim + .ben-nhom:not(:has(h3)) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ben-mo-12); }
 .ben a.muc { position: relative; display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 10px; border-radius: var(--bo); color: var(--ben-chu); text-decoration: none; font-weight: 500; }
 .hep:not(.gon) .ben a.muc { gap: 6px; padding: 0 8px; font-size: 14px; } .hep .ben a.muc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ben a.muc:hover { background: var(--ben-mo-8); color: var(--ben-sang); }

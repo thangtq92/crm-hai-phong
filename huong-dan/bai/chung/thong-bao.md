@@ -118,6 +118,16 @@ het | [[Đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận v�
 cach | [[Cách nhận]] | Tắt bớt loại tin không cần.
 :::
 
+Làm ở nhiều dự án thì đổi ô [[Mọi nơi]] thành tên một dự án để chỉ xem tin của dự án đó. Bạn rời dự án nào thì tin của dự án đó không hiện nữa.
+
+## Mỗi dự án nhận tin một kiểu
+
+Ở [[Cách nhận]], ô trên cùng chọn nơi muốn chỉnh: tin chung của công ty, hoặc từng dự án. Tắt một loại ở dự án A thì dự án B vẫn báo. Danh sách chỉ có loại tin mà vai trò của bạn ở dự án đó được nhận.
+
+:::quan-ly
+Quản lý dự án bấm [[Luật của dự án]] để đổi mức báo hoặc tắt hẳn một loại cho mọi người ở dự án mình. Không đụng được dự án khác. Loại công ty đã đặt bắt buộc hoặc đã tắt thì dự án không đổi lại được. Muốn bỏ luật riêng thì bấm [[Về luật chung]].
+:::
+
 Ở [[Cách nhận]], loại nào ghi [[Bắt buộc]] thì không tắt được. Cũng tại đây có nút [[Máy đang đăng nhập]] để xem tài khoản của bạn đang mở ở đâu.
 
 :::luu-y

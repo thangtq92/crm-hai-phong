@@ -8,7 +8,7 @@
     <section><h3>Việc sau họp ${h.viec.length ? html`<small class="mo so">${xong}/${h.viec.length} xong</small>` : ''}</h3>${h.viec.length ? html`<ul class="dv-gon">${h.viec.map(v => html`<li data-hm="${v.id}"><div><button type="button" class="dv-ten">${v.ten}</button><small class="${v.tre ? 'qua-han' : 'mo'}">${v.lam_id ? App.tenNV(v.lam_id) : v.lam_ngoai || 'Chưa giao'}${v.han ? `, hạn ${Mk.ngay(v.han)}` : ''}</small></div><span>${Dv.nhan(v)}</span></li>`)}</ul>` : html`<p class="mo">Chưa có việc nào.</p>`}${sua ? html`<button type="button" class="nut mk-nho" data-them-viec="${h.id}">${icon('them')}Thêm việc</button>` : ''}</section></div>
     ${h.nd ? html`<details><summary>Biên bản</summary><p class="xuong">${h.nd}</p></details>` : ''}</div></article>`; };
   App.page('cuoc-hop', {
-    ten: 'Cuộc họp', icon: 'nguoi', quyen: ['xem_het'],
+    ten: 'Cuộc họp', icon: 'nguoi', quyen: ['cuoc-hop'],
     async render(el, q) {
       const L = { q: '', tg: DvKy.doc('cuoc-hop', q), trang: 1, moi_trang: 10 }; let d;
       ve(el, html`<div class="dau"><h1>Cuộc họp</h1>${App.co('hm_giao') ? html`<div class="nhom-nut"><button type="button" class="nut chinh" data-them>${icon('them')}Ghi biên bản</button></div>` : ''}</div><div data-o></div><div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm cuộc họp" aria-label="Tìm" enterkeyhint="search">${DvKy.o('cuoc-hop', L.tg)}</div>${DvKy.dong('cuoc-hop')}<div data-ds></div>`);
