@@ -84,7 +84,7 @@ Chỉ có ở dự án bật đổi hàng, và chỉ với đơn khách đã nh�
 Nút cuối là [[Tạo đơn đổi]] thì đơn đổi lên ngay ở CRM. Dự án có bật đẩy đơn đổi thì đơn tự sang POS Cake, đừng lên lại bên đó kẻo trùng. Món khách trả về vẫn nhận ở POS Cake.
 
 :::quan-ly
-Bật ở màn [[Đồng bộ POS]], phần đẩy đơn: bấm nút ba chấm, chọn [[Đẩy cả đơn đổi hàng]]. Ban đầu phần này tắt.
+Bật ở màn [[Đồng bộ POS]], phần đẩy đơn: bấm nút ba chấm, chọn [[Đẩy cả đơn đổi hàng]]. Ban đầu phần này tắt, và do Chủ hệ thống bật.
 :::
 
 ## Mã nào, nơi nào hay bị hoàn
