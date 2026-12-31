@@ -581,12 +581,12 @@
   "id": "cloud-2912-claude-du-an",
   "luc": "2026-12-29T07:20",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Mỗi dự án tôi muốn tích hợp Claude vào để chat và điều phối các tính năng cho hiệu suất hơn, trực tiếp trên CRM được không\nBổ sung: hỏi có phát sinh chi phí không. Chat với AI tính sau, đẩy tính năng lên Golive trước",
-  "ket_qua": "Làm được, đã đề xuất cách làm và nói rõ chi phí. Chủ dự án chốt để sau, chưa viết mã.",
+  "ket_qua": "Chủ dự án quyết ngày 31/12: để sau. Chưa viết mã. Đề xuất cũ: bắt đầu ở một dự án, Claude soạn sẵn, người bấm mới chạy, có trần tiền mỗi ngày.",
   "loai_vd": "cho",
-  "van_de": "Tốn tiền AI theo lượt, số liệu dự án được gửi ra ngoài cho Claude, và cần chốt Claude được tự làm tới đâu.",
-  "giai_phap": "Khi làm lại thì bắt đầu ở một dự án, Claude soạn sẵn, người bấm mới chạy, có trần tiền mỗi ngày.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "tien_trinh": [
    {
     "ten": "Đối chiếu mã, đề xuất",
@@ -594,9 +594,12 @@
    },
    {
     "ten": "Chủ dự án chốt cách làm",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:45",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc chờ chủ dự án chọn thì hỏi gọn kèm đề xuất, đừng để nằm trong bảng."
  },
  {
   "id": "cloud-2912-tin-tuc-dau",

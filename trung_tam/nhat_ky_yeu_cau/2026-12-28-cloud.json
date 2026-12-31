@@ -723,12 +723,12 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "cong_cu",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Nạp thêm phần này quét các định kỳ đề xuất sửa bạn vẫn nhớ chứ, ghi vào lịch sử số tay trên giúp tôi tình trạng. (kèm link Google Doc Tài liệu tối ưu CRM)",
-  "ket_qua": "Đã đọc đủ 18 mục trong tài liệu: 14 mục thẻ Doanh có trong ghi chú các bản 3.65 đến 3.81, 4 mục thẻ QT - Edit chưa làm và đã ghi vào sổ kèm đề xuất.",
+  "ket_qua": "Chủ dự án quyết ngày 31/12: dừng quét Google Doc, yêu cầu gửi thẳng qua CRM. 14 mục thẻ Doanh đã làm ở bản 3.65 đến 3.81.",
   "loai_vd": "gioi_han",
-  "van_de": "Lịch quét tài liệu chỉ nằm trên máy cá nhân, cloud không xem được.",
-  "giai_phap": "Yêu cầu nay gửi thẳng qua CRM. Chủ dự án báo có còn cần quét Google Doc không; không cần thì đóng dòng này.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "tien_trinh": [
    {
     "ten": "Đọc và đối chiếu 18 mục",
@@ -736,11 +736,11 @@
    },
    {
     "ten": "Máy xác nhận lịch quét",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    },
    {
     "ten": "Ghi 14 mục thẻ Doanh kèm giờ thật",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    }
   ],
   "tham_chieu": [
@@ -748,7 +748,10 @@
     "ten": "Tài liệu tối ưu CRM",
     "link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:45",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc chờ chủ dự án chọn thì hỏi gọn kèm đề xuất, đừng để nằm trong bảng."
  },
  {
   "id": "cloud-2812-note-doc",

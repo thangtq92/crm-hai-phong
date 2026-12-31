@@ -9,12 +9,12 @@
   "ma": "viec/th-mo-rong-he-thong",
   "id": "th-3112-mo-rong",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Xử lý tiếp phương án cấu trúc lại hệ thống core và các dự án để sau này xử lý cả triệu giao dịch đơn hàng mỗi ngày, hàng vạn khách hàng doanh nghiệp, cá nhân mua phần mềm sử dụng.",
-  "ket_qua": "Đã đo trên máy thử cloud bằng dữ liệu bịa và viết MO-RONG.md. Một dự án ghi khoảng 200 đơn mỗi giây, 1 triệu đơn mỗi ngày trung bình chỉ cần 12. Chỗ gãy trước là RAM: mỗi khách thuê tốn khoảng 87 MB dù trống. Có chặng làm ngay và ba phương án, khuyên A: khách ngủ khi vắng, chia nhiều máy, mỗi khách vẫn kho riêng. Chưa sửa lõi, chưa đổi dữ liệu, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án chọn phương án A ngày 31/12: làm Chặng 0 trước, rồi cho khách thuê ngủ khi vắng, sau mới chia nhiều máy. Phương án và số đo ở MO-RONG.md. Chặng 0 giao ở phiếu qt-3112-giao-th-chang-0.",
   "loai_vd": "gioi_han",
-  "van_de": "Cách chạy hiện nay chỉ chứa khoảng 80 đến 160 khách thuê mỗi máy 16 GB. Một khách lớn thì báo cáo và sao lưu chậm trước. Chưa đo trên máy chủ thật, chưa có giá máy.",
-  "giai_phap": "Nối vào kế hoạch 6 đợt đang có, không lập kế hoạch thứ hai. Chạm mốc số liệu mới sang chặng sau. Phần tốn tiền hoặc đổi dữ liệu hỏi chủ dự án trước.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "tien_trinh": [
    {
     "ten": "Nhận việc",
@@ -30,8 +30,12 @@
    },
    {
     "ten": "Chủ dự án chọn",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:45",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc chờ chủ dự án chọn thì hỏi gọn kèm đề xuất, đừng để nằm trong bảng.",
+  "agent": []
  }
 ]

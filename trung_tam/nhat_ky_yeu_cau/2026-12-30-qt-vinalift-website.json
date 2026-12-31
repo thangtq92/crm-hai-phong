@@ -8,12 +8,12 @@
   "luc": "2026-12-30T09:15",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Nối dự án Vinalift với website vinalift.global: đo sức khỏe web, đăng bài từ CRM, tối ưu web. Nội bộ Hải Phong được đăng. Lưu lại, gọi thì làm sau.",
-  "ket_qua": "Đã khảo sát website, đo tốc độ, đọc mã phần Nội dung và ghi lại cách làm ở du_an/vinalift/WEBSITE.md. Chưa viết mã, chưa sửa gì trên website.",
+  "ket_qua": "Chủ dự án quyết ngày 31/12: để sau. Khảo sát và cách làm giữ ở du_an/vinalift/WEBSITE.md. Chưa viết mã, chưa sửa gì trên website.",
   "loai_vd": "cho",
-  "van_de": "Chủ dự án chưa chọn làm tối ưu web, sức khỏe web hay đăng bài trước.",
-  "giai_phap": "Khi cần thì nói: làm tiếp website Vinalift, và chọn phần làm trước.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "tien_trinh": [
    {
     "ten": "Khảo sát, lưu tri thức",
@@ -21,9 +21,12 @@
    },
    {
     "ten": "Chủ dự án gọi làm tiếp",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    }
   ],
-  "ma": "viec/qt-dang-bai-wordpress"
+  "ma": "viec/qt-dang-bai-wordpress",
+  "xong_luc": "2026-12-31T17:45",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc chờ chủ dự án chọn thì hỏi gọn kèm đề xuất, đừng để nằm trong bảng."
  }
 ]

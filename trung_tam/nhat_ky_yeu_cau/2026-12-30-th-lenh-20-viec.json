@@ -95,12 +95,12 @@
   "nguon_link": "",
   "id": "th-3012-theo-doi-ngoai",
   "nhom": "tu_van",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Hướng dẫn chọn dịch vụ theo dõi bên ngoài, để lại làm sau, dặn nhắc.",
-  "ket_qua": "Hướng dẫn đã viết ngày 27/12. Đã nhắc lại trong phiên này.",
+  "ket_qua": "Chủ dự án quyết ngày 31/12: để sau. Hướng dẫn đã có sẵn, muốn làm thì gửi yêu cầu mới.",
   "loai_vd": "quyen",
-  "van_de": "Còn một việc chỉ chủ dự án làm được: tạo tài khoản dịch vụ theo dõi.",
-  "giai_phap": "Tạo tài khoản theo hướng dẫn rồi báo để nối. Không muốn dùng nữa thì báo bỏ, dòng này sẽ đóng.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "duyet": [
    "YC-34",
    "YC-35"
@@ -112,9 +112,12 @@
    },
    {
     "ten": "Chủ dự án làm phần của mình",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:45",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc chờ chủ dự án chọn thì hỏi gọn kèm đề xuất, đừng để nằm trong bảng."
  },
  {
   "luc": "2026-12-30T05:54",
@@ -398,12 +401,12 @@
   "nguon_link": "",
   "id": "th-3012-muc-tu-lam",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "TL-03, TL-05, TL-06, TL-08: chia khách mới, chăm sau mua, soạn câu trả lời, quảng cáo tăng giữ tắt.",
-  "ket_qua": "Mức 1, CRM soạn sẵn và người bấm, đã có cho ba việc đầu; quảng cáo có lời khuyên. Phần tự chạy chưa làm.",
+  "ket_qua": "Chủ dự án quyết ngày 31/12: giữ CRM soạn sẵn, người bấm mới gửi, mới đổi tiền quảng cáo. Phần tự chạy không làm lúc này.",
   "loai_vd": "quyen",
-  "van_de": "Chủ dự án chọn: giữ CRM soạn sẵn cho người bấm như hiện nay, hay cho CRM tự gửi và tự đổi tiền quảng cáo.",
-  "giai_phap": "Đề xuất giữ như hiện nay ít nhất 14 ngày. Đồng ý thì đóng dòng này.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "duyet": [
    "YC-49",
    "YC-67",
@@ -417,9 +420,12 @@
    },
    {
     "ten": "Chủ dự án quyết",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:45",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc chờ chủ dự án chọn thì hỏi gọn kèm đề xuất, đừng để nằm trong bảng."
  },
  {
   "luc": "2026-12-30T05:56",
