@@ -94,5 +94,73 @@
   "phat_sinh": "Gói để ở kho tệp dự án, không đưa vào kho mã công khai.",
   "bai_hoc": "Luật tắt camp của hàng bán lẻ không hợp với bán phần mềm, phải ghi riêng.",
   "xong_luc": "2027-01-01T06:10"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tu_van",
+  "id": "lc-0101-cach-dung-doi",
+  "luc": "2027-01-01T06:13",
+  "tt": "xong",
+  "hoi": "Bắt đầu dùng đội agent thế nào, cơ chế hoạt động ra sao; chạy thử lệnh Trưởng Marketing",
+  "ket_qua": "Hướng dẫn năm bước, chạy lệnh Trưởng Marketing ra bảng 13 việc, chờ chủ dự án quyết hai câu.",
+  "van_de": "Tài liệu nền vẫn cấm nói giá dù giá tuần trải nghiệm đã chốt.",
+  "giai_phap": "Sửa tài liệu nền trong gói, gửi lại để nhập.",
+  "loai_vd": "cho",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T06:13"
+   },
+   {
+    "ten": "Xong",
+    "luc": "2027-01-01T06:22"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Hiện phải chép dán giữa CRM và Claude, luồng khác đang làm phần tự gửi.",
+  "bai_hoc": "Chốt giá xong thì sửa luôn tài liệu nền của đội.",
+  "xong_luc": "2027-01-01T06:22"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tu_van",
+  "id": "lc-0101-phong-ai-theo-buoc",
+  "luc": "2027-01-01T06:26",
+  "tt": "cho_len",
+  "hoi": "Các phòng mới tạo áp dụng cách làm của Phòng Công nghệ: tab, luồng việc, trực quan rõ ràng, dễ dàng và khoa học",
+  "ket_qua": "Ba phòng có dãy sáu bước, thẻ con, trang riêng từng bước (nhận gì, ai làm, trả gì, cổng nào) và hình luồng việc theo số thật.",
+  "van_de": "Màn cũ dồn hết vào một trang dài, không thấy thứ tự làm.",
+  "giai_phap": "Dùng lại dãy bước và bộ vẽ 5D của Phòng Công nghệ, tách mỗi bước một màn.",
+  "loai_vd": "hieu",
+  "ma": "claude/project-thread-5r48sy",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T06:26"
+   },
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2027-01-01T06:35"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Dời kiểu dãy bước sang tệp dùng chung để cả bốn phòng cùng một mẫu.",
+  "bai_hoc": "Làm phòng mới thì lấy khung của phòng đã được khen, đừng vẽ kiểu riêng.",
+  "ban": "10.3"
  }
 ]
