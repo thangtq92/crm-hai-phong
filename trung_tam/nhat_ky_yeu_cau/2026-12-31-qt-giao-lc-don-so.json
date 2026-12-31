@@ -8,7 +8,7 @@
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "tinh_nang",
   "tt": "dang",
-  "hoi": "Sao trên phần mềm còn nhiều việc chưa làm thế (kèm ảnh màn Việc chờ làm)",
+  "hoi": "Vướng cũng phải xử lý dứt điểm. Kiểm tra lại hết việc nào đang dở, chưa làm thì xử lý hết.",
   "loai_vd": "gioi_han",
   "phat_sinh": "Không có",
   "bai_hoc": "Không có",
@@ -16,7 +16,7 @@
   "id": "qt-3112-giao-lc-don-so",
   "tk": "lc",
   "ma": "viec/lc-don-so-yeu-cau",
-  "ket_qua": "GIAO VIỆC lc: dọn Sổ yêu cầu để màn Việc chờ làm chỉ còn việc thật. Trên main lúc giao: 20 dòng Đang làm, 13 Đang vướng, 20 Chờ bạn, 99 Chờ lên bản.\n1) Soát từng dòng với git và lịch sử các bản. Đã có trong bản đã lên thì đóng, ghi ở bản nào. Đã có dòng khác làm thay thì đóng và ghi mã dòng đó.\n2) Câu chat cũ về tạo khóa, nạp tiền ngày 27/12 bị hiểu thành yêu cầu: gom thành một danh sách ngắn để chủ dự án quyết bỏ hay làm.\n3) Dòng chờ chủ dự án thì ghi đúng một câu: chủ dự án phải làm gì.\n4) Sửa để không tái diễn: bản lên Golive thì dòng có mã nhánh, mã YC trong bản đó tự đóng; dòng Đang làm quá 24 giờ không có commit thì hiện là Bỏ dở, không đếm chung với việc đang làm.",
+  "ket_qua": "GIAO VIỆC lc, bản sửa 18:40. Phần chốt dòng cũ qt đã làm ở bản 9.1 (viec/qt-yc-117-153), lấy bản đó về rồi mới bắt đầu, đừng sửa lại các dòng ấy. Còn bốn việc:\n1) Không tái diễn: bản lên Golive thì dòng có mã nhánh, mã YC trong bản đó tự đóng; dòng Đang làm quá 24 giờ không có commit thì hiện là Bỏ dở, không đếm chung với việc đang làm. Câu chat cũ không tự thành yêu cầu.\n2) Cứu đơn (dòng lc-3012-cuu-don): quá 2 giờ chưa ai liên hệ thì báo trưởng nhóm. Không nới quyền xem khách của sale.\n3) Ghép viec/s-tiep-can (dùng được bằng bàn phím, viết từ 29/12, chưa gộp), xử lý đụng ở marketing.js, bỏ phần main đã có.\n4) Điện thoại, màn Đơn hàng, chế độ Chọn: nhãn nhà mạng che chữ Thu COD, tên người dài làm tràn nhãn lọc. Tệp don.css đã được trả.",
   "van_de": "Màn đang báo 34 việc đội đang làm nhưng không việc nào có tin mới, làm chủ dự án khó biết việc nào còn thật.",
   "giai_phap": "KIỂM: không có bằng chứng đã lên thì không đóng, liệt kê ra để hỏi. Không xóa dòng nào, chỉ đổi trạng thái và ghi lý do. LÊN: tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md. Nhận việc thì đẩy một commit lên nhánh ngay.",
   "tien_trinh": [
