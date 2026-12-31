@@ -8,7 +8,7 @@ Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại 
 import datetime as dt
 import logging
 
-from . import ban_giao, cho_hang, cho_khach, du_an, loi_lo, quyen, tu_lam
+from . import ban_giao, cho_hang, cho_khach, cuu_don, du_an, loi_lo, quyen, tu_lam
 from .core import bay_gio, hom_nay, rows, tien as tien_vn
 from .doanh_so import CHUA_LEN
 from .nguon import cau_hinh, dc_theo, pancake as pc
@@ -243,6 +243,12 @@ def tat_ca(db, moc):
     pos = du_an.D['ket_noi'].get('pancake') is not None
     if pos:
         kq['nhan'] |= {'don_vuong': sorted({*co('don', 'nhan_khach'), *co('don', 'khach_giao')}), 'hang_ve': co('don', 'nhan_khach'), 'khong_sang': co('don_tao'), 'pos_dung': co('cd_du_lieu'), 'pos_lech': co('bc_hieu_qua', 'xem_het', 'ghi')}
+        c = _thu(lambda: cuu_don.chua_goi(db, ng), None)
+        if c is None:
+            hong.append('cuu')
+        else:  # Trung tâm biết ai trong ca nên tự tính 2 giờ làm việc rồi báo trưởng nhóm
+            kq['cuu'] = c
+            kq['nhan']['cuu_tre'] = c['truong']
     m = _thu(lambda: _khach_moi(db, moc.get('nk')), None)
     kq['moc']['nk'] = m[0] if m else moc.get('nk')
     kq['su_kien'] += m[1] if m else []

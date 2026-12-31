@@ -78,8 +78,36 @@ def kiem(t):
             t.sql("UPDATE orders SET status='Đang giao' WHERE id=?", o[i])
         d = tin(hoi(), 'don_vuong')
         ok('đơn vướng: sale của khách và quản lý', set(d) == {i1, idql} and len(d[i1]['ids']) == 2 and d[i1]['tieu'].startswith('1 đơn giao chưa được'), d)
+        # Đơn chưa ai liên hệ, để Trung tâm tính 2 giờ làm việc rồi báo trưởng nhóm
+        c0 = t.sql('SELECT phone FROM customers WHERE id=?', c[0])[0][0]
+        t.sql('UPDATE don_pos SET loi_giao=?,hut_luc=? WHERE order_id=?', luc(200), luc(150), o[0])
+        t.sql("UPDATE activities SET created=? WHERE customer_id=? AND type='lien_he'", luc(4000), c[0])  # lần gọi chốt đơn là từ trước khi giao
+        cho = lambda: [i[0] for i in hoi()['cuu']['ds']]  # noqa: E731
+        k = hoi()['cuu']
+        ok('đơn giao lỗi chưa ai gọi: gửi đúng lúc hụt, không gửi đơn đang hoàn về', [i[0] for i in k['ds']] == [o[0]] and abs((dt.datetime.fromisoformat(k['ds'][0][1]) - dt.datetime.fromisoformat(luc(150))).total_seconds()) < 5, k)
+        ok('trưởng nhóm là người chia khách, quản lý không tính là người trực gọi', idql in k['truong'] and i1 not in k['truong'] and i1 in k['sale'] and idql not in k['sale'] and hoi()['nhan']['cuu_tre'] == k['truong'], k)
+        goi = lambda tt, phut: t.sql('INSERT INTO don_goi(order_id,tt,user_id,luc) VALUES(?,?,?,?)', o[0], tt, i1, luc(phut))  # noqa: E731
+        goi('da_xac_nhan', 170)
+        ok('gọi từ trước lần hụt này thì chưa tính', cho() == [o[0]])
+        goi('khong_nghe', 100)
+        ok('đã gọi mà khách không nghe máy: có người liên hệ rồi, không báo', cho() == [])
+        goi('chua', 90)
+        ok('bấm nhầm rồi đặt lại Chưa gọi thì lại tính là chưa ai gọi', cho() == [o[0]])
+        t.sql("INSERT INTO activities(customer_id,user_id,type,content,created) VALUES(?,?,'he_thong','Đổi địa chỉ',?)", c[0], i1, luc(60))
+        ok('nhật ký tự ghi của máy không phải là liên hệ', cho() == [o[0]])
+        if 'chat' in du_an.D['ket_noi']:
+            t.sql("INSERT INTO chat_hoi(id,page_id,loai,sdt,shop_luc) VALUES('hcuu','p','INBOX',?,?)", c0, luc(151))
+            ok('nhắn khách trước lần hụt thì chưa tính', cho() == [o[0]])
+            t.sql("UPDATE chat_hoi SET shop_luc=? WHERE id='hcuu'", luc(50))
+            ok('người của cửa hàng đã nhắn sau lần hụt: không báo', cho() == [])
+            t.sql("DELETE FROM chat_hoi WHERE id='hcuu'")
+        t.sql("INSERT INTO activities(customer_id,user_id,type,content,created) VALUES(?,?,'lien_he','Gọi điện',?)", c[0], i1, luc(40))
+        ok('ghi liên hệ ở khách cũng tính là đã gọi', cho() == [])
+        t.sql('UPDATE don_pos SET hut_luc=? WHERE order_id=?', luc(5), o[0])
+        ok('hãng giao lại rồi hụt nữa: phải gọi lại', cho() == [o[0]])
         t.sql('UPDATE don_pos SET giao_lai=1 WHERE order_id=?', o[0])
         ok('hãng đang tự giao lại thì chưa cần gọi', len(tin(hoi(), 'don_vuong')[i1]['ids']) == 1)
+        ok('hãng đang tự giao lại thì cũng không tính là chờ gọi', cho() == [])
 
         t.sql("INSERT INTO pos_day(order_id,viec,tt,loi,nguoi) VALUES(?,'tao','loi','Thiếu phường',?)", o[2], i1)
         ok('chưa bật chiều đẩy thì không báo đơn lỗi', not tin(hoi(), 'khong_sang'))
