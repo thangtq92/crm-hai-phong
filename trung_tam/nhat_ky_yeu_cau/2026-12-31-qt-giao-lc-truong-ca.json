@@ -1,0 +1,37 @@
+[
+ {
+  "luc": "2026-12-31T18:02",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Hãy chuyển Leader sang Linh Chi lc gấp, bạn hết token rồi",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "id": "qt-3112-giao-lc-truong-ca",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "GIAO VIỆC lc: nhận vai Trưởng điều phối. Đọc ban-giao/BAN-GIAO.md rồi làm theo thứ tự ghi trong đó.",
+  "van_de": "Năm nhánh viết dở, chưa kiểm trọn bộ, chưa soát. qt đã dừng agent và tắt lịch.",
+  "giai_phap": "Đẩy một commit nhận việc lên viec/lc-truong-ca, hoàn thiện và soát từng nhánh rồi mới ghép.",
+  "tien_trinh": [
+   {
+    "ten": "qt dừng, đẩy hết phần dở, bàn giao",
+    "luc": "2026-12-31T18:02"
+   },
+   {
+    "ten": "lc nhận vai Trưởng",
+    "luc": ""
+   },
+   {
+    "ten": "Ghép năm nhánh",
+    "luc": ""
+   }
+  ]
+ }
+]
