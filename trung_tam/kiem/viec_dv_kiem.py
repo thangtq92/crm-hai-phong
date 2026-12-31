@@ -93,6 +93,22 @@ with May(8729) as m:
     kt('gửi ở dự án thì phiếu sang chờ duyệt', r[0] == 200 and cua('Hồ sơ')[0]['tt'] == 2, r)
     kt('người làm không có nút duyệt', viec(a, i)[1]['viec']['lam'] == [])
     kt('người duyệt có nút Duyệt, Trả lại', viec(tn, i)[1]['viec']['lam'] == ['duyet', 'tra'], viec(tn, i))
+    # Người khác có quyền duyệt cũng bấm được, không riêng người được ghi tên
+    cho = lambda n: [v['id'] for v in n.get('/tt/api/viec/toi')[1]['cho_duyet']]  # noqa: E731
+    kt('Chủ không được ghi tên duyệt vẫn thấy nút, có trong danh sách chờ mình duyệt', viec(chu, i)[1]['viec']['lam'] == ['duyet', 'tra'] and i in cho(chu) and i in cho(tn), viec(chu, i))
+    kt('không có quyền duyệt thì không thấy phiếu, gọi thẳng cũng không được', viec(b, i)[0] == 404 and i not in cho(b) and b.post('/tt/api/viec/buoc', {'id': i, 'viec': 'duyet'})[0] == 404)
+    kt('người làm gọi thẳng lệnh duyệt bị chặn, phiếu còn chờ', a.post('/tt/api/viec/buoc', {'id': i, 'viec': 'duyet'})[0] == 403 and i not in cho(a) and cua('Hồ sơ')[0]['tt'] == 2)
+    vai_b = lambda v: chu.post(P + 'nhan_vien/luu', {'id': N['Người b'], 'role': v})[0]  # noqa: E731
+    kt('đổi vai trò cho b', vai_b('pho_ql') == 200)
+    luu(chu, 'Hồ sơ', mo_ta='Thêm một dòng')
+    kt('vừa được cấp quyền duyệt thì thấy nút', viec(b, i)[0] == 200 and viec(b, i)[1]['viec']['lam'] == ['duyet', 'tra'] and i in cho(b), viec(b, i))
+    r = b.post('/tt/api/viec/buoc', {'id': i, 'viec': 'tra', 'ly_do': 'Thiếu số trang'})
+    kt('người đó trả lại được, xem lại được phiếu mình đã xử lý', r[0] == 200 and cua('Hồ sơ')[0]['tt'] == 1 and viec(b, i)[0] == 200 and viec(b, i)[1]['viec']['lam'] == [], r)
+    a.post(P + 'dv/hm/buoc', {'id': H['Hồ sơ']['id'], 'viec': 'gui', 'nd': 'Đã đánh số trang'})
+    kt('gửi lại', viec(b, i)[1]['viec']['lam'] == ['duyet', 'tra'])
+    vai_b('nv')
+    r = b.post('/tt/api/viec/buoc', {'id': i, 'viec': 'duyet'})
+    kt('vừa mất quyền thì nút cũ bấm không ăn, dự án chặn', r[0] in (403, 404) and cua('Hồ sơ')[0]['tt'] == 2 and viec(b, i)[1].get('viec', {}).get('lam', []) == [], (r, viec(b, i)))
     r = tn.post('/tt/api/viec/buoc', {'id': i, 'viec': 'duyet'})
     h = chu.get(P + 'dv/hm')[1]['ds']
     kt('duyệt ở phiếu: phiếu xong, dự án chờ khách', r[0] == 200 and cua('Hồ sơ')[0]['tt'] == 3 and next(x for x in h if x['ten'] == 'Hồ sơ')['tt'] == 2, (r, h))
