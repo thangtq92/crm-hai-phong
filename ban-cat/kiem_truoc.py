@@ -12,6 +12,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import chan_tu_giao
 import kiem_linux as K
 import tim_ma as M
 from khuon_lo import KHOA
@@ -116,6 +117,8 @@ def main():
         for b in ds:
             print(f'  {b[0]}')
         return 0
+    if ly := chan_tu_giao.ly_do(K.H, git('branch', '--show-current').strip(), 'origin/main'):
+        print('LƯU Ý, đẩy nhánh thì được nhưng CHƯA ĐƯỢC GỘP: ' + ly)
     giu = K.xep_hang()  # noqa: F841, giữ khóa tới hết hàm
     bd, hong = time.time(), nhanh(sua, dong)
     for x in hong:

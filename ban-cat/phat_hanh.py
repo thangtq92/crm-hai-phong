@@ -65,6 +65,8 @@ class PhatHanh:
             p = noi_lam.get(f'viec/{t}')
             if p and V.git('status', '--porcelain', o=p):
                 V.dung(f'việc {t} còn tệp chưa commit ở {p}')
+            if ly := V.chan_tu_giao.ly_do(V.CHINH, f'viec/{t}', dau=f'viec/{t}', khong=getattr(a, 'khong', ())):
+                V.dung(ly)
         self.ban_dang_chay()
 
     def ban_dang_chay(self):
@@ -218,6 +220,7 @@ class PhatHanh:
 
 def doc_loi_goi(argv=None):
     p = argparse.ArgumentParser(prog='len.cmd', allow_abbrev=False, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--khong-tu-giao', dest='khong', nargs='*', default=[], help='mã YC đã tự xem trên CRM là không phải việc tự giao, khi máy này không có khóa đọc')
     p.add_argument('viec', nargs='*', help='tên việc (nhánh viec/<ten>); để trống thì phát hành bản chính hiện có')
     for x, h in (('so', 'số bản, ví dụ 3.74'), ('tom', 'một câu tóm tắt'), ('ghi', 'tệp ghi chú đủ bốn phần'), ('duyet', 'nguyên văn lời người dùng đồng ý'), ('cau-hinh', 'tệp sửa du_an.json trên máy chủ'), ('ma', '8 ký tự mã bản chính đã duyệt, khi có phần không thuộc việc nào đã nêu')):
         p.add_argument('--' + x, default='', help=h)

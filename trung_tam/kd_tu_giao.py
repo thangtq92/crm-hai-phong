@@ -16,9 +16,9 @@ VIEC = 'Kiểm soát lỗi ban đêm'
 
 
 def khoi_tao():
-    """Chạy sau khi có bảng kd_muc. tu_khoa: khóa yc_muc của việc CRM tự giao; tu_ly: vì sao không tự giao; xong: lúc máy chủ này thấy sổ ghi việc đã xong."""
+    """Chạy sau khi có bảng kd_muc. tu_khoa: khóa yc_muc của việc CRM tự giao; tu_ly: vì sao không tự giao; xong: lúc máy chủ này thấy sổ ghi việc đã xong; len_luc: lúc chủ dự án cho việc tự giao lên bản."""
     co = {r['name'] for r in nen.db().execute('PRAGMA table_info(kd_muc)')}
-    for cot in ('tu_khoa', 'tu_ly', 'xong'):
+    for cot in ('tu_khoa', 'tu_ly', 'xong', 'len_luc'):
         if cot not in co:
             nen.db().execute(f"ALTER TABLE kd_muc ADD COLUMN {cot} TEXT NOT NULL DEFAULT ''")
 
@@ -71,8 +71,25 @@ def viec_mo(d):
 def tao_viec(d, r, uid, hoi, tieu, tu=False):
     """Gọi trong ghi(): việc và ngăn của mục đổi cùng nhau hoặc không đổi gì. uid None là hệ thống."""
     v = yc_sua.them(uid, hoi, UU[r['muc']], 'hang', dau=DAU if tu else 'tay', tieu=tieu, loai='sua')
-    d.execute("UPDATE kd_muc SET tt='viec',yc=?,ly='',tu_ly='',xong='',doi=?,doi_boi=?,tu_khoa=CASE WHEN ? THEN (SELECT khoa FROM yc_muc WHERE id=?) ELSE '' END WHERE id=?", (v['id'], bay_gio(), uid, tu, v['id'], r['id']))
+    d.execute("UPDATE kd_muc SET tt='viec',yc=?,ly='',tu_ly='',xong='',len_luc='',doi=?,doi_boi=?,tu_khoa=CASE WHEN ? THEN (SELECT khoa FROM yc_muc WHERE id=?) ELSE '' END WHERE id=?", (v['id'], bay_gio(), uid, tu, v['id'], r['id']))
     return v
+
+
+def cho_len(uid, ids):
+    """Chủ dự án duyệt lần hai: việc tự giao đã sửa xong ở nhánh được gộp và lên bản."""
+    with ghi() as d:
+        ds = rows(d.execute("SELECT id,yc FROM kd_muc WHERE tt='viec' AND tu_khoa<>'' AND len_luc='' AND id IN(SELECT value FROM json_each(?))", (json.dumps(ids),)))
+        if len(ds) != len(ids):
+            raise Loi('Danh sách vừa đổi. Tải lại rồi chọn lại')
+        d.executemany('UPDATE kd_muc SET len_luc=? WHERE id=?', [(bay_gio(), r['id']) for r in ds])
+        nhat_ky(uid, VIEC, 'Cho lên bản việc tự giao: ' + ', '.join(Y.ma(r['yc']) for r in ds))
+    return {'so': len(ds)}
+
+
+def chua_cho_len():
+    """Mã các việc tự giao chưa xong mà chủ dự án chưa cho lên bản, kể cả việc đã lưu tạm, loại trừ. ban-cat/chan_tu_giao.py dựa vào đây."""
+    return [Y.ma(r['id']) for r in nen.db().execute(f"""SELECT id FROM yc_muc m WHERE khoa LIKE '{DAU}#%' AND id NOT IN(SELECT value FROM json_each(?))
+        AND NOT EXISTS(SELECT 1 FROM kd_muc k WHERE k.tu_khoa=m.khoa AND k.len_luc<>'') ORDER BY id""", (json.dumps(sorted(Y._da_xong())),))]
 
 
 # ---------- Mỗi đêm một lần ----------
@@ -95,7 +112,7 @@ def _cac_goi():
 
 
 def gap_lai(luc, goi, xong):
-    """Số đo lúc luc có phải là gặp lại sau khi việc xong không. Trang mở từ trước, còn chạy gói cũ hơn lúc xong, thì chưa tính. Không rõ gói nào thì tính."""
+    """Số đo lúc luc có đáng soát, giao lại sau khi việc xong không. Chỉ dùng cho việc đó, không dùng để đóng lỗi. Trang mở từ trước, còn chạy gói cũ hơn lúc xong, thì chưa tính. Không rõ gói nào thì tính."""
     if not luc or not xong:
         return True
     ds = _cac_goi()
@@ -134,10 +151,10 @@ def dong_loi():
         dung = {r['id'] for r in s.execute('SELECT id,ma,noi FROM su_co WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(list(xong)),)).fetchall() if _co_dung(r['ma'], r['noi'], xong[r['id']])}
         s.execute('BEGIN IMMEDIATE')  # lỗi gặp lại đúng lúc này phải chờ, để thành Tái phát chứ không bị đè
         try:
-            con = {r['id']: r for r in s.execute("SELECT id,ma,noi,cuoi,kem FROM su_co WHERE tt IN('moi','tai_phat') AND id IN(SELECT value FROM json_each(?))", (json.dumps([int(r['khoa'][6:]) for r in ds]),))}
+            con = {r['id']: r['cuoi'] for r in s.execute("SELECT id,cuoi FROM su_co WHERE tt IN('moi','tai_phat') AND id IN(SELECT value FROM json_each(?))", (json.dumps([int(r['khoa'][6:]) for r in ds]),))}
             for r in ds:
                 i = int(r['khoa'][6:])
-                if i in dung and i in con and not gap_lai(con[i]['cuoi'], json.loads(con[i]['kem']).get('goi'), r['xong']):
+                if i in dung and i in con and con[i] <= r['xong']:  # có gặp là không đóng, kể cả từ trang còn gói cũ
                     so_loi.danh_dau(s, i, 'da_sua', '', f"Chưa gặp lại {IM} ngày sau khi sửa ({Y.ma(r['yc'])})", giu_goi=False)
                     ra.append(i)
             s.execute('COMMIT')

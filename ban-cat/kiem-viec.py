@@ -12,7 +12,7 @@ w(os.path.join(C, 'chay.py'), ''); w(os.path.join(C, 'du_an/msmile/du_an.json'),
 w(os.path.join(C, '.gitignore'), 'ban-cat/*.tgz\nban-cat/chot-*/\n')
 w(os.path.join(C, 'LICH-SU-GOLIVE.md'), '| Phiên bản | Lên lúc | Nội dung chính | Tên gói |\n|---|---|---|---|\n| **3.12 (đang chạy)** | a | b | tz20 |\n\n---\n\n## 3.12, 26/12\n\ncũ\n')
 w(os.path.join(BC, 'chot.py'), "import sys,os,time\nn,s=sys.argv[1:3]; b=os.path.join(os.environ['CHOT_BC'],'chot-'+n); os.makedirs(b); time.sleep(1.5)\nif 'HONG' in open(os.path.join(s,'loi','a.py'),encoding='utf-8').read(): sys.exit(1)\nopen(b+'.tgz','w').write('goi')\n")
-[shutil.copy(os.path.join(H, f), BC) for f in ('viec.py', 'ph_may.py', 'ph_git.py')]; g('init', '-b', 'main')
+[shutil.copy(os.path.join(H, f), BC) for f in ('chan_tu_giao.py', 'doc_yeu_cau.py', 'viec.py', 'ph_may.py', 'ph_git.py')]; g('init', '-b', 'main')
 for k, x in (('user.name', 't'), ('user.email', 't@t'), ('core.autocrlf', 'false')): g('config', k, x)
 g('add', '-A'); g('commit', '-qm', 'dau'); subprocess.run([GIT, 'init', '-q', '--bare', os.path.join(T, 'xa.git')]); g('remote', 'add', 'origin', os.path.join(T, 'xa.git')); g('push', '-qu', 'origin', 'main'); goc = g('rev-parse', 'main')
 V = lambda t: os.path.join(T, 'crm-viec', t)

@@ -402,15 +402,15 @@ Từ 0h tới 5h, máy soi từng dự án hai lượt cách nhau: Sổ lỗi, �
 
 - Mặc định mọi lỗi đều chờ bạn duyệt. CRM chỉ tự giao lỗi ở vài màn chỉ để đọc, hiện là Tin tức và Việc mẫu, tối đa 5 việc mỗi đêm. Đang có 10 việc tự giao chưa xong thì CRM ngừng giao thêm.
 - Lỗi chưa tự giao có dòng [[Chưa tự giao]] nói lý do. Lỗi do trình duyệt gửi lên chỉ được giao khi từ hai người gặp và máy chủ cũng đo thấy hỏng.
-- Đội sửa và kiểm xong thì dừng lại, chờ bạn duyệt mới lên bản.
+- Đội sửa và kiểm xong thì dừng lại. Mở ngăn [[Đã tạo việc]], bấm [[Cho lên bản]] thì đội mới gộp và đưa lên được.
 - Việc xong, đã có người dùng lại chỗ đó mà 3 ngày không gặp lại lỗi thì Sổ lỗi tự chuyển lỗi đó sang [[Đã sửa]]. Gặp lại thì thành [[Tái phát]].
 
 Tắt công tắc thì mọi vấn đề lại chờ bạn duyệt.
 
-1. Mở thẻ [[Lỗi soi ban đêm]] ở bước [[Kế hoạch]]. Từ 7h sáng có một tin chuông cho biết CRM đã tự giao mấy lỗi, còn mấy việc cần bạn duyệt.
+1. Mở thẻ [[Lỗi soi ban đêm]] ở bước [[Kế hoạch]]. Từ 7h sáng có một tin chuông cho biết CRM đã tự giao mấy lỗi, còn mấy việc cần bạn duyệt. Bấm chuông là mở thẳng ngăn [[Chờ duyệt]].
 2. Xem hàng dự án ở trên cùng: đêm qua đã soi đủ hai lượt chưa. Bấm một dự án để chỉ xem dự án đó.
 3. Đọc bằng chứng và năm điều Trưởng dự án đã soát: có số đo, đo lại vẫn còn, không phải mạng chập chờn, không trùng việc đang có, biết chỗ sửa.
-4. Bấm [[Duyệt, tạo việc]] thì việc vào ngăn [[Chờ đội nhận]] và đội được phép làm. Bấm [[Bỏ qua]] thì ghi lý do, đêm sau không báo lại trừ khi nặng hơn.
+4. Bấm [[Giao sửa hết]] để giao cả loạt, mỗi lần tối đa 30 việc. Số trên nút là số việc đang chọn. Việc có thể chạm tiền, lương, quyền, xóa dữ liệu được bỏ chọn sẵn, muốn giao thì tự tích. Hộp hỏi lại nói rõ mấy việc thuộc loại đó. Chỉ giao một việc thì bấm [[Chỉ giao mục này]]. Bấm [[Bỏ qua]] thì ghi lý do, đêm sau không báo lại trừ khi nặng hơn.
 5. Xem ngăn [[Đã tạo việc]] để biết việc nào do CRM giao: mục đó có nhãn [[CRM tự giao]].
 
 Mục thiếu bằng chứng nằm ở [[Đang theo dõi]], chưa cần bạn quyết. Năm điều soát là máy đối chiếu số, chưa đọc hiểu mã.

@@ -30,6 +30,20 @@ with May(8727) as m:
     m.kt('che khóa CRM cấp, mật khẩu, token viết trần trong câu lỗi', not any(x in c for x in ('Ab-9', 'MatMau', 'TokMau', 'KeyMau')), c)
     m.kt('câu nói về mật khẩu, khóa mà không kèm giá trị thì giữ nguyên', so_loi.che('Mật khẩu chưa đúng, token đã hết hạn') == 'Mật khẩu chưa đúng, token đã hết hạn')
     m.kt('dấu nháy lẻ trong câu ngắn không bị che nhầm', so_loi.che("Can't find variable: tenKy") == "Can't find variable: tenKy")
+    N, lot, giu = 'Nguyễn Mẫu', [], []
+
+    def cau(ham):
+        try:
+            ham()
+        except Exception as e:  # noqa: BLE001 - lấy đúng câu Python tự viết
+            return str(e)
+    for v in (f"a' {N} \" x", f'{N}\' "b', f"\\' {N} \" \\", f"dòng 1' \"\n{N}\n dòng 3", f"can't' {N} \"", f"b'{N}'\""):
+        lot += [cau(lambda v=v: int(v)), cau(lambda v=v: {}[v]), cau(lambda v=v: [].index(v)), repr({'ten': v, 'ghi': [v, repr(v)]}), repr(repr(v)), f'Khách {v!r} và {v!r} không có']
+    lot += [f'loi "dong 1\n{N}\ndong 3" xong', f"it's '{N}' isn't", f"o'{N} here", f"'a' {N} 'b'", f"'a'{N}'b'", f"'x' là {N}, 'y'", f'“{N}\n” `{N}\n`', f"'{N}\\' ho", '"' + 'x' * 3990 + f"' {N} \" {N}"]
+    sai = [(v[:80], so_loi.che(v)) for v in lot if any(x in so_loi.che(v, 9999) for x in ('Nguy', 'Mẫu'))]
+    m.kt('nháy đơn lẫn nháy kép, xuống dòng, repr lồng nhau vẫn che hết', len(lot) > 40 and not sai, sai[:4])
+    giu = ["'NoneType' object has no attribute 'foo'", "unsupported operand type(s) for +: 'int' and 'NoneType'", "Cannot read properties of null (reading 'x')", 'no such column: abc', "can't open file"]
+    m.kt('câu lỗi thường vẫn đọc được phần ngoài nháy', [so_loi.che(v) for v in giu] == ['‹…› object has no attribute ‹…›', 'unsupported operand type(s) for +: ‹…› and ‹…›', 'Cannot read properties of null (reading ‹…›)', *giu[3:]], [so_loi.che(v) for v in giu])
     JS = r"""const s = require('fs').readFileSync(0, 'utf8'), che = eval(s.match(/const che = (.*);\n/)[1]);
 console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat(600) + "'"), che("Can't find variable: tenKy"), che('')]));"""
     with open(os.path.join(GOC, 'loi', 'web', 'js', 'bao-loi.js'), 'rb') as f:  # gửi byte: gửi chữ thì Windows đổi xuống dòng, không còn là đúng tệp đang chạy

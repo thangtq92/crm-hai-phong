@@ -11,16 +11,32 @@ import time
 import traceback
 
 TEN, TRAN, GIAN = 'su-co.jsonl', 2_000_000, 30
-_NHAY = re.compile(r"""'[^'\n]*'|"[^"\n]*"|“[^”\n]*”|`[^`\n]*`""")
-_HO = re.compile(r"""['"“`][^\n]*\Z""")
+# Một đoạn trong nháy, kể cả nháy viết kèm dấu gạch chéo như repr của Python, và có xuống dòng
+_NHAY = re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|“[^”]*”|`(?:[^`\\]|\\.)*`""", re.S)
+_RUT = re.compile(r"(?i)\b((?:ca|do|is|does|could|wo|did|are|was|has|have|would|should)n|it|that|there)'(?=[ts]\b)")  # can't, it's: dấu rút gọn, không phải nháy
+_DAU, _TRONG = re.compile(r"""['"“”`]"""), '‹…›'
+
+
+def _che_nhay(chu, cut):
+    """Che chữ trong nháy. Không chắc đâu là trong, đâu là ngoài thì che thừa: nháy lẻ hoặc dính vào chữ thì từ nháy đầu tới hết câu."""
+    dau = _DAU.search(chu)
+    if not dau:
+        return chu
+    doan, le = list(_NHAY.finditer(chu)), bool(_DAU.search(_NHAY.sub('', chu)))
+    if le or cut or not doan:
+        return chu[:dau.start()] + _TRONG
+    if any(re.search(r'\w$', re.sub(r'(?<!\w)[bBrRuUfF]{1,2}$', '', chu[max(0, m.start() - 3):m.start()])) or re.match(r'\w', chu[m.end():m.end() + 1]) for m in doan):
+        return chu[:dau.start()] + _TRONG
+    # giữa hai đoạn chỉ là chữ thường không dấu của câu báo lỗi máy; có hoa, số, tiếng Việt thì có thể là dữ liệu bị lộ ra ngoài nháy
+    if any(re.search(r'[A-Z0-9]|[^\x00-\x7f]', chu[a.end():b.start()]) for a, b in zip(doan, doan[1:])):
+        return chu[:dau.start()] + _TRONG + chu[doan[-1].end():]
+    return _NHAY.sub(_TRONG, chu)
 
 
 def che(chu, dai=300):
     """Bỏ mọi thứ có thể là dữ liệu khách: chữ trong ngoặc kép, email, dãy số."""
     chu = str(chu if chu is not None else '')
-    dai_qua, chu = len(chu) > 4000, _NHAY.sub('‹…›', chu[:4000])
-    if dai_qua:  # cắt ngang làm mất dấu đóng ngoặc: phần còn hở cũng phải che
-        chu = _HO.sub('‹…›', chu)
+    chu = _che_nhay(_RUT.sub('\\1\x01', chu[:4000].replace('\x01', ' ')), len(chu) > 4000).replace('\x01', "'")
     chu = re.sub(r'[\w.+-]+@[\w-]+\.[\w.-]+', '‹email›', chu)
     chu = re.sub(r'(?i)\b(EAA|eyJ|sk-|Bearer\s)[\w.\-]+', '‹khóa›', chu)
     chu = re.sub(r'\bhp[a-z]_[\w-]{16,}', '‹khóa›', chu)  # khóa CRM cấp cho máy ngoài

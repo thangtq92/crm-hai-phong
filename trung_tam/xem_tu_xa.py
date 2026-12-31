@@ -137,10 +137,12 @@ XEM.loi_doc('/tt/api/so-loi/tu-xa')
 
 
 def loi_dang_mo():
-    """Lỗi chưa sửa. Chữ đã che lúc ghi, che thêm lần nữa trước khi ra ngoài. Không trả thiết bị, ghi chú, người gặp là ai."""
+    """Lỗi chưa sửa. Không trả thiết bị, ghi chú, người gặp là ai. Ai đăng nhập cũng gửi được chữ lên Sổ lỗi, mà nơi đọc là máy làm theo chữ: câu lỗi (loi) luôn để trống, phần còn lại chỉ có thứ đối chiếu được với mã."""
+    from . import kd_soan  # tệp đó cần các tệp nạp sau tệp này
+    that = kd_soan.ma_that()
     c = so_loi.mo()
     try:
-        return [{**{k: r[k] for k in COT}, 'noi': so_loi.che(r['noi']), 'loi': so_loi.che(r['loi']), 'dau': [so_loi.che(v) for v in r['dau']][:14]} for r in so_loi.ds_loi(c)[:SO_LOI]]
+        return [{**{k: r[k] for k in COT}, 'loi': '', **kd_soan.sach(r, that)} for r in so_loi.ds_loi(c)[:SO_LOI]]
     finally:
         c.close()
 

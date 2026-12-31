@@ -8,7 +8,7 @@ import json
 import logging
 import threading
 
-from . import du_an, goi_thue, kd_soi as K, kd_tu_giao as T, nen, so_loi, so_yeu_cau as S, suc_khoe, thong_bao, yc_bao, yc_duyet as Y, yc_sua
+from . import du_an, goi_thue, kd_soan, kd_soi as K, kd_tu_giao as T, nen, so_loi, so_yeu_cau as S, suc_khoe, thong_bao, yc_bao, yc_duyet as Y, yc_sua
 from .nen import Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 TU, DEN, CHUONG = 0, 5, 7  # giờ mở, giờ đóng khung soi; giờ bắt đầu báo chuông
@@ -134,7 +134,7 @@ def bao_sang(nay):
     tu = len(dem['viec']) if dem['ngay'] == ngay else 0
     if n or thieu or tu:
         tieu = f'CRM đã tự giao {tu} lỗi, ' + (f'còn {n} việc cần bạn duyệt' if n else 'không có việc nào cần bạn duyệt') if tu else f'{n} vấn đề của dự án chờ bạn duyệt' if n else f'Đêm qua còn {thieu} dự án chưa soi xong'
-        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), tieu, 'Trưởng dự án đã soát. Bạn duyệt thì mới thành việc.' if n else 'Đội sẽ tự nhận việc, bạn không phải làm gì.' if tu else 'Đêm nay soi tiếp.', 'phong-lap-trinh?the=kiem-dem', 'Mở để duyệt' if n else 'Mở xem', 'Phòng phát triển hệ thống', khoa=f'kd:{ngay}')
+        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), tieu, 'Trưởng dự án đã soát. Bạn duyệt thì mới thành việc.' if n else 'Đội sẽ tự nhận việc, bạn không phải làm gì.' if tu else 'Đêm nay soi tiếp.', 'phong-lap-trinh?the=kiem-dem' + '&tt=chu' * bool(n), 'Mở để duyệt' if n else 'Mở xem', 'Phòng phát triển hệ thống', khoa=f'kd:{ngay}')
 
 
 def _nhip(nay):
@@ -184,15 +184,6 @@ def _vong():
 
 
 # ---------- Màn duyệt ----------
-def _hoi(r, ten):
-    """Câu của việc, soạn từ đúng những gì chủ dự án đang thấy trên màn."""
-    cho, pa = json.loads(r['cho']), K.phuong_an(r['loai'])
-    tep = f"{cho['tep']}{' dòng %s' % cho['dong'] if cho.get('dong') else ''}" if cho.get('tep') else ''
-    dong = [f"{ten}: {r['tieu']}"[:yc_sua.TIEU], 'Bằng chứng: ' + '; '.join(json.loads(r['bang'])), f'Chỗ cần xem: {tep or cho.get("duong") or cho.get("vet") or "chưa rõ, tìm chỗ sửa trước"}', 'Hướng làm: ' + ' '.join(pa['b']),
-            f"Thêm phép kiểm cho đúng tình huống này. Nguồn: Kiểm soát lỗi ban đêm, mục {r['id']}, thấy {r['dem']} đêm."]
-    return '\n'.join(dong)[:Y.DAI], dong[0]
-
-
 def _lay(d, ids, tt):
     ds = rows(d.execute('SELECT * FROM kd_muc WHERE id IN(SELECT value FROM json_each(?)) ORDER BY id', (json.dumps(ids),)))
     if len(ds) != len(ids) or any(r['tt'] not in tt for r in ds):
@@ -202,11 +193,14 @@ def _lay(d, ids, tt):
 
 def duyet(uid, ids):
     """Chỉ mục trưởng dự án đã soát đạt. Tạo việc và đổi ngăn trong cùng một lần ghi: bấm hai lần không ra hai việc."""
-    ten, ra = _cac_du_an(), []
+    ds = _lay(nen.db(), ids, ('chu',))
+    that, so, ra = kd_soan.ma_that(), kd_soan.so_lieu(ds), []
+    if not that[0]:  # chưa có mã để đối chiếu thì câu việc không nêu được chỗ sửa
+        raise Loi('CRM đang đọc mã đang chạy nên chưa soạn được việc. Chờ một phút rồi bấm lại')
+    cau = {r['id']: kd_soan.soan_duyet(r, that, so) for r in ds}
     with ghi() as d:
         for r in _lay(d, ids, ('chu',)):
-            hoi, tieu = _hoi(r, ten.get(r['ma'], r['ma']))
-            ra.append(T.tao_viec(d, r, uid, hoi, tieu)['ma'])
+            ra.append(T.tao_viec(d, r, uid, *cau[r['id']])['ma'])
         nhat_ky(uid, 'Kiểm soát lỗi ban đêm', 'Duyệt tạo việc: ' + ', '.join(ra))
     return {'ma': ra}
 
@@ -237,11 +231,12 @@ def danh_sach(tt, ma, trang, moi):
     cho = dict(d.execute("SELECT ma,COUNT(*) FROM kd_muc WHERE tt='chu' GROUP BY ma").fetchall())
     ngay = one(d.execute('SELECT MAX(ngay) n FROM kd_luot'))['n'] or ''
     luot = {(r['ma'], r['luot']): r for r in rows(d.execute('SELECT * FROM kd_luot WHERE ngay=?', (ngay,)))}
-    ds = []
-    for r in rows(d.execute("SELECT * FROM kd_muc WHERE tt=? AND (?='' OR ma=?) ORDER BY muc='nguy' DESC,cuoi DESC,id DESC LIMIT ? OFFSET ?", (tt, ma, ma, moi, (trang - 1) * moi))):
-        ds.append({k: r[k] for k in ('id', 'ma', 'loai', 'muc', 'tieu', 'dau', 'cuoi', 'dem', 'soat_luc', 'ly', 'tu_ly', 'doi')} | {'ten': ten.get(r['ma'], r['ma']), 'bang': json.loads(r['bang']), 'cho': json.loads(r['cho']), 'soat': json.loads(r['soat']), 'pa': K.phuong_an(r['loai']), 'yc': Y.ma(r['yc']) if r['yc'] else '', 'tu': bool(r['tu_khoa'])})
+    muc = rows(d.execute("SELECT * FROM kd_muc WHERE tt=? AND (?='' OR ma=?) ORDER BY muc='nguy' DESC,cuoi DESC,id DESC LIMIT ? OFFSET ?", (tt, ma, ma, moi, (trang - 1) * moi)))
+    ds, that, so = [], kd_soan.ma_that() if tt == 'chu' else ({}, {}), kd_soan.so_lieu(muc) if tt == 'chu' and muc else None
+    for r in muc:
+        ds.append({k: r[k] for k in ('id', 'ma', 'loai', 'muc', 'tieu', 'dau', 'cuoi', 'dem', 'soat_luc', 'ly', 'tu_ly', 'doi')} | {'ten': ten.get(r['ma'], r['ma']), 'bang': json.loads(r['bang']), 'cho': json.loads(r['cho']), 'soat': json.loads(r['soat']), 'pa': K.phuong_an(r['loai']), 'yc': Y.ma(r['yc']) if r['yc'] else '', 'tu': bool(r['tu_khoa']), 'len_luc': r['len_luc'], 'nhay': tt == 'chu' and kd_soan.cham_nhay(r, that, so)})
     lay = lambda m, n: luot.get((m, n)) or {}  # noqa: E731
-    return {'luc': bay_gio(), 'khung': [TU, DEN], 'ngay': ngay, 'dem': {k: dem.get(k, 0) for k in TT}, 'ten_tt': TT, 'tt': tt, 'tong': dem.get(tt, 0), 'trang': trang, 'moi': moi, 'ds': ds, 'tu_giao': T.tinh_trang(),
+    return {'luc': bay_gio(), 'khung': [TU, DEN], 'ngay': ngay, 'dem': {k: dem.get(k, 0) for k in TT}, 'ten_tt': TT, 'tt': tt, 'tong': dem.get(tt, 0), 'trang': trang, 'moi': moi, 'ds': ds, 'doc_ma': bool(that[0]), 'tu_giao': T.tinh_trang(),
             'du_an': [{'ma': m, 'ten': t, 'luot1': lay(m, 1).get('luc', ''), 'luot2': lay(m, 2).get('luc', ''), 'loi': lay(m, 2).get('loi') or lay(m, 1).get('loi') or '', 'cho': cho.get(m, 0)} for m, t in ten.items()]}
 
 
@@ -258,7 +253,7 @@ def xem(x):
 
 @route('POST', '/tt/api/phong-lap-trinh/kiem-dem', vai=('chu',))
 def lam(x):
-    """{viec:'duyet', ids} -> {ma:[YC-số]}; {viec:'bo', ids, ly} -> {so}; {viec:'mo_lai', ids} -> {so}; {viec:'tu_giao', bat} -> {bat}."""
+    """{viec:'duyet', ids} -> {ma:[YC-số]}; {viec:'bo', ids, ly} -> {so}; {viec:'mo_lai', ids}, {viec:'len_ban', ids} -> {so}; {viec:'tu_giao', bat} -> {bat}."""
     Y._quyen(x)
     viec = x.body.get('viec')
     if viec == 'tu_giao':
@@ -268,6 +263,8 @@ def lam(x):
         return duyet(x.user['id'], ids)
     if viec == 'bo':
         return bo(x.user['id'], ids, chuoi(x.body.get('ly'), Y.LY))
+    if viec == 'len_ban':
+        return T.cho_len(x.user['id'], ids)
     if viec == 'mo_lai':
         return mo_lai(x.user['id'], ids)
     raise Loi('Việc cần làm chưa đúng')
