@@ -4,6 +4,7 @@ Bản mã lên từ GitHub không được đổi du_an.json. Phần cần khai 
 Chỉ thêm, không bớt, không sửa quyền và vai trò đang có, không gán vai trò cho ai. Nội dung thêm chỉ lấy từ tệp trong bản mã, không nhận từ trình duyệt.
 Bản khai cũ cất ở lich-su của dự án. Dự án không mở được thì tự trả bản cũ (api_du_an.doi_khai)."""
 import copy
+import logging
 import os
 
 from . import api_du_an as A, du_an, goi_thue, len_ban, nen, so_yeu_cau as S
@@ -39,24 +40,42 @@ def them_vao(khai, t):
     return d
 
 
+def _san():
+    """Dự án đội đã soạn sẵn mà CRM chưa có. Tạo vẫn đi qua đường tạo thường, với đủ phép kiểm của nó."""
+    try:
+        ds = A._json(os.path.join(nen.GOC, 'trung_tam', 'du_an_san.json'))
+    except (OSError, ValueError):
+        return []
+    co = {d['ma'] for d in du_an.danh_sach()}
+    return [d for d in ds if d['ma'] not in co and not os.path.exists(A._thu_muc(d['ma']))]
+
+
 def _duoc(x):
     return not goi_thue.LA_KHACH and S.duoc_xem(x.user)
 
 
+def _ke(d, ds):
+    ra, khai, phien = [], A._doc_khai(d['ma']), A._phien(d['ma'])
+    for t in ds:
+        q = {k: (ten, mo) for _, ds_q in t['them'].get('quyen', []) for k, ten, mo in ds_q}
+        ra.append({'ma_da': d['ma'], 'ten_da': d['ten'], **{k: str(t.get(k) or '') for k in ('ma', 'ten', 'mo_ta', 'ai_thay')}, 'co': them_vao(khai, t) == khai, 'phien': phien, 'quyen': list(q.values()),
+                   'vai': [{'ten': v['ten'], 'mo_ta': v['mo_ta'], 'quyen': [q[k][0] for k in v['quyen'] if k in q]} for v in t['them'].get('vai_tro', {}).values()]})
+    return ra
+
+
 @route('GET', '/tt/api/du-an/tinh-nang', vai=('chu',))
 def xem(x):
-    """-> {ds: [{ma_da, ten_da, ma, ten, mo_ta, ai_thay, co, phien, quyen: [[tên, mô tả]], vai: [{ten, mo_ta, quyen: [tên]}]}]}. Người không được bật thì danh sách rỗng."""
+    """-> {ds: [{ma_da, ten_da, ma, ten, mo_ta, ai_thay, co, phien, quyen: [[tên, mô tả]], vai: [{ten, mo_ta, quyen: [tên]}]}], san: [thân của POST /tt/api/du-an/tao]}. Người không được bật thì danh sách rỗng."""
     ra = []
     for d in du_an.danh_sach() if _duoc(x) else []:
         ds = _tinh_nang(d['ma']) if d['trang_thai'] != 'thieu' else []
         if not ds:
             continue
-        khai, phien = A._doc_khai(d['ma']), A._phien(d['ma'])
-        for t in ds:
-            q = {k: (ten, mo) for _, ds_q in t['them'].get('quyen', []) for k, ten, mo in ds_q}
-            ra.append({'ma_da': d['ma'], 'ten_da': d['ten'], **{k: str(t.get(k) or '') for k in ('ma', 'ten', 'mo_ta', 'ai_thay')}, 'co': them_vao(khai, t) == khai, 'phien': phien, 'quyen': list(q.values()),
-                       'vai': [{'ten': v['ten'], 'mo_ta': v['mo_ta'], 'quyen': [q[k][0] for k in v['quyen'] if k in q]} for v in t['them'].get('vai_tro', {}).values()]})
-    return {'ds': ra}
+        try:
+            ra += _ke(d, ds)
+        except (Loi, TypeError, ValueError, KeyError, AttributeError):  # một dự án khai sai không được làm mất nút của dự án khác
+            logging.exception('Tính năng của %s khai chưa đúng', d['ma'])
+    return {'ds': ra, 'san': _san() if _duoc(x) else []}
 
 
 @route('POST', '/tt/api/du-an/tinh-nang', vai=('chu',))

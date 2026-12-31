@@ -88,7 +88,13 @@
   "giai_phap": "Đưa phần khai vào bản mã, CRM tự ghi thêm khi chủ dự án nhập mật khẩu, hỏng thì trả bản cũ.",
   "phat_sinh": "Không có",
   "bai_hoc": "kn-khai-bao-chan-ban, kn-khong-mo-thu-du-an-that",
-  "agent": [],
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "Rà nút bật tính năng dự án",
+    "ket_qua": "Không có lỗi nặng, vừa. Một lỗi nhẹ, đã sửa"
+   }
+  ],
   "tien_trinh": [
    {
     "ten": "Viết, kiểm, thử nâng",
@@ -135,6 +141,41 @@
    },
    {
     "ten": "Làm",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-du-an-hai-phong",
+  "luc": "2026-12-31T08:27",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Tạo luôn dự án mới cho chính Hải Phong.",
+  "ket_qua": "Soạn đủ dự án Hải Phong Global trong bản 8.1. Ở màn Dự án bấm Xem và tạo là có, đã tạo thử đủ 3 giai đoạn, 8 hạng mục.",
+  "loai_vd": "quyen",
+  "van_de": "Phiên cloud không vào được CRM thật để bấm tạo.",
+  "giai_phap": "Đưa bản soạn sẵn vào bản mã, chủ dự án bấm một nút.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Soạn, thử tạo",
+    "luc": "2026-12-31T08:27"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án bấm tạo",
     "luc": ""
    }
   ]

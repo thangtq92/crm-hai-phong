@@ -34,7 +34,7 @@ with MayDuAn(1) as m:
     doc = lambda: json.load(open(tep, encoding='utf-8'))  # noqa: E731
     c = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=10, isolation_level=None)
     chu = m.nguoi('chu')
-    kt('Chủ hệ thống không phải người giao việc: không thấy, không bật được', chu.get(D) == (200, {'ds': []}) and chu.post(D, {'ma_da': 'vinalift', 'ma': 'kinh-doanh', 'mat_khau': m.mk})[0] == 403)
+    kt('Chủ hệ thống không phải người giao việc: không thấy, không bật được', chu.get(D) == (200, {'ds': [], 'san': []}) and chu.post(D, {'ma_da': 'vinalift', 'ma': 'kinh-doanh', 'mat_khau': m.mk})[0] == 403)
     kt('nhân viên bị chặn', [m.nguoi('a').get(D)[0], m.nguoi('a').post(D, {})[0]] == [403, 403])
     c.execute("UPDATE tai_khoan SET ten_dang_nhap='quyetthang' WHERE ten_dang_nhap='chu'")
     q = m.nguoi('quyetthang')
@@ -81,5 +81,13 @@ with MayDuAn(1) as m:
     subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(GOC, 'ban-cat', 'cau-hinh-vinalift-kd.py'), os.path.join(m.da, 'msmile')], check=True, stdout=subprocess.DEVNULL)
     kt('giống hệt cách khai cũ của len.cmd: chạy lệnh cũ sau đó không đổi thêm', doc() == moi)
     with open(os.path.join(m.da, 'vinalift', 'tinh_nang.json'), 'w', encoding='utf-8') as f:
-        f.write('[{"ma":"x","them":{"ket_noi":{}}}, 5, {"ma":"y"}]')
-    kt('tệp tính năng khai mục lạ thì bị bỏ, màn vẫn mở', q.get(D) == (200, {'ds': []}))
+        f.write('[{"ma":"x","them":{"ket_noi":{}}}, 5, {"ma":"y"}, {"ma":"z","them":{"quyen":5}}]')
+    kt('tệp tính năng khai mục lạ thì bị bỏ, màn vẫn mở', q.get(D)[0] == 200 and q.get(D)[1]['ds'] == [])
+
+    # Dự án soạn sẵn: tạo đúng bằng thân mà màn gửi
+    s = q.get(D)[1]['san'][0]
+    ma, kq = q.post('/tt/api/du-an/tao', {**s, 'nguoi': [], 'quan_ly': q.get('/tt/api/toi')[1]['user']['id'], 'kem_toi': True})
+    kt('dự án Hải Phong Global tạo được từ bản soạn sẵn, chạy ngay', ma == 200 and cho('hai-phong-global') == 'chay', (ma, kq))
+    c2 = sqlite3.connect(os.path.join(m.tam, 'hai-phong-global', 'crm.db'))
+    kt('đủ 3 giai đoạn, 8 hạng mục', [c2.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0] for t in ('dv_gd', 'dv_hm')] == [3, 8])
+    kt('tạo rồi thì không mời tạo nữa', q.get(D)[1]['san'] == [])

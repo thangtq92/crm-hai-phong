@@ -1,9 +1,10 @@
-# 8.1: Bật màn Kinh doanh của Vinalift ngay trong CRM
+# 8.1: Bật màn Kinh doanh của Vinalift và tạo dự án Hải Phong Global ngay trong CRM
 
 Cần hỏi: không
 
 **Cập nhật**
 - Màn Dự án: thẻ Vinalift có nút Xem và bật cho màn Kinh doanh. Bấm vào thấy trước hai vai trò, bốn quyền sẽ thêm, nhập mật khẩu là bật. Chưa gán cho ai, chỉ người giao việc cho đội bấm được. Chủ dự án đồng ý ngày 31/12/2026.
+- Màn Dự án có sẵn bản soạn đủ của dự án Hải Phong Global: 3 giai đoạn, 8 hạng mục. Bấm Xem và tạo, xem lại rồi tạo.
 - Bật rồi thì thẻ dự án có lối vào nhanh Kinh doanh.
 
 **Đã sửa lỗi**
