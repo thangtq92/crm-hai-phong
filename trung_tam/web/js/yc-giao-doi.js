@@ -6,6 +6,9 @@ const gdTai = () => api.get(GD).catch(() => ({}));
 const gdDuoc = g => g.noi && g.doc;
 /* Chưa nối, hoặc đội chưa đọc được việc: nút dẫn tới khối dán khóa */
 const gdNut = (g, so) => gdDuoc(g) ? html`<button type="button" class="nut chinh" data-giao-doi>${icon('len')}<span>Giao ${so} việc cho đội</span></button>` : html`<a class="nut chinh" href="${GD_KHOI}">${icon('khoa')}<span>${g.noi ? 'Tạo khóa đọc để giao' : 'Nối đội để giao việc'}</span></a>`;
+/* Chép lệnh là cách phụ: đã nối thì nằm trong nút ba chấm, chưa nối thì hiện ra vì đó là cách duy nhất */
+const gdPhu = g => gdDuoc(g) ? html`<button type="button" class="nut-icon" data-goi-phu aria-haspopup="menu" aria-label="Cách khác" title="Cách khác">${icon('ba_cham')}</button>` : html`<button type="button" class="nut pld-gon" data-goi aria-label="Chép lệnh" title="Chép lệnh để tự dán">${icon('chep')}</button>`;
+const gdMenuPhu = (b, lam) => App.menu(b, [{ ten: 'Chép lệnh để tự dán', icon: 'chep', lam: () => App.lam(b, lam) }]);
 const GD_CODE = 'https://claude.ai/code';
 const gdLink = url => html`<a href="${url}" target="_blank" rel="noopener noreferrer">${url === GD_CODE ? 'Tìm phiên trên Claude' : 'Mở phiên đang làm'}</a>`;
 const gdNhan = r => r.tt !== 'gui' ? '' : r.phien ? gdLink(r.phien) : html`<span class="tt chu-y" title="Chưa có phiên nào nhận qua CRM">Mới chép lệnh</span>`;
@@ -22,7 +25,7 @@ const gdBaoLoi = (h, l) => {
     gdBao(h, 'vang', 'canh', link === GD_CODE ? 'Chưa rõ đội đã nhận việc chưa' : 'Đội đã nhận, CRM chưa ghi lại được', 'Đừng giao lần nữa, kẻo hai phiên làm trùng một việc. Mở Claude xem có phiên vừa tạo không. Có thì bấm Đã thấy phiên. Không có thì 5 phút nữa giao lại.',
       html`<a class="nut" href="${link}" target="_blank" rel="noopener noreferrer">${link === GD_CODE ? 'Xem các phiên' : 'Mở phiên đang làm'}</a> <button type="button" class="nut chinh" data-da-giao>Đã thấy phiên</button>`);
     $('footer .chinh', h).hidden = true; $('footer [data-dong]', h).textContent = 'Đóng';
-  } else gdBao(h, 'do', 'canh', 'Chưa giao được', `${l.message.replace(/\.$/, '')}. Các việc vẫn ở Chờ đội nhận.`, /khóa|địa chỉ gọi/i.test(l.message) ? html`<a class="nut" href="${GD_KHOI}" data-toi-khoa>Mở chỗ dán khóa</a>` : '');
+  } else gdBao(h, 'do', 'canh', 'Chưa giao được', `${l.message.replace(/\.$/, '')}. Các việc vẫn ở ngăn cũ.`, /khóa|địa chỉ gọi/i.test(l.message) ? html`<a class="nut" href="${GD_KHOI}" data-toi-khoa>Mở chỗ dán khóa</a>` : '');
 };
 /* Việc sắp giao gộp với nhau thế nào, máy tính ở pl_nhom.py. Chỉ để xem trước: chưa tính xong vẫn giao được */
 const gdNhom = async (h, ids) => {
@@ -36,8 +39,9 @@ const gdNhom = async (h, ids) => {
 };
 /* Lần gần nhất đội không đọc được việc: nói trước khi giao, kẻo mở thêm một phiên rồi cũng dừng */
 const gdChan = c => c ? html`<div class="nhac do gd-tt" role="alert">${icon('canh')}<div><b>Lần gần nhất đội không đọc được việc: ${KKN_LD[c.kq]?.[0] || 'bị từ chối'}</b><p>${kknAi(c).join(', ')}, ${fmt.gio(c.luc)}. ${KKN_LD[c.kq]?.[1] || ''} Chưa sửa mà giao thì phiên mới cũng sẽ dừng.</p><a class="nut" href="#khoa-ket-noi" data-toi-khoa>Xem cách sửa</a></div></div>` : '';
-const gdGiao = (ids, xong) => App.modal({ tieuDe: `Giao ${ids.length} việc cho đội`, rong: 'nho', huongDan: 'phong-lap-trinh', nut: 'Giao cho đội',
-  than: html`<p>CRM mở một phiên Claude trên cloud để đội làm ngay. Lượt chạy tính vào gói Claude của bạn.</p><p class="mo">Chỉ gửi mã việc. Đội tự đọc nội dung và ảnh.</p><div data-chan></div><div class="gd-nhom" data-nhom aria-live="polite"></div><div data-tt data-loi hidden></div>`,
+/* chep: việc từng chép lệnh, nhắc xem đã dán chưa để không thành hai phiên */
+const gdGiao = (ids, xong, chep) => App.modal({ tieuDe: `Giao ${ids.length} việc cho đội`, rong: 'nho', huongDan: 'phong-lap-trinh', nut: 'Giao cho đội',
+  than: html`<p>CRM mở một phiên Claude trên cloud để đội làm ngay. Lượt chạy tính vào gói Claude của bạn.</p><p class="mo">Chỉ gửi mã việc. Đội tự đọc nội dung và ảnh.</p>${chep ? html`<div class="nhac vang gd-tt">${icon('canh')}<div><b>Việc này đã chép lệnh trước đó</b><p>Đã dán vào Claude rồi thì đừng giao nữa, kẻo hai phiên làm trùng.</p></div></div>` : ''}<div data-chan></div><div class="gd-nhom" data-nhom aria-live="polite"></div><div data-tt data-loi hidden></div>`,
   mo: h => {
     gdNhom(h, ids); gdTai().then(g => h.isConnected && ve($('[data-chan]', h), gdChan(g.chan))); on(h, 'click', '[data-toi-khoa]', () => h.dong());
     on(h, 'click', '[data-da-giao]', b => App.lam(b, async () => { const r = await api.post(GD, { viec: 'da_giao', ids }); h.dong(); xong(); App.toast(`Đã ghi ${r.so} việc là đã giao đội`); }));

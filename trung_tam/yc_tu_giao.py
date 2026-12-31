@@ -1,0 +1,226 @@
+"""Duyệt xong tự giao đội: CRM tự mở phiên cho việc đã duyệt, khỏi chép lệnh, khỏi bấm Giao. Chủ dự án yêu cầu 31/12/2026.
+
+Mặc định TẮT. Chỉ người giao việc cho Claude bật được, phải nhập mật khẩu, vì mỗi phiên tính vào lượt dùng của gói Claude.
+Mỗi phút xem một lần, mỗi lần mở nhiều nhất một phiên, luôn qua yc_giao_doi.giao(). Việc cùng chỗ sửa đi chung một phiên (chỉ mục của pl_nhom.py), chỗ sửa trùng phiên đang chạy thì chờ.
+Không tự giao: việc chưa rõ chỗ sửa, việc mới chép lệnh, việc có phiếu ghi tên tài khoản, việc đã có nhánh, việc từng gọi mà chưa rõ kết quả.
+Hết lượt, khóa hỏng, chưa rõ phiên đã mở chưa, hoặc hỏng ba lần liền thì tự tắt và báo chuông một lần. Người bật lại thì mới chạy tiếp."""
+import datetime as dt
+import json
+import logging
+import re
+import threading
+import time
+
+from . import goi_thue, lo_trinh as LT, nen, pl_chia as C, pl_dau_vao as V, pl_git, pl_luong as L, pl_nhom as N, so_loi, thong_bao, yc_bao, yc_duyet as Y, yc_giao_doi as G, yc_quyet as Q
+from .len_ban import can_mk
+from .nen import Loi, bay_gio, ghi, hom_nay, nhat_ky, route, rows
+
+KHOA = 'yc_giao_tu'  # bảng rieng
+GOC = {'bat': False, 'ngay': 3, 'cung': 1, 'boi': None, 'luc': '', 'dung': None, 'dem': ['', 0], 'hong': 0, 'cho': ''}
+TRAN = {'ngay': 10, 'cung': 3}  # số phiên tự mở mỗi ngày, số phiên cùng lúc: đặt cao nhất được bấy nhiêu
+NHIP, HOAN = 60, 180  # giây giữa hai lần xem; chờ sau lúc duyệt để gom các việc duyệt liền nhau và kịp bấm Bỏ duyệt
+NGHI, HONG = 1800, 3  # giây nghỉ sau một lần tạm hỏng; hỏng liền bấy nhiêu lần thì tắt
+XET = 60  # số việc đã duyệt xét mỗi lần, việc gấp trước
+_mot, _nghi, _nho = threading.Lock(), [0.0], {}  # mỗi lúc một lượt; nghỉ tới lúc nào (giữ trong bộ nhớ phòng khi không ghi được); lần chia nhóm gần nhất
+
+
+def doc():
+    r = nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (KHOA,)).fetchone()
+    return GOC | (json.loads(r[0]) if r else {})
+
+
+def _luu(d):
+    nen.db().execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, json.dumps(d, ensure_ascii=False)))
+
+
+def _doi(**k):
+    """Đổi vài trường khi công tắc còn bật. Người vừa tắt thì thôi. -> có đổi không."""
+    with ghi():
+        d = doc()
+        if d['bat']:
+            _luu(d | k)
+        return d['bat']
+
+
+def dung(ly):
+    """Tắt và báo chuông đúng một lần: đã tắt rồi thì không báo nữa."""
+    _nghi[0] = time.monotonic() + NGHI
+    luc = bay_gio()
+    if _doi(bat=False, dung={'ly': ly, 'luc': luc}):
+        nhat_ky(None, 'Sổ yêu cầu', f'Tự giao đội đã dừng: {ly}')
+        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), 'CRM đã dừng tự giao việc cho đội', ly, 'so-yeu-cau?tab=duyet&ngan=hang', 'Xem và bật lại', 'Sổ yêu cầu', khoa=f'tu-giao:{luc}')
+
+
+def vuong():
+    """Vì sao lúc này không mở phiên được, '' là được."""
+    t = G.tinh_trang()
+    if not t['noi']:
+        return 'Chưa có khóa giao việc cho đội. Dán khóa ở Duyệt việc rồi bật lại'
+    if not t['doc']:
+        return 'Khóa đọc yêu cầu đã hết hạn hoặc chưa có nên đội không đọc được việc. Tạo khóa rồi bật lại'
+    return 'Lần gần nhất đội bị từ chối khi đọc việc. Sửa ở màn Kết nối và khóa, bấm Giao thử một việc, đội đọc được rồi hãy bật lại' if t['chan'] else ''
+
+
+# ---------- Chọn việc ----------
+def phien_mo():
+    """Các việc đang nằm ở phiên còn chạy: {(phiên, lúc giao): [{id, hoi, uu}]}. Phiên người bấm tay mở cũng tính."""
+    dang = [int(v['ma'][3:]) for v in L.gan(LT._mo()) if v['noi'] == 'duyet' and v.get('phien') and v['ngan'] == 'dang']
+    kq = {}
+    for r in rows(nen.db().execute('SELECT id,hoi,uu,phien,gui FROM yc_muc WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(dang),))):
+        kq.setdefault((r['phien'], r['gui']), []).append(r)
+    return kq
+
+
+def cho_giao(hoan=0):
+    """[{id, khoa, hoi, uu, doi}] việc tự giao được, việc gấp trước. hoan: bỏ qua việc vừa duyệt chưa đủ bấy nhiêu giây."""
+    from . import pl_dieu_phoi  # tệp đó đọc lại yc_giao_doi
+    san = [int(v['ma'][3:]) for v in L.gan(LT._mo()) if v['noi'] == 'duyet' and v['ngan'] == 'san']
+    nhanh = {int(m[1]) for t in pl_git.da_biet()['nhanh'] if (m := re.search(r'-yc-(\d{1,9})(?:-|$)', t))}
+    bo = nhanh | set(G.treo()) | set(pl_dieu_phoi.cho_coder()['yc'])
+    moc = (dt.datetime.now() - dt.timedelta(seconds=hoan)).isoformat(timespec='seconds')
+    hoi = Q.cho()  # câu lấy từ sổ mà dòng sổ không còn chờ quyết: đội đang cầm rồi
+    ds = rows(nen.db().execute("SELECT id,khoa,hoi,uu,doi FROM yc_muc WHERE tt='hang' AND phien='' AND doi<=? AND id IN(SELECT value FROM json_each(?)) ORDER BY uu,doi,id LIMIT ?", (moc, json.dumps([i for i in san if i not in bo]), XET)))
+    return [r for r in ds if not r['khoa'].startswith('so:') or r['khoa'] in hoi]
+
+
+def _xep(cm, viec):
+    return C.xep(cm, [{'ma': v['id'], 'hoi': v['hoi'], 'muc': v['uu'], 'co': V.doi(v['hoi'], '')['co']} for v in viec])
+
+
+def chia(cm, viec, dang=()):
+    """(nhóm nên giao trước: [số việc], các việc chưa rõ chỗ sửa: [số]). dang: việc ở phiên đang chạy, nhóm nào trùng chỗ sửa thì để sau."""
+    dau = repr([(v['id'], v['hoi'], v['uu']) for v in (*viec, *dang)] + [len(viec)])
+    if _nho.get('dau') != dau or _nho.get('cm') is not cm:
+        r = _xep(cm, viec)
+        ban = {t for lo in _xep(cm, dang)['luot'] for g in lo for t in g['chinh']} if dang else set()
+        nhom = next((g for lo in r['luot'] for g in lo if not ban & set(g['chinh'])), None)
+        _nho.update(dau=dau, cm=cm, kq=([i for ds in nhom['viec'] for i in ds][:Y.MOI_LAN] if nhom else [], sorted(r['chua_ro'])))
+    return _nho['kq']
+
+
+# ---------- Một nhịp ----------
+def _con_luot(d):
+    """Số phiên đã tự mở hôm nay."""
+    return d['dem'][1] if d['dem'][0] == hom_nay() else 0
+
+
+def mot_lan():
+    """Xem một lần, mở nhiều nhất một phiên. -> link phiên vừa mở hoặc ''."""
+    if not _mot.acquire(blocking=False):
+        return ''
+    try:
+        return _mot_lan()
+    finally:
+        _mot.release()
+
+
+def _mot_lan():
+    d = doc()
+    if not d['bat'] or d['cho'] > bay_gio() or time.monotonic() < _nghi[0]:
+        return ''
+    if d['boi'] not in yc_bao.nguoi_giao():
+        return dung('Người bật tự giao không còn quyền giao việc') or ''
+    if ly := vuong():
+        return dung(ly) or ''
+    da = _con_luot(d)
+    if da >= d['ngay']:
+        return ''
+    mo = phien_mo()
+    if len(mo) >= d['cung'] or not (viec := cho_giao(HOAN)) or not (cm := N.san_sang()):
+        return ''
+    ids, _ = chia(cm, viec, [v for ds in mo.values() for v in ds])
+    if not ids or not _doi(dem=[hom_nay(), da + 1]):  # tính lượt trước khi gọi: đứt giữa chừng thì vẫn đã tính
+        return ''
+    try:
+        phien = G.giao(d['boi'], ids, may=True)['phien']
+    except G.LoiGiao as e:
+        if e.loai == 'chua_ro':
+            dung(f"Chưa rõ Claude đã mở phiên cho {', '.join(map(Y.ma, ids))} chưa. Mở claude.ai/code xem. Có phiên mới thì bấm Đã thấy phiên ở Duyệt việc, không có thì tự bấm Giao lại")
+            return ''
+        hong = d['hong'] + 1
+        if e.loai != 'tam' or hong >= HONG:
+            _doi(dem=[hom_nay(), da])
+            dung(e.msg)
+        else:
+            _nghi[0] = time.monotonic() + NGHI
+            _doi(dem=[hom_nay(), da], hong=hong, cho=(dt.datetime.now() + dt.timedelta(seconds=NGHI)).isoformat(timespec='seconds'))
+        return ''
+    except Loi:  # việc vừa đổi ngăn, hoặc có người vừa bấm Giao: nhịp sau xem lại
+        _doi(dem=[hom_nay(), da])
+        return ''
+    except Exception:
+        logging.exception('Tự giao đội bị lỗi')
+        dung('CRM gặp lỗi khi mở phiên, chưa chắc phiên đã mở hay chưa. Xem Sổ lỗi và claude.ai/code trước khi bật lại')
+        return ''
+    if d['hong']:
+        _doi(hong=0, cho='')
+    return phien
+
+
+# ---------- Cho màn ----------
+def bat(uid, ngay, cung):
+    for v, k, ten in ((ngay, 'ngay', 'Số phiên mỗi ngày'), (cung, 'cung', 'Số phiên cùng lúc')):
+        if type(v) is not int or not 1 <= v <= TRAN[k]:
+            raise Loi(f'{ten} từ 1 tới {TRAN[k]}')
+    if ly := vuong():
+        raise Loi(ly.replace(' rồi hãy bật lại', '').replace(' rồi bật lại', ' trước'), 409)
+    with ghi():
+        d = doc()
+        _luu(GOC | {'bat': True, 'ngay': ngay, 'cung': cung, 'boi': uid, 'luc': bay_gio(), 'dem': d['dem']})
+        nhat_ky(uid, 'Sổ yêu cầu', f'Bật tự giao đội: tối đa {ngay} phiên một ngày, {cung} phiên cùng lúc')
+    _nghi[0] = 0.0
+
+
+def tat(uid):
+    with ghi():
+        d = doc()
+        if d['bat']:
+            nhat_ky(uid, 'Sổ yêu cầu', 'Tắt tự giao đội')
+        _luu(d | {'bat': False, 'dung': None})
+
+
+def tinh_trang():
+    d, treo = doc(), G.treo()
+    kq = {k: d[k] for k in ('bat', 'ngay', 'cung', 'dung')} | {'tran': TRAN, 'hom_nay': _con_luot(d), 'dang': len(phien_mo()), 'nghi': d['cho'] if d['cho'] > bay_gio() else '', 'treo': [Y.ma(i) for i in sorted(treo)], 'chua_ro': [], 'cho': 0, 'doc_ma': True}
+    if d['bat'] and (viec := cho_giao()):
+        cm = N.san_sang()
+        ro = chia(cm, viec)[1] if cm else []
+        kq |= {'chua_ro': [Y.ma(i) for i in ro], 'cho': len(viec) - len(ro), 'doc_ma': bool(cm)}
+    return kq
+
+
+@route('GET', '/tt/api/so-yeu-cau/tu-giao', vai=('chu',))
+def xem(x):
+    """-> {bat, ngay, cung, tran, dung: {ly, luc}|null, hom_nay: đã tự mở mấy phiên, dang: phiên đang chạy, nghi: nghỉ tới lúc nào, treo: [mã chưa rõ kết quả], chua_ro: [mã chưa rõ chỗ sửa], cho: số việc sẽ tự giao, doc_ma}."""
+    G._quyen(x)
+    return tinh_trang()
+
+
+@route('POST', '/tt/api/so-yeu-cau/tu-giao', vai=('chu',))
+def lam(x):
+    """{viec:'bat', ngay, cung, mat_khau} hoặc {viec:'tat'} -> như GET. Tắt không hỏi mật khẩu để dừng được ngay."""
+    G._quyen(x)
+    if x.body.get('viec') == 'bat':
+        can_mk(x)
+        bat(x.user['id'], x.body.get('ngay'), x.body.get('cung'))
+    elif x.body.get('viec') == 'tat':
+        tat(x.user['id'])
+    else:
+        raise Loi('Việc cần làm chưa đúng')
+    return tinh_trang()
+
+
+def _vong():
+    while True:
+        nen.nghi(NHIP)
+        try:
+            mot_lan()
+        except Exception:
+            logging.exception('Tự giao đội bị lỗi')
+        finally:
+            nen.nha()
+
+
+def khoi_tao():
+    if so_loi.BAN and not goi_thue.LA_KHACH:  # máy chạy thử, bài kiểm, khách thuê không tự mở phiên
+        threading.Thread(target=_vong, daemon=True, name='yc-tu-giao').start()

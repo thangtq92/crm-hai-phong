@@ -3,21 +3,23 @@
 Mỗi việc đúng một ngăn. Ngăn lấy từ hai nguồn, nguồn có tin mới hơn thì theo:
 - Quyết định đã ghi: ngăn ở Duyệt việc và trạng thái ở Sổ yêu cầu.
 - Nhịp đội báo về (pc_phien, pc_luong của phong_claude.py): luồng nhắc mã YC-<số> hoặc mã dòng sổ của việc, hoặc phiên chỉ nhận đúng một việc đó.
-Không có nhịp thì không đoán: việc ghi là đang làm mà quá P.IM phút không có tin thì vẫn ở ngăn Đội đang làm nhưng `song` là sai."""
+Không có nhịp thì không đoán: việc ghi là đang làm mà quá P.IM phút không có tin thì vẫn ở ngăn Đội đang làm nhưng `song` là sai. Quá BO giờ không có tin, cũng không có phần mã mới trên nhánh của nó (pl_git.py) thì sang ngăn Bỏ dở."""
 import collections
 import datetime as dt
 import hashlib
 import os
 import re
 
-from . import cau_truc, lo_trinh as LT, nen, phong_claude as P, phong_lap_trinh as PLT, so_loi, so_yeu_cau as S, yc_anh, yc_duyet
-from .nen import hom_nay, lui_ngay, route, rows
+from . import cau_truc, lo_trinh as LT, nen, phong_claude as P, pl_git, phong_lap_trinh as PLT, so_loi, so_yeu_cau as S, yc_anh, yc_duyet
+from .nen import bay_gio, hom_nay, lui_ngay, route, rows
 
 # (mã, tên, chính: nằm trên dòng chảy một chiều; phụ thì đứng riêng, nhẹ hơn). Thứ tự này là thứ tự việc đi qua
-NGAN = (('duyet', 'Chờ bạn duyệt', 1), ('san', 'Sẵn sàng giao', 1), ('chep', 'Đã chép lệnh', 1), ('dang', 'Đội đang làm', 1), ('vuong', 'Đang vướng', 1), ('len', 'Chờ đưa lên', 1), ('sau', 'Để sau', 0), ('ma', 'Từ cấu trúc mã', 0))
+NGAN = (('duyet', 'Chờ bạn duyệt', 1), ('san', 'Sẵn sàng giao', 1), ('chep', 'Đã chép lệnh', 1), ('dang', 'Đội đang làm', 1), ('vuong', 'Đang vướng', 1), ('len', 'Chờ đưa lên', 1), ('bo', 'Bỏ dở', 0), ('sau', 'Để sau', 0), ('ma', 'Từ cấu trúc mã', 0))
 CUA = {'hang': 'san', 'moi': 'duyet', 'cho_ban': 'duyet', 'ma': 'ma', 'gui': 'chep', 'dang': 'dang', 'vuong': 'vuong', 'cho_len': 'len', 'tam': 'sau'}
 LAU = {'duyet': 48, 'san': 24, 'chep': 24, 'dang': 24, 'vuong': 4, 'len': 24}  # quá bấy nhiêu giờ ở một chặng là lâu
 XONG_NGAY = 7
+BO = 24  # việc ghi là đang làm mà quá bấy nhiêu giờ không có phần mã hay tin mới là bỏ dở
+DOC_MA = 60  # phút: lần đọc kho mã gần nhất cũ hơn thì không biết có phần mã mới hay không
 _MA = re.compile(r'YC-\d{1,9}(?!\d)')
 _DONG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)+')
 _so = [None, '']  # sổ đang giữ -> dấu của nó. Sổ chỉ đổi khi lên bản nên tính một lần
@@ -89,11 +91,35 @@ def xep_ngan(v, nhip, mot=()):
     return v | kq
 
 
+def _phan_ma():
+    """{tên nhánh: giờ đẩy cuối}, hoặc None khi CRM chưa đọc được kho mã: lúc đó không biết nhánh có phần mới hay không."""
+    b = pl_git.da_biet()
+    if b['loi'] or b['luc'] < (dt.datetime.now() - dt.timedelta(minutes=DOC_MA)).isoformat(timespec='seconds'):
+        return None
+    return {t: pl_git._gio(n['luc']).isoformat(timespec='seconds') for t, n in b['nhanh'].items()}
+
+
+def bo_do(v, nhanh, ma):
+    """Việc ở Đội đang làm mà im quá BO giờ thì sang Bỏ dở, kèm lần cuối có tin. nhanh: {mã dòng sổ: nhánh}; ma: _phan_ma()."""
+    if v['ngan'] != 'dang' or v['song']:
+        return v
+    tin = max(v['tin'], v['tu'])[:16]
+    n = nhanh.get(v['ma'], '')
+    if ma is None and (n.startswith('viec/') or v.get('phien')):
+        return v
+    cua = [g for t, g in (ma or {}).items() if t == n or v['noi'] == 'duyet' and re.search(rf"-{v['ma'].lower()}(?:-|$)", t)]
+    tin = max([tin, *(g[:16] for g in cua)])
+    if tin >= (dt.datetime.now() - dt.timedelta(hours=BO)).isoformat(timespec='minutes'):
+        return v
+    return v | {'ngan': 'bo', 'ten_tt': 'Bỏ dở', 'tu': tin, 'tin': tin, 'ghi': f'Quá {BO} giờ không có phần mã hay tin mới. Giao lại, hoặc hỏi người đang giữ'}
+
+
 def gan(ds):
     """Xếp ngăn cho mọi việc. Phiên chỉ nhận một việc thì mọi luồng của phiên là của việc đó."""
+    nhanh, ma = {d['id']: d.get('ma') or '' for d in S.doc()}, _phan_ma()
     nhip, dem = _nhip(), collections.Counter(v['phien'] for v in ds if v.get('phien'))
     mot = {p for p, n in dem.items() if n == 1}
-    return [xep_ngan(v, nhip, mot) for v in ds]
+    return [bo_do(xep_ngan(v, nhip, mot), nhanh, ma) for v in ds]
 
 
 def da_xong():
@@ -120,7 +146,7 @@ _DAU = (("SELECT group_concat(id||tt||doi||'|'||gui||'|'||phien||'|'||uu||sua||'
 # Thẻ Duyệt việc: các ô đếm, danh sách, lần lấy tài liệu cuối, ảnh đang lấy
 _DAU_DUYET = ("SELECT group_concat(id||tt||doi||'|'||gui||'|'||phien||'|'||uu||sua||'|'||lan||loai,'~') FROM (SELECT * FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY id)",
               "SELECT group_concat(k,'~') FROM (SELECT tt||COUNT(*)||'|'||MAX(id)||'|'||MAX(doi)||'|'||MAX(sua)||'|'||SUM(uu)||'|'||SUM(lan) k FROM yc_muc GROUP BY tt)",
-              "SELECT group_concat(khoa||gia_tri,'~') FROM (SELECT * FROM rieng WHERE khoa GLOB 'yc_gom*' ORDER BY khoa)",
+              "SELECT group_concat(khoa||gia_tri,'~') FROM (SELECT * FROM rieng WHERE khoa GLOB 'yc_gom*' OR khoa GLOB 'yc_giao*' ORDER BY khoa)",
               "SELECT COUNT(*)||'|'||MAX(id)||'|'||SUM(an)||'|'||SUM(tu='doc')||'|'||SUM(rong) FROM yc_anh")
 
 
@@ -142,7 +168,7 @@ def nhip_duyet(x):
 def dau():
     """Dấu của mọi thứ màn Đầu vào hiện ra. Hai lần hỏi cùng dấu là không có gì đổi. Chỉ đọc các cột ngắn, không dựng danh sách."""
     d, moc = nen.db(), _moc()
-    h = hashlib.blake2b(f'{_dau_so()}|{so_loi.BAN}|{hom_nay()}|'.encode(), digest_size=9)
+    h = hashlib.blake2b(f'{_dau_so()}|{so_loi.BAN}|{bay_gio()[:13]}|'.encode(), digest_size=9)
     try:
         h.update(str(os.stat(cau_truc.TEP).st_mtime_ns).encode())
     except OSError:
