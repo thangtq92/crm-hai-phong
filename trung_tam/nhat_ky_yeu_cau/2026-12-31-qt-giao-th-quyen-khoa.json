@@ -1,0 +1,41 @@
+[
+ {
+  "id": "qt-3112-giao-th-quyen-khoa",
+  "luc": "2026-12-31T13:15",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "th",
+  "ma": "viec/th-don-quyen-khoa",
+  "hoi": "Tài khoản này điều phối nên hạn chế dùng chạy lệnh làm việc, dồn nhiều 2 coder kia cho tôi nhé",
+  "ket_qua": "GIAO VIỆC th: phần máy chủ, quyền và khóa. Chờ bản 8.6 vào main rồi gộp main về mới sửa, vì 8.6 đụng cùng tệp.\n1) Phiếu việc dịch vụ ở Trung tâm (trung_tam/viec_dv.py): người nào có quyền duyệt hạng mục cũng thấy nút Duyệt, không chỉ một người. Người làm vẫn không được tự duyệt.\n2) Chủ hệ thống đổi khóa ngay trong dự án: hỏi mật khẩu và thử khóa trước khi lưu, giống màn Kết nối và khóa.\n3) Bộ kiểm lõi chạy riêng cho Vinalift hỏng hai phép quyen_noi_bo, ram vì thiếu bảng dv_abm: tìm nguyên nhân, sửa.\n4) Ghi vào CLAUDE.md: qt là tài khoản điều phối, chỉ chia việc, xếp thứ tự gộp và báo cáo; viết mã, chạy kiểm là việc của lc và th.",
+  "loai_vd": "gioi_han",
+  "van_de": "Các chỗ phân quyền còn lại trong bản rà (nêu ở mục Lỗi phát hiện, chưa sửa của bản 8.6) đang chờ chủ dự án quyết. Chưa có quyết định thì không sửa.",
+  "giai_phap": "LÀM: nhận việc thì đẩy một commit lên nhánh ngay. Trước khi sửa, chạy ban-cat/ai_lam.py với các tệp định sửa, có người đang sửa thì dừng và ghi vào van_de. Mỗi mục một commit. Người viết tự chạy bộ kiểm, tự thử tấn công, tự mở màn ở máy tính và điện thoại, tự sửa tới khi GitHub đạt. Lấy số bản, gộp vào main theo mục 7 CLAUDE.md; bản đổi quyền thì ghi Cần hỏi: có. Phiên qt chỉ xếp thứ tự gộp và báo chủ dự án.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao th",
+    "luc": "2026-12-31T13:15"
+   },
+   {
+    "ten": "th nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "th viết, kiểm xong",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]
