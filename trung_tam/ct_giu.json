@@ -16,5 +16,11 @@
   "tep": "loi/crm/kiem_so/tien_don.py",
   "ten": "",
   "ly_do": "kiem_so/__init__.py nạp mọi tệp trong thư mục"
+ },
+ {
+  "phep": "api_thua",
+  "tep": "loi/crm/api_su_co.py",
+  "ten": "GET /api/su_co",
+  "ly_do": "Không màn nào gọi, nhưng bốn nhóm kiểm dùng để đối chiếu việc ghi, đóng sự cố và phạm vi người xem"
  }
 ]

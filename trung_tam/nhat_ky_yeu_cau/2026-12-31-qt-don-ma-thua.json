@@ -11,21 +11,38 @@
   "tt": "dang",
   "tk": "qt",
   "ma": "viec/qt-yc-117-don-ma-thua",
-  "duyet": ["YC-117"],
+  "duyet": [
+   "YC-117"
+  ],
   "hoi": "Hệ thống quá nặng và cồng kềnh, cần cấu trúc chuẩn thêm, sửa tài nguyên không hiệu quả, thuật toán chưa tối ưu. Kiểm tra lại tổng thể và đưa vào luồng xử lý.",
-  "ket_qua": "Đang làm đợt 2 của kế hoạch tổng thể: soát từng hàm, kiểu, đường API, tệp bị báo thừa. Soát thêm danh sách hỏi dữ liệu trong vòng lặp để chuẩn bị đợt 5.",
+  "ket_qua": "Đợt 2 (YC-117): bỏ các hàm, kiểu giao diện, đường API không còn nơi gọi, bớt khoảng 300 dòng tính cả phần kiểm viết thêm. Màn Cấu trúc mã còn 3 đường API thừa của Phòng Media (mở lại kịch bản, bỏ kịch bản, giao video): đã có xử lý và phép kiểm nhưng chưa có nút, chờ chủ dự án chọn thêm nút hay bỏ. Đã đọc 77 chỗ hỏi dữ liệu trong vòng lặp: phần lớn chỉ lặp vài phần tử cố định, 16 chỗ tăng theo số dự án, đơn, khách, là đầu bài cho đợt 5.",
   "loai_vd": "",
-  "van_de": "Không có",
-  "giai_phap": "Làm đúng thứ tự kế hoạch đã duyệt, mỗi đợt một bản.",
-  "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "van_de": "Danh sách thừa trên màn báo oan: 3 đường API đang dùng ở màn Đối chiếu POS và Phân tích ads, 7 tệp Kinh doanh của Vinalift, tệp soi mã ban đêm. Xóa theo danh sách là hỏng màn. Bộ quét còn bỏ sót 4 tệp có tên bắt đầu bằng kiem_ nên phần soi bảo mật chưa từng đọc chúng. Lúc dọn, tôi từng gỡ nhầm hai hàm nền điểm danh, Trung tâm không mở được; bộ kiểm bắt được trước khi đẩy.",
+  "giai_phap": "Lần từng đường gọi trước khi bỏ. Sửa bộ quét để hết báo oan và đọc đủ tệp. Chỗ cố ý giữ ghi vào trung_tam/ct_giu.json kèm lý do. Khôi phục hai hàm điểm danh vì NHAN-SU.md ghi để dành cho KPI. Giữ đường xem danh sách sự cố vì bốn nhóm kiểm dựa vào nó.",
+  "phat_sinh": "Đợt 5 (YC-120) nên làm 16 chỗ này trước: toan_canh.py (4), gom.py (2), pancake.py lúc nạp sản phẩm và dấu đổi (2), ads_that.py (2), api_chia_khach.py, cuu_don.py, api_nap_khach.py, mkt_quang_cao.py, su_dung.py, suc_khoe.py (mỗi tệp 1). Chưa đo giờ từng chỗ nên chưa nói được chỗ nào chậm nhất.",
+  "bai_hoc": "Danh sách mã thừa chỉ là gợi ý. Bỏ hàm xong phải soát cả lệnh nạp chéo giữa các tệp và mở thử máy chủ, vì kiểm cú pháp từng tệp không thấy.",
   "agent": [],
   "tien_trinh": [
-   {"ten": "Nhận việc, quét lại mã mới nhất", "luc": "2026-12-31T09:18"},
-   {"ten": "Soát và dọn", "luc": ""},
-   {"ten": "Kiểm trọn bộ, thử tấn công", "luc": ""},
-   {"ten": "Vào main", "luc": ""},
-   {"ten": "Lên trang chính", "luc": ""}
+   {
+    "ten": "Nhận việc, quét lại mã mới nhất",
+    "luc": "2026-12-31T09:18"
+   },
+   {
+    "ten": "Soát và dọn",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm trọn bộ, thử tấn công",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
   ]
  }
 ]

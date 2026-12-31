@@ -1,11 +1,32 @@
 """API sự cố: kích ứng, khiếu nại sản phẩm, sổ khiếu nại theo lô (cách gom ở loi_lo.py)."""
 from . import hang, loi_lo, rules
-from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, sua
+from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 from .quyen import MAN_KHACH
 
 MO, XONG = 'Đang xử lý', 'Đã xử lý'
 MUC = ['Nhẹ', 'Vừa', 'Nặng']
 VIEC_DUNG = "kind IN('goi','follow','cskh','khac')"
+
+
+@route('GET', '/api/su_co', quyen=MAN_KHACH)
+def ds_su_co(x):
+    dk, a = ['1=1'], []
+    if not x.co('xem_het'):
+        dk.append('c.owner_id=?')
+        a.append(x.user['id'])
+    if x.q.get('tt'):
+        dk.append('i.status=?')
+        a.append(x.q['tt'])
+    trang, moi = doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), doc_int(x.q.get('moi_trang') or 50, 'Số dòng', 1, 200)
+    dk = ' AND '.join(dk)
+    tong = x.db.execute(f'SELECT COUNT(*) FROM incidents i JOIN customers c ON c.id=i.customer_id WHERE {dk}', a).fetchone()[0]
+    return {'tong': tong, 'ds': rows(x.db.execute(f"""SELECT i.*, c.name, c.phone, u.name user_name, g.name assignee_name
+        FROM incidents i JOIN customers c ON c.id=i.customer_id
+        LEFT JOIN users u ON u.id=i.user_id LEFT JOIN users g ON g.id=i.assignee_id
+        WHERE {dk}
+        ORDER BY i.status<>'{MO}',
+          CASE WHEN i.status='{MO}' THEN CASE i.severity WHEN 'Nặng' THEN 0 WHEN 'Vừa' THEN 1 ELSE 2 END ELSE 3 END,
+          i.created DESC, i.id DESC LIMIT ? OFFSET ?""", (*a, moi, (trang - 1) * moi)))}
 
 
 @route('POST', '/api/su_co/tao', quyen=MAN_KHACH)
