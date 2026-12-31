@@ -5,15 +5,17 @@ Hai nguồn: phần Claude tự báo (POST .../nhip, xác thực bằng Khóa b�
 import collections
 import datetime as dt
 import json
+import re
 
-from . import goi_thue, golive, len_ban, lo_trinh, nen, phong_viec as V, so_yeu_cau as S, yc_duyet as Y
+from . import doi_lap_trinh as DOI, goi_thue, golive, len_ban, lo_trinh, nen, phong_viec as V, so_yeu_cau as S, yc_duyet as Y
 from .nen import Loi, bay_gio, chuoi, lui_ngay, route, rows
 from .xem_tu_xa import Khoa, con_han
 
 KHOA = Khoa('phong_claude_khoa', 'hpn_', 'Khóa báo tiến độ', 30, 'X-Nhip-Key')
 KHOA.loi_ghi('/tt/api/phong-claude/nhip')
 LON = 65_536  # byte một lần báo
-TRAN = {'phien': 12, 'luong': 120, 'vua': 40}  # số dòng một lần báo, cũng là số dòng trả ra
+TRAN = {'phien': 12, 'luong': 120, 'vua': 40, 'chay': 60}  # số dòng một lần báo, cũng là số dòng trả ra
+GIU_CHAY, MA_CHAY = 90, re.compile(r'[0-9a-f]{16}')  # số ngày giữ lượt agent chạy thật, dạng mã băm của một lượt
 CAN_XEM, GIU_NGAY, GIU_PHIEN, GIU_VUA, IM = 12, 7, 60, 5000, 10  # IM: quá chừng này phút không báo là cũ
 TT = ('chay', 'nghi', 'xong', 'loi')
 LAM, XONG = ('doc', 'viet', 'kiem', 'day', 'soat'), ('ghep', 'xong')
@@ -26,7 +28,9 @@ def khoi_tao():
     nen.db().executescript("""
 CREATE TABLE IF NOT EXISTS pc_phien(ma TEXT PRIMARY KEY, ten TEXT NOT NULL, tt TEXT NOT NULL, chay INTEGER NOT NULL, xong INTEGER NOT NULL, tong INTEGER NOT NULL, luc TEXT NOT NULL, nhan TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS pc_luong(phien TEXT NOT NULL, ma TEXT NOT NULL, ten TEXT NOT NULL, buoc TEXT NOT NULL, tu TEXT NOT NULL, luc TEXT NOT NULL, ghi TEXT NOT NULL, PRIMARY KEY(phien,ma)) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS pc_vua(luc TEXT NOT NULL, kieu TEXT NOT NULL, chu TEXT NOT NULL, phien TEXT NOT NULL, PRIMARY KEY(luc,kieu,chu,phien)) WITHOUT ROWID;""")
+CREATE TABLE IF NOT EXISTS pc_vua(luc TEXT NOT NULL, kieu TEXT NOT NULL, chu TEXT NOT NULL, phien TEXT NOT NULL, PRIMARY KEY(luc,kieu,chu,phien)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS pc_chay(id TEXT PRIMARY KEY, ma TEXT NOT NULL, tu TEXT NOT NULL, den TEXT NOT NULL, nhan TEXT NOT NULL) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS pc_chay_tu ON pc_chay(tu);""")
 
 
 # ---------- Kiểm thân gửi ----------
@@ -81,8 +85,19 @@ def _o(b, ten):
     return v
 
 
+def _doc_chay(b, nay):
+    """Lượt agent chạy thật do máy ghi (ban-cat/agent_chay.py). Mã agent lạ thì để trống là chưa rõ vai, không từ chối cả lần gửi."""
+    co, kq = {v['ma'] for v in DOI.VAI}, {}
+    for r in _ds(b, 'chay'):
+        ma, tu, den = _chu(r.get('ma'), 30, 'mã agent'), _gio(r.get('tu'), 'Giờ agent bắt đầu'), r.get('den') and _gio(r['den'], 'Giờ agent xong') or ''
+        if not isinstance(r.get('id'), str) or not MA_CHAY.fullmatch(r['id']) or den and den < tu:
+            raise Loi('Lượt agent chạy chưa đúng')
+        kq[r['id']] = {'id': r['id'], 'ma': ma if ma in co else '', 'tu': tu, 'den': den, 'nhan': nay}
+    return list(kq.values())
+
+
 def doc_than(tho):
-    """Byte gửi lên -> {phien, luong, vua, kiem?, ghep?} đã kiểm kiểu, cắt độ dài. Trường lạ bị bỏ."""
+    """Byte gửi lên -> {phien, luong, vua, chay, kiem?, ghep?} đã kiểm kiểu, cắt độ dài. Trường lạ bị bỏ."""
     try:
         b = json.loads(tho)
     except (ValueError, RecursionError):
@@ -103,7 +118,7 @@ def doc_than(tho):
     if any(r['phien'] not in ma for r in luong):
         raise Loi('Có luồng thuộc phiên không nằm trong lần gửi này')
     kq = {'phien': phien, 'luong': luong, 'vua': [{'luc': _gio(r.get('luc'), 'Giờ của việc vừa xong'), 'kieu': _trong(r.get('kieu'), KIEU, 'Kiểu việc'), 'chu': _chu(r.get('chu'), 200, 'nội dung', True),
-                                                 'phien': _chu(r.get('phien'), 80, 'phiên')} for r in _ds(b, 'vua')]}
+                                                 'phien': _chu(r.get('phien'), 80, 'phiên')} for r in _ds(b, 'vua')], 'chay': _doc_chay(b, nay)}
     if k := _o(b, 'kiem'):
         kq['kiem'] = {t: _so(k.get(t), t) for t in ('dang', 'dat', 'hong')} | {'ghi': _chu(k.get('ghi'), 200, 'ghi chú kiểm')}
     if g := _o(b, 'ghep'):
@@ -129,6 +144,8 @@ def luu(b):
         d.execute('DELETE FROM pc_vua WHERE (luc,kieu,chu,phien) IN(SELECT luc,kieu,chu,phien FROM pc_vua ORDER BY luc DESC LIMIT -1 OFFSET ?)', (GIU_VUA,))
         d.execute('DELETE FROM pc_phien WHERE nhan<? OR ma NOT IN(SELECT ma FROM pc_phien ORDER BY nhan DESC,luc DESC LIMIT ?)', (moc, GIU_PHIEN))
         d.execute('DELETE FROM pc_luong WHERE phien NOT IN(SELECT ma FROM pc_phien)')
+        d.executemany("INSERT INTO pc_chay(id,ma,tu,den,nhan) VALUES(:id,:ma,:tu,:den,:nhan) ON CONFLICT(id) DO UPDATE SET ma=CASE WHEN excluded.ma='' THEN ma ELSE excluded.ma END,den=excluded.den,nhan=excluded.nhan", b['chay'])
+        d.execute('DELETE FROM pc_chay WHERE tu<?', (lui_ngay(GIU_CHAY),))
         d.execute("INSERT OR REPLACE INTO rieng VALUES('phong_claude',?)", (json.dumps(_bao(d) | {'bao_luc': nay} | {k: b[k] for k in ('kiem', 'ghep') if k in b}),))
     return {'ok': True, 'luc': nay, 'them': them}
 
@@ -278,6 +295,6 @@ def dat(x):
 
 @route('POST', '/tt/api/phong-claude/nhip', mo=True, raw=LON)
 def nhip(x):
-    """Cần dòng X-Nhip-Key: <khóa báo tiến độ>, hoặc Authorization: Bearer <khóa đó>. {phien, luong, kiem, ghep, vua} -> {ok, luc, them}. Khóa này chỉ ghi được tiến độ."""
+    """Cần dòng X-Nhip-Key: <khóa báo tiến độ>, hoặc Authorization: Bearer <khóa đó>. {phien, luong, kiem, ghep, vua, chay} -> {ok, luc, them}. Khóa này chỉ ghi được tiến độ."""
     KHOA.kiem(x)
     return luu(doc_than(x.raw))

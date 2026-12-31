@@ -3,15 +3,19 @@
    Số nào cũng từ Sổ yêu cầu (pl_hang.py) và phần Claude báo về; chưa có thì nói chưa có, không bịa */
 const PLH_BUOC = [['doc', 'Đọc'], ['viet', 'Viết'], ['kiem', 'Kiểm'], ['soat', 'Soát'], ['day', 'Gửi lên']];
 const PLH_HUY = { mo_hang: ['xong', 'm-la'], chay_may: ['bieudo', 'm-do'], deu_tay: ['lich', 'm-xanh'], muot: ['diem', 'm-ngoc'], chia_se: ['chat', 'm-tim'], tram_tran: ['dich', 'm-vang'] };
-const PLH_RANH = ['Pin đầy, giao việc là chạy', 'Đang rảnh, lên kèo thôi', 'Sẵn sàng, chỉ chờ bạn gọi', 'Hôm nay chưa có việc, thử tôi xem'];
 const plhPhut = p => p < 60 ? `${p} phút` : `${Math.floor(p / 60)} giờ ${p % 60} phút`, plhGon = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
 const plhTT = v => v.nay.dang ? 'dang' : v.nay.hong ? 'loi' : v.nay.cho ? 'cho' : 'ranh';
+/* Bằng chứng làm thật (pl_bang_chung.py). Không có thì nói chưa có ghi nhận, không vẽ như đang có người trực */
+const PLH_NGUON = { may: 'máy tự ghi', so: 'theo Sổ yêu cầu', bao: 'theo tin Claude báo' };
+const plhLan = v => v.that ? `Lần gần nhất ${fmt.gio(v.that.cuoi)}` : 'Chưa có ghi nhận';
+const plhLam7 = v => { const t = v.that; return !t ? '' : [t.viec && `${fmt.so(t.viec)} việc xong`, t.luot && `${fmt.so(t.luot)} lượt chạy`].filter(Boolean).join(', ') || 'Không làm việc nào'; };
 /* Câu nói của agent, ngôi thứ nhất, chỉ nói điều có số */
-const plhNoi = (v, i = 0) => {
+const plhNoi = v => {
   const t = plhTT(v), r = v.nay.ds.find(x => x.loai === (t === 'loi' ? 'hong' : t)), h = v.ho_so;
+  if (r?.may) return r.ten;
   if (r) return `${{ dang: 'Đang làm', loi: 'Đang gỡ lỗi', cho: 'Đang chờ' }[t]}: ${r.ten}`;
   if (h?.gan[0] && h.gan[0].tt === 'xong') return `Vừa xong: ${h.gan[0].viec}`;
-  return v.ma === 'truong' ? 'Giao việc cho tôi, tôi chia cho cả đội' : PLH_RANH[i % PLH_RANH.length];
+  return plhLan(v);
 };
 const plhMat = (v, lop = '') => html`<span class="plh-san ${plhTT(v)} c${v.ho_so?.cap.so || 0} ${lop}" style="--tre:${-(v.so * .37).toFixed(2)}s"><i class="plh-vong"></i><i class="plh-bong"></i>${plMat(v)}${v.nay.dang ? html`<i class="plh-go"><u></u><u></u><u></u></i>` : ''}</span>`;
 const plhCap = v => v.ho_so ? html`<span class="plh-cap c${v.ho_so.cap.so}"><b>${v.ho_so.cap.so}</b>${v.ho_so.cap.ten}</span>` : html`<span class="plh-cap truong">${icon('ghim')}Trưởng đội</span>`;
@@ -22,7 +26,7 @@ const plhHuy = (h, i = 0) => html`<i class="plh-huy ${PLH_HUY[h.ma][1]} ${h.dat 
 const plhDoi = d => [...d.vai].sort((a, b) => !!a.ho_so - !!b.ho_so || (b.ho_so?.diem || 0) - (a.ho_so?.diem || 0) || a.so - b.so).map(v => {
   const h = v.ho_so, huy = h?.huy.filter(x => x.dat) || [];
   return html`<li><button type="button" class="plh-the ${plhTT(v)}" data-ho-so="${v.ma}" aria-label="Xem hồ sơ ${v.ten}">${h?.hang && h.hang <= 3 ? html`<em class="plh-hang h${h.hang}">Hạng ${h.hang}</em>` : ''}${plhMat(v)}<b class="plh-ten">${v.ngan}</b>${plhCap(v)}
-    ${h ? html`${plhThanh(h)}<span class="plh-huys">${huy.length ? huy.map(plhHuy) : html`<small class="mo">Chưa có huy hiệu</small>`}</span>` : ''}<span class="plh-noi">${plhGon(plhNoi(v, v.so), 70)}</span></button></li>`;
+    ${h ? html`${plhThanh(h)}<span class="plh-huys">${huy.length ? huy.map(plhHuy) : html`<small class="mo">Chưa có huy hiệu</small>`}</span>` : ''}<span class="plh-noi">${plhGon(plhNoi(v), 70)}</span></button></li>`;
 });
 const plhLuat = d => { const l = d.luat_hang; return html`<details class="plh-luat"><summary>Cấp bậc tính thế nào</summary><p>Điểm lấy từ việc ghi trong Sổ yêu cầu, không ai chấm tay. Việc đã lên bản ${l.diem.xong} điểm, làm xong chờ lên bản ${l.diem.cho_len} điểm, có ghi bài học thêm ${l.diem.bai} điểm. Việc không ghi agent nào làm thì không tính cho ai.</p><ol>${l.cap.map(c => html`<li><span class="plh-cap c${c.so}"><b>${c.so}</b>${c.ten}</span><small class="so">từ ${fmt.so(c.tu)} điểm</small></li>`)}</ol></details>`; };
 
@@ -30,19 +34,32 @@ const plhLuat = d => { const l = d.luat_hang; return html`<details class="plh-lu
 const plhBaoCao = v => {
   const h = v.ho_so, n = v.nay, cau = [];
   if (!h) cau.push('Tôi chia việc, gọi đúng agent và ghép kết quả. Điểm chỉ tính cho người trực tiếp làm nên tôi không xếp hạng.');
-  else if (!h.viec) cau.push('Sổ yêu cầu chưa ghi việc nào của tôi, nên tôi chưa có gì để báo cáo.');
+  else if (!h.viec) cau.push('Sổ yêu cầu chưa ghi việc nào của tôi, nên tôi chưa có điểm.');
   else cau.push(`7 ngày qua tôi xong ${fmt.so(h.tuan)} việc. Tính từ đầu là ${fmt.so(h.xong + h.cho_len)} việc${h.cho_len ? `, trong đó ${fmt.so(h.cho_len)} việc đang chờ lên bản` : ''}.`);
-  cau.push(n.dang ? `Tôi đang làm ${fmt.so(n.dang)} việc${n.cho ? `, ${fmt.so(n.cho)} việc chờ tới lượt` : ''}.` : n.cho ? `${fmt.so(n.cho)} việc của tôi đang chờ.` : 'Tôi đang rảnh, nhận việc được ngay.');
+  cau.push(n.dang ? `Tôi đang làm ${fmt.so(n.dang)} việc${n.cho ? `, ${fmt.so(n.cho)} việc chờ tới lượt` : ''}.` : n.cho ? `${fmt.so(n.cho)} việc của tôi đang chờ.` : 'Lúc này không có việc nào của tôi đang chạy.');
+  cau.push(v.that ? `${plhLan(v)}, ${PLH_NGUON[v.that.nguon]}.${v.that.luot ? ` Máy ghi ${fmt.so(v.that.luot)} lượt tôi chạy trong 7 ngày.` : ''}` : 'Chưa có ghi nhận nào là tôi đã làm việc.');
+  if (n.im) cau.push(`${fmt.so(n.im)} việc mất tin vì phiên đã im, chưa biết xong hay chưa.`);
   if (n.hong) cau.push(`${fmt.so(n.hong)} việc đang hỏng, tôi cần gỡ trước khi nhận thêm.`);
   if (h?.cap.ke && h.viec) cau.push(`Thêm ${fmt.so(h.cap.ke.tu - h.diem)} điểm nữa là lên ${h.cap.ke.ten}.`);
   return cau;
 };
-const plhTienDo = r => { const i = PLH_BUOC.findIndex(b => b[0] === r.buoc); return html`<li class="${r.loai}"><b>${r.ten}</b><small class="mo">${r.loai === 'hong' ? 'Đang hỏng' : r.loai === 'cho' ? 'Đang chờ' : `Đang ở bước ${PLH_BUOC[i]?.[1].toLowerCase() || 'làm'}`}, đã ${plhPhut(r.phut)}${r.ghi ? `. ${r.ghi}` : ''}</small>
+const plhTienDo = r => { const i = r.may ? -1 : PLH_BUOC.findIndex(b => b[0] === r.buoc); return html`<li class="${r.loai}"><b>${r.may ? `Lượt chạy từ ${fmt.gio(r.tu)}` : r.ten}</b><small class="mo">${r.loai === 'hong' ? 'Đang hỏng' : r.loai === 'cho' ? 'Đang chờ' : r.loai === 'im' ? `Mất tin từ ${fmt.gio(r.luc)}` : r.may ? 'Đang chạy, máy tự ghi' : `Đang ở bước ${PLH_BUOC[i]?.[1].toLowerCase() || 'làm'}`}, đã ${plhPhut(r.phut)}${r.ghi ? `. ${r.ghi}` : ''}</small>
   ${i < 0 ? '' : html`<ol class="plh-buoc">${PLH_BUOC.map(([, t], k) => html`<li class="${k < i ? 'xong' : k === i ? 'nay' : ''}">${t}</li>`)}</ol>`}</li>`; };
+
+/* Bảng Việc của từng agent */
+const plhGiu = v => { const n = v.nay, o = [[n.dang, 'tot', 'đang làm'], [n.hong, 'xau', 'hỏng'], [n.cho, 'chu-y', 'chờ'], [n.im, '', 'mất tin']].filter(x => x[0]);
+  return html`${o.length ? o.map(([so, mau, t]) => html`<span class="tt ${mau}">${fmt.so(so)} ${t}</span> `) : html`<span class="mo">Không có</span>`}${n.suy ? html`<small class="mo plh-suy">${fmt.so(n.suy)} suy ra</small>` : ''}`; };
+const plhBang = d => html`<div class="bang the pl-bang"><table><thead><tr><th>Agent</th><th>Việc chính</th><th>Đang giữ</th><th>7 ngày qua làm thật</th><th>Đang cần</th></tr></thead><tbody>${d.vai.map(v => html`<tr>
+  <td class="dau-the"><button type="button" class="pl-ten" data-vai="${v.ma}">${plMat(v)}<b>${v.so ? v.so + '. ' : ''}${v.ten}</b></button></td><td data-nhan="Việc chính" class="ca-dong">${v.viec}</td><td class="goc-the">${plhGiu(v)}</td>
+  <td data-nhan="7 ngày qua làm thật">${v.that ? html`<b>${plhLam7(v)}</b><small class="mo plh-suy">${plhLan(v)}, ${PLH_NGUON[v.that.nguon]}</small>` : html`<span class="mo">Chưa có ghi nhận</span>`}</td><td data-nhan="Đang cần" class="plh-can">${v.quan.nguoi ? html`<b class="so">${fmt.so(v.quan.nguoi)}</b> người` : html`<span class="mo">Chưa cần</span>`}</td></tr>`)}</tbody></table></div>${d.vai.some(v => v.nay.suy) ? html`<p class="mo">Suy ra: tin báo về không ghi ai làm, máy đoán theo bước và tên việc nên có thể sai.</p>` : ''}`;
+/* Cả đội 7 ngày: bao nhiêu việc biết ai làm, và việc đang chờ mà chưa ghi ai nhận */
+const plhChua = (d, mo) => { const b = d.bang_chung, c = d.chua_giao;
+  return html`<p class="plh-doi7">7 ngày qua xong <b class="so">${fmt.so(b.viec)}</b> việc: <b class="so">${fmt.so(b.co)}</b> việc có ghi agent làm, <b class="so">${fmt.so(b.khong)}</b> việc Sổ không ghi agent nào. ${b.luot ? `Máy ghi được ${fmt.so(b.luot)} lượt agent chạy${b.khong_ro ? `, ${fmt.so(b.khong_ro)} lượt chưa rõ vai` : ''}.` : 'Máy chưa ghi được lượt agent nào chạy.'}</p>
+  ${c.so ? html`<details class="plh-chua" ${mo ? 'open' : ''}><summary><b>Chưa giao cho ai: ${fmt.so(c.so)} việc</b>${c.im ? html`<small>${c.im === c.so ? 'Tất cả' : fmt.so(c.im) + ' việc'} thuộc phiên đã im, có thể đã xong mà chưa báo</small>` : ''}</summary><ul>${c.ds.map(r => html`<li><a href="${r.dich}"><b>${r.ten}</b></a>${r.ghi ? html`<span>${r.ghi}</span>` : ''}<small class="mo">${r.phien}, chờ từ ${fmt.gio(r.luc)}${r.im ? ', phiên đã im' : ''}</small></li>`)}</ul>${c.so > c.ds.length ? html`<p class="mo">Còn ${fmt.so(c.so - c.ds.length)} việc cũ hơn, xem ở Phòng Claude.</p>` : ''}</details>` : ''}`; };
 
 const plhHoSo = (d, ma, { moPhong }) => {
   const v = d.vai.find(x => x.ma === ma), h = v.ho_so;
-  const dlg = App.modal({ tieuDe: v.ten, rong: 'plh-hop', than: html`<div class="plh-dau">${plhMat(v, 'to')}<div><p class="plh-loi">${plhNoi(v, v.so)}</p><p class="plh-hang-cap">${plhCap(v)}${h?.hang ? html`<span class="mo">Hạng ${h.hang} trong đội, <b class="so">${fmt.so(h.diem)}</b> điểm</span>` : h ? html`<span class="mo">Chưa có điểm nên chưa xếp hạng</span>` : ''}</p>${h ? plhThanh(h) : ''}</div></div>
+  const dlg = App.modal({ tieuDe: v.ten, rong: 'plh-hop', than: html`<div class="plh-dau">${plhMat(v, 'to')}<div><p class="plh-loi">${plhNoi(v)}</p><p class="plh-hang-cap">${plhCap(v)}${h?.hang ? html`<span class="mo">Hạng ${h.hang} trong đội, <b class="so">${fmt.so(h.diem)}</b> điểm</span>` : h ? html`<span class="mo">Chưa có điểm nên chưa xếp hạng</span>` : ''}</p>${h ? plhThanh(h) : ''}</div></div>
     <section><h3>Báo cáo</h3>${plhBaoCao(v).map(c => html`<p>${c}</p>`)}</section>
     <section><h3>Việc đang giữ</h3>${v.nay.ds.length ? html`<ul class="plh-giu">${v.nay.ds.map(plhTienDo)}</ul>${v.nay.ds.some(r => r.suy) ? html`<p class="mo">Người làm được suy ra từ bước và tên việc.</p>` : ''}` : html`<p class="mo">Không giữ việc nào.</p>`}</section>
     ${h ? html`<section><h3>Huy hiệu</h3><ul class="plh-ds-huy">${h.huy.map((x, i) => html`<li class="${x.dat ? '' : 'chua'}">${plhHuy(x, i)}<span><b>${x.ten}</b><small>${x.mo}</small></span><em class="so">${x.dat ? 'Đã đạt' : `${fmt.so(x.co)}/${fmt.so(x.can)}`}</em></li>`)}</ul></section>
