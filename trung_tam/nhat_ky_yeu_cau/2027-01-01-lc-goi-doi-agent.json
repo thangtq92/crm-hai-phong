@@ -1,0 +1,98 @@
+[
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tu_van",
+  "id": "lc-3112-roadmap-du-an",
+  "luc": "2026-12-31T23:12",
+  "tt": "xong",
+  "hoi": "Đưa bài toán bán CRM lên Roadmap dự án",
+  "ket_qua": "Đề xuất đã vào bản chính. Gửi thêm bảng kế hoạch 19 việc để nhập vào Kế hoạch dự án.",
+  "van_de": "Đề xuất chỉ hiện sau khi duyệt đưa bản lên.",
+  "giai_phap": "Đưa tệp Excel đúng cột để nhập ngay ở màn Kế hoạch.",
+  "loai_vd": "cho",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T23:12"
+   },
+   {
+    "ten": "Xong",
+    "luc": "2026-12-31T23:40"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc phải chờ bản lên thì đưa kèm cách dùng được ngay.",
+  "xong_luc": "2026-12-31T23:40"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tu_van",
+  "id": "lc-0101-kho-boi-canh",
+  "luc": "2027-01-01T06:05",
+  "tt": "xong",
+  "hoi": "Màn Kho bối cảnh đang trống, tài liệu ở đó lấy ở đâu",
+  "ket_qua": "Chỉ rõ tài liệu nằm trong tệp gói đội và gửi tệp để nhập.",
+  "van_de": "Màn trống không nói lấy gói ở đâu.",
+  "giai_phap": "Gửi tệp gói kèm các bước Nhập gói.",
+  "loai_vd": "cho",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T06:05"
+   },
+   {
+    "ten": "Xong",
+    "luc": "2027-01-01T06:07"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Làm xong đội agent thì gửi luôn tệp gói, đừng chờ hỏi.",
+  "xong_luc": "2027-01-01T06:07"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tu_van",
+  "id": "lc-0101-goi-media-quang-cao",
+  "luc": "2027-01-01T06:07",
+  "tt": "xong",
+  "hoi": "Cần cả tệp gói Media và Quảng cáo",
+  "ket_qua": "Gửi gói Marketing và Media, viết mới gói 13 vai Quảng cáo khớp mã màn Phòng Quảng cáo. Nhập thử hai gói đạt, nhập lại không trùng.",
+  "van_de": "Phòng Quảng cáo có danh sách vai nhưng chưa có hướng dẫn để nhập.",
+  "giai_phap": "Viết hướng dẫn từng vai, tách luật tiền của hàng bán lẻ và của bán CRM.",
+  "loai_vd": "cho",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T06:07"
+   },
+   {
+    "ten": "Xong",
+    "luc": "2027-01-01T06:10"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Gói để ở kho tệp dự án, không đưa vào kho mã công khai.",
+  "bai_hoc": "Luật tắt camp của hàng bán lẻ không hợp với bán phần mềm, phải ghi riêng.",
+  "xong_luc": "2027-01-01T06:10"
+ }
+]
