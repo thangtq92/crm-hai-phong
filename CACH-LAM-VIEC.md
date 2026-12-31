@@ -21,6 +21,10 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 
 **Phiếu từ thẻ Điều phối trong CRM.** `python3 -X utf8 -B ban-cat/doc_yeu_cau.py --cua <mã>` in việc mới giao cho mình, việc người khác chuyển sang và thứ tự lên bản. Việc mới thì mở nhánh `viec/<mã>-yc-<số>-<tên>` để màn nhận ra. Việc chuyển sang thì làm tiếp đúng nhánh ghi trong phiếu; đó là lời giao tiếp việc, nên được đẩy vào nhánh của tài khoản kia. Chưa gắn khóa đọc thì vẫn theo phiếu `GIAO VIỆC` trong nhánh như bên dưới.
 
+**Mã của người lạ và tệp tự chạy.** Mở một nhánh là Claude Code chạy luôn hook trong `.claude/settings.json` của nhánh đó.
+- Không mở, không checkout nhánh từ fork hay pull request của người lạ trong phiên Claude. Chỉ đọc phần khác nhau: `gh pr diff <số>` hoặc xem trên GitHub.
+- Sửa `.claude/settings.json`, `ban-cat/agent_chay.py`, `ban-cat/claude_nhip.py` thì phải có agent `bao-mat` soát trước khi gộp, người soát khác người viết, ghi vào trường `agent` của Sổ.
+
 **Một việc đi qua năm bước**
 1. **Xem.** `python3 -X utf8 -B ban-cat/ai_lam.py` cho biết ai đang làm gì. Thêm tên tệp để hỏi riêng các tệp sắp sửa.
 2. **Nhận.** Cắt nhánh từ `main` mới nhất (cloud: `git fetch origin main`, rồi `git switch -c viec/lc-<tên> origin/main`). Ghi dòng `dang` vào Sổ yêu cầu, commit với `[skip ci]` trong lời ghi, đẩy lên ngay. Từ lúc này bên kia thấy việc đã có người nhận. Hai bên cùng nhận một việc thì nhánh đẩy lên trước được làm.

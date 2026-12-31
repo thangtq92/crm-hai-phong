@@ -44,6 +44,7 @@
 !/ban-cat/soi_may.py
 !/ban-cat/theo-doc/
 !/ban-cat/claude_nhip.py
+!/ban-cat/agent_chay.py
 !/ban-cat/doc_yeu_cau.py
 !/ban-cat/doc_so_loi.py
 !/ban-cat/kinh_nghiem.py
@@ -99,6 +100,7 @@ drive.json
 # Lenh dung chung cho Claude, ngoai ra trong .claude khong len kho
 !/.claude/
 /.claude/*
+!/.claude/settings.json
 !/.claude/commands/
 /.claude/commands/*
 !/.claude/commands/*.md

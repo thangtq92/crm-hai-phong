@@ -1,0 +1,90 @@
+[
+ {
+  "phien": "Cloud 31/12, qt",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "luc": "2026-12-31T17:35",
+  "ma": "viec/lc-doi-bang-agent",
+  "id": "qt-3112-doi-bang-agent",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Sao cứ chờ mà dồn việc 1 người, các người khác không có việc. Phải check kỹ xem đúng agent thực hiện đủ không, tôi thấy không ai làm việc thật gì cả. Đừng làm cho có đó mà không hiệu quả.",
+  "ket_qua": "Bảng Việc của từng agent chỉ ghi đang làm khi phiên còn báo và nói rõ agent nào. Máy đoán, chưa có tin xong, mất tin là ba nhãn riêng; thẻ Gặp cả đội, bảng, hồ sơ, phòng 3D nói cùng một điều. Việc chờ không ghi ai nằm ở Chưa giao cho ai, điện thoại hiện 5 việc rồi Xem thêm, việc cũ hơn bấm sang Phòng Claude. Số việc xong của đội chỉ đếm tính năng, sửa lỗi. Trưởng, Phó chưa giữ việc thì không ghi đang cần 1 người. Tin chỉ có lượt chạy không làm số cũ hiện như mới; tin tới muộn không mở lại lượt đã xong. Máy tự ghi lượt agent chạy bằng hook của kho, giữ tối đa 5000 lượt, chỉ đọc nhật ký của kho này. Đã mở màn thật bằng dữ liệu mẫu ở khổ 390 và 1360.",
+  "loai_vd": "loi",
+  "van_de": "Mã cũ dồn việc chờ không có thẻ cho Trưởng dự án. Người kiểm và người soát tìm thêm: phiên vừa báo đang nghỉ bị ghi là đã im; dòng agent vừa ghi đang làm vừa ghi không làm việc nào; việc máy đoán vẫn ghi đang làm; tin chỉ có lượt chạy làm số cũ hiện như mới; tin cũ mở lại lượt đã xong; bảng lượt chạy không có trần; lệnh đọc nhật ký mở cả dự án khác trên máy. Phần lớn việc xong 7 ngày qua Sổ không ghi agent nào. Môi trường cloud chưa có Khóa báo tiến độ nên phiên ở đây không gửi tin về được.",
+  "giai_phap": "Im tính theo giờ nhận tin cuối, không theo tình trạng. Máy chủ trả riêng phần đoán và phần máy ghi, màn chỉ gọi phần còn lại là đang làm. Giờ báo việc chỉ đổi khi tin có phiên, việc hoặc số kiểm. CACH-LAM-VIEC.md cấm mở nhánh người lạ trong phiên Claude, tệp tự chạy phải qua soát bảo mật. Chủ dự án còn phải tạo Khóa báo tiến độ ở màn Phòng Claude, khai vào môi trường cloud với tên dòng X-Nhip-Key, thêm biến HP_NHIP=1.",
+  "tien_trinh": [
+   {
+    "ten": "Lần nguyên nhân",
+    "luc": "2026-12-31T17:50"
+   },
+   {
+    "ten": "Viết mã, phép kiểm, xem màn thật",
+    "luc": "2026-12-31T18:00"
+   },
+   {
+    "ten": "lc nhận lại, sửa bài kiểm, soát hook",
+    "luc": "2026-12-31T18:13"
+   },
+   {
+    "ten": "Sửa 8 lỗi người kiểm, người soát bảo mật tìm ra và 4 chỗ trên màn",
+    "luc": "2026-12-31T19:00"
+   },
+   {
+    "ten": "Rà lần hai: sửa thêm hai lỗi nhẹ",
+    "luc": "2026-12-31T19:40"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "tk": "lc",
+  "phat_sinh": "Bảng lượt chạy không lưu mã phiên nên không biết phiên của một lượt đã im hay chưa, màn ghi chưa có tin xong. Agent được gọi chạy tiếp sau khi đã xong thì CRM không hiện lại là đang chạy, chỉ cập nhật giờ xong. Phiên mở ở thư mục cha của nhiều kho để nhật ký ở chỗ khác, lệnh không đọc tới. Chưa thấy Claude Code tự gọi hook trong phiên thật, chưa gửi thử về CRM vì chưa có khóa.",
+  "bai_hoc": "Không biết ai làm thì ghi là không biết, đừng gán cho một người mặc định. Một trạng thái hiện ở nhiều chỗ thì lấy từ một hàm, không thì hai chỗ nói ngược nhau. Còn báo hay đã im phải tính theo giờ tin cuối. Tin tới muộn hay tin thiếu phần không được đè lên điều đã biết. Bài kiểm có so giờ thì tự đặt múi giờ.",
+  "agent": [
+   {
+    "ma": "kien-truc",
+    "viec": "Lần nguồn số của bảng, chọn cách ghi lượt chạy thật",
+    "ket_qua": "Chỉ ra ba nguyên nhân và chốt ba nguồn bằng chứng"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết phần ghi, gửi, nhận lượt chạy, sửa bảng và viết phép kiểm",
+    "ket_qua": "Hai bài kiểm mới đạt hết"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Nhận tiếp từ qt: tìm nguyên nhân hai phép kiểm hỏng, soát hook",
+    "ket_qua": "Sửa ba bài kiểm, bỏ một tệp thừa, hook không phải sửa"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập bảng agent trước khi ghép",
+    "ket_qua": "Tìm ra năm lỗi: im sai, hai chỗ nói ngược nhau, tin lượt chạy làm mới số cũ, ghi đang làm khi chỉ là đoán, tin cũ mở lại lượt đã xong"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "Soát hook, tệp tự chạy, đường nhận tin",
+    "ket_qua": "Nêu ba chỗ: thiếu trần số lượt, thiếu quy định mở nhánh người lạ, lệnh đọc nhật ký quá rộng"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Sửa các lỗi hai người trên tìm ra, viết phép kiểm hỏng trước",
+    "ket_qua": "Bài kiểm bảng agent từ 29 lên 56 phép"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "Rà độc lập lại bản đã sửa",
+    "ket_qua": "Tìm thêm hai lỗi nhẹ: bốn agent chạy song song bị báo là một người ôm bốn việc; giờ xong trong nhật ký bị tin bắt đầu của hook đè mất"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Sửa hai lỗi nhẹ, bỏ tham số đường dẫn của lệnh đọc nhật ký",
+    "ket_qua": "Bài kiểm lên 61 phép; năm phép mới hỏng trên mã cũ, đạt trên mã mới"
+   }
+  ]
+ }
+]
