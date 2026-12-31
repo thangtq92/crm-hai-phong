@@ -1,6 +1,8 @@
 'use strict';
 /* Khóa CRM cấp đang nằm ở đâu, máy nào vừa gọi, bị từ chối thì sửa thế nào (khoa_noi_dung.py). Dùng ở Kết nối và khóa và hộp Giao cho đội */
 const KKN_TK = { qt: 'Tài khoản chính (qt)', lc: 'Tài khoản thứ hai (lc)', th: 'Tài khoản thứ ba (th)' };
+/* khóa đi ở dòng tiêu đề riêng, vì mỗi địa chỉ chỉ gắn được một Authorization */
+const KKN_DONG = { phong_claude: 'X-Nhip-Key', xem_tu_xa: 'X-Xem-Key' };
 /* lý do máy chủ ghi: [tên ngắn, vì sao, cách sửa] */
 const KKN_LD = {
   tot: ['Dùng được'], giu_cho: ['Chưa gắn khóa', 'Môi trường cloud này chưa gắn khóa cho địa chỉ CRM.', 'gan'], khong: ['Không gửi khóa', 'Máy gọi vào mà không kèm khóa nào.', 'gan'],
@@ -17,12 +19,12 @@ const kknSua = (r, k) => {
   const cach = KKN_LD[r.kq]?.[2];
   if (cach === 'cua') return html`<p class="kkn-sua-gon"><a class="nut" href="#cai-dat-ht">Mở danh sách chặn</a></p>`;
   if (cach !== 'gan') return '';
-  const [dong, dau] = k.ma === 'phong_claude' ? ['X-Nhip-Key', ''] : ['Authorization', 'Bearer'];
+  const [dong, dau] = KKN_DONG[k.ma] ? [KKN_DONG[k.ma], ''] : ['Authorization', 'Bearer'];
   return html`<ol class="kkn-sua">
     <li><b>Lấy khóa</b><p>${k.co ? 'Còn giữ khóa thì dùng lại. Mất rồi thì đổi khóa mới, mọi nơi đang dùng phải thay theo.' : 'Tạo khóa rồi chép. Khóa chỉ hiện một lần.'}</p><button type="button" class="nut be" data-kkn-tao="${k.ma}">${k.co ? 'Đổi khóa' : 'Tạo khóa'}</button></li>
     <li><b>Mở đúng môi trường</b><p>Đăng nhập Claude bằng ${KKN_TK[r.tk] || 'tài khoản chạy lịch'}. Xem lịch dùng môi trường nào, rồi mở cài đặt của môi trường đó: bấm tên dưới ô nhập, bấm hình răng cưa.</p><span>${kknNgoai('https://claude.ai/code/routines', 'Xem lịch')} ${kknNgoai('https://claude.ai/code', 'Mở môi trường')}</span></li>
     <li><b>Gắn khóa</b><p>Vào Network secrets, bấm Add secret, dán từng ô. Ô Value là khóa ở bước 1.</p><ul>${kknChep('Website', location.hostname)}${kknChep('Header', dong)}${dau ? kknChep('Prefix', dau) : html`<li><small>Prefix</small><span>để trống</span></li>`}${r.ten && r.tk ? '' : kknChep('Biến tên', 'CRM_NOI=Đội làm việc')}</ul></li>
-    <li><b>Thử lại</b><p>Mở phiên mới ở môi trường đó, dán câu thử. Được thì màn này tự chuyển xanh.</p><button type="button" class="nut be" data-kkn-thu>${icon('chep')}<span>Chép câu thử</span></button></li></ol>`;
+    <li><b>Thử lại</b><p>Mở phiên mới ở môi trường đó, dán câu thử. Được thì màn này tự chuyển xanh.</p><button type="button" class="nut be" data-kkn-thu="${k.ma}">${icon('chep')}<span>Chép câu thử</span></button></li></ol>`;
 };
 const kknNoi = (k, nay) => {
   const v = k.vuong, la = r => v && r.kq === v.kq && r.luc === v.luc;
@@ -37,7 +39,7 @@ const kknNoi = (k, nay) => {
 /* Dải đầu màn: khóa nào đang có máy bị từ chối, bấm là tới chỗ sửa */
 const kknDau = cap => cap.filter(k => k.vuong).map(k => html`<div class="nhac do kkn-dau" role="status">${icon('canh')}<div><b>${kknAi(k.vuong)[0]} chưa dùng được ${k.ten.toLowerCase()}</b><p>${KKN_LD[k.vuong.kq]?.[1] || 'CRM đã từ chối lượt gọi.'}</p></div><button type="button" class="nut" data-kkn-toi="${k.ma}">Sửa ngay</button></div>`);
 const kknThu = el => {
-  on(el, 'click', '[data-kkn-thu]', () => App.chep('Chạy lệnh python3 -X utf8 -B ban-cat/doc_yeu_cau.py --thu rồi báo tôi kết quả. Không sửa gì.', 'Đã chép câu thử, dán vào phiên mới'));
+  on(el, 'click', '[data-kkn-thu]', b => App.chep(`Chạy lệnh python3 -X utf8 -B ban-cat/${b.dataset.kknThu === 'xem_tu_xa' ? 'doc_so_loi' : 'doc_yeu_cau'}.py --thu rồi báo tôi kết quả. Không sửa gì.`, 'Đã chép câu thử, dán vào phiên mới'));
   on(el, 'click', '[data-kkn-chep]', b => App.chep(b.dataset.kknChep, 'Đã chép'));
   on(el, 'click', '[data-kkn-tao]', b => $(`[data-cap="${b.dataset.kknTao}"] [data-tao]`, el)?.click());
   on(el, 'click', '[data-kkn-toi]', b => $(`[data-cap="${b.dataset.kknToi}"]`, el).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));

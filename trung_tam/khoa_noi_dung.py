@@ -40,7 +40,9 @@ def ly_do(k, h, ma):
         return 'cam' if ma == 403 else 'don' if ma == 429 else TOT
     if len(rieng) > 1 or len(chung) > 1:
         return 'lap'
-    v = (rieng or ([] if k.dong else chung) or [''])[0].removeprefix('Bearer ').strip()
+    if k.dong:  # khóa có dòng riêng: Authorization thường mang khóa khác, chỉ xét khi đúng là khóa loại này
+        chung = [c for c in chung if c.removeprefix('Bearer ').startswith(k.dau)]
+    v = (rieng or chung or [''])[0].removeprefix('Bearer ').strip()
     if not v:
         return 'khong'
     if v == 'giu-cho':  # chữ giữ chỗ còn nguyên: cổng mạng của môi trường chưa gắn khóa cho địa chỉ CRM

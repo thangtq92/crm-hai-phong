@@ -1,0 +1,29 @@
+[
+ {
+  "id": "lc-3112-doc-so-loi",
+  "luc": "2026-12-31T18:30",
+  "phien": "Cloud 31/12, đội lc",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tk": "lc",
+  "tt": "dang",
+  "hoi": "bạn tự truy cập vào CRM xử lý đi. đừng phụ thuộc tôi nhiều",
+  "ket_qua": "Đã viết trên nhánh, chưa gộp, chưa lên. Khóa xem Sổ lỗi gắn được ở dòng riêng X-Xem-Key, nên một phiên cloud đọc được cả yêu cầu đã duyệt lẫn Sổ lỗi. Có lệnh ban-cat/doc_so_loi.py để đọc. Vẫn chỉ đọc, vẫn đúng một đường. Bản này đổi cửa vào nên phải chờ chủ dự án bấm Duyệt.",
+  "van_de": "Hai khóa đọc cùng đi ở dòng Authorization, mà cổng mạng của phiên cloud chỉ gắn được một giá trị Authorization cho mỗi địa chỉ. Phiên đọc được yêu cầu thì không đọc được Sổ lỗi.",
+  "loai_vd": "quyen",
+  "giai_phap": "Cho khóa xem Sổ lỗi nhận thêm ở dòng riêng, dùng cách khóa báo tiến độ đang chạy. Sau khi duyệt và lên bản, chủ dự án gắn khóa một lần: Network secrets, địa chỉ CRM, header X-Xem-Key, prefix để trống.",
+  "phat_sinh": "Màn Kết nối và khóa ghi cách gắn và câu thử theo khóa đọc yêu cầu cho cả khóa xem Sổ lỗi, đã sửa theo từng khóa.",
+  "bai_hoc": "Khóa mới cho máy cloud thì cấp dòng tiêu đề riêng ngay từ đầu, không dùng chung Authorization.",
+  "agent": [{"ma": "lap-trinh-may", "viec": "Viết dòng riêng cho khóa xem Sổ lỗi, lệnh đọc và phép kiểm", "ket_qua": "Viết xong trên nhánh, chờ duyệt"}],
+  "ma": "viec/lc-doc-so-loi",
+  "tien_trinh": [
+   {"ten": "Viết xong trên nhánh", "luc": "2026-12-31T18:35"},
+   {"ten": "Chủ dự án bấm Duyệt", "luc": ""},
+   {"ten": "Lên Golive", "luc": ""},
+   {"ten": "Gắn khóa ở môi trường cloud, thử đọc thật", "luc": ""}
+  ]
+ }
+]

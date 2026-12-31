@@ -99,7 +99,7 @@ class Khoa:
     def loi_doc(self, *duong):
         """Khai các đường GET chỉ đọc mà đúng khóa này thì cửa vào cho qua, kể cả từ máy cloud ở nước ngoài. Không khai đường ghi. Chủ dự án duyệt 29/12/2026."""
         if not goi_thue.LA_KHACH:
-            cua_vao.LOI_DOC.update(dict.fromkeys(duong, self.khop))
+            cua_vao.LOI_DOC.update(dict.fromkeys(duong, self.khop_dau))
             cua_vao.THEO.update({('GET', d): lambda h: khoa_noi_dung.ghi_lai(self, h) for d in duong})
 
     def loi_ghi(self, duong):
@@ -132,7 +132,7 @@ def con_han(k):
     return bool(k) and bay_gio() < k['het']
 
 
-XEM = Khoa('xem_tu_xa', 'hpx_', 'Khóa xem từ xa', 30)
+XEM = Khoa('xem_tu_xa', 'hpx_', 'Khóa xem từ xa', 30, 'X-Xem-Key')  # dòng riêng: cổng mạng của máy cloud đã dùng Authorization cho khóa đọc yêu cầu
 XEM.loi_doc('/tt/api/so-loi/tu-xa')
 
 
@@ -173,6 +173,6 @@ def dat(x):
 
 @route('GET', '/tt/api/so-loi/tu-xa', mo=True)
 def tu_xa(x):
-    """Cần dòng Authorization: Bearer <khóa>. -> {ban, luc, loi: [...], suc_khoe}"""
+    """Cần dòng X-Xem-Key: <khóa>, hoặc Authorization: Bearer <khóa>. -> {ban, luc, loi: [...], suc_khoe}"""
     XEM.kiem(x)
     return {'ban': so_loi.BAN, 'luc': bay_gio(), 'loi': loi_dang_mo(), 'suc_khoe': so_do()}

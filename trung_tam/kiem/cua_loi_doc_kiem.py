@@ -60,6 +60,9 @@ with May(8751) as m:
     hpy, hpx = tao('/tt/api/so-yeu-cau/khoa'), tao('/tt/api/so-loi/khoa')
     kt('bật chặn máy quét và chặn ngoài Việt Nam', [q.post('/tt/api/cai-dat-ht', {'khoa': k, 'gia_tri': 2})[0] for k in ('chan_may', 'chan_nuoc')] == [200, 200])
     kt('đúng khóa, đúng đường thì đọc được từ cloud', [ma(hpy, YC), ma(hpx, LOI)] == [200, 200])
+    xem_rieng = lambda *k, d=LOI, **kw: nhip(m.cong, *k, d=d, method='GET', **kw)  # noqa: E731
+    kt('khóa Sổ lỗi ở dòng X-Xem-Key qua được cửa từ cloud, dù Authorization mang khóa đọc yêu cầu', [xem_rieng(('X-Xem-Key', hpx)), xem_rieng(('X-Xem-Key', hpx), ('Authorization', 'Bearer ' + hpy))] == [200] * 2)
+    kt('dòng X-Xem-Key: khóa kia, gửi lặp, đường khác, đường ghi đều bị chặn ở cửa', [xem_rieng(('X-Xem-Key', hpy)), xem_rieng(('X-Xem-Key', hpx), ('X-Xem-Key', hpx)), xem_rieng(('X-Xem-Key', hpx), d=YC), xem_rieng(('X-Xem-Key', hpx), d='/tt/api/so-loi'), nhip(m.cong, ('X-Xem-Key', hpx), d=LOI), nhip(m.cong, ('X-Xem-Key', hpx))] == [403] * 6)
     kt('ảnh không thuộc việc đã duyệt: qua cửa nhưng không trả', ma(hpy, ANH) == 404)
     kt('không khóa, khóa sai dạng, khóa bịa thì bị chặn ở cửa', [ma(k, d) for k in ('', 'hpy_ngan', 'hpy_' + 'a' * 43, 'hpx_' + 'a' * 43) for d in (YC, ANH, LOI)] == [403] * 12)
     kt('khóa này không qua được đường của khóa kia', [ma(hpx, YC), ma(hpx, ANH), ma(hpy, LOI)] == [403] * 3)
