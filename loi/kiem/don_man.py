@@ -116,6 +116,7 @@ def kiem(t):
     ok('YC-101: ID quảng cáo đứng dòng riêng dưới tên Page, vẫn có nút chép đủ mã', re.search(r'td\.don-nguon \.don-qc \{ display: flex; margin-left: 29px', _doc('css', 'ten-gon.css')) is not None and 'data-chep-qc' in js and "App.chep(String(cua(b).quang_cao), 'Đã chép ID quảng cáo')" in js)
     th = re.search(r'<th class="phai-chu">.*?</th>', js)[0]
     ok('tiêu đề Thu COD không kèm Tổng đơn, vẫn bấm xếp được', 'Tổng đơn' not in th and "thXep('cod', 'Thu COD')" in th, th)
+    ok('làm hàng loạt xong thì nhắc lại đơn đã bỏ qua từ bước xem trước, kèm lý do', 'xong(viec, r, [...p.bo_qua, ...r.bo_qua])' in js and js.count('App.veBoQua(boQua)') == 2 and 'theoDoi(dong, gui, xong, p.bo_qua)' in _doc('js', 'di-don.js'))
     khung = js[js.index('<div class="don-thanh">'):]
     khung = khung[:khung.index('<div class="don-kq">')]
     ok('thanh việc nằm ngoài khối ô trạng thái, ngay trên bảng', re.search(r'data-cho-pt></div></div>\s*<div class="don-loat"', khung) is not None, khung)
