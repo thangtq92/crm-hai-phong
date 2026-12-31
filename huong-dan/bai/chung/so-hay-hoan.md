@@ -28,7 +28,7 @@ Muốn bật: mở [[Việc hôm nay]], bấm [[Số đo đơn dễ hoàn]], g�
 Khi bật, CRM giữ đơn lại khi khách hoàn từ {{loi/crm/don_pos.py:HAY_HOAN[0]}} đơn và từ {{loi/crm/don_pos.py:HAY_HOAN[1]}}% trở lên, hoặc đơn thiếu địa chỉ. Khách chưa có đơn nào nhận hay hoàn thì chỉ bị giữ khi đơn thiếu địa chỉ.
 
 1. Mở [[Việc hôm nay]], bấm [[Xem đơn]] ở dòng báo đơn phải gọi. Ở màn Đơn hàng thì bấm [[Gọi xác nhận]] ngay trên đơn.
-2. Gọi khách, đọc lại món, giá, địa chỉ. Khách đồng ý thì bấm [[Đã gọi xác nhận]].
+2. Gọi khách, đọc lại món, giá, địa chỉ. Khách đồng ý thì bấm [[Đã gọi xác nhận]]. Việc cập nhật giao hàng của đơn đó rời danh sách hôm nay, mai hiện lại nếu đơn vẫn chưa giao.
 3. Gửi đơn như thường. Đơn thiếu địa chỉ thì sửa địa chỉ trước.
 
 Người có quyền Sửa đơn đã xong, ban đầu là Quản lý và Trưởng nhóm, bấm [[Bỏ qua]] được nhưng phải ghi lý do.
