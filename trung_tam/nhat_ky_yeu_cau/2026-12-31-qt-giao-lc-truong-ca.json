@@ -61,5 +61,40 @@
    }
   ],
   "xong_luc": "2026-12-31T18:08"
+ },
+ {
+  "luc": "2026-12-31T18:11",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "bạn tự làm được chưa, xong đẩy lên git và golive luôn",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "id": "lc-3112-xong-thi-len",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Đang làm: bốn agent viết tiếp bốn phần dở, một agent kiểm phần điện thoại. Kiểm và thử tấn công đạt hết thì lc tự gộp và đưa lên.",
+  "van_de": "Bản 9.1 trên main có đổi quyền đang dùng thật, máy chủ bắt chủ dự án bấm Duyệt trong CRM.",
+  "giai_phap": "Gom năm phần vào một bản, giữ nguyên câu Cần hỏi của 9.1 nếu bản đó chưa lên.",
+  "tien_trinh": [
+   {
+    "ten": "Chia việc cho năm agent",
+    "luc": "2026-12-31T18:11"
+   },
+   {
+    "ten": "Soát chéo, ghép, kiểm trọn bộ",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
  }
 ]
