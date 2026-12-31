@@ -33,17 +33,18 @@ with May(8759) as m:
     chu, tn, a, c = (m.nguoi(t) for t in ('chu', 'tn', 'a', 'c'))
     I = {t: n.get('/tt/api/toi')[1]['user']['id'] for t, n in (('tn', tn), ('a', a), ('c', c))}
     for ma, ql, nguoi in (('khach-a', 'tn', [('a', 'nv')]), ('khach-b', 'c', [])):
-        r = chu.post('/tt/api/du-an/tao', {'loai': 'dich_vu', 'ma': ma, 'ten': f'Dự án {ma}', 'khach': 'Khách A', 'doi_lam': '', 'nhom': ['Video'], 'quan_ly': I[ql], 'giai_doan': [{'ten': 'Nền tảng', 'tu': ng(-9), 'den': ng(60)}],
+        r = chu.post('/tt/api/du-an/tao', {'loai': 'dich_vu', 'ma': ma, 'ten': f'Dự án {ma}', 'khach': 'Khách A', 'doi_lam': '', 'nhom': ['Video'], 'quan_ly': I[ql], 'kem_toi': True, 'giai_doan': [{'ten': 'Nền tảng', 'tu': ng(-9), 'den': ng(60)}],
                                            'hang_muc': [{'ten': 'Việc mẫu', 'gd': 0}], 'cau_cam': [], 'nguoi': [{'id': I[t], 'vai': v} for t, v in nguoi]})
         kt('tạo dự án ' + ma, r[0] == 200, r)
     kt('chưa có khóa thì đóng', [goi(k)[0] for k in ('', 'hpa_' + 'a' * 43)] == [401, 401])
-    kt('sai mật khẩu thì không tạo', tn.post(f'/khach-a{P}', {'viec': 'tao', 'mat_khau': 'sai'})[0] == 400)
-    kt('tự khai đã kiểm mật khẩu cũng không được', tn.post(f'/khach-a{P}', {'viec': 'tao', 'mk': True})[0] == 400)
+    kt('sai mật khẩu thì không tạo', chu.post(f'/khach-a{P}', {'viec': 'tao', 'mat_khau': 'sai'})[0] == 400)
+    kt('tự khai đã kiểm mật khẩu cũng không được', chu.post(f'/khach-a{P}', {'viec': 'tao', 'mk': True})[0] == 400)
     kt('nhân viên có mật khẩu đúng vẫn không tạo được', a.post(f'/khach-a{P}', {'viec': 'tao', 'mat_khau': m.mk})[0] == 403)
-    r = tn.post(f'/khach-a{P}', {'viec': 'tao', 'mat_khau': m.mk})
-    kt('quản lý dự án gõ đúng mật khẩu thì tạo được', r[0] == 200 and bool(re.fullmatch(r'hpa_[\w-]{43}', r[1].get('khoa', ''))), r)
+    kt('quản lý dự án gõ đúng mật khẩu vẫn không tạo, không bỏ được', [q.post(f'/khach-{d}{P}', {'viec': v, 'mat_khau': m.mk})[0] for q, d in ((tn, 'a'), (c, 'b')) for v in ('tao', 'bo')] == [403] * 4)
+    r = chu.post(f'/khach-a{P}', {'viec': 'tao', 'mat_khau': m.mk})
+    kt('Chủ hệ thống gõ đúng mật khẩu thì tạo được', r[0] == 200 and bool(re.fullmatch(r'hpa_[\w-]{43}', r[1].get('khoa', ''))), r)
     k = r[1]['khoa']
-    k2 = c.post(f'/khach-b{P}', {'viec': 'tao', 'mat_khau': m.mk})[1]['khoa']
+    k2 = chu.post(f'/khach-b{P}', {'viec': 'tao', 'mat_khau': m.mk})[1]['khoa']
     kt('có khóa thì gọi được, chưa có việc', goi(k) == (200, {'ds': []}), goi(k))
     kt('khóa của dự án này không mở dự án kia', goi(k2)[0] == 401 and goi(k, f'/khach-b{X}')[0] == 401 and goi(k2, f'/khach-b{X}')[0] == 200)
     kt('dự án lạ, dự án không phải Dịch vụ, khóa sai: cùng một câu', len({json.dumps(goi(v, d)) for v, d in ((k, f'/khong-co{X}'), (k, f'/msmile{X}'), ('hpa_' + 'z' * 43, f'/khach-a{X}'))}) == 1)
@@ -69,7 +70,7 @@ with May(8759) as m:
     h.request('POST', f'/khach-a{X}', b'{}', {'Authorization': 'Bearer ' + k})
     kt('thiếu dấu X-CRM thì từ chối', h.getresponse().status == 403)
     h.close()
-    kt('bỏ khóa thì đóng ngay', tn.post(f'/khach-a{P}', {'viec': 'bo', 'mat_khau': m.mk})[0] == 200 and goi(k)[0] == 401)
+    kt('bỏ khóa thì đóng ngay', chu.post(f'/khach-a{P}', {'viec': 'bo', 'mat_khau': m.mk})[0] == 200 and goi(k)[0] == 401)
     ma = [goi('hpa_' + 'q' * 43)[0] for _ in range(14)]
     kt('dò khóa thì bị chặn', 429 in ma and set(ma) <= {401, 429}, ma)
     kt('dò bằng gói lớn cũng bị chặn trước khi đọc', chi_dau(m.cong, 'hpa_' + 'q' * 43, 50_000) in (401, 429))

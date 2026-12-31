@@ -10,7 +10,7 @@ import time
 from . import don_pos, page_so, quyen
 from .chong_don import ChongDon, anh_an_toan
 from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
-from .nguon import ai_chat as ai, ai_soan, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
+from .nguon import ai_chat as ai, ai_soan, can_chu, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
 
 QUYEN, CAI = 'tin-nhan', 'cd_du_lieu'
 XEM_TON = ('cd_gia', 'don')  # như màn Kho hàng: có một trong hai quyền mới thấy số tồn, còn lại chỉ thấy còn hay hết
@@ -465,6 +465,7 @@ def _ten_page(v, pid):
 @route('POST', '/api/chat/cai/page', quyen=CAI)
 def luu_page(x):
     """Dán khóa của một Page: gọi thử rồi mới lưu."""
+    can_chu(x)
     pid, khoa = chuoi(x.body.get('id'), 60), _doc_khoa(x.body.get('khoa'), 'Pancake')
     if not re.fullmatch(r'[\w.\-]{3,60}', pid):
         raise Loi('Mã Page chưa đúng')
@@ -488,6 +489,7 @@ def _them_page(x, pid, ten, khoa):
 @route('POST', '/api/chat/cai/tai_khoan', quyen=CAI)
 def lay_page(x):
     """Dán khóa tài khoản: lần đầu trả danh sách Page để chọn, lần sau kèm `chon` thì nối các Page đó, Page chưa có khóa thì tạo. Khóa tài khoản không được lưu."""
+    can_chu(x)
     khoa, chon = _doc_khoa(x.body.get('khoa'), 'Pancake'), x.body.get('chon')
     if chon is not None and not (isinstance(chon, list) and 0 < len(chon) <= 200 and all(isinstance(i, str) for i in chon)):
         raise Loi('Chọn ít nhất một Page')
@@ -532,6 +534,8 @@ def lay_page(x):
 
 @route('POST', '/api/chat/cai/page_doi', quyen=CAI)
 def doi_page(x):
+    if x.body.get('bo') is True:
+        can_chu(x)
     p = one(x.db.execute('SELECT * FROM chat_page WHERE id=?', (chuoi(x.body.get('id'), 60),)))
     if not p:
         raise Loi('Không tìm thấy Page này', 404)
@@ -588,6 +592,8 @@ def cai_ai(x):
     if model not in ai.MODEL:
         raise Loi('Chọn loại AI trong danh sách')
     moi = str(b.get('khoa') or '').strip()
+    if moi or b.get('bo_khoa') is True:
+        can_chu(x)
     if moi.startswith('sk-ant-admin'):
         raise Loi('Đây là khóa quản trị (Admin). Vào platform.claude.com, mục API keys, tạo khóa thường')
     if moi and not ai.DANG_KHOA.fullmatch(moi):

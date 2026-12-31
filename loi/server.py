@@ -121,7 +121,7 @@ def me(x):
         tai = x.ip in MAY_NAY and not CONG_KHAI
         return {'user': None, 'trung_tam': noi_bo.CO, 'du_an': {'ma': du_an.MA, 'ten': du_an.TEN, 'logo': du_an.D['logo']}, 'can_cai': cai, 'tai_may_chu': tai, 'co_ban_sao': cai and tai and sao_luu.co_ban_dung_duoc()}
     vt = one(x.db.execute('SELECT ten FROM vai_tro WHERE id=?', (x.user['role'],)))
-    return {'trung_tam': noi_bo.CO, 've_trung_tam': bool(x.user.get('tt')), 'user': {**{k: x.user[k] for k in ('id', 'name', 'username', 'role', 'anh', 'gioi')}, 'tuy_chon': json.loads(x.user.get('tuy_chon') or '{}'), 'vai_tro': vt['ten'] if vt else '', 'quyen': sorted(x.user['quyen'])}}
+    return {'trung_tam': noi_bo.CO, 've_trung_tam': bool(x.user.get('tt')), 'user': {**{k: x.user[k] for k in ('id', 'name', 'username', 'role', 'anh', 'gioi')}, 'chu': x.user.get('chu') is True, 'tuy_chon': json.loads(x.user.get('tuy_chon') or '{}'), 'vai_tro': vt['ten'] if vt else '', 'quyen': sorted(x.user['quyen'])}}
 
 
 @route('POST', '/api/setup')

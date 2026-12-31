@@ -13,6 +13,12 @@ def _tep():
     return os.path.join(os.path.dirname(core.DB_PATH), 'bi-mat.json')
 
 
+def can_chu(x):
+    """Đặt, đổi, bỏ khóa: chỉ Chủ hệ thống, theo cờ Trung tâm ký (chạy riêng thì quản lý là Chủ). Chủ dự án quyết ngày 31/12/2026."""
+    if x.user.get('chu') is not True:
+        raise Loi('Chỉ Chủ hệ thống đổi được khóa, ở màn Kết nối và khóa', 403)
+
+
 def lay_khoa(nguon):
     return str(kho_khoa.doc(_tep()).get(nguon) or '')
 
