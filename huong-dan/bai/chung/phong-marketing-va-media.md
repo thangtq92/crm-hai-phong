@@ -4,7 +4,7 @@ hoi: Đội Marketing và đội Media đang làm tới đâu, việc gì đang 
 tom: Hai đội agent đi theo sáu bước, hai cổng duyệt. Màn này cho biết bước nào đang kẹt, việc nào chờ duyệt, ngành nào ra khách.
 ai: giam_doc
 man: phong-marketing
-tep: trung_tam/phong_marketing.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/web/js/phong-marketing.js
+tep: trung_tam/phong_marketing.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/web/js/phong-marketing.js, loi/web/js/dv-tc.js
 tiep: khach-tu-landing, lam-video-phong-media
 ---
 Làm nội dung mà không có thứ tự thì hay viết trước, nghĩ sau. Màn này đặt mọi việc lên sáu bước, và chừa hai chỗ để người thật duyệt.

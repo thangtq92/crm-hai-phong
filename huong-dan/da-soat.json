@@ -589,10 +589,11 @@
   "loi/web/js/dv-yeu-cau.js": "6d2e55ad869c"
  },
  "phong-marketing-va-media": {
-  "trung_tam/phong_marketing.py": "b8658095c8a8",
+  "trung_tam/phong_marketing.py": "bb0524e28fe8",
   "trung_tam/doi_marketing.py": "6980d280d540",
   "trung_tam/doi_media.py": "88154216d82c",
-  "trung_tam/web/js/phong-marketing.js": "7646c89126de"
+  "trung_tam/web/js/phong-marketing.js": "7646c89126de",
+  "loi/web/js/dv-tc.js": "8c364c4eebf6"
  },
  "quan-tri-marketing": {
   "loi/crm/dv_ben_khach.py": "03acfd184fce",
@@ -629,7 +630,7 @@
   "loi/web/js/dv-abm.js": "157f64c21689",
   "loi/web/js/dv-abm-mot.js": "1014129ca352",
   "loi/web/js/dv-abm-tra.js": "17f2ca18e3f3",
-  "loi/web/js/dv-tc.js": "c6cb1cdb66d1",
+  "loi/web/js/dv-tc.js": "8c364c4eebf6",
   "loi/web/js/dv-tc-chung.js": "16462d7792ff",
   "loi/web/js/dv-tc-dung.js": "14d3d1f77cbf",
   "loi/web/js/dv-tc-luot.js": "8e921055795c",
