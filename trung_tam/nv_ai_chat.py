@@ -36,6 +36,21 @@ def _nhom(d):
 
 
 # ---------- Lời nhắn ----------
+def goi_ten(d, pid):
+    """{mã agent: mã nhắc tên}. Agent đã bị mời ra khỏi nhóm thì chỉ ghi tên."""
+    from . import trao_doi as T
+    tk, trong = tai_khoan(d), set(T.nguoi_trong(pid, d))
+    ten = T.ten_nguoi(list(tk.values()))
+    return {m: f'<@{i}>' if i in trong else ten[i] for m, i in tk.items()}
+
+
+def nguoi_noi(d, pid):
+    """Ai gửi tin sáng và tổng kết: Điều phối, đã bị mời ra thì Trưởng dự án (_nhom đã chắc là còn trong nhóm)."""
+    from . import trao_doi as T
+    tk = tai_khoan(d)
+    return tk['dieu-phoi'] if tk['dieu-phoi'] in T.nguoi_trong(pid, d) else tk['truong']
+
+
 def _loi(s, ten):
     """(người nói, câu). ten: {mã agent: mã nhắc tên}."""
     v, k, ghi_ = s['viec'], s['kieu'], s['viec']['ghi']
@@ -60,8 +75,7 @@ def nhan(d, su):
     pid = su and _nhom(d)
     if not pid:
         return []
-    tk, trong = tai_khoan(d), set(T.nguoi_trong(pid, d))
-    ten = {m: f'<@{i}>' if i in trong else T.ten_nguoi([i])[i] for m, i in tk.items()}
+    tk, trong, ten = tai_khoan(d), set(T.nguoi_trong(pid, d)), goi_ten(d, pid)
     con = TRAN - d.execute("SELECT COUNT(*) FROM tc_tin t JOIN tai_khoan k ON k.id=t.tk_id AND k.ai<>'' WHERE t.phong_id=? AND t.kieu='tin' AND t.luc>=? AND (t.goc_id IS NULL OR t.ca_nhom=1)", (pid, hom_nay())).fetchone()[0]
 
     def noi(ma, nd, goc=None):
@@ -99,14 +113,14 @@ def danh_thuc(ai):
 # ---------- Vào nhóm ----------
 def vao(d, pid):
     """Thêm đủ agent vào nhóm. Trả số agent vừa vào."""
-    from . import nv_ai, trao_doi as T, trao_doi_phong as TP
+    from . import nv_ai, nv_ai_nhom, trao_doi as T, trao_doi_phong as TP
     nv_ai.them_tk(d)
     tk, trong = tai_khoan(d), T.nguoi_trong(pid, d)
     ai = [i for i in tk.values() if i not in trong]
     if len(trong) + len(ai) > TP.DONG:
         raise Loi(f'Nhóm tối đa {TP.DONG} người, không đủ chỗ cho đội AI')
     d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, str(pid)))
-    d.execute("INSERT OR REPLACE INTO rieng VALUES('ai_chao',?)", (bay_gio(),))  # chỉ chào người vào sau lúc này
+    nv_ai_nhom.ghi_chao(d, pid)
     if ai:
         TP._them(d, pid, ai)
         T.ghi_tin(d, pid, tk['truong'], f'đã vào nhóm cùng {len(tk) - 1} nhân sự AI', 'dong')
@@ -128,15 +142,15 @@ def tong_ket():
     with ghi() as d:
         if not mot_lan(d, 'ai_tong_ket', nay):
             return
-        tk = tai_khoan(d)
+        ten = goi_ten(d, pid)
         dem = lambda dk, *a: rows(d.execute(f'SELECT ma,duyet,COUNT(*) n FROM ai_viec WHERE {dk}', a))  # noqa: E731
         xong, cho, vuong = dem('xong>=? GROUP BY ma ORDER BY n DESC,ma', nay), dem("tt='duyet' GROUP BY duyet ORDER BY n DESC"), dem("tt IN('vuong','tra') GROUP BY ma ORDER BY n DESC")
-        ke = lambda ds, o: ', '.join(f"<@{tk[r[o]]}> {r['n']}" for r in ds)  # noqa: E731
+        ke = lambda ds, o: ', '.join(f"{ten[r[o]]} {r['n']}" for r in ds)  # noqa: E731
         dong = [f'Đã xong {sum(r["n"] for r in xong)} việc: {ke(xong, "ma")}'] if xong else []
         dong += [f'Đang chờ duyệt: {ke(cho, "duyet")}'] if cho else []
         dong += [f'Đang vướng hoặc phải sửa lại: {ke(vuong, "ma")}'] if vuong else []
         if dong:
-            T.ghi_tin(d, pid, tk['dieu-phoi'], f'Tổng kết ngày {nay[8:10]}/{nay[5:7]}\n' + '\n'.join(dong))
+            T.ghi_tin(d, pid, nguoi_noi(d, pid), f'Tổng kết ngày {nay[8:10]}/{nay[5:7]}\n' + '\n'.join(dong))
     if dong:
         T.danh_thuc(T.nguoi_trong(pid))
 

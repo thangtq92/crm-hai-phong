@@ -119,11 +119,13 @@ for t_ in ('ads_ngay', 'ds_dong', 'camp_ke_hoach'):
 for n in range(-14, 0):
     a(n, 'deu', 'BD1', 1000000, 2000000)
 db.commit(); pqc = [qc()]
+nap_ = db.execute('SELECT luc FROM nap_ads').fetchone()[0]
+db.execute('UPDATE nap_ads SET luc=?', (ng(-1) + 'T01:00:00',)); db.commit(); do_dang = qc()['den']; db.execute('UPDATE nap_ads SET luc=?', (nap_,)); db.commit()
 db.execute('DELETE FROM ads_ngay WHERE ngay>?', (ng(-4),)); db.commit(); pqc.append(qc())      # đơn vẫn về, tiền chi dừng ba ngày
 db.execute('DELETE FROM ads_ngay WHERE ngay>?', (ng(-6),)); db.commit(); pqc.append(qc())
 db.execute('DELETE FROM ads_ngay WHERE ngay=?', (ng(-8),)); db.commit(); pqc.append(qc())
 luat2 = [k.lenh(dict(chi_tu_dau=180000, don_tu_dau=1, hoan=h, mau_nho=False, lo_2_ngay=True, bien=.5, hang='Thử thêm', roas3=1, hoa_von=3))['hanh_dong'] for h in (0, 20)]
-print(json.dumps(dict(pqc=pqc, luat2=luat2, ng4=[ng(-1), ng(-4), ng(-6)])))
+print(json.dumps(dict(do_dang=[do_dang, ng(-2)], pqc=pqc, luat2=luat2, ng4=[ng(-1), ng(-4), ng(-6)])))
 """
 
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
@@ -179,6 +181,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('số camp gửi Phòng Quảng cáo khớp màn Tăng, tắt, lên camp, bỏ camp đã làm', all([sorted(g), n] == [sorted(m for m, s in d['nhom'].items() for _ in range(s)), d['da_lam']] and d['chay'] == len(g) + n for d, (g, n) in zip(k['dem'], k['dem_dung'])) and k['dem'][1]['cho_duyet'] == k['cho_duyet'] > 0 and k['dem'][1]['da_lam'] == 1, (k['dem'], k['dem_dung'], k['cho_duyet']))
         q = k['pqc']
         ok('Phòng Quảng cáo: tiền chi dừng ba ngày thì kỳ lùi theo, ROAS không đẹp lên', [x['den'] for x in q] == [*k['ng4'], k['ng4'][2]] and [x['nay']['roas'] for x in q] == [2.0] * 3 + [q[3]['nay']['roas']] and [x['cu'] for x in q] == [False, True, True, True], q)
+        ok('Phòng Quảng cáo: ngày mới lấy số dở thì chưa tính là đủ', k['do_dang'][0] == k['do_dang'][1], k['do_dang'])
         ok('Phòng Quảng cáo: kỳ thủng ngày thì nói rõ thiếu', [x['du'] for x in q] == [7, 7, 7, 6], [(x['du'], x['du_truoc']) for x in q])
         ok('luật ghi ở Phòng Quảng cáo đúng thứ tự: lỗ hai ngày thì tắt dù mới chi ít, hoàn cao thì chỉ giữ', k['luat2'] == ['tat', 'giu'], k['luat2'])
         ok('tiền còn lại = trần trừ đang chạy trừ camp mới', k['tien'][3] == k['tien'][0] - k['tien'][1] - k['tien'][2] and k['sau'][3] == k['sau'][4] - k['sau'][5] - k['sau'][2] and k['sau'][1] == k['sau'][2] and k['sau'][0] > 0 and k['sau'][3] >= 0, (k['tien'], k['sau']))

@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py
+tep: trung_tam/nv_ai_nhom.py, trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -46,7 +46,7 @@ Gửi quá nhiều tin trong vài giây, hoặc lặp đi lặp lại một câu
 Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat, có mạng lại CRM tự gửi tiếp, không ra hai tin. Tin nào CRM không nhận thì có nút [[Gửi lại]]. Máy dùng chung mà người khác đã đăng nhập thì tin đang chờ của bạn chưa gửi, không ra tên người kia. Đăng nhập lại tài khoản của bạn rồi bấm gửi lại. Chữ đang gõ dở được giữ riêng cho từng cuộc trò chuyện trên máy đó, đăng xuất thì xóa.
 :::
 
-Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI hoặc Người. Nhân sự AI chỉ báo việc của đội làm phần mềm, chưa đọc được tin bạn nhắn và không nhận việc giao trong chat.
+Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI hoặc Người. Nhân sự AI chào người mới, sáng chia việc, cuối ngày tổng kết và báo việc của đội làm phần mềm. Đội chưa đọc được tin bạn nhắn và không nhận việc giao trong chat.
 
 ## Gửi tin khẩn
 

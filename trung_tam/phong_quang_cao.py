@@ -16,8 +16,9 @@ def so():
         s = kq.get(d['ma'], 'Dự án đang tắt')
         o = {'ma': d['ma'], 'ten': d['ten'], 'loi': s if isinstance(s, str) else '', 'tu': '', 'den': '', 'cu': False, 'nay': None, 'du': 0, 'truoc': None, 'du_truoc': 0, 'nguon': '', 'viec': None} | ({} if isinstance(s, str) else s)
         o['cu'] = bool(o['cu'] or o['viec'] and o['viec']['cu'])
-        ra.append(o | {'dich': f"/{d['ma']}/#" + ('phan-tich' if o['viec'] else 'mkt-quang-cao'), 'dich_viec': f"/{d['ma']}/#dao-ads" if o['viec'] else '',
-                       'dich_duyet': f"/{d['ma']}/#dao-ads" + (f"?ngay={o['viec']['cho_ngay']}" if o['viec']['cho_ngay'] else '') if o['viec'] else ''})
+        ky = f"?ky=chon&tu={o['tu']}&den={o['den']}" if o['tu'] else ''  # mở đúng kỳ đang hiện trên thẻ
+        ra.append(o | {'dich': f"/{d['ma']}/#" + ('phan-tich' if o['viec'] else 'mkt-quang-cao') + ky, 'dich_viec': f"/{d['ma']}/#dao-ads" if o['viec'] else '',
+                       'dich_duyet': f"/{d['ma']}/#dao-ads" + (f"?ngay={o['viec']['cho_ngay']}" if o['viec'].get('cho_ngay') else '') if o['viec'] else ''})
     return sorted(ra, key=lambda o: -((o['nay'] or {}).get('chi') or 0))
 
 

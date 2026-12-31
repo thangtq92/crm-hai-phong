@@ -2,7 +2,7 @@
 from crm.core import bo_dau, ngay_vn, rows
 from crm.toan_canh import khach_cu
 
-from . import ads_that, nguon_so
+from . import ads, ads_that, nguon_so
 from . import api_phan_tich as pt
 from .api_camp import _nguoi, dem_viec  # noqa: F401  dem_viec: luat.py gọi
 from .api_ads import _nap_luc
@@ -71,8 +71,10 @@ def ads_theo_nguoi(db, tu, den):
 
 
 def ngay_chi(db, tu, den):
-    """Các ngày đã có tiền chi, ở đúng nguồn mà quang_cao() dùng."""
+    """Các ngày đã đủ tiền chi, ở đúng nguồn mà quang_cao() dùng. Ngày Facebook đang lấy dở, hoặc còn tài khoản chưa lấy xong, thì chưa đủ."""
     for g, *_ in _cac_nguon():
+        du = [ads_that.ngay_du(db) if g is pt.THAT else ads.ngay_du(db)] + (list(ads_that.du_tk(db).values()) if g is not pt.SHEET else [])
+        den = min([den, *(n for n in du if n)])
         ds = {r[0] for r in db.execute(f'SELECT DISTINCT ngay FROM {g.ads} WHERE mess=1 AND chi>0 AND ngay BETWEEN ? AND ?', (tu, den))}
         if ds:
             return ds

@@ -6,8 +6,8 @@ const pqcVe = d => {
   const lech = (a, b) => { const p = a != null && b ? Math.round((a / b - 1) * 100) : null; return p == null ? '' : html`<small class="mo">${p ? `${p > 0 ? 'Tăng' : 'Giảm'} ${fmt.so(Math.abs(p))}% so với 7 ngày trước` : 'Bằng 7 ngày trước'}</small>`; };
   const o = (nhan, so, phu = '') => html`<div><dt>${nhan}</dt><dd><b class="so">${so}</b>${phu}</dd></div>`;
   const thieu = q => q.cu ? 'Số đã cũ' : q.du < 7 ? 'Thiếu ngày' : '', lai = (a, q) => thieu(q) ? html`<em class="pqc-nhan vang">${thieu(q)}</em>` : a.roas == null || !a.hoa_von ? '' : a.roas < a.hoa_von ? html`<em class="pqc-nhan do">Dưới hòa vốn</em>` : html`<em class="pqc-nhan la">Trên hòa vốn</em>`;
-  const viec = q => { const v = q.viec, n = v.nhom; return html`<div class="pqc-viec"><p><b>${fmt.so(v.chay)} camp đang chạy</b><small class="mo">Số đủ tới ${fmt.ngay(v.ngay_du)}${v.cu ? ', đã cũ' : ''}</small></p>
-    <ul>${[['do', n.cat, 'Tắt, giảm'], ['la', n.tang, 'Tăng'], ['vang', n.canh, 'Để ý'], ['', n.giu + n.cho, 'Giữ, chờ số'], ['', v.da_lam, 'Đã làm']].map(([m, s, t]) => html`<li class="${s ? m : ''}"><b class="so">${fmt.so(s)}</b><span>${t}</span></li>`)}</ul>
+  const viec = q => { const v = q.viec, n = v.nhom; return html`<div class="pqc-viec"><p><b>${fmt.so(v.chay)} camp đang chạy</b><small class="mo">Số đủ tới ${fmt.ngay(v.ngay_du)}${q.cu ? ', đã cũ' : ''}</small></p>
+    ${q.cu ? html`<p class="mo">Lấy số mới trước khi quyết tăng hay tắt.</p>` : html`<ul>${[['do', n.cat, 'Tắt, giảm'], ['la', n.tang, 'Tăng'], ['vang', n.canh, 'Để ý'], ['', n.giu + n.cho, 'Giữ, chờ số'], ['', v.da_lam, 'Đã làm']].map(([m, s, t]) => html`<li class="${s ? m : ''}"><b class="so">${fmt.so(s)}</b><span>${t}</span></li>`)}</ul>`}
     <a class="nut" href="${q.dich_viec}">${icon('dich')}<span>Xem từng camp</span></a></div>`; };
   const the = q => { const a = q.nay, t = q.du === 7 && q.du_truoc === 7 ? q.truoc : null; return html`<article class="khoi pqc-da"><div class="khoi-dau"><h3>${q.ten}</h3>${lai(a, q)}</div>
     ${q.du < 7 ? html`<p class="mo">Mới có tiền chi của ${q.du} trên 7 ngày tới ${fmt.ngay(q.den)}, nên chưa so với hòa vốn.</p>` : ''}

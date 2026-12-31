@@ -431,7 +431,7 @@ Bước **Báo cáo**, thẻ **Đội AI**. Chọn Ngày, Tuần, Tháng, Quý h
 
 **Hai cổng của bạn giữ nguyên:** duyệt yêu cầu trước khi làm và duyệt bản trước khi lên. Đội AI chỉ kiểm chéo việc của nhau.
 
-**Nhóm chat của đội:** chọn nhóm rồi bấm **Dùng nhóm này**, cả 13 nhân sự AI vào nhóm. Đội tự nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Mỗi việc một chủ đề. Tin của đội không rung điện thoại. Bấm **Rời nhóm** để tắt.
+**Nhóm chat của đội:** lần đầu máy tự lập nhóm HPG - Phòng Công Nghệ, chủ dự án làm trưởng nhóm, cả 13 nhân sự AI vào và chào mọi người. Muốn dùng nhóm khác thì chọn nhóm rồi bấm **Dùng nhóm này**. Mỗi sáng sau 8:15 có một tin chia việc, ai mới vào nhóm được chào. Đội tự nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Mỗi việc một chủ đề. Tin của đội không rung điện thoại. Bấm **Rời nhóm** để tắt.
 
 Chú ý: ai trong nhóm cũng thấy tên việc đội đang làm. Đội chưa đọc được tin bạn nhắn trong nhóm, giao việc thì vẫn vào **Việc chờ làm**. Việc đọc từ GitHub nên chậm khoảng 5 phút. Việc nào không ghi tên nhân sự AI thì sổ không tính cho ai.
 

@@ -426,7 +426,7 @@
   "trung_tam/web/js/goi-y-thue.js": "194f5ae071b1",
   "trung_tam/web/js/da-nhanh.js": "a82dcc994ebe",
   "trung_tam/khach_thue.py": "787d412b9974",
-  "trung_tam/goi_thue.py": "96938ed96712",
+  "trung_tam/goi_thue.py": "913c1e34ac6c",
   "trung_tam/goi_ban.py": "71274fdc5fd0",
   "trung_tam/tinh_nang.py": "65910bd347e6",
   "trung_tam/linh_vuc.py": "5623506d738e",
@@ -590,11 +590,11 @@
  },
  "phong-marketing-va-media": {
   "trung_tam/phong_marketing.py": "227be65cdacd",
-  "trung_tam/phong_quang_cao.py": "cace197c238a",
+  "trung_tam/phong_quang_cao.py": "47075d0d7212",
   "trung_tam/doi_marketing.py": "6ad02698eaff",
   "trung_tam/doi_media.py": "88154216d82c",
-  "trung_tam/doi_quang_cao.py": "6a89e8c73823",
-  "trung_tam/web/js/phong-quang-cao.js": "88af13f668ab",
+  "trung_tam/doi_quang_cao.py": "0803a8e4f93f",
+  "trung_tam/web/js/phong-quang-cao.js": "58465dbcb999",
   "trung_tam/web/js/phong-marketing.js": "102bfdf69b8d",
   "loi/web/js/dv-tc.js": "c68cd56f0e04"
  },
@@ -698,7 +698,7 @@
  "suc-khoe-he-thong": {
   "trung_tam/nv_ai.py": "d282686ed983",
   "trung_tam/nv_ai_git.py": "6d0a05471058",
-  "trung_tam/nv_ai_chat.py": "894ad5a08fe0",
+  "trung_tam/nv_ai_chat.py": "29730b8e1657",
   "trung_tam/nv_ai_bc.py": "bf83a5ed0c3b",
   "trung_tam/web/js/pl-doi-bc.js": "c9db273e0b9f",
   "trung_tam/pl_bang_chung.py": "13601ef93215",
@@ -811,7 +811,7 @@
   "du_an/msmile/web/js/dao-ads.js": "bd54e6156e4e",
   "du_an/msmile/web/js/len-camp.js": "e504f33e1a1b",
   "du_an/msmile/web/js/nhan-ban.js": "98ead6e3d0c0",
-  "du_an/msmile/api_camp.py": "07341c3c4f77",
+  "du_an/msmile/api_camp.py": "922ca07b59d7",
   "du_an/msmile/ads.py": "c7573369debc",
   "du_an/msmile/api_mau_qc.py": "e76abd8a34a0",
   "du_an/msmile/mau_qc.py": "9e3ebcebc923",
@@ -900,6 +900,7 @@
   "trung_tam/web/js/yc-nv.js": "cada98edd7f2"
  },
  "trao-doi-noi-bo": {
+  "trung_tam/nv_ai_nhom.py": "03bc1ef805e8",
   "trung_tam/xem_link.py": "4ff1742603a0",
   "trung_tam/trao_doi_link.py": "042f1a571bae",
   "trung_tam/chan_don.py": "8b400e6ed8a0",

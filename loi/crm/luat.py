@@ -137,8 +137,19 @@ class Luat:
         return None
 
     def ngay_chi(self, db, tu, den):
-        """Các ngày đã có chi phí quảng cáo trong kỳ. Đơn vẫn về ở ngày chưa nạp chi phí, nên ROAS của kỳ thiếu ngày sẽ đẹp hơn thật."""
-        return {r[0] for r in db.execute('SELECT DISTINCT ngay FROM mkt_chi WHERE chi>0 AND ngay BETWEEN ? AND ?', (tu, den))}
+        """Các ngày đã nhập đủ chi phí quảng cáo trong kỳ. Đơn vẫn về ở ngày chưa nhập chi phí, nên ROAS của kỳ thiếu ngày sẽ đẹp hơn thật.
+        Camp chưa tạm dừng mà 14 ngày trước đó có chi, hoặc camp có chi cả trước lẫn sau, thì ngày ở giữa phải có dòng chi (kể cả 0đ) mới tính là đủ."""
+        camp, chay = {}, {r[0] for r in db.execute("SELECT id FROM mkt_camp WHERE trang_thai NOT IN('Tạm dừng','Đã kết thúc')")}
+        for r in db.execute('SELECT camp_id,ngay,chi FROM mkt_chi WHERE ngay BETWEEN ? AND ?', (cong_ngay(tu, -14), den)):
+            camp.setdefault(r[0], {})[r[1]] = r[2]
+        thieu, co = set(), {n for ds in camp.values() for n, chi in ds.items() if chi > 0 and n >= tu}
+        for i, ds in camp.items():
+            cac = sorted(n for n, chi in ds.items() if chi > 0)
+            for n in co - set(ds):
+                truoc = next((t for t in reversed(cac) if t < n), '')
+                if truoc >= cong_ngay(n, -14) and (i in chay or cac[-1] > n):
+                    thieu.add(n)
+        return co - thieu
 
     def quang_cao(self, db, tu, den):
         """Quảng cáo trong kỳ, cho Tổng quan 360: {ads: None hoặc {chi, dt, don, tin, roas, hoa_von}, hoa_hong: None hoặc số tiền, nguon: chữ ngắn}. Chưa có số thì None."""

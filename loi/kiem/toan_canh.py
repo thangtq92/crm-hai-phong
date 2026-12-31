@@ -152,5 +152,16 @@ def kiem(t):
         x = goi(t, [DUONG, ky])[0]
         ok('có chi phí nhập tay thì có quảng cáo, kỳ trước không có thì None, không bịa hoa hồng', x['nay']['ads'] and x['nay']['ads']['chi'] == 150000 and x['truoc']['ads'] is None and x['nay']['hoa_hong'] is None and '07:30' in x['ads_nguon'], x['nay'])
 
+        qc = lambda: goi(t, ['/noi-bo/quang-cao', {}])[0]
+        t.sql("INSERT INTO mkt_camp(id,ma,ten,nen,created,updated) VALUES(2,'C2','Camp hai','Facebook','','')")
+        for n in range(-7, 0):
+            t.sql("INSERT OR IGNORE INTO mkt_chi(camp_id,ngay,chi,luc) VALUES(1,?,150000,'')", ng(n))
+            if n < -2:
+                t.sql("INSERT INTO mkt_chi(camp_id,ngay,chi,luc) VALUES(2,?,90000,'')", ng(n))
+        x = [qc()]
+        t.sql("UPDATE mkt_camp SET trang_thai='Tạm dừng' WHERE id=2")
+        x.append(qc())
+        ok('Phòng Quảng cáo: camp chưa nhập chi hai ngày cuối thì kỳ dừng ở ngày đủ; camp đã tạm dừng thì không chờ', [(i['den'], i['du'], i['cu']) for i in x] == [(ng(-3), 5, False), (ng(-1), 7, False)], [(i['den'], i['du'], i['cu']) for i in x])
+
     sai = goi(t, [DUONG, dict(tu=ng(0), den=ng(-1))], [DUONG, dict(tu=ng(-400), den=ng(0))], [DUONG, dict(tu='x', den=ng(0))], [DUONG, dict(ky, ttu=ng(-900))], [DUONG, dict(tu='2020-01-01', den='2020-01-02')])
     ok('khoảng ngày sai hoặc quá dài thì từ chối, khoảng trống không lỗi', all('loi' in x for x in sai[:4]) and sai[4]['nay']['tien'] == 0, sai[:4])

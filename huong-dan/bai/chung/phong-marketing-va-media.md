@@ -44,7 +44,7 @@ Agent chỉ soạn và soát. Đăng bài, gửi tin, bật quảng cáo, tạo 
 Đội 13 agent lo từ chọn hàng, lên kế hoạch, làm mẫu, soát, trực số tới tính lãi thật. Đội học từ dự án đang chạy quảng cáo nhiều nhất của công ty.
 
 1. Xem [[Việc cần làm trước]]: camp nên tắt, camp đáng tăng, dự án đang dưới hòa vốn. Bấm vào là tới đúng màn.
-2. Xem [[Quảng cáo từng dự án]]: tiền chi, tiền bán, số đơn, ROAS so với mức hòa vốn trong 7 ngày đủ gần nhất.
+2. Xem [[Quảng cáo từng dự án]]: tiền chi, tiền bán, số đơn, ROAS so với mức hòa vốn trong 7 ngày, tính tới ngày cuối đã có tiền chi. Thiếu ngày thì thẻ ghi rõ thiếu mấy ngày và không nói lãi hay lỗ.
 3. Dự án có màn Tăng, tắt, lên camp thì hiện thêm số camp nên tắt, nên tăng. Số này bằng đúng màn Tăng, tắt, lên camp, trừ camp bạn đã đánh dấu Đã làm.
 4. Phần luật bên dưới có mười điều cả đội theo, rút từ quảng cáo đã chạy thật. Mỗi luật có một agent giữ.
 

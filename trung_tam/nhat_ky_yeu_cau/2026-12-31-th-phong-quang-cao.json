@@ -16,7 +16,7 @@
   "loai_vd": "loi",
   "van_de": "Câu đếm vai của đội chỉ viết cho hai đội nên thêm đội thứ ba thì hỏng.",
   "giai_phap": "Câu đếm tự dài theo số đội, bài kiểm nay có cả ba đội.",
-  "bai_hoc": "Luật chép từ dự án sang chỗ khác phải có bài kiểm so lại với mã gốc, nếu không hai bên sẽ lệch.",
+  "bai_hoc": "Đơn vẫn về ở ngày chưa nạp tiền chi, nên thiếu một ngày chi là lãi đẹp giả. Màn nào so lãi lỗ phải đếm số ngày có tiền chi trước khi kết luận.",
   "tien_trinh": [
    {
     "ten": "Nhận việc",
@@ -36,8 +36,9 @@
    },
    {
     "ten": "Người khác kiểm",
-    "luc": "",
-    "ai": "kiem-thu"
+    "luc": "2026-12-31T22:58",
+    "ai": "kiem-thu",
+    "kq": "Tìm ra 6 chỗ, đã sửa 5: thiếu ngày tiền chi, bài hướng dẫn của khách thuê, số ở cổng duyệt, câu luật, số cũ. Chỗ còn lại là màn có thể mở chậm khi dự án treo"
    },
    {
     "ten": "Vào main",
@@ -46,6 +47,50 @@
    }
   ],
   "tk": "th",
-  "phat_sinh": "Nạp đội vào dự án vẫn phải làm tay một lần bằng Nhập gói."
+  "phat_sinh": "Nạp đội vào dự án vẫn phải làm tay một lần bằng Nhập gói. Gói nay gồm ba phòng, 37 agent và 13 tệp bối cảnh, không để trong kho vì kho công khai."
+ },
+ {
+  "phien": "Cloud 31/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2026-12-31T22:59",
+  "ma": "viec/th-phong-quang-cao",
+  "id": "th-3112-nhom-chat-ai",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "ban": "9.9",
+  "tk": "th",
+  "hoi": "Tạo nhóm chat HPG, thêm các agent, chủ dự án và người được chỉ định, chào mừng thành viên mới, tổ chức giao việc, trao đổi như nhân viên.",
+  "ket_qua": "Máy tự lập nhóm một lần, mời đủ người, chào và để từng agent tự giới thiệu. Sáng có tin chia việc, cuối ngày có tổng kết. Lời nhắn chỉ lấy từ sổ việc thật.",
+  "loai_vd": "loi",
+  "van_de": "Bản trước chỉ vào nhóm có sẵn, chưa có nhóm thì đội không nhắn ở đâu.",
+  "giai_phap": "Không có nhóm do Chủ hệ thống làm trưởng thì máy tạo nhóm. Trùng tên người thì không đoán, nhắn nhờ chủ dự án mời.",
+  "phat_sinh": "Đội chưa đọc được tin người nhắn trong nhóm, lời chào nói rõ. Giao việc vẫn ở Sổ yêu cầu.",
+  "bai_hoc": "Việc máy tự làm một lần phải có mốc đã làm riêng, không suy ra từ việc nhóm đã có hay chưa.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:59"
+   },
+   {
+    "ten": "Lập nhóm, chào, chia việc sáng",
+    "luc": "2026-12-31T23:03",
+    "ai": "lap-trinh-may",
+    "kq": "68 phép kiểm đạt"
+   },
+   {
+    "ten": "Người khác kiểm nhóm chat",
+    "luc": "2026-12-31T23:10",
+    "ai": "kiem-thu",
+    "kq": "Tìm ra 11 chỗ ở nhóm chat và số quảng cáo, đã sửa hết và thêm phép kiểm"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "",
+    "ai": "dua-len"
+   }
+  ]
  }
 ]
