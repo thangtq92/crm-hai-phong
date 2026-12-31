@@ -12,6 +12,7 @@ Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-c
 - Đổi màn, nút, con số nào thì chạy `python -X utf8 -B huong-dan/dung.py soat`, đọc lại và sửa bài hướng dẫn được nhắc (cách viết: `huong-dan/DOC.md`).
   - Lõi, theo dự án: `KIEM_DU_AN=<ma> python -X utf8 -B loi/kiem_tra.py [nhóm]`
   - Trung tâm: `python -X utf8 -B trung_tam/kiem_tra.py [nhóm]`
+- Mỗi lần báo tiến độ, phiên nào của tài khoản nào cũng ghi: còn khoảng bao lâu thì xong, gồm những chặng nào, và làm cách gì để nhanh hơn. Chủ dự án yêu cầu ngày 30/12/2026. Lấy số đo thật (lượt kiểm trước, lệnh vừa chạy) làm gốc. Phần chờ người khác thì nói là chờ ai, không gộp vào giờ của mình. Không có gì để đo thì nói chưa ước được. Không bỏ bài kiểm để kịp giờ.
 
 ## 2. Cấu trúc
 - Tách lớp: hàm `@route` chỉ nhận, kiểm dữ liệu vào, trả kết quả. Phép tính nghiệp vụ và câu truy vấn nằm ở hàm riêng, gọi lại được.
@@ -42,6 +43,7 @@ Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-c
 ## 6. Ghi Sổ yêu cầu, bắt buộc
 - Mỗi câu lệnh, câu hỏi của chủ dự án là một dòng trong `trung_tam/nhat_ky_yeu_cau/<ngày>-<phiên>.json`, ghi trước khi báo kết quả. Luôn đủ nơi yêu cầu, lúc giao, lúc xong, tiến trình, Kết quả thực hiện, Vấn đề gặp phải, Giải pháp tối ưu.
 - Điều tự tìm ra có ích cho lần sau thì ghi kiểu `tu_hoc`, kèm nguồn. Việc dở đã xong thì sửa lại đúng dòng cũ.
+- Làm xong phải báo cáo: ai làm (`tk`), khó khăn, việc phát sinh, cách xử lý, `bai_hoc`, agent đã gọi. Điều dùng lại được thì ghi vào `trung_tam/kinh_nghiem/`, và cố để máy tự chặn. Trước khi sửa mã, đọc bài học mà `ban-cat/ai_lam.py <tệp>` in ra.
 - Ghi thật, không tên khách, số điện thoại, khóa. Cách ghi: `trung_tam/nhat_ky_yeu_cau/DOC.md`. Kiểm: `trung_tam/kiem/so_yeu_cau_kiem.py`.
 
 ## 7. Việc phải được duyệt trước, bắt buộc

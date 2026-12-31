@@ -4,10 +4,21 @@ hoi: Làm sao khách marketing nuôi được không rơi mất khi sang phòng 
 tom: Một phiếu bàn giao có hạn trả lời nối hai phòng. Kinh doanh nhận thì mở cơ hội, trả lại thì phải nói thiếu gì, và cả hai cùng nhìn một hồ sơ khách.
 ai: quanly, truong_nhom, marketing
 man: kinh-doanh
-tep: du_an/vinalift/kd_giao.py, du_an/vinalift/kd_co_hoi.py, du_an/vinalift/kd_doc.py, du_an/vinalift/kd_360.py, du_an/vinalift/kd_phan_tich.py, du_an/vinalift/kd_chung.py, du_an/vinalift/web/js/kinh-doanh.js, du_an/vinalift/web/js/kd-co-hoi.js, du_an/vinalift/web/js/kd-khach.js, du_an/vinalift/web/js/kd-phan-tich.js
+tep: trung_tam/api_da_tinh_nang.py, trung_tam/web/js/du-an-ds.js, du_an/vinalift/tinh_nang.json, du_an/vinalift/kd_giao.py, du_an/vinalift/kd_co_hoi.py, du_an/vinalift/kd_doc.py, du_an/vinalift/kd_360.py, du_an/vinalift/kd_phan_tich.py, du_an/vinalift/kd_chung.py, du_an/vinalift/web/js/kinh-doanh.js, du_an/vinalift/web/js/kd-co-hoi.js, du_an/vinalift/web/js/kd-khach.js, du_an/vinalift/web/js/kd-phan-tich.js
 tiep: quan-tri-marketing, quyen-tung-loai-du-an
 ---
 Màn Kinh doanh có ở dự án Dịch vụ bán hàng cho doanh nghiệp và đã bật phần này. Khách ở đây chính là khách ở màn Khách mục tiêu, không nhập hai lần.
+
+## Bật màn Kinh doanh
+
+Dự án có sẵn màn này mà chưa bật thì thẻ của dự án ghi "Có màn Kinh doanh, chưa bật".
+
+1. Vào [[Dự án]] ở khu Quản trị, bấm [[Xem và bật]] trên thẻ dự án.
+2. Đọc hai vai trò và bốn quyền sẽ thêm. Chưa ai được gán vai mới.
+3. Nhập mật khẩu, bấm [[Bật]]. Dự án ngắt vài giây rồi chạy lại. Không mở được thì CRM tự trả thiết lập cũ.
+4. Vào dự án, mở mục [[Kinh doanh]] trên menu. Muốn người khác dùng thì gán vai Nhân viên kinh doanh hoặc Trưởng phòng kinh doanh.
+
+Chỉ người giao việc cho đội thấy nút này.
 
 ## Một khách đi qua những chặng nào
 

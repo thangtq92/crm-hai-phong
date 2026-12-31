@@ -5,7 +5,7 @@
   const HONG = 'Chưa tải được văn phòng. Kiểm tra mạng rồi thử lại', TEP = [['ten-nhanh', 'canh-nho'], ['vp-hinh', 'vp-do', 'vp-thiet-bi', 'vp-mat-bang'], ['vp-to', 'vp-canh', 'vp-nguoi', 'vp-dang', 'vp-nhan-dien', 'vp-anh', 'vp-luat'], ['vp-boi-canh', 'vp-san', 'vp-phong', 'vp-khung']];
   const the = (t, them) => new Promise((ok, hong) => { const e = Object.assign(document.createElement(t), them); e.onload = ok; e.onerror = () => { e.remove(); hong(new Error(HONG)); }; document.head.append(e); });
   const anh = u => new Promise((ok, hong) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => hong(new Error(HONG)); e.src = u; });
-  let san = null; const DA = window._vpTep ||= {}; // tệp đã tải, dùng chung với Phòng Lập Trình (phong-lap-trinh.js) để không chạy hai lần
+  let san = null; const DA = window._vpTep ||= {}; // tệp đã tải, dùng chung với Phòng phát triển hệ thống (phong-lap-trinh.js) để không chạy hai lần
   /* Tải cùng lúc, chạy đúng thứ tự (async = false) */
   const tai = () => san ||= Promise.all([Promise.all(['vp-san.jpg', 'vp-dinh.png', 'logo-trang.png', 'vp-logo.png'].map(t => anh('/tt/img/' + t))), the('link', { rel: 'stylesheet', href: '/tt/css/ban-do.css' }).then(() => the('link', { rel: 'stylesheet', href: '/tt/css/van-phong.css' })), ...TEP.flat().map(t => DA[t] ||= the('script', { src: `/tt/js/${t}.js`, async: false }).catch(e => { delete DA[t]; throw e; }))]).then(([[s, dinh, logo, nd]]) => { window.VP.ANH = window.VP.logoRieng({ san: s, dinh, logo, nd }); }).catch(e => { san = null; throw e; });
 

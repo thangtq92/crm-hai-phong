@@ -1,4 +1,4 @@
-"""Luồng việc thật của các tài khoản, đọc thẳng từ kho mã trên GitHub: Phòng Lập Trình và Phòng Claude đúng cả khi không ai gửi báo cáo tiến độ.
+"""Luồng việc thật của các tài khoản, đọc thẳng từ kho mã trên GitHub: Phòng phát triển hệ thống và Phòng Claude đúng cả khi không ai gửi báo cáo tiến độ.
 
 Mỗi nhánh viec/<mã tài khoản>-<việc> chưa gộp là một việc. Tên và tình trạng lấy ở dòng Sổ yêu cầu nằm trong nhánh, bước suy từ lượt kiểm và giờ đẩy cuối.
 Chỉ đọc phần ai cũng xem được, không cần khóa, không gửi gì đi. Ghi vào đúng chỗ báo cáo tiến độ vẫn ghi (phong_claude.luu), mỗi tài khoản một phiên 'git-<mã>'.
@@ -38,7 +38,14 @@ def da_biet():
 
 def _dong_so(kho, sha, tep, ten):
     """Dòng Sổ yêu cầu của nhánh này, {} nếu nhánh chưa ghi sổ."""
-    ds = [d for t in tep if SO.fullmatch(t) for d in _json(f'https://raw.githubusercontent.com/{kho}/{sha}/{t}') if isinstance(d, dict)]
+    ds = []
+    for t in tep:
+        if SO.fullmatch(t):
+            try:
+                tho = _json(f'https://raw.githubusercontent.com/{kho}/{sha}/{t}')
+            except (tai_ngoai.Hong, ValueError, RecursionError):  # một tệp hỏng hay vừa đổi tên không được làm đứng cả lượt đọc
+                continue
+            ds += [d for d in tho if isinstance(d, dict)] if isinstance(tho, list) else []
     return next((d for d in ds if d.get('ma') == ten), next((d for d in ds if d.get('tt') == 'dang'), ds[0] if ds else {}))
 
 
@@ -48,14 +55,14 @@ def hoi_nhanh(kho, ten, sha, main):
     kq = {'sha': sha, 'main': main, 'hon': r['ahead_by'], 'luc': (cm[-1] if cm else r['merge_base_commit'])['commit']['committer']['date']}
     if not kq['hon']:
         return kq
-    d = _dong_so(kho, sha, [f['filename'] for f in r.get('files') or ()], ten)
-    chu = {k: ' '.join(str(d.get(k) or '').split()) for k in ('hoi', 'tt', 'ket_qua', 'van_de')}
+    d = _dong_so(kho, sha, [f['filename'] for f in r.get('files') or () if f.get('status') != 'removed'], ten)
+    chu = {k: ' '.join(str(d.get(k) or '').encode('utf-8', 'replace').decode().split()) for k in ('hoi', 'tt', 'ket_qua', 'van_de')}
     return kq | {'tu': cm[0]['commit']['committer']['date'], 'ten': chu['hoi'][:80] or ten[8:].replace('-', ' '), 'tt': chu['tt'],
-                 'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160]}
+                 'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160], 'phieu': chu['ket_qua'][:1500]}
 
 
 def _gio(v):
-    return dt.datetime.fromisoformat(v.replace('Z', '+00:00')).astimezone().replace(tzinfo=None)
+    return min(dt.datetime.fromisoformat(v.replace('Z', '+00:00')).astimezone().replace(tzinfo=None), dt.datetime.now())  # giờ của commit do máy người đẩy ghi, có thể ở tương lai
 
 
 def buoc(n, chay, nay):
@@ -140,10 +147,15 @@ def mot_lan():
         thu_tu = list(chay)
         can.sort(key=lambda t: (t in biet, thu_tu.index(t) if t in chay else len(thu_tu)))
         for t in can[:SO_NHANH]:
-            biet[t] = hoi_nhanh(kho, t, co[t], main)
+            try:
+                biet[t] = hoi_nhanh(kho, t, co[t], main)
+                _gio(biet[t]['luc'])
+            except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as e:  # nhánh lạ: giữ mục tối thiểu, có sha để nhịp sau khỏi hỏi lại
+                logging.warning('Nhánh %s có dữ liệu lạ: %s', t, type(e).__name__)
+                biet[t] = {'sha': co[t], 'main': main, 'hon': 0, 'luc': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
         _bao(biet, chay)
         cu = biet
-    except (tai_ngoai.Hong, nen.Loi, ValueError, KeyError, TypeError, AttributeError) as e:
+    except (tai_ngoai.Hong, nen.Loi, ValueError, KeyError, TypeError, AttributeError, OverflowError) as e:
         loi = f'Chưa đọc được kho mã: {e}'[:200] if isinstance(e, tai_ngoai.Hong) else 'Kho mã trả về dữ liệu lạ'
         logging.warning('Đọc luồng việc từ kho mã: %s %s', type(e).__name__, e)
     finally:

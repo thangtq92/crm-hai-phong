@@ -121,6 +121,8 @@ bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r
 bo_kiem.append(('Kết nối và khóa: đổi khóa từ Trung tâm', B, r'trung_tam\kiem\khoa_ket_noi_kiem.py', [], 0))
 bo_kiem.append(('Nơi đang dùng khóa CRM cấp', B, r'trung_tam\kiem\khoa_noi_dung_kiem.py', [], 0))
 bo_kiem.append(('Khách từ landing', B, r'trung_tam\kiem\khach_web_kiem.py', [], 0))
+bo_kiem.append(('Thẻ Điều phối', B, r'trung_tam\kiem\pl_dieu_phoi_kiem.py', [], 0))
+bo_kiem.append(('Kiểm soát lỗi ban đêm', B, r'trung_tam\kiem\kiem_dem_kiem.py', [], 0))
 bo_kiem.append(('Không lộ khóa trong kho mã', B, r'trung_tam\kiem\lo_khoa_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khách mẫu, lọc danh sách, gợi ý theo ngành', B, r'trung_tam\kiem\khach_mau_kiem.py', [], 0))
@@ -141,11 +143,13 @@ for x in ('CRM_DU_AN', 'KIEM_DU_AN'): os.environ.pop(x, None)
 assert 'KIEM_DU_AN' in open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read(), 'kiem_tra.py đổi cách chọn dự án'
 PYC = os.path.join(BC, '.pyc-' + PY_MAY_CHU); os.environ.update(CK.dich_san(PYC, L, os.path.join(B, 'trung_tam'), os.path.join(B, 'du_an')))
 f_gio = os.path.join(BC, 'thoi-gian-kiem.json'); gio = json.load(open(f_gio, encoding='utf-8')) if os.path.isfile(f_gio) else {}  # giây của lần trước, chỉ để xếp bộ lâu chạy trước
+CHO_NEN = {'ct_sua_kiem.py', 'pl_luong_kiem.py', 'kiem_he_thong.py'}  # bài có vòng chờ máy chủ dựng số ở nền: máy đang nặng là hết giờ chờ, nên chạy riêng ở cuối
+assert CHO_NEN <= {os.path.basename(x[2]) for x in bo_kiem}, 'bài trong CHO_NEN đã đổi tên'
 def bo(n, cwd, f, a, ms):
     lenh = [sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a]
     can = {'HP_GIAI_MA': r'sao-luu\giai-ma.ps1', 'HP_CANH_MA': 'canh', 'HP_KHACH_MA': 'khach'}; chu = open(lenh[4], encoding='utf-8').read()  # đường dẫn bài kiểm cần, lấy ở bản chính vì thư mục tạm đã dọn
     ps = f"cd '{cwd}'; $env:PYTHONUTF8='1'; " + ''.join(f"$env:{k}='{os.path.join(BC, v)}'; " for k, v in can.items() if k in chu) + f"$env:KIEM_DU_AN='{M if ms else ''}'; $env:CRM_DU_AN=$env:KIEM_DU_AN; & '{sys.executable}' -X utf8 -B '{f}' "
-    return CK.Bo(n, lenh, cwd, dict(CRM_DU_AN=M, KIEM_DU_AN=M) if ms else {}, 1 if n.startswith('Sao lưu') else gio.get(n, 160 if n.startswith('lõi') else 60), mot_minh=n == 'Chịu dồn', chay_lai=ps + ' '.join(a))  # Chịu dồn đo tốc độ, phải chạy một mình
+    return CK.Bo(n, lenh, cwd, dict(CRM_DU_AN=M, KIEM_DU_AN=M) if ms else {}, 1 if n.startswith('Sao lưu') else gio.get(n, 160 if n.startswith('lõi') else 60), mot_minh=n == 'Chịu dồn' or os.path.basename(f) in CHO_NEN, nang=2 if n.startswith('lõi') else 1, chay_lai=ps + ' '.join(a))  # Chịu dồn đo tốc độ, phải chạy một mình. Phần lõi nặng CPU: tính hai chỗ, không thì máy 4 nhân mở cả bốn phần một lúc và quá giờ
 them = [CK.Bo(**{k: ([y.replace('{B}', B).replace('{PY}', sys.executable) for y in v] if k == 'lenh' else v.replace('{B}', B) if isinstance(v, str) else v) for k, v in x.items()}) for x in (json.load(open(os.environ['CHOT_THEM'], encoding='utf-8')) if os.environ.get('CHOT_THEM') else [])]
 ds = [bo(*x) for x in bo_kiem] + them; ten_ = [x.ten for x in ds]; assert len(ten_) == len(set(ten_)), 'hai bộ kiểm trùng tên'
 so = ph_so.So(os.environ['CHOT_SO']) if os.environ.get('CHOT_SO') else None

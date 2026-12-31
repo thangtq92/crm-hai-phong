@@ -19,6 +19,8 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 
 **Đọc việc từ CRM.** Phiên cloud chạy `python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-<số> ... --anh <thư mục>`, thêm `--tk qt|lc|th` khi biết mình là ai. Không gọi tay bằng curl: CRM coi là máy quét và không nói được lý do. Lệnh báo không cho đọc thì chép nguyên các bước nó in ra cho chủ dự án, không đoán nội dung việc.
 
+**Phiếu từ thẻ Điều phối trong CRM.** `python3 -X utf8 -B ban-cat/doc_yeu_cau.py --cua <mã>` in việc mới giao cho mình, việc người khác chuyển sang và thứ tự lên bản. Việc mới thì mở nhánh `viec/<mã>-yc-<số>-<tên>` để màn nhận ra. Việc chuyển sang thì làm tiếp đúng nhánh ghi trong phiếu; đó là lời giao tiếp việc, nên được đẩy vào nhánh của tài khoản kia. Chưa gắn khóa đọc thì vẫn theo phiếu `GIAO VIỆC` trong nhánh như bên dưới.
+
 **Một việc đi qua năm bước**
 1. **Xem.** `python3 -X utf8 -B ban-cat/ai_lam.py` cho biết ai đang làm gì. Thêm tên tệp để hỏi riêng các tệp sắp sửa.
 2. **Nhận.** Cắt nhánh từ `main` mới nhất (cloud: `git fetch origin main`, rồi `git switch -c viec/lc-<tên> origin/main`). Ghi dòng `dang` vào Sổ yêu cầu, commit với `[skip ci]` trong lời ghi, đẩy lên ngay. Từ lúc này bên kia thấy việc đã có người nhận. Hai bên cùng nhận một việc thì nhánh đẩy lên trước được làm.
@@ -35,14 +37,29 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 
 **Để không trùng số, không làm kẹt nhau** (bổ sung ngày 30/12/2026)
 - **Số bản thuộc nhánh đẩy lên trước.** Trước khi lấy số, xem số đang có trên `main` và trên các nhánh chưa gộp, rồi lấy số kế tiếp: `for b in $(git branch -r --no-merged origin/main); do echo "$b $(git show $b:BAN-TIEP.md | head -1 | cut -c1-60)"; done`.
+- **Lên bản không phụ thuộc máy cá nhân** (chủ dự án yêu cầu ngày 31/12/2026). Đường chính là GitHub: vào `main`, kiểm đạt, máy chủ tự nhận, chủ dự án bấm Duyệt trong CRM. Tính năng cần khai thêm trong `du_an.json`, `kich_ban.json` thì gộp mã trước, KHÔNG đổi hai tệp đó trong cùng bản; phần khai để ở `ban-cat/cau-hinh-*.py` và làm thành bước riêng, bài kiểm chạy trên bản sao đã khai (mẫu: `du_an/vinalift/kiem/kiem_kinh_doanh.py`). Hai dòng dưới chỉ dùng khi không tách được.
+- **Thử nâng từ bản đang chạy trước khi gộp** (chủ dự án nhắc ngày 31/12/2026, sau khi 7.9 làm Vinalift dừng). GitHub đạt chưa đủ khi bản đụng `du_an/`, `du_lieu.py`, hàm `nang_cap` hay khai báo dự án: mở cả hệ thống bằng mã đang chạy ở trang chính, rồi mở lại đúng dữ liệu đó bằng mã mới và giữ `du_an.json` cũ như `len.sh`. Mọi dự án sống mới được gộp. Lên xong thì xem màn Dự án, không dự án nào báo Gặp lỗi mới được báo là xong.
 - **Bản đổi `du_an.json` hoặc `kich_ban.json` thì gộp sau cùng.** Máy chủ chỉ xét bản mới nhất đã kiểm đạt trên `main` và không tự lên bản có đổi hai tệp này, nên gộp sớm là mọi bản trước đó kẹt theo. Chỉ gộp khi đủ ba điều: bản đang có trên `main` đã lên Golive, chủ dự án đồng ý, có người sẵn sàng chạy `len.cmd --cau-hinh` ngay sau đó.
+- **Bản phải lên bằng `len.cmd` thì làm đúng thứ tự, không nhảy bước** (chủ dự án dặn ngày 30/12/2026, sau khi 7.3 kẹt nhiều giờ): (1) đọc `LỊCH CHUNG` của `qt` và Sổ yêu cầu, ghi mình nhận việc; (2) có câu đồng ý do chính chủ dự án gõ; (3) chạy `.\len.cmd <ten-viec> --thu` trọn bộ trên máy Windows khi nhánh CHƯA gộp, sửa hết chỗ hỏng; (4) GitHub đạt; (5) gộp `main`; (6) lên thật ngay. Gộp trước rồi mới thử trên Windows là mọi bản khác phải đứng chờ.
+- **Trước lượt kiểm dài trên Windows:** cắm sạc, tắt hẹn giờ ngủ, không gập máy. Chốt mã rồi mới kiểm, vì đổi mã là kiểm lại từ đầu. Bộ hỏng thì tìm ra lý do trước khi chạy lại, không chạy lại cho tới khi đạt. Bộ nặng khai `nang`, bộ có vòng chờ ở nền thêm vào `CHO_NEN` trong `ban-cat/chot.py`.
 - **Nhánh phải chờ thì cứ để trên GitHub**, ghi `cho_ban` và lý do trong Sổ yêu cầu của mình. Bản khác vào `main` trước thì nhánh chờ ghép lại và đổi số.
+
+### Lên kế hoạch một chuyến
+Chủ dự án yêu cầu ngày 30/12/2026: làm tuần tự, có kế hoạch, không để kẹt lâu trên Git. Số đo ngày đó: một lượt GitHub kiểm khoảng 10 phút, một lượt hỏng là mất thêm một vòng, ba bản lên riêng là ba vòng.
+1. **Kế hoạch trước khi viết mã.** Phiên `qt` nêu: chuyến gồm việc nào, ai làm, tệp nào, việc nào chạy song song được, giờ dự kiến từng chặng. Việc chung tệp thì làm lần lượt.
+2. **Chạy song song phần viết.** Mỗi tài khoản một nhánh, chốt đường gọi và dạng trả về trong phiếu trước. Việc rà bảo mật giao cho agent chạy cùng lúc với bài kiểm, không nối đuôi.
+3. **Kiểm đủ ở phiên rồi mới đẩy.** `kiem_truoc.py` phải báo ĐẨY ĐƯỢC. Đẩy để dò lỗi là mất một vòng. GitHub bắt được lỗi mà lệnh này bỏ sót thì thêm phép đó vào `HAY_HONG_TT` hoặc `nhanh()` ngay trong chuyến.
+4. **Gom chuyến.** Các nhánh đã đạt kiểm thì phiên tới lượt ghép hết vào một nhánh, viết một `BAN-TIEP.md`, kiểm một lần, gộp một lần. Nhánh đã gom thì chủ nhánh không gộp riêng nữa.
+5. **Việc phải hỏi chủ dự án thì hỏi từ đầu chuyến**, không đợi tới lúc lên bản. Việc chờ trả lời thì tách ra, không giữ cả chuyến.
+6. **Đẩy xong phải thấy lượt kiểm chạy.** Sau khoảng 30 giây, hỏi `gh api "repos/<kho>/actions/runs?head_sha=$(git rev-parse HEAD)" -q '.workflow_runs[].status'`. Không ra gì là GitHub bỏ sót lần đẩy: đẩy commit kế tiếp có thật, đừng ngồi chờ. Ngày 30/12/2026 mất 8 phút vì chờ một lượt kiểm không có.
+7. **Một lịch, một bên giữ lượt** (th đề nghị ngày 30/12/2026). Thứ tự lên bản chỉ ghi ở `viec/qt-dieu-phoi`, nhánh khác không ghi lịch riêng. Bên giữ lượt mới lấy số bản và viết `BAN-TIEP.md`; nhánh chờ thì kiểm sẵn, tới lượt mới ghép.
+8. **GitHub đang kiểm thì làm việc kế tiếp ở nhánh khác.** Không sửa thêm nhánh đang kiểm, vì đẩy mới là kiểm lại từ đầu.
 
 ### Chia luồng cho nhịp nhàng
 Chủ dự án yêu cầu ngày 29/12/2026. Phiên `qt` điều phối: xếp thứ tự lên bản, chỉ ra chỗ trùng. Điều phối không thay lời duyệt của chủ dự án.
 - **Nhận việc là phải có commit.** Nhánh đẩy lên mà chưa có commit nào thì `ai_lam.py` không hiện, bên kia không biết. Ngày 29/12/2026 hai bên cùng làm phần kiểm nhanh vì lỗi này.
 - **Chia theo vùng mã, không chia theo bước.** Mỗi luồng giữ trọn một vùng, từ máy chủ tới màn, ví dụ một luồng Trung tâm, một luồng bán hàng ở lõi. Hai luồng cùng vùng thì làm lần lượt.
-  Vùng đang giữ từ 29/12/2026: `qt` điều phối, phần kiểm, đưa lên; `lc` Trung tâm, Phòng Lập Trình, đội agent; `th` bán hàng và dự án dịch vụ (`loi/`, `du_an/`). Việc của chủ dự án giao thẳng thì đi trước vùng, miễn là không trùng tệp.
+  Vùng đang giữ từ 29/12/2026: `qt` điều phối, phần kiểm, đưa lên; `lc` Trung tâm, Phòng phát triển hệ thống, đội agent; `th` bán hàng và dự án dịch vụ (`loi/`, `du_an/`). Việc của chủ dự án giao thẳng thì đi trước vùng, miễn là không trùng tệp.
 - **Mỗi tài khoản tối đa hai nhánh đang mở.** Xong nhánh cũ rồi mới mở nhánh mới.
 - **Tệp ai cũng đụng** (`BAN-TIEP.md`, `huong-dan/da-soat.json`, `trung_tam/DOC.md`) chỉ sửa ở bước cuối, sau khi đã lấy `main` mới nhất.
 - **Một chuyến một lúc.** Nhánh tới lượt lên thì nhánh kia cứ làm tiếp nhưng chưa ghép `main`, để khỏi phải ghép và kiểm nhiều lần. Bản nhỏ thì gom hai, ba việc vào một chuyến.

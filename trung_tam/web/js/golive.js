@@ -3,7 +3,7 @@
 const GL_NHOM = [['moi', 'Cập nhật', 'them', 'tot'], ['sua', 'Đã sửa lỗi', 'xong', 'xanh'], ['ton', 'Lỗi chưa sửa', 'canh', 'hong'], ['nguy', 'Cần lưu ý', 'chuong', 'cho']];
 const skThe = dang => html`<div class="tab sk-the" role="group" aria-label="Phần xem">${[['', 'Tình trạng'], ['golive', 'Lịch sử Golive'], ...(App.me?.vai === 'chu' ? [['on-dinh', 'Báo cáo ổn định']] : [])].map(([k, t]) => html`<button type="button" data-the-sk="${k}" aria-pressed="${k === dang}">${t}</button>`)}</div>`;
 const skDoiThe = el => on(el, 'click', '[data-the-sk]', b => App.diToi('suc-khoe', b.dataset.theSk ? { the: b.dataset.theSk } : {}));
-/* Vài hàm dùng chung (moNgay, ctMoTep, ctGiaoXong) nằm ở gói Phòng Lập Trình: chỉ tải khi bấm tới */
+/* Vài hàm dùng chung (moNgay, ctMoTep, ctGiaoXong) nằm ở gói Phòng phát triển hệ thống: chỉ tải khi bấm tới */
 const skTaiPhong = async () => { const s = App.pages['cau-truc']?._sau; if (s) await taiJs(s); };
 const veGolive = async (el, q) => {
   const { ds } = await api.get('/tt/api/golive'), nay = ds[0];

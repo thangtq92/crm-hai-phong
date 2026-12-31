@@ -45,9 +45,11 @@ END;
 
 def nang_cap(db):
     """Một lần duy nhất: thêm hai vai trò kinh doanh vào dự án đã chạy từ trước. Không gán cho ai, không đụng vai trò đang dùng."""
+    from crm.quyen import CO_SAN
+    if not {'kinh_doanh', 'truong_kd'} <= set(CO_SAN):  # màn Kinh doanh chưa khai trong du_an.json: chưa làm gì, cũng chưa đánh dấu, để lúc khai xong thì thêm
+        return
     if not db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_vl_vai_kinh_doanh','1')").rowcount:
         return
-    from crm.quyen import CO_SAN
     for k in ('kinh_doanh', 'truong_kd'):
         t, m, q = CO_SAN[k]
         db.execute('INSERT OR IGNORE INTO vai_tro(id,ten,mo_ta,quyen,thu_tu) VALUES(?,?,?,?,(SELECT COALESCE(MAX(thu_tu),0)+1 FROM vai_tro))', (k, t, m, json.dumps(q)))

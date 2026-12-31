@@ -1,0 +1,40 @@
+[
+ {
+  "phien": "Cloud 30/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-30T19:03",
+  "id": "lc-3012-phieu-chat-vinalift",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "ma": "viec/lc-chat-vinalift",
+  "duyet": [
+   "YC-123"
+  ],
+  "hoi": "Phiếu qt giao lc: sửa tận gốc lỗi TypeError ở màn Chat nội bộ của Vinalift, đã gặp 2 lần.",
+  "ket_qua": "Mở lại một phòng từ đường dẫn tới tin nhắn khi khung giữa đang báo không mở được: nay mở lại đủ, không hỏng màn. Bấm icon, thẻ việc, phiếu trên tin cũ đúng lúc máy chủ vừa khởi động lại: nay bỏ qua, không hỏng màn. Chủ đề của nhóm thuộc dự án khác không còn hiện trong dự án đang mở. Phép kiểm mới trao_doi_mo_kiem.py: mã cũ hỏng 7 trên 10, mã mới đạt 10 trên 10. Mở bằng trình duyệt ở Vinalift, một dự án bán hàng và Trung tâm đều không lỗi.",
+  "loai_vd": "cho",
+  "van_de": "Dựng lại được hai lỗi TypeError ở đúng màn Chat nội bộ trong Vinalift, bản cũ 0b35b4e9 cũng có hai chỗ này. Chưa xem được dòng lỗi gốc trong Sổ lỗi (máy cloud bị từ chối), nên chưa khẳng định được hai lần người dùng gặp là đúng hai chỗ này.",
+  "giai_phap": "Sửa ở chỗ mở phòng và ba nút trên tin trong trao-doi-man.js. Sau khi lên, xem Sổ lỗi vài ngày; còn dòng mới thì đối chiếu dòng lỗi đó.",
+  "tien_trinh": [
+   {
+    "ten": "qt giao việc",
+    "luc": "2026-12-30T19:03"
+   },
+   {
+    "ten": "lc nhận",
+    "luc": "2026-12-30T19:05"
+   },
+   {
+    "ten": "Sửa xong, kiểm đạt",
+    "luc": "2026-12-30T19:16"
+   },
+   {
+    "ten": "Gộp",
+    "luc": ""
+   }
+  ]
+ }
+]

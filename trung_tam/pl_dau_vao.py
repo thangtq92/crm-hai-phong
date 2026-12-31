@@ -1,4 +1,4 @@
-"""Đầu vào của Phòng Lập Trình (màn #phong-lap-trinh?the=dau-vao): mọi việc chưa xong từ Sổ yêu cầu, Lộ trình và Cấu trúc mã trên một danh sách, kèm đội đề xuất.
+"""Đầu vào của Phòng phát triển hệ thống (màn #phong-lap-trinh?the=dau-vao): mọi việc chưa xong từ Sổ yêu cầu, Lộ trình và Cấu trúc mã trên một danh sách, kèm đội đề xuất.
 Không có bảng riêng: việc lấy từ lo_trinh._mo, ngăn và người đang giữ xếp ở pl_luong, đợt tái cấu trúc lấy từ ct_ke_hoach, phạm vi mã lấy từ bản đọc mã của cau_truc.
 Màn hỏi `/nhip` vài giây một lần, chỉ nhận về dấu; dấu đổi mới lấy lại danh sách.
 Đội đề xuất đoán theo chữ trong câu và theo số tệp của chức năng được nhắc tên. Đó là gợi ý cho trưởng dự án, không phải lời duyệt."""

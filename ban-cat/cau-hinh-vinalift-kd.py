@@ -1,11 +1,12 @@
-"""Khai màn Kinh doanh, bốn quyền và hai vai trò mới cho Vinalift trong du_an.json trên máy chủ. Chạy lại nhiều lần vẫn đúng. Tham số: thư mục du_an/vinalift.
+"""Khai màn Kinh doanh, bốn quyền và hai vai trò mới cho Vinalift trong du_an.json trên máy chủ. Chạy lại nhiều lần vẫn đúng. Tham số: một thư mục dự án bất kỳ trong du_an.
+len.sh luôn truyền du_an/msmile, nên ở đây lấy thư mục vinalift nằm cạnh thư mục được truyền vào.
 Chỉ thêm vào: quyen, vai_tro, api, js, js_sau, css. Mục khác, kể cả phần quản trị đã sửa, giữ nguyên. Không gán vai trò mới cho ai.
 Chạy CÙNG LÚC với gói mã (len.sh tự chạy khi máy chủ đang dừng, sau khi chép mã). Không chạy trước gói mã: mã cũ chưa có api_kinh_doanh.py."""
 import json
 import os
 import sys
 
-p = os.path.join(sys.argv[1], 'du_an.json')
+p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'vinalift', 'du_an.json')
 with open(p, encoding='utf-8-sig') as f:
     d = json.load(f)
 truoc = json.dumps(d, ensure_ascii=False)

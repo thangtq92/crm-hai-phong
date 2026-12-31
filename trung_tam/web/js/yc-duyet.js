@@ -27,7 +27,7 @@ const ycDuyet = async (el, q) => {
   const di = them => App.diToi('so-yeu-cau', Object.fromEntries(Object.entries({ tab: 'duyet', ngan: tt, ...them }).filter(([, v]) => v)));
   /* chon: mã việc -> số lần người gửi đã sửa lúc đánh dấu. muc: các mục đang thấy hoặc đang đánh dấu, theo mã việc */
   const chon = new Map(), muc = {};
-  ve(el, html`${plThe('so-yeu-cau')}<div class="dau"><h1>Sổ yêu cầu</h1>${ycTab('duyet', d.dem.moi)}<button type="button" class="nut" data-gom>${icon('yc_lai')}<span>Tổng hợp yêu cầu</span></button><button type="button" class="nut chinh" data-moi>${icon('them')}<span>Thêm yêu cầu</span></button></div>
+  ve(el, html`${plThe('so-yeu-cau', 'duyet')}<div class="dau"><h1>Sổ yêu cầu</h1>${ycTab('duyet', d.dem.moi)}<button type="button" class="nut" data-gom>${icon('yc_lai')}<span>Tổng hợp yêu cầu</span></button><button type="button" class="nut chinh" data-moi>${icon('them')}<span>Thêm yêu cầu</span></button></div>
     <p class="mo yc-gom"><span class="pld-luc so" data-luc></span>. <span data-o-gom></span></p><div data-o-ngan></div>
     ${q.ma ? html`<p class="nhac">${icon('chep')}<span>Đang xem riêng ${q.ma}.</span><button type="button" class="nut" data-bo-ma>Xem cả ngăn</button></p>` : ''}<div data-o-goi></div><div data-o-ds></div><div class="ycd-giao"></div><div class="ycd-khoa"></div>`);
   const [oLuc, oGom, oNgan, oGoi, oDs] = ['luc', 'o-gom', 'o-ngan', 'o-goi', 'o-ds'].map(k => $(`[data-${k}]`, el));

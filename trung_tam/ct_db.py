@@ -1,4 +1,4 @@
-"""Cơ sở dữ liệu nhìn cùng mã nguồn: bảng nào chính, bảng nào nhớ đệm, bảng nào chưa thấy nơi đọc, nặng bao nhiêu ở từng dự án (Cấu trúc mã, thẻ Phòng Lập Trình).
+"""Cơ sở dữ liệu nhìn cùng mã nguồn: bảng nào chính, bảng nào nhớ đệm, bảng nào chưa thấy nơi đọc, nặng bao nhiêu ở từng dự án (Cấu trúc mã, thẻ Phòng phát triển hệ thống).
 
 Đo kích thước phải đọc hết tệp dữ liệu nên chạy nền, mỗi ngày một lần cùng lượt kiểm dữ liệu, hoặc khi bấm Đo lại. Chỉ đếm dòng và cộng dung lượng, không đọc nội dung dòng nào."""
 import collections

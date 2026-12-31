@@ -27,6 +27,8 @@ MA_NGUON = re.compile(rb'^(?:import |from \w+ import|def |class )|\[core\]|SQLit
 def bang_nuoc(goc, tam):
     """Tệp bảng nước bịa, làm bằng đúng công cụ thật. Bản mã cũ chưa có công cụ này thì trả ''."""
     cc = os.path.join(goc, 'ban-cat', 'dai-viet-nam.py')
+    if not os.path.isfile(cc) and os.path.isfile(os.path.join(goc, 'trung_tam', 'dai_nuoc.py')):  # gói sắp lên không mang ban-cat: lấy công cụ cạnh chính bộ thử này
+        cc = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dai-viet-nam.py')
     if not os.path.isfile(cc):
         return ''
     vao, ra = os.path.join(tam, 'bia.txt'), os.path.join(tam, 'dai.dat')
@@ -157,7 +159,7 @@ def ke_do(B, chu, nv, ho):
     r = [ma(d, VN) for d in ('/.env', '/wp-login.php', '/.git/config', '/x.php', '/y.php')] + [ma('/', VN)]
     ok('D3', 'kẻ phá đứng chung địa chỉ với văn phòng không làm cả văn phòng bị khóa', r[-1] == 200, r)
     if not B.CO_BANG:
-        return
+        return ok('D4', 'có bảng nước để thử', False, 'thiếu bảng nước nên chưa thử được phần đem phiên ra nước ngoài')
     k = B.Nguoi(ho.ten, ho.mk)
     _muc(chu, 2)
     ok('D4', 'lấy trộm phiên đem ra nước ngoài: bị chặn và phiên đó bị bỏ luôn', [ma('/an-cung/api/me', CN, k.tk), k.g('/an-cung/api/me')[0]] == [403, 401])

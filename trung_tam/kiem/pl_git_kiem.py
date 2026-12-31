@@ -31,7 +31,7 @@ NHANH = {
     'viec/lc-qua-cu': (2, 60 * 24 * 9, None, None),
     'viec/khac-ten': (2, 5, None, None),
 }
-SHA, hoi, hong = {t: f'{i:040x}' for i, t in enumerate(['main', *NHANH], 1)}, [], []
+SHA, hoi, hong, so_hong = {t: f'{i:040x}' for i, t in enumerate(['main', *NHANH], 1)}, [], [], []
 
 
 def tai(u):
@@ -47,7 +47,9 @@ def tai(u):
         t = u.split('...')[1]
         n, p, s, _ = NHANH[t]
         cm = {'commit': {'committer': {'date': gio(p)}}}
-        return json.dumps({'ahead_by': n, 'commits': [cm] * n, 'merge_base_commit': cm, 'files': [{'filename': f'trung_tam/nhat_ky_yeu_cau/2026-12-30-{t[5:]}.json'}] if s else []}).encode()
+        return json.dumps({'ahead_by': n, 'commits': [cm] * n, 'merge_base_commit': cm, 'files': [{'filename': f'trung_tam/nhat_ky_yeu_cau/2026-12-30-{t[5:]}.json'}] if s is not None or t in so_hong else []}).encode()
+    if any(u.endswith(f'-{t[5:]}.json') for t in so_hong):
+        raise tai_ngoai.Hong('404')
     return json.dumps(next(v[2] for t, v in NHANH.items() if u.endswith(f'-{t[5:]}.json'))).encode()
 
 
@@ -76,7 +78,7 @@ with May(0) as m:
     kt('nói rõ vì sao chờ', ['chưa thấy phần làm' in r['lc-moi-giao']['ghi'], 'chờ gộp' in r['qt-cho-gop']['ghi'], 'Chưa có phần mới từ' in r['qt-bo-do']['ghi'], r['lc-vuong']['ghi']] == [True] * 3 + ['Chưa có khóa'], r)
     kt('tên việc lấy từ Sổ yêu cầu, chưa ghi sổ thì lấy tên nhánh', (r['th-dang-lam']['ten'], r['qt-bo-do']['ten']) == ('Thêm nút tải ở bảng đơn', 'bo do'), r)
     x = man()
-    kt('Phòng Lập Trình có tin mới, việc về đúng agent', not x['cu'] and 'Thêm nút tải ở bảng đơn' in vai('lap-trinh-man') and 'Sửa kho hàng' in vai('kiem-thu') and 'Làm trang giới thiệu' in vai('truong'), x['vai'])
+    kt('Phòng phát triển hệ thống có tin mới, việc về đúng agent', not x['cu'] and 'Thêm nút tải ở bảng đơn' in vai('lap-trinh-man') and 'Sửa kho hàng' in vai('kiem-thu') and 'Làm trang giới thiệu' in vai('truong'), x['vai'])
     kt('chỗ kẹt nêu việc kiểm hỏng', any('Sửa chuông' in n['chu'] for n in x['nghen']), x['nghen'])
 
     # Phiên tự báo thì để phiên đó nói; phiên đã im thì kho mã nói thay
@@ -98,6 +100,14 @@ with May(0) as m:
     r = luong()
     kt('bên kia bắt đầu làm thì đổi sang đang làm', r['lc-moi-giao']['buoc'] == 'viet', r)
     kt('nhánh đã xóa thì việc biến mất, kể cả khi tài khoản đó hết việc', not any(k.startswith('qt-') for k in r), r)
+
+    # Sổ của một nhánh hỏng thì chỉ nhánh đó thiếu tên, các nhánh khác vẫn có tin
+    for i, xau in enumerate((None, 5, {'a': 1}, [5, {'hoi': '\ud800', 'tt': 'dang'}])):
+        NHANH['viec/th-so-hong'], SHA['viec/th-so-hong'] = (1, 3, xau, None), f'{900 + i:040x}'
+        so_hong[:] = ['viec/th-so-hong'] if xau is None else []
+        kt(f'sổ hỏng kiểu {i + 1}: lượt đọc vẫn xong, nhánh khác không mất', G.mot_lan() and not G.da_biet()['loi'] and 'th-dang-lam' in luong(), G.da_biet()['loi'])
+    del NHANH['viec/th-so-hong'], SHA['viec/th-so-hong']
+    G.mot_lan()
 
     # GitHub hỏng
     truoc, bao = set(luong()), man()['bao_luc']

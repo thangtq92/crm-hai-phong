@@ -1,5 +1,5 @@
 'use strict';
-/* Phòng Lập Trình 5D, phần 2: kịch bản mô phỏng. Một yêu cầu mẫu đi hết năm bước, hai cổng duyệt và một vòng trả lại.
+/* Phòng phát triển hệ thống 5D, phần 2: kịch bản mô phỏng. Một yêu cầu mẫu đi hết năm bước, hai cổng duyệt và một vòng trả lại.
    Đây là việc mẫu để thấy cách đội phối hợp, không phải số thật; màn luôn ghi rõ "Mô phỏng".
    s: số giây, b: bước đang chạy (0 là chưa vào hoặc đã xong), c: cổng đang chờ, lam: {agent: [phòng đang ở, việc]}, loi: agent đang gặp lỗi. */
 (() => {
