@@ -236,6 +236,8 @@ def khoa_hong_va_xoa(t, gia, khoa_dang):
     khoa_cu = khoa_dang()
     xau = [ql.post(G + '/khoa', khoa=k) for k in (12345678901234567890, ['a' * 20], {'khoa_moi': 'a' * 20}, True, None)]
     ok('khóa sai kiểu: từ chối, không đè khóa đang chạy', khoa_cu and tu_choi(xau) and khoa_dang() == khoa_cu, [r[0] for r in xau])
+    ok('khóa đúng kiểu mà POS Cake không nhận: báo rõ, khóa đang chạy còn nguyên', ql.post(G + '/khoa', khoa=KHOA_2)[0] == 400 and khoa_dang() == khoa_cu)
+    gia.tra = lambda p, q: giu(p, {**q, 'api_key': KHOA} if q.get('api_key') == KHOA_2 else q)  # từ đây POS Cake nhận cả khóa thứ hai: khóa mới được hỏi thử trước khi lưu
     ok('lưu khóa khác: hết báo dừng, vẫn đang bật, màn chỉ thấy 4 ký tự cuối', ql.post(G + '/khoa', khoa=KHOA_2)[0] == 200 and khoa_dang() == KHOA_2 and (lambda d: (d['dung'], d['bat'], d['khoa']))(ql.get(G)[1]) == ('', True, 'QQQQ'), ql.get(G)[1]['dung'])
     so = anh(t)
     ok('xóa khóa: tắt kết nối, đơn và phần đã khớp còn nguyên', ql.post(G + '/xoa_khoa') == (200, {'ok': True}) and khoa_dang() == '' and (lambda d: (d['bat'], d['khoa'], d['shop']))(ql.get(G)[1]) == (False, '', '77') and anh(t) == so)

@@ -69,12 +69,12 @@
   }
   async function xoaKhoa(b, e) {
     e?.preventDefault?.();
-    if (await App.hoi('Xóa khóa POS Cake?', { nut: 'Xóa khóa', nguy: true, giaiThich: 'Kết nối cũng tắt theo. Đơn đã lấy về vẫn còn. Muốn khóa hết hiệu lực hẳn, hãy xóa cả ở POS Cake.' }) && await App.lam(b, () => api.post(G + '/xoa_khoa'), 'Đã xóa khóa')) await moiHet();
+    if (await App.hoiMk('Xóa khóa POS Cake?', { nut: 'Xóa khóa', nguy: true, giaiThich: 'Kết nối cũng tắt theo. Đơn đã lấy về vẫn còn. Muốn khóa hết hiệu lực hẳn, hãy xóa cả ở POS Cake.' }, mat_khau => api.post(G + '/xoa_khoa', { mat_khau }))) { App.toast('Đã xóa khóa'); await moiHet(); }
   }
   const oKhoa = () => o('Khóa API', html`<input type="text" name="khoa" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" placeholder="Dán khóa vào đây">`);
   function doiKhoa(b, e) {
     e?.preventDefault?.();
-    App.modal({ tieuDe: 'Đổi khóa POS Cake', rong: 'nho', nut: 'Lưu khóa', than: html`<div class="luoi mot">${oKhoa()}</div>`, luu: async f => { await api.post(G + '/khoa', f); App.toast('Đã lưu khóa'); App.lamMoi(); } });
+    App.modal({ tieuDe: 'Đổi khóa POS Cake', rong: 'nho', nut: 'Lưu khóa', than: html`<div class="luoi mot">${oKhoa()}${App.oMk()}</div>`, luu: async f => { await api.post(G + '/khoa', f); App.toast('Đã lưu khóa'); App.lamMoi(); } });
   }
 
   /* ---------- Cài lần đầu, hoặc đang tắt ---------- */
@@ -88,7 +88,10 @@
       ve(el, html`${App.tinhTrangNoi({ mau: 'tat', ten: 'Chưa nối POS Cake', phu: 'Dán khóa một lần, đơn, sản phẩm và tồn kho tự về CRM', nut: App.luongPos() })}<div data-buoc></div><div class="ket-noi-cai hai"><section class="khoi"><div class="khoi-dau"><h2>Lấy khóa ở POS Cake</h2>${nutHD}</div>
         <ol class="ket-noi-buoc gon"><li>Mở POS Cake, vào Cấu hình › Nâng cao › Kết nối bên thứ ba › Webhook/API.</li><li>Tạo khóa mới, chọn <b>Chỉ đọc</b> và cho xem đơn hàng, khách hàng, sản phẩm, kho, khuyến mại, thống kê, nhân viên.</li>${choDay() ? html`<li>Muốn đẩy đơn từ CRM sang POS Cake thì cho khóa thêm <b>quyền ghi đơn hàng</b>, và giới hạn IP theo địa chỉ máy chạy CRM.</li>` : ''}<li>Chép khóa rồi ${choDay() ? 'tự ' : ''}dán vào ô Khóa API.</li></ol></section>
         <section class="khoi"><h2>Dán khóa vào CRM</h2><form class="ket-noi-hang" novalidate>${oKhoa()}<button class="nut chinh">Lưu khóa</button></form><p class="mo kn-giu">Đừng gửi khóa qua chat, Zalo, email. Ai có khóa là xem được đơn và khách.</p></section></div>`); veBuoc(el, 1);
-      $('form', el).addEventListener('submit', e => { e.preventDefault(); App.lam($('button', e.target), async () => { await api.post(G + '/khoa', App.form(e.target)); e.target.reset(); App.lamMoi(); }, 'Đã lưu khóa'); });
+      $('form', el).addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target, { khoa } = App.form(f); if (!khoa) { $('[name=khoa]', f).focus(); return App.toast('Dán khóa vào ô trước', 'loi'); }
+        if (await App.hoiMk('Lưu khóa POS Cake', { nut: 'Lưu khóa', giaiThich: 'CRM hỏi thử POS Cake trước, khóa dùng được mới lưu.' }, mat_khau => api.post(G + '/khoa', { khoa, mat_khau }))) { f.reset(); App.toast('Đã lưu khóa'); App.lamMoi(); }
+      });
       return;
     }
     ve(el, html`${App.tinhTrangNoi({ mau: 'tat', ten: 'Đang tắt, CRM không lấy đơn mới', phu: 'Đã có khóa. Kiểm tra, xem trước rồi bật' })}<div data-buoc></div><div class="ket-noi-cai"><section class="khoi"><div class="ket-noi-khoa">${icon('khoa')}<span>Đã lưu khóa, 4 ký tự cuối <b class="so">${d.khoa}</b></span>${App.laChu() ? html`<button type="button" class="nut be" data-doi-khoa>Đổi</button><button type="button" class="nut be" data-xoa-khoa>Xóa</button>` : ''}</div></section>

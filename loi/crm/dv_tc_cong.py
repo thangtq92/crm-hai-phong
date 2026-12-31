@@ -12,7 +12,7 @@ from urllib.parse import quote, urlsplit
 
 from . import core, dv_mkt as M, dv_tc as T, quyen
 from .core import Loi, chuoi, nhat_ky
-from .nguon import ai_chat, can_chu, lay_khoa, luu_khoa, nhip_api, pancake as pc
+from .nguon import ai_chat, can_mk, lay_khoa, luu_khoa, nhip_api, pancake as pc
 from .nguon.ai_chat import LoiAI
 
 TEN = {'claude': 'Claude', 'gpt': 'ChatGPT', 'gemini': 'Gemini', 'phien': 'Phiên Claude Code', 'chep': 'Chép sang AI khác'}
@@ -192,7 +192,7 @@ def luu(x, b):
         raise Loi(CHAN_MAU, 403)
     h, moi = cau_hinh(db, c), b.get('khoa')
     if moi is not None:
-        can_chu(x)
+        can_mk(x)
         moi = moi.strip() if isinstance(moi, str) else '?'
         if moi and not DANG[c][0].fullmatch(moi):
             raise Loi(f'Khóa {TEN[c]} bắt đầu bằng {DANG[c][1]}. Chép lại cả dòng khóa')

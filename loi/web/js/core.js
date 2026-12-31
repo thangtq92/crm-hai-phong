@@ -457,6 +457,17 @@ const App = {
       d.addEventListener('close', () => res(kq));
     });
   },
+  oMk: () => o('Mật khẩu của bạn', html`<input name="mat_khau" type="password" autocomplete="current-password" required>`, { bat: true }),
+  /* Đặt, bỏ khóa: gõ lại mật khẩu rồi mới làm. Sai mật khẩu hoặc khóa hỏng thì hộp còn mở để gõ lại. -> true nếu đã xong */
+  hoiMk(tieuDe, { nut, giaiThich = '', nguy = false }, lam) {
+    return new Promise(res => {
+      let xong = false;
+      const d = App.modal({ tieuDe, rong: 'nho', nut, than: html`<div class="luoi mot">${giaiThich ? html`<p class="mo">${giaiThich}</p>` : ''}${App.oMk()}</div>`,
+        luu: async f => { if (!f.mat_khau) throw new Error('Nhập mật khẩu để xác nhận'); await lam(f.mat_khau); xong = true; } });
+      if (nguy) $('footer .chinh', d).classList.add('nguy');
+      d.addEventListener('close', () => res(xong));
+    });
+  },
   /* Đọc form theo name. Nhiều ô kiểm cùng tên có data-ds -> mảng; một ô kiểm -> true/false; .tien -> số */
   form(f) {
     const o = {};

@@ -10,6 +10,9 @@ from .nen import Loi
 from .tai_khoan import kiem_mk
 
 DUONG, PHIEN = '/api/dv/tc/tu-xa', '/api/dv/tc/cong/phien'
+# Các đường đặt, bỏ khóa trong dự án: có gửi kèm mật khẩu thì Trung tâm kiểm và ký vào danh tính. Thêm đường mới mà quên ghi ở đây thì dự án chặn, không lọt
+DOI_KHOA = {PHIEN, '/api/dv/tc/cong', '/api/nguon/pancake/khoa', '/api/nguon/pancake/xoa_khoa', '/api/chat/cai/page', '/api/chat/cai/tai_khoan', '/api/chat/cai/page_doi', '/api/chat/cai/ai',
+            '/api/ads/pos_fb/khoa', '/api/ads/pos_fb/xoa_khoa'}
 THAN = 600_000  # byte
 _DANG = re.compile(r'Bearer hpa_[\w-]{43}', re.A)
 _chan = chan_don._m.ChongDon(Loi)
@@ -77,6 +80,8 @@ def doi_mk(h, u, than):
             raise ValueError
     except (ValueError, RecursionError):
         raise Loi('Dữ liệu gửi lên chưa đúng') from None
+    if 'mat_khau' not in b:  # sửa phần không phải khóa thì không hỏi, cũng không tính là một lần gõ sai
+        return than, False
     luu = nen.db().execute('SELECT mk FROM tai_khoan WHERE id=?', (u['id'],)).fetchone()[0]
     dung = kiem_mk(h.ip(), u['ten_dang_nhap'], b.pop('mat_khau', None), luu, u['id'], da_vao=True)
     return json.dumps(b).encode(), bool(dung)

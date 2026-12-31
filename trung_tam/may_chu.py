@@ -485,7 +485,7 @@ class H(BaseHTTPRequestHandler):
         if not m:
             return self.dang_tat(ma, la_trang)
         duong, mk = tho[len(ma) + 1:] + ('?' + q if q else ''), False
-        if method == 'POST' and sau == tc_tu_xa.PHIEN:
+        if method == 'POST' and sau in tc_tu_xa.DOI_KHOA:
             than, mk = tc_tu_xa.doi_mk(self, u, than)
         td = [('Host', '127.0.0.1')]
         for k in CHO_QUA:

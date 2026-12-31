@@ -18,7 +18,7 @@
   const tai = async () => { d = await Tc.get('/cong'); veMan(); };
   const lai = async () => { await Promise.all([tai(), Tc.nap()]); };
   const so = v => v === '' || v == null ? null : Number(String(v).replace(',', '.'));
-  const phien = viec => App.modal({ tieuDe: viec === 'tao' ? 'Tạo khóa cho phiên Claude Code' : 'Bỏ khóa phiên', rong: 'nho', nut: viec === 'tao' ? 'Tạo khóa' : 'Bỏ khóa', than: html`<div class="luoi mot"><p class="mo">${viec === 'tao' ? 'Tạo khóa mới thì khóa cũ hết dùng được ngay. Khóa chỉ hiện một lần.' : 'Phiên đang dùng khóa này sẽ không lấy việc được nữa.'}</p>${o('Mật khẩu của bạn', html`<input name="mat_khau" type="password" autocomplete="current-password">`, { bat: true })}</div>`,
+  const phien = viec => App.modal({ tieuDe: viec === 'tao' ? 'Tạo khóa cho phiên Claude Code' : 'Bỏ khóa phiên', rong: 'nho', nut: viec === 'tao' ? 'Tạo khóa' : 'Bỏ khóa', than: html`<div class="luoi mot"><p class="mo">${viec === 'tao' ? 'Tạo khóa mới thì khóa cũ hết dùng được ngay. Khóa chỉ hiện một lần.' : 'Phiên đang dùng khóa này sẽ không lấy việc được nữa.'}</p>${App.oMk()}</div>`,
     luu: async f => { if (!f.mat_khau) throw new Error('Nhập mật khẩu để xác nhận'); const r = await Tc.post('/cong/phien', { viec, mat_khau: f.mat_khau }); await lai(); if (viec === 'bo') return App.toast('Đã bỏ khóa'); setTimeout(() => App.modal({ tieuDe: 'Khóa phiên vừa tạo', rong: 'nho', than: html`<div class="luoi mot"><p class="nhac vang">${icon('canh')}<span>Chép ngay và cất vào chỗ giữ bí mật của phiên. Đóng hộp này là không xem lại được.</span></p><code class="tc-khoa">${r.khoa}</code>${r.han ? html`<small class="mo">Dùng tới ${fmt.ngay(r.han)}</small>` : ''}<button type="button" class="nut chinh" data-chep-khoa>${icon('chep')}Chép khóa</button></div>`, mo: x => on(x, 'click', '[data-chep-khoa]', () => App.chep(r.khoa, 'Đã chép khóa')) }), 350); } });
   Tc.TAB.cong = {
     ten: 'Cổng AI', khi: () => Tc.ql(),
@@ -29,11 +29,12 @@
         if ('tran' in f.dataset) return App.lam(nut, async () => { await Tc.post('/cong/tran', { ...('tran_usd' in v ? { tran_lan: so(v.tran_lan), tran_usd: so(v.tran_usd) } : {}), nguong: so(v.nguong) }); await lai(); }, 'Đã lưu trần');
         const b = { ma: f.dataset.cong }; if (v.khoa) b.khoa = v.khoa; if (v.model != null && v.model !== '') b.model = v.model; for (const k of ['gia_vao', 'gia_ra']) if (k in v) b[k] = so(v[k]);
         if (!b.khoa && !(d.cong.find(c => c.ma === b.ma).co_khoa)) { $('[name=khoa]', f).focus(); return App.toast('Dán khóa API trước', 'loi'); }
-        App.lam(nut, async () => { await Tc.post('/cong', b); if (f.khoa) f.khoa.value = ''; await lai(); }, b.khoa ? 'Đã lưu khóa. Chọn model rồi nhập giá' : 'Đã lưu');
+        if (b.khoa) return App.hoiMk('Lưu khóa API', { nut: 'Lưu khóa', giaiThich: 'CRM hỏi thử bên AI trước, khóa dùng được mới lưu.' }, mat_khau => Tc.post('/cong', { ...b, mat_khau })).then(async xong => { if (xong) { f.khoa.value = ''; App.toast('Đã lưu khóa. Chọn model rồi nhập giá'); await lai(); } });
+        App.lam(nut, async () => { await Tc.post('/cong', b); if (f.khoa) f.khoa.value = ''; await lai(); }, 'Đã lưu');
       });
       on(el, 'click', '[data-phien]', b => phien(b.dataset.phien)); on(el, 'click', '[data-tc-lai]', () => tai());
       on(el, 'click', '[data-lam-moi]', b => App.lam(b, async () => { await Tc.post('/cong', { ma: b.dataset.lamMoi, lam_moi: true }); await lai(); }, 'Đã lấy danh sách mới'));
-      on(el, 'click', '[data-bo-khoa]', async b => { if (await App.hoi('Bỏ khóa này?', { nut: 'Bỏ khóa', nguy: true, giaiThich: 'Lượt mới không dùng được cổng này cho tới khi dán khóa khác.' })) App.lam(b, async () => { await Tc.post('/cong', { ma: b.dataset.boKhoa, khoa: '' }); await lai(); }, 'Đã bỏ khóa'); });
+      on(el, 'click', '[data-bo-khoa]', async b => { if (await App.hoiMk('Bỏ khóa này?', { nut: 'Bỏ khóa', nguy: true, giaiThich: 'Lượt mới không dùng được cổng này cho tới khi dán khóa khác.' }, mat_khau => Tc.post('/cong', { ma: b.dataset.boKhoa, khoa: '', mat_khau }))) { App.toast('Đã bỏ khóa'); await lai(); } });
       await Tc.taiCham(noi, tai, Tc.cho('the', 4));
     },
   };

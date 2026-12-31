@@ -409,7 +409,7 @@
     on(than, 'change', '[data-bat]', i => gui(i, 'bat', { bat: i.checked }, i.checked ? 'Đang lấy tin nhắn, vài phút là đủ' : 'Đã tắt lấy tin nhắn'));
     on(than, 'change', '[data-cho-gui]', i => gui(i, 'gui', { bat: i.checked }, i.checked ? 'Đã cho trả lời từ CRM' : 'Đã tắt trả lời từ CRM'));
     on(than, 'change', '[data-pg]', i => gui(i, 'page_doi', { id: i.dataset.pg, bat: i.checked }, 'Đã lưu'));
-    on(than, 'click', '[data-go]', async b => { if (await App.hoi('Gỡ Page này?', { nut: 'Gỡ', nguy: true, giaiThich: 'CRM bỏ khóa và ngừng lấy tin mới. Tin đã lấy vẫn còn tới khi hết hạn giữ.' })) gui(b, 'page_doi', { id: b.dataset.go, bo: true }, 'Đã gỡ'); });
+    on(than, 'click', '[data-go]', async b => { if (await App.hoiMk('Gỡ Page này?', { nut: 'Gỡ', nguy: true, giaiThich: 'CRM bỏ khóa và ngừng lấy tin mới. Tin đã lấy vẫn còn tới khi hết hạn giữ.' }, mat_khau => api.post(G + '/cai/page_doi', { id: b.dataset.go, bo: true, mat_khau }, LAU(40000)))) { App.toast('Đã gỡ'); await lai(); } });
     on(than, 'click', '[data-lay-page]', b => App.lam(b, async () => {
       const khoa = v('[data-k-tk]'), r = await api.post(G + '/cai/tai_khoan', { khoa }, LAU(40000));
       tk = { khoa, ds: r.page, tim: '', chon: new Set(r.page.filter(p => p.so && !p.da).map(p => p.id)) }; ve(than, veCai());
@@ -421,17 +421,22 @@
       ve(than, veCai()); locPage(); $('.tnk-chon-ds', than).scrollTop = cu; $(`[data-tk-chon="${CSS.escape(id)}"]`, than)?.focus({ preventScroll: true });
     });
     on(than, 'click', '[data-tk-huy]', () => { tk = null; ve(than, veCai()); });
-    on(than, 'click', '[data-tk-noi]', b => App.lam(b, async () => {
-      const r = await api.post(G + '/cai/tai_khoan', { khoa: tk.khoa, chon: [...tk.chon] }, LAU(90000));
+    on(than, 'click', '[data-tk-noi]', async () => {
+      let r; if (!await App.hoiMk(`Nối ${tk.chon.size} Page`, { nut: 'Nối' }, async mat_khau => { r = await api.post(G + '/cai/tai_khoan', { khoa: tk.khoa, chon: [...tk.chon], mat_khau }, LAU(90000)); })) return;
       if (r.co.length) tk = null; await lai();
       const hong = r.hong.length ? `${r.hong.length} Page chưa nối được. ${r.hong[0].ten}: ${r.hong[0].vi}` : '';
       App.toast(r.co.length ? `Đã nối ${r.co.length} Page. ${hong || (c.bat ? 'Đang lấy tin nhắn' : 'Bật "Lấy tin nhắn về CRM" để bắt đầu')}` : hong, r.co.length ? 'ok' : 'loi', { lau: 9000 });
-    }));
+    });
     on(than, 'click', '[data-luu-page]', b => gui2(b));
-    const gui2 = b => App.lam(b, async () => { await api.post(G + '/cai/page', { id: v('[data-k-id]'), ten: v('[data-k-ten]'), khoa: v('[data-k-pg]') }, LAU(40000)); await lai(); }, 'Đã nối Page');
+    const gui2 = async () => {
+      const p = { id: v('[data-k-id]'), ten: v('[data-k-ten]'), khoa: v('[data-k-pg]') };
+      if (await App.hoiMk('Lưu khóa Page', { nut: 'Lưu khóa', giaiThich: 'CRM hỏi thử Pancake trước, khóa dùng được mới lưu.' }, mat_khau => api.post(G + '/cai/page', { ...p, mat_khau }, LAU(40000)))) { App.toast('Đã nối Page'); await lai(); }
+    };
     const aiThan = bat => ({ bat, model: v('[data-ai-model]'), tran_usd: v('[data-ai-usd]'), khoa: $('[data-ai-khoa]', than)?.value.trim() || undefined });
-    on(than, 'change', '[data-ai-bat]', i => gui(i, 'ai', aiThan(i.checked), i.checked ? 'Đã bật AI đọc tin' : 'Đã tắt AI'));
-    on(than, 'click', '[data-ai-luu]', b => gui(b, 'ai', { ...aiThan(c.ai.bat), cach: v('[data-ai-cach]') }, $('[data-ai-khoa]', than)?.value.trim() ? 'Khóa dùng được, đã lưu' : 'Đã lưu'));
+    /* Có dán khóa mới thì hỏi mật khẩu, chỉ sửa phần khác thì không */
+    const guiAi = async (nut, body, cau) => { if (!body.khoa) return gui(nut, 'ai', body, cau); const xong = await App.hoiMk('Lưu khóa Claude', { nut: 'Lưu khóa', giaiThich: 'CRM hỏi thử Claude trước, khóa dùng được mới lưu.' }, mat_khau => api.post(G + '/cai/ai', { ...body, mat_khau }, LAU(40000))); if (xong) { App.toast(cau); await lai(); } else if (nut.type === 'checkbox') nut.checked = c.ai.bat; };
+    on(than, 'change', '[data-ai-bat]', i => guiAi(i, aiThan(i.checked), i.checked ? 'Đã bật AI đọc tin' : 'Đã tắt AI'));
+    on(than, 'click', '[data-ai-luu]', b => guiAi(b, { ...aiThan(c.ai.bat), cach: v('[data-ai-cach]') }, $('[data-ai-khoa]', than)?.value.trim() ? 'Khóa dùng được, đã lưu' : 'Đã lưu'));
     on(than, 'change', '[data-nv]', s => gui(s, 'nv', { id: s.dataset.nv, uid: s.value }, 'Đã nối'));
   };
 })();

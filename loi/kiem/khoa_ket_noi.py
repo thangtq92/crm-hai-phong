@@ -87,7 +87,7 @@ def chi_chu(t, co):
     if 'pancake' in co:
         lenh += [('/api/nguon/pancake/khoa', {'khoa': 'z' * 20}), ('/api/nguon/pancake/xoa_khoa', {})]
     if 'claude' in co and 'gpt' not in co:
-        lenh += [(c + 'page', {'id': 'page-1', 'khoa': 'z' * 40}), (c + 'tai_khoan', {'khoa': 'z' * 40}), (c + 'page_doi', {'id': 'page-1', 'bo': True}),
+        lenh += [(c + 'page', {'id': 'page-1', 'khoa': 'z' * 40}), (c + 'tai_khoan', {'khoa': 'z' * 40, 'chon': ['page-1']}), (c + 'page_doi', {'id': 'page-1', 'bo': True}),
                  (c + 'ai', {'khoa': 'sk-ant-' + 'z' * 40}), (c + 'ai', {'bo_khoa': True})]
     if 'facebook' in co:
         lenh += [('/api/ads/pos_fb/khoa', {'khoa': 'z' * 50}), ('/api/ads/pos_fb/xoa_khoa', {})]
@@ -99,13 +99,15 @@ def chi_chu(t, co):
             return type(t.ql)(port).goi(m, p, body, dau={'X-HP-Danh-Tinh': nd + '.' + hmac.new(khoa, nd.encode(), hashlib.sha256).hexdigest()})
         kq = [goi_('POST', p, {**b, 'chu': True}, **k) for p, b in lenh for k in ({}, {'chu': 'true'}, {'chu': 1}, {'mk': True})]
         ok('quản lý không phải Chủ: mọi đường đổi, bỏ khóa đều bị chặn, khóa còn nguyên', all(r[0] == 403 for r in kq) and dang() == giu, [{k: v for k, v in dang().items() if giu.get(k) != v}, *giu.keys() - dang().keys()] + [(p, r[0]) for (p, _), r in zip([x for x in lenh for _ in range(4)], kq) if r[0] != 403])
+        kq = [goi_('POST', p, {**b, 'mk': True, **m}, chu=True) for p, b in lenh for m in ({}, {'mat_khau': 'sai'})]
+        ok('Chủ chưa gõ lại đúng mật khẩu: mọi đường đổi, bỏ khóa đều bị chặn, khóa còn nguyên', all(r[0] == 400 and 'Mật khẩu' in r[1].get('loi', '') for r in kq) and dang() == giu, [(x[0], r) for x, r in zip([x for x in lenh for _ in range(2)], kq) if r[0] != 400])
         ok('màn biết ai là Chủ', [goi_('GET', '/api/me', **k)[1]['user']['chu'] for k in ({}, {'chu': 1}, {'chu': True})] == [False, False, True])
         if 'pancake' in co:
             r = [goi_('POST', '/api/nguon/pancake/tat', {}, **k)[0] for k in ({}, {'chu': True})]  # từ 31/12/2026 bật tắt là quyền Chủ giữ, xem quyen_chu.py
             ok('quản lý không tắt được kết nối, Chủ tắt được, khóa còn nguyên', r == [403, 200] and dang() == giu, r)
-            ok('Chủ bỏ được khóa', goi_('POST', '/api/nguon/pancake/xoa_khoa', {}, chu=True)[0] == 200 and 'pancake' not in dang())
+            ok('Chủ bỏ được khóa', goi_('POST', '/api/nguon/pancake/xoa_khoa', {}, chu=True, mk=True)[0] == 200 and 'pancake' not in dang())
         if 'gpt' in co:
-            r = goi_('POST', '/api/dv/tc/cong', {'ma': 'gpt', 'khoa': ''}, chu=True)
+            r = goi_('POST', '/api/dv/tc/cong', {'ma': 'gpt', 'khoa': ''}, chu=True, mk=True)
             ok('Chủ bỏ được khóa cổng AI', r[0] == 200 and 'openai' not in dang(), r)
 
 
