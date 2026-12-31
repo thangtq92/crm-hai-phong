@@ -67,6 +67,10 @@ class Luat:
         """Tin riêng của dự án cho chuông thông báo, cùng dạng với bao_tin.tat_ca: {moc, tin, su_kien, nhan}. ng: bao_tin.Nguoi."""
         return {}
 
+    def goi_cuu_luc(self):
+        """Dự án có màn riêng ghi kết quả gọi cứu đơn: trả biểu thức SQL ra lúc gọi gần nhất, o là orders. Rỗng là không có."""
+        return ''
+
     def so_ngay(self, db, tu, den):
         """Số nộp Trung tâm, xem GIAO-KEO.md mục 5. Cùng cách tính với màn Báo cáo: đếm đơn chỉ đếm loại Bán, tiền gồm cả tiền thu thêm của đơn đổi."""
         ky = (tu, cong_ngay(den, 1))

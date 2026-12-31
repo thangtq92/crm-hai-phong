@@ -15,7 +15,7 @@ from ns_chung import May, Nguoi  # noqa: E402
 T, GOI = '/tt/api/', []
 # Khai tay cả hai bên: thêm loại chuông mới mà chưa nghĩ tới giờ nghỉ thì bài này hỏng
 IM = {'nhac_ten', 'viec_chat', 'viec_moi', 'viec_han', 'viec_kq', 'viec_duyet', 'hoi_dap', 'tro_ly', 'mt_ra', 'mt_duyet', 'mt_tin', 'don_kq', 'don_cho', 'phieu_luong', 'luong_cho', 'hop_dong', 'tom_tat', 'cuoi_ngay', 'cong_ty', 'khen', 'noi_chuyen', 'nguoi_moi', 'hoi_tham', 'cho_ca', 'yc_moi', 'yc_kq', 'ban_len', 'dv_tc'}
-KEU = {'khach_moi', 'khach_web', 'toi_gio', 'don_vuong', 'khong_sang', 'pos_lech', 'chua_nhan', 'phieu_cham', 'camp', 'khoa_fb', 'nhan_ban', 'viec_cham', 'gui_cham', 'dv_duyet', 'dv_khach', 'dv_doi_tac', 'dv_tre', 'dv_vuong', 'dv_cung', 'dv_bai', 'dv_rr',
+KEU = {'khach_moi', 'khach_web', 'toi_gio', 'don_vuong', 'cuu_tre', 'khong_sang', 'pos_lech', 'chua_nhan', 'phieu_cham', 'camp', 'khoa_fb', 'nhan_ban', 'viec_cham', 'gui_cham', 'dv_duyet', 'dv_khach', 'dv_doi_tac', 'dv_tre', 'dv_vuong', 'dv_cung', 'dv_bai', 'dv_rr',
        'nhac_ca', 'diem_danh', 'khong_dung', 'pos_dung', 'may_la', 'he_thong', 'dau_ca', 'hang_ve', 'ban_giao', 'cho_tra_loi', 'cho_lau', 'loi_lo', 'tu_lam', 'dv_bh', 'bao_sang'}
 TOI, SANG = '2026-12-22T20:00:00', '2026-12-23T08:30:00'  # thứ Ba sau giờ tan; sáng thứ Tư đúng đầu ca
 

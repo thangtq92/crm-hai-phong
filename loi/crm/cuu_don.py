@@ -3,12 +3,16 @@
 Điểm = tiền thu hộ x khả năng cứu. Khả năng lấy từ đơn từng giao hụt đã kết thúc trong SO_NGAY ngày, theo nhóm lý do; nhóm chưa đủ DU đơn thì dùng tỷ lệ chung.
 CRM chỉ xếp và soạn, người gọi tự gửi. Kết quả gọi lấy ở don_goi (POST /api/don/goi), chỉ tính lần gọi sau lần hụt mới nhất; không đổi trạng thái đơn, không báo sang hãng.
 """
+import json
 import re
 
+from . import du_an
 from .core import bo_dau, cong_ngay, hom_nay, one
-from .nguon.pk_hanh_trinh import _BUU_TA
+from .nguon.pk_hanh_trinh import _BUU_TA, CUU, DI
+from .nguon.pk_hanh_trinh import HUT as HUT_MA
 
 SO_NGAY, DU = 90, 30
+TOI_DA = 5000  # số đơn cần cứu soát mỗi lượt
 # Xét lần lượt, không dấu. Từ chối đứng trước vì hãng hay ghi "khách không nghe máy, từ chối nhận"
 NHOM = (('tu_choi', ('tu choi', 'khong nhan(?! (?:duoc )?(?:cuoc goi|dien thoai|may))', 'khong dat', 'huy', 'khong muon', 'doi y', 'boom')),
         ('dia_chi', ('dia chi', 'khong tim thay', 'sai duong', 'chuyen noi')),
@@ -64,6 +68,32 @@ def them(db, ds):
         g = one(db.execute('SELECT g.tt, g.ghi, g.luc, u.name ai FROM don_goi g LEFT JOIN users u ON u.id=g.user_id WHERE g.order_id=? AND g.luc>=? ORDER BY g.id DESC LIMIT 1', (r['id'], hut)))
         r['goi'] = g if g and g['tt'] != 'chua' else None
     return ds
+
+
+def _dau_hut(hut, hanh_trinh):
+    """Lúc bắt đầu lần hụt đang xử lý. Hãng hay ghi thêm dòng Tồn cho cùng một lần giao: chưa có lần đi giao mới thì vẫn tính từ dòng hụt đầu. Hãng không ghi dòng đi giao nào thì lấy dòng hụt mới nhất."""
+    ds = json.loads(hanh_trinh or '[]')  # mới trước: [[giờ, lời hãng, nơi, mã bước]]
+    if not any(d[3] == DI for d in ds):
+        return hut
+    dau = hut
+    for d in ds:
+        if d[3] == DI and d[0] < hut:
+            break
+        if d[3] == HUT_MA and d[0]:
+            dau = min(dau, d[0])
+    return dau
+
+
+def chua_goi(db, ng):
+    """Kèm trong GET /noi-bo/bao-tin: {sale, truong, ds: [[mã đơn, lúc giao hụt]]} những đơn cần cứu mà từ lúc hụt chưa ai liên hệ khách.
+    Đã liên hệ: ghi kết quả gọi ở đơn (gọi không nghe máy cũng tính), ghi liên hệ ở khách, ghi ở màn riêng của dự án (luat.goi_cuu_luc), hoặc người của cửa hàng đã nhắn trong Tin nhắn. Dự án không biết ca của ai nên giờ chờ do Trung tâm tính (trung_tam/cuu_don.py).
+    ng: bao_tin.Nguoi. truong: người chia khách. Quản lý có đủ mọi quyền nhưng không phải người trực gọi nên không tính vào sale."""
+    nhan = "(SELECT MAX(h.shop_luc) FROM chat_hoi h WHERE h.sdt<>'' AND h.sdt=c.phone)" if 'chat' in du_an.D['ket_noi'] else "''"
+    ds = db.execute(f"""SELECT o.id, {HUT} hut, d.hanh_trinh, (SELECT CASE WHEN g.tt<>'chua' THEN g.luc END FROM don_goi g WHERE g.order_id=o.id ORDER BY g.id DESC LIMIT 1),
+        (SELECT MAX(a.created) FROM activities a WHERE a.customer_id=c.id AND a.type='lien_he'), {nhan}, {du_an.luat().goi_cuu_luc() or "''"}
+        FROM don_pos d JOIN orders o ON o.id=d.order_id JOIN customers c ON c.id=o.customer_id WHERE {CUU} ORDER BY hut LIMIT ?""", (TOI_DA,)).fetchall()
+    ds = [[r[0], dau] for r in ds if (dau := _dau_hut(r[1], r[2])) > max(t or '' for t in r[3:])]
+    return {'sale': [i for i in ng.co('don', 'nhan_khach') if i not in ng.ql], 'truong': ng.co('don', 'khach_giao'), 'ds': ds}
 
 
 def ket_qua(db, bang, dk, a):
