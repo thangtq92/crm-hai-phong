@@ -88,10 +88,14 @@ with May(8742) as m:
     Y.NOI_THU, n = lambda: 'Câu khác hẳn', nk()
     c.execute("UPDATE rieng SET gia_tri='2026-01-01T00:00:00' WHERE khoa='yc_gom'")
     T.mot_lan()
+    tin = lambda: c.execute("SELECT t.ten_dang_nhap,b.tieu,b.nd,b.duong,b.muc FROM tb_tin b JOIN tai_khoan t ON t.id=b.tai_khoan_id WHERE b.khoa LIKE 'yc-gom:%'").fetchall()  # noqa: E731
+    kt('không có việc mới thì không có tin chuông', tin() == [])
     kt('không có gì đổi: chỉ ghi giờ mới, không thêm nhật ký, không tải lại ảnh, hết câu báo', q.get(D)[1]['gom_luc'] > '2026-01-02' and nk() == n and not anh and T.tinh_trang() == {'cau': '', 'luc': ''})
     Y.NOI_THU = lambda: 'Câu khác hẳn\n\nViệc vừa thêm vào tài liệu'
     T.mot_lan()
     kt('có câu mới thì vào Chờ duyệt, không tự duyệt, có nhật ký', q.get(D)[1]['dem']['moi'] == them + 2 and nk() == n + 1 and anh == [1])
+    T.mot_lan()
+    kt('việc mới thì đúng người giao việc nhận một tin, có tên việc, lấy lại không báo lần nữa', tin() == [('quyetthang', 'Chờ bạn duyệt: Việc vừa thêm vào tài liệu', '- Việc vừa thêm vào tài liệu', 'so-yeu-cau?tab=duyet', 'lam')], tin())
     Y.NOI_THU = lambda: 'Câu khác hẳn'
     T.mot_lan()
     kt('máy chạy thử và bài kiểm không tự gọi Google', not T.so_loi.BAN and T.khoi_tao() is None and not any(t.name == 'yc-tu-gom' for t in threading.enumerate()))
