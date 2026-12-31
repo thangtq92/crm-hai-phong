@@ -94,6 +94,10 @@ def tinh(tu, den):
     return kq
 
 
+def _tu_dau():
+    return (nen.db().execute('SELECT MIN(tu) FROM ai_viec').fetchone()[0] or '')[:10]
+
+
 @route('GET', '/tt/api/doi-ai/bao-cao', vai=('chu',))
 def bao_cao(x):
     """?ky=ngay|tuan|thang|quy|nam&ngay= -> {ky, tu, den, nay, luc, tu_dau, nguoi: [{ma, ten, ngan, so, buoc, luot, duyet, phan: {tên: {so, ds: [{ten, phu, luc, yc}]}}}], nhom: {dang, chon}}. tu_dau: ngày sổ việc bắt đầu ghi."""
@@ -102,6 +106,5 @@ def bao_cao(x):
     ky = x.q.get('ky') or 'ngay'
     tu, den = khoang(ky, x.q.get('ngay'))
     kq = tinh(tu, den)
-    dau = nen.db().execute('SELECT MIN(tu) FROM ai_viec').fetchone()[0]
-    return {'ky': ky, 'tu': tu, 'den': den, 'nay': hom_nay(), 'luc': bay_gio(), 'tu_dau': (dau or '')[:10], 'nhom': CHAT.xem_nhom(x), 
+    return {'ky': ky, 'tu': tu, 'den': den, 'nay': hom_nay(), 'luc': bay_gio(), 'tu_dau': _tu_dau(), 'nhom': CHAT.xem_nhom(x),
             'nguoi': [{k: v[k] for k in ('ma', 'ten', 'ngan', 'so', 'buoc')} | {'duyet': NGUOI_DUYET.get(v['ma'], '')} | kq[v['ma']] for v in DOI.VAI]}

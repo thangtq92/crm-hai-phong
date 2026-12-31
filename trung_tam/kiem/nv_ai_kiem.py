@@ -52,6 +52,7 @@ with May(8791) as m:
     P2 = a.post(T + 'nhom', {'ten': 'Nhóm của a', 'nguoi': [1]})[1]['phong']['id']
     tv = lambda p: {r[0] for r in c.execute("SELECT tk_id FROM tc_tv WHERE phong_id=? AND ra=''", (p,))}  # noqa: E731
     kt('chỉ chủ dự án đặt được nhóm', [u.post(B + 'nhom', {'id': P})[0] for u in (a, hr, gd)] == [403] * 3 and [u.get(B + 'bao-cao')[0] for u in (a, hr, gd)] == [403] * 3)
+    SAN = {i['ma']: {k: v['so'] for k, v in i['phan'].items()} for i in q.get(B + 'bao-cao?ky=ngay')[1]['nguoi']}  # việc thật trong Sổ của hôm nay, trừ ra khi so
     kt('không chọn được nhóm mình không làm trưởng', q.post(B + 'nhom', {'id': P2})[0] == 403 and q.post(B + 'nhom', {'id': 999})[0] == 403)
     ma, r = q.post(B + 'nhom', {'id': P})
     kt('chọn nhóm là cả 13 AI vào', ma == 200 and r['dang']['id'] == P and tv(P) == {1, 2, 5} | set(AI.values()), r)
@@ -122,7 +123,8 @@ with May(8791) as m:
     # ---------- Báo cáo ----------
     d = q.get(B + 'bao-cao?ky=ngay')[1]
     ph = {i['ma']: i['phan'] for i in d['nguoi']}
-    kt('báo cáo ngày: xong, duyệt giúp, chờ duyệt, vướng, lâu không có tin đúng người', ('Thêm cột ngày giao YC-77' in [v['ten'] for v in ph['lap-trinh-may']['xong']['ds']], ph['kiem-thu']['giup']['so'], ph['kiem-thu']['duyet']['so'], ph['bao-mat']['vuong']['so'], ph['thiet-ke']['im']['so'], ph['thiet-ke']['lam']['so']) == (True, 3, 4, 1, 1, 0) or luc(9)[:10] != luc()[:10], {k: {p: x['so'] for p, x in v.items()} for k, v in ph.items()})
+    so_ = lambda a, p: ph[a][p]['so'] - SAN[a][p]  # noqa: E731
+    kt('báo cáo ngày: xong, duyệt giúp, chờ duyệt, vướng, lâu không có tin đúng người', ('Thêm cột ngày giao YC-77' in [v['ten'] for v in ph['lap-trinh-may']['xong']['ds']], so_('kiem-thu', 'giup'), so_('kiem-thu', 'duyet'), so_('bao-mat', 'vuong'), so_('thiet-ke', 'im'), so_('thiet-ke', 'lam')) == (True, 3, 4, 1, 1, 0) or luc(9)[:10] != luc()[:10], {k: {p: x['so'] for p, x in v.items()} for k, v in ph.items()})
     kt('đủ năm kỳ, nằm lồng nhau', all((r := q.get(B + f'bao-cao?ky={k}'))[0] == 200 and next(i for i in r[1]['nguoi'] if i['ma'] == 'lap-trinh-may')['phan']['xong']['so'] >= 1 for k in BC.KY))
     kt('khoảng kỳ đúng', [BC.khoang(k, '2026-05-20') for k in BC.KY] == [('2026-05-20',) * 2, ('2026-05-18', '2026-05-24'), ('2026-05-01', '2026-05-31'), ('2026-04-01', '2026-06-30'), ('2026-01-01', '2026-12-31')])
     kt('kỳ lạ, ngày lạ, kỳ chưa tới bị từ chối', [q.get(B + 'bao-cao?' + i)[0] for i in ('ky=x', 'ngay=abc', 'ngay=2099-01-01')] == [400] * 3)

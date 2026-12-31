@@ -178,6 +178,16 @@ def xem_nhom(x):
             'chon': rows(d.execute("SELECT p.id,p.ten FROM tc_phong p JOIN tc_tv v ON v.phong_id=p.id AND v.tk_id=? AND v.ra='' AND v.truong=1 WHERE p.kieu='nhom' AND p.an=0 AND p.da='' ORDER BY p.ten", (x.user['id'],)))}
 
 
+def _roi(d, pid):
+    from . import trao_doi as T
+    T.ghi_tin(d, pid, tai_khoan(d)['truong'], 'và các nhân sự AI đã rời nhóm', 'dong')
+    d.execute("UPDATE tc_tv SET ra=?,truong=0,stt=? WHERE phong_id=? AND ra='' AND tk_id IN(SELECT id FROM tai_khoan WHERE ai<>'')", (bay_gio(), T.stt(d), pid))
+
+
+def _tat(d):
+    d.execute("INSERT OR REPLACE INTO rieng VALUES(?,'0')", (KHOA,))
+
+
 @route('POST', '/tt/api/doi-ai/nhom', vai=('chu',))
 def dat_nhom(x):
     """{id: mã nhóm, 0 là thôi nhắn}. Chỉ chọn được nhóm chung mình đang làm trưởng. Đổi nhóm thì đội rời nhóm cũ."""
@@ -192,13 +202,12 @@ def dat_nhom(x):
         cu = _nhom(d)
         can = set(T.nguoi_trong(cu, d)) if cu else set()
         if cu and cu != pid:
-            T.ghi_tin(d, cu, tai_khoan(d)['truong'], 'và các nhân sự AI đã rời nhóm', 'dong')
-            d.execute("UPDATE tc_tv SET ra=?,truong=0,stt=? WHERE phong_id=? AND ra='' AND tk_id IN(SELECT id FROM tai_khoan WHERE ai<>'')", (bay_gio(), T.stt(d), cu))
+            _roi(d, cu)
         if pid:
             vao(d, pid)
             can |= set(T.nguoi_trong(pid, d))
         else:
-            d.execute("INSERT OR REPLACE INTO rieng VALUES(?,'0')", (KHOA,))
+            _tat(d)
         nen.nhat_ky(x.user['id'], 'Đội AI', 'Đổi nhóm chat của đội' if pid else 'Tắt nhắn vào nhóm')
     T.danh_thuc(can)
     return xem_nhom(x)
