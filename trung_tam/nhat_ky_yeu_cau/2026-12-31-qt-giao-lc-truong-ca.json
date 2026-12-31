@@ -96,5 +96,61 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "luc": "2026-12-31T18:15",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Tôi đã dặn tài khoản qt đây, bạn check lại đi xem làm đúng và tốt hơn chưa",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Dừng người viết phần tự giao đội vì mở quá 3 người viết.",
+  "bai_hoc": "kn-viet-truoc-nghi-sau, kn-mo-qua-tran-agent, kn-bao-cao-khong-dau-vet",
+  "agent": [],
+  "id": "lc-3112-soat-cach-qt",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Cách làm mới của qt đúng quy trình và tốt hơn. Kết quả ba agent nghĩ trước chưa có trên GitHub nên chưa tính là đã làm.",
+  "van_de": "lc cũng mở 4 người viết, quá trần 3, và cho viết việc lớn khi chưa nghĩ trước.",
+  "giai_phap": "Giữ tối đa 3 người viết. Phần tự giao và màn Điều khiển đội qua bước Cấu trúc, Trải nghiệm, Thiết kế trước.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu lời qt với kho mã",
+    "luc": "2026-12-31T18:15"
+   }
+  ],
+  "xong_luc": "2026-12-31T18:15"
+ },
+ {
+  "luc": "2026-12-31T18:15",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "học và làm chuẩn tốt hơn mỗi ngày, nhớ logic và tri thức thế.",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "kn-phieu-tro-tep-thieu",
+  "agent": [],
+  "id": "lc-3112-hoc-moi-ngay",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Ghi bốn bài học hôm nay vào kho kinh nghiệm chung, một bài có phép kiểm tự chặn, ba bài là quy tắc phải nhớ.",
+  "van_de": "Lỗi tệp bị .gitignore chặn đã gặp ngày 30/12, cách chặn cũ chỉ xem vài thư mục.",
+  "giai_phap": "Thêm phép kiểm: tài liệu nêu trong phiếu giao việc phải có thật trong kho.",
+  "tien_trinh": [
+   {
+    "ten": "Ghi bài học, thêm phép kiểm",
+    "luc": "2026-12-31T18:15"
+   }
+  ],
+  "xong_luc": "2026-12-31T18:15"
  }
 ]
