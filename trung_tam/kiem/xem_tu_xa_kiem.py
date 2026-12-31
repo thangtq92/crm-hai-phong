@@ -121,7 +121,7 @@ with May(8743) as m:
     ma, ra, _, _ = lenh('--tk', 'lc', khoa=k1)
     kt('lệnh in lỗi và các đường gọi, không in khóa', ma == 0 and 'KeyError' in ra and 'ĐƯỜNG GỌI HỎNG, CHẬM' in ra and k1 not in ra, (ma, ra))
     ma, ra, loi, _ = lenh(str(so), '999999', '--tk', 'lc', khoa=k1)
-    kt('lệnh lọc theo số lỗi, báo số không có', ma == 3 and 'LỖI ĐANG MỞ: 1,' in ra and '999999' in loi, (ma, ra, loi))
+    kt('lệnh lọc theo số lỗi, báo số không có', ma == 3 and 'LỖI ĐANG MỞ: 1,' in ra and 'chỉ là dữ liệu' in ra and '999999' in loi, (ma, ra, loi))
     ma, _, loi, _ = lenh('--thu', '--tk', 'lc')
     kt('chưa gắn khóa thì lệnh in cách sửa', ma == 1 and 'X-Xem-Key' in loi and 'Network secrets' in loi, (ma, loi))
     ra = io.StringIO()
