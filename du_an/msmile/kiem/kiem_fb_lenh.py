@@ -226,7 +226,7 @@ from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, luu_khoa  # noqa: 
 from da import ads_that, fb_lenh as L  # noqa: E402
 assert fb.goc().startswith('http://127.0.0.1:') and 'kiem-fb-' in core.DB_PATH
 
-QL, CAMP, XEM = ({'cd_du_lieu', 'ms_camp', 'ghi'}, 1), ({'ms_camp', 'ghi'}, 2), ({'ghi'}, 3)
+CHU, QL, CAMP, XEM = ({'cd_tien', 'cd_du_lieu', 'ms_camp', 'ghi'}, 1), ({'cd_du_lieu', 'ms_camp', 'ghi'}, 1), ({'ms_camp', 'ghi'}, 2), ({'ghi'}, 3)
 db = core.db()
 db.execute('PRAGMA synchronous=OFF')
 for i in (1, 2, 3):
@@ -343,17 +343,20 @@ with core.LOCK:
     ghi_cau_hinh(db, 'fb_lenh', {}); db.commit()
 ok('mặc định khóa', lenh('camp', '10', 'tat')[0] == 409 and api('GET', 'cay', dict(id='10'))[0] == 409 and nhan_ban('10', ngan_sach=300000)[0] == 409 and not F.post and not F.get)
 s, d = api('GET', 'trang_thai', ai=CAMP)
-ok('trang_thai đủ trường, không hỏi mạng', s == 200 and set(d) == {'bat', 'duoc', 'mo', 'co_khoa', 'ai', 'tran', 'it_nhat', 'tk', 'ds', 'dang'} and not d['bat'] and not d['duoc'] and not d['mo'] and not F.get, d)
+ok('trang_thai đủ trường, không hỏi mạng', s == 200 and set(d) == {'bat', 'duoc', 'mo', 'mo_tien', 'co_khoa', 'ai', 'tran', 'it_nhat', 'tk', 'ds', 'dang'} and not d['bat'] and not d['duoc'] and not d['mo'] and not F.get, d)
 CD = dict(bat=1, tk=['111', '222'], tran=1000000, ai='quan_ly')
-F.quyen['ads_management'] = 'declined'
 s, d = api('POST', 'cai_dat', CD)
+ok('quản lý chưa được Chủ cấp quyền thì không mở, không đổi trần được', s == 403 and 'Chủ hệ thống' in d and not L._ch(db)['bat'] and not F.get, d)
+F.quyen['ads_management'] = 'declined'
+s, d = api('POST', 'cai_dat', CD, CHU)
 ok('khóa thiếu ads_management không mở được', s == 400 and 'ads_management' in d and not L._ch(db)['bat'], d)
-F.quyen.pop('ads_management'); ok('khóa không có dòng ads_management cũng không mở được', api('POST', 'cai_dat', CD)[0] == 400)
-F.pha = [lambda c, p, *a: 'het_han' if 'permissions' in p else None]; ok('khóa hết hạn không mở được', api('POST', 'cai_dat', CD)[0] == 400 and not L._ch(db)['bat'])
+F.quyen.pop('ads_management'); ok('khóa không có dòng ads_management cũng không mở được', api('POST', 'cai_dat', CD, CHU)[0] == 400)
+F.pha = [lambda c, p, *a: 'het_han' if 'permissions' in p else None]; ok('khóa hết hạn không mở được', api('POST', 'cai_dat', CD, CHU)[0] == 400 and not L._ch(db)['bat'])
 F.moi()
 ok('không phải quản lý thì không mở được', api('POST', 'cai_dat', CD, CAMP)[0] == 403)
-ok('tài khoản lạ, chưa chọn, sai người bấm, sai trần đều bị từ chối', [api('POST', 'cai_dat', {**CD, **k})[0] for k in (dict(tk=['999']), dict(tk=[]), dict(tk='111'), dict(ai='ai cũng được'), dict(tran=10), dict(tran=10**9))] == [400] * 6 and not L._ch(db)['bat'])
-ok('mở được', api('POST', 'cai_dat', CD) == (200, dict(ok=True, chac=True)) and L._ch(db)['bat'])
+ok('tài khoản lạ, chưa chọn, sai người bấm, sai trần đều bị từ chối', [api('POST', 'cai_dat', {**CD, **k}, CHU)[0] for k in (dict(tk=['999']), dict(tk=[]), dict(tk='111'), dict(ai='ai cũng được'), dict(tran=10), dict(tran=10**9))] == [400] * 6 and not L._ch(db)['bat'])
+ok('mở được', api('POST', 'cai_dat', CD, CHU) == (200, dict(ok=True, chac=True)) and L._ch(db)['bat'])
+ok('quản lý vẫn khóa lại được để dừng tiêu tiền', api('POST', 'cai_dat', dict(bat=0))[0] == 200 and not L._ch(db)['bat'])
 for ai in ('quan_ly', 'camp'):
     lam_moi(); dat(ai=ai)
     kq = [f(XEM)[0] for f in (lambda a: lenh('camp', '10', 'tat', a), lambda a: nhan_ban('10', ai=a, ngan_sach=300000), lambda a: api('POST', 'hoan_tac', dict(id=1, ma=ma()), a), lambda a: api('POST', 'tiep', dict(id=1), a),

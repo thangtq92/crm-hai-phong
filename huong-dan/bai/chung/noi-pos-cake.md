@@ -4,7 +4,7 @@ hoi: Làm sao để đỡ nhập đơn hai lần?
 tom: Tạo khóa ở POS Cake, tự dán vào CRM, xem trước cho khớp rồi mới bật.
 ai: quanly, giam_doc
 man: ket-noi
-tep: loi/web/js/ket-noi.js, loi/crm/api_nguon.py, loi/web/js/dong-bo.js
+tep: loi/web/js/ket-noi.js, loi/crm/api_nguon.py, loi/web/js/dong-bo.js, loi/crm/quyen.py
 tiep: doi-chieu-pos, ton-kho-dut-hang, don-dang-o-dau
 ---
 Nhập đơn ở hai nơi vừa tốn công vừa dễ sai. Nối một lần, đơn, tình trạng giao, sản phẩm và tồn kho tự về CRM.

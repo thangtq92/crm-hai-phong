@@ -41,8 +41,8 @@ def doc_chung(goc, du_an):
         return d
     with open(os.path.join(goc, 'du_an', du_an, 'du_an.json'), encoding='utf-8-sig') as f:
         kb = json.load(f)
-    bo = {q[0] for _, ds in kb['quyen'] for q in ds}
-    return dict(nhom=[n for n in d['nhom'] if not {q[0] for q in n[1]} <= bo], vai={k: [*v[:2], [q for q in v[2] if q not in bo]] for k, v in d['vai'].items() if k not in kb['vai_tro']},
+    bo = {q[0] for _, ds in kb.get('quyen', []) for q in ds}
+    return dict(nhom=[n for n in d['nhom'] if not {q[0] for q in n[1]} <= bo], vai={k: [*v[:2], [q for q in v[2] if q not in bo]] for k, v in d['vai'].items() if k not in kb.get('vai_tro', {})},
                 can={k: v for k, v in d['can'].items() if k not in bo}, ten={k: v for k, v in d['ten'].items() if k not in bo})
 
 
