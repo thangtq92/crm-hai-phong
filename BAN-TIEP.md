@@ -1,8 +1,11 @@
-# 8.8: Bản lên thì báo người dùng phần vừa đổi và người gửi yêu cầu, tắt phóng trang trên điện thoại; kèm 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
+# 8.9: Đội agent chuyển động, có cấp bậc, huy hiệu, báo cáo và giao việc; kèm 8.8 báo bản mới và tắt phóng trang, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
 
 Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
 
 **Cập nhật**
+- Đội agent: mỗi agent một thẻ chuyển động theo việc đang làm, có cấp bậc, thanh điểm, hạng trong đội, huy hiệu và câu nói về việc thật. [màn: phong-lap-trinh; dự án: trung-tam]
+- Bấm một agent để mở hồ sơ: báo cáo 7 ngày, từng việc đang ở bước nào, huy hiệu, việc gần đây, nút Giao việc ghi sẵn tên agent. [màn: phong-lap-trinh; dự án: trung-tam]
+- Cấp bậc và huy hiệu tính từ Sổ yêu cầu, không ai chấm tay. Năm cấp, sáu huy hiệu, cách tính ghi ngay dưới đội hình.
 - Bản mới lên thì mỗi người nhận nhiều nhất một tin, chỉ khi có màn mình dùng vừa đổi. Tắt được ở Cách nhận. [màn: thong-bao; dự án: trung-tam]
 - Yêu cầu của bạn làm xong thì chuông báo đã sửa gì, ở bản nào, có nút mở thẳng màn và nút Còn lỗi để báo lại. [màn: yeu-cau; dự án: trung-tam]
 - Trên điện thoại, chụm hai ngón hoặc chạm đúp không còn phóng cả trang. Xem ảnh thì phóng ngay trong khung ảnh. [màn: trang-toi; dự án: trung-tam]
@@ -43,6 +46,7 @@ Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt
 - Điện thoại: ở chế độ Chọn, nhãn nhà mạng che chữ Thu COD. Tên người dài làm tràn nhãn lọc.
 
 **Nguy cơ còn lại**
+- Sổ yêu cầu mới ghi tên agent ở bốn việc nên cả đội còn ở cấp Lính mới. Cấp tăng dần khi các phiên ghi agent nào làm việc nào.
 - Tắt phóng trang mới thử trên máy giả lập điện thoại. Cần thử trên iPhone thật: chụm ở một màn, trên bản đồ giao hàng, trên ảnh trong giao việc.
 - Báo bản mới dựa vào phần khai của người viết bản. Khai thiếu màn thì người dùng màn đó không được báo.
 - Tri thức hỏi AI xếp chủ đề bằng từ khóa nên có thể nhầm vài câu. Mới có 22 việc bị hiểu sai nên chưa kết luận được câu lệnh thường thiếu gì.
