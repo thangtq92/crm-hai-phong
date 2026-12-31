@@ -6,6 +6,7 @@ Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt
 - Bản mới lên thì mỗi người nhận nhiều nhất một tin, chỉ khi có màn mình dùng vừa đổi. Tắt được ở Cách nhận. [màn: thong-bao; dự án: trung-tam]
 - Yêu cầu của bạn làm xong thì chuông báo đã sửa gì, ở bản nào, có nút mở thẳng màn và nút Còn lỗi để báo lại. [màn: yeu-cau; dự án: trung-tam]
 - Trên điện thoại, chụm hai ngón hoặc chạm đúp không còn phóng cả trang. Xem ảnh thì phóng ngay trong khung ảnh. [màn: trang-toi; dự án: trung-tam]
+- Đơn hàng: làm nhiều đơn một lượt hoặc đi đơn xong thì nhắc lại các đơn đã bỏ qua, kèm lý do. [màn: don; dự án: tat-ca]
 - Người viết bản khai màn, dự án ở cuối mỗi dòng ghi chú. Dòng chưa khai chỉ cấp quản lý nhận.
 - Sức khỏe hệ thống chia hai tab: Số đo giữ nguyên như cũ, Tri thức hỏi AI là phần mới. Chỉ người xem được Sổ yêu cầu mới thấy tab mới, máy chủ kiểm lại.
 - Bản đồ tri thức: câu đã hỏi AI xếp theo 8 chủ đề, gộp câu trùng ý, có ô tìm, lọc tháng, bấm là mở đúng dòng trong Sổ. [màn: suc-khoe; dự án: trung-tam]
@@ -40,7 +41,6 @@ Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt
 - Địa chỉ máy chủ còn nằm trong vài lệnh chạy ở máy Windows. Chờ tạo tệp cấu hình ở máy đó rồi mới bỏ được.
 - Lịch của đội trên Claude chưa gắn kho mã nên đội mở phiên được mà không đẩy mã lên được. Chủ dự án gắn trong phần sửa lịch.
 - Điện thoại: ở chế độ Chọn, nhãn nhà mạng che chữ Thu COD. Tên người dài làm tràn nhãn lọc.
-- Sau khi xử lý hàng loạt, câu báo không nhắc lại các đơn đã bỏ qua ở bước xem trước.
 
 **Nguy cơ còn lại**
 - Tắt phóng trang mới thử trên máy giả lập điện thoại. Cần thử trên iPhone thật: chụm ở một màn, trên bản đồ giao hàng, trên ảnh trong giao việc.
