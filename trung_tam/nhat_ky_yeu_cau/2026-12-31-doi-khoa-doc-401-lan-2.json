@@ -1,0 +1,18 @@
+[
+ {
+  "id": "doi-3112-khoa-doc-401-lan-2",
+  "luc": "2026-12-31T23:22",
+  "tien_trinh": [{"ten": "Đọc việc trong CRM, bị từ chối", "luc": "2026-12-31T23:23"}, {"ten": "Gắn lại khóa rồi giao lại", "luc": ""}],
+  "phien": "Đội làm việc 31/12, lượt 2",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Giao cho đội",
+  "nhom": "sua_loi",
+  "tt": "vuong",
+  "hoi": "Giao cho đội sáu việc: YC-165, YC-166, YC-167, YC-168, YC-169, YC-170",
+  "ket_qua": "Chưa làm được việc nào, chưa sửa mã. Phiên không đọc được nội dung sáu việc nên không đoán.",
+  "van_de": "CRM từ chối khóa đọc yêu cầu của môi trường cloud, lỗi 401: khóa chưa đúng hoặc đã hết hạn. Thử hai lần đều vậy. Lượt trước (YC-160 tới YC-164) cũng dừng vì lỗi này. Các nhánh trên GitHub không có nội dung sáu mã này.",
+  "giai_phap": "Xem lý do bị từ chối ở Quản trị > Kết nối và khóa, tạo khóa mới nếu cần, thay vào Network secrets của môi trường chạy lịch, rồi bấm Giao cho đội lại cho cả YC-160 tới YC-170.",
+  "loai_vd": "quyen"
+ }
+]
