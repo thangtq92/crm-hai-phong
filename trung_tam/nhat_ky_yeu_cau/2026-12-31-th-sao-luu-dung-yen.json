@@ -11,9 +11,9 @@
   "nhom": "tinh_nang",
   "tt": "dang",
   "hoi": "Đồng ý làm hết cho tôi. Mở rộng theo phương án A, làm Chặng 0 trước. Việc 2: dữ liệu đứng yên thì khỏi sao lại.",
-  "ket_qua": "Dữ liệu không đổi thì vòng tự động không chép lại, vẫn đủ 14 bản ngày và 8 bản tuần, mỗi ngày một tệp riêng. Đổi một dòng là chép. Khôi phục thật từ bản giữ lại: đủ mọi dòng.",
+  "ket_qua": "Dữ liệu không đổi thì vòng tự động không chép lại, vẫn đủ 14 bản ngày và 8 bản tuần, mỗi ngày một tệp riêng. Đổi một dòng là chép. Khôi phục thật từ bản giữ lại: đủ mọi dòng. Người khác kiểm: không tìm được ca mất dữ liệu trên Linux, tìm ra 5 lỗi, đã sửa đủ; nặng nhất là bản sao hỏng trong ngày mà vẫn được coi là mới.",
   "loai_vd": "",
-  "van_de": "Dự án đang nối POS Cake thì dữ liệu đổi liên tục nên vẫn chép như cũ. Mỗi đêm máy tự soát số có ghi vào dữ liệu, nên khách không ai dùng vẫn chép một lần mỗi ngày. Bản sao lưu đêm của khách thuê ở khach_crm.py chưa đổi.",
+  "van_de": "Dự án đang nối POS Cake thì dữ liệu đổi liên tục nên vẫn chép như cũ. Mỗi đêm máy tự soát số có ghi vào dữ liệu, nên khách không ai dùng vẫn chép một lần mỗi ngày. Bản sao lưu đêm của khách thuê ở khach_crm.py chưa đổi. Chưa thử trên Windows và mất điện thật.",
   "giai_phap": "So giờ sửa và cỡ của tệp dữ liệu với lần chép trước. Không chắc thì luôn chép. Bấm sao lưu tay thì luôn chép thật.",
   "tien_trinh": [
    {
@@ -26,7 +26,7 @@
    },
    {
     "ten": "Người khác kiểm",
-    "luc": ""
+    "luc": "2026-12-31T20:11"
    },
    {
     "ten": "Vào main, sau khi bản lõi trước chạy yên một ngày",

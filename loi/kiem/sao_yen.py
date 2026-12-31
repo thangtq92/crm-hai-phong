@@ -77,6 +77,13 @@ giu2 = doi('hai'); cu(); kq['doi_dong'] = [vong(9000), trong(h), trong(g)]
 kq['lai_yen'] = vong(9000)
 S.tao(); kq['bam_tay'] = len(chep)
 cu(); vong(9000)
+with open(h, 'r+b') as t:  # hỏng ngay trong ngày, cỡ và dữ liệu gốc như cũ
+    t.seek(os.path.getsize(h) // 2); t.write(b'\0' * 64)
+kq['hong_trong_ngay'] = [vong(9000), trong(h), S.doc_ban_sao(h)['tot']]
+cu(); vong(9000)
+S.loi_gan_nhat = 'lỗi lần trước'; vong(9000); kq['het_bao_loi'] = S.loi_gan_nhat
+sot = os.path.join(N, 'crm-2026-12-20.db.9.tam')
+open(sot, 'w').close(); os.utime(sot, (time.time() - 90000,) * 2)
 with open(h, 'r+b') as t:
     t.seek(os.path.getsize(h) // 2); t.write(b'\0' * 64)
 ngay[0] = dt.date(2026, 12, 29); kq['ban_hong'] = [vong(), trong(os.path.join(N, 'crm-2026-12-29.db.xz'))]
@@ -132,7 +139,9 @@ def kiem(t):
     ok('sang tuần mới: có bản tuần mới', k['tuan_moi'][0] == 0 and 'tuan-2026-53.db.xz' in k['tuan_moi'][1], k['tuan_moi'])
     ok('bản giữ lại mở được, đúng dữ liệu', k['doc'] == ['mot', True], k['doc'])
     ok('đổi một dòng thì chép, bản ngày trước giữ số cũ', k['doi_dong'] == [1, 'hai', 'mot'] and k['lai_yen'] == 0, k)
-    ok('bản đang có bị hỏng thì chép lại từ dữ liệu gốc', k['ban_hong'] == [1, 'hai'], k['ban_hong'])
+    ok('bản hôm nay hỏng ngay trong ngày, cỡ tệp như cũ: lượt sau thấy và chép lại', k['hong_trong_ngay'] == [1, 'hai', True], k['hong_trong_ngay'])
+    ok('lượt sau chạy tốt thì hết báo lỗi cũ; tệp tạm bỏ sót được dọn', k['het_bao_loi'] == '' and k['giu_du'][3] == 0, k)
+    ok('sang ngày mà bản cũ bị hỏng thì chép lại từ dữ liệu gốc', k['ban_hong'] == [1, 'hai'], k['ban_hong'])
     ok('mất bản sao hoặc hỏng tệp dấu thì chép lại', k['mat_ban'] == 1 and k['dau_hong'] == 1, k)
     ok('đứng yên 99 ngày: vẫn đủ 14 bản ngày, 8 bản tuần, không sót tệp tạm', k['giu_du'][0] == 14 and k['giu_du'][1] == 8 and k['giu_du'][3] == 0, k['giu_du'])
     ok('khôi phục thật từ bản giữ qua 99 ngày: đúng số cũ, đủ mọi dòng ở mọi bảng', lay == [0, 'hai', 'ok', True], lay)

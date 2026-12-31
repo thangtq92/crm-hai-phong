@@ -4,8 +4,10 @@ Bản nào cũng nén ngay khi làm xong (nen_tep.py); bản tuần là tên th�
 import contextlib
 import datetime as dt
 import glob
+import hashlib
 import json
 import logging
+import lzma
 import os
 import shutil
 import sqlite3
@@ -65,11 +67,18 @@ def _tep_dau():
     return os.path.join(thu_muc(), 'dau.json')
 
 
-def _ghi_dau(dau, tep):
-    tam = _tep_dau() + '.tam'
-    with open(tam, 'w', encoding='utf-8') as f:
-        json.dump({'dau': dau, 'tep': os.path.basename(tep), 'byte': os.path.getsize(tep)}, f)
-    os.replace(tam, _tep_dau())
+def _bam(tep, mo=open):
+    with mo(tep, 'rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def _ghi_dau(dau, tep, bam):
+    """bam: mã băm nội dung chưa nén của đúng bản mình vừa làm. Ghi không được thì thôi: dấu cũ không khớp bản mới nên lần sau chép lại."""
+    tam = f'{_tep_dau()}.{os.getpid()}.tam'
+    with contextlib.suppress(OSError):
+        with open(tam, 'w', encoding='utf-8') as f:
+            json.dump({'dau': dau, 'tep': os.path.basename(tep), 'bam': bam}, f)
+        os.replace(tam, _tep_dau())
 
 
 def _ten(d, nay):
@@ -86,12 +95,17 @@ def _xep(d, f, ban_tuan, moi):
     for mau, giu in (('crm-????-??-??.db', GIU_NGAY), ('tuan-????-??.db', GIU_TUAN)):
         for cu in nen_tep.cac_ban(os.path.join(d, mau))[:-giu]:
             os.remove(cu)
+    for cu in glob.glob(os.path.join(d, '*.tam')):  # đầy ổ hay mất điện giữa chừng để lại
+        with contextlib.suppress(OSError):
+            if time.time() - os.path.getmtime(cu) > 86400:
+                os.remove(cu)
     nen_tep.nen_sot(nen_tep.ds_ban(d))  # bản trước nâng cấp, bản phần mềm cũ để lại
 
 
 def dung_yen():
     """Dữ liệu y nguyên từ lần chép thật gần nhất thì giữ bản đó làm bản hôm nay. Trả đường dẫn, '' là phải chép thật.
-    Sang ngày mới thì mở thử bản cũ rồi chép thành tệp riêng, để một chỗ hỏng trên ổ không làm hỏng mọi ngày."""
+    Lần nào cũng đọc lại cả bản sao, lệch một chữ là chép thật. Sang ngày mới thì chép thành tệp riêng, để một chỗ hỏng trên ổ không làm hỏng mọi ngày."""
+    global loi_gan_nhat
     with _dang_lam:
         try:
             with open(_tep_dau(), encoding='utf-8') as f:
@@ -99,18 +113,18 @@ def dung_yen():
             d = thu_muc()
             tep, (ngay, tuan) = os.path.join(d, os.path.basename(cu['tep'])), _ten(d, dt.date.today())
             moi = ngay + nen_tep.GHI
-            if cu['dau'] != _dau() or not tep.endswith(nen_tep.GHI) or os.path.getsize(tep) != cu['byte']:
+            if cu['dau'] != _dau() or not tep.endswith(nen_tep.GHI) or _bam(tep, lzma.open) != cu['bam']:
                 return ''
             if tep != moi:
-                if not doc_ban_sao(tep)['tot']:
-                    return ''
-                shutil.copyfile(tep, moi + '.tam')
-                os.replace(moi + '.tam', moi)
+                tam = f'{moi}.{os.getpid()}.tam'
+                shutil.copyfile(tep, tam)
+                os.replace(tam, moi)
                 _xep(d, ngay, tuan, moi)
-                _ghi_dau(cu['dau'], moi)
+                _ghi_dau(cu['dau'], moi, cu['bam'])
             os.utime(moi)  # bản này đúng với dữ liệu lúc này: nơi khác đọc giờ tệp để biết sao lưu còn mới
+            loi_gan_nhat = ''
             return moi
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        except (*nen_tep.HONG, OSError, ValueError, KeyError, TypeError, AttributeError):  # HONG: bản nén hỏng
             return ''
 
 
@@ -132,9 +146,10 @@ def tao():
                 a.close()
             if not tot:
                 raise sqlite3.DatabaseError('bản sao không đọc lại được')
+            bam = _bam(tam)
             moi = nen_tep.nen(tam, f + nen_tep.GHI)
             _xep(d, f, ban_tuan, moi)
-            _ghi_dau(dau if all(t is None or luc - t[0] / 1e9 > 2 for t in dau) else None, moi)  # vừa ghi xong thì giờ tệp chưa đủ mịn để tin: lần sau chép lại
+            _ghi_dau(dau if all(t is None or luc - t[0] / 1e9 > 2 for t in dau) else None, moi, bam)  # vừa ghi xong thì giờ tệp chưa đủ mịn để tin: lần sau chép lại
             loi_gan_nhat = ''
         except (OSError, sqlite3.Error):
             logging.exception('Sao lưu không thành công')
