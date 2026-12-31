@@ -1,4 +1,4 @@
-# 8.9: Siết quyền nhạy cảm về Chủ hệ thống, đổi khóa phải có mật khẩu; kèm 8.8 báo người dùng khi bản lên, tắt phóng trang trên điện thoại, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
+# 9.0: Siết quyền nhạy cảm về Chủ hệ thống, đổi khóa phải có mật khẩu; kèm 8.9 đội agent chuyển động, 8.8 báo bản mới và tắt phóng trang, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
 
@@ -10,6 +10,9 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Phiếu hạng mục dịch vụ ở Trung tâm: mọi người có quyền duyệt đều thấy nút Duyệt và mục chờ duyệt. Người làm không tự duyệt.
 - Chủ đổi, bỏ khóa ngay trong dự án thì phải nhập mật khẩu, khóa mới được thử trước khi lưu.
 - Màn nào bị khóa đều có câu ghi rõ ai làm được. Bài hướng dẫn về quyền đã cập nhật.
+- Đội agent: mỗi agent một thẻ chuyển động theo việc đang làm, có cấp bậc, thanh điểm, hạng trong đội, huy hiệu và câu nói về việc thật. [màn: phong-lap-trinh; dự án: trung-tam]
+- Bấm một agent để mở hồ sơ: báo cáo 7 ngày, từng việc đang ở bước nào, huy hiệu, việc gần đây, nút Giao việc ghi sẵn tên agent. [màn: phong-lap-trinh; dự án: trung-tam]
+- Cấp bậc và huy hiệu tính từ Sổ yêu cầu, không ai chấm tay. Năm cấp, sáu huy hiệu, cách tính ghi ngay dưới đội hình.
 - Bản mới lên thì mỗi người nhận nhiều nhất một tin, chỉ khi có màn mình dùng vừa đổi. Tắt được ở Cách nhận. [màn: thong-bao; dự án: trung-tam]
 - Yêu cầu của bạn làm xong thì chuông báo đã sửa gì, ở bản nào, có nút mở thẳng màn và nút Còn lỗi để báo lại. [màn: yeu-cau; dự án: trung-tam]
 - Trên điện thoại, chụm hai ngón hoặc chạm đúp không còn phóng cả trang. Xem ảnh thì phóng ngay trong khung ảnh. [màn: trang-toi; dự án: trung-tam]
@@ -47,6 +50,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Điện thoại: ở chế độ Chọn, nhãn nhà mạng che chữ Thu COD. Tên người dài làm tràn nhãn lọc.
 
 **Nguy cơ còn lại**
+- Sổ yêu cầu mới ghi tên agent ở bốn việc nên cả đội còn ở cấp Lính mới. Cấp tăng dần khi các phiên ghi agent nào làm việc nào.
 - Người bị dự án khóa từ trước bản này: máy không biết ai đã khóa, nên mở ở Trung tâm xong vẫn phải mở thêm ở dự án. CRM báo rõ tên dự án.
 - Bài marketing bán lẻ tính người viết là người tạo bài. Người khác sửa nhiều rồi duyệt thì máy chưa chặn.
 - Tắt phóng trang mới thử trên máy giả lập điện thoại. Cần thử trên iPhone thật: chụm ở một màn, trên bản đồ giao hàng, trên ảnh trong giao việc.

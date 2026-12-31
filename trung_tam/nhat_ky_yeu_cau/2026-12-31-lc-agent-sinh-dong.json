@@ -1,0 +1,37 @@
+[
+ {
+  "id": "lc-3112-agent-sinh-dong",
+  "luc": "2026-12-31T13:13",
+  "phien": "Cloud 31/12, tab Tri thức và điện thoại",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJs7eHkv9aF26yE51BW",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "viec/lc-agent-sinh-dong",
+  "hoi": "Các avatar của đội Agent cần làm sinh động, chuyển động nhiều hơn, phong cách Gen Z hơn. phải thu hút hấp dẫn khi người dùng vào xem, và có báo cáo công việc, giao việc, tiến độ thực hiện đầy đủ như 1 người thật, phân hạng Agent và đưa thêm ý tưởng có huy hiệu, cấp bậc nhìn vào là biết trình độ ....",
+  "ket_qua": "Thẻ từng agent chuyển động theo việc đang làm, có cấp bậc, điểm, hạng, sáu huy hiệu và câu nói về việc thật. Bấm vào mở hồ sơ: báo cáo, tiến độ từng việc, huy hiệu, việc gần đây, nút Giao việc.",
+  "loai_vd": "",
+  "van_de": "Sổ yêu cầu mới ghi tên agent ở bốn việc, đều của Bảo mật, nên cả đội còn ở cấp Lính mới.",
+  "giai_phap": "Nói thật trên màn là chưa có việc, không cho điểm đoán. Điểm tự lên khi Sổ ghi agent nào làm việc nào.",
+  "phat_sinh": "Giao việc cho một agent mới ghi tên vào phiếu, người duyệt vẫn là chủ dự án.",
+  "bai_hoc": "Muốn xếp hạng agent đúng thì mỗi dòng Sổ phải ghi agent nào đã làm.",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "lc nhận việc",
+    "luc": "2026-12-31T13:13"
+   },
+   {
+    "ten": "lc viết, kiểm xong",
+    "luc": "2026-12-31T13:48"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]
