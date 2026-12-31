@@ -44,10 +44,27 @@ def doc_chu(chu, khai=False):
             if not y or not n or KY_THUAT.search(t):
                 continue
             t = re.sub(r'\*\*|`', '', t if khai else KHAI.sub('', t)).strip()
-            if t and t.lower().rstrip('.') not in ('không có', 'không', 'chưa có') and not t.lower().startswith('không có lỗi'):
+            if t and t.lower().rstrip('.') not in ('không có', 'không', 'chưa có') and not t.lower().startswith(('không có lỗi', 'không có tính năng')):
                 b[n].append(t[0].upper() + t[1:])
         kq.append(b)
     return kq
+
+
+def lan_dau(ds):
+    """[{moi: [vị trí dòng], sua: [...]}] cùng thứ tự với ds (mới nhất trước): dòng nào ở bản này là lần đầu có mặt.
+    Ghi chú một bản thường chép lại dòng của các bản trước, cộng thẳng thì một việc bị đếm nhiều lần. Lỗi chưa sửa và lưu ý không cần hàm này: chỉ danh sách của bản đang chạy là còn đúng."""
+    da, kq = set(), []
+    for b in reversed(ds):
+        o = {}
+        for k in ('moi', 'sua'):
+            o[k] = []
+            for i, t in enumerate(b[k]):
+                dau = (k, ' '.join(t.lower().split()).rstrip('.'))
+                if dau not in da:
+                    da.add(dau)
+                    o[k].append(i)
+        kq.append(o)
+    return kq[::-1]
 
 
 def tep_nguon():
@@ -56,8 +73,10 @@ def tep_nguon():
 
 @route('GET', '/tt/api/golive', vai=('chu',))
 def xem(x):
+    """-> {ds: [bản như doc_chu, thêm dau: {moi, sua} là vị trí các dòng lần đầu có mặt]} mới nhất trước."""
     p = tep_nguon()
     if not p:
         return {'ds': []}
     with open(p, encoding='utf-8') as f:
-        return {'ds': doc_chu(f.read())}
+        ds = doc_chu(f.read())
+    return {'ds': [b | {'dau': o} for b, o in zip(ds, lan_dau(ds))]}

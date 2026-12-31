@@ -46,6 +46,9 @@ def cua_cn(d, ma, man):
             if r.get('hong') or (r.get('p95') or 0) > C.suc_khoe.CHAM:
                 teps |= {v['tep']}
     for r in C._loi_cua(s, ma, m, set(m['duong']))[:5]:  # không chép câu lỗi: có thể lẫn dữ liệu, xem ở Sổ lỗi theo số
+        if r['muc'] != 'loi':  # báo chậm, cảnh báo: không phải lỗi phần mềm
+            viec.append(dict(k='cn_cham', ten='Báo chậm, cảnh báo trong Sổ lỗi', lam='Mở Sổ lỗi theo số này, xem chậm ở câu hỏi dữ liệu hay chờ nơi khác.', cho=f"Mục số {r['id']}, {r['loai']}, gặp {r['lan']} lần"))
+            continue
         viec.append(dict(k='cn_loi', ten='Lỗi chưa sửa trong Sổ lỗi', lam='Mở Sổ lỗi theo số này, dựng lại lỗi rồi sửa, thêm phép kiểm.', cho=f"Lỗi số {r['id']}, {r['loai']}, gặp {r['lan']} lần"))
     return f, ten, _gop(viec), teps | {m['tep']}
 
@@ -59,7 +62,7 @@ def lap(d, loai, muc):
     if loai == 'cn':
         ma, _, man = muc.partition('|')
         f, ten, viec, teps = cua_cn(d, ma, man)
-        tieu, hien = f"{f['ten']} ({ten})", [f"{f['goi']} lượt gọi trong {C.NGAY} ngày, hỏng {f['hong']} lượt, {f['loi']} lỗi chưa sửa" + (f", lúc chậm {f['cham']} ms" if f['cham'] else '')]
+        tieu, hien = f"{f['ten']} ({ten})", [f"{f['goi']} lượt gọi trong {C.NGAY} ngày, hỏng {f['hong']} lượt, {f['loi']} lỗi chưa sửa" + (f", {f['bao']} lần báo chậm hoặc cảnh báo" if f['bao'] else '') + (f", lúc chậm {f['cham']} ms" if f['cham'] else '')]
     elif loai == 'da':
         (_, ten, _), man = C._tim(d, muc)
         s = C.do()

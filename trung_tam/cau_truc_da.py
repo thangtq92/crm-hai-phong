@@ -15,7 +15,7 @@ _nho, _khoa = {}, threading.Lock()
 
 
 def do():
-    """{'duong': {(mã, 'GET /api/x'): số đo}, 'mo': {(mã, màn): (lượt 7 ngày, người, lượt 30 ngày)}, 'loi': [sự cố chưa sửa]}. Nhớ 20 giây."""
+    """{'duong': {(mã, 'GET /api/x'): số đo}, 'mo': {(mã, màn): (lượt 7 ngày, người, lượt 30 ngày)}, 'loi': [sự cố chưa sửa gặp trong 7 ngày], 'loi_cu': {mã: số lỗi chưa sửa đã lâu không gặp}}. Nhớ 20 giây."""
     with _khoa:
         if _nho and time.monotonic() - _nho['luc'] < GIU:
             return _nho['kq']
@@ -34,9 +34,10 @@ def do():
         c = so_loi.mo()
         try:
             loi = [dict(r) for r in c.execute("SELECT id,ma,muc,loai,noi,loi,lan,cuoi FROM su_co WHERE tt IN('moi','tai_phat') AND cuoi>=? ORDER BY cuoi DESC LIMIT 500", (lui_ngay(NGAY - 1),))]
+            loi_cu = dict(c.execute("SELECT ma,COUNT(*) FROM su_co WHERE tt IN('moi','tai_phat') AND muc='loi' AND cuoi<? GROUP BY ma", (lui_ngay(NGAY - 1),)).fetchall())
         finally:
             c.close()
-        _nho.update(luc=time.monotonic(), kq=dict(duong=duong, mo=mo, loi=loi))
+        _nho.update(luc=time.monotonic(), kq=dict(duong=duong, mo=mo, loi=loi, loi_cu=loi_cu))
         return _nho['kq']
 
 
@@ -81,18 +82,31 @@ def _loi_cua(s, ma, m, duong):
 
 
 def gon(d, s, ma, m):
-    """Một chức năng trên một dòng: chạy qua bao nhiêu, dùng bao nhiêu, nhanh chậm, lỗi."""
+    """Một chức năng trên một dòng: chạy qua bao nhiêu, dùng bao nhiêu, nhanh chậm, lỗi.
+    loi: lỗi phần mềm trong Sổ lỗi, đếm như Sức khỏe hệ thống. bao: báo chậm và cảnh báo trong Sổ lỗi. goc: các chỗ hỏng, chậm gây ra; hai chức năng cùng goc là cùng một chuyện."""
     kh = [k for p in m['duong'] for k in P.khoa_duong(d, m, p)]
     v = [d['chay'][k] for k in kh]
-    so = [r for k in kh if (r := s['duong'].get(('trung-tam' if ma == 'tt' else ma, _ten_do(k))))]
+    so = [r for t in dict.fromkeys(map(_ten_do, kh)) if (r := s['duong'].get(('trung-tam' if ma == 'tt' else ma, t)))]  # hai đường cùng một tên đo thì chỉ cộng một lần
     lan, nguoi, het = s['mo'].get((ma, m['id']), (0, 0, 0))
     loi = _loi_cua(s, ma, m, set(m['duong']))
     cham = max((r['p95'] or 0 for r in so if r['lan'] >= 20), default=0)
     hong = sum(r['hong'] for r in so)
     im = not m.get('chung') and not het
     return dict(id=m['id'], ten=m['ten'], nhom=m['nhom'], rieng=m['vung'] not in ('loi', 'tt'), chung=bool(m.get('chung')), man=len(m['js']), api=len(kh), nv=len({t for r in v for t in r['qua']}), bang=len({b for r in v for b in r['bang']}),
-                lan=lan, nguoi=nguoi, goi=sum(r['lan'] for r in so), cham=cham, hong=hong, loi=len(loi), kiem=sum(bool(r['kiem']) for r in v), doi=len(P.tep_cua(d, m) & _doi()),
+                lan=lan, nguoi=nguoi, goi=sum(r['lan'] for r in so), cham=cham, hong=hong, loi=sum(r['muc'] == 'loi' for r in loi), bao=sum(r['muc'] != 'loi' for r in loi),
+                goc=[r['duong'] for r in so if r['hong'] or r['lan'] >= 20 and (r['p95'] or 0) > suc_khoe.CHAM] + [r['id'] for r in loi], kiem=sum(bool(r['kiem']) for r in v), doi=len(P.tep_cua(d, m) & _doi()),
                 tt='loi' if hong or any(r['muc'] == 'loi' for r in loi) else 'cham' if cham > suc_khoe.CHAM or loi else 'im' if im else 'tot')
+
+
+def tong_loi(s, ma, ds):
+    """Số thật của dự án, mỗi đường gọi và mỗi lỗi chỉ đếm một lần dù nhiều chức năng cùng dùng. ds: các dòng gon().
+    {hong, duong, loi}: lượt hỏng, số đường hỏng, lỗi phần mềm trong Sổ lỗi; ngoai: {hong, loi} chưa gắn được với chức năng nào; cu: lỗi chưa sửa đã quá NGAY ngày không gặp."""
+    ma = 'trung-tam' if ma == 'tt' else ma
+    goc = {g for f in ds for g in f['goc']}
+    hong = {r['duong']: r['hong'] for (m, _), r in s['duong'].items() if m == ma and r['hong']}
+    loi = {r['id'] for r in s['loi'] if r['ma'] == ma and r['muc'] == 'loi'}
+    gan = {d: n for d, n in hong.items() if d in goc}
+    return dict(hong=sum(gan.values()), duong=len(gan), loi=len(loi & goc), ngoai=dict(hong=sum(hong.values()) - sum(gan.values()), loi=len(loi - goc)), cu=s['loi_cu'].get(ma, 0))
 
 
 def _doi():
@@ -108,14 +122,14 @@ def _tim(d, ma):
 
 @route('GET', '/tt/api/cau-truc/du-an', vai=('chu',))
 def xem_da(x):
-    """?ma -> {ds: [[mã, tên]], ma, ten, nhom: [[tên nhóm, [chức năng]]], ngay}"""
+    """?ma -> {ds: [[mã, tên]], ma, ten, nhom: [[tên nhóm, [chức năng]]], tong: xem tong_loi, ngay}"""
     d, _ = _co()
     ds = cac_du_an()
     (ma, ten, _), man = _tim(d, chuoi(x.q.get('ma'), 40) or ds[0][0])
     s = do()
     r = [gon(d, s, ma, m) for m in man]
     thu_tu = [*dict.fromkeys(d['thu_tu']), 'Khác', 'Dùng chung nhiều màn']
-    return dict(ds=[r[:2] for r in ds], ma=ma, ten=ten, ngay=NGAY, nhom=[[n, sorted((f for f in r if f['nhom'] == n), key=lambda f: -f['lan'])] for n in dict.fromkeys(thu_tu) if any(f['nhom'] == n for f in r)])
+    return dict(ds=[r[:2] for r in ds], ma=ma, ten=ten, ngay=NGAY, tong=tong_loi(s, ma, r), nhom=[[n, sorted((f for f in r if f['nhom'] == n), key=lambda f: -f['lan'])] for n in dict.fromkeys(thu_tu) if any(f['nhom'] == n for f in r)])
 
 
 @route('GET', '/tt/api/cau-truc/chuc-nang', vai=('chu',))
