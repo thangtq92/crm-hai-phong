@@ -37,7 +37,7 @@ Nút [[Chăm sau mua]] ở đầu màn có sẵn khách tới lúc nên nhắn m
 
 Menu bên trái dài quá thì bấm tên nhóm để gập bớt. Máy nhớ cho lần sau.
 
-Màn nào mở nhiều thì ghim lên đầu menu, nhiều nhất 6 màn. Bấm [[Ghim menu]] ở đầu menu, tích các màn cần, bấm mũi tên lên để xếp thứ tự rồi [[Lưu]]. Mỗi dự án có danh sách ghim riêng, đổi máy vẫn còn. Trên điện thoại, các màn ghim đầu tiên nằm ngay ở thanh dưới.
+Màn nào mở nhiều thì ghim lên đầu menu, nhiều nhất 6 màn. Bấm [[Ghim menu]] ở đầu menu, tích các màn cần, bấm mũi tên lên để xếp thứ tự rồi [[Lưu]]. Mỗi dự án có danh sách ghim riêng, đổi máy vẫn còn. Trên điện thoại, màn đã ghim được giữ chỗ trước ở thanh dưới.
 
 Quản lý dự án đặt được danh sách ghim sẵn cho từng vai trò ở ô [[Áp dụng cho]]. Ai đã tự ghim thì giữ của mình. Ghim không mở thêm quyền: màn bạn không được xem thì không hiện.
 
@@ -64,10 +64,12 @@ ghi | [[Ghi kết quả]] | Dùng khi bạn đã nói chuyện với khách bằ
 them | Nút ba chấm | [[Mở kịch bản gọi]], chép lời nhắn, dời lịch hoặc mở hồ sơ.
 :::
 
-Dưới cùng màn hình là các màn hay dùng, [[Chat]], nút dấu cộng và [[Thêm]]:
+Thanh dưới cùng đổi theo việc bạn đang làm. Đang ở Đơn hàng thì hiện các màn về đơn và kho, sang Khách hàng thì hiện các màn chăm khách:
 
 - Nút dấu cộng ở giữa để thêm nhanh: lên đơn, thêm khách, thêm việc, tìm khách để gọi. Đang ở màn nào cũng bấm được. Vai chỉ xem thì không có nút này.
-- [[Thêm]] mở menu đủ các màn, xếp nhóm như trên máy tính. Nút ba gạch ở góc trên bên trái cũng mở menu này.
+- Màn bạn mở nhiều được đưa lên trước. Máy tự nhớ, mỗi điện thoại nhớ riêng.
+- Ô cuối bên phải là màn hay dùng nhất ở nhóm khác, để sang nhanh.
+- Nút ba gạch ở góc trên bên trái mở menu đủ các màn, xếp nhóm như trên máy tính. [[Chat]] nằm ở góc trên bên phải.
 
 Tên của bạn nằm yên ở cuối menu, bấm vào để đổi mật khẩu, tải lại hoặc đăng xuất. Đóng menu bằng nút cạnh tên, vuốt sang trái hoặc chạm ra ngoài. Đang cuộn dài thì chạm lại thẻ đang mở ở thanh dưới để về đầu trang.
 

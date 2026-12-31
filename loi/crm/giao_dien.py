@@ -25,6 +25,7 @@ HAM = {'tu-lam': ('khoiTuLam',), 'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'n
 SAU['khach-360'], HAM['khach-360'] = ('khach-360',), ('khach360',)  # tab 360 độ trong hồ sơ khách
 SAU['cho-hang'], HAM['cho-hang'] = ('cho-hang',), ('choHang', 'boChoHang', 'veChoHang')
 SAU['don-chan-do'], HAM['don-chan-do'] = ('don-chan-do',), ('doChan',)  # hộp số đo đơn dễ hoàn, quản lý bấm mới mở
+SAU['bang-phi'], HAM['bang-phi'] = ('bang-phi',), ('bangPhi',)  # bảng phí vận chuyển, quản lý bấm mới mở
 SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh cũ lúc máy để yên
 SAU['phong-anh'], HAM['phong-anh'] = ('phong-anh',), ('phongAnh',)  # chụm, chạm đúp trên ảnh đang mở lớn
 SAU['diem-danh'], HAM['diem-danh'] = ('diem-danh',), ('diemDanh',)  # như Trung tâm: chỉ cần khi máy chủ trả lượt điểm danh

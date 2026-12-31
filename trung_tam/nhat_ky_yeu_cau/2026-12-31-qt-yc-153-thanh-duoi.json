@@ -1,0 +1,39 @@
+[
+ {
+  "id": "qt-3112-yc-153-thanh-duoi",
+  "luc": "2026-12-31T14:00",
+  "phien": "Cloud 31/12, đội làm việc, YC-153",
+  "tk": "qt",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Tối ưu UX, UI menu chức năng bản di động. Phần menu dưới chân màn hình cần động cho từng chức năng, ưu tiên hiển thị tính năng hay dùng. Thay hẳn khối menu chung hiện tại đi.",
+  "ket_qua": "Thanh dưới trên điện thoại đổi theo nhóm chức năng đang mở, bỏ nút Thêm và khối cố định cũ. Ưu tiên màn đã ghim, rồi màn mở nhiều trên máy đó. Ô cuối là màn hay dùng nhất ở nhóm khác. Menu đủ màn mở ở góc trên bên trái, Chat ở góc trên bên phải. Dùng chung cho Trung tâm và mọi dự án. Chưa gộp, chưa lên Golive.",
+  "loai_vd": "kiem",
+  "van_de": "Mã mới làm gói tải đầu của dự án quá trần gần 1 nghìn byte, gói đầu Trung tâm quá 0,1 nghìn byte. Nhánh claude/ không được GitHub tự kiểm.",
+  "giai_phap": "Hộp Bảng phí vận chuyển tách ra tệp bang-phi.js, bấm mới tải; bảng tên gọn bỏ các dòng trùng tên màn. Chạy trong phiên trên mã 7beb9d14: 164 bộ đạt, thử tấn công 112 cách không cách nào lọt; bộ khach_thue_kiem chưa chạy được vì máy dùng quyền root. Lúc gộp thì đưa mã sang nhánh viec/qt- để GitHub kiểm.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2026-12-31T14:35"
+   },
+   {
+    "ten": "Chủ dự án xem và cho gộp",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "claude/affectionate-curie-kxlzjk",
+  "duyet": [
+   "YC-153"
+  ],
+  "phat_sinh": "Thêm bài kiểm toc_do vào lệnh kiểm trước khi đẩy, vì lệnh này đã bỏ sót lỗi quá trần. Sửa các chỗ hướng dẫn, cài đặt còn nhắc nút Thêm. Ghép main 9.0 giữa chừng, trùng bốn tệp, đã giữ đủ hai bên.",
+  "bai_hoc": "Thêm mã vào khung dùng chung thì đo gói tải đầu ngay, vì chỉ còn trống khoảng 200 byte."
+ }
+]

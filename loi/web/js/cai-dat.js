@@ -209,7 +209,7 @@
       than: html`<div class="luoi">
         ${o('Tên', html`<input name="name" maxlength="80" autocomplete="off" value="${u?.name || ''}">`, { bat: true })}
         ${tt ? '' : o('Tên đăng nhập', html`<input name="username" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" value="${u?.username || ''}">`, { bat: true, goi: 'Viết liền, không dấu' })}
-        ${minh ? tt ? '' : html`<p class="mo ca">Đổi mật khẩu của bạn: bấm vào tên mình ${matchMedia('(max-width: 860px)').matches ? 'trong mục Thêm' : 'ở góc dưới bên trái'}.</p>` : html`
+        ${minh ? tt ? '' : html`<p class="mo ca">Đổi mật khẩu của bạn: bấm vào tên mình ${matchMedia('(max-width: 860px)').matches ? 'ở cuối menu, mở bằng nút ba gạch góc trên bên trái' : 'ở góc dưới bên trái'}.</p>` : html`
         ${o('Vai trò', chon('role', [...new Set([...(u ? [u.role] : []), ...(u?.chu ? [] : vai_tro.map(v => v.id))])].map(i => [i, tenVai(i)]), u?.role || macDinh), { goi: html`<span data-mo-ta></span>${u?.chu ? html`<span>Đây là Chủ hệ thống, không đổi vai được.</span>` : App.laChu() ? '' : html`<span> Vai quản lý, xem cả đội, xuất khách do Chủ hệ thống cấp.</span>`}` })}
         ${tt ? '' : o(u?.co_mk ? 'Mật khẩu mới' : 'Mật khẩu', html`<span class="cai-dat-mk"><input type="password" name="password" autocomplete="new-password" placeholder="${u?.co_mk ? 'Để trống nếu không đổi' : ''}"><button type="button" class="nut phu be" data-hien>Hiện</button></span>`, { goi: u?.co_mk ? 'Ít nhất 8 ký tự' : 'Ít nhất 8 ký tự. Để trống thì chưa đăng nhập được' })}
         <p class="nhac vang ca" data-luu-y hidden>${icon('canh')}<span></span></p>`}</div>`,

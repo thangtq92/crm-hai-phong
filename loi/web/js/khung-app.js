@@ -47,12 +47,40 @@
     const man = document.createElement('div'); man.className = 'ben-man'; ben.after(man);
     man.addEventListener('click', () => App.ngan(false)); man.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     vuot(ben); theoMay();
-    on(g, 'click', '[data-mo-ngan], [data-them-man]', () => App.ngan(true));
+    on(g, 'click', '[data-mo-ngan]', () => App.ngan(true));
     on(g, 'click', '.ben a.muc', () => App.ngan(false));
   };
   /* Trên điện thoại nút thu gọn là nút đóng ngăn, không đổi lựa chọn đã nhớ cho máy tính */
   addEventListener('click', e => { if (dangMo() && e.target.closest?.('.ben #gon')) { e.stopPropagation(); App.ngan(false); } }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && dangMo() && !$('dialog[open]')) App.ngan(false); });
+
+  /* ---------- Thanh dưới trên điện thoại: đổi theo nhóm chức năng đang mở ----------
+     m = { nhom: [[mã màn]] như menu, ghim, macDinh, ten(mã), o: số ô, giua: nút cộng, khoa: chỗ nhớ lượt mở }. Ô cuối dành cho màn hay dùng nhất ở nhóm khác.
+     Thứ tự ưu tiên: màn đã ghim, màn máy này mở nhiều (mỗi ngày cũ đi bớt 5%), rồi danh sách mặc định. Chat đã có nút góc trên nên không chiếm ô */
+  let td, tdCo, tdMan, tdNha;
+  const soMo = () => { try { return Object(JSON.parse(nho.lay(td.khoa))); } catch { return {}; } };
+  const diemMo = (d, i, nay) => Array.isArray(d[i]) ? (+d[i][0] || 0) * .95 ** Math.max(0, nay - d[i][1]) : 0, homSo = () => Math.floor(Date.now() / 864e5);
+  const chonO = man => {
+    const ds = td.nhom.flat(); if (ds.length <= td.o) return ds;
+    const nha = td.nhom.find(n => n.includes(man)); if (tdCo.length && !nha || tdCo.includes(man) && tdNha === nha) return tdCo; /* còn trong nhóm thì các ô đứng yên */
+    const d = soMo(), nay = homSo(), hang = (a, i) => a.includes(i) ? a.indexOf(i) : 99;
+    const xep = a => a.filter(i => i !== 'chat-nb').sort((a, b) => hang(td.ghim, a) - hang(td.ghim, b) || diemMo(d, b, nay) - diemMo(d, a, nay) || hang(td.macDinh, a) - hang(td.macDinh, b));
+    const trong = xep(nha || []).slice(0, td.o - 1); if (nha && !trong.includes(man)) trong.splice(td.o - 2, 1, man);
+    const ngoai = xep(ds.filter(i => !nha?.includes(i))).slice(0, td.o - trong.length), dung = a => ds.filter(i => a.includes(i));
+    tdNha = nha; return [...dung(trong), ...dung(ngoai)];
+  };
+  App.thanhDuoi = m => { td = m; tdCo = []; tdMan = tdNha = null; };
+  /* Gọi mỗi lần đổi màn, trước khi đánh dấu màn đang mở */
+  App.doiThanhDuoi = man => {
+    const h = $('.duoi', goc()); if (!h || !td) return;
+    if (man !== tdMan && td.nhom.some(n => n.includes(man))) { const d = soMo(), nay = homSo(); d[man] = [+(diemMo(d, man, nay) + 1).toFixed(2), nay]; nho.dat(td.khoa, JSON.stringify(d)); }
+    tdMan = man;
+    const co = chonO(man); if (String(co) === String(tdCo)) return;
+    const cham = h.contains(document.activeElement); tdCo = co;
+    ve(h, html`${co.map((i, k) => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${td.ten(i)}</span></a>${k === 1 ? td.giua : ''}`)}`);
+    for (const a of $$('a', h)) { const e = $(`.ben [data-dem="${a.dataset.nav}"]`, goc()); if (e) a.append(e.cloneNode(true)); } /* số đếm chép từ menu, các lượt đếm sau tự cập nhật cả hai */
+    if (cham) $(`[data-nav="${man}"]`, h)?.focus({ preventScroll: true });
+  };
 
   /* Vuốt mép để lùi trên iPhone: máy đã tự trượt màn, CRM không trượt thêm lần nữa */
   let _hen; addEventListener('popstate', e => { HTML.classList.toggle('may-lui', !!e.hasUAVisualTransition); clearTimeout(_hen); _hen = setTimeout(() => HTML.classList.remove('may-lui'), 500); }, true);
