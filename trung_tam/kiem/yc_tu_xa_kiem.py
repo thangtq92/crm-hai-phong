@@ -56,6 +56,12 @@ with May(8747) as m:
     r = doc(khoa)
     kt('chỉ trả việc đã duyệt, việc gấp trước', [(d['hoi'], d['muc'], d['tt']) for d in r['ds']] == [('Việc gấp', 'Gấp', 'hang'), ('Việc đã gửi', 'Cao', 'gui'), ('Việc thường', 'Thường', 'hang')], r)
     kt('đọc xong việc vẫn ở nguyên ngăn', doc(khoa)['ds'] == r['ds'] and q.get(D + '?tt=hang')[1]['tong'] == 2)
+    kt('việc người giao tạo không phải việc tự giao', r['tu_giao_cho'] == [] and [d['tu_giao'] for d in r['ds']] == [False] * 3)
+    cu = c.execute('SELECT khoa FROM yc_muc WHERE id=?', (gui,)).fetchone()[0]
+    c.execute("UPDATE yc_muc SET khoa='tay:kd#thu' WHERE id=?", (gui,))
+    r2 = doc(khoa)
+    kt('việc CRM tự giao được đánh dấu, nằm trong danh sách chờ cho lên', [d['tu_giao'] for d in r2['ds']] == [False, True, False] and r2['tu_giao_cho'] == [f'YC-{gui}'], r2)
+    c.execute('UPDATE yc_muc SET khoa=? WHERE id=?', (cu, gui))
     q.post('/tt/api/so-yeu-cau/muc', {'viec': 'xoa', 'ids': [thuong]})
     kt('việc đã xóa thì thôi trả', [d['hoi'] for d in doc(khoa)['ds']] == ['Việc gấp', 'Việc đã gửi'])
 

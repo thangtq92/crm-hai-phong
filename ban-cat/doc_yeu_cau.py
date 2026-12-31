@@ -96,6 +96,8 @@ def main(a, goc=GOC):
             print(f'PHIẾU CỦA {t.cua}: {len(ds)} việc mới, {len(chuyen)} việc chuyển sang. Việc mới thì mở nhánh viec/{t.cua}-yc-<số>-<tên> để màn Điều phối nhận ra; việc chuyển sang thì làm tiếp đúng nhánh ghi ở đó.')
             print(json.dumps({'chuyen': chuyen, 'thu_tu_len_ban': d.get('thu_tu') or []}, ensure_ascii=False, indent=1))
         print(json.dumps(ds, ensure_ascii=False, indent=1))
+        if tu := [v['ma'] for v in ds if v.get('tu_giao')]:
+            print(f"VIỆC TỰ GIAO, DỪNG Ở NHÁNH: {', '.join(tu)}. CRM tự tạo, chủ dự án chưa đọc. Sửa, kiểm, đẩy nhánh rồi ghi Chờ bạn. Không gộp vào main, không đưa lên tới khi chủ dự án bấm Cho lên bản.", file=sys.stderr)
         if t.anh:
             os.makedirs(t.anh, exist_ok=True)
             for v in ds:

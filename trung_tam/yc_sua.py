@@ -1,6 +1,6 @@
 """Thêm, sửa, xóa và đặt mức ưu tiên cho từng yêu cầu ngay trong thẻ Duyệt việc, không cần mở tài liệu Google.
 
-Xóa mục tự thêm là xóa hẳn. Mục lấy từ tài liệu, sổ, đề xuất thì giữ lại dấu (ngăn 'xoa', không hiện ở đâu, câu chữ đã bỏ) để lần tổng hợp sau không lấy về lại."""
+Xóa mục tự thêm là xóa hẳn. Mục lấy từ tài liệu, sổ, đề xuất, và việc CRM tự giao, thì giữ lại dấu (ngăn 'xoa', không hiện ở đâu, câu chữ đã bỏ) để lần tổng hợp sau không lấy về lại, và nhánh làm việc tự giao đó vẫn bị chặn gộp (kd_tu_giao.chua_cho_len)."""
 import secrets
 
 from . import so_yeu_cau as S, yc_anh as A, yc_bao, yc_duyet as Y, yc_ls_ghi as G
@@ -83,7 +83,7 @@ def xoa(uid, ids):
         if any(r['id'] in xong and r['tt'] in ('hang', 'gui') for r in ds):
             raise Loi('Có việc đã xong, giữ lại để đối chiếu')
         for r in ds:
-            if r['khoa'].startswith('tay:'):
+            if r['khoa'].startswith('tay:') and not r['khoa'].startswith('tay:kd#'):
                 d.execute('DELETE FROM yc_muc WHERE id=?', (r['id'],))
             else:
                 d.execute("UPDATE yc_muc SET tt='xoa',hoi='',tieu='',ly='',gui='',phien='',doi=?,doi_boi=? WHERE id=?", (luc, uid, r['id']))

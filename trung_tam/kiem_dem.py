@@ -1,22 +1,22 @@
-"""Kiểm soát lỗi ban đêm (màn #phong-lap-trinh?the=kiem-dem): từng dự án được soi hai lượt trong khung 0h tới 5h, vấn đề đã soát kỹ thì nằm chờ chủ dự án duyệt. Chủ dự án yêu cầu 30/12/2026.
+"""Kiểm soát lỗi ban đêm (màn #phong-lap-trinh?the=kiem-dem): từng dự án được soi hai lượt trong khung 0h tới 5h, vấn đề đã soát kỹ thì CRM tự giao cho đội hoặc nằm chờ chủ dự án duyệt. Chủ dự án yêu cầu 30/12/2026.
 
-Bốn chặng, không nhảy bước: agent kiểm soát thu thập (lượt 1), Trưởng dự án soát lại năm điều ở lượt 2 cách ít nhất CACH phút, chủ dự án duyệt trên màn, lúc đó mới thành việc ở Duyệt việc.
-Chỉ đọc số đo. Không sửa mã, không bấm Tự sửa ở Sổ lỗi, không mở lại dự án, không đổi trạng thái lỗi. Phần thu thập và soát ở kd_soi.py.
+Bốn chặng, không nhảy bước: agent kiểm soát thu thập (lượt 1), Trưởng dự án soát lại năm điều ở lượt 2 cách ít nhất CACH phút, rồi mới thành việc ở Duyệt việc: lỗi ở đường khai sẵn trong kd_soan.TRANG thì kd_tu_giao.py tự giao (31/12/2026, tắt được), còn lại chờ chủ dự án duyệt trên màn.
+Chỉ đọc số đo. Không sửa mã, không bấm Tự sửa ở Sổ lỗi, không mở lại dự án, không đổi trạng thái lỗi, trừ lỗi của việc tự giao đã xong ba ngày không gặp lại. Phần thu thập và soát ở kd_soi.py.
 Mỗi nửa phút tối đa một dự án một lượt; máy đang bận thì chờ. Ngoài khung giờ không soi, kể cả khi đêm đó chưa xong."""
 import datetime as dt
 import json
 import logging
 import threading
 
-from . import du_an, goi_thue, kd_soi as K, nen, so_loi, so_yeu_cau as S, suc_khoe, thong_bao, yc_bao, yc_duyet as Y, yc_sua
+from . import du_an, goi_thue, kd_chac, kd_soan, kd_soi as K, kd_tu_giao as T, nen, so_loi, so_yeu_cau as S, suc_khoe, thong_bao, yc_bao, yc_duyet as Y, yc_sua
 from .nen import Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 TU, DEN, CHUONG = 0, 5, 7  # giờ mở, giờ đóng khung soi; giờ bắt đầu báo chuông
 SOAT_TU, CACH = 3, 30  # lượt 2 từ 3h, sau lần kiểm dữ liệu lúc 2h; cách lượt 1 ít nhất chừng này phút
 BAN_CPU, BAN_RAM = 70, 85  # phần trăm: máy đang dùng tới mức này thì nhường, nửa phút sau thử lại
+TRE = dt.time(4, 30)  # từ giờ này không đợi dự án soi dở nữa, giao phần đã đủ hai lượt
 GIU, GOP = 90, 30  # ngày giữ đêm và vấn đề đã hết; số việc duyệt một lần
 TT = {'chu': 'Chờ duyệt', 'thu': 'Chờ soát', 'theo_doi': 'Đang theo dõi', 'viec': 'Đã tạo việc', 'bo': 'Đã bỏ qua', 'het': 'Đã tự hết'}
-UU = {'nguy': 1, 'canh': 2}
 
 
 def khoi_tao():
@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS kd_muc(
   tt TEXT NOT NULL DEFAULT 'thu', dau TEXT NOT NULL, cuoi TEXT NOT NULL, dem INTEGER NOT NULL DEFAULT 1, soat TEXT NOT NULL DEFAULT '[]', soat_luc TEXT NOT NULL DEFAULT '',
   ly TEXT NOT NULL DEFAULT '', doi TEXT NOT NULL DEFAULT '', doi_boi INTEGER, yc INTEGER, bo_muc TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS kd_tt ON kd_muc(tt, id);""")
-    if so_loi.BAN and not goi_thue.LA_KHACH:  # chỉ máy chủ thật của nhà mình; máy thử, bài kiểm, khách thuê không tự chạy
+    T.khoi_tao()
+    if T.duoc_chay():  # chỉ máy chủ thật của nhà mình; máy thử, bài kiểm, khách thuê không tự chạy
         threading.Thread(target=_vong, daemon=True, name='kiem-dem').start()
 
 
@@ -70,7 +71,8 @@ def ghi_thu(d, ma, thay, luc):
         if not cu:
             d.execute('INSERT INTO kd_muc(khoa,ma,loai,muc,tieu,bang,cho,dau,cuoi) VALUES(?,?,?,?,?,?,?,?,?)', (v['khoa'], ma, v['loai'], *than, luc, luc))
             continue
-        lai = cu['tt'] == 'viec' and cu['yc'] in xong
+        # số đo có từ trước lúc việc xong thì chưa phải là gặp lại
+        lai = cu['tt'] == 'viec' and cu['yc'] in xong and T.gap_lai(v['luc'], v['goi'], cu['xong'])
         nang = cu['tt'] == 'bo' and v['muc'] == 'nguy' and cu['bo_muc'] != 'nguy'
         tt = 'thu' if lai or nang or cu['tt'] in ('thu', 'theo_doi', 'het') else cu['tt']  # đang chờ duyệt thì ở yên, không biến mất khỏi màn giữa đêm
         ly = f"{Y.ma(cu['yc'])} đã xong mà đêm nay vẫn gặp" if lai else 'Bạn từng bỏ qua, nay nặng hơn' if nang else cu['ly'] if tt in ('viec', 'bo', 'chu') else ''
@@ -80,7 +82,7 @@ def ghi_thu(d, ma, thay, luc):
 def ghi_soat(d, ma, thay, luc):
     """Lượt 2: xét từng vấn đề còn mở của dự án theo năm điều. Trả số vấn đề đưa lên chủ dự án."""
     co, so = {v['khoa']: v for v in thay}, 0
-    mo = rows(d.execute("SELECT id,tieu,hoi FROM yc_muc WHERE tt IN('moi','hang','gui','tam') AND id NOT IN(SELECT value FROM json_each(?))", (json.dumps(sorted(Y._da_xong())),)))
+    mo = T.viec_mo(d)
     for r in rows(d.execute("SELECT * FROM kd_muc WHERE ma=? AND tt IN('thu','theo_doi','chu')", (ma,))):
         v = co.get(r['khoa'])
         mot = r['cuoi'][:10] == luc[:10]  # lượt 1 đêm nay có thấy
@@ -128,9 +130,11 @@ def bao_sang(nay):
         return  # vừa lên bản có phần này, chưa qua đêm nào
     n = one(nen.db().execute("SELECT COUNT(*) n FROM kd_muc WHERE tt='chu'"))['n']
     thieu = sum((m, 2) not in da for m in ds)
-    if n or thieu:
-        tieu = f'{n} vấn đề của dự án chờ bạn duyệt' if n else f'Đêm qua còn {thieu} dự án chưa soi xong'
-        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), tieu, 'Trưởng dự án đã soát. Bạn duyệt thì mới thành việc.' if n else 'Đêm nay soi tiếp.', 'phong-lap-trinh?the=kiem-dem', 'Mở để duyệt' if n else 'Mở xem', 'Phòng phát triển hệ thống', khoa=f'kd:{ngay}')
+    dem = T.dem_qua()
+    tu = len(dem['viec']) if dem['ngay'] == ngay else 0
+    if n or thieu or tu:
+        tieu = f'CRM đã tự giao {tu} lỗi, ' + (f'còn {n} việc cần bạn duyệt' if n else 'không có việc nào cần bạn duyệt') if tu else f'{n} vấn đề của dự án chờ bạn duyệt' if n else f'Đêm qua còn {thieu} dự án chưa soi xong'
+        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), tieu, 'Trưởng dự án đã soát. Bạn duyệt thì mới thành việc.' if n else 'Đội sẽ tự nhận việc, bạn không phải làm gì.' if tu else 'Đêm nay soi tiếp.', 'phong-lap-trinh?the=kiem-dem' + '&tt=chu' * bool(n), 'Mở để duyệt' if n else 'Mở xem', 'Phòng phát triển hệ thống', khoa=f'kd:{ngay}')
 
 
 def _nhip(nay):
@@ -139,20 +143,34 @@ def _nhip(nay):
     ds = _cac_du_an()
     ke = viec_ke(nay, list(ds), _da(nay.date().isoformat()))
     if not ke:
-        return None
+        return _tu_giao(nay, ds)
     c = suc_khoe.mo()
     try:
         if _ban(c):
-            return None
+            return _tu_giao(nay, ds)
     finally:
         c.close()
     mot_luot(ke[0], ds[ke[0]], ke[1])
     with ghi() as d:
         _don(d)
+    return _tu_giao(nay, ds)
+
+
+def _tu_giao(nay, ds):
+    """Mọi dự án đủ hai lượt thì tới phần tự giao; từ TRE thì giao cho dự án nào đã đủ, một dự án kẹt không làm cả đêm mất lượt. Gọi nhiều lần trong đêm cũng chỉ giao một lần."""
+    ngay = nay.date().isoformat()
+    da = _da(ngay)
+    du = {m for m in ds if (m, 2) in da}
+    if trong_khung(nay) and du and (len(du) == len(ds) or nay.time() >= TRE):
+        T.chay(ngay, du)
 
 
 def _vong():
     da_bao = ''
+    try:
+        T.ghi_xong()
+    except Exception:  # noqa: BLE001 - lượt tự giao trong đêm còn ghi lại lần nữa
+        logging.exception('Kiểm soát lỗi ban đêm: chưa ghi được việc đã xong')
     while True:
         nen.nghi(30)
         nay = dt.datetime.now()
@@ -166,15 +184,6 @@ def _vong():
 
 
 # ---------- Màn duyệt ----------
-def _hoi(r, ten):
-    """Câu của việc, soạn từ đúng những gì chủ dự án đang thấy trên màn."""
-    cho, pa = json.loads(r['cho']), K.phuong_an(r['loai'])
-    tep = f"{cho['tep']}{' dòng %s' % cho['dong'] if cho.get('dong') else ''}" if cho.get('tep') else ''
-    dong = [f"{ten}: {r['tieu']}"[:yc_sua.TIEU], 'Bằng chứng: ' + '; '.join(json.loads(r['bang'])), f'Chỗ cần xem: {tep or cho.get("duong") or cho.get("vet") or "chưa rõ, tìm chỗ sửa trước"}', 'Hướng làm: ' + ' '.join(pa['b']),
-            f"Thêm phép kiểm cho đúng tình huống này. Nguồn: Kiểm soát lỗi ban đêm, mục {r['id']}, thấy {r['dem']} đêm."]
-    return '\n'.join(dong)[:Y.DAI], dong[0]
-
-
 def _lay(d, ids, tt):
     ds = rows(d.execute('SELECT * FROM kd_muc WHERE id IN(SELECT value FROM json_each(?)) ORDER BY id', (json.dumps(ids),)))
     if len(ds) != len(ids) or any(r['tt'] not in tt for r in ds):
@@ -183,14 +192,16 @@ def _lay(d, ids, tt):
 
 
 def duyet(uid, ids):
-    """Chỉ mục trưởng dự án đã soát đạt. Tạo việc và đổi ngăn trong cùng một lần ghi: bấm hai lần không ra hai việc."""
-    ten, ra = _cac_du_an(), []
+    """Chỉ mục trưởng dự án đã soát đạt. Các mục cùng một đường thành một việc. Tạo việc và đổi ngăn trong cùng một lần ghi: bấm hai lần không ra hai việc."""
+    ds = _lay(nen.db(), ids, ('chu',))
+    that, so, ra = kd_soan.ma_that(), kd_soan.so_lieu(ds), []
+    if not that[0]:  # chưa có mã để đối chiếu thì câu việc không nêu được chỗ sửa
+        raise Loi('CRM đang đọc mã đang chạy nên chưa soạn được việc. Chờ một phút rồi bấm lại')
+    viec = [(n, kd_soan.soan_duyet(n, that, so, all(kd_chac.chac(r, that, so) for r in n))) for n in kd_soan.nhom(ds, that, so)]
     with ghi() as d:
-        for r in _lay(d, ids, ('chu',)):
-            hoi, tieu = _hoi(r, ten.get(r['ma'], r['ma']))
-            v = yc_sua.them(uid, hoi, UU[r['muc']], 'hang', tieu=tieu, loai='sua')
-            d.execute("UPDATE kd_muc SET tt='viec',yc=?,ly='',doi=?,doi_boi=? WHERE id=?", (v['id'], bay_gio(), uid, r['id']))
-            ra.append(v['ma'])
+        _lay(d, ids, ('chu',))
+        for (r, *cung), cau in viec:
+            ra.append(T.tao_viec(d, r, uid, *cau, cung=cung)['ma'])
         nhat_ky(uid, 'Kiểm soát lỗi ban đêm', 'Duyệt tạo việc: ' + ', '.join(ra))
     return {'ma': ra}
 
@@ -209,7 +220,7 @@ def mo_lai(uid, ids):
     """Bỏ qua nhầm: về ngăn theo dõi, đêm sau soát lại từ đầu chứ không vào thẳng ngăn chờ duyệt."""
     with ghi() as d:
         ds = _lay(d, ids, ('bo',))
-        d.executemany("UPDATE kd_muc SET tt='theo_doi',ly='Bạn mở lại, đêm sau soát lại',doi=?,doi_boi=? WHERE id=?", [(bay_gio(), uid, r['id']) for r in ds])
+        d.executemany("UPDATE kd_muc SET tt='theo_doi',bo_muc='',ly='Bạn mở lại, đêm sau soát lại',doi=?,doi_boi=? WHERE id=?", [(bay_gio(), uid, r['id']) for r in ds])
         nhat_ky(uid, 'Kiểm soát lỗi ban đêm', f"Mở lại mục {', '.join(str(r['id']) for r in ds)}")
     return {'so': len(ds)}
 
@@ -221,17 +232,19 @@ def danh_sach(tt, ma, trang, moi):
     cho = dict(d.execute("SELECT ma,COUNT(*) FROM kd_muc WHERE tt='chu' GROUP BY ma").fetchall())
     ngay = one(d.execute('SELECT MAX(ngay) n FROM kd_luot'))['n'] or ''
     luot = {(r['ma'], r['luot']): r for r in rows(d.execute('SELECT * FROM kd_luot WHERE ngay=?', (ngay,)))}
-    ds = []
-    for r in rows(d.execute("SELECT * FROM kd_muc WHERE tt=? AND (?='' OR ma=?) ORDER BY muc='nguy' DESC,cuoi DESC,id DESC LIMIT ? OFFSET ?", (tt, ma, ma, moi, (trang - 1) * moi))):
-        ds.append({k: r[k] for k in ('id', 'ma', 'loai', 'muc', 'tieu', 'dau', 'cuoi', 'dem', 'soat_luc', 'ly', 'doi')} | {'ten': ten.get(r['ma'], r['ma']), 'bang': json.loads(r['bang']), 'cho': json.loads(r['cho']), 'soat': json.loads(r['soat']), 'pa': K.phuong_an(r['loai']), 'yc': Y.ma(r['yc']) if r['yc'] else ''})
+    muc = rows(d.execute("SELECT * FROM kd_muc WHERE tt=? AND (?='' OR ma=?) ORDER BY muc='nguy' DESC,cuoi DESC,id DESC LIMIT ? OFFSET ?", (tt, ma, ma, moi, (trang - 1) * moi)))
+    ds, that, so = [], kd_soan.ma_that() if tt == 'chu' else ({}, {}), kd_soan.so_lieu(muc) if tt == 'chu' and muc else None
+    ly_len = T.len_duoc(d, [r['id'] for r in muc]) if tt == 'viec' else {}
+    for r in muc:
+        ds.append({k: r[k] for k in ('id', 'ma', 'loai', 'muc', 'tieu', 'dau', 'cuoi', 'dem', 'soat_luc', 'ly', 'tu_ly', 'doi')} | {'ten': ten.get(r['ma'], r['ma']), 'bang': json.loads(r['bang']), 'cho': json.loads(r['cho']), 'soat': json.loads(r['soat']), 'pa': K.phuong_an(r['loai']), 'yc': Y.ma(r['yc']) if r['yc'] else '', 'tu': bool(r['tu_khoa']), 'len_luc': r['len_luc'], 'chac': tt == 'chu' and kd_chac.chac(r, that, so), 'len_ly': ly_len.get(r['id'], '')})
     lay = lambda m, n: luot.get((m, n)) or {}  # noqa: E731
-    return {'luc': bay_gio(), 'khung': [TU, DEN], 'ngay': ngay, 'dem': {k: dem.get(k, 0) for k in TT}, 'ten_tt': TT, 'tt': tt, 'tong': dem.get(tt, 0), 'trang': trang, 'moi': moi, 'ds': ds,
+    return {'luc': bay_gio(), 'khung': [TU, DEN], 'ngay': ngay, 'dem': {k: dem.get(k, 0) for k in TT}, 'ten_tt': TT, 'tt': tt, 'tong': dem.get(tt, 0), 'trang': trang, 'moi': moi, 'ds': ds, 'doc_ma': bool(that[0]), 'tu_giao': T.tinh_trang(),
             'du_an': [{'ma': m, 'ten': t, 'luot1': lay(m, 1).get('luc', ''), 'luot2': lay(m, 2).get('luc', ''), 'loi': lay(m, 2).get('loi') or lay(m, 1).get('loi') or '', 'cho': cho.get(m, 0)} for m, t in ten.items()]}
 
 
 @route('GET', '/tt/api/phong-lap-trinh/kiem-dem', vai=('chu',))
 def xem(x):
-    """?tt=&ma=&trang=&moi= -> {luc, khung, dem, ten_tt, tt, du_an:[{ma, ten, luot1, luot2, loi, cho}], ds, tong, trang, moi}, xem DOC.md."""
+    """?tt=&ma=&trang=&moi= -> {luc, khung, dem, ten_tt, tt, du_an:[{ma, ten, luot1, luot2, loi, cho}], ds, tong, trang, moi, tu_giao}, xem DOC.md."""
     Y._quyen(x)
     tt, ma = x.q.get('tt') or 'chu', chuoi(x.q.get('ma'), 31)
     trang, moi = so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
@@ -242,13 +255,18 @@ def xem(x):
 
 @route('POST', '/tt/api/phong-lap-trinh/kiem-dem', vai=('chu',))
 def lam(x):
-    """{viec:'duyet', ids} -> {ma:[YC-số]}; {viec:'bo', ids, ly} -> {so}; {viec:'mo_lai', ids} -> {so}."""
+    """{viec:'duyet', ids} -> {ma:[YC-số]}; {viec:'bo', ids, ly} -> {so}; {viec:'mo_lai', ids}, {viec:'len_ban', ids} -> {so}; {viec:'tu_giao', bat} -> {bat}."""
     Y._quyen(x)
-    viec, ids = x.body.get('viec'), Y.cac_ma(x.body.get('ids'), GOP)
+    viec = x.body.get('viec')
+    if viec == 'tu_giao':
+        return T.dat(x.user['id'], x.body.get('bat'))
+    ids = Y.cac_ma(x.body.get('ids'), GOP)
     if viec == 'duyet':
         return duyet(x.user['id'], ids)
     if viec == 'bo':
         return bo(x.user['id'], ids, chuoi(x.body.get('ly'), Y.LY))
+    if viec == 'len_ban':
+        return T.cho_len(x.user['id'], ids)
     if viec == 'mo_lai':
         return mo_lai(x.user['id'], ids)
     raise Loi('Việc cần làm chưa đúng')

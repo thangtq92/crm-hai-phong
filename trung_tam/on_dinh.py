@@ -7,8 +7,8 @@ import os
 import threading
 import time
 
-from . import cai_tien, cau_truc, du_an, giam_sat, goi_thue, len_ban, nen, on_dinh_goc as G, on_dinh_pa as PA, so_loi, so_yeu_cau, soi_tien_trinh, suc_khoe
-from .nen import Loi, bay_gio, lui_ngay, route
+from . import cai_tien, cau_truc, du_an, giam_sat, goi_thue, len_ban, nen, on_dinh_goc as G, on_dinh_pa as PA, so_loi, so_yeu_cau, soi_tien_trinh, suc_khoe, yc_duyet as Y
+from .nen import Loi, bay_gio, lui_ngay, route, rows
 
 NGAY, NHIEU, GIU = 7, 12, 20  # xem mấy ngày; tối đa mấy vụ; giây nhớ kết quả
 BAC = {'nguy': 0, 'canh': 1, 'tot': 2}
@@ -134,9 +134,19 @@ def lap():
         return kq
 
 
+def kem_viec(vu):
+    """Gắn việc: {ma, ten, mo} vào vụ đã có việc từ Lỗi soi ban đêm. Đọc mới mỗi lần, không nằm trong phần nhớ tạm. mo: việc chưa xong."""
+    khoa = {v['khoa'] if v['loai'] == 'su_co' else 'canh_bao-' + v['khoa'] for v in vu}
+    xong = Y._da_xong()
+    co = {r['khoa']: {'ma': Y.ma(r['id']), 'ten': Y.TT['xong' if r['id'] in xong else r['tt']], 'mo': r['id'] not in xong and r['tt'] != 'loai'} for r in rows(nen.db().execute(
+        "SELECT k.khoa,m.id,m.tt FROM kd_muc k JOIN yc_muc m ON m.id=k.yc WHERE k.tt='viec' AND m.tt<>'xoa' AND k.khoa IN(SELECT value FROM json_each(?))", (json.dumps(sorted(khoa)),)))}
+    return [v | {'viec': co.get(v['khoa'] if v['loai'] == 'su_co' else 'canh_bao-' + v['khoa'])} for v in vu]
+
+
 @route('GET', '/tt/api/on-dinh', vai=('chu',))
 def xem(x):
     """Dạng trả về ghi ở trung_tam/DOC.md."""
     if goi_thue.LA_KHACH:
         raise Loi('Không có phần này', 404)
-    return lap() | {'giao': so_yeu_cau.duoc_xem(x.user)}
+    kq, giao = lap(), so_yeu_cau.duoc_xem(x.user)
+    return kq | {'giao': giao} | ({'vu': kem_viec(kq['vu'])} if giao else {})

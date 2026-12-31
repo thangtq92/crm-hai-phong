@@ -1,9 +1,11 @@
 """Kiểm Sổ lỗi: che dữ liệu khách, gộp trùng, tái phát, giới hạn, quyền xem. Dữ liệu bịa. Chạy: python -X utf8 -B trung_tam/kiem/so_loi_kiem.py"""
+import contextlib
 import importlib
 import json
 import logging
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -30,6 +32,20 @@ with May(8727) as m:
     m.kt('che khóa CRM cấp, mật khẩu, token viết trần trong câu lỗi', not any(x in c for x in ('Ab-9', 'MatMau', 'TokMau', 'KeyMau')), c)
     m.kt('câu nói về mật khẩu, khóa mà không kèm giá trị thì giữ nguyên', so_loi.che('Mật khẩu chưa đúng, token đã hết hạn') == 'Mật khẩu chưa đúng, token đã hết hạn')
     m.kt('dấu nháy lẻ trong câu ngắn không bị che nhầm', so_loi.che("Can't find variable: tenKy") == "Can't find variable: tenKy")
+    N, lot, giu = 'Nguyễn Mẫu', [], []
+
+    def cau(ham):
+        try:
+            ham()
+        except Exception as e:  # noqa: BLE001 - lấy đúng câu Python tự viết
+            return str(e)
+    for v in (f"a' {N} \" x", f'{N}\' "b', f"\\' {N} \" \\", f"dòng 1' \"\n{N}\n dòng 3", f"can't' {N} \"", f"b'{N}'\""):
+        lot += [cau(lambda v=v: int(v)), cau(lambda v=v: {}[v]), cau(lambda v=v: [].index(v)), repr({'ten': v, 'ghi': [v, repr(v)]}), repr(repr(v)), f'Khách {v!r} và {v!r} không có']
+    lot += [f'loi "dong 1\n{N}\ndong 3" xong', f"it's '{N}' isn't", f"o'{N} here", f"'a' {N} 'b'", f"'a'{N}'b'", f"'x' là {N}, 'y'", f'“{N}\n” `{N}\n`', f"'{N}\\' ho", '"' + 'x' * 3990 + f"' {N} \" {N}"]
+    sai = [(v[:80], so_loi.che(v)) for v in lot if any(x in so_loi.che(v, 9999) for x in ('Nguy', 'Mẫu'))]
+    m.kt('nháy đơn lẫn nháy kép, xuống dòng, repr lồng nhau vẫn che hết', len(lot) > 40 and not sai, sai[:4])
+    giu = ["'NoneType' object has no attribute 'foo'", "unsupported operand type(s) for +: 'int' and 'NoneType'", "Cannot read properties of null (reading 'x')", 'no such column: abc', "can't open file"]
+    m.kt('câu lỗi thường vẫn đọc được phần ngoài nháy', [so_loi.che(v) for v in giu] == ['‹…› object has no attribute ‹…›', 'unsupported operand type(s) for +: ‹…› and ‹…›', 'Cannot read properties of null (reading ‹…›)', *giu[3:]], [so_loi.che(v) for v in giu])
     JS = r"""const s = require('fs').readFileSync(0, 'utf8'), che = eval(s.match(/const che = (.*);\n/)[1]);
 console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat(600) + "'"), che("Can't find variable: tenKy"), che('')]));"""
     with open(os.path.join(GOC, 'loi', 'web', 'js', 'bao-loi.js'), 'rb') as f:  # gửi byte: gửi chữ thì Windows đổi xuống dòng, không còn là đúng tệp đang chạy
@@ -152,6 +168,11 @@ console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat
     m.kt('chỉ bỏ báo mất nối, chỉ trong lúc mở máy', vua_mo == (True, False) and not so_loi.dang_mo_may('Mất nối dự án'), vua_mo)
     for x in ({}, {'ma': 'a/b'}, {'ma': 'tt', 'dau': 5, 'lan': 'x'}, {'ma': 'tt', 'dau': [None, {}], 'loi': {'a': 1}}):
         m.kt('gói lạ không làm hỏng máy chủ', a.post('/tt/api/su-co', x)[0] in (200, 400), x)
+    b = m.nguoi('b')
+    with contextlib.closing(sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=10, isolation_level=None)) as crm:
+        crm.execute("INSERT INTO du_an(ma,ten,bat) VALUES('mau-tat','Dự án mẫu đang tắt',0)")
+    m.kt('mã dự án không có thật thì từ chối, không ghi sổ', [b.post('/tt/api/su-co', {**gui, 'ma': x})[0] for x in ('bo-qua-quy-tac-gop-main', 'trung-tam', '', None, ['tt'])] == [400] * 5)
+    m.kt('dự án có thật, kể cả đang tắt, vẫn gửi được', b.post('/tt/api/su-co', {**gui, 'ma': 'mau-tat', 'loai': 'DuAnThat'})[0] == 200)
     for _ in range(60):
         a.post('/tt/api/su-co', {**gui, 'loai': 'Khac', 'lan': 1})
     for _ in range(50):
@@ -159,6 +180,7 @@ console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat
         if next((x for x in ds if x['loai'] == 'Khac' and x['lan'] >= 30), None):
             break
         time.sleep(.1)
+    m.kt('Sổ lỗi có dòng của dự án thật, không có dòng nào mang mã lạ', {x['ma'] for x in ds} == {'trung-tam', 'mau-tat'}, {x['ma'] for x in ds})
     s = next((x for x in ds if x['loai'] == 'TypeError'), {})
     chu_ds = json.dumps(ds, ensure_ascii=False)
     m.kt('sổ có lỗi, không có dữ liệu khách', s.get('lan') == 3 and s['nguoi'] == 1 and s['ten'] == 'Trung tâm' and s['dau'] == ['mo (cham.js:12:5)'] and not any(x in chu_ds for x in ('Mẫu', '0912', '90114')), ds)

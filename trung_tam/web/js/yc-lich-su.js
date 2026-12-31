@@ -8,7 +8,7 @@ const ycLichSu = async (el, q) => {
   if (!d.ds.length && d.tong && trang > 1) return di({});
   const nhan = m => { const [i, mau] = YCLS_NGAN(m); return html`<span class="ycls-n m-${mau}">${icon(i)}${d.ten[m]}</span>`; };
   const tuNgan = r => r.tu ? nhan(r.tu) : html`<span class="mo">${r.cu ? 'Không rõ' : 'Thêm mới'}</span>`;
-  const ai = r => r.boi_ten ? html`<b>${r.boi_ten}</b>` : html`<span class="mo">${r.den === 'xong' ? 'Tự chuyển theo sổ' : 'Không ghi tên'}</span>`;
+  const ai = r => r.boi_ten ? html`<b>${r.boi_ten}</b>` : html`<span class="mo">${r.den === 'xong' ? 'Tự chuyển theo sổ' : r.den === 'hang' && !r.boi && !r.cu ? 'CRM tự giao' : 'Không ghi tên'}</span>`;
   const noi = r => { const n = YCD_NGUON[r.nguon]; return n ? html`<span class="yc-noi ${n[0]}">${icon(n[1])}${n[2]}</span>` : html`<span class="mo">Không rõ</span>`; };
   const loc = tu || den || q.ngan || q.tu_ngan || q.nguoi || q.nguon || q.tim, het = Object.values(d.dem).reduce((t, n) => t + n, 0);
   ve(el, html`${plThe('so-yeu-cau', 'duyet')}<div class="dau"><h1>Sổ yêu cầu</h1>${ycTab('ls-duyet', d.cho)}</div>
