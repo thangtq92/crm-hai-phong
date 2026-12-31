@@ -1,0 +1,35 @@
+[
+ {
+  "phien": "Cloud 31/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiếu lc giao, Chặng 0 việc 1",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2026-12-31T19:50",
+  "ma": "viec/th-khach-len-nhanh",
+  "id": "th-3112-khach-len-nhanh",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Đồng ý làm hết cho tôi. Mở rộng theo phương án A, làm Chặng 0 trước. Việc 1: khách thuê lên bản mới nhanh hơn.",
+  "ket_qua": "Mở lại một khách thuê từ 6 giây còn 1,4 đến 2,1 giây, đo 5 lượt trên máy thử. Câu trả lời tốt vẫn nhớ 5 giây, chưa sẵn sàng chỉ nhớ nửa giây nên người ngoài hỏi dồn không làm nặng máy.",
+  "loai_vd": "",
+  "van_de": "Chưa đo trên máy chủ thật. Lệnh mở lại hàng loạt coi là xong ngay khi trang trả lời, dù dự án bên trong còn đang mở.",
+  "giai_phap": "Đổi thời gian nhớ ở trung_tam/giam_sat.py. Muốn lệnh mở lại chờ tới lúc sẵn sàng thì làm riêng ở khach_crm.py.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T19:50"
+   },
+   {
+    "ten": "Viết, đo trước và sau",
+    "luc": "2026-12-31T19:52"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   }
+  ],
+  "tk": "th",
+  "phat_sinh": "Không có"
+ }
+]
