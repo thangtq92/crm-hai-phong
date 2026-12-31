@@ -12,12 +12,12 @@ MA = r"""
 const vm = require('vm'), fs = require('fs'), kq = [], kt = (ten, dung, them) => kq.push([ten, !!dung, String(them ?? '')]);
 let ngay = 20000, kho = {}, o = [], ve_ = 0; const D = class extends Date { static now() { return ngay * 864e5 + 5; } };
 const thanh = { contains: () => false }, khung = { classList: { contains: () => false } }, document = { documentElement: { classList: { toggle() { }, contains: () => false } }, addEventListener() { }, activeElement: null };
-const ctx = { document, console, Date: D, JSON, Math, setTimeout, clearTimeout, performance, scrollY: 0, addEventListener() { }, matchMedia: () => ({ addEventListener() { } }), icon: () => '', dienThoai: () => true, on() { },
+const ctx = { document, console, Date: D, JSON, Math, setTimeout, clearTimeout, performance, scrollY: 0, addEventListener() { }, matchMedia: () => ({ addEventListener() { } }), icon: () => '', dienThoai: () => true, on() { }, nho: { lay: k => kho[k] ?? null, dat: (k, v) => { kho[k] = v; } },
   $: s => s === '.khung' ? khung : s === '.duoi' ? thanh : null, $$: () => [], html: (c, ...v) => c.reduce((a, x, i) => a + x + (i < v.length ? Array.isArray(v[i]) ? v[i].join('') : v[i] : ''), ''),
   ve: (h, chu) => { ve_++; o = [...chu.matchAll(/data-nav="([^"]+)"|(CONG)/g)].map(m => m[1] || '+'); }, App: { pages: new Proxy({}, { get: (t, k) => ({ ten: k, icon: k }) }) } };
 vm.createContext(ctx); vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx);
 const { App } = ctx, NHOM = [['tq', 'viec', 'chat-nb', 'tin', 'lich'], ['don', 'hoan', 'kho', 'sp', 'kn'], ['cd']];
-const mo = (them = {}) => App.thanhDuoi({ nhom: NHOM, ghim: [], macDinh: ['tq', 'viec', 'don', 'kho'], ten: i => i, o: 5, giua: '', lay: () => kho.a, dat: v => { kho.a = v; }, ...them }), di = m => { App.doiThanhDuoi(m); return o.join(); };
+const mo = (them = {}) => App.thanhDuoi({ nhom: NHOM, ghim: [], macDinh: ['tq', 'viec', 'don', 'kho'], ten: i => i, o: 5, giua: '', khoa: 'a', ...them }), di = m => { App.doiThanhDuoi(m); return o.join(); };
 mo(); let r = di('tq'); kt('máy chưa có lượt mở nào: các màn cùng nhóm trước, ô cuối là màn mặc định của nhóm khác', r === 'tq,viec,tin,lich,don', r);
 r = di('don'); kt('sang nhóm khác thì thanh dưới đổi theo nhóm đó', r === 'don,hoan,kho,sp,tq', r);
 r = di('kn'); kt('màn đang mở luôn có mặt trên thanh', r === 'don,hoan,kho,kn,tq', r);
@@ -63,7 +63,7 @@ for ten, tep in (('dự án', ('loi', 'web', 'js', 'khoi-dong.js')), ('Trung tâ
     s = doc(*tep)
     kt(f'{ten}: thanh dưới khai một lần, đổi trước khi đánh dấu màn đang mở', s.count('App.thanhDuoi({') == 1 and re.search(r"App\.doiThanhDuoi\([^;]+; \$\$\('\[data-nav\]'\)", s))
     kt(f'{ten}: không còn khối menu chung và nút Thêm cũ', 'data-them-man' not in s and re.search(r'<nav class="duoi"[^>]*></nav>', s) if ten == 'Trung tâm' else 'data-them-man' not in s)
-    kt(f'{ten}: số lần mở nhớ riêng từng tài khoản', re.search(r"KHOA_MO = [^;]*App\.me\.id", s))
+    kt(f'{ten}: số lần mở nhớ riêng từng tài khoản', re.search(r"khoa: [^)]*hay-mo:[^)]*App\.me\.id", s))
 kt('vẫn còn nút mở menu đủ màn ở góc trái', 'data-mo-ngan' in doc('loi', 'web', 'js', 'khung-app.js'))
 
 print(f'Đạt {dat}, hỏng {sai}')
