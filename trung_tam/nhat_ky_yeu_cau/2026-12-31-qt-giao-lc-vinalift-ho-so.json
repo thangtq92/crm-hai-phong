@@ -1,0 +1,45 @@
+[
+ {
+  "id": "qt-3112-giao-lc-vinalift-ho-so",
+  "luc": "2026-12-31T09:31",
+  "phien": "Cloud 31/12, qt giao việc Vinalift",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmiqpd8jpjajZUeCXxK",
+  "nhom": "tu_van",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "viec/lc-vinalift-ho-so-tri-thuc",
+  "hoi": "Dự án Vinalift đọc tri thức, tài liệu mới nhất, chủ yếu lấy tri thức CMO và tài liệu để tự bổ sung các hạng mục này cho tôi (14 phần Master Context ở màn Hồ sơ dự án), tiếp tục phân tích tri thức để đề xuất thêm tài liệu, màn hình, tính năng, quy trình cải tiến cho phù hợp nhất. Giao tài khoản lc làm chính. Tài khoản lc có hết tri thức, trước từng làm.",
+  "ket_qua": "GIAO VIỆC lc, chủ dự án giao thẳng ngày 31/12/2026. Lúc giao, 14 phần đều trống, 11 phần bắt buộc.\nPHẦN 1, soạn đủ 14 phần: đọc tri thức CMO và thư mục Drive của dự án (link do chủ dự án dán trong phiên lc). Tên phần, câu hỏi, khóa phần lấy ở loi/crm/dv_mc.py, biến PHAN. Mỗi phần có Nội dung tối đa 6000 chữ và Nguồn tối đa 500 chữ, ghi rõ tệp nào, ngày nào. Không có nguồn thì không viết, chuyển sang phần Điều chưa biết kèm hỏi ai, bao giờ. Tài liệu lệch nhau thì ghi cả hai số, không tự chọn. Tài liệu cũ và mới khác nhau thì nêu ngày của từng bản.\nPHẦN 2, đề xuất cải tiến bốn nhóm: tài liệu còn thiếu, màn hình, tính năng, quy trình. Mỗi mục nêu: căn cứ ở tài liệu nào, ai dùng, được gì, công nhỏ, vừa hay lớn, đã có sẵn phần nào trong CRM. Xếp thứ tự nên làm trước. Chủ dự án chọn rồi mới viết mã.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên qt không đọc được thư mục Drive (phải đăng nhập), không có tri thức CMO, và khóa của phiên chỉ đọc Sổ yêu cầu nên không ghi được vào Hồ sơ dự án. Phiếu chỉ được làm khi có phiên lc mở và đọc nhánh này.",
+  "giai_phap": "BẢO MẬT: kho này công khai, không đưa nội dung 14 phần, tài liệu, link Drive, tên người, tên khách, giá vào kho. Bản soạn đưa riêng cho chủ dự án trong phiên lc. ĐƯA VÀO CRM: người có quyền Sửa hồ sơ dự án dán từng phần, lưu là Đề xuất, không ghi là đã chốt. SOI TRƯỚC: câu cấm ở du_an/vinalift/du_an.json và media.json, từ tuyệt đối ở dv_mc.TUYET_DOI, không ghi mật khẩu. ĐỌC THÊM: du_an/vinalift/WEBSITE.md, bài ho-so-du-an và marketing-ban-giao-kinh-doanh, để không đề xuất trùng phần đang có. CẦN XÉT: nạp một lần cả 14 phần từ tệp; đụng loi/ là vùng th giữ nên chỉ đề xuất. CÁCH NHẬN: mở phiên bằng tài khoản lc, dán câu: Mã của tôi là lc. Làm phiếu GIAO VIỆC ở nhánh viec/lc-vinalift-ho-so-tri-thuc. Nhận thì đẩy một commit ngay.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao lc",
+    "luc": "2026-12-31T09:31"
+   },
+   {
+    "ten": "lc nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "lc soạn đủ 14 phần, có nguồn",
+    "luc": ""
+   },
+   {
+    "ten": "lc gửi đề xuất cải tiến",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án xem, đưa vào CRM",
+    "luc": ""
+   }
+  ]
+ }
+]
