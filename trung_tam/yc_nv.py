@@ -23,10 +23,12 @@ def _dang():
     return {int(m[3:]) for d in map(S.da_len, S.doc()) if d['tt'] not in ('xong', 'cho_ban') for m in d.get('duyet', [])}
 
 
-def danh_sach(uid, cua, loai, tt, trang, moi):
+def danh_sach(uid, cua, loai, tt, trang, moi, mot=0):
     d, dk, a = nen.db(), "m.nguon='nv' AND m.tt<>'xoa'", [json.dumps(sorted(Y._da_xong())), json.dumps(sorted(_dang()))]
     if cua:
         dk, a = dk + ' AND m.nguoi=?', [*a, uid]
+    if mot:  # một yêu cầu của chính mình
+        dk, a = dk + ' AND m.id=? AND m.nguoi=?', [*a, mot, uid]
     if loai:
         dk, a = dk + ' AND m.loai=?', [*a, loai]
     bang = f'WITH b AS (SELECT m.id,m.khoa,m.hoi,m.tieu,m.loai,m.uu,m.xin,m.ly,m.luc,m.doi,m.sua,m.nguoi,{_NHOM} nhom FROM yc_muc m WHERE {dk})'
@@ -126,10 +128,17 @@ def anh_cua(uid, ma):
     return nen.db().execute("SELECT 1 FROM yc_anh y JOIN yc_muc m ON m.khoa=y.khoa WHERE y.ma=? AND y.an=0 AND m.nguon='nv' AND m.nguoi=? AND m.tt<>'xoa' LIMIT 1", (ma, uid)).fetchone()
 
 
+CHUA_BAO = "WHERE nguon='nv' AND bao='' AND tt IN('hang','gui') AND id IN(SELECT value FROM json_each(?))"
+MAN_CUA_TOI = yc_bao.MAN_NV
+
+
 def bao_xong():
-    """Sổ ghi việc đã xong thì báo người gửi, mỗi việc một lần. Vòng thông báo gọi (thong_bao._vong)."""
+    """Sổ ghi việc đã xong thì báo người gửi, mỗi việc một lần. Vòng thông báo gọi (thong_bao._vong). Vừa lên bản thì để ban_len.py báo kèm số bản."""
+    from . import ban_len, len_ban
+    if ban_len.con_cho(len_ban.tinh_trang()):
+        return 0
     with ghi() as d:
-        ds = rows(d.execute("SELECT id,tieu,nguoi FROM yc_muc WHERE nguon='nv' AND bao='' AND tt IN('hang','gui') AND id IN(SELECT value FROM json_each(?)) LIMIT 200", (json.dumps(sorted(Y._da_xong())),)))
+        ds = rows(d.execute(f'SELECT id,tieu,nguoi FROM yc_muc {CHUA_BAO} LIMIT 200', (json.dumps(sorted(Y._da_xong())),)))
         d.executemany('UPDATE yc_muc SET bao=? WHERE id=?', [(bay_gio(), r['id']) for r in ds])
     yc_bao.ket_qua([{**r, 'ma': Y.ma(r['id'])} for r in ds], 'xong')
     return len(ds)
@@ -150,7 +159,7 @@ def xem(x):
     trang, moi = so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
     if cua not in ('', 'toi') or loai and loai not in Y.LOAI or tt and tt not in TT or trang > 10_000 or moi > S.MOI_TOI_DA:
         raise Loi('Bộ lọc, trang hoặc số dòng chưa đúng')
-    return danh_sach(x.user['id'], cua, loai, tt, trang, moi)
+    return danh_sach(x.user['id'], cua, loai, tt, trang, moi, so_nguyen(x.q['id'], 'Yêu cầu') if x.q.get('id') else 0)
 
 
 @route('POST', '/tt/api/so-yeu-cau/nv')

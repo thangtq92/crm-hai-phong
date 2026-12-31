@@ -127,7 +127,7 @@
         if (x.tk.length > 1) nho.dat('di-tk-' + x.id, dl.di_tk);
         const bo = new Map((r.bo_qua || []).map(b => [b.id, b.vi]));
         const dong = p.duoc.map(d => ({ id: d.id, ten: d.ten, hang_ten: x.ten, ma_vd: '', loi: bo.get(d.id) || '', tt: bo.has(d.id) ? 'bo' : 'cho' }));
-        const mo = () => theoDoi(dong, gui, xong);
+        const mo = () => theoDoi(dong, gui, xong, p.bo_qua);
         dlg.open ? dlg.addEventListener('close', mo, { once: true }) : mo(); /* đã đóng hộp trong lúc gửi thì vẫn phải báo kết quả */
       },
     });
@@ -160,8 +160,8 @@
   const TOI_DA = 5 * 60000; /* hỏi máy chủ tối đa ngần này, sau đó để máy chủ tự làm tiếp */
   App.xemDi = (ds, xong = App.lamMoi) => theoDoi(ds.map(d => ({ id: d.id, ten: d.name || d.receiver, hang_ten: d.di.hang_ten, ma_vd: d.di.ma_vd || '', loi: d.di.loi || '', tt: d.di.tt })), null, xong);
 
-  /* dong: [{id, ten, hang_ten, tt, ma_vd, loi}]. gui = {hang, tk} vừa dùng, để thử lại đúng hãng đó */
-  function theoDoi(dong, gui, xong) {
+  /* dong: [{id, ten, hang_ten, tt, ma_vd, loi}]. gui = {hang, tk} vừa dùng, để thử lại đúng hãng đó. boQua: đơn đã loại ở bước xem trước, nhắc lại kèm lý do */
+  function theoDoi(dong, gui, xong, boQua = []) {
     let hen = 0, luot = 0, dau = Date.now(), lan = 0, mang = '', cu = '', mo = true, lau = false, sangHop = false;
     const con = () => dong.filter(d => !DUNG.includes(d.tt)), hong = () => dong.filter(d => HONG.includes(d.tt));
     const nhanTin = r => {
@@ -170,7 +170,7 @@
       Object.assign(d, { tt: r.tt === 'xong' && !r.ma_vd ? 'cho_ma' : r.tt, ma_vd: r.ma_vd || '', loi: r.loi || '', hang_ten: r.hang_ten || d.hang_ten });
     };
     const tom = () => `${dong.filter(d => d.tt === 'xong').length} trong ${dong.length} đơn đã có mã vận đơn${hong().length ? `, ${hong().length} đơn chưa đi được` : ''}`;
-    const dlg = App.modal({ tieuDe: 'Theo dõi đi đơn', rong: 'di-hop', than: html`<p class="di-tom" role="status"></p><p class="mo" data-nhac></p><ul class="di-ds"></ul>` });
+    const dlg = App.modal({ tieuDe: 'Theo dõi đi đơn', rong: 'di-hop', than: html`<p class="di-tom" role="status"></p><p class="mo" data-nhac></p>${App.veBoQua(boQua)}<ul class="di-ds"></ul>` });
     const chan = document.createElement('footer'); $('form', dlg).append(chan);
     const ve1 = () => {
       const k = JSON.stringify([dong, mang, lau]);
@@ -198,7 +198,7 @@
       lan++; lau = con().length > 0 && Date.now() - dau > TOI_DA; ve1();
       if (con().length && !lau) hen = setTimeout(hoi, lan < 10 ? 2000 : 5000);
       else if (!mo) {
-        App.toast(`Đi đơn: ${tom()}`, hong().length ? 'loi' : 'ok', { nut: hong().length ? [['Xem', () => theoDoi(dong, gui, xong)]] : [], lau: 6000 });
+        App.toast(`Đi đơn: ${tom()}`, hong().length ? 'loi' : 'ok', { nut: hong().length ? [['Xem', () => theoDoi(dong, gui, xong, boQua)]] : [], lau: 6000 });
         if (App.hien === 'don' && !$('dialog[open]') && !$('.trang-don.dang-chon')) App.lamMoi(); /* bảng đang hiện tình trạng lúc đóng hộp */
       }
     };

@@ -8,7 +8,7 @@ import sqlite3
 import threading
 import time
 
-from . import goi_thue, golive, nen, thong_bao
+from . import ban_len, goi_thue, nen, thong_bao
 from .ghi_dia import _ghi_tep, _ra_json
 from .nen import Loi, nhat_ky, route
 from .so_yeu_cau import NGUOI_XEM, duoc_xem
@@ -75,7 +75,7 @@ def nho_kiem(t):
 def ra(t):
     m, bat = t.get('moi') or None, dang_cho() or dang_lam(t)
     return {'duoc': True, 'co': True, 'dang': t.get('dang') or '', 'truoc': t.get('truoc') or '', 'dang_kiem': t.get('dang_kiem') or 0, 'vuong': t.get('vuong') or '', 'tu': t.get('tu') is True, 'tu_het': t.get('tu_het') if isinstance(t.get('tu_het'), bool) else None, 'loi': t.get('loi') or '', 'xem_luc': t.get('xem_luc') or '', 'kiem_ngay': kiem_ngay(t),
-            'moi': m and {k: m.get(k) for k in ('ma', 'so', 'tom', 'ghi', 'sua', 'bo', 'phep', 'kiem_luc', 'hoi')},
+            'moi': m and {k: m.get(k) for k in ('ma', 'so', 'tom', 'ghi', 'sua', 'bo', 'phep', 'kiem_luc', 'hoi')} | {'ghi': '\n'.join(ban_len.tach(d)[0] for d in str(m.get('ghi') or '').split('\n'))},
             'lam': {'dang': bat, 'viec': t.get('viec') or '', 'chay': t.get('chay') or '', 'ket': t.get('ket') or '', 'canh': t.get('canh') or [], 'luc': t.get('luc') or ''}}
 
 
@@ -108,7 +108,7 @@ def phai_duyet(t):
 
 
 def soi():
-    """Vòng thông báo gọi mỗi lượt. Lên xong thì nhắn quản lý; bản phải duyệt hay lên hỏng thì nhắn người duyệt. Khóa tin giữ cho mỗi bản chỉ báo một lần."""
+    """Vòng thông báo gọi mỗi lượt. Lên xong thì nhắn quản lý, người dùng phần vừa đổi, người gửi yêu cầu (ban_len.py); bản phải duyệt hay lên hỏng thì nhắn người duyệt. Khóa tin giữ cho mỗi bản chỉ báo một lần."""
     t = tinh_trang()
     if not t or goi_thue.LA_KHACH:
         return
@@ -116,11 +116,8 @@ def soi():
     moi_day = t.get('viec') == 'len' and bd > (dt.datetime.now() - dt.timedelta(days=1)).isoformat()  # tin cũ bị dọn sau một thời gian, không gửi lại bản lên từ lâu
     if moi_day and t.get('chay') == 'hong':
         thong_bao.bao('he_thong', toi, 'Bản mới chưa lên được', t.get('ket') or '', 'suc-khoe?the=golive', 'Xem', 'Hệ thống', khoa=f'len-hong:{bd}')
-    elif moi_day and t.get('chay') == 'xong' and (p := golive.tep_nguon()):
-        with open(p, encoding='utf-8') as f:
-            b = next(iter(golive.doc_chu(f.read())), None)
-        if b:
-            thong_bao.bao('cong_ty', _quan_ly(), f"CRM đã lên bản {b['so']}", '\n'.join([b['tom'], *('- ' + d for d in b['moi'][:8])]), '', '', 'Bản mới CRM', khoa=f"golive-{b['so']}")
+    elif moi_day and t.get('chay') == 'xong':
+        ban_len.bao(t, _quan_ly())
     if phai_duyet(t):
         thong_bao.bao('cong_ty', toi, f"Bản {m.get('so')} chờ bạn duyệt", (m.get('tom') or '') + (f". Phải hỏi vì: {m['hoi']}" if m.get('hoi') else ''), 'suc-khoe?the=golive', 'Xem và duyệt', 'Hệ thống', khoa=f"cho-duyet:{m['ma'][:12]}")
 

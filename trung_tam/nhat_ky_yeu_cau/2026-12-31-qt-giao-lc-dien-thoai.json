@@ -14,10 +14,10 @@
   "hoi": "Tài khoản này điều phối nên hạn chế dùng chạy lệnh làm việc, dồn nhiều 2 coder kia cho tôi nhé",
   "ket_qua": "GIAO VIỆC lc: phần màn hình, làm SAU tab Tri thức hỏi AI.\n1) Điện thoại, màn Đơn hàng ở chế độ Chọn: nhãn nhà mạng che chữ Thu COD; tên người dài làm tràn nhãn lọc.\n2) Xử lý hàng loạt: câu báo sau khi xong nhắc lại các đơn đã bỏ qua ở bước xem trước, kèm lý do.\nTab Tri thức hỏi AI: phiếu qt-3112-giao-lc-tri-thuc ghi qt gom và đưa lên. Nay đổi: lc tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md.",
   "loai_vd": "gioi_han",
-  "van_de": "Phiên qt không mở được phiên của lc. Phiếu chỉ được làm khi có phiên lc mở và đọc nhánh này.",
-  "giai_phap": "LÀM: nhận việc thì đẩy một commit lên nhánh ngay. Trước khi sửa, chạy ban-cat/ai_lam.py với các tệp định sửa, có người đang sửa thì dừng và ghi vào van_de. Mỗi mục một commit. Người viết tự chạy bộ kiểm, tự thử tấn công, tự mở màn ở máy tính và điện thoại, tự sửa tới khi GitHub đạt. Lấy số bản, gộp vào main theo mục 7 CLAUDE.md; bản đổi quyền thì ghi Cần hỏi: có. Phiên qt chỉ xếp thứ tự gộp và báo chủ dự án.",
-  "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "van_de": "Mục 1 chưa sửa. Chỗ sửa nằm ở loi/web/css/don.css, tệp đang được sửa ở viec/qt-yc-117-don-ma-thua, nên dừng theo đúng phiếu. Lỗi đã dựng lại được: ở chế độ Chọn, màn rộng 390px, 3 trong 4 đơn thử có nhãn nhà mạng đè lên Thu COD; tên 52 chữ làm nhãn lọc dài tới 429px, tràn khỏi màn.",
+  "giai_phap": "Mục 2 đã làm: hủy, giao, thu, xóa hàng loạt và Đi đơn đều nhắc lại các đơn đã bỏ qua kèm lý do. Mục 1 đã thử sẵn đoạn sửa bằng cách chèn tạm trong trình duyệt, hết lỗi ở 390, 360 và 320px: trong @media (max-width: 860px) cho .dang-chon .don-khach .so-mang { display: inline-flex; flex-wrap: wrap; white-space: normal; } và .mang { margin-left: 0; } với .so-dt { margin-right: 6px; }; .don-dang button { max-width: 100%; overflow-wrap: anywhere; text-align: left; }. Nhánh qt vào main thì lc thêm đoạn này.",
+  "phat_sinh": "Đi đơn qua hãng dùng hộp riêng nên cũng phải thêm phần nhắc ở đó.",
+  "bai_hoc": "Kết quả một việc nhiều bước phải mang theo phần đã loại ở bước trước, người dùng không nhớ được sau khi hộp xem trước đóng.",
   "agent": [],
   "tien_trinh": [
    {
@@ -26,7 +26,7 @@
    },
    {
     "ten": "lc nhận việc",
-    "luc": ""
+    "luc": "2026-12-31T13:30"
    },
    {
     "ten": "lc viết, kiểm xong",

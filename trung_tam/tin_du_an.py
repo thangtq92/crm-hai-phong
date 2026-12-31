@@ -50,6 +50,8 @@ def tung_du_an(u, het=False):
         co = {k for k, ds in nhan.items() if het and ql or r['nguoi_id'] in ds or chu and k in thong_bao.CHI_CHU} & thong_bao.THEO_DA
         if co & {'dv_khach', 'dv_tre', 'dv_duyet'}:
             co.add('dv_doi_tac')
+        if r['nguoi_id'] is not None or het:
+            co.add('ban_len')
         if not het and u['vai_he_thong'] in ('chu', 'lanh_dao'):
             co.discard('tom_tat')  # nhận một tin gộp mọi dự án, chỉnh ở phần chung
         if co or ql:
