@@ -55,3 +55,5 @@ Yêu cầu của bạn được duyệt, xong hoặc không làm thì chuông b�
 ## Sửa hoặc rút lại
 
 Còn [[Chờ duyệt]] thì bạn sửa được. Bấm vào yêu cầu của mình, chọn [[Sửa]] hoặc [[Rút yêu cầu]]. Rút là xóa hẳn chữ và ảnh. Đã duyệt rồi thì không sửa được nữa, cần bổ sung thì gửi yêu cầu mới.
+
+Việc bạn giao cho nhân sự AI trong nhóm chat cũng nằm ở đây, nhưng chỉ bạn và người duyệt đọc được, đồng nghiệp khác không thấy.
