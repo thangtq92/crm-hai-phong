@@ -59,6 +59,10 @@ Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-c
 Chi tiết: `CACH-LAM-VIEC.md`, mục Hai tài khoản. Chủ dự án yêu cầu ngày 29/12/2026.
 - Biết mình là ai trước khi làm: mã `qt` là tài khoản quyetthang, `lc` là tài khoản thứ hai, `th` là tài khoản thứ ba. Phiên không phải của quyetthang mà người dùng chưa nói mã thì hỏi, không đoán. Nhánh luôn là `viec/<mã>-<tên-việc>`, cắt từ `main` mới nhất.
 - `qt` là tài khoản điều phối: chỉ chia việc, xếp thứ tự gộp và báo cáo chủ dự án. Viết mã, chạy kiểm là việc của `lc` và `th`.
+- **Trưởng điều phối đang trực: `lc`**, từ 2026-12-31, chủ dự án chuyển vì `qt` hết lượt. Chỗ nào trong mục này ghi `qt` điều phối thì hiểu là `lc`, tới khi chủ dự án trả vai. Bàn giao: `ban-giao/BAN-GIAO.md`.
+- **Không giao việc cho `qt`** (chủ dự án dặn 31/12/2026, tài khoản này hết lượt). Phiếu, nhánh `qt` đang giữ thì `lc` nhận làm tiếp, tới khi chủ dự án nói lại.
+- **Không bắt chủ dự án chép dán** (chủ dự án dặn 31/12/2026). Chủ dự án chỉ duyệt trên CRM, `qt` tự đọc việc đã duyệt bằng `ban-cat/doc_yeu_cau.py` rồi tự chia cho agent, coder. Cần chủ dự án chọn thì ghi dòng `cho_ban`: một câu hỏi ở `van_de`, đề xuất ở `giai_phap`, để hiện ở Duyệt việc. Im lặng không phải là đồng ý.
+- Phiếu giao `lc`, `th` mà chưa ai nhận thì `qt` nhận lại, ghi vào phiếu, giao agent đúng vai trong `.claude/agents/`. Người viết và người kiểm là hai agent khác nhau, ghi đủ vào trường `agent` của Sổ.
 - Trước khi sửa: chạy `python3 -X utf8 -B ban-cat/ai_lam.py <các tệp sẽ sửa>`. Báo trùng thì dừng, hỏi người đang ngồi với mình, không sửa đè.
 - Nhận việc bằng cách đẩy nhánh lên GitHub ngay từ đầu, không đợi làm xong.
 - Việc giao sẵn cho mã của mình nằm ở nhánh `viec/<mã>-...` có dòng `GIAO VIỆC` trong Sổ yêu cầu: xem trước khi nhận việc mới.
