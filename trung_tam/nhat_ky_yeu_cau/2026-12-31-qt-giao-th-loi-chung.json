@@ -1,0 +1,41 @@
+[
+ {
+  "luc": "2026-12-31T17:45",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Sao trên phần mềm còn nhiều việc chưa làm thế (kèm ảnh màn Việc chờ làm)",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "id": "qt-3112-giao-th-loi-chung",
+  "tk": "th",
+  "ma": "viec/th-loi-chung",
+  "ket_qua": "GIAO VIỆC th: 6 việc ở ngăn Đã chép lệnh, trong đó thấy rõ YC-150 Msmile, YC-151 Thezela, YC-152 An Cung và một việc của Vinalift: chức năng đang lỗi hoặc chậm. Lấy nội dung đầy đủ từ lệnh chép ở CRM.\n1) Tìm nguyên nhân chung TRƯỚC, không sửa từng dự án. Nhiều dự án cùng báo core.js, Chat nội bộ, GET /api/nhip, GET /api/viec/dem (loi/crm/api_viec.py), nên có thể là một lỗi ở phần lõi. Đây là phỏng đoán, phải dựng lại được lỗi mới sửa. Thezela: /api/nhip hỏng 8 trong 930 lượt.\n2) Phân biệt lỗi thật với lượt hỏng do đang đưa bản mới lên hoặc mất mạng.\n3) Sau đó mới tới phần riêng từng dự án và phần chậm, có số đo trước và sau.",
+  "van_de": "Phiên qt chỉ thấy các việc này qua ảnh chụp, chưa đọc được đủ nội dung và số liệu máy chủ.",
+  "giai_phap": "KIỂM: mỗi lỗi có phép kiểm dựng lại đúng lỗi đó. Không dựng lại được thì ghi rõ, không đánh dấu xong. LÊN: tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md, ghi mã YC vào trường duyet. Chủ dự án đang chờ duyệt 9.0, giữ nguyên các mục của 9.0 nếu nó chưa lên. Nhận việc thì đẩy một commit lên nhánh ngay.",
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao th",
+    "luc": "2026-12-31T17:45"
+   },
+   {
+    "ten": "th nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "Viết, kiểm xong",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]
