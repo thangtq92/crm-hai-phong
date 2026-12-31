@@ -1,0 +1,51 @@
+[
+ {
+  "id": "lc-3112-doi-loi-gap",
+  "tk": "lc",
+  "luc": "2026-12-31T18:10",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, thẻ Duyệt việc, chủ dự án duyệt",
+  "nguon_link": "",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Sửa chỗ đang hỏng: YC-138 Đơn hàng (An Cung); YC-148, 149, 150, 151, 152 chức năng đang lỗi hoặc chậm của Trung tâm, Vinalift, Msmile, Thezela, An Cung.",
+  "ket_qua": "Trước đây lượt gọi trúng lúc dự án mở lại theo lệnh đều bị tính là hỏng: thử trên mã của main, 41 trên 41 lượt. Nay đếm riêng, ghi cạnh dòng Lượt mở bị hỏng ở Sức khỏe hệ thống. Dự án tự chết, quá lâu, bị cắt giữa chừng, lỗi 500, 502, 504 vẫn tính là hỏng. Cải tiến mỗi ngày: 365 xuống 11 mili giây từ lần mở thứ hai; gom số bảy ngày của Sức khỏe hệ thống: 319 xuống 182 mili giây, đo trên 48.600 dòng bịa. Bước duyệt hạng mục gửi sai kiểu trả 400 thay vì 500.",
+  "van_de": "Phiên cloud không đọc được Sổ lỗi ở máy chủ, nên bảy lỗi đánh số 15, 94, 96, 106, 107, 113, 116 không có nội dung, chưa sửa. Lượt hỏng của Tài khoản đang đăng nhập (/tt/api/toi) và Sửa thiết lập dự án chưa dựng lại được. Yêu cầu bị cắt chữ, còn mười đường không nêu tên. Số hỏng cũ vẫn nằm trong bảy ngày gần nhất.",
+  "giai_phap": "Sửa chỗ chứng minh được, có bài kiểm dựng lại. Chỗ xem lại thấy đúng thì để nguyên: nhịp chung, đếm việc, đếm chat, giảm giá, danh sách việc, nguồn số, thông tin chung; gọi thử tham số xấu không ra lỗi 500. Chăm lại khách hàng 0,46 giây với 20.000 khách bịa, ảnh chat chậm vì chờ mạng ngoài và không giữ khóa ghi, nút Tổng hợp chờ Google. Cần chủ dự án chép nội dung các lỗi đánh số để làm tiếp.",
+  "loai_vd": "gioi_han",
+  "ma": "viec/lc-doi-loi-gap",
+  "duyet": [
+   "YC-138",
+   "YC-151"
+  ],
+  "phat_sinh": "Phần qt viết dở bỏ sót dự án mất khai báo, bị đếm như tắt theo lệnh. Đã sửa. Một bài kiểm của phần đó có lúc hụt nhịp, đã viết lại.",
+  "bai_hoc": "Bỏ một loại lượt ra khỏi số hỏng thì phải thử đủ các kiểu hỏng thật cạnh nó, và cho thấy số đã bỏ ra trên màn.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "hoàn thiện phần dở của qt, xét từng đường trong sáu yêu cầu",
+    "ket_qua": "Hai phần đã commit, bảy lỗi đánh số còn chờ nội dung"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đếm riêng lượt lúc mở lại, có bài kiểm",
+    "luc": "2026-12-31T18:16"
+   },
+   {
+    "ten": "Chỗ chậm và lỗi 500 dựng lại được",
+    "luc": "2026-12-31T18:23"
+   },
+   {
+    "ten": "Soát và ghép",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
