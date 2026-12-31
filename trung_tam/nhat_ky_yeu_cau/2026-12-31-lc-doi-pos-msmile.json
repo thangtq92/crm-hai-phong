@@ -6,13 +6,13 @@
   "nguon_ten": "Sổ yêu cầu, Duyệt việc",
   "nguon_link": "",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "ma": "viec/lc-doi-pos-msmile",
   "luc": "2026-12-31T18:08",
   "id": "lc-3112-xac-nhan-pos",
   "hoi": "Khi tích chọn đã xác nhận = đồng bộ với poscake. Đồng bộ 2 chiều",
-  "ket_qua": "Ghi kết quả gọi Đã xác nhận ở CRM thì đơn ở POS Cake sang bước Đã xác nhận, và ngược lại, kể cả đơn có ở POS Cake từ trước lúc nối. Khách hủy sau khi đã báo sang thì hiện cảnh báo ở danh sách và chi tiết. Mặc định tắt, bật ở màn Đồng bộ POS. Mới thử với POS Cake giả, đã sửa lỗi người kiểm và người soát tìm ra, chờ kiểm lại, chưa ghép.",
+  "ket_qua": "Ghi kết quả gọi Đã xác nhận ở CRM thì đơn ở POS Cake sang bước Đã xác nhận, và ngược lại, kể cả đơn có ở POS Cake từ trước lúc nối. Khách hủy sau khi đã báo sang thì hiện cảnh báo ở danh sách và chi tiết. Mặc định tắt, bật ở màn Đồng bộ POS. Mới thử với POS Cake giả, đã sửa lỗi người kiểm và người soát tìm ra, người kiểm độc lập xác nhận hết sau hai vòng, đã ghép vào bản 9.6.",
   "van_de": "Phần dở nhận từ qt có 1 phép hỏng do giờ máy khác giờ Việt Nam. Soát thêm thấy: mất trả lời mà POS Cake tự đổi tiền thì vẫn báo xong; bị từ chối rồi thì tiền sửa ở POS Cake thôi về CRM; đi đơn ngay lúc đang báo xác nhận có thể bị kéo lùi bước. Vòng kiểm sau thấy thêm: món thêm ở POS Cake đúng lúc CRM đang gửi thì tổng bị kéo về số cũ. Lỗi này có sẵn ở bản đang chạy, cả khi đi đơn lẫn sửa ghi chú; khi sửa món ở CRM thì món đó còn bị xóa. Điện thoại không thấy lệnh hỏng, hộp chi tiết tràn ngang, tắt rồi bật lại thì việc cũ tự gửi. Kiểm độc lập lần hai: phí giao, phụ thu, giảm giá theo món đổi ở POS Cake đúng lúc CRM gửi lệnh thì bị kéo về số cũ, đi đơn vẫn ra vận đơn sai tiền; POS Cake tự tính lại combo thì bị chặn oan; bài kiểm riêng kiem_pos hỏng mà lệnh kiểm trước khi đẩy không chạy bài đó; số việc báo sẽ bỏ tính dư; tắt rồi bật lại kết nối thì đơn xác nhận trong lúc tắt vẫn bị ghi.",
   "giai_phap": "So giờ cùng một thước. Nhớ tiền trước lệnh, tiền khác thì báo người xem. Đi đơn chờ lệnh xác nhận xong. Mỗi chỗ có phép kiểm riêng. So món trước và sau lệnh, khác thì dừng cho người chọn, dùng chung cho xác nhận, đi đơn, sửa đơn. Tắt thì bỏ việc chờ và nói rõ số đơn. Lỗi tự hết khi hai bên khớp lại. Lần hai: so thêm phí, phụ thu, giảm giá, bỏ qua thay đổi combo do POS Cake tự tính; đi đơn đọc lại ngay trước mỗi lệnh; đặt lại mốc khi bật lại kết nối; lệnh kiểm trước khi đẩy tự chọn bài riêng của dự án.",
   "loai_vd": "loi",
@@ -72,7 +72,7 @@
    },
    {
     "ten": "Soát độc lập",
-    "luc": ""
+    "luc": "2026-12-31T21:16"
    },
    {
     "ten": "Thử một đơn thật",
