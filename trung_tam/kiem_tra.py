@@ -163,7 +163,7 @@ def goi_gop(la, khach):
     kt('Màn chọn dự án ở gói đầu; màn của quản lý thì tải sau, trang quản trị tải sẵn Tổng quan', "App.page('chon'" in nd[dau[3]] and not any(f"App.page('{t}'" in nd[dau[3]] for t in ('tong-quan', 'nhan-vien')) and "App.pages['tong-quan']._sau" in nd[dau[3]])
     ten = [m for t in tep.JS for m in re.findall(r'^(?:const|let|class|function|async function)\s+(\w+)', tep._doc('/tt/js/' + t), re.M)]
     kt('Không trùng tên khai báo chung giữa các tệp', len(ten) == len(set(ten)), [n for n in set(ten) if ten.count(n) > 1])
-    kt(f'Gói đầu {lon / 1000:.0f} nghìn byte, trần {GOI_DAU}', lon / 1000 <= GOI_DAU, 'chuyển bớt sang gói tải sau')
+    kt(f'Gói đầu {lon / 1000:.1f} nghìn byte, trần {GOI_DAU}', lon / 1000 <= GOI_DAU, 'chuyển bớt sang gói tải sau')
     kt('Tệp gốc và ảnh vẫn mở được, gói lạ thì 404', [la.get(d)[0] for d in ('/tt/js/core.js', '/tt/css/chung.css', '/tt/img/logo.png', '/tt/goi/' + '0' * 16 + '.js')] == [200, 200, 200, 404])
 
 

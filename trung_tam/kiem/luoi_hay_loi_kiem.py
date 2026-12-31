@@ -234,7 +234,7 @@ with May(0) as m:
     doc.update({t: open(t, encoding='utf-8').read() for t in glob.glob(os.path.join(GOC, 'du_an', '*', 'web', 'js', '*.js'))})
     khung = [t for t in doc if os.path.basename(t) == 'khoi-dong.js']
     ten = {n for t in khung for n in re.findall(r"on\(goc, 'click', '\[(data-[a-z-]+)\]'", doc[t])} | {'data-tai-lai'}
-    # được dùng lại có chủ ý: core.js là nút Tải lại của khung, don.js nằm trong hộp thoại ngoài khung, cham-nhanh.js chỉ tìm chỗ chèn nút
-    duoc = {('core.js', 'data-tai-lai'), ('don.js', 'data-them-khach'), ('cham-nhanh.js', 'data-mo-tim'), ('cham-nhanh.js', 'data-them-khach')}
+    # được dùng lại có chủ ý: core.js là nút Tải lại, nút Ghim menu của khung, don.js nằm trong hộp thoại ngoài khung, cham-nhanh.js chỉ tìm chỗ chèn nút
+    duoc = {('core.js', 'data-tai-lai'), ('core.js', 'data-mo-ghim'), ('don.js', 'data-them-khach'), ('cham-nhanh.js', 'data-mo-tim'), ('cham-nhanh.js', 'data-them-khach')}
     trung = sorted({(os.path.basename(t), n) for t, m in doc.items() if t not in khung for n in ten if re.search(n + r'(?![a-z-])', re.sub(r'(?m)//.*$', '', m))} - duoc)
     kt('tên nút của khung trang không bị màn nào dùng trùng', len(khung) == 2 and len(ten) >= 6 and not trung, trung)

@@ -27,12 +27,13 @@ SAU['cho-hang'], HAM['cho-hang'] = ('cho-hang',), ('choHang', 'boChoHang', 'veCh
 SAU['don-chan-do'], HAM['don-chan-do'] = ('don-chan-do',), ('doChan',)  # hộp số đo đơn dễ hoàn, quản lý bấm mới mở
 SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh cũ lúc máy để yên
 SAU['diem-danh'], HAM['diem-danh'] = ('diem-danh',), ('diemDanh',)  # như Trung tâm: chỉ cần khi máy chủ trả lượt điểm danh
+SAU['ghim'], HAM['ghim'] = ('ghim',), ('ghimMenu',)  # hộp chọn menu ghim, bấm mới mở
 SAU['dia-chi'], HAM['dia-chi'] = ('dia-chi-du-lieu', 'dia-chi'), ('goiDiaChi',)  # danh mục phường, xã nặng, chạm vào ô địa chỉ giao mới tải
 SAU['luyen'], HAM['bai-luyen'], HAM['cau-chot'] = ('bai-luyen', 'cau-chot'), ('baiLuyen',), ('cauChot',)
 SAU['sau-mua'], HAM['sau-mua'], HAM['ban-kem'] = ('sau-mua', 'ban-kem'), ('moSauMua',), ('banKem',)  # chung một tệp css; gợi ý mua kèm chỉ cần khi mở form lên đơn
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
-CHUNG = {'chung', 'khung-app', 'bac-mau', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
+CHUNG = {'chung', 'khung-app', 'bac-mau', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'ghim', 'bao-may', 'trao-doi', 'khoi-dong'}
 DICH_VU = ('dv-em', 'dv-mau', *SAU['media'], 'dv-loc-ky', 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-kieu', 'dv-nguoi', 'dv-roadmap', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-ls-duyet', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'], *SAU['dv-tc'])
 DICH_VU += ('o-tep',)  # danh sách tệp Word, Excel, PDF: màn Hợp đồng và Hồ sơ dự án cùng dùng
 

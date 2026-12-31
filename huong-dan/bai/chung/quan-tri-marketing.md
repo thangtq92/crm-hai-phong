@@ -92,7 +92,7 @@ them | [[Thêm bài]] | Bấm dấu cộng trong một ngày thì ngày đăng �
 
 :::luong
 Ý tưởng, Đang viết, Thiết kế | Người viết tự chuyển qua lại giữa ba bước này
-Chờ duyệt | Gửi duyệt rồi thì chữ bài khóa lại, muốn sửa phải rút về
+Chờ duyệt | Gửi duyệt rồi thì chữ bài khóa lại, muốn sửa hoặc đổi người viết là chính mình thì phải rút về
 Đã lên lịch | Người duyệt chốt ngày và giờ đăng
 Đã đăng | Dán link bài, CRM ghi ngày đăng để tính đúng hẹn
 :::

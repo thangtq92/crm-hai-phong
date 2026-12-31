@@ -104,6 +104,12 @@ def kiem(t):
     ok('không ai khác duyệt được thì tự duyệt, lịch sử ghi rõ', 'duyet' in ql.get('dv/hm/mot', id=j)[1]['nut'])
     ql.post('nhan_vien/luu', id=t.id2, role='pho_ql')
     ok('có người duyệt khác thì hết tự duyệt', buoc(ql, j, 'duyet')[0] == 403 and buoc(b, j, 'duyet')[1].get('tt') == 2)
+    # Người vừa làm vừa có quyền duyệt không rút tên mình ra để tự duyệt
+    k = luu(ten='Người duyệt tự làm', lam_id=t.id2)[1]['id']
+    buoc(b, k, 'gui', nd='xong')
+    doi = lambda m, i_: m.post('dv/hm', id=k, ten='Người duyệt tự làm', gd_id=hs['gd_id'], lam_id=i_, han=ng(3), khach_duyet=True)  # noqa: E731
+    ok('đang chờ duyệt: người làm không tự rút tên mình rồi duyệt', doi(b, t.id1)[0] == 400 and b.post('dv/hm/loat', ids=[k], dat={'lam_id': t.id1})[0] == 400 and buoc(b, k, 'duyet')[0] == 403)
+    ok('người khác vẫn đổi được người làm', doi(ql, t.id1)[0] == 200)
     ok('người duyệt lập kế hoạch được nhưng không vào phân quyền', luu(b, ten='Của người duyệt')[0] == 200 and b.get('vai_tro')[0] == 403)
 
     # Hai người cùng sửa; không sửa trạng thái qua đường lưu

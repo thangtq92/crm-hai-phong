@@ -78,6 +78,8 @@ Hạng mục đã xong trong số đã tích thì giữ nguyên người làm v�
 
 Ở ô [[Người làm]] chọn được nhiều người. Người đầu tiên là người làm chính: nhận phiếu trong Việc của tôi và chịu trách nhiệm về hạn. Những người còn lại nhận chuông, thấy hạng mục và cùng làm. Đổi người chính ở ô [[Người làm chính, chịu trách nhiệm]]. Giao cả loạt thì chỉ đổi người chính.
 
+Đang chờ duyệt thì người làm không tự rút tên mình ra khỏi hạng mục được, để không ai vừa làm vừa tự duyệt. Cần đổi người thì nhờ người duyệt trả lại trước.
+
 ### Nhìn kế hoạch theo cách mình cần
 
 | Muốn biết | Dùng |

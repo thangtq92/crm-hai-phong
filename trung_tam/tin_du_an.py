@@ -39,6 +39,24 @@ def nhan_duoc(uid):
     return kq
 
 
+def tung_du_an(u, het=False):
+    """[{ma, ten, ql, loai}] từng dự án mà tài khoản này nhận tin, xếp theo thứ tự LOAI. ql: đặt được luật thông báo của dự án (Chủ hệ thống, quản lý dự án).
+    het: loai là mọi loại của dự án, không riêng loại tới được mình (màn đặt luật)."""
+    chu, kq = u['vai_he_thong'] == 'chu', []
+    for r in nen.db().execute("""SELECT d.ma,d.ten,b.nhan,v.nguoi_id FROM du_an d JOIN tb_du_an b ON b.ma=d.ma LEFT JOIN thanh_vien v ON v.du_an_id=d.id AND v.tai_khoan_id=? AND v.mo=1
+            WHERE d.bat=1 AND (v.nguoi_id IS NOT NULL OR ?) ORDER BY d.thu_tu,d.id""", (u['id'], chu)):
+        nhan = json.loads(r['nhan'])
+        ql = chu or r['nguoi_id'] in nhan.get('_ql', ())
+        co = {k for k, ds in nhan.items() if het and ql or r['nguoi_id'] in ds or chu and k in thong_bao.CHI_CHU} & thong_bao.THEO_DA
+        if co & {'dv_khach', 'dv_tre', 'dv_duyet'}:
+            co.add('dv_doi_tac')
+        if not het and u['vai_he_thong'] in ('chu', 'lanh_dao'):
+            co.discard('tom_tat')  # nhận một tin gộp mọi dự án, chỉnh ở phần chung
+        if co or ql:
+            kq.append({'ma': r['ma'], 'ten': r['ten'], 'ql': ql, 'loai': [k for k in thong_bao.LOAI if k in co]})
+    return kq
+
+
 # ---------- Một lượt hỏi ----------
 def _duong(ma, v):
     v = str(v or '')
