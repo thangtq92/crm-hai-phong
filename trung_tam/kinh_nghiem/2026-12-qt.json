@@ -402,5 +402,30 @@
   "so": [
    "qt-3112-chuyen-khach"
   ]
+ },
+ {
+  "id": "kn-danh-sach-thua-bao-oan",
+  "tk": "qt",
+  "mang": "kiem",
+  "loi": "Danh sách mã thừa báo cả đường API và tệp đang dùng. Dọn theo thì hỏng màn; gỡ hàm còn được tệp khác nạp thì Trung tâm không mở được.",
+  "goc": "Bộ quét không hiểu địa chỉ API ghép qua biến của tệp khác, gói da của dự án, và bỏ qua mọi tệp tên kiem_. Kiểm cú pháp từng tệp không thấy lệnh nạp hụt.",
+  "lam": "Lần đường gọi từng mục trước khi bỏ. Bỏ xong mở thử máy chủ bằng một bài kiểm Trung tâm. Cố ý giữ thì ghi lý do vào ct_giu.json.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/cau_truc_kiem.py"
+  },
+  "tu": [
+   "ct_quet",
+   "ct_thua",
+   "ct_giu",
+   "media_",
+   "ns_loi_ngay"
+  ],
+  "lan": [
+   "2026-12-31"
+  ],
+  "so": [
+   "qt-3112-don-ma-thua"
+  ]
  }
 ]

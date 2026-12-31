@@ -20,7 +20,7 @@ select.co-hinh { padding-left: 38px !important; padding-right: 26px !important; 
 /* Thanh công cụ */
 .trang :is(.loc, .thanh-ky, .sp-loc, .sl-loc, .hq-loc, .khach-cong-cu, .don-loc, .don-thanh, .lich-thanh, .tien-trinh-loc, .tc-dau, .ns-thang, .mt-thanh-cu) { gap: 8px; align-items: center; }
 .trang :is(.loc, .thanh-ky, .sp-loc, .sl-loc, .hq-loc, .khach-cong-cu, .lich-thanh, .mt-thanh-cu) { margin-bottom: 12px; }
-.trang :is(.loc, .don-loc, .don-thanh, .tien-trinh-dau) :is(.loc, .thanh-ky) { margin-bottom: 0; }
+.trang :is(.loc, .don-loc, .don-thanh) :is(.loc, .thanh-ky) { margin-bottom: 0; }
 .trang :is(.loc, .thanh-ky, .sp-loc, .sl-loc, .hq-loc, .khach-cong-cu, .don-loc, .lich-thanh, .tien-trinh-loc, .tc-dau, .ns-thang, .mt-thanh-cu) :is(select, input:not([type=checkbox], [type=radio], [type=file]), .nut, .nut-icon, .tab:not(.gach)):not(.phan-trang *, [popover] *, .tab *) { height: var(--cao-loc); min-height: var(--cao-loc); }
 .trang :is(.loc, .thanh-ky, .hq-loc, .lich-thanh, .mt-thanh-cu) .tab:not(.gach) { align-items: stretch; } .trang :is(.loc, .thanh-ky, .hq-loc, .lich-thanh, .mt-thanh-cu) .tab:not(.gach) button { min-height: 0; padding-block: 0; }
 .trang :is(.khach-cong-cu, .don-thanh, .loc) .cho-pt .phan-trang :is(select, nav button) { min-height: var(--cao-loc); }

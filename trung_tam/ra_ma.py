@@ -35,7 +35,7 @@ def cac_tep(goc):
     for g in goc:
         for d, con, ten in os.walk(g):
             con[:] = sorted(c for c in con if c not in BO and not c.startswith('.'))
-            kq += [(os.path.join(d, t), os.path.relpath(os.path.join(d, t), os.path.dirname(g)).replace('\\', '/')) for t in sorted(ten) if t.endswith(('.py', '.js')) and not t.startswith('kiem_')]
+            kq += [(os.path.join(d, t), os.path.relpath(os.path.join(d, t), os.path.dirname(g)).replace('\\', '/')) for t in sorted(ten) if t.endswith(('.py', '.js')) and t != 'kiem_tra.py']  # kiem_so.py, kiem_dem.py chạy thật, không phải bài kiểm
     return kq
 
 

@@ -108,8 +108,11 @@ def noi_nap(tep, muc, co, theo_ten):
     """Tệp trong kho mà một lệnh nạp trỏ tới. muc = (số chấm, [từng phần tên], nạp trong hàm)."""
     cham, phan, _ = muc
     day = os.path.dirname(tep)
-    goc = [day] if cham <= 1 else [os.path.dirname(day)]
-    if not cham:
+    if not cham and phan[0] == 'da' and tep.startswith('du_an/'):  # 'da' là tên gói của chính dự án đang chạy
+        phan, goc = phan[1:], ['/'.join(tep.split('/')[:2])]
+    else:
+        goc = [day] if cham <= 1 else [os.path.dirname(day)]
+    if not cham and phan == muc[1]:
         goc = [day, 'loi', 'loi/crm', '', *([] if phan[0] != 'crm' else ['loi'])]
     for g in goc:
         for n in (len(phan), len(phan) - 1):
@@ -130,7 +133,10 @@ def doc_js(chu):
         ten.add(m[1] or m[2])
         dong = sach[m.end():sach.find('\n', m.end()) if sach.find('\n', m.end()) > 0 else None]
         ten |= set(_TIEP.findall(dong[:400])) if m[0].startswith(('const', 'let', 'var')) and '=>' not in dong[:200] else set()
-    return dict(mo=cau_dau((m and m[1]) or ''), ten=ten, tu=set(re.findall(r'(?<![.\w$])([A-Za-z_$][\w$]*)(?=\s*[.(`])', sach)), sach=sach, hang=dict(_HANG_JS.findall(sach)))
+    nhieu = collections.defaultdict(set)
+    for k, v in _HANG_JS.findall(sach):
+        nhieu[k].add(v)
+    return dict(mo=cau_dau((m and m[1]) or ''), nhieu=nhieu, ten=ten, tu=set(re.findall(r'(?<![.\w$])([A-Za-z_$][\w$]*)(?=\s*[.(`])', sach)), sach=sach, hang=dict(_HANG_JS.findall(sach)))
 
 
 def duong_js(js, chung):
@@ -139,8 +145,7 @@ def duong_js(js, chung):
     ra = {d if d in rieng or d.endswith('/') else d + '?' for d in _DUONG.findall(js['sach'])}
     for a, b, duoi in _GHEP.findall(js['sach']):
         t = (a or b).split('.')[-1]
-        goc = js['hang'].get(t) or chung.get(t)
-        if goc:
+        for goc in {chung[a or b]} if (a or b) in chung else js['nhieu'].get(t) or {chung.get(t)} - {None}:  # một tên có thể mang nhiều gốc: man({goc: ...}), man({goc: ...})
             ra.add(goc.rstrip('/') + duoi)
     for a, b in re.findall(r'([A-Za-z_$][\w$]*)\s*\+\s*[A-Za-z_$(]|\$\{([A-Za-z_$][\w$]*)\}\$\{', js['sach']):  # đuôi chỉ biết lúc chạy: tính cả nhóm
         if g := js['hang'].get(a or b) or chung.get(a or b):
@@ -187,6 +192,9 @@ def quet(goc):
         theo[p].add(t)
     lan = collections.Counter(k for d in js.values() for k in d['hang'])
     chung = {k: v for d in js.values() for k, v in d['hang'].items() if lan[k] == 1}
+    for d in js.values():  # window.PDC = { G, ... }: tệp khác gọi PDC.G
+        for ten, than in re.findall(r'\bwindow\.([A-Za-z_$][\w$]*)\s*=\s*\{([^{}]*)\}', d['sach']):
+            chung |= {f'{ten}.{k}': d['hang'][k] for k in re.findall(r'(?:^|,)\s*([A-Za-z_$][\w$]*)\s*(?=,|$)', than) if k in d['hang']}
     goi, goi_js = collections.Counter(), collections.defaultdict(set)
     for t, d in js.items():
         for p in duong_js(d, chung):

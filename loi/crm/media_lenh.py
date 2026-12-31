@@ -1,10 +1,10 @@
 """Phòng Media: soạn lệnh dán thẳng vào Claude cho từng việc. Lệnh đủ mục tiêu, sự thật, kịch bản, skill, đầu ra, điều cấm, trần chi và cách tự kiểm."""
 from .core import Loi
 from .media_boc import boc, cam_ky, che, doc_kb, nghi_lenh, ten_tep, than
-from .media_lenh_ai import KHUON, VIDU, VIEC_LAM, doc_ai, goi_ai
+from .media_lenh_ai import KHUON, VIDU, VIEC_LAM, doc_ai
 from .media_nghe import KENH, KHO, chon_skill, rieng_cua, so
 
-__all__ = ['KHUON', 'VIEC', 'boc', 'che', 'doc_ai', 'goi_ai', 'nghi_lenh', 'soan', 'ten_tep']
+__all__ = ['KHUON', 'VIEC', 'boc', 'che', 'doc_ai', 'nghi_lenh', 'soan', 'ten_tep']
 VIEC = {'phan_tich': 'Phân tích video mẫu', 'kich_ban': 'Viết kịch bản', 'hinh': 'Viết lệnh tạo hình', 'dung': 'Dựng video', 'sua': 'Sửa theo nhận xét'}
 _XONG = {'phan_tich': 'có khung của mẫu theo từng mốc giây, điều nên học, điều không chép, trong một khối JSON đúng khuôn',
          'kich_ban': 'có đủ số bản, mỗi bản khớp thời lượng, qua hết phần tự kiểm, trong một khối JSON đúng khuôn',

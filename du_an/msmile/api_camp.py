@@ -458,11 +458,6 @@ def ke_hoach(db, ngay, s=None, pt=None):
                      con_lai=tran - dang - ra['tong_ngan_sach'], vuot_tran=vuot, nguyen_tac=nguyen_tac(s, tran, dang), ghi_chu=ghi)
 
 
-@route('GET', '/api/camp/ke_hoach', quyen='ms_camp', nho_ca=True)
-def api_ke_hoach(x):
-    return ke_hoach(x.db, _doc_ngay_kh(x.q.get('ngay')))
-
-
 def _ngan_sach(db):
     """{(camp, tk): ngân sách ngày đang đặt}. Đặt ở camp thì lấy ở camp, không thì cộng các nhóm."""
     return {(r[0], r[1]): r[2] or r[3] or None for r in db.execute(f"""SELECT camp,tk,SUM(CASE WHEN nhom_qc='' THEN ngan_sach END),

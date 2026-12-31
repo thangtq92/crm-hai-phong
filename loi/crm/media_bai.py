@@ -3,7 +3,7 @@ import json
 
 from . import du_an, media_ke, media_mau, media_nghe
 from . import media as M
-from .core import Loi, bay_gio, bo_dau, chen, chuoi, dk_tim, doc_int, doc_ngay, hom_nay, one, rows, sua
+from .core import Loi, bay_gio, bo_dau, chen, chuoi, dk_tim, doc_int, doc_ngay, hom_nay, one, rows
 
 SO_THE = 20  # thẻ mỗi cột lần đầu mở
 CHU = {'san_pham': ('Sản phẩm hoặc gói', 200), 'khach': ('Khách là ai', 500), 'noi_dau': ('Nỗi đau', 500), 'thong_diep': ('Thông điệp', 500), 'bang_chung': ('Bằng chứng', 1000)}
@@ -200,15 +200,6 @@ def goi_y(x, b):
 
 def ngu_canh(db, bai_id):
     return rows(db.execute('SELECT id,nguon,ma,ten,nd,luc FROM md_ngu_canh WHERE bai_id=? ORDER BY id', (bai_id,)))
-
-
-def them_ngu_canh(db, bai_id, nguon, ds, uid):
-    """ds: [{ma, ten, nd}]. Thay trọn phần của nguồn này, các nguồn khác giữ nguyên."""
-    if len(ds) > 30:
-        raise Loi('Chọn tối đa 30 mục ngữ cảnh cho một video')
-    db.execute('DELETE FROM md_ngu_canh WHERE bai_id=? AND nguon=?', (bai_id, nguon))
-    db.executemany('INSERT OR IGNORE INTO md_ngu_canh(bai_id,nguon,ma,ten,nd,boi,luc) VALUES(?,?,?,?,?,?,?)',
-                   [(bai_id, nguon, chuoi(m.get('ma'), 60), chuoi(m.get('ten'), 200), chuoi(m.get('nd'), 1000), uid, bay_gio()) for m in ds if chuoi(m.get('ten'), 200)])
 
 
 def nhan_ban(x, id_):

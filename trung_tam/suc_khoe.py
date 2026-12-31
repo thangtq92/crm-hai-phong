@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import an_ninh, bat_thuong, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
+from . import an_ninh, bat_thuong, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, soi_tien_trinh, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 from .noi import nen_tep
 
@@ -330,10 +330,6 @@ def _mo_rong():
     if os.stat(nen.DU_LIEU).st_mode & 0o077 == 0:
         return []  # thư mục ngoài cùng đã đóng thì bên trong không ai vào được
     return [os.path.relpath(t, nen.DU_LIEU) for t in ds if os.stat(t).st_mode & 0o077]
-
-
-def _tuoi(luc):
-    return (dt.datetime.now() - dt.datetime.fromisoformat(luc)).total_seconds() / 3600
 
 
 def _sao_cua(ma, r):

@@ -214,10 +214,6 @@ def khach_tra_loi(h, tra):
     return dict(khach_han='', tre_khach=h['tre_khach'] + max(0, tre), khach_lan=h['khach_lan'] + tra)
 
 
-def dem_khach_tre(db, dk='h.bo=0', a=()):
-    return db.execute(f"SELECT COUNT(*) FROM dv_hm h WHERE {dk} AND {KHACH_TRE.format(h='h.')}", (*a, hom_nay())).fetchone()[0]
-
-
 # ---------- Người phía khách ----------
 def ds_dt(db):
     """Mọi người phía khách còn dùng, để chọn người làm, người duyệt và hiện tên."""

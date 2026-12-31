@@ -79,7 +79,7 @@ def doc_kem(goc, loai):
         for a, ds, tep in os.walk(g):
             ds[:] = [d for d in ds if d not in ('kiem', 'de-sau', '__pycache__', 'hinh', 'img')]
             for t in tep:
-                if t.endswith(loai):
+                if t.endswith(loai) and t != 'ct_giu.json':  # danh sách cố ý giữ: nhắc tên ở đó không phải là gọi
                     with open(os.path.join(a, t), encoding='utf-8', errors='replace') as f:
                         ra[os.path.relpath(os.path.join(a, t), os.path.dirname(g)).replace('\\', '/')] = f.read()
     return ra
