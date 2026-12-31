@@ -1,0 +1,41 @@
+[
+ {
+  "id": "qt-3112-chuyen-khach",
+  "luc": "2026-12-31T09:24",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "qt",
+  "duyet": [
+   "YC-142"
+  ],
+  "ma": "viec/qt-chuyen-khach",
+  "hoi": "Khách từ landing sang được màn Khách hàng của dự án bán hàng.",
+  "ket_qua": "Màn Khách từ landing có nút Chuyển sang dự án và công tắc Tự chuyển, mặc định tắt. Khách trùng số thì ghi thêm vào hồ sơ cũ. Có 26 phép kiểm.",
+  "loai_vd": "loi",
+  "van_de": "Bản viết đầu có một lỗi nặng: xóa khách rồi có khách mới thì chuyển nhầm sang người cũ. Lượt rà bảo mật tìm ra trước khi đẩy.",
+  "giai_phap": "Mỗi khách một mã ngẫu nhiên thay cho số dòng. Sửa luôn ba lỗi vừa, hai lỗi nhẹ, thêm chín phép kiểm.",
+  "phat_sinh": "Việc này vốn giao th, qt nhận lại vì th đang giữ hai nhánh.",
+  "bai_hoc": "kn-so-dong-lam-ma",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "Rà phần chuyển khách trước khi đẩy",
+    "ket_qua": "1 lỗi nặng, 3 lỗi vừa, 3 điều nhẹ. Đã sửa, trừ một điều hỏi chủ dự án"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết, kiểm",
+    "luc": "2026-12-31T09:25"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]

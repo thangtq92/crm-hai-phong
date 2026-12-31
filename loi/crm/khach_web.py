@@ -37,7 +37,7 @@ def nhan(db, b, q):
     ma, ten, sdt = chuoi(b.get('ma_gui'), 61), chuoi(b.get('ten'), 120), chuan_sdt(b.get('sdt'))
     if not ma or len(ma) > 60:
         raise Loi('Mã lượt gửi trống hoặc quá dài')
-    cu = one(db.execute('SELECT n.moi,c.id FROM khach_web_nhan n LEFT JOIN customers c ON c.id=n.customer_id WHERE n.ma_gui=?', (ma,)))
+    cu = one(db.execute('SELECT n.moi,c.id FROM khach_web_nhan n LEFT JOIN customers c ON c.id=n.customer_id AND c.created<=n.luc WHERE n.ma_gui=?', (ma,)))
     if cu:
         return {'id': cu['id'], 'moi': bool(cu['moi'])}
     if not ten:

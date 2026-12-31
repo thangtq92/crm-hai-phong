@@ -16,6 +16,12 @@ def luu(x):
     return K.luu(x)
 
 
+@route('POST', '/tt/api/khach-web/chuyen')
+def chuyen(x):
+    """Chuyển một khách sang dự án bán hàng gắn ở nơi nhận."""
+    return K.chuyen(x)
+
+
 @route('POST', '/tt/api/khach-web/xoa', vai=('chu',))
 def xoa(x):
     return K.xoa(x)
