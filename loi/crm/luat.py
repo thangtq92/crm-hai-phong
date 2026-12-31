@@ -131,6 +131,11 @@ class Luat:
         return dict(chi=sum(c['chi'] for c in ds), dt=sum(c['doanh_thu'] for c in ds), don=sum(c['don'] for c in ds),
                     camp=[dict(ten=c['ten'], chi=c['chi'], dt=c['doanh_thu'], don=c['don'], roas=c['roas']) for c in ds[:20]]) if ds else None
 
+    def ads_viec(self, db):
+        """Việc của các camp đang chạy hôm nay, cho Phòng Quảng cáo ở Trung tâm: {chay, da_lam, nhom:{cat, tang, canh, giu, cho}, hoan_cao, cho_duyet, ngay_du, cu}, chỉ số đếm.
+        Dự án không có luật tăng, tắt từng camp thì None."""
+        return None
+
     def quang_cao(self, db, tu, den):
         """Quảng cáo trong kỳ, cho Tổng quan 360: {ads: None hoặc {chi, dt, don, tin, roas, hoa_von}, hoa_hong: None hoặc số tiền, nguon: chữ ngắn}. Chưa có số thì None."""
         luc = db.execute('SELECT MAX(luc) FROM mkt_chi WHERE ngay BETWEEN ? AND ?', (tu, den)).fetchone()[0]

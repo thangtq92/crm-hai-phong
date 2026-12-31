@@ -677,6 +677,20 @@ def _chay_kem_da_lam(db, s):
     return ds
 
 
+def dem_viec(db):
+    """Số camp theo từng nhóm việc, bằng đúng màn Tăng, tắt, lên camp, trừ camp đã đánh dấu Đã làm. Chỉ đọc. Chưa có số thì None."""
+    s = So(db)
+    if not s.co:
+        return None
+    da = {tuple(r) for r in db.execute('SELECT camp,tk FROM camp_lenh WHERE ngay=? AND da_lam=1', (s.nay,))}
+    chay, nhom = s.dang_chay(), dict.fromkeys(NHOM_VIEC, 0)
+    for r in chay:
+        if (r['camp'], r['tk']) not in da:
+            nhom[viec(r, s.co_don_den >= s.nay)['nhom']] += 1
+    return dict(chay=len(chay), da_lam=len(chay) - sum(nhom.values()), nhom=nhom, hoan_cao=sum(_hoan_cao(r) for r in chay), ngay_du=s.ngay_du, cu=s.cu,
+                cho_duyet=db.execute("SELECT COUNT(*) FROM camp_ke_hoach WHERE ngay>=? AND tt='de_xuat' AND du_phong=0", (s.nay,)).fetchone()[0])
+
+
 def _luu_lenh(db, s, ds):
     """Nhớ lệnh tăng, giảm, tắt của hôm nay để sau 3 ngày đo lại. Lệnh đã bấm làm thì không sửa nữa. Chưa đổi gì thì không ghi, để mở màn không chặn người khác."""
     cu = {(r['camp'], r['tk']): tuple(r)[2:] for r in db.execute('SELECT camp,tk,da_lam,hanh_dong,hang,ly_do,roas FROM camp_lenh WHERE ngay=?', (s.nay,))}

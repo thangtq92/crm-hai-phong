@@ -3,7 +3,7 @@ Vai của đội là skill ở Trợ lý chuyên môn có mã bắt đầu bằn
 from . import dv_bai, dv_kpi, dv_tc_cong, media
 from .core import bay_gio, cong_ngay, hom_nay, one, rows
 
-TIEN = ('mkt-', 'media-')
+TIEN = ('mkt-', 'media-', 'qc-')
 CHO_LAU = 1  # bài chờ duyệt quá từng này ngày thì báo
 
 

@@ -155,6 +155,14 @@ def so_toan_canh(db, b, q):
     return kq | {'dich_vu': dv_noi_bo.toan_canh(db, ky), 'nguoi': dv_noi_bo.nguoi(db, ky)} if du_an.DV else kq
 
 
+def so_quang_cao(db, b, q):
+    """Cho Phòng Quảng cáo ở Trung tâm: 7 ngày đủ gần nhất, 7 ngày trước đó, và việc của camp đang chạy. Cùng số với Tổng quan 360. Không tên camp, không tên người."""
+    luat, den = du_an.luat(), core.cong_ngay(core.hom_nay(), -1)
+    tu = core.cong_ngay(den, -6)
+    nay = luat.quang_cao(db, tu, den)
+    return {'tu': tu, 'den': den, 'nay': nay['ads'], 'nguon': nay['nguon'], 'truoc': luat.quang_cao(db, core.cong_ngay(tu, -7), core.cong_ngay(tu, -1))['ads'], 'viec': luat.ads_viec(db)}
+
+
 def so_thanh_tich(db, b, q):
     """Số để vinh danh trong khoảng ngày, tối đa 92 ngày."""
     tu, den = doc_ngay(q.get('tu'), 'Từ ngày'), doc_ngay(q.get('den'), 'Đến ngày')
@@ -287,7 +295,7 @@ def tang_toc_xem(db, b, q):
 
 DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'): tang_toc_xem, ('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/tao'): mau_tao, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/khach-web'): khach_web.nhan, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('GET', '/noi-bo/noi-goc'): noi_goc, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/quyen'): quyen_nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin, ('GET', '/noi-bo/cho-tra-loi'): cho_tra_loi,
-         ('GET', '/noi-bo/khoa'): khoa_ket_noi.xem, ('POST', '/noi-bo/khoa'): khoa_ket_noi.dat, ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/gio-nhan'): so_gio_nhan, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem, ('GET', '/noi-bo/viec-sang'): viec_sang.du_lieu}
+         ('GET', '/noi-bo/khoa'): khoa_ket_noi.xem, ('POST', '/noi-bo/khoa'): khoa_ket_noi.dat, ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/quang-cao'): so_quang_cao, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/gio-nhan'): so_gio_nhan, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem, ('GET', '/noi-bo/viec-sang'): viec_sang.du_lieu}
 if du_an.DV:
     from . import dv_cong, dv_cong_bam, dv_mkt_so
     DUONG |= {('GET', '/noi-bo/dv/cong'): dv_cong.xem, ('POST', '/noi-bo/dv/cong'): dv_cong_bam.goi, ('GET', '/noi-bo/dv/cong-quyen'): dv_cong.quyen_moi, ('POST', '/noi-bo/dv/cong-tien'): dv_cong_bam.dat_tien,

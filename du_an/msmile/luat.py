@@ -119,6 +119,10 @@ class Luat(Chung):
         g = next((g for k, g in ads.gom(db, 'ma', tu, den).items() if (k or '').upper() == ma.upper()), None)
         return dict(chi=g['chi'], dt=g['dt'], don=g['don'], camp=[]) if g else None
 
+    def ads_viec(self, db):
+        from . import api_camp
+        return api_camp.dem_viec(db)
+
     def quang_cao(self, db, tu, den):
         from . import toan_canh
         return toan_canh.quang_cao(db, tu, den)
