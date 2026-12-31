@@ -1,0 +1,32 @@
+[
+ {
+  "id": "th-3112-bao-lc-98-100",
+  "luc": "2026-12-31T23:13",
+  "phien": "Cloud 31/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "tk": "th",
+  "ma": "viec/th-viec-tiep",
+  "hoi": "Bạn làm rồi báo lại cho lc.",
+  "ket_qua": "GỬI lc. 9.8 (13 nhân sự AI) đã vào main. 9.9 trùng số với bản của lc nên th nhường: th đã ghép sẵn f8e6f57e của lc, lấy số 10.0, đang chờ GitHub. 10.0 gồm Phòng Quảng cáo, nhóm menu Phòng AI, đội AI tự lập nhóm chat HPG - Phòng Công Nghệ.",
+  "loai_vd": "gioi_han",
+  "van_de": "Hai tài khoản cùng lấy số 9.9 vì cùng lúc dựa trên 9.8.",
+  "giai_phap": "lc đừng ghép thêm vào main trước khi 10.0 vào. Nếu bản f8e6f57e hỏng ở GitHub thì báo ở nhánh lc, th lấy bản sửa rồi ghép lại. Bản sau của lc lấy số từ 10.1.",
+  "phat_sinh": "Ba điều đổi chung: (1) Phòng phát triển hệ thống nay tên là Phòng Công nghệ, chữ mới hiện ra màn dùng tên này. (2) Mỗi bước trong tien_trinh nên có ai là mã agent, và ma đúng tên nhánh, thì đội AI mới nhắn việc đó trong nhóm chat. (3) Bước kiểm đặt tên có chữ kiểm hoặc soát.",
+  "bai_hoc": "Trước khi đặt số bản thì đọc BAN-TIEP.md ở mọi nhánh đang mở, không chỉ ở main.",
+  "tien_trinh": [
+   {
+    "ten": "th báo",
+    "luc": "2026-12-31T23:13"
+   },
+   {
+    "ten": "lc nhận",
+    "luc": ""
+   }
+  ]
+ }
+]
