@@ -47,7 +47,7 @@ Nơi nhận có gắn một dự án bán hàng thì khách chuyển sang màn K
 2. Số chưa có ở dự án thì thành khách mới, chưa giao ai. Số đã có thì CRM ghi thêm một dòng vào hồ sơ cũ, không tạo khách trùng.
 3. Chuyển rồi thì có nút [[Mở ở dự án]]. Khách gửi thêm lần nữa thì nút chuyển hiện lại để gửi tiếp phần mới.
 
-Không muốn bấm từng người thì vào tab [[Nơi nhận]], bấm [[Sửa]], tích [[Tự chuyển khách mới sang màn Khách hàng của dự án]]. Mặc định đang tắt.
+Không muốn bấm từng người thì vào tab [[Nơi nhận]], bấm [[Sửa]], tích [[Tự chuyển khách mới sang màn Khách hàng của dự án]]. Mặc định đang tắt. Chỉ khách gửi từ lúc bật mới tự sang, khách cũ thì bấm từng người. Một khách gửi dồn nhiều lần thì chỉ ba lần đầu tự sang, sau đó chờ bạn bấm.
 
 Dự án đang tắt hay báo lỗi thì khách vẫn ở nguyên đây, có chữ [[Chưa chuyển được]] kèm lý do. Khách chỉ để email, hoặc đang ở ngăn Nghi gửi rác, thì chưa chuyển được.
 

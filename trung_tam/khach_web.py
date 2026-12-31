@@ -105,7 +105,8 @@ def nhan(f, b, ip):
     if b.get('dong_y') is not True:
         raise Loi('Tích ô đồng ý để chúng tôi được liên hệ lại')
     _ghi(f, d, _don(f['id']))
-    chuyen_khach.tu_chuyen(f['id'])
+    if f['tu_chuyen']:
+        chuyen_khach.tu_chuyen()
 
 
 def _don(fid):
@@ -131,7 +132,7 @@ def _ghi(f, d, don):
     with ghi() as c:
         if cu := _trung(c, f['id'], d):
             moi = d['nhu_cau'] if d['nhu_cau'] and d['nhu_cau'] not in cu['nhu_cau'] else ''
-            c.execute('UPDATE kw_khach SET lan=lan+1,cuoi=?,nhu_cau=?,sdt=?,email=? WHERE id=?', (nay, '\n'.join(filter(None, (cu['nhu_cau'], moi)))[:4000], cu['sdt'] or d['sdt'], cu['email'] or d['email'], cu['id']))
+            c.execute('UPDATE kw_khach SET lan=lan+1,luot=luot+?,cuoi=?,nhu_cau=?,sdt=?,email=? WHERE id=?', (int(not don and bool(moi or d['sdt'] and not cu['sdt'])), nay, '\n'.join(filter(None, (cu['nhu_cau'], moi)))[:4000], cu['sdt'] or d['sdt'], cu['email'] or d['email'], cu['id']))
             return
         so = c.execute("SELECT COUNT(*) FROM kw_khach WHERE form_id=? AND (tt='rac')=?", (f['id'], int(don))).fetchone()[0]
         if don and so >= SO_RAC:
@@ -180,6 +181,7 @@ def ds(x):
     duoc = {f['id']: json.loads(f['nguoi']) for f in form}
     ten = _ten_nguoi([*(k['phu_trach'] for k in kq), *(i for v in duoc.values() for i in v), x.user['id']])
     for k in kq:
+        k.pop('ma_gui', None)
         k['chuyen'] = chuyen_khach.nut(k, k['ma_da'])
         k['phu_trach_ten'] = ten.get(k['phu_trach'], '')
         k['chon'] = [[i, ten[i]] for i in dict.fromkeys([*duoc[k['form_id']], k['phu_trach'], x.user['id']]) if i in ten]
@@ -275,11 +277,13 @@ def luu_form(x):
     with ghi() as c:
         if b.get('id'):
             i = so_nguyen(b['id'])
+            cu = one(c.execute('SELECT tu_chuyen,tu_luc FROM kw_form WHERE id=?', (i,)))
+            d['tu_luc'] = cu['tu_luc'] if cu and cu['tu_chuyen'] and tu else bay_gio()  # chỉ khách gửi từ lúc bật mới tự sang
             if not c.execute(f"UPDATE kw_form SET {','.join(f'{k}=?' for k in d)} WHERE id=?", (*d.values(), i)).rowcount:
                 raise Loi('Không có nơi nhận này', 404)
         else:
             if c.execute('SELECT COUNT(*) FROM kw_form').fetchone()[0] >= SO_FORM:
                 raise Loi(f'Tối đa {SO_FORM} nơi nhận')
-            i = chen(c, 'kw_form', d | {'ma': secrets.token_urlsafe(16), 'boi': x.user['id'], 'tao': bay_gio()})
+            i = chen(c, 'kw_form', d | {'tu_luc': bay_gio(), 'ma': secrets.token_urlsafe(16), 'boi': x.user['id'], 'tao': bay_gio()})
         nhat_ky(x.user['id'], VIEC, f"{'Sửa' if b.get('id') else 'Tạo'} nơi nhận {ten}{'' if d['bat'] else ', đang tạm dừng'}")
         return {'id': i, 'ma': c.execute('SELECT ma FROM kw_form WHERE id=?', (i,)).fetchone()[0]}

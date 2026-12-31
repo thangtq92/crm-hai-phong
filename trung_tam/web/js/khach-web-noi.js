@@ -5,10 +5,10 @@ const kwSuaNoi = (d, f, xong) => App.modal({ tieuDe: f ? 'Sửa nơi nhận' : '
   than: html`<div class="luoi mot">${o('Tên nơi nhận', html`<input name="ten" maxlength="60" value="${f?.ten || ''}" placeholder="Ví dụ: Trang giới thiệu CRM" required>`, { bat: true })}
     ${o('Địa chỉ trang', html`<textarea name="trang" rows="2" placeholder="https://tencongty.vn" required>${(f?.trang || []).join('\n')}</textarea>`, { bat: true, goi: 'Mỗi dòng một địa chỉ. Chỉ các trang này gửi được khách về' })}
     ${o('Dự án', chon('du_an_id', d.du_an, f?.du_an_id || '', { rong: 'Không gắn dự án' }))}</div>
-    <label class="kiem" data-kw-tu ${d.ban_hang.includes(f?.du_an_id) ? '' : 'hidden'}><input type="checkbox" name="tu_chuyen" ${f?.tu_chuyen ? 'checked' : ''}><span>Tự chuyển khách mới sang màn Khách hàng của dự án</span></label>
+    <label class="kiem kw-tu" ${d.ban_hang.includes(f?.du_an_id) ? '' : 'hidden'}><input type="checkbox" name="tu_chuyen" ${f?.tu_chuyen ? 'checked' : ''}><span>Tự chuyển khách mới sang màn Khách hàng của dự án</span></label>
     <fieldset class="kw-nguoi"><legend>Ai được xem và nhận chuông</legend>${d.nguoi.map(([i, t]) => html`<label class="kiem"><input type="checkbox" name="n${i}" ${f?.nguoi.includes(i) ? 'checked' : ''}><span>${t}</span></label>`)}</fieldset><p class="mo">Không chọn ai thì chỉ Chủ hệ thống thấy.</p>
     ${f ? html`<label class="kiem"><input type="checkbox" name="bat" ${f.bat ? 'checked' : ''}><span>Đang nhận khách</span></label>` : ''}`,
-  mo: h => on(h, 'change', '[name=du_an_id]', s => { const c = d.ban_hang.includes(+s.value); $('[data-kw-tu]', h).hidden = !c; if (!c) $('[name=tu_chuyen]', h).checked = false; }),
+  mo: h => on(h, 'change', '[name=du_an_id]', s => { const c = d.ban_hang.includes(+s.value); $('.kw-tu', h).hidden = !c; if (!c) $('[name=tu_chuyen]', h).checked = false; }),
   luu: async (_, h) => { const r = await api.post(KW_F, { id: f?.id, ten: $('[name=ten]', h).value, trang: $('[name=trang]', h).value.split(/\s+/).filter(Boolean), du_an_id: +$('[name=du_an_id]', h).value || null, nguoi: d.nguoi.map(n => n[0]).filter(i => $(`[name=n${i}]`, h).checked), bat: f ? $('[name=bat]', h).checked : true, tu_chuyen: $('[name=tu_chuyen]', h).checked });
     App.toast(f ? 'Đã lưu' : 'Đã tạo'); await xong(r); } });
 const kwVeNoi = async el => {

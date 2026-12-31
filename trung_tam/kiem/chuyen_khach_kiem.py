@@ -99,6 +99,48 @@ with MayDuAn(1) as m:
     kt('khách mới tự sang, khách hỏng lần trước được thử lại', cho(lambda: all(x['chuyen'] == 'xong' and not x['da_loi'] for x in khach(f2))) and [dem('0977000003'), dem('0977000004')] == [1, 1], khach(f2))
     kt('nơi không bật thì không tự chuyển', dem('0977000002') == 0 and khach(f1)[0]['chuyen'] == 'gui' and a.post(C, {'id': k['id']})[0] == 200)
 
+    # Bật sau khi đã có khách: chỉ khách gửi từ lúc bật mới tự sang
+    f5 = form('Trang bật sau', da['thezela'])
+    gui(f5['ma'], sdt='0977000021')
+    time.sleep(1.1)
+    chu.post(F, {'id': f5['id'], 'ten': 'Trang bật sau', 'trang': [TRANG], 'nguoi': [ia], 'du_an_id': da['thezela'], 'tu_chuyen': True})
+    gui(f5['ma'], sdt='0977000022')
+    kt('bật tự chuyển thì khách cũ không bị đẩy theo', cho(lambda: dem('0977000022') == 1) and dem('0977000021') == 0, khach(f5))
+    # Nhiều khách bị dự án từ chối hẳn không được chặn khách thật
+    chu.post('/tt/api/du-an/bat', {'ma': 'thezela', 'bat': False})
+    gui(f5['ma'], sdt='0977000023')
+    kt('khách thật chờ vì dự án tắt', cho(lambda: khach(f5)[0]['da_loi']))
+    with tt:
+        tt.executemany("INSERT INTO kw_khach(form_id,ten,sdt,dong_y,luc,cuoi) VALUES(?,'Xa',?,1,?,?)", [(f5['id'], f'+4477000{i:05}', khach(f5)[0]['luc'], khach(f5)[0]['luc']) for i in range(60)])
+    chu.post('/tt/api/du-an/bat', {'ma': 'thezela', 'bat': True})
+    gui(f5['ma'], sdt='0977000024')
+    kt('60 số bị từ chối không chặn khách thật đang chờ', cho(lambda: dem('0977000023') == 1 and dem('0977000024') == 1, 30), dem('0977000023'))
+    cho(lambda: tt.execute('SELECT COUNT(*) FROM kw_khach WHERE hong_luot>0').fetchone()[0] == 60)
+    kt('số bị từ chối hẳn thì ghi lại, không gọi đi gọi lại', tt.execute('SELECT COUNT(*) FROM kw_khach WHERE hong_luot=luot').fetchone()[0] == 60)
+    # Gửi dồn cùng một số: hồ sơ ở dự án không bị bơm ghi chú
+    s5 = '0977000025'
+    ghi_chu = lambda: ban("SELECT COUNT(*) FROM activities a JOIN customers c ON c.id=a.customer_id WHERE c.phone=? AND a.content LIKE '%landing%'", s5)[0][0]  # noqa: E731
+    for i in range(12):
+        gui(f5['ma'], sdt=s5, nhu_cau=f'Nội dung {i}')
+        time.sleep(.15)
+    time.sleep(1)
+    kt('gửi 12 lần nội dung khác nhau: hồ sơ thêm nhiều nhất 3 dòng', 1 <= ghi_chu() <= 3, ghi_chu())
+    n5 = next(x for x in khach(f5) if x['sdt'] == s5)
+    kt('quá số lượt tự chuyển thì chờ người bấm', n5['chuyen'] == 'lai' and a.post(C, {'id': n5['id']})[0] == 200, n5)
+    gui(f5['ma'], sdt=s5, nhu_cau='Nội dung 1')
+    kt('gửi lại đúng nội dung cũ thì không mời chuyển nữa', next(x for x in khach(f5) if x['sdt'] == s5)['chuyen'] == 'xong')
+
+    # Xóa khách cuối rồi có khách mới: số dòng được cấp lại, không được nhầm sang người cũ
+    gui(f1['ma'], sdt='0977000031')
+    k = khach(f1)[0]
+    a.post(C, {'id': k['id']})
+    chu.post(G + '/xoa', {'id': k['id']})
+    gui(f1['ma'], sdt='0977000032')
+    k2 = khach(f1)[0]
+    r = a.post(C, {'id': k2['id']})
+    kt('số dòng cấp lại vẫn chuyển đúng người', k2['id'] == k['id'] and r[1]['moi'] and dem('0977000032') == 1 and ban('SELECT phone FROM customers WHERE id=?', r[1]['id']) == [('0977000032',)], (k['id'], k2['id'], r))
+    kt('không gửi mã nội bộ ra trình duyệt', 'ma_gui' not in k2)
+
     # Dự án Dịch vụ, không gắn dự án
     f3, f4 = form('Trang dịch vụ', da['eia'], tu_chuyen=True), form('Không gắn', None, tu_chuyen=True)
     gui(f3['ma'], sdt='0977000005')
