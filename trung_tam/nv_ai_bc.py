@@ -1,0 +1,100 @@
+"""Báo cáo công việc của nhân sự AI theo ngày, tuần, tháng, quý, năm, cùng cách chia phần với màn Báo cáo công việc của dự án Dịch vụ (loi/crm/dv_bc_nguoi.py). Chỉ đọc sổ việc nv_ai và Sổ yêu cầu.
+Đã xong, đã duyệt giúp tính trong kỳ. Chờ duyệt, đang làm, mất tin, vướng là tình trạng lúc này."""
+import calendar
+import datetime as dt
+
+from . import doi_lap_trinh as DOI, nen, nv_ai_chat as CHAT, pl_dau_vao as V, so_yeu_cau as S
+from .nen import Loi, bay_gio, hom_nay, route, rows
+
+KY = ('ngay', 'tuan', 'thang', 'quy', 'nam')
+PHAN = ('xong', 'giup', 'duyet', 'lam', 'im', 'vuong', 'toi')
+DAI, IM = 40, 2  # dòng mỗi phần; quá chừng này giờ không có tin thì không còn gọi là đang làm
+
+
+def khoang(ky, ngay):
+    """(từ, đến) của kỳ chứa ngày này. Tuần từ thứ Hai."""
+    try:
+        g = dt.date.fromisoformat(ngay or hom_nay())
+    except (TypeError, ValueError):
+        raise Loi('Ngày chưa đúng')
+    if ky not in KY:
+        raise Loi('Kỳ báo cáo chưa đúng')
+    if ky == 'tuan':
+        a = g - dt.timedelta(days=g.weekday())
+        b = a + dt.timedelta(days=6)
+    elif ky == 'ngay':
+        a = b = g
+    else:
+        dau, cuoi = {'thang': (g.month, g.month), 'quy': ((g.month - 1) // 3 * 3 + 1, (g.month - 1) // 3 * 3 + 3), 'nam': (1, 12)}[ky]
+        a, b = dt.date(g.year, dau, 1), dt.date(g.year, cuoi, calendar.monthrange(g.year, cuoi)[1])
+    if a.isoformat() > hom_nay():
+        raise Loi('Kỳ này chưa tới')
+    return a.isoformat(), b.isoformat()
+
+
+def _sau(ngay):
+    return (dt.date.fromisoformat(ngay) + dt.timedelta(days=1)).isoformat()
+
+
+def tinh(tu, den):
+    """{mã: {phan: {tên: {so, ds}}, luot}}. Việc đã duyệt mà chưa ai nhận thì chia theo đội đề xuất của Đầu vào."""
+    kq = {v['ma']: {'phan': {p: {'so': 0, 'ds': []} for p in PHAN}, 'luot': 0} for v in DOI.VAI}
+
+    def them(ma, phan, ten, phu, luc, yc=''):
+        o = kq[ma]['phan'][phan]
+        o['so'] += 1
+        if len(o['ds']) < DAI:
+            o['ds'].append({'ten': ten, 'phu': phu, 'luc': luc, 'yc': yc})
+    ten = {v['ma']: v['ngan'] for v in DOI.VAI}
+    d, het, moc = nen.db(), _sau(den), (dt.datetime.now() - dt.timedelta(hours=IM)).isoformat(timespec='seconds')
+    ma_yc = set()
+    for r in rows(d.execute("SELECT * FROM ai_viec WHERE xong>=? AND xong<? ORDER BY xong DESC", (tu, het))):
+        if r['ma'] not in kq:
+            continue
+        ma_yc.add((r['ma'], r['yc']))
+        if r['soat']:
+            them(r['ma'], 'giup', r['ten'], r['ghi'], r['xong'], r['yc'])
+        else:
+            them(r['ma'], 'xong', r['ten'], f"{ten[r['duyet']]} đã duyệt" if r['duyet'] in ten and r['duyet_luc'] else r['ghi'], r['xong'], r['yc'])
+    for r in rows(d.execute("SELECT * FROM ai_viec WHERE tt<>'xong' ORDER BY luc DESC")):
+        if r['ma'] not in kq:
+            continue
+        if r['tt'] == 'duyet':
+            them(r['ma'], 'duyet', r['ten'], f"chờ {ten.get(r['duyet'], '')} duyệt", r['nop'], r['yc'])
+        elif r['tt'] in ('vuong', 'tra', 'cho'):
+            them(r['ma'], 'vuong', r['ten'], f"{ten.get(r['duyet'], '')} trả lại lần {r['vong']}{': ' + r['duyet_ghi'] if r['duyet_ghi'] else ''}" if r['tt'] == 'tra' else r['ghi'] or ('đang chờ' if r['tt'] == 'cho' else ''), r['luc'], r['yc'])
+        else:
+            them(r['ma'], 'lam' if r['luc'] >= moc else 'im', r['ten'], r['ghi'], r['luc'], r['yc'])
+    da_ghi = set()  # một việc hay được ghi lại ở nhiều dòng Sổ, chỉ đếm một lần
+    for s in map(S.da_len, S.doc()):  # việc ghi tên agent trong Sổ, trừ việc đã đếm ở trên
+        luc = s.get('xong_luc') or s['luc']
+        if s['kieu'] == 'tu_hoc' or s['tt'] not in ('xong', 'cho_len') or not tu <= luc[:10] <= den:
+            continue
+        yc = s.get('duyet') or []
+        for a in {a['ma']: a for a in s.get('agent') or []}.values():
+            if a['ma'] in kq and not any((a['ma'], y) in ma_yc for y in yc) and (k := (a['ma'], a['viec'], a['ket_qua'])) not in da_ghi:
+                da_ghi.add(k)
+                them(a['ma'], 'xong', a['viec'], a['ket_qua'], luc, yc[0] if yc else '')
+    for r in d.execute('SELECT ma,COUNT(*) FROM pc_chay WHERE tu>=? AND tu<? GROUP BY ma', (tu, het)):
+        if r[0] in kq:
+            kq[r[0]]['luot'] = r[1]
+    if den >= hom_nay():
+        for v in V.gom():
+            if v['ngan'] == 'san':
+                for m in V.doi(v['chu'], v['mang'])['vai']:
+                    if m in kq:
+                        them(m, 'toi', CHAT.sach(v['chu'], 120), 'đã duyệt, chờ đội nhận', v['luc'], v['ma'] if v['ma'].startswith('YC-') else '')
+    return kq
+
+
+@route('GET', '/tt/api/doi-ai/bao-cao', vai=('chu',))
+def bao_cao(x):
+    """?ky=ngay|tuan|thang|quy|nam&ngay= -> {ky, tu, den, nay, luc, tu_dau, nguoi: [{ma, ten, ngan, so, buoc, luot, duyet, phan: {tên: {so, ds: [{ten, phu, luc, yc}]}}}], nhom: {dang, chon}}. tu_dau: ngày sổ việc bắt đầu ghi."""
+    CHAT._quyen(x)
+    from .nv_ai import NGUOI_DUYET
+    ky = x.q.get('ky') or 'ngay'
+    tu, den = khoang(ky, x.q.get('ngay'))
+    kq = tinh(tu, den)
+    dau = nen.db().execute('SELECT MIN(tu) FROM ai_viec').fetchone()[0]
+    return {'ky': ky, 'tu': tu, 'den': den, 'nay': hom_nay(), 'luc': bay_gio(), 'tu_dau': (dau or '')[:10], 'nhom': CHAT.xem_nhom(x), 
+            'nguoi': [{k: v[k] for k in ('ma', 'ten', 'ngan', 'so', 'buoc')} | {'duyet': NGUOI_DUYET.get(v['ma'], '')} | kq[v['ma']] for v in DOI.VAI]}

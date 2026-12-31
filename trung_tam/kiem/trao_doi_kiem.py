@@ -47,7 +47,7 @@ with May(8731) as m:
 
     # ---------- Tạo, quyền ----------
     d = a.get(T + 'phong')[1]
-    kt('mở lần đầu: chưa có phòng, có danh bạ, nhóm chọn nhanh', d['phong'] == [] and len(d['nguoi']) == 8 and any(i['ten'] == 'Sale' for i in d['nhanh']) and d['toi'] == ID['a'], d)
+    kt('mở lần đầu: chưa có phòng, có danh bạ, nhóm chọn nhanh', d['phong'] == [] and sum(not i.get('ai') for i in d['nguoi']) == 8 and all(i.get('nghi') for i in d['nguoi'] if i.get('ai')) and any(i['ten'] == 'Sale' for i in d['nhanh']) and d['toi'] == ID['a'], d)
     kt('danh bạ không lộ tên đăng nhập, vai', not any({'ten_dang_nhap', 'vai_he_thong', 'mk'} & set(i) for i in d['nguoi']))
     ma, kq = a.post(T + 'nhom', {'ten': 'Nhóm thử', 'nguoi': [ID['b'], ID['tn']]})
     P = kq['phong']['id']

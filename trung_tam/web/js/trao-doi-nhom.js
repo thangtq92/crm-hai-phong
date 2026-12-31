@@ -55,13 +55,13 @@
     const d = App.modal({ tieuDe: nhom ? 'Thông tin nhóm' : 'Cuộc trò chuyện', keo: true, than: '' });
     const v = () => {
       const p = S.phong.get(pid); if (!p) return d.dong();
-      const tv = [...p.tv].sort((a, b) => b[1] - a[1] || V.ten(a[0]).localeCompare(V.ten(b[0]), 'vi'));
-      ve($('.than', d), html`<div class="cnb-tt-dau">${V.ddPhong(p, 'lon')}<div><b>${V.tenPhong(p)}</b><p class="mo">${nhom ? p.mo_ta || `${p.tv.length} người` : V.ng(V.kia(p)).phong || ''}</p></div>${nhom && p.truong ? html`<button type="button" class="nut be" data-l="ten">${icon('sua')}Sửa</button>` : ''}</div>
+      const ai = V.coAi(p), tv = [...p.tv].sort((a, b) => V.laAi(a[0]) - V.laAi(b[0]) || b[1] - a[1] || V.ten(a[0]).localeCompare(V.ten(b[0]), 'vi'));
+      ve($('.than', d), html`<div class="cnb-tt-dau">${V.ddPhong(p, 'lon')}<div><b>${V.tenPhong(p)}</b><p class="mo">${nhom ? p.mo_ta || V.demTv(p) : V.ng(V.kia(p)).phong || ''}</p></div>${nhom && p.truong ? html`<button type="button" class="nut be" data-l="ten">${icon('sua')}Sửa</button>` : ''}</div>
         <label class="kiem cnb-gat"><input type="checkbox" data-tuy="ghim" ${p.ghim ? 'checked' : ''}><span>Ghim lên đầu danh sách</span></label><label class="kiem cnb-gat"><input type="checkbox" data-tuy="tat" ${p.tat ? 'checked' : ''}><span>Tắt báo<small>Chỉ báo khi có người nhắc tên bạn</small></span></label>
         ${nhom ? html`<button type="button" class="cnb-hang" data-l="viec">${icon('viec')}<span><b>Công việc của nhóm</b><small>Việc đã giao trong nhóm, ai làm, tới đâu</small></span>${icon('phai')}</button>${p.truong ? html`<button type="button" class="cnb-hang" data-l="ht">${icon('chuong')}<span><b>Tin hệ thống vào nhóm</b><small>${p.ht.length ? `Đang bật ${p.ht.length} loại` : 'Khách mới, đơn giao lỗi, camp cần xử lý'}</small></span>${icon('phai')}</button>` : ''}
         ${p.truong && (S.da.length || p.da) ? html`<button type="button" class="cnb-hang" data-l="da">${icon('khoa')}<span><b>${p.da ? `Nhóm của dự án ${V.tenDa(p)}` : 'Nhóm chung công ty'}</b><small>${p.da ? 'Chỉ người trong dự án vào được' : p.nen ? 'Tên nhóm nhắc tới một dự án. Bấm để gắn, người ngoài dự án sẽ không vào được' : 'Nhóm bàn việc dự án thì nên gắn dự án để không lộ ra ngoài'}</small></span>${icon('phai')}</button>` : p.da ? html`<p class="mo">Nhóm của dự án ${V.tenDa(p)}, chỉ người trong dự án vào được.</p>` : ''}
-        <div class="cnb-tv-dau"><h3>${p.tv.length} người trong nhóm</h3>${p.truong ? html`<button type="button" class="nut be" data-l="them">${icon('them')}Thêm người</button>` : ''}</div>
-        <ul class="cnb-tv">${tv.map(([i, tr]) => html`<li><span class="cnb-on ${NB.on.has(i) ? 'co' : ''}">${V.dd(i)}</span><span><b>${V.ten(i)}${i === S.toi ? ' (bạn)' : ''}</b><small>${tr ? 'Trưởng nhóm' : V.ng(i).phong || ''}</small></span>${i === S.toi ? '' : html`<button type="button" class="nut-icon" data-ng="${i}" aria-label="Thao tác với ${V.ten(i)}">${icon('ba_cham')}</button>`}</li>`)}</ul>
+        <div class="cnb-tv-dau"><h3>${V.demTv(p)} trong nhóm</h3>${p.truong ? html`<button type="button" class="nut be" data-l="them">${icon('them')}Thêm người</button>` : ''}</div>
+        <ul class="cnb-tv">${tv.map(([i, tr]) => html`<li><span class="cnb-on ${NB.on.has(i) ? 'co' : ''}">${V.dd(i)}</span><span><b>${V.ten(i)}${i === S.toi ? ' (bạn)' : ''}${ai ? V.nhanLoai(i) : ''}</b><small>${tr ? 'Trưởng nhóm' : V.laAi(i) ? 'Nhân sự AI' : V.ng(i).phong || ''}</small></span>${i === S.toi ? '' : html`<button type="button" class="nut-icon" data-ng="${i}" aria-label="Thao tác với ${V.ten(i)}">${icon('ba_cham')}</button>`}</li>`)}</ul>
         <div class="cnb-cuoi"><button type="button" class="nut" data-l="roi">${icon('ra')}Rời nhóm</button>${p.truong ? html`<button type="button" class="nut do" data-l="dong">Đóng nhóm</button>` : ''}</div>` : ''}`);
     };
     const goi = async (duong, than) => { nhan(await NB.goi(duong, { id: pid, ...than })); v(); };
@@ -69,7 +69,7 @@
     on(d, 'change', '[data-tuy]', i => App.lam(i, () => goi('tuy', { [i.dataset.tuy]: i.checked })).then(ok => ok || v()));
     on(d, 'click', '[data-ng]', b => {
       const i = +b.dataset.ng, p = S.phong.get(pid), tr = p.tv.find(x => x[0] === i)?.[1];
-      App.menu(b, [{ ten: 'Nhắn riêng', icon: 'chat', lam: () => { d.dong(); NB.moRieng(i).catch(e => App.toast(e.message, 'loi')); } }, p.truong && { ten: tr ? 'Bỏ quyền trưởng nhóm' : 'Cho làm trưởng nhóm', icon: 'nguoi', lam: () => App.lam(null, () => goi('nhom/truong', { nguoi: i, co: !tr })) },
+      App.menu(b, [!V.laAi(i) && { ten: 'Nhắn riêng', icon: 'chat', lam: () => { d.dong(); NB.moRieng(i).catch(e => App.toast(e.message, 'loi')); } }, p.truong && !V.laAi(i) && { ten: tr ? 'Bỏ quyền trưởng nhóm' : 'Cho làm trưởng nhóm', icon: 'nguoi', lam: () => App.lam(null, () => goi('nhom/truong', { nguoi: i, co: !tr })) },
         p.truong && { ten: 'Mời ra khỏi nhóm', icon: 'ra', do: true, lam: async () => { if (await App.hoi(`Mời ${V.ten(i)} ra khỏi nhóm?`, { nut: 'Mời ra', nguy: true, giaiThich: 'Người này không xem được nhóm nữa, kể cả tin cũ.' })) App.lam(null, () => goi('nhom/bot', { nguoi: i })); } }]);
     });
     on(d, 'click', '[data-l]', async b => {

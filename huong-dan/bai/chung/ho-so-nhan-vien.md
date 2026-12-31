@@ -27,6 +27,8 @@ Trên điện thoại, khung Cần xử lý được thu gọn. Bấm nút có c
 
 CRM nhắc hợp đồng và thử việc trước {{trung_tam/ns_nen.py:CAI_DAT[nhac_hd]}} ngày.
 
+Ô Nhân sự AI liệt kê đội AI làm phần mềm: phụ trách việc gì, ai duyệt, đang mở và đã xong mấy việc. Đội này không tính lương, không chấm công, không tính vào quân số.
+
 ## Nhận người mới
 
 Tạo tài khoản CRM thì hồ sơ có luôn, chỉ cần mở ra điền tiếp phòng, quản lý, ngày vào làm. Người chưa cần tài khoản thì bấm [[Thêm nhân viên]].

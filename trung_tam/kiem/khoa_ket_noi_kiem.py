@@ -165,7 +165,7 @@ try:
         with open(sys.argv[sys.argv.index('--giu') + 1], 'w') as f:
             f.write(str(cong))
         time.sleep(100)
-    sql("UPDATE tai_khoan SET ten_dang_nhap='chu2@vi.du.vn'")
+    sql("UPDATE tai_khoan SET ten_dang_nhap='chu2@vi.du.vn' WHERE ai=''")
     kq = u.get(D)[1]
     kt('Chủ khác không xem, không đổi được thông số', [u.get(CH)[0], u.post(CH, dict(ma='tai_lieu', gia_tri='', mat_khau=MK))[0]] == [403, 403])
     kt('Chủ khác không thấy khóa của người duyệt bản', kq['cap'] == [] and 'giao-doi' not in {h['ma'] for h in kq['ds']}, kq['cap'])

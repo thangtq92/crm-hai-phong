@@ -1,0 +1,119 @@
+"""Nhân sự AI: 13 agent của Đội agent có tài khoản riêng, sổ việc riêng và tự duyệt chéo cho nhau. Chủ dự án yêu cầu 31/12/2026.
+
+Tài khoản: tai_khoan.ai là mã agent, hoat_dong=0 và không có mật khẩu, nên không đăng nhập được, không chấm công, không tính lương, không tính vào số người dùng.
+Sổ việc (ai_viec): mỗi luồng Claude báo về có thẻ [mã agent] là một việc, giữ lâu dài để làm báo cáo tuần, tháng, quý, năm. Luồng không ghi thẻ thì không tính cho ai, không đoán.
+Duyệt chéo: việc xong thì máy chọn người duyệt theo NGUOI_DUYET, không ai tự duyệt việc của mình. Chỉ ghi là đạt khi chính agent duyệt có luồng báo xong sau đó.
+Hai cổng của Chủ hệ thống (duyệt yêu cầu, duyệt đưa lên) giữ nguyên, agent không duyệt thay."""
+import datetime as dt
+import re
+
+from . import doi_lap_trinh as DOI, goi_thue, nen, nv_ai_chat as CHAT, phong_claude as P, phong_lap_trinh as PLT
+from .nen import bay_gio, chen, lui_ngay, rows, sua
+
+TEN = {v['ma']: v['ngan'] for v in DOI.VAI}
+# Việc của ai thì ai duyệt. Việc đụng quyền, khóa của người viết mã thì Bảo mật duyệt; Trưởng dự án không có người duyệt trong đội, kết quả nộp thẳng cho Chủ hệ thống
+NGUOI_DUYET = {'lap-trinh-may': 'kiem-thu', 'lap-trinh-man': 'trai-nghiem', 'phan-tich-nghiep-vu': 'kien-truc', 'kien-truc': 'bao-mat', 'thiet-ke': 'trai-nghiem', 'trai-nghiem': 'phan-tich-nghiep-vu',
+               'kiem-thu': 'pho-chat-luong', 'bao-mat': 'pho-chat-luong', 'dua-len': 'pho-chat-luong', 'pho-xay-dung': 'pho-chat-luong', 'pho-chat-luong': 'truong', 'dieu-phoi': 'truong'}
+VIET_MA = ('lap-trinh-may', 'lap-trinh-man')
+VONG = 3  # trả lại chừng này lần thì gọi Trưởng dự án
+GIU_NGAY, TOI_DA, MOI = 800, 50_000, 30  # MOI: việc báo trễ hơn chừng này phút thì ghi sổ, không nhắn vào nhóm
+_YC = re.compile(r'YC-\d{1,9}(?!\d)', re.I)
+
+
+def khoi_tao():
+    d = nen.db()
+    d.executescript("""
+-- tt: lam | cho | vuong | duyet (chờ duyệt chéo) | tra (bị trả lại) | xong. soat=1: chính việc này là lượt duyệt cho việc khác. tin: tin mở đầu trong nhóm chat
+CREATE TABLE IF NOT EXISTS ai_viec(id INTEGER PRIMARY KEY, phien TEXT NOT NULL, luong TEXT NOT NULL, ma TEXT NOT NULL, ten TEXT NOT NULL, yc TEXT NOT NULL DEFAULT '', tt TEXT NOT NULL,
+  tu TEXT NOT NULL, luc TEXT NOT NULL, nop TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', ghi TEXT NOT NULL DEFAULT '', duyet TEXT NOT NULL DEFAULT '', duyet_luc TEXT NOT NULL DEFAULT '',
+  duyet_ghi TEXT NOT NULL DEFAULT '', vong INTEGER NOT NULL DEFAULT 0, soat INTEGER NOT NULL DEFAULT 0, tin INTEGER, UNIQUE(phien,luong,ma));
+CREATE INDEX IF NOT EXISTS ai_viec_mo ON ai_viec(duyet,tt) WHERE tt<>'xong';
+CREATE INDEX IF NOT EXISTS ai_viec_xong ON ai_viec(xong) WHERE xong<>'';""")
+    if goi_thue.LA_KHACH:  # đội agent là của Hải Phong, không có ở bản cho thuê
+        return
+    co = {r[0]: r[1] for r in d.execute("SELECT ai,ten FROM tai_khoan WHERE ai<>''")}
+    for ma, ten in TEN.items() if d.execute("SELECT 1 FROM tai_khoan WHERE ai=''").fetchone() else ():  # nơi mới cài: Chủ hệ thống tạo tài khoản đầu tiên trước, lần mở sau mới thêm đội
+        if ma not in co:
+            chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=f'ai:{ma}', mk=None, hoat_dong=0, tao=bay_gio(), ai=ma))
+        elif co[ma] != ten:
+            d.execute('UPDATE tai_khoan SET ten=? WHERE ai=?', (ten, ma))
+    P.SAU.append(nhan)
+    CHAT.chay()
+
+
+def nguoi_duyet(ma, ten):
+    return 'bao-mat' if ma in VIET_MA and PLT.KHOA.search(ten) else NGUOI_DUYET.get(ma, '')
+
+
+# ---------- Nhận tin đội báo ----------
+def nhan():
+    """Gọi sau mỗi lần đội báo tiến độ (phong_claude.luu). Ghi sổ xong mới nhắn vào nhóm, cùng một giao dịch nên không nhắn hai lần."""
+    if not (ds := _luong()):
+        return
+    with nen.ghi() as d:
+        su = [s for r in ds if (s := _mot(d, r))]
+        d.execute("DELETE FROM ai_viec WHERE luc<? AND tt='xong' OR id IN(SELECT id FROM ai_viec ORDER BY id DESC LIMIT -1 OFFSET ?)", (lui_ngay(GIU_NGAY), TOI_DA))
+        moc = (dt.datetime.now() - dt.timedelta(minutes=MOI)).isoformat(timespec='seconds')
+        ai = CHAT.nhan(d, [s for s in su if s['luc'] >= moc])
+    CHAT.danh_thuc(ai)
+
+
+def _luong():
+    """Các luồng có thẻ [mã agent], việc cũ trước; cùng giờ thì người làm trước, người duyệt sau."""
+    ds = []
+    for r in rows(nen.db().execute('SELECT phien,ma,ten,buoc,tu,luc,ghi FROM pc_luong LIMIT ?', (P.GIU_PHIEN * P.TRAN['luong'],))):
+        ma, ten, suy = PLT.cua_ai(r)
+        if not suy:
+            m = _YC.search(f"{ten} {r['ghi']}")
+            ds.append(r | {'luong': r['ma'], 'ma': ma, 'ten': CHAT.sach(ten, 120), 'ghi': CHAT.sach(r['ghi'], 200), 'yc': m[0].upper() if m else ''})
+    soat = set(NGUOI_DUYET.values())
+    return sorted(ds, key=lambda r: (r['luc'], r['ma'] in soat))
+
+
+def _mot(d, r):
+    """Một luồng làm sổ đổi thế nào. Trả việc cần nhắn {kieu, luc, viec, ...} hoặc None."""
+    v = nen.one(d.execute('SELECT * FROM ai_viec WHERE phien=? AND luong=? AND ma=?', (r['phien'], r['luong'], r['ma'])))
+    b = r['buoc']
+    tt = 'lam' if b in P.LAM else 'cho' if b == 'cho' else 'vuong' if b == 'loi' else 'het'
+    if v and (r['luc'] < v['luc'] or r['luc'] == v['luc'] and tt == v['tt'] or tt == 'het' and v['tt'] in ('duyet', 'xong') or v['tt'] == 'tra' and r['luc'] <= v['duyet_luc']):
+        return None
+    chung = {'ten': r['ten'], 'luc': r['luc'], 'ghi': r['ghi'], 'yc': r['yc'] or (v['yc'] if v else '')}
+    moi = not v
+    if moi:
+        v = {'id': chen(d, 'ai_viec', {'phien': r['phien'], 'luong': r['luong'], 'ma': r['ma'], 'tt': 'lam', 'tu': r['tu'], **chung}), 'ma': r['ma'], 'tt': 'lam', 'vong': 0, 'duyet': '', 'tin': None}
+    truoc, v = v['tt'], v | chung
+    if tt in ('het', 'vuong') and (cho := _cho_duyet(d, v | {'phien': r['phien']})):  # đây là lượt duyệt cho việc của người khác
+        dat = tt == 'het'
+        for c in cho:
+            sua(d, 'ai_viec', c['id'], {'tt': 'xong', 'xong': r['luc'], 'duyet_luc': r['luc'], 'duyet_ghi': r['ghi']} if dat else {'tt': 'tra', 'duyet_luc': r['luc'], 'duyet_ghi': r['ghi'], 'vong': c['vong'] + 1})
+        sua(d, 'ai_viec', v['id'], chung | {'tt': 'xong', 'xong': r['luc'], 'soat': 1})
+        return {'kieu': 'dat' if dat else 'tra', 'luc': r['luc'], 'viec': v, 'cho': [c | {'vong': c['vong'] + (not dat)} for c in cho]}
+    if tt == 'het':
+        if ai := nguoi_duyet(r['ma'], r['ten']):
+            sua(d, 'ai_viec', v['id'], chung | {'tt': 'duyet', 'nop': r['luc'], 'duyet': ai})
+            return {'kieu': 'nop', 'luc': r['luc'], 'viec': v | {'duyet': ai}, 'moi': moi}
+        sua(d, 'ai_viec', v['id'], chung | {'tt': 'xong', 'nop': r['luc'], 'xong': r['luc']})
+        return {'kieu': 'xong', 'luc': r['luc'], 'viec': v, 'moi': moi}
+    sua(d, 'ai_viec', v['id'], chung | {'tt': tt, 'xong': '', 'nop': ''})
+    if tt == 'vuong' and truoc != 'vuong':
+        return {'kieu': 'vuong', 'luc': r['luc'], 'viec': v, 'moi': moi}
+    return {'kieu': 'nhan', 'luc': r['luc'], 'viec': v} if moi else {'kieu': 'lai', 'luc': r['luc'], 'viec': v} if truoc in ('tra', 'vuong') and tt == 'lam' else None
+
+
+def _cho_duyet(d, v):
+    """Việc đang chờ chính agent này duyệt, nộp trước giờ này: cùng mã YC, hoặc cùng phiên khi một trong hai bên không ghi mã."""
+    ds = rows(d.execute("SELECT * FROM ai_viec WHERE duyet=? AND tt='duyet' AND nop<=? AND id<>? ORDER BY id LIMIT 200", (v['ma'], v['luc'], v['id'])))
+    return [c for c in ds if (c['yc'] == v['yc'] if c['yc'] and v['yc'] else c['phien'] == v['phien'])]
+
+
+# ---------- Hồ sơ ----------
+def so():
+    return nen.db().execute("SELECT COUNT(*) FROM tai_khoan WHERE ai<>''").fetchone()[0]
+
+
+def ho_so():
+    """Danh sách nhân sự AI cho màn Nhân viên. Chỉ có số việc, không có tên việc vì người quản lý nhân sự không xem được Phòng phát triển hệ thống."""
+    d = nen.db()
+    dem = {r[0]: r[1:] for r in d.execute("SELECT ma,SUM(tt<>'xong'),SUM(xong>=?) FROM ai_viec GROUP BY ma", (lui_ngay(30),))}
+    co = {r[0] for r in d.execute("SELECT ai FROM tai_khoan WHERE ai<>''")}
+    return [{'ma': v['ma'], 'ten': v['ngan'], 'chuc': v['ten'], 'viec': v['viec'], 'duyet': TEN.get(NGUOI_DUYET.get(v['ma'], ''), ''), 'mo': dem.get(v['ma'], (0, 0))[0], 'xong': dem.get(v['ma'], (0, 0))[1]} for v in DOI.VAI if v['ma'] in co]

@@ -46,6 +46,8 @@ Gửi quá nhiều tin trong vài giây, hoặc lặp đi lặp lại một câu
 Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat, có mạng lại CRM tự gửi tiếp, không ra hai tin. Tin nào CRM không nhận thì có nút [[Gửi lại]]. Máy dùng chung mà người khác đã đăng nhập thì tin đang chờ của bạn chưa gửi, không ra tên người kia. Đăng nhập lại tài khoản của bạn rồi bấm gửi lại. Chữ đang gõ dở được giữ riêng cho từng cuộc trò chuyện trên máy đó, đăng xuất thì xóa.
 :::
 
+Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI hoặc Người. Nhân sự AI chỉ báo việc của đội làm phần mềm, chưa đọc được tin bạn nhắn và không nhận việc giao trong chat.
+
 ## Gửi tin khẩn
 
 Người nhận đã hết ca thì tin của bạn vẫn tới, nhưng máy họ không kêu, đầu ca sau CRM mới báo gộp. Việc không chờ được thì bấm nút [[Đánh dấu tin khẩn]] ở ô nhắn tin rồi mới gửi. Tin có chữ Khẩn màu đỏ và kêu ngay.
