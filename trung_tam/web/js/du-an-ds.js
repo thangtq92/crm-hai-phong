@@ -14,7 +14,14 @@ App.DaDs = (() => {
   const can = d => hong(d) || cacViec(d).length > 0;
   const biet = d => dv(d) ? !!d.dich_vu?.tong : Object.keys(d.viec || {}).length > 0;
   const khongDau = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
-  let ds = [];
+  let ds = [], tn = [];
+  /* Tính năng có sẵn mã mà chưa bật (api_da_tinh_nang.py). Bật rồi thì thành lối vào nhanh trên thẻ */
+  const tnCua = (d, co) => tn.filter(t => t.ma_da === d.ma && t.co === co);
+  const tnMoi = d => d.trang_thai === 'chay' ? tnCua(d, false).map(t => html`<p class="nhac da-tn">${icon('them')}<span>Có màn <b>${t.ten}</b>, chưa bật.</span><button type="button" class="nut be" data-tn="${d.ma}:${t.ma}">Xem và bật</button></p>`) : '';
+  const tnBat = t => App.modal({ tieuDe: `Bật màn ${t.ten} cho ${t.ten_da}`, nut: 'Bật', huongDan: 'du-an', than: html`<p>${t.mo_ta}</p><p><b>Ai thấy:</b> ${t.ai_thay}</p>
+      <details open><summary>Thêm ${t.vai.length} vai trò, chưa gán cho ai</summary><ul>${t.vai.map(v => html`<li><b>${v.ten}</b>: ${v.mo_ta}. Quyền: ${v.quyen.join(', ')}.</li>`)}</ul></details><details><summary>Thêm ${t.quyen.length} quyền</summary><ul>${t.quyen.map(([a, b]) => html`<li><b>${a}</b>: ${b}.</li>`)}</ul></details>
+      <p class="mo">${t.ten_da} ngắt vài giây để mở lại, các dự án khác vẫn chạy. Không mở được thì CRM tự trả thiết lập cũ.</p>${o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true })}`,
+    luu: async f => { await api._goi(D + 'tinh-nang', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify({ ma_da: t.ma_da, ma: t.ma, phien: t.phien, mat_khau: f.mat_khau }), signal: AbortSignal.timeout(150000) }); App.toast(`Đã bật màn ${t.ten}. Vào ${t.ten_da} để dùng`); App.lamMoi(); } });
 
   const viec = d => { const v = cacViec(d), luc = d.luc ? `Số lúc ${fmt.gio(d.luc)}` : '';
     if (d.loi && d.trang_thai === 'loi') return html`<p class="nhac do">${icon('canh')}<span>${d.loi}</span></p>`;
@@ -31,9 +38,9 @@ App.DaDs = (() => {
   const the = (d, logo) => html`<article class="khoi da-the ${(TT[d.trang_thai] || TT.tat)[0] || 'tat'}"><div class="da-the-dau">${logo(d)}<div><h2 title="${d.ten}">${d.ten}</h2>${nhan(d)}</div>${nutThem(d)}</div>
     <p class="mo da-mota" title="${d.mo_ta}">${d.mo_ta || 'Chưa có mô tả'}</p>
     <div class="da-dem"><p>${so(d)}</p><p>${nguoi(d)}</p></div>${dv(d) && d.dich_vu?.tong ? html`<span class="da-tien" role="img" aria-label="Xong ${pt(d)}%"><i style="width:${pt(d)}%"></i></span>` : ''}
-    ${viec(d)}
-    <div class="nhom-nut">${nutVao(d)}${mo(d) ? html`<nav aria-label="Mở nhanh ${d.ten}">${(dv(d) ? Dv.NHANH : NHANH).map(([m, t]) => html`<a href="/${d.ma}/#${m}">${t}</a>`)}</nav>` : ''}${nutTL(d)}</div></article>`;
-  const bang = (cac, logo) => html`<table><thead><tr><th>Dự án</th><th>Tình trạng</th><th>Quy mô</th><th>Người</th><th>Cần xử lý</th><th><span class="an-chu">Thao tác</span></th></tr></thead><tbody>${cac.map(d => html`<tr class="${d.bat ? '' : 'da-mo'}"><td><div class="da-hang">${logo(d)}<div><b>${d.ten}</b><small class="cat" title="${d.mo_ta}">${d.mo_ta || (dv(d) ? 'Dịch vụ' : 'Bán lẻ')}</small></div></div></td><td>${nhan(d)}</td><td class="da-quy">${so(d)}</td><td class="da-quy">${nguoi(d)}</td><td>${viec(d)}</td><td><div class="da-nut">${nutVao(d)}${nutThem(d)}</div></td></tr>`)}</tbody></table>`;
+    ${viec(d)}${tnMoi(d)}
+    <div class="nhom-nut">${nutVao(d)}${mo(d) ? html`<nav aria-label="Mở nhanh ${d.ten}">${(dv(d) ? Dv.NHANH : NHANH).map(([m, t]) => html`<a href="/${d.ma}/#${m}">${t}</a>`)}${tnCua(d, true).map(t => html`<a href="/${d.ma}/#${t.ma}">${t.ten}</a>`)}</nav>` : ''}${nutTL(d)}</div></article>`;
+  const bang = (cac, logo) => html`<table><thead><tr><th>Dự án</th><th>Tình trạng</th><th>Quy mô</th><th>Người</th><th>Cần xử lý</th><th><span class="an-chu">Thao tác</span></th></tr></thead><tbody>${cac.map(d => html`<tr class="${d.bat ? '' : 'da-mo'}"><td><div class="da-hang">${logo(d)}<div><b>${d.ten}</b><small class="cat" title="${d.mo_ta}">${d.mo_ta || (dv(d) ? 'Dịch vụ' : 'Bán lẻ')}</small></div></div></td><td>${nhan(d)}</td><td class="da-quy">${so(d)}</td><td class="da-quy">${nguoi(d)}</td><td>${viec(d)}${tnMoi(d)}</td><td><div class="da-nut">${nutVao(d)}${nutThem(d)}</div></td></tr>`)}</tbody></table>`;
 
   async function batTat(nut, ma, bat) {
     const ten = ds.find(d => d.ma === ma).ten;
@@ -45,7 +52,7 @@ App.DaDs = (() => {
 
   /* Lọc ngay trên máy vì máy chủ đã trả đủ danh sách. Bộ lọc nằm trên đường dẫn nên tải lại trang vẫn giữ */
   return async (el, q, logo) => {
-    const r = await api.get(D + 'ds'), goi = r.goi; ds = r.ds;
+    const [r, tn_] = await Promise.all([api.get(D + 'ds'), api.get(D + 'tinh-nang').catch(() => ({ ds: [] }))]), goi = r.goi; ds = r.ds; tn = tn_.ds;
     if (goi && !ds.length) { await App.DaNhanh.ve(el); return ds; }
     const het = goi && goi.du_an >= goi.so_du_an, S = { nhom: LOC[q.nhom] ? q.nhom : '', tim: q.tim || '', loai: q.loai || '' }, hang = d => hong(d) ? 0 : d.trang_thai === 'tat' ? 2 : 1;
     const sap = [...ds].sort((a, b) => hang(a) - hang(b)), nhieuLoai = new Set(ds.map(d => d.loai)).size > 1, tatCa = ds.reduce((a, d) => a + (d.khach || 0), 0);
@@ -75,6 +82,7 @@ App.DaDs = (() => {
       if (l) { S.nhom = S.nhom === l.dataset.locDa ? '' : l.dataset.locDa; return locLai(); }
       if (g('[data-bo-loc]')) { Object.assign(S, { nhom: '', tim: '', loai: '' }); if (oTim) oTim.value = ''; if (oLoai) oLoai.value = ''; return locLai(); }
       if (kx) { nho.dat(KHOA_XEM, kx.dataset.kx); $$('[data-kx]', el).forEach(x => x.setAttribute('aria-pressed', String(x === kx))); return locLai(); }
+      const n = g('[data-tn]'); if (n) return tnBat(tn.find(t => `${t.ma_da}:${t.ma}` === n.dataset.tn));
       if (b) batTat(b, b.dataset.bat, true);
       if (t) {
         const d = ds.find(x => x.ma === t.dataset.them);

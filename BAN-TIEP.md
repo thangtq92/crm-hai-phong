@@ -1,12 +1,13 @@
-# 8.0: Vinalift mở lại được sau bản 7.9
+# 8.1: Bật màn Kinh doanh của Vinalift ngay trong CRM
 
 Cần hỏi: không
 
 **Cập nhật**
-- Mỗi lần kiểm bản mới, máy mở thử từng dự án thật trong kho, tắt rồi mở lại trên dữ liệu đã có.
+- Màn Dự án: thẻ Vinalift có nút Xem và bật cho màn Kinh doanh. Bấm vào thấy trước hai vai trò, bốn quyền sẽ thêm, nhập mật khẩu là bật. Chưa gán cho ai, chỉ người giao việc cho đội bấm được. Chủ dự án đồng ý ngày 31/12/2026.
+- Bật rồi thì thẻ dự án có lối vào nhanh Kinh doanh.
 
 **Đã sửa lỗi**
-- Vinalift báo Gặp lỗi và không vào được sau bản 7.9. Phần nâng cấp dữ liệu tìm hai vai trò kinh doanh chưa khai nên dừng. Dữ liệu Vinalift không mất.
+- Khai thêm tính năng cho dự án không còn phải chạy lệnh từ máy Windows. Dự án không mở được thì tự trả thiết lập cũ.
 
 **Lỗi phát hiện, chưa sửa**
 - Tiến trình phụ của Trung tâm có lúc kẹt và giữ cổng mạng. Đã biết nguyên nhân (preexec_fn khi chạy nhiều luồng), chưa sửa.

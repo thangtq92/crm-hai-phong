@@ -43,7 +43,7 @@
   "id": "qt-3112-vinalift-dung",
   "luc": "2026-12-31T08:03",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Dự án Hải Phong chưa thấy có. Ảnh kèm cho thấy Vinalift báo Gặp lỗi, dừng đột ngột mã 1.",
@@ -61,10 +61,80 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2026-12-31T08:11"
    },
    {
     "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-bat-kinh-doanh",
+  "luc": "2026-12-31T08:19",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Phần kinh doanh của Vinalift ở đâu. Đồng ý làm nút bật ngay trong CRM, đẩy nhanh lên.",
+  "ket_qua": "Thẻ Vinalift ở màn Dự án có nút Xem và bật màn Kinh doanh. Bật trong khoảng 1,4 giây ở máy thử, có 17 phép kiểm, đã thử nâng từ bản 7.2.",
+  "loai_vd": "gioi_han",
+  "van_de": "Cách cũ phải chạy lệnh trên máy Windows.",
+  "giai_phap": "Đưa phần khai vào bản mã, CRM tự ghi thêm khi chủ dự án nhập mật khẩu, hỏng thì trả bản cũ.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "kn-khai-bao-chan-ban, kn-khong-mo-thu-du-an-that",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Viết, kiểm, thử nâng",
+    "luc": "2026-12-31T08:25"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án bấm bật",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-50-viec-da-giao",
+  "luc": "2026-12-31T08:23",
+  "nhom": "cong_cu",
+  "tt": "vuong",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Xử lý hết các việc đã giao đội, kiểm tra trùng trước, lấy cả ảnh mô tả từng lệnh.",
+  "ket_qua": "Đã đối chiếu mã yêu cầu với sổ và main: 49 việc ghi chờ lên nay đã nằm trong bản đang chạy. Còn lại chủ yếu là việc chờ chủ dự án quyết và việc chưa phiên nào đọc được nội dung. YC-139 trùng ý YC-104 đã làm.",
+  "loai_vd": "quyen",
+  "van_de": "CRM trả 401 khi đọc nội dung và ảnh: môi trường cloud chưa có Khóa đọc yêu cầu đúng.",
+  "giai_phap": "Chủ dự án gắn khóa vào Network secrets, đọc được thì chia việc cho qt, lc, th.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu trùng theo sổ",
+    "luc": "2026-12-31T08:25"
+   },
+   {
+    "ten": "Đọc nội dung và ảnh",
+    "luc": ""
+   },
+   {
+    "ten": "Làm",
     "luc": ""
    }
   ]
