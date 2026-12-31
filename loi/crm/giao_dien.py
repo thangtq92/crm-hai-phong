@@ -29,6 +29,7 @@ SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh c�
 SAU['phong-anh'], HAM['phong-anh'] = ('phong-anh',), ('phongAnh',)  # chụm, chạm đúp trên ảnh đang mở lớn
 SAU['diem-danh'], HAM['diem-danh'] = ('diem-danh',), ('diemDanh',)  # như Trung tâm: chỉ cần khi máy chủ trả lượt điểm danh
 SAU['ghim'], HAM['ghim'] = ('ghim',), ('ghimMenu',)  # hộp chọn menu ghim, bấm mới mở
+SAU['thong-tin'], HAM['thong-tin-toi'] = ('thong-tin-toi',), ('doiMatKhau', 'thongTinToi')  # như Trung tâm: bấm vào tên mình rồi chọn mới mở
 SAU['dia-chi'], HAM['dia-chi'] = ('dia-chi-du-lieu', 'dia-chi'), ('goiDiaChi',)  # danh mục phường, xã nặng, chạm vào ô địa chỉ giao mới tải
 SAU['luyen'], HAM['bai-luyen'], HAM['cau-chot'] = ('bai-luyen', 'cau-chot'), ('baiLuyen',), ('cauChot',)
 SAU['sau-mua'], HAM['sau-mua'], HAM['ban-kem'] = ('sau-mua', 'ban-kem'), ('moSauMua',), ('banKem',)  # chung một tệp css; gợi ý mua kèm chỉ cần khi mở form lên đơn
