@@ -67,8 +67,8 @@ class Luat:
         """Tin riêng của dự án cho chuông thông báo, cùng dạng với bao_tin.tat_ca: {moc, tin, su_kien, nhan}. ng: bao_tin.Nguoi."""
         return {}
 
-    def da_goi_cuu(self, hut):
-        """Dự án có màn riêng ghi kết quả gọi cứu đơn: trả điều kiện SQL 'đã gọi sau lần giao hụt', o là orders, hut là cột giờ hụt. Rỗng là không có."""
+    def goi_cuu_luc(self):
+        """Dự án có màn riêng ghi kết quả gọi cứu đơn: trả biểu thức SQL ra lúc gọi gần nhất, o là orders. Rỗng là không có."""
         return ''
 
     def so_ngay(self, db, tu, den):

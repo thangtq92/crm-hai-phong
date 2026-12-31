@@ -101,7 +101,7 @@ def kiem(t):
             t.sql("UPDATE chat_hoi SET shop_luc=? WHERE id='hcuu'", luc(50))
             ok('người của cửa hàng đã nhắn sau lần hụt: không báo', cho() == [])
             t.sql("DELETE FROM chat_hoi WHERE id='hcuu'")
-        if du_an.luat().da_goi_cuu('x'):  # Msmile: màn Hoàn hàng ghi kết quả gọi ở vận đơn
+        if du_an.luat().goi_cuu_luc():  # Msmile: màn Hoàn hàng ghi kết quả gọi ở vận đơn
             t.sql("UPDATE orders SET ma_vd='VDCUU' WHERE id=?", o[0])
             t.sql("INSERT INTO van_don(ma_vd,ngay,cuu_ghi,cuu_luc) VALUES('VDCUU',?,'chiều gọi',?)", nay, luc(50))
             ok('màn riêng: mới ghi chú, chưa có kết quả gọi thì chưa tính', cho() == [o[0]])
@@ -113,6 +113,13 @@ def kiem(t):
         ok('ghi liên hệ ở khách cũng tính là đã gọi', cho() == [])
         t.sql('UPDATE don_pos SET hut_luc=? WHERE order_id=?', luc(5), o[0])
         ok('hãng giao lại rồi hụt nữa: phải gọi lại', cho() == [o[0]])
+        dong = lambda *ds: t.sql('UPDATE don_pos SET hanh_trinh=? WHERE order_id=?', json.dumps([[luc(p), 'x', '', ma] for p, ma in ds]), o[0])  # noqa: E731
+        dong((5, 'undeliverable'), (90, 'undeliverable'), (300, 'out_for_delivery'))
+        ok('hãng chỉ ghi thêm dòng Tồn, chưa đi giao lại: cuộc đã gọi vẫn tính', cho() == [])
+        dong((5, 'undeliverable'), (30, 'undeliverable'), (300, 'out_for_delivery'))
+        ok('dòng Tồn ghi thêm không làm đồng hồ chạy lại', hoi()['cuu']['ds'][0][1] <= luc(29), hoi()['cuu'])
+        dong((5, 'undeliverable'), (10, 'out_for_delivery'), (90, 'undeliverable'), (300, 'out_for_delivery'))
+        ok('có đi giao lại rồi mới hụt: tính từ lần hụt mới', cho() == [o[0]] and hoi()['cuu']['ds'][0][1] > luc(9), hoi()['cuu'])
         t.sql('UPDATE don_pos SET giao_lai=1 WHERE order_id=?', o[0])
         ok('hãng đang tự giao lại thì chưa cần gọi', len(tin(hoi(), 'don_vuong')[i1]['ids']) == 1)
         ok('hãng đang tự giao lại thì cũng không tính là chờ gọi', cho() == [])

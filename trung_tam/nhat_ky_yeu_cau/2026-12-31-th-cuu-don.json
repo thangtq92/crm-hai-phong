@@ -13,7 +13,7 @@
   "hoi": "Đơn giao lỗi quá 2 giờ trong giờ làm mà chưa ai liên hệ thì báo trưởng nhóm. Ngoài giờ làm thì tính từ đầu ca sau.",
   "ket_qua": "Chuông báo trưởng nhóm khi đơn giao lỗi đủ 2 giờ làm việc mà chưa ai liên hệ khách, trừ nghỉ trưa, ngày lễ, giờ ngoài ca. Gom một tin, không báo lặp, có người gọi thì tự hết. Kết quả ghi ở màn Hoàn hàng riêng của Msmile cũng được tính.",
   "loai_vd": "",
-  "van_de": "Nhắn khách qua Zalo hay điện thoại riêng mà không bấm kết quả gọi thì CRM không biết. Giao cho người trong ca mới có ở phần tin nhắn, đơn giao lỗi vẫn báo người phụ trách khách.",
+  "van_de": "Nhắn khách qua Zalo hay điện thoại riêng mà không bấm kết quả gọi thì CRM không biết. Giao cho người trong ca mới có ở phần tin nhắn, đơn giao lỗi vẫn báo người phụ trách khách. Chuông của dự án chỉ chạy từ 7 đến 21 giờ, nên ca làm sau 21 giờ thì tin dời sang sáng hôm sau.",
   "giai_phap": "Dự án chỉ gửi mã đơn và lúc lỗi, Trung tâm biết ca nên tính giờ. Không đổi quyền xem khách, không gửi gì cho khách.",
   "tien_trinh": [
    {
@@ -26,7 +26,7 @@
    },
    {
     "ten": "Người khác kiểm",
-    "luc": ""
+    "luc": "2026-12-31T19:46"
    },
    {
     "ten": "Vào main",
@@ -37,6 +37,6 @@
   "duyet": [
    "YC-44"
   ],
-  "phat_sinh": "Màn Hoàn hàng của Msmile ghi kết quả gọi ở bảng riêng, nếu không soát sẽ báo oan người đã gọi."
+  "phat_sinh": "Màn Hoàn hàng của Msmile ghi kết quả gọi ở bảng riêng, nếu không soát sẽ báo oan người đã gọi. Người kiểm riêng thấy hãng ghi thêm dòng Tồn làm đồng hồ 2 giờ chạy lại từ đầu; đã sửa, chỉ tính lại khi hãng thật sự đi giao lần nữa."
  }
 ]
