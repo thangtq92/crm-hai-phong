@@ -67,7 +67,7 @@ chang | {{loi/crm/muc_don.py:TEN[cho]}} | Chỉ đơn ở mục này là còn k�
 tyle | [[Tỷ lệ hoàn]] của khách | Có cột riêng, đứng trước cột Thu COD. Số lấy từ POS Cake. Màu đỏ kèm chữ Hoàn nhiều hoặc Báo xấu là số cần cẩn thận, nên xin cọc. Rê chuột vào để thấy số đơn thành công, đơn hoàn. Dấu gạch ngang là POS Cake chưa ghi số này nhận hay hoàn đơn nào.
 :::
 
-Gọi xong thì ghi kết quả ngay trên đơn. Trên điện thoại mỗi đơn là một thẻ:
+Gọi xong thì ghi kết quả ngay trên đơn. Dự án đã bật đồng bộ Đã xác nhận thì đơn ở POS Cake cũng sang bước đó, xem [So số giữa POS Cake và CRM](doi-chieu-pos). Trên điện thoại mỗi đơn là một thẻ:
 
 :::hinh kho-rui-ro-dt Ghi kết quả gọi trên điện thoại
 tyle | Tỷ lệ hoàn | Nhìn trước khi gọi để biết nên hỏi gì.

@@ -236,7 +236,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
     if (!d.goi) return html`<span class="mo">–</span>`;
     const g = d.goi, tt = g.tt || 'chua', [ten, mau] = GOI[tt] || [g.ten, ''], can = tt === 'chua' && d.status === 'Chờ giao', chu = html`${ten || g.ten}${tt === 'khong_nghe' && g.lan > 1 ? ` (${g.lan})` : ''}`;
     if (tt === 'chua' && !can) return html`<span class="mo">–</span>`;
-    return html`${choGoi(d) ? html`<button type="button" class="don-goi ${can ? 'can' : mau}" data-goi aria-haspopup="menu" title="Bấm để ghi kết quả gọi">${chu}${icon('xuong')}</button>` : html`<span class="don-goi ${can ? 'can' : mau}">${chu}</span>`}${g.luc ? html`<small class="cat" title="${[g.boi, g.ghi].filter(Boolean).join(': ')}">${lucGon(g.luc)}</small>` : ''}`;
+    return html`${choGoi(d) ? html`<button type="button" class="don-goi ${can ? 'can' : mau}" data-goi aria-haspopup="menu" title="Bấm để ghi kết quả gọi">${chu}${icon('xuong')}</button>` : html`<span class="don-goi ${can ? 'can' : mau}">${chu}</span>`}${g.luc ? html`<small class="cat" title="${[g.boi, g.ghi].filter(Boolean).join(': ')}">${lucGon(g.luc)}</small>` : ''}${App.nhanXn(d)}`;
   };
   const coGoi = d => !!d.goi && ((d.goi.tt || 'chua') !== 'chua' || d.status === 'Chờ giao');
   const oSale = d => d.sale_chot || d.user_name || d.pos?.nv || '';
@@ -255,7 +255,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
     const ke = viecKe(d), sale = oSale(d);
     return html`<tr data-id="${d.id}">
       <td class="dau-the don-khach"><div class="co-dd">${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon aria-label="Chọn đơn #${d.id}"></label>` : ''}${ddKhach(d)}<div><span class="don-ten-o">${tenGoi(html`<button type="button" class="don-chu cat" data-xem title="Xem đơn #${d.id}">${d.name}</button>`, d.phone, goiAi(d))}</span><small class="so">${soMang(d.phone, goiAi(d))}${d.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''}</small><small class="so don-ma-o">${oHang(d)}<span title="${d.nguon in tenNguon() ? `Mã ở ${tenNguon()[d.nguon]}: ${d.ma_ngoai}` : ''}">#${d.id}, ${d.pos ? lucGon(d.created) : ngayGon(d.created)}</span></small>${oCanh(d)}${oHuy(d)}</div></div></td>
-      <td class="ca-dong don-sp"><div class="don-sp-o">${anhDon(d)}<div>${d.loai === 'Đổi' ? html`<span class="tt don-doi">Đổi hàng</span> ` : ''}${spGon(d) ? html`<span class="don-hang-chu" title="${spGon(d)}">${spGon(d).replace(/ x(?=\d)/g, '\u00a0x')}</span>` : d.pos ? '' : html`<span class="mo don-hang-chu">${d.note || 'Chưa rõ sản phẩm'}</span>`}${d.pos ? spPos(d, d.pos) : ''}${oThe(d)}<small class="don-tin cat">${nhanPos(d)}${tinGon(d).map((t, i) => html`${i ? ' · ' : ''}${t}`)}</small></div></div></td>
+      <td class="ca-dong don-sp"><div class="don-sp-o">${anhDon(d)}<div>${d.loai === 'Đổi' ? html`<span class="tt don-doi">Đổi hàng</span> ` : ''}${spGon(d) ? html`<span class="don-hang-chu" title="${spGon(d)}">${spGon(d).replace(/ x(?=\d)/g, '\u00a0x')}</span>` : d.pos ? '' : html`<span class="mo don-hang-chu">${d.note || 'Chưa rõ sản phẩm'}</span>`}${d.pos ? spPos(d, d.pos) : ''}${oThe(d)}<small class="don-tin cat">${nhanPos(d)}${tinGon(d).map((t, i) => html`${i ? ' · ' : ''}${t}`)}</small><div class="don-xn-hep">${App.nhanXnHep(d)}</div></div></div></td>
       <td class="don-nguon" data-nhan="Nguồn">${oNguon(d)}</td>
       <td class="so don-hoan-o ${d.ty_le_hoan ? '' : 'trong-o'}" data-nhan="Tỷ lệ hoàn">${oHoan(d.ty_le_hoan)}</td>
       <td class="phai-chu so don-tien-o" data-nhan="Thu COD">${oTien(d)}</td>
@@ -273,6 +273,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
     const r = await api.post('/api/don/goi', { id: d.id, tt, ghi });
     d.goi = r?.goi || { tt, ten: GOI[tt][0], lan: tt === 'chua' ? 0 : (d.goi?.lan || 0) + 1, luc: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 19), boi: App.me.name, ghi };
     if (r?.rui_ro_gui) d.rui_ro_gui = r.rui_ro_gui;
+    d.xn = r?.xn;
   }, `Đơn #${d.id}: ${GOI[tt][0].toLowerCase()}`).then(ok => { if (ok) xong(d); });
   const hopGoi = (d, tt, xong) => App.modal({
     tieuDe: `${GOI[tt][0]}, đơn #${d.id}`, rong: 'nho', than: o('Ghi chú', html`<input name="ghi" maxlength="300" autocomplete="off" placeholder="${tt === 'hen_lai' ? 'Hẹn gọi lại lúc mấy giờ' : 'Khách nói gì'}">`),
@@ -422,13 +423,13 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
       /* Đơn đang đẩy thì hỏi lại vài giây một lần, chỉ vẽ lại dòng vừa đổi; quá một phút thì thôi, việc vẫn chạy ở máy chủ */
       const nghePos = () => {
         clearTimeout(henDay);
-        const cho = App.dayBat() ? ds.filter(d => ['cho', 'dang'].includes(d.day?.tt)).slice(0, 10) : [], l = luot;
+        const cho = App.dayBat() ? ds.filter(d => ['cho', 'dang'].includes(d.day?.tt) || ['cho', 'dang'].includes(d.xn?.tt)).slice(0, 10) : [], l = luot;
         if (cho.length && lanDay++ < 15) henDay = setTimeout(async () => {
           if (!el.isConnected || l !== luot) return;
           if (!document.hidden && !$('dialog[open], .menu:popover-open')) try {
             const { ds: moi } = await api.get('/api/dong-bo/tt', { ids: cho.map(d => d.id).join(',') });
             if (l !== luot) return;
-            for (const m of moi) { const d = ds.find(x => x.id === m.id), r = $(`tr[data-id="${m.id}"]`, el); if (!d || !r || JSON.stringify([d.day, d.ma_ngoai]) === JSON.stringify([m.day, m.ma_ngoai])) continue; Object.assign(d, m); const k = document.createElement('tbody'); ve(k, dong(d)); r.replaceWith(k.firstElementChild); veLoat(); }
+            for (const m of moi) { const d = ds.find(x => x.id === m.id), r = $(`tr[data-id="${m.id}"]`, el); if (!d || !r || JSON.stringify([d.day, d.ma_ngoai, d.xn]) === JSON.stringify([m.day, m.ma_ngoai, m.xn])) continue; Object.assign(d, { xn: undefined }, m); const k = document.createElement('tbody'); ve(k, dong(d)); r.replaceWith(k.firstElementChild); veLoat(); }
           } catch { /* mất mạng: lượt sau hỏi lại */ }
           nghePos();
         }, 4000);
@@ -511,7 +512,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
       const veDong1 = d => { if (loc.goi) return tai(); const r = $(`tr[data-id="${d.id}"]`, el); if (!r) return; const k = document.createElement('tbody'); ve(k, dong(d)); r.replaceWith(k.firstElementChild); veLoat(); $$(`tr[data-id="${d.id}"] [data-goi]`, el).find(b => b.offsetParent)?.focus({ preventScroll: true }); };
       /* Ghi xong thì số "Chưa gọi xác nhận" đổi theo ngay, không phải tải lại cả bảng; cùng cách đếm với máy chủ */
       const doiSoGoi = (d, ma, n) => { const x = lm?.goi?.find(g => g.ma === (ma || 'chua')); if (x && (x.ma !== 'chua' || d.status === 'Chờ giao')) x.so = Math.max(0, x.so + n); };
-      const bamGoi = (b, d) => { const cu = d.goi?.tt; menuGoi(b, d, () => { if (!loc.goi) { doiSoGoi(d, cu, -1); doiSoGoi(d, d.goi?.tt, 1); veNhanh(cuoi); } return veDong1(d); }); };
+      const bamGoi = (b, d) => { const cu = d.goi?.tt; menuGoi(b, d, () => { if (!loc.goi) { doiSoGoi(d, cu, -1); doiSoGoi(d, d.goi?.tt, 1); veNhanh(cuoi); } veDong1(d); lanDay = 0; nghePos(); }); };
       on(el, 'click', '[data-goi]', b => bamGoi(b, cua(b)));
       on(el, 'click', '[data-xuat-don]', () => { $('.don-them', el).hidePopover(); App.xuatDon(thamSo(), tong); });
       on(el, 'click', '[data-xem-ky]', b => doiKy(b.dataset.xemKy));
@@ -653,9 +654,11 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
         api.get('/api/don/xem', { id: d.id }).then(r => {
           for (const k of ['da_ck', 'cod']) if (k in r) d[k] = r[k];
           veThuHop(); d.ty_le_hoan = r.ty_le_hoan; ve($('[data-ty-le]', dlg), App.tyLeHoan(r.ty_le_hoan, true));
+          d.xn = r.xn;
           if (r.goi && !d.goi) { for (const k of ['goi', 'kenh', 'kenh_ten', 'page_ten', 'page_ma', 'quang_cao', 'camp_ten', 'no_hang', 'canh_bao']) d[k] = r[k]; if (Array.isArray(r.the)) d.the_don = r.the; veXl(); layGoi(); }
           if (r.rui_ro_gui) { d.rui_ro_gui = r.rui_ro_gui; ke = viecKe(d); veChan(); veXl(); }
           if (App.dayBat() && (r.day || r.di)) { Object.assign(d, { day: r.day, di: r.di }); ke = viecKe(d); veChan(); ve($('[data-nhan-pos]', dlg), nhanPos(d)); }
+          veXl();
           ve($('[data-dong-hang]', dlg), veDong(r.dong));
           if (r.pos && d.pos) ve($('[data-don-pos]', dlg), bangPos(d, r.pos, r.lich_mua, r.nhan_hoan));
           const g = $('[data-don-doi]', dlg); g.hidden = !r.doi.length;

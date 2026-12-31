@@ -113,7 +113,8 @@ def don_o_pos(db, oid):
 
 
 def _viec_day(db, oid):
-    return one(db.execute("SELECT tt,loi FROM pos_day WHERE order_id=? AND tt<>'xong'", (oid,)))
+    """Việc khác đang sửa đơn này ở POS Cake: đẩy đơn chưa xong, hoặc lệnh Đã xác nhận đang bay (đi đơn lúc này thì lệnh tới sau kéo đơn lùi bước)."""
+    return one(db.execute("SELECT tt,loi FROM pos_day WHERE order_id=? AND tt<>'xong' UNION ALL SELECT tt,'' FROM pos_xn WHERE order_id=? AND tt='dang' LIMIT 1", (oid, oid)))
 
 
 def kiem_don(db, o):
@@ -372,6 +373,11 @@ def _lam(goi, v):
     if cu_day and not _hong(nk):  # có người vừa đẩy ở POS Cake, hãng chưa trả mã
         _giu_cho(v, moc)
         _cho_ma(goi, v)
+    o = _doc(goi, v)  # lệnh sửa phải kèm phí giao, giảm giá: đọc lại ngay trước khi gửi để không đè số người ta vừa đổi
+    _xet(o)
+    if _vc(o).get('system_created') and not cu_day:  # có người vừa đẩy trong lúc đọc nhật ký
+        _giu_cho(v, moc)
+        _cho_ma(goi, v)
     with core.LOCK:
         _kiem_thu_ho(core.db(), v, o)  # trước cả lúc chọn hãng, phòng khi chọn hãng là POS Cake đẩy luôn
     if not _dung_hang(o, v) or pc.so(o.get('total_discount')) > 0:  # đơn giảm giá đặt trên web: ghi lại hãng một lần để thấy POS Cake có đổi tiền không, trước khi gửi thật
@@ -385,6 +391,7 @@ def _lam(goi, v):
                     raise
                 raise _Xong(tt='loi', loi=e.msg)
             mo_ho = True
+        nk = _nhat_ky(goi, v)  # trước lần đọc đơn: số tiền dùng cho lệnh gửi hãng phải là số mới nhất
         o = _doc(goi, v)
         _xet(o)  # có thể chỉ chọn hãng là POS Cake đã đẩy luôn
         if not _dung_hang(o, v, True):
@@ -397,7 +404,6 @@ def _lam(goi, v):
                 pk_day.quen_tien(v['order_id'])
             except (Loi, pc.KhongNhan) as e:
                 raise _Xong(tt='loi', loi=str(getattr(e, 'msg', e)))
-        nk = _nhat_ky(goi, v)
         if moc != KHONG_RO and _hong(nk) and _dau(_hong(nk)) != moc:
             raise _Xong(tt='loi', loi=_ly_do(_hong(nk)))
     tu_choi, da_day = None, lambda: _vc(o).get('system_created') and not cu_day

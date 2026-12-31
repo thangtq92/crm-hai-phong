@@ -107,6 +107,46 @@ def kiem(t):
     ok('cùng ca lúc gửi hãng: dừng, không tạo vận đơn sai tiền thu hộ', cho(lambda: di(o)[0] == 'loi', 60) and gia.so_van_don(p['id']) == 0 and tong(o) == (480000, 50000), (di(o), tong(o)))
     gia.giam_web_mat = False
 
+    # Có người thêm món ở POS Cake đúng lúc CRM đang gửi một lệnh không đụng tới món: không kéo tổng về số cũ
+    VUA = 'Đơn vừa được sửa ở POS Cake'
+    them = lambda p: gia.them_mon(p, 'v-MU', gia=200000)
+    for giam in (0, 50000):
+        o, p = moi()
+        gia.doi(p, total_discount=giam, cod=530000 - giam)
+        lay()
+        gia.sau_sua, n = them, len(gia.lenh('sua'))
+        s1.post('don/sua', id=o, note='giao chiều')
+        xong(o, 'loi')
+        ok(f'sửa ghi chú ở CRM, món vừa thêm ở POS Cake (giảm {giam}): giữ món, giữ tiền, báo người so', viec(o)[1] == 'loi' and VUA in viec(o)[2] and p['cod'] == 730000 - giam and len(p['items']) == 2 and len(gia.lenh('sua')) == n + 1, (viec(o), P(p), len(gia.lenh('sua')) - n))
+        lay()
+        ok('chưa chọn thì CRM giữ nguyên cả món lẫn tiền', tong(o)[0] == 530000 - giam and len(dong_crm(o)) == 1, (tong(o), dong_crm(o)))
+        st, d = ql.post('dong-bo/lay', ids=[o])
+        ok('chọn bản POS Cake: đủ món, đúng tiền', st == 200 and d['xong'] == [o] and tong(o)[0] == p['cod'] == 730000 - giam and viec(o)[1] == 'xong', (st, d, tong(o), viec(o)))
+        o, p = moi()
+        gia.doi(p, total_discount=giam, cod=530000 - giam)
+        lay()
+        gia.sau_sua, n = them, len(gia.lenh('sua'))
+        ql.post('di-don/gui', ids=[o], hang='15', tk='11')
+        cho(lambda: di(o)[0] in ('loi', 'xong'), 15)
+        ok(f'đi đơn, món vừa thêm ở POS Cake (giảm {giam}): không sửa tiền, chưa tạo vận đơn, báo người so', di(o)[0] == 'loi' and VUA in di(o)[1] and p['cod'] == 730000 - giam and len(gia.lenh('sua')) == n + 1 and gia.so_van_don(p['id']) == 0, (di(o), P(p), len(gia.lenh('sua')) - n))
+        lay()
+        st, d = ql.post('dong-bo/lay', ids=[o])
+        ql.post('di-don/gui', ids=[o], hang='15', tk='11')
+        ok('chọn bản POS Cake rồi đi đơn lại: gửi đúng tiền mới', st == 200 and cho(lambda: di(o)[0] == 'xong', 15) and tong(o)[0] == p['cod'] == 730000 - giam and gia.so_van_don(p['id']) == 1, (st, d, di(o), tong(o), P(p)))
+
+    for giam in (0, 50000):
+        o, p = moi()
+        gia.doi(p, total_discount=giam, cod=530000 - giam)
+        lay()
+        x = s1.get('don/sua_xem', id=o)[1]
+        gia.sau_sua, d = them, x['don']
+        st, r = s1.post('don/sua_hang', id=o, dau=x['dau'], dong=[{**x['dong'][0], 'so_luong': 3}], discount=d['discount'], ship=x['phi'], giu_ud=True, **{c: d[c] for c in ('receiver', 'phone', 'address', 'eta', 'note', 'pay')})
+        xong(o, 'loi')
+        sl = lambda: [(i['variation_id'], i['quantity']) for i in p['items']]
+        ok(f'chủ ý đổi món ở CRM đúng lúc POS Cake thêm món khác (giảm {giam}): không xóa món đó, báo người so', st == 200 and viec(o)[1] == 'loi' and VUA in viec(o)[2] and sl() == [('v-AO-Đỏ-M', 3), ('v-MU', 1)], (r, viec(o), sl()))
+        s1.post('dong-bo/gui_lai', ids=[o])
+        ok('bấm Gửi lại mà chưa so: vẫn không xóa món', xong(o, 'loi') and not cho(lambda: len(sl()) == 1, 1.5), (viec(o), sl()))
+
     # Hủy, mã vận đơn, trả hàng
     o, p = moi()
     s1.post('don/trang_thai', id=o, status='Hủy đơn', reason='khách đổi ý')

@@ -173,6 +173,13 @@ def xep_day(db, o, uid, viec, truoc=None):
         danh_thuc_sau()
 
 
+def xac_nhan(db, o, uid, tt):
+    """Vừa ghi kết quả gọi tt: đã xác nhận thì báo sang nơi bán, nếu quản lý bật (pk_xn.py)."""
+    if day_bat(db):
+        from . import pk_xn
+        pk_xn.xep(db, o, uid, tt)
+
+
 _sap_goi = threading.Event()
 
 
@@ -188,12 +195,13 @@ def danh_thuc_sau():
 
 
 def kem(db, ds):
-    """Gắn d['day'], d['di'] (tình trạng đẩy đơn, đi đơn) vào danh sách đơn."""
+    """Gắn d['day'], d['di'], d['xn'] (tình trạng đẩy đơn, đi đơn, báo đã xác nhận) vào danh sách đơn."""
     m = _day()
     if m and ds:
-        from . import pk_di
+        from . import pk_di, pk_xn
         m.kem(db, ds)
         pk_di.kem(db, ds)
+        pk_xn.kem(db, ds)
 
 
 def chan_tao(db, day=False):
