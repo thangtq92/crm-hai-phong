@@ -33,6 +33,10 @@
     "luc": "2026-12-31T19:00"
    },
    {
+    "ten": "Rà lần hai: sửa thêm hai lỗi nhẹ",
+    "luc": "2026-12-31T19:40"
+   },
+   {
     "ten": "Lên Golive",
     "luc": ""
    }
@@ -69,7 +73,17 @@
    {
     "ma": "lap-trinh-may",
     "viec": "Sửa các lỗi hai người trên tìm ra, viết phép kiểm hỏng trước",
-    "ket_qua": "Bài kiểm bảng agent từ 29 lên 56 phép; phần sửa này chưa có người kiểm độc lập"
+    "ket_qua": "Bài kiểm bảng agent từ 29 lên 56 phép"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "Rà độc lập lại bản đã sửa",
+    "ket_qua": "Tìm thêm hai lỗi nhẹ: bốn agent chạy song song bị báo là một người ôm bốn việc; giờ xong trong nhật ký bị tin bắt đầu của hook đè mất"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Sửa hai lỗi nhẹ, bỏ tham số đường dẫn của lệnh đọc nhật ký",
+    "ket_qua": "Bài kiểm lên 61 phép; năm phép mới hỏng trên mã cũ, đạt trên mã mới"
    }
   ]
  }

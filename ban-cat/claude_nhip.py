@@ -94,7 +94,7 @@ def kiem_gh(kho, nhanh):
 
 
 # ---------- Ghép thành một lần báo ----------
-def than_agent(nhat_ky=''):
+def than_agent(nhat_ky=False):
     """Chỉ gồm lượt agent chạy thật: [{id: mã băm, ma, tu, den}]."""
     return {'phien': [], 'luong': [], 'vua': [], 'chay': agent_chay.doc(nhat_ky)}
 
@@ -113,7 +113,7 @@ def giu_cho_gom():
     return False
 
 
-def than(tep, kho, nhat_ky=''):
+def than(tep, kho, nhat_ky=False):
     with open(tep, encoding='utf-8') as f:
         b = json.load(f)
     lenh(kho, 'git', 'fetch', '-q', 'origin', giay=90)  # mất mạng thì dùng phần đã có
@@ -166,7 +166,7 @@ def main():
     p.add_argument('tep', nargs='?')
     p.add_argument('--agent', action='store_true', help='chỉ báo lượt agent chạy thật, không cần tệp')
     p.add_argument('--gom', action='store_true', help='chờ một nhịp để gom nhiều tin, hook dùng')
-    p.add_argument('--nhat-ky', nargs='?', const='kho', default='', help='đọc thêm giờ agent chạy từ nhật ký phiên con của kho này')
+    p.add_argument('--nhat-ky', action='store_true', help='đọc thêm giờ agent chạy từ nhật ký phiên con, chỉ của kho này')
     p.add_argument('--kho', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), help='thư mục kho mã')
     p.add_argument('--thu', action='store_true', help='in ra, không gửi')
     p.add_argument('--lap', type=int, default=0, help='số giây giữa hai lượt, ít nhất 30')
@@ -175,7 +175,6 @@ def main():
         p.error('cần tệp tiến độ, hoặc --agent')
     if a.gom and giu_cho_gom():
         return 0
-    a.nhat_ky = os.path.expanduser(a.nhat_ky)
     while True:
         ma = 0
         try:

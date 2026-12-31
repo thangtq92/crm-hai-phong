@@ -77,16 +77,6 @@ def thu_muc_kho(goc):
     return list(dict.fromkeys(os.path.join(goc, 'projects', re.sub('[^A-Za-z0-9]', '-', x)) for x in noi))
 
 
-def _chi_kho(noi):
-    """Chỗ được đọc. 'kho', thư mục chung của máy hay thư mục của dự án khác đều thu về thư mục của kho này: không đọc nhật ký dự án khác."""
-    goc = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(os.path.expanduser('~'), '.claude')
-    cua, chung, d = thu_muc_kho(goc), os.path.realpath(os.path.join(goc, 'projects')), os.path.realpath(noi)
-    trong = lambda a, b: a == b or a.startswith(b.rstrip(os.sep) + os.sep)  # noqa: E731
-    if noi == 'kho' or trong(chung, d) or trong(d, chung) and not any(trong(d, os.path.realpath(c)) for c in cua):
-        return cua
-    return [noi]
-
-
 def _nhat_ky(thu_muc):
     """Lượt chạy theo nhật ký phiên con Claude Code để lại, dùng khi phiên không nạp hook. Chỉ đọc loại agent, thẻ mở đầu mô tả và giờ."""
     for tep in glob.glob(os.path.join(glob.escape(thu_muc), '**', 'subagents', '**', 'agent-*.jsonl'), recursive=True):
@@ -110,11 +100,12 @@ def _nhat_ky(thu_muc):
         yield {'id': bam(os.path.basename(tep)[:-6]), 'ma': ma_agent(m.get('agentType'), m.get('description')), 'tu': tu.isoformat(timespec='seconds'), 'den': max(tu, cuoi).isoformat(timespec='seconds') if xong else ''}
 
 
-def doc(nhat_ky=''):
+def doc(nhat_ky=False):
     """[{id, ma, tu, den: '' là chưa thấy báo xong}] trong NGAY ngày, mới nhất trước. Lượt chỉ có lúc xong mà không có lúc bắt đầu là agent nội bộ của Claude Code, bỏ.
-    nhat_ky: 'kho' là đọc thêm nhật ký phiên con của kho này."""
-    kq = {r['id']: r for t in (_chi_kho(nhat_ky) if nhat_ky else ()) for r in _nhat_ky(t)}
-    may = {}
+    nhat_ky: đọc thêm nhật ký phiên con, chỉ ở thư mục của kho này, không nhận đường dẫn nào khác."""
+    goc = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(os.path.expanduser('~'), '.claude')
+    kq = {r['id']: r for t in (thu_muc_kho(goc) if nhat_ky else ()) for r in _nhat_ky(t)}
+    may, goi = {}, {}  # goi: lần gọi cuối của mỗi lượt
     for t in (NOI + '.cu', NOI):
         try:
             with open(t, encoding='utf-8') as f:
@@ -127,14 +118,15 @@ def doc(nhat_ky=''):
                 o = may.setdefault(d['id'], {'id': d['id'], 'ma': '', 'tu': '', 'den': ''})
                 o['ma'] = o['ma'] or d['ma']
                 if d['su'] == 'tu':
-                    o['tu'], o['den'] = o['tu'] or d['luc'], ''  # chạy tiếp thì lại là đang chạy
+                    o['tu'], o['den'], goi[d['id']] = o['tu'] or d['luc'], '', d['luc']  # chạy tiếp thì lại là đang chạy
                 elif d['su'] == 'den':
                     o['den'] = d['luc']
             except (ValueError, KeyError, TypeError):
                 continue
     for i, o in may.items():
         if o['tu']:
-            kq[i] = o | {'ma': o['ma'] or kq.get(i, o)['ma']}
+            nk = kq.get(i, o)  # hook mất tin xong thì lấy giờ xong của nhật ký, trừ khi đó là giờ xong của lần gọi trước
+            kq[i] = o | {'ma': o['ma'] or nk['ma'], 'den': o['den'] or (nk['den'] if nk['den'] >= goi[i] else '')}
     moc = (dt.datetime.now(VN) - dt.timedelta(days=NGAY)).isoformat(timespec='seconds')
     return sorted((r for r in kq.values() if r['tu'] >= moc), key=lambda r: r['tu'], reverse=True)[:TRAN]
 

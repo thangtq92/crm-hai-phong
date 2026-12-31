@@ -95,12 +95,12 @@ def bang_chung(luong):
 
 
 def _dang_co(luong):
-    """{mã: số người của vai đó đang chạy}. Hai luồng cùng thẻ là một người, "[lap-trinh-may 2]" là người thứ hai."""
+    """{mã: số người của vai đó đang chạy}. Hai luồng cùng thẻ là một người, "[lap-trinh-may 2]" là người thứ hai, mỗi lượt máy ghi là một người riêng."""
     co = collections.defaultdict(set)
-    for r in luong:
+    for i, r in enumerate(luong):
         if _dang(r):
             t = THE.match(r['ten'])
-            co[cua_ai(r)[0]].add(t.group(2) or '1' if t else '1')
+            co[cua_ai(r)[0]].add(f'may {i}' if r.get('may') else t.group(2) or '1' if t else '1')
     return {m: len(s) for m, s in co.items()}
 
 
@@ -130,13 +130,14 @@ def bay_ngay():
 def nghen(vai, yc, gl, vuong, cu):
     """Tối đa 5 chỗ kẹt và cách gỡ, nặng trước. Chỉ nói điều có số chứng minh."""
     ten = {v['ma']: v['ten'] for v in DOI.VAI}
+    chac = {m: o['dang'] - o['doan'] - o['may'] for m, o in vai.items()}  # mỗi lượt máy ghi là một người riêng, không cộng thành việc của một người
     ds = [('do', f'Bản mới chưa lên được: {vuong}', 'Mở Sức khỏe hệ thống để xem chỗ vướng', P.O_GOLIVE)] if gl['tt'] == 'vuong' else []
     ds += [('do', f"{ten[m]}: {r['ten']} đang hỏng", 'Trả lại đúng người làm, sửa xong mới soát tiếp', '#phong-claude') for m in ten for r in vai[m]['ds'] if r['loai'] == 'hong']
     ds += [('do', f"{yc['gap']} việc gấp chưa làm", 'Duyệt trước để đội nhận ngay', P.O_DUYET)] if yc['gap'] else []
     ds += [('vang', f"Bản {gl['cho']} đang chờ ở cổng 2", 'Bấm Duyệt đưa lên thì bản mới chạy thật', P.O_GOLIVE)] if gl['cho'] else []
     ds += [('vang', f"{yc['moi']} yêu cầu đang chờ ở cổng 1", 'Duyệt thì đội mới bắt đầu làm', P.O_DUYET)] if yc['moi'] else []
     if not cu:
-        ds += [('vang', f'{ten[m]} đang giữ {vai[m]["dang"] - vai[m]["doan"]} việc cùng lúc', f'Thêm người hoặc giãn việc, mỗi người tối đa {DON} việc một lúc', '#phong-claude') for m in ten if vai[m]['dang'] - vai[m]['doan'] > DON]
+        ds += [('vang', f'{ten[m]} đang giữ {chac[m]} việc cùng lúc', f'Thêm người hoặc giãn việc, mỗi người tối đa {DON} việc một lúc', '#phong-claude') for m in ten if chac[m] > DON]
         ds += [('vang', f"{ten[m]}: {r['ten']} chưa đổi bước hơn {LAU} phút", 'Hỏi lại xem kẹt gì, hoặc chia nhỏ việc', '#phong-claude') for m in ten for r in vai[m]['ds'] if r['loai'] == 'dang' and not r['may'] and _phut(r['luc']) > LAU]
     ds += [('', f'{yc["duyet"]} việc đã duyệt, chưa ai nhận', 'Bấm vào đây, chọn việc rồi bấm Giao cho đội', P.O_DUYET + '&ngan=hang')] if yc['duyet'] else []
     ds.sort(key=lambda r: ('do', 'vang', '').index(r[0]))

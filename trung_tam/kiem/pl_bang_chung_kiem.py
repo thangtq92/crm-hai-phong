@@ -92,7 +92,9 @@ with May(8763) as m:
     C.GOM = 0
     kt('nhiều agent cùng xong thì một tiến trình báo, tiến trình sau nhường', C.giu_cho_gom() is False and (open(os.path.join(os.path.dirname(GHI), C.TREN), 'w').close(), C.giu_cho_gom())[1] is True)
     # Nhật ký phiên con, cho phiên không nạp hook
-    nk = os.path.join(_t.name, 'du-an', 'phien', 'subagents')
+    cc = os.environ['CLAUDE_CONFIG_DIR'] = os.path.join(_t.name, 'cau-hinh')
+    cua_kho = A.thu_muc_kho(cc)
+    nk = os.path.join(cua_kho[0], 'phien', 'subagents')
     os.makedirs(nk)
     gio = lambda p: (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=p)).isoformat().replace('+00:00', 'Z')  # noqa: E731
     for ten, meta, dong in (('n1', {'agentType': 'general-purpose', 'description': '[thiet-ke] VIEC-RIENG', 'finished': True}, [90, 60]), ('n2', {'agentType': 'bao-mat'}, [5, 1]), ('n3', {'agentType': 'bao-mat'}, [300, 200]), ('a1', {'agentType': 'kiem-thu'}, [5, 1])):
@@ -100,20 +102,55 @@ with May(8763) as m:
             f.write('\n'.join(json.dumps({'timestamp': gio(p), 'type': k, 'message': 'RIENG'}) for p, k in [(900, 'user')] + [(p, 'assistant') for p in dong]) + '\n{"do dang')
         with open(os.path.join(nk, f'agent-{ten}.meta.json'), 'w', encoding='utf-8') as f:
             json.dump(meta, f)
-    x = {r['id']: r for r in A.doc(_t.name)}
+    x = {r['id']: r for r in A.doc(True)}
     kt('phiên không nạp hook thì đọc giờ từ nhật ký phiên con, trùng lượt hook đã ghi thì không đếm hai lần', (x[A.bam('n1')]['ma'], bool(x[A.bam('n1')]['den']), x[A.bam('n2')]['den'], bool(x[A.bam('n3')]['den'])) == ('thiet-ke', True, '', True) and luc(92) < x[A.bam('n1')]['tu'][:19] < luc(88) and len(x) == len(A.doc()) + 3 and 'RIENG' not in json.dumps(x), x)
 
-    # Chỉ đọc nhật ký của kho này: trỏ vào thư mục chung của máy thì tự thu về đúng thư mục của kho
-    cc = os.path.join(_t.name, 'cau-hinh')
-    cua_kho = A.thu_muc_kho(cc)
-    for thu, ten in ((cua_kho[0], 'k1'), (os.path.join(cc, 'projects', '-home-x-du-an-khac'), 'k2')):
-        shutil.copytree(nk, os.path.join(thu, 'phien', 'subagents'))
-        for duoi in ('.jsonl', '.meta.json'):
-            os.rename(os.path.join(thu, 'phien', 'subagents', 'agent-n2' + duoi), os.path.join(thu, 'phien', 'subagents', f'agent-{ten}{duoi}'))
-    os.environ['CLAUDE_CONFIG_DIR'] = cc
-    co = [{r['id'] for r in A.doc(x)} & {A.bam('k1'), A.bam('k2')} for x in ('kho', os.path.join(cc, 'projects'), cc, os.path.join(cc, 'projects', '-home-x-du-an-khac'), cua_kho[0])]
+    # Hook ghi lúc bắt đầu mà mất tin xong: lấy giờ xong ở nhật ký. Được gọi chạy tiếp thì vẫn là đang chạy
+    def nhat_ky(ten, dong, **meta):
+        with open(os.path.join(nk, f'agent-{ten}.jsonl'), 'w', encoding='utf-8') as f:
+            f.write('\n'.join(json.dumps({'timestamp': gio(p), 'type': 'assistant'}) for p in dong))
+        with open(os.path.join(nk, f'agent-{ten}.meta.json'), 'w', encoding='utf-8') as f:
+            json.dump({'agentType': 'kiem-thu', **meta}, f)
+
+    def hook_luc(ten, *cac):
+        for su_, phut in cac:
+            A.ghi({'id': A.bam(ten), 'su': su_, 'ma': 'kiem-thu', 'luc': (dt.datetime.now(A.VN) - dt.timedelta(minutes=phut)).isoformat(timespec='seconds')})
+    truoc_ = open(GHI, encoding='utf-8').read()
+    nhat_ky('h1', [60, 40], finished=True)
+    hook_luc('h1', ('tu', 60))
+    nhat_ky('h2', [60, 40], finished=True)
+    hook_luc('h2', ('tu', 60), ('den', 40), ('tu', 3))
+    nhat_ky('h3', [60, 40, 1])
+    hook_luc('h3', ('tu', 60), ('den', 40), ('tu', 3))
+    nhat_ky('h4', [60, 50, 10], finished=True)
+    hook_luc('h4', ('tu', 60), ('den', 50), ('tu', 20))
+    nhat_ky('h5', [20, 1])
+    hook_luc('h5', ('tu', 20))
+    nhat_ky('h6', [60, 30], finished=True)
+    hook_luc('h6', ('tu', 60), ('den', 40))
+    x = {r['id']: r for r in A.doc(True)}
+    h = {t: x[A.bam(t)]['den'][:16] for t in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6')}
+    kt('hook mất tin xong thì lấy giờ xong ở nhật ký, có giờ xong của hook thì giữ', h['h1'] and luc(41) <= x[A.bam('h1')]['den'][:19] <= luc(39) and luc(41) <= x[A.bam('h6')]['den'][:19] <= luc(39), h)
+    kt('agent được gọi chạy tiếp thì vẫn là đang chạy dù nhật ký còn dấu xong của lần trước, xong lần sau mới là xong', (h['h2'], h['h3'], bool(h['h4']), h['h5']) == ('', '', True, ''), h)
+
+    with open(GHI, 'w', encoding='utf-8') as f:  # các phép sau đếm theo những lượt ghi ở đầu bài
+        f.write(truoc_)
+
+    # Chỉ đọc nhật ký của kho này, không có cách nào trỏ sang chỗ khác
+    khac = os.path.join(cc, 'projects', '-home-x-du-an-khac', 'phien', 'subagents')
+    shutil.copytree(nk, khac)
+    for duoi in ('.jsonl', '.meta.json'):
+        os.rename(os.path.join(khac, 'agent-n2' + duoi), os.path.join(khac, 'agent-k2' + duoi))
+    co, that_argv, that_ra = [], sys.argv, sys.stdout
+    for them_ in (['--nhat-ky'], ['--nhat-ky', os.path.join(cc, 'projects')], ['--nhat-ky', os.path.dirname(os.path.dirname(khac))]):
+        sys.argv = ['claude_nhip.py', '--agent', '--thu', *them_]
+        with open(os.path.join(_t.name, 'ra.json'), 'w+', encoding='utf-8') as sys.stdout:
+            C.main()
+            sys.stdout.seek(0)
+            co.append({r['id'] for r in json.load(sys.stdout)['chay']} & {A.bam('n2'), A.bam('k2')})
+    sys.argv, sys.stdout = that_argv, that_ra
     os.environ.pop('CLAUDE_CONFIG_DIR')
-    kt('--nhat-ky chỉ đọc nhật ký của kho này, không đọc dự án khác trên máy', co == [{A.bam('k1')}] * 5, co)
+    kt('--nhat-ky chỉ đọc nhật ký của kho này, có ghi thêm đường dẫn cũng không đọc dự án khác', co == [{A.bam('n2')}] * 3, co)
     kt('nhánh làm ở thư mục việc riêng vẫn tính vào kho chính', A.thu_muc_kho(cc)[0].endswith(re.sub('[^A-Za-z0-9]', '-', A.KHO)) and all(os.path.dirname(x) == os.path.join(cc, 'projects') for x in cua_kho))
     lenh_doi = open(os.path.join(GOC, '.claude', 'commands', 'doi-ky-thuat.md'), encoding='utf-8').read() + C.__doc__
     kt('lời dặn không bảo đọc cả thư mục nhật ký của máy', '--nhat-ky' in lenh_doi and not re.search(r'--nhat-ky\s+~', lenh_doi))
@@ -210,6 +247,16 @@ with May(8763) as m:
     bao({'chay': [mau | {'id': 'a' * 16, 'ma': 'kien-truc', 'den': ''}]})
     n = vai(q.get(D)[1])['kien-truc']['nay']
     kt('lượt máy ghi chưa có tin xong: đếm riêng, nói rõ', (n['dang'], n['may']) == (1, 1) and 'chưa có tin xong' in n['ds'][0]['ten'].lower() and 'Đang' not in n['ds'][0]['ten'], n)
+    # Mỗi lượt máy ghi là một người: bốn agent cùng vai chạy song song không phải một người ôm bốn việc
+    c.execute('DELETE FROM pc_chay')
+    bao({'chay': [mau | {'id': f'{i:016x}', 'ma': 'kiem-thu', 'den': ''} for i in range(4)]})
+    r = q.get(D)[1]
+    n = vai(r)['kiem-thu']
+    kt('bốn lượt máy ghi song song: bốn người, không báo một người giữ bốn việc', (n['nay']['may'], n['quan']['co']) == (4, 4) and not any('việc cùng lúc' in x['chu'] for x in r['nghen']), (n['quan'], r['nghen']))
+    bao({'phien': [p('moi')], 'luong': [l(f'o{i}', 'moi', f'[bao-mat] Soát {i}', 'soat') for i in range(4)] + [l('w', 'moi', '[kiem-thu 2] Kiểm', 'kiem')]})
+    r = q.get(D)[1]
+    kt('một agent thật sự giữ bốn việc có thẻ thì vẫn báo, đúng số', [x['chu'] for x in r['nghen'] if 'việc cùng lúc' in x['chu']] == ['Bảo mật đang giữ 4 việc cùng lúc'] and vai(r)['bao-mat']['quan']['co'] == 1, r['nghen'])
+    kt('có cả thẻ và lượt máy ghi thì không đếm một người hai lần', vai(r)['kiem-thu']['quan']['co'] == 4, vai(r)['kiem-thu'])
     kt('nhân viên vẫn không xem được', a.get(D)[0] == 403)
 
     # ---------- Cách tính từ Sổ ----------
