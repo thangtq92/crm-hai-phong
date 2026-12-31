@@ -1,8 +1,12 @@
-# 9.7: Màn Marketing và Media: hai đội agent, sáu bước, hai cổng duyệt, khách theo ngành; kèm 9.6 đồng bộ đơn với POS Cake chặn sai tiền, 9.5 đếm số mỗi mục một lần, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
+# 9.8: Đội agent thành 13 nhân sự AI: báo cáo ngày, tuần, tháng, quý, năm, duyệt chéo, tự nhắn trong nhóm; kèm 9.7 Marketing và Media, 9.6 POS Cake chặn sai tiền, 9.5 đếm số, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.4: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong. Riêng 9.6: CRM có thể báo Đã xác nhận sang POS Cake thật. Mặc định tắt, chỉ chạy khi người có quyền bật ở màn Đồng bộ POS
 
 **Cập nhật**
+- Báo cáo đội AI: 13 nhân sự AI có báo cáo ngày, tuần, tháng, quý, năm. Xem ai xong gì, đang chờ ai duyệt, vướng ở đâu, việc sắp tới. [màn: phong-lap-trinh; dự án: trung-tam]
+- Nhân sự AI duyệt chéo việc của nhau, không ai tự duyệt việc mình. Hai cổng duyệt yêu cầu và duyệt lên bản vẫn chỉ của Chủ hệ thống. [màn: phong-lap-trinh; dự án: trung-tam]
+- Đội AI tự vào nhóm chat HPG - Phòng Công Nghệ, nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Tin này không rung điện thoại. Đổi hoặc tắt ở Báo cáo đội AI.
+- Nhóm chat có nhân sự AI thì cạnh tên có nhãn AI hoặc Người. Màn Nhân viên có ô Nhân sự AI, không tính vào lương, công, quân số. [màn: nhan-vien; dự án: trung-tam]
 - Màn Marketing và Media ở Quản trị: đội Marketing 11 agent, đội Media 13 agent, mỗi đội đi qua sáu bước và hai cổng duyệt. Số lấy từ việc thật của dự án Dịch vụ, chỗ nào kẹt thì có nút tới đúng nơi xử lý. [màn: phong-marketing; dự án: trung-tam]
 - Mở Marketing và Media là vào thẳng dự án Hải Phong Global. Trong dự án, màn Trợ lý chuyên môn có nút sang phòng này, chỉ Chủ hệ thống thấy. [màn: phong-marketing; dự án: trung-tam]
 - Khách để lại tin ở landing được đếm theo từng ngành, nhờ mã gắn vào cuối link. Bấm mã để chép. [màn: phong-marketing; dự án: trung-tam]
