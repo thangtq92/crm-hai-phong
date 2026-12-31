@@ -435,11 +435,12 @@
   "trung_tam/khach_mau.py": "13c8a329ba06"
  },
  "khach-tu-landing": {
-  "trung_tam/web/js/khach-web.js": "39dbc0302540",
-  "trung_tam/web/js/khach-web-noi.js": "80c28c0c83ae",
+  "trung_tam/chuyen_khach.py": "f6ede903a37b",
+  "trung_tam/web/js/khach-web.js": "14f0e71df50f",
+  "trung_tam/web/js/khach-web-noi.js": "0ca1e91547f3",
   "trung_tam/web/js/khach-web-ma.js": "18c76056bbc8",
-  "trung_tam/khach_web.py": "6d9ed8822023",
-  "trung_tam/api_khach_web.py": "ccc4c5ae0fa5",
+  "trung_tam/khach_web.py": "5fe3e40bc3d6",
+  "trung_tam/api_khach_web.py": "0caea78b7e32",
   "trung_tam/nhan_khach.py": "dac6a01c2f27"
  },
  "khach-xin-giam-gia": {
