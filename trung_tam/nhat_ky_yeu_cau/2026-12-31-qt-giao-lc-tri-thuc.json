@@ -1,0 +1,45 @@
+[
+ {
+  "id": "qt-3112-giao-lc-tri-thuc",
+  "luc": "2026-12-31T09:22",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "viec/lc-tri-thuc-hoi-ai",
+  "hoi": "Tôi cần bạn thêm 1 tab trong sức khỏe hệ thống để hệ thống lại những tri thức tôi đã hỏi AI trong toàn bộ dự án, có tính sắp xếp, phân chia, và đề xuất cho tôi các tính năng, báo cáo phù hợp để tôi có căn cứ tiếp tục nghiên cứu nó. Mục tiêu tôi cần hiểu hơn về code với AI và ra lệnh hay đưa yêu cầu tối ưu và xuất sắc nhất. Chia cho tài khoản lc xử lý chính việc này rồi gom lại đẩy lên golive và có thông báo sớm cho tôi.",
+  "ket_qua": "Sức khỏe hệ thống chia hai tab: Số đo giữ nguyên, Tri thức hỏi AI là phần mới. Tab mới có bốn phần: Bản đồ tri thức xếp 8 chủ đề, gộp câu trùng ý, tìm và lọc tháng; Ra lệnh tốt hơn so 301 việc xong ngay với 22 việc bị hiểu sai, có ví dụ thật và 7 mẫu câu; Hiểu mã và AI gồm 10 bài ngắn; Đề xuất làm tiếp gồm 9 mục kèm căn cứ. Nút Đưa vào Sổ yêu cầu chỉ đưa vào ngăn Chờ duyệt. Tính tại chỗ từ Sổ, không có kho thứ hai, không gọi AI.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiếu dặn sửa tệp ngoài danh sách thì ghi lại và hỏi. Đã phải sửa thêm: may_chu.py một chữ để nạp phần mới, tri_thuc_bai.py là tệp chữ viết sẵn tách riêng cho gọn, bài hướng dẫn Sức khỏe hệ thống. Số việc bị hiểu sai còn ít nên chưa kết luận được câu lệnh thường thiếu gì, màn ghi thẳng như vậy.",
+  "giai_phap": "Xếp chủ đề bằng từ khóa, câu không rõ để nhóm Chưa xếp và hiện số lượng. Chỉ kết luận khi mỗi bên từ 20 việc và chênh vượt mức ngẫu nhiên. Có thêm dữ liệu thì phần này tự rõ dần.",
+  "phat_sinh": "Đếm từng câu thì một việc nhắc nhiều lần bị tính nhiều lần, nên đổi sang đếm theo việc. Viết không dấu, chờ đợi trùng với cho đội, quá rồi trùng với quá rối, nên phải siết mẫu tìm.",
+  "bai_hoc": "Tìm theo chữ bỏ dấu dễ trúng nhầm chữ khác nghĩa. Luôn in thử các câu khớp trên dữ liệu thật trước khi đưa con số ra màn hình.",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao lc",
+    "luc": "2026-12-31T09:22"
+   },
+   {
+    "ten": "lc nhận việc",
+    "luc": "2026-12-31T13:01"
+   },
+   {
+    "ten": "lc viết, kiểm xong",
+    "luc": "2026-12-31T13:10"
+   },
+   {
+    "ten": "lc tự gộp vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính, báo chuông",
+    "luc": ""
+   }
+  ]
+ }
+]
