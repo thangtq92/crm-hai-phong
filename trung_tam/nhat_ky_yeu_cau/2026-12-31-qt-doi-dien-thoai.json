@@ -1,0 +1,46 @@
+[
+ {
+  "id": "qt-3112-doi-dien-thoai",
+  "luc": "2026-12-31T17:47",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-doi-dien-thoai",
+  "duyet": [
+   "YC-141"
+  ],
+  "hoi": "kiểm tra lại hết việc nào đang dở, chưa làm xử lý hết cho tôi, lúc nào cũng phải hoàn thành hết. (Phần điện thoại: chế độ Chọn ở màn Đơn hàng, nhánh dùng bằng bàn phím, YC-141 tắt điểm danh trên điện thoại)",
+  "ket_qua": "1) Màn Đơn hàng trên điện thoại: nhãn nhà mạng không còn đè lên Thu COD, tên người 53 chữ không làm nhãn lọc tràn màn. Đo ở 390, 360, 320 và máy tính 1360.\n2) Nhánh viec/s-tiep-can: nội dung đã vào main từ bản 4.1 (dab44b0e), đối chiếu từng dòng thì đủ. Ghép chỉ để ghi nhận, không đổi mã. Bỏ đúng hai dòng ở marketing.js hiện tên kênh bằng chữ thường, vì main đã thay bằng tên kênh bấm được. Đi thử bằng bàn phím thật ở kênh, kho bài, camp, chi phí, đơn từ, phép năm, lịch ngày: đều mở được và đóng hộp thì về đúng chỗ. Vá thêm: tài khoản đã khóa ở màn Tài khoản mở được bằng Enter.\n3) YC-141: hộp điểm danh trên điện thoại có nút Tắt trên điện thoại này, Esc và nút Lùi cũng tắt được, tải lại trang không hỏi lại lượt đó. Tắt không tính là đã điểm danh. Bấm Tôi có mặt và chấm công vẫn chỉ trên máy tính.",
+  "loai_vd": "hieu",
+  "van_de": "Câu YC-141 hiểu được hai cách: tắt lời nhắc trên điện thoại, hoặc cho bấm điểm danh luôn trên điện thoại. Cách hai nới quy định chỉ ghi nhận trên máy tính và làm đổi số lần trượt điểm danh.",
+  "giai_phap": "Làm cách an toàn: chỉ tắt lời nhắc ở máy đang cầm, không gửi gì lên máy chủ, không đụng công, lương, quyền chấm công. Muốn điểm danh được tính ngay trên điện thoại thì chủ dự án phải quyết riêng.",
+  "phat_sinh": "Nhãn nhà mạng còn đè lên Thu COD ở màn 360 và 320 cả khi không bật Chọn, nên sửa cho mọi thẻ đơn trên điện thoại. Phiếu qt-3112-giao-lc-dien-thoai còn ghi đang làm: mục 1 của phiếu đó đã xong ở đây.",
+  "bai_hoc": "Trước khi ghép một nhánh cũ, đối chiếu từng dòng thêm của nó với main: phần này đã vào main hai ngày trước dưới mã commit khác, nhìn tên nhánh thì tưởng còn sót.",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "sửa màn Đơn hàng trên điện thoại, đối chiếu nhánh bàn phím, YC-141",
+    "ket_qua": "xong cả ba phần; ns_diem_danh_kiem.py 125 trên 125 phép đạt, thêm 15 phép cho hộp điểm danh"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T17:47"
+   },
+   {
+    "ten": "Viết xong, mở màn thật ở điện thoại và máy tính",
+    "luc": "2026-12-31T17:58"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]
