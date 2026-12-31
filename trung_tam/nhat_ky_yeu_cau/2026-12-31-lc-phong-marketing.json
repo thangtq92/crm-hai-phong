@@ -306,5 +306,69 @@
   "phat_sinh": "Không có",
   "bai_hoc": "Số hiệu quả chăm khách phải trừ khách đằng nào cũng mua, nếu không sẽ kết luận ngược.",
   "xong_luc": "2026-12-31T22:37"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-kich-ban-tu-nhien",
+  "luc": "2026-12-31T22:43",
+  "tt": "xong",
+  "hoi": "Kịch bản vẫn còn giọng AI, chưa tự nhiên, chưa nghiên cứu sâu: tối ưu thêm 5 phương án rồi chọn 1 phương án tốt nhất",
+  "ket_qua": "Có 5 phương án kịch bản, chọn loạt Chuyện đầu ngõ, viết đủ ba tập khoảng 55 tới 60 giây. Đội agent có mục giọng kể mới.",
+  "van_de": "Mới tìm được vài lời thật của người bán trên mạng, chưa phỏng vấn đúng ngành.",
+  "giai_phap": "Thay dần bằng lời của 10 chủ shop phỏng vấn trong tháng 1.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:43"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:48"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Viết lời nói phải bắt đầu từ lời thật và một người nói cụ thể, không từ khung kịch bản.",
+  "xong_luc": "2026-12-31T22:48"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-gia-pheu-99k",
+  "luc": "2026-12-31T22:44",
+  "tt": "xong",
+  "hoi": "Phân tích giá bán và tạo phễu, ví dụ quảng cáo thu 99 nghìn cho trải nghiệm 7 ngày đủ tính năng",
+  "ket_qua": "Có bảng giá đề xuất, so năm phễu, bài toán lãi lỗ và ba đợt chạy thử có mốc dừng.",
+  "van_de": "Chưa có số chạy thật; thu tiền cần luật sư trả lời về dữ liệu trước.",
+  "giai_phap": "Thử với 10 shop quen trước, rồi mới quảng cáo tối đa 5 triệu. Chờ chủ dự án duyệt giá.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:44"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:48"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Bản thử ngắn chỉ có ích khi khách thấy dữ liệu của chính mình ngay ngày đầu.",
+  "xong_luc": "2026-12-31T22:48"
  }
 ]
