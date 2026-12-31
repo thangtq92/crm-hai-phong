@@ -76,6 +76,9 @@ class Luat(Chung):
         from . import bao_tin  # muộn để khỏi vòng
         return bao_tin.tin(db, moc, ng)
 
+    def goi_cuu_luc(self):
+        return "(SELECT v.cuu_luc FROM van_don v WHERE v.ma_vd=o.ma_vd AND v.ma_vd<>'' AND v.cuu_tt<>'')"  # màn Hoàn hàng ghi kết quả ở vận đơn
+
     def so_ngay(self, db, tu, den):
         """Từ nguon_so.MOC lấy đơn POS Cake trong CRM. Trước đó: ngày có dòng trong bảng Doanh số cũ thì lấy bảng đó, ngày khác lấy đơn trong CRM. Không cộng hai nguồn."""
         from . import nguon_so  # nạp muộn: tệp này cần các API lõi đã sẵn sàng

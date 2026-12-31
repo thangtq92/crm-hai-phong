@@ -26,7 +26,7 @@ def tin(c, ng, luc):
     cu = min(t for *_, t in tre)
     return [dict(khoa='cuu_tre', loai='cuu_tre', ai=c['truong'], ids=[f'{ma}:{hut}' for ma, hut, _ in tre], tieu=f'{len(tre)} đơn giao lỗi quá {NGUONG // 60} giờ chưa ai gọi khách',
                  nd=f"Đơn lâu nhất giao lỗi từ {cu:%H:%M} ngày {cu.day}/{cu.month}. Nhắc người phụ trách gọi, hoặc giao cho người đang trong ca.", duong='#pos-hoan', nut='Xem đơn cần cứu',
-                 nghi=NGHI, chu=False, im=not lich.dang(luc))]
+                 nghi=NGHI, chu=False, im=not (lich.dang(luc) or lich.dang(luc - dt.timedelta(minutes=5))))]  # 5 phút: mốc 2 giờ rơi đúng cuối buổi vẫn kịp báo
 
 
 def them(kq, ng):

@@ -229,7 +229,12 @@ with May(8731) as m:
     kt('ai xem trước có số thứ tự nhỏ hơn', 0 < tv(b, 'tn')[4] < tv(b, 'la')[4], (tv(b, 'tn'), tv(b, 'la')))
     truoc = sql('SELECT COUNT(*) FROM tc_tin')[0][0]
     kq = [b.post(T + 'chuyen', {'id': t_, 'nguoi': [ID['hr']], 'kem': f"<@{ID['hr']}> xem", 'khoa': k_[::-1] + 'c'}) for _ in range(2)]
-    kt('chuyển tiếp bấm lại không thành hai; nhắc tên trong lời kèm có báo chuông', [i[0] for i in kq] == [200, 200] and sql('SELECT COUNT(*) FROM tc_tin')[0][0] == truoc + 2 and any(i['loai'] == 'nhac_ten' for i in hr.get('/tt/api/tb?loc=chua')[1]['ds']), kq)
+    nhac = lambda: any(i['loai'] == 'nhac_ten' for i in hr.get('/tt/api/tb?loc=chua')[1]['ds'])  # noqa: E731
+    for _ in range(30):  # chuông ghi ở luồng riêng sau khi đã trả lời (trao_doi_bao.lam_sau)
+        if nhac():
+            break
+        time.sleep(.1)
+    kt('chuyển tiếp bấm lại không thành hai; nhắc tên trong lời kèm có báo chuông', [i[0] for i in kq] == [200, 200] and sql('SELECT COUNT(*) FROM tc_tin')[0][0] == truoc + 2 and nhac(), kq)
     g_ = gui(b, P, 'Gốc')[1]['tin']['id']
     r_ = gui(b, P, 'trả lời', goc=g_)[1]['tin']['id']
     b.post(T + 'sua', {'id': r_, 'nd': f"<@{ID['tn']}> trả lời"})

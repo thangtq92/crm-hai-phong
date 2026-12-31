@@ -43,6 +43,7 @@ with May360(0) as m:
     kt('gom nhiều đơn một tin, chỉ đếm đơn đủ 2 giờ', [t['tieu'][:2] for t in tin(luc(vao, 130), (1, luc(vao)), (2, luc(vao, 5)), (3, luc(vao, 60)))] == ['2 '])
     kt('lỗi trong đêm: tính từ đầu ca sau', tin(luc(vao, 119, SAU), (1, luc('23:30'))) == [] and len(tin(luc(vao, 120, SAU), (1, luc('23:30')))) == 1)
     kt('lỗi 1 giờ trước lúc tan: hôm sau cần thêm 1 giờ nữa', tin(luc(vao, 59, SAU), (1, luc(ra, -60))) == [] and len(tin(luc(vao, 60, SAU), (1, luc(ra, -60)))) == 1)
+    kt('đủ 2 giờ đúng lúc hết buổi thì vẫn báo ngay, không để tới hôm sau', [t['im'] for t in tin(luc(ra), (1, luc(ra, -120)))] == [False] and [t['im'] for t in tin(luc(ra, 30), (1, luc(ra, -120)))] == [True])
     if trua:
         dai = (luc(trua[1]) - luc(trua[0])).seconds // 60
         kt('giờ nghỉ trưa không tính', tin(luc(trua[1], 59), (1, luc(trua[0], -60))) == [] and len(tin(luc(trua[1], 60), (1, luc(trua[0], -60)))) == 1, dai)

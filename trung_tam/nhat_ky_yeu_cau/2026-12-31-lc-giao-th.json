@@ -8,13 +8,13 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "TK 3 đang ít sự vụ thế? Phân bổ lại thêm việc tk 3 cho hợp lý. (kèm ảnh Phòng phát triển hệ thống)",
   "ket_qua": "GIAO VIỆC th, làm đầu tiên (YC-44, phần còn thiếu): đơn giao lỗi quá 2 giờ trong giờ làm mà chưa ai liên hệ thì báo trưởng nhóm. Ngoài giờ làm thì tính từ đầu ca sau. Xem loi/crm/cuu_don.py, bao_tin.py và mục TL-01 trong TU-LAM-THAY.md. Phần giao người trong ca đã có, đừng viết lại.",
   "loai_vd": "gioi_han",
   "van_de": "Sổ cũ ghi có bản vá chưa ghép nhưng tìm trên GitHub không thấy, coi như viết mới.",
   "giai_phap": "Cỡ vừa: Cấu trúc, một người viết, một người khác kiểm. Không nới quyền xem khách, không tự gửi tin cho khách (chủ dự án đã quyết người bấm mới gửi). KIỂM: đúng 2 giờ, ngoài ca, đã gọi thì không báo, không báo lặp.",
-  "phat_sinh": "Không có",
+  "phat_sinh": "Đã vào main là bản 9.2, chờ chủ dự án duyệt lên trang chính. Phiếu xong: th-3112-cuu-don-bao-truong.",
   "bai_hoc": "Không có",
   "agent": [],
   "tk": "th",
@@ -30,11 +30,11 @@
    },
    {
     "ten": "Viết xong",
-    "luc": ""
+    "luc": "2026-12-31T19:46"
    },
    {
     "ten": "Người khác kiểm",
-    "luc": ""
+    "luc": "2026-12-31T19:46"
    },
    {
     "ten": "Lên Golive",
@@ -60,7 +60,7 @@
   "loai_vd": "gioi_han",
   "van_de": "Việc 4 đụng trung_tam/suc_khoe.py mà lc đang sửa, nên để cuối.",
   "giai_phap": "Mỗi việc một bản. Đo trước, đo sau bằng ban-cat/do-suc-chiu.py. Sao lưu phải khôi phục thử. Báo cáo phải khớp từng đồng với cách cũ ở cả năm dự án.",
-  "phat_sinh": "Không có",
+  "phat_sinh": "Việc 1 xong, đo từ 6 giây còn dưới 2,2 giây, là bản 9.3 đang chờ GitHub. Việc 2 viết xong, khôi phục thử đạt, đang có người kiểm; giữ lại tới khi bản lõi 9.2 chạy yên một ngày. th lấy số bản 9.2 và 9.3, lc lấy từ 9.4.",
   "bai_hoc": "Không có",
   "agent": [],
   "tk": "th",
@@ -72,7 +72,7 @@
    },
    {
     "ten": "th nhận việc",
-    "luc": ""
+    "luc": "2026-12-31T20:01"
    },
    {
     "ten": "Khách thuê lên nhanh",
