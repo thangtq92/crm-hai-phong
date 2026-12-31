@@ -63,7 +63,7 @@ Chủ dự án yêu cầu ngày 30/12/2026: làm tuần tự, có kế hoạch, 
 Chủ dự án yêu cầu ngày 29/12/2026. Phiên `qt` điều phối: xếp thứ tự lên bản, chỉ ra chỗ trùng. Điều phối không thay lời duyệt của chủ dự án.
 - **Nhận việc là phải có commit.** Nhánh đẩy lên mà chưa có commit nào thì `ai_lam.py` không hiện, bên kia không biết. Ngày 29/12/2026 hai bên cùng làm phần kiểm nhanh vì lỗi này.
 - **Chia theo vùng mã, không chia theo bước.** Mỗi luồng giữ trọn một vùng, từ máy chủ tới màn, ví dụ một luồng Trung tâm, một luồng bán hàng ở lõi. Hai luồng cùng vùng thì làm lần lượt.
-  Vùng đang giữ từ 29/12/2026: `qt` điều phối, phần kiểm, đưa lên; `lc` Trung tâm, Phòng phát triển hệ thống, đội agent; `th` bán hàng và dự án dịch vụ (`loi/`, `du_an/`). Việc của chủ dự án giao thẳng thì đi trước vùng, miễn là không trùng tệp.
+  Vùng đang giữ từ 29/12/2026: `qt` điều phối, phần kiểm, đưa lên; `lc` Trung tâm, Phòng Công nghệ, đội agent; `th` bán hàng và dự án dịch vụ (`loi/`, `du_an/`). Việc của chủ dự án giao thẳng thì đi trước vùng, miễn là không trùng tệp.
 - **Mỗi tài khoản tối đa hai nhánh đang mở.** Xong nhánh cũ rồi mới mở nhánh mới.
 - **Tệp ai cũng đụng** (`BAN-TIEP.md`, `huong-dan/da-soat.json`, `trung_tam/DOC.md`) chỉ sửa ở bước cuối, sau khi đã lấy `main` mới nhất.
 - **Một chuyến một lúc.** Nhánh tới lượt lên thì nhánh kia cứ làm tiếp nhưng chưa ghép `main`, để khỏi phải ghép và kiểm nhiều lần. Bản nhỏ thì gom hai, ba việc vào một chuyến.

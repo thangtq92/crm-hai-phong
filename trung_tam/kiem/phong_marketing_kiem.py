@@ -1,4 +1,4 @@
-"""Màn Marketing và Media: hai đội đủ vai, số lấy từ dự án thật, không lộ tên khách, tên bài; chỉ Chủ hệ thống xem được; khách tính đúng ngành.
+"""Phòng Marketing, Media, Quảng cáo: ba đội đủ vai, số lấy từ dự án thật, không lộ tên khách, tên bài; chỉ Chủ hệ thống xem được; khách tính đúng ngành.
 Chạy: python -X utf8 -B trung_tam/kiem/phong_marketing_kiem.py"""
 import datetime as dt
 import json
@@ -11,18 +11,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
 
 sys.path.insert(0, GOC)
-from trung_tam import doi_marketing, doi_media  # noqa: E402
+from trung_tam import doi_marketing, doi_media, doi_quang_cao  # noqa: E402
 
 D = '/tt/api/phong-marketing'
 
 with May(8761) as m:
     kt = m.kt
-    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 11), ('Media', doi_media, 'media-', 13)):
+    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 11), ('Media', doi_media, 'media-', 13), ('Quảng cáo', doi_quang_cao, 'qc-', 13)):
         v = doi.VAI
         kt(f'đội {ten} đủ vai, mã không trùng', len(v) == so and len({x['ma'] for x in v}) == so and all(x['ma'].startswith(tien) for x in v))
         kt(f'đội {ten}: mã vai hợp lệ, vai nào cũng có gương mặt', all(re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,59}', x['ma']) and os.path.exists(os.path.join(GOC, 'trung_tam', 'web', 'img', f"dt-{x['ma']}.svg")) for x in v))
         kt(f'đội {ten}: bước nào cũng có người, vai nào cũng có điều không làm', {n for x in v for n in x['buoc']} == {b[0] for b in doi.BUOC} and all(x['khong'] for x in v))
         kt(f'đội {ten}: cổng đứng sau bước có thật', len(doi.CONG) == 2 and {c[2] for c in doi.CONG} <= {b[0] for b in doi.BUOC})
+    # Luật rút từ Msmile phải khớp số đang dùng thật trong mã của Msmile
+    ma = {t: open(os.path.join(GOC, 'du_an', 'msmile', t + '.py'), encoding='utf-8').read() for t in ('ads', 'api_camp', 'mau_qc')}
+    luat = ' '.join(b[0] for b in doi_quang_cao.BAI_HOC)
+    so = lambda t, mau: re.search(mau, ma[t]).group(1).replace('_', '')  # noqa: E731
+    kt('luật của Phòng Quảng cáo khớp mã Msmile', all(s in luat for s in (f"Chi {int(so('api_camp', r'chi_tu_dau.. >= ([0-9_]+) and not')):,}đ mà chưa có đơn".replace(',', '.'), f"{int(so('ads', r'NGUONG = ..camp.: ([0-9]+)')):,}đ trong 3 ngày".replace(',', '.'),
+       f"hoàn từ {so('ads', r'HOAN_LOAI, .*? = ([0-9]+)')}%", f"cộng {round(float(so('api_camp', r'HE_SO_TRAN = ([0-9.]+)')) * 100 - 100)}%", 'Thử {} đến {} mẫu'.format(*re.search(r'SO_MAU = .(\d+), (\d+)', ma['mau_qc']).groups()),
+       f"{so('api_camp', r'.tang., ([0-9]+), f.Hạng B')}% đến {so('api_camp', r'.tang., ([0-9]+), f.Hạng A')}%", f"giảm {so('api_camp', r'.giam., -([0-9]+), .Dưới')}%")), luat)
+    kt('luật nào cũng có người giữ', {b[2] for b in doi_quang_cao.BAI_HOC} <= {v['ma'] for v in doi_quang_cao.VAI})
     chu, tn = m.nguoi('chu'), m.nguoi('tn')
     r = chu.get(D)
     kt('chưa có dự án Dịch vụ: vẫn mở được, không bịa số', r[0] == 200 and r[1]['da'] is None and not r[1]['co_so'] and r[1]['thieu'] is None and all(c['cho'] is None for c in r[1]['cong']), r)
@@ -30,10 +38,10 @@ with May(8761) as m:
     r = chu.post('/tt/api/du-an/tao', {'loai': 'dich_vu', 'ma': 'tiep-thi', 'ten': 'Tiếp thị', 'khach': 'Khách A', 'doi_lam': '', 'nhom': ['Video'], 'quan_ly': i_tn, 'kem_toi': True,
                                        'giai_doan': [{'ten': 'Nền tảng', 'bd': '2026-12-01', 'kt': '2027-03-01'}], 'hang_muc': [{'ten': 'Việc mẫu', 'gd': 0}], 'cau_cam': [], 'nguoi': []})
     kt('tạo dự án Dịch vụ', r[0] == 200, r)
-    goi = {'loai': 'goi-tro-ly', 'ban': 1, 'ctx': [], 'skill': [{'ma': x, 'ten': x, 'tang': 'lam', 'huong_dan': 'Viết ngắn'} for x in ('mkt-bien-tap', 'media-bien-kich', 'mkta', 'viec-khac')]}
+    goi = {'loai': 'goi-tro-ly', 'ban': 1, 'ctx': [], 'skill': [{'ma': x, 'ten': x, 'tang': 'lam', 'huong_dan': 'Viết ngắn'} for x in ('mkt-bien-tap', 'media-bien-kich', 'qc-truc-so', 'mkta', 'viec-khac')]}
     r = tn.post('/tiep-thi/api/dv/tc/goi/nhap', {'goi': goi})
     kt('nạp gói vai vào dự án', r[0] == 200, r)
-    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 10), ('media', 'media-bien-kich', 12)):
+    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 10), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 12)):
         r = chu.get(f'{D}?doi={doi}')
         kt(f'{doi}: tự chọn dự án, thấy đúng vai đã nạp', r[0] == 200 and r[1]['da']['ma'] == 'tiep-thi' and r[1]['co_so'] and r[1]['thieu'] == thieu and [v['ma'] for v in r[1]['vai'] if v['nay']] == [ma], r)
     kt('thiếu vai thì báo ở chỗ kẹt', any('thiếu 12 vai' in n['chu'] for n in r[1]['nghen']), r[1]['nghen'])
@@ -68,9 +76,21 @@ with May(8761) as m:
     t = chu.post('/tt/api/du-an/bat', {'ma': 'tiep-thi', 'bat': False})
     r = chu.get(D)
     kt('dự án tắt: báo chưa có số, không nói là chưa nạp', t[0] == 200 and r[0] == 200 and not r[1]['co_so'] and r[1]['loi'] and r[1]['thieu'] is None and all(b['chinh'] is None and b['dang'] is None for b in r[1]['buoc']), (t, r))
-    from trung_tam import goi_thue, phong_marketing
+    from trung_tam import goi_thue, phong_marketing, phong_quang_cao as Q
+    r = chu.get(D + '?doi=qc')
+    kt('Phòng Quảng cáo: chưa có dự án bán hàng thì không bịa số', r[0] == 200 and r[1]['qc'] == [] and len(r[1]['bai_hoc']) == len(doi_quang_cao.BAI_HOC) and all(b['chinh'] is None for b in r[1]['buoc']), r)
+    r = chu.post('/tt/api/du-an/tao', {'ma': 'ban-thu', 'ten': 'Bán Thử', 'nguoi': [], 'quan_ly': i_tn, 'kem_toi': True, 'don_vi': 'hộp', 'san_pham': [], 'combo': [], 'truong': [], 'moc_follow': [{'n': 1, 'ten': 'Gọi lại'}], 'moc_cskh': [{'n': 3, 'ten': 'Hỏi thăm'}], 'nguon': ['Facebook'], 'ly_do': ['Giá cao']})
+    o = chu.get(D + '?doi=qc')[1]['qc']
+    kt('dự án bán hàng chưa nhập chi quảng cáo: hỏi được, ghi là chưa có', r[0] == 200 and [(x['ma'], x['nay'], x['loi']) for x in o] == [('ban-thu', None, '')], (r, o))
+    v = {'chay': 9, 'da_lam': 1, 'nhom': {'cat': 2, 'tang': 1, 'canh': 0, 'giu': 3, 'cho': 2}, 'hoan_cao': 0, 'cho_duyet': 4, 'ngay_du': '2026-12-30', 'cu': False}
+    x = {'ma': 'a', 'ten': 'A', 'nay': {'chi': 100, 'roas': 1.0, 'hoa_von': 2.0}, 'viec': v, 'dich': '/a/#phan-tich', 'dich_viec': '/a/#dao-ads'}
+    n = lambda *q: [i[2] for i in Q.nghen(q) if i[0]]  # noqa: E731
+    kt('chỗ kẹt: camp nên tắt, camp đáng tăng, dưới hòa vốn', len(n(x)) == 3 and '2 camp nên tắt' in n(x)[0], n(x))
+    kt('số đã cũ thì không khuyên tắt hay tăng', not any('camp' in i for i in n(x | {'viec': v | {'cu': True}, 'nay': None})) and len(n(x | {'viec': v | {'cu': True}, 'nay': None})) == 1)
+    kt('chưa biết mức hòa vốn thì không nói lỗ', n(x | {'viec': None, 'nay': {'chi': 100, 'roas': 1.0, 'hoa_von': None}}) == [])
+    kt('số ở bước và cổng cộng đủ các dự án', Q.chinh([x, x])[5][0] == 18 and Q.cong([x, x], None, '')[1][:1] == (8,) and Q.cong([], None, '')[1][0] is None and Q.chinh([]) == {})
     cu, phong_marketing.du_an.goi = phong_marketing.du_an.goi, lambda ma, *a, **k: {'vai': ['mkt-a'] if ma == 'khac' else []}
     ds = [{'ma': x, 'ten': x, 'trang_thai': 'chay'} for x in ('khac', 'hai-phong-global')]
     kt('mở lên là dự án Hải Phong Global, chưa chạy thì lấy dự án nhiều vai nhất', phong_marketing.chon(ds, '')[0]['ma'] == 'hai-phong-global' and phong_marketing.chon(ds[:1], '')[0]['ma'] == 'khac')
     phong_marketing.du_an.goi = cu
-    kt('công ty thuê không có màn này', 'phong-marketing' in goi_thue.CAM_MAN and D in goi_thue.CAM_API)
+    kt('công ty thuê không có màn này', {'phong-marketing', 'phong-media', 'phong-quang-cao'} <= goi_thue.CAM_MAN and D in goi_thue.CAM_API)

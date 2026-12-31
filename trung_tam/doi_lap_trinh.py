@@ -1,4 +1,4 @@
-"""Đội lập trình 12 agent (hai phó dự án và 10 vai chuyên môn) và Trưởng dự án: ai làm gì, nhận gì, trả gì, thế nào là xong. Chỉ là dữ liệu, màn Phòng phát triển hệ thống hiện ra (phong_lap_trinh.py).
+"""Đội lập trình 12 agent (hai phó dự án và 10 vai chuyên môn) và Trưởng dự án: ai làm gì, nhận gì, trả gì, thế nào là xong. Chỉ là dữ liệu, màn Phòng Công nghệ hiện ra (phong_lap_trinh.py).
 Bản làm việc của từng agent nằm ở .claude/agents/<ma>.md; đổi việc một agent thì sửa cả hai nơi, phép kiểm phong_lap_trinh_kiem.py so tên hai bên."""
 
 BUOC = (  # (số bước, tên, phòng, xong bước này thì có gì)

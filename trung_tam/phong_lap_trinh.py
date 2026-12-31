@@ -1,4 +1,4 @@
-"""Phòng phát triển hệ thống 5D (màn #phong-lap-trinh): đội 12 agent và Trưởng dự án theo năm bước và hai cổng duyệt, ai đang giữ việc gì, kẹt ở đâu.
+"""Phòng Công nghệ 5D (màn #phong-lap-trinh): đội 12 agent và Trưởng dự án theo năm bước và hai cổng duyệt, ai đang giữ việc gì, kẹt ở đâu.
 
 Không có nguồn số riêng: việc đang chạy lấy từ phần Claude báo (phong_claude.py), cổng duyệt lấy từ Duyệt việc và bản đang chờ lên.
 Tên luồng bắt đầu bằng [mã agent], ví dụ "[kiem-thu] Soát bảng lương", thì tính đúng agent đó; vai có nhiều người thì thêm số, ví dụ "[lap-trinh-may 2]". Không có thì suy từ bước và chữ trong tên, trả suy=True để màn nói rõ.

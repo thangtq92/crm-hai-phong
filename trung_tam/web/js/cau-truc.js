@@ -1,5 +1,5 @@
 'use strict';
-/* Cấu trúc mã (màn #cau-truc): một thẻ của Phòng phát triển hệ thống. Theo dự án ở cau-truc-du-an.js, theo mảng và theo vai ở cau-truc-mang.js, từng tệp ở cau-truc-tep.js */
+/* Cấu trúc mã (màn #cau-truc): một thẻ của Phòng Công nghệ. Theo dự án ở cau-truc-du-an.js, theo mảng và theo vai ở cau-truc-mang.js, từng tệp ở cau-truc-tep.js */
 const CTM = '/tt/api/cau-truc', CT_XEM = [['', 'Theo dự án'], ['bang', 'Bảng phân tích'], ['loi', 'Lõi và dự án'], ['db', 'Cơ sở dữ liệu'], ['ke-hoach', 'Kế hoạch tổng thể'], ['5d', 'Không gian 5D'], ['vai', 'Nên tối ưu'], ['mang', 'Nối giữa các mảng'], ['so-do', 'Toàn hệ thống'], ['tep', 'Từng tệp']], CT_LOP = { man: 'ct_man', api: 'hai_chieu', trong: 'may', bang: 'ct_bang' };
 Object.assign(_i, { ct_man: 'M3 5h18v12H3zM8 21h8M12 17v4', ct_bang: 'M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3' });
 const CT_MUC = { canh: ['Nên sửa', 'chu-y'], xem: ['Nên xem', 'xanh'], biet: ['Cần biết', ''], tot: ['Ổn', 'tot'] };

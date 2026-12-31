@@ -1,5 +1,5 @@
 'use strict';
-/* Hai bước cuối của Phòng phát triển hệ thống (pl_bao_cao.py): Báo cáo là từng tài khoản, từng agent đã làm gì, vướng gì, xử lý ra sao; Kinh nghiệm là bài học rút ra và chỗ đang chặn để không lặp lại. Không có số nhập tay: đọc từ Sổ yêu cầu, GitHub và sổ kinh nghiệm */
+/* Hai bước cuối của Phòng Công nghệ (pl_bao_cao.py): Báo cáo là từng tài khoản, từng agent đã làm gì, vướng gì, xử lý ra sao; Kinh nghiệm là bài học rút ra và chỗ đang chặn để không lặp lại. Không có số nhập tay: đọc từ Sổ yêu cầu, GitHub và sổ kinh nghiệm */
 const PLB = '/tt/api/phong-lap-trinh', PLB_KY = [['1', '1 ngày'], ['7', '7 ngày'], ['30', '30 ngày'], ['0', 'Từ đầu']], PLB_CHI = [['', 'Tất cả'], ['mo', 'Đang mở'], ['vuong', 'Có vướng'], ['bai', 'Có rút kinh nghiệm']];
 const PLB_CHAN = { chua: ['canh', 'do', 'xau'], quy_tac: ['viec', 'cam', 'chu-y'], kiem: ['khoa', 'la', 'tot'] };
 const plbMau = tk => ['qt', 'lc', 'th'].includes(tk) ? tk : 'khac', plbCo = s => !!s && !['không có', 'khong co', 'chưa có'].includes(s.trim().replace(/\.$/, '').toLowerCase());

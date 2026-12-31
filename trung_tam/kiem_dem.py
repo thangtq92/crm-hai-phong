@@ -130,7 +130,7 @@ def bao_sang(nay):
     thieu = sum((m, 2) not in da for m in ds)
     if n or thieu:
         tieu = f'{n} vấn đề của dự án chờ bạn duyệt' if n else f'Đêm qua còn {thieu} dự án chưa soi xong'
-        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), tieu, 'Trưởng dự án đã soát. Bạn duyệt thì mới thành việc.' if n else 'Đêm nay soi tiếp.', 'phong-lap-trinh?the=kiem-dem', 'Mở để duyệt' if n else 'Mở xem', 'Phòng phát triển hệ thống', khoa=f'kd:{ngay}')
+        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), tieu, 'Trưởng dự án đã soát. Bạn duyệt thì mới thành việc.' if n else 'Đêm nay soi tiếp.', 'phong-lap-trinh?the=kiem-dem', 'Mở để duyệt' if n else 'Mở xem', 'Phòng Công nghệ', khoa=f'kd:{ngay}')
 
 
 def _nhip(nay):

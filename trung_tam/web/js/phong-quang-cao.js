@@ -1,0 +1,20 @@
+'use strict';
+/* Phần riêng của Phòng Quảng cáo (phong_quang_cao.py): quảng cáo từng dự án bán hàng và luật rút từ Msmile. phong-marketing.js gọi pqcVe(d).
+   Chỉ đọc. Chưa có số thì ghi rõ vì sao, không thay bằng 0 */
+const pqcVe = d => {
+  const thap = v => v == null ? 'Chưa có' : fmt.so(Math.round(v * 100) / 100), mat = m => html`<img class="pqc-mat" src="/tt/img/dt-${m}.svg" alt="" width="36" height="36" loading="lazy">`, ten = m => d.vai.find(v => v.ma === m)?.ngan || '';
+  const lech = (a, b) => { const p = a != null && b ? Math.round((a / b - 1) * 100) : null; return p == null ? '' : html`<small class="mo">${p ? `${p > 0 ? 'Tăng' : 'Giảm'} ${fmt.so(Math.abs(p))}% so với 7 ngày trước` : 'Bằng 7 ngày trước'}</small>`; };
+  const o = (nhan, so, phu = '') => html`<div><dt>${nhan}</dt><dd><b class="so">${so}</b>${phu}</dd></div>`;
+  const lai = a => a.roas == null || !a.hoa_von ? '' : a.roas < a.hoa_von ? html`<em class="pqc-nhan do">Dưới hòa vốn</em>` : html`<em class="pqc-nhan la">Trên hòa vốn</em>`;
+  const viec = q => { const v = q.viec, n = v.nhom; return html`<div class="pqc-viec"><p><b>${fmt.so(v.chay)} camp đang chạy</b><small class="mo">Số đủ tới ${fmt.ngay(v.ngay_du)}${v.cu ? ', đã cũ' : ''}</small></p>
+    <ul>${[['do', n.cat, 'Tắt, giảm'], ['la', n.tang, 'Tăng'], ['vang', n.canh, 'Để ý'], ['', n.giu + n.cho, 'Giữ, chờ số'], ['', v.da_lam, 'Đã làm']].map(([m, s, t]) => html`<li class="${s ? m : ''}"><b class="so">${fmt.so(s)}</b><span>${t}</span></li>`)}</ul>
+    <a class="nut" href="${q.dich_viec}">${icon('dich')}<span>Xem từng camp</span></a></div>`; };
+  const the = q => { const a = q.nay, t = q.truoc; return html`<article class="khoi pqc-da"><div class="khoi-dau"><h3>${q.ten}</h3>${lai(a)}</div>
+    <dl class="pqc-so">${o('Tiền quảng cáo', fmt.tien(a.chi), lech(a.chi, t?.chi))}${o('Bán từ quảng cáo', fmt.tien(a.dt), lech(a.dt, t?.dt))}${o('Đơn', fmt.so(a.don), a.don ? html`<small class="mo">${fmt.tien(Math.round(a.chi / a.don))} một đơn</small>` : '')}${o('ROAS', thap(a.roas), html`<small class="mo">${a.hoa_von ? `Hòa vốn ${thap(a.hoa_von)}` : 'Chưa biết mức hòa vốn'}</small>`)}</dl>
+    ${q.viec ? viec(q) : html`<p class="mo">Dự án này chưa có luật tăng, tắt từng camp.</p>`}<p class="pqc-chan"><small class="mo">${q.nguon}</small><a href="${q.dich}">Mở số chi tiết</a></p></article>`; };
+  const co = d.qc.filter(q => q.nay), chua = d.qc.filter(q => !q.nay);
+  return html`<section class="pqc"><div class="khoi-dau"><h2>Quảng cáo từng dự án</h2><small class="mo">${co[0] ? `${fmt.ngay(co[0].tu)} đến ${fmt.ngay(co[0].den)}` : '7 ngày đủ gần nhất'}</small></div>
+    ${co.length ? html`<div class="pqc-luoi">${co.map(the)}</div>` : html`<p class="mo">Chưa dự án nào có số quảng cáo trong 7 ngày qua.</p>`}
+    ${chua.length ? html`<p class="mo">Chưa có số: ${chua.map(q => `${q.ten} (${(q.loi || 'chưa nhập chi quảng cáo').toLowerCase()})`).join(', ')}.</p>` : ''}</section>
+    <section class="khoi"><div class="khoi-dau"><h2>Luật rút từ Msmile</h2><small class="mo">Cả đội theo, mỗi luật có người giữ</small></div><ol class="pqc-luat">${d.bai_hoc.map(b => html`<li>${mat(b.vai)}<div><b>${b.luat}</b><span>${b.vi_sao}</span><small>${ten(b.vai)} giữ</small></div></li>`)}</ol></section>`;
+};

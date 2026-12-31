@@ -55,7 +55,7 @@ Bấm [[Bối cảnh]] trong hình để chọn một trong bốn cảnh: phòng
 
 ### Phòng AI trong hình
 
-Trạm gần bạn nhất là [[Phòng AI]], chỉ sáng với người giao việc cho Claude. Nó gom Sổ yêu cầu, Phòng Claude và Golive về một chỗ, số lấy từ chính ba màn đó.
+Trạm gần bạn nhất là **Phòng AI**, chỉ sáng với người giao việc cho Claude. Nó gom Sổ yêu cầu, Phòng Claude và Golive về một chỗ, số lấy từ chính ba màn đó.
 
 - Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính.
 - Hai cột đèn hai bên: mỗi hàng là một luồng Claude. Đang chạy thì nháy, hỏng thì đỏ, xong thì xanh lá. Claude chưa báo gì về thì đèn tắt.
@@ -80,7 +80,7 @@ CRM không tự sửa mã. Mọi phương án chỉ chạy khi có người bấ
 
 ## Mã phần mềm nối với nhau ra sao
 
-Vào Phòng phát triển hệ thống, bước [[Kế hoạch]], mở thẻ [[Cấu trúc mã]], chỉ Chủ hệ thống thấy. Trước đây phần này nằm trong Sức khỏe hệ thống, đường dẫn cũ vẫn mở đúng. Dùng khi muốn biết sửa một chỗ thì đụng tới đâu, và nên dọn chỗ nào trước.
+Vào Phòng Công nghệ, bước [[Kế hoạch]], mở thẻ [[Cấu trúc mã]], chỉ Chủ hệ thống thấy. Trước đây phần này nằm trong Sức khỏe hệ thống, đường dẫn cũ vẫn mở đúng. Dùng khi muốn biết sửa một chỗ thì đụng tới đâu, và nên dọn chỗ nào trước.
 
 - [[Theo dự án]]: chọn dự án, mỗi chức năng một dòng: đi qua mấy tệp màn, mấy đường API, mấy phần nghiệp vụ, mấy bảng dữ liệu, bao nhiêu người mở, nhanh chậm, có lỗi không. Bấm một dòng để xem đường đi. Bấm một ô trong hình để chỉ sáng những gì nối với nó: dây xanh là đọc, dây cam là ghi.
 - [[Bảng phân tích]]: mã và dữ liệu trên cùng một trang. Chọn phạm vi là tất cả, lõi, Trung tâm hay một dự án, rồi chia theo nơi, mảng việc hoặc loại. Khối [[Nên xem]] gom chỗ nghi thừa, luôn kiểm lại trước khi xóa.
@@ -387,9 +387,9 @@ Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật C
 
 Thấy câu "Claude chưa báo về từ" là số của Claude đã cũ quá 10 phút. Yêu cầu và bản đang chạy vẫn là số thật.
 
-## Phòng phát triển hệ thống: sáu bước
+## Phòng Công nghệ: sáu bước
 
-Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Đây là Phòng Lập Trình trước đây, xếp lại theo thứ tự làm việc. Dải sáu bước luôn nằm ở đầu màn, bước đang xem tô đậm:
+Ai giao việc cho Claude thì có màn này trong nhóm **Phòng AI**. Đây là Phòng phát triển hệ thống trước đây, xếp lại theo thứ tự làm việc. Dải sáu bước luôn nằm ở đầu màn, bước đang xem tô đậm:
 
 | Bước | Bạn làm gì ở đây | Các thẻ |
 |---|---|---|

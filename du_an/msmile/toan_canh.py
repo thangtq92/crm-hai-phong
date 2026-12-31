@@ -4,7 +4,7 @@ from crm.toan_canh import khach_cu
 
 from . import ads_that, nguon_so
 from . import api_phan_tich as pt
-from .api_camp import _nguoi
+from .api_camp import _nguoi, dem_viec  # noqa: F401  dem_viec: luat.py gọi
 from .api_ads import _nap_luc
 
 

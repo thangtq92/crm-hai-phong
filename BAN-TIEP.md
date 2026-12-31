@@ -1,8 +1,12 @@
-# 9.8: Đội agent thành 13 nhân sự AI: báo cáo ngày, tuần, tháng, quý, năm, duyệt chéo, tự nhắn trong nhóm; kèm 9.7 Marketing và Media, 9.6 POS Cake chặn sai tiền, 9.5 đếm số, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
+# 9.9: Phòng Quảng cáo với 13 agent, menu Phòng AI gom một chỗ; kèm 9.8 đội 13 nhân sự AI có báo cáo và duyệt chéo, 9.7 Marketing và Media, 9.6 POS Cake chặn sai tiền, 9.5 đếm số, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.4: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong. Riêng 9.6: CRM có thể báo Đã xác nhận sang POS Cake thật. Mặc định tắt, chỉ chạy khi người có quyền bật ở màn Đồng bộ POS
 
 **Cập nhật**
+- Phòng Quảng cáo mới, 13 agent học từ cách chạy quảng cáo của Msmile. Xem từng dự án chi bao nhiêu, trên hay dưới hòa vốn, bao nhiêu camp nên tắt, nên tăng. Phòng chỉ xem, bật tắt vẫn do người bấm. [màn: phong-quang-cao; dự án: trung-tam]
+- Mười luật rút từ Msmile hiện ngay trong phòng, mỗi luật có một agent giữ. [màn: phong-quang-cao; dự án: trung-tam]
+- Menu Quản trị có nhóm Phòng AI: Công nghệ, Marketing, Media, Quảng cáo. Phòng Media nay có màn riêng, link cũ vẫn mở được. [màn: phong-marketing; dự án: trung-tam]
+- Phòng phát triển hệ thống đổi tên thành Phòng Công nghệ. [màn: phong-lap-trinh; dự án: trung-tam]
 - Báo cáo đội AI: 13 nhân sự AI có báo cáo ngày, tuần, tháng, quý, năm. Xem ai xong gì, đang chờ ai duyệt, vướng ở đâu, việc sắp tới. [màn: phong-lap-trinh; dự án: trung-tam]
 - Nhân sự AI duyệt chéo việc của nhau, không ai tự duyệt việc mình. Hai cổng duyệt yêu cầu và duyệt lên bản vẫn chỉ của Chủ hệ thống. [màn: phong-lap-trinh; dự án: trung-tam]
 - Đội AI tự vào nhóm chat HPG - Phòng Công Nghệ, nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Tin này không rung điện thoại. Đổi hoặc tắt ở Báo cáo đội AI.
@@ -57,7 +61,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 **Đã sửa lỗi**
 - POS Cake vừa đổi món, số lượng, giá, phí giao hoặc giảm giá đúng lúc CRM sửa ghi chú, địa chỉ hay đi đơn: CRM dừng, không tạo vận đơn, báo người so lại. Trước đây tiền thu hộ bị kéo về số cũ, món vừa thêm có thể mất. [màn: don; dự án: tat-ca]
 - Lịch sử Golive cộng lặp: lỗi chưa sửa nay chỉ đếm danh sách của bản đang chạy, cập nhật và lỗi đã sửa đếm một lần ở bản đầu tiên có nó. [màn: suc-khoe; dự án: trung-tam]
-- Phần Đã làm ở Phòng phát triển hệ thống không còn đếm một việc nhiều lần khi bản sau chép lại ghi chú của bản trước. [màn: phong-lap-trinh; dự án: trung-tam]
+- Phần Đã làm ở Phòng Công nghệ không còn đếm một việc nhiều lần khi bản sau chép lại ghi chú của bản trước. [màn: phong-lap-trinh; dự án: trung-tam]
 - Cấu trúc mã tính cả lần báo chậm vào số lỗi chưa sửa, nên lệch với Sức khỏe hệ thống. Nay ghi riêng.
 - Đơn hàng trên điện thoại: nhãn nhà mạng và số điện thoại không còn đè lên Thu COD, tên người dài không làm tràn nhãn lọc. [màn: don; dự án: tat-ca]
 - Duyệt hạng mục dịch vụ khi dữ liệu gửi lên sai kiểu thì báo câu dễ hiểu, không báo lỗi máy chủ.

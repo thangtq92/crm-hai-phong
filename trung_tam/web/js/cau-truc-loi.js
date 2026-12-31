@@ -28,7 +28,7 @@ const ctLoi = async (noi, d0, q, di) => {
   const S = c5San(noi, { lam: chon => ctlCanh(d, chon), nhan: canh => canh.nhan, tin: (o, chon) => {
     const c = chon?.nut, r = d.du_an.find(x => 'da:' + x.ma === c);
     if (c === 'loi') return ve(o, khu(d.loi, 'Lõi dùng chung, thư mục loi', 'Mọi dự án chạy trên phần này.'));
-    if (c === 'tt') return ve(o, khu(d.tt, 'Trung tâm quản trị, thư mục trung_tam', 'Dùng chung cho cả công ty: nhân sự, tài khoản, chat, Phòng phát triển hệ thống.'));
+    if (c === 'tt') return ve(o, khu(d.tt, 'Trung tâm quản trị, thư mục trung_tam', 'Dùng chung cho cả công ty: nhân sự, tài khoản, chat, Phòng Công nghệ.'));
     if (r) return ve(o, html`<p><b>${r.ten}, thư mục du_an/${r.ma}</b><br>Dùng ${fmt.so(r.chung)} chức năng của lõi. ${r.tep ? `Mã riêng ${fmt.so(r.tep)} tệp, ${fmt.so(r.dong)} dòng, nối vào lõi ${fmt.so(r.noi)} chỗ. ` : ''}Viết riêng: ${ctlRieng(r)}.</p><button type="button" class="nut be" data-ctl-mo="${r.ma}">Xem từng chức năng</button>`);
     ve(o, html`<p class="mo">Bấm vào lõi, Trung tâm hoặc một dự án để xem nó gồm gì.</p>`); } });
   on(noi, 'click', '[data-ctl]', b => { S?.chon({ nut: b.dataset.ctl }); $('.c5-khung', noi).scrollIntoView({ block: 'nearest', behavior: im ? 'auto' : 'smooth' }); });

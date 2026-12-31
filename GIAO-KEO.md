@@ -85,6 +85,7 @@ Trung tâm mở `python -X utf8 loi/server.py` với biến: `CRM_DU_AN` (thư m
 - Theo ngày tạo, **trừ đơn hủy và hoàn**: `don_moi` chỉ đếm đơn `loai='Bán'`; `doanh_so` cộng cả tiền thu thêm của đơn đổi, gồm phí giao (đúng cách màn Báo cáo tính `doanh_thu`). `don_hoan` (chỉ loại Bán), `tien_hoan`: theo ngày đóng đơn. `khach_moi` không tính khách `trong_kho` nạp cũ.
 - Khóa nào dự án không có thì bỏ hẳn khóa, Trung tâm hiện "chưa có", không hiện 0.
 - Tổng quan 360, GET `/noi-bo/toan-canh?tu=&den=&ttu=&tden=` (kỳ trước bỏ trống thì lấy khoảng liền trước, mỗi kỳ tối đa 370 ngày): `{nay, truoc, nguoi, chua_gan, khach, ton, ads_nguon, pos}`, xem `loi/crm/toan_canh.py`. Không danh tính khách; `nguoi` có tên nhân viên.
+- Phòng Quảng cáo, GET `/noi-bo/quang-cao`: `{tu, den, nay, truoc, nguon, viec}`. 7 ngày đủ gần nhất và 7 ngày trước đó, `nay`, `truoc` bằng ô `ads` của Tổng quan 360 hoặc null. `viec` từ `Luat.ads_viec`: `{chay, da_lam, nhom:{cat, tang, canh, giu, cho}, hoan_cao, cho_duyet, ngay_du, cu}` hoặc null. Không tên camp, không tên người.
 - Trong đó: tiền và số đơn lấy từ `so_ngay`; tổng `nguoi` cộng `chua_gan` bằng tổng của kỳ; **chưa có nguồn thì `null`, không trả 0**. Tỷ lệ quay lại = `don_cu / don_dem`, không chia cho `don`.
 - Dự án thay được hai bước trong `crm/luat.py`: `ban_theo_nguoi(db, tu, den)` (cộng lại phải bằng `so_ngay`) và `quang_cao(db, tu, den)` (quảng cáo, hoa hồng).
 

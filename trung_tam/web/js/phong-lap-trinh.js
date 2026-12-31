@@ -1,5 +1,5 @@
 'use strict';
-/* Phòng phát triển hệ thống, mở ra là bước Giao việc (Điều phối). Thẻ Đội agent 5D: đội 12 agent và Trưởng dự án làm việc theo năm bước, hai cổng duyệt. Số từ GET /tt/api/phong-lap-trinh (phong_lap_trinh.py).
+/* Phòng Công nghệ, mở ra là bước Giao việc (Điều phối). Thẻ Đội agent 5D: đội 12 agent và Trưởng dự án làm việc theo năm bước, hai cổng duyệt. Số từ GET /tt/api/phong-lap-trinh (phong_lap_trinh.py).
    Tệp nhỏ này nằm trong trang; phần 3D (vp-*.js của Văn phòng và pl-*.js) chỉ tải khi mở màn. Máy không vẽ được 3D thì bảng việc bên dưới vẫn đủ. */
 (() => {
   const URL_ = '/tt/api/phong-lap-trinh', NHIP = 20000, HONG = 'Chưa tải được phòng 3D. Kiểm tra mạng rồi thử lại', DA = window._vpTep ||= {};
@@ -21,7 +21,7 @@
   const o7 = (ten, v) => html`<div><dt>${ten}</dt><dd class="so">${v == null ? 'Chưa có' : fmt.so(v)}</dd></div>`;
 
   App.page('phong-lap-trinh', {
-    ten: 'Phòng phát triển hệ thống', icon: 'may',
+    ten: 'Phòng Công nghệ', icon: 'may',
     async render(el, q) {
       if (q.the === 'dau-vao') return css('phong-lap-trinh').then(() => veDauVao(el, q));
       if (q.the === 'bao-cao' || q.the === 'kinh-nghiem') return Promise.all([css('phong-lap-trinh').then(() => css('pl-bao-cao')), taiJs('/tt/js/pl-bao-cao.js')]).then(() => (q.the === 'bao-cao' ? veBaoCao : veKinhNghiem)(el, q));

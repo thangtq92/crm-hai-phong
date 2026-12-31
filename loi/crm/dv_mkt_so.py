@@ -10,8 +10,8 @@ CHO_LAU = 1  # bài chờ duyệt quá từng này ngày thì báo
 def vai(db):
     """{mã skill: {ten, ban, bat, dang, cho, hong, dat7, cuoi}}. dang gồm cả lượt chờ người dán kết quả; hong tính 7 ngày gần nhất."""
     tu = cong_ngay(hom_nay(), -6)
-    return {r.pop('ma'): r for r in rows(db.execute("""SELECT s.ma,s.ten,s.ban,s.bat,COALESCE(SUM(l.tt IN('cho_ai','dang')),0) dang,COALESCE(SUM(l.tt='cho_duyet'),0) cho,COALESCE(SUM(l.tt='hong' AND l.updated>=?),0) hong,
-        COALESCE(SUM(l.tt='dat' AND l.xong>=?),0) dat7,COALESCE(MAX(l.updated),'') cuoi FROM dv_tc_skill s LEFT JOIN dv_tc_luot l ON l.skill_id=s.id WHERE s.ma>=? AND s.ma<? OR s.ma>=? AND s.ma<? GROUP BY s.id ORDER BY s.ma""", (tu, tu, *(x for t in TIEN for x in (t, t[:-1] + '.')))))}
+    return {r.pop('ma'): r for r in rows(db.execute(f"""SELECT s.ma,s.ten,s.ban,s.bat,COALESCE(SUM(l.tt IN('cho_ai','dang')),0) dang,COALESCE(SUM(l.tt='cho_duyet'),0) cho,COALESCE(SUM(l.tt='hong' AND l.updated>=?),0) hong,
+        COALESCE(SUM(l.tt='dat' AND l.xong>=?),0) dat7,COALESCE(MAX(l.updated),'') cuoi FROM dv_tc_skill s LEFT JOIN dv_tc_luot l ON l.skill_id=s.id WHERE {' OR '.join(['s.ma>=? AND s.ma<?'] * len(TIEN))} GROUP BY s.id ORDER BY s.ma""", (tu, tu, *(x for t in TIEN for x in (t, t[:-1] + '.')))))}
 
 
 def video(db):

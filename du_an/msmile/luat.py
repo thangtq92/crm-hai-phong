@@ -120,8 +120,8 @@ class Luat(Chung):
         return dict(chi=g['chi'], dt=g['dt'], don=g['don'], camp=[]) if g else None
 
     def ads_viec(self, db):
-        from . import api_camp
-        return api_camp.dem_viec(db)
+        from . import toan_canh
+        return toan_canh.dem_viec(db)
 
     def quang_cao(self, db, tu, den):
         from . import toan_canh

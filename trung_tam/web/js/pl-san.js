@@ -1,5 +1,5 @@
 'use strict';
-/* Phòng phát triển hệ thống 5D, phần 4: sân khấu. Năm chiều: ba chiều không gian, thời gian (trục phát lại), dữ liệu (ba lớp Việc, Khối lượng, Chất lượng).
+/* Phòng Công nghệ 5D, phần 4: sân khấu. Năm chiều: ba chiều không gian, thời gian (trục phát lại), dữ liệu (ba lớp Việc, Khối lượng, Chất lượng).
    Hai cách xem: "Đang chạy" theo số Claude báo và cổng duyệt thật; "Mô phỏng" theo kịch bản mẫu ở pl-kich-ban.js. */
 (() => {
   const VP = window.VP, PL = window.PL, yen = matchMedia('(prefers-reduced-motion: reduce)').matches, NHANH = 1.35, P2 = Math.PI * 2;
@@ -97,7 +97,7 @@
     trucVe(); nutPhat(); moc(); chayTruc();
     const nhan = p => { const v = vaiCua(p.id), t = trangThai(v); return { ten: v.ngan, viec: p.duong ? `Đang sang ${PL.PHONG.find(q => q.id === p.o).ten}` : chuLop(v, t), mat: huy(v), tt: t.tt, khoa: S.mo + lop }; };
     const re = (id, h) => { h.classList.add('nho'); h.classList.remove('hep'); ve(h, than(vaiCua(id), 1)); return true; };
-    const nha = { canh: PL.canh ||= PL.dungCanh(), PHONG: PL.PHONG, ten: 'Phòng phát triển hệ thống nhìn từ trên cao', anh: { san: PL.ANH.san, dinh: PL.ANH.dinh, man: PL.anhMan(PL.ANH, bayGio()) } };
+    const nha = { canh: PL.canh ||= PL.dungCanh(), PHONG: PL.PHONG, ten: 'Phòng Công nghệ nhìn từ trên cao', anh: { san: PL.ANH.san, dinh: PL.ANH.dinh, man: PL.anhMan(PL.ANH, bayGio()) } };
     const mo3d = VP.San(goc, { chon: id => mo(id), phong: id => mo(id), nhan, the: re, sauVe: t => { if (SAN && !chet) veDuong(t); }, hong: () => { chet = true; goc.remove(); } }, c => { o('cho').textContent = c; }, nha).then(s => {
       SAN = s; $('canvas', goc).after(nen); const b0 = s.luat.buoc.bind(s.luat); s.luat.buoc = dt => b0(dt * NHANH * toc); capNhat(); requestAnimationFrame(() => goc.classList.add('xong')); if (S.mo) doiCach(true, !yen); requestAnimationFrame(vong);
     });

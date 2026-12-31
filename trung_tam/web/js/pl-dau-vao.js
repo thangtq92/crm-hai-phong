@@ -1,5 +1,5 @@
 'use strict';
-/* Đầu vào của Phòng phát triển hệ thống: việc chưa xong từ Sổ yêu cầu, Lộ trình, Cấu trúc mã, kèm đội máy đề xuất (pl_dau_vao.py). Tự đổi theo máy chủ bằng pl-nhip.js */
+/* Đầu vào của Phòng Công nghệ: việc chưa xong từ Sổ yêu cầu, Lộ trình, Cấu trúc mã, kèm đội máy đề xuất (pl_dau_vao.py). Tự đổi theo máy chủ bằng pl-nhip.js */
 const PLD = '/tt/api/phong-lap-trinh/dau-vao', PLD_NHOM = '/tt/api/phong-lap-trinh/nhom', PLD_XONG = '#so-yeu-cau?ky=7&tt=xong&kieu=yeu_cau';
 const PLD_ICON = { duyet: 'dong_ho', san: 'viec', chep: 'chep', dang: 'sua', vuong: 'canh', len: 'len', sau: 'kho', ma: 'may' };
 const PLD_TT = { san: 'tot', duyet: 'chu-y', chep: 'chu-y', dang: 'dang', vuong: 'xau', len: 'moi' };

@@ -1,0 +1,51 @@
+[
+ {
+  "phien": "Cloud 31/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2026-12-31T22:49",
+  "ma": "viec/th-phong-quang-cao",
+  "id": "th-3112-phong-quang-cao",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "ban": "9.9",
+  "hoi": "Thêm Phòng Quảng cáo riêng với các agent chuyên sâu, học từ quảng cáo dự án Msmile. Gom menu các Phòng AI lại. Đổi tên Phòng phát triển hệ thống thành Phòng Công nghệ.",
+  "ket_qua": "Có Phòng Quảng cáo 13 agent, số quảng cáo thật từng dự án, mười luật từ Msmile. Menu có nhóm Phòng AI. Phòng Công nghệ đã đổi tên. Chỉ đọc, không đổi tiền, giá, camp.",
+  "loai_vd": "loi",
+  "van_de": "Câu đếm vai của đội chỉ viết cho hai đội nên thêm đội thứ ba thì hỏng.",
+  "giai_phap": "Câu đếm tự dài theo số đội, bài kiểm nay có cả ba đội.",
+  "bai_hoc": "Luật chép từ dự án sang chỗ khác phải có bài kiểm so lại với mã gốc, nếu không hai bên sẽ lệch.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:49"
+   },
+   {
+    "ten": "Số quảng cáo và đội agent",
+    "luc": "2026-12-31T22:49",
+    "ai": "lap-trinh-may",
+    "kq": "Khớp màn Tăng, tắt, lên camp của Msmile"
+   },
+   {
+    "ten": "Màn hình, menu, hướng dẫn",
+    "luc": "2026-12-31T22:49",
+    "ai": "lap-trinh-man",
+    "kq": "Đã xem máy tính và điện thoại"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "",
+    "ai": "dua-len"
+   }
+  ],
+  "tk": "th",
+  "phat_sinh": "Nạp đội vào dự án vẫn phải làm tay một lần bằng Nhập gói."
+ }
+]
