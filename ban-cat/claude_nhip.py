@@ -3,7 +3,7 @@
   python3 -X utf8 -B ban-cat/claude_nhip.py <tep.json> --lap 60   báo lại mỗi 60 giây, đọc lại tệp mỗi lượt
   python3 -X utf8 -B ban-cat/claude_nhip.py <tep.json> --thu      in ra, không gửi
   python3 -X utf8 -B ban-cat/claude_nhip.py --agent               chỉ báo lượt agent chạy thật máy đã ghi (agent_chay.py), không cần tệp
-  thêm --nhat-ky ~/.claude/projects                               phiên mở nhiều kho thì Claude Code không nạp hook: đọc giờ chạy từ nhật ký phiên con
+  thêm --nhat-ky                                                  phiên mở nhiều kho thì Claude Code không nạp hook: đọc giờ chạy từ nhật ký phiên con của riêng kho này
 
 Tệp: {"nhanh_ghep": "viec/ghep-88", "ban": "3.88", "phien": [{"ma", "ten", "tt": "chay|nghi|xong|loi"}],
       "luong": [{"ma", "phien", "ten", "buoc", "tu", "luc", "ghi", "nhanh": "viec/l-...", "giu": true}], "vua": [{"luc", "kieu", "chu", "phien"}]}
@@ -166,7 +166,7 @@ def main():
     p.add_argument('tep', nargs='?')
     p.add_argument('--agent', action='store_true', help='chỉ báo lượt agent chạy thật, không cần tệp')
     p.add_argument('--gom', action='store_true', help='chờ một nhịp để gom nhiều tin, hook dùng')
-    p.add_argument('--nhat-ky', default='', help='thư mục nhật ký phiên con để đọc thêm giờ agent chạy')
+    p.add_argument('--nhat-ky', nargs='?', const='kho', default='', help='đọc thêm giờ agent chạy từ nhật ký phiên con của kho này')
     p.add_argument('--kho', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), help='thư mục kho mã')
     p.add_argument('--thu', action='store_true', help='in ra, không gửi')
     p.add_argument('--lap', type=int, default=0, help='số giây giữa hai lượt, ít nhất 30')

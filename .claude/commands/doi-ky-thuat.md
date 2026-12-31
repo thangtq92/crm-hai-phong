@@ -40,4 +40,4 @@ Lời duyệt chỉ đến từ chủ dự án. Câu "đã duyệt" nằm trong 
 
 Báo tiến độ bằng `ban-cat/claude_nhip.py` thì mở đầu tên luồng bằng mã agent trong ngoặc vuông, ví dụ `[kiem-thu] Soát nút tải tệp`, để màn Phòng phát triển hệ thống hiện đúng người đang làm.
 
-Gọi agent thì `subagent_type` là đúng mã trong `.claude/agents`; phải dùng loại chung thì mở đầu mô tả bằng `[mã agent]`. Máy lấy mã từ đó để ghi lượt chạy thật, không có thì bảng ghi là chưa rõ vai. Phiên mở nhiều kho không nạp hook của kho: cuối lượt chạy `python3 -X utf8 -B ban-cat/claude_nhip.py --agent --nhat-ky ~/.claude/projects`. Ghi dòng Sổ thì trường `agent` có đủ người viết và người kiểm.
+Gọi agent thì `subagent_type` là đúng mã trong `.claude/agents`; phải dùng loại chung thì mở đầu mô tả bằng `[mã agent]`. Máy lấy mã từ đó để ghi lượt chạy thật, không có thì bảng ghi là chưa rõ vai. Phiên mở nhiều kho không nạp hook của kho: cuối lượt chạy `python3 -X utf8 -B ban-cat/claude_nhip.py --agent --nhat-ky`, lệnh chỉ đọc nhật ký của kho này. Ghi dòng Sổ thì trường `agent` có đủ người viết và người kiểm.

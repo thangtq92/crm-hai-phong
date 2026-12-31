@@ -433,7 +433,7 @@ Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở ph�
 
 Bấm một agent để xem người đó nhận gì, trả gì, thế nào là xong và không được làm gì. Bấm tên phòng hoặc một dòng bên trái để tới đúng bước đó.
 
-Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười ba gương mặt, người có vòng quay quanh mặt là đang làm, vòng đỏ là việc đang hỏng. Dưới mỗi gương mặt là cấp bậc, thanh điểm tới cấp sau, huy hiệu đã đạt và một câu nói việc của người đó.
+Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười ba gương mặt, người có vòng quay quanh mặt là chắc chắn đang làm, vòng đỏ là việc đang hỏng. Dưới mỗi gương mặt là cấp bậc, thanh điểm tới cấp sau, huy hiệu đã đạt và một câu nói việc của người đó.
 
 Bấm một gương mặt để mở hồ sơ:
 
@@ -448,10 +448,11 @@ Khối [[Chia việc theo khối lượng]] cho biết lúc này mỗi vai cần
 
 Bảng [[Việc của từng agent]] ở cuối màn chỉ ghi điều có bằng chứng:
 
-- Dòng đầu cho biết 7 ngày qua xong bao nhiêu việc, mấy việc có ghi agent nào làm, mấy việc Sổ không ghi ai. Số không ghi càng lớn thì càng nhiều việc chưa biết agent nào đã làm.
-- [[Chưa giao cho ai]]: việc đội báo là đang chờ mà không ghi agent nào nhận. Bấm vào để xem từng việc, thuộc phiên nào, chờ từ lúc nào. "Phiên đã im" là phiên đó lâu không báo, việc có thể đã xong mà chưa ghi lại.
-- [[Đang giữ]]: đang làm, hỏng, chờ, hoặc mất tin khi phiên im giữa chừng. Chữ "suy ra" là máy đoán người làm theo tên việc.
+- Dòng đầu cho biết 7 ngày qua xong bao nhiêu việc viết mã (tính năng, sửa lỗi), không tính câu hỏi và việc đưa bản lên. Trong đó mấy việc có ghi agent nào làm, mấy việc Sổ không ghi ai. Số không ghi càng lớn thì càng nhiều việc chưa biết agent nào đã làm.
+- [[Chưa giao cho ai]]: việc đội báo là đang chờ mà không ghi agent nào nhận. Bấm vào để xem từng việc, thuộc phiên nào, chờ từ lúc nào. Trên điện thoại hiện 5 việc trước, bấm [[Xem thêm]] để mở hết; còn việc cũ hơn thì có đường sang [[Phòng Claude]]. "Phiên đã im" là phiên đó quá 10 phút không báo, việc có thể đã xong mà chưa ghi lại.
+- [[Đang giữ]]: "đang làm" chỉ ghi khi phiên còn báo và nói rõ agent nào làm. "Máy đoán" là tin báo không ghi ai làm, máy đoán theo tên việc nên có thể sai. "Chưa có tin xong" là máy ghi lượt chạy đã bắt đầu mà chưa thấy kết thúc. "Mất tin" là phiên im giữa chừng.
 - [[7 ngày qua làm thật]]: số việc xong ghi trong Sổ và số lượt chạy máy tự ghi, kèm lần gần nhất và nguồn. "Chưa có ghi nhận" là chưa có bằng chứng nào agent đó đã làm.
+- [[Đang cần]]: số người cần cho việc đang giữ và việc sắp giao. Trưởng dự án luôn có mặt, hai Phó chỉ vào khi giao việc, nên lúc chưa giữ việc nào thì không ghi số người.
 
 Máy tự ghi được lượt chạy khi phiên Claude mở riêng kho mã này. Muốn tin tự về CRM thì môi trường của Claude phải có Khóa báo tiến độ, tạo ở màn [[Phòng Claude]].
 

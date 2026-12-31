@@ -2,7 +2,7 @@
 
 Không có nguồn số riêng: việc đang chạy lấy từ phần Claude báo (phong_claude.py), cổng duyệt lấy từ Duyệt việc và bản đang chờ lên.
 Tên luồng bắt đầu bằng [mã agent], ví dụ "[kiem-thu] Soát bảng lương", thì tính đúng agent đó; vai có nhiều người thì thêm số, ví dụ "[lap-trinh-may 2]". Không có thì suy từ bước và chữ trong tên, trả suy=True để màn nói rõ.
-Việc đang chờ mà không ghi ai thì là việc chưa giao cho ai, không dồn cho Trưởng dự án. Phiên đã im thì việc của nó là mất tin, không phải đang làm hay đang chờ.
+Việc đang chờ mà không ghi ai thì là việc chưa giao cho ai, không dồn cho Trưởng dự án. Phiên quá lâu không gửi tin là đã im, việc dở của nó là mất tin; phiên vừa báo là đang nghỉ thì việc dở của nó là đang chờ.
 Agent chạy thật do máy tự ghi (pl_bang_chung.py), không trông vào người viết nhớ gắn thẻ."""
 import collections
 import datetime as dt
@@ -38,25 +38,39 @@ def _phut(luc):
     return max(0, int((dt.datetime.now() - dt.datetime.fromisoformat(luc)).total_seconds() // 60))
 
 
-def ghi_im(luong, phien, cu):
-    """Thêm im cho từng luồng: phiên của nó quá lâu không báo, nên không biết còn làm hay không."""
-    song = set() if cu else {p['ma'] for p in phien if p['tt'] == 'chay'}
-    return [r | {'im': r['phien'] not in song} for r in luong]
+def con_bao(cu):
+    """{mã phiên: có đang chạy không} của các phiên còn gửi tin trong IM phút. Tính theo giờ nhận tin cuối, không theo tình trạng: phiên đang nghỉ vẫn là còn báo."""
+    im = (dt.datetime.now() - dt.timedelta(minutes=P.IM)).isoformat(timespec='seconds')
+    return {} if cu else {r['ma']: r['tt'] == 'chay' for r in rows(nen.db().execute('SELECT ma,tt FROM pc_phien WHERE nhan>=? LIMIT ?', (im, P.GIU_PHIEN)))}
+
+
+def ghi_im(luong, song):
+    """Thêm cho từng luồng: im là phiên của nó quá lâu không báo, nghi là phiên còn báo nhưng đang nghỉ."""
+    return [r | {'im': r['phien'] not in song, 'nghi': song.get(r['phien']) is False} for r in luong]
+
+
+def _dang(r):
+    """Luồng ở bước làm của phiên đang chạy."""
+    return r['buoc'] in P.LAM and not r['im'] and not r['nghi']
 
 
 def theo_vai(luong):
-    """{mã: {dang, cho, hong, xong, im, ds:[{ten, buoc, loai, tu, luc, ghi, phut, suy, may}]}}. im: phiên im giữa chừng, mất tin. suy: bao nhiêu việc chưa xong là suy ra người làm."""
-    kq = {m: {'dang': 0, 'cho': 0, 'hong': 0, 'xong': 0, 'im': 0, 'suy': 0, 'ds': []} for m in MA}
+    """{mã: {dang, doan, may, cho, hong, xong, im, suy, ds:[{ten, buoc, loai, tu, luc, ghi, phut, suy, may}]}}. im: phiên im giữa chừng, mất tin. suy: bao nhiêu việc chưa xong là suy ra người làm.
+    Trong dang: doan là đoán người làm, may là lượt máy ghi chưa có tin xong; phần còn lại mới là chắc đang làm."""
+    kq = {m: {'dang': 0, 'doan': 0, 'may': 0, 'cho': 0, 'hong': 0, 'xong': 0, 'im': 0, 'suy': 0, 'ds': []} for m in MA}
     for r in luong:
         ma, ten, suy = cua_ai(r)
         if not ma:
             continue
         o, b = kq[ma], r['buoc']
-        loai = 'xong' if b in P.XONG else 'hong' if b == 'loi' else 'cho' if b == 'cho' else 'im' if r['im'] else 'dang'
+        loai = 'xong' if b in P.XONG else 'hong' if b == 'loi' else 'cho' if b == 'cho' else 'im' if r['im'] else 'cho' if r['nghi'] else 'dang'
         o[loai] += 1
         o['suy'] += suy and loai != 'xong'
-        if loai != 'xong' and len(o['ds']) < TRAN:
+        o['may' if r.get('may') else 'doan'] += loai == 'dang' and (suy or r.get('may', False))
+        if loai != 'xong':
             o['ds'].append({'ten': ten, 'buoc': b, 'loai': loai, 'tu': r['tu'], 'luc': r['luc'], 'ghi': r['ghi'], 'phut': _phut(r['tu']), 'suy': suy, 'may': r.get('may', False)})
+    for o in kq.values():  # việc hỏng, việc chắc đang làm đứng trước để không bị cắt mất
+        o['ds'] = sorted(o['ds'], key=lambda r: (r['loai'] != 'hong', r['loai'] != 'dang' or r['suy'] or r['may']))[:TRAN]
     return kq
 
 
@@ -75,16 +89,16 @@ def bang_chung(luong):
         ma, _ten, suy = cua_ai(r)
         if not suy and r['buoc'] != 'cho':
             bao[ma] = max(bao.get(ma, ''), r['luc'])
-            the[ma] += r['buoc'] in P.LAM and not r['im']
+            the[ma] += _dang(r)
     that, tong_ = BC.tinh(map(S.da_len, S.doc()), may, bao)
-    return luong + [r | {'im': False} for r in BC.dang_chay(may, the)], that, tong_ | {'luot': sum(r['n'] for r in may.values()) + khong_ro, 'khong_ro': khong_ro}
+    return luong + [r | {'im': False, 'nghi': False} for r in BC.dang_chay(may, the)], that, tong_ | {'luot': sum(r['n'] for r in may.values()) + khong_ro, 'khong_ro': khong_ro}
 
 
 def _dang_co(luong):
     """{mã: số người của vai đó đang chạy}. Hai luồng cùng thẻ là một người, "[lap-trinh-may 2]" là người thứ hai."""
     co = collections.defaultdict(set)
     for r in luong:
-        if not r['im'] and r['buoc'] in P.LAM:
+        if _dang(r):
             t = THE.match(r['ten'])
             co[cua_ai(r)[0]].add(t.group(2) or '1' if t else '1')
     return {m: len(s) for m, s in co.items()}
@@ -122,7 +136,7 @@ def nghen(vai, yc, gl, vuong, cu):
     ds += [('vang', f"Bản {gl['cho']} đang chờ ở cổng 2", 'Bấm Duyệt đưa lên thì bản mới chạy thật', P.O_GOLIVE)] if gl['cho'] else []
     ds += [('vang', f"{yc['moi']} yêu cầu đang chờ ở cổng 1", 'Duyệt thì đội mới bắt đầu làm', P.O_DUYET)] if yc['moi'] else []
     if not cu:
-        ds += [('vang', f'{ten[m]} đang giữ {vai[m]["dang"]} việc cùng lúc', f'Thêm người hoặc giãn việc, mỗi người tối đa {DON} việc một lúc', '#phong-claude') for m in ten if vai[m]['dang'] > DON]
+        ds += [('vang', f'{ten[m]} đang giữ {vai[m]["dang"] - vai[m]["doan"]} việc cùng lúc', f'Thêm người hoặc giãn việc, mỗi người tối đa {DON} việc một lúc', '#phong-claude') for m in ten if vai[m]['dang'] - vai[m]['doan'] > DON]
         ds += [('vang', f"{ten[m]}: {r['ten']} chưa đổi bước hơn {LAU} phút", 'Hỏi lại xem kẹt gì, hoặc chia nhỏ việc', '#phong-claude') for m in ten for r in vai[m]['ds'] if r['loai'] == 'dang' and not r['may'] and _phut(r['luc']) > LAU]
     ds += [('', f'{yc["duyet"]} việc đã duyệt, chưa ai nhận', 'Bấm vào đây, chọn việc rồi bấm Giao cho đội', P.O_DUYET + '&ngan=hang')] if yc['duyet'] else []
     ds.sort(key=lambda r: ('do', 'vang', '').index(r[0]))
@@ -132,7 +146,7 @@ def nghen(vai, yc, gl, vuong, cu):
 def tong():
     bao_luc, ds_ban, yc = P._bao(nen.db()).get('bao_luc', ''), P.cac_ban(), P.yeu_cau()
     cu, (phien, luong, _t), (gl, vuong) = P.da_cu(bao_luc), P.phien_luong(), P.golive_nay(ds_ban)
-    luong, that, ca_doi = bang_chung(ghi_im(luong, phien, cu))
+    luong, that, ca_doi = bang_chung(ghi_im(luong, con_bao(cu)))
     vai, tuan = theo_vai(luong), lui_ngay(7)
     quan, sap = quan_so(vai, luong)
     hs = H.ho_so()

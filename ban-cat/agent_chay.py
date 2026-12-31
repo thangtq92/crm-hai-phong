@@ -66,6 +66,27 @@ def _gio(chu):
     return dt.datetime.fromisoformat(json.loads(chu)['timestamp'].replace('Z', '+00:00')).astimezone(VN)
 
 
+def thu_muc_kho(goc):
+    """Thư mục nhật ký của riêng kho này: Claude Code đặt tên theo đường dẫn kho, chữ lạ thành dấu gạch. Đang đứng ở thư mục việc thì gồm cả kho chính."""
+    noi = [KHO]
+    try:
+        with open(os.path.join(KHO, '.git'), encoding='utf-8') as f:  # thư mục việc riêng: .git là tệp trỏ về kho chính
+            noi += re.findall(r'^gitdir: (.+)[\\/]\.git[\\/]worktrees[\\/]', f.read())
+    except (OSError, ValueError):
+        pass
+    return list(dict.fromkeys(os.path.join(goc, 'projects', re.sub('[^A-Za-z0-9]', '-', x)) for x in noi))
+
+
+def _chi_kho(noi):
+    """Chỗ được đọc. 'kho', thư mục chung của máy hay thư mục của dự án khác đều thu về thư mục của kho này: không đọc nhật ký dự án khác."""
+    goc = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(os.path.expanduser('~'), '.claude')
+    cua, chung, d = thu_muc_kho(goc), os.path.realpath(os.path.join(goc, 'projects')), os.path.realpath(noi)
+    trong = lambda a, b: a == b or a.startswith(b.rstrip(os.sep) + os.sep)  # noqa: E731
+    if noi == 'kho' or trong(chung, d) or trong(d, chung) and not any(trong(d, os.path.realpath(c)) for c in cua):
+        return cua
+    return [noi]
+
+
 def _nhat_ky(thu_muc):
     """Lượt chạy theo nhật ký phiên con Claude Code để lại, dùng khi phiên không nạp hook. Chỉ đọc loại agent, thẻ mở đầu mô tả và giờ."""
     for tep in glob.glob(os.path.join(glob.escape(thu_muc), '**', 'subagents', '**', 'agent-*.jsonl'), recursive=True):
@@ -90,8 +111,9 @@ def _nhat_ky(thu_muc):
 
 
 def doc(nhat_ky=''):
-    """[{id, ma, tu, den: '' là chưa thấy báo xong}] trong NGAY ngày, mới nhất trước. Lượt chỉ có lúc xong mà không có lúc bắt đầu là agent nội bộ của Claude Code, bỏ."""
-    kq = {r['id']: r for r in _nhat_ky(nhat_ky)} if nhat_ky else {}
+    """[{id, ma, tu, den: '' là chưa thấy báo xong}] trong NGAY ngày, mới nhất trước. Lượt chỉ có lúc xong mà không có lúc bắt đầu là agent nội bộ của Claude Code, bỏ.
+    nhat_ky: 'kho' là đọc thêm nhật ký phiên con của kho này."""
+    kq = {r['id']: r for t in (_chi_kho(nhat_ky) if nhat_ky else ()) for r in _nhat_ky(t)}
     may = {}
     for t in (NOI + '.cu', NOI):
         try:

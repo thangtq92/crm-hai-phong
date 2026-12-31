@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS pc_phien(ma TEXT PRIMARY KEY, ten TEXT NOT NULL, tt T
 CREATE TABLE IF NOT EXISTS pc_luong(phien TEXT NOT NULL, ma TEXT NOT NULL, ten TEXT NOT NULL, buoc TEXT NOT NULL, tu TEXT NOT NULL, luc TEXT NOT NULL, ghi TEXT NOT NULL, PRIMARY KEY(phien,ma)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS pc_vua(luc TEXT NOT NULL, kieu TEXT NOT NULL, chu TEXT NOT NULL, phien TEXT NOT NULL, PRIMARY KEY(luc,kieu,chu,phien)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS pc_chay(id TEXT PRIMARY KEY, ma TEXT NOT NULL, tu TEXT NOT NULL, den TEXT NOT NULL, nhan TEXT NOT NULL) WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS pc_chay_tu ON pc_chay(tu);""")
+CREATE INDEX IF NOT EXISTS pc_chay_tu ON pc_chay(tu); CREATE INDEX IF NOT EXISTS pc_chay_ma ON pc_chay(ma,tu);""")
 
 
 # ---------- Kiểm thân gửi ----------
@@ -133,7 +133,7 @@ def _bao(d):
 
 
 def luu(b):
-    """Phiên có tên trong lần gửi thì thay trọn phiên và luồng của nó; vua nối thêm, dòng trùng bỏ qua."""
+    """Phiên có tên trong lần gửi thì thay trọn phiên và luồng của nó; vua nối thêm, dòng trùng bỏ qua. Tin chỉ có lượt chạy thì không nói gì về việc, nên giữ nguyên bao_luc."""
     nay, moc = bay_gio(), lui_ngay(GIU_NGAY)
     with nen.ghi() as d:
         d.executemany('DELETE FROM pc_luong WHERE phien=?', [(r['ma'],) for r in b['phien']])
@@ -144,9 +144,9 @@ def luu(b):
         d.execute('DELETE FROM pc_vua WHERE (luc,kieu,chu,phien) IN(SELECT luc,kieu,chu,phien FROM pc_vua ORDER BY luc DESC LIMIT -1 OFFSET ?)', (GIU_VUA,))
         d.execute('DELETE FROM pc_phien WHERE nhan<? OR ma NOT IN(SELECT ma FROM pc_phien ORDER BY nhan DESC,luc DESC LIMIT ?)', (moc, GIU_PHIEN))
         d.execute('DELETE FROM pc_luong WHERE phien NOT IN(SELECT ma FROM pc_phien)')
-        d.executemany("INSERT INTO pc_chay(id,ma,tu,den,nhan) VALUES(:id,:ma,:tu,:den,:nhan) ON CONFLICT(id) DO UPDATE SET ma=CASE WHEN excluded.ma='' THEN ma ELSE excluded.ma END,den=excluded.den,nhan=excluded.nhan", b['chay'])
-        d.execute('DELETE FROM pc_chay WHERE tu<?', (lui_ngay(GIU_CHAY),))
-        d.execute("INSERT OR REPLACE INTO rieng VALUES('phong_claude',?)", (json.dumps(_bao(d) | {'bao_luc': nay} | {k: b[k] for k in ('kiem', 'ghep') if k in b}),))
+        d.executemany("INSERT INTO pc_chay(id,ma,tu,den,nhan) VALUES(:id,:ma,:tu,:den,:nhan) ON CONFLICT(id) DO UPDATE SET ma=CASE WHEN excluded.ma='' THEN ma ELSE excluded.ma END,den=MAX(den,excluded.den),nhan=excluded.nhan", b['chay'])
+        d.execute('DELETE FROM pc_chay WHERE tu<? OR id IN(SELECT id FROM pc_chay ORDER BY tu DESC LIMIT -1 OFFSET ?)', (lui_ngay(GIU_CHAY), GIU_VUA))
+        d.execute("INSERT OR REPLACE INTO rieng VALUES('phong_claude',?)", (json.dumps(_bao(d) | ({'bao_luc': nay} if b['phien'] or b['vua'] or 'kiem' in b or 'ghep' in b else {}) | {k: b[k] for k in ('kiem', 'ghep') if k in b}),))
     return {'ok': True, 'luc': nay, 'them': them}
 
 
