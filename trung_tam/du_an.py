@@ -399,7 +399,9 @@ def dang_chay(ma):
 
 
 def nghi_theo_lenh(ma):
-    """Dự án không trả lời vì đang tắt hoặc đang mở lại theo lệnh, không phải vì hỏng."""
+    """Dự án không trả lời vì đang tắt hoặc đang mở lại theo lệnh, không phải vì hỏng. Mất thư mục, hỏng khai báo thì là hỏng."""
+    if ma not in _khai:
+        return False
     m = _may.get(ma)
     return not m or not m.muon_chay or m.trang_thai == 'dang_mo' and 0 < m.lenh > time.monotonic() - CHO_LENH
 

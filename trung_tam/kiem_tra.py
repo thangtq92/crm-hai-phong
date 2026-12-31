@@ -581,8 +581,24 @@ def chay(la, db, goc):
     chu.post('/tt/api/du-an/bat', {'ma': 'mot', 'bat': True})
     assert cho(lambda: tv.get('/mot/api/soi')[0] == 200, 20)
     ban_dau = dem_hong()
-    r, sau = ban_lien(lambda: tv2.get('/mot/api/chet')[0]), dem_hong()
-    kt('Dự án tự chết: mọi lượt 503 vẫn tính là hỏng', r[0] > 3 and sau[0] - ban_dau[0] == sau[1] - ban_dau[1] == r[0] + 1 and sau[2] == ban_dau[2], (r, ban_dau, sau))
+    r, sau = [tv.get('/mot/api/hong')[0], tv.get('/mot/api/dut')[0]], dem_hong()
+    kt('Dự án báo lỗi 500, ngắt giữa câu trả lời (502): vẫn tính là hỏng', r == [500, 502] and [b - a for a, b in zip(ban_dau, sau)][:3] == [2, 2, 0], (r, ban_dau, sau))
+    ban_dau = dem_hong()
+    dai, ket = threading.Thread(target=lambda: ket.append(tv2.get('/mot/api/cham?s=8')[0])), []
+    dai.start()
+    time.sleep(.2)
+    r = ban_lien(lambda: chu.post('/tt/api/du-an/bat', {'ma': 'mot', 'bat': True})[0])
+    dai.join()
+    sau = dem_hong()
+    kt('Mở lại theo lệnh mà cắt ngang việc đang chạy: lượt bị cắt vẫn tính là hỏng', ket == [503] and [b - a for a, b in zip(ban_dau, sau)][:3] == [1, 1, r[0]], (ket, r, ban_dau, sau))
+    ban_dau = dem_hong()
+    r = [tv.get('/mot/api/chet')[0]]
+    het = time.time() + 30
+    while r[-1] != 200 and time.time() < het:
+        r.append(tv.get('/mot/api/soi')[0])
+        time.sleep(.02)
+    sau = dem_hong()
+    kt('Dự án tự chết rồi tự mở lại: mọi lượt 503 vẫn tính là hỏng', r[-1] == 200 and r.count(503) > 3 and [b - a for a, b in zip(ban_dau, sau)][:3] == [r.count(503), r.count(503), 0], (r, ban_dau, sau))
     # Khóa người đúng lúc dự án đang chết: phiên mất ngay, hồ sơ khóa bù sau
     tv.get('/mot/api/chet')
     m, d = mot_lan(chu, i_ml, 'motlan3', vai_he_thong='lanh_dao')
