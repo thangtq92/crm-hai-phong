@@ -1,0 +1,26 @@
+[
+ {
+  "id": "lc-3112-phong-marketing",
+  "tk": "lc",
+  "luc": "2026-12-31T20:43",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Dự án của Hải Phong Global tôi cần làm luồng quy trình Marketing đa kênh Từ chiến lược tới thực thi bài bản đầy đủ và built đội Agent như Phòng Phát triển Dev. (21:27 chủ dự án chọn: Duyệt, dựng đủ đội ngay)",
+  "ket_qua": "Đang làm màn Phòng Marketing: 11 vai, sáu bước, hai cổng duyệt, số thật lấy từ Trợ lý chuyên môn, Chiến dịch, Lịch nội dung của dự án Dịch vụ. Tệp mới: trung_tam/doi_marketing.py, trung_tam/phong_marketing.py, loi/crm/dv_mkt_so.py, web/js/phong-marketing.js, web/css/phong-marketing.css. Thêm dòng ở man_hinh.py, tep.py, khoi-dong.js, tai_khoan.py, goi_thue.py, noi_bo.py.",
+  "van_de": "Không có",
+  "giai_phap": "Kế thừa Trợ lý chuyên môn đang có, không làm cổng AI mới.",
+  "loai_vd": "",
+  "ma": "claude/project-thread-5r48sy",
+  "tien_trinh": [
+   {"ten": "Phương án được duyệt", "luc": "2026-12-31T21:27"},
+   {"ten": "Viết máy chủ và màn", "luc": ""},
+   {"ten": "Người kiểm soát", "luc": ""},
+   {"ten": "Lên Golive", "luc": ""}
+  ]
+ }
+]
