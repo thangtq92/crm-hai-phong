@@ -66,7 +66,7 @@ with May(8791) as m:
 
     def bao(luong, phien='p1', cho=True):
         h = http.client.HTTPConnection('127.0.0.1', m.cong, timeout=30)
-        h.request('POST', N, json.dumps({'phien': [{'ma': phien, 'ten': 'Phiên thử', 'tt': 'chay', 'luc': luc()}], 'luong': [{'phien': phien, 'tu': luc(20), **i} for i in luong]}).encode(), {'X-CRM': '1', 'X-Nhip-Key': khoa})
+        h.request('POST', N, json.dumps({'phien': [{'ma': phien, 'ten': 'Phiên thử', 'tt': 'chay', 'luc': luc()}], 'luong': [{'phien': phien, 'tu': i['luc'], **i} for i in luong]}).encode(), {'X-CRM': '1', 'X-Nhip-Key': khoa})
         r = h.getresponse()
         r = r.status, json.loads(r.read())
         h.close()
@@ -102,6 +102,17 @@ with May(8791) as m:
     v = viec('l1')
     kt('sửa xong, duyệt lại trong cùng một lần báo: đạt', v['tt'] == 'xong' and v['duyet_luc'] and v['duyet_ghi'] == 'Đủ 12 trường hợp', v)
     n = len(tin())
+    bao([{'ma': 'k1', 'ten': '[kiem-thu] Kiểm cột ngày giao YC-77', 'buoc': 'loi', 'luc': luc(5), 'ghi': 'Sai khi ngày trống'}])
+    kt('báo lại lượt trả lại cũ không thành vướng', len(tin()) == n and viec('k1')['tt'] == 'xong' and viec('k1')['soat'] == 1)
+    bao([{'ma': 's1', 'ten': '[lap-trinh-may] Sửa bảng lương', 'buoc': 'xong', 'luc': luc(4), 'ghi': ''}, {'ma': 's2', 'ten': '[lap-trinh-may] Sửa sổ kho', 'buoc': 'xong', 'luc': luc(4), 'ghi': ''}], 'p9')
+    bao([{'ma': 's3', 'ten': '[kiem-thu] Viết bài kiểm màu chữ', 'buoc': 'xong', 'luc': luc(3), 'ghi': ''}, {'ma': 's4', 'ten': '[kiem-thu] Kiểm bảng lương cũ', 'buoc': 'xong', 'tu': luc(9), 'luc': luc(3), 'ghi': ''}, {'ma': 's5', 'ten': '[kiem-thu] Kiểm chung', 'buoc': 'xong', 'luc': luc(2), 'ghi': ''}], 'p9')
+    kt('việc khác, lượt bắt đầu trước khi nộp, lượt không nói rõ việc nào thì không tính là duyệt', viec('s1')['tt'] == viec('s2')['tt'] == 'duyet')
+    bao([{'ma': 's6', 'ten': '[kiem-thu] Kiểm: Sửa bảng lương', 'buoc': 'xong', 'luc': luc(1), 'ghi': ''}], 'p9')
+    kt('gọi đúng tên việc thì chỉ việc đó được duyệt', viec('s1')['tt'] == 'xong' and viec('s2')['tt'] == 'duyet')
+    bao([{'ma': 's1', 'ten': '[lap-trinh-may] Việc hoàn toàn mới', 'buoc': 'viet', 'luc': luc(0), 'ghi': ''}], 'p9')
+    kt('dùng lại mã luồng không xóa việc đã xong', viec('s1')['ten'] == 'Việc hoàn toàn mới' and so("SELECT COUNT(*) FROM ai_viec WHERE ten='Sửa bảng lương' AND xong<>'' AND duyet_luc<>''") == 1)
+    kt('không gắn tài khoản AI vào hồ sơ nhân viên', hr.post('/tt/api/ns/ho-so/luu', {'ten': 'Thử Gắn', 'tai_khoan_id': AI['truong'], 'ngay_vao': '2026-01-01', 'phong_id': 1})[0] == 404)
+    n = len(tin())
     bao([{'ma': 'c1', 'ten': '[thiet-ke] Việc từ hôm trước', 'buoc': 'viet', 'luc': luc(300), 'tu': luc(400), 'ghi': ''}])
     kt('việc báo trễ thì ghi sổ mà không nhắn', viec('c1')['tt'] == 'lam' and len(tin()) == n)
     bao([{'ma': 'b1', 'ten': '[bao-mat] Rà quyền xem kho', 'buoc': 'loi', 'luc': luc(1), 'ghi': 'Thiếu dữ liệu thử'}])
@@ -111,7 +122,7 @@ with May(8791) as m:
     # ---------- Báo cáo ----------
     d = q.get(B + 'bao-cao?ky=ngay')[1]
     ph = {i['ma']: i['phan'] for i in d['nguoi']}
-    kt('báo cáo ngày: xong, duyệt giúp, chờ duyệt, vướng, lâu không có tin đúng người', ('Thêm cột ngày giao YC-77' in [v['ten'] for v in ph['lap-trinh-may']['xong']['ds']], ph['kiem-thu']['giup']['so'], ph['kiem-thu']['duyet']['so'], ph['bao-mat']['vuong']['so'], ph['thiet-ke']['im']['so'], ph['thiet-ke']['lam']['so']) == (True, 2, 1, 1, 1, 0) or luc(9)[:10] != luc()[:10], {k: {p: x['so'] for p, x in v.items()} for k, v in ph.items()})
+    kt('báo cáo ngày: xong, duyệt giúp, chờ duyệt, vướng, lâu không có tin đúng người', ('Thêm cột ngày giao YC-77' in [v['ten'] for v in ph['lap-trinh-may']['xong']['ds']], ph['kiem-thu']['giup']['so'], ph['kiem-thu']['duyet']['so'], ph['bao-mat']['vuong']['so'], ph['thiet-ke']['im']['so'], ph['thiet-ke']['lam']['so']) == (True, 3, 4, 1, 1, 0) or luc(9)[:10] != luc()[:10], {k: {p: x['so'] for p, x in v.items()} for k, v in ph.items()})
     kt('đủ năm kỳ, nằm lồng nhau', all((r := q.get(B + f'bao-cao?ky={k}'))[0] == 200 and next(i for i in r[1]['nguoi'] if i['ma'] == 'lap-trinh-may')['phan']['xong']['so'] >= 1 for k in BC.KY))
     kt('khoảng kỳ đúng', [BC.khoang(k, '2026-05-20') for k in BC.KY] == [('2026-05-20',) * 2, ('2026-05-18', '2026-05-24'), ('2026-05-01', '2026-05-31'), ('2026-04-01', '2026-06-30'), ('2026-01-01', '2026-12-31')])
     kt('kỳ lạ, ngày lạ, kỳ chưa tới bị từ chối', [q.get(B + 'bao-cao?' + i)[0] for i in ('ky=x', 'ngay=abc', 'ngay=2099-01-01')] == [400] * 3)
@@ -122,33 +133,40 @@ with May(8791) as m:
     chay = lambda ma: subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f'import sys; sys.path.insert(0,{GOC!r})\nfrom trung_tam import nv_ai_chat as C\n{ma}'], env={**os.environ, 'HP_DU_LIEU': m.tam, 'HP_DU_AN': os.path.join(m.tam, 'du_an')}, capture_output=True, text=True, encoding='utf-8')  # noqa: E731
 
     def git(buoc, hon=1, luc_=1, **k):
-        n = {'viec/th-thu': {'sha': 'x', 'main': 'y', 'hon': hon, 'luc': luc(luc_) + '+07:00', 'tu': luc(25) + '+07:00', 'doi': G.buoc_so({'hoi': 'Thêm nút in phiếu', 'duyet': ['YC-501'], 'tien_trinh': buoc} | k)}} if hon is not None else {}
+        n = {'viec/th-thu': {'sha': 'x', 'main': 'y', 'hon': hon, 'luc': luc(luc_) + '+07:00', 'tu': luc(25) + '+07:00', 'doi': G.buoc_so({'hoi': 'Thêm nút in phiếu, khóa quyền', 'duyet': ['YC-501'], 'tien_trinh': buoc} | k)}} if hon is not None else {}
         c.execute("INSERT OR REPLACE INTO rieng VALUES('pl_git',?)", (json.dumps({'nhanh': n, 'loi': '', 'luc': luc()}),))
         r = chay('from trung_tam import nv_ai_git as G; G.nhan(); G.nhan()')
         kt('đọc từ GitHub không lỗi', r.returncode == 0, r.stderr[-600:])
         return tin()
 
-    kv = lambda i, a: dict(c.execute("SELECT * FROM ai_viec WHERE phien='git:viec/th-thu' AND luong=? AND ma=?", (str(i), a)).fetchone() or {})  # noqa: E731
+    kv = lambda i, a: dict(c.execute("SELECT * FROM ai_viec WHERE phien='git:viec/th-thu' AND luong=? AND ma=?", (['nhận việc', 'máy chủ', 'kiểm độc lập', 'sửa lại', 'vào main'][i], a)).fetchone() or {})  # noqa: E731
     n = len(tin())
     may, kiem = {'ten': 'Máy chủ', 'luc': '', 'ai': 'lap-trinh-may'}, {'ten': 'Kiểm độc lập', 'luc': '', 'ai': ['kiem-thu', 'la-lung']}
     t = git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may, kiem])
-    kt('bước đang làm thành việc, bước chưa tới lượt thì chưa', len(t) == n + 1 and 'Máy chủ (Thêm nút in phiếu)' in t[-1]['nd'] and 'YC-501' in t[-1]['nd'] and kv(1, 'lap-trinh-may')['tt'] == 'lam' and not kv(2, 'kiem-thu'), t[-1])
+    kt('bước đang làm thành việc, bước chưa tới lượt thì chưa', len(t) == n + 1 and 'Máy chủ (Thêm nút in phiếu, khóa quyền)' in t[-1]['nd'] and 'YC-501' in t[-1]['nd'] and kv(1, 'lap-trinh-may')['tt'] == 'lam' and not kv(2, 'kiem-thu'), t[-1])
     t = git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may | {'luc': luc(3)[:16], 'kq': 'Đủ phép kiểm'}, kiem])
     kt('bước có giờ trước lần đẩy cuối vẫn tính xong, nhờ duyệt', kv(1, 'lap-trinh-may')['tt'] == 'duyet' and kv(2, 'kiem-thu')['tt'] == 'lam', kv(1, 'lap-trinh-may'))
     lai = {'ten': 'Sửa lại', 'luc': '', 'ai': 'lap-trinh-may'}
     git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may | {'luc': luc(3)[:16]}, kiem | {'luc': luc(1)[:16], 'hong': 1, 'kq': 'Thiếu ngày'}, lai])
     kt('người kiểm trả lại, bước sửa lại thay việc cũ', kv(1, 'lap-trinh-may')['tt'] == 'xong' and kv(1, 'lap-trinh-may')['xong'] == '' and kv(1, 'lap-trinh-may')['vong'] == 1 and kv(3, 'lap-trinh-may')['tt'] == 'lam', (kv(1, 'lap-trinh-may'), kv(3, 'lap-trinh-may')))
     git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may | {'luc': luc(3)[:16]}, kiem | {'luc': luc(1)[:16], 'hong': 1}, lai | {'luc': luc(0)[:16]}, {'ten': 'Vào main', 'luc': '', 'ai': 'dua-len'}])
+    khong = {'ten': 'Kiểm thêm', 'luc': '', 'ai': 'kiem-thu'}
+    git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may | {'luc': luc(3)[:16]}, kiem | {'luc': luc(1)[:16], 'hong': 1}, {'ten': 'Chen giữa', 'luc': luc(1)[:16], 'ai': 'dieu-phoi'}, lai | {'luc': luc(0)[:16]}, khong], tt='vuong', van_de='Thiếu máy')
+    kt('chen bước vào giữa không nhân đôi việc, người kiểm đang vướng không phải là trả lại', kv(3, 'lap-trinh-may')['tt'] == 'duyet' and so("SELECT COUNT(*) FROM ai_viec WHERE phien='git:viec/th-thu' AND ma='lap-trinh-may'") == 2, kv(3, 'lap-trinh-may'))
+    git([{'ten': 'Nhận việc', 'luc': luc(9)[:16]}, may | {'luc': luc(3)[:16]}, kiem | {'luc': luc(1)[:16], 'hong': 1}, lai | {'luc': luc(0)[:16]}, {'ten': 'Vào main', 'luc': '', 'ai': 'dua-len'}])
+    c.execute("UPDATE rieng SET gia_tri=json_set(gia_tri,'$.nhanh.\"viec/th-thu\".hon',0,'$.nhanh.\"viec/th-thu\".la',1) WHERE khoa='pl_git'")
+    chay('from trung_tam import nv_ai_git as G; G.nhan()')
+    kt('nhánh chưa đọc được thì không chốt nhầm', kv(3, 'lap-trinh-may')['tt'] == 'duyet')
     git([], hon=0, luc_=0)
     v = kv(3, 'lap-trinh-may')
     kt('nhánh vào bản chính thì chốt, không ghi khống là đã duyệt', v['tt'] == 'xong' and v['duyet_luc'] == '' and 'không ghi ai duyệt' in v['duyet_ghi'] and kv(4, 'dua-len')['xong'], v)
-    kt('dữ liệu lạ trong dòng Sổ không làm hỏng', [G.buoc_so(i) for i in ({}, {'tien_trinh': 5}, {'tien_trinh': ['x', {'ten': 1, 'ai': 7}]}, {'tien_trinh': [{'ten': 'a', 'ai': {'x': 1}}]})] == [None] * 4)
+    kt('dữ liệu lạ trong dòng Sổ không làm hỏng', [G.buoc_so(i) for i in ({}, {'tien_trinh': 5}, {'tien_trinh': ['x', {'ten': 1, 'ai': 7}]}, {'tien_trinh': [{'ten': 'a', 'ai': {'x': 1}}]})] == [None] * 4 and json.dumps(G.buoc_so({'hoi': '\ud800', 'tien_trinh': [{'ten': '\ud800', 'ai': 'kiem-thu', 'luc': '2026-01-01T00:00:00Z'}]}), ensure_ascii=False).encode() and G._luc('2026-01-01T00:00:00Z') == '2026-01-01T07:00:00')
 
     # ---------- Tổng kết, chống dồn tin, rời nhóm ----------
-    kt('chữ đội báo về được làm sạch', CHAT.sach('a <@5> +84 912.345.678 b' + 'x' * 200, 60).startswith('a @5> [số điện thoại] b') and len(CHAT.sach('x' * 200, 60)) == 60)
+    kt('chữ đội báo về được làm sạch', '<' not in CHAT.sach('<<@@all>', 60) and CHAT.sach('a <@5> +84 912.345.678 b' + 'x' * 200, 60).startswith('a @5 [số điện thoại] b') and len(CHAT.sach('x' * 200, 60)) == 60)
     r = [chay("C.TONG_KET='99:99'; C.tong_ket()"), len(tin()), chay("C.TONG_KET='00:00'; C.tong_ket(); C.tong_ket()"), chay("C.TONG_KET='00:00'; C.tong_ket()")]
     t = tin()
-    kt('tổng kết cuối ngày: chưa tới giờ thì im, tới giờ thì một tin mỗi ngày do Điều phối gửi', all(i.returncode == 0 for i in (r[0], r[2], r[3])) and len(t) == r[1] + 1 and t[-1]['tk_id'] == AI['dieu-phoi'] and 'Tổng kết ngày' in t[-1]['nd'] and f"<@{AI['pho-chat-luong']}> 1" in t[-1]['nd'], (r[2].stderr[-500:], t[-1]))
+    kt('tổng kết cuối ngày: chưa tới giờ thì im, tới giờ thì một tin mỗi ngày do Điều phối gửi', all(i.returncode == 0 for i in (r[0], r[2], r[3])) and len(t) == r[1] + 1 and t[-1]['tk_id'] == AI['dieu-phoi'] and 'Tổng kết ngày' in t[-1]['nd'] and f"<@{AI['pho-chat-luong']}> 4" in t[-1]['nd'], (r[2].stderr[-500:], t[-1]))
     n = len(tin())
     bao([{'ma': f'n{i}', 'ten': f'[lap-trinh-man] Màn số {i}', 'buoc': 'viet', 'luc': luc(1), 'ghi': ''} for i in range(100)], 'p2')
     chinh = so("SELECT COUNT(*) FROM tc_tin WHERE phong_id=? AND kieu='tin' AND (goc_id IS NULL OR ca_nhom=1)", P)
@@ -164,6 +182,10 @@ with May(8791) as m:
     chay('C._tu_vao()')
     kt('đã tắt thì máy không tự vào lại', tv(PG) == {1, 2})
     c.execute("DELETE FROM rieng WHERE khoa='ai_nhom'")
+    c.execute('UPDATE tc_tv SET truong=0 WHERE phong_id=? AND tk_id=1', (PG,))
+    chay('C._tu_vao()')
+    kt('nhóm trùng tên mà chủ dự án không làm trưởng thì không vào', tv(PG) == {1, 2})
+    c.execute('UPDATE tc_tv SET truong=1 WHERE phong_id=? AND tk_id=1', (PG,))
     r = chay('C._tu_vao()')
     kt('lần đầu tự vào đúng nhóm Phòng Công Nghệ', r.returncode == 0 and tv(PG) == {1, 2} | set(AI.values()), r.stderr[-500:])
     kt('nhật ký có ghi ai đổi nhóm', so("SELECT COUNT(*) FROM nhat_ky WHERE viec='Đội AI' AND tai_khoan_id=1") >= 3)

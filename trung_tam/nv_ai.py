@@ -14,8 +14,9 @@ TEN = {v['ma']: v['ngan'] for v in DOI.VAI}
 # Việc của ai thì ai duyệt. Việc đụng quyền, khóa của người viết mã thì Bảo mật duyệt; Trưởng dự án không có người duyệt trong đội, kết quả nộp thẳng cho Chủ hệ thống
 NGUOI_DUYET = {'lap-trinh-may': 'kiem-thu', 'lap-trinh-man': 'trai-nghiem', 'phan-tich-nghiep-vu': 'kien-truc', 'kien-truc': 'bao-mat', 'thiet-ke': 'trai-nghiem', 'trai-nghiem': 'phan-tich-nghiep-vu',
                'kiem-thu': 'pho-chat-luong', 'bao-mat': 'pho-chat-luong', 'dua-len': 'pho-chat-luong', 'pho-xay-dung': 'pho-chat-luong', 'pho-chat-luong': 'truong', 'dieu-phoi': 'truong'}
+NGUOI_SOAT = set(NGUOI_DUYET.values())
 VIET_MA = ('lap-trinh-may', 'lap-trinh-man')
-VONG = 3  # trả lại chừng này lần thì gọi Trưởng dự án
+SOAT, KHONG_SOAT = re.compile(r'\b(kiểm|duyệt|soát|rà|xem lại|dùng thử)\b', re.I), re.compile(r'\s*(viết|sửa|thêm|đổi|dựng|tạo|chạy)\b', re.I)  # tên việc nào là lượt duyệt
 GIU_NGAY, TOI_DA, MOI = 800, 50_000, 30  # MOI: việc báo trễ hơn chừng này phút thì ghi sổ, không nhắn vào nhóm
 _YC = re.compile(r'YC-\d{1,9}(?!\d)', re.I)
 
@@ -31,14 +32,19 @@ CREATE INDEX IF NOT EXISTS ai_viec_mo ON ai_viec(duyet,tt) WHERE tt<>'xong';
 CREATE INDEX IF NOT EXISTS ai_viec_xong ON ai_viec(xong) WHERE xong<>'';""")
     if goi_thue.LA_KHACH:  # đội agent là của Hải Phong, không có ở bản cho thuê
         return
+    them_tk(d)
+    P.SAU.append(nhan)
+    CHAT.chay()
+
+
+def them_tk(d):
+    """Đủ mỗi agent một tài khoản. Gọi lúc mở máy và lúc chọn nhóm chat."""
     co = {r[0]: r[1] for r in d.execute("SELECT ai,ten FROM tai_khoan WHERE ai<>''")}
     for ma, ten in TEN.items() if d.execute("SELECT 1 FROM tai_khoan WHERE ai=''").fetchone() else ():  # nơi mới cài: Chủ hệ thống tạo tài khoản đầu tiên trước, lần mở sau mới thêm đội
         if ma not in co:
             chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=f'ai:{ma}', mk=None, hoat_dong=0, tao=bay_gio(), ai=ma))
         elif co[ma] != ten:
             d.execute('UPDATE tai_khoan SET ten=? WHERE ai=?', (ten, ma))
-    P.SAU.append(nhan)
-    CHAT.chay()
 
 
 def nguoi_duyet(ma, ten):
@@ -73,8 +79,7 @@ def _luong():
 
 
 def _xep(ds):
-    soat = set(NGUOI_DUYET.values())
-    return sorted(ds, key=lambda r: (r['luc'], r['ma'] in soat))
+    return sorted(ds, key=lambda r: (r['luc'], len(r.get('truoc') or ()), r['ma'] in NGUOI_SOAT))
 
 
 def _mot(d, r):
@@ -84,22 +89,25 @@ def _mot(d, r):
     if v and b in ('xong', 'loi') and r['phien'].startswith('git:'):  # giờ bước ghi tới phút, có thể trước lần đẩy cuối
         r['luc'] = max(r['luc'], v['luc'])
     tt = 'lam' if b in P.LAM else 'cho' if b == 'cho' else 'vuong' if b == 'loi' else 'het'
-    if v and (r['luc'] < v['luc'] or r['luc'] == v['luc'] and tt == v['tt'] or tt == 'het' and v['tt'] in ('duyet', 'xong') or v['tt'] == 'tra' and r['luc'] <= v['duyet_luc']):
-        return None
+    if v and v['tt'] == 'xong' and r['luc'] > v['luc'] and not r['phien'].startswith('git:') and (tt == 'lam' or r['ten'] != v['ten']):  # mã luồng dùng lại cho việc mới: việc đã xong giữ nguyên trong báo cáo
+        sua(d, 'ai_viec', v['id'], {'luong': f"{v['luong']}#{v['id']}"})
+        v = None
+    if v and (v['tt'] == 'xong' or r['luc'] < v['luc'] or r['luc'] == v['luc'] and tt == v['tt'] or tt == 'het' and v['tt'] in ('duyet', 'tra') or v['tt'] == 'tra' and r['luc'] <= v['duyet_luc']):
+        return None  # tin cũ, tin lặp; việc bị trả lại phải có lúc làm lại rồi mới nộp được
     chung = {'ten': r['ten'], 'luc': r['luc'], 'ghi': r['ghi'], 'yc': r['yc'] or (v['yc'] if v else '')}
     moi = not v
     if moi:
         d.execute("UPDATE ai_viec SET tt='xong',duyet_ghi='Đã làm lại ở việc sau' WHERE phien=? AND ma=? AND yc=? AND tt='tra'", (r['phien'], r['ma'], r['yc']))  # bước sửa lại là một luồng mới
         v = {'id': chen(d, 'ai_viec', {'phien': r['phien'], 'luong': r['luong'], 'ma': r['ma'], 'tt': 'lam', 'tu': r['tu'], **chung}), 'ma': r['ma'], 'tt': 'lam', 'vong': 0, 'duyet': '', 'tin': None}
     truoc, v = v['tt'], v | chung
-    if tt in ('het', 'vuong') and (cho := _cho_duyet(d, v | {'phien': r['phien']})):  # đây là lượt duyệt cho việc của người khác
+    if tt in ('het', 'vuong') and r.get('xet', True) and (cho := _cho_duyet(d, v | {k: r.get(k, '') for k in ('phien', 'tu', 'buoc_ten', 'truoc')})):  # đây là lượt duyệt cho việc của người khác
         dat = tt == 'het'
         for c in cho:
-            sua(d, 'ai_viec', c['id'], {'tt': 'xong', 'xong': r['luc'], 'duyet_luc': r['luc'], 'duyet_ghi': r['ghi']} if dat else {'tt': 'tra', 'duyet_luc': r['luc'], 'duyet_ghi': r['ghi'], 'vong': c['vong'] + 1})
+            sua(d, 'ai_viec', c['id'], {'tt': 'xong', 'xong': r['luc'], 'duyet': r['ma'], 'duyet_luc': r['luc'], 'duyet_ghi': r['ghi']} if dat else {'tt': 'tra', 'duyet': r['ma'], 'duyet_luc': r['luc'], 'duyet_ghi': r['ghi'], 'vong': c['vong'] + 1})
         sua(d, 'ai_viec', v['id'], chung | {'tt': 'xong', 'xong': r['luc'], 'soat': 1})
         return {'kieu': 'dat' if dat else 'tra', 'luc': r['luc'], 'viec': v, 'cho': [c | {'vong': c['vong'] + (not dat)} for c in cho]}
     if tt == 'het':
-        if ai := nguoi_duyet(r['ma'], r['ten']):
+        if ai := nguoi_duyet(r['ma'], r.get('buoc_ten') or r['ten']):
             sua(d, 'ai_viec', v['id'], chung | {'tt': 'duyet', 'nop': r['luc'], 'duyet': ai})
             return {'kieu': 'nop', 'luc': r['luc'], 'viec': v | {'duyet': ai}, 'moi': moi}
         sua(d, 'ai_viec', v['id'], chung | {'tt': 'xong', 'nop': r['luc'], 'xong': r['luc']})
@@ -111,9 +119,19 @@ def _mot(d, r):
 
 
 def _cho_duyet(d, v):
-    """Việc đang chờ chính agent này duyệt, nộp trước giờ này: cùng mã YC, hoặc cùng phiên khi một trong hai bên không ghi mã."""
-    ds = rows(d.execute("SELECT * FROM ai_viec WHERE duyet=? AND tt='duyet' AND nop<=? AND id<>? ORDER BY id LIMIT 200", (v['ma'], v['luc'], v['id'])))
-    return [c for c in ds if (c['yc'] == v['yc'] if c['yc'] and v['yc'] else c['phien'] == v['phien'])]
+    """Việc mà lượt này đang duyệt. Tên lượt phải nói rõ là kiểm, soát, duyệt; bắt đầu sau khi việc kia nộp; cùng mã YC, hoặc cùng phiên khi một bên không ghi mã.
+    Cùng phiên mà có nhiều việc chờ thì chỉ nhận việc được gọi đúng tên. Trên GitHub các bước nối tiếp nhau trong một nhánh nên tính theo thứ tự bước."""
+    ten = v['buoc_ten'] or v['ten']
+    if not SOAT.search(ten) or KHONG_SOAT.match(ten):
+        return []
+    if v['phien'].startswith('git:'):  # bước kiểm ghi rõ tên người kiểm trong cùng nhánh thì ai trong nhóm soát cũng được, trừ việc phải qua Bảo mật
+        ds = rows(d.execute("SELECT * FROM ai_viec WHERE phien=? AND tt='duyet' AND ma<>? ORDER BY id", (v['phien'], v['ma'])))
+        return [c for c in ds if c['luong'] in v['truoc'] and (c['duyet'] == v['ma'] or c['duyet'] != 'bao-mat' and v['ma'] in NGUOI_SOAT)]
+    ds = rows(d.execute("SELECT * FROM ai_viec WHERE duyet=? AND tt='duyet' AND id<>? ORDER BY id LIMIT 200", (v['ma'], v['id'])))
+    ds = [c for c in ds if c['nop'] <= v['tu']]
+    ro = [c for c in ds if c['yc'] and c['yc'] == v['yc']]
+    chung = [c for c in ds if not (c['yc'] and v['yc']) and c['phien'] == v['phien']]
+    return ro or (chung if len(chung) == 1 else [c for c in chung if c['ten'].lower() in ten.lower()])
 
 
 # ---------- Hồ sơ ----------

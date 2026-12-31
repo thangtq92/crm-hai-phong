@@ -353,7 +353,7 @@ def _kiem_noi(d, o, id_):
     if o.get('ca_id') and _dong_ma('ca', o['ca_id'], 'Ca làm')['an']:
         raise Loi('Ca này đã ẩn, chọn ca khác')
     if o.get('tai_khoan_id'):
-        t = one(nen.db().execute('SELECT ten FROM tai_khoan WHERE id=?', (o['tai_khoan_id'],)))
+        t = one(nen.db().execute("SELECT ten FROM tai_khoan WHERE id=? AND ai=''", (o['tai_khoan_id'],)))
         if not t:
             raise Loi('Không tìm thấy tài khoản này', 404)
         r = one(d.execute('SELECT ten,ma FROM nhan_vien WHERE tai_khoan_id=? AND id<>?', (o['tai_khoan_id'], id_ or 0)))

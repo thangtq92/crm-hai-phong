@@ -9,12 +9,12 @@
   "ma": "viec/th-doi-ai-nhan-su",
   "id": "th-3112-doi-ai-nhan-su",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Xem đội agent như nhân viên bình thường: báo cáo phân chia việc hàng ngày, tuần, quý, năm như job Vinalift. Agent tự phân chia duyệt cho nhau. Tự động chat phối hợp, tự tag tên nhau và việc cần xử lý vào nhóm. Hệ thống tự thêm các nhân sự này vào nhóm, đánh dấu Hồ sơ nhân sự AI và Người.",
-  "ket_qua": "Đã viết xong, đang chờ người khác kiểm.",
-  "loai_vd": "",
-  "van_de": "Không có",
-  "giai_phap": "Tệp mới riêng ở trung_tam, không đụng phần tự giao lc đang sửa.",
+  "ket_qua": "13 nhân sự AI có sổ việc, báo cáo ngày tới năm, duyệt chéo, tự vào nhóm chat và nhắc tên nhau. Có nhãn AI và Người ở chat, màn Nhân viên. Hai cổng duyệt của chủ dự án giữ nguyên.",
+  "loai_vd": "loi",
+  "van_de": "Phiên trên cloud không có khóa báo tiến độ nên nhóm chat có thể im. Bản đầu có chỗ tính nhầm là đã duyệt.",
+  "giai_phap": "CRM đọc từng bước trong dòng Sổ ở nhánh GitHub. Chỉ tính đã duyệt khi người kiểm có bước kiểm riêng, sau lúc nộp.",
   "tien_trinh": [
    {
     "ten": "Nhận việc",
@@ -34,12 +34,25 @@
    },
    {
     "ten": "Người khác kiểm",
-    "luc": "",
+    "luc": "2026-12-31T22:40",
     "ai": [
      "kiem-thu",
      "bao-mat",
      "trai-nghiem"
-    ]
+    ],
+    "kq": "Hai người rà độc lập nêu 22 điểm, đã sửa hết phần duyệt nhầm, tin lặp, vào nhầm nhóm"
+   },
+   {
+    "ten": "Sửa theo hai bản rà",
+    "luc": "2026-12-31T22:40",
+    "ai": "lap-trinh-may",
+    "kq": "60 phép kiểm riêng đạt"
+   },
+   {
+    "ten": "Soát lại bản sửa bằng bộ kiểm",
+    "luc": "2026-12-31T22:40",
+    "ai": "kiem-thu",
+    "kq": "Bộ kiểm liên quan đạt"
    },
    {
     "ten": "Vào main",
@@ -48,6 +61,8 @@
    }
   ],
   "tk": "th",
-  "phat_sinh": "Không có"
+  "phat_sinh": "Bước tien_trinh của dòng Sổ thêm trường ai, kq, hong. Muốn đội nhắn nhóm thì mọi tài khoản phải ghi ai ở từng bước.",
+  "ban": "9.8",
+  "bai_hoc": "Thêm dòng vào bảng tài khoản thì phải rà mọi chỗ đọc bảng đó và cả dữ liệu mẫu của bài kiểm. Tin lặp phải thử với cùng một tin gửi hai lần."
  }
 ]

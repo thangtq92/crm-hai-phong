@@ -1,25 +1,26 @@
 """Nhân sự AI nhắn trong nhóm chat: nhận việc, nhờ duyệt, trả lại, báo vướng, tổng kết cuối ngày. Lời nhắn chỉ dựng từ sổ việc (nv_ai.py), không gọi AI nên không tốn tiền, và không nói điều chưa xảy ra.
 
 Mỗi việc một chủ đề: tin đầu là lời giao việc, các bước sau trả lời trong chủ đề đó và hiện ở dòng chính của nhóm. Một ngày tối đa TRAN tin ở dòng chính, quá thì chỉ nằm trong chủ đề.
-Nhóm: Chủ hệ thống chọn ở màn Báo cáo đội AI. Lần đầu máy tự vào nhóm tên NHOM nếu có đúng một nhóm như vậy. Ai mời agent ra khỏi nhóm thì máy không tự thêm lại."""
+Nhóm: Chủ hệ thống chọn ở màn Báo cáo đội AI. Lần đầu máy tự vào nhóm tên NHOM nếu chủ dự án là trưởng nhóm đó. Ai mời agent ra khỏi nhóm thì máy không tự thêm lại."""
 import datetime as dt
 import logging
 import re
 import threading
 import time
 
-from . import doi_lap_trinh as DOI, goi_thue, nen
+from . import goi_thue, nen, so_yeu_cau as S
 from .nen import Loi, bay_gio, ghi, hom_nay, one, route, rows, so_nguyen
 
 KHOA, NHOM = 'ai_nhom', 'hpg - phong cong nghe'
 TRAN, NHIP = 60, 300
 TONG_KET = '17:30'
+BO = {60: None, 62: None}  # dấu < >, để không thành mã nhắc tên
 _SO = re.compile(r'(?<!\d)(?:\+?84|0)(?:[ .-]?\d){8,10}(?!\d)')
 
 
 def sach(s, dai):
     """Chữ đội báo về, đem vào nhóm đông người: bỏ mã nhắc tên, che số điện thoại."""
-    s = _SO.sub('[số điện thoại]', ' '.join(str(s or '').replace('<@', '@').split()))
+    s = _SO.sub('[số điện thoại]', ' '.join(str(s or '').translate(BO).split()))
     return s if len(s) <= dai else s[:dai - 1].rstrip() + '…'
 
 
@@ -65,6 +66,8 @@ def nhan(d, su):
 
     def noi(ma, nd, goc=None):
         nonlocal con
+        if tk[ma] not in trong:  # đã bị mời ra khỏi nhóm thì thôi nhắn
+            return 0
         con -= 1
         return T.ghi_tin(d, pid, tk[ma], nd[:1500], goc=goc, ca_nhom=bool(goc) and con >= 0)[0]
     n = 0
@@ -82,7 +85,7 @@ def nhan(d, su):
         ai, nd = _loi(s, ten)
         tid = noi(ai, nd, v['tin'])
         n += 1
-        if not v['tin']:
+        if tid and not v['tin']:
             d.execute('UPDATE ai_viec SET tin=? WHERE id=?', (tid, v['id']))
     return list(trong) if n else []
 
@@ -96,7 +99,8 @@ def danh_thuc(ai):
 # ---------- Vào nhóm ----------
 def vao(d, pid):
     """Thêm đủ agent vào nhóm. Trả số agent vừa vào."""
-    from . import trao_doi as T, trao_doi_phong as TP
+    from . import nv_ai, trao_doi as T, trao_doi_phong as TP
+    nv_ai.them_tk(d)
     tk, trong = tai_khoan(d), T.nguoi_trong(pid, d)
     ai = [i for i in tk.values() if i not in trong]
     if len(trong) + len(ai) > TP.DONG:
@@ -114,7 +118,9 @@ def _tu_vao():
     d = nen.db()
     if d.execute('SELECT 1 FROM rieng WHERE khoa=?', (KHOA,)).fetchone():
         return
-    ds = [r['id'] for r in rows(d.execute("SELECT id,ten FROM tc_phong WHERE kieu='nhom' AND an=0 AND da=''")) if ' '.join(T.bo_dau(r['ten']).split()) == NHOM]
+    chu = [u['id'] for u in rows(d.execute("SELECT id,ten_dang_nhap,vai_he_thong FROM tai_khoan WHERE hoat_dong=1 AND vai_he_thong='chu'")) if S.duoc_xem(u)]
+    truong = {r[0] for r in d.execute(f"SELECT phong_id FROM tc_tv WHERE ra='' AND truong=1 AND tk_id IN({T.dau_hoi(chu)})", chu)}  # ai cũng đặt được tên nhóm: chỉ nhận nhóm mà chủ dự án làm trưởng
+    ds = [r['id'] for r in rows(d.execute("SELECT id,ten FROM tc_phong WHERE kieu='nhom' AND an=0 AND da=''")) if r['id'] in truong and ' '.join(T.bo_dau(r['ten']).split()) == NHOM]
     if len(ds) == 1:
         with ghi() as d:
             vao(d, ds[0])
