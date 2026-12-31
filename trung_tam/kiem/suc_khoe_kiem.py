@@ -135,6 +135,23 @@ console.log(JSON.stringify({ v: v.map(x => [x.muc, x.nhom, x.cb?.id || 0, x.lam]
     ma, kq = chu.get('/tt/api/suc-khoe/cai-tien')
     m.kt('Cải tiến: xếp chỗ hỏng, chậm lên, tốn nhất', ma == 200 and [(v['duong'][9:], v['loai']) for v in kq['viec']] == [('hong', 'hong'), ('len', 'cham_len'), ('deu', 'ton')], kq)
     m.kt('Cải tiến: nêu chỗ đã nhanh hơn, có số trước và sau', [(v['duong'][9:], v['truoc'], v['tb']) for v in kq['tot']] == [('nhanh', 400, 100)], kq['tot'])
+    m.kt('Cải tiến: mở lại lần hai ra đúng như cũ', chu.get('/tt/api/suc-khoe/cai-tien')[1] == kq)
+    c = sqlite3.connect(glob.glob(os.path.join(m.tam, '**', 'suc-khoe.db'), recursive=True)[0], timeout=9)
+    c.execute("UPDATE duong SET hong=7 WHERE duong='GET /api/hong'")
+    c.commit()
+    c.close()
+    m.kt('Cải tiến: số đo của ngày cũ đổi thì không đưa kết quả đã nhớ', chu.get('/tt/api/suc-khoe/cai-tien')[1]['viec'][0]['hong'] == 7)
+    # Gộp theo ngày ngay trong một lượt đọc: phải bằng đúng cách cộng từng giờ, tệp giao diện không lẫn vào
+    c = sqlite3.connect(':memory:')
+    c.row_factory = sqlite3.Row
+    c.executescript(sk.SCHEMA)
+    dong = [(f'2026-12-{n:02d}T{g:02d}', ma_, d_, n, n * 10.0, 100.0 + g, g % 2, json.dumps([n, g] + [0] * (len(sk.MOC) - 1))) for n in (1, 2) for g in (8, 9, 10) for ma_ in ('mot', 'hai') for d_ in ('GET /api/x', 'GET /api/hoi_quy', 'GET Tệp giao diện, ảnh')]
+    c.executemany('INSERT INTO duong VALUES(?,?,?,?,?,?,?,?)', dong)
+    t10, t13 = sk._toc(c, '2026-12-01', dai=10), sk._toc(c, '2026-12-01')
+    api = [d_ for d_ in dong if 'Tệp' not in d_[2]]
+    m.kt('số đo theo ngày: đủ lượt, lâu nhất, không tính tệp giao diện', {k: (v['lan'], v['lau'], v['hong']) for k, v in t10['theo_gio'].items()} == {n: (sum(d_[3] for d_ in api if d_[0][:10] == n), 110, sum(d_[6] for d_ in api if d_[0][:10] == n)) for n in ('2026-12-01', '2026-12-02')}, t10['theo_gio'])
+    m.kt('số đo theo ngày, theo giờ: các bảng khác y như nhau, tên cũ gộp vào tên mới', all(t10[k] == t13[k] for k in ('lan', 'hong', 'theo_ma', 'duong')) and len(t13['theo_gio']) == 6 and t10['lan'] == sum(d_[3] for d_ in api) and {r['duong'] for r in t10['duong']} == {'GET /api/x', 'GET /api/cham_lai_khach_hang', 'GET Tệp giao diện, ảnh'}, t10)
+    c.close()
     m.kt('Cải tiến: chưa có số thì không lỗi', ct.xet({'duong': []}, {'duong': []}) == ([], []))
     m.kt('Cải tiến: chỉ Chủ hệ thống xem', all(m.nguoi(t).get('/tt/api/suc-khoe/cai-tien')[0] == 403 for t in ('gd', 'hr', 'a')))
     # Tăng tốc: chạy nền, không chồng, không đổi dữ liệu

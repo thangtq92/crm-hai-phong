@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import types
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -192,6 +193,26 @@ os.remove(os.path.join(kho, 'b'))
 cc.mot_vong(None)
 kt('trong ngày thì giữ số cũ, không đọc lại ổ', cc.doc()['dia'] == d1, cc.doc()['dia'])
 kt('sang ngày mới thì đo lại', cc.do_dia(d1, dt.datetime.now() + dt.timedelta(days=1))['o'] == {'sao_may': 0})
+
+# ---------- /healthz: tốt thì nhớ 5 giây, chưa sẵn sàng thì hỏi lại ngay ----------
+gio, hoi, tt = [100.0], [], ['dang_mo']
+giam_sat.time = types.SimpleNamespace(**{k: getattr(time, k) for k in ('strftime', 'time')}, monotonic=lambda: gio[0])
+giam_sat.du_an = types.SimpleNamespace(danh_sach=lambda: hoi.append(1) or [{'bat': 1, 'trang_thai': tt[0]}, {'bat': 0, 'trang_thai': 'tat'}])
+giam_sat._khoe = (0, True)
+
+
+def khoe(them=0.0):
+    gio[0] += them
+    return giam_sat.khoe(), len(hoi)
+
+
+kt('đang mở thì báo chưa sẵn sàng', khoe() == (False, 1))
+kt('hỏi dồn trong nửa giây không đọc lại, người ngoài không làm nặng máy được', [khoe(.1) for _ in range(4)] == [(False, 1)] * 4)
+tt[0] = 'chay'
+kt('vừa mở xong là báo tốt ngay, không chờ hết 5 giây', khoe(.2) == (True, 2))
+tt[0] = 'loi'
+kt('câu trả lời tốt vẫn nhớ 5 giây', khoe(4.9) == (True, 2))
+kt('quá 5 giây thì thấy dự án đã dừng', khoe(.2) == (False, 3))
 
 if 'trung_tam.noi' in sys.modules:
     sys.modules['trung_tam.noi'].nha()

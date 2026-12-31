@@ -11,8 +11,8 @@ Bản trình chủ dự án chọn, 31/12/2026. Chưa sửa lõi, chưa đổi d
 
 ## 2. Hiện chạy thế nào
 - Trung tâm nhận mọi yêu cầu rồi chuyển vào từng dự án. Mỗi dự án là một tiến trình, một tệp SQLite, mỗi lúc một người ghi, nhiều người đọc.
-- Mỗi khách thuê là một bản CRM riêng: một Trung tâm và tối thiểu một dự án (gói mặc định cho 2). Tài khoản máy, thư mục, tên miền phụ đều riêng. Trần 400 MB RAM mỗi khách.
-- Máy chủ chỉ nhận khách mới khi còn trống trên 300 MB, tính 180 MB cho mỗi khách thêm.
+- Mỗi khách thuê là một bản CRM riêng: một Trung tâm và tối thiểu một dự án (gói mặc định cho 2). Tài khoản máy, thư mục, tên miền phụ đều riêng.
+- Máy chủ có ngưỡng RAM trống trước khi nhận khách mới. Mức cụ thể nằm trong cài đặt máy chủ, không ghi ở đây.
 
 ## 3. Số đo
 Máy đo: máy cloud 4 nhân 2,6 GHz, 16 GB RAM, **không phải máy chủ thật**, có việc khác chạy cùng nên lệch vài phần mười là thường.
@@ -63,7 +63,7 @@ Các số 30 ngày, 150 triệu đơn là nhân lên từ 1 triệu, chưa đo.
 
 | Thứ tự gãy | Vì sao |
 |---|---|
-| 1. RAM | Máy 16 GB chừa 2 GB: khoảng 160 khách. Theo mức 180 MB đang đặt: khoảng 80 khách. 10.000 khách cần chừng 60 máy 16 GB |
+| 1. RAM | Máy 16 GB chừa 2 GB: khoảng 160 khách. 10.000 khách cần chừng 60 máy 16 GB |
 | 2. Lên bản mới | Mở lại lần lượt từng khách, mỗi khách khoảng 6 giây: 10.000 khách mất gần 17 giờ |
 | 3. Sao lưu hằng ngày | Lần lượt từng khách, hết giờ sau 2 giờ: mỗi khách chỉ được 0,7 giây |
 | 4. Soát tình trạng 5 phút một lần | Đi hết từng khách, mỗi khách chỉ được 0,03 giây |

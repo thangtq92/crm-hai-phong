@@ -8,7 +8,7 @@
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "cong_cu",
   "tt": "dang",
-  "hoi": "Hãy chuyển Leader sang Linh Chi lc gấp, bạn hết token rồi",
+  "hoi": "Hãy chuyển Leader sang lc gấp, bạn hết token rồi",
   "loai_vd": "gioi_han",
   "phat_sinh": "Không có",
   "bai_hoc": "Tạo thư mục mới ở gốc kho thì phải mở trong .gitignore, commit xong xem git show --stat có đủ tệp chưa.",

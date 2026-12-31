@@ -78,7 +78,7 @@ with May(0) as m:
     kt('nói rõ vì sao chờ', ['chưa thấy phần làm' in r['lc-moi-giao']['ghi'], 'chờ gộp' in r['qt-cho-gop']['ghi'], 'Chưa có phần mới từ' in r['qt-bo-do']['ghi'], r['lc-vuong']['ghi']] == [True] * 3 + ['Chưa có khóa'], r)
     kt('tên việc lấy từ Sổ yêu cầu, chưa ghi sổ thì lấy tên nhánh', (r['th-dang-lam']['ten'], r['qt-bo-do']['ten']) == ('Thêm nút tải ở bảng đơn', 'bo do'), r)
     x = man()
-    kt('Phòng phát triển hệ thống có tin mới, việc về đúng agent', not x['cu'] and 'Thêm nút tải ở bảng đơn' in vai('lap-trinh-man') and 'Sửa kho hàng' in vai('kiem-thu') and 'Làm trang giới thiệu' in vai('truong'), x['vai'])
+    kt('Phòng phát triển hệ thống có tin mới, việc về đúng agent, việc chờ không ghi ai thì là chưa giao chứ không dồn cho Trưởng dự án', not x['cu'] and 'Thêm nút tải ở bảng đơn' in vai('lap-trinh-man') and 'Sửa kho hàng' in vai('kiem-thu') and 'Làm trang giới thiệu' in {r['ten'] for r in x['chua_giao']['ds']} and not vai('truong'), (x['vai'], x['chua_giao']))
     kt('chỗ kẹt nêu việc kiểm hỏng', any('Sửa chuông' in n['chu'] for n in x['nghen']), x['nghen'])
 
     # Phiên tự báo thì để phiên đó nói; phiên đã im thì kho mã nói thay

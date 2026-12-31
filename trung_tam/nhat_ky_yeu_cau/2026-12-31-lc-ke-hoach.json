@@ -1,0 +1,86 @@
+[
+ {
+  "id": "lc-3112-khoa-doc-hong",
+  "luc": "2026-12-31T19:29",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "sao vẫn lỗi (kèm ảnh Kết nối và khóa: môi trường cloud chưa dùng được khóa đọc yêu cầu)",
+  "ket_qua": "Môi trường của lc đọc lại được lúc 19:31, thấy đủ 37 việc. Môi trường khác nếu còn cầm khóa cũ thì vẫn bị từ chối.",
+  "loai_vd": "gioi_han",
+  "van_de": "Khóa đọc được lúc 19:20, từ 19:29 thì CRM trả 401. Nhiều khả năng khóa vừa được đổi trên CRM nên khóa cũ hỏng ở mọi nơi.",
+  "giai_phap": "Mở ô dán khóa cho đúng địa chỉ CRM, thử lại ngay. Đổi khóa thì phải thay ở mọi môi trường đang dùng.",
+  "phat_sinh": "Lượt giao đội 6 việc lúc 19:29 trúng lúc khóa hỏng nên phiên đó không đọc được việc; lc nhận lại.",
+  "bai_hoc": "Mã 401 kèm dòng X-Proxy-Error là khóa đã được gắn mà CRM từ chối, không phải chưa gắn khóa.",
+  "agent": [],
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "tien_trinh": [
+   {
+    "ten": "Nhận",
+    "luc": "2026-12-31T19:29"
+   },
+   {
+    "ten": "Đọc lại được",
+    "luc": "2026-12-31T19:31"
+   },
+   {
+    "ten": "Môi trường khác dùng được",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-3112-ke-hoach-toan-bo",
+  "luc": "2026-12-31T19:31",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Lên kế hoạch để sửa toàn bộ hệ thống vận hành cho tối ưu (kèm ảnh màn Cấu trúc mã nhiều tầng nút)",
+  "ket_qua": "Kế hoạch năm chặng đã gửi chủ dự án: hết chỗ hỏng, vòng tự sửa lỗi, màn gọn, việc ra tiền, dọn nền theo 6 đợt đã duyệt. Đang vẽ mẫu màn Cấu trúc mã gọn. Thanh chân điện thoại (YC-153, YC-154) đã có trong bản 9.1, chờ lên.",
+  "loai_vd": "gioi_han",
+  "van_de": "37 việc mở có 5 việc trùng: YC-154 với 153, 155 với 62, 156 với 49, 67, 68, 70, 157 với 34, 35, 158 với 33.",
+  "giai_phap": "Gộp việc trùng khi làm, vẽ mẫu cho xem trước, ưng rồi mới viết mã.",
+  "phat_sinh": "CRM nên báo trùng ngay lúc duyệt.",
+  "bai_hoc": "Không có",
+  "agent": [
+   {
+    "ma": "thiet-ke",
+    "viec": "Vẽ mẫu màn Cấu trúc mã gọn",
+    "ket_qua": "Đang làm"
+   }
+  ],
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "tien_trinh": [
+   {
+    "ten": "Gửi kế hoạch",
+    "luc": "2026-12-31T19:35"
+   },
+   {
+    "ten": "Gửi mẫu",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án ưng",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

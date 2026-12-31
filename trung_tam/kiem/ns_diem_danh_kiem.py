@@ -1,8 +1,10 @@
 """Kiểm Điểm danh ngẫu nhiên: chọn giờ, đúng một lần mỗi ngày, bí mật giờ hẹn, bấm, trượt, giải trình, bỏ lỗi, máy chủ nghỉ, tắt giữa chừng, lịch sử lỗi.
 Chạy: python -X utf8 -B trung_tam/kiem/ns_diem_danh_kiem.py"""
 import datetime as dt
+import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -385,9 +387,42 @@ def qua_mang(m):
     kt('tắt rồi không ghi lỗi', tt('c') == 'mien')
 
 
+
+# Hộp điểm danh: chạy mã thật của loi/web/js/diem-danh.js trong Node, trình duyệt giả tối thiểu. Mỗi lần nap() là một lần tải lại trang, kho nhớ của máy còn nguyên
+HOP = r"""
+const fs = require('fs'), vm = require('vm'), ma = fs.readFileSync(process.argv[2], 'utf8'), kq = [], kt = (t, d) => kq.push([t, !!d]);
+const nap = (diDong, kho, goi) => {
+  const mo = new Set(), el = () => ({ dataset: {}, style: {}, classList: { toggle() { } }, nghe: {}, focus() { }, setAttribute() { }, append() { }, remove() { mo.delete(this); }, close() { mo.delete(this); }, showModal() { mo.add(this); }, isConnected: true, addEventListener(k, f) { this.nghe[k] = f; } });
+  const c = { document: { documentElement: { dataset: { ma: 'tt' } }, body: el(), createElement: el, addEventListener() { } }, addEventListener() { }, localStorage: { getItem: k => kho[k] ?? null, setItem: (k, v) => { kho[k] = String(v); } }, setInterval: () => 0, clearInterval() { }, Date,
+    api: { post: async u => { goi.push(u); return { bao: '' }; } }, App: { me: {}, diDong, toast() { } }, $: () => el(), $$: () => [...mo], icon: () => '', html: () => '', ve() { }, on: (h, ev, s, f) => { h.nghe[s] = f; } };
+  vm.createContext(c); vm.runInContext(ma, c); return { mo, App: c.App };
+};
+const luot = { id: 7, het: '2026-12-22T10:10:00', con: 600, tong: 600 }, esc = { key: 'Escape', preventDefault() { }, stopPropagation() { } };
+for (const [cach, tat] of [['nút Tắt', h => h.nghe['[data-dd-dong]']()], ['phím Esc', h => h.nghe.keydown(esc)], ['nút Lùi', h => h.thuDong()]]) {
+  const kho = {}, goi = []; let t = nap(true, kho, goi); t.App.diemDanh(luot); const co = t.mo.size === 1; tat([...t.mo][0]);
+  kt('điện thoại: tắt được bằng ' + cach, co && !t.mo.size); t = nap(true, kho, goi); t.App.diemDanh({ ...luot, con: 500 }); kt('tải lại trang không hỏi lại lượt đã tắt, ' + cach, !t.mo.size);
+  t.App.diemDanh({ ...luot, id: 8 }); kt('lượt hôm sau vẫn hỏi, ' + cach, t.mo.size === 1); kt('tắt không gửi gì lên máy chủ, không ghi là đã điểm danh, ' + cach, !goi.length && !kho['dd-xong']);
+}
+const kho = { 'dd-tat': '7' }, goi = [], m = nap(false, kho, goi); m.App.diemDanh(luot); const h = [...m.mo][0]; kt('máy tính vẫn hỏi', h); h.nghe.keydown(esc); h.thuDong(); kt('máy tính: Esc, nút Lùi không đóng được khi còn giờ', m.mo.size === 1);
+console.log(JSON.stringify(kq));
+"""
+
+
+def hop_dien_thoai(kt):
+    node = shutil.which('node')
+    if not node:
+        return print('Không có Node: CHƯA thử hộp điểm danh trên điện thoại')
+    r = subprocess.run([node, '-', os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'loi', 'web', 'js', 'diem-danh.js')], input=HOP, capture_output=True, text=True, encoding='utf-8', timeout=60)
+    kq = json.loads(r.stdout) if r.stdout.strip() else []
+    kt('chạy được phần thử hộp điểm danh', len(kq) == 14, r.stderr)
+    for ten, dung in kq:
+        kt(ten, dung)
+
+
 if __name__ == '__main__':
     os.environ['HP_DD_NHIP'] = '0.3'
     with May(8733) as m:
         thuat_toan(m.kt)
+        hop_dien_thoai(m.kt)
         shutil.rmtree(TAM, ignore_errors=True)
         qua_mang(m)

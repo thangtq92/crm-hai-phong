@@ -5,6 +5,7 @@ from . import suc_khoe
 from .nen import bay_gio, hom_nay, lui_ngay, route
 
 IT, CHAM, LEN, XUONG, NHIEU = 10, 150, 1.5, .7, 5  # dưới 10 lượt thì chưa kết luận; ms coi là đáng để ý; chậm lên, nhanh hơn từ mức này; số việc nêu nhiều nhất
+_nho = None  # (khóa, kết quả) của _hai_ky
 LUC_MO, DU_GIO, TANG = bay_gio(), 4, 3  # lúc Trung tâm mở; chạy đủ ngần này giờ mới kết luận; MB mỗi giờ coi là tăng dần
 
 
@@ -35,14 +36,23 @@ def xet(qua, truoc):
     return viec[:NHIEU], tot[:3]
 
 
+def _hai_ky(c, dau, hom):
+    """(số ngày có số đo, số đo hôm qua, số đo bảy ngày trước đó). Ngày đã qua thì số đứng yên, nên nhớ tới khi có dòng đổi. Không sửa kết quả nhận về."""
+    global _nho
+    dem = tuple(c.execute('SELECT COUNT(DISTINCT CASE WHEN gio<? THEN substr(gio,1,10) END),COUNT(*),SUM(lan),SUM(tong),SUM(hong) FROM duong WHERE gio>=? AND gio<?', (hom, dau, hom_nay())).fetchone())
+    khoa = dau, hom_nay(), dem
+    if not _nho or _nho[0] != khoa:
+        _nho = khoa, (dem[0], suc_khoe._toc(c, hom, hom_nay()), suc_khoe._toc(c, dau, hom))
+    return _nho[1]
+
+
 def _doc():
     """(ngày hôm qua, số ngày trước đó có số đo, số đo hôm qua, số đo bảy ngày trước đó, RAM theo giờ)"""
     c = suc_khoe.mo()
     try:
         suc_khoe.ghi(c)
         dau, hom = lui_ngay(8)[:10], lui_ngay(1)[:10]
-        so_ngay = c.execute('SELECT COUNT(DISTINCT substr(gio,1,10)) FROM duong WHERE gio>=? AND gio<?', (dau, hom)).fetchone()[0]
-        return hom, so_ngay, suc_khoe._toc(c, hom, hom_nay()), suc_khoe._toc(c, dau, hom), ram_gio(c)
+        return hom, *_hai_ky(c, dau, hom), ram_gio(c)
     finally:
         c.close()
 

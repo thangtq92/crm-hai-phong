@@ -1,0 +1,207 @@
+[
+ {
+  "id": "lc-3112-giao-th-cuu-don",
+  "luc": "2026-12-31T19:30",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "TK 3 đang ít sự vụ thế? Phân bổ lại thêm việc tk 3 cho hợp lý. (kèm ảnh Phòng phát triển hệ thống)",
+  "ket_qua": "GIAO VIỆC th, làm đầu tiên (YC-44, phần còn thiếu): đơn giao lỗi quá 2 giờ trong giờ làm mà chưa ai liên hệ thì báo trưởng nhóm. Ngoài giờ làm thì tính từ đầu ca sau. Xem loi/crm/cuu_don.py, bao_tin.py và mục TL-01 trong TU-LAM-THAY.md. Phần giao người trong ca đã có, đừng viết lại.",
+  "loai_vd": "gioi_han",
+  "van_de": "Sổ cũ ghi có bản vá chưa ghép nhưng tìm trên GitHub không thấy, coi như viết mới.",
+  "giai_phap": "Cỡ vừa: Cấu trúc, một người viết, một người khác kiểm. Không nới quyền xem khách, không tự gửi tin cho khách (chủ dự án đã quyết người bấm mới gửi). KIỂM: đúng 2 giờ, ngoài ca, đã gọi thì không báo, không báo lặp.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tk": "th",
+  "ma": "viec/th-viec-tiep",
+  "tien_trinh": [
+   {
+    "ten": "lc giao",
+    "luc": "2026-12-31T19:30"
+   },
+   {
+    "ten": "th nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "Viết xong",
+    "luc": ""
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-44"
+  ]
+ },
+ {
+  "id": "lc-3112-giao-th-chang-0",
+  "luc": "2026-12-31T19:30",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "TK 3 đang ít sự vụ thế? Phân bổ lại thêm việc tk 3 cho hợp lý. (kèm ảnh Phòng phát triển hệ thống)",
+  "ket_qua": "GIAO VIỆC th, làm thứ hai: Chặng 0 ở mục 5 của MO-RONG.md, theo thứ tự này: (1) khách thuê lên bản mới nhanh hơn, trung_tam/giam_sat.py; (2) dữ liệu đứng yên thì khỏi sao lại, loi/crm/sao_luu.py; (3) báo cáo đọc số cộng sẵn, dựng sổ dần, loi/crm/api_bao_cao.py và san_so.py; (4) ghi số thật mỗi ngày ở Sức khỏe hệ thống, chỉ bắt đầu khi viec/lc-doi-loi-gap đã vào main. Thay thứ tự ở phiếu qt-3112-giao-th-chang-0.",
+  "loai_vd": "gioi_han",
+  "van_de": "Việc 4 đụng trung_tam/suc_khoe.py mà lc đang sửa, nên để cuối.",
+  "giai_phap": "Mỗi việc một bản. Đo trước, đo sau bằng ban-cat/do-suc-chiu.py. Sao lưu phải khôi phục thử. Báo cáo phải khớp từng đồng với cách cũ ở cả năm dự án.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tk": "th",
+  "ma": "viec/th-viec-tiep",
+  "tien_trinh": [
+   {
+    "ten": "lc giao",
+    "luc": "2026-12-31T19:30"
+   },
+   {
+    "ten": "th nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "Khách thuê lên nhanh",
+    "luc": ""
+   },
+   {
+    "ten": "Sao lưu",
+    "luc": ""
+   },
+   {
+    "ten": "Báo cáo",
+    "luc": ""
+   },
+   {
+    "ten": "Ghi số thật",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-3112-giao-th-kiem-cheo",
+  "luc": "2026-12-31T19:30",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "TK 3 đang ít sự vụ thế? Phân bổ lại thêm việc tk 3 cho hợp lý. (kèm ảnh Phòng phát triển hệ thống)",
+  "ket_qua": "GIAO VIỆC th, chen ngang khi lc báo có bản ghép: kiểm độc lập trọn bản của lc trước khi vào main. lc sẽ đẩy nhánh viec/lc-ban-ghep và ghi vào phiếu này.",
+  "loai_vd": "gioi_han",
+  "van_de": "Người viết và người kiểm đang cùng một tài khoản, cùng một máy, nên bộ kiểm phải xếp hàng.",
+  "giai_phap": "th chỉ kiểm, không sửa nhánh của lc. Ghi lỗi kèm cách gặp lại vào Sổ của nhánh mình. Nặng nhất là tiền đơn hàng khi đồng bộ POS Cake.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tk": "th",
+  "ma": "viec/th-viec-tiep",
+  "tien_trinh": [
+   {
+    "ten": "lc giao",
+    "luc": "2026-12-31T19:30"
+   },
+   {
+    "ten": "lc đẩy bản ghép",
+    "luc": ""
+   },
+   {
+    "ten": "th kiểm xong",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-3112-giao-th-go-vong",
+  "luc": "2026-12-31T19:30",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "TK 3 đang ít sự vụ thế? Phân bổ lại thêm việc tk 3 cho hợp lý. (kèm ảnh Phòng phát triển hệ thống)",
+  "ket_qua": "GIAO VIỆC th, làm sau cùng, bây giờ chỉ đọc và lên kế hoạch: YC-118, tái cấu trúc đợt 3, gỡ gọi ngược để đưa về một chiều. Chia bản, liệt kê tệp, ghi vào phiếu.",
+  "loai_vd": "gioi_han",
+  "van_de": "Lệnh ghi rõ chỉ bắt đầu khi đợt 2 (YC-117) đã lên và chạy yên.",
+  "giai_phap": "Chưa viết mã cho tới khi YC-117 lên trang chính đủ một ngày không có lỗi mới. Giữ nguyên cách chạy và dạng trả về.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tk": "th",
+  "ma": "viec/th-viec-tiep",
+  "tien_trinh": [
+   {
+    "ten": "lc giao",
+    "luc": "2026-12-31T19:30"
+   },
+   {
+    "ten": "th lên kế hoạch",
+    "luc": ""
+   },
+   {
+    "ten": "YC-117 chạy yên một ngày",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-118"
+  ]
+ },
+ {
+  "id": "lc-3112-chia-lai-th",
+  "luc": "2026-12-31T19:30",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "TK 3 đang ít sự vụ thế? Phân bổ lại thêm việc tk 3 cho hợp lý. (kèm ảnh Phòng phát triển hệ thống)",
+  "ket_qua": "Đã xếp lại bốn việc cho th, lập nhánh viec/th-viec-tiep. Phiếu lỗi chung và phần tự giao cũ của th do lc giữ, th không làm hai phiếu đó.",
+  "loai_vd": "gioi_han",
+  "van_de": "th chỉ còn một phiếu thật. Phiếu chỉ chạy khi có phiên của th mở, lc không mở thay được.",
+  "giai_phap": "Chia theo vùng tệp không trùng. Sau khi màn Điều khiển đội chạy thì chủ dự án giao th ngay trên CRM.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án nhắc",
+    "luc": "2026-12-31T19:30"
+   },
+   {
+    "ten": "Lập phiếu",
+    "luc": ""
+   },
+   {
+    "ten": "th nhận việc",
+    "luc": ""
+   }
+  ]
+ }
+]

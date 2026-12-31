@@ -143,3 +143,9 @@ Mỗi tài khoản phải làm tay một lần trên claude.ai: tạo lịch, g�
 
 Giữ nguyên từ khung qt: gộp màn, mã lượt, ngưỡng 15 và 120 phút, khóa đọc riêng từng tài khoản, dòng `dang` mất quyền, câu A và B.
 **Chưa chắc:** khóa đang có là của tài khoản nào; lịch của lc, th có đẩy được nhánh không; mã phiên trong máy cloud có trùng mã Claude trả về lúc mở không. Hai điều sau phải thử thật ở đầu đợt 1.
+
+## 11. Bù sau bước Trải nghiệm, lc chốt 31/12/2026
+- **Trả lời câu máy hỏi.** Thêm `POST .../dieu-khien {viec:'tra', khoa, dau, dong_y|chu}` → `{tt}`. `khoa` là mã dòng Sổ `cho_ban` trong nhánh, `dau` là dấu của nguyên câu hỏi; câu đã đổi thì 409. Lưu ở chỗ `yc_quyet` đang lưu, không thêm bảng. Phiên đọc câu trả lời qua khóa đọc (`?luot=`, `?con=`), không chờ lên bản. Phiên cũ đã im quá 120 phút thì việc vào nhóm Giao tiếp, người bấm mới mở phiên mới. Câu trả lời không thay cho nút Duyệt bản.
+- **Máy đang kiểm, kiểm hỏng:** là dòng phụ của Đang làm, không thêm trạng thái. Hỏng và im quá 120 phút thì thành Đứng im.
+- **Lệnh gõ** nhận từ 2 chữ cái, hoặc chỉ có ảnh. Việc và ảnh lưu trong một lần gọi: ảnh hỏng thì không sinh việc.
+- **Giao từ cửa nào** thì Điều khiển đội cũng hiện, cùng nhãn. Mất mạng thì câu báo không bị đồng hồ ghi đè.
