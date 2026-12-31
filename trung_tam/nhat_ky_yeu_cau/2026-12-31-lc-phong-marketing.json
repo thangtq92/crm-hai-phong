@@ -210,5 +210,234 @@
   "agent": [],
   "phat_sinh": "Không có",
   "bai_hoc": "Thêm thị trường mới thì soát tiền tệ, múi giờ, luật dữ liệu trước khi viết lời chào."
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-tinh-nang-chinh",
+  "luc": "2026-12-31T22:06",
+  "tt": "xong",
+  "hoi": "Khách chỉ cần vài tính năng chính của phần mềm: lập bảng phân tích chuyên sâu theo hướng này, đừng rộng lan man",
+  "ket_qua": "Có bảng phân tích tính năng nên bán trước, kèm việc phải xong trước khi nhận khách. Đã được thay bằng bản một giải pháp.",
+  "van_de": "Bản đầu còn hai lời chào, vẫn rộng.",
+  "giai_phap": "Chốt một lời chào duy nhất, tính năng khác bán thêm sau.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:06"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:10"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Bán phần mềm nhiều tính năng thì chọn một việc của khách, không kể danh sách.",
+  "xong_luc": "2026-12-31T22:10"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-mot-giai-phap",
+  "luc": "2026-12-31T22:10",
+  "tt": "xong",
+  "hoi": "Giải pháp quản lý khách hàng và chăm sóc lại khách cũ tăng trưởng lợi nhuận.",
+  "ket_qua": "Bảng phân tích, chiến dịch, lịch bài, kịch bản và bối cảnh của đội agent đã sửa theo một giải pháp, bốn màn.",
+  "van_de": "Chưa có giá, chưa có số thật được phép công bố, menu của khách mới còn dài.",
+  "giai_phap": "Tính điểm hòa vốn bằng số của từng shop, không hứa phần trăm. Làm bản gọn cho khách mới trước khi nhận khách.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:10"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:20"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Nói về lợi nhuận thì tính bằng số của khách, không hứa kết quả.",
+  "xong_luc": "2026-12-31T22:20"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-phan-tich-sau",
+  "luc": "2026-12-31T22:28",
+  "tt": "xong",
+  "hoi": "Kịch bản video phải 50 tới 70 giây; phân tích còn cơ bản, cần nạp kiến thức CMO, Marketing nền tảng, mô hình thành công, thị trường, đối thủ, kênh, ưu nhược phần mềm, mô hình kinh doanh, cách ra mắt; làm thành quy trình phân tích hẳn hoi",
+  "ket_qua": "Có quy trình phân tích 8 bước kèm kết quả lần đầu cho CRM, ba kịch bản video 55 tới 60 giây, bảng tính lãi gọi khách cũ, bối cảnh mới cho đội agent.",
+  "van_de": "CRM đếm mọi đơn trong 15 ngày sau khi nói chuyện là nhờ chăm lại, chưa so với nhóm không gọi nên số cao hơn thật.",
+  "giai_phap": "Đề xuất thêm phần để riêng một nhóm khách không gọi rồi so hai nhóm. Đụng phần lõi nên chờ chủ dự án duyệt.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:28"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:37"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Số hiệu quả chăm khách phải trừ khách đằng nào cũng mua, nếu không sẽ kết luận ngược.",
+  "xong_luc": "2026-12-31T22:37"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-kich-ban-tu-nhien",
+  "luc": "2026-12-31T22:43",
+  "tt": "xong",
+  "hoi": "Kịch bản vẫn còn giọng AI, chưa tự nhiên, chưa nghiên cứu sâu: tối ưu thêm 5 phương án rồi chọn 1 phương án tốt nhất",
+  "ket_qua": "Có 5 phương án kịch bản, chọn loạt Chuyện đầu ngõ, viết đủ ba tập khoảng 55 tới 60 giây. Đội agent có mục giọng kể mới.",
+  "van_de": "Mới tìm được vài lời thật của người bán trên mạng, chưa phỏng vấn đúng ngành.",
+  "giai_phap": "Thay dần bằng lời của 10 chủ shop phỏng vấn trong tháng 1.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:43"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:48"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Viết lời nói phải bắt đầu từ lời thật và một người nói cụ thể, không từ khung kịch bản.",
+  "xong_luc": "2026-12-31T22:48"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-gia-pheu-99k",
+  "luc": "2026-12-31T22:44",
+  "tt": "xong",
+  "hoi": "Phân tích giá bán và tạo phễu, ví dụ quảng cáo thu 99 nghìn cho trải nghiệm 7 ngày đủ tính năng",
+  "ket_qua": "Có bảng giá đề xuất, so năm phễu, bài toán lãi lỗ và ba đợt chạy thử có mốc dừng.",
+  "van_de": "Chưa có số chạy thật; thu tiền cần luật sư trả lời về dữ liệu trước.",
+  "giai_phap": "Thử với 10 shop quen trước, rồi mới quảng cáo tối đa 5 triệu. Chờ chủ dự án duyệt giá.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:44"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:48"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Bản thử ngắn chỉ có ích khi khách thấy dữ liệu của chính mình ngay ngày đầu.",
+  "xong_luc": "2026-12-31T22:48"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tu_van",
+  "id": "lc-3112-hook-goi-trai-nghiem",
+  "luc": "2026-12-31T22:54",
+  "tt": "xong",
+  "hoi": "Tối ưu tiếp phương án 1, cảnh mở đầu đủ thoại, âm thanh, bối cảnh, hiệu ứng. Giá vẫn thu 99 nghìn một tuần trải nghiệm, phân tích sâu theo hướng này",
+  "ket_qua": "Ba tập Chuyện đầu ngõ viết lại, mỗi tập ba cảnh mở đầu và hai đoạn kết. Tài liệu gói trải nghiệm có việc từng ngày, trang bán, tin nhắn mẫu, cách chốt ngày 7.",
+  "van_de": "Chưa thu tiền được trước khi luật sư trả lời về dữ liệu khách.",
+  "giai_phap": "Quay cùng buổi đoạn kết cho kênh và đoạn kết bán hàng, tới lúc mở bán mới dùng đoạn sau.",
+  "loai_vd": "cho",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:54"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:58"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Vật trong cảnh mở đầu nên quay lại ở cuối, người xem có lý do ở lại.",
+  "xong_luc": "2026-12-31T22:58"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-bai-toan-tong-quat",
+  "luc": "2026-12-31T22:58",
+  "tt": "cho_len",
+  "hoi": "Cần bài toán tổng quát hơn từ phần nội dung này, đưa lên Roadmap dự án để kiểm tra, phê duyệt, làm xong báo lên Thông báo",
+  "ket_qua": "Bài toán tổng quát và năm chặng năm 2027 vào Lộ trình, Duyệt việc ở ngăn Chờ duyệt. Việc mới vào Chờ duyệt thì chuông báo người giao việc.",
+  "van_de": "CRM chưa báo chuông khi có đề xuất mới. Kho mã công khai nên không ghi mục tiêu, tiền vào đây.",
+  "giai_phap": "Thêm tin chuông ở luồng tự lấy yêu cầu. Con số để trong tài liệu riêng, mỗi mục có link.",
+  "loai_vd": "gioi_han",
+  "ban": "10.0",
+  "ma": "claude/project-thread-5r48sy",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:58"
+   },
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-31T23:12"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [],
+  "viec_nho": "Phần mã chỉ thêm một tin chuông ở luồng có sẵn, đã có bài kiểm che đủ.",
+  "phat_sinh": "Tệp Duyệt việc đang có nhánh khác sửa nên đặt phần mới ở tệp lấy tự động.",
+  "bai_hoc": "Trước khi ghi đề xuất vào Sổ, bỏ con số nội bộ vì kho mã ai cũng đọc được."
  }
 ]

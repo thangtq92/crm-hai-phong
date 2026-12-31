@@ -1,8 +1,10 @@
-# 9.8: Đội agent thành 13 nhân sự AI: báo cáo ngày, tuần, tháng, quý, năm, duyệt chéo, tự nhắn trong nhóm; kèm 9.7 Marketing và Media, 9.6 POS Cake chặn sai tiền, 9.5 đếm số, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
+# 10.0: Bài toán tổng quát bán CRM 2027 ở Lộ trình chờ duyệt, việc chờ duyệt thì chuông báo; kèm 9.8 đội nhân sự AI, 9.7 Marketing và Media, 9.6 POS Cake chặn sai tiền, 9.5 đếm số, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền, 8.9 tới 8.4
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.4: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong. Riêng 9.6: CRM có thể báo Đã xác nhận sang POS Cake thật. Mặc định tắt, chỉ chạy khi người có quyền bật ở màn Đồng bộ POS
 
 **Cập nhật**
+- Lộ trình và Duyệt việc có bài toán tổng quát bán CRM 2027 cùng năm chặng, đang chờ duyệt. Mỗi mục có link tài liệu đầy đủ.
+- Có việc mới vào ngăn Chờ duyệt thì chuông báo người giao việc một tin, nêu tên việc, có nút mở để duyệt.
 - Báo cáo đội AI: 13 nhân sự AI có báo cáo ngày, tuần, tháng, quý, năm. Xem ai xong gì, đang chờ ai duyệt, vướng ở đâu, việc sắp tới. [màn: phong-lap-trinh; dự án: trung-tam]
 - Nhân sự AI duyệt chéo việc của nhau, không ai tự duyệt việc mình. Hai cổng duyệt yêu cầu và duyệt lên bản vẫn chỉ của Chủ hệ thống. [màn: phong-lap-trinh; dự án: trung-tam]
 - Đội AI tự vào nhóm chat HPG - Phòng Công Nghệ, nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Tin này không rung điện thoại. Đổi hoặc tắt ở Báo cáo đội AI.
