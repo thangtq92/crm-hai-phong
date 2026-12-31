@@ -11,14 +11,14 @@
   "hoi": "Hãy chuyển Leader sang Linh Chi lc gấp, bạn hết token rồi",
   "loai_vd": "gioi_han",
   "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "bai_hoc": "Tạo thư mục mới ở gốc kho thì phải mở trong .gitignore, commit xong xem git show --stat có đủ tệp chưa.",
   "agent": [],
   "id": "qt-3112-giao-lc-truong-ca",
   "tk": "lc",
   "ma": "viec/lc-truong-ca",
-  "ket_qua": "GIAO VIỆC lc: nhận vai Trưởng điều phối. Đọc ban-giao/BAN-GIAO.md rồi làm theo thứ tự ghi trong đó.",
-  "van_de": "Năm nhánh viết dở, chưa kiểm trọn bộ, chưa soát. qt đã dừng agent và tắt lịch.",
-  "giai_phap": "Đẩy một commit nhận việc lên viec/lc-truong-ca, hoàn thiện và soát từng nhánh rồi mới ghép.",
+  "ket_qua": "lc đã nhận vai Trưởng điều phối, đang hoàn thiện và soát năm nhánh dở.",
+  "van_de": "Tệp ban-giao/BAN-GIAO.md của qt không lên GitHub vì .gitignore chặn thư mục mới. Năm nhánh viết dở, chưa kiểm trọn bộ, chưa soát.",
+  "giai_phap": "Dựng lại tệp bàn giao từ phiếu, Sổ và mã các nhánh; mở .gitignore cho ban-giao/.",
   "tien_trinh": [
    {
     "ten": "qt dừng, đẩy hết phần dở, bàn giao",
@@ -26,11 +26,38 @@
    },
    {
     "ten": "lc nhận vai Trưởng",
-    "luc": ""
+    "luc": "2026-12-31T18:08"
    },
    {
     "ten": "Ghép năm nhánh",
     "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-31T18:08",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Không chia việc cho TK qt nữa vì hết token",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "id": "lc-3112-khong-giao-qt",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Ghi thành quy tắc ở mục 8 CLAUDE.md. Việc qt đang giữ do lc làm tiếp.",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "tien_trinh": [
+   {
+    "ten": "Ghi quy tắc, đẩy lên GitHub",
+    "luc": "2026-12-31T18:08"
    }
   ]
  }
