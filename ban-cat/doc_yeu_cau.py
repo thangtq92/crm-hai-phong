@@ -53,11 +53,25 @@ class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def goi(duong, tk='', goc=GOC):
-    y = urllib.request.Request(goc + duong, headers={'Authorization': 'Bearer giu-cho', 'X-CRM-Noi': noi(tk), 'User-Agent': 'CRM-doc-yeu-cau'})
+def goi(duong, tk='', goc=GOC, them=None):
+    """them: dòng tiêu đề thêm, ví dụ dòng riêng của khóa khác, cũng chỉ mang chữ giữ chỗ."""
+    y = urllib.request.Request(goc + duong, headers={**(them or {}), 'Authorization': 'Bearer giu-cho', 'X-CRM-Noi': noi(tk), 'User-Agent': 'CRM-doc-yeu-cau'})
     ctx = ssl.create_default_context(cafile=CA if os.path.exists(CA) else None)
     with urllib.request.build_opener(_KhongChuyenHuong, urllib.request.HTTPSHandler(context=ctx)).open(y, timeout=40) as r:
         return r.read()
+
+
+def bao_hong(e, sua=SUA):
+    """In lý do không đọc được, trả mã thoát. sua: các bước sửa khi CRM từ chối khóa."""
+    if not isinstance(e, urllib.error.HTTPError):
+        print(f'Không nối được tới CRM: {type(e).__name__}. Xem Network access của môi trường có cho phép địa chỉ CRM không.', file=sys.stderr)
+        return 2
+    try:
+        loi = str(json.loads(e.read(5000)).get('loi', ''))
+    except (ValueError, AttributeError, OSError):
+        loi = ''
+    print(sua.format(ma=e.code, loi=loi) if e.code in (401, 403) else f'CRM trả lỗi {e.code}. {loi}', file=sys.stderr)
+    return 1 if e.code in (401, 403) else 2
 
 
 def main(a, goc=GOC):
@@ -93,16 +107,8 @@ def main(a, goc=GOC):
             print('KHÔNG CÓ trong việc đã duyệt chưa xong: ' + ', '.join(thieu), file=sys.stderr)
             return 3
         return 0
-    except urllib.error.HTTPError as e:
-        try:
-            loi = str(json.loads(e.read(5000)).get('loi', ''))
-        except (ValueError, AttributeError, OSError):
-            loi = ''
-        print(SUA.format(ma=e.code, loi=loi) if e.code in (401, 403) else f'CRM trả lỗi {e.code}. {loi}', file=sys.stderr)
-        return 1 if e.code in (401, 403) else 2
-    except (OSError, ValueError, KeyError) as e:
-        print(f'Không nối được tới CRM: {type(e).__name__}. Xem Network access của môi trường có cho phép địa chỉ CRM không.', file=sys.stderr)
-        return 2
+    except (OSError, ValueError, KeyError) as e:  # HTTPError là một loại OSError
+        return bao_hong(e)
 
 
 if __name__ == '__main__':

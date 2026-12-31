@@ -26,6 +26,9 @@ with May(8727) as m:
     m.kt('che tên trong ngoặc, số điện thoại, email, khóa', not any(x in c for x in ('Mẫu', '345', '678', '@', 'abc123', '90114')), c)
     c = so_loi.che("invalid literal: '" + 'Nguyễn Mẫu ' * 600 + "'")
     m.kt('chữ quá dài bị cắt mất dấu đóng ngoặc vẫn che hết', 'Mẫu' not in c and c.startswith('invalid literal'), c)
+    c = so_loi.che('khóa hpx_' + 'Ab-9_' * 9 + ' mật khẩu: MatMau9x, token=TokMau7y, api key = KeyMau5z')
+    m.kt('che khóa CRM cấp, mật khẩu, token viết trần trong câu lỗi', not any(x in c for x in ('Ab-9', 'MatMau', 'TokMau', 'KeyMau')), c)
+    m.kt('câu nói về mật khẩu, khóa mà không kèm giá trị thì giữ nguyên', so_loi.che('Mật khẩu chưa đúng, token đã hết hạn') == 'Mật khẩu chưa đúng, token đã hết hạn')
     m.kt('dấu nháy lẻ trong câu ngắn không bị che nhầm', so_loi.che("Can't find variable: tenKy") == "Can't find variable: tenKy")
     JS = r"""const s = require('fs').readFileSync(0, 'utf8'), che = eval(s.match(/const che = (.*);\n/)[1]);
 console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat(600) + "'"), che("Can't find variable: tenKy"), che('')]));"""

@@ -23,6 +23,8 @@ def che(chu, dai=300):
         chu = _HO.sub('‹…›', chu)
     chu = re.sub(r'[\w.+-]+@[\w-]+\.[\w.-]+', '‹email›', chu)
     chu = re.sub(r'(?i)\b(EAA|eyJ|sk-|Bearer\s)[\w.\-]+', '‹khóa›', chu)
+    chu = re.sub(r'\bhp[a-z]_[\w-]{16,}', '‹khóa›', chu)  # khóa CRM cấp cho máy ngoài
+    chu = re.sub(r'(?i)(mật khẩu|mat khau|password|token|api[ _-]?key)(\s*[:=]\s*)[^\s,;)]+', r'\1\2‹khóa›', chu)
     chu = re.sub(r'\+?\d(?:[ .\-]?\d){3,}', '#', chu)
     return re.sub(r'\s+', ' ', chu).strip()[:dai]
 

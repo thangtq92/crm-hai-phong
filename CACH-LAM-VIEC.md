@@ -17,7 +17,7 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 | Gộp vào `main`, viết `BAN-TIEP.md`, đưa lên Golive | Được, theo `CLAUDE.md` mục 7 | Được, theo `CLAUDE.md` mục 7 |
 | Quyết việc phải hỏi riêng (giá, lương, quyền, xóa dữ liệu, mở ra ngoài) | Chủ dự án | Chủ dự án, không tự quyết |
 
-**Đọc việc từ CRM.** Phiên cloud chạy `python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-<số> ... --anh <thư mục>`, thêm `--tk qt|lc|th` khi biết mình là ai. Không gọi tay bằng curl: CRM coi là máy quét và không nói được lý do. Lệnh báo không cho đọc thì chép nguyên các bước nó in ra cho chủ dự án, không đoán nội dung việc.
+**Đọc việc từ CRM.** Phiên cloud chạy `python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-<số> ... --anh <thư mục>`, thêm `--tk qt|lc|th` khi biết mình là ai. Không gọi tay bằng curl: CRM coi là máy quét và không nói được lý do. Lệnh báo không cho đọc thì chép nguyên các bước nó in ra cho chủ dự án, không đoán nội dung việc. Đọc Sổ lỗi thì chạy `ban-cat/doc_so_loi.py`, khóa riêng, gắn ở dòng `X-Xem-Key`.
 
 **Phiếu từ thẻ Điều phối trong CRM.** `python3 -X utf8 -B ban-cat/doc_yeu_cau.py --cua <mã>` in việc mới giao cho mình, việc người khác chuyển sang và thứ tự lên bản. Việc mới thì mở nhánh `viec/<mã>-yc-<số>-<tên>` để màn nhận ra. Việc chuyển sang thì làm tiếp đúng nhánh ghi trong phiếu; đó là lời giao tiếp việc, nên được đẩy vào nhánh của tài khoản kia. Chưa gắn khóa đọc thì vẫn theo phiếu `GIAO VIỆC` trong nhánh như bên dưới.
 

@@ -85,6 +85,16 @@ with May(8769) as m:
     os.environ['CRM_NOI'] = 'Đội <làm> việc.vn'
     kt('tên môi trường được làm sạch, tài khoản sai mẫu thì bỏ', doc_yeu_cau.noi('qtx').split('|')[0] == '' and '%3C' not in doc_yeu_cau.noi('qt') and '.' not in doc_yeu_cau.noi('qt'))
 
+    # ---------- Khóa có dòng riêng: Authorization cầm khóa loại này đã cũ thì vẫn nói đúng lý do; cầm khóa khác thì là chưa gửi khóa ----------
+    KX, LX = '/tt/api/so-loi/khoa', '/tt/api/so-loi/tu-xa'
+    x1 = q.post(KX, {'viec': 'tao', 'mat_khau': m.mk})[1]['khoa']
+    q.post(KX, {'viec': 'tao', 'mat_khau': m.mk})
+    goi(x1, 'lc|cloud||X1', LX)
+    goi(k2, 'lc|cloud||X2', LX)
+    time.sleep(.15)
+    kq = {r.get('ten'): r['kq'] for k in q.get(D)[1]['cap'] if k['ma'] == 'xem_tu_xa' for r in k['noi']}
+    kt('khóa Sổ lỗi: lý do đúng theo từng dòng tiêu đề', kq == {'X1': 'cu', 'X2': 'khong'}, kq)
+
     # ---------- Người lạ ----------
     truoc = len(xem()['noi'])
     for v in ('qt|cloud||<b>x</b>', 'qt|cloud||vao%20xau.vn', 'QT|cloud||x', 'qt|la||x', 'qt|cloud|session_<x>|x', 'x' * 900):

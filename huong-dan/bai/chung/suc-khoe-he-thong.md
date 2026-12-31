@@ -296,7 +296,8 @@ Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc m�
 ### Cho Claude trên cloud xem Sổ lỗi khi máy của bạn tắt
 
 1. Kéo xuống cuối màn Sổ lỗi, ở khối [[Khóa xem từ xa]] bấm [[Tạo khóa]], nhập mật khẩu của bạn.
-2. Bấm [[Chép khóa]] rồi dán vào ô bảo mật Claude mở ra. Đừng dán vào chat.
+2. Bấm [[Chép khóa]]. Đừng dán vào chat.
+3. Trên claude.ai/code, mở môi trường của phiên, vào Network secrets, bấm Add secret. Website là địa chỉ CRM, Header là `X-Xem-Key`, Prefix để trống, Value là khóa vừa chép.
 
 Khóa chỉ đọc lỗi, tốc độ, CPU, RAM. Không đọc được khách, đơn, nhân sự và không sửa được gì. Có khóa đúng thì Claude trên cloud xem được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa dùng 90 ngày. Nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]], khóa cũ hỏng ngay. Chỉ người duyệt bản mới thấy khối này.
 
