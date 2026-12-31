@@ -60,7 +60,7 @@
   "loai_vd": "gioi_han",
   "van_de": "Việc 4 đụng trung_tam/suc_khoe.py mà lc đang sửa, nên để cuối.",
   "giai_phap": "Mỗi việc một bản. Đo trước, đo sau bằng ban-cat/do-suc-chiu.py. Sao lưu phải khôi phục thử. Báo cáo phải khớp từng đồng với cách cũ ở cả năm dự án.",
-  "phat_sinh": "Việc 1 xong, đo từ 6 giây còn dưới 2,2 giây, là bản 9.3 đang chờ GitHub. Việc 2 viết xong, khôi phục thử đạt, đang có người kiểm; giữ lại tới khi bản lõi 9.2 chạy yên một ngày. th lấy số bản 9.2 và 9.3, lc lấy từ 9.4.",
+  "phat_sinh": "Việc 1 xong, đo từ 6 giây còn dưới 2,2 giây, đã vào main là bản 9.3. Việc 2 ở nhánh viec/th-sao-luu-dung-yen, khôi phục thử đạt, người khác đã kiểm, lỗi đã sửa; giữ lại tới khi bản lõi 9.2 chạy yên một ngày. th lấy số bản 9.2 và 9.3, lc lấy từ 9.4.",
   "bai_hoc": "Không có",
   "agent": [],
   "tk": "th",
