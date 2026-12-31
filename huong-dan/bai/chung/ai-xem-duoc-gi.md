@@ -1,7 +1,7 @@
 ---
 ten: Phân quyền cho từng vị trí
 hoi: Nhân viên có xem được khách và số liệu của người khác không?
-tom: Mỗi người một vai trò. Sale chỉ thấy khách của mình, giám đốc xem mọi số mà không sửa, quản lý làm được tất cả.
+tom: Mỗi người một vai trò. Sale chỉ thấy khách của mình, giám đốc xem mọi số mà không sửa, quản lý làm gần hết. Quyền nhạy cảm thì chỉ Chủ hệ thống cấp.
 ai: quanly
 man: cai-dat
 tep: loi/crm/quyen.py, loi/web/js/phan-quyen.js, loi/web/js/cai-dat.js, loi/crm/dau_vet.py
@@ -13,7 +13,7 @@ Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấ
 
 | Vai trò | Thấy gì, làm được gì |
 |---|---|
-| [[Quản lý]] | Toàn quyền, gồm phân quyền cho người khác |
+| [[Quản lý]] | Mọi việc trong dự án, gồm phân quyền cho người khác. Riêng ba quyền ở mục dưới thì chỉ Chủ hệ thống cấp |
 | [[Giám đốc]] | Xem mọi số liệu, không sửa |
 | [[Trưởng nhóm]] | Xem cả đội, chia khách, duyệt giảm giá, chấm điểm |
 | [[Nhân viên sale]] | Chỉ thấy khách và số của mình |
@@ -25,6 +25,14 @@ Quản lý và Giám đốc không có tên trong bảng xếp hạng sale. Đơ
 Màn [[Phòng Media]] lúc đầu chỉ Quản lý thấy. Muốn đội làm video dùng được thì bật ba quyền: [[Phòng Media]], [[Thêm mẫu, đề bài, kịch bản video]] và, với người duyệt, [[Duyệt kịch bản, duyệt chi video]]. Xem bài [Làm video ở Phòng Media](lam-video-phong-media).
 
 Đây là vai trò của dự án bán hàng. Bảng đủ từng quyền của mọi loại dự án, gồm dự án dịch vụ, xem bài [Phân quyền theo từng loại dự án](quyen-tung-loai-du-an).
+
+## Việc chỉ Chủ hệ thống làm được
+
+- Cho một người vai [[Quản lý]], hoặc vai có quyền [[Xem khách và số liệu cả đội]], [[Xuất danh sách khách]], [[Bật kết nối, đặt trần tiền]]. Bật các quyền này cho một vai cũng vậy. Quản lý dự án vẫn tắt bớt được, nhưng tắt rồi thì chỉ Chủ bật lại.
+- Bật tắt kết nối POS Cake, đẩy đơn sang POS Cake, lấy tin nhắn Pancake, bật Facebook thật, đặt trần tiền quảng cáo và tiền AI. Ban đầu chỉ Chủ có. Muốn giao cho quản lý, Chủ mở vai Quản lý ở Phân quyền rồi bật [[Bật kết nối, đặt trần tiền]].
+- Khóa hoặc đổi vai của một Chủ hệ thống khác.
+
+Người đang giữ vai có các quyền này từ trước vẫn giữ nguyên. Chỗ nào bị khóa thì màn ghi rõ ai làm được.
 
 ## Khi vai trò có sẵn chưa vừa
 
@@ -73,5 +81,5 @@ them | Nút ba chấm | Sửa vai trò, hoặc khóa tài khoản và giao khác
 :::
 
 :::luu-y
-Nhân viên nói thiếu màn hình hay thiếu số thì xem vai trò trước. Phần lớn là do quyền, không phải phần mềm mất dữ liệu. Người nghỉ việc thì khóa tài khoản ngay trong ngày.
+Nhân viên nói thiếu màn hình hay thiếu số thì xem vai trò trước. Phần lớn là do quyền, không phải phần mềm mất dữ liệu. Người nghỉ việc thì khóa tài khoản ngay trong ngày. Khóa ở dự án thì phải mở lại ở dự án, mở ở Trung tâm không tự mở theo.
 :::

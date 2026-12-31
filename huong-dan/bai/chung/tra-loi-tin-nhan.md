@@ -82,9 +82,9 @@ Bấm [[Khách chờ]] ở đầu màn. Nút này chỉ hiện với người đ
 Khách [[Bỏ sót]] là khách chờ quá {{trung_tam/cho_khach.py:NGUONG_TRUONG}} phút trong giờ làm mà chưa ai trả lời. Trả lời muộn vẫn tính là bỏ sót. Hết ca cuối, chuông gửi một tin tổng kết cho trưởng nhóm và Chủ hệ thống.
 
 :::quan-ly
-Nối Page, bật lấy tin và cho phép trả lời ở nút [[Cài đặt]] ngay trên màn này. Nội dung tin tự xóa sau {{loi/crm/nguon/pk_chat.py:GIU}} ngày. Khách và đơn hàng vẫn giữ.
+Nối Page, bật lấy tin và cho phép trả lời ở nút [[Cài đặt]] ngay trên màn này. Các công tắc đó do Chủ hệ thống, hoặc người được cấp quyền [[Bật kết nối, đặt trần tiền]]. Nội dung tin tự xóa sau {{loi/crm/nguon/pk_chat.py:GIU}} ngày. Khách và đơn hàng vẫn giữ.
 
-AI đang tắt sẵn. Chủ hệ thống dán khóa Claude trước. Có khóa rồi thì người có quyền [[Sao lưu, dữ liệu mẫu]] mở [[Cài đặt]], phần [[AI đọc tin, soạn đơn]], gạt công tắc sang [[Đang bật]]. Bật lên là nội dung chat được gửi sang Claude để đọc; CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt.
+AI đang tắt sẵn. Chủ hệ thống dán khóa Claude trước. Có khóa rồi thì Chủ, hoặc người được cấp quyền [[Bật kết nối, đặt trần tiền]], mở [[Cài đặt]], phần [[AI đọc tin, soạn đơn]], gạt công tắc sang [[Đang bật]]. Bật lên là nội dung chat được gửi sang Claude để đọc; CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt.
 
 Đang bật mà khóa hỏng hay hết tiền thì AI tự tắt. Người có quyền trên thấy dải báo ở đầu màn, bấm [[Ẩn]] để đóng. Lý do vẫn nằm trong [[Cài đặt]].
 

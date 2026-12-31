@@ -28,7 +28,7 @@ Hai lớp đầu xem bài [Phần dùng chung cho mọi dự án](dung-chung-moi
 | Dịch vụ | Menu có Kế hoạch và hạng mục, Chờ duyệt, Hợp đồng. Không có Đơn hàng | Mục Dự án dịch vụ |
 
 :::luu-y
-Các bảng dưới đây là quyền ban đầu của mỗi vai trò. Quản lý dự án có thể đã bật tắt lại. Muốn biết quyền đang dùng thật, mở Cài đặt, mục [[Phân quyền]] rồi bấm [[So sánh]].
+Các bảng dưới đây là quyền ban đầu của mỗi vai trò. Quản lý dự án có thể đã bật tắt lại. Vai Quản lý, quyền xem cả đội, xuất danh sách khách và đặt trần tiền thì chỉ Chủ hệ thống cấp. Muốn biết quyền đang dùng thật, mở Cài đặt, mục [[Phân quyền]] rồi bấm [[So sánh]].
 :::
 
 :::hinh ht-so-sanh So sánh quyền đang dùng thật giữa các vai trò

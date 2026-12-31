@@ -56,6 +56,7 @@ Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-c
 ## 8. Nhiều tài khoản Claude cùng code, bắt buộc
 Chi tiết: `CACH-LAM-VIEC.md`, mục Hai tài khoản. Chủ dự án yêu cầu ngày 29/12/2026.
 - Biết mình là ai trước khi làm: mã `qt` là tài khoản quyetthang, `lc` là tài khoản thứ hai, `th` là tài khoản thứ ba. Phiên không phải của quyetthang mà người dùng chưa nói mã thì hỏi, không đoán. Nhánh luôn là `viec/<mã>-<tên-việc>`, cắt từ `main` mới nhất.
+- `qt` là tài khoản điều phối: chỉ chia việc, xếp thứ tự gộp và báo cáo chủ dự án. Viết mã, chạy kiểm là việc của `lc` và `th`.
 - Trước khi sửa: chạy `python3 -X utf8 -B ban-cat/ai_lam.py <các tệp sẽ sửa>`. Báo trùng thì dừng, hỏi người đang ngồi với mình, không sửa đè.
 - Nhận việc bằng cách đẩy nhánh lên GitHub ngay từ đầu, không đợi làm xong.
 - Việc giao sẵn cho mã của mình nằm ở nhánh `viec/<mã>-...` có dòng `GIAO VIỆC` trong Sổ yêu cầu: xem trước khi nhận việc mới.

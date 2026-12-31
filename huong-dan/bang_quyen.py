@@ -18,7 +18,7 @@ MA = r'''
 import importlib, json, sys
 sys.path.insert(0, sys.argv[1])
 from crm import quyen as q
-vai = {k: (v[0], v[1], sorted(q.TAT_CA if k == 'quanly' else q.hieu_luc(v[2]))) for k, v in q.CO_SAN.items()}
+vai = {k: (v[0], v[1], sorted(q.QUAN_LY if k == 'quanly' else q.hieu_luc(v[2]))) for k, v in q.CO_SAN.items()}
 nhom = [(n, [x for x in ds if x[0] not in q.KHONG_BAY]) for n, ds in q.NHOM]
 print(json.dumps(dict(nhom=nhom, vai=vai, can=q.CAN, ten=q.TEN), ensure_ascii=False))
 '''
