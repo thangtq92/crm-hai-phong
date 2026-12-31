@@ -1,8 +1,13 @@
-# 9.2: Đơn giao lỗi quá 2 giờ chưa ai gọi thì báo trưởng nhóm; kèm 9.1 thanh dưới điện thoại, 9.0 siết quyền về Chủ, đổi khóa phải có mật khẩu; kèm 8.9 đội agent chuyển động, 8.8 báo bản mới và tắt phóng trang, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
+# 9.3: Tắt được hộp điểm danh trên điện thoại, bảng việc agent nói đúng ai đang làm; kèm 9.2 đơn giao lỗi báo trưởng nhóm, 9.1 thanh dưới điện thoại, 9.0 siết quyền về Chủ, 8.9 đội agent, 8.8 báo bản mới, 8.7 Tri thức, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
 
-Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
+Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.3: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong
 
 **Cập nhật**
+- Hộp điểm danh trên điện thoại tắt được bằng nút Tắt trên điện thoại này, phím Esc hoặc nút Lùi, tải lại trang không hỏi lại lượt đó. Tắt không tính là đã điểm danh. Bấm có mặt và chấm công vẫn chỉ trên máy tính. [màn: cham-cong; dự án: trung-tam; yêu cầu: YC-141]
+- Bảng việc của agent chỉ ghi đang làm khi có bằng chứng, nói rõ agent nào. Lượt chưa có tin xong hoặc mất tin có nhãn riêng. Việc chưa có người nhận nằm ở Chưa giao cho ai. [màn: phong-lap-trinh; dự án: trung-tam]
+- Sức khỏe hệ thống đếm riêng lượt gặp lúc dự án mở lại theo lệnh. Dự án tự chết, treo, trả lỗi máy chủ vẫn tính là hỏng. [màn: suc-khoe; dự án: trung-tam]
+- Cải tiến mỗi ngày mở nhanh hơn từ lần thứ hai, vì nhớ số của các ngày đã qua.
+- Phiên Claude đọc được Sổ lỗi bằng khóa xem riêng, gắn cạnh khóa đọc yêu cầu. Chữ giống khóa, mật khẩu trong câu lỗi được che thêm.
 - Đơn giao lỗi quá 2 giờ làm việc mà chưa ai liên hệ khách thì chuông báo trưởng nhóm. Lỗi ngoài giờ làm thì tính từ đầu ca sau. Có người gọi hoặc nhắn khách thì tin tự hết. Chỉ báo người, không tự gửi tin cho khách. [màn: pos-hoan; dự án: tat-ca; yêu cầu: YC-44]
 - Điện thoại: thanh dưới đổi theo chức năng đang mở, màn đã ghim và hay mở đứng trước. Menu đầy đủ mở ở nút ba gạch góc trên bên trái, Chat ở góc trên bên phải. [màn: trang-toi; dự án: trung-tam]
 - Bỏ khoảng 300 dòng mã, kiểu giao diện và đường API không còn nơi dùng. Màn hình, nút và số liệu giữ nguyên.
@@ -39,6 +44,8 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Nơi nhận có công tắc Tự chuyển khách mới, mặc định tắt.
 
 **Đã sửa lỗi**
+- Đơn hàng trên điện thoại: nhãn nhà mạng và số điện thoại không còn đè lên Thu COD, tên người dài không làm tràn nhãn lọc. [màn: don; dự án: tat-ca]
+- Duyệt hạng mục dịch vụ khi dữ liệu gửi lên sai kiểu thì báo câu dễ hiểu, không báo lỗi máy chủ.
 - Màn Cấu trúc mã không còn báo thừa oan các đường API và tệp đang dùng. Phần soi bảo mật đọc thêm bốn tệp trước đây bị bỏ sót.
 - Người đã rời dự án vẫn đọc được tin cũ của dự án đó trên chuông.
 - Dự án dịch vụ: người vừa làm vừa có quyền duyệt rút tên mình ra lúc đang chờ duyệt rồi tự duyệt. Bài viết ở Lịch nội dung cũng vậy.
@@ -52,9 +59,10 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Link và khóa Google Sheet vẫn do người nạp dữ liệu tự nối, chưa nằm trong phần chỉ Chủ đổi.
 - Địa chỉ máy chủ còn nằm trong vài lệnh chạy ở máy Windows. Chờ tạo tệp cấu hình ở máy đó rồi mới bỏ được.
 - Phòng Media: mở lại kịch bản, bỏ kịch bản, giao video có xử lý mà chưa có nút. Chờ chủ dự án chọn thêm nút hay bỏ.
-- Điện thoại: ở chế độ Chọn, nhãn nhà mạng che chữ Thu COD. Tên người dài làm tràn nhãn lọc.
+- Hai bên cùng sửa một đơn ở CRM và POS Cake đúng lúc thì tiền thu hộ có thể về số cũ hoặc mất món vừa thêm. Bản vá đang kiểm, lên ở bản sau. Trong lúc chờ, không sửa cùng một đơn ở hai nơi cùng lúc.
 
 **Nguy cơ còn lại**
+- Bảng việc agent: chưa thử hook trong phiên Claude thật. Agent chạy một lệnh dài quá 30 phút có thể bị ghi là đã xong.
 - Nhắn khách qua Zalo hay điện thoại riêng mà không bấm kết quả gọi thì CRM vẫn coi là chưa ai liên hệ. Lần đầu lên, các đơn giao lỗi đang bỏ quên sẽ được báo gộp trong một tin.
 - Sổ yêu cầu mới ghi tên agent ở bốn việc nên cả đội còn ở cấp Lính mới. Cấp tăng dần khi các phiên ghi agent nào làm việc nào.
 - Người bị dự án khóa từ trước bản này: máy không biết ai đã khóa, nên mở ở Trung tâm xong vẫn phải mở thêm ở dự án. CRM báo rõ tên dự án.
