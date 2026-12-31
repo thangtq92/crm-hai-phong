@@ -1,0 +1,44 @@
+[
+ {
+  "tk": "lc",
+  "phien": "Cloud 01/01, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-0101-ho-so-nap-mot-lan",
+  "luc": "2027-01-01T06:51",
+  "tt": "cho_len",
+  "ban": "10.4",
+  "ma": "viec/lc-ho-so-nap-mot-lan",
+  "hoi": "Viết tính năng đẩy Hồ sơ dự án lên một lần, không dán từng phần",
+  "ket_qua": "Màn Hồ sơ dự án có nút Nạp một lần: dán cả tài liệu hoặc chọn tệp chữ, xem trước từng phần, bấm một lần là ghi đủ, tất cả ở dạng Đề xuất. Phần đã chốt giữ nguyên, phần đang có chữ khác phải tự tích mới thay.",
+  "loai_vd": "gioi_han",
+  "van_de": "Tài liệu có bảng và nguồn nằm lẫn trong câu, ô Nội dung chỉ nhận chữ thường. Phiên cloud không ghi được vào CRM.",
+  "giai_phap": "Chia theo tên phần, đổi bảng thành gạch đầu dòng giữ tên cột, tách câu Nguồn. Nội dung để ở tệp riêng gửi chủ dự án, không vào kho mã.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Soạn nội dung nhiều phần cho CRM thì làm kèm đường nạp một lần, đừng giao người dùng dán từng ô.",
+  "agent": [],
+  "viec_nho": "Một nút và một tệp máy chủ nên phiên tự viết, vẫn giao một agent kiem-thu kiểm riêng",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T06:51"
+   },
+   {
+    "ten": "Viết xong, thử trên màn thật",
+    "luc": "2027-01-01T07:05"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

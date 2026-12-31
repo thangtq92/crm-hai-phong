@@ -27,12 +27,13 @@
       const tai = async () => {
         d = await App.nap(noi, () => api.get(`/api/dv/${tab}`, tab === 'mc' ? {} : L));
         ve($('[data-tab]', el), Object.entries(TAB).map(([k, [t]]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === tab)}">${t} ${k === 'mc' ? html`<span class="dem so">(${d.tab.mc}/${d.tab.phan})</span>` : dem(d.tab[k])}</button>`));
-        ve($('[data-nut]', el), tab === 'mc' ? html`<button type="button" class="nut chinh" data-ai>${icon('chep')}Bản cho AI</button>` : d.sua && TAB[tab][1] ? html`<button type="button" class="nut chinh" data-them>${icon('them')}${TAB[tab][1]}</button>` : '');
+        ve($('[data-nut]', el), tab === 'mc' ? html`${d.sua ? html`<button type="button" class="nut" data-nap>${icon('len')}Nạp một lần</button>` : ''}<button type="button" class="nut chinh" data-ai>${icon('chep')}Bản cho AI</button>` : d.sua && TAB[tab][1] ? html`<button type="button" class="nut chinh" data-them>${icon('them')}${TAB[tab][1]}</button>` : '');
         ve($('[data-mu]', el), mu(d.mu)); xem();
       };
       const dat = Mk.ganLoc(el, L, () => tab === 'mc' ? xem() : tai()), mo = { mc: moMC, goi: moGoi, kenh: moKenh, dich: moDich }[tab];
       on(el, 'click', '[data-phan]', b => App.diToi('ho-so-da', b.dataset.phan === 'mc' ? {} : { tab: b.dataset.phan }));
       on(el, 'click', '[data-ai]', () => choAI(d));
+      on(el, 'click', '[data-nap]', () => napMC());
       on(el, 'click', '[data-them]', () => ({ goi: suaGoi, kenh: suaKenh, dich: suaDich })[tab]());
       on(el, 'click', '[data-chang]', b => dat({ chang: b.dataset.chang, tt: '' }).then(() => { $('[name=chang]', el).value = b.dataset.chang; }));
       on(el, 'click', '[data-ghi-so]', (b, e) => { e.stopPropagation(); ghiSo(d.ds.find(r => r.id === +b.dataset.ghiSo)); });
@@ -79,6 +80,45 @@
     App.modal({ tieuDe: 'Bản cho AI', nut: 'Chép', huy: 'Đóng', than: html`<div class="hs-ai"><p class="mo">Dán vào đầu lệnh khi nhờ AI viết. Phần chưa chốt, phần trống và câu cấm đều ghi rõ để AI không tự bịa. Số điện thoại, email đã được ẩn.</p>${ds.length ? html`<fieldset class="mk-chon"><legend>Chỉ lấy vài phần. Không chọn thì lấy hết, trừ phần Tài khoản</legend>${ds.map(r => html`<label><input type="checkbox" data-p value="${r.id}"><span>${r.ten}</span></label>`)}</fieldset>` : ''}<textarea rows="12" readonly aria-label="Bản cho AI"></textarea></div>`,
       mo: h => { const lay = async () => { const p = $$('[data-p]:checked', h).map(i => i.value).join(','); ({ chu } = await api.get('/api/dv/mc/ai', { phan: p })); $('textarea', h).value = chu; }; on(h, 'change', '[data-p]', () => App.lam(null, lay)); App.lam(null, lay); },
       luu: async () => { await App.chep(chu, 'Đã chép'); } });
+  };
+
+  /* Chép từ tài liệu thì bộ nhớ tạm có cả đề mục, bảng: đổi thành chữ có dấu # và | để máy chủ chia đúng phần */
+  const raChu = trang => {
+    const gon = n => n.textContent.replace(/\s+/g, ' ').trim(), ra = [];
+    const di = n => {
+      if (n.nodeType === 3) { if (n.textContent.trim()) ra.push(n.textContent.replace(/\s+/g, ' ').trim()); return; }
+      if (n.nodeType !== 1 || /^(STYLE|SCRIPT|META|TITLE)$/.test(n.tagName)) return;
+      if (/^H[1-6]$/.test(n.tagName)) ra.push('', `${'#'.repeat(+n.tagName[1])} ${gon(n)}`);
+      else if (n.tagName === 'TABLE') ra.push('', ...[...n.rows].map(r => `| ${[...r.cells].map(c => gon(c).replace(/\|/g, '/')).join(' | ')} |`), '');
+      else if (n.tagName === 'LI') { ra.push(`${n.parentElement.tagName === 'OL' ? [...n.parentElement.children].indexOf(n) + 1 + '.' : '-'} ${gon({ textContent: [...n.childNodes].filter(c => !/^(UL|OL)$/.test(c.tagName)).map(c => c.textContent).join('') })}`); for (const c of n.children) if (/^(UL|OL)$/.test(c.tagName)) di(c); }
+      else if (n.querySelector('h1,h2,h3,h4,h5,h6,table,li,p,div,br')) { for (const c of n.childNodes) di(c); if (/^(UL|OL)$/.test(n.tagName)) ra.push(''); }
+      else if (gon(n)) ra.push(gon(n), /^(P|DIV)$/.test(n.tagName) ? '' : null);
+    };
+    di(new DOMParser().parseFromString(trang, 'text/html').body);
+    return ra.filter(s => s !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  };
+  const NAP = { moi: ['Viết mới', 'la'], thay: ['Thay bản đang có', 'cam'], giu: ['Không đổi', 'xam'], chot: ['Đã chốt, giữ nguyên', 'xam'], hong: ['Không nạp được', 'do'], thieu: ['Tài liệu không có', 'xam'] };
+  const napMC = () => {
+    const ma = Dv.maMoi(); let ds = [], chu = '', luot = 0;
+    App.modal({ tieuDe: 'Nạp Master Context một lần', nut: 'Nạp', than: html`<div class="hs-nap"><p class="mo">Mở tài liệu, chọn hết, chép rồi dán vào ô dưới. CRM tự chia về từng phần theo tên phần, dòng "Nguồn:" sang ô Nguồn. Nạp xong mọi phần là Đề xuất.</p>
+      ${o('Nội dung tài liệu', html`<textarea name="chu" rows="7" maxlength="150000" placeholder="1. Doanh nghiệp là ai&#10;Nội dung...&#10;Nguồn: ..."></textarea>`)}<label class="nut hs-nap-tep"><input type="file" accept=".txt,.md,text/plain,text/markdown" data-tep class="an-chu">${icon('len')}Chọn tệp .txt, .md</label><div data-kq aria-live="polite"></div></div>`,
+      mo: h => {
+        const nut = $('footer .chinh', h), kq = $('[data-kq]', h), t = $('[name=chu]', h);
+        const demN = () => { const n = $$('[data-p]:checked', h).length; nut.disabled = !n; nut.textContent = n ? `Nạp ${n} phần` : 'Nạp'; };
+        const xem = async () => {
+          const l = ++luot; ds = []; chu = t.value; demN(); if (!chu.trim()) return ve(kq, '');
+          try { const x = await api.post('/api/dv/mc/nap/xem', { chu }); if (l !== luot) return; ds = x.ds; ve(kq, html`<ul class="hs-nap-ds">${ds.map(r => { const duoc = r.viec === 'moi' || r.viec === 'thay'; return html`<li class="${duoc ? '' : 'mo'}"><label><input type="checkbox" data-p value="${r.id}" ${r.viec === 'moi' ? 'checked' : ''} ${duoc ? '' : 'disabled'}><b>${r.ten}</b>${tt(NAP[r.viec])}</label>${r.vi ? html`<p class="qua-han">${r.vi}</p>` : ''}${r.nd ? html`<details><summary>Xem nội dung${r.nguon ? '' : ', chưa có nguồn'}</summary><p class="xuong">${r.nd}</p>${r.nguon ? html`<small>Nguồn: ${r.nguon}</small>` : ''}</details>` : ''}</li>`; })}</ul>`); }
+          catch (e) { if (l !== luot) return; ve(kq, html`<p class="nhac do">${icon('canh')}<span>${e.message}</span></p>`); }
+          demN();
+        };
+        demN(); t.addEventListener('input', tre(xem, 350)); on(h, 'change', '[data-p]', demN);
+        t.addEventListener('paste', e => { const s = e.clipboardData?.getData('text/html'); if (!s || !/<(h[1-6]|table|li)[\s>]/i.test(s)) return; e.preventDefault(); t.setRangeText(raChu(s), t.selectionStart, t.selectionEnd, 'end'); xem(); });
+        $('[data-tep]', h).addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 1024 * 1024) return App.toast('Tệp lớn hơn 1 MB, chỉ giữ các phần của Master Context', 'loi'); t.value = await f.text(); e.target.value = ''; xem(); });
+      },
+      luu: async () => {
+        const p = $$('.hs-nap [data-p]:checked').map(i => i.value); if (!p.length) throw new Error('Chọn ít nhất một phần');
+        const x = await api.post('/api/dv/mc/nap', { chu, chon: Object.fromEntries(ds.filter(r => p.includes(r.id)).map(r => [r.id, r.pb])), ma_gui: ma }); App.toast(`Đã nạp ${x.so} phần, đang là Đề xuất`); await App.lamMoi();
+      } });
   };
 
   /* ---------- Gói sản phẩm ---------- */

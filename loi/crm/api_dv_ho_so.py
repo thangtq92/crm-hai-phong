@@ -5,6 +5,7 @@ from . import dv_dich as dich
 from . import dv_ho_so as hs
 from . import dv_ht as ht
 from . import dv_mc as mc
+from . import dv_mc_nap as nap
 from . import dv_mkt as M
 from .core import route
 
@@ -43,6 +44,18 @@ def ai(x):
 @route('POST', '/api/dv/mc', quyen='hs_sua')
 def luu_mc(x):
     return M.mot_lan(x, 'mc', lambda: {'id': mc.luu(x, x.body)})
+
+
+@route('POST', '/api/dv/mc/nap/xem', quyen='hs_sua')
+def xem_nap(x):
+    """{chu: cả tài liệu} → {ds [{id, ten, nd, nguon, pb, viec: moi|thay|giu|chot|hong|thieu, vi}]}. Chưa ghi gì."""
+    return nap.xem(x.db, x.body)
+
+
+@route('POST', '/api/dv/mc/nap', quyen='hs_sua')
+def nap_mc(x):
+    """{chu, chon {khóa phần: pb lúc xem}, ma_gui} → {so}"""
+    return M.mot_lan(x, 'mc_nap', lambda: nap.nhap(x, x.body))
 
 
 @route('POST', '/api/dv/mc/chot', quyen='hs_chot')
