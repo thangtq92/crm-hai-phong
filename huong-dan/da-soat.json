@@ -325,12 +325,13 @@
  },
  "ho-so-du-an": {
   "loi/crm/dv_mc.py": "6becf5c0ac6e",
+  "loi/crm/dv_mc_nap.py": "c268b8176c01",
   "loi/crm/dv_ho_so.py": "fd2498e278c1",
   "loi/crm/dv_dich.py": "a9433f13afa7",
-  "loi/crm/api_dv_ho_so.py": "b772b93859e3",
+  "loi/crm/api_dv_ho_so.py": "ae3ce2631738",
   "loi/crm/dv_tep.py": "ec7fb7cd9bb9",
   "loi/crm/api_dv_tep.py": "c60a0bc72c87",
-  "loi/web/js/dv-ho-so.js": "e7261818b74c"
+  "loi/web/js/dv-ho-so.js": "b8cc1780a077"
  },
  "ho-so-nhan-vien": {
   "trung_tam/ns_ho_so.py": "c31d8acf0234",
