@@ -169,7 +169,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('ô tìm: đủ các chữ, dấu phẩy là hoặc, tìm cả nhóm', tm['page'][0] == 105323 and tm['hoac'][0] == 490281 and tm['nhom'][0] == 20818 + 108397, tm)
         ok('chọn nhiều mã; ngân sách theo ô tìm', tm['chon'][0] == 490281 and tm['ns'] == 500000, tm)
         lk = {m['ma']: m for m in k['luy']}
-        l = k['luy'][-1]
+        l = min(k['luy'], key=lambda m: m['tu'])  # kỳ dài nhất. Ngày đầu tháng thì mục cuối là tháng mới, chỉ có một ngày
         ok('lũy kế: chỉ từ ngày đơn đủ ID, không thiếu ngày', len(l['ngay']) == 6 and l['chi'] == 628663 + 5 * 100000 and l['dt'] == 3851000, l)
         ok('lũy kế lãng phí: cộng từng ngày không ra đơn', l['phi'] == 138382 + 5 * 100000 and l['phi_chac'] == 138382 and l['camp_chac'] == 1 and l['camp'] == 3 and [(x['ten'], x['chi'], x['bat']) for x in l['ds_chac']] == [('3-MSmile-BD533-CBO', 138382, False)], l)
         ok('lũy kế: tỷ lệ ads, hoa hồng tính trên số cộng dồn', gan(l['ty_le'], l['chi'] / (3851000 / 1.08 * .82), .0001) and gan(l['hoa_hong'], 3851000 / 1.01 * .82 * (.42 - l['chi'] / (3851000 / 1.08 * .82)), 2), l)
