@@ -684,6 +684,9 @@
   "loi/crm/quyen.py": "7f9465e84085"
  },
  "suc-khoe-he-thong": {
+  "trung_tam/tri_thuc.py": "a021768f8ff9",
+  "trung_tam/tri_thuc_bai.py": "b37df89b8ca3",
+  "trung_tam/web/js/tri-thuc.js": "95ed250e85aa",
   "trung_tam/kiem_dem.py": "6afb51703903",
   "trung_tam/kd_soi.py": "16f40530b830",
   "trung_tam/web/js/pl-kiem-dem.js": "313e473ead53",
@@ -735,7 +738,7 @@
   "trung_tam/ct_ke_hoach.py": "a49c30da2459",
   "trung_tam/web/js/cau-truc-ke-hoach.js": "a150f875c7a3",
   "trung_tam/web/js/viec-chung.js": "9da68e29766f",
-  "trung_tam/web/js/suc-khoe.js": "95fd648ee2e2",
+  "trung_tam/web/js/suc-khoe.js": "ac773a3fc23f",
   "trung_tam/web/js/suc-khoe-viec.js": "50ca7622ce81",
   "trung_tam/web/js/golive.js": "c73f47bb5a46",
   "trung_tam/web/js/len-ban.js": "96fa5d0a553c",
