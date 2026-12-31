@@ -1,4 +1,4 @@
-"""Bảng dữ liệu riêng của Vinalift: bàn giao từ marketing, cơ hội, báo giá, yêu cầu tài liệu, thiết bị khách đang dùng, hồ sơ công ty.
+"""Bảng dữ liệu riêng của Vinalift: bàn giao từ marketing, cơ hội, báo giá, yêu cầu tài liệu, thiết bị khách đang dùng, hồ sơ công ty, phiếu thông số kỹ thuật, sổ bằng chứng.
 Khách là dòng của Khách mục tiêu (dv_abm trong lõi), ở đây chỉ ghi thêm chứ không chép lại. Số tiền do người nhập, thiếu tỷ giá thì không quy đổi."""
 import json
 
@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS vl_tb(id INTEGER PRIMARY KEY, abm_id INTEGER NOT NULL
   boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS vl_ct(abm_id INTEGER PRIMARY KEY, ten_qt TEXT NOT NULL DEFAULT '', ma_thue TEXT NOT NULL DEFAULT '', web TEXT NOT NULL DEFAULT '', nganh TEXT NOT NULL DEFAULT '', quy_mo TEXT NOT NULL DEFAULT '', me_id INTEGER,
   quoc_gia TEXT NOT NULL DEFAULT '', ngon_ngu TEXT NOT NULL DEFAULT '', tien_te TEXT NOT NULL DEFAULT '', thanh_toan TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', boi INTEGER, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS vl_pts(ch_id INTEGER PRIMARY KEY, loai TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '{}', boi INTEGER, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS vl_bc(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, ten TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', ma_so TEXT NOT NULL DEFAULT '', noi_cap TEXT NOT NULL DEFAULT '', het_han TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '',
+  quyen TEXT NOT NULL DEFAULT '', giu_id INTEGER, han TEXT NOT NULL DEFAULT '', tt INTEGER NOT NULL DEFAULT 0, duyet_id INTEGER, duyet_luc TEXT NOT NULL DEFAULT '', boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS vlbc_loc ON vl_bc(bo, loai, tt);
 CREATE UNIQUE INDEX IF NOT EXISTS vlgiao_cho ON vl_giao(abm_id) WHERE tt=0;
 CREATE INDEX IF NOT EXISTS vlgiao_abm ON vl_giao(abm_id, id);
 CREATE UNIQUE INDEX IF NOT EXISTS vlch_ma ON vl_ch(ma);
@@ -40,6 +44,7 @@ CREATE TRIGGER IF NOT EXISTS vl_xoa_khach AFTER DELETE ON dv_abm BEGIN
   DELETE FROM dv_nk WHERE loai='vl_ch' AND doi_id IN(SELECT id FROM vl_ch WHERE abm_id=OLD.id);
   DELETE FROM vl_giao WHERE abm_id=OLD.id; DELETE FROM vl_ch WHERE abm_id=OLD.id; DELETE FROM vl_tb WHERE abm_id=OLD.id; DELETE FROM vl_ct WHERE abm_id=OLD.id; UPDATE vl_ct SET me_id=NULL WHERE me_id=OLD.id;
 END;
+CREATE TRIGGER IF NOT EXISTS vl_xoa_ch AFTER DELETE ON vl_ch BEGIN DELETE FROM vl_pts WHERE ch_id=OLD.id; END;
 """  # xóa dữ liệu mẫu thì mã khách được cấp lại cho khách mới, nên phần con phải đi theo để khách mới không dính cơ hội cũ
 
 
