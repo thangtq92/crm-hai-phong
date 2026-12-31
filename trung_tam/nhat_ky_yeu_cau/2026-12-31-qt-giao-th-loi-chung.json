@@ -17,7 +17,7 @@
   "tk": "th",
   "ma": "viec/th-loi-chung",
   "ket_qua": "GIAO VIỆC th: 6 việc ở ngăn Đã chép lệnh, trong đó thấy rõ YC-150 Msmile, YC-151 Thezela, YC-152 An Cung và một việc của Vinalift: chức năng đang lỗi hoặc chậm. Lấy nội dung đầy đủ từ lệnh chép ở CRM.\n1) Tìm nguyên nhân chung TRƯỚC, không sửa từng dự án. Nhiều dự án cùng báo core.js, Chat nội bộ, GET /api/nhip, GET /api/viec/dem (loi/crm/api_viec.py), nên có thể là một lỗi ở phần lõi. Đây là phỏng đoán, phải dựng lại được lỗi mới sửa. Thezela: /api/nhip hỏng 8 trong 930 lượt.\n2) Phân biệt lỗi thật với lượt hỏng do đang đưa bản mới lên hoặc mất mạng.\n3) Sau đó mới tới phần riêng từng dự án và phần chậm, có số đo trước và sau.",
-  "van_de": "Phiên qt chỉ thấy các việc này qua ảnh chụp, chưa đọc được đủ nội dung và số liệu máy chủ.",
+  "van_de": "QT ĐÃ NHẬN phiếu này lúc 01:00 ngày 01/01, đội agent làm ở các nhánh viec/qt-doi-*. Đừng làm trùng. Phiên qt chỉ thấy các việc này qua ảnh chụp, chưa đọc được đủ nội dung và số liệu máy chủ.",
   "giai_phap": "KIỂM: mỗi lỗi có phép kiểm dựng lại đúng lỗi đó. Không dựng lại được thì ghi rõ, không đánh dấu xong. LÊN: tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md, ghi mã YC vào trường duyet. Chủ dự án đang chờ duyệt 9.0, giữ nguyên các mục của 9.0 nếu nó chưa lên. Nhận việc thì đẩy một commit lên nhánh ngay.",
   "tien_trinh": [
    {
@@ -56,7 +56,7 @@
   "tk": "th",
   "ma": "viec/th-loi-chung",
   "ket_qua": "GIAO VIỆC th, làm sau phiếu lỗi chung. Đường mở phiên từ CRM (yc_giao_doi.py) đã chạy thật: lượt 14:00 ngày 31/12 đọc được YC-153 và làm xong. Còn ba chỗ đứt:\n1) Việc đã Chép lệnh mà không ai dán thì nằm mãi: tt=gui, phien rỗng nên giao() từ chối. Cho bấm Giao cho đội thẳng từ ngăn Đã chép lệnh, vẫn chặn giao trùng khi đã có phiên.\n2) Công tắc Duyệt xong tự giao đội, mặc định tắt, chỉ Chủ hệ thống bật. Có trần số phiên mỗi ngày và số phiên cùng lúc, gộp việc cùng chỗ sửa vào một phiên, việc chưa rõ chỗ sửa thì không tự giao. Hết lượt dùng hay khóa hỏng thì dừng, báo chuông một lần.\n3) Phiên làm xong đẩy lên nhánh claude/... nên GitHub không tự kiểm và màn không thấy. Cho phiên đẩy lên viec/<mã>-yc-<số>, màn tự cập nhật xong, chờ gộp. Việc xong báo chuông cho Chủ.",
-  "van_de": "Lượt chạy tính vào gói Claude của tài khoản giữ lịch, hiện là qt. Chủ dự án muốn qt hạn chế chạy việc, nên lịch nào nhận việc đang chờ chủ dự án chọn.",
+  "van_de": "QT ĐÃ NHẬN phiếu này lúc 01:00 ngày 01/01, đội agent làm ở các nhánh viec/qt-doi-*. Đừng làm trùng. Lượt chạy tính vào gói Claude của tài khoản giữ lịch, hiện là qt. Chủ dự án muốn qt hạn chế chạy việc, nên lịch nào nhận việc đang chờ chủ dự án chọn.",
   "giai_phap": "KIỂM: bấm hai lần, hai người cùng bấm, mạng đứt giữa chừng đều không mở hai phiên cho một việc; người không phải Chủ không bật được; bài kiểm không gọi Claude thật. Bản này mở chỗ tự tiêu lượt dùng nên ghi Cần hỏi: có. LÊN: theo mục 7 CLAUDE.md.",
   "tien_trinh": [
    {
