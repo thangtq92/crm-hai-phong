@@ -1,0 +1,36 @@
+[
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "luc": "2026-12-31T07:43",
+  "id": "qt-3112-len-golive-78",
+  "tk": "qt",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "ma": "viec/qt-dieu-phoi",
+  "hoi": "Đẩy lên Golive đi.",
+  "ket_qua": "GIAO VIỆC cho phiên HPG trên Windows, việc đầu tiên. Chủ dự án gõ trong chat với qt sáng 31/12/2026, nguyên văn: đẩy lên golive đi bạn. Bản cần lên: 7.8, mã 5553975b trên main, GitHub kiểm đạt đủ kể cả thử tấn công. Chạy len.cmd kèm --cau-hinh ban-cat/cau-hinh-vinalift-kd.py theo mục bản phải lên bằng len.cmd trong CACH-LAM-VIEC.md. Bản này có đổi khai báo dự án Vinalift nên máy chủ không tự lên. Lên xong thì ghi giờ, số bản vào Sổ yêu cầu và đẩy lên Git. Vướng thì ghi vào van_de rồi đẩy lên, không gộp thêm gì vào main.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên cloud không vào được máy chủ, không mở được phiên trên Windows.",
+  "giai_phap": "Ghi phiếu kèm lời đồng ý, phiên HPG chạy.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao",
+    "luc": "2026-12-31T07:43"
+   },
+   {
+    "ten": "HPG chạy len.cmd",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]
