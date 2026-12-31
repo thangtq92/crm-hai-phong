@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_ban",
   "tk": "th",
   "ma": "viec/th-don-quyen-khoa",
   "hoi": "Đồng ý. (Trả lời câu hỏi: đồng ý cả bốn đề xuất phân quyền)",
@@ -33,6 +33,10 @@
     "luc": "2026-12-31T13:31"
    },
    {
+    "ten": "Vào bản chính 9.0, GitHub đạt đủ",
+    "luc": "2026-12-31T14:16"
+   },
+   {
     "ten": "Lên trang chính",
     "luc": ""
    }
@@ -47,7 +51,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_ban",
   "tk": "th",
   "ma": "viec/th-don-quyen-khoa",
   "hoi": "Tài khoản này điều phối nên hạn chế dùng chạy lệnh làm việc, dồn nhiều 2 coder kia cho tôi nhé",
@@ -70,6 +74,10 @@
    {
     "ten": "th viết, kiểm xong",
     "luc": "2026-12-31T13:31"
+   },
+   {
+    "ten": "Vào bản chính 9.0, GitHub đạt đủ",
+    "luc": "2026-12-31T14:16"
    },
    {
     "ten": "Lên trang chính",

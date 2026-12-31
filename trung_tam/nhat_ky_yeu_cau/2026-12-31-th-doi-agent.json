@@ -9,7 +9,7 @@
   "ma": "viec/th-doi-agent",
   "id": "th-3112-doi-agent",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_ban",
   "hoi": "Đội agent và văn phòng cần theo Bộ nhận diện quy chuẩn của Hải Phong. Đội đông cần phân chia việc hợp lý, tránh dồn việc: Trưởng dự án cần 2 phó dự án hỗ trợ việc đa luồng, các vị trí khác tự điều chỉnh tăng giảm theo khối lượng việc mới.",
   "ket_qua": "Đội có thêm hai phó dự án: một người lo luồng làm, một người lo luồng ra. Khối Chia việc theo khối lượng cho biết mỗi vai cần mấy người, tính từ việc đang làm và việc sẵn sàng giao; lệnh chia việc và lời giao dùng cùng con số. Gương mặt, đồng phục, phòng 3D và màn hình trong Văn phòng theo bộ màu Hải Phong. Đã thử sáu bước và Văn phòng ở máy tính, điện thoại. Chờ GitHub đạt để qt gộp bản 8.2. Tệp giữ thêm: web/js/vp-anh.js, web/css/van-phong.css, ban-cat/chia_viec.py, so_yeu_cau.py.",
   "loai_vd": "",
@@ -30,6 +30,10 @@
    },
    {
     "ten": "Kiểm, đưa vào chuyến của qt",
+    "luc": "2026-12-31T14:16"
+   },
+   {
+    "ten": "Lên trang chính",
     "luc": ""
    }
   ],
