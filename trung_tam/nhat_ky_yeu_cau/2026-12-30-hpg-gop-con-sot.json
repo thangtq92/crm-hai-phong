@@ -8,12 +8,11 @@
   "nhom": "golive",
   "id": "hpg-3012-gop-con-sot",
   "luc": "2026-12-30T14:11",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
-  "ket_qua": "NHẮN qt: luồng này kiểm và đưa riêng 7.3 (3136070b) lên bằng len.cmd, không chuyển sang 7.4. 7.3 đã có lời đồng ý và đang kiểm dở. 7.3 lên rồi thì 7.4 không còn đổi du_an.json, nên máy chủ nhận được qua nút duyệt, khỏi kiểm lại trên Windows. Chưa lên. Bài học đã ghi vào CACH-LAM-VIEC.md, chot.py xếp bộ nặng.",
-  "loai_vd": "cho",
-  "van_de": "Lên bản có đổi khai báo phải qua bộ kiểm trên Windows, bộ này hỏng ở nhiều bài vì bài viết cho Linux hoặc thiếu tệp trong gói thử, không phải lỗi phần mềm.",
-  "giai_phap": "Sửa từng bài cho chạy được trên cả hai máy, không bỏ hay nới phép nào. Đạt hết, có lời duyệt của chủ dự án thì lên.",
+  "ket_qua": "Phần còn sót đã vào main hết và nằm trong bản 9.3 đang chạy trên CRM: 7.3, các sửa bài kiểm, sửa lỗi Tổng quan thiếu số cũ lúc CRM vừa mở lại. Gói 7.3 dựng riêng trên máy Windows bỏ, không đưa lên. Màn Kinh doanh Vinalift bật bằng nút trong CRM.",
+  "van_de": "Đường đưa lên qua máy Windows mất nhiều giờ: bài kiểm viết cho Linux, máy quá tải, máy ngủ. Trong lúc đó các bản sau đi đường GitHub và mang luôn 7.3.",
+  "giai_phap": "Lên bản theo đường GitHub, khai báo dự án làm bước riêng, đúng quy tắc mới trong CACH-LAM-VIEC.md.",
   "tien_trinh": [
    {
     "ten": "Soát nhánh, xếp thứ tự",
@@ -28,13 +27,14 @@
     "luc": "2026-12-30T18:57"
    },
    {
-    "ten": "7.3 lên Golive",
-    "luc": ""
+    "ten": "Soát lại: 9.3 đang chạy có đủ nội dung 7.3",
+    "luc": "2026-12-31T20:36"
    }
   ],
   "ma": "claude/project-thread-knzmc8",
   "duyet": [
    "YC-146"
-  ]
+  ],
+  "xong_luc": "2026-12-31T20:36"
  }
 ]
