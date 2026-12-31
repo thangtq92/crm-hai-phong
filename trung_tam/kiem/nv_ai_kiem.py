@@ -31,11 +31,12 @@ with May(8791) as m:
     c.row_factory = sqlite3.Row
     c.execute("UPDATE tai_khoan SET ten_dang_nhap='quyetthang' WHERE ten_dang_nhap='chu'")
     q, a, hr, gd = (m.nguoi(t) for t in ('quyetthang', 'a', 'hr', 'gd'))
-    AI = {r['ai']: r['id'] for r in c.execute("SELECT id,ai FROM tai_khoan WHERE ai<>''")}
+    HET = {r['ai']: r['id'] for r in c.execute("SELECT id,ai FROM tai_khoan WHERE ai<>''")}
+    AI = {k: v for k, v in HET.items() if k in NV.TEN}  # riêng Phòng Công nghệ
     so = lambda s, *t: c.execute(s, t).fetchone()[0]  # noqa: E731
 
     # ---------- Tài khoản ----------
-    kt('đủ 13 nhân sự AI, không mật khẩu, không vai, đang khóa', len(AI) == 13 == so("SELECT COUNT(*) FROM tai_khoan WHERE ai<>'' AND mk IS NULL AND hoat_dong=0 AND vai_he_thong='thanh_vien'"))
+    kt('đủ 50 nhân sự AI của bốn đội, không mật khẩu, không vai, đang khóa', len(AI) == 13 and len(HET) == 50 == so("SELECT COUNT(*) FROM tai_khoan WHERE ai<>'' AND mk IS NULL AND hoat_dong=0 AND vai_he_thong='thanh_vien'"))
     vao = [m_ for t in ('ai:truong', 'ai:kiem-thu') for p in ('', 'x', m.mk) for m_ in [q.__class__(m.cong).post('/tt/api/vao', {'ten_dang_nhap': t, 'mat_khau': p})[0]]]
     kt('không đăng nhập được bằng tài khoản AI', all(400 <= i < 500 for i in vao), vao)
     ds = q.get('/tt/api/nhan-su')[1]
@@ -43,7 +44,7 @@ with May(8791) as m:
     sua = [q.post('/tt/api/nhan-su/' + d, {'id': AI['truong'], 'mo': True, 'hoat_dong': True, 'mat_khau_moi': 'Abc12345!', 'ten': 'X', 'mat_khau': m.mk})[0] for d in ('khoa', 'luu', 'dat-lai-mk', 'sua', 'mo')]
     kt('không mở khóa, đặt mật khẩu, sửa được tài khoản AI', 200 not in sua and so("SELECT hoat_dong FROM tai_khoan WHERE id=?", AI['truong']) == 0 and so('SELECT mk IS NULL FROM tai_khoan WHERE id=?', AI['truong']), sua)
     d = hr.get('/tt/api/ns/ho-so?tt=ai')[1]
-    kt('màn Nhân viên có nhóm Nhân sự AI, kèm ai duyệt, không lẫn vào số người', len(d['ai']) == 13 == d['so_ai'] and d['ds'] == [] and d['dem']['lam'] == 7 and next(i for i in d['ai'] if i['ma'] == 'lap-trinh-may')['duyet'] == 'Kiểm thử', d['dem'])
+    kt('màn Nhân viên có nhóm Nhân sự AI, kèm ai duyệt, không lẫn vào số người', len(d['ai']) == 50 == d['so_ai'] and d['ds'] == [] and d['dem']['lam'] == 7 and next(i for i in d['ai'] if i['ma'] == 'lap-trinh-may')['duyet'] == 'Kiểm thử', d['dem'])
     kt('danh sách thường không kèm AI, người thường không xem được', hr.get('/tt/api/ns/ho-so')[1]['ai'] == [] and a.get('/tt/api/ns/ho-so?tt=ai')[0] == 403)
     kt('không ai tự duyệt việc của mình, ai cũng có người duyệt trừ Trưởng dự án', set(NV.NGUOI_DUYET) == set(AI) - {'truong'} and all(k != v and v in AI for k, v in NV.NGUOI_DUYET.items()) and NV.nguoi_duyet('lap-trinh-may', 'Sửa quyền xem đơn') == 'bao-mat')
 

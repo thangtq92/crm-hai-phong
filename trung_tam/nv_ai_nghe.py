@@ -1,0 +1,123 @@
+"""Nghe người trong nhóm chat của đội AI: nhắc tên một agent, hoặc trả lời tin của agent, thì agent trả lời ngay trong chủ đề. Không gọi AI.
+
+Ba kiểu: hỏi tình hình thì đáp theo sổ việc; giao việc thì ghi vào ngăn Chờ duyệt của Sổ yêu cầu, có mã YC, rồi báo lại khi được duyệt, đội nhận, xong; chào hỏi ngắn thì nói cách giao việc.
+Nhắc @Tất cả thì Trưởng của đội đáp, không ghi thành việc. Tin trong nhóm không bao giờ tự được duyệt, kể cả tin của chủ dự án: hai cổng duyệt vẫn bấm ở màn riêng."""
+import re
+
+from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_phong as PH, so_yeu_cau as S, trao_doi_bao as B, yc_duyet as Y, yc_nv, yc_sua
+from .nen import Loi, bay_gio, chen, ghi, one, rows, sua
+
+NGAN = 14  # chữ: ngắn hơn thì chưa phải một việc
+HOI_NGAN = 40  # câu hỏi ngắn hơn chừng này coi như hỏi tình hình
+_HOI = re.compile(r'(toi|den) dau( roi)?\W*$|xong chua|dang lam gi|con (viec )?gi\b|sao roi|the nao roi|^(bao cao )?(tinh hinh|tien do|nhanh)')
+CHAN = {'moi': 0, 'tam': 0, 'hang': 1, 'gui': 2, 'xong': 3, 'loai': 9}
+
+
+def _hoi(chu):
+    from . import trao_doi as T
+    c = T.bo_dau(chu)
+    return bool(_HOI.search(c)) or c.endswith('?') and len(c) < HOI_NGAN
+
+
+def _goi(d, t):
+    """Mã agent được gọi: người đầu tiên được nhắc tên, không có thì agent viết tin được trả lời kèm trích dẫn. None: không gọi ai."""
+    from . import trao_doi as T
+    ai = {i: m for m, i in CHAT.tai_khoan(d, None).items()}
+    nhac = [int(i) for i in T.NHAC.findall(t['nd']) if i != 'all']
+    if m := next((ai[i] for i in nhac if i in ai), None):
+        return m
+    r = t['trich_id'] and not nhac and d.execute('SELECT tk_id FROM tc_tin WHERE id=?', (t['trich_id'],)).fetchone()
+    return ai.get(r[0]) if r else None
+
+
+def _tinh_hinh(d, doi, ma):
+    """Câu trả lời theo sổ việc. Trưởng thì kể cả đội."""
+    if ma == CA.TRUONG[doi]:
+        n = {r[0]: r[1] for r in d.execute("SELECT tt,COUNT(*) FROM ai_ca WHERE doi=? AND tt IN('lam','soat') GROUP BY tt", (doi,))}
+        xong = d.execute("SELECT COUNT(*) FROM ai_ca WHERE doi=? AND tt='xong' AND xong>=?", (doi, nen.hom_nay())).fetchone()[0]
+        ds = [v['ten'] for v in rows(d.execute("SELECT ten FROM ai_ca WHERE doi=? AND tt='lam' ORDER BY nhe,id LIMIT 5", (doi,)))]
+        if doi == 'cn':
+            ds += [f"{r['ten']} ({'chờ soát' if r['tt'] == 'duyet' else 'đang vướng' if r['tt'] == 'vuong' else 'đang làm'})" for r in rows(d.execute("SELECT ten,tt FROM ai_viec WHERE tt IN('lam','duyet','vuong','tra') AND luc>=? ORDER BY id DESC LIMIT 5", (nen.lui_ngay(14),)))]
+        dau = f"Cả đội đang giữ {n.get('lam', 0)} việc trực, {n.get('soat', 0)} việc chờ đo lại, hôm nay khép {xong} việc."
+    else:
+        ds = [v['ten'] + (' (chờ đo lại)' if v['tt'] == 'soat' else '') for v in PH.viec_cua(d, ma)]
+        ds += [r['ten'] for r in rows(d.execute("SELECT ten FROM ai_viec WHERE ma=? AND tt IN('lam','duyet','vuong','tra') AND luc>=? ORDER BY id DESC LIMIT 5", (ma, nen.lui_ngay(14))))]
+        dau = f'Tôi đang giữ {len(ds)} việc:' if ds else 'Lúc này trong sổ tôi không giữ việc nào.'
+    return '\n'.join([dau, *('- ' + CHAT.sach(i, 160) for i in ds)])
+
+
+def _ghi_so(u, t, chu, nhom, ma):
+    """Ghi vào ngăn Chờ duyệt. Trả {id, ma} hoặc ném Loi với câu cho người đọc."""
+    dong = chu.split('\n')[0]
+    tieu = dong if len(dong) <= 110 else dong[:109].rstrip() + '…'
+    ten = CA.VAI[ma]['ten'] if ma in CA.VAI else CHAT.ten_agent(ma)
+    mo = (chu[:1500] + '\n' if chu != tieu else '') + f'Giao trong nhóm chat {nhom}, cho {ten}.' + (' Tin có ảnh, xem trong nhóm.' if t['anh'] else '')
+    o = yc_nv.kiem({'tieu': tieu, 'mo': mo, 'loai': 'khac', 'uu': 3})
+    return yc_sua.them(u['id'], o['hoi'], 3, 'moi', tieu=o['tieu'], loai='khac') if S.duoc_xem(u) else yc_nv.gui(u, o)
+
+
+def sau(tid):
+    """Đọc ở luồng làm sau, người gửi không phải chờ."""
+    B.lam_sau(lambda: nghe(tid))
+
+
+def nghe(tid):
+    """Một tin vừa gửi. Gọi ở luồng riêng sau khi người gửi đã nhận trả lời."""
+    from . import trao_doi as T
+    d = nen.db()
+    t = one(d.execute("SELECT t.*,EXISTS(SELECT 1 FROM tc_anh a WHERE a.tin_id=t.id) anh FROM tc_tin t WHERE t.id=? AND t.kieu='tin' AND t.xoa='' AND t.chuyen=''", (tid,)))
+    u = t and one(d.execute("SELECT * FROM tai_khoan WHERE id=? AND ai='' AND hoat_dong=1", (t['tk_id'],)))
+    if goi_thue.LA_KHACH or not u or not (doi := PH.doi_cua(d, t['phong_id'])):
+        return
+    ma, ca = _goi(d, t), 'all' in T.NHAC.findall(t['nd'])
+    if not ma and not ca:
+        return
+    ca, ma = not ma, ma or CA.TRUONG[doi]
+    chu = '\n'.join(' '.join(i.split()) for i in T.NHAC.sub(' ', t['nd']).strip().split('\n')).strip(' ,:.-')
+    goc, khoa, yc, dich, nut = t['goc_id'] or tid, f'nghe:{tid}', None, '', ''
+    if d.execute('SELECT 1 FROM tc_tin WHERE goc_id=? AND khoa=?', (goc, khoa)).fetchone():  # đã trả lời tin này
+        return
+    if ca and not _hoi(chu) and len(chu) >= NGAN:
+        if not S.duoc_xem(u):  # người nhắn cả nhóm chuyện của người, đội không chen vào
+            return
+        nd = 'Cả đội đã thấy tin. Nếu đây là việc cần làm thì nhắc tên một người trong đội kèm việc, để có mã và có người chịu trách nhiệm.'
+    elif _hoi(chu):
+        nd = _tinh_hinh(d, doi, ma)
+    elif len(chu) < NGAN:
+        nd = f"Chào <@{u['id']}>. {_tinh_hinh(d, doi, ma)}\nMuốn giao việc thì nhắc tên tôi kèm việc cần làm, càng rõ càng tốt. Muốn biết tình hình thì hỏi tôi tới đâu rồi."
+    else:
+        try:
+            yc = _ghi_so(u, t, chu, one(d.execute('SELECT ten FROM tc_phong WHERE id=?', (t['phong_id'],)))['ten'], ma)
+            nd = f"Tôi đã ghi việc này thành {yc['ma']}, đang chờ duyệt. " + ('Bạn bấm duyệt là đội nhận.' if S.duoc_xem(u) else 'Người giao việc duyệt xong là đội nhận.') + ' Có gì mới tôi báo ngay trong chủ đề này.'
+            dich, nut = ('/admin#so-yeu-cau?tab=duyet', 'Mở để duyệt') if S.duoc_xem(u) else ('', '')
+        except Loi as e:
+            nd = f'Tôi chưa ghi được việc này. {e.msg}.'
+    with ghi() as d:
+        r = PH.noi(d, t['phong_id'], ma, nd, goc, dich, nut)
+        if r:
+            d.execute('UPDATE tc_tin SET khoa=? WHERE id=?', (khoa, r))
+        if yc:
+            chen(d, 'ai_ca', {'doi': 'yc', 'phong': t['phong_id'], 'khoa': f"yc:{yc['id']}", 'ma': ma, 'ten': CHAT.sach(chu, 200), 'tu': bay_gio(), 'luc': bay_gio(), 'tin': goc})
+    CHAT.danh_thuc(T.nguoi_trong(t['phong_id']))
+
+
+def theo_doi():
+    """Việc đã giao trong nhóm sang bước mới ở Sổ yêu cầu thì agent báo lại trong đúng chủ đề."""
+    from . import trao_doi as T
+    ds = rows(nen.db().execute("SELECT * FROM ai_ca WHERE doi='yc' AND tt='lam' ORDER BY id LIMIT 200"))
+    if not ds:
+        return
+    da, can = Y._da_xong(), set()
+    with ghi() as d:
+        for v in ds:
+            i = int(v['khoa'][3:])
+            r = d.execute('SELECT tt FROM yc_muc WHERE id=?', (i,)).fetchone()
+            c = 9 if not r else 3 if i in da and r[0] != 'moi' else CHAN.get(r[0], 0)
+            if c == v['so']:
+                continue
+            sua(d, 'ai_ca', v['id'], {'so': c, 'luc': bay_gio(), **({'tt': 'xong' if c == 3 else 'thoi', 'xong': bay_gio() if c == 3 else ''} if c in (3, 9) else {})})
+            nd = {0: 'quay lại chờ duyệt', 1: 'đã được duyệt, đang chờ đội nhận', 2: 'đội đã nhận và bắt đầu làm', 3: 'đã xong, mở lên xem thử giúp nhé', 9: 'không làm nữa, tôi khép việc'}[c]
+            if PH.noi(d, v['phong'], v['ma'], f'{Y.ma(i)} {nd}.', v['tin']):
+                can.add(v['phong'])
+    for p in can:
+        T.danh_thuc(T.nguoi_trong(p))
