@@ -30,6 +30,24 @@ with May(8769) as m:
     han = time.time() + 40
     while not (r := xem(chu, 'cn', muc)[1])['viec'] and time.time() < han:  # số chạy được nhớ một lúc
         time.sleep(1)
+    # Một đường hỏng dùng ở nhiều chức năng, một lỗi, một lần báo chậm, một lỗi cũ: số tổng chỉ đếm một lần
+    s.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (time.strftime('%Y-%m-%dT%H'), 'trung-tam', 'GET /api/toi', 60, 600, 30, 16, json.dumps([60] + [0] * 13)))
+    s.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (time.strftime('%Y-%m-%dT%H'), 'trung-tam', 'GET /api/khong-man-nao', 60, 600, 30, 3, json.dumps([60] + [0] * 13)))
+    sl = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'so-loi.db'), timeout=20, isolation_level=None)
+    for i, muc_, cuoi in ((9001, 'loi', time.strftime('%Y-%m-%dT%H:%M:%S')), (9002, 'cham', time.strftime('%Y-%m-%dT%H:%M:%S')), (9003, 'loi', '2026-01-01T00:00:00')):
+        sl.execute("INSERT INTO su_co(id,van,ma,nguon,muc,loai,noi,loi,dau,kem,dau_tien,cuoi,lan,ban,tt) VALUES(?,?,'trung-tam','trinh-duyet',?,'TypeError','Màn suc-khoe','thu','[]','{}',?,?,1,'','moi')", (i, f'thu{i}', muc_, cuoi, cuoi))
+    han = time.time() + 40
+    while (da := chu.get(A + '/du-an?ma=tt')[1])['tong']['hong'] < 20 and time.time() < han:
+        time.sleep(1)
+    cn = [f for _, ds in da['nhom'] for f in ds]
+    dung = [f for f in cn if 'GET /api/toi' in f['goc']]
+    kt('đường hỏng dùng ở nhiều chức năng: tổng chỉ đếm một lần, đường lạ để riêng', len(dung) > 1 and sum(f['hong'] for f in cn) > da['tong']['hong'] == 20 and da['tong']['duong'] == 2 and da['tong']['ngoai']['hong'] == 3, (len(dung), da['tong']))
+    sk = next(f for f in cn if f['id'] == 'suc-khoe')
+    kt('lỗi phần mềm tách khỏi báo chậm, lỗi lâu không gặp để riêng', (sk['loi'], sk['bao'], da['tong']['loi'], da['tong']['cu']) == (1, 1, 1, 1) and {9001, 9002} <= set(sk['goc']), (sk, da['tong']))
+    v = {x['k']: ' '.join(x['cho']) for x in xem(chu, 'cn', muc)[1]['viec']}
+    kt('câu giao việc: lỗi và báo chậm nằm ở hai bước khác nhau', 'Lỗi số 9001' in v['cn_loi'] and '9002' not in v['cn_loi'] and 'Mục số 9002' in v['cn_cham'], v)
+    sl.execute('DELETE FROM su_co WHERE id>9000')
+    s.execute("DELETE FROM duong WHERE duong IN('GET /api/toi','GET /api/khong-man-nao')")
     than = {'loai': 'cn', 'muc': muc, 'hoi': r['hoi'], 'uu': 1}
     kt('nhân viên không xem, không giao, không duyệt được', [nv.get(A + '/sua')[0], nv.post(A + '/sua', than)[0], nv.get(KE)[0], nv.post(KE, {})[0]] == [403] * 4)
     kh = chu.get(KE)[1]

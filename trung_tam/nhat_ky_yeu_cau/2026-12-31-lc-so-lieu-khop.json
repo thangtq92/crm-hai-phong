@@ -1,0 +1,47 @@
+[
+ {
+  "id": "lc-3112-so-lieu-khop",
+  "tk": "lc",
+  "luc": "2026-12-31T20:35",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Vẫn còn rất nhiều lỗi và số liệu không giống nhau. (kèm ảnh Lịch sử Golive và Cấu trúc mã)",
+  "ket_qua": "Lịch sử Golive, Lộ trình, Cấu trúc mã đếm mỗi mục một lần. Lỗi chưa sửa chỉ lấy ở bản đang chạy. Tính trên ghi chú 67 bản trong kho mã: 260 dòng lỗi chưa sửa chỉ có 47 dòng khác nhau, bản 9.3 còn 6. Cấu trúc mã ghi số lượt hỏng và số lỗi thật, gộp chức năng cùng chỗ hỏng.",
+  "van_de": "Lỗi thật trong YC-148 chưa hết: phiên này đọc được yêu cầu nhưng CRM từ chối khóa xem Sổ lỗi, nên không biết nội dung lỗi số 15, 106, 113, 116 và lý do Sửa thiết lập dự án hỏng 5 trong 7 lượt.",
+  "giai_phap": "Sửa cách đếm trước. Lỗi thật chờ bản có dòng X-Xem-Key lên, chủ dự án gắn khóa, rồi đọc Sổ lỗi và sửa tiếp. Không đoán nội dung lỗi.",
+  "loai_vd": "quyen",
+  "ma": "viec/lc-so-lieu-khop",
+  "phat_sinh": "Lộ trình phần mềm dùng chung nguồn nên cũng bị đếm lặp, đã sửa cùng lúc.",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "Soát độc lập ba màn đếm",
+    "ket_qua": "Tìm ra 5 điểm: ghi chú bản sai quy định, bài hướng dẫn chưa soát, dòng không có gì mới, báo chậm lẫn vào lỗi, tìm chữ không ra lưu ý cũ. Đã sửa hết"
+   }
+  ],
+  "bai_hoc": "Ghi chú bản chép lại dòng của bản trước, nên cộng qua các bản phải bỏ dòng lặp. Con số trên màn phải nói rõ đang đếm cái gì.",
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân lệch",
+    "luc": "2026-12-31T20:42"
+   },
+   {
+    "ten": "Sửa, có bài kiểm",
+    "luc": "2026-12-31T20:44"
+   },
+   {
+    "ten": "Người kiểm soát",
+    "luc": "2026-12-31T20:51"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

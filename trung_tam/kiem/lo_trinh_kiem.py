@@ -68,6 +68,8 @@ with May(8747) as m:
     g = L.gom(mau)
     kt('bản 3.10 sang giai đoạn sau 3.9, ngày đầu và cuối đúng', [(x['k'], x['ten'], x['tu'], x['den']) for x in g][:1] == [('3-1', 'Bản 3.10', '2026-01-05', '2026-01-05')] and g[1]['ten'] == 'Bản 3.2 đến 3.9' and g[1]['tu'] == '2026-01-01', g)
     kt('câu báo không có gì mới thì không đếm; câu không rõ mảng theo tên bản', g[1]['moi'] == 1 and dict(g[1]['mang']) == {'don': 1}, g[1])
+    lap = L.gom([{**mau[0], 'moi': [*mau[0]['moi'], *mau[2]['moi']]}, *mau[1:]])
+    kt('việc chép lại từ bản trước chỉ đếm ở bản đầu tiên', [x['moi'] for x in lap] == [1, 1], lap)
     kt('mảng theo chữ đứng trước', [L.mang(c) for c in ('Chat nội bộ: nút Giao việc', 'Báo cáo thiếu đơn hàng', 'Nút Lưu trên điện thoại ở màn Bảng lương', 'xyz')] == ['tin', 'bao', 'nhan_su', L.KHAC])
 
     # ---------- Đang làm, sắp làm ----------

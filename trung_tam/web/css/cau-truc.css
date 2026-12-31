@@ -59,7 +59,7 @@
 .c5-tin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 52px; margin: 12px 0 6px; } .c5-tin p { flex: 1 1 300px; margin: 0; }
 @media (max-width: 860px) { .c5-khung { height: 66vh; } .c5-chu { right: 12px; } .c5-nut button { width: 44px; height: 44px; } }
 /* Hướng xử lý và nút giao Claude */
-.ctm-hx ul { margin: 0; padding: 0; list-style: none; } .ctm-hx li { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 9px 0; border-top: 1px solid var(--vien); } .ctm-hx li small { display: block; } .ctm-hx h2 { margin: 0; font-size: 16px; } .ctm-hx { margin-bottom: 14px; }
+.ctm-tong { margin: 10px 0; } .ctm-hx ul { margin: 0; padding: 0; list-style: none; } .ctm-hx li { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 9px 0; border-top: 1px solid var(--vien); } .ctm-hx li small { display: block; } .ctm-hx h2 { margin: 0; font-size: 16px; } .ctm-hx { margin-bottom: 14px; }
 .ctm-khoi + .ctm-hx { margin-top: 14px; } .ctm-giao, .ctm-da-giao { flex: none; white-space: nowrap; } .ctm-da-giao { text-decoration: none; } .ctm-nutgiao { text-align: right; white-space: nowrap; }
 .ctm-nhom li.co-nut { display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: center; gap: 12px; } .ctm-nhom li.co-nut > :last-child:not(.ctm-cn) { justify-self: end; }
 .ctm-truoc li:has(.ctm-giao, .ctm-da-giao) { grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) 90px 96px 130px 100px; } .ctm-truoc li > :is(.ctm-giao, .ctm-da-giao) { justify-self: end; }

@@ -1,8 +1,9 @@
-# 9.4: Tắt được hộp điểm danh trên điện thoại, bảng việc agent nói đúng ai đang làm; kèm 9.3 khách thuê mở lại nhanh, 9.2 đơn giao lỗi báo trưởng nhóm, 9.1 thanh dưới điện thoại, 9.0 siết quyền về Chủ, 8.9 đội agent, 8.8 báo bản mới, 8.7 Tri thức, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa
+# 9.5: Lịch sử Golive, Cấu trúc mã, Lộ trình đếm mỗi mục một lần; kèm 9.4 hộp điểm danh, bảng việc agent, 9.3 khách thuê mở nhanh, 9.2 đơn giao lỗi, 9.1 thanh dưới điện thoại, 9.0 siết quyền về Chủ, 8.9 đội agent, 8.8 báo bản mới, 8.7 Tri thức, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.4: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong
 
 **Cập nhật**
+- Cấu trúc mã ghi rõ số lượt hỏng, số lỗi thật của từng dự án, mỗi thứ đếm một lần. Chức năng hỏng vì cùng một chỗ thì gộp một dòng, có nút mở Sổ lỗi. [màn: cau-truc; dự án: trung-tam]
 - Hộp điểm danh trên điện thoại tắt được bằng nút Tắt trên điện thoại này, phím Esc hoặc nút Lùi, tải lại trang không hỏi lại lượt đó. Tắt không tính là đã điểm danh. Bấm có mặt và chấm công vẫn chỉ trên máy tính. [màn: cham-cong; dự án: trung-tam; yêu cầu: YC-141]
 - Bảng việc của agent chỉ ghi đang làm khi có bằng chứng, nói rõ agent nào. Lượt chưa có tin xong hoặc mất tin có nhãn riêng. Việc chưa có người nhận nằm ở Chưa giao cho ai. [màn: phong-lap-trinh; dự án: trung-tam]
 - Sức khỏe hệ thống đếm riêng lượt gặp lúc dự án mở lại theo lệnh. Dự án tự chết, treo, trả lỗi máy chủ vẫn tính là hỏng. [màn: suc-khoe; dự án: trung-tam]
@@ -45,6 +46,9 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Nơi nhận có công tắc Tự chuyển khách mới, mặc định tắt.
 
 **Đã sửa lỗi**
+- Lịch sử Golive cộng lặp: lỗi chưa sửa nay chỉ đếm danh sách của bản đang chạy, cập nhật và lỗi đã sửa đếm một lần ở bản đầu tiên có nó. [màn: suc-khoe; dự án: trung-tam]
+- Phần Đã làm ở Phòng phát triển hệ thống không còn đếm một việc nhiều lần khi bản sau chép lại ghi chú của bản trước. [màn: phong-lap-trinh; dự án: trung-tam]
+- Cấu trúc mã tính cả lần báo chậm vào số lỗi chưa sửa, nên lệch với Sức khỏe hệ thống. Nay ghi riêng.
 - Đơn hàng trên điện thoại: nhãn nhà mạng và số điện thoại không còn đè lên Thu COD, tên người dài không làm tràn nhãn lọc. [màn: don; dự án: tat-ca]
 - Duyệt hạng mục dịch vụ khi dữ liệu gửi lên sai kiểu thì báo câu dễ hiểu, không báo lỗi máy chủ.
 - Màn Cấu trúc mã không còn báo thừa oan các đường API và tệp đang dùng. Phần soi bảo mật đọc thêm bốn tệp trước đây bị bỏ sót.
@@ -63,6 +67,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Hai bên cùng sửa một đơn ở CRM và POS Cake đúng lúc thì tiền thu hộ có thể về số cũ hoặc mất món vừa thêm. Bản vá đang kiểm, lên ở bản sau. Trong lúc chờ, không sửa cùng một đơn ở hai nơi cùng lúc.
 
 **Nguy cơ còn lại**
+- Hai bản ghi cùng một việc bằng câu chữ khác nhau thì máy vẫn đếm thành hai mục.
 - Bảng việc agent: chưa thử hook trong phiên Claude thật. Agent chạy một lệnh dài quá 30 phút có thể bị ghi là đã xong.
 - Lệnh mở lại hàng loạt khách thuê ghi đã mở lại ngay khi trang trả lời, chưa chờ dự án bên trong chạy xong. Có từ trước, chưa sửa.
 - Nhắn khách qua Zalo hay điện thoại riêng mà không bấm kết quả gọi thì CRM vẫn coi là chưa ai liên hệ. Lần đầu lên, các đơn giao lỗi đang bỏ quên sẽ được báo gộp trong một tin.

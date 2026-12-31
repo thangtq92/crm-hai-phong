@@ -248,6 +248,9 @@ console.log(JSON.stringify({ v: v.map(x => [x.muc, x.nhom, x.cb?.id || 0, x.lam]
         f.write(mau)
     ma, kq = chu.get('/tt/api/golive')
     m.kt('Chủ hệ thống xem được lịch sử Golive', ma == 200 and [r['so'] for r in kq['ds']] == ['9.2', '9.1'], kq)
+    lap = [dict(so=so, moi=moi, sua=sua, ton=[], nguy=[]) for so, moi, sua in (('3', ['Mới', 'Thêm ô lọc', 'thêm  nút.'], ['Hết treo']), ('2', ['Thêm nút', 'Thêm ô lọc'], ['Hết treo']), ('1', ['Thêm ô lọc'], ['Thêm ô lọc']))]
+    m.kt('dòng chép lại từ bản trước chỉ tính ở bản đầu tiên', golive.lan_dau(lap) == [{'moi': [0], 'sua': []}, {'moi': [0], 'sua': [0]}, {'moi': [0], 'sua': [0]}], golive.lan_dau(lap))
+    m.kt('màn nhận vị trí dòng lần đầu có', [r['dau'] for r in kq['ds']] == [{'moi': [0], 'sua': [0]}] * 2, kq)
     m.kt('vai khác, chưa đăng nhập không xem được lịch sử', [m.nguoi(t).get('/tt/api/golive')[0] for t in ('hr', 'gd', 'a')] == [403] * 3 and Nguoi(m.cong).get('/tt/api/golive')[0] == 401)
     m.kt('chưa đăng nhập thì 401', Nguoi(m.cong).get('/tt/api/suc-khoe')[0] == 401)
     for ky in ('7', '30'):

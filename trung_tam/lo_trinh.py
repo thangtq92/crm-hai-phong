@@ -57,13 +57,13 @@ def _ngay(luc):
 
 
 def gom(ds):
-    """Các bản (mới nhất trước) thành giai đoạn, mới nhất trước: [{k, ten, tu, den, ban: [..], so_ban, moi, sua, mang: {mã: số cập nhật}}]."""
+    """Mỗi việc chỉ tính ở bản đầu tiên có nó. Các bản (mới nhất trước) thành giai đoạn, mới nhất trước: [{k, ten, tu, den, ban: [..], so_ban, moi, sua, mang: {mã: số cập nhật}}]."""
     kq = {}
-    for b in ds:
+    for b, dau in zip(ds, golive.lan_dau(ds)):
         g = giai_doan(b['so'])
         d = kq.setdefault(g, {'k': f'{g[0]}-{g[1]}', 'ten': '', 'tu': '', 'den': _ngay(b['luc']), 'ban': [], 'moi': 0, 'sua': 0, 'mang': collections.Counter()})
         du_phong = mang(b['tom'])
-        viec = [{'chu': t, 'loai': loai, 'mang': m if (m := mang(t)) != KHAC else du_phong} for loai in ('moi', 'sua') for t in b[loai] if not S._khong_dau(t).startswith('khong co tinh nang')]
+        viec = [{'chu': t, 'loai': loai, 'mang': m if (m := mang(t)) != KHAC else du_phong} for loai in ('moi', 'sua') for t in (b[loai][i] for i in dau[loai]) if not S._khong_dau(t).startswith('khong co tinh nang')]
         d['ban'].append({'so': b['so'], 'luc': b['luc'], 'tom': b['tom'], 'viec': viec, 'mang': [m for m, _ in collections.Counter(v['mang'] for v in viec).most_common(3)] or [du_phong]})
         d['tu'] = _ngay(b['luc']) or d['tu']
         for loai in ('moi', 'sua'):
