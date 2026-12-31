@@ -8,7 +8,7 @@ from .pancake import KHOA, don_gia, mo_may, mon
 from .pos_gia_ghi import GiaGhi, cho, cho_phep, noi_day
 
 BT = 'v-AO-Đỏ-M'
-NUT = dict(mat_tra_loi=0, loi_500=0, loi_500_nhan=0, tu_choi='', khong_quyen_ghi=False, cham=0, cham_truoc=0, tre_tim=0, tre_ds=0, ma_vd_tre=0, hang_tu_choi='', hang_loi_ngay=False, giam_web_mat=False, tt_sau_sap=None)
+NUT = dict(mat_tra_loi=0, loi_500=0, loi_500_nhan=0, tu_choi='', khong_quyen_ghi=False, cham=0, cham_truoc=0, tre_tim=0, tre_ds=0, ma_vd_tre=0, hang_tu_choi='', hang_loi_ngay=False, giam_web_mat=False, sau_sua=None, tt_sau_sap=None)
 
 
 class Ban:

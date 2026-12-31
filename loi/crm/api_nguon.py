@@ -7,7 +7,7 @@ from collections import Counter
 
 from . import api_cho_hang, api_day, api_di_don, api_lai, api_nhap_hang, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_hang_tinh, bc_khach_vang, bc_tuy_chinh, core, don_pos, du_an, khoa_ket_noi, quyen  # noqa: F401  nạp để đăng ký đường API
 from .core import Loi, chuan_sdt, chuoi, doc_int, ngoai_khoa, nhat_ky, one, route, rows
-from .nguon import can_mk, cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho
+from .nguon import can_mk, cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho, pk_xn
 
 pc.PHAN[:] = [pk_kho, pk_hoan, pk_ban, pk_anh, *([pk_di] if pk_day.cho_phep() else []), pk_dc]
 
@@ -122,6 +122,7 @@ def dat_khoa(x):
 def _dung(db):
     ch = cau_hinh(db, pc.NGUON)
     if ch.get('bat'):
+        pk_xn.ngat(db)
         ghi_cau_hinh(db, pc.NGUON, {**ch, 'bat': False, 'dung': ''})
 
 
@@ -198,7 +199,11 @@ def bat(x):
     s = _hoi(lambda g: _chon_cua_hang(g, shop))
     cu, day = cau_hinh(x.db, pc.NGUON), cau_hinh(x.db, pk_day.MA_CH)
     ghi_cau_hinh(x.db, pc.NGUON, pc.cau_hinh_bat(cu, s, ngay, chia))
+    if day.get('xn') and not cu.get('bat'):  # đơn đã xác nhận ở POS Cake trong lúc tắt thì đứng yên
+        day = {**day, 'xn_tu': core.bay_gio()}
+        ghi_cau_hinh(x.db, pk_day.MA_CH, day)
     if day.get('bat') and cu.get('shop') != s['id']:  # kho đã chọn là của cửa hàng cũ
+        pk_xn.ngat(x.db)
         ghi_cau_hinh(x.db, pk_day.MA_CH, {**day, 'bat': False, 'kho': '', 'kho_ten': ''})
         nhat_ky(x.db, x.user['id'], 'Đồng bộ POS Cake', 'Tắt đẩy đơn vì đổi cửa hàng')
     nhat_ky(x.db, x.user['id'], 'Kết nối POS Cake', f"Bật với cửa hàng {s['ten']}, lấy lùi {ngay} ngày")

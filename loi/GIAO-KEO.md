@@ -162,7 +162,31 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - **Đồng bộ POS Cake** nằm hết trong lõi (`crm/nguon`, `crm/api_day.py`), dự án chỉ khai trong du_an.json: `"bien_the": ["mau_sac","size"]`, `"ket_noi": {"pancake": {"shop": "<ID POS Shop>", "day": true}}`. Thiếu `day` thì chỉ lấy về, không đẩy. Dự án đã nạp đơn cũ thì thêm `"giu_don_cu": true`. Kèm `"tinh_tu": "YYYY-MM-DD"` thì từ ngày đó mọi đơn có ở POS Cake đều được tính doanh số, kể cả đơn đã nằm trong CRM trước khi nối; ngày trước đó giữ cách cũ. `"cho_rieng": true`: đơn ở bước Mới, Chờ xác nhận chưa cộng doanh số, đếm riêng. `"ads_can_id": true`: đơn không có ID quảng cáo thì kênh chỉ là `zalo` hoặc `tu_nhien`, sửa tay cũng không thành ads. Khai xong vẫn phải dán khóa và bấm bật ở màn Kết nối; còn khách mẫu thì chưa bật được, đang bật thì không tạo mẫu được. Sản phẩm khai sẵn trong `san_pham` nối với hàng POS qua `Luat.ma_tu_ngoai`; giá chưa duyệt thì lần đầu lấy theo POS (trừ dự án `giu_don_cu`). Đổi món, tiền thì gọi `nguon.xep_day(db, đơn trước khi đổi, uid, 'sua', dòng cũ)`.
 - **Cột Đẩy đơn** (màn Đơn hàng, mọi dự án khai `day`, kể cả khi quản lý chưa bật đẩy). Mã `loi/crm/nguon/pk_dua.py`.
   - **POST /api/dong-bo/dua_len** {ids[]: tối đa 20} (quyền `don_tao`, chỉ đơn của khách mình được xem) → `{xong: [id], bo_qua: [{id, ten, vi}]}`. Đưa đơn chỉ có trong CRM (Chờ giao, loại Bán, chưa có mã vận đơn, lên trong 30 ngày) vào hàng đợi. Vòng đẩy tra ở POS Cake trước rồi mới tạo; thấy đơn giống thì dừng, để người xem. Chiều đẩy đang tắt thì báo lỗi 400.
-  - **GET /api/dong-bo/tt** {ids: "1,2", tối đa 20} (quyền `don`) → `{ds: [{id, nguon, ma_ngoai, day?: {viec, tt: cho|dang|loi|xong, loi, luc, giong}, di?}]}`. Chỉ đọc trong CRM, bỏ đơn của khách người khác.
+  - **GET /api/dong-bo/tt** {ids: "1,2", tối đa 20} (quyền `don`) → `{ds: [{id, nguon, ma_ngoai, day?: {viec, tt: cho|dang|loi|xong, loi, luc, giong}, di?, xn?}]}`. Chỉ đọc trong CRM, bỏ đơn của khách người khác.
+- **Đồng bộ Đã xác nhận với POS Cake** (`loi/crm/nguon/pk_xn.py`, bảng `pos_xn`), mặc định tắt, từng dự án tự bật.
+  - **POST /api/dong-bo/xac_nhan** {bat: bool} (quyền như dong-bo/bat: `cd_du_lieu` và quyền đặt tiền) → `{ok: true, bo: số việc đang chờ đã bỏ}`. Giá trị không phải bool, hoặc bật khi chiều đẩy đang tắt: 400. GET /api/dong-bo trả thêm `xn: bool`, `xn_cho: số việc sẽ bị bỏ nếu tắt` (0 khi đang tắt), không tính lệnh đã gửi mà chưa rõ kết quả. `bo` tính cùng cách.
+  - Chỉ tính từ lúc bật, và từ lần bật lại gần nhất của phần này, chiều đẩy hay kết nối (`xn_tu`): đơn POS Cake xác nhận trong lúc tắt thì đứng yên. Tắt phần này, tắt chiều đẩy, tắt kết nối hay đổi cửa hàng đều bỏ việc đang chờ: bật lại không tự gửi kết quả gọi cũ, phải ghi lại Đã xác nhận hoặc xác nhận ở POS Cake. Lệnh đã gửi mà chưa rõ kết quả thì chỉ đọc lại, không gửi thêm.
+  - CRM sang POS Cake, theo từng kết quả gọi:
+
+    | Ghi ở CRM | Đơn ở POS Cake |
+    |---|---|
+    | `da_xac_nhan` | Đang ở Mới, Chờ xác nhận (0, 17) thì sang Đã xác nhận (1). Đã đi tiếp hoặc có mã vận đơn thì không đụng. Đã hủy thì báo lỗi, không mở lại |
+    | `khong_nghe`, `hen_lai`, `sai_so`, `khach_huy`, `chua` | Không gửi gì. Lệnh xác nhận còn chờ thì bỏ. Đã sang rồi thì không kéo lùi, không hủy, chỉ hiện `canh` |
+
+  - POS Cake về CRM:
+
+    | Đơn ở POS Cake | Kết quả gọi ở CRM |
+    |---|---|
+    | Rời 0, 17 sang 1, 8, 9, 12, 13 | Thêm một dòng gọi `da_xac_nhan`, không tên người. Kết quả ghi ở CRM cùng giây hoặc sau lúc POS Cake đổi thì giữ. Đơn đang bị chặn vì dễ hoàn thì vẫn phải gọi |
+    | Bị kéo lùi về 0, 17 | Giữ nguyên |
+    | Sang bước khác (11, 20, hủy, đang giao) | Giữ nguyên |
+
+  - Đơn có ở POS Cake từ trước lúc nối (`cu` = 1): cũng theo hai bảng trên, chiều về chỉ nhận khi POS Cake có ghi giờ đổi bước (`last_update_status_at` hoặc `status_history`) và giờ đó từ lúc bật trở đi. Không có giờ thì bỏ.
+  - Đơn (don, don/xem, khach/xem, dong-bo/tt, trả lời của don/goi) có thêm `xn: {tt: cho|dang|loi|canh, loi}`, chỉ khi đơn còn Chờ giao và có chuyện để nói:
+    - `cho`, `dang`: đang báo sang. `loi`: hỏng, cần người làm, gồm cả lúc chờ sửa lỗi đẩy của chính đơn đó (`day.tt` = `loi`) và lúc chiều đẩy tạm dừng.
+    - `canh`: POS Cake vẫn ở 1, 8, 9, 12, 13 mà CRM ghi `khach_huy`, hoặc từng ghi `da_xac_nhan` rồi đổi sang kết quả khác. Hết khi POS Cake hủy hoặc kéo lùi, CRM xác nhận lại, hoặc đơn rời Chờ giao. Tắt đồng bộ thì vẫn còn; dự án chưa bật lần nào thì không có.
+  - Tiền ở POS Cake đổi ngay sau lệnh: POS Cake chỉ tự bỏ giảm giá cả đơn, hoặc tự áp, gỡ combo, thì CRM trả lại số cũ. Khác món, quà, số lượng, giá, phí giao, phụ thu, giảm giá theo món, hay giảm giá cả đơn sang một số khác 0 nghĩa là có người vừa sửa ở đó: `loi`, không ra vận đơn, không gửi lệnh sửa tiền, CRM chưa chép món lẫn tiền về cho tới khi chọn bản đúng bằng dong-bo/so. Hai bên khớp lại thì tự hết. Sửa đơn (`pos_day`) và đi đơn (`pos_di`) dùng chung cách này, `pk_day.giu_tien`. Đi đơn chờ khi lệnh xác nhận đang gửi, và đọc lại đơn ngay trước mỗi lệnh.
+    - Còn hở: phí giao, phụ thu đổi ở POS Cake trong tích tắc giữa lần đọc cuối và lúc lệnh tới nơi thì bị lệnh đó ghi đè, CRM không biết. Người xóa hẳn giảm giá cả đơn, hoặc tự tay đổi combo, đúng lúc đó thì trông giống POS Cake tự làm nên CRM trả lại số cũ.
 
 - **Kiểm tra dữ liệu** (`crm/kiem_so/`, `crm/api_kiem_so.py`, bảng `kiem_lan`, `kiem_kq`, `kiem_bo`). Tự chạy mỗi ngày sau 3 giờ sáng. Kết quả lưu chung, lọc quyền lúc trả: quản lý thấy hết; phép nhóm `quyen` chỉ quản lý; người khác phải đủ `quyen` của phép; không có `xem_het` thì chỉ thấy phép `theo_nguoi` và chỉ dòng, số của mình.
   - GET /api/kiem_so: `{ds:[PHEP], dem:{nguy,canh,goi_y,dat,chua_nguon,hong}, nhom:[{khoa,ten}], luc, dang:null|{xong,tong}, duoc_bo, han_bo}`. PHEP = `{ma,ten,nhom,muc,tt,so,tien,bo (số dòng đang bỏ qua),con_nua (hơn 500 dòng, chỉ lưu 500),luc,loi,doi (tăng giảm so với lượt cuối hôm trước, hoặc null),vi_sao,cach_sua,man,duong,nguong}`. `tt`: `dat`, `co`, `chua_nguon`, `hong`; hai loại sau thì `so`, `tien` là null.

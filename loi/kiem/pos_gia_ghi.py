@@ -51,6 +51,7 @@ class GiaGhi(Gia):
         self.hang = copy.deepcopy(HANG)
         self.combo = []            # [(id biến thể, số lượng, tiền bớt)]: POS Cake tự áp cho lệnh tạo khi đủ món
         self.giam_web_mat = False  # lệnh sửa qua API làm mất giảm giá cả đơn đặt trên web
+        self.sau_sua = None        # hàm(đơn), chạy đúng một lần ngay sau lệnh sửa kế tiếp: có người sửa ở POS Cake đúng lúc CRM đang gửi
         self.phi_ve_0 = True       # lệnh sửa không kèm phí giao thì phí về 0
         self.viet_lai_dc = None    # hàm viết lại địa chỉ vừa nhận, như POS Cake làm khi đọc ra phường, tỉnh
         self.ma_vd_tre = 0         # số lần đọc đơn sau khi đi đơn mới thấy mã vận đơn
@@ -120,6 +121,13 @@ class GiaGhi(Gia):
             if tt is not None:
                 self._dat_tt(o, tt)
             o['updated_at'] = utc()
+
+    def them_mon(self, o, ma, sl=1, gia=0, tang=False, **k):
+        """Có người thêm món vào đơn ở POS Cake, tiền tính lại theo. k: ô khác đổi cùng lúc."""
+        moi = {'variation_id': ma, 'product_id': ma, 'quantity': sl, 'returned_count': 0, 'is_bonus_product': tang, 'variation_info': {'name': 'Món thêm', 'display_id': ma, 'retail_price': gia, 'fields': None}}
+        with self.khoa_ds:
+            self.doi(o, items=[*o['items'], moi], total_price=o['total_price'] + (0 if tang else gia * sl), **k)
+            self._tinh_tien(o)
 
     # ---------- Đọc ----------
     def tra(self, p, q):
@@ -339,7 +347,11 @@ class GiaGhi(Gia):
             ban['prepaid'] = _so(ban.get('cash')) + _so(ban.get('transfer_money'))
         self._tinh_tien(ban)
         o.update(ban)
-        return 200, self._goi_don(o)
+        kq = self._goi_don(o)
+        if self.sau_sua:
+            f, self.sau_sua = self.sau_sua, None
+            f(o)
+        return 200, kq
 
     # ---------- Đi đơn ----------
     def _sap_don(self, ma, than):
