@@ -5,7 +5,7 @@
 .pmk-buoc small { color: var(--chu-mo); } .pmk-buoc span { font-size: 13px; line-height: 1.4; } .pmk-buoc em { font-style: normal; font-weight: 700; font-size: 17px; } .pmk-buoc li > i { font-style: normal; font-size: 13px; font-weight: 600; color: var(--chinh); }
 .pmk-buoc .dang { border-color: #2f7fd0; box-shadow: inset 0 3px 0 #2f7fd0; }
 .pmk-buoc .pmk-cong { padding: 0; border: 1.5px dashed #c99d3e; background: #fffaf0; } .pmk-buoc .pmk-cong a { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 12px; color: #4a3509; text-decoration: none; } .pmk-buoc .pmk-cong small { color: #7a5a12; font-weight: 700; } .pmk-buoc .pmk-cong.cho { border-style: solid; background: #fdeecb; }
-.pmk-doi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pmk-doi { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .pmk-doi button { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; height: 100%; padding: 14px 8px 12px; border: 1px solid var(--vien); border-radius: 16px; background: var(--mat); color: inherit; font: inherit; text-align: center; cursor: pointer; transition: transform .15s; }
 .pmk-doi button:hover { transform: translateY(-3px); } .pmk-doi span { font-size: 13px; line-height: 1.35; color: var(--chu-mo); }
 .pmk-mat { flex: none; border-radius: 50%; border: 3px solid var(--vien); } .pmk-doi .dang { border-color: #2f7fd0; } .pmk-doi .dang .pmk-mat { border-color: #2f7fd0; } .pmk-doi .cho .pmk-mat { border-color: #c99d3e; } .pmk-doi .loi .pmk-mat { border-color: var(--do); } .pmk-doi .chua .pmk-mat { opacity: .5; }

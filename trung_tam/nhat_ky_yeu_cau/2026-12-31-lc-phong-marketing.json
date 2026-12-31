@@ -17,10 +17,78 @@
   "loai_vd": "",
   "ma": "claude/project-thread-5r48sy",
   "tien_trinh": [
-   {"ten": "Phương án được duyệt", "luc": "2026-12-31T21:27"},
-   {"ten": "Viết máy chủ và màn", "luc": ""},
-   {"ten": "Người kiểm soát", "luc": ""},
-   {"ten": "Lên Golive", "luc": ""}
+   {
+    "ten": "Phương án được duyệt",
+    "luc": "2026-12-31T21:27"
+   },
+   {
+    "ten": "Viết máy chủ và màn",
+    "luc": "2026-12-31T21:45"
+   },
+   {
+    "ten": "Người kiểm soát",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-ban-crm-theo-nganh",
+  "luc": "2026-12-31T21:30",
+  "tt": "dang",
+  "hoi": "mục đích chính giai đoạn này tôi cần làm để Bán CRM và các giải pháp cho từng ngành",
+  "ket_qua": "Màn có bảng Bán CRM theo ngành: mã gắn vào cuối link landing, đếm khách để lại tin và khách chốt của từng ngành. Bối cảnh giải pháp 11 ngành nằm trong gói nhập.",
+  "van_de": "Không có",
+  "giai_phap": "Dùng lại danh sách ngành và mốc chăm ở linh_vuc.py, không lập danh sách thứ hai.",
+  "loai_vd": "",
+  "ma": "claude/project-thread-5r48sy",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T21:30"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-phong-media-agent",
+  "luc": "2026-12-31T21:32",
+  "tt": "dang",
+  "hoi": "Tôi cũng cần giải quyết rất sâu về việc làm video xây kênh, chạy quảng cáo, các agent và kỹ năng về Media (ảnh, video) => Lập Phòng Media chuyên sâu như Phòng Dev",
+  "ket_qua": "Thẻ Phòng Media trong cùng màn: Trưởng Media và 12 agent, sáu bước, hai cổng duyệt, số lấy từ màn Phòng Media có sẵn của dự án.",
+  "van_de": "Không có",
+  "giai_phap": "Dựng trên Phòng Media đang có, không làm bảng dữ liệu mới.",
+  "loai_vd": "",
+  "ma": "claude/project-thread-5r48sy",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T21:32"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
   ]
  }
 ]
