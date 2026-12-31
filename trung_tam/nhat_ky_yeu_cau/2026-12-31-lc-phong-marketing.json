@@ -274,5 +274,37 @@
   "phat_sinh": "Không có",
   "bai_hoc": "Nói về lợi nhuận thì tính bằng số của khách, không hứa kết quả.",
   "xong_luc": "2026-12-31T22:20"
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-phan-tich-sau",
+  "luc": "2026-12-31T22:28",
+  "tt": "xong",
+  "hoi": "Kịch bản video phải 50 tới 70 giây; phân tích còn cơ bản, cần nạp kiến thức CMO, Marketing nền tảng, mô hình thành công, thị trường, đối thủ, kênh, ưu nhược phần mềm, mô hình kinh doanh, cách ra mắt; làm thành quy trình phân tích hẳn hoi",
+  "ket_qua": "Có quy trình phân tích 8 bước kèm kết quả lần đầu cho CRM, ba kịch bản video 55 tới 60 giây, bảng tính lãi gọi khách cũ, bối cảnh mới cho đội agent.",
+  "van_de": "CRM đếm mọi đơn trong 15 ngày sau khi nói chuyện là nhờ chăm lại, chưa so với nhóm không gọi nên số cao hơn thật.",
+  "giai_phap": "Đề xuất thêm phần để riêng một nhóm khách không gọi rồi so hai nhóm. Đụng phần lõi nên chờ chủ dự án duyệt.",
+  "loai_vd": "",
+  "ma": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T22:28"
+   },
+   {
+    "ten": "Xong tài liệu",
+    "luc": "2026-12-31T22:37"
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Số hiệu quả chăm khách phải trừ khách đằng nào cũng mua, nếu không sẽ kết luận ngược.",
+  "xong_luc": "2026-12-31T22:37"
  }
 ]
