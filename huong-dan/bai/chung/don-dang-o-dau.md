@@ -102,7 +102,7 @@ Quản lý bật [[Đặt làm cột mặc định cho cả dự án]] thì ai c
 
 Tệp nào tải về cũng có thêm trang [[Nguồn tệp]], ghi [[Người xuất]], lúc nào, bao nhiêu dòng. Trang này nằm riêng nên không ảnh hưởng tới lọc hay cộng số.
 
-Không thấy nút là vai trò của bạn chưa được bật quyền xuất, hãy nhờ quản lý.
+Không thấy nút là vai trò của bạn chưa được bật quyền xuất. Với danh sách khách, chỉ Chủ hệ thống bật được.
 
 ## Tỉnh nào nên gửi hãng nào
 

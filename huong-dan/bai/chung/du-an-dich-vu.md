@@ -190,7 +190,7 @@ viec | Nút duyệt và trả lại | Trả lại thì phải ghi lý do, ngư�
 Khách im lặng thì hạng mục vẫn chờ, CRM không tự coi là đã duyệt. Muốn khách tự duyệt thì xem bài [Cổng đối tác](cong-doi-tac).
 
 :::do
-Mỗi sáng mở màn Chờ duyệt. Hàng Chờ Hải Phong trống nghĩa là không ai bên mình đang giữ chân dự án.
+Mỗi sáng mở màn Chờ duyệt, hoặc mục chờ duyệt ở Việc của tôi. Mọi người có quyền duyệt hạng mục đều thấy nút, không phải đợi đúng một người. Hàng Chờ Hải Phong trống nghĩa là không ai bên mình đang giữ chân dự án.
 :::
 
 ### Nhiều cấp duyệt

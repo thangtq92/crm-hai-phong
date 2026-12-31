@@ -6,6 +6,19 @@ from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 TOI_DA = 300
 
 
+def cho_duyet(db, duyet):
+    """{mã hạng mục: [người bấm Duyệt được lúc này]} của mọi hạng mục chờ nội bộ duyệt. Đủ mọi người có quyền, không chỉ người được ghi tên, trừ người làm.
+    Trung tâm hỏi mỗi phút nên đổi vai trò là nút ở phiếu đổi theo. Quyền thật vẫn kiểm lại lúc bấm."""
+    cho = rows(db.execute(f'SELECT h.*,{cl.COT} FROM dv_hm h WHERE h.bo=0 AND h.tt={dv.HP}'))
+    if not cho:
+        return {}
+    ng = [dict(r) | {'quyen': quyen.cua(db, r['role'])} for r in db.execute('SELECT id,role FROM users WHERE active=1') if r['id'] in duyet]
+
+    def thay(u, h):
+        return quyen.co(u, 'xem_het') or u['id'] in {h['duyet_id'], h['duyet2_id'], h['duyet3_id'], h['boi'], *(i for ds in cap.dong(h).values() for i in ds)}
+    return {h['id']: [u['id'] for u in ng if u['id'] not in cl.nhom(h) and thay(u, h) and 'duyet' in dv.duoc_lam(h, u, duyet)] for h in cho}
+
+
 def doi(db, b, q):
     """GET /noi-bo/dv/doi?v= : hạng mục đổi sau số v, kể cả đã bỏ. moi = số lớn nhất hiện có; nhỏ hơn v nghĩa là dữ liệu vừa được khôi phục, Trung tâm phải đọc lại từ đầu."""
     v = doc_int(q.get('v'), 'Số')
@@ -22,7 +35,7 @@ def doi(db, b, q):
     for h in ds:  # phiếu ở Trung tâm chỉ có mô tả, nên việc cần làm được ghi nối vào đó
         if h['id'] in muc:
             h['mo_ta'] = (h['mo_ta'] + '\n\nViệc cần làm:\n' + '\n'.join(muc[h['id']])).strip()
-    return {'ds': ds, 'moi': db.execute('SELECT COALESCE(MAX(v),0) FROM dv_hm').fetchone()[0], 'duyet': sorted(duyet)}
+    return {'ds': ds, 'moi': db.execute('SELECT COALESCE(MAX(v),0) FROM dv_hm').fetchone()[0], 'duyet': sorted(duyet), 'cho': cho_duyet(db, duyet)}
 
 
 def buoc(db, b, q):

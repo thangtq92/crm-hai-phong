@@ -94,7 +94,7 @@
     }));
     on(d, 'click', '[data-khoa]', b => App.lam(b, async () => {
       if (d.dangBan()) throw new Error('Bạn đang sửa dở. Bấm Lưu hoặc Hủy trước');
-      if (khoa) { baoLoi(await api.post('/tt/api/nhan-su/mo', { id: t.id })); App.toast('Đã mở khóa'); return xong(); }
+      if (khoa) { const kq = await api.post('/tt/api/nhan-su/mo', { id: t.id }); App.toast(['Đã mở khóa', ...kq.bao].join('. '), 'ok', kq.bao.length ? { lau: 9000 } : {}); baoLoi(kq); return xong(); }
       const giao = await hoiKhach(t, { tieuDe: `Khóa ${t.ten}?`, giai: 'Người này bị đăng xuất ngay và không vào được dự án nào nữa.', nut: 'Khóa tài khoản' });
       if (!giao) return;
       baoLoi(await api.post('/tt/api/nhan-su/khoa', { id: t.id, giao_cho: giao })); App.toast('Đã khóa tài khoản'); xong();

@@ -10,6 +10,9 @@
   const vai = () => S.ds.find(v => v.id === S.ma);
   const moiQuyen = () => S.nhom.flatMap(n => n.quyen);
   const ten = k => moiQuyen().find(q => q.khoa === k).ten;
+  /* Quyền chỉ Chủ hệ thống cấp được. Vai đang có thì người khác vẫn tắt được, tắt rồi chỉ Chủ bật lại */
+  const giu = k => !S.chu && S.chu_cap.includes(k) && !vai().quyen.includes(k);
+  const chan = k => vai().khoa ? !(S.chu && k === S.chu_giu) : giu(k);
   const soDoi = () => { const g = new Set(vai().quyen); return moiQuyen().filter(q => g.has(q.khoa) !== S.nhap.has(q.khoa)).length; };
   const ban = () => !!S && soDoi() > 0;
   const coDo = () => S?.el.isConnected && ban();
@@ -60,12 +63,12 @@
         <div class="phan-quyen-dau"><div><h3>${v.ten}</h3>${v.mo_ta ? html`<p class="mo">${v.mo_ta}</p>` : ''}</div>
           ${nguoi.length ? html`<span class="phan-quyen-nguoi" title="${nguoi.map(u => u.name).join(', ')}">${nguoi.slice(0, 4).map(u => chuDau(u.name, 'be'))}${nguoi.length > 4 ? html`<span class="dd be">+${nguoi.length - 4}</span>` : ''}</span>` : ''}
           <button type="button" class="nut-icon" data-mo-het title="Mở hết hoặc gập hết các nhóm" aria-label="Mở hết hoặc gập hết các nhóm">${icon('gap')}</button><button type="button" class="nut" data-thu>Xem thử</button><button type="button" class="nut-icon" data-viec aria-label="Thao tác với vai trò ${v.ten}">${icon('ba_cham')}</button></div>
-        ${v.khoa ? html`<p class="nhac">${icon('khoa')}<span>Quản lý luôn đủ quyền, để lúc nào cũng còn người mở lại được quyền cho người khác. Muốn bớt quyền ai, hãy đổi vai trò của người đó.</span></p>` : ''}
+        ${v.khoa ? html`<p class="nhac">${icon('khoa')}<span>Quản lý luôn đủ quyền, để lúc nào cũng còn người mở lại được quyền cho người khác. Muốn bớt quyền ai, hãy đổi vai trò của người đó.${S.chu ? html` Riêng ${ten(S.chu_giu)} thì bạn bật, tắt được ở nhóm Cài đặt.` : ''}</span></p>` : S.chu ? '' : html`<p class="nhac">${icon('khoa')}<span>Chỉ Chủ hệ thống cấp được: ${S.chu_cap.map(ten).join(', ')}.</span></p>`}
         <div class="phan-quyen-tom">${Object.entries(LOAI).map(([k, [t]]) => html`<div class="${k}"><i class="o-icon">${icon(k === 'xem' ? 'tim' : 'sua')}</i><div><b>${t} <span class="so" data-tom="${k}"></span></b><span class="bc-vach"><i></i></span><small data-tom-chu="${k}"></small></div></div>`)}</div>
         ${S.nhom.map((n, i) => html`<section class="phan-quyen-nhom ${S.mo.has(n.ten) ? 'mo-ra' : ''}"><header>
           <button type="button" data-mo="${n.ten}" aria-expanded="${String(S.mo.has(n.ten))}">${icon(HINH[n.ten] || 'caidat')}<b>${n.ten}</b><span class="phan-quyen-dem" data-so="${i}"></span>${icon('phai')}</button>
           <label class="cong-tac" title="Bật hoặc tắt cả nhóm"><span class="an-chu">Cả nhóm ${n.ten}</span><input type="checkbox" role="switch" data-ca="${i}" ${v.khoa ? 'disabled' : ''}></label></header>
-          <div class="phan-quyen-o">${['xem', 'sua', ''].map(k => [k, n.quyen.filter(q => loai(q) === k)]).filter(x => x[1].length).map(([k, ds]) => html`<div class="phan-quyen-loai ${ds.length === 1 ? 'mot' : ''}">${k ? html`<h4 class="${k}">${LOAI[k][0]}</h4>` : html`<h4>Vai trò trong đội</h4>`}${ds.map(q => html`<label class="cong-tac"><span>${q.ten}${q.giai ? html`<small>${q.giai}</small>` : ''}</span><input type="checkbox" role="switch" data-q="${q.khoa}" ${v.khoa ? 'disabled' : ''}></label>`)}</div>`)}</div></section>`)}
+          <div class="phan-quyen-o">${['xem', 'sua', ''].map(k => [k, n.quyen.filter(q => loai(q) === k)]).filter(x => x[1].length).map(([k, ds]) => html`<div class="phan-quyen-loai ${ds.length === 1 ? 'mot' : ''}">${k ? html`<h4 class="${k}">${LOAI[k][0]}</h4>` : html`<h4>Vai trò trong đội</h4>`}${ds.map(q => html`<label class="cong-tac"><span>${q.ten}${q.giai ? html`<small>${q.giai}</small>` : ''}</span><input type="checkbox" role="switch" data-q="${q.khoa}" ${chan(q.khoa) ? 'disabled' : ''}></label>`)}</div>`)}</div></section>`)}
         <div class="cai-dat-luu" hidden><span data-doi></span><button type="button" class="nut" data-bo>Bỏ thay đổi</button><button type="button" class="nut chinh" data-luu>Lưu</button></div>
       </div></div>`);
     dongBo();
@@ -103,6 +106,8 @@
 
   /* Bật thì bật luôn quyền đi kèm; tắt thì tắt luôn những quyền cần nó */
   function bat(khoa, len) {
+    const duoc = k => !giu(k) && moiQuyen().find(q => q.khoa === k).can.every(c => S.nhap.has(c) || duoc(c));
+    const xin = khoa; if (len) khoa = khoa.filter(k => S.nhap.has(k) || duoc(k));
     const them = new Set(), di = k => {
       if (len === S.nhap.has(k)) return;
       len ? S.nhap.add(k) : S.nhap.delete(k);
@@ -113,6 +118,7 @@
     khoa.forEach(di);
     /* Báo ngay trong thanh lưu: thông báo nổi sẽ che nút Lưu trên điện thoại */
     S.kem = them.size ? `${len ? 'Bật kèm' : 'Tắt kèm'} ${them.size > 2 ? `${them.size} quyền liên quan` : [...them].map(ten).join(', ')}` : '';
+    if (khoa.length < xin.length) App.toast('Có quyền chỉ Chủ hệ thống cấp được nên chưa bật');
     dongBo();
   }
 

@@ -4,12 +4,12 @@ hoi: Làm sao để đỡ nhập đơn hai lần?
 tom: Tạo khóa ở POS Cake, tự dán vào CRM, xem trước cho khớp rồi mới bật.
 ai: quanly, giam_doc
 man: ket-noi
-tep: loi/web/js/ket-noi.js, loi/crm/api_nguon.py, loi/web/js/dong-bo.js
+tep: loi/web/js/ket-noi.js, loi/crm/api_nguon.py, loi/web/js/dong-bo.js, loi/crm/quyen.py
 tiep: doi-chieu-pos, ton-kho-dut-hang, don-dang-o-dau
 ---
 Nhập đơn ở hai nơi vừa tốn công vừa dễ sai. Nối một lần, đơn, tình trạng giao, sản phẩm và tồn kho tự về CRM.
 
-Màn Kết nối dành cho người quản lý dữ liệu. Riêng khóa thì chỉ Chủ hệ thống dán, đổi, xóa được. Làm lần đầu nên có người đang dùng POS Cake ngồi cạnh để so số.
+Màn Kết nối dành cho người quản lý dữ liệu. Riêng khóa thì chỉ Chủ hệ thống dán, đổi, xóa được, mỗi lần đều hỏi mật khẩu đăng nhập của Chủ. Bật và tắt kết nối cũng do Chủ, hoặc người được Chủ cấp quyền [[Bật kết nối, đặt trần tiền]]. Làm lần đầu nên có người đang dùng POS Cake ngồi cạnh để so số.
 
 :::luong
 Tạo khóa | Làm ở POS Cake
@@ -23,7 +23,7 @@ Bật | Đơn bắt đầu tự về
 :::hinh kho-ket-noi Màn Kết nối khi chưa có khóa
 buoc | Cách tạo khóa | Làm đúng thứ tự này ở POS Cake. Chỉ cần lấy đơn về thì chọn khóa chỉ đọc.
 khoa | Khóa API | Chủ hệ thống tự dán vào ô này, người khác không thấy ô.
-luu | [[Lưu khóa]] | Lưu xong CRM chỉ hiện 4 ký tự cuối của khóa.
+luu | [[Lưu khóa]] | CRM hỏi thử POS Cake trước, dùng được mới lưu. Lưu xong chỉ hiện 4 ký tự cuối.
 hd | [[Hướng dẫn]] | Mở ra các bước và cách xử lý lỗi thường gặp.
 :::
 
@@ -69,7 +69,7 @@ Cần số mới ngay thì bấm [[Lấy ngay]].
 | Thiếu vài đơn mấy ngày trước | Bấm nút ba chấm, chọn [[Đối chiếu lại 7 ngày]] |
 | Nghi lộ khóa | Xóa khóa đó ở POS Cake, tạo khóa mới, rồi nhờ Chủ hệ thống chọn [[Đổi khóa]] |
 
-Chọn [[Tắt kết nối]] thì đơn mới thôi về.
+Chủ hệ thống chọn [[Tắt kết nối]] thì đơn mới thôi về.
 
 :::do
 Lên thử một đơn ở POS Cake, ít phút sau thấy đúng đơn đó trong CRM, đúng khách, đúng tiền, đúng người bán.

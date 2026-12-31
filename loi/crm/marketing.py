@@ -4,7 +4,7 @@ import re
 import unicodedata
 from urllib.parse import urlsplit
 
-from . import du_an
+from . import du_an, quyen
 from .core import Loi, bo_dau, chen, chuoi
 
 NEN = {'facebook': 'Facebook', 'youtube': 'YouTube', 'tiktok': 'TikTok', 'tiktok_shop': 'TikTok Shop', 'shopee': 'Shopee', 'google': 'Google', 'khac': 'Khác'}
@@ -125,6 +125,14 @@ def soi(s, cam, nen='', gia=True):
 
 
 # ---------- Bài đăng ----------
+def tu_duyet(db, bai, uid):
+    """'' khi uid không viết bài này; 'chan' khi là người viết và còn người khác duyệt được; 'mot_minh' khi không còn ai khác. Giống dự án dịch vụ."""
+    if bai['nguoi'] != uid:
+        return ''
+    khac = [r for r in db.execute('SELECT id,role FROM users WHERE active=1 AND mau=0 AND id<>?', (uid,)) if 'mkt_duyet' in quyen.cua(db, r['role'])]
+    return 'chan' if khac else 'mot_minh'
+
+
 def thieu(bai, d, nen, cam, anh_em=()):
     """Vì sao bài chưa gửi duyệt được. anh_em = các kênh khác cùng tư liệu: [{caption, nen, ten}]."""
     kq = [] if bai['link'] else ['Thiếu link tư liệu']

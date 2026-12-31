@@ -20,7 +20,7 @@
         ${d.thu ? html`<p class="nhac do" role="alert">${icon('canh')}<span>Đây là bản xem thử, đơn trong này là mẫu. Đừng dán khóa POS Cake thật vào đây.</span></p>` : ''}
         <div data-tren></div><div data-duoi></div></div>`);
       on(el, 'click', '[data-ngay]', b => App.lam(b, async () => { await api.post(G + '/ngay', { ca_kho: true }); b.disabled = true; setTimeout(moiHet, 700); }));
-      on(el, 'click', '[data-them]', b => App.menu(b, [{ ten: 'Đối chiếu lại 7 ngày', icon: 'lap', lam: () => App.lam(null, async () => { await api.post(G + '/ngay', { doi_chieu: true, ca_kho: true }); setTimeout(App.lamMoi, 700); }, 'Đang đọc lại 7 ngày') }, ...(d.thu || !App.laChu() ? [] : [{ ten: 'Đổi khóa', icon: 'khoa', lam: doiKhoa }]), { ten: 'Hướng dẫn', icon: 'chat', lam: () => huongDan(d) }, { ten: 'Tắt kết nối', icon: 'dong', lam: tat }, ...(App.laChu() ? [{ ten: 'Xóa khóa', icon: 'xoa', do: true, lam: xoaKhoa }] : [])]));
+      on(el, 'click', '[data-them]', b => App.menu(b, [{ ten: 'Đối chiếu lại 7 ngày', icon: 'lap', lam: () => App.lam(null, async () => { await api.post(G + '/ngay', { doi_chieu: true, ca_kho: true }); setTimeout(App.lamMoi, 700); }, 'Đang đọc lại 7 ngày') }, ...(d.thu || !App.laChu() ? [] : [{ ten: 'Đổi khóa', icon: 'khoa', lam: doiKhoa }]), { ten: 'Hướng dẫn', icon: 'chat', lam: () => huongDan(d) }, ...(App.co('cd_tien') ? [{ ten: 'Tắt kết nối', icon: 'dong', lam: tat }] : []), ...(App.laChu() ? [{ ten: 'Xóa khóa', icon: 'xoa', do: true, lam: xoaKhoa }] : [])]));
       on(el, 'click', '[data-huong-dan]', () => huongDan(d));
       on(el, 'click', '[data-doi-khoa]', doiKhoa);
       on(el, 'click', '[data-xoa-khoa]', xoaKhoa);
@@ -69,12 +69,12 @@
   }
   async function xoaKhoa(b, e) {
     e?.preventDefault?.();
-    if (await App.hoi('Xóa khóa POS Cake?', { nut: 'Xóa khóa', nguy: true, giaiThich: 'Kết nối cũng tắt theo. Đơn đã lấy về vẫn còn. Muốn khóa hết hiệu lực hẳn, hãy xóa cả ở POS Cake.' }) && await App.lam(b, () => api.post(G + '/xoa_khoa'), 'Đã xóa khóa')) await moiHet();
+    if (await App.hoiMk('Xóa khóa POS Cake?', { nut: 'Xóa khóa', nguy: true, giaiThich: 'Kết nối cũng tắt theo. Đơn đã lấy về vẫn còn. Muốn khóa hết hiệu lực hẳn, hãy xóa cả ở POS Cake.' }, mat_khau => api.post(G + '/xoa_khoa', { mat_khau }))) { App.toast('Đã xóa khóa'); await moiHet(); }
   }
   const oKhoa = () => o('Khóa API', html`<input type="text" name="khoa" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" placeholder="Dán khóa vào đây">`);
   function doiKhoa(b, e) {
     e?.preventDefault?.();
-    App.modal({ tieuDe: 'Đổi khóa POS Cake', rong: 'nho', nut: 'Lưu khóa', than: html`<div class="luoi mot">${oKhoa()}</div>`, luu: async f => { await api.post(G + '/khoa', f); App.toast('Đã lưu khóa'); App.lamMoi(); } });
+    App.modal({ tieuDe: 'Đổi khóa POS Cake', rong: 'nho', nut: 'Lưu khóa', than: html`<div class="luoi mot">${oKhoa()}${App.oMk()}</div>`, luu: async f => { await api.post(G + '/khoa', f); App.toast('Đã lưu khóa'); App.lamMoi(); } });
   }
 
   /* ---------- Cài lần đầu, hoặc đang tắt ---------- */
@@ -88,7 +88,10 @@
       ve(el, html`${App.tinhTrangNoi({ mau: 'tat', ten: 'Chưa nối POS Cake', phu: 'Dán khóa một lần, đơn, sản phẩm và tồn kho tự về CRM', nut: App.luongPos() })}<div data-buoc></div><div class="ket-noi-cai hai"><section class="khoi"><div class="khoi-dau"><h2>Lấy khóa ở POS Cake</h2>${nutHD}</div>
         <ol class="ket-noi-buoc gon"><li>Mở POS Cake, vào Cấu hình › Nâng cao › Kết nối bên thứ ba › Webhook/API.</li><li>Tạo khóa mới, chọn <b>Chỉ đọc</b> và cho xem đơn hàng, khách hàng, sản phẩm, kho, khuyến mại, thống kê, nhân viên.</li>${choDay() ? html`<li>Muốn đẩy đơn từ CRM sang POS Cake thì cho khóa thêm <b>quyền ghi đơn hàng</b>, và giới hạn IP theo địa chỉ máy chạy CRM.</li>` : ''}<li>Chép khóa rồi ${choDay() ? 'tự ' : ''}dán vào ô Khóa API.</li></ol></section>
         <section class="khoi"><h2>Dán khóa vào CRM</h2><form class="ket-noi-hang" novalidate>${oKhoa()}<button class="nut chinh">Lưu khóa</button></form><p class="mo kn-giu">Đừng gửi khóa qua chat, Zalo, email. Ai có khóa là xem được đơn và khách.</p></section></div>`); veBuoc(el, 1);
-      $('form', el).addEventListener('submit', e => { e.preventDefault(); App.lam($('button', e.target), async () => { await api.post(G + '/khoa', App.form(e.target)); e.target.reset(); App.lamMoi(); }, 'Đã lưu khóa'); });
+      $('form', el).addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target, { khoa } = App.form(f); if (!khoa) { $('[name=khoa]', f).focus(); return App.toast('Dán khóa vào ô trước', 'loi'); }
+        if (await App.hoiMk('Lưu khóa POS Cake', { nut: 'Lưu khóa', giaiThich: 'CRM hỏi thử POS Cake trước, khóa dùng được mới lưu.' }, mat_khau => api.post(G + '/khoa', { khoa, mat_khau }))) { f.reset(); App.toast('Đã lưu khóa'); App.lamMoi(); }
+      });
       return;
     }
     ve(el, html`${App.tinhTrangNoi({ mau: 'tat', ten: 'Đang tắt, CRM không lấy đơn mới', phu: 'Đã có khóa. Kiểm tra, xem trước rồi bật' })}<div data-buoc></div><div class="ket-noi-cai"><section class="khoi"><div class="ket-noi-khoa">${icon('khoa')}<span>Đã lưu khóa, 4 ký tự cuối <b class="so">${d.khoa}</b></span>${App.laChu() ? html`<button type="button" class="nut be" data-doi-khoa>Đổi</button><button type="button" class="nut be" data-xoa-khoa>Xóa</button>` : ''}</div></section>
@@ -122,8 +125,8 @@
       ${x.che ? html`<p class="nhac vang">${icon('canh')}<span>${x.che} đơn bị che số điện thoại. Mở quyền xem khách hàng cho khóa ở POS Cake để lấy đủ số.</span></p>` : ''}
       ${x.hong ? html`<p class="nhac vang">${icon('canh')}<span>${x.hong} đơn CRM chưa đọc được, sẽ nằm ở mục Cần xử lý.</span></p>` : ''}
       <p class="mo">Chưa ghi gì vào CRM. ${App.meta.du_an.ket_noi?.pancake?.giu_don_cu ? 'Đơn tạo trước lúc bật chỉ lưu làm lịch sử mua: không tính doanh số, không sinh việc gọi.' : 'Đơn tạo trước lúc bật vẫn tính doanh số theo ngày lên đơn, không sinh việc gọi.'}</p>
-      <button type="button" class="nut chinh" data-bat>Bật kết nối</button></div>`);
-    $('[data-bat]', el).addEventListener('click', e => App.lam(e.currentTarget, async () => { await api.post(G + '/bat', chonDang); setTimeout(moiHet, 700); }, 'Đã bật, đang lấy đơn về'));
+      ${App.co('cd_tien') ? html`<button type="button" class="nut chinh" data-bat>Bật kết nối</button>` : html`<p class="nhac">${icon('khoa')}<span>${App.chiTien}</span></p>`}</div>`);
+    $('[data-bat]', el)?.addEventListener('click', e => App.lam(e.currentTarget, async () => { await api.post(G + '/bat', chonDang); setTimeout(moiHet, 700); }, 'Đã bật, đang lấy đơn về'));
   }
 
   /* ---------- Cần xử lý, sản phẩm, nhân viên, các lần chạy ---------- */

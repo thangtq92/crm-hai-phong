@@ -293,8 +293,9 @@ def tat_het():
 
 
 # ---------- Gọi sang dự án ----------
-def the(m, n, method, duong, ip='', tt=False, nb=False, chu=False, mk=False):
-    """Danh tính đã ký, chỉ dùng được cho đúng lệnh này trong 60 giây. chu: người gọi là Chủ hệ thống. mk: vừa gõ lại đúng mật khẩu."""
+def the(m, n, method, duong, ip='', tt=False, nb=False, chu=False, mk=False, cs=None):
+    """Danh tính đã ký, chỉ dùng được cho đúng lệnh này trong 60 giây. chu: người gọi là Chủ hệ thống. mk: vừa gõ lại đúng mật khẩu.
+    cs: mã hồ sơ của các Chủ hệ thống ở dự án này, chỉ kèm ở đường nhân viên để dự án không cho ai khác khóa, hạ vai."""
     o = {'n': n, 'm': method, 'p': duong, 'h': int(time.time()) + 60, 'ip': ip, 'tt': tt}
     if nb:
         o['nb'] = 1
@@ -302,6 +303,8 @@ def the(m, n, method, duong, ip='', tt=False, nb=False, chu=False, mk=False):
         o['chu'] = True
     if mk:
         o['mk'] = True
+    if cs is not None:
+        o['cs'] = cs
     b = base64.urlsafe_b64encode(json.dumps(o, separators=(',', ':')).encode()).rstrip(b'=')
     return f'{b.decode()}.{hmac.new(m.khoa, b, hashlib.sha256).hexdigest()}'
 

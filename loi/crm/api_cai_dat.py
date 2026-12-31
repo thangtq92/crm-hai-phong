@@ -53,6 +53,20 @@ def _duoi_quyen(x, role):
     return x.user['role'] == 'quanly' or (role != 'quanly' and quyen.cua(x.db, role) <= x.user['quyen'])
 
 
+def _cap_duoc(x, role):
+    """Người gọi gán được vai này không. Vai Quản lý, xem hết, xuất khách: chỉ Chủ hệ thống. Chủ dự án quyết ngày 31/12/2026."""
+    return _duoi_quyen(x, role) and (x.user.get('chu') is True or not quyen.nhay(x.db, role))
+
+
+def _giu_chu(x, uid):
+    """Hồ sơ này có phải của Chủ hệ thống không, để người khác không khóa, không hạ vai được. Trung tâm ký kèm danh sách ở đúng hai đường nhân viên;
+    thiếu danh sách thì coi như có, thà chặn nhầm."""
+    if x.user.get('chu') is True or not noi_bo.CO:  # chạy riêng: Chủ là vai Quản lý, đã có _duoi_quyen giữ
+        return False
+    cs = x.user.get('cs')
+    return not isinstance(cs, list) or uid in cs
+
+
 @route('GET', '/api/nhan_vien', quyen='cd_nhan_vien')
 def nhan_vien(x):
     """ds[].sua = người gọi sửa được tài khoản này. vai_tro = các vai trò người gọi được gán, kèm có được chia khách không."""
@@ -60,9 +74,10 @@ def nhan_vien(x):
         {noi_bo.DANG_GIU} so_khach
         FROM users u ORDER BY active DESC, role='quanly' DESC, name, id"""))
     for d in ds:
-        d['co_mk'], d['sua'] = bool(d['co_mk']), _duoi_quyen(x, d['role'])
+        d['co_mk'], d['sua'], d['chu'] = bool(d['co_mk']), _duoi_quyen(x, d['role']), _giu_chu(x, d['id'])
+        d['mo_duoc'] = _cap_duoc(x, d['role'])
     vt = [r[0] for r in x.db.execute('SELECT id FROM vai_tro ORDER BY thu_tu,ten')]
-    return {'ds': ds, 'vai_tro': [dict(id=v, nhan_khach=quyen.la_sale(x.db, v)) for v in vt if _duoi_quyen(x, v)]}
+    return {'ds': ds, 'vai_tro': [dict(id=v, nhan_khach=quyen.la_sale(x.db, v)) for v in vt if _cap_duoc(x, v)]}
 
 
 @route('POST', '/api/nhan_vien/luu', quyen='cd_nhan_vien')
@@ -95,6 +110,11 @@ def luu_nhan_vien(x):
                 raise Loi('Tài khoản này có quyền cao hơn bạn, chỉ quản lý sửa được', 403)
         if cu and cu['id'] == x.user['id'] and role != cu['role']:
             raise Loi('Không thể tự đổi vai trò của mình')
+    doi_vai, mo_lai = not cu or role != cu['role'], bool(cu and active and not cu['active'])
+    if (doi_vai or mo_lai) and not _cap_duoc(x, role):
+        raise Loi('Vai trò này quản lý dự án, xem được cả đội hoặc xuất được khách. Chỉ Chủ hệ thống cấp được' if doi_vai else 'Người này giữ vai xem được cả đội. Chỉ Chủ hệ thống mở khóa được', 403)
+    if cu and (doi_vai or active != cu['active']) and _giu_chu(x, cu['id']):
+        raise Loi('Đây là Chủ hệ thống. Quản lý dự án không khóa, không đổi vai được', 403)
     # Tài khoản chưa có mật khẩu (dữ liệu mẫu) được phép chưa có tên đăng nhập
     if not noi_bo.CO and (un or not cu or cu['pw'] or mk) and not re.fullmatch(r'[a-z0-9._-]{3,40}', un or ''):
         raise Loi('Tên đăng nhập từ 3 đến 40 ký tự, chỉ gồm chữ không dấu, số và . _ -')
@@ -115,6 +135,8 @@ def luu_nhan_vien(x):
     if mk:
         # Có mật khẩu là tài khoản dùng thật: bỏ dấu mẫu để không bị xóa cùng dữ liệu mẫu
         d.update(pw=bam, mau=0)
+    if cu and active != cu['active']:
+        d['khoa_boi'] = '' if active else 'da'  # dự án khóa thì Trung tâm mở khóa không tự mở lại ở đây
     if cu:
         uid = cu['id']
         sua(x.db, 'users', uid, d)

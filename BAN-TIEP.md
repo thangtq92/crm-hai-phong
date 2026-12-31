@@ -1,8 +1,15 @@
-# 8.9: Đội agent chuyển động, có cấp bậc, huy hiệu, báo cáo và giao việc; kèm 8.8 báo bản mới và tắt phóng trang, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
+# 9.0: Siết quyền nhạy cảm về Chủ hệ thống, đổi khóa phải có mật khẩu; kèm 8.9 đội agent chuyển động, 8.8 báo bản mới và tắt phóng trang, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
 
-Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
+Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
 
 **Cập nhật**
+- Chỉ Chủ hệ thống cấp được vai Quản lý, quyền Xem khách và số liệu cả đội, Xuất danh sách khách. Quản lý dự án vẫn chia các quyền khác. Gán người vào vai đang có các quyền này cũng bị chặn, kể cả gọi thẳng máy chủ hay làm hàng loạt.
+- Quyền mới Bật kết nối, đặt trần tiền, tách khỏi Sao lưu, dữ liệu mẫu: bật tắt POS Cake, đẩy đơn, chat, bật Facebook thật, trần tiền quảng cáo, trần và giá AI. Ban đầu chỉ Chủ có. Muốn giao cho quản lý, Chủ mở Phân quyền, vai Quản lý, bật quyền này. Khóa phần điều khiển Facebook và tắt AI thì quản lý vẫn làm được, để dừng tiêu tiền kịp lúc.
+- Quản lý dự án không khóa, không hạ vai được Chủ hệ thống. Dự án đã khóa một người thì mở ở Trung tâm không tự mở lại ở dự án, CRM ghi rõ tên dự án còn khóa.
+- Dự án bán lẻ: người viết bài không tự duyệt bài mình. Không còn ai khác duyệt được thì mới cho, lịch sử ghi rõ. [màn: mkt-noi-dung; dự án: tat-ca]
+- Phiếu hạng mục dịch vụ ở Trung tâm: mọi người có quyền duyệt đều thấy nút Duyệt và mục chờ duyệt. Người làm không tự duyệt.
+- Chủ đổi, bỏ khóa ngay trong dự án thì phải nhập mật khẩu, khóa mới được thử trước khi lưu.
+- Màn nào bị khóa đều có câu ghi rõ ai làm được. Bài hướng dẫn về quyền đã cập nhật.
 - Đội agent: mỗi agent một thẻ chuyển động theo việc đang làm, có cấp bậc, thanh điểm, hạng trong đội, huy hiệu và câu nói về việc thật. [màn: phong-lap-trinh; dự án: trung-tam]
 - Bấm một agent để mở hồ sơ: báo cáo 7 ngày, từng việc đang ở bước nào, huy hiệu, việc gần đây, nút Giao việc ghi sẵn tên agent. [màn: phong-lap-trinh; dự án: trung-tam]
 - Cấp bậc và huy hiệu tính từ Sổ yêu cầu, không ai chấm tay. Năm cấp, sáu huy hiệu, cách tính ghi ngay dưới đội hình.
@@ -23,7 +30,7 @@ Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt
 - Vinalift, màn Kinh doanh: mỗi cơ hội có Phiếu thông số kỹ thuật theo loại thiết bị. Máy đếm mục còn thiếu, nhắc từ bước Giải pháp kỹ thuật, báo đỏ khi đã báo giá. Có nút chép câu cần hỏi khách bằng tiếng Việt hoặc tiếng Anh. [màn: kinh-doanh; dự án: vinalift]
 - Vinalift: tab Bằng chứng giữ chứng chỉ, dự án đã làm, biên bản thử. Trưởng phòng kinh doanh cho dùng, đủ chứng từ mới công khai được. Sắp hết hạn thì nhắc người giữ. [màn: kinh-doanh; dự án: vinalift]
 - Vinalift: tab Phân tích có bảng khách nào đã vào danh sách nhà cung cấp (AVL), theo hạng. Thêm Canada, Campuchia, Lào và tiền CAD. [màn: kinh-doanh; dự án: vinalift]
-- Khóa POS Cake, Facebook, Page Pancake, Claude, ChatGPT, Gemini và khóa phiên Claude Code: trong dự án chỉ Chủ hệ thống thấy ô dán, nút đổi, nút bỏ. Máy chủ cũng chặn, không chỉ ẩn nút. Quản lý dự án vẫn bật, tắt, chọn cửa hàng, chọn tài khoản quảng cáo, đặt mức tiền AI như cũ.
+- Khóa POS Cake, Facebook, Page Pancake, Claude, ChatGPT, Gemini và khóa phiên Claude Code: trong dự án chỉ Chủ hệ thống thấy ô dán, nút đổi, nút bỏ. Máy chủ cũng chặn, không chỉ ẩn nút. Quản lý dự án vẫn chọn cửa hàng, chọn tài khoản quảng cáo như cũ.
 - Khách từ landing: nút Chuyển sang dự án đưa khách sang màn Khách hàng của dự án bán hàng gắn ở nơi nhận. Số đã có thì ghi thêm vào hồ sơ cũ, không tạo khách trùng. Chuyển rồi có nút mở khách ở dự án. [màn: khach-web; dự án: trung-tam]
 - Nơi nhận có công tắc Tự chuyển khách mới, mặc định tắt.
 
@@ -32,14 +39,11 @@ Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt
 - Dự án dịch vụ: người vừa làm vừa có quyền duyệt rút tên mình ra lúc đang chờ duyệt rồi tự duyệt. Bài viết ở Lịch nội dung cũng vậy.
 - Màn Cuộc họp chỉ hiện với người xem cả dự án, dù người có quyền Cuộc họp mới là người được dùng. [màn: cuoc-hop; dự án: tat-ca]
 - Khách landing không còn phải nhập lại bằng tay ở dự án. [màn: khach-web; dự án: trung-tam]
+- Mở dữ liệu trống của riêng Vinalift bị thiếu một bảng nên hai phép kiểm hỏng.
 
 **Lỗi phát hiện, chưa sửa**
-- Rà quyền, chờ chủ dự án quyết: quản lý dự án tự cấp được quyền quản lý và xuất khách cho người khác; khóa người ở dự án và ở Trung tâm chưa đi cùng nhau.
-- Rà quyền, chờ chủ dự án quyết: quyền Sao lưu, dữ liệu mẫu mở luôn cả bật Facebook thật, trần tiền quảng cáo và tiền AI.
-- Rà quyền, chờ chủ dự án quyết: dự án bán lẻ, Phòng Media, giảm giá, camp Msmile, nhập hàng vẫn cho người làm tự duyệt.
-- Phiếu ở Trung tâm chỉ hiện nút Duyệt cho một người duyệt, người duyệt khác phải vào dự án mới duyệt được.
-- Chạy riêng bộ kiểm lõi cho Vinalift thì hai phép quyen_noi_bo, ram hỏng vì mở dữ liệu trống thiếu bảng dv_abm. Lỗi có từ trước bản này, GitHub không chạy bộ đó. Mở Vinalift cả hệ thống thì bình thường.
-- Chủ hệ thống đổi khóa ngay trong dự án thì chưa phải nhập mật khẩu, và khóa POS ở đó lưu mà chưa thử. Đổi ở màn Kết nối và khóa thì có đủ cả hai.
+- Rà quyền, chờ chủ dự án quyết: Phòng Media, giảm giá, camp Msmile, nhập hàng vẫn cho người làm tự duyệt.
+- Đổi khóa ngay trong dự án thì chưa báo chuông cho các Chủ khác. Đổi ở màn Kết nối và khóa thì có.
 - Link và khóa Google Sheet vẫn do người nạp dữ liệu tự nối, chưa nằm trong phần chỉ Chủ đổi.
 - Địa chỉ máy chủ còn nằm trong vài lệnh chạy ở máy Windows. Chờ tạo tệp cấu hình ở máy đó rồi mới bỏ được.
 - Lịch của đội trên Claude chưa gắn kho mã nên đội mở phiên được mà không đẩy mã lên được. Chủ dự án gắn trong phần sửa lịch.
@@ -47,6 +51,8 @@ Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt
 
 **Nguy cơ còn lại**
 - Sổ yêu cầu mới ghi tên agent ở bốn việc nên cả đội còn ở cấp Lính mới. Cấp tăng dần khi các phiên ghi agent nào làm việc nào.
+- Người bị dự án khóa từ trước bản này: máy không biết ai đã khóa, nên mở ở Trung tâm xong vẫn phải mở thêm ở dự án. CRM báo rõ tên dự án.
+- Bài marketing bán lẻ tính người viết là người tạo bài. Người khác sửa nhiều rồi duyệt thì máy chưa chặn.
 - Tắt phóng trang mới thử trên máy giả lập điện thoại. Cần thử trên iPhone thật: chụm ở một màn, trên bản đồ giao hàng, trên ảnh trong giao việc.
 - Báo bản mới dựa vào phần khai của người viết bản. Khai thiếu màn thì người dùng màn đó không được báo.
 - Tri thức hỏi AI xếp chủ đề bằng từ khóa nên có thể nhầm vài câu. Mới có 22 việc bị hiểu sai nên chưa kết luận được câu lệnh thường thiếu gì.

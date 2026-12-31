@@ -10,7 +10,7 @@ import time
 from . import don_pos, page_so, quyen
 from .chong_don import ChongDon, anh_an_toan
 from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
-from .nguon import ai_chat as ai, ai_soan, can_chu, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
+from .nguon import ai_chat as ai, ai_soan, can_chu, can_mk, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
 
 QUYEN, CAI = 'tin-nhan', 'cd_du_lieu'
 XEM_TON = ('cd_gia', 'don')  # như màn Kho hàng: có một trong hai quyền mới thấy số tồn, còn lại chỉ thấy còn hay hết
@@ -465,7 +465,7 @@ def _ten_page(v, pid):
 @route('POST', '/api/chat/cai/page', quyen=CAI)
 def luu_page(x):
     """Dán khóa của một Page: gọi thử rồi mới lưu."""
-    can_chu(x)
+    can_mk(x)
     pid, khoa = chuoi(x.body.get('id'), 60), _doc_khoa(x.body.get('khoa'), 'Pancake')
     if not re.fullmatch(r'[\w.\-]{3,60}', pid):
         raise Loi('Mã Page chưa đúng')
@@ -493,6 +493,8 @@ def lay_page(x):
     khoa, chon = _doc_khoa(x.body.get('khoa'), 'Pancake'), x.body.get('chon')
     if chon is not None and not (isinstance(chon, list) and 0 < len(chon) <= 200 and all(isinstance(i, str) for i in chon)):
         raise Loi('Chọn ít nhất một Page')
+    if chon is not None:  # lần đầu chỉ xem danh sách, chưa lưu gì nên chưa hỏi mật khẩu
+        can_mk(x)
     het, hong, lo = time.monotonic() + 45, [], {}
     with ngoai_khoa():
         try:
@@ -535,7 +537,9 @@ def lay_page(x):
 @route('POST', '/api/chat/cai/page_doi', quyen=CAI)
 def doi_page(x):
     if x.body.get('bo') is True:
-        can_chu(x)
+        can_mk(x)
+    else:
+        quyen.can_tien(x)
     p = one(x.db.execute('SELECT * FROM chat_page WHERE id=?', (chuoi(x.body.get('id'), 60),)))
     if not p:
         raise Loi('Không tìm thấy Page này', 404)
@@ -551,6 +555,7 @@ def doi_page(x):
 
 @route('POST', '/api/chat/cai/bat', quyen=CAI)
 def bat(x):
+    quyen.can_tien(x)
     b, c = x.body.get('bat') is True, cau_hinh(x.db, ch.MA)
     if b and not x.db.execute('SELECT 1 FROM chat_page WHERE bat=1').fetchone():
         raise Loi('Nối ít nhất một Page trước khi bật')
@@ -564,6 +569,7 @@ def bat(x):
 
 @route('POST', '/api/chat/cai/gui', quyen=CAI)
 def cho_gui(x):
+    quyen.can_tien(x)
     b = x.body.get('bat') is True
     ghi_cau_hinh(x.db, ch.MA, {**cau_hinh(x.db, ch.MA), 'gui': b})
     nhat_ky(x.db, x.user['id'], 'Tin nhắn khách', 'Cho trả lời khách từ CRM' if b else 'Tắt trả lời khách từ CRM')
@@ -593,7 +599,7 @@ def cai_ai(x):
         raise Loi('Chọn loại AI trong danh sách')
     moi = str(b.get('khoa') or '').strip()
     if moi or b.get('bo_khoa') is True:
-        can_chu(x)
+        can_mk(x)
     if moi.startswith('sk-ant-admin'):
         raise Loi('Đây là khóa quản trị (Admin). Vào platform.claude.com, mục API keys, tạo khóa thường')
     if moi and not ai.DANG_KHOA.fullmatch(moi):
@@ -604,7 +610,9 @@ def cai_ai(x):
         raise Loi('Mức tiền trần chưa đúng')
     if not 0 < usd <= 200:
         raise Loi('Mức tiền trần từ trên 0 đến 200 USD mỗi ngày')
-    bat_ = b.get('bat') is True if 'bat' in b else c['bat']
+    bat_, lan = b.get('bat') is True if 'bat' in b else c['bat'], doc_int(b.get('tran_lan') or c['tran_lan'], 'Số lượt đọc mỗi ngày', 1, 5000)
+    if (model, usd, lan) != (c['model'], float(c['tran_usd']), c['tran_lan']) or bat_ and not c['bat']:  # tắt AI, sửa cách tư vấn thì không cần: dừng tiêu tiền lúc nào cũng được
+        quyen.can_tien(x)
     if 'cach' in b:
         cach = str(b['cach'] or '').replace('\r', '').strip()
         if len(cach) > 6000:
@@ -626,7 +634,7 @@ def cai_ai(x):
     if bat_ and not c['bat']:
         ghi_cau_hinh(x.db, ch.MA, {**cau_hinh(x.db, ch.MA), 'ai_luc': _lui(hours=2)})  # chỉ đọc hội thoại từ lúc bật, lùi vài giờ
         c['dung'] = ''
-    ai.luu_cai(x.db, **{**c, 'tu_dung': '', 'bat': bat_, 'model': model, 'tran_usd': usd, 'tran_lan': doc_int(b.get('tran_lan') or c['tran_lan'], 'Số lượt đọc mỗi ngày', 1, 5000)})
+    ai.luu_cai(x.db, **{**c, 'tu_dung': '', 'bat': bat_, 'model': model, 'tran_usd': usd, 'tran_lan': lan})
     nhat_ky(x.db, x.user['id'], 'Tin nhắn khách', f"{'Bật' if bat_ else 'Tắt'} AI đọc tin, {ai.MODEL[model][0]}, trần {usd:g} USD mỗi ngày")
     x.db.commit()
     ai.danh_thuc()

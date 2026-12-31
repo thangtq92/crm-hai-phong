@@ -81,7 +81,7 @@ const Mkt = (() => {
       ${d.tieu_de ? html`<p><b>${d.tieu_de}</b></p>` : ''}${d.caption ? html`<p class="xuong mk-caption">${d.caption}</p>` : ''}
       ${d.dsp || d.cai_dat ? html`<p class="mo">${[d.dsp && 'Danh sách phát: ' + d.dsp, d.cai_dat && 'Cài đặt: ' + d.cai_dat].filter(Boolean).join('. ')}</p>` : ''}
       <div class="nhom-nut">${d.trang_thai === 'Chưa đăng' && App.co('ghi') ? html`<button type="button" class="nut chinh" data-gui ${d.thieu.length ? 'disabled' : ''}>Gửi duyệt</button>` : ''}
-        ${d.trang_thai === 'Chờ duyệt' ? App.co('mkt_duyet') ? html`<button type="button" class="nut chinh" data-duyet ${d.thieu.length ? 'disabled' : ''}>Duyệt</button><button type="button" class="nut" data-tra>Trả lại</button>` : html`<span class="mo">Đang chờ quản lý duyệt</span>` : ''}
+        ${d.trang_thai === 'Chờ duyệt' ? App.co('mkt_duyet') ? html`${b.tu_duyet === 'chan' ? html`<span class="mo">Bài của bạn, nhờ người duyệt khác</span>` : html`<button type="button" class="nut chinh" data-duyet ${d.thieu.length ? 'disabled' : ''}>Duyệt</button>`}<button type="button" class="nut" data-tra>Trả lại</button>` : html`<span class="mo">Đang chờ quản lý duyệt</span>` : ''}
         ${App.co('ghi') && (d.trang_thai === 'Đã duyệt' || d.trang_thai === 'Đã đăng' && !d.link) ? html`<button type="button" class="nut chinh" data-xong>${d.trang_thai === 'Đã đăng' ? 'Thêm link bài' : 'Đánh dấu đã đăng'}</button>` : ''}
         ${d.caption ? html`<button type="button" class="nut" data-chep>${icon('chep')}Chép caption</button>` : ''}${oLink(d.link, 'Bài đã đăng')}
         ${d.trang_thai === 'Đã đăng' && App.co('mkt_duyet') ? html`<button type="button" class="nut phu" data-lui>Bỏ đánh dấu</button>` : ''}</div></section>`;

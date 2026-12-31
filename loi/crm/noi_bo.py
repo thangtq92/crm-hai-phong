@@ -46,7 +46,7 @@ def nguoi(db, b, q):
         {DANG_GIU} so_khach FROM users u ORDER BY active DESC, role='quanly' DESC, name, id"""))
     vt = rows(db.execute('SELECT id,ten,mo_ta FROM vai_tro ORDER BY thu_tu,ten'))
     for v in vt:  # vai đọc hoặc tải được khách cả đội: ở Trung tâm chỉ Chủ hệ thống cấp được
-        v['xem_het'] = bool({'xem_het', 'khach_xuat'} & quyen.cua(db, v['id']))
+        v['xem_het'] = quyen.nhay(db, v['id'])
     return {'ds': ds, 'vai_tro': vt}
 
 
@@ -78,10 +78,13 @@ def gop(db, cu, moi):
 
 def luu_nguoi(db, b, q):
     """Trung tâm đã kiểm người gọi có quyền hay không; ở đây chỉ giữ dữ liệu dự án luôn hợp lệ. Trường nào không gửi thì giữ nguyên.
+    mo_lai: Trung tâm mở khóa tài khoản, chỉ mở hồ sơ do chính Trung tâm khóa; dự án đã khóa thì giữ nguyên và trả giu_khoa.
     Khóa (active=0) kèm giao_cho: chuyển khách. Thêm gop=true: hai hồ sơ là một người, chuyển cả việc."""
     cu = one(db.execute('SELECT * FROM users WHERE id=?', (doc_int(b['id'], 'Mã người'),))) if b.get('id') else None
     if b.get('id') and not cu:
         raise Loi('Không tìm thấy người này trong dự án', 404)
+    if cu and b.get('mo_lai') is True and not cu['active'] and cu['khoa_boi'] != 'tt':
+        return {'id': cu['id'], 'giu_khoa': True}
     goc = cu or {'name': '', 'role': quyen.VAI_MOI, 'active': 1}
     d = dict(name=chuoi(b.get('name', goc['name']), 80), role=b.get('role', goc['role']), active=int(bool(b.get('active', goc['active']))))
     if not d['name']:
@@ -94,6 +97,8 @@ def luu_nguoi(db, b, q):
         if b['gioi'] not in ('', 'nam', 'nu'):
             raise Loi('Giới tính chưa đúng')
         d['gioi'] = b['gioi']
+    if cu and d['active'] != cu['active']:
+        d['khoa_boi'] = '' if d['active'] else 'tt'
     giao = doc_int(b.get('giao_cho'), 'Người nhận khách') or None
     if giao and (not cu or giao == cu['id']):
         raise Loi('Chọn người khác để nhận khách')

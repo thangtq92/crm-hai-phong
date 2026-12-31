@@ -485,14 +485,14 @@ class H(BaseHTTPRequestHandler):
         if not m:
             return self.dang_tat(ma, la_trang)
         duong, mk = tho[len(ma) + 1:] + ('?' + q if q else ''), False
-        if method == 'POST' and sau == tc_tu_xa.PHIEN:
+        if method == 'POST' and sau in tc_tu_xa.DOI_KHOA:
             than, mk = tc_tu_xa.doi_mk(self, u, than)
         td = [('Host', '127.0.0.1')]
         for k in CHO_QUA:
             v = self.headers.get(k)
             if v and v.isprintable():
                 td.append((k, v.encode('latin-1', 'ignore').decode('latin-1')))
-        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu', mk=mk)))
+        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu', mk=mk, cs=tai_khoan.ho_so_chu(ma) if sau.startswith('/api/nhan_vien') else None)))
         nen.nha()  # dự án có thể tính lâu: không giữ kết nối dữ liệu của Trung tâm trong lúc chờ
         with m.dem:
             m.dang += 1

@@ -21,6 +21,8 @@ def khoi_tao():
     for cot in ('da_id', 'hm_id'):
         if cot not in co:
             d.execute(f'ALTER TABLE giao_viec ADD COLUMN {cot} INTEGER')
+    if 'dv_duyet' not in co:  # ',3,8,': tài khoản duyệt được hạng mục đang chờ. Trống là chưa hỏi dự án
+        d.execute("ALTER TABLE giao_viec ADD COLUMN dv_duyet TEXT NOT NULL DEFAULT ''")
     d.executescript("""CREATE INDEX IF NOT EXISTS gv_hm ON giao_viec(da_id,hm_id) WHERE hm_id IS NOT NULL;
         CREATE TABLE IF NOT EXISTS dv_dong(du_an_id INTEGER PRIMARY KEY, v INTEGER NOT NULL);""")
 
@@ -42,6 +44,10 @@ def dong_bo(ma, ai=None):
                 for h in kq['ds']:
                     _mot(d, da, h, ng, [ng[i] for i in kq['duyet'] if i in ng], ai, bao, moi)
                     v = h['v']
+                for r in rows(d.execute('SELECT id,hm_id,dv_duyet FROM giao_viec WHERE da_id=? AND hm_id IS NOT NULL AND bo=0 AND tt=?', (da['id'], DUYET))):
+                    ai_duyet = ''.join(f'{i},' for i in sorted({ng[i] for i in kq['cho'].get(str(r['hm_id']), ()) if i in ng}))
+                    if (ai_duyet := ',' + ai_duyet) != r['dv_duyet']:
+                        sua(d, 'giao_viec', r['id'], {'dv_duyet': ai_duyet})
                 for i in (i for ds in moi.values() if len(ds) >= LOAT for i, _ in ds):
                     viec_phan_hoi.bo_cho(d, 'phieu', i)
                 d.execute('INSERT OR REPLACE INTO dv_dong VALUES(?,?)', (da['id'], v))
@@ -131,11 +137,18 @@ def buoc(x, v, viec, ly_do, tep):
     return {'tt': nen.db().execute('SELECT tt FROM giao_viec WHERE id=?', (v['id'],)).fetchone()[0]}
 
 
+def duyet_duoc(u, v):
+    """Ai có quyền duyệt hạng mục này trong dự án thì duyệt được ở phiếu, không riêng người được ghi tên. Người làm thì không."""
+    if v['ai'] == u['id']:  # dự án chỉ có một mình Chủ thì phiếu ghi Chủ là người giao luôn, như trước
+        return v['giao'] == u['id'] and u['vai_he_thong'] == 'chu'
+    return f",{u['id']}," in v['dv_duyet'] if v['dv_duyet'] else v['giao'] == u['id']
+
+
 def nut(u, v):
     """Nút của phiếu gắn hạng mục. Sửa, hủy, đổi người thì làm ở dự án."""
     if v['ai'] == u['id'] and v['tt'] < DUYET:
         return ['nhan'] if v['tt'] == CHO else ['xong']
-    return ['duyet', 'tra'] if v['tt'] == DUYET and v['giao'] == u['id'] else []
+    return ['duyet', 'tra'] if v['tt'] == DUYET and duyet_duoc(u, v) else []
 
 
 def noi(ds):

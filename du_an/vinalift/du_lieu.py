@@ -2,6 +2,8 @@
 Khách là dòng của Khách mục tiêu (dv_abm trong lõi), ở đây chỉ ghi thêm chứ không chép lại. Số tiền do người nhập, thiếu tỷ giá thì không quy đổi."""
 import json
 
+CAN_BANG = ('dv_abm',)  # trigger vl_xoa_khach dưới đây gắn vào bảng này của lõi
+
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS vl_giao(id INTEGER PRIMARY KEY, abm_id INTEGER NOT NULL, ten TEXT NOT NULL, tom_tat TEXT NOT NULL, thieu TEXT NOT NULL DEFAULT '', den_id INTEGER, han TEXT NOT NULL, tt INTEGER NOT NULL DEFAULT 0,
