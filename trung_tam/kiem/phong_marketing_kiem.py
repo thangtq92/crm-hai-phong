@@ -68,5 +68,9 @@ with May(8761) as m:
     t = chu.post('/tt/api/du-an/bat', {'ma': 'tiep-thi', 'bat': False})
     r = chu.get(D)
     kt('dự án tắt: báo chưa có số, không nói là chưa nạp', t[0] == 200 and r[0] == 200 and not r[1]['co_so'] and r[1]['loi'] and r[1]['thieu'] is None and all(b['chinh'] is None and b['dang'] is None for b in r[1]['buoc']), (t, r))
-    from trung_tam import goi_thue
+    from trung_tam import goi_thue, phong_marketing
+    cu, phong_marketing.du_an.goi = phong_marketing.du_an.goi, lambda ma, *a, **k: {'vai': ['mkt-a'] if ma == 'khac' else []}
+    ds = [{'ma': x, 'ten': x, 'trang_thai': 'chay'} for x in ('khac', 'hai-phong-global')]
+    kt('mở lên là dự án Hải Phong Global, chưa chạy thì lấy dự án nhiều vai nhất', phong_marketing.chon(ds, '')[0]['ma'] == 'hai-phong-global' and phong_marketing.chon(ds[:1], '')[0]['ma'] == 'khac')
+    phong_marketing.du_an.goi = cu
     kt('công ty thuê không có màn này', 'phong-marketing' in goi_thue.CAM_MAN and D in goi_thue.CAM_API)

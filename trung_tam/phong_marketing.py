@@ -10,6 +10,8 @@ KY, TRE = 30, 1  # ngày: kỳ đếm khách; khách mới quá từng này ngà
 CHO = 5  # giây chờ một dự án trả lời
 TT = ('moi', 'goi', 'hen', 'chot', 'thoi')
 
+NHA = 'hai-phong-global'  # dự án của chính công ty, nơi hai đội làm việc bán CRM (chủ dự án dặn 31/12/2026)
+
 
 def cac_du_an():
     return [d for d in du_an.danh_sach() if d['loai'] == 'dich_vu' and d['trang_thai'] != 'thieu']
@@ -24,7 +26,7 @@ def _hoi(ma):
 
 
 def chon(ds, ma):
-    """(dự án, số, câu báo). Không nói dự án nào thì lấy dự án đang chạy đã nạp nhiều vai nhất."""
+    """(dự án, số, câu báo). Không nói dự án nào thì lấy dự án NHA đang chạy, không có thì dự án đã nạp nhiều vai nhất."""
     if ma:
         d = next((d for d in ds if d['ma'] == ma), None)
         if not d:
@@ -33,7 +35,7 @@ def chon(ds, ma):
     chay = {d['ma']: d for d in ds if d['trang_thai'] == 'chay'}
     so = phan_luong.hoi(chay, lambda m: du_an.goi(m, 'GET', '/noi-bo/dv/marketing', cho=CHO), CHO, 'Marketing và Media')
     kq = [(chay[m], None, v) if isinstance(v, str) else (chay[m], v, '') for m, v in so.items()] or [(d, None, f"Dự án {d['ten']} đang tắt") for d in ds[:1]]
-    return max(kq, key=lambda r: len((r[1] or {}).get('vai') or ()), default=(None, None, ''))
+    return max(kq, key=lambda r: (r[0]['ma'] == NHA and r[1] is not None, len((r[1] or {}).get('vai') or ())), default=(None, None, ''))
 
 
 def khach(da_id):

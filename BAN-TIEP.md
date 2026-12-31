@@ -4,6 +4,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 
 **Cập nhật**
 - Màn Marketing và Media ở Quản trị: đội Marketing 11 agent, đội Media 13 agent, mỗi đội đi qua sáu bước và hai cổng duyệt. Số lấy từ việc thật của dự án Dịch vụ, chỗ nào kẹt thì có nút tới đúng nơi xử lý. [màn: phong-marketing; dự án: trung-tam]
+- Mở Marketing và Media là vào thẳng dự án Hải Phong Global. Trong dự án, màn Trợ lý chuyên môn có nút sang phòng này, chỉ Chủ hệ thống thấy. [màn: phong-marketing; dự án: trung-tam]
 - Khách để lại tin ở landing được đếm theo từng ngành, nhờ mã gắn vào cuối link. Bấm mã để chép. [màn: phong-marketing; dự án: trung-tam]
 - Đơn ghi kết quả gọi Đã xác nhận ở CRM thì POS Cake cũng sang bước Đã xác nhận, và ngược lại. Mặc định tắt, bật ở màn Đồng bộ POS. Bỏ tích ở CRM thì không lùi bước ở POS Cake, chỉ hiện cảnh báo. [màn: don, dong-bo; dự án: tat-ca; yêu cầu: YC-105]
 - Tắt rồi bật lại đồng bộ thì việc cũ không tự gửi, màn báo số đơn phải xác nhận tay.

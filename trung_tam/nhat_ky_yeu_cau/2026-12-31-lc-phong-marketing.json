@@ -34,7 +34,6 @@
     "luc": ""
    }
   ],
-  "xong_luc": "2026-12-31T21:55",
   "agent": [
    {
     "ma": "kiem-thu",
@@ -81,7 +80,6 @@
     "luc": ""
    }
   ],
-  "xong_luc": "2026-12-31T21:55",
   "agent": [
    {
     "ma": "kiem-thu",
@@ -128,7 +126,6 @@
     "luc": ""
    }
   ],
-  "xong_luc": "2026-12-31T21:55",
   "agent": [
    {
     "ma": "kiem-thu",
@@ -143,5 +140,75 @@
   ],
   "phat_sinh": "Kho mã công khai nên hướng dẫn 24 agent và bối cảnh công ty không đưa vào kho, đóng thành gói nhập qua Trợ lý chuyên môn.",
   "bai_hoc": "Số trên nút phải đếm đúng thứ mà màn mở ra đang hiện. Tắt dự án rồi xem lại màn trước khi giao kiểm."
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-phong-cho-hpg",
+  "luc": "2026-12-31T21:59",
+  "tt": "cho_len",
+  "hoi": "Tôi làm mảng công nghệ trước. Nhớ phòng đó cho dự án Hải Phong để bán CRM trước",
+  "ket_qua": "Mở màn Marketing và Media là vào thẳng dự án Hải Phong Global. Trong dự án, màn Trợ lý chuyên môn có nút sang Phòng Marketing và Media, chỉ Chủ hệ thống thấy.",
+  "van_de": "Trước đó màn tự chọn dự án nạp nhiều vai nhất, chưa nạp thì có thể mở nhầm dự án khách.",
+  "giai_phap": "Ưu tiên dự án của công ty, dự án đó chưa chạy thì mới chọn theo số vai.",
+  "loai_vd": "",
+  "ma": "claude/project-thread-5r48sy",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T21:59"
+   },
+   {
+    "ten": "Làm xong, chờ lên",
+    "luc": "2026-12-31T22:05"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Chủ dự án xác nhận mảng công nghệ là mảng phần mềm của công ty.",
+  "bai_hoc": "Màn dùng chung cho nhiều dự án phải có một dự án mặc định rõ ràng, không để máy chọn theo thứ tự."
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 31/12, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-3112-tep-khach-crm",
+  "luc": "2026-12-31T21:59",
+  "tt": "cho_len",
+  "hoi": "tệp đối tượng là CEO, chủ shop trong nước và người việt ở nước ngoài theo từng ngành nghề ....",
+  "ket_qua": "Tệp khách ghi vào bối cảnh của đội và kế hoạch chiến dịch, tách hai nhóm: trong nước và người Việt ở nước ngoài.",
+  "van_de": "Chưa xác nhận CRM dùng được với tiền tệ, múi giờ, luật dữ liệu ở nước ngoài.",
+  "giai_phap": "Nhóm trong nước chạy trước. Nhóm nước ngoài hỏi nhu cầu trước, chưa hứa tính năng.",
+  "loai_vd": "",
+  "ma": "claude/project-thread-5r48sy",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T21:59"
+   },
+   {
+    "ten": "Làm xong, chờ lên",
+    "luc": "2026-12-31T22:05"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Thêm thị trường mới thì soát tiền tệ, múi giờ, luật dữ liệu trước khi viết lời chào."
  }
 ]
