@@ -109,6 +109,9 @@ def khop(n):
 a(0, '1-tot', 'BD1', 70000); cd = da_.tong_quan(X(ky='nay')); db.execute('DELETE FROM ads_ngay WHERE ngay=?', (ng(0),))
 tq = [[cd['co'], cd['co_don'], cd['tong']['chi']], tq['nay']['co'], [tq[n]['co'] and khop(n) for n in ('qua', 'ba', 'bay')], [tq['ba']['tu'], tq['ba']['den']] == [ng(-3), ng(-1)], tq['qua']['tong']['chi'], tq['qua']['lang_phi']['camp']]
 du = {n: [t[c] for c in ('tu', 'den')] for n, t in ((n, da_.dao(X(ky=n))) for n in ('nay', 'qua', '3'))}
+print(json.dumps(dict(dem=dem, dem_dung=[[[x['nhom'] for x in v['chay'] if not x['da_lam']], sum(x['da_lam'] for x in v['chay'])] for v in (r, sau)], cho_duyet=sum(not x['du_phong'] and x['tt'] == 'de_xuat' for x in sau['ds']), ke_camp=ke_camp, b=b, tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
+  tien=[r['tran_ngan_sach'], r['dang_chi'], r['tong_ngan_sach'], r['con_lai']], tre=r['tre'], lap_cu=[r['lap_cu'], sau['lap_cu'], k.api_quyet_dinh(X())['lap_cu']], sau=[len(sau['ds']), sum(x['ngan_sach'] for x in sau['ds'] if not x['du_phong']), sau['tong_ngan_sach'], sau['con_lai'], sau['tran_ngan_sach'], sau['dang_chi']],
+  lam=[x['camp'] for x in sau['chay'] if x['da_lam']], quyen=core.ROUTES[('GET', '/api/camp/quyet_dinh')][1]), ensure_ascii=False))
 from crm import noi_bo; i = [500]
 qc = lambda: {k_: v for k_, v in noi_bo.so_quang_cao(db, {}, {}).items() if k_ in ('den', 'cu', 'du', 'du_truoc', 'nay', 'viec')}
 for t_ in ('ads_ngay', 'ds_dong', 'camp_ke_hoach'):
@@ -120,9 +123,7 @@ db.execute('DELETE FROM ads_ngay WHERE ngay>?', (ng(-4),)); db.commit(); pqc.app
 db.execute('DELETE FROM ads_ngay WHERE ngay>?', (ng(-6),)); db.commit(); pqc.append(qc())
 db.execute('DELETE FROM ads_ngay WHERE ngay=?', (ng(-8),)); db.commit(); pqc.append(qc())
 luat2 = [k.lenh(dict(chi_tu_dau=180000, don_tu_dau=1, hoan=h, mau_nho=False, lo_2_ngay=True, bien=.5, hang='Thử thêm', roas3=1, hoa_von=3))['hanh_dong'] for h in (0, 20)]
-print(json.dumps(dict(pqc=pqc, luat2=luat2, ng4=[ng(-1), ng(-4), ng(-6)], dem=dem, dem_dung=[[[x['nhom'] for x in v['chay'] if not x['da_lam']], sum(x['da_lam'] for x in v['chay'])] for v in (r, sau)], cho_duyet=sum(not x['du_phong'] and x['tt'] == 'de_xuat' for x in sau['ds']), ke_camp=ke_camp, b=b, tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
-  tien=[r['tran_ngan_sach'], r['dang_chi'], r['tong_ngan_sach'], r['con_lai']], tre=r['tre'], lap_cu=[r['lap_cu'], sau['lap_cu'], k.api_quyet_dinh(X())['lap_cu']], sau=[len(sau['ds']), sum(x['ngan_sach'] for x in sau['ds'] if not x['du_phong']), sau['tong_ngan_sach'], sau['con_lai'], sau['tran_ngan_sach'], sau['dang_chi']],
-  lam=[x['camp'] for x in sau['chay'] if x['da_lam']], quyen=core.ROUTES[('GET', '/api/camp/quyet_dinh')][1]), ensure_ascii=False))
+print(json.dumps(dict(pqc=pqc, luat2=luat2, ng4=[ng(-1), ng(-4), ng(-6)])))
 """
 
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
@@ -154,7 +155,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
     if kq.returncode:
         ok('phần quyết định chạy được', False, kq.stderr[-1800:])
     else:
-        k = json.loads(kq.stdout.strip().split('\n')[-1]); c = k['chay']
+        k, k2 = map(json.loads, kq.stdout.strip().split('\n')[-2:])
+        k |= k2
+        c = k['chay']
         nhom = {x: c[x]['nhom'] for x in c}
         b = k['b']
         ok('màn Đơn hàng tra tên camp theo mã quảng cáo, không đọc hết bảng đơn sheet', any('ds_qc' in d for d in k['ke_camp']) and not any('SCAN ds_dong' in d for d in k['ke_camp']), k['ke_camp'])

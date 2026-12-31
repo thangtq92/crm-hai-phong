@@ -1,17 +1,17 @@
 """Nhân sự AI nhắn trong nhóm chat: nhận việc, nhờ duyệt, trả lại, báo vướng, tổng kết cuối ngày. Lời nhắn chỉ dựng từ sổ việc (nv_ai.py), không gọi AI nên không tốn tiền, và không nói điều chưa xảy ra.
 
 Mỗi việc một chủ đề: tin đầu là lời giao việc, các bước sau trả lời trong chủ đề đó và hiện ở dòng chính của nhóm. Một ngày tối đa TRAN tin ở dòng chính, quá thì chỉ nằm trong chủ đề.
-Nhóm: Chủ hệ thống chọn ở màn Báo cáo đội AI. Lần đầu máy tự vào nhóm tên NHOM nếu chủ dự án là trưởng nhóm đó. Ai mời agent ra khỏi nhóm thì máy không tự thêm lại."""
+Nhóm: Chủ hệ thống chọn ở màn Báo cáo đội AI. Lần đầu máy tự lập nhóm và chào mọi người, xem nv_ai_nhom.py. Ai mời agent ra khỏi nhóm thì máy không tự thêm lại."""
 import datetime as dt
 import logging
 import re
 import threading
 import time
 
-from . import goi_thue, nen, so_yeu_cau as S
+from . import goi_thue, nen
 from .nen import Loi, bay_gio, ghi, hom_nay, one, route, rows, so_nguyen
 
-KHOA, NHOM = 'ai_nhom', 'hpg - phong cong nghe'
+KHOA = 'ai_nhom'
 TRAN, NHIP = 60, 300
 TONG_KET = '17:30'
 BO = {60: None, 62: None}  # dấu < >, để không thành mã nhắc tên
@@ -106,28 +106,19 @@ def vao(d, pid):
     if len(trong) + len(ai) > TP.DONG:
         raise Loi(f'Nhóm tối đa {TP.DONG} người, không đủ chỗ cho đội AI')
     d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, str(pid)))
+    d.execute("INSERT OR REPLACE INTO rieng VALUES('ai_chao',?)", (bay_gio(),))  # chỉ chào người vào sau lúc này
     if ai:
         TP._them(d, pid, ai)
         T.ghi_tin(d, pid, tk['truong'], f'đã vào nhóm cùng {len(tk) - 1} nhân sự AI', 'dong')
     return len(ai)
 
 
-def _tu_vao():
-    """Lần đầu: tự vào nhóm Phòng Công Nghệ. Đã từng đặt nhóm, kể cả đã tắt, thì thôi."""
-    from . import trao_doi as T
-    d = nen.db()
-    if d.execute('SELECT 1 FROM rieng WHERE khoa=?', (KHOA,)).fetchone():
-        return
-    chu = [u['id'] for u in rows(d.execute("SELECT id,ten_dang_nhap,vai_he_thong FROM tai_khoan WHERE hoat_dong=1 AND vai_he_thong='chu'")) if S.duoc_xem(u)]
-    truong = {r[0] for r in d.execute(f"SELECT phong_id FROM tc_tv WHERE ra='' AND truong=1 AND tk_id IN({T.dau_hoi(chu)})", chu)}  # ai cũng đặt được tên nhóm: chỉ nhận nhóm mà chủ dự án làm trưởng
-    ds = [r['id'] for r in rows(d.execute("SELECT id,ten FROM tc_phong WHERE kieu='nhom' AND an=0 AND da=''")) if r['id'] in truong and ' '.join(T.bo_dau(r['ten']).split()) == NHOM]
-    if len(ds) == 1:
-        with ghi() as d:
-            vao(d, ds[0])
-        T.danh_thuc(T.nguoi_trong(ds[0]))
-
-
 # ---------- Tổng kết cuối ngày ----------
+def mot_lan(d, khoa, nay):
+    """Đúng một lần cho mỗi ngày, kể cả khi hai lượt chạy sát nhau. Gọi trong ghi()."""
+    return d.execute('INSERT INTO rieng VALUES(?,?) ON CONFLICT(khoa) DO UPDATE SET gia_tri=excluded.gia_tri WHERE gia_tri<excluded.gia_tri', (khoa, nay)).rowcount
+
+
 def tong_ket():
     """Một tin mỗi ngày có việc, do Điều phối gửi: ai xong mấy việc, còn chờ ai duyệt, ai đang vướng."""
     d, nay = nen.db(), hom_nay()
@@ -135,7 +126,7 @@ def tong_ket():
         return
     from . import trao_doi as T
     with ghi() as d:
-        if not d.execute("INSERT INTO rieng VALUES('ai_tong_ket',?) ON CONFLICT(khoa) DO UPDATE SET gia_tri=excluded.gia_tri WHERE gia_tri<excluded.gia_tri", (nay,)).rowcount:
+        if not mot_lan(d, 'ai_tong_ket', nay):
             return
         tk = tai_khoan(d)
         dem = lambda dk, *a: rows(d.execute(f'SELECT ma,duyet,COUNT(*) n FROM ai_viec WHERE {dk}', a))  # noqa: E731
@@ -151,12 +142,13 @@ def tong_ket():
 
 
 def _vong():
+    from . import nv_ai_nhom as N
     while True:
-        try:
-            _tu_vao()
-            tong_ket()
-        except Exception:
-            logging.exception('Đội AI: chưa nhắn được vào nhóm')
+        for lam in (N.lap_nhom, N.chao_moi, N.dau_ngay, tong_ket):
+            try:
+                lam()
+            except Exception:
+                logging.exception('Đội AI: chưa nhắn được vào nhóm (%s)', lam.__name__)
         time.sleep(NHIP)
 
 

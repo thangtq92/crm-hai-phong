@@ -180,15 +180,38 @@ with May(8791) as m:
     q.post(B + 'nhom', {'id': P})
     q.post(B + 'nhom', {'id': 0})
     kt('tắt thì cả đội rời nhóm, người ở lại', tv(P) == {1, 2, 5}, tv(P))
-    PG = q.post(T + 'nhom', {'ten': 'HPG  - Phòng Công Nghệ', 'nguoi': [2]})[1]['phong']['id']
-    chay('C._tu_vao()')
-    kt('đã tắt thì máy không tự vào lại', tv(PG) == {1, 2})
-    c.execute("DELETE FROM rieng WHERE khoa='ai_nhom'")
-    c.execute('UPDATE tc_tv SET truong=0 WHERE phong_id=? AND tk_id=1', (PG,))
-    chay('C._tu_vao()')
-    kt('nhóm trùng tên mà chủ dự án không làm trưởng thì không vào', tv(PG) == {1, 2})
-    c.execute('UPDATE tc_tv SET truong=1 WHERE phong_id=? AND tk_id=1', (PG,))
-    r = chay('C._tu_vao()')
-    kt('lần đầu tự vào đúng nhóm Phòng Công Nghệ', r.returncode == 0 and tv(PG) == {1, 2} | set(AI.values()), r.stderr[-500:])
+    # ---------- Lập nhóm, chào người mới, giao việc đầu ngày ----------
+    LAP, CHAO = "import trung_tam.nv_ai_nhom as N, hashlib; N.MOI_CUNG=hashlib.sha256(b'ban moi').hexdigest()[:16]; N.lap_nhom()", "import trung_tam.nv_ai_nhom as N; N.chao_moi()"
+    ten_cu = so('SELECT ten FROM tai_khoan WHERE id=2')
+    nhom = lambda: [r[0] for r in c.execute("SELECT id FROM tc_phong WHERE kieu='nhom' AND ten='HPG - Phòng Công Nghệ' ORDER BY id")]  # noqa: E731
+    quen = lambda: c.execute("DELETE FROM rieng WHERE khoa IN('ai_nhom','ai_mo_nhom','ai_chao')")  # noqa: E731
+    chu_de = lambda p: [dict(r) for r in c.execute("SELECT id,tk_id,nd,goc_id FROM tc_tin WHERE phong_id=? AND kieu='tin' ORDER BY id", (p,))]  # noqa: E731
+    c.execute("DELETE FROM rieng WHERE khoa='ai_mo_nhom'")
+    r = chay(LAP)
+    kt('đã tắt nhắn vào nhóm thì máy không tự lập nhóm', r.returncode == 0 and nhom() == [], r.stderr[-500:])
+    quen()
+    c.execute("UPDATE tai_khoan SET ten='Lê Bạn Mới' WHERE id=2")
+    PA = a.post(T + 'nhom', {'ten': 'HPG - Phòng Công Nghệ', 'nguoi': [1]})[1]['phong']['id']
+    r = chay(LAP)
+    PG = nhom()[-1]
+    kt('nhóm trùng tên do người khác lập thì không vào, máy lập nhóm riêng do chủ dự án làm trưởng', r.returncode == 0 and PG != PA and not tv(PA) & set(AI.values()) and [r_[0] for r_ in c.execute('SELECT tk_id FROM tc_tv WHERE phong_id=? AND truong=1', (PG,))] == [1], (r.stderr[-500:], nhom()))
+    t = chu_de(PG)
+    kt('trong nhóm có chủ dự án, người được mời cùng và 13 AI', tv(PG) == {1, 2} | set(AI.values()), tv(PG))
+    kt('Trưởng dự án AI chào đúng hai người, 12 agent tự giới thiệu trong chủ đề', t[0]['tk_id'] == AI['truong'] and '<@1>, <@2>' in t[0]['nd'] and 'Sổ yêu cầu' in t[0]['nd'] and len(t) == 13 and all(i['goc_id'] == t[0]['id'] for i in t[1:]) and len({i['tk_id'] for i in t}) == 13, t[:2])
+    chay(LAP), chay(CHAO)
+    kt('lập nhóm và chào chỉ một lần', len(chu_de(PG)) == 13 and len(nhom()) == 2)
+    c.execute('UPDATE rieng SET gia_tri=? WHERE khoa=?', (luc(1), 'ai_chao'))
+    q.post(T + 'nhom/them', {'id': PG, 'nguoi': [5]})
+    r = chay(CHAO), chay(CHAO)
+    t = chu_de(PG)[13:]
+    kt('người mới vào nhóm được chào đúng một lần, không chào lại người cũ', len(t) == 1 and '<@5>' in t[0]['nd'], (t, r[0].stderr[-300:]))
+    quen()
+    c.execute("UPDATE tai_khoan SET ten='Vũ Bạn Mới' WHERE id=5")
+    r, n = chay(LAP), len(chu_de(PG))
+    kt('có sẵn nhóm do chủ dự án làm trưởng thì dùng lại; hai người trùng tên thì không đoán, nhờ chủ dự án mời', len(nhom()) == 2 and any('bấm Thêm người' in i['nd'] for i in chu_de(PG)), r.stderr[-300:])
+    r = chay("import trung_tam.nv_ai_nhom as N; N.SANG=('99:00','99:99'); N.dau_ngay()"), len(chu_de(PG)), chay("import trung_tam.nv_ai_nhom as N; N.SANG=('00:00','99:99'); N.dau_ngay(); N.dau_ngay()")
+    t = chu_de(PG)[n:]
+    kt('giao việc đầu ngày: ngoài giờ thì im, trong giờ thì một tin do Điều phối gửi, nhắc đúng người đang giữ việc', r[1] == n and len(t) == 1 and t[0]['tk_id'] == AI['dieu-phoi'] and f"<@{AI['lap-trinh-man']}> làm tiếp" in t[0]['nd'] and 'việc nữa' in t[0]['nd'], (t, r[2].stderr[-400:]))
+    c.execute('UPDATE tai_khoan SET ten=? WHERE id=2', (ten_cu,))
     kt('nhật ký có ghi ai đổi nhóm', so("SELECT COUNT(*) FROM nhat_ky WHERE viec='Đội AI' AND tai_khoan_id=1") >= 3)
     c.close()
