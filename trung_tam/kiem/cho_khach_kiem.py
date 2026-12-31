@@ -84,7 +84,8 @@ with May360(0) as m:
     kt('hết ca mà còn tin thì hỏi thêm một lượt để dọn', K.con_ca('mot'))
     nhan(gio('23:00'), ('h1', lui('21:30', 8), None), chi_cho=True)
     kt('hết ca thì tin hết, sau đó thôi hỏi', song() == [] and not K.con_ca('mot'), song())
-    kt('Cách nhận có loại mới cho đúng người', {'cho_tra_loi', 'cho_ca'} <= {i['loai'] for i in m.nguoi('tn').get(T + 'tb/cach')[1]['ds']} and 'cho_ca' not in {i['loai'] for i in m.nguoi('a').get(T + 'tb/cach')[1]['ds']})
+    loai = lambda u: {i['loai'] for d in m.nguoi(u).get(T + 'tb/cach')[1]['du_an'] for i in d['ds']}  # noqa: E731
+    kt('Cách nhận có loại mới cho đúng người', {'cho_tra_loi', 'cho_ca'} <= loai('tn') and 'cho_ca' not in loai('a'), (loai('tn'), loai('a')))
 
     # ---------- Theo ca ----------
     LUOT = [('x1', gio('10:00'), gio('10:02'), ''), ('x1', gio('10:30'), gio('10:34'), ''), ('x2', gio('10:00'), gio('10:20'), ''), ('x3', gio('10:00'), '', gio('10:03')),

@@ -120,7 +120,7 @@ const MenuGap = {
 const Ghim = {
   TOI_DA: 6,
   lay: (rieng, vai, ds) => (Array.isArray(rieng) ? rieng : vai || []).filter(i => ds.includes(i)).slice(0, 6),
-  nhom: (co, muc, gap) => html`<div class="ben-nhom ben-ghim">${co.length ? html`<h3><span>Hay dùng</span><button type="button" class="ben-gap" data-ghim title="Đổi menu ghim" aria-label="Đổi menu ghim">${icon('ghim')}</button>${gap ? MenuGap.nut() : ''}</h3>${co.map(muc)}` : html`<a class="muc" href="#" role="button" data-ghim title="Ghim menu hay dùng">${icon('ghim')}<span>Ghim menu hay dùng</span></a>`}</div>`,
+  nhom: (co, muc, gap) => html`<div class="ben-nhom ben-ghim">${co.length ? html`<h3><span>Hay dùng</span><button type="button" class="ben-gap" data-mo-ghim aria-label="Ghim menu" title="Ghim menu">${icon('ghim')}</button>${gap ? MenuGap.nut() : ''}</h3>${co.map(muc)}` : html`<a class="muc" href="#" role="button" data-mo-ghim>${icon('ghim')}<span>Ghim menu</span></a>`}</div>`,
 };
 const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wifi hoặc 4G rồi thử lại' : 'Chưa kết nối được. Kiểm tra wifi hoặc 4G rồi thử lại';
 /* Đường đọc số mà máy chủ đã từ chối: các vòng tự hỏi lại dừng luôn, không gọi mãi. Từ chối vì vai trò thì đổi tham số cũng vậy nên nhớ cả đường;

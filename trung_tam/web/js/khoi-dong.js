@@ -104,9 +104,8 @@ App.mo = async () => {
   const goc = $('.khung'); App.khungApp();
   on(goc, 'click', '[data-ttk]', b => App.menu(b, [...(dienThoai() ? _cua.ds.map(d => ({ ten: 'Vào ' + d.ten, anh: d.logo, icon: 'hop', lam: () => App.roi(d.duong) })) : []), ...ngoai.slice(-1).map(m => ({ ...m, lam: () => App.roi(m.duong) })), { ten: 'Ghim menu hay dùng', icon: 'ghim', lam: () => moGhim() }, { ten: 'Thông báo của tôi', icon: 'chuong', lam: () => App.diToi('thong-bao') }, { ten: 'Máy đang đăng nhập', icon: 'khoa', lam: () => App.mayDangVao() }, MUC_TAI_LAI, { ten: 'Thông tin của tôi', icon: 'nguoi', lam: () => App.thongTinToi() }, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: () => App.doiMatKhau() }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
   MenuGap.gan(goc);
-  const moGhim = () => App.ghimMenu({ noi: TEN_KHU, ten: tenMenu, dang: ghim, coRieng: !!App.me.ghim?.rieng[khu], nhom: nhomMenu, luu: ds => api.post('/tt/api/ghim', { khu, ds }),
-    vai: App.la('chu') ? { lay: () => api.get('/tt/api/ghim/vai', { khu }), luu: (vai, ds) => api.post('/tt/api/ghim/vai', { khu, vai, ds }) } : null });
-  on(goc, 'click', '[data-ghim]', (b, e) => { e.preventDefault(); moGhim(); });
+  const moGhim = () => App.ghimMenu({ noi: TEN_KHU, ten: tenMenu, dang: ghim, coRieng: !!App.me.ghim?.rieng[khu], nhom: nhomMenu, gui: '/tt/api/ghim', vai: App.la('chu') && '/tt/api/ghim/vai', them: { khu } });
+  on(goc, 'click', '[data-mo-ghim]', (b, e) => { e.preventDefault(); moGhim(); });
   on(goc, 'click', 'a[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); });
   on(goc, 'click', '#gon', () => localStorage.setItem('tt:gon', goc.classList.toggle('gon') ? '1' : '0'));
   await App._ve(); App.demViec(); App.chamNhanh(); App.chuong(); App.chatNB();

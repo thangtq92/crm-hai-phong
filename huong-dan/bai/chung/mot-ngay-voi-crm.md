@@ -4,7 +4,7 @@ hoi: Mở phần mềm lên thì làm gì trước?
 tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau mỗi cuộc gọi. Phần còn lại CRM tự nhắc.
 ai: sale, cskh, truong_nhom
 man: viec, dashboard
-tep: loi/web/js/khung-app.js, loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js, loi/web/js/sau-mua.js
+tep: loi/web/js/khung-app.js, loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js, loi/web/js/sau-mua.js, loi/web/js/ghim.js, loi/web/js/core.js
 tiep: ban-giao-ca, goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
@@ -36,6 +36,10 @@ Có dải màu vàng báo đơn nên gọi trước khi gửi thì bấm [[Xem �
 Nút [[Chăm sau mua]] ở đầu màn có sẵn khách tới lúc nên nhắn mua lại và tin để chép. Xem [Chăm sau mua để khách quay lại](khach-mua-mot-lan).
 
 Menu bên trái dài quá thì bấm tên nhóm để gập bớt. Máy nhớ cho lần sau.
+
+Màn nào mở nhiều thì ghim lên đầu menu, nhiều nhất 6 màn. Bấm [[Ghim menu]] ở đầu menu, tích các màn cần, bấm mũi tên lên để xếp thứ tự rồi [[Lưu]]. Mỗi dự án có danh sách ghim riêng, đổi máy vẫn còn. Trên điện thoại, các màn ghim đầu tiên nằm ngay ở thanh dưới.
+
+Quản lý dự án đặt được danh sách ghim sẵn cho từng vai trò ở ô [[Áp dụng cho]]. Ai đã tự ghim thì giữ của mình. Ghim không mở thêm quyền: màn bạn không được xem thì không hiện.
 
 Muốn menu rộng hay hẹp hơn thì đưa chuột tới mép phải của menu rồi kéo. Bấm đúp vào mép đó là về như cũ. Mỗi dự án nhớ một độ rộng riêng trên máy bạn đang dùng.
 

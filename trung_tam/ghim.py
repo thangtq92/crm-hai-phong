@@ -16,7 +16,7 @@ def khoi_tao():
 
 def cua(u):
     """{'rieng': {khu: ds}, 'vai': {khu: ds}} để trang chọn: có riêng thì dùng riêng."""
-    v = cai_dat_ht.lay().get('ghim_vai') or {}
+    v = cai_dat_ht.lay()['ghim_vai']
     return {'rieng': {r[0]: json.loads(r[1]) for r in nen.db().execute('SELECT khu,ds FROM ghim WHERE tai_khoan_id=?', (u['id'],))},
             'vai': {k: v.get(f"{k}:{u['vai_he_thong']}") or [] for k in KHU}}
 
@@ -27,21 +27,25 @@ def _khu(k):
     return k
 
 
+def _luu(uid, k, ds):
+    if ds is None:
+        nen.db().execute('DELETE FROM ghim WHERE tai_khoan_id=? AND khu=?', (uid, k))
+    else:
+        nen.db().execute('INSERT OR REPLACE INTO ghim VALUES(?,?,?)', (uid, k, json.dumps(ds)))
+
+
 @route('POST', '/tt/api/ghim')
 def cua_toi(x):
     """{khu, ds}. ds = null: bỏ lựa chọn riêng, theo vai."""
     k, ds = _khu(x.body.get('khu')), x.body.get('ds', '')
-    if ds is None:
-        x.db.execute('DELETE FROM ghim WHERE tai_khoan_id=? AND khu=?', (x.user['id'], k))
-        return
-    if loi := luat.sai(ds):
+    if ds is not None and (loi := luat.sai(ds)):
         raise Loi(loi)
-    x.db.execute('INSERT OR REPLACE INTO ghim VALUES(?,?,?)', (x.user['id'], k, json.dumps(ds)))
+    _luu(x.user['id'], k, ds)
 
 
 @route('GET', '/tt/api/ghim/vai', vai=('chu',))
 def xem_vai(x):
-    v, k = cai_dat_ht.lay().get('ghim_vai') or {}, _khu(x.q.get('khu'))
+    v, k = cai_dat_ht.lay()['ghim_vai'], _khu(x.q.get('khu'))
     return {'ds': [{'id': i, 'ten': t, 'ghim': v.get(f'{k}:{i}') or []} for i, t in VAI.items() if k == 'nd' or i != 'thanh_vien']}
 
 
@@ -52,6 +56,6 @@ def dat_vai(x):
         raise Loi('Không có vai này', 404)
     if loi := luat.sai(ds):
         raise Loi(loi)
-    v = {i: d for i, d in (cai_dat_ht.lay().get('ghim_vai') or {}).items() if i != f'{k}:{vai}'}
+    v = {i: d for i, d in cai_dat_ht.lay()['ghim_vai'].items() if i != f'{k}:{vai}'}
     cai_dat_ht.dat('ghim_vai', v | ({f'{k}:{vai}': ds} if ds else {}))
     nhat_ky(x.user['id'], cai_dat_ht.VIEC, f'Ghim menu {KHU[k]} cho {VAI[vai]}: {len(ds)} menu')

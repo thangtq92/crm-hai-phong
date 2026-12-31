@@ -26,11 +26,12 @@ class Nguoi:
     """Ai đang hoạt động, giữ quyền gì."""
     def __init__(self, db):
         vai = {}
-        self.q = {}
+        self.q, self.ql = {}, []  # ql: quản lý dự án, Trung tâm cho đặt luật thông báo của dự án này
         for u in db.execute('SELECT id,role FROM users WHERE active=1'):
             if u['role'] not in vai:
                 vai[u['role']] = quyen.cua(db, u['role'])
             self.q[u['id']] = vai[u['role']]
+            self.ql += [u['id']] * (u['role'] == 'quanly')
 
     def co(self, *khoa):
         """Người có ĐỦ các quyền này."""
@@ -236,7 +237,7 @@ def tat_ca(db, moc):
     """moc: thứ hàm này trả lần trước, {} ở lần đầu. hong: phần nào tính lỗi, Trung tâm giữ nguyên tin cũ thay vì coi là hết việc."""
     ng, hong = Nguoi(db), []
     co = lambda *k: ng.co(*k)  # noqa: E731
-    kq = {'moc': {}, 'tin': [], 'su_kien': [], 'dau_ngay': [], 'nhan': {
+    kq = {'moc': {}, 'tin': [], 'su_kien': [], 'dau_ngay': [], 'nhan': {'_ql': ng.ql,
         'khach_moi': co('khach', 'nhan_khach'), 'toi_gio': co('viec', 'nhan_khach'), 'phieu_cham': co('cham-diem', 'nhan_khach'), 'chua_nhan': co('khach_giao'), 'ban_giao': co('viec', 'ghi'), 'loi_lo': co('su_co_xong', 'xem_het'),
         'tom_tat': co('khach_giao', 'bc_doanh_so')} | ({'tu_lam': co('xem_het', 'ghi')} if tu_lam.SO else {})}
     pos = du_an.D['ket_noi'].get('pancake') is not None

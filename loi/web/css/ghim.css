@@ -1,6 +1,8 @@
 /* Hộp chọn menu ghim (js/ghim.js), dùng chung cho dự án và Trung tâm */
 .ghim-dau { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 40px; margin-top: 8px; }
 .ghim-ds { display: grid; gap: 4px; margin: 4px 0 12px; padding: 0; list-style: none; }
-.ghim-ds li { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 10px; border: 1px solid var(--vien); border-radius: var(--bo); } .ghim-ds span { flex: 1; min-width: 0; font-weight: 600; }
+.ghim-ds li, .ghim-nhom label { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.ghim-ds li { padding: 2px 4px 2px 10px; border: 1px solid var(--vien); border-radius: var(--bo); } .ghim-ds span { flex: 1; font-weight: 600; }
 .ghim-nhom { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; margin: 0 0 8px; padding: 0; border: 0; } .ghim-nhom legend { padding: 0; font-weight: 600; }
-.ghim-nhom label { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; } .ghim-nhom label:has(:disabled) { opacity: .5; cursor: default; } .ghim-nhom .icon, .ghim-ds .icon { flex: none; width: 18px; height: 18px; } .ghim-nhom span { min-width: 0; }
+.ghim-nhom label:has(:disabled) { opacity: .5; }
+.ghim-nhom .icon, .ghim-ds .icon { flex: none; width: 18px; height: 18px; }

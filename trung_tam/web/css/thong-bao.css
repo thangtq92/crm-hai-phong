@@ -48,3 +48,6 @@ dialog p + .sl-buoc { margin-top: 10px; }
 /* Chặn truy cập lạ */
 .cv-them { display: grid; grid-template-columns: minmax(0, 1.4fr) 130px minmax(0, 1.4fr); gap: 0 12px; } .cv-ds { list-style: none; margin: 12px 0 0; padding: 0; max-height: 40vh; overflow: auto; } .cv-ds li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--vien); } .cv-ds small { display: block; font-size: 13px; }
 @media (max-width: 860px) { .cv-them { grid-template-columns: minmax(0, 1fr); } }
+/* Thông báo theo từng dự án: ô chọn nơi, hộp Luật của dự án */
+.tb-dau > select { width: auto; max-width: 100%; } .tb-noi { margin: 0; padding: 0 16px 10px; } .tb-luat-muc { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; } .tb-luat-muc select { width: auto; }
+@media (max-width: 860px) { .tb-cach.tb-luat { grid-template-columns: minmax(0, 1fr) 44px; } .tb-luat .tb-luat-muc { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; } }

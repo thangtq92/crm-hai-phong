@@ -133,9 +133,8 @@ App.mo = async () => {
   on(goc, 'click', '[data-them-khach]', () => App.suaKhach());
   on(goc, 'click', '[data-tnh]', b => App.menu(b, App.dv() ? [App.co('hm_giao') && { ten: 'Thêm hạng mục', icon: 'cot', lam: () => Dv.sua() }, App.duocVao('lich-noi-dung') && { ten: 'Thêm bài nội dung', icon: 'lich', lam: () => App.suaBai() }, App.duocVao('cuoc-hop') && App.co('hm_giao') && { ten: 'Cuộc họp', icon: 'nguoi', lam: () => App.diToi('cuoc-hop') }, App.duocVao('rui-ro') && { ten: 'Rủi ro, vấn đề', icon: 'canh', lam: () => App.diToi('rui-ro') }, { ten: 'Kho tri thức', icon: 'hop', lam: () => App.diToi('tri-thuc') }] : [App.lenDon?.() && { ten: 'Lên đơn', icon: 'don', lam: () => App.taoDon() }, { ten: 'Thêm khách', icon: 'nguoi', lam: () => App.suaKhach() }, { ten: 'Thêm việc', icon: 'lich', lam: () => App.themViec(homNay(), () => App.lamMoi()) }, { ten: 'Tìm khách để gọi', icon: 'tim', lam: () => { oTim.classList.add('mo-ra'); $('#tim').focus(); } }]));
   MenuGap.gan(goc);
-  const moGhim = () => App.ghimMenu({ noi: TEN_DA, ten: tenMenu, dang: ghim, coRieng: Array.isArray(App.me.tuy_chon?.ghim), nhom: nhom.map(([t, m]) => [t, m.filter(i => !(i === 'cai-dat' && caiOQT))]).filter(n => n[1].length), luu: ds => api.post('/api/tuy_chon/ghim', { ds }),
-    vai: App.me.role === 'quanly' && App.co('ghi') ? { lay: () => api.get('/api/vai_tro/ghim'), luu: (vai, ds) => api.post('/api/vai_tro/ghim', { vai, ds }) } : null });
-  on(goc, 'click', '[data-ghim]', (b, e) => { e.preventDefault(); moGhim(); });
+  const moGhim = () => App.ghimMenu({ noi: TEN_DA, ten: tenMenu, dang: ghim, coRieng: Array.isArray(App.me.tuy_chon?.ghim), nhom: nhom.map(([t, m]) => [t, m.filter(i => !(i === 'cai-dat' && caiOQT))]).filter(n => n[1].length), gui: '/api/tuy_chon/ghim', vai: App.me.role === 'quanly' && App.co('ghi') && '/api/vai_tro/ghim' });
+  on(goc, 'click', '[data-mo-ghim]', (b, e) => { e.preventDefault(); moGhim(); });
   if (khac) on(goc, 'click', '[data-chuyen]', chuyen);
   on(goc, 'click', '#gon', () => { const g = goc.classList.toggle('gon'); nho.dat('gon', g ? '1' : '0'); $$('.ben .muc[data-nav]').forEach(m => { m.title = g ? App.pages[m.dataset.nav].ten : ''; }); });
   const oTim = $('.tim'), dongTim = App.dongTim = () => { if (!$('#tim')) return; oTim.classList.remove('mo-ra'); $('#tim').value = ''; $('#kq-tim').hidden = true; };
