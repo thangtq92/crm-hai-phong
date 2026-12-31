@@ -26,7 +26,7 @@ MOI_TOI_DA = 100
 # Báo cáo của người làm (chủ dự án yêu cầu 30/12/2026). Từ mốc này, việc xong phải có đủ tk, phat_sinh, bai_hoc; dòng cũ thì có hay không cũng được
 BAO_CAO_TU, TK = '2026-12-31T00:00', {'qt': 'Tài khoản chính', 'lc': 'Tài khoản thứ hai', 'th': 'Tài khoản thứ ba'}
 BAO_CAO = {'phat_sinh': 1000, 'bai_hoc': 1000}
-AGENT = ('phan-tich-nghiep-vu', 'trai-nghiem', 'kien-truc', 'thiet-ke', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len', 'dieu-phoi')
+AGENT = ('phan-tich-nghiep-vu', 'trai-nghiem', 'kien-truc', 'thiet-ke', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len', 'dieu-phoi', 'pho-xay-dung', 'pho-chat-luong')
 GIO = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d')
 
 

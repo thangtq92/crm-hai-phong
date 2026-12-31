@@ -78,7 +78,7 @@
   "id": "qt-3112-bat-kinh-doanh",
   "luc": "2026-12-31T08:19",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Phần kinh doanh của Vinalift ở đâu. Đồng ý làm nút bật ngay trong CRM, đẩy nhanh lên.",
@@ -102,7 +102,7 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2026-12-31T08:36"
    },
    {
     "ten": "Chủ dự án bấm bật",
@@ -119,16 +119,16 @@
   "id": "qt-3112-50-viec-da-giao",
   "luc": "2026-12-31T08:23",
   "nhom": "cong_cu",
-  "tt": "vuong",
+  "tt": "dang",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Xử lý hết các việc đã giao đội, kiểm tra trùng trước, lấy cả ảnh mô tả từng lệnh.",
-  "ket_qua": "Đã đối chiếu mã yêu cầu với sổ và main: 49 việc ghi chờ lên nay đã nằm trong bản đang chạy. Còn lại chủ yếu là việc chờ chủ dự án quyết và việc chưa phiên nào đọc được nội dung. YC-139 trùng ý YC-104 đã làm.",
-  "loai_vd": "quyen",
-  "van_de": "CRM trả 401 khi đọc nội dung và ảnh: môi trường cloud chưa có Khóa đọc yêu cầu đúng.",
-  "giai_phap": "Chủ dự án gắn khóa vào Network secrets, đọc được thì chia việc cho qt, lc, th.",
+  "ket_qua": "Đọc được đủ 50 việc và 6 ảnh. 16 việc trùng việc đã làm nên nối mã để đóng, YC-145 lc đã sửa, YC-140 đã sửa. YC-138 xem lại đường gọi thấy đúng, không dựng lại được lỗi, để nguyên. Còn lại chờ chủ dự án chọn hoặc làm lần lượt.",
+  "loai_vd": "cho",
+  "van_de": "Nhiều việc là câu chat cũ, hoặc cần chủ dự án chọn trước khi viết mã.",
+  "giai_phap": "Chủ dự án gắn Khóa đọc yêu cầu lúc 09:10, từ nay phiên tự đọc được.",
   "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "bai_hoc": "kn-viec-cu-chua-noi-ma",
   "agent": [],
   "tien_trinh": [
    {
@@ -137,7 +137,7 @@
    },
    {
     "ten": "Đọc nội dung và ảnh",
-    "luc": ""
+    "luc": "2026-12-31T09:12"
    },
    {
     "ten": "Làm",
@@ -154,7 +154,7 @@
   "id": "qt-3112-du-an-hai-phong",
   "luc": "2026-12-31T08:27",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Tạo luôn dự án mới cho chính Hải Phong.",
@@ -172,12 +172,46 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2026-12-31T08:36"
    },
    {
     "ten": "Chủ dự án bấm tạo",
     "luc": ""
    }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-yc-140",
+  "luc": "2026-12-31T08:23",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Msmile: sale xử lý công việc rồi nhưng vẫn còn trạng thái đơn chưa xử lý.",
+  "ket_qua": "Gọi xác nhận đơn xong, bấm Đã xác nhận thì việc Cập nhật giao hàng rời khỏi Việc hôm nay, mai hiện lại nếu đơn vẫn chưa giao. Không nghe máy thì vẫn còn. Đơn hẹn giao xa hơn giữ nguyên.",
+  "loai_vd": "loi",
+  "van_de": "Ghi kết quả gọi chỉ lưu vào đơn, không đụng tới việc hẹn trong ngày.",
+  "giai_phap": "Thêm một bước ở chỗ ghi kết quả gọi, có ba phép kiểm.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại lỗi, sửa, kiểm ba dự án",
+    "luc": "2026-12-31T09:13"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-140"
   ]
  }
 ]

@@ -193,7 +193,7 @@
   "id": "vinalift-2912-loc-thoi-gian",
   "luc": "2026-12-29T13:56",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Thêm bộ lọc thời gian ngày, tuần, quý, tháng ở các bảng dữ liệu báo cáo, kế hoạch, công việc.",
   "ket_qua": "Các bảng có ô chọn thời gian, gồm cả khoảng ngày tự chọn.",
   "loai_vd": "cho",
@@ -209,7 +209,10 @@
     "luc": ""
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "duyet": [
+   "YC-91"
+  ]
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -388,7 +391,7 @@
   "id": "vinalift-2912-abm-linkedin",
   "luc": "2026-12-29T17:43",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Dựng tính năng phát triển nghiệp vụ Marketing trên CRM cho mảng ABM và LinkedIn, bám tài liệu chiến lược và nghiệp vụ.",
   "ket_qua": "Thêm màn Khách mục tiêu và màn Kênh LinkedIn lãnh đạo, nối với Chiến dịch và Lịch nội dung. Cả danh sách khách chỉ cấp quản lý, trưởng nhóm, CEO thấy.",
   "loai_vd": "cho",
@@ -417,10 +420,17 @@
    },
    {
     "ten": "Nạp 100 khách mục tiêu",
+    "luc": "2026-12-31T09:13"
+   },
+   {
+    "ten": "Lên trang chính",
     "luc": ""
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "duyet": [
+   "YC-134"
+  ]
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -467,7 +477,7 @@
   "id": "vinalift-2912-tro-ly-cm",
   "luc": "2026-12-29T18:50",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Nạp bộ skill của CMO vào tri thức dự án và dựng giao diện nhiều tab để dùng, gọi sang Claude hay AI khác xử lý rồi báo lại qua các cổng, như Sổ yêu cầu. Khi chạy luôn chia 2 đến 3 luồng kiểm chéo chất lượng. UX, UI mượt.",
   "ket_qua": "Màn Trợ lý chuyên môn 6 tab: chọn skill, theo dõi sơ đồ luồng, chờ duyệt, kho bối cảnh, bộ skill, cổng AI. Mỗi việc có người làm và một hoặc hai người kiểm độc lập, máy soi, người thật duyệt. Bốn cổng: Claude, AI khác, phiên Claude Code, chép tay.",
   "loai_vd": "cho",
@@ -492,10 +502,17 @@
    },
    {
     "ten": "Nhập gói skill và bối cảnh",
+    "luc": "2026-12-31T09:13"
+   },
+   {
+    "ten": "Lên trang chính",
     "luc": ""
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "duyet": [
+   "YC-133"
+  ]
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -506,7 +523,7 @@
   "id": "vinalift-2912-doi-agent",
   "luc": "2026-12-29T20:33",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Lập đội agent phát triển chuyên nghiệp: cấu trúc, nghiệp vụ, thiết kế, trải nghiệm, lập trình, kiểm thử, đưa lên, bảo mật, kèm sơ đồ để duyệt.",
   "ket_qua": "Đội 9 agent và lệnh giao việc cho cả đội, hai cổng duyệt. Sơ đồ được duyệt 21:45.",
   "loai_vd": "gioi_han",
@@ -526,7 +543,10 @@
     "luc": ""
    }
   ],
-  "ma": "viec/doi-ky-thuat"
+  "ma": "viec/doi-ky-thuat",
+  "duyet": [
+   "YC-132"
+  ]
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -537,7 +557,7 @@
   "id": "vinalift-2912-loi-doc-cloud",
   "luc": "2026-12-29T21:45",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Dùng hết trên cloud: chỉ mở lối đọc cho Claude trên cloud vào CRM.",
   "ket_qua": "Ba đường chỉ đọc qua được cửa CRM khi có đúng khóa còn hạn. Đường khác và đường ghi vẫn chặn.",
   "loai_vd": "gioi_han",
@@ -553,7 +573,10 @@
     "luc": ""
    }
   ],
-  "ma": "viec/doi-ky-thuat"
+  "ma": "viec/doi-ky-thuat",
+  "duyet": [
+   "YC-131"
+  ]
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -564,7 +587,7 @@
   "id": "vinalift-2912-phong-lap-trinh",
   "luc": "2026-12-29T21:59",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Thiết lập giao diện 5D trực quan về Phòng Lập Trình, đủ mô phỏng các agent, có công việc rõ ràng. Đẩy lên CRM.",
   "ket_qua": "Màn Phòng Lập Trình: phòng 3D theo năm bước và hai cổng duyệt, 9 agent có chỗ ngồi riêng, xem số thật hoặc xem mô phỏng một việc mẫu. Bên dưới có chỗ kẹt, 7 ngày qua, việc của từng agent.",
   "loai_vd": "gioi_han",
@@ -584,7 +607,10 @@
     "luc": ""
    }
   ],
-  "ma": "viec/lc-phong-lap-trinh"
+  "ma": "viec/lc-phong-lap-trinh",
+  "duyet": [
+   "YC-130"
+  ]
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -595,7 +621,7 @@
   "id": "vinalift-2912-dau-vao-doi",
   "luc": "2026-12-29T22:26",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Phát triển thêm Sổ yêu cầu, Cấu trúc mã, Lộ trình phần mềm để làm đầu vào cho Phòng Lập Trình. Gom hết về Phòng Lập Trình, không để Cấu trúc mã ở Sức khỏe hệ thống.",
   "ket_qua": "Phòng Lập Trình có năm thẻ: Phòng 5D, Đầu vào, Sổ yêu cầu, Lộ trình, Cấu trúc mã. Thẻ Đầu vào gom việc chưa xong của ba nơi, gợi ý đội và phần mã liên quan, chép lệnh giao cả đội. Đường dẫn cũ vẫn mở đúng.",
   "loai_vd": "gioi_han",
@@ -615,7 +641,10 @@
     "luc": ""
    }
   ],
-  "ma": "viec/lc-dau-vao-doi"
+  "ma": "viec/lc-dau-vao-doi",
+  "duyet": [
+   "YC-129"
+  ]
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -626,7 +655,7 @@
   "id": "vinalift-2912-avatar-doi",
   "luc": "2026-12-29T22:49",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Mỗi thành viên cần có avatar đẹp và dễ nhận diện, luôn tươi cười xử lý công việc.",
   "ket_qua": "Trưởng dự án và 9 agent có gương mặt vẽ riêng, tươi cười, chớp mắt và cử động nhẹ, hiện ở mọi chỗ có tên agent trong Phòng Lập Trình.",
   "loai_vd": "gioi_han",
@@ -646,6 +675,9 @@
     "luc": ""
    }
   ],
-  "ma": "viec/lc-avatar-doi"
+  "ma": "viec/lc-avatar-doi",
+  "duyet": [
+   "YC-127"
+  ]
  }
 ]

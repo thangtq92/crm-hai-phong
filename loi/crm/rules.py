@@ -467,6 +467,11 @@ def bo_giao(db, c, uid, oid):
         dat_tu_dong(db, c, tt_tu_don(db, c['id']) or 'Data mới', uid, f'Đơn #{oid} chưa có sản phẩm')
 
 
+def hoan_giao(db, oid):
+    """Khách đã xác nhận đơn: việc cập nhật giao hàng tới hạn coi như xong phần hôm nay, mai mới hiện lại nếu đơn vẫn chưa giao. Việc hẹn xa hơn thì giữ nguyên."""
+    db.execute("UPDATE tasks SET due=? WHERE order_id=? AND kind='giao' AND status='cho' AND due<=?", (cong_ngay(hom_nay(), 1), oid, hom_nay()))
+
+
 def giao_thanh_cong(db, c, order_id, ngay_nhan, uid):
     """Sau khi đơn đã được đặt 'Giao thành công'."""
     db.execute("UPDATE tasks SET status='xong', done_at=?, result='Giao thành công' WHERE order_id=? AND kind='giao' AND status IN('cho','tam_dung')",

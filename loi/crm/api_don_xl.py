@@ -32,6 +32,7 @@ def goi(x):
     rules.ghi(x.db, c['id'], x.user['id'], 'don', f"Đơn #{o['id']}: {dau}, {GOI[tt].lower()}" + (f'. {chu}' if chu else ''), o['status'])
     if tt == 'da_xac_nhan':
         don_chan.tha(x.db, o['id'])
+        rules.hoan_giao(x.db, o['id'])
     don_xl.kem(x.db, [o])
     don_chan.kem(x.db, [o])
     return {'ok': True, 'goi': o['goi'], **({'rui_ro_gui': o['rui_ro_gui']} if 'rui_ro_gui' in o else {})}

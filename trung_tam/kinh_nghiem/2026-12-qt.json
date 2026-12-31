@@ -357,5 +357,27 @@
   "so": [
    "qt-3112-vinalift-dung"
   ]
+ },
+ {
+  "id": "kn-viec-cu-chua-noi-ma",
+  "tk": "qt",
+  "mang": "quy_trinh",
+  "loi": "Trong 50 việc đang chờ có 16 việc đã làm xong từ trước, suýt làm lại.",
+  "goc": "Dòng trong sổ ghi chờ chủ dự án mà không ghi mã YC, nên CRM tạo lại thành việc mới ở Duyệt việc.",
+  "lam": "Trước khi nhận loạt việc thì so nguyên câu với sổ. Làm xong ghi mã vào trường duyet ngay.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "CLAUDE.md mục 7, ghi mã vào trường duyet"
+  },
+  "tu": [
+   "trung_tam/nhat_ky_yeu_cau/",
+   "trung lap"
+  ],
+  "lan": [
+   "2026-12-31"
+  ],
+  "so": [
+   "qt-3112-50-viec-da-giao"
+  ]
  }
 ]
