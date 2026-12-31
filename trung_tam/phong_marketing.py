@@ -58,11 +58,11 @@ def nghen(ma, doi, so, kh, thieu, qc=()):
     """Tối đa 5 chỗ kẹt, nặng trước. Chỉ nói điều có số chứng minh. so None: dự án chưa trả lời, không đoán."""
     ds, o = [], f'/{ma}/#'
 
-    def them(co, muc, chu, cach, dich):
+    def them(co, muc, chu, cach, dich, buoc=0):  # buoc: chỗ kẹt nằm ở bước mấy, 0 là của cả phòng
         if co:
-            ds.append({'muc': muc, 'chu': chu, 'cach': cach, 'dich': dich})
+            ds.append({'muc': muc, 'chu': chu, 'cach': cach, 'dich': dich, 'buoc': buoc})
     if doi == 'mkt':
-        them(kh['tre'], 'do', f"{kh['tre']} khách để lại tin quá một ngày chưa ai liên hệ", 'Gọi hoặc nhắn ngay, rồi đổi tình trạng', '#khach-web')
+        them(kh['tre'], 'do', f"{kh['tre']} khách để lại tin quá một ngày chưa ai liên hệ", 'Gọi hoặc nhắn ngay, rồi đổi tình trạng', '#khach-web', 5)
     for v in phong_quang_cao.nghen(qc):
         them(*v)
     if so:
@@ -74,13 +74,13 @@ def nghen(ma, doi, so, kh, thieu, qc=()):
         them(not so['cong'], 'vang', 'Chưa có AI nào tự chạy', 'Gắn khóa AI ở Cổng AI. Trong lúc chờ, dùng Chép lệnh', o + 'tro-ly-cm?tab=cong')
         if doi == 'media':
             v = so['video']
-            them(v['tre'], 'do', f"{v['tre']} video quá hạn đăng", 'Mở video, xem đang chờ ở bước nào', o + 'phong-media')
-            them(v['cho_chi'], 'vang', f"{v['cho_chi']} lệnh chờ duyệt chi", 'Duyệt trần chi hoặc hủy lệnh', o + 'phong-media')
-            them(not sum(v['buoc']), '', 'Chưa có đề bài video nào', 'Mở Phòng Media của dự án, tạo đề bài đầu tiên', o + 'phong-media')
+            them(v['tre'], 'do', f"{v['tre']} video quá hạn đăng", 'Mở video, xem đang chờ ở bước nào', o + 'phong-media', 6)
+            them(v['cho_chi'], 'vang', f"{v['cho_chi']} lệnh chờ duyệt chi", 'Duyệt trần chi hoặc hủy lệnh', o + 'phong-media', 3)
+            them(not sum(v['buoc']), '', 'Chưa có đề bài video nào', 'Mở Phòng Media của dự án, tạo đề bài đầu tiên', o + 'phong-media', 3)
         elif doi == 'mkt':
-            them(so['tre'], 'do', f"{so['tre']} bài quá ngày đăng mà chưa đăng", 'Đăng bù hoặc dời ngày', o + 'lich-noi-dung')
-            them(so['cho_lau'], 'vang', f"{so['cho_lau']} bài chờ duyệt quá một ngày", 'Duyệt hoặc trả lại kèm góp ý', o + 'lich-noi-dung')
-            them(not so['cd'][1], '', 'Chưa có chiến dịch nào đang chạy', 'Mở Chiến dịch, tạo hoặc bấm bắt đầu', o + 'chien-dich')
+            them(so['tre'], 'do', f"{so['tre']} bài quá ngày đăng mà chưa đăng", 'Đăng bù hoặc dời ngày', o + 'lich-noi-dung', 5)
+            them(so['cho_lau'], 'vang', f"{so['cho_lau']} bài chờ duyệt quá một ngày", 'Duyệt hoặc trả lại kèm góp ý', o + 'lich-noi-dung', 4)
+            them(not so['cd'][1], '', 'Chưa có chiến dịch nào đang chạy', 'Mở Chiến dịch, tạo hoặc bấm bắt đầu', o + 'chien-dich', 2)
     return sorted(ds, key=lambda r: ('do', 'vang', '').index(r['muc']))[:5]
 
 
