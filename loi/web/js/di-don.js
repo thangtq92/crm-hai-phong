@@ -14,7 +14,7 @@
 
   /* ---------- Nhãn nhỏ trên đơn: đơn yên ổn thì không hiện gì ---------- */
   const noi = () => App.meta.don_ngoai?.ten || 'POS';
-  const nhan = (mau, chu, ly_do = '') => html`<span class="di-nhan"><span class="tt ${mau}" title="${ly_do || chu}">${chu}</span>${ly_do ? html`<small class="cat" title="${ly_do}">${ly_do}</small>` : ''}</span>`;
+  const nhan = (mau, chu, ly_do = '', lop = '') => html`<span class="di-nhan ${lop}"><span class="tt ${mau}" title="${ly_do || chu}">${chu}</span>${ly_do ? html`<small class="cat" title="${ly_do}">${ly_do}</small>` : ''}</span>`;
   const CHU_DAY = { tao: ['Đang sang', 'Chưa sang'], sua: ['Đang sửa ở', 'Chưa sửa ở'], huy: ['Đang hủy ở', 'Chưa hủy ở'] };
   App.nhanDay = d => {
     const v = App.dayBat() && d.day;
@@ -22,8 +22,10 @@
     const hong = v.tt === 'loi';
     return nhan(hong ? 'xau' : 'dang', `${(CHU_DAY[v.viec] || CHU_DAY.tao)[+hong]} ${noi().split(' ')[0]}`, v.loi);
   };
-  /* Kết quả gọi Đã xác nhận đang báo sang nơi bán (d.xn chỉ có khi chưa xong) */
-  App.nhanXn = d => !App.dayBat() || !d.xn || d.status !== 'Chờ giao' ? '' : d.xn.tt === 'loi' ? nhan('xau', `${noi()} chưa đổi`, d.xn.loi) : nhan('dang', `Đang báo ${noi()}`, d.xn.loi);
+  /* Kết quả gọi Đã xác nhận đang báo sang nơi bán (d.xn chỉ có khi chưa xong). canh: nơi bán vẫn giữ Đã xác nhận mà khách đã hủy, nên hiện đủ lời, kể cả khi đã tắt chiều đẩy */
+  App.nhanXn = d => !d.xn || d.status !== 'Chờ giao' ? '' : d.xn.tt === 'canh' ? nhan('xau', 'Kho có thể vẫn gửi', d.xn.loi, 'du') : !App.dayBat() ? '' : d.xn.tt === 'loi' ? nhan('xau', `${noi()} chưa đổi`, d.xn.loi) : nhan('dang', `Đang báo ${noi()}`, d.xn.loi);
+  /* Thẻ trên điện thoại: chỉ hiện khi hỏng hoặc phải có người làm */
+  App.nhanXnHep = d => ['loi', 'canh'].includes(d.xn?.tt) ? App.nhanXn(d) : '';
   App.nhanDi = d => {
     const v = App.dayBat() && d.di;
     if (!v || v.ma_vd || d.ma_vd || d.status && d.status !== 'Chờ giao') return '';

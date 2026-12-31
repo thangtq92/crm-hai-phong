@@ -6,7 +6,8 @@
 
 /* Nhãn đẩy đơn, đi đơn */
 .di-nhan { display: block; max-width: 150px; margin-top: 4px; } .di-nhan small { display: block; margin-top: 2px; color: var(--vang); } .di-nhan .xau + small { color: var(--do); }
-.don-nhan-pos:empty { display: none; } .don-nhan-pos .di-nhan, .hs-don .di-nhan { max-width: none; } .don-nhan-pos .di-nhan small { white-space: normal; overflow-wrap: anywhere; }
+.don-nhan-pos:empty { display: none; } .don-nhan-pos .di-nhan, .hs-don .di-nhan { max-width: none; } :is(.don-nhan-pos, .don-xl, .don-xn-hep) .di-nhan small, .di-nhan.du small { white-space: normal; overflow-wrap: anywhere; }
+.don-xl .di-nhan { flex: 1 1 100%; max-width: none; min-width: 0; } .don-xn-hep { display: none; } @media (max-width: 860px) { .bang.the .don-xn-hep { display: block; } }
 
 /* Cột Đẩy đơn: tình trạng ở trên, nút việc và dấu ba chấm ở dưới. Điện thoại không có cột này, tình trạng nằm ở dòng tin của thẻ */
 .don-day-tt { display: grid; justify-items: start; gap: 2px; min-width: 96px; max-width: 140px; margin-bottom: 4px; white-space: normal; } .don-day-tt .tt { font-size: 12px; padding-inline: 7px; } .don-day-tt .tt::before { display: none; } .don-day-tt small { color: var(--chu-mo); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .don-day-tt.loi small { color: var(--do); }

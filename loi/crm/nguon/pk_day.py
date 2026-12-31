@@ -342,10 +342,16 @@ def co_the_la(db, n):
     return False
 
 
+def tien_lech(db, oid, n):
+    """Tiền bản n ở POS Cake khác số đã nhớ trước lệnh gần nhất của CRM và chưa rõ vì sao: đừng chép cả tiền lẫn món về, để người so thấy đúng chỗ khác."""
+    m = _moc(db, oid)
+    return bool(m) and m['tong'] >= 0 and (n['tong'], n['ship']) != (m['tong'], m['ship']) and n['tt'] == pc.CHO
+
+
 def giu(db, o, n, d):
     """Vòng kéo sắp ghi d (theo bản POS n) vào đơn o. Bỏ khỏi d các ô CRM giữ, trả tên việc chưa đẩy xong ('' nếu không có)."""
-    r, m = dong(db, o['id']), _moc(db, o['id'])
-    if m and m['tong'] >= 0 and (n['tong'], n['ship']) != (m['tong'], m['ship']) and n['tt'] == pc.CHO:  # POS Cake tự đổi tiền sau lệnh của CRM, chưa sửa lại được: đừng chép số sai về
+    r = dong(db, o['id'])
+    if tien_lech(db, o['id'], n):  # POS Cake tự đổi tiền sau lệnh của CRM, chưa sửa lại được: đừng chép số sai về
         for k in ('subtotal', 'discount', 'ship', 'total', 'pay', 'paid_at'):
             d.pop(k, None)
     if not r:
@@ -748,13 +754,30 @@ def quen_tien(oid):
         db.execute('UPDATE pos_giu SET tong=-1 WHERE order_id=?', (oid,))
 
 
+VUA_SUA = 'Đơn vừa được sửa ở POS Cake. So hai bên rồi chọn bản đúng'
+
+
+def _gop_mon(mon):
+    return sorted((str(m['bt']), m['gia'], m['tang'], m['sl']) for m in mon)
+
+
+def _dau_mon(tho):
+    """(món kể cả quà, combo) của đơn ở POS Cake, không kể thứ tự và giảm giá: giảm giá thì POS Cake tự đổi được, món thì phải có người sửa."""
+    combo = [c for c in tho.get('activated_combo_products') or [] if isinstance(c, dict)]
+    return _gop_mon(_mon_pos(tho)), sorted((str(c.get('combo_product_id')), pc.so(c.get('quantity_combo_activated'))) for c in combo)
+
+
 def giu_tien(goi, shop, ma, truoc, tho, te):
-    """Sau một lệnh sửa không đụng tới tiền: POS Cake có tự đổi tổng tiền thì trả lại số cũ. -> đơn thô mới nhất."""
+    """Sau một lệnh sửa không đụng tới tiền, món: POS Cake có tự đổi tổng tiền thì trả lại số cũ. Món cũng khác nghĩa là có người vừa sửa ở đó:
+    dừng, vì trả số cũ là cho không món vừa thêm. -> đơn thô mới nhất."""
+    mon, combo = _dau_mon(truoc)
     a, nhan = pc.doc_don(truoc, te), pc.TIEN_TE.get(chuoi(tho.get('order_currency'), 10) or te, 1)
     dung = lambda o: (lambda b: (b['tong'], b['ship']) == (a['tong'], a['ship']))(pc.doc_don(o, te))
     for lai in (False, True):
         if dung(tho):
             return tho
+        if _dau_mon(tho) != (mon, [] if lai else combo):  # lệnh trả tiền lần đầu đã gỡ combo
+            raise Loi(VUA_SUA)
         goi.gui('PUT', f'/shops/{shop}/orders/{ma}', {**tien_kem(tho), **_tien_moi(_mon_pos(tho), tho, a['tong'], a['ship'], nhan, lai)})
         tho = _tho(goi.get(f'/shops/{shop}/orders/{ma}'))
     if pc.doc_don(tho, te)['tra'] != a['tra']:
@@ -838,6 +861,8 @@ def _sua(goi, v):
             nho_tien(v['oid'], tho, v['ch']['tien_te'])
         goi.gui('PUT', f"/shops/{v['p']['shop']}/orders/{ma}", _than_sua(o, n, tho, khac, nhan, mon))
         ma, tho, n = _doc_gon(goi, v)
+        if gui & {'tien', 'mon'} and 'tien' in _khac(o, n) and _dau_mon(tho)[0] not in (_gop_mon(_mon_pos({'items': items(mon, 0)})), _dau_mon(truoc)[0]):
+            raise Loi(VUA_SUA)  # không phải món CRM vừa gửi, cũng không phải món cũ: có người vừa sửa ở đó, gửi lần nữa là xóa mất món của họ
         if doi:  # lệnh sau có hỏng thì lần gửi lại vẫn nhận ra bản này do CRM vừa ghi
             _dat_moc(v['oid'], dau=_dau_tho(tho))
         if gui & {'tien', 'mon'} and 'tien' in _khac(o, n):  # giảm giá cả đơn đặt trên web không như đã đoán

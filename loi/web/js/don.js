@@ -255,7 +255,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
     const ke = viecKe(d), sale = oSale(d);
     return html`<tr data-id="${d.id}">
       <td class="dau-the don-khach"><div class="co-dd">${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon aria-label="Chọn đơn #${d.id}"></label>` : ''}${ddKhach(d)}<div><span class="don-ten-o">${tenGoi(html`<button type="button" class="don-chu cat" data-xem title="Xem đơn #${d.id}">${d.name}</button>`, d.phone, goiAi(d))}</span><small class="so">${soMang(d.phone, goiAi(d))}${d.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''}</small><small class="so don-ma-o">${oHang(d)}<span title="${d.nguon in tenNguon() ? `Mã ở ${tenNguon()[d.nguon]}: ${d.ma_ngoai}` : ''}">#${d.id}, ${d.pos ? lucGon(d.created) : ngayGon(d.created)}</span></small>${oCanh(d)}${oHuy(d)}</div></div></td>
-      <td class="ca-dong don-sp"><div class="don-sp-o">${anhDon(d)}<div>${d.loai === 'Đổi' ? html`<span class="tt don-doi">Đổi hàng</span> ` : ''}${spGon(d) ? html`<span class="don-hang-chu" title="${spGon(d)}">${spGon(d).replace(/ x(?=\d)/g, '\u00a0x')}</span>` : d.pos ? '' : html`<span class="mo don-hang-chu">${d.note || 'Chưa rõ sản phẩm'}</span>`}${d.pos ? spPos(d, d.pos) : ''}${oThe(d)}<small class="don-tin cat">${nhanPos(d)}${tinGon(d).map((t, i) => html`${i ? ' · ' : ''}${t}`)}</small></div></div></td>
+      <td class="ca-dong don-sp"><div class="don-sp-o">${anhDon(d)}<div>${d.loai === 'Đổi' ? html`<span class="tt don-doi">Đổi hàng</span> ` : ''}${spGon(d) ? html`<span class="don-hang-chu" title="${spGon(d)}">${spGon(d).replace(/ x(?=\d)/g, '\u00a0x')}</span>` : d.pos ? '' : html`<span class="mo don-hang-chu">${d.note || 'Chưa rõ sản phẩm'}</span>`}${d.pos ? spPos(d, d.pos) : ''}${oThe(d)}<small class="don-tin cat">${nhanPos(d)}${tinGon(d).map((t, i) => html`${i ? ' · ' : ''}${t}`)}</small><div class="don-xn-hep">${App.nhanXnHep(d)}</div></div></div></td>
       <td class="don-nguon" data-nhan="Nguồn">${oNguon(d)}</td>
       <td class="so don-hoan-o ${d.ty_le_hoan ? '' : 'trong-o'}" data-nhan="Tỷ lệ hoàn">${oHoan(d.ty_le_hoan)}</td>
       <td class="phai-chu so don-tien-o" data-nhan="Thu COD">${oTien(d)}</td>
@@ -654,9 +654,11 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
         api.get('/api/don/xem', { id: d.id }).then(r => {
           for (const k of ['da_ck', 'cod']) if (k in r) d[k] = r[k];
           veThuHop(); d.ty_le_hoan = r.ty_le_hoan; ve($('[data-ty-le]', dlg), App.tyLeHoan(r.ty_le_hoan, true));
+          d.xn = r.xn;
           if (r.goi && !d.goi) { for (const k of ['goi', 'kenh', 'kenh_ten', 'page_ten', 'page_ma', 'quang_cao', 'camp_ten', 'no_hang', 'canh_bao']) d[k] = r[k]; if (Array.isArray(r.the)) d.the_don = r.the; veXl(); layGoi(); }
           if (r.rui_ro_gui) { d.rui_ro_gui = r.rui_ro_gui; ke = viecKe(d); veChan(); veXl(); }
           if (App.dayBat() && (r.day || r.di)) { Object.assign(d, { day: r.day, di: r.di }); ke = viecKe(d); veChan(); ve($('[data-nhan-pos]', dlg), nhanPos(d)); }
+          veXl();
           ve($('[data-dong-hang]', dlg), veDong(r.dong));
           if (r.pos && d.pos) ve($('[data-don-pos]', dlg), bangPos(d, r.pos, r.lich_mua, r.nhan_hoan));
           const g = $('[data-don-doi]', dlg); g.hidden = !r.doi.length;

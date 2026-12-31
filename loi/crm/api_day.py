@@ -130,10 +130,14 @@ def xem(x):
     dem = {r[0]: r[1] for r in db.execute('SELECT tt, COUNT(*) FROM pos_day GROUP BY tt')}
     luc, nay = db.execute('SELECT COALESCE(MAX(xong),\'\'), COALESCE(SUM(xong>=?),0) FROM pos_day', (hom_nay(),)).fetchone()
     return {'cho_phep': pk_day.cho_phep(), 'noi': bool(ch.get('bat')), 'bat': pk_day.bat(db), 'kho': day.get('kho', ''), 'ds_kho': rows(db.execute('SELECT id,ten FROM pos_kho ORDER BY ten,id')),
-            'dung': day.get('dung', ''), 'doi': day.get('doi') is True, 'xn': day.get('xn') is True, 'thu': not pc.goc().startswith('https:'),
+            'dung': day.get('dung', ''), 'doi': day.get('doi') is True, 'xn': day.get('xn') is True, 'xn_cho': pk_xn.so_cho(db), 'thu': not pc.goc().startswith('https:'),
             'keo': {**{k: pc.TRANG_THAI[k] for k in ('dang', 'da_doc', 'tong')}, 'luc': lan.get('xong', ''), 'loi': ch.get('dung') or lan.get('loi', ''), 'moi': lan.get('so_moi', 0), 'sua': lan.get('so_sua', 0)},
             'day': {**{k: dem.get(k, 0) for k in ('cho', 'dang', 'loi')}, 'xong_nay': nay, 'luc': luc},
             'phan': [{'ten': p.TEN, **{k: (ch.get('phan') or {}).get(p.MA, {}).get(k, '') for k in ('luc', 'loi')}} for p in pc.PHAN]}
+
+
+def _da_bo(n):
+    return f', bỏ {n} việc đang chờ báo Đã xác nhận' if n else ''
 
 
 @route('POST', GOC + '/bat', quyen=QUYEN)
@@ -150,13 +154,14 @@ def bat(x):
             raise Loi('Chọn kho xuất hàng ở POS Cake')
         if cu.get('bat') and cu.get('kho') == kho['id'] and not cu.get('dung'):
             return {'ok': True}
-        ghi_cau_hinh(db, pk_day.MA_CH, dict(bat=True, kho=kho['id'], kho_ten=kho['ten'], luc_bat=cu['luc_bat'] if cu.get('bat') else bay_gio(), nguoi=x.user['id'], dung='', doi=cu.get('doi') is True, xn=cu.get('xn') is True, xn_tu=cu.get('xn_tu', '')))
+        ghi_cau_hinh(db, pk_day.MA_CH, dict(bat=True, kho=kho['id'], kho_ten=kho['ten'], luc_bat=cu['luc_bat'] if cu.get('bat') else bay_gio(), nguoi=x.user['id'], dung='', doi=cu.get('doi') is True, xn=cu.get('xn') is True, xn_tu=bay_gio() if cu.get('xn') is True and not cu.get('bat') else cu.get('xn_tu', '')))
         nhat_ky(db, x.user['id'], VIEC, f"Bật đẩy đơn sang POS Cake, kho {kho['ten'] or kho['id']}")
         danh_thuc_sau()
     elif x.body.get('bat') is False:
         if cu.get('bat'):
+            bo = pk_xn.ngat(db)
             ghi_cau_hinh(db, pk_day.MA_CH, {**cu, 'bat': False, 'dung': ''})
-            nhat_ky(db, x.user['id'], VIEC, 'Tắt đẩy đơn sang POS Cake')
+            nhat_ky(db, x.user['id'], VIEC, 'Tắt đẩy đơn sang POS Cake' + _da_bo(bo))
     else:
         raise Loi('Chọn bật hoặc tắt')
     return {'ok': True}
@@ -184,9 +189,9 @@ def xac_nhan(x):
         raise Loi('Chọn bật hoặc tắt')
     if moi:
         _can_bat(x.db)
-    pk_xn.dat(x.db, moi)
-    nhat_ky(x.db, x.user['id'], VIEC, ('Bật' if moi else 'Tắt') + ' đồng bộ Đã xác nhận với POS Cake')
-    return {'ok': True}
+    bo = pk_xn.dat(x.db, moi)
+    nhat_ky(x.db, x.user['id'], VIEC, ('Bật' if moi else 'Tắt') + ' đồng bộ Đã xác nhận với POS Cake' + _da_bo(bo))
+    return {'ok': True, 'bo': bo}
 
 
 @route('POST', GOC + '/lay_ngay', quyen=QUYEN)

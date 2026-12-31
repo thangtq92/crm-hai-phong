@@ -5,7 +5,9 @@
 - POS Cake về CRM: chỉ khi đơn vừa rời bước Mới, Chờ xác nhận. Ghi thêm một dòng vào lịch sử gọi, không xóa dòng cũ. Người vừa ghi kết quả ở CRM sau lúc POS Cake đổi thì giữ của người.
 - pos_xn.gui ghi hẳn vào CSDL trước khi lệnh rời máy: lần đổi bước do chính lệnh đó thì không vọng về CRM thành một kết quả gọi mới.
   gui khác 0 mà chưa xong nghĩa là chưa rõ POS Cake đã nhận chưa: đổi ý hay tắt công tắc thì vẫn đọc lại cho rõ, nhưng không gửi thêm.
-- Tiền trước lệnh được nhớ ở pos_giu cùng lúc với gui. Sau lệnh mà tiền khác đi, kể cả khi mất trả lời, thì báo người xem, không coi là xong.
+- Tiền trước lệnh được nhớ ở pos_giu cùng lúc với gui. Sau lệnh mà tiền khác đi, kể cả khi mất trả lời, thì báo người xem, không coi là xong. Hai bên khớp lại thì tự hết báo.
+- Tắt đồng bộ, tắt chiều đẩy hay tắt kết nối thì bỏ việc đang chờ (ngat): bật lại không tự gửi kết quả gọi cũ.
+- Đã sang POS Cake rồi mà khách hủy hoặc kết quả gọi đổi: CRM không tự lùi, chỉ cảnh báo (kem) vì kho có thể vẫn gửi.
 Mạng gọi ngoài core.LOCK, chung một lượt với việc đẩy đơn (pk_day._mot). Đi đơn (pk_di) chờ khi đơn đang ở 'dang'."""
 import datetime as dt
 import json
@@ -35,12 +37,26 @@ def bat(db):
     return pk_day.bat(db) and cau_hinh(db, pk_day.MA_CH).get('xn') is True
 
 
+def so_cho(db):
+    """Số việc báo xác nhận chưa xong, sẽ bị bỏ nếu tắt."""
+    return db.execute("SELECT COUNT(*) FROM pos_xn WHERE tt IN('cho','loi')").fetchone()[0] if cau_hinh(db, pk_day.MA_CH).get('xn') is True else 0
+
+
+def ngat(db):
+    """Chiều đẩy, kết nối hoặc chính phần này vừa tắt: bỏ việc đang chờ để lúc bật lại đơn cũ không tự đổi. Lệnh chưa rõ POS Cake đã nhận chưa thì giữ dòng để đọc lại,
+    xóa giờ (luc) để không bao giờ gửi thêm. Trả số việc đã bỏ."""
+    n = so_cho(db)
+    db.execute("DELETE FROM pos_xn WHERE tt='xong' OR tt<>'dang' AND gui=0")
+    db.execute("UPDATE pos_xn SET luc=''")
+    return n
+
+
 def dat(db, moi):
-    """Bật hoặc tắt. Bật thì chỉ tính từ lúc này, đơn đã xác nhận trước đó đứng yên. Tắt thì bỏ việc đang chờ để lúc bật lại đơn cũ không tự đổi."""
+    """Bật hoặc tắt. Bật thì chỉ tính từ lúc này, đơn đã xác nhận trước đó đứng yên. Trả số việc đang chờ đã bỏ."""
+    n = 0 if moi else ngat(db)
     ch = cau_hinh(db, pk_day.MA_CH)
     ghi_cau_hinh(db, pk_day.MA_CH, {**ch, 'xn': moi, 'xn_tu': ch.get('xn_tu') if moi and ch.get('xn') else bay_gio()})
-    if not moi:
-        db.execute("DELETE FROM pos_xn WHERE tt='xong' OR tt<>'dang' AND gui=0")
+    return n
 
 
 def _dong(db, oid):
@@ -77,8 +93,8 @@ class _Thoi(Exception):
 
 
 def _con_can(db, oid):
-    """Ngay lúc này đơn vẫn Chờ giao, kết quả gọi vẫn là Đã xác nhận, công tắc vẫn bật."""
-    return bat(db) and bool(db.execute('SELECT 1 FROM orders o JOIN don_xl x ON x.order_id=o.id WHERE o.id=? AND o.status=? AND x.goi_tt=?', (oid, pc.CHO, XN)).fetchone())
+    """Ngay lúc này đơn vẫn Chờ giao, kết quả gọi vẫn là Đã xác nhận, công tắc vẫn bật và chưa tắt lần nào từ lúc xếp việc."""
+    return bat(db) and bool(db.execute("SELECT 1 FROM orders o JOIN don_xl x ON x.order_id=o.id JOIN pos_xn p ON p.order_id=o.id WHERE o.id=? AND o.status=? AND x.goi_tt=? AND p.luc<>''", (oid, pc.CHO, XN)).fetchone())
 
 
 def _nhan(oid):
@@ -147,15 +163,16 @@ def _lam(goi, v):
 
 def _ket(v, d):
     with pc._ghi() as db:
+        con = _con_can(db, v['oid'])
         if d is None:  # đổi ý, hoặc đơn vừa có việc khác: việc khác xong mà vẫn cần thì làm lại
-            if _con_can(db, v['oid']):
+            if con:
                 _dat(db, v['oid'], tt='cho', luc=bay_gio())
             else:
                 db.execute('DELETE FROM pos_xn WHERE order_id=?', (v['oid'],))
             return
-        if d['tt'] != 'xong' and not _con_can(db, v['oid']):  # đổi ý trong lúc gửi mà lệnh chưa tới nơi: không còn gì để báo lỗi
+        if d['tt'] != 'xong' and not con:  # đổi ý trong lúc gửi mà lệnh chưa tới nơi: không còn gì để báo lỗi
             db.execute('DELETE FROM pos_xn WHERE order_id=? AND gui=0', (v['oid'],))
-        _dat(db, v['oid'], luc=bay_gio(), **d)
+        _dat(db, v['oid'], **d, **({'luc': bay_gio()} if con else {}))
         o = one(db.execute('SELECT * FROM orders WHERE id=?', (v['oid'],)))
         if o and v.get('da_doi') and d['tt'] == 'xong':
             rules.ghi(db, o['customer_id'], v['r']['nguoi'], 'don', f"Đơn #{o['id']}: đã chuyển sang Đã xác nhận ở POS Cake", o['status'])
@@ -200,19 +217,34 @@ def chay():
 
 
 # ---------- POS Cake về CRM ----------
+def _khop(db, oid, n):
+    """Món, tổng tiền, phí giao của bản n ở POS Cake đúng như đơn trong CRM."""
+    o = pk_day._don(db, oid)
+    return bool(o) and (n['tong'], n['ship']) == (o['total'], o['ship']) and not pk_day._so_mon(db, o, n)[0]
+
+
 def tu_pos(db, so_cu, n, oid):
     """Vòng kéo vừa ghi bản n của đơn oid. so_cu: dòng sổ trước đó, None nếu đơn mới về lần đầu."""
+    r = _dong(db, oid)
+    if r and r['tt'] == 'loi' and r['gui'] and _khop(db, oid, n):  # từng báo lệch, nay có người sửa cho hai bên khớp lại
+        db.execute('UPDATE pos_giu SET tong=-1 WHERE order_id=?', (oid,))
+        if n['tt_goc'] in CHUA_XN:
+            _dat(db, oid, tt='cho', hen=0, lan=0, loi='')
+            danh_thuc_sau()
+        else:
+            _dat(db, oid, tt='xong', loi='', gui=0)
+        return
     if n['tt_goc'] not in DA_XN or so_cu and so_cu['order_id'] and str(so_cu['tt_goc']) not in map(str, CHUA_XN) or not bat(db):
         return
-    r = _dong(db, oid)
     if r and r['gui']:  # chính CRM vừa đổi bước. Chưa xong thì để dấu lại cho lượt gửi tự kết thúc
         return _dat(db, oid, gui=0) if r['tt'] == 'xong' else None
     if r:  # POS Cake đã tự đổi, không còn gì để báo
         db.execute("DELETE FROM pos_xn WHERE order_id=? AND tt<>'dang'", (oid,))
     from .. import don_chan, don_xl  # muộn để khỏi vòng
-    luc = _gio_may(n['them'].get('buoc_luc') or n['tao'])
+    buoc_luc = n['them'].get('buoc_luc')
+    luc = _gio_may(buoc_luc or n['tao'])
     o = one(db.execute("SELECT o.*, COALESCE(x.goi_tt,'chua') goi_tt, COALESCE(x.goi_luc,'') goi_luc FROM orders o LEFT JOIN don_xl x ON x.order_id=o.id WHERE o.id=?", (oid,)))
-    if not o or o['status'] != pc.CHO or o['cu'] or not n['dong'] or luc < cau_hinh(db, pk_day.MA_CH).get('xn_tu', '') or o['goi_tt'] == XN or o['goi_luc'] >= luc:
+    if not o or o['status'] != pc.CHO or o['cu'] and not buoc_luc or not n['dong'] or luc < cau_hinh(db, pk_day.MA_CH).get('xn_tu', '') or o['goi_tt'] == XN or o['goi_luc'] >= luc:
         return
     if don_chan.cau_chan(db, oid):  # đơn dễ hoàn thì phải có người gọi thật
         return rules.ghi(db, o['customer_id'], None, 'don', f'Đơn #{oid}: POS Cake đã xác nhận, nhưng đơn này vẫn phải gọi khách trước khi gửi', o['status'])
@@ -221,11 +253,29 @@ def tu_pos(db, so_cu, n, oid):
     rules.hoan_giao(db, oid)
 
 
+def _nhan_xn(r, da_bat, dung):
+    """{tt, loi} của một đơn cho màn hình, None nếu yên ổn. tt: cho | dang | loi | canh (hai bên trái nhau, người phải quyết)."""
+    from ..don_pos import BUOC  # muộn để khỏi vòng
+    tt, loi = r['tt'], r['loi'] or ''
+    if da_bat and r['tt_goc'] in DA_XN and r['goi_tt'] != XN and (r['goi_tt'] == 'khach_huy' or r['tung_xn']):
+        return dict(tt='canh', loi=f"POS Cake vẫn ghi {BUOC[r['tt_goc']]}, kho có thể vẫn gửi. Hủy hoặc giữ đơn ở POS Cake" + (f'. {loi}' if tt == 'loi' and loi else ''))
+    if tt == 'cho' and r['day_tt'] == 'loi':
+        tt, loi = 'loi', 'Đang chờ sửa lỗi đẩy đơn' + (f": {r['day_loi']}" if r['day_loi'] else '') + '. Sửa xong CRM tự báo tiếp'
+    elif tt == 'cho' and dung:
+        tt, loi = 'loi', f'Đẩy đơn đang tạm dừng: {dung}'
+    elif tt == 'cho' and r['di_tt'] in ('cho', 'dang', 'cho_ma'):
+        loi = 'Chờ gửi hãng xong'
+    return dict(tt=tt, loi=loi) if tt else None
+
+
 def kem(db, ds):
-    """Gắn d['xn'] = {tt, loi} vào đơn Chờ giao còn việc báo xác nhận chưa xong."""
-    if ds and pk_day.cho_phep():
-        co = {r['order_id']: dict(tt=r['tt'], loi=r['loi']) for r in rows(db.execute("""SELECT x.* FROM json_each(?) i JOIN pos_xn x ON x.order_id=i.value JOIN orders o ON o.id=x.order_id
-            WHERE x.tt<>'xong' AND o.status=?""", (json.dumps([d['id'] for d in ds]), pc.CHO)))}
-        for d in ds:
-            if d['id'] in co:
-                d['xn'] = co[d['id']]
+    """Gắn d['xn'] = {tt, loi} vào đơn Chờ giao còn việc báo xác nhận chưa xong, hoặc đã sang POS Cake mà kết quả gọi ở CRM nay khác đi."""
+    if not ds or not pk_day.cho_phep():
+        return
+    ch = cau_hinh(db, pk_day.MA_CH)
+    co = {r['id']: _nhan_xn(r, bool(ch.get('xn_tu')), ch.get('dung')) for r in rows(db.execute("""SELECT o.id, x.tt, x.loi, d.tt day_tt, d.loi day_loi, v.tt di_tt, p.tt_goc, COALESCE(g.goi_tt,'chua') goi_tt,
+        EXISTS(SELECT 1 FROM don_goi l WHERE l.order_id=o.id AND l.tt=?) tung_xn FROM json_each(?) i JOIN orders o ON o.id=i.value LEFT JOIN pos_xn x ON x.order_id=o.id AND x.tt<>'xong'
+        LEFT JOIN pos_day d ON d.order_id=o.id LEFT JOIN pos_di v ON v.order_id=o.id LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN don_xl g ON g.order_id=o.id WHERE o.status=?""", (XN, json.dumps([d['id'] for d in ds]), pc.CHO)))}
+    for d in ds:
+        if co.get(d['id']):
+            d['xn'] = co[d['id']]

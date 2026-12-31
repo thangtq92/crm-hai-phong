@@ -649,7 +649,7 @@ def _don_cu(db, ch, o, n, uid):
     d = {k: v for k, v in d.items() if v != o[k]}
     n['vd_cu'], dau = o['ma_vd'], _dau(db, o['id'])
     sua(db, 'orders', o['id'], d)
-    thieu = not viec and _ghi_dong(db, o['id'], n)
+    thieu = not viec and not pk_day.tien_lech(db, o['id'], n) and _ghi_dong(db, o['id'], n)
     du_an.luat().don_ngoai(db, o['id'], n, ch.get('page', {}).get(n['page']) or '')
     if 'total' in d:
         rules.ghi(db, c['id'], uid, 'don', f"Đơn #{o['id']}: tổng tiền {core.tien(o['total'])} → {core.tien(n['tong'])} (theo POS Cake)", o['status'])

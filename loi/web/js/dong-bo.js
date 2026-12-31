@@ -148,7 +148,7 @@
       };
       const tatDay = async nut => {
         const con = d.day.cho + d.day.dang + d.day.loi;
-        if (await App.hoi('Tắt chiều đẩy đi?', { nut: 'Tắt đẩy đi', giaiThich: `Đơn mới lại lên ở POS Cake, CRM chỉ lấy về.${con ? ` Còn ${fmt.so(con)} đơn chưa sang POS Cake sẽ đứng yên tới khi bật lại.` : ''} Đơn đã sang POS Cake giữ nguyên.` })
+        if (await App.hoi('Tắt chiều đẩy đi?', { nut: 'Tắt đẩy đi', giaiThich: `Đơn mới lại lên ở POS Cake, CRM chỉ lấy về.${con ? ` Còn ${fmt.so(con)} đơn chưa sang POS Cake sẽ đứng yên tới khi bật lại.` : ''} ${d.xn_cho ? ` Riêng ${fmt.so(d.xn_cho)} đơn đang chờ báo Đã xác nhận sẽ bị bỏ, bật lại không tự gửi. Phải xác nhận lại hoặc xác nhận ở POS Cake.` : ''} Đơn đã sang POS Cake giữ nguyên.` })
           && await App.lam(nut, () => api.post(G + '/bat', { bat: false }), 'Đã tắt chiều đẩy đi')) { await App.taiMeta(); await tai(); }
       };
       const sauBat = async () => { await App.taiMeta(); await tai(); };
@@ -159,7 +159,10 @@
       };
       /* Đã xác nhận: mặc định hai bên riêng nhau, quản lý bật thì đi cùng nhau */
       const doiXn = async () => {
-        if (!d.xn && !await App.hoi('Đồng bộ Đã xác nhận với POS Cake?', { nut: 'Bật', giaiThich: 'Ghi kết quả gọi Đã xác nhận ở CRM thì đơn ở POS Cake tự sang bước Đã xác nhận, và ngược lại. Chỉ tính từ lúc bật. Kết quả khác như Không nghe, Khách báo hủy vẫn chỉ nằm trong CRM. Nên thử một đơn trước.' })) return;
+        if (d.xn) {
+          let cho = 0; if (!await App.lam(null, async () => { cho = (await api.get(G)).xn_cho; })) return;
+          if (!await App.hoi('Thôi đồng bộ Đã xác nhận?', { nut: 'Thôi đồng bộ', nguy: true, giaiThich: `Từ giờ xác nhận ở bên nào thì chỉ bên đó biết.${cho ? ` Còn ${fmt.so(cho)} đơn đã xác nhận ở CRM chưa báo xong sang POS Cake sẽ bị bỏ, bật lại cũng không tự gửi. Các đơn đó phải xác nhận tay ở POS Cake.` : ' Không có đơn nào đang chờ báo.'} Đơn đã sang POS Cake giữ nguyên.` })) return;
+        } else if (!await App.hoi('Đồng bộ Đã xác nhận với POS Cake?', { nut: 'Bật', giaiThich: 'Ghi kết quả gọi Đã xác nhận ở CRM thì đơn ở POS Cake tự sang bước Đã xác nhận, và ngược lại. Chỉ tính từ lúc bật. Kết quả khác như Không nghe, Khách báo hủy vẫn chỉ nằm trong CRM. Nên thử một đơn trước.' })) return;
         if (await App.lam(null, () => api.post(G + '/xac_nhan', { bat: !d.xn }), d.xn ? 'Đã xác nhận ở hai bên lại riêng nhau' : 'Đã xác nhận ở hai bên giờ đi cùng nhau')) await tai();
       };
 
@@ -264,7 +267,7 @@
     const DOI = [['don', 'Từ nay lên đơn ở CRM', 'Đơn tự sang POS Cake. Đừng lên lại đơn đó ở POS Cake, sẽ thành hai đơn.'],
       ['sua', 'Sửa hoặc hủy ở CRM thì POS Cake đổi theo', 'Hai bên khác nhau thì bản CRM ghi đè lên POS Cake.'],
       ['kho', 'Kho trừ khi đơn sang Chờ chuyển hàng', 'POS Cake trừ kho. CRM không tự trừ.'],
-      ['dong_ho', 'Đơn cũ không tự đẩy', 'Đơn đã có trong CRM trước lúc bật giữ nguyên như bây giờ.']];
+      ['dong_ho', 'Đơn cũ không tự đẩy', 'Đơn đã có trong CRM trước lúc bật giữ nguyên như bây giờ.'], ...(d.xn ? [['xong', 'Đã xác nhận chỉ đồng bộ từ lúc bật', 'Đơn xác nhận ở CRM trước đó hoặc trong lúc tắt không tự sang. Ghi lại Đã xác nhận, hoặc xác nhận ở POS Cake.']] : [])];
     App.modal({
       tieuDe: 'Bật đẩy đơn từ CRM sang POS Cake', nut: 'Bật đẩy đi', huy: 'Để sau', rong: 'dp-hop-bat',
       than: html`${huong('day')}<h3>Bật xong sẽ khác thế này</h3><ul class="dp-doi">${DOI.map(([i, t, n]) => html`<li>${icon(i)}<div><b>${t}</b><span>${n}</span></div></li>`)}</ul>
