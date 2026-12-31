@@ -1,8 +1,9 @@
-# 9.2: Đơn giao lỗi quá 2 giờ chưa ai gọi thì báo trưởng nhóm; kèm 9.1 thanh dưới điện thoại, 9.0 siết quyền về Chủ, đổi khóa phải có mật khẩu; kèm 8.9 đội agent chuyển động, 8.8 báo bản mới và tắt phóng trang, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
+# 9.3: Khách thuê mở lại sau khi lên bản nhanh hơn; kèm 9.2 đơn giao lỗi quá 2 giờ báo trưởng nhóm, 9.1 thanh dưới điện thoại, 9.0 siết quyền về Chủ, đổi khóa phải có mật khẩu; kèm 8.9 đội agent chuyển động, 8.8 báo bản mới, 8.7 Tri thức hỏi AI, 8.6 ghim menu, 8.5 Vinalift, 8.4 khóa kết nối
 
 Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
 
 **Cập nhật**
+- Khách thuê phần mềm mở lại sau khi lên bản mới: từ 6 giây còn khoảng 2 giây, đo trên máy thử. Trang báo sẵn sàng ngay khi dự án chạy, không chờ hết 5 giây.
 - Đơn giao lỗi quá 2 giờ làm việc mà chưa ai liên hệ khách thì chuông báo trưởng nhóm. Lỗi ngoài giờ làm thì tính từ đầu ca sau. Có người gọi hoặc nhắn khách thì tin tự hết. Chỉ báo người, không tự gửi tin cho khách. [màn: pos-hoan; dự án: tat-ca; yêu cầu: YC-44]
 - Điện thoại: thanh dưới đổi theo chức năng đang mở, màn đã ghim và hay mở đứng trước. Menu đầy đủ mở ở nút ba gạch góc trên bên trái, Chat ở góc trên bên phải. [màn: trang-toi; dự án: trung-tam]
 - Bỏ khoảng 300 dòng mã, kiểu giao diện và đường API không còn nơi dùng. Màn hình, nút và số liệu giữ nguyên.
@@ -55,6 +56,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Điện thoại: ở chế độ Chọn, nhãn nhà mạng che chữ Thu COD. Tên người dài làm tràn nhãn lọc.
 
 **Nguy cơ còn lại**
+- Lệnh mở lại hàng loạt khách thuê ghi đã mở lại ngay khi trang trả lời, chưa chờ dự án bên trong chạy xong. Có từ trước, chưa sửa.
 - Nhắn khách qua Zalo hay điện thoại riêng mà không bấm kết quả gọi thì CRM vẫn coi là chưa ai liên hệ. Lần đầu lên, các đơn giao lỗi đang bỏ quên sẽ được báo gộp trong một tin.
 - Sổ yêu cầu mới ghi tên agent ở bốn việc nên cả đội còn ở cấp Lính mới. Cấp tăng dần khi các phiên ghi agent nào làm việc nào.
 - Người bị dự án khóa từ trước bản này: máy không biết ai đã khóa, nên mở ở Trung tâm xong vẫn phải mở thêm ở dự án. CRM báo rõ tên dự án.
