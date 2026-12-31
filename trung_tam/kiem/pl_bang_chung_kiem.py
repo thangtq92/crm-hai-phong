@@ -15,6 +15,9 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
 
+if os.name != 'nt':  # phần mềm và Sổ tính theo giờ Việt Nam, máy cloud chạy UTC thì lệch 7 tiếng. Windows đọc tên múi giờ này thành UTC nên giữ giờ máy
+    os.environ['TZ'] = 'Asia/Ho_Chi_Minh'
+    time.tzset()
 _t = tempfile.TemporaryDirectory(prefix='bang-chung-')
 GHI = os.path.join(_t.name, 'rieng', 'agent-chay.jsonl')
 os.environ['HP_AGENT_CHAY'] = GHI
@@ -138,7 +141,8 @@ with May(8763) as m:
     l = lambda ma, ph, ten, buoc='cho', **k: {'ma': ma, 'phien': ph, 'ten': ten, 'buoc': buoc, 'tu': luc(30), 'luc': luc(20), **k}  # noqa: E731,E741
     bao({'phien': [p('cu')], 'luong': [l(f'c{i}', 'cu', f'Việc cũ {i}', ghi='chờ bản trước') for i in range(12)] + [l('cv', 'cu', '[kiem-thu] Đang kiểm dở', 'kiem')]})
     c.execute("UPDATE pc_phien SET nhan=? WHERE ma='cu'", (luc(45),))
-    bao({'phien': [p('moi')], 'luong': [l(f'm{i}', 'moi', f'Việc mới {i}') for i in range(4)] + [l('t', 'moi', '[bao-mat] Rà quyền'), l('v', 'moi', 'Sửa nút tải', 'viet'), l('w', 'moi', '[lap-trinh-may] Viết đường gọi', 'viet')]})
+    # máy chủ thử đọc Sổ thật của kho: luồng w báo ngay lúc này để luôn mới hơn dòng Sổ vừa ghi cho cùng agent
+    bao({'phien': [p('moi')], 'luong': [l(f'm{i}', 'moi', f'Việc mới {i}') for i in range(4)] + [l('t', 'moi', '[bao-mat] Rà quyền'), l('v', 'moi', 'Sửa nút tải', 'viet'), l('w', 'moi', '[lap-trinh-may] Viết đường gọi', 'viet', luc=luc())]})
     r = q.get(D)[1]
     v, cg = vai(r), r['chua_giao']
     kt('16 việc chờ không ghi ai: nằm ở Chưa giao cho ai, Trưởng dự án không bị đổ việc', (cg['so'], cg['im'], len(cg['ds'])) == (16, 12, 16) and v['truong']['nay']['cho'] == 0 and v['truong']['that'] is None, (cg['so'], cg['im'], v['truong']['nay']))
