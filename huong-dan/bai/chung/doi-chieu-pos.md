@@ -104,6 +104,29 @@ Không cần mở Đồng bộ POS vẫn biết từng đơn đã sang chưa: xe
 
 Đơn đổi hàng ban đầu vẫn lên ở POS Cake. Dự án có đổi hàng muốn lên ở CRM thì Chủ hệ thống mở nút ba chấm cạnh chiều đẩy đi ở màn Đồng bộ POS, chọn [[Đẩy cả đơn đổi hàng]]. Bật rồi thì đừng lên lại đơn đó ở POS Cake, sẽ bị trùng.
 
+## Để Đã xác nhận ở hai bên đi cùng nhau
+
+Phần này tắt sẵn. Khi tắt, ghi kết quả gọi ở CRM không đổi gì ở POS Cake. Muốn dùng thì Chủ hệ thống, hoặc người được Chủ cấp quyền, mở nút ba chấm cạnh chiều đẩy đi ở màn Đồng bộ POS, chọn [[Đồng bộ Đã xác nhận]]. Nên thử một đơn trước.
+
+- Ghi kết quả gọi Đã xác nhận ở CRM: đơn ở POS Cake sang bước Đã xác nhận.
+- Xác nhận đơn ở POS Cake: kết quả gọi ở CRM tự thành Đã xác nhận, lịch sử ghi rõ là theo POS Cake.
+- Không nghe máy, Hẹn gọi lại, Khách báo hủy, hoặc bỏ kết quả: chỉ nằm trong CRM, không kéo đơn ở POS Cake lùi lại.
+- Chỉ tính từ lúc bật, đơn cũ đứng yên. Tắt kết nối rồi bật lại cũng tính lại từ lúc đó: đơn xác nhận ở POS Cake trong lúc tắt thì phải ghi kết quả gọi ở CRM.
+- Dự án đếm riêng đơn chờ xác nhận thì đơn vừa xác nhận được cộng vào doanh thu, dù bấm ở bên nào. Xem [Đơn nào được tính vào doanh thu](vi-sao-so-khac-nhau).
+
+Dưới kết quả gọi, trên điện thoại là dưới tên sản phẩm, có thể hiện:
+
+| Hiện gì | Bạn làm gì |
+|---|---|
+| Đang báo POS Cake | Chờ ít giây. Điện thoại không hiện dòng này ở danh sách |
+| POS Cake chưa đổi | Đọc lý do ngay bên dưới. Đơn đang lỗi đẩy thì sửa lỗi đó trước, CRM tự báo tiếp |
+| POS Cake chưa đổi, lý do nói đơn vừa được sửa hoặc tổng tiền đổi | Mở nút ba chấm của đơn, chọn So với POS Cake rồi chọn bản đúng |
+| Kho có thể vẫn gửi | Khách đã hủy ở CRM mà POS Cake vẫn ghi Đã xác nhận. Vào POS Cake hủy hoặc giữ đơn lại, CRM không tự hủy giúp |
+
+Muốn dừng thì vào lại chỗ cũ, chọn [[Thôi đồng bộ Đã xác nhận]]. CRM hỏi lại và nói còn bao nhiêu đơn chưa gửi được sẽ bị bỏ. Lệnh đã gửi sang POS Cake thì không rút lại. Tắt chiều đẩy đi cũng bỏ các đơn đó. Bật lại thì CRM không tự gửi, phải ghi lại Đã xác nhận hoặc xác nhận ở POS Cake.
+
+## Khi dự án chưa bật đẩy
+
 Dự án chưa bật đẩy thì cột vẫn hiện tình trạng. Người có quyền bật bấm vào nút sẽ được dẫn tới màn Đồng bộ POS.
 
 ## Khi CRM hỏi có phải cùng một đơn không

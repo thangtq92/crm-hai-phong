@@ -65,7 +65,7 @@
   }
 
   async function tat(b) {
-    if (await App.hoi('Tắt kết nối POS Cake?', { nut: 'Tắt', giaiThich: `CRM thôi lấy đơn mới${App.meta.don_ngoai?.day ? ' và thôi đẩy đơn sang POS Cake' : ''}. Đơn đã lấy về vẫn còn và sửa được ngay trong CRM.` }) && await App.lam(b, () => api.post(G + '/tat'), 'Đã tắt kết nối')) await moiHet();
+    if (await App.hoi('Tắt kết nối POS Cake?', { nut: 'Tắt', giaiThich: `CRM thôi lấy đơn mới${App.meta.don_ngoai?.day ? ' và thôi đẩy đơn sang POS Cake' : ''}. Đơn đã lấy về vẫn còn và sửa được ngay trong CRM.${App.meta.don_ngoai?.day ? ' Đơn đang chờ báo Đã xác nhận sẽ bị bỏ, bật lại không tự gửi.' : ''}` }) && await App.lam(b, () => api.post(G + '/tat'), 'Đã tắt kết nối')) await moiHet();
   }
   async function xoaKhoa(b, e) {
     e?.preventDefault?.();

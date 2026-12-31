@@ -174,7 +174,7 @@ def dong_bo(t, gia, crm, day, dc):
     xem = lambda m=ql: m.get('dong-bo')  # noqa: E731
     ok('Đồng bộ: thiếu quyền dữ liệu thì chặn', tu_choi([xem(t.s1), xem(dc)], (403,)) and xem(t.la)[0] == 401)
     d = xem()[1]
-    ok('Đồng bộ: đủ phần màn hình đọc', set(d) == {'cho_phep', 'noi', 'bat', 'kho', 'ds_kho', 'dung', 'doi', 'thu', 'keo', 'day', 'phan'} and set(d['keo']) == {'dang', 'da_doc', 'tong', 'luc', 'loi', 'moi', 'sua'} and set(d['day']) == {'cho', 'dang', 'loi', 'xong_nay', 'luc'} and all(set(p) == {'ten', 'luc', 'loi'} for p in d['phan']), d)
+    ok('Đồng bộ: đủ phần màn hình đọc', set(d) == {'cho_phep', 'noi', 'bat', 'kho', 'ds_kho', 'dung', 'doi', 'xn', 'xn_cho', 'thu', 'keo', 'day', 'phan'} and set(d['keo']) == {'dang', 'da_doc', 'tong', 'luc', 'loi', 'moi', 'sua'} and set(d['day']) == {'cho', 'dang', 'loi', 'xong_nay', 'luc'} and all(set(p) == {'ten', 'luc', 'loi'} for p in d['phan']), d)
     ok('Đồng bộ: đã nối, chưa bật đẩy, kho lấy từ POS Cake', (d['noi'], d['bat'], d['doi'], d['kho'], d['dung']) == (True, False, False, '', '') and [(k['id'], k['ten']) for k in d['ds_kho']] == [('kho-a', 'Kho Chính'), ('kho-b', 'Kho Phụ')], d)
     gia.don[5].update(note='x', updated_at=utc())
     don_gia(gia, '0941000099', 0, [mon('L1', 1)])
