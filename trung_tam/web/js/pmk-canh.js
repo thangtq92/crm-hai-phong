@@ -1,0 +1,25 @@
+'use strict';
+/* Cảnh ba chiều của Phòng Marketing, Media, Quảng cáo: sáu trạm nối nhau theo đúng thứ tự làm, hai cổng duyệt đứng giữa, Trưởng phòng ở phía sau. Vẽ bằng bộ 5D chung (cau-truc-5d-*.js).
+   d: số của /tt/api/phong-marketing. dang: đoạn đường có hạt chạy [{tu, den, mau}]. Vật mang mã: b:<bước>, c:<cổng>, v:<mã vai> */
+const PMK_TT = { yen: ['Sẵn sàng', '#8fd0c4'], dang: ['Đang làm', '#4aa3ff'], cho: ['Chờ duyệt', '#f0b13c'], loi: ['Bị dừng', '#ef5148'], chua: ['Chưa nạp, đang tắt', '#5b6b88'] };
+const pmkTT = v => !v.nay || !v.nay.bat ? 'chua' : v.nay.dang ? 'dang' : v.nay.hong ? 'loi' : v.nay.cho ? 'cho' : 'yen';
+/* Đường việc đi: sáu bước xen hai cổng, theo đúng số liệu khai ở đội */
+const pmkDay = d => d.buoc.flatMap(b => [{ id: 'b:' + b.so, b }, ...d.cong.filter(c => c.sau === b.so).map(c => ({ id: 'c:' + c.so, c }))]);
+const pmkDang = d => { const day = pmkDay(d), ra = []; day.forEach((t, i) => { const tu = i ? day[i - 1].id : 'truong', n = t.b ? t.b.dang : t.c.cho; if (n) ra.push({ tu, den: t.id, mau: PMK_TT[t.b ? 'dang' : 'cho'][1] }); }); return ra; };
+const pmkCanh = (d, chon, dang, mau) => {
+  const day = pmkDay(d), cach = 104 / day.length, hop = [], vat = [], nhan = [], o = {}, c = chon?.nut, San = c5Mau(mau), vaiO = c?.startsWith('v:') && d.vai.find(v => 'v:' + v.ma === c), sang = id => !c || c === id || vaiO && id === 'b:' + vaiO.buoc[0] || id.startsWith('v:') && c === 'b:' + d.vai.find(v => 'v:' + v.ma === id).buoc[0] ? 1 : .34;
+  const H = (x, y, z, w, h, r, m, k = 1, den = 0, cua = 0) => hop.push(x, y, z, w, h, r, ...c5Nhat(m, k), 1, den, cua), V = (nut, x, z, w, h, r, y = 0) => vat.push({ nut, x, y, z, w, h, d: r }), N = (p, chu, cap, id) => nhan.push({ p, chu, cap: c === id ? 0 : cap });
+  /* Một agent: bàn làm việc, thân, đầu; chồng hồ sơ cạnh bàn là số việc đang giữ */
+  const nguoi = (v, x, z, to = 1.5) => { const id = 'v:' + v.ma, t = pmkTT(v), m = c5Mau(PMK_TT[t][1]), k = sang(id), giu = v.nay ? Math.min(5, v.nay.dang + v.nay.cho) : 0; H(x, 0, z + 1.5 * to, 3 * to, 1.1 * to, 1.1 * to, c5Mau('#f3f6fd'), k, .5); H(x, 0, z, 1.7 * to, 2.7 * to, 1.2 * to, m, k, t === 'yen' ? .7 : t === 'chua' ? 0 : .9); H(x, 2.8 * to, z, 1.1 * to, 1.1 * to, 1.1 * to, c5Mau('#ffe1c4'), t === 'chua' ? k * .6 : k, .7); for (let i = 0; i < giu; i++) H(x + 1.1 * to, 1.1 * to + i * .42, z + 1.5 * to, .9, .36, .9, c5Mau('#fff3cf'), k, .5); V(id, x, z + .7 * to, 3.2 * to, 4 * to, 3 * to); N([x, 4.3 * to, z], v.ngan, to > 2 ? 1 : 2, id); };
+  H(0, -1.6, 0, 1500, 1, 1500, c5Mau('#182a4c')); H(0, -.9, 2, 128, .5, 9, c5Mau('#2c4270'));
+  day.forEach((t, i) => { const x = (i - (day.length - 1) / 2) * cach, k = sang(t.id);
+    if (t.c) { const m = c5Mau(t.c.cho ? '#ffc14d' : '#a98a4a'); H(x, 0, -6, 1.8, 11, 1.8, m, k, .8); H(x, 0, 10, 1.8, 11, 1.8, m, k, .8); H(x, 10.4, 2, 2.4, 2, 19, m, k, 1); V(t.id, x, 2, 4, 12.4, 19); o[t.id] = [x, 6, 2]; return N([x, 13, 2], `Cổng ${t.c.so}. ${t.c.cho ? `${fmt.so(t.c.cho)} việc chờ` : t.c.ten}`, 1, t.id); }
+    const ds = d.vai.filter(v => v.buoc[0] === t.b.so), w = cach * .84; H(x, -.4, 2, w, .4, 27, San, k * .85); H(x, 0, -9.6, w * .9, 5 + Math.min(6, (t.b.dang || 0) * 1.6), 2.6, San, k, t.b.dang ? 1 : .35, 1); V(t.id, x, 2, w, .5, 27, -.4); V(t.id, x, -9.6, w * .9, 6, 2.6); o[t.id] = [x, 2.2, 2]; N([x, 11.6, -9.6], `${t.b.so}. ${t.b.ten}`, 1, t.id);
+    ds.forEach((v, j) => { const cot = ds.length > 2 ? 2 : 1, hang = Math.ceil(ds.length / cot); nguoi(v, x + (cot > 1 ? (j % 2 ? 1 : -1) * w * .24 : 0), hang > 1 ? -3.4 + Math.floor(j / cot) * (15 / Math.max(1, hang - 1)) * .75 : 3); }); });
+  const tr = d.vai.find(v => !v.buoc.length); if (tr) { H(0, -.4, -24, 20, .4, 13, San, .8); nguoi(tr, 0, -25, 2.4); o.truong = [0, 5, -24]; }
+  const nut = [], hat = [], vong = (p, q) => 2 + Math.hypot(p[0] - q[0], p[2] - q[2]) * .16, noi = (a, b, m, dam, r) => { const p = o[a], q = o[b]; if (p && q) nut.push(...p, ...q, vong(p, q), r, ...m, dam); }, xam = c5Mau('#8fa6cf');
+  day.forEach((t, i) => { if (i) noi(day[i - 1].id, t.id, xam, .5, 2.4); if (t.b) noi('truong', t.id, San, .22, 1.2); }); noi(day.at(-1).id, day[0].id, c5Mau('#7fe0b8'), .22, 1.4);
+  dang.forEach(({ tu, den, mau: m0, nhip = .3 }, i) => { const p = o[tu], q = o[den], m = c5Mau(m0); if (!p || !q) return; noi(tu, den, m, .85, 3.4); for (let j = 0; j < 5; j++) hat.push(...p, ...q, vong(p, q), (j / 5 + i * .13) % 1, nhip, 1, ...m, .95); });
+  /* Điện thoại đứng: nhìn dọc theo luồng để đủ sáu trạm trong màn hẹp */
+  return { hop, day: nut, hat, vat, nhan, dinh: [], suong: c5Mau('#3a4f80'), xaS: 270, sang: 0, may: innerWidth < 860 ? { t: [0, 0, 0], xoay: 1.45, cao: .95, xa: 62 } : { t: [0, 1, -4], xoay: .08, cao: .66, xa: 80 } };
+};
