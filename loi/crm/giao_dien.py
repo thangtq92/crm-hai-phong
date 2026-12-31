@@ -26,6 +26,7 @@ SAU['khach-360'], HAM['khach-360'] = ('khach-360',), ('khach360',)  # tab 360 đ
 SAU['cho-hang'], HAM['cho-hang'] = ('cho-hang',), ('choHang', 'boChoHang', 'veChoHang')
 SAU['don-chan-do'], HAM['don-chan-do'] = ('don-chan-do',), ('doChan',)  # hộp số đo đơn dễ hoàn, quản lý bấm mới mở
 SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh cũ lúc máy để yên
+SAU['phong-anh'], HAM['phong-anh'] = ('phong-anh',), ('phongAnh',)  # chụm, chạm đúp trên ảnh đang mở lớn
 SAU['diem-danh'], HAM['diem-danh'] = ('diem-danh',), ('diemDanh',)  # như Trung tâm: chỉ cần khi máy chủ trả lượt điểm danh
 SAU['ghim'], HAM['ghim'] = ('ghim',), ('ghimMenu',)  # hộp chọn menu ghim, bấm mới mở
 SAU['dia-chi'], HAM['dia-chi'] = ('dia-chi-du-lieu', 'dia-chi'), ('goiDiaChi',)  # danh mục phường, xã nặng, chạm vào ô địa chỉ giao mới tải
