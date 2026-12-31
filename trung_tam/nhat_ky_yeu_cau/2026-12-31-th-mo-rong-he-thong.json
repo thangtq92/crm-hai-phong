@@ -1,0 +1,37 @@
+[
+ {
+  "phien": "Cloud 31/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2026-12-31T08:52",
+  "ma": "viec/th-mo-rong-he-thong",
+  "id": "th-3112-mo-rong",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Xử lý tiếp phương án cấu trúc lại hệ thống core và các dự án để sau này xử lý cả triệu giao dịch đơn hàng mỗi ngày, hàng vạn khách hàng doanh nghiệp, cá nhân mua phần mềm sử dụng.",
+  "ket_qua": "Đã đo trên máy thử cloud bằng dữ liệu bịa và viết MO-RONG.md. Một dự án ghi khoảng 200 đơn mỗi giây, 1 triệu đơn mỗi ngày trung bình chỉ cần 12. Chỗ gãy trước là RAM: mỗi khách thuê tốn khoảng 87 MB dù trống. Có chặng làm ngay và ba phương án, khuyên A: khách ngủ khi vắng, chia nhiều máy, mỗi khách vẫn kho riêng. Chưa sửa lõi, chưa đổi dữ liệu, chờ chủ dự án chọn.",
+  "loai_vd": "gioi_han",
+  "van_de": "Cách chạy hiện nay chỉ chứa khoảng 80 đến 160 khách thuê mỗi máy 16 GB. Một khách lớn thì báo cáo và sao lưu chậm trước. Chưa đo trên máy chủ thật, chưa có giá máy.",
+  "giai_phap": "Nối vào kế hoạch 6 đợt đang có, không lập kế hoạch thứ hai. Chạm mốc số liệu mới sang chặng sau. Phần tốn tiền hoặc đổi dữ liệu hỏi chủ dự án trước.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T08:52"
+   },
+   {
+    "ten": "Đo sức chịu hiện tại",
+    "luc": "2026-12-31T09:07"
+   },
+   {
+    "ten": "Phương án theo chặng",
+    "luc": "2026-12-31T09:07"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ }
+]
