@@ -1,7 +1,7 @@
 """Trợ lý chuyên môn của dự án Dịch vụ: bảng dữ liệu, bộ skill, kho bối cảnh, mức trần. API ở api_dv_tc.py.
 
 Tệp khác trong phần này: dv_tc_goi (nhập gói), dv_tc_lenh (soạn lệnh, nơi duy nhất đọc bối cảnh để gửi ra AI), dv_tc_cong (các cổng), dv_tc_chay (chạy các luồng),
-dv_tc_luot (lượt làm, duyệt), dv_tc_may (CRM tự soi), dv_tc_phien (khóa cho phiên Claude Code). Nội dung skill, bối cảnh do quản lý nhập vào CSDL, không nằm trong mã.
+dv_tc_luot (lượt làm, duyệt), dv_tc_may (CRM tự soi), dv_tc_phien (khóa cho phiên Claude Code), dv_tc_mo (tự mở phiên khi có việc). Nội dung skill, bối cảnh do quản lý nhập vào CSDL, không nằm trong mã.
 Bối cảnh mat=1 là nội bộ: không gửi ra AI ở bất kỳ cổng nào, trừ khi quản lý bật cho_ai cho đúng tệp đó."""
 import json
 import re
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS dv_tc_ban(id INTEGER PRIMARY KEY, loai TEXT NOT NULL,
 CREATE TABLE IF NOT EXISTS dv_tc_luot(id INTEGER PRIMARY KEY, skill_id INTEGER NOT NULL, skill_ban INTEGER NOT NULL, de TEXT NOT NULL, dau_vao TEXT NOT NULL DEFAULT '{}', so_luong INTEGER NOT NULL DEFAULT 3, cong_lam TEXT NOT NULL, cong_kiem TEXT NOT NULL, hm_id INTEGER,
   tt TEXT NOT NULL DEFAULT 'cho_ai', vong INTEGER NOT NULL DEFAULT 1, diem INTEGER, loi_nang INTEGER NOT NULL DEFAULT 0, lech INTEGER NOT NULL DEFAULT 0, nguoi INTEGER, duyet_id INTEGER, bai_id INTEGER, tri_id INTEGER,
   created TEXT NOT NULL, updated TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', mau INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS dv_tc_vong(luot_id INTEGER NOT NULL, so INTEGER NOT NULL, gop_y TEXT NOT NULL DEFAULT '', may TEXT NOT NULL DEFAULT '', PRIMARY KEY(luot_id, so)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS dv_tc_vong(luot_id INTEGER NOT NULL, so INTEGER NOT NULL, gop_y TEXT NOT NULL DEFAULT '', may TEXT NOT NULL DEFAULT '', mo TEXT NOT NULL DEFAULT '', PRIMARY KEY(luot_id, so)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS dv_tc_buoc(id INTEGER PRIMARY KEY, luot_id INTEGER NOT NULL, vong INTEGER NOT NULL, k TEXT NOT NULL, cong TEXT NOT NULL, model TEXT NOT NULL DEFAULT '', tt TEXT NOT NULL DEFAULT 'cho', bat_dau TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '',
   loi TEXT NOT NULL DEFAULT '', md TEXT NOT NULL DEFAULT '', sua_gi TEXT NOT NULL DEFAULT '', kiem TEXT NOT NULL DEFAULT '', goi_id INTEGER);
 CREATE TABLE IF NOT EXISTS dv_tc_goi(id INTEGER PRIMARY KEY, buoc_id INTEGER NOT NULL, luot_id INTEGER NOT NULL, vong INTEGER NOT NULL, ngay TEXT NOT NULL, cong TEXT NOT NULL, model TEXT NOT NULL, tt TEXT NOT NULL DEFAULT 'dang', vao INTEGER NOT NULL DEFAULT 0, ra INTEGER NOT NULL DEFAULT 0,
