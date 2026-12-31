@@ -37,5 +37,44 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "luc": "2026-12-31T18:00",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Sao lại không tự động gọi bảng này và thực thi",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "id": "qt-3112-giao-th-tu-giao",
+  "tk": "th",
+  "ma": "viec/th-loi-chung",
+  "ket_qua": "GIAO VIỆC th, làm sau phiếu lỗi chung. Đường mở phiên từ CRM (yc_giao_doi.py) đã chạy thật: lượt 14:00 ngày 31/12 đọc được YC-153 và làm xong. Còn ba chỗ đứt:\n1) Việc đã Chép lệnh mà không ai dán thì nằm mãi: tt=gui, phien rỗng nên giao() từ chối. Cho bấm Giao cho đội thẳng từ ngăn Đã chép lệnh, vẫn chặn giao trùng khi đã có phiên.\n2) Công tắc Duyệt xong tự giao đội, mặc định tắt, chỉ Chủ hệ thống bật. Có trần số phiên mỗi ngày và số phiên cùng lúc, gộp việc cùng chỗ sửa vào một phiên, việc chưa rõ chỗ sửa thì không tự giao. Hết lượt dùng hay khóa hỏng thì dừng, báo chuông một lần.\n3) Phiên làm xong đẩy lên nhánh claude/... nên GitHub không tự kiểm và màn không thấy. Cho phiên đẩy lên viec/<mã>-yc-<số>, màn tự cập nhật xong, chờ gộp. Việc xong báo chuông cho Chủ.",
+  "van_de": "Lượt chạy tính vào gói Claude của tài khoản giữ lịch, hiện là qt. Chủ dự án muốn qt hạn chế chạy việc, nên lịch nào nhận việc đang chờ chủ dự án chọn.",
+  "giai_phap": "KIỂM: bấm hai lần, hai người cùng bấm, mạng đứt giữa chừng đều không mở hai phiên cho một việc; người không phải Chủ không bật được; bài kiểm không gọi Claude thật. Bản này mở chỗ tự tiêu lượt dùng nên ghi Cần hỏi: có. LÊN: theo mục 7 CLAUDE.md.",
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao th",
+    "luc": "2026-12-31T17:45"
+   },
+   {
+    "ten": "th nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "Viết, kiểm xong",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
  }
 ]
