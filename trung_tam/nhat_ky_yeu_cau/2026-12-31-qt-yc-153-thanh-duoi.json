@@ -1,0 +1,37 @@
+[
+ {
+  "id": "qt-3112-yc-153-thanh-duoi",
+  "luc": "2026-12-31T14:00",
+  "phien": "Cloud 31/12, đội làm việc, YC-153",
+  "tk": "qt",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Tối ưu UX, UI menu chức năng bản di động. Phần menu dưới chân màn hình cần động cho từng chức năng, ưu tiên hiển thị tính năng hay dùng. Thay hẳn khối menu chung hiện tại đi.",
+  "ket_qua": "Đang làm: thanh dưới đổi theo nhóm chức năng đang mở, xếp theo màn hay dùng.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "claude/affectionate-curie-kxlzjk",
+  "duyet": [
+   "YC-153"
+  ]
+ }
+]
