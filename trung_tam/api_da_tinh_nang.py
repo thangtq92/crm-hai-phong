@@ -73,8 +73,8 @@ def xem(x):
             continue
         try:
             ra += _ke(d, ds)
-        except (Loi, TypeError, ValueError, KeyError, AttributeError):  # một dự án khai sai không được làm mất nút của dự án khác
-            logging.exception('Tính năng của %s khai chưa đúng', d['ma'])
+        except (Loi, TypeError, ValueError, KeyError, AttributeError) as e:  # một dự án khai sai không được làm mất nút của dự án khác
+            logging.warning('Tính năng của %s khai chưa đúng: %s', d['ma'], type(e).__name__)
     return {'ds': ra, 'san': _san() if _duoc(x) else []}
 
 

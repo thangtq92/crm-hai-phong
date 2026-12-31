@@ -491,6 +491,9 @@
   "loi/crm/rules.py": "3d222ed14469"
  },
  "marketing-ban-giao-kinh-doanh": {
+  "trung_tam/api_da_tinh_nang.py": "c3501c05bf59",
+  "trung_tam/web/js/du-an-ds.js": "c727afde8743",
+  "du_an/vinalift/tinh_nang.json": "c3d6402fc5ca",
   "du_an/vinalift/kd_giao.py": "a79729ef533b",
   "du_an/vinalift/kd_co_hoi.py": "ec83bc1d6389",
   "du_an/vinalift/kd_doc.py": "4a053615c001",
@@ -769,7 +772,7 @@
  "tai-khoan-du-an": {
   "trung_tam/web/js/nhan-su.js": "032d17e3611a",
   "trung_tam/web/js/du-an.js": "394b54165855",
-  "trung_tam/web/js/du-an-ds.js": "527544e578b3",
+  "trung_tam/web/js/du-an-ds.js": "c727afde8743",
   "trung_tam/web/js/khoi-dong.js": "8b456de67f0e",
   "trung_tam/web/js/ns-luong.js": "40ff44548f48",
   "trung_tam/web/js/dang-nhap.js": "4b35784b37f9",
