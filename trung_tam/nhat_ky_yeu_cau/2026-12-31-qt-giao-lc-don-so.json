@@ -1,0 +1,41 @@
+[
+ {
+  "luc": "2026-12-31T17:45",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Sao trên phần mềm còn nhiều việc chưa làm thế (kèm ảnh màn Việc chờ làm)",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "id": "qt-3112-giao-lc-don-so",
+  "tk": "lc",
+  "ma": "viec/lc-don-so-yeu-cau",
+  "ket_qua": "GIAO VIỆC lc: dọn Sổ yêu cầu để màn Việc chờ làm chỉ còn việc thật. Trên main lúc giao: 20 dòng Đang làm, 13 Đang vướng, 20 Chờ bạn, 99 Chờ lên bản.\n1) Soát từng dòng với git và lịch sử các bản. Đã có trong bản đã lên thì đóng, ghi ở bản nào. Đã có dòng khác làm thay thì đóng và ghi mã dòng đó.\n2) Câu chat cũ về tạo khóa, nạp tiền ngày 27/12 bị hiểu thành yêu cầu: gom thành một danh sách ngắn để chủ dự án quyết bỏ hay làm.\n3) Dòng chờ chủ dự án thì ghi đúng một câu: chủ dự án phải làm gì.\n4) Sửa để không tái diễn: bản lên Golive thì dòng có mã nhánh, mã YC trong bản đó tự đóng; dòng Đang làm quá 24 giờ không có commit thì hiện là Bỏ dở, không đếm chung với việc đang làm.",
+  "van_de": "Màn đang báo 34 việc đội đang làm nhưng không việc nào có tin mới, làm chủ dự án khó biết việc nào còn thật.",
+  "giai_phap": "KIỂM: không có bằng chứng đã lên thì không đóng, liệt kê ra để hỏi. Không xóa dòng nào, chỉ đổi trạng thái và ghi lý do. LÊN: tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md. Nhận việc thì đẩy một commit lên nhánh ngay.",
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao lc",
+    "luc": "2026-12-31T17:45"
+   },
+   {
+    "ten": "lc nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "Viết, kiểm xong",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]
