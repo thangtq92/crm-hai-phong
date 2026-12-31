@@ -1,0 +1,68 @@
+"""Màn Marketing và Media: hai đội đủ vai, số lấy từ dự án thật, không lộ tên khách, tên bài; chỉ Chủ hệ thống xem được; khách tính đúng ngành.
+Chạy: python -X utf8 -B trung_tam/kiem/phong_marketing_kiem.py"""
+import datetime as dt
+import json
+import os
+import re
+import sqlite3
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ns_chung import GOC, May  # noqa: E402
+
+sys.path.insert(0, GOC)
+from trung_tam import doi_marketing, doi_media  # noqa: E402
+
+D = '/tt/api/phong-marketing'
+
+with May(8761) as m:
+    kt = m.kt
+    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 11), ('Media', doi_media, 'media-', 13)):
+        v = doi.VAI
+        kt(f'đội {ten} đủ vai, mã không trùng', len(v) == so and len({x['ma'] for x in v}) == so and all(x['ma'].startswith(tien) for x in v))
+        kt(f'đội {ten}: mã vai hợp lệ, vai nào cũng có gương mặt', all(re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,59}', x['ma']) and os.path.exists(os.path.join(GOC, 'trung_tam', 'web', 'img', f"dt-{x['ma']}.svg")) for x in v))
+        kt(f'đội {ten}: bước nào cũng có người, vai nào cũng có điều không làm', {n for x in v for n in x['buoc']} == {b[0] for b in doi.BUOC} and all(x['khong'] for x in v))
+        kt(f'đội {ten}: cổng đứng sau bước có thật', len(doi.CONG) == 2 and {c[2] for c in doi.CONG} <= {b[0] for b in doi.BUOC})
+    chu, tn = m.nguoi('chu'), m.nguoi('tn')
+    r = chu.get(D)
+    kt('chưa có dự án Dịch vụ: vẫn mở được, không bịa số', r[0] == 200 and r[1]['da'] is None and not r[1]['co_so'] and r[1]['thieu'] is None and all(c['cho'] is None for c in r[1]['cong']), r)
+    i_tn = tn.get('/tt/api/toi')[1]['user']['id']
+    r = chu.post('/tt/api/du-an/tao', {'loai': 'dich_vu', 'ma': 'tiep-thi', 'ten': 'Tiếp thị', 'khach': 'Khách A', 'doi_lam': '', 'nhom': ['Video'], 'quan_ly': i_tn, 'kem_toi': True,
+                                       'giai_doan': [{'ten': 'Nền tảng', 'bd': '2026-12-01', 'kt': '2027-03-01'}], 'hang_muc': [{'ten': 'Việc mẫu', 'gd': 0}], 'cau_cam': [], 'nguoi': []})
+    kt('tạo dự án Dịch vụ', r[0] == 200, r)
+    goi = {'loai': 'goi-tro-ly', 'ban': 1, 'ctx': [], 'skill': [{'ma': x, 'ten': x, 'tang': 'lam', 'huong_dan': 'Viết ngắn'} for x in ('mkt-bien-tap', 'media-bien-kich', 'mkta', 'viec-khac')]}
+    r = tn.post('/tiep-thi/api/dv/tc/goi/nhap', {'goi': goi})
+    kt('nạp gói vai vào dự án', r[0] == 200, r)
+    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 10), ('media', 'media-bien-kich', 12)):
+        r = chu.get(f'{D}?doi={doi}')
+        kt(f'{doi}: tự chọn dự án, thấy đúng vai đã nạp', r[0] == 200 and r[1]['da']['ma'] == 'tiep-thi' and r[1]['co_so'] and r[1]['thieu'] == thieu and [v['ma'] for v in r[1]['vai'] if v['nay']] == [ma], r)
+    kt('thiếu vai thì báo ở chỗ kẹt', any('thiếu 12 vai' in n['chu'] for n in r[1]['nghen']), r[1]['nghen'])
+    b = tn.post('/tiep-thi/api/media/bai', {'ten': 'VIDEOBIMAT', 'san_pham': 'CRM', 'muc_tieu': 'khach_dn'})
+    r = chu.get(f'{D}?doi=media')
+    kt('đề bài video vào đúng bước', b[0] == 200 and r[1]['buoc'][2]['chinh'][0] == 1, (b, r[1]['buoc']))
+    i = tn.post('/tiep-thi/api/dv/tc/luot', {'skill': 'media-bien-kich', 'de': 'VIECBIMAT', 'dau_vao': {}, 'so_luong': 2, 'cong_lam': 'chep', 'cong_kiem': 'chep'})
+    r = chu.get(f'{D}?doi=media')
+    kt('lượt của trợ lý hiện ở bước đầu của vai đó', i[0] == 200 and r[1]['buoc'][2]['dang'] == 1 and chu.get(D)[1]['buoc'][2]['dang'] == 0, (i, r[1]['buoc']))
+    kt('không trả tên việc, tên video', 'BIMAT' not in json.dumps(r[1], ensure_ascii=False))
+    tep = next(p for p in (os.path.join(g, f) for g, _, fs in os.walk(os.path.join(m.tam, 'trung-tam')) for f in fs if f.endswith('.db')) if sqlite3.connect(p).execute("SELECT 1 FROM sqlite_master WHERE name='kw_khach'").fetchone())
+    db = sqlite3.connect(tep, timeout=10)
+    db.row_factory = sqlite3.Row
+    cot = {t: {r['name']: r for r in db.execute(f'PRAGMA table_info({t})')} for t in ('kw_form', 'kw_khach')}
+
+    def chen(t, **g):
+        d = {k: (0 if 'INT' in r['type'] else 'x') for k, r in cot[t].items() if r['notnull'] and r['dflt_value'] is None and not r['pk']} | g
+        return db.execute(f"INSERT INTO {t}({','.join(d)}) VALUES({','.join('?' * len(d))})", tuple(d.values())).lastrowid
+    f = chen('kw_form', ten='Trang', **({'ma': 'm1'} if 'ma' in cot['kw_form'] else {}))
+    for n, (tt, cd, ngay) in enumerate((('moi', 'nganh-my_pham', 5), ('chot', 'nganh-my_pham-tet', 0), ('moi', 'nganh-my_phamx', 0), ('rac', 'nganh-my_pham', 0), ('moi', 'khac', 90))):
+        luc = (dt.datetime.now() - dt.timedelta(days=ngay)).strftime('%Y-%m-%dT%H:%M:%S')
+        chen('kw_khach', form_id=f, ten=f'KHACHBIMAT{n}', sdt=f'09{n:08}', tt=tt, utm_campaign=cd, luc=luc, cuoi=luc)
+    db.commit()
+    r = chu.get(D)[1]
+    ng = {x['k']: (x['khach'], x['chot']) for x in r['nganh']}
+    kt('khách tính đúng ngành, bỏ rác, bỏ mã gần giống', ng['my_pham'] == (2, 1) and sum(a for a, _ in ng.values()) == 2, ng)
+    kt('đếm khách theo tình trạng, nhắc khách để quá một ngày', r['khach']['tong'] == 3 and r['khach']['tre'] == 1 and any('1 khách' in n['chu'] for n in r['nghen']), r['khach'])
+    kt('không trả tên khách', 'KHACHBIMAT' not in json.dumps(r))
+    kt('đội lạ, dự án lạ thì từ chối', chu.get(D + '?doi=la')[0] == 400 and chu.get(D + '?da=khong-co')[0] == 404)
+    kt('chỉ Chủ hệ thống xem được', [n.get(D)[0] for n in (tn, m.nguoi('hr'), m.nguoi('gd'))] == [403] * 3)
+    from trung_tam import goi_thue
+    kt('công ty thuê không có màn này', 'phong-marketing' in goi_thue.CAM_MAN and D in goi_thue.CAM_API)
