@@ -101,8 +101,8 @@ def chi_chu(t, co):
         ok('quản lý không phải Chủ: mọi đường đổi, bỏ khóa đều bị chặn, khóa còn nguyên', all(r[0] == 403 for r in kq) and dang() == giu, [{k: v for k, v in dang().items() if giu.get(k) != v}, *giu.keys() - dang().keys()] + [(p, r[0]) for (p, _), r in zip([x for x in lenh for _ in range(4)], kq) if r[0] != 403])
         ok('màn biết ai là Chủ', [goi_('GET', '/api/me', **k)[1]['user']['chu'] for k in ({}, {'chu': 1}, {'chu': True})] == [False, False, True])
         if 'pancake' in co:
-            r = [goi_('POST', '/api/nguon/pancake/tat', {})] + [goi_('POST', c + 'ai', {'tran_usd': 3})] * ('claude' in co)
-            ok('quản lý vẫn tắt được kết nối, sửa được mức tiền AI', all(k[0] == 200 for k in r) and dang() == giu, r)
+            r = [goi_('POST', '/api/nguon/pancake/tat', {}, **k)[0] for k in ({}, {'chu': True})]  # từ 31/12/2026 bật tắt là quyền Chủ giữ, xem quyen_chu.py
+            ok('quản lý không tắt được kết nối, Chủ tắt được, khóa còn nguyên', r == [403, 200] and dang() == giu, r)
             ok('Chủ bỏ được khóa', goi_('POST', '/api/nguon/pancake/xoa_khoa', {}, chu=True)[0] == 200 and 'pancake' not in dang())
         if 'gpt' in co:
             r = goi_('POST', '/api/dv/tc/cong', {'ma': 'gpt', 'khoa': ''}, chu=True)

@@ -437,7 +437,7 @@ def chay(la, db, goc):
     with open(os.path.join(goc, 'dl', 'hai', 'nguoi.json'), encoding='utf-8') as f:
         ng = {n['id']: n for n in json.load(f)}
     kt('Hồ sơ trong dự án cũng khóa, khách sang người nhận', ng[2]['active'] == 0 and ng[1]['so_khach'] == 7)
-    kt('Mở khóa trả lại quyền', nsu.post('/tt/api/nhan-su/mo', {'id': i_scu})[1] == {'loi': []} and scu.vao('salecu', 'mat-khau-cu-2') == 200 and scu.get('/hai/api/soi')[0] == 200)
+    kt('Mở khóa trả lại quyền', nsu.post('/tt/api/nhan-su/mo', {'id': i_scu})[1] == {'loi': [], 'bao': []} and scu.vao('salecu', 'mat-khau-cu-2') == 200 and scu.get('/hai/api/soi')[0] == 200)
     kt('Không tự khóa mình, không bỏ Chủ cuối cùng', chu.post('/tt/api/nhan-su/khoa', {'id': i_chu})[0] == 400 and chu.post(
         '/tt/api/nhan-su/luu', {'id': i_chu, 'ten': 'Chủ', 'ten_dang_nhap': 'chu', 'vai_he_thong': 'thanh_vien'})[0] == 400)
     kt('Rút khỏi dự án', nsu.post('/tt/api/nhan-su/rut', {'id': i_scu, 'ma': 'hai'})[0] == 200 and scu.get('/hai/api/soi')[0] == 403)

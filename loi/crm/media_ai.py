@@ -5,7 +5,7 @@ import json
 import logging
 import threading
 
-from . import core, media_kb, media_lenh, media_mau
+from . import core, media_kb, media_lenh, media_mau, quyen
 from . import media as M
 from .core import Loi, bay_gio, chen, doc_int, hom_nay, nhat_ky, one, sua
 from .nguon import ai_chat
@@ -24,6 +24,7 @@ def cai(db):
 
 
 def luu_cai(x, b):
+    quyen.can_tien(x)
     d = dict(model=M.khoa_trong(b.get('model'), ai_chat.MODEL, 'Loại AI', rong=False), tran_lan=doc_int(b.get('tran_lan'), 'Số lượt mỗi ngày', 0, 500), tran_usd=doc_int(b.get('tran_usd'), 'Trần USD mỗi ngày', 0, 100))
     x.db.execute("INSERT OR REPLACE INTO settings(key,value) VALUES('media_ai',?)", (json.dumps(d),))
     nhat_ky(x.db, x.user['id'], 'Sửa mức dùng AI phòng Media', f"{d['tran_lan']} lượt, {d['tran_usd']} USD mỗi ngày")

@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import quote, urlsplit
 
-from . import core, dv_mkt as M, dv_tc as T
+from . import core, dv_mkt as M, dv_tc as T, quyen
 from .core import Loi, chuoi, nhat_ky
 from .nguon import ai_chat, can_chu, lay_khoa, luu_khoa, nhip_api, pancake as pc
 from .nguon.ai_chat import LoiAI
@@ -201,6 +201,8 @@ def luu(x, b):
     if c == 'claude':
         m = M.doc_chon(m or MAC_CLAUDE, ai_chat.MODEL, 'Model')
     gia = {k: M.so_thuc(b[k], 'Giá', 10_000) for k in ('gia_vao', 'gia_ra') if k in b and c != 'claude'}
+    if any(v != h.get(k) for k, v in gia.items()):  # giá 0 là trần tiền hết tác dụng
+        quyen.can_tien(x)
     if dung and (moi or b.get('lam_moi')):
         with core.ngoai_khoa():
             try:

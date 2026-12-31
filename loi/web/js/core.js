@@ -301,6 +301,7 @@ const App = {
   /* Có ít nhất một trong các quyền (danh sách ở crm/quyen.py). Chỉ để ẩn hiện; máy chủ vẫn tự kiểm. */
   co: (...k) => k.some(x => App.me?.quyen.includes(x)),
   laChu: () => App.me?.chu === true, chiChu: 'Chỉ Chủ hệ thống đổi được khóa, ở màn Kết nối và khóa.', /* câu thay cho ô dán khóa */
+  chiTien: 'Chỉ Chủ hệ thống, hoặc người được Chủ mở quyền, bật tắt và đặt trần tiền.',
   /* Dự án lên đơn ở nơi khác (vd POS Cake) thì CRM không lên đơn, và đơn lấy từ đó về chỉ xem.
      Bật chiều đẩy (dayBat) thì lên đơn ở CRM, đơn tự sang nơi đó; donPos = đơn đi hai chiều: CRM sửa, đi đơn, hủy; nơi đó quyết các bước giao */
   dv: () => App.meta?.du_an.loai === 'dich_vu', /* dự án Dịch vụ: không có khách, đơn, sản phẩm */

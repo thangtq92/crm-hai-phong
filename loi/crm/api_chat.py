@@ -536,6 +536,8 @@ def lay_page(x):
 def doi_page(x):
     if x.body.get('bo') is True:
         can_chu(x)
+    else:
+        quyen.can_tien(x)
     p = one(x.db.execute('SELECT * FROM chat_page WHERE id=?', (chuoi(x.body.get('id'), 60),)))
     if not p:
         raise Loi('Không tìm thấy Page này', 404)
@@ -551,6 +553,7 @@ def doi_page(x):
 
 @route('POST', '/api/chat/cai/bat', quyen=CAI)
 def bat(x):
+    quyen.can_tien(x)
     b, c = x.body.get('bat') is True, cau_hinh(x.db, ch.MA)
     if b and not x.db.execute('SELECT 1 FROM chat_page WHERE bat=1').fetchone():
         raise Loi('Nối ít nhất một Page trước khi bật')
@@ -564,6 +567,7 @@ def bat(x):
 
 @route('POST', '/api/chat/cai/gui', quyen=CAI)
 def cho_gui(x):
+    quyen.can_tien(x)
     b = x.body.get('bat') is True
     ghi_cau_hinh(x.db, ch.MA, {**cau_hinh(x.db, ch.MA), 'gui': b})
     nhat_ky(x.db, x.user['id'], 'Tin nhắn khách', 'Cho trả lời khách từ CRM' if b else 'Tắt trả lời khách từ CRM')
@@ -604,7 +608,9 @@ def cai_ai(x):
         raise Loi('Mức tiền trần chưa đúng')
     if not 0 < usd <= 200:
         raise Loi('Mức tiền trần từ trên 0 đến 200 USD mỗi ngày')
-    bat_ = b.get('bat') is True if 'bat' in b else c['bat']
+    bat_, lan = b.get('bat') is True if 'bat' in b else c['bat'], doc_int(b.get('tran_lan') or c['tran_lan'], 'Số lượt đọc mỗi ngày', 1, 5000)
+    if (model, usd, lan) != (c['model'], float(c['tran_usd']), c['tran_lan']) or bat_ and not c['bat']:  # tắt AI, sửa cách tư vấn thì không cần: dừng tiêu tiền lúc nào cũng được
+        quyen.can_tien(x)
     if 'cach' in b:
         cach = str(b['cach'] or '').replace('\r', '').strip()
         if len(cach) > 6000:
@@ -626,7 +632,7 @@ def cai_ai(x):
     if bat_ and not c['bat']:
         ghi_cau_hinh(x.db, ch.MA, {**cau_hinh(x.db, ch.MA), 'ai_luc': _lui(hours=2)})  # chỉ đọc hội thoại từ lúc bật, lùi vài giờ
         c['dung'] = ''
-    ai.luu_cai(x.db, **{**c, 'tu_dung': '', 'bat': bat_, 'model': model, 'tran_usd': usd, 'tran_lan': doc_int(b.get('tran_lan') or c['tran_lan'], 'Số lượt đọc mỗi ngày', 1, 5000)})
+    ai.luu_cai(x.db, **{**c, 'tu_dung': '', 'bat': bat_, 'model': model, 'tran_usd': usd, 'tran_lan': lan})
     nhat_ky(x.db, x.user['id'], 'Tin nhắn khách', f"{'Bật' if bat_ else 'Tắt'} AI đọc tin, {ai.MODEL[model][0]}, trần {usd:g} USD mỗi ngày")
     x.db.commit()
     ai.danh_thuc()

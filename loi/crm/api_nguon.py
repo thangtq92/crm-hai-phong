@@ -5,7 +5,7 @@ import threading
 import time
 from collections import Counter
 
-from . import api_cho_hang, api_day, api_di_don, api_lai, api_nhap_hang, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_hang_tinh, bc_khach_vang, bc_tuy_chinh, core, don_pos, du_an, khoa_ket_noi  # noqa: F401  nạp để đăng ký đường API
+from . import api_cho_hang, api_day, api_di_don, api_lai, api_nhap_hang, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_hang_tinh, bc_khach_vang, bc_tuy_chinh, core, don_pos, du_an, khoa_ket_noi, quyen  # noqa: F401  nạp để đăng ký đường API
 from .core import Loi, chuan_sdt, chuoi, doc_int, ngoai_khoa, nhat_ky, one, route, rows
 from .nguon import can_chu, cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho
 
@@ -136,6 +136,7 @@ def xoa_khoa(x):
 
 @route('POST', GOC + '/tat', quyen=QUYEN)
 def tat(x):
+    quyen.can_tien(x)
     return _tat(x, 'Tắt kết nối')
 
 
@@ -184,6 +185,7 @@ def xem_truoc(x):
 
 @route('POST', GOC + '/bat', quyen=QUYEN)
 def bat(x):
+    quyen.can_tien(x)
     shop, ngay, chia = chuoi(x.body.get('shop'), 30), _ngay(x), x.body.get('chia') or 'page'
     if chia not in pc.CHIA:
         raise Loi('Chọn cách tách cửa hàng')

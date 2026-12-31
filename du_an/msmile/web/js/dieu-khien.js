@@ -149,7 +149,7 @@ const DK = (() => {
   };
   const caiDat = xong => App.modal({
     huongDan: 'dao-ads', tieuDe: 'Bật, tắt camp ngay trên CRM', nut: 'Lưu',
-    than: html`<label class="cong-tac dk-cong"><span><b>Cho CRM điều khiển Facebook</b><small class="mo dk-phu">Khóa Facebook cần có thêm quyền ads_management</small></span><input type="checkbox" role="switch" name="bat" ${S.bat ? 'checked' : ''}></label>
+    than: html`<label class="cong-tac dk-cong"><span><b>Cho CRM điều khiển Facebook</b><small class="mo dk-phu">Khóa Facebook cần có thêm quyền ads_management</small></span><input type="checkbox" role="switch" name="bat" ${S.bat ? 'checked' : ''} ${S.mo_tien || S.bat ? '' : 'disabled'}></label>${S.mo_tien ? '' : html`<p class="nhac">${icon('khoa')}<span>${App.chiTien} Bạn vẫn khóa lại được phần đang mở.</span></p>`}
       <h3>Tài khoản được điều khiển</h3><div class="dk-bai">${S.tk.length ? S.tk.map(t => html`<label class="kiem"><input type="checkbox" data-tk value="${t.id}" ${t.chon || !S.tk.some(x => x.chon) ? 'checked' : ''}><span>${t.ten}</span></label>`) : html`<p class="mo">Chưa nối tài khoản nào. Nối ở màn Ads từ POS, Facebook trước.</p>`}</div>
       <div class="luoi">${o('Ngân sách cao nhất cho một camp', oTien('tran', S.tran), { goi: 'Chặn gõ nhầm số 0. Cao hơn mức này thì CRM không gửi' })}${o('Ai được bấm', chon('ai', [['quan_ly', 'Chỉ quản lý'], ['camp', 'Mọi người có quyền lên camp']], S.ai))}</div>
       <h3>Quyền Page</h3><p class="mo">Nhân bản, lên camp mới cần khóa được giao cả Page, không chỉ tài khoản quảng cáo.</p><button type="button" class="nut be" data-kiem-trang>Kiểm tra quyền Page</button><div data-kq-trang></div>`,

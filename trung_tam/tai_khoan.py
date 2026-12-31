@@ -447,6 +447,12 @@ def chan_quan_ly(x, t, viec):
                 chan_vai_nhay(x, n, n['ds'][v['nguoi_id']]['role'], t['ten'], viec, f" ở dự án {v['ten']}")
 
 
+def ho_so_chu(ma):
+    """Mã hồ sơ trong dự án của mọi Chủ hệ thống."""
+    return [r[0] for r in nen.db().execute("""SELECT v.nguoi_id FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id JOIN tai_khoan t ON t.id=v.tai_khoan_id
+        WHERE d.ma=? AND t.vai_he_thong='chu' AND v.nguoi_id IS NOT NULL""", (ma,))]
+
+
 def con_chu(d, tru):
     if not d.execute("SELECT 1 FROM tai_khoan WHERE vai_he_thong='chu' AND hoat_dong=1 AND id<>?", (tru,)).fetchone():
         raise Loi('Phải còn ít nhất một Chủ hệ thống đang hoạt động')
@@ -580,8 +586,8 @@ def _dat(v, doi, ds=None):
         cu = ds.get(v['nguoi_id'])
         if not cu:
             raise Loi('Hồ sơ người này không còn trong dự án')
-        du_an.goi(v['ma'], 'POST', '/noi-bo/nguoi', {'id': cu['id'], 'name': cu['name'], 'role': cu['role'], 'active': cu['active'], **doi})
-        return []
+        kq = du_an.goi(v['ma'], 'POST', '/noi-bo/nguoi', {'id': cu['id'], 'name': cu['name'], 'role': cu['role'], 'active': cu['active'], **doi})
+        return [Bao(f"{v['ten']}: hồ sơ do dự án khóa nên vẫn khóa. Mở ở Cài đặt, Nhân viên của dự án đó")] if (kq or {}).get('giu_khoa') else []
     except Loi as e:
         if doi.get('active') == 0 and e.code >= 500:  # dự án tắt: khóa bù khi nó mở lại
             nen.db().execute('UPDATE thanh_vien SET cho_khoa=1 WHERE du_an_id=? AND nguoi_id=?', (v['du_an_id'], v['nguoi_id']))
@@ -670,8 +676,8 @@ def mo(x):
     loi = []
     for v in cho_trong(t['id']):
         if v['mo'] == 1:
-            loi += _dat(v, {'active': 1})
-    return {'loi': loi}
+            loi += _dat(v, {'active': 1, 'mo_lai': True})
+    return {'loi': [l for l in loi if not isinstance(l, Bao)], 'bao': [l for l in loi if isinstance(l, Bao)]}
 
 
 def _vai_hop_le(x, n, vai):

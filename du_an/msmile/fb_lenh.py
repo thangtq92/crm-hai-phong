@@ -14,7 +14,7 @@ import threading
 import time
 import unicodedata
 
-from crm import core
+from crm import core, quyen
 from crm.core import Loi, bay_gio, chuoi, cong_ngay, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route
 from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, pancake as pc
 
@@ -184,7 +184,7 @@ def trang_thai(x):
     db, ch, tk = x.db, _ch(x.db), cau_hinh(x.db, 'ads_that').get('tk', [])
     ds = [_dong_lenh(r) for r in db.execute('SELECT l.*, u.name nguoi FROM fb_lenh l LEFT JOIN users u ON u.id=l.user_id ORDER BY l.id DESC LIMIT 60')]
     ten, khoa = ads_that.ten_tk(tk), bool(lay_khoa(fb.NGUON))
-    return dict(bat=bool(ch['bat'] and khoa), duoc=_duoc_bam(x, ch), mo=x.co(QUYEN_MO), co_khoa=khoa, ai=ch['ai'], tran=ch['tran'], it_nhat=IT_NHAT,
+    return dict(bat=bool(ch['bat'] and khoa), duoc=_duoc_bam(x, ch), mo=x.co(QUYEN_MO), mo_tien=x.co('cd_tien'), co_khoa=khoa, ai=ch['ai'], tran=ch['tran'], it_nhat=IT_NHAT,
                 tk=[dict(id=t['id'], ten=ten[t['id']], chon=t['id'] in ch['tk']) for t in tk], ds=ds, dang=sum(r['tt'] in ('cho', 'dang') for r in ds))
 
 
@@ -196,6 +196,7 @@ def cai_dat(x):
         ghi_cau_hinh(x.db, 'fb_lenh', {**cu, 'bat': False})
         nhat_ky(x.db, x.user['id'], 'Điều khiển Facebook', 'Khóa')
         return dict(ok=True)
+    quyen.can_tien(x)  # khóa lại thì không cần: dừng tiêu tiền lúc nào cũng được
     khoa, co = lay_khoa(fb.NGUON), {t['id'] for t in cau_hinh(x.db, 'ads_that').get('tk', [])}
     if not khoa:
         raise Loi('Chưa có khóa Facebook. Nối ở màn Ads từ POS, Facebook trước')

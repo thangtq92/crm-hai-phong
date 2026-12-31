@@ -492,7 +492,7 @@ class H(BaseHTTPRequestHandler):
             v = self.headers.get(k)
             if v and v.isprintable():
                 td.append((k, v.encode('latin-1', 'ignore').decode('latin-1')))
-        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu', mk=mk)))
+        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu', mk=mk, cs=tai_khoan.ho_so_chu(ma) if sau.startswith('/api/nhan_vien') else None)))
         nen.nha()  # dự án có thể tính lâu: không giữ kết nối dữ liệu của Trung tâm trong lúc chờ
         with m.dem:
             m.dang += 1

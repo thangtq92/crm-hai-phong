@@ -36,7 +36,8 @@ NHOM = [
         ('media_ghi', 'Thêm mẫu, đề bài, kịch bản video', 'Sửa video mình tạo hoặc được giao'), ('media_duyet', 'Duyệt kịch bản, duyệt chi video', 'Sửa được mọi video')]),
     ('Cài đặt', [
         ('cd_gia', 'Giá và chính sách', ''), ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'),
-        ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''), ('cd_nhat_ky', 'Nhật ký', '')]),
+        ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''), ('cd_tien', 'Bật kết nối, đặt trần tiền', 'Bật Facebook thật, trần quảng cáo, trần AI, bật tắt chat và POS. Ban đầu chỉ Chủ hệ thống có'),
+        ('cd_nhat_ky', 'Nhật ký', '')]),
 ]
 CO_CHAT = 'chat' in D['ket_noi']  # dự án có nối hội thoại Pancake
 if CO_CHAT:
@@ -50,6 +51,9 @@ if DV:
 NHOM += [(n, [tuple(q) for q in ds]) for n, ds in D['quyen']]
 TAT_CA = [k for _, ds in NHOM for k, _, _ in ds]
 TEN = {k: t for _, ds in NHOM for k, t, _ in ds}
+CHU_GIU = 'cd_tien'  # Chủ hệ thống luôn có, vai khác (kể cả Quản lý) chỉ có khi Chủ bật cho. Chủ dự án quyết ngày 31/12/2026
+QUAN_LY = [k for k in TAT_CA if k != CHU_GIU]
+NHAY = frozenset({'xem_het', 'khach_xuat', CHU_GIU})  # chỉ Chủ hệ thống cấp được, cùng vai Quản lý
 BAO_CAO = [k for k in TAT_CA if k.startswith('bc_')]
 # Quyền chỉ mở một phần của màn Báo cáo. Dự án tắt màn đó thì không bày ra ở Phân quyền; các quyền bc_ còn lại vẫn mở số trên Dashboard, Đối chiếu POS
 KHONG_BAY = {'bc_san_pham', 'bc_nhan_su', 'bc_hoi_thoai'} if 'bao-cao' in D['tat_man'] else set()
@@ -60,7 +64,8 @@ MAN_KHACH = ['khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'viec']
 # Quyền cần có quyền khác đi kèm; thiếu thì coi như không có
 CAN = {'media_ghi': ['phong-media', 'ghi'], 'media_duyet': ['phong-media', 'ghi'], 'mkt_duyet': ['mkt-noi-dung', 'ghi'], 'mkt_tien': ['mkt-quang-cao'], 'cham-lai': ['xem_het'], 'ban-do': ['xem_het'], 'khach_xuat': ['xem_het'], 'khach_giao': ['xem_het', 'ghi'],
        **{k: ['ghi'] for k in ('khach_nhap', 'khach_xoa', 'khach_mo_lai', 'don_tao', 'don_giam', 'don_lui', 'su_co_xong', 'diem_cham',
-                               'cd_gia', 'cd_nhan_vien', 'cd_du_lieu')}}
+                               'cd_gia', 'cd_nhan_vien', 'cd_du_lieu')},
+       'cd_tien': ['cd_du_lieu', 'ghi']}
 
 _MAN = [*(['tin-nhan'] if CO_CHAT else []), 'viec', 'khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'cham-diem']
 SALE = [*_MAN, 'dashboard', 'bc_tong_quan', 'bc_doanh_so', 'bc_hoi_thoai', 'ghi', 'nhan_khach', 'khach_nhap', 'don_tao']
@@ -70,7 +75,7 @@ MAN_DU = [*(q[0] for q in NHOM[0][1]), *BAO_CAO, *MKT]
 _MKT_GD = [*MKT, *(k for k in ('mkt_tien',) if k in TEN)]
 # id: (tên, mô tả, quyền). 'quanly' luôn đủ quyền và không sửa được
 CO_SAN = {
-    'quanly': ('Quản lý', 'Toàn quyền, gồm phân quyền', TAT_CA),
+    'quanly': ('Quản lý', 'Toàn quyền, gồm phân quyền', QUAN_LY),
     'giam_doc': ('Giám đốc', 'Xem mọi số liệu, không sửa', ['dashboard', 'cham-lai', 'ban-do', *BAO_CAO, 'khach', 'don', 'cham-diem', 'xem_het', *_MKT_GD]),
     'truong_nhom': ('Trưởng nhóm', 'Chia khách, duyệt giảm giá, chấm điểm', [*_MAN, 'dashboard', 'cham-lai', 'ban-do', *BAO_CAO, 'xem_het', 'ghi', 'nhan_khach', 'khach_nhap',
                     'khach_giao', 'khach_mo_lai', 'don_tao', 'don_giam', 'don_lui', 'su_co_xong', 'diem_cham']),
@@ -115,10 +120,28 @@ def quen():
 
 
 def cua(db, role):
-    if role == 'quanly':
-        return frozenset(TAT_CA)
     r = db.execute('SELECT quyen FROM vai_tro WHERE id=?', (role,)).fetchone()
+    if role == 'quanly':  # luôn đủ quyền, trừ quyền Chủ giữ: có khi Chủ đã bật
+        return frozenset(TAT_CA if r and CHU_GIU in json.loads(r[0]) else QUAN_LY)
     return _tinh(r[0]) if r else frozenset()  # vai trò lạ: không có quyền gì
+
+
+def cua_nguoi(db, role, chu):
+    """Quyền của người đang gọi. Chủ hệ thống có thêm quyền Chủ giữ, khi vai của họ đủ quyền đi kèm."""
+    q = cua(db, role)
+    return q | {CHU_GIU} if chu and all(k in q for k in CAN[CHU_GIU]) else q
+
+
+def nhay(db, role):
+    """Vai chỉ Chủ hệ thống cấp được: Quản lý, hoặc vai xem hết, xuất khách, giữ trần tiền."""
+    return role == 'quanly' or bool(NHAY & cua(db, role))
+
+
+def can_tien(x):
+    """Bật Facebook thật, trần tiền quảng cáo, trần tiền AI, bật tắt chat và POS."""
+    from .core import Loi  # core nạp tệp này trước
+    if not co(x.user, CHU_GIU):
+        raise Loi('Chỉ Chủ hệ thống, hoặc người được Chủ mở quyền "Bật kết nối, đặt trần tiền", làm được việc này', 403)
 
 
 def la_sale(db, role):

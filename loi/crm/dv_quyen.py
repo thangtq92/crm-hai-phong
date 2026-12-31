@@ -24,13 +24,14 @@ NHOM = [
     ('Phòng Media', [('media_ghi', 'Thêm mẫu, đề bài, kịch bản video', 'Sửa video mình tạo hoặc được giao'), ('media_duyet', 'Duyệt kịch bản, duyệt chi video', 'Sửa được mọi video')]),
     ('Kho tri thức', [('tri_sua', 'Thêm, sửa kho tri thức', '')]),
     ('Cài đặt', [
-        ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'), ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''), ('cd_nhat_ky', 'Nhật ký', '')]),
+        ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'), ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''),
+        ('cd_tien', 'Đặt trần tiền AI', 'Trần và giá tính tiền của Trợ lý chuyên môn. Ban đầu chỉ Chủ hệ thống có'), ('cd_nhat_ky', 'Nhật ký', '')]),
 ]
 CAN = {'media_ghi': ['phong-media', 'ghi'], 'media_duyet': ['phong-media', 'ghi'], 'cuoc-hop': ['xem_het'], 'hop-dong': ['xem_het'], 'nguon-luc': ['xem_het'], 'hs_sua': ['ho-so-da', 'ghi'], 'hs_chot': ['ho-so-da', 'hs_sua', 'ghi'], 'nl_sua': ['nguon-luc', 'xem_het', 'ghi'], 'hd_sua': ['hop-dong', 'xem_het', 'ghi'], 'hd_tien': ['hop-dong', 'xem_het'], 'dt_moi': ['phoi-hop', 'xem_het', 'ghi'], 'hm_giao': ['ke-hoach', 'xem_het', 'ghi'], 'hm_duyet': ['cho-duyet', 'xem_het', 'ghi'], 'hm_khach': ['cho-duyet', 'xem_het', 'ghi'], 'tri_sua': ['tri-thuc', 'ghi'],
-       'cd_nhan_vien': ['ghi'], 'cd_du_lieu': ['ghi']}
+       'cd_nhan_vien': ['ghi'], 'cd_du_lieu': ['ghi'], 'cd_tien': ['cd_du_lieu', 'ghi']}
 MKT = ['chien-dich', 'lich-noi-dung', 'kpi', 'rui-ro']  # màn marketing thêm ngày 28/12
 CO_SAN = {
-    'quanly': ('Quản lý dự án', 'Toàn quyền, gồm phân quyền', [k for _, ds in NHOM for k, _, _ in ds]),
+    'quanly': ('Quản lý dự án', 'Toàn quyền, gồm phân quyền', [k for _, ds in NHOM for k, _, _ in ds if k != 'cd_tien']),
     'pho_ql': ('Người duyệt', 'Lập kế hoạch, duyệt, ghi kết quả khách duyệt', ['dashboard', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'ho-so-da', 'skill', 'hop-dong', *MKT, 'cuoc-hop', 'tri-thuc', 'xem_het', 'ghi', 'hm_giao', 'hm_duyet', 'hm_khach', 'tri_sua']),
     'cmo': ('CMO, giám đốc marketing', 'Quyết hướng, duyệt cuối phía mình, giữ chỉ số và cam kết hợp đồng', ['dashboard', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'ho-so-da', 'nguon-luc', 'skill', 'hop-dong', *MKT, 'cuoc-hop', 'tri-thuc', 'xem_het', 'ghi', 'hm_giao', 'hm_duyet', 'hm_khach', 'hd_sua', 'hs_sua', 'hs_chot', 'nl_sua', 'tri_sua']),
     'truong_nhom': ('Trưởng nhóm chuyên môn', 'Chia việc trong nhóm, duyệt chất lượng trước khi gửi khách', ['dashboard', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'ho-so-da', 'nguon-luc', 'skill', *MKT, 'cuoc-hop', 'tri-thuc', 'xem_het', 'ghi', 'hm_giao', 'hm_duyet', 'hs_sua', 'nl_sua', 'tri_sua']),

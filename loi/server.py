@@ -247,12 +247,12 @@ class H(BaseHTTPRequestHandler):
         if noi_bo.CO:  # danh tính do Trung tâm ký, tk = {n, ip, tt...}
             u = one(db.execute('SELECT * FROM users WHERE id=? AND active=1', (tk['n'],))) if tk else None
             if u:
-                u.update(quyen=quyen.cua(db, u['role']), token='', het_han='9', tt=tk.get('tt'), chu=tk.get('chu') is True, mk=tk.get('mk') is True)
+                u.update(quyen=quyen.cua_nguoi(db, u['role'], tk.get('chu') is True), token='', het_han='9', tt=tk.get('tt'), chu=tk.get('chu') is True, mk=tk.get('mk') is True, cs=tk.get('cs'))
             return u
         u = one(db.execute("""SELECT u.*, s.token, s.het_han FROM sessions s JOIN users u ON u.id=s.user_id
             WHERE s.token=? AND s.het_han>? AND u.active=1""", (tk, core.bay_gio()))) if tk else None
         if u:
-            u.update(quyen=quyen.cua(db, u['role']), chu=u['role'] == 'quanly')  # chạy riêng, không có Trung tâm: quản lý là chủ
+            u.update(quyen=quyen.cua_nguoi(db, u['role'], u['role'] == 'quanly'), chu=u['role'] == 'quanly')  # chạy riêng, không có Trung tâm: quản lý là chủ
         return u
 
     def gia_han(self, db, us, tk):

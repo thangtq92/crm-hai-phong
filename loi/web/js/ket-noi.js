@@ -20,7 +20,7 @@
         ${d.thu ? html`<p class="nhac do" role="alert">${icon('canh')}<span>Đây là bản xem thử, đơn trong này là mẫu. Đừng dán khóa POS Cake thật vào đây.</span></p>` : ''}
         <div data-tren></div><div data-duoi></div></div>`);
       on(el, 'click', '[data-ngay]', b => App.lam(b, async () => { await api.post(G + '/ngay', { ca_kho: true }); b.disabled = true; setTimeout(moiHet, 700); }));
-      on(el, 'click', '[data-them]', b => App.menu(b, [{ ten: 'Đối chiếu lại 7 ngày', icon: 'lap', lam: () => App.lam(null, async () => { await api.post(G + '/ngay', { doi_chieu: true, ca_kho: true }); setTimeout(App.lamMoi, 700); }, 'Đang đọc lại 7 ngày') }, ...(d.thu || !App.laChu() ? [] : [{ ten: 'Đổi khóa', icon: 'khoa', lam: doiKhoa }]), { ten: 'Hướng dẫn', icon: 'chat', lam: () => huongDan(d) }, { ten: 'Tắt kết nối', icon: 'dong', lam: tat }, ...(App.laChu() ? [{ ten: 'Xóa khóa', icon: 'xoa', do: true, lam: xoaKhoa }] : [])]));
+      on(el, 'click', '[data-them]', b => App.menu(b, [{ ten: 'Đối chiếu lại 7 ngày', icon: 'lap', lam: () => App.lam(null, async () => { await api.post(G + '/ngay', { doi_chieu: true, ca_kho: true }); setTimeout(App.lamMoi, 700); }, 'Đang đọc lại 7 ngày') }, ...(d.thu || !App.laChu() ? [] : [{ ten: 'Đổi khóa', icon: 'khoa', lam: doiKhoa }]), { ten: 'Hướng dẫn', icon: 'chat', lam: () => huongDan(d) }, ...(App.co('cd_tien') ? [{ ten: 'Tắt kết nối', icon: 'dong', lam: tat }] : []), ...(App.laChu() ? [{ ten: 'Xóa khóa', icon: 'xoa', do: true, lam: xoaKhoa }] : [])]));
       on(el, 'click', '[data-huong-dan]', () => huongDan(d));
       on(el, 'click', '[data-doi-khoa]', doiKhoa);
       on(el, 'click', '[data-xoa-khoa]', xoaKhoa);
@@ -122,8 +122,8 @@
       ${x.che ? html`<p class="nhac vang">${icon('canh')}<span>${x.che} đơn bị che số điện thoại. Mở quyền xem khách hàng cho khóa ở POS Cake để lấy đủ số.</span></p>` : ''}
       ${x.hong ? html`<p class="nhac vang">${icon('canh')}<span>${x.hong} đơn CRM chưa đọc được, sẽ nằm ở mục Cần xử lý.</span></p>` : ''}
       <p class="mo">Chưa ghi gì vào CRM. ${App.meta.du_an.ket_noi?.pancake?.giu_don_cu ? 'Đơn tạo trước lúc bật chỉ lưu làm lịch sử mua: không tính doanh số, không sinh việc gọi.' : 'Đơn tạo trước lúc bật vẫn tính doanh số theo ngày lên đơn, không sinh việc gọi.'}</p>
-      <button type="button" class="nut chinh" data-bat>Bật kết nối</button></div>`);
-    $('[data-bat]', el).addEventListener('click', e => App.lam(e.currentTarget, async () => { await api.post(G + '/bat', chonDang); setTimeout(moiHet, 700); }, 'Đã bật, đang lấy đơn về'));
+      ${App.co('cd_tien') ? html`<button type="button" class="nut chinh" data-bat>Bật kết nối</button>` : html`<p class="nhac">${icon('khoa')}<span>${App.chiTien}</span></p>`}</div>`);
+    $('[data-bat]', el)?.addEventListener('click', e => App.lam(e.currentTarget, async () => { await api.post(G + '/bat', chonDang); setTimeout(moiHet, 700); }, 'Đã bật, đang lấy đơn về'));
   }
 
   /* ---------- Cần xử lý, sản phẩm, nhân viên, các lần chạy ---------- */
