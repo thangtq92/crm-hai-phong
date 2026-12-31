@@ -9,7 +9,7 @@
 .trang-don td { white-space: nowrap; } .don-khach { max-width: 220px; } .don-khach .co-dd > div { flex: 1; }
 .don-chu { display: block; max-width: 100%; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--chu); text-align: left; cursor: pointer; } .don-chu:hover { color: var(--chinh); text-decoration: underline; }
 
-.don-da-thu { color: var(--tot); font-weight: 600; } .don-tien-o b { font-weight: 650; } .don-tien-o b i { font-style: normal; font-weight: 500; }
+.don-tien-o b { font-weight: 650; } .don-tien-o b i { font-style: normal; font-weight: 500; }
 .don-lydo { max-width: 150px; margin-top: 2px; } .don-nv { max-width: 150px; } .don-nv .co-dd { gap: 7px; } .don-nv .cat { max-width: 124px; color: var(--chu); font-weight: 700; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .don-nut .nut-icon .icon, .don-xem [data-khac] .icon { stroke-width: 3; }
 .don-nut { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
@@ -34,7 +34,7 @@
 @media (min-width: 861px) { .trang-don .bang > table td { max-width: 250px; } .trang-don .bang > table td.don-sp { width: 250px; white-space: normal; } .trang-don .bang > table td.don-khach { width: 235px; } .trang-don .bang > table td.don-giao { width: 200px; } .don-sp-o { width: max-content; max-width: 230px; } .don-sp-o > div { flex: 0 1 auto; } }
 
 /* Thông tin từ POS Cake */
-.don-pos-chu { max-width: 100%; } .don-sp .tt + .don-hang-chu { margin-top: 3px; } .don-vuong { font-weight: 600; } .don-mvd { display: block; } .don-ma, .don-giao { font-variant-numeric: tabular-nums; }
+.don-pos-chu { max-width: 100%; } .don-sp .tt + .don-hang-chu { margin-top: 3px; } .don-vuong { font-weight: 600; } .don-mvd { display: block; } .don-giao { font-variant-numeric: tabular-nums; }
 .don-pos { display: grid; gap: 14px; } .don-pos h3 { margin: 0 0 4px; font-size: 15px; } .don-ct { margin: 0; } .don-ct > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; padding: 5px 0; border-top: 1px solid var(--vien); } .don-ct dt { color: var(--chu-mo); } .don-ct dd { margin: 0; overflow-wrap: anywhere; }
 .don-nhan-hang { overflow-wrap: anywhere; align-items: flex-start; } .don-nhan-hang .ten-goi { display: inline-flex; margin-right: 8px; vertical-align: middle; }
 .don-xem footer .chinh { min-width: 130px; } .don-xem footer [data-khac] { margin-right: auto; }

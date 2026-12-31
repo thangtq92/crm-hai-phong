@@ -8,7 +8,7 @@
 .nap-kq td { vertical-align: top; } .nap-canh { margin: 0; padding-left: 18px; font-size: var(--chu-nho); } .nap-on { color: var(--tot); }
 .nap-ls { max-height: 460px; overflow: auto; } .nap-ls th { position: sticky; top: 0; background: var(--mat); } .nap-ls td { white-space: nowrap; } .nap-ls .nap-canh { white-space: normal; min-width: 260px; } .nap-ls summary { cursor: pointer; color: var(--vang); font-weight: 600; }
 .nap-tep { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
-.nap-noi { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; } .nap-noi h2, .nap-noi p { margin: 0 0 4px; } .nap-do { color: var(--do); }
+.nap-noi { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; } .nap-noi h2, .nap-noi p { margin: 0 0 4px; }
 .nap-tay { margin: 14px 0; } .nap-tay .nap-vung { margin-top: 12px; } .nap-tay > summary { cursor: pointer; font-weight: 600; margin-bottom: 12px; }
 
 /* Hộp nạp khách và đơn cũ */

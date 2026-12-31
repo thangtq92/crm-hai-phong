@@ -52,37 +52,8 @@ def _them(db, v, link, bia, ghi_chu, uid, lenh=None):
     i = chen(db, 'md_kq', dict(bai_id=v['id'], lenh_id=lenh['id'] if lenh else None, kb_id=kb['id'], phien=phien, link=link, bia=bia, ghi_chu=ghi_chu, dang=v['dang'], skill=(lenh or v)['skill'], mo=kb['mo'], boi=uid, created=bay_gio()))
     if lenh:
         sua(db, 'md_lenh', lenh['id'], dict(tt='cho_xem', phan_tram=100, bao='Đã trả kết quả', link=link, updated=bay_gio()))
-    M.dat(db, v, dict(buoc=M.XEM, tra='', **({'bia': bia} if bia else {})), uid, f'Có phiên bản {phien}', 'Trạm dựng gửi về' if uid is None else '')
+    M.dat(db, v, dict(buoc=M.XEM, tra='', **({'bia': bia} if bia else {})), uid, f'Có phiên bản {phien}')
     return i
-
-
-def nhan_tu_lenh(db, lenh, link, bia, ghi_chu):
-    """Trạm trả kết quả. Mỗi lệnh chỉ có một phiên bản: gọi lại thì bổ sung phần còn thiếu, hoặc thay link khi chưa ai duyệt."""
-    v = one(db.execute('SELECT * FROM md_bai WHERE id=? AND bo=0', (lenh['bai_id'],)))
-    if not v:
-        raise Loi('Video này đã bỏ trên CRM', 409)
-    _https(link)
-    if lenh['viec'] == 'hinh':  # bộ hình là nguyên liệu, chưa phải video để duyệt
-        if not link:
-            raise Loi('Gửi link thư mục hình')
-        sua(db, 'md_lenh', lenh['id'], dict(tt='xong', phan_tram=100, link=link, bao=ghi_chu or 'Đã có bộ hình', updated=bay_gio()))
-        if lenh['tt'] != 'xong':
-            M.nk(db, v['id'], None, 'Trạm gửi bộ hình', link)
-        return {'ok': True, 'phien': None}
-    k = one(db.execute('SELECT * FROM md_kq WHERE lenh_id=? ORDER BY id LIMIT 1', (lenh['id'],)))
-    if k:
-        d = {a: g for a, g in (('link', link), ('bia', bia), ('ghi_chu', ghi_chu)) if g and g != k[a]}
-        if d and k['tt'] != CHO:
-            raise Loi(f"Phiên bản {k['phien']} đã được xem xong trên CRM nên không thay nữa. Chờ lệnh sửa mới", 409)
-        if d:
-            sua(db, 'md_kq', k['id'], d)
-            if bia:
-                sua(db, 'md_bai', v['id'], dict(bia=bia))
-        return {'ok': True, 'phien': k['phien'], 'lap': True}
-    if lenh['tt'] != 'dang_lam':
-        raise Loi('Việc này không còn ở trạng thái đang làm', 409)
-    i = _them(db, v, link, bia, ghi_chu, None, lenh)
-    return {'ok': True, 'phien': db.execute('SELECT phien FROM md_kq WHERE id=?', (i,)).fetchone()[0]}
 
 
 def them(x, b):

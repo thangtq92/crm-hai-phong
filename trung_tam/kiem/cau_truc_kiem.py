@@ -29,6 +29,11 @@ KHO = {'loi/crm/core.py': "BANG = 'CREATE TABLE IF NOT EXISTS don(id INTEGER)'\n
        'loi/crm/thua.py': "def thua_that(x):\n    for i in range(3):\n        x.d.execute('SELECT id FROM don WHERE id=?', (i,))\ndef goi_lai():\n    return 'goi_lai'\nSO = goi_lai()\n",
        'loi/web/css/a.css': '.bo-di { color: red }\n.con-dung { color: red }\n.muc-cao { color: red }\n',
        'loi/web/js/kieu.js': "const veKieu = k => `<b class=\"con-dung muc-${k}\">`;\nveKieu('cao');\n",
+       'loi/crm/api_goc.py': "from . import kiem_dem\nfrom .core import route\n@route('GET', '/api/kho/mot')\ndef mot(x):\n    pass\n@route('GET', '/api/bc/a/don')\ndef a(x):\n    pass\n@route('GET', '/api/bc/b/don')\ndef b(x):\n    pass\n",
+       'loi/web/js/goc.js': "const G = '/api/kho', TOI_DA = 3;\nwindow.KHO = { G, TOI_DA };\nconst man = M => api.get(M.goc + '/don');\nman({ goc: '/api/bc/a' }); man({ goc: '/api/bc/b' });\n",
+       'loi/web/js/goc-hai.js': "const G = '/api/khac';\napi.get(`${KHO.G}/mot`);\n",
+       'loi/crm/kiem_dem.py': "from . import soi_dem\nsoi_dem.chi_dem_goi()\n", 'loi/crm/soi_dem.py': 'def chi_dem_goi():\n    pass\n', 'loi/kiem_tra.py': 'def bai_kiem():\n    pass\n',
+       'du_an/x/api_x.py': 'import da.x_sau as S\nS.lam_x()\n', 'du_an/x/x_sau.py': 'def lam_x():\n    pass\n',
        'loi/web/js/core.js': "const veChung = () => 1;\n" + '// dòng\n' * 320, 'loi/web/js/don.js': "const GOC_DON = '/api/don';\nveChung(); api.get(GOC_DON + '/xem'); // api.get('/api/don/bo')\n"}
 with May(8768) as m:
     kt = m.kt
@@ -39,7 +44,7 @@ with May(8768) as m:
             os.makedirs(os.path.dirname(os.path.join(t, ten)), exist_ok=True)
             with open(os.path.join(t, ten), 'w', encoding='utf-8') as f:
                 f.write(chu)
-        d = Q.quet([os.path.join(t, 'loi')])
+        d = Q.quet([os.path.join(t, 'loi'), os.path.join(t, 'du_an')])
     day = {(a, b, k) for a, b, k, _ in d['day']}
     L = 'loi/crm/'
     kt('dây nạp giữa tệp Python, kể cả nạp trong hàm', {(L + 'api_don.py', L + 'core.py', 'nap'), (L + 'api_don.py', L + 'tinh_don.py', 'nap'), (L + 'tinh_don.py', L + 'api_don.py', 'nap')} <= day, day)
@@ -56,6 +61,9 @@ with May(8768) as m:
     kt('tệp dài, hàm dài, tệp dài mà sửa liên tục', ds['dai'] == ds['nong'] == ['loi/web/js/core.js'] and ds['ham_dai'] == [L + 'a2.py'], ds)
     kt('đường API không màn nào gọi, lời gọi trong chú thích không tính', [r['ct'] for r in ph['api_thua']['ds']] == ['POST /api/don/bo'], ph['api_thua'])
     kt('tệp không ai gọi', sorted(ds['mo_coi']) == [L + 'le_loi.py', L + 'thua.py'], ds['mo_coi'])
+    kt('đường API gọi qua gốc của tệp khác, qua một tên mang hai gốc: không báo thừa', not any(r['tep'] == L + 'api_goc.py' for r in ph['api_thua']['ds']), ph['api_thua'])
+    kt('tệp kiem_ chạy thật thì có đọc, kiem_tra.py thì không', L + 'kiem_dem.py' in d['tep'] and 'loi/kiem_tra.py' not in d['tep'] and L + 'soi_dem.py' not in ds['mo_coi'])
+    kt('dự án tự nạp tệp của mình qua gói da', ('du_an/x/api_x.py', 'du_an/x/x_sau.py', 'nap') in day and 'du_an/x/x_sau.py' not in ds['mo_coi'], ds['mo_coi'])
     kt('cặp sửa cùng nhau bỏ cặp đã gọi nhau', [(r['tep'], r['ct']) for r in ph['cung']['ds']] == [(L + 'a1.py', 'loi/web/js/core.js')], ph['cung'])
     kt('nên làm trước: tệp dài và hay sửa', truoc[0]['tep'] == 'loi/web/js/core.js' and truoc[0]['sua'] == 15, truoc)
     kt('phép sạch thì ghi Ổn', all((p['so'] == 0) == (p['muc'] == 'tot') for p in ph.values()))
@@ -70,6 +78,13 @@ with May(8768) as m:
         chu = f.read()
     g = json.loads(chu)
     kt('dữ liệu git chỉ có tên tệp, số lần, ngày', set(g) == {'lan', 'tu', 'den', 'tep', 'cap', 'kiem', 'doi', 'ban'} and '@' not in chu and all(re.fullmatch(r'[\w./-]+', t) and len(v) == 3 for t, v in g['tep'].items()))
+
+    that = Q.quet([os.path.join(GOC, g) for g in ('loi', 'trung_tam', 'du_an')])
+    giu, P.GIU = P.GIU, {}
+    tho = {k: [(r['tep'], r['ct'].split(', dòng')[0]) for r in p['ds']] for p in P.phan_tich(that, g)[0] if (k := p['k']) in {x[0] for x in giu}}
+    P.GIU = giu
+    kt('chỗ cố ý giữ: còn đúng là đang bị báo thừa, có lý do', all((t, n) in tho[k] and len(ly) > 20 for (k, t, n), ly in giu.items()), tho)
+    kt('kho thật không còn hàm, kiểu, tệp thừa chưa rõ lý do', not [r for p in P.phan_tich(that, g)[0] if p['k'] in ('ham_thua', 'css_thua', 'mo_coi') for r in p['ds']], [(p['k'], p['ds'][:4]) for p in P.phan_tich(that, g)[0] if p['k'] in ('ham_thua', 'css_thua', 'mo_coi')])
 
     A = '/tt/api/cau-truc'
     q = m.nguoi('chu')

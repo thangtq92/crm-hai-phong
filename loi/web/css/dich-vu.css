@@ -7,7 +7,7 @@
 .dv-bang .co-dd, .dv-tin .co-dd, .dv-cho-ai .co-dd { display: inline-flex; align-items: center; gap: 8px; } .dv-chua { color: #8f4a08; font-weight: 600; }
 .dv-loc [data-chon] { display: contents; }
 .dv-tq { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; align-items: start; } .dv-tq > div { display: grid; gap: 14px; min-width: 0; } .dv-tq h3 a { margin-left: auto; }
-.dv-tong { display: grid; place-items: center; margin-bottom: 12px; }
+
 .dv-gd, .dv-gon, .dv-ls, .dv-gd-sua, .dv-buoc { margin: 0; padding: 0; list-style: none; }
 .dv-gd a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 30%) auto; align-items: center; gap: 12px; padding: 9px 0; color: inherit; text-decoration: none; border-top: 1px solid var(--vien); } .dv-gd a:hover b { color: var(--chinh); } .dv-gd small { display: block; color: var(--chu-mo); } .dv-gd small.qua-han { color: var(--do); } .dv-gd .so { text-align: right; font-weight: 600; }
 .dv-dang { margin-left: 8px; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-style: normal; font-weight: 600; color: #12694a; background: #e0f5ec; }
@@ -27,7 +27,7 @@
 .dv-noi { position: sticky; bottom: 16px; z-index: 4; pointer-events: none; } .dv-noi > * { pointer-events: auto; }
 .dv-loat { display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; margin: 14px auto 0; padding: 10px 12px 10px 18px; border-radius: 14px; background: #fff; box-shadow: 0 8px 28px var(--lam-220-mo-22); }
 .dv-ds-muc { margin: 0; padding: 0; list-style: none; } .dv-ds-muc li { display: flex; align-items: center; gap: 8px; } .dv-ds-muc label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 0; font-weight: 400; cursor: pointer; } .dv-ds-muc input { flex: none; width: 18px; height: 18px; margin: 0; } .dv-ds-muc input:checked + span { color: var(--chu-mo); text-decoration: line-through; }
-.dv-suc { display: flex; align-items: center; gap: 8px; font-weight: 600; } .dv-suc i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lam-602); } .dv-suc.la { color: #12694a; } .dv-suc.la i { background: #1c9a6c; } .dv-suc.cam { color: #8f4a08; } .dv-suc.cam i { background: #e2852a; } .dv-suc.do { color: #a3221a; } .dv-suc.do i { background: #d43b30; }
+
 .dv-can li { cursor: default; } .dv-can li > div { flex: 1; } .dv-can .o-icon { flex: none; }
 .dv-kb { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 8px; } .dv-kb section { min-width: 0; padding: 10px; border-radius: 14px; background: var(--lam-940); transition: background .15s; } .dv-kb section.nhan { background: var(--lam-900); } .dv-kb h3 { display: flex; align-items: center; gap: 8px; margin: 2px 4px 10px; font-size: 14px; } .dv-kb h3 i { width: 9px; height: 9px; border-radius: 50%; background: var(--lam-602); } .dv-kb h3 .so { margin-left: auto; color: var(--chu-mo); }
 .dv-kb .m-xanh i { background: var(--chinh-2); } .dv-kb .m-cam i { background: #e2852a; } .dv-kb .m-tim i { background: #7d68c4; } .dv-kb .m-la i { background: #1c9a6c; } .dv-kb [data-ds] { display: grid; gap: 8px; } .dv-kb [data-ds] > .mo { margin: 0; padding: 14px 4px; text-align: center; } .dv-kb section > .nut { width: 100%; margin-top: 8px; }
