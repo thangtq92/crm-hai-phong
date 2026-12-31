@@ -152,5 +152,33 @@
    }
   ],
   "xong_luc": "2026-12-31T18:15"
+ },
+ {
+  "luc": "2026-12-31T18:26",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "đồng ý (cả hai đề xuất A và B cho phần tự giao đội)",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Lần đầu đẩy tệp bàn giao bị cắt mất nội dung, đã sửa.",
+  "bai_hoc": "Tệp trích bằng lệnh thì xem lại nội dung trước khi đẩy, không chỉ xem có tệp.",
+  "agent": [],
+  "id": "lc-3112-chot-a-b",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Chủ dự án đã chọn. A: mỗi phiên được ghi về CRM đúng một dấu đã nhận lượt nào, không mở đường ghi nào khác. B: khi các tài khoản tự chạy, bản mới vẫn chờ chủ dự án bấm Duyệt mới lên Golive.",
+  "van_de": "Chưa phải là cho viết mã: màn Điều khiển đội còn chờ chủ dự án xem mẫu. Công tắc tự giao mặc định tắt.",
+  "giai_phap": "Đưa hai điều đã chốt vào khung cấu trúc, Trải nghiệm và Thiết kế làm theo.",
+  "tien_trinh": [
+   {
+    "ten": "Ghi quyết định, báo agent Cấu trúc",
+    "luc": "2026-12-31T18:26"
+   }
+  ],
+  "xong_luc": "2026-12-31T18:26"
  }
 ]
