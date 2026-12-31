@@ -214,7 +214,7 @@ def kieu_cu(dn):
 
 
 def chua_cai():
-    return nen.db().execute('SELECT 1 FROM tai_khoan LIMIT 1').fetchone() is None
+    return nen.db().execute('SELECT 1 FROM tai_khoan WHERE ai=\'\' LIMIT 1').fetchone() is None
 
 
 def tai_may(x):
@@ -408,7 +408,7 @@ def nguoi_cua(ma):
 
 def lay_tk(x, id_, dung_minh=True):
     """Tài khoản sẽ bị sửa, đã kiểm người gọi có quyền sửa."""
-    t = one(x.db.execute('SELECT id,ten,ten_dang_nhap,vai_he_thong,hoat_dong,anh,gioi FROM tai_khoan WHERE id=?', (so_nguyen(id_, 'Tài khoản'),)))
+    t = one(x.db.execute('SELECT id,ten,ten_dang_nhap,vai_he_thong,hoat_dong,anh,gioi FROM tai_khoan WHERE id=? AND ai=\'\'', (so_nguyen(id_, 'Tài khoản'),)))  # nhân sự AI không sửa, không mở khóa, không đặt mật khẩu được
     if not t:
         raise Loi('Không có tài khoản này', 404)
     if not x.la('chu') and t['vai_he_thong'] != 'thanh_vien':
@@ -470,7 +470,7 @@ def nhan_su(x):
             'ma': v['ma'], 'nguoi_id': v['nguoi_id'], 'chi_xem': v['mo'] == 2, 'vai_tro': ng['role'] if ng else '', 'so_khach': ng.get('so_khach', 0) if ng else None,
             'khoa': bool(ng) and not ng['active'], 'chi_chu': bool(ng) and not x.la('chu') and vai_nhay(n, ng['role'])})
     da_noi = {(r[0], r[1]) for r in x.db.execute('SELECT d.ma,v.nguoi_id FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE v.nguoi_id IS NOT NULL')}
-    tk = rows(x.db.execute('SELECT id,ten,ten_dang_nhap,vai_he_thong,hoat_dong,vao_luc,anh,gioi FROM tai_khoan ORDER BY hoat_dong DESC,ten'))
+    tk = rows(x.db.execute('SELECT id,ten,ten_dang_nhap,vai_he_thong,hoat_dong,vao_luc,anh,gioi FROM tai_khoan WHERE ai=\'\' ORDER BY hoat_dong DESC,ten'))
     rieng = ns_ho_so.ca_nhan()
     for t in tk:
         t['du_an'] = tv.get(t['id'], [])

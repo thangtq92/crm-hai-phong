@@ -11,7 +11,7 @@ import re
 import threading
 import time
 
-from . import cau_hinh, goi_thue, nen, phong_claude as P, so_loi, tai_ngoai
+from . import cau_hinh, goi_thue, nen, nv_ai_git, phong_claude as P, so_loi, tai_ngoai
 from .nen import bay_gio, ghi, rows
 
 NHIP, SO_NHANH = 300, 3  # giây giữa hai lần đọc; số nhánh hỏi kỹ mỗi lần
@@ -56,6 +56,7 @@ def hoi_nhanh(kho, ten, sha, main):
     if not kq['hon']:
         return kq
     d = _dong_so(kho, sha, [f['filename'] for f in r.get('files') or () if f.get('status') != 'removed'], ten)
+    kq['doi'] = nv_ai_git.buoc_so(d if d.get('ma') == ten else {})
     chu = {k: ' '.join(str(d.get(k) or '').encode('utf-8', 'replace').decode().split()) for k in ('hoi', 'tt', 'ket_qua', 'van_de')}
     return kq | {'tu': cm[0]['commit']['committer']['date'], 'ten': chu['hoi'][:80] or ten[8:].replace('-', ' '), 'tt': chu['tt'],
                  'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160], 'phieu': chu['ket_qua'][:1500]}
@@ -152,7 +153,7 @@ def mot_lan():
                 _gio(biet[t]['luc'])
             except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as e:  # nhánh lạ: giữ mục tối thiểu, có sha để nhịp sau khỏi hỏi lại
                 logging.warning('Nhánh %s có dữ liệu lạ: %s', t, type(e).__name__)
-                biet[t] = {'sha': co[t], 'main': main, 'hon': 0, 'luc': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
+                biet[t] = {'sha': co[t], 'main': main, 'hon': 0, 'la': 1, 'luc': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
         _bao(biet, chay)
         cu = biet
     except (tai_ngoai.Hong, nen.Loi, ValueError, KeyError, TypeError, AttributeError, OverflowError) as e:
@@ -171,7 +172,7 @@ def _vong():
         try:
             if not lan or time.monotonic() - lan >= NHIP:
                 lan = time.monotonic()
-                mot_lan()
+                mot_lan() and nv_ai_git.nhan()
         except Exception:
             logging.exception('Đọc luồng việc từ kho mã bị lỗi')
 

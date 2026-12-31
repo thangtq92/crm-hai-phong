@@ -229,7 +229,8 @@ def _hinh(het, lam, gon, nay):
 @route('GET', '/tt/api/ns/ho-so', vai=HR)
 def ds_ho_so(x):
     nay, tt = N.nay(), x.q.get('tt') or 'lam'
-    if tt not in ('lam', 'nghi', 'thu_viec', 'sap_het'):
+    from . import nv_ai
+    if tt not in ('lam', 'nghi', 'thu_viec', 'sap_het', 'ai'):
         raise Loi('Trạng thái chưa đúng')
     phong, trang, moi = _ma(x.q.get('phong'), 'Phòng'), nen.so_nguyen(x.q.get('trang') or 1, 'Trang'), nen.so_nguyen(x.q.get('moi') or 10, 'Số dòng')
     if moi not in (10, 20, 50, 100):
@@ -243,7 +244,7 @@ def ds_ho_so(x):
     han = {i['nv']: i['het'] for i in a + b}
     nhom['sap_het'] = [n for n in nhom['lam'] if n['id'] in han]
     tim = _khong_dau(_chu(x.q.get('tim'), 80))
-    loc = [n for n in nhom[tt] if N.o_phong(gon[n['id']], phong)
+    loc = [n for n in nhom.get(tt, ()) if N.o_phong(gon[n['id']], phong)
            and (not tim or tim in _khong_dau(' '.join((n['ten'], n['ma'], n['chuc_danh'], n['email'], gon[n['id']]['dang_nhap'], *(k['chuc_danh'] for k in gon[n['id']]['kiem'])))) or len(tim) > 3 and tim.replace(' ', '') in n['sdt'])]
     loc.sort(key=(lambda n: n['ngay_nghi']) if tt == 'nghi' else (lambda n: _khong_dau(n['ten'])), reverse=tt == 'nghi')
     if tt == 'sap_het':
@@ -260,7 +261,7 @@ def ds_ho_so(x):
 
     def kem(i):
         return i | {'nguoi': gon[i['nv']]}
-    return {'ds': ds, 'tong': len(loc), 'kiem': sum(n['phong_id'] != phong for n in loc) if phong else 0, 'trang': trang, 'nay': nay, 'dem': {k: len(v) for k, v in nhom.items()}, 'ma_moi': _ma_moi(), 'loai_hd': LOAI_HD, 'hinh': _hinh(het, nhom['lam'], gon, nay),
+    return {'ds': ds, 'tong': len(loc), 'kiem': sum(n['phong_id'] != phong for n in loc) if phong else 0, 'trang': trang, 'nay': nay, 'dem': {k: len(v) for k, v in nhom.items()}, 'so_ai': nv_ai.so(), 'ai': nv_ai.ho_so() if tt == 'ai' else [], 'ma_moi': _ma_moi(), 'loai_hd': LOAI_HD, 'hinh': _hinh(het, nhom['lam'], gon, nay),
             'nhac': {'hop_dong': [kem(i) for i in a], 'thu_viec': [kem(i) for i in b], 'sinh_nhat': [kem(i) for i in _sinh_nhat(het, nay)],
                      'viec': [kem({'nv': k[0], 'nhom': k[1], 'so': v}) for k, v in sorted(viec.items(), key=lambda i: (i[0][1] != 'nghi', i[0][0]))], 'tai_khoan': _tk_trong()}}
 
@@ -352,7 +353,7 @@ def _kiem_noi(d, o, id_):
     if o.get('ca_id') and _dong_ma('ca', o['ca_id'], 'Ca làm')['an']:
         raise Loi('Ca này đã ẩn, chọn ca khác')
     if o.get('tai_khoan_id'):
-        t = one(nen.db().execute('SELECT ten FROM tai_khoan WHERE id=?', (o['tai_khoan_id'],)))
+        t = one(nen.db().execute("SELECT ten FROM tai_khoan WHERE id=? AND ai=''", (o['tai_khoan_id'],)))
         if not t:
             raise Loi('Không tìm thấy tài khoản này', 404)
         r = one(d.execute('SELECT ten,ma FROM nhan_vien WHERE tai_khoan_id=? AND id<>?', (o['tai_khoan_id'], id_ or 0)))

@@ -54,6 +54,8 @@ def loi_dong(d):
         return 'việc xong phải có xong_luc, không trước lúc giao; việc chưa xong thì không ghi'
     if not isinstance(buoc, list) or not buoc or any(not isinstance(b, dict) or not isinstance(b.get('ten'), str) or not b['ten'] or b.get('luc') and not GIO.fullmatch(str(b['luc'])) for b in buoc):
         return 'tien_trinh phải là [{ten, luc}], bước chưa làm thì luc để trống'
+    if any(not isinstance(ai, list) or any(a not in AGENT for a in ai) for b in buoc for ai in [[b['ai']] if isinstance(b.get('ai'), str) else b.get('ai', [])]):
+        return 'ai của một bước phải là mã agent hoặc danh sách mã agent'
     if (d['tt'] == 'xong') != all(b.get('luc') for b in buoc):
         return 'việc xong thì mọi bước có giờ, việc chưa xong thì còn bước chưa làm'
     if not re.match(r'https://|$', d.get('nguon_link', '')):
