@@ -27,6 +27,7 @@
       if (q.the === 'bao-cao' || q.the === 'kinh-nghiem') return Promise.all([css('phong-lap-trinh').then(() => css('pl-bao-cao')), taiJs('/tt/js/pl-bao-cao.js')]).then(() => (q.the === 'bao-cao' ? veBaoCao : veKinhNghiem)(el, q));
       if (q.the === 'dieu-phoi' || !q.the && !q.xem) return Promise.all([css('phong-lap-trinh').then(() => css('pl-dieu-phoi')), taiJs('/tt/js/pl-dieu-phoi.js')]).then(() => veDieuPhoi(el));
       if (q.the === 'kiem-dem') return Promise.all([css('phong-lap-trinh').then(() => css('pl-kiem-dem')), taiJs('/tt/js/pl-kiem-dem.js')]).then(() => veKiemDem(el, q));
+      if (q.the === 'doi-bc') return Promise.all([css('phong-lap-trinh').then(() => css('pl-doi-bc')), taiJs('/tt/js/pl-doi-bc.js')]).then(() => veDoiBC(el, q));
       if (q.the === 'github') return Promise.all([css('phong-lap-trinh'), css('cau-truc'), plTaiTheo(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'pl-github-canh', 'pl-github'])]).then(() => veGitHub(el, q));
       const nap = Promise.all([css('phong-lap-trinh').then(() => css('pl-doi')), taiJs('/tt/js/pl-doi.js')]);
       let [d] = await Promise.all([api._goi(URL_), nap]), hen = 0, S = null, song = false, cu = '';

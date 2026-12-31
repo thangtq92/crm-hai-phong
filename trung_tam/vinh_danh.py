@@ -39,7 +39,7 @@ class _Nguoi:
     def __init__(self, db):
         phong = {r['tai_khoan_id']: r for r in rows(N.db().execute('SELECT n.tai_khoan_id,n.gioi,n.chuc_danh,p.ten phong FROM nhan_vien n LEFT JOIN phong p ON p.id=n.phong_id WHERE n.tai_khoan_id IS NOT NULL'))}
         self.tk, self.ten = {}, {}
-        for t in rows(db.execute('SELECT id,ten,anh,gioi,hoat_dong FROM tai_khoan')):
+        for t in rows(db.execute('SELECT id,ten,anh,gioi,hoat_dong FROM tai_khoan WHERE ai=\'\'')):
             n = phong.get(t['id'], {})
             self.tk[t['id']] = {'tk': t['id'], 'ten': t['ten'], 'anh': t['anh'], 'gioi': n.get('gioi') or t['gioi'], 'phong': n.get('phong') or n.get('chuc_danh') or '', 'mo': t['hoat_dong']}
             self.ten.setdefault(toan_canh._khoa_ten(t['ten']), []).append(t['id'])

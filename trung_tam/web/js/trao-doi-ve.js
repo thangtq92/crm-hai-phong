@@ -10,8 +10,11 @@
   const S = NB.S = { phong: new Map(), nguoi: new Map(), tin: new Map(), cd: new Map(), nhanh: [], ht: [], da: [], daAi: {}, mo: new Set(), toi: 0, p: 0, goc: 0, nv: 0 }; /* nv: tăng mỗi lần danh sách người đổi, để vẽ lại tên */
   const NHANH = ['👀'], NGHIA = { '👀': 'Đã xem, đã nhận' }, ICON = '👍 ❤️ 😂 😮 😢 🙏 👏 🎉 🔥 👀 💯 💪 🚀 ⭐ 👌 🤝 😍 😊 😁 😅 🤔 😴 😡 👎 ❌ ❗ ❓ ⏰ 📌 📞 📦 💰 🎁 🌸 ☕ 🍻'.split(' ');
   const boDau = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
-  const ng = i => S.nguoi.get(i) || { id: i, ten: 'Người đã xóa' }, ten = i => i ? ng(i).ten : 'CRM', dd = (i, co = '') => i ? chuDau(ng(i).ten, co, ng(i)) : html`<span class="dd cnb-may ${co}">${icon('chuong')}</span>`;
+  const ng = i => S.nguoi.get(i) || { id: i, ten: 'Người đã xóa' }, ten = i => i ? ng(i).ten : 'CRM', dd = (i, co = '') => ng(i).ai ? html`<img class="dd cnb-dai ${co}" src="/tt/img/dt-${ng(i).ai}.svg" alt="" loading="lazy">` : i ? chuDau(ng(i).ten, co, ng(i)) : html`<span class="dd cnb-may ${co}">${icon('chuong')}</span>`;
   const kia = p => p.tv.find(v => v[0] !== S.toi)?.[0] || S.toi;
+  /* Nhân sự AI (nv_ai.py) và người. Phòng nào có AI thì ghi rõ cả hai, phòng toàn người thì không cần */
+  const laAi = i => !!ng(i).ai, coAi = p => !!p?.tv.some(v => laAi(v[0])), nhanLoai = i => !i ? '' : laAi(i) ? html`<span class="cnb-loai ai">AI</span>` : html`<span class="cnb-loai">Người</span>`;
+  const demTv = p => { const a = p.tv.filter(v => laAi(v[0])).length; return `${p.tv.length - a} người${a ? `, ${a} AI` : ''}`; };
   const tenDa = p => p.da ? (p.da_ten || p.da) : '';
   const tenPhong = p => p.kieu === 'nhom' ? p.ten : kia(p) === S.toi ? 'Ghi chú của tôi' : ten(kia(p));
   const mauNhom = p => `k${p.id % 5}`;
@@ -83,7 +86,7 @@
     /* Ngay dưới khối tin, sát mép phải: chữ trạng thái rồi ảnh những người đã đọc tới đây, ai xem trước đứng bên trái */
     const duoi = o.xem?.length || o.tt ? html`<div class="cnb-duoi">${o.tt ? html`<button type="button" class="cnb-tt" data-lam="ai-xem">${o.tt}</button>` : ''}${o.xem?.length ? html`<button type="button" class="cnb-da-xem" data-lam="ai-xem" title="${'Đã xem: ' + o.xem.map(ten).join(', ')}" aria-label="${o.xem.length} người đã xem tới đây">${o.xem.slice(0, 4).map(i => dd(i, 'be'))}${o.xem.length > 4 ? html`<small>+${o.xem.length - 4}</small>` : ''}</button>` : ''}</div>` : '';
     return html`<div class="cnb-tin ${minh ? 'minh' : ''} ${o.lien ? 'lien' : ''} ${t.kieu === 'ht' ? 'ht' : ''} ${cho || ''} ${t.nd?.includes(`<@${S.toi}>`) || t.nd?.includes('<@all>') && t.tk_id !== S.toi ? 'nhac-toi' : ''} ${chon ? 'chon' : ''} ${da ? 'da-chon' : ''}" data-tin="${t.id}" ${cho ? '' : 'tabindex="-1"'}>${chon ? html`<input type="checkbox" class="cnb-o-chon" ${da ? 'checked' : ''} aria-label="Chọn tin này">` : ''}
-      ${minh ? '' : html`<div class="cnb-trai">${o.lien ? '' : dd(t.tk_id)}</div>`}<div class="cnb-than">${o.lien || minh || o.rieng ? '' : html`<div class="cnb-ai"><b>${t.tk_id ? ten(t.tk_id) : 'CRM'}</b>${nut?.noi ? html`<span class="cnb-nguon">${nut.noi}</span>` : ''}</div>`}
+      ${minh ? '' : html`<div class="cnb-trai">${o.lien ? '' : dd(t.tk_id)}</div>`}<div class="cnb-than">${o.lien || minh || o.rieng ? '' : html`<div class="cnb-ai"><b>${t.tk_id ? ten(t.tk_id) : 'CRM'}</b>${laAi(t.tk_id) || coAi(S.phong.get(t.p)) ? nhanLoai(t.tk_id) : ''}${nut?.noi ? html`<span class="cnb-nguon">${nut.noi}</span>` : ''}</div>`}
       ${than}${duoi}${o.noi === 'cd' ? '' : chuDe(t)}${cho === 'loi' ? html`<div class="cnb-hong">${icon('canh')}${t.vi || 'Chưa gửi được'}<button type="button" data-lam="gui-lai">Gửi lại</button><button type="button" data-lam="bo">Bỏ</button></div>` : ''}</div>
       ${mat || cho || S.chon || camUng() ? '' : nutTin(t, o.noi)}</div>`;
   };
@@ -92,14 +95,14 @@
   const NHO = new WeakMap();
   const tinNho = (t, o, nay) => {
     if (t.viec || S.chon) return tin(t, o);
-    const k = `${o.lien}|${o.het}|${o.noi}|${o.rieng}|${o.tt || ''}|${o.xem || ''}|${t.cho || ''}|${t.vi || ''}|${t._s || 0}|${t.tl?.doc[S.toi]}|${S.nv}|${S.mo.has('t' + t.id)}|${nay}`, c = NHO.get(t);
+    const k = `${o.lien}|${o.het}|${o.noi}|${o.rieng}|${o.tt || ''}|${o.xem || ''}|${t.cho || ''}|${t.vi || ''}|${t._s || 0}|${t.tl?.doc[S.toi]}|${S.nv}|${coAi(S.phong.get(t.p))}|${S.mo.has('t' + t.id)}|${nay}`, c = NHO.get(t);
     if (c?.k === k) return c.h; const h = tin(t, o); NHO.set(t, { k, h }); return h;
   };
 
   /* Cả dòng tin thành [khóa, html]: vạch ngày, vạch tin chưa đọc, gom tin liền nhau của cùng người, ai đã xem tới đâu */
   const lienNhau = (a, b, noi) => !!a && !!b && a.tk_id === b.tk_id && a.kieu === 'tin' && b.kieu === 'tin' && !b.chuyen && !(b.goc_id && noi !== 'cd') && a.luc.slice(0, 10) === b.luc.slice(0, 10) && Date.parse(b.luc) - Date.parse(a.luc) < 300000;
   const dongTin = (ds, { noi = 'phong', doc = [], moiTu = 0, rieng = false } = {}) => {
-    const kq = [], xemO = new Map(), kh = doc.filter(v => v[0] !== S.toi).sort((a, b) => (a[4] || 0) - (b[4] || 0)), nay = homNay(); let coMoi = false, ngayTruoc = '', truoc = null;
+    const kq = [], xemO = new Map(), kh = doc.filter(v => v[0] !== S.toi && !laAi(v[0])).sort((a, b) => (a[4] || 0) - (b[4] || 0)), nay = homNay(); let coMoi = false, ngayTruoc = '', truoc = null;
     if (!rieng) for (const [i, , , den] of kh) for (let k = ds.length - 1; k >= 0; k--) { const t = ds[k]; if (typeof t.id === 'number' && t.id <= den && t.kieu !== 'dong') { if (t.tk_id !== i) xemO.set(t.id, [...(xemO.get(t.id) || []), i]); break; } }
     const cuoiToi = ds.filter(t => t.tk_id === S.toi && t.kieu !== 'dong' && !t.xoa).at(-1);
     const vachO = moiTu ? ds.find(t => t.id > moiTu && t.tk_id !== S.toi && t.kieu !== 'dong') : null;
@@ -130,12 +133,12 @@
 
   const nhanNgoai = p => p.ngoai ? html`<i class="cnb-ngoai" title="Trong phòng có người ngoài công ty">Có người ngoài</i>` : '';
   const dongPhong = p => {
-    const c = p.cuoi, tenC = !c ? '' : c.tk_id === S.toi ? 'Bạn: ' : p.kieu === 'nhom' && c.tk_id ? ten(c.tk_id).split(' ').at(-1) + ': ' : '', nhap = S.p === p.id ? '' : NB.L.xemNhap('p' + p.id);
+    const c = p.cuoi, tenC = !c ? '' : c.tk_id === S.toi ? 'Bạn: ' : p.kieu === 'nhom' && c.tk_id ? (laAi(c.tk_id) ? ten(c.tk_id) : ten(c.tk_id).split(' ').at(-1)) + ': ' : '', nhap = S.p === p.id ? '' : NB.L.xemNhap('p' + p.id);
     return html`<button type="button" class="cnb-p ${p.chua ? 'chua' : ''} ${p.tat ? 'tat' : ''}" data-p="${p.id}" ${S.p === p.id ? html`aria-current="true"` : ''}>${ddPhong(p)}<span class="cnb-p-ten"><b>${tenPhong(p)}${nhanNgoai(p)}</b><small>${p.nhac ? html`<i class="do">Có nhắc bạn. </i>` : nhap ? html`<i class="nhap">Nháp: </i>` : ''}${nhap && !p.nhac ? nhap.replace(/\s+/g, ' ').slice(0, 80) : c ? (c.kieu === 'dong' ? tenC.replace(': ', ' ') : tenC) + gon(c) : p.kieu === 'nhom' ? 'Chưa có tin nào' : 'Bắt đầu nhắn tin'}</small></span>
     <span class="cnb-p-phai"><time>${luc(p.cuoi_luc)}</time><span>${p.ghim ? icon('nb_ghim') : ''}${p.tat ? icon('nb_tat') : ''}${p.nhac ? html`<em class="do" title="${p.nhac} tin nhắc tên bạn">@${p.nhac > 1 ? p.nhac : ''}</em>` : ''}${p.chua ? html`<em>${p.chua > 99 ? '99+' : p.chua}</em>` : ''}</span></span></button>`;
   };
   /* Phiếu việc trong màn Việc được giao */
   const BUOC = [['Chờ nhận', 'moi'], ['Đang làm', 'dang'], ['Chờ duyệt', 'chu-y'], ['Đã xong', 'tot']];
   const phieu = v => html`<button type="button" class="cnb-the cnb-ph-the" data-mo-phieu="${v.id}"><small><span>V${v.id}${v.giao && v.giao.id !== v.ai?.id ? `, ${v.giao.ten} giao` : ''}</span><span class="tt ${BUOC[v.tt][1]}">${BUOC[v.tt][0]}</span></small><b>${v.ten}</b><span class="cnb-ph-chan">${v.ai ? chuDau(v.ai.ten, 'be', v.ai) : ''}<span>${v.ai?.id === S.toi ? 'Bạn phụ trách' : v.ai?.ten || ''}${v.phoi.some(n => n.id === S.toi) ? ', bạn phối hợp' : v.phoi.length ? `, ${v.phoi.length} người phối hợp` : ''}</span>${v.ph && v.tt < 2 ? hanPh(v.ph) : html`<time class="${v.tre ? 'tre' : ''}">${v.tt === 3 ? 'Xong ' + fmt.ngayNgan(v.xong_luc) : (v.tre ? 'Trễ hạn ' : 'Hạn ') + fmt.ngayNgan(v.han)}</time>`}</span></button>`;
-  NB.V = { NHANH, phieu, NGHIA, ICON, boDau, ng, ten, dd, kia, tenDa, tenPhong, ddPhong, chu, gon, url, gio, luc, ngay, tin, theViec, hanViec, dongTin, khop, dongPhong, khungAnh, chuTrich, nhanNgoai };
+  NB.V = { NHANH, phieu, NGHIA, ICON, boDau, ng, ten, dd, kia, tenDa, tenPhong, ddPhong, chu, gon, url, gio, luc, ngay, tin, theViec, hanViec, dongTin, khop, dongPhong, khungAnh, chuTrich, nhanNgoai, laAi, coAi, nhanLoai, demTv };
 })();

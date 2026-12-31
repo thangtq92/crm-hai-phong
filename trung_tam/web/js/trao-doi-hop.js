@@ -38,7 +38,7 @@
 
   /* Ai đã xem, ai đã nhận, ai phản hồi */
   NB.hopXem = (t, p) => {
-    const ai = t.goc_id && !t.ca_nhom ? null : p.tv.filter(v => v[0] !== t.tk_id), xem = ai?.filter(v => v[3] >= t.id), nhan = ai?.filter(v => v[3] < t.id && v[2] >= t.id), chua = ai?.filter(v => v[2] < t.id);
+    const ai = t.goc_id && !t.ca_nhom ? null : p.tv.filter(v => v[0] !== t.tk_id && !V.laAi(v[0])), xem = ai?.filter(v => v[3] >= t.id), nhan = ai?.filter(v => v[3] < t.id && v[2] >= t.id), chua = ai?.filter(v => v[2] < t.id);
     const icon_ = Object.entries(t.icon || {}), dong = (i, them = '') => html`<li>${V.dd(i, 'be')}<b>${i === S.toi ? 'Bạn' : V.ten(i)}</b><small>${them}</small></li>`;
     const nhom = (ten, ds, giai) => ds?.length ? html`<h3 class="cnb-xem-ten">${ten} <small>${ds.length}</small></h3>${giai ? html`<p class="mo">${giai}</p>` : ''}<ul class="cnb-xem">${ds.map(v => dong(v[0], (t.tl?.ai.includes(v[0]) ? 'đã trả lời ' : '') + icon_.filter(([, a]) => a.includes(v[0])).map(([i]) => i).join(' ')))}</ul>` : '';
     App.modal({ tieuDe: 'Ai đã xem tin này', rong: 'nho', than: html`${ai ? html`${nhom('Đã xem', xem)}${nhom('Đã nhận, chưa xem', nhan)}${nhom('Chưa nhận', chua, 'Chưa mở CRM từ lúc có tin này.')}` : html`<p class="mo">Tin trong chủ đề chỉ ghi người đã xem ở dưới tin.</p>`}` });

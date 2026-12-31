@@ -151,7 +151,7 @@ def khoi_tao():
         raise SystemExit('Dữ liệu Trung tâm bị hỏng. Chép lại bản gần nhất trong du-lieu/trung-tam/sao-luu')
     c.execute('PRAGMA journal_mode=WAL')
     c.executescript(SCHEMA)
-    for bang, cot, kieu in (('tai_khoan', 'anh', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'gioi', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'email', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'ngay_sinh', "TEXT NOT NULL DEFAULT ''"), ('thanh_vien', 'cho_gui', 'INTEGER NOT NULL DEFAULT 0'),
+    for bang, cot, kieu in (('tai_khoan', 'ai', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'anh', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'gioi', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'email', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'ngay_sinh', "TEXT NOT NULL DEFAULT ''"), ('thanh_vien', 'cho_gui', 'INTEGER NOT NULL DEFAULT 0'),
                            ('phien', 'vao', "TEXT NOT NULL DEFAULT ''"), ('phien', 'may', "TEXT NOT NULL DEFAULT ''")):
         if cot not in {r['name'] for r in c.execute(f'PRAGMA table_info({bang})')}:  # dữ liệu tạo từ bản trước
             c.execute(f'ALTER TABLE {bang} ADD COLUMN {cot} {kieu}')
@@ -163,7 +163,7 @@ def khoi_tao():
                                       (lui_ngay(90),)).fetchall():
             c.execute('INSERT OR REPLACE INTO dia_chi_quen VALUES(?,?,?)', (uid, _dau(ct[len('Từ máy '):]), luc))
     # Nơi chưa có tài khoản nào thì dùng dạng băm mới ngay, không phải chờ
-    c.execute("INSERT OR IGNORE INTO rieng VALUES('mk_nang_tu',CASE WHEN EXISTS(SELECT 1 FROM tai_khoan) THEN ? ELSE '' END)", (lui_ngay(-MK_CHO),))
+    c.execute("INSERT OR IGNORE INTO rieng VALUES('mk_nang_tu',CASE WHEN EXISTS(SELECT 1 FROM tai_khoan WHERE ai='') THEN ? ELSE '' END)", (lui_ngay(-MK_CHO),))
 
 
 def khoa_rieng():

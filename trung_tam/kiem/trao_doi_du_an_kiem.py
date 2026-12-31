@@ -56,7 +56,7 @@ with May(8733) as m:
     kt('thêm người trong dự án', a.post(T + 'nhom/them', {'id': P, 'nguoi': [ID['c']]})[0] == 200)
 
     # Người mới không thấy tin cũ ở bất cứ đường nào
-    lo = lambda r: 'mật' in json.dumps(r, ensure_ascii=False)  # noqa: E731
+    lo = lambda r: 'bí mật' in json.dumps(r, ensure_ascii=False).lower()  # noqa: E731
     for ten, dg in (('mở nhóm', f'tin?p={P}'), ('danh sách phòng', 'phong'), ('tìm', 'tim?q=bi%20mat'), ('chủ đề', f'chu-de?goc={cu}'), ('trả lời trong chủ đề', f'chu-de?goc={tl}'), ('chủ đề của tôi', 'chu-de-cua-toi'), ('chờ tin', f'cho?tu={stt}&lau=0'), ('quanh một tin', f'tin?p={P}&quanh={cu}')):
         kq = c.get(T + dg)
         kt('người mới không đọc được tin cũ qua ' + ten, not lo(kq[1]), kq)

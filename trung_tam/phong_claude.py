@@ -24,6 +24,9 @@ KIEU = ('yeu_cau', 'viet', 'kiem', 'ghep', 'golive', 'loi')
 O_DUYET, O_GOLIVE = '#so-yeu-cau?tab=duyet', '#suc-khoe?the=golive'
 
 
+SAU = []  # việc chạy sau mỗi lần đội báo tiến độ, ở luồng riêng: nv_ai tự ghi vào đây
+
+
 def khoi_tao():
     nen.db().executescript("""
 CREATE TABLE IF NOT EXISTS pc_phien(ma TEXT PRIMARY KEY, ten TEXT NOT NULL, tt TEXT NOT NULL, chay INTEGER NOT NULL, xong INTEGER NOT NULL, tong INTEGER NOT NULL, luc TEXT NOT NULL, nhan TEXT NOT NULL) WITHOUT ROWID;
@@ -147,6 +150,10 @@ def luu(b):
         d.executemany("INSERT INTO pc_chay(id,ma,tu,den,nhan) VALUES(:id,:ma,:tu,:den,:nhan) ON CONFLICT(id) DO UPDATE SET ma=CASE WHEN excluded.ma='' THEN ma ELSE excluded.ma END,den=MAX(den,excluded.den),nhan=excluded.nhan", b['chay'])
         d.execute('DELETE FROM pc_chay WHERE tu<? OR id IN(SELECT id FROM pc_chay ORDER BY tu DESC LIMIT -1 OFFSET ?)', (lui_ngay(GIU_CHAY), GIU_VUA))
         d.execute("INSERT OR REPLACE INTO rieng VALUES('phong_claude',?)", (json.dumps(_bao(d) | ({'bao_luc': nay} if b['phien'] or b['vua'] or 'kiem' in b or 'ghep' in b else {}) | {k: b[k] for k in ('kiem', 'ghep') if k in b}),))
+    if SAU and b['luong']:
+        from .trao_doi_bao import lam_sau
+        for f in SAU:
+            lam_sau(f)
     return {'ok': True, 'luc': nay, 'them': them}
 
 
