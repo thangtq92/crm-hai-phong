@@ -1,8 +1,13 @@
-# 8.6: Ghim 6 menu hay dùng, thông báo chia theo từng dự án, chặn tự duyệt; kèm 8.5 Vinalift và 8.4 khóa kết nối
+# 8.7: Tab Tri thức hỏi AI ở Sức khỏe hệ thống; kèm 8.6 ghim menu, thông báo theo dự án, 8.5 Vinalift và 8.4 khóa kết nối
 
 Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026
 
 **Cập nhật**
+- Sức khỏe hệ thống chia hai tab: Số đo giữ nguyên như cũ, Tri thức hỏi AI là phần mới. Chỉ người xem được Sổ yêu cầu mới thấy tab mới, máy chủ kiểm lại.
+- Bản đồ tri thức: câu đã hỏi AI xếp theo 8 chủ đề, gộp câu trùng ý, có ô tìm, lọc tháng, bấm là mở đúng dòng trong Sổ.
+- Ra lệnh tốt hơn: so lệnh xong ngay với lệnh bị hiểu sai, ví dụ thật, 7 mẫu câu có nút chép. Hiểu mã và AI: 10 bài ngắn.
+- Đề xuất làm tiếp: 9 tính năng, báo cáo kèm căn cứ. Nút Đưa vào Sổ yêu cầu chỉ đưa vào ngăn Chờ duyệt.
+- Lên xong, người giao việc cho AI nhận một tin chuông có nút mở thẳng tab.
 - Ghim menu: mỗi người ghim nhiều nhất 6 màn hay dùng lên đầu menu, xếp được thứ tự. Mỗi dự án một danh sách riêng, Trung tâm cũng có. Trên điện thoại các màn ghim nằm ở thanh dưới.
 - Ghim sẵn theo vai trò: quản lý dự án đặt cho từng vai ở dự án mình, Chủ hệ thống đặt ở Trung tâm. Ai đã tự ghim thì giữ của mình. Ghim không mở thêm quyền.
 - Thông báo, Cách nhận: tắt bật từng loại riêng ở từng dự án. Tab Đã nhận lọc được theo dự án.
@@ -34,6 +39,8 @@ Cần hỏi: có, bản này đổi quyền. Quản lý dự án được đặt
 - Sau khi xử lý hàng loạt, câu báo không nhắc lại các đơn đã bỏ qua ở bước xem trước.
 
 **Nguy cơ còn lại**
+- Tri thức hỏi AI xếp chủ đề bằng từ khóa nên có thể nhầm vài câu. Mới có 22 việc bị hiểu sai nên chưa kết luận được câu lệnh thường thiếu gì.
+- Tên khách trong câu đã hỏi được che theo cách gọi khách, anh, chị. Tên đứng một mình thì máy chưa nhận ra.
 - Khóa từng Page và khóa phiên Claude Code chỉ đổi được trong dự án, nên Chủ hệ thống phải là thành viên có vai quản lý của dự án đó.
 - Kiểm soát lỗi ban đêm mới thử bằng dữ liệu dựng sẵn, chưa chạy đêm nào trên máy chủ thật. Phần soát là máy đối chiếu số đo, chưa đọc hiểu mã.
 - Báo cáo: hơn 600 việc cũ không ghi ai làm nên để riêng một nhóm. Báo cáo của agent còn trống tới khi các phiên bắt đầu ghi.

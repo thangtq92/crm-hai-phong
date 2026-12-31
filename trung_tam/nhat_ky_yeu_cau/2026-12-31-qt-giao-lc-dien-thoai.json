@@ -1,0 +1,41 @@
+[
+ {
+  "id": "qt-3112-giao-lc-dien-thoai",
+  "luc": "2026-12-31T13:15",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "viec/lc-tri-thuc-hoi-ai",
+  "hoi": "Tài khoản này điều phối nên hạn chế dùng chạy lệnh làm việc, dồn nhiều 2 coder kia cho tôi nhé",
+  "ket_qua": "GIAO VIỆC lc: phần màn hình, làm SAU tab Tri thức hỏi AI.\n1) Điện thoại, màn Đơn hàng ở chế độ Chọn: nhãn nhà mạng che chữ Thu COD; tên người dài làm tràn nhãn lọc.\n2) Xử lý hàng loạt: câu báo sau khi xong nhắc lại các đơn đã bỏ qua ở bước xem trước, kèm lý do.\nTab Tri thức hỏi AI: phiếu qt-3112-giao-lc-tri-thuc ghi qt gom và đưa lên. Nay đổi: lc tự kiểm, tự lấy số bản, tự gộp theo mục 7 CLAUDE.md.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên qt không mở được phiên của lc. Phiếu chỉ được làm khi có phiên lc mở và đọc nhánh này.",
+  "giai_phap": "LÀM: nhận việc thì đẩy một commit lên nhánh ngay. Trước khi sửa, chạy ban-cat/ai_lam.py với các tệp định sửa, có người đang sửa thì dừng và ghi vào van_de. Mỗi mục một commit. Người viết tự chạy bộ kiểm, tự thử tấn công, tự mở màn ở máy tính và điện thoại, tự sửa tới khi GitHub đạt. Lấy số bản, gộp vào main theo mục 7 CLAUDE.md; bản đổi quyền thì ghi Cần hỏi: có. Phiên qt chỉ xếp thứ tự gộp và báo chủ dự án.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "qt viết phiếu, giao lc",
+    "luc": "2026-12-31T13:15"
+   },
+   {
+    "ten": "lc nhận việc",
+    "luc": ""
+   },
+   {
+    "ten": "lc viết, kiểm xong",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ }
+]

@@ -16,10 +16,17 @@ const skNutTren = (el, cache, tt) => {
   const goi = k => b => $('#trang > .trang-suc-khoe')?._nut?.[k](b); on(o, 'click', '[data-cache]', goi('cache')); on(o, 'click', '[data-tang-toc]', goi('tt'));
 };
 /* Sức khỏe hệ thống: câu kết luận kèm việc cần làm, hình phòng máy, bốn số chính, rồi năm nhóm số đo và phần kỹ thuật gập sẵn (khung ở suc-khoe-viec.js) */
+/* Dải tab trên cùng: Số đo (mọi thẻ đang có) và Tri thức hỏi AI (tri-thuc.js, chỉ tải khi mở). Chỉ người xem được Sổ yêu cầu mới thấy, máy chủ kiểm lại */
+const skTab = (el, dang) => {
+  if (!App.duocVao('so-yeu-cau') || $('.sk-tab', el)) return; const t = document.createElement('div'); t.className = 'sk-tab'; $('.dau', el).after(t);
+  ve(t, html`<nav class="tab gach" aria-label="Phần của Sức khỏe hệ thống">${[['', 'Số đo'], ['tri-thuc', 'Tri thức hỏi AI']].map(([k, ten]) => html`<button type="button" data-sk-tab="${k}" aria-pressed="${String(k === dang)}">${ten}</button>`)}</nav>`);
+  on(t, 'click', '[data-sk-tab]', b => App.diToi('suc-khoe', b.dataset.skTab ? { the: b.dataset.skTab } : {}));
+};
 App.page('suc-khoe', {
   ten: 'Sức khỏe hệ thống', icon: 'may',
   async render(el, q) {
-    if (q.the === 'golive') return veGolive(el, q); if (q.the === 'ma') { const { the, ...con } = q; return location.replace('#cau-truc' + (Object.keys(con).length ? '?' + new URLSearchParams(con) : '')); } /* Cấu trúc mã đã sang Phòng phát triển hệ thống, đường dẫn cũ vẫn mở đúng */ if (q.the === 'on-dinh') return veOnDinh(el, q);
+    if (q.the === 'tri-thuc') { await taiJs('/tt/js/tri-thuc.js'); await veTriThuc(el, q); return skTab(el, 'tri-thuc'); }
+    if (q.the === 'golive') { await veGolive(el, q); return skTab(el, ''); } if (q.the === 'ma') { const { the, ...con } = q; return location.replace('#cau-truc' + (Object.keys(con).length ? '?' + new URLSearchParams(con) : '')); } /* Cấu trúc mã đã sang Phòng phát triển hệ thống, đường dẫn cũ vẫn mở đúng */ if (q.the === 'on-dinh') { await veOnDinh(el, q); return skTab(el, ''); }
     const ky_ = ['7', '30'].includes(q.ky) ? q.ky : '1', [d, coSaBan] = await Promise.all([api.get('/tt/api/suc-khoe', { ky: ky_ }), skTaiSaBan()]);
     const di = them => App.diToi('suc-khoe', Object.fromEntries(Object.entries({ ...q, trang: '', ...them }).filter(([, v]) => v)));
     const MUC = SK_MUC, bac = SK_BAC;
@@ -122,7 +129,7 @@ App.page('suc-khoe', {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint16Array.from(s, c => c.charCodeAt(0))], { type: 'text/csv' }));
       a.download = `suc-khoe-${ky_ === '1' ? '24-gio' : ky_ + '-ngay'}-${d.luc.slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); App.toast('Đã tải ' + a.download);
     };
-    skDoiThe(el);
+    skDoiThe(el); skTab(el, '');
     on(el, 'click', '[data-dh="ram"], [data-dh="dia"]', b => ODau.moRa(b.dataset.dh));
     on(el, 'click', '[data-so]', b => skBang(b.dataset.so, ky_, d.chu));
     on(el, 'click', '[data-moi]', () => App.lamMoi());
