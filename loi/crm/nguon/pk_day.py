@@ -593,14 +593,19 @@ def _ket(v, d):
         if d['tt'] == 'xong':
             _bo_moc(db, v['oid'])
         if d['tt'] == 'xong' and v.get('n'):  # hết việc: từ đây POS Cake quyết, chép nốt phần vòng kéo đã gác lại
-            n, shop = v['n'], v['ch']['shop']
-            so_cu = one(db.execute('SELECT cap_nhat FROM nguon_don WHERE nguon=? AND shop=? AND ma_ngoai=?', (pc.NGUON, shop, n['ma'])))
-            try:
-                pc._trong_moc(db, lambda: pc.ghi_don(db, {**cau_hinh(db, pc.NGUON), 'shop': shop}, n, lai=not so_cu or n['cap_nhat'] >= so_cu['cap_nhat']))
-            except pc.sqlite3.OperationalError:
-                raise
-            except Exception as e:
-                logging.warning('Đẩy đơn: đơn #%s đã sang nhưng chưa chép lại được bản POS (%s)', v['oid'], type(e).__name__)
+            chep_lai(db, v)
+
+
+def chep_lai(db, v):
+    """Ghi bản POS Cake vừa đọc (v['n']) vào đơn CRM."""
+    n, shop = v['n'], v['ch']['shop']
+    so_cu = one(db.execute('SELECT cap_nhat FROM nguon_don WHERE nguon=? AND shop=? AND ma_ngoai=?', (pc.NGUON, shop, n['ma'])))
+    try:
+        pc._trong_moc(db, lambda: pc.ghi_don(db, {**cau_hinh(db, pc.NGUON), 'shop': shop}, n, lai=not so_cu or n['cap_nhat'] >= so_cu['cap_nhat']))
+    except pc.sqlite3.OperationalError:
+        raise
+    except Exception as e:
+        logging.warning('Đẩy đơn: đơn #%s đã sang nhưng chưa chép lại được bản POS (%s)', v['oid'], type(e).__name__)
 
 
 def _tim(goi, shop, tu, tim=''):
@@ -949,6 +954,8 @@ def chay():
             ds = [] if not bat(db) or cau_hinh(db, MA_CH).get('dung') else [r[0] for r in db.execute("SELECT order_id FROM pos_day WHERE tt='cho' AND hen<=? ORDER BY hen, xep_luc, order_id LIMIT 200", (int(time.time()),))]
         if not [oid for oid in ds if gui_mot(oid)]:
             break
+    from . import pk_xn  # muộn để khỏi vòng
+    pk_xn.chay()
     _nha()
 
 

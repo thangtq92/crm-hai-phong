@@ -700,10 +700,11 @@ def ghi_don(db, ch, n, lai=False, sdt=''):
     uid = nv[n['nv']]['uid'] if n['nv'] else None
     thieu_nv = bool(n['nv'] and not uid)
     o = one(db.execute('SELECT * FROM orders WHERE id=?', (so_cu['order_id'],))) if so_cu and so_cu['order_id'] else None
-    from . import pk_day
+    from . import pk_day, pk_xn
     o = o or pk_day.nhan_ve(db, ch, n)
     if o:
         _ghi_so(db, ch, n, o['id'], '', _don_cu(db, ch, o, n, uid) or thieu_nv)
+        pk_xn.tu_pos(db, so_cu, n, o['id'])
         return 'sua'
     sdt = sdt or n['sdt']
     if n['tt_goc'] == 7 or (n['tt'] == HUY and not sdt):  # đơn nháp đã xóa trước khi CRM thấy: chỉ ghi sổ, không tạo khách rác
@@ -717,6 +718,7 @@ def ghi_don(db, ch, n, lai=False, sdt=''):
         return 'loi'
     oid, thieu = _don_moi(db, ch, n, sdt, uid)
     _ghi_so(db, ch, n, oid, '', thieu or thieu_nv)
+    pk_xn.tu_pos(db, so_cu, n, oid)
     return 'moi'
 
 

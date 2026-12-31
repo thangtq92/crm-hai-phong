@@ -22,6 +22,8 @@
     const hong = v.tt === 'loi';
     return nhan(hong ? 'xau' : 'dang', `${(CHU_DAY[v.viec] || CHU_DAY.tao)[+hong]} ${noi().split(' ')[0]}`, v.loi);
   };
+  /* Kết quả gọi Đã xác nhận đang báo sang nơi bán (d.xn chỉ có khi chưa xong) */
+  App.nhanXn = d => !App.dayBat() || !d.xn || d.status !== 'Chờ giao' ? '' : d.xn.tt === 'loi' ? nhan('xau', `${noi()} chưa đổi`, d.xn.loi) : nhan('dang', `Đang báo ${noi()}`, d.xn.loi);
   App.nhanDi = d => {
     const v = App.dayBat() && d.di;
     if (!v || v.ma_vd || d.ma_vd || d.status && d.status !== 'Chờ giao') return '';

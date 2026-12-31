@@ -157,12 +157,17 @@
         if (!d.doi && !await App.hoi('Đẩy cả đơn đổi hàng?', { nut: 'Bật', giaiThich: 'Từ giờ đơn đổi lên ở CRM và tự sang POS Cake như một đơn mới. Đừng lên lại đơn đổi đó ở POS Cake, sẽ bị trùng. Món khách trả về thì vẫn nhận hàng ở POS Cake.' })) return;
         if (await App.lam(null, () => api.post(G + '/doi', { bat: !d.doi }), d.doi ? 'Đơn đổi lại lên ở POS Cake' : 'Đơn đổi giờ lên ở CRM')) await tai();
       };
+      /* Đã xác nhận: mặc định hai bên riêng nhau, quản lý bật thì đi cùng nhau */
+      const doiXn = async () => {
+        if (!d.xn && !await App.hoi('Đồng bộ Đã xác nhận với POS Cake?', { nut: 'Bật', giaiThich: 'Ghi kết quả gọi Đã xác nhận ở CRM thì đơn ở POS Cake tự sang bước Đã xác nhận, và ngược lại. Chỉ tính từ lúc bật. Kết quả khác như Không nghe, Khách báo hủy vẫn chỉ nằm trong CRM. Nên thử một đơn trước.' })) return;
+        if (await App.lam(null, () => api.post(G + '/xac_nhan', { bat: !d.xn }), d.xn ? 'Đã xác nhận ở hai bên lại riêng nhau' : 'Đã xác nhận ở hai bên giờ đi cùng nhau')) await tai();
+      };
 
       on(el, 'click', '[data-lay]', b => App.lam(b, async () => { await api.post(G + '/lay_ngay'); App.toast('Đang lấy từ POS Cake về'); await new Promise(r => setTimeout(r, 700)); }).then(ok => ok && tai()));
       on(el, 'click', '[data-day]', dayNgay);
       on(el, 'click', '[data-chay-tiep]', b => App.lam(b, () => api.post(G + '/bat', { bat: true, kho: d.kho }), 'Đã chạy tiếp chiều đẩy đi').then(ok => ok && tai()));
       on(el, 'click', '[data-bat-day]', () => hopBat(d, sauBat));
-      on(el, 'click', '[data-them-day]', b => App.menu(b, [...(App.co('cd_gia') ? [{ ten: 'Bảng phí vận chuyển', icon: 'xe', lam: () => App.bangPhi() }] : []), { ten: 'Đổi kho', icon: 'kho', lam: () => hopKho(d, sauBat) }, ...(App.doiHang && App.co('cd_tien') ? [{ ten: d.doi ? 'Thôi đẩy đơn đổi hàng' : 'Đẩy cả đơn đổi hàng', icon: 'lap', lam: () => doiDoi() }] : []), App.co('cd_tien') && { ten: 'Tắt đẩy đi', icon: 'dong', do: true, lam: () => tatDay(null) }]));
+      on(el, 'click', '[data-them-day]', b => App.menu(b, [...(App.co('cd_gia') ? [{ ten: 'Bảng phí vận chuyển', icon: 'xe', lam: () => App.bangPhi() }] : []), { ten: 'Đổi kho', icon: 'kho', lam: () => hopKho(d, sauBat) }, ...(App.doiHang && App.co('cd_tien') ? [{ ten: d.doi ? 'Thôi đẩy đơn đổi hàng' : 'Đẩy cả đơn đổi hàng', icon: 'lap', lam: () => doiDoi() }] : []), App.co('cd_tien') && { ten: d.xn ? 'Thôi đồng bộ Đã xác nhận' : 'Đồng bộ Đã xác nhận', icon: 'xong', lam: () => doiXn() }, App.co('cd_tien') && { ten: 'Tắt đẩy đi', icon: 'dong', do: true, lam: () => tatDay(null) }]));
       on(el, 'click', '[data-xem-loi]', async () => { chon.clear(); await doi({ tt: 'loi' }); oDs.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
       on(el, 'click', '[data-tt]', b => { chon.clear(); doi({ tt: b.dataset.tt }); });
       on(el, 'click', '.phan-trang [data-trang]', b => doi({ trang: +b.dataset.trang }));
