@@ -1,6 +1,7 @@
 """Khung chung: cơ sở dữ liệu, hằng số, tiện ích, đăng ký API. Không cần cài thêm thư viện."""
 import datetime as dt
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -410,6 +411,8 @@ def mo_db(duong_dan):
         raise SystemExit('Tệp dữ liệu bị hỏng. Hãy chạy KHOI-PHUC.bat để lấy lại bản sao lưu gần nhất')
     c.execute('PRAGMA journal_mode=WAL')
     m = du_an.du_lieu()
+    for t in getattr(m, 'CAN_BANG', ()):  # phần của lõi có bảng mà chỉ mục, trigger của dự án dựa vào: nạp trước, để mở dữ liệu ngoài máy chủ cũng đủ bảng
+        importlib.import_module('crm.' + t)
     con_du = san_so.con_du(c)
     _bo_dau_bang(c)
     truoc = getattr(m, 'can_truoc', lambda c: False)(c)  # dự án cần đổi tên, tách cột trước khi thêm cột mới
