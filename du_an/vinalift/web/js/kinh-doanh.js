@@ -1,7 +1,7 @@
 'use strict';
-/* Màn Kinh doanh: Luồng (marketing sang kinh doanh sang sau bán), Bàn giao, Cơ hội, Khách, Phân tích. Ngăn cơ hội ở kd-co-hoi.js, hồ sơ khách ở kd-khach.js, phân tích ở kd-phan-tich.js */
+/* Màn Kinh doanh: Luồng (marketing sang kinh doanh sang sau bán), Bàn giao, Cơ hội, Khách, Bằng chứng, Phân tích. Ngăn cơ hội ở kd-co-hoi.js, hồ sơ khách ở kd-khach.js, phân tích ở kd-phan-tich.js */
 (() => {
-  const TAB = [['luong', 'Luồng việc'], ['giao', 'Bàn giao'], ['co-hoi', 'Cơ hội'], ['khach', 'Khách 360'], ['phan-tich', 'Phân tích']];
+  const TAB = [['luong', 'Luồng việc'], ['giao', 'Bàn giao'], ['co-hoi', 'Cơ hội'], ['khach', 'Khách 360'], ['bang-chung', 'Bằng chứng'], ['phan-tich', 'Phân tích']];
   const CHANG = { nuoi: ['Marketing nuôi', 'loa', 'xanh', '#khach-muc-tieu'], giao: ['Chờ kinh doanh nhận', 'chuong', 'cam', '#kinh-doanh?tab=giao'], ban: ['Đang bán', 'dich', 'tim', '#kinh-doanh?tab=co-hoi'], chot: ['Đã thắng', 'xong', 'la', '#kinh-doanh?tab=co-hoi&tt=thang'], sau: ['Sau bán', 'may', 'ngoc', '#kinh-doanh?tab=khach&loc=da_mua'] };
   const thieu = ds => ds.length ? html`<span class="mo">Còn thiếu: ${ds.map(t => t[0].toLowerCase() + t.slice(1)).join('; ')}</span>` : html`<em class="mk-co kd-du">Đủ chín</em>`;
 
@@ -13,9 +13,10 @@
   const manLuong = async el => {
     const d = await api.get('/api/dv/kd/luong');
     ve(el, html`<ol class="kd-luong">${d.chang.map((c, i) => { const [ten, ic, mau, href] = CHANG[c.khoa]; const trong_ = html`<i>${icon(ic)}</i><small>${i + 1}. ${ten}</small><b class="so">${fmt.so(c.so)}</b><span>${c.phu}</span>`; return html`<li class="tm-${mau}">${c.khoa === 'nuoi' && !App.co('chien-dich') ? html`<div>${trong_}</div>` : html`<a href="${href}">${trong_}</a>`}</li>`; })}</ol>
-      <section class="khoi"><h2>Việc chờ bạn</h2>${d.viec.length ? html`<ul class="kd-viec">${d.viec.map(v => html`<li><button type="button" ${v.ch_id ? html`data-ch="${v.ch_id}"` : html`data-toi-giao`}><em class="mk-co ${v.m === 'xam' ? '' : v.m}">${v.loai}</em><span><b>${v.ten}</b><small>${v.nd}</small></span><time class="${v.m === 'do' ? 'qua-han' : 'mo'}">${v.ngay ? fmt.ngay(v.ngay) : ''}</time></button></li>`)}</ul>` : trong('Không có việc nào đang chờ bạn', 'Phiếu bàn giao, việc tiếp theo, báo giá chờ duyệt và tài liệu cần làm sẽ hiện ở đây.')}</section>
+      <section class="khoi"><h2>Việc chờ bạn</h2>${d.viec.length ? html`<ul class="kd-viec">${d.viec.map(v => html`<li><button type="button" ${v.ch_id ? html`data-ch="${v.ch_id}"` : v.bc ? html`data-toi-bc` : html`data-toi-giao`}><em class="mk-co ${v.m === 'xam' ? '' : v.m}">${v.loai}</em><span><b>${v.ten}</b><small>${v.nd}</small></span><time class="${v.m === 'do' ? 'qua-han' : 'mo'}">${v.ngay ? fmt.ngay(v.ngay) : ''}</time></button></li>`)}</ul>` : trong('Không có việc nào đang chờ bạn', 'Phiếu bàn giao, việc tiếp theo, báo giá chờ duyệt và tài liệu cần làm sẽ hiện ở đây.')}</section>
       <details class="kd-cach"><summary>${icon('xuong')}Hai phòng phối hợp thế nào</summary><ol><li><b>Marketing nuôi khách</b> ở màn Khách mục tiêu tới khi đủ năm điều: biết nhu cầu, biết ít nhất 3 vai quyết định, khách đã trả lời, đã chấm điểm, biết tiêu chuẩn.</li><li><b>Bàn giao</b> kèm tóm tắt. Kinh doanh nhận hoặc trả lại trong ${Kd.k().ngay_nhan} ngày làm việc. Trả lại phải ghi thiếu gì.</li><li><b>Kinh doanh theo cơ hội</b>. Sang báo giá, đấu thầu, thắng thì giai đoạn ở Khách mục tiêu tự đổi theo.</li><li><b>Cần tài liệu</b> thì nhờ marketing ngay trong cơ hội, có người làm và ngày cần.</li><li><b>Thắng hay thua đều ghi lý do</b>. Phân tích gom lại để marketing biết nên tìm khách nào, viết gì.</li></ol></details>`);
     on(el, 'click', '[data-ch]', b => App.lam(b, () => App.moCoHoi(+b.dataset.ch)));
+    on(el, 'click', '[data-toi-bc]', () => { location.hash = '#kinh-doanh?tab=bang-chung'; });
     on(el, 'click', '[data-toi-giao]', () => { location.hash = '#kinh-doanh?tab=giao'; });
   };
 
@@ -69,18 +70,46 @@
     await goi();
   };
 
+  /* Sổ bằng chứng: gửi khách cái gì cũng phải còn hạn, có chứng từ, được phép nêu tên */
+  const suaBc = (r, sau) => { const k = Kd.k().bc, x = r || { loai: 'chung_chi' }, ma = Dv.maMoi(); App.modal({ tieuDe: r ? 'Sửa bằng chứng' : 'Thêm bằng chứng', nut: 'Lưu', than: html`<div class="luoi">${r ? '' : o('Loại', chon('loai', Kd.doi(k.loai), x.loai), { ca: true, bat: true })}${o('Tên', Kd.oChu('ten', x.ten, 200, { goi: 'Ví dụ: ISO 9001, Cổng trục 50 tấn cảng A' }), { ca: true, bat: true })}
+      ${o('Số chứng chỉ, số biên bản', Kd.oChu('ma_so', x.ma_so, 80))}${o('Nơi cấp, bên xác nhận', Kd.oChu('noi_cap', x.noi_cap, 160))}${o('Hết hạn ngày', oNgay('het_han', x.het_han), { goi: 'Không có hạn thì để trống' })}<div data-ten>${o('Nêu tên khách', chon('quyen', Kd.doi(k.quyen), x.quyen || 'chua'))}</div>${o('Link chứng từ', Kd.oLink('link', x.link), { ca: true })}
+      ${o('Người giữ', chon('giu_id', Mk.dsNguoi(x.giu_id), x.giu_id || '', { rong: 'Chưa giao' }))}${o('Chốt trước ngày', oNgay('han', x.han))}${o('Nội dung', Kd.oDai('nd', x.nd, 2000), { ca: true, goi: 'Thông số chính. Tài liệu lệch nhau thì ghi cả hai số và nguồn' })}</div>`,
+    mo: d => { const s = $('[name=loai]', d), xem = () => { $('[data-ten]', d).hidden = (s ? s.value : x.loai) !== 'du_an'; }; xem(); s?.addEventListener('change', xem); },
+    luu: async f => { if (!f.ten) throw new Error('Nhập tên'); await Kd.gui('/bc', { ...f, ...(r ? { id: r.id, updated: r.updated } : { ma_gui: ma }) }); App.toast('Đã lưu'); await sau(); } }); };
+  const manBangChung = async (el, q) => {
+    const k = Kd.k().bc, L = { q: '', loai: '', loc: q.loc || 'het', trang: 1, moi_trang: soDong() }, NUT = ['Thu lại', 'Cho dùng nội bộ', 'Cho công khai']; let d;
+    ve(el, html`<div class="dv-tt-dau" data-o></div><div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm tên, số chứng chỉ" aria-label="Tìm bằng chứng" enterkeyhint="search">${chon('loai', Kd.doi(k.loai), '', { rong: 'Mọi loại', nhan: 'Loại' })}</div><div data-noi></div>`);
+    const noi = $('[data-noi]', el), tim = b => d.ds.find(r => r.id === +b.closest('[data-id]').dataset.id);
+    const the = r => html`<article class="khoi kd-giao" data-id="${r.id}"><header><div><small class="mo">${k.loai[r.loai]}</small><h3>${r.ten}</h3></div><span class="mk-tt ${r.het ? 'do' : ['cam', 'xanh', 'la'][r.tt]}">${r.het ? 'Đã hết hạn' : k.tt[r.tt]}</span></header>
+      ${r.ma_so || r.noi_cap ? html`<p>${[r.ma_so, r.noi_cap].filter(Boolean).join(', ')}</p>` : ''}${r.nd ? html`<p class="xuong">${r.nd}</p>` : ''}${r.loai === 'du_an' ? html`<p><em class="mk-co ${{ chua: 'cam', an: '', duoc: 'la' }[r.quyen]}">${k.quyen[r.quyen]}</em></p>` : ''}${r.tt < 2 && r.thieu.length ? html`<p class="mo">Để công khai còn: ${r.thieu.join('; ').toLowerCase()}</p>` : ''}
+      <footer><span>${Mk.nguoi(r.giu_id, 'Chưa có người giữ')}</span><small class="${r.het || r.qua ? 'qua-han' : 'mo'}">${r.het_han ? `Hết hạn ${fmt.ngay(r.het_han)}${r.sap ? ', sắp tới' : ''}` : r.han && !r.tt ? `Chốt trước ${fmt.ngay(r.han)}` : ''}</small></footer>
+      <div class="dv-viec">${r.link ? html`<a class="nut" href="${r.link}" target="_blank" rel="noopener noreferrer">${icon('ra')}Mở chứng từ</a>` : ''}${r.nut.map(t => html`<button type="button" class="nut" data-dat="${t}">${NUT[t]}</button>`)}${r.sua ? html`<button type="button" class="nut" data-sua-bc>${icon('sua')}Sửa</button><button type="button" class="nut-icon" data-bo-bc aria-label="Bỏ bằng chứng" title="Bỏ">${icon('xoa')}</button>` : ''}</div></article>`;
+    const tai = async () => {
+      d = await App.nap(noi, () => api.get('/api/dv/kd/bc', L)); const s = d.so, O = (khoa, ten, so, ic, mau) => ({ khoa, ten, so, icon: ic, mau: so ? mau : 'xam' });
+      veEm($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: L.loc, nhan: 'Tình trạng', ds: [O('het', 'Tất cả', s.het, 'dich', 'xanh'), O('can', 'Cần chốt', s.can, 'dong_ho', 'cam'), O('dung', 'Được công khai', s.dung, 'xong', 'la'), O('han', 'Hết hoặc sắp hết hạn', s.han, 'canh', 'do'), O('ten', 'Chưa hỏi nêu tên', s.ten, 'chat', 'cam')] }));
+      veEm(noi, d.ds.length ? html`${phanTrang(d)}<div class="kd-luoi">${d.ds.map(the)}</div>` : html`<div class="khoi">${trong('Chưa có bằng chứng nào ở đây', 'Ghi chứng chỉ, dự án đã làm, biên bản thử. Có đủ chứng từ thì quản lý kinh doanh cho dùng.')}</div>`);
+    };
+    const goi = Mk.taiBao(el, noi, tai); el.taiBc = goi;
+    Mk.ganLoc(el, L, goi);
+    on(el, 'click', '[data-dat]', b => App.lam(b, async () => { const r = tim(b); await Kd.gui('/bc/dat', { id: r.id, tt: +b.dataset.dat, updated: r.updated }); await goi(); }, 'Đã chuyển'));
+    on(el, 'click', '[data-sua-bc]', b => suaBc(tim(b), goi));
+    on(el, 'click', '[data-bo-bc]', b => { const r = tim(b); App.lam(b, async () => { if (await App.hoi(`Bỏ ${r.ten}?`, { nut: 'Bỏ' })) { await Kd.gui('/bc/bo', { id: r.id }); await goi(); } }); });
+    await goi();
+  };
+
   App.page('kinh-doanh', {
     ten: 'Kinh doanh', icon: 'dich', nhom: 'Kinh doanh', quyen: ['kinh-doanh'],
     async render(el, q) {
       await Kd.nap();
       const tab = TAB.some(t => t[0] === q.tab) ? q.tab : 'luong', ghi = Kd.k().quyen.ghi;
-      const nut = tab === 'khach' && !q.id ? html`<button type="button" class="nut chinh" data-them-b2b>${icon('them')}Thêm khách</button>` : tab === 'co-hoi' ? html`<button type="button" class="nut chinh" data-them-ch>${icon('them')}Thêm cơ hội</button>` : '';
+      const nut = tab === 'khach' && !q.id ? html`<button type="button" class="nut chinh" data-them-b2b>${icon('them')}Thêm khách</button>` : tab === 'co-hoi' ? html`<button type="button" class="nut chinh" data-them-ch>${icon('them')}Thêm cơ hội</button>` : tab === 'bang-chung' ? html`<button type="button" class="nut chinh" data-them-bc>${icon('them')}Thêm bằng chứng</button>` : '';
       ve(el, html`<div class="dau"><div><h1>Kinh doanh</h1></div><div class="nhom-nut">${ghi ? nut : ''}</div></div><nav class="tab gach" aria-label="Phần">${TAB.map(([m, t]) => html`<button type="button" data-tab="${m}" aria-pressed="${String(m === tab)}">${t}</button>`)}</nav><div data-tab-noi></div>`);
       on(el, 'click', '[data-tab]', b => { location.hash = '#kinh-doanh?tab=' + b.dataset.tab; });
       on(el, 'click', '[data-them-ch]', b => App.lam(b, () => App.suaCoHoi()));
+      on(el, 'click', '[data-them-bc]', () => suaBc(null, () => noi.taiBc()));
       on(el, 'click', '[data-them-b2b]', () => App.themKhachB2b());
       const noi = $('[data-tab-noi]', el);
-      await ({ luong: manLuong, giao: manGiao, 'co-hoi': manCoHoi, khach: App.manKhach360, 'phan-tich': App.manPhanTich })[tab](noi, q);
+      await ({ luong: manLuong, giao: manGiao, 'co-hoi': manCoHoi, khach: App.manKhach360, 'bang-chung': manBangChung, 'phan-tich': App.manPhanTich })[tab](noi, q);
       if (q.ch) setTimeout(() => { history.replaceState(history.state, '', '#kinh-doanh?tab=' + tab); App.moCoHoi(+q.ch); });
     },
   });

@@ -4,7 +4,7 @@ hoi: Đơn giao chưa được thì gọi ai, làm gì trước?
 tom: Gọi khách trong ngày hãng báo giao hụt để xin giao lại, theo hàng đang quay về tới khi nhận đủ.
 ai: sale, cskh, quanly
 man: hoan-hang, pos-hoan
-tep: loi/web/js/pos-hoan.js, loi/web/js/dong-bo.js, loi/crm/api_pos_hoan.py, loi/crm/cuu_don.py, du_an/msmile/web/js/hoan-hang.js, du_an/msmile/api_hoan.py, du_an/msmile/web/js/doi-hang.js, du_an/msmile/api_doi_hang.py
+tep: loi/web/js/pos-hoan.js, loi/web/js/dong-bo.js, loi/crm/api_pos_hoan.py, loi/crm/cuu_don.py, trung_tam/cuu_don.py, du_an/msmile/web/js/hoan-hang.js, du_an/msmile/api_hoan.py, du_an/msmile/web/js/doi-hang.js, du_an/msmile/api_doi_hang.py
 tiep: don-dang-o-dau, so-hay-hoan, ton-kho-dut-hang
 ---
 Hãng chỉ thử giao vài lần rồi trả hàng. Gọi khách trong ngày đầu bị hụt thì nhiều đơn còn cứu được. Để hàng về tới kho là mất phí hai chiều và mất luôn đơn.
@@ -42,6 +42,10 @@ Làm lần lượt từ trên xuống:
 - Ba nút kết quả: [[Giao lại]], [[Khách hủy]], [[Chưa nghe máy]]. Bấm nhầm thì bấm lại để bỏ. Hãng giao hụt thêm lần nữa thì đơn quay lại đầu danh sách, phải gọi lại.
 
 Phần hình đầu màn có ô [[Tiền cứu được]]: đơn đã gọi rồi giao được, tính theo tuần.
+
+:::quan-ly
+Đơn giao hụt quá 2 giờ làm việc mà chưa ai liên hệ khách thì chuông báo người có quyền chia khách. Hụt ngoài giờ làm thì tính từ đầu ca sau, nghỉ trưa và ngày lễ không tính. Bấm kết quả gọi, ghi liên hệ ở khách, hoặc nhắn khách ở màn Tin nhắn là đơn tự rời tin. Nhắn qua Zalo riêng thì nhớ bấm kết quả, CRM không tự biết.
+:::
 
 ## Màn Hoàn hàng, ghi kết quả từng cuộc gọi
 
@@ -84,7 +88,7 @@ Chỉ có ở dự án bật đổi hàng, và chỉ với đơn khách đã nh�
 Nút cuối là [[Tạo đơn đổi]] thì đơn đổi lên ngay ở CRM. Dự án có bật đẩy đơn đổi thì đơn tự sang POS Cake, đừng lên lại bên đó kẻo trùng. Món khách trả về vẫn nhận ở POS Cake.
 
 :::quan-ly
-Bật ở màn [[Đồng bộ POS]], phần đẩy đơn: bấm nút ba chấm, chọn [[Đẩy cả đơn đổi hàng]]. Ban đầu phần này tắt.
+Bật ở màn [[Đồng bộ POS]], phần đẩy đơn: bấm nút ba chấm, chọn [[Đẩy cả đơn đổi hàng]]. Ban đầu phần này tắt, và do Chủ hệ thống bật.
 :::
 
 ## Mã nào, nơi nào hay bị hoàn

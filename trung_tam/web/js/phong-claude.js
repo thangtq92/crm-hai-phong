@@ -12,7 +12,7 @@ App.page('phong-claude', {
   ten: 'Phòng Claude', icon: 'may',
   async render(el, q) {
     let [d, co] = await Promise.all([api._goi(PC), pcTai()]), hen = 0, dangHoi = false, mat = false, luc = Date.now(), daHien = false, coKhoa = null;
-    ve(el, html`<div class="dau"><div><h1>Phòng Claude</h1><p data-luc></p></div><button type="button" class="nut-icon" data-lai aria-label="Lấy số mới" title="Lấy số mới">${icon('lap')}</button></div>
+    ve(el, html`${plThe('phong-claude')}<div class="dau"><div><h1>Phòng Claude</h1><p data-luc></p></div><button type="button" class="nut-icon" data-lai aria-label="Lấy số mới" title="Lấy số mới">${icon('lap')}</button></div>
       <div data-im></div><div data-canh>${co ? '' : html`<p class="mo">Chưa tải được hình phòng máy. Bảng bên dưới vẫn đủ số.</p>`}</div><section class="pc-o-bang" data-bang-luong></section><div data-o-khoa></div>`);
     const bang = pcBang($('[data-bang-luong]', el)), bam = (v, x) => ({
       phien: () => bang.loc({ phien: x }), buoc: () => bang.loc({ buoc: x }), tat_ca: () => bang.loc({ buoc: 'chay' }), yeu_cau: () => App.diToi('so-yeu-cau', { tab: 'duyet' }), golive: () => App.diToi('suc-khoe', { the: 'golive' }), may_chu: () => App.diToi('suc-khoe'),

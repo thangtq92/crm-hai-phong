@@ -9,7 +9,7 @@
 .trang-don td { white-space: nowrap; } .don-khach { max-width: 220px; } .don-khach .co-dd > div { flex: 1; }
 .don-chu { display: block; max-width: 100%; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--chu); text-align: left; cursor: pointer; } .don-chu:hover { color: var(--chinh); text-decoration: underline; }
 
-.don-da-thu { color: var(--tot); font-weight: 600; } .don-tien-o b { font-weight: 650; } .don-tien-o b i { font-style: normal; font-weight: 500; }
+.don-tien-o b { font-weight: 650; } .don-tien-o b i { font-style: normal; font-weight: 500; }
 .don-lydo { max-width: 150px; margin-top: 2px; } .don-nv { max-width: 150px; } .don-nv .co-dd { gap: 7px; } .don-nv .cat { max-width: 124px; color: var(--chu); font-weight: 700; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .don-nut .nut-icon .icon, .don-xem [data-khac] .icon { stroke-width: 3; }
 .don-nut { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
@@ -34,7 +34,7 @@
 @media (min-width: 861px) { .trang-don .bang > table td { max-width: 250px; } .trang-don .bang > table td.don-sp { width: 250px; white-space: normal; } .trang-don .bang > table td.don-khach { width: 235px; } .trang-don .bang > table td.don-giao { width: 200px; } .don-sp-o { width: max-content; max-width: 230px; } .don-sp-o > div { flex: 0 1 auto; } }
 
 /* Thông tin từ POS Cake */
-.don-pos-chu { max-width: 100%; } .don-sp .tt + .don-hang-chu { margin-top: 3px; } .don-vuong { font-weight: 600; } .don-mvd { display: block; } .don-ma, .don-giao { font-variant-numeric: tabular-nums; }
+.don-pos-chu { max-width: 100%; } .don-sp .tt + .don-hang-chu { margin-top: 3px; } .don-vuong { font-weight: 600; } .don-mvd { display: block; } .don-giao { font-variant-numeric: tabular-nums; }
 .don-pos { display: grid; gap: 14px; } .don-pos h3 { margin: 0 0 4px; font-size: 15px; } .don-ct { margin: 0; } .don-ct > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; padding: 5px 0; border-top: 1px solid var(--vien); } .don-ct dt { color: var(--chu-mo); } .don-ct dd { margin: 0; overflow-wrap: anywhere; }
 .don-nhan-hang { overflow-wrap: anywhere; align-items: flex-start; } .don-nhan-hang .ten-goi { display: inline-flex; margin-right: 8px; vertical-align: middle; }
 .don-xem footer .chinh { min-width: 130px; } .don-xem footer [data-khac] { margin-right: auto; }
@@ -166,7 +166,7 @@
 .dlm-tim { display: flex; gap: 6px; padding: 2px 8px 6px; } .dlm-tim input { flex: 1; min-width: 0; } .dlm-tim .nut { flex: none; } .dlm-ds { max-height: 216px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--vien); }
 .dlm-ds label { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 0 11px; cursor: pointer; } .dlm-ds label[hidden] { display: none; } .dlm-ds label:hover { background: var(--nen); } .dlm-ds label:has(:checked) { background: var(--chinh-nhat); } .dlm-ds b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dlm-ds span { color: var(--chu-mo); } .dlm-khong { margin: 0; padding: 10px 11px; } .dlm-ds input { flex: none; }
 @media (max-width: 860px) { .dlm > summary, .dlm-ds label { min-height: 46px; } .dlm-ds { max-height: 240px; } }
-.don-dang:empty { display: none; } .don-dang { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px; } .don-dang button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 11px; border: 0; border-radius: 15px; background: var(--chinh-nhat); color: var(--chinh); font: 600 13px var(--phong-so), system-ui, sans-serif; cursor: pointer; } .don-dang .icon { width: 13px; height: 13px; }
+.don-dang:empty { display: none; } .don-dang { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px; } .don-dang button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 11px; border: 0; border-radius: 15px; background: var(--chinh-nhat); color: var(--chinh); font: 600 13px var(--phong-so), system-ui, sans-serif; cursor: pointer; } .don-dang .icon { flex: none; width: 13px; height: 13px; } .don-dang button { max-width: 100%; padding-block: 4px; overflow-wrap: anywhere; text-align: left; }
 
 .trang-don .dau { margin-bottom: 14px; } .trang-don .dau > :first-child { margin-right: 14px; } .don-dt { display: flex; align-items: center; gap: 12px; margin-right: auto; } .don-dt > div { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 10px; line-height: 1.3; } .don-dt b { grid-row: 1 / 3; align-self: center; font-size: 22px; letter-spacing: -.01em; } .don-dt :is(span, small) { color: var(--chu-mo); font-size: var(--chu-nho); } .don-dt i { font-style: normal; }
 .don-viec:empty { display: none; } .don-viec { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 1 auto; min-width: 0; } .don-viec button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 11px; border: 1px solid var(--vien); border-radius: 19px; background: var(--mat); color: var(--chu); font: 600 14px var(--phong-so), system-ui, sans-serif; white-space: nowrap; cursor: pointer; } .don-viec button:hover { border-color: var(--chinh-vien); } .don-viec .icon { width: 16px; height: 16px; } .don-viec small { font-weight: 500; color: var(--chu-mo); }
@@ -206,7 +206,12 @@
   .bang.the .don-tin { display: block; font-size: 13px; color: var(--chu-mo); } .bang.the .don-tin:empty { display: none; } .don-tin .don-no { margin: 0; } .don-tin .di-nhan { display: inline; margin-right: 6px; } .don-tin .di-nhan small { display: none; } .don-tin .di-nhan .tt { line-height: 18px; }
   .trang-don .bang.the td.don-o-nut { position: absolute; grid-area: auto; right: 4px; bottom: 6px; } .don-nut { gap: 4px; } .don-nut .nut { min-height: 44px; padding: 0 10px; border-color: var(--chinh-vien); background: var(--chinh-nhat); color: var(--chinh); } .don-nut .nut-icon { width: 44px; height: 44px; }
   .dang-chon.trang-don .bang.the td.don-sp { padding-right: 0 !important; }
+  /* Màn hẹp hoặc đang chọn nhiều: hết chỗ thì nhãn nhà mạng xuống dòng, không đè lên cột tiền */
+  .bang.the .don-khach .so-mang { display: inline-flex; flex-wrap: wrap; white-space: normal; } .bang.the .don-khach .so-dt { margin-right: 6px; } .bang.the .don-khach .mang { margin-left: 0; }
 }
+/* Máy rất hẹp: tên với số điện thoại một khối đủ rộng, trạng thái và tiền xuống dưới. Để cạnh nhau thì số đè lên Thu COD */
+@media (max-width: 379px) { .dang-chon.trang-don .bang.the tbody tr { grid-template: "khach" auto "tt" auto "tien" auto "hoan" auto "sp" auto / minmax(0, 1fr); } }
+@media (max-width: 339px) { .trang-don .bang.the tbody tr { grid-template: "khach" auto "tt" auto "tien" auto "hoan" auto "sp" auto / minmax(0, 1fr); } }
 @media (min-width: 861px) and (max-width: 1500px) { .trang-don .bang > table td.don-sp { width: 176px; max-width: 176px; min-width: 0; } .don-sp-o { max-width: 168px; } .trang-don .bang > table :is(td, th):not(:first-child) { padding-inline: 4px; } }
 /* Máy tính không vuốt được: không đủ chỗ thì xuống hàng, không giấu mục nào */
 @media (min-width: 861px) { .don-thanh .don-viec button { padding-inline: 9px; font-size: 13px; } .don-thanh .phan-trang { gap: 8px; } .trang-don :is(.goc-the, .don-giao, .don-goi-o, .don-nv) { padding-inline: 6px; } .trang-don .goc-the > .tt { font-size: 12px; padding-inline: 7px; } .trang-don .goc-the > .tt::before { display: none; } }

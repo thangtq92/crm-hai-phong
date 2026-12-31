@@ -9,7 +9,7 @@ import subprocess
 import sys
 import threading
 
-from . import du_an, goi_thue, nen, ra_ma
+from . import du_an, goi_thue, nen, ra_ma, uu_tien
 from .ghi_dia import _ghi_tep
 from .ct_phan_tich import SO_DOT, doc_git, tep_cua
 from .nen import Loi, bay_gio, chuoi, khong_dau, route
@@ -29,10 +29,9 @@ def _goc():
 
 def quet():
     """Đọc mã trong tiến trình con, nhường máy cho việc khác. Trả True nếu có kết quả mới."""
-    them = {'creationflags': 0x08004000} if os.name == 'nt' else {'preexec_fn': lambda: os.nice(15)}
     try:
         dau = ra_ma.dau(_goc())
-        with subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(DAY, 'ct_quet.py'), *_goc()], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **them) as p:
+        with subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(DAY, 'ct_quet.py'), *_goc()], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **uu_tien.MO) as p:
             try:
                 du_an.tat_theo(p)
                 d = json.loads(p.communicate(timeout=180)[0])

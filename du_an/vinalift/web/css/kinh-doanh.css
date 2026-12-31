@@ -38,3 +38,6 @@
 .kd-nhom { margin: 0 0 12px; padding: 0; list-style: none; } .kd-sua-hoi > p { margin: 0 0 14px; } .kd-hs .abm-hang { color: var(--nhan-chu); background: var(--nhan-nen); } .kd-hs .abm-hang.h-A { color: #fff; background: var(--nhan-chu); }
 .kd-gom { table-layout: auto; } .kd-gom td:first-child { min-width: 110px; } .kd-gom :is(th, td) { padding-inline: 8px; } .kd-ch .mk-tt { justify-self: start; }
 @media (max-width: 860px) { .kd-luong li > * { border-top-color: var(--vien) !important; } .kd-ngang li { padding: 6px 0; border-top: 1px solid var(--vien); } .kd-ngang li:first-child { border-top: 0; } }
+/* Phiếu thông số, sổ bằng chứng, bảng AVL */
+.kd-sua-hoi fieldset > .kd-pts { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .kd-pts label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; } .kd-pts [type=checkbox] { width: 20px; height: 20px; margin: 0; } [data-muc] { margin-top: 14px; } .kd-avl { margin-top: 14px; } .kd-ngan > p.mo { margin: 8px 0; }
+@media (max-width: 860px) { .kd-sua-hoi fieldset > .kd-pts { grid-template-columns: minmax(0, 1fr); } }

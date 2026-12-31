@@ -66,12 +66,12 @@
   "nguon_link": "",
   "id": "th-3012-sao-luu-drive",
   "nhom": "tinh_nang",
-  "tt": "vuong",
+  "tt": "cho_ban",
   "hoi": "Đưa bản sao lưu sang Drive, cấu hình trên giao diện, xóa dữ liệu mẫu.",
   "ket_qua": "Màn Sao lưu và nút xóa dữ liệu mẫu có từ bản 3.49. Kiểm lại ngày 30/12: 42/42 đạt.",
   "loai_vd": "quyen",
-  "van_de": "Lần ghi sổ trước chưa có bản nào trên Drive vì cần chủ dự án cấp quyền Google. Phiên này không xem được máy chủ thật.",
-  "giai_phap": "Chủ dự án nối Drive, tạo và cất khóa, bấm Sao lưu ngay. Không tự xóa dữ liệu mẫu.",
+  "van_de": "Còn một việc chỉ Chủ hệ thống làm được: cho phép CRM ghi vào Google Drive.",
+  "giai_phap": "Mở Cài đặt hệ thống, mục Sao lưu, nối Google Drive, bấm Sao lưu ngay. Phần mềm đã xong, chỉ chờ bước này.",
   "duyet": [
    "YC-33"
   ],
@@ -95,12 +95,12 @@
   "nguon_link": "",
   "id": "th-3012-theo-doi-ngoai",
   "nhom": "tu_van",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "Hướng dẫn chọn dịch vụ theo dõi bên ngoài, để lại làm sau, dặn nhắc.",
-  "ket_qua": "Hướng dẫn đã viết ngày 27/12. Đã nhắc lại trong phiên này.",
+  "ket_qua": "Chủ dự án quyết ngày 31/12: để sau. Hướng dẫn đã có sẵn, muốn làm thì gửi yêu cầu mới.",
   "loai_vd": "quyen",
-  "van_de": "Tạo tài khoản dịch vụ phải do chủ dự án làm.",
-  "giai_phap": "Chủ dự án tạo tài khoản theo hướng dẫn, xong thì báo để nối.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "duyet": [
    "YC-34",
    "YC-35"
@@ -112,9 +112,12 @@
    },
    {
     "ten": "Chủ dự án làm phần của mình",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:45",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc chờ chủ dự án chọn thì hỏi gọn kèm đề xuất, đừng để nằm trong bảng."
  },
  {
   "luc": "2026-12-30T05:54",
@@ -125,12 +128,12 @@
   "nguon_link": "",
   "id": "th-3012-cau-chat-khoa-ai",
   "nhom": "tu_van",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "Bảy câu chat cũ sáng 27/12 về tạo khóa và nạp tiền API.",
-  "ket_qua": "Không phải việc viết mã. Cả bảy câu nói về cùng một lần cài khóa AI.",
+  "ket_qua": "Đóng ngày 31/12. Bảy câu này cùng nói về một lần cài khóa AI, không phải bảy yêu cầu viết mã. Màn Kết nối và khóa, có từ bản 8.1, đã thay cho cách cài cũ.",
   "loai_vd": "quyen",
-  "van_de": "CRM đưa mọi dòng Chờ bạn trong sổ vào Duyệt việc, nên câu chat cũ thành yêu cầu. Tạo khóa, trả tiền phải do chủ dự án làm.",
-  "giai_phap": "Loại trừ bảy mục này ở Duyệt việc nếu khóa đã chạy. Nên cho máy bỏ qua câu chat đã có dòng khác theo dõi.",
+  "van_de": "CRM đưa câu chat cũ vào Duyệt việc nên thành yêu cầu.",
+  "giai_phap": "Dán khóa ở màn Kết nối và khóa. Phần chặn câu chat cũ nằm ở phiếu qt-3112-giao-lc-don-so.",
   "duyet": [
    "YC-36",
    "YC-37",
@@ -147,9 +150,10 @@
    },
    {
     "ten": "Chủ dự án làm phần của mình",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "luc": "2026-12-30T05:54",
@@ -397,12 +401,12 @@
   "nguon_link": "",
   "id": "th-3012-muc-tu-lam",
   "nhom": "tinh_nang",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "TL-03, TL-05, TL-06, TL-08: chia khách mới, chăm sau mua, soạn câu trả lời, quảng cáo tăng giữ tắt.",
-  "ket_qua": "Mức 1, CRM soạn sẵn và người bấm, đã có cho ba việc đầu; quảng cáo có lời khuyên. Phần tự chạy chưa làm.",
+  "ket_qua": "Chủ dự án quyết ngày 31/12: giữ CRM soạn sẵn, người bấm mới gửi, mới đổi tiền quảng cáo. Phần tự chạy không làm lúc này.",
   "loai_vd": "quyen",
-  "van_de": "Tự gửi tin có phí, tự đổi tiền quảng cáo và nâng mức đều phải hỏi riêng. Luật chung đòi 14 ngày và 100 lần đề xuất ở mức 1.",
-  "giai_phap": "Chủ dự án chọn kênh gửi và trần phí. TL-08 chờ lãi thật đúng ít nhất một tháng.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "duyet": [
    "YC-49",
    "YC-67",
@@ -416,9 +420,12 @@
    },
    {
     "ten": "Chủ dự án quyết",
-    "luc": ""
+    "luc": "2026-12-31T17:45"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:45",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Việc chờ chủ dự án chọn thì hỏi gọn kèm đề xuất, đừng để nằm trong bảng."
  },
  {
   "luc": "2026-12-30T05:56",
@@ -429,12 +436,12 @@
   "nguon_link": "",
   "id": "th-3012-thuong-lai",
   "nhom": "tinh_nang",
-  "tt": "vuong",
+  "tt": "cho_ban",
   "hoi": "NV-11. Thưởng theo lãi và tỷ lệ hoàn, chạy song song một tháng.",
   "ket_qua": "Chưa làm.",
   "loai_vd": "quyen",
-  "van_de": "Đụng tới lương thưởng và chưa có công thức.",
-  "giai_phap": "Chủ dự án chốt công thức, sau đó làm bảng tính thử, không trả tiền thật trong tháng đầu.",
+  "van_de": "Chưa có công thức thưởng theo lãi và tỷ lệ hoàn.",
+  "giai_phap": "Chủ dự án chốt công thức, sau đó mới làm bảng tính thử, không trả tiền thật trong tháng đầu.",
   "duyet": [
    "YC-62"
   ],
@@ -458,12 +465,12 @@
   "nguon_link": "",
   "id": "th-3012-goi-y-dia-chi",
   "nhom": "tinh_nang",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "Địa chỉ giao: gợi ý khi gõ, tách số nhà đường và phường xã tỉnh, theo địa chỉ mới và cũ.",
-  "ket_qua": "Chưa làm. Ô địa chỉ hiện là một ô chữ.",
+  "ket_qua": "Đã làm ở dòng qt-3012-goi-y-dia-chi, có từ bản 6.7: gõ là gợi ý phường, xã mới và cũ, tách số nhà.",
   "loai_vd": "cho",
-  "van_de": "Yêu cầu nói làm như hai ảnh, ảnh không tới phiên này.",
-  "giai_phap": "Nhận ảnh, chọn nguồn danh mục địa chỉ mới và cũ, rồi mới viết.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "duyet": [
    "YC-104"
   ],
@@ -474,8 +481,9 @@
    },
    {
     "ten": "Nhận ảnh rồi làm",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:39"
  }
 ]

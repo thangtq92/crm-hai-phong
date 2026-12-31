@@ -1,5 +1,5 @@
 'use strict';
-/* Cấu trúc mã (màn #cau-truc): một thẻ của Phòng Lập Trình. Theo dự án ở cau-truc-du-an.js, theo mảng và theo vai ở cau-truc-mang.js, từng tệp ở cau-truc-tep.js */
+/* Cấu trúc mã (màn #cau-truc): một thẻ của Phòng phát triển hệ thống. Theo dự án ở cau-truc-du-an.js, theo mảng và theo vai ở cau-truc-mang.js, từng tệp ở cau-truc-tep.js */
 const CTM = '/tt/api/cau-truc', CT_XEM = [['', 'Theo dự án'], ['bang', 'Bảng phân tích'], ['loi', 'Lõi và dự án'], ['db', 'Cơ sở dữ liệu'], ['ke-hoach', 'Kế hoạch tổng thể'], ['5d', 'Không gian 5D'], ['vai', 'Nên tối ưu'], ['mang', 'Nối giữa các mảng'], ['so-do', 'Toàn hệ thống'], ['tep', 'Từng tệp']], CT_LOP = { man: 'ct_man', api: 'hai_chieu', trong: 'may', bang: 'ct_bang' };
 Object.assign(_i, { ct_man: 'M3 5h18v12H3zM8 21h8M12 17v4', ct_bang: 'M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3' });
 const CT_MUC = { canh: ['Nên sửa', 'chu-y'], xem: ['Nên xem', 'xanh'], biet: ['Cần biết', ''], tot: ['Ổn', 'tot'] };
@@ -8,10 +8,10 @@ const ctTen = t => t.split('/').at(-1).replace(/^tt:/, ''), ctO = (v, l) => `${v
 const ctDay = t => { const c = t.split('/'); c.pop(); return c.join(' / '); };
 /* Kiểu dáng và phần 5D nặng, chỉ tải khi mở tới */
 let _ctKieu; const ctTaiKieu = () => _ctKieu ||= new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/cau-truc.css', onload: ok, onerror: () => { e.remove(); _ctKieu = null; hong(new Error(loiMang())); } }); document.head.append(e); });
-const ctTai5D = async (...a) => { await Promise.all(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-5d'].map(t => taiJs(`/tt/js/${t}.js`))); return ct5D(...a); };
-const ctTaiLoi = async (...a) => { await Promise.all(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-loi'].map(t => taiJs(`/tt/js/${t}.js`))); return ctLoi(...a); };
+const ctTai5D = async (...a) => { await plTaiTheo(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-5d']); return ct5D(...a); };
+const ctTaiLoi = async (...a) => { await plTaiTheo(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-loi']); return ctLoi(...a); };
 const ctTaiBang = async (...a) => { await taiJs('/tt/js/cau-truc-bang.js'); return ctBang(...a); };
-const ctTaiDb = async (...a) => { await Promise.all(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-db'].map(t => taiJs(`/tt/js/${t}.js`))); return ctDb(...a); };
+const ctTaiDb = async (...a) => { await plTaiTheo(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'cau-truc-db']); return ctDb(...a); };
 const veCauTruc = async (el, q) => {
   const di = o => App.diToi('cau-truc', Object.fromEntries(Object.entries(o).filter(([, v]) => v)));
   const dau = html`${plThe('cau-truc')}<div class="dau"><h1>Cấu trúc mã</h1></div>`;

@@ -47,7 +47,7 @@ def _loc(u):
         return 'v.bo=0', ()
     ds = [u['id'], *duoi(u)]
     them, ts = viec_them.thay_them(u['id'])
-    return f"v.bo=0 AND (v.ai IN({','.join('?' * len(ds))}) OR v.giao=?{them})", (*ds, u['id'], *ts)
+    return f"v.bo=0 AND (v.ai IN({','.join('?' * len(ds))}) OR v.giao=? OR v.hm_id IS NOT NULL AND (v.tt=2 AND instr(v.dv_duyet,?) OR EXISTS(SELECT 1 FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.ai=? AND b.viec IN('duyet','tra'))){them})", (*ds, u['id'], f",{u['id']},", u['id'], *ts)
 
 
 def _da_khoa():
@@ -136,12 +136,12 @@ def cho_duyet(u):
     """Việc đang chờ chính người này duyệt. Giám đốc duyệt được mọi việc nhưng chỉ bày việc mình giao và việc tự đề xuất chưa có ai quản lý."""
     cap = () if het(u) else tuple(duoi(u))
     tu_giao = '1' if het(u) else f"v.ai IN({','.join('?' * len(cap))})"
-    ds = rows(nen.db().execute(f'{COT} WHERE v.bo=0 AND v.tt=2 AND v.ai<>? AND (v.giao=? OR v.hm_id IS NULL AND (v.giao=v.ai OR v.giao IN(SELECT id FROM tai_khoan WHERE hoat_dong=0)) AND {tu_giao}) ORDER BY v.han,v.id LIMIT 100', (u['id'], u['id'], *cap)))
+    ds = rows(nen.db().execute(f'{COT} WHERE v.bo=0 AND v.tt=2 AND v.ai<>? AND (v.giao=? AND (v.hm_id IS NULL OR length(v.dv_duyet)=0) OR v.hm_id IS NOT NULL AND instr(v.dv_duyet,?) OR v.hm_id IS NULL AND (v.giao=v.ai OR v.giao IN(SELECT id FROM tai_khoan WHERE hoat_dong=0)) AND {tu_giao}) ORDER BY v.han,v.id LIMIT 100', (u['id'], u['id'], f",{u['id']},", *cap)))
     ai = {}  # mỗi cặp người làm, người giao chỉ tìm người duyệt một lần
     for v in ds:
         if (v['ai'], v['giao']) not in ai:
             ai[v['ai'], v['giao']] = _nguoi_duyet(v)
-    return [v for v in ds if u['id'] in ai[v['ai'], v['giao']]]
+    return [v for v in ds if v['hm_id'] or u['id'] in ai[v['ai'], v['giao']]]
 
 
 def _mot(x, id_):
@@ -309,7 +309,8 @@ def buoc(x):
     b, u, viec = x.body, x.user, x.body.get('viec')
     v = _mot(x, b.get('id'))
     ly_do, minh, cap = chuoi(b.get('ly_do'), 1000 if viec == 'xong' else 300), v['ai'] == u['id'], duoi(u)
-    quyen = {'nhan': minh, 'xong': minh, 'duyet': _duyet_duoc(u, v, cap), 'tra': _duyet_duoc(u, v, cap), 'bo': _sua_duoc(u, v, cap)}
+    duyet = viec_dv.duyet_duoc(u, v) if v['hm_id'] else _duyet_duoc(u, v, cap)
+    quyen = {'nhan': minh, 'xong': minh, 'duyet': duyet, 'tra': duyet, 'bo': _sua_duoc(u, v, cap)}
     tu = {'nhan': (CHO,), 'xong': (LAM,), 'duyet': (DUYET,), 'tra': (DUYET,), 'bo': (CHO, LAM)}
     if not isinstance(viec, str) or viec not in quyen:
         raise Loi('Bước chưa đúng')

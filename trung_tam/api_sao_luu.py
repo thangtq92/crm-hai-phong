@@ -13,7 +13,7 @@ import threading
 import time
 import urllib.parse
 
-from . import cai_dat_ht, du_an, gom, kho_sao as K, nen, thong_bao
+from . import cai_dat_ht, du_an, gom, kho_sao as K, nen, thong_bao, uu_tien
 from .len_ban import can_mk
 from .nen import Loi, chuoi, ghi, nhat_ky, route, rows
 
@@ -33,8 +33,7 @@ def bat_dau():
         if dang():
             return False
         c = cai_dat_ht.lay()
-        them = {'creationflags': 0x08004000} if os.name == 'nt' else {'preexec_fn': lambda: os.nice(15)}
-        _may = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', '-m', 'trung_tam.kho_sao', str(c['sl_may']), str(c['sl_drive'])], cwd=nen.GOC, stdin=subprocess.DEVNULL, **them)
+        _may = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', '-m', 'trung_tam.kho_sao', str(c['sl_may']), str(c['sl_drive'])], cwd=nen.GOC, stdin=subprocess.DEVNULL, **uu_tien.MO)
         return True
 
 

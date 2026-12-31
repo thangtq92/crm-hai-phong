@@ -48,7 +48,7 @@
   "ket_qua": "Phần giao người gọi đã viết. Phần báo trưởng nhóm có bản vá, chưa ghép.",
   "loai_vd": "",
   "van_de": "Sale chỉ xem được khách của mình nên người gọi thay chủ yếu là trưởng nhóm.",
-  "giai_phap": "Không nới quyền, chờ chủ dự án quyết.",
+  "giai_phap": "Chuyển th làm nốt ở phiếu lc-3112-giao-th-cuu-don: báo trưởng nhóm khi quá 2 giờ, không nới quyền xem khách.",
   "tien_trinh": [
    {
     "ten": "Viết mã",
@@ -107,7 +107,7 @@
   "loai_vd": "loi",
   "id": "lc-3012-giao-thu-that",
   "nhom": "cong_cu",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "hoi": "Giao thì không thấy chạy, đề nghị test kỹ để chạy.",
   "ket_qua": "Cho lịch của đội chạy thật: phiên mở được, đọc được việc, nhưng GitHub từ chối khi đẩy mã.",
   "van_de": "Lịch của đội chưa gắn kho mã.",
@@ -119,8 +119,15 @@
    },
    {
     "ten": "Gắn kho vào lịch",
+    "luc": "2026-12-31T09:13"
+   },
+   {
+    "ten": "Lên trang chính",
     "luc": ""
    }
+  ],
+  "duyet": [
+   "YC-126"
   ]
  },
  {

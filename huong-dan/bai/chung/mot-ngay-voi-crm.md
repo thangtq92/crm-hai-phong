@@ -4,7 +4,7 @@ hoi: Mở phần mềm lên thì làm gì trước?
 tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau mỗi cuộc gọi. Phần còn lại CRM tự nhắc.
 ai: sale, cskh, truong_nhom
 man: viec, dashboard
-tep: loi/web/js/khung-app.js, loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js, loi/web/js/sau-mua.js
+tep: loi/web/js/khung-app.js, loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js, loi/web/js/sau-mua.js, loi/web/js/ghim.js, loi/web/js/core.js
 tiep: ban-giao-ca, goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
@@ -37,6 +37,10 @@ Nút [[Chăm sau mua]] ở đầu màn có sẵn khách tới lúc nên nhắn m
 
 Menu bên trái dài quá thì bấm tên nhóm để gập bớt. Máy nhớ cho lần sau.
 
+Màn nào mở nhiều thì ghim lên đầu menu, nhiều nhất 6 màn. Bấm [[Ghim menu]] ở đầu menu, tích các màn cần, bấm mũi tên lên để xếp thứ tự rồi [[Lưu]]. Mỗi dự án có danh sách ghim riêng, đổi máy vẫn còn. Trên điện thoại, màn đã ghim được giữ chỗ trước ở thanh dưới.
+
+Quản lý dự án đặt được danh sách ghim sẵn cho từng vai trò ở ô [[Áp dụng cho]]. Ai đã tự ghim thì giữ của mình. Ghim không mở thêm quyền: màn bạn không được xem thì không hiện.
+
 Muốn menu rộng hay hẹp hơn thì đưa chuột tới mép phải của menu rồi kéo. Bấm đúp vào mép đó là về như cũ. Mỗi dự án nhớ một độ rộng riêng trên máy bạn đang dùng.
 
 ## Trong lúc gọi
@@ -60,12 +64,16 @@ ghi | [[Ghi kết quả]] | Dùng khi bạn đã nói chuyện với khách bằ
 them | Nút ba chấm | [[Mở kịch bản gọi]], chép lời nhắn, dời lịch hoặc mở hồ sơ.
 :::
 
-Dưới cùng màn hình là các màn hay dùng, [[Chat]], nút dấu cộng và [[Thêm]]:
+Thanh dưới cùng đổi theo việc bạn đang làm. Đang ở Đơn hàng thì hiện các màn về đơn và kho, sang Khách hàng thì hiện các màn chăm khách:
 
 - Nút dấu cộng ở giữa để thêm nhanh: lên đơn, thêm khách, thêm việc, tìm khách để gọi. Đang ở màn nào cũng bấm được. Vai chỉ xem thì không có nút này.
-- [[Thêm]] mở menu đủ các màn, xếp nhóm như trên máy tính. Nút ba gạch ở góc trên bên trái cũng mở menu này.
+- Màn bạn mở nhiều được đưa lên trước. Máy tự nhớ, mỗi điện thoại nhớ riêng.
+- Ô cuối bên phải là màn hay dùng nhất ở nhóm khác, để sang nhanh.
+- Nút ba gạch ở góc trên bên trái mở menu đủ các màn, xếp nhóm như trên máy tính. [[Chat]] nằm ở góc trên bên phải.
 
 Tên của bạn nằm yên ở cuối menu, bấm vào để đổi mật khẩu, tải lại hoặc đăng xuất. Đóng menu bằng nút cạnh tên, vuốt sang trái hoặc chạm ra ngoài. Đang cuộn dài thì chạm lại thẻ đang mở ở thanh dưới để về đầu trang.
+
+Màn hình CRM trên điện thoại không phóng to thu nhỏ cả trang nữa, nên không bị lệch khi lỡ chạm hai ngón. Cần xem kỹ ảnh thì mở ảnh lên, chụm hai ngón hoặc chạm đúp vào ảnh.
 
 ## Chọn trong bộ lọc
 

@@ -4,6 +4,8 @@ import os
 import subprocess
 import sys
 
+from .pancake import KHOA, Gia
+
 THU = r'''
 import json, os, sys, tempfile, threading
 sys.path.insert(0, sys.argv[1])
@@ -44,7 +46,8 @@ def kiem(t):
     t.ok('kho khóa: lưu, đóng quyền, xếp hàng, hỏng thì không ghi đè', kq and all(all(v) if isinstance(v, list) else v for v in kq.values()), kq or r.stderr[-800:])
     if not t.kb.get('ket_noi', {}).get('pancake'):
         return
-    tep, duong, khoa = os.path.join(os.path.dirname(t.db_path), 'bi-mat.json'), 'nguon/pancake/khoa', 'khoa-bia-khong-co-that-5521-ABCD'
+    tep, duong, khoa = os.path.join(os.path.dirname(t.db_path), 'bi-mat.json'), 'nguon/pancake/khoa', KHOA
+    t.mo_lai(PANCAKE_GOC=Gia().goc)  # lưu khóa thì hỏi thử POS Cake trước
     with open(tep, 'wb') as f:
         f.write(b'{"claude": "KHOA-KHAC-DANG-DUNG"')  # thiếu ngoặc
     st, d = t.ql.post(duong, khoa=khoa)

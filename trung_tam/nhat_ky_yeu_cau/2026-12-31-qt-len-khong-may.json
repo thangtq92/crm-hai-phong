@@ -1,0 +1,217 @@
+[
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-len-khong-may",
+  "luc": "2026-12-31T07:46",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Code đừng phụ thuộc vào máy cá nhân, đẩy lên đi.",
+  "ket_qua": "Ra bản 7.9 lên được thẳng từ GitHub: rút khai báo màn Kinh doanh Vinalift ra khỏi bản, là tệp duy nhất làm máy chủ không tự nhận. Mọi phần từ 7.3 tới 7.8 vẫn đi cùng. Màn Kinh doanh Vinalift bật ở bước riêng.",
+  "loai_vd": "gioi_han",
+  "van_de": "Máy chủ không tự nhận bản đổi du_an.json, sáu bản kẹt theo bản 7.3.",
+  "giai_phap": "Tách khai báo, kiểm màn đó trên bản sao đã khai.",
+  "phat_sinh": "Thu phiếu giao HPG chạy len.cmd để hai bên không cùng đưa lên.",
+  "bai_hoc": "kn-khai-bao-chan-ban",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Tìm chỗ chặn, tách khai báo",
+    "luc": "2026-12-31T07:46"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "2026-12-31T07:54"
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-vinalift-dung",
+  "luc": "2026-12-31T08:03",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Dự án Hải Phong chưa thấy có. Ảnh kèm cho thấy Vinalift báo Gặp lỗi, dừng đột ngột mã 1.",
+  "ket_qua": "Vinalift: vá ở bản 8.0, thêm bài kiểm mở từng dự án thật. Dự án Hải Phong Global: chưa ai tạo trong CRM, tạo bằng nút Tạo dự án.",
+  "loai_vd": "loi",
+  "van_de": "Lỗi do bản 7.9 của chính phiên này: phần nâng cấp dữ liệu cần hai vai trò đã bị tách ra.",
+  "giai_phap": "Chưa khai vai trò thì phần đó không chạy, khai xong mới thêm.",
+  "phat_sinh": "Vinalift không vào được từ lúc lên 7.9 tới khi lên 8.0.",
+  "bai_hoc": "kn-khong-mo-thu-du-an-that",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại lỗi, vá, thêm bài kiểm",
+    "luc": "2026-12-31T08:06"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "2026-12-31T08:11"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-bat-kinh-doanh",
+  "luc": "2026-12-31T08:19",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Phần kinh doanh của Vinalift ở đâu. Đồng ý làm nút bật ngay trong CRM, đẩy nhanh lên.",
+  "ket_qua": "Thẻ Vinalift ở màn Dự án có nút Xem và bật màn Kinh doanh. Bật trong khoảng 1,4 giây ở máy thử, có 17 phép kiểm, đã thử nâng từ bản 7.2.",
+  "loai_vd": "gioi_han",
+  "van_de": "Cách cũ phải chạy lệnh trên máy Windows.",
+  "giai_phap": "Đưa phần khai vào bản mã, CRM tự ghi thêm khi chủ dự án nhập mật khẩu, hỏng thì trả bản cũ.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "kn-khai-bao-chan-ban, kn-khong-mo-thu-du-an-that",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "Rà nút bật tính năng dự án",
+    "ket_qua": "Không có lỗi nặng, vừa. Một lỗi nhẹ, đã sửa"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết, kiểm, thử nâng",
+    "luc": "2026-12-31T08:25"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "2026-12-31T08:36"
+   },
+   {
+    "ten": "Chủ dự án bấm bật",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-50-viec-da-giao",
+  "luc": "2026-12-31T08:23",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Xử lý hết các việc đã giao đội, kiểm tra trùng trước, lấy cả ảnh mô tả từng lệnh.",
+  "ket_qua": "Đọc được đủ 50 việc và 6 ảnh. 16 việc trùng việc đã làm nên nối mã để đóng, YC-145 lc đã sửa, YC-140 đã sửa. YC-138 xem lại đường gọi thấy đúng, không dựng lại được lỗi, để nguyên. Còn lại chờ chủ dự án chọn hoặc làm lần lượt.",
+  "loai_vd": "cho",
+  "van_de": "Nhiều việc là câu chat cũ, hoặc cần chủ dự án chọn trước khi viết mã.",
+  "giai_phap": "Chủ dự án gắn Khóa đọc yêu cầu lúc 09:10, từ nay phiên tự đọc được.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "kn-viec-cu-chua-noi-ma",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu trùng theo sổ",
+    "luc": "2026-12-31T08:25"
+   },
+   {
+    "ten": "Đọc nội dung và ảnh",
+    "luc": "2026-12-31T09:12"
+   },
+   {
+    "ten": "Làm",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-du-an-hai-phong",
+  "luc": "2026-12-31T08:27",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Tạo luôn dự án mới cho chính Hải Phong.",
+  "ket_qua": "Soạn đủ dự án Hải Phong Global trong bản 8.1. Ở màn Dự án bấm Xem và tạo là có, đã tạo thử đủ 3 giai đoạn, 8 hạng mục.",
+  "loai_vd": "quyen",
+  "van_de": "Phiên cloud không vào được CRM thật để bấm tạo.",
+  "giai_phap": "Đưa bản soạn sẵn vào bản mã, chủ dự án bấm một nút.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Soạn, thử tạo",
+    "luc": "2026-12-31T08:27"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "2026-12-31T08:36"
+   },
+   {
+    "ten": "Chủ dự án bấm tạo",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-yc-140",
+  "luc": "2026-12-31T08:23",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Msmile: sale xử lý công việc rồi nhưng vẫn còn trạng thái đơn chưa xử lý.",
+  "ket_qua": "Gọi xác nhận đơn xong, bấm Đã xác nhận thì việc Cập nhật giao hàng rời khỏi Việc hôm nay, mai hiện lại nếu đơn vẫn chưa giao. Không nghe máy thì vẫn còn. Đơn hẹn giao xa hơn giữ nguyên.",
+  "loai_vd": "loi",
+  "van_de": "Ghi kết quả gọi chỉ lưu vào đơn, không đụng tới việc hẹn trong ngày.",
+  "giai_phap": "Thêm một bước ở chỗ ghi kết quả gọi, có ba phép kiểm.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại lỗi, sửa, kiểm ba dự án",
+    "luc": "2026-12-31T09:13"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-140"
+  ]
+ }
+]

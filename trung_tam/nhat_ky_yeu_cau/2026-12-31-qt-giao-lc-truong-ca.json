@@ -1,0 +1,184 @@
+[
+ {
+  "luc": "2026-12-31T18:02",
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Hãy chuyển Leader sang lc gấp, bạn hết token rồi",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Tạo thư mục mới ở gốc kho thì phải mở trong .gitignore, commit xong xem git show --stat có đủ tệp chưa.",
+  "agent": [],
+  "id": "qt-3112-giao-lc-truong-ca",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "lc đã nhận vai Trưởng điều phối, đang hoàn thiện và soát năm nhánh dở.",
+  "van_de": "Tệp ban-giao/BAN-GIAO.md của qt không lên GitHub vì .gitignore chặn thư mục mới. Năm nhánh viết dở, chưa kiểm trọn bộ, chưa soát.",
+  "giai_phap": "Dựng lại tệp bàn giao từ phiếu, Sổ và mã các nhánh; mở .gitignore cho ban-giao/.",
+  "tien_trinh": [
+   {
+    "ten": "qt dừng, đẩy hết phần dở, bàn giao",
+    "luc": "2026-12-31T18:02"
+   },
+   {
+    "ten": "lc nhận vai Trưởng",
+    "luc": "2026-12-31T18:08"
+   },
+   {
+    "ten": "Ghép năm nhánh",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-31T18:08",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Không chia việc cho TK qt nữa vì hết token",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "id": "lc-3112-khong-giao-qt",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Ghi thành quy tắc ở mục 8 CLAUDE.md. Việc qt đang giữ do lc làm tiếp.",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "tien_trinh": [
+   {
+    "ten": "Ghi quy tắc, đẩy lên GitHub",
+    "luc": "2026-12-31T18:08"
+   }
+  ],
+  "xong_luc": "2026-12-31T18:08"
+ },
+ {
+  "luc": "2026-12-31T18:11",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "bạn tự làm được chưa, xong đẩy lên git và golive luôn",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "id": "lc-3112-xong-thi-len",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Đang làm: bốn agent viết tiếp bốn phần dở, một agent kiểm phần điện thoại. Kiểm và thử tấn công đạt hết thì lc tự gộp và đưa lên.",
+  "van_de": "Bản 9.1 trên main có đổi quyền đang dùng thật, máy chủ bắt chủ dự án bấm Duyệt trong CRM.",
+  "giai_phap": "Gom năm phần vào một bản, giữ nguyên câu Cần hỏi của 9.1 nếu bản đó chưa lên.",
+  "tien_trinh": [
+   {
+    "ten": "Chia việc cho năm agent",
+    "luc": "2026-12-31T18:11"
+   },
+   {
+    "ten": "Soát chéo, ghép, kiểm trọn bộ",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-31T18:15",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Tôi đã dặn tài khoản qt đây, bạn check lại đi xem làm đúng và tốt hơn chưa",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Dừng người viết phần tự giao đội vì mở quá 3 người viết.",
+  "bai_hoc": "kn-viet-truoc-nghi-sau, kn-mo-qua-tran-agent, kn-bao-cao-khong-dau-vet",
+  "agent": [],
+  "id": "lc-3112-soat-cach-qt",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Cách làm mới của qt đúng quy trình và tốt hơn. Kết quả ba agent nghĩ trước chưa có trên GitHub nên chưa tính là đã làm.",
+  "van_de": "lc cũng mở 4 người viết, quá trần 3, và cho viết việc lớn khi chưa nghĩ trước.",
+  "giai_phap": "Giữ tối đa 3 người viết. Phần tự giao và màn Điều khiển đội qua bước Cấu trúc, Trải nghiệm, Thiết kế trước.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu lời qt với kho mã",
+    "luc": "2026-12-31T18:15"
+   }
+  ],
+  "xong_luc": "2026-12-31T18:15"
+ },
+ {
+  "luc": "2026-12-31T18:15",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "học và làm chuẩn tốt hơn mỗi ngày, nhớ logic và tri thức thế.",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "kn-phieu-tro-tep-thieu",
+  "agent": [],
+  "id": "lc-3112-hoc-moi-ngay",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Ghi bốn bài học hôm nay vào kho kinh nghiệm chung, một bài có phép kiểm tự chặn, ba bài là quy tắc phải nhớ.",
+  "van_de": "Lỗi tệp bị .gitignore chặn đã gặp ngày 30/12, cách chặn cũ chỉ xem vài thư mục.",
+  "giai_phap": "Thêm phép kiểm: tài liệu nêu trong phiếu giao việc phải có thật trong kho.",
+  "tien_trinh": [
+   {
+    "ten": "Ghi bài học, thêm phép kiểm",
+    "luc": "2026-12-31T18:15"
+   }
+  ],
+  "xong_luc": "2026-12-31T18:15"
+ },
+ {
+  "luc": "2026-12-31T18:26",
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "đồng ý (cả hai đề xuất A và B cho phần tự giao đội)",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Lần đầu đẩy tệp bàn giao bị cắt mất nội dung, đã sửa.",
+  "bai_hoc": "Tệp trích bằng lệnh thì xem lại nội dung trước khi đẩy, không chỉ xem có tệp.",
+  "agent": [],
+  "id": "lc-3112-chot-a-b",
+  "tk": "lc",
+  "ma": "viec/lc-truong-ca",
+  "ket_qua": "Chủ dự án đã chọn. A: mỗi phiên được ghi về CRM đúng một dấu đã nhận lượt nào, không mở đường ghi nào khác. B: khi các tài khoản tự chạy, bản mới vẫn chờ chủ dự án bấm Duyệt mới lên Golive.",
+  "van_de": "Chưa phải là cho viết mã: màn Điều khiển đội còn chờ chủ dự án xem mẫu. Công tắc tự giao mặc định tắt.",
+  "giai_phap": "Đưa hai điều đã chốt vào khung cấu trúc, Trải nghiệm và Thiết kế làm theo.",
+  "tien_trinh": [
+   {
+    "ten": "Ghi quyết định, báo agent Cấu trúc",
+    "luc": "2026-12-31T18:26"
+   }
+  ],
+  "xong_luc": "2026-12-31T18:26"
+ }
+]

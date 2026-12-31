@@ -2,7 +2,7 @@
 .trang-tien-trinh { --cot: color-mix(in srgb, var(--vien) 60%, var(--nen)); display: flex; flex-direction: column; height: calc(100vh - var(--cao-tren)); min-height: 440px; padding-top: 16px; padding-bottom: 16px; max-width: none; }
 .trang-tien-trinh > * { flex: none; } .trang-tien-trinh .dau { margin-bottom: 12px; }
 .tien-trinh-loc { display: flex; gap: 8px; } .tien-trinh-loc select, .trang-tien-trinh .thanh-ky select { width: auto; }
-.trang-tien-trinh .thanh-ky { margin-bottom: 8px; } .tien-trinh-moi[aria-pressed=true] { background: var(--chinh); border-color: var(--chinh); color: var(--chinh-chu); }
+.trang-tien-trinh .thanh-ky { margin-bottom: 8px; }
 /* Đang lọc theo gì, và còn bao nhiêu khách không hiện */
 .tien-trinh-nghia { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-bottom: 10px; font-size: var(--chu-nho); color: var(--chu-mo); }
 .tien-trinh-nghia button { padding: 2px 0; border: 0; background: none; font: 650 var(--chu-nho) var(--phong-so), system-ui, sans-serif; color: var(--chinh); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

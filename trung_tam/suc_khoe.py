@@ -17,8 +17,9 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from operator import add
 
-from . import an_ninh, bat_thuong, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
+from . import an_ninh, bat_thuong, cho_mo, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, soi_tien_trinh, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 from .noi import nen_tep
 
@@ -83,7 +84,7 @@ def mo():
     c.row_factory = sqlite3.Row
     c.execute('PRAGMA journal_mode=WAL')
     c.execute('PRAGMA synchronous=OFF')
-    c.executescript(SCHEMA + an_ninh.SCHEMA + bat_thuong.SCHEMA + giam_sat.SCHEMA)
+    c.executescript(SCHEMA + cho_mo.SCHEMA + an_ninh.SCHEMA + bat_thuong.SCHEMA + giam_sat.SCHEMA)
     return c
 
 
@@ -105,6 +106,7 @@ def ghi(c):
         an_ninh.ghi(c, *a)
         bat_thuong.ghi(c)
         giam_sat.ghi(c)
+        cho_mo.ghi(c)
         c.execute('COMMIT')
     except BaseException:
         c.execute('ROLLBACK')
@@ -298,7 +300,7 @@ def _vong():
                 from . import ct_db  # tệp đó cần cau_truc_da, cau_truc_da cần tệp này
                 ct_db.do_het()
                 giam_sat.don(c)
-                for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('tu_choi', 'gio'), ('luu_luong', 'gio'), ('may', 'luc'), ('xem_nhieu', 'ngay')):
+                for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('tu_choi', 'gio'), ('luu_luong', 'gio'), ('cho_mo', 'gio'), ('may', 'luc'), ('xem_nhieu', 'ngay')):
                     c.execute(f'DELETE FROM {b} WHERE {cot}<?', (lui_ngay(GIU)[:13],))
                 gop_ngay(c)
                 for t in glob.glob(os.path.join(os.path.dirname(nen.DB_PATH), '*.db')):  # tệp của Trung tâm; dự án tự làm tệp của mình
@@ -330,10 +332,6 @@ def _mo_rong():
     if os.stat(nen.DU_LIEU).st_mode & 0o077 == 0:
         return []  # thư mục ngoài cùng đã đóng thì bên trong không ai vào được
     return [os.path.relpath(t, nen.DU_LIEU) for t in ds if os.stat(t).st_mode & 0o077]
-
-
-def _tuoi(luc):
-    return (dt.datetime.now() - dt.datetime.fromisoformat(luc)).total_seconds() / 3600
 
 
 def _sao_cua(ma, r):
@@ -382,7 +380,7 @@ def soi(x, c, toc, may):
         p = r['p95']
         them('toc_do', 'nguy' if p > RAT_CHAM else 'canh' if p > CHAM else 'tot', f'Tốc độ {ten.get(ma, ma)}', f'95 trong 100 lượt mở nhanh hơn {p / 1000:.2f} giây'.replace('.', ','), 'Mở nhóm Tốc độ, xem bảng Chỗ chậm nhất, tối ưu dòng tốn nhiều thời gian nhất.')
     hong = toc['hong'] * 100 / toc['lan'] if toc['lan'] else 0
-    them('toc_do', 'nguy' if hong > 1 else 'canh' if toc['hong'] else 'tot', 'Lượt mở bị hỏng', f"{toc['hong']} trong {toc['lan']} lượt" if toc['hong'] else 'Không có', 'Mở Sổ lỗi để biết hỏng ở đâu.', 'so-loi')
+    them('toc_do', 'nguy' if hong > 1 else 'canh' if toc['hong'] else 'tot', 'Lượt mở bị hỏng', (f"{toc['hong']} trong {toc['lan']} lượt" if toc['hong'] else 'Không có') + cho_mo.cau(c, lui_ngay(1)[:13]), 'Mở Sổ lỗi để biết hỏng ở đâu.', 'so-loi')
 
     # Máy chủ
     if may:
@@ -472,14 +470,29 @@ def _thu():
         return None
 
 
-def _toc(c, tu, den='9'):
+def _toc(c, tu, den='9', dai=13):
+    """dai: theo_gio gộp theo giờ (13) hay theo ngày (10). Bảy ngày có vài chục nghìn dòng nên đọc ô đếm từng mẻ, mỗi dòng chỉ cộng một lần cho mỗi bảng."""
     ma, dg, gio = {}, {}, {}
-    for r in c.execute('SELECT * FROM duong WHERE gio>=? AND gio<?', (tu, den)):
-        o = json.loads(r['o'])
-        tinh, duong = 'Tệp giao diện' in r['duong'], r['duong'].replace('/api/hoi_quy', '/api/cham_lai_khach_hang')  # số đo ghi trước khi đổi tên thì gộp vào tên mới
-        for kho, k in ((dg, (r['ma'], duong)), *(() if tinh else ((ma, r['ma']), (gio, r['gio'])))):  # tệp tĩnh đông và nhanh, gộp vào sẽ che mất chỗ chậm
-            v = kho.setdefault(k, [0, 0.0, 0.0, 0, [0] * (len(MOC) + 1)])
-            v[0], v[1], v[2], v[3], v[4] = v[0] + r['lan'], v[1] + r['tong'], max(v[2], r['lau']), v[3] + r['hong'], _cong_o(v[4], o)
+
+    def cong(kho, k, lan, tong, lau, hong, o):
+        v = kho.get(k)
+        if v is None:
+            kho[k] = [lan, tong, lau, hong, o]
+        else:
+            v[0] += lan
+            v[1] += tong
+            v[2] = max(v[2], lau)
+            v[3] += hong
+            v[4] = list(map(add, v[4], o))
+    cur = c.execute('SELECT gio,ma,duong,lan,tong,lau,hong,o FROM duong WHERE gio>=? AND gio<?', (tu, den))
+    while me := cur.fetchmany(2000):
+        for (g, m, d, *so, _), o in zip(me, json.loads(f"[{','.join(r[7] for r in me)}]")):
+            cong(dg, (m, d.replace('/api/hoi_quy', '/api/cham_lai_khach_hang')), *so, o)  # số đo ghi trước khi đổi tên thì gộp vào tên mới
+            if 'Tệp giao diện' not in d:  # tệp tĩnh đông và nhanh, gộp vào sẽ che mất chỗ chậm
+                cong(gio, g[:dai], *so, o)
+    for (m, d), v in dg.items():
+        if 'Tệp giao diện' not in d:
+            cong(ma, m, *v)
 
     def gon(v):
         return dict(lan=v[0], tb=round(v[1] / v[0]), lau=round(v[2]), hong=v[3], p50=phan_vi(v[4], 50, v[2]), p95=phan_vi(v[4], 95, v[2]), tong=round(v[1]))
@@ -539,25 +552,17 @@ def xem(x):
         if x.la('chu') and not doc_kiem(c, 'https')[1].get('ten'):
             _https(c, x)
         tu = lui_ngay(n)
-        toc = _toc(c, tu[:13])
+        dai = 13 if n == 1 else 10  # điểm trên hình: theo giờ nếu xem một ngày, theo ngày nếu dài hơn
+        toc = _toc(c, tu[:13], dai=dai)
         may = [{**dict(r), 'them': json.loads(r['them'])} for r in c.execute('SELECT * FROM may WHERE luc>=? ORDER BY luc DESC LIMIT 60', (lui_ngay(1)[:16],))][::-1]  # một giờ gần nhất
         toc1 = toc if n == 1 else _toc(c, lui_ngay(1)[:13])
         kt = soi(x, c, toc1, may)
-        # Điểm trên hình: theo giờ nếu xem một ngày, theo ngày nếu dài hơn
-        dai = 13 if n == 1 else 10
         nhom = {r['k']: r for r in c.execute(f'SELECT substr(luc,1,{dai}) k,ROUND(AVG(cpu),1) cpu,ROUND(AVG(ram),1) ram,ROUND(AVG(dia),1) dia FROM may WHERE luc>=? GROUP BY 1', (tu[:16],))}
         moc, d = [], dt.datetime.now()
         for i in range(24 if n == 1 else n):
             moc.append((d - (dt.timedelta(hours=i) if n == 1 else dt.timedelta(days=i))).isoformat()[:dai])
         moc.reverse()
-        if n == 1:
-            theo = toc['theo_gio']
-        else:
-            theo = {}
-            for r in c.execute("SELECT gio,lan,lau,o FROM duong WHERE gio>=? AND duong NOT LIKE '%Tệp giao diện%'", (tu[:13],)):
-                v = theo.setdefault(r['gio'][:10], [0, 0, [0] * (len(MOC) + 1)])
-                v[0], v[1], v[2] = v[0] + r['lan'], max(v[1], r['lau']), _cong_o(v[2], json.loads(r['o']))
-            theo = {k: dict(lan=v[0], p50=phan_vi(v[2], 50, v[1]), p95=phan_vi(v[2], 95, v[1])) for k, v in theo.items()}
+        theo = toc['theo_gio']
 
         def tb(k, cot):
             return nhom[k][cot] if k in nhom else None

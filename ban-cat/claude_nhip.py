@@ -2,6 +2,8 @@
   python3 -X utf8 -B ban-cat/claude_nhip.py <tep.json>            báo một lần
   python3 -X utf8 -B ban-cat/claude_nhip.py <tep.json> --lap 60   báo lại mỗi 60 giây, đọc lại tệp mỗi lượt
   python3 -X utf8 -B ban-cat/claude_nhip.py <tep.json> --thu      in ra, không gửi
+  python3 -X utf8 -B ban-cat/claude_nhip.py --agent               chỉ báo lượt agent chạy thật máy đã ghi (agent_chay.py), không cần tệp
+  thêm --nhat-ky                                                  phiên mở nhiều kho thì Claude Code không nạp hook: đọc giờ chạy từ nhật ký phiên con của riêng kho này
 
 Tệp: {"nhanh_ghep": "viec/ghep-88", "ban": "3.88", "phien": [{"ma", "ten", "tt": "chay|nghi|xong|loi"}],
       "luong": [{"ma", "phien", "ten", "buoc", "tu", "luc", "ghi", "nhanh": "viec/l-...", "giu": true}], "vua": [{"luc", "kieu", "chu", "phien"}]}
@@ -22,10 +24,13 @@ import time
 import urllib.error
 import urllib.request
 
+import agent_chay
+
 NOI = 'https://crm.haiphongglobal.com/tt/api/phong-claude/nhip'
 GIU_CHO, GIU_CHO_NHIP = 'Bearer giu-cho', 'giu-cho'  # cổng mạng thay bằng khóa thật
 CA = '/root/.ccr/ca-bundle.crt'
 VN = dt.timezone(dt.timedelta(hours=7))
+TREN, GOM = 'claude-nhip.khoa', 20  # nhiều agent cùng bắt đầu, cùng xong thì gom vào một lần báo
 TRAN = {'phien': 12, 'luong': 120, 'vua': 40}
 HONG = ('failure', 'timed_out', 'startup_failure')
 CHE = ((re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]+'), '(email)'), (re.compile(r'(?<!\d)(?:\+?84|0)(?:[ .-]?\d){8,10}(?!\d)'), '(số điện thoại)'), (re.compile(r'\bhp[nx]_[\w-]+|\b(?:EAA|eyJ|sk-|gh[pousr]_)[\w.-]+'), '(khóa)'))
@@ -89,7 +94,26 @@ def kiem_gh(kho, nhanh):
 
 
 # ---------- Ghép thành một lần báo ----------
-def than(tep, kho):
+def than_agent(nhat_ky=False):
+    """Chỉ gồm lượt agent chạy thật: [{id: mã băm, ma, tu, den}]."""
+    return {'phien': [], 'luong': [], 'vua': [], 'chay': agent_chay.doc(nhat_ky)}
+
+
+def giu_cho_gom():
+    """True khi đang có tiến trình khác chờ báo: nó sẽ mang theo cả tin này. Khóa bỏ quên quá hai phút thì lấy lại."""
+    khoa = os.path.join(os.path.dirname(agent_chay.NOI), TREN)
+    try:
+        if os.path.exists(khoa) and time.time() - os.path.getmtime(khoa) > 120:
+            os.remove(khoa)
+        os.close(os.open(khoa, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+    except OSError:
+        return True
+    time.sleep(GOM)
+    os.remove(khoa)  # bỏ khóa trước khi đọc: tin tới sau lúc này có tiến trình riêng của nó
+    return False
+
+
+def than(tep, kho, nhat_ky=False):
     with open(tep, encoding='utf-8') as f:
         b = json.load(f)
     lenh(kho, 'git', 'fetch', '-q', 'origin', giay=90)  # mất mạng thì dùng phần đã có
@@ -110,7 +134,7 @@ def than(tep, kho):
     luong.sort(key=lambda r: r['buoc'] in ('ghep', 'xong'))  # quá trần thì bỏ bớt luồng đã xong lâu nhất
     kq = {'phien': phien[:TRAN['phien']], 'luong': luong[:TRAN['luong']], 'vua': sorted(vua + vua_kiem, key=lambda v: v['luc'], reverse=True)[:TRAN['vua']],
           'ghep': {'so': sum(r['buoc'] == 'ghep' for r in luong), 'ban': chu(b.get('ban'), 20)}}
-    return kq | ({'kiem': kiem} if kiem else {})
+    return kq | ({'kiem': kiem} if kiem else {}) | {'chay': agent_chay.doc(nhat_ky)}
 
 
 class _KhongChuyen(urllib.request.HTTPRedirectHandler):
@@ -126,7 +150,7 @@ def gui(b):
     y = urllib.request.Request(NOI, json.dumps(b, ensure_ascii=False).encode(), {'Authorization': GIU_CHO, 'X-Nhip-Key': GIU_CHO_NHIP, 'X-CRM': '1', 'Content-Type': 'application/json', 'User-Agent': 'CRM-nhip/1'}, method='POST')
     try:
         with urllib.request.build_opener(_KhongChuyen, urllib.request.HTTPSHandler(context=ctx)).open(y, timeout=30) as r:
-            return f"Đã báo {len(b['phien'])} phiên, {len(b['luong'])} luồng, {json.loads(r.read()).get('them', 0)} việc mới"
+            return f"Đã báo {len(b['phien'])} phiên, {len(b['luong'])} luồng, {len(b.get('chay') or [])} lượt agent, {json.loads(r.read()).get('them', 0)} việc mới"
     except urllib.error.HTTPError as e:
         try:
             cau = json.loads(e.read())['loi']
@@ -139,15 +163,22 @@ def gui(b):
 
 def main():
     p = argparse.ArgumentParser(description='Báo tiến độ của Claude về CRM')
-    p.add_argument('tep')
+    p.add_argument('tep', nargs='?')
+    p.add_argument('--agent', action='store_true', help='chỉ báo lượt agent chạy thật, không cần tệp')
+    p.add_argument('--gom', action='store_true', help='chờ một nhịp để gom nhiều tin, hook dùng')
+    p.add_argument('--nhat-ky', action='store_true', help='đọc thêm giờ agent chạy từ nhật ký phiên con, chỉ của kho này')
     p.add_argument('--kho', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), help='thư mục kho mã')
     p.add_argument('--thu', action='store_true', help='in ra, không gửi')
     p.add_argument('--lap', type=int, default=0, help='số giây giữa hai lượt, ít nhất 30')
     a = p.parse_args()
+    if not a.tep and not a.agent:
+        p.error('cần tệp tiến độ, hoặc --agent')
+    if a.gom and giu_cho_gom():
+        return 0
     while True:
         ma = 0
         try:
-            b = than(a.tep, a.kho)
+            b = than_agent(a.nhat_ky) if a.agent else than(a.tep, a.kho, a.nhat_ky)
             print(json.dumps(b, ensure_ascii=False, indent=1) if a.thu else f'{dt.datetime.now(VN):%H:%M:%S} {gui(b)}', flush=True)
         except RuntimeError as e:
             ma = 1

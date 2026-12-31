@@ -62,7 +62,7 @@ def lich_tre(n):
 class May:
     """Một máy đang dùng CRM (giữ cookie riêng)."""
     def __init__(self, port):
-        self.port, self.ck = port, ''
+        self.port, self.ck, self.mk = port, '', ''
 
     def goi(self, m, p, body=None, raw=None, dau=None):
         c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=60)  # tạo dữ liệu mẫu mất 2 giây lúc rảnh, quá 20 giây khi chạy chung cả chục bộ; tốc độ đo riêng ở kiem/toc_do.py
@@ -91,7 +91,14 @@ class May:
     def get(self, p, **q):
         return self.goi('GET', '/api/' + p + ('?' + urlencode(q) if q else ''))
 
+    # Đặt, bỏ khóa phải gõ lại mật khẩu (nguon.can_mk): máy thử tự gõ mật khẩu của người đang vào. Phần chặn khi thiếu, sai mật khẩu: kiem/khoa_ket_noi.py
+    DOI_KHOA = {'nguon/pancake/khoa', 'nguon/pancake/xoa_khoa', 'chat/cai/page', 'chat/cai/tai_khoan', 'chat/cai/page_doi', 'chat/cai/ai', 'dv/tc/cong', 'ads/pos_fb/khoa', 'ads/pos_fb/xoa_khoa'}
+
     def post(self, p, **b):
+        if p in ('login', 'setup'):
+            self.mk = b.get('password', '')
+        elif p in self.DOI_KHOA:
+            b.setdefault('mat_khau', self.mk)
         return self.goi('POST', '/api/' + p, b)
 
 

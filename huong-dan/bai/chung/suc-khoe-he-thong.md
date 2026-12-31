@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, cau-truc, so-loi, so-yeu-cau, phong-claude, phong-lap-trinh, lo-trinh
-tep: trung_tam/pl_dieu_phoi.py, trung_tam/web/js/pl-dieu-phoi.js, trung_tam/pl_dau_vao.py, trung_tam/pl_luong.py, trung_tam/pl_nhom.py, trung_tam/web/js/pl-dau-vao.js, trung_tam/web/js/pl-github.js, trung_tam/web/js/cau-truc-loi.js, trung_tam/web/js/cau-truc-bang.js, trung_tam/web/js/cau-truc-db.js, trung_tam/web/js/pl-github-canh.js, trung_tam/web/js/pl-nhip.js, trung_tam/web/js/pl-the.js, trung_tam/phong_lap_trinh.py, trung_tam/doi_lap_trinh.py, trung_tam/web/js/phong-lap-trinh.js, trung_tam/web/js/pl-san.js, trung_tam/phong_claude.py, trung_tam/phong_viec.py, trung_tam/web/js/phong-claude-hop.js, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/yc_giao_doi.py, trung_tam/web/js/yc-giao-doi.js, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_lich_su.py, trung_tam/web/js/yc-lich-su.js, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/ct_sua.py, trung_tam/web/js/cau-truc-sua.js, trung_tam/ct_ke_hoach.py, trung_tam/web/js/cau-truc-ke-hoach.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py, trung_tam/cau_truc.py, trung_tam/ct_phan_tich.py, trung_tam/web/js/on-dinh.js, trung_tam/web/js/cau-truc.js, trung_tam/web/js/cau-truc-tep.js
+tep: trung_tam/pl_bang_chung.py, trung_tam/tri_thuc.py, trung_tam/tri_thuc_bai.py, trung_tam/web/js/tri-thuc.js, trung_tam/kiem_dem.py, trung_tam/kd_soi.py, trung_tam/web/js/pl-kiem-dem.js, trung_tam/pl_bao_cao.py, trung_tam/kinh_nghiem.py, trung_tam/web/js/pl-bao-cao.js, trung_tam/pl_dieu_phoi.py, trung_tam/web/js/pl-dieu-phoi.js, trung_tam/pl_dau_vao.py, trung_tam/pl_luong.py, trung_tam/pl_nhom.py, trung_tam/web/js/pl-dau-vao.js, trung_tam/web/js/pl-github.js, trung_tam/web/js/cau-truc-loi.js, trung_tam/web/js/cau-truc-bang.js, trung_tam/web/js/cau-truc-db.js, trung_tam/web/js/pl-github-canh.js, trung_tam/web/js/pl-nhip.js, trung_tam/web/js/pl-the.js, trung_tam/phong_lap_trinh.py, trung_tam/doi_lap_trinh.py, trung_tam/web/js/phong-lap-trinh.js, trung_tam/web/js/pl-doi.js, trung_tam/web/js/pl-san.js, trung_tam/phong_claude.py, trung_tam/phong_viec.py, trung_tam/web/js/phong-claude-hop.js, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/yc_giao_doi.py, trung_tam/web/js/yc-giao-doi.js, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_lich_su.py, trung_tam/web/js/yc-lich-su.js, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/ct_sua.py, trung_tam/web/js/cau-truc-sua.js, trung_tam/ct_ke_hoach.py, trung_tam/web/js/cau-truc-ke-hoach.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py, trung_tam/cau_truc.py, trung_tam/ct_phan_tich.py, trung_tam/web/js/on-dinh.js, trung_tam/web/js/cau-truc.js, trung_tam/web/js/cau-truc-tep.js
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -80,7 +80,7 @@ CRM không tự sửa mã. Mọi phương án chỉ chạy khi có người bấ
 
 ## Mã phần mềm nối với nhau ra sao
 
-Vào Phòng Lập Trình, mở thẻ [[Cấu trúc mã]], chỉ Chủ hệ thống thấy. Trước đây phần này nằm trong Sức khỏe hệ thống, đường dẫn cũ vẫn mở đúng. Dùng khi muốn biết sửa một chỗ thì đụng tới đâu, và nên dọn chỗ nào trước.
+Vào Phòng phát triển hệ thống, bước [[Kế hoạch]], mở thẻ [[Cấu trúc mã]], chỉ Chủ hệ thống thấy. Trước đây phần này nằm trong Sức khỏe hệ thống, đường dẫn cũ vẫn mở đúng. Dùng khi muốn biết sửa một chỗ thì đụng tới đâu, và nên dọn chỗ nào trước.
 
 - [[Theo dự án]]: chọn dự án, mỗi chức năng một dòng: đi qua mấy tệp màn, mấy đường API, mấy phần nghiệp vụ, mấy bảng dữ liệu, bao nhiêu người mở, nhanh chậm, có lỗi không. Bấm một dòng để xem đường đi. Bấm một ô trong hình để chỉ sáng những gì nối với nó: dây xanh là đọc, dây cam là ghi.
 - [[Bảng phân tích]]: mã và dữ liệu trên cùng một trang. Chọn phạm vi là tất cả, lõi, Trung tâm hay một dự án, rồi chia theo nơi, mảng việc hoặc loại. Khối [[Nên xem]] gom chỗ nghi thừa, luôn kiểm lại trước khi xóa.
@@ -207,6 +207,7 @@ Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu �
 Khối [[Cải tiến mỗi ngày]] nằm trong [[Chi tiết kỹ thuật]], chỉ Chủ hệ thống thấy. CRM lấy số đo của hôm qua, so với bảy ngày trước đó rồi chọn tối đa năm chỗ:
 
 - Màu đỏ: chỗ có lượt hỏng, sửa trước.
+- Lượt mở đúng lúc dự án mở lại hoặc bị tắt theo lệnh không tính là hỏng. Số lượt đó ghi cạnh dòng [[Lượt mở bị hỏng]] ở nhóm [[Tốc độ]]. Dự án tự chết hay trả lời quá lâu thì vẫn tính là hỏng.
 - Màu vàng: chỗ chậm hẳn so với tuần trước.
 - Màu xanh: chỗ đang ổn nhưng nhiều người chờ nhất, làm nhanh thì lợi nhất.
 
@@ -295,7 +296,8 @@ Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc m�
 ### Cho Claude trên cloud xem Sổ lỗi khi máy của bạn tắt
 
 1. Kéo xuống cuối màn Sổ lỗi, ở khối [[Khóa xem từ xa]] bấm [[Tạo khóa]], nhập mật khẩu của bạn.
-2. Bấm [[Chép khóa]] rồi dán vào ô bảo mật Claude mở ra. Đừng dán vào chat.
+2. Bấm [[Chép khóa]]. Đừng dán vào chat.
+3. Trên claude.ai/code, mở môi trường của phiên, vào Network secrets, bấm Add secret. Website là địa chỉ CRM, Header là `X-Xem-Key`, Prefix để trống, Value là khóa vừa chép.
 
 Khóa chỉ đọc lỗi, tốc độ, CPU, RAM. Không đọc được khách, đơn, nhân sự và không sửa được gì. Có khóa đúng thì Claude trên cloud xem được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa dùng 90 ngày. Nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]], khóa cũ hỏng ngay. Chỉ người duyệt bản mới thấy khối này.
 
@@ -380,9 +382,52 @@ Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật C
 
 Thấy câu "Claude chưa báo về từ" là số của Claude đã cũ quá 10 phút. Yêu cầu và bản đang chạy vẫn là số thật.
 
-## Phòng Lập Trình: đội 10 agent làm việc thế nào
+## Phòng phát triển hệ thống: sáu bước
 
-Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Agent Điều phối và tiết kiệm ngồi ở phòng Trưởng dự án: chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong.
+Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Đây là Phòng Lập Trình trước đây, xếp lại theo thứ tự làm việc. Dải sáu bước luôn nằm ở đầu màn, bước đang xem tô đậm:
+
+| Bước | Bạn làm gì ở đây | Các thẻ |
+|---|---|---|
+| 1. [[Kế hoạch]] | Xem việc nào nên làm trước, duyệt việc | Lộ trình, Việc chờ làm, Duyệt việc, Lỗi soi ban đêm, Cấu trúc mã |
+| 2. [[Giao việc]] | Giao cho ai, bản nào lên trước. Mở màn là đứng ở đây | Điều phối |
+| 3. [[Thực hiện]] | Xem đội đang làm tới đâu | Đội agent, Phòng Claude |
+| 4. [[Lên bản]] | Xem GitHub kiểm, bản nào đã lên | Luồng GitHub, Lịch sử Golive |
+| 5. [[Báo cáo]] | Ai làm được gì, vướng gì, xử lý ra sao | Từng người làm, Sổ yêu cầu |
+| 6. [[Kinh nghiệm]] | Lỗi nào đã gặp, đã chặn chưa | Bài học |
+
+### Lỗi soi ban đêm: máy tìm lỗi, bạn duyệt mới sửa
+Từ 0h tới 5h, máy soi từng dự án hai lượt cách nhau: Sổ lỗi, đường mở bị hỏng hoặc chậm, cảnh báo, dự án có trả lời không. Máy đang bận thì nhường, quá 5h thì dừng. Phần này chỉ đọc số đo, không tự sửa gì.
+
+1. Mở thẻ [[Lỗi soi ban đêm]] ở bước [[Kế hoạch]]. Sáng nào có việc chờ thì chuông báo từ 7h.
+2. Xem hàng dự án ở trên cùng: đêm qua đã soi đủ hai lượt chưa. Bấm một dự án để chỉ xem dự án đó.
+3. Đọc bằng chứng và năm điều Trưởng dự án đã soát: có số đo, đo lại vẫn còn, không phải mạng chập chờn, không trùng việc đang có, biết chỗ sửa.
+4. Bấm [[Duyệt, tạo việc]] thì việc vào ngăn [[Chờ đội nhận]] và đội được phép làm. Bấm [[Bỏ qua]] thì ghi lý do, đêm sau không báo lại trừ khi nặng hơn.
+
+Mục thiếu bằng chứng nằm ở [[Đang theo dõi]], chưa cần bạn quyết. Năm điều soát là máy đối chiếu số, chưa đọc hiểu mã.
+
+### Báo cáo: từng tài khoản, từng agent làm được gì
+
+1. Chọn khoảng thời gian ở góc phải.
+2. Nhìn thẻ của từng tài khoản: vạch đậm là việc đã xong hẳn, vạch nhạt là làm xong đang chờ lên bản. Bấm thẻ để chỉ xem việc của tài khoản đó.
+3. Bấm một việc để đọc đủ: kết quả, khó khăn, việc phát sinh, cách xử lý, rút kinh nghiệm, agent nào đã làm.
+4. Bấm [[Có vướng]] hoặc [[Có rút kinh nghiệm]] để lọc.
+
+Báo cáo lấy từ Sổ yêu cầu của bản đang chạy, không ai nhập tay. Việc đang làm dở thì xem ở [[Điều phối]]. Thẻ [[Chưa ghi ai làm]] là việc cũ, lúc đó sổ chưa có mục này. Việc giao từ 31/12/2026 bắt buộc ghi ai làm, việc phát sinh và bài học.
+
+### Kinh nghiệm: để không lặp lại lỗi cũ
+
+Mỗi bài ghi chuyện gì xảy ra, vì sao, lần sau làm gì. Đọc theo màu:
+
+- [[Chưa có gì chặn]], màu đỏ: lỗi này có thể gặp lại. Nên xem trước.
+- [[Có quy tắc, phải nhớ]], màu vàng: đã có quy định nhưng máy chưa tự bắt được.
+- [[Máy tự chặn]], màu xanh: gặp lại thì bài kiểm báo hỏng, không lên được bản.
+- [[Đã lặp lại]]: lỗi gặp hơn một lần, tức là cách chặn chưa đủ.
+
+Phiên Claude sắp sửa tệp nào thì máy tự đưa ra bài học dính tới tệp đó.
+
+### Đội agent: 12 agent làm việc thế nào
+
+Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Ban dự án ngồi chung một phòng: Trưởng dự án giữ yêu cầu của bạn, hai phó dự án đỡ việc khi có nhiều luồng (một người lo luồng làm: phân tích, thiết kế, viết mã; một người lo luồng ra: kiểm, bảo mật, đưa lên), Điều phối chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong.
 
 - [[Đang chạy]]: số thật lúc này, lấy từ phần Claude báo về, Duyệt việc và Golive. Chưa có việc nào báo về thì màn mở [[Mô phỏng]].
 - [[Mô phỏng]]: một việc mẫu đi hết năm bước, có cả lúc soát ra lỗi và trả lại đúng người. Đây không phải số thật. Dùng thanh dưới cùng để dừng, tua hoặc đổi tốc độ.
@@ -390,13 +435,34 @@ Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Mỗi
 
 Bấm một agent để xem người đó nhận gì, trả gì, thế nào là xong và không được làm gì. Bấm tên phòng hoặc một dòng bên trái để tới đúng bước đó.
 
-Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười một gương mặt, người có viền màu là đang làm. Bấm vào gương mặt để tới chỗ người đó ngồi.
+Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười ba gương mặt, người có vòng quay quanh mặt là chắc chắn đang làm, vòng đỏ là việc đang hỏng. Dưới mỗi gương mặt là cấp bậc, thanh điểm tới cấp sau, huy hiệu đã đạt và một câu nói việc của người đó.
 
-Bên dưới có bốn phần: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], [[Việc vào đội tiếp theo]] và bảng [[Việc của từng agent]]. Khối [[Việc vào đội tiếp theo]] ghi số việc ở từng chặng và tự đổi sau vài giây khi có việc đổi chặng, giờ cập nhật nằm ở góc phải. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
+Bấm một gương mặt để mở hồ sơ:
+
+- [[Báo cáo]]: 7 ngày qua xong mấy việc, đang làm gì, lần làm gần nhất, còn thiếu bao nhiêu điểm thì lên cấp.
+- [[Việc đang giữ]]: từng việc đang ở bước nào trong năm bước Đọc, Viết, Kiểm, Soát, Gửi lên, đã làm bao lâu.
+- [[Huy hiệu]] và [[Việc gần đây]]: huy hiệu nào đã đạt, huy hiệu nào còn thiếu bao nhiêu, năm việc mới nhất kèm kết quả.
+- [[Giao việc]]: mở phiếu yêu cầu đã ghi sẵn tên agent. [[Xem trong phòng 3D]] đưa bạn tới chỗ người đó ngồi.
+
+Có năm cấp: Lính mới, Vào guồng, Cứng tay, Cao thủ, Huyền thoại. Điểm lấy từ Sổ yêu cầu, không ai chấm tay: việc đã lên bản 10 điểm, làm xong chờ lên bản 5 điểm, có ghi bài học thêm 3 điểm. Sổ chưa ghi agent nào làm thì chưa ai có điểm, nên lúc đầu phần lớn đội còn ở cấp Lính mới.
+
+Khối [[Chia việc theo khối lượng]] cho biết lúc này mỗi vai cần mấy người. Máy tính từ việc đang làm và việc đã duyệt sẵn sàng giao: mỗi người tối đa 3 việc, dồn hơn thì thêm người, không có việc thì không gọi cho đỡ tốn. Người viết mã cộng lại không quá 3, và chỉ thêm khi các việc không chung chỗ sửa; kiểm thử và bảo mật có việc là luôn có người. Lệnh giao đội dùng đúng con số này.
+
+Bảng [[Việc của từng agent]] ở cuối màn chỉ ghi điều có bằng chứng:
+
+- Dòng đầu cho biết 7 ngày qua xong bao nhiêu việc viết mã (tính năng, sửa lỗi), không tính câu hỏi và việc đưa bản lên. Trong đó mấy việc có ghi agent nào làm, mấy việc Sổ không ghi ai. Số không ghi càng lớn thì càng nhiều việc chưa biết agent nào đã làm.
+- [[Chưa giao cho ai]]: việc đội báo là đang chờ mà không ghi agent nào nhận. Bấm vào để xem từng việc, thuộc phiên nào, chờ từ lúc nào. Trên điện thoại hiện 5 việc trước, bấm [[Xem thêm]] để mở hết; còn việc cũ hơn thì có đường sang [[Phòng Claude]]. "Phiên đã im" là phiên đó quá 10 phút không báo, việc có thể đã xong mà chưa ghi lại.
+- [[Đang giữ]]: "đang làm" chỉ ghi khi phiên còn báo và nói rõ agent nào làm. "Máy đoán" là tin báo không ghi ai làm, máy đoán theo tên việc nên có thể sai. "Chưa có tin xong" là máy ghi lượt chạy đã bắt đầu mà chưa thấy kết thúc. "Mất tin" là phiên im giữa chừng.
+- [[7 ngày qua làm thật]]: số việc xong ghi trong Sổ và số lượt chạy máy tự ghi, kèm lần gần nhất và nguồn. "Chưa có ghi nhận" là chưa có bằng chứng nào agent đó đã làm.
+- [[Đang cần]]: số người cần cho việc đang giữ và việc sắp giao. Trưởng dự án luôn có mặt, hai Phó chỉ vào khi giao việc, nên lúc chưa giữ việc nào thì không ghi số người.
+
+Máy tự ghi được lượt chạy khi phiên Claude mở riêng kho mã này. Muốn tin tự về CRM thì môi trường của Claude phải có Khóa báo tiến độ, tạo ở màn [[Phòng Claude]].
+
+Bên dưới còn có: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], [[Việc vào đội tiếp theo]] và bảng [[Việc của từng agent]]. Khối [[Việc vào đội tiếp theo]] ghi số việc ở từng chặng và tự đổi sau vài giây khi có việc đổi chặng, giờ cập nhật nằm ở góc phải. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
 
 ### Đầu vào cho đội
 
-Sổ yêu cầu, Lộ trình và Cấu trúc mã nằm chung trong Phòng Lập Trình, mỗi phần một thẻ ở đầu màn. Thẻ [[Đầu vào]] gom việc chưa xong của cả ba, mỗi việc một dòng:
+Thẻ [[Việc chờ làm]] ở bước [[Kế hoạch]] gom việc chưa xong của Sổ yêu cầu, Lộ trình và Cấu trúc mã, mỗi việc một dòng:
 
 Dải ở đầu màn là đường đi của việc, từ trái sang phải. Bấm chặng nào thì xem việc ở chặng đó, số trên chặng đúng bằng số dòng:
 
@@ -448,6 +514,23 @@ Thẻ [[Luồng GitHub]] vẽ đường đi thật của mã: tài khoản gửi
 5. Bấm [[Chạy lại 24 giờ qua]] để xem lại từng việc theo đúng thứ tự.
 
 Khi có người mở màn, CRM đọc GitHub 15 giây một lần. Kết quả kiểm lấy thưa hơn, vì GitHub giới hạn số lần hỏi, giờ lấy ghi ở đầu màn. Không đọc được thì màn ghi rõ đang xem số lúc nào. Việc chưa gửi lên GitHub thì màn chưa biết.
+
+## Tri thức hỏi AI: học lại từ những gì đã hỏi
+
+Tab này chỉ hiện với người giao việc cho AI, cùng quyền với Sổ yêu cầu. Bấm [[Tri thức hỏi AI]] ở đầu màn Sức khỏe hệ thống. Tab [[Số đo]] bên cạnh là phần tình trạng máy như cũ.
+
+CRM đọc lại Sổ yêu cầu, bài học và việc bạn gõ trong CRM rồi xếp thành bốn phần:
+
+1. **[[Bản đồ tri thức]]**: câu đã hỏi chia theo chủ đề, câu trùng ý gộp làm một. Bấm vào câu để mở đúng dòng trong Sổ. Có ô tìm và ô chọn tháng. Câu quá ngắn hoặc chỉ gửi ảnh nằm ở [[Chưa xếp]].
+2. **[[Ra lệnh tốt hơn]]**: so lệnh xong ngay với lệnh bị hiểu sai, kèm ví dụ thật và mẫu câu. Bấm [[Chép mẫu]], thay phần trong ngoặc vuông rồi gửi.
+3. **[[Hiểu mã và AI]]**: mười bài ngắn, mỗi bài gắn với câu bạn đã hỏi và chỗ thật trong hệ thống.
+4. **[[Đề xuất làm tiếp]]**: tính năng, báo cáo nên làm, kèm số câu liên quan và công làm.
+
+Bấm [[Đưa vào Sổ yêu cầu]] thì đề xuất nằm ở ngăn [[Chờ duyệt]], sửa được trước khi lưu. Chưa bấm duyệt thì chưa ai làm.
+
+> Số ở phần Ra lệnh tốt hơn chỉ thành kết luận khi mỗi bên có từ 20 việc và chênh nhau rõ. Chưa tới mức đó, màn ghi thẳng là chưa thấy khác rõ.
+
+Chủ đề và số câu liên quan do máy xếp theo từ khóa nên có thể nhầm vài câu. Tên khách, số điện thoại, email, khóa được che trước khi hiện.
 
 ## Lộ trình phần mềm
 

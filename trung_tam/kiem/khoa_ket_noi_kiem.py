@@ -108,6 +108,21 @@ try:
     kt('bỏ khóa cũng cần mật khẩu', ma == 400 and o(u.get(D)[1], 'gemini', 'dich-vu')['co'], r)
     ma, r = u.post(D, dict(ma='gemini', du_an='dich-vu', viec='bo', mat_khau=MK))
     kt('bỏ khóa', ma == 200 and not o(u.get(D)[1], 'gemini', 'dich-vu')['co'], r)
+    # Đổi khóa ngay trong dự án: cũng hỏi mật khẩu, cũng thử khóa trước. Trung tâm kiểm mật khẩu rồi bỏ nó khỏi gói
+    chu_dl = sql("SELECT id,ten FROM tai_khoan WHERE ten_dang_nhap='quyetthang@vi.du.vn'")[0]
+    for da_ma in ('ban-le', 'dich-vu'):
+        if u.get(f'/{da_ma}/api/me')[0] != 200:
+            r = u.post('/tt/api/nhan-su/du-an', {'id': chu_dl[0], 'ma': da_ma, 'vai_tro': 'quanly'})
+            kt('thêm Chủ vào dự án ' + da_ma, r[0] == 200, r)
+    kt('Chủ vào được hai dự án', [u.get(f'/{m}/api/me')[1].get('user', {}).get('chu') for m in ('ban-le', 'dich-vu')] == [True, True], u.get('/ban-le/api/me'))
+    B, V = '/ban-le/api/nguon/pancake/', '/dich-vu/api/dv/tc/cong'
+    co_pos = lambda: o(u.get(D)[1], 'pancake', 'ban-le')  # noqa: E731
+    kt('trong dự án: thiếu, sai mật khẩu thì không đổi, không bỏ được khóa', [u.post(B + p, b)[0] for p, g in (('khoa', {'khoa': KHOA_POS}), ('xoa_khoa', {})) for b in (g, {**g, 'mat_khau': 'sai-roi'}, {**g, 'mk': True})] == [400] * 6 and co_pos()['co'])
+    ma, r = u.post(B + 'khoa', {'khoa': 'khoa-cua-hang-khac-0123456789', 'mat_khau': MK})
+    kt('trong dự án: khóa POS Cake không nhận thì khóa đang chạy còn nguyên', ma == 400 and co_pos()['duoi'] == KHOA_POS[-4:], r)
+    kt('trong dự án: đúng mật khẩu, khóa tốt thì lưu', u.post(B + 'khoa', {'khoa': KHOA_POS, 'mat_khau': MK})[0] == 200)
+    kt('trong dự án dịch vụ: thiếu mật khẩu bị chặn, đúng thì bỏ và đặt lại được', [u.post(V, {'ma': 'gpt', 'khoa': ''})[0], u.post(V, {'ma': 'gpt', 'khoa': '', 'mat_khau': MK})[0], u.post(V, {'ma': 'gpt', 'khoa': KHOA_AI['gpt'], 'mat_khau': MK})[0]] == [400, 200, 200])
+    kt('sửa phần không phải khóa thì không hỏi mật khẩu', u.post(V, {'ma': 'gpt', 'gia_vao': 1, 'gia_ra': 2})[0] == 200)
     nk = sql("SELECT chi_tiet FROM nhat_ky WHERE viec='Kết nối và khóa'")
     tin = sql("SELECT * FROM tb_tin WHERE duong LIKE '%khoa-ket-noi%'")
     kt('mỗi lần đổi, bỏ có một dòng nhật ký và chuông cho Chủ', len(nk) == 5 and len(tin) == 5, (nk, tin))
@@ -117,7 +132,7 @@ try:
             if t != 'bi-mat.json':
                 with open(os.path.join(g, t), 'rb') as f:
                     het += f.read()
-    kt('khóa chỉ nằm trong tệp khóa của dự án, không ở nhật ký, CSDL, tệp ghi lỗi', not any(k.encode() in het for k in (KHOA_POS, *KHOA_AI.values())))
+    kt('khóa chỉ nằm trong tệp khóa của dự án, không ở nhật ký, CSDL, tệp ghi lỗi', not any(k.encode() in het for k in (KHOA_POS, *KHOA_AI.values(), MK)))
     kt('tệp khóa chỉ máy chủ đọc được', os.name == 'nt' or all(os.stat(os.path.join(g, t)).st_mode & 0o077 == 0 for g, _, ds in os.walk(dl) for t in ds if t == 'bi-mat.json'))
 
     u.post('/tt/api/so-loi/khoa', {'viec': 'tao', 'mat_khau': MK})

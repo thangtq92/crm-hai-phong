@@ -12,6 +12,7 @@ import time
 from . import core, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L
 from .chong_don import ChongDon
 from .core import Loi, bay_gio, doc_int, nhat_ky, one, rows
+from .nguon import can_mk
 
 O, DAU, HAN = 'dv_tc_phien', 'hpa_', 90  # ô trong settings, chữ đầu của khóa, số ngày dùng
 MOI_LAN = 10  # số bước trả về mỗi lần hỏi
@@ -19,7 +20,6 @@ THAN = 600_000  # byte một kết quả gửi về
 _DANG = re.compile(r'Bearer (' + DAU + r'[\w-]{43})', re.A)
 _chan, _ghi_dung = ChongDon(Loi), [0.0]
 SAI = 'Khóa chưa đúng hoặc đã hết hạn'
-kiem_mk = None  # server.py đặt vào: hàm kiểm mật khẩu khi chạy riêng, không sau Trung tâm
 
 
 # ---------- Khóa ----------
@@ -69,9 +69,7 @@ def dat(x, b):
         raise Loi(C.CHAN_MAU, 403)
     if b.get('viec') not in ('tao', 'bo'):
         raise Loi('Yêu cầu chưa đúng')
-    dung = kiem_mk(x.ip, x.user['username'], b.get('mat_khau'), x.user['pw']) if kiem_mk else x.user.get('mk') is True
-    if not dung:
-        raise Loi('Mật khẩu chưa đúng')
+    can_mk(x)
     if b['viec'] == 'bo':
         x.db.execute('DELETE FROM settings WHERE key=?', (O,))
         return nhat_ky(x.db, x.user['id'], 'Bỏ khóa phiên trợ lý')

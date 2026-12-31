@@ -68,7 +68,7 @@ Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chi
 
 Đặt lại mật khẩu cho ai thì ghi chú [nói chuyện riêng](noi-chuyen-rieng) cũ của người đó tạm khóa, tới khi người còn lại trong buổi bấm mở lại.
 
-Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn.
+Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn. Dự án nào đã tự khóa người đó từ trước thì vẫn khóa ở dự án ấy, CRM nói rõ tên. Muốn mở thì vào Cài đặt, mục Nhân viên của dự án đó.
 
 ## Đổi tên đăng nhập kiểu cũ
 

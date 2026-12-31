@@ -8,7 +8,7 @@ import logging
 import os
 from urllib.parse import quote
 
-from . import cai_dat_ht, cho_khach, du_an, nen, tep, thong_bao, trao_doi_ht
+from . import cai_dat_ht, cho_khach, cuu_don, du_an, nen, tep, thong_bao, trao_doi_ht
 from .nen import Loi, bay_gio, ghi, hom_nay, rows
 
 GIO = (0, 24) if os.environ.get('HP_TB_NHIP') else (7, 21)  # ngoài giờ này không hỏi; việc trong đêm gom lại báo một lần lúc 7 giờ sáng. Bài kiểm thì chạy cả ngày
@@ -39,6 +39,26 @@ def nhan_duoc(uid):
     return kq
 
 
+def tung_du_an(u, het=False):
+    """[{ma, ten, ql, loai}] từng dự án mà tài khoản này nhận tin, xếp theo thứ tự LOAI. ql: đặt được luật thông báo của dự án (Chủ hệ thống, quản lý dự án).
+    het: loai là mọi loại của dự án, không riêng loại tới được mình (màn đặt luật)."""
+    chu, kq = u['vai_he_thong'] == 'chu', []
+    for r in nen.db().execute("""SELECT d.ma,d.ten,b.nhan,v.nguoi_id FROM du_an d JOIN tb_du_an b ON b.ma=d.ma LEFT JOIN thanh_vien v ON v.du_an_id=d.id AND v.tai_khoan_id=? AND v.mo=1
+            WHERE d.bat=1 AND (v.nguoi_id IS NOT NULL OR ?) ORDER BY d.thu_tu,d.id""", (u['id'], chu)):
+        nhan = json.loads(r['nhan'])
+        ql = chu or r['nguoi_id'] in nhan.get('_ql', ())
+        co = {k for k, ds in nhan.items() if het and ql or r['nguoi_id'] in ds or chu and k in thong_bao.CHI_CHU} & thong_bao.THEO_DA
+        if co & {'dv_khach', 'dv_tre', 'dv_duyet'}:
+            co.add('dv_doi_tac')
+        if r['nguoi_id'] is not None or het:
+            co.add('ban_len')
+        if not het and u['vai_he_thong'] in ('chu', 'lanh_dao'):
+            co.discard('tom_tat')  # nhận một tin gộp mọi dự án, chỉnh ở phần chung
+        if co or ql:
+            kq.append({'ma': r['ma'], 'ten': r['ten'], 'ql': ql, 'loai': [k for k in thong_bao.LOAI if k in co]})
+    return kq
+
+
 # ---------- Một lượt hỏi ----------
 def _duong(ma, v):
     v = str(v or '')
@@ -46,14 +66,14 @@ def _duong(ma, v):
 
 
 def _dang_mo(ma, ten, t, ai):
-    """Một việc đang mở, cho từng tài khoản. Trả các (khoa, tài khoản) còn việc."""
+    """Một việc đang mở, cho từng tài khoản. Trả các (khoa, tài khoản) còn việc. t['im']: chỉ giữ và sửa số dòng đang có, chưa báo việc mới (ngoài ca)."""
     khoa, ids = str(t['khoa']), {str(i) for i in t['ids']}
     dong = f'{ma}:{khoa}'
     for tk in ai:
         cu = nen.db().execute('SELECT ids,luc FROM tb_theo WHERE ma=? AND khoa=? AND tai_khoan_id=?', (ma, khoa, tk)).fetchone()
         da = set(json.loads(cu['ids'])) if cu else set()
         cho = cu and cu['luc'] > (dt.datetime.now() - dt.timedelta(minutes=t.get('nghi') or 0)).isoformat(timespec='seconds')
-        moi = bool(ids - da) and not cho
+        moi = bool(ids - da) and not cho and not t.get('im')
         duong = _duong(ma, t.get('duong'))
         with ghi() as d:
             co = d.execute(f"UPDATE tb_tin SET tieu=?,nd=?,duong=?,nut=?{',luc=?' if moi else ''} WHERE tai_khoan_id=? AND gop=? AND doc=''",
@@ -108,6 +128,8 @@ def soi():
                 kq.update(tin=[], su_kien=[], dau_ngay=[])
             if chi_cho or trong_gio:
                 cho_khach.them(kq, _nguoi(r['ma']), chi_cho)
+            if trong_gio:
+                cuu_don.them(kq, _nguoi(r['ma']))
             nhan(r['ma'], r['ten'], kq, chi_cho)
         except Loi:
             pass  # đang khởi động, đang chậm: phút sau hỏi lại

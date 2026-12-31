@@ -18,7 +18,7 @@ nut | [[Tôi có mặt]] | Bấm một lần là xong cả ngày.
 :::
 
 1. Bấm [[Tôi có mặt]] trên máy tính. Mở nhiều thẻ thì chỉ cần bấm ở một thẻ.
-2. Đang cầm điện thoại thì hộp chỉ nhắc. Mở CRM trên máy tính rồi bấm.
+2. Đang cầm điện thoại thì hộp chỉ nhắc. Bấm [[Tắt trên điện thoại này]] thì điện thoại thôi hỏi lượt đó, nhưng chưa tính là đã điểm danh. Mở CRM trên máy tính rồi bấm [[Tôi có mặt]].
 3. Hết giờ mà chưa bấm thì CRM ghi lỗi vào ngày hôm đó.
 
 CRM không hỏi trong giờ nghỉ trưa, lúc bạn đang tạm dừng, ngày lễ, và buổi nghỉ hoặc làm ngoài đã được duyệt đơn. Không ai biết trước giờ hỏi, kể cả quản lý.

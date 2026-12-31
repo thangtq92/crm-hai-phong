@@ -65,8 +65,8 @@ with May(8729) as m:
     kt('màn theo vai', [('cai-dat-ht' in q, 'gui-tb' in q, 'thong-bao' in q) for q in (u.get(T + 'toi')[1]['user']['quyen'] for u in (chu, hr, a))] == [(True, True, True), (False, True, True), (False, False, True)])
     # ---------- Cách nhận, luật chung ----------
     k = {i['loai']: i for i in a.get(T + 'tb/cach')[1]['ds']}
-    kt('chỉ bày loại có thể tới mình', set(k) == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'yc_kq', 'nhac_ca', 'diem_danh', 'khong_dung', 'don_kq', 'noi_chuyen', 'phieu_luong', 'cong_ty', 'may_la'}, list(k))
-    kt('không có hồ sơ thì ít loại hơn', {i['loai'] for i in la.get(T + 'tb/cach')[1]['ds']} == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'yc_kq', 'cong_ty', 'may_la'})
+    kt('chỉ bày loại có thể tới mình', set(k) == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'yc_kq', 'ban_len', 'nhac_ca', 'diem_danh', 'khong_dung', 'don_kq', 'noi_chuyen', 'phieu_luong', 'cong_ty', 'may_la'}, list(k))
+    kt('không có hồ sơ thì ít loại hơn', {i['loai'] for i in la.get(T + 'tb/cach')[1]['ds']} == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'yc_kq', 'ban_len', 'cong_ty', 'may_la'})
     kt('không tắt được loại bắt buộc', a.post(T + 'tb/cach', {'loai': 'may_la', 'bat': False})[0] == 400 and a.post(T + 'tb/cach', {'loai': 'cong_ty', 'bat': False})[0] == 400)
     kt('loại bậy bị từ chối', a.post(T + 'tb/cach', {'loai': ['x'], 'bat': False})[0] == 400 and chu.post(T + 'tb/luat', {'loai': {}, 'bat': False})[0] == 400)
     a.post(T + 'tb/cach', {'loai': 'don_kq', 'bat': False})
@@ -302,7 +302,10 @@ with May(8729) as m:
     nhan(su_kien=[kh(4)])
     nhan(su_kien=[kh(2)])
     kt('chia hai lượt sát nhau cộng thành một dòng', [i['tieu'] for i in tin(a, 'khach_moi')] == ['Bạn được chia 6 khách mới'], tin(a))
-    k = {i['loai'] for i in a.get(T + 'tb/cach')[1]['ds']}
+    cach = lambda u: (lambda r: ({i['loai'] for i in r['ds']}, {d['ma']: {i['loai']: i['bat'] for i in d['ds']} for d in r['du_an']}))(u.get(T + 'tb/cach')[1])  # noqa: E731
+    k, k_da = cach(a)
+    kt('tin dự án nằm riêng ở từng dự án', k_da == {'thu': {'khach_moi': True, 'don_vuong': True, 'ban_len': True}} and not {'khach_moi', 'don_vuong'} & k, (k, k_da))
+    k |= set(k_da['thu'])
     kt('Cách nhận chỉ thêm loại dự án có thể gửi mình', {'khach_moi', 'don_vuong', 'nhac_ca'} <= k and not {'tom_tat', 'camp', 'pos_dung', 'la_lam'} & k, k)
     a.post(T + 'tb/cach', {'loai': 'khach_moi', 'bat': False})
     a.post(T + 'tb/doc', {'het': True})
@@ -336,3 +339,46 @@ with May(8729) as m:
     kt('người khác không nhận số', not tin(a, 'tom_tat') and not tin(hr, 'tom_tat'))
     D.tom_tat('2026-12-30')
     kt('ngày thường chỉ tính hôm qua', any(i['tieu'].startswith('Tóm tắt hôm qua: 0đ') for i in tin(b, 'tom_tat')), tin(b, 'tom_tat'))
+
+    # ---------- Thông báo theo từng dự án ----------
+    sql('UPDATE thanh_vien SET mo=1 WHERE tai_khoan_id=?', tk['a'])
+    sql('DELETE FROM tb_tin')
+    sql('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id) VALUES(?,?,21)', tk['a'], da['hai'])
+    sql("INSERT OR REPLACE INTO tb_du_an VALUES('hai','{}',?)", '{"_ql":[22],"don_vuong":[21],"tu_lam":[22]}')
+    sql("UPDATE tb_du_an SET nhan=? WHERE ma='thu'", '{"_ql":[12],"don_vuong":[11,12],"khach_moi":[11],"pos_dung":[12],"tom_tat":[12]}')
+
+    def gui(ma):
+        thong_bao.cai_dat_ht._kho = None  # máy chủ là tiến trình khác, vừa đổi luật
+        return thong_bao.bao('don_vuong', [tk['a']], 'Tin ' + ma, '', f'/{ma}/#don', 'Xem', ma)
+    noi = lambda u, q='': [i['noi'] for i in u.get(T + 'tb?moi=100' + q)[1]['ds'] if i['loai'] == 'don_vuong']  # noqa: E731
+    kt('tắt ở một dự án thì chỉ dự án đó im', a.post(T + 'tb/cach', {'loai': 'don_vuong', 'bat': False, 'ma': 'thu'})[0] == 200 and gui('thu') == 0 and gui('hai') == 1 and noi(a) == ['hai'])
+    kt('Cách nhận ghi đúng từng dự án', [cach(a)[1][i]['don_vuong'] for i in ('thu', 'hai')] == [False, True], cach(a))
+    kt('không chỉnh được dự án mình không nhận', a.post(T + 'tb/cach', {'loai': 'tu_lam', 'bat': False, 'ma': 'hai'})[0] == 403 and a.post(T + 'tb/cach', {'loai': 'don_vuong', 'bat': False, 'ma': 'la'})[0] == 403 and c.post(T + 'tb/cach', {'loai': 'don_vuong', 'bat': False, 'ma': 'thu'})[0] == 403 and a.post(T + 'tb/cach', {'loai': 'don_vuong', 'bat': False, 'ma': ['thu']})[0] == 400)
+    sql("DELETE FROM tb_tat_da")
+    sql("INSERT INTO tb_tat VALUES(?,'don_vuong')", tk['a'])
+    kt('người đã tắt từ bản trước vẫn tắt ở mọi dự án', [cach(a)[1][i]['don_vuong'] for i in ('thu', 'hai')] == [False, False] and gui('hai') == 0)
+    kt('bật lại một dự án thì dự án kia vẫn tắt', a.post(T + 'tb/cach', {'loai': 'don_vuong', 'bat': True, 'ma': 'hai'})[0] == 200 and [cach(a)[1][i]['don_vuong'] for i in ('thu', 'hai')] == [False, True])
+    a.post(T + 'tb/cach', {'loai': 'don_vuong', 'bat': True, 'ma': 'thu'})
+    gui('thu')
+    r = a.get(T + 'tb?da=')[1]
+    kt('lọc theo dự án', noi(a, '&da=thu') == ['thu'] and noi(a, '&da=hai') == ['hai'] and noi(a, '&da=chung') == [] and noi(a, '&da=la') == [] and sorted(d['ma'] for d in r['du_an']) == ['hai', 'thu'], r)
+    chua = lambda u: u.get(T + 'tb/dem')[1]['chua']  # noqa: E731
+    truoc = chua(a)
+    sql('UPDATE thanh_vien SET mo=0 WHERE tai_khoan_id=? AND du_an_id=?', tk['a'], da['hai'])
+    kt('rút khỏi dự án thì không thấy, không đếm tin của dự án đó', noi(a) == ['thu'] and chua(a) == truoc - 1 and a.get(T + 'tb/day')[1]['chua'] == truoc - 1 and 'hai' not in cach(a)[1], (noi(a), chua(a), truoc))
+    sql('UPDATE thanh_vien SET mo=1 WHERE tai_khoan_id=? AND du_an_id=?', tk['a'], da['hai'])
+    kt('thêm lại thì thấy lại', sorted(noi(a)) == ['hai', 'thu'])
+    # Luật riêng của dự án: b là quản lý của "thu", không phải của "hai"
+    dat = lambda u, **k: u.post(T + 'tb/luat-da', {'ma': 'thu', 'loai': 'don_vuong', **k})[0]  # noqa: E731
+    kt('chỉ Chủ và quản lý đúng dự án xem, đặt được luật', [u.get(T + 'tb/luat-da?ma=thu')[0] for u in (chu, b, a, gd, hr)] == [200, 200, 403, 403, 403] and [u.get(T + 'tb/luat-da?ma=hai')[0] for u in (chu, b)] == [200, 403] and dat(a, bat=False) == 403 and dat(b, ma='hai', bat=False) == 403 and dat(gd, muc='biet') == 403)
+    kt('quản lý tắt ở dự án mình, dự án khác vẫn báo', dat(b, bat=False) == 200 and gui('thu') == 0 and gui('hai') == 1 and 'don_vuong' not in cach(a)[1]['thu'] and 'don_vuong' in cach(a)[1]['hai'])
+    sql('DELETE FROM tb_tin')
+    kt('đổi mức riêng', dat(b, bat=True, muc='biet') == 200 and gui('thu') == 1 and gui('hai') == 1 and {i['noi']: i['muc'] for i in tin(a, 'don_vuong')} == {'thu': 'biet', 'hai': 'gap'})
+    kt('về luật chung', dat(b, bo=True) == 200 and chu.get(T + 'tb/luat-da?ma=thu')[1]['ds'][1]['rieng'] is False)
+    kt('loại còn báo cho Chủ thì quản lý không tắt được', dat(b, loai='pos_dung', bat=False) == 403 and dat(chu, loai='pos_dung', muc='lam') == 200 and dat(chu, loai='pos_dung', bo=True) == 200)
+    kt('luật bậy', [dat(b, **k) for k in ({}, {'muc': 'la'}, {'bat': 1}, {'loai': 'may_la', 'bat': False}, {'loai': [], 'bat': False})] == [400] * 5)
+    chu.post(T + 'tb/luat', {'loai': 'don_vuong', 'bat_buoc': True})
+    kt('công ty bắt buộc thì dự án và người nhận không tắt được', dat(b, bat=False) == 400 and a.post(T + 'tb/cach', {'loai': 'don_vuong', 'bat': False, 'ma': 'thu'})[0] == 400)
+    chu.post(T + 'tb/luat', {'loai': 'don_vuong', 'bat_buoc': False, 'bat': False})
+    kt('công ty tắt thì dự án không bật ngược được', dat(b, bat=True) == 400 and gui('thu') == 0)
+    kt('nhật ký ghi ai đổi luật dự án nào', 'ở dự án Dự án Thử' in str(chu.get(T + 'nhat-ky?moi=100')[1]))

@@ -1,11 +1,20 @@
 """Kinh doanh, khách 360 của Vinalift qua máy chủ thật với dữ liệu bịa: ai thấy gì, bàn giao, cơ hội, báo giá, tài liệu, thiết bị, phân tích, xóa mẫu.
 Chạy: python -X utf8 -B du_an/vinalift/kiem/kiem_kinh_doanh.py"""
+import atexit
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 
-DAY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+# Màn này chưa khai trong du_an.json để bản mới lên được từ GitHub: kiểm trên bản sao đã chạy đúng tệp khai sẽ dùng ở máy chủ
+_tam = tempfile.mkdtemp(prefix='vinalift-kd-')
+atexit.register(shutil.rmtree, _tam, ignore_errors=True)
+DAY = shutil.copytree(os.path.join(GOC, 'du_an', 'vinalift'), os.path.join(_tam, 'vinalift'))
+subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(GOC, 'ban-cat', 'cau-hinh-vinalift-kd.py'), os.path.join(_tam, 'msmile')], check=True, stdout=subprocess.DEVNULL)
 os.environ['KIEM_DU_AN'] = DAY
-sys.path.insert(0, os.path.join(DAY, '..', '..', 'loi'))
+sys.path.insert(0, os.path.join(GOC, 'loi'))
 import kiem_tra as kt  # noqa: E402
 from kiem_tra import May, Nhom, ng  # noqa: E402
 
@@ -39,7 +48,7 @@ def quyen(t):
     ok('hai vai trò kinh doanh có sẵn', {'kinh_doanh', 'truong_kd'} <= {v['id'] for v in t.ql.get('meta')[1]['vai_tro']})
     ok('có màn Kinh doanh', t.ql.co_man('kinh-doanh'))
     t.sql("UPDATE vai_tro SET quyen=REPLACE(quyen,'\"kinh-doanh\"','\"x\"') WHERE id='nv'")
-    for d in ('khai', 'luong', 'giao', 'ch', 'ch/bang', 'khach', 'khach/chon', 'phan-tich'):
+    for d in ('khai', 'luong', 'giao', 'ch', 'ch/bang', 'khach', 'khach/chon', 'phan-tich', 'bc'):
         ok(f'chưa mở quyền thì không vào được: {d}', t.s2.get('dv/kd/' + d)[0] == 403 and t.la.get('dv/kd/' + d)[0] == 401)
         ok(f'mở được: {d}', t.tp.get('dv/kd/' + d)[0] == 200 and t.b1.get('dv/kd/' + d)[0] == 200, t.b1.get('dv/kd/' + d))
     t.sql("UPDATE vai_tro SET quyen=REPLACE(quyen,'\"x\"','\"kinh-doanh\"') WHERE id='nv'")
@@ -157,8 +166,63 @@ def khach(t):
     ok('lọc khách đúng', loc(nuoc='trong') == {t.kh2, k3} and loc(nuoc='ngoai') == {t.kh} and loc(loc='da_mua') == {t.kh} and loc(q='sample port') == {t.kh} and loc(loc='dang_ban') == set(), (loc(nuoc='trong'), loc(loc='da_mua')))
     # xóa hẳn khách (dữ liệu mẫu) thì phần con đi theo, mã cấp lại không dính cơ hội cũ
     t.sql('DELETE FROM dv_abm WHERE id=?', t.kh)
-    ok('xóa khách thì phần con đi theo', not any(t.sql(f'SELECT 1 FROM {b}') for b in ('vl_giao', 'vl_ch', 'vl_buoc', 'vl_bg', 'vl_yc', 'vl_tb')))
+    ok('xóa khách thì phần con đi theo', not any(t.sql(f'SELECT 1 FROM {b}') for b in ('vl_giao', 'vl_ch', 'vl_buoc', 'vl_bg', 'vl_yc', 'vl_tb', 'vl_pts')))
     ok('chỉ xem thì không ghi được', t.sql("UPDATE vai_tro SET quyen=REPLACE(quyen,'\"ghi\"','\"x\"') WHERE id='kinh_doanh'") == [] and all(t.b2.post('dv/kd/' + p, abm_id=k3, id=1, ten='xxx', tom_tat='x' * 20, viec='nhan', nd='xxxxx', vai='kt', kenh='gap', ngay=ng(0))[0] in (403, 404) for p in ('giao', 'giao/tra-loi', 'ch', 'cham', 'nguoi', 'tb', 'khach', 'khach/ho-so')))
+
+
+def phieu(t):
+    """Phiếu thông số của cơ hội: đếm mục thiếu, cảnh báo theo bước, quyền sửa, hai người cùng sửa."""
+    ok = t.ok
+    c = t.b1.post('dv/kd/ch', abm_id=t.kh, ten='Cẩu rác mẫu', tai=8, khau_do=22)[1].get('id')
+    mot = lambda m=t.b1: m.get('dv/kd/ch/mot', id=c)[1]  # noqa: E731
+    r = mot()
+    ok('chưa lập phiếu: bước đầu chưa nhắc', r['pts'] is None and not any('thông số' in i['t'] for i in r['canh']), r['canh'])
+    t.b1.post('dv/kd/ch/buoc', id=c, updated=r['updated'], buoc=1)
+    ok('sang Giải pháp mà chưa có phiếu thì nhắc', any(i['t'] == 'Chưa có phiếu thông số kỹ thuật' for i in mot()['canh']), mot()['canh'])
+    gui = lambda m=t.b1, **b: m.post('dv/kd/pts', **{**dict(ch_id=c, loai='rac', nd={}), **b})  # noqa: E731
+    ok('loại lạ, mục lạ, dữ liệu sai kiểu bị chặn', bi_chan(gui(loai='xx'), 400) and bi_chan(gui(nd={'la': {'v': '1'}}), 400) and bi_chan(gui(nd={'gau': 'chữ'}), 400) and bi_chan(gui(nd=[1]), 400) and mot()['pts'] is None)
+    ok('người bán khác không lập được phiếu', bi_chan(gui(t.b2), 404) and mot()['pts'] is None)
+    st, d = gui(nd={'dung_trong': {'v': '0,35 tấn/m³'}, 'ho_rac': {'v': '', 'cho': 1}, 'gau': {'v': ''}})
+    p = mot()['pts']
+    ok('đếm đúng mục có, mục khách chưa chốt, mục thiếu', st == 200 and p['du'] == 3 and p['cho'] == ['Kích thước hố rác'] and {'Số lượng', 'Nơi lắp đặt', 'Công suất nhà máy'} <= set(p['thieu']) and p['du'] + 1 + len(p['thieu']) == p['bat'] == d['bat'] and 'gau' not in p['nd'], p)
+    ok('mục không bắt buộc không bị tính thiếu', not {'Dung tích gầu', 'Kiểu điều khiển'} & set(p['thieu']))
+    ok('thiếu mục bắt buộc thì cảnh báo', any(i['t'].startswith('Thiếu ') and i['m'] == 'cam' for i in mot()['canh']))
+    ok('gửi lần đầu hai lần, bản cũ đè bản mới đều bị chặn', bi_chan(gui(), 409) and bi_chan(gui(updated='2020-01-01 00:00:00'), 409) and mot()['pts']['nd'] == p['nd'])
+    ok('đổi loại: mục chung giữ, mục riêng loại cũ bị từ chối', bi_chan(gui(loai='cang', updated=p['updated'], nd={'ho_rac': {'v': '1'}}), 400) and gui(loai='cang', updated=p['updated'], nd={'che_do': {'v': 'M8'}})[0] == 200 and mot()['pts']['loai'] == 'cang')
+    ok('danh mục phiếu ra màn, có câu tiếng Anh', all(m['en'] for lo in t.b1.get('dv/kd/khai')[1]['phieu']['loai'].values() for m in lo['muc']))
+    r = mot()
+    t.b1.post('dv/kd/ch/buoc', id=c, updated=r['updated'], buoc=2)
+    ok('đã báo giá mà còn thiếu thì báo đỏ, đứng đầu', mot()['canh'][0]['m'] == 'do' and any(i['t'].startswith('Thiếu ') and i['m'] == 'do' for i in mot()['canh']), mot()['canh'])
+    ok('bỏ cơ hội thử', t.tp.post('dv/kd/ch/bo', id=c)[0] == 200)
+
+
+def bang_chung(t):
+    """Sổ bằng chứng: điều kiện công khai, ai được cho dùng, sửa thì chốt lại, hết hạn, việc của người giữ."""
+    ok = t.ok
+    ds = lambda m=t.tp, **q: m.get('dv/kd/bc', **q)[1]  # noqa: E731
+    mot = lambda i, m=t.tp: next(r for r in ds(m)['ds'] if r['id'] == i)  # noqa: E731
+    luu = lambda m=t.b1, **b: m.post('dv/kd/bc', **b)  # noqa: E731
+    dat = lambda i, tt, m=t.tp: m.post('dv/kd/bc/dat', id=i, tt=tt)  # noqa: E731
+    cc = luu(loai='chung_chi', ten='Chứng chỉ mẫu', giu_id=t.b1.id, han=ng(3))[1].get('id')
+    da = luu(loai='du_an', ten='Dự án mẫu', link='https://example.com/a')[1].get('id')
+    ok('mới ghi thì Cần chốt, nói rõ còn thiếu gì', mot(cc)['tt'] == 0 and mot(cc)['thieu'] == ['Chưa có link chứng từ', 'Chưa ghi số chứng chỉ', 'Chưa ghi ngày hết hạn'] and mot(da)['thieu'] == ['Chưa hỏi khách có được nêu tên không'], (mot(cc), mot(da)))
+    ok('thiếu điều kiện thì không công khai được', bi_chan(dat(cc, 2), 400) and bi_chan(dat(da, 2), 400) and mot(cc)['tt'] == mot(da)['tt'] == 0)
+    ok('nhập sai bị chặn', bi_chan(luu(loai='xx', ten='a'), 400) and bi_chan(luu(loai='du_an', ten=''), 400) and bi_chan(luu(loai='du_an', ten='a', link='javascript:alert(1)'), 400) and bi_chan(luu(loai='chung_chi', ten='a', het_han='31/31/2026'), 400) and ds()['so']['het'] == 2)
+    ok('việc chờ của người giữ có hạn chốt', any(v.get('bc') and v['ten'] == 'Chứng chỉ mẫu' for v in t.b1.get('dv/kd/luong')[1]['viec']) and not any(v.get('bc') for v in t.b2.get('dv/kd/luong')[1]['viec']))
+    ok('người không giữ, không ghi thì không sửa, không bỏ được', bi_chan(luu(t.b2, id=cc, ten='Đè'), 403) and bi_chan(t.b2.post('dv/kd/bc/bo', id=cc), 403) and mot(cc)['ten'] == 'Chứng chỉ mẫu')
+    luu(id=cc, ma_so='CC-01', het_han=ng(400), link='https://example.com/b')
+    ok('người bán không tự cho dùng được', bi_chan(dat(cc, 1, t.b1), 403) and bi_chan(dat(cc, 2, t.b1), 403) and not mot(cc, t.b1)['nut'] and mot(cc)['tt'] == 0)
+    ok('đủ điều kiện thì trưởng phòng cho công khai', dat(cc, 2)[0] == 200 and mot(cc)['tt'] == 2 and ds(loc='dung')['tong'] == 1)
+    ok('đổi người giữ thì không phải chốt lại', luu(t.tp, id=cc, giu_id=t.b2.id)[0] == 200 and mot(cc)['tt'] == 2)
+    ok('sửa số chứng chỉ thì về lại Cần chốt', luu(id=cc, ma_so='CC-02')[0] == 200 and mot(cc)['tt'] == 0)
+    dat(cc, 2)
+    t.sql('UPDATE vl_bc SET het_han=? WHERE id=?', ng(-1), cc)
+    ok('hết hạn thì ra khỏi nhóm được công khai, người giữ thấy việc đỏ', ds(loc='dung')['tong'] == 0 and ds(loc='han')['tong'] == 1 and mot(cc)['het'] and any(v.get('bc') and v['m'] == 'do' for v in t.b2.get('dv/kd/luong')[1]['viec']))
+    ok('đã cho dùng thì người ghi không tự bỏ được', bi_chan(t.b1.post('dv/kd/bc/bo', id=cc), 403) and t.tp.post('dv/kd/bc/bo', id=cc)[0] == 200 and ds()['so']['het'] == 1)
+    ok('khách chỉ cho nói ẩn danh thì vẫn dùng được, có ghi rõ', luu(id=da, quyen='an')[0] == 200 and dat(da, 2)[0] == 200 and mot(da)['quyen'] == 'an')
+    ok('tìm và lọc đúng, ô lọc lạ bị chặn', ds(q='du an mau')['tong'] == 1 and ds(loai='chung_chi')['tong'] == 0 and bi_chan(t.tp.get('dv/kd/bc', loc='xx'), 400))
+    a = t.tp.get('dv/kd/phan-tich')[1]['avl']
+    ok('bảng AVL cộng đủ số khách', a and all(g['tong'] == g['trong'] + g['chua'] + g['nop'] + g['duyet'] + g['tu_choi'] for g in a) and sum(g['tong'] for g in a) == t.sql('SELECT COUNT(*) FROM dv_abm WHERE bo=0')[0][0], a)
 
 
 def so_lon(t):
@@ -166,7 +230,7 @@ def so_lon(t):
     import time
     t.sql("INSERT INTO dv_abm(ma,ten,hang,nuoc,gd,gd_ngay,created,updated) WITH RECURSIVE n(i) AS(SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<600) SELECT 'M'||i,'Khách '||i,'A','Úc',1,date('now'),datetime('now'),datetime('now') FROM n")
     t.sql("INSERT INTO vl_ch(ma,abm_id,ten,buoc,buoc_ngay,gia_tri,created,updated,lam_id,chot_ngay,dong_ngay) SELECT 'CH-9'||id,id,'Cơ hội '||id,id%6,date('now'),1000000,datetime('now'),datetime('now'),?,date('now','+30 day'),CASE WHEN id%6>3 THEN date('now') ELSE '' END FROM dv_abm WHERE ma LIKE 'M%'", t.b1.id)
-    for d in ('luong', 'giao', 'ch', 'ch/bang', 'khach', 'phan-tich'):
+    for d in ('luong', 'giao', 'ch', 'ch/bang', 'khach', 'phan-tich', 'bc'):
         b = time.perf_counter()
         st = t.tp.get('dv/kd/' + d)[0]
         g = time.perf_counter() - b
@@ -176,7 +240,7 @@ def so_lon(t):
 
 if __name__ == '__main__':
     with Nhom('vinalift_kinh_doanh') as t:
-        for f in (dung, quyen, ban_giao, co_hoi, khach, so_lon):
+        for f in (dung, quyen, ban_giao, co_hoi, phieu, bang_chung, khach, so_lon):
             f(t)
     print(f'{t.dat} đạt, {len(t.hong)} hỏng')
     for h in t.hong:

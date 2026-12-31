@@ -128,3 +128,5 @@ on(document, 'click', '[data-doi-mk]', () => Cong.doiMk());
 on(document, 'click', '[data-phan]', b => { location.hash = b.dataset.phan; location.reload(); });
 addEventListener('hashchange', () => { if (!Cong.chay) Cong.mo(); }); // mở link mời khác ngay ở trang đăng nhập
 Cong.mo();
+/* Safari trên iPhone bỏ qua user-scalable=no nên chặn thêm ở đây */
+for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false });

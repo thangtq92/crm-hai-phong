@@ -8,12 +8,12 @@
   "id": "th-3012-vinalift-kinh-doanh",
   "luc": "2026-12-30T06:50",
   "nhom": "tinh_nang",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "tiếp tục tối ưu UX, UI job vinalift và các tính năng bổ sung để quản trị tốt hơn. built thêm tính năng về quản lý khách hàng, phân tích chiều sâu dự án, khách hàng 360 phù hợp nhất B2B và công nghiệp trong nước và thị trường quốc tế. làm quy trình luồng MKT ABM gắn liền vs phòng kinh doanh và bán hàng.",
-  "ket_qua": "Đã viết xong màn Kinh doanh của Vinalift: luồng việc, bàn giao từ marketing, cơ hội và báo giá, khách 360, phân tích. Thêm bài hướng dẫn. Chưa lên trang chính.",
+  "ket_qua": "Màn Kinh doanh của Vinalift vào main ở bản 7.3, bật cho dự án ở bản 8.1: luồng việc, bàn giao từ marketing, cơ hội và báo giá, khách 360, phân tích, bài hướng dẫn.",
   "loai_vd": "gioi_han",
-  "van_de": "Bản này thêm 4 quyền, 2 vai trò, bảng dữ liệu mới và sửa một dòng ở phần lõi, nên phải có chủ dự án đồng ý trước khi gộp.",
-  "giai_phap": "Giữ trên máy làm việc, chờ chủ dự án đồng ý và chờ nhánh trước gộp xong.",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
   "tien_trinh": [
    {
     "ten": "Viết luật và bảng dữ liệu",
@@ -25,12 +25,13 @@
    },
    {
     "ten": "Chủ dự án đồng ý",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:39"
  }
 ]

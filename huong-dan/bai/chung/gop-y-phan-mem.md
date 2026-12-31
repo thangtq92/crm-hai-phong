@@ -11,7 +11,7 @@ Góp ý trong nhóm chat hay trôi mất. Ghi ở đây thì có mã, có tình 
 
 ## Gửi một yêu cầu
 
-1. Mở [[Sổ yêu cầu]] ở menu trái, ngay dưới Trang của tôi. Trên điện thoại thì bấm [[Thêm]] ở thanh dưới để mở menu.
+1. Mở [[Sổ yêu cầu]] ở menu trái, ngay dưới Trang của tôi. Trên điện thoại thì bấm nút ba gạch ở góc trên bên trái để mở menu.
 2. Bấm [[Gửi yêu cầu]].
 3. Điền form rồi bấm [[Gửi yêu cầu]].
 
@@ -48,7 +48,9 @@ mo | Tiêu đề | Bấm để đọc đủ, sửa hoặc rút.
 | Đã xong | Mở CRM bản mới là dùng được |
 | Không làm | Có ghi lý do ngay bên dưới |
 
-Yêu cầu của bạn được duyệt, xong hoặc không làm thì chuông báo cho bạn.
+Yêu cầu của bạn được duyệt, xong hoặc không làm thì chuông báo cho bạn. Tin báo xong ghi rõ đã sửa gì, ở bản nào.
+
+Đã xong mà vẫn sai thì bấm [[Còn lỗi]] trên tin đó, hoặc mở yêu cầu rồi bấm [[Còn lỗi, báo lại]]. CRM điền sẵn mã yêu cầu cũ, bạn ghi thêm hiện đang ra sao rồi gửi.
 
 ## Sửa hoặc rút lại
 

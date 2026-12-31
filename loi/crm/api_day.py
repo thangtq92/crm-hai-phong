@@ -3,7 +3,7 @@
 Đọc đơn ở POS Cake luôn ngoài khóa, xong mới kiểm lại và ghi."""
 from contextlib import closing
 
-from . import core, don_chan, rules
+from . import core, don_chan, quyen, rules
 from .api_don_loat import _ids
 from .core import Loi, bay_gio, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
 from .nguon import cau_hinh, chan_sua, danh_thuc_sau, ghi_cau_hinh, lay_khoa, pancake as pc, pk_day, pk_dua, thuoc_pos, xep_day
@@ -140,6 +140,8 @@ def xem(x):
 def bat(x):
     _can_phep()
     db, cu = x.db, cau_hinh(x.db, pk_day.MA_CH)
+    if x.body.get('bat') is not True or not cu.get('bat'):  # đang bật mà gửi bật: chỉ đổi kho hoặc chạy tiếp sau lỗi
+        quyen.can_tien(x)
     if x.body.get('bat') is True:
         if not cau_hinh(db, pc.NGUON).get('bat'):
             raise Loi('Bật kết nối POS Cake trước, ở màn Kết nối')
@@ -164,6 +166,7 @@ def bat(x):
 def doi_hang(x):
     """Bật hoặc tắt việc lên đơn đổi hàng ở CRM rồi đẩy sang POS Cake."""
     _can_phep()
+    quyen.can_tien(x)
     if not isinstance(x.body.get('bat'), bool):
         raise Loi('Chọn bật hoặc tắt')
     ghi_cau_hinh(x.db, pk_day.MA_CH, {**cau_hinh(x.db, pk_day.MA_CH), 'doi': x.body['bat']})

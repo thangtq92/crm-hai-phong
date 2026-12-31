@@ -20,6 +20,7 @@
   --bong-keo: color-mix(in srgb, var(--chinh-dam) 33.33%, transparent);
 } }
 * { box-sizing: border-box; }
+html { touch-action: pan-x pan-y; } /* không phóng cả trang, vẫn cuộn được */
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 15px/1.5 var(--phong); color: var(--chu); background: var(--nen); }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; } ul, ol { list-style: none; }

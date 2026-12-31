@@ -1,6 +1,7 @@
 """Khung chung: cơ sở dữ liệu, hằng số, tiện ích, đăng ký API. Không cần cài thêm thư viện."""
 import datetime as dt
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -46,7 +47,7 @@ CAI_DAT = {'giam_toi_da_sale': 0, 'so_don_trung_thanh': 3, 'so_lan_goi_nho': 3, 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, username TEXT UNIQUE,
   role TEXT NOT NULL DEFAULT 'sale', pw TEXT, active INTEGER NOT NULL DEFAULT 1, mau INTEGER NOT NULL DEFAULT 0,
-  anh TEXT NOT NULL DEFAULT '', gioi TEXT NOT NULL DEFAULT '', tuy_chon TEXT NOT NULL DEFAULT '{}');
+  anh TEXT NOT NULL DEFAULT '', gioi TEXT NOT NULL DEFAULT '', tuy_chon TEXT NOT NULL DEFAULT '{}', khoa_boi TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, het_han TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS vai_tro(id TEXT PRIMARY KEY, ten TEXT NOT NULL, mo_ta TEXT NOT NULL DEFAULT '', quyen TEXT NOT NULL DEFAULT '[]', thu_tu INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
@@ -410,6 +411,8 @@ def mo_db(duong_dan):
         raise SystemExit('Tệp dữ liệu bị hỏng. Hãy chạy KHOI-PHUC.bat để lấy lại bản sao lưu gần nhất')
     c.execute('PRAGMA journal_mode=WAL')
     m = du_an.du_lieu()
+    for t in getattr(m, 'CAN_BANG', ()):  # phần của lõi có bảng mà chỉ mục, trigger của dự án dựa vào: nạp trước, để mở dữ liệu ngoài máy chủ cũng đủ bảng
+        importlib.import_module('crm.' + t)
     con_du = san_so.con_du(c)
     _bo_dau_bang(c)
     truoc = getattr(m, 'can_truoc', lambda c: False)(c)  # dự án cần đổi tên, tách cột trước khi thêm cột mới

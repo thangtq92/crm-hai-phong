@@ -162,7 +162,7 @@
       on(el, 'click', '[data-day]', dayNgay);
       on(el, 'click', '[data-chay-tiep]', b => App.lam(b, () => api.post(G + '/bat', { bat: true, kho: d.kho }), 'Đã chạy tiếp chiều đẩy đi').then(ok => ok && tai()));
       on(el, 'click', '[data-bat-day]', () => hopBat(d, sauBat));
-      on(el, 'click', '[data-them-day]', b => App.menu(b, [...(App.co('cd_gia') ? [{ ten: 'Bảng phí vận chuyển', icon: 'xe', lam: () => App.bangPhi() }] : []), { ten: 'Đổi kho', icon: 'kho', lam: () => hopKho(d, sauBat) }, ...(App.doiHang ? [{ ten: d.doi ? 'Thôi đẩy đơn đổi hàng' : 'Đẩy cả đơn đổi hàng', icon: 'lap', lam: () => doiDoi() }] : []), { ten: 'Tắt đẩy đi', icon: 'dong', do: true, lam: () => tatDay(null) }]));
+      on(el, 'click', '[data-them-day]', b => App.menu(b, [...(App.co('cd_gia') ? [{ ten: 'Bảng phí vận chuyển', icon: 'xe', lam: () => App.bangPhi() }] : []), { ten: 'Đổi kho', icon: 'kho', lam: () => hopKho(d, sauBat) }, ...(App.doiHang && App.co('cd_tien') ? [{ ten: d.doi ? 'Thôi đẩy đơn đổi hàng' : 'Đẩy cả đơn đổi hàng', icon: 'lap', lam: () => doiDoi() }] : []), App.co('cd_tien') && { ten: 'Tắt đẩy đi', icon: 'dong', do: true, lam: () => tatDay(null) }]));
       on(el, 'click', '[data-xem-loi]', async () => { chon.clear(); await doi({ tt: 'loi' }); oDs.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
       on(el, 'click', '[data-tt]', b => { chon.clear(); doi({ tt: b.dataset.tt }); });
       on(el, 'click', '.phan-trang [data-trang]', b => doi({ trang: +b.dataset.trang }));
@@ -233,7 +233,7 @@
       cauDau: 'Đơn lên hoặc sửa ở CRM tự sang POS Cake, không phải nhập hai lần.',
       tt: html`<span class="tt">Đang tắt</span>`, quyet,
       tin: html`${dongTin('Lần gần nhất', html`<span class="so">${lucGan(y.luc)}</span>`)}${dongTin('Lỗi', y.loi ? html`<b class="qua-han so">${icon('canh')}${fmt.so(y.loi)} đơn</b>` : 'Không có')}`,
-      nut: html`<button type="button" class="nut dp-nut-day" data-bat-day>${icon('len')}Bật đẩy đi</button><small class="mo">Xem trước những gì sẽ đổi rồi mới bật</small>`,
+      nut: html`${App.co('cd_tien') ? html`<button type="button" class="nut dp-nut-day" data-bat-day>${icon('len')}Bật đẩy đi</button><small class="mo">Xem trước những gì sẽ đổi rồi mới bật</small>` : html`<small class="mo">${App.chiTien}</small>`}`,
     });
     return khung('day', {
       cauDau: 'Đơn lên hoặc sửa ở CRM tự sang POS Cake.', quyet, chay: y.dang > 0,

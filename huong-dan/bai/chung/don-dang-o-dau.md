@@ -39,6 +39,8 @@ Tích ô vuông đầu dòng. Thanh nút hiện ngay trên bảng, thay chỗ h�
 
 Dự án lấy đơn từ POS Cake mà chưa bật đẩy đơn thì các nút này chỉ làm được với đơn lên ở CRM. Đơn của POS Cake được bỏ qua, CRM ghi rõ từng số đơn và lý do trước khi bạn xác nhận. Đơn thu hộ đang chờ sang POS Cake thì chưa ghi [[Đã thu tiền]] được, để khách không bị đòi tiền hai lần.
 
+Làm nhiều đơn một lượt xong, CRM nhắc lại các đơn đã bỏ qua kèm lý do, để bạn xử lý tiếp.
+
 ## Gọi đúng nhà mạng
 
 Cạnh mọi số điện thoại cần gọi, ở màn nào cũng vậy, có nhãn {{loi/crm/don_xl.py:MANG[viettel]}}, {{loi/crm/don_xl.py:MANG[vina]}}, {{loi/crm/don_xl.py:MANG[mobi]}} hoặc {{loi/crm/don_xl.py:MANG[khac]}}. Nhìn nhãn để cầm đúng sim gọi nội mạng.
@@ -100,7 +102,7 @@ Quản lý bật [[Đặt làm cột mặc định cho cả dự án]] thì ai c
 
 Tệp nào tải về cũng có thêm trang [[Nguồn tệp]], ghi [[Người xuất]], lúc nào, bao nhiêu dòng. Trang này nằm riêng nên không ảnh hưởng tới lọc hay cộng số.
 
-Không thấy nút là vai trò của bạn chưa được bật quyền xuất, hãy nhờ quản lý.
+Không thấy nút là vai trò của bạn chưa được bật quyền xuất. Với danh sách khách, chỉ Chủ hệ thống bật được.
 
 ## Tỉnh nào nên gửi hãng nào
 

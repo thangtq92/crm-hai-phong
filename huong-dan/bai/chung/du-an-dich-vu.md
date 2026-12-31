@@ -78,6 +78,8 @@ Hạng mục đã xong trong số đã tích thì giữ nguyên người làm v�
 
 Ở ô [[Người làm]] chọn được nhiều người. Người đầu tiên là người làm chính: nhận phiếu trong Việc của tôi và chịu trách nhiệm về hạn. Những người còn lại nhận chuông, thấy hạng mục và cùng làm. Đổi người chính ở ô [[Người làm chính, chịu trách nhiệm]]. Giao cả loạt thì chỉ đổi người chính.
 
+Đang chờ duyệt thì người làm không tự rút tên mình ra khỏi hạng mục được, để không ai vừa làm vừa tự duyệt. Cần đổi người thì nhờ người duyệt trả lại trước.
+
 ### Nhìn kế hoạch theo cách mình cần
 
 | Muốn biết | Dùng |
@@ -188,7 +190,7 @@ viec | Nút duyệt và trả lại | Trả lại thì phải ghi lý do, ngư�
 Khách im lặng thì hạng mục vẫn chờ, CRM không tự coi là đã duyệt. Muốn khách tự duyệt thì xem bài [Cổng đối tác](cong-doi-tac).
 
 :::do
-Mỗi sáng mở màn Chờ duyệt. Hàng Chờ Hải Phong trống nghĩa là không ai bên mình đang giữ chân dự án.
+Mỗi sáng mở màn Chờ duyệt, hoặc mục chờ duyệt ở Việc của tôi. Mọi người có quyền duyệt hạng mục đều thấy nút, không phải đợi đúng một người. Hàng Chờ Hải Phong trống nghĩa là không ai bên mình đang giữ chân dự án.
 :::
 
 ### Nhiều cấp duyệt

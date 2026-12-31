@@ -37,6 +37,18 @@ loi = sai(CHU, PHAN)
 KQ = [('ghi chú bản tới đủ mục, máy chủ nhận được' + (': ' + '; '.join(loi) if loi else ''), not loi),
       ('bỏ bớt một mục thì phép kiểm này phát hiện', all(sai(CHU.replace(p, ''), PHAN) for p in PHAN)),
       ('thiếu dòng Cần hỏi thì phép kiểm này phát hiện', bool(sai(CHU.replace('Cần hỏi:', ''), PHAN)))]
+# Phần khai người nhận ở cuối dòng Cập nhật, Đã sửa lỗi: [màn: don; dự án: msmile; yêu cầu: YC-12]
+sys.path[:0] = [GOC, os.path.join(GOC, 'huong-dan')]
+import doc_ma  # noqa: E402
+
+from trung_tam import ban_len  # noqa: E402
+
+MAN = doc_ma.quyen_man(GOC)
+DU_AN = [d for d in os.listdir(os.path.join(GOC, 'du_an')) if os.path.isdir(os.path.join(GOC, 'du_an', d))]
+khai = lambda x: [f'{d[:60]}: {e}' for d in x.split('**Lỗi phát hiện')[0].splitlines() if d.startswith('- ') and (e := ban_len.loi_khai(d[2:], MAN, DU_AN))]  # noqa: E731
+sk = khai(CHU)
+KQ += [('dòng gửi cho người dùng khai đúng màn, dự án' + (': ' + '; '.join(sk) if sk else ''), not sk),
+       ('khai màn không có thật, dự án không có thật thì phép kiểm này phát hiện', all(khai(f'- A [màn: {a}; dự án: {b}]') for a, b in (('khong-co-that', 'tat-ca'), ('don', 'khong-co-that'))))]
 for ten, dat in KQ:
     print('  Đạt  ' if dat else '  SAI  ', ten)
 print(f'ghi_chu_ban_kiem.py: {sum(d for _, d in KQ)}/{len(KQ)} đạt')

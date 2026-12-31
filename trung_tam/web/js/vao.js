@@ -44,3 +44,5 @@ const App = {
   },
 };
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+/* Safari trên iPhone bỏ qua user-scalable=no nên chặn thêm ở đây */
+for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false });

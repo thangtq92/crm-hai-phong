@@ -1,10 +1,9 @@
 'use strict';
-/* Phòng Lập Trình 5D, phần 4: sân khấu. Năm chiều: ba chiều không gian, thời gian (trục phát lại), dữ liệu (ba lớp Việc, Khối lượng, Chất lượng).
+/* Phòng phát triển hệ thống 5D, phần 4: sân khấu. Năm chiều: ba chiều không gian, thời gian (trục phát lại), dữ liệu (ba lớp Việc, Khối lượng, Chất lượng).
    Hai cách xem: "Đang chạy" theo số Claude báo và cổng duyệt thật; "Mô phỏng" theo kịch bản mẫu ở pl-kich-ban.js. */
 (() => {
   const VP = window.VP, PL = window.PL, yen = matchMedia('(prefers-reduced-motion: reduce)').matches, NHANH = 1.35, P2 = Math.PI * 2;
-  const TT = v => (v / 255) ** 2.2, rgb = m => [1, 3, 5].map(i => TT(parseInt(m.slice(i, i + 2), 16)));
-  const mauVai = v => PL.MAU[v.buoc[0] || 'truong'], AO = {}, mac = v => AO[v.ma] ||= { loai: 3, ao: rgb(mauVai(v)).map(x => x * .62), quan: [.012, .02, .04] };
+  const mauVai = v => PL.MAU[v.buoc[0] || 'truong'], mac = v => VP.dongPhuc('pm', !!v.nu, new Date().getMonth() + 1); // đồng phục Hải Phong theo mùa, như Văn phòng
   const phut = p => p < 60 ? `${p} phút` : `${Math.floor(p / 60)} giờ ${p % 60} phút`;
 
   PL.san = (cho, d0, { BUOC_CHU }) => {
@@ -24,13 +23,13 @@
     /* ---------- Ai đang ở đâu, làm gì ---------- */
     function trangThai(v) {
       if (S.mo) { const c = canh(), l = c.lam[v.ma]; return l ? { o: l[0], viec: l[1], tt: c.loi === v.ma ? 'loi' : 'on', so: 1 } : { o: v.phong, viec: 'Sẵn sàng', tt: 'cho', so: 0 }; }
-      const n = v.nay, r = n.ds.find(x => x.loai === 'hong') || n.ds.find(x => x.loai === 'dang') || n.ds[0], so = n.dang + n.cho + n.hong;
+      const n = v.nay, r = n.ds.find(x => x.loai === 'hong') || n.ds.find(x => x.loai === 'dang') || n.ds.find(x => x.loai === 'cho'), so = n.dang + n.cho + n.hong;
       if (v.ma === 'truong' && !n.dang) { const c = cong(2).cho ? cong(2) : cong(1).cho ? cong(1) : null; if (c) return { o: c.phong, viec: c.so === 2 ? `Chờ bạn duyệt bản ${D.golive.cho}` : `Chờ bạn duyệt ${c.cho} yêu cầu`, tt: 'doi', so }; }
-      return r ? { o: v.phong, viec: r.ten, tt: r.loai === 'hong' ? 'loi' : r.loai === 'dang' ? 'on' : 'doi', so } : { o: v.phong, viec: 'Sẵn sàng', tt: 'cho', so };
+      return r ? { o: v.phong, viec: plhViec(r), tt: r.loai === 'dang' && (r.suy || r.may) ? 'doan' : r.loai === 'hong' ? 'loi' : r.loai === 'dang' ? 'on' : 'doi', so } : { o: v.phong, viec: n.im ? 'Mất tin, phiên đã im' : plhLan(v), tt: 'cho', so };
     }
     function chuLop(v, t) {
       if (lop === 'viec') return t.viec; const n = v.nay, b = D.bay_ngay;
-      if (lop === 'luong') return S.mo ? t.so ? 'Đang giữ 1 việc' : 'Đang rảnh' : [n.dang && `${n.dang} đang làm`, n.cho && `${n.cho} chờ`, n.hong && `${n.hong} hỏng`, n.xong && `${n.xong} xong trong 24 giờ`].filter(Boolean).join(', ') || 'Đang rảnh';
+      if (lop === 'luong') return S.mo ? t.so ? 'Đang giữ 1 việc' : 'Đang rảnh' : [...plhPhan(n).map(([k, , t]) => `${k} ${t}`), n.xong && `${n.xong} xong trong 24 giờ`].filter(Boolean).join(', ') || 'Không giữ việc nào';
       if (!S.mo && v.ma === 'kiem-thu' && b.dat != null) return `7 ngày: ${b.dat} lượt đạt, ${b.hong} hỏng`; if (!S.mo && v.ma === 'dua-len' && b.ban != null) return `7 ngày: ${b.ban} bản đã lên`; return v.xong[0];
     }
     const bayGio = () => S.mo ? canh().b : Math.max(0, ...D.buoc.filter(b => b.dang).map(b => b.so)), doiCong = so => S.mo ? canh().c === so : cong(so).cho > 0;
@@ -38,8 +37,8 @@
 
     /* ---------- Chữ trên sân khấu ---------- */
     function moc() {
-      o('che').className = 'pl-che ' + (S.mo ? 'mo' : 'that'); o('che').textContent = S.mo ? 'Mô phỏng bằng việc mẫu' : D.cu ? 'Số thật, đội đang nghỉ' : 'Số thật lúc này'; const lam = D.vai.filter(v => v.nay.dang).length;
-      o('dau').textContent = S.mo ? PL.VIEC_MAU : lam ? `${lam} agent đang làm` : cong(2).cho ? `Bản ${D.golive.cho} chờ bạn duyệt` : cong(1).cho ? `${cong(1).cho} yêu cầu chờ bạn duyệt` : 'Chưa có việc đang chạy'; o('chu').textContent = S.mo ? canh().chu : lam ? '' : 'Giao việc ở thẻ Đầu vào. Bấm Mô phỏng để xem cách đội phối hợp.';
+      o('che').className = 'pl-che ' + (S.mo ? 'mo' : 'that'); o('che').textContent = S.mo ? 'Mô phỏng bằng việc mẫu' : D.cu ? 'Số thật, chưa có tin mới' : 'Số thật lúc này'; const lam = D.vai.filter(v => plhChac(v.nay)).length, mo_ = D.vai.some(v => v.nay.dang);
+      o('dau').textContent = S.mo ? PL.VIEC_MAU : lam ? `${lam} agent đang làm` : cong(2).cho ? `Bản ${D.golive.cho} chờ bạn duyệt` : cong(1).cho ? `${cong(1).cho} yêu cầu chờ bạn duyệt` : mo_ ? 'Có việc đang chạy, chưa chắc ai làm' : 'Chưa có việc đang chạy'; o('chu').textContent = S.mo ? canh().chu : lam || mo_ ? '' : 'Giao việc ở thẻ Đầu vào. Bấm Mô phỏng để xem cách đội phối hợp.';
       const dong = []; for (const b of D.buoc) { const c = D.cong.find(x => x.sau === b.so), tt = xongBuoc(b.so) ? 'xong' : chayBuoc(b.so) ? 'chay' : ''; dong.push(html`<button type="button" class="${tt}" data-ph="${b.phong}" style="--m:${PL.MAU[b.so]}"><i>${tt === 'xong' ? '✓' : b.so}</i><span>${b.ten}</span><em>${S.mo ? '' : b.dang || ''}</em></button>`); if (c) dong.push(html`<button type="button" class="pl-cong ${doiCong(c.so) ? 'chay' : S.mo && canh().b > b.so ? 'xong' : ''}" data-ph="${c.phong}" style="--m:${PL.MAU.truong}"><i></i><span>${c.ten}</span><em>${doiCong(c.so) ? S.mo ? 'chờ bạn' : c.cho : ''}</em></button>`); }
       ve(o('buoc'), dong); for (const b of $$('[data-che]', goc)) b.setAttribute('aria-pressed', String((b.dataset.che === 'mo') === S.mo)); for (const b of $$('[data-lop]', goc)) b.setAttribute('aria-pressed', String(b.dataset.lop === lop));
       SAN?.tenPhong(p => { const c = p.c && doiCong(p.c); return html`<i class="pl-cham ${c ? 'doi' : ''}" style="--m:${PL.MAU[p.b || 'truong']}"></i>${p.b ? `${p.b}. ` : ''}${p.ten}${c ? html`<b>${S.mo ? 'chờ bạn' : cong(p.c).cho}</b>` : !S.mo && p.b && D.buoc[p.b - 1].dang ? html`<b>${D.buoc[p.b - 1].dang}</b>` : ''}`; });
@@ -50,10 +49,10 @@
 
     /* ---------- Thẻ một agent, một bước, một cổng ---------- */
     const x = html`<button type="button" class="vp-x" data-dong-the aria-label="Đóng">×</button>`, li = ds => html`<ul class="vp-dau">${ds.map(t => html`<li>${t}</li>`)}</ul>`, huy = v => html`<img class="dd pl-mat" style="--m:${mauVai(v)}" src="/tt/img/dt-${v.ma}.svg" alt="">`;
-    const TTC = { on: 'Đang làm', loi: 'Đang sửa lỗi', doi: 'Đang chờ', cho: 'Sẵn sàng nhận việc' };
+    const TTC = { on: 'Đang làm', loi: 'Đang sửa lỗi', doi: 'Đang chờ', doan: 'Chưa chắc', cho: 'Sẵn sàng nhận việc' };
     function than(v, gon) {
-      const t = trangThai(v); return html`<div class="vp-td">${huy(v)}<div><b>${v.ten}</b><small>${v.buoc.length ? v.buoc.map(b => `Bước ${b}, ${D.buoc[b - 1].ten.toLowerCase()}`).join('. ') : 'Điều phối cả năm bước'}</small></div></div><p class="vp-tt ${t.tt === 'cho' ? '' : 'co'}"><b>${TTC[t.tt]}</b>${t.tt === 'cho' ? '' : `. ${t.viec}`}</p><p>${v.viec}.</p>
-        <dl class="pl-vao"><div><dt>Nhận vào</dt><dd>${v.nhan}</dd></div><div><dt>Trả ra</dt><dd>${v.tra}</dd></div></dl>${gon ? '' : html`<h4>Thế nào là xong</h4>${li(v.xong)}<h4>Không được làm</h4><p class="pl-khong">${v.khong}</p>${v.nay.ds.length ? html`<h4>Việc đang giữ, số thật</h4><ul class="vp-viec">${v.nay.ds.map(r => html`<li><span>${r.ten}${r.ghi ? `. ${r.ghi}` : ''}</span><time>${BUOC_CHU[r.buoc] || ''}, ${phut(r.phut)}</time></li>`)}</ul>${v.nay.ds.some(r => r.suy) ? html`<p class="mo2">Người làm được suy ra từ bước và tên việc.</p>` : ''}` : ''}`}`;
+      const t = trangThai(v); return html`<div class="vp-td">${huy(v)}<div><b>${v.ten}</b><small>${v.buoc.length ? v.buoc.map(b => `Bước ${b}, ${D.buoc[b - 1].ten.toLowerCase()}`).join('. ') : 'Điều phối cả năm bước'}</small></div></div><p class="vp-tt ${t.tt === 'cho' ? '' : 'co'}"><b>${t.tt === 'cho' && !S.mo ? 'Không có việc đang chạy' : TTC[t.tt]}</b>${t.tt === 'cho' ? S.mo ? '' : `. ${t.viec}` : `. ${t.viec}`}</p><p>${v.viec}.</p>
+        <dl class="pl-vao"><div><dt>Nhận vào</dt><dd>${v.nhan}</dd></div><div><dt>Trả ra</dt><dd>${v.tra}</dd></div></dl>${gon ? '' : html`<h4>Thế nào là xong</h4>${li(v.xong)}<h4>Không được làm</h4><p class="pl-khong">${v.khong}</p>${v.nay.ds.length ? html`<h4>Việc đang giữ, số thật</h4><ul class="vp-viec">${v.nay.ds.map(r => html`<li><span>${r.ten}${r.ghi ? `. ${r.ghi}` : ''}</span><time>${r.may ? 'Chưa có tin xong' : r.loai === 'im' ? 'Mất tin' : r.loai === 'cho' ? 'Đang chờ' : BUOC_CHU[r.buoc] || ''}, ${phut(r.phut)}</time></li>`)}</ul>${v.nay.ds.some(r => r.suy) ? html`<p class="mo2">Người làm được suy ra từ bước và tên việc.</p>` : ''}` : ''}`}`;
     }
     function veThe() {
       const h = o('the'); h.hidden = !chon; goc.classList.toggle('co-the', !!chon); if (!chon) return; const v = vaiCua(chon);
@@ -98,7 +97,7 @@
     trucVe(); nutPhat(); moc(); chayTruc();
     const nhan = p => { const v = vaiCua(p.id), t = trangThai(v); return { ten: v.ngan, viec: p.duong ? `Đang sang ${PL.PHONG.find(q => q.id === p.o).ten}` : chuLop(v, t), mat: huy(v), tt: t.tt, khoa: S.mo + lop }; };
     const re = (id, h) => { h.classList.add('nho'); h.classList.remove('hep'); ve(h, than(vaiCua(id), 1)); return true; };
-    const nha = { canh: PL.canh ||= PL.dungCanh(), PHONG: PL.PHONG, ten: 'Phòng Lập Trình nhìn từ trên cao', anh: { san: PL.ANH.san, dinh: PL.ANH.dinh, man: PL.anhMan(PL.ANH, bayGio()) } };
+    const nha = { canh: PL.canh ||= PL.dungCanh(), PHONG: PL.PHONG, ten: 'Phòng phát triển hệ thống nhìn từ trên cao', anh: { san: PL.ANH.san, dinh: PL.ANH.dinh, man: PL.anhMan(PL.ANH, bayGio()) } };
     const mo3d = VP.San(goc, { chon: id => mo(id), phong: id => mo(id), nhan, the: re, sauVe: t => { if (SAN && !chet) veDuong(t); }, hong: () => { chet = true; goc.remove(); } }, c => { o('cho').textContent = c; }, nha).then(s => {
       SAN = s; $('canvas', goc).after(nen); const b0 = s.luat.buoc.bind(s.luat); s.luat.buoc = dt => b0(dt * NHANH * toc); capNhat(); requestAnimationFrame(() => goc.classList.add('xong')); if (S.mo) doiCach(true, !yen); requestAnimationFrame(vong);
     });

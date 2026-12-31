@@ -43,6 +43,7 @@ Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-c
 ## 6. Ghi Sổ yêu cầu, bắt buộc
 - Mỗi câu lệnh, câu hỏi của chủ dự án là một dòng trong `trung_tam/nhat_ky_yeu_cau/<ngày>-<phiên>.json`, ghi trước khi báo kết quả. Luôn đủ nơi yêu cầu, lúc giao, lúc xong, tiến trình, Kết quả thực hiện, Vấn đề gặp phải, Giải pháp tối ưu.
 - Điều tự tìm ra có ích cho lần sau thì ghi kiểu `tu_hoc`, kèm nguồn. Việc dở đã xong thì sửa lại đúng dòng cũ.
+- Làm xong phải báo cáo: ai làm (`tk`), khó khăn, việc phát sinh, cách xử lý, `bai_hoc`, agent đã gọi. Điều dùng lại được thì ghi vào `trung_tam/kinh_nghiem/`, và cố để máy tự chặn. Trước khi sửa mã, đọc bài học mà `ban-cat/ai_lam.py <tệp>` in ra.
 - Ghi thật, không tên khách, số điện thoại, khóa. Cách ghi: `trung_tam/nhat_ky_yeu_cau/DOC.md`. Kiểm: `trung_tam/kiem/so_yeu_cau_kiem.py`.
 
 ## 7. Việc phải được duyệt trước, bắt buộc
@@ -52,9 +53,16 @@ Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-c
 - Chủ dự án ủy quyền ngày 29/12/2026: việc đã được duyệt, kiểm đủ và thử tấn công đạt hết thì Claude tự đưa lên, không hỏi lại từng bản, xong báo giờ lên.
 - Vẫn phải hỏi riêng khi bản có đổi giá, lương, quyền, khai báo dự án, xóa dữ liệu, mở cổng ra ngoài, hoặc khi có phép kiểm hỏng.
 
+- **Báo người dùng khi bản lên.** Trong `BAN-TIEP.md`, mỗi dòng Cập nhật, Đã sửa lỗi mà nhân viên thấy được thì khai ở cuối dòng: `[màn: don, khach; dự án: msmile]`. Dự án ghi mã, `tat-ca` hoặc `trung-tam`. Việc làm theo yêu cầu của nhân viên thì thêm `; yêu cầu: YC-12`, và mã đó phải có ở trường `duyet` của Sổ. Dòng chưa khai chỉ cấp quản lý nhận. Dòng về bảo mật, tên tệp mã thì không khai. `ghi_chu_ban_kiem.py` bắt màn, dự án không có thật.
+
 ## 8. Nhiều tài khoản Claude cùng code, bắt buộc
 Chi tiết: `CACH-LAM-VIEC.md`, mục Hai tài khoản. Chủ dự án yêu cầu ngày 29/12/2026.
 - Biết mình là ai trước khi làm: mã `qt` là tài khoản quyetthang, `lc` là tài khoản thứ hai, `th` là tài khoản thứ ba. Phiên không phải của quyetthang mà người dùng chưa nói mã thì hỏi, không đoán. Nhánh luôn là `viec/<mã>-<tên-việc>`, cắt từ `main` mới nhất.
+- `qt` là tài khoản điều phối: chỉ chia việc, xếp thứ tự gộp và báo cáo chủ dự án. Viết mã, chạy kiểm là việc của `lc` và `th`.
+- **Trưởng điều phối đang trực: `lc`**, từ 2026-12-31, chủ dự án chuyển vì `qt` hết lượt. Chỗ nào trong mục này ghi `qt` điều phối thì hiểu là `lc`, tới khi chủ dự án trả vai. Bàn giao: `ban-giao/BAN-GIAO.md`.
+- **Không giao việc cho `qt`** (chủ dự án dặn 31/12/2026, tài khoản này hết lượt). Phiếu, nhánh `qt` đang giữ thì `lc` nhận làm tiếp, tới khi chủ dự án nói lại.
+- **Không bắt chủ dự án chép dán** (chủ dự án dặn 31/12/2026). Chủ dự án chỉ duyệt trên CRM, `qt` tự đọc việc đã duyệt bằng `ban-cat/doc_yeu_cau.py` rồi tự chia cho agent, coder. Cần chủ dự án chọn thì ghi dòng `cho_ban`: một câu hỏi ở `van_de`, đề xuất ở `giai_phap`, để hiện ở Duyệt việc. Im lặng không phải là đồng ý.
+- Phiếu giao `lc`, `th` mà chưa ai nhận thì `qt` nhận lại, ghi vào phiếu, giao agent đúng vai trong `.claude/agents/`. Người viết và người kiểm là hai agent khác nhau, ghi đủ vào trường `agent` của Sổ.
 - Trước khi sửa: chạy `python3 -X utf8 -B ban-cat/ai_lam.py <các tệp sẽ sửa>`. Báo trùng thì dừng, hỏi người đang ngồi với mình, không sửa đè.
 - Nhận việc bằng cách đẩy nhánh lên GitHub ngay từ đầu, không đợi làm xong.
 - Việc giao sẵn cho mã của mình nằm ở nhánh `viec/<mã>-...` có dòng `GIAO VIỆC` trong Sổ yêu cầu: xem trước khi nhận việc mới.

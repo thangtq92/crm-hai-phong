@@ -1,0 +1,92 @@
+[
+ {
+  "ma": "hai-phong-global",
+  "ten": "Hải Phong Global",
+  "mo_ta": "Triển khai nội bộ: CRM, website, quy trình",
+  "loai": "dich_vu",
+  "khach": "Hải Phong Global",
+  "doi_lam": "",
+  "giai_doan": [
+   {
+    "ten": "Khởi động",
+    "tu": "",
+    "den": ""
+   },
+   {
+    "ten": "Triển khai",
+    "tu": "",
+    "den": ""
+   },
+   {
+    "ten": "Nghiệm thu",
+    "tu": "",
+    "den": ""
+   }
+  ],
+  "nhom": [
+   "Vận hành CRM",
+   "Quy trình",
+   "Bán hàng",
+   "Website"
+  ],
+  "cau_cam": [],
+  "hang_muc": [
+   {
+    "ten": "Nối sao lưu sang Google Drive",
+    "gd": 0,
+    "nhom": "Vận hành CRM",
+    "han": "",
+    "khach_duyet": false
+   },
+   {
+    "ten": "Nối dịch vụ theo dõi máy chủ bên ngoài",
+    "gd": 0,
+    "nhom": "Vận hành CRM",
+    "han": "",
+    "khach_duyet": false
+   },
+   {
+    "ten": "Gắn khóa đọc yêu cầu cho đội lập trình",
+    "gd": 0,
+    "nhom": "Vận hành CRM",
+    "han": "",
+    "khach_duyet": false
+   },
+   {
+    "ten": "Chốt công thức thưởng theo lãi và tỷ lệ hoàn",
+    "gd": 0,
+    "nhom": "Quy trình",
+    "han": "",
+    "khach_duyet": false
+   },
+   {
+    "ten": "Chọn kênh gửi tin cho khách và trần phí",
+    "gd": 0,
+    "nhom": "Quy trình",
+    "han": "",
+    "khach_duyet": false
+   },
+   {
+    "ten": "Chốt giá, số liên hệ, tên miền cho dịch vụ CRM",
+    "gd": 1,
+    "nhom": "Bán hàng",
+    "han": "",
+    "khach_duyet": false
+   },
+   {
+    "ten": "Bốn trang giới thiệu dịch vụ CRM",
+    "gd": 1,
+    "nhom": "Website",
+    "han": "",
+    "khach_duyet": false
+   },
+   {
+    "ten": "Chạy thử một tháng cách tính thưởng mới",
+    "gd": 2,
+    "nhom": "Quy trình",
+    "han": "",
+    "khach_duyet": false
+   }
+  ]
+ }
+]

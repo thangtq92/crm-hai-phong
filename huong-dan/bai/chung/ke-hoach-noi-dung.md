@@ -46,6 +46,8 @@ CRM nhắc ngay khi bài có câu cấm, có giá tiền hoặc phần trăm gi�
 
 Người duyệt bấm vào bài để đọc. Chưa ổn thì trả lại và ghi lý do, người soạn sửa rồi gửi lại. Bài đã duyệt mà sửa nội dung thì phải duyệt lại.
 
+Người viết không tự duyệt bài của mình, kể cả khi chọn nhiều bài một lượt. Khi dự án không còn ai khác duyệt được thì mới tự duyệt, và lịch sử ghi rõ.
+
 ## Bước 3: Giữ nhịp từng kênh
 
 :::hinh mkt-nd-kenh Kênh nào đang bị bỏ quên

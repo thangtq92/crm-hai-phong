@@ -47,7 +47,7 @@ CRM khuyên theo những mốc này:
 - Ba ngày chi chưa tới {{du_an/msmile/ads.py:NGUONG[camp]}}đ: chưa đủ để kết luận.
 
 :::luu-y
-CRM không tự bật, tắt hay đổi tiền. Khi quản lý chưa mở quyền điều khiển Facebook, bạn làm trên Facebook rồi quay lại đánh dấu Đã làm.
+CRM không tự bật, tắt hay đổi tiền. Khi Chủ hệ thống chưa mở phần điều khiển Facebook, bạn làm trên Facebook rồi quay lại đánh dấu Đã làm.
 :::
 
 ## Bước 3: Lên camp mới

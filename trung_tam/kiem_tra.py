@@ -16,6 +16,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.parse
 
@@ -163,7 +164,7 @@ def goi_gop(la, khach):
     kt('Màn chọn dự án ở gói đầu; màn của quản lý thì tải sau, trang quản trị tải sẵn Tổng quan', "App.page('chon'" in nd[dau[3]] and not any(f"App.page('{t}'" in nd[dau[3]] for t in ('tong-quan', 'nhan-vien')) and "App.pages['tong-quan']._sau" in nd[dau[3]])
     ten = [m for t in tep.JS for m in re.findall(r'^(?:const|let|class|function|async function)\s+(\w+)', tep._doc('/tt/js/' + t), re.M)]
     kt('Không trùng tên khai báo chung giữa các tệp', len(ten) == len(set(ten)), [n for n in set(ten) if ten.count(n) > 1])
-    kt(f'Gói đầu {lon / 1000:.0f} nghìn byte, trần {GOI_DAU}', lon / 1000 <= GOI_DAU, 'chuyển bớt sang gói tải sau')
+    kt(f'Gói đầu {lon / 1000:.1f} nghìn byte, trần {GOI_DAU}', lon / 1000 <= GOI_DAU, 'chuyển bớt sang gói tải sau')
     kt('Tệp gốc và ảnh vẫn mở được, gói lạ thì 404', [la.get(d)[0] for d in ('/tt/js/core.js', '/tt/css/chung.css', '/tt/img/logo.png', '/tt/goi/' + '0' * 16 + '.js')] == [200, 200, 200, 404])
 
 
@@ -437,7 +438,7 @@ def chay(la, db, goc):
     with open(os.path.join(goc, 'dl', 'hai', 'nguoi.json'), encoding='utf-8') as f:
         ng = {n['id']: n for n in json.load(f)}
     kt('Hồ sơ trong dự án cũng khóa, khách sang người nhận', ng[2]['active'] == 0 and ng[1]['so_khach'] == 7)
-    kt('Mở khóa trả lại quyền', nsu.post('/tt/api/nhan-su/mo', {'id': i_scu})[1] == {'loi': []} and scu.vao('salecu', 'mat-khau-cu-2') == 200 and scu.get('/hai/api/soi')[0] == 200)
+    kt('Mở khóa trả lại quyền', nsu.post('/tt/api/nhan-su/mo', {'id': i_scu})[1] == {'loi': [], 'bao': []} and scu.vao('salecu', 'mat-khau-cu-2') == 200 and scu.get('/hai/api/soi')[0] == 200)
     kt('Không tự khóa mình, không bỏ Chủ cuối cùng', chu.post('/tt/api/nhan-su/khoa', {'id': i_chu})[0] == 400 and chu.post(
         '/tt/api/nhan-su/luu', {'id': i_chu, 'ten': 'Chủ', 'ten_dang_nhap': 'chu', 'vai_he_thong': 'thanh_vien'})[0] == 400)
     kt('Rút khỏi dự án', nsu.post('/tt/api/nhan-su/rut', {'id': i_scu, 'ma': 'hai'})[0] == 200 and scu.get('/hai/api/soi')[0] == 403)
@@ -545,6 +546,59 @@ def chay(la, db, goc):
     kt('Dự án tự sống lại', cho(lambda: tv.get('/mot/api/soi')[0] == 200, 20))
     from_ = {n['ma']: n for n in ns()['du_an']}
     kt('Dự án khác không bị ảnh hưởng', not from_['hai']['loi'])
+    # Lượt gặp lúc dự án mở lại hay tắt theo lệnh thì đếm riêng, không tính là hỏng. Dự án tự chết thì vẫn là hỏng, không được giấu
+    def dem_hong():
+        d = chu.get('/tt/api/suc-khoe')[1]
+        ngoai = re.search(r'(\d+) lượt gặp lúc dự án mở lại', next(k['ct'] for k in d['kiem'] if k['ten'] == 'Lượt mở bị hỏng'))
+        return d['tong']['hong'], sum(g[3] for g in d['gs']['luu']), int(ngoai[1]) if ngoai else 0, sum(r['lan'] for r in d['duong'] if r['duong'] == 'GET /api/soi')
+
+    def ban_lien(lam):
+        """Chạy lam ở luồng khác, trong lúc đó cứ mở /mot/api/soi. Trả (số lượt 503, số lượt 200)."""
+        lay, ket = [], []
+        t = threading.Thread(target=lambda: ket.append(lam()))
+        t.start()
+        het = time.time() + 30
+        while time.time() < het and (t.is_alive() or not lay or lay[-1] != 200):
+            lay.append(tv.get('/mot/api/soi')[0])
+            time.sleep(.02)
+        t.join()
+        return lay.count(503), lay.count(200), set(lay) - {200, 503}, ket
+    tv2 = Nguoi()  # mỗi Nguoi một đường nối, hai luồng không dùng chung được
+    tv2.ck = tv.ck
+    ban_dau = dem_hong()
+    dang_do = threading.Thread(target=lambda: tv2.get('/mot/api/cham?s=1'))  # còn việc đang chạy thì dự án chờ xong mới đóng
+    dang_do.start()
+    time.sleep(.2)
+    r, sau = ban_lien(lambda: chu.post('/tt/api/du-an/bat', {'ma': 'mot', 'bat': True})[0]), dem_hong()
+    dang_do.join()
+    kt('Mở lại dự án theo lệnh: người đang mở gặp 503 nhưng không tính là hỏng', r[0] > 3 and not r[2] and sau[:2] == ban_dau[:2], (r, ban_dau, sau))
+    kt('Mở lại dự án theo lệnh: vẫn đếm riêng đủ lượt, thấy được ở Sức khỏe hệ thống', sau[2] - ban_dau[2] == r[0], (r, ban_dau, sau))
+    kt('Lượt 503 trả lời rất nhanh không làm đẹp số đo tốc độ', sau[3] - ban_dau[3] == r[1], (r, ban_dau, sau))
+    chu.post('/tt/api/du-an/bat', {'ma': 'mot', 'bat': False})
+    r = [tv.get('/mot/api/soi')[0] for _ in range(3)]
+    tat_ = dem_hong()
+    kt('Dự án bị tắt theo lệnh: 503, không tính là hỏng', r == [503] * 3 and tat_[:2] == sau[:2] and tat_[2] == sau[2] + 3, (r, sau, tat_))
+    chu.post('/tt/api/du-an/bat', {'ma': 'mot', 'bat': True})
+    assert cho(lambda: tv.get('/mot/api/soi')[0] == 200, 20)
+    ban_dau = dem_hong()
+    r, sau = [tv.get('/mot/api/hong')[0], tv.get('/mot/api/dut')[0]], dem_hong()
+    kt('Dự án báo lỗi 500, ngắt giữa câu trả lời (502): vẫn tính là hỏng', r == [500, 502] and [b - a for a, b in zip(ban_dau, sau)][:3] == [2, 2, 0], (r, ban_dau, sau))
+    ban_dau = dem_hong()
+    dai, ket = threading.Thread(target=lambda: ket.append(tv2.get('/mot/api/cham?s=8')[0])), []
+    dai.start()
+    time.sleep(.2)
+    r = ban_lien(lambda: chu.post('/tt/api/du-an/bat', {'ma': 'mot', 'bat': True})[0])
+    dai.join()
+    sau = dem_hong()
+    kt('Mở lại theo lệnh mà cắt ngang việc đang chạy: lượt bị cắt vẫn tính là hỏng', ket == [503] and [b - a for a, b in zip(ban_dau, sau)][:3] == [1, 1, r[0]], (ket, r, ban_dau, sau))
+    ban_dau = dem_hong()
+    r = [tv.get('/mot/api/chet')[0]]
+    het = time.time() + 30
+    while r[-1] != 200 and time.time() < het:
+        r.append(tv.get('/mot/api/soi')[0])
+        time.sleep(.02)
+    sau = dem_hong()
+    kt('Dự án tự chết rồi tự mở lại: mọi lượt 503 vẫn tính là hỏng', r[-1] == 200 and r.count(503) > 3 and [b - a for a, b in zip(ban_dau, sau)][:3] == [r.count(503), r.count(503), 0], (r, ban_dau, sau))
     # Khóa người đúng lúc dự án đang chết: phiên mất ngay, hồ sơ khóa bù sau
     tv.get('/mot/api/chet')
     m, d = mot_lan(chu, i_ml, 'motlan3', vai_he_thong='lanh_dao')

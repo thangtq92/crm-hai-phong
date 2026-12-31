@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,6 +30,14 @@ with May(8741) as m:
             if sai := S.loi_dong(d):
                 hong.append((os.path.basename(p), i, d.get('id'), sai))
     kt('dòng nào cũng đủ Kết quả, Vấn đề, Giải pháp và đúng kiểu', ma and not hong, hong[:5])
+    # Phiếu giao bảo đọc tài liệu nào thì tài liệu đó phải lên được GitHub. Hỏi git, không hỏi ổ đĩa: tệp bị .gitignore chặn vẫn nằm trên máy người giao
+    r = subprocess.run(['git', '-c', 'core.quotePath=false', 'ls-files', '-co', '--exclude-standard'], cwd=GOC, capture_output=True, text=True, encoding='utf-8')
+    kho = set(r.stdout.splitlines())
+    thieu = lambda v: [t for t in re.findall(r'(?<![\w/.])(?:[\w-]+/)*[\w-]+\.md\b', v['ket_qua']) if t not in kho and not any(k.endswith('/' + t) for k in kho)] if v['ket_qua'].startswith('GIAO VIỆC') else []  # noqa: E731
+    if r.returncode == 0:
+        vo = [(d['id'], t) for d in S.doc() if d['tt'] == 'dang' for t in thieu(d)]
+        kt('phiếu giao việc nêu tài liệu nào thì tài liệu đó có trong kho', not vo, vo[:5])
+        kt('phiếu trỏ tới tài liệu không có thì bị bắt', thieu({'ket_qua': 'GIAO VIỆC lc: đọc ban-giao/KHONG-CO.md'}) == ['ban-giao/KHONG-CO.md'] and not thieu({'ket_qua': 'GIAO VIỆC lc: đọc CLAUDE.md'}))
     kt('không trùng mã dòng', len(ma) == len(set(ma)), [i for i in ma if ma.count(i) > 1])
     lo = re.findall(r'(?<![\d.])0\d{9}(?!\d)|[\w.+-]+@[\w-]+\.\w+|cshk_\w+|sk-[\w-]{8,}|EAA\w{10,}|gh[po]_\w+|-----BEGIN', tho)
     kt('không có số điện thoại, email, khóa', not lo, lo[:3])

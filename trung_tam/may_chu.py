@@ -15,7 +15,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, bat_thuong, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, bat_thuong, cho_mo, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 from .noi import don_may, rut, san
@@ -33,7 +33,7 @@ KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'traile
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem', '/tt/api/hoi-tham', '/tt/api/hoi-tham/gui', '/tt/api/phong-lap-trinh/dau-vao/nhip', '/tt/api/phong-lap-trinh/duyet/nhip', '/tt/api/phong-lap-trinh/github/nhip', '/tt/api/phong-lap-trinh/dieu-phoi/nhip')  # sa bàn tự hỏi 5 giây một lần, thẻ Đầu vào và Duyệt việc 3 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm. Phiếu hỏi thăm: không để lại giờ có người gửi, kể cả lượt màn tự tải lại sau khi gửi
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_doi_tac', 'api_gioi_thieu', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'boi_canh', 'cai_dat_ht', 'api_cua_vao', 'khach_thue', 'goi_ban', 'khach_mau', 'api_sao_luu', 'thong_bao', 'cho_khach', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_xep_ca', 'ngoai_gio', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'noi_chuyen', 'viec_ngay', 'muc_tieu', 'mt_luu', 'mt_duyet', 'mt_nguoc', 'mt_bo', 'mt_soi', 'mt_ra', 'mt_cay', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'yc_duyet', 'yc_sua', 'yc_lich_su', 'yc_nv', 'xem_tu_xa', 'yc_tu_xa', 'yc_giao_doi', 'yc_tu_gom', 'lo_trinh', 'phong_claude', 'phong_lap_trinh', 'pl_git', 'pl_dau_vao', 'pl_github', 'pl_dieu_phoi', 'pl_nhom', 'hoi_tham', 'nguoi_moi', 'trang_toi', 'loi_khen', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'trao_doi_link', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'bao_cao_sang', 'tang_toc', 'suc_khoe_so', 'tin_tuc', 'api_tin_bao', 'tin_thich', 'cau_truc', 'cau_truc_da', 'ct_sua', 'ct_ke_hoach', 'on_dinh', 'ct_khong_gian', 'ct_loi', 'ct_db', 'khoa_ket_noi', 'cau_hinh', 'api_khach_web'):
+for _m in ('api_du_an', 'api_da_tinh_nang', 'api_doi_tac', 'api_gioi_thieu', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'boi_canh', 'cai_dat_ht', 'api_cua_vao', 'ghim', 'khach_thue', 'goi_ban', 'khach_mau', 'api_sao_luu', 'thong_bao', 'cho_khach', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_xep_ca', 'ngoai_gio', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'noi_chuyen', 'viec_ngay', 'muc_tieu', 'mt_luu', 'mt_duyet', 'mt_nguoc', 'mt_bo', 'mt_soi', 'mt_ra', 'mt_cay', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'yc_duyet', 'yc_sua', 'yc_lich_su', 'yc_nv', 'xem_tu_xa', 'yc_tu_xa', 'yc_giao_doi', 'yc_tu_gom', 'lo_trinh', 'phong_claude', 'phong_lap_trinh', 'pl_git', 'pl_dau_vao', 'pl_github', 'pl_dieu_phoi', 'pl_bao_cao', 'tri_thuc', 'pl_nhom', 'kiem_dem', 'hoi_tham', 'nguoi_moi', 'trang_toi', 'loi_khen', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'trao_doi_link', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'bao_cao_sang', 'tang_toc', 'suc_khoe_so', 'tin_tuc', 'api_tin_bao', 'tin_thich', 'cau_truc', 'cau_truc_da', 'ct_sua', 'ct_ke_hoach', 'on_dinh', 'ct_khong_gian', 'ct_loi', 'ct_db', 'khoa_ket_noi', 'cau_hinh', 'api_khach_web'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -93,7 +93,7 @@ class H(BaseHTTPRequestHandler):
     def phuc_vu(self, method):
         """Đo từ lúc nhận đủ yêu cầu tới lúc bắt đầu trả lời, để mạng của người dùng chậm không bị tính cho máy chủ."""
         self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi, self.so_byte, self.sau = time.perf_counter(), 0, 0, None, None, 0, []
-        self.ly_do, self.ngoai = '', False
+        self.ly_do, self.ngoai, self.nghi = '', False, ''
         try:
             self.xu_ly(method)
         finally:
@@ -102,7 +102,9 @@ class H(BaseHTTPRequestHandler):
                     cua_vao.sau(self, method)
             finally:
                 nen.nha()  # trình duyệt giữ đường nối thêm 30 giây; kết nối dữ liệu thì trả ngay cho luồng khác
-            if self.ma_tra and not (self.sach in KHONG_DO and self.ma_tra == 200):
+            if self.nghi:
+                cho_mo.dem(self.nghi)
+            elif self.ma_tra and not (self.sach in KHONG_DO and self.ma_tra == 200):
                 ms = (self.xong - self.dau) * 1000
                 nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
                 suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte, self.ly_do)
@@ -483,16 +485,17 @@ class H(BaseHTTPRequestHandler):
             raise
         m = du_an.dang_chay(ma)
         if not m:
+            self.nghi = ma if du_an.nghi_theo_lenh(ma) else ''  # đếm riêng, không tính là hỏng
             return self.dang_tat(ma, la_trang)
         duong, mk = tho[len(ma) + 1:] + ('?' + q if q else ''), False
-        if method == 'POST' and sau == tc_tu_xa.PHIEN:
+        if method == 'POST' and sau in tc_tu_xa.DOI_KHOA:
             than, mk = tc_tu_xa.doi_mk(self, u, than)
         td = [('Host', '127.0.0.1')]
         for k in CHO_QUA:
             v = self.headers.get(k)
             if v and v.isprintable():
                 td.append((k, v.encode('latin-1', 'ignore').decode('latin-1')))
-        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu', mk=mk)))
+        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu', mk=mk, cs=tai_khoan.ho_so_chu(ma) if sau.startswith('/api/nhan_vien') else None)))
         nen.nha()  # dự án có thể tính lâu: không giữ kết nối dữ liệu của Trung tâm trong lúc chờ
         with m.dem:
             m.dang += 1

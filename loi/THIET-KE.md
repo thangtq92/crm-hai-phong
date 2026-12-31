@@ -38,6 +38,7 @@
 - Màu theo loại số: `oSo` tự chọn biểu tượng và màu theo tên (bảng LOAI_SO trong `core.js`), muốn khác thì truyền `icon`, `mau`. Tên khối kèm biểu tượng: `BD.tieu`. Câu đọc nhanh đầu màn: `BD.ket`.
 - Số đứng ngoài ô số muốn chạy: `data-chay="ten"`. Kỳ chưa có số: `kyTrong()` đặt dưới thanh ngày.
 - Điện thoại: dữ liệu đầu tiên hiện trong 220px từ đầu màn. Thẻ đơn không quá 150px, thẻ việc không quá 110px. Ô rỗng thì ẩn. Tạo mới nằm ở nút cộng thanh dưới, không thêm nút nổi riêng.
+- Thanh dưới do `App.thanhDuoi` (`js/khung-app.js`) tự chọn màn: cùng nhóm menu với màn đang mở, màn đã ghim rồi màn hay mở đứng trước, ô cuối là màn hay dùng nhất ở nhóm khác. Màn mới chỉ cần nằm đúng nhóm menu; tên dài quá 11 chữ thì thêm tên gọn vào `TEN_NGAN` ở `khoi-dong.js`.
 
 ## Dùng lại, không tự chế
 - `core.js`: `html ve on $ $$ fmt api icon chon o oNgay nvChon trong nhanTT hanChu tre`, `App.modal / hoi / lam / toast / menu / diToi / lamMoi / moKhach`, `chuDau(ten, 'be'|'to')`, `phanTrang({tong,trang,moi})`, `App.chiaTrang(host, ds, ve1, moi)`, `oSo({ten,so,phu,doi,tia,icon,href,chinh,giai})` đặt trong `<div class="dai-so">`, `doiKy(nay, truoc, {nguoc, diem})`, `ky.khoang/chu/hopLe`.

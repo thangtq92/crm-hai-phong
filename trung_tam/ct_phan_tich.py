@@ -30,6 +30,10 @@ PHEP = {
     'chi_dang_nhap': ('Đường ghi dữ liệu không khai quyền ngay ở cửa', 'biet', 'qc ba', 'Ai đăng nhập cũng gọi tới được, việc chặn nằm bên trong hàm.', 'Đọc hàm xem đã chặn đúng người chưa. Chưa thì khai quyền ở đường API.'),
     'nut': (f'Tệp có từ {NHIEU_NOI} nơi dựa vào', 'biet', 'leader qa', 'Sửa sai ở đây là hỏng nhiều màn cùng lúc.', 'Không cần tách. Sửa ở đây thì chạy trọn bộ kiểm.')}
 
+# Trông như thừa nhưng cố ý giữ, kèm lý do. Nằm ở tệp dữ liệu vì ghi tên vào mã thì bộ quét lại tưởng có nơi gọi. Hết lý do thì xóa dòng, bài kiểm chặn dòng cũ
+with open(os.path.join(os.path.dirname(GIT), 'ct_giu.json'), encoding='utf-8') as _f:
+    GIU = {(r['phep'], r['tep'], r['ten']): r['ly_do'] for r in json.load(_f)}
+
 # Các đợt của kế hoạch tổng thể (ct_ke_hoach.py), đợt sau dựa vào đợt trước
 DOT = {'luoi': ('chua_kiem', 'hay_loi'), 'don': ('ham_thua', 'css_thua', 'api_thua', 'mo_coi'), 'chieu': ('vong', 'nguoc'), 'chung': ('trung', 'cung'), 'du_lieu': ('nhieu_ghi', 'lap', 'bang_im'), 'tach': ('nong', 'dai', 'ham_dai')}
 SO_DOT = {k: i for i, ks in enumerate(DOT.values(), 1) for k in ks}
@@ -192,6 +196,8 @@ def phan_tich(d, git):
     noi = {frozenset((a, b)) for a, b, *_ in d['day']}
     ra['cung'] = [dict(tep=a, so=n, ct=b, het=[a, b]) for a, b, n in git.get('cap', []) if n >= CUNG_SUA and a in tep and b in tep and frozenset((a, b)) not in noi]
     ra |= thua(d) | nghiep_vu(d) | can_thu(d, git)
+    for k in {g[0] for g in GIU}:
+        ra[k] = [r for r in ra[k] if (k, r['tep'], r['ct'].split(', dòng')[0]) not in GIU]
     phep, het = [], {k: sorted({t for r in ds for t in r.pop('het', [r['tep']])}) for k, ds in ra.items()}  # mọi tệp, kể cả ngoài TOI_DA dòng hiện
     for k, (ten, muc, vai, vi, lam) in PHEP.items():
         ds = sorted(ra[k], key=lambda r: (-r['so'], r['tep']))

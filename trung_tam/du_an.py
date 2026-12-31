@@ -24,6 +24,7 @@ from .nen import Loi, ghi, one, rows
 
 CAM = {'admin', 'nhan', 'toi', 'huong-dan', 'trung-tam', 'tt', 'doi-tac', 'dt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
 MAY_CHU = os.environ.get('HP_MAY_DU_AN') or os.path.join(nen.LOI, 'server.py')  # bài kiểm trỏ sang dự án giả
+CHO_LENH = 90  # giây cho một lần mở theo lệnh; lâu hơn thì coi là hỏng
 GIAN = (1, 2, 5, 10, 30, 60)  # giây chờ trước khi mở lại, chết liên tục thì chờ lâu dần
 _may = {}      # ma -> May
 _khai = {}     # ma -> nội dung du_an.json
@@ -37,6 +38,7 @@ class May:
         self.muon_chay, self.trang_thai, self.loi = False, 'tat', ''
         self.kho, self.doi, self.dang = collections.deque(), 0, 0  # kết nối rảnh, lần mở thứ mấy, số yêu cầu đang chạy
         self.danh_thuc, self.san_sang, self.ngay = threading.Event(), threading.Event(), False
+        self.lenh = 0  # lúc nhận lệnh mở (time.monotonic), 0: dự án tự chết rồi mở lại
         self.luong, self.thao_tac, self.dem = None, threading.RLock(), threading.Lock()
 
 
@@ -178,7 +180,7 @@ def _trong_coi(m):
             while m.p.poll() is None and m.muon_chay:
                 try:
                     if _goi(m, 'GET', '/noi-bo/song', cho=5).get('ma') == m.ma:
-                        m.trang_thai, m.loi = 'chay', ''
+                        m.trang_thai, m.loi, m.lenh = 'chay', '', 0
                         m.san_sang.set()
                         break
                 except (Loi, OSError, http.client.HTTPException):
@@ -194,7 +196,7 @@ def _trong_coi(m):
         if m.ngay:  # mở lại theo lệnh
             m.ngay, lan = False, 0
             continue
-        m.trang_thai, m.loi = 'loi', _vi_sao(m, ma_thoat)
+        m.trang_thai, m.loi, m.lenh = 'loi', _vi_sao(m, ma_thoat), 0
         logging.warning('Dự án %s dừng, mã %s', m.ma, ma_thoat)
         lan = 0 if time.time() - luc > 60 else lan
         m.danh_thuc.wait(GIAN[min(lan, len(GIAN) - 1)])
@@ -213,7 +215,7 @@ def _chay(ma):
         if m.luong and m.luong.is_alive():
             m.danh_thuc.set()  # đang chờ giãn cách thì mở luôn
             return m
-        m.muon_chay, m.trang_thai, m.loi = True, 'dang_mo', ''
+        m.muon_chay, m.trang_thai, m.loi, m.lenh = True, 'dang_mo', '', m.lenh or time.monotonic()  # bấm mở lại khi còn chưa chạy được thì vẫn tính hạn từ lệnh đầu
         m.luong = threading.Thread(target=_trong_coi, args=(m,), daemon=True, name='du-an-' + ma)
         m.luong.start()
         return m
@@ -254,6 +256,7 @@ def dong(ma):
     d = theo_ma(ma)
     nen.db().execute('UPDATE du_an SET bat=0 WHERE id=?', (d['id'],))
     _dung(_lay(ma))
+    _lay(ma).lenh = 0
 
 
 def mo_lai(ma, cho=0):
@@ -265,7 +268,7 @@ def mo_lai(ma, cho=0):
     with m.thao_tac:
         if m.trang_thai == 'chay':
             m.san_sang.clear()
-            m.trang_thai, m.ngay = 'dang_mo', True
+            m.trang_thai, m.ngay, m.lenh = 'dang_mo', True, time.monotonic()
             _cho_ranh(m)
             m.p.terminate()
             m.p.wait(10)
@@ -293,8 +296,9 @@ def tat_het():
 
 
 # ---------- Gọi sang dự án ----------
-def the(m, n, method, duong, ip='', tt=False, nb=False, chu=False, mk=False):
-    """Danh tính đã ký, chỉ dùng được cho đúng lệnh này trong 60 giây. chu: người gọi là Chủ hệ thống. mk: vừa gõ lại đúng mật khẩu."""
+def the(m, n, method, duong, ip='', tt=False, nb=False, chu=False, mk=False, cs=None):
+    """Danh tính đã ký, chỉ dùng được cho đúng lệnh này trong 60 giây. chu: người gọi là Chủ hệ thống. mk: vừa gõ lại đúng mật khẩu.
+    cs: mã hồ sơ của các Chủ hệ thống ở dự án này, chỉ kèm ở đường nhân viên để dự án không cho ai khác khóa, hạ vai."""
     o = {'n': n, 'm': method, 'p': duong, 'h': int(time.time()) + 60, 'ip': ip, 'tt': tt}
     if nb:
         o['nb'] = 1
@@ -302,6 +306,8 @@ def the(m, n, method, duong, ip='', tt=False, nb=False, chu=False, mk=False):
         o['chu'] = True
     if mk:
         o['mk'] = True
+    if cs is not None:
+        o['cs'] = cs
     b = base64.urlsafe_b64encode(json.dumps(o, separators=(',', ':')).encode()).rstrip(b'=')
     return f'{b.decode()}.{hmac.new(m.khoa, b, hashlib.sha256).hexdigest()}'
 
@@ -391,6 +397,16 @@ def _goi(m, method, duong, body=None, cho=10):
 def dang_chay(ma):
     m = _may.get(ma)
     return m if m and m.trang_thai == 'chay' else None
+
+
+def nghi_theo_lenh(ma):
+    """Dự án không trả lời vì đang tắt hoặc đang mở lại theo lệnh, không phải vì hỏng. Mất thư mục, hỏng khai báo thì là hỏng."""
+    if ma not in _khai:
+        return False
+    m = _may.get(ma)
+    if not m:  # đang bật mà chưa mở được lần nào thì không phải do ai tắt
+        return not theo_ma(ma)['bat']
+    return not m.muon_chay or m.trang_thai == 'dang_mo' and 0 < m.lenh > time.monotonic() - CHO_LENH
 
 
 def goi(ma, method, duong, body=None, cho=10):

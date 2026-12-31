@@ -1,0 +1,64 @@
+[
+ {
+  "phien": "Cloud 31/12, Luồng Code 1",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "tk": "qt",
+  "agent": [],
+  "loai_vd": "gioi_han",
+  "van_de": "Chủ đổi khóa ngay trong dự án vẫn chưa bị hỏi mật khẩu. Khóa Google Sheet chưa gộp vào phần này.",
+  "giai_phap": "Hướng dẫn đổi ở màn Kết nối và khóa, nơi có hỏi mật khẩu, thử khóa và báo chuông.",
+  "phat_sinh": "Bỏ một hàm lưu khóa ở Phòng Media không còn ai gọi.",
+  "bai_hoc": "Không có",
+  "id": "qt-3112-khoa-chi-chu",
+  "luc": "2026-12-31T09:18",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "ma": "viec/qt-khoa-chi-chu",
+  "hoi": "Chủ hệ thống mới được đổi. (Trả lời câu hỏi: quản lý dự án có được tự đổi khóa của dự án mình không)",
+  "ket_qua": "Mọi đường đặt, đổi, bỏ khóa trong dự án giờ chỉ nhận Chủ hệ thống. Quản lý dự án thấy câu giải thích thay cho ô dán khóa. Đã thử cả trường hợp tự khai là Chủ: vẫn bị chặn.",
+  "tien_trinh": [
+   {
+    "ten": "Viết, kiểm, mở thử màn",
+    "luc": "2026-12-31T09:24"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, Luồng Code 1",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "tk": "qt",
+  "agent": [],
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "id": "qt-3112-bao-ban-81",
+  "luc": "2026-12-31T09:16",
+  "xong_luc": "2026-12-31T09:17",
+  "kieu": "hoi",
+  "nhom": "golive",
+  "tt": "xong",
+  "hoi": "Đang bản 8.1 rồi. (Kèm ảnh thẻ Lịch sử Golive)",
+  "ket_qua": "Xác nhận bản 8.1 đang chạy từ 08:39 và có đủ các phần đã làm: màn Kết nối và khóa, duyệt hàng loạt, gợi ý địa chỉ, sửa lỗi Vinalift.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu với kho mã",
+    "luc": "2026-12-31T09:17"
+   }
+  ]
+ }
+]

@@ -7,10 +7,24 @@ from .. import core, du_an, kho_khoa
 from ..core import Loi
 
 TEN = {'pancake': 'POS Cake'}
+kiem_mk = None  # server.py đặt vào khi chạy riêng. Sau Trung tâm thì Trung tâm kiểm mật khẩu, bỏ nó khỏi gói rồi ký vào danh tính
 
 
 def _tep():
     return os.path.join(os.path.dirname(core.DB_PATH), 'bi-mat.json')
+
+
+def can_chu(x):
+    """Đặt, đổi, bỏ khóa: chỉ Chủ hệ thống, theo cờ Trung tâm ký (chạy riêng thì quản lý là Chủ). Chủ dự án quyết ngày 31/12/2026."""
+    if x.user.get('chu') is not True:
+        raise Loi('Chỉ Chủ hệ thống đổi được khóa, ở màn Kết nối và khóa', 403)
+
+
+def can_mk(x):
+    """Trước khi lưu, bỏ khóa: đúng là Chủ và vừa gõ lại đúng mật khẩu. Máy đang mở sẵn mà người khác ngồi vào thì không đổi được khóa."""
+    can_chu(x)
+    if not (kiem_mk(x.ip, x.user['username'], x.body.get('mat_khau'), x.user['pw']) if kiem_mk else x.user.get('mk') is True):
+        raise Loi('Mật khẩu của bạn chưa đúng')
 
 
 def lay_khoa(nguon):

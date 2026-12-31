@@ -1,0 +1,32 @@
+[
+ {
+  "phep": "ham_thua",
+  "tep": "trung_tam/kinh_nghiem.py",
+  "ten": "in_ra",
+  "ly_do": "Lệnh ban-cat/ai_lam.py và ban-cat/kinh_nghiem.py dùng. Máy chủ không có ban-cat nên bộ quét không thấy"
+ },
+ {
+  "phep": "mo_coi",
+  "tep": "loi/khoi_phuc.py",
+  "ten": "",
+  "ly_do": "Người phụ trách chạy tay khi khôi phục dữ liệu"
+ },
+ {
+  "phep": "mo_coi",
+  "tep": "loi/crm/kiem_so/tien_don.py",
+  "ten": "",
+  "ly_do": "kiem_so/__init__.py nạp mọi tệp trong thư mục"
+ },
+ {
+  "phep": "api_thua",
+  "tep": "loi/crm/api_su_co.py",
+  "ten": "GET /api/su_co",
+  "ly_do": "Không màn nào gọi, nhưng bốn nhóm kiểm dùng để đối chiếu việc ghi, đóng sự cố và phạm vi người xem"
+ },
+ {
+  "phep": "ham_thua",
+  "tep": "trung_tam/ban_len.py",
+  "ten": "loi_khai",
+  "ly_do": "Bài kiểm ghi_chu_ban_kiem.py dùng để chặn ghi chú bản khai sai màn, dự án trước khi đẩy"
+ }
+]

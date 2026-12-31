@@ -1,5 +1,5 @@
 'use strict';
-/* Thẻ Luồng GitHub của Phòng Lập Trình: ai vừa đẩy gì, GitHub kiểm tới đâu, phần nào vào bản chính, máy chủ thật nhận bản nào. Số từ pl_github.py, tự đổi bằng plHoi, hình ở pl-github-canh.js */
+/* Thẻ Luồng GitHub của Phòng phát triển hệ thống: ai vừa đẩy gì, GitHub kiểm tới đâu, phần nào vào bản chính, máy chủ thật nhận bản nào. Số từ pl_github.py, tự đổi bằng plHoi, hình ở pl-github-canh.js */
 const GHU = '/tt/api/phong-lap-trinh/github', GH_VUA = 10, GH_BUOC = 1600; /* phút còn vẽ hạt chạy sau khi việc xảy ra; mili giây mỗi bước khi chạy lại */
 const GH_LOAI = { day: ['Gửi lên', '#ffb45c', '#c06a10', 'dang'], dat: ['Kiểm đạt', '#35b58a', '#1d8a63', 'tot'], hong: ['Kiểm hỏng', '#ef5148', '#cf3029', 'xau'], ghep: ['Vào bản chính', '#5d9bf0', '#2f62b5', 'xanh'], len: ['Máy chủ nhận', '#7fe0b8', '#1d8a63', 'moi'] };
 const GH_MAY = { yen: 'Đang chạy bình thường', dang_len: 'Đang đưa bản mới lên', vuong: 'Đang vướng', cho_duyet: 'Có bản mới chờ duyệt' };

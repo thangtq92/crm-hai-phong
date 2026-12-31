@@ -4,7 +4,7 @@ import datetime as dt
 
 from . import mt_so, nen
 from . import ns_nen as N
-from .nen import Loi, rows
+from .nen import Loi
 
 TUAN_NHIP, IT_NGAY = 28, 7  # nhịp lấy 28 ngày gần nhất; dưới 7 ngày có số thì chưa ước tính
 
@@ -217,8 +217,3 @@ def lich_su(nguon, ma):
     tot, truoc = max(tron, key=tron.get, default=''), max(tron, default='')
     return {'nhip': round(sum(v for n, v in so.items() if n >= tu) / (so_ngay(tu, cong(nay, -1)) or 1), 3), 'ngay': so_ngay(dau, cong(nay, -1)), 'tot': round(tron[tot], 1) if tot else None, 'tot_quy': tot,
             'truoc': round(tron[truoc], 1) if truoc else None, 'truoc_quy': truoc}
-
-
-def moc_cua(k):
-    r = rows(nen.db().execute('SELECT ky,dich FROM mt_moc WHERE kq_id=? ORDER BY ky', (k['id'],)))
-    return {i['ky']: i['dich'] for i in r} or None

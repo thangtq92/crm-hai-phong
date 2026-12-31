@@ -5,9 +5,9 @@ import threading
 import time
 from collections import Counter
 
-from . import api_cho_hang, api_day, api_di_don, api_lai, api_nhap_hang, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_hang_tinh, bc_khach_vang, bc_tuy_chinh, core, don_pos, du_an, khoa_ket_noi  # noqa: F401  nạp để đăng ký đường API
+from . import api_cho_hang, api_day, api_di_don, api_lai, api_nhap_hang, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_hang_tinh, bc_khach_vang, bc_tuy_chinh, core, don_pos, du_an, khoa_ket_noi, quyen  # noqa: F401  nạp để đăng ký đường API
 from .core import Loi, chuan_sdt, chuoi, doc_int, ngoai_khoa, nhat_ky, one, route, rows
-from .nguon import cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho
+from .nguon import can_mk, cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho
 
 pc.PHAN[:] = [pk_kho, pk_hoan, pk_ban, pk_anh, *([pk_di] if pk_day.cho_phep() else []), pk_dc]
 
@@ -106,9 +106,14 @@ khoa_ket_noi.KHAI['pancake'] = khoa_ket_noi.Muc(don_pos.co, pc.NGUON, kiem_dang,
 
 @route('POST', GOC + '/khoa', quyen=QUYEN)
 def dat_khoa(x):
+    """{khoa, mat_khau}: hỏi thử POS Cake trước, khóa hỏng hoặc của cửa hàng khác thì khóa đang chạy còn nguyên."""
+    can_mk(x)
     k = x.body.get('khoa')
     k = k.strip() if isinstance(k, str) else ''
     kiem_dang(k)
+    shop = cau_hinh(x.db, pc.NGUON).get('shop', '')
+    with ngoai_khoa():
+        _hoi_khoa(k, shop)
     luu(x.db, k)
     nhat_ky(x.db, x.user['id'], 'Kết nối POS Cake', 'Lưu khóa API')
     return {'ok': True}
@@ -128,12 +133,14 @@ def _tat(x, viec):
 
 @route('POST', GOC + '/xoa_khoa', quyen=QUYEN)
 def xoa_khoa(x):
+    can_mk(x)
     luu_khoa(pc.NGUON, '')
     return _tat(x, 'Xóa khóa API, tắt kết nối')
 
 
 @route('POST', GOC + '/tat', quyen=QUYEN)
 def tat(x):
+    quyen.can_tien(x)
     return _tat(x, 'Tắt kết nối')
 
 
@@ -182,6 +189,7 @@ def xem_truoc(x):
 
 @route('POST', GOC + '/bat', quyen=QUYEN)
 def bat(x):
+    quyen.can_tien(x)
     shop, ngay, chia = chuoi(x.body.get('shop'), 30), _ngay(x), x.body.get('chia') or 'page'
     if chia not in pc.CHIA:
         raise Loi('Chọn cách tách cửa hàng')

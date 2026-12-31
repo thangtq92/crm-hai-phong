@@ -138,7 +138,7 @@ def nghiep_vu(db):
     ok('marketing không thấy tên, số', s == 200 and len(r['ds']) == 1 and 'Khách thử' not in x and '0912345678' not in x and '09000000' not in x)
     ok('marketing không ghi kết quả gọi', goi('marketing', '/api/hoan/cuu', dict(ma_vd='VD1', cuu_tt='Không nghe máy'))[0] == 403)
     ok('sale ghi kết quả gọi', goi('sale', '/api/hoan/cuu', dict(ma_vd='VD1', cuu_tt='Không nghe máy'))[0] == 200)
-    for d in ('/api/ads/phan_tich', '/api/ads/dao', '/api/camp/quyet_dinh', '/api/camp/ke_hoach', '/api/hoan/tong', '/api/nap_ads', '/api/nhap_sheet?loai=du_an'):
+    for d in ('/api/ads/phan_tich', '/api/ads/dao', '/api/camp/quyet_dinh', '/api/hoan/tong', '/api/nap_ads', '/api/nhap_sheet?loai=du_an'):
         ok('sale bị chặn ' + d, goi('sale', d)[0] == 403)
     for d in ('/api/khai_thac/goi_hom_nay', '/api/khai_thac/loc', '/api/nap_ads', '/api/nhap_sheet?loai=du_an', '/api/don'):
         ok('marketing bị chặn ' + d, goi('marketing', d)[0] == 403)

@@ -227,7 +227,7 @@ def trung_tam(t):
     qid = t.ql.get('me')[1]['user']['id']
     with _may_chu(t, db, os.environ['CRM_DU_AN'], CRM_KHOA=khoa.hex()) as port:
         def goi(m, p, body=None, ky=khoa):
-            nd = base64.urlsafe_b64encode(json.dumps(dict(n=qid, m=m, p=p, h=time.time() + 60, ip='127.0.0.1')).encode()).decode().rstrip('=')
+            nd = base64.urlsafe_b64encode(json.dumps(dict(n=qid, m=m, p=p, h=time.time() + 60, ip='127.0.0.1', cs=[qid])).encode()).decode().rstrip('=')
             return type(t.ql)(port).goi(m, p, body, dau={'X-HP-Danh-Tinh': nd + '.' + hmac.new(ky, nd.encode(), hashlib.sha256).hexdigest()})
         luu = lambda **b: goi('POST', '/api/nhan_vien/luu', b)
         st, d = goi('GET', '/api/me')

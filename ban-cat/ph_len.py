@@ -4,6 +4,7 @@ import fnmatch
 import hashlib
 import os
 import re
+import sys
 import tarfile
 import time
 
@@ -13,6 +14,21 @@ import viec as V
 
 H = os.path.dirname(os.path.abspath(__file__))
 KHONG_MANG = ('*/lich-su/*', '*/hinh/*', '*/du_an.json', '*/kich_ban.json', '*.db', '*.db-*', '*.log', '*.xlsx', '*.csv')
+
+
+SO_THU = 'trung_tam/thu-tan-cong.json'  # chot.py ghi kết quả thử tấn công của chính lượt kiểm vào gói, nên khác bản trong git
+SO_THU_IT = 79  # 58 phép Bảo mật và 21 phép Tấn công, bằng IT_NHAT trong phat_hanh.py
+
+
+def so_thu_dung(b):
+    """Tệp số liệu trong gói đúng bằng thứ ket_qua.py dựng từ hai bộ thử gần nhất, đủ phép và không phép nào lọt."""
+    sys.path.insert(0, os.path.join(H, 'ra-soat'))
+    try:
+        import ket_qua
+    finally:
+        sys.path.pop(0)
+    d = ket_qua.gop()
+    return bool(d) and d['hong'] == 0 and d['dat'] >= SO_THU_IT and b == ket_qua._chu(d).encode()
 
 
 def soi_goi(goi, ma):
@@ -29,7 +45,7 @@ def soi_goi(goi, ma):
                 continue
             b = t.extractfile(m).read()
             co.add(ten)
-            if hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest() != cay.get(ten):
+            if hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest() != cay.get(ten) and not (ten == SO_THU and ten in cay and so_thu_dung(b)):
                 lech.append(ten)
     return lech + ['thiếu ' + x for x in cay if x not in co and x.isascii() and not any(fnmatch.fnmatch('/' + x, k) for k in KHONG_MANG) and not x.startswith('trung_tam/web/huong-dan/')]
 

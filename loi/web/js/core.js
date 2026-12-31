@@ -116,6 +116,12 @@ const MenuGap = {
     on(goc, 'click', '[data-gap-het]', () => { const ds = cac(), het = ds.every(b => this.dong.has(b.dataset.nhom)); this.dong = new Set(het ? [] : ds.map(b => b.dataset.nhom)); ds.forEach(nhan); luu(); });
   },
 };
+/* Menu ghim: nhóm Hay dùng trên cùng thanh bên. Chưa tự chọn (rieng không phải mảng) thì theo danh sách đặt cho vai trò; màn không được mở thì bỏ qua. Hộp chọn ở ghim.js */
+const Ghim = {
+  TOI_DA: 6,
+  lay: (rieng, vai, ds) => (Array.isArray(rieng) ? rieng : vai || []).filter(i => ds.includes(i)).slice(0, 6),
+  nhom: (co, muc, gap) => html`<div class="ben-nhom ben-ghim">${co.length ? html`<h3><span>Hay dùng</span><button type="button" class="ben-gap" data-mo-ghim aria-label="Ghim menu" title="Ghim menu">${icon('ghim')}</button>${gap ? MenuGap.nut() : ''}</h3>${co.map(muc)}` : html`<a class="muc" href="#" role="button" data-mo-ghim>${icon('ghim')}<span>Ghim menu</span></a>`}</div>`,
+};
 const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wifi hoặc 4G rồi thử lại' : 'Chưa kết nối được. Kiểm tra wifi hoặc 4G rồi thử lại';
 /* Đường đọc số mà máy chủ đã từ chối: các vòng tự hỏi lại dừng luôn, không gọi mãi. Từ chối vì vai trò thì đổi tham số cũng vậy nên nhớ cả đường;
    từ chối vì đúng khách, đơn đó không phải của mình thì chỉ nhớ đúng địa chỉ đã gọi. Đổi màn, bấm Thử lại hay vừa lưu gì đó thì quên hết và được hỏi lại */
@@ -294,6 +300,8 @@ const App = {
   me: null, meta: null, pages: {}, hien: null,
   /* Có ít nhất một trong các quyền (danh sách ở crm/quyen.py). Chỉ để ẩn hiện; máy chủ vẫn tự kiểm. */
   co: (...k) => k.some(x => App.me?.quyen.includes(x)),
+  laChu: () => App.me?.chu === true, chiChu: 'Chỉ Chủ hệ thống đổi được khóa, ở màn Kết nối và khóa.', /* câu thay cho ô dán khóa */
+  chiTien: 'Chỉ Chủ hệ thống, hoặc người được Chủ mở quyền, bật tắt và đặt trần tiền.',
   /* Dự án lên đơn ở nơi khác (vd POS Cake) thì CRM không lên đơn, và đơn lấy từ đó về chỉ xem.
      Bật chiều đẩy (dayBat) thì lên đơn ở CRM, đơn tự sang nơi đó; donPos = đơn đi hai chiều: CRM sửa, đi đơn, hủy; nơi đó quyết các bước giao */
   dv: () => App.meta?.du_an.loai === 'dich_vu', /* dự án Dịch vụ: không có khách, đơn, sản phẩm */
@@ -449,6 +457,17 @@ const App = {
       d.addEventListener('close', () => res(kq));
     });
   },
+  oMk: () => o('Mật khẩu của bạn', html`<input name="mat_khau" type="password" autocomplete="current-password" required>`, { bat: true }),
+  /* Đặt, bỏ khóa: gõ lại mật khẩu rồi mới làm. Sai mật khẩu hoặc khóa hỏng thì hộp còn mở để gõ lại. -> true nếu đã xong */
+  hoiMk(tieuDe, { nut, giaiThich = '', nguy = false }, lam) {
+    return new Promise(res => {
+      let xong = false;
+      const d = App.modal({ tieuDe, rong: 'nho', nut, than: html`<div class="luoi mot">${giaiThich ? html`<p class="mo">${giaiThich}</p>` : ''}${App.oMk()}</div>`,
+        luu: async f => { if (!f.mat_khau) throw new Error('Nhập mật khẩu để xác nhận'); await lam(f.mat_khau); xong = true; } });
+      if (nguy) $('footer .chinh', d).classList.add('nguy');
+      d.addEventListener('close', () => res(xong));
+    });
+  },
   /* Đọc form theo name. Nhiều ô kiểm cùng tên có data-ds -> mảng; một ô kiểm -> true/false; .tien -> số */
   form(f) {
     const o = {};
@@ -546,7 +565,7 @@ const _i = {
   cot: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z', goi: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1', don: 'M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0',
   lich: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', diem: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z', dong_ho: 'M4 18a9 9 0 1 1 16 0zM12 16l4-5', lap: 'M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4', bieudo: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
   caidat: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', them: 'M12 5v14M5 12h14', tim: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4', dong: 'M6 6l12 12M18 6L6 18',
-  menu: 'M4 7h16M4 12h16M4 17h16', gap: 'M4 12h16M8 4l4 4 4-4M8 20l4-4 4 4', ban_do: 'M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500v13.500', xuong: 'M6 9l6 6 6-6', ba_cham: 'M12 6v.1M12 12v.1M12 18v.1', loc: 'M4 6h16M7 12h10M10 18h4', nguoi: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0', khoa: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3', tien: 'M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6.5 12v.1M17.5 12v.1', hop: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', kho: 'M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10', chat: 'M4 5h16v11H9l-5 4z', dich: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8', xe: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', xoa: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', gon: 'M4 5h16v14H4zM9 5v14', lui: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', chuong: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  ghim: 'M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6', menu: 'M4 7h16M4 12h16M4 17h16', gap: 'M4 12h16M8 4l4 4 4-4M8 20l4-4 4 4', ban_do: 'M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500v13.500', xuong: 'M6 9l6 6 6-6', ba_cham: 'M12 6v.1M12 12v.1M12 18v.1', loc: 'M4 6h16M7 12h10M10 18h4', nguoi: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0', khoa: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3', tien: 'M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6.5 12v.1M17.5 12v.1', hop: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', kho: 'M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10', chat: 'M4 5h16v11H9l-5 4z', dich: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8', xe: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', xoa: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', gon: 'M4 5h16v14H4zM9 5v14', lui: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', chuong: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   loa: 'M4 10v4h4l7 4V6L8 10zM18.500 9a4 4 0 0 1 0 6', may: 'M4 4h16v6H4zM4 14h16v6H4zM8 7v.1M8 17v.1', nao: 'M12 5.500a3 3 0 0 0-5.500-1.200A3.200 3.200 0 0 0 4 9a3.500 3.500 0 0 0 .5 6.500A3.300 3.300 0 0 0 12 18zM12 5.500a3 3 0 0 1 5.500-1.200A3.200 3.200 0 0 1 20 9a3.500 3.500 0 0 1-.5 6.500A3.300 3.300 0 0 1 12 18zM8 10h1.500M14.500 13H16', van_phong: 'M4 21V5l8-2v18M12 8l8 2v11M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2',
   bang_mau: 'M12 3a9 9 0 100 18c1.500 0 2-1 1.500-2.200-.7-1.600.3-2.800 2-2.800H18a3 3 0 003-3.200C20.700 7 17 3 12 3zM7.500 12v.1M9.500 7.800v.1M14.500 7.800v.1', chep: 'M9 9h11v11H9zM5 15H4V4h11v1', canh: 'M12 4l9 16H3zM12 10v4M12 17v.1', xong: 'M5 12l5 5 9-10', phai: 'M9 6l6 6-6 6', trai: 'M15 6l-6 6 6 6', sua: 'M4 20h4L19 9l-4-4L4 16z', tai: 'M12 4v11M8 11l4 4 4-4M5 20h14', len: 'M12 16V5M8 9l4-4 4 4M5 20h14', ra: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
 };

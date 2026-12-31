@@ -127,29 +127,8 @@
         if (x.tk.length > 1) nho.dat('di-tk-' + x.id, dl.di_tk);
         const bo = new Map((r.bo_qua || []).map(b => [b.id, b.vi]));
         const dong = p.duoc.map(d => ({ id: d.id, ten: d.ten, hang_ten: x.ten, ma_vd: '', loi: bo.get(d.id) || '', tt: bo.has(d.id) ? 'bo' : 'cho' }));
-        const mo = () => theoDoi(dong, gui, xong);
+        const mo = () => theoDoi(dong, gui, xong, p.bo_qua);
         dlg.open ? dlg.addEventListener('close', mo, { once: true }) : mo(); /* đã đóng hộp trong lúc gửi thì vẫn phải báo kết quả */
-      },
-    });
-  });
-
-  /* ---------- Bảng phí: nơi bán không trả phí theo hãng nên quản lý khai ở đây. xong(ds hãng) sau khi lưu ---------- */
-  App.bangPhi = (xong, nut = null) => App.lam(nut, async () => {
-    const { hang } = await api.get('/api/di-don/phi');
-    const dong = g => html`<div class="di-phi"><input data-p="ten" maxlength="60" value="${g?.ten || ''}" placeholder="Tiêu chuẩn" aria-label="Tên dịch vụ" autocomplete="off"><input data-p="phi" class="o-tien so" inputmode="numeric" value="${g ? fmt.so(g.phi) : ''}" placeholder="30.000" aria-label="Phí giao" autocomplete="off"><input data-p="mien_tu" class="o-tien so" inputmode="numeric" value="${g?.mien_tu ? fmt.so(g.mien_tu) : ''}" placeholder="Không" aria-label="Miễn phí khi tiền hàng từ" autocomplete="off"><button type="button" class="nut-icon" data-bo-phi aria-label="Bỏ dòng này">${icon('dong')}</button></div>`;
-    App.modal({
-      tieuDe: 'Bảng phí vận chuyển', rong: 'di-hop', nut: hang.length ? 'Lưu bảng phí' : undefined,
-      than: hang.length ? html`<p class="mo">Phí thu của khách, tự điền khi sale chọn hãng lúc lên đơn.</p>${hang.map(h => html`<section class="di-phi-hang" data-phi-hang="${h.id}"><h3>${App.hinhHang(h.ten)} ${h.ten}</h3>${h.so_don ? html`<small class="mo">Hãng đang thu của shop trung bình ${fmt.tien(h.phi_tb)} mỗi đơn, tính trên ${fmt.so(h.so_don)} đơn</small>` : ''}
-        <div class="di-phi di-phi-dau" aria-hidden="true"><small>Dịch vụ</small><small>Phí giao</small><small>Miễn phí từ</small></div><div data-ds-phi>${h.goi.length ? h.goi.map(dong) : dong()}</div><button type="button" class="nut be" data-them-phi>${icon('them')}Thêm dịch vụ</button></section>`)}`
-        : html`<p>Chưa có hãng nào đang nối ở ${noi()}. Nối hãng ở đó rồi lấy lại danh sách hãng trong hộp Đi đơn.</p>`,
-      mo: dlg => {
-        on(dlg, 'click', '[data-them-phi]', b => { const ds = b.previousElementSibling; ds.insertAdjacentHTML('beforeend', String(dong())); $('input', ds.lastElementChild).focus(); });
-        on(dlg, 'click', '[data-bo-phi]', b => { const d = b.closest('.di-phi'); d.parentElement.children.length > 1 ? d.remove() : $$('input', d).forEach(i => { i.value = ''; }); });
-      },
-      luu: async (_, dlg) => {
-        const bang = Object.fromEntries($$('[data-phi-hang]', dlg).map(s => [s.dataset.phiHang, $$('[data-ds-phi] .di-phi', s).map(d => Object.fromEntries($$('[data-p]', d).map(i => [i.dataset.p, i.value.trim() && i.dataset.p !== 'ten' ? Number(i.value.replace(/\D/g, '')) : i.value.trim()]))).filter(g => g.ten || g.phi !== '' || g.mien_tu !== '')]));
-        const r = await api.post('/api/di-don/phi', { bang });
-        App.toast('Đã lưu bảng phí'); xong?.(r.hang);
       },
     });
   });
@@ -160,8 +139,8 @@
   const TOI_DA = 5 * 60000; /* hỏi máy chủ tối đa ngần này, sau đó để máy chủ tự làm tiếp */
   App.xemDi = (ds, xong = App.lamMoi) => theoDoi(ds.map(d => ({ id: d.id, ten: d.name || d.receiver, hang_ten: d.di.hang_ten, ma_vd: d.di.ma_vd || '', loi: d.di.loi || '', tt: d.di.tt })), null, xong);
 
-  /* dong: [{id, ten, hang_ten, tt, ma_vd, loi}]. gui = {hang, tk} vừa dùng, để thử lại đúng hãng đó */
-  function theoDoi(dong, gui, xong) {
+  /* dong: [{id, ten, hang_ten, tt, ma_vd, loi}]. gui = {hang, tk} vừa dùng, để thử lại đúng hãng đó. boQua: đơn đã loại ở bước xem trước, nhắc lại kèm lý do */
+  function theoDoi(dong, gui, xong, boQua = []) {
     let hen = 0, luot = 0, dau = Date.now(), lan = 0, mang = '', cu = '', mo = true, lau = false, sangHop = false;
     const con = () => dong.filter(d => !DUNG.includes(d.tt)), hong = () => dong.filter(d => HONG.includes(d.tt));
     const nhanTin = r => {
@@ -170,7 +149,7 @@
       Object.assign(d, { tt: r.tt === 'xong' && !r.ma_vd ? 'cho_ma' : r.tt, ma_vd: r.ma_vd || '', loi: r.loi || '', hang_ten: r.hang_ten || d.hang_ten });
     };
     const tom = () => `${dong.filter(d => d.tt === 'xong').length} trong ${dong.length} đơn đã có mã vận đơn${hong().length ? `, ${hong().length} đơn chưa đi được` : ''}`;
-    const dlg = App.modal({ tieuDe: 'Theo dõi đi đơn', rong: 'di-hop', than: html`<p class="di-tom" role="status"></p><p class="mo" data-nhac></p><ul class="di-ds"></ul>` });
+    const dlg = App.modal({ tieuDe: 'Theo dõi đi đơn', rong: 'di-hop', than: html`<p class="di-tom" role="status"></p><p class="mo" data-nhac></p>${App.veBoQua(boQua)}<ul class="di-ds"></ul>` });
     const chan = document.createElement('footer'); $('form', dlg).append(chan);
     const ve1 = () => {
       const k = JSON.stringify([dong, mang, lau]);
@@ -198,7 +177,7 @@
       lan++; lau = con().length > 0 && Date.now() - dau > TOI_DA; ve1();
       if (con().length && !lau) hen = setTimeout(hoi, lan < 10 ? 2000 : 5000);
       else if (!mo) {
-        App.toast(`Đi đơn: ${tom()}`, hong().length ? 'loi' : 'ok', { nut: hong().length ? [['Xem', () => theoDoi(dong, gui, xong)]] : [], lau: 6000 });
+        App.toast(`Đi đơn: ${tom()}`, hong().length ? 'loi' : 'ok', { nut: hong().length ? [['Xem', () => theoDoi(dong, gui, xong, boQua)]] : [], lau: 6000 });
         if (App.hien === 'don' && !$('dialog[open]') && !$('.trang-don.dang-chon')) App.lamMoi(); /* bảng đang hiện tình trạng lúc đóng hộp */
       }
     };

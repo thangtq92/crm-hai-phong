@@ -377,11 +377,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "[đã bỏ] kiểm tra cho tôi xem Khóa Claude này dùng được chưa và cài vào đi",
-  "ket_qua": "Tôi không tự thử hay cài khóa giúp. Đã chỉ chỗ bạn tự dán.",
+  "ket_qua": "Đóng ngày 31/12. Khóa AI nay dán ở màn Kết nối và khóa, có hướng dẫn và thử khóa trước khi lưu, có từ bản 8.1. Không cần cài tay nữa.",
   "loai_vd": "quyen",
-  "van_de": "Khóa AI đã bị gửi vào khung chat.",
-  "giai_phap": "Nên thu hồi khóa từng dán vào chat và tạo khóa mới.",
-  "tt": "vuong",
+  "van_de": "Khóa cũ từng bị gửi vào khung chat.",
+  "giai_phap": "Chủ dự án thu hồi khóa cũ nếu chưa làm, rồi dán khóa mới ở màn đó.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -389,9 +389,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-360",
@@ -402,11 +403,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "Tôi thử rồi mà không chạy được",
-  "ket_qua": "Chỉ từng bước tạo khóa và nạp tiền API. Chưa có ghi chép nào cho biết AI đã chạy.",
+  "ket_qua": "Đóng ngày 31/12, cùng một lần cài khóa AI. Nay dán khóa ở màn Kết nối và khóa, có hướng dẫn từng bước và nút thử.",
   "loai_vd": "quyen",
-  "van_de": "Tài khoản API chưa có tiền. Tạo khóa, trả tiền phải do bạn làm.",
-  "giai_phap": "Bạn nạp tiền API, dán khóa ở Cài đặt, bấm Thử.",
-  "tt": "cho_ban",
+  "van_de": "Tài khoản API lúc đó chưa có tiền.",
+  "giai_phap": "Muốn dùng AI thì nạp tiền ở nhà cung cấp rồi dán khóa ở màn đó.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -414,9 +415,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-361",
@@ -454,11 +456,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "(chỉ gửi ảnh)",
-  "ket_qua": "Chỉ từng bước tạo khóa và nạp tiền API. Chưa có ghi chép nào cho biết AI đã chạy.",
+  "ket_qua": "Đóng ngày 31/12, cùng một lần cài khóa AI. Nay dán khóa ở màn Kết nối và khóa, có hướng dẫn từng bước và nút thử.",
   "loai_vd": "quyen",
-  "van_de": "Tài khoản API chưa có tiền. Tạo khóa, trả tiền phải do bạn làm.",
-  "giai_phap": "Bạn nạp tiền API, dán khóa ở Cài đặt, bấm Thử.",
-  "tt": "cho_ban",
+  "van_de": "Tài khoản API lúc đó chưa có tiền.",
+  "giai_phap": "Muốn dùng AI thì nạp tiền ở nhà cung cấp rồi dán khóa ở màn đó.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -466,9 +468,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-363",
@@ -479,11 +482,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "t thử rồi khoogn được (kèm ảnh)",
-  "ket_qua": "Chỉ từng bước tạo khóa và nạp tiền API. Chưa có ghi chép nào cho biết AI đã chạy.",
+  "ket_qua": "Đóng ngày 31/12, cùng một lần cài khóa AI. Nay dán khóa ở màn Kết nối và khóa, có hướng dẫn từng bước và nút thử.",
   "loai_vd": "quyen",
-  "van_de": "Tài khoản API chưa có tiền. Tạo khóa, trả tiền phải do bạn làm.",
-  "giai_phap": "Bạn nạp tiền API, dán khóa ở Cài đặt, bấm Thử.",
-  "tt": "cho_ban",
+  "van_de": "Tài khoản API lúc đó chưa có tiền.",
+  "giai_phap": "Muốn dùng AI thì nạp tiền ở nhà cung cấp rồi dán khóa ở màn đó.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -491,9 +494,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-364",
@@ -504,11 +508,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "tôi không làm được, bạn tự làm hết cho tôi",
-  "ket_qua": "Chỉ từng bước tạo khóa và nạp tiền API. Chưa có ghi chép nào cho biết AI đã chạy.",
+  "ket_qua": "Đóng ngày 31/12, cùng một lần cài khóa AI. Nay dán khóa ở màn Kết nối và khóa, có hướng dẫn từng bước và nút thử.",
   "loai_vd": "quyen",
-  "van_de": "Tài khoản API chưa có tiền. Tạo khóa, trả tiền phải do bạn làm.",
-  "giai_phap": "Bạn nạp tiền API, dán khóa ở Cài đặt, bấm Thử.",
-  "tt": "cho_ban",
+  "van_de": "Tài khoản API lúc đó chưa có tiền.",
+  "giai_phap": "Muốn dùng AI thì nạp tiền ở nhà cung cấp rồi dán khóa ở màn đó.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -516,9 +520,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-365",
@@ -529,11 +534,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "(chỉ gửi ảnh)",
-  "ket_qua": "Chỉ từng bước tạo khóa và nạp tiền API. Chưa có ghi chép nào cho biết AI đã chạy.",
+  "ket_qua": "Đóng ngày 31/12, cùng một lần cài khóa AI. Nay dán khóa ở màn Kết nối và khóa, có hướng dẫn từng bước và nút thử.",
   "loai_vd": "quyen",
-  "van_de": "Tài khoản API chưa có tiền. Tạo khóa, trả tiền phải do bạn làm.",
-  "giai_phap": "Bạn nạp tiền API, dán khóa ở Cài đặt, bấm Thử.",
-  "tt": "cho_ban",
+  "van_de": "Tài khoản API lúc đó chưa có tiền.",
+  "giai_phap": "Muốn dùng AI thì nạp tiền ở nhà cung cấp rồi dán khóa ở màn đó.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -541,9 +546,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-366",
@@ -554,11 +560,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "tôi không thấy, chụp màn hình cho tôi (kèm ảnh)",
-  "ket_qua": "Chỉ từng bước tạo khóa và nạp tiền API. Chưa có ghi chép nào cho biết AI đã chạy.",
+  "ket_qua": "Đóng ngày 31/12, cùng một lần cài khóa AI. Nay dán khóa ở màn Kết nối và khóa, có hướng dẫn từng bước và nút thử.",
   "loai_vd": "quyen",
-  "van_de": "Tài khoản API chưa có tiền. Tạo khóa, trả tiền phải do bạn làm.",
-  "giai_phap": "Bạn nạp tiền API, dán khóa ở Cài đặt, bấm Thử.",
-  "tt": "cho_ban",
+  "van_de": "Tài khoản API lúc đó chưa có tiền.",
+  "giai_phap": "Muốn dùng AI thì nạp tiền ở nhà cung cấp rồi dán khóa ở màn đó.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -566,9 +572,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-367",
@@ -579,11 +586,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "chưa được .",
-  "ket_qua": "Chỉ từng bước tạo khóa và nạp tiền API. Chưa có ghi chép nào cho biết AI đã chạy.",
+  "ket_qua": "Đóng ngày 31/12, cùng một lần cài khóa AI. Nay dán khóa ở màn Kết nối và khóa, có hướng dẫn từng bước và nút thử.",
   "loai_vd": "quyen",
-  "van_de": "Tài khoản API chưa có tiền. Tạo khóa, trả tiền phải do bạn làm.",
-  "giai_phap": "Bạn nạp tiền API, dán khóa ở Cài đặt, bấm Thử.",
-  "tt": "cho_ban",
+  "van_de": "Tài khoản API lúc đó chưa có tiền.",
+  "giai_phap": "Muốn dùng AI thì nạp tiền ở nhà cung cấp rồi dán khóa ở màn đó.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -591,9 +598,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-368",
@@ -967,11 +975,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "Viết hướng dẫn đi Chọn một dịch vụ theo dõi, viết từng bước; bạn tự tạo tài khoản",
-  "ket_qua": "Viết xong hướng dẫn nối dịch vụ theo dõi bên ngoài. Bạn để lại làm sau, dặn nhắc.",
+  "ket_qua": "Đóng ngày 31/12: gộp vào dòng th-3012-theo-doi-ngoai để theo dõi một chỗ.",
   "loai_vd": "quyen",
-  "van_de": "Bạn phải tự tạo tài khoản.",
-  "giai_phap": "Nhắc lại khi làm việc liên quan máy chủ.",
-  "tt": "cho_ban",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -979,9 +987,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-383",
@@ -1019,11 +1028,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "cong_cu",
   "hoi": "bbor qua gói kia tôi xử lý sau, nhớ có gì nhắc tôi",
-  "ket_qua": "Viết xong hướng dẫn nối dịch vụ theo dõi bên ngoài. Bạn để lại làm sau, dặn nhắc.",
+  "ket_qua": "Đóng ngày 31/12: gộp vào dòng th-3012-theo-doi-ngoai để theo dõi một chỗ.",
   "loai_vd": "quyen",
-  "van_de": "Bạn phải tự tạo tài khoản.",
-  "giai_phap": "Nhắc lại khi làm việc liên quan máy chủ.",
-  "tt": "cho_ban",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -1031,9 +1040,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-385",
@@ -1071,11 +1081,11 @@
   "nguon_ten": "Phiên Claude trên máy",
   "nhom": "tinh_nang",
   "hoi": "các phiên bản sao lưu quá nặng, hãy tính toán đưa lưu trữ sang Driver [đã bỏ] không để trên VPS hay dự án code thế. làm cấu hình lưu trữ, sao lưu và backup trên giao diện quản trị, thêm tính năng tùy chọn xóa toàn bộ dữ liệu mẫu (Đã dựng) để chạy thật (kèm ảnh)",
-  "ket_qua": "Có màn nối Google Drive ở bản 3.49, mỗi đêm nén, khóa rồi gửi.",
+  "ket_qua": "Đóng ngày 31/12: phần mềm xong từ bản 3.49. Bước nối Google Drive theo dõi ở dòng th-3012-sao-luu-drive.",
   "loai_vd": "quyen",
-  "van_de": "Chưa có bản nào trên Drive vì cần bạn tự cấp quyền Google.",
-  "giai_phap": "Bấm nối Drive, tạo và cất khóa, rồi Sao lưu ngay.",
-  "tt": "cho_ban",
+  "van_de": "Không có",
+  "giai_phap": "Không cần.",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Claude báo kết quả lượt đó",
@@ -1083,9 +1093,10 @@
    },
    {
     "ten": "Bạn làm phần còn lại",
-    "luc": ""
+    "luc": "2026-12-31T17:42"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T17:42"
  },
  {
   "id": "may-2712-387",

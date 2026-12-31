@@ -194,6 +194,8 @@ def luu(db, user, b, hoi_ly=False):
     if d['duyet_id'] and d['duyet_id'] != giu.get('duyet_id') and d['duyet_id'] not in nguoi_duyet(db):
         raise Loi('Người được chọn chưa có quyền duyệt. Đổi vai trò cho họ trước')
     cung = cl.doc(db, cu, d, b)
+    if cu and cu['tt'] == HP and user['id'] in cl.nhom(cu) and user['id'] not in {d['lam_id'], *cung}:  # rút tên mình rồi tự bấm Duyệt là lách luật ở duoc_lam
+        raise Loi('Bạn vừa làm hạng mục đang chờ duyệt này nên không tự rút tên mình ra được. Nhờ người duyệt trả lại rồi hãy đổi người làm')
     dong = cap.doc_dong(cu, giu | d, b, cung, nguoi_duyet(db))
     if 'mot_ky' in b:
         d['mot_ky'] = int(b['mot_ky'] is True)
@@ -236,7 +238,7 @@ def luu(db, user, b, hoi_ly=False):
 
 def buoc(db, user, id_, viec, b):
     """Chuyển trạng thái. Nơi duy nhất đổi tt, dùng cho cả nút trong dự án và nút ở phiếu giao việc của Trung tâm."""
-    if viec not in BUOC:
+    if not isinstance(viec, str) or viec not in BUOC:
         raise Loi('Thao tác không hợp lệ')
     dk, a = ('h.bo=0', ()) if quyen.co(user, 'xem_het') else (f"h.bo=0 AND ({cl.LAM} OR ? IN(h.duyet_id,h.duyet2_id,h.duyet3_id) OR h.boi=? OR EXISTS(SELECT 1 FROM dv_ph p WHERE p.hm_id=h.id AND p.loai IN('d1','d2','d3') AND p.ai=?))", [user['id']] * 5)
     h, (tu, ten) = lay(db, id_, dk, a), BUOC[viec]

@@ -94,7 +94,7 @@
     }));
     on(d, 'click', '[data-khoa]', b => App.lam(b, async () => {
       if (d.dangBan()) throw new Error('Bạn đang sửa dở. Bấm Lưu hoặc Hủy trước');
-      if (khoa) { baoLoi(await api.post('/tt/api/nhan-su/mo', { id: t.id })); App.toast('Đã mở khóa'); return xong(); }
+      if (khoa) { const kq = await api.post('/tt/api/nhan-su/mo', { id: t.id }); App.toast(['Đã mở khóa', ...kq.bao].join('. '), 'ok', kq.bao.length ? { lau: 9000 } : {}); baoLoi(kq); return xong(); }
       const giao = await hoiKhach(t, { tieuDe: `Khóa ${t.ten}?`, giai: 'Người này bị đăng xuất ngay và không vào được dự án nào nữa.', nut: 'Khóa tài khoản' });
       if (!giao) return;
       baoLoi(await api.post('/tt/api/nhan-su/khoa', { id: t.id, giao_cho: giao })); App.toast('Đã khóa tài khoản'); xong();
@@ -170,7 +170,7 @@
         ve($('[data-o-tk]', than), Tam.nhom({ thuoc: 'data-nhom-tk', dang: xem, nhan: 'Lọc tài khoản', ds: O_TK.map(([k, ten, i, mau, phu]) => { const n = k ? co.filter(x => nhomTK(x) === k).length : co.length; return { khoa: k, ten, icon: i, mau: n ? mau : 'xam', so: n, phu }; }) }));
         return co.filter(x => !xem || nhomTK(x) === xem);
       };
-      const doi = App.chiaTrang($('[data-ds]', than), loc(), ds => ds.length ? html`<table><thead><tr><th>Người</th><th>Vai hệ thống</th><th>Dự án và vai trò</th><th>Vào gần nhất</th><th></th></tr></thead><tbody>${ds.map(t => html`<tr data-id="${t.id}" class="${t.hoat_dong ? '' : 'ns-tat'}">
+      const doi = App.chiaTrang($('[data-ds]', than), loc(), ds => ds.length ? html`<table><thead><tr><th>Người</th><th>Vai hệ thống</th><th>Dự án và vai trò</th><th>Vào gần nhất</th><th></th></tr></thead><tbody>${ds.map(t => html`<tr data-id="${t.id}" ${t.hoat_dong ? '' : html`class="ns-tat" tabindex="0" data-enter`}>
         <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small>${t.kieu_cu && t.hoat_dong && t.sua ? html`<small class="mo">Nên đổi sang email hoặc số điện thoại</small>` : ''}</div></div></td><td class="${!t.hoat_dong || !MAU_VAI[t.vai_he_thong] ? 'bo-dd' : 'goc-the'}">${MAU_VAI[t.vai_he_thong] ? html`<span class="tt ${MAU_VAI[t.vai_he_thong]}">${vaiHT(t.vai_he_thong)}</span>` : html`<span class="mo">${vaiHT(t.vai_he_thong)}</span>`}</td>
         <td class="ca-dong"><div class="ns-chip">${t.du_an.length ? t.du_an.map(v => html`<span class="${v.khoa ? 'ns-loi' : ''}" title="${v.khoa ? 'Hồ sơ đang khóa trong dự án' : ''}">${da(v.ma).logo ? html`<img class="logo-da" src="${da(v.ma).logo}" alt="">` : ''}<b>${da(v.ma).ten}</b> ${tenVai(v)}${v.khoa ? ', đang khóa' : ''}</span>`) : html`<i class="mo">Chưa vào dự án nào</i>`}</div></td>
         <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="${t.hoat_dong ? 'bo-dd' : 'goc-the'} phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));

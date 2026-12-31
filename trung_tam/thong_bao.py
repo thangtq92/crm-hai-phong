@@ -5,6 +5,7 @@ Thêm loại mới: thêm một dòng vào LOAI, thêm luật "ai nhận đượ
 import datetime as dt
 import logging
 import os
+import re
 import sqlite3
 import threading
 
@@ -20,6 +21,7 @@ LOAI = {
     'khach_web': ('Khách và đơn', 'Khách mới từ landing', 'Khách vừa để lại thông tin ở trang giới thiệu, hoặc bạn được giao một khách', 'khach', 'vang', 'gap', 'Người nhận của từng nơi nhận', 0),
     'toi_gio': ('Khách và đơn', 'Tới giờ gọi, việc quá hạn', 'Nhắc trước 10 phút theo giờ hẹn, và một tin đầu ngày', 'goi', 'vang', 'lam', 'Người giữ việc', 0),
     'don_vuong': ('Khách và đơn', 'Đơn giao lỗi, đang chuyển hoàn', 'Gọi cứu đơn càng sớm càng tốt', 'lui', 'do', 'gap', 'Sale của khách, quản lý dự án', 0),
+    'cuu_tre': ('Khách và đơn', 'Đơn giao lỗi chưa ai gọi', 'Quá 2 giờ làm việc mà chưa ai liên hệ khách. Ngoài giờ làm thì tính từ đầu ca sau', 'lui', 'do', 'gap', 'Người có quyền chia khách', 0),
     'hang_ve': ('Khách và đơn', 'Hàng khách chờ đã về', 'Gọi theo thứ tự ai chờ trước', 'kho', 'tot', 'lam', 'Người phụ trách khách', 0),
     'khong_sang': ('Khách và đơn', 'Đơn chưa sang được POS Cake', 'POS Cake hoặc hãng vận chuyển báo lỗi', 'canh', 'do', 'gap', 'Người lên đơn', 0),
     'pos_lech': ('Khách và đơn', 'Đơn lệch với POS Cake để lâu', 'Quá 2 ngày chưa xử lý xong, mỗi ngày nhiều nhất một tin', 'hai_ben', 'vang', 'lam', 'Người xem được số cả đội và sửa được', 0),
@@ -76,10 +78,14 @@ LOAI = {
     'khen': ('Chat nội bộ', 'Có người khen bạn', 'Kèm giá trị công ty và câu họ viết', 'xong', 'tot', 'biet', 'Người được khen', 0),
     'yc_moi': ('Hệ thống', 'Nhân viên gửi yêu cầu vào Sổ yêu cầu', 'Góp ý, báo lỗi, đề xuất đang chờ duyệt', 'chep', 'vang', 'lam', 'Người giao việc cho Claude', 0),
     'yc_kq': ('Hệ thống', 'Yêu cầu của bạn được duyệt, không làm, đã xong', 'Kèm lý do khi không làm', 'chep', 'xanh', 'biet', 'Người gửi yêu cầu', 0),
+    'ban_len': ('Hệ thống', 'Bản mới đổi phần bạn dùng', 'Mỗi bản nhiều nhất một tin, chỉ khi có màn bạn mở được vừa đổi', 'may', 'xanh', 'biet', 'Người mở được màn vừa đổi ở dự án đó', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
     'may_la': ('Hệ thống', 'Tài khoản đăng nhập ở máy lạ', '', 'khoa', 'do', 'gap', 'Chính người đó', 2),
     'he_thong': ('Hệ thống', 'Web dừng, sao lưu hỏng, máy chủ quá tải, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
 }
+# Loại gắn với một dự án: bật tắt, luật riêng, lọc theo từng dự án. Loại khác là của cả công ty. khach_web gồm nơi nhận không thuộc dự án nào nên ở ngoài
+THEO_DA = {k for k, v in LOAI.items() if v[0] in ('Khách và đơn', 'Quảng cáo', 'Dự án dịch vụ') and k != 'khach_web'} | {'tom_tat', 'cho_ca', 'pos_dung', 'tu_lam', 'ban_len'}
+CHI_CHU = {'khoa_fb', 'pos_dung', 'tu_lam', 'cho_ca'}  # cũng tới Chủ hệ thống: quản lý dự án không tắt hộ được
 SCHEMA = """
 -- gui: lúc gửi (luc đổi khi nhắc lại). nhan: lúc tới máy người nhận. xem: lúc hiện trong danh sách người đó mở. doc: đã đọc hoặc đã xử lý.
 -- im: để im ngoài ca của người nhận, xem gio_nghi.py
@@ -93,6 +99,8 @@ CREATE INDEX IF NOT EXISTS tb_chua ON tb_tin(tai_khoan_id) WHERE doc='';
 CREATE UNIQUE INDEX IF NOT EXISTS tb_khoa ON tb_tin(tai_khoan_id, khoa) WHERE khoa IS NOT NULL;
 CREATE INDEX IF NOT EXISTS tb_ban ON tb_tin(ban_tin_id) WHERE ban_tin_id IS NOT NULL;
 CREATE TABLE IF NOT EXISTS tb_tat(tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), loai TEXT NOT NULL, PRIMARY KEY(tai_khoan_id, loai)) WITHOUT ROWID;
+-- Tắt ở riêng một dự án; tb_tat là tắt ở mọi nơi
+CREATE TABLE IF NOT EXISTS tb_tat_da(tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), ma TEXT NOT NULL, loai TEXT NOT NULL, PRIMARY KEY(tai_khoan_id, ma, loai)) WITHOUT ROWID;
 -- gui_luc rỗng: đang hẹn giờ. pham_vi, chon: để tính lại người nhận đúng lúc gửi
 CREATE TABLE IF NOT EXISTS tb_ban_tin(
   id INTEGER PRIMARY KEY, nguoi_gui INTEGER NOT NULL, pham_vi TEXT NOT NULL, chon TEXT NOT NULL, cho TEXT NOT NULL, tieu TEXT NOT NULL, nd TEXT NOT NULL, link TEXT NOT NULL,
@@ -112,9 +120,12 @@ def khoi_tao():
     from . import tin_du_an
     d = nen.db()
     d.executescript(SCHEMA)
-    for bang, cot, kieu in [('tb_tin', c, "TEXT NOT NULL DEFAULT ''") for c in ('nhan', 'xem', 'gui')] + [('tb_ban_tin', 'kieu', "TEXT NOT NULL DEFAULT 'tin'")] + [('tb_ban_tin', c, "TEXT NOT NULL DEFAULT ''") for c in ('muc', 'lap', 'viec')]:
+    for bang, cot, kieu in [('tb_tin', c, "TEXT NOT NULL DEFAULT ''") for c in ('nhan', 'xem', 'gui', 'ma')] + [('tb_ban_tin', 'kieu', "TEXT NOT NULL DEFAULT 'tin'")] + [('tb_ban_tin', c, "TEXT NOT NULL DEFAULT ''") for c in ('muc', 'lap', 'viec')]:
         if cot not in {r['name'] for r in d.execute(f'PRAGMA table_info({bang})')}:  # dữ liệu tạo từ bản trước
             d.execute(f'ALTER TABLE {bang} ADD COLUMN {cot} {kieu}')
+            if cot == 'ma':  # tin cũ: suy ra dự án từ đường mở
+                for r in d.execute('SELECT ma FROM du_an').fetchall():
+                    d.execute(f"UPDATE tb_tin SET ma=? WHERE duong GLOB ? AND loai IN({','.join('?' * len(THEO_DA))})", (r[0], f'/{r[0]}/*', *sorted(THEO_DA)))
     gio_nghi.khoi_tao(d)
     d.execute("UPDATE tb_tin SET gui=luc WHERE gui=''")
     d.execute("CREATE INDEX IF NOT EXISTS tb_viec ON tb_tin(gui) WHERE khoa GLOB 'viec-moi:*' OR ban_tin_id IS NOT NULL")
@@ -122,14 +133,24 @@ def khoi_tao():
 
 
 # ---------- Luật ----------
-def luat():
-    """{loại: {muc, bat, bat_buoc}} sau khi ghép phần Chủ hệ thống đã đổi."""
+def luat(ma=''):
+    """{loại: {muc, bat, bat_buoc}} sau khi ghép phần Chủ hệ thống đã đổi. ma: ghép thêm luật riêng của dự án đó; công ty đã tắt hoặc bắt buộc thì dự án không đổi ngược được."""
     doi = cai_dat_ht.lay()['luat']
     kq = {}
     for k, v in LOAI.items():
         r = {'muc': v[5], 'bat': True, 'bat_buoc': v[7] > 0} | doi.get(k, {})
         kq[k] = r | ({'bat': True, 'bat_buoc': True} if v[7] == 2 else {})
+    for k, o in (cai_dat_ht.lay()['luat_da'].get(ma, {}) if ma else {}).items():
+        if k in THEO_DA:
+            r = kq[k]
+            r['muc'], r['bat'] = o.get('muc', r['muc']), r['bat'] and (r['bat_buoc'] or o.get('bat', True))
     return kq
+
+
+def ma_cua(loai, duong):
+    """Tin này của dự án nào, theo đường mở '/<mã>/...'. '' là tin chung của công ty."""
+    m = loai in THEO_DA and re.match(r'/([a-z][a-z0-9-]{1,30})/', duong)
+    return m[1] if m and nen.db().execute('SELECT 1 FROM du_an WHERE ma=?', (m[1],)).fetchone() else ''
 
 
 def nhan_duoc(u):
@@ -166,7 +187,7 @@ def nhan_duoc(u):
         kq.append('luong_cho')
     if N.la_hr(u):
         kq.append('hop_dong')
-    return kq + ['nhac_ten', 'viec_chat'] + (['khen'] if loi_khen.bat() else []) + ([] if goi_thue.LA_KHACH else ['yc_kq'] + ['yc_moi'] * so_yeu_cau.duoc_xem(u)) + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
+    return kq + ['nhac_ten', 'viec_chat'] + (['khen'] if loi_khen.bat() else []) + ([] if goi_thue.LA_KHACH else ['yc_kq', 'ban_len'] + ['yc_moi'] * so_yeu_cau.duoc_xem(u)) + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
 
 
 # ---------- Phát tin ----------
@@ -181,7 +202,8 @@ def bao(loai, ai, tieu, nd='', duong='', nut='', noi='', gop='', nhieu='', khoa=
 
 
 def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin, cong, giu_nd, muc):
-    r, ai = luat()[loai], sorted({int(i) for i in ai if i})
+    ma = ma_cua(loai, duong)
+    r, ai = luat(ma)[loai], sorted({int(i) for i in ai if i})
     if not r['bat'] or not ai:
         return 0
     so, toi, muc = 0, [], muc or r['muc']
@@ -189,7 +211,7 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
     with ghi() as d:
         o = ','.join('?' * len(ai))
         con = [i[0] for i in d.execute(f'SELECT id FROM tai_khoan WHERE hoat_dong=1 AND id IN({o})', ai)]
-        tat = set() if r['bat_buoc'] else {i[0] for i in d.execute(f'SELECT tai_khoan_id FROM tb_tat WHERE loai=? AND tai_khoan_id IN({o})', (loai, *ai))}
+        tat = set() if r['bat_buoc'] else {i[0] for i in d.execute(f'SELECT tai_khoan_id FROM tb_tat WHERE loai=? AND tai_khoan_id IN({o}) UNION SELECT tai_khoan_id FROM tb_tat_da WHERE loai=? AND ma=? AND tai_khoan_id IN({o})', (loai, *ai, loai, ma, *ai))}
         tu = (dt.datetime.now() - dt.timedelta(minutes=cai_dat_ht.lay()['gop'])).isoformat(timespec='seconds')
         for i in con:
             if i in tat:
@@ -200,8 +222,8 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
                 so += 1
                 toi += [i] * (i not in nghi)
                 continue
-            vao = d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so,gui,im) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                            (i, loai, muc, tieu[:200], nd[:20500], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong, bay_gio(), 'cho' if i in nghi else '')).rowcount
+            vao = d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so,gui,im,ma) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            (i, loai, muc, tieu[:200], nd[:20500], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong, bay_gio(), 'cho' if i in nghi else '', ma)).rowcount
             so += vao
             toi += [i] * (vao if i not in nghi else 0)
     if muc != 'biet':
@@ -227,14 +249,19 @@ def vai(*v):
 COT = 'id,loai,muc,tieu,nd,duong,nut,noi,luc,doc,xac_nhan'
 
 
+def con_vao(u):
+    """Điều kiện SQL trên tb_tin: tin của dự án mà người này đã rút khỏi thì không hiện, không đếm nữa. Thêm lại vào dự án thì thấy lại."""
+    return '' if u['vai_he_thong'] == 'chu' else " AND (ma='' OR ma IN(SELECT d.ma FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE v.tai_khoan_id=tb_tin.tai_khoan_id AND v.mo>0))"
+
+
 @route('GET', '/tt/api/tb/dem')
 def dem(x):
     """Chuông hỏi mỗi 12 giây nên giữ thật nhẹ: chỉ đọc chỉ mục tin chưa đọc, chỉ ghi khi có tin vừa tới máy. moi: tin mới nhất chưa đọc, để trình duyệt biết có tin vừa tới mà kêu; tin để im ngoài ca vẫn được đếm nhưng không nằm ở đây."""
     from . import ns_diem_danh  # hai tệp gọi lẫn nhau
-    r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0),COALESCE(SUM(nhan=''),0),COALESCE(SUM(muc<>'biet'),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)).fetchone()
+    r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0),COALESCE(SUM(nhan=''),0),COALESCE(SUM(muc<>'biet'),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''" + con_vao(x.user), (x.user['id'],)).fetchone()
     if r[2]:
         x.db.execute("UPDATE tb_tin SET nhan=? WHERE tai_khoan_id=? AND doc='' AND nhan=''", (bay_gio(), x.user['id']))
-    moi = one(x.db.execute(f"SELECT {COT} FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND im='' ORDER BY luc DESC,id DESC LIMIT 1", (x.user['id'],))) if r[0] else None
+    moi = one(x.db.execute(f"SELECT {COT} FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND im=''{con_vao(x.user)} ORDER BY luc DESC,id DESC LIMIT 1", (x.user['id'],))) if r[0] else None
     # dd: lượt điểm danh đang chờ người này bấm; dd_hoi: đang trong ca nên thẻ trình duyệt bị ẩn cũng phải hỏi
     return {'chua': r[0], 'gap': r[1], 'lam': r[3], 'moi': moi, 'dd': ns_diem_danh.dang_goi(x.user['id']), 'dd_hoi': ns_diem_danh.can_hoi(x.user['id'])}
 
@@ -250,17 +277,23 @@ LOC = {'chua': " AND doc=''", 'lam': " AND doc='' AND muc<>'biet'"}  # lam: vi�
 @route('GET', '/tt/api/tb')
 def ds_tin(x):
     """Chưa đọc lên trước, trong đó việc gấp lên đầu; còn lại theo giờ. Mỗi tin kèm phần xử lý được ngay (xem tra_loi_tin.kem). Hiện ra ở đây tính là đã xem."""
-    from . import tra_loi_tin
-    dk, (moi, t) = 'tai_khoan_id=?' + LOC.get(x.q.get('loc'), ''), trang(x.q)
-    tong = x.db.execute(f'SELECT COUNT(*) FROM tb_tin WHERE {dk}', (x.user['id'],)).fetchone()[0]
+    from . import ban_len, tra_loi_tin
+    dk, (moi, t) = 'tai_khoan_id=?' + LOC.get(x.q.get('loc'), '') + con_vao(x.user), trang(x.q)
+    ts = [x.user['id']]
+    co = rows(x.db.execute(f"SELECT DISTINCT i.ma,d.ten FROM (SELECT ma FROM tb_tin WHERE tai_khoan_id=? AND ma<>''{con_vao(x.user)}) i JOIN du_an d ON d.ma=i.ma ORDER BY d.thu_tu,d.id", ts))
+    if x.q.get('da'):  # chung: tin của công ty, không gắn dự án nào
+        dk, ts = dk + ' AND ma=?', ts + ['' if x.q['da'] == 'chung' else str(x.q['da'])]
+    tong = x.db.execute(f'SELECT COUNT(*) FROM tb_tin WHERE {dk}', ts).fetchone()[0]
     ds = rows(x.db.execute(f"""SELECT {COT},khoa,ban_tin_id IS NOT NULL AND loai='cong_ty' hoi_lai,xem FROM tb_tin WHERE {dk} ORDER BY doc<>'',CASE WHEN doc<>'' THEN 0 WHEN muc='gap' THEN 0 WHEN muc='lam' THEN 1 ELSE 2 END,luc DESC,id DESC LIMIT ? OFFSET ?""",
-                           (x.user['id'], moi, (t - 1) * moi)))
+                           (*ts, moi, (t - 1) * moi)))
     if chua := [i['id'] for i in ds if not i.pop('xem') and not i['doc']]:
         x.db.execute(f"UPDATE tb_tin SET xem=? WHERE id IN({','.join('?' * len(chua))})", (bay_gio(), *chua))
+    for i in ds:
+        i['con_loi'] = ban_len.con_loi(i['khoa'])
     tra_loi_tin.kem(ds, x.user)
     for i in ds:
         i['icon'], i['mau'] = (LOAI.get(i['loai']) or LOAI['cong_ty'])[3:5]
-    return {'ds': ds, 'tong': tong, **dem(x)}
+    return {'ds': ds, 'tong': tong, 'du_an': co, **dem(x)}
 
 
 @route('POST', '/tt/api/tb/doc')
@@ -276,8 +309,17 @@ def doc(x):
 
 @route('GET', '/tt/api/tb/cach')
 def cach(x):
-    l, tat = luat(), {r[0] for r in x.db.execute('SELECT loai FROM tb_tat WHERE tai_khoan_id=?', (x.user['id'],))}
-    return {'ds': [_mo_ta(k) | {'muc': l[k]['muc'], 'bat_buoc': l[k]['bat_buoc'], 'bat': l[k]['bat_buoc'] or k not in tat} for k in nhan_duoc(x.user) if l[k]['bat']]}
+    """ds: tin chung. du_an: từng dự án người này nhận tin, kèm loại nào tới được mình ở đó; ql: được đặt luật của dự án."""
+    from . import tin_du_an
+    l, uid = luat(), x.user['id']
+    tat = {r[0] for r in x.db.execute('SELECT loai FROM tb_tat WHERE tai_khoan_id=?', (uid,))}
+    tat_da = {tuple(r) for r in x.db.execute('SELECT ma,loai FROM tb_tat_da WHERE tai_khoan_id=?', (uid,))}
+    cac, da = tin_du_an.tung_du_an(x.user), []
+    for d in cac:
+        r = luat(d['ma'])
+        da.append({'ma': d['ma'], 'ten': d['ten'], 'ql': d['ql'], 'ds': [_mo_ta(k) | {'muc': r[k]['muc'], 'bat_buoc': r[k]['bat_buoc'], 'bat': r[k]['bat_buoc'] or k not in tat and (d['ma'], k) not in tat_da} for k in d['loai'] if r[k]['bat']]})
+    o_da = {k for d in cac for k in d['loai']}
+    return {'ds': [_mo_ta(k) | {'muc': l[k]['muc'], 'bat_buoc': l[k]['bat_buoc'], 'bat': l[k]['bat_buoc'] or k not in tat} for k in nhan_duoc(x.user) if l[k]['bat'] and k not in o_da], 'du_an': da}
 
 
 def _mo_ta(k):
@@ -287,12 +329,63 @@ def _mo_ta(k):
 
 @route('POST', '/tt/api/tb/cach')
 def dat_cach(x):
-    k, bat = x.body.get('loai'), x.body.get('bat')
-    if not isinstance(k, str) or k not in LOAI or not isinstance(bat, bool):
+    """{loai, bat, ma?}: có ma thì chỉ đổi ở dự án đó."""
+    from . import tin_du_an
+    k, bat, ma, uid = x.body.get('loai'), x.body.get('bat'), x.body.get('ma') or '', x.user['id']
+    if not isinstance(k, str) or k not in LOAI or not isinstance(bat, bool) or not isinstance(ma, str):
         raise Loi('Loại thông báo chưa đúng')
-    if luat()[k]['bat_buoc'] and not bat:
+    cac = [d['ma'] for d in tin_du_an.tung_du_an(x.user) if k in d['loai']] if ma else []
+    if ma and ma not in cac:
+        raise Loi('Bạn không nhận loại này ở dự án đó', 403)
+    if luat(ma)[k]['bat_buoc'] and not bat:
         raise Loi('Loại này bắt buộc nhận, không tắt được')
-    x.db.execute('DELETE FROM tb_tat WHERE tai_khoan_id=? AND loai=?' if bat else 'INSERT OR IGNORE INTO tb_tat VALUES(?,?)', (x.user['id'], k))
+    if not ma:
+        x.db.execute('DELETE FROM tb_tat WHERE tai_khoan_id=? AND loai=?' if bat else 'INSERT OR IGNORE INTO tb_tat VALUES(?,?)', (uid, k))
+        return
+    with ghi() as d:
+        if not bat:
+            d.execute('INSERT OR IGNORE INTO tb_tat_da VALUES(?,?,?)', (uid, ma, k))
+            return
+        if d.execute('DELETE FROM tb_tat WHERE tai_khoan_id=? AND loai=?', (uid, k)).rowcount:  # trước đây tắt ở mọi nơi: chỉ bật lại đúng dự án này
+            d.executemany('INSERT OR IGNORE INTO tb_tat_da VALUES(?,?,?)', [(uid, m, k) for m in cac])
+        d.execute('DELETE FROM tb_tat_da WHERE tai_khoan_id=? AND ma=? AND loai=?', (uid, ma, k))
+
+
+# ---------- Luật riêng của một dự án ----------
+def _cua_ql(x, ma):
+    """Dự án mà người này được đặt luật: Chủ hệ thống, hoặc quản lý của chính dự án đó."""
+    from . import tin_du_an
+    d = next((d for d in tin_du_an.tung_du_an(x.user, True) if d['ma'] == ma and d['ql']), None)
+    if not d:
+        raise Loi('Chỉ quản lý của dự án này đổi được luật thông báo', 403)
+    return d
+
+
+@route('GET', '/tt/api/tb/luat-da')
+def xem_luat_da(x):
+    d = _cua_ql(x, x.q.get('ma'))
+    chung, r, rieng = luat(), luat(d['ma']), cai_dat_ht.lay()['luat_da'].get(d['ma'], {})
+    return {'ten': d['ten'], 'ds': [_mo_ta(k) | r[k] | {'chung': chung[k]['muc'], 'rieng': k in rieng, 'khoa': chung[k]['bat_buoc'] or not chung[k]['bat'] or k in CHI_CHU and not x.la('chu')} for k in d['loai']]}
+
+
+@route('POST', '/tt/api/tb/luat-da')
+def dat_luat_da(x):
+    """{ma, loai, muc | bat} hoặc {ma, loai, bo: true}: về luật chung của công ty."""
+    b = x.body
+    d, k = _cua_ql(x, b.get('ma')), b.get('loai')
+    if not isinstance(k, str) or k not in d['loai']:
+        raise Loi('Dự án này không có loại thông báo đó')
+    o = {i: b[i] for i in ('muc', 'bat') if i in b}
+    if b.get('bo') is not True and (not o or o.get('muc', 'gap') not in MUC or not isinstance(o.get('bat', True), bool)):
+        raise Loi('Luật thông báo chưa đúng')
+    if k in CHI_CHU and not x.la('chu'):
+        raise Loi('Loại này còn báo cho Chủ hệ thống, chỉ Chủ hệ thống đổi được', 403)
+    if 'bat' in o and (luat()[k]['bat_buoc'] or not luat()[k]['bat']):
+        raise Loi('Công ty đã đặt chung cho loại này, dự án không đổi được')
+    het = cai_dat_ht.lay()['luat_da']
+    cua = {i: v for i, v in het.get(d['ma'], {}).items() if i != k} | ({} if b.get('bo') is True else {k: {**het.get(d['ma'], {}).get(k, {}), **o}})
+    cai_dat_ht.dat('luat_da', {i: v for i, v in {**het, d['ma']: cua}.items() if v})
+    nhat_ky(x.user['id'], cai_dat_ht.VIEC, f"Thông báo “{LOAI[k][1]}” ở dự án {d['ten']}: " + (_chu_luat(o) or 'về luật chung'), d['ma'])
 
 
 # ---------- Luật chung cho cả công ty (Cài đặt hệ thống) ----------
@@ -393,7 +486,7 @@ def _don():
 
 
 def _vong():
-    from . import bao_cao_sang, cho_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nv
+    from . import bao_cao_sang, cho_khach, chuyen_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nv
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
@@ -402,6 +495,7 @@ def _vong():
         if lan % 10 == 4:
             _thu(_soi_he_thong)
             _thu(yc_nv.bao_xong)
+            _thu(chuyen_khach.tu_chuyen)  # dự án vừa bật lại thì khách landing đang chờ được chuyển tiếp
             threading.Thread(target=mt_so.nen_chay, daemon=True, name='muc-tieu').start()  # hỏi dự án có thể lâu, không giữ vòng chuông
         if ngay != nen.hom_nay() and (dt.datetime.now().hour >= 8 or NHIP < 10):
             ngay = nen.hom_nay()

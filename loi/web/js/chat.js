@@ -258,7 +258,7 @@
         ve($('[data-nhac]', el), html`${t.loi.map(l => html`<p class="nhac do" role="alert">${icon('canh')}<span>${l}</span></p>`)}${t.ai_dung && nho.lay('ai-dung') !== t.ai_dung_luc ? html`<p class="nhac vang">${icon('canh')}<span>AI đọc tin đã dừng. ${t.ai_dung}</span><button type="button" class="nut" data-an-ai>Ẩn</button></p>` : ''}${t.co_page && !t.bat ? html`<p class="nhac vang">${icon('canh')}<span>Đang tắt lấy tin từ Pancake, danh sách không cập nhật.</span></p>` : ''}${t.con > 20 ? html`<p class="nhac">${icon('dong_ho')}<span>Đang tải tin nhắn, còn ${fmt.so(t.con)} hội thoại.</span></p>` : ''}`);
         const cuon = $('.tnk-cuon', oDs)?.scrollTop || 0, tieu = oDs.contains(document.activeElement) && document.activeElement.dataset.hoi;
         ve(oDs, html`${d.tong > S.moi_trang ? phanTrang({ tong: d.tong, trang: d.trang, moi: S.moi_trang }) : ''}<div class="tnk-cuon">${d.ds.length ? d.ds.map(h => dongDS(h, S.id, d.page))
-          : !t.co_page ? trong('Chưa nối Pancake', App.co('cd_du_lieu') ? 'Dán khóa để tin nhắn khách chạy về đây.' : 'Nhờ quản lý nối Pancake ở nút Cài đặt của màn này.', App.co('cd_du_lieu') ? html`<button type="button" class="nut chinh" data-cai>Nối Pancake</button>` : '')
+          : !t.co_page ? trong('Chưa nối Pancake', App.co('cd_du_lieu') && App.laChu() ? 'Dán khóa để tin nhắn khách chạy về đây.' : 'Nhờ Chủ hệ thống nối Pancake ở nút Cài đặt của màn này.', App.co('cd_du_lieu') && App.laChu() ? html`<button type="button" class="nut chinh" data-cai>Nối Pancake</button>` : '')
             : S.q || nl.length ? trong('Không có hội thoại nào khớp', nl.length ? 'Bỏ bớt lọc rồi thử lại.' : 'Thử tên hoặc số khác.') : trong('Chưa có hội thoại nào', '')}</div>`);
         const c = $('.tnk-cuon', oDs); c.scrollTop = cuon; if (tieu) $$('[data-hoi]', c).find(b => b.dataset.hoi === tieu)?.focus({ preventScroll: true }); napAnh(c); veBaoMay(el);
       };
@@ -376,25 +376,25 @@
   const moCai = async xong => {
     let c, tk = null; /* tk: {khoa, ds, chon} trong lúc chọn Page, chỉ nằm ở trang này */
     try { c = await api.get(G + '/cai'); } catch (e) { return App.toast(e.message, 'loi'); }
-    const nv = App.meta.users.filter(u => u.active);
-    const veCai = () => html`<section class="tnk-cai"><div class="khoi-dau"><h3>1. Nối Page Pancake</h3>${c.page.length ? html`<label class="cong-tac"><input type="checkbox" data-bat ${c.bat ? 'checked' : ''}>Lấy tin nhắn về CRM</label>` : ''}</div>
-        ${c.page.map(p => html`<div class="tnk-pg"><div><b>${p.ten}</b><small class="${p.loi ? 'tnk-loi' : 'mo'}">${p.loi || (p.luc ? `Cập nhật ${luc(p.luc)}, ${fmt.so(p.so)} hội thoại` : 'Chưa lấy lần nào')}</small></div><label class="cong-tac"><input type="checkbox" data-pg="${p.id}" ${p.bat ? 'checked' : ''} aria-label="Lấy tin Page ${p.ten}"></label><button type="button" class="nut-icon" data-go="${p.id}" aria-label="Gỡ Page ${p.ten}">${icon('xoa')}</button></div>`)}
-        ${c.page.length ? html`<label class="cong-tac tnk-cho-gui"><input type="checkbox" data-cho-gui ${c.gui ? 'checked' : ''}>Cho nhân viên trả lời, gắn thẻ, ghi chú từ CRM</label>` : ''}
+    const nv = App.meta.users.filter(u => u.active), tien = () => App.co('cd_tien');
+    const veCai = () => html`<section class="tnk-cai"><div class="khoi-dau"><h3>1. Nối Page Pancake</h3>${c.page.length ? html`<label class="cong-tac"><input type="checkbox" data-bat ${c.bat ? 'checked' : ''} ${tien() ? '' : 'disabled'}>Lấy tin nhắn về CRM</label>` : ''}</div>
+        ${c.page.map(p => html`<div class="tnk-pg"><div><b>${p.ten}</b><small class="${p.loi ? 'tnk-loi' : 'mo'}">${p.loi || (p.luc ? `Cập nhật ${luc(p.luc)}, ${fmt.so(p.so)} hội thoại` : 'Chưa lấy lần nào')}</small></div><label class="cong-tac"><input type="checkbox" data-pg="${p.id}" ${p.bat ? 'checked' : ''} ${tien() ? '' : 'disabled'} aria-label="Lấy tin Page ${p.ten}"></label>${App.laChu() ? html`<button type="button" class="nut-icon" data-go="${p.id}" aria-label="Gỡ Page ${p.ten}">${icon('xoa')}</button>` : ''}</div>`)}
+        ${c.page.length ? html`<label class="cong-tac tnk-cho-gui"><input type="checkbox" data-cho-gui ${c.gui ? 'checked' : ''} ${tien() ? '' : 'disabled'}>Cho nhân viên trả lời, gắn thẻ, ghi chú từ CRM</label>` : ''}${tien() || !c.page.length ? '' : html`<p class="mo">${App.chiTien}</p>`}
         ${tk ? html`<div class="tnk-chon"><div class="khoi-dau"><b>Chọn Page cần nối</b><small>Đã chọn ${tk.chon.size}/${tk.ds.length}</small></div>
           ${tk.ds.length > 8 ? html`<input data-tk-tim value="${tk.tim}" placeholder="Tìm tên Page" aria-label="Tìm tên Page" autocomplete="off">` : ''}
           <div class="tnk-chon-ds">${tk.ds.map(p => html`<label data-ten="${boDau(p.ten)}"><input type="checkbox" data-tk-chon="${p.id}" ${tk.chon.has(p.id) ? 'checked' : ''}><span class="cat">${p.ten}</span><small>${p.da ? 'Đã nối' : p.co ? 'Sẵn khóa' : 'CRM tạo khóa'}${p.so ? `, ${fmt.so(p.so)} đơn 30 ngày` : ''}</small></label>`)}</div>
           ${tk.ds.some(p => tk.chon.has(p.id) && !p.co) ? html`<p class="tnk-nhanh">Page ghi "CRM tạo khóa" sẽ được tạo khóa mới. Nếu Page đó đang nối với phần mềm khác bằng khóa cũ thì bên kia phải dán lại khóa.</p>` : ''}
           <div class="tnk-chon-nut"><button type="button" class="nut" data-tk-huy>Quay lại</button><button type="button" class="nut chinh" data-tk-noi ${tk.chon.size ? '' : 'disabled'}>${tk.chon.size ? `Nối ${tk.chon.size} Page` : 'Chọn Page để nối'}</button></div></div>` : ''}
-        <details class="tnk-them" ${tk ? 'hidden' : ''} ${c.page.length ? '' : 'open'}><summary>${c.page.length ? 'Thêm Page, đổi khóa' : 'Dán khóa để nối'}</summary>
+        ${App.laChu() ? html`<details class="tnk-them" ${tk ? 'hidden' : ''} ${c.page.length ? '' : 'open'}><summary>${c.page.length ? 'Thêm Page, đổi khóa' : 'Dán khóa để nối'}</summary>
           <p class="tnk-nhanh"><b>Cách nhanh, nối mọi Page một lần.</b> Trong Pancake: bấm tên tài khoản, Personal Settings, API Access Token. Khóa này chỉ dùng một lần để lấy khóa từng Page, CRM không lưu.</p>
           <div class="tnk-hang"><input type="text" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" data-k-tk placeholder="Khóa tài khoản" aria-label="Khóa tài khoản Pancake"><button type="button" class="nut chinh" data-lay-page>Lấy các Page</button></div>
           <p class="tnk-nhanh"><b>Hoặc nối từng Page.</b> Trong Pancake: chọn Page, Settings, Tools, Public API access token.</p>
-          <div class="tnk-hang ba"><input data-k-id list="tnk-goi-y" placeholder="Mã Page" aria-label="Mã Page" autocomplete="off"><datalist id="tnk-goi-y">${c.goi_y.map(g => html`<option value="${g.id}">${g.ten || 'Page'}, ${g.so} đơn 30 ngày qua</option>`)}</datalist><input data-k-ten placeholder="Tên Page" aria-label="Tên Page" maxlength="120" autocomplete="off"><input type="text" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" data-k-pg placeholder="Khóa Page" aria-label="Khóa Page"><button type="button" class="nut" data-luu-page>Nối</button></div></details></section>
-      <section class="tnk-cai"><div class="khoi-dau"><h3>2. AI đọc tin, soạn đơn</h3><label class="cong-tac"><input type="checkbox" data-ai-bat ${c.ai.bat ? 'checked' : ''}>${c.ai.bat ? 'Đang bật' : 'Đang tắt'}</label></div>
+          <div class="tnk-hang ba"><input data-k-id list="tnk-goi-y" placeholder="Mã Page" aria-label="Mã Page" autocomplete="off"><datalist id="tnk-goi-y">${c.goi_y.map(g => html`<option value="${g.id}">${g.ten || 'Page'}, ${g.so} đơn 30 ngày qua</option>`)}</datalist><input data-k-ten placeholder="Tên Page" aria-label="Tên Page" maxlength="120" autocomplete="off"><input type="text" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" data-k-pg placeholder="Khóa Page" aria-label="Khóa Page"><button type="button" class="nut" data-luu-page>Nối</button></div></details>` : html`<p class="mo">Thêm, gỡ Page: chỉ Chủ hệ thống làm được, ngay ở hộp này.</p>`}</section>
+      <section class="tnk-cai"><div class="khoi-dau"><h3>2. AI đọc tin, soạn đơn</h3><label class="cong-tac"><input type="checkbox" data-ai-bat ${c.ai.bat ? 'checked' : ''} ${tien() || c.ai.bat ? '' : 'disabled'}>${c.ai.bat ? 'Đang bật' : 'Đang tắt'}</label></div>
         ${c.ai.dung ? html`<p class="nhac vang">${icon('canh')}<span>${c.ai.dung}</span></p>` : ''}
         <p class="mo">Bật lên là nội dung chat được gửi sang Claude (Anthropic) để đọc. CRM bỏ tên khách, che số điện thoại, email và dòng địa chỉ trước khi gửi, nhưng cách viết lạ có thể lọt. Opus lưu nội dung 30 ngày theo quy định của Anthropic. Chưa bật vẫn có lọc khách tiềm năng và lời báo.</p>
-        <div class="luoi">${o('Khóa Claude', html`<input type="text" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" data-ai-khoa placeholder="${c.ai.khoa ? `Đã có, đuôi ${c.ai.khoa}` : 'Dán khóa bắt đầu bằng sk-ant-'}">`, { ca: true })}
-          ${o('Loại AI', html`<select data-ai-model>${c.ai.models.map(([k, t]) => html`<option value="${k}" ${k === c.ai.model ? 'selected' : ''}>${t}</option>`)}</select>`)}${o('Trần mỗi ngày (USD)', html`<input type="number" data-ai-usd min="0.1" max="200" step="0.5" value="${c.ai.tran_usd}">`)}</div>
+        <div class="luoi">${!App.laChu() ? o('Khóa Claude', html`<span class="mo">${c.ai.khoa ? `Đã có, đuôi ${c.ai.khoa}. ` : 'Chưa có. '}${App.chiChu}</span>`, { ca: true }) : o('Khóa Claude', html`<input type="text" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" data-ai-khoa placeholder="${c.ai.khoa ? `Đã có, đuôi ${c.ai.khoa}` : 'Dán khóa bắt đầu bằng sk-ant-'}">`, { ca: true })}
+          ${o('Loại AI', html`<select data-ai-model ${tien() ? '' : 'disabled'}>${c.ai.models.map(([k, t]) => html`<option value="${k}" ${k === c.ai.model ? 'selected' : ''}>${t}</option>`)}</select>`)}${o('Trần mỗi ngày (USD)', html`<input type="number" data-ai-usd min="0.1" max="200" step="0.5" value="${c.ai.tran_usd}" ${tien() ? '' : 'disabled'}>`, tien() ? {} : { goi: App.chiTien })}</div>
         <details class="tnk-them tnk-cach"><summary>Cách tư vấn AI làm theo${c.ai.cach_rieng ? ' (đã sửa)' : ''}</summary>
           <p class="tnk-nhanh">AI dùng phần này khi soạn câu trả lời cho nhân viên. Đừng ghi giá hay mức giảm theo đợt, AI lấy giá từ danh mục. Xóa trắng rồi lưu để về bản mẫu.</p>
           <textarea data-ai-cach maxlength="6000" aria-label="Cách tư vấn AI làm theo">${c.ai.cach}</textarea></details>
@@ -409,7 +409,7 @@
     on(than, 'change', '[data-bat]', i => gui(i, 'bat', { bat: i.checked }, i.checked ? 'Đang lấy tin nhắn, vài phút là đủ' : 'Đã tắt lấy tin nhắn'));
     on(than, 'change', '[data-cho-gui]', i => gui(i, 'gui', { bat: i.checked }, i.checked ? 'Đã cho trả lời từ CRM' : 'Đã tắt trả lời từ CRM'));
     on(than, 'change', '[data-pg]', i => gui(i, 'page_doi', { id: i.dataset.pg, bat: i.checked }, 'Đã lưu'));
-    on(than, 'click', '[data-go]', async b => { if (await App.hoi('Gỡ Page này?', { nut: 'Gỡ', nguy: true, giaiThich: 'CRM bỏ khóa và ngừng lấy tin mới. Tin đã lấy vẫn còn tới khi hết hạn giữ.' })) gui(b, 'page_doi', { id: b.dataset.go, bo: true }, 'Đã gỡ'); });
+    on(than, 'click', '[data-go]', async b => { if (await App.hoiMk('Gỡ Page này?', { nut: 'Gỡ', nguy: true, giaiThich: 'CRM bỏ khóa và ngừng lấy tin mới. Tin đã lấy vẫn còn tới khi hết hạn giữ.' }, mat_khau => api.post(G + '/cai/page_doi', { id: b.dataset.go, bo: true, mat_khau }, LAU(40000)))) { App.toast('Đã gỡ'); await lai(); } });
     on(than, 'click', '[data-lay-page]', b => App.lam(b, async () => {
       const khoa = v('[data-k-tk]'), r = await api.post(G + '/cai/tai_khoan', { khoa }, LAU(40000));
       tk = { khoa, ds: r.page, tim: '', chon: new Set(r.page.filter(p => p.so && !p.da).map(p => p.id)) }; ve(than, veCai());
@@ -421,17 +421,22 @@
       ve(than, veCai()); locPage(); $('.tnk-chon-ds', than).scrollTop = cu; $(`[data-tk-chon="${CSS.escape(id)}"]`, than)?.focus({ preventScroll: true });
     });
     on(than, 'click', '[data-tk-huy]', () => { tk = null; ve(than, veCai()); });
-    on(than, 'click', '[data-tk-noi]', b => App.lam(b, async () => {
-      const r = await api.post(G + '/cai/tai_khoan', { khoa: tk.khoa, chon: [...tk.chon] }, LAU(90000));
+    on(than, 'click', '[data-tk-noi]', async () => {
+      let r; if (!await App.hoiMk(`Nối ${tk.chon.size} Page`, { nut: 'Nối' }, async mat_khau => { r = await api.post(G + '/cai/tai_khoan', { khoa: tk.khoa, chon: [...tk.chon], mat_khau }, LAU(90000)); })) return;
       if (r.co.length) tk = null; await lai();
       const hong = r.hong.length ? `${r.hong.length} Page chưa nối được. ${r.hong[0].ten}: ${r.hong[0].vi}` : '';
       App.toast(r.co.length ? `Đã nối ${r.co.length} Page. ${hong || (c.bat ? 'Đang lấy tin nhắn' : 'Bật "Lấy tin nhắn về CRM" để bắt đầu')}` : hong, r.co.length ? 'ok' : 'loi', { lau: 9000 });
-    }));
+    });
     on(than, 'click', '[data-luu-page]', b => gui2(b));
-    const gui2 = b => App.lam(b, async () => { await api.post(G + '/cai/page', { id: v('[data-k-id]'), ten: v('[data-k-ten]'), khoa: v('[data-k-pg]') }, LAU(40000)); await lai(); }, 'Đã nối Page');
-    const aiThan = bat => ({ bat, model: v('[data-ai-model]'), tran_usd: v('[data-ai-usd]'), khoa: v('[data-ai-khoa]') || undefined });
-    on(than, 'change', '[data-ai-bat]', i => gui(i, 'ai', aiThan(i.checked), i.checked ? 'Đã bật AI đọc tin' : 'Đã tắt AI'));
-    on(than, 'click', '[data-ai-luu]', b => gui(b, 'ai', { ...aiThan(c.ai.bat), cach: v('[data-ai-cach]') }, v('[data-ai-khoa]') ? 'Khóa dùng được, đã lưu' : 'Đã lưu'));
+    const gui2 = async () => {
+      const p = { id: v('[data-k-id]'), ten: v('[data-k-ten]'), khoa: v('[data-k-pg]') };
+      if (await App.hoiMk('Lưu khóa Page', { nut: 'Lưu khóa', giaiThich: 'CRM hỏi thử Pancake trước, khóa dùng được mới lưu.' }, mat_khau => api.post(G + '/cai/page', { ...p, mat_khau }, LAU(40000)))) { App.toast('Đã nối Page'); await lai(); }
+    };
+    const aiThan = bat => ({ bat, model: v('[data-ai-model]'), tran_usd: v('[data-ai-usd]'), khoa: $('[data-ai-khoa]', than)?.value.trim() || undefined });
+    /* Có dán khóa mới thì hỏi mật khẩu, chỉ sửa phần khác thì không */
+    const guiAi = async (nut, body, cau) => { if (!body.khoa) return gui(nut, 'ai', body, cau); const xong = await App.hoiMk('Lưu khóa Claude', { nut: 'Lưu khóa', giaiThich: 'CRM hỏi thử Claude trước, khóa dùng được mới lưu.' }, mat_khau => api.post(G + '/cai/ai', { ...body, mat_khau }, LAU(40000))); if (xong) { App.toast(cau); await lai(); } else if (nut.type === 'checkbox') nut.checked = c.ai.bat; };
+    on(than, 'change', '[data-ai-bat]', i => guiAi(i, aiThan(i.checked), i.checked ? 'Đã bật AI đọc tin' : 'Đã tắt AI'));
+    on(than, 'click', '[data-ai-luu]', b => guiAi(b, { ...aiThan(c.ai.bat), cach: v('[data-ai-cach]') }, $('[data-ai-khoa]', than)?.value.trim() ? 'Khóa dùng được, đã lưu' : 'Đã lưu'));
     on(than, 'change', '[data-nv]', s => gui(s, 'nv', { id: s.dataset.nv, uid: s.value }, 'Đã nối'));
   };
 })();

@@ -83,7 +83,7 @@ def ten_page(db):
 
 # ---------- Kế hoạch lên camp ----------
 def ke_hoach(ngay, ai='marketing'):
-    return goi(ai, f'/api/camp/ke_hoach?ngay={ngay}')[1]['ds']
+    return goi(ai, f'/api/camp/quyet_dinh?ngay={ngay}')[1]['ds']
 
 
 def lap(db):

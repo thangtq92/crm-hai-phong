@@ -697,6 +697,46 @@ def tao(x):
 
 
 # ---------- Sửa thiết lập ----------
+def doi_khai(nguoi, ma, bat, moi, logo=None):
+    """Cất bản cũ vào lich-su, ghi khai báo mới, mở lại dự án. Không chạy được thì trả đúng bản cũ rồi báo lỗi. Gọi khi đang giữ _khoa_viec. Trả phiên mới."""
+    thu_muc = _thu_muc(ma)
+    cu = {}
+    for t in ('du_an.json', 'kich_ban.json'):
+        if os.path.isfile(os.path.join(thu_muc, t)):
+            with open(os.path.join(thu_muc, t), 'rb') as f:
+                cu[t] = f.read()
+    ban = os.path.join(thu_muc, 'lich-su', f'{time.strftime("%Y%m%d-%H%M%S")}-{secrets.token_hex(2)}')
+    try:
+        os.makedirs(ban)
+        for t, data in cu.items():
+            _ghi_tep(os.path.join(ban, t), data)
+        if logo:  # tên theo nội dung nên không đè logo cũ
+            os.makedirs(os.path.join(thu_muc, 'hinh'), exist_ok=True)
+            _ghi_tep(os.path.join(thu_muc, 'hinh', logo[0]), logo[1])
+        moi_tep = {'du_an.json': _ra_json(moi)}
+        if 'kich_ban.json' in cu:
+            kb = json.loads(cu['kich_ban.json'].decode('utf-8-sig'))
+            truoc = json.dumps(kb)
+            _dong_bo_moc(kb, moi)
+            if json.dumps(kb) != truoc:
+                moi_tep['kich_ban.json'] = _ra_json(kb)
+        for t, data in moi_tep.items():
+            _ghi_tep(os.path.join(thu_muc, t), data)
+        du_an.quet()
+        loi = _mo_thu(ma, bat)
+    except Exception as e:
+        logging.exception('Sửa thiết lập %s hỏng', ma)
+        loi = e.msg if isinstance(e, Loi) else 'lỗi khi ghi tệp'
+    if loi:
+        for t, data in cu.items():
+            _ghi_tep(os.path.join(thu_muc, t), data)
+        du_an.quet()
+        loi2 = _mo_thu(ma, bat)
+        nhat_ky(nguoi, 'Sửa thiết lập không thành', loi, ma=ma)
+        raise Loi(f'Thiết lập mới làm dự án không chạy được nên đã trả lại bản cũ{" và dự án vẫn chưa chạy lại, cần xem nhật ký" if loi2 else ""}. Lý do: {loi}', 502)
+    return _phien(ma)
+
+
 @route('POST', '/tt/api/du-an/sua', vai=('chu',))
 def sua(x):
     b, ma = x.body, x.body.get('ma')
@@ -720,42 +760,7 @@ def sua(x):
             raise Loi('; '.join(loi[:5]))
         if moi == khai:
             return {'phien': _phien(ma), 'doi': False}
-        thu_muc = _thu_muc(ma)
-        cu = {}
-        for t in ('du_an.json', 'kich_ban.json'):
-            if os.path.isfile(os.path.join(thu_muc, t)):
-                with open(os.path.join(thu_muc, t), 'rb') as f:
-                    cu[t] = f.read()
-        ban = os.path.join(thu_muc, 'lich-su', f'{time.strftime("%Y%m%d-%H%M%S")}-{secrets.token_hex(2)}')
-        try:
-            os.makedirs(ban)
-            for t, data in cu.items():
-                _ghi_tep(os.path.join(ban, t), data)
-            if logo:  # tên theo nội dung nên không đè logo cũ
-                os.makedirs(os.path.join(thu_muc, 'hinh'), exist_ok=True)
-                _ghi_tep(os.path.join(thu_muc, 'hinh', logo[0]), logo[1])
-            moi_tep = {'du_an.json': _ra_json(moi)}
-            if 'kich_ban.json' in cu:
-                kb = json.loads(cu['kich_ban.json'].decode('utf-8-sig'))
-                truoc = json.dumps(kb)
-                _dong_bo_moc(kb, moi)
-                if json.dumps(kb) != truoc:
-                    moi_tep['kich_ban.json'] = _ra_json(kb)
-            for t, data in moi_tep.items():
-                _ghi_tep(os.path.join(thu_muc, t), data)
-            du_an.quet()
-            loi = _mo_thu(ma, r['bat'])
-        except Exception as e:
-            logging.exception('Sửa thiết lập %s hỏng', ma)
-            loi = e.msg if isinstance(e, Loi) else 'lỗi khi ghi tệp'
-        if loi:
-            for t, data in cu.items():
-                _ghi_tep(os.path.join(thu_muc, t), data)
-            du_an.quet()
-            loi2 = _mo_thu(ma, r['bat'])
-            nhat_ky(x.user['id'], 'Sửa thiết lập không thành', loi, ma=ma)
-            raise Loi(f'Thiết lập mới làm dự án không chạy được nên đã trả lại bản cũ{" và dự án vẫn chưa chạy lại, cần xem nhật ký" if loi2 else ""}. Lý do: {loi}', 502)
-        phien = _phien(ma)
+        phien = doi_khai(x.user['id'], ma, r['bat'], moi, logo)
     _bo_logo_tam(b.get('logo'))
     nhat_ky(x.user['id'], 'Sửa thiết lập dự án', ', '.join(k for k in moi if moi[k] != khai.get(k)), ma=ma)
     return {'phien': phien, 'doi': True}

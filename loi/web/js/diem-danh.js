@@ -27,7 +27,7 @@
       <p>Lượt này kết thúc lúc ${H.gio}. Nếu lúc đó bạn đang làm việc, gửi giải trình để người quản lý xem.</p>
       <div class="dd-nut"><button type="button" class="nut" data-dd-dong>Đóng</button><button type="button" class="nut chinh" data-dd-gt>Gửi giải trình</button></div></div>`;
     return html`<div class="dd-than"><h2 tabindex="-1">Điểm danh</h2>${vanh(html`<b class="so" data-dd-con role="timer"></b><small>còn lại</small>`)}
-      ${App.diDong ? html`<p><b>Mở CRM trên máy tính rồi bấm Tôi có mặt trước ${H.gio}.</b></p><p class="mo">Công ty chỉ ghi nhận điểm danh trên máy tính.</p><div class="dd-nut"><button type="button" class="nut chinh dd-to" data-dd-dong>Đã hiểu</button></div>`
+      ${App.diDong ? html`<p><b>Mở CRM trên máy tính rồi bấm Tôi có mặt trước ${H.gio}.</b></p><p class="mo">Tắt ở đây chỉ để điện thoại thôi hỏi, không tính là đã điểm danh.</p><div class="dd-nut"><button type="button" class="nut chinh dd-to" data-dd-dong>Tắt trên điện thoại này</button></div>`
         : html`<p>Bấm trước ${H.gio} để xác nhận bạn đang làm việc.</p><p class="dd-loi" role="alert" hidden></p><div class="dd-nut"><button type="button" class="nut chinh dd-to" data-dd-bam>Tôi có mặt</button></div><p class="mo nho-chu">Mỗi ngày làm chỉ hỏi một lần. Việc bạn đang làm dở vẫn còn nguyên.</p>`}</div>`;
   };
   const dong = () => { if (!H) return; const h = H; H = null; clearInterval(h.nhip); nhay(); h.d.close(); h.d.remove(); };
@@ -55,8 +55,8 @@
     const h = document.createElement('dialog'); h.className = 'dd-hop'; h.setAttribute('aria-label', 'Điểm danh');
     H = { id: d.id, d: h, moc: Date.now() + d.con * 1000, tong: Math.max(d.tong || 0, d.con), gio: d.het.slice(11, 16), het: false };
     ve(h, than()); document.body.append(h);
-    /* Không đóng bằng Esc, nút Lùi hay bấm ra ngoài khi còn giờ */
-    h.thuDong = () => { if (H?.het) dongHan(); };
+    /* Máy tính: không đóng bằng Esc, nút Lùi hay bấm ra ngoài khi còn giờ. Điện thoại: tắt được, vì có bấm cũng không tính */
+    h.thuDong = () => { if (H?.het || App.diDong) dongHan(); };
     h.addEventListener('cancel', e => { e.preventDefault(); h.thuDong(); });
     h.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); h.thuDong(); } });
     on(h, 'click', '[data-dd-bam]', bam);
@@ -66,15 +66,15 @@
     $('h2', h).focus({ preventScroll: true }); /* không để con trỏ ở nút: đang gõ dở mà nhấn Enter thì thành bấm nhầm */
     H.nhip = setInterval(tich, 1000); tich(); keu(d.id);
   };
-  const dongHan = () => { bo = H?.id || bo; dong(); };
+  const dongHan = () => { if (H && !H.het) nho_('dd-tat', H.id); bo = H?.id || bo; dong(); }; /* dd-tat: lượt đã tắt trên điện thoại này, tải lại trang hay sang dự án khác cũng không hỏi lại. Không gửi gì lên máy chủ: lượt vẫn chờ bấm trên máy tính */
 
   App.diemDanh = d => {
     if (!App.me) return;
     if (!d) { if (H && !H.het) dong(); return; } /* đã bấm ở thẻ khác, hoặc công ty vừa tắt */
-    if (d.id === bo || nho_('dd-xong') === String(d.id)) return;
+    if (d.id === bo || [nho_('dd-xong'), App.diDong && nho_('dd-tat')].includes(String(d.id))) return;
     if (H && H.id === d.id && H.d.isConnected) { if (!H.het) H.moc = Date.now() + d.con * 1000; return; }
     dong(); mo(d);
   };
-  addEventListener('storage', e => { if (e.key === 'dd-xong' && H && String(H.id) === e.newValue) { bo = H.id; dong(); } });
+  addEventListener('storage', e => { if (['dd-xong', 'dd-tat'].includes(e.key) && H && String(H.id) === e.newValue) { bo = H.id; dong(); } });
   document.addEventListener('visibilitychange', tich);
 })();

@@ -8,12 +8,12 @@
   "luc": "2026-12-30T11:21",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "Thêm vào Phòng Lập Trình thẻ Luồng vận hành trên GitHub, gửi nhận gần như tức thì, vẽ như Không gian 5D, có ba bối cảnh.",
   "ket_qua": "Có thẻ Luồng GitHub với ba bối cảnh Cảng Hải Phòng, Hệ mặt trời, Năm tầng. Thấy tài khoản nào gửi gì, GitHub kiểm tới đâu, phần nào vào bản chính, máy chủ chạy bản nào. Tự đọc 15 giây một lần, có nút chạy lại 24 giờ qua.",
   "loai_vd": "gioi_han",
-  "van_de": "Người dùng ở phiên th bảo đưa lên. Chờ chủ dự án bấm Duyệt đưa lên trong CRM. GitHub cho hỏi có hạn nên kết quả kiểm có thể tới sau vài phút.",
-  "giai_phap": "Danh sách nhánh không tính lượt nên đọc dày. Muốn kết quả kiểm tức thì thì phải cấp khóa đọc GitHub, việc này hỏi riêng.",
+  "van_de": "Không có",
+  "giai_phap": "Đã vào bản 7.0, có trên trang chính từ các bản sau.",
   "tien_trinh": [
    {
     "ten": "Xem màn 5D và phần đọc GitHub đã có",
@@ -25,14 +25,15 @@
    },
    {
     "ten": "Chủ dự án duyệt",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
   ],
-  "ma": "viec/th-luong-github"
+  "ma": "viec/th-luong-github",
+  "xong_luc": "2026-12-31T08:39"
  },
  {
   "phien": "Cloud 30/12, tài khoản th",
@@ -43,12 +44,12 @@
   "luc": "2026-12-30T11:43",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "Cấu trúc mã phải thể hiện rõ khu code lõi dùng chung và các dự án khác nối vào, trực quan, dễ nhìn.",
   "ket_qua": "Cấu trúc mã có cách xem Lõi và dự án: lõi đứng giữa, từng dự án nối vào, khối xanh là dùng chung, khối cam là viết riêng, kèm bảng dự án nào dùng gì.",
   "loai_vd": "gioi_han",
-  "van_de": "Người dùng ở phiên th bảo đưa lên. Chờ chủ dự án bấm Duyệt đưa lên trong CRM. Máy thấy 7 chỗ lõi trỏ ngược sang Msmile, có thể báo nhầm vì dò theo tên hàm.",
-  "giai_phap": "Xem từng chỗ trong 7 chỗ đó rồi tách khỏi lõi nếu đúng.",
+  "van_de": "Không có",
+  "giai_phap": "Đã vào bản 7.0, có trên trang chính từ các bản sau.",
   "tien_trinh": [
    {
     "ten": "Viết và kiểm",
@@ -56,14 +57,15 @@
    },
    {
     "ten": "Chủ dự án duyệt",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
   ],
-  "ma": "viec/th-luong-github"
+  "ma": "viec/th-luong-github",
+  "xong_luc": "2026-12-31T08:39"
  },
  {
   "phien": "Cloud 30/12, tài khoản th",
@@ -74,12 +76,12 @@
   "luc": "2026-12-30T11:47",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "vuong",
+  "tt": "xong",
   "hoi": "Bổ sung cấu trúc cơ sở dữ liệu: vùng nào chính, vùng nào không dùng, vùng nào nhớ đệm, kích thước ra sao; mã nguồn cũng kỹ như vậy. Dựng bảng phân tích gộp mã và dữ liệu nhiều chiều theo lõi, từng dự án.",
   "ket_qua": "Cấu trúc mã thêm hai cách xem: Cơ sở dữ liệu, xếp loại từng bảng kèm dung lượng và số dòng ở từng nơi; Bảng phân tích, gộp mã và dữ liệu theo nơi, mảng việc, loại.",
   "loai_vd": "gioi_han",
-  "van_de": "Người dùng ở phiên th bảo đưa lên. Chờ chủ dự án bấm Duyệt đưa lên trong CRM. Số thật chỉ có sau khi lên trang chính và máy đo lần đầu.",
-  "giai_phap": "Lên xong bấm Đo ngay một lần rồi xem bảng nào nặng, bảng nào chưa thấy nơi đọc.",
+  "van_de": "Không có",
+  "giai_phap": "Đã vào bản 7.0, có trên trang chính từ các bản sau.",
   "tien_trinh": [
    {
     "ten": "Viết và kiểm",
@@ -87,13 +89,14 @@
    },
    {
     "ten": "Chủ dự án duyệt",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
   ],
-  "ma": "viec/th-luong-github"
+  "ma": "viec/th-luong-github",
+  "xong_luc": "2026-12-31T08:39"
  }
 ]

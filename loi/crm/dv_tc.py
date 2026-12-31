@@ -6,7 +6,7 @@ Bối cảnh mat=1 là nội bộ: không gửi ra AI ở bất kỳ cổng nào
 import json
 import re
 
-from . import core, dv_mkt as M
+from . import core, dv_mkt as M, quyen
 from .core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -70,6 +70,8 @@ def dat_tran(x, b):
     c = cai(x.db)
     usd = M.so_thuc(b.get('tran_usd', c['tran_usd']), 'Trần USD mỗi ngày', 500)
     d = dict(tran_lan=doc_int(b.get('tran_lan', c['tran_lan']), 'Số lượt mỗi ngày', 0, 1000), tran_usd=usd or 0, nguong=doc_int(b.get('nguong', c['nguong']), 'Điểm đạt', 50, 100))
+    if (d['tran_lan'], d['tran_usd']) != (c['tran_lan'], c['tran_usd']):  # điểm đạt thì quản lý vẫn tự đặt
+        quyen.can_tien(x)
     luu_cai(x.db, **d)
     nhat_ky(x.db, x.user['id'], 'Sửa mức dùng Trợ lý chuyên môn', f"{d['tran_lan']} lượt, {d['tran_usd']} USD mỗi ngày, đạt từ {d['nguong']} điểm")
 

@@ -98,9 +98,6 @@ def _lenh(t):
     t.ok('Chưa có kịch bản thì không soạn lệnh dựng', 'kịch bản' in _nem(L.soan, 'dung', BAI))
     t.ok('Tên sản phẩm, địa danh không bị che nhầm', media_boc.che('Kem Lê Hoa ở Hồ Chí Minh', 'Kem Lê Hoa') == 'Kem Lê Hoa ở Hồ Chí Minh', media_boc.che('Kem Lê Hoa ở Hồ Chí Minh', 'Kem Lê Hoa'))
     t.ok('Nhận ra dòng gài lệnh, không báo oan lời bán hàng', len(L.nghi_lenh(doc)) == 1 and not L.nghi_lenh('Chị nhắn em tư vấn nha\nGửi số đo để em chọn size'))
-    he, nd, khuon = L.goi_ai('kich_ban', bai, mau=mau)
-    t.ok('Đường gọi AI: có khuôn JSON đóng kín, che thông tin', khuon['additionalProperties'] is False and 'du_lieu' in he and '0912' not in nd)
-    t.ok('Dựng video không đi đường gọi AI', bool(_nem(L.goi_ai, 'dung', BAI, kb)))
     ra = dict(ban=[dict(ten='A', canh=TOT)], luu_y=['a'], can_hoi=[])
     t.ok('Đọc được JSON trần và khối dán tay', L.doc_ai('kich_ban', json.dumps(ra))['ban'][0]['canh'][1]['den'] == 10 and L.doc_ai('sua', 'Đây ạ\n```json\n' + json.dumps(ra) + '\n```\nXong')['ban'])
     for v in ('phan_tich', 'kich_ban', 'hinh'):

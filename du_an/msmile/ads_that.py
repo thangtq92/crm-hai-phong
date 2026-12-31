@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from crm import core, ket_noi_api, khoa_ket_noi
 from crm.core import Loi, bay_gio, chuoi, cong_ngay, hom_nay, ngoai_khoa, nhat_ky, route, rows
 from crm.doanh_so import CHO_XN, TINH_TU
-from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_ban
+from crm.nguon import can_mk, cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_ban
 
 from . import anh_qc, hang
 from .api_nap_ads import KHOA_TEN_PAGE, _ma
@@ -560,6 +560,7 @@ def _luu(db, k):
 
 @route('POST', GOC + '/khoa', quyen=QUYEN_NOI)
 def dat_khoa(x):
+    can_mk(x)
     k = str(x.body.get('khoa') or '').strip()
     _dang(k)
     ds = _tai_khoan(k)
@@ -617,6 +618,7 @@ def chon_tk(x):
 
 @route('POST', GOC + '/xoa_khoa', quyen=QUYEN_NOI)
 def xoa_khoa(x):
+    can_mk(x)
     luu_khoa(fb.NGUON, '')
     nhat_ky(x.db, x.user['id'], 'Nối Facebook Ads', 'Xóa khóa')
     return {'ok': True}

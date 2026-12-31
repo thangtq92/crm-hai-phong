@@ -88,9 +88,9 @@ _khoe = (0, True)
 
 
 def khoe():
-    """Cho /healthz: đọc được dữ liệu và mọi dự án đang bật đều chạy. Nhớ 5 giây vì ai cũng gọi được."""
+    """Cho /healthz: đọc được dữ liệu và mọi dự án đang bật đều chạy. Ai cũng gọi được nên phải nhớ câu trả lời: tốt thì nhớ 5 giây, chưa sẵn sàng chỉ nhớ nửa giây để vừa mở xong là báo được ngay."""
     global _khoe
-    if time.monotonic() - _khoe[0] > 5 or not _khoe[0]:
+    if not _khoe[0] or time.monotonic() - _khoe[0] > (5 if _khoe[1] else .5):
         try:
             nen.db().execute('SELECT 1 FROM tai_khoan LIMIT 1').fetchone()
             tot = all(d['trang_thai'] == 'chay' for d in du_an.danh_sach() if d['bat'])

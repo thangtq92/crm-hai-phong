@@ -102,7 +102,7 @@ Không cần mở Đồng bộ POS vẫn biết từng đơn đã sang chưa: xe
 
 Đẩy nhiều đơn một lần: tích các đơn, bấm [[Khác]], chọn Đẩy sang POS Cake. Mỗi lượt tối đa 20 đơn. Đơn lên quá {{loi/crm/nguon/pk_dua.py:CU_NHAT}} ngày thì không đẩy được, khách còn lấy thì lên đơn mới.
 
-Đơn đổi hàng ban đầu vẫn lên ở POS Cake. Dự án có đổi hàng muốn lên ở CRM thì mở nút ba chấm cạnh chiều đẩy đi ở màn Đồng bộ POS, chọn [[Đẩy cả đơn đổi hàng]]. Bật rồi thì đừng lên lại đơn đó ở POS Cake, sẽ bị trùng.
+Đơn đổi hàng ban đầu vẫn lên ở POS Cake. Dự án có đổi hàng muốn lên ở CRM thì Chủ hệ thống mở nút ba chấm cạnh chiều đẩy đi ở màn Đồng bộ POS, chọn [[Đẩy cả đơn đổi hàng]]. Bật rồi thì đừng lên lại đơn đó ở POS Cake, sẽ bị trùng.
 
 Dự án chưa bật đẩy thì cột vẫn hiện tình trạng. Người có quyền bật bấm vào nút sẽ được dẫn tới màn Đồng bộ POS.
 

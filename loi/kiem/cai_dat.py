@@ -23,7 +23,7 @@ def kiem(t):
     # ---------- Vai trò ----------
     st, d = ql.get('vai_tro')
     vt = {v['id']: v for v in d['ds']}
-    ok('danh sách vai trò', st == 200 and set(vt) == set(quyen.CO_SAN) and vt['sale']['so_nguoi'] == 2 and vt['quanly']['khoa'] and len(vt['quanly']['quyen']) == len(quyen.TAT_CA))
+    ok('danh sách vai trò', st == 200 and set(vt) == set(quyen.CO_SAN) and vt['sale']['so_nguoi'] == 2 and vt['quanly']['khoa'] and set(vt['quanly']['quyen']) == set(quyen.TAT_CA) - {'cd_tien'})  # cd_tien: Chủ hệ thống giữ, xem quyen_chu.py
     st, d = ql.post('vai_tro/luu', ten='Nhân sự', mo_ta='Lo tài khoản', quyen=['viec', 'cd_nhan_vien', 'ghi'])
     ns = d.get('id')
     ok('thêm vai trò', st == 200 and ns, d)

@@ -59,7 +59,7 @@ from da import api_phan_tich as p, ads_that as t
 from crm.nguon import facebook as fb, pancake as pc, cau_hinh, ghi_cau_hinh, lay_khoa
 db = core.db()
 class X:
-    def __init__(s, q=None, body=None, quyen=True): s.db, s.q, s.body, s.user, s.quyen = db, q or {}, body or {}, {'id': None}, quyen
+    def __init__(s, q=None, body=None, quyen=True): s.db, s.q, s.body, s.user, s.quyen = db, q or {}, body or {}, {'id': None, 'chu': True, 'mk': True}, quyen
     def co(s, *k): return s.quyen
 def loi(f):
     try: f(); return ''

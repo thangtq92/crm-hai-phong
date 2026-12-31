@@ -8,10 +8,10 @@
   "luc": "2026-12-30T19:03",
   "id": "th-3012-phieu-landing-sang-du-an",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "cho_len",
   "ma": "viec/th-landing-sang-khach-hang",
   "hoi": "Phiếu qt giao th: khách từ landing sang được màn Khách hàng của dự án bán hàng.",
-  "ket_qua": "GIAO VIỆC cho phiên th, bắt đầu sau khi 7.4 vào main vì cần phần nhận khách ở đó. Cần làm phần dự án: POST /noi-bo/khach-web {ma_gui: 'kw:<số>', ten, sdt, nhu_cau, trang, utm_campaign} trả {id, moi: true|false}. Số chưa có thì tạo khách mới, chưa giao ai, nguồn ghi là Landing, chạy đúng các bước tạo khách sẵn có. Số đã có thì không tạo trùng, không đổi người phụ trách, chỉ thêm một dòng ghi chú. Gửi lại cùng ma_gui thì không thêm gì. Dự án Dịch vụ trả 400 bằng câu dễ hiểu. Xong khi: có phép kiểm cho từng trường hợp trên, khách mới hiện ở Khách chưa giao ai, loi/GIAO-KEO.md có ghi đường này. Được sửa: tệp mới loi/crm/khach_web.py, một dòng khai đường ở loi/crm/noi_bo.py, bài kiểm, GIAO-KEO.md. Không đụng: trung_tam/, quyền, giá, lương, đơn hàng. Nút chuyển và phần gọi từ Trung tâm do qt làm sau khi phần này vào main. Trước khi sửa: lấy main mới nhất, chạy ban-cat/ai_lam.py kèm tên tệp. Xong thì chạy kiem_truoc.py, đẩy, chờ GitHub xanh, rồi xếp lượt theo dòng LỊCH CHUNG ở viec/qt-dieu-phoi. Vướng thì ghi vào van_de ở dòng này rồi đẩy lên, không đoán. KẾT QUẢ của th: phần dự án đã xong ở nhánh này, 13 phép kiểm đạt ở An Cung và Msmile, dự án Dịch vụ từ chối đúng. Đã ghép main 7.4. Chưa gộp: theo LỊCH CHUNG thì sau khi 7.4 chạy trên trang chính và sau viec/lc-chat-vinalift.",
+  "ket_qua": "GIAO VIỆC cho phiên th, bắt đầu sau khi 7.4 vào main vì cần phần nhận khách ở đó. Cần làm phần dự án: POST /noi-bo/khach-web {ma_gui: 'kw:<số>', ten, sdt, nhu_cau, trang, utm_campaign} trả {id, moi: true|false}. Số chưa có thì tạo khách mới, chưa giao ai, nguồn ghi là Landing, chạy đúng các bước tạo khách sẵn có. Số đã có thì không tạo trùng, không đổi người phụ trách, chỉ thêm một dòng ghi chú. Gửi lại cùng ma_gui thì không thêm gì. Dự án Dịch vụ trả 400 bằng câu dễ hiểu. Xong khi: có phép kiểm cho từng trường hợp trên, khách mới hiện ở Khách chưa giao ai, loi/GIAO-KEO.md có ghi đường này. Được sửa: tệp mới loi/crm/khach_web.py, một dòng khai đường ở loi/crm/noi_bo.py, bài kiểm, GIAO-KEO.md. Không đụng: trung_tam/, quyền, giá, lương, đơn hàng. Nút chuyển và phần gọi từ Trung tâm do qt làm sau khi phần này vào main. Trước khi sửa: lấy main mới nhất, chạy ban-cat/ai_lam.py kèm tên tệp. Xong thì chạy kiem_truoc.py, đẩy, chờ GitHub xanh, rồi xếp lượt theo dòng LỊCH CHUNG ở viec/qt-dieu-phoi. Vướng thì ghi vào van_de ở dòng này rồi đẩy lên, không đoán. KẾT QUẢ của th: phần dự án đã xong ở nhánh này, 13 phép kiểm đạt ở An Cung và Msmile, dự án Dịch vụ từ chối đúng. Đã ghép main 7.4. Chưa gộp: theo LỊCH CHUNG thì sau khi 7.4 chạy trên trang chính và sau viec/lc-chat-vinalift. Đã vào main.",
   "loai_vd": "cho",
   "van_de": "Hai điều phiếu không nói, th chọn cách an toàn: số từng từ chối liên hệ thì trả 400, không thêm lại; khách đã bị xóa rồi gửi lại cùng mã thì trả id null, không tự tạo lại. Trung tâm gộp khách gửi lại vào cùng dòng kw_khach, nên lần gửi sau vẫn mang mã cũ và dự án sẽ không ghi thêm nhu cầu mới.",
   "giai_phap": "qt khi làm nút chuyển: hiện nguyên câu lỗi của dự án; muốn ghi thêm nhu cầu ở lần khách gửi lại thì thêm số lần vào mã, ví dụ kw:12:2. Dự án nhận mọi mã tới 60 chữ. Tới lượt thì th ghép main mới nhất, viết BAN-TIEP.md theo số kế tiếp rồi gộp.",
@@ -72,9 +72,9 @@
   "luc": "2026-12-30T19:30",
   "id": "th-3012-tuan-tu",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Lần sau phải làm tuần tự có logic đừng để bị lâu vậy khi xử lý trên Git như thế.",
-  "ket_qua": "NHẮN phiên qt, đề nghị đưa vào mục Xếp lượt lên Golive. (1) Mỗi lúc một bản: bản trên main đã chạy ở trang chính thì bản kế mới gộp. (2) Một phiên giữ lượt đưa lên, một lịch duy nhất ở viec/qt-dieu-phoi, nhánh khác không ghi thứ tự riêng. (3) Trước khi đẩy bản chờ gộp: chạy kiem_truoc.py và xem git status --ignored trong ban-cat/ để không sót tệp mới. (4) Nhánh chờ thì xong sẵn, kiểm sẵn, tới lượt mới lấy số bản.",
+  "ket_qua": "NHẮN phiên qt, đề nghị đưa vào mục Xếp lượt lên Golive. (1) Mỗi lúc một bản: bản trên main đã chạy ở trang chính thì bản kế mới gộp. (2) Một phiên giữ lượt đưa lên, một lịch duy nhất ở viec/qt-dieu-phoi, nhánh khác không ghi thứ tự riêng. (3) Trước khi đẩy bản chờ gộp: chạy kiem_truoc.py và xem git status --ignored trong ban-cat/ để không sót tệp mới. (4) Nhánh chờ thì xong sẵn, kiểm sẵn, tới lượt mới lấy số bản. Đã lên trang chính.",
   "loai_vd": "cho",
   "van_de": "Ngày 30/12 có hai lịch ngược nhau (7.3 trước hay 7.4 trước) và bản 7.4 phải kiểm hai lần vì sót một tệp bị .gitignore chặn.",
   "giai_phap": "th làm theo bốn điều này ngay. Quy tắc chung do qt sửa vì CACH-LAM-VIEC.md thuộc phần của qt.",
@@ -85,8 +85,9 @@
    },
    {
     "ten": "qt đưa vào quy tắc chung",
-    "luc": ""
+    "luc": "2026-12-31T08:39"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:39"
  }
 ]

@@ -126,7 +126,7 @@ def ds_bai(x):
 @route('GET', '/api/mkt/bai/mot', quyen=MAN)
 def mot_bai(x):
     b = _bai(x.db, x.q.get('id'))
-    b['dang'] = mk.soi_bai(x.db, b)
+    b['dang'], b['tu_duyet'] = mk.soi_bai(x.db, b), mk.tu_duyet(x.db, b, x.user['id'])
     for k in ('goc', 'xoa', 'stt', 'nguon'):
         del b[k]
     return b
@@ -157,7 +157,6 @@ def luu_bai(x):
         if k not in kenh_ or k in gui:
             raise Loi('Có kênh không còn dùng hoặc bị lặp. Tải lại trang rồi chọn lại')
         gui[k] = dict(caption=chuoi(g.get('caption'), 10000), tieu_de=chuoi(g.get('tieu_de'), 300), dsp=chuoi(g.get('dsp'), 200), cai_dat=chuoi(g.get('cai_dat'), 500), hen=doc_hen(g.get('hen')))
-    duyet = x.co('mkt_duyet')
     if b.get('id'):
         cu = _bai(db, b['id'])
         if b.get('ban') is not None and doc_int(b['ban'], 'Bản') != cu['ban']:
@@ -187,6 +186,7 @@ def luu_bai(x):
             sua(db, 'mkt_dang', r['id'], {**g, 'ban': r['ban'] + 1})
         if nd or doi_bai:
             doi_nd.add(k)
+    duyet = x.co('mkt_duyet') and mk.tu_duyet(db, _bai(db, bid), x.user['id']) != 'chan'
     # Sửa nội dung bài đã duyệt thì phải duyệt lại, trừ khi chính người có quyền duyệt sửa và bài vẫn sạch
     lui, bai = [], {**d, 'id': bid}
     for r in mk.soi_bai(db, bai):
@@ -248,13 +248,16 @@ def duyet(x):
             raise Loi(f"Bài ở kênh {r['kenh']} không còn chờ duyệt. Tải lại trang")
         if doc_int(g.get('ban'), 'Bản') != r['ban']:
             raise Loi(f"Bài ở kênh {r['kenh']} vừa được sửa. Mở lại để đọc bản mới rồi duyệt", 409)
+        minh = mk.tu_duyet(x.db, _bai(x.db, r['bai_id']), x.user['id']) if dat else ''
+        if minh == 'chan':
+            raise Loi('Người viết không tự duyệt bài của mình. Nhờ người duyệt khác', 403)
         if dat:
             t = next(s['thieu'] for s in mk.soi_bai(x.db, _bai(x.db, r['bai_id'])) if s['id'] == r['id'])
             if t:
                 raise Loi(f"{r['kenh']}: {', '.join(t)}")
         sua(x.db, 'mkt_dang', r['id'], dict(trang_thai='Đã duyệt', duyet_boi=x.user['id'], duyet_luc=bay_gio(), ly_do='', ban=r['ban'] + 1) if dat
             else dict(trang_thai='Chưa đăng', duyet_boi=None, duyet_luc='', ly_do=ly_do, ban=r['ban'] + 1))
-        nhat_ky(x.db, x.user['id'], 'Duyệt bài đăng' if dat else 'Trả lại bài đăng', f"{r['chu_de']}, kênh {r['kenh']}" + (f'. {ly_do}' if ly_do and not dat else ''))
+        nhat_ky(x.db, x.user['id'], 'Duyệt bài đăng' if dat else 'Trả lại bài đăng', f"{r['chu_de']}, kênh {r['kenh']}" + (f'. {ly_do}' if ly_do and not dat else '') + ('. Tự duyệt bài mình viết vì không còn ai khác duyệt được' if minh else ''))
     return {'so': len(ds)}
 
 

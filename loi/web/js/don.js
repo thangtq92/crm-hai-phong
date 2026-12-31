@@ -445,12 +445,13 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
             <button type="button" class="nut-icon" data-bo-chon aria-label="Bỏ chọn" title="Bỏ chọn">${icon('dong')}</button></div>
           <div class="don-loat-nut">${tao ? (App.dayBat() ? ['gui', 'thu', 'huy'] : ['gui', 'giao', 'thu', 'huy']).map(nut) : ''}${App.co('khach_xuat') || tao && App.co('khach_xoa') ? html`<button type="button" class="nut be" data-loat-khac aria-haspopup="menu" ${n ? '' : 'disabled'}>${icon('ba_cham')}<span>Khác</span></button>` : ''}</div>`);
       };
-      const baoLoat = (viec, r) => {
+      const baoLoat = (viec, r, boQua) => {
         const truoc = Object.fromEntries(r.xong.map(o => [o.id, o.status])), hoan = { huy: App.co('don_lui') && !App.dayBat() && 'bo_huy', xoa: App.co('khach_xoa') && 'bo_xoa' }[viec], ids = r.xong.map(o => o.id);
         const h = $('.don-bao', el), viecChu = { gui: 'Đã gửi vận chuyển', giao: 'Đã giao', thu: 'Đã thu tiền', huy: 'Đã hủy', xoa: 'Đã xóa' }[viec];
         chonNhieu = false;
+        ve(h, App.veBoQua(boQua));
         if (ids.length) {
-          ve(h, html`<div class="nhac tot">${icon('xong')}<div><b>${viecChu} ${dem(ids.length)} đơn</b></div>${hoan ? html`<button type="button" class="nut be" data-hoan>Hoàn tác</button>` : ''}<button type="button" class="nut-icon" data-tat aria-label="Đóng">${icon('dong')}</button></div>`);
+          ve(h, html`<div class="nhac tot">${icon('xong')}<div><b>${viecChu} ${dem(ids.length)} đơn</b></div>${hoan ? html`<button type="button" class="nut be" data-hoan>Hoàn tác</button>` : ''}<button type="button" class="nut-icon" data-tat aria-label="Đóng">${icon('dong')}</button></div>${App.veBoQua(boQua)}`);
           on(h.firstElementChild, 'click', '[data-tat]', () => ve(h, ''));
           on(h.firstElementChild, 'click', '[data-hoan]', b => App.lam(b, async () => {
             const k = await api.post('/api/don/loat', { viec: hoan, ids, tu: truoc }); ve(h, ''); App.toast(`Đã khôi phục ${k.xong.length} đơn${k.bo_qua.length ? `, ${k.bo_qua.length} đơn không được: ${k.bo_qua[0].vi}` : ''}`, k.bo_qua.length ? 'loi' : 'ok'); await tai(); App.demViec();
@@ -570,7 +571,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
     });
     return { kq, lac };
   };
-  /* chon: Map(id -> trạng thái đang thấy). xong(viec, kết quả) khi đã làm */
+  /* chon: Map(id -> trạng thái đang thấy). xong(viec, kết quả, đơn bỏ qua) khi đã làm: đơn bỏ qua gồm cả đơn đã loại ở bước xem trước, kèm lý do */
   async function lamLoat(viec, chon, xong) {
     const gui = (them, ids) => api.post('/api/don/loat', { viec, ids, tu: Object.fromEntries(ids.map(i => [i, chon.get(i)])), ...them });
     const p = await gui({ xem: true }, [...chon.keys()]), n = p.xong.length, ten = TEN_LOAT[viec], tong = p.xong.reduce((a, o) => a + o.total, 0);
@@ -604,7 +605,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
         if (viec === 'giao' && !dl.ngay) throw new Error('Chọn ngày khách nhận hàng');
         if (viec === 'huy' && !dl.ly_do) throw new Error('Chọn lý do hủy đơn');
         const r = await gui(du, p.xong.map(o => o.id));
-        khiDong(dlg, () => { xong(viec, r); if (r.bo_qua.length) App.modal({ tieuDe: `${ten}: xong ${r.xong.length} đơn`, rong: 'nho', than: veBoQua(r.bo_qua) }); });
+        khiDong(dlg, () => { xong(viec, r, [...p.bo_qua, ...r.bo_qua]); if (r.bo_qua.length) App.modal({ tieuDe: `${ten}: xong ${r.xong.length} đơn`, rong: 'nho', than: veBoQua(r.bo_qua) }); });
       },
     });
   }
