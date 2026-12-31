@@ -16,7 +16,7 @@ Cần hỏi: không, không đổi quyền, giá, lương hay khai báo dự án
 
 **Đã sửa lỗi**
 - Nhóm chat đội AI im lặng sau lời chào, và chào cả nhóm không ai trả lời. Nay có người trả lời ngay và giao việc cả ngày. [màn: phong-lap-trinh; dự án: trung-tam]
-- Chốt sáu dòng Sổ yêu cầu của các bản 9.2 tới 10.2 đã lên trang.
+- Chốt năm dòng Sổ yêu cầu của các bản 9.2 tới 10.2 đã lên trang.
 - Ba phòng trước đây dồn hết vào một trang dài nên khó thấy việc nào làm trước. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
 
 **Lỗi phát hiện, chưa sửa**

@@ -9,7 +9,7 @@
   "ma": "viec/th-cuu-don",
   "id": "th-3112-cuu-don-bao-truong",
   "nhom": "tinh_nang",
-  "tt": "xong",
+  "tt": "dang",
   "hoi": "Đơn giao lỗi quá 2 giờ trong giờ làm mà chưa ai liên hệ thì báo trưởng nhóm. Ngoài giờ làm thì tính từ đầu ca sau.",
   "ket_qua": "Chuông báo trưởng nhóm khi đơn giao lỗi đủ 2 giờ làm việc mà chưa ai liên hệ khách, trừ nghỉ trưa, ngày lễ, giờ ngoài ca. Gom một tin, không báo lặp, có người gọi thì tự hết. Kết quả ghi ở màn Hoàn hàng riêng của Msmile cũng được tính.",
   "loai_vd": "",
@@ -30,15 +30,13 @@
    },
    {
     "ten": "Vào main",
-    "luc": "2027-01-01T04:36"
+    "luc": ""
    }
   ],
   "tk": "th",
   "duyet": [
    "YC-44"
   ],
-  "phat_sinh": "Màn Hoàn hàng của Msmile ghi kết quả gọi ở bảng riêng, nếu không soát sẽ báo oan người đã gọi. Người kiểm riêng thấy hãng ghi thêm dòng Tồn làm đồng hồ 2 giờ chạy lại từ đầu; đã sửa, chỉ tính lại khi hãng thật sự đi giao lần nữa.",
-  "xong_luc": "2027-01-01T04:36",
-  "bai_hoc": "Hạn tính theo giờ làm việc phải tính cả lỗi xảy ra ngoài giờ, nếu không sáng ra báo dồn một loạt."
+  "phat_sinh": "Màn Hoàn hàng của Msmile ghi kết quả gọi ở bảng riêng, nếu không soát sẽ báo oan người đã gọi. Người kiểm riêng thấy hãng ghi thêm dòng Tồn làm đồng hồ 2 giờ chạy lại từ đầu; đã sửa, chỉ tính lại khi hãng thật sự đi giao lần nữa."
  }
 ]
