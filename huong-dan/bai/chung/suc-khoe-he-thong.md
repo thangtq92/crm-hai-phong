@@ -91,6 +91,8 @@ Vào Phòng phát triển hệ thống, bước [[Kế hoạch]], mở thẻ [[C
 - [[Nối giữa các mảng]]: hàng gọi cột, ô càng đậm càng dính nhau. Chấm cam là mảng này ghi thẳng dữ liệu của mảng kia, chỗ dễ sai số nhất.
 - [[Toàn hệ thống]] và [[Từng tệp]]: nhìn cả lõi, Trung tâm và các dự án, hoặc tìm một tệp để biết ai gọi nó và sửa nó thì phải thử lại chức năng nào.
 
+Ở [[Theo dự án]], số cạnh chữ [[Đang lỗi]] là số chức năng, không phải số lỗi. Một đường gọi hỏng có thể làm nhiều chức năng cùng báo, nên dòng chữ bên dưới ghi số thật: bao nhiêu lượt hỏng, bao nhiêu lỗi, mỗi thứ đếm một lần trong 7 ngày. Các chức năng hỏng vì cùng một chỗ thì gộp vào một dòng ở khối Nên xử lý trước.
+
 ### Sắp xếp lại mã theo một kế hoạch chung
 
 Các phần của CRM dính vào nhau, sửa lẻ một tệp dễ làm hỏng màn khác. Thẻ [[Kế hoạch tổng thể]] gom mọi chỗ nên sửa thành các đợt nối nhau, đợt sau dựa vào đợt trước.
@@ -230,7 +232,10 @@ Ba ô [[Lượt trả lời tốt]], [[Lượt bị từ chối]] và [[Dữ li�
 | [[Lượt bị từ chối]] | Giờ nào bị từ chối nhiều. Chủ hệ thống thấy thêm lý do và nút [[Theo chức năng]] |
 | [[Dữ liệu đã gửi đi]] | Giờ nào gửi nhiều, trung bình mỗi lượt nặng bao nhiêu |
 
-Muốn biết CRM vừa có gì mới, Chủ hệ thống mở thẻ Lịch sử Golive cũng ở màn này.
+Muốn biết CRM vừa có gì mới, Chủ hệ thống mở thẻ [[Lịch sử Golive]] cũng ở màn này.
+
+- [[Cập nhật]] và [[Đã sửa lỗi]]: mỗi mục đếm một lần, ở bản đầu tiên có nó. Bản sau chép lại thì không cộng thêm, mở bản đó ra thấy ở dòng Mục đã ghi ở bản trước.
+- [[Lỗi chưa sửa]] và [[Cần lưu ý]]: chỉ đếm danh sách của bản đang chạy. Đây là ghi chú của người viết bản, khác với [[Sổ lỗi]] là lỗi máy tự ghi khi có người gặp.
 
 ## Duyệt đưa bản mới lên
 

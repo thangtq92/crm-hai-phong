@@ -50,14 +50,33 @@ def doc_chu(chu, khai=False):
     return kq
 
 
+def lan_dau(ds):
+    """[{moi: [vị trí dòng], sua: [...]}] cùng thứ tự với ds (mới nhất trước): dòng nào ở bản này là lần đầu có mặt.
+    Ghi chú một bản thường chép lại dòng của các bản trước, cộng thẳng thì một việc bị đếm nhiều lần. Lỗi chưa sửa và lưu ý không cần hàm này: chỉ danh sách của bản đang chạy là còn đúng."""
+    da, kq = set(), []
+    for b in reversed(ds):
+        o = {}
+        for k in ('moi', 'sua'):
+            o[k] = []
+            for i, t in enumerate(b[k]):
+                dau = (k, ' '.join(t.lower().split()).rstrip('.'))
+                if dau not in da:
+                    da.add(dau)
+                    o[k].append(i)
+        kq.append(o)
+    return kq[::-1]
+
+
 def tep_nguon():
     return next((p for p in (os.path.join(nen.DU_LIEU, 'trung-tam', 'lich-su-golive.md'), os.path.join(nen.GOC, 'LICH-SU-GOLIVE.md')) if os.path.isfile(p)), '')
 
 
 @route('GET', '/tt/api/golive', vai=('chu',))
 def xem(x):
+    """-> {ds: [bản như doc_chu, thêm dau: {moi, sua} là vị trí các dòng lần đầu có mặt]} mới nhất trước."""
     p = tep_nguon()
     if not p:
         return {'ds': []}
     with open(p, encoding='utf-8') as f:
-        return {'ds': doc_chu(f.read())}
+        ds = doc_chu(f.read())
+    return {'ds': [b | {'dau': o} for b, o in zip(ds, lan_dau(ds))]}
