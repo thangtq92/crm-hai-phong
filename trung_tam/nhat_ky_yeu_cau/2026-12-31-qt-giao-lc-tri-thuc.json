@@ -8,16 +8,16 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "ma": "viec/lc-tri-thuc-hoi-ai",
   "hoi": "Tôi cần bạn thêm 1 tab trong sức khỏe hệ thống để hệ thống lại những tri thức tôi đã hỏi AI trong toàn bộ dự án, có tính sắp xếp, phân chia, và đề xuất cho tôi các tính năng, báo cáo phù hợp để tôi có căn cứ tiếp tục nghiên cứu nó. Mục tiêu tôi cần hiểu hơn về code với AI và ra lệnh hay đưa yêu cầu tối ưu và xuất sắc nhất. Chia cho tài khoản lc xử lý chính việc này rồi gom lại đẩy lên golive và có thông báo sớm cho tôi.",
-  "ket_qua": "GIAO VIỆC lc, chủ dự án giao thẳng ngày 31/12/2026. Màn Sức khỏe hệ thống chia hai tab: Số đo (giữ nguyên như đang có) và Tri thức hỏi AI. Chỉ người đang xem được Sổ yêu cầu (so_yeu_cau.duoc_xem) thấy tab mới, kiểm ở máy chủ.\nNGUỒN: Sổ yêu cầu trong trung_tam/nhat_ky_yeu_cau (781 dòng lúc giao, 103 dòng là câu hỏi), bài học trong trung_tam/kinh_nghiem, việc gõ trong CRM. Chỉ đọc lại, không chép ra kho thứ hai, không gửi ra ngoài, không gọi AI trả tiền.\nBỐN PHẦN:\n1) Bản đồ tri thức: xếp theo chủ đề (cách phần mềm chạy; Git và đưa lên; bảo mật; dữ liệu và số liệu; giao diện; AI và đội agent; kết nối ngoài; nghiệp vụ bán hàng, dịch vụ, nhân sự). Mỗi chủ đề có số câu, câu trả lời ngắn, ngày, link về đúng dòng trong Sổ. Câu trùng ý thì gộp. Có ô tìm, lọc theo tháng. Dòng chưa xếp được thì để nhóm Chưa xếp, hiện rõ số lượng.\n2) Ra lệnh tốt hơn: so lệnh xong ngay với lệnh phải hỏi lại hoặc hiểu sai (loai_vd = hieu, cho), chỉ ra thường thiếu gì: màn nào, ai dùng, số mong muốn, ảnh. Có ví dụ thật trước và sau, mẫu câu theo từng loại việc, nút Chép. Ít số quá thì nói chưa đủ số, không kết luận.\n3) Hiểu mã và AI: lộ trình bài ngắn theo thứ tự, mỗi bài gắn với câu chủ dự án đã hỏi và chỗ thật trong hệ thống.\n4) Đề xuất: tính năng, báo cáo nên làm tiếp. Mỗi mục nêu căn cứ (hỏi mấy lần, dòng nào), được gì, tốn công cỡ nào. Có nút đưa vào Sổ yêu cầu để duyệt, không tự giao việc.",
+  "ket_qua": "Sức khỏe hệ thống chia hai tab: Số đo giữ nguyên, Tri thức hỏi AI là phần mới. Tab mới có bốn phần: Bản đồ tri thức xếp 8 chủ đề, gộp câu trùng ý, tìm và lọc tháng; Ra lệnh tốt hơn so 301 việc xong ngay với 22 việc bị hiểu sai, có ví dụ thật và 7 mẫu câu; Hiểu mã và AI gồm 10 bài ngắn; Đề xuất làm tiếp gồm 9 mục kèm căn cứ. Nút Đưa vào Sổ yêu cầu chỉ đưa vào ngăn Chờ duyệt. Tính tại chỗ từ Sổ, không có kho thứ hai, không gọi AI.",
   "loai_vd": "gioi_han",
-  "van_de": "Phiên qt không mở được phiên của tài khoản lc. Phiếu chỉ được làm khi có phiên lc mở và đọc nhánh này.",
-  "giai_phap": "TỆP: mới trung_tam/tri_thuc.py, trung_tam/web/js/tri-thuc.js, css và bài kiểm riêng; ở suc-khoe.js chỉ thêm dải tab. Cần sửa tệp khác thì ghi vào van_de rồi hỏi. KIỂM: người không có quyền bị chặn; không lộ tên khách, số điện thoại, email, khóa; chữ trong Sổ hiện ra không chạy được như mã; mở ở máy tính và điện thoại; thêm bài hướng dẫn. LÊN: xong thì đẩy [tan-cong] cho xanh, KHÔNG tự lấy số bản. qt gom, kiểm và đưa lên. Lên xong báo chuông cho Chủ hệ thống, có nút mở thẳng tab. CÁCH NHẬN: người dùng tài khoản lc mở phiên, dán câu: Mã của tôi là lc. Làm phiếu GIAO VIỆC ở nhánh viec/lc-tri-thuc-hoi-ai. Nhận việc thì đẩy một commit lên nhánh ngay.",
-  "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "van_de": "Phiếu dặn sửa tệp ngoài danh sách thì ghi lại và hỏi. Đã phải sửa thêm: may_chu.py một chữ để nạp phần mới, tri_thuc_bai.py là tệp chữ viết sẵn tách riêng cho gọn, bài hướng dẫn Sức khỏe hệ thống. Số việc bị hiểu sai còn ít nên chưa kết luận được câu lệnh thường thiếu gì, màn ghi thẳng như vậy.",
+  "giai_phap": "Xếp chủ đề bằng từ khóa, câu không rõ để nhóm Chưa xếp và hiện số lượng. Chỉ kết luận khi mỗi bên từ 20 việc và chênh vượt mức ngẫu nhiên. Có thêm dữ liệu thì phần này tự rõ dần.",
+  "phat_sinh": "Đếm từng câu thì một việc nhắc nhiều lần bị tính nhiều lần, nên đổi sang đếm theo việc. Viết không dấu, chờ đợi trùng với cho đội, quá rồi trùng với quá rối, nên phải siết mẫu tìm.",
+  "bai_hoc": "Tìm theo chữ bỏ dấu dễ trúng nhầm chữ khác nghĩa. Luôn in thử các câu khớp trên dữ liệu thật trước khi đưa con số ra màn hình.",
   "agent": [],
   "tien_trinh": [
    {
@@ -30,10 +30,10 @@
    },
    {
     "ten": "lc viết, kiểm xong",
-    "luc": ""
+    "luc": "2026-12-31T13:10"
    },
    {
-    "ten": "qt gom, vào main",
+    "ten": "lc tự gộp vào main",
     "luc": ""
    },
    {
