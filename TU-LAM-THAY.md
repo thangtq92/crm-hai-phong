@@ -29,7 +29,7 @@ Con số ghi "đề xuất" là mức khởi đầu, phải đo trên dữ liệ
 ### TL-01. Cứu đơn giao lỗi (tối đa mức 2, làm đầu tiên)
 - **Khi nào:** đơn vào nhóm cần cứu, tức hãng giao chưa được và không tự giao lại.
 - **Có sẵn:** điều kiện `CUU`, `VE` ở `pk_hanh_trinh.py`; chuông `_don_vuong` ở `bao_tin.py`; màn Hàng hoàn; lý do giao lỗi.
-- **Còn thiếu:** thứ tự ưu tiên, tin soạn sẵn, hạn xử lý, kết quả từng lần cứu.
+- **Đã có thêm:** thứ tự ưu tiên, tin soạn sẵn, kết quả từng lần cứu, báo trưởng nhóm khi quá hạn (`crm/cuu_don.py`, `trung_tam/cuu_don.py`).
 - **Luật xếp:** điểm = tiền thu hộ × khả năng cứu được. Khả năng cứu lấy từ tỷ lệ cứu thành công 90 ngày qua theo lý do. Dưới 30 đơn cùng lý do thì dùng tỷ lệ chung.
 - **CRM làm:** xếp danh sách, soạn tin theo lý do (không nghe máy, sai địa chỉ, hẹn lại, từ chối nhận), giao người đang chăm khách. Người đó không trong ca thì giao người trong ca.
 - **Quá hạn:** 2 giờ trong giờ làm chưa có liên hệ thì báo trưởng nhóm. Ngoài giờ làm thì tính từ đầu ca sau.

@@ -5,10 +5,12 @@ CRM chỉ xếp và soạn, người gọi tự gửi. Kết quả gọi lấy �
 """
 import re
 
+from . import du_an
 from .core import bo_dau, cong_ngay, hom_nay, one
-from .nguon.pk_hanh_trinh import _BUU_TA
+from .nguon.pk_hanh_trinh import _BUU_TA, CUU
 
 SO_NGAY, DU = 90, 30
+TOI_DA = 500  # số đơn chưa ai liên hệ gửi Trung tâm mỗi lượt
 # Xét lần lượt, không dấu. Từ chối đứng trước vì hãng hay ghi "khách không nghe máy, từ chối nhận"
 NHOM = (('tu_choi', ('tu choi', 'khong nhan(?! (?:duoc )?(?:cuoc goi|dien thoai|may))', 'khong dat', 'huy', 'khong muon', 'doi y', 'boom')),
         ('dia_chi', ('dia chi', 'khong tim thay', 'sai duong', 'chuyen noi')),
@@ -64,6 +66,18 @@ def them(db, ds):
         g = one(db.execute('SELECT g.tt, g.ghi, g.luc, u.name ai FROM don_goi g LEFT JOIN users u ON u.id=g.user_id WHERE g.order_id=? AND g.luc>=? ORDER BY g.id DESC LIMIT 1', (r['id'], hut)))
         r['goi'] = g if g and g['tt'] != 'chua' else None
     return ds
+
+
+def chua_goi(db, ng):
+    """Kèm trong GET /noi-bo/bao-tin: {sale, truong, ds: [[mã đơn, lúc giao hụt]]} những đơn cần cứu mà từ lúc hụt chưa ai liên hệ khách.
+    Đã liên hệ: ghi kết quả gọi ở đơn (gọi không nghe máy cũng tính), ghi liên hệ ở khách, ghi ở màn riêng của dự án (luat.da_goi_cuu), hoặc người của cửa hàng đã nhắn trong Tin nhắn. Dự án không biết ca của ai nên giờ chờ do Trung tâm tính (trung_tam/cuu_don.py).
+    ng: bao_tin.Nguoi. truong: người chia khách. Quản lý có đủ mọi quyền nhưng không phải người trực gọi nên không tính vào sale."""
+    nhan = f" AND NOT EXISTS(SELECT 1 FROM chat_hoi h WHERE h.sdt<>'' AND h.sdt=c.phone AND h.shop_luc>={HUT})" if 'chat' in du_an.D['ket_noi'] else ''
+    rieng = du_an.luat().da_goi_cuu(HUT)
+    nhan += f' AND NOT {rieng}' if rieng else ''
+    ds = db.execute(f"""SELECT o.id, {HUT} FROM don_pos d JOIN orders o ON o.id=d.order_id JOIN customers c ON c.id=o.customer_id WHERE {CUU} AND COALESCE({_GOI},'chua')='chua'
+        AND NOT EXISTS(SELECT 1 FROM activities a WHERE a.customer_id=c.id AND a.type='lien_he' AND a.created>={HUT}){nhan} ORDER BY 2 DESC LIMIT ?""", (TOI_DA,)).fetchall()
+    return {'sale': [i for i in ng.co('don', 'nhan_khach') if i not in ng.ql], 'truong': ng.co('don', 'khach_giao'), 'ds': [list(r) for r in ds]}
 
 
 def ket_qua(db, bang, dk, a):
