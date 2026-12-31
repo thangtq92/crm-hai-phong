@@ -132,9 +132,13 @@ class Luat:
                     camp=[dict(ten=c['ten'], chi=c['chi'], dt=c['doanh_thu'], don=c['don'], roas=c['roas']) for c in ds[:20]]) if ds else None
 
     def ads_viec(self, db):
-        """Việc của các camp đang chạy hôm nay, cho Phòng Quảng cáo ở Trung tâm: {chay, da_lam, nhom:{cat, tang, canh, giu, cho}, hoan_cao, cho_duyet, ngay_du, cu}, chỉ số đếm.
+        """Việc của các camp đang chạy hôm nay, cho Phòng Quảng cáo ở Trung tâm: {chay, da_lam, nhom:{cat, tang, canh, giu, cho}, hoan_cao, cho_duyet, cho_ngay (ngày của kế hoạch đang chờ), ngay_du, cu}, chỉ số đếm.
         Dự án không có luật tăng, tắt từng camp thì None."""
         return None
+
+    def ngay_chi(self, db, tu, den):
+        """Các ngày đã có chi phí quảng cáo trong kỳ. Đơn vẫn về ở ngày chưa nạp chi phí, nên ROAS của kỳ thiếu ngày sẽ đẹp hơn thật."""
+        return {r[0] for r in db.execute('SELECT DISTINCT ngay FROM mkt_chi WHERE chi>0 AND ngay BETWEEN ? AND ?', (tu, den))}
 
     def quang_cao(self, db, tu, den):
         """Quảng cáo trong kỳ, cho Tổng quan 360: {ads: None hoặc {chi, dt, don, tin, roas, hoa_von}, hoa_hong: None hoặc số tiền, nguon: chữ ngắn}. Chưa có số thì None."""

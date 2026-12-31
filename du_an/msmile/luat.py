@@ -123,6 +123,10 @@ class Luat(Chung):
         from . import toan_canh
         return toan_canh.dem_viec(db)
 
+    def ngay_chi(self, db, tu, den):
+        from . import toan_canh
+        return toan_canh.ngay_chi(db, tu, den)
+
     def quang_cao(self, db, tu, den):
         from . import toan_canh
         return toan_canh.quang_cao(db, tu, den)

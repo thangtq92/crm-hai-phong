@@ -155,12 +155,20 @@ def so_toan_canh(db, b, q):
     return kq | {'dich_vu': dv_noi_bo.toan_canh(db, ky), 'nguoi': dv_noi_bo.nguoi(db, ky)} if du_an.DV else kq
 
 
+SO_CU = 3  # ngày: tiền chi cũ hơn mức này thì Trung tâm không khuyên theo số
+
+
 def so_quang_cao(db, b, q):
-    """Cho Phòng Quảng cáo ở Trung tâm: 7 ngày đủ gần nhất, 7 ngày trước đó, và việc của camp đang chạy. Cùng số với Tổng quan 360. Không tên camp, không tên người."""
-    luat, den = du_an.luat(), core.cong_ngay(core.hom_nay(), -1)
+    """Cho Phòng Quảng cáo ở Trung tâm: 7 ngày tới ngày cuối đã có tiền chi, 7 ngày trước đó, và việc của camp đang chạy. Cùng số với Tổng quan 360.
+    du, du_truoc: số ngày đã có tiền chi trong mỗi kỳ, dưới 7 thì chưa so được với hòa vốn. Không tên camp, không tên người."""
+    luat, qua = du_an.luat(), core.cong_ngay(core.hom_nay(), -1)
+    chi = luat.ngay_chi(db, core.cong_ngay(qua, -40), qua)
+    den = max(chi, default=qua)
     tu = core.cong_ngay(den, -6)
+    ttu, tden = core.cong_ngay(tu, -7), core.cong_ngay(tu, -1)
     nay = luat.quang_cao(db, tu, den)
-    return {'tu': tu, 'den': den, 'nay': nay['ads'], 'nguon': nay['nguon'], 'truoc': luat.quang_cao(db, core.cong_ngay(tu, -7), core.cong_ngay(tu, -1))['ads'], 'viec': luat.ads_viec(db)}
+    return {'tu': tu, 'den': den, 'cu': den < core.cong_ngay(core.hom_nay(), -SO_CU), 'nay': nay['ads'], 'nguon': nay['nguon'], 'du': sum(tu <= n for n in chi),
+            'truoc': luat.quang_cao(db, ttu, tden)['ads'], 'du_truoc': sum(ttu <= n <= tden for n in chi), 'viec': luat.ads_viec(db)}
 
 
 def so_thanh_tich(db, b, q):

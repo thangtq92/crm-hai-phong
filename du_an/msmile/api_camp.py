@@ -687,8 +687,9 @@ def dem_viec(db):
     for r in chay:
         if (r['camp'], r['tk']) not in da:
             nhom[viec(r, s.co_don_den >= s.nay)['nhom']] += 1
+    cho = db.execute("SELECT ngay,COUNT(*) FROM camp_ke_hoach WHERE ngay>=? AND tt='de_xuat' AND du_phong=0 GROUP BY ngay ORDER BY ngay LIMIT 1", (s.nay,)).fetchone()  # ngày gần nhất còn chờ: màn kế hoạch mở theo từng ngày
     return dict(chay=len(chay), da_lam=len(chay) - sum(nhom.values()), nhom=nhom, hoan_cao=sum(_hoan_cao(r) for r in chay), ngay_du=s.ngay_du, cu=s.cu,
-                cho_duyet=db.execute("SELECT COUNT(*) FROM camp_ke_hoach WHERE ngay>=? AND tt='de_xuat' AND du_phong=0", (s.nay,)).fetchone()[0])
+                cho_duyet=cho[1] if cho else 0, cho_ngay=cho[0] if cho else '')
 
 
 def _luu_lenh(db, s, ds):

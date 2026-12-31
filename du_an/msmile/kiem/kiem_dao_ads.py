@@ -109,7 +109,18 @@ def khop(n):
 a(0, '1-tot', 'BD1', 70000); cd = da_.tong_quan(X(ky='nay')); db.execute('DELETE FROM ads_ngay WHERE ngay=?', (ng(0),))
 tq = [[cd['co'], cd['co_don'], cd['tong']['chi']], tq['nay']['co'], [tq[n]['co'] and khop(n) for n in ('qua', 'ba', 'bay')], [tq['ba']['tu'], tq['ba']['den']] == [ng(-3), ng(-1)], tq['qua']['tong']['chi'], tq['qua']['lang_phi']['camp']]
 du = {n: [t[c] for c in ('tu', 'den')] for n, t in ((n, da_.dao(X(ky=n))) for n in ('nay', 'qua', '3'))}
-print(json.dumps(dict(dem=dem, dem_dung=[[[x['nhom'] for x in v['chay'] if not x['da_lam']], sum(x['da_lam'] for x in v['chay'])] for v in (r, sau)], cho_duyet=sum(not x['du_phong'] and x['tt'] == 'de_xuat' for x in sau['ds']), ke_camp=ke_camp, b=b, tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
+from crm import noi_bo; i = [500]
+qc = lambda: {k_: v for k_, v in noi_bo.so_quang_cao(db, {}, {}).items() if k_ in ('den', 'cu', 'du', 'du_truoc', 'nay', 'viec')}
+for t_ in ('ads_ngay', 'ds_dong', 'camp_ke_hoach'):
+    db.execute('DELETE FROM ' + t_)
+for n in range(-14, 0):
+    a(n, 'deu', 'BD1', 1000000, 2000000)
+db.commit(); pqc = [qc()]
+db.execute('DELETE FROM ads_ngay WHERE ngay>?', (ng(-4),)); db.commit(); pqc.append(qc())      # đơn vẫn về, tiền chi dừng ba ngày
+db.execute('DELETE FROM ads_ngay WHERE ngay>?', (ng(-6),)); db.commit(); pqc.append(qc())
+db.execute('DELETE FROM ads_ngay WHERE ngay=?', (ng(-8),)); db.commit(); pqc.append(qc())
+luat2 = [k.lenh(dict(chi_tu_dau=180000, don_tu_dau=1, hoan=h, mau_nho=False, lo_2_ngay=True, bien=.5, hang='Thử thêm', roas3=1, hoa_von=3))['hanh_dong'] for h in (0, 20)]
+print(json.dumps(dict(pqc=pqc, luat2=luat2, ng4=[ng(-1), ng(-4), ng(-6)], dem=dem, dem_dung=[[[x['nhom'] for x in v['chay'] if not x['da_lam']], sum(x['da_lam'] for x in v['chay'])] for v in (r, sau)], cho_duyet=sum(not x['du_phong'] and x['tt'] == 'de_xuat' for x in sau['ds']), ke_camp=ke_camp, b=b, tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
   tien=[r['tran_ngan_sach'], r['dang_chi'], r['tong_ngan_sach'], r['con_lai']], tre=r['tre'], lap_cu=[r['lap_cu'], sau['lap_cu'], k.api_quyet_dinh(X())['lap_cu']], sau=[len(sau['ds']), sum(x['ngan_sach'] for x in sau['ds'] if not x['du_phong']), sau['tong_ngan_sach'], sau['con_lai'], sau['tran_ngan_sach'], sau['dang_chi']],
   lam=[x['camp'] for x in sau['chay'] if x['da_lam']], quyen=core.ROUTES[('GET', '/api/camp/quyet_dinh')][1]), ensure_ascii=False))
 """
@@ -163,6 +174,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('ngân sách mới tính từ ngân sách đang đặt, tắt thì về 0', c['1-tot']['da_dat'] and c['1-tot']['ngan_sach'] == 200000 and c['1-tot']['ngan_sach_moi'] == 200000 * (100 + c['1-tot']['pt']) // 100 and c['4-khong-don']['ngan_sach_moi'] == 0, (c['1-tot'], c['4-khong-don']))
         ok('việc mất tiền đứng trước', k['thu'] == sorted(k['thu'], key=['cat', 'tang', 'canh', 'giu', 'cho'].index), k['thu'])
         ok('số camp gửi Phòng Quảng cáo khớp màn Tăng, tắt, lên camp, bỏ camp đã làm', all([sorted(g), n] == [sorted(m for m, s in d['nhom'].items() for _ in range(s)), d['da_lam']] and d['chay'] == len(g) + n for d, (g, n) in zip(k['dem'], k['dem_dung'])) and k['dem'][1]['cho_duyet'] == k['cho_duyet'] > 0 and k['dem'][1]['da_lam'] == 1, (k['dem'], k['dem_dung'], k['cho_duyet']))
+        q = k['pqc']
+        ok('Phòng Quảng cáo: tiền chi dừng ba ngày thì kỳ lùi theo, ROAS không đẹp lên', [x['den'] for x in q] == [*k['ng4'], k['ng4'][2]] and [x['nay']['roas'] for x in q] == [2.0] * 3 + [q[3]['nay']['roas']] and [x['cu'] for x in q] == [False, True, True, True], q)
+        ok('Phòng Quảng cáo: kỳ thủng ngày thì nói rõ thiếu', [x['du'] for x in q] == [7, 7, 7, 6], [(x['du'], x['du_truoc']) for x in q])
+        ok('luật ghi ở Phòng Quảng cáo đúng thứ tự: lỗ hai ngày thì tắt dù mới chi ít, hoàn cao thì chỉ giữ', k['luat2'] == ['tat', 'giu'], k['luat2'])
         ok('tiền còn lại = trần trừ đang chạy trừ camp mới', k['tien'][3] == k['tien'][0] - k['tien'][1] - k['tien'][2] and k['sau'][3] == k['sau'][4] - k['sau'][5] - k['sau'][2] and k['sau'][1] == k['sau'][2] and k['sau'][0] > 0 and k['sau'][3] >= 0, (k['tien'], k['sau']))
         ok('số đủ tới hôm qua thì không báo trễ; lập trước lần nạp số thì nhắc lập lại', k['tre'] == 0 and k['lap_cu'] == [False, False, True], (k['tre'], k['lap_cu']))
         th = c['1-tot']['theo']

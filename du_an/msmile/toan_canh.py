@@ -70,6 +70,15 @@ def ads_theo_nguoi(db, tu, den):
     return []
 
 
+def ngay_chi(db, tu, den):
+    """Các ngày đã có tiền chi, ở đúng nguồn mà quang_cao() dùng."""
+    for g, *_ in _cac_nguon():
+        ds = {r[0] for r in db.execute(f'SELECT DISTINCT ngay FROM {g.ads} WHERE mess=1 AND chi>0 AND ngay BETWEEN ? AND ?', (tu, den))}
+        if ds:
+            return ds
+    return set()
+
+
 def quang_cao(db, tu, den):
     """Cùng số tổng với Phân tích Ads và Ads từ POS, Facebook. Không cộng hai nguồn."""
     for g, ten, luc in _cac_nguon():

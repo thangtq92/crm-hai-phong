@@ -36,8 +36,8 @@ VAI = (
 
 BAI_HOC = (  # (luật, vì sao, mã vai giữ luật)
     ('Chi 250.000đ mà chưa có đơn thì tắt', 'Để thêm một ngày là mất thêm một ngày tiền', 'qc-truc-so'),
-    ('Dưới hòa vốn hai ngày liền thì giảm 30%, lỗ nặng thì tắt', 'Một ngày xấu có thể do may rủi, hai ngày thì không', 'qc-truc-so'),
-    ('Chưa chi đủ 250.000đ trong 3 ngày thì chưa kết luận', 'Tắt sớm là bỏ nhầm camp tốt', 'qc-truc-so'),
+    ('Dưới hòa vốn hai ngày liền thì giảm 30%, lỗ nặng thì tắt', 'Một ngày xấu có thể do may rủi. Mã đang hoàn cao thì xem riêng, không theo luật này', 'qc-truc-so'),
+    ('Chưa chi đủ 250.000đ trong 3 ngày thì chưa kết luận, trừ khi đã lỗ hai ngày liền', 'Tắt sớm là bỏ nhầm camp tốt', 'qc-truc-so'),
     ('Tăng mỗi lần 10% đến 20%, không tăng gấp đôi', 'Tăng mạnh làm camp phải học lại từ đầu', 'qc-truc-so'),
     ('Tổng chi một ngày không quá trung bình 3 ngày gần nhất cộng 20%', 'Giữ tiền trong tầm kiểm soát khi nhiều camp cùng tăng', 'qc-ke-hoach'),
     ('Mã hoàn từ 15% trở lên thì không lên mới, không nhân bản', 'ROAS đẹp trước khi hoàn, lỗ sau khi hoàn', 'qc-chon-hang'),

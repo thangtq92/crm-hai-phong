@@ -62,7 +62,7 @@ def _tat():
     if not goi_thue.LA_KHACH:
         return set()
     da, tt = tinh_nang.man_tat(goi_thue.tinh_nang_co())
-    return goi_thue.CAM_MAN | da | tt
+    return goi_thue.CAM_MAN - goi_thue.TRUNG_MAN | da | tt
 
 
 def _tinh(u):

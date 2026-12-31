@@ -82,15 +82,23 @@ with May(8761) as m:
     r = chu.post('/tt/api/du-an/tao', {'ma': 'ban-thu', 'ten': 'Bán Thử', 'nguoi': [], 'quan_ly': i_tn, 'kem_toi': True, 'don_vi': 'hộp', 'san_pham': [], 'combo': [], 'truong': [], 'moc_follow': [{'n': 1, 'ten': 'Gọi lại'}], 'moc_cskh': [{'n': 3, 'ten': 'Hỏi thăm'}], 'nguon': ['Facebook'], 'ly_do': ['Giá cao']})
     o = chu.get(D + '?doi=qc')[1]['qc']
     kt('dự án bán hàng chưa nhập chi quảng cáo: hỏi được, ghi là chưa có', r[0] == 200 and [(x['ma'], x['nay'], x['loi']) for x in o] == [('ban-thu', None, '')], (r, o))
-    v = {'chay': 9, 'da_lam': 1, 'nhom': {'cat': 2, 'tang': 1, 'canh': 0, 'giu': 3, 'cho': 2}, 'hoan_cao': 0, 'cho_duyet': 4, 'ngay_du': '2026-12-30', 'cu': False}
-    x = {'ma': 'a', 'ten': 'A', 'nay': {'chi': 100, 'roas': 1.0, 'hoa_von': 2.0}, 'viec': v, 'dich': '/a/#phan-tich', 'dich_viec': '/a/#dao-ads'}
+    v = {'chay': 9, 'da_lam': 1, 'nhom': {'cat': 2, 'tang': 1, 'canh': 0, 'giu': 3, 'cho': 2}, 'hoan_cao': 0, 'cho_duyet': 4, 'cho_ngay': '2026-12-31', 'ngay_du': '2026-12-30', 'cu': False}
+    x = {'ma': 'a', 'ten': 'A', 'nay': {'chi': 100, 'roas': 1.0, 'hoa_von': 2.0}, 'viec': v, 'cu': False, 'du': 7, 'dich': '/a/#phan-tich', 'dich_viec': '/a/#dao-ads', 'dich_duyet': '/a/#dao-ads?ngay=2026-12-31'}
     n = lambda *q: [i[2] for i in Q.nghen(q) if i[0]]  # noqa: E731
-    kt('chỗ kẹt: camp nên tắt, camp đáng tăng, dưới hòa vốn', len(n(x)) == 3 and '2 camp nên tắt' in n(x)[0], n(x))
-    kt('số đã cũ thì không khuyên tắt hay tăng', not any('camp' in i for i in n(x | {'viec': v | {'cu': True}, 'nay': None})) and len(n(x | {'viec': v | {'cu': True}, 'nay': None})) == 1)
+    kt('chỗ kẹt: camp nên tắt, camp đáng tăng, dưới hòa vốn', len(n(x)) == 4 and '4 camp chờ duyệt' in n(x)[0] and '2 camp nên tắt' in n(x)[1], n(x))
+    c = x | {'cu': True}
+    kt('số đã cũ: chỉ nhắc lấy số mới, không khuyên tắt, tăng, không nói lỗ', [i for i in n(c) if 'chờ duyệt' not in i] == ['A: số quảng cáo đã cũ'] and set(Q.chinh([c])) == {2} and Q.chinh([c, x])[6][0] == 2, (n(c), Q.chinh([c])))
+    kt('thiếu ngày tiền chi thì không nói lỗ', not any('hòa vốn' in i for i in n(x | {'du': 6})) and any('hòa vốn' in i for i in n(x)))
+    kt('cổng duyệt mở đúng ngày đang chờ; nhiều dự án cùng chờ thì không mở nhầm một nơi', Q.cong([x], None, '')[1][2].endswith('?ngay=2026-12-31') and Q.cong([x, x], None, '')[1][2] == '' and Q.cong([x, x | {'viec': v | {'cho_duyet': 0}}], None, '')[1][2] == x['dich_duyet'])
     kt('chưa biết mức hòa vốn thì không nói lỗ', n(x | {'viec': None, 'nay': {'chi': 100, 'roas': 1.0, 'hoa_von': None}}) == [])
     kt('số ở bước và cổng cộng đủ các dự án', Q.chinh([x, x])[5][0] == 18 and Q.cong([x, x], None, '')[1][:1] == (8,) and Q.cong([], None, '')[1][0] is None and Q.chinh([]) == {})
     cu, phong_marketing.du_an.goi = phong_marketing.du_an.goi, lambda ma, *a, **k: {'vai': ['mkt-a'] if ma == 'khac' else []}
     ds = [{'ma': x, 'ten': x, 'trang_thai': 'chay'} for x in ('khac', 'hai-phong-global')]
     kt('mở lên là dự án Hải Phong Global, chưa chạy thì lấy dự án nhiều vai nhất', phong_marketing.chon(ds, '')[0]['ma'] == 'hai-phong-global' and phong_marketing.chon(ds[:1], '')[0]['ma'] == 'khac')
     phong_marketing.du_an.goi = cu
+    from trung_tam import huong_dan_quyen, tinh_nang
+    g_cu = goi_thue.LA_KHACH, goi_thue.tinh_nang_co
+    goi_thue.LA_KHACH, goi_thue.tinh_nang_co = True, lambda: list(tinh_nang.DS)
+    kt('công ty thuê: mất màn Phòng Media ở Trung tâm nhưng giữ bài hướng dẫn Phòng Media của dự án', goi_thue.loc_man(['phong-media', 'cham-cong']) == ['cham-cong'] and 'phong-media' not in huong_dan_quyen._tat() and 'phong-marketing' in huong_dan_quyen._tat())
+    goi_thue.LA_KHACH, goi_thue.tinh_nang_co = g_cu
     kt('công ty thuê không có màn này', {'phong-marketing', 'phong-media', 'phong-quang-cao'} <= goi_thue.CAM_MAN and D in goi_thue.CAM_API)
