@@ -37,6 +37,7 @@ for p in ('loi/web/js/khung-app.js', 'trung_tam/web/js/vao.js', 'trung_tam/web/j
 
 kt('ô nhập trên di động giữ 16px để iPhone không tự phóng', re.search(r'pointer: coarse\) \{ input[^}]*textarea \{ font-size: 16px !important', doc('loi/web/css/chung.css')))
 js = doc('loi/web/js/khung-app.js')
+kt('chạm ảnh lớn mới tải mã phóng, hai nơi đều khai gói tải sau', 'App.phongAnh(e)' in js and 'App.phongAnh = ' in doc('loi/web/js/phong-anh.js') and all("('phongAnh',)" in doc(p) for p in ('loi/crm/giao_dien.py', 'trung_tam/tep.py')))
 kt('hai khung xem ảnh lớn đều phóng được trong khung', all(c in js and any(c[1:] in doc(p) for p in ('trung_tam/web/js/viec-chung.js', 'trung_tam/web/js/trao-doi-hop.js')) for c in ('.vc-xem', '.cnb-xem-anh')))
 print(f'tat_phong_kiem.py: {dat}/{dat + sai} đạt')
 sys.exit(bool(sai))
