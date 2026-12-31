@@ -24,6 +24,7 @@ from .nen import Loi, chuoi, ghi, khong_dau, nhat_ky, one, route, rows, so_nguye
 KIEU = {'chu', 'dai', 'chon', 'nhieu', 'ngay', 'so', 'co'}
 MA = re.compile(r'[a-z][a-z0-9-]{1,30}')
 CHO_MO = 40  # giây chờ dự án chạy
+KHAI_HONG = 'Tệp khai báo của dự án bị hỏng. Lấy lại bản cũ trong thư mục lich-su của dự án'
 _KHOA = threading.Lock()  # mỗi lúc chỉ tạo hoặc sửa một dự án
 
 
@@ -73,7 +74,7 @@ def _doc_khai(ma):
             return d
     except (OSError, ValueError):
         pass
-    raise Loi('Tệp khai báo của dự án bị hỏng. Lấy lại bản cũ trong thư mục lich-su của dự án')
+    raise Loi(KHAI_HONG)
 
 
 def _phien(ma):
@@ -389,8 +390,16 @@ def _co_rieng(ma, khai):
     return bool(khai.get('api') or khai.get('js')) or any(t.endswith('.py') for t in os.listdir(_thu_muc(ma)))
 
 
+def _dung_dang(khai):
+    """Khai báo sửa tay sai dạng thì báo rõ, không để màn Thiết lập vỡ giữa chừng."""
+    du = lambda k, o: isinstance(khai.get(k, []), list) and all(isinstance(t, dict) and all(isinstance(t.get(c), str) for c in o) for t in khai.get(k, []))  # noqa: E731
+    if not du('truong', ('khoa', 'ten', 'kieu')) or not du('san_pham', ('ma', 'ten')) or not isinstance(khai.get('bien_the', []), list):
+        raise Loi(KHAI_HONG)
+
+
 def _giu(ma, khai):
     """(cột đang có, {khóa ô: lý do không được bỏ})."""
+    _dung_dang(khai)
     cot, co = _cot_va_dang_dung(ma, khai.get('truong', []))
     giu = {k: 'du_lieu' for k in co}
     if (khai.get('nhom_khach') or {}).get('khoa'):
@@ -471,8 +480,8 @@ def _cho_song(ma, cho):
         time.sleep(.1)
     else:
         return 'Dự án mở quá lâu'
-    try:  # lệnh này chạy qua cả dữ liệu lẫn luật riêng của dự án
-        du_an.goi(ma, 'GET', f'/noi-bo/so-ngay?tu={nen.hom_nay()}&den={nen.hom_nay()}')
+    try:  # lệnh này chạy qua cả dữ liệu lẫn luật riêng của dự án. Vừa mở xong mọi người cùng tải lại nên phải xếp hàng: chờ hết hạn chung, chậm chưa phải là hỏng
+        du_an.goi(ma, 'GET', f'/noi-bo/so-ngay?tu={nen.hom_nay()}&den={nen.hom_nay()}', cho=max(10, het - time.time()))
     except Loi as e:
         return e.msg
     return ''

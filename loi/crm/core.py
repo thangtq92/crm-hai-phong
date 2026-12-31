@@ -260,8 +260,15 @@ _nho_chung, _khoa_nho, _the_he = {}, threading.Lock(), [0]  # tên -> {khóa: (c
 _so_nho, _nho_byte = OrderedDict(), [0]  # (tên, khóa) -> (số byte, lúc dùng cuối), cũ nhất đứng đầu; tổng số byte. Đọc, ghi khi giữ _khoa_nho
 
 
+class DaCan(list):
+    """Danh sách tự khai số byte ở nang. Dành cho danh sách mà nhiều dòng cùng trỏ vào một chỗ nhớ: cân từng dòng thì phần dùng chung bị đếm lặp."""
+    nang = 0
+
+
 def co_byte(o, _mau=24):
     """Ước lượng số byte một kết quả chiếm. Danh sách dài thì cân `_mau` phần tử rải đều rồi nhân lên, nên cỡ nào cũng dưới một phần nghìn giây."""
+    if isinstance(o, DaCan) and o.nang:
+        return o.nang
     if isinstance(o, dict):
         n, ds = len(o), islice(o.items(), 0, None, max(1, len(o) // _mau))
         can = [co_byte(k, _mau) + co_byte(v, _mau) for k, v in ds]

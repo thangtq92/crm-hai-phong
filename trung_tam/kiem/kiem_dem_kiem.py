@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import threading
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
@@ -13,10 +14,11 @@ sys.path.insert(0, GOC)
 A, D = '/tt/api/phong-lap-trinh/kiem-dem', '/tt/api/so-yeu-cau/duyet'
 with May(0) as m:
     os.environ['HP_DU_LIEU'], os.environ['HP_DU_AN'] = m.tam, os.path.join(m.tam, 'du_an')
-    from trung_tam import kd_soi as K, kiem_dem as N, nen, so_loi, suc_khoe
+    from trung_tam import kd_soan, kd_soi as K, kiem_dem as N, nen, so_loi, suc_khoe
     kt = m.kt
     kt('bài kiểm dùng đúng dữ liệu tạm', nen.DB_PATH.startswith(m.tam), nen.DB_PATH)
     d = nen.db()
+    kd_soan.cau_truc.doc = lambda: ({'chay': {'tt GET /tt/api/hong-nang': {'tep': 'trung_tam/nen.py', 'dong': 12, 'ai': '', 'bang': {}}}, 'tep': {'trung_tam/nen.py': {'dong': 99}}, 'phep': []}, False)
     d.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc) VALUES(900000,'moc','tay','mốc','loai','2026-01-01')")  # mã nhỏ trùng việc thật Sổ yêu cầu đã ghi xong
 
     # Khung giờ và thứ tự
@@ -75,6 +77,21 @@ with May(0) as m:
     kt('lọc và phân trang', q.get(A + '?tt=theo_doi')[1]['tong'] == 2 and len(q.get(A + '?moi=1')[1]['ds']) == 1 and q.get(A + '?tt=la')[0] == 400 and q.get(A + '?ma=an-cung')[1]['tong'] == 0)
 
     # Duyệt
+    cu, N.kd_soan.cau_truc.doc = N.kd_soan.cau_truc.doc, lambda: (None, True)
+    try:
+        N.duyet(1, [r['ds'][0]['id']])
+        ly = ''
+    except nen.Loi as e:
+        ly = e.msg
+    kt('chưa đọc xong mã thì nói chờ, không tạo việc cụt', 'đang đọc mã' in ly and yc() == dau and not N.danh_sach('chu', '', 1, 30)['doc_ma'], ly)
+    N.kd_soan.cau_truc.doc = cu
+    for _ in range(120):  # máy chủ vừa mở, đợi đọc xong mã
+        if q.get(A)[1]['doc_ma']:
+            break
+        time.sleep(1)
+    m1 = dict(d.execute("SELECT * FROM kd_muc WHERE khoa LIKE 'hong_duong-%'").fetchone())
+    cau = kd_soan.soan_duyet([m1], kd_soan.ma_that(), kd_soan.so_lieu([m1]))
+    kt('câu việc nêu đường, tệp, số đo', 'GET /api/hong-nang' in cau[1] and all(x in cau[0] for x in ('20 lượt hỏng trong 100 lượt', 'trung_tam/nen.py dòng 12')), cau)
     td = d.execute("SELECT id FROM kd_muc WHERE tt='theo_doi'").fetchone()[0]
     i = next(x['id'] for x in r['ds'] if 'hong-nang' in x['tieu'])
     kt('mục chưa đạt soát thì không duyệt được', q.post(A, {'viec': 'duyet', 'ids': [td]})[0] == 400 and yc() == dau)
@@ -85,7 +102,7 @@ with May(0) as m:
     [t.join() for t in ls]
     kt('bấm bốn lần cùng lúc chỉ ra một việc', sorted(kq) == [200, 400, 400, 400] and yc() == dau + 1, (kq, yc()))
     v1 = dict(d.execute('SELECT * FROM yc_muc ORDER BY id DESC LIMIT 1').fetchone())
-    kt('việc mang đủ bằng chứng, vào ngăn chờ đội nhận, ghi ai duyệt', v1['tt'] == 'hang' and v1['uu'] == 1 and '20 trong 100' in v1['hoi'] and 'hong-nang' in v1['tieu'] and v1['doi_boi'] == 1, v1)
+    kt('việc vào ngăn chờ đội nhận, ghi ai duyệt; đường không có trong mã thì không chép', v1['tt'] == 'hang' and v1['uu'] == 1 and 'chưa đối chiếu' in v1['hoi'] and 'hong-nang' not in v1['hoi'] and v1['doi_boi'] == 1, v1)
     j = next(x['id'] for x in r['ds'] if x['loai'] == 'dia')
     kt('bỏ qua phải có lý do', q.post(A, {'viec': 'bo', 'ids': [j], 'ly': ''})[0] == 400 and q.post(A, {'viec': 'bo', 'ids': [j], 'ly': 'Đang nâng ổ'})[0] == 200)
     kt('thân gửi lạ thì từ chối', [q.post(A, b)[0] for b in ({}, {'viec': 'la', 'ids': [1]}, {'viec': 'duyet', 'ids': 'x'}, {'viec': 'duyet', 'ids': [10**6]})] == [400] * 4)
@@ -131,5 +148,6 @@ with May(0) as m:
     N.bao_sang(dt.datetime.now())
     N.bao_sang(dt.datetime.now())
     tb = d.execute("SELECT COUNT(*),MAX(tieu) FROM tb_tin WHERE khoa LIKE 'kd:%'").fetchone()
+    kt('chuông mở thẳng ngăn chờ duyệt', d.execute("SELECT * FROM tb_tin WHERE khoa LIKE 'kd:%'").fetchone()['duong'].endswith('the=kiem-dem&tt=chu'))
     kt('buổi sáng một tin, không lặp', tb[0] == 1 and 'chờ bạn duyệt' in tb[1], tuple(tb))
     kt('không lộ đường dẫn máy chủ', m.tam not in json.dumps(q.get(A)[1]))

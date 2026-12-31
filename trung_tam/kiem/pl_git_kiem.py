@@ -101,6 +101,33 @@ with May(0) as m:
     kt('bên kia bắt đầu làm thì đổi sang đang làm', r['lc-moi-giao']['buoc'] == 'viet', r)
     kt('nhánh đã xóa thì việc biến mất, kể cả khi tài khoản đó hết việc', not any(k.startswith('qt-') for k in r), r)
 
+    # Mã việc mà nhánh báo đã sửa xong
+    dong = lambda tt, *ma, **k: {'id': 'x', 'tt': tt, 'hoi': 'Sửa lỗi', 'duyet': list(ma)} | k  # noqa: E731
+    NHANH['viec/th-bao-xong'], SHA['viec/th-bao-xong'] = (2, 2, [dong('dang', 'YC-31'), dong('cho_ban', 'YC-32'), dong('cho_len', 'YC-33', 5, 'YC-x', 'YC-0'), dong('xong', 'YC-34'), dong('cho_len', duyet='YC-35')], None), 'e' * 40
+    G.mot_lan()
+    kt('chỉ dòng Chờ lên bản, Xong mới là đã sửa xong; mã sai kiểu thì bỏ', G.bao_xong() == {33, 34}, G.bao_xong())
+    luu = G.da_biet()['nhanh']
+    del luu['viec/th-bao-xong']['xong']  # như dữ liệu ghi từ bản trước
+    G._luu(luu, '')
+    kt('nhánh đọc từ bản trước chưa có phần này thì chưa tính, nhịp sau đọc lại', G.bao_xong() == set() and G.mot_lan() and G.bao_xong() == {33, 34})
+    kt('đọc đủ thì nói là đã đọc', not G.chua_doc(), G.da_biet())
+    SHA['viec/th-bao-xong'], so_hong[:] = 'c' * 40, ['viec/th-bao-xong']
+    G.mot_lan()
+    kt('Sổ của nhánh chưa tải được: nói là chưa đọc được, không coi là chưa báo xong', G.bao_xong() == set() and G.chua_doc())
+    so_hong.clear()
+    G.mot_lan()
+    kt('tải lại được thì có ngay ở nhịp sau, dù nhánh không đổi', G.bao_xong() == {33, 34} and not G.chua_doc())
+    hong[:] = [tai_ngoai.MatNoi('mất nối')]
+    G.mot_lan()
+    kt('GitHub hỏng thì giữ phần đã biết và nói chưa đọc được', G.bao_xong() == {33, 34} and G.chua_doc())
+    hong.clear()
+    G.mot_lan()
+    NHANH['viec/th-bao-xong'] = (0, 2, None, None)
+    SHA['viec/th-bao-xong'] = 'd' * 40
+    G.mot_lan()
+    kt('nhánh đã gộp thì không tính', G.bao_xong() == set())
+    del NHANH['viec/th-bao-xong'], SHA['viec/th-bao-xong']
+
     # Sổ của một nhánh hỏng thì chỉ nhánh đó thiếu tên, các nhánh khác vẫn có tin
     for i, xau in enumerate((None, 5, {'a': 1}, [5, {'hoi': '\ud800', 'tt': 'dang'}])):
         NHANH['viec/th-so-hong'], SHA['viec/th-so-hong'] = (1, 3, xau, None), f'{900 + i:040x}'

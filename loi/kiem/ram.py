@@ -43,6 +43,9 @@ print('lâu không ai xem thì trả hết:', core._nho_byte[0] == 0 and not cor
 c = None  # biến ở trên còn giữ một kết nối, bỏ ra mới đếm đúng
 co = core.co_byte(['x' * 1000] * 5000)
 print('ước lượng cỡ sát thật:', 5_000_000 < co < 5_500_000)
+chung = core.DaCan([['x' * 1000]] * 5000)
+truoc, chung.nang = core.co_byte(chung), 50_000
+print('danh sách tự khai cỡ thì tin số đó, chưa khai thì vẫn cân:', truoc > 5_000_000 and core.co_byte(chung) == 50_000 and core.co_byte({'a': chung}) < 60_000)
 
 
 def ket_noi():
@@ -93,7 +96,7 @@ def kiem(t):
     p = subprocess.run([sys.executable, '-c', MA, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))], capture_output=True, text=True, encoding='utf-8', timeout=120,
                        env={**os.environ, 'CRM_DU_AN': t.du_an, 'CRM_DB': os.path.join(t.tmp.name, 'ram', 't.db'), 'PYTHONUTF8': '1'})
     dong = [d.rsplit(': ', 1) for d in p.stdout.splitlines()]
-    t.ok('chạy hết các phép thử RAM', p.returncode == 0 and len(dong) == 14, (len(dong), p.stderr[-700:]))
+    t.ok('chạy hết các phép thử RAM', p.returncode == 0 and len(dong) == 15, (len(dong), p.stderr[-700:]))
     for ten, kq in dong:
         t.ok(ten, kq == 'True', kq)
     ma, dau, n, d = _hoi(t, t.ql)

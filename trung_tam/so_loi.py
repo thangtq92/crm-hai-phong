@@ -181,6 +181,11 @@ def chay():
 
 
 # ---------- API ----------
+def cac_ma():
+    """Mã dự án có thật, kể cả dự án đang tắt, và Trung tâm."""
+    return {'trung-tam', *(r[0] for r in nen.db().execute('SELECT ma FROM du_an'))}
+
+
 @route('POST', '/tt/api/su-co')
 def nhan(x):
     """Trình duyệt tự báo. Mọi chữ đều che lại lần nữa ở đây, vì không tin phía gửi."""
@@ -194,7 +199,7 @@ def nhan(x):
             return {'ok': True}
     b = x.body
     ma, dau = chuoi(b.get('ma'), 31), b.get('dau') if isinstance(b.get('dau'), list) else []
-    if not re.fullmatch(r'tt|[a-z][a-z0-9-]{1,30}', ma):
+    if ma != 'tt' and (ma == 'trung-tam' or ma not in cac_ma()):
         raise Loi('Không rõ dự án')
     # Vết chỉ nhận dạng "tênHàm (tệp:dòng:cột)", không nhận chữ tự do
     dau = [m[0] for m in (re.match(r'[\w$.<>\[\] ]{0,80} ?\([\w./-]{0,80}(?::\d{1,7}){0,2}\)', str(v)) for v in dau[:10]) if m]
@@ -258,11 +263,12 @@ def xem(x):
         c.close()
 
 
-def danh_dau(c, i, tt, ban='', ghi_chu=''):
+def danh_dau(c, i, tt, ban='', ghi_chu='', giu_goi=True):
+    """giu_goi: người bấm Đã sửa thì trang còn mở bằng gói cũ gặp lại chưa tính là tái phát. Máy tự đóng thì gặp lại là tái phát."""
     r = c.execute('SELECT kem FROM su_co WHERE id=?', (i,)).fetchone()
     if not r:
         raise Loi('Không thấy lỗi này', 404)
-    c.execute("UPDATE su_co SET tt=?, sua_luc=?, sua_ban=?, sua_goi=?, ghi=?, cho='' WHERE id=?", (tt, bay_gio() if tt == 'da_sua' else '', ban[:20], json.loads(r['kem']).get('goi', '') if tt == 'da_sua' else '', ghi_chu[:500], i))
+    c.execute("UPDATE su_co SET tt=?, sua_luc=?, sua_ban=?, sua_goi=?, ghi=?, cho='' WHERE id=?", (tt, bay_gio() if tt == 'da_sua' else '', ban[:20], json.loads(r['kem']).get('goi', '') if tt == 'da_sua' and giu_goi else '', ghi_chu[:500], i))
 
 
 @route('POST', '/tt/api/so-loi/danh-dau', vai=('chu',))

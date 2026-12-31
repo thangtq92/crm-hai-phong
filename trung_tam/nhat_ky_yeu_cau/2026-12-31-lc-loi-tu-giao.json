@@ -1,0 +1,68 @@
+[
+ {
+  "id": "lc-3112-loi-tu-giao",
+  "luc": "2026-12-31T19:20",
+  "phien": "Cloud 31/12, đội lc",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "tt": "cho_len",
+  "hoi": "Vẫn còn rất nhiều lỗi, phải tự động đẩy sang việc sửa cho agent hàng ngày",
+  "ket_qua": "Đã viết và vá theo soát bảo mật và ghép vào bản 9.9. Chủ dự án giao thẳng trong phiên lc nên không có mã YC. Sau đêm soi, lỗi ở hai đường chỉ đọc (tin tức, việc mẫu) tự thành việc cho đội, tối đa 5 việc mỗi đêm; mọi lỗi khác chờ bạn duyệt. Việc tự giao dừng ở nhánh, bạn duyệt mới lên bản. Việc xong, có người dùng lại, 3 ngày không gặp lại thì lỗi tự thành Đã sửa. Có công tắc tắt ngay ở màn Lỗi soi ban đêm. Ngăn Chờ duyệt có ô Chọn tất cả và nút Giao sửa, tối đa 30 mục một lần; CRM chỉ tích sẵn mục nó chắc là an toàn, hiện là 1 trong 1.087 đường. Nhiều lỗi cùng một đường thành một việc. Lệnh gộp hỏi CRM và từ chối việc tự giao khi bạn chưa bấm Cho lên bản; nút này chỉ hiện khi đội đã ghi là sửa xong.",
+  "van_de": "Đêm soi đã tìm và soát lỗi nhưng dừng ở ngăn Chờ duyệt, nên đội không có việc để nhận nếu bạn chưa bấm. Chữ trong Sổ lỗi thì ai mở CRM cũng gửi lên được, tự giao nguyên văn là để người ngoài ra lệnh cho đội. Soát bảo mật bản đầu thấy một nhân viên gửi dấu vết bịa là lái được agent vào tệp lõi, và một tài khoản chiếm hết chỗ của cả đêm. Lần soát hai thấy thêm: câu dặn dừng ở nhánh không ai chặn, câu lỗi có cả nháy đơn lẫn nháy kép lọt tên ra ngoài, đường đọc Sổ lỗi từ xa còn trả nguyên câu chữ. Lần ba: 548 trong 1.086 đường được tích sẵn dù có đường cấp quyền; phiên cloud gộp thẳng không qua chốt; xóa việc là mất chặn.",
+  "loai_vd": "cho",
+  "giai_phap": "Câu việc tự giao chỉ gồm số và phần đối chiếu được với mã đang chạy. Đổi từ danh sách cấm sang danh sách cho phép: hai đường đọc trong hơn một nghìn đường. Lỗi trình duyệt chỉ đi tiếp khi từ hai người gặp và máy chủ tự thấy đường đó hỏng. Muốn máy tự giao nhiều hơn thì thêm từng đường vào danh sách sau khi đọc mã. Câu lỗi không còn gửi ra ngoài CRM. Đề nghị thêm vào mục 7 CLAUDE.md, chờ bạn quyết: \"Việc CRM tự giao (tu_giao) dừng ở nhánh. Trước khi đẩy vào main phải chạy ban-cat/chan_tu_giao.py và được phép, chủ dự án bấm Cho lên bản là lần duyệt thứ hai.\"",
+  "phat_sinh": "Việc vừa sửa xong mà số đo cũ còn trong 7 ngày thì đêm soi coi là gặp lại, tự giao sẽ giao lặp mỗi đêm. Đã ghi lúc máy chủ thấy việc xong và chỉ tính số đo sau lúc đó. Danh sách an toàn rất nhỏ nên phần lớn lỗi vẫn chờ bạn bấm duyệt. Để sau: vài ca hiếm lời lỗi có nháy lẫn dấu gạch chéo chưa che hết trong Sổ lỗi (loi/su_co.py), và bộ che ở trình duyệt (bao-loi.js) chưa theo kịp bộ che ở máy chủ, máy chủ vẫn che lại lần nữa. Cũng để sau: lời cho lên bản chưa gắn với mã commit, nên đội đẩy thêm mã sau khi bạn bấm thì chưa có gì bắt duyệt lại.",
+  "bai_hoc": "Trước khi cho máy tự làm một bước trước đây có người bấm, tìm chữ người ngoài gửi được vào bước đó và tìm vòng lặp mà người bấm vẫn đang chặn hộ. Lọc bằng danh sách cấm luôn sót, phải khai danh sách cho phép; chỗ nào máy đoán hộ người bấm cũng vậy, không chắc thì để trống. Chữ trình duyệt gửi lên không được chọn chỗ sửa, chỉ số máy chủ tự đo mới được. Điều cấm phải có lệnh từ chối, câu dặn trong việc không chặn được ai.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết phần tự giao, công tắc, khép vòng, phép kiểm; vá 11 điểm sau soát bảo mật; làm tiếp 5 điểm của lần soát hai; làm 5 điểm của lần soát ba",
+    "ket_qua": "Vá xong, qua bốn vòng soát"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "Soát bốn vòng, dựng lại từng cách lách",
+    "ket_qua": "Vòng bốn: ghép được, lỗi nhẹ đã sửa"
+   }
+  ],
+  "ma": "viec/lc-loi-tu-giao",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong trên nhánh",
+    "luc": "2026-12-31T19:38"
+   },
+   {
+    "ten": "Soát bảo mật lần một, vá 11 điểm",
+    "luc": "2026-12-31T20:04"
+   },
+   {
+    "ten": "Soát lần hai, làm tiếp 5 điểm, ghép bản 9.4",
+    "luc": "2026-12-31T20:48"
+   },
+   {
+    "ten": "Soát lần ba, vá 5 điểm",
+    "luc": "2026-12-31T21:14"
+   },
+   {
+    "ten": "Soát lần bốn, sửa ba điểm nhỏ",
+    "luc": "2026-12-31T21:36"
+   },
+   {
+    "ten": "Ghép chuyến, kiểm trọn bộ",
+    "luc": "2026-12-31T22:49"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   },
+   {
+    "ten": "Xem đêm đầu tự giao đúng việc",
+    "luc": ""
+   }
+  ]
+ }
+]

@@ -24,9 +24,9 @@ def cua_du_an(khoa, cac_ma):
     return next((m for m in sorted(cac_ma, key=len, reverse=True) if sau == m or sau.startswith(m + '-')), 'trung-tam')
 
 
-def _v(khoa, loai, muc, tieu, bang, cho=None, chac=True, thoang=False):
-    """chac: số đo đủ để kết luận. thoang: có thể chỉ là mạng của người dùng chập chờn."""
-    return dict(khoa=khoa, loai=loai, muc=muc, tieu=tieu[:200], bang=[b[:300] for b in bang if b], cho=cho or {}, chac=chac, thoang=thoang)
+def _v(khoa, loai, muc, tieu, bang, cho=None, chac=True, thoang=False, luc='', goi=''):
+    """chac: số đo đủ để kết luận. thoang: có thể chỉ là mạng của người dùng chập chờn. luc: bằng chứng không cũ hơn lúc này, trống là không rõ. goi: gói giao diện của trang báo lỗi, chỉ ở Trung tâm."""
+    return dict(khoa=khoa, loai=loai, muc=muc, tieu=tieu[:200], bang=[b[:300] for b in bang if b], cho=cho or {}, chac=chac, thoang=thoang, luc=luc, goi=goi)
 
 
 def _so_loi(s, kho, ma):
@@ -37,7 +37,7 @@ def _so_loi(s, kho, ma):
         tai = r['tt'] == 'tai_phat'
         ra.append(_v(f"su_co-{r['id']}", 'su_co', 'nguy' if tai or r['muc'] == 'loi' and r['nguoi'] >= 3 else 'canh', f"Lỗi {r['loai']} ở {r['noi'] or 'chưa rõ chỗ'}",
                      [f"Sổ lỗi số {r['id']}: {G.so(r['lan'])} lần{', %d người gặp' % r['nguoi'] if r['nguoi'] else ''}, gần nhất {r['cuoi'][11:16]} ngày {r['cuoi'][8:10]}/{r['cuoi'][5:7]}", r['loi'], f"Đã sửa ở bản {r['sua_ban'] or 'trước'} mà gặp lại" if tai else ''],
-                     cho, chac=tai or r['lan'] >= 2 or r['nguoi'] >= 2, thoang=not tai and r['nguon'] == 'trinh-duyet' and r['lan'] < so_loi.NHIEU and (r['loai'] in so_loi.MANG or bool(so_loi._MANG.search(r['loi'])))))
+                     cho, chac=tai or r['lan'] >= 2 or r['nguoi'] >= 2, thoang=not tai and r['nguon'] == 'trinh-duyet' and r['lan'] < so_loi.NHIEU and (r['loai'] in so_loi.MANG or bool(so_loi._MANG.search(r['loi']))), luc=r['cuoi'], goi=r['kem'].get('goi', '') if ma == 'trung-tam' else ''))
     return ra
 
 
@@ -50,9 +50,9 @@ def _duong(c, kho, ma):
         cho = {k: v for k, v in G.cho_ma(kho, ma, r['duong']).items() if k != 'yeu'} | {'duong': r['duong']}
         pt = 100 * r['hong'] / r['lan']
         if r['hong'] >= HONG_IT and pt >= HONG_PT:
-            ra.append(_v(f"hong_duong-{ma}-{r['duong']}", 'loi', 'nguy' if pt >= 10 else 'canh', f"{r['duong']} trả lỗi máy chủ", [f"{G.so(r['hong'])} trong {G.so(r['lan'])} lượt bị hỏng trong 24 giờ ({pt:.0f}%)"], cho))
+            ra.append(_v(f"hong_duong-{ma}-{r['duong']}", 'loi', 'nguy' if pt >= 10 else 'canh', f"{r['duong']} trả lỗi máy chủ", [f"{G.so(r['hong'])} trong {G.so(r['lan'])} lượt bị hỏng trong 24 giờ ({pt:.0f}%)"], cho, luc=lui_ngay(1)[:13]))
         elif r['lan'] >= IT_LUOT and (r['p95'] or 0) >= P95:
-            ra.append(_v(f"cham_duong-{ma}-{r['duong']}", 'cpu', 'canh', f"{r['duong']} mở chậm", [f"5% lượt chậm nhất từ {G.giay(r['p95'])}, lâu nhất {G.giay(r['lau'])}, trong {G.so(r['lan'])} lượt 24 giờ qua"], cho))
+            ra.append(_v(f"cham_duong-{ma}-{r['duong']}", 'cpu', 'canh', f"{r['duong']} mở chậm", [f"5% lượt chậm nhất từ {G.giay(r['p95'])}, lâu nhất {G.giay(r['lau'])}, trong {G.so(r['lan'])} lượt 24 giờ qua"], cho, luc=lui_ngay(1)[:13]))
     return ra
 
 
@@ -113,18 +113,22 @@ def _co(cau, hoi):
     return re.search(r'(?<![\w/])' + re.escape(cau) + r'(?![\w/#-])', hoi)
 
 
-def xet(v, mo):
-    """(ngăn, [{ten, dat, ct}], lý do) cho vấn đề còn thấy ở lượt hai. mo: việc chưa xong ở Duyệt việc. Bốn điều đầu bắt buộc; chưa rõ chỗ sửa thì vẫn đưa lên nhưng nói rõ."""
+def trung(v, mo):
+    """Mã việc chưa xong đã nhắc tới đúng đường, đúng số Sổ lỗi hay đúng tiêu đề này, '' là chưa có."""
     from . import yc_duyet as Y
     dau = [v['cho'].get('duong')] if v['cho'].get('duong') else []
     if v['khoa'].startswith('su_co-'):
         dau.append(f"Sổ lỗi số {v['khoa'][6:]}")
-    trung = next((Y.ma(r['id']) for r in mo if any(_co(t, r['hoi']) for t in (*dau, v['tieu']))), '')
-    ro = bool(v['cho'])
+    return next((Y.ma(r['id']) for r in mo if any(_co(t, r['hoi']) for t in (*dau, v['tieu']))), '')
+
+
+def xet(v, mo):
+    """(ngăn, [{ten, dat, ct}], lý do) cho vấn đề còn thấy ở lượt hai. mo: việc chưa xong ở Duyệt việc. Bốn điều đầu bắt buộc; chưa rõ chỗ sửa thì vẫn đưa lên nhưng nói rõ."""
+    co, ro = trung(v, mo), bool(v['cho'])
     soat = [dict(ten='Có số đo chứng minh', dat=v['chac'], ct=v['bang'][0] if v['chac'] else 'Mới gặp một lần, một người'),
             dict(ten='Đo lại lần hai vẫn còn', dat=True, ct='Hai lượt trong đêm đều thấy'),
             dict(ten='Không phải mạng chập chờn', dat=not v['thoang'], ct='Có thể do mạng của người dùng' if v['thoang'] else 'Không thuộc loại lỗi mạng nhất thời'),
-            dict(ten='Không trùng việc đang có', dat=not trung, ct=f'Đã nằm trong {trung}' if trung else 'Đã so với mọi việc chưa xong'),
+            dict(ten='Không trùng việc đang có', dat=not co, ct=f'Đã nằm trong {co}' if co else 'Đã so với mọi việc chưa xong'),
             dict(ten='Biết chỗ cần sửa', dat=ro, ct=v['cho'].get('tep') or v['cho'].get('duong') or v['cho'].get('vet') or 'Chưa rõ, người nhận việc phải tìm trước')]
     truot = next((r for r in soat[:4] if not r['dat']), None)
     return ('theo_doi', soat, f"{truot['ten']}: chưa đạt. {truot['ct']}") if truot else ('chu', soat, '')

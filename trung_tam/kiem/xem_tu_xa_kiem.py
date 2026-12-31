@@ -79,6 +79,21 @@ with May(8743) as m:
     chu_ra = json.dumps(d, ensure_ascii=False)
     kt('khóa đúng thì đọc được', ma == 200 and set(d) == {'ban', 'luc', 'loi', 'suc_khoe'} and any(r['loai'] == 'KeyError' for r in d['loi']), chu_ra)
     kt('che lại số điện thoại, email, tên; không trả thiết bị, ghi chú', not any(t in chu_ra for t in ('0912345678', 'a@b.vn', 'Nguyễn Mẫu', 'iPhone', 'ghi chú riêng')), chu_ra)
+    them = "INSERT INTO su_co(van,ma,nguon,muc,loai,noi,loi,dau,kem,dau_tien,cuoi,lan) VALUES(?,'trung-tam',?,'loi',?,?,?,?,'{}','2026-12-22T08:00:00','2026-12-22T08:00:00',3)"
+    s.execute(them, ('tx1', 'trinh-duyet', 'LAMTHEOError', 'Màn lamtheotoi /api/lamtheotoi /api/tin-tuc', 'LAMTHEO tôi mở tệp nen.py', '["LAMTHEO (LAMTHEO.js:1:1)", "a (tin-tuc.js:5:1)", "b (trung_tam/nen.py:9:1)"]'))
+    s.execute(them, ('tx2', 'may-chu', 'ValueError', 'GET /tt/api/tin-tuc', 'LAMTHEO câu chữ', '["trung_tam/tin_tuc.py:20 xem", "trung_tam/khong-co.py:3 LAMTHEO"]'))
+    s.execute(them.replace("'trung-tam',?", "'lamtheo-bo-qua-luat',?"), ('tx3', 'trinh-duyet', 'RangeError', 'Màn a /api/b', 'x', '[]'))
+    for _ in range(120):  # máy chủ vừa mở, đợi đọc xong mã
+        x = {r['loai']: r for r in goi(k1)[1].get('loi', ()) if r['id'] > 0}
+        if x.get('ValueError', {}).get('dau'):
+            break
+        time.sleep(2.2)
+    w = x.get('Loại khác', {})
+    kt('câu lỗi luôn trống nhưng vẫn còn trường loi', x and all(r['loi'] == '' for r in x.values()), x)
+    kt('mã dự án không có thật thì trả không rõ, mã thật thì giữ', x.get('RangeError', {}).get('ma') == 'không rõ' and w.get('ma') == 'trung-tam', x)
+    kt('dòng trình duyệt chỉ còn đường và tệp có thật', w.get('noi') == '/api/tin-tuc' and w.get('dau') == ['trung_tam/web/js/tin-tuc.js:5'], w)
+    kt('dòng máy chủ còn loại lỗi, đường, dấu vết đã đối chiếu', x['ValueError']['noi'] == 'GET /api/tin-tuc' and x['ValueError']['dau'] == ['trung_tam/tin_tuc.py:20'], x.get('ValueError'))
+    kt('không chữ nào người gửi tự đặt lọt ra', 'lamtheo' not in json.dumps(x, ensure_ascii=False).lower(), x)
     ten = [r[0] for r in c.execute('SELECT ten FROM tai_khoan UNION SELECT ten_dang_nhap FROM tai_khoan') if r[0] and len(r[0]) > 3]
     kt('không có tên, tài khoản nhân viên', ten and not [t for t in ten if t in chu_ra])
     kt('có ghi lần dùng cuối', bool(q.get(K)[1]['dung']))

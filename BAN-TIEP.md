@@ -1,12 +1,16 @@
-# 9.9: Phòng Quảng cáo với 13 agent, menu Phòng AI gom một chỗ; kèm 9.8 đội 13 nhân sự AI có báo cáo và duyệt chéo, 9.7 Marketing và Media, 9.6 POS Cake chặn sai tiền, 9.5 đếm số, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
+# 10.0: Phòng Quảng cáo 13 agent, menu Phòng AI, nhóm chat đội AI; kèm 9.9 lỗi soi đêm giao sửa cả loạt, 9.8 nhân sự AI, 9.7 Marketing và Media, 9.6 POS Cake chặn sai tiền, 9.5 đếm số, 9.4 hộp điểm danh, 9.3 khách thuê, 9.2 đơn giao lỗi, 9.1 thanh dưới, 9.0 siết quyền về Chủ, 8.9 tới 8.4
 
-Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.4: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong. Riêng 9.6: CRM có thể báo Đã xác nhận sang POS Cake thật. Mặc định tắt, chỉ chạy khi người có quyền bật ở màn Đồng bộ POS
+Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản lý dự án và mọi vai có quyền Sao lưu, dữ liệu mẫu không còn bật tắt POS, chat, Facebook thật, không đặt trần tiền quảng cáo và AI tới khi Chủ cấp. Giữ: ai đang là Quản lý, đang xem hết, xuất khách thì không bị gỡ, chỉ không cấp thêm cho người khác được. Chưa đếm được bao nhiêu người vì phiên viết không vào được máy chủ thật. Quản lý dự án được đặt luật thông báo và menu ghim sẵn cho dự án mình; người làm không tự rút tên để tự duyệt. Kèm 8.4: chỉ Chủ hệ thống đổi khóa, chủ dự án đã quyết ngày 31/12/2026. Riêng 9.4: thêm một cách gắn khóa ở cửa đọc Sổ lỗi từ xa (dòng X-Xem-Key), vẫn chỉ đọc, vẫn đúng một đường. Kho mã có thêm hook để phiên Claude tự ghi agent nào bắt đầu, agent nào xong. Riêng 9.6: CRM có thể báo Đã xác nhận sang POS Cake thật. Mặc định tắt, chỉ chạy khi người có quyền bật ở màn Đồng bộ POS. Riêng 9.9: CRM tự tạo việc sửa lỗi cho đội mà không đợi bấm duyệt, chỉ ở hai màn Tin tức và Việc mẫu, tối đa 5 việc mỗi đêm. Đội làm xong dừng ở nhánh, chủ dự án bấm Cho lên bản mới được gộp. Có công tắc tắt. Lỗi chưa gặp lại 3 ngày sau khi sửa thì tự chuyển Đã sửa
 
 **Cập nhật**
 - Phòng Quảng cáo mới, 13 agent học từ cách chạy quảng cáo của Msmile. Xem từng dự án chi bao nhiêu, trên hay dưới hòa vốn, bao nhiêu camp nên tắt, nên tăng. Thiếu ngày tiền chi hoặc số đã cũ thì nói rõ, không kết luận lãi lỗ. Phòng chỉ xem, bật tắt vẫn do người bấm. [màn: phong-quang-cao; dự án: trung-tam]
 - Mười luật rút từ Msmile hiện ngay trong phòng, mỗi luật có một agent giữ. [màn: phong-quang-cao; dự án: trung-tam]
 - Menu Quản trị có nhóm Phòng AI: Công nghệ, Marketing, Media, Quảng cáo. Phòng Media nay có màn riêng, link cũ vẫn mở được. [màn: phong-marketing; dự án: trung-tam]
 - Phòng phát triển hệ thống đổi tên thành Phòng Công nghệ. [màn: phong-lap-trinh; dự án: trung-tam]
+- Lỗi soi ban đêm: CRM soạn sẵn việc sửa cho từng lỗi. Sáng có chuông mở thẳng ngăn Chờ duyệt, tích Chọn tất cả rồi bấm Giao sửa, tối đa 30 mục một lần. Mục CRM chưa chắc là an toàn thì để trống và ghi rõ số lượng. [màn: phong-lap-trinh; dự án: trung-tam]
+- Lỗi ở hai màn chỉ đọc là Tin tức và Việc mẫu thì CRM tự giao đội sửa. Sửa xong chờ bấm Cho lên bản. Có công tắc tắt ở đầu màn. [màn: phong-lap-trinh; dự án: trung-tam]
+- Sức khỏe hệ thống mở nhanh hơn khi xem 7 ngày, 30 ngày. Số giữ nguyên. [màn: suc-khoe; dự án: trung-tam]
+- Phiên Claude đọc Sổ lỗi từ xa chỉ nhận loại lỗi và chỗ hỏng, không nhận câu chữ do người dùng gửi lên.
 - Báo cáo đội AI: 13 nhân sự AI có báo cáo ngày, tuần, tháng, quý, năm. Xem ai xong gì, đang chờ ai duyệt, vướng ở đâu, việc sắp tới. [màn: phong-lap-trinh; dự án: trung-tam]
 - Nhân sự AI duyệt chéo việc của nhau, không ai tự duyệt việc mình. Hai cổng duyệt yêu cầu và duyệt lên bản vẫn chỉ của Chủ hệ thống. [màn: phong-lap-trinh; dự án: trung-tam]
 - Đội AI tự lập nhóm chat HPG - Phòng Công Nghệ, mời sẵn chủ dự án và người được chỉ định, chào người mới vào. Mỗi sáng sau 8:15 có một tin chia việc. Đội nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Tin này không rung điện thoại. Đổi hoặc tắt ở Báo cáo đội AI.
@@ -59,6 +63,9 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Nơi nhận có công tắc Tự chuyển khách mới, mặc định tắt.
 
 **Đã sửa lỗi**
+- Sửa thiết lập dự án lúc đông người: dự án mở lại chậm không còn bị coi là hỏng rồi trả về bản cũ. [màn: du-an; dự án: trung-tam]
+- Ảnh trong Tin nhắn khách không còn phải chờ khi có người đang lưu dữ liệu. [màn: tin-nhan; dự án: tat-ca]
+- Chăm lại khách hàng: đổi bộ lọc nhanh hơn, số giữ nguyên. [màn: cham-lai-khach-hang; dự án: tat-ca]
 - POS Cake vừa đổi món, số lượng, giá, phí giao hoặc giảm giá đúng lúc CRM sửa ghi chú, địa chỉ hay đi đơn: CRM dừng, không tạo vận đơn, báo người so lại. Trước đây tiền thu hộ bị kéo về số cũ, món vừa thêm có thể mất. [màn: don; dự án: tat-ca]
 - Lịch sử Golive cộng lặp: lỗi chưa sửa nay chỉ đếm danh sách của bản đang chạy, cập nhật và lỗi đã sửa đếm một lần ở bản đầu tiên có nó. [màn: suc-khoe; dự án: trung-tam]
 - Phần Đã làm ở Phòng Công nghệ không còn đếm một việc nhiều lần khi bản sau chép lại ghi chú của bản trước. [màn: phong-lap-trinh; dự án: trung-tam]
@@ -73,6 +80,8 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Mở dữ liệu trống của riêng Vinalift bị thiếu một bảng nên hai phép kiểm hỏng.
 
 **Lỗi phát hiện, chưa sửa**
+- Lỗi dữ liệu gặp 17 lần ở An Cung và vài lỗi ở Vinalift, Msmile, Thezela: chưa dựng lại được, cần đọc Sổ lỗi thật.
+- Nút gom việc từ Google Doc vẫn phải chờ Google trả lời, có lúc vài giây.
 - Rà quyền, chờ chủ dự án quyết: Phòng Media, giảm giá, camp Msmile, nhập hàng vẫn cho người làm tự duyệt.
 - Đổi khóa ngay trong dự án thì chưa báo chuông cho các Chủ khác. Đổi ở màn Kết nối và khóa thì có.
 - Link và khóa Google Sheet vẫn do người nạp dữ liệu tự nối, chưa nằm trong phần chỉ Chủ đổi.
@@ -81,6 +90,7 @@ Cần hỏi: có, bản này đổi quyền đang dùng thật. Mất: Quản l�
 - Lệnh gửi hãng làm chính POS Cake đổi tiền, ví dụ combo tự áp lại, thì CRM chưa soát lại sau cùng và chưa cảnh báo.
 
 **Nguy cơ còn lại**
+- Tự giao sửa lỗi chưa chạy đêm nào trên máy chủ thật. Lời bấm Cho lên bản chưa gắn với đúng một bản mã, và chốt chặn gộp ở phiên cloud chỉ chống quên.
 - Đồng bộ POS mới thử với POS Cake giả. Khi bật, thử một đơn thường và một đơn combo thật trước khi cho cả đội dùng.
 - POS Cake đổi phí giao hoặc món đúng khoảnh khắc CRM gửi lệnh thì CRM có thể không nhận ra. Vẫn không nên sửa một đơn ở hai nơi cùng lúc.
 - Xóa hẳn giảm giá cả đơn ở POS Cake đúng lúc CRM gửi lệnh thì giảm giá có thể bị trả lại.

@@ -1,14 +1,14 @@
 """Mỗi phiên một thư mục, một nhánh; xong thì tự gộp, được duyệt thì tự đẩy. Quy tắc: CACH-LAM-VIEC.md
   python -X utf8 -B ban-cat/viec.py moi <ten>          mở thư mục AGENT/crm-viec/<ten>, nhánh viec/<ten>
   python -X utf8 -B ban-cat/viec.py day                (chạy trong thư mục việc) đẩy nhánh việc lên GitHub để cất phần đang làm, chưa gộp
-  python -X utf8 -B ban-cat/viec.py gop                (chạy trong thư mục việc) lấy bản chính mới nhất, kiểm, gộp, đẩy GitHub
+  python -X utf8 -B ban-cat/viec.py gop                (chạy trong thư mục việc) lấy bản chính mới nhất, kiểm, gộp, đẩy GitHub. Việc CRM tự giao mà chủ dự án chưa cho lên bản thì từ chối
   python -X utf8 -B ban-cat/viec.py xem                bản nào đang chạy thật, đẩy bây giờ thì những gì sẽ lên
   python -X utf8 -B ban-cat/viec.py len <ma8> --so 3.13 --tom "..." --ghi ghi-chu.md --duyet "nguyên văn lời người dùng" [--cau-hinh f.py]
 Gộp, kiểm hết, đưa lên bằng một lệnh: len.cmd (ban-cat/phat_hanh.py), dùng lại các hàm và chốt an toàn ở đây.
 Dừng thì thoát mã 1. Nối ống (| tail, | tee) thì mã thoát là của lệnh sau ống: xem dòng KẾT QUẢ ở cuối, hoặc đặt set -o pipefail.
 """
 import argparse, json, msvcrt, os, re, shutil, subprocess, sys, time
-import ph_git
+import chan_tu_giao, ph_git
 GIT = shutil.which('git') or r'C:\Program Files\Git\cmd\git.exe'
 MAY, KHOA_SSH = 'root@150.95.105.189', os.path.expanduser(r'~\.ssh\vps-hpg.pem')
 MA = ('chay.py', 'loi', 'trung_tam', 'du_an', 'huong-dan')  # phần thật sự lên máy chủ; huong-dan được dựng thành trang /huong-dan/ trong gói
@@ -95,9 +95,10 @@ def day():
     print(x + '. Chưa gộp vào bản chính')
 
 
-def gop():
+def gop(khong=()):
     d, nh = dang_viec()
     if git('status', '--porcelain', o=d): dung('còn tệp chưa commit trong thư mục việc')
+    if ly := chan_tu_giao.ly_do(d, nh, khong=khong): dung(ly)
     try:
         with Khoa('gop'):
             r = git('merge', '--no-edit', 'main', o=d, ok=False)
@@ -255,9 +256,9 @@ def len_that(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); c = p.add_subparsers(dest='l', required=True)
-    c.add_parser('moi').add_argument('ten'); c.add_parser('day'); c.add_parser('gop'); c.add_parser('xem'); q = c.add_parser('len'); q.add_argument('ma')
+    c.add_parser('moi').add_argument('ten'); c.add_parser('day'); c.add_parser('gop').add_argument('--khong-tu-giao', dest='khong', nargs='*', default=[]); c.add_parser('xem'); q = c.add_parser('len'); q.add_argument('ma')
     for x in ('so', 'tom', 'ghi', 'duyet'): q.add_argument('--' + x, required=True)
     q.add_argument('--cau-hinh', dest='cau_hinh'); q.add_argument('--lan-dau', dest='lan_dau', action='store_true'); a = p.parse_args()
-    try: {'moi': lambda: moi(a.ten), 'day': day, 'gop': gop, 'xem': lambda: (xem(), nhac_tai_lieu(CHINH)), 'len': lambda: len_that(a)}[a.l]()
+    try: {'moi': lambda: moi(a.ten), 'day': day, 'gop': lambda: gop(a.khong), 'xem': lambda: (xem(), nhac_tai_lieu(CHINH)), 'len': lambda: len_that(a)}[a.l]()
     except BaseException as e:
         print(f'KẾT QUẢ: DỪNG, chưa xong ({a.l})', flush=True); raise  # nối ống thì mã thoát bị nuốt, dòng cuối này thì không

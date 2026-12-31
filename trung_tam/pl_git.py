@@ -15,6 +15,7 @@ from . import cau_hinh, goi_thue, nen, nv_ai_git, phong_claude as P, so_loi, tai
 from .nen import bay_gio, ghi, rows
 
 NHIP, SO_NHANH = 300, 3  # giây giữa hai lần đọc; số nhánh hỏi kỹ mỗi lần
+CU = 30  # quá chừng này phút chưa đọc lại thì coi là chưa đọc được
 MOI, BO = 60, 3  # đẩy trong chừng này phút là đang làm; im quá chừng này ngày thì thôi không hiện
 KHOA = 'pl_git'  # bảng rieng: {nhanh: {tên: đã biết gì}, loi, luc}
 MAY = ('github.com', 'raw.githubusercontent.com')  # gồm cả api.github.com
@@ -36,17 +37,39 @@ def da_biet():
     return json.loads(r[0]) if r else {'nhanh': {}, 'loi': '', 'luc': ''}
 
 
-def _dong_so(kho, sha, tep, ten):
-    """Dòng Sổ yêu cầu của nhánh này, {} nếu nhánh chưa ghi sổ."""
-    ds = []
+def _cac_dong(kho, sha, tep):
+    """(mọi dòng Sổ yêu cầu ở các tệp mà nhánh này đổi, có tệp nào chưa tải được không)."""
+    ds, thieu = [], False
     for t in tep:
         if SO.fullmatch(t):
             try:
                 tho = _json(f'https://raw.githubusercontent.com/{kho}/{sha}/{t}')
-            except (tai_ngoai.Hong, ValueError, RecursionError):  # một tệp hỏng hay vừa đổi tên không được làm đứng cả lượt đọc
+            except (tai_ngoai.Hong, ValueError, RecursionError) as e:  # một tệp hỏng hay vừa đổi tên không được làm đứng cả lượt đọc
+                thieu |= isinstance(e, tai_ngoai.Hong)
                 continue
             ds += [d for d in tho if isinstance(d, dict)] if isinstance(tho, list) else []
+    return ds, thieu
+
+
+def _dong_so(ds, ten):
+    """Dòng Sổ yêu cầu của nhánh này, {} nếu nhánh chưa ghi sổ."""
     return next((d for d in ds if d.get('ma') == ten), next((d for d in ds if d.get('tt') == 'dang'), ds[0] if ds else {}))
+
+
+def _ma_xong(ds):
+    """Mã YC mà nhánh ghi là đã sửa xong: dòng Xong hoặc Chờ lên bản, có mã ở duyet."""
+    return sorted({m for d in ds if d.get('tt') in ('xong', 'cho_len') and isinstance(d.get('duyet'), list) for m in d['duyet'] if isinstance(m, str) and re.fullmatch(r'YC-[1-9]\d{0,8}', m, re.A)})[:100]
+
+
+def bao_xong():
+    """{số YC} mà một nhánh chưa gộp ghi trong Sổ yêu cầu là đã sửa xong. Nhánh có phần mới mà chưa đọc lại thì đợi nhịp sau."""
+    return {int(m[3:]) for n in da_biet()['nhanh'].values() if n['hon'] for m in n.get('xong') or ()}
+
+
+def chua_doc():
+    """Phần đã biết về các nhánh có đang thiếu hay cũ không: GitHub hỏng, chưa đọc lần nào, quá CU phút chưa đọc lại, hoặc còn nhánh chờ lượt sau. Khi đó không thấy báo xong chưa có nghĩa là chưa xong."""
+    s = da_biet()
+    return bool(s['loi'] or s.get('cho') or s['luc'] < nen.lui_ngay(CU / 1440) or any(n['hon'] and 'xong' not in n for n in s['nhanh'].values()))
 
 
 def hoi_nhanh(kho, ten, sha, main):
@@ -55,11 +78,12 @@ def hoi_nhanh(kho, ten, sha, main):
     kq = {'sha': sha, 'main': main, 'hon': r['ahead_by'], 'luc': (cm[-1] if cm else r['merge_base_commit'])['commit']['committer']['date']}
     if not kq['hon']:
         return kq
-    d = _dong_so(kho, sha, [f['filename'] for f in r.get('files') or () if f.get('status') != 'removed'], ten)
+    ds, thieu = _cac_dong(kho, sha, [f['filename'] for f in r.get('files') or () if f.get('status') != 'removed'])
+    d = _dong_so(ds, ten)
     kq['doi'] = nv_ai_git.buoc_so(d if d.get('ma') == ten else {})
     chu = {k: ' '.join(str(d.get(k) or '').encode('utf-8', 'replace').decode().split()) for k in ('hoi', 'tt', 'ket_qua', 'van_de')}
     return kq | {'tu': cm[0]['commit']['committer']['date'], 'ten': chu['hoi'][:80] or ten[8:].replace('-', ' '), 'tt': chu['tt'],
-                 'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160], 'phieu': chu['ket_qua'][:1500]}
+                 'giao': kq['hon'] == 1 and chu['ket_qua'].startswith('GIAO VIỆC'), 'vuong': chu['van_de'][:160], 'phieu': chu['ket_qua'][:1500]} | ({} if thieu else {'xong': _ma_xong(ds)})  # thiếu xong thì nhịp sau đọc lại
 
 
 def _gio(v):
@@ -112,9 +136,9 @@ def than(biet, chay, rieng):
     return {'phien': list(phien.values()), 'luong': moi, 'vua': sorted(vua, key=lambda r: r['luc'], reverse=True)[:P.TRAN['vua']], 'kiem': {k: dem[k] for k in ('dang', 'dat', 'hong')}}
 
 
-def _luu(biet, loi):
+def _luu(biet, loi, cho=0):
     with ghi() as d:
-        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, json.dumps({'nhanh': biet, 'loi': loi, 'luc': bay_gio()}, ensure_ascii=False)))
+        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, json.dumps({'nhanh': biet, 'loi': loi, 'luc': bay_gio(), 'cho': cho}, ensure_ascii=False)))
 
 
 def _bao(biet, chay):
@@ -133,7 +157,7 @@ def _bao(biet, chay):
 def mot_lan():
     """Đọc một lần. Hỏng giữa chừng thì giữ phần đã biết, không báo là mới; quá 10 phút màn tự ghi là tin cũ."""
     kho = cau_hinh.lay('kho_ma').removeprefix('https://github.com/')
-    cu, loi = da_biet()['nhanh'], ''
+    cu, loi, cho = da_biet()['nhanh'], '', 0
     try:
         co = {t.decode(): s.decode() for s, t in NHANH.findall(TAI(f'https://github.com/{kho}.git/info/refs?service=git-upload-pack'))}
         if 'main' not in co:
@@ -144,9 +168,10 @@ def mot_lan():
             if r['conclusion'] not in ('cancelled', 'skipped'):
                 chay.setdefault(r['head_branch'], {k: r[k] for k in ('head_sha', 'status', 'conclusion', 'updated_at')})
         biet, moc = {t: cu[t] for t in co if t in cu}, dt.datetime.now() - dt.timedelta(days=BO)
-        can = [t for t, s in co.items() if t not in biet or biet[t]['sha'] != s or biet[t]['hon'] and biet[t]['main'] != main and _gio(biet[t]['luc']) > moc]
+        can = [t for t, s in co.items() if t not in biet or biet[t]['sha'] != s or biet[t]['hon'] and 'xong' not in biet[t] or biet[t]['hon'] and biet[t]['main'] != main and _gio(biet[t]['luc']) > moc]
         thu_tu = list(chay)
         can.sort(key=lambda t: (t in biet, thu_tu.index(t) if t in chay else len(thu_tu)))
+        cho = len(can[SO_NHANH:])
         for t in can[:SO_NHANH]:
             try:
                 biet[t] = hoi_nhanh(kho, t, co[t], main)
@@ -160,7 +185,7 @@ def mot_lan():
         loi = f'Chưa đọc được kho mã: {e}'[:200] if isinstance(e, tai_ngoai.Hong) else 'Kho mã trả về dữ liệu lạ'
         logging.warning('Đọc luồng việc từ kho mã: %s %s', type(e).__name__, e)
     finally:
-        _luu(cu, loi)
+        _luu(cu, loi, cho)
         nen.nha()
     return not loi
 
