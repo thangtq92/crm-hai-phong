@@ -1,24 +1,12 @@
-# 7.9: Lên bản từ GitHub, không cần máy cá nhân; kèm 7.8 kiểm soát lỗi ban đêm, 7.7 Phòng phát triển hệ thống sáu bước, 7.6 Điều phối, 7.4 khách từ landing
+# 8.0: Vinalift mở lại được sau bản 7.9
 
-Cần hỏi: có. Phần 7.9 rút khai báo màn Kinh doanh Vinalift ra khỏi bản này nên không đổi khai báo dự án, quyền, vai trò nào. Phần 7.8 thêm hai bảng ghi kết quả soi và một việc nền chạy 0h tới 5h, chỉ đọc số đo; chỉ người giao việc cho đội xem và duyệt được; không đổi giá, lương, quyền, không xóa dữ liệu đang có, không mở cổng ra ngoài; chủ dự án đồng ý gom và lên lúc 21:56 ngày 30/12/2026. Phần 7.7 chỉ thêm hai màn đọc, đổi tên và xếp lại thẻ, chỉ người giao việc cho đội thấy; không thêm bảng, không đổi quyền. Phần 7.6 thêm một bảng ghi phiếu giao việc, chỉ người giao việc cho đội dùng được; đường đọc việc bằng khóa trả thêm phiếu và thứ tự lên bản; không đổi giá, lương, quyền, không xóa dữ liệu. Phần 7.4 mở một đường nhận dữ liệu từ ngoài (/nhan/, chỉ nhận từ trang đã khai, chưa khai trang nào thì không nhận gì), thêm hai bảng giữ khách từ landing, chỉ Chủ hệ thống và người được chọn xem được; chủ dự án đồng ý gộp và yêu cầu nối landing ngày 30/12/2026. Không đổi giá, lương, không đổi quyền đang có, không xóa dữ liệu. Phần 7.3 chỉ còn mã và vài bảng trống ở Vinalift, chưa bật. Chủ dự án yêu cầu đưa lên không qua máy cá nhân sáng 31/12/2026
+Cần hỏi: không
 
 **Cập nhật**
-- Thẻ mới Lỗi soi ban đêm ở bước Kế hoạch: từ 0h tới 5h máy soi từng dự án hai lượt, đối chiếu năm điều, đủ bằng chứng mới đưa cho chủ dự án. Bấm Duyệt thì mới thành việc, bấm Bỏ qua thì ghi lý do. Có việc chờ thì chuông báo từ 7h.
-- Phòng Lập Trình đổi thành Phòng phát triển hệ thống, xếp theo sáu bước: Kế hoạch, Giao việc, Thực hiện, Lên bản, Báo cáo, Kinh nghiệm. Mở màn là thấy Điều phối. Đường dẫn cũ vẫn mở đúng.
-- Bước Báo cáo: từng tài khoản, từng agent làm xong bao nhiêu, vướng gì, việc phát sinh, cách xử lý, rút ra gì. Lấy thẳng từ Sổ yêu cầu.
-- Bước Kinh nghiệm: lỗi đã gặp, vì sao, lần sau làm gì, máy đã tự chặn chưa. Phiên Claude sắp sửa tệp nào thì tự được nhắc bài học của tệp đó.
-- Có thẻ Điều phối: mỗi tài khoản một hàng, mỗi việc đi qua sáu chặng, theo đúng GitHub và tự đổi. Đầu màn là việc đang chờ bạn. Giao việc mới có gợi ý giao ai, chuyển việc khi sắp hết token, đổi thứ tự lên bản, bảng cài đặt tự đánh dấu bước đã xong.
-- Màn mới Khách từ landing: khách để lại thông tin ở trang giới thiệu tự về CRM, báo chuông, có trạng thái, người phụ trách, ghi chú. Chủ hệ thống tạo nơi nhận cho từng trang rồi dán mã có sẵn. Khách gửi lại trong một ngày thì gộp.
-- Kết nối và khóa: dưới mỗi khóa CRM cấp cho Claude thấy máy nào, tài khoản nào vừa dùng, được hay bị từ chối, vì sao, và bốn bước sửa có nút chép sẵn. Hộp Giao cho đội báo trước khi lần gần nhất đội không đọc được việc.
-- Phiên Claude trên cloud đọc việc bằng lệnh ban-cat/doc_yeu_cau.py, không đọc được thì in luôn cách sửa.
-- Màn Kinh doanh của Vinalift có sẵn trong mã nhưng chưa bật. Bật là thêm bốn quyền, hai vai trò, làm thành bước riêng sau khi bản này đã chạy.
+- Mỗi lần kiểm bản mới, máy mở thử từng dự án thật trong kho, tắt rồi mở lại trên dữ liệu đã có.
 
 **Đã sửa lỗi**
-- Từ 7.3 tới 7.8 máy chủ không tự nhận bản mới vì có một tệp khai báo dự án đi kèm. Tách tệp đó ra, bản mới lên được từ GitHub bằng nút Duyệt trong CRM.
-- Tổng quan: vừa mở lại CRM mà có người xem trước thì số toàn bộ không còn phải chờ tới 5 phút.
-- Luồng GitHub và hình 5D của Cấu trúc mã thỉnh thoảng không mở được, do các tệp vẽ chạy sai thứ tự.
-- Chat nội bộ: mở lại phòng từ đường dẫn tới tin nhắn, bấm nút trên tin cũ lúc máy chủ vừa khởi động lại không còn hỏng màn. Chủ đề của nhóm thuộc dự án khác không còn hiện.
-- Đo dung lượng dữ liệu: máy thiếu công cụ đo từng bảng thì vẫn đếm số dòng, không ghi nhầm là tệp hỏng. Máy chủ thật không gặp lỗi này.
+- Vinalift báo Gặp lỗi và không vào được sau bản 7.9. Phần nâng cấp dữ liệu tìm hai vai trò kinh doanh chưa khai nên dừng. Dữ liệu Vinalift không mất.
 
 **Lỗi phát hiện, chưa sửa**
 - Tiến trình phụ của Trung tâm có lúc kẹt và giữ cổng mạng. Đã biết nguyên nhân (preexec_fn khi chạy nhiều luồng), chưa sửa.

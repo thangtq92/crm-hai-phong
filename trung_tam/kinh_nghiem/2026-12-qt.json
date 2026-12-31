@@ -334,5 +334,28 @@
   "so": [
    "qt-3112-len-khong-may"
   ]
+ },
+ {
+  "id": "kn-khong-mo-thu-du-an-that",
+  "tk": "qt",
+  "mang": "kiem",
+  "loi": "Lên bản 7.9 thì Vinalift dừng hẳn, dù GitHub kiểm đạt đủ.",
+  "goc": "Tách khai báo khỏi bản nhưng phần nâng cấp dữ liệu vẫn cần hai vai trò trong khai báo đó. Không bài kiểm nào mở thẳng Vinalift bằng khai báo thật.",
+  "lam": "Đổi khai báo hay phần nâng cấp dữ liệu của dự án thì mở thử dự án đó bằng đúng khai báo ở máy chủ, trên dữ liệu của bản đang chạy.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/mo_du_an_kiem.py"
+  },
+  "tu": [
+   "du_an/",
+   "du_an.json",
+   "nang_cap"
+  ],
+  "lan": [
+   "2026-12-31"
+  ],
+  "so": [
+   "qt-3112-vinalift-dung"
+  ]
  }
 ]

@@ -8,7 +8,7 @@
   "id": "qt-3112-len-khong-may",
   "luc": "2026-12-31T07:46",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Code đừng phụ thuộc vào máy cá nhân, đẩy lên đi.",
@@ -26,10 +26,45 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2026-12-31T07:54"
    },
    {
     "ten": "Chủ dự án bấm Duyệt",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-vinalift-dung",
+  "luc": "2026-12-31T08:03",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Dự án Hải Phong chưa thấy có. Ảnh kèm cho thấy Vinalift báo Gặp lỗi, dừng đột ngột mã 1.",
+  "ket_qua": "Vinalift: vá ở bản 8.0, thêm bài kiểm mở từng dự án thật. Dự án Hải Phong Global: chưa ai tạo trong CRM, tạo bằng nút Tạo dự án.",
+  "loai_vd": "loi",
+  "van_de": "Lỗi do bản 7.9 của chính phiên này: phần nâng cấp dữ liệu cần hai vai trò đã bị tách ra.",
+  "giai_phap": "Chưa khai vai trò thì phần đó không chạy, khai xong mới thêm.",
+  "phat_sinh": "Vinalift không vào được từ lúc lên 7.9 tới khi lên 8.0.",
+  "bai_hoc": "kn-khong-mo-thu-du-an-that",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại lỗi, vá, thêm bài kiểm",
+    "luc": "2026-12-31T08:06"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên trang chính",
     "luc": ""
    }
   ]
