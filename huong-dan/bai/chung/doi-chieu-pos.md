@@ -111,7 +111,7 @@ Phần này tắt sẵn. Khi tắt, ghi kết quả gọi ở CRM không đổi 
 - Ghi kết quả gọi Đã xác nhận ở CRM: đơn ở POS Cake sang bước Đã xác nhận.
 - Xác nhận đơn ở POS Cake: kết quả gọi ở CRM tự thành Đã xác nhận, lịch sử ghi rõ là theo POS Cake.
 - Không nghe máy, Hẹn gọi lại, Khách báo hủy, hoặc bỏ kết quả: chỉ nằm trong CRM, không kéo đơn ở POS Cake lùi lại.
-- Chỉ tính từ lúc bật, đơn cũ đứng yên.
+- Chỉ tính từ lúc bật, đơn cũ đứng yên. Tắt kết nối rồi bật lại cũng tính lại từ lúc đó: đơn xác nhận ở POS Cake trong lúc tắt thì phải ghi kết quả gọi ở CRM.
 - Dự án đếm riêng đơn chờ xác nhận thì đơn vừa xác nhận được cộng vào doanh thu, dù bấm ở bên nào. Xem [Đơn nào được tính vào doanh thu](vi-sao-so-khac-nhau).
 
 Dưới kết quả gọi, trên điện thoại là dưới tên sản phẩm, có thể hiện:
@@ -123,7 +123,7 @@ Dưới kết quả gọi, trên điện thoại là dưới tên sản phẩm, 
 | POS Cake chưa đổi, lý do nói đơn vừa được sửa hoặc tổng tiền đổi | Mở nút ba chấm của đơn, chọn So với POS Cake rồi chọn bản đúng |
 | Kho có thể vẫn gửi | Khách đã hủy ở CRM mà POS Cake vẫn ghi Đã xác nhận. Vào POS Cake hủy hoặc giữ đơn lại, CRM không tự hủy giúp |
 
-Muốn dừng thì vào lại chỗ cũ, chọn [[Thôi đồng bộ Đã xác nhận]]. CRM hỏi lại và nói còn bao nhiêu đơn đang chờ báo sẽ bị bỏ. Tắt chiều đẩy đi cũng bỏ các đơn đó. Bật lại thì CRM không tự gửi, phải ghi lại Đã xác nhận hoặc xác nhận ở POS Cake.
+Muốn dừng thì vào lại chỗ cũ, chọn [[Thôi đồng bộ Đã xác nhận]]. CRM hỏi lại và nói còn bao nhiêu đơn chưa gửi được sẽ bị bỏ. Lệnh đã gửi sang POS Cake thì không rút lại. Tắt chiều đẩy đi cũng bỏ các đơn đó. Bật lại thì CRM không tự gửi, phải ghi lại Đã xác nhận hoặc xác nhận ở POS Cake.
 
 ## Khi dự án chưa bật đẩy
 

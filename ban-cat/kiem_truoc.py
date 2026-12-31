@@ -66,6 +66,17 @@ def chon(sua):
     return tt, loi, chung
 
 
+def chon_rieng(sua):
+    """Bài riêng của từng dự án (du_an/<mã>/kiem/kiem_*.py). Các bài này chạy mã lõi trong tiến trình riêng, chỉ nạp vài phần, nên bắt được chỗ mà nhóm lõi không thấy:
+    sửa tệp nguồn ngoài nào thì chạy mọi bài có nạp nguồn ngoài, kể cả khi tệp đó là phần dùng chung."""
+    co = [t for t in sua if t.startswith(('loi/crm/', 'du_an/')) and t.endswith('.py') and os.path.isfile(os.path.join(K.H, t))]
+    kq = {x for t in co for x in ([t] if '/kiem/' in t else M.lien_quan(t)[2])}
+    if any(t.startswith('loi/crm/nguon/') for t in sua):
+        kq |= {x for x in M.tep(('du_an/*/kiem/kiem_*.py',)) if 'crm.nguon' in M.doc(x)}
+    co_that = {b[1] for m in K.danh_sach().values() for b in m if b[1].startswith('du_an/')} - {'du_an/msmile/kiem/kiem_luoi.py'}  # main tự thêm
+    return sorted(kq & co_that)
+
+
 def nhanh(sua, dong):
     """Các phép soi vài giây: khóa lọt vào mã, JavaScript sai cú pháp, bài hướng dẫn chưa soát. Trả danh sách lỗi."""
     ra = []
@@ -105,6 +116,7 @@ def main():
     ds += [(f'lõi {ma}: {" ".join(p)}', 'loi/kiem_tra.py', p, {'KIEM_DU_AN': ma}) for ma in ('an-cung', 'msmile') for p in (chung_bo[::2], chung_bo[1::2], *([x] for x in nhom if x in K.LOI_DO_GIO)) if p]
     if any(t.startswith('du_an/msmile/') for t in sua):
         ds.append(('đường riêng msmile', 'du_an/msmile/kiem/kiem_luoi.py', [], {}))
+    ds += [(f"{os.path.basename(t)[:-3]} ({t.split('/')[1]})", t, [], {}) for t in chon_rieng(sua)]
     print(f'{len(sua)} tệp khác main, chạy {len(ds)} bộ')
     if git('rev-list', '--count', 'HEAD..origin/main').strip() != '0':
         print('LƯU Ý: main có phần mới hơn, chạy git merge origin/main rồi kiểm lại')

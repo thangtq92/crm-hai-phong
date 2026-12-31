@@ -38,8 +38,8 @@ def bat(db):
 
 
 def so_cho(db):
-    """Số việc báo xác nhận chưa xong, sẽ bị bỏ nếu tắt."""
-    return db.execute("SELECT COUNT(*) FROM pos_xn WHERE tt IN('cho','loi')").fetchone()[0] if cau_hinh(db, pk_day.MA_CH).get('xn') is True else 0
+    """Số việc báo xác nhận sẽ bị bỏ nếu tắt. Lệnh đã rời máy (gui>0) thì không bỏ được, chỉ đọc lại cho rõ, nên không tính."""
+    return db.execute("SELECT COUNT(*) FROM pos_xn WHERE tt<>'xong' AND gui=0 AND luc<>''").fetchone()[0] if cau_hinh(db, pk_day.MA_CH).get('xn') is True else 0
 
 
 def ngat(db):
@@ -225,6 +225,8 @@ def _khop(db, oid, n):
 
 def tu_pos(db, so_cu, n, oid):
     """Vòng kéo vừa ghi bản n của đơn oid. so_cu: dòng sổ trước đó, None nếu đơn mới về lần đầu."""
+    if not cau_hinh(db, pk_day.MA_CH).get('xn_tu'):  # chưa bật bao giờ
+        return
     r = _dong(db, oid)
     if r and r['tt'] == 'loi' and r['gui'] and _khop(db, oid, n):  # từng báo lệch, nay có người sửa cho hai bên khớp lại
         db.execute('UPDATE pos_giu SET tong=-1 WHERE order_id=?', (oid,))

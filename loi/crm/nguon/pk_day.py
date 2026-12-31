@@ -761,24 +761,34 @@ def _gop_mon(mon):
     return sorted((str(m['bt']), m['gia'], m['tang'], m['sl']) for m in mon)
 
 
-def _dau_mon(tho):
-    """(món kể cả quà, combo) của đơn ở POS Cake, không kể thứ tự và giảm giá: giảm giá thì POS Cake tự đổi được, món thì phải có người sửa."""
-    combo = [c for c in tho.get('activated_combo_products') or [] if isinstance(c, dict)]
-    return _gop_mon(_mon_pos(tho)), sorted((str(c.get('combo_product_id')), pc.so(c.get('quantity_combo_activated'))) for c in combo)
+def _combo(tho):
+    return sorted((str(c.get('combo_product_id')), pc.so(c.get('quantity_combo_activated'))) for c in tho.get('activated_combo_products') or [] if isinstance(c, dict))
+
+
+def _nguoi_sua(cu, moi):
+    """Đơn thô đổi từ cu sang moi là do có người sửa ở POS Cake, không phải POS Cake tự tính lại. POS Cake tự làm được đúng hai việc: bỏ giảm giá cả đơn,
+    và áp, gỡ combo kèm giảm giá của combo. Khác món, giá, số lượng, phí giao, phụ thu, giảm giá theo món, hay giảm giá cả đơn sang một số khác thì là người."""
+    phi = lambda o: (pc.so(o.get('shipping_fee')), pc.so(o.get('surcharge')), bool(o.get('is_free_shipping')))
+    giam_mon = lambda o: sum(pc.so(i.get('discount_each_product')) * pc.so(i.get('quantity')) for i in o.get('items') or [])
+    giam = pc.so(moi.get('total_discount'))
+    return (_gop_mon(_mon_pos(moi)), phi(moi), giam_mon(moi)) != (_gop_mon(_mon_pos(cu)), phi(cu), giam_mon(cu)) or giam not in (0, pc.so(cu.get('total_discount'))) and _combo(moi) == _combo(cu)
 
 
 def giu_tien(goi, shop, ma, truoc, tho, te):
-    """Sau một lệnh sửa không đụng tới tiền, món: POS Cake có tự đổi tổng tiền thì trả lại số cũ. Món cũng khác nghĩa là có người vừa sửa ở đó:
-    dừng, vì trả số cũ là cho không món vừa thêm. -> đơn thô mới nhất."""
-    mon, combo = _dau_mon(truoc)
+    """Sau một lệnh sửa không đụng tới tiền, món: POS Cake có tự đổi tổng tiền thì trả lại số cũ. Có người vừa sửa ở đó (_nguoi_sua) thì dừng,
+    vì trả số cũ là cho không món vừa thêm, mất phí vừa đổi. -> đơn thô mới nhất.
+    Còn hở: phí giao, phụ thu người ta đổi đúng vào khoảng giữa lần đọc truoc và lúc lệnh tới nơi thì chính lệnh đó (tien_kem) ghi đè, đọc lại không thấy.
+    Không gửi kèm thì không được, POS Cake đưa phí về 0. Nên nơi gọi phải đọc truoc ngay trước khi gửi."""
     a, nhan = pc.doc_don(truoc, te), pc.TIEN_TE.get(chuoi(tho.get('order_currency'), 10) or te, 1)
     dung = lambda o: (lambda b: (b['tong'], b['ship']) == (a['tong'], a['ship']))(pc.doc_don(o, te))
     for lai in (False, True):
         if dung(tho):
             return tho
-        if _dau_mon(tho) != (mon, [] if lai else combo):  # lệnh trả tiền lần đầu đã gỡ combo
+        if _nguoi_sua(truoc, tho):
             raise Loi(VUA_SUA)
-        goi.gui('PUT', f'/shops/{shop}/orders/{ma}', {**tien_kem(tho), **_tien_moi(_mon_pos(tho), tho, a['tong'], a['ship'], nhan, lai)})
+        gui = {**tien_kem(tho), **_tien_moi(_mon_pos(tho), tho, a['tong'], a['ship'], nhan, lai)}
+        goi.gui('PUT', f'/shops/{shop}/orders/{ma}', gui)
+        truoc = {**tho, **gui}  # lần đọc sau so với đúng bản vừa gửi
         tho = _tho(goi.get(f'/shops/{shop}/orders/{ma}'))
     if pc.doc_don(tho, te)['tra'] != a['tra']:
         raise Loi(f"Số khách đã trả ở POS Cake đổi từ {core.tien(a['tra'])} sang {core.tien(pc.doc_don(tho, te)['tra'])}. Kiểm lại ở POS Cake")
@@ -861,7 +871,7 @@ def _sua(goi, v):
             nho_tien(v['oid'], tho, v['ch']['tien_te'])
         goi.gui('PUT', f"/shops/{v['p']['shop']}/orders/{ma}", _than_sua(o, n, tho, khac, nhan, mon))
         ma, tho, n = _doc_gon(goi, v)
-        if gui & {'tien', 'mon'} and 'tien' in _khac(o, n) and _dau_mon(tho)[0] not in (_gop_mon(_mon_pos({'items': items(mon, 0)})), _dau_mon(truoc)[0]):
+        if gui & {'tien', 'mon'} and 'tien' in _khac(o, n) and _gop_mon(_mon_pos(tho)) not in (_gop_mon(_mon_pos({'items': items(mon, 0)})), _gop_mon(_mon_pos(truoc))):
             raise Loi(VUA_SUA)  # không phải món CRM vừa gửi, cũng không phải món cũ: có người vừa sửa ở đó, gửi lần nữa là xóa mất món của họ
         if doi:  # lệnh sau có hỏng thì lần gửi lại vẫn nhận ra bản này do CRM vừa ghi
             _dat_moc(v['oid'], dau=_dau_tho(tho))

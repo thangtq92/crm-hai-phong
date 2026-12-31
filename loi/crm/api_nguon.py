@@ -199,6 +199,9 @@ def bat(x):
     s = _hoi(lambda g: _chon_cua_hang(g, shop))
     cu, day = cau_hinh(x.db, pc.NGUON), cau_hinh(x.db, pk_day.MA_CH)
     ghi_cau_hinh(x.db, pc.NGUON, pc.cau_hinh_bat(cu, s, ngay, chia))
+    if day.get('xn') and not cu.get('bat'):  # đơn đã xác nhận ở POS Cake trong lúc tắt thì đứng yên
+        day = {**day, 'xn_tu': core.bay_gio()}
+        ghi_cau_hinh(x.db, pk_day.MA_CH, day)
     if day.get('bat') and cu.get('shop') != s['id']:  # kho đã chọn là của cửa hàng cũ
         pk_xn.ngat(x.db)
         ghi_cau_hinh(x.db, pk_day.MA_CH, {**day, 'bat': False, 'kho': '', 'kho_ten': ''})

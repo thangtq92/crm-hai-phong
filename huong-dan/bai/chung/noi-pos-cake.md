@@ -69,7 +69,7 @@ Cần số mới ngay thì bấm [[Lấy ngay]].
 | Thiếu vài đơn mấy ngày trước | Bấm nút ba chấm, chọn [[Đối chiếu lại 7 ngày]] |
 | Nghi lộ khóa | Xóa khóa đó ở POS Cake, tạo khóa mới, rồi nhờ Chủ hệ thống chọn [[Đổi khóa]] |
 
-Chủ hệ thống chọn [[Tắt kết nối]] thì đơn mới thôi về. Dự án đang đồng bộ Đã xác nhận thì các đơn còn chờ báo sang POS Cake cũng bị bỏ, bật lại không tự gửi.
+Chủ hệ thống chọn [[Tắt kết nối]] thì đơn mới thôi về. Dự án đang đồng bộ Đã xác nhận thì các đơn còn chờ báo sang POS Cake cũng bị bỏ, bật lại không tự gửi. Đơn xác nhận ở POS Cake trong lúc tắt cũng không tự ghi vào CRM.
 
 :::do
 Lên thử một đơn ở POS Cake, ít phút sau thấy đúng đơn đó trong CRM, đúng khách, đúng tiền, đúng người bán.

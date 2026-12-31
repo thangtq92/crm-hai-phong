@@ -161,7 +161,7 @@
       const doiXn = async () => {
         if (d.xn) {
           let cho = 0; if (!await App.lam(null, async () => { cho = (await api.get(G)).xn_cho; })) return;
-          if (!await App.hoi('Thôi đồng bộ Đã xác nhận?', { nut: 'Thôi đồng bộ', nguy: true, giaiThich: `Từ giờ xác nhận ở bên nào thì chỉ bên đó biết.${cho ? ` Còn ${fmt.so(cho)} đơn đã xác nhận ở CRM chưa báo xong sang POS Cake sẽ bị bỏ, bật lại cũng không tự gửi. Các đơn đó phải xác nhận tay ở POS Cake.` : ' Không có đơn nào đang chờ báo.'} Đơn đã sang POS Cake giữ nguyên.` })) return;
+          if (!await App.hoi('Thôi đồng bộ Đã xác nhận?', { nut: 'Thôi đồng bộ', nguy: true, giaiThich: `Từ giờ xác nhận ở bên nào thì chỉ bên đó biết.${cho ? ` Còn ${fmt.so(cho)} đơn đã xác nhận ở CRM chưa gửi được sang POS Cake sẽ bị bỏ, bật lại cũng không tự gửi. Các đơn đó phải xác nhận tay ở POS Cake.` : ' Không có đơn nào đang chờ gửi.'} Đơn đã gửi sang POS Cake giữ nguyên.` })) return;
         } else if (!await App.hoi('Đồng bộ Đã xác nhận với POS Cake?', { nut: 'Bật', giaiThich: 'Ghi kết quả gọi Đã xác nhận ở CRM thì đơn ở POS Cake tự sang bước Đã xác nhận, và ngược lại. Chỉ tính từ lúc bật. Kết quả khác như Không nghe, Khách báo hủy vẫn chỉ nằm trong CRM. Nên thử một đơn trước.' })) return;
         if (await App.lam(null, () => api.post(G + '/xac_nhan', { bat: !d.xn }), d.xn ? 'Đã xác nhận ở hai bên lại riêng nhau' : 'Đã xác nhận ở hai bên giờ đi cùng nhau')) await tai();
       };

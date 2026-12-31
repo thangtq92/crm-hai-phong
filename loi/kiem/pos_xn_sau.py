@@ -61,8 +61,7 @@ def kiem(t):
         return o
 
     def them_mon_luc_gui():
-        ca = {'thêm món': lambda p: gia.them_mon(p, 'v-THEM', gia=200000), 'thêm quà, mất giảm giá': lambda p: gia.them_mon(p, 'v-QUA', tang=True, total_discount=0),
-              'áp combo': lambda p: (gia.doi(p, activated_combo_products=[{'combo_product_id': 9, 'quantity_combo_activated': 1}], total_discount=60000), gia._tinh_tien(p))}
+        ca = {'thêm món': lambda p: gia.them_mon(p, 'v-THEM', gia=200000), 'thêm quà, mất giảm giá': lambda p: gia.them_mon(p, 'v-QUA', tang=True, total_discount=0)}  # POS Cake tự áp, gỡ combo: xem pos_lech_luc_gui
         for ten, sua in ca.items():
             p, c = pos_ve()
             tong, dong = b.crm(c, 'total'), mon_crm(c)
