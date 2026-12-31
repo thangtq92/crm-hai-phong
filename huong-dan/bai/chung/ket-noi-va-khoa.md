@@ -64,7 +64,7 @@ Mỗi phút CRM soi tệp giữ khóa trên máy chủ. Tệp hỏng, không đ�
 
 Mỗi lần đổi hoặc bỏ khóa ở màn này, mọi Chủ hệ thống nhận chuông, kèm tên người làm. Không phải người của mình thì đổi lại khóa và mật khẩu ngay.
 
-Đổi khóa ngay trong từng dự án vẫn được như trước. Cách đó chưa hỏi mật khẩu, và không hiện tên người đổi ở màn này.
+Trong từng dự án cũng chỉ Chủ hệ thống thấy ô dán khóa và nút đổi, bỏ khóa. Quản lý dự án vẫn bật, tắt, xem trước, chọn cửa hàng, nhưng không đụng được khóa. Nên đổi ở màn này: có hỏi mật khẩu, thử khóa trước khi lưu và báo chuông. Đổi trong dự án thì không có ba việc đó.
 
 :::do
 Mọi thẻ đang dùng ghi Đang dùng, bấm Thử đều được, và trang bên kia không còn khóa cũ nào.

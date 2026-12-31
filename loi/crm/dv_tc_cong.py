@@ -12,7 +12,7 @@ from urllib.parse import quote, urlsplit
 
 from . import core, dv_mkt as M, dv_tc as T
 from .core import Loi, chuoi, nhat_ky
-from .nguon import ai_chat, lay_khoa, luu_khoa, nhip_api, pancake as pc
+from .nguon import ai_chat, can_chu, lay_khoa, luu_khoa, nhip_api, pancake as pc
 from .nguon.ai_chat import LoiAI
 
 TEN = {'claude': 'Claude', 'gpt': 'ChatGPT', 'gemini': 'Gemini', 'phien': 'Phiên Claude Code', 'chep': 'Chép sang AI khác'}
@@ -185,13 +185,14 @@ def doc_cong(db, v, vai):
 
 
 def luu(x, b):
-    """{ma, khoa?, model?, gia_vao?, gia_ra?, lam_moi?}: chỉ quản lý. khoa '' là xóa khóa. Hỏi thử bên AI trước khi lưu, nhả khóa ghi trong lúc chờ."""
+    """{ma, khoa?, model?, gia_vao?, gia_ra?, lam_moi?}: chỉ quản lý, có `khoa` thì chỉ Chủ hệ thống. khoa '' là xóa khóa. Hỏi thử bên AI trước khi lưu, nhả khóa ghi trong lúc chờ."""
     T.can_ql(x)
     db, c = x.db, M.doc_chon(b.get('ma'), API, 'Cổng')
     if not kho_that(db):
         raise Loi(CHAN_MAU, 403)
     h, moi = cau_hinh(db, c), b.get('khoa')
     if moi is not None:
+        can_chu(x)
         moi = moi.strip() if isinstance(moi, str) else '?'
         if moi and not DANG[c][0].fullmatch(moi):
             raise Loi(f'Khóa {TEN[c]} bắt đầu bằng {DANG[c][1]}. Chép lại cả dòng khóa')
