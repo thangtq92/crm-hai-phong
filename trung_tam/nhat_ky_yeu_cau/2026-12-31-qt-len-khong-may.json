@@ -1,0 +1,37 @@
+[
+ {
+  "phien": "Cloud 31/12, qt điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
+  "id": "qt-3112-len-khong-may",
+  "luc": "2026-12-31T07:46",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "tk": "qt",
+  "ma": "viec/qt-tu-len",
+  "hoi": "Code đừng phụ thuộc vào máy cá nhân, đẩy lên đi.",
+  "ket_qua": "Ra bản 7.9 lên được thẳng từ GitHub: rút khai báo màn Kinh doanh Vinalift ra khỏi bản, là tệp duy nhất làm máy chủ không tự nhận. Mọi phần từ 7.3 tới 7.8 vẫn đi cùng. Màn Kinh doanh Vinalift bật ở bước riêng.",
+  "loai_vd": "gioi_han",
+  "van_de": "Máy chủ không tự nhận bản đổi du_an.json, sáu bản kẹt theo bản 7.3.",
+  "giai_phap": "Tách khai báo, kiểm màn đó trên bản sao đã khai.",
+  "phat_sinh": "Thu phiếu giao HPG chạy len.cmd để hai bên không cùng đưa lên.",
+  "bai_hoc": "kn-khai-bao-chan-ban",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Tìm chỗ chặn, tách khai báo",
+    "luc": "2026-12-31T07:46"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt",
+    "luc": ""
+   }
+  ]
+ }
+]

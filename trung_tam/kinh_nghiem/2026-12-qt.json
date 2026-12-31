@@ -310,5 +310,29 @@
   "so": [
    "qt-3012-phong-phat-trien"
   ]
+ },
+ {
+  "id": "kn-khai-bao-chan-ban",
+  "tk": "qt",
+  "mang": "quy_trinh",
+  "loi": "Sáu bản từ 7.3 tới 7.8 nằm chờ ở main gần một ngày vì phải có máy Windows mới lên được.",
+  "goc": "Bản 7.3 đổi du_an.json của Vinalift. Máy chủ không tự nhận bản đổi khai báo dự án, và mọi bản sau đó kẹt theo.",
+  "lam": "Gộp mã trước, để phần khai báo thành bước riêng. Thấy bản kẹt thì tìm đúng tệp chặn rồi tách ra, không chỉ chờ máy cá nhân.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "CACH-LAM-VIEC.md, mục Xếp lượt lên Golive"
+  },
+  "tu": [
+   "du_an.json",
+   "kich_ban.json",
+   "ban-cat/cau-hinh"
+  ],
+  "lan": [
+   "2026-12-30",
+   "2026-12-31"
+  ],
+  "so": [
+   "qt-3112-len-khong-may"
+  ]
  }
 ]

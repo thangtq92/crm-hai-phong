@@ -1,11 +1,20 @@
 """Kinh doanh, khách 360 của Vinalift qua máy chủ thật với dữ liệu bịa: ai thấy gì, bàn giao, cơ hội, báo giá, tài liệu, thiết bị, phân tích, xóa mẫu.
 Chạy: python -X utf8 -B du_an/vinalift/kiem/kiem_kinh_doanh.py"""
+import atexit
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 
-DAY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+# Màn này chưa khai trong du_an.json để bản mới lên được từ GitHub: kiểm trên bản sao đã chạy đúng tệp khai sẽ dùng ở máy chủ
+_tam = tempfile.mkdtemp(prefix='vinalift-kd-')
+atexit.register(shutil.rmtree, _tam, ignore_errors=True)
+DAY = shutil.copytree(os.path.join(GOC, 'du_an', 'vinalift'), os.path.join(_tam, 'vinalift'))
+subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(GOC, 'ban-cat', 'cau-hinh-vinalift-kd.py'), os.path.join(_tam, 'msmile')], check=True, stdout=subprocess.DEVNULL)
 os.environ['KIEM_DU_AN'] = DAY
-sys.path.insert(0, os.path.join(DAY, '..', '..', 'loi'))
+sys.path.insert(0, os.path.join(GOC, 'loi'))
 import kiem_tra as kt  # noqa: E402
 from kiem_tra import May, Nhom, ng  # noqa: E402
 
