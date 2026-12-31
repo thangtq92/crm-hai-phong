@@ -443,7 +443,7 @@ Bước **Báo cáo**, thẻ **Đội AI**. Chọn Ngày, Tuần, Tháng, Quý h
 
 **Nhóm chat của đội:** lần đầu máy tự lập nhóm HPG - Phòng Công Nghệ, chủ dự án làm trưởng nhóm, cả 13 nhân sự AI vào và chào mọi người. Muốn dùng nhóm khác thì chọn nhóm rồi bấm **Dùng nhóm này**. Mỗi sáng sau 8:15 có một tin chia việc, ai mới vào nhóm được chào. Đội tự nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Mỗi việc một chủ đề. Tin của đội không rung điện thoại. Bấm **Rời nhóm** để tắt.
 
-Chú ý: ai trong nhóm cũng thấy tên việc đội đang làm. Đội chưa đọc được tin bạn nhắn trong nhóm, giao việc thì vẫn vào **Việc chờ làm**. Việc đọc từ GitHub nên chậm khoảng 5 phút. Việc nào không ghi tên nhân sự AI thì sổ không tính cho ai.
+Chú ý: ai trong nhóm cũng thấy tên việc đội đang làm. Muốn giao việc thì nhắc tên một nhân sự AI kèm việc cần làm, việc vào ngăn Chờ duyệt. Từ 7:30 đến 21:00, cứ 10 phút đội xem lại một lần: bản chờ duyệt, việc chờ nhận, lỗi đang mở, nhánh kiểm chưa đạt, có gì mới thì giao ngay trong nhóm. Việc đọc từ GitHub nên chậm khoảng 5 phút. Việc nào không ghi tên nhân sự AI thì sổ không tính cho ai.
 
 ### Kinh nghiệm: để không lặp lại lỗi cũ
 

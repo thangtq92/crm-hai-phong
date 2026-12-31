@@ -9,7 +9,7 @@
   "ma": "viec/th-doi-ai-nhan-su",
   "id": "th-3112-doi-ai-nhan-su",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Xem đội agent như nhân viên bình thường: báo cáo phân chia việc hàng ngày, tuần, quý, năm như job Vinalift. Agent tự phân chia duyệt cho nhau. Tự động chat phối hợp, tự tag tên nhau và việc cần xử lý vào nhóm. Hệ thống tự thêm các nhân sự này vào nhóm, đánh dấu Hồ sơ nhân sự AI và Người.",
   "ket_qua": "13 nhân sự AI có sổ việc, báo cáo ngày tới năm, duyệt chéo, tự vào nhóm chat và nhắc tên nhau. Có nhãn AI và Người ở chat, màn Nhân viên. Hai cổng duyệt của chủ dự án giữ nguyên.",
   "loai_vd": "loi",
@@ -56,13 +56,14 @@
    },
    {
     "ten": "Vào main",
-    "luc": "",
+    "luc": "2027-01-01T04:36",
     "ai": "dua-len"
    }
   ],
   "tk": "th",
   "phat_sinh": "Bước tien_trinh của dòng Sổ thêm trường ai, kq, hong. Muốn đội nhắn nhóm thì mọi tài khoản phải ghi ai ở từng bước.",
   "ban": "9.8",
-  "bai_hoc": "Thêm dòng vào bảng tài khoản thì phải rà mọi chỗ đọc bảng đó và cả dữ liệu mẫu của bài kiểm. Tin lặp phải thử với cùng một tin gửi hai lần."
+  "bai_hoc": "Thêm dòng vào bảng tài khoản thì phải rà mọi chỗ đọc bảng đó và cả dữ liệu mẫu của bài kiểm. Tin lặp phải thử với cùng một tin gửi hai lần.",
+  "xong_luc": "2027-01-01T04:36"
  }
 ]

@@ -9,7 +9,7 @@
   "ma": "viec/th-khach-len-nhanh",
   "id": "th-3112-khach-len-nhanh",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Đồng ý làm hết cho tôi. Mở rộng theo phương án A, làm Chặng 0 trước. Việc 1: khách thuê lên bản mới nhanh hơn.",
   "ket_qua": "Mở lại một khách thuê từ 6 giây còn 1,4 đến 2,1 giây, đo 5 lượt trên máy thử. Câu trả lời tốt vẫn nhớ 5 giây, chưa sẵn sàng chỉ nhớ nửa giây nên người ngoài hỏi dồn không làm nặng máy.",
   "loai_vd": "",
@@ -26,10 +26,12 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2027-01-01T04:36"
    }
   ],
   "tk": "th",
-  "phat_sinh": "Không có"
+  "phat_sinh": "Không có",
+  "xong_luc": "2027-01-01T04:36",
+  "bai_hoc": "Báo sẵn sàng khi việc xong thật, đừng chờ cho đủ một số giây cố định. Đo từng đoạn trước khi sửa."
  }
 ]

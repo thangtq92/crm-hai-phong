@@ -1,0 +1,46 @@
+[
+ {
+  "phien": "Cloud 01/01, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2027-01-01T06:05",
+  "ma": "viec/th-nhom-phong-ai",
+  "id": "th-0101-nhom-phong-ai",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "ban": "10.3",
+  "tk": "th",
+  "hoi": "Trong nhóm chat đội AI phải giao việc liên tục, không chỉ chào rồi thôi. Phòng Marketing, Media, Quảng cáo cũng cần có nhóm như vậy, tạo nhóm rồi triển khai.",
+  "ket_qua": "Ba nhóm mới tự lập, đủ 37 nhân sự AI. Bốn nhóm giao việc cả ngày theo số thật, soát lại rồi mới khép. Nhắc tên một nhân sự AI là việc vào ngăn Chờ duyệt, có mã trả lời ngay.",
+  "loai_vd": "loi",
+  "van_de": "Đội chỉ nhắn khi sổ việc có dòng mới, và không đọc được tin người nhắn, nên nhóm im sau lời chào.",
+  "giai_phap": "Mỗi 10 phút đo số thật của từng phòng, chỗ mới kẹt thì giao, số đổi thì báo. Tin nhắc tên thì trả lời ngay theo sổ việc.",
+  "bai_hoc": "Nguồn không trả lời khác với nguồn trả về không. Máy tự khép việc phải biết phần nào vừa đo được, phần không đo được thì giữ nguyên.",
+  "phat_sinh": "Đội trả lời theo sổ, chưa trò chuyện tự do. Muốn vậy phải gắn khóa AI cho Trung tâm và đặt trần tiền tháng, chờ chủ dự án quyết.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T06:05"
+   },
+   {
+    "ten": "Ba nhóm mới, giao việc cả ngày, nghe người nhắc tên",
+    "luc": "2027-01-01T06:41",
+    "ai": "lap-trinh-may",
+    "kq": "51 phép kiểm mới đạt"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": "2027-01-01T06:45",
+    "ai": "kiem-thu",
+    "kq": "Tìm ra 10 chỗ, đã sửa hết, thêm 10 phép kiểm"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "",
+    "ai": "dua-len"
+   }
+  ]
+ }
+]

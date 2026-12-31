@@ -8,15 +8,18 @@ from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_phong as 
 from .nen import Loi, bay_gio, chen, ghi, one, rows, sua
 
 NGAN = 14  # chữ: ngắn hơn thì chưa phải một việc
-HOI_NGAN = 40  # câu hỏi ngắn hơn chừng này coi như hỏi tình hình
-_HOI = re.compile(r'(toi|den) dau( roi)?\W*$|xong chua|dang lam gi|con (viec )?gi\b|sao roi|the nao roi|^(bao cao )?(tinh hinh|tien do|nhanh)')
-CHAN = {'moi': 0, 'tam': 0, 'hang': 1, 'gui': 2, 'xong': 3, 'loai': 9}
+HOI_NGAN, HOI_DAI = 40, 60  # câu hỏi ngắn hơn chừng này coi như hỏi tình hình
+_HOI = re.compile(r'(toi|den) dau( roi)?\W*$|xong chua|dang lam gi|con (viec )?gi\b|sao roi|the nao roi')
+_DAU = re.compile(r'^(bao cao )?(tinh hinh|tien do)\b')
+_LAM = re.compile(r'\b(giup|viet|lam (?!gi|toi|den)|tao|sua|them|gui|dung|soan|thiet ke|bo sung|chay lai)\b')
+_THOI = re.compile(r'^(cam on|ok|oke|okie|da|vang|tot|hay|duoc roi|chuan|tuyet)\b')
+CHAN = {'moi': 0, 'tam': 0, 'hang': 1, 'gui': 2, 'xong': 3, 'loai': 9, 'xoa': 9}
 
 
 def _hoi(chu):
     from . import trao_doi as T
     c = T.bo_dau(chu)
-    return bool(_HOI.search(c)) or c.endswith('?') and len(c) < HOI_NGAN
+    return len(c) <= HOI_DAI and bool(_HOI.search(c)) or len(c) < HOI_NGAN and (bool(_DAU.search(c)) or c.endswith('?') and not _LAM.search(c))
 
 
 def _goi(d, t):
@@ -53,7 +56,7 @@ def _ghi_so(u, t, chu, nhom, ma):
     ten = CA.VAI[ma]['ten'] if ma in CA.VAI else CHAT.ten_agent(ma)
     mo = (chu[:1500] + '\n' if chu != tieu else '') + f'Giao trong nhóm chat {nhom}, cho {ten}.' + (' Tin có ảnh, xem trong nhóm.' if t['anh'] else '')
     o = yc_nv.kiem({'tieu': tieu, 'mo': mo, 'loai': 'khac', 'uu': 3})
-    return yc_sua.them(u['id'], o['hoi'], 3, 'moi', tieu=o['tieu'], loai='khac') if S.duoc_xem(u) else yc_nv.gui(u, o)
+    return yc_sua.them(u['id'], o['hoi'], 3, 'moi', tieu=o['tieu'], loai='khac') if S.duoc_xem(u) else yc_nv.gui(u, o, yc_nv.CHAT)
 
 
 def sau(tid):
@@ -73,6 +76,8 @@ def nghe(tid):
     if not ma and not ca:
         return
     ca, ma = not ma, ma or CA.TRUONG[doi]
+    if CHAT.tai_khoan(d, None).get(ma) not in T.nguoi_trong(t['phong_id'], d):  # người được gọi đã bị mời ra
+        return
     chu = '\n'.join(' '.join(i.split()) for i in T.NHAC.sub(' ', t['nd']).strip().split('\n')).strip(' ,:.-')
     goc, khoa, yc, dich, nut = t['goc_id'] or tid, f'nghe:{tid}', None, '', ''
     if d.execute('SELECT 1 FROM tc_tin WHERE goc_id=? AND khoa=?', (goc, khoa)).fetchone():  # đã trả lời tin này
@@ -81,10 +86,14 @@ def nghe(tid):
         if not S.duoc_xem(u):  # người nhắn cả nhóm chuyện của người, đội không chen vào
             return
         nd = 'Cả đội đã thấy tin. Nếu đây là việc cần làm thì nhắc tên một người trong đội kèm việc, để có mã và có người chịu trách nhiệm.'
+    elif _THOI.search(T.bo_dau(chu)) and len(chu) < HOI_NGAN:  # cảm ơn, đồng ý: không phải việc
+        return
     elif _hoi(chu):
         nd = _tinh_hinh(d, doi, ma)
     elif len(chu) < NGAN:
         nd = f"Chào <@{u['id']}>. {_tinh_hinh(d, doi, ma)}\nMuốn giao việc thì nhắc tên tôi kèm việc cần làm, càng rõ càng tốt. Muốn biết tình hình thì hỏi tôi tới đâu rồi."
+    elif not ca and not {int(i) for i in T.NHAC.findall(t['nd']) if i != 'all'}:  # chỉ trả lời tin của agent: chưa chắc là giao việc
+        nd = 'Nếu đây là việc cần làm thì nhắc tên tôi kèm việc, tôi ghi vào Sổ yêu cầu ngay.'
     else:
         try:
             yc = _ghi_so(u, t, chu, one(d.execute('SELECT ten FROM tc_phong WHERE id=?', (t['phong_id'],)))['ten'], ma)
@@ -112,7 +121,8 @@ def theo_doi():
         for v in ds:
             i = int(v['khoa'][3:])
             r = d.execute('SELECT tt FROM yc_muc WHERE id=?', (i,)).fetchone()
-            c = 9 if not r else 3 if i in da and r[0] != 'moi' else CHAN.get(r[0], 0)
+            c = CHAN.get(r[0], 0) if r else 9
+            c = 3 if c in (1, 2) and i in da else c
             if c == v['so']:
                 continue
             sua(d, 'ai_ca', v['id'], {'so': c, 'luc': bay_gio(), **({'tt': 'xong' if c == 3 else 'thoi', 'xong': bay_gio() if c == 3 else ''} if c in (3, 9) else {})})

@@ -1,14 +1,16 @@
 """Việc trực của bốn nhóm chat đội AI, rút từ số thật của phần mềm: Phòng Công nghệ, Marketing, Media, Quảng cáo. Chỉ đọc, không gọi AI. nv_ai_phong.py đem ra giao trong nhóm.
 
 Mỗi việc: khoa (cùng khóa là cùng một việc), ma (agent nhận), ten (nói bằng số), cach (cách làm), dich (đường mở), so (số đo), gap, nhe (gợi ý hằng ngày, không phải chỗ kẹt).
-biet: những phần vừa đo được. Dự án không trả lời thì phần của nó không nằm trong biet, việc cũ giữ nguyên, không coi là đã xong."""
-from . import doi_marketing, doi_media, doi_quang_cao, nen, phong_claude as P, phong_marketing as PM, phong_quang_cao as PQ
+so = 0 nghĩa là vừa đo và đã hết. KHÔNG đo được (dự án không trả lời, thiếu ngày, số cũ, vai chưa nạp) thì không sinh ra việc đó: khóa vắng mặt thì việc cũ giữ nguyên, không coi là đã xong."""
+import datetime as dt
+
+from . import doi_marketing, doi_media, doi_quang_cao, len_ban, nen, phong_claude as P, phong_marketing as PM, phong_quang_cao as PQ
 
 DOI = {'mkt': doi_marketing, 'media': doi_media, 'qc': doi_quang_cao}
 VAI = {v['ma']: v | {'doi': k} for k, D in DOI.items() for v in D.VAI}
 TRUONG = {'cn': 'truong', 'mkt': 'mkt-truong', 'media': 'media-truong', 'qc': 'qc-truong'}
 SOAT = {'cn': ('pho-chat-luong', 'truong'), 'mkt': ('mkt-kiem-duyet', 'mkt-truong'), 'media': ('media-kiem-hinh', 'media-truong'), 'qc': ('qc-soat', 'qc-truong')}
-HONG = 3  # nhánh hỏng giao tối đa
+HONG, CU = 3, 60  # nhánh hỏng giao mới tối đa; số GitHub cũ quá chừng này phút thì coi như chưa đo
 
 
 def nguoi_soat(doi, ma):
@@ -21,10 +23,6 @@ def _v(khoa, ma, so, ten, cach, dich, gap=0, nhe=0):
     return {'khoa': khoa, 'ma': ma, 'so': int(so or 0), 'ten': ten, 'cach': cach, 'dich': dich, 'gap': gap, 'nhe': nhe}
 
 
-def _con(ds):
-    return [v for v in ds if v['so'] > 0]
-
-
 def _vai(doi, da, so):
     """Lượt trợ lý của từng agent trong dự án: bản chờ duyệt, lượt hỏng, và agent bảy ngày chưa có lượt nào."""
     o, co, ds = f'/{da}/#tro-ly-cm', so['vai'], []
@@ -34,8 +32,9 @@ def _vai(doi, da, so):
             continue
         k = f"da:{da}:{v['ma']}:"
         ds += [_v(k + 'hong', v['ma'], n['hong'], f"{n['hong']} lượt chạy của bạn bị dừng trong 7 ngày", 'Mở ra xem lý do rồi chạy lại bước đó', o + '?tab=luot&tt=hong&cua=het', 1),
-               _v(k + 'cho', v['ma'], n['cho'], f"{n['cho']} bản của bạn đang chờ người duyệt", 'Người có quyền đọc bản chốt, duyệt hoặc trả lại kèm góp ý', o + '?tab=duyet'),
-               _v(k + 'im', v['ma'], n['bat'] and v['ma'] != TRUONG[doi] and not (n['dang'] or n['cho'] or n['hong'] or n['dat7']), f"{v['viec']}. Bảy ngày qua chưa có lượt nào", f"Mở trợ lý, đưa vào: {v['nhan'][:1].lower()}{v['nhan'][1:]}. Kết quả cần có: {v['tra'][:1].lower()}{v['tra'][1:]}", o + '?tab=dung&skill=' + v['ma'], 0, 1)]
+               _v(k + 'cho', v['ma'], n['cho'], f"{n['cho']} bản của bạn đang chờ người duyệt", 'Người có quyền đọc bản chốt, duyệt hoặc trả lại kèm góp ý', o + '?tab=duyet')]
+        if n['bat'] and v['ma'] != TRUONG[doi]:
+            ds.append(_v(k + 'im', v['ma'], not (n['dang'] or n['cho'] or n['hong'] or n['dat7']), f"{v['viec']}. Bảy ngày qua chưa có lượt nào", f"Mở trợ lý, đưa vào: {v['nhan'][:1].lower()}{v['nhan'][1:]}. Kết quả cần có: {v['tra'][:1].lower()}{v['tra'][1:]}", o + '?tab=dung&skill=' + v['ma'], 0, 1))
     thieu = sum(v['ma'] not in co for v in DOI[doi].VAI)
     return ds + [_v(f'da:{da}:thieu', TRUONG[doi], thieu, f'Dự án còn thiếu {thieu} vai của đội', 'Vào Kho bối cảnh, bấm Nhập gói', o + '?tab=kho')]
 
@@ -72,22 +71,18 @@ def _qc(ds):
         v, a, t, k = o['viec'], o['nay'], o['ten'], f"qc:{o['ma']}:"
         if v:
             ra.append(_v(k + 'duyet', 'qc-ke-hoach', v['cho_duyet'], f"{t}: {v['cho_duyet']} camp chờ duyệt kế hoạch", 'Đọc từng camp, người có quyền duyệt trong trần chi', o['dich_duyet']))
-        if o['cu']:
-            ra.append(_v(k + 'cu', 'qc-gan-ma', bool(v or a), f'{t}: số quảng cáo đã cũ', 'Lấy số mới trước khi quyết tăng hay tắt', o['dich']))
+        if v or a:
+            ra.append(_v(k + 'cu', 'qc-gan-ma', bool(o['cu']), f'{t}: số quảng cáo đã cũ', 'Lấy số mới trước khi quyết tăng hay tắt', o['dich']))
+        if o['cu']:  # số đã cũ thì không biết camp nào còn nên tắt, nên tăng
             continue
         if a:
             ra.append(_v(k + 'thieu', 'qc-gan-ma', PQ.KY - o['du'], f"{t}: thiếu tiền chi của {PQ.KY - o['du']} trên {PQ.KY} ngày", 'Nhập hoặc lấy đủ tiền chi, chưa đủ thì đừng kết luận lãi lỗ', o['dich']))
-            du = o['du'] >= PQ.KY and a.get('chi') and a.get('hoa_von') and a.get('roas') is not None
-            ra.append(_v(k + 'hoa-von', 'qc-lai-that', bool(du and a['roas'] < a['hoa_von']), f'{t}: quảng cáo 7 ngày dưới mức hòa vốn', 'Tìm mã hàng, camp kéo xuống, so với lãi sau hoàn', o['dich'], 1))
+        if a and o['du'] >= PQ.KY and a.get('chi') and a.get('hoa_von') and a.get('roas') is not None:
+            ra.append(_v(k + 'hoa-von', 'qc-lai-that', a['roas'] < a['hoa_von'], f'{t}: quảng cáo 7 ngày dưới mức hòa vốn', 'Tìm mã hàng, camp kéo xuống, so với lãi sau hoàn', o['dich'], 1))
         if v:
             ra += [_v(k + 'cat', 'qc-truc-so', v['nhom']['cat'], f"{t}: {v['nhom']['cat']} camp nên tắt hoặc giảm tiền", 'Đọc lý do từng camp, người giữ quảng cáo bấm', o['dich_viec'], 1),
                    _v(k + 'tang', 'qc-nhan-ban', v['nhom']['tang'], f"{t}: {v['nhom']['tang']} camp đáng tăng tiền", 'Tăng từng bước, xem lại trần chi trước', o['dich_viec'])]
     return ra
-
-
-def _biet_qc(ds):
-    """Phần nào của quảng cáo vừa đo được. Số đã cũ thì không biết camp nào còn nên tắt, nên tăng: giữ nguyên việc cũ."""
-    return [f"qc:{o['ma']}:" + x for o in ds if not o['loi'] for x in (('duyet', 'cu') if o['cu'] else ('duyet', 'cu', 'thieu', 'hoa-von', 'cat', 'tang'))]
 
 
 def _loi_mo():
@@ -105,27 +100,38 @@ def _cn():
     yc = {r[0]: r[1] for r in d.execute("SELECT tt,COUNT(*) FROM yc_muc WHERE tt IN('moi','hang') GROUP BY tt")}
     moi, hang, kd, loi = yc.get('moi', 0), yc.get('hang', 0), d.execute("SELECT COUNT(*) FROM kd_muc WHERE tt='chu'").fetchone()[0], _loi_mo()
     (gl, vuong), s = P.golive_nay(P.cac_ban()), pl_github.da_biet()
-    nh = [k.removeprefix('viec/') for k, n in sorted(pl_github._nhanh(s).items(), key=lambda r: r[1]['luc'], reverse=True) if n['kq'] == 'hong' and n['luc'] >= nen.lui_ngay(3)]
-    ds = [_v(f"gl:{gl['cho']}", 'dua-len', bool(gl['cho']), f"Bản {gl['cho']} đã kiểm xong, chờ Chủ hệ thống duyệt đưa lên", 'Đọc ghi chú bản rồi bấm Duyệt', o + 'suc-khoe', 1), _v('gl:vuong', 'dua-len', bool(vuong), 'Lần đưa lên gần nhất đang vướng', 'Mở Sức khỏe hệ thống xem vướng ở bước nào', o + 'suc-khoe', 1),
-          _v('yc:moi', 'phan-tich-nghiep-vu', moi, f'{moi} yêu cầu đang chờ duyệt', 'Đọc, gộp việc trùng, để Chủ hệ thống duyệt', o + 'so-yeu-cau?tab=duyet'), _v('yc:hang', 'dieu-phoi', hang, f'{hang} việc đã duyệt, chờ đội nhận', 'Xếp thứ tự, giao đội theo mức gấp', o + 'phong-lap-trinh?the=dau-vao'),
-          _v('kd:chu', 'pho-chat-luong', kd, f'{kd} lỗi soi ban đêm chờ duyệt sửa', 'Xem từng mục, chọn rồi bấm Giao sửa', o + 'phong-lap-trinh?the=kiem-dem&tt=chu'), _v('loi:mo', 'kiem-thu', loi, f'{loi} lỗi thật đang mở trong Sổ lỗi', 'Làm lại từng lỗi, xếp lỗi nhiều người gặp lên trước', o + 'so-loi')]
-    return ds + [_v(f'nh:{m}', 'kiem-thu', 1, f'Nhánh {m} kiểm chưa đạt trên GitHub', 'Đọc phép kiểm hỏng, trả lại người viết', o + 'phong-lap-trinh', 1) for m in nh[:HONG]], ['gl:', 'yc:', 'kd:', 'loi:', *(['nh:'] if not s.get('loi') else [])]
+    ds = []
+    if len_ban.tinh_trang():
+        ds += [_v(f"gl:{gl['cho']}", 'dua-len', bool(gl['cho']), f"Bản {gl['cho']} đã kiểm xong, chờ Chủ hệ thống duyệt đưa lên", 'Đọc ghi chú bản rồi bấm Duyệt', o + 'suc-khoe', 1),
+               _v('gl:vuong', 'dua-len', bool(vuong), 'Lần đưa lên gần nhất đang vướng', 'Mở Sức khỏe hệ thống xem vướng ở bước nào', o + 'suc-khoe', 1)]
+        ds += [_v(r[0], 'dua-len', 0, '', '', '') for r in d.execute("SELECT khoa FROM ai_ca WHERE doi='cn' AND khoa GLOB 'gl:[0-9]*' AND tt IN('lam','soat')") if r[0] != ds[0]['khoa']]  # bản cũ đã lên
+    ds += [_v('yc:moi', 'phan-tich-nghiep-vu', moi, f'{moi} yêu cầu đang chờ duyệt', 'Đọc, gộp việc trùng, để Chủ hệ thống duyệt', o + 'so-yeu-cau?tab=duyet'), _v('yc:hang', 'dieu-phoi', hang, f'{hang} việc đã duyệt, chờ đội nhận', 'Xếp thứ tự, giao đội theo mức gấp', o + 'phong-lap-trinh?the=dau-vao'),
+           _v('kd:chu', 'pho-chat-luong', kd, f'{kd} lỗi soi ban đêm chờ duyệt sửa', 'Xem từng mục, chọn rồi bấm Giao sửa', o + 'phong-lap-trinh?the=kiem-dem&tt=chu'), _v('loi:mo', 'kiem-thu', loi, f'{loi} lỗi thật đang mở trong Sổ lỗi', 'Làm lại từng lỗi, xếp lỗi nhiều người gặp lên trước', o + 'so-loi')]
+    if s.get('loi') or s.get('kiem_luc', '') < (dt.datetime.now() - dt.timedelta(minutes=CU)).isoformat():
+        return ds
+    # Nhánh đang chạy kiểm lại thì chưa biết kết quả. gap -1: chỉ theo việc đã giao, không giao mới
+    hong = 0
+    for k, n in sorted(pl_github._nhanh(s).items(), key=lambda r: r[1]['luc'], reverse=True):
+        if n['kq'] in ('dat', 'hong'):
+            hong += n['kq'] == 'hong'
+            m = k.removeprefix('viec/')
+            ds.append(_v(f'nh:{m}', 'kiem-thu', n['kq'] == 'hong', f'Nhánh {m} kiểm chưa đạt trên GitHub', 'Đọc phép kiểm hỏng, trả lại người viết', o + 'phong-lap-trinh', 1 if hong <= HONG and n['luc'] >= nen.lui_ngay(3) else -1))
+    return ds
+
+
+def _nha():
+    """Dự án của ba đội, luôn là một: dự án NHA; chưa có thì dự án Dịch vụ lập sớm nhất. Không trả lời thì thôi, không lấy dự án khác thế vào."""
+    ds = PM.cac_du_an()
+    da = next((x for x in ds if x['ma'] == PM.NHA), None) or min(ds, key=lambda x: x['id'], default=None)
+    return (da, PM._hoi(da['ma'])[0] if da['trang_thai'] == 'chay' else None) if da else (None, None)
 
 
 def do(doi):
-    """(việc đang có thật, những đầu khóa vừa đo được). Gọi ngoài ghi() vì có hỏi sang dự án."""
+    """Mọi việc vừa đo được, kể cả việc đã hết (so = 0). Gọi ngoài ghi() vì có hỏi sang dự án."""
     if doi == 'cn':
-        ds, biet = _cn()
-        return _con(ds), tuple(biet)
-    da, so, _ = PM.chon(PM.cac_du_an(), '')
-    ds, biet = [], []
-    if da and so:
-        ds, biet = _vai(doi, da['ma'], so), [f"da:{da['ma']}:"]
+        return _cn()
+    da, so = _nha()
+    ds = _vai(doi, da['ma'], so) if so else []
     if doi == 'mkt':
-        ds, biet = ds + _mkt(da['ma'] if da else '', so, PM.khach(da['id'] if da else 0)), [*biet, 'kh:']
-    elif doi == 'media':
-        ds += _media(da['ma'], so) if da else []
-    else:
-        qc = PQ.so()
-        ds, biet = ds + _qc(qc), biet + _biet_qc(qc)
-    return _con(ds), tuple(biet)
+        return ds + _mkt(da['ma'] if da else '', so, PM.khach(da['id'] if da else 0))
+    return ds + ((_media(da['ma'], so) if da else []) if doi == 'media' else _qc(PQ.so()))

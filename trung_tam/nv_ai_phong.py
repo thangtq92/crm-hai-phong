@@ -13,7 +13,9 @@ from .nen import bay_gio, chen, ghi, hom_nay, lui_ngay, one, rows, sua
 TEN = {'mkt': 'HPG - Phòng Marketing', 'media': 'HPG - Phòng Media', 'qc': 'HPG - Phòng Quảng cáo'}
 GIO, NHIP = ('07:30', '21:00'), 600
 MO, MO_NHE = 10, 3       # việc cùng mở trong một nhóm; trong đó gợi ý hằng ngày
+GAP = 5                  # việc gấp được giao thêm khi đã đủ MO
 MOI = 2                  # việc giao mới mỗi lượt, để tin không dồn một lúc
+BO = 7                   # ngày không đo được thì thôi theo
 GIUA = ('13:30', '15:30')
 _luot = {'luc': None}
 
@@ -97,9 +99,9 @@ def bao_cach_goi():
 
 # ---------- Một lượt giao việc ----------
 def _cu(d, doi, pid, v, nay, ten):
-    """Một việc đang mở, đo lại thấy nay (việc cùng khóa, None là hết kẹt). Trả True khi có nhắn."""
+    """Một việc đang mở, đo lại thấy nay (việc cùng khóa, so = 0 là hết kẹt). Trả True khi có nhắn."""
     luc, s = bay_gio(), CA.nguoi_soat(doi, v['ma'])
-    if nay:
+    if nay['so']:
         if v['tt'] == 'soat':
             sua(d, 'ai_ca', v['id'], {'tt': 'lam', 'so': nay['so'], 'ten': nay['ten'], 'luc': luc})
             return noi(d, pid, s, f"Chưa đạt, đo lại vẫn thấy: {nay['ten']}. {ten[v['ma']]} làm tiếp giúp.", v['tin'], nay['dich'])
@@ -112,7 +114,7 @@ def _cu(d, doi, pid, v, nay, ten):
         return noi(d, pid, v['ma'], 'Đã có lượt chạy mới. Tôi khép gợi ý này, bản kết quả vẫn qua người duyệt.', v['tin'])
     if v['tt'] == 'soat':
         sua(d, 'ai_ca', v['id'], {'tt': 'xong', 'luc': luc, 'xong': luc})
-        return noi(d, pid, s, 'Đạt. Đo lại lần nữa vẫn không còn, khép việc.', v['tin'])
+        return noi(d, pid, s, 'Đo lại lần nữa vẫn không còn, tôi khép việc.', v['tin'])
     sua(d, 'ai_ca', v['id'], {'tt': 'soat', 'luc': luc})
     return noi(d, pid, v['ma'], f"Số vừa đo không còn chỗ này. {ten[s]} đo lại giúp tôi trước khi khép.", v['tin'])
 
@@ -121,17 +123,19 @@ def _chon_moi(d, doi, ds, mo):
     """Việc giao thêm lượt này: gấp trước. Gợi ý hằng ngày xoay vòng, ai lâu chưa được giao thì tới lượt, mỗi việc một ngày một lần."""
     cu = {r[0]: r[1] for r in d.execute('SELECT khoa,MAX(tu) FROM ai_ca WHERE doi=? GROUP BY khoa', (doi,))}
     dang = {v['khoa'] for v in mo}
-    ds = [v for v in ds if v['khoa'] not in dang and not (v['nhe'] and cu.get(v['khoa'], '') >= hom_nay())]
+    ds = [v for v in ds if v['so'] and v['gap'] >= 0 and v['khoa'] not in dang and not (v['nhe'] and cu.get(v['khoa'], '') >= hom_nay())]
     that = sorted((v for v in ds if not v['nhe']), key=lambda v: -v['gap'])
     nhe = sorted((v for v in ds if v['nhe']), key=lambda v: cu.get(v['khoa'], ''))[:max(0, min(1, MO_NHE - sum(v['nhe'] for v in mo)))]
-    return (that + nhe)[:max(0, min(MOI, MO - len(mo)))]
+    cho = max(0, MO - len(mo))
+    gap = [v for v in that if v['gap'] > 0][:max(0, MO + GAP - len(mo))]
+    return (gap + ([v for v in that if not v['gap']] + nhe)[:max(0, cho - len(gap))])[:MOI]
 
 
 def mot_luot(doi):
     from . import trao_doi as T
     if not nhom(nen.db(), doi):
         return
-    ds, biet = CA.do(doi)  # ngoài ghi(): có hỏi sang dự án
+    ds = CA.do(doi)  # ngoài ghi(): có hỏi sang dự án
     theo, co = {v['khoa']: v for v in ds}, False
     with ghi() as d:
         if not (pid := nhom(d, doi)):
@@ -142,8 +146,10 @@ def mot_luot(doi):
                 sua(d, 'ai_ca', v['id'], {'tt': 'thoi', 'luc': bay_gio()})
             elif v['nhe'] and v['tu'] < hom_nay():
                 sua(d, 'ai_ca', v['id'], {'tt': 'thoi', 'luc': bay_gio()})
-            elif v['khoa'].startswith(biet):
-                co = bool(_cu(d, doi, pid, v, theo.get(v['khoa']), ten)) or co
+            elif v['khoa'] in theo:
+                co = bool(_cu(d, doi, pid, v, theo[v['khoa']], ten)) or co
+            elif v['tu'] < lui_ngay(BO):  # lâu không đo được nữa: nhánh đã xóa, dự án đã gỡ. Thôi theo, không nói là xong
+                sua(d, 'ai_ca', v['id'], {'tt': 'thoi', 'luc': bay_gio()})
         mo = rows(d.execute("SELECT khoa,nhe FROM ai_ca WHERE doi=? AND tt IN('lam','soat')", (doi,)))
         for v in _chon_moi(d, doi, ds, mo):
             if CHAT.con_lai(d, pid) <= 0 and not v['gap'] or v['ma'] not in ten:
