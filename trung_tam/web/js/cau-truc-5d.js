@@ -8,7 +8,7 @@ const ct5D = async (noi, d0, q, di) => {
         <div class="c5-nut"><button type="button" data-c5="gan" aria-label="Lại gần">${icon('them')}</button><button type="button" data-c5="xa" aria-label="Ra xa"><span aria-hidden="true">−</span></button><button type="button" data-c5="xoay" aria-label="Tự xoay" aria-pressed="${!im}">${icon('lap')}</button><button type="button" data-c5="dau" aria-label="Về góc nhìn đầu">${icon('lui')}</button></div>
         <ul class="c5-chu">${C5_MUC.map(([t, m], i) => html`<li><i style="background:${m}"></i>${t}${k === 'sao' ? ` ${dem[i]}` : ''}</li>`)}</ul></div>
       <div class="c5-tin" data-c5-tin aria-live="polite"></div>
-      <p class="mo">Năm chiều: ba chiều không gian là chỗ đứng và độ lớn, màu là tình trạng, hạt sáng chạy là lượt gọi thật trong ${d.ngay} ngày. Kéo để xoay, bấm vào một vật để chỉ sáng những gì nối với nó.</p></section>`);
+      <p class="mo">Năm chiều: ba chiều không gian là chỗ đứng và độ lớn, màu là tình trạng, hạt sáng chạy là lượt gọi thật trong ${d.ngay} ngày. Kéo để xoay, bấm vào một vật để chỉ sáng những gì nối với nó.${App.duocVao('phong-lap-trinh') ? html` <a href="#phong-lap-trinh?the=ban-do">Xem dữ liệu đi giữa các nơi ở Bản đồ 5D</a>` : ''}</p></section>`);
   on(noi, 'click', '[data-c5-ma]', b => di({ xem: '5d', ma: b.dataset.c5Ma, canh: k })); on(noi, 'click', '[data-c5-canh]', b => di({ xem: '5d', ma: d.ma, canh: b.dataset.c5Canh }));
   c5San(noi, {
     lam: chon => C.lam(d, chon),
