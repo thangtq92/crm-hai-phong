@@ -1,12 +1,12 @@
 'use strict';
-/* Lỗi soi ban đêm (kiem_dem.py): agent kiểm soát thu thập, Trưởng dự án soát năm điều. Lỗi phần mềm thường thì CRM tự giao (kd_tu_giao.py, tắt được ở đây), còn lại chủ dự án duyệt mới thành việc. Màn này không sửa gì của dự án */
+/* Lỗi soi ban đêm (kiem_dem.py): agent kiểm soát thu thập, Trưởng dự án soát năm điều. Lỗi ở vài màn chỉ để đọc thì CRM tự giao (kd_tu_giao.py, tắt được ở đây), còn lại chủ dự án duyệt mới thành việc. Màn này không sửa gì của dự án */
 const PLK = '/tt/api/phong-lap-trinh/kiem-dem', PLK_O = { chu: ['viec', 'cam'], thu: ['lap', 'xanh'], theo_doi: ['dich', 'tim'], viec: ['xong', 'la'], bo: ['dong', 'xanh'], het: ['xong', 'la'] };
 const plkGio = s => s ? s.slice(11, 16) : '', plkNgay = s => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
 const plkCho = c => c.tep ? `${c.tep}${c.dong ? ` dòng ${c.dong}` : ''}` : c.duong || c.vet || '';
 const plkDuAn = (d, v, dang) => { const [chu, lop] = v.loi ? [v.loi, 'xau'] : v.luot2 ? [`Soi xong lúc ${plkGio(v.luot2)}`, 'tot'] : v.luot1 ? [`Lượt một lúc ${plkGio(v.luot1)}, chưa có lượt hai`, 'chu-y'] : [d.ngay ? 'Đêm gần nhất chưa soi' : 'Chưa soi đêm nào', ''];
   return html`<button type="button" class="plk-da ${lop}" data-plk-ma="${v.ma}" aria-pressed="${String(dang === v.ma)}"><b>${v.ten}</b><small>${chu}</small>${v.cho ? html`<span class="tt chu-y">${fmt.so(v.cho)} chờ duyệt</span>` : ''}</button>`; };
 const plkTu = t => html`<section class="khoi plk-tu"><label class="cong-tac"><input type="checkbox" data-plk-tu ${t.bat ? 'checked' : ''}><span><b>CRM tự giao việc sửa lỗi: ${t.bat ? 'đang bật' : 'đang tắt'}</b></span></label>
-  <p class="mo">${t.bat ? `Lỗi phần mềm soát đạt thì tự thành việc cho đội, tối đa ${t.moi_dem} việc mỗi đêm. Lỗi đụng tiền, lương, quyền, khóa, xóa dữ liệu, đẩy đơn vẫn chờ bạn duyệt.` : 'Mọi vấn đề đều chờ bạn duyệt mới thành việc.'}${t.chay ? '' : ' Máy này là máy thử nên không tự giao.'}</p>
+  <p class="mo">${t.bat ? `Chỉ lỗi ở vài màn chỉ để đọc (Tin tức, Việc mẫu) tự thành việc, tối đa ${t.moi_dem} việc mỗi đêm. Mọi lỗi khác chờ bạn duyệt. Đội sửa xong cũng chờ bạn duyệt mới lên bản.` : 'Mọi vấn đề đều chờ bạn duyệt mới thành việc.'}${t.chay ? '' : ' Máy này là máy thử nên không tự giao.'}</p>
   ${t.ngay ? html`<p>Đêm ${plkNgay(t.ngay)}: ${t.viec.length ? html`đã tự giao ${fmt.so(t.viec.length)} việc, ${t.viec.map((m, i) => html`${i ? ', ' : ''}<a href="#so-yeu-cau?tab=duyet&ma=${m}">${m}</a>`)}` : 'không tự giao việc nào'}. Đang có ${fmt.so(t.mo)} việc tự giao chưa xong.</p>` : html`<p>Chưa tự giao đêm nào.</p>`}</section>`;
 const plkMuc = (r, tt) => html`<article class="khoi plk-muc ${r.muc}"><header>${tt === 'chu' ? html`<label class="plk-chon"><input type="checkbox" data-plk-chon="${r.id}" aria-label="Chọn: ${r.tieu}"></label>` : ''}<div><h3>${r.tieu}</h3><p class="mo">${r.ten}. Thấy ${fmt.so(r.dem)} đêm, từ ${plkNgay(r.dau)}, gần nhất ${plkNgay(r.cuoi)}</p></div><span class="tt ${r.muc === 'nguy' ? 'xau' : 'chu-y'}">${r.muc === 'nguy' ? 'Nặng' : 'Cần sửa'}</span></header>
   ${r.ly ? html`<p class="nhac vang">${icon('canh')}<span>${r.ly}</span></p>` : ''}${tt === 'chu' && r.tu_ly ? html`<p class="mo plk-ly">Chưa tự giao: ${r.tu_ly}.</p>` : ''}
@@ -17,7 +17,7 @@ const plkMuc = (r, tt) => html`<article class="khoi plk-muc ${r.muc}"><header>${
 const veKiemDem = async (el, q) => {
   const tt = q.tt || 'chu', d = await api.get(PLK, { tt, ma: q.ma, trang: q.trang, moi: soDong() }), di = them => App.diToi('phong-lap-trinh', Object.fromEntries(Object.entries({ ...q, trang: '', ...them }).filter(([, v]) => v !== '' && v != null)));
   const gui = b => api.post(PLK, b), chon_ = () => $$('[data-plk-chon]:checked', el).map(i => +i.dataset.plkChon);
-  ve(el, html`${plThe('phong-lap-trinh', 'kiem-dem')}<div class="dau"><div><h1>Lỗi soi ban đêm</h1><p>Mỗi dự án được soi hai lượt trong khung ${d.khung[0]}h tới ${d.khung[1]}h, chỉ đọc số đo. ${d.tu_giao.bat ? 'Lỗi thường CRM tự giao cho đội, việc cần cân nhắc thì chờ bạn duyệt.' : 'Bạn duyệt thì vấn đề mới thành việc cho đội.'}</p></div></div>
+  ve(el, html`${plThe('phong-lap-trinh', 'kiem-dem')}<div class="dau"><div><h1>Lỗi soi ban đêm</h1><p>Mỗi dự án được soi hai lượt trong khung ${d.khung[0]}h tới ${d.khung[1]}h, chỉ đọc số đo. ${d.tu_giao.bat ? 'Lỗi ở vài màn chỉ để đọc thì CRM tự giao cho đội, còn lại chờ bạn duyệt.' : 'Bạn duyệt thì vấn đề mới thành việc cho đội.'}</p></div></div>
     ${plkTu(d.tu_giao)}
     <div class="plk-ds">${d.du_an.map(v => plkDuAn(d, v, q.ma))}</div>
     ${Tam.nhom({ thuoc: 'data-plk-tt', dang: tt, nhan: 'Tình trạng', ds: Object.entries(d.ten_tt).map(([k, ten]) => ({ khoa: k, ten, icon: PLK_O[k][0], mau: PLK_O[k][1], so: d.dem[k] })) })}

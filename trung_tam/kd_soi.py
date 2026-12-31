@@ -24,9 +24,9 @@ def cua_du_an(khoa, cac_ma):
     return next((m for m in sorted(cac_ma, key=len, reverse=True) if sau == m or sau.startswith(m + '-')), 'trung-tam')
 
 
-def _v(khoa, loai, muc, tieu, bang, cho=None, chac=True, thoang=False, luc=''):
-    """chac: số đo đủ để kết luận. thoang: có thể chỉ là mạng của người dùng chập chờn. luc: bằng chứng không cũ hơn lúc này, trống là không rõ."""
-    return dict(khoa=khoa, loai=loai, muc=muc, tieu=tieu[:200], bang=[b[:300] for b in bang if b], cho=cho or {}, chac=chac, thoang=thoang, luc=luc)
+def _v(khoa, loai, muc, tieu, bang, cho=None, chac=True, thoang=False, luc='', goi=''):
+    """chac: số đo đủ để kết luận. thoang: có thể chỉ là mạng của người dùng chập chờn. luc: bằng chứng không cũ hơn lúc này, trống là không rõ. goi: gói giao diện của trang báo lỗi, chỉ ở Trung tâm."""
+    return dict(khoa=khoa, loai=loai, muc=muc, tieu=tieu[:200], bang=[b[:300] for b in bang if b], cho=cho or {}, chac=chac, thoang=thoang, luc=luc, goi=goi)
 
 
 def _so_loi(s, kho, ma):
@@ -37,7 +37,7 @@ def _so_loi(s, kho, ma):
         tai = r['tt'] == 'tai_phat'
         ra.append(_v(f"su_co-{r['id']}", 'su_co', 'nguy' if tai or r['muc'] == 'loi' and r['nguoi'] >= 3 else 'canh', f"Lỗi {r['loai']} ở {r['noi'] or 'chưa rõ chỗ'}",
                      [f"Sổ lỗi số {r['id']}: {G.so(r['lan'])} lần{', %d người gặp' % r['nguoi'] if r['nguoi'] else ''}, gần nhất {r['cuoi'][11:16]} ngày {r['cuoi'][8:10]}/{r['cuoi'][5:7]}", r['loi'], f"Đã sửa ở bản {r['sua_ban'] or 'trước'} mà gặp lại" if tai else ''],
-                     cho, chac=tai or r['lan'] >= 2 or r['nguoi'] >= 2, thoang=not tai and r['nguon'] == 'trinh-duyet' and r['lan'] < so_loi.NHIEU and (r['loai'] in so_loi.MANG or bool(so_loi._MANG.search(r['loi']))), luc=r['cuoi']))
+                     cho, chac=tai or r['lan'] >= 2 or r['nguoi'] >= 2, thoang=not tai and r['nguon'] == 'trinh-duyet' and r['lan'] < so_loi.NHIEU and (r['loai'] in so_loi.MANG or bool(so_loi._MANG.search(r['loi']))), luc=r['cuoi'], goi=r['kem'].get('goi', '') if ma == 'trung-tam' else ''))
     return ra
 
 

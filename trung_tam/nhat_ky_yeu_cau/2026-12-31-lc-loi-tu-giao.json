@@ -11,17 +11,17 @@
   "tk": "lc",
   "tt": "dang",
   "hoi": "Vẫn còn rất nhiều lỗi, phải tự động đẩy sang việc sửa cho agent hàng ngày",
-  "ket_qua": "Đã viết trên nhánh, chưa gộp, chưa lên. Chủ dự án giao thẳng trong phiên lc nên không có mã YC. Sau đêm soi, lỗi phần mềm đã soát đạt tự thành việc cho đội, tối đa 5 việc mỗi đêm, dừng khi còn 10 việc chưa xong. Lỗi có thể đụng tiền, lương, quyền, khóa, xóa dữ liệu, đẩy đơn vẫn chờ bạn duyệt. Việc xong 3 ngày không gặp lại thì lỗi tự thành Đã sửa. Có công tắc tắt ngay ở màn Lỗi soi ban đêm.",
-  "van_de": "Đêm soi đã tìm và soát lỗi nhưng dừng ở ngăn Chờ duyệt, nên đội không có việc để nhận nếu bạn chưa bấm. Chữ trong Sổ lỗi thì ai mở CRM cũng gửi lên được, tự giao nguyên văn là để người ngoài ra lệnh cho đội.",
+  "ket_qua": "Đã viết và vá theo soát bảo mật trên nhánh, chưa gộp, chưa lên. Chủ dự án giao thẳng trong phiên lc nên không có mã YC. Sau đêm soi, lỗi ở hai đường chỉ đọc (tin tức, việc mẫu) tự thành việc cho đội, tối đa 5 việc mỗi đêm; mọi lỗi khác chờ bạn duyệt. Việc tự giao dừng ở nhánh, bạn duyệt mới lên bản. Việc xong, có người dùng lại, 3 ngày không gặp lại thì lỗi tự thành Đã sửa. Có công tắc tắt ngay ở màn Lỗi soi ban đêm.",
+  "van_de": "Đêm soi đã tìm và soát lỗi nhưng dừng ở ngăn Chờ duyệt, nên đội không có việc để nhận nếu bạn chưa bấm. Chữ trong Sổ lỗi thì ai mở CRM cũng gửi lên được, tự giao nguyên văn là để người ngoài ra lệnh cho đội. Soát bảo mật bản đầu thấy một nhân viên gửi dấu vết bịa là lái được agent vào tệp lõi, và một tài khoản chiếm hết chỗ của cả đêm.",
   "loai_vd": "cho",
-  "giai_phap": "Nối đoạn còn thiếu. Câu việc tự giao chỉ gồm số và phần đối chiếu được với mã đang chạy, không chép chữ nào từ câu lỗi. Phần nhạy nhận ra bằng tên đường, tệp, dấu vết, quyền khai ở đường và bảng đường đó ghi.",
-  "phat_sinh": "Việc vừa sửa xong mà số đo cũ còn trong 7 ngày thì đêm soi coi là gặp lại, tự giao sẽ giao lặp mỗi đêm. Đã ghi lúc máy chủ thấy việc xong và chỉ tính số đo sau lúc đó.",
-  "bai_hoc": "Trước khi cho máy tự làm một bước trước đây có người bấm, tìm chữ người ngoài gửi được vào bước đó và tìm vòng lặp mà người bấm vẫn đang chặn hộ.",
+  "giai_phap": "Câu việc tự giao chỉ gồm số và phần đối chiếu được với mã đang chạy. Đổi từ danh sách cấm sang danh sách cho phép: hai đường đọc trong hơn một nghìn đường. Lỗi trình duyệt chỉ đi tiếp khi từ hai người gặp và máy chủ tự thấy đường đó hỏng. Muốn máy tự giao nhiều hơn thì thêm từng đường vào danh sách sau khi đọc mã.",
+  "phat_sinh": "Việc vừa sửa xong mà số đo cũ còn trong 7 ngày thì đêm soi coi là gặp lại, tự giao sẽ giao lặp mỗi đêm. Đã ghi lúc máy chủ thấy việc xong và chỉ tính số đo sau lúc đó. Danh sách an toàn rất nhỏ nên phần lớn lỗi vẫn chờ bạn bấm duyệt.",
+  "bai_hoc": "Trước khi cho máy tự làm một bước trước đây có người bấm, tìm chữ người ngoài gửi được vào bước đó và tìm vòng lặp mà người bấm vẫn đang chặn hộ. Lọc bằng danh sách cấm luôn sót, phải khai danh sách cho phép. Chữ trình duyệt gửi lên không được chọn chỗ sửa, chỉ số máy chủ tự đo mới được.",
   "agent": [
    {
     "ma": "lap-trinh-may",
-    "viec": "Viết phần tự giao, công tắc, khép vòng và phép kiểm",
-    "ket_qua": "Viết xong trên nhánh, chờ người khác soát"
+    "viec": "Viết phần tự giao, công tắc, khép vòng, phép kiểm; vá 11 điểm sau soát bảo mật",
+    "ket_qua": "Vá xong trên nhánh, chờ soát bảo mật lại"
    }
   ],
   "ma": "viec/lc-loi-tu-giao",
@@ -31,7 +31,11 @@
     "luc": "2026-12-31T19:38"
    },
    {
-    "ten": "Soát bảo mật, kiểm trọn bộ",
+    "ten": "Soát bảo mật lần một, vá 11 điểm",
+    "luc": "2026-12-31T20:04"
+   },
+   {
+    "ten": "Soát bảo mật lại, kiểm trọn bộ",
     "luc": ""
    },
    {

@@ -1,6 +1,6 @@
 """Kiểm soát lỗi ban đêm (màn #phong-lap-trinh?the=kiem-dem): từng dự án được soi hai lượt trong khung 0h tới 5h, vấn đề đã soát kỹ thì CRM tự giao cho đội hoặc nằm chờ chủ dự án duyệt. Chủ dự án yêu cầu 30/12/2026.
 
-Bốn chặng, không nhảy bước: agent kiểm soát thu thập (lượt 1), Trưởng dự án soát lại năm điều ở lượt 2 cách ít nhất CACH phút, rồi mới thành việc ở Duyệt việc: lỗi phần mềm không đụng phần nhạy thì kd_tu_giao.py tự giao (31/12/2026, tắt được), còn lại chờ chủ dự án duyệt trên màn.
+Bốn chặng, không nhảy bước: agent kiểm soát thu thập (lượt 1), Trưởng dự án soát lại năm điều ở lượt 2 cách ít nhất CACH phút, rồi mới thành việc ở Duyệt việc: lỗi ở đường khai sẵn trong kd_soan.TRANG thì kd_tu_giao.py tự giao (31/12/2026, tắt được), còn lại chờ chủ dự án duyệt trên màn.
 Chỉ đọc số đo. Không sửa mã, không bấm Tự sửa ở Sổ lỗi, không mở lại dự án, không đổi trạng thái lỗi, trừ lỗi của việc tự giao đã xong ba ngày không gặp lại. Phần thu thập và soát ở kd_soi.py.
 Mỗi nửa phút tối đa một dự án một lượt; máy đang bận thì chờ. Ngoài khung giờ không soi, kể cả khi đêm đó chưa xong."""
 import datetime as dt
@@ -14,6 +14,7 @@ from .nen import Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 TU, DEN, CHUONG = 0, 5, 7  # giờ mở, giờ đóng khung soi; giờ bắt đầu báo chuông
 SOAT_TU, CACH = 3, 30  # lượt 2 từ 3h, sau lần kiểm dữ liệu lúc 2h; cách lượt 1 ít nhất chừng này phút
 BAN_CPU, BAN_RAM = 70, 85  # phần trăm: máy đang dùng tới mức này thì nhường, nửa phút sau thử lại
+TRE = dt.time(4, 30)  # từ giờ này không đợi dự án soi dở nữa, giao phần đã đủ hai lượt
 GIU, GOP = 90, 30  # ngày giữ đêm và vấn đề đã hết; số việc duyệt một lần
 TT = {'chu': 'Chờ duyệt', 'thu': 'Chờ soát', 'theo_doi': 'Đang theo dõi', 'viec': 'Đã tạo việc', 'bo': 'Đã bỏ qua', 'het': 'Đã tự hết'}
 
@@ -71,7 +72,7 @@ def ghi_thu(d, ma, thay, luc):
             d.execute('INSERT INTO kd_muc(khoa,ma,loai,muc,tieu,bang,cho,dau,cuoi) VALUES(?,?,?,?,?,?,?,?,?)', (v['khoa'], ma, v['loai'], *than, luc, luc))
             continue
         # số đo có từ trước lúc việc xong thì chưa phải là gặp lại
-        lai = cu['tt'] == 'viec' and cu['yc'] in xong and not (v['luc'] and cu['xong'] and v['luc'] <= cu['xong'])
+        lai = cu['tt'] == 'viec' and cu['yc'] in xong and T.gap_lai(v['luc'], v['goi'], cu['xong'])
         nang = cu['tt'] == 'bo' and v['muc'] == 'nguy' and cu['bo_muc'] != 'nguy'
         tt = 'thu' if lai or nang or cu['tt'] in ('thu', 'theo_doi', 'het') else cu['tt']  # đang chờ duyệt thì ở yên, không biến mất khỏi màn giữa đêm
         ly = f"{Y.ma(cu['yc'])} đã xong mà đêm nay vẫn gặp" if lai else 'Bạn từng bỏ qua, nay nặng hơn' if nang else cu['ly'] if tt in ('viec', 'bo', 'chu') else ''
@@ -146,7 +147,7 @@ def _nhip(nay):
     c = suc_khoe.mo()
     try:
         if _ban(c):
-            return None
+            return _tu_giao(nay, ds)
     finally:
         c.close()
     mot_luot(ke[0], ds[ke[0]], ke[1])
@@ -156,10 +157,12 @@ def _nhip(nay):
 
 
 def _tu_giao(nay, ds):
-    """Mọi dự án đủ hai lượt thì tới phần tự giao. Gọi lại nhiều lần trong đêm cũng chỉ giao một lần."""
+    """Mọi dự án đủ hai lượt thì tới phần tự giao; từ TRE thì giao cho dự án nào đã đủ, một dự án kẹt không làm cả đêm mất lượt. Gọi nhiều lần trong đêm cũng chỉ giao một lần."""
     ngay = nay.date().isoformat()
-    if trong_khung(nay) and (da := _da(ngay)) and all((m, 2) in da for m in ds):
-        T.chay(ngay, set(ds))
+    da = _da(ngay)
+    du = {m for m in ds if (m, 2) in da}
+    if trong_khung(nay) and du and (len(du) == len(ds) or nay.time() >= TRE):
+        T.chay(ngay, du)
 
 
 def _vong():
