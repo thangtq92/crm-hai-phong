@@ -113,7 +113,8 @@ def don_o_pos(db, oid):
 
 
 def _viec_day(db, oid):
-    return one(db.execute("SELECT tt,loi FROM pos_day WHERE order_id=? AND tt<>'xong'", (oid,)))
+    """Việc khác đang sửa đơn này ở POS Cake: đẩy đơn chưa xong, hoặc lệnh Đã xác nhận đang bay (đi đơn lúc này thì lệnh tới sau kéo đơn lùi bước)."""
+    return one(db.execute("SELECT tt,loi FROM pos_day WHERE order_id=? AND tt<>'xong' UNION ALL SELECT tt,'' FROM pos_xn WHERE order_id=? AND tt='dang' LIMIT 1", (oid, oid)))
 
 
 def kiem_don(db, o):

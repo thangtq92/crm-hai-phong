@@ -1,8 +1,10 @@
 """Kết quả gọi Đã xác nhận ở CRM và bước Đã xác nhận ở POS Cake đi cùng nhau, thử với POS Cake giả (nguon/pk_xn.py).
 Giữ nguyên khai báo POS Cake của dự án đang kiểm. Mặc định tắt; bật rồi thì không gửi trùng, không vọng lại, không đè người vừa ghi."""
+import datetime as dt
+import os
 import time
 
-from .pancake import don_gia, mon
+from .pancake import don_gia, mo_may, mon
 from .pos_di import Ban, cung_luc
 from .pos_gia_ghi import GiaGhi, cho, cho_phep, noi_day
 
@@ -95,6 +97,21 @@ def kiem(t):
         lay()
         ok('người ghi sau lúc POS Cake đổi: giữ của người', kq(c) == 'khach_huy' and lan(c) == ['khach_huy'], lan(c))
 
+    def mui_gio():
+        if not hasattr(time, 'tzset'):
+            return
+        from crm.nguon import pancake as pc, pk_xn
+        cu = os.environ.get('TZ')
+        try:
+            for tz in ('UTC', 'Asia/Ho_Chi_Minh', 'America/New_York'):
+                os.environ['TZ'] = tz
+                time.tzset()
+                lech = dt.datetime.fromisoformat(pk_xn._gio_may(dt.datetime.now(pc.VN).strftime('%Y-%m-%dT%H:%M:%S'))) - dt.datetime.now()
+                ok(f'máy đặt múi giờ {tz}: giờ POS Cake và giờ ghi ở CRM cùng thước', abs(lech.total_seconds()) < 3, lech)
+        finally:
+            os.environ.pop('TZ') if cu is None else os.environ.update(TZ=cu)
+            time.tzset()
+
     def da_di_tiep():
         p, c = pos_ve()
         gia.doi(p, status=9)  # CRM chưa kịp biết
@@ -131,6 +148,87 @@ def kiem(t):
         goi(c, XN, ql)
         ok('POS Cake tự bỏ giảm giá thì CRM trả lại đúng tiền', cho(lambda: xn(c)[0] in ('xong', 'loi')) and p['status'] == 1 and p['cod'] == cod and xn(c)[0] == 'xong', (xn(c), p['cod'], cod))
 
+    def mat_mang_lech_tien(giu='pos'):
+        p, c = pos_ve()  # đơn có giảm giá cả đơn đặt trên web POS Cake
+        cod, tong = p['cod'], b.crm(c, 'total')
+        gia.giam_web_mat, gia.mat_tra_loi = True, {'sua': 1}
+        goi(c, XN, ql)
+        cho(lambda: xn(c)[0] == 'cho' and xn(c)[1])
+        goi(c, XN, ql)
+        ok('mất trả lời mà POS Cake tự đổi tiền: báo rõ, không coi là xong', cho(lambda: xn(c)[0] == 'loi') and 'Tổng tiền ở POS Cake đổi' in xn(c)[1] and p['cod'] != cod and len(doi_tt(c)) == 1, (xn(c), p['cod'], cod))
+        lay()
+        ok('lượt lấy về không chép số tiền sai vào CRM, không vọng thành cuộc gọi', b.crm(c, 'total') == tong and lan(c) == [XN, XN], (b.crm(c, 'total'), tong, lan(c)))
+        gia.giam_web_mat = False
+        if giu == 'crm':
+            r = ql.post('dong-bo/so', ids=[c])[1]['ds'][0]
+            st, d = ql.post('dong-bo/day', ids=[c], dau={str(c): r['dau']})
+        else:
+            st, d = ql.post('dong-bo/lay', ids=[c])
+        b.len()  # đánh thức vòng đẩy
+        ok(f'người xem chọn bản đúng ({giu}) xong thì hết báo lỗi, hai bên khớp tiền', st == 200 and d['xong'] == [c] and cho(lambda: xn(c) == ('xong', '')) and p['cod'] == b.crm(c, 'total') == (tong if giu == 'crm' else p['cod']) and p['status'] == 1, (st, d, xn(c), p['cod']))
+
+    def mat_mang_giu_crm():
+        mat_mang_lech_tien('crm')
+
+    def doi_y_khi_chua_ro():
+        o = b.len()
+        gia.mat_tra_loi = {'sua': 1}
+        goi(o)
+        cho(lambda: xn(o)[0] == 'cho' and xn(o)[1])
+        goi(o, 'khach_huy')
+        lay()
+        q('UPDATE pos_xn SET hen=0 WHERE order_id=?', o)
+        b.len()
+        ok('đổi ý khi chưa rõ POS Cake đã nhận: đọc lại cho rõ, không vọng về đè kết quả mới', cho(lambda: xn(o) == ('xong', '')) and kq(o) == 'khach_huy' and len(doi_tt(o)) == 1, (xn(o), kq(o)))
+        o = b.len()
+        gia.loi_500 = {'sua': 1}
+        goi(o)
+        cho(lambda: xn(o)[0] == 'cho' and xn(o)[1])
+        goi(o, 'khach_huy')
+        q('UPDATE pos_xn SET hen=0 WHERE order_id=?', o)
+        b.len()
+        ok('lệnh chưa tới nơi mà đã đổi ý: bỏ hẳn, không gửi lại', cho(lambda: xn(o) == ('', '')) and b.pos(o)['status'] == 0 and not q('SELECT 1 FROM pos_giu WHERE order_id=? AND tong>=0', o), (xn(o), b.pos(o)['status']))
+
+    def tu_choi_roi_sua_tien():
+        p, c = pos_ve()
+        gia.tu_choi = {'sua': 'Đơn đang khóa'}
+        goi(c, XN, ql)
+        cho(lambda: xn(c)[0] == 'loi')
+        gia.tu_choi = ''
+        gia.doi(p, shipping_fee=p['shipping_fee'] + 5000, cod=p['cod'] + 5000)
+        lay()
+        ok('bị từ chối rồi thì tiền sửa ở POS Cake vẫn về CRM', b.crm(c, 'total') == p['cod'], (b.crm(c, 'total'), p['cod']))
+
+    def dang_gui_thi_doi_y():
+        o = b.len()
+        gia.cham_truoc, gia.tu_choi = 0, ''
+        gia.cham = 2
+        goi(o)
+        cho(lambda: doi_tt(o))
+        goi(o, 'hen_lai')
+        gia.cham = 0
+        ok('đổi ý lúc lệnh đang bay: POS Cake đã nhận thì thôi, CRM giữ kết quả mới, không kẹt', cho(lambda: xn(o)[0] == 'xong') and kq(o) == 'hen_lai' and len(doi_tt(o)) == 1, (xn(o), kq(o)))
+
+    def di_don_cho():
+        o = b.len()
+        gia.cham_truoc = 2
+        goi(o)
+        cho(lambda: doi_tt(o))
+        gia.cham_truoc = 0
+        st, d = ql.post('di-don/gui', ids=[o], hang='15', tk='11')
+        ok('đi đơn ngay khi lệnh xác nhận đang bay: chờ xong mới gửi hãng, đơn không lùi bước', st == 200 and cho(lambda: b.crm(o, 'ma_vd'), 20) and gia.lenh()[-1]['loai'] == 'sap' and len(b.sap(o)) == 1 and xn(o)[0] == 'xong', (d, xn(o), [n['loai'] for n in gia.lenh()[-4:]]))
+
+    def ket_dang():
+        o = b.len()
+        q("INSERT OR REPLACE INTO don_xl(order_id,goi_tt) VALUES(?,'da_xac_nhan')", o)
+        q("INSERT INTO pos_xn(order_id,tt,luc) VALUES(?,'dang',?)", o, dt.datetime.now().isoformat(timespec='seconds'))
+        cu = b.len()
+        q("INSERT OR REPLACE INTO don_xl(order_id,goi_tt) VALUES(?,'da_xac_nhan')", cu)
+        q("INSERT INTO pos_xn(order_id,tt,luc) VALUES(?,'dang','2020-01-01T00:00:00')", cu)
+        b.len()
+        ok('máy tắt giữa chừng: việc kẹt ở đang gửi tự chạy tiếp', toi(o) and len(doi_tt(o)) == 1, xn(o))
+        ok('việc sót từ trước lần bật này thì bỏ', xn(cu) == ('', '') and b.pos(cu)['status'] == 0, xn(cu))
+
     def khong_giu_khoa():
         o = b.len()
         gia.cham_truoc = 3
@@ -156,5 +254,11 @@ def kiem(t):
         ok('tắt rồi thì thôi báo', not cho(lambda: doi_tt(o), 1.5))
         ql.post('dong-bo/bat', bat=False)
         ok('chiều đẩy đang tắt thì không bật được, nói vì sao', ql.post('dong-bo/xac_nhan', bat=True)[0] == 400)
-    b.chay(mac_dinh_tat, crm_sang, cho_don_sang, pos_sang, nguoi_vua_ghi, da_di_tiep, mat_mang, bi_tu_choi, giu_tien, khong_giu_khoa, de_hoan, tat_lai)
+    def du_lieu_cu():
+        q('DROP TABLE pos_xn')
+        mo_may(t, gia.goc, t.thu_da)
+        st, d = ql.get('dong-bo')
+        ok('dữ liệu từ bản chưa có phần này: mở lên tự thêm bảng, vẫn tắt', st == 200 and d['xn'] is False and q('SELECT COUNT(*) FROM pos_xn')[0][0] == 0, (st, d))
+        ok('ghi kết quả gọi vẫn chạy', ql.post('dong-bo/bat', bat=True, kho='kho-a')[0] == 200 and goi(b.len())[0] == 200 and not q('SELECT 1 FROM pos_xn'))
+    b.chay(mac_dinh_tat, crm_sang, cho_don_sang, pos_sang, nguoi_vua_ghi, mui_gio, da_di_tiep, mat_mang, mat_mang_lech_tien, mat_mang_giu_crm, doi_y_khi_chua_ro, bi_tu_choi, tu_choi_roi_sua_tien, dang_gui_thi_doi_y, di_don_cho, ket_dang, giu_tien, khong_giu_khoa, de_hoan, tat_lai, du_lieu_cu)
     gia.sv.shutdown()

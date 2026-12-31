@@ -1,0 +1,91 @@
+[
+ {
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "viec/lc-doi-pos-msmile",
+  "luc": "2026-12-31T18:08",
+  "id": "lc-3112-xac-nhan-pos",
+  "hoi": "Khi tích chọn đã xác nhận = đồng bộ với poscake. Đồng bộ 2 chiều",
+  "ket_qua": "Ghi kết quả gọi Đã xác nhận ở CRM thì đơn ở POS Cake sang bước Đã xác nhận, và ngược lại. Mặc định tắt, bật ở màn Đồng bộ POS. Mới thử với POS Cake giả, chưa soát độc lập, chưa ghép.",
+  "van_de": "Phần dở nhận từ qt có 1 phép hỏng do giờ máy khác giờ Việt Nam. Soát thêm thấy: mất trả lời mà POS Cake tự đổi tiền thì vẫn báo xong; bị từ chối rồi thì tiền sửa ở POS Cake thôi về CRM; đi đơn ngay lúc đang báo xác nhận có thể bị kéo lùi bước.",
+  "giai_phap": "So giờ cùng một thước. Nhớ tiền trước lệnh, tiền khác thì báo người xem. Đi đơn chờ lệnh xác nhận xong. Mỗi chỗ có phép kiểm riêng.",
+  "loai_vd": "loi",
+  "phat_sinh": "Thêm mục hướng dẫn cách bật và đọc lỗi, soát lại 9 bài.",
+  "bai_hoc": "Lệnh sang POS Cake mất trả lời thì lần đọc lại phải so cả tiền, không chỉ so bước của đơn.",
+  "duyet": [
+   "YC-105"
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "sửa và soát phần đồng bộ Đã xác nhận",
+    "ket_qua": "sửa 1 phép hỏng, vá thêm các chỗ gửi dở, đổi ý, tiền lệch"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "lc nhận tiếp từ qt",
+    "luc": "2026-12-31T18:08"
+   },
+   {
+    "ten": "Viết xong, kiểm với POS giả",
+    "luc": "2026-12-31T18:21"
+   },
+   {
+    "ten": "Soát độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Thử một đơn thật",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 31/12, lc điều phối",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "viec/lc-doi-pos-msmile",
+  "luc": "2026-12-31T18:08",
+  "id": "lc-3112-msmile-len-don-pos",
+  "hoi": "Phần lên đơn bên dự án MSmile thêm tính năng đồng bộ sang poscale như bên dự án Thezela",
+  "ket_qua": "Đã so khai báo và mã: MSmile đã khai chiều đẩy giống Thezela, dùng chung màn Lên đơn, không thiếu mã. Còn thiếu bước bật Đẩy đơn cho MSmile ở màn Đồng bộ POS.",
+  "van_de": "Chưa xem được trang chính nên chưa biết MSmile đang bật hay tắt, khóa POS Cake có quyền ghi đơn chưa.",
+  "giai_phap": "Chủ dự án mở màn Đồng bộ POS của MSmile, chọn kho, bật đẩy đơn, thử một đơn trước.",
+  "loai_vd": "cho",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "so MSmile với Thezela",
+    "ket_qua": "không phải đổi khai báo dự án"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "So khai báo, chạy kiểm",
+    "luc": "2026-12-31T18:21"
+   },
+   {
+    "ten": "Chủ dự án bật và thử một đơn",
+    "luc": ""
+   }
+  ]
+ }
+]
