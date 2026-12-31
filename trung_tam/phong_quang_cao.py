@@ -42,17 +42,17 @@ def cong(qc, so_da, ma):
 
 
 def nghen(qc):
-    """[(có hay không, mức, câu, cách làm, đường tới)], nặng trước. Số đã cũ thì chỉ nhắc lấy số mới, không khuyên tắt hay tăng."""
+    """[(có hay không, mức, câu, cách làm, đường tới, bước)], nặng trước. Số đã cũ thì chỉ nhắc lấy số mới, không khuyên tắt hay tăng."""
     ds = []
     for o in qc:
         v, a, t = o['viec'], o['nay'], o['ten']
         if v:
-            ds.append((v['cho_duyet'], 'vang', f"{t}: {v['cho_duyet']} camp chờ duyệt kế hoạch", 'Mở kế hoạch, duyệt từng camp trong trần chi', o['dich_duyet']))
+            ds.append((v['cho_duyet'], 'vang', f"{t}: {v['cho_duyet']} camp chờ duyệt kế hoạch", 'Mở kế hoạch, duyệt từng camp trong trần chi', o['dich_duyet'], 2))
         if o['cu']:
-            ds.append((1, 'vang' if v else '', f'{t}: số quảng cáo đã cũ', 'Lấy số mới trước khi quyết tăng hay tắt' if v else 'Nhập tiền chi mới. Đã ngừng quảng cáo thì bỏ qua', o['dich']))
+            ds.append((1, 'vang' if v else '', f'{t}: số quảng cáo đã cũ', 'Lấy số mới trước khi quyết tăng hay tắt' if v else 'Nhập tiền chi mới. Đã ngừng quảng cáo thì bỏ qua', o['dich'], 5))
         elif v:
-            ds += [(v['nhom']['cat'], 'do', f"{t}: {v['nhom']['cat']} camp nên tắt hoặc giảm tiền", 'Mở ra, đọc lý do từng camp rồi làm', o['dich_viec']),
-                   (v['nhom']['tang'], 'vang', f"{t}: {v['nhom']['tang']} camp đáng tăng tiền", 'Tăng từng bước, xem lại trần chi', o['dich_viec'])]
+            ds += [(v['nhom']['cat'], 'do', f"{t}: {v['nhom']['cat']} camp nên tắt hoặc giảm tiền", 'Mở ra, đọc lý do từng camp rồi làm', o['dich_viec'], 5),
+                   (v['nhom']['tang'], 'vang', f"{t}: {v['nhom']['tang']} camp đáng tăng tiền", 'Tăng từng bước, xem lại trần chi', o['dich_viec'], 5)]
         if a and not o['cu'] and o['du'] >= KY and a.get('chi') and a.get('hoa_von') and a.get('roas') is not None and a['roas'] < a['hoa_von']:
-            ds.append((1, 'do', f'{t}: quảng cáo 7 ngày dưới mức hòa vốn', 'Xem mã nào kéo xuống', o['dich']))
+            ds.append((1, 'do', f'{t}: quảng cáo 7 ngày dưới mức hòa vốn', 'Xem mã nào kéo xuống', o['dich'], 6))
     return ds

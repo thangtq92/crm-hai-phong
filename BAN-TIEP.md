@@ -1,4 +1,4 @@
-# 10.3: Nhóm chat cho Phòng Marketing, Media, Quảng cáo; đội AI giao việc cả ngày trong nhóm; nhắc tên nhân sự AI để giao việc
+# 10.4: Nhóm chat cho Phòng Marketing, Media, Quảng cáo; đội AI giao việc cả ngày trong nhóm; nhắc tên nhân sự AI để giao việc; kèm 10.3 ba phòng đi theo sáu bước
 
 Cần hỏi: không, không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
@@ -8,6 +8,8 @@ Cần hỏi: không, không đổi quyền, giá, lương hay khai báo dự án
 - Nhắc tên một nhân sự AI kèm việc cần làm là việc vào ngăn Chờ duyệt của Sổ yêu cầu, có mã trả lời ngay. Được duyệt, đội nhận, làm xong đều báo lại trong chủ đề đó. [màn: so-yeu-cau; dự án: trung-tam]
 - Hỏi nhân sự AI tới đâu rồi thì họ kể việc đang giữ. Chào cả nhóm thì Trưởng trả lời tình hình chung. Họ trả lời theo sổ việc, chưa trò chuyện tự do được.
 - Màn Nhân viên, ô Nhân sự AI có đủ bốn phòng. [màn: nhan-vien; dự án: trung-tam]
+- Phòng Marketing, Media, Quảng cáo dùng cùng cách xem với Phòng Công nghệ: dãy mũi tên sáu bước, thẻ con trong từng bước. Mỗi bước nói rõ nhận gì, ai làm, trả gì, qua cổng duyệt nào, rồi sang đâu. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
+- Toàn cảnh mỗi phòng có hình luồng việc theo số thật, tự đổi khi có việc mới. Nút Xem một việc đi qua phòng chạy bằng việc mẫu để hiểu cách đội phối hợp. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
 
 **Cập nhật cho nhân viên**
 - Trong nhóm có nhân sự AI, nhắc tên họ kèm việc cần làm để gửi yêu cầu, hoặc hỏi tới đâu rồi để biết tình hình.
@@ -15,11 +17,15 @@ Cần hỏi: không, không đổi quyền, giá, lương hay khai báo dự án
 **Đã sửa lỗi**
 - Nhóm chat đội AI im lặng sau lời chào, và chào cả nhóm không ai trả lời. Nay có người trả lời ngay và giao việc cả ngày. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chốt sáu dòng Sổ yêu cầu của các bản 9.2 tới 10.2 đã lên trang.
+- Ba phòng trước đây dồn hết vào một trang dài nên khó thấy việc nào làm trước. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
 
 **Lỗi phát hiện, chưa sửa**
 - Nhân sự AI chưa trò chuyện tự do được, chỉ trả lời theo sổ việc. Muốn có thì phải gắn khóa AI cho Trung tâm và đặt trần tiền mỗi tháng, chờ chủ dự án quyết.
 - Việc giao trong chat do đội làm phần mềm nhận sau khi duyệt. Chạy trợ lý viết bài, dựng video vẫn bấm ở dự án.
+- Agent xong một bước chưa tự chuyển kết quả sang bước sau, người vẫn phải giao tiếp.
 
 **Nguy cơ còn lại**
 - Hôm đầu mỗi nhóm có nhiều việc mới cùng lúc nên sẽ nhiều tin. Mỗi nhóm tối đa 60 tin một ngày ở dòng chính, mỗi lượt giao tối đa hai việc. Tin của đội không rung điện thoại, trừ khi nhắc đúng tên.
 - Câu nói vòng thì máy có thể hiểu nhầm câu hỏi thành việc cần làm. Việc đó nằm ở ngăn Chờ duyệt, bỏ đi là xong.
+- Hình luồng việc mới thử trên máy giả lập, chưa mở trên iPhone thật. Máy không vẽ được ba chiều thì hiện lời báo, các phần khác vẫn dùng được.
+- Số ở ba phòng hỏi lại 45 giây một lần, nên có thể chậm hơn việc thật chừng đó.

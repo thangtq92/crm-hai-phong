@@ -4,19 +4,45 @@ hoi: Đội Marketing, Media, Quảng cáo đang làm tới đâu, việc gì đ
 tom: Ba đội agent, mỗi đội đi theo sáu bước, hai cổng duyệt. Màn này cho biết bước nào đang kẹt, việc nào chờ duyệt, ngành nào ra khách.
 ai: giam_doc
 man: phong-marketing
-tep: trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, loi/web/js/dv-tc.js
+tep: trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, trung_tam/web/js/pmk-buoc.js, trung_tam/web/js/pmk-canh.js, loi/web/js/dv-tc.js
 tiep: khach-tu-landing, lam-video-phong-media
 ---
 Làm nội dung mà không có thứ tự thì hay viết trước, nghĩ sau. Màn này đặt mọi việc lên sáu bước, và chừa hai chỗ để người thật duyệt.
 
 Cả ba phòng nằm trong nhóm **Phòng AI** của menu Quản trị, cùng với Phòng Công nghệ.
 
-:::hinh phong-marketing-va-media Mỗi phòng một màn, cùng một cách đọc
-tab | [[Marketing]], [[Media]], [[Quảng cáo]] | Đổi giữa ba phòng.
-buoc | Dải sáu bước | Số việc thật ở từng bước.
-cong | Ô viền vàng | Cổng duyệt. Có việc chờ thì bấm vào để tới đúng màn. Lượt của trợ lý chờ duyệt thì báo ở [[Đang kẹt ở đâu]].
-doi | Các gương mặt | Bấm một agent để xem việc và giao việc.
+Ba phòng dùng cùng một cách xem như Phòng Công nghệ: dãy mũi tên ở trên cùng là thứ tự làm việc, bấm bước nào thì mở đúng bước đó.
+
+## Xem cả luồng việc
+
+:::hinh phong-marketing-va-media Toàn cảnh một phòng
+buoc | Dãy mũi tên | Toàn cảnh và sáu bước, bấm để mở.
+the | Thẻ con | Các màn nhỏ trong bước đang xem.
+so | Hàng số | Đội đang làm gì, việc gì chờ bạn.
+hinh | Hình luồng việc | Việc đang ở trạm nào, cổng nào.
 :::
+
+1. Mở phòng, màn đầu là [[Toàn cảnh]].
+2. Nhìn hàng số: đội đang làm mấy việc, mấy việc chờ bạn duyệt, mấy việc bị dừng.
+3. Nhìn hình: sáu trạm là sáu bước, hai khung vàng là hai cổng duyệt. Hạt sáng chạy tới đâu là đang có việc ở đó.
+4. Bấm một trạm, một cổng hay một agent để xem và mở.
+5. Đọc [[Việc cần làm trước]], bấm vào là tới đúng nơi xử lý.
+
+Muốn hiểu phòng phối hợp ra sao, bấm [[Xem một việc đi qua phòng]]. Đó là việc mẫu, không giao việc thật.
+
+Thẻ [[Đội]] bên cạnh cho xem đủ mọi agent, xếp theo bước.
+
+## Làm từng bước
+
+Mỗi bước đọc từ trái sang phải:
+
+- [[Nhận vào]]: thứ phải có trước khi làm.
+- [[Ai làm]]: các agent của bước. Bấm để giao việc.
+- [[Trả ra]]: làm xong thì có gì, có phải qua cổng duyệt không, rồi sang bước nào.
+
+Có chỗ kẹt ở bước đó thì hiện ở [[Làm ngay ở bước này]]. Nút [[Bước tiếp]] ở cuối màn đưa sang bước sau.
+
+Vài bước có thêm thẻ con: [[Khách để lại tin]] và [[Bán CRM theo ngành]] ở Phòng Marketing, [[Camp từng dự án]] và [[Luật đã học]] ở Phòng Quảng cáo.
 
 ## Nạp đội vào dự án
 
@@ -43,10 +69,10 @@ Agent chỉ soạn và soát. Đăng bài, gửi tin, bật quảng cáo, tạo 
 
 Đội 13 agent lo từ chọn hàng, lên kế hoạch, làm mẫu, soát, trực số tới tính lãi thật. Đội học từ dự án đang chạy quảng cáo nhiều nhất của công ty.
 
-1. Xem [[Việc cần làm trước]]: camp nên tắt, camp đáng tăng, dự án đang dưới hòa vốn. Bấm vào là tới đúng màn.
-2. Xem [[Quảng cáo từng dự án]]: tiền chi, tiền bán, số đơn, ROAS so với mức hòa vốn trong 7 ngày, tính tới ngày cuối đã có tiền chi. Thiếu ngày thì thẻ ghi rõ thiếu mấy ngày và không nói lãi hay lỗ.
+1. Ở [[Toàn cảnh]], xem [[Việc cần làm trước]]: camp nên tắt, camp đáng tăng, dự án đang dưới hòa vốn. Bấm vào là tới đúng màn.
+2. Mở bước 5, thẻ [[Camp từng dự án]]: tiền chi, tiền bán, số đơn, ROAS so với mức hòa vốn trong 7 ngày, tính tới ngày cuối đã có tiền chi. Thiếu ngày thì thẻ ghi rõ thiếu mấy ngày và không nói lãi hay lỗ.
 3. Dự án có màn Tăng, tắt, lên camp thì hiện thêm số camp nên tắt, nên tăng. Số này bằng đúng màn Tăng, tắt, lên camp, trừ camp bạn đã đánh dấu Đã làm.
-4. Phần luật bên dưới có mười điều cả đội theo, rút từ quảng cáo đã chạy thật. Mỗi luật có một agent giữ.
+4. Bước 6, thẻ [[Luật đã học]] có mười điều cả đội theo, rút từ quảng cáo đã chạy thật. Mỗi luật có một agent giữ.
 
 Số quảng cáo đã cũ thì màn chỉ nhắc lấy số mới, không khuyên tắt hay tăng. Dự án chưa nhập chi quảng cáo được ghi ở dòng Chưa có số.
 
@@ -54,7 +80,7 @@ Phòng này chỉ xem. Bật, tắt, đổi tiền vẫn do người làm ở d�
 
 ## Biết ngành nào ra khách
 
-1. Ở Phòng Marketing, bảng [[Bán CRM theo ngành]], bấm mã của ngành để chép.
+1. Ở Phòng Marketing, mở bước 6, thẻ [[Bán CRM theo ngành]], bấm mã của ngành để chép.
 2. Dán vào cuối link landing, sau dấu ? hoặc dấu &.
 3. Đăng link đó. Khách vào từ link và để lại tin sẽ được đếm đúng ngành.
 
