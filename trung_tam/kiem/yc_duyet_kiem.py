@@ -131,6 +131,10 @@ with May(8742) as m:
     v(viec='uu', ids=[t1], uu=3)
     chu_l = q.post(D, {'viec': 'gui', 'ids': [t1, t2]})[1]['chu']
     kt('lệnh ghi việc gấp trước, có nhãn mức', chu_l.index(f'Mức Gấp:\n<<< YC-{t2}') < chu_l.index(f'<<< YC-{t1}') and 'Mức Thường' not in chu_l, chu_l)
+    t_so = v(viec='them', hoi='Khách 0912 345 678, thu.khach@vi-du.test báo đơn 350.000đ mã AO-0912 chưa tới', uu=3, tt='hang')[1]['id']
+    chu_so = q.post(D, {'viec': 'gui', 'ids': [t_so]})[1]['chu']
+    kt('lệnh chép sang Claude che số điện thoại, email, giữ giá tiền và mã hàng', not any(c in chu_so for c in ('345 678', 'thu.khach')) and chu_so.count('350.000đ mã AO-0912') >= 1, chu_so)
+    v(viec='xoa', ids=[t_so])
     kt('chỉ đổi mức thì việc đã gửi vẫn ở Đã gửi', v(viec='sua', id=t1, hoi='Tự thêm thường', uu=2)[1] == {'ve_hang': False} and t1 in [r['id'] for r in hang('gui')])
     kt('sửa chữ việc đã gửi thì về hàng chờ', v(viec='sua', id=t1, hoi='Câu đã sửa', uu=2)[1] == {'ve_hang': True} and [(r['hoi'], bool(r['sua']), r['gui']) for r in hang() if r['id'] == t1] == [('Câu đã sửa', True, '')])
     t4 = v(viec='them', hoi='Tự thêm chưa duyệt', uu=3, tt='moi')[1]['id']
