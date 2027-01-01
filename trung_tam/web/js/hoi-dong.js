@@ -19,7 +19,7 @@ const HD_THU = { chan: 0, nen: 1, sau: 2 }, hdXep = ds => [...ds].sort((a, b) =>
 /* Khối nằm ngay dưới nội dung từng phần, hiện sẵn */
 const hdPhan = (r, hd) => {
   const ds = hdXep(hdCua(r.ma, hd)), nhan = ds.filter(y => y.quyet === 'nhan');
-  return html`<section class="hd" aria-label="Hội đồng phản biện ${r.ma}"><header><div><h4>${icon('chat')}Hội đồng phản biện</h4><p class="mo">${ds.length ? html`${ds.length} ý từ ${new Set(ds.map(y => y.ghe)).size} ghế, mỗi ý kèm căn cứ. Đây là lời cố vấn, bạn quyết.` : 'Chưa có ý nào về phần này.'}</p></div><button type="button" class="nut" data-hd-hop="${r.ma}">${icon('lap')}<span>${ds.length ? 'Phản biện lại' : 'Mời phản biện'}</span></button></header>
+  return html`<section class="hd" aria-label="Hội đồng phản biện ${r.ma}"><header><div><h4>${icon('chat')}Hội đồng phản biện</h4><p class="mo">${ds.length ? html`${ds.length} ý từ ${new Set(ds.map(y => y.ghe)).size} ghế, mỗi ý kèm căn cứ. Đây là lời cố vấn, bạn quyết.` : hd.hong ? 'Chưa tải được ý phản biện, bấm Tải lại để thử lần nữa.' : 'Chưa có ý nào về phần này.'}</p></div><button type="button" class="nut" data-hd-hop="${r.ma}">${icon('lap')}<span>${ds.length ? 'Phản biện lại' : 'Mời phản biện'}</span></button></header>
     ${ds.slice(0, 3).map(y => hdY(y, hd))}${ds.length > 3 ? html`<details class="hd-nua"><summary>Xem thêm ${ds.length - 3} ý</summary>${ds.slice(3).map(y => hdY(y, hd))}</details>` : ''}
     ${nhan.length ? html`<button type="button" class="nut chinh" data-hd-sua="${r.ma}">${icon('sua')}<span>Nhờ đội sửa theo ${nhan.length} ý đã nhận</span></button>` : ''}</section>`;
 };
@@ -36,7 +36,7 @@ const hdBam = (el, hd, cua) => {
 /* Thẻ Hội đồng: việc tới hạn nhìn lại, điểm từng ghế, bài học, mọi ý */
 const hdTrang = async (el, q) => {
   const hd = await api.get(HD), LOC = { cho: y => !y.quyet, chan: y => y.muc === 'chan', nhan: y => y.quyet === 'nhan', bac: y => y.quyet === 'bac', han: y => y.den_han };
-  const loc = LOC[q.loc] ? q.loc : '', ghe = hd.ghe.some(g => g.k === q.ghe) ? q.ghe : '', hien = hdXep(hd.y.filter(y => (!loc || LOC[loc](y)) && (!ghe || y.ghe === ghe)));
+  const loc = Object.hasOwn(LOC, q.loc || '') ? q.loc : '', ghe = hd.ghe.some(g => g.k === q.ghe) ? q.ghe : '', hien = hdXep(hd.y.filter(y => (!loc || LOC[loc](y)) && (!ghe || y.ghe === ghe)));
   const di = x => App.diToi('dac-ta', Object.fromEntries(Object.entries({ the: 'hoi-dong', loc, ghe, ...x }).filter(([, v]) => v))), o1 = (khoa, ten, ic, mau) => ({ khoa, ten, icon: ic, mau, so: hd.y.filter(LOC[khoa]).length });
   ve(el, html`${plThe('dac-ta', 'hoi-dong')}<div class="dau"><h1>Hội đồng phản biện</h1><button type="button" class="nut" data-hd-hop="">${icon('lap')}<span>Mở vòng mới</span></button></div>
     <p class="mo dt-loi">Mỗi ghế soi riêng rồi mới so với nhau. Hội đồng cũng có thể sai, nên ý nào cũng ghi căn cứ và lúc nào thì sai. Bạn bác hoặc chấm lại, vòng sau học từ đó.</p>

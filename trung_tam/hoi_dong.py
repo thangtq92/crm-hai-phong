@@ -131,16 +131,25 @@ def cham(uid, k, v, ly):
     return {}
 
 
+def _rut(t, n=90):
+    t = ' '.join(t.split())
+    return t if len(t) <= n else t[:n].rsplit(' ', 1)[0] + '...'
+
+
 def hop(uid, o, chu):
     """Mở vòng phản biện mới cho một phần, hoặc cả hồ sơ khi o rỗng: thành một việc đã duyệt, kèm những ý bị bác, bị chấm sai của các vòng trước."""
     if o and (not isinstance(o, str) or o not in T.goc()[0]):
         raise Loi('Không có phần này', 404)
-    chu, a = _ly(chu, False), tat_ca()
+    chu, a = ' '.join(_ly(chu, False).split()), tat_ca()
     noi = f"{o} {T.goc()[0][o]['ten']}" if o else 'cả hồ sơ sản phẩm'
     tieu = f'Hội đồng phản biện: {noi}'[:T.yc_sua.TIEU]
-    hoc = [f"- {v['k']} ({v['ghe']}) {'bị chấm sai' if v['cham'] == 'sai' else 'bị bác'}: {' '.join((v['cham_ly'] if v['cham'] == 'sai' else v['ly']).split())}" for v in a['y'] if v['cham'] == 'sai' or v['quyet'] == 'bac']
+    hoc = [f"- {v['k']} ({v['ghe']}) {'bị chấm sai' if v['cham'] == 'sai' else 'bị bác'}: {_rut(v['cham_ly'] if v['cham'] == 'sai' else v['ly'])}" for v in a['y'] if (v['cham'] == 'sai' or v['quyet'] == 'bac') and (not o or o in v['o'])]
     diem = [f"- {g['ten']}: {g['tin']}% đúng trên {g['da_cham']} ý đã chấm" for g in a['ghe'] if g['tin'] is not None]
-    hoi = Y.ghep(tieu, '\n'.join([chu or 'Mở vòng phản biện mới.', 'Cách làm: .claude/commands/hoi-dong.md.', *(['Học từ vòng trước:', *hoc] if hoc else []), *(['Độ tin từng ghế:', *diem] if diem else [])]))[:Y.DAI]
+    dau = [f'Lời dặn: {chu}' if chu else 'Mở vòng phản biện mới.', 'Cách làm: .claude/commands/hoi-dong.md.', *(['Độ tin từng ghế:', *diem] if diem else []), *(['Học từ vòng trước:'] if hoc else [])]
+    vua = len(hoc)
+    while len(hoi := Y.ghep(tieu, '\n'.join([*dau, *hoc[:vua], *([f'Còn {len(hoc) - vua} ý nữa, lý do đầy đủ xem ở màn Hội đồng phản biện.'] if vua < len(hoc) else [])]))) > Y.DAI and vua:
+        vua -= 1
+    hoi = hoi[:Y.DAI]
     phieu = {'muc_tieu': f'Phản biện {noi} từ nhiều góc nhìn độc lập', 'pham_vi': 'trung_tam/ho-so-san-pham/hoi-dong.json', 'vi_du': '',
              'phai': ['Mỗi ghế làm riêng, chưa xem ý ghế khác', 'Ý nào cũng có căn cứ mở ra xem được', 'Đọc các ý bị bác, bị chấm sai trước khi viết', 'Ghi ý này có thể sai khi nào'],
              'khong': ['Bịa nguồn hoặc con số', 'Ghi lỗ hổng, giá, tên khách vào kho mã', 'Tự sửa đặc tả theo ý hội đồng khi User chưa nhận'],

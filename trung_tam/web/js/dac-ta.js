@@ -26,10 +26,10 @@ App.page('dac-ta', {
   ten: 'Hồ sơ sản phẩm', icon: 'chep',
   async render(el, q) {
     if (q.the === 'hoi-dong') return hdTrang(el, q);
-    const [d, hd] = await Promise.all([api.get(DT), api.get(HD)]), kh = q.the === 'ke-hoach', theoNguoi = q.theo === 'nguoi';
+    const [d, hd] = await Promise.all([api.get(DT), api.get(HD).catch(() => ({ y: [], ghe: [], hong: true }))]), kh = q.the === 'ke-hoach', theoNguoi = q.theo === 'nguoi';
     const cua = Object.fromEntries(d.ds.map(r => [r.ma, r])), ds = d.ds.filter(r => r.ma.startsWith('KH-') === kh), dem = f => ds.filter(f).length;
     const LOC = { cho: r => r.tt === 'cho', sua: r => r.tt === 'sua', duyet: r => r.tt === 'duyet', can: r => r.can, xong: dtXong, tre: r => r.den && r.den < d.nay && !dtXong(r) };
-    const loc = LOC[q.loc] && (kh || !['xong', 'tre'].includes(q.loc)) ? q.loc : '', hien = loc ? ds.filter(LOC[loc]) : ds;
+    const loc = Object.hasOwn(LOC, q.loc || '') && (kh || !['xong', 'tre'].includes(q.loc)) ? q.loc : '', hien = loc ? ds.filter(LOC[loc]) : ds;
     const di = them => App.diToi('dac-ta', Object.fromEntries(Object.entries({ the: kh ? 'ke-hoach' : '', theo: theoNguoi ? 'nguoi' : '', loc, ...them }).filter(([, v]) => v)));
     const gui = async (b, cau) => { const k = await api.post(DT, b); App.toast(typeof cau === 'function' ? cau(k) : cau); await App.lamMoi(); return k; };
     /* ---------- Một phần ---------- */

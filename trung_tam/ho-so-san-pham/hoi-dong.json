@@ -41,13 +41,21 @@
   {
    "luc": "2027-01-01",
    "ten": "Vòng 1, cả hồ sơ",
-   "chu": "Chín ghế soi riêng, người điều phối đối chiếu lại các ý quan trọng với mã trước khi đưa lên."
+   "chu": "Chín ghế, chia cho ba agent soi riêng, không xem ý của nhau. Người điều phối tự chạy lại hoặc mở lại nguồn của các ý xếp phải xong trước khi bán. Ba agent cùng một loại AI nên có thể cùng chỗ mù, chưa có người thật soi. Có 7 ý về vận hành, pháp lý gửi riêng cho chủ dự án, không để ở kho mã công khai."
   }
  ],
  "bai": [
   {
    "luc": "2027-01-01",
    "chu": "Hai ghế nói ngược nhau về đơn đổi hàng: một ghế nói đặc tả bỏ sót, một ghế nói khách thuê không có. Đọc lại mã thì chỉ một dự án của Hải Phong có. Hai ghế cãi nhau thì mở phần mềm ra xem, không bầu theo số đông."
+  },
+  {
+   "luc": "2027-01-02",
+   "chu": "Đo lại sức chứa của máy chủ thì thấy con số cũ chỉ đúng với khách có một dự án. Số nào trong đặc tả cũng phải ghi đo ngày nào, trong điều kiện nào."
+  },
+  {
+   "luc": "2027-01-02",
+   "chu": "Một số văn bản luật mới chỉ đọc được qua bài tóm tắt. Ý nào như vậy đều ghi rõ, luật sư phải mở bản gốc trước khi dùng."
   }
  ],
  "y": [
@@ -79,6 +87,836 @@
    },
    "dong": [],
    "vao": "2027-01-01"
+  },
+  {
+   "k": "HD-002",
+   "o": [
+    "SP-01"
+   ],
+   "ghe": "soat-dac-ta",
+   "kieu": "sai",
+   "muc": "chan",
+   "dang": "Hết hạn vẫn đăng nhập, xem và tải dữ liệu được.",
+   "y": "Hết hạn thì tải danh sách khách và đơn vẫn được, nhưng bấm tải bảng báo cáo ra Excel thì bị chặn. Câu báo chặn lại viết là vẫn tải được, nên khách dễ nghĩ mình bị giữ dữ liệu.",
+   "sua": "Cho nút tải bảng báo cáo chạy cả khi hết hạn. Thêm một phép kiểm bấm đủ mọi nút tải sau ngày hết hạn.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Mở bản khách thuê tạm, lùi hạn về hôm qua: tải khách, tải đơn ra tệp, còn tải bảng báo cáo bị từ chối 403. Trước khi hết hạn, cùng lệnh đó chạy được."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/goi_thue.py, hàm bi_chan: hết hạn thì chặn mọi lệnh gửi lên, trừ danh sách VAN_CHAY. loi/crm/api_xuat.py, hàm xuat_bang là lệnh gửi lên và không có trong danh sách đó."
+    }
+   ],
+   "nguoc": "Chủ dự án chỉ định hứa phần tải khách và đơn, không tính bảng báo cáo.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-003",
+   "o": [
+    "SP-04",
+    "SP-06"
+   ],
+   "ghe": "soat-dac-ta",
+   "kieu": "sai",
+   "muc": "chan",
+   "dang": "Nhắn riêng, nhóm, chủ đề, giao việc trong chat",
+   "y": "Gói Cơ bản có Chat mà không có Mục tiêu và giao việc. Giao việc ngắn trong chat thì chạy. Giao việc có ghi thế nào là xong thì người nhận không mở được phiếu, không báo xong được, việc treo mãi.",
+   "sua": "Cho người có Chat mở, nhận và báo xong phiếu sinh ra từ chat, gửi được ảnh kết quả. Hoặc ẩn phần chi tiết khi gói không có Giao việc và ghi rõ ở bảng gói.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Chạy thử gói Cơ bản: giao việc có chi tiết thì gửi được, người nhận mở phiếu và bấm nhận đều bị từ chối 403, báo xong từ chat bị từ chối 409. Gói đủ tính năng thì mở và nhận được."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/tinh_nang.py, bảng DS: mọi đường việc thuộc tính năng Mục tiêu và giao việc. trung_tam/trao_doi_viec.py, hàm giao và xong: có chi tiết là mở phiếu, rồi bắt báo xong ở phiếu."
+    }
+   ],
+   "nguoc": "Gói Cơ bản khi bán thật được thêm Mục tiêu và giao việc, hoặc không bán gói này.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-004",
+   "o": [
+    "SP-03",
+    "SP-12"
+   ],
+   "ghe": "nguoi-dung",
+   "kieu": "thieu",
+   "muc": "chan",
+   "dang": "Hải Phong mở cho từng dự án, sau đó khách tự dán khóa của họ",
+   "y": "Đặc tả nói khách nhờ là Hải Phong mở POS Cake cho, nhưng Bàn điều hành chưa có nút nào để mở. Hiện phải vào máy chủ sửa tay tệp khai báo của khách. Nhóm khách hợp nhất lại gồm người đang dùng POS Cake, nên sẽ đụng ngay từ đầu.",
+   "sua": "Thêm công tắc Nối POS Cake, Tin nhắn Pancake ở Cài đặt của chủ công ty thuê. Chưa kịp thì có nút mở ở Bàn điều hành, có ghi nhật ký.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Trên bản khách thuê tạm, sửa tay tệp khai báo rồi tắt bật lại dự án thì màn kết nối, tồn kho, hàng hoàn, lãi thật mở ra. Không sửa tay thì các đường này báo không có."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/khach_thue.py, VIEC chỉ có khóa, mở, sao lưu, khởi tạo lại. ban-cat/khach/khach_crm.py, hàm sua chỉ nhận tên, gói, số người, số dự án, hạn, tính năng, lĩnh vực."
+    }
+   ],
+   "nguoc": "Các khách đầu tiên đều không dùng POS Cake, hoặc đội kỹ thuật chấp nhận mở tay cho vài khách đầu.",
+   "du": {
+    "ngay": "2027-03-31",
+    "chu": "Ít nhất một nửa số khách thuê đầu tiên xin mở POS Cake hoặc Tin nhắn Pancake trong tháng đầu"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-005",
+   "o": [
+    "SP-12"
+   ],
+   "ghe": "soat-dac-ta",
+   "kieu": "sai",
+   "muc": "nen",
+   "dang": "Tên phụ của Hải Phong, hoặc tên riêng của khách",
+   "y": "Khách chưa dùng được tên miền riêng. Màn mở khách chỉ nhận tên phụ của Hải Phong, nhập tên miền của khách là báo lỗi, và chương trình máy chủ cũng kiểm đúng như vậy.",
+   "sua": "Sửa đặc tả thành chỉ có tên phụ của Hải Phong, đưa tên riêng của khách vào phần chưa có. Người tư vấn không hứa phần này.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Thử ba tên miền dạng của khách qua hàm tach_mien: cả ba bị từ chối. Tên phụ của Hải Phong thì nhận."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/khach_thue.py, hàm tach_mien: phần đuôi phải nằm trong danh sách đã khai. ban-cat/khach/khach_nen.py kiểm lại tên miền phải là mã khách ghép với đuôi đã khai."
+    }
+   ],
+   "nguoc": "Câu này chỉ nói dự định về sau, không phải điều đang có.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-006",
+   "o": [
+    "SP-01"
+   ],
+   "ghe": "nguoi-dung",
+   "kieu": "sai",
+   "muc": "nen",
+   "dang": "Kích hoạt xong vào thẳng dự án làm sẵn theo ngành, không phải cài đặt.",
+   "y": "Vào được dự án ngay, nhưng chưa bán được ngay. Danh sách sản phẩm trống, chính sách đổi trả và giao hàng trống, nhân viên chưa được giảm đồng nào. Chủ phải nhập hàng và duyệt giá thì nhân viên mới lên được đơn.",
+   "sua": "Đổi lời hứa thành: vào là có sẵn quy trình, câu nói, ô thông tin theo ngành, chỉ cần nhập hàng và duyệt giá. Màn đầu tiên dẫn chủ làm ba việc: nhập hàng, duyệt giá, thêm người.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Kích hoạt một bản tạm ngành thời trang: 0 sản phẩm, ba ô chính sách trống, mức nhân viên tự giảm là 0. Chủ nhập hàng mà chưa duyệt giá, nhân viên lên đơn bị từ chối."
+    },
+    {
+     "loai": "ma",
+     "chu": "loi/crm/hang.py, hàm doc_dong: giá chưa duyệt thì nhân viên không bán được. loi/crm/api_san_pham.py, hàm luu_san_pham: sản phẩm mới mặc định chưa duyệt giá."
+    }
+   ],
+   "nguoc": "Hải Phong luôn cài hộ sản phẩm và giá trước khi giao link cho khách.",
+   "du": {
+    "ngay": "2027-03-31",
+    "chu": "Quá nửa khách thuê đầu tiên cần người hướng dẫn mới lên được đơn đầu tiên"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-007",
+   "o": [
+    "SP-01",
+    "SP-03"
+   ],
+   "ghe": "nghiep-vu",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "khách, đơn, kho, chăm sóc, quảng cáo, nhân sự và công việc của cả đội nằm trong một nơi",
+   "y": "Shop không dùng POS Cake thì không có kho. Không có chỗ nhập số lượng còn, bán xong không trừ, không cảnh báo hết hàng. Nhóm khách đang dùng bảng tính sẽ gặp đúng chỗ này.",
+   "sua": "Ghi rõ kho chỉ có khi nối POS Cake. Khi hỏi khách đầu tiên, hỏi họ đang đếm hàng bằng gì, rồi quyết có làm phần tồn kho đơn giản theo màu, size hay không.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Trên bản khách thuê tạm chưa nối POS Cake: sản phẩm không có ô số lượng còn, đơn 10 cái vẫn lên được, đường xem tồn kho báo không có."
+    },
+    {
+     "loai": "ma",
+     "chu": "loi/crm/api_san_pham.py, hàm luu_san_pham nhận giá, màu, size, ngày hàng về, không nhận số lượng. Tồn kho chỉ nằm ở loi/crm/api_pos_kho.py."
+    }
+   ],
+   "nguoc": "Khách đầu tiên đều đã dùng POS Cake, hoặc đặt hàng theo đơn nên không giữ kho.",
+   "du": {
+    "ngay": "2027-03-31",
+    "chu": "Ít nhất một nửa số shop không dùng POS Cake được hỏi sẽ hỏi lại về tồn kho"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-008",
+   "o": [
+    "SP-06"
+   ],
+   "ghe": "nghiep-vu",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "Mỗi đơn đúng một chặng, lọc đơn cần xử lý, làm nhiều đơn một lượt, biết còn thu bao nhiêu",
+   "y": "Khách nhận ba áo, trả lại một áo hoặc đổi size thì không ghi đúng được. Đơn đã giao chỉ chuyển được sang hoàn cả đơn, món và tiền khóa cứng. Ghi hoàn cả đơn thì mất doanh thu thật, không ghi thì doanh thu thừa.",
+   "sua": "Cho ghi trả một phần: chọn món trả, số lượng, lý do, doanh thu trừ đúng phần đó. Đổi hàng thì nối đơn mới với đơn cũ. Trong lúc chưa có, ghi rõ ở phần chưa có để không hứa nhầm.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Trên bản khách thuê tạm: đơn 3 cái đã giao thành công, sửa còn 2 cái thì bị từ chối vì chỉ sửa được khi còn Chờ giao."
+    },
+    {
+     "loai": "ma",
+     "chu": "loi/crm/api_don.py, bảng BUOC: từ Giao thành công chỉ có một đường sang Hoàn hàng. Số lượng trả từng món chỉ được ghi khi đơn lấy từ POS Cake, ở loi/crm/nguon/pancake.py."
+    }
+   ],
+   "nguoc": "Khách đầu tiên bán hàng hầu như không đổi trả từng món, ví dụ thực phẩm.",
+   "du": {
+    "ngay": "2027-03-31",
+    "chu": "Quá nửa shop thời trang được hỏi nói tuần nào cũng có đơn đổi size hoặc trả một phần"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-009",
+   "o": [
+    "SP-06",
+    "SP-12"
+   ],
+   "ghe": "nghiep-vu",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "",
+   "y": "Khách không nối POS Cake thì phải tự tạo vận đơn ở trang của hãng giao hàng, chép mã vận đơn về, rồi tự bấm đã giao hay hoàn cho từng đơn. Bảng kết nối không nhắc tới hãng giao hàng và cũng chưa có in phiếu giao.",
+   "sua": "Ghi thẳng vào đặc tả: chưa nối hãng giao hàng, chưa in phiếu. Bước đầu làm nạp bảng đối soát của hãng để cập nhật nhiều đơn một lượt, sau đó mới tính nối thẳng một hãng.",
+   "can": [
+    {
+     "loai": "ma",
+     "chu": "loi/crm/api_don_loat.py, hàm _gui: hãng và mã vận đơn là chữ người dùng nhập. loi/crm/api_don.py, hàm doi_trang_thai: người bấm đổi từng chặng. Tìm lệnh in trong các tệp giao diện không thấy."
+    },
+    {
+     "loai": "do",
+     "chu": "Trên bản khách thuê tạm chưa nối POS Cake, đơn đi từ chờ giao tới giao thành công hoặc hoàn đều do người bấm."
+    }
+   ],
+   "nguoc": "Hầu hết khách đầu tiên dùng POS Cake để gửi hàng, hoặc mỗi ngày chỉ có vài đơn.",
+   "du": {
+    "ngay": "2027-03-31",
+    "chu": "Shop gửi trên 20 đơn mỗi ngày mà không dùng POS Cake sẽ nêu việc này trong hai tuần đầu"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-010",
+   "o": [
+    "SP-04",
+    "SP-07"
+   ],
+   "ghe": "nghiep-vu",
+   "kieu": "rui_ro",
+   "muc": "nen",
+   "dang": "Báo cáo, chat, chấm công",
+   "y": "Gói Cơ bản không hợp với kiểu khách nào mà chính mình đã khai. Mọi mô hình đều cần Chăm lại khách cũ, còn gói này không có. Khách mua gói này sẽ thiếu đúng phần giữ khách mà trang đầu đặc tả nói tới.",
+   "sua": "Đưa Chăm lại khách cũ vào gói Cơ bản và lấy số người, số dự án làm chỗ khác nhau giữa các gói. Hoặc bỏ gói Cơ bản, bán hai gói cho dễ chọn.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Ghép đủ 12 lĩnh vực với 6 mô hình, 72 cặp: 0 cặp đủ với gói Cơ bản, 32 cặp cần gói Nâng cao, 40 cặp cần gói Toàn diện."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/mo_hinh.py, bảng DS: cả 6 mô hình đều khai cần cham-lai. trung_tam/goi_ban.py, _CO_BAN không có cham-lai."
+    }
+   ],
+   "nguoc": "Gói Cơ bản được đặt ra chỉ để làm mốc so sánh, hoặc mức đang áp dụng trên màn gói đã khác mức ban đầu trong mã.",
+   "du": {
+    "ngay": "2027-06-30",
+    "chu": "Nếu giữ nguyên, dưới một phần năm khách trả tiền chọn gói Cơ bản"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-011",
+   "o": [
+    "SP-04"
+   ],
+   "ghe": "nghiep-vu",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "Gói gồm ba mức: số người, số dự án, danh sách tính năng.",
+   "y": "Chưa nói điều gì xảy ra khi khách xuống gói thấp hơn. Hiện công ty có 4 người mà gói còn 1 người thì cả 4 vẫn dùng như cũ, trang đầu không nhắc gì. Chỉ lúc thêm người mới bị chặn.",
+   "sua": "Viết luật xuống gói: báo trước, cho chủ công ty một số ngày để tự chọn người giữ lại, quá ngày thì người dư chỉ xem. Không tự khóa ai khi chưa báo.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Bản khách thuê tạm có 4 tài khoản, hạ số người của gói còn 1: cả 4 vẫn đăng nhập, nhân viên vẫn thêm được khách, câu nhắc trên đầu trang trống."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/goi_thue.py, hàm con_cho và con_cho_du_an chỉ được gọi khi thêm hoặc mở lại. Hàm cau_nhac chỉ nhắc về ngày hết hạn."
+    }
+   ],
+   "nguoc": "Chủ dự án cố ý để rộng tay cho khách cũ và sẽ tự thỏa thuận từng trường hợp.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-012",
+   "o": [
+    "SP-07"
+   ],
+   "ghe": "soat-dac-ta",
+   "kieu": "sai",
+   "muc": "nen",
+   "dang": "Đang chạy, cần xem, sắp hết hạn, quá hạn, dung lượng, số người đang dùng",
+   "y": "Con số gọi là số người đang dùng thật ra là số tài khoản đang mở. Khách có 10 tài khoản mà cả tháng không ai vào vẫn hiện 10. Nhìn số này dễ tưởng khách dùng tốt, tới lúc họ bỏ mới biết.",
+   "sua": "Đổi chữ thành số tài khoản đang mở. Máy chủ gửi thêm số người có vào trong 7 ngày và ngày vào gần nhất, chỉ là số đếm. Có số này mới làm được phần gọi hỏi thăm khách bỏ bê.",
+   "can": [
+    {
+     "loai": "ma",
+     "chu": "ban-cat/khach/goi_du_lieu.py, hàm dem: đếm tài khoản có hoat_dong=1, không xem lần vào gần nhất. trung_tam/web/js/khach-thue.js hiện số đó ở cột Người dùng."
+    }
+   ],
+   "nguoc": "Người trực Bàn điều hành đều hiểu đây là số tài khoản và không dùng nó để đoán khách còn dùng hay không.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-013",
+   "o": [
+    "SP-02"
+   ],
+   "ghe": "nguoi-dung",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "Gửi đơn, theo hàng hoàn, báo nhập",
+   "y": "Dự án mới không có sẵn vai Kho và Kế toán. Muốn nhân viên kho bấm gửi hàng thì phải cho quyền Tạo và cập nhật đơn. Quyền này gồm luôn tạo đơn mới và ghi đã thu tiền, nên không tách được người gửi hàng với người bán, người thu tiền.",
+   "sua": "Tách quyền thành ba phần: tạo đơn, chuyển chặng giao hàng, ghi thu tiền. Thêm sẵn vai Kho và vai Kế toán cho dự án bán lẻ. Dự án cũ giữ nguyên quyền đang có.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Trên bản khách thuê tạm, tự tạo vai Kho với quyền ít nhất để chuyển chặng đơn: người này tạo được đơn mới và ghi được đã thu tiền."
+    },
+    {
+     "loai": "ma",
+     "chu": "loi/crm/quyen.py, bảng CO_SAN có sáu vai, không có Kho, Kế toán. loi/crm/api_don.py: tao_don, doi_trang_thai, thu_tien cùng dùng một quyền don_tao."
+    }
+   ],
+   "nguoc": "Shop nhỏ dưới 5 người, một người làm mọi việc, không cần tách.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-014",
+   "o": [
+    "SP-06"
+   ],
+   "ghe": "soat-dac-ta",
+   "kieu": "sai",
+   "muc": "sau",
+   "dang": "Chuông xếp việc gấp, nhắc việc dở giữa chiều, tổng hợp cuối ngày",
+   "y": "Chuông thì có ngay, còn nhắc việc giữa chiều và tổng hợp cuối ngày mặc định đang tắt. Chủ công ty phải tự vào Cài đặt bật thì mới chạy. Đặc tả ghi luôn có nên khách sẽ hỏi sao không thấy.",
+   "sua": "Bật sẵn cho bản khách thuê mới, hoặc ghi rõ cần bật ở Cài đặt và đưa vào danh sách việc ngày đầu.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Mở bản khách thuê tạm vừa kích hoạt: phần cài đặt Trợ lý trả về tắt cho cả công ty và cho dự án."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/tro_ly.py, MAC_DINH đặt cty là False. Người ngoài danh sách bật thì không nhận tin."
+    }
+   ],
+   "nguoc": "Chữ luôn có chỉ nói gói nào cũng dùng được, không nói là đã bật sẵn.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-015",
+   "o": [
+    "SP-19"
+   ],
+   "ghe": "nguoi-dung",
+   "kieu": "rui_ro",
+   "muc": "sau",
+   "dang": "Bốn phòng Công nghệ, Marketing, Media, Quảng cáo, mỗi phòng đi theo các bước có chỗ cho người duyệt.",
+   "y": "Có hai thứ cùng tên Phòng Media. Một cái bán theo gói cho khách thuê, một cái là phòng AI chỉ Hải Phong có. Người tư vấn và khách rất dễ hiểu là mua gói thì được cả đội AI làm video.",
+   "sua": "Đổi tên phần bán cho khách thành Kho video hoặc Kế hoạch video, giữ tên Phòng Media cho phần của Hải Phong. Ghi một câu phân biệt ở cả hai phần.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Trên bản khách thuê tạm: bảng việc của Phòng Media trong dự án mở được, còn Phòng Media ở Trung tâm báo không có."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/goi_thue.py, TRUNG_MAN ghi rõ mã phong-media vừa là màn của Trung tâm vừa là màn của dự án. trung_tam/tinh_nang.py bán tính năng tên Phòng Media."
+    }
+   ],
+   "nguoc": "Chủ dự án quyết bán luôn phòng AI cho khách, khi đó dùng chung tên lại là hợp.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-018",
+   "o": [
+    "SP-09"
+   ],
+   "ghe": "he-thong",
+   "kieu": "sai",
+   "muc": "nen",
+   "dang": "RAM một khách thuê, kể cả lúc trống | Khoảng 87 MB",
+   "y": "Con số 87 MB chỉ đúng khi khách có một dự án. Gói mặc định cho mở hai dự án, lúc đó mỗi khách tốn khoảng 145 MB và máy 16 GB chỉ chứa chừng 100 khách, không phải 160. Ngược lại, dòng lên bản mới 6 giây mỗi khách đã cũ: phần chậm đã sửa, nay khoảng 1,3 giây cho phần mở máy.",
+   "sua": "Ghi hai dòng RAM: một dự án và hai dự án, kèm số khách tương ứng. Cập nhật thời gian lên bản, đánh dấu KH-04 đã có mã. Mỗi con số ghi ngày đo và lệnh đo lại. Mốc RAM trên 70% suốt 3 ngày cần máy tự đếm và báo.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Đo ngày 01/01/2027 trên máy thử 4 nhân, 16 GB, dữ liệu bịa: khách một dự án 91 MB, hai dự án 145 MB sau 12 giây; chạy lại bằng ban-cat/do-suc-chiu.py thì một dự án 93 MB. Lấy 14 GB dùng được chia ra: khoảng 155 và 98 khách."
+    },
+    {
+     "loai": "do",
+     "chu": "Đo ngày 01/01/2027 trên máy thử 4 nhân, 16 GB, dữ liệu bịa: mở lại một khách ba lần, sẵn sàng sau 1,28, 1,34 và 1,38 giây. Chưa gồm bước chép khung mẫu."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/goi_thue.py: SO_DU_AN là 2. trung_tam/giam_sat.py: hàm khoe chỉ nhớ câu chưa sẵn sàng nửa giây; bảng NGUONG báo RAM theo phút, không có mốc 70% trong 3 ngày."
+    }
+   ],
+   "nguoc": "Phần lớn khách chỉ mở một dự án, hoặc RAM giảm nhiều sau vài giờ không ai dùng.",
+   "du": {
+    "ngay": "2027-04-30",
+    "chu": "RAM trung bình mỗi khách thật trên máy chủ cao hơn 87 MB"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-019",
+   "o": [
+    "SP-08",
+    "SP-11"
+   ],
+   "ghe": "he-thong",
+   "kieu": "nguoc",
+   "muc": "nen",
+   "dang": "cùng bộ mã",
+   "y": "Mọi khách đang chạy chung một thư mục mã, nên đổi bản là đổi cho tất cả. Muốn vài khách nhận bản mới trước một ngày thì phải có hai bộ mã nằm cạnh nhau. Hai phần đặc tả đang nói ngược nhau ở chỗ này.",
+   "sua": "Sửa thành: cùng một nguồn mã, mỗi khách ghi rõ đang ở bản nào, máy giữ ít nhất bản đang chạy và bản trước. Làm việc này trước KH-14. Bàn điều hành hiện số bản của từng khách.",
+   "can": [
+    {
+     "loai": "ma",
+     "chu": "ban-cat/khach/cai.sh: dịch vụ của mọi khách mở cùng một thư mục mã. ban-cat/khach/khach_crm.py, hàm mo_lai: mở lại mọi khách đang chạy."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/khach_ds.py, hàm tinh, có đọc ô phien_ban nhưng khach_crm.py không ghi ô đó, nên chưa biết khách nào ở bản nào."
+    }
+   ],
+   "nguoc": "Dưới mười khách, báo trước và lên cùng lúc vào giờ vắng có thể rẻ hơn nuôi hai bản.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-021",
+   "o": [
+    "SP-10",
+    "SP-17"
+   ],
+   "ghe": "he-thong",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "Một người ngoài đội rà bảo mật bản khách thuê và sửa xong mọi lỗi nặng.",
+   "y": "Chưa nói rà theo bảng nào và lỗi thế nào là nặng. Hai người rà có thể ra hai kết luận, và chữ không còn lỗi nặng dễ thành lời hứa không đo được.",
+   "sua": "Chọn một bảng kiểm có sẵn, ví dụ OWASP ASVS, chốt mức cần đạt trước khi thuê. Định nghĩa lỗi nặng: xem hoặc sửa được dữ liệu công ty khác, vượt quyền, lấy được khóa. Báo cáo phải ghi đã thử mục nào, chưa thử mục nào, và thử lại sau khi sửa.",
+   "can": [
+    {
+     "loai": "tieu_chuan",
+     "chu": "OWASP ASVS 5.0.0: nêu mục đích làm thước đo và làm cơ sở ghi yêu cầu kiểm bảo mật vào hợp đồng. Đã mở trang chủ, chưa đọc hết bảng.",
+     "link": "https://asvs.owasp.org/"
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/ho-so-san-pham/ke-hoach.json, KH-10: xong khi có báo cáo và lỗi nặng đã sửa; chưa nêu bảng kiểm, chưa định nghĩa lỗi nặng."
+    }
+   ],
+   "nguoc": "Người rà đã có bảng kiểm và cách xếp mức lỗi riêng, rõ ràng, được hai bên đồng ý trước.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-022",
+   "o": [
+    "SP-11",
+    "SP-18"
+   ],
+   "ghe": "noi-bo",
+   "kieu": "rui_ro",
+   "muc": "nen",
+   "dang": "Lên cho nhóm khách thử trước, một ngày sau mới lên hết",
+   "y": "Công ty đang ra bản mới quá dày so với lịch chờ một ngày. Năm ngày cuối tháng 12 có 100 bản lên. Giữ nhịp đó thì bản này chưa thử xong đã có bản khác đè lên, không biết lỗi do bản nào.",
+   "sua": "Tách hai nhịp. Bản nội bộ lên như nay. Bản cho khách thuê gom mỗi tuần một lần vào ngày cố định, thử một ngày ở nhóm nhỏ rồi mới lên hết. Chỉ lỗi làm khách không bán được hàng hoặc lỗi an toàn mới được đi ngoài lịch.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Đếm tiêu đề bản trong LICH-SU-GOLIVE.md: 24, 29, 28, 16 và 3 bản các ngày 25 tới 29/12/2026, tổng 100. Tệp này chưa ghi các bản sau 3.84."
+    },
+    {
+     "loai": "bao_cao",
+     "chu": "Sách của đội vận hành Google: ra bản hằng ngày thì không thể để nhóm thử kéo dài một tuần, và khuyên mỗi lúc chỉ thử một bản.",
+     "link": "https://sre.google/workbook/canarying-releases/"
+    }
+   ],
+   "nguoc": "Nhịp dày chỉ là giai đoạn dựng, tới lúc có khách thuê đã tự giảm còn một hai bản mỗi tuần.",
+   "du": {
+    "ngay": "2027-03-31",
+    "chu": "Nếu không đặt lịch riêng, tháng 3 vẫn có ngày ra từ hai bản trở lên"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-024",
+   "o": [
+    "SP-18"
+   ],
+   "ghe": "noi-bo",
+   "kieu": "nguoc",
+   "muc": "nen",
+   "dang": "Người viết và người kiểm là hai bên khác nhau.",
+   "y": "Hiện hai bên thường là hai agent cùng một hãng AI. Khác tên nhưng có thể cùng chỗ mù, nên cùng đạt chưa chắc là đúng. Người dùng thật mới thấy chỗ khó hiểu hoặc số không hợp việc bán hàng.",
+   "sua": "Giữ hai agent, thêm một người thật cho ba loại việc: tính tiền, quyền xem dữ liệu, màn nhân viên bán hàng dùng hằng ngày. Người đó làm thử một ca thật 10 phút và ghi kết quả vào Sổ. Việc nhỏ khác không bắt buộc, để khỏi nghẽn.",
+   "can": [
+    {
+     "loai": "nghien_cuu",
+     "chu": "Kim và cộng sự, 2025, so lỗi của nhiều mô hình AI: trên một bảng đo, hai mô hình cùng sai thì 60% số lần sai giống nhau; cùng hãng thì càng dễ sai giống nhau. Mới đọc phần tóm tắt.",
+     "link": "https://arxiv.org/abs/2506.07962v1"
+    },
+    {
+     "loai": "do",
+     "chu": "Đếm Sổ yêu cầu ngày 01/01/2027: 58 việc tính năng, sửa lỗi giao từ 31/12 đã xong hoặc chờ lên; 33 việc ghi có agent, 14 việc ghi là việc nhỏ. Sổ không có ô ghi người thật đã dùng thử."
+    }
+   ],
+   "nguoc": "Bài kiểm máy chạy được đã bắt gần hết lỗi, người thật thử thêm không tìm ra gì mới.",
+   "du": {
+    "ngay": "2027-02-28",
+    "chu": "Trong 10 việc có người thật dùng thử, ít nhất 2 việc lộ chỗ phải sửa mà agent kiểm đã cho đạt"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-025",
+   "o": [
+    "SP-16"
+   ],
+   "ghe": "noi-bo",
+   "kieu": "sai",
+   "muc": "nen",
+   "dang": "Khách gia hạn | Đáng tiền hay không | Bàn điều hành",
+   "y": "Bàn điều hành chỉ giữ ngày hết hạn đang có. Gia hạn là sửa đè ngày đó, lần trước chỉ còn một câu trong nhật ký. Tới lúc làm bảng đo ở tháng 6 thì không tính lại chắc chắn được ai đã gia hạn, mấy lần, trễ bao lâu.",
+   "sua": "Từ khách đầu tiên, mỗi lần bắt đầu, gia hạn, đổi gói, dừng đều ghi một dòng riêng: ngày, hạn cũ, hạn mới, lý do dừng. Làm phần ghi này trước KH-12, phần bảng đẹp để tới KH-18.",
+   "can": [
+    {
+     "loai": "ma",
+     "chu": "trung_tam/khach_thue.py, bảng khach_thue có một ô het_han; hàm luu sửa đè rồi ghi câu chữ vào nhật ký."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/gioi_thieu.py có ghi từng khoản gia hạn, nhưng chỉ cho khách do đối tác giới thiệu."
+    },
+    {
+     "loai": "ma",
+     "chu": "trung_tam/ho-so-san-pham/ke-hoach.json: KH-12 mời khách xong ngày 14/03, KH-16 và KH-18 xong 30/04 và 15/06."
+    }
+   ],
+   "nguoc": "Vài khách đầu ghi tay vào bảng tính là đủ, hoặc câu trong nhật ký được giữ lâu và đọc lại được.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-028",
+   "o": [
+    "SP-14",
+    "SP-13"
+   ],
+   "ghe": "nghien-cuu",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "báo sự cố trong bao lâu",
+   "y": "Đặc tả để ngỏ thời hạn báo sự cố. Khi lộ dữ liệu thuộc diện phải báo, người giữ trách nhiệm chính là công ty thuê, và họ có 72 giờ. Mình báo chậm một ngày là họ mất một ngày. Mình cũng phải có hồ sơ đánh giá tác động của riêng mình.",
+   "sua": "Ghi vào hợp đồng: báo công ty thuê trong 24 giờ từ lúc phát hiện lộ dữ liệu, kèm việc gì, dữ liệu nào, đã làm gì. Soạn sẵn mẫu tin và tập một lần. Lập hồ sơ đánh giá tác động của mình trong 60 ngày từ khi nhận dữ liệu khách đầu tiên.",
+   "can": [
+    {
+     "loai": "luat",
+     "chu": "Luật 91/2025/QH15, hiệu lực 01/01/2026, Điều 23 khoản 1: báo cơ quan chuyên trách chậm nhất 72 giờ từ khi phát hiện; bên xử lý phải thông báo kịp thời cho bên kiểm soát. Con số 24 giờ là đề nghị của ghế này, luật không ghi.",
+     "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Luat-Bao-ve-du-lieu-ca-nhan-2025-so-91-2025-QH15-625628.aspx"
+    },
+    {
+     "loai": "luat",
+     "chu": "Nghị định 356/2025/NĐ-CP, hiệu lực 01/01/2026, Điều 19 khoản 1: bên xử lý lập và lưu hồ sơ đánh giá tác động của mình. Điều 41: doanh nghiệp nhỏ được miễn có thời hạn, trừ bên kinh doanh dịch vụ xử lý dữ liệu.",
+     "link": "https://luatvietnam.vn/dan-su/nghi-dinh-356-2025-nd-cp-quy-dinh-chi-tiet-luat-bao-ve-du-lieu-ca-nhan-422896-d1.html"
+    }
+   ],
+   "nguoc": "Luật sư kết luận mình không phải bên kinh doanh dịch vụ xử lý dữ liệu và đủ điều kiện miễn hồ sơ. Phần báo sự cố vẫn phải có.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-030",
+   "o": [
+    "SP-15"
+   ],
+   "ghe": "khach-thue",
+   "kieu": "rui_ro",
+   "muc": "nen",
+   "dang": "Quá hạn thì chỉ xem và tải, không xóa gì.",
+   "y": "Qua ngày hết hạn là cả shop không ghi được đơn nữa, trong khi gia hạn phải chờ người xác nhận chuyển khoản. Khách đã chuyển tiền tối thứ sáu vẫn có thể đứng hình hết cuối tuần. Họ bỏ đi vì bực chứ không phải vì chê phần mềm.",
+   "sua": "Cho thêm vài ngày vẫn ghi được sau hạn, có dòng nhắc rõ trên màn, rồi mới chuyển sang chỉ xem. Khách bấm \"đã chuyển tiền\" kèm ảnh thì giữ nguyên tới khi có người kiểm. Đề nghị 5 ngày, chủ dự án chốt.",
+   "can": [
+    {
+     "loai": "ma",
+     "chu": "trung_tam/goi_thue.py, hàm goi: chi_xem bật ngay khi số ngày còn lại nhỏ hơn 0. Hàm bi_chan chặn việc ghi, không có ngày nương tay."
+    },
+    {
+     "loai": "bao_cao",
+     "chu": "Recurly: nhóm SaaS mất 3,22% khách, trong đó 1,06% là mất ngoài ý muốn, thường hiểu là do lỗi trả tiền. Số này từ nơi trả bằng thẻ, mình thu chuyển khoản nên chỉ gần giống.",
+     "link": "https://www.recurly.com/research/churn-rate-benchmarks"
+    },
+    {
+     "loai": "ca_that",
+     "chu": "Zoho cho xin hoàn đủ tiền trong 15 ngày sau khi gói năm tự gia hạn: họ cũng chừa khoảng lùi quanh ngày gia hạn. Cách làm khác mình vì họ tự trừ tiền.",
+     "link": "https://www.zoho.com/refundpolicy.html"
+    }
+   ],
+   "nguoc": "Có người xác nhận tiền cả tối và cuối tuần, hoặc ngân hàng tự báo tiền về và phần mềm tự gia hạn.",
+   "du": {
+    "ngay": "2027-07-31",
+    "chu": "Trong các lần gia hạn đầu tiên, ít nhất một phần năm có tiền về sau ngày hết hạn"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-031",
+   "o": [
+    "SP-05",
+    "SP-13"
+   ],
+   "ghe": "khach-thue",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "Có nhập dữ liệu, chưa có danh sách việc dẫn từng bước",
+   "y": "Đặc tả định làm danh sách việc ngày đầu. Có bằng chứng mạnh hơn cho một cách khác: một người gọi, chỉ tận tay phần cơ bản ngay lúc mới vào. Với vài chục khách đầu, cách này làm được ngay, không phải chờ viết phần mềm.",
+   "sua": "Mỗi khách mới có một buổi 30 phút trong 24 giờ sau kích hoạt: nạp khách cũ, thêm một nhân viên, lên một đơn thật. Ghi lại chỗ họ vấp, rồi mới làm danh sách việc theo đúng các chỗ vấp đó.",
+   "can": [
+    {
+     "loai": "nghien_cuu",
+     "chu": "Thử thật ở một hãng đám mây, 2.673 khách mới, 366 khách được hướng dẫn: số bỏ trong tuần đầu giảm khoảng một nửa, câu hỏi tuần đầu giảm 19,55%, dùng nhiều hơn 46,57% sau 8 tháng. Mới đọc phần tóm tắt.",
+     "link": "https://ideas.repec.org/a/inm/ormsom/v18y2016i1p34-50.html"
+    }
+   ],
+   "nguoc": "Nghiên cứu làm với người dùng máy chủ đám mây, không phải chủ shop. Lợi ích về giữ khách chỉ thấy rõ ở tuần đầu. Khách đông thì gọi từng người không kham nổi.",
+   "du": {
+    "ngay": "2027-06-30",
+    "chu": "Khách được kèm 30 phút đạt mốc dùng thật trong tuần đầu nhiều hơn khách chỉ nhận link"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-032",
+   "o": [
+    "SP-04",
+    "SP-05"
+   ],
+   "ghe": "nghien-cuu",
+   "kieu": "nguoc",
+   "muc": "nen",
+   "dang": "thời hạn dùng thử",
+   "y": "Dùng thử dài chưa chắc bán được nhiều hơn. Thử nghiệm lớn nhất tìm được cho thấy 7 ngày ra nhiều người mua hơn 30 ngày, nhất là với người mới. Nhưng CRM phải nạp dữ liệu xong mới thấy hay, nên đếm từ lúc nhận link là thiệt cho khách.",
+   "sua": "Chốt dùng thử ngắn, đếm 7 ngày từ lúc nạp xong khách cũ, và có hạn chót chung là 21 ngày từ khi kích hoạt. Khách đang dùng thật mà chưa quyết thì người bán được thêm một lần 7 ngày. Hai con số hạn chót và thêm lần là đề nghị, chưa có nghiên cứu.",
+   "can": [
+    {
+     "loai": "nghien_cuu",
+     "chu": "Thử trên 337.724 người, chia ngẫu nhiên 7, 14, 30 ngày: cho tất cả dùng thử 7 ngày ra nhiều người mua hơn 5,59% so với 30 ngày. Người mới hợp bản ngắn, người quen dùng hợp bản dài.",
+     "link": "https://arxiv.org/pdf/2006.13420"
+    },
+    {
+     "loai": "ca_that",
+     "chu": "Sapo, bán cho đúng nhóm shop Việt Nam, ghi trên trang bảng giá là dùng thử miễn phí 7 ngày.",
+     "link": "https://www.sapo.vn/bang-gia-sapo-omni.html"
+    }
+   ],
+   "nguoc": "Nghiên cứu làm với phần mềm cá nhân tự cài, không phải phần mềm cả đội cùng dùng. Shop cần qua một kỳ lương hay một đợt hàng mới quyết được thì 7 ngày là ngắn.",
+   "du": {
+    "ngay": "2027-09-30",
+    "chu": "Đa số khách mua sẽ quyết trong 14 ngày đầu sau khi nạp xong dữ liệu"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-033",
+   "o": [
+    "SP-13"
+   ],
+   "ghe": "khach-thue",
+   "kieu": "rui_ro",
+   "muc": "nen",
+   "dang": "Không lên được đơn, số sai",
+   "y": "Mức Cao hẹn trả lời trong 2 giờ làm việc. Shop bán online thường chốt đơn cả buổi tối, nên lỗi lúc 20 giờ thì sáng hôm sau mới có người đáp. Mức Gấp lại không nói có tính đêm và ngày nghỉ hay không. Khách đọc sẽ hiểu là có.",
+   "sua": "Ghi rõ giờ trực từng mức, kể cả tối và cuối tuần. Lấy giờ lên đơn thật của các dự án đang chạy để chọn khung trực. Không lên được đơn trong khung đó thì xếp Gấp. Chưa đủ người trực thì hứa ít hơn, đừng hứa 30 phút.",
+   "can": [
+    {
+     "loai": "kinh_nghiem",
+     "chu": "Chưa có nghiên cứu hay số liệu đáng tin về giờ shop Việt Nam lên đơn. Đây là suy luận từ cách bán online, kiểm được ngay bằng cột giờ tạo đơn của các dự án đang chạy."
+    }
+   ],
+   "nguoc": "Số liệu đơn thật cho thấy gần hết đơn được lên trong giờ hành chính.",
+   "du": {
+    "ngay": "2027-02-28",
+    "chu": "Đếm giờ tạo đơn ở các dự án đang chạy: ít nhất một phần tư số đơn lên sau 18 giờ hoặc vào cuối tuần"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-034",
+   "o": [
+    "SP-17",
+    "SP-16"
+   ],
+   "ghe": "kinh-doanh",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "Một khách bịa đi hết hành trình: kích hoạt, nạp dữ liệu, 7 ngày dùng, hết hạn, gia hạn, rời đi.",
+   "y": "Khách bịa chỉ chứng minh phần mềm chạy được, không chứng minh có người cần và chịu trả tiền. Cả năm điều kiện mở bán đều là chuyện an toàn, giấy tờ và người trực, không có dòng nào hỏi shop thật. Đội mình dùng hằng ngày cũng chưa nói được gì về shop lạ.",
+   "sua": "Thêm một nhóm thử có hạn: 5 shop không quen biết, có thỏa thuận dữ liệu, dùng thật 30 ngày. Hỏi từng shop: nếu mai không được dùng nữa thì thấy sao. Chỉ mở bán rộng khi ít nhất 3 shop tự nói muốn trả tiền để dùng tiếp.",
+   "can": [
+    {
+     "loai": "ca_that",
+     "chu": "Superhuman hỏi người dùng câu này trước khi ra mắt: mới 22% nói rất tiếc, thấp hơn mốc 40%. Họ hoãn mở rộng, chọn lại nhóm khách, sau ba quý lên 58%. Họ cần khoảng 40 người trả lời; 5 shop thì chỉ nghe chuyện, không tính phần trăm.",
+     "link": "https://review.firstround.com/how-superhuman-built-an-engine-to-find-product-market-fit"
+    }
+   ],
+   "nguoc": "Đã có shop ngoài, không quen biết, trả tiền và dùng đều. Con số 5 và 3 là đề nghị, không phải chuẩn nghiên cứu.",
+   "du": {
+    "ngay": "2027-06-30",
+    "chu": "Trong 5 shop dùng thử thật, ít nhất 2 shop bỏ dở vì lý do chưa có trong danh sách điều kiện mở bán"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-035",
+   "o": [
+    "SP-14",
+    "SP-17",
+    "SP-05"
+   ],
+   "ghe": "mo-hinh",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "Tải được từng danh sách, chưa có gói dữ liệu trọn bộ",
+   "y": "Đặc tả lo lúc khách rời đi, chưa lo lúc mình ngừng bán. Shop giao cả công ty cho một bên nhỏ sẽ hỏi câu này. Hiện cũng chưa có gói dữ liệu trọn bộ, nên lời hứa \"nhận trọn dữ liệu\" còn phải làm tay.",
+   "sua": "Hợp đồng ghi: nếu ngừng dịch vụ thì báo trước ít nhất 90 ngày, tải dữ liệu miễn phí suốt thời gian đó, hoàn phần tiền chưa dùng. Làm nút tải trọn bộ, mở được bằng bảng tính, xong trước khách trả tiền đầu tiên. 90 ngày là đề nghị, chủ dự án chốt.",
+   "can": [
+    {
+     "loai": "ca_that",
+     "chu": "Bench, phần mềm kèm dịch vụ kế toán ở Mỹ, đóng cửa ngày 27/12/2024, báo đúng ngày đó. Họ từng nói có hơn 35.000 khách; khách phải chờ vài ngày mới tải được dữ liệu. Lớn hơn mình nhiều, nhưng khách cũng là công ty nhỏ.",
+     "link": "https://techcrunch.com/2024/12/27/bench-shuts-down-leaving-thousands-of-businesses-without-access-to-accounting-and-tax-docs"
+    },
+    {
+     "loai": "luat",
+     "chu": "Nghị định 356/2025/NĐ-CP, hiệu lực 01/01/2026, Điều 12 khoản 2: hợp đồng với bên cung cấp đám mây phải nêu, trong các nội dung khác, thời hạn xóa, hủy dữ liệu. Đọc bản đăng lại.",
+     "link": "https://luatvietnam.vn/dan-su/nghi-dinh-356-2025-nd-cp-quy-dinh-chi-tiet-luat-bao-ve-du-lieu-ca-nhan-422896-d1.html"
+    }
+   ],
+   "nguoc": "Khách đầu tiên chỉ thuê ngắn theo tháng, dữ liệu gốc vẫn nằm ở phần mềm bán hàng khác nên mất CRM không đau.",
+   "du": null,
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-036",
+   "o": [
+    "SP-02",
+    "SP-12"
+   ],
+   "ghe": "kinh-doanh",
+   "kieu": "thieu",
+   "muc": "nen",
+   "dang": "đang ghi khách bằng bảng tính hoặc đang dùng POS Cake mà thiếu phần chăm khách",
+   "y": "Nhóm đang dùng bảng tính giờ còn một nỗi lo khác: hóa đơn điện tử và kê khai thuế. Gói nhỏ nhất của Sapo đã có phần này, CRM mình không có và đặc tả không nói ra. Khách sẽ hỏi ngay, người bán dễ hứa nhầm.",
+   "sua": "Ghi rõ vào phạm vi: CRM không xuất hóa đơn, dùng kèm phần mềm khác. Bán trước cho shop đã có phần mềm bán hàng mà thiếu chăm khách. Hỏi 10 shop xem thiếu hóa đơn có làm họ từ chối không, rồi mới quyết việc nối với bên làm hóa đơn.",
+   "can": [
+    {
+     "loai": "bao_cao",
+     "chu": "Khảo sát của Sapo cuối 2025, khoảng 15.000 người bán: 42,7% chưa hiểu rõ nghĩa vụ và cách tính thuế. Người trả lời là khách của Sapo, và Sapo bán phần mềm hóa đơn nên có lợi khi nói vậy.",
+     "link": "https://www.sapo.vn/blog/buc-tranh-kinh-doanh-2025"
+    },
+    {
+     "loai": "ca_that",
+     "chu": "Trang bảng giá Sapo: gói nhỏ nhất có 3 nhân viên, quản lý khách hàng, xuất hóa đơn và kê khai thuế.",
+     "link": "https://www.sapo.vn/bang-gia-sapo-omni.html"
+    },
+    {
+     "loai": "ma",
+     "chu": "Tìm chữ \"hóa đơn điện tử\" và \"xuất hóa đơn\" trong các tệp py, js, md của kho: không có chỗ nào."
+    }
+   ],
+   "nguoc": "Shop mua CRM coi hóa đơn là việc của kế toán hoặc của phần mềm khác, không hỏi tới khi chọn CRM.",
+   "du": {
+    "ngay": "2027-03-31",
+    "chu": "Ít nhất 4 trong 10 shop được hỏi nhắc tới hóa đơn hoặc thuế khi kể thứ họ cần ở phần mềm"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
+  },
+  {
+   "k": "HD-037",
+   "o": [
+    "SP-02",
+    "SP-04"
+   ],
+   "ghe": "mo-hinh",
+   "kieu": "nguoc",
+   "muc": "nen",
+   "dang": "có nhận khách chỉ có một người bán hay không",
+   "y": "Nên trả lời là chưa nhận. Khách trả ít thường bỏ nhanh, mà mỗi khách của mình là một bản chạy riêng, có người kèm, nên phục vụ khách nhỏ tốn gần bằng khách lớn. Chia khách, bàn giao ca, chấm điểm cũng cần từ hai người mới có ích.",
+   "sua": "Ba quý đầu chỉ chủ động bán cho shop từ 3 người bán trở lên. Shop một người tự tìm tới thì ghi tên vào danh sách chờ. Xem lại khi khách tự đăng ký, tự dùng được mà không cần người kèm.",
+   "can": [
+    {
+     "loai": "bao_cao",
+     "chu": "ChartMogul, 1.043 công ty phần mềm: nhóm bán dưới 30 đô mỗi tháng giữ 24,6% doanh thu sau một năm, nhóm 30 tới 299 đô giữ 31,6%, nhóm 300 tới 2.999 đô giữ 70,5%. Số giữa của nhóm, đo lúc công ty còn nhỏ, không phải Việt Nam.",
+     "link": "https://chartmogul.com/reports/saas-startups-become-what-they-hunt/"
+    }
+   ],
+   "nguoc": "Mức giá ở Việt Nam thấp hơn hẳn nên shop 3 người vẫn nằm trong nhóm trả ít, khi đó số người bán không tách được ai ở lại lâu. Shop một người lớn nhanh cũng là khách tốt.",
+   "du": {
+    "ngay": "2027-12-31",
+    "chu": "Shop từ 3 người bán trở lên còn dùng sau 90 ngày nhiều hơn shop 1 tới 2 người"
+   },
+   "dong": [],
+   "vao": "2027-01-02"
   }
  ]
 }

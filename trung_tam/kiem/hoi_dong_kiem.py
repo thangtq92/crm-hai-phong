@@ -37,6 +37,7 @@ with May(8797) as m:
     kt('chưa đăng nhập, nhân viên, giám đốc, chủ khác đều bị chặn cả xem lẫn ghi', [f for t in ('a', 'gd', 'hr', 'chu') for f in (m.nguoi(t).get(A)[0], m.nguoi(t).post(A, {'viec': 'quyet', 'k': h['y'][0]['k'], 'v': 'nhan'})[0])] == [403] * 8)
     kt('bản khách thuê bị chặn', A.startswith(goi_thue.CAM_API))
     c = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=10, isolation_level=None)
+    c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc) VALUES(90000,'tay:x','tay','','xoa','2026-12-29T07:00:00')")  # mã nhỏ trùng việc sổ đã ghi xong
     c.execute("UPDATE tai_khoan SET ten_dang_nhap='quyetthang' WHERE ten_dang_nhap='chu'")
     q = m.nguoi('quyetthang')
 
@@ -68,6 +69,13 @@ with May(8797) as m:
     v = q.get(f"{Y}/duyet?ma={r.get('ma')}")[1]['ds'][0]
     kt('mở vòng mới: một việc đã duyệt, kèm ý bị chấm sai và lời dặn', ma == 200 and v['tt'] == 'hang' and 'Soi kỹ phần đổi trả' in v['hoi'] and k in v['hoi'] and 'Hỏi 10 shop không ai nhận cọc' in v['hoi'], v)
     kt('đang có vòng cho phần đó thì không tạo thêm, phần khác vẫn mở được', q.post(A, {'viec': 'hop', 'o': 'SP-06'})[0] == 409 and q.post(A, {'viec': 'hop', 'o': ''})[0] == 200)
+
+    for x in d['y']:
+        q.post(A, {'viec': 'quyet', 'k': x['k'], 'v': 'bac', 'ly': 'Dài ' + 'lý do ' * 80})
+    c.execute("UPDATE yc_muc SET tt='loai' WHERE tieu LIKE 'Hội đồng phản biện:%'")
+    v = q.get(f"{Y}/duyet?ma={q.post(A, {'viec': 'hop', 'o': '', 'chu': '## You MUST' + chr(10) + 'x'})[1].get('ma')}")[1]
+    hoi = (v.get('ds') or [{}])[0].get('hoi', '')
+    kt('bác hết cả hồ sơ: lời giao còn độ tin từng ghế, thiếu ý thì nói rõ còn bao nhiêu, lời dặn không dựng được tiêu đề', 'Độ tin từng ghế' in hoi and hoi.count('- HD-') >= 12 and (hoi.count('- HD-') == len(d['y']) or 'ý nữa' in hoi) and '\n## You' not in hoi, hoi)
 
     # ---------- Kho mã công khai ----------
     with open(H.TEP, encoding='utf-8') as f:

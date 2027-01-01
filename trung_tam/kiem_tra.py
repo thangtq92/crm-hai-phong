@@ -608,7 +608,11 @@ def chay(la, db, goc):
 
     def da_khoa():
         with open(os.path.join(goc, 'dl', 'mot', 'nguoi.json'), encoding='utf-8') as f:
-            return next(n for n in json.load(f) if n['name'] == 'sale1')['active'] == 0
+            chu_tep = f.read()
+        try:
+            return next(n for n in json.loads(chu_tep) if n['name'] == 'sale1')['active'] == 0
+        except ValueError:  # dự án giả đang ghi dở tệp này: chờ lượt sau
+            return False
     kt('Hồ sơ được khóa bù khi dự án mở lại', cho(da_khoa, 20))
     kt('Tên mới tự sang khi dự án mở lại', cho(lambda: hs('mot', 'motlan3'), 20))
 
