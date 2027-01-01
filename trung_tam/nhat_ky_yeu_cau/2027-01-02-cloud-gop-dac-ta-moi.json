@@ -160,12 +160,12 @@
   "duyet": [],
   "luc": "2027-01-02T00:34",
   "loai_vd": "",
-  "van_de": "15 lệnh giao agent đầu tiên viết tay, không theo khuôn phiếu chuẩn ở mục 9. Chủ dự án phát hiện qua ảnh chụp.",
-  "giai_phap": "Viết lại cả 15 lệnh thành phiếu đủ mục và gửi lại. Thêm ban-cat/chan_giao.py: lệnh giao thiếu mục thì máy không cho gửi.",
+  "van_de": "15 lệnh giao agent đầu tiên viết tay, không theo khuôn phiếu chuẩn ở mục 9. Chủ dự án phát hiện qua ảnh chụp. Khi ghép: che số điện thoại kém bản cũ ở vài kiểu, hai người cùng ghi sổ quảng cáo thì mất chữ.",
+  "giai_phap": "Viết lại cả 15 lệnh thành phiếu đủ mục và gửi lại. Thêm ban-cat/chan_giao.py: lệnh giao thiếu mục thì máy không cho gửi. Bảo mật và kiểm thử độc lập tìm ra, đã sửa và thêm phép kiểm.",
   "nhom": "tinh_nang",
   "id": "cloud-0201-nhieu-luong",
   "hoi": "Duyệt FastAPI cho cổng API đối tác; không gộp kho; 17 agent theo hướng có rồi thì cập nhật, chưa có thì tạo; các đặc tả khác thêm mới hoặc cập nhật lại; chia 10 tới 20 luồng",
-  "ket_qua": "Đang chạy 13 luồng, chưa gộp.",
+  "ket_qua": "14 luồng đã viết xong và ghép thành bản 12.9, đang kiểm trước khi gộp. Cổng API xong nhưng đang tắt, chờ duyệt phần nối.",
   "phieu": {
    "muc_tieu": "Đưa phần đặc tả mới phù hợp vào phần mềm đang chạy, không viết lại phần đang chạy.",
    "pham_vi": "api: cổng API đối tác bằng FastAPI; agent: cập nhật 13 và thêm 4 agent; quang-cao: sổ thử nghiệm (KH-24); dieu-hanh: khách bỏ bê, chi phí AI (KH-05, KH-25); ngay-dau: việc ngày đầu, kết quả tuần đầu (KH-07, KH-13); roi-di: gói dữ liệu khi rời đi (KH-08); so-cuu: sơ cứu sự cố (KH-28); cham-ai: chấm AI soạn tin (KH-23); hanh-trinh: khách bịa đi trọn hành trình (KH-11); khoi-phuc: thử khôi phục, lên bản nhanh (KH-03, KH-04); toc-do: màn mở nhanh hơn; nua-dem: bài kiểm hỏng quanh nửa đêm; chiu-loi: AI, kết nối hỏng vẫn bán hàng",
@@ -197,15 +197,49 @@
     "luc": "2027-01-02T00:34"
    },
    {
-    "ten": "Các luồng viết mã",
+    "ten": "Viết mã 14 luồng",
+    "luc": "2027-01-02T02:12",
+    "ai": [
+     "lap-trinh-may",
+     "lap-trinh-man"
+    ],
+    "kq": "Đủ 14 luồng, ghép thành bản 12.9"
+   },
+   {
+    "ten": "Soát cấu trúc, trải nghiệm",
+    "luc": "2027-01-02T02:12",
+    "ai": [
+     "kien-truc",
+     "trai-nghiem"
+    ],
+    "kq": "Cổng API phải đổi năm điểm, các màn mới sửa theo góp ý"
+   },
+   {
+    "ten": "Kiểm bảo mật",
+    "luc": "2027-01-02T02:12",
+    "ai": "bao-mat",
+    "hong": 1,
+    "kq": "Số điện thoại viết vài kiểu lọt sang AI"
+   },
+   {
+    "ten": "Kiểm mười luồng đầu",
+    "luc": "2027-01-02T02:12",
+    "ai": "kiem-thu",
+    "hong": 1,
+    "kq": "Sổ thử nghiệm quảng cáo mất chữ khi hai người cùng ghi, ba lỗi nhẹ"
+   },
+   {
+    "ten": "Sửa lỗi bị trả",
+    "luc": "2027-01-02T02:12",
+    "ai": "lap-trinh-may",
+    "kq": "Đã sửa hết, có phép kiểm canh"
+   },
+   {
+    "ten": "Kiểm lại, kiểm bốn luồng cuối",
     "luc": ""
    },
    {
-    "ten": "Agent khác kiểm",
-    "luc": ""
-   },
-   {
-    "ten": "Ghép và kiểm chung",
+    "ten": "Gộp main, lên trang chính",
     "luc": ""
    }
   ]
@@ -268,7 +302,7 @@
   "luc": "2027-01-02T00:45",
   "loai_vd": "",
   "hoi": "Cấm bịa số liệu, data trên toàn bộ hệ thống. Xóa hẳn khách mẫu",
-  "ket_qua": "Chủ dự án báo sẽ tự xóa sau, nên CRM không tự xóa. Đang làm nút xóa biết sao lưu trước.",
+  "ket_qua": "Đã có nút xóa dữ liệu mẫu, sao lưu lành mới xóa. CRM không tự xóa, chủ dự án tự bấm.",
   "van_de": "Phiên cloud không có quyền xóa trên kho thật và chưa biết kho nào đang có khách mẫu.",
   "giai_phap": "Nút xóa dữ liệu mẫu sao lưu và kiểm bản sao trước khi xóa.",
   "phieu": {
@@ -296,7 +330,9 @@
    },
    {
     "ten": "Viết mã",
-    "luc": ""
+    "luc": "2027-01-02T02:12",
+    "ai": "lap-trinh-may",
+    "kq": "Nút xóa có sao lưu trước, chỉ chạy khi người bấm"
    },
    {
     "ten": "Người khác kiểm",
