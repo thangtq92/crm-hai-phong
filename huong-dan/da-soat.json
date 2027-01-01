@@ -226,7 +226,7 @@
  "du-an-dich-vu": {
   "trung_tam/web/js/du-an-dv.js": "d7cff32deb86",
   "trung_tam/web/js/du-an.js": "394b54165855",
-  "trung_tam/web/js/tong-quan.js": "b79034b61b5a",
+  "trung_tam/web/js/tong-quan.js": "3d29fd532cfc",
   "trung_tam/viec_dv.py": "6d956a097f8d",
   "trung_tam/du_an_dv.py": "553d30764f09",
   "loi/crm/dv_quyen.py": "562486692a77",
@@ -593,7 +593,7 @@
   "loi/crm/dau_vet.py": "55f13719ba5e"
  },
  "nhin-ca-cong-ty": {
-  "trung_tam/web/js/tong-quan.js": "b79034b61b5a",
+  "trung_tam/web/js/tong-quan.js": "3d29fd532cfc",
   "trung_tam/toan_canh.py": "278ac3ae0bc0",
   "trung_tam/tai_khoan.py": "2ef2e45728d2",
   "trung_tam/web/js/vp-khung.js": "98a2fb34b408",
@@ -634,15 +634,15 @@
   "loi/web/js/dv-yeu-cau.js": "6d2e55ad869c"
  },
  "phong-marketing-va-media": {
-  "trung_tam/mkt_gop.py": "0e02b1291bb4",
+  "trung_tam/mkt_gop.py": "60d298c90bcd",
   "trung_tam/web/js/loc-da.js": "1cfce52dc967",
-  "trung_tam/phong_marketing.py": "3a69300f9d72",
+  "trung_tam/phong_marketing.py": "5c8f6169de34",
   "trung_tam/phong_quang_cao.py": "0123ec9696e7",
   "trung_tam/doi_marketing.py": "88ad2926e034",
   "trung_tam/doi_media.py": "c115b29e3275",
   "trung_tam/doi_quang_cao.py": "7303315aa636",
-  "trung_tam/web/js/phong-quang-cao.js": "530362e68f18",
-  "trung_tam/web/js/phong-marketing.js": "c2bfe57b3013",
+  "trung_tam/web/js/phong-quang-cao.js": "7c23aee6a3e1",
+  "trung_tam/web/js/phong-marketing.js": "c0a2a5495fda",
   "trung_tam/web/js/pmk-buoc.js": "7fac72431429",
   "trung_tam/web/js/pmk-canh.js": "650d27327ed5",
   "trung_tam/web/js/luong-canh.js": "776f571c6858",
@@ -795,7 +795,7 @@
   "trung_tam/phong_lap_trinh.py": "80436fa8c719",
   "trung_tam/doi_lap_trinh.py": "082924f1e9e9",
   "trung_tam/web/js/phong-lap-trinh.js": "0876e5b8eb9c",
-  "trung_tam/web/js/pl-doi.js": "e2a79682bcc7",
+  "trung_tam/web/js/pl-doi.js": "b16ce96ff8e5",
   "trung_tam/web/js/pl-san.js": "54177573bfe3",
   "trung_tam/phong_claude.py": "c2e8f982faec",
   "trung_tam/phong_viec.py": "fdd10fb947e0",
@@ -942,7 +942,7 @@
   "loi/crm/nguon/pk_chat.py": "b0d4a8ace90a",
   "loi/crm/nguon/chat_nhac.py": "1e6ad996267b",
   "loi/crm/nguon/ai_soan.py": "336ee6a8654b",
-  "loi/crm/nguon/ai_chat.py": "974525d6f2bb",
+  "loi/crm/nguon/ai_chat.py": "5ec3287a6021",
   "loi/crm/quyen.py": "fab54d5bd124",
   "trung_tam/cho_khach.py": "e03d9d4ce6b0"
  },
