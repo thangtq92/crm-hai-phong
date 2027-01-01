@@ -2,6 +2,7 @@
 1. địa chỉ Chủ hệ thống chặn tay   2. máy quét, máy gom dữ liệu cho AI tự khai tên   3. địa chỉ vừa dò phá, đang bị khóa tạm   4. địa chỉ ngoài Việt Nam.
 Ngoại lệ: vài đường chỉ đọc cho phiên Claude trên cloud (LOI_DOC), đúng khóa thì chỉ còn xét lớp 1. Sai khóa thì đi đủ bốn lớp như mọi người.
 Thêm đúng một đường ghi cho phiên đó báo tiến độ (LOI_GHI), khóa riêng, khai riêng cả phương thức: khóa đọc không ghi được, khóa ghi không đọc được. Chủ dự án duyệt 29/12/2026.
+Và một đường trong dự án Dịch vụ (LOI_DU_AN) để phiên đó lấy, nộp bước của Trợ lý chuyên môn bằng khóa hpa_ của chính dự án. Chủ dự án duyệt 01/01/2027.
 Gọi thẳng trên máy chủ (127.0.0.1, không qua máy chủ web) thì không xét: canh CRM, đưa bản mới lên và các bộ kiểm đi đường đó.
 Lớp 2 và 3 chung một mức (chan_may), lớp 4 mức riêng (chan_nuoc): tắt, chỉ ghi lại, chặn. Mặc định chỉ ghi lại: không từ chối ai, chỉ đánh dấu may_ghi, khoa_ghi, nuoc_ghi để đếm.
 Cổng đối tác (/doi-tac, /dt/) đi qua cùng bốn lớp, riêng lớp 4 có mức riêng (chan_nuoc_dt) và dấu riêng nuoc_dt: khách của dự án có thể đang ở nước ngoài. Cổng đang tắt thì theo mức chung.
@@ -42,6 +43,8 @@ _so, _quen, _da_ghi, _khoa = OrderedDict(), OrderedDict(), OrderedDict(), thread
 _kho = None
 LOI_DOC = {}  # {đường GET chỉ đọc: hàm nhận các dòng tiêu đề, so khóa}, do xem_tu_xa.loi_doc khai. Đúng khóa còn hạn thì qua lớp 2, 3, 4; lớp 1 vẫn chặn được
 LOI_GHI = {}  # {(phương thức, đường): xem_tu_xa.Khoa}, do Khoa.loi_ghi khai. Chỉ có đường báo tiến độ; thêm đường khác phải được chủ dự án duyệt
+LOI_DU_AN = {}  # {đường trong dự án: hàm(h, mã dự án) hỏi dự án khóa có đúng không}, do tc_tu_xa khai, GET và POST. Thêm đường khác phải được chủ dự án duyệt
+_DU_AN = re.compile(r'/([a-z][a-z0-9-]{1,30})(/.+)')
 THEO = {}  # {(phương thức, đường): hàm nhận lượt gọi vừa xong}, do xem_tu_xa.Khoa khai: ghi nơi nào vừa dùng khóa, được hay bị từ chối
 mang = functools.lru_cache(4096)(tai_khoan._mang)
 
@@ -133,6 +136,9 @@ def xet(h, method, d):
     if _trong(lay()['_cam'], ip):
         return 403, 'cam_tay', 0
     if method == 'GET' and (khop := LOI_DOC.get(d)) and khop(h.headers) or (khoa := LOI_GHI.get((method, d))) and khoa.khop_dau(h.headers):
+        h.ly_do = ''
+        return None
+    if method in ('GET', 'POST') and (p := _DU_AN.fullmatch(d or '')) and (khop := LOI_DU_AN.get(p[2])) and khop(h, p[1]):
         h.ly_do = ''
         return None
     m, ghi = muc_may(), []

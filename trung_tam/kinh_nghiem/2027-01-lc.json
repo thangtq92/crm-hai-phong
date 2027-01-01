@@ -1,0 +1,25 @@
+[
+ {
+  "id": "kn-man-ve-truoc-khi-gan",
+  "tk": "lc",
+  "mang": "giao_dien",
+  "loi": "Mở một lượt Trợ lý bằng link thì màn kẹt mãi ở Đang tải, bấm từ danh sách thì không sao.",
+  "goc": "Khung màn được vẽ xong mới gắn vào trang. Mã kiểm isConnected ngay lần tải đầu nên bỏ dữ liệu vừa nhận.",
+  "lam": "Chỉ bỏ kết quả khi khung đã từng vẽ rồi bị gỡ. Thử màn bằng cả hai lối: bấm trong danh sách và mở thẳng link.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "isConnected",
+   "Đang tải",
+   "loi/web/js/dv-tc"
+  ],
+  "lan": [
+   "2027-01-01"
+  ],
+  "so": [
+   "lc-0101-tro-ly-tu-gui-claude"
+  ]
+ }
+]

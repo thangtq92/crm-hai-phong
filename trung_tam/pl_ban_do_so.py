@@ -152,13 +152,13 @@ def phong_ai(L, hong):
         phong.append({'ma': ma, 'ten': ten, 'dich': dich, 'loi': loi if doi else '', 'du_an': da['ten'] if doi and da else '', 'dem': dem, 'vai': vai})
         if doi in ('mkt', 'media') and da and so:
             dang, cho = sum((v['so'] or {}).get('dang', 0) for v in vai), sum((v['so'] or {}).get('cho', 0) for v in vai)
-            cach, nhip = (SU, 'AI tự chạy khi có đề bài') if so['cong'] else (TAY, 'Đang phải chép lệnh sang Claude')
+            cach, nhip = (SU, 'Có đề bài là tự gửi sang AI') if so['cong'] else (TAY, 'Đang phải chép lệnh sang Claude')
             tro = f"/{da['ma']}/#tro-ly-cm"
             muc, chu = ('tat', 'Chưa nạp agent nào') if dem['chua'] == len(vai) else ('tot', '')
             day += [_duong('da:' + da['ma'], 'ph:' + ma, 'Đề bài, bối cảnh dự án', cach, nhip, muc, chu, lan=dang, don_vi='lượt đang chạy', dich=tro, vua=dang > 0),
                     _duong('ph:' + ma, 'da:' + da['ma'], 'Bản nháp chờ người duyệt', cach, 'Làm xong là nộp', muc, chu, lan=cho, don_vi='bản chờ duyệt', dich=tro + '?tab=duyet', vua=False)]
     if so and not so['cong']:
-        chua.insert(0, {'chu': 'Agent Marketing, Media, Quảng cáo chưa có AI tự chạy', 'cach': 'Gắn khóa ở Cổng AI. Trong lúc chờ, mỗi bước phải chép lệnh sang Claude rồi dán kết quả về', 'dich': f"/{da['ma']}/#tro-ly-cm?tab=cong"})
+        chua.insert(0, {'chu': 'Agent Marketing, Media, Quảng cáo chưa có AI tự chạy', 'cach': 'Nối lịch chạy của Claude ở tab Cổng AI, nối một lần là tự gửi. Trong lúc chờ phải chép lệnh sang Claude rồi dán kết quả về', 'dich': f"/{da['ma']}/#tro-ly-cm?tab=cong"})
     for o in qc:
         if not o['loi'] and (o['nay'] or o['viec']):
             day.append(_duong('da:' + o['ma'], 'ph:qc', 'Tiền chi, hòa vốn, camp nên tăng, nên tắt', TU, 'Mở phòng là lấy số mới', 'canh' if o['cu'] else 'tot', 'Số quảng cáo đã cũ' if o['cu'] else '', dich=o['dich'], vua=False))

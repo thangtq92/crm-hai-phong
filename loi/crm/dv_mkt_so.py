@@ -1,6 +1,6 @@
 """Số đo marketing của dự án Dịch vụ cho màn Phòng Marketing và Phòng Media ở Trung tâm (GET /noi-bo/dv/marketing). Chỉ đọc, chỉ trả số đếm: không tên bài, không yêu cầu, không tên người.
 Vai của đội là skill ở Trợ lý chuyên môn có mã bắt đầu bằng một trong TIEN; nạp vai bằng Nhập gói trong dự án."""
-from . import dv_bai, dv_kpi, dv_tc_cong, media
+from . import dv_bai, dv_kpi, dv_tc_cong, dv_tc_mo, media
 from .core import bay_gio, cong_ngay, hom_nay, one, rows
 
 TIEN = ('mkt-', 'media-', 'qc-')
@@ -34,4 +34,4 @@ def so(db, b=None, q=None):
     r = one(db.execute(f"""SELECT COALESCE(SUM(tt<{dv_bai.DANG} AND ngay<>'' AND ngay<?),0) tre,COALESCE(SUM(tt={dv_bai.CHO} AND gui_luc<>'' AND gui_luc<?),0) cho_lau,
         COALESCE(SUM(tt={dv_bai.DANG} AND dang_ngay>=?),0) dang7 FROM dv_bai WHERE bo=0""", (nay, cong_ngay(nay, -CHO_LAU) + bay_gio()[10:], cong_ngay(nay, -6))))
     kpi = [k['muc_do'] for k in dv_kpi.thang(db, nay[:7], nay) if k['muc_do'] != 'xam']
-    return r | {'vai': vai(db), 'video': video(db), 'cd': cd, 'bai': bai, 'kpi': {'co': len(kpi), 'dat': kpi.count('la')}, 'cong': any(c['san'] for c in dv_tc_cong.ds(db) if c['ma'] != 'chep'), 'ctx': db.execute('SELECT COUNT(*) FROM dv_tc_ctx').fetchone()[0]}
+    return r | {'vai': vai(db), 'video': video(db), 'cd': cd, 'bai': bai, 'kpi': {'co': len(kpi), 'dat': kpi.count('la')}, 'cong': any(c['san'] for c in dv_tc_cong.ds(db) if c['ma'] in dv_tc_cong.API) or not dv_tc_mo.ly_do(db), 'ctx': db.execute('SELECT COUNT(*) FROM dv_tc_ctx').fetchone()[0]}

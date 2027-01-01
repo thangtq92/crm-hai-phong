@@ -46,7 +46,7 @@ def kiem(t):
     chep, i, hon = gui(a, 'chep', de='VIECCHEP')[1]['id'], gui(a, 'phien', de='Việc cho phiên')[1]['id'], gui(a, 'chep', 'phien', de='VIECHONHOP')[1]['id']
     d = lay(k)[1]['ds']
     ok('chỉ trả bước của cổng phiên đã tới lượt', [(x['id'], x['ten']) for x in d] == [(i, 'Người làm')], d)
-    ok('KHÔNG ĐỌC ĐƯỢC lượt cổng khác', 'VIECCHEP' not in json.dumps(d) and 'VIECHONHOP' not in json.dumps(d) and set(d[0]) == {'id', 'de', 'buoc', 'ten', 'lenh'}, d)
+    ok('KHÔNG ĐỌC ĐƯỢC lượt cổng khác', 'VIECCHEP' not in json.dumps(d) and 'VIECHONHOP' not in json.dumps(d) and set(d[0]) == {'id', 'de', 'buoc', 'dau', 'ten', 'lenh'}, d)
     ok('CỔNG PHIÊN: lệnh có bối cảnh thường, không có tệp nội bộ', 'Tải trọng 50 tấn' in d[0]['lenh'] and 'MOKIN' in d[0]['lenh'] and MAT not in d[0]['lenh'] and CTX[1]['ten'] not in d[0]['lenh'])
     ma = lambda v, k_: buoc(ql.get('dv/tc/luot/mot', id=v)[1], k_)['id']  # noqa: E731
     truoc, luot = chup(), t.sql('SELECT * FROM dv_tc_buoc ORDER BY id')
