@@ -29,7 +29,7 @@ def soat(vao, goc='.'):
         return ''
     chu = str(t.get('prompt') or '')
     ban = [chu]
-    for p in re.findall(r'[\w./~-]+\.md\b', chu):
+    for p in re.findall(r'(?<![\w./~-])[\w./~-]{1,400}\.md\b', chu):
         p = os.path.join(goc, p)
         if os.path.isfile(p) and os.path.getsize(p) < 200_000:
             with open(p, encoding='utf-8', errors='replace') as f:

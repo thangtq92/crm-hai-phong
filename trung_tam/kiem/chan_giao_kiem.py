@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TEP = os.path.join(GOC, 'ban-cat', 'chan_giao.py')
@@ -43,6 +44,8 @@ with tempfile.TemporaryDirectory() as d:
             f.write(p)
     ok('dẫn tới tệp phiếu đủ thì được giao, tệp thiếu thì bị chặn', chay(goi(f'Đọc và làm theo {d}/du.md'))[0] == 0 and chay(goi(f'Đọc và làm theo {d}/thieu.md'))[0] == 2)
 ok('dẫn tới tệp không có thật thì bị chặn', chay(goi('Đọc và làm theo /khong/co/that.md'))[0] == 2)
+luc = time.time()
+ok('lệnh dài một chuỗi liền không làm chốt chạy quá hạn 10 giây', chay(goi('a' * 200_000))[0] == 2 and time.time() - luc < 3)
 ok('agent chỉ tra cứu thì không cần phiếu', chay(goi('Tìm chỗ tính hoa hồng', 'Explore'))[0] == 0)
 ok('lời gọi không đọc được thì không chặn nhầm', chay('không phải json')[0] == 0)
 with open(os.path.join(GOC, '.claude', 'settings.json'), encoding='utf-8') as f:

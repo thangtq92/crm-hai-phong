@@ -119,7 +119,7 @@ def tro_ly(t, chat):
 
     giu = kq()[0][0]
     tra = lambda chu: (200, {'stop_reason': 'end_turn', 'content': [{'type': 'text', 'text': chu}], 'usage': {'input_tokens': 1, 'output_tokens': 1}})  # noqa: E731
-    for ten, chu in (('không phải JSON', 'rất cao'), ('sai kiểu', '["rất cao"]'), ('số là chữ', '{"muc": "am", "mon": [{"ma": "B12", "so_luong": "rất cao"}]}'), ('toàn ô lạ', '{"lead_score": "rất cao"}'), ('mức lạ', '{"muc": "rất cao"}')):
+    for ten, chu in (('không phải JSON', 'rất cao'), ('sai kiểu', '["rất cao"]'), ('số là chữ', '{"muc": "am", "mon": [{"ma": "B12", "so_luong": "rất cao"}]}'), ('số vô hạn', '{"muc": "am", "mon": [{"ma": "B12", "so_luong": Infinity}]}'), ('toàn ô lạ', '{"lead_score": "rất cao"}'), ('mức lạ', '{"muc": "rất cao"}')):
         chat.hong_ai = tra(chu)
         r = s1.post('chat/doc_ai', id='h-vang')
         ok(f'TC-14: AI trả {ten} thì báo lỗi, giữ kết quả cũ', r[0] == 400 and kq()[0] == (giu, 'AI trả lời chưa đúng mẫu'), (r, kq()))
