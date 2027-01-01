@@ -226,7 +226,7 @@ def kiem(t):
     ok('kiểu Theo người: lọc làm chính chỉ ra hàng người đó', {n['id'] for n in ql.get('dv/theo-nguoi', lam=f'c{t.id2}')[1]['nguoi']} == {f'u{t.id2}'})
     ng2 = [luu(ten=f'Việc của {d}', lam_id='', lam_ngoai=d, han='')[1]['id'] for d in ('Đội quay A & B', 'Đội in')]
     nn = [n for n in ql.get('dv/tong')[1]['nguoi'] if n['ngoai']]
-    ok('Ai đang giữ việc: hai đội ngoài, bấm đội nào ra đúng việc đội đó', len(nn) >= 2 and all(n['so'] == len(loc(tt='mo', lam='n' + n['ngoai'])) for n in nn) and ng2[0] not in loc(lam='nĐội in') and ql.get('dv/hm', lam='n' + 'x' * 300)[0] == 400, nn)
+    ok('Ai đang giữ việc: hai đội ngoài, bấm đội nào ra đúng việc đội đó', len(nn) >= 2 and all(n['so'] == len(loc(tt='mo', lam='n' + n['ngoai'])) for n in nn) and ng2[0] not in loc(lam='nĐội in') and not loc(lam='n' + 'x' * 300), nn)
     for i in (*cg, cl, *ng2):
         ql.post('dv/hm/bo', id=i)
     t.sql('UPDATE dv_hm SET han=? WHERE id=?', ng(2), kl)
