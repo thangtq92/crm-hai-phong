@@ -116,6 +116,14 @@ def kiem(t):
     t.sql('UPDATE customers SET dnc=1 WHERE id=?', x)
     ok('khách không muốn gọi thì không nằm trong danh sách gọi', ds(loai='toi_ky', khoa=dung['khoa'])['tong'] == dung['so'] - 1)
 
+    # Khách mới có đơn đang đi: vẫn là một lần đặt mua, danh sách nói rõ là đơn đang đi
+    f, co = t.khach(), ql.get('cham_lai_khach_hang')[1]['khach']
+    don(f, -1, 100000, tt='Chờ giao')
+    x = next(d for d in ds(loai='o', dot=ng(-1)[:7])['ds'] if d['id'] == f)
+    ok('đơn đang đi: đếm là đã đặt mua, danh sách ghi đơn đang đi', ql.get('cham_lai_khach_hang')[1]['khach'] == co + 1 and (x['so_lan'], x['dang_di'], x['tien']) == (0, 1, 0), x)
+    t.sql('DELETE FROM don_dong WHERE order_id IN(SELECT id FROM orders WHERE customer_id=?)', f)
+    t.sql('DELETE FROM orders WHERE customer_id=?', f)
+
     # Quyền, đầu vào sai
     ok('chưa đăng nhập, sale không xem được', t.la.get('cham_lai_khach_hang')[0] == 401 and s1.get('cham_lai_khach_hang')[0] == s1.get('cham_lai_khach_hang/ds', loai='o')[0] == 403)
     ok('nhân viên khác không có khách', ql.get('cham_lai_khach_hang', owner=t.id2)[1]['khach'] == 0 and ql.get('cham_lai_khach_hang', owner=t.id1)[1]['khach'] == len(mua))

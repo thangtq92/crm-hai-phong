@@ -34,7 +34,7 @@
     const tren = html`
       ${hangThang('vang', 'Tổng tiền lần đầu', 'Tiền của lần mua đầu tiên', { so: g(S.dau), ghi: fmt.tien(S.dau) }, D.map(x => ({ so: g(x.tien_dau), ghi: `Mua đầu ${th(x.thang)}: ${fmt.tien(x.tien_dau)}` })), true)}
       ${hangThang('vang', 'Khách mới', 'Khách mua lần đầu trong tháng', { so: fmt.so(S.so), ghi: `${fmt.so(S.so)} khách` }, D.map(x => ({ so: fmt.so(x.so), ghi: `${fmt.so(x.so)} khách mua lần đầu trong ${th(x.thang)}`, mo: x.so && { loai: 'o', dot: x.thang }, ban: true })))}
-      ${hangThang('xanh', 'Khách quay lại', 'Khách đã mua thêm vào một ngày khác, tính tới hôm nay', { so: fmt.so(S.lai), phu: it(S.so) ? '' : pt(S.lai, S.so), ghi: `${fmt.so(S.lai)} trong ${fmt.so(S.so)} khách` }, D.map(x => ({ so: fmt.so(x.lai), phu: x.lai ? tl(x, x.lai, x.so) : '', khong: !x.lai, ghi: `${fmt.so(x.lai)} trong ${fmt.so(x.so)} khách mua đầu ${th(x.thang)} đã quay lại${itGhi(x)}`, mo: x.lai && { loai: 'o', dot: x.thang, thang: 'lai' }, ban: true })))}
+      ${hangThang('xanh', 'Khách quay lại', 'Khách đã đặt mua thêm vào một ngày khác, kể cả đơn đang đi, tính tới hôm nay', { so: fmt.so(S.lai), phu: it(S.so) ? '' : pt(S.lai, S.so), ghi: `${fmt.so(S.lai)} trong ${fmt.so(S.so)} khách` }, D.map(x => ({ so: fmt.so(x.lai), phu: x.lai ? tl(x, x.lai, x.so) : '', khong: !x.lai, ghi: `${fmt.so(x.lai)} trong ${fmt.so(x.so)} khách mua đầu ${th(x.thang)} đã quay lại${itGhi(x)}`, mo: x.lai && { loai: 'o', dot: x.thang, thang: 'lai' }, ban: true })))}
       ${hangThang('tim', 'Doanh thu quay lại', 'Tiền từ lần mua thứ hai. Phần trăm so với tổng tiền lần đầu', { so: g(S.tien), phu: it(S.so) ? '' : pt(S.tien, S.dau), ghi: fmt.tien(S.tien) }, D.map(x => ({ so: g(x.tien_lai), phu: x.tien_lai ? tl(x, x.tien_lai, x.tien_dau) : '', khong: !x.tien_lai, ghi: `${fmt.tien(x.tien_lai)} từ khách mua đầu ${th(x.thang)}, so với ${fmt.tien(x.tien_dau)} lần đầu${itGhi(x)}` })))}
       ${hangThang('la', 'Doanh thu quay lại mỗi khách', 'Doanh thu quay lại chia cho mọi khách của tháng mua đầu', { so: g(chia(S.tien, S.so)), ghi: fmt.tien(chia(S.tien, S.so)) }, D.map(x => ({ so: g(chia(x.tien_lai, x.so)), khong: !x.tien_lai, ghi: `${fmt.tien(chia(x.tien_lai, x.so))} mỗi khách mua đầu ${th(x.thang)}${itGhi(x)}` })))}`;
     const motThang = ([m, i]) => {
@@ -217,7 +217,7 @@
         /* Tháng chưa có khách mua đầu nào thì không thành cột, nhưng vẫn là một hàng */
         d.dot = d.dot.filter(x => x.so);
         const loc = st.gt || st.owner, rong = !d.khach || !d.dot.length;
-        $('.hq-khoang', el).textContent = d.bat_dau ? `${fmt.so(d.khach)} khách đã mua, dữ liệu từ ${fmt.ngay(d.bat_dau)} tới ${fmt.ngay(d.nay)}` : '';
+        $('.hq-khoang', el).textContent = d.bat_dau ? `${fmt.so(d.khach)} khách đã đặt mua, dữ liệu từ ${fmt.ngay(d.bat_dau)} tới ${fmt.ngay(d.nay)}` : '';
         $('[data-tab]', el).hidden = rong; $('[data-cach]', el).hidden = !d.bat_dau;
         if (rong) { ve($('[data-tren]', el), ''); return ve(ct, html`<section class="khoi">${loc ? trong('Nhóm này chưa có khách nào mua', 'Chọn nhóm khác hoặc xem lại mọi khách.', html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>`)
           : d.bat_dau ? trong(`Không có khách mua lần đầu trong ${st.so_thang} tháng qua`, 'Chọn khung dài hơn để xem khách cũ hơn.') : trong('Chưa có đơn nào', 'Có khách mua hàng thì bảng này tự có số.')}</section>`); }

@@ -21,7 +21,7 @@ qua | [[Quá hạn chưa gọi]] | Có lịch rồi, chỉ cần người gọi.
 |---|---|---|
 | [[Khách chờ chia]] | Khách gọi được, chưa giao cho ai và chưa có lịch | Giao hoặc chia cho sale |
 | [[Đã giao nhưng trống lịch]] | Có người phụ trách nhưng không việc nào nhắc gọi | Đặt việc tiếp theo |
-| [[Quá hạn chưa gọi]] | Có việc, đã qua ngày mà chưa làm | Nhắc người phụ trách, hoặc giao lại |
+| [[Quá hạn chưa gọi]] | Có việc gọi, nhắn đã qua ngày mà chưa làm. Việc theo dõi giao hàng không tính ở đây | Nhắc người phụ trách, hoặc giao lại |
 
 ## Làm mỗi sáng, chừng năm phút
 
@@ -68,7 +68,7 @@ Trong hồ sơ, bấm phần [[360 độ]]. Mua hàng, tin nhắn, cuộc gọi,
 3. Xem [[Khách ngại gì]] để chuẩn bị câu trả lời trước khi gọi.
 4. Có trang Facebook của khách thì bấm [[Thêm link]] rồi dán vào. CRM không tự tìm trang cá nhân của khách.
 
-Lời nhắn soạn sẵn chỉ để chép, CRM không tự gửi. Phần nào chưa có số liệu thì CRM để trống, không đoán.
+Lời nhắn soạn sẵn chỉ để chép, CRM không tự gửi. Phần nào chưa có số liệu thì CRM để trống, không đoán. [[Nhịp mua]] chỉ tính các đơn khách đã nhận.
 
 :::do
 Ô này báo mọi khách gọi được đều đã có người phụ trách và có lịch chăm.

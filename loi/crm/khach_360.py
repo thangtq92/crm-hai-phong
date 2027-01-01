@@ -182,8 +182,8 @@ def _quan_tam(tin):
 
 
 def _nhip_mua(mua):
-    """Số ngày trung bình giữa hai lần mua, None khi mới mua một lần."""
-    ngay = sorted({d['created'][:10] for d in mua})
+    """Số ngày trung bình giữa hai lần mua đã nhận hàng, None khi mới mua một lần. Đơn đang đi chưa tính, như số đơn đứng cạnh."""
+    ngay = sorted({d['created'][:10] for d in mua if d['status'] == 'Giao thành công'})
     return round((kv._ngay(ngay[-1]) - kv._ngay(ngay[0])).days / (len(ngay) - 1)) if len(ngay) > 1 else None
 
 

@@ -133,9 +133,28 @@ def kiem(t):
     n = ql.get('quy_trinh/ngoai')[1]
     ds = ql.get('khach', loc='khong_lich')[1]
     ok('khách trống lịch khớp danh sách mở ra', n['trong_lich'] == ds['tong'] == 1, (n, ds['tong']))
+    c1 = t.khach()  # chưa giao ai, cũng trống lịch: không thuộc ô "Đã giao nhưng trống lịch"
+    t.sql("DELETE FROM tasks WHERE customer_id=?", c1)
+    t.sql("UPDATE customers SET owner_id=NULL WHERE id=?", c1)
+    n, mo = ql.get('quy_trinh/ngoai')[1], lambda loc, m=ql: m.get('khach', loc=loc)[1]
+    ok('thêm khách chưa giao: ô đã giao mà trống lịch vẫn bằng danh sách mở ra', n['trong_lich'] == mo('trong_lich')['tong'] == 1 and mo('trong_lich')['ds'][0]['id'] == c0 and mo('khong_lich')['tong'] == 2, n)
+    ok('danh sách trống lịch giữ phạm vi từng người', (mo('trong_lich', s1)['tong'], mo('trong_lich', t.s2)['tong']) == (1, 0))
+    t.sql("DELETE FROM customers WHERE id=?", c1)
     t.sql("UPDATE tasks SET due=? WHERE customer_id=?", ng(-9), cu)
     n = ql.get('quy_trinh/ngoai')[1]
     ok('quá hạn: mỗi khách đếm một lần, khớp danh sách mở ra', (n['qua_han'], n['tre_lau']) == (1, 1) and ql.get('khach', loc='qua_han')[1]['tong'] == 1, n)
+
+    g, h = t.khach(), t.khach()  # g chỉ trễ việc theo dõi giao hàng; h trễ việc gọi mới 2 ngày
+    t.sql("UPDATE tasks SET due=?,kind='giao' WHERE customer_id=?", ng(-9), g)
+    t.sql("UPDATE tasks SET due=?,kind='goi' WHERE customer_id=?", ng(-2), h)
+    n = ql.get('quy_trinh/ngoai')[1]
+    ok('quá hạn chưa gọi, trễ lâu: bằng đúng danh sách mở ra, không lẫn việc giao', (n['qua_han'], n['tre_lau']) == (mo('tre_lien_he')['tong'], mo('tre_lau')['tong']) == (2, 1) and mo('qua_han')['tong'] == 3, n)
+    t.sql("UPDATE customers SET trong_kho=1 WHERE id=?", h)
+    ok('khách trong kho còn việc trễ: ô và danh sách vẫn bằng nhau', ql.get('quy_trinh/ngoai')[1]['qua_han'] == mo('tre_lien_he')['tong'] == 2)
+    for c in (g, h):
+        t.sql("DELETE FROM tasks WHERE customer_id=?", c)
+        t.sql("DELETE FROM customers WHERE id=?", c)
+    n = ql.get('quy_trinh/ngoai')[1]
 
     ch = ql.get('chia_khach')[1]
     dem = {x['khoa']: x['so'] for x in ch['nhom']}

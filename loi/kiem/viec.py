@@ -77,7 +77,11 @@ def kiem(t):
     f = t.khach()
     t.ghi(f, 'Đã nói chuyện', status='Đang Follow')
     t.sql('UPDATE tasks SET due=date(due,?) WHERE customer_id=?', '-8 day', f)
+    truoc, con = s1.get('viec/dem')[1], t.sql("SELECT COUNT(*) FROM tasks WHERE customer_id=? AND status='cho'", f)[0][0]
+    ok('đếm trên menu chỉ đọc, chưa gộp mốc nào', con > 1 and not t.sql("SELECT 1 FROM tasks WHERE customer_id=? AND result='Gộp vào mốc sau'", f), con)
     can = s1.get('dashboard', tu=_ng(0), den=_ng(0))[1]['can']
+    m = man(s1)
+    ok('nhiều mốc dồn lại: số trên menu trước khi mở màn bằng danh sách mở ra', (truoc['can_lam'], truoc['qua_han']) == (m['tong'], sum(m['so']['qua_han'].values())), (truoc, m['so']))
     ok('dashboard: việc quá hạn bằng danh sách mở ra, kể cả khi nhiều mốc dồn lại', can['qua_han'] == man(s1, 'qua_han')['tong'], can)
     ok('dashboard của sale: khách có sự cố bằng danh sách khách Khiếu nại', can['su_co'] == s1.get('khach', status='Khiếu nại')[1]['tong'] == 1 and man(s1, kind='su_co')['tong'] == 0, can)
     db, vi, li = _man('dashboard'), _man('viec'), _man('lich')

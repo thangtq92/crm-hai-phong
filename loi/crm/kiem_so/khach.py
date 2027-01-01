@@ -60,14 +60,14 @@ def khach_moi_chua_nhan(db, ng):
     return [dict(khoa=f"khach:{r['id']}", ten=f"Khách #{r['id']}", ct=f"{r['status']}, vào ngày {ngay_vn(r['created'][:10])}", duong=_khach(r['id'])) for r in ds], so, 0
 
 
-@phep('khach_trong_lich', 'Khách có người phụ trách mà trống lịch', 'khach', 'nguy', man='khach', duong='#khach?loc=khong_lich', theo_nguoi=True,
+@phep('khach_trong_lich', 'Khách có người phụ trách mà trống lịch', 'khach', 'nguy', man='khach', duong='#khach?loc=trong_lich', theo_nguoi=True,
       vi_sao='Không có việc nào chờ thì khách không hiện ở Việc hôm nay, coi như bị quên.', cach_sua='Mở khách, thêm việc kế tiếp. Không theo nữa thì ghi rõ Không nhu cầu hoặc Sai số.')
 def khach_trong_lich(db, ng):
     ds, so = _lay(db, 'c.id,c.status,c.owner_id,c.updated', f'FROM customers c WHERE {rules.CHUA_LICH} AND c.owner_id IS NOT NULL', xep='c.updated,c.id')
     return [dict(khoa=f"khach:{r['id']}", ten=f"Khách #{r['id']}", ct=f"{r['status']}, đụng tới lần cuối {ngay_vn(r['updated'][:10])}", chu=r['owner_id'], duong=_khach(r['id'])) for r in ds], so, 0
 
 
-@phep('khach_qua_han', 'Khách bị trễ hẹn liên hệ đã lâu', 'khach', 'nguy', man='khach', duong='#khach?loc=qua_han', theo_nguoi=True, nguong={'ngay': 7},
+@phep('khach_qua_han', 'Khách bị trễ hẹn liên hệ đã lâu', 'khach', 'nguy', man='khach', duong='#khach?loc=tre_lau', theo_nguoi=True, nguong={'ngay': rules.TRE_LAU},
       vi_sao='Đã hẹn mà để quá hẹn nhiều ngày thì khách mua chỗ khác.', cach_sua='Gọi ngay, hoặc giao lại cho người còn sức làm.')
 def khach_qua_han(db, ng):
     # cùng điều kiện với "trễ lâu" ở Quy trình chăm lại; mỗi khách một dòng
