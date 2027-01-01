@@ -17,8 +17,9 @@ const plhNoi = v => {
   const t = plhTT(v), ds = v.nay.ds, r = ds.find(x => x.loai === (t === 'loi' ? 'hong' : t) && !x.suy && !x.may) || ds.find(x => x.may) || ds.find(x => x.suy && x.loai !== 'im'), h = v.ho_so;
   if (r?.may || r?.suy) return plhViec(r);
   if (r) return `${{ dang: 'Đang làm', loi: 'Đang gỡ lỗi', cho: 'Đang chờ' }[t]}: ${r.ten}`;
+  if (v.ca?.mo) return `Đang trực: ${v.ca.ten}`;
   if (h?.gan[0] && h.gan[0].tt === 'xong') return `Vừa xong: ${h.gan[0].viec}`;
-  return plhLan(v);
+  return v.ca?.xong ? `Đã khép ${fmt.so(v.ca.xong)} việc trực trong 7 ngày` : plhLan(v);
 };
 const plhMat = (v, lop = '') => html`<span class="plh-san ${plhTT(v)} c${v.ho_so?.cap.so || 0} ${lop}" style="--tre:${-(v.so * .37).toFixed(2)}s"><i class="plh-vong"></i><i class="plh-bong"></i>${plMat(v)}${plhChac(v.nay) ? html`<i class="plh-go"><u></u><u></u><u></u></i>` : ''}</span>`;
 const plhCap = v => v.ho_so ? html`<span class="plh-cap c${v.ho_so.cap.so}"><b>${v.ho_so.cap.so}</b>${v.ho_so.cap.ten}</span>` : html`<span class="plh-cap truong">${icon('ghim')}Trưởng đội</span>`;
@@ -44,6 +45,7 @@ const plhBaoCao = v => {
   if (n.may) cau.push(`${fmt.so(n.may)} lượt chạy của tôi chưa có tin xong.`);
   if (n.doan) cau.push(`${fmt.so(n.doan)} việc có thể là của tôi, máy đoán theo tên việc.`);
   cau.push(v.that ? `${plhLan(v)}, ${PLH_NGUON[v.that.nguon]}.${v.that.luot ? ` Máy ghi ${fmt.so(v.that.luot)} lượt tôi chạy trong 7 ngày.` : ''}` : 'Chưa có ghi nhận nào là tôi đã làm việc.');
+  if (v.ca) cau.push(`Việc trực trong nhóm: đang giữ ${fmt.so(v.ca.mo)}, đã khép ${fmt.so(v.ca.xong)} trong 7 ngày.${v.ca.mo ? ` Gần nhất: ${v.ca.ten}.` : ''} Việc trực không tính điểm.`);
   if (n.im) cau.push(`${fmt.so(n.im)} việc mất tin vì phiên đã im, chưa biết xong hay chưa.`);
   if (n.hong) cau.push(`${fmt.so(n.hong)} việc đang hỏng, tôi cần gỡ trước khi nhận thêm.`);
   if (h?.cap.ke && h.viec) cau.push(`Thêm ${fmt.so(h.cap.ke.tu - h.diem)} điểm nữa là lên ${h.cap.ke.ten}.`);

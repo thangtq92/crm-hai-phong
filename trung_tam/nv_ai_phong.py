@@ -124,8 +124,9 @@ def _chon_moi(d, doi, ds, mo):
     cu = {r[0]: r[1] for r in d.execute('SELECT khoa,MAX(tu) FROM ai_ca WHERE doi=? GROUP BY khoa', (doi,))}
     dang = {v['khoa'] for v in mo}
     ds = [v for v in ds if v['so'] and v['gap'] >= 0 and v['khoa'] not in dang and not (v['nhe'] and cu.get(v['khoa'], '') >= hom_nay())]
-    that = sorted((v for v in ds if not v['nhe']), key=lambda v: -v['gap'])
-    nhe = sorted((v for v in ds if v['nhe']), key=lambda v: cu.get(v['khoa'], ''))[:max(0, min(1, MO_NHE - sum(v['nhe'] for v in mo)))]
+    ban = {v['ma'] for v in mo}
+    that = sorted((v for v in ds if not v['nhe']), key=lambda v: (-v['gap'], v['ma'] in ban))  # cùng mức gấp thì người đang trống nhận trước
+    nhe = sorted((v for v in ds if v['nhe']), key=lambda v: (v['ma'] in ban, cu.get(v['khoa'], '')))[:max(0, min(1, MO_NHE - sum(v['nhe'] for v in mo)))]
     cho = max(0, MO - len(mo))
     gap = [v for v in that if v['gap'] > 0][:max(0, MO + GAP - len(mo))]
     return (gap + ([v for v in that if not v['gap']] + nhe)[:max(0, cho - len(gap))])[:MOI]
@@ -150,7 +151,7 @@ def mot_luot(doi):
                 co = bool(_cu(d, doi, pid, v, theo[v['khoa']], ten)) or co
             elif v['tu'] < lui_ngay(BO):  # lâu không đo được nữa: nhánh đã xóa, dự án đã gỡ. Thôi theo, không nói là xong
                 sua(d, 'ai_ca', v['id'], {'tt': 'thoi', 'luc': bay_gio()})
-        mo = rows(d.execute("SELECT khoa,nhe FROM ai_ca WHERE doi=? AND tt IN('lam','soat')", (doi,)))
+        mo = rows(d.execute("SELECT khoa,ma,nhe FROM ai_ca WHERE doi=? AND tt IN('lam','soat')", (doi,)))
         for v in _chon_moi(d, doi, ds, mo):
             if CHAT.con_lai(d, pid) <= 0 and not v['gap'] or v['ma'] not in ten:
                 continue

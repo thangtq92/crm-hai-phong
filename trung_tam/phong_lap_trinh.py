@@ -9,7 +9,7 @@ import datetime as dt
 import re
 from urllib.parse import quote
 
-from . import doi_lap_trinh as DOI, goi_thue, nen, phong_claude as P, pl_bang_chung as BC, pl_dau_vao as V, pl_dinh_bien as B, pl_hang as H, so_yeu_cau as S, yc_duyet as Y
+from . import doi_lap_trinh as DOI, goi_thue, nen, nv_ai_ca_cn as CN, phong_claude as P, pl_bang_chung as BC, pl_dau_vao as V, pl_dinh_bien as B, pl_hang as H, so_yeu_cau as S, yc_duyet as Y
 from .nen import Loi, lui_ngay, route, rows
 
 MA = {v['ma'] for v in DOI.VAI}
@@ -150,13 +150,13 @@ def tong():
     luong, that, ca_doi = bang_chung(ghi_im(luong, con_bao(cu)))
     vai, tuan = theo_vai(luong), lui_ngay(7)
     quan, sap = quan_so(vai, luong)
-    hs = H.ho_so()
+    hs, ca = H.ho_so(), {} if goi_thue.LA_KHACH else CN.so_ca()
     bay = bay_ngay() | {'ban': sum(b['luc'] >= tuan for b in ds_ban) if ds_ban else None}
     buoc = collections.Counter()
     for v in DOI.VAI:
         if v['buoc']:
             buoc[v['buoc'][-1] if v['ma'] == 'trai-nghiem' else v['buoc'][0]] += vai[v['ma']]['dang']
-    return {'luc': nen.bay_gio(), 'bao_luc': bao_luc, 'cu': cu, 'vai': [v | {'nay': vai[v['ma']], 'quan': quan[v['ma']], 'ho_so': hs.get(v['ma']), 'that': that.get(v['ma'])} for v in DOI.VAI], 'luat_hang': H.luat(), 'yc': {'loai': Y.LOAI, 'uu': Y.UU}, 'quan_so': {'nguoi': sum(r['nguoi'] for r in quan.values()), 'sap': sap, 'moi': B.MOI},
+    return {'luc': nen.bay_gio(), 'bao_luc': bao_luc, 'cu': cu, 'vai': [v | {'nay': vai[v['ma']], 'quan': quan[v['ma']], 'ho_so': hs.get(v['ma']), 'that': that.get(v['ma']), 'ca': ca.get(v['ma'])} for v in DOI.VAI], 'luat_hang': H.luat(), 'yc': {'loai': Y.LOAI, 'uu': Y.UU}, 'quan_so': {'nguoi': sum(r['nguoi'] for r in quan.values()), 'sap': sap, 'moi': B.MOI},
             'buoc': [{'so': s, 'ten': t, 'phong': p, 'ra': r, 'dang': buoc[s]} for s, t, p, r in DOI.BUOC],
             'cong': [{'so': s, 'ten': t, 'phong': p, 'sau': sau, 'mo_ta': m, 'cho': yc['moi'] if s == 1 else int(bool(gl['cho'])), 'dich': P.O_DUYET if s == 1 else P.O_GOLIVE} for s, t, p, sau, m in DOI.CONG],
             'golive': gl, 'bay_ngay': bay, 'nghen': nghen(vai, yc, gl, vuong, cu), 'chua_giao': chua_giao(luong, phien), 'bang_chung': ca_doi}

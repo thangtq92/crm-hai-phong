@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import reduce
 from operator import add
 
-from . import an_ninh, bat_thuong, cho_mo, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, soi_tien_trinh, tep
+from . import an_ninh, bat_thuong, cho_mo, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, so_that, soi_tien_trinh, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 from .noi import nen_tep
 
@@ -86,7 +86,7 @@ def mo():
     c.row_factory = sqlite3.Row
     c.execute('PRAGMA journal_mode=WAL')
     c.execute('PRAGMA synchronous=OFF')
-    c.executescript(SCHEMA + cho_mo.SCHEMA + an_ninh.SCHEMA + bat_thuong.SCHEMA + giam_sat.SCHEMA)
+    c.executescript(SCHEMA + cho_mo.SCHEMA + an_ninh.SCHEMA + bat_thuong.SCHEMA + giam_sat.SCHEMA + so_that.SCHEMA)
     return c
 
 
@@ -302,6 +302,7 @@ def _vong():
                 from . import ct_db  # tệp đó cần cau_truc_da, cau_truc_da cần tệp này
                 ct_db.do_het()
                 giam_sat.don(c)
+                so_that.do(c)  # trước khi xóa, gộp số cũ
                 for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('tu_choi', 'gio'), ('luu_luong', 'gio'), ('cho_mo', 'gio'), ('may', 'luc'), ('xem_nhieu', 'ngay')):
                     c.execute(f'DELETE FROM {b} WHERE {cot}<?', (lui_ngay(GIU)[:13],))
                 gop_ngay(c)
