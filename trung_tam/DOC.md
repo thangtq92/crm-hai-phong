@@ -209,6 +209,7 @@ Tắt cho tới khi Chủ hệ thống nhập 4 hoặc 5 giá trị ở Cài đ�
 - `GET tb/cach` → `{ds, du_an:[{ma,ten,ql,ds}]}`; `POST tb/cach {loai,bat,ma?}` tắt riêng ở một dự án (`tb_tat_da`). Bản lên thì `ban_len.py` báo người mở được màn vừa đổi (`ban_len`) và người gửi yêu cầu (`yc_kq`), theo phần khai `[màn: ...; dự án: ...; yêu cầu: ...]` ở cuối dòng `BAN-TIEP.md`. Tin có thêm `con_loi`: đường của nút Còn lỗi, trống thì không có.
 - `GET /tt/api/tb/luat-da?ma=`, `POST tb/luat-da {ma,loai,muc?,bat?}` hoặc `{ma,loai,bo:true}`: luật riêng của dự án, chỉ Chủ hoặc quản lý đúng dự án. Loại trong `CHI_CHU` chỉ Chủ đổi. Loại công ty bắt buộc hoặc đã tắt thì từ chối.
 - Ghim menu (`ghim.py`): `POST /tt/api/ghim {khu:qt|nd, ds}` tối đa 6, `ds:null` là về mặc định của vai; `GET/POST /tt/api/ghim/vai` chỉ Chủ. Trong dự án: `POST /api/tuy_chon/ghim`, `GET/POST /api/vai_tro/ghim` (quản lý). Ghim chỉ là lối tắt, không cấp quyền.
+- Tìm chức năng (`loi/web/js/chuc-nang.js`, mọi dự án và Trung tâm): thêm thẻ con đáng tìm vào một màn thì khai một dòng ở `PHU_DA` hoặc `PHU_TT`. Nhóm kiểm `chuc_nang` bắt lối tắt trỏ sai. Lối tắt không cấp quyền; thẻ nào kén quyền thì khai quyền ở phần tử thứ tư.
 - `GET /tt/api/tb/may` → `{khoa}`; `POST tb/may {dau}` đăng ký máy này, `tb/may/bo {dau}`, `tb/may/thu` (5 giây sau gửi tin thử cho chính mình). Chỉ nhận địa chỉ của dịch vụ đẩy tin đã biết.
 - Trong trang: `App.BM.ting()` kêu, `App.BM.the({khoa, tieu, nd, noi, gap, lau, nut})` hiện thẻ. Màn mới cần báo thì dùng hai hàm này, đừng tự vẽ.
 

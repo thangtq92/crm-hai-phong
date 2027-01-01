@@ -19,6 +19,10 @@
 .ben .chip-mau { flex: none; justify-content: center; margin: 0 0 6px; } .gon .ben-khach { flex-direction: column; align-items: center; } .gon .ben-khach button { flex: none; width: 40px; justify-content: center; padding: 0; } .gon :is(.ben-khach, .chip-mau) span { display: none; }
 @media (max-width: 860px) { .ben-khach { display: none; } }
 
+/* ---------- Tìm chức năng: mở hộp Danh mục chức năng (js/chuc-nang.js), có ở dự án, Trung tâm và ngăn menu điện thoại ---------- */
+.ben-cn { display: flex; align-items: center; gap: 9px; flex: none; min-height: 38px; margin: 2px 0 4px; padding: 0 10px; border: 0; border-radius: var(--bo); background: none; box-shadow: inset 0 0 0 1px var(--ben-mo-14); color: var(--ben-sang); font: inherit; text-align: left; cursor: pointer; } .ben-cn:hover { background: var(--ben-mo-12); } .ben-cn .icon { flex: none; width: 18px; height: 18px; } .ben-cn span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ben-cn kbd { flex: none; border: 0; background: none; color: var(--ben-mo); font: 600 11px/1 var(--phong-so), sans-serif; }
+.gon .ben-cn { align-self: center; justify-content: center; width: 40px; padding: 0; } .gon .ben-cn :is(span, kbd) { display: none; } @media (max-width: 860px) { .ben-cn { min-height: 46px; font-size: 16px; } .ben-cn kbd { display: none; } }
+
 /* ---------- Cuối menu: ô tài khoản và nút thu gọn luôn trong tầm mắt, danh sách màn cuộn phía sau ---------- */
 .ben { padding-bottom: 0; scroll-padding: 12px 0 84px; }
 .toi { display: flex; align-items: center; position: sticky; z-index: 2; bottom: 0; flex: none; gap: 4px; margin: auto -12px 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--ben-2); box-shadow: 0 -1px var(--ben-mo-14); }
