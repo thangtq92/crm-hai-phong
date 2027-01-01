@@ -84,40 +84,42 @@
 
   /* Chép từ tài liệu thì bộ nhớ tạm có cả đề mục, bảng: đổi thành chữ có dấu # và | để máy chủ chia đúng phần */
   const raChu = trang => {
-    const gon = n => n.textContent.replace(/\s+/g, ' ').trim(), ra = [];
-    const di = n => {
-      if (n.nodeType === 3) { if (n.textContent.trim()) ra.push(n.textContent.replace(/\s+/g, ' ').trim()); return; }
-      if (n.nodeType !== 1 || /^(STYLE|SCRIPT|META|TITLE)$/.test(n.tagName)) return;
-      if (/^H[1-6]$/.test(n.tagName)) ra.push('', `${'#'.repeat(+n.tagName[1])} ${gon(n)}`);
-      else if (n.tagName === 'TABLE') ra.push('', ...[...n.rows].map(r => `| ${[...r.cells].map(c => gon(c).replace(/\|/g, '/')).join(' | ')} |`), '');
-      else if (n.tagName === 'LI') { ra.push(`${n.parentElement.tagName === 'OL' ? [...n.parentElement.children].indexOf(n) + 1 + '.' : '-'} ${gon({ textContent: [...n.childNodes].filter(c => !/^(UL|OL)$/.test(c.tagName)).map(c => c.textContent).join('') })}`); for (const c of n.children) if (/^(UL|OL)$/.test(c.tagName)) di(c); }
-      else if (n.querySelector('h1,h2,h3,h4,h5,h6,table,li,p,div,br')) { for (const c of n.childNodes) di(c); if (/^(UL|OL)$/.test(n.tagName)) ra.push(''); }
-      else if (gon(n)) ra.push(gon(n), /^(P|DIV)$/.test(n.tagName) ? '' : null);
+    const BO = /^(STYLE|SCRIPT|META|TITLE|HEAD)$/, trongN = n => [...n.childNodes].map(chu).join(''), gon = n => trongN(n).replace(/\s+/g, ' ').trim(), dsN = n => [...n.children].flatMap(c => /^(UL|OL)$/.test(c.tagName) ? [c] : dsN(c));
+    const muc = n => { const con = dsN(n).map(c => { const t = chu(c); c.remove(); return t; }).join(''), cha = n.parentElement; return `\n${cha?.tagName === 'OL' ? [...cha.children].indexOf(n) + 1 + '.' : '-'} ${gon(n)}${con}`; };
+    const bang = n => [...n.rows].map((r, i) => { const c = [...r.cells]; return `\n| ${c.map(x => gon(x).replace(/\|/g, '/')).join(' | ')} |${!i && c.every(x => x.tagName === 'TH') ? `\n|${'---|'.repeat(c.length)}` : ''}`; }).join('');
+    const chu = n => {
+      if (n.nodeType === 3) return n.textContent.replace(/\s+/g, ' ');
+      const t = n.tagName; if (n.nodeType !== 1 || BO.test(t)) return '';
+      if (t === 'BR') return '\n'; if (/^H[1-6]$/.test(t)) return `\n\n${'#'.repeat(+t[1])} ${gon(n)}\n`; if (t === 'TABLE') return `\n${bang(n)}\n\n`; if (t === 'LI') return muc(n);
+      return /^(UL|OL|P)$/.test(t) ? `\n${t === 'P' ? '\n' : ''}${trongN(n)}\n\n` : /^(DIV|SECTION|ARTICLE|BLOCKQUOTE|PRE)$/.test(t) ? `\n${trongN(n)}\n` : trongN(n);
     };
-    di(new DOMParser().parseFromString(trang, 'text/html').body);
-    return ra.filter(s => s !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    return chu(new DOMParser().parseFromString(trang, 'text/html').body).split('\n').map(s => s.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   };
   const NAP = { moi: ['Viết mới', 'la'], thay: ['Thay bản đang có', 'cam'], giu: ['Không đổi', 'xam'], chot: ['Đã chốt, giữ nguyên', 'xam'], hong: ['Không nạp được', 'do'], thieu: ['Tài liệu không có', 'xam'] };
   const napMC = () => {
-    const ma = Dv.maMoi(); let ds = [], chu = '', luot = 0;
+    const ma = Dv.maMoi(), tay = {}; let ds = [], chu = '', luot = 0, xem;
     App.modal({ tieuDe: 'Nạp Master Context một lần', nut: 'Nạp', than: html`<div class="hs-nap"><p class="mo">Mở tài liệu, chọn hết, chép rồi dán vào ô dưới. CRM tự chia về từng phần theo tên phần, dòng "Nguồn:" sang ô Nguồn. Nạp xong mọi phần là Đề xuất.</p>
-      ${o('Nội dung tài liệu', html`<textarea name="chu" rows="7" maxlength="150000" placeholder="1. Doanh nghiệp là ai&#10;Nội dung...&#10;Nguồn: ..."></textarea>`)}<label class="nut hs-nap-tep"><input type="file" accept=".txt,.md,text/plain,text/markdown" data-tep class="an-chu">${icon('len')}Chọn tệp .txt, .md</label><div data-kq aria-live="polite"></div></div>`,
+      ${o('Nội dung tài liệu', html`<textarea name="chu" rows="7" placeholder="1. Doanh nghiệp là ai&#10;Nội dung...&#10;Nguồn: ..."></textarea>`)}<label class="nut hs-nap-tep"><input type="file" accept=".txt,.md,text/plain,text/markdown" data-tep class="an-chu">${icon('len')}Chọn tệp .txt, .md</label><div data-kq aria-live="polite"></div></div>`,
       mo: h => {
-        const nut = $('footer .chinh', h), kq = $('[data-kq]', h), t = $('[name=chu]', h);
+        const nut = $('footer .chinh', h), kq = $('[data-kq]', h), t = $('[name=chu]', h), bao = (mau, s) => html`<p class="nhac ${mau}">${icon('canh')}<span>${s}</span></p>`;
         const demN = () => { const n = $$('[data-p]:checked', h).length; nut.disabled = !n; nut.textContent = n ? `Nạp ${n} phần` : 'Nạp'; };
-        const xem = async () => {
-          const l = ++luot; ds = []; chu = t.value; demN(); if (!chu.trim()) return ve(kq, '');
-          try { const x = await api.post('/api/dv/mc/nap/xem', { chu }); if (l !== luot) return; ds = x.ds; ve(kq, html`<ul class="hs-nap-ds">${[...ds].sort((a, b) => (a.viec === 'thieu') - (b.viec === 'thieu')).map(r => { const duoc = r.viec === 'moi' || r.viec === 'thay'; return html`<li class="${duoc ? '' : 'mo'}"><label><input type="checkbox" data-p value="${r.id}" ${r.viec === 'moi' ? 'checked' : ''} ${duoc ? '' : 'disabled'}><b>${r.ten}</b>${tt(NAP[r.viec])}</label>${r.vi ? html`<p class="qua-han">${r.vi}</p>` : ''}${r.nd ? html`<details><summary>Xem nội dung${r.nguon ? '' : ', chưa có nguồn'}</summary><p class="xuong">${r.nd}</p>${r.nguon ? html`<small>Nguồn: ${r.nguon}</small>` : ''}</details>` : ''}</li>`; })}</ul>`); }
-          catch (e) { if (l !== luot) return; ve(kq, html`<p class="nhac do">${icon('canh')}<span>${e.message}</span></p>`); }
+        const dong = r => { const duoc = r.viec === 'moi' || r.viec === 'thay'; return html`<li class="${duoc ? '' : 'mo'}"><label><input type="checkbox" data-p value="${r.id}" ${duoc && (tay[r.id] ?? r.viec === 'moi') ? 'checked' : ''} ${duoc ? '' : 'disabled'}><b>${r.ten}</b>${tt(NAP[r.viec])}</label>${r.vi ? html`<p class="qua-han">${r.vi}</p>` : ''}${r.nd ? html`<details><summary>Xem nội dung, ${fmt.so(r.nd.length)} chữ cái${r.nguon ? '' : ', chưa có nguồn'}</summary><p class="xuong">${r.nd}</p>${r.nguon ? html`<small>Nguồn: ${r.nguon}</small>` : ''}</details>` : ''}</li>`; };
+        xem = async () => {
+          const l = ++luot; ds = []; chu = t.value; nut.disabled = true; if (!chu.trim()) { ve(kq, ''); return demN(); }
+          try { const x = await api.post('/api/dv/mc/nap/xem', { chu }); if (l !== luot) return; ds = x.ds; ve(kq, html`${x.bo.length ? bao('vang', `Không thuộc phần nào nên không nạp: ${x.bo.map(b => `${b.de} (${fmt.so(b.dai)} chữ cái)`).join(', ')}`) : ''}${x.nghi.length ? bao('vang', `Dòng trùng tên phần nhưng được coi là nội dung: ${x.nghi.join(', ')}`) : ''}<ul class="hs-nap-ds">${[...ds].sort((a, b) => (a.viec === 'thieu') - (b.viec === 'thieu')).map(dong)}</ul>`); }
+          catch (e) { if (l !== luot) return; ve(kq, bao('do', e.message)); }
           demN();
         };
-        demN(); t.addEventListener('input', tre(xem, 350)); on(h, 'change', '[data-p]', demN);
-        t.addEventListener('paste', e => { const s = e.clipboardData?.getData('text/html'); if (!s || !/<(h[1-6]|table|li)[\s>]/i.test(s)) return; e.preventDefault(); t.setRangeText(raChu(s), t.selectionStart, t.selectionEnd, 'end'); xem(); });
-        $('[data-tep]', h).addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 1024 * 1024) return App.toast('Tệp lớn hơn 1 MB, chỉ giữ các phần của Master Context', 'loi'); t.value = await f.text(); e.target.value = ''; xem(); });
+        const cho = tre(() => xem(), 350);
+        demN(); t.addEventListener('input', () => { luot++; ds = []; nut.disabled = true; cho(); }); on(h, 'change', '[data-p]', i => { tay[i.value] = i.checked; demN(); });
+        const dat = s => { t.value = s; t.dispatchEvent(new Event('input', { bubbles: true })); };
+        t.addEventListener('paste', e => { const s = e.clipboardData?.getData('text/html'); if (!s || !/<(h[1-6]|table|li)[\s>]/i.test(s)) return; e.preventDefault(); t.setRangeText(raChu(s), t.selectionStart, t.selectionEnd, 'end'); dat(t.value); });
+        $('[data-tep]', h).addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; const s = f.size > 1024 * 1024 ? null : await f.text(); e.target.value = ''; if (s === null) return App.toast('Tệp lớn hơn 1 MB, chỉ giữ các phần của Master Context', 'loi'); if (s.includes('\ufffd') || s.includes('\0')) return App.toast('Tệp không phải chữ UTF-8. Mở tệp, chép rồi dán vào ô', 'loi'); dat(s); });
       },
       luu: async () => {
-        const p = $$('.hs-nap [data-p]:checked').map(i => i.value); if (!p.length) throw new Error('Chọn ít nhất một phần');
-        const x = await api.post('/api/dv/mc/nap', { chu, chon: Object.fromEntries(ds.filter(r => p.includes(r.id)).map(r => [r.id, r.pb])), ma_gui: ma }); App.toast(`Đã nạp ${x.so} phần, đang là Đề xuất`); await App.lamMoi();
+        const p = $$('.hs-nap [data-p]:checked').map(i => i.value), chon = Object.fromEntries(ds.filter(r => p.includes(r.id)).map(r => [r.id, r.pb])); if (!Object.keys(chon).length) throw new Error('Chờ xem trước xong, chọn ít nhất một phần');
+        let x; try { x = await api.post('/api/dv/mc/nap', { chu, chon, ma_gui: ma }); } catch (e) { if (e.ma === 409) { await xem(); throw new Error('Có phần vừa được người khác sửa. Đã xem lại, kiểm các phần đang chọn rồi bấm Nạp'); } throw e; }
+        App.toast(`Đã nạp ${x.so} phần, đang là Đề xuất`); await App.lamMoi();
       } });
   };
 

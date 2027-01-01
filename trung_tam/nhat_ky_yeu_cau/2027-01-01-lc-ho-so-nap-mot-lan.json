@@ -17,9 +17,15 @@
   "loai_vd": "gioi_han",
   "van_de": "Tài liệu có bảng và nguồn nằm lẫn trong câu, ô Nội dung chỉ nhận chữ thường. Phiên cloud không ghi được vào CRM.",
   "giai_phap": "Chia theo tên phần, đổi bảng thành gạch đầu dòng giữ tên cột, tách câu Nguồn. Nội dung để ở tệp riêng gửi chủ dự án, không vào kho mã.",
-  "phat_sinh": "Không có",
-  "bai_hoc": "Soạn nội dung nhiều phần cho CRM thì làm kèm đường nạp một lần, đừng giao người dùng dán từng ô.",
-  "agent": [],
+  "phat_sinh": "Người kiểm thấy một dòng kẻ bảng dài làm biểu thức dò chữ chạy rất lâu, treo máy chủ. Đã thay bằng phép so đơn giản và thêm bài đo giờ.",
+  "bai_hoc": "Đọc chữ người dùng dán thì thử chuỗi lặp dài tới mức tối đa trước khi giao, và báo rõ mọi đoạn bị bỏ.",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập, chạy kiem_truoc kèm thử tấn công, thử trường hợp khó",
+    "ket_qua": "Bài kiểm đạt hết, tìm ra 10 lỗi khi thử tay, đã sửa và thêm bài kiểm"
+   }
+  ],
   "viec_nho": "Một nút và một tệp máy chủ nên phiên tự viết, vẫn giao một agent kiem-thu kiểm riêng",
   "tien_trinh": [
    {
