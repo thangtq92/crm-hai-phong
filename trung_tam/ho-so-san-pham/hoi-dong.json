@@ -1,0 +1,84 @@
+{
+ "ghe": {
+  "nghiep-vu": {
+   "ten": "Nghiệp vụ CRM",
+   "soi": "Đủ nghiệp vụ bán hàng cơ bản chưa, so với phần mềm khác"
+  },
+  "nguoi-dung": {
+   "ten": "Người dùng thật",
+   "soi": "Mở phần mềm đi thử như chủ shop và nhân viên bán hàng"
+  },
+  "kinh-doanh": {
+   "ten": "Kinh doanh, thị trường",
+   "soi": "Bán cho ai, khác gì bên khác, gói và giá"
+  },
+  "he-thong": {
+   "ten": "Hệ thống, an toàn",
+   "soi": "Dữ liệu, sao lưu, sức chịu, lên bản, sự cố"
+  },
+  "soat-dac-ta": {
+   "ten": "Soát đặc tả",
+   "soi": "Từng câu trong đặc tả có đúng với phần mềm thật không"
+  },
+  "noi-bo": {
+   "ten": "Vận hành nội bộ",
+   "soi": "Công ty mình dùng và làm phần mềm này thế nào cho khỏe"
+  },
+  "khach-thue": {
+   "ten": "Ra mắt, khách thuê",
+   "soi": "Từ lúc khách biết tới, ngày đầu dùng, tới gia hạn hoặc rời đi"
+  },
+  "mo-hinh": {
+   "ten": "Mô hình kinh doanh",
+   "soi": "Khung kinh doanh và ca thật của công ty khác, Việt Nam và nước ngoài"
+  },
+  "nghien-cuu": {
+   "ten": "Căn cứ nghiên cứu",
+   "soi": "Ý của các ghế có nghiên cứu, luật, tiêu chuẩn nào đỡ không"
+  }
+ },
+ "vong": [
+  {
+   "luc": "2027-01-01",
+   "ten": "Vòng 1, cả hồ sơ",
+   "chu": "Chín ghế soi riêng, người điều phối đối chiếu lại các ý quan trọng với mã trước khi đưa lên."
+  }
+ ],
+ "bai": [
+  {
+   "luc": "2027-01-01",
+   "chu": "Hai ghế nói ngược nhau về đơn đổi hàng: một ghế nói đặc tả bỏ sót, một ghế nói khách thuê không có. Đọc lại mã thì chỉ một dự án của Hải Phong có. Hai ghế cãi nhau thì mở phần mềm ra xem, không bầu theo số đông."
+  }
+ ],
+ "y": [
+  {
+   "k": "HD-001",
+   "o": [
+    "SP-06"
+   ],
+   "ghe": "nghiep-vu",
+   "kieu": "thieu",
+   "muc": "chan",
+   "dang": "",
+   "y": "Tiền của đơn chỉ có hai trạng thái: đã thu đủ hoặc chưa thu. Khách đặt cọc, trả làm nhiều lần, hoặc được trả lại tiền thì không có chỗ ghi.",
+   "sua": "Ghi được nhiều lần thu, tiền cọc và tiền trả lại cho từng đơn. Sổ tiền tính từ các lần thu đó.",
+   "can": [
+    {
+     "loai": "do",
+     "chu": "Gửi thu 500.000 cho đơn 2.000.000 trên bản chạy thử: phần mềm ghi đã thu cả đơn."
+    },
+    {
+     "loai": "ma",
+     "chu": "loi/crm/api_don.py, hàm thu_tien: chỉ đổi một ngày đã thu, không nhận số tiền."
+    }
+   ],
+   "nguoc": "Mọi khách đầu tiên đều chỉ bán thu hộ và chuyển khoản đủ, không ai nhận cọc.",
+   "du": {
+    "ngay": "2027-03-31",
+    "chu": "Ít nhất một nửa số shop được hỏi nói có nhận cọc hoặc hoàn tiền mỗi tuần"
+   },
+   "dong": [],
+   "vao": "2027-01-01"
+  }
+ ]
+}
