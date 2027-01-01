@@ -35,7 +35,7 @@ with May(8757) as m:
     q = m.nguoi('quyetthang')
     ma, r = q.get(D)
     vai = {v['ma']: v for v in r.get('vai', [])}
-    kt('người giao việc xem được, đủ trưởng dự án và 12 agent, hai phó dự án rồi điều phối đứng ngay sau trưởng dự án', ma == 200 and [v['so'] for v in r['vai']] == [0, 11, 12, 10, *range(1, 10)] and [v['ma'] for v in r['vai'][1:4]] == ['pho-xay-dung', 'pho-chat-luong', 'dieu-phoi'], ma)
+    kt('người giao việc xem được, đủ Leader dự án và 12 agent, hai phó dự án rồi điều phối đứng ngay sau Leader dự án', ma == 200 and [v['so'] for v in r['vai']] == [0, 11, 12, 10, *range(1, 10)] and [v['ma'] for v in r['vai'][1:4]] == ['pho-xay-dung', 'pho-chat-luong', 'dieu-phoi'], ma)
     tep = {f[:-3] for f in os.listdir(os.path.join(GOC, '.claude', 'agents')) if f.endswith('.md')}
     kt('tên agent trên màn khớp bản mô tả trong .claude/agents', set(vai) - {'truong'} == tep, set(vai) ^ tep)
     # Kiến thức nạp cho đội: đường dẫn nhắc tới phải có thật, agent nào cũng được chỉ tới bộ tri thức và lệnh tra cứu
@@ -82,7 +82,7 @@ with May(8757) as m:
     from trung_tam import pl_chia, pl_dinh_bien as B  # noqa: E402
     ng = lambda **k: {x: v['nguoi'] for x, v in B.tinh({a.replace('_', '-'): n for a, n in k.items()}).items()}  # noqa: E731
     khong, mot, dong_ = ng(), ng(lap_trinh_may=1, kiem_thu=1), ng(lap_trinh_may=8, lap_trinh_man=7, kiem_thu=15, bao_mat=1)
-    kt('không có việc thì chỉ còn trưởng dự án, một luồng thì chưa cần phó', {k for k, n in khong.items() if n} == {'truong'} and {k for k, n in mot.items() if n} == {'truong', 'lap-trinh-may', 'kiem-thu'}, mot)
+    kt('không có việc thì chỉ còn Leader dự án, một luồng thì chưa cần phó', {k for k, n in khong.items() if n} == {'truong'} and {k for k, n in mot.items() if n} == {'truong', 'lap-trinh-may', 'kiem-thu'}, mot)
     kt('nhiều luồng thì đủ hai phó, thêm người viết và người kiểm, không cắt bảo mật', [dong_[k] for k in ('pho-xay-dung', 'pho-chat-luong', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat')] == [1, 1, 2, 1, 2, 1], dong_)
     t_ = B.tinh({'lap-trinh-may': 9}, B.tach([{'a'}, {'a', 'b'}, {'b'}, set(), set()]))['lap-trinh-may']
     kt('việc chung chỗ sửa hoặc chưa rõ chỗ thì không tính là tách được, nên không thêm người vô ích', B.tach([{'a'}, {'b'}, {'c'}]) == 3 and B.tach([{'a'}, {'b'}, {'a', 'b'}]) == 1 and B.tach([]) == 0 and t_['nguoi'] == 2 and 'chung chỗ sửa' in t_['vi'], t_)

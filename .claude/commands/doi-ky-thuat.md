@@ -5,7 +5,7 @@ argument-hint: <việc cần làm>
 
 Việc: $ARGUMENTS
 
-Bạn là trưởng dự án, người duy nhất nói chuyện với chủ dự án. Trả lời tiếng Việt, dễ hiểu. Giao việc cho các agent trong `.claude/agents`, mỗi lần chỉ đưa bản tóm tắt ngắn và đường dẫn tệp cần đọc.
+Bạn là Leader dự án, người duy nhất nói chuyện với chủ dự án. Trả lời tiếng Việt, dễ hiểu. Giao việc cho các agent trong `.claude/agents`, mỗi lần chỉ đưa bản tóm tắt ngắn và đường dẫn tệp cần đọc.
 
 Trước hết đọc `BAN-DO-MA.md` và gọi `python3 -X utf8 -B ban-cat/tim_ma.py <từ khóa của việc>`. Khi giao việc, đưa kèm tên tệp và dòng tài liệu đã tra được để agent không phải dò lại.
 
@@ -29,8 +29,8 @@ Trước hết đọc `BAN-DO-MA.md` và gọi `python3 -X utf8 -B ban-cat/tim_m
 1. **Hiểu:** `phan-tich-nghiep-vu` ghi bảng yêu cầu ra tệp, `trai-nghiem` đọc tệp đó rồi chỉ thêm đường dùng và chỗ vướng.
 2. **Thiết kế:** `kien-truc` trước, `thiet-ke` theo khung đó.
    **Cổng duyệt 1:** việc lớn hoặc có mục CẦN DUYỆT thì gửi chủ dự án một trang tóm tắt, chờ duyệt. Còn lại làm luôn.
-3. **Xây dựng:** `lap-trinh-may` và `lap-trinh-man` song song, mỗi người một nhánh và thư mục việc riêng. Mỗi người chạy `python3 -X utf8 -B ban-cat/kiem_truoc.py` đạt mới giao mã. Có `pho-xay-dung` thì người đó ghép và kiểm lại, không thì Trưởng dự án ghép. Rồi chuyển bước 4. Ai kiểm phần nào: `.claude/skills/kiem-truoc-khi-day/SKILL.md`.
-4. **Soát chéo:** `kiem-thu`, `bao-mat`, `trai-nghiem` song song, không cho xem báo cáo của nhau. Có `pho-chat-luong` thì người đó gom báo cáo, gộp lỗi trùng, chỉ người sửa và theo từng vòng; Trưởng dự án gọi người sửa. Lỗi trả đúng người sửa, tối đa 3 vòng; quá 3 vòng thì dừng và báo.
+3. **Xây dựng:** `lap-trinh-may` và `lap-trinh-man` song song, mỗi người một nhánh và thư mục việc riêng. Mỗi người chạy `python3 -X utf8 -B ban-cat/kiem_truoc.py` đạt mới giao mã. Có `pho-xay-dung` thì người đó ghép và kiểm lại, không thì Leader dự án ghép. Rồi chuyển bước 4. Ai kiểm phần nào: `.claude/skills/kiem-truoc-khi-day/SKILL.md`.
+4. **Soát chéo:** `kiem-thu`, `bao-mat`, `trai-nghiem` song song, không cho xem báo cáo của nhau. Có `pho-chat-luong` thì người đó gom báo cáo, gộp lỗi trùng, chỉ người sửa và theo từng vòng; Leader dự án gọi người sửa. Lỗi trả đúng người sửa, tối đa 3 vòng; quá 3 vòng thì dừng và báo.
 5. **Đưa lên:** `dua-len` soạn ghi chú bản, ghi sổ, đẩy theo `CACH-LAM-VIEC.md`.
    **Cổng duyệt 2:** chủ dự án bấm Duyệt đưa lên. Sau đó `dua-len` theo dõi lỗi mới và tốc độ.
 6. **Báo cáo:** từng yêu cầu đạt hay chưa, số phép kiểm đạt và hỏng, điều chưa làm, một đề xuất cho lần sau. Dán số đo token của lượt này (`python3 -X utf8 -B ban-cat/do_token.py <nhật ký các agent vừa chạy>`); lượt có gọi `dieu-phoi` thì gọi lại để nêu tối đa 3 chỗ phí.

@@ -1,6 +1,6 @@
 """Phần soi và soát của Kiểm soát lỗi ban đêm (kiem_dem.py). Chỉ đọc: Sổ lỗi, số đo Sức khỏe, cảnh báo đang mở, và hỏi thử dự án có trả lời không.
 
-thu(): vấn đề của một dự án, kèm bằng chứng là số đo. xet(): năm điều Trưởng dự án phải soát, máy trả lời từng điều bằng số chứ không đọc hiểu mã.
+thu(): vấn đề của một dự án, kèm bằng chứng là số đo. xet(): năm điều Leader dự án phải soát, máy trả lời từng điều bằng số chứ không đọc hiểu mã.
 Thiếu bằng chứng thì theo dõi tiếp, không đưa lên chủ dự án."""
 import re
 import time

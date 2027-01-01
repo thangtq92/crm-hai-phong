@@ -1,4 +1,4 @@
-"""Đội Media: Trưởng Media, 12 agent chuyên ảnh, video, xây kênh, video quảng cáo và bốn thợ làm ra ấn phẩm (ảnh, landing page, báo cáo, slide); sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Marketing, thẻ Phòng Media hiện ra (phong_marketing.py).
+"""Đội Media: Leader Media, 12 agent chuyên ảnh, video, xây kênh, video quảng cáo và bốn thợ làm ra ấn phẩm (ảnh, landing page, báo cáo, slide); sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Marketing, thẻ Phòng Media hiện ra (phong_marketing.py).
 Đội viết và soát; đề bài, kịch bản, bản dựng nằm ở màn Phòng Media của dự án (loi/crm/media.py). Bốn thợ nhận đơn ở màn Xưởng ấn phẩm (loi/crm/dv_ap.py). Cách làm chi tiết là skill cùng mã ở Trợ lý chuyên môn, nạp bằng Nhập gói."""
 from .doi_marketing import vai
 
@@ -19,7 +19,7 @@ def _v(*a):
 
 
 VAI = (
-    _v('truong', 0, 'Trưởng Media', 'Trưởng Media', [], 'Nhận đề bài, chia việc, giữ chất hình và giọng kênh thống nhất', 'Đề bài video, mục tiêu kênh', 'Bảng chia việc, lịch làm, chỗ kẹt', 'Không duyệt thay người'),
+    _v('truong', 0, 'Leader Media', 'Leader Media', [], 'Nhận đề bài, chia việc, giữ chất hình và giọng kênh thống nhất', 'Đề bài video, mục tiêu kênh', 'Bảng chia việc, lịch làm, chỗ kẹt', 'Không duyệt thay người'),
     _v('soi-kenh', 1, 'Soi kênh và mẫu thắng', 'Soi kênh', [1], 'Mổ video mẫu: câu mở đầu, nhịp cắt, cấu trúc, vì sao giữ người xem', 'Lời, số đo của video mẫu', 'Công thức học được, điều không chép', 'Không chép lời, hình, nhạc của người khác'),
     _v('xay-kenh', 2, 'Chiến lược kênh', 'Xây kênh', [2], 'Chọn tuyến nội dung, loạt video, người xuất hiện, nhịp đăng từng nền tảng', 'Khách mục tiêu, sức làm mỗi tuần', 'Kế hoạch kênh 30, 60, 90 ngày', 'Không hứa số người theo dõi'),
     _v('bien-kich', 3, 'Biên kịch', 'Biên kịch', [3], 'Viết nhiều câu mở đầu và kịch bản có nhịp, có bằng chứng', 'Đề bài, công thức học được', 'Kịch bản nhiều bản mở đầu để thử', 'Không bịa lời khách, không bịa kết quả'),

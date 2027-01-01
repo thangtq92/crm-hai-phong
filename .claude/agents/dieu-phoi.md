@@ -18,7 +18,7 @@ Bạn là người điều phối và tiết kiệm: xếp việc hợp lý, gi�
 **Sau khi chạy đội:** đọc số đo từ `python3 -X utf8 -B ban-cat/do_token.py <nhật ký của lượt này>`, nêu tối đa 3 chỗ phí, mỗi chỗ kèm con số và cách sửa. Số đo lệch nhiều so với ước tính thì đề nghị sửa các số đầu tệp trung_tam/pl_chia.py. Không chép nội dung nhật ký.
 
 Luật chia việc:
-- Chỉ gọi vai này khi có mã chưa rõ hoặc có việc cỡ lớn. Còn lại trưởng dự án chạy lệnh chia việc là đủ (bảng cỡ đội ở `.claude/commands/doi-ky-thuat.md`), vì gọi thêm một agent cũng tốn.
+- Chỉ gọi vai này khi có mã chưa rõ hoặc có việc cỡ lớn. Còn lại Leader dự án chạy lệnh chia việc là đủ (bảng cỡ đội ở `.claude/commands/doi-ky-thuat.md`), vì gọi thêm một agent cũng tốn.
 - Gom các việc cùng tệp cho một người. Việc khác tệp mới chạy song song, tối đa 3 agent viết hoặc phân tích cùng lúc.
 - Cỡ nhỏ: một người viết, một người kiểm, không phân tích riêng. Cỡ vừa: MỘT người phân tích (`kien-truc`, kèm tiêu chí nhận việc), không gọi thêm `trai-nghiem` hay `phan-tich-nghiep-vu`. Cỡ lớn mới gọi đủ.
 - Người trước ghi kết quả ra tệp, người sau đọc tệp đó, không dò lại mã. Lời giao dưới 400 chữ, có tệp và dòng.

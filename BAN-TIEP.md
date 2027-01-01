@@ -1,8 +1,9 @@
-# 11.1: Ba bối cảnh mới cho mọi hình luồng việc; kèm 11.0 nhân sự AI có tên người, 10.9 Xưởng ấn phẩm, 10.8 việc trực đội AI, 10.7 Hồ sơ dự án nạp một lần, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý tự gửi việc sang Claude, 10.3 ba phòng theo sáu bước
+# 11.3: Người đứng đầu đội AI gọi là Leader; kèm 11.1 ba bối cảnh mới cho mọi hình luồng việc; kèm 11.0 nhân sự AI có tên người, 10.9 Xưởng ấn phẩm, 10.8 việc trực đội AI, 10.7 Hồ sơ dự án nạp một lần, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý tự gửi việc sang Claude, 10.3 ba phòng theo sáu bước
 
 Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
+- Người đứng đầu bốn đội nhân sự AI gọi là Leader: Leader dự án, Leader Marketing, Leader Media, Leader Quảng cáo. Chức danh của nhân viên không đổi. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
 - Ba bối cảnh mới cho hình luồng việc: Dây chuyền nhà máy để thấy chỗ nghẽn, Đường lên đỉnh núi để thấy việc tới đâu, Tuyến tàu điện để thấy ai đi đường nào. Có ở Luồng GitHub, Bản đồ 5D và ba phòng Marketing, Media, Quảng cáo. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
 - Cả 54 nhân sự AI của bốn phòng có tên người, vai ghi ngay cạnh tên: thẻ đội, bản đồ 5D, báo cáo, ô Nhân sự AI, nhóm chat. Trùng họ tên với nhân viên thật thì CRM tự ghi thêm vai sau tên. [màn: phong-lap-trinh, phong-marketing, phong-quang-cao, nhan-vien; dự án: trung-tam]
 - Xưởng ấn phẩm: đặt ảnh, landing page, báo cáo, slide ngay trong dự án. Thợ làm ra bản mở xem được bằng link, hai người soát chéo, rồi người có quyền duyệt. [màn: an-pham; dự án: tat-ca]
@@ -16,10 +17,10 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Bản đồ 5D ở Phòng Công nghệ: một hình cho thấy dữ liệu từ POS Cake, Facebook, landing page đi vào dự án nào, về Trung tâm ra sao, chỗ nào đang chạy, chỗ nào hỏng. Số tự làm mới. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chạy thử sáu luồng, như một đơn hàng, một tin nhắn, để xem dữ liệu đi qua từng bước. Bước chưa nối được ghi rõ. [màn: phong-lap-trinh; dự án: trung-tam]
 - Danh sách chỗ đang vướng, chỗ còn phải bấm tay, và 54 agent của bốn phòng đang làm gì. [màn: phong-lap-trinh; dự án: trung-tam]
-- Ba nhóm chat mới tự lập: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo, đủ nhân sự AI của phòng. Trưởng phòng chào, từng người tự giới thiệu. [màn: phong-marketing; dự án: trung-tam]
-- Bốn nhóm giao việc cả ngày, từ 7:30 tới 21:00, cứ 10 phút xem số thật một lần. Chỗ nào mới kẹt thì Trưởng giao đúng người, kèm cách làm và nút mở. Số đổi thì báo, hết kẹt thì có người soát lại rồi mới khép. [màn: phong-marketing, phong-quang-cao, phong-lap-trinh; dự án: trung-tam]
+- Ba nhóm chat mới tự lập: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo, đủ nhân sự AI của phòng. Leader chào, từng người tự giới thiệu. [màn: phong-marketing; dự án: trung-tam]
+- Bốn nhóm giao việc cả ngày, từ 7:30 tới 21:00, cứ 10 phút xem số thật một lần. Chỗ nào mới kẹt thì Leader giao đúng người, kèm cách làm và nút mở. Số đổi thì báo, hết kẹt thì có người soát lại rồi mới khép. [màn: phong-marketing, phong-quang-cao, phong-lap-trinh; dự án: trung-tam]
 - Nhắc tên một nhân sự AI kèm việc cần làm là việc vào ngăn Chờ duyệt của Sổ yêu cầu, có mã trả lời ngay. Được duyệt, đội nhận, làm xong đều báo lại trong chủ đề đó. [màn: so-yeu-cau; dự án: trung-tam]
-- Hỏi nhân sự AI tới đâu rồi thì họ kể việc đang giữ. Chào cả nhóm thì Trưởng trả lời tình hình chung. Họ trả lời theo sổ việc, chưa trò chuyện tự do được.
+- Hỏi nhân sự AI tới đâu rồi thì họ kể việc đang giữ. Chào cả nhóm thì Leader trả lời tình hình chung. Họ trả lời theo sổ việc, chưa trò chuyện tự do được.
 - Màn Nhân viên, ô Nhân sự AI có đủ bốn phòng. [màn: nhan-vien; dự án: trung-tam]
 - Phòng Marketing, Media, Quảng cáo dùng cùng cách xem với Phòng Công nghệ: dãy mũi tên sáu bước, thẻ con trong từng bước. Mỗi bước nói rõ nhận gì, ai làm, trả gì, qua cổng duyệt nào, rồi sang đâu. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
 - Toàn cảnh mỗi phòng có hình luồng việc theo số thật, tự đổi khi có việc mới. Nút Xem một việc đi qua phòng chạy bằng việc mẫu để hiểu cách đội phối hợp. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]

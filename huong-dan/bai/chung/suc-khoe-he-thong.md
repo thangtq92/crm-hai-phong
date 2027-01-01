@@ -414,7 +414,7 @@ Tắt công tắc thì mọi vấn đề lại chờ bạn duyệt.
 
 1. Mở thẻ [[Lỗi soi ban đêm]] ở bước [[Kế hoạch]]. Từ 7h sáng có một tin chuông cho biết CRM đã tự giao mấy lỗi, còn mấy việc cần bạn duyệt. Bấm chuông là mở thẳng ngăn [[Chờ duyệt]].
 2. Xem hàng dự án ở trên cùng: đêm qua đã soi đủ hai lượt chưa. Bấm một dự án để chỉ xem dự án đó.
-3. Đọc bằng chứng và năm điều Trưởng dự án đã soát: có số đo, đo lại vẫn còn, không phải mạng chập chờn, không trùng việc đang có, biết chỗ sửa.
+3. Đọc bằng chứng và năm điều Leader dự án đã soát: có số đo, đo lại vẫn còn, không phải mạng chập chờn, không trùng việc đang có, biết chỗ sửa.
 4. Tích các mục muốn giao, hoặc tích [[Chọn tất cả]], rồi bấm [[Giao sửa]]. Mỗi lần tối đa 30 mục, số trên nút là số mục đang chọn. CRM chỉ tích sẵn mục nó chắc là an toàn nên phần lớn mục để trống. Hộp hỏi lại nói rõ đã chọn mấy mục, mấy mục CRM chưa chắc. Nhiều lỗi ở cùng một đường gọi gộp thành một việc. Chỉ giao một mục thì bấm [[Chỉ giao mục này]]. Bấm [[Bỏ qua]] thì ghi lý do, đêm sau không báo lại trừ khi nặng hơn.
 5. Xem ngăn [[Đã tạo việc]] để biết việc nào do CRM giao: mục đó có nhãn [[CRM tự giao]].
 
@@ -460,7 +460,7 @@ Phiên Claude sắp sửa tệp nào thì máy tự đưa ra bài học dính t�
 
 ### Đội agent: 12 agent làm việc thế nào
 
-Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Ban dự án ngồi chung một phòng: Trưởng dự án giữ yêu cầu của bạn, hai phó dự án đỡ việc khi có nhiều luồng (một người lo luồng làm: phân tích, thiết kế, viết mã; một người lo luồng ra: kiểm, bảo mật, đưa lên), Điều phối chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong.
+Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Ban dự án ngồi chung một phòng: Leader dự án giữ yêu cầu của bạn, hai phó dự án đỡ việc khi có nhiều luồng (một người lo luồng làm: phân tích, thiết kế, viết mã; một người lo luồng ra: kiểm, bảo mật, đưa lên), Điều phối chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong.
 
 - [[Đang chạy]]: số thật lúc này, lấy từ phần Claude báo về, Duyệt việc và Golive. Chưa có việc nào báo về thì màn mở [[Mô phỏng]].
 - [[Mô phỏng]]: một việc mẫu đi hết năm bước, có cả lúc soát ra lỗi và trả lại đúng người. Đây không phải số thật. Dùng thanh dưới cùng để dừng, tua hoặc đổi tốc độ.
@@ -487,7 +487,7 @@ Bảng [[Việc của từng agent]] ở cuối màn chỉ ghi điều có bằn
 - [[Chưa giao cho ai]]: việc đội báo là đang chờ mà không ghi agent nào nhận. Bấm vào để xem từng việc, thuộc phiên nào, chờ từ lúc nào. Trên điện thoại hiện 5 việc trước, bấm [[Xem thêm]] để mở hết; còn việc cũ hơn thì có đường sang [[Phòng Claude]]. "Phiên đã im" là phiên đó quá 10 phút không báo, việc có thể đã xong mà chưa ghi lại.
 - [[Đang giữ]]: "đang làm" chỉ ghi khi phiên còn báo và nói rõ agent nào làm. "Máy đoán" là tin báo không ghi ai làm, máy đoán theo tên việc nên có thể sai. "Chưa có tin xong" là máy ghi lượt chạy đã bắt đầu mà chưa thấy kết thúc. "Mất tin" là phiên im giữa chừng.
 - [[7 ngày qua làm thật]]: số việc xong ghi trong Sổ và số lượt chạy máy tự ghi, kèm lần gần nhất và nguồn. "Chưa có ghi nhận" là chưa có bằng chứng nào agent đó đã làm.
-- [[Đang cần]]: số người cần cho việc đang giữ và việc sắp giao. Trưởng dự án luôn có mặt, hai Phó chỉ vào khi giao việc, nên lúc chưa giữ việc nào thì không ghi số người.
+- [[Đang cần]]: số người cần cho việc đang giữ và việc sắp giao. Leader dự án luôn có mặt, hai Phó chỉ vào khi giao việc, nên lúc chưa giữ việc nào thì không ghi số người.
 
 Máy tự ghi được lượt chạy khi phiên Claude mở riêng kho mã này. Muốn tin tự về CRM thì môi trường của Claude phải có Khóa báo tiến độ, tạo ở màn [[Phòng Claude]].
 
@@ -514,7 +514,7 @@ Không cần tải lại trang. Có gì đổi thì vài giây sau dòng đó t�
 Trên mỗi dòng:
 
 - [[Chặng]]: việc đang ở đâu và đã ở đó bao lâu. Chữ vàng "quá lâu" là nên xem lại.
-- [[Đội đề xuất]]: gương mặt các agent, theo thứ tự làm. Rê chuột vào để xem số và tên. Dưới đó ghi cỡ việc và vì sao. Máy đoán theo chữ trong câu nên có thể lệch, trưởng dự án đổi được.
+- [[Đội đề xuất]]: gương mặt các agent, theo thứ tự làm. Rê chuột vào để xem số và tên. Dưới đó ghi cỡ việc và vì sao. Máy đoán theo chữ trong câu nên có thể lệch, Leader dự án đổi được.
 - [[Phần mã liên quan]]: câu nhắc tên chức năng nào thì hiện chức năng đó và số tệp nó chạy qua.
 - Dòng đỏ "Phải hỏi bạn trước khi đưa lên" là việc có chữ về giá, lương, quyền hoặc xóa dữ liệu.
 

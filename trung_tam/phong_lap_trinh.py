@@ -1,8 +1,8 @@
-"""Phòng Công nghệ 5D (màn #phong-lap-trinh): đội 12 agent và Trưởng dự án theo năm bước và hai cổng duyệt, ai đang giữ việc gì, kẹt ở đâu.
+"""Phòng Công nghệ 5D (màn #phong-lap-trinh): đội 12 agent và Leader dự án theo năm bước và hai cổng duyệt, ai đang giữ việc gì, kẹt ở đâu.
 
 Không có nguồn số riêng: việc đang chạy lấy từ phần Claude báo (phong_claude.py), cổng duyệt lấy từ Duyệt việc và bản đang chờ lên.
 Tên luồng bắt đầu bằng [mã agent], ví dụ "[kiem-thu] Soát bảng lương", thì tính đúng agent đó; vai có nhiều người thì thêm số, ví dụ "[lap-trinh-may 2]". Không có thì suy từ bước và chữ trong tên, trả suy=True để màn nói rõ.
-Việc đang chờ mà không ghi ai thì là việc chưa giao cho ai, không dồn cho Trưởng dự án. Phiên quá lâu không gửi tin là đã im, việc dở của nó là mất tin; phiên vừa báo là đang nghỉ thì việc dở của nó là đang chờ.
+Việc đang chờ mà không ghi ai thì là việc chưa giao cho ai, không dồn cho Leader dự án. Phiên quá lâu không gửi tin là đã im, việc dở của nó là mất tin; phiên vừa báo là đang nghỉ thì việc dở của nó là đang chờ.
 Agent chạy thật do máy tự ghi (pl_bang_chung.py), không trông vào người viết nhớ gắn thẻ."""
 import collections
 import datetime as dt

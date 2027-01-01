@@ -1,4 +1,4 @@
-"""Đội Marketing: Trưởng Marketing và 10 agent, sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Marketing hiện ra (phong_marketing.py).
+"""Đội Marketing: Leader Marketing và 10 agent, sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Marketing hiện ra (phong_marketing.py).
 Cách làm chi tiết của từng vai là skill cùng mã ở Trợ lý chuyên môn của dự án, nạp bằng Nhập gói. Kho mã công khai nên không để hướng dẫn, bối cảnh của công ty ở đây. Tên người ở ten_ai.py."""
 from .ten_ai import HO_TEN, goi
 
@@ -23,7 +23,7 @@ def _v(*a):
 
 
 VAI = (
-    _v('truong', 0, 'Trưởng Marketing', 'Trưởng Marketing', [], 'Chia việc cho đội, giữ đúng thông điệp và hạn, gom báo cáo', 'Mục tiêu của chủ doanh nghiệp', 'Bảng chia việc, báo cáo tuần', 'Không duyệt thay người'),
+    _v('truong', 0, 'Leader Marketing', 'Leader Marketing', [], 'Chia việc cho đội, giữ đúng thông điệp và hạn, gom báo cáo', 'Mục tiêu của chủ doanh nghiệp', 'Bảng chia việc, báo cáo tuần', 'Không duyệt thay người'),
     _v('nghien-cuu', 1, 'Nghiên cứu thị trường', 'Nghiên cứu', [1], 'Tìm hiểu từng ngành: khách, nỗi đau, đối thủ, câu khách hay hỏi', 'Tên ngành, câu hỏi cần trả lời', 'Hồ sơ ngành có nguồn', 'Không dùng dữ liệu của khách khác'),
     _v('chien-luoc', 2, 'Chiến lược và chiến dịch', 'Chiến lược', [2], 'Chọn ngành, thông điệp, kênh, chỉ số và dấu hiệu dừng', 'Hồ sơ ngành, mục tiêu tháng', 'Phiếu chiến dịch, lịch tháng', 'Không tự đặt giá, không đổi định vị'),
     _v('bien-tap', 3, 'Biên tập nội dung', 'Biên tập', [3], 'Viết bài Fanpage và chuyển thành bản cho từng kênh', 'Phiếu chiến dịch, ý của bài', 'Bài hoàn chỉnh cho từng kênh', 'Không đưa số không có nguồn'),
