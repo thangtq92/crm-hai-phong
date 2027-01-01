@@ -101,14 +101,14 @@ with May(0) as m:
     phien = r['phien'].rsplit('/', 1)[1]
 
     def bao(buoc, ten='[kiem-thu] Chạy bộ kiểm', ghi='', phut=0, tu=''):
-        b = {'phien': [{'ma': phien, 'ten': 'Phiên thử', 'tt': 'chay', 'luc': luc()}], 'luong': [{'ma': 'l1', 'phien': phien, 'ten': ten, 'buoc': buoc, 'tu': tu or luc(phut), 'luc': luc(phut), 'ghi': ghi}]}
+        b = {'phien': [{'ma': phien, 'ten': 'Phiên thử', 'tt': 'chay', 'luc': luc()}], 'luong': [{'ma': 'l1', 'phien': phien, 'ten': ten, 'buoc': buoc, 'tu': tu or luc(phut), 'luc': tu or luc(phut), 'ghi': ghi}]}
         return q.goi('POST', '/tt/api/phong-claude/nhip', b, {'X-Nhip-Key': khoa})[0]
     kt('nhịp báo bước: hiện đúng agent và bước theo nhịp', bao('kiem') == 200 and o(YC)['lam'] == {'buoc': 'kiem', 'viec': 'Chạy bộ kiểm', 'ai': 'kiem-thu'} and o(YC)['song'] and xem()['song'] == 1, o(YC))
-    tu = luc()  # lúc bắt đầu bước, máy thật giữ nguyên qua các nhịp
+    tu = luc()  # giờ luồng đổi lần cuối: việc không đổi thì các nhịp sau vẫn báo giờ này
     bao('viet', 'Viết nút tải', tu=tu)
     kt('nhịp không ghi thẻ agent: có bước nhưng để trống người, không đoán', o(YC)['lam'] == {'buoc': 'viet', 'viec': 'Viết nút tải'}, o(YC))
     d1 = q.get(P + '/dau-vao/nhip')[1]['dau']
-    time.sleep(1.1)  # qua giây khác: giờ báo đổi, việc không đổi
+    time.sleep(1.1)  # qua giây khác: giờ phiên báo đổi, việc không đổi
     bao('viet', 'Viết nút tải', tu=tu)
     kt('nhịp báo lại y như cũ: dấu không đổi', q.get(P + '/dau-vao/nhip')[1]['dau'] == d1)
     bao('cho', ghi='Chờ bạn chọn màu')
