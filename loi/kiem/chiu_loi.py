@@ -21,7 +21,7 @@ GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 SO_LIEN_LAC = ('0912345678', '0912.345.678', '(0912) 345 678', '0912 - 345 - 678', '+84 912 345 678', '(+84) 912345678', '0084912345678', 'ĐT.0912345678', 'sđt,0912345678', '024 3825 1234',
                '0912 345 678 12 Lê Lợi', '0912.345.678 15h', '09 12 34 56 78', '0912/345/678', '0912,345,678', 'O912345678', '+84 912 345 678 12 nhà', '84 912 345 678 5 ngõ', '(0912) 345 678 9h', 'khach.hang+1@vi-du.com.vn')
 GIU_NGUYEN = ('Giá 350.000đ, giảm còn 1.250.000 đồng', 'mã AO-0912, SP08651', 'cao 160cm, nặng 50kg, size 84-60-90', 'dự án 84.500.000.000 đ', 'tải 0.35 - 0.5 - 12.5 tấn', 'hợp đồng 0512/2026/HD-01 ngày 09/12/2026 08:30', 'mã vạch 8930001112223', 'hotline 1900 1234',
-              'ngày 05.12.2026 15:30', 'lúc 09/12/2026 10 giờ', '84.912.300.678 đ', '84,500,000,000 đ', 'size 35 36 37 38 39', 'giá 350.000, 450.000, 550.000')
+              'ngày 05.12.2026 15:30', 'lúc 09/12/2026 10 giờ', '84.912.300.678 đ', '84,500,000,000 đ', 'Doanh thu 84.500.000.000', 'size 35 36 37 38 39', 'giá 350.000, 450.000, 550.000')
 RIENG = ('345', '3825', 'khach.hang', 'vi-du')
 # Nơi được gọi AI. Thêm chỗ mới thì nội dung phải qua ai_chat.hoi hoặc dv_tc_cong.hoi (đã che ở đó), rồi mới ghi tên vào đây
 CUA_AI = {'loi/crm/nguon/ai_chat.py', 'loi/crm/nguon/goi_lich.py', 'loi/crm/dv_tc_cong.py', 'trung_tam/yc_giao_doi.py'}

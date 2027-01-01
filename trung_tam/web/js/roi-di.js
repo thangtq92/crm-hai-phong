@@ -12,7 +12,7 @@
       : g.loi ? html`<div class="nhac do" role="alert">${icon('canh')}<span>${g.loi}</span></div>`
         : html`${g.thieu.length ? html`<div class="nhac do" role="alert">${icon('canh')}<span>Gói này còn thiếu dữ liệu của ${g.thieu.join(', ')}. Hãy báo đơn vị cung cấp phần mềm rồi tạo lại.</span></div>` : ''}
           ${dong(`Gói tạo lúc ${fmt.gio(g.luc)}`, `${byte(g.byte)}. Tải được tới ${fmt.gio(g.het)}, còn ${g.con_tai} lần`, g.con_tai ? html`<a class="nut chinh" href="${duong()}" download data-tai>${icon('tai')}Tải về máy</a>` : '')}
-          ${g.bang.map(b => dong(b.noi, b.trang.map(([t, n]) => `${t}: ${n ? fmt.so(n) : 'chưa có số'}`).join(' · '), ''))}`;
+          ${g.bang.map(b => dong(b.noi, b.trang.map(([t, n]) => `${t}: ${n == null ? 'chưa có số' : fmt.so(n)}`).join(' · '), ''))}`;
     const veLai = () => {
       ve($('[data-goi]', el), html`<h2>Tải trọn dữ liệu công ty</h2><p class="mo ch-mo">Một tệp .zip, mỗi dự án một bảng Excel gồm khách hàng, đơn hàng, món trong đơn, việc, sản phẩm. Dữ liệu trong CRM giữ nguyên.</p>
         ${dong('Nhận dữ liệu', !S.con_luot ? `Đã tạo đủ ${S.moi_ngay} gói trong 24 giờ qua` : S.dang && !S.goi ? 'Đang có một gói được tạo ở máy khác' : 'Cần gõ lại mật khẩu của bạn', nutTao(S.goi && !S.goi.dang ? 'Tạo gói mới' : 'Tải trọn dữ liệu'))}${S.goi ? phanGoi(S.goi) : ''}`);

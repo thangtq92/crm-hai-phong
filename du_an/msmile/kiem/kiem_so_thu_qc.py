@@ -123,6 +123,10 @@ def ghi_so(c):
     ok('bỏ dấu Đã làm thì chữ đã ghi vẫn còn, có báo', x and x['gia_thuyet'] == 'Giảm để giữ lãi' and x['con'] is False, x)
     c.execute("UPDATE camp_lenh SET da_lam=1 WHERE ngay=?", (ng(-6),)); c.commit()
     ok('người khác không ghi được, quản lý ghi được', [ghi('mkt2', 'lenh:1', bai_hoc='Sửa bậy'), ghi('quanly', 'lenh:2', bai_hoc='Tắt đúng lúc')] == [403, 200] and dong('lenh:1')['bai_hoc'] == 'Đúng, lần sau tăng tiếp' and not dong('lenh:1', 'mkt2')['sua'])
+    cu = dong('lenh:2')
+    ok('hai người cùng ghi: ô người kia vừa ghi không mất, ô khác vẫn ghi được', [
+        ghi('quanly', 'lenh:2', bai_hoc='Đè lên', cu={'bai_hoc': 'chữ cũ lúc mở hộp'}), ghi('quanly', 'lenh:2', gia_thuyet='Giả thuyết mới', cu={'gia_thuyet': cu['gia_thuyet']})] == [409, 200]
+        and (dong('lenh:2')['bai_hoc'], dong('lenh:2')['gia_thuyet']) == (cu['bai_hoc'], 'Giả thuyết mới'), dong('lenh:2'))
     ok('dữ liệu hỏng thì báo lỗi dễ hiểu', [ghi('mkt', 'lenh:999', bai_hoc='x'), ghi('mkt', "lenh:1' OR 1=1", bai_hoc='x'), ghi('mkt', 'lenh:1'), ghi('mkt', 'lenh:1', bai_hoc='x' * 501), ghi('mkt', 'lenh:1', bai_hoc=['x']), ghi('mkt', None, bai_hoc='x')] == [404, 404, 400, 400, 400, 404])
     n = sach()['dem']
     ok('đếm nhóm lọc khớp danh sách', all(sach(them='&loc=' + k)['tong'] == n[k] == len(sach(them='&loc=' + k)['ds']) for k in ('', 'gt', 'bh')) and n['bh'] == 1, n)

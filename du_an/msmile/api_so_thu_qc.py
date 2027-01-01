@@ -25,7 +25,7 @@ def api_so(x):
 
 @route('POST', '/api/mau/so/ghi', quyen='ms_camp')
 def api_ghi(x):
-    """{ma, gia_thuyet?, bai_hoc?}. Chỉ người làm hoặc quản lý dữ liệu ghi được. Gửi chữ trống là xóa chữ đã ghi."""
+    """{ma, gia_thuyet?, bai_hoc?, cu?}. cu: chữ người ghi nhìn thấy lúc mở hộp, khác chữ đang lưu là có người vừa ghi trước, trả 409 để không mất chữ của họ. Chỉ người làm hoặc quản lý dữ liệu ghi được. Gửi chữ trống là xóa chữ đã ghi."""
     b = x.body
     if any(k in b and not isinstance(b[k], str) for k in ('gia_thuyet', 'bai_hoc')):
         raise Loi('Nội dung ghi chưa đúng')
@@ -39,6 +39,9 @@ def api_ghi(x):
         raise Loi('Không thấy lần thử này, hãy tải lại', 404)
     if not _sua_duoc(x, r):
         raise Loi('Chỉ người làm lần này hoặc quản lý mới ghi được', 403)
+    cu = b.get('cu')
+    if isinstance(cu, dict) and any(k in cu and cu[k] != r[k] and v != r[k] for k, v in d.items()):
+        raise Loi('Có người vừa ghi ô này. Hãy chép chữ của bạn, tải lại rồi ghi tiếp', 409)
     so_thu_qc.ghi(x.db, r, d, x.user['id'])
     nhat_ky(x.db, x.user['id'], 'Ghi sổ thử nghiệm quảng cáo', f"{so_thu_qc.VIEC[r['viec']]}: {r['camp']}")
     return dict(ok=True)

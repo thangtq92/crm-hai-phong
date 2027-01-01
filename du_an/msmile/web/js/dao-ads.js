@@ -262,6 +262,7 @@
     on(el, 'click', '[data-xem-camp]', b => App.diToi(MAN, { the: 'tra-cuu', ky: 'nay', tim: b.dataset.xemCamp }));
     on(el, 'click', '[data-ghi]', b => { const t = ds[b.dataset.ghi], oChu = (k, ten, goi) => o(ten, html`<textarea name="${k}" rows="3" maxlength="500">${t[k]}</textarea>`, { ca: true, goi });
       App.modal({ tieuDe: 'Ghi sổ thử nghiệm', huongDan: 'dao-ads', than: html`<p>${viec[t.viec]}: <b>${t.camp}</b></p><div class="luoi">${oChu('gia_thuyet', 'Giả thuyết', 'Bạn nghĩ sẽ xảy ra gì, vì sao')}${oChu('bai_hoc', 'Bài học', 'Kết quả đúng hay sai so với giả thuyết, lần sau làm gì')}</div>`,
-        luu: async f => { await api.post('/api/mau/so/ghi', { ma: t.ma, gia_thuyet: f.gia_thuyet, bai_hoc: f.bai_hoc }); App.toast('Đã ghi'); tai().catch(e => App.toast(e.message, 'loi')); } }); });
+        luu: async f => { const d = Object.fromEntries(['gia_thuyet', 'bai_hoc'].filter(k => f[k] !== t[k]).map(k => [k, f[k]])); /* chỉ gửi ô đã sửa, kèm chữ lúc mở hộp để máy chủ biết có ai vừa ghi trước không */
+          if (Object.keys(d).length) await api.post('/api/mau/so/ghi', { ma: t.ma, ...d, cu: Object.fromEntries(Object.keys(d).map(k => [k, t[k]])) }); App.toast('Đã ghi'); tai().catch(e => App.toast(e.message, 'loi')); } }); });
   }
 })();

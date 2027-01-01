@@ -6,10 +6,11 @@ import re
 SO, THU = '[số điện thoại]', '[email]'
 _N = r'[ \t\u00a0.()\-\u2010-\u2015]{0,3}'  # dấu ngăn giữa các cụm số: 0912 - 345 - 678, (0912) 345 678
 _DUOI = rf'(?:{_N}\d)'
+# 84.500.000.000 tròn nghìn là tiền, không phải số có mã nước 84.
 # Sau số 0 phải là đầu số thật và hai chữ số đầu viết liền, để "0.5 1.250.000" không thành số điện thoại
 _SDT = re.compile(rf'(?<!\d)(?:0[35789]\d{{8}}|02\d{{9}})(?!\d)'
                   rf'|(?<!\d)(?<!\d[.,])(?:\(?(?:\+|00)84\)?{_N}(?:\(?0\)?)?{_N}|\(?0)(?:[35789]\d{_DUOI}{{7}}|2\d{_DUOI}{{8}})(?!{_N}\d)'
-                  rf'|(?<![\w.,])84{_N}[35789]\d{_DUOI}{{7}}(?!{_N}\d)(?!\s*(?:đồng|vnđ|vnd|đ|₫)(?![\w/]))', re.I)
+                  rf'|(?<![\w.,])(?!84(?P<t>[.,])\d{{3}}(?P=t)\d{{3}}(?P=t)000(?!\d))84{_N}[35789]\d{_DUOI}{{7}}(?!{_N}\d)(?!\s*(?:đồng|vnđ|vnd|đ|₫)(?![\w/]))', re.I)
 # Số viết theo cụm quen thuộc thì che cả khi ngay sau đó còn số khác: "0912 345 678 12 Lê Lợi". Chỉ nhận đúng cách ngắt cụm của số di động để ngày giờ "05.12.2026 15" không bị che nhầm
 _G = r'[ \t\u00a0.,/\-\u2010-\u2015]{1,3}'
 _CUM = re.compile(rf'(?<!\w)(?<!\d[.,])(?:(?:\+|00)84(?:{_G})?0?|\(?[0oO])[35789](?:\d\d\)?(?:{_G}\d{{3}}){{2}}|\d{_G}\d{{3}}{_G}\d{{4}}|\d{_G}\d{{4}}{_G}\d{{3}}|\d\d(?:{_G}\d\d){{3}}|\d\d{_G}\d{{6}}|\d{{3}}{_G}\d{{5}}|\d{{8}})(?!\d)'
