@@ -1,0 +1,95 @@
+[
+ {
+  "luc": "2027-01-02T01:06",
+  "phien": "Cloud 02/01, lc, landing bán CRM",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "claude/dazzling-davinci-ceht5s",
+  "id": "lc-0201-landing-ban-crm",
+  "hoi": "Hãy tạo 5 landing page chạy ads CRM bán phần mềm, tri thức xuyên suốt dự án dùng agent landing, sau đó làm màn hình quản lý Landing/chức năng và các thông số khác phù hợp kèm link, phiên bản, phong cách, nỗi đau chính, tập trung key nào, đối tượng khách hàng, nỗi đau lớn nhất, kế hoạch chạy, cần chuẩn bị gì (Text, ảnh, video, landing, tk ads), mình có giải quyết được vấn đề khách không? UX, UI phải đẹp xuất sắc",
+  "ket_qua": "Đang làm năm trang và màn quản lý.",
+  "loai_vd": "",
+  "van_de": "Chưa chốt giá, chưa có địa chỉ công khai, SP-17 chưa cho thu tiền khách ngoài.",
+  "giai_phap": "Trang chỉ mời đăng ký xem thử, không nói giá. Màn hiện rõ ba điều chặn.",
+  "agent": [],
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Hồ sơ năm trang",
+    "luc": "2027-01-02T01:06"
+   },
+   {
+    "ten": "Viết xong năm trang và màn",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm, rà bảo mật",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Có năm trang bán CRM sẵn sàng duyệt và một màn để Chủ hệ thống theo dõi, chuẩn bị, chạy từng trang",
+   "pham_vi": "trung_tam/landing/, màn Landing quảng cáo ở Trung tâm, chỉ Chủ hệ thống",
+   "phai": [
+    "Năm trang, mỗi trang một nỗi đau và một phong cách riêng",
+    "Màn có link, phiên bản, phong cách, khách, nỗi đau, key, kế hoạch, danh sách chuẩn bị, mức giải quyết",
+    "Số khách lấy từ dữ liệu thật"
+   ],
+   "khong": [
+    "Không bịa số, không bịa khách nói tốt",
+    "Không hứa điều CRM chưa làm được, không nói giá",
+    "Không đăng ra ngoài khi chủ dự án chưa đồng ý",
+    "Không mở màn cho khách thuê, nhân viên"
+   ],
+   "xong": [
+    "Mở được cả năm trang trên máy tính và điện thoại",
+    "Bài kiểm landing_kiem đạt hết",
+    "Người kiểm khác người viết"
+   ],
+   "vi_du": "Mở trang Khách nguội dần thấy khách là ai, đau ở đâu, còn thiếu mấy việc trước khi chạy"
+  }
+ },
+ {
+  "luc": "2027-01-02T01:06",
+  "phien": "Cloud 02/01, lc, landing bán CRM",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "claude/dazzling-davinci-ceht5s",
+  "id": "lc-0201-video-ban-crm",
+  "hoi": "Hãy làm thêm 5 video để chạy quảng cáo chuyển đổi tự động hóa hết bằng Agent của bạn cho tôi, đẩy video lên thư mục dự án trên drive rồi gắn link vào cho tôi",
+  "ket_qua": "Đang làm.",
+  "loai_vd": "gioi_han",
+  "van_de": "Gói giọng đọc đang dùng là gói miễn phí, chưa chắc được dùng để quảng cáo.",
+  "giai_phap": "Video kể bằng chữ lớn và hình, nhạc và tiếng động tự tổng hợp, không dính bản quyền.",
+  "agent": [],
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Kịch bản",
+    "luc": "2027-01-02T01:06"
+   },
+   {
+    "ten": "Dựng xong",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Drive, gắn link",
+    "luc": ""
+   }
+  ]
+ }
+]

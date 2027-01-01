@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khách nào cũng có người giữ và có giờ gọi | CRM Hải Phong</title>
+<meta name="description" content="Dành cho shop bán online, bán qua điện thoại có từ 2 người bán. CRM Hải Phong xếp sẵn khách cần gọi, nhắc đúng giờ hẹn, giữ lịch sử chăm khi nhân viên nghỉ.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="anh/bieu-tuong.svg" type="image/svg+xml">
+<link rel="stylesheet" href="chung.css">
+<link rel="stylesheet" href="khach-nguoi.css">
+</head>
+<body data-ma="khach-nguoi">
+<a class="bo-qua" href="#chinh">Tới phần chính</a>
+<header class="dau">
+  <img src="anh/logo.svg" alt="Hải Phong Global" width="150" height="40">
+  <a class="nut" href="#dang-ky">Xem thử</a>
+</header>
+
+<main id="chinh">
+<section class="ngay" data-muc="0" aria-labelledby="td">
+  <div class="loi">
+    <h1 id="td" data-b="Tiền quảng cáo đã trả. Khách nào đang bị bỏ quên?">Khách để lại số lúc 9 giờ. Chiều mới gọi thì họ mua chỗ khác rồi.</h1>
+    <p>Kéo giờ trong ngày để xem bảy khách nguội đi ra sao khi chưa ai gọi.</p>
+    <a class="nut" href="#dang-ky">Đăng ký xem thử</a>
+  </div>
+
+  <ol class="khach" aria-label="Bảy khách ví dụ trong một ngày">
+    <li data-den="542" data-goi="550" data-ai="Ngọc"><time>9:02</time><b>Chị Hạnh</b><span></span></li>
+    <li data-den="560" data-goi="572" data-ai="Tú"><time>9:20</time><b>Anh Khải</b><span></span></li>
+    <li data-den="585" data-goi="600" data-ai="Ngọc"><time>9:45</time><b>Cô Thơm</b><span></span></li>
+    <li data-den="615" data-goi="624" data-ai="Tú"><time>10:15</time><b>Chị Vy</b><span></span></li>
+    <li data-den="650" data-goi="665" data-ai="Ngọc"><time>10:50</time><b>Anh Lộc</b><span></span></li>
+    <li data-den="690" data-goi="702" data-ai="Tú"><time>11:30</time><b>Chị Diệp</b><span></span></li>
+    <li data-den="800" data-goi="811" data-ai="Ngọc"><time>13:20</time><b>Bác Nhân</b><span></span></li>
+  </ol>
+
+  <div class="keo">
+    <div class="tom">
+      <output class="dong-ho" for="gio" id="dong-ho">12:00</output>
+      <p class="ke" id="ke">Sáu khách để lại số, chưa ai gọi.</p>
+      <button class="gat" type="button" role="switch" aria-checked="false" id="gat"><i></i><span>Có người giữ, có giờ gọi</span></button>
+    </div>
+    <div class="ong">
+      <div class="vach" aria-hidden="true"><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i></div>
+      <input type="range" id="gio" min="540" max="1080" step="5" value="720" aria-label="Giờ trong ngày">
+    </div>
+    <p class="vi-du">Ví dụ minh họa. Tên khách, tên nhân viên và giờ gọi là đặt ra. CRM xếp việc và nhắc giờ, người gọi vẫn là nhân viên.</p>
+  </div>
+</section>
+
+<section class="hoi" aria-labelledby="t2">
+  <div class="w">
+    <div class="chat">
+      <p class="chat-dau"><b>Nhóm bán hàng</b><span>Đoạn chat ví dụ</span></p>
+      <ul>
+        <li class="chu-shop"><span>Chủ shop, 17:42</span><p>Chị Hạnh để lại số từ sáng, ai gọi chưa?</p></li>
+        <li><span>Ngọc, 17:45</span><p>Em tưởng Tú gọi rồi.</p></li>
+        <li><span>Tú, 17:46</span><p>Em có thấy số đó, mà tưởng Ngọc giữ.</p></li>
+        <li><span>Ngọc, 17:58</span><p>Em vừa gọi. Chị ấy mua bên khác rồi ạ.</p></li>
+      </ul>
+    </div>
+    <div class="quen">
+      <h2 id="t2">Khách này ai đang giữ?</h2>
+      <p>Shop hay phải hỏi câu đó thì thường gặp thêm ba chuyện này.</p>
+      <ul>
+        <li>Hẹn gọi lại nằm trong đầu từng người.</li>
+        <li>Nhân viên nghỉ là mất luôn khách đang theo.</li>
+        <li>Quảng cáo vẫn ra số mà doanh thu không lên.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="tien" aria-labelledby="t3">
+  <div class="w">
+    <h2 id="t3">Mỗi số bị quên là một lần trả tiền quảng cáo không công</h2>
+    <form class="cau" id="cau">
+      <p>Mỗi ngày shop có <label><span class="an">Số khách mỗi ngày</span><input id="so" type="text" inputmode="numeric" value="20" maxlength="4"></label> khách để lại số.
+      Mỗi số tốn <label><span class="an">Tiền quảng cáo cho một số, đồng</span><input id="gia" type="text" inputmode="numeric" value="50.000" maxlength="9"></label> đồng quảng cáo.
+      Cuối ngày còn <label><span class="an">Số khách chưa ai gọi</span><input id="quen" type="text" inputmode="numeric" value="6" maxlength="4"></label> người chưa ai gọi.</p>
+    </form>
+    <div class="ra">
+      <div class="cham" id="cham" aria-hidden="true"></div>
+      <div role="status">
+        <p>Tiền đã trả cho những người chưa được gọi, trong 26 ngày bán hàng</p>
+        <strong id="tong">7.800.000 đ</strong>
+        <p id="ngay">300.000 đ mỗi ngày</p>
+      </div>
+    </div>
+    <p class="chan-nho">Các số điền sẵn là ví dụ. Anh chị sửa theo số của shop mình.</p>
+  </div>
+</section>
+
+<section class="go" aria-labelledby="t4">
+  <div class="w">
+    <h2 id="t4">Mỗi khách có một người giữ và một giờ gọi</h2>
+
+    <article class="c1">
+      <div class="cap"><h3>Không biết gọi ai trước</h3><p>Màn Việc hôm nay xếp sẵn khách cần gọi. Việc gấp nằm trên, gọi xong người này thì hiện người kế tiếp. <em>Có ở mọi gói</em></p></div>
+      <div class="doi-anh">
+        <img class="lon" src="anh/viec.webp" width="1400" height="925" loading="lazy" alt="Màn Việc hôm nay: 28 việc cần làm, 5 việc quá hạn, khách kế tiếp trễ 3 ngày kèm nút Gọi và Ghi kết quả">
+        <img class="may" src="anh/viec-dt.webp" width="624" height="1280" loading="lazy" alt="Cùng màn Việc hôm nay trên điện thoại">
+      </div>
+    </article>
+
+    <article class="c2">
+      <div>
+        <div class="cap"><h3>Hẹn rồi quên</h3><p>Gọi xong chọn một kết quả và một giờ hẹn. Tới giờ đó CRM nhắc, việc quá hạn nổi lên trước. <em>Có ở mọi gói</em></p></div>
+        <figure class="cat lich"><img src="anh/lich.webp" width="1400" height="1145" loading="lazy" alt="Danh sách việc quá hạn 3 ngày trong Lịch chăm sóc, mỗi khách ghi rõ nhân viên đang giữ"></figure>
+      </div>
+      <figure class="cat kq"><img src="anh/ket-qua.webp" width="1080" height="948" loading="lazy" alt="Hộp Ghi kết quả: Khách hẹn gọi lại, chọn hẹn chiều nay, tối nay, ngày mai"></figure>
+    </article>
+
+    <article class="c3">
+      <figure class="cat hs"><img src="anh/ho-so.webp" width="1230" height="1020" loading="lazy" alt="Hồ sơ khách: đơn gần nhất, lần liên hệ gần nhất, việc nên làm tiếp và lịch sử chăm"></figure>
+      <div class="cap"><h3>Nhân viên nghỉ là mất khách</h3><p>Lịch sử chăm nằm ở hồ sơ khách, không nằm trong máy của ai. Ai gọi, khách nói gì, hẹn hôm nào đều còn. Hết ca có phần bàn giao cho người sau. <em>Có ở mọi gói</em></p></div>
+    </article>
+
+    <article class="c4">
+      <div class="cap"><h3>Khách rơi mất, không ai hay</h3><p>CRM đếm khách chờ chia, khách đã giao mà trống lịch, khách quá hạn chưa gọi. Bấm vào số là ra danh sách. <em>Có ở mọi gói</em></p></div>
+      <div class="truot" tabindex="0" role="group" aria-label="Ảnh ô Khách đang rơi khỏi quy trình, vuốt ngang để xem hết"><img src="anh/roi.webp" width="1400" height="350" loading="lazy" alt="Ô Khách đang rơi khỏi quy trình: 72 khách chờ chia, 2 khách đã giao nhưng trống lịch, 19 khách quá hạn chưa gọi"></div>
+    </article>
+    <p class="chan-nho">Số trong ảnh là dữ liệu mẫu.</p>
+  </div>
+</section>
+
+<section class="that" aria-labelledby="t5">
+  <div class="w">
+    <h2 id="t5">Ba điều CRM chưa làm thay được</h2>
+    <dl>
+      <div><dt>CRM không tự gọi, không tự nhắn cho khách.</dt><dd>Nhân viên vẫn phải gọi. CRM lo phần nhớ và phần nhắc.</dd></div>
+      <div><dt>Khách từ trang đăng ký và tin nhắn Facebook chưa tự về ngay.</dt><dd>Phần này phải nhờ Hải Phong mở kết nối, không có sẵn khi mới dùng.</dd></div>
+      <div><dt>Không ghi kết quả thì lịch hẹn không chạy.</dt><dd>Nhân viên cần chọn một kết quả sau mỗi cuộc gọi. Bỏ bước này thì CRM cũng không biết đường nhắc.</dd></div>
+    </dl>
+    <p class="khong"><b>Ai chưa cần?</b> Anh chị bán một mình, mỗi ngày vài khách, còn nhớ hết được thì sổ tay vẫn ổn.</p>
+  </div>
+</section>
+
+<section class="dau-tien" aria-labelledby="t6">
+  <div class="w">
+    <h2 id="t6">Bắt đầu từ danh sách khách đang có</h2>
+    <ol>
+      <li><h3>Nạp khách cũ</h3><p>Từ tệp Excel hoặc Google Sheet. Xem trước từng dòng rồi mới nhập.</p></li>
+      <li><h3>Giao người giữ</h3><p>Mỗi khách một nhân viên. Chia đều cả loạt khách cũ thì cần phần Chăm lại khách cũ.</p></li>
+      <li><h3>Mở Việc hôm nay</h3><p>Mỗi người thấy khách mình cần gọi, việc gấp ở trên.</p></li>
+      <li><h3>Gọi, ghi, hẹn</h3><p>Chọn kết quả sau cuộc gọi, đặt giờ gọi lại.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="dap" aria-labelledby="t7">
+  <div class="w">
+    <h2 id="t7">Anh chị hay hỏi</h2>
+    <div>
+      <details open><summary>Giá tính thế nào?</summary><p>Tính theo số người dùng, số dự án và phần cần bật. Hải Phong báo cụ thể trong buổi xem thử, sau khi biết shop cần gì.</p></details>
+      <details><summary>Khách để lại số trên Facebook có tự vào CRM không?</summary><p>Chưa tự vào ngay. Hải Phong phải mở kết nối cho shop. Khi chưa mở, nhân viên thêm khách bằng tay hoặc nhập từ bảng tính.</p></details>
+      <details><summary>Đang ghi khách bằng bảng tính thì chuyển sang thế nào?</summary><p>Chọn tệp Excel hoặc dán link Google Sheet, CRM cho xem trước rồi mới nhập. Số điện thoại trùng được nhận ra.</p></details>
+      <details><summary>Nhân viên dùng trên điện thoại được không?</summary><p>Được. CRM mở bằng trình duyệt, các màn đều dùng được trên điện thoại. Hiện chưa có ứng dụng trên kho ứng dụng.</p></details>
+      <details><summary>Buổi xem thử diễn ra ra sao?</summary><p>Hải Phong gọi lại hẹn giờ, rồi mở CRM cho anh chị xem qua màn hình trên dữ liệu mẫu. Chưa cần đưa danh sách khách của shop.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="gui" id="dang-ky" aria-labelledby="t8">
+  <div class="w">
+    <div><h2 id="t8">Khách hôm nay, đừng để tới chiều mới gọi</h2><p>Để lại số. Hải Phong gọi lại hẹn giờ, mở CRM trên dữ liệu mẫu để anh chị xem có hợp với shop không.</p></div>
+    <form class="mau" data-crm-nhan data-nut="Đăng ký xem thử" data-hoi="Anh chị đang vướng gì nhất?" data-chon="Khách bị gọi muộn hoặc bị quên|Không rõ ai đang giữ khách|Hẹn gọi lại hay bị sót|Nhân viên nghỉ là mất khách|Việc khác"></form>
+  </div>
+</section>
+</main>
+
+<footer class="chan"><div class="w"><span class="nen-logo"><img src="anh/logo.svg" alt="Hải Phong Global" width="150" height="40"></span><p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p></div></footer>
+<div class="dinh" hidden><a class="nut" href="#dang-ky">Đăng ký xem thử</a></div>
+<script src="chung.js"></script>
+<script src="khach-nguoi.js"></script>
+</body>
+</html>

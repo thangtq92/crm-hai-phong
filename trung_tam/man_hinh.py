@@ -99,6 +99,7 @@ MAN = {
     'suc-khoe': ('Sức khỏe hệ thống', 'Máy chủ, tốc độ, kết nối và sao lưu đang chạy ra sao.', 'may', 'duong', '#1f9d6b'),
     'so-loi': ('Sổ lỗi', 'Lỗi phần mềm được tự ghi lại, đang sửa tới đâu.', 'canh', 'bang', '#c8453b'),
     'khach-web': ('Khách từ landing', 'Khách để lại thông tin ở trang giới thiệu: ai mới, ai đang lo, đã liên hệ chưa.', 'khach', 'bang', '#1f9d6b'),
+    'landing': ('Landing quảng cáo', 'Năm trang bán phần mềm CRM: khách là ai, nỗi đau, kế hoạch chạy, còn thiếu gì.', 'dich', 'the', '#c9508a'),
     'khoa-ket-noi': ('Kết nối và khóa', 'Mọi khóa nối CRM với POS, Facebook, AI, Google, email ở một chỗ.', 'khoa', 'the', '#2f62b5'),
     'so-yeu-cau': ('Sổ yêu cầu', 'Từng việc đã giao cho trợ lý phần mềm: kết quả, vấn đề gặp phải và cách làm tốt hơn.', 'chep', 'bang', '#2f62b5'),
     'phong-claude': ('Phòng Claude', 'Claude đang làm việc gì, tới bước nào, việc nào đang chờ bạn duyệt.', 'may', 'duong', '#2f62b5'),

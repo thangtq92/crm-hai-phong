@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lịch hỏi thăm khách cũ theo ngành | CRM Hải Phong</title>
+<meta name="description" content="Chọn ngành, xem ngày nào nên hỏi thăm khách đã mua và nên nói gì. CRM Hải Phong đặt sẵn mốc, tới ngày là có việc.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="anh/bieu-tuong.svg">
+<link rel="stylesheet" href="chung.css">
+<link rel="stylesheet" href="khach-cu.css">
+</head>
+<body data-ma="khach-cu">
+<a class="bo-qua" href="#noi-dung">Tới nội dung chính</a>
+
+<header class="dau w">
+  <img src="anh/logo.svg" alt="CRM Hải Phong" width="150" height="40">
+  <a class="nut nho" href="#dang-ky">Đăng ký xem thử</a>
+</header>
+
+<main id="noi-dung">
+<section class="tuong">
+  <div class="w tuong-luoi">
+    <div class="loi">
+      <h1 data-b="Khách mua một lần rồi thôi, vì không ai gọi lại">Hôm nay nên hỏi thăm khách cũ nào?</h1>
+      <p class="dan">Có mấy nghìn số khách cũ mà không biết bắt đầu từ đâu. Chọn ngành của anh chị rồi xé lịch xem từng ngày nên hỏi gì.</p>
+    </div>
+    <fieldset class="nganh">
+      <legend>Anh chị bán gì?</legend>
+      <div id="nganh"></div>
+    </fieldset>
+    <div class="treo">
+      <div class="bia">
+        <span class="lo" aria-hidden="true"></span>
+        <p class="bia-chu">Lịch hỏi thăm khách cũ</p>
+        <div class="bloc" id="bloc">
+          <div class="gay" aria-hidden="true"><i></i><i></i></div>
+          <div class="to duoi" aria-hidden="true"></div>
+          <div class="to tren" aria-live="polite"></div>
+          <div class="cuong" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="dieu">
+        <div class="moc-nut" id="moc-nut" role="group" aria-label="Chọn ngày"></div>
+        <button class="xe" id="xe" type="button">Xé tờ này</button>
+      </div>
+    </div>
+    <div class="hanh">
+      <a class="nut" href="#dang-ky">Xem lịch này chạy trong CRM</a>
+      <p>Mốc ngày lấy từ khung có sẵn trong CRM, sửa được. Lời nhắn là ví dụ.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bang-cu">
+  <div class="w">
+    <h2>Bảng khách cũ hay có hai cột bỏ trống</h2>
+    <div class="cuon" tabindex="0" role="region" aria-label="Bảng khách cũ ví dụ">
+      <table>
+        <caption>Ví dụ một bảng tính, tên khách là tên bịa</caption>
+        <thead><tr><th scope="col">Khách</th><th scope="col">Đã mua</th><th scope="col">Ngày mua</th><th scope="col">Gọi lại hôm nào</th><th scope="col">Ai lo</th></tr></thead>
+        <tbody>
+          <tr><td>Khách mẫu 01</td><td>Kem dưỡng 50 ml</td><td>03/11</td><td class="trong" rowspan="4"><b>Không biết ai đã quay lại lần hai.</b> Muốn biết thì ngồi dò từng dòng.</td><td class="trong" rowspan="4"><b>Khách cũ không thuộc về ai.</b> Người bán đã nghỉ, khách ở lại trong bảng.</td></tr>
+          <tr><td>Khách mẫu 02</td><td>Sữa rửa mặt</td><td>05/11</td></tr>
+          <tr><td>Khách mẫu 03</td><td>Kem dưỡng 50 ml</td><td>05/11</td></tr>
+          <tr><td>Khách mẫu 04</td><td>Nước hoa hồng</td><td>09/11</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="loat"><span>“Shop em đang có chương trình, mình quan tâm không ạ?”</span> Gửi một lượt cho cả danh sách. Người mới mua hôm qua và người mua từ năm ngoái nhận cùng một câu.</p>
+  </div>
+</section>
+
+<section class="tinh" aria-labelledby="tinh-t">
+  <div class="w">
+    <h2 id="tinh-t">Gọi hết một vòng thì mất bao lâu?</h2>
+    <p class="cau">
+      <span>Shop có <input id="t-khach" inputmode="numeric" maxlength="9" value="3.000" aria-label="Số khách cũ" aria-describedby="t-bao"> khách cũ,</span>
+      <span><input id="t-nguoi" inputmode="numeric" maxlength="4" value="3" aria-label="Số người gọi" aria-describedby="t-bao"> người gọi,</span>
+      <span>mỗi người <input id="t-cuoc" inputmode="numeric" maxlength="4" value="20" aria-label="Số cuộc mỗi người mỗi ngày" aria-describedby="t-bao"> cuộc mỗi ngày.</span>
+    </p>
+    <div class="ra">
+      <div>
+        <p class="so"><output id="t-so" for="t-khach t-nguoi t-cuoc">50</output> <span>ngày gọi</span></p>
+        <p id="t-bao" role="status"></p>
+        <p class="chu-thich">Số có sẵn là ví dụ, anh chị sửa theo shop mình. Mỗi khách tính một cuộc, chưa tính người không nghe máy.</p>
+      </div>
+      <div class="o-ngay" id="t-o" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section class="go">
+  <div class="w">
+    <h2>Tới ngày là có tên khách, có câu để nói</h2>
+    <div class="go-moc">
+      <figure><img src="anh/moc.webp" width="731" height="1300" loading="lazy" alt="Màn đặt mốc chăm khách đã mua: ngày 0, 3, 15, 30, 60, mỗi mốc có việc cần làm và lời nhắn mẫu"><figcaption>Lịch tự nhắc trong CRM. Bấm vào một mốc để sửa ngày và lời nhắn.</figcaption></figure>
+      <div class="go-chu">
+        <h3>Không biết lúc nào nên gọi</h3>
+        <p>CRM có mốc chăm sau mua theo ngành. Kem dùng hết chậm hơn sữa thì anh chị dời mốc. Tới ngày, tên khách nằm trong Việc hôm nay.</p>
+        <p class="goi">Gói nào cũng có</p>
+        <h3>Không biết nói gì</h3>
+        <p>Mỗi mốc có lời nhắn mẫu để chép. Khi gọi thì có câu nói gợi ý từng bước, và câu trả lời lúc khách từ chối.</p>
+        <p class="goi">Gói nào cũng có</p>
+      </div>
+    </div>
+    <div class="go-chia">
+      <div class="go-dau">
+        <h3>Nhiều khách quá, không ai nhận</h3>
+        <div><p>Chọn người, chọn mỗi ngày mấy khách. CRM chia đều theo sức từng người, cho xem trước rồi mới chia. Khách từng mua của ai thì về lại người đó nếu còn chỗ.</p>
+        <p class="goi">Cần bật phần Chăm lại khách cũ</p></div>
+      </div>
+      <div class="cuon" tabindex="0" role="region" aria-label="Ảnh màn chia khách"><img src="anh/chia-nguoi.webp" width="1400" height="788" loading="lazy" alt="Màn chia khách: chọn nhân viên, 20 khách mỗi người mỗi ngày, chia trong 5 ngày"></div>
+      <div class="cuon lui" tabindex="0" role="region" aria-label="Ảnh bảng xem trước khi chia"><img src="anh/chia-xem.webp" width="1400" height="892" loading="lazy" alt="Bảng xem trước: 39 khách chia cho ba người, mỗi người 13 khách, kèm ngày gọi và việc đầu tiên"></div>
+      <p class="keo">Kéo ngang ảnh để xem hết.</p>
+    </div>
+    <div class="go-do">
+      <picture><source media="(max-width:700px)" srcset="anh/cham-lai-m.webp" width="780" height="702"><img src="anh/cham-lai.webp" width="1400" height="924" loading="lazy" alt="Màn Chăm lại khách hàng: tỷ lệ quay lại trong 90 ngày, doanh thu từ khách cũ, bảng theo tháng mua đầu"></picture>
+      <div>
+        <h3>Không biết chăm có ra tiền không</h3>
+        <p>Xem khách mua lần đầu tháng nào đã quay lại bao nhiêu, mấy đơn và bao nhiêu doanh thu đến từ khách cũ.</p>
+        <p class="goi">Cần bật phần Chăm lại khách cũ</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="that">
+  <div class="w that-luoi">
+    <h2>Nói trước ba điều CRM chưa làm</h2>
+    <ul>
+      <li><b>Không tự gửi tin hàng loạt.</b> CRM soạn sẵn lời nhắn. Người của anh chị vẫn là người chép, sửa và bấm gửi trên Zalo hay Facebook.</li>
+      <li><b>Gói Cơ bản không có phần chia khách và đo mua lại.</b> Hai phần này bật theo gói. Lịch tự nhắc và lời nhắn mẫu thì gói nào cũng có.</li>
+      <li><b>Thiếu số điện thoại hoặc ngày mua thì không đặt được mốc.</b> Bảng cũ của anh chị cần có hai cột đó.</li>
+    </ul>
+    <p class="khong">Nếu anh chị bán món nhiều năm mới mua một lần và chưa có khách cũ, lịch này chưa giúp được gì nhiều.</p>
+  </div>
+</section>
+
+<section class="buoc">
+  <div class="w">
+    <h2>Từ bảng tính tới cuộc gọi đầu tiên</h2>
+    <ol>
+      <li><b>Nạp</b><p>Đưa bảng khách cũ từ Excel hoặc Google Sheet vào. Xem trước rồi mới ghi.</p></li>
+      <li><b>Chỉnh</b><p>Chọn ngành, xem lại từng mốc và lời nhắn cho đúng hàng của mình.</p></li>
+      <li><b>Chia</b><p>Chọn ai gọi, mỗi ngày mấy khách. Xem trước danh sách rồi bấm chia.</p></li>
+      <li><b>Gọi</b><p>Mỗi người mở Việc hôm nay, gọi từ trên xuống, ghi kết quả ngay sau cuộc gọi.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="hoi">
+  <div class="w hoi-luoi">
+    <h2>Câu hay được hỏi</h2>
+    <div>
+      <details open><summary>Giá bao nhiêu?</summary><p>Tính theo số người dùng, số dự án và phần cần bật. Chúng tôi báo trong buổi xem thử, sau khi biết shop mình cần gì.</p></details>
+      <details><summary>Ngành của tôi không có trong sáu ngành trên</summary><p>CRM còn khung cho nội thất, máy tính, đào tạo, xe, máy móc và một khung chung. Mốc nào cũng thêm, bớt, đổi ngày được.</p></details>
+      <details><summary>Danh sách khách cũ bị trùng thì sao?</summary><p>CRM có chống trùng khách. Khi nạp, anh chị xem trước dữ liệu rồi mới ghi vào.</p></details>
+      <details><summary>CRM có nhắn Zalo thay nhân viên không?</summary><p>Không. CRM nhắc đúng ngày và soạn sẵn câu. Nhân viên chép, sửa cho hợp từng khách rồi tự gửi.</p></details>
+      <details><summary>Nhân viên dùng trên điện thoại được không?</summary><p>Được, mở bằng trình duyệt. Chưa có ứng dụng riêng trên kho ứng dụng.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="ky" id="dang-ky">
+  <div class="w ky-luoi">
+    <div>
+      <h2>Xem thử với đúng ngành của anh chị</h2>
+      <p>Một buổi xem qua màn hình, trên dữ liệu mẫu. Anh chị thấy lịch nhắc, cách chia khách và hỏi trực tiếp.</p>
+      <p>Chuẩn bị sẵn hai con số: shop có bao nhiêu khách cũ, mấy người gọi.</p>
+    </div>
+    <div class="to-ky">
+      <form class="mau" data-crm-nhan data-nut="Đăng ký xem thử" data-hoi="Anh chị bán ngành nào?" data-chon="Mỹ phẩm|Mẹ và bé|Thực phẩm, đồ uống|Spa, làm đẹp|Thời trang|Dược, chăm sóc sức khỏe|Ngành khác"></form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="chan"><div class="w">
+  <span class="logo-trang"><img src="anh/logo.svg" alt="CRM Hải Phong" width="150" height="40"></span>
+  <p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p>
+</div></footer>
+
+<div class="dinh" id="dinh"><a class="nut" href="#dang-ky">Đăng ký xem thử</a></div>
+<script src="chung.js"></script>
+<script src="khach-cu.js"></script>
+</body>
+</html>

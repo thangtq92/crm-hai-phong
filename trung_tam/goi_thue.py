@@ -16,8 +16,8 @@ LA_KHACH = bool(MA)
 TEP = os.environ.get('HP_GOI') or ''
 NHAC = 7  # ngày
 # Phần của riêng công ty vận hành: khách thuê không có màn, gọi thẳng cũng không được
-CAM_API = ('/tt/api/khach-thue', '/tt/api/gioi-thieu', '/dt/api/gioi-thieu', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu', '/tt/api/bo-nao', '/tt/api/so-yeu-cau', '/tt/api/lo-trinh', '/tt/api/len-ban', '/tt/api/phong-claude', '/tt/api/phong-lap-trinh', '/tt/api/phong-marketing', '/tt/api/khoa-ket-noi', '/tt/api/cau-hinh', '/tt/api/khach-web')
-CAM_MAN = {'khach-thue', 'gioi-thieu', 'so-loi', 'suc-khoe', 'bo-nao', 'so-yeu-cau', 'yeu-cau', 'lo-trinh', 'dac-ta', 'phong-claude', 'phong-lap-trinh', 'van-phong-ai', 'phong-marketing', 'phong-media', 'phong-quang-cao', 'cau-truc', 'khoa-ket-noi', 'khach-web'}
+CAM_API = ('/tt/api/khach-thue', '/tt/api/gioi-thieu', '/dt/api/gioi-thieu', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu', '/tt/api/bo-nao', '/tt/api/so-yeu-cau', '/tt/api/lo-trinh', '/tt/api/len-ban', '/tt/api/phong-claude', '/tt/api/phong-lap-trinh', '/tt/api/phong-marketing', '/tt/api/khoa-ket-noi', '/tt/api/cau-hinh', '/tt/api/khach-web', '/tt/api/landing', '/tt/landing/')
+CAM_MAN = {'khach-thue', 'gioi-thieu', 'so-loi', 'suc-khoe', 'bo-nao', 'so-yeu-cau', 'yeu-cau', 'lo-trinh', 'dac-ta', 'phong-claude', 'phong-lap-trinh', 'van-phong-ai', 'phong-marketing', 'phong-media', 'phong-quang-cao', 'cau-truc', 'khoa-ket-noi', 'khach-web', 'landing'}
 TRUNG_MAN = {'phong-media'}  # mã này cũng là một màn của dự án: khách thuê không có màn ở Trung tâm nhưng vẫn có màn và bài hướng dẫn ở dự án
 SO_DU_AN = 2  # gói chưa ghi số dự án thì dùng mức này
 # Hết hạn vẫn được đăng nhập, đăng xuất, đánh dấu đã xem, khóa bớt người

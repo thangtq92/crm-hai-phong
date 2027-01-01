@@ -122,6 +122,7 @@ bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r
 bo_kiem.append(('Kết nối và khóa: đổi khóa từ Trung tâm', B, r'trung_tam\kiem\khoa_ket_noi_kiem.py', [], 0))
 bo_kiem.append(('Nơi đang dùng khóa CRM cấp', B, r'trung_tam\kiem\khoa_noi_dung_kiem.py', [], 0))
 bo_kiem.append(('Khách từ landing', B, r'trung_tam\kiem\khach_web_kiem.py', [], 0))
+bo_kiem.append(('Landing quảng cáo', B, r'trung_tam\kiem\landing_kiem.py', [], 0))
 bo_kiem.append(('Thẻ Điều phối', B, r'trung_tam\kiem\pl_dieu_phoi_kiem.py', [], 0))
 bo_kiem.append(('Kiểm soát lỗi ban đêm', B, r'trung_tam\kiem\kiem_dem_kiem.py', [], 0))
 bo_kiem.append(('CRM tự giao việc sửa lỗi', B, r'trung_tam\kiem\kd_tu_giao_kiem.py', [], 0))
