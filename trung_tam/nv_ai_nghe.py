@@ -189,7 +189,7 @@ def theo_doi():
             sua(d, 'ai_ca', v['id'], {'so': c, 'luc': bay_gio(), **({'tt': 'xong' if c == 3 else 'thoi', 'xong': bay_gio() if c == 3 else ''} if c in (3, 9) else {})})
             if i in o_da and c in (2, 3):  # yc_tro_ly báo các mốc ở dự án
                 continue
-            nd = {0: 'quay lại chờ duyệt', 1: 'đã được duyệt từ trước, chờ người duyệt bấm Mở ở dự án' if i in cu else 'đã được duyệt, tôi đang mở việc ở dự án' if i in o_da else 'đã được duyệt, đang chờ đội nhận', 2: 'đội đã nhận và bắt đầu làm', 3: 'đã xong, mở lên xem thử giúp nhé', 9: 'không làm nữa, tôi khép việc' + ('. Đã mở ở dự án thì vào đó hủy lượt' if i in o_da else '')}[c]
+            nd = {0: 'quay lại chờ duyệt', 1: 'đã được duyệt, chờ người duyệt bấm Mở ở dự án' if i in cu else 'đã được duyệt, tôi đang mở việc ở dự án' if i in o_da else 'đã được duyệt, đang chờ đội nhận', 2: 'đội đã nhận và bắt đầu làm', 3: 'đã xong, mở lên xem thử giúp nhé', 9: 'không làm nữa, tôi khép việc' + ('. Đã mở ở dự án thì vào đó hủy lượt' if i in o_da else '')}[c]
             if PH.noi(d, v['phong'], v['ma'], f'{Y.ma(i)} {nd}.', v['tin']):
                 can.add(v['phong'])
     for p in can:

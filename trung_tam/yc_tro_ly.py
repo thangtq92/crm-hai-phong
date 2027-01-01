@@ -1,80 +1,22 @@
 """Việc giao cho agent đội Marketing, Media, Quảng cáo trong nhóm chat: hỏi đủ ô trước khi ghi, người duyệt bấm Duyệt thì mở một lượt ở Trợ lý chuyên môn của dự án, báo lại trong đúng chủ đề khi đã mở, chờ duyệt, đạt, hỏng. Chủ dự án yêu cầu 01/01/2027.
 
-Dự án tự kiểm quyền người đứng tên. Người đứng tên là người giao; người giao chưa có hồ sơ ở dự án thì là người đã duyệt. Người giao có hồ sơ mà thiếu quyền thì không mượn quyền người duyệt.
+Dự án tự kiểm quyền người đứng tên. Người đứng tên là người giao; người giao chưa từng có hồ sơ ở dự án thì là người đã duyệt, màn Duyệt việc nói trước điều đó. Người giao thiếu quyền, hoặc hồ sơ đã bị đóng, thì không mượn quyền người duyệt.
 Mỗi việc gửi kèm ma_gui 'yc-<số>': dự án trả lại đúng lượt cũ khi gửi lại, nên đứt mạng, mở lại máy chủ vẫn chỉ một lượt. Gọi mạng xong mới mở phần ghi."""
 import datetime as dt
 import logging
 import re
-from urllib.parse import quote
 
-from . import du_an, nen, nv_ai_ca as CA, nv_ai_phong as PH, phong_marketing as M, yc_duyet as Y, yc_ls_ghi as G, yc_tl_ghi as TL
-from .kinh_nghiem import bo_dau
+from . import nen, nv_ai_ca as CA, nv_ai_phong as PH, thong_bao, yc_bao, yc_duyet as Y, yc_ls_ghi as G, yc_tl_ghi as TL
 from .nen import Loi, bay_gio, ghi, nhat_ky, one, route, rows, so_nguyen
+from .yc_tl_o import CHO, DUONG, chon_du_an, goi, hoi_o, ho_so, sach, tach, ten_da, thieu
 
-DUONG, CHO, MOT_LAN, LO = '/noi-bo/dv/tro-ly', 8, 20, 50  # CHO: giây chờ dự án
+MOT_LAN, LO = 20, 50
 DUOI = re.compile(r'\n?Giao trong nhóm chat [^\n]*$')  # dòng nv_ai_nghe tự thêm cho người duyệt đọc
 TAM = (502, 503, 504)  # dự án tắt, chậm, đứt: tự hết
 TT = {'lam', 'cho_duyet', 'dat', 'dung', 'loi', 'chep'}
 
 
-# ---------- Chọn dự án, người đứng tên ----------
-def nguoi(da, *tk):
-    """Mã người trong dự án của người đầu tiên có hồ sơ đang mở ở đó."""
-    for i in tk:
-        r = i and nen.db().execute("SELECT v.nguoi_id FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id JOIN tai_khoan t ON t.id=v.tai_khoan_id WHERE v.tai_khoan_id=? AND d.ma=? AND v.mo=1 AND v.nguoi_id IS NOT NULL AND t.hoat_dong=1", (i, da)).fetchone()
-        if r:
-            return r[0]
-
-
-def chon_du_an(chu, tk):
-    """Dự án Dịch vụ được gọi đúng tên trong tin mà người giao có hồ sơ; không có thì dự án của công ty. '' là chưa có dự án nào."""
-    ds, c = M.cac_du_an(), f" {' '.join(re.findall(r'[a-z0-9]+', bo_dau(chu)))} "
-    ten = lambda d: f" {' '.join(re.findall(r'[a-z0-9]+', bo_dau(d['ten'])))} "  # noqa: E731
-    co = sorted((d for d in ds if len(ten(d)) > 4 and ten(d) in c and nguoi(d['ma'], tk)), key=lambda d: -len(d['ten']))
-    return co[0]['ma'] if co else next((d['ma'] for d in ds if d['ma'] == M.NHA), '')
-
-
-def ten_da(da):
-    r = nen.db().execute('SELECT ten FROM du_an WHERE ma=?', (da,)).fetchone()
-    return r[0] if r else da
-
-
-# ---------- Ô đầu vào ----------
-def _hoi_o(da, ma, ai):
-    """Các ô vai này cần. Dự án bản cũ không có đường này nên trả 404; vai chưa nạp thì dự án trả co: false."""
-    try:
-        r = du_an.goi(da, 'GET', f'{DUONG}/o?skill={quote(ma)}&nguoi_id={ai}', cho=CHO)
-    except Loi as e:
-        raise (Loi(f'Dự án {ten_da(da)} đang chạy bản cũ, chưa nhận việc từ đây. Cần đưa bản mới lên dự án', 404) if e.code == 404 else e) from None
-    if not r.get('co'):
-        raise Loi(f'Dự án {ten_da(da)} chưa có vai này hoặc đang tắt. Quản lý dự án vào Trợ lý chuyên môn, Kho bối cảnh, bấm Nhập gói', 404)
-    return [o for o in r.get('o') or [] if isinstance(o, dict) and isinstance(o.get('ma'), str) and isinstance(o.get('ten'), str)]
-
-
-def _nhan(s):
-    return ' '.join(re.findall(r'\w+', bo_dau(re.sub(r'\([^)]*\)', ' ', s))))
-
-
-def tach(chu, o):
-    """(đề bài, {mã ô: chữ}): dòng "Tên ô: nội dung" là ô, các dòng sau đó thuộc ô đó tới tên ô kế tiếp."""
-    ten = {_nhan(v): i['ma'] for i in o for v in (i['ten'], i['ma'].replace('_', ' '))}
-    de, kq, nay = [], {}, None
-    for d in chu.split('\n'):
-        m = re.match(r'[\s*•+-]*([^:：]{1,80})[:：]\s*(.*)', d)
-        if m and _nhan(m[1]) in ten:
-            nay = ten[_nhan(m[1])]
-            kq[nay] = (kq.get(nay, '') + '\n' + m[2]).strip()
-        elif nay:
-            kq[nay] = (kq[nay] + '\n' + d).strip()
-        else:
-            de.append(d)
-    return '\n'.join(de).strip(), {k: v for k, v in kq.items() if v}
-
-
-def thieu(o, co):
-    return [i for i in o if i.get('bat_buoc') and not co.get(i['ma'])]
-
-
+# ---------- Trước khi ghi yêu cầu ----------
 def dang_hoi(d, goc, ma):
     """Các tin người giao đã viết mà agent hỏi lại ô thiếu, chưa ghi thành việc: [{tk_id, nd}]."""
     return rows(d.execute("""SELECT g.tk_id,g.nd FROM tc_tin a JOIN tc_tin g ON g.id=CAST(substr(a.khoa,5) AS INTEGER) WHERE a.goc_id=? AND a.khoa GLOB 'hoi:*' AND a.tk_id=? AND g.xoa=''
@@ -88,11 +30,11 @@ def xem_truoc(uid, ma, cu, chu):
     r['da'] = da = chon_du_an(r['chu'], uid)
     if not da:
         return r | {'ly': 'Chưa có dự án nào để tôi làm việc này'}
-    ai = nguoi(da, uid)
+    ai = ho_so(da, uid)
     if not ai:
-        return r  # người duyệt sẽ đứng tên, lúc đó mới hỏi được dự án
+        return r | {'ly': f'Người giao chưa có hồ sơ ở dự án {ten_da(da)} nên việc sẽ chạy dưới tên người duyệt'}
     try:
-        o = _hoi_o(da, ma, ai)
+        o = hoi_o(da, ma, ai)
     except Loi as e:
         if e.code == 403:
             raise
@@ -122,15 +64,15 @@ def _duong(da, s):
     return f'/{da}/{s}' if isinstance(s, str) and re.fullmatch(r'#[\w?=&-]{1,80}', s) else ''
 
 
-def _gui(v):
-    """Gọi dự án mở việc -> (dự án, trả lời). Hỏng thì ném Loi."""
+def _soan(v):
+    """(dự án, gói gửi sang). Hỏng thì ném Loi."""
     da = v['da'] or chon_du_an(v['hoi'], v['tk'])
     if not da:
         raise Loi('Chưa có dự án nào để tôi làm việc này', 404)
-    ai = nguoi(da, v['tk'], v['doi_boi'])
+    ai = ho_so(da, v['tk']) or ho_so(da, v['bam'] or v['doi_boi'])
     if not ai:
         raise Loi(f'Người giao và người duyệt đều chưa có hồ sơ ở dự án {ten_da(da)}. Thêm một trong hai vào dự án', 403)
-    o = _hoi_o(da, v['ma'], ai)
+    o = hoi_o(da, v['ma'], ai)
     chu = DUOI.sub('', v['hoi']).strip()
     dong = chu.split('\n')
     if len(dong) > 1 and dong[1].startswith(dong[0].rstrip('…')):  # tiêu đề là bản cắt ngắn của chính dòng sau
@@ -138,10 +80,70 @@ def _gui(v):
     de, co = tach(chu, o)
     if con := thieu(o, co):
         raise Loi('Còn thiếu: ' + ', '.join(i['ten'] for i in con) + '. Sửa yêu cầu, thêm mỗi ô một dòng theo mẫu Tên ô: nội dung')
-    r = du_an.goi(da, 'POST', DUONG, {'nguoi_id': ai, 'ma_gui': f"yc-{v['id']}", 'skill': v['ma'], 'de': (de or dong[0])[:4000], 'o': co, 'chuoi': v['ma'] in CA.TRUONG.values()}, CHO * 2)
+    return da, {'nguoi_id': ai, 'ma_gui': f"yc-{v['id']}", 'skill': v['ma'], 'de': (de or dong[0])[:4000], 'o': co, 'chuoi': v['ma'] in CA.TRUONG.values()}
+
+
+def _dau(v, da=None):
+    """da: ghi dấu sắp gửi, chỉ khi việc còn đúng câu chữ vừa đọc và vẫn đang được duyệt. Không có da: bỏ dấu, dự án chắc chắn chưa mở."""
+    with ghi() as d:
+        if da is None:
+            return d.execute("UPDATE yc_tro_ly SET da_gui='' WHERE khoa=? AND tt='cho'", (v['khoa'],)).rowcount
+        return d.execute("UPDATE yc_tro_ly SET da_gui=?,da=? WHERE khoa=? AND tt='cho' AND EXISTS(SELECT 1 FROM yc_muc m WHERE m.khoa=yc_tro_ly.khoa AND m.tt='hang' AND m.hoi=?)", (bay_gio(), da, v['khoa'], v['hoi'])).rowcount
+
+
+def _tim(v):
+    """Lượt trước đã gửi mà chưa rõ kết quả: hỏi dự án đã có chưa. None là chắc chắn chưa."""
+    r = next((r for r in goi(v['da'], 'GET', f"{DUONG}?ma_gui=yc-{v['id']}").get('ds') or [] if isinstance(r, dict) and r.get('ma_gui') == f"yc-{v['id']}" and type(r.get('id')) is int), None)
+    return r and {'id': r['id'], 'duong': r.get('duong'), 'cong': 'chep' if r.get('tt') == 'chep' else ''}
+
+
+def _gui(v):
+    """Gọi dự án mở việc -> (dự án, trả lời), None khi việc vừa đổi. Hỏng thì ném Loi."""
+    if v['da_gui'] and (r := _tim(v)):
+        return v['da'], r
+    da, than = _soan(v)
+    if not _dau(v, da):
+        return None
+    try:
+        r = goi(da, 'POST', DUONG, than, CHO * 2)
+    except Loi as e:
+        if e.code not in TAM:
+            _dau(v)
+        raise
     if type(r.get('id')) is not int:
         raise Loi('Dự án trả lời chưa đúng', 502)
     return da, r
+
+
+def _ghi_mo(v, da, r):
+    """Dự án đã mở: ghi lại và báo. Trong lúc gọi mà việc bị bỏ duyệt, loại, xóa thì báo người duyệt vào hủy. Trả phòng cần đánh thức."""
+    chep, duong, ma = r.get('cong') == 'chep', r.get('duong') if _duong(da, r.get('duong')) else '', f"YC-{v['id']}"
+    nd = f'{ma} đã mở ở dự án {ten_da(da)}' + (', chạy lần lượt cả chuỗi.' if r.get('chuoi') else '.') + (' Dự án chưa nối AI nên việc đang chờ người mở ra, chép tay.' if chep else '') + (' Tôi làm kịch bản, đề bài, không tự dựng ra tệp video.' if r.get('loai') == 'video' else '') + ' Chờ duyệt hay xong tôi báo ở đây.'
+    with ghi() as d:
+        if not d.execute("UPDATE yc_tro_ly SET tt='mo',da=?,luot=?,duong=?,moc=?,ly='',lan=0,thu_luc='',da_gui='' WHERE khoa=? AND tt='cho'", (da, r['id'], duong, 'chep' if chep else 'lam', v['khoa'])).rowcount:
+            return None
+        rut = d.execute('SELECT tt FROM yc_muc WHERE khoa=?', (v['khoa'],)).fetchone()
+        rut = not rut or rut[0] != 'hang'
+        if rut:
+            nd = f'{ma} đã mở ở dự án {ten_da(da)} đúng lúc bị bỏ duyệt. Người duyệt mở dự án, hủy lượt này để khỏi tốn tiền AI.'
+        else:
+            _sang_gui(d, v)
+        p = _bao(d, v, nd, _duong(da, duong))
+    if rut:
+        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), f'{ma} vẫn đang chạy ở dự án', 'Việc đã mở đúng lúc bị bỏ duyệt. Mở dự án, hủy lượt này để khỏi tốn tiền AI.', _duong(da, duong) or f'/{da}/', 'Mở ở dự án', 'Đội AI', khoa=f"tl-huy:{v['khoa']}")
+    return p
+
+
+def lac():
+    """Gửi sang dự án mà chưa rõ kết quả, rồi bị bỏ duyệt: hỏi lại, đã mở thật thì báo người duyệt vào hủy."""
+    can = set()
+    for v in rows(nen.db().execute("SELECT t.*,m.id FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa WHERE t.tt='cho' AND t.da_gui<>'' AND m.tt<>'hang' LIMIT ?", (MOT_LAN,))):
+        try:
+            r = _tim(v)
+        except Loi:  # dự án tắt: lượt sau hỏi lại
+            continue
+        can.add(_ghi_mo(v, v['da'], r)) if r else _dau(v)
+    return can
 
 
 def _hong(v, e):
@@ -170,25 +172,22 @@ def mo(mot=None, loi=None):
                 _sang_gui(d, v)
             continue
         try:
-            da, r = _gui(v)
+            kq = _gui(v)
         except Loi as e:
             if loi is not None:
                 loi.append(e)
             can.add(_hong(v, e))
             continue
-        chep, duong = r.get('cong') == 'chep', r.get('duong') if _duong(da, r.get('duong')) else ''
-        nd = f"YC-{v['id']} đã mở ở dự án {ten_da(da)}" + (', chạy lần lượt cả chuỗi.' if r.get('chuoi') else '.') + (' Dự án chưa nối AI nên việc đang chờ người mở ra, chép tay.' if chep else '') + (' Tôi làm kịch bản, đề bài, không tự dựng ra tệp video.' if r.get('loai') == 'video' else '') + ' Chờ duyệt hay xong tôi báo ở đây.'
-        with ghi() as d:
-            if d.execute("UPDATE yc_tro_ly SET tt='mo',da=?,luot=?,duong=?,moc=?,ly='',lan=0,thu_luc='' WHERE khoa=? AND tt='cho'", (da, r['id'], duong, 'chep' if chep else 'lam', v['khoa'])).rowcount:
-                _sang_gui(d, v)
-                can.add(_bao(d, v, nd, _duong(da, duong)))
+        if kq:
+            can.add(_ghi_mo(v, *kq))
     return can
 
 
 # ---------- Hỏi trạng thái ----------
 def _cau(v, r):
-    ly = f" {r['ly'].rstrip('.')}." if isinstance(r.get('ly'), str) and r['ly'].strip() else ''
-    return {'cho_duyet': f"YC-{v['id']} đang chờ duyệt ở bước {r.get('buoc') or 'này'}. Mở ra đọc rồi bấm duyệt hoặc trả lại.", 'dat': f"YC-{v['id']} đã xong, đạt yêu cầu. Mở ra xem kết quả.",
+    ly = sach(r.get('ly')).rstrip('.')
+    ly = f' {ly}.' if ly else ''
+    return {'cho_duyet': f"YC-{v['id']} đang chờ duyệt ở bước {sach(r.get('buoc'), 80) or 'này'}. Mở ra đọc rồi bấm duyệt hoặc trả lại.", 'dat': f"YC-{v['id']} đã xong, đạt yêu cầu. Mở ra xem kết quả.",
             'dung': f"YC-{v['id']} đã dừng ở dự án.{ly}", 'loi': f"YC-{v['id']} đang vướng ở dự án.{ly}", 'chep': f"YC-{v['id']} đang chờ người chép tay ở dự án.{ly}"}.get(r['tt'])
 
 
@@ -201,7 +200,7 @@ def hoi():
         for i in range(0, len(ds), LO):
             lo = {f"yc-{v['id']}": v for v in ds[i:i + LO]}
             try:
-                kq = du_an.goi(da, 'GET', f"{DUONG}?ma_gui={','.join(lo)}", cho=CHO).get('ds') or []
+                kq = goi(da, 'GET', f"{DUONG}?ma_gui={','.join(lo)}", cho=CHO).get('ds') or []
             except Loi:  # dự án tắt, bận: lượt sau hỏi lại
                 break
             with ghi() as d:
@@ -209,7 +208,7 @@ def hoi():
                     v = isinstance(r, dict) and lo.get(r.get('ma_gui'))
                     if not v or r.get('tt') not in TT:
                         continue
-                    moc = f"cho_duyet:{r.get('buoc')}" if r['tt'] == 'cho_duyet' else r['tt']
+                    moc = f"cho_duyet:{sach(r.get('buoc'), 80)}" if r['tt'] == 'cho_duyet' else r['tt']
                     duong = r.get('duong') if _duong(da, r.get('duong')) else v['duong']
                     if (moc, duong) != (v['moc'], v['duong']) and d.execute("UPDATE yc_tro_ly SET moc=?,duong=?,tt=CASE ? WHEN 'dat' THEN 'xong' ELSE tt END WHERE khoa=? AND tt='mo'", (moc, duong, moc, v['khoa'])).rowcount and moc != v['moc'] and (nd := _cau(v, r)):
                         can.add(_bao(d, v, nd, _duong(da, duong)))
@@ -219,7 +218,7 @@ def hoi():
 def mot_luot():
     """Gọi từ vòng của đội AI (nv_ai_chat._vong), hai phút một lần."""
     can = set()
-    for lam in (mo, hoi):
+    for lam in (lac, mo, hoi):
         try:
             can |= lam()
         except Exception:
@@ -251,5 +250,7 @@ def bam_mo(x):
     _danh_thuc(mo(i, loi))  # gọi dự án sau khi đã ghi xong
     if loi:
         raise Loi(f'{loi[0].msg}. CRM sẽ tự thử lại', loi[0].code if loi[0].code in (400, 403, 404, 409, 429) else 502)
-    r = one(nen.db().execute('SELECT da,duong FROM yc_tro_ly WHERE khoa=?', (r['khoa'],)))
+    r = one(nen.db().execute("SELECT da,duong FROM yc_tro_ly WHERE khoa=? AND tt<>'cho'", (r['khoa'],)))
+    if not r:
+        raise Loi('Việc vừa đổi trong lúc mở. Tải lại trang rồi xem lại', 409)
     return {'ma': Y.ma(i), 'duong': _duong(r['da'], r['duong'])}

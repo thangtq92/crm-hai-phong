@@ -1,34 +1,61 @@
-"""Lọc chữ trong nhóm chat trước khi gửi cho AI bên ngoài (nv_ai_noi.py). Nguyên tắc: che được thì che, không chắc đã sạch thì bỏ cả tin, không gửi.
+"""Lọc chữ trong nhóm chat trước khi gửi cho AI bên ngoài (nv_ai_noi.py). Nguyên tắc: thà không gửi còn hơn lọt. Chốt sau lượt soát bảo mật 02/01/2027.
 
-Che: tên khách, tên dự án, tên khách thuê, tên nhân viên (thay bằng vai), số điện thoại, email, khóa, mật khẩu, đường dẫn, dãy số dài.
-Không gửi cả tin: địa chỉ, lương, doanh thu, giá vốn, lãi, chấm công, công nợ có kèm số, mật khẩu không tách ra được, lời khách chép lại.
-Giới hạn đã biết: tên khách viết thường toàn bộ mà không có trong dữ liệu Trung tâm thì máy không nhận ra."""
+Không gửi cả tin khi có: khách, số tiền, lương, thưởng, doanh thu, nợ, mật khẩu, wifi, mã đăng nhập, khóa, số điện thoại kể cả viết bằng chữ, email, đường dẫn, zalo, fb, địa chỉ, giao hàng, biển số, bệnh lý, công ty của ai, gọi anh chị kèm tên.
+Còn lại thì che: tên nhân viên (thay bằng vai), tên khách và dự án có trong Trung tâm, mọi chữ viết hoa không nằm trong danh sách từ thường dùng, dãy số dài.
+Giới hạn đã biết, màn và bài hướng dẫn phải nói: tên viết thường toàn bộ, không có xưng hô, không có trong Trung tâm; chuyện riêng kể bằng lời thường không có từ nào ở trên."""
 import re
 import unicodedata
 
 from . import nen, yc_tu_xa
 from .trao_doi import NHAC, bo_dau
 
-KHACH, NV, NGUOI, DU_AN = '[khách]', '[nhân viên]', '[tên người]', '[dự án]'
+KHACH, NV, NGUOI, DU_AN, RIENG = '[khách]', '[nhân viên]', '[tên người]', '[dự án]', '[tên riêng]'
 HO = set('nguyen tran le pham hoang huynh phan vu vo dang bui do ho ngo duong ly dinh doan trinh mai dao luong truong ha cao ta to chau thai lam phung quach vuong tong kieu nghiem trieu luu la kim chu tu thach'.split())
 XUNG = set('anh chị em cô chú bác ông bà bạn khách sếp cụ dì cậu mợ thím'.split())
 _TU = re.compile(r'[^\W_]+')
-_THEM = ((re.compile(r'(?i)\b(?:https?://|www\.)\S+'), '[đường dẫn]'),
-         (re.compile(r'(?i)(?<![a-z0-9])(?:sk|hp[a-z]|gh[opsur]|xox[a-z]|github_pat|glpat)[-_][\w-]{4,}'), '[khóa]'),
-         (re.compile(r'(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{24,}'), '[khóa]'),
-         (re.compile(r'(?<!\d)\+?\d(?:[ .,()-]{0,2}\d){7,}(?!\d)'), '[số dài]'))
-_TIEN = re.compile(r'\b(doanh ?(thu|so)|gia von|loi nhuan|lai (gop|rong|that)|thu nhap|cham cong|cong no|(bang|tra|tinh|muc|tien|ung) luong)\b')
-_LUONG = re.compile(r'(?i)\blương\b')
-_KIN = re.compile(r'\b(mat khau|password|passwd|otp|ma dang nhap|ma xac (minh|thuc)|cccd|cmnd|can cuoc|so tai khoan|stk)\b')
-_NHA = re.compile(r'\b(dia chi|so nha|ngo|ngach|hem)\b.{0,40}\d|\d[\w/]*,? (duong|pho|ngo|ngach|hem)\b')
-_NOI = re.compile(r'(?i)\b(?:đường|phố|phường|quận|huyện|xã|thôn|ấp|tổ dân phố)\s+(\w)')
-_LOI_KHACH = re.compile(r'\bkhach\b[^.\n]{0,40}\b(nhan|noi|bao|tra loi|viet|phan hoi)\b[^.\n]{0,12}[:"“]')
-_SOT = re.compile(r'@|\bgmail\b|\d(?:\W?\d){7,}', re.I)
-
+_SO_DAI = re.compile(r'(?<!\d)\+?\d(?:[ .,()-]{0,2}\d){4,}(?!\d)')
+# So trên chữ thường còn dấu
+_CHAN = re.compile(r"""\b(?:
+    lương|thưởng|tiền|nợ|thuế|phạt\ tiền|hoa\ hồng|lợi\ nhuận|giá\ vốn|doanh\ (?:thu|số)|thu\ nhập|chi\ phí|công\ nợ|thanh\ toán|chuyển\ khoản|chấm\ công
+    |pass\w*|pwd|mk|pw|wi-?fi|otp|token|zalo|fb|viber|telegram|đăng\ nhập|tài\ khoản|mật\ khẩu|mã\ xác\ \w+
+    |tnhh|cty
+    |địa\ chỉ|phố|phường|quận|huyện|ngõ|ngách|hẻm|thôn|ấp|tổ\ dân\ phố|khu\ đô\ thị|chung\ cư|đường(?!\ (?:dẫn|link|dây|đi|dài|truyền|lối|hướng|thẳng|cong|viền|kẻ|ống))|xã(?!\ (?:hội|giao|luận))
+    |bệnh\w*|dị\ ứng|thuốc|mang\ thai|có\ bầu|ung\ thư|điều\ trị|phẫu\ thuật|ly\ hôn|ly\ dị|biển\ số|căn\ cước|hộ\ chiếu|ngày\ sinh|sinh\ năm|sinh\ nhật
+    |nguyễn|trần|phạm|huỳnh|đặng|ngô|bùi|dương|đoàn(?!\ (?:kết|thể|viên))
+)\b""", re.X)
+# So trên chữ đã bỏ dấu
+_CHAN_GAP = re.compile(r"""\b(?:
+    khach|(?<!so\ )(?<!chat\ )(?<!luu\ )(?<!thoi\ )(?<!dung\ )(?<!khoi\ )(?<!san\ )(?<!nang\ )(?<!do\ )(?<!dinh\ )(?<!trong\ )(?<!dai\ )(?<!am\ )(?<!thuong\ )luong(?!\ (?:truy\ cap|viec|xu\ ly|chay|du\ lieu))
+    |mat\ khau|password|dang\ nhap|ma\ (?:xac|otp)|cccd|cmnd|can\ cuoc|so\ tai\ khoan|stk|tai\ khoan
+    |dia\ chi|so\ nha|nha\ so|giao\ (?:hang\ )?(?:toi|den|ve|tan)|giao\ hang\ cho|ship
+    |doanh\ (?:thu|so)|gia\ von|loi\ nhuan|cong\ no|chuyen\ khoan|thanh\ toan|cham\ cong|thu\ nhap|tien\ (?:hang|coc|mat|luong|thuong)|thuong\ cho|tra\ tien
+    |bien\ so|benh|di\ ung|ung\ thu|mang\ thai|ngay\ sinh|sinh\ nam
+    |(?:dat|mua|lay|chot)\ \d+\ (?:bo|cai|chiec|thung|hop|don|goi|kg|tan|m2)
+)\b""", re.X)
+_KHOA = re.compile(r'(?i)(?<![a-z0-9])(?:sk|hp[a-z]|gh[opsur]|xox[a-z]|github_pat|glpat)[-_][\w-]{4,}|(?=[a-z0-9_-]*\d)(?=[a-z0-9_-]*[a-z])[a-z0-9_-]{20,}')
+_TEN_NOI = re.compile(r'(?i:công ty|xưởng|cửa hàng|shop|đại lý|cong ty|xuong|cua hang)\s+[A-ZĐÀ-Ỹ]')
+# Họ rồi tên đệm viết thường, trên chữ người gõ: đủ dấu, hoặc không dấu cả hai từ. Không so trên chữ đã bỏ dấu, kẻo "đăng tuần này" thành họ Đặng
+_HO_TEN = re.compile(r'\b(?:(?:hoàng|phan|vũ|võ|đỗ|hồ|lê|lý|đinh|trịnh|đào|mai|trương|lương|hà|cao|tạ|tô|châu|lâm) (?:văn|thị|đức|hữu|minh|thanh|ngọc|quang|xuân|thu|kim|hồng|mỹ|bích|đình|công|quốc|tuấn)|(?:nguyen|tran|pham|huynh|hoang|phan|vu|vo|dang|bui|do|ho|ngo|duong|le|ly|dinh|doan|trinh) (?:van|thi|duc|huu|ngoc)|nguyen) \w')
+_TIEN = re.compile(r'(?i)\d\s*(?:k|tr|triệu|trieu|tỷ|tỉ|ty|nghìn|nghin|ngàn|ngan|đồng|dong|đ|vnđ|vnd|usd|đô|củ|chai|lít)(?:\d|\b)|[$₫]\s*\d|\d\s*[$₫]')
+_SO_KIN = re.compile(r'(?<![\w.,])0\d(?:[ .-]?\d){1,}|(?<!\d)\d{2}[A-Za-z]\d?[ -]?\d{2,}|(?<![\d/])(?!24/7\b)\d+/\d+|\d+\s+[A-ZĐÀ-Ỹ]\w')  # số điện thoại thiếu, biển số, số nhà, "12 Lạch Tray"
+_O = re.compile(r'(?:^|\W)(?:[Ởở]|[Tt]ại|[Tt]ới|[Đđ]ến|[Bb]ên)\s+[A-ZĐÀ-Ỹ]\w*\s+[A-ZĐÀ-Ỹ]\w')  # "ở Kiến An", "bên Sao Mai"
+_CHU_SO = re.compile(r'(?:\b(?:khong|linh|le|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin|muoi|tram)\b[\s,.-]*){5,}')
+_NOI_KHAC = re.compile(r'(?i)@|https?:|www\.|\b[\w-]+\.(?:com|vn|net|org|info|io|me|co|shop|store|xyz|link|site|online|top|example)\b|\bgmail\b')
+_DANH = re.compile(r'\b(anh|chị|cô|chú|bác|ông|bà|cậu|dì|thím|mợ|cụ|sếp|em|ms|mr|mrs|miss)\.?\s+([^\W\d_]+)')
+# Từ đứng sau "anh", "chị" mà không phải tên người
+_SAU = set('em chị anh ấy này kia nào ơi nên thấy có là đang muốn hỏi cần cho với và được sẽ phải không nghĩ làm viết ta chủ nhé xem giúp thì đã vừa mới cũng còn hay hoặc bị bảo nói trong ngoài đó đây mình tôi bạn biết chưa chọn dùng gửi duyệt đọc sửa nhắc giao nhận báo trả lời tự hãy đi về ở con à ạ nhỉ rồi sao gì vẫn đều cùng khác trên dưới phụ trách quản lý để từ theo của như mà nếu khi hơi rất quá lại chia đăng dựng soạn lập tính tìm xin thử mở chạy lên nhìn'.split())
+# Từ thường được viết hoa đầu câu hoặc là tên chung, không phải tên riêng của ai
+_THUONG = set("""ai và bài bao bạn bản bảng báo bên bí bị bỏ bước bộ bởi các cách cái cảm cần câu có còn công cũng cho chưa chúng chủ chỉ chọn chuyện chất cuối của cùng cụ dài dùng dưới dự dạng do đã đang đăng đánh đặt để đề đến đều điểm điều đó đoạn đội đọc đối đơn được đúng đưa em gần giải giúp giữa giao giờ gì gửi góp hai hay hãy hỏi hôm hiện hình hướng kênh kế kết khi không khác khóa kho kịch kiểm kiểu kinh là làm lần lại lên lịch liệu loại lúc luôn lý lời mà mấy mẫu mình mỗi một mọi mới mở muốn mục nào này nay nếu nên nội nói nơi nút nhân nhắc nhóm những như nhìn nhiều nhưng ở phải phần phòng phụ quá quảng quy quản ra rất rồi sao sau sẽ sửa số so soát sản tại tác tạo tập tất tên thế theo thì thử thêm thấy thời thông thứ tiếp tiêu tin tìm tính tóm tôi tốt tới trang trên trong trước trả từ tức tuần tháng ngày năm ưu vai vẫn vậy về vì việc viết video với vừa xem xin xong xóa ý yêu đây đầu câu chào cảm ơn mục thiết phân phương quy ngoài nhờ dạo hỗ sáng chiều tối nửa
+    ai seo pos crm kpi erp roi roas ctr cpm cpc cta luồng api ads ad faq pdf excel word email sms qr html css web website landing page app blog content marketing media video reels reel short shorts facebook youtube tiktok instagram google drive docs sheet sheets claude pancake cake meta threads linkedin shopee lazada canva capcut photoshop leader team deadline brief hook script storyboard ab b2b b2c ok okay fanpage
+    việt hpg yc""".split())
+_TRUNG_TEN = set('ai an bao binh cam cuc chi dao dung duc diem duyen giang ha hai hang hanh hoa hong hung huong khoa kien kim lam lan le lien linh loan long ly mai minh my nam nga ngan ngoc nhan nhi nhung oanh phuc phuong quang quy quyen sen son tam tan thanh thao thi thinh tho thu thuy tien toan trang trinh tu tuan van vi viet vinh xuan yen'.split())
 
 def _gap(s):
     """Bỏ dấu mà giữ nguyên độ dài, để vị trí trong chữ gốc không lệch."""
     return ''.join((bo_dau(c) or ' ')[:1] for c in s)
+
+
+_THUONG |= {k for t in _THUONG if (k := _gap(t)) not in _TRUNG_TEN}  # người gõ không dấu; trùng tên người thì vẫn coi là tên
 
 
 def _ten_bang(d, cau):
@@ -81,27 +108,39 @@ def _che_ten(chu, b):
             if tuple(gap[i:i + len(k)]) == k:
                 j, thay = i + len(k) - 1, t
                 break
-        if j is None and tu[i][0] in mot:
-            j, thay = i, mot[tu[i][0]]
+        if j is None and (t := tu[i][0][:1].upper() + tu[i][0][1:].lower()) in mot and (hoa[i] or len(t) > 2 and t.lower() not in _THUONG):
+            j, thay = i, mot[t]
         if j is None and hoa[i] and (gap[i] in HO and het(i) > i or i and lien[i - 1] and tu[i - 1][0].lower() in XUNG):
             j, thay = het(i), NGUOI
+        if j is None and hoa[i] and tu[i][0].lower() not in _THUONG:
+            j, thay = i, RIENG
+            while lien[j] and hoa[j + 1] and j - i < 4:
+                j += 1
         if j is None:
             i += 1
             continue
-        ra += [chu[den:tu[i].start()], thay]
+        ra += [chu[den:tu[i].start()], _ngoac(thay)]
         den, i = tu[j].end(), j + 1
     return ''.join(ra) + chu[den:]
 
 
+def _ngoac(t):
+    return t if t.startswith('[') else f'[{t}]'
+
+
+def _kin(chu):
+    """Có dấu hiệu chuyện riêng hoặc khóa: không gửi cả tin."""
+    thuong = ' '.join(chu.lower().split())
+    gap = ' '.join(_gap(thuong).split())
+    return bool(yc_tu_xa.che(chu) != yc_tu_xa._deu(chu) or _KHOA.search(chu) or _CHAN.search(thuong) or _HO_TEN.search(thuong) or _TEN_NOI.search(chu) or _CHAN_GAP.search(gap) or _TIEN.search(chu) or _SO_KIN.search(chu) or _O.search(chu) or _CHU_SO.search(gap) or _NOI_KHAC.search(chu)
+                or any(m[2] not in _SAU for m in _DANH.finditer(thuong)))
+
+
 def loc(chu, b, ten_tk=None):
     """Chữ đã che, hoặc None khi không dám chắc đã sạch: nơi gọi phải bỏ tin đó. b: bang(d). ten_tk: {mã tài khoản: chữ thay cho lời nhắc tên}."""
-    chu = NHAC.sub(lambda m: f' {(ten_tk or {}).get(m[1], "[người trong nhóm]")} ', chu or '')
-    chu = yc_tu_xa.che(chu)
-    for mau, thay in _THEM:
-        chu = mau.sub(thay, chu)
-    co_so = bool(re.search(r'\d', chu))
-    gap = ' '.join(_gap(chu.lower()).split())
-    if co_so and (_TIEN.search(gap) or _LUONG.search(chu)) or _KIN.search(gap) or _NHA.search(gap) or any(c.isupper() or c.isdigit() for c in _NOI.findall(chu)) or _LOI_KHACH.search(gap):
+    chu = yc_tu_xa._deu(chu).translate({91: '(', 93: ')'})  # ngoặc vuông chỉ dành cho phần máy đã che
+    phan = NHAC.split(chu)  # chữ, mã người, chữ, mã người...
+    if any(_kin(p) for p in phan[::2]) or _kin(' '.join(phan[::2])):
         return None
-    chu = _che_ten(chu, b)
-    return None if _SOT.search(chu) else chu.translate({60: '(', 62: ')'}).strip()
+    ra = [_SO_DAI.sub('[số dài]', _che_ten(p, b)) if i % 2 == 0 else f' {_ngoac((ten_tk or {}).get(p, "[người trong nhóm]"))} ' for i, p in enumerate(phan)]
+    return ' '.join(''.join(ra).translate({60: '(', 62: ')'}).split(' ')).strip()

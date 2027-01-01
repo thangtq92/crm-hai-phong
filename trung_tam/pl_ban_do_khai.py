@@ -59,7 +59,7 @@ LUONG = (
         ('nguoi', 'da:nha', 'Người phụ trách duyệt rồi mới đăng')]),
     ('hoi', 'Một câu hỏi cho nhân sự AI', 'Hỏi trong nhóm chat, AI trả lời ngay', [
         ('nguoi', 'tt', 'Nhắc tên một nhân sự AI kèm câu hỏi trong nhóm chat'),
-        ('tt', 'he:ai-noi', 'CRM che tên, số, giữ chỗ tiền trong mức tháng rồi mới gửi. Hết mức thì trả lời theo sổ việc'),
+        ('tt', 'he:ai-noi', 'CRM bỏ câu có thông tin khách, tiền, che tên viết hoa, giữ chỗ tiền trong mức tháng rồi mới gửi. Hết mức thì trả lời theo sổ việc'),
         ('he:ai-noi', 'tt', 'Câu trả lời vào đúng chủ đề. AI không tạo việc, không duyệt, không đổi tiền')]),
     ('yc', 'Một yêu cầu sửa CRM', 'Từ câu yêu cầu tới bản mới đang chạy', [
         ('he:doc', 'tt', 'CRM đọc tài liệu yêu cầu 10 phút một lần, việc mới vào ngăn Chờ duyệt'),

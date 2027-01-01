@@ -96,7 +96,7 @@ def ai_noi():
     lan, luc = nen.db().execute("SELECT COALESCE(SUM(luc>=?),0),MAX(luc) FROM ai_noi_so WHERE tin IS NOT NULL", (lui_ngay(1),)).fetchone()
     muc, chu = ('tot', '') if t['dung'] < t['tran'] else ('canh', 'Hết mức tiền tháng này')
     return [_nut('he:ai-noi', 'ngoai', 'AI trò chuyện', 'Trả lời câu hỏi trong nhóm chat của đội', muc, chu, o)], [
-        _duong('tt', 'he:ai-noi', 'Câu hỏi đã che tên, che số', SU, 'Có người nhắc tên kèm câu hỏi', muc, chu, luc, lan, don_vi='câu trong 24 giờ', dich=o),
+        _duong('tt', 'he:ai-noi', 'Câu hỏi đã lọc thông tin riêng', SU, 'Có người nhắc tên kèm câu hỏi', muc, chu, luc, lan, don_vi='câu trong 24 giờ', dich=o),
         _duong('he:ai-noi', 'tt', 'Câu trả lời', SU, 'Trả lời ngay trong chủ đề', muc, chu, luc, lan, don_vi='câu trong 24 giờ', dich=o)], []
 
 

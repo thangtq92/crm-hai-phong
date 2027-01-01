@@ -3,6 +3,7 @@ Dự án giả trả lời theo hợp đồng ở loi/GIAO-KEO.md, mục Nội b
 import os
 import sqlite3
 import sys
+import threading
 import time
 from urllib.parse import parse_qs, urlsplit
 
@@ -250,7 +251,7 @@ with May(0) as m:
     # Việc duyệt từ trước khi có phần này: không tự mở, người duyệt bấm từng việc
     CU = (95000, 95001, 95002)
     for i in CU:
-        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,doi_boi) VALUES(?,?,'tay',?,'hang','2026-12-30T08:00:00','2026-12-30T09:00:00',1)", (i, f'tay:cu{i}', DU))
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,nguoi,hoi,tt,luc,doi,doi_boi) VALUES(?,?,'nv',?,?,'hang','2026-12-30T08:00:00','2026-12-30T09:00:00',1)", (i, f'nv:chat:cu{i}', A, DU))
         c.execute("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,tu,luc,tin) VALUES('yc',?,?,'mkt-website','Việc cũ','x','x',?)", (MK, f'yc:{i}', g))
     nut = lambda: {r['id']: bool(r['tl'] and r['tl'].get('cu')) for r in Y.danh_sach('hang', 1, 50)['ds'] if r['id'] in CU}  # noqa: E731
     da_mo = lambda: {i for i in CU if f'yc-{i}' in gia.luot}  # noqa: E731
@@ -292,6 +293,113 @@ with May(0) as m:
     c.execute("UPDATE yc_tro_ly SET thu_luc=''")
     V.mot_luot()
     kt('đã bấm mà dự án tắt: có lại thì tự mở một lượt', da_mo() == set(CU))
+    kt('việc cũ: người đứng tên là người đã gửi yêu cầu, không phải người mở chủ đề', gia.luot['yc-95000']['b']['nguoi_id'] == 502, gia.luot['yc-95000']['b'])
+    c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,doi_boi) VALUES(95010,'tay:la','tay',?,'hang','2026-12-30T08:00:00','2026-12-30T09:00:00',1)", (DU,))
+    g7 = noi(A, 'chủ đề của người khác', agent=None)[0]
+    c.execute("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,tu,luc,tin) VALUES('yc',?,'yc:95010','mkt-website','Việc cũ','x','x',?)", (MK, g7))
+    TL.chuyen_cu(CA.VAI)
+    duyet(95010)
+    V.mot_luot()
+    dong = lambda i, n='hang': next((r['tl'] for r in Y.danh_sach(n, 1, 50)['ds'] if r['id'] == i), None) or {}  # noqa: E731
+    kt('không rõ ai giao: duyệt lại cũng không tự mở, màn nói sẽ chạy dưới tên người duyệt', 'yc-95010' not in gia.luot and dong(95010).get('cu') and dong(95010).get('duoi_ban'), dong(95010))
+    X.body = {'id': 95010}
+    r, ma = [], threading.Barrier(4)
+
+    def bam_cung():
+        ma.wait()
+        try:
+            r.append(bam(X)['ma'])
+        except nen.Loi as e:
+            r.append(e.code)
+        nen.nha()
+    ds = [threading.Thread(target=bam_cung) for _ in range(4)]
+    [x.start() for x in ds]
+    [x.join() for x in ds]
+    kt('bốn người bấm cùng lúc: một lượt, một tin báo, đứng tên người bấm', list(gia.luot).count('yc-95010') == 1 and gia.luot['yc-95010']['b']['nguoi_id'] == 501 and sum('đã mở ở dự án' in x[0] for x in chu_de(g7)) == 1 and set(r) <= {'YC-95010', 409}, (r, chu_de(g7)))
+    kt('bấm lại việc đã mở: 409', q.post(D, {'id': 95010})[0] == 409)
+    _, _, yv = noi(A, DU)
+    kt('việc chưa duyệt: bấm mở bị từ chối', q.post(D, {'id': yv})[0] == 409 and f'yc-{yv}' not in gia.luot)
+
+    # ---------- Không mượn quyền người duyệt ----------
+    c.execute('UPDATE thanh_vien SET mo=0 WHERE tai_khoan_id=?', (A,))
+    duyet(yv)
+    V.mot_luot()
+    kt('hồ sơ người giao bị đóng sau khi giao: không mở, nói rõ', f'yc-{yv}' not in gia.luot and 'đóng hồ sơ' in so('SELECT ly FROM yc_tro_ly WHERE khoa=(SELECT khoa FROM yc_muc WHERE id=?)', yv))
+    _, r, yd = noi(A, DU)
+    kt('hồ sơ bị đóng rồi mới giao: từ chối, không ghi', yd is None and 'đóng hồ sơ' in r, r)
+    c.execute('UPDATE thanh_vien SET mo=1 WHERE tai_khoan_id=?', (A,))
+    _, r, yc_ = noi(C, DU)
+    kt('người giao chưa có hồ sơ: nói trước trong nhóm và ở màn duyệt', 'dưới tên người duyệt' in r and dong(yc_, 'moi').get('duoi_ban') is True and dong(yc_, 'moi').get('cu') is False, (r, dong(yc_, 'moi')))
+
+    # ---------- Chữ dự án trả về ----------
+    KHOA = 'sk-ant-' + 'abcdefgh12345678'
+    BAN = f'<@all> gọi 0912345678, thư a.b@gmail.com, khóa {KHOA}'
+    gl, _, yl = noi(Q, DU)
+    duyet(yl)
+    V.mot_luot()
+    t = moc()
+    for s in ({'tt': 'loi', 'ly': BAN}, {'tt': 'cho_duyet', 'buoc': BAN}, {'tt': 'dung', 'ly': {'x': 1}}):
+        gia.tt[f'yc-{yl}'] = s
+        V.hoi()
+    o_cu, gia.o = gia.o, [{'ma': 'la', 'ten': 'Ô lạ ' + BAN, 'bat_buoc': True}]
+    gh, _, _ = noi(Q, 'Viết bài mới về nhân sự')
+    gia.o, goi_cu = o_cu, du_an.goi
+
+    def goi_loi(*a, **k):
+        raise nen.Loi(BAN, 400)
+    du_an.goi = goi_loi
+    ge, _, ye = noi(Q, DU)
+    duyet(ye)
+    V.mot_luot()
+    du_an.goi = goi_cu
+    chu = repr(chu_de(gl, t) + chu_de(gh) + chu_de(ge)) + repr([tuple(r) for r in c.execute('SELECT * FROM yc_tro_ly')])
+    kt('lý do, tên bước, tên ô, câu lỗi của dự án: bỏ mã nhắc tên, che số, email, khóa', len(chu_de(gl, t)) == 3 and 'Ô lạ' in chu and not [x for x in ('<@all>', '0912345678', 'a.b@gmail', KHOA) if x in chu], chu[:600])
+
+    # ---------- Đứt mạng, đổi ý giữa lúc mở ----------
+    gd, _, y11 = noi(Q, DU)
+    duyet(y11)
+    gia.che = 'dut'
+    V.mot_luot()
+    try:
+        yc_sua.sua(Q, y11, DU + '\nGhi chú: thêm', 3)
+        kt('đã gửi mà chưa rõ kết quả: khóa sửa đề', False)
+    except nen.Loi as e:
+        kt('đã gửi mà chưa rõ kết quả: khóa sửa đề', 'dự án' in e.msg)
+    c.execute("UPDATE yc_tro_ly SET thu_luc=''")
+    gia.goi_ds.clear()
+    V.mo()
+    kt('thử lại: hỏi dự án trước, đã có thì không gửi nữa', [x[1] for x in gia.goi_ds if f'yc-{y11}' in str(x[3])] == ['GET'] and tt(y11) == 'gui', gia.goi_ds)
+    gd, _, y12 = noi(Q, DU)
+    duyet(y12)
+    gia.che = 'dut'
+    V.mot_luot()
+    duyet(y12, 'tam')
+    V.mot_luot()
+    V.mot_luot()
+    bao = lambda i: so("SELECT COUNT(*) FROM tb_tin WHERE tai_khoan_id=1 AND tieu LIKE ?", f'YC-{i} vẫn đang chạy%')  # noqa: E731
+    kt('đứt mạng rồi bỏ duyệt: báo người duyệt vào hủy đúng một lần', sum('đúng lúc bị bỏ duyệt' in x[0] for x in chu_de(gd)) == 1 and bao(y12) == 1 and tt(y12) == 'tam', chu_de(gd))
+    ga, _, y14 = noi(Q, DU)
+    duyet(y14)
+    goi_cu = du_an.goi
+
+    def rut(ma, mt, duong, body=None, cho=10):
+        if mt == 'POST':
+            duyet(y14, 'loai')
+        return goi_cu(ma, mt, duong, body, cho)
+    du_an.goi = rut
+    V.mot_luot()
+    du_an.goi = goi_cu
+    kt('bị loại đúng lúc đang mở: vẫn ở Loại trừ, báo người duyệt vào hủy', tt(y14) == 'loai' and bao(y14) == 1 and 'đúng lúc bị bỏ duyệt' in chu_de(ga)[-1][0], chu_de(ga))
+    _, _, y13 = noi(Q, DU)
+    duyet(y13)
+    gia.che = 'tat'
+    c.execute("UPDATE yc_tro_ly SET da_gui='x',da=? WHERE khoa=(SELECT khoa FROM yc_muc WHERE id=?)", (DA, y13))
+    duyet(y13, 'moi')
+    V.mot_luot()
+    gia.che = ''
+    V.mot_luot()
+    yc_sua.sua(Q, y13, DU + '\nGhi chú: thêm', 3)
+    kt('dự án xác nhận chưa mở: mở khóa sửa đề, không báo hủy', bao(y13) == 0 and f'yc-{y13}' not in gia.luot)
     _, r, yn = noi(Q, 'x' * 1800)
     kt('lời giao quá dài: nói rõ, không cắt lén', yn is None and ('quá' in r or 'ô' in r), r)
     nen.nha()
