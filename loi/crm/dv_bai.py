@@ -127,6 +127,8 @@ def buoc(x, b):
         ngay, gio = doc_ngay(b.get('ngay') or h['ngay'], 'Ngày đăng', False), doc_gio(b.get('gio') or h['gio'])
         if not ngay:
             raise Loi('Chọn ngày đăng để lên lịch')
+        if h['kenh'] == 'web' and b.get('dau') != dv_web.dau(h, dv_web.o_web(db, h['id'])):  # duyệt bài web là chốt bản sẽ đăng, nên phải đúng bản người duyệt đã đọc
+            raise Loi('Bài không còn đúng như bản bạn đang xem. Mở lại bài, đọc bản mới rồi hãy duyệt', 409)
         d = dict(tt=LICH, ngay=ngay, gio=gio, tra='', duyet_id=h['duyet_id'] or (uid if uid != h['viet_id'] else None))
     elif viec == 'dang':
         link, ngay = dich_vu.doc_link(b.get('link'), 'Link bài đã đăng'), doc_ngay(b.get('dang_ngay') or hom_nay(), 'Ngày đăng thật')
@@ -189,7 +191,10 @@ def cau_cam(db, *chu):
 
 def soi_cam(cam, *chu):
     """Câu cấm nào có trong các đoạn chữ này. cam: danh sách đã đọc, để soi nhiều bài mà chỉ hỏi CSDL một lần."""
-    dinh = set(marketing.soi('\n'.join(chu), cam, gia=False))
+    chu = '\n'.join(chu)
+    gon = marketing._gon(chu)
+    cam = [c for c in cam if all(t in gon for t in marketing._gon(c).split())]  # lọc nhanh: câu có chữ không hề xuất hiện trong bài thì khỏi soi kỹ
+    dinh = set(marketing.soi(chu, cam, gia=False))
     return [c for c in cam if f'Câu cấm "{c}"' in dinh]
 
 

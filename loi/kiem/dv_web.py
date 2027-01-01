@@ -75,9 +75,14 @@ def bai(t, ten=MO + ' có đủ không', nd=ND, duyet=True, gio='09:00', ngay=1,
     assert r[0] == 200, r
     if duyet:
         t.s1.post('dv/bai/buoc', id=i, viec='gui')
-        r = t.ql.post('dv/bai/buoc', id=i, viec='duyet')
+        r = duyet_bai(t, i)
         assert r[0] == 200, r
     return i
+
+
+def duyet_bai(t, i, **k):
+    """Duyệt như trên màn: mở bài ra đọc rồi gửi lại dấu của đúng bản đó."""
+    return t.ql.post('dv/bai/buoc', id=i, viec='duyet', **dict(dau=t.ql.get('dv/bai/mot', id=i)[1].get('dau')) | k)
 
 
 def mot(t, i, m=None):
@@ -101,7 +106,7 @@ def _khoa_duyet(t, g, ok, ko):
         ko('ô sai bị chặn: ' + ten, a.post('dv/web/bai', id=i, **d), 400)
     a.post('dv/bai/buoc', id=i, viec='gui')
     ko('chờ duyệt thì khóa phần website', a.post('dv/web/bai', id=i, mo_ta='khác'), 409)
-    ql.post('dv/bai/buoc', id=i, viec='duyet')
+    duyet_bai(t, i)
     ko('đã duyệt thì quản lý cũng không sửa phần website', ql.post('dv/web/bai', id=i, mo_ta='khác'), 409)
     ko('đã duyệt thì không đổi nội dung', a.post('dv/bai', id=i, ten=MO + ' có đủ không', kenh='web', nd='khác', viet_id=t.id1, ngay=ng(1)), 409)
     for cot, bang in (('nd', 'dv_bai'), ('ten', 'dv_bai'), ('mo_ta', 'dv_web')):
@@ -154,7 +159,7 @@ def _dang(t, g, ok, ko):
     r = a.post('dv/web/dua', id=i2, viec='dang')
     ok('trùng đường dẫn thì báo', 'Đường dẫn' in r[1].get('nhac', '') and len(g.bai) == 2, r)
     ok('mở lại bài đã đăng, duyệt lại rồi cập nhật đúng bài cũ', ql.post('dv/bai/buoc', id=i2, viec='mo_lai', nd='Sửa số liệu')[0] == 200 and a.post('dv/bai', id=i2, ten='Bài đã sửa', kenh='web', nd=ND + '\nThêm một ý', viet_id=t.id1, ngay=ng(1), gio='09:00')[0] == 200 and a.post('dv/bai/buoc', id=i2, viec='gui')[0] == 200
-       and ql.post('dv/bai/buoc', id=i2, viec='duyet')[0] == 200 and a.post('dv/web/dua', id=i2, viec='dang')[1]['tt'] == 'dang' and len(g.bai) == 2 and 'Thêm một ý' in g.bai[101]['content'])
+       and duyet_bai(t, i2)[0] == 200 and a.post('dv/web/dua', id=i2, viec='dang')[1]['tt'] == 'dang' and len(g.bai) == 2 and 'Thêm một ý' in g.bai[101]['content'])
 
 
 def _trung(t, g, ok, ko):

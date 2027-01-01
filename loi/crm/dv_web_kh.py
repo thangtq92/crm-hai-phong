@@ -71,9 +71,3 @@ def nap(x, b):
             db.execute('INSERT OR REPLACE INTO dv_web_kh(ma,doi_id) VALUES(?,?)', (v['ma'], i))
             da += 1
     return dict(so=da)
-
-
-def kiem_mau():
-    """Cho bài kiểm: lỗi trong tệp mẫu, rỗng là đúng."""
-    ds = [v for d in mau() for v in d['viec']]
-    return [v.get('ma') for v in ds if set(v) != {'ma', 'ten', 'nguoi', 'cach', 'xong_khi', 'can_duyet'} or not all(v[k] for k in ('ma', 'ten', 'nguoi', 'cach', 'xong_khi')) or len(v['ten']) > 160 or len(v['xong_khi']) > 1000] + ([] if len({v['ma'] for v in ds}) == len(ds) else ['trùng mã'])

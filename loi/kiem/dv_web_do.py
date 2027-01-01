@@ -132,10 +132,16 @@ def _do(t, g, ok):
     g.hong = {}
 
 
+def _mau_sai(mau):
+    """Việc viết sai dạng trong tệp kế hoạch mẫu, rỗng là đúng."""
+    ds = [v for d in mau for v in d['viec']]
+    return [v.get('ma') for v in ds if set(v) != {'ma', 'ten', 'nguoi', 'cach', 'xong_khi', 'can_duyet'} or not all(v[k] for k in ('ma', 'ten', 'nguoi', 'cach', 'xong_khi')) or len(v['ten']) > 160 or len(v['xong_khi']) > 1000] + ([] if len({v['ma'] for v in ds}) == len(ds) else ['trùng mã'])
+
+
 def _ke_hoach(t, ok):
     from crm import dv_web_kh
     ql, a = t.ql, t.s1
-    ok('tệp kế hoạch mẫu đúng dạng, sáu đợt', not dv_web_kh.kiem_mau() and len(dv_web_kh.mau()) == 6, dv_web_kh.kiem_mau())
+    ok('tệp kế hoạch mẫu đúng dạng, sáu đợt', not _mau_sai(dv_web_kh.mau()) and len(dv_web_kh.mau()) == 6, _mau_sai(dv_web_kh.mau()))
     d = ql.get('dv/web/ke-hoach')[1]['dot']
     ma = [v['ma'] for x in d for v in x['viec']]
     ok('xem kế hoạch: chưa có việc nào', len(ma) >= 30 and not any(v['da_co'] for x in d for v in x['viec']) and ql.get('dv/web')[1]['ke_hoach'] == dict(tong=len(ma), da_co=0))

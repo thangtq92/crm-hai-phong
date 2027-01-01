@@ -10,7 +10,7 @@ import ssl
 import threading
 import time
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
 from . import core
@@ -162,7 +162,7 @@ class _Luot:
             return dict(duong=duong, ms=r['ms'] if r else None, kb=None, tieu_de='', loi=['khong_mo'], anh=0)
         tieu, loi, thieu, ds = soi(_chu(r['than']))
         for a in ds:
-            a = urljoin(r['url'], a)
+            a = W.noi_dai(r['url'], a)
             if W.hop_le(a) and len(anh) < SO_ANH:
                 anh.setdefault(a, duong)
         kb = round(len(r['than']) / 1024)

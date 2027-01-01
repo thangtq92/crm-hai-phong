@@ -5,6 +5,7 @@ from . import dv_ben_khach as bk, dv_loc_ky, dich_vu, dv_cd
 from . import dv_bai as bai
 from . import dv_mkt as M
 from . import dv_nh_doc as nh
+from . import dv_web
 from .core import chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, one, rows
 
 COT = """SELECT b.id,b.ten,b.kenh,b.cd_id,c.ten cd,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt,b.tra,b.link,b.thiet_ke,b.nd<>'' co_nd,b.dang_ngay,b.goc_id,b.gui_luc,b.updated,b.dt,b.nh_id,k.ten nh
@@ -98,7 +99,8 @@ def mot(x):
     goc = b['goc_id'] or b['id']
     ten = lambda bang, i: (one(x.db.execute(f'SELECT ten FROM {bang} WHERE id=? AND bo=0', (i,))) or {}).get('ten')  # noqa: E731
     b.pop('bo')
-    return b | {'cd': ten('dv_cd', b['cd_id']), 'hm': ten('dv_hm', b['hm_id']), 'nh': nh.cua_bai(x.db, b), 'cam': bai.cau_cam(x.db, b['ten'], b['nd']), 'lich_su': M.ds_nk(x.db, 'bai', b['id']),
+    web = {'dau': dv_web.dau(b, dv_web.o_web(x.db, b['id']))} if b['kenh'] == 'web' else {}  # gửi lại khi duyệt
+    return b | web | {'cd': ten('dv_cd', b['cd_id']), 'hm': ten('dv_hm', b['hm_id']), 'nh': nh.cua_bai(x.db, b), 'cam': bai.cau_cam(x.db, b['ten'], b['nd']), 'lich_su': M.ds_nk(x.db, 'bai', b['id']),
                 'kenh_khac': rows(x.db.execute('SELECT id,kenh,tt FROM dv_bai WHERE bo=0 AND id<>? AND (id=? OR goc_id=?) ORDER BY id LIMIT 20', (b['id'], goc, goc)))}
 
 

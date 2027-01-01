@@ -50,6 +50,14 @@ def hop_le(url):
     return u if u.scheme == 'https' and cong in (None, 443) and '@' not in u.netloc and len(ten) <= 253 and TEN_MAY.fullmatch(ten) else None
 
 
+def noi_dai(goc, a):
+    """Địa chỉ a viết trong trang goc thành địa chỉ đầy đủ, '' khi viết hỏng (ví dụ https://[abc/)."""
+    try:
+        return urljoin(goc, a)
+    except ValueError:
+        return ''
+
+
 def doc_dia_chi(v):
     """'https://ten-mien' hoặc Loi."""
     s = v.strip() if isinstance(v, str) else ''
@@ -134,24 +142,28 @@ def _duong(u):
 
 
 def _doc(r, tran, het):
-    """(dữ liệu, có bị cắt vì quá trần không). Giải nén từng phần để gói nhỏ không bung thành khổng lồ."""
+    """(dữ liệu, có bị cắt vì quá trần không). Giải nén từng phần để gói nhỏ không bung thành khổng lồ. Trần tính cho cả byte nhận về lẫn byte đã giải nén; gói nén đã kết thúc thì thôi đọc."""
     nen = (r.getheader('Content-Encoding') or '').strip().lower()
     if nen not in ('', 'gzip', 'identity'):
         raise Hong('Website trả về kiểu nén lạ')
     gz, kq, n = zlib.decompressobj(31) if nen == 'gzip' else None, [], 0
+    tho = 0
     while True:
         k = r.read1(65536)
         if time.monotonic() >= het:  # xét sau khi đọc: hết hạn thì ổ nối bị cắt, nhìn giống như bên kia đã gửi xong
             raise Hong('Website trả lời quá chậm')
         if not k:
             break
+        tho += len(k)
         if gz:
-            k = gz.decompress(k, tran + 1)
+            k = gz.decompress(k, tran + 1 - n)
         n += len(k)
         kq.append(k)
-        if n > tran or gz and gz.unconsumed_tail:
+        if gz and gz.eof and n <= tran:
+            break
+        if n > tran or tho > tran:
             return b''.join(kq)[:tran], True
-    if not gz and r.length or gz and n and not gz.eof:
+    if not gz and r.length or gz and tho and not gz.eof:
         raise Hong('Đường truyền đứt giữa chừng')
     return b''.join(kq), False
 
@@ -202,7 +214,7 @@ def tai(url, tran=TRAN, han=CHO, bo_than=False):
         r = _goi(u, 'GET', None, {}, tran, han, bo_than)
         if r['ma'] not in (301, 302, 303, 307, 308):
             return r | dict(url=url)
-        url = urljoin(url, r['dau'].get('Location') or '')
+        url = noi_dai(url, r['dau'].get('Location') or '')
     raise Hong('Trang chuyển hướng quá nhiều lần')
 
 

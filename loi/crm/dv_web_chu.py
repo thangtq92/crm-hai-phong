@@ -17,8 +17,8 @@ _KE = re.compile(r'\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?')
 DAI_DOAN, DAI_CAU, CACH_MUC = 120, 30, 350  # số chữ: đoạn dài nhất, câu dài nhất, khoảng cách giữa hai tiêu đề phụ
 
 
-def thoat(s):
-    return html.escape(s, quote=True).replace('[', '&#91;').replace(']', '&#93;')
+def thoat(s, quote=True):
+    return html.escape(s, quote=quote).replace('[', '&#91;').replace(']', '&#93;')
 
 
 def dong(s):

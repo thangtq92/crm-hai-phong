@@ -5,6 +5,7 @@ import base64
 import datetime as dt
 import json
 import re
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, unquote, urlsplit
@@ -66,6 +67,8 @@ class Gia:
                 self.ra(kq[0], kq[1], X_WP_TotalPages='1')
         self.sv = ThreadingHTTPServer(('127.0.0.1', 0), H)
         self.sv.daemon_threads = True
+        bao = self.sv.handle_error
+        self.sv.handle_error = lambda *k: None if isinstance(sys.exc_info()[1], OSError) else bao(*k)  # bên gọi bỏ đi giữa chừng là chuyện cố ý
         self.cong = self.sv.server_address[1]
         threading.Thread(target=self.sv.serve_forever, daemon=True).start()
 

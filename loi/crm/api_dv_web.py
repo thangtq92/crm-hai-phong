@@ -58,7 +58,7 @@ def dua(x):
 
 @route('POST', '/api/dv/web/doc-lai', quyen=MAN)
 def doc_lai(x):
-    return V.doc_lai(x, x.body)
+    return D.doc_lai(x, x.body)
 
 
 @route('GET', '/api/dv/web/do', quyen=MAN)

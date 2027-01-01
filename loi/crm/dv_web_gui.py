@@ -1,7 +1,7 @@
 """Các lượt gọi sang WordPress để tạo, sửa, tìm một bài. Chạy lúc đã nhả khóa ghi nên không đụng CSDL. Luật được đưa lên hay không nằm ở dv_web.py."""
 import datetime as dt
 import hashlib
-import html
+import json
 import re
 
 from . import dv_web_chu as C
@@ -10,21 +10,23 @@ from .nguon import wordpress as W
 
 VIEC = {'nhap': ('draft', 'Đưa bản nháp lên website'), 'hen': ('future', 'Hẹn giờ đăng trên website'), 'dang': ('publish', 'Đăng lên website'), 'go': ('draft', 'Gỡ khỏi website')}
 SEO = 'Mô tả chưa sang được, dán tay vào ô SEO của bài trong WordPress'
-_COT = 'id,status,link,slug,content,date_gmt'
+_COT = 'id,status,link,slug,title,content,excerpt,categories,date_gmt'
 
 
 def _id(p):
     return p['id'] if isinstance(p, dict) and isinstance(p.get('id'), int) and p['id'] > 0 else 0
 
 
-def _tho(p):
-    c = p.get('content')
-    return c['raw'] if isinstance(c, dict) and isinstance(c.get('raw'), str) else ''
+def _tho(p, o='content'):
+    """Chữ gốc của một ô, None khi website không cho đọc."""
+    c = p.get(o)
+    return c['raw'] if isinstance(c, dict) and isinstance(c.get('raw'), str) else None
 
 
 def dau_tho(p):
-    s = _tho(p)
-    return hashlib.sha256(s.encode('utf-8', 'replace')).hexdigest() if s else ''
+    """Dấu của bản đang nằm trên website: nội dung, tiêu đề, mô tả, đường dẫn. '' khi không đọc được nội dung gốc."""
+    o = [_tho(p), _tho(p, 'title'), _tho(p, 'excerpt'), p.get('slug')]
+    return '' if o[0] is None else hashlib.sha256(json.dumps(o).encode()).hexdigest()
 
 
 def nhan_ban(w):
@@ -34,7 +36,7 @@ def nhan_ban(w):
 
 def dung_ban(p, w):
     """Website đang giữ đúng bản đã duyệt. Website không cho đọc nội dung gốc thì coi như đúng."""
-    return not _tho(p) or nhan_ban(w) in _tho(p)
+    return _tho(p) is None or nhan_ban(w) in _tho(p)
 
 
 def hoi(d, i):
@@ -54,7 +56,7 @@ def tim(d, ma):
         ds, _ = W.api(d, 'GET', 'wp/v2/posts', q | dict(status='publish,future,draft,pending,private', context='edit', per_page=10, _fields=_COT))
         if not isinstance(ds, list):
             raise Loi('Câu trả lời của website không đọc được')
-        if co := [p for p in ds if _id(p) and (p.get('slug') == ma or ma in _tho(p))]:
+        if co := [p for p in ds if _id(p) and (p.get('slug') == ma or ma in (_tho(p) or ''))]:
             return min(co, key=_id)
     return None
 
@@ -85,22 +87,36 @@ def _seo(d, i, w):
         return SEO
 
 
+def so_cm(p):
+    """Mã các chuyên mục bài đang nằm."""
+    return [c for c in p['categories'] if isinstance(c, int)] if isinstance(p.get('categories'), list) else []
+
+
+def khop(p, w, viec, hen):
+    """Website đã ở đúng trạng thái mà lệnh viec muốn: lệnh đó chắc chắn đã xong."""
+    return trang_thai(p) == ('nhap' if viec == 'go' else viec) and (viec == 'go' or dung_ban(p, w)) and (viec != 'hen' or p.get('date_gmt') == hen)
+
+
 def gui(d, b, w, viec, hen, luu_ma, de):
-    """Cả một lượt đưa lên. luu_ma(mã bài WordPress): gọi ngay khi biết mã. de: đồng ý đè lên chỗ sửa tay. -> (bài trên website, [câu nhắc])"""
-    p = hoi(d, w['wp_id']) if w['wp_id'] else None
+    """Cả một lượt đưa lên. w['y_dinh'], w['cm_gui']: của lượt trước. luu_ma(mã bài WordPress, chuyên mục mặc định): gọi ngay khi biết mã. de: đồng ý đè lên chỗ sửa tay. -> (bài trên website, [câu nhắc])"""
+    p = hoi(d, w['wp_id']) if w['wp_id'] else tim(d, w['ma']) if viec == 'go' else None
     muon, nhac = VIEC[viec][0], []
     if viec == 'go' and not p:
         return None, ['Bài không còn trên website']
     dau_moi = nhan_ban(w)
-    than = dict(title=html.escape(b['ten'], quote=False), content=f"{C.sang_html(b['nd'])}\n<!-- {dau_moi} -->", excerpt=html.escape(w['mo_ta'], quote=False)) | ({'categories': w['chuyen_muc']} if w['chuyen_muc'] else {})
-    if not p:
-        p = tim(d, w['ma']) or _tao(d, w['ma'], than)
-        luu_ma(p['id'])
-    elif w['dau_web'] and dau_tho(p) not in ('', w['dau_web']) and viec != 'go' and not de:
+    than = dict(title=C.thoat(b['ten'], False), content=f"{C.sang_html(b['nd'])}\n<!-- {dau_moi} -->", excerpt=C.thoat(w['mo_ta'], False))
+    cm, moi = w['chuyen_muc'], not w['wp_id'] or not p
+    if moi:
+        p = p or tim(d, w['ma']) or _tao(d, w['ma'], than)  # tạo không kèm chuyên mục nên website tự xếp vào chuyên mục mặc định: nhớ lại để sau này trả về
+        luu_ma(p['id'], so_cm(p))
+    elif not cm and w['cm_gui'] and viec != 'go' and not (cm := w['cm_goc']):
+        nhac.append('Bài vẫn nằm ở chuyên mục cũ trên website. Chọn chuyên mục khác ở CRM, hoặc đổi trong WordPress')
+    than |= {'categories': cm} if cm else {}
+    if not moi and not w['y_dinh'] and w['dau_web'] and dau_tho(p) not in ('', w['dau_web']) and viec != 'go' and not de:
         raise Loi('Bài này đã bị sửa tay trong WordPress sau lần đưa lên trước. Đưa tiếp thì phần sửa tay bị thay bằng bản đã duyệt ở CRM. Muốn thay thì xác nhận rồi gửi lại', 409)
     i, dang_hien = p['id'], p.get('status') == 'publish'
     if dang_hien and viec in ('nhap', 'hen'):
-        raise Loi('Bài đang hiện trên website nên không đổi về nháp hay hẹn giờ. Bấm Đọc lại để CRM cập nhật', 409)
+        raise Loi('Bài đang hiện trên website nên không đổi về nháp hay hẹn giờ. Bấm Kiểm lại để CRM cập nhật', 409)
     duong = w['duong_dan'] or C.duong_dan(b['ten']) or f"bai-{b['id']}"
     sua = dict(status=muon) if viec == 'go' else than | dict(slug=duong, status=muon)
     if viec == 'hen':
@@ -116,7 +132,7 @@ def gui(d, b, w, viec, hen, luu_ma, de):
             r = hoi(d, i)
         except Loi:
             r = None
-        if not r or r.get('status') != muon or viec != 'go' and (dau_moi not in _tho(r) or r.get('slug') == w['ma']) or viec == 'hen' and r.get('date_gmt') != hen:
+        if not r or r.get('status') != muon or viec != 'go' and (dau_moi not in (_tho(r) or '') or r.get('slug') == w['ma']) or viec == 'hen' and r.get('date_gmt') != hen:
             raise e from None
     if viec != 'go':
         if r.get('status') == muon and muon == 'publish' and r.get('slug') != duong:

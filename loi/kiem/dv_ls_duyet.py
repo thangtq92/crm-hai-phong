@@ -74,7 +74,7 @@ def kiem(t):
     lam(a, 'dv/bai/buoc', id=bai, viec='gui')
     lam(ql, 'dv/bai/buoc', id=bai, viec='tra', nd='Sửa đoạn mở đầu')
     lam(a, 'dv/bai/buoc', id=bai, viec='gui')
-    lam(ql, 'dv/bai/buoc', id=bai, viec='duyet')
+    lam(ql, 'dv/bai/buoc', id=bai, viec='duyet', dau=ql.get('dv/bai/mot', id=bai)[1].get('dau'))
     ok('bài: hai lượt', [(x['kq'], x['lam'], x['cho']) for x in ls(loai='bai')['ds']] == [('duyet', [A], 0), ('tra', [A], 0)], ls(loai='bai')['ds'])
     sx = moi('dv/sx', loai='video', ten='Video lắp dựng', lam_id=A, lam2_id=B, han=ng(4))
     buoc = lambda m, viec, **k: lam(m, 'dv/sx/buoc', id=sx, viec=viec, **k)  # noqa: E731
