@@ -23,3 +23,11 @@ Kho thử tạo riêng để đo, không phải số liệu thật: 100.000 đơ
 
 ## Lúc đưa lên
 Lần mở đầu của mỗi dự án lâu hơn một lần vì sửa `don_so.py` làm sổ tính sẵn dựng lại, cộng đổi hai chỉ mục. Đo ở kho 100.000 đơn: 9 tới 11 giây, các lần sau 0,8 tới 0,9 giây.
+
+## Gói tải đầu sau khi ghép 12.8, 8 luồng và ngay-dau
+Byte sau nén. Nhánh 12.8 đã chuyển bớt tệp sang gói tải sau nên lần ghép này không phải chuyển thêm.
+
+| Dự án | Nhánh ngay-dau | Nhánh 12.8 | Sau ghép | Trần | Còn dư |
+|---|---|---|---|---|---|
+| an-cung | 244.730 | 239.638 | 239.547 | 245.000 | 5.453 |
+| msmile | 297.866 | 292.295 | 292.189 | 298.000 | 5.811 |
