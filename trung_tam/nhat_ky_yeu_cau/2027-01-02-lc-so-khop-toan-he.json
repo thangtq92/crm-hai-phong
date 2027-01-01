@@ -547,6 +547,35 @@
   ]
  },
  {
+  "id": "lc-0201-hoi-may-giao-7-ngay",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Máy tự giao việc sửa lỗi xét lỗi trong 7 lần 24 giờ, còn các màn đếm 7 ngày lịch kể cả hôm nay",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Máy tự giao việc có đổi sang đếm 7 ngày lịch như các màn không?",
+  "giai_phap": "Nên giữ nguyên, vì đổi mốc là đổi lúc máy tự giao việc. Chênh nhau chưa tới một ngày.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
   "id": "lc-0201-hoi-phieu-nguoi-khac-lam",
   "luc": "2027-01-02T02:20",
   "phien": "Cloud 02/01, lc, số khớp toàn hệ",

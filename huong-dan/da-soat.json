@@ -174,7 +174,7 @@
   "du_an/msmile/ads_that.py": "64923b14ca7c"
  },
  "doc-so-moi-sang": {
-  "loi/web/js/dashboard.js": "bac38d0df02c",
+  "loi/web/js/dashboard.js": "4d11d53408e3",
   "loi/web/js/bc-tong-quan.js": "ca80cf7883d1",
   "loi/web/js/bieu-do.js": "11d70d4536d7",
   "loi/web/js/ten-gon.js": "720464a71d55",
@@ -227,7 +227,7 @@
  "du-an-dich-vu": {
   "trung_tam/web/js/du-an-dv.js": "d7cff32deb86",
   "trung_tam/web/js/du-an.js": "394b54165855",
-  "trung_tam/web/js/tong-quan.js": "16b193ffab9d",
+  "trung_tam/web/js/tong-quan.js": "87aaadbf6808",
   "trung_tam/viec_dv.py": "6d956a097f8d",
   "trung_tam/du_an_dv.py": "553d30764f09",
   "loi/crm/dv_quyen.py": "562486692a77",
@@ -556,7 +556,7 @@
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tro-ly.js": "03dc867064cc",
-  "loi/web/js/dashboard.js": "bac38d0df02c",
+  "loi/web/js/dashboard.js": "4d11d53408e3",
   "loi/web/js/khoi-dong.js": "ebb82391a272",
   "loi/crm/rules.py": "98dbecd47bab",
   "loi/web/js/huong-dan.js": "a251ddbe6fee",
@@ -594,7 +594,7 @@
   "loi/crm/dau_vet.py": "55f13719ba5e"
  },
  "nhin-ca-cong-ty": {
-  "trung_tam/web/js/tong-quan.js": "16b193ffab9d",
+  "trung_tam/web/js/tong-quan.js": "87aaadbf6808",
   "trung_tam/toan_canh.py": "d377b7e655a2",
   "trung_tam/tai_khoan.py": "2ef2e45728d2",
   "trung_tam/web/js/vp-khung.js": "98a2fb34b408",
@@ -782,7 +782,7 @@
   "trung_tam/web/js/pl-bao-cao.js": "edc4db9c79a1",
   "trung_tam/pl_dieu_phoi.py": "98cbba43051c",
   "trung_tam/web/js/pl-dieu-phoi.js": "d8435e3bd7b3",
-  "trung_tam/pl_dau_vao.py": "f195540e3cc3",
+  "trung_tam/pl_dau_vao.py": "c7455180fddd",
   "trung_tam/pl_luong.py": "8b56dd11ccd4",
   "trung_tam/pl_nhom.py": "7acb462fd5e7",
   "trung_tam/web/js/pl-dau-vao.js": "42830757dd47",
@@ -805,7 +805,7 @@
   "trung_tam/web/js/phong-claude-canh.js": "56ea8e524beb",
   "trung_tam/web/js/phong-claude-bang.js": "9fe81a90135c",
   "trung_tam/so_yeu_cau.py": "7b219cee0f0e",
-  "trung_tam/lo_trinh.py": "7db200e173ee",
+  "trung_tam/lo_trinh.py": "a544a6417dea",
   "trung_tam/web/js/lo-trinh.js": "6ee2b72ef40f",
   "trung_tam/web/js/so-yeu-cau.js": "896da512d482",
   "trung_tam/yc_duyet.py": "5749c090ee84",

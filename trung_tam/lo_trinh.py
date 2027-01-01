@@ -90,13 +90,19 @@ def da_lam():
 
 # ---------- Đang làm, sắp làm ----------
 GOP_TU = 30  # câu ngắn hơn bấy nhiêu chữ cái ("Đồng ý", "Làm tiếp đi") giống nhau vẫn có thể là hai việc
+PHU_DINH = {'khong', 'dung', 'bo', 'chua', 'thoi', 'huy', 'ngung'}
 UU_TIEN = ('vuong', 'dang', 'cho_len', 'gui')  # việc gộp lấy trạng thái đứng trước nhất, để chỗ vướng không bị che
 
 
 def _cung_cau(a, b):
-    """Hai câu (đã bỏ dấu, bỏ ký hiệu) là một yêu cầu: giống hệt, hoặc câu này chép trọn câu kia và chỉ thêm tiêu đề."""
+    """Hai câu (đã bỏ dấu, bỏ ký hiệu) là một yêu cầu: giống hệt, hoặc câu này chép trọn câu kia và chỉ thêm tiêu đề ở đầu. Tiêu đề có số hay chữ phủ định thì coi là việc khác: gộp nhầm là mất việc, sót một dòng trùng thì không."""
     ngan, dai = (a, b) if len(a) <= len(b) else (b, a)
-    return len(ngan) >= GOP_TU and len(ngan) >= .6 * len(dai) and ngan in dai
+    if len(ngan) < GOP_TU or not dai.endswith(ngan):
+        return False
+    if ngan == dai:
+        return True
+    dau = dai[:-len(ngan)]
+    return len(ngan) >= .6 * len(dai) and dau[-1] == ' ' and not any(t in PHU_DINH or not t.isalpha() for t in dau.split())
 
 
 def _gop(ds):

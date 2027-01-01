@@ -81,7 +81,10 @@ def kiem(t):
     t.sql('UPDATE tasks SET due=date(due,?) WHERE customer_id=?', '-8 day', f)
     truoc, con = s1.get('viec/dem')[1], t.sql("SELECT COUNT(*) FROM tasks WHERE customer_id=? AND status='cho'", f)[0][0]
     ok('đếm trên menu chỉ đọc, chưa gộp mốc nào', con > 1 and not t.sql("SELECT 1 FROM tasks WHERE customer_id=? AND result='Gộp vào mốc sau'", f), con)
+    bc, kh = s1.get('bao_cao', tu=_ng(0), den=_ng(0))[1], s1.get('khach', loc='qua_han', moi_trang=200)[1]
+    ok('nhiều mốc dồn lại: Báo cáo Tổng quan đếm việc quá hạn như menu, chưa cần mở màn nào', bc['tong']['viec_qua_han'] == truoc['qua_han'], (bc['tong'], truoc))
     can = s1.get('dashboard', tu=_ng(0), den=_ng(0))[1]['can']
+    ok('nhiều mốc dồn lại: khách quá hạn trước và sau khi gộp mốc là một danh sách', {k['id'] for k in kh['ds']} == {k['id'] for k in s1.get('khach', loc='qua_han', moi_trang=200)[1]['ds']}, kh['tong'])
     ns = {d['id']: d['qua_han'] for d in ql.get('bao_cao/nhan_su', tu=_ng(0), den=_ng(0))[1]['ds']}.get(t.id1)
     tc, vp = goi(t, ['/noi-bo/toan-canh', dict(tu=_ng(0), den=_ng(0), ttu=_ng(-1), tden=_ng(-1))], ['/noi-bo/van-phong', dict(ngay=_ng(0))])
     ca_doi = ql.get('viec/dem')[1]

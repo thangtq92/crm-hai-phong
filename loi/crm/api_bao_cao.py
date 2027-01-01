@@ -19,7 +19,7 @@ def _chung(db, ai):
           SELECT COUNT(*) n FROM orders o{noi} WHERE o.status='Giao thành công' AND o.loai='Bán' GROUP BY o.customer_id)""", a).fetchone()
     s, a = _loc(ai, 'owner_id')
     qua_han = {r['ai']: r['n'] for r in db.execute(f"""SELECT COALESCE(owner_id,0) ai, COUNT(*) n FROM tasks
-        WHERE status='cho' AND due<?{s} GROUP BY 1""", [hom_nay(), *a])}
+        WHERE status='cho' AND due<? AND NOT ({rules.MOC_GOP}){s} GROUP BY 1""", [*[hom_nay()] * 3, *a])}
     ten = {r['id']: r for r in db.execute('SELECT id,name,role,active FROM users')}
     return dict(mua=mua, qua_han=qua_han, ten=ten, ban={i for i, u in ten.items() if quyen.la_sale(db, u['role'])})
 
