@@ -76,6 +76,7 @@ MAN = {
     'muc-tieu': ('Mục tiêu và giao việc', 'Mục tiêu từng quý, kết quả cần đạt và việc của từng người.', 'dich', 'cot', '#2f7de1'),
     'chat-nb': ('Chat nội bộ', 'Nhắn tin riêng, nhóm theo phòng, theo dự án và giao việc trong chat.', 'chat', 'chat', '#2f7de1'),
     'van-phong': ('Văn phòng', 'Từng phòng, từng người đang làm gì trong lúc này.', 'van_phong', 'the', '#1f9bb5'),
+    'van-phong-ai': ('Văn phòng Agent', 'Bốn phòng AI ngồi chung một văn phòng: ai đang làm, ai đang chờ, ai đang vướng.', 'van_phong', 'the', '#2f7de1'),
     'bo-nao': ('Bản đồ bộ não', 'Tri thức mọi dự án trên một bộ não: việc nào làm trước, đường đi từng quý, tra cứu trong vài giây.', 'nao', 'vong', '#7a5bd0'),
     'nhan-vien': ('Nhân viên', 'Hồ sơ, phòng ban, vị trí và hợp đồng của từng người.', 'khach', 'bang', '#7a5bd0'),
     'cham-cong': ('Chấm công', 'Bắt đầu, tạm dừng, kết thúc ca làm và xem giờ đã làm.', 'xong', 'vong', '#1f9d6b'),

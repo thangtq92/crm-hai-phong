@@ -1,15 +1,15 @@
 'use strict';
 /* Khung của mọi hình 5D (cảnh có lac thì tự đưa qua đưa lại, không xoay hết vòng): máy quay, kéo xoay, chụm phóng, bàn phím, bấm chọn, nhãn không đè nhau. Bộ vẽ ở cau-truc-5d-ve.js.
-   o: {lam(chon): cảnh, nhan(cảnh, chon): [{p hoặc v, chu, cap}], tin(chỗ ghi, chon)}. Trả null khi máy không vẽ được 3D */
+   o: {lam(chon): cảnh, nhan(cảnh, chon): [{p hoặc v, chu, cap, mau}], mau là chấm tình trạng trước tên, tin(chỗ ghi, chon)}. Trả null khi máy không vẽ được 3D */
 const c5San = (noi, o) => {
   const im = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = $('canvas', noi), khung = $('.c5-khung', noi), lop = $('.c5-nhan', noi), tin = $('[data-c5-tin]', noi); let bo;
   try { bo = c5Ve(cv); } catch (e) { bo = null; }
   if (!bo) { ve(khung, trong('Máy này chưa mở được hình 5D', 'Trình duyệt chưa bật phần vẽ ba chiều. Các phần khác của màn vẫn dùng bình thường.')); return null; }
   let chon = null, canh, may, may0, dich, xoay = !im, cu = 0, t = 0, thay = true, nhan = [], w = 0, h = 0, hien = true, mayQuay, lac = 0;
-  const dungCanh = dau => { canh = o.lam(chon); bo.nap(canh); if (dau) { may = { ...canh.may, t: [...canh.may.t] }; may.xa *= Math.max(1, 1.75 / (w / h)) ** .8; dich = { ...may, t: [...may.t] }; may0 = may.xa; lac = 0; }
+  const dungCanh = dau => { canh = o.lam(chon); bo.nap(canh); if (dau) { may = { ...canh.may, t: [...canh.may.t] }; may.xa *= Math.max(1, 1.75 / (w / h)) ** .8; dich = { ...may, t: [...may.t] }; may0 = may.xa; lac = 0; if (!im && canh.lac) { may.xa *= 1.22; may.xoay -= .22; may.cao += .1; } } /* mở cảnh: máy quay lướt nhẹ vào chỗ nhìn đầu */
     const ds = o.nhan(canh, chon);
-    ve(lop, html`${ds.map(n => html`<span class="c5-n${n.cap}">${n.chu}</span>`)}`); nhan = $$('span', lop).map((e, i) => ({ ...ds[i], e, w: e.offsetWidth, h: e.offsetHeight })).sort((a, b) => a.cap - b.cap || (b.uu || 0) - (a.uu || 0)); thay = true; };
+    ve(lop, html`${ds.map(n => html`<span class="c5-n${n.cap}">${n.mau ? html`<i style="--m:${n.mau}"></i>` : ''}${n.chu}</span>`)}`); nhan = $$('span', lop).map((e, i) => ({ ...ds[i], e, w: e.offsetWidth, h: e.offsetHeight })).sort((a, b) => a.cap - b.cap || (b.uu || 0) - (a.uu || 0)); thay = true; };
   const ghiTin = () => o.tin(tin, chon);
   /* Bấm vào đâu: bắn một tia, lấy vật gần mắt nhất. Hành tinh được nới tầm bấm cho dễ trúng */
   const tim = (x, y) => { const c = mayQuay, r = C5V.tia(c, x / w * 2 - 1, 1 - y / h * 2), aa = r.reduce((a, v) => a + v * v, 0); let gan = 1e9, ra = null;
@@ -36,7 +36,7 @@ const c5San = (noi, o) => {
     if (!im) { t += dt; thay = true; } if (xoay && !ngon.size && !chon) { dich.xoay += dt * (canh.lac ? .025 : .05) * (canh.lac ? Math.cos((lac += dt) * .1) : 1); thay = true; }
     const e = im ? 1 : 1 - Math.exp(-dt * 7); for (const n of ['xoay', 'cao', 'xa']) { if (Math.abs(dich[n] - may[n]) > 1e-4) thay = true; may[n] += (dich[n] - may[n]) * e; } may.t = may.t.map((v, i) => v + (dich.t[i] - v) * e); if (!thay) return; thay = false;
     mayQuay = C5V.may(may, w / h); bo.ve({ ...mayQuay, t, tl: cv.width / w }); datNhan(); };
-  const doCo = () => { const r = khung.getBoundingClientRect(); if (!r.width) return; w = r.width; h = r.height; const tl = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * tl); cv.height = Math.round(h * tl); if (!canh) dungCanh(true); thay = true; };  /* khung chưa hiện thì chưa có cỡ, đợi lượt báo cỡ đầu tiên */
+  const doCo = () => { const r = khung.getBoundingClientRect(); if (!r.width) return; w = r.width; h = r.height; const tl = Math.min(2, Math.max(w > 700 ? 1.5 : 1, devicePixelRatio || 1)); cv.width = Math.round(w * tl); cv.height = Math.round(h * tl); if (!canh) dungCanh(true); thay = true; };  /* khung chưa hiện thì chưa có cỡ, đợi lượt báo cỡ đầu tiên */
   const mat = new IntersectionObserver(e => { hien = e.at(-1).isIntersecting; }), ro = new ResizeObserver(doCo); doCo(); ghiTin(); mat.observe(cv); ro.observe(khung); requestAnimationFrame(khungHinh);
   /* Số mới về: dựng lại vật, giữ nguyên chỗ đang nhìn. chon: chọn thay người bấm, null là bỏ chọn. canh: đã đổi bối cảnh, dựng lại và về góc nhìn đầu của cảnh mới */
   return { dung: () => { if (canh) dungCanh(); ghiTin(); }, chon: v => { chon = v; if (canh) dungCanh(); ghiTin(); }, dang: () => chon, canh: () => { if (canh) dungCanh(true); } };

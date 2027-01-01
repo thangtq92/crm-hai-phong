@@ -543,7 +543,7 @@ Thẻ [[Luồng GitHub]] vẽ đường đi thật của mã: tài khoản gửi
 1. Chọn một trong sáu bối cảnh: [[Cảng Hải Phòng]], [[Hệ mặt trời]], [[Năm tầng]], [[Dây chuyền nhà máy]], [[Đường lên đỉnh núi]], [[Tuyến tàu điện]]. Số liệu như nhau, chỉ khác cách vẽ. Máy nhớ bối cảnh bạn chọn.
 2. Nhìn màu: xám là chưa có lượt kiểm, cam là GitHub đang kiểm, xanh lá là kiểm đạt, đỏ là kiểm hỏng, xanh dương là đã vào bản chính.
 3. Nhìn hạt sáng: đó là việc xảy ra trong 10 phút qua hoặc đang chạy, chạy đúng chiều của việc. Không có hạt là đang yên.
-4. Bấm một vật để xem nó là gì, ai gửi, lúc nào. Kéo để xoay.
+4. Bấm một vật để xem nó là gì, ai gửi, lúc nào. Kéo để xoay. Muốn nhìn rõ hơn thì bấm nút mở toàn màn hình ở góc trên bên phải của hình.
 5. Bấm [[Chạy lại 24 giờ qua]] để xem lại từng việc theo đúng thứ tự.
 
 Ba bối cảnh sau mỗi cảnh hợp để trả lời một câu:

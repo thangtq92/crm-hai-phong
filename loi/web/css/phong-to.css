@@ -18,10 +18,18 @@ th > .nut-lon { width: 24px; height: 24px; margin: -4px 0 -4px 6px; vertical-ali
 .dang-phong .pt-bd { flex: none; height: 56vh; }
 html.co-lon { overflow: hidden; }
 
+/* Nút nằm ngay trong hình trực quan, cùng kiểu nút ở màn Văn phòng */
+.co-nut-hinh { position: relative; } .nut-lon.hinh { position: absolute; z-index: 5; top: 12px; right: 12px; width: 36px; height: 36px; margin: 0; border-radius: 50%; background: #1b354de6; color: #fff; box-shadow: 0 0 0 1px #ffffff38; } .nut-lon.hinh:hover { background: #2c5d91; color: #fff; } .ctm-so.co-nut-hinh { padding-right: 44px; } .dang-phong .ctm-so { padding-right: 0; } .ctm-so > .nut-lon.hinh { top: -6px; right: -6px; } .sb-ban.co-nut-hinh .sb-nhip { right: 62px; }
+/* Hình đang phóng: hình lấp đầy chỗ còn lại, thanh chọn cảnh ở trên và dòng giải thích ở dưới vẫn thấy */
+.dang-phong.c5 { display: flex; flex-direction: column; padding: 12px 16px; } .dang-phong.c5 > * { flex: none; } .dang-phong.c5 > .c5-khung { flex: 1 0 auto; height: max(320px, calc(100dvh - 52px - 190px)); }
+.dang-phong.bn-san { border-radius: 0; color: #eaf2fc; background: radial-gradient(ellipse 60% 62% at 50% 46%, #17406f, #0f2c52 58%, #0b2342); } .dang-phong.dang-phong.bd-san { height: auto; min-height: 0; margin: 0 !important; padding: 0; background: var(--hp-navy); color: #f4f1ea; overflow: hidden; } .dang-phong.sb .sb-ban { max-height: calc(100dvh - 130px); } .dang-phong.rm { align-content: start; } .dang-phong.tc-so-khung { display: grid; align-content: center; }
+
 /* Cả màn: bỏ menu, thanh trên và thanh dưới */
 html.ca-man { --cao-tren: 0px; --cao-duoi: 0px; } .ca-man .khung { display: block; } .ca-man :is(.ben, .tren, .duoi) { display: none; } .ca-man .trang { max-width: none; padding-top: 14px; }
 @media (max-width: 860px) {
   .nut-lon { width: 44px; height: 44px; margin-block: -8px; } .nut-lon.goc { margin: -10px -8px 0 4px; } .khoi-dau:has(> .nut-lon) { padding-right: 38px; } .khoi-dau > .nut-lon { top: 0; right: -10px; margin-block: 0; } .khoi-dau:not(:has(.tab, select)) > .nut-lon { top: -8px; } .dang-phong > .khoi-dau { padding-right: 0; } .nut-lon-man { display: none; }
+  .pl-san .bd-phai .bd-to.bd-to { display: grid; } .bd-san:not(.vp-san) .bd-phai > .bd-to { position: absolute; right: 0; top: -120px; width: 40px; height: 40px; } .sb-ban.co-nut-hinh .sb-canh-nut.sb-canh-nut { top: 58px; } .dang-phong .sb-ban .sb-canh-nut.sb-canh-nut { top: 10px; }
+  .nut-lon.hinh { width: 44px; height: 44px; top: 8px; right: 8px; } .sb-ban.co-nut-hinh .sb-nhip { right: 60px; } .dang-phong.c5 { padding: 8px 10px calc(10px + var(--an-toan)); }
   .nut-lon.hang { display: flex; align-items: center; gap: 6px; width: max-content; margin: -4px 0 4px auto; padding: 0 6px; color: var(--chinh); font: 600 14px var(--phong-so), sans-serif; }
   .dang-phong.dang-phong { padding: 14px calc(12px + var(--mep-phai)) calc(18px + var(--an-toan)) calc(12px + var(--mep-trai)); } .dang-phong.bang { padding: 0 0 var(--an-toan); } .dang-phong.bang > .phan-trang { padding: 8px 12px; width: 100vw; } .dang-phong.bang tr > :first-child { padding-left: 12px; } .lon-thanh { padding-inline: 14px 8px; } .lon-thanh .nut { min-width: 44px; min-height: 44px; padding: 0; } .lon-thanh .nut > span { display: none; }
   /* Bảng rộng: cột đầu đứng yên khi vuốt ngang */
