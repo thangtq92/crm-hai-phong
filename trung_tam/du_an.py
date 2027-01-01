@@ -390,7 +390,9 @@ def _goi(m, method, duong, body=None, cho=10):
     finally:
         tra(m, c, r)
     if r.status != 200:
-        raise Loi(d.get('loi') or f'Dự án báo lỗi {r.status}', r.status if r.status in (400, 403, 404, 409, 429) else 502)
+        e = Loi(d.get('loi') or f'Dự án báo lỗi {r.status}', r.status if r.status in (400, 403, 404, 409, 429) else 502)
+        e.thieu = d.get('thieu') or []
+        raise e
     return d
 
 

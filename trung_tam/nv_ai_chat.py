@@ -168,9 +168,9 @@ def tong_ket():
 
 
 def _vong():
-    from . import nv_ai_nghe as NG, nv_ai_nhom as N, nv_ai_noi as NOI, nv_ai_phong as PH
+    from . import nv_ai_nghe as NG, nv_ai_nhom as N, nv_ai_noi as NOI, nv_ai_phong as PH, yc_tro_ly as TL
     while True:
-        for lam in (N.lap_nhom, PH.bao_cach_goi, N.chao_moi, N.dau_ngay, tong_ket, NG.theo_doi, NOI.don, NOI.bao_bat, PH.vong):
+        for lam in (N.lap_nhom, PH.bao_cach_goi, N.chao_moi, N.dau_ngay, tong_ket, NG.theo_doi, TL.mot_luot, NOI.don, NOI.bao_bat, PH.vong):
             try:
                 lam()
             except Exception:

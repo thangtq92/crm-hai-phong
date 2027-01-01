@@ -147,6 +147,7 @@ _DAU = (("SELECT group_concat(id||tt||doi||'|'||gui||'|'||phien||'|'||uu||sua||'
 _DAU_DUYET = ("SELECT group_concat(id||tt||doi||'|'||gui||'|'||phien||'|'||uu||sua||'|'||lan||loai,'~') FROM (SELECT * FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY id)",
               "SELECT group_concat(k,'~') FROM (SELECT tt||COUNT(*)||'|'||MAX(id)||'|'||MAX(doi)||'|'||MAX(sua)||'|'||SUM(uu)||'|'||SUM(lan) k FROM yc_muc GROUP BY tt)",
               "SELECT group_concat(khoa||gia_tri,'~') FROM (SELECT * FROM rieng WHERE khoa GLOB 'yc_gom*' OR khoa GLOB 'yc_giao*' ORDER BY khoa)",
+              "SELECT group_concat(khoa||tt||moc||duong||ly,'~') FROM (SELECT * FROM yc_tro_ly ORDER BY khoa)",
               "SELECT COUNT(*)||'|'||MAX(id)||'|'||SUM(an)||'|'||SUM(tu='doc')||'|'||SUM(rong) FROM yc_anh")
 
 

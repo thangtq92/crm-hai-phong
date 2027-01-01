@@ -5,7 +5,7 @@ import collections
 import datetime as dt
 import logging
 
-from . import cau_truc, kinh_nghiem as K, nen, so_loi, so_yeu_cau as S, suc_khoe, tri_thuc_bai as B, yc_duyet as Y
+from . import cau_truc, kinh_nghiem as K, nen, so_loi, so_yeu_cau as S, suc_khoe, tri_thuc_bai as B, yc_duyet as Y, yc_tl_ghi
 from .nen import bay_gio, lui_ngay, rows
 from .tri_thuc import gon, nguyen_nhan
 
@@ -98,7 +98,7 @@ def so_do(_):
     viec = sorted(viec.values(), key=lambda d: d['luc'], reverse=True)
     lau = [d for d in viec if d['xong_luc'] and d['xong_luc'][:10] >= tu and S._phut(d) > LAU]
     chu = lambda d: f"{d['id']}: {gon(d['hoi'], 110)}"  # noqa: E731
-    het, moc = Y._da_xong(), (dt.datetime.fromisoformat(bay_gio()) - dt.timedelta(days=QUA)).isoformat()
+    het, moc = Y._da_xong() | yc_tl_ghi.ids(), (dt.datetime.fromisoformat(bay_gio()) - dt.timedelta(days=QUA)).isoformat()
     nam = [r for r in rows(nen.db().execute("SELECT id,tieu,hoi,doi FROM yc_muc WHERE tt IN('hang','gui') AND doi<>'' AND doi<? ORDER BY uu,doi,id", (moc,))) if r['id'] not in het]
     return {'lau': _kq(sorted(lau, key=S._phut, reverse=True), lambda d: f"{chu(d)} ({S._phut(d) // 60} giờ)"), 'cho': _kq([d for d in viec if d['loai_vd'] == 'cho' and d['luc'][:10] >= tu], chu),
             'sai_gd': _kq([d for d in viec if d['loai_vd'] == 'hieu' and nguyen_nhan(d['van_de']) == B.NGUYEN_NHAN[0][0]], chu),

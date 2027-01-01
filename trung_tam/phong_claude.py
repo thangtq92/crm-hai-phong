@@ -180,7 +180,7 @@ def phien_luong():
 # ---------- Phần thật có sẵn trong CRM ----------
 def viec_gap():
     """Mã các việc mức Gấp còn chờ duyệt hoặc chờ làm. Nhân viên chọn Gấp chỉ là đề nghị, duyệt rồi mới tính."""
-    return {Y.ma(r['id']) for r in nen.db().execute("SELECT id FROM yc_muc WHERE uu=1 AND (tt='hang' OR tt='moi' AND nguon<>'nv') LIMIT ?", (lo_trinh.TOI_DA_MUC,))}
+    return {Y.ma(r['id']) for r in nen.db().execute("SELECT id FROM yc_muc WHERE uu=1 AND (tt='hang' AND khoa NOT IN(SELECT khoa FROM yc_tro_ly) OR tt='moi' AND nguon<>'nv') LIMIT ?", (lo_trinh.TOI_DA_MUC,))}
 
 
 def yeu_cau():

@@ -100,6 +100,15 @@ def ai_noi():
         _duong('he:ai-noi', 'tt', 'Câu trả lời', SU, 'Trả lời ngay trong chủ đề', muc, chu, luc, lan, don_vi='câu trong 24 giờ', dich=o)], []
 
 
+def giao_da():
+    """Việc giao nhân sự AI trong nhóm chat: Trung tâm mở lượt ở dự án, rồi hỏi lại tới đâu."""
+    day, o = [], '/admin#so-yeu-cau?tab=duyet&ngan='
+    for r in nen.db().execute("""SELECT d.ma,d.ten,SUM(t.tt='mo') mo,SUM(t.tt='cho' AND t.ly<>'') ket,SUM(t.tt='cho' AND t.ly='') sap,MAX(m.gui) luc FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa JOIN du_an d ON d.ma=t.da WHERE m.tt IN('hang','gui') GROUP BY d.id"""):
+        muc, chu = ('canh', f"{r['ket']} việc đã duyệt chưa mở được") if r['ket'] else ('tot', '')
+        day.append(_duong('tt', 'da:' + r['ma'], 'Việc đã duyệt cho nhân sự AI', TU, 'Duyệt xong là mở, trong vài phút', muc, chu, r['luc'], r['mo'] + r['sap'], don_vi='việc đang chạy', dich=o + ('hang' if r['ket'] else 'gui')) | {'id': f"tt>da:{r['ma']}>viec"})
+    return [], day, []
+
+
 def landing(ds_da):
     d, ten = nen.db(), {x['ma']: x for x in ds_da}
     form = rows(d.execute("SELECT f.id,f.tu_chuyen,COALESCE(p.ma,'') ma FROM kw_form f LEFT JOIN du_an p ON p.id=f.du_an_id WHERE f.bat=1"))
@@ -240,7 +249,7 @@ def gom():
     nha = _doc('Nhịp dự án', lambda: trong_nha(nhip_song.so_lieu(True), ds_da), None, hong) or _nha_thieu(ds_da)
     ai = phong_ai(L, hong)
     cac = [_doc('Kết nối ngoài', lambda: he_ngoai(ket_noi_api.xem()), rong, hong), _doc('Khách từ landing', lambda: landing(ds_da), rong, hong),
-           _doc('GitHub và Sổ yêu cầu', lambda: cong_nghe(L), rong, hong) if L else rong, _doc('Hộp thư gửi', thu, rong, hong), _doc('AI trò chuyện', ai_noi, rong, hong), (*nha, []), ([], _doc('Chuông báo', chuong, [], hong), []), ai[:3]]
+           _doc('GitHub và Sổ yêu cầu', lambda: cong_nghe(L), rong, hong) if L else rong, _doc('Hộp thư gửi', thu, rong, hong), _doc('AI trò chuyện', ai_noi, rong, hong), _doc('Việc giao nhân sự AI', giao_da, rong, hong), (*nha, []), ([], _doc('Chuông báo', chuong, [], hong), []), ai[:3]]
     nut, day, chua = ([x for c in cac for x in c[i]] for i in range(3))
     co = {n['id'] for n in nut}
     day = [d for d in day if d['tu'] in co and d['den'] in co]

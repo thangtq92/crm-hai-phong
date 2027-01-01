@@ -581,7 +581,7 @@ Thẻ [[Bản đồ 5D]] ở bước Thực hiện vẽ cả hệ thống trên 
 
 1. Nhìn màu: xanh lá là chạy tốt, cam là cần xem, đỏ là đang hỏng, xám là chưa nối hoặc đang tắt. Hạt sáng chạy trên dây là có dữ liệu đi qua trong 10 phút vừa rồi.
 2. Bấm một nơi trên hình, hoặc một dòng ở [[Luồng dữ liệu]], để xem nó gửi gì, gửi lần cuối lúc nào, tự chạy hay chờ người bấm.
-3. Ở [[Chạy thử một luồng]], bấm [[Một đơn hàng]] để xem một đơn đi qua những đâu. Có bảy luồng, gồm cả [[Một câu hỏi cho nhân sự AI]]. Đây là minh họa đường đi, không phải số thật. Bước nào ghi **Chưa nối** thì ngoài đời đang đứt ở đó.
+3. Ở [[Chạy thử một luồng]], bấm [[Một đơn hàng]] để xem một đơn đi qua những đâu. Có tám luồng, gồm cả [[Một việc giao nhân sự AI]], [[Một câu hỏi cho nhân sự AI]]. Đây là minh họa đường đi, không phải số thật. Bước nào ghi **Chưa nối** thì ngoài đời đang đứt ở đó.
 4. Xem [[Đang vướng]] trước, mỗi dòng có cách xử lý và nút mở đúng nơi. [[Chỗ chưa tự chạy]] là những chỗ còn phải nối hoặc phải bấm tay.
 5. Ở [[Agent đang làm gì]], bấm một agent để xem nhận gì, trả gì, đang giữ bao nhiêu việc.
 

@@ -8,7 +8,7 @@ import queue
 import re
 import threading
 
-from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_noi as NOI, nv_ai_phong as PH, so_yeu_cau as S, yc_duyet as Y, yc_nv, yc_sua
+from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_noi as NOI, nv_ai_phong as PH, so_yeu_cau as S, yc_duyet as Y, yc_nv, yc_sua, yc_tl_ghi, yc_tro_ly as TL
 from .nen import Loi, bay_gio, chen, ghi, one, rows, sua
 
 NGAN = 14  # chữ: ngắn hơn thì chưa phải một việc
@@ -20,6 +20,7 @@ _THOI = re.compile(r'^(cam on|ok|oke|okie|da|vang|tot|hay|duoc roi|chuan|tuyet)\
 _NHO = re.compile(r'^(?:(?:ban|em|anh|chi|oi|hay|nho|giup|toi|minh|can|phai|lam on)\s+)*(?:viet|lam (?!sao|the nao)|tao|sua|them|gui|dung|soan|thiet ke|bo sung|chay|dang|duyet|lap|len)\b')  # mở đầu là lời giao việc
 _Y_KIEN = re.compile(r'\b(theo (ban|em|anh|chi)|co nen|nen .{1,60} hay|tai sao|vi sao|la gi|nhu the nao|the nao la|khac (gi|nhau)|bao nhieu|nghi (sao|gi)|y kien|lam sao|lam the nao|cach nao|giai thich)\b')
 _MO_HOI = re.compile(r'^(?:\w+ oi\W+)?(theo (ban|em|anh|chi)|co nen|tai sao|vi sao|lam sao|lam the nao|giai thich)\b')
+_BO = re.compile(r'^(thoi|bo|huy|khong (can|lam))\b')
 _hang, _khoa, _tho = queue.SimpleQueue(), threading.Lock(), None
 CHAN = {'moi': 0, 'tam': 0, 'hang': 1, 'gui': 2, 'xong': 3, 'loai': 9, 'xoa': 9}
 
@@ -66,15 +67,22 @@ def _tinh_hinh(d, doi, ma):
     return '\n'.join([dau, *('- ' + CHAT.sach(i, 160) for i in ds)])
 
 
-def _ghi_so(u, t, chu, nhom, ma):
+def _ghi_so(u, t, chu, nhom, ma, dau='tay'):
     """Ghi vào ngăn Chờ duyệt. Trả {id, ma} hoặc ném Loi với câu cho người đọc."""
+    if len(chu) > 1700:
+        raise Loi('Lời giao dài quá 1.700 chữ. Viết gọn lại, phần chi tiết để ở dự án')
     dong = chu.split('\n')[0]
     tieu = dong if len(dong) <= 110 else dong[:109].rstrip() + '…'
     from .nv_ai import VAI
     ten = f"{CA.VAI[ma]['nguoi'] if ma in CA.VAI else CHAT.ten_agent(ma)} ({VAI.get(ma, ma)})"
-    mo = (chu[:1500] + '\n' if chu != tieu else '') + f'Giao trong nhóm chat {nhom}, cho {ten}.' + (' Tin có ảnh, xem trong nhóm.' if t['anh'] else '')
+    mo = (chu + '\n' if chu != tieu else '') + f'Giao trong nhóm chat {nhom}, cho {ten}.' + (' Tin có ảnh, xem trong nhóm.' if t['anh'] else '')
     o = yc_nv.kiem({'tieu': tieu, 'mo': mo, 'loai': 'khac', 'uu': 3})
-    return yc_sua.them(u['id'], o['hoi'], 3, 'moi', tieu=o['tieu'], loai='khac') if S.duoc_xem(u) else yc_nv.gui(u, o, yc_nv.CHAT)
+    return yc_sua.them(u['id'], o['hoi'], 3, 'moi', dau, o['tieu'], 'khac') if S.duoc_xem(u) else yc_nv.gui(u, o, yc_nv.CHAT)
+
+
+def _chu(nd):
+    from . import trao_doi as T
+    return '\n'.join(' '.join(i.split()) for i in T.NHAC.sub(' ', nd).strip().split('\n')).strip(' ,:.-')
 
 
 def sau(tid):
@@ -112,32 +120,45 @@ def nghe(tid):
     ca, ma = not ma, ma or CA.TRUONG[doi]
     if CHAT.tai_khoan(d, None).get(ma) not in T.nguoi_trong(t['phong_id'], d):  # người được gọi đã bị mời ra
         return
-    chu = '\n'.join(' '.join(i.split()) for i in T.NHAC.sub(' ', t['nd']).strip().split('\n')).strip(' ,:.-')
+    chu = _chu(t['nd'])
     goc, khoa, yc, dich, nut = t['goc_id'] or tid, f'nghe:{tid}', None, '', ''
     nhac = {int(i) for i in T.NHAC.findall(t['nd']) if i != 'all'}
-    if d.execute('SELECT 1 FROM tc_tin WHERE goc_id=? AND khoa=?', (goc, khoa)).fetchone():  # đã trả lời tin này
+    if d.execute('SELECT 1 FROM tc_tin WHERE goc_id=? AND khoa IN(?,?,?,?)', (goc, khoa, *(f'{k}:{tid}' for k in ('hoi', 'ghi', 'bo')))).fetchone():  # đã trả lời tin này
         return
+    cu = [] if ca or ma not in CA.VAI else [_chu(i['nd']) for i in TL.dang_hoi(d, goc, ma) if i['tk_id'] == u['id']]  # lời giao còn thiếu ô, đang chờ người giao bổ sung
     if ca and not _hoi(chu) and len(chu) >= NGAN:
         if not S.duoc_xem(u):  # người nhắn cả nhóm chuyện của người, đội không chen vào
             return
         nd = 'Cả đội đã thấy tin. Nếu đây là việc cần làm thì nhắc tên một người trong đội kèm việc, để có mã và có người chịu trách nhiệm.'
+    elif cu and len(chu) < HOI_NGAN and _BO.search(T.bo_dau(chu)):
+        nd, khoa = 'Tôi bỏ việc này, chưa ghi gì vào sổ.', f'bo:{tid}'
     elif _THOI.search(T.bo_dau(chu)) and len(chu) < HOI_NGAN:  # cảm ơn, đồng ý: không phải việc
         return
-    elif not ca and nhac and _cau_hoi(chu) and NOI.K.san():
+    elif not ca and not cu and nhac and _cau_hoi(chu) and NOI.K.san():
         if NOI.nhan(d, t, u, doi, ma, chu, goc):
             return
         nd = f'{NOI.cau_ly()}\n{_tinh_hinh(d, doi, ma)}'.strip()
     elif _hoi(chu):
         nd = _tinh_hinh(d, doi, ma)
-    elif len(chu) < NGAN:
+    elif not cu and len(chu) < NGAN:
         nd = f"Chào <@{u['id']}>. {_tinh_hinh(d, doi, ma)}\nMuốn giao việc thì nhắc tên tôi kèm việc cần làm, càng rõ càng tốt. Muốn biết tình hình thì hỏi tôi tới đâu rồi."
-    elif not ca and not nhac:  # chỉ trả lời tin của agent: chưa chắc là giao việc
+    elif not ca and not cu and not nhac:  # chỉ trả lời tin của agent: chưa chắc là giao việc
         nd = 'Nếu đây là việc cần làm thì nhắc tên tôi kèm việc, tôi ghi vào Sổ yêu cầu ngay.'
     else:
         try:
-            yc = _ghi_so(u, t, chu, one(d.execute('SELECT ten FROM tc_phong WHERE id=?', (t['phong_id'],)))['ten'], ma)
-            nd = f"Tôi đã ghi việc này thành {yc['ma']}, đang chờ duyệt. " + ('Bạn bấm duyệt là đội nhận.' if S.duoc_xem(u) else 'Người giao việc duyệt xong là đội nhận.') + ' Có gì mới tôi báo ngay trong chủ đề này.'
-            dich, nut = ('/admin#so-yeu-cau?tab=duyet', 'Mở để duyệt') if S.duoc_xem(u) else ('', '')
+            o_da = TL.xem_truoc(u['id'], ma, cu, chu) if ma in CA.VAI else None
+            if o_da and o_da['hoi']:
+                nd, khoa = o_da['hoi'], f'hoi:{tid}'
+            else:
+                nhom = one(d.execute('SELECT ten FROM tc_phong WHERE id=?', (t['phong_id'],)))['ten']
+                with ghi() as d:
+                    yc = _ghi_so(u, t, o_da['chu'] if o_da else chu, nhom, ma, yc_tl_ghi.DAU if o_da else 'tay')
+                    if o_da:
+                        TL.ghi_noi(d, yc['id'], ma, o_da['da'], u['id'], t['phong_id'], goc)
+                nhan = f"tôi mở việc ở dự án {TL.ten_da(o_da['da'])}" if o_da and o_da['da'] else 'tôi mở việc ở dự án' if o_da else 'đội nhận'
+                nd = f"Tôi đã ghi việc này thành {yc['ma']}, đang chờ duyệt. {'Bạn bấm duyệt' if S.duoc_xem(u) else 'Người giao việc duyệt xong'} là {nhan}. Có gì mới tôi báo ngay trong chủ đề này." + (f" Lưu ý: {o_da['ly']}." if o_da and o_da['ly'] else '')
+                dich, nut = ('/admin#so-yeu-cau?tab=duyet', 'Mở để duyệt') if S.duoc_xem(u) else ('', '')
+                khoa = f'ghi:{tid}' if o_da else khoa
         except Loi as e:
             nd = f'Tôi chưa ghi được việc này. {e.msg}.'
     with ghi() as d:
@@ -155,7 +176,7 @@ def theo_doi():
     ds = rows(nen.db().execute("SELECT * FROM ai_ca WHERE doi='yc' AND tt='lam' ORDER BY id LIMIT 200"))
     if not ds:
         return
-    da, can = Y._da_xong(), set()
+    da, o_da, can = Y._da_xong(), yc_tl_ghi.ids(), set()
     with ghi() as d:
         for v in ds:
             i = int(v['khoa'][3:])
@@ -165,7 +186,9 @@ def theo_doi():
             if c == v['so']:
                 continue
             sua(d, 'ai_ca', v['id'], {'so': c, 'luc': bay_gio(), **({'tt': 'xong' if c == 3 else 'thoi', 'xong': bay_gio() if c == 3 else ''} if c in (3, 9) else {})})
-            nd = {0: 'quay lại chờ duyệt', 1: 'đã được duyệt, đang chờ đội nhận', 2: 'đội đã nhận và bắt đầu làm', 3: 'đã xong, mở lên xem thử giúp nhé', 9: 'không làm nữa, tôi khép việc'}[c]
+            if i in o_da and c in (2, 3):  # yc_tro_ly báo các mốc ở dự án
+                continue
+            nd = {0: 'quay lại chờ duyệt', 1: 'đã được duyệt, tôi đang mở việc ở dự án' if i in o_da else 'đã được duyệt, đang chờ đội nhận', 2: 'đội đã nhận và bắt đầu làm', 3: 'đã xong, mở lên xem thử giúp nhé', 9: 'không làm nữa, tôi khép việc' + ('. Đã mở ở dự án thì vào đó hủy lượt' if i in o_da else '')}[c]
             if PH.noi(d, v['phong'], v['ma'], f'{Y.ma(i)} {nd}.', v['tin']):
                 can.add(v['phong'])
     for p in can:

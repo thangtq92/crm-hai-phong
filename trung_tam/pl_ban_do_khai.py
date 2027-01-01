@@ -46,6 +46,11 @@ LUONG = (
         ('ph:qc', 'nguoi', 'Phòng chỉ đề xuất, người có quyền đọc lý do rồi quyết'),
         ('nguoi', 'da:facebook', 'Người bấm duyệt ở dự án'),
         ('da:facebook', 'he:facebook', 'Lệnh bật, tắt, đổi tiền gửi sang Facebook')]),
+    ('giao-ai', 'Một việc giao nhân sự AI', 'Nhắc tên trong nhóm chat tới bản nháp ở dự án', [
+        ('nguoi', 'tt', 'Nhắc tên một nhân sự AI kèm việc. Thiếu ô nào thì được hỏi lại, đủ mới vào Sổ yêu cầu'),
+        ('nguoi', 'tt', 'Chủ hệ thống duyệt. Chưa duyệt thì không ai làm'),
+        ('tt', 'da:nha', 'CRM mở đúng một lượt ở Trợ lý chuyên môn của dự án, đứng tên người giao'),
+        ('da:nha', 'tt', 'CRM hỏi dự án hai phút một lần, báo chờ duyệt, xong, vướng trong đúng chủ đề')]),
     ('bai', 'Một bài, một video', 'Đội Marketing và Media làm, người duyệt', [
         ('da:nha', 'ph:mkt', 'Đề bài và bối cảnh của dự án vào Trợ lý chuyên môn'),
         ('ph:mkt', 'da:nha', 'Agent Marketing viết, tự soát, nộp bản nháp'),

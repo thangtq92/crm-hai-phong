@@ -4,7 +4,7 @@ import json
 import re
 import unicodedata
 
-from . import nen, phieu_lenh as P, trao_doi_anh, yc_anh as A, yc_duyet as Y, yc_phieu, yc_quyet as Q
+from . import nen, phieu_lenh as P, trao_doi_anh, yc_anh as A, yc_duyet as Y, yc_phieu, yc_quyet as Q, yc_tl_ghi
 from .nen import Loi, bay_gio, route, rows
 from .xem_tu_xa import Khoa
 
@@ -79,7 +79,7 @@ def _sach(r, p, chot):
 def _dang_lam():
     """Mọi mục đã duyệt mà sổ chưa ghi xong, việc gấp trước, cùng mức thì duyệt trước đứng trước."""
     return rows(nen.db().execute("SELECT m.id,m.khoa,m.hoi,m.tt,m.uu,m.doi,m.gui,m.tieu,m.loai,m.nguoi,m.nguon,m.tra,t.vai_he_thong vai FROM yc_muc m LEFT JOIN tai_khoan t ON t.id=m.nguoi WHERE m.tt IN('hang','gui') AND m.id NOT IN(SELECT value FROM json_each(?)) ORDER BY m.uu,m.doi,m.id",
-                                 (json.dumps(sorted(Y._da_xong())),)))
+                                 (json.dumps(sorted(Y._da_xong() | yc_tl_ghi.ids())),)))
 
 
 def _quyet():

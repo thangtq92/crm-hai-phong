@@ -66,7 +66,7 @@ with May(0) as m:
     q.post(T + 'nhom/them', {'id': MK, 'nguoi': [ia]})
     ai = f"<@{AI['mkt-bien-tap']}> "
     so = lambda s, *t: c.execute(s, t).fetchone()[0]  # noqa: E731
-    tl = lambda i: [dict(r) for r in c.execute("SELECT id,tk_id,nd,goc_id FROM tc_tin WHERE khoa=?", (f'nghe:{i}',))]  # noqa: E731
+    tl = lambda i: [dict(r) for r in c.execute("SELECT id,tk_id,nd,goc_id FROM tc_tin WHERE khoa IN(?,?)", (f'nghe:{i}', f'ghi:{i}'))]  # noqa: E731
 
     def dang(u, nd, **k):
         b = {'p': MK, 'nd': nd, 'khoa': secrets.token_hex(12), **k}
