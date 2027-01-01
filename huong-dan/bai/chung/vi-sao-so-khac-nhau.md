@@ -25,9 +25,9 @@ Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. 
 Dự án lấy đơn từ POS Cake có một dòng chữ ngay dưới ô chọn ngày. Dòng này giống nhau ở mọi màn:
 
 - **Nguồn: POS, lúc mấy giờ**: lần gần nhất CRM lấy đơn xong. Đơn lên POS sau giờ này chưa có trong số.
-- **Tổng doanh thu**: mọi đơn đã xác nhận trong kỳ.
+- **Tổng doanh thu**: mọi đơn đã xác nhận trong kỳ. Có chữ "gồm bảng Doanh số cũ" nghĩa là kỳ có ngày trước khi nối POS, phần đó lấy từ bảng cũ. Dashboard và Báo cáo không cộng bảng cũ nên số nhỏ hơn.
 - **Từ ads**: phần đến từ quảng cáo. Chỉ tính đơn có ID quảng cáo.
-- **Chờ xác nhận**: đơn đã lên POS nhưng chưa xác nhận. Phần này đếm riêng, chưa cộng vào doanh thu.
+- **Chờ xác nhận**: đơn đã lên POS nhưng chưa xác nhận. Phần này đếm riêng, chưa cộng vào doanh thu, và không gồm lượt khách chỉ để lại số.
 
 Bạn chỉ xem được số của mình thì dòng này chỉ có tên nguồn và giờ lấy.
 
@@ -51,11 +51,12 @@ Người nói 41 triệu, người nói 23 triệu thì có thể cả hai đề
 3. **Khác bộ lọc.** Một màn xem cả đội, màn kia chỉ xem một người.
 4. **Đơn chờ xác nhận.** Đơn đã nằm trên POS nhưng chưa xác nhận thì chưa có trong doanh thu.
 5. **Quyền xem.** Nhân viên chỉ thấy số của mình nên thấp hơn số của quản lý.
+6. **Món chưa khớp mã.** Món trên POS chưa nối với sản phẩm trong CRM thì tiền nằm ở dòng Chưa ghi mã của báo cáo Sản phẩm.
 
 :::vi-du
 Thứ Hai lên 10 đơn, tổng 5.000.000đ. Thứ Sáu có 1 đơn 500.000đ bị hoàn. Mở lại số của thứ Hai sẽ thấy 9 đơn, 4.500.000đ. Số không sai, chỉ là đơn đó không còn tính.
 :::
 
 :::luu-y
-Vẫn lệch sau khi kiểm năm điều trên thì ghi lại ngày, tên màn, hai con số rồi báo quản lý. Có đủ ba thứ đó mới tìm ra nhanh.
+Vẫn lệch sau khi kiểm sáu điều trên thì ghi lại ngày, tên màn, hai con số rồi báo quản lý. Có đủ ba thứ đó mới tìm ra nhanh.
 :::

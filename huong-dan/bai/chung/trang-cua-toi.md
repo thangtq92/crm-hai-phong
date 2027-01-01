@@ -24,6 +24,8 @@ Trong thẻ Việc được giao có dòng [[Việc chính hôm nay, chỗ đang
 
 Thấy chỗ nào khó dùng thì mở [[Sổ yêu cầu]] ngay dưới Trang của tôi để [góp ý, báo lỗi](gop-y-phan-mem).
 
+Ô [[Khách mới]] đếm khách được thêm trong kỳ đang xem, không phải tổng khách bạn đang giữ. Thẻ Việc được giao chỉ tính trễ với việc chưa nộp. Việc đã nộp thì ghi Chờ duyệt.
+
 Ô [[Việc khách quá hạn]] có số đỏ thì làm trước việc khác: khách đã chờ từ hôm trước.
 
 :::quan-ly
@@ -97,10 +99,10 @@ mat | Các mục còn lại | Mỗi mục có luật xếp hạng ghi ở cuối
 | [[Phản hồi nhanh]] | Khách nhắn tin phải chờ ít nhất | {{trung_tam/vinh_danh.py:IT_LUOT}} lượt trả lời |
 | [[Hiệu suất công việc]] | Tỷ lệ việc xong đúng hẹn cao nhất | {{trung_tam/vinh_danh.py:IT_VIEC}} việc tới hạn |
 
-Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
+Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Số công ở mục Chuyên cần lấy từ Bảng công, tháng đã chốt thì theo bản chốt. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
 
 :::luu-y
-Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.
+Có dự án chưa trả lời thì đầu bảng ghi rõ xếp hạng chưa gồm phần đó. Mở lại sau vài phút để xem đủ. Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.
 :::
 
 ## Hỏi thăm hằng tháng

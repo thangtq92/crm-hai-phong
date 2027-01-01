@@ -160,6 +160,10 @@ with May(8757) as m:
     kt('việc sẵn sàng giao được tính vào quân số', can['quan_so']['sap'] >= 2 and next(v for v in can['vai'] if v['ma'] == 'pho-chat-luong')['quan']['nguoi'] == 1, can['quan_so'])
     ma, k = q.post(V, {'ids': [910000, 910001]})
     kt('lệnh giao kèm nguyên văn và đội của từng việc, việc sang Đã gửi', ma == 200 and k['so'] == 2 and '<<< YC-910001' in k['chu'] and '- YC-910000: cỡ nhỏ, lap-trinh-man, kiem-thu, dua-len.' in k['chu'] and 'Hỏi chủ dự án trước' in k['chu'] and 'Quân số cho cả lượt: pho-' in k['chu'] and q.get('/tt/api/so-yeu-cau/duyet?ma=YC-910000')[1]['tt'] == 'gui', k)
+    for i in (910010, 910011):
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,uu) VALUES(?,?,'tay','Sửa chữ trên nút tải bảng chấm công của từng phòng','hang',?,2)", (i, f'trung{i}', luc()))
+    ma, k = q.post(V, {'ids': [910010, 910011]})
+    kt('hai việc trùng câu: lệnh giao vẫn có chỉ dẫn cho từng việc', ma == 200 and all(f'- YC-{i}: cỡ ' in k['chu'] for i in (910010, 910011)), k)
     toi = [u.get('/tt/api/toi')[1]['user']['quyen'] for u in (q, a)]
     kt('đủ thẻ cho người giao việc, nhân viên không có thẻ nào', {'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'cau-truc'} <= set(toi[0]) and not {'phong-lap-trinh', 'cau-truc'} & set(toi[1]), toi)
 

@@ -57,7 +57,7 @@ Bấm [[Bối cảnh]] trong hình để chọn một trong bốn cảnh: phòng
 
 Trạm gần bạn nhất là **Phòng AI**, chỉ sáng với người giao việc cho Claude. Nó gom Sổ yêu cầu, Phòng Claude và Golive về một chỗ, số lấy từ chính ba màn đó.
 
-- Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính.
+- Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính. Đang làm đếm theo yêu cầu, gồm việc đang làm, đang vướng, đã giao đội; số luồng Claude đang chạy ghi riêng. Dấu gạch ngang là chưa có tin, không phải bằng 0. Bản chờ bạn duyệt lên có dòng riêng trong thẻ.
 - Hai cột đèn hai bên: mỗi hàng là một luồng Claude. Đang chạy thì nháy, hỏng thì đỏ, xong thì xanh lá. Claude chưa báo gì về thì đèn tắt.
 - Bấm vào trạm để đọc từng việc. Việc chờ duyệt có nút [[Duyệt]], bấm là vào hàng chờ Claude ngay. Câu đội đang hỏi thì có nút [[Mở để trả lời]]. Bấm một ô số để mở đúng màn của chặng đó.
 
@@ -209,7 +209,7 @@ Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu �
 Khối [[Cải tiến mỗi ngày]] nằm trong [[Chi tiết kỹ thuật]], chỉ Chủ hệ thống thấy. CRM lấy số đo của hôm qua, so với bảy ngày trước đó rồi chọn tối đa năm chỗ:
 
 - Màu đỏ: chỗ có lượt hỏng, sửa trước.
-- Lượt mở đúng lúc dự án mở lại hoặc bị tắt theo lệnh không tính là hỏng. Số lượt đó ghi cạnh dòng [[Lượt mở bị hỏng]] ở nhóm [[Tốc độ]]. Dự án tự chết hay trả lời quá lâu thì vẫn tính là hỏng.
+- Lượt mở đúng lúc dự án mở lại hoặc bị tắt theo lệnh không tính là hỏng. Số lượt đó ghi cạnh dòng [[Lượt mở bị hỏng]] ở nhóm [[Tốc độ]]. Dòng này luôn đếm 24 giờ qua. Tệp giao diện, ảnh tải hỏng thì ghi thành số riêng, không cộng vào lượt mở. Dự án tự chết hay trả lời quá lâu thì vẫn tính là hỏng.
 - Màu vàng: chỗ chậm hẳn so với tuần trước.
 - Màu xanh: chỗ đang ổn nhưng nhiều người chờ nhất, làm nhanh thì lợi nhất.
 
@@ -219,7 +219,7 @@ Phần [[RAM theo giờ chạy]] ở cuối khối trả lời một câu: CRM c
 
 ## Xem cả tháng, xuất báo cáo
 
-Chọn [[24 giờ]], [[7 ngày]] hoặc [[30 ngày]] ở phần [[Số đo]], số lượt dùng và các hình đổi theo. Muốn lấy số ra thì bấm nút xuất ở đầu màn:
+Chọn [[24 giờ]], [[7 ngày]] hoặc [[30 ngày]] ở phần [[Số đo]], số lượt dùng và các hình đổi theo. 24 giờ là 24 giờ gần nhất. 7 ngày và 30 ngày tính theo ngày lịch, kể cả hôm nay. Danh sách các mục đã kiểm ở cuối mỗi nhóm luôn đếm 24 giờ qua, không đổi theo nút này. Muốn lấy số ra thì bấm nút xuất ở đầu màn:
 
 - [[Tệp CSV, mở bằng Excel]] khi cần tính thêm hoặc gửi kỹ thuật.
 - [[In hoặc lưu PDF]] khi cần đính kèm báo cáo tháng.
@@ -280,8 +280,8 @@ Nút [[Làm mới cache]] bên cạnh thì khác: nó bỏ các kết quả đan
 Khi một màn bị hỏng, CRM tự ghi lại, nhân viên không cần báo. Sổ không lưu tên, số điện thoại hay nội dung của khách. Chỉ Chủ hệ thống mở được màn này.
 
 :::hinh ht-so-loi Màn Sổ lỗi
-tt | [[Chưa sửa]] | Danh sách cần để ý. Hai thẻ bên cạnh là lỗi đã sửa và lỗi bỏ qua.
-da | [[Tất cả dự án]] | Lọc riêng một dự án.
+tt | [[Chưa sửa]] | Danh sách cần để ý. Dòng nhỏ tách lỗi phần mềm với báo chậm, cảnh báo. Hai thẻ bên cạnh là lỗi đã sửa và lỗi bỏ qua.
+da | [[Tất cả dự án]] | Lọc riêng một dự án, các ô số đổi theo.
 ten | Tên lỗi | Bấm vào để xem gặp ở màn nào, lần đầu lúc nào.
 lan | [[Số lần]] | Nhìn cùng cột [[Người gặp]]. Nhiều người gặp thì sửa trước.
 sua | [[Tự sửa lỗi]] | CRM thử lại từng lỗi rồi nói lỗi nào đã xong.
@@ -292,6 +292,8 @@ Bấm [[Tự sửa lỗi]] trước, rồi đọc kết quả:
 - [[Đã tự sửa]]: xong, không phải làm gì.
 - [[Chưa xong, lát nữa bấm lại]]: chờ một lúc rồi thử lại.
 - [[Cần sửa mã, đã xếp hàng chờ]]: phải có người sửa phần mềm. Báo người phụ trách kỹ thuật.
+
+Số lỗi phần mềm ở ô [[Chưa sửa]] khi xem tất cả dự án bằng số ở dòng Lỗi phần mềm chưa sửa của Sức khỏe hệ thống. Nhiều lỗi quá thì danh sách hiện 500 dòng cần xem trước và ghi rõ tổng số lỗi.
 
 Lỗi được giữ {{trung_tam/so_loi.py:GIU}} ngày. Lỗi đã sửa mà gặp lại thì tự quay về danh sách chưa sửa.
 
@@ -315,7 +317,7 @@ Câu kết luận đầu màn màu xanh, không còn việc cần làm, Sổ l�
 
 Chỉ người giao việc cho Claude thấy màn này ở trang Quản trị. Nhân viên có màn riêng cùng tên ở Trang làm việc, chỉ gồm yêu cầu nhân viên gửi, xem [Góp ý, báo lỗi, đề xuất](gop-y-phan-mem). Mỗi câu lệnh là một dòng, luôn có nơi và lúc giao, lúc xong, [[Tiến trình]], [[Kết quả thực hiện]], [[Vấn đề gặp phải]] và [[Giải pháp tối ưu]].
 
-1. Hàng ô trên cùng cho biết việc nào xong, việc nào [[Chờ lên bản]] mới, việc nào [[Chờ bạn]] quyết.
+1. Hàng ô trên cùng cho biết việc nào xong, việc nào [[Chờ lên bản]] mới, việc nào [[Chờ bạn]] quyết. Dòng nhỏ ở ô Chờ bạn cho biết mấy việc đã đưa sang [[Duyệt việc]]. Phần còn lại là số Chờ bạn trả lời ở Phòng Claude.
 2. Khối [[Báo cáo]] cho biết việc thuộc nhóm nào, hay vướng vì đâu. Bấm vào một mục để lọc bảng bên dưới.
 3. Bấm một yêu cầu để đọc đủ, kèm nguồn tham chiếu. Dòng có nhãn [[Claude tự tìm]] là điều Claude tự tìm ra.
 4. Muốn lưu ảnh cho một dòng thì mở dòng đó, bấm [[Thêm ảnh]].
@@ -407,7 +409,7 @@ Ai xem được Sổ yêu cầu thì có thêm màn này. Nhìn câu ở góc tr
 
 Các biển [[Nhận việc]], [[Kiểm]], [[Ghép]], [[Lên trang chính]] luôn có số. Rê chuột vào biển hay vật trong phòng để xem nhanh các con số. Bấm vào thì mở hộp có danh sách từng việc, bấm một dòng để tới đúng yêu cầu, đúng bản đã lên hoặc đúng lần kiểm trên GitHub. Dùng bàn phím thì Tab tới biển, Enter để mở, Esc để đóng. Chỗ nào ghi "chưa có tin" là chưa có nguồn số, không phải bằng 0.
 
-Muốn lọc bảng [[Từng luồng]] theo một phiên thì bấm tủ của phiên đó rồi bấm [[Xem trong bảng Từng luồng]].
+Muốn lọc bảng [[Từng luồng]] theo một phiên thì bấm tủ của phiên đó rồi bấm [[Xem trong bảng Từng luồng]]. Số xong của mỗi phiên chỉ tính 24 giờ qua, bằng đúng danh sách hiện ra. Bảng liệt kê tối đa 120 luồng, nhiều hơn thì ghi rõ trên tổng bao nhiêu.
 
 Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật Claude mở ra, đừng dán vào chat. Khóa này chỉ để Claude báo tiến độ, không đọc và không sửa được gì khác. Cách này chạy được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa dùng 90 ngày, nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]].
 
@@ -448,9 +450,9 @@ Mục thiếu bằng chứng nằm ở [[Đang theo dõi]], chưa cần bạn qu
 
 ### Báo cáo: từng tài khoản, từng agent làm được gì
 
-1. Chọn khoảng thời gian ở góc phải.
+1. Chọn khoảng thời gian ở góc phải. 1 ngày là hôm nay, 7 ngày là bảy ngày lịch kể cả hôm nay.
 2. Nhìn thẻ của từng tài khoản: vạch đậm là việc đã xong hẳn, vạch nhạt là làm xong đang chờ lên bản. Bấm thẻ để chỉ xem việc của tài khoản đó.
-3. Bấm một việc để đọc đủ: kết quả, khó khăn, việc phát sinh, cách xử lý, rút kinh nghiệm, agent nào đã làm.
+3. Bấm một việc để đọc đủ: kết quả, khó khăn, việc phát sinh, cách xử lý, rút kinh nghiệm, agent nào đã làm. Bấm một agent để xem đúng những việc agent đó được ghi tên, số bằng hồ sơ ở Đội agent.
 4. Bấm [[Có vướng]] hoặc [[Có rút kinh nghiệm]] để lọc.
 
 Báo cáo lấy từ Sổ yêu cầu của bản đang chạy, không ai nhập tay. Việc đang làm dở thì xem ở [[Điều phối]]. Thẻ [[Chưa ghi ai làm]] là việc cũ, lúc đó sổ chưa có mục này. Việc giao từ 31/12/2026 bắt buộc ghi ai làm, việc phát sinh và bài học.
@@ -464,7 +466,7 @@ Bước **Báo cáo**, thẻ **Đội AI**. Chọn Ngày, Tuần, Tháng, Quý h
 - **Đã xong**, **Duyệt giúp**: tính trong kỳ đang xem. Các ô còn lại là tình trạng lúc này.
 - **Chờ duyệt**: làm xong rồi, đang chờ nhân sự AI khác kiểm. Không ai tự duyệt việc của mình, tên người duyệt ghi dưới tên từng nhân sự.
 - **Vướng**: bị trả lại hoặc đang thiếu thứ gì đó. **Mất tin**: hơn 2 giờ không báo gì.
-- **Việc sắp tới**: bạn đã duyệt mà đội chưa nhận, chia theo loại việc.
+- **Việc sắp tới**: bạn đã duyệt mà đội chưa nhận, bằng số [[Sẵn sàng giao]] ở Việc chờ làm. Một việc chia cho nhiều vai thì mỗi vai có một phần, ô ghi rõ chia mấy phần. Các ô khác đếm theo phần việc của từng vai.
 - Bấm một ô để chỉ xem mục đó.
 
 **Hai cổng của bạn giữ nguyên:** duyệt yêu cầu trước khi làm và duyệt bản trước khi lên. Đội AI chỉ kiểm chéo việc của nhau.
@@ -643,6 +645,8 @@ Ai xem được Sổ yêu cầu thì có thêm màn này. Không phải nhập g
 - [[Theo thời gian]]: việc sắp làm ở trên cùng, rồi việc đang làm, bản đang chạy và từng giai đoạn đã qua. Bấm một giai đoạn để xem từng bản.
 - [[Theo mảng]]: mỗi mảng tính năng đã làm bao nhiêu, còn gì, làm nhiều vào lúc nào.
 - [[Từng việc]]: tìm và lọc theo mảng, giai đoạn.
+
+Một yêu cầu chia cho nhiều người làm hoặc gửi lại lần nữa chỉ hiện một dòng. Bấm dòng Gồm mấy phần ở dưới câu đó để xem từng phần. Số Đang làm ở Phòng Claude, Phòng AI và Phòng Công nghệ đếm cùng cách.
 
 Việc sắp làm không có ngày hẹn, vì trong sổ không ghi ngày. Mảng do máy xếp theo chữ trong câu nên có thể lệch vài việc.
 

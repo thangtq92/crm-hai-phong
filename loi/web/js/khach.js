@@ -4,7 +4,9 @@
    #khach?q&nhom&status&o_<ô hồ sơ>&source&owner&loc&kho&ky&tu&den&xep&trang (ky, tu, den = ngày thêm khách, trống là mọi ngày) */
 (() => {
   const oRieng = () => App.meta.du_an.truong.filter(t => t.loc); // ô hồ sơ của dự án được phép lọc
-  const VIEC = [['qua_han', 'Quá hạn'], ['hom_nay', 'Hôm nay'], ['khong_lich', 'Chưa có lịch']];
+  const VIEC = [['qua_han', 'Quá hạn'], ['hom_nay', 'Hôm nay'], ['khong_lich', 'Chưa có lịch'], ['su_co', 'Đang có sự cố']];
+  /* Lối mở từ ô đếm ở màn khác: chỉ hiện trong hộp Lọc khi đang bật */
+  const VIEC_O = [['trong_lich', 'Đã giao nhưng trống lịch'], ['tre_lien_he', 'Quá hạn chưa gọi'], ['tre_lau', 'Trễ hẹn gọi hơn 7 ngày']];
   const DE_SO = ['de_so', 'Để lại số, chưa mua'], viec = () => 'pancake' in (App.meta.ten_nguon || {}) ? [...VIEC, DE_SO] : VIEC;
   const XEP = [['', 'Mới cập nhật'], ['moi', 'Mới thêm'], ['viec', 'Việc gần nhất'], ['gia_tri', 'Mua nhiều nhất']];
   /* Hình và màu của từng nhóm trên đầu trang; nhóm lạ thì hình khách */
@@ -19,7 +21,7 @@
   const duocGiao = () => App.meta.users.filter(u => u.active && (u.sale || u.role === 'quanly'));
   /* Giữ giá trị lạ trên đường dẫn để người dùng thấy đang lọc gì */
   const kem = (ds, gt) => !gt || ds.some(x => String(Array.isArray(x) ? x[0] : x) === String(gt)) ? ds : [...ds, gt];
-  const tenLoc = (k, v) => k === 'kho' ? 'Khách cũ chưa chăm' : k.startsWith('o_') ? (t => t.kieu === 'co' ? t.ten + (v === '1' ? '' : ': không') : t.kieu === 'nhieu' ? t.lua_chon[v] || v : t.ten + ': ' + (t.kieu === 'ngay' ? fmt.ngay(v) : v))(hoSo.o(k.slice(2))) : k === 'owner' ? (v === '0' ? 'Chưa giao' : App.tenNV(maSale(v))) : k === 'loc' ? v === DE_SO[0] ? DE_SO[1] : 'Việc: ' + (VIEC.find(x => x[0] === v)?.[1].toLowerCase() || v) : v;
+  const tenLoc = (k, v) => k === 'kho' ? 'Khách cũ chưa chăm' : k.startsWith('o_') ? (t => t.kieu === 'co' ? t.ten + (v === '1' ? '' : ': không') : t.kieu === 'nhieu' ? t.lua_chon[v] || v : t.ten + ': ' + (t.kieu === 'ngay' ? fmt.ngay(v) : v))(hoSo.o(k.slice(2))) : k === 'owner' ? (v === '0' ? 'Chưa giao' : App.tenNV(maSale(v))) : k === 'loc' ? [DE_SO, ...VIEC_O].find(x => x[0] === v)?.[1] || 'Việc: ' + (VIEC.find(x => x[0] === v)?.[1].toLowerCase() || v) : v;
 
   const oNhom = c => {
     const t = hoSo.nhan(hoSo.oNhom(), hoSo.gt(c, hoSo.oNhom().khoa));
@@ -48,7 +50,7 @@
       let S, d = null, luot = 0, tat = false; // tat: điện thoại đang ở chế độ chọn khách
 
       S = { q: q0.q || '', nhom: q0.nhom || '', xep: XEP.some(x => x[0] === q0.xep) ? q0.xep : '', trang: Math.max(1, parseInt(q0.trang, 10) || 1), moi: soDong() };
-      for (const k of O_LOC) S[k] = k === 'owner' && !het || k === 'loc' && !viec().some(x => x[0] === q0.loc) ? '' : q0[k] || '';
+      for (const k of O_LOC) S[k] = k === 'owner' && !het || k === 'loc' && ![...viec(), ...VIEC_O].some(x => x[0] === q0.loc) ? '' : q0[k] || '';
       [S.ky, S.tu, S.den] = ky.doc(q0, ''); // không chọn kỳ = mọi ngày
 
       const dangLoc = () => O_LOC.filter(k => S[k]);
@@ -189,7 +191,7 @@
         const dlg = App.modal({
           tieuDe: 'Lọc khách', rong: 'nho khach-hop-loc', nut: 'Xem khách',
           than: html`<div class="luoi mot">
-            <div class="o" role="radiogroup" aria-label="Việc tiếp theo"><span>Việc tiếp theo</span><div class="cac-chon">${[['', 'Tất cả'], ...viec()].map(([k, t]) => html`<label class="the-chon"><input type="radio" name="loc" class="an-chu" value="${k}" ${S.loc === k ? 'checked' : ''}>${t}</label>`)}</div></div>
+            <div class="o" role="radiogroup" aria-label="Việc tiếp theo"><span>Việc tiếp theo</span><div class="cac-chon">${[['', 'Tất cả'], ...viec(), ...VIEC_O.filter(v => v[0] === S.loc)].map(([k, t]) => html`<label class="the-chon"><input type="radio" name="loc" class="an-chu" value="${k}" ${S.loc === k ? 'checked' : ''}>${t}</label>`)}</div></div>
             ${o('Trạng thái', html`<select name="status"><option value="">Tất cả trạng thái</option>${d.nhom.map(n => html`<optgroup label="${n.ten} (${fmt.so(n.tong)})">${n.status.map(s => html`<option value="${s}" ${s === S.status ? 'selected' : ''}>${s} (${fmt.so(d.tt[s])})</option>`)}</optgroup>`)}</select>`)}
             ${oRieng().map(t => { const k = 'o_' + t.khoa, v = S[k]; return o(t.ten, t.kieu === 'co' ? chon(k, [['1', 'Có'], ['0', 'Không']], v, { rong: 'Tất cả' }) : t.lua_chon ? chon(k, kem(hoSo.luaChon(t), v), v, { rong: 'Tất cả' }) : t.kieu === 'ngay' ? oNgay(k, v) : html`<input name="${k}" value="${v}" maxlength="100" autocomplete="off" ${t.kieu === 'so' ? 'type="number"' : ''}>`); })}
             ${het ? o('Người phụ trách', chon('owner', [['0', 'Chưa giao cho ai'], ...nv], S.owner, { rong: 'Tất cả nhân viên' })) : ''}

@@ -4,7 +4,7 @@ Cùng quy ước với nv_ai_ca.do(): so = 0 là vừa đo và đã hết, khôn
 import sqlite3
 
 from . import nen, pl_hang as H
-from .nen import lui_ngay
+from .nen import lui_ngay, tu_gio
 
 LUOT, PHU, O = 20, 1200, '/admin#'  # chỗ mở ít hơn chừng này lượt thì chưa đủ để gọi là chậm; PHU: số phút có đo trong 24 giờ
 # Việc nên làm khi bảy ngày qua chưa có việc nào ghi tên
@@ -37,7 +37,7 @@ def _suc_khoe(v):
     """Chỗ mở chậm, lượt hỏng, chức năng hiện ra mà bấm thì bị từ chối, lượt đoán mật khẩu, mã cần dọn.
     Số của 24 giờ trượt đổi liên tục nên so chỉ là có hay không, tránh mỗi mười phút lại nhắn một lần vào nhóm. Con số lúc giao nằm trong tên việc."""
     from . import ra_ma, suc_khoe as SK
-    c, tu = SK.mo(), lui_ngay(1)[:13]
+    c, tu = SK.mo(), tu_gio(1)
     try:
         if not c.execute('SELECT 1 FROM may WHERE luc>=?', (lui_ngay(.1)[:16],)).fetchone():
             return []  # phần đo đang ngừng: không có số mới, đừng nói là hết

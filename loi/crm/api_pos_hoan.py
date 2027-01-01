@@ -7,7 +7,7 @@ Khác các báo cáo doanh số: đơn cũ (cu=1) vẫn được tính, vì đó
 import json
 
 from .bc_chung import Ky
-from . import cuu_don, don_pos, quyen, rules
+from . import ban_do, cuu_don, don_pos, quyen, rules
 from .core import Loi, bo_dau, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, hom_nay, route, rows
 from .api_pos_xnt import _ngoai_khoa
 from .nguon import cau_hinh, lay_khoa, pancake as pc, pk_hanh_trinh as ht
@@ -187,21 +187,17 @@ def _hoi_pos(x, sdt):
 
 
 # ---------- Báo cáo ----------
-def _tinh(dia_chi, khu_vuc):
-    """Tỉnh nằm cuối địa chỉ giao đầy đủ; địa chỉ viết tắt thì lấy khu vực trong hồ sơ khách."""
-    p = [s.strip(' .') for s in (dia_chi or '').split(',') if s.strip(' .')]
-    t = p[-1] if len(p) > 2 and not any(ch.isdigit() for ch in p[-1]) else (khu_vuc or '').strip()
-    for dau in ('Thành phố ', 'Tỉnh ', 'TP. ', 'TP.', 'TP '):
-        if t.lower().startswith(dau.lower()):
-            return t[len(dau):].strip()
-    return t
+def _tinh(r):
+    """Tên tỉnh theo 34 tỉnh, thành, cùng cách đọc với Bản đồ giao hàng để hai nơi ra một số."""
+    t = ban_do.tinh_don(r)
+    return '' if t == ban_do.CHUA_RO else ban_do.TEN_TINH[t]
 
 
 def _xep(kho):
     """{khóa: [tên, đơn, hoàn, ...]} thành các dòng: đủ mẫu xếp theo tỷ lệ hoàn, ít đơn nằm sau, không xếp hạng."""
     ds = [dict(ten=t, don=n, hoan=h, it=n < IT, **them) for t, n, h, them in kho.values()]
     ds.sort(key=lambda r: (r['it'], 0 if r['it'] else -r['hoan'] / r['don'], -r['don'], r['ten']))
-    return ds[:TOI_DA]
+    return ds
 
 
 def _gom(ds, ten):
@@ -249,10 +245,12 @@ def bao_cao(x):
                 g[2].add(r['order_id'])
                 g[3]['mon'] += mon
     san_pham, bien_the = (_xep({i: [g[0], len(g[1]), len(g[2]), g[3]] for i, g in kho.items()}) for kho in (ma, bien))
+    bang = {'san_pham': san_pham, 'bien_the': bien_the, 'cua_hang': _gom(don, lambda r: r['cua_hang']), 'van_chuyen': _gom(don, lambda r: r['van_chuyen']),
+            'tinh': _gom(don, _tinh), 'nhan_vien': _gom(don, lambda r: 'Quản lý' if r['user_id'] in ql else r['nv'])}
     w0, a0 = lay(True)
     truoc = x.db.execute(f'SELECT COUNT(*) don, COALESCE(SUM({HOAN}),0) hoan {BANG} WHERE {w0} AND {BAN}', a0).fetchone()
     return {'tu': k.tu, 'den': k.den, 'truoc': {'ky': k.truoc, **dict(truoc)}, 'it': IT,
             'tong': dict(don=sum(r['ban'] for r in don), hoan=sum(r['ban'] for r in ve), phan=sum(r['phan'] and r['ban'] for r in don), tien=sum(r['total'] for r in ve), phi=sum(r['phi_vc'] for r in ve) if x.co('xem_het') else 0, cu=sum(r['cu'] and r['ban'] for r in don)),
             'doi': dict(so=sum(not r['ban'] for r in ve), tien=sum(r['total'] for r in ve if not r['ban'])),
-            'ly_do': sorted(ly_do.values(), key=lambda r: (-r['hoan'], r['ten'])), 'san_pham': san_pham, 'bien_the': bien_the, 'cua_hang': _gom(don, lambda r: r['cua_hang']),
-            'van_chuyen': _gom(don, lambda r: r['van_chuyen']), 'tinh': _gom(don, lambda r: r['tinh'] or _tinh(r['address'], r['area'])), 'nhan_vien': _gom(don, lambda r: 'Quản lý' if r['user_id'] in ql else r['nv'])}
+            'ly_do': sorted(ly_do.values(), key=lambda r: (-r['hoan'], r['ten'])),
+            **{k: ds[:TOI_DA] for k, ds in bang.items()}, 'so_dong': {k: len(ds) for k, ds in bang.items()}}

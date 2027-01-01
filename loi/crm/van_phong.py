@@ -1,8 +1,8 @@
 """Việc đã làm trong một ngày, cho màn Văn phòng ở Trung tâm (GET /noi-bo/van-phong), xem GIAO-KEO.md mục 5.
 Chỉ đọc. Không trả tên, số điện thoại hay nội dung về khách: chỉ có giờ, ai làm, loại việc và số tiền của đơn."""
-from . import du_an
+from . import du_an, rules
 from .core import bay_gio, cong_ngay, hom_nay, nho
-from .doanh_so import DON
+from .doanh_so import DON, TINH
 from .luat import bo_mau
 
 BAY = ('viec_han', 'dung_hen', 'lien_he', 'ngay_lam', 'nhan', 'chot')  # số thô 7 ngày, cùng cách tính với báo cáo Nhân sự
@@ -11,7 +11,7 @@ TOI_DA = 3000  # số việc mỗi loại trong một ngày
 CAU = {
     'don': f"SELECT o.created luc, o.user_id ai, o.total tien FROM orders o WHERE {DON} AND o.loai='Bán' AND o.created>=? AND o.created<? ORDER BY 1 LIMIT ?",
     'doi': f"SELECT o.created luc, o.user_id ai, o.total tien FROM orders o WHERE {DON} AND o.loai<>'Bán' AND o.created>=? AND o.created<? ORDER BY 1 LIMIT ?",  # đơn đổi: chỉ góp tiền thu thêm
-    'giao': "SELECT o.closed_at luc, o.user_id ai, o.total tien FROM orders o WHERE o.status='Giao thành công' AND o.cu=0 AND o.closed_at>=? AND o.closed_at<? ORDER BY 1 LIMIT ?",
+    'giao': f"SELECT o.closed_at luc, o.user_id ai, o.total tien FROM orders o WHERE {TINH} AND o.status='Giao thành công' AND o.closed_at>=? AND o.closed_at<? ORDER BY 1 LIMIT ?",
     'lien_he': "SELECT created luc, user_id ai, 0 tien FROM activities WHERE type='lien_he' AND created>=? AND created<? ORDER BY 1 LIMIT ?",
     'viec': "SELECT done_at luc, owner_id ai, 0 tien FROM tasks WHERE +status='xong' AND done_at>=? AND done_at<? ORDER BY 1 LIMIT ?",
 }
@@ -34,7 +34,7 @@ def tung_nguoi(db, nay, gio):
     kq, t = {}, bo_mau(db, 'customer_id')
     cua = lambda i: kq.setdefault(i, dict(viec=[], hen=None, bay=dict.fromkeys((*BAY, 'don', 'tien'), 0)))  # noqa: E731
     for r in db.execute(f"""SELECT owner_id ai, CASE WHEN kind='su_co' THEN 0 WHEN due=? AND gio<>'' AND gio<=? THEN 1 WHEN due<? THEN 2 ELSE 3 END uu, kind, COUNT(*) so
-        FROM tasks WHERE status='cho' AND due<=? AND owner_id IS NOT NULL AND {t} GROUP BY 1,2,3 ORDER BY 1,2,4 DESC""", (nay, gio, nay, nay)):
+        FROM tasks WHERE status='cho' AND due<=? AND owner_id IS NOT NULL AND NOT ({rules.MOC_GOP}) AND {t} GROUP BY 1,2,3 ORDER BY 1,2,4 DESC""", (nay, gio, *[nay] * 4)):
         cua(r['ai'])['viec'].append([r['uu'], r['kind'], r['so']])
     for r in db.execute(f"SELECT owner_id ai, MIN(gio) gio, kind FROM tasks WHERE status='cho' AND due=? AND gio>? AND owner_id IS NOT NULL AND {t} GROUP BY 1", (nay, gio)):
         cua(r['ai'])['hen'] = [r['gio'], r['kind']]

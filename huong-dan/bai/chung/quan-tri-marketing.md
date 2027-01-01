@@ -109,7 +109,7 @@ Thẻ ghi [[Chưa có thợ]] thì bấm [[Nhập gói]]. Dự án chưa nối v
 ## Chiến dịch
 
 :::hinh mkt-chien-dich Màn Chiến dịch
-tien | Ngân sách và đã chi | Cộng các chiến dịch còn mở. Chỉ người lập kế hoạch thấy.
+tien | Ngân sách và đã chi | Cộng các chiến dịch còn mở. Phần trăm chỉ tính chiến dịch có ngân sách, tiền chi ở chiến dịch không có ngân sách ghi riêng. Chỉ người lập kế hoạch thấy.
 the | Một chiến dịch | Kênh, thời gian, người phụ trách. Bấm vào để xem hạng mục và bài.
 chi | Chỉ số cần đạt | Đã đạt trên mục tiêu. Dấu gạch là chưa nhập kết quả.
 ly | Lý do | CRM so phần đã đạt với phần thời gian đã qua, rồi nói thẳng chiến dịch chậm vì đâu.

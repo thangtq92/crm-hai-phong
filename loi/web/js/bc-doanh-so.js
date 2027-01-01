@@ -7,8 +7,8 @@ const BCB = {
   /* Mở hộp chọn cột rồi tải .xlsx (js/xuat.js). ma: tên bảng cố định để nhớ cột đã chọn; ky: khoảng ngày ghi thêm vào tên tệp */
   taiBang(ma, ky, cot, ds) { return App.xuatBang({ ma, ky, cot, ds }); },
   nutTai: id => App.co('xuat_bc') ? html`<button type="button" class="nut-icon bcb-tai" data-tai="${id}" title="Xuất bảng này ra Excel" aria-label="Xuất bảng này ra Excel">${icon('tai')}</button>` : '',
-  /* Gắn nút tải: bangTai = { id: [tên tệp, cột, dữ liệu] } */
-  ganTai(than, st, bangTai) { on(than, 'click', '[data-tai]', b => { const [ten, cot, ds, luc] = bangTai[b.dataset.tai]; BCB.taiBang(ten, luc || st.tu + '-' + st.den, cot, ds); }); },
+  /* Gắn nút tải: bangTai = { id: [tên tệp, cột, dữ liệu] }. Dữ liệu là hàm thì gọi lúc bấm, để lấy đủ các dòng chưa tải */
+  ganTai(than, st, bangTai) { on(than, 'click', '[data-tai]', b => { const [ten, cot, ds, luc] = bangTai[b.dataset.tai]; const ky = luc || st.tu + '-' + st.den; typeof ds === 'function' ? App.lam(b, async () => { BCB.taiBang(ten, ky, cot, await ds()); }) : BCB.taiBang(ten, ky, cot, ds); }); },
   khoi: (rong, ten, than, { phu = '', phai = '' } = {}) => html`<section class="khoi bcb-khoi ${rong}"><div class="khoi-dau">${BD.tieu(ten, { phu })}${phai}</div>${than}</section>`,
   /* Số ít mà ghi tăng 200% thì dễ hiểu lầm: dưới 5 lượt thì ghi thẳng số kỳ trước */
   soNho: (nay, cu, dem, dv, phu) => dem >= 5 ? { doi: doiKy(nay, cu, { nguoc: true }), phu } : { phu: `kỳ trước ${fmt.so(dem)} ${dv}` },
@@ -95,7 +95,7 @@ const BCB = {
           ${BCB.khoi('r6', 'Khách trả tiền cách nào', d.tra.some(t => t.so_don) ? html`${BD.ty(d.tra.map(t => ({ ten: t.ten, so: t.tien })), { dang: tr })}<div class="bcb-cach">${BCB.bang(COT.tra, d.tra)}</div>` : BCB.trong('Chưa có đơn trong kỳ này.'))}
           ${coThu ? BCB.khoi('r6', 'Thứ nào bán tốt', html`<div data-thu></div>`, { phu: 'trung bình mỗi ngày', phai: thu[nhatThu] ? html`<small>Cao nhất: ${tenThu(nhatThu)}</small>` : '' }) : ''}
           ${BCB.khoi(coThu ? 'r6' : '', 'Vì sao hủy, hoàn', lyDo.length ? html`${BD.ngang(lyDo.map(r => ({ ten: r.ten, so: r.huy + r.hoan, phu: tr(r.tien), mau: 'var(--m5)' })), { dang: n => n + ' đơn' })}<p class="mo bcb-chan">${fmt.so(d.ly_do.reduce((t, r) => t + r.huy, 0))} đơn hủy trước khi giao xong, ${fmt.so(d.ly_do.reduce((t, r) => t + r.hoan, 0))} đơn hoàn về</p>` : BCB.trong('Không có đơn hủy, hoàn trong kỳ này.'))}
-          ${BCB.khoi('r6', 'Đơn chưa thu tiền', d.no.so ? html`<p class="bcb-lon"><b class="so">${fmt.tien(d.no.tien)}</b> ${fmt.so(d.no.so)} đơn</p>${Hinh.cot(d.no.nhom.map((n, i) => ({ ten: n.ten, so: n.tien, phu: n.so ? n.so + ' đơn' : 'không có', mau: ['var(--lam-688)', 'var(--m1)', '#e2852a', 'var(--do)'][i] })), { dang: tr })}<div class="bcb-cach" data-no></div>` : BCB.trong('Không còn đơn nào chưa thu.'),
+          ${BCB.khoi('r6', 'Đơn chưa thu tiền', d.no.so ? html`<p class="bcb-lon"><b class="so">${fmt.tien(d.no.tien)}</b> ${fmt.so(d.no.so)} đơn</p>${Hinh.cot(d.no.nhom.map((n, i) => ({ ten: n.ten, so: n.tien, phu: n.so ? n.so + ' đơn' : 'không có', mau: ['var(--lam-688)', 'var(--m1)', '#e2852a', 'var(--do)'][i] })), { dang: tr })}<div class="bcb-cach" data-no></div>${d.no.so > d.no.ds.length ? html`<p class="mo bcb-chan">Bảng hiện ${fmt.so(d.no.ds.length)} đơn lâu nhất trên ${fmt.so(d.no.so)} đơn. Tệp Excel có đủ mọi đơn.</p>` : ''}` : BCB.trong('Không còn đơn nào chưa thu.'),
             { phu: 'tới hôm nay', phai: html`<span class="nhom-nut">${App.co('don') && d.no.so ? html`<a class="nut phu be" href="#don?loc=chua_thu">Mở đơn hàng</a>` : ''}${taiKhach && d.no.so ? BCB.nutTai('no') : ''}</span>` })}
           ${BCB.khoi('r6', 'Giảm giá', html`<dl class="bcb-dl"><div><dt>Đã giảm</dt><dd class="so">${fmt.tien(nay.giam)}</dd></div><div><dt>Đơn có giảm</dt><dd class="so">${fmt.so(nay.don_giam)} ${coDon ? html`<small>${fmt.pt(nay.don_giam, nay.so_don)}</small>` : ''}</dd></div><div title="Tiền giảm trên tổng tiền hàng trước giảm"><dt>Trên tiền hàng</dt><dd class="so">${nay.tien_hang ? BD.chu('pt', nay.giam / nay.tien_hang * 100) : '–'}</dd></div></dl>
             <h3 class="bcb-h3">Phiếu xin giảm <small class="mo">${d.giam.ds.length ? [['cho', 'chờ duyệt'], ['duyet', 'đã duyệt'], ['da_dung', 'đã dùng'], ['tu_choi', 'từ chối']].filter(([k]) => dem(k)).map(([k, t]) => `${dem(k)} ${t}`).join(', ') : ''}</small></h3><div data-phieu></div>`)}
@@ -116,7 +116,9 @@ const BCB = {
       if (d.giam.ds.length) chia('[data-phieu]', COT.phieu, d.giam.ds); else ve($('[data-phieu]', than), BCB.trong('Không có phiếu nào trong kỳ này.'));
       on(than, 'click', '.bcb-ds tbody tr', r => { const b = $('[data-khach]', r); if (b) App.moKhach(+b.dataset.khach); }); /* cả dòng bấm được, dễ chạm trên điện thoại */
       const COT_NO = [{ ten: 'Mã đơn', csv: r => r.id }, ...COT.no, { ten: 'Cách trả', csv: r => r.pay }, { ten: 'Trạng thái', csv: r => r.status }, { ten: 'Nhân viên', csv: r => r.nv || '' }];
-      BCB.ganTai(than, st, { nguon: ['doanh-so-theo-nguon', COT.nguon, d.nguon], no: ['don-chua-thu', COT_NO, d.no.ds, homNay()], lon: ['don-lon-nhat', themMa(COT.lon), d.lon] });
+      /* Bảng chỉ có trang đầu: lúc xuất thì lấy từng trang lớn, tới khi đủ số đơn */
+      const noDu = async () => { if (d.no.ds.length >= d.no.so) return d.no.ds; const het = []; for (let t = 1; het.length < d.no.so; t++) { const { no } = await api._layMoi('/api/bao_cao/doanh_so?' + new URLSearchParams({ tu: d.tu, den: d.den, ...(st.owner ? { owner: st.owner } : {}), no_trang: t })); if (!no.ds.length) break; het.push(...no.ds); } return het; };
+      BCB.ganTai(than, st, { nguon: ['doanh-so-theo-nguon', COT.nguon, d.nguon], no: ['don-chua-thu', COT_NO, noDu, homNay()], lon: ['don-lon-nhat', themMa(COT.lon), d.lon] });
     },
   });
 })();

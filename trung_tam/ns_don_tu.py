@@ -384,6 +384,8 @@ def gui(x):
         r['id'] = nen.chen(d, 'don', r)
         if luon:
             _thi_hanh(d, r, boi)
+    if luon:
+        N.doi_cong()
     if ho:
         nen.nhat_ky(boi, 'Gửi đơn hộ', f"{n['ten']}: {N.LOAI_DON[r['loai']]['ten']} {_khoang(r)}{', duyệt luôn' if luon else ''}")
     if not luon:
@@ -431,6 +433,8 @@ def _duyet_mot(x, id_, dong_y, tra_loi):
                         raise Loi(f"{n['ten']} chỉ còn {_so(max(0, con))} ngày phép năm {p['nam']}, đơn này cần {_so(p['can'])} ngày. Từ chối và nhắn gửi lại Nghỉ không lương")
             _thi_hanh(d, r, boi)
         nen.sua(d, 'don', r['id'], moi)
+    if dong_y:
+        N.doi_cong()
     nen.nhat_ky(boi, 'Duyệt đơn' if dong_y else 'Từ chối đơn', f"{n['ten']}: {N.LOAI_DON[r['loai']]['ten']} {_khoang(r)}")
     _bao_nguoi_gui(x, r, n, 'đã được duyệt' if dong_y else 'bị từ chối', tra_loi)
     return n['ten']
@@ -486,6 +490,8 @@ def rut(x):
         if r['trang_thai'] == 'duyet':
             N.chan_chot(r['tu'], r['den'])
         nen.sua(d, 'don', r['id'], moi)
+    if r['trang_thai'] == 'duyet':
+        N.doi_cong()
     if ho:
         nen.nhat_ky(boi, 'Hủy đơn đã duyệt', f"{n['ten']}: {N.LOAI_DON[r['loai']]['ten']} {_khoang(r)}")
         _bao_nguoi_gui(x, r, n, 'đã duyệt nay bị hủy', ly_do)

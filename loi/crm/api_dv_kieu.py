@@ -21,6 +21,6 @@ def cay(x):
 def nguoi(x):
     """?ky=2026-W53 → {ky, ten, tu, den, truoc, sau, nay, cot, nguoi, ds tới 600, tong, thieu}. Xem dv_kieu.nguoi."""
     lam = x.q.get('lam') or ''
-    chi = f"u{x.user['id']}" if lam == 'toi' else f'u{int(lam)}' if lam.isdecimal() else lam if lam[:1] == 'k' and lam[1:].isdecimal() else None
+    chi = f"u{x.user['id']}" if lam == 'toi' else f'u{int(lam)}' if lam.isdecimal() else f'u{int(lam[1:])}' if lam[:1] == 'c' and lam[1:].isdecimal() else lam if lam[:1] == 'k' and lam[1:].isdecimal() else None
     d = K.nguoi(x.db, A.COT, *A._dk(x), x.q.get('ky') or '', chi, x.co('xem_het'))
     return d | {'ds': A.nut(x, d['ds'])}

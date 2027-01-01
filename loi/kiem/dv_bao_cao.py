@@ -57,6 +57,8 @@ def kiem(t):
 
     # ---------- Báo cáo tháng ----------
     ok('tuần nằm trong đúng một tháng, theo ngày thứ Năm', T.cac_tuan('2026-12') == ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'] and T.cac_tuan('2027-01')[0] == '2027-01-04' and sum(len(T.cac_tuan(f'2026-{i:02d}')) for i in range(1, 13)) == 53)
+    from crm import dv_suc as S
+    ok('chỉ số của tuần lấy đúng tháng báo cáo có tuần đó, tháng chưa tới thì lấy tháng này', [S.thang_so(*v) for v in (('2026-04-27', '2026-12-31'), ('2026-06-29', '2026-07-09'), ('2026-06-29', '2026-06-30'), ('2026-12-28', '2027-01-01'))] == ['2026-04', '2026-07', '2026-06', '2026-12'] and R.thang_cua is S.thang_cua)
     t2 = (dt.date.fromisoformat(nay) - dt.timedelta(days=dt.date.fromisoformat(nay).weekday())).isoformat()
     thang = (dt.date.fromisoformat(R.thang_cua(t2) + '-15') - dt.timedelta(days=31)).isoformat()[:7]  # tháng trước: mọi tuần đã hết
     tuan = T.cac_tuan(thang)

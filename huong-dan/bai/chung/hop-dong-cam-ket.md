@@ -81,7 +81,9 @@ Còn {{loi/crm/dv_hd.py:GIA_HAN}} ngày là hết hợp đồng, CRM báo ngư�
 
 Chỉ người được xem tiền mới thấy tab [[Thanh toán]]. CRM chỉ theo dõi, không chuyển tiền, không tự gửi tin cho đối tác.
 
-Tấm [[Đã thu theo hợp đồng]] cho biết mỗi hợp đồng đã thu bao nhiêu trên tổng. Bấm một dòng để chỉ xem các đợt của hợp đồng đó, bấm lần nữa để xem lại tất cả.
+Tấm [[Đã thu theo hợp đồng]] cho biết mỗi hợp đồng đã thu bao nhiêu trên tổng. Bấm một dòng để chỉ xem các đợt của hợp đồng đó, bấm lần nữa để xem lại tất cả. Phụ lục có dòng riêng, không cộng vào hợp đồng gốc.
+
+Đợt của hợp đồng còn nháp nằm ở ô [[Ở hợp đồng nháp]], chưa tính là nợ. Hợp đồng đã thanh lý mà tiền chưa về thì vẫn tính. Đợt chưa nhập số tiền thì CRM ghi rõ, không hiện 0đ.
 
 1. Bấm [[Thêm đợt]], nhập số tiền, hạn và điều kiện.
 2. Khách trả rồi thì bấm [[Ghi đã trả]] và chọn ngày.

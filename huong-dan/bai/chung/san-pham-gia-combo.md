@@ -21,6 +21,8 @@ anh | [[Tải ảnh hàng loạt]] | Đưa ảnh nhiều mã lên một lượt.
 menu | Nút ba chấm | Sửa, duyệt giá, ngừng bán hoặc bán lại.
 :::
 
+Khung [[Đã bán]] đếm món trong 14 ngày qua, chỉ gồm đơn được tính doanh thu, như Báo cáo Sản phẩm.
+
 ## Thêm một sản phẩm
 
 1. Bấm [[Thêm sản phẩm]], nhập mã, tên và giá bán. Mã không đổi được về sau, nên đặt ngắn và dễ nhớ.
@@ -38,7 +40,7 @@ Không bán nữa thì chọn ngừng bán, đừng xóa. Mã đã có trong đ�
 
 Bấm vào một sản phẩm, rồi bấm [[Xem bán, tồn, hoàn, quảng cáo của mã này]]. Trang này gom số bán, tồn kho, lý do hoàn, quảng cáo và lời khách chê vào một chỗ. Số nào cũng bằng đúng báo cáo gốc, bấm tên báo cáo ở góc mỗi khung để mở.
 
-Phần nào bạn chưa được giao quyền xem thì không hiện, ví dụ giá vốn và lãi.
+Phần nào bạn chưa được giao quyền xem thì không hiện, ví dụ giá vốn và lãi. Mã chưa khai giá vốn, hoặc giá vốn ghi 0đ, thì phần lãi ghi [[Chưa tính được]].
 
 ## Tạo combo
 

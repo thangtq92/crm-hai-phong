@@ -161,6 +161,77 @@
   "so": []
  },
  {
+  "id": "kn-chep-nguyen-cau-giao",
+  "tk": "lc",
+  "mang": "quy_trinh",
+  "loi": "Lộ trình hiện năm dòng giống hệt nhau, số Đang làm cao hơn số việc thật.",
+  "goc": "Chia một câu giao thành nhiều phiếu mà phiếu nào cũng chép nguyên câu, việc xong rồi vẫn để dang.",
+  "lam": "Phiếu chia ghi phần việc riêng ở ket_qua. Máy gộp dòng cùng câu, cùng mã việc. Việc lên bản thì đổi dòng cũ sang cho_len.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/lo_trinh_kiem.py"
+  },
+  "tu": [
+   "trùng",
+   "Đang làm",
+   "trung_tam/lo_trinh.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-so-khop-toan-he"
+  ]
+ },
+ {
+  "id": "kn-dem-rieng-moi-man",
+  "tk": "lc",
+  "mang": "du_lieu",
+  "loi": "Cùng tên một con số mà hai màn ra hai giá trị: đơn chờ, đơn chưa thu, việc quá hạn, giá vốn 0đ.",
+  "goc": "Mỗi màn tự viết điều kiện đếm, sửa luật ở một nơi thì nơi khác giữ luật cũ.",
+  "lam": "Lấy điều kiện từ doanh_so.DON, rules.MOC_GOP, rules.CO_SU_CO, hang.von_that, don_so.CHUA_THU. Ô bấm được thì có phép kiểm số trên ô bằng số dòng mở ra.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/khop_so.py"
+  },
+  "tu": [
+   "khớp số",
+   "đếm",
+   "loi/crm/doanh_so.py",
+   "loi/crm/rules.py",
+   "loi/crm/don_so.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-so-khop-toan-he"
+  ]
+ },
+ {
+  "id": "kn-kiem-gio-viet-nam",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Ba luồng báo bài kiểm khớp số hỏng 6 tới 11 phép, chạy lại thì đạt.",
+  "goc": "Máy cloud theo giờ UTC, sau 0 giờ Việt Nam thì ngày hôm nay của bài kiểm và của phần mềm lệch nhau.",
+  "lam": "Chạy tay một nhóm kiểm trên cloud thì đặt TZ=Asia/Ho_Chi_Minh, như kiem_linux.py.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "TZ",
+   "kiểm hỏng giả",
+   "loi/kiem_tra.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-so-khop-toan-he"
+  ]
+ },
+ {
   "id": "kn-may-moi-thieu-bang",
   "tk": "lc",
   "mang": "ma",

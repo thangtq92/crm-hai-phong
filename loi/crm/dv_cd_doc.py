@@ -7,7 +7,7 @@ COT = 'c.id,c.ten,c.muc_tieu,c.kenh,c.tu,c.den,c.lam_id,c.tt,c.ngan_sach,c.da_ch
 
 
 def ds(x):
-    """?q= &tt=0..3|mo &kenh= &tg=<kỳ, chiến dịch có chạy trong kỳ> &trang= &moi_trang= → {ds, tong, trang, moi, so {tat_ca, chuan_bi, chay, dung, het}, tien {ngan_sach, da_chi, chua_nhap} chỉ khi có hm_giao}"""
+    """?q= &tt=0..3|mo &kenh= &tg=<kỳ, chiến dịch có chạy trong kỳ> &trang= &moi_trang= → {ds, tong, trang, moi, so {tat_ca, chuan_bi, chay, dung, het}, tien {ngan_sach, da_chi, chua_nhap, chi_co_ns, chi_ngoai} chỉ khi có hm_giao}. chi_co_ns: đã chi ở chiến dịch có ngân sách, để tính phần trăm; chi_ngoai: đã chi ở chiến dịch không có ngân sách"""
     q, (dk, a) = x.q, cd.pham_vi(x)
     if t := chuoi(q.get('q'), 80):
         dk += ' AND instr(bo_dau(c.ten),bo_dau(?))>0'
@@ -18,7 +18,7 @@ def ds(x):
     k, ak = dv_loc_ky.giao(q, 'c.tu', 'c.den')
     dk, a = dk + k, a + ak
     so = one(x.db.execute(f'SELECT COUNT(*) tat_ca, COALESCE(SUM(c.tt=0),0) chuan_bi, COALESCE(SUM(c.tt=1),0) chay, COALESCE(SUM(c.tt=2),0) dung, COALESCE(SUM(c.tt=3),0) het FROM dv_cd c WHERE {dk}', a))
-    tien = one(x.db.execute(f'SELECT SUM(c.ngan_sach) ngan_sach, SUM(c.da_chi) da_chi, COALESCE(SUM(c.ngan_sach IS NULL),0) chua_nhap FROM dv_cd c WHERE {dk} AND c.tt<3', a)) if x.co('hm_giao') else None
+    tien = one(x.db.execute(f'SELECT SUM(c.ngan_sach) ngan_sach, SUM(c.da_chi) da_chi, COALESCE(SUM(c.ngan_sach IS NULL),0) chua_nhap, COALESCE(SUM(CASE WHEN c.ngan_sach>0 THEN c.da_chi END),0) chi_co_ns, COALESCE(SUM(CASE WHEN c.ngan_sach>0 THEN 0 ELSE c.da_chi END),0) chi_ngoai FROM dv_cd c WHERE {dk} AND c.tt<3', a)) if x.co('hm_giao') else None
     tt = q.get('tt') or ''
     if tt == 'mo':
         dk += ' AND c.tt<3'

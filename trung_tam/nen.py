@@ -209,6 +209,12 @@ def lui_ngay(n, tu=None):
     return ((dt.datetime.fromisoformat(tu) if tu else dt.datetime.now()) - dt.timedelta(days=n)).isoformat(timespec='seconds')
 
 
+def tu_gio(n, nay=None):
+    """Giờ đầu tiên của kỳ n ngày, mọi màn dùng chung: n = 1 là 24 giờ gần nhất, n lớn hơn là n ngày lịch kể cả hôm nay. Cắt [:10] khi so với cột ngày."""
+    nay = nay or dt.datetime.now()
+    return (nay - dt.timedelta(hours=23)).isoformat()[:13] if n == 1 else (nay - dt.timedelta(days=n - 1)).isoformat()[:10] + 'T00'
+
+
 def chuoi(v, dai=200):
     return re.sub(r'[\x00-\x08\x0b-\x1f]', '', str(v if v is not None else '')).strip()[:dai]
 

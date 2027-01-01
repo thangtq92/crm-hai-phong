@@ -12,7 +12,7 @@
   "tt": "dang",
   "tk": "lc",
   "hoi": "Giải quyết dứt điểm 9 mục ở phần Lỗi chưa sửa của bản 12.2.",
-  "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Trọn bộ 211 bộ đạt, thử tấn công 112 cách đều bị chặn. Chờ GitHub kiểm rồi gộp, chưa lên trang chính.",
+  "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Đã ghép bản 13.0, kiểm lại rồi gộp, chưa lên trang chính.",
   "loai_vd": "",
   "van_de": "Bài kiểm đạt nhưng bấm thật vẫn sai ở vài chỗ. Máy cài mới không mở được. Lệnh bị từ chối vẫn gọi AI. Bộ thử tấn công báo hỏng oan khi trùng cổng.",
   "giai_phap": "Chia năm luồng không chồng tệp, tối đa ba người viết cùng lúc. Người khác soát và bấm thật, sửa tới gốc, mỗi lỗi có phép kiểm giữ.",
@@ -106,7 +106,7 @@
     "ket_qua": "Không còn lỗi nặng chưa sửa trong các danh sách soát, nêu rõ việc còn chặn gộp"
    }
   ],
-  "phat_sinh": "Ghép thêm bản 12.9 đang lên song song. Sửa vài bài kiểm lúc đạt lúc hỏng. Góp ý dài cho AI bị cắt từ bản trước cũng sửa luôn.",
+  "phat_sinh": "Ghép thêm bản 12.9 và 13.0 lên song song, đổi số bản thành 13.1. Thử nâng dữ liệu từ bản trước: năm dự án đều chạy. Sửa vài bài kiểm lúc đạt lúc hỏng. Góp ý dài cho AI bị cắt từ bản trước cũng sửa luôn.",
   "bai_hoc": "kn-may-moi-thieu-bang, kn-ma-goi-cap-lai, kn-dat-kiem-van-sai-man, kn-ghep-lay-mot-ben, kn-cong-bo-thu-dung-nhau",
   "duyet": [],
   "do": {

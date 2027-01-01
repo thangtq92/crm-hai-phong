@@ -73,6 +73,10 @@ def kiem(t):
         ok(f'{v}: không thấy mục chưa chia, đã bỏ', not {h['kin'], h['bo']} & {x['id'] for x in ds} and xem(v, 'mot', id=h['kin'])[0] == 404 and xem(v, 'mot', id=h['bo'])[0] == 404)
         ok(f'{v}: không bấm được mục chưa chia', all(bam(v, w, id=h['kin'], viec='khach_duyet', nd='Đủ năm chữ')[0] == 404 for w in ('buoc', 'loi')))
     ok('người duyệt chuyên môn chỉ thấy mục có tên mình', [x['id'] for x in xem('duyet', 'ds')[1]['ds']] == [h['duyet']] and xem('duyet', 'mot', id=h['chung'])[0] == 404 and xem('duyet', 'tong')[1]['so']['tong'] == 1)
+    sql('UPDATE dv_hm SET tt=1 WHERE id=?', h['viec'])
+    s = xem('quyet', 'tong')[1]['so']
+    ok('phần khách làm đã gửi, đang chờ kiểm: vẫn nằm ở ô Bên bạn làm, các ô cộng lại bằng Tất cả', s['ben_khach'] == 1 and s['tong'] == s['cho_duyet'] + s['ben_khach'] + s['ben_minh'] + s['xong'] and {x['id'] for x in xem('quyet', 'ds', tt='ben_khach')[1]['ds']} == {h['viec']}, s)
+    sql('UPDATE dv_hm SET tt=0 WHERE id=?', h['viec'])
     ok('người chỉ xem không bấm được gì', bam('xem', 'loi', id=h['chung'], nd='xin chào')[0] == 403 and bam('xem', 'gui_yc', ten='Việc')[0] == 403 and bam('xem', 'buoc', id=h['chung'], viec='khach_duyet')[0] == 409)
     ok('đội nội bộ không duyệt được', bam('lam', 'buoc', id=h['chung'], viec='khach_duyet', ban=xem('lam', 'mot', id=h['chung'])[1]['ban'])[0] == 409)
     ok('hợp đồng chỉ mở cho người quyết định, đầu mối', [xem(v, 'hop_dong')[0] for v in P] == [200, 200, 403, 403, 403])

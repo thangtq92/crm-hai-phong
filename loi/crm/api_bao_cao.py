@@ -20,7 +20,7 @@ def _chung(db, ai):
           SELECT COUNT(*) n FROM orders o{noi} WHERE o.status='Giao thành công' AND o.loai='Bán' GROUP BY o.customer_id)""", a).fetchone(), 12)
     s, a = _loc(ai, 'owner_id')
     qua_han = {r['ai']: r['n'] for r in db.execute(f"""SELECT COALESCE(owner_id,0) ai, COUNT(*) n FROM tasks
-        WHERE status='cho' AND due<?{s} GROUP BY 1""", [hom_nay(), *a])}
+        WHERE status='cho' AND due<? AND NOT ({rules.MOC_GOP}){s} GROUP BY 1""", [*[hom_nay()] * 3, *a])}
     ten = {r['id']: r for r in db.execute('SELECT id,name,role,active FROM users')}
     return dict(mua=mua, qua_han=qua_han, ten=ten, ban={i for i, u in ten.items() if quyen.la_sale(db, u['role'])})
 
@@ -274,7 +274,7 @@ def dashboard(x):
     viec, don = 'viec' in phan, 'don' in phan
     can = {k: v if don else 0 for k, v in d.items()}
     can |= {'qua_han': qua_han if viec else 0, 'chua_giao': 0, 'khoa': [],
-            'su_co': x.db.execute("SELECT COUNT(*) FROM incidents i JOIN customers c ON c.id=i.customer_id WHERE i.status='Đang xử lý' AND c.owner_id=?", (ai,)).fetchone()[0] if viec else 0,
+            'su_co': x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE c.owner_id=? AND {rules.CO_SU_CO}', (ai,)).fetchone()[0] if viec else 0,
             'xin_giam': x.db.execute("SELECT COUNT(*) FROM xin_giam WHERE status='cho' AND user_id=?", (ai,)).fetchone()[0] if don else 0}
     if mot:
         mot['nen'] = {**_che(mot['nen'], phan)}

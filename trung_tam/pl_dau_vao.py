@@ -5,7 +5,7 @@ Màn hỏi `/nhip` vài giây một lần, chỉ nhận về dấu; dấu đổi
 import re
 import time
 
-from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, pl_dinh_bien as B, pl_luong as L, so_yeu_cau as S, yc_duyet as Y, yc_quyet as Q
+from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, nen, pl_dinh_bien as B, pl_luong as L, so_yeu_cau as S, yc_duyet as Y, yc_quyet as Q
 from .kd_tu_giao import lo_giao
 from .nen import Loi, bay_gio, route, so_nguyen
 
@@ -145,14 +145,15 @@ def danh_sach(ngan, mang, trang, moi, chon=()):
 def giao(u, ids):
     """Chép lệnh, cách phụ khi chưa nối (giao thẳng: yc_giao_doi.py): lệnh của Duyệt việc cộng phần đội đề xuất từng việc. Chỉ việc đã duyệt mới ra lệnh được (yc_duyet.gui tự chặn)."""
     r, d = Y.gui(u, ids), _doc_ma()
-    cua = {v['ma']: v for v in LT._mo() if v['noi'] == 'duyet'}
+    # đọc thẳng từng việc, không qua danh sách đã gộp: hai việc trùng câu vẫn mỗi việc một dòng chỉ dẫn
+    cua = {Y.ma(v['id']): v['hoi'] for v in nen.db().execute(f"SELECT id,hoi FROM yc_muc WHERE id IN({','.join('?' * len(ids))})", tuple(ids))}
     dong, doi_, cho = [], [], []
     for m in (Y.ma(i) for i in ids):
-        if v := cua.get(m):
-            pv = pham_vi(d, v['chu'])
-            t = doi(v['chu'], v['mang'], pv)
+        if chu := cua.get(m):
+            pv = pham_vi(d, chu)
+            t = doi(chu, LT.mang(chu), pv)
             doi_.append(t['vai'])
-            cho.append(cho_sua(d, v['chu']))
+            cho.append(cho_sua(d, chu))
             dong.append(f"- {m}: cỡ {t['ten_co'].lower()}, {', '.join(t['vai'])}." + (f" Chức năng liên quan: {', '.join(c['ten'] for c in pv['cn'])}, {pv['tep']} tệp." if pv else '') + (' Hỏi chủ dự án trước khi đưa lên.' if t['hoi'] else ''))
     return r | {'chu': r['chu'] + '\n\nLàm theo .claude/commands/doi-ky-thuat.md. Đội máy gợi ý, Leader dự án đổi được nếu có lý do:\n' + '\n'.join(dong) + f"\nQuân số cho cả lượt: {B.cau(B.tinh(B.dem(doi_), B.tach(cho)))}."}
 

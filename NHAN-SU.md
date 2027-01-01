@@ -44,7 +44,7 @@ Danh sách chung ở bảng `chuc_danh(id, ten, cap 1..5, phong_id, an)`. Hồ s
 - `POST ns/ho-so/chuc-danh/gom` `{ds: [{ten, sang: id | 'moi'}]}` trả `{so}`: xếp tên gõ tay, sai một dòng thì không dòng nào đổi.
 
 ## Mảng 1: Hồ sơ
-- `GET ns/ho-so?tim&phong&tt&trang&moi` (HR): danh sách; `tt`: lam (mặc định), nghi, thu_viec. Kèm `nhac`: hợp đồng hết hạn trong `cai_dat.nhac_hd` ngày hoặc đã quá hạn mà chưa có bản mới, thử việc sắp hết, sinh nhật 7 ngày tới (chỉ ngày tháng), việc nhận hoặc nghỉ việc chưa xong, tài khoản CRM chưa có hồ sơ. `DEM['ho_so']` = hợp đồng cần xử lý + việc chưa xong (0 nếu không phải HR).
+- `GET ns/ho-so?tim&phong&tt&trang&moi` (HR): danh sách; `tt`: lam (mặc định, đã tới ngày vào làm), sap_vao (có hồ sơ, chưa tới ngày vào; số ở trường `sap_vao`), nghi, thu_viec, sap_het. Ô Đang làm, Người theo phòng và cột quân số hôm nay cùng một số. Kèm `nhac`: hợp đồng hết hạn trong `cai_dat.nhac_hd` ngày hoặc đã quá hạn mà chưa có bản mới, thử việc sắp hết, sinh nhật 7 ngày tới (chỉ ngày tháng), việc nhận hoặc nghỉ việc chưa xong, tài khoản CRM chưa có hồ sơ. `DEM['ho_so']` = hợp đồng cần xử lý + việc chưa xong (0 nếu không phải HR).
 - `GET ns/ho-so/mot?id` (HR; `id` trống = của mình, bỏ `ghi_chu`): đủ thông tin, hợp đồng, tài sản, việc, phép (`N.phep`).
 - `POST ns/ho-so/luu` (HR): tạo hoặc sửa; mã tự sinh kế tiếp nếu trống; nối tài khoản chưa có ai nối; chặn quản lý vòng tròn, chặn tự làm quản lý của mình; đổi `ngay_vao` không đụng công cũ. Tạo mới sinh sẵn việc nhận người (Ký hợp đồng, Tạo tài khoản CRM và cấp quyền, Bàn giao thiết bị, Giới thiệu quy trình phòng, Hướng dẫn chấm công và xin nghỉ).
 - `POST ns/ho-so/toi`: nhân viên tự sửa SĐT, email, địa chỉ, người liên hệ khẩn.
@@ -58,11 +58,11 @@ Danh sách chung ở bảng `chuc_danh(id, ten, cap 1..5, phong_id, an)`. Hồ s
 ### Kiêm nhiệm: một người, nhiều phòng, nhiều chức danh
 - `nhan_vien.phong_id, chuc_danh, quan_ly_id` là **vị trí chính**. Vị trí thêm nằm ở bảng `kiem_nhiem(id, nv_id, phong_id, chuc_danh, tu, den)`; `den` trống là còn làm, còn hay hết xét theo ngày. Tối đa 10, không trùng cả phòng lẫn chức danh; cùng phòng khác chức danh thì được.
 - **Đếm một lần ở phòng chính**: số người từng phòng, tổng công cả tháng, bảng lương. Cộng các phòng phải bằng cả công ty.
-- **Lọc theo phòng**: danh sách nhân viên và bảng công hiện cả người kiêm nhiệm, có nhãn. Riêng bảng công theo ngày, các ô đếm gồm cả người kiêm nhiệm để khớp danh sách bên dưới. Bảng lương chỉ theo phòng chính.
+- **Lọc theo phòng**: danh sách nhân viên và bảng công hiện cả người kiêm nhiệm, có nhãn. Riêng bảng công theo ngày, các ô đếm gồm cả người kiêm nhiệm để khớp danh sách bên dưới. Bảng công tháng: lưới hiện cả người kiêm nhiệm, còn mọi ô số, biểu đồ và danh sách khi bấm ô chỉ tính phòng chính, nên cộng các phòng bằng cả công ty. Bảng lương chỉ theo phòng chính.
 - **Không mở thêm quyền**: duyệt đơn, xem công vẫn theo quản lý trực tiếp và trưởng phòng chính. Cảnh báo cùng nghỉ xét mọi phòng. Thông báo gửi theo phòng tới cả người kiêm nhiệm, mỗi tài khoản một lần.
 - Nghỉ việc thì mọi kiêm nhiệm kết thúc; đi làm lại không tự mở lại. Phòng còn người kiêm nhiệm thì không ẩn được. Bản công, lương đã chốt giữ nguyên, có thể không có trường `kiem`.
 - API, chỉ HR: `POST ns/ho-so/kiem-nhiem` `{id | nv_id, phong_id, chuc_danh, tu, den}` trả `{id}` (có `id` là sửa); `POST .../kiem-nhiem/bo` `{id}`: thôi từ hôm nay; `POST .../kiem-nhiem/chinh` `{id}`: đổi chỗ với vị trí chính, trả `{bao: [câu cần báo]}`. `ho-so/luu` khi tạo mới nhận thêm `kiem: [{phong_id, chuc_danh, tu}]`.
-- Dữ liệu trả về: `N.gon` thêm `kiem: [{phong_id, phong, chuc_danh}]` (đang hiệu lực); `ho-so/mot` thêm `kiem_nhiem: [{id, phong_id, phong, chuc_danh, tu, den, tt}]`, `tt`: dang, sap, cu (`cu` chỉ HR thấy); danh sách phòng, `ho-so`, `bang/ngay` có số `kiem`; `bang/thang` có `gop.kiem`. Excel: cột "Kiêm nhiệm" ở cuối.
+- Dữ liệu trả về: `N.gon` thêm `kiem: [{phong_id, phong, chuc_danh}]` (đang hiệu lực); `ho-so/mot` thêm `kiem_nhiem: [{id, phong_id, phong, chuc_danh, tu, den, tt}]`, `tt`: dang, sap, cu (`cu` chỉ HR thấy); danh sách phòng, `ho-so`, `bang/ngay` có số `kiem`, danh sách phòng thêm `sap` (số người trong `so` chưa tới ngày vào); `bang/thang` có `gop.kiem`. Excel: cột "Kiêm nhiệm" ở cuối.
 
 ## Mảng 2: Chấm công
 - `GET ns/cong/nay`: giờ máy chủ, ca hôm nay, đã vào, đã ra, kết quả `tinh_ngay`, 7 ngày gần nhất, đơn chờ duyệt của mình, việc nên làm (ngày thiếu giờ trong tháng chưa chốt và chưa có đơn → nút mở biểu mẫu Bổ sung giờ công).

@@ -38,7 +38,7 @@
   .bc-nhan-su-hang button { grid-template-columns: 26px 36px minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0; } .bc-nhan-su-hang .thanh { grid-column: 1 / -1; grid-row: 2; height: 10px; }
   .bc-nhan-su-so li { grid-template-columns: minmax(0, 1fr) auto 64px; gap: 3px 8px; padding: 6px 0; } .bc-nhan-su-so .lech { grid-column: 1 / -1; grid-row: 2; height: 8px; }
   .bc-nhan-su .khoi .bang.the { overflow: visible; } .bc-nhan-su-bang.bang.the tbody tr { grid-template-columns: repeat(3, 1fr); margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--vien); border-radius: 0; box-shadow: none; } .bc-nhan-su-bang.bang.the tbody tr:first-child { border-top: 0; } .bc-nhan-su-bang td small { display: block; margin: 0; }
-  .bc-nhan-su-bang.bang.the td.dau-the { padding-right: 0 !important; } .bc-nhan-su-bang td .co-dd { min-height: 36px; }
+  .bc-nhan-su-bang.bang.the td.dau-the { padding-right: 0 !important; } .bc-nhan-su-bang td .co-dd { min-height: 36px; max-width: 100%; } .bc-nhan-su-bang td.dau-the { min-width: 0; }
   .bc-nhan-su .nhiet td { min-width: 21px; } .bc-nhan-su .nhiet table { border-spacing: 1px; } .bc-nhan-su .nhiet tbody th { padding-right: 4px; font-size: 12px; } .bc-nhan-su .nhiet thead th { padding: 2px 0; font-size: 11px; }
   .bc-nhan-su-lich .nhiet thead th:nth-child(odd) { visibility: hidden; } .bc-nhan-su-lich .nhiet thead th { font-size: 10px; max-width: 24px; overflow: visible; }
   .bc-nhan-su-lk { min-height: 32px; } .bc-nhan-su .dai-so > :first-child { grid-column: 1 / -1; }

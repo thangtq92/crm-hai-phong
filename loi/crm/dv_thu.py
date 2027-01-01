@@ -9,7 +9,8 @@ from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_n
 TRUOC = 7    # còn chừng này ngày tới hạn thì bắt đầu báo người phụ trách
 TOI_DA = 200  # lần nhắc của một đợt
 CACH = {'zalo': 'Zalo', 'goi': 'Gọi điện', 'mail': 'Email', 'gap': 'Gặp trực tiếp', 'khac': 'Cách khác'}
-CHUA_NHAC = "d.xong='' AND d.han<>'' AND d.han<:nay AND NOT EXISTS(SELECT 1 FROM dv_nhac n WHERE n.dot_id=d.id AND n.bo=0)"
+QUA = "d.xong='' AND d.han<>'' AND d.han<:nay"  # đợt quá hạn. Nơi gọi tự bỏ hợp đồng nháp (h.tt>0), giữ hợp đồng đã thanh lý, như can_nhac
+CHUA_NHAC = f"{QUA} AND NOT EXISTS(SELECT 1 FROM dv_nhac n WHERE n.dot_id=d.id AND n.bo=0)"
 CUOI = 'SELECT n.dot_id,n.ngay,n.cach,n.hen,n.boi,v.so FROM dv_nhac n JOIN (SELECT dot_id,MAX(id) id,COUNT(*) so FROM dv_nhac WHERE bo=0{} GROUP BY dot_id) v ON v.id=n.id'
 
 
@@ -31,9 +32,9 @@ def them(db, ds, nay):
 
 
 def tien_do(x):
-    """Đã thu trên tổng của từng hợp đồng, phụ lục. Tổng là giá trị ghi trên hợp đồng; các đợt cộng lại nhiều hơn, hoặc hợp đồng chưa ghi giá trị, thì lấy tổng các đợt."""
-    tu = """FROM (SELECT h.id,h.so,h.ten,h.loai,h.tt,COUNT(d.id) dot,COALESCE(SUM(d.xong<>''),0) xong,COALESCE(SUM(d.tien IS NULL AND d.id IS NOT NULL),0) trong,COALESCE(SUM(d.tien),0) tong_dot,COALESCE(SUM(CASE WHEN d.xong<>'' THEN d.tien END),0) thu,
-        MAX(COALESCE(h.tien,0),COALESCE(SUM(d.tien),0)) tong,COALESCE(SUM(d.xong='' AND d.han<>'' AND d.han<:nay),0) qua,COALESCE(SUM(CASE WHEN d.xong='' AND d.han<>'' AND d.han<:nay THEN d.tien END),0) tien_qua
+    """Đã thu trên tổng của từng hợp đồng, phụ lục. Tổng là giá trị ghi trên hợp đồng; các đợt cộng lại nhiều hơn, hoặc hợp đồng chưa ghi giá trị, thì lấy tổng các đợt. Bản nháp vẫn có dòng nhưng không tính là nợ quá hạn."""
+    tu = f"""FROM (SELECT h.id,h.so,h.ten,h.loai,h.tt,COUNT(d.id) dot,COALESCE(SUM(d.xong<>''),0) xong,COALESCE(SUM(d.tien IS NULL AND d.id IS NOT NULL),0) trong,COALESCE(SUM(d.tien),0) tong_dot,COALESCE(SUM(CASE WHEN d.xong<>'' THEN d.tien END),0) thu,
+        MAX(COALESCE(h.tien,0),COALESCE(SUM(d.tien),0)) tong,COALESCE(SUM(h.tt>0 AND {QUA}),0) qua,COALESCE(SUM(CASE WHEN h.tt>0 AND {QUA} THEN d.tien END),0) tien_qua
         FROM dv_hd h LEFT JOIN dv_dot d ON d.hd_id=h.id AND d.bo=0 WHERE h.bo=0 AND h.loai IN('hd','pl') GROUP BY h.id HAVING COUNT(d.id)>0 OR h.tien>0)"""
     (moi, trang), a = M.trang(x.q), dict(nay=hom_nay())
     return {'ds': rows(x.db.execute(f'SELECT * {tu} ORDER BY qua=0,tien_qua DESC,tong-thu DESC,id LIMIT :moi OFFSET :bo', a | dict(moi=moi, bo=(trang - 1) * moi))), 'tong': x.db.execute(f'SELECT COUNT(*) {tu}', a).fetchone()[0], 'trang': trang, 'moi': moi}

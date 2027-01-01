@@ -122,6 +122,9 @@ with May360(0) as m:
     kt('không có gì lạ thì im', soi(nay=ky(), truoc=ky()) == [], soi(nay=ky(), truoc=ky()))
     kt('hoàn, hủy tăng rõ thì báo, có số thật', co(r := soi(nay=ky(don=80, hoan=15, huy=5), truoc=ky(don=92)), 'hoàn, hủy tăng') and '20%' in r[0]['ct'] and '8%' in r[0]['ct'], r)
     it = ky(don=6, hoan=4, huy=1, ads={'chi': 9_000_000, 'don': 6, 'roas': 1.0, 'hoa_von': 3.0})
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'tong-quan.js'), encoding='utf-8') as f_:
+        js = f_.read()
+    kt('ô Hoàn, hủy giải thích đúng công thức: mẫu là hoàn, hủy cộng đơn lên trong kỳ', 'hp = pt(hong, donH + hong)' in js and 'kể cả đơn lên từ kỳ trước, chia cho tổng của chính số đó và số đơn lên trong kỳ' in js and 'so với tổng số đơn' not in js)
     kt('mẫu dưới 20 đơn thì im', soi(nay=it, truoc=ky(), chua_gan={'don': 6}, khach={'da_mua': 10, 'ngu': 10}) == [], soi(nay=it, truoc=ky(), chua_gan={'don': 6}, khach={'da_mua': 10, 'ngu': 10}))
     kt('quảng cáo dưới hòa vốn', co(soi(nay=ky(ads={'chi': 9_000_000, 'don': 60, 'roas': 2.5, 'hoa_von': 3.0})), 'dưới hòa vốn', 'canh') and co(soi(nay=ky(ads={'chi': 9_000_000, 'don': 60, 'roas': 1.5, 'hoa_von': 3.0})), 'dưới hòa vốn', 'nguy'))
     kt('chưa biết hòa vốn thì không phán', soi(nay=ky(ads={'chi': 9_000_000, 'don': 60, 'roas': 0.5, 'hoa_von': None})) == [])

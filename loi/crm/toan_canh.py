@@ -2,16 +2,16 @@
 
 Tiền, số đơn, đã giao, đã thu lấy từ so_ngay nên luôn khớp các màn khác. Phần chưa có nguồn thì None, không trả 0.
 Không số nào gồm khách mẫu (luat.bo_mau). Dự án mới chỉ có khách mẫu thì số bán hàng, khách, tồn là None.
-Tỷ lệ quay lại đếm trên bảng đơn, gồm cả đơn cũ nạp từ tệp, nên có mẫu số riêng (don_dem) và không phải lúc nào cũng bằng số đơn của kỳ."""
-from . import don_pos, du_an, quyen
+Tỷ lệ quay lại (don_dem, don_cu, tien_cu) đếm đúng các đơn đã tính vào doanh số. Riêng kỳ có doanh số lấy từ bảng ngoài thì đếm trên mọi đơn CRM có, nên don_dem không bằng số đơn của kỳ."""
+from . import don_pos, du_an, quyen, rules
 from .core import bo_dau, cong_ngay, hom_nay, nho
-from .doanh_so import CON_HIEU_LUC, DON, DON_DAU, HONG, nhap
+from .doanh_so import CHO_XN, CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, LA_CHO_RIENG, MUA, nhap
 from .luat import bo_mau, chi_mau
 
 NGU = 90  # đã mua mà quá từng này ngày chưa mua lại
 SO_NGUOI = ('tien', 'don', 'tien_truoc', 'lai', 'khach', 'lien_he', 'viec_nay', 'qua_han', 'sap', 'xong')
 CO_VIEC = ('tien', 'don', 'tien_truoc', 'viec_nay', 'qua_han', 'sap', 'xong')  # người đã khóa còn một trong các số này thì vẫn hiện
-BAN = f"o.loai='Bán' AND o.{CON_HIEU_LUC} AND NOT {nhap()}"  # một lần mua, kể cả đơn cũ
+BAN = f"o.loai='Bán' AND o.{CON_HIEU_LUC} AND NOT {nhap()}" + (f' AND NOT {CHO_XN}' if LA_CHO_RIENG else '')  # một lần mua, kể cả đơn cũ
 
 
 def co_cot(db, bang, cot):
@@ -42,8 +42,9 @@ def _ky(db, luat, tu, den):
         d['da_thu'] = None
     d['phi_vc'] = (db.execute(f'SELECT SUM(p.phi_vc) FROM orders o JOIN don_pos p ON p.order_id=o.id WHERE {t} AND o.created>=? AND o.created<? AND p.phi_vc>0', k).fetchone()[0]
                    if don_pos.co() else None)
+    mua = BAN if 'Bảng Doanh số' in (so.get('tu_nguon') or '') else MUA
     r = db.execute(f"""SELECT COUNT(*), COUNT(DISTINCT kh), COALESCE(SUM(cu),0), COALESCE(SUM(cu*total),0)
-        FROM (SELECT o.customer_id kh, o.total, {khach_cu(db)} cu FROM orders o WHERE {BAN} AND {t} AND o.created>=? AND o.created<?)""", k).fetchone()
+        FROM (SELECT o.customer_id kh, o.total, {khach_cu(db)} cu FROM orders o WHERE {mua} AND {t} AND o.created>=? AND o.created<?)""", k).fetchone()
     d.update(don_dem=r[0], khach_mua=r[1], don_cu=r[2], tien_cu=r[3])
     qc = luat.quang_cao(db, tu, den)
     if so.get('chi_mau'):
@@ -59,7 +60,7 @@ def _nguoi(db, luat, ky, truoc):
     ql, ds, chua = quyen.ds_quan_ly(db), {}, dict(don=0, tien=0, viec=0)  # ql: cấp quản lý, bảng xếp hạng sale bỏ qua
 
     def cua(i, ten=''):
-        return ds.setdefault(i or bo_dau(ten), dict(id=i, ten=us[i]['name'] if i else ten, ql=i in ql, **({'mau': 1} if i and us[i]['mau'] else {}), **dict.fromkeys(SO_NGUOI, 0)))
+        return ds.setdefault(i or bo_dau(ten), dict(id=i, ten=us[i]['name'] if i else ten, ql=i in ql, khach_moi=0, **({'mau': 1} if i and us[i]['mau'] else {}), **dict.fromkeys(SO_NGUOI, 0)))
     for r in luat.ban_theo_nguoi(db, *ky):
         i = r['id'] if r['id'] in us else None
         d = cua(i, r['ten']) if i or r['ten'] else chua
@@ -74,13 +75,15 @@ def _nguoi(db, luat, ky, truoc):
         for r in db.execute(lenh, a):
             if r['ai'] in us:
                 cua(r['ai']).update({c: r[c] for c in r.keys() if c != 'ai'})
-    for r in db.execute(f"SELECT owner_id ai, SUM(due=?) viec_nay, SUM(due<?) qua_han, SUM(due>?) sap FROM tasks WHERE status='cho' AND {t} GROUP BY 1", (nay, nay, nay)):
+    for r in db.execute(f"SELECT owner_id ai, SUM(due=?) viec_nay, SUM(due<?) qua_han, SUM(due>?) sap FROM tasks WHERE status='cho' AND NOT ({rules.MOC_GOP}) AND {t} GROUP BY 1", (nay,) * 5):
         so = {c: r[c] for c in ('viec_nay', 'qua_han', 'sap')}
         if r['ai'] in us:
             cua(r['ai']).update(so)
         else:
             chua['viec'] += sum(so.values())
     cong('SELECT owner_id ai, COUNT(*) khach FROM customers WHERE owner_id IS NOT NULL AND trong_kho=0 AND mau=0 GROUP BY 1')
+    # khach: đang giữ lúc này. khach_moi: tạo trong kỳ, cùng cách đếm với so_ngay
+    cong(f'SELECT c.owner_id ai, COUNT(*) khach_moi FROM customers c WHERE c.owner_id IS NOT NULL AND c.mau=0 AND {KHACH} AND c.created>=? AND c.created<? GROUP BY 1', *k)
     cong(f"SELECT user_id ai, COUNT(*) lien_he FROM activities WHERE type='lien_he' AND {t} AND created>=? AND created<? GROUP BY 1", *k)
     cong(f"SELECT owner_id ai, COUNT(*) xong FROM tasks WHERE +status='xong' AND {t} AND done_at>=? AND done_at<? GROUP BY 1", *k)
     for i, u in us.items():

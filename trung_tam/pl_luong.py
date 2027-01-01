@@ -50,7 +50,7 @@ def _cua_viec(v, nhip, mot):
     """(các luồng của việc, phiên nhận việc). Luồng cũ hơn lần đổi ngăn gần nhất là của lượt làm trước, không tính."""
     theo, cua, phien = nhip
     p = phien.get(v['phien'].rsplit('/', 1)[-1]) if v.get('phien') else None
-    ds = {(r['phien'], r['ma']): r for m in (v['ma'], *v.get('cac_ma', ())) for r in theo.get(m, ())}
+    ds = {(r['phien'], r['ma']): r for m in (v['ma'], *v.get('cac_ma', ()), *v.get('cac_dong', ())) for r in theo.get(m, ())}
     if p and v['phien'] in mot:
         ds |= {(r['phien'], r['ma']): r for r in cua[p['ma']]}
     tu = v['luc'][:16] if v['noi'] == 'duyet' else ''

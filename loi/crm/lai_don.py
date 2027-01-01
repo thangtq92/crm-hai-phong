@@ -3,18 +3,13 @@ Không bao giờ coi khoản thiếu là 0: đơn thiếu thì không có lãi v
 import json
 
 from .bc_tuy_chinh import CS, _nap, _so, gom
-from .hang import gia_von
+from .hang import von_that
 
 GIAO, HOAN = 'Giao thành công', 'Hoàn hàng'
 THIEU = ('tien_thu', 'tien_tra', 'gia_von', 'phi_giao', 'phi_hoan')  # các khoản một đơn có thể thiếu
 CHUA_TRU = ('quang_cao', 'hoa_hong')  # chưa có nguồn số theo từng đơn, nên không trừ và luôn nói rõ
 LOC = ('', 'du', 'thieu', 'lo', 'hoan', *THIEU)
 KHOAN = ('thu', 'von', 'phi_giao', 'phi_hoan', 'lai')
-
-
-def von_that(db):
-    """Giá vốn đã khai và lớn hơn 0. Giá vốn 0 là chưa khai, như bản đồ và Kiểm tra dữ liệu."""
-    return {ma: v for ma, v in gia_von(db).items() if v > 0}
 
 
 def _so_luong(db, ds):

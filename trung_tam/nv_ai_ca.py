@@ -97,8 +97,8 @@ def _loi_mo():
 def _cn():
     from . import pl_github
     d, o = nen.db(), '/admin#'
-    yc = {r[0]: r[1] for r in d.execute("SELECT tt,COUNT(*) FROM yc_muc WHERE tt='moi' OR tt='hang' AND khoa NOT IN(SELECT khoa FROM yc_tro_ly) GROUP BY tt")}
-    moi, hang, kd, loi = yc.get('moi', 0), yc.get('hang', 0), d.execute("SELECT COUNT(*) FROM kd_muc WHERE tt='chu'").fetchone()[0], _loi_mo()
+    yc = P.yeu_cau()  # cùng số với Phòng Claude: việc sổ đã ghi xong hay đang có người làm thì không tính
+    moi, hang, kd, loi = yc['moi'], yc['duyet'], d.execute("SELECT COUNT(*) FROM kd_muc WHERE tt='chu'").fetchone()[0], _loi_mo()
     (gl, vuong), s = P.golive_nay(P.cac_ban()), pl_github.da_biet()
     ds = []
     if len_ban.tinh_trang():

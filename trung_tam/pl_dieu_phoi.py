@@ -86,7 +86,7 @@ def _viec(g, nay):
     """Mỗi nhánh còn thời sự là một việc, kèm phiếu chưa có nhánh. Chặng suy từ tình trạng thật, không ai tự khai."""
     biet, phieu, ra, ref = pl_git.da_biet()['nhanh'], phieu_mo(), [], G.da_biet()['ref']
     chuyen = {p['nhanh']: p for p in reversed(phieu) if p['nhanh']}
-    tu_yc = {}
+    tu_yc = []
     that = _so_ban(g['may']['ban'])
     for n in _nhanh(g, biet, ref):
         b = biet.get('viec/' + n['ma']) or {}
@@ -101,9 +101,10 @@ def _viec(g, nay):
         v = {'ma': n['ma'], 'ten': b.get('ten') or re.sub(r'\s*\[[^\]]*(?:\]|$)', '', n['chu']).strip()[:120] or n['ma'][3:].replace('-', ' '), 'tk': c['tk'] if c else n['tk'], 'tu_tk': c['tu_tk'] if c else '', 'cd': cd, 'hong': n['tt'] == 'hong', 'im': cd == VIET and p >= IM and not doi and not hoi and not khai, 'hoi': hoi, 'khai': khai, 'cho_nhan': doi or cd == GIAO, 'phut': p, 'luc': n['luc'], 'phieu': b.get('phieu', ''), 'vuong': b.get('vuong', '') if cd < LUOT else '', 'id_phieu': c['id'] if c else None}
         ra.append(v)
         if m := re.search(r'-yc-(\d+)(?:-|$)', n['ma']):
-            tu_yc[int(m[1]), v['tk']] = v
+            tu_yc.append((int(m[1]), v))
     for p in phieu:
-        if p['yc_id'] and (p['yc_id'], p['tk']) not in tu_yc:
+        # người khác đẩy phần của việc này sau lúc có phiếu thì việc đã có nhánh, không hiện thêm thẻ phiếu
+        if p['yc_id'] and not any(n == p['yc_id'] and (v['tk'] == p['tk'] or v['luc'] >= p['luc']) for n, v in tu_yc):
             ra.append({'ma': f"p{p['id']}", 'ten': p['viec'], 'tk': p['tk'], 'tu_tk': '', 'cd': GIAO, 'hong': False, 'im': False, 'hoi': False, 'khai': False, 'cho_nhan': True, 'phut': _phut(p['luc'], nay), 'luc': p['luc'], 'phieu': '. '.join(filter(None, (p['viec'], p['xong_khi'] and 'Xong khi: ' + p['xong_khi'], p['khong_dung'] and 'Không đụng: ' + p['khong_dung']))), 'vuong': '', 'id_phieu': p['id'], 'yc': f"YC-{p['yc_id']}"})
     return ra
 

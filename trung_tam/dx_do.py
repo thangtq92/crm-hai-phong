@@ -6,7 +6,7 @@ import datetime as dt
 import logging
 
 from . import cau_truc, kinh_nghiem as K, nen, so_loi, so_yeu_cau as S, suc_khoe, tri_thuc_bai as B, yc_duyet as Y, yc_tl_ghi
-from .nen import bay_gio, lui_ngay, rows
+from .nen import bay_gio, rows, tu_gio
 from .tri_thuc import gon, nguyen_nhan
 
 NGAY, IT_LUOT, HONG_IT, HONG_PT, LAU, QUA = 7, 30, 3, 2, 1440, 2  # số ngày nhìn lại; đường ít lượt hơn thì chưa kết luận chậm; lượt hỏng, phần trăm hỏng bắt đầu tính; phút coi là lâu; ngày việc nằm chờ
@@ -51,11 +51,11 @@ def _giay(ms):
 
 def suc_khoe_do(ten):
     """Số đo đường gọi, lượt từ chối, cảnh báo. ten: {mã dự án: tên}."""
-    c, tu = suc_khoe.mo(), lui_ngay(NGAY)[:13]
+    c, tu = suc_khoe.mo(), tu_gio(NGAY)
     try:
         duong = [r for r in suc_khoe._toc(c, tu)['duong'] if 'Tệp giao diện' not in r['duong']]
         cam = rows(c.execute('SELECT duong,COUNT(DISTINCT tk) n,SUM(lan) lan FROM tu_choi WHERE gio>=? GROUP BY duong HAVING n>=2 ORDER BY n DESC,lan DESC,duong', (tu,)))
-        bao = rows(c.execute('SELECT tieu,COUNT(*) lan,MAX(mo) cuoi FROM canh_bao WHERE mo>=? GROUP BY khoa HAVING lan>=2 ORDER BY lan DESC,khoa', (lui_ngay(NGAY),)))
+        bao = rows(c.execute('SELECT tieu,COUNT(*) lan,MAX(mo) cuoi FROM canh_bao WHERE mo>=? GROUP BY khoa HAVING lan>=2 ORDER BY lan DESC,khoa', (tu,)))
     finally:
         c.close()
     noi = lambda r: f"{r['duong']} ({ten.get(r['ma'], r['ma'])})"  # noqa: E731
@@ -69,7 +69,7 @@ def suc_khoe_do(ten):
 def so_loi_do(ten):
     c = so_loi.mo()
     try:
-        ds = so_loi.ds_loi(c, 'mo', '', lui_ngay(NGAY))
+        ds = so_loi.ds_loi(c, 'mo', '', tu_gio(NGAY))
     finally:
         c.close()
     # Câu lỗi do máy người dùng gửi lên nên không đưa vào chứng cứ, chỉ nêu số trong Sổ lỗi, loại và chỗ gặp
@@ -91,7 +91,7 @@ def ma_do(_):
 
 
 def so_do(_):
-    tu, ds = lui_ngay(NGAY)[:10], [d for d in S.doc() if d['kieu'] != 'tu_hoc']
+    tu, ds = tu_gio(NGAY)[:10], [d for d in S.doc() if d['kieu'] != 'tu_hoc']
     viec = {}
     for d in ds:  # nhiều câu nhắc trong một đợt dùng chung kết quả thì là một việc
         viec.setdefault((d['phien'], d['ket_qua']), d)

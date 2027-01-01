@@ -138,7 +138,7 @@ def _moc_nam(cha, quy):
 
 @route('GET', '/tt/api/muc-tieu/mot')
 def mot(x):
-    """?id= : chi tiết theo sát của một mục tiêu: từng kết quả có {id, can, con, moi, du, du_p}, đường {ngay, ke, that}, dải mốc; phiếu rà gần đây; việc đang mở. Kết quả bị giấu số thì không có ở đây."""
+    """?id= : chi tiết theo sát của một mục tiêu: từng kết quả có {id, can, con, moi, du, du_p}, đường {ngay, ke, that}, dải mốc; phiếu rà gần đây; việc đang mở (viec tối đa 12, viec_tong, viec_khac). Kết quả bị giấu số thì không có ở đây."""
     return _chi_tiet(x.user, T.mot_mt(x.user, x.q.get('id')))
 
 
@@ -149,14 +149,17 @@ def _chi_tiet(u, m):
     moc, bao = mt_nhip.cac_moc([k['id'] for k in kq]), mt_nhip.du_bao(kq)
     return {'id': id_, 'kq': [{'id': k['id'], 'bao': bao.get(k['id']), 'duong': mt_nhip.chuoi(k, moc.get(k['id'])), 'dai': mt_nhip.dai(k, moc.get(k['id'])), 'moc': moc.get(k['id']),
                                'xich': k['nguon'] in ('doanh_so', 'don', 'khach_moi', 'tien_cu') and bool(k['ma']) and not k['rieng'] and mt_so.khoang(k['quy'])[0] < N.nay()} for k in kq],
-            'ra': mt_ra.cua_mt(id_, u, len(kq) == len(het)), 'nguoc': m['nguoc'] if len(kq) == len(het) else '', 'viec': _viec(u, id_)}
+            'ra': mt_ra.cua_mt(id_, u, len(kq) == len(het)), 'nguoc': m['nguoc'] if len(kq) == len(het) else '', **_viec(u, id_)}
 
 
 def _viec(u, id_):
-    """Việc đang mở của mục tiêu này mà người xem được thấy, việc của mình trước."""
+    """Việc đang mở của mục tiêu này. viec: 12 việc đầu người xem được thấy, việc của mình trước; viec_tong: số việc họ được thấy; viec_khac: số việc còn lại, của người khác."""
     dk, ts = giao_viec._loc(u)
-    ds = rows(nen.db().execute(f'{giao_viec.COT} WHERE {dk} AND v.tt<3 AND v.kq_id IN(SELECT id FROM ket_qua WHERE muc_tieu_id=? AND bo=0) ORDER BY v.ai<>?,v.han,v.id LIMIT 12', (*ts, id_, u['id'])))
-    return giao_viec.hien(ds, u)
+    cua = 'v.tt<3 AND v.kq_id IN(SELECT id FROM ket_qua WHERE muc_tieu_id=? AND bo=0)'
+    ds = rows(nen.db().execute(f'{giao_viec.COT} WHERE {dk} AND {cua} ORDER BY v.ai<>?,v.han,v.id LIMIT 12', (*ts, id_, u['id'])))
+    tong = nen.db().execute(f'SELECT COUNT(*) FROM giao_viec v WHERE {dk} AND {cua}', (*ts, id_)).fetchone()[0]
+    het = nen.db().execute(f'SELECT COUNT(*) FROM giao_viec v WHERE v.bo=0 AND {cua}', (id_,)).fetchone()[0]
+    return {'viec': giao_viec.hien(ds, u), 'viec_tong': tong, 'viec_khac': het - tong}
 
 
 def duong_len(ds, m):
