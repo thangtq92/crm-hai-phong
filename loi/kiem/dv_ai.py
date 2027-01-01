@@ -7,6 +7,8 @@ from kiem.dv_tc import dung, goi
 from kiem.dv_tc_gui import P, TK, URL, V
 from kiem.tc_gia import KHOA, bai_kiem
 
+MOI = ('mkt-tiep-nhan', 'mkt-soan-tin', 'so-cuu', 'canh-han-muc')  # bốn vai thêm ngày 02/01/2027
+
 
 def _nang_cap(t, i):
     """Dữ liệu đời trước chưa có cột ai, chưa có bảng dv_ai: mở là tự nâng, hạng mục cũ còn nguyên."""
@@ -76,8 +78,9 @@ def _chay(t, ok, g):
     giao = lambda ids, ai, m=ql: m.post('dv/ai', ids=ids if isinstance(ids, list) else [ids], ai=ai)  # noqa: E731
     _nang_cap(t, _hm(t))
     ql.post('dv/tc/goi/nhap', goi=goi())
+    from crm import dv_ai_doi as D
     d = ql.get('dv/ai')[1]
-    ok('đủ 54 nhân sự AI để chọn, bốn Leader', len(d['doi']) == 54 and sum(v['truong'] for v in d['doi']) == 4)
+    ok('đủ nhân sự AI của bốn phòng để chọn, bốn Leader', {v['ma'] for v in d['doi']} == set(D.DOI) and set(MOI) <= set(D.DOI) and sum(v['truong'] for v in d['doi']) == 4)
     i = _hm(t)
     ok('người không có quyền giao thì chặn cả ba đường', a.get('dv/ai')[0] == giao(i, 'mkt-bien-tap', a)[0] == a.post('dv/ai/viec', id=i, viec='dung')[0] == 403 and t.la.post('dv/ai', ids=[i], ai='tu')[0] == 401)
     ok('mã lạ, danh sách sai thì 400', [giao(i, v)[0] for v in ('la', None, ['tu'], 5)] == [400] * 4 and [ql.post('dv/ai', ids=v, ai='tu')[0] for v in ([], None, 'x', list(range(1, 102)))] == [400] * 4 and giao(10**6, 'tu')[0] == 404)
@@ -117,6 +120,20 @@ def _chay(t, ok, g):
     h = mot(i)
     con = t.sql("SELECT id,ten,lam_id FROM dv_hm WHERE truoc_id=? AND nhom='Cần người làm'", i)
     ok('duyệt xong: bài thành Đạt, việc cần người thành hạng mục riêng có tên người', h['tt'] == 3 and len(con) == 1 and con[0][2] and [m['ten'] for m in mot(con[0][0])['ds_muc']] == ['Đăng bài lên trang chủ'] and ql.get('dv/tc/luot/mot', id=h['ai_viec'][-1]['luot_id'])[1]['luot']['tt'] == 'dat', (h['tt'], con))
+
+    # Bốn vai mới: nhận ở Kế hoạch, làm bằng AI giả, nộp đúng bài của mình
+    cu, g.tra = g.tra, Theo(g, [(f"Bạn là: {D.DOI[m]['ten']}", f'BAI CUA {m}') for m in MOI])
+    bon = {m: _hm(t, ten=f'Việc thử {m}') for m in MOI}
+    ok('bốn vai mới đều nhận được việc', all(giao(j, m)[1]['so'] == 1 for m, j in bon.items()))
+    nop = {m: cho(t, j, lambda h: h['tt'] == 1) for m, j in bon.items()}
+    ok('bốn vai mới làm xong, nộp đúng bài của mình, chờ người duyệt', all(h['tt'] == 1 and [(b['ai'], b['tt'], b['md']) for b in h['ai_viec']] == [(m, 'xong', f'BAI CUA {m}')] for m, h in nop.items()), nop)
+    g.tra = cu
+    gui = lambda ma: ql.post('dv/tc/luot', skill=ma, de='Việc thử', dau_vao={}, so_luong=2, cong_lam='chep', cong_kiem='chep')  # noqa: E731
+    r = [gui(m) for m in MOI]
+    ok('gửi ở Trợ lý khi gói chưa có vai đó: nói rõ ai thiếu và phải làm gì', all(v[0] == 404 and D.DOI[m]['nguoi'] in v[1]['loi'] and 'Nhập gói' in v[1]['loi'] for m, v in zip(MOI, r)) and gui('khong-co')[1]['loi'] == 'Không có skill này', r)
+    ql.post('dv/tc/goi/nhap', goi=goi([dict(ma=m, ten=D.DOI[m]['ten'], tang='lam', huong_dan='Viết ngắn') for m in MOI], []))
+    r = [gui(m) for m in MOI]
+    ok('nhập gói có bốn vai rồi thì Trợ lý nhận cả bốn', [v[0] for v in r] == [200] * 4, r)
 
     # Giao nhiều, tự chọn, giữ đúng lúc
     ba = [_hm(t, ten=v) for v in ('Nén ảnh và xuất đúng cỡ', 'Lập danh sách câu khách hay hỏi', 'Họp tổng kết')]

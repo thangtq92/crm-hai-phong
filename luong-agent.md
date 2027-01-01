@@ -8,7 +8,7 @@
 ## BAN-TIEP.md, mục Cập nhật
 - Đội AI thêm bốn người: Tiếp nhận khách, Soạn tin trả lời khách, Sơ cứu sự cố khách thuê, Canh hạn mức AI. Soạn tin chỉ viết sẵn, người bấm mới gửi. [màn: van-phong-ai, phong-marketing, phong-lap-trinh; dự án: trung-tam]
 - Mô tả việc của các agent đang có được viết rõ hơn: nhận gì, trả gì, không làm gì. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
-- Ba dòng đang ghi 54 agent, 54 nhân sự AI, nếu chưa lên bản, thì đổi thành 58.
+- Các dòng ghi 54 đã đổi thành 58 (xem mục cuối).
 
 ## Sổ yêu cầu, trường agent
 Người làm: `lap-trinh-man`. Bài học: khung `May` của bài kiểm tự chọn cổng trống, kịch bản mở trình duyệt phải đọc `m.cong`, viết cứng số cổng là không vào được.
@@ -19,3 +19,8 @@ Vì sao đặt phòng như vậy: Tiếp nhận và Soạn tin làm với khách
 - `mkt-tiep-nhan`, `mkt-soan-tin` có làm ra bài nhưng Sổ yêu cầu chỉ ghi việc của đội Công nghệ, nên không nằm trong bảng đo này.
 - Canh hạn mức AI ngồi phòng Đưa lên (sàn 3D Phòng Công nghệ), vì ở phòng Ban dự án thẻ tên bị mặt người bên cạnh che.
 - Chưa chạy `huong-dan/dung.py` ghi mốc soát, vì `huong-dan/soat*` là tệp chung. Ba bài cần ghi mốc: nhin-ca-cong-ty, phong-marketing-va-media, suc-khoe-he-thong, đã đọc lại và sửa chữ.
+
+## Sau khi ghép 12.8
+- BAN-TIEP.md đã đổi 54 thành 58 ở bốn dòng, không cần sửa nữa.
+- Lỗi 400 ghi trước đó là do kịch bản thử gửi 1 luồng, luật đòi 2 hoặc 3; không phải lỗi mã. Gói chưa có vai thì Trợ lý nay nói rõ thiếu ai và phải Nhập gói.
+- `trung_tam/ho-so-san-pham/bo-sung-2027-01-02.md` dòng 31 còn ghi "Giữ 54 agent": đặc tả, chờ chủ dự án sửa.
