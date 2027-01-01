@@ -68,13 +68,13 @@
     const muc = nhom.map(([t, ds]) => ({ ten: t || 'Chung', ds: ds.map(i => ({ ma: i, ten: ten(i), dai: App.pages[i].ten, duong: '#' + i, icon: App.pages[i].icon, con: [...phu(i), ...(cua.get(i) || []).flatMap(c => [{ ten: ten(c), duong: '#' + c, tu: HAY_GO[c] || '', duoi: ten(i), icon: App.pages[c].icon }, ...phu(c, ten(i))])] })) }));
     if (duAn.length) muc.push({ ten: 'Dự án', ds: duAn.map(d => ({ ten: d.ten, dai: 'Vào dự án ' + d.ten, duong: d.duong, anh: d.logo, icon: 'hop', con: [] })) });
     const phang = muc.flatMap(m => m.ds.flatMap(x => [{ ...x, tu: `${x.dai} ${HAY_GO[x.ma] || ''}`, o: m.ten }, ...x.con.map(c => ({ ...c, o: `${m.ten} › ${c.duoi}` }))]));
-    for (const x of phang) { x.t1 = gon(x.ten); x.t2 = gon(`${x.ten} ${x.tu} ${x.o}`); }
+    for (const x of phang) { x.t1 = gon(x.ten); x.t2 = gon(` ${x.ten} ${x.tu} ${x.o}`); }
     const hinh = x => x.anh ? html`<img class="cn-anh" src="${x.anh}" alt="">` : icon(x.icon);
     const bang = () => html`<div class="cn-cot">${muc.map(m => html`<section><h3>${m.ten}</h3><ul>${m.ds.map(x => html`<li><a class="cn-man" href="${x.duong}">${hinh(x)}<span>${x.ten}</span></a>${x.con.length ? html`<div class="cn-phu">${x.con.map(c => html`<a href="${c.duong}">${c.ten}</a>`)}</div>` : ''}</li>`)}</ul></section>`)}</div>`;
     const kq = chu => {
       const tu = gon(chu).split(/\s+/).filter(Boolean), q = tu.join(' ');
       const diem = x => x.t1 === q ? 0 : x.t1.startsWith(q) ? 1 : x.t1.includes(q) ? 2 : tu.every(t => x.t1.includes(t)) ? 3 : 4;
-      const ds = phang.filter(x => tu.every(t => x.t2.includes(t))).map(x => [diem(x), x]).sort((a, b) => a[0] - b[0]).slice(0, 30);
+      const ds = phang.filter(x => tu.every(t => x.t2.includes(' ' + t))).map(x => [diem(x), x]).sort((a, b) => a[0] - b[0]).slice(0, 30);
       return ds.length ? html`<ul class="cn-kq">${ds.map(([, x]) => html`<li><a href="${x.duong}">${hinh(x)}<b>${x.ten}</b><small>${x.o}</small></a></li>`)}</ul>` : trong('Không có chức năng nào khớp', 'Thử gõ ngắn hơn, không cần dấu. Chức năng bạn chưa được mở quyền thì không hiện ở đây.');
     };
     App.modal({
