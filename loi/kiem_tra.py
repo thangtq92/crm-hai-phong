@@ -599,7 +599,12 @@ def so_lieu(t):
     ok('bảng đủ 19 cột', len(ql.get('bang')[1]['cot']) == 19)
     truoc, phieu = ql.get('khach')[1]['tong'], len(ql.get('diem')[1]['ds'])
     if CO_MAU:
-        ok('tạo mẫu', ql.post('mau/tao')[0] == 200 and ql.get('khach')[1]['tong'] > truoc + 30 and ql.get('bao_cao')[1]['co_mau'])
+        chan = ql.post('mau/tao')[0]
+        ok('đã có khách thật thì không tạo mẫu lẫn vào', chan == 409 and ql.get('khach')[1]['tong'] == truoc, chan)
+        t.sql('UPDATE customers SET mau=9 WHERE mau=0')  # giấu khách thật một lát để dựng cảnh kho cũ đã lẫn mẫu: xóa mẫu ở dưới phải chừa đúng khách thật
+        tao = ql.post('mau/tao')
+        t.sql('UPDATE customers SET mau=0 WHERE mau=9')
+        ok('tạo mẫu', tao[0] == 200 and ql.get('khach')[1]['tong'] > truoc + 30 and ql.get('bao_cao')[1]['co_mau'], tao)
     if CO_MAU:
         ok('khách mẫu còn chăm đều có việc, trừ hai khách cố ý bỏ lịch', ql.get('viec/hom_nay')[1]['chua_lich'] == t.sql("SELECT COUNT(*) FROM customers c WHERE mau=0 AND dnc=0 AND status NOT IN('Sai số','Không nhu cầu') AND NOT EXISTS(SELECT 1 FROM tasks WHERE customer_id=c.id AND status IN('cho','tam_dung'))")[0][0] + 2)
     if CO_MAU:

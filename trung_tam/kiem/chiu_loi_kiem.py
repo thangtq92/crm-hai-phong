@@ -68,6 +68,8 @@ def cham_cong(m):
         c.close()
         kt(f'{ten}: vào ca, xem lịch, ra ca vẫn chạy và nhanh', cham and all(ma == 200 and s < NHANH for ma, s in kq), (cham, kq))
         kt(f'{ten}: bấm hai lần vẫn một giờ vào, một giờ ra', dong == [('vao', f'{ngay}T09:06:00'), ('ra', f'{ngay}T17:31:00')], dong)
+        if kieu == 'tu_choi':
+            nen.join(20)  # từ chối thì trả lời ngay: chờ xong rồi mới mở mạng lại, không thì máy chậm lại gửi được thư
         day.dat('')
         thu.dat('')
         nen.join(20)
