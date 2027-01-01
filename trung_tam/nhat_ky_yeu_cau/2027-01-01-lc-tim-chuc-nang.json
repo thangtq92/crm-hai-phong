@@ -1,0 +1,82 @@
+[
+ {
+  "id": "lc-0101-tim-chuc-nang",
+  "luc": "2027-01-01T10:19",
+  "phien": "Cloud 01/01, lc, danh mục chức năng",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJrpFmv31PRQYwMN5tg",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "claude/project-thread-s56ihr",
+  "hoi": "Sắp xếp lại danh mục chức năng của hệ thống, các chức năng phụ để tăng UX, UI và gom các chức năng vào đúng Module, chủ đề, dự án",
+  "ket_qua": "Nhóm menu đã gom ở bản 11.4. Bản này thêm nút Tìm chức năng ở đầu menu mọi dự án và Quản trị: một hộp bày đủ module, màn và chức năng phụ, gõ không dấu là ra. Menu dài thì các nhóm sau tự gập, vào màn nào nhóm đó tự mở.",
+  "loai_vd": "kiem",
+  "van_de": "Chức năng phụ nằm trong thẻ của từng màn nên không ai biết có mà tìm. Lúc kiểm thấy gói tải đầu vượt trần.",
+  "giai_phap": "Khai chức năng phụ ở một tệp, bài kiểm chuc_nang bắt lối tắt trỏ sai. Chuyển hình bộ lọc và phần đếm lượt dùng của dự án sang tải sau như Trung tâm, không nâng trần.",
+  "phat_sinh": "Cảnh 3D ở ba phòng Marketing, Media, Quảng cáo không hiện từ bản 11.6 vì hai tệp đặt trùng tên một hàm. Đã đổi tên và thử lại cả ba phòng.",
+  "bai_hoc": "Tệp tải sau bằng taiJs không nằm trong phép kiểm trùng tên khai báo, nên hai tệp trùng tên const chỉ hỏng lúc mở màn. Thêm tệp kiểu này thì mở màn thật một lần.",
+  "duyet": [],
+  "ban": "12.6",
+  "phieu": {
+   "muc_tieu": "Người dùng tìm ra và tới được mọi chức năng, kể cả chức năng phụ, trong vài giây",
+   "pham_vi": "Menu và hộp Tìm chức năng ở mọi dự án và Trung tâm",
+   "phai": [
+    "Đủ module, màn, chức năng phụ",
+    "Gõ không dấu",
+    "Dùng được trên điện thoại"
+   ],
+   "khong": [
+    "Đổi quyền, đường dẫn, mục đã ghim",
+    "Nâng trần gói tải đầu"
+   ],
+   "xong": [
+    "Mọi lối tắt mở đúng thẻ",
+    "Vai ít quyền không thấy chức năng bị chặn",
+    "Bài kiểm liên quan đạt"
+   ],
+   "vi_du": "Gõ nghi phep ra Đơn từ"
+  },
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết hộp, menu, bài kiểm; phiên chính tự viết ở vai này, không gọi agent riêng",
+    "ket_qua": "đã mở thử từng lối tắt ở bốn nơi, ba vai"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập trên máy thử, máy tính và điện thoại",
+    "ket_qua": "7 điểm: hai điểm chặn là gói đầu quá nặng và bài hướng dẫn chưa soát; đã sửa, riêng phím Ctrl K trong màn Chat giữ cho ô tìm tin như cũ"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết xong hộp và menu",
+    "luc": "2027-01-02T00:08",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": "2027-01-02T00:21",
+    "ai": "kiem-thu",
+    "kq": "chưa đạt, 7 điểm",
+    "hong": 1
+   },
+   {
+    "ten": "Sửa xong, thử lại",
+    "luc": "2027-01-02T00:26",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
