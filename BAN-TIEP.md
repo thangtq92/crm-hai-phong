@@ -1,6 +1,6 @@
-# 10.4: Nhóm chat cho Phòng Marketing, Media, Quảng cáo; đội AI giao việc cả ngày trong nhóm; nhắc tên nhân sự AI để giao việc; kèm 10.3 ba phòng đi theo sáu bước
+# 10.5: Nhóm chat cho Phòng Marketing, Media, Quảng cáo; đội AI giao việc cả ngày; nhắc tên nhân sự AI để giao việc; kèm 10.4 Trợ lý chuyên môn tự gửi việc sang Claude, 10.3 ba phòng đi theo sáu bước
 
-Cần hỏi: không, không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
+Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
 - Ba nhóm chat mới tự lập: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo, đủ nhân sự AI của phòng. Trưởng phòng chào, từng người tự giới thiệu. [màn: phong-marketing; dự án: trung-tam]
@@ -10,14 +10,15 @@ Cần hỏi: không, không đổi quyền, giá, lương hay khai báo dự án
 - Màn Nhân viên, ô Nhân sự AI có đủ bốn phòng. [màn: nhan-vien; dự án: trung-tam]
 - Phòng Marketing, Media, Quảng cáo dùng cùng cách xem với Phòng Công nghệ: dãy mũi tên sáu bước, thẻ con trong từng bước. Mỗi bước nói rõ nhận gì, ai làm, trả gì, qua cổng duyệt nào, rồi sang đâu. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
 - Toàn cảnh mỗi phòng có hình luồng việc theo số thật, tự đổi khi có việc mới. Nút Xem một việc đi qua phòng chạy bằng việc mẫu để hiểu cách đội phối hợp. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
-
-**Cập nhật cho nhân viên**
-- Trong nhóm có nhân sự AI, nhắc tên họ kèm việc cần làm để gửi yêu cầu, hoặc hỏi tới đâu rồi để biết tình hình.
+- Trợ lý chuyên môn tự gửi việc sang Claude, hết chép dán: CRM mở phiên Claude khi có việc tới lượt, Claude tự lấy lệnh, làm, kiểm chéo rồi nộp về, còn chờ người duyệt. Phải nối một lần ở tab Cổng AI. Chưa nối thì vẫn chép tay như trước. [màn: tro-ly-cm; dự án: tat-ca]
+- Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
 
 **Đã sửa lỗi**
 - Nhóm chat đội AI im lặng sau lời chào, và chào cả nhóm không ai trả lời. Nay có người trả lời ngay và giao việc cả ngày. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chốt năm dòng Sổ yêu cầu của các bản 9.2 tới 10.2 đã lên trang.
 - Ba phòng trước đây dồn hết vào một trang dài nên khó thấy việc nào làm trước. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
+- Mở một lượt Trợ lý bằng link hoặc từ chuông không còn kẹt ở Đang tải. [màn: tro-ly-cm; dự án: tat-ca]
+- Bài kiểm của bản nháp cũ không còn dính vào bản nháp vừa làm lại.
 
 **Lỗi phát hiện, chưa sửa**
 - Nhân sự AI chưa trò chuyện tự do được, chỉ trả lời theo sổ việc. Muốn có thì phải gắn khóa AI cho Trung tâm và đặt trần tiền mỗi tháng, chờ chủ dự án quyết.
@@ -29,3 +30,4 @@ Cần hỏi: không, không đổi quyền, giá, lương hay khai báo dự án
 - Câu nói vòng thì máy có thể hiểu nhầm câu hỏi thành việc cần làm. Việc đó nằm ở ngăn Chờ duyệt, bỏ đi là xong.
 - Hình luồng việc mới thử trên máy giả lập, chưa mở trên iPhone thật. Máy không vẽ được ba chiều thì hiện lời báo, các phần khác vẫn dùng được.
 - Số ở ba phòng hỏi lại 45 giây một lần, nên có thể chậm hơn việc thật chừng đó.
+- Tự gửi việc Trợ lý sang Claude mới thử với máy Claude giả. Lần nối thật đầu tiên cần xem một lượt chạy trọn vẹn. Môi trường Claude của Trợ lý phải để riêng, không gắn khóa khác, vì đề bài do nhân viên gõ được đưa cho Claude đọc.

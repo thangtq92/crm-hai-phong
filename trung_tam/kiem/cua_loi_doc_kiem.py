@@ -1,5 +1,6 @@
 """Kiểm lối chỉ đọc cho phiên Claude trên cloud: đúng khóa thì qua cửa dù đang chặn máy quét và ngoài Việt Nam; sai khóa, sai đường, đường ghi thì vẫn bị chặn.
 Và đúng một đường ghi, báo tiến độ (X-Nhip-Key): khóa đọc không ghi được, khóa ghi không đọc được, không mở thêm đường nào.
+Khóa phiên Trợ lý hpa_ qua cửa ở đúng một đường của đúng dự án: tc_cua_kiem.py.
 Chạy: python -X utf8 -B trung_tam/kiem/cua_loi_doc_kiem.py"""
 import http.client
 import json
@@ -68,7 +69,7 @@ with May(8751) as m:
     kt('khóa này không qua được đường của khóa kia', [ma(hpx, YC), ma(hpx, ANH), ma(hpy, LOI)] == [403] * 3)
     kt('khóa đúng không mở đường nào khác', [ma(hpy, d) for d in ('/', '/admin', '/tt/api/toi', '/tt/api/so-yeu-cau', '/tt/api/so-yeu-cau/khoa', YC + '/', YC + '/khac', '/tt/api/cua-vao')] == [403] * 8)
     kt('khóa đúng không gửi được lệnh ghi', [ma(hpy, d, method='POST') for d in (YC, ANH, '/tt/api/so-yeu-cau/khoa', '/tt/api/so-yeu-cau/duyet')] == [403] * 4)
-    kt('khóa báo tiến độ và khóa phiên Trợ lý không có lối riêng', [ma('hpn_' + 'a' * 43, '/tt/api/phong-claude/nhip', method='POST'), ma('hpa_' + 'a' * 43, '/vinalift/api/dv/tc/tu-xa')] == [403] * 2)
+    kt('khóa báo tiến độ không đọc được, khóa phiên Trợ lý bịa thì không qua cửa', [ma('hpn_' + 'a' * 43, '/tt/api/phong-claude/nhip', method='POST'), ma('hpa_' + 'a' * 43, '/vinalift/api/dv/tc/tu-xa')] == [403] * 2)
     kt('chặn tay một địa chỉ thì khóa đúng cũng không vào', q.post('/tt/api/cua-vao/them', {'loai': 'cam', 'dai': XA, 'ngay': 7, 'ghi': 'thử', 'chac': True})[0] == 200 and ma(hpy, YC) == 403 and ma(hpy, YC, '45.9.8.8') == 200)
     n = c.execute("SELECT COUNT(*) FROM nhat_ky WHERE chi_tiet LIKE 'Được dùng từ ngoài Việt Nam%'").fetchone()[0]
     ma(hpy, YC, '45.9.8.8')

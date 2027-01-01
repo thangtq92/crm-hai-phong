@@ -1,0 +1,64 @@
+[
+ {
+  "id": "lc-0101-tro-ly-tu-gui-claude",
+  "luc": "2027-01-01T06:19",
+  "phien": "Cloud 01/01, lc, Trợ lý tự gửi Claude",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqNGJdgTQKsBKsipXr",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "claude/project-thread-cyjvds",
+  "hoi": "Phần này (Trợ lý chuyên môn, khối Chép lệnh và Dán kết quả) sao không làm cơ chế tự chép lệnh gửi sang Claude tự động như Luồng việc Phòng Công nghệ",
+  "ket_qua": "Có bước tới lượt thì CRM tự mở một phiên Claude, chỉ gửi mã lượt. Phiên tự lấy lệnh, làm, kiểm chéo, nộp về đúng bước. Lượt cũ có nút Gửi sang Claude. Chưa nối thì vẫn chép tay. Chủ dự án duyệt trên thẻ: mở lối riêng, dùng gói Claude. Còn phải nối một lần ở tab Cổng AI.",
+  "loai_vd": "quyen",
+  "van_de": "Cổng Phiên Claude Code có từ trước nhưng không ai tự mở phiên, và cửa CRM chặn máy cloud nước ngoài nên phiên không vào được.",
+  "giai_phap": "Mở đúng một đường, đúng khóa của đúng dự án, GET và POST; đếm trước khi hỏi dự án để không bị dò khóa làm nghẽn; kết quả làm theo bài cũ thì không nhận.",
+  "phat_sinh": "Thử trên màn thật mới thấy lỗi có từ trước: mở một lượt bằng link thì kẹt ở Đang tải. Đã sửa luôn. Chưa thử được với phiên Claude thật vì cần khóa do chủ dự án tạo.",
+  "bai_hoc": "kn-man-ve-truoc-khi-gan",
+  "duyet": [],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần máy chủ và phép kiểm; phiên chính tự viết ở vai này, không gọi agent riêng",
+    "ket_qua": "dv_tc_gui, tc_cua_kiem đạt hết"
+   },
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết màn gửi, hộp nối; phiên chính tự viết ở vai này",
+    "ket_qua": "đã thử máy tính và điện thoại"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "soát độc lập lối vào, khóa, tranh chấp",
+    "ket_qua": "không lỗi nặng, 3 vừa, 3 nhẹ. Năm điểm đã sửa bằng mã; chèn lệnh qua đề bài thì giảm bằng môi trường riêng và lời dặn, chưa chặn hẳn"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết xong máy chủ và màn",
+    "luc": "2027-01-01T06:30",
+    "ai": [
+     "lap-trinh-may",
+     "lap-trinh-man"
+    ]
+   },
+   {
+    "ten": "Soát bảo mật, sửa điều tìm thấy",
+    "luc": "2027-01-01T06:41",
+    "ai": "bao-mat",
+    "kq": "6 điểm, không lỗi nặng"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

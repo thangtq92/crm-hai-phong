@@ -460,7 +460,7 @@ class H(BaseHTTPRequestHandler):
         if sau.lower().startswith('/noi-bo'):
             return self.loi(404, 'Không có')
         if sau == tc_tu_xa.DUONG:
-            return tc_tu_xa.phuc_vu(self, method, ma, n)
+            return tc_tu_xa.phuc_vu(self, method, ma, n, q)
         u = self.nguoi()
 
         def duoc():

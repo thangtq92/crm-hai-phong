@@ -1,5 +1,5 @@
 """API Trợ lý chuyên môn của dự án Dịch vụ, chỉ dùng nội bộ. Luật ở dv_tc.py (skill, bối cảnh), dv_tc_luot.py, dv_tc_chay.py, dv_tc_cong.py, dv_tc_phien.py. Dùng chung quyền màn với Lịch nội dung."""
-from . import core, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_goi as goi, dv_tc_luot as LU, dv_tc_phien as P
+from . import core, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_goi as goi, dv_tc_luot as LU, dv_tc_mo, dv_tc_phien as P
 from .core import route
 
 MAN = 'lich-noi-dung'
@@ -8,7 +8,7 @@ core.LON |= {'/api/dv/tc/goi/xem', '/api/dv/tc/goi/nhap'}
 
 @route('GET', '/api/dv/tc/tong', quyen=MAN)
 def tong(x):
-    return dict(skill=T.ds_skill(x), cong=C.ds(x.db), mac_dinh=C.mac_dinh(x.db), han=R.han(x.db), dem=LU.dem(x), quyen=dict(dung=x.co('ghi'), duyet=x.co('hm_duyet'), ql=T.la_ql(x)))
+    return dict(skill=T.ds_skill(x), cong=C.ds(x.db), mac_dinh=C.mac_dinh(x.db), han=R.han(x.db), dem=LU.dem(x), tu_gui=not dv_tc_mo.ly_do(x.db), quyen=dict(dung=x.co('ghi'), duyet=x.co('hm_duyet'), ql=T.la_ql(x)))
 
 
 @route('GET', '/api/dv/tc/luot', quyen=MAN)
@@ -45,6 +45,12 @@ def chay_lai(x):
 @route('POST', '/api/dv/tc/luot/huy', quyen=MAN)
 def huy(x):
     LU.huy(x, x.body)
+
+
+@route('POST', '/api/dv/tc/luot/gui', quyen=MAN)
+def gui(x):
+    """{id}: CRM tự mở một phiên Claude làm các bước đang chờ."""
+    LU.gui(x, x.body)
 
 
 @route('POST', '/api/dv/tc/luot/dua', quyen=MAN)
@@ -122,14 +128,14 @@ def phien(x):
 
 @route('POST', '/api/dv/tc/cong/phien', quyen=MAN)
 def dat_phien(x):
-    """{viec: tao|bo, mat_khau} -> {khoa?, han?}"""
+    """{viec: tao|bo, mat_khau} -> {khoa?, han?}; {viec: noi, dia_chi, khoa, mat_khau}; {viec: cat, mat_khau}"""
     return P.dat(x, x.body)
 
 
 # ---------- Đường mở, kiểm khóa hpa_ ----------
 @route('GET', '/api/dv/tc/tu-xa')
 def tu_xa(x):
-    """Cần dòng Authorization: Bearer <khóa>. -> {ds: [{id, de, buoc, ten, lenh}]}"""
+    """Cần dòng Authorization: Bearer <khóa>. ?luot=<mã> lấy riêng một lượt. -> {ds: [{id, de, buoc, ten, lenh}]}"""
     return P.viec(x)
 
 
