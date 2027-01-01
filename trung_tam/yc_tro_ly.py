@@ -232,11 +232,9 @@ def _danh_thuc(can):
         T.danh_thuc(T.nguoi_trong(p))
 
 
-@route('POST', '/tt/api/so-yeu-cau/tro-ly', vai=('chu',))
-def bam_mo(x):
-    """{id}: người duyệt bấm mở một việc đã duyệt ở dự án, mỗi lần một việc -> {ma, duong}. Chưa mở được thì báo lý do, CRM tự thử lại như việc mới duyệt."""
-    Y._quyen(x)
-    i, loi = so_nguyen(x.body.get('id'), 'Yêu cầu'), []
+def bam(uid, i):
+    """Người duyệt bấm mở việc i. Ghi ai bấm, rồi mới gọi dự án."""
+    loi = []
     with ghi() as d:
         r = one(d.execute("SELECT t.khoa,t.tt,m.tt ytt FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa WHERE m.id=? AND m.tt<>'xoa'", (i,)))
         if not r:
@@ -245,8 +243,8 @@ def bam_mo(x):
             raise Loi('Việc này đã mở ở dự án rồi. Tải lại trang', 409)
         if r['ytt'] != 'hang':
             raise Loi('Việc này chưa được duyệt. Duyệt trước rồi mới mở', 409)
-        d.execute('UPDATE yc_tro_ly SET bam=? WHERE khoa=?', (x.user['id'], r['khoa']))
-        nhat_ky(x.user['id'], 'Sổ yêu cầu', f'Mở ở dự án: {Y.ma(i)}')
+        d.execute('UPDATE yc_tro_ly SET bam=? WHERE khoa=?', (uid, r['khoa']))
+        nhat_ky(uid, 'Sổ yêu cầu', f'Mở ở dự án: {Y.ma(i)}')
     _danh_thuc(mo(i, loi))  # gọi dự án sau khi đã ghi xong
     if loi:
         raise Loi(f'{loi[0].msg}. CRM sẽ tự thử lại', loi[0].code if loi[0].code in (400, 403, 404, 409, 429) else 502)
@@ -254,3 +252,10 @@ def bam_mo(x):
     if not r:
         raise Loi('Việc vừa đổi trong lúc mở. Tải lại trang rồi xem lại', 409)
     return {'ma': Y.ma(i), 'duong': _duong(r['da'], r['duong'])}
+
+
+@route('POST', '/tt/api/so-yeu-cau/tro-ly', vai=('chu',))
+def bam_mo(x):
+    """{id}: người duyệt bấm mở một việc đã duyệt ở dự án, mỗi lần một việc -> {ma, duong}. Chưa mở được thì báo lý do, CRM tự thử lại như việc mới duyệt."""
+    Y._quyen(x)
+    return bam(x.user['id'], so_nguyen(x.body.get('id'), 'Yêu cầu'))
