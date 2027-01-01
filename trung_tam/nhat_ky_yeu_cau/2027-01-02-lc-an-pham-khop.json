@@ -1,0 +1,78 @@
+[
+ {
+  "id": "lc-0201-an-pham-khop",
+  "luc": "2027-01-02T00:01",
+  "phien": "Cloud 02/01, lc, Ấn phẩm khớp Kế hoạch",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "hoi": "Tiếp tục các việc cũ: phần Ấn phẩm AI tự điền, tự vào Kế hoạch, đang dở ở bước sửa các chỗ soát ra.",
+  "phieu": {
+   "muc_tieu": "Đơn ấn phẩm và việc trong Kế hoạch luôn cùng một trạng thái, AI điền phiếu không chiếm lượt của đơn thật",
+   "pham_vi": "Xưởng ấn phẩm, Kế hoạch, nhập bảng của dự án Dịch vụ",
+   "phai": [
+    "Bước của việc chỉ đổi ở đơn",
+    "Đơn đặt từ trước cũng có việc trong Kế hoạch",
+    "Nêu số AI tự viết để người đặt kiểm"
+   ],
+   "khong": [
+    "Viết lại phần đã vào main ở bản 11.4",
+    "Đổi quyền, giá, dữ liệu đang có",
+    "Tự duyệt, tự đăng"
+   ],
+   "xong": [
+    "Kiểm dv_ap, dv_ap_ke, dv_ap_goi_y đạt ở hai dự án",
+    "Thử tấn công đạt hết"
+   ],
+   "vi_du": ""
+  },
+  "ket_qua": "Vá sáu chỗ còn hở trên bản 12.0: bỏ việc, nhập bảng, đổi tên, đơn cũ, trần điền phiếu, số lạ. Báo cáo điền sẵn chỉ số.",
+  "loai_vd": "",
+  "van_de": "Một phiên khác đã ghép nhánh này và hoàn tất bản 11.4 trong lúc phiên này dừng vì hết lượt, nên hai bên vá khác nhau.",
+  "giai_phap": "Lấy bản trong main làm gốc, chỉ chuyển sang phần main còn thiếu, không ghép nguyên nhánh cũ.",
+  "phat_sinh": "Chưa thử với AI thật.",
+  "bai_hoc": "Quay lại sau khi dừng lâu thì xem main đã có phần mình làm chưa trước khi gộp; có rồi thì so và chuyển phần thiếu.",
+  "duyet": [],
+  "ban": "12.3",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "phiên chính tự viết theo vai này",
+    "ket_qua": "xong, kiểm đạt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "lượt soát trước khi dừng, nêu các chỗ hở",
+    "ket_qua": "các chỗ main còn thiếu đã vá ở đây"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "lượt soát trước khi dừng: trần lượt, nhập bảng",
+    "ket_qua": "hai chỗ còn hở trong main đã vá ở đây"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "So với main, chuyển phần thiếu",
+    "luc": "2027-01-02T00:12"
+   },
+   {
+    "ten": "Tự kiểm",
+    "luc": "2027-01-02T00:20"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

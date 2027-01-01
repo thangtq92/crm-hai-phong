@@ -70,6 +70,9 @@ def _chay(t, ok, g):
     d = cho(hoi(tranh=['Giá 99.000 đồng'])[1]['id'])
     ok('số AI tự nghĩ ở lần trước không thành nguồn của lần sau, ký tự hỏng không làm hỏng bước lưu', d['tt'] == 'xong' and [p['vao'].get('gia') for p in d['pa']] == [None, None], d)
     ok('gợi ý tính tiền nhưng không ăn vào số lượt mỗi ngày của Trợ lý', (lambda h: h['lan'] == 0 and h['usd'] > 0)(ql.get('dv/tc/tong')[1]['han']), ql.get('dv/tc/tong')[1]['han'])
+    g.tra['lam'] = tra(pa(1) | dict(de='Giảm ngay 777 suất cho khách quen, xem xong nhắn tin'))
+    d = cho(hoi()[1]['id'])
+    ok('số AI tự viết ở đề bài được nêu ra, cỡ ảnh 4:5 thì không', d['pa'][0]['la'] == ['777'], d)
     for ten, s in (('không phải JSON', 'xin lỗi'), ('sai dạng', '{"phuong_an": [1, {"ten": ["x"], "de": 5}]}'), ('ngoặc lồng sâu', '{"phuong_an":' + '[' * 50_000), ('trống', '{"phuong_an": []}')):
         g.tra['lam'] = s
         d = cho(hoi()[1]['id'])
@@ -127,6 +130,17 @@ def _phien(t, ok, ko, g, hoi, cho):
     t.sql("UPDATE dv_ap_gy SET luc='2026-01-01T00:00:00' WHERE id=?", i)
     d = t.s1.get('dv/ap/goi-y', id=i)[1]
     ok('chờ quá lâu thì báo, vẫn gửi luôn được', d['tt'] == 'hong' and 'gửi luôn' in d['loi'] and lay(GOC + i)[1]['ds'] == [], d)
+
+    from crm import dv_tc_mo as M
+    M._chan, dem = type(M._chan)(M.Loi), 0
+    try:
+        for dem in range(M.MOI_GIO):
+            M.nhip_phu()
+    except Exception as e:  # noqa: BLE001
+        ok('điền phiếu chỉ dùng được một phần ba số lần mở phiên, đơn thật còn chỗ', dem <= M.MOI_GIO // 3 and 'Gửi luôn' in str(e), (dem, e))
+        M.nhip(t.id1)
+    else:
+        ok('điền phiếu phải bị chặn', False)
 
 
 kiem.chep, kiem.sua_khai, kiem.vai, kiem.dich_vu = True, sua_khai, 'nv', True
