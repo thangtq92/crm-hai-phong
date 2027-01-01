@@ -160,7 +160,7 @@ class Nhom:
     def _mo_may(self):
         """Mở máy chủ thử, chờ tới khi chính nó trả lời và đã tạo xong bảng trong dữ liệu của nhóm này."""
         self.port = cong_trong()
-        env = {**os.environ, 'CRM_DU_AN': self.du_an, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1'}
+        env = {**os.environ, 'CRM_DU_AN': self.du_an, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', **getattr(NHOM.get(self.ten), 'moi_truong', {})}
         self.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         het = time.time() + 60
         while time.time() < het and self.sv.poll() is None:
@@ -180,7 +180,7 @@ class Nhom:
         self.sv.terminate()
         self.sv.wait()
         ra = os.path.join(self.tmp.name, 'mo-lai.txt')
-        env = {**os.environ, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', **env}
+        env = {**os.environ, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', **getattr(NHOM.get(self.ten), 'moi_truong', {}), **env}
         with open(ra, 'w', encoding='utf-8') as f:
             self.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=f, stderr=subprocess.STDOUT)
         het = time.time() + 60

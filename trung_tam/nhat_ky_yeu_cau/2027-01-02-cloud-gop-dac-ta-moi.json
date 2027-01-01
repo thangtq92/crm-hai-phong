@@ -401,5 +401,61 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 02/01, đặc tả mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJssuacy7hxp7zgYmE8",
+  "ma": "claude/keen-ride-3hlz3q",
+  "id": "cloud-0201-tach-ai-ton-tien",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "duyet": [],
+  "luc": "2027-01-02T05:32",
+  "loai_vd": "",
+  "hoi": "Tách phần AI tốn tiền",
+  "ket_qua": "Giao hạng mục Kế hoạch cho nhân sự AI đã tắt hẳn: màn không hiện, máy chủ từ chối, nhịp nền không gọi AI. Mã giữ lại, chỉ mở khi chủ dự án duyệt.",
+  "van_de": "Phần này vào main cùng bản 12.8 do một phiên khác làm theo lời giao trước đó, khi chủ dự án chưa nói về tiền AI.",
+  "giai_phap": "Một công tắc ở máy chủ, tắt sẵn, chặn ở mọi đường gọi, có bài kiểm canh không gọi AI lần nào.",
+  "phieu": {
+   "muc_tieu": "Bấm Duyệt bản mới không làm tốn tiền AI",
+   "pham_vi": "Giao hạng mục Kế hoạch cho nhân sự AI (bản 12.8): dv_ai.py, api_dv_ai.py, màn Kế hoạch",
+   "phai": [
+    "BLOCK mọi đường giao, chạy lại, chạy nền",
+    "HIDE ô chọn nhân sự AI trên màn",
+    "KEEP giao việc cho người như cũ"
+   ],
+   "khong": [
+    "DELETE dữ liệu, bảng đã có",
+    "CHANGE Trợ lý chuyên môn do người tự bấm",
+    "CALL AI thật khi kiểm"
+   ],
+   "xong": [
+    "Đã nối AI mà giao cho AI thì bị từ chối, 0 lượt gọi AI",
+    "Màn Kế hoạch không có chữ nhân sự AI ở cả hai khổ"
+   ],
+   "vi_du": "Quản lý mở hộp giao việc ở dự án đã nối Claude. Assistant: chỉ thấy người trong dự án, không có ô nhân sự AI."
+  },
+  "tien_trinh": [
+   {
+    "ten": "Tắt ở máy chủ và màn, viết bài kiểm",
+    "luc": "2027-01-02T05:32",
+    "kq": "dv_ai_tat 9/9, dv_ai 58/58, mở màn thật hai khổ không lỗi"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt",
+    "luc": ""
+   }
+  ]
  }
 ]
