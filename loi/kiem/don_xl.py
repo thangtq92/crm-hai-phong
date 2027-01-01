@@ -197,7 +197,7 @@ def khop_so(t, lay):
                 lech += [(dang, k, m['ma'], m['so'], n)] if n != m['so'] else []
         bo = {k: v for k, v in dang.items() if k != 'kenh'}
         mong, kenh = lay(**bo)['tinh'], x['loc_moi']['kenh']
-        if (sum(k['so_don'] for k in kenh), sum(k['tien'] for k in kenh)) != (mong['so_don'], mong['doanh_thu']):
+        if (sum(k.get('so_don', k['so']) for k in kenh), sum(k['tien'] for k in kenh)) != (mong['so_don'], mong['doanh_thu']):
             lech.append((dang, 'kênh', kenh, mong))
     t.ok('số trên ô lọc theo chữ tìm, tab và các ô khác; nguồn đơn cộng lại bằng số đơn, doanh thu đầu màn', co > 10 and not lech, (co, lech[:5]))
     for k, ds in lay()['loc_moi'].items():
