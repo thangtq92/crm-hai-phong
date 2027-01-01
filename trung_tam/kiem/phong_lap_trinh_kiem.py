@@ -70,14 +70,16 @@ with May(8757) as m:
     os.makedirs(con)
     luot = lambda i, lai, dai=0: json.dumps({'message': {'id': f'm{i}', 'model': 'model-bia', 'usage': {'input_tokens': 10, 'output_tokens': 1, 'cache_read_input_tokens': lai}, 'content': [{'type': 'tool_use', 'id': f't{i}', 'name': 'Bash'}]}}) + '\n' + (json.dumps({'message': {'content': [{'type': 'tool_result', 'tool_use_id': f't{i}', 'content': 'BIMAT' + 'x' * dai}]}}) + '\n' if dai else '')  # noqa: E731
     with open(os.path.join(nha, '.claude', 'projects', 'x', 'phien-bia.jsonl'), 'w', encoding='utf-8') as f:
-        f.write(luot(1, 100, 30000) + luot(2, 200))
+        la = [{'model': 5, 'id': {'a': 1}, 'usage': {'input_tokens': 9}}, {'id': ['x'], 'usage': {}, 'content': 5}, {'content': [{'type': 'tool_result', 'tool_use_id': {}, 'content': 5}, 7]}, {'id': 'm1', 'usage': 'x'}, 5]
+        f.write(luot(1, 100, 30000) + 'dòng hỏng{\n' + ''.join(json.dumps({'message': x}) + '\n' for x in la) + luot(2, 200))
     with open(os.path.join(con, 'agent-a.jsonl'), 'w', encoding='utf-8') as f:
         f.write(''.join(luot(i, 1000) for i in range(30)))
-    do_phien = lambda n: subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'do_token.py'), '--phien'], capture_output=True, text=True, encoding='utf-8', timeout=60, env={**os.environ, 'HOME': n, 'USERPROFILE': n, 'CLAUDE_CODE_SESSION_ID': '', 'CLAUDE_SESSION_ID': ''})  # noqa: E731
+    do_phien = lambda n, ma='': subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'do_token.py'), '--phien'], capture_output=True, text=True, encoding='utf-8', timeout=60, env={**os.environ, 'HOME': n, 'USERPROFILE': n, 'CLAUDE_CODE_SESSION_ID': ma, 'CLAUDE_SESSION_ID': ''})  # noqa: E731
     d = do_phien(nha)
     do = json.loads((re.search(r'"do": (\{.*\})', d.stdout) or [0, '{}'])[1])
     kt('đo phiên: cộng cả phiên chính lẫn agent, ra đúng trường do', do == {'moi': 320, 'lai': 30300, 'ra': 32, 'luot': 32, 'agent': 1}, d.stdout + d.stderr[-300:])
     kt('đo phiên: chỉ ra kết quả quá dài và agent chạy quá nhiều lượt, không in nội dung', d.stdout.count('Phí:') == 2 and '30.005' in d.stdout and 'dài nhất 30' in d.stdout and 'BIMAT' not in d.stdout, d.stdout)
+    kt('biết mã phiên mà không có nhật ký của nó thì không lấy số của phiên khác', do_phien(nha, 'phien-bia').returncode == 0 and do_phien(nha, 'phien-la').returncode == 1)
     r0 = do_phien(os.path.join(_t.name, 'khong-co'))
     kt('máy không lưu nhật ký thì nói thật, không bịa số', r0.returncode == 1 and 'không đo được' in r0.stdout and '"do"' not in r0.stdout, r0.stdout + r0.stderr[-300:])
     nhom = set(re.findall(r'`(\w+)`', ' '.join(d.rsplit('|', 2)[1] for d in doc('BAN-DO-MA.md').split('## Trung tâm')[0].splitlines() if d.startswith('| ') and 'loi/crm/' in d)))
@@ -86,7 +88,7 @@ with May(8757) as m:
     tra = lambda *a: subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'tim_ma.py'), *a], capture_output=True, text=True, encoding='utf-8', timeout=60)  # noqa: E731
     r1, r2, r3 = tra('so', 'yeu', 'cau'), tra('trung_tam/yc_duyet.py'), tra('zq' * 9)
     kt('lệnh tra cứu tìm ra theo nghiệp vụ, theo tệp, và nói thật khi không thấy', 'trung_tam/so_yeu_cau.py' in r1.stdout and 'trung_tam/kiem/yc_duyet_kiem.py' in r2.stdout and [r1.returncode, r2.returncode, r3.returncode] == [0, 0, 1], (r1.stderr + r2.stderr)[-300:])
-    b1, b2 = tra('ban-cat/kiem_truoc.py'), tra('preexec_fn')
+    b1, b2 = tra('ban-cat/kiem_truoc.py'), tra('gitignore')
     kt('tra mã thì bài học dính tới tệp, tới chữ đó in ra trước tiên, tệp không dính thì không in', all(x.returncode == 0 and x.stdout.startswith('BÀI HỌC') and 'Lần sau:' in x.stdout for x in (b1, b2)) and 'BÀI HỌC' not in tra('trung_tam/cai_tien.py').stdout, b1.stdout[:300] + b2.stdout[:300])
     kt('mỗi agent nói rõ nhận gì, trả gì, xong là thế nào, không làm gì', all(v['viec'] and v['nhan'] and v['tra'] and len(v['xong']) == 3 and v['khong'] for v in vai.values()))
     phong = set(re.findall(r"\{ id: '(\w+)'", doc('trung_tam', 'web', 'js', 'pl-mat-bang.js')))

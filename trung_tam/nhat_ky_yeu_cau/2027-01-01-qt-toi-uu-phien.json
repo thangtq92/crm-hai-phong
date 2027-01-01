@@ -24,7 +24,7 @@
    {
     "ma": "kiem-thu",
     "viec": "kiểm độc lập năm phần sửa và cách GitHub chia máy",
-    "ket_qua": "đang chờ"
+    "ket_qua": "2 lỗi vừa ở lệnh đo (lấy nhầm phiên khác, văng khi nhật ký hỏng), đã sửa và thêm phép kiểm; phần còn lại đạt"
    }
   ],
   "tien_trinh": [
@@ -38,7 +38,7 @@
    },
    {
     "ten": "Kiểm độc lập",
-    "luc": "",
+    "luc": "2027-01-01T11:33",
     "ai": "kiem-thu"
    },
    {
@@ -49,6 +49,7 @@
     "ten": "Chủ dự án duyệt lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "viec_nho": "Chủ dự án giao thẳng phiên này nên phiên chính tự viết, người kiểm là agent riêng"
  }
 ]

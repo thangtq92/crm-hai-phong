@@ -43,22 +43,22 @@ def do(tep):
                 except (ValueError, KeyError, TypeError, AttributeError):
                     continue
                 u = m.get('usage')
-                if isinstance(u, dict) and m.get('id'):
+                if isinstance(u, dict) and m.get('id') and isinstance(m['id'], str):
                     cu = luot.setdefault(m['id'], {})
                     for k, v in u.items():
                         if isinstance(v, int):
                             cu[k] = max(cu.get(k, 0), v)
-                    if m.get('model') and not m['model'].startswith('<') and m['model'] not in model:
+                    if isinstance(m.get('model'), str) and m['model'] and not m['model'].startswith('<') and m['model'] not in model:
                         model.append(m['model'])
                 for c in noi if isinstance(noi, list) else ():
                     if not isinstance(c, dict):
                         continue
                     if c.get('type') == 'tool_use':
-                        lenh[c.get('id')] = str(c.get('name'))
+                        lenh[str(c.get('id'))] = str(c.get('name'))
                     elif c.get('type') == 'tool_result':
                         r = c.get('content')
-                        chu = r if isinstance(r, str) else ''.join(str(x.get('text', '')) for x in r or () if isinstance(x, dict))
-                        dai[c.get('tool_use_id')] = len(chu)
+                        chu = r if isinstance(r, str) else ''.join(str(x.get('text', '')) for x in (r if isinstance(r, list) else ()) if isinstance(x, dict))
+                        dai[str(c.get('tool_use_id'))] = len(chu)
     except OSError:  # tệp tạm bị dọn giữa chừng
         return None
     if not luot:
@@ -78,7 +78,8 @@ def phien():
     goc = os.path.expanduser('~/.claude/projects')
     ma = os.environ.get('CLAUDE_CODE_SESSION_ID') or os.environ.get('CLAUDE_SESSION_ID')
     ds = glob.glob(os.path.join(goc, '*', f'{glob.escape(ma)}.jsonl')) if ma else []
-    ds = ds or glob.glob(os.path.join(goc, '*', '*.jsonl'))
+    if not ma:  # máy không nói mã phiên thì mới lấy tệp ghi gần nhất. Có mã mà không thấy tệp là không đo được, đừng lấy số của phiên khác
+        ds = glob.glob(os.path.join(goc, '*', '*.jsonl'))
     try:
         chinh = max(ds, key=os.path.getmtime)
     except (OSError, ValueError):
