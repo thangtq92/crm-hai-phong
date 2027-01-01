@@ -46,7 +46,7 @@ with May(8791) as m:
     d = hr.get('/tt/api/ns/ho-so?tt=ai')[1]
     kt('màn Nhân viên có nhóm Nhân sự AI, kèm ai duyệt, không lẫn vào số người', len(d['ai']) == 54 == d['so_ai'] and d['ds'] == [] and d['dem']['lam'] == 7 and next(i for i in d['ai'] if i['ma'] == 'lap-trinh-may')['duyet'] == NV.TEN['kiem-thu'], d['dem'])
     kt('danh sách thường không kèm AI, người thường không xem được', hr.get('/tt/api/ns/ho-so')[1]['ai'] == [] and a.get('/tt/api/ns/ho-so?tt=ai')[0] == 403)
-    kt('không ai tự duyệt việc của mình, ai cũng có người duyệt trừ Trưởng dự án', set(NV.NGUOI_DUYET) == set(AI) - {'truong'} and all(k != v and v in AI for k, v in NV.NGUOI_DUYET.items()) and NV.nguoi_duyet('lap-trinh-may', 'Sửa quyền xem đơn') == 'bao-mat')
+    kt('không ai tự duyệt việc của mình, ai cũng có người duyệt trừ Leader dự án', set(NV.NGUOI_DUYET) == set(AI) - {'truong'} and all(k != v and v in AI for k, v in NV.NGUOI_DUYET.items()) and NV.nguoi_duyet('lap-trinh-may', 'Sửa quyền xem đơn') == 'bao-mat')
 
     # ---------- Nhóm ----------
     P = q.post(T + 'nhom', {'ten': 'Nhóm công nghệ', 'nguoi': [2, 5]})[1]['phong']['id']
@@ -80,7 +80,7 @@ with May(8791) as m:
     viec = lambda l: dict(c.execute('SELECT * FROM ai_viec WHERE luong=?', (l,)).fetchone() or {})  # noqa: E731,E741
     r = bao([{'ma': 'l1', 'ten': '[lap-trinh-may] Thêm cột ngày giao YC-77', 'buoc': 'viet', 'luc': luc(9), 'ghi': ''}, {'ma': 'l2', 'ten': 'Việc không ghi thẻ', 'buoc': 'viet', 'luc': luc(9), 'ghi': ''}])
     t = tin()
-    kt('nhận việc: Trưởng dự án giao, nhắc đúng tên, nêu đúng việc', r[0] == 200 and len(t) == 1 and t[0]['tk_id'] == AI['truong'] and f"<@{AI['lap-trinh-may']}>" in t[0]['nd'] and 'Thêm cột ngày giao' in t[0]['nd'] and 'YC-77' in t[0]['nd'], (r, t))
+    kt('nhận việc: Leader dự án giao, nhắc đúng tên, nêu đúng việc', r[0] == 200 and len(t) == 1 and t[0]['tk_id'] == AI['truong'] and f"<@{AI['lap-trinh-may']}>" in t[0]['nd'] and 'Thêm cột ngày giao' in t[0]['nd'] and 'YC-77' in t[0]['nd'], (r, t))
     kt('luồng không ghi thẻ thì không tính cho ai', viec('l1')['yc'] == 'YC-77' and not viec('l2'))
     bao([{'ma': 'l1', 'ten': '[lap-trinh-may] Thêm cột ngày giao YC-77', 'buoc': 'kiem', 'luc': luc(8), 'ghi': ''}])
     kt('đổi bước nhỏ thì không nhắn', len(tin()) == 1)
@@ -177,7 +177,7 @@ with May(8791) as m:
     q.post(T + 'nhom/bot', {'id': P, 'nguoi': AI['truong']})
     n = len(tin())
     bao([{'ma': 'r1', 'ten': '[kien-truc] Việc sau khi rời', 'buoc': 'loi', 'luc': luc(), 'ghi': ''}])
-    kt('mời Trưởng dự án AI ra thì đội thôi nhắn, sổ vẫn ghi', len(tin()) == n and viec('r1')['tt'] == 'vuong' and q.get(B + 'bao-cao')[1]['nhom']['dang'] is None)
+    kt('mời Leader dự án AI ra thì đội thôi nhắn, sổ vẫn ghi', len(tin()) == n and viec('r1')['tt'] == 'vuong' and q.get(B + 'bao-cao')[1]['nhom']['dang'] is None)
     q.post(B + 'nhom', {'id': P})
     q.post(B + 'nhom', {'id': 0})
     kt('tắt thì cả đội rời nhóm, người ở lại', tv(P) == {1, 2, 5}, tv(P))
@@ -198,7 +198,7 @@ with May(8791) as m:
     kt('nhóm trùng tên do người khác lập thì không vào, máy lập nhóm riêng do chủ dự án làm trưởng', r.returncode == 0 and PG != PA and not tv(PA) & set(AI.values()) and [r_[0] for r_ in c.execute('SELECT tk_id FROM tc_tv WHERE phong_id=? AND truong=1', (PG,))] == [1], (r.stderr[-500:], nhom()))
     t = chu_de(PG)
     kt('trong nhóm có chủ dự án, người được mời cùng và 13 AI', tv(PG) == {1, 2} | set(AI.values()), tv(PG))
-    kt('Trưởng dự án AI chào đúng hai người, 12 agent tự giới thiệu trong chủ đề', t[0]['tk_id'] == AI['truong'] and '<@1>, <@2>' in t[0]['nd'] and 'Sổ yêu cầu' in t[0]['nd'] and len(t) == 13 and all(i['goc_id'] == t[0]['id'] for i in t[1:]) and len({i['tk_id'] for i in t}) == 13, t[:2])
+    kt('Leader dự án AI chào đúng hai người, 12 agent tự giới thiệu trong chủ đề', t[0]['tk_id'] == AI['truong'] and '<@1>, <@2>' in t[0]['nd'] and 'Sổ yêu cầu' in t[0]['nd'] and len(t) == 13 and all(i['goc_id'] == t[0]['id'] for i in t[1:]) and len({i['tk_id'] for i in t}) == 13, t[:2])
     chay(LAP), chay(CHAO)
     kt('lập nhóm và chào chỉ một lần', len(chu_de(PG)) == 13 and len(nhom()) == 2)
     q.post(T + 'nhom/them', {'id': PG, 'nguoi': [5]})
@@ -227,7 +227,7 @@ with May(8791) as m:
     q.post(T + 'nhom/bot', {'id': PG, 'nguoi': AI['dieu-phoi']})
     r = chay("import trung_tam.nv_ai_nhom as N; N.SANG=('99:00','99:99'); N.dau_ngay()"), len(chu_de(PG)), chay("import trung_tam.nv_ai_nhom as N; N.SANG=('00:00','99:99'); N.dau_ngay(); N.dau_ngay()")
     t = chu_de(PG)[n:]
-    kt('giao việc đầu ngày: ngoài giờ thì im, trong giờ thì một tin, Điều phối đã bị mời ra thì Trưởng dự án gửi, việc đang chờ ghi là đang chờ', r[1] == n and len(t) == 1 and t[0]['tk_id'] == AI['truong'] and f"<@{AI['lap-trinh-man']}> làm tiếp" in t[0]['nd'] and f"<@{AI['lap-trinh-man']}> đang chờ" in t[0]['nd'] and 'việc nữa' in t[0]['nd'], (t, r[2].stderr[-400:]))
+    kt('giao việc đầu ngày: ngoài giờ thì im, trong giờ thì một tin, Điều phối đã bị mời ra thì Leader dự án gửi, việc đang chờ ghi là đang chờ', r[1] == n and len(t) == 1 and t[0]['tk_id'] == AI['truong'] and f"<@{AI['lap-trinh-man']}> làm tiếp" in t[0]['nd'] and f"<@{AI['lap-trinh-man']}> đang chờ" in t[0]['nd'] and 'việc nữa' in t[0]['nd'], (t, r[2].stderr[-400:]))
     c.execute('UPDATE tai_khoan SET ten=? WHERE id=2', (ten_cu,))
     kt('nhật ký có ghi ai đổi nhóm', so("SELECT COUNT(*) FROM nhat_ky WHERE viec='Đội AI' AND tai_khoan_id=1") >= 3)
     c.close()

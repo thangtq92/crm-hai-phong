@@ -3,7 +3,7 @@
                                                            việc phải nhìn ảnh mới hiểu: thêm "cho": ["don.js"], biết chắc trùng: thêm "trung": "YC-74"
   python3 -X utf8 -B ban-cat/chia_viec.py - < viec.json    đọc từ ống
   thêm --json để lấy bảng cho máy đọc
-Bảng là gợi ý: tệp đoán theo chữ trong câu nên có lúc sai. Trưởng dự án đọc lại trước khi gọi agent.
+Bảng là gợi ý: tệp đoán theo chữ trong câu nên có lúc sai. Leader dự án đọc lại trước khi gọi agent.
 Mã thoát: 0 có bảng, 2 gọi sai hoặc tệp không đúng dạng."""
 import json
 import os

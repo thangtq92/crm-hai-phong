@@ -41,7 +41,7 @@ def con_lai(d, pid):
 
 
 def _nhom(d):
-    """Nhóm đang nhận tin: chưa đóng, và Trưởng dự án AI còn ở trong."""
+    """Nhóm đang nhận tin: chưa đóng, và Leader dự án AI còn ở trong."""
     r = d.execute("""SELECT p.id FROM rieng r JOIN tc_phong p ON p.id=CAST(r.gia_tri AS INTEGER) AND p.kieu='nhom' AND p.an=0 JOIN tc_tv v ON v.phong_id=p.id AND v.ra=''
         JOIN tai_khoan k ON k.id=v.tk_id AND k.ai='truong' WHERE r.khoa=?""", (KHOA,)).fetchone()
     return r and r[0]
@@ -57,7 +57,7 @@ def goi_ten(d, pid):
 
 
 def nguoi_noi(d, pid):
-    """Ai gửi tin sáng và tổng kết: Điều phối, đã bị mời ra thì Trưởng dự án (_nhom đã chắc là còn trong nhóm)."""
+    """Ai gửi tin sáng và tổng kết: Điều phối, đã bị mời ra thì Leader dự án (_nhom đã chắc là còn trong nhóm)."""
     from . import trao_doi as T
     tk = tai_khoan(d)
     return tk['dieu-phoi'] if tk['dieu-phoi'] in T.nguoi_trong(pid, d) else tk['truong']

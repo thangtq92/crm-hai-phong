@@ -22,11 +22,11 @@ const plhNoi = v => {
   return v.ca?.xong ? `Đã khép ${fmt.so(v.ca.xong)} việc trực trong 7 ngày` : plhLan(v);
 };
 const plhMat = (v, lop = '') => html`<span class="plh-san ${plhTT(v)} c${v.ho_so?.cap.so || 0} ${lop}" style="--tre:${-(v.so * .37).toFixed(2)}s"><i class="plh-vong"></i><i class="plh-bong"></i>${plMat(v)}${plhChac(v.nay) ? html`<i class="plh-go"><u></u><u></u><u></u></i>` : ''}</span>`;
-const plhCap = v => v.ho_so ? html`<span class="plh-cap c${v.ho_so.cap.so}"><b>${v.ho_so.cap.so}</b>${v.ho_so.cap.ten}</span>` : html`<span class="plh-cap truong">${icon('ghim')}Trưởng đội</span>`;
+const plhCap = v => v.ho_so ? html`<span class="plh-cap c${v.ho_so.cap.so}"><b>${v.ho_so.cap.so}</b>${v.ho_so.cap.ten}</span>` : html`<span class="plh-cap truong">${icon('ghim')}Leader</span>`;
 const plhThanh = h => { const k = h.cap.ke, p = k ? (h.diem - h.cap.tu) / (k.tu - h.cap.tu) : 1; return html`<span class="plh-thanh" role="img" aria-label="${k ? `${h.diem} trên ${k.tu} điểm để lên ${k.ten}` : 'Đã ở cấp cao nhất'}"><i style="transform:scaleX(${p.toFixed(3)})"></i></span>`; };
 const plhHuy = (h, i = 0) => html`<i class="plh-huy ${PLH_HUY[h.ma][1]} ${h.dat ? '' : 'chua'}" style="--i:${i}" title="${h.ten}: ${h.mo}">${icon(PLH_HUY[h.ma][0])}</i>`;
 
-/* Thẻ cả đội: Trưởng dự án đứng đầu, rồi ai nhiều điểm hơn đứng trước */
+/* Thẻ cả đội: Leader dự án đứng đầu, rồi ai nhiều điểm hơn đứng trước */
 const plhDoi = d => [...d.vai].sort((a, b) => !!a.ho_so - !!b.ho_so || (b.ho_so?.diem || 0) - (a.ho_so?.diem || 0) || a.so - b.so).map(v => {
   const h = v.ho_so, huy = h?.huy.filter(x => x.dat) || [];
   return html`<li><button type="button" class="plh-the ${plhTT(v)}" data-ho-so="${v.ma}" aria-label="Xem hồ sơ ${v.nguoi}, ${v.ten}">${h?.hang && h.hang <= 3 ? html`<em class="plh-hang h${h.hang}">Hạng ${h.hang}</em>` : ''}${plhMat(v)}<b class="plh-ten">${v.nguoi}</b><small class="mo">${v.ngan}</small>${plhCap(v)}
@@ -57,7 +57,7 @@ const plhTienDo = r => { const i = r.may ? -1 : PLH_BUOC.findIndex(b => b[0] ===
 /* Bảng Việc của từng agent */
 const plhGiu = v => { const n = v.nay, o = plhPhan(n);
   return html`${o.length ? o.map(([so, mau, t]) => html`<span class="tt ${mau}">${fmt.so(so)} ${t}</span> `) : html`<span class="mo">Không có</span>`}${n.suy > n.doan ? html`<small class="mo plh-suy">${fmt.so(n.suy)} máy đoán người làm</small>` : ''}`; };
-/* Trưởng, Phó chưa giữ việc nào mà ghi đang cần 1 người thì trái với cột bên cạnh, nên nói đúng vai trò của họ */
+/* Leader, Phó chưa giữ việc nào mà ghi đang cần 1 người thì trái với cột bên cạnh, nên nói đúng vai trò của họ */
 const plhCan = v => { const n = v.nay, giu = n.dang + n.hong + n.cho, noi = giu ? '' : v.ma === 'truong' ? 'Luôn có mặt' : v.ma.startsWith('pho-') && v.quan.nguoi ? 'Vào khi giao việc' : ''; return noi || !v.quan.nguoi ? html`<span class="mo">${noi || 'Chưa cần'}</span>` : html`<b class="so">${fmt.so(v.quan.nguoi)}</b> người`; };
 const plhBang = d => html`<div class="bang the pl-bang"><table><thead><tr><th>Agent</th><th>Việc chính</th><th>Đang giữ</th><th>7 ngày qua làm thật</th><th>Đang cần</th></tr></thead><tbody>${d.vai.map(v => html`<tr>
   <td class="dau-the"><button type="button" class="pl-ten" data-vai="${v.ma}">${plMat(v)}<span><b>${v.nguoi}</b><small class="mo plh-suy">${v.so ? v.so + '. ' : ''}${v.ten}</small></span></button></td><td data-nhan="Việc chính" class="ca-dong">${v.viec}</td><td class="goc-the">${plhGiu(v)}</td>

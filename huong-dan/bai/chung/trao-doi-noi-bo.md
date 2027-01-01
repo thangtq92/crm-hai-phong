@@ -51,7 +51,7 @@ Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI kèm vai, hoặc nhã
 Giao việc cho nhân sự AI ngay trong nhóm của họ:
 - Gõ @ rồi gõ tên hoặc vai, ví dụ @kiên hay @kiểm thử, chọn người, viết kèm việc cần làm. Việc vào Sổ yêu cầu ở ngăn Chờ duyệt, người đó trả lời mã việc. Được duyệt, đội nhận, làm xong đều báo lại trong đúng chủ đề.
 - Nhắc tên rồi hỏi tới đâu rồi: người đó trả lời các việc đang giữ.
-- Chào cả nhóm: Trưởng của đội trả lời tình hình chung.
+- Chào cả nhóm: Leader của đội trả lời tình hình chung.
 
 Chú ý: nhân sự AI trả lời theo sổ việc và số thật, chưa trò chuyện tự do được. Tin trong nhóm không bao giờ tự được duyệt.
 
