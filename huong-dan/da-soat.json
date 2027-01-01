@@ -174,7 +174,7 @@
   "du_an/msmile/ads_that.py": "64923b14ca7c"
  },
  "doc-so-moi-sang": {
-  "loi/web/js/dashboard.js": "01e828cf7a06",
+  "loi/web/js/dashboard.js": "8cf590de3035",
   "loi/web/js/bc-tong-quan.js": "ca80cf7883d1",
   "loi/web/js/bieu-do.js": "11d70d4536d7",
   "loi/web/js/ten-gon.js": "720464a71d55",
@@ -557,7 +557,7 @@
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tro-ly.js": "03dc867064cc",
-  "loi/web/js/dashboard.js": "01e828cf7a06",
+  "loi/web/js/dashboard.js": "8cf590de3035",
   "loi/web/js/khoi-dong.js": "ebb82391a272",
   "loi/crm/rules.py": "98dbecd47bab",
   "loi/web/js/huong-dan.js": "a251ddbe6fee",
@@ -565,7 +565,7 @@
   "loi/web/js/loc-hinh.js": "366832b19dab",
   "loi/web/js/sau-mua.js": "536ea998d89d",
   "loi/web/js/ghim.js": "9e765d21dc28",
-  "loi/web/js/core.js": "588e0a10e411"
+  "loi/web/js/core.js": "3711b5d94ff0"
  },
  "nap-du-lieu-cu": {
   "du_an/msmile/web/js/nap-so-lieu.js": "580c9fb620a3",
@@ -578,7 +578,7 @@
  },
  "ngay-dau-tuan-dau": {
   "loi/web/js/ngay-dau.js": "d98b239e807e",
-  "loi/web/js/dashboard.js": "01e828cf7a06",
+  "loi/web/js/dashboard.js": "8cf590de3035",
   "loi/crm/ngay_dau.py": "e9b60f463d02",
   "loi/crm/tuan_dau.py": "f15ecc44df63",
   "loi/crm/api_ngay_dau.py": "5a862bb36d8a"
@@ -819,7 +819,7 @@
   "trung_tam/web/js/phong-claude-canh.js": "56ea8e524beb",
   "trung_tam/web/js/phong-claude-bang.js": "9fe81a90135c",
   "trung_tam/so_yeu_cau.py": "e3f16eed3cee",
-  "trung_tam/lo_trinh.py": "12097d101fb3",
+  "trung_tam/lo_trinh.py": "4b9c2d062ffd",
   "trung_tam/web/js/lo-trinh.js": "6ee2b72ef40f",
   "trung_tam/web/js/so-yeu-cau.js": "896da512d482",
   "trung_tam/yc_duyet.py": "b89d2474c33a",

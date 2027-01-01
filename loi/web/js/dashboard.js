@@ -1,4 +1,6 @@
 'use strict';
+/* Đơn không gắn với tài khoản nào (id 0), cùng số với dòng này ở báo cáo Nhân sự. pos: phần đã xếp hạng theo tên ghi ở nơi bán */
+const ghiChuaRo = (ds, pos = []) => { const x = ds.find(i => !i.id), co = pos.reduce((t, i) => t + i.doanh_thu, 0); return x?.doanh_thu ? html`<p class="mo nho-chu ghi-ql">Chưa rõ người bán: ${fmt.tien(x.doanh_thu)}, ${fmt.so(x.so_don)} đơn. Có trong tổng, ${co > 0 ? `đã xếp hạng ${fmt.tien(co)} theo tên ghi ở nơi bán` : 'không xếp hạng'}.</p>` : ''; };
 /* Hình dùng chung cho Dashboard và các báo cáo (kiểu: css/dashboard.css, tiền tố hi-). Mọi hàm trả html, tên khối do màn tự đặt.
    Hinh.pheu([{ten, so}], {cau})   phễu, bước đầu là 100%; cau = kèm dòng nói rơi nhiều nhất ở đâu
    Hinh.buc([{ten, dd, so, chu, phu?, href?}])   bục ba người đầu, cao theo số; ds đã xếp giảm dần, dưới 2 người có số thì trả ''

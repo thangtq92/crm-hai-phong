@@ -96,9 +96,10 @@ NHAN_DAU = re.compile(r'^(?:phiếu \w+ giao \w+|thêm tính năng|sửa lỗi) 
 
 
 def _cau(chu):
-    """Câu để so trùng: bỏ hoa thường, ký hiệu và nhãn đầu câu, giữ dấu tiếng Việt (giá bán khác giá bàn). Câu quá ngắn thì '' (không so).
+    """Câu để so trùng: bỏ hoa thường, dấu câu, gạch đầu dòng và nhãn đầu câu. Giữ dấu tiếng Việt và ký hiệu có nghĩa (giá bán khác giá bàn, > khác <, 10% khác 10). Câu quá ngắn thì '' (không so).
     Chỉ câu giống hệt mới là một việc: gộp nhầm là mất việc, sót một dòng trùng thì không."""
-    c = NHAN_DAU.sub('', ' '.join(re.findall(r'\w+', unicodedata.normalize('NFC', chu).casefold())))
+    chu = re.sub(r'(?m)^\s*[-*•]\s+|[.,;:!?…"“”]+(?=\s|$)|(?<!\S)["“”]+', ' ', unicodedata.normalize('NFC', chu).casefold())
+    c = NHAN_DAU.sub('', ' '.join(chu.split()))
     return c if len(c) >= GOP_TU else ''
 
 

@@ -71,7 +71,7 @@ def kiem(t):
     ok('hai màn đều ghi dòng này dưới xếp hạng', 'ghiChuaRo(ds, pos)' in _js('dashboard.js') and 'ghiChuaRo(d.theo_sale)' in _js('bc-tong-quan.js'))
     if not shutil.which('node'):
         return print('  câu ghi chú: CHƯA thử, máy này không có Node')
-    ma = re.search(r'^const ghiChuaRo = .*$', _js('core.js'), re.M)[0]
+    ma = re.search(r'^const ghiChuaRo = .*$', _js('dashboard.js'), re.M)[0]
     ca = [[b['theo_sale']], [b['theo_sale'], [{'ten': 'A', 'so_don': 1, 'doanh_thu': 2000000}]], [[x for x in b['theo_sale'] if x['id']]], [[]]]
     r = subprocess.run(['node', '-e', JS, json.dumps([ma, ca])], capture_output=True, text=True, encoding='utf-8', timeout=60)
     kq = json.loads(r.stdout) if r.returncode == 0 else r.stderr[-400:]
