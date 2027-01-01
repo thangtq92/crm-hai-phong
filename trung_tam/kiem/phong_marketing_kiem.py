@@ -90,6 +90,10 @@ with May(8761) as m:
     kt('gộp nhiều dự án: chỗ kẹt ghi tên dự án, cổng không mở nhầm một nơi, biết vai nạp ở đâu', all(n['chu'].startswith(('Tiếp thị: ', 'Tiếp Hai: ')) for n in r['nghen']) and not any(c['dich'] for c in r['cong'])
        and next(v['o'] for v in r['vai'] if v['ma'] == 'media-bien-kich') == ca and len(r['nghen']) <= 10, r['nghen'])
     kt('dự án nào cũng có tên, loại, chỗ cho logo', all(set(x) == {'ma', 'ten', 'loai', 'logo'} for x in r['du_an']), r['du_an'])
+    from trung_tam import phong_marketing as PM
+    rong = {'vai': {}, 'video': {'buoc': [0] * 6, 'tre': 0, 'cho_chi': 0}, 'cong': '', 'tre': 0, 'cho_lau': 0, 'cd': [0, 0]}
+    kt('gộp nhiều dự án đều chưa nạp đội thì vẫn nhắc nạp, có dự án đã nạp thì mới bỏ bớt câu nhắc', any('thiếu 12 vai' in k['chu'] for k in PM.nghen_da('a', 'mkt', rong, 12, 'A', False)) and not PM.nghen_da('a', 'mkt', rong, 12, 'A'))
+    kt('bảng chọn dự án chuyển trang qua App.roi, App.diToi: gán location.href thì điện thoại bấm không đi đâu', 'pmkMo(b.dataset.pmkDen' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'phong-marketing.js'), encoding='utf-8').read() and not any('location.href =' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', t), encoding='utf-8').read() for t in ('phong-marketing.js', 'loc-da.js')))
     kt('một mã lạ trong nhiều mã thì báo, không lặng lẽ bỏ qua; quá nhiều mã thì từ chối', chu.get(D + '?da=tiep-thi,khong-co')[0] == 404 and chu.get(D + '?da=' + ','.join(f'x{i}' for i in range(41)))[0] == 400)
     chu.post('/tt/api/du-an/bat', {'ma': 'tiep-hai', 'bat': False})
     r = chu.get(f'{D}?doi=media')[1]

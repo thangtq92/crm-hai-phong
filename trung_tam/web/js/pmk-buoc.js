@@ -14,6 +14,8 @@ const pmkNav = (doi, d, { n, the }, da) => { const con = pmkThe(doi, n, d.vai.le
     ${con.length ? html`<nav class="tab pl-the-day" aria-label="${n ? d.buoc[n - 1].ten : 'Toàn cảnh'}">${[['', n ? 'Việc của bước' : 'Luồng việc'], ...con].map(([k, t]) => html`<a href="${pmkDuong(doi, { da, buoc: n || '', the: k })}" ${k === the ? html`aria-current="page"` : ''}>${t}</a>`)}</nav>` : ''}`; };
 /* Nút mở một nơi trong dự án. Đang xem một dự án thì là link; nhiều dự án thì bấm ra bảng chọn dự án, không tự đoán. duong: có chỗ {ma} để điền mã dự án */
 const pmkDen = (o, duong, than, lop = 'nut') => o.length === 1 ? html`<a class="${lop}" href="${duong.replace('{ma}', o[0])}">${than}</a>` : o.length ? html`<button type="button" class="${lop}" data-pmk-den="${duong}" data-pmk-o="${o.join()}" aria-haspopup="menu">${than}</button>` : '';
+/* Mở link đã chọn trong bảng. Không gán location.href: trên điện thoại bảng vừa đóng đang tự lùi một lớp lịch sử, gán thẳng thì bị hủy, bấm mà không đi đâu */
+const pmkMo = u => { if (u[0] !== '#') return App.roi(u); const [id, q] = u.slice(1).split('?'); App.diToi(id, Object.fromEntries(new URLSearchParams(q))); };
 const pmkTom = ds => html`<ul class="pmk-tom">${ds.map(([t, so, phu, xau]) => html`<li class="${xau && so ? 'xau' : ''}"><small>${t}</small><b class="so">${so == null ? 'Chưa có' : fmt.so(so)}</b>${phu ? html`<em>${phu}</em>` : ''}</li>`)}</ul>`;
 /* Đếm của các vai: mỗi việc chỉ tính một lần, ở bước đầu của vai, đúng cách máy chủ đếm */
 const pmkDem = (d, vai) => d.co_so ? k => vai.reduce((a, v) => a + (v.nay?.[k] || 0), 0) : () => null;

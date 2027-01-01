@@ -10,17 +10,23 @@
   "ma": "viec/lc-loc-nhieu-du-an",
   "id": "lc-0101-loc-nhieu-du-an",
   "luc": "2027-01-01T10:49",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Các tùy chọn dự án luôn để mặc định Tất cả, và có checkbox chọn nhiều dự án 1 lúc, áp dụng cho toàn bộ báo cáo các phòng liên quan có phần lọc này. Có logo mỗi dự án ở đầu tên dễ nhận biết.",
-  "ket_qua": "Đã viết và tự kiểm cho Phòng Marketing, Media, Quảng cáo. Chờ bản 11.4 lên rồi gộp.",
+  "ket_qua": "Phòng Marketing, Media, Quảng cáo mở lên là số của tất cả dự án. Ô lọc tích được nhiều dự án, có logo trước tên. Giao việc thì CRM hỏi giao vào dự án nào.",
   "loai_vd": "hieu",
   "van_de": "Ô chọn chỉ xem được một dự án, mặc định một dự án, không có logo.",
   "giai_phap": "Một ô lọc dùng chung có logo, tích nhiều dự án; máy chủ cộng số, chỗ kẹt ghi tên dự án, nút giao việc hỏi dự án khi đang xem nhiều.",
-  "phat_sinh": "",
-  "bai_hoc": "",
+  "phat_sinh": "Người kiểm tìm ra lỗi nặng trên điện thoại: chọn dự án để giao việc thì không mở trang, đã sửa và thử lại cả sáu nút. Sổ lỗi, Thông báo và vài màn khác cũng có ô lọc dự án, mặc định tất cả nhưng mới chọn được một, chưa đổi.",
+  "bai_hoc": "Bài kn-menu-dien-thoai-di-trang: thử tới lúc trang đích mở ra, không dừng ở ảnh chụp bảng chọn.",
   "duyet": [],
-  "ban": "",
-  "agent": [],
+  "ban": "11.6",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử bộ lọc trên máy tính và điện thoại, đối chiếu số gộp",
+    "ket_qua": "1 nặng, 4 nhỏ; sửa lỗi nặng và 2 lỗi nhỏ, còn hai chỗ nhỏ về lời báo mã lạ và nút Đặt ấn phẩm mở xưởng đầu tiên"
+   }
+  ],
   "tien_trinh": [
    {
     "ten": "Nhận việc, chốt cách làm",
@@ -32,7 +38,7 @@
    },
    {
     "ten": "Kiểm thử riêng",
-    "luc": ""
+    "luc": "2027-01-01T15:31"
    },
    {
     "ten": "Vào main",
@@ -42,6 +48,7 @@
     "ten": "Lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
  }
 ]

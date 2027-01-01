@@ -83,8 +83,8 @@ def nghen_chung(doi, kh, qc):
     return _gom([(doi == 'mkt' and kh['tre'], 'do', f"{kh['tre']} khách để lại tin quá một ngày chưa ai liên hệ", 'Gọi hoặc nhắn ngay, rồi đổi tình trạng', '#khach-web', 5), *phong_quang_cao.nghen(qc)])
 
 
-def nghen_da(ma, doi, so, thieu, ten=''):
-    """Chỗ kẹt của một dự án. Chỉ nói điều có số chứng minh. so None: dự án chưa trả lời, không đoán. ten: đang gộp nhiều dự án thì ghi tên ở đầu câu."""
+def nghen_da(ma, doi, so, thieu, ten='', gon=True):
+    """Chỗ kẹt của một dự án. Chỉ nói điều có số chứng minh. so None: dự án chưa trả lời, không đoán. ten: đang gộp nhiều dự án thì ghi tên ở đầu câu. gon: bỏ câu nhắc cài đặt của dự án chưa nạp vai nào."""
     if not so:
         return []
     o, cua = f'/{ma}/#', [so['vai'][v['ma']] for v in DOI[doi].VAI if v['ma'] in so['vai']]
@@ -101,8 +101,8 @@ def nghen_da(ma, doi, so, thieu, ten=''):
         ds += [(so['tre'], 'do', f"{so['tre']} bài quá ngày đăng mà chưa đăng", 'Đăng bù hoặc dời ngày', o + 'lich-noi-dung', 5),
                (so['cho_lau'], 'vang', f"{so['cho_lau']} bài chờ duyệt quá một ngày", 'Duyệt hoặc trả lại kèm góp ý', o + 'lich-noi-dung', 4),
                (not so['cd'][1], '', 'Chưa có chiến dịch nào đang chạy', 'Mở Chiến dịch, tạo hoặc bấm bắt đầu', o + 'chien-dich', 2)]
-    if ten:  # gộp nhiều dự án: dự án chưa nạp vai nào thì không nhắc chuyện cài đặt, để chỗ kẹt thật không bị đẩy xuống
-        ds = [(d[0], d[1], f'{ten}: {d[2][0].lower() + d[2][1:]}' if not d[2].startswith('Chưa có AI') else f'{ten}: chưa có AI nào tự chạy', *d[3:]) for d in ds if cua or d[2][0].isdigit()]
+    if ten:  # gộp nhiều dự án: dự án chưa nạp vai nào thì không nhắc chuyện cài đặt, để chỗ kẹt thật không bị đẩy xuống; cả nhóm chưa nạp thì vẫn nhắc
+        ds = [(d[0], d[1], f'{ten}: {d[2][0].lower() + d[2][1:]}' if not d[2].startswith('Chưa có AI') else f'{ten}: chưa có AI nào tự chạy', *d[3:]) for d in ds if cua or not gon or d[2][0].isdigit()]
     return _gom(ds)
 
 
@@ -153,7 +153,7 @@ def tong(ma='', doi='mkt'):
     cho = {n: (c, 'chiến dịch chưa bắt đầu' if doi == 'mkt' and n == 1 else 'việc chờ duyệt') for n, c in _cong(doi, so).items()} if so and doi != 'qc' else {}
     cho = {n: (*cho.get(n, (None, 'việc chờ duyệt')), o and o + noi[n - 1]) for n in (1, 2)} if doi != 'qc' else phong_quang_cao.cong(qc, so, '' if nhieu or not d else d['ma'])
     chinh = phong_quang_cao.chinh(qc) if doi == 'qc' else _chinh(doi, so) if so else {}
-    ket = nghen_chung(doi, kh, qc) + [k for x, s, _ in kq for k in nghen_da(x['ma'], doi, s, thieu_da(s), x['ten'] if nhieu else '')]
+    ket = nghen_chung(doi, kh, qc) + [k for x, s, _ in kq for k in nghen_da(x['ma'], doi, s, thieu_da(s), x['ten'] if nhieu else '', any(v['o'] for v in vai))]
     hong = [f"{x['ten']}: {loi}" if nhieu else loi for x, s, loi in kq if s is None]
     return {'luc': nen.bay_gio(), 'doi': doi, 'du_an': [{k: x[k] for k in ('ma', 'ten')} | {'loai': x['loai'], 'logo': f"/tt/logo/{x['ma']}" if du_an.logo(x['ma']) else ''} for x in het + ban],
             'chon': [x['ma'] for x in het + ban if x['ma'] in chon_] if xin else [], 'dv': [x['ma'] for x in ds], 'da': d and {k: d[k] for k in ('ma', 'ten')}, 'loi': '. '.join(hong), 'co_so': bool(so), 'vai': vai, 'thieu': thieu if so else None,
