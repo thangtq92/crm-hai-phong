@@ -3,7 +3,7 @@ import json
 import re
 import secrets
 
-from . import chan_don, nen, thong_bao, trao_doi_du_an, trao_doi_link, trao_doi_ngoai
+from . import chan_don, nen, nv_ai_nghe, thong_bao, trao_doi_du_an, trao_doi_link, trao_doi_ngoai
 from . import trao_doi as T
 from . import trao_doi_bao as B
 from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
@@ -203,7 +203,7 @@ def gui(x):
                 raise Loi('Tin khẩn trong nhóm phải nhắc tên người cần xem ngay')
         trong = T.nguoi_trong(p['id'], d)
     trao_doi_link.nhan(x, [tid])
-    B.tra_roi(x, lambda: (T.danh_thuc(trong), bao_nhac(x, p, tid, nhac, khan)))
+    B.tra_roi(x, lambda: (T.danh_thuc(trong), bao_nhac(x, p, tid, nhac, khan), nhac and nv_ai_nghe.sau(tid)))
     return {'tin': _xem(uid, tid)}
 
 
@@ -281,7 +281,7 @@ def chuyen(x):
     for r in x.db.execute(f"SELECT tin_id,ma,rong,cao FROM tc_anh WHERE tin_id IN({T.dau_hoi(ds_)}) ORDER BY tin_id,so", [t['id'] for t in ds_]):
         anh_.setdefault(r[0], []).append(tuple(r)[1:])
     for t in ds_:
-        tu = json.loads(t['chuyen']) if t['chuyen'] and t['kieu'] == 'tin' else {'ten': ten.get(t['tk_id'], 'Hệ thống') if t['tk_id'] else 'Hệ thống CRM', 'noi': p['ten'] if p['kieu'] == 'nhom' else '', 'luc': t['luc']}
+        tu = json.loads(t['chuyen']) if t['chuyen'] and t['kieu'] == 'tin' and '"duong"' not in t['chuyen'] else {'ten': ten.get(t['tk_id'], 'Hệ thống') if t['tk_id'] else 'Hệ thống CRM', 'noi': p['ten'] if p['kieu'] == 'nhom' else '', 'luc': t['luc']}
         gui_.append((T.chu_thuong(t['nd'], ten)[:T.DAI], json.dumps(tu, ensure_ascii=False), anh_.get(t['id'], [])))  # tên đã thành chữ, để không nhắc lại người trong nhóm cũ
     nhac, moi = [], []
     with ghi() as d:

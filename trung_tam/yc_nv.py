@@ -23,8 +23,11 @@ def _dang():
     return {int(m[3:]) for d in map(S.da_len, S.doc()) if d['tt'] not in ('xong', 'cho_ban') for m in d.get('duyet', [])}
 
 
+CHAT = 'nv:chat:'  # khóa của việc giao trong nhóm chat riêng: chỉ người gửi và người duyệt đọc được, đồng nghiệp ngoài nhóm thì không
+
+
 def danh_sach(uid, cua, loai, tt, trang, moi, mot=0):
-    d, dk, a = nen.db(), "m.nguon='nv' AND m.tt<>'xoa'", [json.dumps(sorted(Y._da_xong())), json.dumps(sorted(_dang()))]
+    d, dk, a = nen.db(), "m.nguon='nv' AND m.tt<>'xoa' AND (m.nguoi=? OR m.khoa NOT LIKE 'nv:chat:%')", [json.dumps(sorted(Y._da_xong())), json.dumps(sorted(_dang())), uid]
     if cua:
         dk, a = dk + ' AND m.nguoi=?', [*a, uid]
     if mot:  # một yêu cầu của chính mình
@@ -76,9 +79,9 @@ def _them_anh(d, khoa, anh):
     d.executemany("INSERT INTO yc_anh(khoa,goc,ma,rong,cao,tu,luc) VALUES(?,?,?,?,?,'tay',?) ON CONFLICT(khoa,goc) DO UPDATE SET an=0", [(khoa, a[0], *a, bay_gio()) for a in anh])
 
 
-def gui(u, o):
+def gui(u, o, dau='nv:'):
     """Luôn vào ngăn Chờ duyệt, kể cả khi người gửi là người giao việc."""
-    khoa = 'nv:' + secrets.token_hex(12)
+    khoa = dau + secrets.token_hex(12)
     with ghi() as d:
         luc = bay_gio()
         if _hom_nay(d, u['id']) >= MOI_NGAY:

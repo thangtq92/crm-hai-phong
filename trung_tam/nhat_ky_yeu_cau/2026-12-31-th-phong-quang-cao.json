@@ -9,7 +9,7 @@
   "ma": "viec/th-phong-quang-cao",
   "id": "th-3112-phong-quang-cao",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "10.2",
   "hoi": "Thêm Phòng Quảng cáo riêng với các agent chuyên sâu, học từ quảng cáo dự án Msmile. Gom menu các Phòng AI lại. Đổi tên Phòng phát triển hệ thống thành Phòng Công nghệ.",
   "ket_qua": "Có Phòng Quảng cáo 13 agent, số quảng cáo thật từng dự án, mười luật từ Msmile. Menu có nhóm Phòng AI. Phòng Công nghệ đã đổi tên. Chỉ đọc, không đổi tiền, giá, camp.",
@@ -42,12 +42,13 @@
    },
    {
     "ten": "Vào main",
-    "luc": "",
+    "luc": "2027-01-01T04:36",
     "ai": "dua-len"
    }
   ],
   "tk": "th",
-  "phat_sinh": "Nạp đội vào dự án vẫn phải làm tay một lần bằng Nhập gói. Gói nay gồm ba phòng, 37 agent và 13 tệp bối cảnh, không để trong kho vì kho công khai."
+  "phat_sinh": "Nạp đội vào dự án vẫn phải làm tay một lần bằng Nhập gói. Gói nay gồm ba phòng, 37 agent và 13 tệp bối cảnh, không để trong kho vì kho công khai.",
+  "xong_luc": "2027-01-01T04:36"
  },
  {
   "phien": "Cloud 31/12, th",
@@ -59,7 +60,7 @@
   "ma": "viec/th-phong-quang-cao",
   "id": "th-3112-nhom-chat-ai",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "10.2",
   "tk": "th",
   "hoi": "Tạo nhóm chat HPG, thêm các agent, chủ dự án và người được chỉ định, chào mừng thành viên mới, tổ chức giao việc, trao đổi như nhân viên.",
@@ -88,9 +89,10 @@
    },
    {
     "ten": "Vào main",
-    "luc": "",
+    "luc": "2027-01-01T04:36",
     "ai": "dua-len"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-01T04:36"
  }
 ]

@@ -2,7 +2,7 @@
 
 Lập nhóm chạy đúng một lần: tìm nhóm TEN chỉ do Chủ hệ thống làm trưởng và có chủ dự án ở trong, không có thì tạo. Đã tắt nhắn vào nhóm, hoặc đội đang ở nhóm khác, thì để nguyên.
 Ai đã ra khỏi nhóm thì không đưa vào lại.
-Lời nhắn chỉ dựng từ sổ việc (nv_ai.py), không gọi AI. Đội chưa đọc được tin người nhắn trong nhóm, lời chào nói rõ điều đó."""
+Lời nhắn chỉ dựng từ sổ việc (nv_ai.py), không gọi AI."""
 import hashlib
 import json
 
@@ -27,11 +27,24 @@ def moi_cung(d, tru):
     return ds[0] if len(ds) == 1 else None
 
 
-def _tim(d, chu):
+def _tim(d, chu, ten=None):
     """Các nhóm mang tên này, trưởng nhóm là Chủ hệ thống và chủ dự án đang ở trong, nhóm dùng gần đây đứng trước. Ai cũng đặt được tên nhóm và phong được trưởng nhóm, nên mọi trưởng nhóm đều phải là Chủ hệ thống."""
     return [r['id'] for r in rows(d.execute("""SELECT p.id,p.ten FROM tc_phong p JOIN tc_tv v ON v.phong_id=p.id AND v.ra='' AND v.tk_id=? WHERE p.kieu='nhom' AND p.an=0 AND p.da=''
         AND EXISTS(SELECT 1 FROM tc_tv t WHERE t.phong_id=p.id AND t.ra='' AND t.truong=1)
-        AND NOT EXISTS(SELECT 1 FROM tc_tv t JOIN tai_khoan k ON k.id=t.tk_id WHERE t.phong_id=p.id AND t.ra='' AND t.truong=1 AND NOT(k.hoat_dong=1 AND k.vai_he_thong='chu')) ORDER BY p.cuoi_id DESC,p.id""", (chu,))) if _gon(r['ten']) == _gon(TEN)]
+        AND NOT EXISTS(SELECT 1 FROM tc_tv t JOIN tai_khoan k ON k.id=t.tk_id WHERE t.phong_id=p.id AND t.ra='' AND t.truong=1 AND NOT(k.hoat_dong=1 AND k.vai_he_thong='chu')) ORDER BY p.cuoi_id DESC,p.id""", (chu,))) if _gon(r['ten']) == _gon(ten or TEN)]
+
+
+def chu_du_an(d):
+    return next((u['id'] for u in rows(d.execute("SELECT id,ten_dang_nhap,vai_he_thong FROM tai_khoan WHERE hoat_dong=1 AND vai_he_thong='chu' ORDER BY id")) if S.duoc_xem(u)), None)
+
+
+def tao(d, chu, ten, mo_ta):
+    """Nhóm mới do Chủ dự án làm trưởng. Gọi trong ghi()."""
+    from . import trao_doi as T, trao_doi_phong as TP
+    pid = chen(d, 'tc_phong', dict(kieu='nhom', ten=ten, da='', mo_ta=mo_ta, tao_boi=chu, tao=bay_gio(), stt=T.stt(d)))
+    TP._them(d, pid, [chu])
+    d.execute('UPDATE tc_tv SET truong=1 WHERE phong_id=? AND tk_id=?', (pid, chu))
+    return pid
 
 
 def lap_nhom():
@@ -39,7 +52,7 @@ def lap_nhom():
     d = nen.db()
     if d.execute('SELECT 1 FROM rieng WHERE khoa=?', (MO,)).fetchone():
         return
-    chu = next((u['id'] for u in rows(d.execute("SELECT id,ten_dang_nhap,vai_he_thong FROM tai_khoan WHERE hoat_dong=1 AND vai_he_thong='chu' ORDER BY id")) if S.duoc_xem(u)), None)
+    chu = chu_du_an(d)
     if not chu:
         return
     with ghi() as d:
@@ -53,10 +66,7 @@ def lap_nhom():
             return
         if not pid:
             ds = _tim(d, chu)
-            pid = ds[0] if ds else chen(d, 'tc_phong', dict(kieu='nhom', ten=TEN, da='', mo_ta='Giao việc, soát việc và báo cáo của Phòng Công nghệ', tao_boi=chu, tao=bay_gio(), stt=T.stt(d)))
-            if not ds:
-                TP._them(d, pid, [chu])
-                d.execute('UPDATE tc_tv SET truong=1 WHERE phong_id=? AND tk_id=?', (pid, chu))
+            pid = ds[0] if ds else tao(d, chu, TEN, 'Giao việc, soát việc và báo cáo của Phòng Công nghệ')
         kem = moi_cung(d, chu)
         if kem and not d.execute('SELECT 1 FROM tc_tv WHERE phong_id=? AND tk_id=?', (pid, kem)).fetchone():
             TP._them(d, pid, [kem])
@@ -71,12 +81,13 @@ def lap_nhom():
 
 def _chao_dau(d, pid, chu, kem):
     """Trưởng dự án AI chào cả nhóm, mỗi agent tự giới thiệu một câu trong chủ đề đó để dòng chính không bị trôi."""
-    from . import doi_lap_trinh as DOI, nv_ai, trao_doi as T
+    from . import doi_lap_trinh as DOI, nv_ai, nv_ai_phong as PH, trao_doi as T
     tk = CHAT.tai_khoan(d)
+    d.execute("INSERT OR IGNORE INTO rieng VALUES('ai_bao_nghe',?)", (bay_gio(),))  # lời chào này đã nói cách gọi
     loi = [f"Chào mừng <@{chu}>{f', <@{kem}>' if kem else ''} và {len(tk) - 1} nhân sự AI vào nhóm {TEN}.",
            'Mỗi việc một chủ đề: tôi giao, người nhận báo khi xong, người soát trả lời đạt hay chưa. Vướng thì nhắc tên nhau ngay tại đây.',
            'Sáng có danh sách việc, cuối ngày có tổng kết.',
-           f'<@{chu}> giữ hai cổng: duyệt yêu cầu và duyệt đưa lên. Chúng tôi chưa đọc được tin nhắn trong nhóm, muốn giao việc thì gửi ở Sổ yêu cầu.']
+           f'<@{chu}> giữ hai cổng: duyệt yêu cầu và duyệt đưa lên. ' + PH.CACH_GOI]
     if not kem:
         loi.append(f'<@{chu}> bấm Thêm người giúp tôi nhé, tôi chưa tìm được đúng tài khoản của người cần mời cùng.')
     goc = T.ghi_tin(d, pid, tk['truong'], '\n'.join(loi))[0]
@@ -117,7 +128,7 @@ def chao_moi():
         ghi_chao(d, pid, ds)
         if not ds:
             return
-        T.ghi_tin(d, pid, CHAT.tai_khoan(d)['truong'], 'Chào mừng ' + ', '.join(f'<@{i}>' for i in ds) + ' vào nhóm. Xem việc đang làm ở từng chủ đề; muốn giao việc cho đội thì gửi ở Sổ yêu cầu.')
+        T.ghi_tin(d, pid, CHAT.tai_khoan(d)['truong'], 'Chào mừng ' + ', '.join(f'<@{i}>' for i in ds) + ' vào nhóm. Xem việc đang làm ở từng chủ đề; muốn giao việc thì nhắc tên một nhân sự AI kèm việc cần làm.')
     T.danh_thuc(T.nguoi_trong(pid))
 
 

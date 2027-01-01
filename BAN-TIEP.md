@@ -1,27 +1,38 @@
-# 10.5: Bản đồ 5D cho thấy dữ liệu đi đâu, agent nào đang làm; kèm 10.4 Trợ lý chuyên môn tự gửi việc sang Claude, hết chép dán; kèm 10.3 Phòng Marketing, Media, Quảng cáo đi theo sáu bước như Phòng Công nghệ, có hình luồng việc theo số thật
+# 10.6: Bản đồ 5D cho thấy dữ liệu đi đâu, agent nào đang làm; kèm 10.5 Nhóm chat cho Phòng Marketing, Media, Quảng cáo; đội AI giao việc cả ngày; nhắc tên nhân sự AI để giao việc; kèm 10.4 Trợ lý chuyên môn tự gửi việc sang Claude, 10.3 ba phòng đi theo sáu bước
 
-Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu
+Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
 - Bản đồ 5D ở Phòng Công nghệ: một hình cho thấy dữ liệu từ POS Cake, Facebook, landing page đi vào dự án nào, về Trung tâm ra sao, chỗ nào đang chạy, chỗ nào hỏng. Số tự làm mới. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chạy thử sáu luồng, như một đơn hàng, một tin nhắn, để xem dữ liệu đi qua từng bước. Bước chưa nối được ghi rõ. [màn: phong-lap-trinh; dự án: trung-tam]
 - Danh sách chỗ đang vướng, chỗ còn phải bấm tay, và 50 agent của bốn phòng đang làm gì. [màn: phong-lap-trinh; dự án: trung-tam]
-- Trợ lý chuyên môn tự gửi việc sang Claude, hết chép dán: CRM mở phiên Claude khi có việc tới lượt, Claude tự lấy lệnh, làm, kiểm chéo rồi nộp về, còn chờ người duyệt. Phải nối một lần ở tab Cổng AI. Chưa nối thì vẫn chép tay như trước. [màn: tro-ly-cm; dự án: tat-ca]
-- Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
+- Ba nhóm chat mới tự lập: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo, đủ nhân sự AI của phòng. Trưởng phòng chào, từng người tự giới thiệu. [màn: phong-marketing; dự án: trung-tam]
+- Bốn nhóm giao việc cả ngày, từ 7:30 tới 21:00, cứ 10 phút xem số thật một lần. Chỗ nào mới kẹt thì Trưởng giao đúng người, kèm cách làm và nút mở. Số đổi thì báo, hết kẹt thì có người soát lại rồi mới khép. [màn: phong-marketing, phong-quang-cao, phong-lap-trinh; dự án: trung-tam]
+- Nhắc tên một nhân sự AI kèm việc cần làm là việc vào ngăn Chờ duyệt của Sổ yêu cầu, có mã trả lời ngay. Được duyệt, đội nhận, làm xong đều báo lại trong chủ đề đó. [màn: so-yeu-cau; dự án: trung-tam]
+- Hỏi nhân sự AI tới đâu rồi thì họ kể việc đang giữ. Chào cả nhóm thì Trưởng trả lời tình hình chung. Họ trả lời theo sổ việc, chưa trò chuyện tự do được.
+- Màn Nhân viên, ô Nhân sự AI có đủ bốn phòng. [màn: nhan-vien; dự án: trung-tam]
 - Phòng Marketing, Media, Quảng cáo dùng cùng cách xem với Phòng Công nghệ: dãy mũi tên sáu bước, thẻ con trong từng bước. Mỗi bước nói rõ nhận gì, ai làm, trả gì, qua cổng duyệt nào, rồi sang đâu. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
 - Toàn cảnh mỗi phòng có hình luồng việc theo số thật, tự đổi khi có việc mới. Nút Xem một việc đi qua phòng chạy bằng việc mẫu để hiểu cách đội phối hợp. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
+- Trợ lý chuyên môn tự gửi việc sang Claude, hết chép dán: CRM mở phiên Claude khi có việc tới lượt, Claude tự lấy lệnh, làm, kiểm chéo rồi nộp về, còn chờ người duyệt. Phải nối một lần ở tab Cổng AI. Chưa nối thì vẫn chép tay như trước. [màn: tro-ly-cm; dự án: tat-ca]
+- Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
 
 **Đã sửa lỗi**
+- Nhóm chat đội AI im lặng sau lời chào, và chào cả nhóm không ai trả lời. Nay có người trả lời ngay và giao việc cả ngày. [màn: phong-lap-trinh; dự án: trung-tam]
+- Chốt năm dòng Sổ yêu cầu của các bản 9.2 tới 10.2 đã lên trang.
+- Ba phòng trước đây dồn hết vào một trang dài nên khó thấy việc nào làm trước. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
 - Mở một lượt Trợ lý bằng link hoặc từ chuông không còn kẹt ở Đang tải. [màn: tro-ly-cm; dự án: tat-ca]
 - Bài kiểm của bản nháp cũ không còn dính vào bản nháp vừa làm lại.
-- Ba phòng trước đây dồn hết vào một trang dài nên khó thấy việc nào làm trước. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
 
 **Lỗi phát hiện, chưa sửa**
 - Việc đã duyệt vẫn phải bấm Giao cho đội, chưa tự giao. Bản đồ 5D ghi đúng là chờ người bấm.
+- Nhân sự AI chưa trò chuyện tự do được, chỉ trả lời theo sổ việc. Muốn có thì phải gắn khóa AI cho Trung tâm và đặt trần tiền mỗi tháng, chờ chủ dự án quyết.
+- Việc giao trong chat do đội làm phần mềm nhận sau khi duyệt. Chạy trợ lý viết bài, dựng video vẫn bấm ở dự án.
 - Agent xong một bước chưa tự chuyển kết quả sang bước sau, người vẫn phải giao tiếp.
 
 **Nguy cơ còn lại**
 - Bản đồ 5D mới thử với kết nối giả lập, chưa xem với POS Cake, Facebook thật đang chạy.
-- Tự gửi việc Trợ lý sang Claude mới thử với máy Claude giả. Lần nối thật đầu tiên cần xem một lượt chạy trọn vẹn. Môi trường Claude của Trợ lý phải để riêng, không gắn khóa khác, vì đề bài do nhân viên gõ được đưa cho Claude đọc.
+- Hôm đầu mỗi nhóm có nhiều việc mới cùng lúc nên sẽ nhiều tin. Mỗi nhóm tối đa 60 tin một ngày ở dòng chính, mỗi lượt giao tối đa hai việc. Tin của đội không rung điện thoại, trừ khi nhắc đúng tên.
+- Câu nói vòng thì máy có thể hiểu nhầm câu hỏi thành việc cần làm. Việc đó nằm ở ngăn Chờ duyệt, bỏ đi là xong.
 - Hình luồng việc mới thử trên máy giả lập, chưa mở trên iPhone thật. Máy không vẽ được ba chiều thì hiện lời báo, các phần khác vẫn dùng được.
 - Số ở ba phòng hỏi lại 45 giây một lần, nên có thể chậm hơn việc thật chừng đó.
+- Tự gửi việc Trợ lý sang Claude mới thử với máy Claude giả. Lần nối thật đầu tiên cần xem một lượt chạy trọn vẹn. Môi trường Claude của Trợ lý phải để riêng, không gắn khóa khác, vì đề bài do nhân viên gõ được đưa cho Claude đọc.

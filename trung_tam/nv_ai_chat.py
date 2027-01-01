@@ -12,7 +12,7 @@ from . import goi_thue, nen
 from .nen import Loi, bay_gio, ghi, hom_nay, one, route, rows, so_nguyen
 
 KHOA = 'ai_nhom'
-TRAN, NHIP = 60, 300
+TRAN, NHIP = 60, 120
 TONG_KET = '17:30'
 BO = {60: None, 62: None}  # dấu < >, để không thành mã nhắc tên
 _SO = re.compile(r'(?<!\d)(?:\+?84|0)(?:[ .-]?\d){8,10}(?!\d)')
@@ -24,8 +24,20 @@ def sach(s, dai):
     return s if len(s) <= dai else s[:dai - 1].rstrip() + '…'
 
 
-def tai_khoan(d=None):
-    return {r[0]: r[1] for r in (d or nen.db()).execute("SELECT ai,id FROM tai_khoan WHERE ai<>''")}
+def tai_khoan(d=None, doi='cn'):
+    """{mã agent: mã tài khoản} của đội Phòng Công nghệ. doi=None: mọi agent của bốn đội."""
+    from .nv_ai import TEN
+    return {r[0]: r[1] for r in (d or nen.db()).execute("SELECT ai,id FROM tai_khoan WHERE ai<>''") if doi is None or r[0] in TEN}
+
+
+def ten_agent(ma):
+    from .nv_ai import TEN
+    return TEN.get(ma, ma)
+
+
+def con_lai(d, pid):
+    """Hôm nay đội AI còn được nhắn mấy tin ở dòng chính của nhóm này."""
+    return TRAN - d.execute("SELECT COUNT(*) FROM tc_tin t JOIN tai_khoan k ON k.id=t.tk_id AND k.ai<>'' WHERE t.phong_id=? AND t.kieu='tin' AND t.luc>=? AND (t.goc_id IS NULL OR t.ca_nhom=1)", (pid, hom_nay())).fetchone()[0]
 
 
 def _nhom(d):
@@ -39,7 +51,7 @@ def _nhom(d):
 def goi_ten(d, pid):
     """{mã agent: mã nhắc tên}. Agent đã bị mời ra khỏi nhóm thì chỉ ghi tên."""
     from . import trao_doi as T
-    tk, trong = tai_khoan(d), set(T.nguoi_trong(pid, d))
+    tk, trong = tai_khoan(d, None), set(T.nguoi_trong(pid, d))
     ten = T.ten_nguoi(list(tk.values()))
     return {m: f'<@{i}>' if i in trong else ten[i] for m, i in tk.items()}
 
@@ -76,7 +88,7 @@ def nhan(d, su):
     if not pid:
         return []
     tk, trong, ten = tai_khoan(d), set(T.nguoi_trong(pid, d)), goi_ten(d, pid)
-    con = TRAN - d.execute("SELECT COUNT(*) FROM tc_tin t JOIN tai_khoan k ON k.id=t.tk_id AND k.ai<>'' WHERE t.phong_id=? AND t.kieu='tin' AND t.luc>=? AND (t.goc_id IS NULL OR t.ca_nhom=1)", (pid, hom_nay())).fetchone()[0]
+    con = con_lai(d, pid)
 
     def noi(ma, nd, goc=None):
         nonlocal con
@@ -156,9 +168,9 @@ def tong_ket():
 
 
 def _vong():
-    from . import nv_ai_nhom as N
+    from . import nv_ai_nghe as NG, nv_ai_nhom as N, nv_ai_phong as PH
     while True:
-        for lam in (N.lap_nhom, N.chao_moi, N.dau_ngay, tong_ket):
+        for lam in (N.lap_nhom, PH.bao_cach_goi, N.chao_moi, N.dau_ngay, tong_ket, NG.theo_doi, PH.vong):
             try:
                 lam()
             except Exception:

@@ -76,7 +76,7 @@
   const TOAN_ICON = /^(\p{Extended_Pictographic}|\uFE0F|\u200D|\s){1,12}$/u;
   const tin = (t, o = {}) => {
     if (t.kieu === 'dong') return html`<div class="cnb-dong" data-tin="${t.id}"><span><b>${t.tk_id === S.toi ? 'Bạn' : ten(t.tk_id)}</b> ${t.nd} · ${gio(t.luc)}</span></div>`;
-    const nut = t.kieu === 'ht' && t.chuyen ? JSON.parse(t.chuyen) : null, ch = t.kieu !== 'ht' && t.chuyen ? JSON.parse(t.chuyen) : null, cho = t.cho, minh = t.tk_id === S.toi && t.kieu !== 'ht', mat = t.xoa || t.an;
+    const kem = t.chuyen ? JSON.parse(t.chuyen) : null, laNut = t.kieu === 'ht' || !!kem?.duong && laAi(t.tk_id), nut = laNut ? kem : null, ch = laNut ? null : kem, cho = t.cho, minh = t.tk_id === S.toi && t.kieu !== 'ht', mat = t.xoa || t.an;
     const chon = S.chon?.noi === (o.noi || 'phong') && !cho && !t.an, da = chon && S.chon.ids.has(t.id), to = !mat && !t.khan && !t.anh && !t.trich && !ch && TOAN_ICON.test(t.nd || ''), dai_ = !!t.nd && dai(t.nd);
     const gio_ = o.het && !cho ? html`<time class="cnb-gio" title="${ngay(t.luc)}">${gio(t.luc)}</time>` : '';
     /* Chữ, ảnh, đoạn trích cùng một tin thì nằm trong một khối */
