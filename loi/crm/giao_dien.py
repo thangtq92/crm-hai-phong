@@ -30,6 +30,7 @@ SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh c�
 SAU['phong-anh'], HAM['phong-anh'] = ('phong-anh',), ('phongAnh',)  # chụm, chạm đúp trên ảnh đang mở lớn
 SAU['diem-danh'], HAM['diem-danh'] = ('diem-danh',), ('diemDanh',)  # như Trung tâm: chỉ cần khi máy chủ trả lượt điểm danh
 SAU['ghim'], HAM['ghim'] = ('ghim',), ('ghimMenu',)  # hộp chọn menu ghim, bấm mới mở
+SAU['loc-hinh'], HAM['loc-hinh'] = ('loc-hinh', 'theo-doi'), ('bietNguoi',)  # như Trung tâm: hình trong bộ lọc và phần đếm lượt dùng, tải ngay sau gói đầu (cuoi ở dưới)
 SAU['chuc-nang'], HAM['chuc-nang'] = ('chuc-nang',), ('chucNang',)  # hộp Danh mục chức năng, bấm mới mở
 SAU['thong-tin-toi'], HAM['thong-tin-toi'] = ('thong-tin-toi',), ('doiMatKhau', 'thongTinToi')  # như Trung tâm: bấm mới mở
 SAU['dia-chi'], HAM['dia-chi'] = ('dia-chi-du-lieu', 'dia-chi'), ('goiDiaChi',)  # danh mục phường, xã nặng, chạm vào ô địa chỉ giao mới tải
@@ -93,7 +94,7 @@ def _anh_ma():
 
 
 _bo = goi.BoGoi(trang=lambda: _doc('index.html'), doc=_doc, moc=lambda p: _dau(_duong(p) or p), phu=lambda: ((e.name, e.stat().st_mtime_ns) for e in os.scandir(os.path.join(WEB, 'img'))),
-                anh=_anh_ma, sau=lambda: SAU | {k: [t.rsplit('.', 1)[0] for t in v] for k, v in (du_an.D.get('js_sau') or {}).items()}, ham=HAM, goc=GOC,
+                anh=_anh_ma, sau=lambda: SAU | {k: [t.rsplit('.', 1)[0] for t in v] for k, v in (du_an.D.get('js_sau') or {}).items()}, ham=HAM, goc=GOC, cuoi='App.bietNguoi([]);\n',
                 chu_quyen=f"© {nhan.doi('Hải Phong Global')}. Mã nguồn có bản quyền. Cấm sao chép, dịch ngược, đưa vào máy AI để phân tích hay huấn luyện.")
 so_lieu, noi_goc = _bo.so_lieu, _bo.noi_goc
 

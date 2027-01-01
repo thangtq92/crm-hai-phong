@@ -8,6 +8,7 @@ _MAN = re.compile(r"App\.page\(\s*(?:'([a-z0-9-]+)'|(MAN)\b)")
 _DONG = re.compile(r"^    '([a-z0-9-]+)': \[(.*)\],$", re.M)
 _PHU = re.compile(r"\['([^']+)', '([^']+)'(?:, '([^']*)')?(?:, '([^']*)')?\]")
 _CUNG = {'phong-marketing': {'pmk'}}  # tệp khai màn: các họ tệp vẽ thẻ của màn đó
+_MAY = {'san-xuat': 'loi/crm/dv_sx.py'}  # màn lấy danh sách thẻ từ máy chủ
 _NOI = {'PHU_DA': ('loi/web/js', 'du_an/*/web/js'), 'PHU_TT': ('loi/web/js', 'trung_tam/web/js')}
 
 
@@ -40,7 +41,7 @@ def sai(khu, muc):
         if m not in man:
             continue
         ho = {man[m], m, man[m].split('-')[0]} | _CUNG.get(man[m], set())
-        gan = ''.join(s for t, s in chu.items() if any(t == h or t.startswith(h + '-') for h in ho))
+        gan = ''.join(s for t, s in chu.items() if any(t == h or t.startswith(h + '-') for h in ho)) + (_doc(os.path.join(GOC, *_MAY[m].split('/'))) if m in _MAY else '')
         for ten, q, _ in ds:
             for k, v in (c.split('=', 1) for c in q.split('&')):
                 co_khoa = re.search(rf"\bq\.{k}\b|\{{[^}}]*\b{k}\b[^}}]*\}} = q\b", gan)
@@ -63,6 +64,10 @@ def kiem(t):
     ma = _doc(os.path.join(GOC, 'loi', 'crm', 'quyen.py')) + _doc(os.path.join(GOC, 'loi', 'crm', 'dv_quyen.py')) + ''.join(_doc(p) for p in glob.glob(os.path.join(GOC, 'du_an', '*', 'du_an.json')))
     la = [q for ds in muc['PHU_DA'].values() for _, _, q in ds if q and q != 'quanly' and f"'{q}'" not in ma and f'"{q}"' not in ma]
     ok('quyền khai ở lối tắt là quyền có thật', not la, la)
+
+    hay = re.findall(r"'([a-z0-9-]+)': '", js.split('const HAY_GO = {', 1)[1].split('};', 1)[0])
+    co = set(_man(_NOI['PHU_DA'])[0]) | set(_man(_NOI['PHU_TT'])[0])
+    ok('chữ hay gõ khai cho màn có thật, mỗi màn một dòng', len(hay) == len(set(hay)) and not set(hay) - co, [h for h in hay if h not in co or hay.count(h) > 1])
 
     # ---- Menu dài tự gập, vào màn nào thì nhóm đó mở ----
     loi, khung = _doc(os.path.join(GOC, 'loi', 'web', 'js', 'core.js')), _doc(os.path.join(GOC, 'loi', 'web', 'js', 'khung-app.js'))
