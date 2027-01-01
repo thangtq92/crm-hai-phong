@@ -14,6 +14,13 @@ def doc():
     return json.loads(r[0]) if r else []
 
 
+def bo_chu(ids):
+    """Gọi trong ghi(), lúc việc bị xóa: bỏ câu, chỉ giữ số việc để phiên vẫn giữ chỗ."""
+    ds = doc()
+    if any(v['id'] in ids and v['hoi'] for p in ds for v in p['viec']):
+        luu([p | {'viec': [v | {'hoi': ''} if v['id'] in ids else v for v in p['viec']]} for p in ds])
+
+
 def luu(ds):
     nen.db().execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, json.dumps(ds, ensure_ascii=False)))
 

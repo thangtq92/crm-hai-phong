@@ -25,6 +25,9 @@ const gdBaoLoi = (h, l) => {
     gdBao(h, 'vang', 'canh', link === GD_CODE ? 'Chưa rõ đội đã nhận việc chưa' : 'Đội đã nhận, CRM chưa ghi lại được', 'Đừng giao lần nữa, kẻo hai phiên làm trùng một việc. Mở Claude xem có phiên vừa tạo không. Có thì bấm Đã thấy phiên. Không có thì 5 phút nữa giao lại.',
       html`<a class="nut" href="${link}" target="_blank" rel="noopener noreferrer">${link === GD_CODE ? 'Xem các phiên' : 'Mở phiên đang làm'}</a> <button type="button" class="nut chinh" data-da-giao>Đã thấy phiên</button>`);
     $('footer .chinh', h).hidden = true; $('footer [data-dong]', h).textContent = 'Đóng';
+  } else if (l.ma === 409 && /claude\.ai\/code/.test(l.message)) {
+    gdBao(h, 'vang', 'canh', 'Phiên cũ của việc này chưa báo xong', `${l.message.split(': https')[0]}. Giao nữa thì hai phiên có thể làm trùng.`,
+      html`<a class="nut" href="${link}" target="_blank" rel="noopener noreferrer">${link === GD_CODE ? 'Xem các phiên' : 'Mở phiên cũ'}</a> <button type="button" class="nut" data-van-giao>Vẫn mở phiên mới</button>`);
   } else gdBao(h, 'do', 'canh', 'Chưa giao được', `${l.message.replace(/\.$/, '')}. Các việc vẫn ở ngăn cũ.`, /khóa|địa chỉ gọi/i.test(l.message) ? html`<a class="nut" href="${GD_KHOI}" data-toi-khoa>Mở chỗ dán khóa</a>` : '');
 };
 /* Việc sắp giao gộp với nhau thế nào, máy tính ở pl_nhom.py. Chỉ để xem trước: chưa tính xong vẫn giao được */
@@ -44,14 +47,17 @@ const gdGiao = (ids, xong, chep) => App.modal({ tieuDe: `Giao ${ids.length} vi�
   than: html`<p>CRM mở một phiên Claude trên cloud để đội làm ngay. Lượt chạy tính vào gói Claude của bạn.</p><p class="mo">Chỉ gửi mã việc. Đội tự đọc nội dung và ảnh.</p>${chep ? html`<div class="nhac vang gd-tt">${icon('canh')}<div><b>Việc này đã chép lệnh trước đó</b><p>Đã dán vào Claude rồi thì đừng giao nữa, kẻo hai phiên làm trùng.</p></div></div>` : ''}<div data-chan></div><div class="gd-nhom" data-nhom aria-live="polite"></div><div data-tt data-loi hidden></div>`,
   mo: h => {
     gdNhom(h, ids); gdTai().then(g => h.isConnected && ve($('[data-chan]', h), gdChan(g.chan))); on(h, 'click', '[data-toi-khoa]', () => h.dong());
+    on(h, 'click', '[data-van-giao]', b => App.lam(b, async () => { await gdGui(h, ids, xong, true); h.dong(); }));
     on(h, 'click', '[data-da-giao]', b => App.lam(b, async () => { const r = await api.post(GD, { viec: 'da_giao', ids }); h.dong(); xong(); App.toast(`Đã ghi ${r.so} việc là đã giao đội`); }));
   },
-  luu: async (_, h) => {
+  luu: (_, h) => gdGui(h, ids, xong) });
+/* lai: người giao đã xem phiên cũ mà vẫn muốn mở phiên mới */
+const gdGui = async (h, ids, xong, lai = false) => {
     gdBao(h, '', 'dong_ho', 'Đang mở phiên trên Claude', 'Có lúc mất gần một phút. Cứ để hộp này mở.');
-    let r; try { r = await api.post(GD, { viec: 'giao', ids }, { signal: AbortSignal.timeout(60000) }); } catch (l) { gdBaoLoi(h, l); throw l; }
+    let r; try { r = await api.post(GD, { viec: 'giao', ids, ...(lai ? { xac_nhan: true } : {}) }, { signal: AbortSignal.timeout(60000) }); } catch (l) { gdBaoLoi(h, l); throw l; }
     xong();
     setTimeout(() => App.modal({ tieuDe: `Đội đã nhận ${r.so} việc`, rong: 'nho', than: html`<p>${r.phien === GD_CODE ? 'Claude đã nhận nhưng không cho biết mã phiên. Phiên mới nhất trong danh sách là phiên của đội.' : 'Mở phiên để xem đội làm tới đâu. Link này cũng nằm ở từng việc.'}</p><p><a class="nut chinh" data-phien href="${r.phien}" target="_blank" rel="noopener noreferrer">${r.phien === GD_CODE ? 'Xem các phiên' : 'Mở phiên đang làm'}</a></p>` }));
-  } });
+};
 /* Ô tên đăng nhập ẩn đứng ngay trước ô mật khẩu: trình duyệt điền tên vào đây, không điền nhầm lên ô phía trên. Không có name nên không gửi đi */
 const gdMk = () => html`<input type="text" class="an-chu" autocomplete="username" value="${App.me?.ten_dang_nhap || ''}" readonly tabindex="-1" aria-hidden="true">${o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Nhập lại để chắc là bạn' })}`;
 const gdDan = (g, lai) => App.modal({ tieuDe: g.noi ? 'Đổi khóa giao việc' : 'Nối đội với CRM', huongDan: 'phong-lap-trinh', nut: 'Lưu',

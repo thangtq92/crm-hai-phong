@@ -10,7 +10,7 @@ import hashlib
 import os
 import re
 
-from . import cau_truc, lo_trinh as LT, nen, phong_claude as P, pl_git, phong_lap_trinh as PLT, so_loi, so_yeu_cau as S, yc_anh, yc_duyet
+from . import cau_truc, lo_trinh as LT, nen, phong_claude as P, pl_git, so_loi, so_yeu_cau as S, yc_anh, yc_duyet
 from .nen import bay_gio, hom_nay, lui_ngay, route, rows
 
 # (mã, tên, chính: nằm trên dòng chảy một chiều; phụ thì đứng riêng, nhẹ hơn). Thứ tự này là thứ tự việc đi qua
@@ -58,6 +58,7 @@ def _cua_viec(v, nhip, mot):
 
 
 def _ai(r):
+    from . import phong_lap_trinh as PLT  # tệp đó đọc lại tệp này
     ma, ten, suy = PLT.cua_ai(r)
     return {'buoc': r['buoc'], 'viec': ten} | ({} if suy else {'ai': ma})  # không có thẻ [mã agent] thì để trống, không đoán
 

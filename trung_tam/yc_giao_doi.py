@@ -196,17 +196,18 @@ def treo():
     return {r['id']: d[str(r['id'])]['luc'] for r in con if d[str(r['id'])]['doi'] == r['doi']}
 
 
-def _dat_dau(c, them, bo=()):
-    """Ghi lại dấu trong lần ghi đang mở: giữ dấu còn hiệu lực và dấu của việc đã rút về chưa quá HAN (phiên có thể đang chạy), thêm việc sắp gọi, gỡ việc đã rõ."""
-    cu, con, moc = _dau(), treo(), (dt.datetime.now() - dt.timedelta(hours=yc_phien_mo.HAN)).isoformat(timespec='seconds')
-    moi = {i: v for i, v in cu.items() if (int(i) in con or v['luc'] >= moc) and int(i) not in bo} | {str(r['id']): {'doi': r['doi'], 'luc': bay_gio()} for r in them}
+def _dat_dau(c, them, bo=(), lai=None):
+    """Ghi lại dấu trong lần ghi đang mở: giữ mọi dấu chưa rõ, kể cả của việc đã rút về, để máy không tự giao lần hai, thêm việc sắp gọi, gỡ việc đã rõ. lai: dấu cũ trả về khi lần gọi này chắc chắn chưa mở phiên."""
+    cu, moc = _dau(), (dt.datetime.now() - dt.timedelta(hours=yc_phien_mo.HAN)).isoformat(timespec='seconds')
+    con = {r['id'] for r in c.execute("SELECT id FROM yc_muc WHERE tt<>'xoa' AND id IN(SELECT value FROM json_each(?))", (json.dumps([int(i) for i in cu]),))}
+    moi = {i: v for i, v in cu.items() if (int(i) in con or v['luc'] >= moc) and int(i) not in bo} | (lai or {}) | {str(r['id']): {'doi': r['doi'], 'luc': bay_gio()} for r in them}
     c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (DAU, json.dumps(moi)))
 
 
-def _go_dau(ids):
+def _go_dau(ids, lai):
     try:
         with ghi() as c:
-            _dat_dau(c, (), ids)
+            _dat_dau(c, (), ids, lai)
     except sqlite3.Error:  # dấu còn lại thì chỉ là không tự giao, không mở thừa phiên
         logging.warning('Chưa gỡ được dấu đang giao', exc_info=True)
 
@@ -220,9 +221,17 @@ def _viec(ids):
     return ds
 
 
-def giao(uid, ids, may=False, xem_lai=None):
+def _con_chay(ids):
+    """Phiên cũ của các việc này còn đang giữ chỗ: nói rõ, kèm link, để người giao xem rồi mới quyết. Đã giao rồi rút về thì vẫn là cùng một việc."""
+    from . import yc_phien_song  # tệp đó đọc lại tệp này
+    for (phien, luc), ds in yc_phien_song.tim()[0].items():
+        if phien != 'treo' and (co := [Y.ma(r['id']) for r in ds if r['id'] in ids]):
+            raise Loi(f"{', '.join(co[:5])}: phiên giao lúc {luc[11:16]} ngày {luc[8:10]}/{luc[5:7]} chưa báo xong. Mở phiên đó xem trước: {phien}", 409)
+
+
+def giao(uid, ids, may=False, xem_lai=None, xac_nhan=False):
     """Mở một phiên cho các việc này (danh sách số, không phải mã YC). Được thì chuyển sang Đã giao đội kèm link phiên, không được thì việc ở nguyên ngăn. -> {so, phien}.
-    Loi: chưa gọi Claude, vì việc chưa giao được hoặc đang có người giao. LoiGiao: xem .loai. may: phần tự giao gọi, nhật ký ghi rõ. xem_lai: phần tự giao kiểm lại trần ngay trong lần ghi đặt dấu, không đạt thì ném Loi."""
+    Loi: chưa gọi Claude, vì việc chưa giao được hoặc đang có người giao. LoiGiao: xem .loai. may: phần tự giao gọi, nhật ký ghi rõ. xem_lai: phần tự giao kiểm lại trần ngay trong lần ghi đặt dấu, không đạt thì ném Loi. xac_nhan: người giao đã biết phiên cũ còn chạy mà vẫn muốn mở phiên mới."""
     from .kd_tu_giao import DAU as TU_TAO
     d = _doc()
     if not d:
@@ -230,7 +239,7 @@ def giao(uid, ids, may=False, xem_lai=None):
     if not doc_duoc():
         raise LoiGiao('Chưa có khóa đọc yêu cầu còn hạn nên đội không đọc được việc. Tạo khóa ở Duyệt việc trước', 'khoa_hong', 409)
     _giu_cho(ids)
-    moi = None  # các việc vừa đặt dấu ở lượt này
+    moi, truoc = None, _dau()  # moi: các việc vừa đặt dấu ở lượt này. truoc: dấu có từ trước
     try:
         moc = (dt.datetime.now() - dt.timedelta(seconds=GIU)).isoformat(timespec='seconds')
         with ghi() as c:  # xem ngăn và đặt dấu trong một lần ghi: lúc đổi bản có hai tiến trình cùng chạy
@@ -240,6 +249,8 @@ def giao(uid, ids, may=False, xem_lai=None):
             tu = [Y.ma(r['id']) for r in ds if r.get('khoa', '').startswith(TU_TAO + '#')]
             if tu and len(tu) < len(ds):  # chung phiên là chung nhánh: việc đã duyệt bị giữ theo, hoặc việc chưa ai đọc lọt lên bản
                 raise Loi(f"{', '.join(tu[:5])} do CRM tự tạo nên phải giao riêng. Tick riêng việc đó, hoặc chỉ tick các việc còn lại")
+            if not xac_nhan:
+                _con_chay(ids)
             if xem_lai:
                 xem_lai()
             if any(cu.get(i, '') > moc for i in ids):  # CRM vừa mở lại nên bộ nhớ không còn giữ chỗ
@@ -259,7 +270,7 @@ def giao(uid, ids, may=False, xem_lai=None):
     except BaseException as e:
         _tha(ids)
         if moi and isinstance(e, Loi):  # chắc chắn chưa mở. Lỗi khác, hay việc treo từ trước, thì để dấu lại
-            _go_dau(moi)
+            _go_dau(moi, {i: v for i, v in truoc.items() if int(i) in moi})
         raise
     # Từ đây phiên đã mở. Ghi hỏng thì vẫn còn giữ chỗ nên không gọi thêm phiên nữa
     try:
@@ -313,11 +324,12 @@ def xem(x):
 
 @route('POST', '/tt/api/so-yeu-cau/giao-doi', vai=('chu',))
 def lam(x):
-    """{viec:'giao', ids} hoặc {viec:'da_giao', ids} -> {so, phien}, chưa rõ đã giao chưa thì lỗi 424; {viec:'luu', dia_chi, khoa, mat_khau}, {viec:'bo', mat_khau} -> như GET."""
+    """{viec:'giao', ids, xac_nhan?: true khi vẫn giao dù phiên cũ còn chạy, không có thì 409 kèm link phiên cũ} hoặc {viec:'da_giao', ids} -> {so, phien}, chưa rõ đã giao chưa thì lỗi 424; {viec:'luu', dia_chi, khoa, mat_khau}, {viec:'bo', mat_khau} -> như GET."""
     _quyen(x)
     b, viec = x.body, x.body.get('viec')
     if viec in ('giao', 'da_giao'):
-        return (giao if viec == 'giao' else da_giao)(x.user['id'], Y.cac_ma(b.get('ids'), Y.MOI_LAN))
+        ids = Y.cac_ma(b.get('ids'), Y.MOI_LAN)
+        return giao(x.user['id'], ids, xac_nhan=b.get('xac_nhan') is True) if viec == 'giao' else da_giao(x.user['id'], ids)
     if viec not in ('luu', 'bo'):
         raise Loi('Việc cần làm chưa đúng')
     dia_chi, khoa = (v.strip() if isinstance(v, str) else '' for v in (b.get('dia_chi'), b.get('khoa')))

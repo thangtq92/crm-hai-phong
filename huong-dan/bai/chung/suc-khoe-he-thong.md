@@ -59,7 +59,7 @@ Trạm gần bạn nhất là **Phòng AI**, chỉ sáng với người giao vi�
 
 - Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính.
 - Hai cột đèn hai bên: mỗi hàng là một luồng Claude. Đang chạy thì nháy, hỏng thì đỏ, xong thì xanh lá. Claude chưa báo gì về thì đèn tắt.
-- Bấm vào trạm để đọc từng việc. Việc chờ duyệt có nút [[Duyệt]], bấm là vào hàng chờ Claude ngay. Bấm một ô số để mở đúng màn của chặng đó.
+- Bấm vào trạm để đọc từng việc. Việc chờ duyệt có nút [[Duyệt]], bấm là vào hàng chờ Claude ngay. Câu đội đang hỏi thì có nút [[Mở để trả lời]]. Bấm một ô số để mở đúng màn của chặng đó.
 
 Muốn biết RAM hay ổ đĩa đang bị gì chiếm thì bấm thẳng vào đồng hồ đó. Khung hiện ra ghi đang dùng bao nhiêu MB, còn bao nhiêu, phần nào nặng nhất.
 
@@ -352,7 +352,7 @@ Bật một lần thì duyệt xong là đội tự nhận, không phải bấm 
 
 Duyệt xong khoảng ba phút thì CRM mở phiên, kịp để bạn đổi ý. Việc gấp đi trước, việc cùng chỗ sửa đi chung một phiên. Việc chưa rõ chỗ sửa đi riêng, khi không có phiên nào chạy. Việc CRM tự tạo sau đêm soi lỗi cũng đi riêng, sửa xong vẫn dừng lại chờ bạn cho lên bản.
 
-CRM không tự giao việc đã chép lệnh, việc đã có người hoặc có nhánh đang làm, việc đội đang chờ bạn trả lời, và việc từng giao rồi, kể cả khi bạn sửa chữ hay đưa lại vào hàng. Câu bạn trả lời cho một việc đã có nhánh hoặc đã có người nhận cũng chờ bạn bấm. Khối này kể tên các việc đó. Muốn làm lại thì tự bấm Giao khi phiên cũ đã dừng.
+CRM không tự giao việc đã chép lệnh, việc đã có người hoặc có nhánh đang làm, việc đội đang chờ bạn trả lời, việc từng gọi mà chưa rõ phiên đã mở chưa, và việc từng giao rồi, kể cả khi bạn sửa chữ hay đưa lại vào hàng. Câu bạn trả lời cho một việc đã có nhánh hoặc đã có người nhận cũng chờ bạn bấm. Khối này kể tên các việc đó. Muốn làm lại thì tự bấm Giao khi phiên cũ đã dừng.
 
 Bạn rút việc về, sửa chữ hay xóa việc thì phiên đang chạy vẫn tính vào số phiên cùng lúc, tới khi phiên báo xong hoặc im quá lâu.
 
@@ -387,10 +387,11 @@ Khóa thứ hai để CRM mở được phiên cho đội:
 4. Về CRM, tại khối [[Khóa giao việc cho đội]] bấm [[Dán khóa]]. Bấm [[Chép câu]], dán câu đó vào phần Instructions của lịch rồi lưu lịch. Thiếu câu này thì đội mở phiên nhưng không biết phải làm việc nào.
 5. Dán địa chỉ, khóa, nhập mật khẩu của bạn, bấm [[Lưu]].
 
-Bấm [[Giao cho đội]] xong, hộp cho biết một trong ba điều:
+Bấm [[Giao cho đội]] xong, hộp cho biết một trong các điều sau:
 
 - Ô xanh: đang mở phiên, có lúc mất gần một phút.
 - Ô vàng [[Chưa rõ đội đã nhận việc chưa]]: đừng giao lại ngay. Bấm [[Xem các phiên]], có phiên vừa tạo thì bấm [[Đã thấy phiên]] để CRM ghi là đã giao. Không có thì 5 phút nữa giao lại.
+- Ô vàng [[Phiên cũ của việc này chưa báo xong]]: bấm [[Mở phiên cũ]] xem trước. Chắc chắn phiên cũ đã dừng thì bấm [[Vẫn mở phiên mới]].
 - Ô đỏ [[Chưa giao được]]: chưa có phiên nào mở, việc vẫn ở Chờ đội nhận. Làm theo câu trong ô rồi giao lại.
 
 Claude không có cách thử miễn phí, nên lần giao đầu tiên chính là lần thử. Hãy tick một việc nhỏ để giao trước. Nghi khóa giao việc bị lộ thì xóa khóa ở lịch chạy trên Claude, rồi bấm [[Bỏ khóa]] ở CRM.
@@ -524,7 +525,7 @@ Thẻ [[Việc chờ làm]] ở bước [[Kế hoạch]] gom việc chưa xong c
 
 Dải ở đầu màn là đường đi của việc, từ trái sang phải. Bấm chặng nào thì xem việc ở chặng đó, số trên chặng đúng bằng số dòng:
 
-1. [[Chờ bạn duyệt]]: bấm [[Duyệt]] ngay tại dòng. Muốn duyệt nhiều việc thì đánh dấu ô ở đầu dòng hoặc [[Chọn cả trang]], rồi bấm nút duyệt các việc đã chọn. Yêu cầu của nhân viên không có ô này, phải mở ra đọc.
+1. [[Chờ bạn duyệt]]: bấm [[Duyệt]] ngay tại dòng. Muốn duyệt nhiều việc thì đánh dấu ô ở đầu dòng hoặc [[Chọn cả trang]], rồi bấm nút duyệt các việc đã chọn. Câu đội đang hỏi thì bấm [[Mở để trả lời]] để đọc câu hỏi trước. Yêu cầu của nhân viên không có ô này, phải mở ra đọc.
 2. [[Sẵn sàng giao]]: việc bạn đã duyệt. Mở màn là đứng ở đây, trống thì đứng ở Chờ bạn duyệt.
 3. [[Đã chép lệnh]]: mới chép lệnh, CRM chưa biết ai nhận.
 4. [[Đội đang làm]]: hiện ai đang giữ và đang ở bước nào, theo tin đội báo về. Quá 10 phút không có tin thì ghi "Chưa có tin từ" kèm giờ.

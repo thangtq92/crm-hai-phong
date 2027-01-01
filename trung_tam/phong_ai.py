@@ -21,13 +21,13 @@ def duoc(u):
 
 
 def viec(mo, gap):
-    """Các việc chưa xong trong Sổ yêu cầu và Duyệt việc, việc gấp đứng đầu từng nhóm: [{ma, tt, ten_tt, chu, gap, id?, dau?}]. id: có khi duyệt được ngay, kèm dau là dấu câu đội đang hỏi, trống nếu không phải câu hỏi."""
+    """Các việc chưa xong trong Sổ yêu cầu và Duyệt việc, việc gấp đứng đầu từng nhóm: [{ma, tt, ten_tt, chu, gap, id?, dau?}]. id: có khi duyệt được ngay. dau: có khi là câu đội đang hỏi, phải mở ra đọc rồi trả lời."""
     ds = sorted((d for d in mo if d['tt'] in XEP), key=lambda d: (XEP.index(d['tt']), d['ma'] not in gap))
     cho = [d for d in ds if d['tt'] == 'moi'][:MOI]
     ds = cho + [d for d in ds if d['tt'] != 'moi']
     ds = ds[:SO_VIEC]
     dau = yc_quyet.dau_cua([int(d['ma'][3:]) for d in ds if d['tt'] == 'moi'])
-    return [{'ma': d['ma'], 'tt': d['tt'], 'ten_tt': d['ten_tt'], 'chu': d['chu'][:DAI], 'gap': d['ma'] in gap, **({'id': int(d['ma'][3:]), 'dau': dau.get(int(d['ma'][3:]), '')} if d['tt'] == 'moi' and not d.get('nv') else {})} for d in ds]  # yêu cầu của nhân viên phải mở Sổ yêu cầu đọc đủ mới duyệt
+    return [{'ma': d['ma'], 'tt': d['tt'], 'ten_tt': d['ten_tt'], 'chu': d['chu'][:DAI], 'gap': d['ma'] in gap, **({} if d['tt'] != 'moi' or d.get('nv') else {'dau': v} if (v := dau.get(int(d['ma'][3:]))) else {'id': int(d['ma'][3:])})} for d in ds]  # yêu cầu của nhân viên phải mở Sổ yêu cầu đọc đủ mới duyệt
 
 
 def den(d):

@@ -1,5 +1,6 @@
 """Khóa chỉ đọc cho phiên Claude trên cloud: lấy các yêu cầu người giao việc ĐÃ DUYỆT ở Sổ yêu cầu, kèm ảnh của chính các việc đó. Chủ dự án đồng ý 29/12/2026.
 Việc chờ duyệt, lưu tạm, loại trừ, đã xóa, đã xong thì không trả. Khóa không đổi được gì: đọc xong việc vẫn ở nguyên ngăn, sổ ghi là xong thì mới sang Đã xong."""
+import itertools
 import json
 import re
 import unicodedata
@@ -34,6 +35,8 @@ _MK = ((re.compile(rf'{_DAU}(?:{_NHAN}|token){_NOI}(?=[^\s"\'])'), 1),
 _MO_CAU = frozenset('phải cần nên tối ít không bắt dài gồm có được đủ quá chưa đã bị để cho khi gì một điều cái thứ như vì do của nhân người ai bao sai trong sau nếu mà thì và hoặc hay với từ tới theo chuỗi loại dạng kiểu'.split())
 _KHONG_DAU = frozenset('anh cao chia chung con ghi hai in khung may nay nhanh nhau ra sang so tay thay to tra xem xin xong'.split())
 _VIEC = re.compile(r'(?i)(?<!\w)(?:đổi|quên|sửa|đặt|đặt lại|khôi phục|lấy lại|nhập|nhập lại|hiện|ẩn|màn|ô|nút|trang|phần|mục|lỗi|chức năng|tính năng)\s{1,3}$')  # nhãn là tên chức năng: Đổi mật khẩu: nút to hơn
+_SO_DO = re.compile(r'\d{1,2}(?:-\d{1,2})?[ \t]{1,3}(?:ký|kí|chữ|số|ngày|giờ|phút|giây|lần|tháng|từ)(?!\w)', re.I)  # mật khẩu: 8 ký tự
+_LANH = re.compile(r'(?i)yc-\d+|\d{1,2}/\d{1,2}(?:/\d{2,4})?|iphone|ipad|ios|macos|javascript|facebook|tiktok|youtube')
 _TU = re.compile(r'[ \t]{1,3}(\S{1,99})')
 
 
@@ -51,6 +54,17 @@ def _cau_thuong(chu, nhan, i, t, sau):
     if g.islower() and g in _MO_CAU:
         return True
     return bool(sau and _VIEC.search(chu, max(0, nhan - 16), nhan) and not _la(sau) and (not g.isascii() or g.lower() in _KHONG_DAU) and (g.islower() or g.istitle()))
+
+
+def _manh(chu, i):
+    """Chỗ hết của mảnh mật khẩu lẫn trong năm từ đầu của câu sau nhãn (mật khẩu: cho anh 1234): từ 4 chữ số, chữ lẫn số, hoặc chữ hoa nằm giữa. Không có thì None."""
+    for m in itertools.islice(re.compile(r'[^\s,;!?]{1,99}').finditer(chu, i, re.compile(r'[^\n,;!?]{0,200}').match(chu, i).end()), 5):
+        g = m[0].strip('.:()"\'')
+        if not _LANH.fullmatch(g) and (re.search(r'\d{4}', g) or re.search(r'\d', g) and re.search(r'[^\W\d_]', g) or re.search(r'[a-zà-ỹ][A-Z]', g)):
+            return m.end()
+        if m[0][-1] == '.':
+            break
+    return None
 
 
 def _het(chu, i, t):
@@ -74,7 +88,11 @@ def _cho(chu):
             i = m.end()
             t = re.compile(r'\S*').match(chu, i)[0]
             sau = _TU.match(chu, i + len(t)) if t[-1:] not in '.,;:!?' else None
-            if t.startswith(CHE_MK[:3]) or kieu == 1 and _cau_thuong(chu, m.start(), i, t, sau and sau[1]):
+            if t.startswith(CHE_MK[:3]):
+                continue
+            if (chu[i - 1] not in '"\'' and _SO_DO.match(chu, i)) or kieu == 1 and _cau_thuong(chu, m.start(), i, t, sau and sau[1]):
+                if k := _manh(chu, i):
+                    ds.add((i, k))
                 continue
             if kieu == 2 and not (t[0].isupper() and t.rstrip('.,;:!?)').lower() not in _MO_CAU and (re.search(r'(?i)là\s{0,9}$', chu[i - 12:i]) or not sau or _la(sau[1]))):
                 continue

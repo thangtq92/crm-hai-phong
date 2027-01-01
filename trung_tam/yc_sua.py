@@ -3,7 +3,7 @@
 Xóa mục tự thêm là xóa hẳn. Mục lấy từ tài liệu, sổ, đề xuất, và việc CRM tự giao, thì giữ lại dấu (ngăn 'xoa', không hiện ở đâu, câu chữ đã bỏ) để lần tổng hợp sau không lấy về lại, và nhánh làm việc tự giao đó vẫn bị chặn gộp (kd_tu_giao.chua_cho_len)."""
 import secrets
 
-from . import so_yeu_cau as S, yc_anh as A, yc_bao, yc_duyet as Y, yc_ls_ghi as G
+from . import so_yeu_cau as S, yc_anh as A, yc_bao, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo
 from .nen import Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, so_nguyen
 
 
@@ -89,6 +89,7 @@ def xoa(uid, ids):
                 d.execute("UPDATE yc_muc SET tt='xoa',hoi='',tieu='',ly='',gui='',phien='',doi=?,doi_boi=? WHERE id=?", (luc, uid, r['id']))
         G.ghi_doi(d, ds, 'xoa', uid, luc)
         A.bo_theo_muc(d, [r['khoa'] for r in ds])
+        yc_phien_mo.bo_chu(ids)
         d.executemany('DELETE FROM yc_phieu WHERE id=?', [(r['id'],) for r in ds])
         nhat_ky(uid, 'Sổ yêu cầu', 'Xóa ' + ', '.join(Y.ma(r['id']) for r in ds))
     yc_bao.het_cho()

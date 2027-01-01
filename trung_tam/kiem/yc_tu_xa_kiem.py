@@ -91,6 +91,9 @@ with May(8747) as m:
     # ---------- Che mật khẩu, không che lời yêu cầu ----------
     from trung_tam import yc_tu_xa
     thuong = ['Đổi mật khẩu: nút to hơn', 'Đổi mật khẩu: Nút to hơn', 'Quên mật khẩu: gửi mã qua email', 'Mật khẩu: tối thiểu 8 ký tự', 'Mật khẩu là bắt buộc', 'Mật khẩu phải có ít nhất 8 ký tự là đủ', 'Màn đổi mật khẩu cho nhân viên: Admin bấm', 'đổi mật khẩu: nhân viên phải đổi, nhân sự xem']
+    thuong += ['mật khẩu: 8 ký tự', 'Mật khẩu: 8-20 ký tự', 'Đổi mật khẩu: nút to hơn ở iPhone', 'Đổi mật khẩu: cho người dùng xem 30 ngày']
+    lo = [x for t in ('mật khẩu: tối 1234', 'mật khẩu: cho anh 1234', 'mật khẩu là cho anh 1234', 'Đổi mật khẩu: nút to1234 hơn', 'mật khẩu: của admin HoaSen', 'mật khẩu: 8 ký tự 4321') if any(w in (x := yc_tu_xa.che(t)) for w in ('1234', 'HoaSen', '4321', 'tối'))]
+    kt('mật khẩu lẫn sau vài chữ thường cũng bị che', not lo, lo)
     kt('lời yêu cầu đứng sau nhãn thì giữ nguyên', [yc_tu_xa.che(t) for t in thuong] == thuong, [t for t in thuong if yc_tu_xa.che(t) != t])
     lo = [x for t in ('mật khẩu quản trị là Hoa Sen', 'mật khẩu quản trị là hoa sen trắng', 'mật khẩu máy chủ là Hoa Sen Trắng nhé', 'mật khẩu máy chủ là HoaSenTrắng', 'mật khẩu: Hoa Sen 2027', 'Đổi mật khẩu: HoaSen Trắng', 'mk là HoaSen', 'mật khẩu là "hoa sen trắng"', 'mật khẩu HoaSenTrắng') if any(w in (x := yc_tu_xa.che(t)).lower() for w in ('hoa', 'sen', 'trắng', '2027'))]
     kt('mật khẩu nhiều từ, không dấu hai chấm cũng bị che hết', not lo, lo)

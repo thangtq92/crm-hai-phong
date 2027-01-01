@@ -108,12 +108,15 @@ def gom():
         ds.append({'nguon': 'ma' if so in tu_ct else 'so', **{k: v[k] for k in ('tt', 'ten_tt', 'chu', 'luc', 'ma', 'mang', 'ngan', 'tu', 'song', 'tin', 'lam', 'ghi')}, 'cac_ma': v.get('cac_ma') or [],
                    'id': so, 'nv': bool(v.get('nv')), 'phien': v.get('phien', ''), 'dich': f"#so-yeu-cau?{'tab=duyet&' if so else ''}ma={v['ma']}"})
     ds += [v | {'ngan': 'ma', 'tu': '', 'song': False, 'tin': '', 'lam': None, 'ghi': '', 'cac_ma': [], 'phien': ''} for v in _tu_ma(_doc_ma())]
+    dau = Q.dau_cua([v['id'] for v in ds if v['ngan'] == 'duyet' and v.get('id')])
+    for v in ds:
+        v['dau_hoi'] = dau.get(v.get('id'), '')
     return sorted(ds, key=lambda v: (NGAN.index(v['ngan']), not v['song'], not v['phien']))  # việc đang có tin đứng đầu ngăn để mở xem ngay
 
 
 def _duyet_duoc(v):
-    """Duyệt được ngay ở màn này. Yêu cầu của nhân viên phải mở ra đọc nên không duyệt hàng loạt."""
-    return bool(v['ngan'] == 'duyet' and v['tt'] == 'moi' and v['id'] and not v['nv'])
+    """Duyệt được ngay ở màn này. Yêu cầu của nhân viên, câu đội đang hỏi phải mở ra đọc nên không duyệt ở đây."""
+    return bool(v['ngan'] == 'duyet' and v['tt'] == 'moi' and v['id'] and not v['nv'] and not v['dau_hoi'])
 
 
 def danh_sach(ngan, mang, trang, moi, chon=()):
@@ -132,8 +135,6 @@ def danh_sach(ngan, mang, trang, moi, chon=()):
             v['pv'] = pham_vi(d, v['chu'])
             v['doi'] = doi(v['chu'], v['mang'], v['pv'])
         ra.append(v | {'ten_mang': LT.TEN[v['mang']], 'chu': v['chu'][:400]})
-    dau_hoi = Q.dau_cua([v['id'] for v in ra if _duyet_duoc(v)])
-    ra = [v | {'dau_hoi': dau_hoi.get(v.get('id'), '')} for v in ra]
     lo, rieng = lo_giao([v['id'] for v in ds if v['ngan'] == 'san' and v['id']])
     return {'lo': lo, 'rieng': [Y.ma(i) for i in rieng], 'ds': ra, 'tong': len(loc), 'trang': trang, 'moi': moi, 'dang_xem': ngan, 'ngan': [{'k': k, 'ten': t, 'so': dem[k], 'chinh': c, 'lau': L.LAU.get(k, 0)} for k, t, c in L.NGAN],
             'song': sum(v['song'] for v in ds if v['ngan'] == 'dang'), 'xong': {'so': L.da_xong(), 'ngay': L.XONG_NGAY}, 'mang': cac, 'doc_ma': bool(d), 'dau': dau, 'luc': bay_gio(),

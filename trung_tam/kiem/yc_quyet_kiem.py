@@ -109,6 +109,11 @@ with May(0) as m:
     kt('dấu sai kiểu thì báo lỗi', duyet([90193], [1])[0] == 400)
     v = {r['id']: r.get('dau_hoi') for r in pl_dau_vao.danh_sach('duyet', '', 1, 50)['ds'] if r['id'] in (90191, 90192, 90193)}
     kt('màn Đầu vào nhận đúng dấu từng câu', v == {90191: Q.dau(so['lc-d']), 90192: Q.dau(so['lc-e']), 90193: ''}, v)
+    d_ = pl_dau_vao.danh_sach('duyet', '', 1, 50, {90191, 90193})
+    kt('màn Đầu vào: câu đội hỏi không duyệt được tại chỗ, không vào duyệt loạt', d_['chon_duyet'] == [90193], d_['chon_duyet'])
+    from trung_tam import lo_trinh, phong_ai
+    a_ = [r for r in phong_ai.viec(lo_trinh._mo(), {'YC-90191', 'YC-90193'}) if r['ma'] in ('YC-90191', 'YC-90193')]
+    kt('sa bàn: câu đội hỏi không có nút Duyệt, việc thường thì có', {r['ma']: ('id' in r, bool(r.get('dau'))) for r in a_} == {'YC-90191': (False, True), 'YC-90193': (True, False)}, a_)
     kt('đúng dấu thì duyệt được cả loạt', duyet([90191, 90192, 90193], {str(k): x for k, x in v.items()})[0] == 200 and ngan() == ['hang'] * 3, ngan())
     nen.nha()
     c.close()

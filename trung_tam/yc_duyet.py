@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from . import cau_hinh, nen, phieu_lenh, so_yeu_cau as S, yc_anh as A, yc_bao, yc_ls_ghi as G, yc_phieu, yc_quyet as Q
+from . import cau_hinh, nen, phieu_lenh, so_yeu_cau as S, yc_anh as A, yc_bao, yc_ls_ghi as G, yc_phien_mo, yc_phieu, yc_quyet as Q
 from .nen import VAI, Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 NOI_THU = None  # bài kiểm thay bằng hàm trả chữ, không gọi mạng
@@ -154,6 +154,7 @@ def gom(uid, tu_dong=False):
             bo = [k for k, tt in co.items() if tt == 'moi' and k not in nguon and k not in giu]
             luc = bay_gio()
             d.executemany('INSERT INTO yc_muc(khoa,nguon,hoi,luc) VALUES(?,?,?,?)', [(k, *nguon[k], luc) for k in moi])
+            yc_phien_mo.bo_chu({r['id'] for r in d.execute('SELECT id FROM yc_muc WHERE khoa IN(SELECT value FROM json_each(?))', (json.dumps(bo),))})
             d.executemany('DELETE FROM yc_muc WHERE khoa=?', [(k,) for k in bo])
             A.bo_theo_muc(d, bo)
             d.execute("INSERT OR REPLACE INTO rieng VALUES('yc_gom',?)", (luc,))

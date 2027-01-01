@@ -93,9 +93,9 @@ def _san():
 
 
 def _co_nguoi():
-    """Số các việc đã có nhánh, có phiếu ghi tên tài khoản, hoặc đã gọi mà chưa rõ kết quả: máy không giao nữa."""
+    """Số các việc đã có nhánh, có phiếu ghi tên tài khoản, hoặc từng gọi mà chưa rõ kết quả, kể cả đã đưa lại vào hàng: máy không giao nữa."""
     from . import pl_dieu_phoi  # tệp đó đọc lại yc_giao_doi
-    return {i for t in pl_git.da_biet()['nhanh'] for i in PS.cac_yc(t)} | set(G.treo()) | set(pl_dieu_phoi.cho_coder()['yc'])
+    return {i for t in pl_git.da_biet()['nhanh'] for i in PS.cac_yc(t)} | {int(i) for i in G._dau()} | set(pl_dieu_phoi.cho_coder()['yc'])
 
 
 def cho_giao(hoan=0):
@@ -108,7 +108,7 @@ def cho_giao(hoan=0):
         ORDER BY uu,doi,id LIMIT ?""", (moc, json.dumps([i for i in _san() if i not in bo]), XET)))
     # yêu cầu mà đội đang hỏi chủ dự án: đi cùng câu trả lời (_kem). Phiên đang cầm việc đó còn chạy thì nó tự đọc câu trả lời; việc đó đã có nhánh, có phiếu thì người quyết giao ai
     ban = {r['id'] for v in phien_mo().values() for r in v} if cung else set()
-    return [r for r in ds if (Q.khop(r, hoi) and not cung[r['khoa']] - {r['id']} & (ban | bo) if r['khoa'].startswith('so:') else not any(r['id'] in v for v in cung.values()))]
+    return [r for r in ds if (Q.khop(r, hoi) and r['id'] not in ban and not cung[r['khoa']] - {r['id']} & (ban | bo) if r['khoa'].startswith('so:') else not any(r['id'] in v for v in cung.values()))]
 
 
 def _kem(viec, ids):
@@ -123,15 +123,17 @@ def _xep(cm, viec):
 
 
 def chia(cm, viec, dang=()):
-    """(các việc nên giao trước: [số việc], các việc chưa rõ chỗ sửa: [số]). viec đã xếp việc gấp trước. dang: việc ở phiên đang chạy, trùng chỗ sửa hoặc không biết có trùng không thì để sau."""
+    """(các việc nên giao trước: [số việc], các việc chưa rõ chỗ sửa: [số]). viec đã xếp việc gấp trước. dang: việc ở phiên đang chạy, trùng chỗ sửa hoặc không biết có trùng không thì để sau. Việc đã xóa không còn câu nên không biết phiên đó sửa chỗ nào."""
+    dang = list(dang)
     dau = repr([(v['id'], v['hoi'], v['uu']) for v in (*viec, *dang)] + [len(viec)])
     if _nho.get('cm') is not cm or len(_nho) > 8:
         _nho.clear()
         _nho['cm'] = cm
     if dau not in _nho:
         r = _xep(cm, viec)
-        ban = {t for lo in _xep(cm, dang)['luot'] for g in lo for t in g['chinh']} if dang else set()
-        nhom = {i: cac for lo in r['luot'] for g in lo if not ban & set(g['chinh']) for cac in [[i for ds in g['viec'] for i in ds]] for i in cac}
+        mu = any(not v['hoi'] for v in dang)
+        ban = {t for lo in _xep(cm, dang)['luot'] for g in lo for t in g['chinh']} if dang and not mu else set()
+        nhom = {i: cac for lo in r['luot'] for g in lo if not mu and not ban & set(g['chinh']) for cac in [[i for ds in g['viec'] for i in ds]] for i in cac}
         if not dang:
             nhom |= {i: [i] for i in r['chua_ro']}
         _nho[dau] = (next((nhom[v['id']] for v in viec if v['id'] in nhom), [])[:Y.MOI_LAN], sorted(r['chua_ro']))
@@ -150,8 +152,11 @@ def mot_lan():
 
 
 def _mot_lan():
+    if not KD.duoc_chay():
+        return ''
+    PS.don()  # cả khi công tắc tắt: phiên bấm tay cũng phải được dọn
     d = doc()
-    if not d['bat'] or not KD.duoc_chay() or d['cho'] > bay_gio() or time.monotonic() < _nghi[0]:
+    if not d['bat'] or d['cho'] > bay_gio() or time.monotonic() < _nghi[0]:
         return ''
     if d['boi'] not in yc_bao.nguoi_giao():
         return dung('Người bật tự giao không còn quyền giao việc') or ''
@@ -159,7 +164,6 @@ def _mot_lan():
         return dung(ly) or ''
     mo, im = PS.tim()
     PS.bao_im(im, d['luc'])
-    PS.don()
     if _da_mo(d) >= d['ngay'] or L._phan_ma() is None:  # chưa biết nhánh nào đang làm việc gì thì chờ
         return ''
     if len(mo) >= d['cung'] or not (viec := cho_giao(HOAN)) or not (cm := N.san_sang()):
