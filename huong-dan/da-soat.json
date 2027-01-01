@@ -269,13 +269,13 @@
   "loi/web/js/dv-web-do.js": "00260ee66ed2",
   "loi/web/js/dv-web-kh.js": "c1ce81d4bddd",
   "loi/web/js/dv-bai.js": "b30189f359b6",
-  "loi/crm/dv_web.py": "001235eb3cb6",
-  "loi/crm/dv_web_chu.py": "f7dd16171844",
-  "loi/crm/dv_web_gui.py": "38bee065fbe2",
-  "loi/crm/dv_web_doc.py": "d760560ba726",
-  "loi/crm/dv_web_do.py": "bb9acc9109e0",
-  "loi/crm/dv_web_kh.py": "1837e59f06a0",
-  "loi/crm/api_dv_web.py": "ac2b8b21ac9b"
+  "loi/crm/dv_web.py": "012bcf093fda",
+  "loi/crm/dv_web_chu.py": "cac78a092e6d",
+  "loi/crm/dv_web_gui.py": "9550c6c1651d",
+  "loi/crm/dv_web_doc.py": "05f2bf2f7e60",
+  "loi/crm/dv_web_do.py": "0a14fa82809c",
+  "loi/crm/dv_web_kh.py": "2dfad39ae34a",
+  "loi/crm/api_dv_web.py": "098d7c05be0a"
  },
  "dung-chung-moi-du-an": {
   "trung_tam/tai_khoan.py": "d6d90f324272",

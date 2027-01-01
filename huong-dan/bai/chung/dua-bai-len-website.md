@@ -1,6 +1,6 @@
 ---
-ten: Đưa bài lên website và giữ website khỏe
-hoi: Website đang ổn không, bài nào chờ lên, việc kế tiếp là gì và ai làm?
+ten: Website: đưa bài lên và giữ web khỏe
+hoi: Website có ổn không, còn gì phải sửa và ai làm?
 tom: Nối CRM với website WordPress một lần. Từ đó bài đã duyệt lên web bằng một nút, CRM đo sức khỏe từng trang và chỉ việc nào nên sửa trước.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: website
@@ -92,6 +92,6 @@ Mở tab [[Sức khỏe web]], bấm [[Đo ngay]] hoặc [[Đo lại]]. CRM mở
 
 Chỗ ghi Chưa đo được là lượt đó CRM không mở được trang hoặc không đủ số liệu, không phải điểm 0.
 
-## Kế hoạch làm website
+## Sáu đợt việc có sẵn
 
 Tab Kế hoạch có sẵn sáu đợt việc, mỗi việc ghi ai làm và thế nào là xong. Chọn việc hợp với website của bạn, hoặc bấm [[Chọn cả đợt]], rồi bấm [[Nạp vào Kế hoạch]]. Việc vào màn Kế hoạch của dự án, ở đó bạn giao người và đặt hạn. Việc đã nạp thì không nạp lại lần hai.
