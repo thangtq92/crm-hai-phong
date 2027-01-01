@@ -70,7 +70,7 @@ Vài bước có thêm thẻ con: [[Khách để lại tin]] và [[Bán CRM theo
 Làm một lần cho mỗi dự án Dịch vụ. Chỉ Chủ hệ thống thấy màn này.
 
 1. Mở Quản trị, nhóm **Phòng AI**, chọn phòng. Màn mở ra với mọi dự án, lọc lại được ở ô [[Tất cả dự án]]. Trong dự án, nút [[Các phòng AI]] ở màn Trợ lý chuyên môn cũng dẫn tới đây.
-2. Thấy dòng [[Đội chưa được nạp vào dự án này]] thì bấm link bên cạnh để sang Kho bối cảnh.
+2. Thấy dòng [[Đội chưa được nạp vào]] dự án thì bấm link bên cạnh để sang Kho bối cảnh.
 3. Bấm [[Nhập gói]], chọn tệp gói đội, xem danh sách rồi xác nhận.
 4. Quay lại màn này, các gương mặt hết mờ là xong.
 
