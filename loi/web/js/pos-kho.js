@@ -10,6 +10,7 @@
   const GAP = App.gapHinh('kho-hinh');
   const nhan = t => html`<span class="tt ${TT[t][1]}">${t === 'sap' ? 'Có màu, size sắp hết' : TT[t][0]}</span>`; /* nhãn của cả sản phẩm */
   const ngayChu = n => n == null ? '' : n < 1 ? 'dưới 1 ngày' : n > 365 ? 'hơn 1 năm' : `${fmt.so(n)} ngày`;
+  const khoa = s => s.ma || s.sp; /* mỗi dòng một mã CRM, chưa khớp mã thì một sản phẩm ở POS Cake */
   const duong = q => Object.fromEntries(Object.entries(q).filter(([, v]) => v));
 
   App.page('pos-kho', {
@@ -57,7 +58,7 @@
     };
     const luoi = s => {
       const dong = [...new Map(s.bt.map(b => [`${b.mau}|${b.khac}`, [b.mau, b.khac].filter(Boolean).join(', ')]))], coKho = d.kho.filter(k => k.id && s.bt.some(b => b.kho[k.id]));
-      const k = S.kho || (coKho.some(x => x.id === mo.get(s.sp)) ? mo.get(s.sp) : ''), cot = s.size.some(Boolean) ? s.size : [''];
+      const k = S.kho || (coKho.some(x => x.id === mo.get(khoa(s))) ? mo.get(khoa(s)) : ''), cot = s.size.some(Boolean) ? s.size : [''];
       return html`${!S.kho && coKho.length > 1 ? html`<div class="tab" role="group" aria-label="Xem theo kho">${[{ id: '', ten: 'Tất cả kho' }, ...coKho].map(x => html`<button type="button" data-xem-kho="${x.id}" aria-pressed="${String(x.id === k)}">${x.ten}</button>`)}</div>` : ''}
         <div class="pk-cuon"><div class="pk-luoi" role="table" aria-label="Tồn theo màu và size của ${s.ten}" style="--cot:${cot.length}">
           <div role="row"><span role="columnheader">Màu</span>${cot.map(c => html`<span role="columnheader">${c || (s.size.length > 1 ? 'Khác' : 'Bán được')}</span>`)}</div>
@@ -65,14 +66,14 @@
         <small class="mo">Số trong ô là số bán được. ${[s.cho && `Khách đang chờ hàng ${fmt.so(s.cho)}`, s.dat && `đang đặt mua ${fmt.so(s.dat)}`, s.giao && `đang giao ${fmt.so(s.giao)}`, s.loi && `hàng lỗi ${fmt.so(s.loi)}`].filter(Boolean).join(', ')}</small>`;
     };
     const dong = s => {
-      const dang = mo.has(s.sp);
-      return html`<tr data-id="${s.sp}" class="${dang ? 'pk-dang' : ''}"><td class="dau-the"><button type="button" class="pk-ten" data-mo aria-expanded="${String(dang)}">${anhSP(s.ma || { anh: [] })}<span><b>${s.ten}</b><small>${s.ma || s.ma_pos}${s.ma ? '' : html` <span class="pk-chua">chưa khớp với CRM</span>`}</small></span>${icon('xuong')}</button></td>
+      const dang = mo.has(khoa(s));
+      return html`<tr data-id="${khoa(s)}" class="${dang ? 'pk-dang' : ''}"><td class="dau-the"><button type="button" class="pk-ten" data-mo aria-expanded="${String(dang)}">${anhSP(s.ma || { anh: [] })}<span><b>${s.ten}</b><small>${s.ma || s.ma_pos}${s.ma ? '' : html` <span class="pk-chua">chưa khớp với CRM</span>`}</small></span>${icon('xuong')}</button></td>
         <td class="phai-chu so" data-nhan="Bán được"><b>${s.tt === 'an' ? '?' : fmt.so(s.ban)}</b>${s.no ? html`<small>nợ khách ${fmt.so(s.no)}</small>` : ''}</td><td class="phai-chu so" data-nhan="Có thật trong kho">${s.tt === 'an' ? '?' : fmt.so(s.that)}</td><td class="phai-chu so" data-nhan="Đang hoàn về">${fmt.so(s.ve)}</td>
-        <td class="phai-chu so" data-nhan="Còn bán khoảng">${ngayChu(s.ngay) || html`<span class="mo">Chưa có số</span>`}</td><td class="goc-the">${nhan(s.tt)}</td></tr>${dang ? html`<tr class="pk-mo" data-cua="${s.sp}"><td colspan="6" class="ca-dong">${luoi(s)}</td></tr>` : ''}`;
+        <td class="phai-chu so" data-nhan="Còn bán khoảng">${ngayChu(s.ngay) || html`<span class="mo">Chưa có số</span>`}</td><td class="goc-the">${nhan(s.tt)}</td></tr>${dang ? html`<tr class="pk-mo" data-cua="${khoa(s)}"><td colspan="6" class="ca-dong">${luoi(s)}</td></tr>` : ''}`;
     };
     const veBang = () => {
       const loc = S.q || S.tt || S.kho || S.con;
-      ve(bang, d.ds.length ? html`<div class="bang the">${phanTrang({ tong: d.tong, trang: d.trang, moi })}<table><thead><tr><th>Sản phẩm</th><th class="phai-chu">Bán được</th><th class="phai-chu">Có thật trong kho</th><th class="phai-chu">Đang hoàn về</th><th class="phai-chu" title="Theo số bán ra mỗi ngày trong 14 ngày gần nhất">Còn bán khoảng</th><th>Tình trạng</th></tr></thead><tbody>${d.ds.map(dong)}</tbody></table></div>`
+      ve(bang, d.ds.length ? html`<div class="bang the">${phanTrang({ tong: d.tong, trang: d.trang, moi })}<table><thead><tr><th>Sản phẩm</th><th class="phai-chu">Bán được</th><th class="phai-chu">Có thật trong kho</th><th class="phai-chu">Đang hoàn về</th><th class="phai-chu" title="Theo số bán ra mỗi ngày trong 14 ngày gần nhất, gồm cả đơn chờ xác nhận">Còn bán khoảng</th><th>Tình trạng</th></tr></thead><tbody>${d.ds.map(dong)}</tbody></table></div>`
         : html`<div class="bang">${trong(loc ? 'Không có sản phẩm nào khớp' : 'POS Cake chưa có sản phẩm nào', loc ? '' : 'Thêm sản phẩm ở POS Cake, CRM tự lấy về sau ít phút.', loc ? html`<button type="button" class="nut" data-bo-loc>Xem tất cả</button>` : '')}</div>`);
     };
     const tai = async () => {
@@ -95,9 +96,9 @@
       const hang = (ten, ic, ds, phu, chu) => ds.length ? Tam.hang({ icon: ic, ten, phu, thuoc: 'data-ma-hinh', dang: S.q, ds: ds.slice(0, 3).map(r => ({ khoa: r.ma, ten: r.ma, hinh: anhSP(r.ma), phu: chu(r), giai: `${r.ten}, còn ${fmt.so(r.ban)}. Bấm để xem màu, size` })) }) : '';
       ve($('[data-so]', el), !mo_ ? '' : Tam.luoi([
         Tam.tien({ icon: 'hop', ten: 'Bán được', so: fmt.so(so.ban), phu: 'cái, còn hứa với khách được', duoi: [[fmt.so(so.that), 'có thật trong kho'], [fmt.so(so.ve), 'đang hoàn về'], [fmt.so(so.loi), 'hàng lỗi']] }),
-        h ? Tam.cot({ icon: 'lich', ten: 'Còn bán được bao lâu', thuoc: 'data-con', dang: S.con || null, ds: CON.map(([k, t, g]) => ({ khoa: k, ten: t, so: h.dem[k], giai: `${g}. Tính theo số bán ra trong 14 ngày qua` })) }) : '',
+        h ? Tam.cot({ icon: 'lich', ten: 'Còn bán được bao lâu', phu: 'gồm cả đơn chờ xác nhận', thuoc: 'data-con', dang: S.con || null, ds: CON.map(([k, t, g]) => ({ khoa: k, ten: t, so: h.dem[k], giai: `${g}. Tính theo số bán ra trong 14 ngày qua, gồm cả đơn chờ xác nhận` })) }) : '',
         h ? hang('Hết sớm nhất', 'canh', h.gap, 'nên nhập trước', r => `còn ${ngayChu(r.ngay)}`) : '',
-        h ? hang('Nằm lâu', 'kho', h.lau, '14 ngày không bán', r => `${fmt.so(r.ban)} cái`) : '',
+        h ? hang('Nằm lâu', 'kho', h.lau, '14 ngày không bán, tính theo mã', r => `${fmt.so(r.ban)} cái`) : '',
       ]));
       veBang();
     };
@@ -111,7 +112,7 @@
     on(el, 'change', '[name=kho]', s => doi({ kho: s.value }));
     on(el, 'click', '[data-loc]', b => doi({ tt: b.dataset.loc }));
     on(el, 'click', '[data-con]', b => doi({ con: S.con === b.dataset.con ? '' : b.dataset.con }));
-    on(el, 'click', '[data-ma-hinh]', async b => { const ma = b.dataset.maHinh, bo = S.q === ma; $('[name=q]', el).value = bo ? '' : ma; await doi({ q: bo ? '' : ma, tt: '', con: '' }); if (!bo && d.ds?.length === 1) { mo.set(d.ds[0].sp, ''); veBang(); } });
+    on(el, 'click', '[data-ma-hinh]', async b => { const ma = b.dataset.maHinh, bo = S.q === ma; $('[name=q]', el).value = bo ? '' : ma; await doi({ q: bo ? '' : ma, tt: '', con: '' }); if (!bo && d.ds?.length === 1) { mo.set(khoa(d.ds[0]), ''); veBang(); } });
     on(el, 'click', '[data-gap]', () => { GAP.doi(); doi(); });
     on(el, 'click', '[data-bo-loc]', () => { $('[name=q]', el).value = ''; doi({ q: '', tt: '', kho: '', con: '' }); });
     on(el, 'click', '.phan-trang [data-trang]', b => doi({ trang: +b.dataset.trang }));
@@ -122,11 +123,11 @@
     });
     on(bang, 'click', '[data-xem-kho]', b => {
       const sp = b.closest('[data-cua]').dataset.cua, k = b.dataset.xemKho; mo.set(sp, k);
-      const td = b.closest('td'); ve(td, luoi(d.ds.find(s => s.sp === sp)));
+      const td = b.closest('td'); ve(td, luoi(d.ds.find(s => khoa(s) === sp)));
       $$('[data-xem-kho]', td).find(n => n.dataset.xemKho === k)?.focus({ preventScroll: true });
     });
     await tai();
-    if (S.q && d.ds?.length === 1) { mo.set(d.ds[0].sp, ''); veBang(); } /* mở từ màn khác theo mã: thấy ngay màu, size */
+    if (S.q && d.ds?.length === 1) { mo.set(khoa(d.ds[0]), ''); veBang(); } /* mở từ màn khác theo mã: thấy ngay màu, size */
   }
 
   /* ---------- Xuất nhập tồn: hỏi thẳng POS Cake lúc xem. Số xuất mang dấu trừ nên cộng ngang là ra cuối kỳ ---------- */
@@ -145,14 +146,14 @@
 
     const oSoDong = s => html`<td class="phai-chu so" data-nhan="Đầu kỳ">${fmt.so(s.dau)}</td>${COT.map(([c, t]) => html`<td class="phai-chu so ${s[c] ? '' : 'mo bo-dd'}" data-nhan="${t}">${dau(s[c])}</td>`)}<td class="phai-chu so" data-nhan="Cuối kỳ"><b>${fmt.so(s.cuoi)}</b></td>`;
     const dong = s => {
-      const dang = mo.has(s.sp);
-      return html`<tr data-id="${s.sp}"><td class="dau-the"><button type="button" class="pk-ten" data-mo aria-expanded="${String(dang)}">${anhSP(s.ma || { anh: [] })}<span><b>${s.ten}</b><small>${s.xoa ? 'Hoặc mẫu vừa tạo, CRM chưa kịp lấy về' : html`${s.ma || s.ma_pos}${s.ma ? '' : html` <span class="pk-chua">chưa khớp với CRM</span>`}`}</small></span>${icon('xuong')}</button></td>${oSoDong(s)}</tr>
+      const dang = mo.has(khoa(s));
+      return html`<tr data-id="${khoa(s)}"><td class="dau-the"><button type="button" class="pk-ten" data-mo aria-expanded="${String(dang)}">${anhSP(s.ma || { anh: [] })}<span><b>${s.ten}</b><small>${s.xoa ? 'Hoặc mẫu vừa tạo, CRM chưa kịp lấy về' : html`${s.ma || s.ma_pos}${s.ma ? '' : html` <span class="pk-chua">chưa khớp với CRM</span>`}`}</small></span>${icon('xuong')}</button></td>${oSoDong(s)}</tr>
         ${dang ? s.bt.map(b => html`<tr class="xnt-con"><td class="dau-the">${b.ten || b.ma || 'Mọi màu'}${b.ngung && !s.xoa ? html` <small>ngừng bán</small>` : ''}</td>${oSoDong(b)}</tr>`) : ''}`;
     };
     const veBang = () => {
       const loc = S.q || S.kho || S.xem === 'dong';
       ve(bang, d.ds.length ? html`<div class="bang the xnt-bang">${phanTrang({ tong: d.tong, trang: d.trang, moi })}<table><thead><tr><th>Sản phẩm</th><th class="phai-chu">Đầu kỳ</th>${COT.map(([, t, g]) => html`<th class="phai-chu" title="${g || ''}">${t}</th>`)}<th class="phai-chu">Cuối kỳ</th></tr></thead>
-        <tbody><tr class="xnt-tong"><td class="dau-the"><b>Tổng cộng</b> <small>${fmt.so(d.tong)} sản phẩm</small></td>${oSoDong(d.tong_cong)}</tr>${d.ds.map(dong)}</tbody></table></div>`
+        <tbody><tr class="xnt-tong"><td class="dau-the"><b>Tổng các sản phẩm đang liệt kê</b> <small>${fmt.so(d.tong)} sản phẩm</small></td>${oSoDong(d.tong_cong)}</tr>${d.ds.map(dong)}</tbody></table></div>`
         : html`<div class="bang">${trong(S.q ? 'Không có sản phẩm nào khớp' : S.xem === 'dong' ? 'Kho chưa có nhập, xuất trong những ngày này' : 'POS Cake chưa có sản phẩm nào', '', loc ? html`<button type="button" class="nut" data-bo-loc>Xem tất cả sản phẩm</button>` : '')}</div>`);
     };
 
@@ -185,7 +186,7 @@
       S.trang = d.trang;
       const t = d.so, doi_ = COT.filter(([c]) => ['nhap', 'hoan', 'ban'].includes(c) || t[c]), max = Math.max(1, ...doi_.map(([c]) => Math.abs(t[c]))), chenh = t.cuoi - t.dau;
       ve($('[data-so]', el), Tam.luoi([
-        Tam.tien({ icon: 'kho', ten: 'Cuối kỳ', so: fmt.so(t.cuoi), phu: chenh ? `${chenh > 0 ? 'tăng' : 'giảm'} ${fmt.so(Math.abs(chenh))} so với đầu kỳ` : 'bằng đầu kỳ', duoi: [[fmt.so(t.dau), 'đầu kỳ'], [dau(doi_.reduce((a, [c]) => a + Math.max(0, t[c]), 0)), 'vào kho'], [dau(doi_.reduce((a, [c]) => a + Math.min(0, t[c]), 0)), 'ra khỏi kho']] }),
+        Tam.tien({ icon: 'kho', ten: 'Cuối kỳ cả kho', so: fmt.so(t.cuoi), phu: chenh ? `${chenh > 0 ? 'tăng' : 'giảm'} ${fmt.so(Math.abs(chenh))} so với đầu kỳ` : 'bằng đầu kỳ', duoi: [[fmt.so(t.dau), 'đầu kỳ'], [dau(doi_.reduce((a, [c]) => a + Math.max(0, t[c]), 0)), 'vào kho'], [dau(doi_.reduce((a, [c]) => a + Math.min(0, t[c]), 0)), 'ra khỏi kho']] }),
         Tam.the({ icon: 'hai_chieu', ten: 'Hàng vào, hàng ra', phu: 'cả kho đang chọn' }, html`<div class="xnt-vao-ra">${doi_.map(([c, ten, g]) => html`<div class="${t[c] < 0 ? 'ra' : 'vao'}" title="${c === 'ban' ? S.loai === 'ban' ? 'Tính ngay khi có đơn' : 'Tính khi đơn chuyển sang chờ gửi hàng' : g || ''}"><span>${ten}</span><i style="--c:${(Math.abs(t[c]) / max * 50).toFixed(1)}%"></i><b class="so">${dau(t[c])}</b></div>`)}</div>`),
       ]));
       $$('[data-xem]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.xem === S.xem)));

@@ -4,7 +4,7 @@ hoi: Món nào sắp hết, còn bán được mấy ngày?
 tom: Xem số bán được theo từng màu, size trước khi hứa với khách, và báo nhập hàng trước khi đứt.
 ai: sale, quanly
 man: pos-kho, san-pham
-tep: loi/web/js/pos-kho.js, loi/crm/api_pos_kho.py, loi/crm/api_pos_xnt.py, loi/crm/nguon/pk_ton.py, loi/web/js/cho-hang.js, loi/crm/api_cho_hang.py, loi/crm/cho_hang.py, loi/web/js/ho-so.js, loi/web/js/don.js, loi/web/js/nhap-hang.js, loi/crm/nhap_hang.py, loi/crm/api_nhap_hang.py, loi/crm/nhap_phieu.py
+tep: loi/web/js/pos-kho.js, loi/crm/api_pos_kho.py, loi/crm/api_pos_xnt.py, loi/crm/nguon/pk_ton.py, loi/web/js/cho-hang.js, loi/crm/api_cho_hang.py, loi/crm/cho_hang.py, loi/web/js/ho-so.js, loi/web/js/don.js, loi/web/js/nhap-hang.js, loi/crm/nhap_hang.py, loi/crm/api_nhap_hang.py, loi/crm/nhap_phieu.py, loi/web/js/kiem-so.js, loi/crm/kiem_so/pos_kho.py
 tiep: san-pham-gia-combo, doi-chieu-pos, len-don-dung
 ---
 Chốt đơn xong mới biết hết hàng là vừa mất đơn vừa mất lòng khách. Màn Tồn kho cho bạn biết còn gì để bán, thiếu màu nào và nên nhập món nào trước.
@@ -22,6 +22,8 @@ loc | Lọc theo tình trạng | Thiếu màu, size nghĩa là mẫu vẫn còn,
 mo | Tên mẫu | Bấm vào dòng để xem từng màu, từng size.
 :::
 
+Mỗi mã trong CRM là một dòng. Hai sản phẩm ở POS Cake cùng một mã thì cộng chung, giống màn Sản phẩm.
+
 ## Xem đúng màu, đúng size khách hỏi
 
 Gõ mã hoặc tên mẫu, bấm vào dòng. Bảng màu và size mở ra ngay bên dưới.
@@ -31,7 +33,7 @@ ban | Bán được | Cả mẫu còn nhiều vẫn có thể hết đúng màu 
 het | Ô đỏ | Màu và size này đã hết. Có chữ "về" là hàng hoàn đang trên đường quay lại.
 no | Nợ khách | Đã bán nhiều hơn số có. Các đơn này đang chờ hàng, đừng nhận thêm.
 sap | Ô vàng | Sắp hết. Hỏi khách chốt sớm, và báo nhập.
-con | [[Còn bán khoảng]] | Tính theo số bán ra mỗi ngày trong 14 ngày gần nhất.
+con | [[Còn bán khoảng]] | Tính theo số bán ra mỗi ngày trong 14 ngày gần nhất, gồm cả đơn chờ xác nhận.
 :::
 
 :::vi-du
@@ -57,15 +59,17 @@ Về 3 cái mà 5 khách chờ thì chỉ 3 cái được chia, theo thứ tự 
 
 Tab [[Xuất nhập tồn]] trả lời câu: đầu kỳ có bao nhiêu, nhập thêm, bán ra, hoàn về bao nhiêu và cuối kỳ còn mấy. Mỗi lần xem được tối đa {{loi/crm/api_pos_xnt.py:TOI_DA}} ngày. Số ở tab này hỏi thẳng POS Cake lúc bạn mở nên cần chờ một chút.
 
+[[Cuối kỳ cả kho]] là số của mọi sản phẩm. Dòng [[Tổng các sản phẩm đang liệt kê]] chỉ cộng những sản phẩm bạn đang lọc, nên có thể khác. Bấm [[Tất cả]] và bỏ ô tìm thì hai số bằng nhau.
+
 ## Món nào cần đặt thêm
 
-Tab [[Gợi ý nhập]] tính từng màu, từng size: còn bán được mấy ngày và nên đặt bao nhiêu. Mức bán lấy {{loi/crm/nhap_hang.py:NGAY_BAN}} ngày trước hôm nay, bỏ những ngày hết hàng ra.
+Tab [[Gợi ý nhập]] tính từng màu, từng size: còn bán được mấy ngày và nên đặt bao nhiêu. Mức bán lấy {{loi/crm/nhap_hang.py:NGAY_BAN}} ngày trước hôm nay, gồm cả đơn chờ xác nhận, bỏ những ngày hết hàng ra.
 
 - [[Cần đặt]]: hàng còn lại không đủ bán tới lúc hàng mới về, tính cả ngày dự phòng.
 - [[Thiếu thông tin]]: mã chưa có nhà cung cấp, chưa có số ngày chờ hàng hoặc mức nhập tối thiểu. CRM chưa khuyên được.
 - [[Chưa rõ]]: CRM chưa biết đủ ngày nào hết hàng nên không dám nói là chưa cần đặt.
 
-Mặc định CRM cộng thêm {{loi/crm/nhap_hang.py:MAC_DINH[du_phong]}} ngày dự phòng, và gợi ý đặt đủ bán thêm {{loi/crm/nhap_hang.py:MAC_DINH[ban_them]}} ngày sau khi hàng về. Cuối tab có thêm hai bảng: mã bán chạy hết hàng mấy ngày, và hàng lâu chưa bán.
+Mặc định CRM cộng thêm {{loi/crm/nhap_hang.py:MAC_DINH[du_phong]}} ngày dự phòng, và gợi ý đặt đủ bán thêm {{loi/crm/nhap_hang.py:MAC_DINH[ban_them]}} ngày sau khi hàng về. Cuối tab có thêm hai bảng: mã bán chạy hết hàng mấy ngày, và hàng lâu chưa bán. Bảng hàng lâu chưa bán tính theo từng màu, size. Thẻ [[Nằm lâu]] ở tab Tồn kho và màn [[Kiểm tra dữ liệu]] tính theo cả mã, nên mã còn bán được một size thì không nằm trong đó.
 
 Người lên đơn xem được mã nào cần đặt. Tiền dự kiến, nhà cung cấp và phiếu đặt chỉ hiện với người có quyền Giá và chính sách, ban đầu là Quản lý. Người này bấm [[Sửa mức]] để đổi hai số ngày ở trên.
 

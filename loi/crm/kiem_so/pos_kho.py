@@ -117,7 +117,7 @@ def thieu_hang(db, ng):
     return gon([d for _, d in sorted(kq, key=lambda x: (x[0], x[1]['khoa']))])
 
 
-@phep('hang_nam_lau', 'Hàng nằm kho lâu không bán được', 'kho', 'goi_y', vi_sao='Vốn nằm chết trong kho, càng để lâu càng khó bán.', cach_sua='Lên chương trình xả, ghép combo, hoặc ngừng bán mã đó.', man='pos-kho', duong='#pos-kho', nguon='pancake', nguong={'ngay': 60})
+@phep('hang_nam_lau', 'Hàng nằm kho lâu không bán được', 'kho', 'goi_y', vi_sao='Vốn nằm chết trong kho, càng để lâu càng khó bán. Tính theo cả mã: mã còn bán được một màu, size thì không báo. Gợi ý nhập tính theo từng màu, size nên số có thể khác.', cach_sua='Lên chương trình xả, ghép combo, hoặc ngừng bán mã đó.', man='pos-kho', duong='#pos-kho', nguon='pancake', nguong={'ngay': 60})
 def hang_nam_lau(db, ng):
     con = {}
     for b in _ton(db):
