@@ -1,0 +1,84 @@
+[
+ {
+  "id": "lc-0201-gon-khung-an-pham",
+  "luc": "2027-01-02T05:42",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "(Ảnh Phòng Marketing, thẻ Ấn phẩm, khoanh đỏ phần đầu màn.) Chọn: Gộp gọn cả khung",
+  "phieu": {
+   "muc_tieu": "Đầu thẻ Ấn phẩm còn một chỗ chọn dự án và một dòng nhắc",
+   "pham_vi": "Thẻ Ấn phẩm ở Phòng Marketing, Phòng Media",
+   "phai": [
+    "Một hàng chọn dự án, chung hàng với nút Đặt ấn phẩm",
+    "Số ở hàng bước theo đúng dự án đang mở",
+    "Hai lời nhắc ghép một dòng, vẫn có đường bấm để xử lý"
+   ],
+   "khong": [
+    "Đổi quyền, dữ liệu",
+    "Đổi màn Ấn phẩm trong dự án"
+   ],
+   "xong": [
+    "Ảnh 1440 và 390 không tràn, không lỗi JS",
+    "Link cũ có xuong vẫn mở đúng dự án"
+   ],
+   "vi_du": "Trên ghi Tất cả dự án, dưới lại đang chọn Hải Phong Global"
+  },
+  "ket_qua": "Đã viết xong, đang chờ gom với màn Cổng AI để lên một bản.",
+  "loai_vd": "loi",
+  "van_de": "Thẻ có hai chỗ chọn dự án lệch nhau và hai dải nhắc chồng nhau, đẩy phần làm việc xuống dưới.",
+  "giai_phap": "Thẻ này chỉ xem một dự án một lúc nên bỏ ô lọc nhiều dự án, dùng một hàng nút cho cả trang.",
+  "phat_sinh": "Người không có quyền ở một dự án vẫn bấm sang dự án khác được.",
+  "bai_hoc": "Một trang chỉ có một chỗ chọn dự án, mọi số trên trang theo chỗ đó.",
+  "duyet": [],
+  "ban": "",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T05:51"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-cong-ai",
+  "luc": "2027-01-02T05:48",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "(Ảnh Trợ lý chuyên môn, tab Cổng AI.) mấy cái này là gì sao khó hiểu thế",
+  "ket_qua": "Đã giải thích từng ô trong chat.",
+  "loai_vd": "cho",
+  "van_de": "Viết lại màn Cổng AI theo câu hỏi Bạn muốn AI chạy bằng cách nào, được không?",
+  "giai_phap": "Nên viết lại: ba lựa chọn bằng chữ thường, bấm cách nào mới hiện ô cần điền. Giữ nguyên cách tính tiền và mức trần.",
+  "phat_sinh": "",
+  "bai_hoc": "Tên nút, tên ô viết theo việc người dùng muốn làm, không theo tên kỹ thuật.",
+  "duyet": [],
+  "ban": "",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2027-01-02T05:48"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ }
+]
