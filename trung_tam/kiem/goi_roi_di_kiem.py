@@ -135,7 +135,7 @@ with MayThue(1) as m:
             break
         time.sleep(.2)
     tk = dict(hoi(tt, 'SELECT ten_dang_nhap,id FROM tai_khoan'))
-    vao = [chu.post('/tt/api/nhan-su/du-an', {'id': tk[i], 'ma': ma, 'vai_tro': 'quanly'}) for i, ma in (('chu', 'ban-le'), ('chu', 'dich-vu'), ('a', 'ban-le'))]
+    vao = [chu.post('/tt/api/nhan-su/du-an', {'id': tk[i], 'ma': ma, 'vai_tro': v}) for i, ma, v in (('chu', 'ban-le', 'quanly'), ('chu', 'dich-vu', 'quanly'), ('a', 'ban-le', 'quanly'), ('tn', 'ban-le', 'sale'))]
     mau = chu.post('/ban-le/api/mau/tao')
     gv = chu.post('/tt/api/viec', {'ten': 'Gọi nhà cung cấp', 'xong_khi': 'Có báo giá', 'ai': tk['a'], 'han': (dt.date.today() + dt.timedelta(days=3)).isoformat()})
     kt('dựng được dữ liệu thử', all(x[0] == 200 for x in (*vao, mau, gv)), (vao, mau, gv))
@@ -169,11 +169,14 @@ with MayThue(1) as m:
     dat_goi(-3)
     kt('gói đã hết hạn: ghi vào CRM bị chặn', chu.post('/ban-le/api/khach', {'name': 'x'})[0] == 403)
     bang = {'ten': 'Doanh số', 'cot': ['Ngày', 'Tiền'], 'dong': [['01/12', 5]]}
-    nut = {d: (r[0], chu.td.get('content-type', '')) for d, r in ((d, chu.get('/ban-le/api/' + d)) for d in ('xuat/khach', 'don/xuat', 'don/xuat_bang?cot=id,total', 'nhap/mau'))}
+    nut = {d: (r[0], chu.td.get('content-type', '')) for d, r in ((d, chu.get('/ban-le/api/' + d)) for d in ('xuat/khach', f"don/xuat?ids={hoi(kho, 'SELECT MIN(id) FROM orders')[0][0]}", 'don/xuat_bang?cot=id,total', 'nhap/mau'))}
     nut['xuat/bang'] = (chu.post('/ban-le/api/xuat/bang', bang)[0], chu.td.get('content-type', ''))
     kt('gói đã hết hạn: mọi nút tải khách, đơn, bảng báo cáo vẫn ra tệp', all(v[0] == 200 and 'json' not in v[1] for v in nut.values()), nut)
     kt('gói đã hết hạn: đường gần giống nút tải báo cáo vẫn bị chặn', [chu.post('/ban-le/api/' + d, bang)[0] for d in ('xuat/cot', 'xuat/bang/', 'xuat/bangx')] == [403] * 3)
+    sale = m.nguoi('tn')
+    kt('gói đã hết hạn: người không có quyền xuất vẫn bị chặn tải bảng, đúng vì thiếu quyền', sale.get('/ban-le/api/viec?trang=1&tt=cho')[0] == 200 and (r := sale.post('/ban-le/api/xuat/bang', bang))[0] == 403 and 'hết hạn' not in r[1]['loi'], r)
     truoc = noi_dung(kho)
+    kt('gói đã hết hạn: không lên, không sửa được đơn', [(r[0], 'hết hạn' in r[1]['loi']) for r in (chu.post('/ban-le/api/don', {'customer_id': 1}), chu.post('/ban-le/api/don/trang_thai', {'id': 1, 'status': 'x'}))] == [(403, True)] * 2 and noi_dung(kho) == truoc)
     ma, kq = chu.post(D + '/tao', {'mat_khau': m.mk})
     kt('gói đã hết hạn vẫn tạo được gói dữ liệu', ma == 200 and kq['goi'] and kq['con_luot'] == 4, (ma, kq))
 
