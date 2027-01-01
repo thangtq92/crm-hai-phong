@@ -54,6 +54,12 @@ def nhip(uid):
     _chan.qua('lich', 'mo', [(3600, MOI_GIO, f'Đã gửi {MOI_GIO} lần trong một giờ, bằng trần của Claude. Chờ thêm rồi gửi lại')])
 
 
+def nhip_phu():
+    """Việc phụ (AI điền phiếu): tính vào trần chung của lịch nhưng chỉ được dùng một phần ba, để đơn thật luôn còn chỗ."""
+    _chan.qua('phu', 'mo', [(3600, MOI_GIO // 3, 'Claude đang bận, tạm ngừng điền phiếu. Gửi luôn để thợ tự đề xuất, hoặc thử lại sau ít phút')])
+    _chan.qua('lich', 'mo', [(3600, MOI_GIO, f'Đã gửi {MOI_GIO} lần trong một giờ, bằng trần của Claude. Chờ thêm rồi gửi lại')])
+
+
 def mo(db, l, luon=False):
     """Gọi khi giữ khóa ghi và có bước cổng phien tới lượt. luon: vừa có AI khác làm xong bước trước, phiên cũ có thể đã nghỉ nên mở phiên mới."""
     if ly_do(db) or not luon and dang_song(doc(db, l)):

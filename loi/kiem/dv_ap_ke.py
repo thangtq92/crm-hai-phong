@@ -31,8 +31,16 @@ def kiem(t):
     h = hm(d['hm_id'])
     ok('đặt xong có hạng mục: đúng người, hạn, đủ năm bước', (h['ten'], h['lam_id'], h['han'], h['tt'], len(h['ds_muc'])) == ('Ảnh: Ảnh ưu đãi', A, ng(4), 0, 5) and a.get('dv/ap/mot', id=d['id'])[1]['don']['hm_id'] == h['id'], h)
     ok('người đặt thấy hạng mục của mình', a.get('dv/hm/mot', id=h['id'])[0] == 200)
-    ok('không gửi duyệt, duyệt tay ở Kế hoạch', h['nut'] == ['sua', 'bo'], h['nut'])
+    ok('không gửi duyệt, duyệt tay ở Kế hoạch', h['nut'] == ['sua'], h['nut'])
     ko('gửi thẳng lệnh cũng bị chặn', ql.post('dv/hm/buoc', id=h['id'], viec='gui', nd='xong rồi'), 409)
+
+    from crm import core, dv_nhap_sua as N
+    c = core.mo_db(t.db_path)
+    k = N.Ke(dict(c.execute('SELECT * FROM dv_hm WHERE id=?', (h['id'],)).fetchone()), False)
+    c.close()
+    N._hm_tt(k, dict(tt='xong'))
+    ok('nhập bảng cũ không đổi được bước của đơn', 'tt' not in k.cot and k.giu, (k.cot, k.giu))
+    ko('bỏ ở Kế hoạch thì mời bỏ ở đơn', ql.post('dv/hm/bo', id=h['id']), 409)
 
     _lam(a, d['luot_id'])
     h = hm(d['hm_id'])
@@ -57,9 +65,9 @@ def kiem(t):
     ql.post('dv/ap/sua', id=d2['id'], phu_id=B, han=ng(6), ten='Ảnh ba')
     h = hm(d2['hm_id'])
     ok('sửa đơn thì hạng mục đổi theo', (h['ten'], h['lam_id'], h['han']) == ('Ảnh: Ảnh ba', B, ng(6)), h)
-    r = ql.post('dv/hm', id=h['id'], ten=h['ten'], gd_id=h['gd_id'], lam_id=A, han=ng(8), khach_duyet=False, ly_do_han='Khách đổi lịch')
+    r = ql.post('dv/hm', id=h['id'], ten='Ảnh: Ảnh năm', gd_id=h['gd_id'], lam_id=A, han=ng(8), khach_duyet=False, ly_do_han='Khách đổi lịch')
     o = ql.get('dv/ap/mot', id=d2['id'])[1]['don']
-    ok('sửa ở Kế hoạch thì đơn đổi theo', r[0] == 200 and (o['phu_id'], o['han']) == (A, ng(8)), (r, o))
+    ok('sửa ở Kế hoạch thì đơn đổi theo', r[0] == 200 and (o['ten'], o['phu_id'], o['han']) == ('Ảnh năm', A, ng(8)), (r, o))
     # Đơn không phải lối vòng qua luật giao việc, luật duyệt của Kế hoạch
     sua_hm = lambda i, **k: ql.post('dv/hm', id=i, **dict(ten='Ảnh: Ảnh bốn', lam_id=A, han=ng(4), khach_duyet=False, ly_do_han='Khách đổi lịch') | k)  # noqa: E731
     t.sql("UPDATE users SET role='nv' WHERE id=?", B)
@@ -96,6 +104,13 @@ def kiem(t):
     t.sql("UPDATE users SET role='pho_ql' WHERE id=?", B)
     a.post('dv/ap/bo', id=d2['id'])
     ok('bỏ đơn thì hạng mục cũng bỏ', ql.get('dv/hm/mot', id=h['id'])[0] == 404)
+    ql.post('dv/ap/khuon', id=d['id'], bat=False)
+    ql.post('dv/ap/bo', id=d['id'])
+    ok('bỏ đơn đã Đạt: việc xong vẫn còn, thôi dẫn về đơn', t.sql('SELECT tt,ap_id,bo FROM dv_hm WHERE id=?', d['hm_id'])[0] == (3, None, 0), t.sql('SELECT tt,ap_id,bo FROM dv_hm WHERE id=?', d['hm_id']))
+    d4 = dat(ten='Đơn đời trước')
+    t.sql('DELETE FROM dv_hm WHERE id=?', d4['hm_id'])
+    _lam(a, d4['luot_id'])
+    ok('đơn có từ trước: chạy tiếp là tự có hạng mục đúng bước', [tuple(r) for r in t.sql('SELECT ten,tt FROM dv_hm WHERE ap_id=? AND bo=0', d4['id'])] == [('Ảnh: Đơn đời trước', 1)])
     n = t.sql('SELECT COUNT(*) FROM dv_hm')[0][0]
     ko('đơn sai thì không để lại hạng mục', a.post('dv/ap', loai='anh', ten='x', de='ngắn'), 400)
     ok('số hạng mục không đổi', t.sql('SELECT COUNT(*) FROM dv_hm')[0][0] == n)

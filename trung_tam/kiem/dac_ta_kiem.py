@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
@@ -111,6 +112,21 @@ with May(8796) as m:
     from trung_tam import yc_tu_xa as X
     v = {'hoi': 'Phải đăng nhập bằng mật khẩu:\nHoaSen2027', 'tieu': ''}
     kt('mật khẩu nằm dòng dưới nhãn cũng bị che trong phiếu gửi ra ngoài', all('HoaSen' not in str(X.che_phieu(v, {'phai': v['hoi'].split('\n'), 'muc_tieu': ''}, c_)) for c_ in (False, True)))
+    lo = [t for t in ('mật khẩu mới: HoaSen2027', 'mk: HoaSen2027', 'Pass = HoaSen2027', 'Mật khẩu đăng nhập là HoaSen2027', 'mật\u00a0khẩu: HoaSen2027', 'ma\u0323\u0302t kha\u0302\u0309u: HoaSen2027', 'api_key=HoaSen2027', 'khóa: HoaSen2027', 'DB_PASSWORD=HoaSen2027', 'access_token: HoaSen2027', '"password": "HoaSen2027"', 'mật khẩu là: HoaSen2027', 'mật khẩu：HoaSen2027', 'mk HoaSen2027', 'khoá: HoaSen2027', 'client_secret=HoaSen2027', 'm\u200bk: HoaSen2027', 'postgres://u:HoaSen2027@may') if 'HoaSen' in X.che(t)]
+    lo += [t for t in ('gh' + 'p_' + 'a1' * 12, 'EA' + 'A' + 'b2' * 12, 'cs' + 'hk_' + 'c3' * 10, 'abcd EFGH ijkl MNOP qrst UVWX') if '[khóa]' not in X.che(t)] + [t for t in ('(0' + '912) 345678', '0' + '912 345 678', '0' + '912\u2013345\u2013678', '00' + '84912345678') if '345' in X.che(t)]
+    kt('mật khẩu, khóa, số điện thoại viết kiểu khác cũng bị che', not lo, lo)
+    thuong = ['Quên mật khẩu thì hiện câu hướng dẫn', 'Đổi mật khẩu xong: báo rõ', 'Khóa màn hình là 5 phút', 'Lọc đơn từ 01/12/2026 tới 07/12/2026, mã 1.2.3', 'Khóa tài khoản nghỉ việc: gửi tin', 'Mã đơn 2027010112345', 'Xem ghi-chu-noi-bo-cua-cong-ty-2027', 'Lọc 2026 2027 2028 2029 2030 2031', 'Khóa học online: 3buổi/tuần', 'Bấm khóa 24h/7']
+    kt('câu thường không bị che nhầm', [X.che(t) for t in thuong] == thuong, [X.che(t) for t in thuong])
+    v = {'hoi': 'Phải đăng nhập bằng mật khẩu:\nHoaSen2027', 'tieu': ''}
+    kt('phiếu đã chốt: nhãn một mục, mật khẩu mục khác vẫn bị che', 'HoaSen' not in str(X.che_phieu(v, P.tach(v['hoi']), True)) and 'HoaSen' not in str(X.che_phieu({'hoi': 'x', 'tieu': ''}, {'phai': ['Vào bằng mật khẩu:', 'HoaSen2027'], 'khong': ['Lộ HoaSen2027']}, True)))
+    v = {'tieu': 'Vào bằng HoaSen2027 bị lỗi', 'hoi': 'mật khẩu: HoaSen2027\nđổi mật khẩu: nhân viên phải đổi, nhân sự xem'}
+    s_ = [X._sach(v, P.tach(v['hoi'], v['tieu']), c_) for c_ in (False, True)]
+    kt('mật khẩu nhắc lại không có nhãn vẫn bị che ở tiêu đề, nội dung, phiếu nháp; chữ thường không bị che lan', 'HoaSen' not in str(s_) and 'nhân sự xem' in s_[0]['hoi'], s_)
+    t0 = time.time()
+    for t in ('a' * 20000, '0' * 20000, 'mk:' * 7000, 'sk-' * 7000, 'mk ' * 7000, 'mật khẩu ' * 3000, '://' + 'a:' * 9000, 'token a ' * 3000):
+        X.che(t), X._bi_mat(t)
+    kt('chữ dài cố ý phá cũng che xong nhanh', time.time() - t0 < 5, time.time() - t0)
+    kt('ký tự ẩn kiểu khác, dấu rời chen giữa cũng không dựng được thẻ', not [hex(n) for n in (0, 0x7f, 0x34f, 0x3164, 0x180e, 0xfe0f, 0xe0001, 0xe0100, 0x301, 0x2800, 0x20dd, 0x488, 0x1dc0) if '<' in P.sach('<' + chr(n) + '/task>')] and P.sach('Dòng một\n\tDòng hai: giá < 5 và > 3') == 'Dòng một\n\tDòng hai: giá < 5 và > 3')
     i2 = q.post(Y + '/muc', {'viec': 'them', 'hoi': 'Câu một', 'uu': 3, 'tt': 'moi'})[1]['id']
     f = q.get(f'{F}?id={i2}')[1]
     q.post(F, {'id': i2, 'cau': f['cau'], 'phieu': f['phieu'] | {'phai': ['Ý cũ']}})

@@ -60,6 +60,11 @@ def _dang(ma, r):
 
 
 # ---------- Đọc ----------
+def gon(t):
+    """Chữ để so một câu có còn nằm trong phần đó không: bỏ dấu in đậm, dồn khoảng trắng."""
+    return ' '.join(t.replace('**', '').split())
+
+
 def _tien_do(yc):
     """{khóa: (mã, ngăn, tên ngăn)} của các việc đã giao."""
     xong = Y._da_xong()

@@ -1,6 +1,6 @@
 """Ấn phẩm và Kế hoạch đi cùng nhau: đặt đơn thì có ngay một hạng mục trong Kế hoạch, đơn đi tới bước nào hạng mục theo tới đó, duyệt Đạt thì hạng mục xong và mở việc kế tiếp là đem ra dùng, đo, rút bài học.
 
-Chiều đi: trạng thái chỉ đổi ở lượt của Trợ lý, dv_tc_chay.bao() gọi khop() sau mỗi lần đổi. Chiều về: đổi người làm, hạn ở Kế hoạch thì dich_vu._ghi chép sang đơn.
+Chiều đi: trạng thái chỉ đổi ở lượt của Trợ lý, dv_tc_chay.bao() gọi khop() sau mỗi lần đổi. Chiều về: đổi tên, người làm, hạn ở Kế hoạch thì dich_vu._ghi chép sang đơn.
 Hạng mục có ap_id thì không gửi duyệt, duyệt bằng tay ở Kế hoạch: bản thật nằm trong đơn, duyệt ở đó mới thấy sản phẩm. Việc kế tiếp không có ap_id, làm như mọi hạng mục khác. Không tự đăng, không tự gửi gì ra ngoài."""
 from . import core, dich_vu as V, dv_ht, dv_tc_chay as R
 from .core import Loi, bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, sua
@@ -36,12 +36,21 @@ def _giai_doan(db):
 
 def them(x, a, ten_loai):
     """Đơn vừa đặt -> mã hạng mục. a: dòng dv_ap đã có id."""
-    db, uid = x.db, x.user['id']
+    nhat_ky(x.db, x.user['id'], 'Thêm hạng mục', a['ten'])
+    return _tao(x.db, x.user['id'], a, ten_loai)
+
+
+def _tao(db, uid, a, ten_loai):
     i = V._ghi(db, None, dict(ten=f"{ten_loai}: {a['ten']}"[:160], gd_id=_giai_doan(db), nhom=NHOM, mo_ta=a['de'], xong_khi='Có link sản phẩm, qua hai lượt soát và được duyệt Đạt', lam_id=a['phu_id'], tu=hom_nay(), han=a['han'], khach_duyet=0, ap_id=a['id'], boi=uid))
     _muc(db, i, [t for _, t in MUC])
     V.ghi_buoc(db, i, uid, 'Tạo hạng mục', 'Tự tạo khi đặt ấn phẩm')
-    nhat_ky(db, uid, 'Thêm hạng mục', a['ten'])
     return i
+
+
+def tha(db, ap):
+    """Đơn bị bỏ khỏi xưởng mà hạng mục còn (đơn đã Đạt): hạng mục ở lại Kế hoạch như việc thường, thôi dẫn về đơn."""
+    if h := _hm(db, ap):
+        V._ghi(db, h['id'], dict(ap_id=None, ap_dat=0))
 
 
 def doi(x, a, d, ten_loai):
@@ -74,7 +83,10 @@ def _tich(db, hm, bs, dat):
 
 def khop(db, lid):
     """Lượt lid vừa đổi: đưa hạng mục của đơn về đúng bước. Lượt không thuộc đơn nào thì thôi."""
-    a = one(db.execute('SELECT a.id,a.ten,a.loai,a.link,a.luot_id,a.phu_id,l.tt,l.vong,l.duyet_id FROM dv_ap a JOIN dv_tc_luot l ON l.id=a.luot_id WHERE a.luot_id=?', (lid,)))
+    a = one(db.execute('SELECT a.id,a.ten,a.loai,a.de,a.han,a.boi,a.link,a.luot_id,a.phu_id,l.tt,l.vong,l.duyet_id FROM dv_ap a JOIN dv_tc_luot l ON l.id=a.luot_id WHERE a.luot_id=?', (lid,)))
+    if a and a['tt'] != 'huy' and not db.execute('SELECT 1 FROM dv_hm WHERE ap_id=?', (a['id'],)).fetchone():  # đơn đặt từ trước khi có phần này
+        from .dv_ap import LOAI
+        _tao(db, a['boi'], a, LOAI[a['loai']][0])
     h = a and _hm(db, a['id'])
     if not h or h['tt'] == V.XONG or h['ap_dat']:
         return
