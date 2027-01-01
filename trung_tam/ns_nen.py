@@ -34,7 +34,7 @@ CA_DAU = {str(i): dict(_THUONG) for i in range(1, 7)}  # thứ Hai tới thứ B
 CHUC_DAU = (('Giám đốc', 1), ('Trưởng dự án', 2), ('Trưởng phòng', 2), ('Trưởng nhóm', 3), ('Nhân viên', 4), ('Thử việc', 5), ('Cộng tác viên', 5))
 PHONG_DAU = ('Marketing', 'Sale', 'Vận hành', 'Media', 'IT')
 CAI_DAT = {'phep_nam': 12, 'tham_nien': 5, 'mang_vp': [], 'chi_vp': False, 'nhac_hd': 30, 'bat_buoc': True, 'dd_bat': False, 'dd_phut': 10,
-           'kd_bat': True, 'kd_phut': 60, 'kd_thu': True, 'vp_phong': {}}  # bat_buoc: phải bấm Bắt đầu mới dùng được CRM
+           'kd_bat': True, 'kd_phut': 60, 'kd_thu': True, 'vp_phong': {}, 'danh_gia': {}, 'dg_tu': ''}  # bat_buoc: phải bấm Bắt đầu mới dùng được CRM
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS phong(id INTEGER PRIMARY KEY, ten TEXT NOT NULL UNIQUE, truong_id INTEGER, thu_tu INTEGER NOT NULL DEFAULT 100, an INTEGER NOT NULL DEFAULT 0);
@@ -281,6 +281,8 @@ def man(u):
         kq += ['cham-cong', 'don-tu']
     if hr or xem is None or xem:
         kq.append('bang-cong')
+    if n and n['loai'] != 'ctv' or u['vai_he_thong'] in ('chu', 'lanh_dao', 'nhan_su'):
+        kq.append('thu-hang')
     if u['vai_he_thong'] != 'thanh_vien':  # HR chỉ thấy mức lương trong hợp đồng, xem ns_luong.py
         kq.append('bang-luong')
     if hr:
