@@ -15,6 +15,15 @@
 !/*.md
 !/loi/
 !/trung_tam/
+!/cong_api/
+/cong_api/*
+!/cong_api/*.py
+!/cong_api/THIET-KE.md
+!/cong_api/requirements.txt
+!/cong_api/de-xuat-cua-crm.patch
+!/cong_api/kiem/
+/cong_api/kiem/*
+!/cong_api/kiem/*.py
 !/du_an/
 !/de-sau/
 !/huong-dan/
