@@ -49,7 +49,7 @@ const GH_CANH = {
 };
 /* Ba cảnh chung: việc đứng đúng chỗ nó đang tới. Chưa kiểm, kiểm hỏng thì trước cổng kiểm; đang kiểm thì ở cổng; kiểm đạt thì chờ vào bản chính; đã gộp thì ở bản chính */
 const GH_CHO = { moi: -.5, hong: -.5, bo: -.5, dang: 0, dat: .5, gop: 1 };
-const ghMo = (d, chon) => ({ chon: chon?.nut, ro: id => ghSang(chon, id, d), nguon: d.tk.map((t, i) => ({ id: t.id, ten: `${t.ten} (${t.ma})`, mau: ['#e08a1e', '#1f9fd0', '#8a5fd0', '#4aa84a', '#d85f92'][i % 5] })),
+const ghMo = (d, chon) => ({ chon: chon?.nut, ro: id => ghSang(chon, id, d), nguon: d.tk.map((t, i) => ({ id: t.id, ten: lcHep() ? `TK ${t.ma}` : `${t.ten} (${t.ma})`, mau: ['#e08a1e', '#1f9fd0', '#8a5fd0', '#4aa84a', '#d85f92'][i % 5] })),
   tram: [{ id: 'kiem', ten: 'GitHub kiểm', mau: d.kiem ? GH_TT.dang[1] : '#7f93b5', ban: d.kiem }, { id: 'chinh', ten: 'Bản chính', mau: '#3f78c9' }, { id: 'may', ten: d.may.ban ? `Máy chủ thật, bản ${d.may.ban}` : 'Máy chủ thật', mau: d.may.tt === 'vuong' ? '#ef5148' : d.may.khop ? '#35b58a' : '#f0a23c' }],
   viec: d.nhanh.map(n => ({ id: n.id, ten: ghGon(ghTen(n.ma), 26), mau: GH_TT[n.tt][1], o: GH_CHO[n.tt] ?? -.5, lan: Math.max(0, d.tk.findIndex(t => t.ma === n.tk)), cao: n.hon || 1, sang: n.tt === 'dang' || n.tt === 'hong' })) });
 const GH_TA = { 'nha-may': 'Mỗi băng chuyền là một tài khoản, mỗi kiện là một phần việc. Kiện dồn lại trước máy nào là việc đang chờ ở đó. Cuối dây chuyền là máy chủ thật.', nui: 'Việc leo từ chân núi lên đỉnh. Bậc càng cao càng gần xong, đỉnh có cờ là máy chủ thật.', 'tau-dien': 'Mỗi tài khoản một tuyến màu, mỗi toa là một phần việc. Các tuyến gặp nhau ở ga GitHub kiểm, qua ga Bản chính rồi tới ga Máy chủ thật.' };

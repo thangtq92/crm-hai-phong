@@ -79,12 +79,12 @@
     const dongGoi = () => { goi = null; gt.hidden = true; t.removeAttribute('aria-activedescendant'); };
     const xemGoi = () => {
       const truoc = t.value.slice(0, t.selectionStart), m = truoc.match(/(?:^|[\s(])@([^\n@]{0,30})$/u); if (!m) return dongGoi();
-      const q = V.boDau(m[1]), ai = o.ai().filter(i => i !== S.toi && !V.ng(i).nghi).map(i => [i, V.ten(i)]);
-      const ds = [...(o.nhom ? [['all', 'Tất cả']] : []), ...ai].filter(([, n]) => V.boDau(n).split(' ').some((_, k, a) => a.slice(k).join(' ').startsWith(q))).slice(0, 8);
+      const q = V.boDau(m[1]), ai = o.ai().filter(i => i !== S.toi && (!V.ng(i).nghi || V.laAi(i))).map(i => [i, V.ten(i)]);
+      const ds = [...(o.nhom ? [['all', 'Tất cả']] : []), ...ai].filter(([i, n]) => V.boDau(`${n} ${V.ng(i).chuc || ''}`).split(' ').some((_, k, a) => a.slice(k).join(' ').startsWith(q))).slice(0, 8);
       if (!ds.length) return dongGoi();
       goi = { ds, tu: t.selectionStart - m[1].length - 1, i: 0 }; veGoi();
     };
-    const veGoi = () => { gt.hidden = false; ve(gt, goi.ds.map(([i, n], k) => html`<button type="button" role="option" id="cnb-g${k}" data-g="${k}" aria-selected="${String(k === goi.i)}">${i === 'all' ? html`<span class="dd be">${icon('khach')}</span>` : V.dd(i, 'be')}<b>${n}</b><small>${i === 'all' ? 'Báo cho cả nhóm' : V.ng(i).phong || ''}</small></button>`)); t.setAttribute('aria-activedescendant', 'cnb-g' + goi.i); };
+    const veGoi = () => { gt.hidden = false; ve(gt, goi.ds.map(([i, n], k) => html`<button type="button" role="option" id="cnb-g${k}" data-g="${k}" aria-selected="${String(k === goi.i)}">${i === 'all' ? html`<span class="dd be">${icon('khach')}</span>` : V.dd(i, 'be')}<b>${n}</b><small>${i === 'all' ? 'Báo cho cả nhóm' : V.ng(i).chuc ? `AI, ${V.ng(i).chuc}` : V.ng(i).phong || ''}</small></button>`)); t.setAttribute('aria-activedescendant', 'cnb-g' + goi.i); };
     const chonTen = k => { const [i, n] = goi.ds[k]; cu.chon.set(n, i); t.setRangeText('@' + n + ' ', goi.tu, t.selectionStart, 'end'); dongGoi(); luu(); t.focus(); };
 
     /* ---------- Gửi, sửa ---------- */

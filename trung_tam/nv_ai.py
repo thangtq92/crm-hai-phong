@@ -10,7 +10,8 @@ import re
 from . import doi_lap_trinh as DOI, goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_phong as PH, phong_claude as P, phong_lap_trinh as PLT
 from .nen import bay_gio, chen, lui_ngay, rows, sua
 
-TEN = {v['ma']: v['ngan'] for v in DOI.VAI}
+TEN = {v['ma']: v['nguoi'] for v in DOI.VAI}  # tên người, ten_ai.py
+VAI = {v['ma']: v['ngan'] for v in (*DOI.VAI, *CA.VAI.values())}
 # Việc của ai thì ai duyệt. Việc đụng quyền, khóa của người viết mã thì Bảo mật duyệt; Trưởng dự án không có người duyệt trong đội, kết quả nộp thẳng cho Chủ hệ thống
 NGUOI_DUYET = {'lap-trinh-may': 'kiem-thu', 'lap-trinh-man': 'trai-nghiem', 'phan-tich-nghiep-vu': 'kien-truc', 'kien-truc': 'bao-mat', 'thiet-ke': 'trai-nghiem', 'trai-nghiem': 'phan-tich-nghiep-vu',
                'kiem-thu': 'pho-chat-luong', 'bao-mat': 'pho-chat-luong', 'dua-len': 'pho-chat-luong', 'pho-xay-dung': 'pho-chat-luong', 'pho-chat-luong': 'truong', 'dieu-phoi': 'truong'}
@@ -41,7 +42,10 @@ CREATE INDEX IF NOT EXISTS ai_viec_xong ON ai_viec(xong) WHERE xong<>'';""")
 def them_tk(d):
     """Đủ mỗi agent một tài khoản. Gọi lúc mở máy và lúc chọn nhóm chat."""
     co = {r[0]: r[1] for r in d.execute("SELECT ai,ten FROM tai_khoan WHERE ai<>''")}
-    for ma, ten in (TEN | {m: v['ngan'] for m, v in CA.VAI.items()}).items() if d.execute("SELECT 1 FROM tai_khoan WHERE ai=''").fetchone() else ():  # nơi mới cài: Chủ hệ thống tạo tài khoản đầu tiên trước, lần mở sau mới thêm đội
+    from .trao_doi import bo_dau
+    nguoi = {bo_dau(r[0]) for r in d.execute("SELECT ten FROM tai_khoan WHERE ai='' AND hoat_dong=1")}
+    for ma, ten in (TEN | {m: v['nguoi'] for m, v in CA.VAI.items()}).items() if d.execute("SELECT 1 FROM tai_khoan WHERE ai=''").fetchone() else ():  # nơi mới cài: Chủ hệ thống tạo tài khoản đầu tiên trước, lần mở sau mới thêm đội
+        ten += f' ({VAI[ma]})' if bo_dau(ten) in nguoi else ''  # trùng họ tên với nhân viên thật
         if ma not in co:
             chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=f'ai:{ma}', mk=None, hoat_dong=0, tao=bay_gio(), ai=ma))
         elif co[ma] != ten:
@@ -146,5 +150,5 @@ def ho_so():
     dem = {r[0]: r[1:] for r in d.execute("SELECT ma,SUM(tt<>'xong'),SUM(xong>=?) FROM ai_viec GROUP BY ma", (lui_ngay(30),))}
     ca = {r[0]: r[1:] for r in d.execute("SELECT ma,SUM(tt IN('lam','soat')),SUM(tt='xong' AND xong>=?) FROM ai_ca WHERE doi<>'yc' GROUP BY ma", (lui_ngay(30),))}
     co = {r[0] for r in d.execute("SELECT ai FROM tai_khoan WHERE ai<>''")}
-    return [{'ma': v['ma'], 'ten': v['ngan'], 'chuc': v['ten'], 'viec': v['viec'], 'duyet': TEN.get(NGUOI_DUYET.get(v['ma'], ''), ''), 'mo': dem.get(v['ma'], (0, 0))[0], 'xong': dem.get(v['ma'], (0, 0))[1]} for v in DOI.VAI if v['ma'] in co] + [
-        {'ma': m, 'ten': v['ngan'], 'chuc': v['ten'], 'viec': v['viec'], 'duyet': CA.VAI[CA.nguoi_soat(v['doi'], m)]['ngan'] if m != CA.TRUONG[v['doi']] else '', 'mo': ca.get(m, (0, 0))[0], 'xong': ca.get(m, (0, 0))[1]} for m, v in CA.VAI.items() if m in co]
+    return [{'ma': v['ma'], 'ten': v['nguoi'], 'chuc': v['ten'], 'viec': v['viec'], 'duyet': TEN.get(NGUOI_DUYET.get(v['ma'], ''), ''), 'mo': dem.get(v['ma'], (0, 0))[0], 'xong': dem.get(v['ma'], (0, 0))[1]} for v in DOI.VAI if v['ma'] in co] + [
+        {'ma': m, 'ten': v['nguoi'], 'chuc': v['ten'], 'viec': v['viec'], 'duyet': CA.VAI[CA.nguoi_soat(v['doi'], m)]['nguoi'] if m != CA.TRUONG[v['doi']] else '', 'mo': ca.get(m, (0, 0))[0], 'xong': ca.get(m, (0, 0))[1]} for m, v in CA.VAI.items() if m in co]

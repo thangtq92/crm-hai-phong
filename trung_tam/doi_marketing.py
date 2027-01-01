@@ -1,5 +1,6 @@
 """Đội Marketing: Trưởng Marketing và 10 agent, sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Marketing hiện ra (phong_marketing.py).
-Cách làm chi tiết của từng vai là skill cùng mã ở Trợ lý chuyên môn của dự án, nạp bằng Nhập gói. Kho mã công khai nên không để hướng dẫn, bối cảnh của công ty ở đây."""
+Cách làm chi tiết của từng vai là skill cùng mã ở Trợ lý chuyên môn của dự án, nạp bằng Nhập gói. Kho mã công khai nên không để hướng dẫn, bối cảnh của công ty ở đây. Tên người ở ten_ai.py."""
+from .ten_ai import HO_TEN, goi
 
 BUOC = (  # (số bước, tên, xong bước này thì có gì)
     (1, 'Nghiên cứu', 'Biết khách là ai, đau ở đâu, đối thủ nói gì, có nguồn'),
@@ -14,7 +15,7 @@ CONG = (  # (số cổng, tên, đứng sau bước nào, duyệt cái gì)
 
 
 def vai(tien, ma, so, ten, ngan, buoc, viec, nhan, tra, khong):
-    return {'ma': tien + ma, 'so': so, 'ten': ten, 'ngan': ngan, 'buoc': buoc, 'viec': viec, 'nhan': nhan, 'tra': tra, 'khong': khong}
+    return {'ma': tien + ma, 'so': so, 'ten': ten, 'ngan': ngan, 'nguoi': HO_TEN[tien + ma], 'goi': goi(tien + ma), 'buoc': buoc, 'viec': viec, 'nhan': nhan, 'tra': tra, 'khong': khong}
 
 
 def _v(*a):

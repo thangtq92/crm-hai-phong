@@ -28,7 +28,7 @@ def _dong(d):
             'co_vd': bool(d['loai_vd']) or _co(d['van_de']), 'phut': S._phut(d) if d['xong_luc'] else None}
 
 
-AGENT = {v['ma']: v['ten'] for v in doi_lap_trinh.VAI}
+AGENT = {v['ma']: f"{v['nguoi']}, {v['ten']}" for v in doi_lap_trinh.VAI}
 
 
 def _so(v, mac, cao):

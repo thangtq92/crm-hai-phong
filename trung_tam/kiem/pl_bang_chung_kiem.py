@@ -255,7 +255,7 @@ with May(8763) as m:
     kt('bốn lượt máy ghi song song: bốn người, không báo một người giữ bốn việc', (n['nay']['may'], n['quan']['co']) == (4, 4) and not any('việc cùng lúc' in x['chu'] for x in r['nghen']), (n['quan'], r['nghen']))
     bao({'phien': [p('moi')], 'luong': [l(f'o{i}', 'moi', f'[bao-mat] Soát {i}', 'soat') for i in range(4)] + [l('w', 'moi', '[kiem-thu 2] Kiểm', 'kiem')]})
     r = q.get(D)[1]
-    kt('một agent thật sự giữ bốn việc có thẻ thì vẫn báo, đúng số', [x['chu'] for x in r['nghen'] if 'việc cùng lúc' in x['chu']] == ['Bảo mật đang giữ 4 việc cùng lúc'] and vai(r)['bao-mat']['quan']['co'] == 1, r['nghen'])
+    kt('một agent thật sự giữ bốn việc có thẻ thì vẫn báo, đúng số', [x['chu'] for x in r['nghen'] if 'việc cùng lúc' in x['chu']] == ['Dương Tường Vy (Bảo mật) đang giữ 4 việc cùng lúc'] and vai(r)['bao-mat']['quan']['co'] == 1, r['nghen'])
     kt('có cả thẻ và lượt máy ghi thì không đếm một người hai lần', vai(r)['kiem-thu']['quan']['co'] == 4, vai(r)['kiem-thu'])
     kt('nhân viên vẫn không xem được', a.get(D)[0] == 403)
 

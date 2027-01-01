@@ -1,0 +1,39 @@
+[
+ {
+  "id": "lc-0101-ten-nhan-su-ai",
+  "luc": "2027-01-01T08:40",
+  "phien": "Cloud 01/01, lc, tên nhân sự AI",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpwXHGmRbqui5LP1PT",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "claude/project-thread-12jvfz",
+  "hoi": "các vị trí Nhân sự Agent cần đặt tên thật, kiểm tra đặt hết các tên lại cho tôi",
+  "ket_qua": "54 nhân sự AI của bốn phòng có tên người, nam nữ theo đúng gương mặt, tên gọi không trùng nhau. Tên hiện ở thẻ đội, bản đồ 5D, báo cáo, ô Nhân sự AI, nhóm chat, luôn kèm vai.",
+  "loai_vd": "loi",
+  "van_de": "Gõ @ trong nhóm chat không hiện nhân sự AI, vì danh sách gợi ý bỏ mọi tài khoản đang khóa mà tài khoản AI luôn khóa. Phiên này không đọc được danh sách nhân viên trên CRM để tự so tên.",
+  "giai_phap": "Sửa danh sách gợi ý, gõ tên hoặc vai đều ra. Lúc mở máy CRM tự so, trùng họ tên với nhân viên đang làm thì ghi thêm vai sau tên.",
+  "phat_sinh": "Gói nhập Trợ lý chuyên môn để ngoài kho cũng đã đổi tên, chủ dự án nhập lại thì màn Trợ lý mới có tên người.",
+  "bai_hoc": "Bài kiểm gửi thẳng mã nhắc tên lên máy chủ nên không thấy lỗi ở ô gõ. Việc nào người dùng phải bấm, gõ thì mở màn thật thử một lần.",
+  "viec_nho": "Chủ yếu là thêm một bảng tên và chỗ hiện tên, phiên này không được phép gọi agent con nên tự viết, tự thử trên màn thật.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Viết xong, thử trên màn thật",
+    "luc": "2027-01-01T08:49"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "11.0"
+ }
+]

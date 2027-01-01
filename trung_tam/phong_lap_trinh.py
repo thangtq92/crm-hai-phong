@@ -129,7 +129,7 @@ def bay_ngay():
 
 def nghen(vai, yc, gl, vuong, cu):
     """Tối đa 5 chỗ kẹt và cách gỡ, nặng trước. Chỉ nói điều có số chứng minh."""
-    ten = {v['ma']: v['ten'] for v in DOI.VAI}
+    ten = {v['ma']: f"{v['nguoi']} ({v['ten']})" for v in DOI.VAI}
     chac = {m: o['dang'] - o['doan'] - o['may'] for m, o in vai.items()}  # mỗi lượt máy ghi là một người riêng, không cộng thành việc của một người
     ds = [('do', f'Bản mới chưa lên được: {vuong}', 'Mở Sức khỏe hệ thống để xem chỗ vướng', P.O_GOLIVE)] if gl['tt'] == 'vuong' else []
     ds += [('do', f"{ten[m]}: {r['ten']} đang hỏng", 'Trả lại đúng người làm, sửa xong mới soát tiếp', '#phong-claude') for m in ten for r in vai[m]['ds'] if r['loai'] == 'hong']

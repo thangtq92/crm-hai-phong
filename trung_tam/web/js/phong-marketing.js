@@ -8,7 +8,7 @@
   const mat = v => html`<img class="pmk-mat" src="/tt/img/dt-${v.ma}.svg" alt="" width="72" height="72" loading="lazy">`;
   /* Bốn thợ làm ra ấn phẩm nhận đơn ở màn Xưởng ấn phẩm của dự án, vai khác nhận ở Trợ lý chuyên môn */
   const giao = (d, v) => v.ma.startsWith('media-lam-') ? `/${d.da.ma}/#an-pham?dat=${v.ma.slice(10).replace('-', '_')}` : `/${d.da.ma}/#tro-ly-cm?skill=${v.ma}`;
-  const hoSo = (d, v) => App.modal({ tieuDe: v.ten, huongDan: 'phong-marketing', than: html`<div class="pmk-hs">${mat(v)}<div><b>${v.viec}.</b><p class="mo">${noi(v, d)}</p></div></div>
+  const hoSo = (d, v) => App.modal({ tieuDe: `${v.nguoi}, ${v.ten}`, huongDan: 'phong-marketing', than: html`<div class="pmk-hs">${mat(v)}<div><b>${v.viec}.</b><p class="mo">${noi(v, d)}</p></div></div>
     <dl class="pmk-dl"><div><dt>Nhận</dt><dd>${v.nhan}</dd></div><div><dt>Trả</dt><dd>${v.tra}</dd></div><div><dt>Không làm</dt><dd>${v.khong}</dd></div>
     ${v.buoc.length ? html`<div><dt>Bước</dt><dd>${v.buoc.map(n => d.buoc[n - 1].ten).join(', ')}</dd></div>` : ''}</dl>
     ${d.da && d.co_so ? html`<p class="pmk-nut"><a class="nut chinh" href="${v.nay ? giao(d, v) : `/${d.da.ma}/#tro-ly-cm?tab=kho`}">${icon(v.nay ? 'them' : 'dich')}<span>${v.nay ? 'Giao việc' : 'Nạp đội vào dự án'}</span></a></p>` : ''}` });
@@ -19,7 +19,7 @@
     <p class="mo">Bấm mã để chép, dán vào cuối link landing khi đăng bài hay chạy quảng cáo. Khách vào từ link đó sẽ được đếm đúng ngành.</p></section>`;
   const NHIP = 45000; /* mili giây hỏi lại số một lần; ẩn thẻ trình duyệt thì ngừng */
   const veDoi = async (doi, el, q) => {
-    const hoi = () => ({ doi, da: q.da }), oVai = d => v => html`<li><button type="button" class="${d.co_so ? tt(v) : ''}" data-pmk-vai="${v.ma}">${mat(v)}<b>${v.ngan}</b><span>${noi(v, d)}</span></button></li>`;
+    const hoi = () => ({ doi, da: q.da }), oVai = d => v => html`<li><button type="button" class="${d.co_so ? tt(v) : ''}" data-pmk-vai="${v.ma}">${mat(v)}<b>${v.nguoi}</b><small>${v.ngan}</small><span>${noi(v, d)}</span></button></li>`;
     let d = await api.get('/tt/api/phong-marketing', hoi()), S = null, cu = ''; const nay = pmkNoi(doi, q), b = d.buoc[nay.n - 1], viec = !b && d.da && DOI[doi][3], toanCanh = !b && !nay.the;
     const doiAgent = () => html`<section class="khoi"><div class="khoi-dau"><h2>Đội ${fmt.so(d.vai.length)} agent</h2><small class="mo">Bấm vào một agent để xem việc và giao việc</small></div>${[{ so: 0, ten: 'Trưởng phòng' }, ...d.buoc].map(x => { const ds = d.vai.filter(v => (v.buoc[0] || 0) === x.so); return ds.length ? html`<h3 class="pmk-nhom">${x.so ? `Bước ${x.so}. ` : ''}${x.ten}</h3><ul class="pmk-doi">${ds.map(oVai(d))}</ul>` : ''; })}</section>`;
     const tom = () => { const dem = pmkDem(d, d.vai), cho = d.cong.reduce((a, c) => c.cho == null ? a : (a || 0) + c.cho, null); return pmkTom([['Việc đội đang làm', dem('dang')], ['Bài của agent chờ duyệt', dem('cho')], ['Đang chờ ở hai cổng', cho], ['Bị dừng, 7 ngày', dem('hong'), '', true], ['Đã xong, 7 ngày', dem('dat7')]]); };

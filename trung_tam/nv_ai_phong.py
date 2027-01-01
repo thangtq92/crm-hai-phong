@@ -78,7 +78,7 @@ def lap(doi):
                                             + ([] if kem else [f'<@{chu}> bấm Thêm người giúp tôi nhé, tôi chưa tìm được đúng tài khoản của người cần mời cùng.'])))
         for v in CA.DOI[doi].VAI if goc else ():
             if v['ma'] != truong:
-                T.ghi_tin(d, pid, tk[v['ma']], f"Chào cả nhà, tôi là {v['ten']}. Việc của tôi: {v['viec'][:1].lower()}{v['viec'][1:]}. {v['khong']}.", goc=goc)
+                T.ghi_tin(d, pid, tk[v['ma']], f"Chào cả nhà, tôi là {v['nguoi']}, phụ trách {v['ten']}. Việc của tôi: {v['viec'][:1].lower()}{v['viec'][1:]}. {v['khong']}.", goc=goc)
         ai = T.nguoi_trong(pid, d)
     T.danh_thuc(ai)
 

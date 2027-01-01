@@ -69,7 +69,7 @@ const b5dLam = (d, { chon, buoc, kieu, doc, im }) => {
       H(x, -.6, z, w, 1, s, nhat(c5Mau(K.be), k), .3); H(x, -.62, z, w + .8, .4, s + .8, m, .8); V(id, x, z, w, .6, s); o[n.id] = { w: w / 2, s: s / 2, y: .8 };
       ds.forEach((v, i) => { const id2 = `a|${p.ma}|${v.ma}`, muc = B5D_AI[v.tt] || 'tat', px = x - w / 2 + 1 + b * (i % c + .5), pz = z + (Math.floor(i / c) - (h - 1) / 2) * 3.5, k2 = loai === 'a' ? id2 === chon ? 1 : .4 : k, lam = v.tt === 'dang', y = lam ? 3 : v.tt === 'hong' ? 2.6 : muc === 'tat' ? .7 : 1.4;
         H(px, .4, pz, 1.9, y, 1.9, mau(muc, k2), lam ? 1 : .3); if (lam || v.tt === 'hong') C(px, y + 1.3, pz, .6, mau(muc, k2), 1); if (lam && !im) C(px, y + 1.3, pz, .24, mau('thu', k2), 1, 1.3, i, 3); V(id2, px, pz, 2.2, y + 1.6, 2.2);
-        if (id2 === chon || chon === id && (lam || v.tt === 'hong')) nhan.push({ id: id2, p: [px, y + 2.4 + Y, pz], chu: v.ngan, cap: id2 === chon ? 0 : 2 }); }); nhan.push({ id, p: [x, 1.2 + Y, z - s / 2], chu: n.ten.replace(/^Phòng /, ''), muc: n.muc, cap: gan?.has(n.id) ? 0 : 1 }); continue; }
+        if (id2 === chon || chon === id && (lam || v.tt === 'hong')) nhan.push({ id: id2, p: [px, y + 2.4 + Y, pz], chu: `${v.goi}, ${v.ngan}`, cap: id2 === chon ? 0 : 2 }); }); nhan.push({ id, p: [x, 1.2 + Y, z - s / 2], chu: n.ten.replace(/^Phòng /, ''), muc: n.muc, cap: gan?.has(n.id) ? 0 : 1 }); continue; }
     else { H(x, -.4, z, 5.6, .7, 5.6, nhat(c5Mau(K.be), k), .3); H(x, .3, z, 2.6, 1.1, 2.6, m, .6); C(x, 3.3, z, 1.75, m, den); V(id, x, z, 5.6, 5.4, 5.6); o[n.id] = { r: 2.9, y: 2.6 }; }
     nhan.push({ id, p: [x, cao + Y, z], chu: n.ten, muc: n.muc, cap: gan?.has(n.id) ? 0 : 1, to: n.tang === 'tt' });
   }

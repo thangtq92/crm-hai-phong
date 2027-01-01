@@ -13,7 +13,7 @@
   const ng = i => S.nguoi.get(i) || { id: i, ten: 'Người đã xóa' }, ten = i => i ? ng(i).ten : 'CRM', dd = (i, co = '') => ng(i).ai ? html`<img class="dd cnb-dai ${co}" src="/tt/img/dt-${ng(i).ai}.svg" alt="" loading="lazy">` : i ? chuDau(ng(i).ten, co, ng(i)) : html`<span class="dd cnb-may ${co}">${icon('chuong')}</span>`;
   const kia = p => p.tv.find(v => v[0] !== S.toi)?.[0] || S.toi;
   /* Nhân sự AI (nv_ai.py) và người. Phòng nào có AI thì ghi rõ cả hai, phòng toàn người thì không cần */
-  const laAi = i => !!ng(i).ai, coAi = p => !!p?.tv.some(v => laAi(v[0])), nhanLoai = i => !i ? '' : laAi(i) ? html`<span class="cnb-loai ai">AI</span>` : html`<span class="cnb-loai">Người</span>`;
+  const laAi = i => !!ng(i).ai, coAi = p => !!p?.tv.some(v => laAi(v[0])), nhanLoai = i => !i ? '' : laAi(i) ? html`<span class="cnb-loai ai">AI${ng(i).chuc ? `, ${ng(i).chuc}` : ''}</span>` : html`<span class="cnb-loai">Người</span>`;
   const demTv = p => { const a = p.tv.filter(v => laAi(v[0])).length; return `${p.tv.length - a} người${a ? `, ${a} AI` : ''}`; };
   const tenDa = p => p.da ? (p.da_ten || p.da) : '';
   const tenPhong = p => p.kieu === 'nhom' ? p.ten : kia(p) === S.toi ? 'Ghi chú của tôi' : ten(kia(p));

@@ -45,7 +45,7 @@ def tinh(tu, den):
         o['so'] += 1
         if len(o['ds']) < DAI:
             o['ds'].append({'ten': ten, 'phu': phu, 'luc': luc, 'yc': yc})
-    ten = {v['ma']: v['ngan'] for v in DOI.VAI}
+    ten = {v['ma']: v['nguoi'] for v in DOI.VAI}
     d, het, moc = nen.db(), _sau(den), (dt.datetime.now() - dt.timedelta(hours=IM)).isoformat(timespec='seconds')
     from .nv_ai import KHONG_SOAT, SOAT
     ma_yc = {(r[0], r[1]) for r in d.execute("SELECT DISTINCT ma,yc FROM ai_viec WHERE yc<>'' AND soat=0")}
@@ -107,4 +107,4 @@ def bao_cao(x):
     tu, den = khoang(ky, x.q.get('ngay'))
     kq = tinh(tu, den)
     return {'ky': ky, 'tu': tu, 'den': den, 'nay': hom_nay(), 'luc': bay_gio(), 'tu_dau': _tu_dau(), 'nhom': CHAT.xem_nhom(x),
-            'nguoi': [{k: v[k] for k in ('ma', 'ten', 'ngan', 'so', 'buoc')} | {'duyet': NGUOI_DUYET.get(v['ma'], '')} | kq[v['ma']] for v in DOI.VAI]}
+            'nguoi': [{k: v[k] for k in ('ma', 'ten', 'ngan', 'nguoi', 'goi', 'so', 'buoc')} | {'duyet': NGUOI_DUYET.get(v['ma'], '')} | kq[v['ma']] for v in DOI.VAI]}

@@ -53,7 +53,8 @@ def _ghi_so(u, t, chu, nhom, ma):
     """Ghi vào ngăn Chờ duyệt. Trả {id, ma} hoặc ném Loi với câu cho người đọc."""
     dong = chu.split('\n')[0]
     tieu = dong if len(dong) <= 110 else dong[:109].rstrip() + '…'
-    ten = CA.VAI[ma]['ten'] if ma in CA.VAI else CHAT.ten_agent(ma)
+    from .nv_ai import VAI
+    ten = f"{CA.VAI[ma]['nguoi'] if ma in CA.VAI else CHAT.ten_agent(ma)} ({VAI.get(ma, ma)})"
     mo = (chu[:1500] + '\n' if chu != tieu else '') + f'Giao trong nhóm chat {nhom}, cho {ten}.' + (' Tin có ảnh, xem trong nhóm.' if t['anh'] else '')
     o = yc_nv.kiem({'tieu': tieu, 'mo': mo, 'loai': 'khac', 'uu': 3})
     return yc_sua.them(u['id'], o['hoi'], 3, 'moi', tieu=o['tieu'], loai='khac') if S.duoc_xem(u) else yc_nv.gui(u, o, yc_nv.CHAT)

@@ -46,10 +46,10 @@ Gửi quá nhiều tin trong vài giây, hoặc lặp đi lặp lại một câu
 Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat, có mạng lại CRM tự gửi tiếp, không ra hai tin. Tin nào CRM không nhận thì có nút [[Gửi lại]]. Máy dùng chung mà người khác đã đăng nhập thì tin đang chờ của bạn chưa gửi, không ra tên người kia. Đăng nhập lại tài khoản của bạn rồi bấm gửi lại. Chữ đang gõ dở được giữ riêng cho từng cuộc trò chuyện trên máy đó, đăng xuất thì xóa.
 :::
 
-Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI hoặc Người. Nhân sự AI chào người mới, sáng chia việc, trong ngày giao chỗ nào đang kẹt, cuối ngày tổng kết.
+Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI kèm vai, hoặc nhãn Người. Mỗi nhân sự AI có tên người riêng, ví dụ Phan Trung Kiên, Kiểm thử. Nhân sự AI chào người mới, sáng chia việc, trong ngày giao chỗ nào đang kẹt, cuối ngày tổng kết.
 
 Giao việc cho nhân sự AI ngay trong nhóm của họ:
-- Nhắc tên một người kèm việc cần làm. Việc vào Sổ yêu cầu ở ngăn Chờ duyệt, người đó trả lời mã việc. Được duyệt, đội nhận, làm xong đều báo lại trong đúng chủ đề.
+- Gõ @ rồi gõ tên hoặc vai, ví dụ @kiên hay @kiểm thử, chọn người, viết kèm việc cần làm. Việc vào Sổ yêu cầu ở ngăn Chờ duyệt, người đó trả lời mã việc. Được duyệt, đội nhận, làm xong đều báo lại trong đúng chủ đề.
 - Nhắc tên rồi hỏi tới đâu rồi: người đó trả lời các việc đang giữ.
 - Chào cả nhóm: Trưởng của đội trả lời tình hình chung.
 

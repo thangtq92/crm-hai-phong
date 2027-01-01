@@ -29,7 +29,7 @@ const plhHuy = (h, i = 0) => html`<i class="plh-huy ${PLH_HUY[h.ma][1]} ${h.dat 
 /* Thẻ cả đội: Trưởng dự án đứng đầu, rồi ai nhiều điểm hơn đứng trước */
 const plhDoi = d => [...d.vai].sort((a, b) => !!a.ho_so - !!b.ho_so || (b.ho_so?.diem || 0) - (a.ho_so?.diem || 0) || a.so - b.so).map(v => {
   const h = v.ho_so, huy = h?.huy.filter(x => x.dat) || [];
-  return html`<li><button type="button" class="plh-the ${plhTT(v)}" data-ho-so="${v.ma}" aria-label="Xem hồ sơ ${v.ten}">${h?.hang && h.hang <= 3 ? html`<em class="plh-hang h${h.hang}">Hạng ${h.hang}</em>` : ''}${plhMat(v)}<b class="plh-ten">${v.ngan}</b>${plhCap(v)}
+  return html`<li><button type="button" class="plh-the ${plhTT(v)}" data-ho-so="${v.ma}" aria-label="Xem hồ sơ ${v.nguoi}, ${v.ten}">${h?.hang && h.hang <= 3 ? html`<em class="plh-hang h${h.hang}">Hạng ${h.hang}</em>` : ''}${plhMat(v)}<b class="plh-ten">${v.nguoi}</b><small class="mo">${v.ngan}</small>${plhCap(v)}
     ${h ? html`${plhThanh(h)}<span class="plh-huys">${huy.length ? huy.map(plhHuy) : html`<small class="mo">Chưa có huy hiệu</small>`}</span>` : ''}<span class="plh-noi">${plhGon(plhNoi(v), 70)}</span></button></li>`;
 });
 const plhLuat = d => { const l = d.luat_hang; return html`<details class="plh-luat"><summary>Cấp bậc tính thế nào</summary><p>Điểm lấy từ việc ghi trong Sổ yêu cầu, không ai chấm tay. Việc đã lên bản ${l.diem.xong} điểm, làm xong chờ lên bản ${l.diem.cho_len} điểm, có ghi bài học thêm ${l.diem.bai} điểm. Việc không ghi agent nào làm thì không tính cho ai.</p><ol>${l.cap.map(c => html`<li><span class="plh-cap c${c.so}"><b>${c.so}</b>${c.ten}</span><small class="so">từ ${fmt.so(c.tu)} điểm</small></li>`)}</ol></details>`; };
@@ -60,7 +60,7 @@ const plhGiu = v => { const n = v.nay, o = plhPhan(n);
 /* Trưởng, Phó chưa giữ việc nào mà ghi đang cần 1 người thì trái với cột bên cạnh, nên nói đúng vai trò của họ */
 const plhCan = v => { const n = v.nay, giu = n.dang + n.hong + n.cho, noi = giu ? '' : v.ma === 'truong' ? 'Luôn có mặt' : v.ma.startsWith('pho-') && v.quan.nguoi ? 'Vào khi giao việc' : ''; return noi || !v.quan.nguoi ? html`<span class="mo">${noi || 'Chưa cần'}</span>` : html`<b class="so">${fmt.so(v.quan.nguoi)}</b> người`; };
 const plhBang = d => html`<div class="bang the pl-bang"><table><thead><tr><th>Agent</th><th>Việc chính</th><th>Đang giữ</th><th>7 ngày qua làm thật</th><th>Đang cần</th></tr></thead><tbody>${d.vai.map(v => html`<tr>
-  <td class="dau-the"><button type="button" class="pl-ten" data-vai="${v.ma}">${plMat(v)}<b>${v.so ? v.so + '. ' : ''}${v.ten}</b></button></td><td data-nhan="Việc chính" class="ca-dong">${v.viec}</td><td class="goc-the">${plhGiu(v)}</td>
+  <td class="dau-the"><button type="button" class="pl-ten" data-vai="${v.ma}">${plMat(v)}<span><b>${v.nguoi}</b><small class="mo plh-suy">${v.so ? v.so + '. ' : ''}${v.ten}</small></span></button></td><td data-nhan="Việc chính" class="ca-dong">${v.viec}</td><td class="goc-the">${plhGiu(v)}</td>
   <td data-nhan="7 ngày qua làm thật">${v.that ? html`<b>${plhLam7(v)}</b><small class="mo plh-suy">${plhLan(v)}, ${PLH_NGUON[v.that.nguon]}</small>` : html`<span class="mo">Chưa có ghi nhận</span>`}</td><td data-nhan="Đang cần" class="plh-can">${plhCan(v)}</td></tr>`)}</tbody></table></div>${d.vai.some(v => v.nay.suy) ? html`<p class="mo">Máy đoán: tin báo về không ghi ai làm, nên máy suy theo bước và tên việc, có thể sai.</p>` : ''}`;
 /* Cả đội 7 ngày: bao nhiêu việc biết ai làm, và việc đang chờ mà chưa ghi ai nhận */
 const PLH_IT = 5;  /* điện thoại hiện chừng này việc rồi mới tới nút Xem thêm */
@@ -70,7 +70,7 @@ const plhChua = (d, mo, het) => { const b = d.bang_chung, c = d.chua_giao, them 
 
 const plhHoSo = (d, ma, { moPhong }) => {
   const v = d.vai.find(x => x.ma === ma), h = v.ho_so;
-  const dlg = App.modal({ tieuDe: v.ten, rong: 'plh-hop', than: html`<div class="plh-dau">${plhMat(v, 'to')}<div><p class="plh-loi">${plhNoi(v)}</p><p class="plh-hang-cap">${plhCap(v)}${h?.hang ? html`<span class="mo">Hạng ${h.hang} trong đội, <b class="so">${fmt.so(h.diem)}</b> điểm</span>` : h ? html`<span class="mo">Chưa có điểm nên chưa xếp hạng</span>` : ''}</p>${h ? plhThanh(h) : ''}</div></div>
+  const dlg = App.modal({ tieuDe: `${v.nguoi}, ${v.ten}`, rong: 'plh-hop', than: html`<div class="plh-dau">${plhMat(v, 'to')}<div><p class="plh-loi">${plhNoi(v)}</p><p class="plh-hang-cap">${plhCap(v)}${h?.hang ? html`<span class="mo">Hạng ${h.hang} trong đội, <b class="so">${fmt.so(h.diem)}</b> điểm</span>` : h ? html`<span class="mo">Chưa có điểm nên chưa xếp hạng</span>` : ''}</p>${h ? plhThanh(h) : ''}</div></div>
     <section><h3>Báo cáo</h3>${plhBaoCao(v).map(c => html`<p>${c}</p>`)}</section>
     <section><h3>Việc đang giữ</h3>${v.nay.ds.length ? html`<ul class="plh-giu">${v.nay.ds.map(plhTienDo)}</ul>${v.nay.ds.some(r => r.suy) ? html`<p class="mo">Người làm được suy ra từ bước và tên việc.</p>` : ''}` : v.ca?.mo ? '' : html`<p class="mo">Không giữ việc nào.</p>`}${v.ca?.mo ? html`<p><b>Đang trực ${fmt.so(v.ca.mo)} việc.</b> ${v.ca.ten}</p>` : ''}</section>
     ${h ? html`<section><h3>Huy hiệu</h3><ul class="plh-ds-huy">${h.huy.map((x, i) => html`<li class="${x.dat ? '' : 'chua'}">${plhHuy(x, i)}<span><b>${x.ten}</b><small>${x.mo}</small></span><em class="so">${x.dat ? 'Đã đạt' : `${fmt.so(x.co)}/${fmt.so(x.can)}`}</em></li>`)}</ul></section>
