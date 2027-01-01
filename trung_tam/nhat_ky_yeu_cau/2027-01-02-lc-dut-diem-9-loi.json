@@ -9,10 +9,10 @@
   "luc": "2027-01-02T00:32",
   "ma": "claude/youthful-pascal-pbaiu3",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "hoi": "Giải quyết dứt điểm 9 mục ở phần Lỗi chưa sửa của bản 12.2.",
-  "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Đã ghép bản 13.0, kiểm lại rồi gộp, chưa lên trang chính.",
+  "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Bản 13.2 đã vào main, GitHub đạt đủ kèm thử tấn công, chờ chủ dự án bấm Duyệt để lên trang chính.",
   "loai_vd": "",
   "van_de": "Bài kiểm đạt nhưng bấm thật vẫn sai ở vài chỗ. Máy cài mới không mở được. Lệnh bị từ chối vẫn gọi AI. Bộ thử tấn công báo hỏng oan khi trùng cổng.",
   "giai_phap": "Chia năm luồng không chồng tệp, tối đa ba người viết cùng lúc. Người khác soát và bấm thật, sửa tới gốc, mỗi lỗi có phép kiểm giữ.",
@@ -62,7 +62,7 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2027-01-02T06:11"
    },
    {
     "ten": "Lên Golive",
