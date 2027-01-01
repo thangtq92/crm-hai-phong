@@ -1,5 +1,5 @@
 """Dữ liệu mẫu cho Trợ lý chuyên môn: hai skill, ba tệp bối cảnh (một tệp nội bộ), ba lượt ở ba trạng thái. Tên, số liệu đều bịa, không gọi AI."""
-from . import dv_tc as T, dv_tc_chay as R
+from . import dv_ap, dv_tc as T, dv_tc_chay as R  # noqa: F401 - dv_ap khai bảng mà xoa() phải dọn
 from .core import bay_gio, chen, cong_ngay, hom_nay
 
 CTX = [('mau-gioi-thieu', 'Giới thiệu công ty (mẫu)', 0, '# Công ty mẫu A\nLàm thiết bị nâng hạ từ năm 2010. Đã bàn giao 12 cầu trục cho nhà máy mẫu.\n\n- Tải trọng lớn nhất đã làm: 50 tấn\n- Bảo hành: 24 tháng'),
@@ -42,10 +42,11 @@ def xoa(db):
     cua = '(SELECT id FROM dv_tc_luot WHERE mau=1 OR skill_id IN(SELECT id FROM dv_tc_skill WHERE mau=1))'
     for bang in ('dv_tc_buoc', 'dv_tc_vong'):
         db.execute(f'DELETE FROM {bang} WHERE luot_id IN {cua}')
+    db.execute(f'DELETE FROM dv_ap WHERE luot_id IN {cua}')
     db.execute(f'DELETE FROM dv_tc_luot WHERE id IN {cua}')
     for loai, bang in (('skill', 'dv_tc_skill'), ('ctx', 'dv_tc_ctx')):
         db.execute(f'DELETE FROM dv_tc_ban WHERE loai=? AND doi_id IN(SELECT id FROM {bang} WHERE mau=1)', (loai,))
         db.execute(f'DELETE FROM {bang} WHERE mau=1')
     nv = '(SELECT id FROM users WHERE mau=1)'
-    for bang, cot in (('dv_tc_luot', 'nguoi'), ('dv_tc_luot', 'duyet_id'), ('dv_tc_skill', 'boi'), ('dv_tc_ctx', 'boi'), ('dv_tc_ban', 'boi')):
+    for bang, cot in (('dv_tc_luot', 'nguoi'), ('dv_tc_luot', 'duyet_id'), ('dv_tc_skill', 'boi'), ('dv_tc_ctx', 'boi'), ('dv_tc_ban', 'boi'), ('dv_ap', 'boi'), ('dv_ap', 'phu_id')):
         db.execute(f'UPDATE {bang} SET {cot}=NULL WHERE {cot} IN {nv}')

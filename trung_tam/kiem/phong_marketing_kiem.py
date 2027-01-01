@@ -44,7 +44,7 @@ with May(8761) as m:
     goi = {'loai': 'goi-tro-ly', 'ban': 1, 'ctx': [], 'skill': [{'ma': x, 'ten': x, 'tang': 'lam', 'huong_dan': 'Viết ngắn'} for x in ('mkt-bien-tap', 'media-bien-kich', 'qc-truc-so', 'mkta', 'viec-khac')]}
     r = tn.post('/tiep-thi/api/dv/tc/goi/nhap', {'goi': goi})
     kt('nạp gói vai vào dự án', r[0] == 200, r)
-    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 10), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 12)):
+    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 10), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 16)):
         r = chu.get(f'{D}?doi={doi}')
         kt(f'{doi}: tự chọn dự án, thấy đúng vai đã nạp', r[0] == 200 and r[1]['da']['ma'] == 'tiep-thi' and r[1]['co_so'] and r[1]['thieu'] == thieu and [v['ma'] for v in r[1]['vai'] if v['nay']] == [ma], r)
     kt('chỗ kẹt nào cũng biết mình ở bước mấy', all(n['buoc'] in range(7) for n in r[1]['nghen']) and [n['buoc'] for n in r[1]['nghen'] if 'đề bài video' in n['chu']] == [3], r[1]['nghen'])

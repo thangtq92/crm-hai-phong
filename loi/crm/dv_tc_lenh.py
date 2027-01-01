@@ -89,6 +89,8 @@ def soan(db, l, k, vong):
     elif k in KIEM:
         viec = {'soi_so': SO, 'soi_loi': GIONG, 'soi': SO + '\n\n' + GIONG}[k]
         he = f"Bạn là người kiểm độc lập: {TEN[k]}. Bạn không viết bài này và không sửa hộ, chỉ tìm lỗi.\n\n{LUAT}\n\n{viec}\n\n{DANG_KIEM}"
+        if 'https://claude.ai/artifact/' in vong['lam']:  # thợ của Xưởng ấn phẩm nộp sản phẩm thật, soi chữ thôi thì chưa đủ
+            he += '\nBản nháp có link sản phẩm. Mở được thì xem từng trang, từng ảnh ở cỡ máy tính và điện thoại: chữ tràn, chữ đè hình, sai chính tả trên ảnh, số lệch, nút không bấm được cũng là lỗi. Không mở được thì nói rõ trong "nhan_xet" là chưa xem được, không chấm như đã xem.'
         nd = [vao, cam, _the('ban_nhap', vong['lam'])]
     elif k == 'chot':
         he = lam + f"\n\nBạn đã viết <ban_nhap>, các người kiểm độc lập đã soi. Sửa lại theo <ban_kiem>. Người kiểm nói sai thì giữ nguyên và nói rõ vì sao. Chỗ thiếu nguồn thì viết {CAN}.\nTrả về bản chốt hoàn chỉnh dạng Markdown, rồi một dòng đúng như sau:\n{VACH}\nrồi danh sách: đã sửa gì, chưa sửa gì và vì sao."
