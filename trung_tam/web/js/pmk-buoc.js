@@ -6,10 +6,12 @@ const PMK = { mkt: { man: 'phong-marketing', mau: '#5b83e0', gon: ['Nghiên cứ
   qc: { man: 'phong-quang-cao', mau: '#3fae92', gon: ['Chọn hàng', 'Kế hoạch', 'Mẫu, gắn mã', 'Soát', 'Lên và trực', 'Lãi thật'], dau: 'Mục tiêu tháng, trần chi đã duyệt', the: { 5: ['du-an', 'Camp từng dự án'], 6: ['luat', 'Luật đã học'] }, lien: {} } };
 const pmkDuong = (doi, q) => { const s = new URLSearchParams(Object.entries(q).filter(([, v]) => v)).toString(); return `#${PMK[doi].man}${s ? '?' + s : ''}`; };
 /* gon: tên bước rút ngắn cho vừa mũi tên. Bước và thẻ đang mở, sai thì về Toàn cảnh, thẻ đầu */
-const pmkNoi = (doi, q) => { const n = /^[1-6]$/.test(q.buoc || '') ? +q.buoc : 0, co = n ? PMK[doi].the[n]?.[0] : 'doi'; return { n, the: q.the === co ? co : '' }; };
-const pmkNav = (doi, d, { n, the }, da) => { const con = n ? PMK[doi].the[n] : ['doi', `Đội ${fmt.so(d.vai.length)} agent`];
+/* Thẻ của Toàn cảnh: đội, và Ấn phẩm ở hai phòng làm ra ấn phẩm */
+const pmkThe = (doi, n, so = 0) => n ? PMK[doi].the[n] ? [PMK[doi].the[n]] : [] : [...(doi === 'qc' ? [] : [['an-pham', 'Ấn phẩm']]), ['doi', `Đội ${fmt.so(so)} agent`]];
+const pmkNoi = (doi, q) => { const n = /^[1-6]$/.test(q.buoc || '') ? +q.buoc : 0; return { n, the: pmkThe(doi, n).find(t => t[0] === q.the)?.[0] || '' }; };
+const pmkNav = (doi, d, { n, the }, da) => { const con = pmkThe(doi, n, d.vai.length);
   return html`<nav class="pl-sau pmk-sau" aria-label="Sáu bước của phòng"><a href="${pmkDuong(doi, { da })}" ${n ? '' : html`aria-current="step"`}><i>${icon('ban_do')}</i><span><b>Toàn cảnh</b><small>Cả luồng việc</small></span></a>${d.buoc.map(b => html`<a href="${pmkDuong(doi, { da, buoc: b.so })}" ${n === b.so ? html`aria-current="step"` : ''} title="${b.ten}"><i class="so">${b.so}</i><span><b>${PMK[doi].gon[b.so - 1]}</b><small>${b.chinh ? `${fmt.so(b.chinh[0])} ${b.chinh[1]}` : b.dang ? `${fmt.so(b.dang)} việc đang làm` : b.ra}</small></span></a>`)}</nav>
-    ${con ? html`<nav class="tab pl-the-day" aria-label="${n ? d.buoc[n - 1].ten : 'Toàn cảnh'}">${[['', n ? 'Việc của bước' : 'Luồng việc'], con].map(([k, t]) => html`<a href="${pmkDuong(doi, { da, buoc: n || '', the: k })}" ${k === the ? html`aria-current="page"` : ''}>${t}</a>`)}</nav>` : ''}`; };
+    ${con.length ? html`<nav class="tab pl-the-day" aria-label="${n ? d.buoc[n - 1].ten : 'Toàn cảnh'}">${[['', n ? 'Việc của bước' : 'Luồng việc'], ...con].map(([k, t]) => html`<a href="${pmkDuong(doi, { da, buoc: n || '', the: k })}" ${k === the ? html`aria-current="page"` : ''}>${t}</a>`)}</nav>` : ''}`; };
 const pmkTom = ds => html`<ul class="pmk-tom">${ds.map(([t, so, phu, xau]) => html`<li class="${xau && so ? 'xau' : ''}"><small>${t}</small><b class="so">${so == null ? 'Chưa có' : fmt.so(so)}</b>${phu ? html`<em>${phu}</em>` : ''}</li>`)}</ul>`;
 /* Đếm của các vai: mỗi việc chỉ tính một lần, ở bước đầu của vai, đúng cách máy chủ đếm */
 const pmkDem = (d, vai) => d.co_so ? k => vai.reduce((a, v) => a + (v.nay?.[k] || 0), 0) : () => null;

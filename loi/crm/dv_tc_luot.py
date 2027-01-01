@@ -173,6 +173,7 @@ def huy(x, b):
         raise Loi(f"Lượt này {TT[l['tt']]} rồi", 409)
     db.execute("UPDATE dv_tc_buoc SET tt='hong',loi='Đã hủy',xong=? WHERE luot_id=? AND tt IN('dang','cho') AND k<>'may'", (bay_gio(), l['id']))
     sua(db, 'dv_tc_luot', l['id'], dict(tt='huy', updated=bay_gio(), xong=bay_gio()))
+    R.bao(db, l['id'])
     nhat_ky(db, x.user['id'], 'Hủy lượt trợ lý chuyên môn', l['de'][:200])
 
 
@@ -246,6 +247,7 @@ def duyet(x, b):
         raise Loi('Chọn Đạt hoặc Trả lại')
     if b['dat']:
         sua(db, 'dv_tc_luot', l['id'], dict(tt='dat', duyet_id=uid, xong=bay_gio(), updated=bay_gio()))
+        R.bao(db, l['id'])
         return nhat_ky(db, uid, 'Duyệt kết quả trợ lý', l['de'][:200])
     gop = T.doc_dai(b.get('gop_y'), 'Góp ý', 4000)
     if len(gop) < 5:

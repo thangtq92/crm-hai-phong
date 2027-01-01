@@ -1,12 +1,12 @@
 """Xưởng ấn phẩm của dự án Dịch vụ: đặt làm ảnh, landing page, slide, báo cáo. API ở api_dv_ap.py, câu đọc ở dv_ap_doc.py.
 
-Xưởng không tự gọi AI. Mỗi đơn mở một lượt ở Trợ lý chuyên môn (dv_tc_luot.py) với skill thợ của loại đó: thợ làm, hai người soát chéo, chốt, rồi người có quyền duyệt. Trạng thái đơn đọc từ lượt, không cất riêng.
+Đặt xong là có hạng mục trong Kế hoạch (dv_ap_ke_hoach.py); AI điền giúp phiếu ở dv_ap_goi_y.py. Xưởng không tự gọi AI để làm. Mỗi đơn mở một lượt ở Trợ lý chuyên môn (dv_tc_luot.py) với skill thợ của loại đó: thợ làm, hai người soát chéo, chốt, rồi người có quyền duyệt. Trạng thái đơn đọc từ lượt, không cất riêng.
 Thợ trả sản phẩm thật (link mở được) ở mục "Sản phẩm" của bản chốt. Đơn đã đạt có thể đánh dấu làm khuôn để đơn sau làm theo; khuôn làm ngoài xưởng thì thêm bằng link, không có lượt."""
 import json
 import re
 import unicodedata
 
-from . import core, dv_mkt as M, dv_tc as T, dv_tc_luot as LU, dv_tc_mo
+from . import core, dv_ap_ke_hoach as KH, dv_mkt as M, dv_tc as T, dv_tc_luot as LU, dv_tc_mo
 from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, ngay_vn, nhat_ky, one, sua
 
 core.SCHEMA += """
@@ -115,7 +115,7 @@ def khuon(db, loai, v):
 
 
 def dat(x, b):
-    """{loai, ten, de, dau_vao, khuon_id, phu_id, han, ma_gui} -> {id, luot_id}. Mở luôn một lượt; đã nối Claude thì tự gửi, chưa nối thì chờ chép tay."""
+    """{loai, ten, de, dau_vao, khuon_id, phu_id, han, ma_gui} -> {id, luot_id, hm_id}. Mở luôn một lượt; đã nối Claude thì tự gửi, chưa nối thì chờ chép tay."""
     from .dv_ap_doc import link_cua
     db, loai, ten, de = x.db, doc_loai(b.get('loai')), _ten(b.get('ten')), T.doc_dai(b.get('de'), 'Đề bài', DAI_DE)
     if len(de) < 10:
@@ -131,12 +131,17 @@ def dat(x, b):
         lk = link_cua(db, [k])[k['id']]
         phan.append(f"Làm theo khuôn: {k['ten']}" + ''.join(f"\n- {d['ten']}: {d['url']}" for d in lk[:3]) + (f"\nPhải giữ: {k['giu']}" if k['giu'] else ''))
     lenh = '\n\n'.join([*phan, de])
+    hoc = [' '.join(c.split())[:200] for c in KH.tra_lai(db, loai, *pham_vi(x), 3)]
+    if hoc and len(dai := lenh + '\n\nCác đơn trước bị trả lại vì, đừng lặp lại:\n' + '\n'.join('- ' + c for c in hoc)) <= DAI_LENH:
+        lenh = dai
     if len(lenh) > DAI_LENH:
         raise Loi('Đề bài cộng với khuôn dài quá. Rút gọn đề bài, hoặc chọn khuôn có link ngắn hơn')
     cong = 'chep' if dv_tc_mo.ly_do(db) else 'phien'
     i = LU.tao(x, dict(skill=skill, de=lenh, dau_vao=b.get('dau_vao'), so_luong=3, cong_lam=cong, cong_kiem=cong))['id']
     a = chen(db, 'dv_ap', dict(loai=loai, ten=ten, de=de, luot_id=i, khuon_id=k and k['id'], phu_id=phu, han=han, boi=x.user['id'], created=bay_gio(), updated=bay_gio()))
-    return dict(id=a, luot_id=i)
+    hm = KH.them(x, dict(id=a, ten=ten, de=de, phu_id=phu, han=han), LOAI[loai][0])
+    KH.khop(db, i)
+    return dict(id=a, luot_id=i, hm_id=hm)
 
 
 def sua_don(x, b):
@@ -162,6 +167,7 @@ def sua_don(x, b):
         _can_khuon(x)
     if d := {k: v for k, v in d.items() if v != a[k]}:
         sua(x.db, 'dv_ap', a['id'], d | dict(updated=bay_gio()))
+        KH.doi(x.db, a, d, x.user['id'], LOAI[a['loai']][0])
         nhat_ky(x.db, x.user['id'], 'Sửa ấn phẩm', a['ten'])
 
 

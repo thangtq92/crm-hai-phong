@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS dv_hm(id INTEGER PRIMARY KEY, gd_id INTEGER, ten TEXT
   uu INTEGER NOT NULL DEFAULT 0, gio REAL NOT NULL DEFAULT 0, truoc_id INTEGER, goc_id INTEGER, vuong TEXT NOT NULL DEFAULT '', vuong_luc TEXT NOT NULL DEFAULT '', cd_id INTEGER, hop_id INTEGER,
   ben TEXT NOT NULL DEFAULT 'hp', chia INTEGER NOT NULL DEFAULT 0, dt_lam INTEGER, dt_duyet INTEGER, dk_id INTEGER, yc_id INTEGER, khach_han TEXT NOT NULL DEFAULT '', khach_lan INTEGER NOT NULL DEFAULT 0, tre_khach INTEGER NOT NULL DEFAULT 0,
   han_goc TEXT NOT NULL DEFAULT '', lui INTEGER NOT NULL DEFAULT 0, cha_id INTEGER, hoan TEXT NOT NULL DEFAULT '',
-  duyet2_id INTEGER, duyet3_id INTEGER, cap INTEGER NOT NULL DEFAULT 0, cap_ai TEXT NOT NULL DEFAULT '', dong_ai TEXT NOT NULL DEFAULT '', mot_ky INTEGER NOT NULL DEFAULT 0, kho_khan TEXT NOT NULL DEFAULT '', giai_phap TEXT NOT NULL DEFAULT '',
+  duyet2_id INTEGER, duyet3_id INTEGER, cap INTEGER NOT NULL DEFAULT 0, cap_ai TEXT NOT NULL DEFAULT '', dong_ai TEXT NOT NULL DEFAULT '', mot_ky INTEGER NOT NULL DEFAULT 0, kho_khan TEXT NOT NULL DEFAULT '', giai_phap TEXT NOT NULL DEFAULT '', ap_id INTEGER,
   created TEXT NOT NULL, updated TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_buoc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, user_id INTEGER, viec TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, chung INTEGER NOT NULL DEFAULT 0, dt_id INTEGER, tra_id INTEGER);
 CREATE TABLE IF NOT EXISTS dv_muc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, ten TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER);
@@ -31,6 +31,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS dvbh_tri ON dv_bh(tri_id) WHERE tri_id IS NOT 
 CREATE INDEX IF NOT EXISTS dvh_tt ON dv_hm(bo, tt, han);
 CREATE INDEX IF NOT EXISTS dvh_gd ON dv_hm(gd_id);
 CREATE INDEX IF NOT EXISTS dvh_lam ON dv_hm(lam_id);
+CREATE INDEX IF NOT EXISTS dvh_ap ON dv_hm(ap_id) WHERE ap_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS dvh_truoc ON dv_hm(truoc_id) WHERE truoc_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS dvh_v ON dv_hm(v);
 CREATE INDEX IF NOT EXISTS dvm_hm ON dv_muc(hm_id, id);
 CREATE INDEX IF NOT EXISTS dvh_xong ON dv_hm(xong_luc) WHERE tt=3;
@@ -102,6 +104,8 @@ def duoc_lam(h, user, duyet_khac):
         ds.append('mo_lai')
     if co('hm_giao'):
         ds += ['sua', 'bo'] + (['hoan'] if h['tt'] == LAM else [])
+    if h.get('ap_id'):  # bước của hạng mục này đi theo đơn ở Xưởng ấn phẩm
+        return [v for v in ds if v in ('sua', 'bo')]
     return ds
 
 
@@ -118,6 +122,9 @@ def _ghi(db, id_, d):
     d |= dict(updated=bay_gio(), v=db.execute('SELECT COALESCE(MAX(v),0)+1 FROM dv_hm').fetchone()[0])
     if id_:
         sua(db, 'dv_hm', id_, d)
+        for k, o in (('lam_id', 'phu_id'), ('han', 'han')):  # hạng mục của một ấn phẩm: đơn đổi người, đổi hạn theo
+            if k in d:
+                db.execute(f'UPDATE dv_ap SET {o}=?,updated=? WHERE id=(SELECT ap_id FROM dv_hm WHERE id=?) AND {o} IS NOT ?', (d[k], d['updated'], id_, d[k]))
         return id_
     return chen(db, 'dv_hm', d | dict(created=d['updated']))
 
@@ -243,6 +250,8 @@ def buoc(db, user, id_, viec, b):
     dk, a = ('h.bo=0', ()) if quyen.co(user, 'xem_het') else (f"h.bo=0 AND ({cl.LAM} OR ? IN(h.duyet_id,h.duyet2_id,h.duyet3_id) OR h.boi=? OR EXISTS(SELECT 1 FROM dv_ph p WHERE p.hm_id=h.id AND p.loai IN('d1','d2','d3') AND p.ai=?))", [user['id']] * 5)
     h, (tu, ten) = lay(db, id_, dk, a), BUOC[viec]
     duyet = nguoi_duyet(db)
+    if h['ap_id']:
+        raise Loi('Hạng mục này đi theo đơn ở Xưởng ấn phẩm. Mở đơn để xem sản phẩm, duyệt hoặc trả lại', 409)
     if h['tt'] != tu:
         raise Loi(f'Hạng mục đang ở bước "{TT[h["tt"]]}", tải lại để xem bản mới', 409)
     if viec == 'gui' and chua_giao(h):
