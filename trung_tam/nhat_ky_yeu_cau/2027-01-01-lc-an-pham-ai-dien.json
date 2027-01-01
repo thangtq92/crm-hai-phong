@@ -1,0 +1,227 @@
+[
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-ap-ai-dien",
+  "luc": "2027-01-01T09:45",
+  "tt": "dang",
+  "hoi": "Viết lại tính năng ấn phẩm: nhập tên sản phẩm và mô tả, sau đó AI tự điền gợi ý và người dùng sửa lại, có nút tạo lại thì mới tự động hóa.",
+  "ket_qua": "Đang làm: AI điền sẵn cả phiếu, ba phương án, tạo lại cả phiếu hoặc từng ô; không có AI vẫn gửi luôn được.",
+  "loai_vd": "hieu",
+  "van_de": "Phiếu đặt bắt người dùng tự nghĩ và gõ từng ô.",
+  "giai_phap": "Một lần hỏi lấy ba phương án nên Tạo lại đổi ngay. Dùng AI có khóa của dự án trước, chưa có thì nhờ phiên Claude đã nối.",
+  "phat_sinh": "",
+  "bai_hoc": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:45"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-ap-quan-tri",
+  "luc": "2027-01-01T09:47",
+  "tt": "dang",
+  "hoi": "Ấn phẩm này sao không đặt ở Admin, khu vực Phòng Marketing hoặc Media luôn?",
+  "ket_qua": "Đang làm: thẻ Ấn phẩm ngay trong Phòng Marketing, Phòng Media ở Quản trị, chọn dự án ở trên đầu.",
+  "loai_vd": "hieu",
+  "van_de": "Phải rời Quản trị, mở từng dự án mới đặt được.",
+  "giai_phap": "Dùng lại đúng màn của dự án, dữ liệu và quyền vẫn tách theo dự án.",
+  "phat_sinh": "",
+  "bai_hoc": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:47"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-ap-hoc",
+  "luc": "2027-01-01T09:47",
+  "tt": "dang",
+  "hoi": "Liên tục rút ra bài học để tối ưu hơn?",
+  "ket_qua": "Đang làm: AI đọc phiếu đã đạt, lý do trả lại, kết quả sau khi dùng trước khi gợi ý; thợ cũng nhận lý do trả lại gần nhất.",
+  "loai_vd": "hieu",
+  "van_de": "Lần sau làm lại từ đầu, lặp lỗi cũ.",
+  "giai_phap": "Lấy bài học từ dữ liệu có sẵn, chỉ từ đơn người hỏi được xem.",
+  "phat_sinh": "",
+  "bai_hoc": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:47"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-ap-ke-hoach",
+  "luc": "2027-01-01T09:48",
+  "tt": "dang",
+  "hoi": "Sau khi đặt thì tự đưa vào kế hoạch việc, thực thi. Làm cái gì cũng cần có luồng thực hiện bài bản đầy đủ.",
+  "ket_qua": "Đang làm: đặt xong có hạng mục trong Kế hoạch, tự theo từng bước của đơn; duyệt Đạt thì mở việc đem ra dùng, đo, rút bài học.",
+  "loai_vd": "hieu",
+  "van_de": "Đơn nằm riêng ở Xưởng, Kế hoạch không biết.",
+  "giai_phap": "Trạng thái chỉ đổi ở một nơi là lượt của Trợ lý, hạng mục đi theo. Người thật vẫn duyệt và bấm đăng.",
+  "phat_sinh": "",
+  "bai_hoc": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:48"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-landing-mkt",
+  "luc": "2027-01-01T09:49",
+  "tt": "dang",
+  "hoi": "Chuyển đi, landing và website phải để MKT.",
+  "ket_qua": "Đang làm: thợ landing chuyển từ Phòng Media sang Phòng Marketing.",
+  "loai_vd": "hieu",
+  "van_de": "Thợ landing đang xếp ở Media.",
+  "giai_phap": "Giữ nguyên mã vai để gói đã nạp vẫn dùng được, chỉ đổi phòng.",
+  "phat_sinh": "",
+  "bai_hoc": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:49"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
