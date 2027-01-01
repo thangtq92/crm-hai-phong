@@ -242,10 +242,10 @@ def dua(x, b):
     _ghi(db, h['id'], dict(y_dinh=f"{viec} {d['dia_chi']}") | ({'cm_gui': json.dumps(w['chuyen_muc'])} if gui_cm else {}))
     db.commit()  # xuống đĩa trước khi gọi mạng: máy tắt giữa chừng vẫn còn dấu
 
-    def luu_ma(ma, cm):
+    def luu_ma(ma, cm, dau_w):
         with core.LOCK:
             c = core.db()
-            _ghi(c, h['id'], dict(wp_id=ma, trang=d['dia_chi'], tt=w['tt'] if w['wp_id'] else 'nhap', cm_goc=json.dumps(cm)))
+            _ghi(c, h['id'], dict(wp_id=ma, trang=d['dia_chi'], tt=w['tt'] if w['wp_id'] else 'nhap', cm_goc=json.dumps(cm), dau_web=dau_w))
             c.commit()
     p, nhac = _chay(x, h['id'], lambda: G.gui(d, h, w, viec, hen, luu_ma, b.get('van_gui') is True), dict(y_dinh=cu['y_dinh'], cm_gui=json.dumps(cu['cm_gui'])))
     tt, them = G.trang_thai(p) if p else 'go', dict(loi='', cho=0, y_dinh='')

@@ -116,6 +116,20 @@ def _mat_mang(t, g, ok, ko):
         ko(f'lần đầu, sửa tay, {buoc}: đưa tiếp thì hỏi trước', t.s1.post('dv/web/dua', id=i, viec='dang'), 409, 'sửa tay')
         ok(f'lần đầu, sửa tay, {buoc}: còn nguyên, xác nhận rồi mới thay', _moi(g)['title'] == 'Tên sửa tay' and t.s1.post('dv/web/dua', id=i, viec='dang', van_gui=True)[0] == 200 and _moi(g)['title'] != 'Tên sửa tay')
         t.ql.post('dv/web/dua', id=i, viec='go')
+    # tạo được bản nháp nhưng website từ chối lệnh đăng: sửa tay thì phải hỏi, không sửa thì không hỏi oan
+    for sua in (True, False):
+        i = bai(t, ngay=2)
+        g.hong = {('POST', '/wp-json/wp/v2/posts/'): 403}
+        r = t.s1.post('dv/web/dua', id=i, viec='dang')
+        g.hong = {}
+        ok('website từ chối lệnh đăng: bản nháp còn đó, không còn ý định dở', r[0] >= 400 and _moi(g)['status'] == 'draft' and t.sql('SELECT y_dinh FROM dv_web WHERE bai_id=?', i) == [('',)], r)
+        if sua:
+            _moi(g)['content'] = 'Sửa tay <!-- ' + _moi(g)['content'].split('<!-- ')[1]
+            ko('bị từ chối rồi sửa tay: đưa lại thì hỏi trước', t.s1.post('dv/web/dua', id=i, viec='dang'), 409, 'sửa tay')
+            ok('bị từ chối rồi sửa tay: phần sửa còn nguyên', _moi(g)['content'].startswith('Sửa tay'))
+        r = t.s1.post('dv/web/dua', id=i, viec='dang', **({'van_gui': True} if sua else {}))
+        ok('bị từ chối rồi đưa lại: lên được, không hỏi oan', r[0] == 200 and _moi(g)['status'] == 'publish', r)
+        t.ql.post('dv/web/dua', id=i, viec='go')
     # lệnh không tới nơi: chưa hết giờ chờ thì chưa được coi là chưa làm
     i = bai(t, ngay=2)
     _dut(t, g, i, 'hen', lam=False)

@@ -124,7 +124,7 @@ def khop(p, w, viec, hen):
 
 
 def gui(d, b, w, viec, hen, luu_ma, de):
-    """Cả một lượt đưa lên. w['y_dinh'], w['cm_gui']: của lượt trước. luu_ma(mã bài WordPress, chuyên mục mặc định): gọi ngay khi biết mã. de: đồng ý đè lên chỗ sửa tay. -> (bài trên website, [câu nhắc])"""
+    """Cả một lượt đưa lên. w['y_dinh'], w['cm_gui']: của lượt trước. luu_ma(mã bài WordPress, chuyên mục mặc định, dấu bản trên website): gọi ngay khi biết mã. de: đồng ý đè lên chỗ sửa tay. -> (bài trên website, [câu nhắc])"""
     p = hoi(d, w['wp_id']) if w['wp_id'] else tim(d, w['ma']) if viec == 'go' else None
     muon, nhac = VIEC[viec][0], []
     if viec == 'go' and not p:
@@ -137,7 +137,7 @@ def gui(d, b, w, viec, hen, luu_ma, de):
         p = p or tim(d, w['ma'])
         xet = bool(p) and not w['wp_id']  # bài do lượt dở tạo ra: có thể đã có người sửa
         p = p or _tao(d, w['ma'], than)  # tạo không kèm chuyên mục nên website tự xếp vào chuyên mục mặc định: nhớ lại để sau này trả về
-        luu_ma(p['id'], so_cm(p))
+        luu_ma(p['id'], so_cm(p), KHAC if xet and sua_tay(p, b, w) else dau_tho(p))  # có dấu ngay từ lúc tạo: lệnh đăng bị từ chối rồi có người sửa tay thì lượt sau vẫn biết
     elif not cm and w['cm_gui'] and viec != 'go' and not (cm := w['cm_goc']):
         nhac.append('Bài vẫn nằm ở chuyên mục cũ trên website. Chọn chuyên mục khác ở CRM, hoặc đổi trong WordPress')
     than |= {'categories': cm} if cm else {}

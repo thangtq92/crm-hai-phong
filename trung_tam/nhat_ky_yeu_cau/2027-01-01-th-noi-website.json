@@ -9,7 +9,7 @@
   "luc": "2027-01-01T10:47",
   "ma": "viec/th-noi-website",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "th",
   "hoi": "Đưa tất cả các nội dung bạn đề xuất thành kế hoạch và chức năng trên CRM, sau đó tổ chức Agent làm và giao việc thực hiện. Cần gì tôi sẽ duyệt và hỗ trợ.",
   "ket_qua": "Màn Website trong mọi dự án Dịch vụ: nối WordPress, đưa bài đã duyệt lên bằng một nút, chấm bài cho Google và AI tìm kiếm, đo sức khỏe trang, nạp kế hoạch sáu đợt 36 việc. Gom kèm nhánh sao lưu khi dữ liệu đứng yên.",
@@ -33,12 +33,12 @@
    },
    {
     "ten": "Soát bảo mật",
-    "luc": "2027-01-01T16:20",
+    "luc": "2027-01-01T16:08",
     "ai": "bao-mat"
    },
    {
     "ten": "Kiểm đi thử",
-    "luc": "",
+    "luc": "2027-01-01T20:45",
     "ai": "kiem-thu"
    },
    {
@@ -50,7 +50,7 @@
     "luc": ""
    }
   ],
-  "phat_sinh": "Soát bảo mật lần đầu thấy 9 lỗi, lần hai thấy 4 lỗi nhẹ, đã sửa hết. Trung tâm thiếu hai đường xác nhận mật khẩu nên Chủ không nối được website, chỉ lộ khi chạy qua Trung tâm thật.",
+  "phat_sinh": "Soát bảo mật lần đầu thấy 9 lỗi, lần hai thấy 4 lỗi nhẹ, đã sửa hết. Trung tâm thiếu hai đường xác nhận mật khẩu nên Chủ không nối được website, chỉ lộ khi chạy qua Trung tâm thật. Kiểm thử đi tay thấy 5 đường làm mất phần sửa tay hoặc báo sai trạng thái, đã sửa và có phép kiểm.",
   "bai_hoc": "Gọi ra ngoài thì ghi ý định xuống đĩa trước khi gửi, mất câu trả lời thì coi là chưa rõ, không coi là hỏng. Đường đặt khóa mới phải thử qua Trung tâm, không chỉ thử riêng dự án.",
   "phieu": {
    "muc_tieu": "Đưa bài đã duyệt từ CRM lên website và biết website đang cần sửa gì",
@@ -89,6 +89,11 @@
     "ma": "bao-mat",
     "viec": "soát hai lượt: khóa, quyền, mạng nội bộ, đăng trùng, duyệt đúng bản",
     "ket_qua": "lượt một 9 lỗi, lượt hai 4 lỗi nhẹ, đã sửa hết; 112 cách tấn công bị chặn"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "đi thử hai lượt trên màn thật, máy tính và điện thoại",
+    "ket_qua": "lượt một 4 lỗi, lượt hai còn 1 đường hiếm, đã sửa hết và có phép kiểm"
    }
   ],
   "do": {
