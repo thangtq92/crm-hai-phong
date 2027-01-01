@@ -156,7 +156,7 @@ def bao_bat():
     with ghi() as d:
         if d.execute("INSERT OR IGNORE INTO rieng VALUES('ai_noi_bao',?)", (nen.bay_gio(),)).rowcount:
             for doi, truong in CA.TRUONG.items():
-                if (p := PH.nhom(d, doi)) and PH.noi(d, p, truong, 'Từ nay hỏi được chúng tôi bằng lời thường: nhắc tên kèm câu hỏi. Câu hỏi và các tin trước đó của chính bạn trong chủ đề được gửi tới AI Claude. Máy bỏ câu có thông tin khách, tiền, địa chỉ, mật khẩu, nhưng không bắt được hết, nhất là tên viết thường. Đừng viết thông tin khách khi hỏi AI. Giao việc vẫn như cũ.'):
+                if (p := PH.nhom(d, doi)) and PH.noi(d, p, truong, 'Từ nay hỏi được chúng tôi bằng lời thường: nhắc tên kèm câu hỏi. Câu hỏi và các tin trước đó của chính bạn trong chủ đề được gửi tới AI Claude. Máy chỉ chặn được câu có dấu hiệu dễ nhận. Tên viết thường, số tiền viết bằng chữ, mật khẩu không ghi rõ vẫn có thể gửi đi. Đừng viết thông tin khách khi hỏi AI. Giao việc vẫn như cũ.'):
                     can |= set(T.nguoi_trong(p, d))
     T.danh_thuc(can)
 
