@@ -104,9 +104,9 @@ with May(0) as m:
     # ---------- Máy nào chạy ----------
     sach()
     them(90001, 'don: việc một')
-    kt('máy chạy thử không mở phiên, không có luồng nền', T.mot_lan() == '' and not LUOT and T.khoi_tao() is None and not any(t.name == 'yc-tu-giao' for t in threading.enumerate()))
+    kt('máy chạy thử không mở phiên, không có luồng nền', T.mot_lan() == '' and not LUOT and T.chay() is None and not any(t.name == 'yc-tu-giao' for t in threading.enumerate()))
     KD.so_loi.BAN, KD.goi_thue.LA_KHACH = 'thu', True
-    kt('bản khách thuê không mở phiên, không có luồng nền', T.mot_lan() == '' and not LUOT and T.khoi_tao() is None and not any(t.name == 'yc-tu-giao' for t in threading.enumerate()))
+    kt('bản khách thuê không mở phiên, không có luồng nền', T.mot_lan() == '' and not LUOT and T.chay() is None and not any(t.name == 'yc-tu-giao' for t in threading.enumerate()))
     KD.goi_thue.LA_KHACH = False
     T._luu(T.GOC)
     kt('đang tắt thì không mở phiên', T.mot_lan() == '' and not LUOT and dong(90001)[0] == 'hang')
