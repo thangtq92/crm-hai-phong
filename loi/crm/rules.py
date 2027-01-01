@@ -33,8 +33,6 @@ def lay_khach(db, cid, user=None):
     return c
 
 
-
-
 def dang_su_co(db, cid):
     return db.execute("SELECT 1 FROM incidents WHERE customer_id=? AND status='Đang xử lý'", (cid,)).fetchone() is not None
 

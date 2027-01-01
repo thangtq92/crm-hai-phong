@@ -174,7 +174,7 @@
   "du_an/msmile/ads_that.py": "64923b14ca7c"
  },
  "doc-so-moi-sang": {
-  "loi/web/js/dashboard.js": "79c84585723e",
+  "loi/web/js/dashboard.js": "bac38d0df02c",
   "loi/web/js/bc-tong-quan.js": "ca80cf7883d1",
   "loi/web/js/bieu-do.js": "11d70d4536d7",
   "loi/web/js/ten-gon.js": "720464a71d55",
@@ -423,7 +423,7 @@
   "loi/web/js/cham-lai.js": "9c9da9316d77",
   "loi/web/js/quy-trinh.js": "0099b660ff21",
   "loi/web/js/viec.js": "d18ecf9ec456",
-  "loi/web/js/khach.js": "3d6c8dd45f98",
+  "loi/web/js/khach.js": "69aa17d6d493",
   "loi/web/js/mat-khach.js": "4e6dff14584b"
  },
  "khach-khieu-nai": {
@@ -431,10 +431,10 @@
   "loi/crm/loi_lo.py": "a9af780e9663",
   "loi/web/js/so-khieu-nai.js": "fc05245a9da6",
   "loi/web/js/ho-so.js": "b7e2ef1cb269",
-  "loi/crm/rules.py": "a553b4dffad4"
+  "loi/crm/rules.py": "98dbecd47bab"
  },
  "khach-khong-nghe-may": {
-  "loi/crm/rules.py": "a553b4dffad4",
+  "loi/crm/rules.py": "98dbecd47bab",
   "loi/crm/core.py": "2b72a87ce4d2",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tien-trinh.js": "a95379e441d5",
@@ -442,7 +442,7 @@
  },
  "khach-moi-bi-nguoi": {
   "loi/crm/api_viec.py": "402c97bc07ab",
-  "loi/crm/rules.py": "a553b4dffad4",
+  "loi/crm/rules.py": "98dbecd47bab",
   "loi/crm/du_an.py": "7bf99a7a6ee8",
   "loi/crm/core.py": "2b72a87ce4d2",
   "loi/web/js/viec.js": "d18ecf9ec456",
@@ -456,7 +456,7 @@
  "khach-mua-mot-lan": {
   "loi/crm/sau_mua.py": "3d89709f390f",
   "loi/web/js/sau-mua.js": "536ea998d89d",
-  "loi/crm/rules.py": "a553b4dffad4",
+  "loi/crm/rules.py": "98dbecd47bab",
   "loi/crm/du_an.py": "7bf99a7a6ee8",
   "loi/crm/quy_trinh.py": "015ee06c12e1",
   "loi/web/js/quy-trinh.js": "0099b660ff21",
@@ -533,7 +533,7 @@
   "loi/web/js/lich.js": "f8f138ae05b1",
   "loi/web/js/lich-hop.js": "2fd27d6a018e",
   "loi/crm/api_lich.py": "ec4ce57734b9",
-  "loi/crm/rules.py": "a553b4dffad4"
+  "loi/crm/rules.py": "98dbecd47bab"
  },
  "marketing-ban-giao-kinh-doanh": {
   "trung_tam/api_da_tinh_nang.py": "c3501c05bf59",
@@ -556,9 +556,9 @@
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tro-ly.js": "03dc867064cc",
-  "loi/web/js/dashboard.js": "79c84585723e",
+  "loi/web/js/dashboard.js": "bac38d0df02c",
   "loi/web/js/khoi-dong.js": "ebb82391a272",
-  "loi/crm/rules.py": "a553b4dffad4",
+  "loi/crm/rules.py": "98dbecd47bab",
   "loi/web/js/huong-dan.js": "a251ddbe6fee",
   "loi/web/js/noi-lai.js": "49040e225d08",
   "loi/web/js/loc-hinh.js": "366832b19dab",
