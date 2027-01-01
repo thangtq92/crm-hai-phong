@@ -232,5 +232,58 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 02/01, đặc tả mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJssuacy7hxp7zgYmE8",
+  "ma": "claude/keen-ride-3hlz3q",
+  "id": "cloud-0201-xoa-mau",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "duyet": [],
+  "luc": "2027-01-02T00:45",
+  "loai_vd": "",
+  "hoi": "Cấm bịa số liệu, data trên toàn bộ hệ thống. Xóa hẳn khách mẫu",
+  "ket_qua": "Đang viết phần tự dọn khi bản mới lên. Chưa xóa dòng nào trên kho thật.",
+  "van_de": "Phiên cloud không có quyền xóa trên kho thật và chưa biết kho nào đang có khách mẫu.",
+  "giai_phap": "Sao lưu rồi xóa đúng một lần lúc khởi động bản mới, có nhật ký số dòng.",
+  "phieu": {
+   "muc_tieu": "Không còn khách mẫu, số bịa trong CRM",
+   "pham_vi": "Kho các dự án của công ty, số công ty, Trang của tôi, Vinh danh",
+   "phai": [
+    "BACK UP rồi mới xóa",
+    "DELETE chỉ dòng đánh dấu là mẫu"
+   ],
+   "khong": [
+    "DELETE dòng thật",
+    "DELETE trong kho công ty thuê"
+   ],
+   "xong": [
+    "Số khách thật trước và sau bằng nhau, khách mẫu bằng 0",
+    "Sao lưu lỗi thì không xóa"
+   ],
+   "vi_du": "Kho 200 khách thật, 20 khách mẫu. Assistant: còn đúng 200 khách thật."
+  },
+  "tien_trinh": [
+   {
+    "ten": "Soát toàn hệ thống",
+    "luc": "2027-01-02T00:45"
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên bản, xóa thật",
+    "luc": ""
+   }
+  ]
  }
 ]
