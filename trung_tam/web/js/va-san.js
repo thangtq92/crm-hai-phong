@@ -15,8 +15,8 @@
   const NU = new Set('pho-chat-luong dieu-phoi phan-tich-nghiep-vu thiet-ke lap-trinh-man bao-mat mkt-nghien-cuu mkt-website mkt-thiet-ke mkt-cham-khach media-truong media-soi-kenh media-xay-kenh media-anh media-dung-phim media-kiem-hinh media-lam-anh media-lam-landing media-lam-slide qc-truong qc-chon-hang qc-soi-mau qc-ke-hoach qc-len-camp qc-lai-that'.split(' '));
   const NHO = window.CanhNho('van-phong-ai', () => 'hp-va-canh-' + (App.me?.id || ''), () => VP.BOI_CANH, 'ngang');
 
-  VP.vanPhongAi = (cho, d0, { TT, XEP, dem }) => {
-    let d = d0, SAN = null, chon = null, loc = ''; const PHONG = VP.PHONG.map(p => ({ ...p, ten: O[p.id][0] })), A = new Map();
+  VP.vanPhongAi = (cho0, d0, { TT, XEP, dem }) => {
+    let cho = cho0, hong = false, d = d0, SAN = null, chon = null, loc = ''; const PHONG = VP.PHONG.map(p => ({ ...p, ten: O[p.id][0] })), A = new Map();
     const doc = () => { A.clear(); for (const p of d.phong) for (const v of p.vai) A.set(v.ma, { ...v, p, ph: CHO[v.ma] || TAT[p.ma], lam: v.tt === 'dang' || v.tt === 'doan' }); }, hien = () => [...A.values()].filter(v => !loc || v.p.ma === loc), noi = v => v.tt === 'cho' ? 'tra' : v.ph, mat = v => html`<img class="dd pl-mat" style="--m:${MAU[v.p.ma]}" src="/tt/img/dt-${v.ma}.svg" alt="">`; doc();
     const goc = document.createElement('div'); goc.className = 'bd-san vp-san pl-san va-san meo';
     ve(goc, html`<div class="vp-cho" role="status"><i></i><p data-i="cho">Đang mở văn phòng</p></div>
@@ -54,10 +54,10 @@
     const re = (id, h) => { const v = A.get(id); if (!v) return false; h.classList.add('nho'); h.classList.remove('hep'); ve(h, than(v)); return true; };
     const doiCanh = async ma => { goc.classList.remove('xong'); bao_('Đang đổi bối cảnh'); await new Promise(r => setTimeout(r, 350)); try { await SAN.doiCanh(ma); NHO.chon(ma); } catch { App.toast('Chưa đổi được bối cảnh. Kiểm tra mạng rồi thử lại', 'loi'); } xep(); requestAnimationFrame(() => goc.classList.add('xong')); };
     const nha = { canh: VP.canhAi ||= VP.dungCanh(), PHONG, ten: 'Văn phòng của đội agent nhìn từ trên cao', le: [54, 92], leHep: [112, 120], anh: { san: VP.ANH.san, dinh: VP.ANH.dinh, man: VP.anhMan(VP.ANH) } };
-    const xong = VP.San(goc, { chon: id => mo(id), phong: id => mo(chon === id ? null : id), nhan, the: re, hong: () => { const c = NHO.nay(); if (c !== 'ngang' && !document.hidden) VP.canhHong(c, NHO); SAN = null; goc.remove(); if (cho.isConnected) ve(cho, html`<p class="nhac vang">${icon('canh')}<span>Hình 3D vừa bị trình duyệt tắt. Mở lại màn này để xem tiếp.</span></p>`); } }, bao_, nha).then(async s => {
+    const xong = VP.San(goc, { chon: id => mo(id), phong: id => mo(chon === id ? null : id), nhan, the: re, hong: () => { hong = true; const c = NHO.nay(); if (c !== 'ngang' && !document.hidden && goc.isConnected) VP.canhHong(c, NHO); SAN = null; goc.remove(); if (cho.isConnected) ve(cho, html`<p class="nhac vang">${icon('canh')}<span>Hình 3D vừa bị trình duyệt tắt. Mở lại màn này để xem tiếp.</span></p>`); } }, bao_, nha).then(async s => {
       SAN = s; const m = NHO.nay(); if (m !== 'ngang') { bao_('Đang dựng tòa nhà'); try { await s.doiCanh(m); } catch { VP.canhHong(m, NHO); App.toast('Chưa dựng được tòa nhà, đang mở mặt bằng một tầng', 'loi'); } }
       VP.chonCanh(goc, doiCanh, NHO); xep(); requestAnimationFrame(() => goc.classList.add('xong'));
     });
-    return { xong, mo: id => mo(id, 1), dat(m) { d = m; doc(); if (chon && !A.has(chon) && !PHONG.some(p => p.id === chon)) chon = null; xep(); }, _xem: () => ({ SAN, A, noi }) };
+    return { xong, hong: () => hong || !!SAN?.hong, ganLai(c, m) { cho = c; ve(c, ''); c.append(goc); this.dat(m); SAN?.bat(); }, mo: id => mo(id, 1), dat(m) { d = m; doc(); if (chon && !A.has(chon) && !PHONG.some(p => p.id === chon)) chon = null; xep(); }, _xem: () => ({ SAN, A, noi }) };
   };
 })();

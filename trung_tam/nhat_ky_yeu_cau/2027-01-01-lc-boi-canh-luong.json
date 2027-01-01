@@ -83,12 +83,25 @@
     "luc": "2027-01-01T09:45"
    },
    {
+    "ten": "Kiểm thử",
+    "luc": "2027-01-01T10:00",
+    "ai": "kiem-thu",
+    "kq": "Không có lỗi nặng, ba lỗi nhẹ đã sửa"
+   },
+   {
     "ten": "Lên Golive",
     "luc": ""
    }
   ],
   "phat_sinh": "Sàn làm việc của ba phòng Marketing, Media, Quảng cáo cũng đổi màu theo cho cùng một kiểu.",
-  "bai_hoc": "Làm cảnh mới thì mở cảnh chủ dự án từng khen ra so cạnh nhau trước khi giao."
+  "bai_hoc": "Làm cảnh mới thì mở cảnh chủ dự án từng khen ra so cạnh nhau trước khi giao.",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử trên máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
+   }
+  ]
  },
  {
   "tk": "lc",
@@ -104,7 +117,7 @@
   "hoi": "Tất cả các màn hình view trực quan trên hệ thống đều cần có Tính năng mở full màn hình ở góc trên bên phải trong màn hình hiển thị",
   "ket_qua": "Mọi hình trực quan có nút mở toàn màn hình ở góc trên bên phải, trên máy tính lẫn điện thoại: luồng việc, Bản đồ 5D, Đội agent, Phòng Claude, Sức khỏe hệ thống, Cấu trúc mã, Bản đồ bộ não, Văn phòng, Bản đồ giao hàng. Rê chuột vào nút vẫn thấy rõ hình nút.",
   "van_de": "Mỗi màn một kiểu, có màn không có nút. Ở Văn phòng, rê chuột vào thì nút trắng chữ trắng nên mất hình. iPhone không cho trang web mở toàn màn hình.",
-  "giai_phap": "Một chỗ chung trong phần phóng to tự gắn nút cho mọi hình. iPhone thì phóng kín khung trang. Đổi màu lúc rê chuột. Bản đồ bộ não và Bản đồ giao hàng chưa thử được trên máy tạm vì thiếu dữ liệu.",
+  "giai_phap": "Một chỗ chung trong phần phóng to tự gắn nút cho mọi hình. iPhone thì phóng kín khung trang. Đổi màu lúc rê chuột.",
   "loai_vd": "loi",
   "ban": "11.2",
   "ma": "claude/project-thread-gbatpo",
@@ -118,12 +131,25 @@
     "luc": "2027-01-01T09:42"
    },
    {
+    "ten": "Kiểm thử",
+    "luc": "2027-01-01T10:00",
+    "ai": "kiem-thu",
+    "kq": "Không có lỗi nặng, ba lỗi nhẹ đã sửa"
+   },
+   {
     "ten": "Lên Golive",
     "luc": ""
    }
   ],
   "phat_sinh": "Nút toàn màn hình của Văn phòng trên điện thoại trước đây nằm ở hàng dưới, đã đưa lên góc trên.",
-  "bai_hoc": "Nút dùng ở nhiều màn thì gắn từ một chỗ chung, màn mới chỉ khai tên khung."
+  "bai_hoc": "Nút dùng ở nhiều màn thì gắn từ một chỗ chung, màn mới chỉ khai tên khung.",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử trên máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
+   }
+  ]
  },
  {
   "tk": "lc",
@@ -150,14 +176,27 @@
    },
    {
     "ten": "Viết xong",
-    "luc": "2027-01-01T10:05"
+    "luc": "2027-01-01T09:48"
+   },
+   {
+    "ten": "Kiểm thử",
+    "luc": "2027-01-01T10:00",
+    "ai": "kiem-thu",
+    "kq": "Không có lỗi nặng, ba lỗi nhẹ đã sửa"
    },
    {
     "ten": "Lên Golive",
     "luc": ""
    }
   ],
-  "phat_sinh": "Tên phòng trên hình dài thì đè nhau, rút còn một hai chữ, chấm màu cho biết của phòng nào.",
-  "bai_hoc": "Cần không gian mới thì đếm chỗ ngồi của mặt bằng có sẵn trước, xếp khéo là khỏi dựng lại."
+  "phat_sinh": "Tên phòng trên hình dài thì đè nhau, rút còn một hai chữ, chấm màu cho biết của phòng nào. Chủ dự án dặn thêm làm gì cũng cần luồng thực hiện đầy đủ, nên đầu màn có dãy sáu bước từ Giao việc tới Bài học.",
+  "bai_hoc": "Cần không gian mới thì đếm chỗ ngồi của mặt bằng có sẵn trước, xếp khéo là khỏi dựng lại.",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử trên máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
+   }
+  ]
  }
 ]

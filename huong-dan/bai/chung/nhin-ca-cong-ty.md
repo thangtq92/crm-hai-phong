@@ -173,11 +173,12 @@ sua | [[Sửa mô tả]] | Chủ hệ thống và Giám đốc sửa cho đúng 
 
 Màn **Văn phòng Agent** nằm ngay dưới Văn phòng trong menu Quản trị, chỉ Chủ hệ thống mở được. Cả bốn phòng AI là Công nghệ, Marketing, Media, Quảng cáo ngồi chung một văn phòng, mỗi agent một chỗ.
 
-1. Đọc góc trên bên trái: bao nhiêu agent đang làm, đang chờ, đang vướng. Số là số thật, tự đổi khi đang mở màn.
-2. Nhìn vòng quanh mặt agent: xanh lá là đang làm, vàng là đang chờ, đỏ là đang vướng. Agent có việc thì gõ máy, việc đang chờ thì sang **Phòng chờ**, bốn trưởng phòng ngồi ở **Ban điều hành**.
-3. Bấm một agent để xem người đó lo việc gì, nhận gì, trả gì, rồi bấm nút mở phòng để vào nơi làm việc.
-4. Bấm tên một phòng ở hàng nút dưới hình để chỉ xem phòng đó, bấm [[Cả văn phòng]] để xem lại tất cả.
-5. Bấm [[Bối cảnh]] để đổi cảnh, có đủ các cảnh như màn Văn phòng. Hai màn nhớ cảnh riêng.
+1. Đọc dãy sáu bước ở đầu màn: [[Giao việc]], [[Đang làm]], [[Chờ duyệt]], [[Gỡ vướng]], [[Báo cáo]], [[Bài học]]. Ba bước giữa ghi số agent đang ở đó, bấm vào thì danh sách dưới hình chỉ còn những người ấy. Ba bước còn lại mở đúng nơi làm của Phòng Công nghệ.
+2. Đọc góc trên bên trái của hình: bao nhiêu agent đang làm, đang chờ, đang vướng. Số là số thật, tự đổi khi đang mở màn.
+3. Nhìn vòng quanh mặt agent: xanh lá là đang làm, vàng là đang chờ, đỏ là đang vướng. Agent có việc thì gõ máy, việc đang chờ thì sang **Phòng chờ**, bốn trưởng phòng ngồi ở **Ban điều hành**.
+4. Bấm một agent để xem người đó lo việc gì, nhận gì, trả gì, rồi bấm nút mở phòng để vào nơi làm việc.
+5. Bấm tên một phòng ở hàng nút dưới hình để chỉ xem phòng đó, bấm [[Cả văn phòng]] để xem lại tất cả.
+6. Bấm [[Bối cảnh]] để đổi cảnh, có đủ các cảnh như màn Văn phòng. Hai màn nhớ cảnh riêng.
 
 Danh sách đủ mọi agent nằm ngay dưới hình, máy không vẽ được hình vẫn đọc được. Agent ghi **Chưa nạp vào dự án** hay **Đang tắt** thì chưa nhận việc được, bấm [[Mở phòng]] để bật.
 - [[Bảng số]] là cùng số liệu đó ở dạng bảng. [[Nguồn số]] nói rõ từng số lấy từ đâu.
