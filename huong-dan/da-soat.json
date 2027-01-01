@@ -273,13 +273,13 @@
  "dua-bai-len-website": {
   "loi/web/js/dv-web.js": "89888a71c217",
   "loi/web/js/dv-web-noi.js": "4c2f1b20f811",
-  "loi/web/js/dv-web-bai.js": "bf62e7d497ae",
+  "loi/web/js/dv-web-bai.js": "cf16893af222",
   "loi/web/js/dv-web-do.js": "00260ee66ed2",
   "loi/web/js/dv-web-kh.js": "c1ce81d4bddd",
   "loi/web/js/dv-bai.js": "08079ac30f58",
-  "loi/crm/dv_web.py": "7d74c224ced0",
+  "loi/crm/dv_web.py": "e74bb27975e1",
   "loi/crm/dv_web_chu.py": "cac78a092e6d",
-  "loi/crm/dv_web_gui.py": "bd36b1a59273",
+  "loi/crm/dv_web_gui.py": "6a23e273fc18",
   "loi/crm/dv_web_doc.py": "05f2bf2f7e60",
   "loi/crm/dv_web_do.py": "0a14fa82809c",
   "loi/crm/dv_web_kh.py": "2dfad39ae34a",
@@ -554,7 +554,7 @@
   "loi/web/js/cai-dat.js": "5d044723fc83",
   "loi/crm/api_nhap.py": "f74226bb935a",
   "loi/crm/doc_xlsx.py": "7e0d6891a6ff",
-  "loi/crm/sao_luu.py": "64905b6505f6"
+  "loi/crm/sao_luu.py": "4bd0b49e978b"
  },
  "nghien-cuu-thi-truong": {
   "loi/web/js/mkt-nghien-cuu.js": "d92fccf66274",

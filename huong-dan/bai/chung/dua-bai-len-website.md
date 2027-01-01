@@ -77,7 +77,7 @@ mo | [[Mô tả]] | Từ 110 đến 165 ký tự.
 - **Muốn sửa bài đang hẹn giờ.** Bấm [[Gỡ khỏi website]] trước, rồi mở lại bài trong Lịch nội dung, sửa và gửi duyệt lại.
 - **Gỡ bài đang hiện.** Link bài báo không tìm thấy, kể cả với người bấm từ Google hay Facebook. Bài về bản nháp trong WordPress, không bị xóa. Bước của bài trong CRM không tự đổi.
 - **Mất mạng giữa chừng.** Bài ghi Chưa rõ kết quả. Bấm [[Kiểm lại]] để hỏi website đang có gì, xong mới làm tiếp. Lúc đó CRM cũng gửi nốt phần cho Google nếu lượt trước chưa kịp gửi. Chưa kiểm lại thì CRM chưa cho mở lại, bỏ hay đổi kênh. CRM tìm đúng bài cũ nên không đăng hai lần.
-- **Có người sửa bài ngay trong WordPress.** CRM hỏi trước khi thay. Muốn giữ phần đã sửa thì chép nó vào Lịch nội dung trước.
+- **Có người sửa bài ngay trong WordPress.** CRM hỏi trước khi thay, kể cả khi lượt đưa lên trước chưa rõ kết quả. Muốn giữ phần đã sửa thì chép nó vào Lịch nội dung trước.
 - **Bài đã đăng tay.** CRM không đưa lên nữa, vì đưa thêm sẽ thành hai bài giống nhau.
 - **Bài duyệt từ trước khi có màn này.** Mở lại trong Lịch nội dung, xem phần cho Google rồi gửi duyệt lại.
 

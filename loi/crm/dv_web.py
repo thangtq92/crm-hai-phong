@@ -251,6 +251,8 @@ def dua(x, b):
     tt, them = G.trang_thai(p) if p else 'go', dict(loi='', cho=0, y_dinh='')
     if viec == 'go':
         tt = 'go' if tt == 'nhap' else tt
+        if p and G.sua_tay(p, h, w):  # gỡ cũng xóa ý định, nên phải nhớ là bài có chỗ sửa tay
+            them['dau_web'] = w['dau_web'] or G.KHAC
     else:
         them['dau_web'] = G.dau_tho(p)
         if not gui_cm and w['cm_goc']:  # đã trả bài về chuyên mục mặc định
@@ -282,7 +284,9 @@ def doc_lai(x, b):
     if not p:
         return _xong(x, d, h, None, 'go' if w['wp_id'] else '', ['Bài không còn trên website' if w['wp_id'] else 'Website chưa có bài này'], xong | dict(dau_web=''))
     tt, nhac = G.trang_thai(p), [seo] if seo else []
-    if y and y != 'go' and G.dung_ban(p, w) and not G.sua_tay(p, h, w):  # bản trên website là do lượt dở vừa rồi đưa lên
+    if y and G.sua_tay(p, h, w):
+        xong['dau_web'] = w['dau_web'] = w['dau_web'] or G.KHAC
+    elif y and y != 'go' and G.dung_ban(p, w):  # bản trên website là do lượt dở vừa rồi đưa lên
         xong['dau_web'] = w['dau_web'] = G.dau_tho(p)
     if h['tt'] >= bai.LICH and w['dau_duyet'] and not G.dung_ban(p, w):
         nhac.append('Website đang giữ bản khác bản đã duyệt. Bấm đưa lên lại để cập nhật')

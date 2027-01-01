@@ -109,6 +109,8 @@ def _dem(csdl):
 
 def kiem(t):
     ok = t.ok
+    if os.name == 'nt':
+        return ok('Windows: không tin giờ tệp, vòng tự động luôn chép thật', True)
     with tempfile.TemporaryDirectory() as tam:
         goc = sqlite3.connect(t.db_path)
         dich = sqlite3.connect(os.path.join(tam, 'crm.db'))

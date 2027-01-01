@@ -9,6 +9,7 @@ from .core import Loi
 from .nguon import wordpress as W
 
 VIEC = {'nhap': ('draft', 'Đưa bản nháp lên website'), 'hen': ('future', 'Hẹn giờ đăng trên website'), 'dang': ('publish', 'Đăng lên website'), 'go': ('draft', 'Gỡ khỏi website')}
+KHAC = 'sua-tay'  # ghi vào dau_web khi thấy bản bị sửa tay mà chưa có dấu để so: không khớp bản nào nên lượt sau luôn hỏi
 SEO = 'Mô tả chưa sang được, dán tay vào ô SEO của bài trong WordPress'
 _COT = 'id,status,link,slug,title,content,excerpt,categories,date_gmt'
 
@@ -46,9 +47,11 @@ def than_bai(b, w):
 
 def sua_tay(p, b, w):
     """Bản trên website khác bản CRM biết lần cuối, và cũng không phải bản lượt dở vừa gửi sang."""
-    if not w['dau_web'] or dau_tho(p) in ('', w['dau_web']):
+    if dau_tho(p) in ('', w['dau_web']):
         return False
-    return not w['y_dinh'] or any((_tho(p, k) or '').strip() != v.strip() for k, v in than_bai(b, w).items())
+    if not w['y_dinh']:
+        return bool(w['dau_web'])
+    return any((_tho(p, k) or '').strip() != v.strip() for k, v in than_bai(b, w).items())
 
 
 def co_seo(w):
@@ -129,13 +132,16 @@ def gui(d, b, w, viec, hen, luu_ma, de):
     dau_moi = nhan_ban(w)
     than = than_bai(b, w)
     cm, moi = w['chuyen_muc'], not w['wp_id'] or not p
+    xet = not moi
     if moi:
-        p = p or tim(d, w['ma']) or _tao(d, w['ma'], than)  # tạo không kèm chuyên mục nên website tự xếp vào chuyên mục mặc định: nhớ lại để sau này trả về
+        p = p or tim(d, w['ma'])
+        xet = bool(p) and not w['wp_id']  # bài do lượt dở tạo ra: có thể đã có người sửa
+        p = p or _tao(d, w['ma'], than)  # tạo không kèm chuyên mục nên website tự xếp vào chuyên mục mặc định: nhớ lại để sau này trả về
         luu_ma(p['id'], so_cm(p))
     elif not cm and w['cm_gui'] and viec != 'go' and not (cm := w['cm_goc']):
         nhac.append('Bài vẫn nằm ở chuyên mục cũ trên website. Chọn chuyên mục khác ở CRM, hoặc đổi trong WordPress')
     than |= {'categories': cm} if cm else {}
-    if not moi and viec != 'go' and not de and sua_tay(p, b, w):
+    if xet and viec != 'go' and not de and sua_tay(p, b, w):
         raise Loi('Bài này đã bị sửa tay trong WordPress sau lần đưa lên trước. Đưa tiếp thì phần sửa tay bị thay bằng bản đã duyệt ở CRM. Muốn thay thì xác nhận rồi gửi lại', 409)
     i, dang_hien = p['id'], p.get('status') == 'publish'
     if dang_hien and viec in ('nhap', 'hen'):

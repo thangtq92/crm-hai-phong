@@ -55,10 +55,10 @@
     return b.tt < 4 ? ['vang', 'dong_ho', `Bài đang ở bước ${Mk.TT_BAI[b.tt]}`, 'Duyệt xong trong Lịch nội dung mới đưa lên web được. Giờ điền trước phần cho Google cũng được.'] : ['', 'dong_ho', 'Bài đã duyệt, chưa lên website', b.ngay ? `Ngày đăng đã duyệt: ${ngayGio(b)}` : ''];
   };
   const than = (r, cm, vuong) => {
-    const { bai: b, web: w } = r, co = v => r.nut.includes(v), chan = (r.cham?.ds || []).filter(x => !x.dat && x.muc === 'chan'), sua = co('sua'), ro = sua ? '' : html`readonly`, tt = tinhTrang(r), noi = Wb.T()?.noi.co;
+    const { bai: b, web: w } = r, co = v => r.nut.includes(v), chan = (r.cham?.ds || []).filter(x => !x.dat && x.muc === 'chan'), sua = co('sua'), ro = sua ? '' : html`readonly`, noi = Wb.T()?.noi.co;
     const chinh = w.tt !== 'dang' && ['hen', 'dang', 'nhap'].find(co), [cT, mT] = [dem(w.tieu_de.length, TDE), dem(w.mo_ta.length, MTA)], day = v => ['nhap', 'hen', 'dang'].includes(v);
     /* Lệnh đã gửi mà chưa biết website nhận chưa: hỏi lại website trước mọi việc khác */
-    const moHo = co('doc_lai') && !!w.loi && (co('go') && !['hen', 'dang'].includes(w.tt) || /chưa rõ|dừng giữa chừng/i.test(w.loi)), dau = moHo ? 'doc_lai' : chinh;
+    const moHo = co('doc_lai') && !!w.loi && (co('go') && !['hen', 'dang'].includes(w.tt) || /chưa rõ|dừng giữa chừng/i.test(w.loi)), dau = moHo ? 'doc_lai' : chinh, tt = moHo ? '' : tinhTrang(r); /* chưa rõ thì không nói chắc bài đang ở đâu */
     return html`${moHo ? html`<div class="nhac vang" role="alert" data-loi>${icon('dong_ho')}<div><b>Chưa rõ kết quả</b><p>${vuong && vuong !== w.loi ? vuong : w.loi}</p>${/Kiểm lại/.test(vuong || w.loi) ? '' : html`<p>Bấm Kiểm lại để xem website đang có gì.</p>`}</div></div>` : vuong ? html`<div class="nhac do" role="alert" data-loi>${icon('canh')}<div><b>Chưa làm được</b><p>${vuong}</p>${/duyệt lại/.test(vuong) ? html`<p>Bấm Mở trong Lịch nội dung, chọn Mở lại, xem lại phần này rồi gửi duyệt.</p>` : ''}</div></div>` : ''}${vuong || moHo ? '' : w.tt === 'loi' || w.loi ? html`<div class="nhac do" role="alert">${icon('canh')}<div><b>Lần đưa lên gần nhất bị lỗi</b><p>${w.loi || 'Chưa rõ lý do.'}</p><p>Trên website hiện giờ: ${(Wb.TT[w.tt] || Wb.TT[''])[0].toLowerCase()}. Nếu vừa mất mạng thì chờ một phút rồi bấm lại. Bài không bị đăng hai lần, CRM tìm đúng bài cũ.</p></div></div>` : ''}
       ${tt ? html`<div class="nhac wb-tt ${tt[0]}">${icon(tt[1])}<div><b>${tt[2]}</b>${tt[3] ? html`<p>${tt[3]}</p>` : ''}</div></div>` : ''}
       ${w.nhac ? html`<div class="nhac vang">${icon('canh')}<div><b>Cần để ý</b><p>${w.nhac}</p>${w.mo_ta && /mô tả/i.test(w.nhac) ? html`<button type="button" class="nut be" data-chep-mo>${icon('chep')}Chép mô tả</button>` : ''}</div></div>` : ''}
@@ -114,7 +114,7 @@
     on(d, 'input', '[name]', i => { datBan(true); if (i.getAttribute('aria-invalid')) boLoi(); const x = doc(), c = { tieu_de: TDE, mo_ta: MTA }[i.name]; if (c) { const [lop, chu] = dem(i.value.trim().length, c), e = $(`[data-dem="${i.name}"]`, d); e.className = 'wb-dem ' + lop; e.textContent = chu; } ve($('[data-gg]', d), google(r, x)); });
     f.addEventListener('submit', () => { if ($('[data-luu]', d)) App.lam($('[data-luu]', d), luu, 'Đã lưu'); });
     on(d, 'click', '[data-viec]', async n => {
-      const v = n.dataset.viec; if (v === 'doc_lai') return App.lam(n, async () => { const k = await api.post(Wb.G + '/doc-lai', { id }); await tai(); App.toast(`Trên website: ${(Wb.TT[k.tt || ''] || ['chưa rõ'])[0].toLowerCase()}${k.nhac ? '. Có chỗ cần để ý, xem trong bài' : ''}`); });
+      const v = n.dataset.viec; if (v === 'doc_lai') return App.lam(n, async () => { const k = await api.post(Wb.G + '/doc-lai', { id }); vuong = ''; await tai(); App.toast(`Trên website: ${(Wb.TT[k.tt || ''] || ['chưa rõ'])[0].toLowerCase()}${k.nhac ? '. Có chỗ cần để ý, xem trong bài' : ''}`); });
       if (ban && !await App.lam(n, luu)) return; /* sửa dở thì lưu trước, rồi mới hỏi và gửi đúng bản vừa lưu */
       if (HOI[v] && !await App.hoi(...HOI[v](r))) return;
       vuong = '';

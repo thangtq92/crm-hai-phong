@@ -102,6 +102,20 @@ def _mat_mang(t, g, ok, ko):
     ok('sửa tay lúc chưa rõ kết quả: Kiểm lại nói rõ', r[0] == 200 and 'sửa tay' in r[1]['nhac'], r)
     ok('sửa tay: phần sửa còn nguyên, xác nhận rồi mới thay', _moi(g)['content'].startswith('Sửa tay') and t.s1.post('dv/web/dua', id=i, viec='dang', van_gui=True)[0] == 200 and not _moi(g)['content'].startswith('Sửa tay'))
     t.ql.post('dv/web/dua', id=i, viec='go')
+    # lần đưa đầu tiên mất câu trả lời rồi bị sửa tay: chưa có dấu nào để so mà vẫn phải hỏi, dù Kiểm lại, gỡ hay gửi thẳng
+    for buoc in ('kiem_lai', 'go', 'thang'):
+        i = bai(t, ngay=2)
+        _dut(t, g, i, 'dang')
+        _moi(g)['title'] = 'Tên sửa tay'
+        _het_cho(t, i)
+        if buoc == 'kiem_lai':
+            r = _kiem_lai(t, i)
+            ok('lần đầu, sửa tay: Kiểm lại nói rõ', r[0] == 200 and 'sửa tay' in r[1]['nhac'], r)
+        elif buoc == 'go':
+            t.ql.post('dv/web/dua', id=i, viec='go')
+        ko(f'lần đầu, sửa tay, {buoc}: đưa tiếp thì hỏi trước', t.s1.post('dv/web/dua', id=i, viec='dang'), 409, 'sửa tay')
+        ok(f'lần đầu, sửa tay, {buoc}: còn nguyên, xác nhận rồi mới thay', _moi(g)['title'] == 'Tên sửa tay' and t.s1.post('dv/web/dua', id=i, viec='dang', van_gui=True)[0] == 200 and _moi(g)['title'] != 'Tên sửa tay')
+        t.ql.post('dv/web/dua', id=i, viec='go')
     # lệnh không tới nơi: chưa hết giờ chờ thì chưa được coi là chưa làm
     i = bai(t, ngay=2)
     _dut(t, g, i, 'hen', lam=False)

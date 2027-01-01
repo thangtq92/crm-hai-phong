@@ -106,6 +106,8 @@ def dung_yen():
     """Dữ liệu y nguyên từ lần chép thật gần nhất thì giữ bản đó làm bản hôm nay. Trả đường dẫn, '' là phải chép thật.
     Lần nào cũng đọc lại cả bản sao, lệch một chữ là chép thật. Sang ngày mới thì chép thành tệp riêng, để một chỗ hỏng trên ổ không làm hỏng mọi ngày."""
     global loi_gan_nhat
+    if os.name == 'nt':  # Windows có thể chưa cập nhật giờ sửa của tệp đang mở, nên không tin dấu, luôn chép thật
+        return ''
     with _dang_lam:
         try:
             with open(_tep_dau(), encoding='utf-8') as f:
