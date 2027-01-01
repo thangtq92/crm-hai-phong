@@ -4,7 +4,7 @@ hoi: Ngày mai nên dồn tiền vào đâu và dừng chỗ nào?
 tom: Xử lý camp lỗ trước, tăng camp lãi sau, rồi lên camp mới trong mức tiền cho phép.
 ai: marketing, quanly
 man: dao-ads
-tep: du_an/msmile/web/js/dao-ads.js, du_an/msmile/web/js/len-camp.js, du_an/msmile/web/js/nhan-ban.js, du_an/msmile/api_camp.py, du_an/msmile/ads.py, du_an/msmile/api_mau_qc.py, du_an/msmile/mau_qc.py, du_an/msmile/mau_nham.py, du_an/msmile/theo_khuyen.py
+tep: du_an/msmile/web/js/dao-ads.js, du_an/msmile/web/js/len-camp.js, du_an/msmile/web/js/nhan-ban.js, du_an/msmile/api_camp.py, du_an/msmile/ads.py, du_an/msmile/api_mau_qc.py, du_an/msmile/mau_qc.py, du_an/msmile/mau_nham.py, du_an/msmile/theo_khuyen.py, du_an/msmile/so_thu_qc.py, du_an/msmile/api_so_thu_qc.py, du_an/msmile/web/js/dieu-khien.js
 tiep: doc-ads-theo-ma, quang-cao-co-lai-khong, xu-ly-don-hoan
 ---
 Để camp lỗ chạy thêm một ngày là mất thêm một ngày tiền. Màn này xếp sẵn việc cho ngày mai và nói rõ vì sao, bạn chỉ cần xem lại rồi làm.
@@ -73,6 +73,17 @@ Mở [[Mẫu và theo dõi]]. Phần này chỉ hiện với người có quyề
 - Kết quả: [[Chưa kết luận]] là chưa đủ số. [[Hòa]] là đủ đơn nhưng chênh lệch có thể do may rủi. [[Có mẫu hơn]] là một mẫu hơn rõ các mẫu còn lại. Tài khoản nào chưa lấy đủ số thì CRM bỏ những ngày đó ra và ghi rõ bỏ mấy ngày.
 - [[Mẫu sắp nhàm]]: xem bài có tỷ lệ bấm giảm 3 ngày liền. CRM chưa có tần suất nên chưa kết luận mẫu nào sắp nhàm.
 - [[Làm theo lời khuyên]]: bấm [[Đã làm]], hoặc [[Không làm]] kèm lý do. Lời khuyên giống phần Quyết định ngày mai, chưa tính lãi thật.
+- [[Sổ thử nghiệm]]: mỗi lần lên, nhân, tăng, giảm, tắt camp có một dòng. Xem mục dưới.
+
+## Ghi giả thuyết, xem kết quả, rút bài học
+
+1. Khi bấm lệnh trong hộp xác nhận, ghi luôn ô [[Giả thuyết]]: bạn nghĩ sẽ xảy ra gì, vì sao. Làm tay trên Facebook thì đánh dấu Đã làm, hoặc đã lên, rồi ghi ở Sổ thử nghiệm.
+2. CRM tự điền kết quả sau {{du_an/msmile/so_thu_qc.py:MOC[0]}}, {{du_an/msmile/so_thu_qc.py:MOC[1]}} và {{du_an/msmile/so_thu_qc.py:MOC[2]}} ngày, đếm từ ngày trọn đầu tiên. Mốc chưa đến ghi Chưa tới mốc, thiếu số thì ghi Chưa có số.
+3. Lọc [[Cần bài học]] để thấy lần đã đủ 7 ngày, rồi bấm [[Ghi bài học]]: kết quả đúng hay sai so với giả thuyết, lần sau làm gì.
+
+Hai cột ROAS khác nhau. [[ROAS ước tính sau hoàn]] lấy mọi đơn đã chốt rồi trừ tỷ lệ hoàn. [[ROAS đơn đã giao]] chỉ tính đơn giao xong, nên mấy ngày đầu luôn thấp. Đừng dựa vào cột này để tắt camp trong {{du_an/msmile/so_thu_qc.py:GIAO_SOM}} ngày đầu.
+
+Hôm nay camp chi quá 150% ngân sách ngày thì chuông báo. Bấm tên camp để xem ở Tra cứu camp. CRM chỉ báo, không tự tắt. CRM chưa biết trang đích của camp còn mở được hay không, camp dẫn ra website thì bạn tự mở thử. Chỉ người làm lần đó hoặc người quản lý dữ liệu mới ghi được vào dòng của sổ.
 
 :::vi-du
 Một camp có ROAS 3 ngày là 2,49, hòa vốn 2,79. CRM khuyên giảm từ 240.000đ xuống 170.000đ mỗi ngày. Bạn giảm trên Facebook, đánh dấu Đã làm. Ngày mai xem lại cột 3 ngày.
