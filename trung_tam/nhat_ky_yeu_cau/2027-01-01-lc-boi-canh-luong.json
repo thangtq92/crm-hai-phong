@@ -101,7 +101,8 @@
     "viec": "dùng thử trên máy tính và điện thoại",
     "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
    }
-  ]
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng"
  },
  {
   "tk": "lc",
@@ -149,7 +150,8 @@
     "viec": "dùng thử trên máy tính và điện thoại",
     "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
    }
-  ]
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng"
  },
  {
   "tk": "lc",
@@ -197,6 +199,7 @@
     "viec": "dùng thử trên máy tính và điện thoại",
     "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
    }
-  ]
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng"
  }
 ]
