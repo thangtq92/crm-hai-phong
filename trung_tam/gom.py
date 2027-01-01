@@ -43,6 +43,9 @@ def _lay(ma, tu):
             nay=excluded.nay, ghi_chu=excluded.ghi_chu, khoa=excluded.khoa, tu_nguon=excluded.tu_nguon, luc=excluded.luc, toan_bo=COALESCE(excluded.toan_bo,toan_bo)""",
                   (da['id'], json.dumps((kq.get('nay') or {}) | {k: kq[k] for k in ('dich_vu', 'chi_mau') if kq.get(k)}, ensure_ascii=False), json.dumps(kq.get('ghi_chu') or {}, ensure_ascii=False), json.dumps(khoa),
                    str(kq.get('tu_nguon') or '')[:100], luc, luc if tu == TU_DAU else None))
+        cu = d.execute('SELECT toan_bo FROM so_nay WHERE du_an_id=?', (da['id'],)).fetchone()[0] or ''
+    if tu != TU_DAU and (kq.get('mau_xoa_luc') or '') >= (cu or '0'):
+        lay(ma, TU_DAU)  # dự án vừa xóa khách mẫu: lấy lại cả số cũ đã lẫn mẫu, không chờ lượt đêm
 
 
 def lay(ma, tu=None):

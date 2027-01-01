@@ -8,14 +8,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ns_du_an  # noqa: E402
 from ns_du_an import goi, ng  # noqa: E402
 
-# Dự án giả có tệp hong thì không trả số, có tệp chi-mau thì báo là mới chỉ có khách mẫu
+# Dự án giả có tệp hong thì không trả số, có tệp chi-mau thì báo là mới chỉ có khách mẫu, có tệp vua-xoa thì báo là vừa xóa khách mẫu
 ns_du_an.GIA = ns_du_an.GIA.replace('g.so_ngay, g.H.lam = so_ngay, lam\n', '''
 goc = so_ngay
 def so_ngay(tu, den):
     co = lambda t: os.path.exists(os.path.join(os.path.dirname(T), t))
     if co('hong'):
         raise OSError('thử: dự án không trả số')
-    return goc(tu, den) | ({'chi_mau': True} if co('chi-mau') else {})
+    return goc(tu, den) | ({'chi_mau': True} if co('chi-mau') else {}) | ({'mau_xoa_luc': '2099-01-01T00:00:00'} if co('vua-xoa') else {})
 g.so_ngay, g.H.lam = so_ngay, lam
 ''')
 
@@ -24,7 +24,7 @@ class May360(ns_du_an.May360):
     def co(self, *ma, ten=''):
         """Đặt cờ ten cho các dự án; ten trống là bỏ mọi cờ."""
         for i in ma:
-            for t in ([ten] if ten else ['hong', 'chi-mau']):
+            for t in ([ten] if ten else ['hong', 'chi-mau', 'vua-xoa']):
                 tep = os.path.join(self.tam, i, t)
                 if ten:
                     open(tep, 'w').close()
@@ -106,6 +106,13 @@ with May360(0) as m:
     d = lay_lai(qua + 'T20:00:00')
     c = chu.get(T + 'trang-toi')[1]['cty']
     kt('Một dự án chỉ có khách mẫu thì không góp số, không kéo tổng của dự án khác về chưa có', [i['ma'] for i in d if not i['ky']] == ['mot'] and c['tien'] == 30_000_000, (d, c))
+    m.co('mot', 'hai', 'ba', 'bon')
+    m.crm('UPDATE so_nay SET toan_bo=NULL')
+    m.co('hai', ten='vua-xoa')
+    lay_lai(qua + 'T20:00:00')
+    time.sleep(1)
+    du = m.crm('SELECT d.ma FROM so_nay s JOIN du_an d ON d.id=s.du_an_id WHERE s.toan_bo IS NOT NULL')
+    kt('Dự án vừa xóa khách mẫu thì Trung tâm lấy lại mọi số từ đầu, dự án khác thì không', du == [('hai',)], du)
     ma, r = chu.get(T + f"muc-tieu/so?nguon=doanh_so&ma=&quy={NAY[:4]}-{(int(NAY[5:7]) + 2) // 3}")
     kt('Mục tiêu chung vẫn có số của các dự án thật', ma == 200 and r['nay'], r)
 
