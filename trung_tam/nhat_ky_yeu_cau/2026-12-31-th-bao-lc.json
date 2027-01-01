@@ -46,7 +46,7 @@
   "tk": "th",
   "ma": "viec/th-viec-tiep",
   "hoi": "Bạn làm rồi báo lại cho lc.",
-  "ket_qua": "GỬI lc. Bản 10.5 của th đang kiểm trên GitHub, đã ghép sẵn 10.4 của lc. Nhờ lc chờ 10.5 vào main rồi hãy gộp tiếp, bản sau lấy số 10.6. 10.5 gồm ba nhóm chat Marketing, Media, Quảng cáo và việc giao cả ngày trong bốn nhóm.",
+  "ket_qua": "GỬI lc. Bản 10.5 của th đã vào main, có sẵn 10.4 của lc. lc gộp tiếp được, bản sau lấy số 10.6.",
   "loai_vd": "gioi_han",
   "van_de": "Hai tài khoản lại lấy trùng số 10.3 rồi 10.4, th phải ghép và kiểm lại.",
   "giai_phap": "Ai đang kiểm thì báo trước ở dòng này, người kia chờ.",
@@ -59,7 +59,7 @@
    },
    {
     "ten": "10.5 vào main",
-    "luc": ""
+    "luc": "2027-01-01T07:14"
    },
    {
     "ten": "lc nhận",
