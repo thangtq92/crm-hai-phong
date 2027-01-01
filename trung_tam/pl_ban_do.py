@@ -18,7 +18,7 @@ _nho, _khoa = {'luc': 0.0, 'kq': None, 'dang': False, 'thu': 0.0}, threading.Loc
 
 
 def luong_mau(d):
-    """Sáu luồng mẫu, thay chỗ trống bằng dự án thật. Bước nào chưa có đường thật thì co=False, màn ghi rõ là chưa nối. Luồng thiếu hẳn một nơi thì bỏ."""
+    """Các luồng mẫu, thay chỗ trống bằng dự án thật. Bước nào chưa có đường thật thì co=False, màn ghi rõ là chưa nối. Luồng thiếu hẳn một nơi thì bỏ."""
     nut, day = {n['id'] for n in d['nut']}, {r['id']: r for r in d['day']}
     ban = [n['id'] for n in d['nut'] if n['viec'] == 'Dự án bán hàng']
     da = {'nha': next((r['tu'] for r in d['day'] if r['den'] == 'ph:mkt'), ''), 'ban': next((r['den'] for r in d['day'] if r['cho'] == 'Khách từ landing'), ban[0] if ban else '')}

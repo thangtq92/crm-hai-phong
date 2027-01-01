@@ -1,9 +1,9 @@
 """Thêm, sửa, xóa và đặt mức ưu tiên cho từng yêu cầu ngay trong thẻ Duyệt việc, không cần mở tài liệu Google.
 
-Xóa mục tự thêm là xóa hẳn. Mục lấy từ tài liệu, sổ, đề xuất, và việc CRM tự giao, thì giữ lại dấu (ngăn 'xoa', không hiện ở đâu, câu chữ đã bỏ) để lần tổng hợp sau không lấy về lại, và nhánh làm việc tự giao đó vẫn bị chặn gộp (kd_tu_giao.chua_cho_len)."""
+Xóa mục tự thêm là xóa hẳn. Mục lấy từ tài liệu, sổ, đề xuất, việc CRM tự giao và việc giao nhân sự AI làm ở dự án, thì giữ lại dấu (ngăn 'xoa', không hiện ở đâu, câu chữ đã bỏ) để lần tổng hợp sau không lấy về lại, và nhánh làm việc tự giao đó vẫn bị chặn gộp (kd_tu_giao.chua_cho_len)."""
 import secrets
 
-from . import so_yeu_cau as S, yc_anh as A, yc_bao, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo
+from . import so_yeu_cau as S, yc_anh as A, yc_bao, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo, yc_tl_ghi as TL
 from .nen import Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, so_nguyen
 
 
@@ -60,6 +60,8 @@ def sua(uid, i, hoi, uu, tieu=None, loai=None):
             raise Loi('Yêu cầu này không còn. Tải lại trang')
         if i in Y._da_xong() and r['tt'] in ('hang', 'gui'):
             raise Loi('Việc này đã xong, không sửa được. Hãy thêm yêu cầu mới')
+        if hoi != r['hoi'] and (tl := d.execute("SELECT tt FROM yc_tro_ly WHERE khoa=? AND (tt<>'cho' OR da_gui<>'')", (r['khoa'],)).fetchone()):
+            raise Loi(TL.CHUA_RO if tl[0] == 'cho' else 'Việc này đã mở ở dự án, sửa đề bài ở đó')
         tieu = (r['tieu'] if hoi.startswith(r['tieu']) else '') if tieu is None else tieu
         luc, doi, ve_hang = bay_gio(), hoi != r['hoi'], hoi != r['hoi'] and r['tt'] == 'gui'
         d.execute("UPDATE yc_muc SET hoi=?,uu=?,tieu=?,loai=?,sua=CASE WHEN ? THEN ? ELSE sua END,tt=CASE WHEN ? THEN 'hang' ELSE tt END,gui=CASE WHEN ? THEN '' ELSE gui END,phien=CASE WHEN ? THEN '' ELSE phien END WHERE id=?", (hoi, uu, tieu, r['loai'] if loai is None else loai, doi, luc, ve_hang, ve_hang, ve_hang, i))
@@ -83,7 +85,7 @@ def xoa(uid, ids):
         if any(r['id'] in xong and r['tt'] in ('hang', 'gui') for r in ds):
             raise Loi('Có việc đã xong, giữ lại để đối chiếu')
         for r in ds:
-            if r['khoa'].startswith('tay:') and not r['khoa'].startswith('tay:kd#'):
+            if r['khoa'].startswith('tay:') and not r['khoa'].startswith(('tay:kd#', TL.DAU + '#')):
                 d.execute('DELETE FROM yc_muc WHERE id=?', (r['id'],))
             else:
                 d.execute("UPDATE yc_muc SET tt='xoa',hoi='',tieu='',ly='',gui='',phien='',doi=?,doi_boi=? WHERE id=?", (luc, uid, r['id']))

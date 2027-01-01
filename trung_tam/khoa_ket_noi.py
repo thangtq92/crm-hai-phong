@@ -4,7 +4,7 @@ Trung tâm không giữ khóa của dự án: đổi, thử, bỏ đều chuyể
 Màn này không bao giờ trả một khóa nào, chỉ 4 chữ cuối. Đổi, bỏ phải nhập lại mật khẩu, có nhật ký và báo mọi Chủ."""
 import datetime as dt
 
-from . import du_an, goi_thue, gui_thu, ket_noi_api, khoa_noi_dung, len_ban, phan_luong, phong_claude, thong_bao, xem_tu_xa, yc_giao_doi, yc_tu_xa
+from . import du_an, goi_thue, gui_thu, ket_noi_api, khoa_noi_dung, len_ban, nv_ai_khoa, phan_luong, phong_claude, thong_bao, xem_tu_xa, yc_giao_doi, yc_tu_xa
 from .nen import Loi, bay_gio, nhat_ky, route, rows
 from .so_yeu_cau import duoc_xem
 
@@ -23,10 +23,11 @@ def _con(het):
 
 def _trung_tam(u):
     """Khóa giữ ngay ở Trung tâm, ngoài Google Drive đã có trong ket_noi_api. Phần giao việc cho đội chỉ người duyệt bản thấy, như ở Sổ yêu cầu."""
-    t, g = gui_thu.tom_tat(), yc_giao_doi.tinh_trang()
+    t, g, a = gui_thu.tom_tat(), yc_giao_doi.tinh_trang(), nv_ai_khoa.tinh_trang() if duoc_xem(u) and not goi_thue.LA_KHACH else None
     noi = lambda co, muc, chu, ct, luc, duong: [dict(ma='trung-tam', ten='Trung tâm', noi=co, muc=muc if co else 'tat', chu=chu if co else 'Chưa nối', ct=ct if co else '', luc=luc if co else '', duong=duong)]  # noqa: E731
     return [dict(ma='thu', ten='Hộp thư gửi', viec='Gửi mã, lời nhắc qua email', ds=noi(t['co'], 'canh' if t['loi'] else 'tot', 'Lượt gần nhất hỏng' if t['loi'] else 'Dùng được', t['loi'], t['luc'], '#cham-cong')),
-            *([dict(ma='giao-doi', ten='Lịch chạy của Claude', viec='Giao yêu cầu đã duyệt cho đội lập trình', ds=noi(g['noi'], 'tot' if g['doc'] else 'canh', 'Đã nối' if g['doc'] else 'Thiếu khóa đọc yêu cầu', '', g['luc'], '#so-yeu-cau'))] if duoc_xem(u) else [])]
+            *([dict(ma='giao-doi', ten='Lịch chạy của Claude', viec='Giao yêu cầu đã duyệt cho đội lập trình', ds=noi(g['noi'], 'tot' if g['doc'] else 'canh', 'Đã nối' if g['doc'] else 'Thiếu khóa đọc yêu cầu', '', g['luc'], '#so-yeu-cau'))] if duoc_xem(u) else []),
+            *([dict(ma='ai-noi', ten='AI trò chuyện', viec='Nhân sự AI trả lời câu hỏi trong nhóm chat', ds=noi(a['co'], 'tat' if not a['chay'] else 'tot' if a['dung'] < a['tran'] else 'canh', 'Có khóa, chưa bật' if not a['chay'] else 'Dùng được' if a['dung'] < a['tran'] else 'Hết mức tiền tháng này', '', a['khoa_luc'], '#phong-lap-trinh?the=doi-bc'))] if a else [])]
 
 
 def _doi_cuoi(db):
@@ -68,7 +69,7 @@ def xem(x):
             d.update(dat=True, co=k['co'], duoi=k['duoi'], doi=doi.get((k['ma'], da)))
     for h in _trung_tam(x.user):
         he[h['ma']] = h
-    thu_tu = [*TEN, 'chat', 'sheet', 'drive', 'thu', 'giao-doi']
+    thu_tu = [*TEN, 'chat', 'sheet', 'drive', 'thu', 'giao-doi', 'ai-noi']
     return {'luc': bay_gio(), 'ds': sorted(he.values(), key=lambda h: thu_tu.index(h['ma']) if h['ma'] in thu_tu else len(thu_tu)), 'cap': cap(x), 'tat': [du_an._khai[m]['ten'] for m in du_an._khai if m not in kq]}
 
 

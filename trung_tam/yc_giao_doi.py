@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from . import goi_thue, kho_sao, khoa_noi_dung, nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo, yc_tu_xa
+from . import goi_thue, kho_sao, khoa_noi_dung, nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo, yc_tl_ghi, yc_tu_xa
 from .len_ban import dung_mk
 from .nen import Loi, bay_gio, ghi, nhat_ky, route, rows
 from .xem_tu_xa import con_han
@@ -213,6 +213,7 @@ def _go_dau(ids, lai):
 
 
 def _viec(ids):
+    yc_tl_ghi.chan(ids)
     ds, xong = Y._cac_muc(nen.db(), ids), Y._da_xong()
     if da := [Y.ma(r['id']) for r in ds if r['phien'] or r['id'] in xong]:
         raise Loi(f"{', '.join(da[:5])}: đã giao hoặc đã xong. Tải lại trang", 409)

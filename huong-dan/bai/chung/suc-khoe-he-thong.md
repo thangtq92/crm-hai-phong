@@ -352,7 +352,7 @@ Bật một lần thì duyệt xong là đội tự nhận, không phải bấm 
 
 Duyệt xong khoảng ba phút thì CRM mở phiên, kịp để bạn đổi ý. Việc gấp đi trước, việc cùng chỗ sửa đi chung một phiên. Việc chưa rõ chỗ sửa đi riêng, khi không có phiên nào chạy. Việc CRM tự tạo sau đêm soi lỗi cũng đi riêng, sửa xong vẫn dừng lại chờ bạn cho lên bản.
 
-CRM không tự giao việc đã chép lệnh, việc đã có người hoặc có nhánh đang làm, việc đội đang chờ bạn trả lời, việc từng gọi mà chưa rõ phiên đã mở chưa, và việc từng giao rồi, kể cả khi bạn sửa chữ hay đưa lại vào hàng. Câu bạn trả lời cho một việc đã có nhánh hoặc đã có người nhận cũng chờ bạn bấm. Khối này kể tên các việc đó. Muốn làm lại thì tự bấm Giao khi phiên cũ đã dừng.
+CRM không tự giao việc đã chép lệnh, việc đã có người hoặc có nhánh đang làm, việc đội đang chờ bạn trả lời, việc từng gọi mà chưa rõ phiên đã mở chưa, và việc từng giao rồi, kể cả khi bạn sửa chữ hay đưa lại vào hàng. Câu bạn trả lời cho một việc đã có nhánh hoặc đã có người nhận cũng chờ bạn bấm. Việc nhân sự AI làm ở dự án không bao giờ giao cho đội, câu đội hỏi gắn với việc đó cũng chờ bạn bấm. Khối này kể tên các việc đội phải chờ bạn. Muốn làm lại thì tự bấm Giao khi phiên cũ đã dừng.
 
 Bạn rút việc về, sửa chữ hay xóa việc thì phiên đang chạy vẫn tính vào số phiên cùng lúc, tới khi phiên báo xong hoặc im quá lâu.
 
@@ -589,7 +589,7 @@ Thẻ [[Bản đồ 5D]] ở bước Thực hiện vẽ cả hệ thống trên 
 
 1. Nhìn màu: xanh lá là chạy tốt, cam là cần xem, đỏ là đang hỏng, xám là chưa nối hoặc đang tắt. Hạt sáng chạy trên dây là có dữ liệu đi qua trong 10 phút vừa rồi.
 2. Bấm một nơi trên hình, hoặc một dòng ở [[Luồng dữ liệu]], để xem nó gửi gì, gửi lần cuối lúc nào, tự chạy hay chờ người bấm.
-3. Ở [[Chạy thử một luồng]], bấm [[Một đơn hàng]] để xem một đơn đi qua những đâu. Có sáu luồng. Đây là minh họa đường đi, không phải số thật. Bước nào ghi **Chưa nối** thì ngoài đời đang đứt ở đó.
+3. Ở [[Chạy thử một luồng]], bấm [[Một đơn hàng]] để xem một đơn đi qua những đâu. Có tám luồng, gồm cả [[Một việc giao nhân sự AI]], [[Một câu hỏi cho nhân sự AI]]. Đây là minh họa đường đi, không phải số thật. Bước nào ghi **Chưa nối** thì ngoài đời đang đứt ở đó.
 4. Xem [[Đang vướng]] trước, mỗi dòng có cách xử lý và nút mở đúng nơi. [[Chỗ chưa tự chạy]] là những chỗ còn phải nối hoặc phải bấm tay.
 5. Ở [[Agent đang làm gì]], bấm một agent để xem nhận gì, trả gì, đang giữ bao nhiêu việc.
 

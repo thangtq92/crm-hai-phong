@@ -12,7 +12,7 @@ import re
 import threading
 import time
 
-from . import kd_tu_giao as KD, lo_trinh as LT, nen, pl_chia as C, pl_dau_vao as V, pl_git, pl_luong as L, pl_nhom as N, thong_bao, yc_bao, yc_duyet as Y, yc_giao_doi as G, yc_phien_song as PS, yc_quyet as Q
+from . import kd_tu_giao as KD, lo_trinh as LT, nen, pl_chia as C, pl_dau_vao as V, pl_git, pl_luong as L, pl_nhom as N, thong_bao, yc_bao, yc_duyet as Y, yc_giao_doi as G, yc_phien_song as PS, yc_quyet as Q, yc_tl_ghi
 from .len_ban import can_mk
 from .nen import Loi, bay_gio, ghi, hom_nay, nhat_ky, route, rows
 
@@ -93,9 +93,10 @@ def _san():
 
 
 def _co_nguoi():
-    """Số các việc đã có nhánh, có phiếu ghi tên tài khoản, hoặc từng gọi mà chưa rõ kết quả, kể cả đã đưa lại vào hàng: máy không giao nữa."""
+    """Số các việc đã có nhánh, có phiếu ghi tên tài khoản, làm ở dự án, hoặc từng gọi mà chưa rõ kết quả, kể cả đã đưa lại vào hàng: máy không giao nữa.
+    Thiếu việc của dự án thì câu đội hỏi gắn với nó kéo nó vào phiên, cửa giao từ chối, phút sau chọn lại đúng nhóm đó và tự giao đứng."""
     from . import pl_dieu_phoi  # tệp đó đọc lại yc_giao_doi
-    return {i for t in pl_git.da_biet()['nhanh'] for i in PS.cac_yc(t)} | {int(i) for i in G._dau()} | set(pl_dieu_phoi.cho_coder()['yc'])
+    return {i for t in pl_git.da_biet()['nhanh'] for i in PS.cac_yc(t)} | {int(i) for i in G._dau()} | set(pl_dieu_phoi.cho_coder()['yc']) | yc_tl_ghi.ids()
 
 
 def cho_giao(hoan=0):

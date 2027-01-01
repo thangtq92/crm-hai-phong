@@ -8,7 +8,7 @@ import functools
 import os
 import re
 
-from . import golive, nen, so_yeu_cau as S, yc_duyet as Y
+from . import golive, nen, so_yeu_cau as S, yc_duyet as Y, yc_tl_ghi
 from .nen import Loi, chuoi, route, rows, so_nguyen
 
 # (mã, tên, các chữ nhận ra mảng, không dấu). Câu trúng nhiều mảng thì theo chữ đứng trước nhất, vì câu thường mở đầu bằng tên màn.
@@ -97,7 +97,8 @@ def _mo():
     dang_lam = {int(m[3:]) for d in so if d['tt'] in DANG for m in d.get('duyet', [])}
     muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
     het = Y._da_xong() | dang_lam
-    muc = [r for r in muc if r['id'] not in het]
+    o_du_an = yc_tl_ghi.ids()  # đã duyệt thì nhân sự AI làm ở dự án, không vào hàng của đội phần mềm
+    muc = [r for r in muc if r['id'] not in het and not (r['tt'] in ('hang', 'gui') and r['id'] in o_du_an)]
     # dòng Chờ bạn làm cho một yêu cầu còn mở ở Duyệt việc: đội đang cầm mà hỏi lại thì giữ dòng sổ, còn lại quyết định nằm ở Duyệt việc
     cua, bo_so, bo_muc = {r['id']: r['tt'] for r in muc}, set(), set()
     for d in so:

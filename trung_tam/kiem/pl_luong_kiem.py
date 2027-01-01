@@ -100,14 +100,18 @@ with May(0) as m:
     kt('giao: sang Đội đang làm ngay, vừa giao nên tính là có tin, chưa có nhịp thì không bịa ai đang giữ', ma == 200 and (v['ngan'], v['song'], v['lam'], v['phien']) == ('dang', True, None, r['phien']) and khop(xem()), v)
     phien = r['phien'].rsplit('/', 1)[1]
 
-    def bao(buoc, ten='[kiem-thu] Chạy bộ kiểm', ghi='', phut=0):
-        b = {'phien': [{'ma': phien, 'ten': 'Phiên thử', 'tt': 'chay', 'luc': luc()}], 'luong': [{'ma': 'l1', 'phien': phien, 'ten': ten, 'buoc': buoc, 'tu': luc(phut), 'luc': luc(phut), 'ghi': ghi}]}
+    def bao(buoc, ten='[kiem-thu] Chạy bộ kiểm', ghi='', phut=0, moc=''):
+        g = moc or luc(phut)
+        b = {'phien': [{'ma': phien, 'ten': 'Phiên thử', 'tt': 'chay', 'luc': luc()}], 'luong': [{'ma': 'l1', 'phien': phien, 'ten': ten, 'buoc': buoc, 'tu': g, 'luc': g, 'ghi': ghi}]}
         return q.goi('POST', '/tt/api/phong-claude/nhip', b, {'X-Nhip-Key': khoa})[0]
     kt('nhịp báo bước: hiện đúng agent và bước theo nhịp', bao('kiem') == 200 and o(YC)['lam'] == {'buoc': 'kiem', 'viec': 'Chạy bộ kiểm', 'ai': 'kiem-thu'} and o(YC)['song'] and xem()['song'] == 1, o(YC))
     bao('viet', 'Viết nút tải')
     kt('nhịp không ghi thẻ agent: có bước nhưng để trống người, không đoán', o(YC)['lam'] == {'buoc': 'viet', 'viec': 'Viết nút tải'}, o(YC))
+    g = luc()  # báo lại y như cũ là giữ nguyên giờ của việc, chỉ giờ nhịp của phiên đổi. Lấy giờ hai lần thì sang giây mới là bài kiểm hỏng oan
+    bao('viet', 'Viết nút tải', moc=g)
     d1 = q.get(P + '/dau-vao/nhip')[1]['dau']
-    bao('viet', 'Viết nút tải')
+    time.sleep(1.1)
+    bao('viet', 'Viết nút tải', moc=g)
     kt('nhịp báo lại y như cũ: dấu không đổi', q.get(P + '/dau-vao/nhip')[1]['dau'] == d1)
     bao('cho', ghi='Chờ bạn chọn màu')
     kt('vướng: sang Đang vướng, kèm câu đội báo', (o(YC)['ngan'], o(YC)['ghi']) == ('vuong', 'Chờ bạn chọn màu') and khop(xem()), o(YC))
