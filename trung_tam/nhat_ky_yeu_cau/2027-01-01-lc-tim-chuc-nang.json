@@ -19,7 +19,7 @@
   "phat_sinh": "Cảnh 3D ở ba phòng Marketing, Media, Quảng cáo không hiện từ bản 11.6 vì hai tệp đặt trùng tên một hàm. Đã đổi tên và thử lại cả ba phòng.",
   "bai_hoc": "Tệp tải sau bằng taiJs không nằm trong phép kiểm trùng tên khai báo, nên hai tệp trùng tên const chỉ hỏng lúc mở màn. Thêm tệp kiểu này thì mở màn thật một lần.",
   "duyet": [],
-  "ban": "12.5",
+  "ban": "12.6",
   "phieu": {
    "muc_tieu": "Người dùng tìm ra và tới được mọi chức năng, kể cả chức năng phụ, trong vài giây",
    "pham_vi": "Menu và hộp Tìm chức năng ở mọi dự án và Trung tâm",
