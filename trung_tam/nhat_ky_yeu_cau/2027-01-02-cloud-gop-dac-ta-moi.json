@@ -46,7 +46,7 @@
   "id": "cloud-0201-kh21-kh22",
   "luc": "2027-01-02T00:18",
   "hoi": "Làm KH-21 và KH-22",
-  "ket_qua": "Đang làm trên nhánh, chưa gộp.",
+  "ket_qua": "19 ca golden gọi mã thật, bắt được hai chỗ lệch và đã sửa. Bốn phòng AI có mục Chất lượng. Chờ agent khác kiểm.",
   "loai_vd": "",
   "van_de": "Không có",
   "giai_phap": "Không có",
@@ -83,7 +83,12 @@
    },
    {
     "ten": "Viết mã và bài kiểm",
-    "luc": ""
+    "luc": "2027-01-02T00:34",
+    "ai": [
+     "lap-trinh-may",
+     "lap-trinh-man"
+    ],
+    "kq": "Ba bài golden, đo chất lượng bốn phòng, sửa hai ca lệch"
    },
    {
     "ten": "Agent khác kiểm",
@@ -91,6 +96,91 @@
    },
    {
     "ten": "Gộp vào main",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, đặc tả mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJssuacy7hxp7zgYmE8",
+  "ma": "claude/keen-ride-3hlz3q",
+  "tt": "dang",
+  "duyet": [],
+  "luc": "2027-01-02T00:34",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "nhom": "hoi_dap",
+  "id": "cloud-0201-nen-tang",
+  "hoi": "Backend dùng nền tảng gì, sao không dùng FastAPI hay Node; phân tích kỹ năm mục để quyết định triển khai",
+  "ket_qua": "Đã trả lời kèm số đo thật: FastAPI đỡ khoảng 6 ms trên 45 ms.",
+  "tien_trinh": [
+   {
+    "ten": "Đo và trả lời",
+    "luc": "2027-01-02T00:34"
+   },
+   {
+    "ten": "Ghi tài khoản làm",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, đặc tả mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJssuacy7hxp7zgYmE8",
+  "ma": "claude/keen-ride-3hlz3q",
+  "tt": "dang",
+  "duyet": [],
+  "luc": "2027-01-02T00:34",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "nhom": "tinh_nang",
+  "id": "cloud-0201-nhieu-luong",
+  "hoi": "Duyệt FastAPI cho cổng API đối tác; không gộp kho; 17 agent theo hướng có rồi thì cập nhật, chưa có thì tạo; các đặc tả khác thêm mới hoặc cập nhật lại; chia 10 tới 20 luồng",
+  "ket_qua": "Đang chạy 13 luồng, chưa gộp.",
+  "phieu": {
+   "muc_tieu": "Đưa phần đặc tả mới phù hợp vào phần mềm đang chạy, không viết lại phần đang chạy.",
+   "pham_vi": "api: cổng API đối tác bằng FastAPI; agent: cập nhật 13 và thêm 4 agent; quang-cao: sổ thử nghiệm (KH-24); dieu-hanh: khách bỏ bê, chi phí AI (KH-05, KH-25); ngay-dau: việc ngày đầu, kết quả tuần đầu (KH-07, KH-13); roi-di: gói dữ liệu khi rời đi (KH-08); so-cuu: sơ cứu sự cố (KH-28); cham-ai: chấm AI soạn tin (KH-23); hanh-trinh: khách bịa đi trọn hành trình (KH-11); khoi-phuc: thử khôi phục, lên bản nhanh (KH-03, KH-04); toc-do: màn mở nhanh hơn; nua-dem: bài kiểm hỏng quanh nửa đêm; chiu-loi: AI, kết nối hỏng vẫn bán hàng",
+   "phai": [
+    "Cổng API chạy riêng, tắt sẵn, thiết kế xong mới viết",
+    "Agent đã có thì cập nhật, chưa có mới tạo, không trùng vai",
+    "Mỗi luồng có bài kiểm thật và người khác kiểm lại"
+   ],
+   "khong": [
+    "Gộp kho dữ liệu các công ty",
+    "Đổi giá, lương, quyền, xóa dữ liệu, mở cổng ra ngoài khi chưa hỏi riêng",
+    "Gọi AI hay dịch vụ thật khi kiểm",
+    "Gộp vào main khi chưa kiểm"
+   ],
+   "xong": [
+    "Từng luồng đạt bài kiểm của mình và được agent khác kiểm",
+    "Ghép lại chạy đạt các bài liên quan",
+    "Phần cần chủ dự án quyết được nêu thành câu hỏi"
+   ],
+   "vi_du": "Đối tác gửi hai lần cùng một khách qua cổng API thì CRM chỉ có một khách."
+  },
+  "tien_trinh": [
+   {
+    "ten": "Viết phiếu, chia luồng",
+    "luc": "2027-01-02T00:34"
+   },
+   {
+    "ten": "Các luồng viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Agent khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Ghép và kiểm chung",
     "luc": ""
    }
   ]
