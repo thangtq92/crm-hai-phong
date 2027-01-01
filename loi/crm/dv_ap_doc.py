@@ -9,7 +9,7 @@ from .core import Loi, bay_gio, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 NGAY_DO = 90  # ngày: kỳ tính tỷ lệ đạt ngay, số vòng
 LOC = {'dang': "l.tt IN('cho_ai','dang')", 'cho': "l.tt='cho_duyet'", 'dat': "l.tt='dat'", 'hong': "l.tt='hong'", 'khuon': 'a.la_khuon=1', 'tre': "a.han<>'' AND a.han<? AND l.tt NOT IN('dat','huy')"}
 _TU = 'dv_ap a LEFT JOIN dv_tc_luot l ON l.id=a.luot_id LEFT JOIN users p ON p.id=a.phu_id'
-_COT = "a.id,a.loai,a.ten,a.luot_id,a.khuon_id,a.phu_id,a.han,a.link,a.la_khuon,a.giu,a.boi,a.created tao,a.updated,COALESCE(l.tt,'') tt,COALESCE(l.vong,0) vong,l.diem,COALESCE(l.xong,'') xong,COALESCE(p.name,'') ten_phu"
+_COT = "a.id,a.loai,a.ten,a.luot_id,a.khuon_id,a.phu_id,a.han,a.link,a.la_khuon,a.giu,a.boi,a.created tao,a.updated,COALESCE(l.tt,'') tt,COALESCE(l.vong,0) vong,l.diem,COALESCE(l.loi_nang,0) loi_nang,COALESCE(l.xong,'') xong,COALESCE(p.name,'') ten_phu"
 
 
 def _bai(db, luot):
@@ -90,20 +90,20 @@ def mot(x):
     a = one(db.execute(f"SELECT {_COT},COALESCE(u.name,'') ten_dat,COALESCE(k.ten,'') ten_khuon FROM {_TU} LEFT JOIN users u ON u.id=a.boi LEFT JOIN dv_ap k ON k.id=a.khuon_id WHERE a.id=?", (i,)))
     l = a['luot_id'] and one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (a['luot_id'],)))
     _them(db, [a])
-    sua, ra = A.sua_duoc(x, a), dict(don=a, de='', dau_vao=[], bai='', sua_gi='', soat=[], gop_y='', buoc=[], gui=None)
+    sua, ra = A.sua_duoc(x, a), dict(don=a, de='', de_goc='', dau_vao=[], bai='', sua_gi='', soat=[], gop_y='', buoc=[], gui=None)
     thay = LU.thay_het(x) or x.user['id'] in (a['boi'], a['phu_id'])
     if l and thay:  # khuôn thì cả đội xem được sản phẩm, còn đề bài, số liệu và bản chốt chỉ người trong cuộc đọc
         R.don_treo(db, l['id'])
         l = one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (l['id'],)))
-        a |= {k: l[k] for k in ('tt', 'vong', 'diem', 'xong')}
+        a |= {k: l[k] for k in ('tt', 'vong', 'diem', 'loi_nang', 'xong')}
         ten = {o['k']: o['ten'] for o in json.loads((db.execute('SELECT dau_vao FROM dv_tc_skill WHERE id=?', (l['skill_id'],)).fetchone() or ['[]'])[0])}
         bs = R.cac_buoc(db, l)
         c = db.execute("SELECT md,sua_gi FROM dv_tc_buoc WHERE luot_id=? AND k='chot' AND tt='xong' ORDER BY vong DESC LIMIT 1", (l['id'],)).fetchone() or ('', '')
-        ra |= dict(de=l['de'], dau_vao=[dict(ten=ten.get(k, k), nd=v) for k, v in json.loads(l['dau_vao']).items()], bai=c[0], sua_gi=c[1], gui=dv_tc_mo.xem(db, l),
+        ra |= dict(de=l['de'], de_goc=db.execute('SELECT de FROM dv_ap WHERE id=?', (i,)).fetchone()[0], dau_vao=[dict(k=k, ten=ten.get(k, k), nd=v) for k, v in json.loads(l['dau_vao']).items()], bai=c[0], sua_gi=c[1], gui=dv_tc_mo.xem(db, l),
                    buoc=[dict(k=b['k'], tt=b['tt'], loi=b['loi']) for b in bs], soat=[json.loads(b['kiem']) | dict(ten=R.L.TEN[b['k']]) for b in bs if b['kiem']],
                    gop_y=db.execute('SELECT gop_y FROM dv_tc_vong WHERE luot_id=? AND so=?', (l['id'], l['vong'])).fetchone()[0])
     minh = thay and bool(l) and (l['nguoi'] == x.user['id'] or T.la_ql(x))
-    return ra | dict(quyen=dict(sua=sua and (not a['la_khuon'] or x.co('hm_duyet')), duyet=bool(l) and LU.duoc_duyet(x, l), chay=minh and x.co('ghi') and a['tt'] in ('hong', 'cho_ai'), bo=sua and not a['la_khuon'] and (not l or a['tt'] in ('dat', 'huy') or minh),
+    return ra | dict(quyen=dict(sua=sua and (not a['la_khuon'] or x.co('hm_duyet')), duyet=bool(l) and LU.duoc_duyet(x, l), chay=minh and x.co('ghi') and a['tt'] in ('hong', 'cho_ai'), gui=minh and x.co('ghi') and a['tt'] in ('cho_ai', 'dang'), bo=sua and not a['la_khuon'] and (not l or a['tt'] in ('dat', 'huy') or minh),
                                 khuon=x.co('hm_duyet') and x.co('ghi') and (bool(a['la_khuon']) or a['tt'] == 'dat'), xem_luot=bool(l) and (l['nguoi'] == x.user['id'] or LU.thay_het(x))))
 
 

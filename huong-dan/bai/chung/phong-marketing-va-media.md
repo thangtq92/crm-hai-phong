@@ -61,6 +61,8 @@ Nhập lại gói mới thì CRM cập nhật theo mã, không tạo trùng.
 2. Bấm [[Giao việc]], điền các ô rồi gửi.
 3. Mỗi việc đều qua người làm, người kiểm chéo, bản chốt, rồi mới tới bạn duyệt.
 
+Bốn thợ của Phòng Media làm ra ảnh, landing page, báo cáo, slide. Giao việc cho họ thì mở thẳng hộp đặt ở Xưởng ấn phẩm của dự án. Muốn xem mọi đơn thì bấm [[Mở Xưởng ấn phẩm]], cách dùng ở [Xưởng ấn phẩm](quan-tri-marketing#xuong-an-pham).
+
 Chưa gắn khóa AI thì vẫn làm được: chọn cách chép lệnh, dán sang Claude, dán kết quả về.
 
 Agent chỉ soạn và soát. Đăng bài, gửi tin, bật quảng cáo, tạo ảnh hay clip tốn tiền đều do người bấm.

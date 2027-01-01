@@ -9,7 +9,7 @@ from . import core, dv_mkt as M, dv_tc as T, dv_tc_luot as LU, dv_tc_mo
 from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, ngay_vn, nhat_ky, one, sua
 
 core.SCHEMA += """
-CREATE TABLE IF NOT EXISTS dv_ap(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, ten TEXT NOT NULL, luot_id INTEGER, khuon_id INTEGER, phu_id INTEGER, han TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '[]',
+CREATE TABLE IF NOT EXISTS dv_ap(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, ten TEXT NOT NULL, de TEXT NOT NULL DEFAULT '', luot_id INTEGER, khuon_id INTEGER, phu_id INTEGER, han TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '[]',
   la_khuon INTEGER NOT NULL DEFAULT 0, giu TEXT NOT NULL DEFAULT '', boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS dvap_loai ON dv_ap(bo, loai, id);
 CREATE INDEX IF NOT EXISTS dvap_phu ON dv_ap(phu_id);
@@ -125,7 +125,7 @@ def dat(x, b):
         phan.append(f'Cần xong trước ngày {ngay_vn(han)}')
     cong = 'chep' if dv_tc_mo.ly_do(db) else 'phien'
     i = LU.tao(x, dict(skill=skill, de='\n\n'.join(phan)[:4000], dau_vao=b.get('dau_vao'), so_luong=3, cong_lam=cong, cong_kiem=cong))['id']
-    a = chen(db, 'dv_ap', dict(loai=loai, ten=ten, luot_id=i, khuon_id=k and k['id'], phu_id=phu, han=han, boi=x.user['id'], created=bay_gio(), updated=bay_gio()))
+    a = chen(db, 'dv_ap', dict(loai=loai, ten=ten, de=de, luot_id=i, khuon_id=k and k['id'], phu_id=phu, han=han, boi=x.user['id'], created=bay_gio(), updated=bay_gio()))
     return dict(id=a, luot_id=i)
 
 

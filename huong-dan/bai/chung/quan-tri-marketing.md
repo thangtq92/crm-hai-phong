@@ -3,8 +3,8 @@ ten: Quản trị dự án marketing
 hoi: Làm sao biết dự án marketing đang tốt hay chậm, chiến dịch nào không đạt, tuần này đăng bài gì?
 tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong dự án Dịch vụ. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
 ai: quanly, giam_doc, truong_nhom, marketing
-man: tro-ly-cm, chien-dich, khach-muc-tieu, lich-noi-dung, kenh-lanh-dao, san-xuat, kpi, rui-ro, cuoc-hop
-tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js, loi/crm/dv_nh.py, loi/crm/dv_nh_tuan.py, loi/crm/dv_nh_doc.py, loi/web/js/dv-nh.js, loi/web/js/dv-nh-mot.js, loi/crm/dv_abm.py, loi/crm/dv_abm_cham.py, loi/crm/dv_abm_doc.py, loi/crm/dv_abm_nhap.py, loi/web/js/dv-abm.js, loi/web/js/dv-abm-mot.js, loi/web/js/dv-abm-tra.js, loi/web/js/dv-tc.js, loi/web/js/dv-tc-chung.js, loi/web/js/dv-tc-dung.js, loi/web/js/dv-tc-luot.js, loi/web/js/dv-tc-so-do.js, loi/web/js/dv-tc-mot.js, loi/web/js/dv-tc-duyet.js, loi/web/js/dv-tc-kho.js, loi/web/js/dv-tc-skill.js, loi/web/js/dv-tc-cong.js, loi/web/js/dv-tc-gui.js, loi/crm/dv_quyen.py
+man: tro-ly-cm, an-pham, chien-dich, khach-muc-tieu, lich-noi-dung, kenh-lanh-dao, san-xuat, kpi, rui-ro, cuoc-hop
+tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js, loi/crm/dv_nh.py, loi/crm/dv_nh_tuan.py, loi/crm/dv_nh_doc.py, loi/web/js/dv-nh.js, loi/web/js/dv-nh-mot.js, loi/crm/dv_abm.py, loi/crm/dv_abm_cham.py, loi/crm/dv_abm_doc.py, loi/crm/dv_abm_nhap.py, loi/web/js/dv-abm.js, loi/web/js/dv-abm-mot.js, loi/web/js/dv-abm-tra.js, loi/web/js/dv-tc.js, loi/web/js/dv-tc-chung.js, loi/web/js/dv-tc-dung.js, loi/web/js/dv-tc-luot.js, loi/web/js/dv-tc-so-do.js, loi/web/js/dv-tc-mot.js, loi/web/js/dv-tc-duyet.js, loi/web/js/dv-tc-kho.js, loi/web/js/dv-tc-skill.js, loi/web/js/dv-tc-cong.js, loi/web/js/dv-tc-gui.js, loi/crm/dv_ap.py, loi/crm/dv_ap_doc.py, loi/web/js/dv-an-pham.js, loi/web/js/dv-an-pham-dat.js, loi/web/js/dv-an-pham-mot.js, loi/crm/dv_quyen.py
 tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
@@ -46,6 +46,40 @@ Dự án đã nối với Claude thì khỏi chép dán: CRM tự mở phiên Cl
 Tab [[Kho bối cảnh]]: bấm [[Nhập gói]] để đưa skill và bối cảnh vào, xem trước rồi mới ghi. Tệp [[Nội bộ]] không gửi cho AI, trừ khi bạn tự bật ở đúng tệp đó. Tab [[Bộ skill]] để bật, tắt, sửa skill. Tab [[Cổng AI]] để chọn model. Giá và [[Trần chi mỗi ngày]] do Chủ hệ thống đặt, hoặc người được Chủ cấp quyền [[Đặt trần tiền AI]]. Khóa thì chỉ Chủ dán, bỏ được, có hỏi mật khẩu, đã lưu không hiện lại.
 
 Muốn việc tự chạy bằng gói Claude đang dùng: ở tab [[Cổng AI]], thẻ Phiên Claude Code, bấm [[Tạo khóa phiên]] rồi [[Nối với Claude]] và làm theo bốn bước trong hộp. Chỉ làm một lần cho mỗi dự án. Mỗi dự án dùng một môi trường Claude riêng. Khóa phiên hết hạn sau 90 ngày thì tạo khóa mới và thay ở môi trường đó.
+:::
+
+## Xưởng ấn phẩm
+
+Cần ảnh, landing page, báo cáo hay slide thì đặt ở đây. Thợ làm ra sản phẩm mở xem được bằng link, hai người soát lại, rồi người có quyền bấm duyệt.
+
+:::hinh mkt-xuong-an-pham Xưởng ấn phẩm
+tho | Bốn thợ | Mỗi thẻ cho biết đang làm mấy đơn, mấy đơn chờ duyệt, bao nhiêu phần đạt ngay vòng đầu. Bấm thẻ để lọc.
+dat | [[Đặt ấn phẩm]] | Mở hộp đặt đơn, chọn loại rồi ghi đề bài.
+loc | Tình trạng | Bấm [[Chờ duyệt]] để thấy bài cần bạn xem, [[Trễ]] để thấy đơn quá hạn.
+don | Một đơn | Bấm link để mở sản phẩm ngay. Bấm tên để xem điểm soát và duyệt.
+:::
+
+1. Bấm [[Đặt ấn phẩm]], chọn loại, đặt tên.
+2. Ở ô [[Đề bài]], ghi ai xem và xem xong phải làm gì. Điền thêm các ô riêng của loại đó.
+3. Bấm [[Gửi cho thợ]]. Đơn mở ra, cho thấy đang ở bước nào. Đóng lại cũng được, việc vẫn chạy.
+4. Khi đơn [[Chờ duyệt]], mở từng link xem, đọc lỗi người soát ghi, rồi bấm [[Duyệt Đạt]] hoặc [[Trả lại]]. Trả lại thì ghi cần sửa gì. Người đặt không tự duyệt khi dự án còn người duyệt khác.
+
+Đơn bị dừng thì mở ra xem lý do rồi bấm [[Chạy lại]]. Cần thêm một bản gần giống thì bấm [[Đặt lại tương tự]].
+
+### Làm báo cáo
+
+Ở ô số liệu, bấm [[Lấy chỉ số của dự án]] để lấy số đã nhập ở màn Chỉ số trong 6 tháng, hoặc bấm [[Chọn tệp CSV]]. Chỗ nào chưa nhập thì để trống, CRM không thay bằng 0.
+
+:::luu-y
+Số liệu này gửi cho AI. Xóa cột tên, số điện thoại khách trước khi chọn tệp.
+:::
+
+### Giữ một kiểu cho mọi ấn phẩm
+
+Mở ấn phẩm đã đạt, bấm [[Dùng làm khuôn]], ghi điều phải giữ. Lần sau chọn khuôn đó ở ô [[Làm theo khuôn]]. Đã có mẫu ở nơi khác thì vào mục [[Khuôn]], bấm [[Thêm khuôn bằng link]]. Cần quyền duyệt. Khuôn thì cả đội xem được sản phẩm, còn đề bài chỉ người trong đơn đọc được.
+
+:::quan-ly
+Thẻ ghi [[Chưa có thợ]] thì bấm [[Nhập gói]]. Dự án chưa nối với Claude thì đơn vẫn đặt được, nhưng phải mở đơn, bấm [[Mở để chép lệnh]] và chép tay. Muốn tự chạy thì bấm [[Nối với Claude]], làm một lần.
 :::
 
 ## Chiến dịch

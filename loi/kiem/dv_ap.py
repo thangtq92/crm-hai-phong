@@ -47,7 +47,7 @@ def kiem(t):
     ok('đặt được, bấm hai lần chỉ ra một đơn', r[0] == 200 and dat(ma_gui='d1', han=ng(-1)) == r and a.get('dv/ap')[1]['tong'] == 1, r)
     i, lu = r[1]['id'], r[1]['luot_id']
     d = mot(i)
-    ok('đơn mới: người đặt đứng tên, đang chờ làm, trễ hạn thì báo', (d['don']['phu_id'], d['don']['tt'], d['don']['tre'], d['don']['link']) == (A, 'cho_ai', True, []) and 'Cần xong trước ngày' in d['de'] and d['dau_vao'] == [dict(ten='Cỡ', nd='4:5')], d)
+    ok('đơn mới: người đặt đứng tên, đang chờ làm, trễ hạn thì báo', (d['don']['phu_id'], d['don']['tt'], d['don']['tre'], d['don']['link']) == (A, 'cho_ai', True, []) and 'Cần xong trước ngày' in d['de'] and d['dau_vao'] == [dict(k='co', ten='Cỡ', nd='4:5')] and d['de_goc'] == 'Chủ shop mỹ phẩm xem, bấm nhắn tin' and d['quyen']['gui'], d)
     ok('người khác không quyền xem hết thì không thấy', _vai(t, B, 'nv') and b.get('dv/ap')[1]['tong'] == 0 and b.get('dv/ap/mot', id=i)[0] == 404 and b.post('dv/ap/sua', id=i, ten='x')[0] == 404 and b.post('dv/ap/bo', id=i)[0] == 404)
     _vai(t, B, 'pho_ql')
 
