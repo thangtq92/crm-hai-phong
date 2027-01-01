@@ -1,18 +1,18 @@
 """Người duyệt hoặc khách bấm ở hạng mục do nhân sự AI làm: trả lại thì AI sửa tiếp, duyệt xong thì mở phần người thật làm nốt. Luật chính ở dv_ai.py."""
 import json
 
-from . import dich_vu as V, dv_ai as A, dv_ai_doi as D
+from . import dich_vu as V, dv_ai as A, dv_ai_de as E, dv_ai_doi as D
 from .core import bay_gio, chen, hom_nay, rows
 
 
 def _tra(db, h, uid, nd):
-    """Người duyệt, khách trả lại hoặc mở lại: người làm gần nhất làm tiếp theo góp ý, được giao tiếp cho đồng đội từ đầu."""
+    """Người duyệt, khách trả lại hoặc mở lại: người làm gần nhất làm tiếp theo góp ý, được giao tiếp cho đồng đội từ đầu. Góp ý đủ chữ nằm ở dv_hm.tra, dv_ai._mo đọc ở đó."""
     if not h['ai']:
         return
     uid = uid or db.execute('SELECT boi FROM dv_ai WHERE hm_id=? ORDER BY id DESC LIMIT 1', (h['id'],)).fetchone()[0]  # khách bấm ở cổng: tính cho người đã giao
     lam = [r[0] for r in db.execute("SELECT ai FROM dv_ai WHERE hm_id=? AND tt='xong' ORDER BY id DESC LIMIT 20", (h['id'],))]
     ai = next((m for m in lam if m not in D.SOAT and not D.DOI[m]['truong']), h['ai'])
-    A._them(db, h['id'], ai, f'Sửa theo góp ý của người duyệt: {nd}'[:1000], '', uid, A._dot(db, h['id']) + 1)
+    A._them(db, h['id'], ai, E.SUA, '', uid, A._dot(db, h['id']) + 1)
     V._ghi(db, h['id'], dict(ai=ai, lam_ngoai=D.ten(ai)))
     A.chay(db)
 

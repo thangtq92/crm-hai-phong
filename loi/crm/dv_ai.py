@@ -6,7 +6,7 @@ AI không tự duyệt: bước cuối xong thì hạng mục chờ người duy
 import datetime as dt
 import json
 
-from . import core, dich_vu as V, dv_ai_doi as D, dv_quan_ly as ql, dv_tc as T, dv_tc_chay as R, dv_tc_chuoi as CH, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo as M, dv_tc_so as S, dv_vai
+from . import core, dich_vu as V, dv_ai_de as E, dv_ai_doi as D, dv_quan_ly as ql, dv_tc as T, dv_tc_chay as R, dv_tc_chuoi as CH, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo as M, dv_tc_so as S, dv_vai
 from .core import Loi, bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -184,16 +184,16 @@ def _mo(db, v, lam, kiem):
     if not sk:
         _dung(db, v, 'Kỹ năng của vai này đang tắt ở Trợ lý chuyên môn. Bật lại hoặc giao người khác')
         return True
-    phan = (('Hạng mục', h['ten']), ('Phần việc của bạn', v['nd'] or ('Chia hạng mục này cho đúng người' if D.DOI[v['ai']]['truong'] else 'Làm trọn hạng mục này')), ('Loại', h['nhom']), ('Mô tả', h['mo_ta'][:2000]), ('Xong khi', h['xong_khi']), ('Hạn', h['han'] and core.ngay_vn(h['han'])), ('Người duyệt yêu cầu sửa', h['tra'][:1000]))
+    gop = dict(gop_y=h['tra'], khach=h['tra_kh'])
     vao = {TRUOC: t} if (t := _truoc(db, v)) else {}
-    d = dict(skill_id=sk['id'], skill_ban=sk['ban'], de='\n'.join(f'{k}: {s}' for k, s in phan if s)[:4000], dau_vao=T.gon(vao), so_luong=2, cong_lam=lam, cong_kiem=kiem)
-    if {lam, kiem} & set(C.API) and (ly := R.qua_tran(db, R.uoc(db, d | dict(id=0))['cao'])):
+    d = dict(skill_id=sk['id'], skill_ban=sk['ban'], de=E.dung(h, v), dau_vao=T.gon(vao), so_luong=2, cong_lam=lam, cong_kiem=kiem)
+    if {lam, kiem} & set(C.API) and (ly := R.qua_tran(db, R.uoc(db, d | dict(id=0), gop)['cao'])):
         sua(db, 'dv_ai', v['id'], dict(loi=ly[:500]))
         return False
     luc = bay_gio()
     i = chen(db, 'dv_tc_luot', d | dict(hm_id=h['id'], nguoi=v['boi'], created=luc, updated=luc))
     sua(db, 'dv_ai', v['id'], dict(tt='dang', luot_id=i, loi='', sau=_sau(CHO_LAI), **dem_mo(db, v)))
-    R.them_vong(db, d | {'id': i}, 1)
+    R.them_vong(db, d | {'id': i}, 1, **gop)
     R.tiep(db, i)
     return True
 
@@ -202,7 +202,7 @@ def _truoc(db, v):
     """Bài của tối đa bốn bước xong gần nhất, cũ trước mới sau."""
     ra = []
     for k in reversed(rows(db.execute("SELECT v.ai,v.nd,l.id,l.vong FROM dv_ai v JOIN dv_tc_luot l ON l.id=v.luot_id WHERE v.hm_id=? AND v.tt='xong' ORDER BY v.id DESC LIMIT 4", (v['hm_id'],)))):
-        ra.append(f"### {D.DOI[k['ai']]['ten']}{': ' + k['nd'] if k['nd'] else ''}\n{D.tach(_bai(db, k))[0][:DAI_TRUOC]}")
+        ra.append(f"### {D.DOI[k['ai']]['ten']}{': ' + E.ten_viec(k['nd']) if k['nd'] else ''}\n{D.tach(_bai(db, k))[0][:DAI_TRUOC]}")
     if ra and (can := _can(db, v['hm_id'])):
         ra.append('### Việc cần người làm đã nêu (việc nào còn cần thì nêu lại ở khối cuối)\n' + '\n'.join(f'- {c}' for c in can))
     return '\n\n'.join(ra)
@@ -291,8 +291,8 @@ def _dung(db, v, loi):
 
 # ---------- Đọc ----------
 def cua_hm(db, hm):
-    """Các bước của một hạng mục cho ngăn chi tiết, cũ trước. md: bản chốt, chỉ có khi bước đã xong."""
-    ra = rows(db.execute('SELECT v.id,v.dot,v.ai,v.tu_ai,v.nd,v.tt,v.luot_id,v.loi,v.sau,v.can,v.bat,v.xong,l.vong FROM dv_ai v LEFT JOIN dv_tc_luot l ON l.id=v.luot_id WHERE v.hm_id=? ORDER BY v.id DESC LIMIT 30', (hm,)))[::-1]
+    """Các bước của một hạng mục cho ngăn chi tiết, cũ trước. md: bản chốt, chỉ có khi bước đã xong. gop, khach: góp ý mà bước này sửa theo, và có phải lời khách không."""
+    ra = rows(db.execute("SELECT v.id,v.dot,v.ai,v.tu_ai,v.nd,v.tt,v.luot_id,v.loi,v.sau,v.can,v.bat,v.xong,l.vong,COALESCE(g.gop_y,'') gop,COALESCE(g.khach,0) khach FROM dv_ai v LEFT JOIN dv_tc_luot l ON l.id=v.luot_id LEFT JOIN dv_tc_vong g ON g.luot_id=v.luot_id AND g.so=1 WHERE v.hm_id=? ORDER BY v.id DESC LIMIT 30", (hm,)))[::-1]
     for v in ra:
         v |= dict(ten=D.ten(v['ai']), tu=D.ten(v['tu_ai']) if v['tu_ai'] else '', can=json.loads(v['can']), md=D.tach(_bai(db, dict(id=v['luot_id'], vong=v.pop('vong'))))[0] if v['tt'] == 'xong' else '')
     return ra

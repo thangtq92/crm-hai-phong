@@ -25,9 +25,9 @@ def luong_kiem(so):
     return ['soi_so', 'soi_loi'] if so == 3 else ['soi']
 
 
-def them_vong(db, l, so, gop_y=''):
-    """Mở một vòng với đủ các bước đang chờ."""
-    chen(db, 'dv_tc_vong', dict(luot_id=l['id'], so=so, gop_y=gop_y))
+def them_vong(db, l, so, gop_y='', khach=0):
+    """Mở một vòng với đủ các bước đang chờ. khach=1: góp ý là lời khách, không phải người trong dự án."""
+    chen(db, 'dv_tc_vong', dict(luot_id=l['id'], so=so, gop_y=gop_y, khach=khach))
     for k in ('lam', *luong_kiem(l['so_luong']), 'chot', 'may'):
         chen(db, 'dv_tc_buoc', dict(luot_id=l['id'], vong=so, k=k, cong='may' if k == 'may' else l['cong_kiem'] if k in L.KIEM else l['cong_lam']))
 
@@ -48,14 +48,14 @@ def vong_nay(db, l, bs):
     """Phần dữ liệu của vòng này cho dv_tc_lenh.soan. Người kiểm chỉ nhận bản nháp, xem soan."""
     b = {x['k']: x for x in bs}
     truoc = db.execute("SELECT md FROM dv_tc_buoc WHERE luot_id=? AND vong=? AND k='chot' AND tt='xong'", (l['id'], l['vong'] - 1)).fetchone()
-    g = db.execute('SELECT gop_y FROM dv_tc_vong WHERE luot_id=? AND so=?', (l['id'], l['vong'])).fetchone()
-    return dict(gop_y=g[0], truoc=truoc[0] if truoc else '', lam=b['lam']['md'], kiem=[(k, json.loads(x['kiem'])) for k, x in b.items() if x['kiem']])
+    g = db.execute('SELECT gop_y,khach FROM dv_tc_vong WHERE luot_id=? AND so=?', (l['id'], l['vong'])).fetchone()
+    return dict(gop_y=g[0], khach=g[1], truoc=truoc[0] if truoc else '', lam=b['lam']['md'], kiem=[(k, json.loads(x['kiem'])) for k, x in b.items() if x['kiem']])
 
 
 # ---------- Ước chi phí ----------
-def uoc(db, l):
-    """Ước chi phí cả vòng đầu. l như một dòng dv_tc_luot (chưa cần lưu). -> {usd, cao, chu, ctx_bo, canh}. usd None: có cổng chưa nhập giá."""
-    s = L.soan(db, l, 'lam', {})
+def uoc(db, l, gop=None):
+    """Ước chi phí cả vòng đầu. l như một dòng dv_tc_luot (chưa cần lưu); gop: {gop_y, khach} khi lượt mở ra để sửa. -> {usd, cao, chu, ctx_bo, canh}. usd None: có cổng chưa nhập giá."""
+    s = L.soan(db, l, 'lam', gop or {})
     nen = len(s['ctx']) + len(s['he']) + len(s['nd'])
     thuong, cao, thieu = 0, 0, set()
     for k in ('lam', *luong_kiem(l['so_luong']), 'chot'):
@@ -162,7 +162,7 @@ def cau_lech(bs):
 
 def _may(db, l, b, bs):
     sk = one(db.execute('SELECT * FROM dv_tc_skill WHERE id=?', (l['skill_id'],)))
-    m = dv_tc_may.soi(db, l, sk, vong_nay(db, l, bs)['gop_y'], next(x['md'] for x in bs if x['k'] == 'chot'))
+    m = dv_tc_may.soi(db, l, sk, vong_nay(db, l, bs), next(x['md'] for x in bs if x['k'] == 'chot'))
     db.execute('UPDATE dv_tc_vong SET may=? WHERE luot_id=? AND so=?', (T.gon(m), l['id'], l['vong']))
     sua(db, 'dv_tc_buoc', b['id'], dict(tt='xong', bat_dau=bay_gio(), xong=bay_gio()))
 

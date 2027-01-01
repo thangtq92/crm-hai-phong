@@ -39,7 +39,7 @@ def buoc(db, t, b):
         d, ten = dict(tt=dv.XONG, khach_ten=t['ten'], khach_ngay=hom_nay(), xong_luc=bay_gio()) | ht.khach_tra_loi(du, False), f'{dv.TEN_KHACH} duyệt trên cổng đối tác'
         link = h['link']
     else:
-        d, ten = dict(tt=dv.LAM, tra=nd, khach_ten='', khach_ngay='') | ht.khach_tra_loi(du, True), f'{dv.TEN_KHACH} yêu cầu sửa'
+        d, ten = dict(tt=dv.LAM, tra=nd, tra_kh=1, khach_ten='', khach_ngay='') | ht.khach_tra_loi(du, True), f'{dv.TEN_KHACH} yêu cầu sửa'
     dv._ghi(db, h['id'], d)
     if d['tt'] == dv.XONG:
         dv.dv_ket_qua.duyet(db, h['id'])

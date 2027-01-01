@@ -65,8 +65,8 @@ def _mot_ben(t, ok, g):
     ok('đội AI dừng rồi thì chuỗi nhận được', c[0] == 200 and c[1]['chuoi'], c)
     r = _giao(t, i)
     ok('hạng mục đang có chuỗi: đội AI bỏ qua kèm lý do', r['so'] == 0 and 'chuỗi' in r['bo_qua'][0]['ly'] and not ql.get('dv/hm/mot', id=i)[1]['ai'], r)
+    _, l = toi(t, c[1]['chuoi'], 2, 'cho_duyet')  # chờ chuỗi đứng yên ở cổng duyệt: lúc nó tự mở bước hai thì có thêm một dòng nhật ký, không phải của lần lưu đang xét
     _giu_nguoi_cu(t, ok, i)
-    _, l = toi(t, c[1]['chuoi'], 2, 'cho_duyet')
     ok('chuỗi vẫn đi tới cổng người duyệt', len(l) == 2 and l[1]['tt'] == 'cho_duyet', l)
     ql.post('dv/tc/chuoi/dung', id=c[1]['id'])
     ok('dừng chuỗi rồi thì đội AI nhận', _giao(t, i)['so'] == 1 and cho(t, i, lambda h: h['tt'] == 1)['tt'] == 1)

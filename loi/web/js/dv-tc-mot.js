@@ -84,7 +84,7 @@
   const xem = () => {
     const { r, el } = M, v = r.vong.find(x => x.so === M.vong) || r.vong.at(-1); M.vong = v.so; if (!M.tay) M.nut = tuChon(r, v);
     veEm($('[data-dau]', el), dauMuc()); veEm($('[data-so]', el), Tc.soDo(r, v, M.nut)); veEm($('[data-chuoi]', el), Tc.chuoiThe(r));
-    const canh = v === r.vong.at(-1) && ['cho_duyet', 'dat'].includes(r.luot.tt) ? Tc.canhBao(r) : []; veEm($('[data-canh]', el), html`${v.gop_y ? html`<p class="nhac">${icon('chat')}<span><b>Góp ý vòng trước:</b> ${v.gop_y}</span></p>` : ''}${canh.map(([m, c]) => html`<p class="nhac ${m}">${icon('canh')}<span>${c}</span></p>`)}`);
+    const canh = v === r.vong.at(-1) && ['cho_duyet', 'dat'].includes(r.luot.tt) ? Tc.canhBao(r) : []; veEm($('[data-canh]', el), html`${v.gop_y ? html`<p class="nhac">${icon('chat')}<span><b>${v.khach ? 'Khách góp ý, chưa ai trong dự án xác nhận' : v.so > 1 ? 'Góp ý vòng trước' : 'Sửa theo góp ý'}:</b> ${v.gop_y}</span></p>` : ''}${canh.map(([m, c]) => html`<p class="nhac ${m}">${icon('canh')}<span>${c}</span></p>`)}`);
     const tat = Tc.nutCua(r, v), b = tatCa(tat).find(x => x.k === M.nut) || tat.chot, dau = JSON.stringify([M.vong, M.nut, M.khac, b.tt, b.md?.length, b.loi, b.kiem, b.may, r.luot.tt, Tc.choTay(b), b.k === 'chot' || tat.lam.md?.length, r.gui && [r.gui.noi, r.gui.tt, r.gui.song, !!r.gui.nhan, r.gui.cau, r.gui.link]]);
     if (dau !== M.dau) { const doi = M.dau && M.nut !== M.cu; M.dau = dau; M.cu = M.nut; const nd = $('[data-nd]', el); $('[data-nd-ten]', el).textContent = Tc.buoc(b.k)[1]; Tc.noiDung(nd, r, v, M.nut, { khac: M.khac }); if (doi) { nd.classList.remove('tc-hien'); void nd.offsetWidth; nd.classList.add('tc-hien'); } }
   };
