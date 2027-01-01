@@ -394,7 +394,7 @@ Ai giao việc cho Claude thì có màn này trong nhóm **Phòng AI**. Đây l�
 
 | Bước | Bạn làm gì ở đây | Các thẻ |
 |---|---|---|
-| 1. [[Kế hoạch]] | Xem việc nào nên làm trước, duyệt việc | Lộ trình, Việc chờ làm, Duyệt việc, Lỗi soi ban đêm, Cấu trúc mã |
+| 1. [[Kế hoạch]] | Xem việc nào nên làm trước, duyệt việc | [Đặc tả sản phẩm, Kế hoạch](dac-ta-va-ke-hoach), Lộ trình, Việc chờ làm, Duyệt việc, Lỗi soi ban đêm, Cấu trúc mã |
 | 2. [[Giao việc]] | Giao cho ai, bản nào lên trước. Mở màn là đứng ở đây | Điều phối |
 | 3. [[Thực hiện]] | Xem dữ liệu chạy ở đâu, đội đang làm tới đâu | Đội agent, Bản đồ 5D, Phòng Claude |
 | 4. [[Lên bản]] | Xem GitHub kiểm, bản nào đã lên | Luồng GitHub, Lịch sử Golive |

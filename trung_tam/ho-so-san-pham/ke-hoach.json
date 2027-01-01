@@ -1,0 +1,600 @@
+{
+ "chang": [
+  {
+   "k": "c1",
+   "ten": "Chặng 1. Chốt đặc tả, vá chỗ hở",
+   "tu": "2027-01-02",
+   "den": "2027-01-24",
+   "dich": "Đặc tả được duyệt, dữ liệu khách có bản sao ở nơi khác, số đo thật bắt đầu chạy."
+  },
+  {
+   "k": "c2",
+   "ten": "Chặng 2. Đủ điều kiện mở bán",
+   "tu": "2027-01-25",
+   "den": "2027-02-14",
+   "dich": "Khách bịa đi trọn hành trình. Nghỉ Tết nằm giữa chặng này nên chỉ xếp việc gọn."
+  },
+  {
+   "k": "c3",
+   "ten": "Chặng 3. Nhóm khách quen đầu tiên",
+   "tu": "2027-02-15",
+   "den": "2027-03-14",
+   "dich": "Khách thật dùng thật. Sửa theo điều khách vướng, chưa mở rộng."
+  },
+  {
+   "k": "c4",
+   "ten": "Chặng 4. Mở bán rộng",
+   "tu": "2027-03-15",
+   "den": "2027-06-30",
+   "dich": "Khách tự đăng ký, tự được nhắc gia hạn. Đội nhỏ phục vụ được nhiều khách."
+  },
+  {
+   "k": "c5",
+   "ten": "Chặng 5. Mở rộng máy chủ",
+   "tu": "",
+   "den": "",
+   "dich": "Chỉ bắt đầu khi chạm mốc ở SP-09. Chưa chạm mốc thì chưa làm."
+  }
+ ],
+ "viec": [
+  {
+   "ma": "KH-01",
+   "chang": "c1",
+   "loai": "nguoi",
+   "ten": "Duyệt đặc tả, chốt các điểm còn mở",
+   "chu": "Đọc từng phần ở thẻ Đặc tả, sửa thẳng hoặc yêu cầu đội sửa. Các chỗ ghi CẦN CHỐT phải có câu trả lời.",
+   "sp": [
+    "SP-01",
+    "SP-04",
+    "SP-17"
+   ],
+   "ai": "Chủ dự án",
+   "kiem": "lc",
+   "co": "Vừa",
+   "den": "2027-01-08",
+   "sau": [],
+   "phai": [
+    "Trả lời hết các dòng CẦN CHỐT"
+   ],
+   "khong": [
+    "Ghi giá vào đặc tả, giá nhập ở màn gói"
+   ],
+   "xong": [
+    "Mọi phần SP đã duyệt",
+    "Không còn chữ CẦN CHỐT"
+   ]
+  },
+  {
+   "ma": "KH-02",
+   "chang": "c1",
+   "loai": "ma",
+   "ten": "Bản sao dữ liệu ở nơi khác máy chủ",
+   "chu": "Hiện mỗi khách được sao lưu hằng đêm nhưng bản sao nằm cùng máy. Máy hỏng là mất cả hai.",
+   "sp": [
+    "SP-11"
+   ],
+   "ai": "lc",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Lớn",
+   "den": "2027-01-15",
+   "sau": [
+    "KH-01"
+   ],
+   "phai": [
+    "Mã hóa bản sao trước khi gửi đi",
+    "Báo chuông khi một đêm không gửi được",
+    "Hỏi chủ dự án nơi lưu và chi phí trước khi nối"
+   ],
+   "khong": [
+    "Gửi khóa mã hóa đi cùng bản sao",
+    "Xóa bản sao đang có trên máy chủ"
+   ],
+   "xong": [
+    "Khôi phục một khách thử từ bản ở nơi khác, số dòng và tổng tiền khớp",
+    "Ngắt mạng một đêm thì có chuông"
+   ]
+  },
+  {
+   "ma": "KH-03",
+   "chang": "c1",
+   "loai": "ma",
+   "ten": "Thử khôi phục hằng tháng",
+   "chu": "Một nút ở Bàn điều hành mở bản sao gần nhất của một khách ở chỗ tạm, đếm và so với bản đang chạy.",
+   "sp": [
+    "SP-11"
+   ],
+   "ai": "th",
+   "kiem": "kiem-thu",
+   "co": "Vừa",
+   "den": "2027-01-20",
+   "sau": [
+    "KH-02"
+   ],
+   "phai": [
+    "Mở ở thư mục tạm, xóa khi xong",
+    "Ghi ngày thử và kết quả"
+   ],
+   "khong": [
+    "Ghi đè dữ liệu đang chạy",
+    "Hiện dữ liệu bán hàng của khách trên màn"
+   ],
+   "xong": [
+    "Bản sao cố ý làm hỏng thì báo hỏng",
+    "Bản tốt thì báo đạt kèm số đếm"
+   ]
+  },
+  {
+   "ma": "KH-04",
+   "chang": "c1",
+   "loai": "ma",
+   "ten": "Khách thuê lên bản mới nhanh hơn",
+   "chu": "Phần kiểm còn sống nhớ câu trả lời chưa sẵn sàng 5 giây nên mỗi khách mở lại mất khoảng 6 giây.",
+   "sp": [
+    "SP-09",
+    "SP-11"
+   ],
+   "ai": "th",
+   "kiem": "kiem-thu",
+   "co": "Nhỏ",
+   "den": "2027-01-12",
+   "sau": [],
+   "phai": [
+    "Câu trả lời tốt vẫn nhớ 5 giây"
+   ],
+   "khong": [
+    "Đổi thứ tự sao lưu rồi mới lên"
+   ],
+   "xong": [
+    "Mở lại một khách dưới 3 giây trên máy thử"
+   ]
+  },
+  {
+   "ma": "KH-05",
+   "chang": "c1",
+   "loai": "ma",
+   "ten": "Khách nào đang bỏ bê phần mềm",
+   "chu": "Bàn điều hành thêm cột lần dùng gần nhất, số người dùng trong 7 ngày và ô lọc Cần hỏi thăm.",
+   "sp": [
+    "SP-07",
+    "SP-16"
+   ],
+   "ai": "th",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-01-22",
+   "sau": [],
+   "phai": [
+    "Chỉ lấy số đếm và ngày, không lấy tên người",
+    "Lọc và phân trang ở máy chủ"
+   ],
+   "khong": [
+    "Xem nội dung khách hàng, đơn hàng của công ty thuê"
+   ],
+   "xong": [
+    "Khách không ai vào 7 ngày nằm trong ô Cần hỏi thăm",
+    "Số đếm khớp với bản của khách"
+   ]
+  },
+  {
+   "ma": "KH-06",
+   "chang": "c1",
+   "loai": "nguoi",
+   "ten": "Luật sư xem hợp đồng và dữ liệu cá nhân",
+   "chu": "Chuẩn bị bản nháp hợp đồng thuê, thỏa thuận xử lý dữ liệu, câu hoàn tiền rồi gửi luật sư.",
+   "sp": [
+    "SP-14"
+   ],
+   "ai": "Chủ dự án",
+   "kiem": "Luật sư",
+   "co": "Vừa",
+   "den": "2027-01-24",
+   "sau": [
+    "KH-01"
+   ],
+   "phai": [
+    "Có điều khoản trả và xóa dữ liệu"
+   ],
+   "khong": [
+    "Ký với khách trước khi luật sư trả lời"
+   ],
+   "xong": [
+    "Có bản hợp đồng dùng được, luật sư đã đồng ý"
+   ]
+  },
+  {
+   "ma": "KH-07",
+   "chang": "c2",
+   "loai": "ma",
+   "ten": "Danh sách việc ngày đầu cho chủ công ty",
+   "chu": "Vào lần đầu thấy năm việc: thêm người, nạp khách cũ, thêm sản phẩm, lên đơn đầu tiên, xem việc hôm nay. Việc nào làm rồi tự đánh dấu.",
+   "sp": [
+    "SP-05",
+    "SP-06"
+   ],
+   "ai": "th",
+   "kiem": "trai-nghiem, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-02-03",
+   "sau": [
+    "KH-01"
+   ],
+   "phai": [
+    "Mỗi việc dẫn thẳng tới đúng màn",
+    "Ẩn được, làm đủ thì tự ẩn"
+   ],
+   "khong": [
+    "Chặn người dùng làm việc khác"
+   ],
+   "xong": [
+    "Khách bịa đi hết năm việc trên điện thoại mà không cần hỏi ai"
+   ]
+  },
+  {
+   "ma": "KH-08",
+   "chang": "c2",
+   "loai": "ma",
+   "ten": "Gói dữ liệu khi khách rời đi",
+   "chu": "Chủ công ty bấm một nút để nhận trọn dữ liệu gồm khách, đơn, việc, sản phẩm ở dạng bảng mở được bằng Excel.",
+   "sp": [
+    "SP-05",
+    "SP-14"
+   ],
+   "ai": "lc",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-02-05",
+   "sau": [],
+   "phai": [
+    "Chỉ chủ công ty tải được, phải gõ mật khẩu",
+    "Dùng được cả khi gói đã hết hạn"
+   ],
+   "khong": [
+    "Kèm khóa kết nối hay mật khẩu",
+    "Xóa dữ liệu sau khi tải"
+   ],
+   "xong": [
+    "Số dòng từng bảng khớp với màn",
+    "Nhân viên thường bị chặn"
+   ]
+  },
+  {
+   "ma": "KH-09",
+   "chang": "c2",
+   "loai": "ma",
+   "ten": "Khách gửi yêu cầu hỗ trợ trong phần mềm",
+   "chu": "Chủ công ty và quản lý gửi câu hỏi, lỗi kèm ảnh. Yêu cầu về Bàn điều hành, có mức và hạn trả lời.",
+   "sp": [
+    "SP-13",
+    "SP-07"
+   ],
+   "ai": "lc",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Lớn",
+   "den": "2027-02-10",
+   "sau": [
+    "KH-01"
+   ],
+   "phai": [
+    "Hỏi chủ dự án trước khi mở đường nhận từ bản khách về Trung tâm",
+    "Giới hạn số lần gửi và cỡ ảnh",
+    "Tách lời khách khỏi lệnh cho agent"
+   ],
+   "khong": [
+    "Tự giao việc cho đội từ lời khách",
+    "Gửi kèm dữ liệu bán hàng"
+   ],
+   "xong": [
+    "Gửi từ bản khách thử, thấy ở Bàn điều hành trong 1 phút",
+    "Khách này không thấy yêu cầu của khách kia"
+   ]
+  },
+  {
+   "ma": "KH-10",
+   "chang": "c2",
+   "loai": "nguoi",
+   "ten": "Người ngoài rà bảo mật bản khách thuê",
+   "chu": "Thuê hoặc nhờ người không thuộc đội thử vào một bản khách dựng riêng, dữ liệu bịa.",
+   "sp": [
+    "SP-10",
+    "SP-17"
+   ],
+   "ai": "Chủ dự án",
+   "kiem": "lc",
+   "co": "Vừa",
+   "den": "2027-02-14",
+   "sau": [
+    "KH-09"
+   ],
+   "phai": [
+    "Chỉ thử trên bản dựng riêng"
+   ],
+   "khong": [
+    "Cho thử trên dữ liệu thật"
+   ],
+   "xong": [
+    "Có báo cáo, lỗi nặng đã sửa và thử lại"
+   ]
+  },
+  {
+   "ma": "KH-11",
+   "chang": "c2",
+   "loai": "ma",
+   "ten": "Khách bịa đi trọn hành trình",
+   "chu": "Bài kiểm tự động: tạo khách, kích hoạt, nạp dữ liệu, dùng, hết hạn, gia hạn, tải dữ liệu, khóa.",
+   "sp": [
+    "SP-17",
+    "SP-05"
+   ],
+   "ai": "th",
+   "kiem": "kiem-thu",
+   "co": "Vừa",
+   "den": "2027-02-14",
+   "sau": [
+    "KH-07",
+    "KH-08"
+   ],
+   "phai": [
+    "Chạy trong bộ kiểm trên GitHub"
+   ],
+   "khong": [
+    "Gọi ra dịch vụ thật"
+   ],
+   "xong": [
+    "Bài kiểm đạt, cố ý làm hỏng một bước thì báo đúng bước đó"
+   ]
+  },
+  {
+   "ma": "KH-12",
+   "chang": "c3",
+   "loai": "nguoi",
+   "ten": "Mời nhóm khách quen, ngồi cùng ngày đầu",
+   "chu": "Theo chặng 2 của kế hoạch Marketing bán CRM. Ghi lại chỗ khách phải hỏi.",
+   "sp": [
+    "SP-02",
+    "SP-05"
+   ],
+   "ai": "Chủ dự án",
+   "kiem": "Phòng Marketing",
+   "co": "Vừa",
+   "den": "2027-03-14",
+   "sau": [
+    "KH-06",
+    "KH-10",
+    "KH-11"
+   ],
+   "phai": [
+    "Chỉ mời khi đủ điều kiện mở bán ở SP-17",
+    "Gọi hỏi thăm ngày 3 và ngày 7"
+   ],
+   "khong": [
+    "Chạy quảng cáo trong chặng này"
+   ],
+   "xong": [
+    "Mỗi khách có phiếu ghi: vướng gì, dùng mấy ngày, có trả tiền không"
+   ]
+  },
+  {
+   "ma": "KH-13",
+   "chang": "c3",
+   "loai": "ma",
+   "ten": "Trang kết quả tuần đầu",
+   "chu": "Ngày thứ 7 chủ công ty thấy: bao nhiêu khách được gọi, bao nhiêu đơn, khách nào còn bị quên.",
+   "sp": [
+    "SP-05",
+    "SP-16"
+   ],
+   "ai": "th",
+   "kiem": "trai-nghiem, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-02-28",
+   "sau": [
+    "KH-07"
+   ],
+   "phai": [
+    "Số lấy từ đúng nguồn của báo cáo đang có"
+   ],
+   "khong": [
+    "So với công ty khác",
+    "Hứa hẹn kết quả"
+   ],
+   "xong": [
+    "Số trên trang khớp với màn Báo cáo"
+   ]
+  },
+  {
+   "ma": "KH-14",
+   "chang": "c3",
+   "loai": "ma",
+   "ten": "Lên bản cho nhóm thử trước",
+   "chu": "Chọn vài khách nhận bản mới trước. Một ngày không có lỗi mới thì lên cho tất cả.",
+   "sp": [
+    "SP-11"
+   ],
+   "ai": "lc",
+   "kiem": "kiem-thu",
+   "co": "Vừa",
+   "den": "2027-03-07",
+   "sau": [
+    "KH-04"
+   ],
+   "phai": [
+    "Có lỗi mới thì dừng, nhóm còn lại giữ bản cũ",
+    "Ghi khách nào đang ở bản nào"
+   ],
+   "khong": [
+    "Bỏ bước sao lưu"
+   ],
+   "xong": [
+    "Bản cố ý lỗi chỉ tới nhóm thử, khách khác không bị ảnh hưởng"
+   ]
+  },
+  {
+   "ma": "KH-15",
+   "chang": "c4",
+   "loai": "ma",
+   "ten": "Khách tự đăng ký dùng thử",
+   "chu": "Trang đăng ký, kiểm số điện thoại hoặc email, chủ dự án bấm duyệt thì tự tạo bản và gửi link.",
+   "sp": [
+    "SP-05",
+    "SP-03"
+   ],
+   "ai": "lc",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Lớn",
+   "den": "2027-04-15",
+   "sau": [
+    "KH-12"
+   ],
+   "phai": [
+    "Hỏi chủ dự án trước khi mở cổng nhận đăng ký",
+    "Chống gửi hàng loạt",
+    "Kiểm RAM còn đủ trước khi tạo"
+   ],
+   "khong": [
+    "Tự tạo bản khi chưa có người duyệt"
+   ],
+   "xong": [
+    "Đăng ký thử tới lúc vào được dưới 10 phút sau khi duyệt",
+    "Gửi 100 lần liền thì bị chặn"
+   ]
+  },
+  {
+   "ma": "KH-16",
+   "chang": "c4",
+   "loai": "ma",
+   "ten": "Báo phí, nhắc gia hạn, khoản phải thu",
+   "chu": "Nhắc trước 15, 7, 1 ngày. Bàn điều hành có danh sách phải thu, bấm Đã nhận tiền thì gia hạn.",
+   "sp": [
+    "SP-15"
+   ],
+   "ai": "th",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Lớn",
+   "den": "2027-04-30",
+   "sau": [
+    "KH-12"
+   ],
+   "phai": [
+    "Tiền tính ở máy chủ, có lịch sử sửa",
+    "Hỏi chủ dự án trước khi gửi tin ra ngoài"
+   ],
+   "khong": [
+    "Tự trừ tiền",
+    "Tự đổi giá"
+   ],
+   "xong": [
+    "Gia hạn đúng số ngày, hoa hồng đối tác khớp từng đồng"
+   ]
+  },
+  {
+   "ma": "KH-17",
+   "chang": "c4",
+   "loai": "ma",
+   "ten": "Trang tình trạng dịch vụ",
+   "chu": "Khách xem phần mềm có đang chạy không, lịch sử dừng, lịch bảo trì sắp tới.",
+   "sp": [
+    "SP-13",
+    "SP-16"
+   ],
+   "ai": "th",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Nhỏ",
+   "den": "2027-05-15",
+   "sau": [
+    "KH-14"
+   ],
+   "phai": [
+    "Chạy được cả khi CRM dừng"
+   ],
+   "khong": [
+    "Nêu tên khách nào bị ảnh hưởng",
+    "Nêu chi tiết máy chủ"
+   ],
+   "xong": [
+    "Tắt CRM thử thì trang báo đúng trong 2 phút"
+   ]
+  },
+  {
+   "ma": "KH-18",
+   "chang": "c4",
+   "loai": "ma",
+   "ten": "Đo khách ở lại sau 30, 90 ngày",
+   "chu": "Bảng theo tháng bắt đầu thuê: còn dùng bao nhiêu, gia hạn bao nhiêu, vì sao bỏ.",
+   "sp": [
+    "SP-16"
+   ],
+   "ai": "th",
+   "kiem": "kiem-thu",
+   "co": "Vừa",
+   "den": "2027-06-15",
+   "sau": [
+    "KH-05",
+    "KH-16"
+   ],
+   "phai": [
+    "Ghi lý do khi khách dừng"
+   ],
+   "khong": [
+    "Đoán số khi chưa đủ ngày"
+   ],
+   "xong": [
+    "Khách chưa đủ 30 ngày thì để trống, không tính là bỏ"
+   ]
+  },
+  {
+   "ma": "KH-19",
+   "chang": "c5",
+   "loai": "ma",
+   "ten": "Khách không dùng thì ngủ",
+   "chu": "Khách không ai dùng thì tắt, có người vào thì mở. Việc chạy nền có giờ tự thức.",
+   "sp": [
+    "SP-09"
+   ],
+   "ai": "lc",
+   "kiem": "kien-truc, kiem-thu",
+   "co": "Lớn",
+   "den": "",
+   "sau": [
+    "KH-14"
+   ],
+   "phai": [
+    "Bắt đầu khi có 40 khách hoặc RAM trên 70% suốt 3 ngày",
+    "Tắt được chế độ này cho từng khách"
+   ],
+   "khong": [
+    "Để sót nhắc việc, kéo đơn khi ngủ"
+   ],
+   "xong": [
+    "200 khách bịa trên máy 16 GB, mở lại dưới 3 giây, việc nền không sót"
+   ]
+  },
+  {
+   "ma": "KH-20",
+   "chang": "c5",
+   "loai": "ma",
+   "ten": "Chia khách ra nhiều máy chủ",
+   "chu": "Sổ chung ghi khách nào ở máy nào, chuyển được từng khách.",
+   "sp": [
+    "SP-09"
+   ],
+   "ai": "lc",
+   "kiem": "kien-truc, bao-mat, kiem-thu",
+   "co": "Lớn",
+   "den": "",
+   "sau": [
+    "KH-19",
+    "KH-02"
+   ],
+   "phai": [
+    "Bắt đầu khi một máy có trên 100 khách dùng cùng lúc hoặc sao lưu đêm quá 90 phút",
+    "Hỏi chủ dự án chi phí máy trước"
+   ],
+   "khong": [
+    "Xóa bản ở máy cũ trước 14 ngày"
+   ],
+   "xong": [
+    "Chuyển đi, chuyển về một khách thử, số khớp"
+   ]
+  }
+ ]
+}

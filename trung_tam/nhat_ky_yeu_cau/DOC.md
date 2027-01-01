@@ -38,6 +38,7 @@ Chủ dự án yêu cầu ngày 30/12/2026: coder nào, agent nào làm cũng ph
 | `phat_sinh` | việc ngoài kế hoạch đã gặp và đã xử lý thế nào. Không có thì ghi `Không có` |
 | `bai_hoc` | lần sau làm khác đi điều gì. Đã ghi thành bài riêng thì nêu mã `kn-...`. Không có thì ghi `Không có` |
 | `agent` | `[{"ma": "bao-mat", "viec": "rà đường nhận khách", "ket_qua": "6 lỗi, đã sửa hết"}]`, có gọi agent thì ghi, không gọi thì bỏ trống. Phiên gọi agent là người ghi. Việc `tinh_nang`, `sua_loi` giao từ 01/01/2027 làm xong thì phải có ít nhất một người viết (`lap-trinh-may`, `lap-trinh-man`) và một người kiểm (`kiem-thu`, `bao-mat`, `trai-nghiem`, `pho-chat-luong`), bài kiểm `so_hai_vai_kiem.py` bắt |
+| `phieu` | phiếu lệnh chuẩn `{"muc_tieu", "pham_vi", "phai": [], "khong": [], "xong": [], "vi_du"}`. `tinh_nang`, `sua_loi` giao từ 02/01/2027 bắt buộc đủ mục tiêu, phải, không được, xong khi, ghi TRƯỚC khi viết mã. Dựng khung: `ban-cat/phieu_lenh.py "<câu>"` |
 | `viec_nho` | chỉ ghi khi việc quá nhỏ để gọi hai người: một câu nói vì sao, 15 tới 200 chữ cái |
 | `do` | số đo của phiên, `{"moi", "lai", "ra", "luot", "agent"}`. Chạy `python3 -X utf8 -B ban-cat/do_token.py --phien` rồi chép nguyên trường nó in ra (`kiem_truoc.py` cũng tự in ở cuối). Máy không đo được thì bỏ trống, không ước |
 

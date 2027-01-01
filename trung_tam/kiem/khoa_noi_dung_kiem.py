@@ -77,8 +77,10 @@ with May(8769) as m:
                 return doc_yeu_cau.main(list(b), goc), ra.getvalue(), loi.getvalue()
         finally:
             doc_yeu_cau.urllib.request.Request = cu
-    ma, ra, _ = lenh(i, 'YC-99999', '--tk', 'qt', khoa=k3)
+    ma, ra, _ = lenh(i, 'YC-99999', '--tk', 'qt', '--json', khoa=k3)
     kt('lệnh in đúng việc, báo việc không có', ma == 3 and [v['hoi'] for v in json.loads(ra)] == ['Việc thử'], ra)
+    ma, ra, _ = lenh(i, '--tk', 'qt', khoa=k3)
+    kt('mặc định in phiếu lệnh chuẩn, mục trống ghi rõ MISSING', ma == 0 and '# ROLE' in ra and f'<task id="{i}">' in ra and '## GOAL\nViệc thử' in ra and '**[MISSING]**' in ra and '<|endoftext|>' in ra, ra[-700:])
     kt('thử khóa', lenh('--thu', '--tk', 'qt', khoa=k3)[0] == 0)
     ma, _, loi = lenh('--thu', '--tk', 'qt')
     kt('chưa gắn khóa thì in cách sửa', ma == 1 and 'Network secrets' in loi and 'Kết nối và khóa' in loi, loi)
