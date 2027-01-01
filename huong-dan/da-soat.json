@@ -628,9 +628,9 @@
   "loi/web/js/dv-yeu-cau.js": "6d2e55ad869c"
  },
  "phong-marketing-va-media": {
-  "trung_tam/mkt_gop.py": "f9c9fd4d0f7a",
+  "trung_tam/mkt_gop.py": "60d298c90bcd",
   "trung_tam/web/js/loc-da.js": "1cfce52dc967",
-  "trung_tam/phong_marketing.py": "96f613d22c46",
+  "trung_tam/phong_marketing.py": "5c8f6169de34",
   "trung_tam/phong_quang_cao.py": "0123ec9696e7",
   "trung_tam/doi_marketing.py": "88ad2926e034",
   "trung_tam/doi_media.py": "c115b29e3275",
@@ -789,7 +789,7 @@
   "trung_tam/phong_lap_trinh.py": "80436fa8c719",
   "trung_tam/doi_lap_trinh.py": "082924f1e9e9",
   "trung_tam/web/js/phong-lap-trinh.js": "0876e5b8eb9c",
-  "trung_tam/web/js/pl-doi.js": "95134f0ac2d6",
+  "trung_tam/web/js/pl-doi.js": "b16ce96ff8e5",
   "trung_tam/web/js/pl-san.js": "54177573bfe3",
   "trung_tam/phong_claude.py": "c2e8f982faec",
   "trung_tam/phong_viec.py": "fdd10fb947e0",

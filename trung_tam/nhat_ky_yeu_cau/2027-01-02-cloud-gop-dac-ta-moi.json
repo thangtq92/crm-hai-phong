@@ -48,8 +48,8 @@
   "hoi": "Làm KH-21 và KH-22",
   "ket_qua": "19 ca golden gọi mã thật, bắt được hai chỗ lệch và đã sửa. Bốn phòng AI có mục Chất lượng. Chờ agent khác kiểm.",
   "loai_vd": "",
-  "van_de": "Không có",
-  "giai_phap": "Không có",
+  "van_de": "Lần đầu coi việc không ghi bị trả là đạt, nên hiện 100% sai sự thật. Người kiểm độc lập tìm ra.",
+  "giai_phap": "Không có bằng chứng thì ghi Chưa có số. Bước kiểm nào xong cũng ghi hong 0 hoặc 1.",
   "phieu": {
    "muc_tieu": "KH-21: 19 ca golden gọi vào mã đang chạy, bản nào lên cũng tự kiểm. KH-22: đủ 54 agent có tỷ lệ đạt lần đầu và số lần làm lại, tính từ dữ liệu đang có.",
    "pham_vi": "Bài kiểm ở loi/kiem, trung_tam/kiem, du_an/msmile/kiem. Cách tính ở trung_tam/pl_hang.py, loi/crm/dv_mkt_so.py, trung_tam/mkt_gop.py. Hồ sơ agent ở Phòng Lập trình và ba phòng Marketing, Media, Quảng cáo.",
@@ -92,6 +92,19 @@
    },
    {
     "ten": "Agent khác kiểm",
+    "luc": "2027-01-02T00:58",
+    "ai": "kiem-thu",
+    "hong": 1,
+    "kq": "Trả lại: số chất lượng hiện 100% khi chưa ai ghi kết quả kiểm; vài ca golden còn yếu"
+   },
+   {
+    "ten": "Sửa cách đo",
+    "luc": "2027-01-02T00:58",
+    "ai": "lap-trinh-may",
+    "kq": "Chỉ đếm việc người kiểm có ghi kết quả, chưa có thì ghi Chưa có số"
+   },
+   {
+    "ten": "Kiểm lại",
     "luc": ""
    },
    {
