@@ -54,7 +54,7 @@ def duoc_lam(b, user, duyet):
 
 
 def luu(x, b):
-    from . import dich_vu
+    from . import dich_vu, dv_web
     cu = lay(x, b['id']) if b.get('id') else None
     if cu and 'sua' not in duoc_lam(cu, x.user, set()):
         raise Loi('Bạn chỉ sửa được bài của mình', 403)
@@ -85,6 +85,8 @@ def luu(x, b):
             raise Loi(f"Bài {'đang chờ duyệt' if cu['tt'] == CHO else 'đã duyệt'} nên không đổi {', '.join(doi)}. {'Rút về' if cu['tt'] == CHO else 'Mở lại'} rồi hãy sửa", 409)
         if cu['tt'] == LICH and not d['ngay']:
             raise Loi('Bài đã lên lịch thì phải có ngày đăng')
+    if cu and d['kenh'] != cu['kenh']:
+        dv_web.chan(db, cu, 'kenh')
     i = M.ghi(db, 'bai', cu, d | ({} if cu else {'tt': VIET if d['nd'] else Y}), x.user['id'])
     M.nk(db, 'bai', i, x.user['id'], 'Sửa bài' if cu else 'Tạo bài', f"Đổi ngày đăng thành {d['ngay'][8:]}/{d['ngay'][5:7]}" if cu and d['ngay'] and d['ngay'] != cu['ngay'] else '')
     return i
@@ -100,7 +102,7 @@ def _thay(x, k, i):
 
 def buoc(x, b):
     """{id, viec, ...}: nơi duy nhất đổi trạng thái bài."""
-    from . import dich_vu
+    from . import dich_vu, dv_web
     h, viec, db, uid = lay(x, b.get('id')), b.get('viec'), x.db, x.user['id']
     if viec != 'chuyen' and viec not in BUOC:
         raise Loi('Thao tác không hợp lệ')
@@ -137,6 +139,10 @@ def buoc(x, b):
         if viec != 'rut' and len(nd) < 5:
             raise Loi('Ghi rõ lý do để người viết biết phải sửa gì')
         d = dict(tt=VIET, dang_ngay='', **({} if viec == 'rut' else {'tra': nd}))
+    if h['kenh'] == 'web' and viec in ('duyet', 'tra', 'rut', 'dang', 'mo_lai'):
+        dv_web.chan(db, h, viec)
+        if viec != 'dang':
+            dv_web.duyet(db, h, viec == 'duyet')
     sua(db, 'dv_bai', h['id'], d | dict(updated=bay_gio()))
     M.nk(db, 'bai', h['id'], uid, ten, nd)
     if viec != 'chuyen':
@@ -178,9 +184,13 @@ def trang_thai(x, ds):
 
 
 def cau_cam(db, *chu):
-    cam = [r[0] for r in db.execute("SELECT ten FROM dv_tri WHERE bo=0 AND loai='cam' LIMIT 1000")]
-    s = '\n'.join(chu)
-    return [c for c in cam if marketing.soi(s, [c], gia=False)]
+    return soi_cam([r[0] for r in db.execute("SELECT ten FROM dv_tri WHERE bo=0 AND loai='cam' LIMIT 1000")], *chu)
+
+
+def soi_cam(cam, *chu):
+    """Câu cấm nào có trong các đoạn chữ này. cam: danh sách đã đọc, để soi nhiều bài mà chỉ hỏi CSDL một lần."""
+    dinh = set(marketing.soi('\n'.join(chu), cam, gia=False))
+    return [c for c in cam if f'Câu cấm "{c}"' in dinh]
 
 
 def can_nhac(db):
