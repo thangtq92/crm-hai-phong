@@ -99,9 +99,9 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
   const sanDi = d => d.status === 'Chờ giao' && !!spGon(d) && !d.ma_vd && !DANG_DI.includes(d.di?.tt), diDuoc = d => App.donPos(d) && sanDi(d);
   /* Dự án có chiều đẩy mà đang tắt: người bật được vẫn thấy đủ nút, bấm vào thì được chỉ chỗ bật */
   const dayTat = () => !!App.dayKhai?.() && !App.dayBat() && App.co('cd_du_lieu');
-  /* Nút Lên đơn lúc đẩy đơn đang tắt: chỉ giải thích. Người bật được thì chỉ chỗ bật, người khác thì nói lên đơn ở đâu và nhờ ai */
+  /* Nút Lên đơn lúc đẩy đơn đang tắt: người bật được thì bật luôn, người khác thì được chỉ lên đơn ở đâu và nhờ ai (App.dayDangTat, js/dong-bo.js) */
   const lenTat = () => !!App.dayKhai?.() && !App.dayBat() && App.co('don_tao');
-  const giaiLenTat = () => dayTat() ? App.dayDangTat('Lên đơn') : App.modal({ tieuDe: 'Lên đơn', rong: 'nho', than: html`<p>Dự án này chưa bật đẩy đơn sang ${App.meta.don_ngoai.ten}. Bạn lên đơn ở ${App.meta.don_ngoai.ten}, CRM tự lấy về sau ít phút.</p><p>Muốn lên ngay tại đây thì nhờ quản lý bật ở màn Đồng bộ POS.</p>` });
+  const giaiLenTat = khach => App.dayDangTat('Lên đơn', () => App.taoDon(khach));
   /* Nhà mạng theo đầu số, để chọn đúng sim gọi nội mạng */
   const goiAi = d => ({ ten: d.name || d.receiver, id: d.customer_id, dnc: d.dnc });
   /* Cùng cách hiểu với bộ lọc "Chưa thu" ở máy chủ: chuyển khoản chưa vào, hoặc COD đã giao mà chưa thu về */
@@ -527,7 +527,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
       on(el, 'click', '[data-trang]', async b => { await doi({ trang: +b.dataset.trang }); $('.don-thanh', el).scrollIntoView({ block: 'start' }); });
       on(el, 'change', '[name=moi]', s => doi({ moi: +s.value }));
       on(el, 'click', '[data-thu-lai]', () => doi({ trang: loc.trang }, false));
-      on(el, 'click', '[data-tao]', () => App.taoDon(khach)); on(el, 'click', '[data-len-tat]', giaiLenTat);
+      on(el, 'click', '[data-tao]', () => App.taoDon(khach)); on(el, 'click', '[data-len-tat]', () => giaiLenTat(khach));
       const danhDau = (d, co) => { if (co) { if (chonDon.size >= 500) App.toast('Mỗi lượt tối đa 500 đơn', 'loi'); else chonDon.set(d.id, d.status); } else chonDon.delete(d.id); veLoat(); };
       on(el, 'change', '[data-chon]', i => danhDau(cua(i), i.checked));
       on(el, 'change', '[data-chon-trang]', i => { chonDon.clear(); if (i.checked) for (const d of ds) chonDon.set(d.id, d.status); veLoat(); });

@@ -1,8 +1,29 @@
-# 11.2: Văn phòng Agent, hình trực quan kiểu ban đêm, nút toàn màn hình; kèm 11.1 ba bối cảnh luồng việc, 11.0 nhân sự AI có tên người, 10.9 Xưởng ấn phẩm, 10.8 việc trực, 10.7 Hồ sơ dự án, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý gửi việc sang Claude, 10.3 ba phòng theo sáu bước
+# 12.0: màn Website, đưa bài đã duyệt lên WordPress và đo sức khỏe trang; kèm 11.9 hồ sơ sản phẩm duyệt và sửa từng phần, phiếu lệnh chuẩn cho đội; kèm hộp duyệt bản mới gọn và rõ; kèm 11.7 lên đơn từ CRM bật ngay tại chỗ, bỏ thanh trên cùng; kèm 11.6 lọc nhiều dự án ở ba phòng
 
-Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
+Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 12.0: mở thêm một lối ra ngoài, CRM gọi sang website WordPress của dự án để đăng, hẹn, gỡ bài và đo trang. Chỉ chạy sau khi Chủ hệ thống tự nối và gõ lại mật khẩu; Mật khẩu ứng dụng WordPress nằm trong tệp khóa của dự án. Vòng sao lưu tự động đổi cách làm, vẫn giữ 14 bản ngày và 8 bản tuần. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu. Riêng 11.9: thêm màn và cách viết lệnh giao việc, không mở thêm lối ra ngoài; khóa đọc yêu cầu đang có trả thêm phần phiếu của đúng các việc đã duyệt. Riêng 11.8: chỉ đổi cách trình bày hộp duyệt bản và tên bản trong Lịch sử Golive, không đổi điều kiện duyệt, mật khẩu hay cách đưa lên. Riêng 11.7: không tự bật đẩy đơn ở dự án nào, người được bật vẫn như cũ, chỉ đổi chỗ bấm và bố cục; không đổi quyền, giá, dữ liệu. Riêng 11.6: chỉ đổi cách lọc và cộng số ở ba phòng, không đổi quyền, dữ liệu. Riêng 11.5: chỉ đổi công cụ của đội làm phần mềm và một trường trong Sổ yêu cầu, không đổi màn, quyền, dữ liệu. Riêng 11.4: không đổi quyền, giá, lương hay khai báo dự án, không mở cổng mới. Hạng mục Kế hoạch có thêm một cột, dữ liệu cũ tự nâng lúc mở. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
+- Màn Website: nối website WordPress một lần, từ đó bài đã duyệt ở Lịch nội dung lên web bằng một nút, đưa bản nháp, hẹn giờ, đăng ngay hoặc gỡ. Bấm lại không sinh bài thứ hai. [màn: website, lich-noi-dung; dự án: tat-ca]
+- Mỗi bài có phần cho Google: tiêu đề, mô tả, đường dẫn, từ khóa, chuyên mục, xem trước như khách sẽ thấy và chấm bài kèm cách sửa. Người duyệt thấy đúng bản sẽ lên web. [màn: website, lich-noi-dung; dự án: tat-ca]
+- Đo sức khỏe website tối đa 20 trang một lượt: tốc độ, tìm trên Google, được AI nhắc tới, ai cũng xem được. CRM xếp sẵn việc nên sửa trước và phòng nào làm. [màn: website; dự án: tat-ca]
+- Kế hoạch website sáu đợt, 36 việc có sẵn người làm và thế nào là xong, chọn rồi nạp thẳng vào Kế hoạch của dự án. [màn: website, ke-hoach; dự án: tat-ca]
+- Dữ liệu không đổi thì vòng sao lưu tự động khỏi chép lại từ đầu, vẫn đủ bản từng ngày, từng tuần.
+- Hồ sơ sản phẩm CRM Hải Phong Core: đặc tả 18 phần và kế hoạch 20 việc theo 5 chặng, ghi rõ người làm, người kiểm, ngày hẹn. Phần nào cũng có nút Duyệt, Sửa, Nhờ đội sửa và lịch sử. Việc đã duyệt thì giao đội ngay tại chỗ. [màn: dac-ta; dự án: trung-tam]
+- Phiếu lệnh: mọi yêu cầu giao đội đều theo một mẫu gồm mục tiêu, phải làm, không được làm, xong khi nào. Xem và điền ở nút ba chấm của từng việc trong Duyệt việc. [màn: so-yeu-cau; dự án: trung-tam]
+- Từ 02/01/2027, tính năng và sửa lỗi chưa có phiếu đủ mục thì bài kiểm tự chặn, không gộp được.
+- Hộp duyệt bản mới gọn lại, nhìn là quyết được: từ bản nào sang bản nào, mấy cập nhật, mấy lỗi đã sửa. Mỗi mục một dòng có biểu tượng, bấm mới mở chi tiết, có nút mở hết và thu gọn, chỉ nêu phần mới so với bản đang chạy. Ô xác nhận và nút duyệt luôn thấy, không phải cuộn. [màn: suc-khoe; dự án: trung-tam]
+- Lịch sử Golive và thông báo chờ duyệt ghi tên ngắn của bản, không kể lại các bản gộp chung. [màn: suc-khoe; dự án: trung-tam]
+- Bấm Lên đơn khi dự án chưa bật đẩy đơn sang POS Cake thì bật được ngay tại chỗ: chọn kho, xác nhận khóa, phiếu lên đơn mở ra luôn. Từ đó đơn lên, sửa, hủy ở CRM tự sang POS Cake. Mỗi dự án bật một lần, chỉ Chủ hệ thống hoặc người được mở quyền. [màn: don; dự án: an-cung, msmile, thezela]
+- Trên máy tính, các dự án bỏ thanh trên cùng, mọi màn rộng thêm một hàng. Tìm khách và dấu cộng thêm khách nằm ở đầu menu trái, Chat trong menu, Tải lại ở nút tên của bạn. Điện thoại giữ như cũ. [màn: dashboard, khach; dự án: tat-ca]
+- Phòng Marketing, Media, Quảng cáo mở lên là số của tất cả dự án. Ô lọc tích được nhiều dự án cùng lúc, có logo trước tên. Chỗ kẹt ghi rõ thuộc dự án nào, giao việc thì CRM hỏi giao vào dự án nào. [màn: phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
+- Đội AI tra mã là thấy ngay bài học đã trả giá ở đúng chỗ đó, không phải nhớ đi tìm.
+- Cuối mỗi phiên có số đo token của cả phiên và các chỗ phí kèm cách sửa, ghi được vào Sổ yêu cầu để so giữa các lần.
+- GitHub chia phần Trung tâm ra ba máy, và tự nhắc khi bảng chia việc đã cũ.
+- Đặt ấn phẩm chỉ cần ghi tên sản phẩm và vài dòng mô tả, AI điền sẵn cả phiếu theo ba phương án. Chưa ưng thì Tạo lại cả phiếu hoặc đổi riêng từng ô, ô đã sửa tay được giữ nguyên. Giá, bằng chứng chưa có thì để trống, không tự nghĩ ra. [màn: an-pham; dự án: tat-ca]
+- Đặt xong, đơn tự có một hạng mục trong Kế hoạch và đi theo từng bước. Duyệt Đạt thì mở tiếp việc đem ra dùng, kèm ghi kết quả và bài học để lần sau AI gợi ý sát hơn. [màn: an-pham, ke-hoach; dự án: tat-ca]
+- Đặt và xem ấn phẩm ngay ở Phòng Marketing, Phòng Media trong Quản trị, không phải sang từng dự án. Thợ landing page chuyển về Phòng Marketing. [màn: phong-marketing, phong-media; dự án: trung-tam]
+- Menu dự án gom lại theo chủ đề: Hằng ngày, Triển khai dự án, Đơn và kho, Chăm khách, Marketing, Quảng cáo, Kinh doanh, Số liệu, Hồ sơ dự án, Kết nối và cài đặt. Màn, quyền, đường dẫn và mục đã ghim giữ nguyên. [màn: dashboard; dự án: tat-ca]
+- Menu Quản trị gom lại: các phòng AI ở một nhóm, dự án và khách ở một nhóm, phần cài đặt tách khỏi phần giám sát. [màn: tong-quan; dự án: trung-tam]
 - Văn phòng Agent: 54 agent của bốn phòng AI ngồi chung một văn phòng, đi theo sáu bước từ Giao việc tới Bài học, thấy ngay ai đang làm, ai đang chờ, ai đang vướng. Chọn bối cảnh như màn Văn phòng. [màn: van-phong-ai; dự án: trung-tam]
 - Mọi hình luồng việc đổi sang kiểu Bản đồ 5D ban đêm: nền xanh thẫm, lưới, dây sáng, nét mịn hơn. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
 - Mọi hình trực quan có nút mở toàn màn hình ở góc trên bên phải, trên máy tính lẫn điện thoại. [màn: van-phong, phong-lap-trinh, phong-marketing, phong-claude, suc-khoe, cau-truc, bo-nao; dự án: trung-tam]
@@ -41,6 +62,10 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Bài kiểm của bản nháp cũ không còn dính vào bản nháp vừa làm lại.
 
 **Lỗi phát hiện, chưa sửa**
+- Màn Website: ảnh trong bài và ảnh đại diện chưa tự sang website, phải thêm trong WordPress. Bài hẹn giờ thì bấm Kiểm lại mới biết đã lên chưa.
+- Màn Website: đổi sang website khác, kể cả đổi tên miền, thì bài từng đưa lên website cũ chưa chuyển sang được. Cần thêm nút Bỏ theo dõi ở website cũ, chỉ Chủ hệ thống bấm.
+- Hộp bật đẩy đơn: hai người cùng mở và cùng bật thì kho của người bật sau được giữ, không báo. Mỗi dự án chỉ bật một lần nên ít gặp; xem lại kho ở màn Đồng bộ POS.
+- Hộp bật đẩy đơn: bấm Để sau khi đang gửi, hoặc mất mạng ngay sau khi bật, thì có thể đã bật rồi mà phiếu không tự mở. Tải lại màn là thấy đúng.
 - Bốn vai Phân tích, Điều phối, Phó luồng làm, Phó luồng ra 7 ngày qua chưa có việc nào ghi tên trong Sổ. Không ghi bù việc cũ. Từ nay công cụ chia việc nhắc người lập trình giao cho vai đang trống.
 - Việc đã duyệt vẫn phải bấm Giao cho đội, chưa tự giao. Bản đồ 5D ghi đúng là chờ người bấm.
 - Nhân sự AI chưa trò chuyện tự do được, chỉ trả lời theo sổ việc. Muốn có thì phải gắn khóa AI cho Trung tâm và đặt trần tiền mỗi tháng, chờ chủ dự án quyết.
@@ -48,6 +73,8 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Agent xong một bước chưa tự chuyển kết quả sang bước sau, người vẫn phải giao tiếp.
 
 **Nguy cơ còn lại**
+- Màn Website mới thử với WordPress giả. Nối thật xong thì đưa một bài nháp trước, xem trong WordPress rồi mới đăng công khai. Phần cho Google có thể không tự sang Rank Math, lúc đó CRM nhắc dán tay.
+- Đẩy đơn sang POS Cake mới thử với POS giả. Khóa POS Cake của từng dự án phải có quyền ghi đơn. Bật xong nên lên thử một đơn, thấy bên POS Cake rồi mới cho cả đội làm theo.
 - Bốn thợ chưa có sẵn: quản lý dự án phải nhập gói Xưởng ấn phẩm một lần ở Trợ lý chuyên môn, Kho bối cảnh. Chưa thử với Claude thật, nên đơn đầu tiên của mỗi loại cần xem kỹ.
 - Cỡ dữ liệu và mức tăng mỗi ngày chỉ có từ ngày bật, cần 14 ngày mới đủ để thay phần ước tính.
 - Việc trực do máy đo rồi giao, khép khi số đo đã hết. Sửa mã thật vẫn cần phiên Claude hoặc người lập trình nhận.

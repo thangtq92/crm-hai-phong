@@ -22,6 +22,7 @@ MAN = {
     'khach-muc-tieu': ('Khách mục tiêu', 'Công ty cần thắng: ai quyết định, đã tiếp cận tới đâu, việc tiếp theo là gì.', 'dich', 'cot', '#1f8f7a'),
     'kinh-doanh': ('Kinh doanh', 'Khách từ marketing sang kinh doanh: bàn giao, cơ hội, báo giá, hồ sơ khách.', 'dich', 'cot', '#2f62b5'),
     'lich-noi-dung': ('Lịch nội dung', 'Bài nào, kênh nào, đăng ngày nào, ai viết, đã duyệt chưa.', 'lich', 'lich', '#e2852a'),
+    'website': ('Website', 'Website có ổn không, bài nào chờ lên, việc nên sửa tiếp theo và ai làm.', 'may', 'the', '#1f8f7a'),
     'kenh-lanh-dao': ('Kênh LinkedIn lãnh đạo', 'Hồ sơ từng kênh LinkedIn, chủ đề mỗi tuần, đăng có đều không và bài nào được chú ý.', 'loa', 'the', '#0f6a8f'),
     'san-xuat': ('Sản xuất nội dung', 'Bài website, case study, video, sale kit, tin tức, tư liệu: ai làm, đang ở bước nào.', 'sua', 'bang', '#7a5bd0'),
     'tro-ly-cm': ('Trợ lý chuyên môn', 'Giao việc viết, dịch, soi bài cho AI theo cách làm của dự án, luôn có người kiểm chéo trước khi duyệt.', 'nao', 'the', '#2f7de1'),
@@ -105,6 +106,7 @@ MAN = {
     'phong-quang-cao': ('Phòng Quảng cáo', 'Quảng cáo từng dự án lãi hay lỗ, camp nào nên tắt, nên tăng, đội đang làm gì.', 'cot', 'cot', '#1f9d6b'),
     'phong-lap-trinh': ('Phòng Công nghệ', 'Từ kế hoạch, giao việc, làm, lên bản tới báo cáo và rút kinh nghiệm.', 'may', 'duong', '#7a5bd0'),
     'cau-truc': ('Cấu trúc mã', 'Phần mềm nối với nhau ra sao, sửa một chỗ thì đụng tới đâu, nên dọn chỗ nào trước.', 'may', 'duong', '#7a5bd0'),
+    'dac-ta': ('Hồ sơ sản phẩm', 'Đặc tả và kế hoạch CRM Hải Phong Core, sửa và duyệt từng phần.', 'chep', 'duong', '#2f62b5'),
     'lo-trinh': ('Lộ trình phần mềm', 'Cả hành trình làm CRM: đã làm gì, đang làm gì, sắp làm gì.', 'lich', 'duong', '#2f62b5'),
     'nhat-ky': ('Nhật ký', 'Ai đã làm gì, lúc nào.', 'viec', 'bang', '#5b6f8c'),
 }

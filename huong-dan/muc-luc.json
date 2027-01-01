@@ -21,7 +21,7 @@
       "do-cham-lai"
     ]
   },
-  "man": { "phong-media": "lam-video-phong-media", "tro-ly-cm": "quan-tri-marketing#tro-ly-chuyen-mon", "an-pham": "quan-tri-marketing#xuong-an-pham", "chien-dich": "quan-tri-marketing#chien-dich", "lich-noi-dung": "quan-tri-marketing#lich-noi-dung", "kenh-lanh-dao": "quan-tri-marketing#kenh-linkedin-lanh-dao", "san-xuat": "quan-tri-marketing#san-xuat-noi-dung", "khach-muc-tieu": "quan-tri-marketing#khach-muc-tieu", "bao-cao-nguoi": "du-an-dich-vu#cong-viec-ngay-tuan-cua-tung-nguoi", "kpi": "chi-so-cac-ky", "phoi-hop": "phoi-hop-hai-ben", "ho-so-da": "ho-so-du-an", "hop-dong": "hop-dong-cam-ket", "nguon-luc": "nguon-luc-don-vi-ngoai", "skill": "skill-soan-lenh-ai", "kinh-doanh": "marketing-ban-giao-kinh-doanh", "rui-ro": "quan-tri-marketing#rui-ro-va-cuoc-hop", "cuoc-hop": "quan-tri-marketing#rui-ro-va-cuoc-hop",
+  "man": { "phong-media": "lam-video-phong-media", "tro-ly-cm": "quan-tri-marketing#tro-ly-chuyen-mon", "an-pham": "quan-tri-marketing#xuong-an-pham", "website": "dua-bai-len-website", "chien-dich": "quan-tri-marketing#chien-dich", "lich-noi-dung": "quan-tri-marketing#lich-noi-dung", "kenh-lanh-dao": "quan-tri-marketing#kenh-linkedin-lanh-dao", "san-xuat": "quan-tri-marketing#san-xuat-noi-dung", "khach-muc-tieu": "quan-tri-marketing#khach-muc-tieu", "bao-cao-nguoi": "du-an-dich-vu#cong-viec-ngay-tuan-cua-tung-nguoi", "kpi": "chi-so-cac-ky", "phoi-hop": "phoi-hop-hai-ben", "ho-so-da": "ho-so-du-an", "hop-dong": "hop-dong-cam-ket", "nguon-luc": "nguon-luc-don-vi-ngoai", "skill": "skill-soan-lenh-ai", "kinh-doanh": "marketing-ban-giao-kinh-doanh", "rui-ro": "quan-tri-marketing#rui-ro-va-cuoc-hop", "cuoc-hop": "quan-tri-marketing#rui-ro-va-cuoc-hop",
     "ke-hoach": "du-an-dich-vu", "doi-ngu": "du-an-dich-vu#xem-ai-qua-tai-ai-con-ranh", "bao-cao-tuan": "du-an-dich-vu#bao-cao-tuan", "cho-duyet": "du-an-dich-vu#hai-lan-duyet", "tri-thuc": "du-an-dich-vu#kho-tri-thuc",
     "trang-toi": "trang-cua-toi",
     "noi-chuyen": "noi-chuyen-rieng",
@@ -107,7 +107,7 @@
     "khach-web": "khach-tu-landing", "phong-marketing": "phong-marketing-va-media", "phong-quang-cao": "phong-marketing-va-media#phong-quang-cao-tien-dang-lai-hay-lo",
     "so-loi": "suc-khoe-he-thong#so-loi-cho-nao-cua-phan-mem-hay-hong",
     "so-yeu-cau": "suc-khoe-he-thong#so-yeu-cau-viec-da-giao-cho-claude",
-    "lo-trinh": "suc-khoe-he-thong#lo-trinh-phan-mem", "phong-claude": "suc-khoe-he-thong#phong-claude-claude-dang-lam-gi-luc-nay",
+    "dac-ta": "dac-ta-va-ke-hoach", "lo-trinh": "suc-khoe-he-thong#lo-trinh-phan-mem", "phong-claude": "suc-khoe-he-thong#phong-claude-claude-dang-lam-gi-luc-nay",
     "cau-truc": "suc-khoe-he-thong#ma-phan-mem-noi-voi-nhau-ra-sao", "phong-lap-trinh": "suc-khoe-he-thong#phong-cong-nghe-sau-buoc",
     "nhat-ky": "nhat-ky-su-dung",
     "don-tu.gui": "don-tu#gui-don",
@@ -287,6 +287,7 @@
             "hop-dong-cam-ket",
             "chi-so-cac-ky",
             "quan-tri-marketing",
+            "dua-bai-len-website",
             "marketing-ban-giao-kinh-doanh",
             "ho-so-du-an",
             "nguon-luc-don-vi-ngoai",
@@ -303,6 +304,7 @@
             "tai-khoan-du-an",
             "cham-diem-cuoc-goi",
             "khach-thue-phan-mem",
+            "dac-ta-va-ke-hoach",
             "doi-tac-gioi-thieu"
           ]
         },

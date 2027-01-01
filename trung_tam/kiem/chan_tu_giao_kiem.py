@@ -144,7 +144,7 @@ with tempfile.TemporaryDirectory(prefix='chan-tu-giao-') as T:
     D.goi = lambda *a, **b: json.dumps({'tong': 2, 'ds': [{'ma': 'YC-12', 'tu_giao': True, 'anh': []}, {'ma': 'YC-15', 'tu_giao': False, 'anh': []}]}).encode()
     ra, loi = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(ra), contextlib.redirect_stderr(loi):
-        ma = D.main([])
+        ma = D.main(['--json'])
     kt('lệnh đọc việc nói rõ việc nào tự giao, dừng ở nhánh; phần JSON vẫn đọc được', ma == 0 and 'VIỆC TỰ GIAO, DỪNG Ở NHÁNH: YC-12.' in loi.getvalue() and len(json.loads(ra.getvalue())) == 2, (loi.getvalue(), ra.getvalue()))
     D.goi = cu[2]
 

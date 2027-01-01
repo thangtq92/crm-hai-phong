@@ -61,6 +61,7 @@ def xoa(db):
     cua = '(SELECT id FROM dv_tc_luot WHERE mau=1 OR skill_id IN(SELECT id FROM dv_tc_skill WHERE mau=1))'
     for bang in ('dv_tc_buoc', 'dv_tc_vong'):
         db.execute(f'DELETE FROM {bang} WHERE luot_id IN {cua}')
+    db.execute(f'UPDATE dv_hm SET bo=1 WHERE ap_id IN(SELECT id FROM dv_ap WHERE luot_id IN {cua})')
     db.execute(f'DELETE FROM dv_ap WHERE luot_id IN {cua}')
     db.execute(f'DELETE FROM dv_tc_luot WHERE id IN {cua}')
     for loai, bang in (('skill', 'dv_tc_skill'), ('ctx', 'dv_tc_ctx')):

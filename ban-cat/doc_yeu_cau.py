@@ -3,6 +3,7 @@
   python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-12 YC-15         in đúng các việc này, bỏ trống là in hết
   python3 -X utf8 -B ban-cat/doc_yeu_cau.py YC-12 --anh <thư mục>   tải thêm ảnh của các việc đó
   python3 -X utf8 -B ban-cat/doc_yeu_cau.py --cua lc            phiếu giao cho lc: việc mới, việc người khác chuyển sang, thứ tự lên bản
+  --json          in dữ liệu thô thay cho phiếu lệnh chuẩn (ROLE, MUST, MUST NOT, ACCEPTANCE CRITERIA, trung_tam/phieu_lenh.py)
   --tk qt|lc|th   tài khoản đang chạy; bỏ trống thì lấy biến CRM_TK, không có nữa thì lấy theo tên nhánh viec/<mã>-..., không đoán
 Khóa do cổng mạng của môi trường cloud gắn vào dòng Authorization (Network secrets). Lệnh này chỉ gửi chữ giữ chỗ, không đọc, không in khóa.
 Gửi kèm cho CRM: mã tài khoản, cloud hay máy, mã phiên, tên môi trường ở biến CRM_NOI (tự đặt, ví dụ Đội làm việc). Không gửi email, tên người.
@@ -17,6 +18,9 @@ import sys
 import urllib.error
 import urllib.request
 from urllib.parse import quote
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from trung_tam import phieu_lenh as P  # noqa: E402
 
 GOC = 'https://crm.haiphongglobal.com'
 DUONG, CA = '/tt/api/so-yeu-cau/tu-xa', '/root/.ccr/ca-bundle.crt'
@@ -74,11 +78,24 @@ def bao_hong(e, sua=SUA):
     return 1 if e.code in (401, 403) else 2
 
 
+def phieu(v):
+    """Một việc thành phiếu lệnh chuẩn. CRM bản cũ chưa gửi phiếu thì tự xếp từ câu."""
+    p = v.get('phieu')
+    if not isinstance(p, dict) or P.loi(p, du=False):
+        p = P.tach(v.get('hoi', ''), v.get('tieu') or '')
+    dau = '. '.join(f'{t}: {P.sach(v[k])}' for k, t in (('loai', 'Loại'), ('nguoi_gui', 'Người gửi'), ('muc', 'Mức'), ('giao_cho', 'Giao cho')) if v.get(k))
+    if v.get('tu_giao'):
+        dau = 'TỰ GIAO: CRM tự tạo, chủ dự án CHƯA ĐỌC. You MUST dừng ở nhánh, You MUST NOT gộp vào main.\n' + dau
+    anh = ', '.join(x['ten'] for x in v.get('anh') or [] if re.fullmatch(r'YC-\d+-\d+\.jpg', x['ten']))
+    return P.mot(v['ma'], v.get('hoi', ''), p, dau + '\n' if dau else '', f"\nẢnh của {v['ma']}: {anh}" if anh else '', v.get('phieu_chot') is True)
+
+
 def main(a, goc=GOC):
     p = argparse.ArgumentParser(usage=__doc__)
     p.add_argument('ma', nargs='*')
     p.add_argument('--thu', action='store_true')
     p.add_argument('--anh')
+    p.add_argument('--json', action='store_true')
     p.add_argument('--tk', default='')
     p.add_argument('--cua', choices=('qt', 'lc', 'th'))
     t = p.parse_args(a)
@@ -95,7 +112,7 @@ def main(a, goc=GOC):
             chuyen = [c for c in d.get('chuyen') or [] if c['tk'] == t.cua]
             print(f'PHIẾU CỦA {t.cua}: {len(ds)} việc mới, {len(chuyen)} việc chuyển sang. Việc mới thì mở nhánh viec/{t.cua}-yc-<số>-<tên> để màn Điều phối nhận ra; việc chuyển sang thì làm tiếp đúng nhánh ghi ở đó.')
             print(json.dumps({'chuyen': chuyen, 'thu_tu_len_ban': d.get('thu_tu') or []}, ensure_ascii=False, indent=1))
-        print(json.dumps(ds, ensure_ascii=False, indent=1))
+        print(json.dumps(ds, ensure_ascii=False, indent=1) if t.json else P.ca([phieu(v) for v in ds]) if ds else 'Không có việc nào.')
         if tu := [v['ma'] for v in ds if v.get('tu_giao')]:
             print(f"VIỆC TỰ GIAO, DỪNG Ở NHÁNH: {', '.join(tu)}. CRM tự tạo, chủ dự án chưa đọc. Sửa, kiểm, đẩy nhánh rồi ghi Chờ bạn. Không gộp vào main, không đưa lên tới khi chủ dự án bấm Cho lên bản.", file=sys.stderr)
         if t.anh:

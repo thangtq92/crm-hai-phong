@@ -1,0 +1,81 @@
+[
+ {
+  "id": "qt-0101-dac-ta-san-pham",
+  "luc": "2027-01-01T18:24",
+  "phien": "Chat 01/01, đặc tả và phiếu lệnh",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-dac-ta-san-pham",
+  "hoi": "Chuyển hóa các yêu cầu đưa vào hệ thống thành cấu trúc bắt buộc agent phải theo trước khi làm. CRM Hải Phong Core cần đặc tả sản phẩm, kế hoạch, lộ trình, phân giao việc, tích hợp trực quan lên phần mềm để cùng duyệt và sửa từng phần.",
+  "phieu": {
+   "muc_tieu": "Mọi yêu cầu thành phiếu lệnh chuẩn trước khi làm; đặc tả và kế hoạch CRM Hải Phong Core xem, sửa, duyệt từng phần ngay trong CRM",
+   "pham_vi": "Phòng Công nghệ: thẻ Đặc tả sản phẩm, Kế hoạch, Duyệt việc; lệnh cho agent; luật Sổ yêu cầu",
+   "phai": [
+    "Phiếu theo cấu trúc chủ dự án đưa: Markdown, Assistant và User, You must, You must not, thẻ, ví dụ, dấu kết thúc",
+    "Từng phần có nút sửa, duyệt, lịch sử",
+    "Kế hoạch ghi người làm, người kiểm, ngày hẹn, giao thẳng cho đội",
+    "Nối vào Duyệt việc và Sổ đang có"
+   ],
+   "khong": [
+    "Ghi giá, tên khách, khóa vào kho mã công khai",
+    "Mở thêm lối ra ngoài",
+    "Tự bịa nội dung cho mục còn thiếu trong phiếu"
+   ],
+   "xong": [
+    "Sửa, duyệt, nhờ sửa, giao đội chạy trên máy tính và điện thoại",
+    "Nội dung đổi sau khi duyệt thì tự chờ duyệt lại",
+    "Sổ thiếu phiếu thì bài kiểm báo hỏng",
+    "Chữ người gửi không đóng được thẻ của phiếu"
+   ],
+   "vi_du": ""
+  },
+  "ket_qua": "Phiếu lệnh chuẩn cho mọi việc giao agent, bắt buộc từ 02/01/2027. Màn Hồ sơ sản phẩm: 18 phần đặc tả, 20 việc theo 5 chặng, sửa, duyệt, nhờ đội sửa, giao đội, lịch sử.",
+  "loai_vd": "",
+  "van_de": "Kho mã công khai nên đặc tả không ghi được giá. Nhánh viec/lc-doi-tu-giao cũng sửa yc_duyet.py, yc_tu_xa.py, tep.py.",
+  "giai_phap": "Giá giữ ở màn gói. Chạm ít nhất vào ba tệp đó, phần mới nằm ở tệp riêng; lc ghép nhánh thì giữ cả hai bên.",
+  "phat_sinh": "Các điểm Cần chốt trong đặc tả chờ chủ dự án trả lời ngay trên màn. Lỗi do hai agent soát tìm ra đã sửa trong bản này.",
+  "bai_hoc": "Tham số của hàm ghi trùng tên cột thì lỗi chỉ lộ khi chạy thật: viết bài kiểm trước khi chụp màn. Xếp lại chữ người gửi vào mục luật là biến lời đề nghị thành lệnh: phần máy xếp chỉ được là nháp.",
+  "duyet": [],
+  "ban": "11.9",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết phần máy, màn và nội dung đặc tả",
+    "ket_qua": "phiên chính tự làm theo vai này, không gọi agent riêng"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "rà phần khác main của nhánh, commit 33dfebd2",
+    "ket_qua": "1 lỗi nặng (câu máy tự xếp thành luật MUST), 2 lỗi vừa (lọt mật khẩu hai dòng, mất dấu tự giao), 5 lỗi nhẹ. Đã sửa, phiên chính kiểm lại, chưa nhờ rà lần hai"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "bấm thử mọi nút ở 1366 và 390",
+    "ket_qua": "4 lỗi: mất nút giao lại, chữ liền gây tràn, ngày kiểu máy, chữ Hẹn xong. Đã sửa"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết phiếu lệnh, đặc tả, kế hoạch, màn",
+    "luc": "2027-01-01T18:40"
+   },
+   {
+    "ten": "Hai agent soát, sửa xong",
+    "luc": "2027-01-01T18:56"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án duyệt lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

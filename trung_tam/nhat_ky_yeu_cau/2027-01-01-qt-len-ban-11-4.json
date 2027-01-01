@@ -1,0 +1,39 @@
+[
+ {
+  "id": "qt-0101-len-11-4",
+  "luc": "2027-01-01T11:08",
+  "phien": "Chat 01/01, đưa 11.4 lên",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "golive",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/lc-an-pham-menu",
+  "hoi": "Phiên lc hết lượt giữa chừng, đẩy nốt lên Golive.",
+  "ket_qua": "Đã gộp 11.4 (8b0d8f83) vào main. GitHub đạt đủ kể cả thử tấn công. Chờ chủ dự án bấm Duyệt đưa lên trong CRM.",
+  "loai_vd": "cho",
+  "van_de": "Phiên lc dừng trong lúc chờ GitHub kiểm. Bản mở lối cho Claude lấy việc Trợ lý nên máy chủ không tự lên.",
+  "giai_phap": "Thử nâng dữ liệu 11.2 lên 11.4 bằng máy chủ thật cho cả 5 dự án trước khi gộp: mở được, mở lại được, hạng mục cũ còn nguyên.",
+  "phat_sinh": "Chưa vào bản này: nhánh Leader 11.3 (claude/project-thread-12jvfz) trùng chỗ sửa với 11.4, phải ghép tay và đổi số; nhánh viec/lc-loc-nhieu-du-an chưa có người kiểm riêng. lc làm tiếp, lấy số từ 11.5.",
+  "bai_hoc": "Không có",
+  "duyet": [],
+  "agent": [],
+  "viec_nho": "Chỉ gộp bản đã có người kiểm và soát bảo mật, không viết mã",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, xem trạng thái",
+    "luc": "2027-01-01T11:08"
+   },
+   {
+    "ten": "Gộp vào main",
+    "luc": "2027-01-01T11:11"
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]

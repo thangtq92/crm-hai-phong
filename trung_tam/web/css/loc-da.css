@@ -1,0 +1,11 @@
+/* Ô lọc dự án dùng chung (loc-da.js) */
+.ld-nut { gap: 10px; min-height: 42px; } .ld-nut .icon { width: 16px; height: 16px; }
+.ld-day { display: inline-flex; } .ld-day .logo-da { width: 24px; height: 24px; } .ld-day .logo-da + .logo-da { margin-left: -7px; }
+.ld-chu { display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--chinh); }
+.ld-bang { min-width: 270px; max-width: 360px; } .ld-ds { max-height: 52vh; overflow-y: auto; } .ld-ds small { display: block; padding: 8px 10px 4px; color: var(--chu-mo); font-weight: 600; }
+.ld-dong { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border-radius: var(--bo); cursor: pointer; } .ld-dong:hover { background: var(--chinh-nhat); } .ld-dong input { width: 18px; height: 18px; margin: 0; flex: none; }
+.ld-het { border-bottom: 1px solid var(--vien); border-radius: 0; font-weight: 650; } .ld-chan { margin: 6px 0 0; padding: 8px 4px 2px; border-top: 1px solid var(--vien); }
+.menu.ld-bang .ld-chan .nut { justify-content: center; width: 100%; min-height: 40px; background: var(--chinh); color: var(--chinh-chu); font-weight: 650; }
+.pmk-o { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; } .pmk-o .logo-da { width: 22px; height: 22px; } .pmk-o [aria-current] { border-color: var(--chinh); background: var(--chinh-nhat); font-weight: 650; }
+@media (max-width: 860px) { .ld-bang { max-width: none; } .ld-dong { min-height: 48px; } }
+.pmk-noi { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

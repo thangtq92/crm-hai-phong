@@ -1,5 +1,5 @@
 # Kiểm sớm trên Linux mỗi lần đẩy nhánh. Không thay bước gộp trên Windows (viec.py gop chạy trọn bộ).
-# Mỗi phần chia hai máy (MANH trong ban-cat/kiem_linux.py) để đỡ phải chờ. Kho công khai không tính phút; chuyển về riêng tư thì mỗi máy tính tròn lên từng phút, cân nhắc gộp lại.
+# Mỗi phần chia hai, ba máy (MANH trong ban-cat/kiem_linux.py) để đỡ phải chờ. Kho công khai không tính phút; chuyển về riêng tư thì mỗi máy tính tròn lên từng phút, cân nhắc gộp lại.
 name: Kiểm
 
 on:
@@ -47,10 +47,11 @@ jobs:
       loi_msmile_2: ${{ steps.kiem.outputs.loi_msmile_2 }}
       trung_tam_1: ${{ steps.kiem.outputs.trung_tam_1 }}
       trung_tam_2: ${{ steps.kiem.outputs.trung_tam_2 }}
+      trung_tam_3: ${{ steps.kiem.outputs.trung_tam_3 }}
     strategy:
       fail-fast: false
       matrix:
-        phan: [loi-an-cung-1, loi-an-cung-2, loi-msmile-1, loi-msmile-2, trung-tam-1, trung-tam-2]
+        phan: [loi-an-cung-1, loi-an-cung-2, loi-msmile-1, loi-msmile-2, trung-tam-1, trung-tam-2, trung-tam-3]
     env:
       TZ: Asia/Ho_Chi_Minh
       PYTHONUTF8: '1'
@@ -68,7 +69,7 @@ jobs:
       - if: startsWith(matrix.phan, 'trung-tam')
         run: |
           sudo mkdir /ngoai-usr
-          for d in /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia*; do
+          for d in /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia* /usr/lib/google-cloud-sdk /usr/lib/jvm /usr/lib/llvm-* /usr/share/az_* /usr/local/share/vcpkg /usr/local/aws-sam-cli; do
             if [ -d "$d" ]; then sudo mv "$d" /ngoai-usr/; fi
           done
           time sudo du -sh /usr
@@ -95,7 +96,7 @@ jobs:
           python-version: '3.14.4'
       - run: |  # như phần trung-tam: nút Kiểm lại ngay đo cả /usr
           sudo mkdir /ngoai-usr
-          for d in /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia*; do
+          for d in /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia* /usr/lib/google-cloud-sdk /usr/lib/jvm /usr/lib/llvm-* /usr/share/az_* /usr/local/share/vcpkg /usr/local/aws-sam-cli; do
             if [ -d "$d" ]; then sudo mv "$d" /ngoai-usr/; fi
           done
       - id: thu
@@ -111,8 +112,8 @@ jobs:
       contents: write
     env:
       TC: ${{ needs.tan-cong.outputs.kq }}
-      SO: ${{ needs.kiem.outputs.loi_an_cung_1 }} ${{ needs.kiem.outputs.loi_an_cung_2 }} ${{ needs.kiem.outputs.loi_msmile_1 }} ${{ needs.kiem.outputs.loi_msmile_2 }} ${{ needs.kiem.outputs.trung_tam_1 }} ${{ needs.kiem.outputs.trung_tam_2 }}
-      SO_PHAN: '6'
+      SO: ${{ needs.kiem.outputs.loi_an_cung_1 }} ${{ needs.kiem.outputs.loi_an_cung_2 }} ${{ needs.kiem.outputs.loi_msmile_1 }} ${{ needs.kiem.outputs.loi_msmile_2 }} ${{ needs.kiem.outputs.trung_tam_1 }} ${{ needs.kiem.outputs.trung_tam_2 }} ${{ needs.kiem.outputs.trung_tam_3 }}
+      SO_PHAN: '7'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - run: |

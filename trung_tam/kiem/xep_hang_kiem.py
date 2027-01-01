@@ -26,6 +26,14 @@ def mo(tep, **them):
     return subprocess.Popen([sys.executable, '-X', 'utf8', '-B', '-c', MA, os.path.join(GOC, 'ban-cat'), tep], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf-8', env={**MT, **them})
 
 
+sys.path.insert(0, os.path.join(GOC, 'ban-cat'))
+import kiem_linux as K  # noqa: E402
+with open(os.path.join(GOC, '.github', 'workflows', 'kiem.yml'), encoding='utf-8') as f:
+    yml = f.read()
+phan = list(K.danh_sach())
+kt('GitHub chạy đủ mọi phần đã chia, ghi sổ đòi đúng số phần', all(f'{p},' in yml.replace(']', ',') and yml.count(f"kiem.outputs.{p.replace('-', '_')} ") == 2 for p in phan) and f"SO_PHAN: '{len(phan)}'" in yml, phan)
+kt('bài chạy lệch nhiều so với bảng cân nặng thì được nhắc, lệch ít thì thôi', K.nang_cu([('cau_truc_kiem', 30), ('viec_dv_kiem', 60), ('bai_moi_kiem', 40), ('bai_nho_kiem', 12)]) == {'cau_truc_kiem': 30, 'bai_moi_kiem': 40})
+
 with tempfile.TemporaryDirectory() as t:
     k = os.path.join(t, 'khoa')
     a = mo(k)

@@ -9,7 +9,7 @@ import re
 import secrets
 import time
 
-from . import core, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo
+from . import core, dv_ap_goi_y as GY, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo
 from .chong_don import ChongDon
 from .core import Loi, bay_gio, doc_int, nhat_ky, one, rows
 from .nguon import can_mk, goi_lich
@@ -102,6 +102,8 @@ def viec(x):
         return {'ds': []}
     kiem(x)
     db, ra, che, mot = x.db, [], None, doc_int(x.q['luot'], 'Mã lượt') if x.q.get('luot') else None
+    if mot and mot >= GY.GOC:
+        return {'ds': GY.viec(db, mot)}
     luot = {r['id']: r for r in rows(db.execute(f'SELECT l.* FROM dv_tc_luot l WHERE l.id IN(SELECT b.luot_id FROM dv_tc_buoc b JOIN dv_tc_luot l ON l.id=b.luot_id WHERE {_CHO} AND (? IS NULL OR l.id=?)) ORDER BY l.id LIMIT 50', (mot, mot)))}
     bs = {}
     for b in rows(db.execute('SELECT b.* FROM dv_tc_buoc b JOIN dv_tc_luot l ON l.id=b.luot_id AND l.vong=b.vong WHERE l.id IN(SELECT value FROM json_each(?)) ORDER BY b.id', (json.dumps(list(luot)),))):
@@ -125,6 +127,9 @@ def nop(x, b):
     """POST {id, buoc, dau, ket_qua}: chỉ nhận cho đúng bước đang chờ ở cổng phien và đã tới lượt; mọi mã khác đều trả cùng một câu. Có `dau` thì phải khớp dấu lúc giao."""
     kiem(x)
     db, i, bid = x.db, doc_int(b.get('id'), 'Mã lượt'), doc_int(b.get('buoc'), 'Mã bước')
+    if i >= GY.GOC:
+        GY.nop(db, i, b)
+        return {'ok': True}
     l = one(db.execute(f'SELECT l.* FROM dv_tc_luot l JOIN dv_tc_buoc b ON b.luot_id=l.id WHERE l.id=? AND b.id=? AND {_CHO}', (i, bid)))
     bs = R.cac_buoc(db, l) if l else []
     b_ = next((c for c in R.toi_luot(bs) if c['id'] == bid), None)

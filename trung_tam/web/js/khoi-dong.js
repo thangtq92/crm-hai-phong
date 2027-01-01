@@ -2,10 +2,22 @@
 /* Khung Trung tâm: menu, điều hướng. Trang này chỉ gửi cho người đã đăng nhập; trang đăng nhập là một trang riêng (vao.js, dang-nhap.js) */
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
-const NHOM_QT = [['', ['tong-quan', 'bao-sang', 'muc-tieu', 'chat-nb', 'van-phong', 'van-phong-ai', 'bo-nao', 'ban-do']], ['Phòng AI', ['phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'cau-truc', 'phong-claude', 'phong-marketing', 'phong-media', 'phong-quang-cao']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'thu-hang', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su', 'khach-web', 'khach-thue', 'gioi-thieu']], ['Hệ thống', ['cai-dat-ht', 'khoa-ket-noi', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky']]];
+const NHOM_QT = [
+  ['Điều hành', ['tong-quan', 'bao-sang', 'muc-tieu', 'bo-nao', 'ban-do']],
+  ['Trao đổi', ['chat-nb', 'gui-tb', 'van-phong']],
+  ['Phòng AI', ['van-phong-ai', 'phong-lap-trinh', 'so-yeu-cau', 'dac-ta', 'lo-trinh', 'cau-truc', 'phong-claude', 'phong-marketing', 'phong-media', 'phong-quang-cao']],
+  ['Dự án và khách', ['du-an', 'khach-web', 'khach-thue', 'gioi-thieu']],
+  ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'thu-hang', 'bang-luong']],
+  ['Hệ thống', ['cai-dat-ht', 'nhan-su', 'khoa-ket-noi']],
+  ['Giám sát', ['suc-khoe', 'so-loi', 'kiem-so', 'nhat-ky']],
+];
 /* Màn nằm trong thẻ của màn khác: vào được màn cha thì menu chỉ hiện màn cha */
-const CHA = { 'so-yeu-cau': 'phong-lap-trinh', 'lo-trinh': 'phong-lap-trinh', 'cau-truc': 'phong-lap-trinh', 'phong-claude': 'phong-lap-trinh' }, chaCua = i => CHA[i] && App.duocVao(CHA[i]) ? CHA[i] : i;
-const NHOM_ND = [['', ['trang-toi', 'yeu-cau', 'chon', 'muc-tieu', 'khach-web', 'noi-chuyen', 'chat-nb', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'xep-ca', 'thu-hang', 'phieu-luong', 'ho-so-toi']]];
+const CHA = { 'so-yeu-cau': 'phong-lap-trinh', 'dac-ta': 'phong-lap-trinh', 'lo-trinh': 'phong-lap-trinh', 'cau-truc': 'phong-lap-trinh', 'phong-claude': 'phong-lap-trinh' }, chaCua = i => CHA[i] && App.duocVao(CHA[i]) ? CHA[i] : i;
+const NHOM_ND = [
+  ['Việc của tôi', ['trang-toi', 'chon', 'muc-tieu', 'khach-web', 'thong-bao']],
+  ['Trao đổi', ['chat-nb', 'noi-chuyen', 'yeu-cau']],
+  ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'xep-ca', 'thu-hang', 'phieu-luong', 'ho-so-toi']],
+];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)?$/;
 /* Dòng chữ dưới logo Hải Phong, cùng chỗ với tên dự án ở trong từng dự án */
