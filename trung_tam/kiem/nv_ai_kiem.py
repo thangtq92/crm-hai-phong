@@ -36,7 +36,7 @@ with May(8791) as m:
     so = lambda s, *t: c.execute(s, t).fetchone()[0]  # noqa: E731
 
     # ---------- Tài khoản ----------
-    kt('đủ 54 nhân sự AI của bốn đội, không mật khẩu, không vai, đang khóa', len(AI) == 13 and len(HET) == 54 == so("SELECT COUNT(*) FROM tai_khoan WHERE ai<>'' AND mk IS NULL AND hoat_dong=0 AND vai_he_thong='thanh_vien'"))
+    kt('đủ 58 nhân sự AI của bốn đội, không mật khẩu, không vai, đang khóa', len(AI) == 15 and len(HET) == 58 == so("SELECT COUNT(*) FROM tai_khoan WHERE ai<>'' AND mk IS NULL AND hoat_dong=0 AND vai_he_thong='thanh_vien'"))
     vao = [m_ for t in ('ai:truong', 'ai:kiem-thu') for p in ('', 'x', m.mk) for m_ in [q.__class__(m.cong).post('/tt/api/vao', {'ten_dang_nhap': t, 'mat_khau': p})[0]]]
     kt('không đăng nhập được bằng tài khoản AI', all(400 <= i < 500 for i in vao), vao)
     ds = q.get('/tt/api/nhan-su')[1]
@@ -44,7 +44,7 @@ with May(8791) as m:
     sua = [q.post('/tt/api/nhan-su/' + d, {'id': AI['truong'], 'mo': True, 'hoat_dong': True, 'mat_khau_moi': 'Abc12345!', 'ten': 'X', 'mat_khau': m.mk})[0] for d in ('khoa', 'luu', 'dat-lai-mk', 'sua', 'mo')]
     kt('không mở khóa, đặt mật khẩu, sửa được tài khoản AI', 200 not in sua and so("SELECT hoat_dong FROM tai_khoan WHERE id=?", AI['truong']) == 0 and so('SELECT mk IS NULL FROM tai_khoan WHERE id=?', AI['truong']), sua)
     d = hr.get('/tt/api/ns/ho-so?tt=ai')[1]
-    kt('màn Nhân viên có nhóm Nhân sự AI, kèm ai duyệt, không lẫn vào số người', len(d['ai']) == 54 == d['so_ai'] and d['ds'] == [] and d['dem']['lam'] == 7 and next(i for i in d['ai'] if i['ma'] == 'lap-trinh-may')['duyet'] == NV.TEN['kiem-thu'], d['dem'])
+    kt('màn Nhân viên có nhóm Nhân sự AI, kèm ai duyệt, không lẫn vào số người', len(d['ai']) == 58 == d['so_ai'] and d['ds'] == [] and d['dem']['lam'] == 7 and next(i for i in d['ai'] if i['ma'] == 'lap-trinh-may')['duyet'] == NV.TEN['kiem-thu'], d['dem'])
     kt('danh sách thường không kèm AI, người thường không xem được', hr.get('/tt/api/ns/ho-so')[1]['ai'] == [] and a.get('/tt/api/ns/ho-so?tt=ai')[0] == 403)
     kt('không ai tự duyệt việc của mình, ai cũng có người duyệt trừ Leader dự án', set(NV.NGUOI_DUYET) == set(AI) - {'truong'} and all(k != v and v in AI for k, v in NV.NGUOI_DUYET.items()) and NV.nguoi_duyet('lap-trinh-may', 'Sửa quyền xem đơn') == 'bao-mat')
 
@@ -56,7 +56,7 @@ with May(8791) as m:
     SAN = {i['ma']: {k: v['so'] for k, v in i['phan'].items()} for i in q.get(B + 'bao-cao?ky=ngay')[1]['nguoi']}  # việc thật trong Sổ của hôm nay, trừ ra khi so
     kt('không chọn được nhóm mình không làm trưởng', q.post(B + 'nhom', {'id': P2})[0] == 403 and q.post(B + 'nhom', {'id': 999})[0] == 403)
     ma, r = q.post(B + 'nhom', {'id': P})
-    kt('chọn nhóm là cả 13 AI vào', ma == 200 and r['dang']['id'] == P and tv(P) == {1, 2, 5} | set(AI.values()), r)
+    kt('chọn nhóm là cả 15 AI vào', ma == 200 and r['dang']['id'] == P and tv(P) == {1, 2, 5} | set(AI.values()), r)
     q.post(B + 'nhom', {'id': P})
     kt('chọn lại không thêm hai lần', so("SELECT COUNT(*) FROM tc_tin WHERE phong_id=? AND nd LIKE 'đã vào nhóm%'", P) == 1)
     ng = {i['id']: i for i in a.get(T + 'phong')[1]['nguoi']}
@@ -197,16 +197,16 @@ with May(8791) as m:
     PG = nhom()[-1]
     kt('nhóm trùng tên do người khác lập thì không vào, máy lập nhóm riêng do chủ dự án làm trưởng', r.returncode == 0 and PG != PA and not tv(PA) & set(AI.values()) and [r_[0] for r_ in c.execute('SELECT tk_id FROM tc_tv WHERE phong_id=? AND truong=1', (PG,))] == [1], (r.stderr[-500:], nhom()))
     t = chu_de(PG)
-    kt('trong nhóm có chủ dự án, người được mời cùng và 13 AI', tv(PG) == {1, 2} | set(AI.values()), tv(PG))
-    kt('Leader dự án AI chào đúng hai người, 12 agent tự giới thiệu trong chủ đề', t[0]['tk_id'] == AI['truong'] and '<@1>, <@2>' in t[0]['nd'] and 'Sổ yêu cầu' in t[0]['nd'] and len(t) == 13 and all(i['goc_id'] == t[0]['id'] for i in t[1:]) and len({i['tk_id'] for i in t}) == 13, t[:2])
+    kt('trong nhóm có chủ dự án, người được mời cùng và 15 AI', tv(PG) == {1, 2} | set(AI.values()), tv(PG))
+    kt('Leader dự án AI chào đúng hai người, 14 agent tự giới thiệu trong chủ đề', t[0]['tk_id'] == AI['truong'] and '<@1>, <@2>' in t[0]['nd'] and 'Sổ yêu cầu' in t[0]['nd'] and len(t) == 15 and all(i['goc_id'] == t[0]['id'] for i in t[1:]) and len({i['tk_id'] for i in t}) == 15, t[:2])
     chay(LAP), chay(CHAO)
-    kt('lập nhóm và chào chỉ một lần', len(chu_de(PG)) == 13 and len(nhom()) == 2)
+    kt('lập nhóm và chào chỉ một lần', len(chu_de(PG)) == 15 and len(nhom()) == 2)
     q.post(T + 'nhom/them', {'id': PG, 'nguoi': [5]})
     r = chay(CHAO), chay(CHAO)
-    t = chu_de(PG)[13:]
+    t = chu_de(PG)[15:]
     kt('người mới vào nhóm được chào đúng một lần, không chào lại người cũ', len(t) == 1 and '<@5>' in t[0]['nd'], (t, r[0].stderr[-300:]))
     q.post(T + 'nhom/bot', {'id': PG, 'nguoi': 5}), q.post(T + 'nhom/them', {'id': PG, 'nguoi': [5]}), chay(CHAO)
-    kt('rời rồi vào lại thì không chào lần nữa', len(chu_de(PG)) == 14)
+    kt('rời rồi vào lại thì không chào lần nữa', len(chu_de(PG)) == 16)
     q.post(T + 'nhom/bot', {'id': PG, 'nguoi': 2}), q.post(T + 'nhom/bot', {'id': PG, 'nguoi': AI['kien-truc']})
     c.execute("DELETE FROM rieng WHERE khoa IN('ai_mo_nhom','ai_chao')")
     r = chay(LAP)

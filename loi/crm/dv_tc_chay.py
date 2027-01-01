@@ -131,7 +131,7 @@ def tiep(db, lid, gui='can'):
     """Mở mọi bước tới lượt, rồi tính lại trạng thái cả lượt. Gọi khi đang giữ khóa ghi, sau mỗi lần một bước đổi.
     gui: bước cổng phien tới lượt thì 'can' mở phiên nếu chưa có phiên nào đang làm, 'luon' mở phiên mới, '' không mở vì phiên đang ở đây."""
     l = one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (lid,)))
-    if l['tt'] in ('dat', 'huy'):
+    if l['tt'] in ('dat', 'huy', 'nop'):
         return
     bs = cac_buoc(db, l)
     for b in toi_luot(bs):

@@ -73,7 +73,7 @@ def doi(chu, mang, pv=None):
     co = 'lon' if lon else 'nho' if _NHO.search(c) and not khoa else 'vua'
     code = ['lap-trinh-may'] * (may or not man) + ['lap-trinh-man'] * man
     if co == 'lon':
-        vai = [v['ma'] for v in DOI.VAI if v['so']]
+        vai = [v['ma'] for v in DOI.VAI if v['so'] and v['ma'] not in DOI.VAN_HANH]
     elif co == 'nho':
         vai = code[-1:] + ['kiem-thu', 'dua-len']
     else:

@@ -5,6 +5,7 @@ Người làm lấy từ trường agent, thêm những ai được ghi ở từ
 Chất lượng (chat): việc đã xong hoặc đã bị trả lại thì tính, đạt ngay lần đầu là chưa bị trả lần nào. Chỉ là số đo: không chặn việc, không đổi quyền, không cộng trừ điểm.
 Điểm: việc đã lên bản 10, làm xong chờ lên bản 5, có ghi bài học thêm 3. Mỗi agent một lần cho mỗi việc."""
 from . import so_yeu_cau as S
+from .doi_lap_trinh import VAN_HANH
 from .nen import lui_ngay
 
 DIEM = {'xong': 10, 'cho_len': 5}
@@ -20,6 +21,7 @@ HUY = (  # (mã, tên, điều kiện, cần bao nhiêu)
 GAN = 5
 DU = 10  # dưới từng này việc thì chưa nói tỷ lệ: một việc hỏng đã kéo lệch quá nhiều
 KIEM = ('kiem-thu', 'bao-mat', 'trai-nghiem', 'pho-chat-luong')  # người kiểm: báo hỏng là làm đúng việc, không bị tính là phải làm lại
+KHONG_LAM = (*KIEM, 'dieu-phoi', 'pho-xay-dung', 'pho-chat-luong', 'dua-len', *VAN_HANH)  # kiểm, chia việc, ghép, đưa lên, trông bản đang chạy: lỗi của bài không phải do họ viết
 RONG = ('', 'không có', 'khong co', 'chưa có')
 
 
@@ -63,21 +65,38 @@ def nguoi(d):
 
 
 def chat_luong(lan, dat1, lai):
-    """lan: việc đã có kết quả, dat1: đạt ngay lần đầu, lai: số lần phải làm lại -> {lan, dat1, lai, pt: phần trăm hoặc None khi chưa đủ số, chu}. Dùng chung cho cả bốn phòng AI."""
+    """lan: việc đã có người kiểm ghi kết quả, dat1: đạt ngay lần đầu, lai: số lần phải làm lại -> {lan, dat1, lai, pt: phần trăm hoặc None khi chưa đủ số, chu}. Dùng chung cho cả bốn phòng AI.
+    lan None: chưa ai gửi số, nói Chưa có số chứ không thay bằng 0."""
+    if lan is None:
+        return {'lan': 0, 'dat1': 0, 'lai': 0, 'pt': None, 'chu': 'Chưa có số'}
     pt = dat1 * 100 // lan if lan >= DU else None
-    chu = 'Chưa có việc nào để đo' if not lan else f'Chưa đủ số, mới {lan} việc, cần từ {DU}' if pt is None else f'Đạt ngay lần đầu {dat1} trên {lan} việc, {pt}%'
+    chu = 'Chưa có số: chưa việc nào được người kiểm ghi đạt hay trả lại' if not lan else f'Chưa đủ số, mới {lan} việc, cần từ {DU}' if pt is None else f'Đạt ngay lần đầu {dat1} trên {lan} việc, {pt}%'
     return {'lan': lan, 'dat1': dat1, 'lai': lai, 'pt': pt, 'chu': f'{chu}. Phải làm lại {lai} lần' if lai else chu}
 
 
+def lam_kiem(b):
+    """Bước do đúng người kiểm ghi. Người làm tự ghi đạt cho mình thì không tính."""
+    ai = b.get('ai') or ()
+    return bool(set(ai if isinstance(ai, list) else [ai]) & set(KIEM))
+
+
 def tra_lai(d):
-    """{mã người làm: số lần bị trả} trong một dòng Sổ. Bước kiểm có hong thì tính cho bước làm gần nhất đứng trước nó.
-    Các bước trước không ghi ai làm thì lấy từ trường agent, chỉ khi có đúng một người làm; còn lại không tính cho ai, không đoán."""
-    kq, buoc = {}, [b for b in d.get('tien_trinh') or () if b.get('luc')]
-    lam = lambda ai: {m for m in (ai if isinstance(ai, list) else [ai]) if m in S.AGENT and m not in KIEM}  # noqa: E731
+    """{mã người làm: số lần bị trả} của một dòng Sổ, 0 là đạt ngay. Chỉ tính dòng mà bước kiểm có ghi "hong" là 0 hoặc 1: dòng không ghi thì không biết đạt hay không, không coi là đạt.
+    Lỗi tính cho bước làm gần nhất đứng trước. Không rõ ai làm thì cả dòng không tính cho ai, không đoán."""
+    buoc = [b for b in d.get('tien_trinh') or () if b.get('luc')]
+    lam = lambda ai: {m for m in (ai if isinstance(ai, list) else [ai]) if m in S.AGENT and m not in KHONG_LAM}  # noqa: E731
     chung = lam([a['ma'] for a in d.get('agent') or []])
-    for i, b in enumerate(buoc):
-        if b.get('hong'):
-            for m in next((x for t in reversed(buoc[:i]) if (x := lam(t.get('ai') or ()))), chung if len(chung) == 1 else ()):
+    kiem = [i for i, b in enumerate(buoc) if 'hong' in b and lam_kiem(b)]
+    if not kiem:
+        return {}
+    buoc = buoc[:kiem[-1] + 1]  # phần làm sau lần kiểm cuối chưa ai kiểm, không tính
+    kq = dict.fromkeys(set().union(*(lam(b.get('ai') or ()) for b in buoc)) or (chung if len(chung) == 1 else ()), 0)
+    for i in kiem:
+        if buoc[i]['hong']:
+            ai = next((x for t in reversed(buoc[:i]) if (x := lam(t.get('ai') or ()))), chung if len(chung) == 1 else ())
+            if not ai:
+                return {}
+            for m in ai:
                 kq[m] = kq.get(m, 0) + 1
     return kq
 
@@ -102,13 +121,13 @@ def tinh(so, tuan):
         lai = tra_lai(d)
         for a in nguoi(d).values():
             cua[a['ma']].append((d, a))
-            if d['tt'] in DIEM or a['ma'] in lai:
-                tra[a['ma']].append(lai.get(a['ma'], 0))
+            if a['ma'] in lai and (d['tt'] in DIEM or lai[a['ma']]):
+                tra[a['ma']].append(lai[a['ma']])
     kq = {}
     for m, ds in cua.items():
         xong = [d for d, _ in ds if d['tt'] in DIEM]
         diem = sum(DIEM[d['tt']] + BAI * _co(d.get('bai_hoc')) for d in xong)
-        kq[m] = {'ma': m, 'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in xong), 'cho_len': sum(d['tt'] == 'cho_len' for d in xong), 'tuan': sum(_ngay(d) >= tuan for d in xong), 'diem': diem, 'cap': cap(diem), 'huy': _huy(xong, tuan), 'chat': chat_luong(len(tra[m]), tra[m].count(0), sum(tra[m])),
+        kq[m] = {'ma': m, 'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in xong), 'cho_len': sum(d['tt'] == 'cho_len' for d in xong), 'tuan': sum(_ngay(d) >= tuan for d in xong), 'diem': diem, 'cap': cap(diem), 'huy': _huy(xong, tuan), 'chat': chat_luong(len(tra[m]), tra[m].count(0), sum(tra[m])) | ({'chu': 'Không đo ở vai này: người kiểm, chia việc, ghép, đưa lên, trông bản đang chạy không tự viết bài'} if m in KHONG_LAM else {}),
                  'gan': [{'id': d['id'], 'luc': d['luc'], 'tt': d['tt'], 'ban': d.get('ban', ''), 'viec': a['viec'], 'ket_qua': a['ket_qua']} for d, a in ds[:GAN]]}
     for r in kq.values():  # bằng điểm thì cùng hạng; chưa có điểm thì chưa xếp
         r['hang'] = 1 + sum(o['diem'] > r['diem'] for o in kq.values()) if r['diem'] else None

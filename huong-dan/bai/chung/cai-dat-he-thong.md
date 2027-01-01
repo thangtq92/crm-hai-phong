@@ -11,7 +11,7 @@ Báo nhiều quá thì nhân viên bỏ qua hết, kể cả tin gấp. Để đ
 
 Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, không có nút lưu chung.
 
-## Tám mục, cần gì vào đó
+## Chín mục, cần gì vào đó
 
 | Mục | Vào khi cần |
 |---|---|
@@ -23,6 +23,7 @@ Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, kh
 | [[Đăng nhập và bảo mật]] | Đổi thời gian tự đăng xuất, độ dài mật khẩu, chặn truy cập từ nước ngoài |
 | [[Kết nối]] | Xem dự án nào đang chạy, mở phần kết nối của dự án |
 | [[Sao lưu]] | Gửi bản sao lên Google Drive, xóa dữ liệu mẫu |
+| [[Tải dữ liệu]] | Lấy khách, đơn, việc, sản phẩm về máy bằng Excel, xem [cách tải](tai-tron-du-lieu) |
 
 ## Chọn tin nào được báo
 

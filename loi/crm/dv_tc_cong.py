@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import quote, urlsplit
 
-from . import core, dv_mkt as M, dv_tc as T, quyen
+from . import che_lien_lac, core, dv_mkt as M, dv_tc as T, quyen
 from .core import Loi, chuoi, nhat_ky
 from .nguon import ai_chat, can_mk, lay_khoa, luu_khoa, nhip_api, pancake as pc
 from .nguon.ai_chat import LoiAI
@@ -105,6 +105,7 @@ def _so(u, *k):
 
 def hoi(cong, model, k, s):
     """s: {ctx, he, nd} từ dv_tc_lenh.soan. -> {chu, vao, ra, usd | None, loi}. usd None: tính theo giá quản lý nhập. loi khác '' là AI có trả lời, có tính tiền, nhưng không dùng được."""
+    s = che_lien_lac.che_goi({k: s[k] for k in ('ctx', 'he', 'nd')})
     if cong == 'claude':  # bối cảnh đứng đầu và được nhớ lại, các luồng sau của cùng lượt đọc rẻ hơn
         d = ai_chat.hoi(k, model, {'max_tokens': RA_TOI_DA, 'system': [{'type': 'text', 'text': s['ctx'], 'cache_control': {'type': 'ephemeral'}}, {'type': 'text', 'text': s['he']}], 'output_config': {'effort': 'medium'}, 'messages': [{'role': 'user', 'content': s['nd']}]}, HAN)
         u = d.get('usage') or {}

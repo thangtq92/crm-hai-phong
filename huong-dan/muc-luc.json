@@ -33,6 +33,7 @@
     "cai-dat-ht.tt": "trang-cua-toi#cho-ghi-chua-co-so-la-gi",
     "dashboard": "doc-so-moi-sang",
     "viec": "mot-ngay-voi-crm",
+    "tuan-dau": "ngay-dau-tuan-dau#sau-bay-ngay-xem-ket-qua",
     "ban-giao": "ban-giao-ca",
     "so-khieu-nai": "khach-khieu-nai#nhieu-khach-cung-bao-mot-loi",
     "mot-san-pham": "san-pham-gia-combo#xem-moi-so-cua-mot-san-pham",
@@ -126,6 +127,7 @@
     "cai-dat-ht.bm": "cai-dat-he-thong#giu-tai-khoan-an-toan",
     "cai-dat-ht.gio": "cai-dat-he-thong#gio-lam-va-cham-cong",
     "cai-dat-ht.sl": "giu-ban-sao-du-lieu",
+    "cai-dat-ht.dl": "tai-tron-du-lieu",
     "nhat-ky.truy-cap": "nhat-ky-su-dung#co-ai-vao-la-khong",
     "mkt-noi-dung.kenh": "ke-hoach-noi-dung#buoc-3-giu-nhip-tung-kenh",
     "mkt-quang-cao.camp": "quang-cao-co-lai-khong#buoc-1-len-camp",
@@ -148,6 +150,7 @@
           "bai": [
             "trang-cua-toi",
             "gop-y-phan-mem",
+            "ngay-dau-tuan-dau",
             "mot-ngay-voi-crm",
             "ban-giao-ca",
             "cham-cong",
@@ -304,6 +307,7 @@
             "tai-khoan-du-an",
             "cham-diem-cuoc-goi",
             "khach-thue-phan-mem",
+            "so-cuu-khach-thue",
             "dac-ta-va-ke-hoach",
             "doi-tac-gioi-thieu"
           ]
@@ -331,6 +335,7 @@
             "khach-tu-landing",
             "phong-marketing-va-media",
             "giu-ban-sao-du-lieu",
+            "tai-tron-du-lieu",
             "nap-du-lieu-cu",
             "suc-khoe-he-thong",
             "nhat-ky-su-dung"

@@ -1,4 +1,5 @@
 """Phòng Media: soạn lệnh dán thẳng vào Claude cho từng việc. Lệnh đủ mục tiêu, sự thật, kịch bản, skill, đầu ra, điều cấm, trần chi và cách tự kiểm."""
+from . import che_lien_lac
 from .core import Loi
 from .media_boc import boc, cam_ky, che, doc_kb, nghi_lenh, ten_tep, than
 from .media_lenh_ai import KHUON, VIDU, VIEC_LAM, doc_ai
@@ -80,4 +81,4 @@ def soan(viec, bai, kb=None, mau=(), ngu_canh=(), skill=None, rieng=None, nhan_x
     phan += [('Điều cấm', '\n'.join('- ' + x for x in cam_ky(bai, r))), ('Tiền', _chi(bai, r['skill'][k], viec)), ('Đầu ra', _dau_ra(viec, bai, dang, ban, kho)), ('Tự kiểm trước khi trả', '\n'.join('- ' + x for x in _tu_kiem(viec, bai, kho)))]
     if r['duyet']:
         phan.append(('Ai duyệt', r['duyet'] + ' Không tự đăng, tự gửi cho khách.'))
-    return '\n\n'.join(f'## {i}. {t}\n{nd}' for i, (t, nd) in enumerate(phan, 1))
+    return che_lien_lac.che('\n\n'.join(f'## {i}. {t}\n{nd}' for i, (t, nd) in enumerate(phan, 1)))  # cả phần khai riêng của dự án, không chỉ phần trong thẻ du_lieu

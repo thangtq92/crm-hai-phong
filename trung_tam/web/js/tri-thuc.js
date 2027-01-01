@@ -35,24 +35,16 @@ const trtBai = d => html`<p class="mo trt-tom">${d.ds.length} bài, đọc theo 
   <div class="trt-than">${b.y.map(y => html`<p>${y}</p>`)}<p class="trt-thu"><b>Làm thử:</b> ${b.thu}</p>
     <div class="trt-hai"><div><h3>Chỗ thật trong hệ thống</h3><ul class="trt-cho">${b.cho.map(([ten, d_]) => html`<li>${d_.startsWith('#') ? html`<a href="${d_}">${ten}</a><small class="mo">Màn hình</small>` : html`<span>${ten}</span><code>${d_}</code>`}</li>`)}</ul></div><div><h3>Bạn đã hỏi</h3>${trtCanCu(b.ds, b.so)}</div></div></div></details></li>`)}</ol>`;
 
-const trtDeXuat = d => d.ds.length ? html`<p class="mo trt-tom">Xếp theo số câu liên quan trong Sổ, đếm theo từ khóa. Bấm Đưa vào Sổ thì việc nằm ở ngăn Chờ duyệt, chưa giao cho ai.</p><div class="trt-dx">${d.ds.map((r, i) => html`<article class="khoi"><div class="khoi-dau"><h2>${r.ten}</h2><span class="tt">${r.loai}</span></div><p>${r.lam}</p>
-    <dl><dt>Được gì</dt><dd>${r.duoc}</dd><dt>Công</dt><dd>${r.cong}</dd><dt>Hiện có</dt><dd>${r.vi}</dd></dl>
-    <details><summary>Căn cứ: ${fmt.so(r.so)} câu liên quan</summary>${trtCanCu(r.ds, r.so)}</details>
-    ${r.da ? html`<a class="nut" href="#so-yeu-cau?tab=duyet&ma=${r.da}">Đã đưa vào Sổ, mã ${r.da}</a>` : html`<button type="button" class="nut chinh" data-trt-dua="${i}">Đưa vào Sổ yêu cầu</button>`}</article>`)}</div>` : trong('Chưa có đề xuất', 'Cần ít nhất hai câu hỏi về cùng một chuyện mới có căn cứ.');
-const trtDua = r => App.modal({ tieuDe: 'Đưa vào Sổ yêu cầu', nut: 'Đưa vào ngăn Chờ duyệt', huongDan: 'suc-khoe',
-  than: html`${o('Tiêu đề', html`<input name="tieu" maxlength="120" required value="${r.ten}">`, { bat: true })}${o('Mô tả', html`<textarea name="mo" rows="9" maxlength="1800">${`${r.lam}\nĐược gì: ${r.duoc}\nHiện có: ${r.vi}\nCông: ${r.cong}\nCăn cứ: ${r.so} câu liên quan trong Sổ, ví dụ ${r.ds.map(d => d.link.split('ma=')[1]).join(', ')}`}</textarea>`)}${o('Mức ưu tiên', chon('uu', [[1, 'Gấp'], [2, 'Cao'], [3, 'Thường'], [4, 'Khi rảnh']], 3))}`,
-  luu: async f => { const k = await api.post('/tt/api/so-yeu-cau/muc', { viec: 'them', tieu: f.tieu, mo: f.mo, loai: 'de_xuat', uu: +f.uu, tt: 'moi' }); App.toast(`Đã đưa vào Sổ, mã ${k.ma}. Mở Duyệt việc để duyệt`); App.lamMoi(); } });
-
 const veTriThuc = async (el, q) => {
   const phan = TRT_PHAN.some(p => p[0] === q.phan) ? q.phan : 'ban-do', loc = phan === 'ban-do' ? { cd: q.cd, tim: q.tim, thang: q.thang, trang: q.trang, moi: soDong() } : {};
-  const [d] = await Promise.all([api.get(TRT, { phan, ...Object.fromEntries(Object.entries(loc).filter(([, v]) => v)) }), trtTaiKieu()]);
-  const di = them => App.diToi('suc-khoe', Object.fromEntries(Object.entries({ the: 'tri-thuc', phan, cd: q.cd, tim: q.tim, thang: q.thang, ...them }).filter(([, v]) => v)));
+  const [d] = await Promise.all([api.get(TRT, { phan, ...Object.fromEntries(Object.entries(loc).filter(([, v]) => v)) }), trtTaiKieu(), phan === 'de-xuat' && taiJs('/tt/js/de-xuat.js')]);
+  const di = them => App.diToi('suc-khoe', Object.fromEntries(Object.entries({ the: 'tri-thuc', phan, ...(phan === 'ban-do' ? { cd: q.cd, tim: q.tim, thang: q.thang } : phan === 'de-xuat' ? { nhom: q.nhom, muc: q.muc } : {}), ...them }).filter(([, v]) => v)));
   ve(el, html`<div class="dau"><h1>Sức khỏe hệ thống</h1></div><div class="tab trt-phan" role="group" aria-label="Phần của tab Tri thức">${TRT_PHAN.map(([k, t]) => html`<button type="button" data-trt-phan="${k}" aria-pressed="${String(k === phan)}">${t}</button>`)}</div>
-    <div class="trt">${{ 'ban-do': trtBanDo, lenh: trtLenh, bai: trtBai, 'de-xuat': trtDeXuat }[phan](d, q)}</div>`);
+    <div class="trt">${{ 'ban-do': trtBanDo, lenh: trtLenh, bai: trtBai, 'de-xuat': d => dxVe(d, q) }[phan](d, q)}</div>`);
   on(el, 'click', '[data-trt-phan]', b => App.diToi('suc-khoe', { the: 'tri-thuc', ...(b.dataset.trtPhan === 'ban-do' ? {} : { phan: b.dataset.trtPhan }) }));
   on(el, 'click', '[data-trt-cd]', b => di({ cd: b.dataset.trtCd }));
   on(el, 'change', '[name=trt-tim]', s => di({ tim: s.value.trim(), cd: '' })); on(el, 'change', '[name=trt-thang]', s => di({ thang: s.value }));
   on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang })); on(el, 'change', '[name=moi]', () => di({}));
   on(el, 'click', '[data-trt-chep]', b => App.chep(b.dataset.trtChep, 'Đã chép, dán vào phiên AI'));
-  on(el, 'click', '[data-trt-dua]', b => trtDua(d.ds[+b.dataset.trtDua]));
+  if (phan === 'de-xuat') dxGan(el, d, di);
 };

@@ -1,0 +1,67 @@
+[
+ {
+  "id": "lc-0101-kiem-dem-11-9",
+  "luc": "2027-01-01T18:58",
+  "phien": "Giao từ chat 01/01",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "kiem",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "viec/lc-kiem-dem-11-9",
+  "hoi": "Không kiểm nữa, gộp vào bản chính rồi Golive. Kiểm thêm sau 12 giờ đêm nay, ở tài khoản lc.",
+  "phieu": {
+   "muc_tieu": "Kiểm lại bản 11.9 sau 0 giờ ngày 02/01/2027",
+   "pham_vi": "Hồ sơ sản phẩm, Kế hoạch, Phiếu lệnh ở Duyệt việc",
+   "phai": [
+    "Bắt đầu sau 0 giờ ngày 02/01/2027",
+    "Rà bảo mật lần hai phần vừa vá: phieu_lenh.py, yc_tu_xa.py, dac_ta.py",
+    "Thử trên máy tính và điện thoại"
+   ],
+   "khong": [
+    "Kiểm trên dữ liệu thật",
+    "Tự đổi nội dung đặc tả, kế hoạch"
+   ],
+   "xong": [
+    "Có kết quả ghi vào dòng này, lỗi tìm ra có bước tái hiện"
+   ],
+   "vi_du": ""
+  },
+  "ket_qua": "Kiểm lại xong. Màn Hồ sơ sản phẩm, Kế hoạch, Phiếu lệnh chạy đúng trên máy tính 1360 và điện thoại 390, không tràn ngang, không lỗi. Tìm ra và vá nhiều kiểu viết mật khẩu, khóa, số điện thoại lọt phép che; ký tự ẩn chen vào thẻ; bài kiểm Hồ sơ được khóa bù đọc tệp đang ghi dở.",
+  "loai_vd": "",
+  "van_de": "Mật khẩu viết tắt nhãn, ghi kiểu DB_PASSWORD, hoặc nhắc lại ở tiêu đề không có nhãn thì còn nguyên trong phần gửi cho đội AI. Lượt vá đầu còn làm lọt một kiểu mà bản cũ che được.",
+  "giai_phap": "Tìm mật khẩu trong cả việc rồi che ở mọi mục, đưa chữ về một dạng trước khi tìm. Tái hiện: dac_ta_kiem.py, các câu có chữ HoaSen2027.",
+  "duyet": [],
+  "ban": "12.4",
+  "tien_trinh": [
+   {
+    "ten": "Giao lc",
+    "luc": "2027-01-01T19:05"
+   },
+   {
+    "ten": "Kiểm sau 0 giờ, vá",
+    "luc": "2027-01-02T00:12"
+   },
+   {
+    "ten": "Soát bảo mật",
+    "luc": "2027-01-02T00:16",
+    "ai": "bao-mat"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phat_sinh": "Người soát độc lập thấy lỗi ngay trong lượt vá đầu, đã vá lại và thêm phép kiểm.",
+  "bai_hoc": "Sửa biểu thức tìm mật khẩu thì chạy cả các câu mà bản cũ đã che được, và một bộ câu thường để bắt che nhầm. Người viết không tự soát phần này.",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "Rà độc lập phần che mật khẩu, phiếu lệnh, hội đồng phản biện",
+    "ket_qua": "Không có lỗi nặng, 4 lỗi vừa và 5 nhóm lỗi nhẹ. Đã sửa các lỗi vừa và phần lớn lỗi nhẹ, có phép kiểm"
+   }
+  ]
+ }
+]

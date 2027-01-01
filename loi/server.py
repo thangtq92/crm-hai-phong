@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kho_mau, kiem_so, man_hay, noi_bo, page_so, quy_trinh, quyen, sao_luu, tu_lam
+from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kho_mau, kiem_so, man_hay, ngay_dau, noi_bo, page_so, quy_trinh, quyen, sao_luu, tu_lam
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.mot_lan import MotLan
@@ -25,7 +25,7 @@ from crm.san import dau, san_gui
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
-for m in ('anh', 'ghim', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_tep', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nh', 'dv_nhap', 'dv_ke_ky', 'dv_kieu', 'dv_roadmap', 'dv_ket_qua', 'dv_bc', 'dv_ls_duyet', 'dv_abm', 'dv_tc', 'dv_ap', 'dv_web', 'dv_mau', 'media', 'media_lam', 'nhan_dien') if du_an.DV else ('anh', 'ghim', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua', 'nhan_dien'):
+for m in ('anh', 'ghim', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_tep', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nh', 'dv_nhap', 'dv_ke_ky', 'dv_kieu', 'dv_roadmap', 'dv_ket_qua', 'dv_bc', 'dv_ls_duyet', 'dv_abm', 'dv_tc', 'dv_ap', 'dv_ai', 'dv_web', 'dv_mau', 'media', 'media_lam', 'nhan_dien') if du_an.DV else ('anh', 'ghim', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua', 'nhan_dien'):
     importlib.import_module('crm.api_' + m)
 api_ghim = sys.modules['crm.api_ghim']
 for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'mat_khach', 'cham_lai_khach_hang') if BAN_LE else ():
@@ -34,6 +34,7 @@ if du_an.D['ket_noi']:
     importlib.import_module('crm.api_nguon')
 if BAN_LE:
     importlib.import_module('crm.api_mot_san_pham')
+    importlib.import_module('crm.api_ngay_dau')
 if BAN_LE and 'pancake' in du_an.D['ket_noi']:
     importlib.import_module('crm.api_media_don')  # đơn mang mã quảng cáo chỉ có ở POS Cake
 if 'chat' in du_an.D['ket_noi']:
@@ -178,7 +179,7 @@ def meta(x):
             s.pop('ghi_chu', None)
     return {'users': us, 'man_khach': quyen.MAN_KHACH, 'vai_tro': rows(x.db.execute('SELECT id,ten,mo_ta FROM vai_tro ORDER BY thu_tu,ten')),
             'settings': core.cai_dat(x.db), 'cd_v': core.phien_ban_cai_dat(x.db), 'kich_ban': nguon.kich_ban(x.db),
-            'pipeline': core.PIPELINE, 'ngoai_le': core.NGOAI_LE, 'tu_dong': core.TU_DONG, 'du_an': du_an.cho_giao_dien(), 'san_pham': sp,
+            'pipeline': core.PIPELINE, 'ngoai_le': core.NGOAI_LE, 'tu_dong': core.TU_DONG, 'du_an': du_an.cho_giao_dien() | ({'ngay_dau': True} if ngay_dau.cua(x.user) else {}), 'san_pham': sp,
             'ket_qua': core.KET_QUA, 'kenh': core.KENH, 'ly_do': core.LY_DO, 'nguon': core.NGUON, 'xung_ho': core.XUNG_HO,
             'checklist': core.CHECKLIST, 'don_tt': core.DON_TT, 'moc_follow': core.MOC_FOLLOW, 'moc_cskh': core.MOC_CSKH, 'quy_trinh': quy_trinh.cho_giao_dien(),
             'hom_nay': core.hom_nay(), 'page_so': [] if du_an.DV else page_so.cho_giao_dien(x.db), **(nguon.cho_giao_dien(x.db) if du_an.D['ket_noi'] else {})}

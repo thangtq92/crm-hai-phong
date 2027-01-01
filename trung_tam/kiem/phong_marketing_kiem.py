@@ -19,7 +19,7 @@ GON = open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'pmk-buoc.js'), encoding=
 
 with May(8761) as m:
     kt = m.kt
-    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 12), ('Media', doi_media, 'media-', 16), ('Quảng cáo', doi_quang_cao, 'qc-', 13)):
+    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 14), ('Media', doi_media, 'media-', 16), ('Quảng cáo', doi_quang_cao, 'qc-', 13)):
         v = doi.VAI
         kt(f'đội {ten} đủ vai, mã không trùng', len(v) == so and len({x['ma'] for x in v}) == so and all(x['ma'].startswith(tien) for x in v if x['ma'] != 'media-lam-landing'))
         kt(f'đội {ten}: mã vai hợp lệ, vai nào cũng có gương mặt', all(re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,59}', x['ma']) and os.path.exists(os.path.join(GOC, 'trung_tam', 'web', 'img', f"dt-{x['ma']}.svg")) for x in v))
@@ -45,7 +45,7 @@ with May(8761) as m:
     goi = {'loai': 'goi-tro-ly', 'ban': 1, 'ctx': [], 'skill': [{'ma': x, 'ten': x, 'tang': 'lam', 'huong_dan': 'Viết ngắn'} for x in ('mkt-bien-tap', 'media-bien-kich', 'qc-truc-so', 'mkta', 'viec-khac')]}
     r = tn.post('/tiep-thi/api/dv/tc/goi/nhap', {'goi': goi})
     kt('nạp gói vai vào dự án', r[0] == 200, r)
-    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 11), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 15)):
+    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 13), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 15)):
         r = chu.get(f'{D}?doi={doi}')
         kt(f'{doi}: tự chọn dự án, thấy đúng vai đã nạp', r[0] == 200 and r[1]['da']['ma'] == 'tiep-thi' and r[1]['co_so'] and r[1]['thieu'] == thieu and [v['ma'] for v in r[1]['vai'] if v['nay']] == [ma], r)
     kt('chỗ kẹt nào cũng biết mình ở bước mấy', all(n['buoc'] in range(7) for n in r[1]['nghen']) and [n['buoc'] for n in r[1]['nghen'] if 'đề bài video' in n['chu']] == [3], r[1]['nghen'])
@@ -96,9 +96,9 @@ with May(8761) as m:
     vai_ = lambda **k: nen_ | {'vai': {'mkt-a': {'ten': 'A', 'ban': 1, 'bat': 1, 'dang': 0, 'cho': 0, 'hong': 0, 'dat7': 0, 'cuoi': ''} | k}}  # noqa: E731
     g = MG.so([vai_(), vai_(lan=8, dat1=6, lai=3), vai_(lan=4, dat1=3, lai=1)])['vai']['mkt-a']
     kt('chất lượng cộng giữa các dự án, dự án còn bản cũ chưa gửi thì không hỏng', (g['lan'], g['dat1'], g['lai']) == (12, 9, 4) and 'lan' not in MG.so([vai_()])['vai']['mkt-a'], g)
-    kt('vai chưa có việc thì màn ghi rõ', all('Chưa có việc' in v['chat']['chu'] for v in r['vai']), [v['chat'] for v in r['vai']][:2])
+    kt('chưa có số thì màn ghi Chưa có số, không ghi 0 hay phần trăm', all('Chưa có số' in v['chat']['chu'] and v['chat']['pt'] is None for v in r['vai']), [v['chat'] for v in r['vai']][:2])
     rong = {'vai': {}, 'video': {'buoc': [0] * 6, 'tre': 0, 'cho_chi': 0}, 'cong': '', 'tre': 0, 'cho_lau': 0, 'cd': [0, 0]}
-    kt('gộp nhiều dự án đều chưa nạp đội thì vẫn nhắc nạp, có dự án đã nạp thì mới bỏ bớt câu nhắc', any('thiếu 12 vai' in k['chu'] for k in PM.nghen_da('a', 'mkt', rong, 12, 'A', False)) and not PM.nghen_da('a', 'mkt', rong, 12, 'A'))
+    kt('gộp nhiều dự án đều chưa nạp đội thì vẫn nhắc nạp, có dự án đã nạp thì mới bỏ bớt câu nhắc', any('thiếu 14 vai' in k['chu'] for k in PM.nghen_da('a', 'mkt', rong, 14, 'A', False)) and not PM.nghen_da('a', 'mkt', rong, 14, 'A'))
     kt('bảng chọn dự án chuyển trang qua App.roi, App.diToi: gán location.href thì điện thoại bấm không đi đâu', 'pmkMo(b.dataset.pmkDen' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'phong-marketing.js'), encoding='utf-8').read() and not any('location.href =' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', t), encoding='utf-8').read() for t in ('phong-marketing.js', 'loc-da.js')))
     kt('một mã lạ trong nhiều mã thì báo, không lặng lẽ bỏ qua; quá nhiều mã thì từ chối', chu.get(D + '?da=tiep-thi,khong-co')[0] == 404 and chu.get(D + '?da=' + ','.join(f'x{i}' for i in range(41)))[0] == 400)
     chu.post('/tt/api/du-an/bat', {'ma': 'tiep-hai', 'bat': False})

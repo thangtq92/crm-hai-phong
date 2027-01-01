@@ -85,10 +85,10 @@ Mở thẻ [[Theo ngành]] khi tư vấn cho khách. Mỗi cột là một mô h
 ## Theo dõi gói và hạn dùng
 
 :::hinh kt-ds Màn Khách thuê phần mềm
-o | Năm ô đầu màn | Bấm một ô để lọc: đang chạy, cần xem, sắp hết hạn, quá hạn. Bấm lại để bỏ lọc.
+o | Các ô đầu màn | Bấm một ô để lọc: đang chạy, cần xem, cần hỏi thăm, sắp hết hạn, quá hạn. Bấm lại để bỏ lọc.
 tt | Tình trạng | Đang chạy, đang khóa hay khởi tạo chưa xong. Dòng nhỏ bên dưới nói việc cần để ý.
 dl | Dung lượng | Dữ liệu của khách nặng bao nhiêu, sao lưu lần cuối ngày nào.
-nguoi | Người dùng | Số tài khoản đang mở trên số người của gói.
+nguoi | Tài khoản đang mở | Số tài khoản đang mở trên số người của gói. Có tài khoản chưa chắc có người dùng, xem cột Dùng gần nhất.
 han | Hạn dùng | Khách sắp hết hạn nằm trên cùng.
 sua | [[Sửa gói]] | Gia hạn, thêm người, thêm dự án, bật tắt tính năng. Lưu xong có hiệu lực sau vài giây.
 :::
@@ -96,11 +96,46 @@ sua | [[Sửa gói]] | Gia hạn, thêm người, thêm dự án, bật tắt t�
 | Lúc nào | Khách thấy gì |
 |---|---|
 | Còn {{trung_tam/goi_thue.py:NHAC}} ngày | Chủ công ty thấy dòng nhắc trên đầu trang |
-| Quá hạn | Cả công ty vẫn đăng nhập, xem, tải dữ liệu, nhưng không ghi thêm được |
+| Quá hạn | Cả công ty vẫn đăng nhập, xem, tải dữ liệu, nhưng không ghi thêm được. Chủ công ty tự [tải trọn dữ liệu](tai-tron-du-lieu) được |
 | Gia hạn xong | Dùng tiếp ngay, dữ liệu còn nguyên |
+
+## Khách nào đang bỏ bê phần mềm
+
+Bấm ô [[Cần hỏi thăm]]. Danh sách còn lại các khách đang mở mà không ai vào {{trung_tam/khach_ds.py:VANG}} ngày, gọi hỏi họ vướng gì trước khi họ bỏ hẳn.
+
+- Cột Dùng gần nhất ghi lần cuối có người dùng, dòng nhỏ là số người đã dùng trong 7 ngày, tính cả hôm nay.
+- Khách đang khóa không nằm trong ô này. Khách mới mở, chưa ai vào thì chờ đủ {{trung_tam/khach_ds.py:VANG}} ngày mới tính.
+- CRM chỉ lấy ngày và số đếm, không lấy tên người hay việc họ làm.
+
+## Mỗi khách tốn bao nhiêu tiền AI
+
+Cột AI tháng này cộng mọi dự án của khách từ ngày 1: số tiền, số lượt gọi, và lượng chữ AI đọc, viết. Tổng của các khách nằm cạnh dung lượng, phía trên bảng.
+
+- Có dự án dùng tới {{trung_tam/khach_ds.py:GAN_TRAN}}% trần AI trong ngày thì dòng của khách báo ngay, và khách nằm trong ô [[Cần xem]].
+- Trần do khách tự đặt trong dự án của họ. Màn này chỉ xem, không tự nâng trần.
+- Có lần gọi chưa nhập giá thì CRM nói rõ mấy lần, số tiền thật cao hơn số đang hiện.
+
+:::luu-y
+Ghi [[Chưa có số]] nghĩa là máy chủ chưa gửi số của khách đó, không phải khách không dùng.
+:::
 
 ## Tạm khóa một khách
 
 Mở nút ba chấm ở dòng của khách, chọn [[Khóa khách này]]. Cả công ty không vào được cho tới khi bấm [[Mở lại]]. Dữ liệu vẫn giữ nguyên, màn này không có nút xóa.
 
 CRM tự sao lưu từng khách mỗi đêm. Cần bản sao ngay, ví dụ trước khi khách nạp dữ liệu lớn, thì bấm [[Sao lưu ngay]].
+
+## Thử xem bản sao có mở lại được không
+
+Làm mỗi tháng một lần cho từng khách. Quá {{trung_tam/khach_ds.py:THU_CU}} ngày chưa thử thì dòng của khách có lời nhắc và nằm trong ô Cần xem. CRM chỉ nhắc, không tự chạy.
+
+1. Mở nút ba chấm ở dòng của khách, chọn [[Thử khôi phục]].
+2. CRM mở bản sao gần nhất ở chỗ tạm, so với bản đang chạy rồi xóa chỗ tạm. Khách vẫn làm việc bình thường, dữ liệu đang chạy không bị đụng.
+3. Cột Dung lượng ghi Đang thử khôi phục, xong thì hiện giờ thử, đạt hay hỏng, đã so mấy bảng và lệch mấy bảng. Trong lúc thử lại, kết quả cũ ghi là Lần trước.
+
+| Kết quả | Nghĩa là gì |
+|---|---|
+| Đạt | Bản sao mở được và đủ dữ liệu tới lúc sao lưu. Khách, đơn có thêm sau đó không tính là lệch |
+| Hỏng | Bản sao không mở trọn, thiếu dữ liệu hoặc sai số. Bấm [[Sao lưu ngay]] rồi thử lại. Vẫn hỏng thì báo người lo máy chủ |
+
+Màn này chỉ nói đạt hay hỏng, không hiện số khách, số đơn hay doanh thu của công ty thuê.
