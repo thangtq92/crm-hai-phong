@@ -94,7 +94,7 @@ def _chao_dau(d, pid, chu, kem):
     for v in DOI.VAI:
         if v['ma'] != 'truong' and v['ma'] in tk:
             soat = nv_ai.TEN.get(nv_ai.NGUOI_DUYET.get(v['ma'], ''), '')
-            T.ghi_tin(d, pid, tk[v['ma']], f"Chào cả nhà, tôi là {v['ten']}. Việc của tôi: {v['viec'][:1].lower()}{v['viec'][1:]}." + (f' {soat} soát việc cho tôi.' if soat else ''), goc=goc)
+            T.ghi_tin(d, pid, tk[v['ma']], f"Chào cả nhà, tôi là {v['nguoi']}, phụ trách {v['ten']}. Việc của tôi: {v['viec'][:1].lower()}{v['viec'][1:]}." + (f' {soat} soát việc cho tôi.' if soat else ''), goc=goc)
 
 
 def _nguoi(d, pid):

@@ -4,14 +4,14 @@ const PLD = '/tt/api/phong-lap-trinh/dau-vao', PLD_NHOM = '/tt/api/phong-lap-tri
 const PLD_ICON = { duyet: 'dong_ho', san: 'viec', chep: 'chep', dang: 'sua', vuong: 'canh', len: 'len', sau: 'kho', ma: 'may' };
 const PLD_TT = { san: 'tot', duyet: 'chu-y', chep: 'chu-y', dang: 'dang', vuong: 'xau', len: 'moi' };
 const PLD_BUOC = { doc: 'Đang đọc', viet: 'Đang viết', kiem: 'Đang kiểm', day: 'Đang gửi lên', soat: 'Đang soát', loi: 'Đang hỏng', cho: 'Đang chờ' };
-const pldDoi = (v, vai) => html`<span class="pld-doi">${v.doi.vai.map(m => plMat({ ma: m, buoc: vai[m].buoc }, `${vai[m].so}. ${vai[m].ten}`))}</span>`;
+const pldDoi = (v, vai) => html`<span class="pld-doi">${v.doi.vai.map(m => plMat({ ma: m, buoc: vai[m].buoc }, `${vai[m].so}. ${vai[m].nguoi}, ${vai[m].ten}`))}</span>`;
 const pldPham = v => v.pv ? html`${v.pv.cn.length ? html`${v.pv.cn.map((c, i) => html`${i ? ', ' : ''}${c.vung === 'loi' ? c.ten : html`<a href="#cau-truc?ma=${c.vung}&cn=${c.id}">${c.ten}</a>`}`)}<br>` : ''}<small class="mo">${fmt.so(v.pv.tep)} tệp${v.pv.goc ? `, ${v.pv.goc} tệp nhiều nơi dựa vào` : ''}</small>` : '';
 const _pldCoTin = v => v.ngan !== 'dang' || v.song;
 const _pldTT = v => _pldCoTin(v) ? html`<span class="tt ${PLD_TT[v.ngan] || ''}">${v.ngan === 'dang' ? 'Đang làm' : v.ngan === 'vuong' ? 'Đang vướng' : v.ngan === 'len' ? 'Chờ đưa lên' : v.ten_tt}</span>` : html`<span class="tt pld-im">Chưa có tin từ ${fmt.gio(v.tin)}</span>`;
 /* Thanh chặng: chặng đã qua tô nhạt, chặng đang đứng tô đậm. Việc để sau và việc từ cấu trúc mã chưa vào dòng chảy nên không có */
 const _pldChang = (v, chinh) => { const i = chinh.findIndex(n => n.k === v.ngan); return i < 0 ? '' : html`<span class="pld-chang" role="img" aria-label="Chặng ${i + 1} trong ${chinh.length}: ${chinh[i].ten}" title="Chặng ${i + 1} trong ${chinh.length}: ${chinh[i].ten}">${chinh.map((_, k) => html`<i class="${k < i ? 'qua' : k === i ? 'nay ' + (_pldCoTin(v) ? v.ngan : 'im') : ''}"></i>`)}</span>`; };
 /* Việc đã vào tay đội: chỉ hiện người và bước mà nhịp báo về. Không có nhịp thì để trống */
-const _pldGiu = (v, vai) => v.lam ? html`<span class="pld-giu">${v.lam.ai ? plMat({ ma: v.lam.ai, buoc: vai[v.lam.ai]?.buoc }) : ''}<span>${v.lam.ai ? html`<b>${vai[v.lam.ai]?.ten || 'Trưởng dự án'}</b>` : ''}<small>${PLD_BUOC[v.lam.buoc] || ''}: ${v.lam.viec}</small></span></span>` : '';
+const _pldGiu = (v, vai) => v.lam ? html`<span class="pld-giu">${v.lam.ai ? plMat({ ma: v.lam.ai, buoc: vai[v.lam.ai]?.buoc }) : ''}<span>${v.lam.ai ? html`<b>${vai[v.lam.ai] ? `${vai[v.lam.ai].nguoi}, ${vai[v.lam.ai].ten}` : 'Trưởng dự án'}</b>` : ''}<small>${PLD_BUOC[v.lam.buoc] || ''}: ${v.lam.viec}</small></span></span>` : '';
 const _pldDe = (v, vai) => html`${pldDoi(v, vai)}<small class="mo">Cỡ ${v.doi.ten_co.toLowerCase()}. ${v.doi.vi.join('. ')}.</small>`;
 const _pldDuyet = v => v.ngan === 'duyet' && v.tt === 'moi' && v.id && !v.nv;
 const _pldNut = v => v.ngan === 'san' && v.id ? html`<label class="pld-tick"><input type="checkbox" data-chon="${v.id}">Chọn giao</label>` : _pldDuyet(v) ? html`<button type="button" class="nut" data-duyet="${v.id}">Duyệt</button>` : html`<a class="nut" href="${v.dich}">${v.ngan === 'ma' ? 'Xem kế hoạch' : v.ngan === 'duyet' ? 'Mở để quyết' : 'Mở'}</a>`;

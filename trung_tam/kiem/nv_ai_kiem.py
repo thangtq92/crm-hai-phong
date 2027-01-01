@@ -40,11 +40,11 @@ with May(8791) as m:
     vao = [m_ for t in ('ai:truong', 'ai:kiem-thu') for p in ('', 'x', m.mk) for m_ in [q.__class__(m.cong).post('/tt/api/vao', {'ten_dang_nhap': t, 'mat_khau': p})[0]]]
     kt('không đăng nhập được bằng tài khoản AI', all(400 <= i < 500 for i in vao), vao)
     ds = q.get('/tt/api/nhan-su')[1]
-    kt('màn Tài khoản không liệt kê AI', 'Trưởng dự án' not in json.dumps(ds, ensure_ascii=False) and 'ai:' not in json.dumps(ds))
+    kt('màn Tài khoản không liệt kê AI', NV.TEN['truong'] not in json.dumps(ds, ensure_ascii=False) and 'ai:' not in json.dumps(ds))
     sua = [q.post('/tt/api/nhan-su/' + d, {'id': AI['truong'], 'mo': True, 'hoat_dong': True, 'mat_khau_moi': 'Abc12345!', 'ten': 'X', 'mat_khau': m.mk})[0] for d in ('khoa', 'luu', 'dat-lai-mk', 'sua', 'mo')]
     kt('không mở khóa, đặt mật khẩu, sửa được tài khoản AI', 200 not in sua and so("SELECT hoat_dong FROM tai_khoan WHERE id=?", AI['truong']) == 0 and so('SELECT mk IS NULL FROM tai_khoan WHERE id=?', AI['truong']), sua)
     d = hr.get('/tt/api/ns/ho-so?tt=ai')[1]
-    kt('màn Nhân viên có nhóm Nhân sự AI, kèm ai duyệt, không lẫn vào số người', len(d['ai']) == 54 == d['so_ai'] and d['ds'] == [] and d['dem']['lam'] == 7 and next(i for i in d['ai'] if i['ma'] == 'lap-trinh-may')['duyet'] == 'Kiểm thử', d['dem'])
+    kt('màn Nhân viên có nhóm Nhân sự AI, kèm ai duyệt, không lẫn vào số người', len(d['ai']) == 54 == d['so_ai'] and d['ds'] == [] and d['dem']['lam'] == 7 and next(i for i in d['ai'] if i['ma'] == 'lap-trinh-may')['duyet'] == NV.TEN['kiem-thu'], d['dem'])
     kt('danh sách thường không kèm AI, người thường không xem được', hr.get('/tt/api/ns/ho-so')[1]['ai'] == [] and a.get('/tt/api/ns/ho-so?tt=ai')[0] == 403)
     kt('không ai tự duyệt việc của mình, ai cũng có người duyệt trừ Trưởng dự án', set(NV.NGUOI_DUYET) == set(AI) - {'truong'} and all(k != v and v in AI for k, v in NV.NGUOI_DUYET.items()) and NV.nguoi_duyet('lap-trinh-may', 'Sửa quyền xem đơn') == 'bao-mat')
 

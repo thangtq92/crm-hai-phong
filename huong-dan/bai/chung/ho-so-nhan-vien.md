@@ -27,7 +27,7 @@ Trên điện thoại, khung Cần xử lý được thu gọn. Bấm nút có c
 
 CRM nhắc hợp đồng và thử việc trước {{trung_tam/ns_nen.py:CAI_DAT[nhac_hd]}} ngày.
 
-Ô Nhân sự AI liệt kê nhân sự AI của bốn phòng Công nghệ, Marketing, Media, Quảng cáo: phụ trách việc gì, ai duyệt, đang mở và đã xong mấy việc. Đội này không tính lương, không chấm công, không tính vào quân số.
+Ô Nhân sự AI liệt kê nhân sự AI của bốn phòng Công nghệ, Marketing, Media, Quảng cáo: tên, vai, phụ trách việc gì, ai duyệt, đang mở và đã xong mấy việc. Đội này không tính lương, không chấm công, không tính vào quân số.
 
 ## Nhận người mới
 

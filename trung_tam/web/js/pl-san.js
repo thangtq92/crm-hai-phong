@@ -51,7 +51,7 @@
     const x = html`<button type="button" class="vp-x" data-dong-the aria-label="Đóng">×</button>`, li = ds => html`<ul class="vp-dau">${ds.map(t => html`<li>${t}</li>`)}</ul>`, huy = v => html`<img class="dd pl-mat" style="--m:${mauVai(v)}" src="/tt/img/dt-${v.ma}.svg" alt="">`;
     const TTC = { on: 'Đang làm', loi: 'Đang sửa lỗi', doi: 'Đang chờ', doan: 'Chưa chắc', cho: 'Sẵn sàng nhận việc' };
     function than(v, gon) {
-      const t = trangThai(v); return html`<div class="vp-td">${huy(v)}<div><b>${v.ten}</b><small>${v.buoc.length ? v.buoc.map(b => `Bước ${b}, ${D.buoc[b - 1].ten.toLowerCase()}`).join('. ') : 'Điều phối cả năm bước'}</small></div></div><p class="vp-tt ${t.tt === 'cho' ? '' : 'co'}"><b>${t.tt === 'cho' && !S.mo ? 'Không có việc đang chạy' : TTC[t.tt]}</b>${t.tt === 'cho' ? S.mo ? '' : `. ${t.viec}` : `. ${t.viec}`}</p><p>${v.viec}.</p>
+      const t = trangThai(v); return html`<div class="vp-td">${huy(v)}<div><b>${v.nguoi}, ${v.ten}</b><small>${v.buoc.length ? v.buoc.map(b => `Bước ${b}, ${D.buoc[b - 1].ten.toLowerCase()}`).join('. ') : 'Điều phối cả năm bước'}</small></div></div><p class="vp-tt ${t.tt === 'cho' ? '' : 'co'}"><b>${t.tt === 'cho' && !S.mo ? 'Không có việc đang chạy' : TTC[t.tt]}</b>${t.tt === 'cho' ? S.mo ? '' : `. ${t.viec}` : `. ${t.viec}`}</p><p>${v.viec}.</p>
         <dl class="pl-vao"><div><dt>Nhận vào</dt><dd>${v.nhan}</dd></div><div><dt>Trả ra</dt><dd>${v.tra}</dd></div></dl>${gon ? '' : html`<h4>Thế nào là xong</h4>${li(v.xong)}<h4>Không được làm</h4><p class="pl-khong">${v.khong}</p>${v.nay.ds.length ? html`<h4>Việc đang giữ, số thật</h4><ul class="vp-viec">${v.nay.ds.map(r => html`<li><span>${r.ten}${r.ghi ? `. ${r.ghi}` : ''}</span><time>${r.may ? 'Chưa có tin xong' : r.loai === 'im' ? 'Mất tin' : r.loai === 'cho' ? 'Đang chờ' : BUOC_CHU[r.buoc] || ''}, ${phut(r.phut)}</time></li>`)}</ul>${v.nay.ds.some(r => r.suy) ? html`<p class="mo2">Người làm được suy ra từ bước và tên việc.</p>` : ''}` : ''}`}`;
     }
     function veThe() {
@@ -59,7 +59,7 @@
       if (v) { ve(h, html`${x}${than(v)}<p class="bd-nut"><button type="button" class="bd-v" data-theo>Đi theo</button></p>`); return; }
       const p = PL.PHONG.find(q => q.id === chon), c = D.cong.find(q => q.phong === chon), b = D.buoc.find(q => q.phong === chon), trong_ = D.vai.filter(q => trangThai(q).o === chon);
       ve(h, html`${x}<h3>${c ? `Cổng ${c.so}. ${c.ten}` : b ? `Bước ${b.so}. ${b.ten}` : p.ten}</h3><p>${c ? c.mo_ta + '.' : b ? `Xong bước này có: ${b.ra.toLowerCase()}.` : 'Nơi chia việc, ghép kết quả và báo cáo cho bạn.'}</p>${c ? html`<p class="bd-nut"><a class="bd-v" href="${c.dich}">${c.cho ? c.so === 2 ? `Mở bản ${D.golive.cho} để duyệt` : `Mở ${c.cho} yêu cầu đang chờ` : 'Mở nơi duyệt'}</a></p>` : ''}
-        ${trong_.length ? html`<h4>Đang ở đây<em class="so">${trong_.length}</em></h4><ul class="vp-ng">${trong_.map(v => html`<li><button type="button" data-mo-vai="${v.ma}">${huy(v)}<span><b>${v.ten}</b><small>${trangThai(v).viec}</small></span></button></li>`)}</ul>` : ''}`);
+        ${trong_.length ? html`<h4>Đang ở đây<em class="so">${trong_.length}</em></h4><ul class="vp-ng">${trong_.map(v => html`<li><button type="button" data-mo-vai="${v.ma}">${huy(v)}<span><b>${v.nguoi}, ${v.ten}</b><small>${trangThai(v).viec}</small></span></button></li>`)}</ul>` : ''}`);
     }
     function mo(id, theo) { chon = id; SAN?.re(null); if (SAN) { if (!id || vaiCua(id)) SAN.chon(id, !!theo); else SAN.phong(id); } veThe(); }
 
@@ -95,7 +95,7 @@
     on(goc, 'click', '[data-phat]', () => { if (!S.mo) return doiCach(true, true); if (g >= PL.DAI - .1) g = 0; phat = !phat; nutPhat(); nhay(g); }); on(goc, 'click', '[data-tu]', b => { if (!S.mo) doiCach(true, false); nhay(+b.dataset.tu + .01); }); on(goc, 'click', '[data-toc]', b => { toc = toc === 1 ? 2 : 1; b.textContent = toc + 'x'; });
     on(goc, 'click', '[data-g]', () => { mo(null); SAN?.toan(); });
     trucVe(); nutPhat(); moc(); chayTruc();
-    const nhan = p => { const v = vaiCua(p.id), t = trangThai(v); return { ten: v.ngan, viec: p.duong ? `Đang sang ${PL.PHONG.find(q => q.id === p.o).ten}` : chuLop(v, t), mat: huy(v), tt: t.tt, khoa: S.mo + lop }; };
+    const nhan = p => { const v = vaiCua(p.id), t = trangThai(v); return { ten: `${v.goi}, ${v.ngan}`, viec: p.duong ? `Đang sang ${PL.PHONG.find(q => q.id === p.o).ten}` : chuLop(v, t), mat: huy(v), tt: t.tt, khoa: S.mo + lop }; };
     const re = (id, h) => { h.classList.add('nho'); h.classList.remove('hep'); ve(h, than(vaiCua(id), 1)); return true; };
     const nha = { canh: PL.canh ||= PL.dungCanh(), PHONG: PL.PHONG, ten: 'Phòng Công nghệ nhìn từ trên cao', anh: { san: PL.ANH.san, dinh: PL.ANH.dinh, man: PL.anhMan(PL.ANH, bayGio()) } };
     const mo3d = VP.San(goc, { chon: id => mo(id), phong: id => mo(id), nhan, the: re, sauVe: t => { if (SAN && !chet) veDuong(t); }, hong: () => { chet = true; goc.remove(); } }, c => { o('cho').textContent = c; }, nha).then(s => {

@@ -1,8 +1,9 @@
-# 10.9: Xưởng ấn phẩm với bốn thợ làm ảnh, landing page, báo cáo, slide; kèm 10.8 việc trực đội AI và số thật mỗi ngày, 10.7 Hồ sơ dự án nạp một lần, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý tự gửi việc sang Claude, 10.3 ba phòng theo sáu bước
+# 11.0: 54 nhân sự AI có tên người; kèm 10.9 Xưởng ấn phẩm với bốn thợ làm ảnh, landing page, báo cáo, slide; kèm 10.8 việc trực đội AI và số thật mỗi ngày, 10.7 Hồ sơ dự án nạp một lần, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý tự gửi việc sang Claude, 10.3 ba phòng theo sáu bước
 
 Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
+- Cả 54 nhân sự AI của bốn phòng có tên người, vai ghi ngay cạnh tên: thẻ đội, bản đồ 5D, báo cáo, ô Nhân sự AI, nhóm chat. Trùng họ tên với nhân viên thật thì CRM tự ghi thêm vai sau tên. [màn: phong-lap-trinh, phong-marketing, phong-quang-cao, nhan-vien; dự án: trung-tam]
 - Xưởng ấn phẩm: đặt ảnh, landing page, báo cáo, slide ngay trong dự án. Thợ làm ra bản mở xem được bằng link, hai người soát chéo, rồi người có quyền duyệt. [màn: an-pham; dự án: tat-ca]
 - Ấn phẩm đã đạt dùng lại được làm khuôn, lần sau chọn khuôn là giữ đúng kiểu. Báo cáo lấy thẳng chỉ số của dự án hoặc đọc tệp CSV. [màn: an-pham; dự án: tat-ca]
 - Mỗi thợ có số đo: đang làm mấy đơn, mấy phần đạt ngay vòng đầu, mất bao lâu. [màn: an-pham; dự án: tat-ca]
@@ -25,6 +26,7 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
 
 **Đã sửa lỗi**
+- Gõ @ trong nhóm chat không hiện nhân sự AI nên khó nhắc tên để giao việc. Nay gõ tên hoặc vai đều ra, ví dụ @kiên hay @kiểm thử. [màn: phong-lap-trinh, phong-marketing; dự án: trung-tam]
 - Đang xem bài của Trợ lý mà người khác vừa trả lại thì nút Duyệt có thể trúng bản mới chưa xem. Nay CRM báo có bản mới và chưa nhận duyệt. [màn: tro-ly-cm; dự án: tat-ca]
 - Tám trong 13 nhân sự AI luôn ghi chưa có ghi nhận, vì việc trực chỉ chia cho năm người và thẻ không đọc sổ việc trực. [màn: phong-lap-trinh; dự án: trung-tam]
 - Nhóm chat đội AI im lặng sau lời chào, và chào cả nhóm không ai trả lời. Nay có người trả lời ngay và giao việc cả ngày. [màn: phong-lap-trinh; dự án: trung-tam]

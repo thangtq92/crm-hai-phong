@@ -14,6 +14,7 @@ def ds(x):
     from .gui_tin import _noi_nhan
     stt = x.db.execute('SELECT n FROM tc_dem').fetchone()[0]
     n = _noi_nhan()
+    from .nv_ai import VAI
     phong = {}
     for p in n['phong']:
         for i in p['ai']:
@@ -21,6 +22,9 @@ def ds(x):
     ng = [{k: v for k, v in r.items() if v} | ({'phong': phong[r['id']]} if r['id'] in phong else {}) for r in rows(x.db.execute('SELECT id,ten,anh,gioi,hoat_dong=0 nghi,ai FROM tai_khoan ORDER BY ten'))]
     cua = DA.chon_duoc(x.user)
     trong = {d['ma'] for d in cua}  # tên và người của dự án khác không gửi ra
+    for r in ng:
+        if r.get('ai'):
+            r['chuc'] = VAI.get(r['ai'], '')
     return {'toi': x.user['id'], 'stt': stt, 'phong': T.xep_phong(x.user['id']), 'nguoi': ng, 'nhanh': [{'ten': i['ten'], 'ai': i['ai']} for i in n['phong'] + [d for d in n['du-an'] if d['id'] in trong] if i['ai']],
             'so': T.so_chua(x.user['id']), 'on': T.dang_mo(), 'ht': trao_doi_ht.chon_duoc(x.user), 'da': cua, 'da_ai': DA.ai_o_dau(x.user), 'khen': loi_khen.bat()}
 

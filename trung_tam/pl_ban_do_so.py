@@ -109,7 +109,7 @@ def landing(ds_da):
 
 # ---------- Đội agent ----------
 def _ai(v, tt, chu, so):
-    return {'ma': v['ma'], 'ten': v['ten'], 'ngan': v['ngan'], 'viec': v['viec'], 'nhan': v['nhan'], 'tra': v['tra'], 'tt': tt, 'ten_tt': TT_AI[tt], 'chu': chu, 'so': so}
+    return {'ma': v['ma'], 'ten': v['ten'], 'ngan': v['ngan'], 'nguoi': v['nguoi'], 'goi': v['goi'], 'viec': v['viec'], 'nhan': v['nhan'], 'tra': v['tra'], 'tt': tt, 'ten_tt': TT_AI[tt], 'chu': chu, 'so': so}
 
 
 def _cau(*cap):

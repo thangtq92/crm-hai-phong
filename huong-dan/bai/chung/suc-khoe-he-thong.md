@@ -431,6 +431,8 @@ Báo cáo lấy từ Sổ yêu cầu của bản đang chạy, không ai nhập 
 
 ### Báo cáo đội AI: 13 nhân sự AI như nhân viên
 
+Mỗi nhân sự AI có tên người, vai ghi ngay bên cạnh hoặc bên dưới. Tên này chỉ để dễ gọi, không phải nhân viên thật.
+
 Bước **Báo cáo**, thẻ **Đội AI**. Chọn Ngày, Tuần, Tháng, Quý hoặc Năm, bấm mũi tên để xem kỳ trước.
 
 - **Đã xong**, **Duyệt giúp**: tính trong kỳ đang xem. Các ô còn lại là tình trạng lúc này.

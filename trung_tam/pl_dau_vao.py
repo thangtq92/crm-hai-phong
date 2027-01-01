@@ -134,7 +134,7 @@ def danh_sach(ngan, mang, trang, moi, chon=()):
     return {'ds': ra, 'tong': len(loc), 'trang': trang, 'moi': moi, 'dang_xem': ngan, 'ngan': [{'k': k, 'ten': t, 'so': dem[k], 'chinh': c, 'lau': L.LAU.get(k, 0)} for k, t, c in L.NGAN],
             'song': sum(v['song'] for v in ds if v['ngan'] == 'dang'), 'xong': {'so': L.da_xong(), 'ngay': L.XONG_NGAY}, 'mang': cac, 'doc_ma': bool(d), 'dau': dau, 'luc': bay_gio(),
             'chon': [v['id'] for v in ds if v['ngan'] == 'san' and v['id'] in chon], 'chon_duyet': [v['id'] for v in ds if _duyet_duoc(v) and v['id'] in chon],
-            'vai': {v['ma']: {'so': v['so'], 'ten': v['ten'], 'ngan': v['ngan'], 'buoc': v['buoc'][0]} for v in DOI.VAI if v['so']}}
+            'vai': {v['ma']: {'so': v['so'], 'ten': v['ten'], 'ngan': v['ngan'], 'nguoi': v['nguoi'], 'buoc': v['buoc'][0]} for v in DOI.VAI if v['so']}}
 
 
 def giao(u, ids):

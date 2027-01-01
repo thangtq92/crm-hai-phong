@@ -98,7 +98,7 @@ Không còn khách mới nào quá một ngày chưa liên hệ, và hai cổng 
 
 ## Nhóm chat của ba phòng
 
-CRM tự lập ba nhóm: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo. Chủ dự án làm trưởng nhóm, đủ nhân sự AI của phòng ở trong. Muốn thêm người thì mở nhóm rồi thêm như nhóm thường.
+CRM tự lập ba nhóm: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo. Chủ dự án làm trưởng nhóm, đủ nhân sự AI của phòng ở trong, mỗi người có tên riêng kèm vai. Muốn thêm người thì mở nhóm rồi thêm như nhóm thường.
 
 - Từ 7:30 đến 21:00, cứ 10 phút phòng xem số một lần. Chỗ nào mới kẹt thì Trưởng giao đúng người, kèm cách làm và nút mở. Mỗi lượt giao tối đa hai việc.
 - Số giảm hay tăng thì người giữ việc báo trong chủ đề của việc đó. Hết kẹt thì người soát xem lại một lần nữa rồi mới khép.

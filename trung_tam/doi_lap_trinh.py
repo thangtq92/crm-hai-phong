@@ -1,5 +1,6 @@
 """Đội lập trình 12 agent (hai phó dự án và 10 vai chuyên môn) và Trưởng dự án: ai làm gì, nhận gì, trả gì, thế nào là xong. Chỉ là dữ liệu, màn Phòng Công nghệ hiện ra (phong_lap_trinh.py).
-Bản làm việc của từng agent nằm ở .claude/agents/<ma>.md; đổi việc một agent thì sửa cả hai nơi, phép kiểm phong_lap_trinh_kiem.py so tên hai bên."""
+Bản làm việc của từng agent nằm ở .claude/agents/<ma>.md; đổi việc một agent thì sửa cả hai nơi, phép kiểm phong_lap_trinh_kiem.py so tên hai bên. Tên người ở ten_ai.py: nguoi là đủ họ tên, goi là tên ngắn."""
+from .ten_ai import HO_TEN, goi
 
 BUOC = (  # (số bước, tên, phòng, xong bước này thì có gì)
     (1, 'Hiểu yêu cầu', 'hieu', 'Tiêu chí nghiệm thu kiểm được'),
@@ -13,7 +14,7 @@ CONG = (  # (số cổng, tên, phòng, đứng sau bước nào, duyệt cái g
 
 
 def _v(ma, so, ten, ngan, buoc, phong, viec, nhan, tra, xong, khong, nu):
-    return {'ma': ma, 'so': so, 'ten': ten, 'ngan': ngan, 'buoc': buoc, 'phong': phong, 'viec': viec, 'nhan': nhan, 'tra': tra, 'xong': xong, 'khong': khong, 'nu': nu}
+    return {'ma': ma, 'so': so, 'ten': ten, 'ngan': ngan, 'nguoi': HO_TEN[ma], 'goi': goi(ma), 'buoc': buoc, 'phong': phong, 'viec': viec, 'nhan': nhan, 'tra': tra, 'xong': xong, 'khong': khong, 'nu': nu}
 
 
 VAI = (
