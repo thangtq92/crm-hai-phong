@@ -24,4 +24,6 @@ powershell -ExecutionPolicy Bypass -File "C:\Users\ADMIN\Desktop\AGENT\crm-hai-p
 
 Trong gói `crm-…tgz` mỗi dự án là một tệp `.db`. Đưa dữ liệu cũ vào lại hệ thống là việc của người phụ trách phần mềm (`loi/khoi_phuc.py`), chưa có nút trên màn.
 
+Đưa `crm.db` cũ của Trung tâm vào lại thì lúc mở máy CRM tự nhận ra và đặt lại mốc: việc giao nhân sự AI đã duyệt từ trước không tự chạy lại, người duyệt bấm **Mở ở dự án** từng việc. Đừng chép tệp `yc-tro-ly-dau.json` từ nơi khác sang.
+
 Chép bản mã hóa về máy này thay cho Drive: xem `HUONG-DAN-CHEP-VE-MAY.md`.

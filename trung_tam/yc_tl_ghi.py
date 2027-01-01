@@ -2,11 +2,15 @@
 
 Nối theo yc_muc.khoa (không dùng lại), không theo số YC."""
 import json
+import logging
+import os
 
-from . import nen
+from . import kho_sao, nen
 from .nen import Loi, bay_gio, rows
 
 DAU = 'tay:tl'  # phần đầu khóa của việc người duyệt tự giao trong nhóm: xóa thì giữ dấu, kẻo số YC dùng lại trùng với việc đã mở ở dự án
+
+CHUA_RO = 'Chưa rõ dự án đã nhận chưa. Chờ dự án chạy lại, hoặc xóa rồi tạo việc mới'
 
 MOC = 'yc_tro_ly_moc'  # dòng trong bảng rieng: lúc bản có phần này chạy lần đầu. Việc duyệt từ trước đó không tự mở, vì mở là tốn tiền AI
 # Điều kiện SQL, t là yc_tro_ly, m là yc_muc: việc duyệt từ trước mốc hoặc không rõ ai giao, chưa ai bấm mở. Thiếu mốc thì coi là việc cũ
@@ -18,7 +22,35 @@ def khoi_tao():
 -- tt: cho (chưa mở được) | mo (đang chạy ở dự án) | xong. tk: người giao. da: mã dự án, trống là chưa chọn được. moc: trạng thái đã báo trong chủ đề. ly: lý do đã báo. thu_luc: sớm nhất thử lại lúc nào. doi: lúc duyệt của lần thử trước. bam: người bấm mở việc không tự mở. da_gui: lúc gửi sang dự án mà chưa rõ kết quả, còn chữ này thì khóa sửa đề
 CREATE TABLE IF NOT EXISTS yc_tro_ly(khoa TEXT PRIMARY KEY, ma TEXT NOT NULL, da TEXT NOT NULL DEFAULT '', tk INTEGER, phong INTEGER, goc INTEGER, tt TEXT NOT NULL DEFAULT 'cho', moc TEXT NOT NULL DEFAULT '', ly TEXT NOT NULL DEFAULT '',
   lan INTEGER NOT NULL DEFAULT 0, thu_luc TEXT NOT NULL DEFAULT '', doi TEXT NOT NULL DEFAULT '', luot INTEGER, duong TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, bam INTEGER, da_gui TEXT NOT NULL DEFAULT '') WITHOUT ROWID;""")
-    nen.db().execute('INSERT OR IGNORE INTO rieng VALUES(?,?)', (MOC, bay_gio()))  # ghi đúng một lần, mở lại máy chủ không đổi
+    if not nen.db().execute('INSERT OR IGNORE INTO rieng VALUES(?,?)', (MOC, bay_gio())).rowcount and kho_sao.doc(_tep()).get('ls', 1 << 62) > _ls():  # đã có mốc mà dữ liệu cũ hơn dấu ở ngoài, hoặc dấu mất: vừa khôi phục
+        dat_moc()
+    ghi_dau()
+
+
+def _tep():
+    """Dấu nằm ngoài CSDL, không vào gói sao lưu (kho_sao.goi_du_lieu chỉ lấy tệp .db), nên khôi phục bản cũ là thấy lệch. Trung tâm chưa có lệnh khôi phục, người phụ trách chép tệp bằng tay, nên phải tự nhận ra lúc mở máy."""
+    return os.path.join(os.path.dirname(nen.DB_PATH), 'yc-tro-ly-dau.json')
+
+
+def _ls():
+    """Số dòng lịch sử duyệt lớn nhất: duyệt, bỏ duyệt, mở việc đều làm số này tăng."""
+    return nen.db().execute('SELECT COALESCE(MAX(id),0) FROM yc_ls').fetchone()[0]
+
+
+def dat_moc():
+    """Vừa khôi phục bản sao lưu: việc duyệt trước lúc này có thể đã làm rồi, hoặc đã bị bỏ sau bản sao. Không tự chạy lại, kể cả việc đã bấm mở."""
+    with nen.ghi() as d:
+        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (MOC, bay_gio()))
+        d.execute("UPDATE yc_tro_ly SET bam=NULL WHERE tt='cho'")
+    logging.warning('Dữ liệu Trung tâm vừa được khôi phục: việc giao nhân sự AI duyệt từ trước chờ người bấm mở')
+
+
+def ghi_dau():
+    try:
+        if (n := _ls()) != kho_sao.doc(_tep()).get('ls'):
+            kho_sao.ghi(_tep(), {'ls': n})
+    except OSError:  # không ghi được dấu thì lần mở sau coi như vừa khôi phục: chỉ phải bấm tay, không tốn tiền
+        logging.exception('Chưa ghi được dấu dữ liệu của việc giao nhân sự AI')
 
 
 def chuyen_cu(vai):

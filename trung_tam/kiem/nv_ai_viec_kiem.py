@@ -1,5 +1,6 @@
 """Kiểm việc giao cho nhân sự AI Marketing, Media, Quảng cáo chạy ở dự án (E1.1 tới E1.5): hỏi đủ ô, duyệt thì đúng một lượt đúng người, không lọt sang đội phần mềm, thiếu quyền thì không mở, đạt thì sang Đã xong.
 Dự án giả trả lời theo hợp đồng ở loi/GIAO-KEO.md, mục Nội bộ. Chạy: python3 -X utf8 -B trung_tam/kiem/nv_ai_viec_kiem.py"""
+import contextlib
 import os
 import sqlite3
 import sys
@@ -227,7 +228,7 @@ with May(0) as m:
         V.mot_luot()
         V.mot_luot()
     r = [x for x in chu_de(g, t)]
-    kt('E1.5 mỗi mốc một tin: chờ duyệt, vướng kèm lý do, xong', len(r) == 3 and 'chờ duyệt' in r[0][0] and 'AI báo bận' in r[1][0] and 'đã xong' in r[2][0], r)
+    kt('E1.5 mỗi mốc một tin: chờ duyệt, vướng, xong; lý do chỉ xem ở dự án', len(r) == 3 and 'chờ duyệt' in r[0][0] and 'xem lý do' in r[1][0] and 'AI báo bận' not in r[1][0] and 'đã xong' in r[2][0], r)
     kt('đường dẫn lạ dự án trả về không được đưa vào tin', all('la.vn' not in x[1] for x in r))
     kt('E1.5 yêu cầu sang Đã xong', y in Y._da_xong() and y in {x['id'] for x in Y.danh_sach('xong', 1, 20)['ds']})
     NG.theo_doi()
@@ -364,7 +365,7 @@ with May(0) as m:
         yc_sua.sua(Q, y11, DU + '\nGhi chú: thêm', 3)
         kt('đã gửi mà chưa rõ kết quả: khóa sửa đề', False)
     except nen.Loi as e:
-        kt('đã gửi mà chưa rõ kết quả: khóa sửa đề', 'dự án' in e.msg)
+        kt('đã gửi mà chưa rõ kết quả: khóa sửa đề, nói cách gỡ', 'Chưa rõ dự án đã nhận chưa' in e.msg and 'xóa rồi tạo việc mới' in e.msg, e.msg)
     c.execute("UPDATE yc_tro_ly SET thu_luc=''")
     gia.goi_ds.clear()
     V.mo()
@@ -400,6 +401,50 @@ with May(0) as m:
     V.mot_luot()
     yc_sua.sua(Q, y13, DU + '\nGhi chú: thêm', 3)
     kt('dự án xác nhận chưa mở: mở khóa sửa đề, không báo hủy', bao(y13) == 0 and f'yc-{y13}' not in gia.luot)
+    gk, _, y15 = noi(Q, DU)
+    duyet(y15)
+    gia.che = 'dut'
+    V.mot_luot()
+    gia.che = 'tat'
+    for _ in range(5):
+        c.execute("UPDATE yc_tro_ly SET thu_luc=''")
+        V.mot_luot()
+    kt('đứt mạng rồi dự án tắt lâu: báo một lần là chưa rõ, kèm cách gỡ', sum('Chưa rõ dự án đã nhận chưa' in x[0] for x in chu_de(gk)) == 1, chu_de(gk))
+    gia.che = ''
+    c.execute("UPDATE yc_tro_ly SET thu_luc=''")
+    V.mot_luot()
+
+    # ---------- Khôi phục bản sao lưu ----------
+    _, _, y16 = noi(Q, DU)
+    duyet(y16)
+    _, _, y17 = noi(Q, DU)
+    duyet(y17)
+    c.execute('UPDATE yc_tro_ly SET bam=1 WHERE khoa=(SELECT khoa FROM yc_muc WHERE id=?)', (y17,))
+    sao = os.path.join(m.tam, 'sao.db')
+    with contextlib.closing(sqlite3.connect(sao)) as b:
+        c.backup(b)
+    V.mot_luot()
+    kt('trước khi khôi phục: hai việc đã mở', {f'yc-{y16}', f'yc-{y17}'} <= set(gia.luot))
+    lay_moc = lambda: so("SELECT gia_tri FROM rieng WHERE khoa='yc_tro_ly_moc'")  # noqa: E731
+    with contextlib.closing(sqlite3.connect(sao)) as b:
+        b.backup(c)
+    cu_moc = lay_moc()
+    gia.goi_ds.clear()
+    Y.khoi_tao()
+    V.mot_luot()
+    kt('khôi phục bản cũ rồi mở máy: mốc dời về lúc này, việc duyệt từ trước và việc đã bấm đều không tự chạy lại', lay_moc() > cu_moc and not [x for x in gia.goi_ds if x[1] == 'POST'] and {y16, y17} <= TL.cho_bam(), (cu_moc, lay_moc(), TL.cho_bam()))
+    moi_moc = lay_moc()
+    time.sleep(1.1)
+    Y.khoi_tao()
+    V.mot_luot()
+    Y.khoi_tao()
+    kt('mở máy lại sau khi khôi phục: mốc giữ nguyên', lay_moc() == moi_moc)
+    duyet(y16)
+    V.mot_luot()
+    kt('sau khôi phục, duyệt lại thì chạy', tt(y16) == 'gui' and tt(y17) == 'hang')
+    os.remove(os.path.join(m.tam, 'trung-tam', 'yc-tro-ly-dau.json')) if os.path.exists(os.path.join(m.tam, 'trung-tam', 'yc-tro-ly-dau.json')) else None
+    Y.khoi_tao()
+    kt('chép dữ liệu sang máy khác, không có dấu: cũng coi là vừa khôi phục', lay_moc() > moi_moc)
     _, r, yn = noi(Q, 'x' * 1800)
     kt('lời giao quá dài: nói rõ, không cắt lén', yn is None and ('quá' in r or 'ô' in r), r)
     nen.nha()

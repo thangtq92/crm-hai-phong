@@ -60,8 +60,8 @@ Giao việc cho nhân sự AI ngay trong nhóm của họ:
 Hỏi nhân sự AI bằng lời thường: gõ @ chọn tên, viết câu hỏi, ví dụ Theo bạn nên viết bài về kho trước hay về sản xuất trước? Người đó trả lời trong đúng chủ đề. Phần này chỉ chạy khi người duyệt bản đã bật. Chưa bật, hoặc tháng này hết mức tiền, thì nhân sự AI chỉ trả lời theo sổ việc.
 
 - Câu hỏi và tối đa 12 tin trước đó của chính bạn trong chủ đề được gửi tới AI Claude. Không gửi tin của người khác, ảnh, tin nhóm khác, tin riêng.
-- Câu nhắc tới khách, tiền, lương, mật khẩu, số điện thoại, địa chỉ, zalo, đường dẫn thì CRM không gửi, nhân sự AI nói rõ để bạn hỏi lại. Tên viết hoa được che.
-- Máy không bắt được hết, nhất là tên người viết thường hoặc chuyện riêng kể bằng lời thường. Đừng viết thông tin khách khi hỏi AI.
+- Câu có dấu hiệu nói về khách, tiền, mật khẩu, số điện thoại, địa chỉ, đường dẫn thì CRM không gửi, nhân sự AI nói rõ để bạn hỏi lại.
+- Máy chỉ chặn được câu có dấu hiệu dễ nhận. Tên viết thường, số tiền viết bằng chữ, mật khẩu không ghi rõ vẫn có thể gửi đi. Đừng viết thông tin khách khi hỏi AI.
 - Mỗi người hỏi được 20 câu một giờ, mỗi nhóm 60 câu một ngày.
 
 Chú ý: AI có thể trả lời sai, số liệu quan trọng thì kiểm lại. AI chỉ trả lời, không tạo việc, không duyệt, không đăng bài. Tin trong nhóm không bao giờ tự được duyệt.

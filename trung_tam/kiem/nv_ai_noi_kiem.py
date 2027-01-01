@@ -100,6 +100,29 @@ KIN_MAU = ['khách nguyễn văn an hỏi giá phần mềm',
 SACH_MAU = ['Theo bạn nên viết bài về kho hay về sản xuất trước?', 'SEO là gì?', 'Nên đăng lúc 20h hay 8h sáng?', 'So sánh TikTok và YouTube Shorts cho video 30 giây', 'Theo anh thì tiêu đề nên có số không?',
             'Kịch bản video nên có mấy cảnh, mở đầu thế nào?', 'Landing page cần những phần nào, CTA đặt ở đâu?', 'Em nên chia lịch đăng tuần này thế nào?', 'Theo mọi người tỷ lệ 70% bài hướng dẫn có ổn không?',
             'Nên chạy quảng cáo theo hướng nào cho phần mềm CRM năm 2027?', 'Luồng việc viết bài nên có mấy bước?', 'Chỉ số CTR và CPM khác gì nhau?']
+SACH_MAU += ['Viết ba tiêu đề cho bài giới thiệu phần mềm kho',
+             'Nên đăng bài lúc mấy giờ',
+             'Gợi ý kịch bản video ngắn về bán hàng',
+             'Bài này dài quá, rút ngắn sao cho hay',
+             'Vì sao bài tuần trước ít người xem',
+             'Chia việc tuần này cho đội thế nào',
+             'Chạy quảng cáo Facebook nên bắt đầu từ đâu',
+             'Nên dùng màu nào cho ảnh bìa',
+             'Khác nhau giữa reels và shorts là gì',
+             'Một tuần nên đăng mấy bài',
+             'Sửa câu này cho dễ hiểu hơn giúp tôi',
+             'Gợi ý từ khóa cho bài về quản lý kho',
+             'Landing page cần có mấy phần',
+             'Khách hàng thường hỏi gì khi mua phần mềm',
+             'Viết câu kêu gọi đăng ký dùng thử',
+             'Giá bán nên ghi trên ảnh không',
+             'CTR thấp thì sửa gì trước',
+             'Nội dung cho ngày 20/10 nên viết gì',
+             'Lên lịch 30 bài trong tháng',
+             'Thiết kế ảnh 1080x1080 hay 1200x628']
+KIN_MAU += ['mật mã vào máy là hoaphuong', 'key của web là abcxyz', 'mã vào cổng là 2580', 'nick của bạn ấy là hanhdung90', 'họ trả mình năm trăm triệu một năm', 'mình lấy giá ba triệu rưỡi một tháng', 'tháng này được một tỷ hai', 'ba tram trieu',
+            'bạn ấy bị trầm cảm nên xin nghỉ', 'bạn hà trang có thai', 'Em Hương kế toán nghỉ đẻ', 'khách hàng nguyễn văn an hỏi giá', 'khách hàng hạnh hỏi giá', 'nhà ở 20/10 lạch tray', 'ngày 12/5 lạch tray giao nhé']
+NOI_THAT = 'Máy chỉ chặn được câu có dấu hiệu dễ nhận. Tên viết thường, số tiền viết bằng chữ, mật khẩu không ghi rõ vẫn có thể gửi đi. Đừng viết thông tin khách khi hỏi AI.'
 
 with May(0) as m:
     kt = m.kt
@@ -179,6 +202,8 @@ with May(0) as m:
     NOI.bao_bat()
     NOI.bao_bat()
     kt('bật lần đầu: báo nhóm đúng một tin, nói chữ gửi đi đâu', so("SELECT COUNT(*) FROM tc_tin WHERE phong_id=? AND nd LIKE '%gửi tới AI Claude%'", MK) == 1)
+
+    kt('màn, tin báo nhóm, bài hướng dẫn nói cùng một câu về giới hạn của máy', so("SELECT COUNT(*) FROM tc_tin WHERE phong_id=? AND nd LIKE ?", MK, f'%{NOI_THAT}%') == 1 and all(NOI_THAT in open(os.path.join(GOC, *f.split('/')), encoding='utf-8').read() for f in ('trung_tam/web/js/pl-ai-noi.js', 'huong-dan/bai/chung/trao-doi-noi-bo.md')))
 
     # ---------- Hỏi, trả lời ----------
     y = so('SELECT COUNT(*) FROM yc_muc')

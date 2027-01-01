@@ -150,10 +150,12 @@ def _hong(v, e):
     """Ghi lý do, hẹn thử lại. Lỗi tự hết thì thử lại sớm và chỉ báo từ lần thứ ba; lỗi cần người xử lý thì báo ngay, nửa giờ thử lại một lần. Một lý do báo một lần."""
     tam, lan = e.code in TAM, v['lan'] + 1
     sau = (dt.datetime.now() + dt.timedelta(minutes=min(2 * lan, 15) if tam else 30)).isoformat(timespec='seconds')
-    noi = e.msg != v['ly'] and (not tam or lan >= 3)
     with ghi() as d:
+        if r := d.execute("SELECT 1 FROM yc_tro_ly WHERE khoa=? AND tt='cho' AND da_gui<>''", (v['khoa'],)).fetchone():
+            e.msg = TL.CHUA_RO
+        noi = e.msg != v['ly'] and (not tam or lan >= 3)
         d.execute('UPDATE yc_tro_ly SET lan=?,thu_luc=?,doi=?,ly=CASE WHEN ? THEN ? ELSE ly END WHERE khoa=?', (lan, sau, v['doi'], noi, e.msg, v['khoa']))
-        return _bao(d, v, f"YC-{v['id']} đã được duyệt nhưng tôi chưa mở được việc. {e.msg}. Xong là tôi tự thử lại.") if noi else None
+        return _bao(d, v, f"YC-{v['id']} đã được duyệt nhưng tôi chưa mở được việc. {e.msg}." + ('' if r else ' Xong là tôi tự thử lại.')) if noi else None
 
 
 def _sang_gui(d, v):
@@ -185,10 +187,9 @@ def mo(mot=None, loi=None):
 
 # ---------- Hỏi trạng thái ----------
 def _cau(v, r):
-    ly = sach(r.get('ly')).rstrip('.')
-    ly = f' {ly}.' if ly else ''
+    """Không chép lý do của dự án vào nhóm: chữ đó có thể có tên khách."""
     return {'cho_duyet': f"YC-{v['id']} đang chờ duyệt ở bước {sach(r.get('buoc'), 80) or 'này'}. Mở ra đọc rồi bấm duyệt hoặc trả lại.", 'dat': f"YC-{v['id']} đã xong, đạt yêu cầu. Mở ra xem kết quả.",
-            'dung': f"YC-{v['id']} đã dừng ở dự án.{ly}", 'loi': f"YC-{v['id']} đang vướng ở dự án.{ly}", 'chep': f"YC-{v['id']} đang chờ người chép tay ở dự án.{ly}"}.get(r['tt'])
+            'dung': f"YC-{v['id']} đã dừng ở dự án. Mở ra xem lý do.", 'loi': f"YC-{v['id']} đang vướng ở dự án. Mở ra xem lý do.", 'chep': f"YC-{v['id']} đang chờ người chép tay ở dự án."}.get(r['tt'])
 
 
 def hoi():
@@ -223,6 +224,7 @@ def mot_luot():
             can |= lam()
         except Exception:
             logging.exception('Việc của nhân sự AI ở dự án bị lỗi (%s)', lam.__name__)
+    TL.ghi_dau()
     _danh_thuc(can)
 
 
@@ -247,7 +249,7 @@ def bam(uid, i):
         nhat_ky(uid, 'Sổ yêu cầu', f'Mở ở dự án: {Y.ma(i)}')
     _danh_thuc(mo(i, loi))  # gọi dự án sau khi đã ghi xong
     if loi:
-        raise Loi(f'{loi[0].msg}. CRM sẽ tự thử lại', loi[0].code if loi[0].code in (400, 403, 404, 409, 429) else 502)
+        raise Loi(loi[0].msg if loi[0].msg == TL.CHUA_RO else f'{loi[0].msg}. CRM sẽ tự thử lại', loi[0].code if loi[0].code in (400, 403, 404, 409, 429) else 502)
     r = one(nen.db().execute("SELECT da,duong FROM yc_tro_ly WHERE khoa=? AND tt<>'cho'", (r['khoa'],)))
     if not r:
         raise Loi('Việc vừa đổi trong lúc mở. Tải lại trang rồi xem lại', 409)
