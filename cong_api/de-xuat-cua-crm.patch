@@ -1,0 +1,299 @@
+diff --git a/loi/crm/khach_web.py b/loi/crm/khach_web.py
+index fe34077..d45d7eb 100644
+--- a/loi/crm/khach_web.py
++++ b/loi/crm/khach_web.py
+@@ -52,3 +52,27 @@ def nhan(db, b, q):
+         cid = _them(db, b, ten, sdt)
+     chen(db, 'khach_web_nhan', {'ma_gui': ma, 'customer_id': cid, 'moi': int(not co), 'luc': bay_gio()})
+     return {'id': cid, 'moi': not co}
++
++
++# ---------- Cổng API đối tác (cong_api/THIET-KE.md) ----------
++DON = dict(zip(core.DON_TT, ('cho_giao', 'dang_giao', 'thanh_cong', 'huy', 'hoan')))
++THEO_DOI = 90  # ngày kể từ lúc gửi, đơn tạo sau đó không tính cho lượt gửi này
++
++
++def nhan_doi_tac(db, b, q):
++    """Như nhan → {nhan}. nhan là false khi số đã từ chối liên hệ: không ghi gì, cổng giữ lý do cho nội bộ và vẫn trả lời đối tác như mọi khách khác."""
++    if not du_an.DV and db.execute('SELECT 1 FROM chan_so WHERE phone=?', (chuan_sdt(b.get('sdt')),)).fetchone():
++        return {'nhan': False}
++    nhan(db, b, q)
++    return {'nhan': True}
++
++
++def xem_doi_tac(db, b, q):
++    """?ma_gui= → {don: {cho_giao, dang_giao, thanh_cong, huy, hoan} | null}. Chỉ khác null khi khách do chính lượt này đưa vào CRM và đã có đơn.
++    Số đã có từ trước, số từ chối liên hệ, khách đã xóa, khách mới chưa mua: cùng null, không có trường nào để phân biệt. Luôn chạy đủ hai câu hỏi để thời gian không khác nhau."""
++    if du_an.DV:
++        raise Loi('Dự án Dịch vụ không có màn Khách hàng, chọn một dự án bán hàng')
++    n = one(db.execute('SELECT n.moi,n.luc,c.id FROM khach_web_nhan n LEFT JOIN customers c ON c.id=n.customer_id AND c.created<=n.luc WHERE n.ma_gui=?', (chuoi(q.get('ma_gui'), 61),))) or {'moi': 0, 'luc': core.bay_gio(), 'id': None}
++    dem = dict(db.execute("SELECT status,COUNT(*) FROM orders WHERE customer_id=? AND loai='Bán' AND cu=0 AND created>=? AND created<? GROUP BY status",
++                          (n['id'] if n['moi'] and n['id'] else 0, n['luc'], core.cong_ngay(n['luc'], THEO_DOI))).fetchall())
++    return {'don': {k: dem.get(t, 0) for t, k in DON.items()} if dem else None}
+diff --git a/loi/crm/noi_bo.py b/loi/crm/noi_bo.py
+index 3c11432..446ffbf 100644
+--- a/loi/crm/noi_bo.py
++++ b/loi/crm/noi_bo.py
+@@ -301,7 +301,7 @@ def tang_toc_xem(db, b, q):
+     return tang_toc.tinh_trang()
+ 
+ 
+-DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'): tang_toc_xem, ('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/tao'): mau_tao, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/khach-web'): khach_web.nhan, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('GET', '/noi-bo/noi-goc'): noi_goc, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/quyen'): quyen_nguoi, ('GET', '/noi-bo/mk'): mk,
++DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'): tang_toc_xem, ('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/tao'): mau_tao, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/khach-web'): khach_web.nhan, ('POST', '/noi-bo/khach-web/doi-tac'): khach_web.nhan_doi_tac, ('GET', '/noi-bo/khach-web/doi-tac'): khach_web.xem_doi_tac, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('GET', '/noi-bo/noi-goc'): noi_goc, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/quyen'): quyen_nguoi, ('GET', '/noi-bo/mk'): mk,
+          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin, ('GET', '/noi-bo/cho-tra-loi'): cho_tra_loi,
+          ('GET', '/noi-bo/khoa'): khoa_ket_noi.xem, ('POST', '/noi-bo/khoa'): khoa_ket_noi.dat, ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/quang-cao'): so_quang_cao, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/gio-nhan'): so_gio_nhan, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem, ('GET', '/noi-bo/viec-sang'): viec_sang.du_lieu}
+ if du_an.DV:
+diff --git a/loi/kiem/khach_web.py b/loi/kiem/khach_web.py
+index 3703f63..34629db 100644
+--- a/loi/kiem/khach_web.py
++++ b/loi/kiem/khach_web.py
+@@ -13,7 +13,7 @@ with core.LOCK:
+     db = core.db()
+     for b in json.loads(sys.argv[2]):
+         try:
+-            kq.append(noi_bo.DUONG['POST', '/noi-bo/khach-web'](db, b, {}))
++            kq.append(noi_bo.DUONG['GET', '/noi-bo/khach-web/doi-tac'](db, {}, {'ma_gui': b['xem']}) if 'xem' in b else noi_bo.DUONG['POST', '/noi-bo/khach-web' + ('/doi-tac' if 'dt' in b else '')](db, b, {}))
+             db.commit()
+         except core.Loi as e:
+             db.rollback()
+@@ -72,6 +72,26 @@ def kiem(t):
+     ok('lượt bị từ chối sửa xong gửi lại được', gui(t, phieu(4, '0977000004'))[0]['moi'] is True)
+ 
+     ok('xóa khách rồi gửi lại cùng mã: không tự tạo lại', t.ql.goi('POST', '/api/khach/xoa', {'id': m['id']})[0] == 200 and gui(t, phieu(1, '0977000001')) == [{'id': None, 'moi': True}])
++    # Cổng API đối tác (cong_api/)
++    xem = lambda ma: gui(t, {'xem': ma})[0]  # noqa: E731
++    dt_ = lambda so, sdt: gui(t, {**phieu(so, sdt), 'dt': 1})[0]  # noqa: E731
++    sql("INSERT INTO chan_so(phone,created) VALUES('0977000011',datetime('now'))")
++    truoc = dem('customers'), dem('activities')
++    ok('đối tác gửi số đã từ chối liên hệ: báo nội bộ, không ghi gì', dt_(11, '0977000011') == {'nhan': False} and (dem('customers'), dem('activities')) == truoc)
++    ok('đối tác gửi khách mới, số đã có: cùng một câu', dt_(9, '0977000009') == dt_(10, so) == {'nhan': True})
++    ok('khách mới chưa mua, số đã có, số từ chối, khách đã xóa, mã không có: trả y hệt', [xem(f'kw:{i}') for i in (9, 10, 11, 1, 99)] == [{'don': None}] * 5)
++    k9 = sql("SELECT id FROM customers WHERE phone='0977000009'")[0][0]
++    sql("UPDATE khach_web_nhan SET luc='2026-01-10T00:00:00' WHERE ma_gui IN('kw:9','kw:10')")
++    sql("UPDATE customers SET created='2026-01-01T00:00:00' WHERE id IN(?,?)", k9, cu)
++    don = "INSERT INTO orders(customer_id,subtotal,total,receiver,phone,address,pay,eta,status,loai,cu,created) VALUES(?,1,1,'a','0','a','COD','',?,?,?,?)"
++    for st, loai, da_cu, luc in (('Chờ giao', 'Bán', 0, '2026-01-09T00:00:00'), ('Chờ giao', 'Bán', 0, '2026-04-20T00:00:00'), ('Chờ giao', 'Bán', 1, '2026-02-01T00:00:00'), ('Chờ giao', 'Đổi', 0, '2026-02-01T00:00:00')):
++        sql(don, k9, st, loai, da_cu, luc)
++    ok('đơn trước lúc gửi, sau 90 ngày, đơn cũ nạp vào, đơn đổi: không tính', xem('kw:9') == {'don': None}, xem('kw:9'))
++    sql(don, k9, 'Giao thành công', 'Bán', 0, '2026-02-01T00:00:00')
++    sql(don, cu, 'Giao thành công', 'Bán', 0, '2026-02-01T00:00:00')
++    ok('khách đối tác đưa vào đã mua: đếm theo trạng thái đơn', xem('kw:9') == {'don': {'cho_giao': 0, 'dang_giao': 0, 'thanh_cong': 1, 'huy': 0, 'hoan': 0}}, xem('kw:9'))
++    ok('số đã có từ trước mua thêm: đối tác không thấy', xem('kw:10') == {'don': None}, xem('kw:10'))
++
+     ok('trình duyệt không gọi được đường này', t.ql.goi('POST', '/noi-bo/khach-web', phieu(8, '0977000008'))[0] in (403, 404))
+ 
+ 
+diff --git a/trung_tam/cua_cong_api.py b/trung_tam/cua_cong_api.py
+new file mode 100644
+index 0000000..b7ceadf
+--- /dev/null
++++ b/trung_tam/cua_cong_api.py
+@@ -0,0 +1,93 @@
++"""Cửa cho cổng API đối tác (cong_api/, chương trình riêng trên cùng máy): POST /tt/cong-api/<việc>. Thiết kế: cong_api/THIET-KE.md.
++
++Mặc định đóng: không có HP_CONG_API_KHOA thì trả 404 như đường không tồn tại. Chỉ nhận từ chính máy này, không qua máy chủ web, có chữ ký trên giờ, đường dẫn và thân.
++Sai điều gì cũng cùng một câu 404. Cửa này không quyết định đối tác nào được vào dự án nào: cổng giữ việc đó, nên khóa nối phải giữ kín như mật khẩu Chủ hệ thống.
++Khách đi vào đúng cửa nhận khách landing của dự án (loi/crm/khach_web.py). Không ghi tên, số khách ra nhật ký."""
++import hashlib
++import hmac
++import json
++import logging
++import os
++import re
++import time
++from urllib.parse import quote
++
++from . import du_an, goi_thue
++from .nen import Loi
++from .tai_khoan import MAY_NAY
++
++DUONG, THAN, HAN = '/tt/cong-api/', 10_000, 60
++O = ('ten', 'sdt', 'nhu_cau', 'trang', 'utm_campaign')
++MA_GUI = re.compile(r'dt:[0-9a-f]{24}')
++
++
++def _doc_khoa():
++    v = os.environ.pop('HP_CONG_API_KHOA', '')  # lấy ra khỏi môi trường để các dự án con không thấy
++    if not v:
++        return b''
++    if not re.fullmatch(r'(?:[0-9a-fA-F]{2}){32,}', v):
++        logging.error('HP_CONG_API_KHOA chưa đúng dạng, cửa cho cổng API vẫn đóng')
++        return b''
++    return bytes.fromhex(v)
++
++
++KHOA = _doc_khoa()
++
++
++def chu_ky(khoa, luc, duong, than):
++    return hmac.new(khoa, f'{luc}\n{duong}\n{hashlib.sha256(than).hexdigest()}'.encode(), hashlib.sha256).hexdigest()
++
++
++def _dung(h, d, than):
++    luc, _, ky = (h.headers.get('X-HP-Cong') or '').partition('.')
++    return bool(re.fullmatch(r'[0-9]{1,12}', luc) and re.fullmatch(r'[0-9a-f]{64}', ky) and abs(time.time() - int(luc)) <= HAN and hmac.compare_digest(chu_ky(KHOA, luc, d, than), ky))
++
++
++def _ban_hang(b):
++    """Mã dự án bán hàng đang có. Sai thì 404."""
++    ma = b.get('ma')
++    if not isinstance(ma, str) or du_an.loai(du_an.theo_ma(ma)['ma']) == 'dich_vu':
++        raise Loi('Không có dự án bán hàng này', 404)
++    return ma
++
++
++def _ma_gui(b):
++    if not isinstance(b.get('ma_gui'), str) or not MA_GUI.fullmatch(b['ma_gui']):
++        raise Loi('Mã lượt gửi chưa đúng')
++    return b['ma_gui']
++
++
++def _khach(b):
++    """{ma, ma_gui, ten, sdt, nhu_cau, trang, utm_campaign} -> {nhan}: false là số đã từ chối liên hệ, chỉ để cổng ghi nội bộ. Không nói khách mới hay cũ."""
++    r = du_an.goi(_ban_hang(b), 'POST', '/noi-bo/khach-web/doi-tac', {'ma_gui': _ma_gui(b), **{k: b[k] for k in O if isinstance(b.get(k), str)}})
++    return {'nhan': r.get('nhan') is True}
++
++
++def _tinh_trang(b):
++    """{ma, ma_gui} -> {don}."""
++    return du_an.goi(_ban_hang(b), 'GET', '/noi-bo/khach-web/doi-tac?ma_gui=' + quote(_ma_gui(b), safe=''))
++
++
++def _du_an(b):
++    """{ma} -> {ok}: lúc khai đối tác, hỏi dự án có thật không."""
++    _ban_hang(b)
++    return {'ok': True}
++
++
++VIEC = {DUONG + 'khach': _khach, DUONG + 'tinh-trang': _tinh_trang, DUONG + 'du-an': _du_an}
++
++
++def phuc_vu(h, method, d, n):
++    ngoai = h.client_address[0] not in MAY_NAY or any(x in h.headers for x in ('X-Forwarded-For', 'Forwarded', 'Origin', 'Cookie'))
++    if not KHOA or goi_thue.LA_KHACH or ngoai or method != 'POST' or n > THAN:
++        return h.loi(404, 'Không tìm thấy')
++    than = h.doc_het(n)
++    if d not in VIEC or not _dung(h, d, than):
++        return h.loi(404, 'Không tìm thấy')
++    try:
++        b = json.loads(than)
++    except (ValueError, RecursionError):
++        b = None
++    if not isinstance(b, dict):
++        raise Loi('Dữ liệu gửi lên chưa đúng')
++    h.tra(200, json.dumps(VIEC[d](b), ensure_ascii=False).encode())
+diff --git a/trung_tam/kiem/cua_cong_api_kiem.py b/trung_tam/kiem/cua_cong_api_kiem.py
+new file mode 100644
+index 0000000..0b6b57a
+--- /dev/null
++++ b/trung_tam/kiem/cua_cong_api_kiem.py
+@@ -0,0 +1,87 @@
++"""Cửa cho cổng API đối tác (cua_cong_api.py), qua Trung tâm và dự án thật chép từ kho: mặc định đóng, chữ ký, hạn giờ, không mở cho máy ngoài, khách vào đúng cửa landing. Dữ liệu bịa.
++Không cần FastAPI: bài này kiểm phần nằm trong CRM. Phần cổng: cong_api/kiem/cong_api_kiem.py. Chạy: python3 -X utf8 -B trung_tam/kiem/cua_cong_api_kiem.py"""
++import hashlib
++import hmac
++import http.client
++import json
++import os
++import secrets
++import shutil
++import sqlite3
++import subprocess
++import sys
++import time
++
++GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++sys.path[:0] = [GOC, os.path.dirname(os.path.abspath(__file__))]
++from ns_chung import May  # noqa: E402
++
++D, KHOA = '/tt/cong-api/', secrets.token_hex(32)
++os.environ.update(HP_PROXY='1', HP_CONG_API_KHOA=KHOA)
++
++
++class MayDuAn(May):
++    CAC = ('thezela', 'eia')
++
++    def gio(self, s):
++        for x in (*self.CAC, '_mau'):
++            d = os.path.join(self.tam, 'du_an', x)
++            if not os.path.isdir(d):
++                shutil.copytree(os.path.join(GOC, 'du_an', x), d, ignore=shutil.ignore_patterns('__pycache__', 'lich-su'))
++        return super().gio(s)
++
++
++def nap(khoa, khach=''):
++    """Khóa đọc được trong một tiến trình mới: rỗng là cửa đóng."""
++    mt = {k: v for k, v in os.environ.items() if k not in ('HP_CONG_API_KHOA', 'HP_KHACH')} | ({'HP_CONG_API_KHOA': khoa} if khoa else {})
++    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', "import os,sys; sys.path.insert(0,sys.argv[1])\nfrom trung_tam import cua_cong_api as C\nprint(len(C.KHOA), 'HP_CONG_API_KHOA' in os.environ)", GOC], env=mt, capture_output=True, text=True)
++    return r.stdout.split() or r.stderr[-800:]
++
++
++with MayDuAn(1) as m:
++    kt, chu = m.kt, m.nguoi('chu')
++    kt('không đặt khóa, khóa ngắn, khóa sai dạng: cửa đóng', [nap(k) for k in ('', 'ab' * 16, 'z' * 64)] == [['0', 'False']] * 3, [nap(k) for k in ('', 'ab' * 16, 'z' * 64)])
++    kt('khóa bị lấy khỏi môi trường để dự án con không thấy', nap(KHOA) == ['32', 'False'], nap(KHOA))
++    for x in m.CAC:
++        chu.post('/tt/api/du-an/bat', {'ma': x, 'bat': True})
++
++    def goi(viec, b, khoa=KHOA, lech=0, method='POST', ky_duong=None, ky_than=None, dau=None, bo_ky=False):
++        than = b if isinstance(b, bytes) else json.dumps(b).encode()
++        luc = str(int(time.time()) + lech)
++        ky = hmac.new(bytes.fromhex(khoa), f'{luc}\n{ky_duong or D + viec}\n{hashlib.sha256(ky_than or than).hexdigest()}'.encode(), hashlib.sha256).hexdigest()
++        c = http.client.HTTPConnection('127.0.0.1', m.cong, timeout=20)
++        c.request(method, D + viec, than if method == 'POST' else None, {**({} if bo_ky else {'X-HP-Cong': f'{luc}.{ky}'}), **(dau or {})})
++        r = c.getresponse()
++        d = json.loads(r.read())
++        c.close()
++        return r.status, d
++
++    ma = lambda i: 'dt:' + f'{i:024x}'  # noqa: E731
++    k = {'ma': 'thezela', 'ma_gui': ma(1), 'ten': 'Khách Thử', 'sdt': '0977000101', 'nhu_cau': 'Cần giá', 'trang': 'Đối tác Thử', 'utm_campaign': 'camp'}
++    ban = lambda s, *t: sqlite3.connect(os.path.join(m.tam, 'thezela', 'crm.db'), timeout=10).execute(s, t).fetchall()  # noqa: E731
++    dem = lambda sdt: ban('SELECT COUNT(*) FROM customers WHERE phone=?', sdt)[0][0]  # noqa: E731
++
++    lan = (404, {'loi': 'Không tìm thấy'})
++    sai = {'thiếu chữ ký': goi('khach', k, bo_ky=True), 'sai khóa': goi('khach', k, khoa=secrets.token_hex(32)), 'quá hạn': goi('khach', k, lech=-90), 'giờ ở tương lai': goi('khach', k, lech=90),
++           'thân bị sửa': goi('khach', k, ky_than=b'{}'), 'chữ ký của đường khác': goi('khach', k, ky_duong=D + 'tinh-trang'), 'GET': goi('khach', k, method='GET'), 'việc lạ': goi('xoa', k),
++           'qua máy chủ web': goi('khach', k, dau={'X-Forwarded-For': '203.0.113.9'}), 'từ trình duyệt': goi('khach', k, dau={'Origin': 'https://la.vn'}), 'chữ ký lạ': goi('khach', k, bo_ky=True, dau={'X-HP-Cong': 'x.y'})}
++    for ten, r in sai.items():
++        kt(f'{ten}: 404 cùng một câu', r == lan, r)
++    kt('các lượt sai không để lại khách nào', dem('0977000101') == 0)
++    kt('người đăng nhập, kể cả Chủ, không mượn được cửa', chu.post(D + 'khach', k)[0] == 404)
++
++    kt('hỏi dự án: có, không có, dự án Dịch vụ', [goi('du-an', {'ma': x})[0] for x in ('thezela', 'khong-co', 'eia', None, ['thezela'])] == [200, 404, 404, 404, 404])
++    r = goi('khach', k)
++    kt('nhận khách, không kể khách mới hay cũ', r == (200, {'nhan': True}), r)
++    kt('khách vào như khách landing, ghi rõ đối tác', ban('SELECT source,owner_id FROM customers WHERE phone=?', '0977000101') == [('Landing', None)] and ban("SELECT COUNT(*) FROM activities WHERE content LIKE '%Trang: Đối tác Thử%'") == [(1,)])
++    kt('gửi lại cùng mã: không thêm khách, không thêm dòng', goi('khach', k)[0] == 200 and dem('0977000101') == 1 and ban("SELECT COUNT(*) FROM activities WHERE content LIKE '%Đối tác Thử%'") == [(1,)])
++    r = goi('tinh-trang', {'ma': 'thezela', 'ma_gui': ma(1)})
++    kt('xem tình trạng khách chưa mua: chỉ có don là null', r == (200, {'don': None}), r)
++    kt('mã không có thì trả như khách chưa mua; mã của landing, mã kèm chữ lạ thì từ chối', [goi('tinh-trang', {'ma': 'thezela', 'ma_gui': x})[0] for x in (ma(9), 'kw:abc:1', ma(1) + '&x=1', None)] == [200, 400, 400, 400])
++    kt('số sai thì CRM báo 400', goi('khach', {**k, 'ma_gui': ma(2), 'sdt': '12'})[0] == 400)
++    kt('thân hỏng, không phải đối tượng: 400, không lộ chi tiết', [goi('khach', x) for x in (b'{', b'[]')] == [(400, {'loi': 'Dữ liệu gửi lên chưa đúng'})] * 2)
++    chu.post('/tt/api/du-an/bat', {'ma': 'thezela', 'bat': False})
++    kt('dự án tắt: 503, không mất dấu để gửi lại', goi('khach', {**k, 'ma_gui': ma(3), 'sdt': '0977000103'})[0] == 503)
++    with open(os.path.join(m.tam, 'ra.log'), encoding='utf-8', errors='replace') as f:
++        vet = f.read()
++    kt('nhật ký không có khóa, số khách', KHOA not in vet and '09770001' not in vet)
+diff --git a/trung_tam/may_chu.py b/trung_tam/may_chu.py
+index b72003c..8c6be8d 100644
+--- a/trung_tam/may_chu.py
++++ b/trung_tam/may_chu.py
+@@ -15,7 +15,7 @@ import time
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from urllib.parse import parse_qsl, quote, unquote
+ 
+-from . import anh, api_sao_luu, bat_thuong, cho_mo, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
++from . import anh, api_sao_luu, bat_thuong, cho_mo, cong_dt, cua_cong_api, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
+ from .chan_don import MOT_LAN
+ from .nen import ROUTES, Ctx, Loi, Tep
+ from .noi import don_may, rut, san
+@@ -224,6 +224,8 @@ class H(BaseHTTPRequestHandler):
+                 return cong_dt.phuc_vu(self, method, d, q, int(n))
+             if d.startswith(nhan_khach.DUONG):  # landing page gửi khách vào: chỉ ghi, tự xét trang và mã form
+                 return nhan_khach.nhan(self, method, d, int(n))
++            if d.startswith(cua_cong_api.DUONG):  # cổng API cho đối tác chạy trên cùng máy, tự kiểm chữ ký. Mặc định đóng
++                return cua_cong_api.phuc_vu(self, method, d, int(n))
+             if d.startswith('/tt/api/'):
+                 return self.api(method, d, q, int(n))
+             if method == 'GET' and d == '/':

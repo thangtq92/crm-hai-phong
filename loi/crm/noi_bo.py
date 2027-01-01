@@ -131,14 +131,15 @@ def so_ngay(db, b, q):
     kq = du_an.luat().so_ngay(db, tu, den)
     if not du_an.DV and (g := nguon_so.goc(db)):
         kq['nay']['nguon'] = g | {'cho': nguon_so.cho_xac_nhan(db, core.hom_nay(), core.hom_nay())}
-    return kq | ({'dich_vu': dv_noi_bo.toan_canh(db)} if du_an.DV else {})
+    xoa = db.execute('SELECT value FROM settings WHERE key=?', (mau_kho.XOA_LUC,)).fetchone()
+    return kq | ({'dich_vu': dv_noi_bo.toan_canh(db)} if du_an.DV else {}) | ({'mau_xoa_luc': xoa[0]} if xoa else {})
 
 
 def so_ban_do(db, b, q):
     tu, den = doc_ngay(q.get('tu'), 'Từ ngày'), doc_ngay(q.get('den'), 'Đến ngày')
     if not tu <= den or core.cong_ngay(tu, 370) < den:
         raise Loi('Khoảng ngày chưa đúng')
-    return ban_do.du_lieu(db, tu, den)
+    return ban_do.du_lieu(db, tu, den, ca_mau=False)
 
 
 def so_toan_canh(db, b, q):
@@ -262,7 +263,7 @@ def tu_sua(db, b, q):
 
 
 def mau(db, b, q):
-    return mau_kho.dem(db)
+    return mau_kho.se_xoa(db)
 
 
 def mau_tao(db, b, q):
@@ -277,9 +278,7 @@ def mau_tao(db, b, q):
 
 def mau_xoa(db, b, q):
     """Chủ hệ thống xóa mọi dữ liệu mẫu để chạy thật. giu: nhân viên đang nối với tài khoản, không xóa."""
-    so = mau_kho.xoa_het(db, [doc_int(i, 'Mã người') for i in b.get('giu') or []])
-    nhat_ky(db, None, 'Xóa dữ liệu mẫu từ Trung tâm', f"{so['khach']} khách, {so['don']} đơn, {so['nv']} nhân viên")
-    return so
+    return mau_kho.xoa_an_toan(db, None, 'Xóa dữ liệu mẫu từ Trung tâm', [doc_int(i, 'Mã người') for i in b.get('giu') or []])
 
 
 def sao_luu_ngay(db, b, q):

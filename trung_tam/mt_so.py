@@ -133,6 +133,8 @@ def tinh(nguon, ma, tu, den, kho=None, nguoi=None):
     ds = cac_du_an(ma, nguon in DV)
     if not ds:
         return None, 'Dự án đang tắt'
+    thu = {r[0] for r in nen.db().execute("SELECT d.ma FROM du_an d JOIN so_nay s ON s.du_an_id=d.id WHERE json_extract(s.nay,'$.chi_mau')")}
+    ds = [m for m in ds if m not in thu] or ds  # dự án còn dùng thử bằng khách mẫu không kéo số chung của công ty về chưa có
     if nguoi is not None:
         return _rieng(nguon, ds, tu, den, kho, nguoi)
     cot = NGUON[nguon][4]

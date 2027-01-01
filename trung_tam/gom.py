@@ -27,11 +27,11 @@ def _cong(ngay, n):
 
 def _lay(ma, tu):
     den, da = hom_nay(), du_an.theo_ma(ma)
-    ngay, luc, a = {}, bay_gio(), tu
+    ngay, luc, a, kq = {}, bay_gio(), tu, {}
     while a <= den:  # dự án nhận tối đa khoảng 3 năm mỗi lần hỏi
         b = min(den, _cong(a, 999))
         kq = du_an.goi(ma, 'GET', f'/noi-bo/so-ngay?tu={a}&den={b}', cho=60)
-        ngay.update(kq.get('ngay') or {})
+        ngay.update({} if kq.get('chi_mau') else kq.get('ngay') or {})  # dự án mới có mỗi khách mẫu: chưa có số nào, không phải 0
         a = _cong(b, 1)
     khoa = sorted({k for o in ngay.values() for k in o if k in KHOA})
     # Ngày bằng 0 không cần lưu: dự án có nộp chỉ số đó (khoa) mà không có dòng nghĩa là 0
@@ -41,8 +41,11 @@ def _lay(ma, tu):
         d.executemany('INSERT INTO so_ngay VALUES(?,?,?,?,?)', ds)
         d.execute("""INSERT INTO so_nay(du_an_id,nay,ghi_chu,khoa,tu_nguon,luc,toan_bo) VALUES(?,?,?,?,?,?,?) ON CONFLICT(du_an_id) DO UPDATE SET
             nay=excluded.nay, ghi_chu=excluded.ghi_chu, khoa=excluded.khoa, tu_nguon=excluded.tu_nguon, luc=excluded.luc, toan_bo=COALESCE(excluded.toan_bo,toan_bo)""",
-                  (da['id'], json.dumps((kq.get('nay') or {}) | ({'dich_vu': kq['dich_vu']} if kq.get('dich_vu') else {}), ensure_ascii=False), json.dumps(kq.get('ghi_chu') or {}, ensure_ascii=False), json.dumps(khoa),
+                  (da['id'], json.dumps((kq.get('nay') or {}) | {k: kq[k] for k in ('dich_vu', 'chi_mau') if kq.get(k)}, ensure_ascii=False), json.dumps(kq.get('ghi_chu') or {}, ensure_ascii=False), json.dumps(khoa),
                    str(kq.get('tu_nguon') or '')[:100], luc, luc if tu == TU_DAU else None))
+        cu = d.execute('SELECT toan_bo FROM so_nay WHERE du_an_id=?', (da['id'],)).fetchone()[0] or ''
+    if tu != TU_DAU and (kq.get('mau_xoa_luc') or '') >= (cu or '0'):
+        lay(ma, TU_DAU)  # dự án vừa xóa khách mẫu: lấy lại cả số cũ đã lẫn mẫu, không chờ lượt đêm
 
 
 def lay(ma, tu=None):

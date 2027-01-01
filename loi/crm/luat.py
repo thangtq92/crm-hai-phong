@@ -6,6 +6,18 @@ from . import du_an
 from .core import bo_dau, cong_ngay, hom_nay, ngay_vn, rows
 from .doanh_so import DON, HONG, KHACH, TINH
 
+CAMP_THAT = 'camp_id NOT IN(SELECT id FROM mkt_camp WHERE mau=1)'
+
+
+def bo_mau(db, cot='o.customer_id'):
+    """Điều kiện SQL bỏ phần của khách mẫu, cot: cột giữ mã khách. Số nộp Trung tâm luôn kèm điều kiện này; kho không có khách mẫu thì là '1', câu tính y như không lọc."""
+    return f'{cot} NOT IN(SELECT id FROM customers WHERE mau=1)' if db.execute('SELECT 1 FROM customers WHERE mau=1 LIMIT 1').fetchone() else '1'
+
+
+def chi_mau(db):
+    """Dự án mới chỉ có khách mẫu, chưa có khách thật nào: mọi số bán hàng là chưa có, không phải 0."""
+    return bool(db.execute('SELECT EXISTS(SELECT 1 FROM customers WHERE mau=1) AND NOT EXISTS(SELECT 1 FROM customers WHERE mau=0)').fetchone()[0])
+
 
 class Luat:
     def tam_dung_ban(self, c):
@@ -71,9 +83,9 @@ class Luat:
         """Dự án có màn riêng ghi kết quả gọi cứu đơn: trả biểu thức SQL ra lúc gọi gần nhất, o là orders. Rỗng là không có."""
         return ''
 
-    def so_ngay(self, db, tu, den):
-        """Số nộp Trung tâm, xem GIAO-KEO.md mục 5. Cùng cách tính với màn Báo cáo: đếm đơn chỉ đếm loại Bán, tiền gồm cả tiền thu thêm của đơn đổi."""
-        ky = (tu, cong_ngay(den, 1))
+    def so_ngay(self, db, tu, den, ca_mau=False):
+        """Số nộp Trung tâm, xem GIAO-KEO.md mục 5. Không gồm khách mẫu; ca_mau: gồm cả mẫu, chỉ cho màn trong dự án. chi_mau: chưa có khách thật nên các số 0 nghĩa là chưa có. Cùng cách tính với màn Báo cáo: đếm đơn chỉ đếm loại Bán, tiền gồm cả tiền thu thêm của đơn đổi."""
+        ky, t, viec = (tu, cong_ngay(den, 1)), *(('1', '1') if ca_mau else (bo_mau(db), bo_mau(db, 'customer_id')))
         ngay, d = {}, tu
         while d <= den:
             ngay[d] = dict.fromkeys(('khach_moi', 'don_moi', 'doanh_so', 'tien_giao', 'tien_thu', 'don_hoan', 'tien_hoan', 'lien_he'), 0)
@@ -82,39 +94,41 @@ class Luat:
         def nap(lenh, *khoa):
             for r in db.execute(lenh, ky):
                 ngay[r[0]].update({k: r[i] or 0 for i, k in enumerate(khoa, 1)})
-        nap(f"SELECT substr(c.created,1,10), COUNT(*) FROM customers c WHERE {KHACH} AND c.created>=? AND c.created<? GROUP BY 1", 'khach_moi')
-        nap(f"""SELECT substr(created,1,10), SUM(loai='Bán'), SUM(total) FROM orders o WHERE {DON}
+        nap(f"SELECT substr(c.created,1,10), COUNT(*) FROM customers c WHERE {KHACH} AND {t.replace('o.customer_id', 'c.id')} AND c.created>=? AND c.created<? GROUP BY 1", 'khach_moi')
+        nap(f"""SELECT substr(created,1,10), SUM(loai='Bán'), SUM(total) FROM orders o WHERE {DON} AND {t}
             AND created>=? AND created<? GROUP BY 1""", 'don_moi', 'doanh_so')
-        nap(f"""SELECT substr(closed_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND status='Giao thành công' AND closed_at>=? AND closed_at<?
+        nap(f"""SELECT substr(closed_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND {t} AND status='Giao thành công' AND closed_at>=? AND closed_at<?
             GROUP BY 1""", 'tien_giao')
-        nap(f"""SELECT substr(closed_at,1,10), SUM(loai='Bán'), SUM(total) FROM orders o WHERE {HONG} AND closed_at>=? AND closed_at<?
+        nap(f"""SELECT substr(closed_at,1,10), SUM(loai='Bán'), SUM(total) FROM orders o WHERE {HONG} AND {t} AND closed_at>=? AND closed_at<?
             GROUP BY 1""", 'don_hoan', 'tien_hoan')
-        nap(f"SELECT substr(paid_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND paid_at>=? AND paid_at<? GROUP BY 1", 'tien_thu')
-        nap("SELECT substr(created,1,10), COUNT(*) FROM activities WHERE type='lien_he' AND created>=? AND created<? GROUP BY 1", 'lien_he')
+        nap(f"SELECT substr(paid_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND {t} AND paid_at>=? AND paid_at<? GROUP BY 1", 'tien_thu')
+        nap(f"SELECT substr(created,1,10), COUNT(*) FROM activities WHERE type='lien_he' AND {viec} AND created>=? AND created<? GROUP BY 1", 'lien_he')
 
         def mot(lenh, *a):
             return db.execute(lenh, a).fetchone()[0]
-        return {'ngay': ngay, 'nay': {
-            'khach_tong': mot('SELECT COUNT(*) FROM customers'), 'khach_kho': mot('SELECT COUNT(*) FROM customers WHERE trong_kho=1'),
-            'qua_han': mot("SELECT COUNT(*) FROM tasks WHERE status='cho' AND due<?", hom_nay()),
-            'su_co_mo': mot("SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý'"),
-            'chua_giao_ai': mot('SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0')},
+        that, trong = '1' if ca_mau else 'mau=0', not ca_mau and chi_mau(db)
+        return {'ngay': ngay, 'nay': {} if trong else {
+            'khach_tong': mot(f'SELECT COUNT(*) FROM customers WHERE {that}'), 'khach_kho': mot(f'SELECT COUNT(*) FROM customers WHERE trong_kho=1 AND {that}'),
+            'qua_han': mot(f"SELECT COUNT(*) FROM tasks WHERE status='cho' AND due<? AND {viec}", hom_nay()),
+            'su_co_mo': mot(f"SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý' AND {viec}"),
+            'chua_giao_ai': mot(f'SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0 AND {that}')},
+            'chi_mau': trong,
             'ghi_chu': {'doanh_so': 'Đơn tạo trong ngày, gồm phí giao, trừ đơn hủy và hoàn'}, 'tu_nguon': 'CRM'}
 
     def ban_theo_nguoi(self, db, tu, den):
-        """Bán hàng trong kỳ chia theo người bán, cho Tổng quan 360: [{id, ten, don, tien, lai}]. Cộng lại phải bằng so_ngay cùng kỳ.
+        """Bán hàng trong kỳ chia theo người bán, cho Tổng quan 360: [{id, ten, don, tien, lai}]. Cộng lại phải bằng so_ngay cùng kỳ, cũng không gồm khách mẫu.
         id = users.id hoặc None; ten chỉ cần khi không có id; cả hai trống = chưa rõ người bán. lai = đơn của khách đã từng mua."""
         from .toan_canh import khach_cu  # muộn để khỏi vòng
         return rows(db.execute(f"""SELECT o.user_id id, '' ten, SUM(o.loai='Bán') don, SUM(o.total) tien, SUM({khach_cu(db)}) lai
-            FROM orders o WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1""", (tu, cong_ngay(den, 1))))
+            FROM orders o WHERE {DON} AND {bo_mau(db)} AND o.created>=? AND o.created<? GROUP BY 1""", (tu, cong_ngay(den, 1))))
 
     def ads_theo_nguoi(self, db, tu, den):
         """Quảng cáo trong kỳ chia theo người làm chiến dịch, cho bảng Vinh danh: [[mã người hoặc None, tên, chi, doanh thu, đơn]]."""
-        if not db.execute('SELECT 1 FROM mkt_chi WHERE ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
+        if not db.execute(f'SELECT 1 FROM mkt_chi WHERE {CAMP_THAT} AND ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
             return []
         from . import mkt_quang_cao
         ai, kq = {r[0]: r[1] for r in db.execute('SELECT id,nguoi FROM mkt_camp')}, {}
-        for c in mkt_quang_cao.tinh(db, tu, den)['camp']:
+        for c in mkt_quang_cao.tinh(db, tu, den, ca_mau=False)['camp']:
             if ai.get(c['id']) and c['chi']:
                 g = kq.setdefault(ai[c['id']], [ai[c['id']], '', 0, 0, 0])
                 g[2], g[3], g[4] = g[2] + c['chi'], g[3] + c['doanh_thu'], g[4] + c['don']
@@ -140,7 +154,7 @@ class Luat:
         """Các ngày đã nhập đủ chi phí quảng cáo trong kỳ. Đơn vẫn về ở ngày chưa nhập chi phí, nên ROAS của kỳ thiếu ngày sẽ đẹp hơn thật.
         Camp chưa tạm dừng mà 14 ngày trước đó có chi, hoặc camp có chi cả trước lẫn sau, thì ngày ở giữa phải có dòng chi (kể cả 0đ) mới tính là đủ."""
         camp, chay = {}, {r[0] for r in db.execute("SELECT id FROM mkt_camp WHERE trang_thai NOT IN('Tạm dừng','Đã kết thúc')")}
-        for r in db.execute('SELECT camp_id,ngay,chi FROM mkt_chi WHERE ngay BETWEEN ? AND ?', (cong_ngay(tu, -14), den)):
+        for r in db.execute(f'SELECT camp_id,ngay,chi FROM mkt_chi WHERE {CAMP_THAT} AND ngay BETWEEN ? AND ?', (cong_ngay(tu, -14), den)):
             camp.setdefault(r[0], {})[r[1]] = r[2]
         thieu, co = set(), {n for ds in camp.values() for n, chi in ds.items() if chi > 0 and n >= tu}
         for i, ds in camp.items():
@@ -153,10 +167,10 @@ class Luat:
 
     def quang_cao(self, db, tu, den):
         """Quảng cáo trong kỳ, cho Tổng quan 360: {ads: None hoặc {chi, dt, don, tin, roas, hoa_von}, hoa_hong: None hoặc số tiền, nguon: chữ ngắn}. Chưa có số thì None."""
-        luc = db.execute('SELECT MAX(luc) FROM mkt_chi WHERE ngay BETWEEN ? AND ?', (tu, den)).fetchone()[0]
+        luc = db.execute(f'SELECT MAX(luc) FROM mkt_chi WHERE {CAMP_THAT} AND ngay BETWEEN ? AND ?', (tu, den)).fetchone()[0]
         if luc is None:
             return dict(ads=None, hoa_hong=None, nguon='')
         from . import mkt_quang_cao
-        t = mkt_quang_cao.tinh(db, tu, den)['tong']
+        t = mkt_quang_cao.tinh(db, tu, den, ca_mau=False)['tong']
         return dict(ads=dict(chi=t['chi'], dt=t['doanh_thu'], don=t['don'], tin=None, roas=t['roas'], hoa_von=t['hoa_von']), hoa_hong=None,
                     nguon='Chi phí nhập ở màn Quảng cáo' + (f', cập nhật {luc[11:16]} {ngay_vn(luc)}' if luc else ''))

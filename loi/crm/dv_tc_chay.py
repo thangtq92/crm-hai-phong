@@ -7,8 +7,9 @@ import json
 import logging
 import threading
 
-from . import core, dv_tc as T, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo
-from .core import Loi, bay_gio, chen, hom_nay, one, rows, sua
+from . import core, dv_tc as T, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo, dv_tc_so as S
+from .core import Loi, bay_gio, chen, one, rows, sua
+from .dv_tc_so import GOC_GOI_Y, han, qua_tran  # noqa: F401 - nơi khác vẫn gọi qua tệp này
 
 CHU_MOT_TOKEN = 2  # tiếng Việt có dấu: khoảng 2 chữ cái một token, tính dư để không báo thấp hơn thật
 RA_UOC = {'lam': 4000, 'chot': 4500, 'soi': 2500, 'soi_so': 2000, 'soi_loi': 2000}  # token trả lời thường gặp
@@ -51,31 +52,7 @@ def vong_nay(db, l, bs):
     return dict(gop_y=g[0], truoc=truoc[0] if truoc else '', lam=b['lam']['md'], kiem=[(k, json.loads(x['kiem'])) for k, x in b.items() if x['kiem']])
 
 
-# ---------- Trần chi ----------
-GOC_GOI_Y = 900_000_000  # mã lượt từ số này là lần nhờ AI điền phiếu (dv_ap_goi_y), không phải lượt của Trợ lý
-
-
-def da_dung(db):
-    """(số lượt, USD) hôm nay. Gợi ý điền phiếu chỉ tính tiền, không ăn vào số lượt. Một vòng của một lượt tính là một lượt; bước đang chạy tính theo mức cao nhất."""
-    r = db.execute('SELECT COUNT(DISTINCT CASE WHEN luot_id<? THEN luot_id*100+vong END),COALESCE(SUM(usd),0) FROM dv_tc_goi WHERE ngay=?', (GOC_GOI_Y, hom_nay())).fetchone()
-    return r[0], round(r[1], 4)
-
-
-def han(db):
-    c = T.cai(db)
-    lan, usd = da_dung(db)
-    return dict(tran_lan=c['tran_lan'], tran_usd=c['tran_usd'], lan=lan, usd=usd, nguong=c['nguong'])
-
-
-def qua_tran(db, cao, da_tinh=False):
-    """Câu báo khi thêm mức cao này là vượt trần, '' là còn chạy được. da_tinh: vòng này đã tính vào số lượt hôm nay."""
-    h = han(db)
-    if (da_tinh or h['lan'] < h['tran_lan']) and h['usd'] + (cao or 0) <= h['tran_usd']:
-        return ''
-    s = lambda n: f'{n:.2f}'.replace('.', ',')  # noqa: E731
-    return f"Hôm nay đã dùng {h['lan']} lượt, {s(h['usd'])} USD, thêm bước này là quá trần {h['tran_lan']} lượt hoặc {s(h['tran_usd'])} USD mỗi ngày. Mai chạy tiếp, nhờ quản lý nâng trần, hoặc dùng cổng Chép sang AI khác"
-
-
+# ---------- Ước chi phí ----------
 def uoc(db, l):
     """Ước chi phí cả vòng đầu. l như một dòng dv_tc_luot (chưa cần lưu). -> {usd, cao, chu, ctx_bo, canh}. usd None: có cổng chưa nhập giá."""
     s = L.soan(db, l, 'lam', {})
@@ -117,7 +94,7 @@ def _hong(db, b, loi, tam=False):
             luc = _sau(THU_SAU[thu])
             loi, thu = f'{loi}{HEN}{luc[11:16]}', thu + 1
         else:
-            loi += f'. Đã tự thử lại {thu} lần, bấm Chạy lại bước này khi bên đó hết bận'
+            loi += f". Đã tự thử lại {thu} lần, bấm Chạy lại bước này {'khi bên đó hết bận' if 'đang bận' in loi else 'để thử tiếp'}"
     sua(db, 'dv_tc_buoc', b['id'], dict(tt='hong', loi=loi, xong=bay_gio(), thu=thu, thu_luc=luc))
 
 
@@ -132,12 +109,11 @@ def _mo(db, l, b, bs):
             raise Loi(ly)
         m, s = C.model(db, b['cong']), L.soan(db, l, b['k'], vong_nay(db, l, bs))
         cao = C.tien(db, b['cong'], m, (len(s['ctx']) + len(s['he']) + len(s['nd'])) // CHU_MOT_TOKEN, C.RA_TOI_DA)
-        da = db.execute('SELECT 1 FROM dv_tc_goi WHERE ngay=? AND luot_id=? AND vong=? LIMIT 1', (hom_nay(), l['id'], l['vong'])).fetchone()
-        if q := qua_tran(db, cao, bool(da)):
+        if q := qua_tran(db, cao, S.da_mo(db, l)):
             raise Loi(q)
     except Loi as e:
         return _hong(db, b, e.msg)
-    g = chen(db, 'dv_tc_goi', dict(buoc_id=b['id'], luot_id=l['id'], vong=l['vong'], ngay=hom_nay(), cong=b['cong'], model=m, usd=cao, luc=bay_gio()))
+    g = S.ghi(db, buoc_id=b['id'], luot_id=l['id'], vong=l['vong'], cong=b['cong'], model=m, usd=cao)
     sua(db, 'dv_tc_buoc', b['id'], dict(tt='dang', model=m, bat_dau=bay_gio(), xong='', loi='', goi_id=g))
     threading.Thread(target=_nen, args=(g, b['id'], b['cong'], m, C.khoa(b['cong']), s), daemon=True, name='tro-ly').start()
 
@@ -206,7 +182,7 @@ def nhan(db, b, chu):
 
 
 def _nen(g, bid, cong, m, khoa, s):
-    """Luồng nền. Chờ được khóa nghĩa là lệnh mở bước đã lưu xong; lệnh đó hỏng thì không có dòng sổ, không gọi ra ngoài."""
+    """Luồng nền. Chờ được khóa nghĩa là lệnh mở bước đã lưu xong; lệnh đó hỏng thì dòng sổ mất theo, mã không cấp lại cho ai, nên không gọi ra ngoài."""
     with core.LOCK:
         if not core.db().execute("SELECT 1 FROM dv_tc_goi g JOIN dv_tc_buoc b ON b.id=g.buoc_id AND b.goi_id=g.id AND b.tt='dang' WHERE g.id=?", (g,)).fetchone():
             return

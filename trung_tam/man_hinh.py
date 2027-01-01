@@ -33,6 +33,7 @@ MAN = {
     'bao-cao-nguoi': ('Báo cáo công việc', 'Từng người trong đội xong gì, đang làm gì, trễ và vướng ở đâu, theo ngày hoặc tuần.', 'viec', 'bang', '#2f7de1'),
     'bao-cao-tuan': ('Báo cáo tuần dự án', 'Tuần này xong gì, tuần tới làm gì, đang vướng ở đâu.', 'lich', 'the', '#1f9d6b'),
     'tri-thuc': ('Kho tri thức', 'Tài liệu, số liệu đã chốt và câu không được dùng của dự án.', 'kho', 'the', '#7a5bd0'),
+    'tuan-dau': ('Kết quả tuần đầu', 'Sau bảy ngày dùng: bao nhiêu khách được gọi, bao nhiêu đơn, khách nào chưa ai gọi.', 'lich', 'cot', '#1f9d6b'),
     'viec': ('Việc hôm nay', 'Danh sách khách cần gọi, cần chăm trong ngày, việc gấp nằm trên đầu.', 'viec', 'bang', '#2f7de1'),
     'tin-nhan': ('Tin nhắn khách', 'Đọc và trả lời tin nhắn của khách từ các trang bán hàng, lên đơn ngay trong khung chat.', 'chat', 'chat', '#1f9bb5'),
     'lich': ('Lịch chăm sóc', 'Lịch hẹn gọi lại và chăm khách theo ngày, theo tuần, theo từng người.', 'lich', 'lich', '#d98a16'),

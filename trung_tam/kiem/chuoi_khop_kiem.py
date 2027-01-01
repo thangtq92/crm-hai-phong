@@ -39,6 +39,8 @@ def lech(c, d):
         ra.append(f'dài hơn {B.TRAN} bước')
     if c['bai'] and c['bai'] not in ma:
         ra.append(f"bước có bài {c['bai']} không nằm trong chuỗi")
+    if c['tra'] != ma[-2] or c['bai'] and c['bai'] != c['tra']:
+        ra.append(f"trả lại ở cổng cuối phải về bước ngay trước bước soát, đang về {c['tra']}")
     return ra
 
 
@@ -59,7 +61,7 @@ for k, c in B.CHUOI.items():
     kt(f'chuỗi {k} khớp với Trung tâm', not lech(c, DOI[k]), lech(c, DOI[k]))
     # Thử làm lệch để chắc bài kiểm này bắt được, không phải xanh suông
     b = c['buoc']
-    for ten, xau in (('đổi tên cổng', {**c, 'cong': {**c['cong'], 1: 'Tên khác'}}), ('bỏ cổng cuối', {**c, 'buoc': (*b[:-1], (*b[-1][:2], 0))}), ('vai lạ', {**c, 'buoc': (('khong-co', 'X', 0), *b[1:])}), ('đảo bước', {**c, 'buoc': (b[1], b[0], *b[2:])})):
+    for ten, xau in (('trả về sai bước', {**c, 'tra': b[0][0]}), ('đổi tên cổng', {**c, 'cong': {**c['cong'], 1: 'Tên khác'}}), ('bỏ cổng cuối', {**c, 'buoc': (*b[:-1], (*b[-1][:2], 0))}), ('vai lạ', {**c, 'buoc': (('khong-co', 'X', 0), *b[1:])}), ('đảo bước', {**c, 'buoc': (b[1], b[0], *b[2:])})):
         kt(f'chuỗi {k}: {ten} thì bị bắt', lech(xau, DOI[k]))
 print(f'Đạt {dat}, hỏng {hong}')
 sys.exit(1 if hong else 0)

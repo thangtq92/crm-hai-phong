@@ -32,13 +32,13 @@ def goi(t, **q):
 def kiem(t):
     ok, ql = t.ok, t.ql
     that = t.khach(t.s1)
-    ok('chưa có mẫu: đếm bằng 0', {k: v for k, v in goi(t, viec='GET', duong='/noi-bo/mau').items() if k != 'that'} == dict(khach=0, nv=0, phieu=0, don=0))
+    ok('chưa có mẫu: đếm bằng 0', {k: v for k, v in goi(t, viec='GET', duong='/noi-bo/mau').items() if k not in ('that', 'giu', 'giu_khach', 've_chua_giao')} == dict(khach=0, nv=0, phieu=0, don=0))
     for i in range(1, 4):
         t.sql("INSERT INTO users(name,role,active,mau) VALUES(?,'sale',1,1)", f'Mẫu {i}')
     m1, m2, m3 = (r[0] for r in t.sql('SELECT id FROM users WHERE mau=1 ORDER BY id'))
-    t.sql("INSERT INTO customers(name,phone,owner_id,mau,created,updated) VALUES('Khách giả','0911222333',?,1,datetime('now'),datetime('now'))", m1)
+    t.sql("INSERT INTO customers(name,phone,owner_id,mau,created,updated) VALUES('Khách giả (mẫu)','0000000001',?,1,datetime('now'),datetime('now'))", m1)
     k = t.sql('SELECT MAX(id) FROM customers')[0][0]
-    t.sql("INSERT INTO orders(customer_id,user_id,subtotal,total,receiver,phone,address,pay,eta,created) VALUES(?,?,0,0,'x','0','x','COD','2026-01-01',datetime('now'))", k, m1)
+    t.sql("INSERT INTO orders(customer_id,user_id,subtotal,total,receiver,phone,address,pay,eta,created) VALUES(?,?,0,0,'x','0000000001','x','COD','2026-01-01',datetime('now'))", k, m1)
     t.sql('UPDATE customers SET owner_id=? WHERE id=?', m2, that)
     dem = goi(t, viec='GET', duong='/noi-bo/mau')
     ok('đếm đúng', (dem['khach'], dem['don'], dem['nv']) == (1, 1, 3) and dem['that'] >= 1, dem)

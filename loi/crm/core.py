@@ -140,7 +140,9 @@ def _them_cot(schema):
 
 CHI_MUC = """
 DROP INDEX IF EXISTS c_owner; DROP INDEX IF EXISTS t_c; DROP INDEX IF EXISTS o_c; DROP INDEX IF EXISTS a_ngay;
-CREATE INDEX IF NOT EXISTS c_nv ON customers(owner_id, updated);
+DROP INDEX IF EXISTS c_nv;
+-- Hai cột sau để đếm khách của một người khỏi đọc từng dòng khách. Đừng đưa trong_kho lên trước updated: SQLite sẽ bỏ c_moi, c_tt2, màn quản lý chậm đi
+CREATE INDEX IF NOT EXISTS c_nv2 ON customers(owner_id, updated, trong_kho, status);
 CREATE INDEX IF NOT EXISTS c_moi ON customers(updated);
 CREATE INDEX IF NOT EXISTS c_tao ON customers(created);
 DROP INDEX IF EXISTS c_tt;
@@ -163,7 +165,8 @@ CREATE INDEX IF NOT EXISTS o_thu ON orders(paid_at, cu, status, pay, eta, total)
 -- Đừng thêm chỉ mục rộng trên orders mở đầu bằng status: SQLite bỏ o_dong để dùng nó, báo cáo doanh số chậm hơn gấp đôi
 CREATE INDEX IF NOT EXISTS o_dong ON orders(closed_at);
 CREATE INDEX IF NOT EXISTS d_don ON don_dong(order_id);
-CREATE INDEX IF NOT EXISTS d_ma ON don_dong(ma, order_id);
+DROP INDEX IF EXISTS d_ma;
+CREATE INDEX IF NOT EXISTS d_ma2 ON don_dong(ma, order_id, tang);
 CREATE INDEX IF NOT EXISTS o_tao ON orders(created);
 CREATE INDEX IF NOT EXISTS o_trong ON orders(customer_id, nguon, status, total) WHERE hang='';
 CREATE INDEX IF NOT EXISTS o_ngoai ON orders(ma_ngoai) WHERE ma_ngoai<>'';

@@ -3,6 +3,7 @@ Chỉ đọc. Không trả tên, số điện thoại hay nội dung về khách
 from . import du_an
 from .core import bay_gio, cong_ngay, hom_nay, nho
 from .doanh_so import DON
+from .luat import bo_mau
 
 BAY = ('viec_han', 'dung_hen', 'lien_he', 'ngay_lam', 'nhan', 'chot')  # số thô 7 ngày, cùng cách tính với báo cáo Nhân sự
 TOI_DA = 3000  # số việc mỗi loại trong một ngày
@@ -19,7 +20,8 @@ CAU = {
 def du_lieu(db, ngay):
     """{loại: [[HH:MM:SS, mã người hoặc None, tiền]], khong_gio: [[mã người hoặc None, số đơn, tiền]]} của ngày đó."""
     k = (ngay, cong_ngay(ngay, 1), TOI_DA)
-    kq = {loai: [[r['luc'][11:19] or '00:00:00', r['ai'], r['tien'] or 0] for r in db.execute(cau, k)] for loai, cau in CAU.items()}
+    t = bo_mau(db, 'customer_id')
+    kq = {loai: [[r['luc'][11:19] or '00:00:00', r['ai'], r['tien'] or 0] for r in db.execute(cau.replace(' ORDER BY', f' AND {t} ORDER BY'), k)] for loai, cau in CAU.items()}
     kq['khong_gio'] = _khop(kq, du_an.luat().ban_theo_nguoi(db, ngay, ngay))
     if ngay == hom_nay():
         kq['tung_nguoi'] = tung_nguoi(db, ngay, bay_gio()[11:16])
@@ -29,12 +31,12 @@ def du_lieu(db, ngay):
 def tung_nguoi(db, nay, gio):
     """[[mã người, {viec: [[mức ưu tiên, loại việc, số]], hen: [giờ, loại]|None, bay: {số thô 7 ngày}}]]: việc đang giữ lúc này và 7 ngày gần nhất tính cả hôm nay.
     Mức ưu tiên xếp như màn Việc hôm nay: sự cố, đến giờ hẹn, quá hạn, trong hôm nay."""
-    kq = {}
+    kq, t = {}, bo_mau(db, 'customer_id')
     cua = lambda i: kq.setdefault(i, dict(viec=[], hen=None, bay=dict.fromkeys((*BAY, 'don', 'tien'), 0)))  # noqa: E731
-    for r in db.execute("""SELECT owner_id ai, CASE WHEN kind='su_co' THEN 0 WHEN due=? AND gio<>'' AND gio<=? THEN 1 WHEN due<? THEN 2 ELSE 3 END uu, kind, COUNT(*) so
-        FROM tasks WHERE status='cho' AND due<=? AND owner_id IS NOT NULL GROUP BY 1,2,3 ORDER BY 1,2,4 DESC""", (nay, gio, nay, nay)):
+    for r in db.execute(f"""SELECT owner_id ai, CASE WHEN kind='su_co' THEN 0 WHEN due=? AND gio<>'' AND gio<=? THEN 1 WHEN due<? THEN 2 ELSE 3 END uu, kind, COUNT(*) so
+        FROM tasks WHERE status='cho' AND due<=? AND owner_id IS NOT NULL AND {t} GROUP BY 1,2,3 ORDER BY 1,2,4 DESC""", (nay, gio, nay, nay)):
         cua(r['ai'])['viec'].append([r['uu'], r['kind'], r['so']])
-    for r in db.execute("SELECT owner_id ai, MIN(gio) gio, kind FROM tasks WHERE status='cho' AND due=? AND gio>? AND owner_id IS NOT NULL GROUP BY 1", (nay, gio)):
+    for r in db.execute(f"SELECT owner_id ai, MIN(gio) gio, kind FROM tasks WHERE status='cho' AND due=? AND gio>? AND owner_id IS NOT NULL AND {t} GROUP BY 1", (nay, gio)):
         cua(r['ai'])['hen'] = [r['gio'], r['kind']]
     for i, so in nho(db, 'van_phong_bay', nay, lambda: _bay_ngay(db, cong_ngay(nay, -6), nay)).items():
         cua(i)['bay'].update(so)
@@ -43,12 +45,13 @@ def tung_nguoi(db, nay, gio):
 
 def _bay_ngay(db, tu, den):
     from .bc_nhan_su import _so  # muộn để khỏi vòng
-    kq = {i: {c: d[c] or 0 for c in BAY} for i, d in _so(db, tu, den)[0].items()}
+    kq = {i: {c: d[c] or 0 for c in BAY} for i, d in _so(db, tu, den, ca_mau=False)[0].items()}
     for r in du_an.luat().ban_theo_nguoi(db, tu, den):  # doanh số lấy đúng nguồn của màn Doanh số
         if r['id']:
             d = kq.setdefault(r['id'], {})
             d.update(don=d.get('don', 0) + (r['don'] or 0), tien=d.get('tien', 0) + (r['tien'] or 0))
-    return kq
+    mau = {r[0] for r in db.execute('SELECT id FROM users WHERE mau=1')}
+    return {i: d for i, d in kq.items() if i not in mau or any(d.values())}  # người mẫu chỉ còn khi đang đứng tên việc thật
 
 
 def _khop(kq, ban):

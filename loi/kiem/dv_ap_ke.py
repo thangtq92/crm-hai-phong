@@ -3,6 +3,7 @@ import json
 
 from kiem.dich_vu import ng
 from kiem.dv_ap import _goi, _lam, sua_khai
+from kiem.dv_tc import dat as bam_dat
 
 
 def _nang_cap(t, i):
@@ -50,7 +51,7 @@ def kiem(t):
     h = hm(d['hm_id'])
     ok('trả lại: hạng mục về đang làm, có lý do, bỏ tích', (h['tt'], h['tra'], xong(h['id'])) == (0, 'Chữ nhỏ quá, đổi nền sáng', []), h)
     _lam(a, d['luot_id'])
-    b.post('dv/tc/luot/duyet', id=d['luot_id'], dat=True, vong=2)
+    bam_dat(b, d['luot_id'], vong=2)
     h = hm(d['hm_id'])
     ke = t.sql('SELECT id FROM dv_hm WHERE truoc_id=?', h['id'])
     k = hm(ke[0][0])
@@ -88,7 +89,7 @@ def kiem(t):
     ko('người đứng tên không được trùng người duyệt', ql.post('dv/ap/sua', id=d3['id'], phu_id=B), 400)
     sua_hm(d3['hm_id'], lam_id=B, duyet_id=None, khach_duyet=True)
     _lam(a, d3['luot_id'])
-    b.post('dv/tc/luot/duyet', id=d3['luot_id'], dat=True, vong=1)
+    bam_dat(b, d3['luot_id'], vong=1)
     h3 = hm(d3['hm_id'])
     ke3 = lambda: len(t.sql('SELECT id FROM dv_hm WHERE truoc_id=?', h3['id']))  # noqa: E731
     ok('người làm tự duyệt đơn: hạng mục vẫn chờ người khác, chưa mở việc sau', h3['tt'] == 1 and 'duyet' in h3['nut'] and 'duyet' not in hm(h3['id'], b)['nut'] and ke3() == 0, h3['nut'])

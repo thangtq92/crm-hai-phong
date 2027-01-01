@@ -6,12 +6,21 @@ from . import du_an
 from .core import Loi, bo_dau, chuoi, doc_int, rows, sua
 
 
+def _danh_sach(chu):
+    """Cột lưu danh sách -> list. Một dòng hỏng thì coi như trống, để cả màn Sản phẩm vẫn mở được mà sửa lại dòng đó."""
+    try:
+        v = json.loads(chu or '[]')
+    except ValueError:
+        return []
+    return v if isinstance(v, list) else []
+
+
 def danh_muc(db, ca_ngung=False):
     """[{ma, ten, ngan, gia, gia_duyet, mau_sac[], size[], dang_ban, ...}] theo thứ tự quản lý xếp."""
     ds = rows(db.execute(f"SELECT * FROM san_pham {'' if ca_ngung else 'WHERE dang_ban=1 '}ORDER BY thu_tu, ten, ma"))
     for d in ds:
         for k in ('mau_sac', 'size', 'anh', 'thuoc_tinh'):
-            d[k] = json.loads(d[k] or '[]')
+            d[k] = _danh_sach(d[k])
         d['ngan'] = d['ngan'] or d['ten'] or d['ma']
         del d['gia_von']  # số nội bộ, không gửi xuống mọi máy; ai được xem thì lấy qua gia_von()
     return ds

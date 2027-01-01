@@ -1,4 +1,4 @@
-"""Việc trực của tám vai Phòng Công nghệ chưa có việc nào ở nv_ai_ca.py, để cả đội 13 người đều có phần. Chỉ đọc số đã đo sẵn, không gọi AI.
+"""Việc trực của các vai Phòng Công nghệ chưa có việc nào ở nv_ai_ca.py, để cả đội 15 người đều có phần. Chỉ đọc số đã đo sẵn, không gọi AI.
 
 Cùng quy ước với nv_ai_ca.do(): so = 0 là vừa đo và đã hết, không đo được thì không sinh ra việc. Vai nào bảy ngày không có việc ghi tên thì có một gợi ý nhẹ trong ngày."""
 import sqlite3
@@ -21,7 +21,9 @@ GOI = {
     'lap-trinh-man': 'Chọn một màn còn nặng, làm cho mở nhanh hơn',
     'kiem-thu': 'Chọn một chức năng chưa có phép kiểm, viết thêm',
     'bao-mat': 'Rà quyền của một đường gọi mới',
-    'dua-len': 'Xem lại bản vừa lên có lỗi mới không'}
+    'dua-len': 'Xem lại bản vừa lên có lỗi mới không',
+    'so-cuu': 'Đếm lỗi theo mã của khách thuê, xếp lỗi nặng lên trước',
+    'canh-han-muc': 'So số lần gọi AI trong tuần với trần đã duyệt'}
 
 
 def _ten_trong_so():

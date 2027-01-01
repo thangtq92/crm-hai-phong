@@ -18,7 +18,7 @@
   App.hangTinh = (host, loc) => host && App.nap(host, async () => {
     const d = await api.get('/api/bao_cao/tuy_chinh/hang_tinh', loc);
     const sot = [d.dang && `${fmt.so(d.dang)} đơn đang giao`, d.khong_hang && `${fmt.so(d.khong_hang)} đơn chưa ghi hãng`, d.khong_tinh && `${fmt.so(d.khong_tinh)} đơn không rõ tỉnh`].filter(Boolean);
-    ve(host, html`<section class="ht"><h3 class="tc-h3">Tỉnh nào nên dùng hãng nào</h3>
+    ve(host, html`<section class="ht-khoi"><h3 class="tc-h3">Tỉnh nào nên dùng hãng nào</h3>
       <p class="mo">Đơn có kết quả từ ${fmt.ngay(d.tu)} đến ${fmt.ngay(d.den)}${d.doi ? `, lấy đủ ${soNgay(d.tu, d.den) + 1} ngày cho đủ đơn` : ''}. Chỉ là gợi ý theo tỷ lệ hoàn, CRM không tự đổi hãng.</p>
       ${d.ds.length ? html`<div data-ht-bang></div>` : BCB.trong('Chưa có đơn nào vừa có kết quả vừa ghi hãng và tỉnh.')}
       <p class="mo bcb-chan">Số ngày đếm từ ngày gửi tới ngày khách nhận${d.phi ? ', phí là phí trả hãng mỗi đơn' : ''}; ${d.phi ? 'cả hai lấy' : 'lấy'} số ở giữa. Tỉnh gộp theo 34 tỉnh mới. Phần này theo ngày đơn có kết quả nên số có thể khác các số còn lại của báo cáo.${sot.length ? ` Chưa tính ${noi(sot)}.` : ''}</p></section>`);

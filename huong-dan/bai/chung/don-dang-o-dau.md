@@ -4,7 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong mười mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js
+tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js, loi/crm/nguon/pancake.py
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -24,6 +24,8 @@ len | [[Lên đơn]] | Tạo đơn mới.
 Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng nào, bao nhiêu đơn trễ. Không cần thì bấm nút Ẩn biểu đồ, muốn xem lại thì bấm lại nút đó.
 
 Dự án nối POS Cake thì bảng đơn có cột [[Tỷ lệ hoàn]] giữa Nguồn và Thu COD, cho biết khách này từng nhận hay hoàn hàng, theo số của POS Cake. Dấu gạch ngang là POS Cake chưa ghi đơn nào. Rê chuột vào để xem số đơn thành công và số đơn hoàn. Cuộn xuống thì tiêu đề bảng vẫn đứng yên.
+
+POS Cake không có ngày hẹn giao. Đơn lấy từ POS Cake mà chưa ai sửa ngày thì CRM hẹn tạm bằng ngày tạo đơn cộng {{loi/crm/nguon/pancake.py:HEN_GIAO}} ngày và ghi (ước tính). Số đơn trễ hẹn ở dự án nối POS Cake vì vậy cũng ghi (ước tính).
 
 ## Đơn này còn thu bao nhiêu
 

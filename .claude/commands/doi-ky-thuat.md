@@ -1,5 +1,5 @@
 ---
-description: Giao một việc cho cả đội kỹ thuật 12 agent, từ phân tích tới đưa lên
+description: Giao một việc cho cả đội kỹ thuật 14 agent, từ phân tích tới đưa lên
 argument-hint: <việc cần làm>
 ---
 
@@ -32,7 +32,7 @@ Trước hết đọc `BAN-DO-MA.md` và gọi `python3 -X utf8 -B ban-cat/tim_m
 3. **Xây dựng:** `lap-trinh-may` và `lap-trinh-man` song song, mỗi người một nhánh và thư mục việc riêng. Mỗi người chạy `python3 -X utf8 -B ban-cat/kiem_truoc.py` đạt mới giao mã. Có `pho-xay-dung` thì người đó ghép và kiểm lại, không thì Leader dự án ghép. Rồi chuyển bước 4. Ai kiểm phần nào: `.claude/skills/kiem-truoc-khi-day/SKILL.md`.
 4. **Soát chéo:** `kiem-thu`, `bao-mat`, `trai-nghiem` song song, không cho xem báo cáo của nhau. Có `pho-chat-luong` thì người đó gom báo cáo, gộp lỗi trùng, chỉ người sửa và theo từng vòng; Leader dự án gọi người sửa. Lỗi trả đúng người sửa, tối đa 3 vòng; quá 3 vòng thì dừng và báo.
 5. **Đưa lên:** `dua-len` soạn ghi chú bản, ghi sổ, đẩy theo `CACH-LAM-VIEC.md`.
-   **Cổng duyệt 2:** chủ dự án bấm Duyệt đưa lên. Sau đó `dua-len` theo dõi lỗi mới và tốc độ.
+   **Cổng duyệt 2:** chủ dự án bấm Duyệt đưa lên. Sau đó `dua-len` theo dõi lỗi mới và tốc độ. Lỗi ở máy khách thuê thì gọi `so-cuu` đọc mã lỗi và số đếm; nghi AI sắp chạm trần thì gọi `canh-han-muc`. Hai vai này chỉ gọi khi có việc, không gọi cho mọi bản.
 6. **Báo cáo:** từng yêu cầu đạt hay chưa, số phép kiểm đạt và hỏng, điều chưa làm, một đề xuất cho lần sau. Dán số đo token của lượt này (`python3 -X utf8 -B ban-cat/do_token.py --phien`, chép trường `do` vào dòng Sổ); lượt có gọi `dieu-phoi` thì gọi lại để nêu tối đa 3 chỗ phí.
 7. **Rút bài học:** có lỗi phải trả lại từ vòng 2, hoặc lỗi lọt lên Golive, thì thêm một dòng vào `.claude/skills/lap-trinh-chuan/references/11-loi-that.md` (chuyện gì, vì sao, từ đó làm gì). Kiểu lỗi đã có trong bảng thì sửa dòng cũ, không thêm dòng trùng. Kho công khai: không ghi tên khách, dự án, khóa, địa chỉ máy chủ.
 

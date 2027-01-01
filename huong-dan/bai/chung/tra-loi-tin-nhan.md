@@ -89,6 +89,8 @@ AI đang tắt sẵn. Chủ hệ thống dán khóa Claude trước. Có khóa r
 Đang bật mà khóa hỏng hay hết tiền thì AI tự tắt. Người có quyền trên thấy dải báo ở đầu màn, bấm [[Ẩn]] để đóng. Lý do vẫn nằm trong [[Cài đặt]].
 
 Cũng trong phần đó, mở [[Câu AI soạn được dùng tới đâu]] để xem bao nhiêu câu được gửi nguyên, sửa rồi gửi hoặc bỏ, khách hỏi lại bao nhiêu và tiền AI mỗi đơn chốt. Dưới {{loi/crm/nguon/ai_soan.py:DU_CAU}} câu thì màn ghi Chưa đủ số.
+
+Ngay dưới là [[AI đọc đúng tới đâu, so với đơn thật]]. CRM lấy lần AI đọc gần nhất trước khi đơn lên, so mã hàng, màu, size, số lượng với đơn thật. Phần này còn cho biết khách AI xếp nóng, ấm, nguội có mua trong {{loi/crm/nguon/ai_cham.py:HAN}} ngày sau không, và giá trong câu soạn có khớp danh mục không. Mỗi dòng ghi rõ tính trên bao nhiêu đơn hay lần hỏi, ít hơn {{loi/crm/nguon/ai_cham.py:DU}} thì ghi Chưa đủ số, chưa có gì thì ghi Chưa có số. Xem các số này không gọi AI, không tốn tiền.
 :::
 
 :::do

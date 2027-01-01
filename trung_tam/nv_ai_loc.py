@@ -33,6 +33,9 @@ _CHAN_GAP = re.compile(r"""\b(?:
     |bien\ so|benh|di\ ung|ung\ thu|mang\ thai|ngay\ sinh|sinh\ nam
     |(?:dat|mua|lay|chot)\ \d+\ (?:bo|cai|chiec|thung|hop|don|goi|kg|tan|m2)
 )\b""", re.X)
+# "khách hàng nào, thường, mục tiêu..." chỉ là lời chung khi cả câu không chỉ đích danh ai. So trên chữ người gõ, kẻo "gợi ý", "gói", "ô" bỏ dấu thành "gọi", "ở"
+_KHACH = re.compile(r'\bkhach\b')
+_CHI_TEN = re.compile(r'\b(?:tên|là|gọi|bên|ở|ten|la|goi|ben|o)\b')
 _KHOA = re.compile(r'(?i)(?<![a-z0-9])(?:sk|hp[a-z]|gh[opsur]|xox[a-z]|github_pat|glpat)[-_][\w-]{4,}|(?=[a-z0-9_-]*\d)(?=[a-z0-9_-]*[a-z])[a-z0-9_-]{20,}')
 _TEN_NOI = re.compile(r'(?i:công ty|xưởng|cửa hàng|shop|đại lý|cong ty|xuong|cua hang)\s+[A-ZĐÀ-Ỹ]')
 # Họ rồi tên đệm viết thường, trên chữ người gõ: đủ dấu, hoặc không dấu cả hai từ. Không so trên chữ đã bỏ dấu, kẻo "đăng tuần này" thành họ Đặng
@@ -47,11 +50,15 @@ _DANH = re.compile(r'\b(anh|chị|cô|chú|bác|ông|bà|cậu|dì|thím|mợ|c�
 # Từ đứng sau "anh", "chị" mà không phải tên người
 _SAU = set('em chị anh ấy này kia nào ơi nên thấy có là đang muốn hỏi cần cho với và được sẽ phải không nghĩ làm viết ta chủ nhé xem giúp thì đã vừa mới cũng còn hay hoặc bị bảo nói trong ngoài đó đây mình tôi bạn biết chưa chọn dùng gửi duyệt đọc sửa nhắc giao nhận báo trả lời tự hãy đi về ở con à ạ nhỉ rồi sao gì vẫn đều cùng khác trên dưới phụ trách quản lý để từ theo của như mà nếu khi hơi rất quá lại chia đăng dựng soạn lập tính tìm xin thử mở chạy lên nhìn'.split())
 # Từ thường được viết hoa đầu câu hoặc là tên chung, không phải tên riêng của ai
-_THUONG = set("""ai và bài bao bạn bản bảng báo bên bí bị bỏ bước bộ bởi các cách cái cảm cần câu có còn công cũng cho chưa chúng chủ chỉ chọn chuyện chất cuối của cùng cụ dài dùng dưới dự dạng do đã đang đăng đánh đặt để đề đến đều điểm điều đó đoạn đội đọc đối đơn được đúng đưa em gần giải giúp giữa giao giờ gì gửi góp hai hay hãy hỏi hôm hiện hình hướng kênh kế kết khi không khác khóa kho kịch kiểm kiểu kinh là làm lần lại lên lịch liệu loại lúc luôn lý lời mà mấy mẫu mình mỗi một mọi mới mở muốn mục nào này nay nếu nên nội nói nơi nút nhân nhắc nhóm những như nhìn nhiều nhưng ở phải phần phòng phụ quá quảng quy quản ra rất rồi sao sau sẽ sửa số so soát sản tại tác tạo tập tất tên thế theo thì thử thêm thấy thời thông thứ tiếp tiêu tin tìm tính tóm tôi tốt tới trang trên trong trước trả từ tức tuần tháng ngày năm ưu vai vẫn vậy về vì việc viết video với vừa xem xin xong xóa ý yêu đây đầu câu chào cảm ơn mục thiết phân phương quy ngoài nhờ dạo hỗ sáng chiều tối nửa
-    gợi chạy chia giá rút tăng giảm nâng thay ghép cắt chụp quay dựng soạn lập vẽ liệt sắp xếp chuẩn so phân gom chuyển bắt kéo chèn xoay nhấn tối mời kêu khách lượt bấm điền thu ảnh chữ màu tiêu bố nền nhạc giọng cỡ khung mỗi vài dưới thường đa hầu nghĩ hiểu biết dịch rà soi duyệt kể mô nhận nghe luyện học dạy hẹn báo lọc ví dụ nhỏ lớn ngắn dài nhanh chậm đẹp xấu đừng nghỉ vào ra lúc ừ vâng dạ à ơi nhé hả
+_THUONG = set("""ai và bài bạn bản bảng báo bên bí bị bỏ bước bộ bởi các cách cái cảm cần câu có còn công cũng cho chưa chúng chủ chỉ chọn chuyện chất cuối của cùng cụ dài dùng dưới dự dạng do đã đang đăng đánh đặt để đề đến đều điểm điều đó đoạn đội đọc đối đơn được đúng đưa em gần giải giúp giữa giao giờ gì gửi góp hai hay hãy hỏi hôm hiện hình hướng kênh kế kết khi không khác khóa kho kịch kiểm kiểu kinh là làm lần lại lên lịch liệu loại lúc luôn lý lời mà mấy mẫu mình mỗi một mọi mới mở muốn mục nào này nay nếu nên nội nói nơi nút nhân nhắc nhóm những như nhìn nhiều nhưng ở phải phần phòng phụ quá quảng quản ra rất rồi sao sau sẽ sửa số so soát sản tại tác tạo tập tất tên thế theo thì thử thêm thấy thời thông thứ tiếp tiêu tin tìm tính tóm tôi tốt tới trên trong trước trả từ tức tuần tháng ngày năm ưu vai vẫn vậy về vì việc viết video với vừa xem xin xong xóa ý yêu đây đầu câu chào cảm ơn mục thiết phân ngoài nhờ dạo hỗ sáng chiều tối nửa
+    gợi chạy chia giá rút tăng giảm nâng thay ghép cắt chụp quay dựng soạn lập vẽ liệt sắp xếp chuẩn so phân gom chuyển bắt kéo chèn xoay nhấn tối mời kêu khách lượt bấm điền ảnh chữ màu tiêu bố nền nhạc giọng cỡ khung mỗi vài dưới thường đa hầu nghĩ hiểu biết dịch rà soi duyệt kể mô nhận nghe luyện học dạy hẹn báo lọc ví dụ nhỏ lớn ngắn dài nhanh chậm đẹp xấu đừng nghỉ vào ra lúc ừ vâng dạ à ơi nhé hả
     ai seo pos crm kpi erp roi roas ctr cpm cpc cta luồng api ads ad faq pdf excel word email sms qr html css web website landing page app blog content marketing media video reels reel short shorts facebook youtube tiktok instagram google drive docs sheet sheets claude pancake cake meta threads linkedin shopee lazada canva capcut photoshop leader team deadline brief hook script storyboard ab b2b b2c ok okay fanpage
     việt hpg yc""".split())
 _TRUNG_TEN = set('ai an bao binh cam cuc chi dao dung duc diem duyen giang ha hai hang hanh hoa hong hung huong khoa kien kim lam lan le lien linh loan long ly mai minh my nam nga ngan ngoc nhan nhi nhung oanh phuc phuong quang quy quyen sen son tam tan thanh thao thi thinh tho thu thuy tien toan trang trinh tu tuan van vi viet vinh xuan yen'.split())
+# Vừa là tên người vừa là từ thường: viết hoa thì chỉ coi là từ thường khi đi liền một trong các từ này ("Trang web", "Thu thập"), còn lại che như tên
+_VUA_TEN = {'bao': 'nhiêu lâu giờ gồm quát bì', 'quy': 'trình định tắc mô cách', 'trang': 'web chủ bìa bán đích đầu landing fanpage facebook', 'phương': 'án pháp tiện thức hướng châm', 'thu': 'thập hút gọn nhỏ hẹp'}
+_VUA_TEN = {k: set(v.split()) for k, v in _VUA_TEN.items()}
+
 
 def _gap(s):
     """Bỏ dấu mà giữ nguyên độ dài, để vị trí trong chữ gốc không lệch."""
@@ -111,11 +118,12 @@ def _che_ten(chu, b):
             if tuple(gap[i:i + len(k)]) == k:
                 j, thay = i + len(k) - 1, t
                 break
-        if j is None and (t := tu[i][0][:1].upper() + tu[i][0][1:].lower()) in mot and (hoa[i] or len(t) > 2 and t.lower() not in _THUONG):
+        if j is None and (t := tu[i][0][:1].upper() + tu[i][0][1:].lower()) in mot and (hoa[i] or len(t) > 2 and t.lower() not in _THUONG and t.lower() not in _VUA_TEN):
             j, thay = i, mot[t]
         if j is None and hoa[i] and (gap[i] in HO and het(i) > i or i and lien[i - 1] and tu[i - 1][0].lower() in XUNG):
             j, thay = het(i), NGUOI
-        if j is None and hoa[i] and tu[i][0].lower() not in _THUONG:
+        cum = lien[i] and tu[i + 1][0].lower() in _VUA_TEN.get(tu[i][0].lower(), ())
+        if j is None and hoa[i] and not cum and tu[i][0].lower() not in _THUONG:
             j, thay = i, RIENG
             while lien[j] and hoa[j + 1] and j - i < 4:
                 j += 1
@@ -135,7 +143,7 @@ def _kin(chu):
     """Có dấu hiệu chuyện riêng hoặc khóa: không gửi cả tin."""
     thuong = ' '.join(chu.lower().split())
     gap = ' '.join(_gap(thuong).split())
-    return bool(yc_tu_xa.che(chu) != yc_tu_xa._deu(chu) or _KHOA.search(chu) or _CHAN.search(thuong) or _HO_TEN.search(thuong) or _TEN_NOI.search(chu) or _CHAN_GAP.search(gap) or _TIEN.search(chu) or _SO_KIN.search(_NGAY.sub('ngày', chu)) or _O.search(chu) or _CHU_SO.search(gap) or _NOI_KHAC.search(chu)
+    return bool(yc_tu_xa.che(chu) != yc_tu_xa._deu(chu) or _KHOA.search(chu) or _CHAN.search(thuong) or _HO_TEN.search(thuong) or _TEN_NOI.search(chu) or _CHAN_GAP.search(gap) or _KHACH.search(gap) and _CHI_TEN.search(thuong) or _TIEN.search(chu) or _SO_KIN.search(_NGAY.sub('ngày', chu)) or _O.search(chu) or _CHU_SO.search(gap) or _NOI_KHAC.search(chu)
                 or any(m[2] not in _SAU for m in _DANH.finditer(thuong)))
 
 
