@@ -55,7 +55,7 @@ LUONG = (
     ('yc', 'Một yêu cầu sửa CRM', 'Từ câu yêu cầu tới bản mới đang chạy', [
         ('he:doc', 'tt', 'CRM đọc tài liệu yêu cầu 10 phút một lần, việc mới vào ngăn Chờ duyệt'),
         ('nguoi', 'tt', 'Chủ hệ thống duyệt. Chưa duyệt thì không ai làm'),
-        ('tt', 'ph:cn', 'Việc đã duyệt giao cho đội agent'),
+        ('tt', 'ph:cn', 'Việc đã duyệt giao cho đội agent: tự giao nếu đã bật ở Duyệt việc, không thì bấm Giao cho đội'),
         ('ph:cn', 'tt', 'Đội báo tiến độ từng bước về CRM'),
         ('ph:cn', 'he:github', 'Mã viết xong gửi lên GitHub, máy ở đó kiểm lại từ đầu'),
         ('he:github', 'tt', 'Kiểm đạt và được duyệt thì máy chủ nhận bản mới')]),

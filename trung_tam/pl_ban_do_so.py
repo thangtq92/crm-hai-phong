@@ -5,7 +5,7 @@ Chỉ trả tên nơi và số đếm. Không trả tên khách, tên bài, tên
 import datetime as dt
 import logging
 
-from . import doi_lap_trinh as DOI, du_an, gui_thu, ket_noi_api, nen, nhip_song, phong_claude as P, phong_lap_trinh, pl_github, phong_marketing as M, phong_quang_cao, yc_giao_doi, yc_tu_gom
+from . import doi_lap_trinh as DOI, du_an, gui_thu, ket_noi_api, nen, nhip_song, phong_claude as P, phong_lap_trinh, pl_github, phong_marketing as M, phong_quang_cao, yc_giao_doi, yc_tu_giao, yc_tu_gom
 from .nen import lui_ngay, rows
 from .pl_ban_do_khai import HE, HE_LA, PHONG, POS_DAY, SHEET_TAY, SU, TAY, TU, VAO
 
@@ -181,12 +181,13 @@ def cong_nghe(L):
     ban = ('canh', f"Bản {gl['cho']} chờ duyệt") if gl['tt'] == 'cho_duyet' else ('canh', 'Lên bản đang vướng') if gl['tt'] == 'vuong' else git if git[0] != 'tot' else ('tot', '') if gl['luc'] else ('tat', 'Chưa nhận bản nào')
     nut = [_nut('he:doc', 'ngoai', 'Tài liệu yêu cầu', 'Google Docs ghi yêu cầu sửa CRM', *doc, '#so-yeu-cau?tab=duyet'), _nut('he:github', 'ngoai', 'GitHub', 'Giữ mã, tự kiểm trước khi lên bản', *git, '#phong-lap-trinh?the=github')]
     noi = g['noi'] and g['doc'] and not g['chan']
+    tu = noi and yc_tu_giao.dang_bat()  # mất khóa thì phút sau tự tắt, không ghi là tự động
     day = [_duong('he:doc', 'tt', 'Yêu cầu mới', TU, '10 phút một lần', *doc, luc_gom, dich='#so-yeu-cau?tab=duyet'),
-           _duong('tt', 'ph:cn', 'Việc đã duyệt', TAY, 'Bấm Giao cho đội là đội nhận' if noi else 'Đang phải chép lệnh', lan=duyet, don_vi='việc chờ đội nhận', dich='#phong-lap-trinh?the=dau-vao', vua=False),
+           _duong('tt', 'ph:cn', 'Việc đã duyệt', TU if tu else TAY, 'Duyệt xong vài phút là tự giao' if tu else 'Bấm Giao cho đội là đội nhận' if noi else 'Đang phải chép lệnh', lan=duyet, don_vi='việc chờ đội nhận', dich='#phong-lap-trinh?the=dau-vao', vua=False),
            _duong('ph:cn', 'tt', 'Tiến độ từng bước', TU, 'Đội làm tới đâu báo tới đó', *tin, L['bao_luc'], dich='#phong-claude'),
            _duong('ph:cn', 'he:github', 'Mã đã viết', SU, 'Viết xong là gửi', *git, day_git, lan=G['kiem'] if G['doc'] else None, don_vi='phần việc GitHub đang kiểm', dich='#phong-lap-trinh?the=github'),
            _duong('he:github', 'tt', 'Bản mới đã kiểm', TU, 'Kiểm đạt, được duyệt thì máy chủ nhận', *ban, gl['luc'], dich='#suc-khoe?the=golive', vua=gl['tt'] == 'dang_len' or None)]
-    return nut, day, [{'chu': 'Việc đã duyệt chưa tự giao cho đội Công nghệ', 'cach': 'Phải bấm Giao cho đội' if noi else 'Nối lịch chạy của Claude ở Sổ yêu cầu, nối xong chỉ còn một lần bấm', 'dich': '#so-yeu-cau?tab=duyet'}]
+    return nut, day, [] if tu else [{'chu': 'Việc đã duyệt chưa tự giao cho đội Công nghệ', 'cach': 'Bật Duyệt xong tự giao đội ở Sổ yêu cầu > Duyệt việc, ngăn Chờ đội nhận' if noi else 'Nối lịch chạy của Claude ở Sổ yêu cầu > Duyệt việc, rồi bật Duyệt xong tự giao đội ở ngăn Chờ đội nhận', 'dich': '#so-yeu-cau?tab=duyet&ngan=hang'}]
 
 
 def vuong(nut, day, phong):

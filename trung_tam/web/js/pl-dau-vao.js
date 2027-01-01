@@ -36,7 +36,7 @@ const veDauVao = async (el, q) => {
   const url = them => { const p = new URLSearchParams(Object.entries({ ngan: xem.ngan === 'het' ? '' : xem.ngan, mang: xem.mang, trang: xem.trang, moi: soDong(), chon: [...chon_, ...duyet_].slice(0, 100).join(','), ...them }).filter(([, v]) => v !== '')); return PLD + '?' + p; };
   let d = await api._goi(url()); const g = await gdTai(), sanSang = () => d.ngan.find(n => n.k === 'san').so;
   ve(el, html`${plThe('phong-lap-trinh', 'dau-vao')}<div class="dau pld-dau"><div><h1>Đầu vào cho đội</h1><p>Đội do máy gợi ý. <span class="pld-luc so" data-luc></span></p></div>
-      <a class="nut" href="#so-yeu-cau?tab=duyet">${icon('them')}<span>Thêm yêu cầu</span></a><button type="button" class="nut pld-gon" data-chep-lenh aria-label="Chép lệnh" title="Chép lệnh để tự dán" hidden>${icon('chep')}</button><span class="pld-giao" data-o-giao></span></div>
+      <a class="nut" href="#so-yeu-cau?tab=duyet">${icon('them')}<span>Thêm yêu cầu</span></a><span data-chep-lenh hidden>${gdPhu(g)}</span><span class="pld-giao" data-o-giao></span></div>
     <div data-dai></div><div class="pld-hang"><div data-ben></div><div data-loc></div></div><div data-doc></div><div class="pld-loat" data-loat hidden><label class="pld-tick"><input type="checkbox" data-het-duyet>Chọn cả trang</label><span class="mo so" data-so-duyet aria-live="polite"></span><button type="button" class="nut" data-bo-chon>Bỏ chọn</button><button type="button" class="nut chinh" data-duyet-loat>Duyệt</button></div><div data-ds></div>`);
   const [oGiao, oDai, oBen, oLoc, oDoc, oDs, oLuc] = ['o-giao', 'dai', 'ben', 'loc', 'doc', 'ds', 'luc'].map(k => $(`[data-${k}]`, el));
   const chuGiao = () => { const n = Math.min(chon_.size || sanSang(), sauGiao), s = $('[data-giao-doi] span', oGiao), chu = chon_.size ? `Giao ${n} việc đã chọn` : `Giao ${n} việc cho đội`; if (s && s.textContent !== chu) s.textContent = chu; };
@@ -93,9 +93,10 @@ const veDauVao = async (el, q) => {
   const cacViec = async () => chon_.size ? [...chon_].slice(0, sauGiao) : (await api._goi(`${PLD}?ngan=san&moi=${sauGiao}`)).ds.map(v => v.id).filter(Boolean);
   on(el, 'click', '[data-giao-doi]', b => App.lam(b, async () => { gdGiao(await cacViec(), () => { chon_.clear(); return nhip.ngay(); }); }));
   /* Cách phụ: tự dán lệnh. CRM không biết đã dán chưa nên việc nằm riêng ở Đã chép lệnh */
-  on(el, 'click', '[data-chep-lenh]', b => App.lam(b, async () => {
+  const chepLenh = async () => {
     const ids = await cacViec();
     App.modal({ tieuDe: 'Chép lệnh để tự dán', huongDan: 'phong-lap-trinh', rong: 'nho', nut: 'Chép lệnh', than: html`<p>Chép lệnh của <b>${ids.length} việc</b> rồi dán vào phiên Claude Code. Lệnh kèm đội đề xuất và phần mã liên quan của từng việc.</p><p>Các việc này chuyển sang Đã chép lệnh. Ảnh đi kèm thì tải ở <a href="#so-yeu-cau?tab=duyet&ngan=hang">Duyệt việc</a> trước khi chép.</p>`,
       luu: async () => { const r = await api.post(PLD, { ids }); await App.chep(r.chu, `Đã chép lệnh ${r.so} việc, dán vào Claude Code`); chon_.clear(); nhip.ngay(); } });
-  }));
+  };
+  on(el, 'click', '[data-goi]', b => App.lam(b, chepLenh)); on(el, 'click', '[data-goi-phu]', b => gdMenuPhu(b, chepLenh));
 };

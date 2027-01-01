@@ -80,7 +80,7 @@ with May(0) as m:
         return next((v for v in xem()['ds'] if v['ma'] == ma), None)
 
     # ---------- Trọn luồng, đi qua API thật ----------
-    kt('chặng theo đúng thứ tự một chiều, hai ngăn phụ đứng riêng', [n['k'] for n in xem()['ngan'] if n['chinh']] == CHINH and [n['k'] for n in xem()['ngan'] if not n['chinh']] == ['sau', 'ma'])
+    kt('chặng theo đúng thứ tự một chiều, các ngăn phụ đứng riêng', [n['k'] for n in xem()['ngan'] if n['chinh']] == CHINH and [n['k'] for n in xem()['ngan'] if not n['chinh']] == ['bo', 'sau', 'ma'])
     kt('bản đầu: ba điều đều đúng với sổ thật', khop(xem()))
     c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc) VALUES(77001,'pl77001','tay','Thêm nút tải ở bảng đơn hàng','moi',?)", (luc(5),))
     YC = 'YC-77001'
@@ -118,6 +118,38 @@ with May(0) as m:
     c.execute('UPDATE yc_muc SET gui=? WHERE id=77001', (luc(25),))
     v = o(YC)
     kt('phiên im 20 phút: vẫn ở Đội đang làm nhưng không tính là có tin, có giờ tin cuối', (v['ngan'], v['song'], v['lam']) == ('dang', False, None) and v['tin'] <= luc(19) and xem()['song'] == 0 and q.get(P + '/dau-vao/nhip')[1]['dau'] != d1, v)
+
+    # ---------- Bỏ dở: quá 24 giờ không có phần mã hay tin mới ----------
+    from trung_tam import pl_git  # noqa: E402
+    ma_co = lambda nhanh, loi='', phut=1: json.dumps({'nhanh': nhanh, 'loi': loi, 'luc': luc(phut)})  # noqa: E731
+    dat_ma = lambda **k: c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, ma_co(**k)))  # noqa: E731
+    cu_ma = c.execute('SELECT gia_tri FROM rieng WHERE khoa=?', (pl_git.KHOA,)).fetchone()
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77001', (luc(26 * 60),))
+    c.execute('UPDATE pc_phien SET nhan=?', (luc(25 * 60),))
+    c.execute('UPDATE pc_luong SET luc=?,tu=?', (luc(25 * 60), luc(25 * 60)))
+    dat_ma(nhanh={}, loi='Chưa đọc được')
+    kt('chưa đọc được kho mã thì không kết luận bỏ dở', o(YC)['ngan'] == 'dang', o(YC))
+    dat_ma(nhanh={})
+    v = o(YC)
+    kt('im quá 24 giờ, không có phần mã: sang Bỏ dở, tách khỏi Đội đang làm', (v['ngan'], v['ten_tt']) == ('bo', 'Bỏ dở') and '24 giờ' in v['ghi'] and khop(xem()), v)
+    dat_ma(nhanh={'viec/qt-nut-tai-yc-77001': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M:%SZ')}})
+    kt('nhánh của việc có phần mã 2 giờ trước: vẫn là Đội đang làm', o(YC)['ngan'] == 'dang', o(YC))
+    dat_ma(nhanh={'viec/qt-nut-tai-yc-7700': {'sha': 'a', 'hon': 1, 'luc': '2026-12-31T00:00:00Z'}})
+    kt('nhánh của mã khác gần giống thì không tính', o(YC)['ngan'] == 'bo', o(YC))
+    so_that = S.doc
+    d_ = lambda ma, phut, nh='': dong(ma, 'dang', 'Việc thử ' + ma, phut=phut) | {'ma': nh, 'nguon': 'crm', 'van_de': '', 'giai_phap': ''}  # noqa: E731
+    nen.DB_PATH = p
+    S.doc = lambda: [d_('qt-cu-lau', 40 * 60), d_('qt-moi-day', 90), d_('qt-co-nhanh', 40 * 60, 'viec/qt-co-nhanh')]
+    dat_ma(nhanh={'viec/qt-co-nhanh': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')}})
+    kq = {v['ma']: v['ngan'] for v in L.gan(LT._mo()) if v['noi'] == 'so'}
+    S.doc = so_that
+    nen.nha()
+    kt('dòng sổ đang làm: cũ thì Bỏ dở, mới có tin hoặc nhánh còn đẩy mã thì vẫn đang làm', kq == {'qt-cu-lau': 'bo', 'qt-moi-day': 'dang', 'qt-co-nhanh': 'dang'}, kq)
+    c.execute('DELETE FROM rieng WHERE khoa=?', (pl_git.KHOA,))
+    if cu_ma:
+        c.execute('INSERT INTO rieng VALUES(?,?)', (pl_git.KHOA, cu_ma[0]))
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77001', (luc(25),))
+    c.execute('UPDATE pc_phien SET nhan=?', (luc(20),))
 
     # ---------- Dấu: nhẹ, 304 khi không đổi ----------
     q.get(P + '/dau-vao/nhip')

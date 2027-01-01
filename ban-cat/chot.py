@@ -110,6 +110,8 @@ bo_kiem.append(('Hỏi thăm giữ kín người trả lời', B, r'trung_tam\ki
 bo_kiem.append(('Duyệt việc', B, r'trung_tam\kiem\yc_duyet_kiem.py', [], 0))
 bo_kiem.append(('Lịch sử duyệt lệnh', B, r'trung_tam\kiem\yc_lich_su_kiem.py', [], 0))
 bo_kiem.append(('Giao việc cho đội qua lịch chạy', B, r'trung_tam\kiem\yc_giao_doi_kiem.py', [], 0))
+bo_kiem.append(('Duyệt xong tự giao đội', B, r'trung_tam\kiem\yc_tu_giao_kiem.py', [], 0))
+bo_kiem.append(('Trả lời câu đội hỏi', B, r'trung_tam\kiem\yc_quyet_kiem.py', [], 0))
 bo_kiem.append(('Khóa xem từ xa', B, r'trung_tam\kiem\xem_tu_xa_kiem.py', [], 0))
 bo_kiem.append(('Sổ yêu cầu của nhân viên', B, r'trung_tam\kiem\yc_nv_kiem.py', [], 0))
 bo_kiem.append(('Phòng Claude', B, r'trung_tam\kiem\phong_claude_kiem.py', [], 0))
