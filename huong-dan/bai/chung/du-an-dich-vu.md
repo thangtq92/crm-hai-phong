@@ -80,7 +80,7 @@ Dự án chưa có nhân viên vẫn chạy được. Khi giao một việc hay 
 
 1. AI đọc tên việc, mô tả, thế nào là xong, rồi làm thật bằng Trợ lý chuyên môn.
 2. Làm xong, AI tự giao tiếp cho đồng đội: Leader chia, biên tập viết, kiểm duyệt soát. Bạn không phải chuyển từng bước.
-3. Bước cuối xong thì hạng mục sang chờ duyệt, kết quả nằm sẵn trong đó. Bạn bấm [[Duyệt]] hoặc trả lại kèm góp ý. Trả lại thì AI sửa theo góp ý rồi nộp lại, AI đọc đủ cả góp ý dài. Nếu bản đó sửa theo lời khách viết ở cổng đối tác, CRM nhắc trước khi duyệt: lời khách chưa ai trong dự án xác nhận, số khách nêu phải xem lại.
+3. Bước cuối xong thì hạng mục sang chờ duyệt, kết quả nằm sẵn trong đó. Bạn bấm [[Duyệt]] hoặc trả lại kèm góp ý. Trả lại thì AI sửa theo góp ý rồi nộp lại, AI đọc đủ cả góp ý dài. Nếu bản đó sửa theo lời khách, do khách viết ở cổng đối tác hoặc bạn ghi hộ, CRM nhắc trước khi duyệt: lời khách chưa ai trong dự án xác nhận, số khách nêu phải xem lại.
 4. Duyệt xong, việc chỉ người thật làm được như đăng nhập, ký, trả tiền, đăng bài thành một hạng mục riêng, có sẵn danh sách để tích.
 
 Mở hạng mục, xem [[Đội AI làm]] để biết ai đã làm gì, giao cho ai, bài ra sao. AI bị dừng thì bấm [[Cho chạy lại]]. Muốn lấy việc về thì bấm [[Dừng AI]] hoặc giao cho người khác. Hoãn hạng mục thì AI cũng nghỉ, bỏ hoãn là tự làm tiếp.

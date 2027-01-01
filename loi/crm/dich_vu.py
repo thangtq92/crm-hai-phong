@@ -127,7 +127,7 @@ def _ghi(db, id_, d):
     for ham in TRUOC_GHI if id_ else ():
         ham(db, id_, d)
     if 'tra' in d:
-        d.setdefault('tra_kh', 0)  # 1: chính khách viết ở cổng đối tác (dv_cong_bam), lời đó chưa ai trong dự án xác nhận
+        d.setdefault('tra_kh', 0)  # 1: lời khách, tự viết ở cổng đối tác (dv_cong_bam) hoặc người trong dự án ghi hộ (buoc, khach_tra)
     d |= dict(updated=bay_gio(), v=db.execute('SELECT COALESCE(MAX(v),0)+1 FROM dv_hm').fetchone()[0])
     if id_:
         ap = 'ten' in d and db.execute('SELECT h.ten,a.id,a.ten FROM dv_hm h JOIN dv_ap a ON a.id=h.ap_id WHERE h.id=?', (id_,)).fetchone()
@@ -302,6 +302,8 @@ def buoc(db, user, id_, viec, b):
         d = dict(tt=LAM, tra=nd, xong_luc='', khach_ten='', khach_ngay='', **cap.VE_DAU)
     if viec in ('khach_duyet', 'khach_tra'):
         d |= dv_ht.khach_tra_loi(h, viec == 'khach_tra')
+    if viec == 'khach_tra':
+        d['tra_kh'] = 1  # người trong dự án ghi hộ, lời vẫn là của khách
     _ghi(db, h['id'], d)
     if viec == 'gui':
         dv_ket_qua.luu(db, h['id'], d['lan'], user['id'], kq, link)
