@@ -284,13 +284,17 @@
   }
 
   /* Bật ngay tại màn đang đứng, ví dụ bấm Lên đơn lúc đẩy đơn còn tắt. sau() chạy khi hộp đã đóng và chiều đẩy đang bật */
+  let dangHoi = false, hopDangMo = null; /* mạng chậm mà bấm hai lần thì vẫn chỉ một hộp: hai hộp là bật hai lần, lần sau đổi mất kho */
   const batDay = async sau => {
+    if (dangHoi || hopDangMo?.open) return;
     let d, bat = false;
-    if (!await App.lam(null, async () => { d = await api.get(G); })) return;
+    dangHoi = true;
+    try { if (!await App.lam(null, async () => { d = await api.get(G); })) return; } finally { dangHoi = false; }
     const moi = async () => { await App.taiMeta(); App.lamMoi(); };
     if (d.bat) { await moi(); return void sau?.(); } /* người khác vừa bật */
     if (!d.noi) return void App.modal({ tieuDe: 'Chưa nối POS Cake', rong: 'nho', than: html`<p>Nối POS Cake xong mới đẩy đơn từ CRM sang được.</p>${nutToi('#ket-noi', 'Nối POS Cake')}`, mo: dongKhiDi });
-    hopBat(d, async () => { bat = true; await moi(); })?.addEventListener('close', () => { if (bat) sau?.(); });
+    hopDangMo = hopBat(d, async () => { bat = true; await moi(); });
+    hopDangMo?.addEventListener('close', () => { if (bat) sau?.(); });
   };
 
   /* Đẩy đơn đang tắt: người bật được thì bật luôn tại chỗ, xong chạy tiếp sau(). Người khác thì nói lên đơn ở đâu, ai bật */

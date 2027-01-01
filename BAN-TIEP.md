@@ -52,6 +52,8 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Bài kiểm của bản nháp cũ không còn dính vào bản nháp vừa làm lại.
 
 **Lỗi phát hiện, chưa sửa**
+- Hộp bật đẩy đơn: hai người cùng mở và cùng bật thì kho của người bật sau được giữ, không báo. Mỗi dự án chỉ bật một lần nên ít gặp; xem lại kho ở màn Đồng bộ POS.
+- Hộp bật đẩy đơn: bấm Để sau khi đang gửi, hoặc mất mạng ngay sau khi bật, thì có thể đã bật rồi mà phiếu không tự mở. Tải lại màn là thấy đúng.
 - Bốn vai Phân tích, Điều phối, Phó luồng làm, Phó luồng ra 7 ngày qua chưa có việc nào ghi tên trong Sổ. Không ghi bù việc cũ. Từ nay công cụ chia việc nhắc người lập trình giao cho vai đang trống.
 - Việc đã duyệt vẫn phải bấm Giao cho đội, chưa tự giao. Bản đồ 5D ghi đúng là chờ người bấm.
 - Nhân sự AI chưa trò chuyện tự do được, chỉ trả lời theo sổ việc. Muốn có thì phải gắn khóa AI cho Trung tâm và đặt trần tiền mỗi tháng, chờ chủ dự án quyết.

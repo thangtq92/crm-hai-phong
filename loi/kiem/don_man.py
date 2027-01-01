@@ -25,6 +25,23 @@ def _doc(*duong):
         return f.read()
 
 
+# Bấm Lên đơn hai lần lúc mạng chậm, rồi bấm lại khi hộp đang mở, rồi sau khi đóng hộp
+JS_HAI_LAN = r"""
+(async () => {
+  let hop = 0, phieu = 0, tha, dlg;
+  const App = { lam: async (n, f) => { await f(); return true; }, taiMeta: async () => {}, lamMoi() {}, modal() {} };
+  const api = { get: () => new Promise(r => { tha = () => r({ noi: true, bat: false }); }) };
+  const hopBat = (d, xong) => { hop++; dlg = { open: true, xong, addEventListener(t, f) { this.dong = () => { this.open = false; f(); }; } }; return dlg; };
+  const bat = new Function('App', 'api', 'G', 'hopBat', 'html', 'nutToi', 'dongKhiDi', process.argv[1] + '; return batDay;')(App, api, '', hopBat, () => '', () => '', null);
+  const a = bat(() => phieu++), b = bat(() => phieu++);
+  tha(); await a; await b; await bat(() => phieu++);
+  const mot = hop; await dlg.xong(); dlg.dong();
+  const c = bat(() => phieu++); tha(); await c; dlg.dong();
+  console.log(JSON.stringify([mot, phieu, hop]));
+})();
+"""
+
+
 def nut_len(ok, js):
     """Đẩy đơn tắt: người được lên đơn vẫn thấy nút, bấm vào chỉ giải thích, không gọi máy chủ."""
     dau = js[js.index('      const nutLen ='):]
@@ -46,6 +63,8 @@ def nut_len(ok, js):
     ok('chỉ hiện khi đã nối POS, có chiều đẩy, đang tắt và được lên đơn', kq[:5] == [None] * 5 and None not in kq[5:], kq)
     ok('người được bật thì bật ngay tại chỗ rồi lên đơn luôn, phải chọn kho và xác nhận khóa', "if (quanLy && App.co('cd_tien')) return batDay(sau);" in dong_bo and "App.dayDangTat('Lên đơn', () => App.taoDon(khach))" in js and 'const batDay = async sau' in dong_bo
        and all(x in dong_bo for x in ("if (!f.kho) throw", "if (!f.khoa) throw")))
+    r = subprocess.run(['node', '-e', JS_HAI_LAN, re.search(r'^  let dangHoi = .*?^  \};$', dong_bo, re.M | re.S)[0]], capture_output=True, text=True, encoding='utf-8', timeout=60)
+    ok('bấm Lên đơn hai lần lúc mạng chậm: một hộp bật, một phiếu; đóng rồi thì bấm lại được, không bật thì không mở phiếu', r.stdout.strip() == '[1,1,2]', r.stdout + r.stderr[-300:])
     ok('người bật được thì chỉ chỗ bật, người khác thì nói nhờ quản lý', kq[5] == ['cho_bat', 'Lên đơn'] and kq[6][0] == 'giai_thich' and 'POS Cake' in kq[6][1] and 'nhờ quản lý bật' in kq[6][1] and 'href' not in kq[6][1], kq)
 
 

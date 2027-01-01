@@ -8,23 +8,23 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "nhom": "golive",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "qt",
   "ma": "viec/qt-len-ban-11-7",
   "hoi": "Có bản nào mới trên Git thì đẩy lên Golive. Sau khi nghe 11.7 còn thiếu kiểm thử: đẩy lên đi.",
-  "ket_qua": "Nhận 11.7 của lc (nhánh viec/lc-len-don-crm, mã e8d9f29e), làm nốt phần kiểm thử riêng, soát bài hướng dẫn, ghi Sổ rồi gộp.",
+  "ket_qua": "11.7 đã kiểm thử riêng, sửa lỗi bấm hai lần, soát hướng dẫn, GitHub đạt thì gộp. Chờ chủ dự án bấm Duyệt đưa lên.",
   "loai_vd": "cho",
   "van_de": "Nhánh 11.7 chưa có dòng Sổ, chưa có người kiểm riêng, 9 bài hướng dẫn chưa soát lại, GitHub chưa kiểm.",
   "giai_phap": "Soát 9 bài, sửa một câu lỗi thời ở bài Đối chiếu POS. Giao agent kiểm thử luồng bật đẩy đơn và bố cục mới.",
-  "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "phat_sinh": "Bấm Lên đơn hai lần lúc mạng chậm mở hai hộp bật, hộp sau đổi mất kho. Đã chặn và có phép kiểm.",
+  "bai_hoc": "Nút mở hộp phải chờ máy chủ trả lời thì chặn bấm lần hai, nhất là hộp ghi cài đặt.",
   "duyet": [],
   "ban": "11.7",
   "agent": [
    {
     "ma": "kiem-thu",
     "viec": "thử bật đẩy đơn tại chỗ trên máy chủ tạm và bố cục mới",
-    "ket_qua": "đang chạy"
+    "ket_qua": "thử bằng trình duyệt với POS giả: 1 lỗi vừa (bấm hai lần ra hai hộp, đổi mất kho) đã sửa; 3 lỗi nhẹ ghi ở ghi chú bản; còn lại đạt"
    }
   ],
   "tien_trinh": [
@@ -34,7 +34,7 @@
    },
    {
     "ten": "Kiểm thử riêng",
-    "luc": "",
+    "luc": "2027-01-01T16:32",
     "ai": "kiem-thu"
    },
    {
