@@ -16,7 +16,7 @@ from . import kd_tu_giao as KD, lo_trinh as LT, nen, pl_chia as C, pl_dau_vao as
 from .len_ban import can_mk
 from .nen import Loi, bay_gio, ghi, hom_nay, nhat_ky, route, rows
 
-KHOA = 'yc_giao_tu'  # bảng rieng
+KHOA = yc_tl_ghi.TU_GIAO  # bảng rieng
 GOC = {'bat': False, 'ngay': 3, 'cung': 1, 'boi': None, 'luc': '', 'dung': None, 'dem': ['', 0], 'hong': 0, 'cho': ''}
 TRAN = {'ngay': 10, 'cung': 3}  # số phiên tự mở mỗi ngày, số phiên cùng lúc: đặt cao nhất được bấy nhiêu
 NHIP, HOAN = 60, 180  # giây giữa hai lần xem; chờ sau lúc duyệt để gom các việc duyệt liền nhau và kịp bấm Bỏ duyệt

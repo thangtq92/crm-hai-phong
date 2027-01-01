@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from . import goi_thue, kho_sao, khoa_noi_dung, nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo, yc_tl_ghi, yc_tu_xa
+from . import goi_thue, kho_sao, khoa_noi_dung, nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo, yc_quyet as Q, yc_tl_ghi, yc_tu_xa
 from .len_ban import dung_mk
 from .nen import Loi, bay_gio, ghi, nhat_ky, route, rows
 from .xem_tu_xa import con_han
@@ -222,12 +222,23 @@ def _viec(ids):
     return ds
 
 
+def _cung_nhom(ids):
+    """ids cộng các việc cùng nhóm: câu đội hỏi và các YC mà câu đó hỏi là một việc (yc_quyet.cung_viec)."""
+    cung = Q.cung_viec()
+    cau = {r['khoa']: r['id'] for r in nen.db().execute('SELECT id,khoa FROM yc_muc WHERE khoa IN(SELECT value FROM json_each(?))', (json.dumps(list(cung)),))}
+    return set(ids).union(*(n for k, v in cung.items() if (n := v | ({cau[k]} if k in cau else set())) & set(ids)))
+
+
 def _con_chay(ids):
-    """Phiên cũ của các việc này còn đang giữ chỗ: nói rõ, kèm link, để người giao xem rồi mới quyết. Đã giao rồi rút về thì vẫn là cùng một việc."""
+    """Phiên cũ của các việc này, hoặc của việc cùng nhóm, còn đang giữ chỗ: nói rõ, kèm link, để người giao xem rồi mới quyết. Đã giao rồi rút về thì vẫn là cùng một việc.
+    Việc cùng nhóm đã gọi mà chưa rõ kết quả cũng nói; chính việc đang giao mà chưa rõ thì giao() đã có luật riêng."""
     from . import yc_phien_song  # tệp đó đọc lại tệp này
+    nhom = _cung_nhom(ids)
     for (phien, luc), ds in yc_phien_song.tim()[0].items():
-        if phien != 'treo' and (co := [Y.ma(r['id']) for r in ds if r['id'] in ids]):
-            raise Loi(f"{', '.join(co[:5])}: phiên giao lúc {luc[11:16]} ngày {luc[8:10]}/{luc[5:7]} chưa báo xong. Mở phiên đó xem trước: {phien}", 409)
+        treo_ = phien == 'treo'
+        if co := [r['id'] for r in ds if r['id'] in nhom and not (treo_ and r['id'] in ids)]:
+            kem = '' if set(co) & set(ids) else ', cùng một việc với mục đang giao'
+            raise Loi(f"{', '.join(map(Y.ma, co[:5]))}{kem}: phiên giao lúc {luc[11:16]} ngày {luc[8:10]}/{luc[5:7]} {'chưa rõ đã mở chưa' if treo_ else 'chưa báo xong'}. Mở phiên đó xem trước: {CHUNG if treo_ else phien}", 409)
 
 
 def giao(uid, ids, may=False, xem_lai=None, xac_nhan=False):
@@ -281,6 +292,7 @@ def giao(uid, ids, may=False, xem_lai=None, xac_nhan=False):
             _giu.update(dict.fromkeys(ids, (time.monotonic() + GIU, CHUA_GHI + phien)))
         raise LoiGiao(CHUA_GHI + phien, 'chua_ro', MA_CHUA_RO) from None
     _tha(ids)
+    yc_tl_ghi.ghi_dau()  # khôi phục bản sao lưu ngay sau đó thì vẫn nhận ra là thiếu lần giao này
     return {'so': len(ds), 'phien': phien}
 
 

@@ -17,12 +17,19 @@ MOC = 'yc_tro_ly_moc'  # dòng trong bảng rieng: lúc bản có phần này ch
 CU = f"(t.tt='cho' AND t.bam IS NULL AND m.tt='hang' AND (t.tk IS NULL OR m.doi<=COALESCE((SELECT gia_tri FROM rieng WHERE khoa='{MOC}'),'9')))"
 
 
+TU_GIAO = 'yc_giao_tu'  # dòng trong bảng rieng: công tắc tự giao đội (yc_tu_giao.py)
+VUA_PHUC = 'Dữ liệu vừa được khôi phục. Xem claude.ai/code rồi bật lại'
+
+
 def khoi_tao():
     nen.db().executescript("""
 -- tt: cho (chưa mở được) | mo (đang chạy ở dự án) | xong. tk: người giao. da: mã dự án, trống là chưa chọn được. moc: trạng thái đã báo trong chủ đề. ly: lý do đã báo. thu_luc: sớm nhất thử lại lúc nào. doi: lúc duyệt của lần thử trước. bam: người bấm mở việc không tự mở. da_gui: lúc gửi sang dự án mà chưa rõ kết quả, còn chữ này thì khóa sửa đề
 CREATE TABLE IF NOT EXISTS yc_tro_ly(khoa TEXT PRIMARY KEY, ma TEXT NOT NULL, da TEXT NOT NULL DEFAULT '', tk INTEGER, phong INTEGER, goc INTEGER, tt TEXT NOT NULL DEFAULT 'cho', moc TEXT NOT NULL DEFAULT '', ly TEXT NOT NULL DEFAULT '',
   lan INTEGER NOT NULL DEFAULT 0, thu_luc TEXT NOT NULL DEFAULT '', doi TEXT NOT NULL DEFAULT '', luot INTEGER, duong TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, bam INTEGER, da_gui TEXT NOT NULL DEFAULT '') WITHOUT ROWID;""")
-    if not nen.db().execute('INSERT OR IGNORE INTO rieng VALUES(?,?)', (MOC, bay_gio())).rowcount and kho_sao.doc(_tep()).get('ls', 1 << 62) > _ls():  # đã có mốc mà dữ liệu cũ hơn dấu ở ngoài, hoặc dấu mất: vừa khôi phục
+    co_moc = not nen.db().execute('INSERT OR IGNORE INTO rieng VALUES(?,?)', (MOC, bay_gio())).rowcount
+    dau = kho_sao.doc(_tep()).get('ls')  # đọc dấu trước, lịch sử sau: tiến trình khác vừa ghi thêm thì dấu không lớn hơn
+    # dữ liệu cũ hơn dấu ở ngoài: vừa khôi phục, kể cả bản sao từ trước khi có mốc. Có mốc mà mất dấu: chép sang máy khác. Chưa có cả hai: lần đầu chạy
+    if co_moc if dau is None else dau > _ls():
         dat_moc()
     ghi_dau()
 
@@ -38,11 +45,17 @@ def _ls():
 
 
 def dat_moc():
-    """Vừa khôi phục bản sao lưu: việc duyệt trước lúc này có thể đã làm rồi, hoặc đã bị bỏ sau bản sao. Không tự chạy lại, kể cả việc đã bấm mở."""
+    """Vừa khôi phục bản sao lưu: việc duyệt trước lúc này có thể đã làm rồi, hoặc đã bị bỏ sau bản sao. Không tự chạy lại, kể cả việc đã bấm mở.
+    Tự giao đội cũng tắt: bản cũ không nhớ việc nào đã giao sau lúc sao lưu, để bật thì giao lần hai."""
+    from . import thong_bao, yc_bao  # lớp trên, chỉ cần lúc khôi phục
+    luc = bay_gio()
     with nen.ghi() as d:
-        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (MOC, bay_gio()))
+        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (MOC, luc))
         d.execute("UPDATE yc_tro_ly SET bam=NULL WHERE tt='cho'")
-    logging.warning('Dữ liệu Trung tâm vừa được khôi phục: việc giao nhân sự AI duyệt từ trước chờ người bấm mở')
+        r = d.execute('SELECT gia_tri FROM rieng WHERE khoa=?', (TU_GIAO,)).fetchone()
+        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (TU_GIAO, json.dumps((json.loads(r[0]) if r else {}) | {'bat': False, 'dung': {'ly': VUA_PHUC, 'luc': luc}}, ensure_ascii=False)))
+    logging.warning('Dữ liệu Trung tâm vừa được khôi phục: việc giao nhân sự AI duyệt từ trước chờ người bấm mở, tự giao đội đã tắt')
+    thong_bao.bao('he_thong', yc_bao.nguoi_giao(), 'CRM đã dừng tự giao việc cho đội', VUA_PHUC, 'so-yeu-cau?tab=duyet&ngan=hang', 'Xem và bật lại', 'Sổ yêu cầu', khoa=f'tu-giao:{luc}')
 
 
 def ghi_dau():

@@ -105,5 +105,31 @@ with May(0) as m:
         G._goi = tot
         kt(f'người bấm mà Claude từ chối ({ten}): vẫn nhớ lần chưa rõ trước', '90231' in G._dau() and G.treo() == {}, G._dau())
         kt(f'người bấm thì giao được, xong thì thôi nhớ ({ten})', bam([90231])[0] == 200 and G._dau() == {}, G._dau())
+
+    # ---------- Câu đội hỏi và việc cùng nhóm, giao tay tách ra ----------
+    HOI, N1, N2, LA = 90241, 90242, 90243, 90244
+
+    def nhom():
+        sach(cung=3)
+        T._luu(T.GOC)
+        them(N1, 'a: việc thường')
+        them(N2, 'b: việc thường')
+        them(LA, 'c: không liên quan')
+        dong('lc-n', duyet=[f'YC-{N1}', f'YC-{N2}'])
+        them(HOI, 'd: câu hỏi', 'moi', 'so:lc-n')
+        Q.tra(uid, HOI, Q.dau(so['lc-n']), '')
+        lui()
+    for dau_, sau in ((N1, HOI), (HOI, N1), (N1, N2)):
+        nhom()
+        cu = bam([dau_])[1]['phien']
+        r = bam([sau])
+        kt(f'giao YC-{dau_} rồi giao riêng YC-{sau} cùng nhóm: 409, nói mã đang chạy, kèm link', r[0] == 409 and f'YC-{dau_}' in r[1] and cu in r[1] and len(LUOT) == 1, (r, LUOT))
+        kt('việc ngoài nhóm không bị hỏi, xác nhận thì giao được', (bam([LA])[0], bam([sau], xac_nhan=True)[0]) == (200, 200), LUOT)
+    nhom()
+    kt('giao cả nhóm một lần thì không hỏi', bam([HOI, N1, N2])[0] == 200 and len(LUOT) == 1, LUOT)
+    nhom()
+    bo_do(N1)
+    r = bam([HOI])
+    kt('việc cùng nhóm đã gọi mà chưa rõ kết quả: cũng hỏi trước', r[0] == 409 and f'YC-{N1}' in r[1] and len(LUOT) == 1, (r, LUOT))
     nen.nha()
     c.close()
