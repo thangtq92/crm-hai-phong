@@ -272,7 +272,7 @@
       for (const cho of [800, 2000, 4000]) {
         await nghi(cho);
         let t; try { t = await api.get(G); } catch { continue; }
-        if (t.bat) return { da_bat: true, kho: t.kho, kho_ten: (t.ds_kho || []).find(k => String(k.id) === String(t.kho))?.ten || t.kho, nguoi: '' };
+        if (t.bat) return { da_bat: true, kho: t.kho, kho_ten: (t.ds_kho || []).find(k => String(k.id) === String(t.kho))?.ten || t.kho, nguoi: '', dung: t.dung };
         throw new Error('Mạng đứt nên chưa bật được. Bấm Bật đẩy đi lần nữa');
       }
       throw Object.assign(new Error('Mạng đứt, chưa rõ đã bật chưa. Có mạng lại thì CRM tự kiểm'), { chuaRo: true });
@@ -306,7 +306,7 @@
         let r; dangGui = true;
         try { r = await guiBat(f.kho); chuaRo = false; } catch (e) { chuaRo = !!e.chuaRo; throw e; } finally { dangGui = false; }
         if (String(r.kho) !== String(f.kho)) App.modal({ tieuDe: 'Đã có người bật trước', rong: 'nho', than: html`<p>${r.nguoi || 'Người khác'} vừa bật đẩy đơn với kho <b>${r.kho_ten}</b>, nên CRM giữ kho đó, không dùng kho bạn vừa chọn.</p><p>Muốn đổi thì vào Đồng bộ POS, bấm nút ba chấm, chọn Đổi kho.</p>` });
-        else App.toast('Đã bật. Đơn lên ở CRM từ giờ tự sang POS Cake');
+        else App.toast(r.dung ? 'Đẩy đơn đã bật nhưng đang tạm dừng vì lỗi. Vào Đồng bộ POS bấm Chạy tiếp' : 'Đã bật. Đơn lên ở CRM từ giờ tự sang POS Cake', r.dung ? 'loi' : undefined);
         await xong();
       },
     });

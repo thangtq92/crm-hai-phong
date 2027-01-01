@@ -219,6 +219,7 @@ def kiem(t):
         r = lay()
         ok('chiều lấy về vẫn chạy', r[5] == '' and b.theo_pos(ngoai) and not xem()['keo']['loi'], r)
         gia.khong_quyen_ghi = False
+        ok('đang tạm dừng mà người khác bấm bật: nói rõ đang dừng, không tự chạy tiếp', bool(ql.post('dong-bo/bat', bat=True, kho='kho-a', moi=True)[1].get('dung')) and xem()['dung'])
         ok('sửa quyền rồi bật lại', ql.post('dong-bo/bat', bat=True, kho='kho-a')[0] == 200 and not xem()['dung'])
         con = [r['id'] for r in ds(tt='loi', moi_trang=100)['ds']]
         if con:

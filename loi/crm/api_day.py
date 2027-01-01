@@ -142,7 +142,7 @@ def _da_bo(n):
 
 def _da_bat(db, cu, toi):
     ai = one(db.execute('SELECT name FROM users WHERE id=?', (cu.get('nguoi'),))) if cu.get('nguoi') != toi else None
-    return {'ok': True, 'da_bat': True, 'kho': cu.get('kho', ''), 'kho_ten': cu.get('kho_ten') or cu.get('kho', ''), 'nguoi': ai['name'] if ai else ''}
+    return {'ok': True, 'da_bat': True, 'kho': cu.get('kho', ''), 'kho_ten': cu.get('kho_ten') or cu.get('kho', ''), 'nguoi': ai['name'] if ai else '', 'dung': cu.get('dung', '')}
 
 
 @route('POST', GOC + '/bat', quyen=QUYEN)
