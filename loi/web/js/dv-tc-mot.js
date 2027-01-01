@@ -74,7 +74,7 @@
   const dua = (b, r) => App.lam(b, async () => { const { link } = await Tc.post('/luot/dua', { id: r.luot.id, noi: b.dataset.dua }); App.toast(b.dataset.dua === 'lich' ? 'Đã tạo bài nháp trong Lịch nội dung' : 'Đã lưu vào Kho tri thức', 'ok', { nut: link ? [['Mở xem', () => { location.hash = link.slice(link.indexOf('#')); }]] : [], lau: 7000 }); });
 
   /* ---------- Cả màn ---------- */
-  const tuChon = (r, v) => { const n = Tc.nutCua(r, v), l = r.luot; if (['cho_duyet', 'dat', 'qua', 'tra_lai'].includes(l.tt) || v !== r.vong.at(-1)) return 'chot'; const ds = [n.lam, ...n.kiem, n.chot]; return (ds.find(b => Tc.ttBuoc(b.tt) === 'hong') || ds.find(b => Tc.ttBuoc(b.tt) === 'dang') || ds.find(b => Tc.ttBuoc(b.tt) !== 'xong') || n.chot).k; };
+  const tuChon = (r, v) => { const n = Tc.nutCua(r, v), l = r.luot; if (['cho_duyet', 'nop', 'dat', 'qua', 'tra_lai'].includes(l.tt) || v !== r.vong.at(-1)) return 'chot'; const ds = [n.lam, ...n.kiem, n.chot]; return (ds.find(b => Tc.ttBuoc(b.tt) === 'hong') || ds.find(b => Tc.ttBuoc(b.tt) === 'dang') || ds.find(b => Tc.ttBuoc(b.tt) !== 'xong') || n.chot).k; };
   const dauMuc = () => {
     const { r } = M, l = r.luot, ch = chotMd(r), c = l.tt === 'cho_duyet' && r.quyen.duyet;
     return html`<div class="tc-dau"><button type="button" class="nut-icon" data-ve-ds aria-label="Về danh sách">${icon('trai')}</button><div><h2>${l.de || l.ten_skill}</h2><p>${Tc.nhanTt(l)}<span>${[l.ten_skill, l.ten_nguoi, fmt.gio(l.tao), l.usd ? Tc.usd(l.usd) : ''].filter(Boolean).join(', ')}</span></p></div>

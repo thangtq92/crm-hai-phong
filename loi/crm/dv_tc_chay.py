@@ -101,12 +101,19 @@ def uoc(db, l):
 
 
 # ---------- Mở bước ----------
+def cua_doi(db, lid):
+    """Lượt của nhân sự AI nhận hạng mục ở Kế hoạch: dv_ai.py giữ việc thử lại, đếm lượt, xếp hàng."""
+    return bool(db.execute('SELECT 1 FROM dv_ai WHERE luot_id=?', (lid,)).fetchone())
+
+
 def _hong(db, b, loi, tam=False):
-    """tam: bên AI bận, mất mạng. Ghi sẵn giờ thử lại để vòng nền làm. Hết tiền, sai khóa, quá trần thì không bao giờ tự thử lại."""
+    """tam: bên AI bận, mất mạng. Ghi sẵn giờ thử lại để vòng nền làm. Hết tiền, sai khóa, quá trần thì không bao giờ tự thử lại. Lượt của đội AI thì không hẹn ở đây, kẻo một bước bị hai vòng cùng chạy lại."""
     thu, luc = b['thu'], ''
     if tam:
         loi = loi.replace(', CRM tự thử lại sau', '').replace(', thử lại sau ít phút', '')
-        if thu < len(THU_SAU):
+        if cua_doi(db, b['luot_id']):
+            pass
+        elif thu < len(THU_SAU):
             luc = _sau(THU_SAU[thu])
             loi, thu = f'{loi}{HEN}{luc[11:16]}', thu + 1
         else:
@@ -147,7 +154,7 @@ def tiep(db, lid, gui='can'):
     """Mở mọi bước tới lượt, rồi tính lại trạng thái cả lượt. Gọi khi đang giữ khóa ghi, sau mỗi lần một bước đổi.
     gui: bước cổng phien tới lượt thì 'can' mở phiên nếu chưa có phiên nào đang làm, 'luon' mở phiên mới, '' không mở vì phiên đang ở đây."""
     l = one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (lid,)))
-    if l['tt'] in ('dat', 'huy', 'qua'):
+    if l['tt'] in ('dat', 'huy', 'nop', 'qua'):
         return
     bs = cac_buoc(db, l)
     for b in toi_luot(bs):
@@ -264,7 +271,7 @@ def don_treo(db, lid=None):
 
 def thu_lai(db):
     """Chạy lại các bước tới giờ hẹn. Cùng vòng còn bước hỏng phải chờ người (sai khóa, hết tiền), hay lượt đã xong, đã sang vòng khác, thì bỏ hẹn chứ không gọi thêm."""
-    ds = rows(db.execute("""SELECT b.id,b.luot_id,b.tt='hong' AND l.vong=b.vong AND l.tt NOT IN('dat','huy','qua') AND NOT EXISTS(SELECT 1 FROM dv_tc_buoc c WHERE c.luot_id=b.luot_id AND c.vong=b.vong AND c.tt='hong' AND c.thu_luc='') chay
+    ds = rows(db.execute("""SELECT b.id,b.luot_id,b.tt='hong' AND l.vong=b.vong AND l.tt NOT IN('dat','huy','nop','qua') AND NOT EXISTS(SELECT 1 FROM dv_tc_buoc c WHERE c.luot_id=b.luot_id AND c.vong=b.vong AND c.tt='hong' AND c.thu_luc='') chay
         FROM dv_tc_buoc b JOIN dv_tc_luot l ON l.id=b.luot_id WHERE b.thu_luc<>'' AND b.thu_luc<=? ORDER BY b.thu_luc LIMIT 20""", (bay_gio(),)))
     di, thoi = (json.dumps([r['id'] for r in ds if bool(r['chay']) is c]) for c in (True, False))
     db.execute("UPDATE dv_tc_buoc SET thu_luc='',loi=substr(loi,1,instr(loi||?,?)-1)||'. Bấm Chạy lại bước này' WHERE id IN(SELECT value FROM json_each(?))", (HEN, HEN, thoi))

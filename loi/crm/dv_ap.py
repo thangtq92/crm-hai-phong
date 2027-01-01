@@ -219,6 +219,7 @@ def bo(x, b):
     if l and l['tt'] not in ('dat', 'huy'):
         LU.huy(x, dict(id=l['id']))
     M.bo(x, 'ap')
+    KH.tha(db, a['id'])
 
 
 def dang_link(s):

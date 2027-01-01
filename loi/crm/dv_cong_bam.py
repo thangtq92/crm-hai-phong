@@ -44,6 +44,10 @@ def buoc(db, t, b):
     if d['tt'] == dv.XONG:
         dv.dv_ket_qua.duyet(db, h['id'])
     ht.chung(db, h['id'], ten, nd, link, dt_id=t['id'])
+    for ham in dv.SAU_XONG if viec == 'khach_duyet' else ():
+        ham(db, dv.lay(db, h['id']))
+    for ham in dv.SAU_TRA if viec == 'khach_tra' else ():
+        ham(db, dv.lay(db, h['id']), None, nd)
     _ghi_nk(db, t, ten, h['ten'])
     # Gửi phần khách làm, và người làm bị trả lại, đã có chuông riêng: dv_noi_bo.tin, trung_tam/viec_dv.py
     tieu, cot = {'khach_duyet': ('Khách vừa duyệt một hạng mục', ('lam_id', 'duyet_id', 'boi')), 'khach_tra': ('Khách yêu cầu sửa một hạng mục', ('duyet_id', 'boi'))}.get(viec, ('', ()))

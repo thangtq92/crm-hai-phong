@@ -57,6 +57,11 @@ def mo_duoc(db):
 
 
 # ---------- Mở ----------
+def dang_giu(db, ids):
+    """Mã các hạng mục đang có chuỗi chạy. Đội nhân sự AI (dv_ai.giao) không nhận các việc này."""
+    return {r[0] for r in db.execute("SELECT DISTINCT l.hm_id FROM dv_tc_chuoi c JOIN dv_tc_luot l ON l.chuoi_id=c.id WHERE c.tt='chay' AND l.hm_id IN(SELECT value FROM json_each(?))", (json.dumps(ids),))}
+
+
 def chuan_bi(db, skill, vao):
     """(mã chuỗi, bước đầu, {mã: skill}, đầu vào đã kiểm). Thiếu vai nào thì nêu tên vai đó trước khi tốn tiền."""
     if not (v := B.cua(skill)):
@@ -75,6 +80,8 @@ def mo(x, b):
     c = dict(loai=loai, dau=dau, buoc=dau, de=T.doc_dai(b.get('de'), 'Yêu cầu', 4000), vao=T.gon(vao), nguoi=x.user['id'], created=bay_gio(), updated=bay_gio())
     c['id'] = chen(db, 'dv_tc_chuoi', c)
     i = _mo_buoc(x, c, dau, b)
+    if db.execute("SELECT 1 FROM dv_tc_luot l JOIN dv_hm h ON h.id=l.hm_id AND h.ai<>'' WHERE l.id=?", (i,)).fetchone():  # Loi thì cả lệnh được hoàn lại, chưa gọi AI
+        raise Loi('Hạng mục này đang giao cho nhân sự AI. Dừng hoặc giao người khác ở Kế hoạch rồi mới chạy chuỗi cho nó', 409)
     nhat_ky(db, x.user['id'], 'Mở chuỗi việc cho trợ lý', f"{B.CHUOI[loai]['ten']}: {c['de'][:200]}")
     return dict(id=i, chuoi=c['id'])
 

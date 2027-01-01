@@ -44,12 +44,13 @@ Việc đi qua nhiều vai, ví dụ nghiên cứu, chiến lược, biên tập
 2. Tới bước cần duyệt thì chuỗi dừng chờ người. Bấm [[Đạt]] thì đi tiếp, [[Trả lại]] thì làm lại đúng bước đó. Ở bước duyệt cuối, trả lại thì bài được viết lại theo góp ý rồi tự kiểm duyệt lại; chỉ muốn kiểm lại thì chọn ở ô [[Làm lại từ đâu]].
 3. Bước nào còn lỗi nặng, số không rõ nguồn hoặc thẻ Cần xác nhận thì cũng dừng chờ người, có ghi lý do.
 4. Dừng vì thiếu thông tin thì bấm [[Làm tiếp]] và điền. Muốn thôi thì bấm [[Dừng chuỗi]], bước đang làm vẫn giữ.
+5. Hạng mục đang giao nhân sự AI thì không mở chuỗi cho nó được, và ngược lại. Dừng bên này rồi mới giao bên kia.
 
 Bấm Đạt ở bước duyệt cuối của chuỗi viết bài là duyệt luôn bài đó. Bài vào Lịch nội dung dạng nháp, CRM không tự đăng. Bước ghi [[Đã qua bước]] mới được máy soát, chưa ai duyệt, nên chưa đưa đi đâu được.
 
 ### Khi một bước hỏng
 
-AI bận hoặc mất mạng thì CRM tự thử lại sau 2 phút, rồi 10 phút, có ghi giờ. Hết tiền hoặc sai khóa thì dừng ngay để bạn xử lý. Bước nào hỏng thì bấm [[Chạy lại bước này]], không phải làm lại từ đầu. Trong bài có thẻ Cần xác nhận là chỗ AI thiếu số, điền số thật trước khi dùng.
+AI bận hoặc mất mạng thì CRM tự thử lại sau 2 phút, rồi 10 phút, có ghi giờ. Hết tiền hoặc sai khóa thì dừng ngay để bạn xử lý. Bước nào hỏng thì bấm [[Chạy lại bước này]], không phải làm lại từ đầu. Lượt do nhân sự AI nhận từ Kế hoạch thì ghi [[Nộp về Kế hoạch]]: duyệt và chạy lại ở hạng mục đó. Trong bài có thẻ Cần xác nhận là chỗ AI thiếu số, điền số thật trước khi dùng.
 
 Chưa có khóa AI vẫn dùng được: chọn cổng chép tay, bấm [[Chép lệnh]], dán vào AI đang dùng, rồi dán câu trả lời về và bấm [[Gửi kết quả]].
 
@@ -90,7 +91,7 @@ Duyệt Đạt xong, CRM mở tiếp một việc đem ra dùng: đăng ảnh, �
 
 ### Làm báo cáo
 
-Ở ô số liệu, bấm [[Lấy chỉ số của dự án]] để lấy số đã nhập ở màn Chỉ số trong 6 tháng, hoặc bấm [[Chọn tệp CSV]]. Chỗ nào chưa nhập thì để trống, CRM không thay bằng 0.
+Ở ô số liệu, CRM điền sẵn số đã nhập ở màn Chỉ số trong 6 tháng. Xem và sửa trước khi gửi. Muốn lấy lại thì bấm [[Lấy chỉ số của dự án]], hoặc bấm [[Chọn tệp CSV]]. Chỗ nào chưa nhập thì để trống, CRM không thay bằng 0.
 
 :::luu-y
 Số liệu này gửi cho AI. Xóa cột tên, số điện thoại khách trước khi chọn tệp.

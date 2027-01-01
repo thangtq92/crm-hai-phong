@@ -54,6 +54,12 @@ def nhip(uid):
     _chan.qua('lich', 'mo', [(3600, MOI_GIO, f'Đã gửi {MOI_GIO} lần trong một giờ, bằng trần của Claude. Chờ thêm rồi gửi lại')])
 
 
+def nhip_phu():
+    """Việc phụ (AI điền phiếu): tính vào trần chung của lịch nhưng chỉ được dùng một phần ba, để đơn thật luôn còn chỗ."""
+    _chan.qua('phu', 'mo', [(3600, MOI_GIO // 3, 'Claude đang bận, tạm ngừng điền phiếu. Gửi luôn để thợ tự đề xuất, hoặc thử lại sau ít phút')])
+    _chan.qua('lich', 'mo', [(3600, MOI_GIO, f'Đã gửi {MOI_GIO} lần trong một giờ, bằng trần của Claude. Chờ thêm rồi gửi lại')])
+
+
 def mo(db, l, luon=False):
     """Gọi khi giữ khóa ghi và có bước cổng phien tới lượt. luon: vừa có AI khác làm xong bước trước, phiên cũ có thể đã nghỉ nên mở phiên mới."""
     if ly_do(db) or not luon and dang_song(doc(db, l)):
@@ -69,7 +75,7 @@ def mo(db, l, luon=False):
 
 def _con(db, lid, vong, ma):
     """Tình trạng của đúng lần gửi này, {} nếu lượt đã hủy, sang vòng khác hoặc đã có lần gửi mới."""
-    r = db.execute("SELECT v.mo FROM dv_tc_vong v JOIN dv_tc_luot l ON l.id=v.luot_id AND l.vong=v.so WHERE v.luot_id=? AND v.so=? AND l.tt NOT IN('dat','huy','qua')", (lid, vong)).fetchone()
+    r = db.execute("SELECT v.mo FROM dv_tc_vong v JOIN dv_tc_luot l ON l.id=v.luot_id AND l.vong=v.so WHERE v.luot_id=? AND v.so=? AND l.tt NOT IN('dat','huy','nop','qua')", (lid, vong)).fetchone()
     d = json.loads(r[0]) if r and r[0] else {}
     return d if d.get('ma') == ma else {}
 

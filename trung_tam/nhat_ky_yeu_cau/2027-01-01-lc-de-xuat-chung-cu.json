@@ -1,0 +1,90 @@
+[
+ {
+  "id": "lc-0101-de-xuat-chung-cu",
+  "luc": "2027-01-01T10:18",
+  "phien": "Cloud 01/01, dự án HPG, đề xuất",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, kèm ảnh màn Đề xuất làm tiếp",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqUzd2ykUcXCvsegKM",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "claude/project-thread-pf1abv",
+  "ban": "12.5",
+  "hoi": "Đề xuất này rất quan trọng, cần đề xuất theo Chức năng, hệ thống, code, quy trình, giao diện, phải có cơ sở, chứng cứ rõ ràng tại sao lại đề xuất thế, và gắn tag quan trọng.",
+  "phieu": {
+   "muc_tieu": "Mỗi đề xuất cho chủ dự án thấy ngay vì sao nên làm, dựa trên số đo thật, và làm cái nào trước",
+   "pham_vi": "Sức khỏe hệ thống, Tri thức hỏi AI, phần Đề xuất làm tiếp",
+   "phai": [
+    "Chia năm nhóm Chức năng, Hệ thống, Code, Quy trình, Giao diện",
+    "Mỗi đề xuất có số đo, mốc, ví dụ, nguồn mở được và cơ sở chuyên môn",
+    "Gắn mức quan trọng theo luật hiện rõ trên màn",
+    "Giữ các đề xuất và mã YC đã có"
+   ],
+   "khong": [
+    "Đưa ra đề xuất khi chưa có chứng cứ",
+    "Coi số chưa đo được là 0",
+    "Tự duyệt hay tự giao việc",
+    "Lộ tên khách, số điện thoại, câu lỗi người dùng gửi"
+   ],
+   "xong": [
+    "Lọc được theo nhóm và mức trên máy tính, điện thoại",
+    "Đưa vào Sổ thì chứng cứ đi kèm, nằm ở Chờ duyệt",
+    "Làm xong so được số trước và sau"
+   ],
+   "vi_du": ""
+  },
+  "ket_qua": "Màn Đề xuất làm tiếp chia năm nhóm, 22 ý, mỗi ý có số đo, mốc, ví dụ, nguồn, cơ sở và mức Rất quan trọng, Quan trọng, Nên làm. Ý chưa đủ chứng cứ chỉ ghi tên và lý do. Đưa vào Sổ kèm chứng cứ, sau này so số trước và sau.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên cloud không đọc được Sổ lỗi và số đo thật vì khóa xem bị từ chối, nên số Hệ thống, Giao diện mới thử bằng dữ liệu dựng. Phiên bị dừng 14 giờ vì hết lượt.",
+  "giai_phap": "Máy chủ tự đọc số thật mỗi lần mở màn. Nguồn nào đọc không được thì ghi chưa đo được, không coi là 0.",
+  "phat_sinh": "Đề xuất có thể trùng việc đang mở, nên màn tự tìm và nêu mã YC trước khi cho đưa thành việc mới.",
+  "bai_hoc": "Mẫu tìm theo từ khóa phải đặt ranh giới chữ: hong khớp luôn khong, làm số câu từ 14 thành 271. Đếm thử trên Sổ thật trước khi dùng làm chứng cứ.",
+  "tham_chieu": [
+   {
+    "ten": "Nielsen Norman Group, Response Time Limits",
+    "link": "https://www.nngroup.com/articles/website-response-times/"
+   },
+   {
+    "ten": "Google SRE Book, Postmortem Culture",
+    "link": "https://sre.google/sre-book/postmortem-culture/"
+   }
+  ],
+  "duyet": [],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết máy chủ, màn, bài hướng dẫn, phép kiểm; phiên chính tự viết",
+    "ket_qua": "22 đề xuất, 36 phép kiểm đạt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "soát riêng hai lượt, tự dựng ca thử",
+    "ket_qua": "lượt một 1 lỗi nặng, 2 vừa, 3 nhẹ; lượt hai 6 lỗi đều đạt, thêm 1 vừa, 1 nhẹ do chính việc sửa gây ra; đã sửa hết"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, đối chiếu số đo và nguồn",
+    "luc": "2027-01-01T10:18"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T23:50"
+   },
+   {
+    "ten": "Người kiểm soát, sửa 8 lỗi",
+    "luc": "2027-01-02T00:38"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

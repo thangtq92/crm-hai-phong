@@ -30,14 +30,16 @@ SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh c�
 SAU['phong-anh'], HAM['phong-anh'] = ('phong-anh',), ('phongAnh',)  # chụm, chạm đúp trên ảnh đang mở lớn
 SAU['diem-danh'], HAM['diem-danh'] = ('diem-danh',), ('diemDanh',)  # như Trung tâm: chỉ cần khi máy chủ trả lượt điểm danh
 SAU['ghim'], HAM['ghim'] = ('ghim',), ('ghimMenu',)  # hộp chọn menu ghim, bấm mới mở
+SAU['loc-hinh'], HAM['loc-hinh'] = ('loc-hinh', 'theo-doi'), ('bietNguoi',)  # như Trung tâm: hình trong bộ lọc và phần đếm lượt dùng, tải ngay sau gói đầu (cuoi ở dưới)
+SAU['chuc-nang'], HAM['chuc-nang'] = ('chuc-nang',), ('chucNang',)  # hộp Danh mục chức năng, bấm mới mở
 SAU['thong-tin-toi'], HAM['thong-tin-toi'] = ('thong-tin-toi',), ('doiMatKhau', 'thongTinToi')  # như Trung tâm: bấm mới mở
 SAU['dia-chi'], HAM['dia-chi'] = ('dia-chi-du-lieu', 'dia-chi'), ('goiDiaChi',)  # danh mục phường, xã nặng, chạm vào ô địa chỉ giao mới tải
 SAU['luyen'], HAM['bai-luyen'], HAM['cau-chot'] = ('bai-luyen', 'cau-chot'), ('baiLuyen',), ('cauChot',)
 SAU['sau-mua'], HAM['sau-mua'], HAM['ban-kem'] = ('sau-mua', 'ban-kem'), ('moSauMua',), ('banKem',)  # chung một tệp css; gợi ý mua kèm chỉ cần khi mở form lên đơn
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
-CHUNG = {'chung', 'khung-app', 'bac-mau', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'ghim', 'bao-may', 'trao-doi', 'khoi-dong'}
-DICH_VU = ('dv-em', 'dv-mau', *SAU['media'], 'dv-loc-ky', 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-kieu', 'dv-nguoi', 'dv-roadmap', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-ls-duyet', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'], *SAU['dv-tc'], *SAU['dv-web'])
+CHUNG = {'chung', 'khung-app', 'bac-mau', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'ghim', 'chuc-nang', 'bao-may', 'trao-doi', 'khoi-dong'}
+DICH_VU = ('dv-em', 'dv-mau', *SAU['media'], 'dv-loc-ky', 'dv-ai', 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-kieu', 'dv-nguoi', 'dv-roadmap', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-ls-duyet', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'], *SAU['dv-tc'], *SAU['dv-web'])
 DICH_VU += ('o-tep',)  # danh sách tệp Word, Excel, PDF: màn Hợp đồng và Hồ sơ dự án cùng dùng
 
 _khoa = threading.Lock()
@@ -92,7 +94,7 @@ def _anh_ma():
 
 
 _bo = goi.BoGoi(trang=lambda: _doc('index.html'), doc=_doc, moc=lambda p: _dau(_duong(p) or p), phu=lambda: ((e.name, e.stat().st_mtime_ns) for e in os.scandir(os.path.join(WEB, 'img'))),
-                anh=_anh_ma, sau=lambda: SAU | {k: [t.rsplit('.', 1)[0] for t in v] for k, v in (du_an.D.get('js_sau') or {}).items()}, ham=HAM, goc=GOC,
+                anh=_anh_ma, sau=lambda: SAU | {k: [t.rsplit('.', 1)[0] for t in v] for k, v in (du_an.D.get('js_sau') or {}).items()}, ham=HAM, goc=GOC, cuoi='App.bietNguoi([]);\n',
                 chu_quyen=f"© {nhan.doi('Hải Phong Global')}. Mã nguồn có bản quyền. Cấm sao chép, dịch ngược, đưa vào máy AI để phân tích hay huấn luyện.")
 so_lieu, noi_goc = _bo.so_lieu, _bo.noi_goc
 

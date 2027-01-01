@@ -28,6 +28,7 @@ DAI_O, DAI_SP, DAI_MT = 2000, 150, 2000
 KHONG_DIEN = ('so_lieu',)  # chỉ người dùng đưa số liệu vào
 SU_THAT = ('gia', 'bang_chung', 'dinh_nghia')  # ô chỉ được chép từ điều người dùng hoặc bối cảnh đã nói
 MAC_NHANH = 'claude-sonnet-5-6'
+_CO = re.compile(r'\d[\d.]*\s*[:x×]\s*\d[\d.]*', re.I)  # cỡ ảnh như 4:5, 1080 x 1350 không phải số liệu
 _chan = ChongDon(Loi)
 HONG = 'AI trả lời chưa đúng dạng. Bấm Tạo lại'
 
@@ -79,7 +80,7 @@ Chỉ trả về đúng một khối JSON, không thêm chữ nào khác:
 
 
 def doc_kq(db, g, chu):
-    """Chữ AI trả về -> [{ten, de, vao}]. Chỉ nhận ô có thật, cắt theo trần; ô sự thật có số không nằm trong nguồn thì bỏ trống."""
+    """Chữ AI trả về -> [{ten, de, vao, la}]. Chỉ nhận ô có thật, cắt theo trần; ô sự thật có số không nằm trong nguồn thì bỏ trống. la: số lạ ở các ô khác, để người dùng kiểm."""
     o, ra, n = {i['k'] for i in _o(_skill(db, g['loai']))}, [], L.doc_chu(chu)
     d = next((v for m in list(re.finditer(r'\{', n))[:20] if (v := _thu(n, m.start())) is not None), None)
     sg = soan(db, g | {'vao': T.gon(json.loads(g['vao']) | {'tranh': [], 'hoc': {}})})  # hướng AI đã đưa không phải nguồn, nếu không số bịa lần trước thành thật ở lần sau
@@ -90,6 +91,7 @@ def doc_kq(db, g, chu):
             continue
         r = {k: cat(p.get(k), m) for k, m in DAI.items()}
         r['vao'] = {k: c for k, v in (p.get('vao') or {}).items() if k in o and (c := cat(v, DAI_O)) and not (k in SU_THAT and dv_tc_may.so_la(c, nguon))}
+        r['la'] = dv_tc_may.so_la(_CO.sub(' ', '\n'.join([r['ten'], r['de'], *r['vao'].values()])), nguon)[:6]
         if r['ten'] and len(r['de']) >= 10:
             ra.append(r)
     if not ra:
@@ -151,7 +153,7 @@ def hoi(x, b):
         sua(db, 'dv_ap_gy', g['id'], dict(tt='xong', xong=bay_gio(), kq=T.gon(_mau(s, sp, loai))))
     elif c == 'phien':
         soan(db, g)  # bối cảnh quá dài thì báo ngay, không mở phiên vô ích
-        dv_tc_mo.nhip(x.user['id'])
+        dv_tc_mo.nhip_phu()
         threading.Thread(target=_nen_phien, args=(g['id'],), daemon=True, name='ap-goi-y').start()
     else:
         _hoi_api(db, g)
@@ -164,7 +166,7 @@ def _hoi_api(db, g):
     s, c, n = soan(db, g), g['cong'], GOC + g['id']
     m = MAC_NHANH if c == 'claude' else C.model(db, c)
     cao = C.tien(db, c, m, sum(map(len, s.values())) // R.CHU_MOT_TOKEN + 1000, C.RA_TOI_DA)
-    if q := R.qua_tran(db, cao):
+    if q := R.qua_tran(db, cao, True):
         raise Loi(q, 429)
     so = chen(db, 'dv_tc_goi', dict(buoc_id=n, luot_id=n, vong=1, ngay=hom_nay(), cong=c, model=m, usd=cao, luc=bay_gio()))
     threading.Thread(target=_nen_api, args=(g['id'], so, c, m, C.khoa(c), s), daemon=True, name='ap-goi-y').start()
@@ -265,7 +267,7 @@ def nop(db, ma, b):
 
 # ---------- Đọc ----------
 def mot(x):
-    """?id= -> {tt: dang|xong|hong, cong, loi, pa: [{ten, de, vao}], hoc: số điều rút từ đơn trước}. Chỉ của chính người hỏi."""
+    """?id= -> {tt: dang|xong|hong, cong, loi, pa: [{ten, de, vao, la}], hoc: số điều rút từ đơn trước}. Chỉ của chính người hỏi."""
     g = one(x.db.execute('SELECT * FROM dv_ap_gy WHERE id=? AND nguoi=?', (doc_int(x.q.get('id'), 'Mã gợi ý'), x.user['id'])))
     if not g:
         raise Loi('Không có gợi ý này', 404)
@@ -284,4 +286,4 @@ def san(x):
 def _mau(s, sp, loai):
     """Gợi ý bịa cho kho mẫu: không gọi AI, để thử được màn."""
     goc = ('khách cũ lâu chưa quay lại', 'khách mới chưa biết bên mình', 'khách đang phân vân giữa hai nơi')
-    return [dict(ten=f'{A.LOAI[loai][0]} {sp} (mẫu {i})'[:150], de=f'Người xem là {g}. Ý duy nhất: {sp} giải quyết đúng việc họ đang vướng. Xem xong thì nhắn tin hỏi. Đây là gợi ý mẫu.', vao={o['k']: f'Gợi ý mẫu {i} cho ô {o["ten"]}' for o in _o(s) if o['k'] not in SU_THAT}) for i, g in enumerate(goc, 1)]
+    return [dict(ten=f'{A.LOAI[loai][0]} {sp} (mẫu {i})'[:150], de=f'Người xem là {g}. Ý duy nhất: {sp} giải quyết đúng việc họ đang vướng. Xem xong thì nhắn tin hỏi. Đây là gợi ý mẫu.', vao={o['k']: f'Gợi ý mẫu {i} cho ô {o["ten"]}' for o in _o(s) if o['k'] not in SU_THAT}, la=[]) for i, g in enumerate(goc, 1)]
