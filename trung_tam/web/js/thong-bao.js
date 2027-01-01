@@ -25,7 +25,7 @@
     let D = await lay(trang); if (!D.ds.length && D.tong) D = await lay(trang = Math.ceil(D.tong / moi)); /* đọc hết trang cuối của bộ lọc: lùi về trang còn tin */
     const di = them => App.diToi('thong-bao', Object.fromEntries(Object.entries({ loc: q.loc, da: q.da, ...them }).filter(([, v]) => v)));
     TB.dat(D);
-    ve(el, html`<section class="khoi tb-hop"><div class="tb-dau"><div class="tab" role="group" aria-label="Lọc">${TB.LOC.map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}${TB.so(k, D)}</button>`)}</div>
+    ve(el, html`<section class="khoi tb-hop"><div class="tb-dau"><div class="tab" role="group" aria-label="Lọc">${TB.LOC.map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}${TB.so(k, D.theo || D)}</button>`)}</div>
         ${D.du_an?.length ? chon('da', [['', 'Mọi nơi'], ['chung', 'Tin chung của công ty'], ...D.du_an.map(d => [d.ma, d.ten])], q.da || '', { nhan: 'Lọc theo dự án' }) : ''}
         ${D.chua ? html`<button type="button" class="nut" data-het title="Đánh dấu đã đọc hết">${icon('xong')}Đã đọc hết</button>` : ''}</div>
       ${D.ds.length ? html`${phanTrang({ tong: D.tong, trang, moi })}${TB.nhom(D.ds)}` : trong(TB.HET[loc], 'Việc mới sẽ hiện ở đây và ở chuông góc trên.')}</section>`);

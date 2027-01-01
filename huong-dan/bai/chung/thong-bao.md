@@ -118,7 +118,7 @@ het | [[Đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận v�
 cach | [[Cách nhận]] | Tắt bớt loại tin không cần.
 :::
 
-Làm ở nhiều dự án thì đổi ô [[Mọi nơi]] thành tên một dự án để chỉ xem tin của dự án đó. Bạn rời dự án nào thì tin của dự án đó không hiện nữa.
+Làm ở nhiều dự án thì đổi ô [[Mọi nơi]] thành tên một dự án để chỉ xem tin của dự án đó, số trên các tab cũng đổi theo. Số trên chuông vẫn là của mọi nơi. Bạn rời dự án nào thì tin của dự án đó không hiện nữa.
 
 ## Bản mới lên thì ai được báo
 

@@ -4,7 +4,7 @@ Tiền, số đơn, đã giao, đã thu lấy từ so_ngay nên luôn khớp cá
 Tỷ lệ quay lại đếm trên bảng đơn, gồm cả đơn cũ nạp từ tệp, nên có mẫu số riêng (don_dem) và không phải lúc nào cũng bằng số đơn của kỳ."""
 from . import don_pos, du_an, quyen
 from .core import bo_dau, cong_ngay, hom_nay, nho
-from .doanh_so import CON_HIEU_LUC, DON, DON_DAU, HONG, nhap
+from .doanh_so import CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, nhap
 
 NGU = 90  # đã mua mà quá từng này ngày chưa mua lại
 SO_NGUOI = ('tien', 'don', 'tien_truoc', 'lai', 'khach', 'lien_he', 'viec_nay', 'qua_han', 'sap', 'xong')
@@ -55,7 +55,7 @@ def _nguoi(db, luat, ky, truoc):
     ql, ds, chua = quyen.ds_quan_ly(db), {}, dict(don=0, tien=0, viec=0)  # ql: cấp quản lý, bảng xếp hạng sale bỏ qua
 
     def cua(i, ten=''):
-        return ds.setdefault(i or bo_dau(ten), dict(id=i, ten=us[i]['name'] if i else ten, ql=i in ql, **dict.fromkeys(SO_NGUOI, 0)))
+        return ds.setdefault(i or bo_dau(ten), dict(id=i, ten=us[i]['name'] if i else ten, ql=i in ql, khach_moi=0, **dict.fromkeys(SO_NGUOI, 0)))
     for r in luat.ban_theo_nguoi(db, *ky):
         i = r['id'] if r['id'] in us else None
         d = cua(i, r['ten']) if i or r['ten'] else chua
@@ -77,6 +77,8 @@ def _nguoi(db, luat, ky, truoc):
         else:
             chua['viec'] += sum(so.values())
     cong('SELECT owner_id ai, COUNT(*) khach FROM customers WHERE owner_id IS NOT NULL AND trong_kho=0 GROUP BY 1')
+    # khach: đang giữ lúc này. khach_moi: tạo trong kỳ, cùng cách đếm với so_ngay
+    cong(f'SELECT c.owner_id ai, COUNT(*) khach_moi FROM customers c WHERE c.owner_id IS NOT NULL AND {KHACH} AND c.created>=? AND c.created<? GROUP BY 1', *k)
     cong("SELECT user_id ai, COUNT(*) lien_he FROM activities WHERE type='lien_he' AND created>=? AND created<? GROUP BY 1", *k)
     cong("SELECT owner_id ai, COUNT(*) xong FROM tasks WHERE +status='xong' AND done_at>=? AND done_at<? GROUP BY 1", *k)
     for i, u in us.items():

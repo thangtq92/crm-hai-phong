@@ -296,7 +296,10 @@ def ds_tin(x):
     tra_loi_tin.kem(ds, x.user)
     for i in ds:
         i['icon'], i['mau'] = (LOAI.get(i['loai']) or LOAI['cong_ty'])[3:5]
-    return {'ds': ds, 'tong': tong, 'du_an': co, **dem(x)}
+    kq = {'ds': ds, 'tong': tong, 'du_an': co, **dem(x)}
+    if x.q.get('da'):  # số trên các tab theo nơi đang lọc; chua, gap, lam ở ngoài vẫn là của mọi nơi, cho chuông
+        kq['theo'] = dict(x.db.execute(f"SELECT COUNT(*) chua,COALESCE(SUM(muc='gap'),0) gap,COALESCE(SUM(muc<>'biet'),0) lam FROM tb_tin WHERE tai_khoan_id=? AND doc=''{con_vao(x.user)} AND ma=?", (ts[0], ts[-1])).fetchone())
+    return kq
 
 
 @route('POST', '/tt/api/tb/doc')
