@@ -54,6 +54,8 @@ Khi đọc, rê chuột, chạm hoặc bấm Tab tới một mục thì khung s�
 2. Khai ảnh ở `anh/kich-ban/<tên>.json`: `ten`, `vai` (quantri, mau-tn trưởng nhóm, mau-gd giám đốc, mau-a mau-b nhân viên), `trang`, `may` (pc, dt), `buoc` (lệnh bấm: `await bam('chữ trên nút')`, `await go('ô', 'chữ')`), `cat` (cắt đúng một khối), `diem` (mã điểm: css hoặc chữ trên màn).
 3. `CONG=8871 node huong-dan/cong-cu/chup.mjs <tên kịch bản>`. Ảnh nào còn tên dự án, tên hàng, số điện thoại thật thì không lưu. Mở ảnh xem lại bằng mắt trước khi dùng.
 
+Ảnh ở kịch bản `nd.json` chỉ có ở bản của công ty thuê: mở `chay.py` với `HP_KHACH`, `HP_GOI` và thư mục dữ liệu trống, kích hoạt xong thì chụp ngay, chưa thêm gì.
+
 Ảnh chụp màn nhân sự (chấm công, lương) cần đặt `HP_NS_KIEM=1` trước khi mở máy mẫu, để giờ chấm công đổi được. Khối nằm thấp thì tăng `cao` cho cả khối lọt vào màn, đừng cuộn trang: cuộn làm số đánh lệch chỗ. Màn tự hỏi số liên tục (phòng điều hành) thì chặn `window.fetch` trước khi che tên.
 
 Phần mềm đổi giao diện thì chạy lại bước 3, số tự về đúng chỗ; điểm nào không còn thì lệnh báo tên điểm đó.

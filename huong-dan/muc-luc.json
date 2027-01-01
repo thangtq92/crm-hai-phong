@@ -33,6 +33,7 @@
     "cai-dat-ht.tt": "trang-cua-toi#cho-ghi-chu-mau-la-gi",
     "dashboard": "doc-so-moi-sang",
     "viec": "mot-ngay-voi-crm",
+    "tuan-dau": "ngay-dau-tuan-dau#sau-bay-ngay-xem-ket-qua",
     "ban-giao": "ban-giao-ca",
     "so-khieu-nai": "khach-khieu-nai#nhieu-khach-cung-bao-mot-loi",
     "mot-san-pham": "san-pham-gia-combo#xem-moi-so-cua-mot-san-pham",
@@ -149,6 +150,7 @@
           "bai": [
             "trang-cua-toi",
             "gop-y-phan-mem",
+            "ngay-dau-tuan-dau",
             "mot-ngay-voi-crm",
             "ban-giao-ca",
             "cham-cong",

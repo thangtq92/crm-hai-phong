@@ -1,0 +1,4 @@
+[
+ {"ten": "nd-nam-viec", "vai": "chu@laxanh.vn", "trang": "/cua-hang-la-xanh/#dashboard", "may": "dt", "cho": 3000, "cat": ".nd-khoi",
+  "diem": {"nguoi": "[data-nd=nguoi]", "khach": "[data-nd=khach]", "hang": "[data-nd=san_pham]", "don": "[data-nd=don]", "viec": "[data-nd=viec]", "an": "[data-nd-an=viec]"}}
+]

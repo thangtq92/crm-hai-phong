@@ -36,6 +36,7 @@ SAU['chuc-nang'], HAM['chuc-nang'] = ('chuc-nang',), ('chucNang',)  # hộp Danh
 SAU['thong-tin-toi'], HAM['thong-tin-toi'] = ('thong-tin-toi',), ('doiMatKhau', 'thongTinToi')  # như Trung tâm: bấm mới mở
 SAU['dia-chi'], HAM['dia-chi'] = ('dia-chi-du-lieu', 'dia-chi'), ('goiDiaChi',)  # danh mục phường, xã nặng, chạm vào ô địa chỉ giao mới tải
 SAU['luyen'], HAM['bai-luyen'], HAM['cau-chot'] = ('bai-luyen', 'cau-chot'), ('baiLuyen',), ('cauChot',)
+SAU['ngay-dau'], HAM['ngay-dau'] = ('ngay-dau',), ('ngayDau',)  # năm việc ngày đầu, kết quả tuần đầu: chỉ chủ công ty thuê mới tải
 SAU['sau-mua'], HAM['sau-mua'], HAM['ban-kem'] = ('sau-mua', 'ban-kem'), ('moSauMua',), ('banKem',)  # chung một tệp css; gợi ý mua kèm chỉ cần khi mở form lên đơn
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ

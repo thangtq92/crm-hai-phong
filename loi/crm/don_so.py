@@ -74,6 +74,7 @@ def cong(db, dk, a):
     return nho(db, 'don_cong', (hom_nay(), *dk, *a), lam, 8)
 
 
+CA_SO = ['1=1']  # điều kiện khi không lọc gì. Các màn cùng viết một kiểu thì dùng chung được một kết quả đang nhớ của cong()
 TRE = "o.status IN('Chờ giao','Đang giao') AND o.eta<?"  # quá ngày hẹn giao mà chưa xong, cho câu đọc thẳng bảng orders; cột han của sổ theo đúng luật này
 LOC_NHOM = {'': lambda p: True, 'tre': lambda p: True, 'chua_thu': lambda p: p['thu']}
 LOC_POS = {'giao_vuong': lambda p: p['muc'] in ('van_de', 've'), 'so_hoan': lambda p: p['so_hoan'], 'de_so': lambda p: p['de_so'],
@@ -162,13 +163,16 @@ CO_MA = 'o.id IN(SELECT order_id FROM don_dong WHERE ma IN(SELECT value FROM jso
 MA_TOI_DA = 300
 
 
-def ma_ban(db, dk, a, nhom, tre, dang=()):
-    """[{ma, ten, so, gon?}] số đơn của từng mã sản phẩm trong các đơn khớp dk và thuộc nhom, mã nhiều đơn trước. gon: chữ chỉ có mã, có khi khác ten. dang: các mã đang chọn, luôn có mặt kể cả khi 0 đơn."""
+def ma_ban(db, dk, a, nhom, tre, dang=(), rong=False):
+    """[{ma, ten, so, gon?}] số đơn của từng mã sản phẩm trong các đơn khớp dk và thuộc nhom, mã nhiều đơn trước. gon: chữ chỉ có mã, có khi khác ten. dang: các mã đang chọn, luôn có mặt kể cả khi 0 đơn.
+    rong: phần lớn đơn trong sổ đều khớp, chỉ đổi đường đọc cho nhanh, không đổi kết quả."""
     def lam():
         dk_, a_ = [*dk, '+o.nhom IN(SELECT value FROM json_each(?))', *(['o.han<?'] if tre else [])], [*a, json.dumps(nhom), *([hom_nay()] if tre else [])]
         # CROSS JOIN: đi từ sổ đơn sang dòng hàng, xem ngắn ngày thì chỉ đọc đơn của ngày đó. Để máy tự chọn thì nó đọc hết bảng dòng hàng
-        nguon = bang(dk_).replace('don_so o', 'don_so o CROSS JOIN don_dong d ON d.order_id=o.id AND d.tang=0', 1)
-        return db.execute(f'SELECT d.ma, COUNT(DISTINCT o.id) {nguon} GROUP BY d.ma ORDER BY 2 DESC, d.ma LIMIT {MA_TOI_DA}', a_).fetchall()
+        # Gần như mọi đơn đều khớp thì ngược lại: đọc dòng hàng theo thứ tự (mã, đơn) của d_ma2, khỏi xếp lại cả trăm nghìn dòng để đếm
+        noi = 'don_dong d CROSS JOIN don_so o ON o.id=d.order_id AND d.tang=0' if rong else 'don_so o CROSS JOIN don_dong d ON d.order_id=o.id AND d.tang=0'
+        nguon = bang(dk_).replace('don_so o', noi, 1)
+        return db.execute(f'SELECT d.ma, COUNT(DISTINCT d.order_id) {nguon} GROUP BY d.ma ORDER BY 2 DESC, d.ma LIMIT {MA_TOI_DA}', a_).fetchall()
     ds = nho(db, 'don_ma', (hom_nay(), *dk, *a, tuple(nhom), tre), lam, 8)
     ten = nho(db, 'don_ma_ten', (), lambda: hang.ten_sp(db))
     co = {m for m, _ in ds}
@@ -189,7 +193,9 @@ def dem_loc(db, dk, a, g, loc_them, loc, tt, tach, ma_sp):
         page.append(dict(ma=dang, ten=next((n['page_ten'] for n in cac_nhom(db).values() if n['page'] == dang), dang), so=0))
     chua_ma = cong(db, dk, a) if ma_sp else g
     nhom = dem_tab([d for d in chua_ma if don_xl.khop(d[0], loc_them)], loc, tt, tach)[-1]
-    return dict(page=page, ma_sp=ma_ban(db, dk, a, nhom, tre, ma_sp))
+    chon = set(nhom)
+    rong = not tre and dk == CA_SO and 2 * sum(d[2] for d in chua_ma if d[1] in chon) > sum(d[2] for d in chua_ma)
+    return dict(page=page, ma_sp=ma_ban(db, dk, a, nhom, tre, ma_sp, rong))
 
 
 XEP = {'moi': 'o.created', 'di': 'o.di', 'tien': 'o.total', 'cod': 'o.cod', 'so_don': 'o.so_don'}

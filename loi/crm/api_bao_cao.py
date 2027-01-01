@@ -15,8 +15,9 @@ def _chung(db, ai):
     """Phần không theo kỳ xem: khách mua lại từ trước tới nay, việc quá hạn, nhân viên."""
     # Không lọc người thì khỏi nối bảng khách: đơn nào cũng có khách
     noi, a = ('', []) if ai is None else (' JOIN customers c ON c.id=o.customer_id AND COALESCE(c.owner_id,0)=?', [ai])
-    mua = db.execute(f"""SELECT COUNT(*) da_mua, COALESCE(SUM(n>=2),0) mua_lai FROM (
-          SELECT COUNT(*) n FROM orders o{noi} WHERE o.status='Giao thành công' AND o.loai='Bán' GROUP BY o.customer_id)""", a).fetchone()
+    # Nhớ riêng: ghi cuộc gọi, xong việc không đụng tới đơn thì khỏi đếm lại mọi đơn
+    mua = nho(db, 'bc_mua', ai, lambda: db.execute(f"""SELECT COUNT(*) da_mua, COALESCE(SUM(n>=2),0) mua_lai FROM (
+          SELECT COUNT(*) n FROM orders o{noi} WHERE o.status='Giao thành công' AND o.loai='Bán' GROUP BY o.customer_id)""", a).fetchone(), 12)
     s, a = _loc(ai, 'owner_id')
     qua_han = {r['ai']: r['n'] for r in db.execute(f"""SELECT COALESCE(owner_id,0) ai, COUNT(*) n FROM tasks
         WHERE status='cho' AND due<?{s} GROUP BY 1""", [hom_nay(), *a])}
@@ -261,7 +262,7 @@ def dashboard(x):
     rules.quet(x.db)  # gộp mốc dồn trước khi đếm, như màn Việc hôm nay, để số quá hạn khớp danh sách mở ra
     nay, truoc = _hai_ky(x, ai)
     mot = _mot_ngay(x.db, ai, nay['den'], truoc['den']) if nay['tu'] == nay['den'] else None
-    don = don_so.cong(x.db, *((['1'], []) if ai is None else (['c.owner_id=?'], [ai])))  # như danh sách ở màn Đơn hàng
+    don = don_so.cong(x.db, *((don_so.CA_SO, []) if ai is None else ([*don_so.CA_SO, 'c.owner_id=?'], [ai])))  # như danh sách ở màn Đơn hàng
     thu, that = [g for g in don if g[0]['thu']], [g for g in don if not g[0]['nhap']]
     d = dict(chua_thu=sum(g[2] for g in thu), tien_chua_thu=sum(g[3] for g in thu), don_tre=sum(g[4] for g in that), don_so_hoan=sum(g[2] for g in that if g[0]['so_hoan']))
     qua_han = nay['tong']['viec_qua_han']
