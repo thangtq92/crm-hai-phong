@@ -56,14 +56,15 @@
    ],
    "vi_du": "Tồn kho ghi là cần mở kết nối, không ghi luôn có"
   },
-  "ban": "12.3",
+  "ban": "12.4",
   "agent": [
    {
     "ma": "bao-mat",
     "viec": "Rà độc lập phần che mật khẩu, phiếu lệnh, hội đồng phản biện",
     "ket_qua": "Không có lỗi nặng, 4 lỗi vừa và 5 nhóm lỗi nhẹ. Đã sửa các lỗi vừa và phần lớn lỗi nhẹ, có phép kiểm"
    }
-  ]
+  ],
+  "viec_nho": "Phiên th và phiên lc tự viết mã trong phiên, không gọi agent lập trình. Có agent bảo mật soát riêng."
  },
  {
   "id": "th-0101-khach-thue-tu-noi-pos",

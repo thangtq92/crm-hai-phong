@@ -34,7 +34,7 @@
   "van_de": "Mật khẩu viết tắt nhãn, ghi kiểu DB_PASSWORD, hoặc nhắc lại ở tiêu đề không có nhãn thì còn nguyên trong phần gửi cho đội AI. Lượt vá đầu còn làm lọt một kiểu mà bản cũ che được.",
   "giai_phap": "Tìm mật khẩu trong cả việc rồi che ở mọi mục, đưa chữ về một dạng trước khi tìm. Tái hiện: dac_ta_kiem.py, các câu có chữ HoaSen2027.",
   "duyet": [],
-  "ban": "12.3",
+  "ban": "12.4",
   "tien_trinh": [
    {
     "ten": "Giao lc",

@@ -106,7 +106,7 @@ def duoc_lam(h, user, duyet_khac):
     if co('hm_giao'):
         ds += ['sua', 'bo'] + (['hoan'] if h['tt'] == LAM else [])
     if h.get('ap_id') and not h.get('ap_dat'):  # bước đi theo đơn ở Xưởng ấn phẩm; đơn Đạt mà hạng mục còn chờ người duyệt, khách thì duyệt nốt ở đây
-        return [v for v in ds if v in ('sua', 'bo')]
+        return [v for v in ds if v == 'sua']
     return ds
 
 
@@ -122,7 +122,10 @@ def _ghi(db, id_, d):
     """Mọi lần đổi hạng mục đều qua đây: v tăng dần để Trung tâm biết hạng mục nào vừa đổi (dv_noi_bo.doi)."""
     d |= dict(updated=bay_gio(), v=db.execute('SELECT COALESCE(MAX(v),0)+1 FROM dv_hm').fetchone()[0])
     if id_:
+        ap = 'ten' in d and db.execute('SELECT h.ten,a.id,a.ten FROM dv_hm h JOIN dv_ap a ON a.id=h.ap_id WHERE h.id=?', (id_,)).fetchone()
         sua(db, 'dv_hm', id_, d)
+        if ap and ap[0] != d['ten'] and (ten := d['ten'].removeprefix(ap[0].split(': ')[0] + ': ')[:150]) and not ap[2].startswith(ten):
+            db.execute('UPDATE dv_ap SET ten=?,updated=? WHERE id=?', (ten, d['updated'], ap[1]))
         for k, o in (('lam_id', 'phu_id'), ('han', 'han')):  # hạng mục của một ấn phẩm: đơn đổi người, đổi hạn theo
             if k in d:
                 db.execute(f'UPDATE dv_ap SET {o}=?,updated=? WHERE id=(SELECT ap_id FROM dv_hm WHERE id=?) AND {o} IS NOT ?', (d[k], d['updated'], id_, d[k]))
@@ -343,6 +346,8 @@ def dem(x):
 
 def bo(db, user, id_):
     h = lay(db, id_)
+    if h['ap_id'] and not h['ap_dat'] and h['tt'] != XONG:
+        raise Loi('Việc này đi theo đơn ở Xưởng ấn phẩm. Mở đơn rồi bấm Bỏ đơn', 409)
     _ghi(db, h['id'], dict(bo=1))
     db.execute('UPDATE dv_hm SET truoc_id=NULL WHERE truoc_id=?', (h['id'],))  # việc đang chờ nó thì thôi chờ
     db.execute('UPDATE dv_hm SET cha_id=? WHERE cha_id=?', (h['cha_id'], h['id']))  # việc con lên thay chỗ nó: về việc cha phía trên, không có thì đứng riêng

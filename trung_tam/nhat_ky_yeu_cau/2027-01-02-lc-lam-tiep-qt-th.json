@@ -11,13 +11,13 @@
   "tt": "cho_len",
   "tk": "lc",
   "ma": "claude/project-thread-uo7bc9",
-  "ban": "12.3",
+  "ban": "12.4",
   "hoi": "Tiếp tục các việc cũ và việc của mấy tài khoản qt, th trên git",
-  "ket_qua": "Bản 12.0 màn Website của th đã vào bản chính. Xong phiếu qt giao kiểm lại bản 11.9 và phần đặc tả đầy đủ, hội đồng phản biện của th, gom thành bản 12.3.",
+  "ket_qua": "Bản 12.0 màn Website của th đã vào bản chính. Xong phiếu qt giao kiểm lại bản 11.9 và phần đặc tả đầy đủ, hội đồng phản biện của th, gom thành bản 12.4.",
   "loai_vd": "",
   "van_de": "Hai việc còn dở chưa làm tiếp được: chuyển cấu hình máy chủ ra khỏi kho mã cần khai trước trên máy của chủ dự án; màn Điều khiển đội chưa có mẫu.",
   "giai_phap": "Giữ hai nhánh đó, nêu cho chủ dự án chọn.",
-  "phat_sinh": "Trong lúc làm có hai phiên khác cùng lấy số bản 12.1, 12.2 nên bản này nhận số 12.3.",
+  "phat_sinh": "Trong lúc làm có hai phiên khác gộp bản 12.1, 12.2, 12.3 nên bản này chờ lượt và nhận số 12.4.",
   "bai_hoc": "Việc dở của tài khoản khác thì đọc dòng Sổ và phiếu trong nhánh đó trước, phần lớn nhánh cũ đã được bản sau thay.",
   "agent": [
    {
