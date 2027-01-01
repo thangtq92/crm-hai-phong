@@ -21,6 +21,8 @@ anh | [[Tải ảnh hàng loạt]] | Đưa ảnh nhiều mã lên một lượt.
 menu | Nút ba chấm | Sửa, duyệt giá, ngừng bán hoặc bán lại.
 :::
 
+Khung [[Đã bán]] đếm món trong 14 ngày qua, chỉ gồm đơn được tính doanh thu, như Báo cáo Sản phẩm.
+
 ## Thêm một sản phẩm
 
 1. Bấm [[Thêm sản phẩm]], nhập mã, tên và giá bán. Mã không đổi được về sau, nên đặt ngắn và dễ nhớ.
