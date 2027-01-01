@@ -33,7 +33,7 @@
       try { await gui(web && b.dau ? { ...f, dau: b.dau } : f); } catch (e) {
         if (b.kenh !== 'web' || e.ma !== 409 || !['duyet', 'mo_lai'].includes(viec)) throw e;
         if (viec === 'mo_lai') return App.toast(e.message, 'loi', { nut: [['Mở phần website', () => App.moBaiWeb(b.id)]], lau: 12000 });
-        App.toast(e.message, 'loi', { lau: 8000 }); return doc(); /* bài vừa bị sửa: đóng hộp, mở bản mới để đọc lại */
+        setTimeout(async () => { await doc(); App.toast(e.message, 'loi', { lau: 8000 }); }); return; /* bài vừa bị sửa: đóng hộp, mở bản mới để đọc lại. Báo sau cùng để câu báo nổi trên ngăn */
       }
       App.toast('Đã lưu'); await sau();
     } });
@@ -82,5 +82,5 @@
       luu: async f => { const dt = Mk.docKhach(f); await api.post('/api/dv/bai', { ...f, ...dt, ...(b ? { id: b.id, updated: b.updated } : { ma_gui: ma }) }); App.toast(b ? 'Đã lưu' : 'Đã thêm bài'); await sau(); } });
   };
   App.moBai = mo; App.suaBai = sua;
-  App.buocBai = async (id, viec, sau) => { try { await buoc(await api.get('/api/dv/bai/mot', { id }), viec, sau, async () => { await sau?.(); mo(id); }); } catch (e) { App.toast(e.message, 'loi'); } };
+  App.buocBai = async (id, viec, sau) => { try { await buoc(await api.get('/api/dv/bai/mot', { id }), viec, sau, async () => { await sau?.(); await mo(id); }); } catch (e) { App.toast(e.message, 'loi'); } };
 })();
