@@ -3,10 +3,12 @@
 const DX_KIEU = { rat: 'xau', quan: 'chu-y', nen: '' };
 const dxTen = (ds, k) => ds.find(x => x[0] === k)?.[1] || '';
 const dxGhep = c => c.loai === 'hoi' ? `${fmt.so(c.so)} câu đã hỏi` : `${fmt.so(c.so)} ${c.ten[0].toLowerCase()}${c.ten.slice(1)}`;
-const dxSoTruoc = c => c.truoc == null ? '' : html`<small class="dx-truoc ${c.so < c.truoc ? 'tot' : ''}">Lúc đưa vào Sổ: ${fmt.so(c.truoc)}. Nay: ${fmt.so(c.so)}</small>`;
+
+/* Việc đã đưa vào Sổ: số lúc đề xuất cạnh số bây giờ, kể cả số đã về dưới mốc */
+const dxSoSanh = r => { const ds = [...r.can, ...r.duoi].filter(c => c.truoc != null); return ds.length ? html`<ul class="dx-sanh">${ds.map(c => html`<li>${c.ten}: <b class="so">${fmt.so(c.truoc)}</b> lúc đề xuất, nay <b class="so ${c.so < c.truoc ? 'tot' : ''}">${fmt.so(c.so)}</b></li>`)}</ul>` : ''; };
 
 const dxCanCu = c => html`<li class="${c.nang ? 'nang' : ''}"><b class="so">${fmt.so(c.so)}</b><div><strong>${c.ten}</strong>${c.nang ? html` <span class="tt xau">Mức nặng</span>` : ''}
-    <small class="mo">${c.ky}. ${c.loai === 'hoi' ? '' : `Đáng lo từ ${fmt.so(c.moc)}${c.muc_nang > c.moc ? `, nặng từ ${fmt.so(c.muc_nang)}` : ''}. `}${c.vi}.</small>${dxSoTruoc(c)}
+    <small class="mo">${c.ky}. ${c.loai === 'hoi' ? '' : `Đáng lo từ ${fmt.so(c.moc)}${c.muc_nang > c.moc ? `, nặng từ ${fmt.so(c.muc_nang)}` : ''}. `}${c.vi}.</small>
     ${c.vd.length ? html`<ul class="dx-vd">${c.vd.map(v => html`<li>${v.link ? html`<a href="${v.link}">${v.chu}</a> <small class="mo so">${trtNgay(v.luc)}</small>` : v.chu}</li>`)}</ul>${c.so > c.vd.length ? html`<small class="mo">Và ${fmt.so(c.so - c.vd.length)} chỗ khác.</small>` : ''}` : ''}
     <a class="dx-nguon" href="${c.link}">Nguồn: ${c.nguon}</a></div></li>`;
 
@@ -18,9 +20,9 @@ const dxNut = (r, i) => {
 
 const dxThe = (d, r) => html`<article class="khoi dx-the ${r.muc}"><div class="dx-nhan"><span class="tt ${DX_KIEU[r.muc]}">${dxTen(d.muc, r.muc)}</span><span class="dx-nhom">${dxTen(d.nhom, r.nhom)}</span>${r.nhan.map(([chu, kieu]) => html`<span class="tt ${kieu}">${chu}</span>`)}</div>
     <h2>${r.ten}</h2><p>${r.lam}</p>
-    <div class="dx-vi"><h3>Vì sao đề xuất</h3><p><b>${r.can.map(dxGhep).join('. ')}.</b> ${r.rui}</p></div>
-    <details><summary>Xem ${r.can.length} chứng cứ</summary><ul class="dx-can">${r.can.map(dxCanCu)}</ul>
-      ${r.duoi.length ? html`<p class="mo">Đã đo mà chưa tới mốc: ${r.duoi.map(c => `${c.ten.toLowerCase()} ${fmt.so(c.so)}`).join(', ')}.</p>` : ''}${r.thieu.length ? html`<p class="mo">Chưa đo được: ${r.thieu.map(t => t[0].toLowerCase() + t.slice(1)).join(', ')}.</p>` : ''}
+    <div class="dx-vi"><h3>Vì sao đề xuất</h3><p><b>${r.can.length ? r.can.map(dxGhep).join('. ') : 'Mọi số đo đã xuống dưới mốc'}.</b> ${r.can.length ? r.rui : ''}</p></div>
+    ${dxSoSanh(r)}<details><summary>${r.can.length ? `Xem ${r.can.length} chứng cứ` : 'Xem chi tiết'}</summary><ul class="dx-can">${r.can.map(dxCanCu)}</ul>
+      ${r.duoi.length ? html`<p class="mo">Đã đo mà dưới mốc: ${r.duoi.map(c => `${c.ten[0].toLowerCase()}${c.ten.slice(1)} ${fmt.so(c.so)}`).join(', ')}.</p>` : ''}${r.thieu.length ? html`<p class="mo">Chưa đo được: ${r.thieu.map(t => t[0].toLowerCase() + t.slice(1)).join(', ')}.</p>` : ''}
       <p><b>Xếp mức này vì:</b> ${r.ly}.</p><p><b>Cơ sở chuyên môn:</b> ${r.co_so.y} <a href="${r.co_so.link}" target="_blank" rel="noopener noreferrer">${r.co_so.nguon}</a></p></details>
     <dl><dt>Được gì</dt><dd>${r.duoc}</dd><dt>Ai đang chịu</dt><dd>${r.ai}</dd><dt>Hiện có</dt><dd>${r.vi}</dd><dt>Xong khi</dt><dd>${r.dich}</dd><dt>Công</dt><dd>${r.cong}</dd></dl>
     <div class="dx-nut">${dxNut(r, d.ds.indexOf(r))}</div></article>`;

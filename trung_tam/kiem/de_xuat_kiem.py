@@ -109,8 +109,25 @@ with May(1) as m:
     r = next(r for r in X.danh_sach()['ds'] if r['ma'] == 'sua-duong-hong')
     X.Y._da_xong = X_cu
     kt('làm xong mà số chưa hết thì báo', r['viec']['tt'] == 'xong' and r['nhan'][0][0] == 'Đã làm, số chưa hết', r['nhan'])
+    s = suc_khoe.mo()
+    s.execute("DELETE FROM duong")
+    s.close()
+    l = so_loi.mo()
+    l.execute("UPDATE su_co SET tt='da_sua'")
+    l.close()
+    c.execute("UPDATE yc_muc SET tieu='Tên khác',hoi=replace(hoi,?,'Tên khác') WHERE id=?", (r['ten'], kq['id']))
+    X.Y._da_xong = lambda: {kq['id']}
+    r = next((r for r in X.danh_sach()['ds'] if r['ma'] == 'sua-duong-hong'), None)
+    X.Y._da_xong = X_cu
+    kt('số về 0, tiêu đề đã bị sửa, thẻ vẫn còn mã việc và số trước sau', r and r['viec']['ma'] == kq['ma'] and r['nhan'][0][0] == 'Đã làm, số đã hết' and r['muc'] == 'nen' and next(k for k in r['duoi'] if k['ten'] == O.SO_DO['hong'][0])['truoc'] == 2, r and (r['viec'], r['nhan'], r['duoi']))
+    T = X.T
+    kt('làm lại vì giao diện không nhầm thợ với thô, rồi với rối', [bool(T.nguyen_nhan(v) == T.B.NGUYEN_NHAN[0][0]) for v in ('Thợ landing để sai phòng', 'Phải rời Quản trị', 'Báo lỗi rồi thôi', 'Bản đầu còn thô', 'Cảnh rối')] == [False, False, False, True, True])
+    git, O.cau_truc.doc_git = O.cau_truc.doc_git, dict
+    gia, O.cau_truc.doc = O.cau_truc.doc, lambda: ({'phep': [{'k': 'hay_loi', 'so': 0, 'ds': []}, {'k': 'dai', 'so': 2, 'ds': []}]}, False)
+    kt('thiếu lịch sử Git thì chưa đo được, không coi là 0', set(O.ma_do({})) == {'dai'})
+    O.cau_truc.doc_git, O.cau_truc.doc = git, gia
     c.execute("UPDATE yc_muc SET tt='loai' WHERE id=?", (kq['id'],))
-    kt('việc đã loại trừ thì xuống cuối', q.get(A)[1]['ds'][-1]['ma'] == 'sua-duong-hong')
+    kt('việc đã loại trừ mà hết chứng cứ thì thôi, không nêu lại', 'sua-duong-hong' not in {r['ma'] for r in q.get(A)[1]['ds']})
     dem = c.execute('SELECT count(*) FROM yc_muc').fetchone()
     q.get(A)
     kt('mở xem không ghi thêm gì', dem == c.execute('SELECT count(*) FROM yc_muc').fetchone())

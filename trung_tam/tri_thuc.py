@@ -127,8 +127,14 @@ def so_sanh(tot, sai):
     return ra
 
 
+def nguyen_nhan(van_de):
+    """Tên nguyên nhân đầu tiên khớp, '' là lý do riêng. Xét cả câu có dấu lẫn câu bỏ dấu."""
+    chu = van_de.lower() + '\n' + K.bo_dau(van_de)
+    return next((ten for ten, mau, _ in B.NGUYEN_NHAN if re.search(mau, chu)), '')
+
+
 def _vi_sao(sai):
-    dem = collections.Counter(next((ten for ten, mau, _ in B.NGUYEN_NHAN if re.search(mau, K.bo_dau(d['van_de']))), '') for d in sai)
+    dem = collections.Counter(nguyen_nhan(d['van_de']) for d in sai)
     return [{'ten': ten, 'lam': lam, 'so': dem[ten]} for ten, _, lam in (*B.NGUYEN_NHAN, ('', '', '')) if dem[ten]]
 
 

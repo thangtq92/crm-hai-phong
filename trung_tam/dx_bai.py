@@ -24,14 +24,14 @@ CO_SO = {
 
 DE_XUAT = (
     # ---------- Chức năng ----------
-    dict(ma='tim-chuc-nang', nhom='chuc_nang', ten='Ô hỏi chức năng này ở đâu, trả về link mở thẳng', ai='dung', cong='vua', chung=1, do=('tu_choi',), co='thay',
+    dict(ma='tim-chuc-nang', nhom='chuc_nang', ten='Ô hỏi chức năng này ở đâu, trả về link mở thẳng', ai='dung', cong='vua', chung=1, do=(), co='thay',
          hoi=r'o dau|vao dau|vao link nao|chuc nang nao|cho toi link|khong thay (?:dau|co)|toi k thay', viec=r'chuc nang nay o dau',
          lam='Gõ lời thường như báo cáo 360 độ, CRM trả về màn, dự án, link và lý do nếu tài khoản chưa được mở. Tìm bằng luật, không gọi AI.', duoc='Đỡ phải hỏi AI mỗi lần có tính năng mới. Nhân viên cũng dùng được.',
          rui='Tính năng làm xong mà không ai tìm thấy thì coi như chưa có.', vi='Trang Hướng dẫn đã có ô tìm, chưa nói được vì sao một màn không hiện.', dich='Câu hỏi ở đâu trong Sổ giảm hẳn sau hai tuần.'),
-    dict(ma='quyen-ai-thay', nhom='chuc_nang', ten='Xem thử CRM dưới vai trò khác', ai='dung', cong='lon', rieng=1, chung=1, do=('tu_choi',), co='quyen',
+    dict(ma='quyen-ai-thay', nhom='chuc_nang', ten='Xem thử CRM dưới vai trò khác', ai='dung', cong='lon', rieng=1, chung=1, do=(), co='quyen',
          hoi=r'phan quyen|vai tro|quyen xem|khong hien thi|cac cap khac', viec=r'duoi vai tro khac',
          lam='Chọn một vai trò để xem danh sách màn và nút người đó thấy, kèm lý do bị ẩn. Chỉ xem, không đăng nhập thay, không lộ dữ liệu của họ.', duoc='Đặt quyền xong kiểm được ngay, không cần mượn tài khoản.',
-         rui='Quyền đặt sai chỉ lộ ra khi nhân viên báo thiếu màn, hoặc tệ hơn là thấy thừa.', vi='Cổng đối tác đã có Xem như khách, phần nhân viên chưa có.', dich='Số chức năng bị từ chối với nhiều người giảm về 0.'),
+         rui='Quyền đặt sai chỉ lộ ra khi nhân viên báo thiếu màn, hoặc tệ hơn là thấy thừa.', vi='Cổng đối tác đã có Xem như khách, phần nhân viên chưa có.', dich='Đổi quyền xong là xem được ngay người đó thấy gì.'),
     dict(ma='tinh-nang-du-an', nhom='chuc_nang', ten='Bảng tính năng nào đã có ở dự án nào', ai='chu', cong='nho', chung=1, do=(), co='thay',
          hoi=r'(?:cac|nhung) du an khac|ca ba du an|cho (?:cac|toan|moi) du an|eia va vinalift', viec=r'tinh nang nao da co o du an',
          lam='Bảng hàng là tính năng, cột là dự án: đang bật, đang tắt, chưa có, kèm lý do. Lấy từ khai báo thật của từng dự án.', duoc='Biết ngay chỗ thiếu khi đem một tính năng sang dự án khác.',
@@ -93,7 +93,7 @@ DE_XUAT = (
          lam='Soát từng bài học mới chỉ ghi thành quy tắc. Bài nào máy kiểm được thì viết phép kiểm, bài nào không thì ghi rõ lý do.', duoc='Phiên mới không lặp lại lỗi của phiên cũ.',
          rui='Phiên AI mới không nhớ chuyện cũ, nên quy tắc phải nhớ sẽ có lúc bị quên.', vi='Màn Bài học đã ghi bài nào máy chặn, bài nào phải nhớ.', dich='Mỗi bài học đều có phép kiểm hoặc lý do không kiểm được.'),
     # ---------- Giao diện ----------
-    dict(ma='man-bao-loi', nhom='giao_dien', sua=1, ten='Sửa các màn đang báo lỗi trên máy người dùng', ai='dung', cong='vua', chung=1, do=('loi_man', 'loi_man_nhieu'), co='loi', hoi=r'man (?:hinh )?trang|bam khong|khong bam duoc|khong hien', viec=r'dong nhat viec toi uu cac loi',
+    dict(ma='man-bao-loi', nhom='giao_dien', sua=1, ten='Sửa các màn đang báo lỗi trên máy người dùng', ai='dung', cong='vua', chung=1, do=('loi_man', 'loi_man_nhieu'), co='loi', hoi=r'man (?:hinh )?trang|bam khong|khong bam duoc|khong hien\b(?! thi)', viec=r'dong nhat viec toi uu cac loi',
          lam='Mở lại từng màn trong danh sách trên đúng loại máy đã gặp lỗi, sửa và thêm phép thử mở màn đó.', duoc='Bấm là chạy, không phải tải lại trang.',
          rui='Người dùng thường tải lại chứ không báo, nên lỗi nằm đó rất lâu.', vi='Sổ lỗi đã tự ghi lỗi trên trình duyệt, kèm màn và số người gặp.', dich='Không màn nào còn lỗi mở trong bảy ngày liền.'),
     dict(ma='nut-bi-tu-choi', nhom='giao_dien', sua=1, ten='Ẩn nút bấm vào bị từ chối, hoặc nói rõ vì sao', ai='dung', cong='nho', rieng=1, chung=1, do=('tu_choi',), co='loi', hoi=r'chua duoc mo|khong co quyen|chua co quyen|bi tu choi', viec=r'bam vao bi tu choi',

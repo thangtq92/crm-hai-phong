@@ -4,11 +4,10 @@ do() trả {mã: {so, vd}}; nguồn nào đọc không được thì các mã c�
 import collections
 import datetime as dt
 import logging
-import re
 
 from . import cau_truc, kinh_nghiem as K, nen, so_loi, so_yeu_cau as S, suc_khoe, tri_thuc_bai as B, yc_duyet as Y
 from .nen import bay_gio, lui_ngay, rows
-from .tri_thuc import gon
+from .tri_thuc import gon, nguyen_nhan
 
 NGAY, IT_LUOT, HONG_IT, HONG_PT, LAU, QUA = 7, 30, 3, 2, 1440, 2  # số ngày nhìn lại; đường ít lượt hơn thì chưa kết luận chậm; lượt hỏng, phần trăm hỏng bắt đầu tính; phút coi là lâu; ngày việc nằm chờ
 KY = f'{NGAY} ngày qua'
@@ -86,7 +85,9 @@ def ma_do(_):
     d = cau_truc.doc()[0]
     if not d:
         return {}
-    return {p['k']: {'so': p['so'], 'vd': [f"{r['tep']}{': ' + r['ct'] if r['ct'] else ''}"[:160] for r in p['ds'][:VD]]} for p in d['phep'] if p['k'] in SO_DO}
+    git = cau_truc.doc_git()
+    bo = {k for k, can in (('hay_loi', 'tep'), ('nong', 'tep'), ('chua_kiem', 'kiem')) if not git.get(can)}  # gói mã thiếu lịch sử Git thì chưa biết, không phải bằng 0
+    return {p['k']: {'so': p['so'], 'vd': [f"{r['tep']}{': ' + r['ct'] if r['ct'] else ''}"[:160] for r in p['ds'][:VD]]} for p in d['phep'] if p['k'] in SO_DO and p['k'] not in bo}
 
 
 def so_do(_):
@@ -96,12 +97,11 @@ def so_do(_):
         viec.setdefault((d['phien'], d['ket_qua']), d)
     viec = sorted(viec.values(), key=lambda d: d['luc'], reverse=True)
     lau = [d for d in viec if d['xong_luc'] and d['xong_luc'][:10] >= tu and S._phut(d) > LAU]
-    xau = re.compile(B.NGUYEN_NHAN[0][1])
     chu = lambda d: f"{d['id']}: {gon(d['hoi'], 110)}"  # noqa: E731
     het, moc = Y._da_xong(), (dt.datetime.fromisoformat(bay_gio()) - dt.timedelta(days=QUA)).isoformat()
     nam = [r for r in rows(nen.db().execute("SELECT id,tieu,hoi,doi FROM yc_muc WHERE tt IN('hang','gui') AND doi<>'' AND doi<? ORDER BY uu,doi,id", (moc,))) if r['id'] not in het]
     return {'lau': _kq(sorted(lau, key=S._phut, reverse=True), lambda d: f"{chu(d)} ({S._phut(d) // 60} giờ)"), 'cho': _kq([d for d in viec if d['loai_vd'] == 'cho' and d['luc'][:10] >= tu], chu),
-            'sai_gd': _kq([d for d in viec if d['loai_vd'] == 'hieu' and xau.search(K.bo_dau(d['van_de']))], chu),
+            'sai_gd': _kq([d for d in viec if d['loai_vd'] == 'hieu' and nguyen_nhan(d['van_de']) == B.NGUYEN_NHAN[0][0]], chu),
             'mo_lau': _kq(nam, lambda r: f"{Y.ma(r['id'])}: {gon(r['tieu'] or r['hoi'], 90)}, từ {r['doi'][8:10]}/{r['doi'][5:7]}")}
 
 

@@ -23,7 +23,7 @@
 .dx-the h2 { margin: 8px 0 2px; } .trt-dx { align-items: start; } .dx-the.rat { border-color: var(--do); } .dx-nhan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .dx-nhom { color: var(--chu-mo); font-size: 14px; font-weight: 600; }
 .dx-vi { margin: 10px 0; padding: 10px 14px; border-radius: var(--bo); background: var(--nen); } .dx-vi h3 { margin: 0; } .dx-vi p { margin: 4px 0 0; }
 .dx-can { display: grid; gap: 14px; margin: 10px 0; padding: 0; list-style: none; } .dx-can > li { display: grid; grid-template-columns: 52px minmax(0, 1fr); } .dx-can > li > b { font-size: 22px; line-height: 1.2; color: var(--chinh); } .dx-can > .nang > b { color: var(--do); } .dx-can small { display: block; } .dx-can .dx-vd small { display: inline; }
-.dx-vd { margin: 6px 0; padding-left: 18px; font-size: 14px; } .dx-vd li { margin-bottom: 4px; overflow-wrap: anywhere; } .dx-nguon { font-size: 14px; } .dx-truoc { color: var(--chu); font-weight: 600; } .dx-truoc.tot { color: var(--tot); }
+.dx-vd { margin: 6px 0; padding-left: 18px; font-size: 14px; } .dx-vd li { margin-bottom: 4px; overflow-wrap: anywhere; } .dx-nguon { font-size: 14px; } .dx-sanh { margin: 0 0 10px; padding-left: 18px; } .dx-sanh .tot { color: var(--tot); }
 .dx-nut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; } .dx-trung { flex: 1 0 100%; } .trt-dx dl { grid-template-columns: 96px minmax(0, 1fr); }
 .dx-chua { margin-top: 14px; } .dx-chua ul { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; } .dx-chua li small { display: block; }
 @media (max-width: 860px) {
