@@ -42,12 +42,35 @@ def chat_cu(d):
 
 
 def hoi_lai(c, uid):
-    """Gọi trong ghi(). Đội hỏi sang câu khác ở đúng dòng đã trả lời thì mục về lại Chờ duyệt, kẻo câu hỏi mới nằm khuất. -> số mục."""
+    """Gọi trong ghi(). Đội hỏi sang câu khác ở đúng dòng đã quyết (trả lời, duyệt hay loại trừ) thì mục về lại Chờ duyệt, kẻo câu hỏi mới nằm khuất.
+    Việc chưa giao mà không rõ đã quyết câu nào (duyệt từ bản cũ) cũng về. -> số mục."""
     ds, luc = cho(), bay_gio()
-    lai = [r for r in rows(c.execute("SELECT id,khoa,nguon,tt,tra_dau FROM yc_muc WHERE nguon='so' AND tra_dau<>'' AND tt IN('hang','gui','tam')")) if r['khoa'] in ds and dau(ds[r['khoa']]) != r['tra_dau']]
+    lai = [r for r in rows(c.execute("SELECT id,khoa,nguon,tt,tra_dau FROM yc_muc WHERE nguon='so' AND (tra_dau<>'' OR tt='hang') AND tt IN('hang','gui','tam','loai')")) if r['khoa'] in ds and dau(ds[r['khoa']]) != r['tra_dau']]
     c.executemany("UPDATE yc_muc SET tt='moi',doi=?,gui='',phien='',tra='',tra_dau='' WHERE id=?", [(luc, r['id']) for r in lai])
     G.ghi_doi(c, lai, 'moi', uid, luc)
     return len(lai)
+
+
+def khop(r, ds):
+    """Mục r (khoa, tra_dau) được quyết cho đúng câu đội đang hỏi. ds: cho(). Dòng không còn chờ thì False."""
+    return r['khoa'] in ds and dau(ds[r['khoa']]) == r['tra_dau']
+
+
+def soat(uid=None):
+    """hoi_lai trong lần ghi riêng, có nhật ký. Chạy lúc mở máy (sổ chỉ đổi khi lên bản) và trước khi tải Google, nên Google hỏng cũng không giữ câu cũ."""
+    with ghi() as c:
+        if n := hoi_lai(c, uid):
+            nhat_ky(uid, 'Sổ yêu cầu', f'{n} câu đội hỏi lại, đưa về Chờ duyệt')
+    return n
+
+
+def cung_viec():
+    """{'so:<mã dòng>': {số YC}}: dòng đang chờ quyết là câu hỏi cho chính các yêu cầu đó, nên cả hai mục là một việc."""
+    return {k: {int(m[3:]) for m in d.get('duyet') or []} for k, d in cho().items()}
+
+
+def khoi_tao():
+    soat()
 
 
 def tra(uid, i, dau_, chu):

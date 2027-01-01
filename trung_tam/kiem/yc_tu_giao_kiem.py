@@ -155,7 +155,7 @@ with May(0) as m:
         them(90020 + i, f'x{i}: chưa duyệt', tt)
     them(90030, 'a: vừa duyệt', phut=0)
     them(90031, 'b: đã có nhánh')
-    git['nhanh'] = {'viec/lc-yc-90031-viec': {'luc': '2026-12-31T00:00:00Z'}}
+    git['nhanh'] = {'viec/lc-yc-90031-viec': {'luc': '2026-12-31T00:00:00Z', 'hon': 1}}
     them(90032, 'c: mới chép lệnh')
     q.post(D, {'viec': 'gui', 'ids': [90032]})
     kt('việc chưa duyệt, vừa duyệt, đã có nhánh, mới chép lệnh đều không tự giao', T.mot_lan() == '' and not LUOT, LUOT)
@@ -174,7 +174,7 @@ with May(0) as m:
     kt('việc đã giao rồi bị sửa chữ: không tự mở phiên thứ hai', dong(90040) == ('hang', '') and T.mot_lan() == '' and len(LUOT) == 1, LUOT)
     c.execute('UPDATE yc_ls SET luc=?', (luc(60),))
     c.execute('UPDATE yc_muc SET doi=? WHERE id=90040', (luc(5),))
-    kt('người duyệt lại thì mới tự giao tiếp', T.mot_lan() and len(LUOT) == 2)
+    kt('việc từng có phiên, đưa lại vào hàng: vẫn để người bấm, màn nói rõ', T.mot_lan() == '' and len(LUOT) == 1 and T.tinh_trang()['tay'] == ['YC-90040'])
     sach()
     them(90050, 'a: việc CRM tự tạo', uu=1, khoa='tay:kd#1')
     them(90051, 'a: việc chủ dự án duyệt')
@@ -195,8 +195,9 @@ with May(0) as m:
     T.mot_lan()
     for x in (G._giu, G._luot, T._nho):  # máy chủ mở lại: bộ nhớ trống
         x.clear()
-    T.bat(uid, 10, 1)
-    kt('mở lại máy chủ, bật lại: việc chưa rõ không bị gọi lần hai', T.mot_lan() == '' and len(LUOT) == 1 and set(G.treo()) == {90060} and T.tinh_trang()['treo'] == ['YC-90060'])
+    kt('còn việc chưa rõ kết quả thì chưa bật lại được', bat(q)[0] == 409)
+    T._luu(T.doc() | {'bat': True})
+    kt('mở lại máy chủ: việc chưa rõ không bị gọi lần hai', T.mot_lan() == '' and len(LUOT) == 1 and set(G.treo()) == {90060} and T.tinh_trang()['treo'] == ['YC-90060'])
     c.execute("UPDATE rieng SET gia_tri=? WHERE khoa='yc_giao_dau'", (json.dumps({'90060': {'doi': c.execute('SELECT doi FROM yc_muc WHERE id=90060').fetchone()[0], 'luc': luc(600)}}),))
     try:
         G.giao(uid, [90060], may=True)

@@ -142,8 +142,8 @@ def _goi(d, chu):
             pass
         cau, ma = _cau_loi(e.code, than, e.headers.get('Retry-After')), e.code
         e.close()
-        if ma in (408, 502, 504, 520, 524):  # máy đứng giữa trả lời thay: lệnh có thể đã tới nơi
-            raise ChuaRo(f'Máy chủ trung gian báo mã {ma}') from None
+        if ma in (408, 500, 502, 504, 520, 524):  # máy đứng giữa trả lời thay: lệnh có thể đã tới nơi
+            raise ChuaRo('Claude báo lỗi mã 500' if ma == 500 else f'Máy chủ trung gian báo mã {ma}') from None
         raise LoiGiao(cau, 'het_luot' if _het_luot(e.code, than) else 'tam' if ma == 429 or ma >= 500 else 'khoa_hong') from None
     except urllib.error.URLError as e:  # chưa gửi xong lệnh
         raise LoiGiao('Máy chủ CRM chưa nối được tới Claude. Kiểm tra mạng của máy chủ rồi giao lại' if not isinstance(e.reason, TimeoutError) else 'Claude chưa trả lời, mạng đang chậm. Vài phút nữa giao lại', 'tam') from None
@@ -220,9 +220,10 @@ def _viec(ids):
     return ds
 
 
-def giao(uid, ids, may=False):
+def giao(uid, ids, may=False, xem_lai=None):
     """Mở một phiên cho các việc này (danh sách số, không phải mã YC). Được thì chuyển sang Đã giao đội kèm link phiên, không được thì việc ở nguyên ngăn. -> {so, phien}.
-    Loi: chưa gọi Claude, vì việc chưa giao được hoặc đang có người giao. LoiGiao: xem .loai. may: phần tự giao gọi, nhật ký ghi rõ."""
+    Loi: chưa gọi Claude, vì việc chưa giao được hoặc đang có người giao. LoiGiao: xem .loai. may: phần tự giao gọi, nhật ký ghi rõ. xem_lai: phần tự giao kiểm lại trần ngay trong lần ghi đặt dấu, không đạt thì ném Loi."""
+    from .kd_tu_giao import DAU as TU_TAO
     d = _doc()
     if not d:
         raise LoiGiao('Chưa nối với Claude. Dán địa chỉ gọi và khóa ở Duyệt việc trước', 'khoa_hong', 409)
@@ -236,6 +237,11 @@ def giao(uid, ids, may=False):
             ds, cu = _viec(ids), treo()
             if may and any(r['tt'] != 'hang' or r['id'] in cu for r in ds):  # vừa chép lệnh, hoặc từng gọi mà chưa rõ: để người quyết
                 raise Loi('Việc vừa đổi, máy không tự giao', 409)
+            tu = [Y.ma(r['id']) for r in ds if r.get('khoa', '').startswith(TU_TAO + '#')]
+            if tu and len(tu) < len(ds):  # chung phiên là chung nhánh: việc đã duyệt bị giữ theo, hoặc việc chưa ai đọc lọt lên bản
+                raise Loi(f"{', '.join(tu[:5])} do CRM tự tạo nên phải giao riêng. Tick riêng việc đó, hoặc chỉ tick các việc còn lại")
+            if xem_lai:
+                xem_lai()
             if any(cu.get(i, '') > moc for i in ids):  # CRM vừa mở lại nên bộ nhớ không còn giữ chỗ
                 raise LoiGiao(CHUA_RO, 'chua_ro', MA_CHUA_RO)
             _dat_dau(c, ds)

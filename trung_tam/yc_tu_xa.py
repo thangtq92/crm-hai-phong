@@ -14,10 +14,13 @@ DOC.loi_doc('/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/tu-xa/anh')
 
 _NHAN = r'mật\s{0,3}khẩu|mat\s{0,3}khau|password|passwd|api[\s_-]?key'
 _TAT = r'pass|pwd|mk|pw'
+_TA = r'(?:mới|cũ|đăng|nhập|tạm|thời|chung|hiện|tại|mặc|định|quản|trị|của|tôi|admin|wifi|email|gmail|facebook|login|moi|cu|dang|nhap|là|la)(?!\w)'  # chữ hay đứng giữa nhãn và mật khẩu
 _DAU, _NOI = r'(?i)(?<![^\W_])', r"""["']?\s{0,9}(?:(?:là\s{0,3})?[:=：]|là(?!\w))\s{0,9}["']?"""  # nhãn có thể đứng sau dấu gạch dưới: DB_PASSWORD, access_token
 _MK = (re.compile(rf'{_DAU}(?:{_NHAN}|token){_NOI}([^\s"\']\S*)'),
        # nhãn viết tắt, hoặc có vài chữ chen giữa (mật khẩu đăng nhập: ...): chỉ che khi phần sau có chữ số, kẻo che nhầm câu thường
        re.compile(rf'{_DAU}(?:(?:{_NHAN}|token|secret|kh[óo][aá](?!\s+học))(?:[ \t]{{1,3}}[^\W\d_]{{1,20}}){{0,4}}?|{_TAT}){_NOI}((?=\S{{0,99}}\d)[^\s"\']\S{{3,}})'),
+       # nhãn viết tắt hoặc kèm chữ tả mật khẩu (mật khẩu mới: ...), có dấu hai chấm: che cả khi không có chữ số
+       re.compile(rf'{_DAU}(?:{_NHAN}|{_TAT})(?:[ \t]{{1,3}}{_TA}){{0,4}}["\']?\s{{0,9}}[:=：]\s{{0,9}}["\']?([^\s"\']\S{{3,}})'),
        # không có dấu nối: phải vừa có chữ vừa có số
        re.compile(rf'{_DAU}(?:{_NHAN}|{_TAT}|bearer)\s{{1,9}}((?=\S{{0,99}}\d)(?=\S{{0,99}}[A-Za-z])\S{{6,}})'))
 _CHE = ((re.compile(r'(://[^\s:/@]{1,99}:)[^\s@/]{1,99}@'), r'\1[đã che]@'), (re.compile(r'(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+'), '[email]'),
@@ -77,15 +80,17 @@ def _sach(r, p, chot):
 
 
 def _dang_lam():
-    """Mọi mục đã duyệt mà sổ chưa ghi xong, việc gấp trước, cùng mức thì duyệt trước đứng trước."""
-    return rows(nen.db().execute("SELECT m.id,m.khoa,m.hoi,m.tt,m.uu,m.doi,m.gui,m.tieu,m.loai,m.nguoi,m.nguon,m.tra,t.vai_he_thong vai FROM yc_muc m LEFT JOIN tai_khoan t ON t.id=m.nguoi WHERE m.tt IN('hang','gui') AND m.id NOT IN(SELECT value FROM json_each(?)) ORDER BY m.uu,m.doi,m.id",
-                                 (json.dumps(sorted(Y._da_xong())),)))
+    """Mọi mục đã duyệt mà sổ chưa ghi xong, việc gấp trước, cùng mức thì duyệt trước đứng trước. Bỏ việc quyết cho câu hỏi cũ, đội đã hỏi sang câu khác."""
+    hoi = Q.cho()
+    return [r for r in rows(nen.db().execute("SELECT m.id,m.khoa,m.hoi,m.tt,m.uu,m.doi,m.gui,m.tieu,m.loai,m.nguoi,m.nguon,m.tra,m.tra_dau,t.vai_he_thong vai FROM yc_muc m LEFT JOIN tai_khoan t ON t.id=m.nguoi WHERE m.tt IN('hang','gui') AND m.id NOT IN(SELECT value FROM json_each(?)) ORDER BY m.uu,m.doi,m.id",
+                                 (json.dumps(sorted(Y._da_xong())),))) if not r['tra_dau'] or r['khoa'] not in hoi or Q.khop(r, hoi)]
 
 
 def _quyet():
     """Chủ dự án đã quyết gì ở các dòng Chờ bạn của sổ, kể cả câu không làm: [{so: mã dòng sổ, ma, kq: tra_loi|duyet|khong_lam, tra_loi, luc}]."""
     cho = Q.cho()
-    ds = rows(nen.db().execute("SELECT id,khoa,tieu,hoi,tt,tra,doi FROM yc_muc WHERE nguon='so' AND tt IN('hang','gui','loai') AND khoa IN(SELECT value FROM json_each(?)) ORDER BY doi DESC LIMIT ?", (json.dumps(list(cho)), TOI_DA)))
+    ds = rows(nen.db().execute("SELECT id,khoa,tieu,hoi,tt,tra,tra_dau,doi FROM yc_muc WHERE nguon='so' AND tt IN('hang','gui','loai') AND khoa IN(SELECT value FROM json_each(?)) ORDER BY doi DESC LIMIT ?", (json.dumps(list(cho)), TOI_DA)))
+    ds = [r for r in ds if Q.khop(r, cho)]
     phieu = yc_phieu.cua(ds)
     return [{'so': r['khoa'][3:], 'ma': Y.ma(r['id']), 'kq': 'khong_lam' if r['tt'] == 'loai' else 'tra_loi' if r['tra'] else 'duyet', 'tra_loi': che(r['tra'], lo_ra(r, phieu[r['id']][0])), 'luc': r['doi']} for r in ds]
 

@@ -141,6 +141,7 @@ def gom(uid, tu_dong=False):
     if not _khoa.acquire(blocking=False):
         raise Loi('Đang tổng hợp, chờ một chút')
     try:
+        Q.soat(uid)
         ds = tach(tai())  # gọi mạng xong rồi mới mở phần ghi
         if not ds:
             raise Loi('Tài liệu không có yêu cầu nào, có thể Google trả thiếu. Không đổi gì trong danh sách')
@@ -151,13 +152,13 @@ def gom(uid, tu_dong=False):
             giu = {r['khoa'] for r in d.execute("SELECT khoa FROM yc_muc WHERE nguon IN('tay','nv') OR sua<>''")}  # người duyệt tự thêm, nhân viên gửi hay đã sửa: không tự bỏ
             moi = [k for k in nguon if k not in co and k not in cu]
             bo = [k for k, tt in co.items() if tt == 'moi' and k not in nguon and k not in giu]
-            luc, lai = bay_gio(), Q.hoi_lai(d, uid)
+            luc = bay_gio()
             d.executemany('INSERT INTO yc_muc(khoa,nguon,hoi,luc) VALUES(?,?,?,?)', [(k, *nguon[k], luc) for k in moi])
             d.executemany('DELETE FROM yc_muc WHERE khoa=?', [(k,) for k in bo])
             A.bo_theo_muc(d, bo)
             d.execute("INSERT OR REPLACE INTO rieng VALUES('yc_gom',?)", (luc,))
-            if moi or bo or lai or not tu_dong:
-                nhat_ky(uid, 'Sổ yêu cầu', f"{'Tự tổng hợp' if tu_dong else 'Tổng hợp'} yêu cầu: {len(moi)} mới, {len(bo)} không còn" + (f', {lai} câu đội hỏi lại' if lai else ''))
+            if moi or bo or not tu_dong:
+                nhat_ky(uid, 'Sổ yêu cầu', f"{'Tự tổng hợp' if tu_dong else 'Tổng hợp'} yêu cầu: {len(moi)} mới, {len(bo)} không còn")
         if moi or bo or not tu_dong:
             A.chay_nen(ds)  # ảnh trong tài liệu nặng, tải ở luồng nền
         return {'moi': len(moi), 'bo': len(bo)}
@@ -229,7 +230,7 @@ def danh_sach(tt, trang, moi, mot=None):
 
 
 def _cac_muc(d, ids):
-    ds = rows(d.execute("""SELECT m.id,m.khoa,m.nguon,m.hoi,m.tt,m.uu,m.tieu,m.loai,m.lan,m.nguoi,m.doi,m.phien,m.tra,t.vai_he_thong vai FROM yc_muc m LEFT JOIN tai_khoan t ON t.id=m.nguoi
+    ds = rows(d.execute("""SELECT m.id,m.khoa,m.nguon,m.hoi,m.tt,m.uu,m.tieu,m.loai,m.lan,m.nguoi,m.doi,m.phien,m.tra,m.tra_dau,t.vai_he_thong vai FROM yc_muc m LEFT JOIN tai_khoan t ON t.id=m.nguoi
         WHERE m.tt<>'xoa' AND m.id IN(SELECT value FROM json_each(?)) ORDER BY m.uu,m.doi,m.id""", (json.dumps(ids),)))
     if len(ds) != len(ids):
         raise Loi('Danh sách vừa đổi. Tải lại rồi chọn lại')
@@ -243,9 +244,14 @@ def dat(uid, ids, tt, lan=None, ly=''):
         nv = [r for r in ds if r['nguon'] == 'nv']
         if tt == 'hang' and (cu := [ma(r['id']) for r in nv if (lan or {}).get(str(r['id'])) != r['lan']]):
             raise Loi(f"{', '.join(cu[:5])}: người gửi vừa sửa, hoặc bạn chưa mở Sổ yêu cầu để đọc. Tải lại, đọc rồi duyệt")
+        hoi = Q.cho()
+        if tt in ('hang', 'tam') and (cu := [ma(r['id']) for r in ds if r['tra'] and r['khoa'] in hoi and not Q.khop(r, hoi)]):
+            raise Loi(f"{', '.join(cu[:5])}: đội đã hỏi sang câu khác. Tải lại, đọc rồi trả lời", 409)
         if tt == 'loai' and nv and not ly:
             raise Loi('Ghi lý do không làm để người gửi biết')
         d.execute("UPDATE yc_muc SET tt=?,doi=?,doi_boi=?,gui='',phien='',ly=CASE nguon WHEN 'nv' THEN ? ELSE '' END,tra=CASE WHEN ? THEN tra ELSE '' END,tra_dau=CASE WHEN ? THEN tra_dau ELSE '' END WHERE id IN(SELECT value FROM json_each(?))", (tt, luc, uid, ly if tt == 'loai' else '', *[tt in ('hang', 'tam')] * 2, json.dumps(ids)))
+        if tt != 'moi':  # giữ dấu của câu đang hỏi: đội đổi câu hỏi thì quyết định này không còn tính
+            d.executemany('UPDATE yc_muc SET tra_dau=? WHERE id=?', [(Q.dau(hoi[r['khoa']]) if r['khoa'] in hoi else '', r['id']) for r in ds if r['nguon'] == 'so'])
         G.ghi_doi(d, ds, tt, uid, luc)
         nhat_ky(uid, 'Sổ yêu cầu', f'{TT[tt]}: ' + ', '.join(ma(r['id']) for r in ds))
     if nv:

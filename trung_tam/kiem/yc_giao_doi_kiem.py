@@ -168,22 +168,22 @@ with May(8761) as m:
 
     # ---------- Lỗi ----------
     cau = {}
-    for ten, k in (('401', (401, 'invalid')), ('403', (403, 'x')), ('404', (404, 'x')), ('429', (429, 'hourly fire limit')), ('het', (429, 'usage limit reached')), ('400', (400, 'paused')), ('500', (500, 'x')), ('503', (503, 'x')), ('chuyen', 'chuyen')):
+    for ten, k in (('401', (401, 'invalid')), ('403', (403, 'x')), ('404', (404, 'x')), ('429', (429, 'hourly fire limit')), ('het', (429, 'usage limit reached')), ('400', (400, 'paused')), ('503', (503, 'x')), ('chuyen', 'chuyen')):
         KIEU['k'], n = k, len(LUOT)
         ma, r = giao(905)
         cau[ten] = r.get('loi', '')
         kt(f'lỗi {ten}: báo rõ, việc ở nguyên ngăn, gọi đúng một lần', ma == 400 and ngan(905) == 'hang' and len(LUOT) == n + 1, (ma, r))
-    kt('mỗi lỗi một lý do dễ hiểu', all(w in cau[k] for k, w in {'401': 'Khóa sai', '404': 'Không còn lịch', '429': '25 phút', 'het': 'hết lượt dùng', '400': 'tạm dừng', '500': 'sự cố', '503': 'sự cố', 'chuyen': 'địa chỉ lạ'}.items()), cau)
+    kt('mỗi lỗi một lý do dễ hiểu', all(w in cau[k] for k, w in {'401': 'Khóa sai', '404': 'Không còn lịch', '429': '25 phút', 'het': 'hết lượt dùng', '400': 'tạm dừng', '503': 'sự cố', 'chuyen': 'địa chỉ lạ'}.items()), cau)
     kt('không đi theo chuyển hướng', not any(x[0] == '/noi-khac' for x in LUOT))
     ly = []
-    for i, k in ((906, 'dut'), (907, 'la'), (908, (504, 'x')), (909, (524, 'x'))):
+    for i, k in ((906, 'dut'), (907, 'la'), (908, (504, 'x')), (909, (524, 'x')), (910, (500, 'x'))):
         KIEU['k'] = k
         ma, r = giao(i)
         ly.append(r.get('loi', '').split('.')[0])
         KIEU['k'], n = 'tot', len(LUOT)
         ma2, r2 = giao(i)
         kt(f'chưa rõ kết quả ({k}): việc ở nguyên, bấm lại không mở phiên thứ hai', [ma, ma2] == [424, 424] and r == r2 and 'claude.ai/code' in r['loi'] and ngan(i) == 'hang' and len(LUOT) == n, (ma, r, ma2, r2))
-    kt('chưa rõ kết quả thì nói vì sao', ly == ['Mạng đứt giữa chừng', 'Claude trả lời mà không kèm mã phiên', 'Máy chủ trung gian báo mã 504', 'Máy chủ trung gian báo mã 524'], ly)
+    kt('chưa rõ kết quả thì nói vì sao', ly == ['Mạng đứt giữa chừng', 'Claude trả lời mà không kèm mã phiên', 'Máy chủ trung gian báo mã 504', 'Máy chủ trung gian báo mã 524', 'Claude báo lỗi mã 500'], ly)
     # Claude báo đã chạy thì luôn là đã giao, dù mã phiên đổi dạng
     for i, k, link in ((930, 'cse', 'https://claude.ai/code/session_01Moi234'), (931, 'chi_link', 'https://claude.ai/code/session_01Link567'), (932, 'khong_ma', 'https://claude.ai/code')):
         KIEU['k'] = k
