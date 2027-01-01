@@ -165,7 +165,7 @@
   "nhom": "tinh_nang",
   "id": "cloud-0201-nhieu-luong",
   "hoi": "Duyệt FastAPI cho cổng API đối tác; không gộp kho; 17 agent theo hướng có rồi thì cập nhật, chưa có thì tạo; các đặc tả khác thêm mới hoặc cập nhật lại; chia 10 tới 20 luồng",
-  "ket_qua": "14 luồng đã viết xong và ghép thành bản 12.9, đang kiểm trước khi gộp. Cổng API xong nhưng đang tắt, chờ duyệt phần nối.",
+  "ket_qua": "Bản 12.9 đủ 14 luồng đã vào main, chờ chủ dự án bấm Duyệt để lên trang chính. Cổng API xong nhưng đang tắt, chờ duyệt phần nối.",
   "phieu": {
    "muc_tieu": "Đưa phần đặc tả mới phù hợp vào phần mềm đang chạy, không viết lại phần đang chạy.",
    "pham_vi": "api: cổng API đối tác bằng FastAPI; agent: cập nhật 13 và thêm 4 agent; quang-cao: sổ thử nghiệm (KH-24); dieu-hanh: khách bỏ bê, chi phí AI (KH-05, KH-25); ngay-dau: việc ngày đầu, kết quả tuần đầu (KH-07, KH-13); roi-di: gói dữ liệu khi rời đi (KH-08); so-cuu: sơ cứu sự cố (KH-28); cham-ai: chấm AI soạn tin (KH-23); hanh-trinh: khách bịa đi trọn hành trình (KH-11); khoi-phuc: thử khôi phục, lên bản nhanh (KH-03, KH-04); toc-do: màn mở nhanh hơn; nua-dem: bài kiểm hỏng quanh nửa đêm; chiu-loi: AI, kết nối hỏng vẫn bán hàng",
@@ -249,10 +249,18 @@
    },
    {
     "ten": "Kiểm lại lần cuối",
-    "luc": ""
+    "luc": "2027-01-02T02:42",
+    "ai": "kiem-thu",
+    "hong": 0,
+    "kq": "Cho lên. Khách được giữ không mang số bịa"
    },
    {
-    "ten": "Gộp main, lên trang chính",
+    "ten": "Gộp main",
+    "luc": "2027-01-02T02:42",
+    "kq": "Bản 12.9, GitHub đạt đủ các phần kèm thử tấn công"
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt, lên trang chính",
     "luc": ""
    }
   ]
@@ -349,7 +357,10 @@
    },
    {
     "ten": "Người khác kiểm",
-    "luc": ""
+    "luc": "2027-01-02T02:42",
+    "ai": "kiem-thu",
+    "hong": 0,
+    "kq": "Khách thật còn đủ, khách mẫu đã thành thật được giữ, không mang số bịa"
    },
    {
     "ten": "Lên bản, xóa thật",
