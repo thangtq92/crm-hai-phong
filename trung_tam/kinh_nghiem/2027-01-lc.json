@@ -91,5 +91,30 @@
   "so": [
    "lc-0101-loc-nhieu-du-an"
   ]
+ },
+ {
+  "id": "kn-hai-noi-mot-trang-thai",
+  "tk": "lc",
+  "mang": "du_lieu",
+  "loi": "Việc của ấn phẩm hiện ở cả đơn và Kế hoạch: bỏ ở Kế hoạch thì thợ vẫn chạy, nhập bảng cũ đẩy được việc sang Xong.",
+  "goc": "Chặn nút trên màn nhưng còn đường ghi khác: lệnh bỏ, nhập bảng.",
+  "lam": "Một nơi giữ trạng thái. Mọi đường ghi vào nơi kia đều kiểm ap_id rồi từ chối và chỉ chỗ bấm.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/dv_ap_ke.py"
+  },
+  "tu": [
+   "trang thai",
+   "ke hoach",
+   "ap_id",
+   "loi/crm/dv_ap_ke_hoach.py",
+   "loi/crm/dv_nhap_sua.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-an-pham-khop"
+  ]
  }
 ]

@@ -64,6 +64,8 @@ with May(0) as m:
     kt('đường từ xa có cả phiếu lẫn câu trả lời', v['lc-hai']['phieu_chot'] and v['lc-hai']['phieu']['phai'] == ['Giữ phân trang'] and v['lc-hai']['tra_loi'].startswith('Gọi') and v['lc-mot']['tra_loi'] == 'Đồng ý đề xuất: Chọn cách một', v)
     s = json.dumps(r, ensure_ascii=False)
     kt('đường từ xa che số điện thoại, mật khẩu trong câu trả lời', '0912345678' not in s and 'abc123' not in s)
+    c.execute("UPDATE yc_muc SET hoi='Việc lc-khong, mật khẩu: Kin9988x', tra='Dùng lại Kin9988x' WHERE id=?", (khong,))
+    kt('mật khẩu có nhãn ở câu yêu cầu thì câu trả lời nhắc lại trơn cũng bị che', 'Kin9988x' not in json.dumps(X.tu_xa(None), ensure_ascii=False))
     kt('quyet kể đủ câu đã trả lời, có mã dòng sổ', {x['so']: x['kq'] for x in r['quyet']} == {'lc-mot': 'tra_loi', 'lc-hai': 'tra_loi', 'lc-khong': 'tra_loi', 'lc-ba': 'duyet'}, r['quyet'])
     chu = doc_yeu_cau.phieu(v['lc-hai'])
     kt('lệnh của đội có đủ phiếu và câu trả lời, chữ trong đó không tự đóng thẻ', 'Mục tiêu đã chốt' in chu and 'Giữ phân trang' in chu and 'Chủ dự án đã trả lời: Gọi' in chu and chu.count('</user_answer>') == 1 and chu.count('\n>>>') == 1 and chu.index('</user_request>') < chu.index('<user_answer>') < chu.index('</user_answer>') < chu.index('</task>'), chu)
