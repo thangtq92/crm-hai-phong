@@ -154,9 +154,9 @@ def mot(x):
     R.don_treo(db, i)
     l = one(db.execute(f'SELECT {_COT},l.dau_vao,l.so_luong,l.cong_lam,l.cong_kiem,l.hm_id,l.skill_ban,l.bai_id,l.tri_id FROM {_TU} WHERE l.id=?', (i,)))
     l['dau_vao'] = json.loads(l['dau_vao'])
-    gop, may, buoc = {}, {}, {}
-    for v in db.execute('SELECT so,gop_y,may FROM dv_tc_vong WHERE luot_id=? ORDER BY so', (i,)):
-        gop[v['so']], may[v['so']] = v['gop_y'], json.loads(v['may']) if v['may'] else None
+    gop, khach, may, buoc = {}, {}, {}, {}
+    for v in db.execute('SELECT so,gop_y,khach,may FROM dv_tc_vong WHERE luot_id=? ORDER BY so', (i,)):
+        gop[v['so']], khach[v['so']], may[v['so']] = v['gop_y'], v['khach'], json.loads(v['may']) if v['may'] else None
     cuoi = []
     for b in rows(db.execute("""SELECT b.id,b.vong,b.k,b.cong,b.model,b.tt,b.bat_dau,b.xong,b.loi,b.thu_luc,b.md,b.sua_gi,b.kiem,CASE WHEN COUNT(g.id)>COUNT(g.usd) THEN NULL ELSE COALESCE(SUM(g.usd),0) END usd
             FROM dv_tc_buoc b LEFT JOIN dv_tc_goi g ON g.buoc_id=b.id WHERE b.luot_id=? GROUP BY b.id ORDER BY b.id""", (i,))):
@@ -167,7 +167,7 @@ def mot(x):
         buoc.setdefault(so, []).append(b)
     minh = l['nguoi'] == x.user['id'] or T.la_ql(x)
     l['dau'] = dau(db, i)
-    return dict(luot=l, vong=[dict(so=s, gop_y=g, buoc=buoc.get(s, []), may=may[s]) for s, g in gop.items()], lech=R.cau_lech(cuoi), gui=dv_tc_mo.xem(db, l),
+    return dict(luot=l, vong=[dict(so=s, gop_y=g, khach=khach[s], buoc=buoc.get(s, []), may=may[s]) for s, g in gop.items()], lech=R.cau_lech(cuoi), gui=dv_tc_mo.xem(db, l),
                 quyen=dict(duyet=duoc_duyet(x, l), chay_lai=minh and not cua_doi(x.db, l, False) and l['tt'] in ('hong', 'cho_duyet', 'cho_ai'), huy=minh and l['tt'] not in ('dat', 'huy', 'nop', 'qua')))
 
 
