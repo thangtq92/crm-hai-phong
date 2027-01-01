@@ -493,6 +493,7 @@ Bấm một gương mặt để mở hồ sơ:
 
 - [[Báo cáo]]: 7 ngày qua xong mấy việc, đang làm gì, lần làm gần nhất, còn thiếu bao nhiêu điểm thì lên cấp.
 - [[Việc đang giữ]]: từng việc đang ở bước nào trong năm bước Đọc, Viết, Kiểm, Soát, Gửi lên, đã làm bao lâu.
+- [[Chất lượng]]: bao nhiêu việc đạt ngay lần đầu, phải làm lại mấy lần. Chỉ tính việc mà người kiểm có ghi kết quả; chưa có thì ghi Chưa có số, dưới 10 việc thì ghi Chưa đủ số. Chỉ để xem, không chặn việc và không trừ điểm.
 - [[Huy hiệu]] và [[Việc gần đây]]: huy hiệu nào đã đạt, huy hiệu nào còn thiếu bao nhiêu, năm việc mới nhất kèm kết quả.
 - [[Giao việc]]: mở phiếu yêu cầu đã ghi sẵn tên agent. [[Xem trong phòng 3D]] đưa bạn tới chỗ người đó ngồi.
 

@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv, dv_bai, dv_bh, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hd, dv_kpi, dv_tc_luot, dv_thu, dv_trao_doi, dv_yc
+from . import bao_tin, dich_vu as dv, dv_bai, dv_bh, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hd, dv_kpi, dv_tc_luot, dv_thu, dv_trao_doi, dv_web_hen, dv_yc
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -121,7 +121,7 @@ def tin(db):
         ds.append(bao_tin.mo('dv_vuong', 'dv_vuong', ng.co('hm_giao'), vuong, f'{len(vuong)} hạng mục đang vướng', 'Người làm chờ được gỡ.', '#ke-hoach?tt=vuong', 'Xem', 4 * 60))
     ds += (nho := list(dv_trao_doi.tin(db, ng)))
     ds += (cung := list(cl.tin(db, ng)))
-    sap, qua = dv_bai.can_nhac(db)
+    (sap, qua), web = dv_bai.can_nhac(db), dv_web_hen.can_bao(db)
     vao, giao, nhan_bai = ng.co('lich-noi-dung'), set(ng.co('hm_giao')), set()
     for u in vao:  # bài chờ duyệt thì nhắc người duyệt, còn lại nhắc người viết; người lập kế hoạch được nhắc mọi bài
         ql, d = u in giao, u in duyet
@@ -131,6 +131,8 @@ def tin(db):
             ds.append(bao_tin.mo('dv_bai', 'dv_bai', [u], cua, f'{len(cua)} bài sắp tới ngày đăng mà chưa duyệt', f'Còn không quá {dv_bai.NHAC} ngày, hoặc đã quá ngày.', '#lich-noi-dung?tt=gap', 'Xem', 24 * 60))
         if tre_bai:
             ds.append(bao_tin.mo('dv_bai_dang', 'dv_bai', [u], tre_bai, f'{len(tre_bai)} bài tới ngày mà chưa ghi đã đăng', 'Đăng rồi thì dán link bài vào.', '#lich-noi-dung?tt=tre', 'Xem', 24 * 60))
+        if cua_web := [b['id'] for b in web if ql or b['viet_id'] == u]:
+            ds.append(bao_tin.mo('dv_web_hen', 'dv_bai', [u], cua_web, f'{len(cua_web)} bài quá giờ hẹn mà chưa lên website', 'CRM đã tự kiểm nhiều lần. Mở bài để xem và bấm Đăng ngay nếu cần.', f'#website?tab=bai&bai={cua_web[0]}' if len(cua_web) == 1 else '#website?tab=bai&tt=hen', 'Xem bài', 4 * 60))
         nhan_bai.add(u)
     rr = {}
     for i, u in db.execute("SELECT id,xl_id FROM dv_rr WHERE bo=0 AND tt<2 AND xl_id IS NOT NULL AND han<>'' AND han<=?", (nay,)):

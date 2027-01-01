@@ -154,6 +154,7 @@ def buoc(x, b):
 
 def nhan_ban(x, b):
     """{id, kenh: [..], ngay?}: chép bài sang kênh khác, bản mới ở bước Đang viết để sửa cho hợp kênh. Kênh đã có bản chép thì bỏ qua, nên bấm lại không sinh trùng."""
+    from . import dv_web_chu  # ảnh thuộc riêng bài web nên không theo sang kênh khác
     h, kenh = lay(x, b.get('id')), b.get('kenh')
     if 'nhan' not in duoc_lam(h, x.user, set()):
         raise Loi('Bạn chỉ chép được bài của mình', 403)
@@ -165,7 +166,7 @@ def nhan_ban(x, b):
     for k in dict.fromkeys(kenh):
         if k in co:
             continue
-        i = M.ghi(x.db, 'bai', None, dict(ten=h['ten'], kenh=k, nd=h['nd'], thiet_ke=h['thiet_ke'], ghi_chu=h['ghi_chu'], cd_id=h['cd_id'], hm_id=h['hm_id'], viet_id=h['viet_id'], duyet_id=h['duyet_id'], ngay=ngay, gio=h['gio'], tt=VIET, goc_id=goc, dt=h['dt']), x.user['id'])
+        i = M.ghi(x.db, 'bai', None, dict(ten=h['ten'], kenh=k, nd=dv_web_chu.rut_anh(h['nd']), thiet_ke=h['thiet_ke'], ghi_chu=h['ghi_chu'], cd_id=h['cd_id'], hm_id=h['hm_id'], viet_id=h['viet_id'], duyet_id=h['duyet_id'], ngay=ngay, gio=h['gio'], tt=VIET, goc_id=goc, dt=h['dt']), x.user['id'])
         M.nk(x.db, 'bai', i, x.user['id'], 'Chép từ kênh khác', M.KENH[h['kenh']])
         so += 1
     if not so:

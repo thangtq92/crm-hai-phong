@@ -52,6 +52,7 @@ Giao việc cho nhân sự AI ngay trong nhóm của họ:
 - Gõ @ rồi gõ tên hoặc vai, ví dụ @kiên hay @kiểm thử, chọn người, viết kèm việc cần làm. Việc vào Sổ yêu cầu ở ngăn Chờ duyệt, người đó trả lời mã việc. Được duyệt, đội nhận, làm xong đều báo lại trong đúng chủ đề.
 - Việc giao cho đội Marketing, Media, Quảng cáo chạy ở Trợ lý chuyên môn của dự án. Còn thiếu ô nào thì người đó hỏi lại trong chủ đề, trả lời mỗi ô một dòng, ví dụ Chủ đề bài: quản lý kho. Muốn bỏ thì trả lời Bỏ. Được duyệt là CRM mở việc trong vài phút, gửi link, rồi báo khi chờ duyệt, xong hoặc vướng.
 - Việc đã duyệt từ trước khi có cách làm này không tự mở. Người duyệt bản vào Duyệt việc, ngăn Chờ đội nhận, bấm [[Mở ở dự án]] ở từng việc cần làm.
+- Hạng mục có sẵn trong Kế hoạch của dự án thì giao thẳng cho nhân sự AI ở đó, không cần qua nhóm chat và Sổ yêu cầu. Cách làm: [Dự án Dịch vụ](du-an-dich-vu). Một việc chỉ giao một nơi, kẻo làm hai lần.
 - Muốn chạy ở dự án khác thì viết đúng tên dự án đó trong tin, bạn phải có hồ sơ ở đó. Nhắc tên Leader của đội thì cả chuỗi việc chạy lần lượt.
 - Nhắc tên rồi hỏi tới đâu rồi: người đó trả lời các việc đang giữ.
 - Chào cả nhóm: Leader của đội trả lời tình hình chung.

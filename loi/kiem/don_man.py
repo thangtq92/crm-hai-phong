@@ -31,15 +31,53 @@ JS_HAI_LAN = r"""
   let hop = 0, phieu = 0, tha, dlg;
   const App = { lam: async (n, f) => { await f(); return true; }, taiMeta: async () => {}, lamMoi() {}, modal() {} };
   const api = { get: () => new Promise(r => { tha = () => r({ noi: true, bat: false }); }) };
-  const hopBat = (d, xong) => { hop++; dlg = { open: true, xong, addEventListener(t, f) { this.dong = () => { this.open = false; f(); }; } }; return dlg; };
-  const bat = new Function('App', 'api', 'G', 'hopBat', 'html', 'nutToi', 'dongKhiDi', process.argv[1] + '; return batDay;')(App, api, '', hopBat, () => '', () => '', null);
+  const hopBat = (d, xong) => { hop++; dlg = { open: true, xong, addEventListener(t, f) { this.dong = () => { this.open = false; return f(); }; } }; return dlg; };
+  const bat = new Function('App', 'api', 'G', 'hopBat', 'html', 'nutToi', 'dongKhiDi', 'location', '$', process.argv[1] + '; return batDay;')(App, api, '', hopBat, () => '', () => '', null, { hash: '#don' }, () => null);
   const a = bat(() => phieu++), b = bat(() => phieu++);
   tha(); await a; await b; await bat(() => phieu++);
-  const mot = hop; await dlg.xong(); dlg.dong();
-  const c = bat(() => phieu++); tha(); await c; dlg.dong();
-  console.log(JSON.stringify([mot, phieu, hop]));
+  const mot = hop; await dlg.xong(); await dlg.dong();
+  const c = bat(() => phieu++); tha(); await c; await dlg.dong();
+  const truoc = [mot, phieu, hop];
+  await dlg.xong(); const muon = phieu; /* đóng lúc chưa rõ, sau mới biết đã bật: vẫn mở phiếu */
+  const e = bat(() => phieu++); tha(); await e; let doc; dlg.cho = new Promise(x => { doc = x; });
+  await dlg.xong(); const dg = dlg.dong(); await null; const che = phieu; doc(); await dg; /* phiếu chờ đọc xong báo người bật trước */
+  console.log(JSON.stringify([...truoc, muon, che, phieu]));
 })();
 """
+
+
+# Gửi lệnh bật: mất mạng thì hỏi lại trạng thái thật, không đoán; Để sau lúc đang gửi thì không đóng hộp
+JS_BAT = r"""
+(async () => {
+  const mat = Object.assign(new Error('mạng'), { mang: 'cham' }), chan = Object.assign(new Error('Chọn kho'), { ma: 400 });
+  const ca = async (loi, tra) => {
+    let goi = 0, hoi = 0;
+    const api = { post: async () => { goi++; if (loi) throw loi; return { kho: 'a' }; }, get: async () => { const t = tra[hoi++]; if (!t) throw mat; return t; } };
+    const gui = new Function('api', 'G', 'AbortSignal', 'setTimeout', process.argv[1] + '; return guiBat;')(api, '', { timeout() {} }, f => queueMicrotask(f));
+    try { const r = await gui('a'); return ['được', r.kho, goi, hoi]; } catch (e) { return [e.chuaRo ? 'chưa rõ' : 'lỗi', e.message, goi, hoi]; }
+  };
+  const on = { bat: true, kho: 'a', ds_kho: [] }, off = { bat: false };
+  const kq = [await ca(null, []), await ca(mat, [null, on]), await ca(mat, [off]), await ca(mat, []), await ca(chan, [on])];
+  let dong = 0, tha, bao = 0, them = 0, cau;
+  const App = { modal: o => { if (o.luu) { App.o = o; return { focus() {}, thuDong() { dong++; this.nghe?.(); }, addEventListener(t, f) { this.nghe = f; } }; } cau = 1; return { addEventListener(t, f) { f(); } }; }, toast: () => bao++ };
+  const hop = new Function('App', 'html', 'huong', 'icon', 'oKho', 'guiBat', 'theoBat', 'baoThieuKho', process.argv[2] + '; return hopBat;')(App, () => '', () => '', () => '', () => '', () => new Promise(r => { tha = r; }), () => them++, () => 0);
+  const d = hop({ ds_kho: [1] }, async () => {}), luu = App.o.luu({ kho: 'a', khoa: true });
+  await d.thuDong(); const giu = dong === 0 && bao === 1; tha({ da_bat: true, kho: 'b', kho_ten: 'B' }); await luu; await d.thuDong();
+  console.log(JSON.stringify([kq, giu, dong, cau, them]));
+})();
+"""
+
+
+def bat_day(ok):
+    dong_bo = _doc('js', 'dong-bo.js')
+    if not shutil.which('node'):
+        print('  lệnh bật đẩy đơn: CHƯA thử, máy này không có Node')
+        return
+    lay = lambda mau: re.search(mau, dong_bo, re.M | re.S)[0]  # noqa: E731
+    r = subprocess.run(['node', '-e', JS_BAT, lay(r'^  const nghi = .*?^  \};$'), lay(r'^  function hopBat\(.*?^  \}$')], capture_output=True, text=True, encoding='utf-8', timeout=30)
+    kq, giu, dong, cau, them = json.loads(r.stdout or '[[], 0, 0, 0, 0]')
+    ok('mất mạng lúc bật: hỏi lại thấy đã bật thì coi là được, chưa bật thì báo chưa, không hỏi được thì nói chưa rõ', [(k[0], k[3]) for k in kq] == [('được', 0), ('được', 2), ('lỗi', 1), ('chưa rõ', 3), ('lỗi', 0)] and all(k[2] == 1 for k in kq), (kq, r.stderr[-400:]))
+    ok('đang gửi mà bấm Để sau thì hộp còn nguyên, xong mới đóng được; kho khác thì báo người bật trước', (giu, dong, cau, them) == (True, 1, 1, 0), (giu, dong, cau, them))
 
 
 def nut_len(ok, js):
@@ -64,7 +102,7 @@ def nut_len(ok, js):
     ok('người được bật thì bật ngay tại chỗ rồi lên đơn luôn, phải chọn kho và xác nhận khóa', "if (quanLy && App.co('cd_tien')) return batDay(sau);" in dong_bo and "App.dayDangTat('Lên đơn', () => App.taoDon(khach))" in js and 'const batDay = async sau' in dong_bo
        and all(x in dong_bo for x in ("if (!f.kho) throw", "if (!f.khoa) throw")))
     r = subprocess.run(['node', '-e', JS_HAI_LAN, re.search(r'^  let dangHoi = .*?^  \};$', dong_bo, re.M | re.S)[0]], capture_output=True, text=True, encoding='utf-8', timeout=60)
-    ok('bấm Lên đơn hai lần lúc mạng chậm: một hộp bật, một phiếu; đóng rồi thì bấm lại được, không bật thì không mở phiếu', r.stdout.strip() == '[1,1,2]', r.stdout + r.stderr[-300:])
+    ok('bấm Lên đơn hai lần lúc mạng chậm: một hộp bật, một phiếu; đóng rồi thì bấm lại được, không bật thì không mở phiếu', r.stdout.strip() == '[1,1,2,2,2,3]', r.stdout + r.stderr[-300:])
     ok('người bật được thì chỉ chỗ bật, người khác thì nói nhờ quản lý', kq[5] == ['cho_bat', 'Lên đơn'] and kq[6][0] == 'giai_thich' and 'POS Cake' in kq[6][1] and 'nhờ quản lý bật' in kq[6][1] and 'href' not in kq[6][1], kq)
 
 
@@ -135,6 +173,7 @@ def o_nhan_vien(t, js):
 def kiem(t):
     ok, js, css = t.ok, _doc('js', 'don.js'), _doc('css', 'don.css')
     nut_len(ok, js)
+    bat_day(ok)
     thanh_loat(ok, js)
     o_nhan_vien(t, js)
     ok('YC-101: ID quảng cáo đứng dòng riêng dưới tên Page, vẫn có nút chép đủ mã', re.search(r'td\.don-nguon \.don-qc \{ display: flex; margin-left: 29px', _doc('css', 'ten-gon.css')) is not None and 'data-chep-qc' in js and "App.chep(String(cua(b).quang_cao), 'Đã chép ID quảng cáo')" in js)

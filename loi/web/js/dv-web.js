@@ -2,7 +2,7 @@
 /* Màn Website của dự án Dịch vụ: website có ổn không, bài nào chờ lên, việc kế tiếp là gì, ai làm. Dữ liệu /api/dv/web.
    Đường dẫn: #website?tab=bai|do|ke, ?tab=bai&tt=loi lọc sẵn, ?bai=12 mở thẳng ngăn một bài.
    Wb.T() bản tổng đang giữ, Wb.nap() đọc lại, Wb.lai() đọc lại rồi vẽ lại màn đang mở, Wb.sang(tab, q) đổi tab.
-   Wb.TAB[mã] = { ten, dung(khung, q) chạy một lần, hien?(q) chạy mỗi lần quay lại }. Các tab khác ở dv-web-bai.js, dv-web-do.js, dv-web-kh.js; hộp Nối website ở dv-web-noi.js. */
+   Wb.TAB[mã] = { ten, dung(khung, q) chạy một lần, hien?(q) chạy mỗi lần quay lại }. Phần Ảnh của một bài ở dv-web-anh.js. Các tab khác ở dv-web-bai.js, dv-web-do.js, dv-web-kh.js; hộp Nối website ở dv-web-noi.js. */
 const Wb = (() => {
   const G = '/api/dv/web', DIEM = [['toc_do', 'Tốc độ', 'dong_ho'], ['seo', 'Tìm trên Google', 'tim'], ['ai', 'Được AI nhắc tới', 'nao'], ['truy_cap', 'Ai cũng xem được', 'khach']];
   /* Trạng thái bài trên website: tên, màu nhãn, biểu tượng */
@@ -51,7 +51,8 @@ const Wb = (() => {
   const motViec = v => { const [t, m] = Wb.MUC[v.muc] || Wb.MUC.xanh; return html`<li data-khoa="${v.khoa}"><div><p class="wb-dau-viec"><span class="tc-chip ${m}">${t}</span>${Wb.nguoi(v.nguoi)}</p><b>${v.ten}</b><p class="mo">${v.cach}</p></div>${nutViec(v.nut)}</li>`; };
   const theNoi = T => T.noi.co ? html`<section class="khoi wb-noi"><div class="khoi-dau"><h2>Kết nối</h2><span class="tc-chip cham la">Đã nối</span></div>
       <dl class="dv-tin"><div><dt>Website</dt><dd><a href="${T.noi.dia_chi}" target="_blank" rel="noopener noreferrer">${Wb.mien(T.noi.dia_chi)}</a></dd></div>${T.noi.tai_khoan || T.noi.vai ? html`<div><dt>Tài khoản WordPress</dt><dd>${T.noi.tai_khoan || Wb.VAI[T.noi.vai] || T.noi.vai}${T.noi.tai_khoan && T.noi.vai ? html`<small class="mo">${Wb.VAI[T.noi.vai] || T.noi.vai}</small>` : ''}</dd></div>` : ''}<div><dt>Nối lúc</dt><dd>${fmt.gio(T.noi.luc)}</dd></div></dl>${T.noi.vai === 'administrator' ? html`<p class="nhac vang">${icon('canh')}<span>Đang dùng tài khoản quản trị. Nên tạo tài khoản riêng quyền Biên tập viên rồi nối lại.</span></p>` : ''}
-      ${T.quyen.noi ? html`<div class="nhom-nut"><button type="button" class="nut" data-thu-noi>${icon('lap')}Thử kết nối</button><button type="button" class="nut" data-noi>Nối lại</button><button type="button" class="nut phu" data-bo-noi>Bỏ kết nối</button></div>` : html`<p class="mo">Chỉ Chủ hệ thống đổi được kết nối.</p>`}</section>` : '';
+      ${T.quyen.noi ? html`<div class="nhom-nut"><button type="button" class="nut" data-thu-noi>${icon('lap')}Thử kết nối</button><button type="button" class="nut" data-noi>Nối lại</button><button type="button" class="nut phu" data-bo-noi>Bỏ kết nối</button></div>` : html`<p class="mo">Chỉ Chủ hệ thống đổi được kết nối.</p>`}
+      ${(T.cu || []).map(c => html`<div class="nhac vang wb-web-cu">${icon('hai_chieu')}<div><b>${c.so} bài còn gắn với website cũ ${Wb.mien(c.dia_chi)}</b><p>Bỏ theo dõi thì các bài này về Chờ đưa lên, để đưa lên website đang nối.</p><button type="button" class="nut be" data-bo-cu="${c.dia_chi}">Bỏ theo dõi ở website cũ</button></div></div>`)}</section>` : '';
   const than = T => {
     const [mau, ic, cau, phu] = ketLuan(T), viec = viecKe(T), k = viec[0], con = viec.slice(1), s = T.so, o1 = (khoa, ten, so, i, m) => ({ khoa, ten, so, icon: i, mau: so ? m : 'xam', href: `#website?tab=bai&tt=${khoa}` });
     return html`<section class="wb-tinh ${mau}" data-khoa="tinh"><i>${icon(ic)}</i><div class="wb-cau"><h2>${cau}</h2>${phu ? html`<p>${phu}</p>` : ''}<p class="mo">${T.noi.co ? Wb.mien(T.noi.dia_chi) : ''}${T.do ? `${T.noi.co ? ', ' : ''}đo lúc ${fmt.gio(T.do.luc)}` : ''}</p></div>
@@ -93,6 +94,7 @@ const Wb = (() => {
       on(el, 'click', '[data-noi]', () => Wb.moNoi());
       on(el, 'click', '[data-thu-noi]', b => App.lam(b, async () => { const r = await api.post(Wb.G + '/thu'); App.toast(r.chu || 'Kết nối vẫn tốt'); }));
       on(el, 'click', '[data-bo-noi]', () => Wb.boNoi());
+      on(el, 'click', '[data-bo-cu]', b => Wb.boCu({ trang: b.dataset.boCu }, Wb.T().cu.find(c => c.dia_chi === b.dataset.boCu), () => App.lamMoi()));
       await hien(ma, q);
       if (q.bai) setTimeout(() => { if (!/^#website\?.*\bbai=/.test(location.hash)) return; history.replaceState(history.state, '', '#website' + (ma === 'tong' ? '' : '?tab=' + ma)); App.moBaiWeb(+q.bai); });
     },
