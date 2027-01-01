@@ -24,7 +24,7 @@ def ngoai_quy_trinh(db):
         return dict(cho_chia=len(ds), da_mua=da_mua, nguoi=len([u for u in khach_cu.nguoi_nhan(db) if u['chinh']]), moi_ngay=khach_cu.MOI_NGAY,
                     trong_lich=mot(f'SELECT COUNT(*) FROM customers c WHERE {rules.CHUA_LICH} AND c.owner_id IS NOT NULL'),
                     qua_han=mot(f'SELECT COUNT(DISTINCT t.customer_id) {han}', hom_nay()),
-                    tre_lau=mot(f'SELECT COUNT(DISTINCT t.customer_id) {han}', cong_ngay(hom_nay(), -7)))
+                    tre_lau=mot(f'SELECT COUNT(DISTINCT t.customer_id) {han}', cong_ngay(hom_nay(), -rules.TRE_LAU)))
     return nho(db, 'ngoai_quy_trinh', (hom_nay(), repr(quy_trinh.cho_giao_dien())), tinh)
 
 

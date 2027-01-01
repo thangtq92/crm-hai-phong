@@ -1,7 +1,7 @@
 """Cộng kết quả từng lần liên hệ theo nhóm chăm: khách, nói chuyện được, chốt, đơn, doanh thu. Màn Hiệu quả chăm lại và báo cáo Hiệu quả cùng dùng."""
 from .cham_lai import DA_NOI
 from .core import LY_DO, cong_ngay, rows
-from .doanh_so import nhap
+from .doanh_so import TINH, nhap
 
 
 def _doc(db, tu, den, nhom=''):
@@ -12,7 +12,7 @@ def _doc(db, tu, den, nhom=''):
         FROM activities a JOIN customers c ON c.id=a.customer_id
         WHERE a.type='lien_he' AND a.nhom<>'' AND (?='' OR a.nhom=?) AND a.created>=? AND a.created<?""", (nhom, nhom, tu, cong_ngay(den, 1))))
     don = {}
-    for o in db.execute(f"""SELECT o.cham_id,o.status,o.total,o.loai='Bán' ban FROM activities a JOIN orders o ON o.cham_id=a.id
+    for o in db.execute(f"""SELECT o.cham_id,o.status,o.total,o.loai='Bán' ban,({TINH}) tinh FROM activities a JOIN orders o ON o.cham_id=a.id
         WHERE a.type='lien_he' AND a.created>=? AND a.created<? AND NOT {nhap()}""", (tu, cong_ngay(den, 1))):
         don.setdefault(o['cham_id'], []).append(o)
     for a in ds:
@@ -32,6 +32,8 @@ def _cong(ds):
         if a['tu_choi']:
             tc.add(a['kh'])
         for o in a['don']:
+            if not o['tinh']:  # đơn chờ xác nhận chưa là đơn ở mọi báo cáo, nhưng khách đó cũng không còn là chưa có đơn
+                continue
             r['don'] += o['ban']
             if o['status'] in ('Hủy đơn', 'Hoàn hàng'):
                 continue

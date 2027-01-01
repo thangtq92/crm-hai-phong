@@ -16,7 +16,7 @@ Vào Cài đặt, chọn Quy trình chăm lại.
 :::hinh so-quy-roi Bấm vào từng ô để mở danh sách khách
 ai | [[Khách chờ chia]] | Khách gọi được mà chưa giao cho sale nào.
 trong | [[Đã giao nhưng trống lịch]] | Có người phụ trách nhưng không có ngày gọi, nên không ai được nhắc.
-han | [[Quá hạn chưa gọi]] | Đã tới ngày mà sale chưa gọi.
+han | [[Quá hạn chưa gọi]] | Đã qua ngày hẹn gọi, nhắn mà sale chưa làm. Việc theo dõi giao hàng không tính ở đây.
 :::
 
 Có khách chờ chia thì bấm [[Chia khách cho sale]]. Cách chia xem ở bài [Chia khách cũ cho sale gọi lại](chia-khach-cu).

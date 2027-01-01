@@ -17,6 +17,7 @@ CAN_DON = {'Đang CSKH': 1, 'Đến kỳ Resale': 1, 'Khách mua lại': 2}  # s
 VIEC_RUNOUT = 'Hỏi lượng còn, tư vấn bổ sung'
 VIEC_DE_SO = 'Gọi khách vừa để lại số'
 VIEC_DOI = 'Hỏi thăm hàng vừa đổi'
+TRE_LAU = 7  # việc liên hệ quá hẹn hơn số ngày này là trễ lâu
 VIEC_DINH_KY = 'Hỏi thăm định kỳ, gợi ý mua lại'
 CHUA_LICH = ("c.dnc=0 AND c.trong_kho=0 AND c.status NOT IN('Sai số','Không nhu cầu') AND NOT EXISTS("
              "SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status IN('cho','tam_dung'))")
@@ -29,6 +30,9 @@ def lay_khach(db, cid, user=None):
     if not c or (user and not quyen.co(user, 'xem_het') and c['owner_id'] != user['id'] and not ban_giao.duoc_mo(db, c['id'], user['id'])):
         raise Loi('Không tìm thấy khách, hoặc khách do người khác phụ trách', 404)
     return c
+
+
+CO_SU_CO = "SELECT customer_id FROM incidents WHERE status='Đang xử lý'"  # mọi khách đang có sự cố mở, cùng điều kiện với dang_su_co()
 
 
 def dang_su_co(db, cid):
@@ -539,15 +543,19 @@ def xong_su_co(db, c, truoc, uid, iid):
     giu_lich(db, c, 'Hỏi thăm sau sự cố')
 
 
+# Mốc chăm đã có mốc sau cũng tới hạn: quet() sẽ gộp vào mốc sau. Chỗ nào đếm mà không gọi quet() thì trừ ra. Tham số: hôm nay, hai lần
+MOC_GOP = """status='cho' AND kind IN('follow','cskh') AND due<=?
+            AND EXISTS(SELECT 1 FROM tasks b WHERE b.customer_id=tasks.customer_id AND b.kind=tasks.kind AND b.status='cho' AND b.due<=?
+              AND (b.due>tasks.due OR (b.due=tasks.due AND b.id>tasks.id)))"""
+
+
 def quet(db):
     """Chạy khi mở danh sách việc: gộp mốc quá hạn bị dồn, chuyển khách tới mốc mời mua lại sang 'Đến kỳ Resale'."""
     nay = hom_nay()
     # Tìm trước, có mới ghi: lượt đọc bình thường không phải chờ người đang ghi
     if db.execute("""SELECT 1 FROM tasks WHERE status='cho' AND kind IN('follow','cskh') AND due<=?
             GROUP BY customer_id,kind HAVING COUNT(*)>1 LIMIT 1""", (nay,)).fetchone():
-        db.execute("""UPDATE tasks SET status='huy', result='Gộp vào mốc sau' WHERE status='cho' AND kind IN('follow','cskh') AND due<=?
-            AND EXISTS(SELECT 1 FROM tasks b WHERE b.customer_id=tasks.customer_id AND b.kind=tasks.kind AND b.status='cho' AND b.due<=?
-              AND (b.due>tasks.due OR (b.due=tasks.due AND b.id>tasks.id)))""", (nay, nay))
+        db.execute(f"UPDATE tasks SET status='huy', result='Gộp vào mốc sau' WHERE {MOC_GOP}", (nay, nay))
     # Đơn chưa có món mà lại có việc theo dõi giao hàng (bản cũ tạo, hoặc món vừa bị bỏ hết): đổi thành việc gọi
     for v in db.execute(f"""SELECT t.customer_id,o.id FROM tasks t JOIN orders o ON o.id=t.order_id WHERE t.kind='giao' AND t.status IN('cho','tam_dung') AND {nhap()}""").fetchall():
         de_so(db, lay_khach(db, v['customer_id']), None, v['id'])

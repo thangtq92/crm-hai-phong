@@ -8,7 +8,7 @@ Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại 
 import datetime as dt
 import logging
 
-from . import ban_giao, cho_hang, cho_khach, cuu_don, du_an, loi_lo, quyen, tu_lam
+from . import ban_giao, cho_hang, cho_khach, cuu_don, du_an, loi_lo, quyen, rules, tu_lam
 from .core import bay_gio, hom_nay, rows, tien as tien_vn
 from .doanh_so import CHUA_LEN
 from .nguon import cau_hinh, dc_theo, pancake as pc
@@ -94,20 +94,25 @@ def _chua_nhan(db, ng):
                  '#khach?owner=0', 'Chia khách', NGHI_QL)
 
 
+def _so_khach(viec):
+    """Một khách có hai việc hẹn giờ vẫn là một khách."""
+    return len({r['customer_id'] for r in viec})
+
+
 def _toi_gio(db, ng):
     toi = dt.datetime.now() + dt.timedelta(minutes=TRUOC_HEN)
     if toi.date().isoformat() != hom_nay():
         return
-    ds = rows(db.execute("SELECT id,owner_id,gio FROM tasks WHERE status='cho' AND due=? AND gio<>'' AND gio<=? AND owner_id IS NOT NULL ORDER BY gio", (hom_nay(), toi.strftime('%H:%M'))))
+    ds = rows(db.execute("SELECT id,owner_id,customer_id,gio FROM tasks WHERE status='cho' AND due=? AND gio<>'' AND gio<=? AND owner_id IS NOT NULL ORDER BY gio", (hom_nay(), toi.strftime('%H:%M'))))
     for u, v in _theo_nguoi(ds, 'owner_id').items():
-        yield mo('toi_gio', 'toi_gio', [u], [f"{r['id']}:{r['gio']}" for r in v], f'{len(v)} khách tới giờ hẹn', f"Giờ hẹn {'' if len(v) == 1 else 'sớm nhất '}{v[0]['gio']}.", '#viec', 'Mở việc')
+        yield mo('toi_gio', 'toi_gio', [u], [f"{r['id']}:{r['gio']}" for r in v], f'{_so_khach(v)} khách tới giờ hẹn', f"Giờ hẹn {'' if len(v) == 1 else 'sớm nhất '}{v[0]['gio']}.", '#viec', 'Mở việc')
     for u, v in ban_giao.hen_ca(db, toi.strftime('%H:%M')).items():
-        yield mo('toi_gio_ca', 'toi_gio', [u], [f"{r['id']}:{r['gio']}" for r in v], f'{len(v)} khách của ca trước tới giờ hẹn', f"Giờ hẹn {'' if len(v) == 1 else 'sớm nhất '}{v[0]['gio']}.", '#ban-giao', 'Mở phiếu')
+        yield mo('toi_gio_ca', 'toi_gio', [u], [f"{r['id']}:{r['gio']}" for r in v], f'{_so_khach(v)} khách của ca trước tới giờ hẹn', f"Giờ hẹn {'' if len(v) == 1 else 'sớm nhất '}{v[0]['gio']}.", '#ban-giao', 'Mở phiếu')
 
 
 def _dau_ngay(db, ng):
     """Trung tâm chỉ dùng một lần mỗi sáng, vào ngày người đó đi làm."""
-    for r in db.execute("SELECT owner_id u, SUM(due<?) qua, SUM(due=?) nay FROM tasks WHERE status='cho' AND due<=? AND owner_id IS NOT NULL GROUP BY 1", (hom_nay(),) * 3):
+    for r in db.execute(f"SELECT owner_id u, SUM(due<?) qua, SUM(due=?) nay FROM tasks WHERE status='cho' AND due<=? AND owner_id IS NOT NULL AND NOT ({rules.MOC_GOP}) GROUP BY 1", (hom_nay(),) * 5):
         if r['u'] in ng.q:
             yield dict(loai='toi_gio', ai=[r['u']], tieu=f"Hôm nay bạn có {r['nay']} việc" if r['nay'] else f"Bạn còn {r['qua']} việc quá hạn",
                        nd=f"Còn {r['qua']} việc quá hạn từ hôm trước." if r['nay'] and r['qua'] else '', duong='#viec' if r['nay'] else '#viec?muc=qua_han', nut='Mở việc')

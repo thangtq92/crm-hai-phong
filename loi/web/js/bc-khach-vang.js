@@ -21,7 +21,7 @@
       st.soVoi(d.truoc);
       ve(than, html`<div class="o-luoi">
         ${BCB.khoi('', 'Hôm nay nên chăm ai', con.length ? html`<div class="kv-nhom">${Tam.nhom({ thuoc: 'data-nhom', dang: chon1.k, nhan: 'Nhóm khách', ds: d.nhom.map(n => ({ khoa: n.k, ten: n.ten, so: n.so, icon: hinh(n.ten)[1], mau: n.gap ? 'do' : hinh(n.ten)[2], giai: n.lam })) })}</div><div data-kv-ds></div>`
-          : BCB.trong('Hôm nay không còn khách nào cần chăm.'), { phu: `khách đã liên hệ trong ${d.da_cham} ngày qua không hiện lại` })}
+          : BCB.trong('Hôm nay không còn khách nào cần chăm.'), { phu: `khách đã liên hệ trong ${d.da_cham} ngày qua không hiện lại, đang có sự cố thì xử lý xong mới hiện` })}
         ${BCB.khoi('', 'Sáu chỉ số khách hàng', html`<div class="dai-so kv-so">
           ${tyLe('Tỷ lệ mất đơn', 'mat', 'len_', { nguoc: true }, 'Đơn hủy thật trên mọi đơn lên trong kỳ, đã bỏ đơn khách đặt trùng')}
           ${tyLe('Cứu được khách hụt', 'cuu', 'hut', {}, 'Khách có lượt đặt đầu bị hủy hoặc chỉ để lại số, sau đó vẫn mua')}

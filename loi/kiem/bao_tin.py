@@ -61,6 +61,10 @@ def kiem(t):
     if dt.datetime.now().strftime('%H:%M') < '23:49':  # sát nửa đêm thì phần này cố ý im
         d = tin(hoi(), 'toi_gio')
         ok('chỉ việc đã tới giờ hẹn, trong 10 phút tới', set(d) == {i1} and len(d[i1]['ids']) == 1 and '00:00' in d[i1]['nd'], d)
+        viec(c[0], nay, '00:02')
+        d = tin(hoi(), 'toi_gio')[i1]
+        ok('một khách hai việc hẹn giờ: báo một khách, vẫn đủ hai việc', d['tieu'].startswith('1 khách tới giờ hẹn') and len(d['ids']) == 2, d)
+        t.sql("DELETE FROM tasks WHERE gio='00:02'")
     d = hoi()['dau_ngay']
     ok('tin đầu ngày đếm việc hôm nay và việc quá hạn', len(d) == 1 and d[0]['ai'] == [i1] and d[0]['tieu'].startswith('Hôm nay bạn có ') and '1 việc quá hạn' in d[0]['nd'], d)
 
