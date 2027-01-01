@@ -14,7 +14,7 @@ const Tc = (() => {
   const ttBuoc = t => ({ dang: 'dang', chay: 'dang', xong: 'xong', dat: 'xong', hong: 'hong', loi: 'hong', cho_ai: 'cho', huy: 'bo', bo: 'bo' })[t] || 'cho';
   const dangChay = l => l.tt === 'cho_ai' || l.tt === 'dang';
   const chip = (chu, mau = 'xam', ic = '') => html`<span class="tc-chip ${mau}">${ic ? icon(ic) : ''}${chu}</span>`;
-  const nhanTt = l => { const [t, m] = TT[l.tt] || [l.tt, 'xam']; return html`<span class="tc-chip cham ${m}">${t}</span>`; };
+  const nhanTt = l => { const [t, m] = l.tt === 'hong' && l.hen ? [`Chờ thử lại lúc ${l.hen.slice(11, 16)}`, 'cam'] : TT[l.tt] || [l.tt, 'xam']; return html`<span class="tc-chip cham ${m}">${t}</span>`; };
   const skill = ma => tong?.skill.find(s => s.ma === ma), cong = ma => tong?.cong.find(c => c.ma === ma), tenCong = ma => cong(ma)?.ten || { may: 'CRM' }[ma] || ma || '';
   const hinhTang = t => (TANG.find(x => x[0] === t) || TANG[1])[2];
   const usd = n => n == null ? 'Chưa có giá' : n > 0 && n < .01 ? 'dưới 0,01 USD' : `${Number(n).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;

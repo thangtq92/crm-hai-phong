@@ -160,7 +160,7 @@ def chon(x):
 
 @route('POST', '/api/dv/hm', quyen='hm_giao')
 def luu(x):
-    return dv_mkt.mot_lan(x, 'hm', lambda: {'id': dv_vai.ghi(x.db, x.user, dv.luu(x.db, x.user, x.body, True), x.body)})
+    return dv_mkt.mot_lan(x, 'hm', lambda: dv_ai.luu(x.db, x.user, x.body))
 
 
 @route('POST', '/api/dv/hm/buoc', quyen=MAN)

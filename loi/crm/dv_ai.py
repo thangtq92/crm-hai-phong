@@ -6,7 +6,7 @@ AI không tự duyệt: bước cuối xong thì hạng mục chờ người duy
 import datetime as dt
 import json
 
-from . import core, dich_vu as V, dv_ai_doi as D, dv_quan_ly as ql, dv_tc as T, dv_tc_chay as R, dv_tc_chuoi as CH, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo as M
+from . import core, dich_vu as V, dv_ai_doi as D, dv_quan_ly as ql, dv_tc as T, dv_tc_chay as R, dv_tc_chuoi as CH, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo as M, dv_tc_so as S, dv_vai
 from .core import Loi, bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -52,7 +52,7 @@ def chan(db):
     nay, tran = _nay(db)
     if not ly and nay >= tran:
         return f'Hôm nay đội AI đã nhận {nay} lượt, bằng trần mỗi ngày. Việc còn lại tự chạy tiếp ngày mai, hoặc nâng trần ở Trợ lý chuyên môn'
-    return ly or (R.qua_tran(db, 0) if lam in C.API else '')
+    return ly or (R.qua_tran(db, 0) if lam in C.API else S.het_lan(db))
 
 
 def tinh_trang(db):
@@ -92,6 +92,20 @@ def giao(db, uid, ids, ma):
         nhat_ky(db, uid, 'Giao việc cho nhân sự AI', f'{sum(nguoi.values())} hạng mục')
         chay(db)
     return dict(so=sum(nguoi.values()), bo_qua=bo, nguoi=nguoi)
+
+
+def luu(db, user, b):
+    """Thêm, sửa một hạng mục; b.ai: giao luôn cho nhân sự AI trong cùng lần lưu. Không giao được thì ném Loi, cả lần lưu hoàn lại: người làm cũ và mọi ô giữ nguyên."""
+    ma, cu = b.get('ai'), V.lay(db, b['id']) if b.get('id') else {}
+    if ma:
+        b = b | dict(lam_id='', lam_ngoai=cu['lam_ngoai'] if cu.get('ai') else '')
+    i = dv_vai.ghi(db, user, V.luu(db, user, b, True), b)
+    if not ma or ma == cu.get('ai'):
+        return {'id': i}
+    kq = giao(db, user['id'], [i], ma)
+    if kq['bo_qua']:
+        raise Loi(f"Chưa lưu gì, hạng mục giữ nguyên như cũ. Không giao cho nhân sự AI được vì {kq['bo_qua'][0]['ly']}. Các ô vừa sửa còn trên phiếu này, chọn người khác rồi bấm Lưu lại", 409)
+    return {'id': i, 'ai': kq | {'tinh_trang': tinh_trang(db)}}
 
 
 def loat(db, user, b):

@@ -10,7 +10,7 @@ import logging
 import re
 import threading
 
-from . import core, dv_ap as A, dv_ap_ke_hoach as KH, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo
+from . import core, dv_ap as A, dv_ap_ke_hoach as KH, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo, dv_tc_so as S
 from .chong_don import ChongDon
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
 from .nguon import goi_lich
@@ -149,6 +149,7 @@ def hoi(x, b):
     db.execute('DELETE FROM dv_ap_gy WHERE luc<?', (cong_ngay(hom_nay(), -GIU_NGAY),))
     g = dict(nguoi=x.user['id'], loai=loai, sp=sp, mo_ta=mo_ta, vao=T.gon(vao), cong=c, luc=bay_gio())
     g['id'] = chen(db, 'dv_ap_gy', g)
+    nhat_ky(db, x.user['id'], 'Nhờ AI điền phiếu ấn phẩm', sp)  # trước khi mở luồng: sau đó không còn gì có thể hỏng
     if c == 'mau':
         sua(db, 'dv_ap_gy', g['id'], dict(tt='xong', xong=bay_gio(), kq=T.gon(_mau(s, sp, loai))))
     elif c == 'phien':
@@ -157,7 +158,6 @@ def hoi(x, b):
         threading.Thread(target=_nen_phien, args=(g['id'],), daemon=True, name='ap-goi-y').start()
     else:
         _hoi_api(db, g)
-    nhat_ky(db, x.user['id'], 'Nhờ AI điền phiếu ấn phẩm', sp)
     return dict(id=g['id'])
 
 
@@ -168,7 +168,7 @@ def _hoi_api(db, g):
     cao = C.tien(db, c, m, sum(map(len, s.values())) // R.CHU_MOT_TOKEN + 1000, C.RA_TOI_DA)
     if q := R.qua_tran(db, cao, True):
         raise Loi(q, 429)
-    so = chen(db, 'dv_tc_goi', dict(buoc_id=n, luot_id=n, vong=1, ngay=hom_nay(), cong=c, model=m, usd=cao, luc=bay_gio()))
+    so = S.ghi(db, buoc_id=n, luot_id=n, vong=1, cong=c, model=m, usd=cao)
     threading.Thread(target=_nen_api, args=(g['id'], so, c, m, C.khoa(c), s), daemon=True, name='ap-goi-y').start()
 
 
@@ -193,8 +193,8 @@ def _ghi(i, lam):
 
 
 def _nen_api(i, so, c, m, khoa, s):
-    with core.LOCK:  # chờ được khóa là lệnh hỏi đã lưu xong; lệnh đó hỏng thì không có dòng, không gọi ra ngoài
-        if not _con(core.db(), i):
+    with core.LOCK:  # chờ được khóa là lệnh hỏi đã lưu xong; lệnh đó hỏng thì không có dòng sổ, không gọi ra ngoài. Mã gợi ý có thể đã cấp lại cho lần hỏi sau nên phải xét mã sổ
+        if not _con(core.db(), i) or not core.db().execute('SELECT 1 FROM dv_tc_goi WHERE id=?', (so,)).fetchone():
             return
     r, loi, mat = None, '', False
     try:

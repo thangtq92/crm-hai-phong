@@ -65,10 +65,32 @@ def _mot_ben(t, ok, g):
     ok('đội AI dừng rồi thì chuỗi nhận được', c[0] == 200 and c[1]['chuoi'], c)
     r = _giao(t, i)
     ok('hạng mục đang có chuỗi: đội AI bỏ qua kèm lý do', r['so'] == 0 and 'chuỗi' in r['bo_qua'][0]['ly'] and not ql.get('dv/hm/mot', id=i)[1]['ai'], r)
+    _giu_nguoi_cu(t, ok, i)
     _, l = toi(t, c[1]['chuoi'], 2, 'cho_duyet')
     ok('chuỗi vẫn đi tới cổng người duyệt', len(l) == 2 and l[1]['tt'] == 'cho_duyet', l)
     ql.post('dv/tc/chuoi/dung', id=c[1]['id'])
     ok('dừng chuỗi rồi thì đội AI nhận', _giao(t, i)['so'] == 1 and cho(t, i, lambda h: h['tt'] == 1)['tt'] == 1)
+
+
+def _giu_nguoi_cu(t, ok, i):
+    """Sửa hạng mục, chọn nhân sự AI mà bị từ chối (i đang có chuỗi): người làm cũ và mọi ô giữ nguyên, không ai bị gỡ."""
+    ql = t.ql
+    dong = lambda v: t.sql('SELECT * FROM dv_hm WHERE id=?', v)  # noqa: E731
+    phieu = lambda v, **k: (lambda h: ql.post('dv/hm', id=v, updated=h['updated'], ten=h['ten'], han=h['han'], khach_duyet=False, lam_ngoai='', **k))(ql.get('dv/hm/mot', id=v)[1])  # noqa: E731
+    ok('giao người thật', phieu(i, lam_id=t.id1)[0] == 200 and ql.get('dv/hm/mot', id=i)[1]['lam_id'] == t.id1)
+    cu, nk = dong(i), t.sql('SELECT COUNT(*) FROM nhat_ky')
+    r = phieu(i, lam_id='', mo_ta='Mô tả vừa sửa', ai='mkt-bien-tap')
+    ok('đổi sang nhân sự AI bị từ chối: hạng mục y như cũ, nói rõ chưa lưu gì', r[0] == 409 and 'Chưa lưu gì' in r[1]['loi'] and 'chuỗi' in r[1]['loi'] and dong(i) == cu and t.sql('SELECT COUNT(*) FROM nhat_ky') == nk, r)
+    n = t.sql('SELECT COUNT(*) FROM dv_hm')
+    r = ql.post('dv/hm', ten='Việc mới giao mã lạ', khach_duyet=False, ai='khong-co')
+    ok('thêm mới mà mã nhân sự AI sai thì không để lại hạng mục', r[0] == 400 and t.sql('SELECT COUNT(*) FROM dv_hm') == n, r)
+    ok('người không có quyền giao thì chặn', t.s1.post('dv/hm', id=i, ten='x', ai='mkt-bien-tap')[0] == 403 and dong(i) == cu)
+    j = _hm(t, ten='Việc đổi từ người sang AI', lam_id=t.id1)
+    r = phieu(j, lam_id=t.id1, mo_ta='Mô tả mới', ai='mkt-bien-tap')
+    h = ql.get('dv/hm/mot', id=j)[1]
+    ok('giao được thì cả hai việc nằm trong một lần lưu', r[0] == 200 and r[1]['ai']['so'] == 1 and h['ai'] == 'mkt-bien-tap' and not h['lam_id'] and h['mo_ta'] == 'Mô tả mới', (r, h['ai'], h['lam_id']))
+    ql.post('dv/ai/viec', id=j, viec='dung')
+    t.sql('UPDATE dv_hm SET lam_id=NULL WHERE id=?', i)
 
 
 def _tran(t, ok):

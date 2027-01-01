@@ -1,7 +1,7 @@
 'use strict';
 /* Trợ lý chuyên môn, chạy cả chuỗi bước (dv_tc_chuoi.py).
    Ở phiếu: Tc.chuoiO(s) ô chọn, chuoiGan gắn việc bật tắt, chuoiThan phần thêm vào gói gửi, chuoiCan các ô phải điền, chuoiUoc gói để ước giá.
-   Ở màn một lượt: Tc.chuoiThe(r) dòng cho thấy đang ở bước nào, chuoiBai(r) bài sắp thành nháp (tab Chờ duyệt cũng dùng), chuoiNut gắn nút Dừng chuỗi, Làm tiếp. */
+   Ở màn một lượt: Tc.chuoiThe(r) dòng cho thấy đang ở bước nào, chuoiSang(r) nút mở bước chuỗi đang đứng, chuoiBai(r) bài sắp thành nháp (tab Chờ duyệt cũng dùng), chuoiNut gắn nút Dừng chuỗi, Làm tiếp. */
 (() => {
   const cua = s => Tc.d().chuoi?.[s.ma], bat = f => !!$('[name=chuoi]', f)?.checked;
   Tc.chuoiO = s => { const c = cua(s); return c ? html`<div class="tc-chuoi-o"><label class="kiem"><input type="checkbox" name="chuoi"><span>Làm cả chuỗi, chỉ dừng ở bước cần duyệt</span></label><small class="mo">${c.buoc.map(b => b.ten + (b.cong ? ' (người duyệt)' : '')).join(', rồi ')}. Bước nào máy soát thấy lỗi thì dừng chờ người.</small><div class="tc-chuoi-them" data-chuoi-them hidden></div></div>` : ''; };
@@ -19,9 +19,11 @@
   /* ---------- Màn một lượt ---------- */
   const mau = b => b.tt === 'qua' || b.tt === 'dat' ? 'xong' : b.tt === 'hong' ? 'hong' : b.tt === 'tra_lai' ? '' : b.luot ? 'dang' : '';
   Tc.chuoiBai = r => { const b = r.chuoi?.bai; return b ? html`<details class="tc-ctx tc-chuoi-bai"><summary>${icon('sua')}<span>Bài sẽ thành nháp khi bấm Đạt: <b>${b.ten}</b></span>${icon('xuong')}</summary><div class="tc-bai">${TcChu.md(b.md)}</div></details>` : ''; };
+  /* Đang xem lượt của bước khác với bước chuỗi đang đứng: nút nằm ngay dưới tên lượt để điện thoại thấy không phải cuộn */
+  Tc.chuoiSang = r => { const c = r.chuoi, nay = c?.ds[c.buoc - 1]; return c && c.tt !== 'dung' && nay.luot && nay.luot !== r.luot.id ? html`<button type="button" class="nut chinh tc-sang" data-chuoi-mo="${nay.luot}">${c.tt === 'xong' ? 'Mở bước cuối' : 'Chuỗi đang ở bước'} ${nay.ten}${icon('phai')}</button>` : ''; };
   Tc.chuoiThe = r => {
     const c = r.chuoi; if (!c) return ''; const nay = c.ds[c.buoc - 1], dau = c.tt === 'xong' ? (c.ly ? 'Chuỗi đã duyệt, chưa có bài nháp' : 'Chuỗi đã xong') : c.tt === 'dung' ? 'Chuỗi đã dừng' : `Chuỗi đang ở bước ${c.buoc} trên ${c.tong}: ${nay.ten}`;
-    return html`<section class="khoi tc-chuoi" aria-label="Chuỗi bước"><header><div><h3>${dau}</h3>${c.ly ? html`<p role="status">${c.ly}</p>` : ''}</div><div class="nhom-nut">${c.tt !== 'dung' && nay.luot && nay.luot !== r.luot.id ? html`<button type="button" class="nut" data-chuoi-mo="${nay.luot}">Mở bước ${nay.ten}</button>` : ''}${c.tiep ? html`<button type="button" class="nut chinh" data-chuoi-tiep>Làm tiếp</button>` : ''}${c.dung ? html`<button type="button" class="nut" data-chuoi-dung>Dừng chuỗi</button>` : ''}</div></header>
+    return html`<section class="khoi tc-chuoi" aria-label="Chuỗi bước"><header><div><h3>${dau}</h3>${c.ly ? html`<p role="status">${c.ly}</p>` : ''}</div><div class="nhom-nut">${c.tiep ? html`<button type="button" class="nut chinh" data-chuoi-tiep>Làm tiếp</button>` : ''}${c.dung ? html`<button type="button" class="nut" data-chuoi-dung>Dừng chuỗi</button>` : ''}</div></header>
       <ol>${c.ds.map((b, i) => html`<li class="${mau(b)}" ${i + 1 === c.day ? html`aria-current="step"` : ''}>${b.luot ? html`<button type="button" data-chuoi-mo="${b.luot}">${b.ten}</button>` : html`<span>${b.ten}</span>`}${b.cong ? html`<small>${b.cong}</small>` : ''}</li>`)}</ol>
       ${Tc.chuoiBai(r)}</section>`;
   };

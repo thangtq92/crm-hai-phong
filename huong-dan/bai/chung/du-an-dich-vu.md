@@ -76,7 +76,7 @@ Hạng mục đã xong trong số đã tích thì giữ nguyên người làm v�
 
 ### Giao cho nhân sự AI
 
-Dự án chưa có nhân viên vẫn chạy được. Khi giao một việc hay nhiều việc, chọn [[Nhân sự AI]] rồi chọn đúng vai, hoặc để [[Tự chọn đúng người cho từng việc]]. Việc lớn thì giao cho Leader của phòng, Leader tự chia cho đội.
+Dự án chưa có nhân viên vẫn chạy được. Khi giao một việc hay nhiều việc, chọn [[Nhân sự AI]] rồi chọn đúng vai, hoặc để [[Tự chọn đúng người cho từng việc]]. Khi sửa một hạng mục mà không giao cho AI được, ví dụ việc đang có chuỗi của Trợ lý, CRM báo lý do và không lưu gì: người làm cũ giữ nguyên, các ô vừa sửa còn trên phiếu. Việc lớn thì giao cho Leader của phòng, Leader tự chia cho đội.
 
 1. AI đọc tên việc, mô tả, thế nào là xong, rồi làm thật bằng Trợ lý chuyên môn.
 2. Làm xong, AI tự giao tiếp cho đồng đội: Leader chia, biên tập viết, kiểm duyệt soát. Bạn không phải chuyển từng bước.

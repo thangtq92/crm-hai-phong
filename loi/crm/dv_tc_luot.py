@@ -3,7 +3,7 @@ Người gửi thấy lượt của mình; người duyệt, quản lý, ngườ
 import hashlib
 import json
 
-from . import bao_tin, dich_vu, dv_bai, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo
+from . import bao_tin, dich_vu, dv_bai, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo, dv_tc_so as S
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
 from .dv_ai_doi import DOI
 
@@ -68,8 +68,26 @@ def _doc(x, b):
     return sk, o, dict(skill_id=sk['id'], skill_ban=sk['ban'], de=T.doc_dai(b.get('de'), 'Yêu cầu', 4000), dau_vao=T.gon(dau), so_luong=so, cong_lam=C.doc_cong(db, b.get('cong_lam'), 'lam'), cong_kiem=C.doc_cong(db, b.get('cong_kiem'), 'kiem'))
 
 
+def doc_hm(x, b):
+    """Mã hạng mục muốn gắn, đã kiểm người này thấy được; None là không gắn."""
+    hm = M.doc_gan(x.db, 'hm', b.get('hm_id'))
+    if hm and not x.co('xem_het') and not dv_bai._thay(x, 'hm_id', hm):
+        raise Loi('Bạn không được gắn lượt này vào hạng mục đó', 403)
+    return hm
+
+
+def doi_cam(db, hm):
+    """Tên nhân sự AI đang được giao hạng mục này, '' là không có."""
+    r = hm and db.execute("SELECT lam_ngoai FROM dv_hm WHERE id=? AND ai<>''", (hm,)).fetchone()
+    return (r[0] or 'nhân sự AI') if r else ''
+
+
 def uoc(x, b):
-    return R.uoc(x.db, _doc(x, b)[2])
+    """Như R.uoc; gắn vào hạng mục đội AI đang cầm thì thêm câu nhắc, người dùng vẫn mở được."""
+    u, ten = R.uoc(x.db, _doc(x, b)[2]), doi_cam(x.db, doc_hm(x, b))
+    if ten:
+        u['canh'].insert(0, f'Hạng mục này đang giao cho {ten}. Chạy thêm ở đây là hai bên cùng làm một việc, tốn hai lần. Nên dừng bên kia trước')
+    return u
 
 
 def tao(x, b, them=None):
@@ -83,9 +101,9 @@ def tao(x, b, them=None):
     u = R.uoc(db, d)
     if {d['cong_lam'], d['cong_kiem']} & set(C.API) and (q := R.qua_tran(db, u['cao'])):
         raise Loi(q, 429)
-    hm = M.doc_gan(db, 'hm', b.get('hm_id'))
-    if hm and not x.co('xem_het') and not dv_bai._thay(x, 'hm_id', hm):
-        raise Loi('Bạn không được gắn lượt này vào hạng mục đó', 403)
+    if 'phien' in (d['cong_lam'], d['cong_kiem']) and not dv_tc_mo.ly_do(db) and (q := S.het_lan(db)):
+        raise Loi(q, 429)
+    hm = doc_hm(x, b)
     i = chen(db, 'dv_tc_luot', d | (them or {}) | dict(hm_id=hm, nguoi=x.user['id'], created=bay_gio(), updated=bay_gio()))
     R.them_vong(db, d | {'id': i}, 1)
     nhat_ky(db, x.user['id'], 'Gửi việc cho trợ lý chuyên môn', f"{sk['ten']}: {d['de'][:200]}")
@@ -95,8 +113,10 @@ def tao(x, b, them=None):
 
 # ---------- Đọc ----------
 _USD = 'SELECT SUM(g.usd) FROM dv_tc_goi g WHERE g.luot_id=l.id'
+# Giờ CRM sẽ tự thử lại lượt đang hỏng, '' là phải có người bấm. Một bước không hẹn thì cả lượt chờ người, như R.thu_lai; lượt của đội AI thì dv_ai giữ giờ
+HEN = """COALESCE(NULLIF((SELECT CASE WHEN MIN(b.thu_luc)='' THEN '' ELSE MAX(b.thu_luc) END FROM dv_tc_buoc b WHERE b.luot_id=l.id AND b.vong=l.vong AND b.tt='hong'),''),(SELECT v.sau FROM dv_ai v WHERE v.luot_id=l.id AND v.tt='cho_lai'),'')"""
 _COT = f"""l.id,l.de,l.tt,l.vong,l.diem,l.loi_nang,l.lech,l.nguoi,l.created tao,l.xong,COALESCE(s.ma,'') skill,COALESCE(s.ten,'Skill đã bỏ') ten_skill,COALESCE(u.name,'') ten_nguoi,
-  CASE WHEN EXISTS(SELECT 1 FROM dv_tc_goi g WHERE g.luot_id=l.id AND g.usd IS NULL) THEN NULL ELSE COALESCE(({_USD}),0) END usd"""
+  CASE WHEN EXISTS(SELECT 1 FROM dv_tc_goi g WHERE g.luot_id=l.id AND g.usd IS NULL) THEN NULL ELSE COALESCE(({_USD}),0) END usd,CASE WHEN l.tt='hong' THEN {HEN} ELSE '' END hen"""
 _TU = 'dv_tc_luot l LEFT JOIN dv_tc_skill s ON s.id=l.skill_id LEFT JOIN users u ON u.id=l.nguoi'
 
 
@@ -261,7 +281,7 @@ def dau(db, i):
 
 
 def duyet(x, b, tra=None):
-    """{id, dat, gop_y, vong?, dau?}. dau: dấu bản chốt đang xem, lấy ở /luot/mot, lệch thì 409. tra(l, góp ý): cách trả lại riêng của chuỗi, thay cho mở vòng mới ở chính lượt này. Trả lại thì mở vòng mới, giữ nguyên các vòng cũ. vong: vòng người duyệt đang nhìn, lệch thì không nhận, để không duyệt nhầm bản chưa xem."""
+    """{id, dat, gop_y, vong?, dau}. dau: dấu bản chốt đang xem, lấy ở /luot/mot, lệch thì 409; duyệt Đạt thì bắt buộc. tra(l, góp ý): cách trả lại riêng của chuỗi, thay cho mở vòng mới ở chính lượt này. Trả lại thì mở vòng mới, giữ nguyên các vòng cũ. vong: vòng người duyệt đang nhìn, lệch thì không nhận, để không duyệt nhầm bản chưa xem."""
     l, db, uid = lay(x, b.get('id')), x.db, x.user['id']
     if not x.co('hm_duyet'):
         raise Loi('Bạn chưa có quyền duyệt', 403)
@@ -276,6 +296,8 @@ def duyet(x, b, tra=None):
         raise Loi('Bài vừa được làm lại nên khác bản bạn đang xem. Đóng, mở lại rồi xem bản mới', 409)
     if not isinstance(b.get('dat'), bool):
         raise Loi('Chọn Đạt hoặc Trả lại')
+    if b['dat'] and 'dau' not in b:
+        raise Loi('Thiếu dấu của bản đang xem. Tải lại trang, đọc bản chốt rồi bấm Đạt')
     if b['dat']:
         sua(db, 'dv_tc_luot', l['id'], dict(tt='dat', duyet_id=uid, xong=bay_gio(), updated=bay_gio()))
         R.bao(db, l['id'])

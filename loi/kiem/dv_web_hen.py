@@ -66,11 +66,15 @@ def _doi(dk, giay=10):
     return kq
 
 
-def _toi_gio(t, g, i, phut=3):
-    """Lùi giờ hẹn về quá khứ ở cả hai bên, như thể thời gian vừa trôi qua."""
+def _toi_gio(t, g, i, phut=3, tt='', luc=''):
+    """Lùi giờ hẹn về quá khứ ở cả hai bên, như thể thời gian vừa trôi qua. Trạng thái bên website (tt) phải đổi trước khi lùi giờ: nhịp nền chen vào giữa là bài kiểm hỏng oan."""
     gio = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=phut)).strftime('%Y-%m-%dT%H:%M:%S')
     w = _moi(g)
     w['date_gmt'] = gio
+    if tt:
+        w['status'] = tt
+    if luc:
+        t.sql('UPDATE dv_web SET luc=? WHERE bai_id=?', luc, i)
     t.sql('UPDATE dv_web SET hen=? WHERE bai_id=?', gio, i)
     return w
 
@@ -97,9 +101,7 @@ def _tu_kiem(t, g, ok, ko):
     n = len(g.goi)
     time.sleep(NHIP * 4)
     ok('chưa tới giờ thì không hỏi website', len(g.goi) == n and mot(t, i)['hen_tu']['lan'] == 0)
-    w = _toi_gio(t, g, i)
-    t.sql("UPDATE dv_web SET luc='2020-01-01 00:00:00' WHERE bai_id=?", i)
-    w['status'] = 'publish'
+    w = _toi_gio(t, g, i, tt='publish', luc='2020-01-01 00:00:00')
     ok('tới giờ, website đã đăng: bài tự sang Đã đăng', _doi(lambda: mot(t, i)['bai']['tt'] == 5), mot(t, i))
     ok('giờ trên màn là giờ CRM biết bài đã lên, không phải giờ bấm Hẹn đăng', not _cot(t, i, 'luc')[0].startswith('2020'), _cot(t, i, 'luc'))
     m = t.ql.get('dv/bai/mot', id=i)[1]
@@ -134,7 +136,7 @@ def _tu_kiem(t, g, ok, ko):
     # bài bị chuyển về nháp trong WordPress trước giờ
     i = bai(t, ngay=2)
     a.post('dv/web/dua', id=i, viec='hen')
-    _toi_gio(t, g, i)['status'] = 'draft'
+    _toi_gio(t, g, i, tt='draft')
     ok('bài không còn được hẹn thì báo ngay', _doi(lambda: _cot(t, i)[1] == 'mat') and _chuong(t, t.id1), _cot(t, i))
     ok('hẹn lại thì đếm lại từ đầu, hết báo', a.post('dv/web/dua', id=i, viec='hen')[0] == 200 and _cot(t, i) == (0, '', 'hen') and not _chuong(t, t.id1), _cot(t, i))
     t.ql.post('dv/web/dua', id=i, viec='go')
@@ -142,7 +144,7 @@ def _tu_kiem(t, g, ok, ko):
     i = bai(t, ngay=2)
     _dut(t, g, i, 'hen')
     t.sql('UPDATE dv_web SET cho=0 WHERE bai_id=?', i)
-    _toi_gio(t, g, i)['status'] = 'publish'
+    _toi_gio(t, g, i, tt='publish')
     ok('lệnh hẹn mất câu trả lời: tới giờ tự tìm ra bài đã đăng', _doi(lambda: mot(t, i)['bai']['tt'] == 5) and _cot(t, i, 'y_dinh,loi') == ('', ''), mot(t, i)['web'])
     # nhân viên thấy tình trạng nhưng không can thiệp được số lần
     i = bai(t, ngay=2)

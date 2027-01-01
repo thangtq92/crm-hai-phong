@@ -3,7 +3,7 @@ import json
 import time
 
 from kiem.dv_ap import BAI, _lam, sua_khai
-from kiem.dv_tc import dung
+from kiem.dv_tc import dat, dung
 from kiem.dv_tc_gui import P, TK, URL, V
 from kiem.tc_gia import KHOA
 
@@ -87,7 +87,7 @@ def _chay(t, ok, g):
     _lam(a, lu['luot_id'], BAI)
     b.post('dv/tc/luot/duyet', id=lu['luot_id'], dat=False, gop_y='GOPYTRA chữ nhỏ')
     _lam(a, lu['luot_id'], BAI)
-    b.post('dv/tc/luot/duyet', id=lu['luot_id'], dat=True, vong=2)
+    dat(b, lu['luot_id'], vong=2)
     ke = t.sql('SELECT id FROM dv_hm WHERE truoc_id=?', lu['hm_id'])[0][0]
     a.post('dv/hm/buoc', id=ke, viec='gui', nd='BAIHOC nền sáng')
     d = cho(hoi()[1]['id'])
