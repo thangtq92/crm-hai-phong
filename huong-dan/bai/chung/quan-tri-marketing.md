@@ -36,7 +36,7 @@ Giao một việc cho bộ skill của dự án: viết bài, lập kế hoạch
 4. Người duyệt mở tab [[Chờ duyệt]], đọc cảnh báo và bản chốt, bấm [[Đạt]] hoặc [[Trả lại]]. Trả lại thì ghi cần sửa gì, trợ lý làm vòng mới và giữ vòng cũ. Người gửi không tự duyệt khi dự án còn người duyệt khác.
 5. Bài đã đạt thì bấm [[Đưa vào Lịch nội dung]] hoặc [[Lưu Kho tri thức]].
 
-Bước nào hỏng thì bấm [[Chạy lại bước này]], không phải làm lại từ đầu. Lượt do nhân sự AI nhận từ Kế hoạch thì ghi [[Nộp về Kế hoạch]]: duyệt và chạy lại ở hạng mục đó. Trong bài có thẻ Cần xác nhận là chỗ AI thiếu số, điền số thật trước khi dùng.
+Bước nào hỏng thì bấm [[Chạy lại bước này]], không phải làm lại từ đầu. Trong bài có thẻ Cần xác nhận là chỗ AI thiếu số, điền số thật trước khi dùng.
 
 Chưa có khóa AI vẫn dùng được: chọn cổng chép tay, bấm [[Chép lệnh]], dán vào AI đang dùng, rồi dán câu trả lời về và bấm [[Gửi kết quả]].
 

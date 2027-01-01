@@ -98,7 +98,7 @@ sua | [[Yêu cầu sửa]] | Khách phải ghi rõ cần sửa gì.
 duyet | [[Duyệt]] | CRM lưu tên người duyệt và giờ. Nội dung vừa đổi thì khách phải xem lại mới duyệt được.
 :::
 
-Khách không trả lời thì hạng mục vẫn chờ, không tự thành đã duyệt. Khách bấm duyệt, yêu cầu sửa hay nhắn thì người giữ việc nhận chuông. Việc do nhân sự AI làm thì AI tự sửa theo lời khách rồi nộp lại cho bạn duyệt trước.
+Khách không trả lời thì hạng mục vẫn chờ, không tự thành đã duyệt. Khách bấm duyệt, yêu cầu sửa hay nhắn thì người giữ việc nhận chuông.
 
 ### Khách không thấy những gì
 
