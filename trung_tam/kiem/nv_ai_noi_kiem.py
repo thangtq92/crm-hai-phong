@@ -13,6 +13,7 @@ from ns_chung import GOC, May  # noqa: E402
 
 from trung_tam import nen, nv_ai_khoa as K, nv_ai_nghe as NG, nv_ai_noi as NOI  # noqa: E402
 
+GIAO = 'Viết giúp tôi bài về quản lý kho nhé'
 NOI_THAT = 'Máy chỉ chặn được câu có dấu hiệu dễ nhận. Tên viết thường, số tiền viết bằng chữ, mật khẩu không ghi rõ vẫn có thể gửi đi. Đừng viết thông tin khách khi hỏi AI.'
 
 with May(0) as m:
@@ -24,7 +25,9 @@ with May(0) as m:
     # ---------- D1: chưa bật, thiếu khóa, mức 0 ----------
     t = q.get(A)
     kt('mặc định: chưa khóa, tắt, mức 0, gợi ý 10 USD', t[0] == 200 and (t[1]['co'], t[1]['bat'], t[1]['tran'], t[1]['goi_y'], t[1]['cao_nhat'], t[1]['model']) == (False, False, 0, 10, 200, 'claude-sonnet-5-6'), t)
-    _, cu = noi(q, ai + HOI)
+    _, r = noi(q, ai + HOI)
+    kt('chưa bật: câu hỏi không thành việc, nói rõ là đang tắt', 'đang tắt' in r[0]['nd'] and 'YC-' not in r[0]['nd'], r)
+    _, cu = noi(q, ai + GIAO)
     kt('chưa bật: trả lời như trước nay, câu giao việc vẫn ra mã', 'Tôi đã ghi việc này thành YC-' in cu[0]['nd'], cu)
     kt('thiếu khóa, mức 0 thì không bật được', dat()[0] == 400 and dat(tran=0)[0] == 400)
     kt('sai mật khẩu thì không lưu khóa', [q.post(A, {'viec': 'luu', 'khoa': KHOA, 'mat_khau': x})[0] for x in ('sai', '', None)] == [400] * 3 and not os.path.exists(K._tep()))
@@ -39,7 +42,7 @@ with May(0) as m:
     kt('thử một câu chạy được khi chưa bật, ghi đúng số tiền thật', r[0] == 200 and r[1]['usd'] == .003 and K.da_dung() == 3000, r)
     kt('gọi đúng đường, đúng khóa, không đưa công cụ nào', GOI[0]['duong'] == '/v1/messages' and GOI[0]['khoa'] == KHOA and 'tools' not in GOI[0]['than'], GOI[0])
     sach()
-    _, r = noi(q, ai + HOI)
+    _, r = noi(q, ai + GIAO)
     kt('D1 chưa bật: máy AI nhận 0 lượt, câu trả lời y như lúc chưa có khóa', not GOI and r[0]['nd'].split('YC-')[0] == cu[0]['nd'].split('YC-')[0], r)
     kt('bật', dat()[0] == 200 and K.san())
     K._luu(K.cai() | {'tran': 0})

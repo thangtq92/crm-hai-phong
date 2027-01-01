@@ -17,11 +17,11 @@ const ainBo = lai => App.modal({ tieuDe: 'Bỏ khóa AI', rong: 'nho', nut: 'B�
 const veAiNoi = async el => {
   const lai = () => veAiNoi(el); let t;
   try { t = await api.get(AIN); } catch (e) { return ve(el, html`<div><h2>${icon('chat')}Trò chuyện bằng AI</h2><p class="mo">${e.message}</p></div>`); }
-  const thang = +t.thang.split('-')[1], het = t.bat && t.tran && t.dung >= t.tran;
-  const tt = !t.co ? ['', 'Chưa có khóa AI'] : !t.bat ? ['', 'Đang tắt'] : het ? ['chu-y', 'Hết mức tiền tháng này'] : ['tot', 'Đang bật'];
+  const thang = +t.thang.split('-')[1];
+  const tt = !t.co ? ['', 'Chưa có khóa AI'] : !t.bat ? ['', 'Đang tắt'] : t.het ? ['chu-y', 'Đã hết mức tháng này'] : ['tot', 'Đang bật'];
   const nut = (viec, ten, lop = '') => html`<button type="button" class="nut ${lop}" data-ain="${viec}">${ten}</button>`;
   ve(el, html`<div><h2>${icon('chat')}Trò chuyện bằng AI <span class="tt ${tt[0]}">${tt[1]}</span></h2>
-      <p class="mo">${t.chay ? `Hỏi nhân sự AI bằng lời thường trong nhóm chat. Mỗi người ${t.moi_nguoi} câu một giờ, mỗi nhóm ${t.moi_nhom} câu một ngày.` : 'Nhân sự AI đang chỉ trả lời theo sổ việc. Cần khóa AI và mức tiền mỗi tháng thì mới trò chuyện được.'}</p>
+      <p class="mo">${t.chay && t.het ? 'Mức còn lại không đủ cho một câu, nên nhân sự AI chỉ trả lời theo sổ việc tới tháng sau hoặc tới khi bạn nâng mức.' : t.chay ? `Hỏi nhân sự AI bằng lời thường trong nhóm chat. Mỗi người ${t.moi_nguoi} câu một giờ, mỗi nhóm ${t.moi_nhom} câu một ngày.` : 'Nhân sự AI đang chỉ trả lời theo sổ việc. Cần khóa AI và mức tiền mỗi tháng thì mới trò chuyện được.'}</p>
       ${t.tran || t.dung ? html`<p>Tháng ${thang} đã dùng <b class="so">${ainTien(t.dung)}</b> trên mức <b class="so">${ainTien(t.tran)}</b>, ${fmt.so(t.cau)} câu.</p><progress max="100" value="${t.tran ? Math.min(100, t.dung * 100 / t.tran) : 0}" aria-label="Phần mức tiền đã dùng"></progress>` : ''}
       ${t.chua_ro ? html`<p class="mo">${fmt.so(t.chua_ro)} câu chưa rõ tốn bao nhiêu nên đang tính theo mức cao nhất.</p>` : ''}</div>
     <div class="nhom-nut">${!t.co ? nut('khoa', 'Dán khóa AI', 'chinh') : html`${t.bat ? nut('tat', 'Tắt') : nut('dat', 'Bật trò chuyện', 'chinh')}${t.tran ? nut('thu', 'Thử một câu') : ''}${t.bat ? nut('dat', 'Đổi mức tiền') : ''}${nut('khoa', 'Đổi khóa')}${nut('bo', 'Bỏ khóa', 'phu')}`}</div>`);

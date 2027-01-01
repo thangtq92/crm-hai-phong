@@ -77,10 +77,14 @@ def bo_link(s):
     return _LINK.sub('(đường dẫn đã bỏ)', _MD.sub(r'\1', s))
 
 
-def nhan(d, t, u, doi, ma, chu, goc):
-    """True khi AI đã nhận câu này và sẽ tự trả lời ở luồng riêng. False khi tắt, hết mức tiền, quá lượt, không lọc được: nơi gọi đáp theo sổ, lý do ở cau_ly()."""
+def nhan(d, t, u, doi, ma, chu, goc, duoi=''):
+    """duoi: dòng thêm sau câu trả lời. True khi AI đã nhận câu này và sẽ tự trả lời ở luồng riêng. False khi tắt, hết mức tiền, quá lượt, không lọc được: nơi gọi đáp theo sổ, lý do ở cau_ly()."""
     _ly.vi = ''
     if not K.san():
+        return False
+    if K.het_muc():
+        K.bao_het()
+        _ly.vi = 'tran'
         return False
     if d.execute('SELECT 1 FROM ai_noi_so WHERE tin=?', (t['id'],)).fetchone():
         return True
@@ -96,7 +100,7 @@ def nhan(d, t, u, doi, ma, chu, goc):
         model = K.cai()['model']
         i, ly = K.giu(u['id'], t['phong_id'], ma, t['id'], goc, K.muc_cao(model, *goi))
         if i:
-            threading.Thread(target=_lam, args=(i, model, goi, t['phong_id'], ma, goc, t['id']), daemon=True, name='ai-noi').start()
+            threading.Thread(target=_lam, args=(i, model, goi, t['phong_id'], ma, goc, t['id'], duoi), daemon=True, name='ai-noi').start()
     finally:
         if not i:
             _cho.release()
@@ -106,7 +110,7 @@ def nhan(d, t, u, doi, ma, chu, goc):
 
 def vi_sao():
     """'' hoặc câu nói vì sao đang không trò chuyện được. Chỉ nói khi đã bật mà hết mức tiền."""
-    return HET if getattr(_ly, 'vi', '') == 'tran' or K.san() and K.da_dung() + K.muc_cao(K.cai()['model'], KHUON) > K.cai()['tran'] else ''
+    return HET if K.san() and K.het_muc() else ''
 
 
 def cau_ly():
@@ -114,7 +118,7 @@ def cau_ly():
     return _LY.get(getattr(_ly, 'vi', ''), '') or vi_sao()
 
 
-def _lam(i, model, goi, phong, ma, goc, tin):
+def _lam(i, model, goi, phong, ma, goc, tin, duoi=''):
     try:
         try:
             r = K.hoi(model, *goi)
@@ -125,7 +129,7 @@ def _lam(i, model, goi, phong, ma, goc, tin):
         except K.LoiAI as e:
             K.chot(i, 'hong' if e.chac else 'chua_ro', 0 if e.chac else None)
             nd = f'{e.msg} nên tôi chưa trả lời được câu này. Hỏi tôi tới đâu rồi thì tôi vẫn đáp theo sổ việc.'
-        _gui(phong, ma, goc, tin, nd)
+        _gui(phong, ma, goc, tin, f'{nd}\n{duoi}'.strip())
     except Exception:
         logging.exception('AI trò chuyện bị lỗi')
     finally:
