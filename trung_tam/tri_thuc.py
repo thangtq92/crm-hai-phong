@@ -162,15 +162,7 @@ def bai():
     return {'ds': ra}
 
 
-def de_xuat():
-    """Đề xuất xếp theo số lần đã hỏi. Chưa đủ hai lần hỏi thì không có căn cứ, không đưa ra."""
-    da = {r['tieu']: Y.ma(r['id']) for r in rows(nen.db().execute("SELECT id,tieu FROM yc_muc WHERE tieu<>'' AND tt NOT IN ('xoa','loai')"))}
-    ra = []
-    for r in B.DE_XUAT:
-        ds = _tim_dong(r['hoi'])
-        if len(ds) >= 2:
-            ra.append({k: r[k] for k in ('ma', 'loai', 'ten', 'lam', 'duoc', 'cong', 'vi')} | {'so': len(ds), 'ds': _can_cu(ds), 'da': da.get(r['ten'], '')})
-    return {'ds': sorted(ra, key=lambda r: -r['so'])}
+PHAN = {'lenh': lenh, 'bai': bai}  # dx_xep.py tự thêm phần de-xuat khi được nạp, để tệp này không phải gọi ngược ra đó
 
 
 @route('GET', '/tt/api/suc-khoe/tri-thuc', vai=('chu',))
@@ -187,9 +179,9 @@ def xem(x):
         if thang and not re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])', thang):
             raise Loi('Tháng chưa đúng')
         return ban_do({'cd': chuoi(x.q.get('cd') or '', 20), 'tim': chuoi(x.q.get('tim') or '', 80), 'thang': thang, 'trang': trang, 'moi': moi})
-    if phan not in ('lenh', 'bai', 'de-xuat'):
+    if phan not in PHAN:
         raise Loi('Phần cần xem chưa đúng')
-    return {'lenh': lenh, 'bai': bai, 'de-xuat': de_xuat}[phan]()
+    return PHAN[phan]()
 
 
 def bao_da_len():

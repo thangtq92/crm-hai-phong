@@ -1,4 +1,4 @@
-"""Chữ viết sẵn của tab Tri thức hỏi AI: chủ đề, yếu tố của một câu lệnh, mẫu câu, bài ngắn, đề xuất. tri_thuc.py tính số và ghép câu thật trong Sổ vào.
+"""Chữ viết sẵn của tab Tri thức hỏi AI: chủ đề, yếu tố của một câu lệnh, mẫu câu, bài ngắn. Đề xuất nằm ở dx_bai.py. tri_thuc.py tính số và ghép câu thật trong Sổ vào.
 
 Mẫu tìm viết không dấu, chữ thường, vì câu đã bỏ dấu trước khi so. Tệp nêu ở BAI phải có thật, bài kiểm tri_thuc_kiem.py xét."""
 
@@ -75,26 +75,4 @@ BAI = (
          cho=(('Điều phối các phiên', '#phong-lap-trinh?the=dieu-phoi'), ('Cách chia việc', 'ban-cat/chia_viec.py')), thu='Lần tới viết ba việc kèm thứ tự ưu tiên và không ghi số luồng.', hoi=r'\d+ luong|da luong|song song|doc lap'),
     dict(ma='ket-noi', ten='Khóa kết nối và bên ngoài', y=('Nối với Facebook, POS Cake hay hãng giao hàng cần một khóa. Khóa giống chìa nhà: ai có là vào được, nên chỉ dán ở màn Kết nối, không gửi trong chat.', 'Bên ngoài có thể chậm, đổi luật hoặc khóa hết hạn. Khi số không về, xem trạng thái kết nối trước rồi mới nghi phần mềm lỗi.'),
          cho=(('Các khóa đang dùng', '#khoa-ket-noi'), ('Cách giữ khóa', 'trung_tam/khoa_ket_noi.py')), thu='Mở Khóa kết nối và xem khóa nào sắp hết hạn.', hoi=r'\bapi\b|webhook|pos ?cake|facebook|\bkhoa (?:doc|ket noi|dang)'),
-)
-
-# hoi: mẫu tìm căn cứ. vi: đã có gì và còn thiếu gì, để không đề xuất làm lại
-DE_XUAT = (
-    dict(ma='tien-do', loai='Báo cáo', ten='Báo cáo việc đang giao: tới bước nào, chờ ai, dự kiến khi nào xong', hoi=r'xong (?:het )?chua|bao gio .*xong|bao lau|dang lam gi|lam gi (?:tiep|sao)|sao lau|tac vu gi|con lenh gi|len het chua|sao roi',
-         lam='Một bảng trên điện thoại: mỗi việc một dòng gồm bước hiện tại, đang chờ ai, giờ dự kiến tính từ các việc cùng loại đã xong. Tự báo chuông khi trễ hơn dự kiến.', duoc='Không phải hỏi xong chưa. Biết ngay việc nào kẹt vì chờ bạn duyệt.', cong='Vừa, một phiên', vi='Phòng Claude và Điều phối đã có bước đang làm, chưa có giờ dự kiến và báo trễ.'),
-    dict(ma='tim-chuc-nang', loai='Tính năng', ten='Ô hỏi chức năng này ở đâu, trả về link mở thẳng', hoi=r'o dau|vao dau|vao link nao|chuc nang nao|cho toi link|khong thay (?:dau|co)|toi k thay',
-         lam='Gõ lời thường như báo cáo 360 độ, CRM trả về màn, dự án, link và lý do nếu tài khoản chưa được mở. Tìm bằng luật, không gọi AI.', duoc='Đỡ phải hỏi AI mỗi lần có tính năng mới. Nhân viên cũng dùng được.', cong='Vừa, một phiên', vi='Trang Hướng dẫn đã có ô tìm, chưa nói được vì sao một màn không hiện.'),
-    dict(ma='duyet-phac', loai='Tính năng', ten='Bước duyệt bản phác trước khi dựng giao diện', hoi=r'xau qua|\bxau\b|so sai va tho|tho xau|vien vuong lo|don dieu|bi roi|dang roi|roi, nhin|roi nhieu|kho hieu|vien xung quanh',
-         lam='Việc giao diện có thêm bước Bản phác: AI gửi hai ảnh, bạn chọn hoặc khoanh chỗ chưa ưng ngay trên ảnh, sau đó mới viết mã.', duoc='Ít vòng làm lại. Giao diện chưa ưng là lý do nhiều nhất trong các việc bị hiểu sai.', cong='Vừa, một phiên', vi='Yêu cầu đã đính được ảnh, chưa có bước chọn phương án.'),
-    dict(ma='toc-do-ban', loai='Báo cáo', ten='Báo cáo tốc độ trước và sau mỗi bản', hoi=r'toc do (?:xu ly|tren|tai|web|load|va bang)|dang cham|chay cham|\bload\b|cache|chay on nhanh',
-         lam='Mỗi bản lên có một dòng: mười màn hay mở nhất nhanh lên hay chậm đi bao nhiêu, bản nào gây ra. Chậm quá mức thì báo.', duoc='Có số để biết tối ưu có tác dụng, thay cho hỏi đã nhanh chưa.', cong='Nhỏ, nửa phiên', vi='Khối Cải tiến mỗi ngày đã so hôm qua với bảy ngày trước, chưa so theo từng bản.'),
-    dict(ma='tinh-nang-du-an', loai='Báo cáo', ten='Bảng tính năng nào đã có ở dự án nào', hoi=r'(?:cac|nhung) du an khac|ca ba du an|cho (?:cac|toan|moi) du an|eia va vinalift',
-         lam='Bảng hàng là tính năng, cột là dự án: đang bật, đang tắt, chưa có, kèm lý do. Lấy từ khai báo thật của từng dự án.', duoc='Biết ngay chỗ thiếu khi đem một tính năng sang dự án khác.', cong='Nhỏ, nửa phiên', vi='Cấu trúc mã đã xem được theo từng dự án, chưa có bảng so ngang.'),
-    dict(ma='quyen-ai-thay', loai='Tính năng', ten='Xem thử CRM dưới vai trò khác', hoi=r'phan quyen|vai tro|quyen xem|khong hien thi|cac cap khac',
-         lam='Chọn một vai trò để xem danh sách màn và nút người đó thấy, kèm lý do bị ẩn. Chỉ xem, không đăng nhập thay, không lộ dữ liệu của họ.', duoc='Đặt quyền xong kiểm được ngay, không cần mượn tài khoản.', cong='Lớn, vài phiên, cần bạn duyệt vì liên quan quyền', vi='Cổng đối tác đã có Xem như khách, phần nhân viên chưa có.'),
-    dict(ma='noi-tung-buoc', loai='Tính năng', ten='Hướng dẫn nối từng bước, thử khóa ngay tại chỗ', hoi=r'huong dan (?:ntn|ket noi|noi)|lay duoc ma|dan khoa|co ma roi|api key|dien the nao|ket noi (?:va|ntn|toi|voi|sang)|nhu nay dung chua|thu khong duoc|tao ntn',
-         lam='Mỗi bên ngoài có các bước kèm ảnh. Dán khóa vào thì CRM thử ngay và nói đúng chỗ sai: nhầm loại khóa, nhầm dự án, thiếu quyền.', duoc='Bớt các lượt gửi ảnh hỏi đúng chưa khi nối dịch vụ mới.', cong='Vừa, một phiên', vi='Khóa kết nối đã có trạng thái, chưa chỉ ra nguyên nhân khóa bị từ chối cho mọi bên.'),
-    dict(ma='thoi-gian-cho', loai='Báo cáo', ten='Báo cáo thời gian chờ trong một yêu cầu', hoi=r'cho (?:doi )?nhau|doi lau|sao lau|lau (?:the|qua|vay)|de lau|keo dai|cham qua',
-         lam='Tách thời gian mỗi việc thành: AI làm, chờ kiểm, chờ phiên khác, chờ bạn duyệt. Nêu khâu chờ nhiều nhất trong tuần.', duoc='Biết phải gỡ khâu nào để nhanh hơn, thay vì chỉ tăng số luồng.', cong='Vừa, một phiên', vi='Sổ có giờ từng bước, Từng người làm chưa cộng theo khâu chờ.'),
-    dict(ma='chi-phi-ai', loai='Báo cáo', ten='Báo cáo chi phí AI và GitHub theo tháng', hoi=r'\btoken\b|chi phi (?:github|ai|moi thang)|het phut|goi ultra|mien phi',
-         lam='Bạn nhập số hóa đơn mỗi tháng, CRM chia theo số việc đã xong và số lượt kiểm để ra chi phí mỗi việc.', duoc='Có căn cứ chọn gói và chọn việc nên giao AI.', cong='Nhỏ, nửa phiên', vi='Điều phối đã ghi mức token còn nhiều hay ít, chưa có tiền. Số tiền phải nhập tay.'),
 )
