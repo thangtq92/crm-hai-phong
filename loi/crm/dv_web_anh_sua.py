@@ -32,7 +32,7 @@ def xem(x):
     _, w = V.lay(x, x.q.get('id'))
     if x.q.get('ma') not in {a['ma'] for a in w['anh']}:
         raise Loi('Không có ảnh này', 404)
-    d = A._kho.doc_anh(A.thu_muc(), x.q['ma'])
+    d = A.doc(x.q['ma'])
     t = Tep('anh', kho_anh.loai(d), d)
     t.xem = True
     return t

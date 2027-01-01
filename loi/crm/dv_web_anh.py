@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS dv_web_media(trang TEXT NOT NULL, ma TEXT NOT NULL, m
 """
 _kho = kho_anh.Kho(Loi)
 TOI_DA, NANG, MOI_NGAY = 20, 5_000_000, 200  # ảnh mỗi bài; byte mỗi ảnh; ảnh mới một người gửi mỗi ngày
-GIU_TEP, NHIP_DON = 7 * 86400, 86400  # giây: tệp không bài nào dùng giữ thêm một tuần rồi mới xóa; mỗi ngày dọn một lần
+GIU_TEP, GIU_CHO, NHIP_DON = 7 * 86400, 30 * 86400, 86400  # giây: thêm quá một tuần mà không bài nào giữ thì chuyển sang chờ xóa; chờ đủ 30 ngày mới xóa; mỗi ngày dọn một lần
 _don_luc = [None]
 BO = 'khong'  # dai_dien: người viết chọn không dùng ảnh đại diện
 
@@ -45,32 +45,73 @@ def ghi_tep(d, ai):
     return ma
 
 
+def _cho():
+    """Thư mục chờ xóa: tệp không bài nào giữ nằm đây GIU_CHO rồi mới mất, khôi phục dữ liệu cũ thì ảnh vẫn lấy lại được."""
+    return os.path.join(thu_muc(), 'cho-xoa')
+
+
+def _cu(d, moc):
+    """Tên các tệp ảnh, tệp ghi dở trong thư mục d có giờ cũ hơn moc."""
+    try:
+        return [f.name for f in os.scandir(d) if f.is_file() and (kho_anh.MA.fullmatch(f.name) or f.name.endswith('.tam')) and f.stat().st_mtime < moc]
+    except FileNotFoundError:
+        return []
+
+
 def don():
-    """Việc nền, mỗi ngày một lần: xóa tệp ảnh không còn bài nào giữ và đã cũ. Liệt kê thư mục ngoài khóa ghi, xét và xóa từng lô trong khóa để không đụng ảnh đang được thêm."""
-    nay = time.monotonic()
+    """Việc nền, mỗi ngày một lần: ảnh không bài nào giữ thì chuyển sang thư mục chờ xóa, nằm đủ 30 ngày mới xóa. Ảnh đang chờ mà bài lại cần thì đưa về.
+    Liệt kê thư mục ngoài khóa ghi, xét từng lô trong khóa để không đụng ảnh đang được thêm."""
+    nay, gio = time.monotonic(), time.time()
     if _don_luc[0] is not None and nay - _don_luc[0] < NHIP_DON:
         return
-    _don_luc[0], moc = nay, time.time() - GIU_TEP
+    _don_luc[0] = nay
+    os.makedirs(_cho(), exist_ok=True) if os.path.isdir(thu_muc()) else None
+    for d, moc in ((_cho(), float('inf')), (thu_muc(), gio - GIU_TEP)):
+        ds = _cu(d, moc)
+        for k in range(0, len(ds), 200):
+            lo = ds[k:k + 200]
+            with core.LOCK:
+                db = core.db()
+                if not db.execute('SELECT 1 FROM dv_web_anh LIMIT 1').fetchone():  # dữ liệu trống: có thể vừa bị mất, chưa khôi phục. Không đụng tệp nào
+                    return
+                con = {r[0] for r in db.execute(f"SELECT ma FROM dv_web_anh WHERE ma IN({','.join('?' * len(lo))})", lo)}
+                for ten in lo:
+                    try:
+                        _xep(d, ten, ten in con, moc, gio)
+                    except OSError:  # đang có người mở, hoặc vừa mất: để lần sau
+                        pass
+
+
+def _xep(d, ten, dung, moc, gio):
+    f = os.path.join(d, ten)
+    if d == _cho():
+        if dung:
+            os.replace(f, os.path.join(thu_muc(), ten))
+        elif os.path.getmtime(f) < gio - GIU_CHO:
+            os.remove(f)
+    elif not dung and os.path.getmtime(f) < moc:
+        if ten.endswith('.tam'):
+            os.remove(f)
+        else:
+            os.utime(f)  # hạn 30 ngày tính từ lúc chuyển
+            os.replace(f, os.path.join(_cho(), ten))
+
+
+def doc(ma):
+    """Nội dung ảnh. Đang nằm ở thư mục chờ xóa mà bài cần thì đưa về."""
     try:
-        cu = [f.name for f in os.scandir(thu_muc()) if f.is_file() and (kho_anh.MA.fullmatch(f.name) or f.name.endswith('.tam')) and f.stat().st_mtime < moc]
-    except FileNotFoundError:  # dự án chưa dùng ảnh
-        return
-    for k in range(0, len(cu), 200):
-        lo = cu[k:k + 200]
-        with core.LOCK:
-            con = {r[0] for r in core.db().execute(f"SELECT ma FROM dv_web_anh WHERE ma IN({','.join('?' * len(lo))})", lo)}
-            for ten in lo:
-                f = os.path.join(thu_muc(), ten)
-                try:
-                    if ten not in con and os.path.getmtime(f) < moc:
-                        os.remove(f)
-                except OSError:  # đang có người mở, hoặc vừa mất: để lần sau
-                    pass
+        return _kho.doc_anh(thu_muc(), ma)
+    except Loi:
+        try:
+            os.replace(os.path.join(_cho(), ma), os.path.join(thu_muc(), ma))
+        except OSError:
+            pass
+        return _kho.doc_anh(thu_muc(), ma)
 
 
 def doc_tep(ma):
     """(nội dung, kiểu) của một ảnh, kiểm lại từ đầu. Nội dung phải đúng là ảnh có dấu đó: tệp trên đĩa bị thay thì không gửi đi."""
-    d = _kho.doc_anh(thu_muc(), ma)
+    d = doc(ma)
     kieu = _kiem(d)
     if hashlib.sha256(d).hexdigest()[:24] != ma:
         raise Loi('Tệp ảnh trên máy chủ đã bị thay đổi. Bỏ ảnh này rồi thêm lại')

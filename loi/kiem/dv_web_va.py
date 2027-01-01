@@ -75,6 +75,13 @@ def _chen_ma(t, g, ok):
     ok('bài lên website không có thuộc tính lạ', r[0] == 200 and not _la(w['content']) and not _la(mot(t, i)['html']), (r, w.get('content')))
     ok('tiêu đề, mô tả, chữ ở kho Media không còn ký tự điều khiển', not any(c < ' ' for c in w.get('title', '\0') + w['excerpt'] + ''.join(x['alt_text'] for x in g.media.values())), w)
     t.sql('UPDATE dv_bai SET bo=1')
+    i, (m,) = bai_anh(t, (12,), duyet=False)
+    sua(a, i, 'alt', m, alt='<img src=x onerror=alert(1)> Cầu & trục')
+    a.post('dv/bai/buoc', id=i, viec='gui')
+    duyet_bai(t, i)
+    r, sau = a.post('dv/web/dua', id=i, viec='dang'), max(g.media.values(), key=lambda x: x['id'])
+    ok('tên ảnh ở kho Media được thoát HTML, chữ thay thế giữ nguyên', r[0] == 200 and '<' not in sau['title'] and '&lt;img' in sau['title'] and sau['alt_text'].startswith('<img'), (r, sau))
+    t.sql('UPDATE dv_bai SET bo=1')
 
 
 def _trung_bai(t, g, ok):
@@ -177,6 +184,8 @@ def _kho_mau(t, g, ok):
     for p, k in (('/api/dv/web/anh?id=1', dict(raw=anh(42))), ('/api/dv/web/anh/sua', dict(data=dict(id=i, viec='bo', ma=m)))):
         r = t.ql.goi('POST', p, *k.values(), dau={'X-Mau': '1'}) if 'data' in k else t.ql.goi('POST', p, dau={'X-Mau': '1', 'Content-Type': 'application/octet-stream'}, **k)
         ok(f'đang xem mẫu thì không ghi ảnh: {p[:20]}', r[0] == 403 and 'dữ liệu mẫu' in r[1]['loi'], r)
+    r = t.ql.goi('POST', '/api/dv/web/bo-cu', dict(id=i, mat_khau='sai'), dau={'X-Mau': '1'})
+    ok('đang xem mẫu mà bỏ theo dõi thì báo rõ, không lỗi 500', r[0] == 403 and 'dữ liệu mẫu' in r[1]['loi'], r)
     ok('không sinh tệp, ảnh thật còn nguyên', dem() == n and len(mot(t, i)['anh']['ds']) == 1)
     t.sql('UPDATE dv_bai SET bo=1')
 
@@ -248,7 +257,29 @@ def _don_tep(t, g, ok):
     t.mo_lai(CRM_DU_AN=t.du_an, HP_NS_KIEM='1', WP_GIA=str(g.cong), HP_NHIP_NEN=str(NHIP))
     ok('ảnh đã bỏ từ lâu được dọn khỏi đĩa, cả tệp ghi dở', _doi(lambda: not co(cu_bo) and not co('abc.tam'), 5))
     ok('ảnh đang dùng, ảnh vừa bỏ, tệp lạ thì giữ', co(dung) and co(moi_bo) and co('ghi-chu.txt'))
+    cho = lambda ten: os.path.exists(os.path.join(d, 'cho-xoa', ten))  # noqa: E731
+    ok('ảnh dọn nằm ở thư mục chờ xóa, hạn tính từ lúc chuyển', cho(cu_bo) and not cho(dung) and time.time() - os.path.getmtime(os.path.join(d, 'cho-xoa', cu_bo)) < 600)
     ok('ảnh đã dọn thì thêm lại được', tai(t.s1, i, anh(63))[1]['ma'] == cu_bo and co(cu_bo))
+
+    def lai():
+        t.mo_lai(CRM_DU_AN=t.du_an, HP_NS_KIEM='1', WP_GIA=str(g.cong), HP_NHIP_NEN=str(NHIP))
+    # khôi phục dữ liệu cũ: bài lại cần ảnh đang chờ xóa
+    os.replace(os.path.join(d, dung), os.path.join(d, 'cho-xoa', dung))
+    r = t.s1.goi('GET', f'/api/dv/web/anh?id={i}&ma={dung}')
+    ok('bài cần ảnh đang chờ xóa thì đọc được ngay và ảnh về chỗ cũ', r[0] == 200 and co(dung) and not cho(dung), r[0])
+    os.replace(os.path.join(d, dung), os.path.join(d, 'cho-xoa', dung))
+    qua = 'e' * 24
+    for ten in (dung, qua):
+        open(os.path.join(d, 'cho-xoa', ten), 'ab').close()
+        os.utime(os.path.join(d, 'cho-xoa', ten), (cu - 86400, cu - 86400))
+    lai()
+    ok('chờ đủ 30 ngày mới xóa, ảnh bài còn giữ thì đưa về chứ không xóa', _doi(lambda: not cho(qua) and co(dung), 5) and not cho(dung))
+    # dữ liệu trống: không đụng tệp nào
+    t.sql('DELETE FROM dv_web_anh')
+    os.utime(os.path.join(d, dung), (cu, cu))
+    lai()
+    time.sleep(NHIP * 4 + 1)
+    ok('dữ liệu trống thì không dọn ảnh nào', co(dung) and not cho(dung))
 
 
 kiem.chep, kiem.sua_khai, kiem.vai, kiem.dich_vu = True, sua_khai, 'nv', True

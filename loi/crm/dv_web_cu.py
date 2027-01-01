@@ -6,7 +6,7 @@ import time
 
 from . import dv_web as V, dv_web_gui as G
 from .core import Loi, bay_gio, nhat_ky, rows
-from .nguon import can_mk
+from .nguon import can_chu, can_mk
 
 # Website một bài đang gắn: nơi bài nằm, hoặc nơi lệnh chưa rõ kết quả được gửi tới
 NOI = "CASE WHEN w.wp_id IS NOT NULL THEN w.trang ELSE substr(w.y_dinh,instr(w.y_dinh,' ')+1) END"
@@ -29,8 +29,9 @@ def cua_bai(w, dia_chi):
 
 def bo(x, b):
     """{id, mat_khau} một bài, hoặc {trang, mat_khau} mọi bài của website cũ đó -> {so, chu}."""
-    can_mk(x)  # đã gồm đúng là Chủ hệ thống
-    d = V.can_noi(x.db)['dia_chi']
+    can_chu(x)
+    d = V.can_noi(x.db)['dia_chi']  # đang xem dữ liệu mẫu thì chặn ở đây, trước khi hỏi mật khẩu
+    can_mk(x)
     db, nay = x.db, time.time()
     if b.get('id') is not None:
         h, w = V.lay(x, b['id'])

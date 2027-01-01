@@ -5,7 +5,7 @@ import re
 import threading
 import time
 
-from . import dv_web_anh as A
+from . import dv_web_anh as A, dv_web_chu as C
 from .core import Loi
 from .nguon import wordpress as W
 
@@ -52,7 +52,7 @@ def tim(d, ma):
 def _gui(d, ma, alt):
     nd, kieu = A.doc_tep(ma)
     rieng = 'crm-' + ma
-    p, _ = W.api(d, 'POST', 'wp/v2/media', dict(slug=rieng, title=alt or 'Ảnh bài viết', alt_text=alt, description=rieng, context='edit', _fields=_COT), nd, HAN,
+    p, _ = W.api(d, 'POST', 'wp/v2/media', dict(slug=rieng, title=C.thoat(alt, False) or 'Ảnh bài viết', alt_text=alt, description=rieng, context='edit', _fields=_COT), nd, HAN,
                  {'Content-Type': kieu, 'Content-Disposition': f'attachment; filename="{rieng}.{DUOI[kieu]}"'})
     return _doc(d, p)
 

@@ -131,7 +131,7 @@ class Gia:
                 slug = q.get('slug', 'anh')
                 while any(m['slug'] == slug for m in self.media.values()):
                     slug += '-2'
-                self.media[i] = dict(id=i, slug=slug, source_url=f'http://{MAY}/wp-content/uploads/{slug}.jpg', alt_text=q.get('alt_text', ''), description=q.get('description', ''), **than)
+                self.media[i] = dict(id=i, slug=slug, source_url=f'http://{MAY}/wp-content/uploads/{slug}.jpg', title=q.get('title', ''), alt_text=q.get('alt_text', ''), description=q.get('description', ''), **than)
                 return 201, xem(self.media[i])
             i = int(p.rsplit('/', 1)[1])
             if i not in self.media:
