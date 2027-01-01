@@ -31,14 +31,14 @@
    ],
    "vi_du": ""
   },
-  "ket_qua": "Vá sáu chỗ còn hở trên bản 11.9: bỏ việc, nhập bảng, đổi tên, đơn cũ, trần điền phiếu, số lạ. Báo cáo điền sẵn chỉ số.",
+  "ket_qua": "Vá sáu chỗ còn hở trên bản 12.0: bỏ việc, nhập bảng, đổi tên, đơn cũ, trần điền phiếu, số lạ. Báo cáo điền sẵn chỉ số.",
   "loai_vd": "",
   "van_de": "Một phiên khác đã ghép nhánh này và hoàn tất bản 11.4 trong lúc phiên này dừng vì hết lượt, nên hai bên vá khác nhau.",
   "giai_phap": "Lấy bản trong main làm gốc, chỉ chuyển sang phần main còn thiếu, không ghép nguyên nhánh cũ.",
   "phat_sinh": "Chưa thử với AI thật.",
   "bai_hoc": "Quay lại sau khi dừng lâu thì xem main đã có phần mình làm chưa trước khi gộp; có rồi thì so và chuyển phần thiếu.",
   "duyet": [],
-  "ban": "12.0",
+  "ban": "12.1",
   "agent": [
    {
     "ma": "lap-trinh-may",
