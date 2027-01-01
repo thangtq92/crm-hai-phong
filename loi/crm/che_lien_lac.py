@@ -1,0 +1,31 @@
+"""Che số điện thoại, email trong mọi chữ sắp gửi cho AI. Một chỗ cho cả lõi: ai_chat.hoi, dv_tc_cong.hoi (cửa gọi AI), dv_mc._che, media_lenh.soan (lệnh để chép đi) đều qua đây.
+
+Chỉ che thứ chắc chắn là số liên lạc, nên giá tiền, mã hàng, số đo, ngày, số hợp đồng giữ nguyên. Tên và địa chỉ trong hội thoại của khách do ai_chat.che lo."""
+import re
+
+SO, THU = '[số điện thoại]', '[email]'
+_N = r'[ \t\u00a0.()\-\u2010-\u2015]{0,3}'  # dấu ngăn giữa các cụm số: 0912 - 345 - 678, (0912) 345 678
+_DUOI = rf'(?:{_N}\d)'
+# Sau số 0 phải là đầu số thật và hai chữ số đầu viết liền, để "0.5 1.250.000" không thành số điện thoại
+_SDT = re.compile(rf'(?<!\d)(?:0[35789]\d{{8}}|02\d{{9}})(?!\d)'
+                  rf'|(?<!\d)(?<!\d[.,])(?:\(?(?:\+|00)84\)?{_N}(?:\(?0\)?)?{_N}|\(?0)(?:[35789]\d{_DUOI}{{7}}|2\d{_DUOI}{{8}})(?!{_N}\d)'
+                  rf'|(?<![\w.,])84{_N}[35789]\d{_DUOI}{{7}}(?!{_N}\d)(?!\s*(?:đồng|vnđ|vnd|đ|₫)(?![\w/]))', re.I)
+_THU = re.compile(r'(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+')
+
+
+def che(chu, so=SO, thu=THU):
+    """Chữ đã che. so, thu: chữ thay vào, cho nơi đã có cách ghi riêng."""
+    return _SDT.sub(so, _THU.sub(thu, chu))
+
+
+class DaChe(str):
+    """Chữ nơi soạn đã tự che theo luật riêng nên cửa gọi AI để nguyên. Ghép thêm chữ khác thì thành chuỗi thường, lại bị che."""
+
+
+def che_goi(v):
+    """Che mọi chuỗi trong một gói dict, list sắp gửi đi, giữ nguyên dạng gói."""
+    if isinstance(v, str):
+        return v if isinstance(v, DaChe) else che(v)
+    if isinstance(v, dict):
+        return {k: che_goi(c) for k, c in v.items()}
+    return [che_goi(c) for c in v] if isinstance(v, (list, tuple)) else v

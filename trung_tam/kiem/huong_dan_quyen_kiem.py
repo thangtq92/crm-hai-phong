@@ -20,7 +20,7 @@ ns_du_an.GIA = ns_du_an.GIA.replace("    if o and o.get('nb') and self.path.star
         return self.json(json.load(open(Q, encoding='utf-8'))) if os.path.exists(Q) else self.json({'loi': 'Không có'}, 404)
     if o and o.get('nb') and self.path.startswith('/noi-bo/toan-canh?'):""")
 MA = "import json,sys; sys.path.insert(0, sys.argv[1]); from crm import quyen as q, du_an as d; print(json.dumps({'loai': 'dv' if d.DV else 'bl', 'tat': d.D['tat_man'], 'quyen': {k: sorted(q.TAT_CA if k == 'quanly' else q.hieu_luc(v[2])) for k, v in q.CO_SAN.items()}}))"
-CHI_CHU = {'suc-khoe-he-thong', 'ket-noi-va-khoa', 'giu-ban-sao-du-lieu', 'khach-thue-phan-mem', 'doi-tac-gioi-thieu'}
+CHI_CHU = {'suc-khoe-he-thong', 'ket-noi-va-khoa', 'giu-ban-sao-du-lieu', 'khach-thue-phan-mem', 'so-cuu-khach-thue', 'doi-tac-gioi-thieu'}
 LOI = {'trang-cua-toi', 'cham-cong', 'don-tu', 'trao-doi-noi-bo', 'thong-bao', 'viec-duoc-giao', 'dung-chung-moi-du-an'}
 
 
@@ -124,7 +124,7 @@ print(json.dumps({{t: sorted(Q.thay(Q.nguoi(i))) for t, i in {I!r}.items()}}))""
     kt('bản công ty thuê tính được quyền', r.returncode == 0, r.stderr[-600:])
     K = {t: set(v) for t, v in json.loads(r.stdout or '{}').items()}
     print('  công ty thuê, số bài:', {t: len(v) for t, v in K.items()})
-    ngoai = {'khach-thue-phan-mem', 'doi-tac-gioi-thieu', 'suc-khoe-he-thong', 'ket-noi-va-khoa', 'ban-do-bo-nao', 'gop-y-phan-mem', 'ban-do-giao-hang', 'quang-cao-co-lai-khong', 'trao-doi-noi-bo'}
+    ngoai = {'khach-thue-phan-mem', 'so-cuu-khach-thue', 'doi-tac-gioi-thieu', 'suc-khoe-he-thong', 'ket-noi-va-khoa', 'ban-do-bo-nao', 'gop-y-phan-mem', 'ban-do-giao-hang', 'quang-cao-co-lai-khong', 'trao-doi-noi-bo'}
     kt('chủ công ty thuê có bài khách, đơn, cài đặt; không ai ở đó thấy phần vận hành hay ngoài gói', K and {'len-don-dung', 'giu-ban-sao-du-lieu', 'doc-so-moi-sang'} <= K['chu'] and not any(v & ngoai for v in K.values()), {t: v & ngoai for t, v in K.items()})
 
     # Bị rút khỏi dự án thì hết đọc ngay ở lần tính sau

@@ -189,6 +189,12 @@ def _chi_nhieu(db, c, cot, tu, den):
     return ra
 
 
+def chon_hoan(rieng, cua_ma, chung, la_ma=False):
+    """(nguồn 'rieng'|'ma'|'chung'|'', số hoàn hoặc None): số riêng khi đủ đơn, không thì của mã, không có nữa thì số riêng ít đơn, rồi số chung."""
+    return next(((t, v) for t, v in (('rieng', rieng if rieng and not rieng['mau_nho'] else None), ('ma', cua_ma if cua_ma and not cua_ma['mau_nho'] and not la_ma else None),
+                                     ('rieng', rieng), ('ma', cua_ma), ('chung', chung)) if v), ('', None))
+
+
 def cham(db, chieu):
     """Như _cham. Số chưa đổi thì các màn dùng chung một lượt tính; mỗi nơi nhận bản chép riêng vì còn ghi thêm cột vào từng dòng."""
     return [dict(r) for r in core.nho(db, 'ads_cham', (chieu, core.hom_nay()), lambda: _cham(db, chieu), 6)]
@@ -227,9 +233,7 @@ def _cham(db, chieu):
         aky, an = _cong(ngay, k['tu'], nd), _cong(ngay, nay, nay) if nay > nd else _cong({})
         # Hoàn
         rieng, cua_ma = h_rieng.get(khoa), h_ma.get(ma)
-        nguon, h = next(((t, v) for t, v in (('rieng', rieng if rieng and not rieng['mau_nho'] else None),
-                                             ('ma', cua_ma if cua_ma and not cua_ma['mau_nho'] and chieu != 'ma' else None),
-                                             ('rieng', rieng), ('ma', cua_ma), ('chung', h_chung)) if v), ('', None))
+        nguon, h = chon_hoan(rieng, cua_ma, h_chung, chieu == 'ma')
         pt = h['pt'] if h else 0.0
         mau_nho = h is None or nguon == 'chung' or h['mau_nho']
         hv = hoa_von(pt)

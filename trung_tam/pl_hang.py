@@ -74,17 +74,25 @@ def chat_luong(lan, dat1, lai):
     return {'lan': lan, 'dat1': dat1, 'lai': lai, 'pt': pt, 'chu': f'{chu}. Phải làm lại {lai} lần' if lai else chu}
 
 
+def lam_kiem(b):
+    """Bước do đúng người kiểm ghi. Người làm tự ghi đạt cho mình thì không tính."""
+    ai = b.get('ai') or ()
+    return bool(set(ai if isinstance(ai, list) else [ai]) & set(KIEM))
+
+
 def tra_lai(d):
     """{mã người làm: số lần bị trả} của một dòng Sổ, 0 là đạt ngay. Chỉ tính dòng mà bước kiểm có ghi "hong" là 0 hoặc 1: dòng không ghi thì không biết đạt hay không, không coi là đạt.
     Lỗi tính cho bước làm gần nhất đứng trước. Không rõ ai làm thì cả dòng không tính cho ai, không đoán."""
     buoc = [b for b in d.get('tien_trinh') or () if b.get('luc')]
     lam = lambda ai: {m for m in (ai if isinstance(ai, list) else [ai]) if m in S.AGENT and m not in KHONG_LAM}  # noqa: E731
     chung = lam([a['ma'] for a in d.get('agent') or []])
-    if not any('hong' in b for b in buoc):
+    kiem = [i for i, b in enumerate(buoc) if 'hong' in b and lam_kiem(b)]
+    if not kiem:
         return {}
+    buoc = buoc[:kiem[-1] + 1]  # phần làm sau lần kiểm cuối chưa ai kiểm, không tính
     kq = dict.fromkeys(set().union(*(lam(b.get('ai') or ()) for b in buoc)) or (chung if len(chung) == 1 else ()), 0)
-    for i, b in enumerate(buoc):
-        if b.get('hong'):
+    for i in kiem:
+        if buoc[i]['hong']:
             ai = next((x for t in reversed(buoc[:i]) if (x := lam(t.get('ai') or ()))), chung if len(chung) == 1 else ())
             if not ai:
                 return {}

@@ -6,7 +6,7 @@ from crm.bao_tin import mo
 from crm.core import cong_ngay, hom_nay, rows
 from crm.nguon import cau_hinh
 
-from . import ads_that, api_camp, fb_lenh
+from . import ads_that, api_camp, fb_lenh, so_thu_qc
 from . import api_phan_tich as pt
 
 _nho, _khoa = {}, threading.Lock()  # tính cả trăm camp tốn hơn các việc khác, nên chỉ tính lại khi số liệu đổi
@@ -80,4 +80,6 @@ def tin(db, moc, ng):
     if giu:
         nay = hom_nay()
         ds.append(mo('camp_giu', 'camp', ng.co('ms_camp', 'ms_ads'), ma(giu), f'{len(giu)} camp đừng tắt vội', 'Facebook báo ít đơn, đơn thật vẫn có lãi.', f'#ads-pos?ky=chon&tu={cong_ngay(nay, -2)}&den={nay}&muc=canh', 'Xem đối chiếu', 180))
+    if vuot := so_thu_qc.vuot_ngan_sach(db) if ai else []:
+        ds.append(mo('camp_vuot', 'camp', ai, [f"{hom_nay()}|{r['camp']}|{r['tk']}"[:130] for r in vuot], f'{len(vuot)} camp chi quá 150% ngân sách ngày', 'CRM chỉ báo, không tự tắt. Mở xem rồi quyết định.', '#dao-ads?the=mau&phan=so', 'Xem camp', 180))
     return {'moc': {'nb': luc}, 'tin': ds, 'su_kien': su_kien, 'nhan': {'camp': ai, 'nhan_ban': ai, 'khoa_fb': ai}}

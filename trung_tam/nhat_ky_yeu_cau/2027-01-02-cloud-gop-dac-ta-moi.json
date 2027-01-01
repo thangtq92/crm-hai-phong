@@ -46,7 +46,7 @@
   "id": "cloud-0201-kh21-kh22",
   "luc": "2027-01-02T00:18",
   "hoi": "Làm KH-21 và KH-22",
-  "ket_qua": "19 ca golden gọi mã thật, bắt được hai chỗ lệch và đã sửa. Bốn phòng AI có mục Chất lượng. Chờ agent khác kiểm.",
+  "ket_qua": "19 ca golden gọi mã thật, bắt hai chỗ lệch và đã sửa. Bốn phòng AI có mục Chất lượng, chưa đủ dữ liệu thì ghi Chưa có số. Đã vào main ở bản 12.7, chờ chủ dự án bấm cho lên.",
   "loai_vd": "",
   "van_de": "Lần đầu coi việc không ghi bị trả là đạt, nên hiện 100% sai sự thật. Người kiểm độc lập tìm ra.",
   "giai_phap": "Không có bằng chứng thì ghi Chưa có số. Bước kiểm nào xong cũng ghi hong 0 hoặc 1.",
@@ -105,10 +105,18 @@
    },
    {
     "ten": "Kiểm lại",
-    "luc": ""
+    "luc": "2027-01-02T01:21",
+    "ai": "kiem-thu",
+    "hong": 0,
+    "kq": "Cho lên: các ca đã hỏng nay đúng, hai màn không lệch; GitHub đạt đủ, thử tấn công 112 cách không lọt"
    },
    {
     "ten": "Gộp vào main",
+    "luc": "2027-01-02T01:21",
+    "kq": "Bản 12.7 đã vào main"
+   },
+   {
+    "ten": "Lên trang chính",
     "luc": ""
    }
   ]
@@ -314,17 +322,19 @@
   "luc": "2027-01-02T00:47",
   "loai_vd": "",
   "hoi": "Tôi xóa sau, đẩy dữ liệu lên git và golive cho tôi",
-  "ket_qua": "Đang kiểm bản 12.7 trước khi gộp.",
+  "ket_qua": "Bản 12.7 đã vào main. Chưa lên trang chính, chờ chủ dự án bấm Duyệt trong CRM.",
   "van_de": "Các luồng viết mã chưa xong nên bản này chỉ có phần đã xong.",
   "giai_phap": "Lên phần đã xong trước, các luồng lên ở bản sau.",
   "tien_trinh": [
    {
-    "ten": "Ghép 12.4, kiểm ở phiên",
-    "luc": ""
+    "ten": "Ghép bản mới, kiểm ở phiên",
+    "luc": "2027-01-02T01:21",
+    "kq": "39 bộ đạt, 112 cách tấn công bị chặn"
    },
    {
     "ten": "GitHub kiểm, gộp main",
-    "luc": ""
+    "luc": "2027-01-02T01:21",
+    "kq": "GitHub đạt đủ, đã vào main"
    },
    {
     "ten": "Lên trang chính",

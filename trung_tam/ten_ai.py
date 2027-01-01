@@ -1,7 +1,10 @@
 """Tên người của 58 nhân sự AI, mỗi mã agent một tên. Chủ dự án yêu cầu 01/01/2027. Chỉ là dữ liệu.
 
 Tên gọi (chữ cuối) không trùng nhau kể cả khi bỏ dấu, nam nữ theo đúng gương mặt img/dt-<mã>.svg. Thêm vai mới thì thêm tên ở đây, phép kiểm ten_ai_kiem.py bắt thiếu, trùng.
-Trên màn luôn đi kèm vai hoặc nhãn AI, để không ai nhầm với nhân viên. Trùng họ tên với một nhân viên đang làm thì nv_ai.them_tk tự ghi thêm vai vào sau tên."""
+Trên màn luôn đi kèm vai hoặc nhãn AI, để không ai nhầm với nhân viên. Trùng họ tên với một nhân viên đang làm thì nv_ai.them_tk tự ghi thêm vai vào sau tên.
+Đổi tên, đổi vai xong thì chạy LENH_XUAT, để ô giao việc ở các dự án khớp theo."""
+
+LENH_XUAT = 'trung_tam/xuat_nhan_su_ai.py'  # tệp chạy riêng sau khi đổi tên, đổi vai
 
 HO_TEN = {
     # Phòng Công nghệ

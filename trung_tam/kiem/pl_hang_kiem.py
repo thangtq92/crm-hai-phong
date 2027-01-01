@@ -53,6 +53,9 @@ kt('chất lượng: việc đang làm mà đã bị trả thì tính ngay, chư
 kt('chất lượng không đổi điểm, cấp, hạng', all(H.tinh([hong], '2026-12-25')[MAY][k] == H.tinh([viec(9, 20, MAY, THU)], '2026-12-25')[MAY][k] for k in ('diem', 'cap', 'hang')))
 kt('chất lượng: việc không ai ghi kết quả kiểm thì không coi là đạt', chat([viec(i, 10, MAY, THU) for i in range(20)]) == (0, 0, 0, None) and 'Chưa có số' in H.tinh([viec(1, 10, MAY)], '2026-12-25')[MAY]['chat']['chu'])
 kt('chất lượng: bị trả mà không rõ ai làm thì cả dòng không tính cho ai', chat([tra(i, (THU, 1), (MAY, 0), (THU, 0), ma=(MAY, MAN, THU)) for i in range(10)]) == (0, 0, 0, None))
+tu_ghi = viec(1, 20, MAY) | {'tien_trinh': [{'ten': 'B', 'luc': '2026-12-20T01:00', 'ai': MAY, 'hong': 0}]}
+kt('chất lượng: người làm tự ghi đạt cho mình thì không tính', H.tra_lai(tu_ghi) == {})
+kt('chất lượng: làm sau lần kiểm cuối thì chưa ai kiểm, không tính đạt', H.tra_lai(tra(1, (MAY, 0), (THU, 0), (MAN, 0))) == {MAY: 0})
 kt('chất lượng: bước ghép đứng giữa không nhận lỗi thay người viết', H.tra_lai(tra(1, (MAY, 0), ('pho-xay-dung', 0), (THU, 1), ma=(MAY, 'pho-xay-dung', THU))) == {MAY: 1})
 kt('vai kiểm, ghép, đưa lên không hiện phần trăm', all('Không đo' in v['chat']['chu'] and v['chat']['pt'] is None for m, v in H.tinh(sach, '2026-12-25').items() if m in H.KHONG_LAM))
 kt('chưa có việc thì nói rõ', H.chat_luong(0, 0, 0)['chu'] == H.chat_luong(0, 0, 0)['chu'] and 'Chưa có số' in H.chat_luong(0, 0, 0)['chu'] and H.chat_luong(None, None, None)['chu'] == 'Chưa có số' and 'Chưa đủ số' in H.chat_luong(3, 1, 2)['chu'])

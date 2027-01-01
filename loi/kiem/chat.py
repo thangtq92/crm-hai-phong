@@ -8,6 +8,13 @@ from .pos_gia_ghi import GiaGhi, cho, noi_day
 
 
 
+def can_gio_vn():
+    """Pancake trả giờ UTC, phần mềm đổi sang giờ Việt Nam rồi so với giờ máy. Máy chạy múi giờ khác thì mọi phép về chờ, đã trả lời đều sai, lúc nào cũng vậy chứ không riêng nửa đêm: dừng ngay và nói rõ."""
+    lech = time.localtime().tm_gmtoff // 60
+    if lech != 420:
+        raise RuntimeError(f'Máy đang lệch UTC {lech} phút, bài này cần giờ Việt Nam (420 phút). Chạy lại với TZ=Asia/Ho_Chi_Minh')
+
+
 def _mo(t, pos, chat):
     """Mở lại máy với dự án thử có thêm phần chat."""
     tep = os.path.join(t.thu_da, 'du_an.json')
@@ -20,6 +27,7 @@ def _mo(t, pos, chat):
 
 
 def kiem(t):
+    can_gio_vn()
     ok, ql, s1, s2, q, pos, g = t.ok, t.ql, t.s1, t.s2, t.sql, GiaGhi(), ChatGia()
     if 'chat' not in t.kb.get('ket_noi', {}):
         ok('dự án không khai chat thì không có màn', ql.get('chat')[0] == 404)
