@@ -12,7 +12,7 @@
   "tt": "dang",
   "tk": "lc",
   "hoi": "Giải quyết dứt điểm 9 mục ở phần Lỗi chưa sửa của bản 12.2.",
-  "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Đang kiểm trọn bộ trước khi gộp, chưa lên trang chính.",
+  "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Trọn bộ 211 bộ đạt, thử tấn công 112 cách đều bị chặn. Chờ GitHub kiểm rồi gộp, chưa lên trang chính.",
   "loai_vd": "",
   "van_de": "Bài kiểm đạt nhưng bấm thật vẫn sai ở vài chỗ. Máy cài mới không mở được. Lệnh bị từ chối vẫn gọi AI. Bộ thử tấn công báo hỏng oan khi trùng cổng.",
   "giai_phap": "Chia năm luồng không chồng tệp, tối đa ba người viết cùng lúc. Người khác soát và bấm thật, sửa tới gốc, mỗi lỗi có phép kiểm giữ.",
@@ -55,6 +55,10 @@
    {
     "ten": "Soát bảo mật và bấm thử",
     "luc": "2027-01-02T04:58"
+   },
+   {
+    "ten": "Trọn bộ kiểm và thử tấn công",
+    "luc": "2027-01-02T05:26"
    },
    {
     "ten": "Vào main",
@@ -104,6 +108,13 @@
   ],
   "phat_sinh": "Ghép thêm bản 12.9 đang lên song song. Sửa vài bài kiểm lúc đạt lúc hỏng. Góp ý dài cho AI bị cắt từ bản trước cũng sửa luôn.",
   "bai_hoc": "kn-may-moi-thieu-bang, kn-ma-goi-cap-lai, kn-dat-kiem-van-sai-man, kn-ghep-lay-mot-ben, kn-cong-bo-thu-dung-nhau",
-  "duyet": []
+  "duyet": [],
+  "do": {
+   "moi": 19026054,
+   "lai": 186231676,
+   "ra": 1604774,
+   "luot": 964,
+   "agent": 13
+  }
  }
 ]
