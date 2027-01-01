@@ -5,6 +5,7 @@ import statistics
 
 from . import du_an
 from .core import bo_dau, cong_ngay, hom_nay, nho
+from .luat import bo_mau
 from .nguon import cau_hinh
 
 GIO_MO, GIO_DONG = '08:00', '22:00'  # khách nhắn ngoài giờ này thì không tính vào tốc độ trả lời của ai
@@ -36,9 +37,10 @@ def tra_loi(db, tu, den):
 
 
 def dung_hen(db, tu, den):
-    """[[mã người, số việc tới hạn, số việc làm đúng hẹn]], cùng cách tính với báo cáo Nhân sự."""
-    from .bc_nhan_su import _so  # muộn để khỏi vòng
-    return [[i, d['viec_han'] or 0, d['dung_hen'] or 0] for i, d in _so(db, tu, den)[0].items() if d['viec_han']]
+    """[[mã người, số việc tới hạn, số việc làm đúng hẹn]], cùng cách tính với báo cáo Nhân sự, không gồm khách mẫu."""
+    from .bc_nhan_su import DUNG_HEN  # muộn để khỏi vòng
+    nay = hom_nay()
+    return [[r['ai'], r['viec_han'] or 0, r['dung_hen'] or 0] for r in db.execute(f"{DUNG_HEN} AND {bo_mau(db, 'customer_id')} GROUP BY 1", (tu, min(den, nay), nay)) if r['ai'] and r['viec_han']]
 
 
 def du_lieu(db, tu, den):

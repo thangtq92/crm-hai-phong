@@ -17,7 +17,7 @@ Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, kh
 |---|---|
 | [[Thông báo]] | Chọn loại tin nào được báo, tin nào là gấp |
 | [[Công ty]] | Đổi tên công ty ở trang đăng nhập |
-| [[Trang của tôi]] | Xóa dữ liệu mẫu ở trang đầu và bảng vinh danh, sửa câu của ngày, bật tin tức ngoài giờ, lời khen, hỏi thăm hằng tháng |
+| [[Trang của tôi]] | Sửa câu của ngày, bật tin tức ngoài giờ, lời khen, hỏi thăm hằng tháng |
 | [[Trợ lý]] | Bật tắt [Trợ lý nhắc việc](tro-ly-van-phong) cho công ty, từng dự án |
 | [[Giờ làm]] | Xem ca làm, để yên chuông ngoài ca, nhắc người lâu không thao tác, mạng văn phòng, ngày lễ |
 | [[Đăng nhập và bảo mật]] | Đổi thời gian tự đăng xuất, độ dài mật khẩu, chặn truy cập từ nước ngoài |

@@ -138,7 +138,7 @@ def so_ban_do(db, b, q):
     tu, den = doc_ngay(q.get('tu'), 'Từ ngày'), doc_ngay(q.get('den'), 'Đến ngày')
     if not tu <= den or core.cong_ngay(tu, 370) < den:
         raise Loi('Khoảng ngày chưa đúng')
-    return ban_do.du_lieu(db, tu, den)
+    return ban_do.du_lieu(db, tu, den, ca_mau=False)
 
 
 def so_toan_canh(db, b, q):

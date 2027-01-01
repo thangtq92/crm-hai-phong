@@ -79,10 +79,10 @@ class Luat(Chung):
     def goi_cuu_luc(self):
         return "(SELECT v.cuu_luc FROM van_don v WHERE v.ma_vd=o.ma_vd AND v.ma_vd<>'' AND v.cuu_tt<>'')"  # màn Hoàn hàng ghi kết quả ở vận đơn
 
-    def so_ngay(self, db, tu, den):
+    def so_ngay(self, db, tu, den, ca_mau=False):
         """Từ nguon_so.MOC lấy đơn POS Cake trong CRM. Trước đó: ngày có dòng trong bảng Doanh số cũ thì lấy bảng đó, ngày khác lấy đơn trong CRM. Không cộng hai nguồn."""
         from . import nguon_so  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
-        kq, moc = super().so_ngay(db, tu, den), nguon_so.MOC
+        kq, moc = super().so_ngay(db, tu, den, ca_mau), nguon_so.MOC
         for r in db.execute(f"""SELECT ngay, SUM(don) don, SUM(tien) tien FROM (
               SELECT ngay, chot don, CASE WHEN chot=1 OR doi=1 THEN doanh_thu ELSE 0 END tien FROM ds_dong WHERE ngay<:moc AND ngay BETWEEN :tu AND :den
               UNION ALL SELECT substr(o.created,1,10), o.loai<>'Đổi', o.total FROM orders o WHERE {nguon_so.TU_DON} AND substr(o.created,1,10) BETWEEN :tu AND :den) GROUP BY ngay""",

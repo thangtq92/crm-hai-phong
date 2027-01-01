@@ -10,14 +10,18 @@ def _co(db):
                       '(SELECT COUNT(*) FROM scores WHERE mau=1) ph').fetchone()
 
 
+def co_that(db):
+    return bool(db.execute('SELECT 1 FROM customers WHERE mau=0 LIMIT 1').fetchone())
+
+
 def _tao_duoc(db):
-    """Đang lấy đơn thật từ nơi bán, hoặc đã chạy thật, thì không tạo mẫu nữa: hai thứ trộn vào nhau là số sai.
+    """Đã có khách thật, đang lấy đơn thật từ nơi bán, hoặc đã chạy thật, thì không tạo mẫu nữa: hai thứ trộn vào nhau là số sai.
     Dự án Dịch vụ chỉ nạp mẫu lúc mới tạo, từ Trung tâm (tao_moi)."""
-    if du_an.DV or any(cau_hinh(db, k).get('bat') for k in du_an.D['ket_noi']):
+    if du_an.DV or co_that(db) or any(cau_hinh(db, k).get('bat') for k in du_an.D['ket_noi']):
         return False
     if type(du_an.luat()).mau is not Luat.mau:
         return True
-    return not du_an.D['ket_noi'] and not db.execute('SELECT 1 FROM customers WHERE mau=0').fetchone()
+    return not du_an.D['ket_noi']
 
 
 def tao_moi(db, nguoi):

@@ -1,18 +1,43 @@
-"""Kiểm Trang của tôi, Bảng vinh danh, câu của ngày, dữ liệu mẫu, hiệu năng: ai xem được gì, số cộng đúng, xóa mẫu là hết mẫu.
+"""Kiểm Trang của tôi, Bảng vinh danh, câu của ngày, hiệu năng: ai xem được gì, số cộng đúng, chỗ chưa có số thì để trống, không có số và người mẫu.
 Chạy: python -X utf8 -B trung_tam/kiem/trang_toi_kiem.py"""
 import os
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ns_du_an import May360, goi, ng  # noqa: E402
+import ns_du_an  # noqa: E402
+from ns_du_an import goi, ng  # noqa: E402
+
+# Dự án giả có tệp hong thì không trả số, có tệp chi-mau thì báo là mới chỉ có khách mẫu
+ns_du_an.GIA = ns_du_an.GIA.replace('g.so_ngay, g.H.lam = so_ngay, lam\n', '''
+goc = so_ngay
+def so_ngay(tu, den):
+    co = lambda t: os.path.exists(os.path.join(os.path.dirname(T), t))
+    if co('hong'):
+        raise OSError('thử: dự án không trả số')
+    return goc(tu, den) | ({'chi_mau': True} if co('chi-mau') else {})
+g.so_ngay, g.H.lam = so_ngay, lam
+''')
+
+
+class May360(ns_du_an.May360):
+    def co(self, *ma, ten=''):
+        """Đặt cờ ten cho các dự án; ten trống là bỏ mọi cờ."""
+        for i in ma:
+            for t in ([ten] if ten else ['hong', 'chi-mau']):
+                tep = os.path.join(self.tam, i, t)
+                if ten:
+                    open(tep, 'w').close()
+                elif os.path.exists(tep):
+                    os.remove(tep)
+
 
 NAY = time.strftime('%Y-%m-%d')
 with May360(0) as m:
     kt = m.kt
     m.gio(NAY + 'T09:00:00')
     for ma in ('mot', 'hai', 'ba', 'bon'):
-        m.ghi_so(ma, goi([ng(1, 'Quản lý cũ', tien=5_000_000, don=4), ng(2, 'Người chưa nối', tien=9_000_000, don=6), ng(3, 'Người cấp quản lý', tien=99_000_000, don=9, ql=True)]) | ({'nguon': dict(ten='POS', luc=NAY + 'T08:50:00', chu='POS, lúc 08:50', cho=dict(so=2, tien=9, chu='Chờ xác nhận: 2 đơn'))}))
+        m.ghi_so(ma, goi([ng(1, 'Quản lý cũ', tien=5_000_000, don=4), ng(2, 'Người chưa nối', tien=9_000_000, don=6), ng(3, 'Người cấp quản lý', tien=99_000_000, don=9, ql=True), ng(4, 'Nhân viên dùng thử', tien=88_000_000, don=8, mau=1)]) | ({'nguon': dict(ten='POS', luc=NAY + 'T08:50:00', chu='POS, lúc 08:50', cho=dict(so=2, tien=9, chu='Chờ xác nhận: 2 đơn'))}))
     chu, a = m.nguoi('chu'), m.nguoi('a')
     T = '/tt/api/'
 
@@ -28,7 +53,7 @@ with May360(0) as m:
     s, c = chu.get(T + 'trang-toi')
     kt('Chủ thấy số của công ty', s == 200 and c['cty'] is not None and 'tien' in c['cty'], c.get('cty'))
     kt('Nhân viên không xem được hiệu năng, danh sách câu', [a.get(T + d)[0] for d in ('hieu-nang', 'cham-ngon')] == [403, 403])
-    kt('Nhân viên không xóa được dữ liệu mẫu, không sửa được câu', [a.post(T + 'mau-hien', {'hien': False})[0], a.post(T + 'cham-ngon', {'san': True})[0]] == [403, 403])
+    kt('Nhân viên không sửa được câu', a.post(T + 'cham-ngon', {'san': True})[0] == 403)
     kt('Khoảng ngày, kỳ sai thì báo lỗi, không hỏng', [a.get(T + d)[0] for d in ('trang-toi?tu=2026-13-01&den=x', 'trang-toi?tu=2020-01-01&den=2026-12-01', 'vinh-danh?ky=nam')] == [400, 400, 400])
     kt('Trang làm việc là màn đầu, ai cũng có quyền', 'trang-toi' in a.get(T + 'toi')[1]['user']['quyen'] and a.get('/')[0] == 200)
 
@@ -46,17 +71,43 @@ with May360(0) as m:
     kt('Tên và thứ hạng thì ai cũng thấy như nhau', [(d['hang'], d['ten']) for d in va['sale']['ds']] == [(d['hang'], d['ten']) for d in sale])
     kt('Không quá năm người mỗi mặt', all(len(x['ds']) <= 5 for x in vc.values()))
 
-    # ---------- Dữ liệu mẫu ----------
-    mau = [k for k, x in vc.items() if x['mau']]
-    kt('Mặt chưa có nguồn thì hiện mẫu, tên nào cũng ghi rõ là Mẫu', 'ads' in mau and all(d['ten'].startswith('Mẫu: ') and d['tk'] is None for k in mau for d in vc[k]['ds']), mau)
-    kt('Có số thật thì không lẫn mẫu', not any(d['ten'].startswith('Mẫu') for x in vc.values() if not x['mau'] for d in x['ds']))
-    kt('Giá trị lạ bị từ chối', chu.post(T + 'mau-hien', {'hien': 'x'})[0] == 400)
-    s, r = chu.post(T + 'mau-hien', {'hien': False})
-    v2, t2 = chu.get(T + 'vinh-danh?ky=thang')[1]['mat'], a.get(T + 'trang-toi')[1]
-    kt('Xóa mẫu: hết sạch ở mọi nơi, số thật còn nguyên', s == 200 and not any(x['mau'] for x in v2.values()) and not t2['mau'] and v2['sale']['ds'] == sale, v2)
-    kt('Xóa mẫu có ghi nhật ký', 'Xóa hết dữ liệu mẫu' in str(chu.get(T + 'nhat-ky')[1]))
-    chu.post(T + 'mau-hien', {'hien': True})
-    kt('Hiện lại được', chu.get(T + 'vinh-danh?ky=thang')[1]['mat']['ads']['mau'])
+    # ---------- Không còn số, người không có thật ----------
+    kt('Mặt chưa có nguồn thì để trống, không có người mẫu', not any(x['mau'] for x in vc.values()) and vc['ads']['ds'] == [] and not any('Mẫu' in d['ten'] for x in vc.values() for d in x['ds']), vc)
+    kt('Nhân viên mẫu còn đứng tên đơn thật không lên bảng vinh danh', not any('dùng thử' in d['ten'] for d in sale), sale)
+    nguoi_la = m.nguoi('la').get(T + 'trang-toi')[1]
+    kt('Người chưa vào dự án nào: chưa có số, không hiện số ví dụ', nguoi_la['so'] is None and nguoi_la['bay'] is None and nguoi_la['mau'] is False, nguoi_la)
+    kt('Bỏ hẳn đường hiện số mẫu', chu.post(T + 'mau-hien', {'hien': True})[0] == 404)
+    kt('Mẫu mục tiêu không kèm con số nào', (lambda ds: ds and all(k['dau'] is None and k['dich'] is None and k['chieu'] in ('len', 'xuong') for i in ds for k in i['kq']))(chu.get(T + 'viec/mau')[1]['ds']))
+
+    def lay_lai(luc):
+        """Cho số đã gom thành cũ rồi mở Tổng quan để CRM lấy lại, chờ tới khi lấy xong."""
+        m.crm('UPDATE so_nay SET luc=?', luc)
+        for _ in range(60):
+            d = chu.get(T + 'tong-quan')[1]['ds']
+            if not any(i['dang_lay'] for i in d):
+                return d
+            time.sleep(.25)
+    qua = time.strftime('%Y-%m-%d', time.localtime(time.time() - 86400))
+    luong = chu.get(T + 'ns/luong/thang?thang=' + NAY[:7])
+    bay = chu.get(T + 'trang-toi')[1]['cty']['bay']
+    kt('Bảy ngày đều gom được thì ngày nào cũng có số', len(bay) == 7 and all(v[2] == 40_000_000 for v in bay), bay)
+    m.co('mot', 'hai', 'ba', 'bon', ten='hong')
+    lay_lai(qua + 'T20:00:00')
+    bay = chu.get(T + 'trang-toi')[1]['cty']['bay']
+    kt('Ngày chưa gom được thì trống, ngày đã gom giữ số', bay[-1][2] is None and all(v[2] == 40_000_000 for v in bay[:-1]), bay)
+    m.co('mot', 'hai', 'ba', 'bon')
+    m.co('mot', 'hai', 'ba', 'bon', ten='chi-mau')
+    d = lay_lai(qua + 'T20:00:00')
+    c = chu.get(T + 'trang-toi')[1]['cty']
+    kt('Mọi dự án chỉ có khách mẫu: tổng công ty là chưa có số, không phải 0', all(i['ky'] == {} for i in d) and c['tien'] is None and all(v[2] is None for v in c['bay']), (d, c))
+    kt('Bảng lương không lấy số từ dự án: bỏ hay thêm số mẫu thì lương y nguyên', luong[0] == 200 and luong[1]['ds'] and chu.get(T + 'ns/luong/thang?thang=' + NAY[:7]) == luong, luong)
+    m.co('mot', 'hai', 'ba', 'bon')
+    m.co('mot', ten='chi-mau')
+    d = lay_lai(qua + 'T20:00:00')
+    c = chu.get(T + 'trang-toi')[1]['cty']
+    kt('Một dự án chỉ có khách mẫu thì không góp số, không kéo tổng của dự án khác về chưa có', [i['ma'] for i in d if not i['ky']] == ['mot'] and c['tien'] == 30_000_000, (d, c))
+    ma, r = chu.get(T + f"muc-tieu/so?nguon=doanh_so&ma=&quy={NAY[:4]}-{(int(NAY[5:7]) + 2) // 3}")
+    kt('Mục tiêu chung vẫn có số của các dự án thật', ma == 200 and r['nay'], r)
 
     # ---------- Câu của ngày ----------
     ds = chu.get(T + 'cham-ngon')[1]
