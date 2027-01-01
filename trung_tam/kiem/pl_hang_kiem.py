@@ -35,6 +35,28 @@ kt('huy hiệu Mượt: 10 việc gần nhất, vướng ở việc mới nhất
 b = viec(1, 30, 'kiem-thu') | {'tien_trinh': [{'ten': 'Gộp', 'luc': '2026-12-30T01:00', 'ai': 'pho-xay-dung', 'kq': 'Đã gộp'}, {'ten': 'Kiểm', 'luc': '2026-12-30T02:00', 'ai': ['kiem-thu', 'la']}, {'ten': 'Vào main', 'luc': '', 'ai': 'dua-len'}]}
 r = H.tinh([b], '2026-12-25')
 kt('ghi tên ở bước đã xong cũng là có việc; bước chưa làm, tên lạ thì không; ghi hai chỗ chỉ tính một lần', [r[m]['viec'] for m in ('pho-xay-dung', 'kiem-thu', 'dua-len')] == [1, 1, 0] and r['pho-xay-dung']['gan'][0]['ket_qua'] == 'Đã gộp' and r['kiem-thu']['gan'][0]['viec'] == 'Việc', r)
+# ---------- Chất lượng: đạt ngay lần đầu, phải làm lại ----------
+def tra(i, *buoc, **k):
+    return viec(i, 20, *k.pop('ma', ('lap-trinh-may', 'kiem-thu')), **k) | {'tien_trinh': [{'ten': 'B', 'luc': '' if b[2:] == ('cho',) else '2026-12-20T01:00', 'ai': b[0]} | ({'hong': 1} if b[1] else {}) for b in buoc]}
+
+
+MAY, MAN, THU, AT = 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat'
+chat = lambda ds, m=MAY: (lambda c: (c['lan'], c['dat1'], c['lai'], c['pt']))(H.tinh(ds, '2026-12-25')[m]['chat'])  # noqa: E731
+sach = [viec(i, 10, MAY, THU) for i in range(9)]
+kt('chất lượng: dưới 10 việc thì chưa nói tỷ lệ, đủ 10 thì nói', chat(sach) == (9, 9, 0, None) and chat([*sach, viec(9, 10, MAY)]) == (10, 10, 0, 100))
+hong = tra(9, (MAY, 0), (THU, 1), (MAY, 0), (THU, 0))
+kt('chất lượng: bị trả lại thì tỷ lệ của người làm giảm, người kiểm không bị tính', chat([*sach, hong]) == (10, 9, 1, 90) and chat([*sach, hong], THU) == (10, 10, 0, 100))
+kt('chất lượng: trả hai lần một việc là một việc không đạt, hai lần làm lại', chat([*sach, tra(9, (MAY, 0), (THU, 1), (MAY, 0), (THU, 1))]) == (10, 9, 2, 90))
+kt('chất lượng: lỗi tính cho bước làm gần nhất, bỏ qua bước kiểm đứng giữa', H.tra_lai(tra(1, (MAY, 0), (MAN, 0), (AT, 0), (THU, 1), ma=(MAY, MAN, AT, THU))) == {MAN: 1})
+kt('chất lượng: bước không ghi ai thì chỉ tính khi có đúng một người làm, không đoán', H.tra_lai(tra(1, (THU, 1))) == {MAY: 1} and H.tra_lai(tra(1, (THU, 1), ma=(MAY, MAN, THU))) == {})
+kt('chất lượng: việc đang làm mà đã bị trả thì tính ngay, chưa bị trả thì chưa tính; bước chưa làm không tính', chat([tra(1, (MAY, 0), (THU, 1), tt='dang')]) == (1, 0, 1, None) and chat([tra(1, (MAY, 0), tt='dang')]) == (0, 0, 0, None) and H.tra_lai(tra(1, (MAY, 0), (THU, 1, 'cho'))) == {})
+kt('chất lượng không đổi điểm, cấp, hạng', all(H.tinh([hong], '2026-12-25')[MAY][k] == H.tinh([viec(9, 20, MAY, THU)], '2026-12-25')[MAY][k] for k in ('diem', 'cap', 'hang')))
+kt('chưa có việc thì nói rõ', H.chat_luong(0, 0, 0)['chu'] == 'Chưa có việc nào để đo' and 'Chưa đủ số' in H.chat_luong(3, 1, 2)['chu'])
+from trung_tam import doi_marketing, doi_media, doi_quang_cao, phong_marketing as PM  # noqa: E402
+bon = [v['ma'] for v in DOI.VAI] + [v['ma'] for D in (doi_marketing, doi_media, doi_quang_cao) for v in PM._vai(D, []) if v['chat']['chu']]
+kt('đủ 54 agent của bốn phòng; ba phòng ngoài Công nghệ ai cũng có ô chất lượng', len(bon) == len(set(bon)) == 54, len(bon))
+so_kiem = open(os.path.join(GOC, 'trung_tam', 'kiem', 'so_hai_vai_kiem.py'), encoding='utf-8').read()
+kt('danh sách người kiểm khớp bài kiểm Sổ', repr(H.KIEM) in so_kiem)
 x = H.ho_so()
 kt('số thật khớp đếm lại từ các tệp Sổ', all(x[m]['viec'] == sum(m in H.nguoi(d) for d in S.doc() if d['kieu'] != 'tu_hoc') for m in S.AGENT))
 kt('trả ra JSON được, tối đa 5 việc gần đây', json.dumps(x) and all(len(v['gan']) <= H.GAN for v in x.values()))

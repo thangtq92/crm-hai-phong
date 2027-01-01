@@ -78,7 +78,7 @@ Nhập lại gói mới thì CRM cập nhật theo mã, không tạo trùng.
 
 ## Giao việc cho một agent
 
-1. Bấm vào agent, đọc mục Nhận, Trả, Không làm.
+1. Bấm vào agent, đọc mục Nhận, Trả, Không làm. Mục [[Chất lượng]] cho biết bao nhiêu việc đạt ngay lần đầu, phải làm lại mấy lần; dưới 10 việc thì ghi Chưa đủ số.
 2. Bấm [[Giao việc]], điền các ô rồi gửi.
 3. Mỗi việc đều qua người làm, người kiểm chéo, bản chốt, rồi mới tới bạn duyệt.
 

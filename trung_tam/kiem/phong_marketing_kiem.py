@@ -91,6 +91,12 @@ with May(8761) as m:
        and next(v['o'] for v in r['vai'] if v['ma'] == 'media-bien-kich') == ca and len(r['nghen']) <= 10, r['nghen'])
     kt('dự án nào cũng có tên, loại, chỗ cho logo', all(set(x) == {'ma', 'ten', 'loai', 'logo'} for x in r['du_an']), r['du_an'])
     from trung_tam import phong_marketing as PM
+    from trung_tam import mkt_gop as MG
+    nen_ = {'video': {}, 'kpi': {}, 'cd': [], 'bai': [], 'cong': False, 'tre': 0, 'cho_lau': 0, 'dang7': 0, 'ctx': 0}
+    vai_ = lambda **k: nen_ | {'vai': {'mkt-a': {'ten': 'A', 'ban': 1, 'bat': 1, 'dang': 0, 'cho': 0, 'hong': 0, 'dat7': 0, 'cuoi': ''} | k}}  # noqa: E731
+    g = MG.so([vai_(), vai_(lan=8, dat1=6, lai=3), vai_(lan=4, dat1=3, lai=1)])['vai']['mkt-a']
+    kt('chất lượng cộng giữa các dự án, dự án còn bản cũ chưa gửi thì không hỏng', (g['lan'], g['dat1'], g['lai']) == (12, 9, 4) and 'lan' not in MG.so([vai_()])['vai']['mkt-a'], g)
+    kt('vai chưa có việc thì màn ghi rõ', all('Chưa có việc' in v['chat']['chu'] for v in r['vai']), [v['chat'] for v in r['vai']][:2])
     rong = {'vai': {}, 'video': {'buoc': [0] * 6, 'tre': 0, 'cho_chi': 0}, 'cong': '', 'tre': 0, 'cho_lau': 0, 'cd': [0, 0]}
     kt('gộp nhiều dự án đều chưa nạp đội thì vẫn nhắc nạp, có dự án đã nạp thì mới bỏ bớt câu nhắc', any('thiếu 12 vai' in k['chu'] for k in PM.nghen_da('a', 'mkt', rong, 12, 'A', False)) and not PM.nghen_da('a', 'mkt', rong, 12, 'A'))
     kt('bảng chọn dự án chuyển trang qua App.roi, App.diToi: gán location.href thì điện thoại bấm không đi đâu', 'pmkMo(b.dataset.pmkDen' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'phong-marketing.js'), encoding='utf-8').read() and not any('location.href =' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', t), encoding='utf-8').read() for t in ('phong-marketing.js', 'loc-da.js')))

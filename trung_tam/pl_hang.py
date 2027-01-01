@@ -2,6 +2,7 @@
 
 Tính hết từ trường agent của Sổ yêu cầu, không ai chấm tay và không có bảng riêng. Việc không ghi agent nào làm thì không tính cho ai, không đoán.
 Người làm lấy từ trường agent, thêm những ai được ghi ở từng bước (tien_trinh.ai) đã xong của việc đó.
+Chất lượng (chat): việc đã xong hoặc đã bị trả lại thì tính, đạt ngay lần đầu là chưa bị trả lần nào. Chỉ là số đo: không chặn việc, không đổi quyền, không cộng trừ điểm.
 Điểm: việc đã lên bản 10, làm xong chờ lên bản 5, có ghi bài học thêm 3. Mỗi agent một lần cho mỗi việc."""
 from . import so_yeu_cau as S
 from .nen import lui_ngay
@@ -17,6 +18,8 @@ HUY = (  # (mã, tên, điều kiện, cần bao nhiêu)
     ('chia_se', 'Chia sẻ', '5 việc có ghi bài học', 5),
     ('tram_tran', 'Trăm trận', 'Làm xong 100 việc', 100))
 GAN = 5
+DU = 10  # dưới từng này việc thì chưa nói tỷ lệ: một việc hỏng đã kéo lệch quá nhiều
+KIEM = ('kiem-thu', 'bao-mat', 'trai-nghiem', 'pho-chat-luong')  # người kiểm: báo hỏng là làm đúng việc, không bị tính là phải làm lại
 RONG = ('', 'không có', 'khong co', 'chưa có')
 
 
@@ -59,6 +62,26 @@ def nguoi(d):
     return kq
 
 
+def chat_luong(lan, dat1, lai):
+    """lan: việc đã có kết quả, dat1: đạt ngay lần đầu, lai: số lần phải làm lại -> {lan, dat1, lai, pt: phần trăm hoặc None khi chưa đủ số, chu}. Dùng chung cho cả bốn phòng AI."""
+    pt = dat1 * 100 // lan if lan >= DU else None
+    chu = 'Chưa có việc nào để đo' if not lan else f'Chưa đủ số, mới {lan} việc, cần từ {DU}' if pt is None else f'Đạt ngay lần đầu {dat1} trên {lan} việc, {pt}%'
+    return {'lan': lan, 'dat1': dat1, 'lai': lai, 'pt': pt, 'chu': f'{chu}. Phải làm lại {lai} lần' if lai else chu}
+
+
+def tra_lai(d):
+    """{mã người làm: số lần bị trả} trong một dòng Sổ. Bước kiểm có hong thì tính cho bước làm gần nhất đứng trước nó.
+    Các bước trước không ghi ai làm thì lấy từ trường agent, chỉ khi có đúng một người làm; còn lại không tính cho ai, không đoán."""
+    kq, buoc = {}, [b for b in d.get('tien_trinh') or () if b.get('luc')]
+    lam = lambda ai: {m for m in (ai if isinstance(ai, list) else [ai]) if m in S.AGENT and m not in KIEM}  # noqa: E731
+    chung = lam([a['ma'] for a in d.get('agent') or []])
+    for i, b in enumerate(buoc):
+        if b.get('hong'):
+            for m in next((x for t in reversed(buoc[:i]) if (x := lam(t.get('ai') or ()))), chung if len(chung) == 1 else ()):
+                kq[m] = kq.get(m, 0) + 1
+    return kq
+
+
 def co_viec(tu):
     """Những agent có việc ghi tên từ ngày này, tính cả việc đang làm."""
     return set().union(*(nguoi(d) for d in S.doc() if d['kieu'] != 'tu_hoc' and _ngay(d) >= tu))
@@ -74,15 +97,18 @@ def luat():
 
 def tinh(so, tuan):
     """so: các dòng Sổ. tuan: ngày đầu của 7 ngày gần nhất. -> {mã agent: hồ sơ}."""
-    cua = {m: [] for m in S.AGENT}
+    cua, tra = {m: [] for m in S.AGENT}, {m: [] for m in S.AGENT}  # tra: số lần bị trả của từng việc đã có kết quả
     for d in sorted((d for d in so if d['kieu'] != 'tu_hoc'), key=lambda d: d['luc'], reverse=True):
+        lai = tra_lai(d)
         for a in nguoi(d).values():
             cua[a['ma']].append((d, a))
+            if d['tt'] in DIEM or a['ma'] in lai:
+                tra[a['ma']].append(lai.get(a['ma'], 0))
     kq = {}
     for m, ds in cua.items():
         xong = [d for d, _ in ds if d['tt'] in DIEM]
         diem = sum(DIEM[d['tt']] + BAI * _co(d.get('bai_hoc')) for d in xong)
-        kq[m] = {'ma': m, 'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in xong), 'cho_len': sum(d['tt'] == 'cho_len' for d in xong), 'tuan': sum(_ngay(d) >= tuan for d in xong), 'diem': diem, 'cap': cap(diem), 'huy': _huy(xong, tuan),
+        kq[m] = {'ma': m, 'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in xong), 'cho_len': sum(d['tt'] == 'cho_len' for d in xong), 'tuan': sum(_ngay(d) >= tuan for d in xong), 'diem': diem, 'cap': cap(diem), 'huy': _huy(xong, tuan), 'chat': chat_luong(len(tra[m]), tra[m].count(0), sum(tra[m])),
                  'gan': [{'id': d['id'], 'luc': d['luc'], 'tt': d['tt'], 'ban': d.get('ban', ''), 'viec': a['viec'], 'ket_qua': a['ket_qua']} for d, a in ds[:GAN]]}
     for r in kq.values():  # bằng điểm thì cùng hạng; chưa có điểm thì chưa xếp
         r['hang'] = 1 + sum(o['diem'] > r['diem'] for o in kq.values()) if r['diem'] else None

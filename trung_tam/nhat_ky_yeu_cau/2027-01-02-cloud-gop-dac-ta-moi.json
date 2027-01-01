@@ -32,5 +32,67 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 02/01, đặc tả mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJssuacy7hxp7zgYmE8",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "ma": "claude/keen-ride-3hlz3q",
+  "duyet": [],
+  "id": "cloud-0201-kh21-kh22",
+  "luc": "2027-01-02T00:18",
+  "hoi": "Làm KH-21 và KH-22",
+  "ket_qua": "Đang làm trên nhánh, chưa gộp.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "phieu": {
+   "muc_tieu": "KH-21: 19 ca golden gọi vào mã đang chạy, bản nào lên cũng tự kiểm. KH-22: đủ 54 agent có tỷ lệ đạt lần đầu và số lần làm lại, tính từ dữ liệu đang có.",
+   "pham_vi": "Bài kiểm ở loi/kiem, trung_tam/kiem, du_an/msmile/kiem. Cách tính ở trung_tam/pl_hang.py, loi/crm/dv_mkt_so.py, trung_tam/mkt_gop.py. Hồ sơ agent ở Phòng Lập trình và ba phòng Marketing, Media, Quảng cáo.",
+   "phai": [
+    "Mỗi ca gọi hàm hoặc đường gọi thật, dữ liệu bịa",
+    "Ca nào mã làm khác đặc tả thì báo rõ, không tự sửa mã cho khớp",
+    "Chất lượng tính từ Sổ và lượt Trợ lý chuyên môn, không ai chấm tay",
+    "Dưới 10 việc ghi Chưa đủ số",
+    "Một việc chỉ tính một lần cho mỗi agent"
+   ],
+   "khong": [
+    "So tệp dữ liệu với chính nó",
+    "Gọi AI hay dịch vụ thật",
+    "Ghi số điện thoại, tên khách thật vào kho",
+    "Chặn việc theo cấp bậc, cho điểm đổi quyền",
+    "Tạo bộ mã agent khác",
+    "Gộp vào main"
+   ],
+   "xong": [
+    "Cố ý làm hỏng một chỗ thì đúng ca đó báo",
+    "Bộ ca chạy trong bộ kiểm trên GitHub",
+    "Đủ 54 agent có hồ sơ, ai chưa có việc thì ghi rõ",
+    "Việc bị trả lại làm giảm tỷ lệ đạt đúng người"
+   ],
+   "vi_du": "Agent có 12 lượt đã duyệt, 9 lượt đạt ngay vòng một, 3 lượt bị trả lại một lần: đạt lần đầu 75%, làm lại 3 lần."
+  },
+  "tien_trinh": [
+   {
+    "ten": "Viết phiếu",
+    "luc": "2027-01-02T00:18"
+   },
+   {
+    "ten": "Viết mã và bài kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Agent khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp vào main",
+    "luc": ""
+   }
+  ]
  }
 ]

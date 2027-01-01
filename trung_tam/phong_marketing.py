@@ -2,7 +2,7 @@
 
 Không có bảng riêng. Việc của agent, chiến dịch, bài, video lấy từ dự án (loi/crm/dv_mkt_so.py); khách lấy từ Khách từ landing. Chỉ hiện số đếm, không tên khách.
 Khách tính vào một ngành khi link đăng có utm_campaign bắt đầu bằng nganh-<mã ngành>, mã ở linh_vuc.py. Ví dụ nganh-my_pham."""
-from . import doi_marketing, doi_media, doi_quang_cao, du_an, goi_thue, linh_vuc, mkt_gop, nen, phan_luong, phong_quang_cao
+from . import doi_marketing, doi_media, doi_quang_cao, du_an, goi_thue, linh_vuc, mkt_gop, nen, phan_luong, phong_quang_cao, pl_hang
 from .nen import Loi, lui_ngay, route, rows
 
 DOI = {'mkt': doi_marketing, 'media': doi_media, 'qc': doi_quang_cao}
@@ -128,9 +128,9 @@ def _buoc(D, so, vai, chinh):
 
 
 def _vai(D, kq):
-    """Vai của đội kèm số đã gộp (nay) và các dự án đã nạp vai đó (o), để màn biết giao việc được vào đâu."""
+    """Vai của đội kèm số đã gộp (nay), chất lượng (chat) và các dự án đã nạp vai đó (o), để màn biết giao việc được vào đâu."""
     co = (mkt_gop.so([s for _, s, _ in kq if s]) or {}).get('vai') or {}
-    return [v | {'nay': co.get(v['ma']), 'o': [d['ma'] for d, s, _ in kq if s and v['ma'] in s['vai']]} for v in D.VAI]
+    return [v | {'nay': co.get(v['ma']), 'chat': pl_hang.chat_luong(*((co.get(v['ma']) or {}).get(k, 0) for k in mkt_gop.CHAT)), 'o': [d['ma'] for d, s, _ in kq if s and v['ma'] in s['vai']]} for v in D.VAI]
 
 
 def tong(ma='', doi='mkt'):

@@ -644,6 +644,12 @@ ok('đưa một dòng lên: thành Đã lên', s == 200 and q('SELECT tt,ten_cam
 n = len(F.post); ok('không lên hai lần', nhan_ban('10', ke_hoach=i, ngan_sach=250000)[0] == 409 and api('GET', 'khung', dict(ke_hoach=str(i)))[0] == 409 and len(F.post) == n)
 lam_moi(); n = len(F.post)
 ok('dòng chưa duyệt, camp khác tài khoản đề xuất thì không lên', [nhan_ban('10', ke_hoach=kh(tt='de_xuat'), ngan_sach=250000)[0], nhan_ban('10', ke_hoach=kh(tk='TK2', stt=2), ngan_sach=250000)[0]] == [400, 400] and len(F.post) == n)
+# ---------- Ca golden TC-15: tiền quảng cáo chỉ đổi khi có người được phép bấm ----------
+lam_moi(); n = len(F.post); D15 = dict(tien=300000, cu=250000)
+ok('TC-15: người không có quyền thì không đổi được ngân sách', lenh('camp', '10', 'ngan_sach', ai=XEM, **D15)[0] == 403 and len(F.post) == n)
+dat(bat=False); r15 = lenh('camp', '10', 'ngan_sach', **D15)[0], nhan_ban('10', ngan_sach=300000)[0]; dat()
+ok('TC-15: chưa bật điều khiển Facebook thì không lệnh nào đi', r15 == (409, 409) and len(F.post) == n, r15)
+ok('TC-15: kế hoạch chưa duyệt thì không lên', nhan_ban('10', ke_hoach=kh(tt='de_xuat', stt=15), ngan_sach=250000)[0] == 400 and len(F.post) == n)
 # ---------- Quyền Page, mẫu quảng cáo ----------
 lam_moi(); d = nhan_ban('10', 'Mẫu', ngan_sach=300000)[1]; b_ = F.con('bai', campaign_id=viec(d['id'])['moi_id'])
 ok('bài mới dùng đúng mẫu của bài gốc, kiểm trước mọi bài', len(b_) == len(F.thu) == 3 and {x['bang'] for x in b_} == {'creative_id'} and all(x['mau'] == F.o[x['source_ad_id']]['mau'] for x in b_), (b_, F.thu))
