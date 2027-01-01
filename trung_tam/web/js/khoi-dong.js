@@ -112,7 +112,7 @@ App.mo = async () => {
       ${sangKhu ? html`<div class="ben-nhom">${mucNgoai(sangKhu)}</div>` : ''}
       <div class="toi"><button type="button" data-ttk>${chuDau(App.me.ten, '', App.me)}<span><b>${App.me.ten}</b><small>${App.me.ten_vai}</small></span></button><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button></div></nav>
     <div class="phai"><header class="tren"><b class="tt-ten">${(QT ? 'Quản trị ' : 'CRM ') + CTY}</b><div class="ten-man"><div class="hieu-dd"><img src="/tt/img/logo-trang.png" alt="Hải Phong Global"><small><b>${TEN_KHU}</b></small></div><span></span></div>${nutTaiLai()}
-      <button type="button" class="nut-icon chi-dd" data-ttk aria-label="Tài khoản của tôi">${App.me.anh ? chuDau(App.me.ten, 'be', App.me) : icon('nguoi')}</button></header>${NHAC_GOI ? html`<p class="goi-nhac ${/hết hạn|Chưa đọc/.test(NHAC_GOI) ? 'het' : ''}" role="status">${NHAC_GOI}</p>` : ''}<main id="trang"></main></div>
+      <button type="button" class="nut-icon chi-dd" data-ttk aria-label="Tài khoản của tôi">${App.me.anh ? chuDau(App.me.ten, 'be', App.me) : icon('nguoi')}</button></header>${NHAC_GOI ? html`<p class="goi-nhac ${/hết hạn|Chưa đọc/.test(NHAC_GOI) ? 'het' : ''}" role="status">${NHAC_GOI}${App.me.vai === 'chu' && /hết hạn|Chưa đọc/.test(NHAC_GOI) ? html` <a href="/admin#cai-dat-ht?muc=dl">Tải dữ liệu</a>` : ''}</p>` : ''}<main id="trang"></main></div>
     <nav class="duoi" aria-label="Màn hay dùng"></nav></div>`);
   const goc = $('.khung'); App.khungApp();
   App.thanhDuoi({ nhom: nhomMenu.map(n => n[1]), ghim, macDinh, ten: i => TEN_NGAN[i] || tenMenu(i), o: 5, giua: '', khoa: `hay-mo:${khu}:${App.me.id}` }); /* đổi theo nhóm đang mở, xem khung-app.js */

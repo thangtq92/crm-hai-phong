@@ -126,6 +126,7 @@
     "cai-dat-ht.bm": "cai-dat-he-thong#giu-tai-khoan-an-toan",
     "cai-dat-ht.gio": "cai-dat-he-thong#gio-lam-va-cham-cong",
     "cai-dat-ht.sl": "giu-ban-sao-du-lieu",
+    "cai-dat-ht.dl": "tai-tron-du-lieu",
     "nhat-ky.truy-cap": "nhat-ky-su-dung#co-ai-vao-la-khong",
     "mkt-noi-dung.kenh": "ke-hoach-noi-dung#buoc-3-giu-nhip-tung-kenh",
     "mkt-quang-cao.camp": "quang-cao-co-lai-khong#buoc-1-len-camp",
@@ -332,6 +333,7 @@
             "khach-tu-landing",
             "phong-marketing-va-media",
             "giu-ban-sao-du-lieu",
+            "tai-tron-du-lieu",
             "nap-du-lieu-cu",
             "suc-khoe-he-thong",
             "nhat-ky-su-dung"

@@ -96,7 +96,7 @@ sua | [[Sửa gói]] | Gia hạn, thêm người, thêm dự án, bật tắt t�
 | Lúc nào | Khách thấy gì |
 |---|---|
 | Còn {{trung_tam/goi_thue.py:NHAC}} ngày | Chủ công ty thấy dòng nhắc trên đầu trang |
-| Quá hạn | Cả công ty vẫn đăng nhập, xem, tải dữ liệu, nhưng không ghi thêm được |
+| Quá hạn | Cả công ty vẫn đăng nhập, xem, tải dữ liệu, nhưng không ghi thêm được. Chủ công ty tự [tải trọn dữ liệu](tai-tron-du-lieu) được |
 | Gia hạn xong | Dùng tiếp ngay, dữ liệu còn nguyên |
 
 ## Khách nào đang bỏ bê phần mềm
