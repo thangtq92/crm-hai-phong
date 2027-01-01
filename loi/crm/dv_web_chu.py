@@ -122,7 +122,7 @@ def cham(b, w, cam=(), trang=''):
         ds.append(dict(ma=ma, nhom=nhom, ten=ten, dat=bool(dat), muc='chan' if chan else 'nen', cach=cach))
     them('seo', 'noi_dung', 'Bài có nội dung', n >= 50, f'Bài mới có {n} chữ. Viết ít nhất 50 chữ', True)
     them('seo', 'mo_ta', 'Có mô tả cho trang tìm kiếm', w['mo_ta'], 'Viết một hai câu nói người đọc được gì, khoảng 120 đến 160 ký tự', True)
-    them('seo', 'cau_cam', 'Không dính câu cấm của dự án', not cam, 'Bỏ hoặc viết lại: ' + ', '.join(cam[:5]), True)
+    them('seo', 'cau_cam', 'Không dính câu cấm của dự án', not cam, 'Bỏ hoặc viết lại: ' + ', '.join(cam[:5]) if cam else '', True)
     them('seo', 'cho_trong', 'Không còn chỗ chờ điền', not CHO_TRONG.search('\n'.join((b['ten'], b['nd'] or '', w['tieu_de'], w['mo_ta']))), 'Tìm các chỗ ghi [CẦN XÁC NHẬN] trong bài và điền cho xong', True)
     them('seo', 'tieu_de_dai', 'Tiêu đề tìm kiếm dài vừa phải', 30 <= len(tieu) <= 65, f'Đang {len(tieu)} ký tự. Nên từ 30 đến 65')
     them('seo', 'mo_ta_dai', 'Mô tả dài vừa phải', 110 <= len(w['mo_ta']) <= 165, f"Đang {len(w['mo_ta'])} ký tự. Nên từ 110 đến 165")

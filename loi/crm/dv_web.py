@@ -75,7 +75,7 @@ def nut(b, w, user, dia_chi):
     dua = 'dang' in bai.duoc_lam(b | dict(tt=bai.LICH), user, set())  # bài Đã đăng: người từng bấm đăng được thì cập nhật được
     if b['tt'] == bai.LICH and dua:
         ds += [] if w['tt'] == 'dang' else ['hen'] if w['tt'] == 'hen' else ['nhap', 'hen']
-    if dua and (b['tt'] == bai.LICH or b['tt'] == bai.DANG and w['wp_id']):
+    if dua and (b['tt'] == bai.LICH or b['tt'] == bai.DANG and w['trang']):  # Đã đăng mà CRM chưa từng đưa lên là bài đăng tay: đưa nữa sẽ thành hai bài
         ds.append('dang')
     if w['wp_id'] and w['tt'] in ('hen', 'dang') and 'mo_lai' in bai.duoc_lam(b | dict(tt=max(b['tt'], bai.LICH)), user, set()):
         ds.append('go')
@@ -96,7 +96,8 @@ def gio_hen(b):
 # ---------- Ghi các ô website ----------
 def _ghi(db, i, d):
     db.execute('INSERT OR IGNORE INTO dv_web(bai_id,ma) VALUES(?,?)', (i, 'crmbai' + secrets.token_hex(8)))
-    db.execute(f"UPDATE dv_web SET {','.join(k + '=?' for k in d)} WHERE bai_id=?", (*d.values(), i))
+    if d:
+        db.execute(f"UPDATE dv_web SET {','.join(k + '=?' for k in d)} WHERE bai_id=?", (*d.values(), i))
 
 
 def luu(x, b):
