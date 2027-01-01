@@ -1,9 +1,11 @@
 """AI điền giúp phiếu đặt ấn phẩm: hỏi bằng AI có khóa và bằng phiên Claude Code, đọc kết quả bẩn, bỏ số bịa, không lộ tệp nội bộ, chỉ người hỏi xem được, học từ đơn trước. AI là máy giả ở 127.0.0.1."""
 import json
+import os
+import threading
 import time
 
 from kiem.dv_ap import BAI, _lam, sua_khai
-from kiem.dv_tc import dung
+from kiem.dv_tc import dat, dung
 from kiem.dv_tc_gui import P, TK, URL, V
 from kiem.tc_gia import KHOA
 
@@ -25,8 +27,44 @@ def kiem(t):
     g = dung(t)
     try:
         _chay(t, t.ok, g)
+        for lan in range(2):  # mỗi lần mở máy chủ chỉ được mở mười phiên điền phiếu một giờ, nên chia hai đợt
+            t.mo_lai(CRM_DU_AN=t.du_an, CLAUDE_GOC=g.goc, OPENAI_GOC=g.goc, GEMINI_GOC=g.goc)
+            _dua(t, t.ok, g, f'phiên, đợt {lan + 1}', 5)
+        t.ql.post('dv/tc/cong', ma='claude', khoa=KHOA['claude'], mat_khau=t.mk)
+        _dua(t, t.ok, g, 'AI có khóa', 12)
     finally:
         g.tat()
+
+
+def _dua(t, ok, g, ten, so):
+    """Một lệnh hỏi hỏng đúng lúc lưu, sau khi luồng nền đã mở, chạy song song với một lệnh tốt được cấp lại đúng mã đó."""
+    for c in ("CREATE TRIGGER thu_cham AFTER INSERT ON dv_ap_gy WHEN new.sp LIKE 'HONGSP%' BEGIN INSERT INTO so_cho(id) SELECT -5 WHERE (WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<1500000) SELECT COUNT(*) FROM n)>0; END",
+              "CREATE TRIGGER thu_hong BEFORE DELETE ON so_cho WHEN old.id=-5 BEGIN SELECT RAISE(ROLLBACK,'thử hỏng'); END"):
+        t.sql(c)
+    g.tra['lam'], dau, dau_nhan, kq = tra(pa(1)), len(g.mo), len(g.nhan), []
+    hoi = lambda m, sp: kq.append((sp[:3], *m.post('dv/ap/goi-y', loai='anh', sp=sp, mo_ta='Shop thời trang bán lẻ')))  # noqa: E731
+    for n in range(so):
+        h = threading.Thread(target=hoi, args=(t.ql, f'HONGSP{n}x'))
+        h.start()
+        time.sleep(.05)  # lệnh hỏng giữ khóa trước, lệnh tốt đứng chờ sẵn
+        hoi(t.s1, f'TOTSP{n}x')
+        h.join()
+    time.sleep(1)
+    for c in ('thu_cham', 'thu_hong'):
+        t.sql(f'DROP TRIGGER {c}')
+    tot = [r[2]['id'] for r in kq if r[:2] == ('TOT', 200)]
+    ok(f'{ten}: lệnh hỏng báo lỗi, lệnh tốt vẫn nhận', [r[1] for r in kq if r[0] == 'HON'] == [500] * so and len(tot) == so and not t.sql("SELECT 1 FROM dv_ap_gy WHERE sp LIKE 'HONGSP%'"), kq)
+    if 'phiên' in ten:
+        ok(f'{ten}: mỗi lệnh đã lưu mở đúng một phiên, lệnh hỏng không mở', sorted(m[2]['text'] for m in g.mo[dau:]) == sorted(f'Lượt {GOC + i}' for i in tot), ([m[2] for m in g.mo[dau:]], tot))
+    else:
+        ok(f'{ten}: lệnh hỏng không gọi AI, không mất tiền', len(g.nhan) - dau_nhan == so and not any('HONGSP' in x[2] for x in g.nhan[dau_nhan:]), len(g.nhan) - dau_nhan)
+    so_loi = os.path.join(t.tmp.name, 'loi.log')
+    with open(so_loi, encoding='utf-8') as f:
+        chu = f.read()
+    sach = chu.count('thử hỏng') >= so and chu.count('Error: ') == chu.count('thử hỏng') + chu.count('no such savepoint')
+    ok(f'{ten}: sổ lỗi chỉ có các lần cố ý làm hỏng', sach, chu[-1500:])
+    if sach:
+        os.truncate(so_loi, 0)
 
 
 def _chay(t, ok, g):
@@ -87,7 +125,7 @@ def _chay(t, ok, g):
     _lam(a, lu['luot_id'], BAI)
     b.post('dv/tc/luot/duyet', id=lu['luot_id'], dat=False, gop_y='GOPYTRA chữ nhỏ')
     _lam(a, lu['luot_id'], BAI)
-    b.post('dv/tc/luot/duyet', id=lu['luot_id'], dat=True, vong=2)
+    dat(b, lu['luot_id'], vong=2)
     ke = t.sql('SELECT id FROM dv_hm WHERE truoc_id=?', lu['hm_id'])[0][0]
     a.post('dv/hm/buoc', id=ke, viec='gui', nd='BAIHOC nền sáng')
     d = cho(hoi()[1]['id'])

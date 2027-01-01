@@ -58,7 +58,8 @@ const DvKq = (() => {
   /* Cấp 1 tới cấp chưa phải cuối: chỉ hỏi lại một câu, chưa hỏi hạn khách */
   const duyetCap = async (h, gui, sau) => {
     const con = conCho(h), giaiThich = con.length ? `Còn chờ ${con.map(tenCap).join(', ')} duyệt.` : `Duyệt xong thì chuyển sang cấp ${h.cap_nay + 1}: ${tenCap(h.ds_duyet[h.cap_nay].id)}.`;
-    if (await App.hoi(`Duyệt "${h.ten}"?`, { nut: h.so_cap > 1 ? `Duyệt cấp ${h.cap_nay}/${h.so_cap}` : 'Duyệt', giaiThich })) await App.lam(null, async () => { await gui({}); await sau(); }, 'Đã duyệt');
+    const nhac = DvAi.nhacKhach(h);
+    if (await App.hoi(`Duyệt "${h.ten}"?`, { nut: h.so_cap > 1 ? `Duyệt cấp ${h.cap_nay}/${h.so_cap}` : 'Duyệt', giaiThich: nhac ? `${nhac} ${giaiThich}` : giaiThich })) await App.lam(null, async () => { await gui({}); await sau(); }, 'Đã duyệt');
   };
   /* Người duyệt thêm từng cấp trong hộp sửa hạng mục. x: hạng mục, duyet: người có quyền duyệt */
   const CACH = [['0', 'Mọi người đều duyệt'], ['1', 'Một người duyệt là đủ']];

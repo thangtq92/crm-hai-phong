@@ -9,7 +9,7 @@ import logging
 import secrets
 import threading
 
-from . import core, dv_tc as T, dv_tc_cong as C
+from . import core, dv_tc as T, dv_tc_cong as C, dv_tc_so as S
 from .chong_don import ChongDon
 from .core import Loi, bay_gio
 from .nguon import goi_lich
@@ -66,16 +66,19 @@ def mo(db, l, luon=False):
         return
     d = dict(tt='dang', luc=bay_gio(), ma=secrets.token_hex(8))
     try:
+        if q := S.het_lan(db, S.da_mo(db, l)):
+            raise Loi(q)
         nhip(l['nguoi'])
     except Loi as e:
         return _ghi(db, l['id'], l['vong'], d | dict(tt='hong', cau=e.msg))
     _ghi(db, l['id'], l['vong'], d)
+    S.ghi(db, buoc_id=0, luot_id=l['id'], vong=l['vong'], cong='phien', model='', usd=0, tt='xong')  # mở phiên cũng là một lượt trong ngày
     threading.Thread(target=_nen, args=(l['id'], l['vong'], d['ma']), daemon=True, name='tro-ly-mo').start()
 
 
 def _con(db, lid, vong, ma):
     """Tình trạng của đúng lần gửi này, {} nếu lượt đã hủy, sang vòng khác hoặc đã có lần gửi mới."""
-    r = db.execute("SELECT v.mo FROM dv_tc_vong v JOIN dv_tc_luot l ON l.id=v.luot_id AND l.vong=v.so WHERE v.luot_id=? AND v.so=? AND l.tt NOT IN('dat','huy','nop')", (lid, vong)).fetchone()
+    r = db.execute("SELECT v.mo FROM dv_tc_vong v JOIN dv_tc_luot l ON l.id=v.luot_id AND l.vong=v.so WHERE v.luot_id=? AND v.so=? AND l.tt NOT IN('dat','huy','nop','qua')", (lid, vong)).fetchone()
     d = json.loads(r[0]) if r and r[0] else {}
     return d if d.get('ma') == ma else {}
 

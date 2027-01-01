@@ -14,7 +14,7 @@
     const t = Tc.ttBuoc(b.tt), l = r.luot;
     if (b.k === 'duyet') return t === 'dang' ? 'Chờ quyết định' : t === 'xong' ? b.tra ? 'Đã trả lại' : 'Đã duyệt đạt' : 'Chưa tới lượt';
     if (b.k === 'may') return t === 'xong' ? Tc.soMay(b.may) ? `${Tc.soMay(b.may)} chỗ cần xem` : 'Không thấy vấn đề' : 'Chưa tới lượt';
-    if (t === 'dang') return html`Đang làm ${Tc.dongHo(b)}`; if (t === 'hong') return 'Bị hỏng'; if (t === 'bo') return 'Đã dừng';
+    if (t === 'dang') return html`Đang làm ${Tc.dongHo(b)}`; if (t === 'hong') return b.thu_luc ? `Chờ thử lại ${b.thu_luc.slice(11, 16)}` : 'Bị hỏng'; if (t === 'bo') return 'Đã dừng';
     if (t === 'xong') { const g = Tc.thoiGian(b); return g ? (['chep', 'phien'].includes(b.cong) ? 'Đã nhận kết quả' : `Xong ${g}`) : 'Xong'; }
     return Tc.dangChay(l) && Tc.choTay?.(b) ? (b.cong === 'phien' ? r.gui?.song ? r.gui.nhan ? 'Claude đang làm' : 'Đã gửi Claude' : 'Chờ gửi Claude' : 'Chờ bạn dán kết quả') : 'Chưa tới lượt';
   };

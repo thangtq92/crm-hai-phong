@@ -24,4 +24,14 @@ powershell -ExecutionPolicy Bypass -File "C:\Users\ADMIN\Desktop\AGENT\crm-hai-p
 
 Trong gói `crm-…tgz` mỗi dự án là một tệp `.db`. Đưa dữ liệu cũ vào lại hệ thống là việc của người phụ trách phần mềm (`loi/khoi_phuc.py`), chưa có nút trên màn.
 
+Đưa `crm.db` cũ của Trung tâm vào lại thì lúc mở máy CRM tự nhận ra và đặt lại mốc: việc giao nhân sự AI đã duyệt từ trước không tự chạy lại, người duyệt bấm **Mở ở dự án** từng việc. Đừng chép tệp `yc-tro-ly-dau.json` từ nơi khác sang, cũng đừng xóa tệp đang có.
+
+Lúc đó CRM cũng tắt **Duyệt xong tự giao đội** và báo chuông cho người giao việc, vì dữ liệu cũ không nhớ những việc đã giao sau lúc sao lưu. Trước khi bật lại:
+
+1. Mở claude.ai/code, xem các phiên mở sau lúc sao lưu đang làm hay đã làm việc nào.
+2. Vào **Sổ yêu cầu > Duyệt việc > Chờ đội nhận**, đưa các việc đó ra khỏi hàng (**Lưu tạm** hoặc **Loại trừ**). Còn để trong hàng thì bật lại là CRM giao lần hai.
+3. Bấm **Bật**, nhập mật khẩu.
+
+Khởi động lại máy hay lên bản mới thì công tắc giữ nguyên.
+
 Chép bản mã hóa về máy này thay cho Drive: xem `HUONG-DAN-CHEP-VE-MAY.md`.

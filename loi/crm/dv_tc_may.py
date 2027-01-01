@@ -1,6 +1,7 @@
 """CRM tự soi bản chốt của Trợ lý chuyên môn, không gọi AI, không tốn tiền: câu cấm còn sót, con số không có trong bối cảnh hay đầu vào, số thẻ cần xác nhận."""
 import json
 import re
+import unicodedata
 
 from . import dv_bai, dv_tc_lenh as L
 
@@ -22,14 +23,24 @@ def cac_so(s):
     return ra
 
 
-def so_la(bai, nguon):
-    """Con số trong bài mà nguồn không có. Chỉ là lưới lọc: người duyệt vẫn đọc lại."""
-    co = set(cac_so(nguon))
+def so_la(bai, nguon, ngo=(), chac=''):
+    """Con số trong bài mà nguồn không có. Chỉ là lưới lọc: người duyệt vẫn đọc lại. ngo: số không được tính là có nguồn, trừ khi chac cũng có."""
+    co = set(cac_so(nguon)) - set(ngo) | set(cac_so(chac))
     return [v for k, v in cac_so(bai).items() if k not in co][:100]
 
 
-def soi(db, l, skill, gop_y, md):
-    """-> {tu_cam: [câu], so_la: [số], can_xn: n}. Nguồn chỉ gồm tệp đã được gửi cho AI, đầu vào và góp ý của người duyệt."""
+def _khach_neu(db, l):
+    """({số khách tự nêu khi trả lại hạng mục này}, chữ do dự án ghi ở hạng mục). Số của khách theo bài sang bước sau, lần sau, nên phải xét mọi lần khách trả."""
+    ds = [r[0] for r in db.execute("SELECT g.gop_y FROM dv_ai n JOIN dv_ai v ON v.hm_id=n.hm_id JOIN dv_tc_vong g ON g.luot_id=v.luot_id AND g.khach=1 WHERE n.luot_id=? ORDER BY v.id DESC LIMIT 60", (l['id'],))]
+    h = ds and db.execute('SELECT ten,mo_ta,xong_khi FROM dv_hm WHERE id=?', (l['hm_id'],)).fetchone()
+    return set(cac_so('\n'.join(ds))), '\n'.join(h) if h else ''
+
+
+def soi(db, l, skill, vong, md):
+    """-> {tu_cam: [câu], so_la: [số], can_xn: n}. Nguồn chỉ gồm tệp đã được gửi cho AI, đầu vào và góp ý của người duyệt. vong: {gop_y, khach}; số trong lời khách không tính là nguồn."""
     gui, _ = L.ctx_gui(db, skill)
-    nguon = '\n'.join([*(c['noi_dung'] for c in gui), l['de'], *json.loads(l['dau_vao']).values(), gop_y])
-    return dict(tu_cam=dv_bai.cau_cam(db, md), so_la=so_la(md, nguon), can_xn=md.upper().count('[CẦN XÁC NHẬN'))
+    md, truoc = unicodedata.normalize('NFC', md), L.ban_truoc(db, l)  # bản chốt bước trước đã soát số rồi nên được tính là nguồn
+    gop, (ngo, cua_ta) = '' if vong['khach'] else vong['gop_y'], _khach_neu(db, l)
+    chac = [*(c['noi_dung'] for c in gui), gop]
+    nguon = '\n'.join([*chac, l['de'], truoc[1], *json.loads(l['dau_vao']).values()])
+    return dict(tu_cam=dv_bai.cau_cam(db, md), so_la=so_la(md, nguon, ngo, '\n'.join([*chac, cua_ta])), can_xn=md.upper().count('[CẦN XÁC NHẬN'))

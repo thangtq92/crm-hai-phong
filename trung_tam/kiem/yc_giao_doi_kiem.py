@@ -122,6 +122,39 @@ with May(8761) as m:
     q.post(V, {'ids': [903]})
     dv = {v['id']: v for v in lat_het(V + '?moi=100')['ds'] if v.get('id')}
     kt('mới chép lệnh thì nói là Đã chép lệnh, không tính là đội đang làm', (dv[903]['ngan'], dv[903]['ten_tt'], dv[903]['phien']) == ('chep', 'Đã chép lệnh', ''), dv[903])
+    n = len(LUOT)
+    ma, r = giao(903)
+    x = q.get(D + '?ma=YC-903')[1]['ds'][0]
+    kt('việc mới chép lệnh thì giao thẳng được, có link phiên', ma == 200 and x['tt'] == 'gui' and x['phien'] == r['phien'] and len(LUOT) == n + 1 and json.loads(LUOT[-1][2]) == {'text': 'YC-903'}, (ma, r))
+    kt('đã có phiên rồi thì giao lại bị chặn, kể cả chép lệnh lại', giao(903)[0] == 409 and q.post(D, {'viec': 'gui', 'ids': [903]})[0] == 200 and giao(903)[0] == 409 and len(LUOT) == n + 1)
+    them(940)
+    them(941)
+    q.post(D, {'viec': 'gui', 'ids': [940, 941]})
+    ds_chep = q.get(D + '?tt=gui')[1]['chep']
+    kt('ngăn Đã giao đội nói rõ việc nào mới chép lệnh', set(ds_chep) == {940, 941} and q.get(D + '?tt=hang')[1]['chep'] == [], ds_chep)
+    KIEU['k'], n, kq, ai2 = 'cham', len(LUOT), [], m.nguoi('quyetthang')
+    ds = [threading.Thread(target=lambda n_: kq.append(n_.post(G, {'viec': 'giao', 'ids': [940]})[0]), args=(n_,)) for n_ in (q, ai2, q, ai2)]
+    [t.start() for t in ds]
+    [t.join() for t in ds]
+    KIEU['k'] = 'tot'
+    kt('hai người cùng bấm giao việc mới chép lệnh: một phiên', sorted(kq) == [200, 409, 409, 409] and len(LUOT) == n + 1, kq)
+    KIEU['k'], n = 'dut', len(LUOT)
+    ma = giao(941)[0]
+    KIEU['k'] = 'tot'
+    kt('mạng đứt giữa chừng: việc mới chép lệnh ở nguyên, bấm lại không mở thêm', ma == 424 and giao(941)[0] == 424 and len(LUOT) == n + 1 and q.get(D + '?ma=YC-941')[1]['ds'][0]['phien'] == '')
+    M.nen.DB_PATH = p
+    kt('chưa rõ kết quả thì để lại dấu trong dữ liệu, giao được thì gỡ', set(M.treo()) == {941}, M.treo())
+    cu_ = {k: getattr(M, k) for k in ('_doc', '_goi')}
+    # tiến trình này chưa từng gọi nên bộ nhớ trống, giống CRM vừa mở lại
+    M._doc, M._goi = (lambda: {'x': 1}), (lambda *a: kq.append('gọi') or 'x')
+    try:
+        M.giao(1, [941])
+        loai = ''
+    except M.LoiGiao as e:
+        loai = e.loai
+    for k, v in cu_.items():
+        setattr(M, k, v)
+    kt('CRM mở lại ngay sau lúc đứt mạng: vẫn không gọi lại', loai == 'chua_ro' and 'gọi' not in kq, loai)
     q.post(D, {'viec': 'dat', 'ids': [901], 'tt': 'hang'})
     kt('đưa lại vào hàng thì hết link phiên cũ', q.get(D + '?ma=YC-901')[1]['ds'][0]['phien'] == '')
     kt('sửa chữ việc đã giao thì về hàng và hết link', q.post('/tt/api/so-yeu-cau/muc', {'viec': 'sua', 'id': 902, 'hoi': 'Câu mới', 'uu': 1})[1] == {'ve_hang': True} and q.get(D + '?ma=YC-902')[1]['ds'][0]['phien'] == '')
@@ -135,22 +168,22 @@ with May(8761) as m:
 
     # ---------- Lỗi ----------
     cau = {}
-    for ten, k in (('401', (401, 'invalid')), ('403', (403, 'x')), ('404', (404, 'x')), ('429', (429, 'hourly fire limit')), ('het', (429, 'usage limit reached')), ('400', (400, 'paused')), ('500', (500, 'x')), ('503', (503, 'x')), ('chuyen', 'chuyen')):
+    for ten, k in (('401', (401, 'invalid')), ('403', (403, 'x')), ('404', (404, 'x')), ('429', (429, 'hourly fire limit')), ('het', (429, 'usage limit reached')), ('400', (400, 'paused')), ('503', (503, 'x')), ('chuyen', 'chuyen')):
         KIEU['k'], n = k, len(LUOT)
         ma, r = giao(905)
         cau[ten] = r.get('loi', '')
         kt(f'lỗi {ten}: báo rõ, việc ở nguyên ngăn, gọi đúng một lần', ma == 400 and ngan(905) == 'hang' and len(LUOT) == n + 1, (ma, r))
-    kt('mỗi lỗi một lý do dễ hiểu', all(w in cau[k] for k, w in {'401': 'Khóa sai', '404': 'Không còn lịch', '429': '25 phút', 'het': 'hết lượt dùng', '400': 'tạm dừng', '500': 'sự cố', '503': 'sự cố', 'chuyen': 'địa chỉ lạ'}.items()), cau)
+    kt('mỗi lỗi một lý do dễ hiểu', all(w in cau[k] for k, w in {'401': 'Khóa sai', '404': 'Không còn lịch', '429': '25 phút', 'het': 'hết lượt dùng', '400': 'tạm dừng', '503': 'sự cố', 'chuyen': 'địa chỉ lạ'}.items()), cau)
     kt('không đi theo chuyển hướng', not any(x[0] == '/noi-khac' for x in LUOT))
     ly = []
-    for i, k in ((906, 'dut'), (907, 'la'), (908, (504, 'x')), (909, (524, 'x'))):
+    for i, k in ((906, 'dut'), (907, 'la'), (908, (504, 'x')), (909, (524, 'x')), (910, (500, 'x'))):
         KIEU['k'] = k
         ma, r = giao(i)
         ly.append(r.get('loi', '').split('.')[0])
         KIEU['k'], n = 'tot', len(LUOT)
         ma2, r2 = giao(i)
         kt(f'chưa rõ kết quả ({k}): việc ở nguyên, bấm lại không mở phiên thứ hai', [ma, ma2] == [424, 424] and r == r2 and 'claude.ai/code' in r['loi'] and ngan(i) == 'hang' and len(LUOT) == n, (ma, r, ma2, r2))
-    kt('chưa rõ kết quả thì nói vì sao', ly == ['Mạng đứt giữa chừng', 'Claude trả lời mà không kèm mã phiên', 'Máy chủ trung gian báo mã 504', 'Máy chủ trung gian báo mã 524'], ly)
+    kt('chưa rõ kết quả thì nói vì sao', ly == ['Mạng đứt giữa chừng', 'Claude trả lời mà không kèm mã phiên', 'Máy chủ trung gian báo mã 504', 'Máy chủ trung gian báo mã 524', 'Claude báo lỗi mã 500'], ly)
     # Claude báo đã chạy thì luôn là đã giao, dù mã phiên đổi dạng
     for i, k, link in ((930, 'cse', 'https://claude.ai/code/session_01Moi234'), (931, 'chi_link', 'https://claude.ai/code/session_01Link567'), (932, 'khong_ma', 'https://claude.ai/code')):
         KIEU['k'] = k
@@ -191,11 +224,12 @@ with May(8761) as m:
     os.environ['HP_NS_KIEM'] = '1'
 
     # Phiên đã mở mà CRM không ghi được: vẫn đưa link và không gọi thêm phiên
+    M.nen.DB_PATH = p
     goi, cu = [], {k: getattr(M, k) for k in ('_doc', 'doc_duoc', '_viec', '_goi', '_ghi_giao')}
 
     def hong(*a):
         raise sqlite3.OperationalError('database is locked')
-    M._doc, M.doc_duoc, M._viec, M._ghi_giao = lambda: {'x': 1}, lambda: True, lambda ids: [{'id': i} for i in ids], hong
+    M._doc, M.doc_duoc, M._viec, M._ghi_giao = lambda: {'x': 1}, lambda: True, lambda ids: [{'id': i, 'doi': ''} for i in ids], hong
     M._goi = lambda d, chu: goi.append(chu) or 'https://claude.ai/code/session_thu123'
     loi = []
     for _ in range(2):
@@ -221,7 +255,7 @@ with May(8761) as m:
     co = [os.path.join(r_, f) for r_, _, fs in os.walk(m.tam) for f in fs if KHOA.encode() in open(os.path.join(r_, f), 'rb').read()]
     kt('khóa chỉ nằm trong tệp bí mật, chỉ máy chủ đọc được', co == [tep] and (os.name == 'nt' or os.stat(tep).st_mode & 0o77 == 0), co)
     kt('nhật ký, API không có khóa hay địa chỉ gọi', not any('sk-ant' in str(v) or 'trig_' in str(v) for v in c.execute('SELECT * FROM nhat_ky')) and not any(s in json.dumps([q.get(u)[1] for u in (G, D + '?tt=gui', V, '/tt/api/nhat-ky?moi=100')]) for s in (KHOA, 'trig_')))
-    kt('nhật ký có dòng giao', c.execute("SELECT COUNT(*) FROM nhat_ky WHERE chi_tiet LIKE 'Giao đội trên cloud: YC-%'").fetchone()[0] == 7)
+    kt('nhật ký có dòng giao', c.execute("SELECT COUNT(*) FROM nhat_ky WHERE chi_tiet LIKE 'Giao đội trên cloud: YC-%'").fetchone()[0] == 9)
     ra = []
     for i in range(1000, 1031):
         them(i)

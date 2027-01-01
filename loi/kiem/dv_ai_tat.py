@@ -14,6 +14,9 @@ def kiem(t):
         truoc = t.sql('SELECT han,uu,ai,lam_ngoai FROM dv_hm WHERE id=?', i)
         r = [ql.post('dv/ai', ids=[i], ai=a) for a in ('tu', 'mkt-bien-tap')] + [ql.post('dv/hm/loat', ids=[i], dat={'ai': 'tu', 'uu': 2})]
         ok('giao cho AI: từ chối, nói rõ đang tắt vì tốn tiền', all(m == 409 and 'đang tắt' in d['loi'] for m, d in r), r)
+        h = t.sql('SELECT ten,updated FROM dv_hm WHERE id=?', i)
+        r = ql.post('dv/hm', id=i, ten='Tên đổi kèm giao AI', ai='mkt-bien-tap')
+        ok('sửa phiếu kèm giao cho AI: từ chối, phiếu không đổi', r[0] == 409 and 'đang tắt' in r[1]['loi'] and t.sql('SELECT ten,updated FROM dv_hm WHERE id=?', i) == h, r)
         ok('bị từ chối thì hạng mục không đổi gì', t.sql('SELECT han,uu,ai,lam_ngoai FROM dv_hm WHERE id=?', i) == truoc and not t.sql('SELECT 1 FROM dv_ai'))
         t.sql("UPDATE dv_hm SET ai='mkt-bien-tap',lam_ngoai='AI' WHERE id=?", i)
         t.sql("INSERT INTO dv_ai(hm_id,ai,tt,created) VALUES(?,'mkt-bien-tap','hong','2027-01-01T00:00:00')", i)

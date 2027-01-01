@@ -35,12 +35,12 @@
 
   const traLai = (r, lai) => App.modal({
     tieuDe: 'Trả lại để thợ sửa', rong: 'nho', nut: 'Trả lại', than: html`<div class="luoi mot">${o('Cần sửa gì', html`<textarea name="gop_y" rows="4" maxlength="4000" placeholder="Chỗ nào, muốn thành thế nào"></textarea>`, { bat: true, goi: 'Thợ đọc lời này rồi làm vòng mới. Bản cũ vẫn giữ.' })}</div>`,
-    luu: async f => { if (!f.gop_y) throw new Error('Ghi rõ cần sửa gì để thợ làm đúng'); await api.post(Ap.u('/api/dv/tc/luot/duyet'), { id: r.don.luot_id, dat: false, gop_y: f.gop_y, vong: r.don.vong }); App.toast('Đã trả lại, thợ làm vòng mới'); await lai(); },
+    luu: async f => { if (!f.gop_y) throw new Error('Ghi rõ cần sửa gì để thợ làm đúng'); await api.post(Ap.u('/api/dv/tc/luot/duyet'), { id: r.don.luot_id, dat: false, gop_y: f.gop_y, vong: r.don.vong, dau: r.don.dau }); App.toast('Đã trả lại, thợ làm vòng mới'); await lai(); },
   });
   const duyetDat = async (r, lai) => {
     const n = r.soat.reduce((t, s) => t + (s.loi || []).filter(x => x.muc === 'nang').length, 0), cau = [!r.don.link.length && 'Thợ chưa nộp link sản phẩm.', n && `Người soát ghi ${n} lỗi nặng, bản chốt có thể đã sửa.`].filter(Boolean);
     if (cau.length && !await App.hoi('Vẫn duyệt Đạt?', { nut: 'Duyệt Đạt', giaiThich: cau.join(' ') })) return;
-    await api.post(Ap.u('/api/dv/tc/luot/duyet'), { id: r.don.luot_id, dat: true, gop_y: '', vong: r.don.vong }); App.toast('Đã duyệt Đạt. Việc đem ra dùng đã vào Kế hoạch'); await lai();
+    await api.post(Ap.u('/api/dv/tc/luot/duyet'), { id: r.don.luot_id, dat: true, gop_y: '', vong: r.don.vong, dau: r.don.dau }); App.toast('Đã duyệt Đạt. Việc đem ra dùng đã vào Kế hoạch'); await lai();
   };
   const khuon = async (r, lai, d) => {
     const a = r.don;

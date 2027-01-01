@@ -11,7 +11,7 @@
     return App.modal({ tieuDe: o_.tieuDe, nut: o_.nut, huongDan: 'yeu-cau', keo: true, than: html`<div class="luoi mot ycn-form">
       ${o('Tiêu đề', html`<input name="tieu" maxlength="${o_.tieu || 120}" ${o_.cu ? '' : 'required'} autocomplete="off" placeholder="Ví dụ: Thêm nút lọc theo ngày ở màn Đơn hàng" value="${r?.tieu || ''}">`, { bat: !o_.cu })}
       ${chonMot('Loại yêu cầu', 'loai', Object.entries(o_.ten.loai).map(([k, t]) => [k, t, '', HINH[k]]), r ? r.loai : '', 'ycn-loai', !o_.cu)}
-      ${o('Mô tả', html`<textarea name="mo" rows="5" maxlength="${o_.mo || 1800}" placeholder="Ở màn nào, đang ra sao, bạn muốn thế nào">${r ? r.mo : ''}</textarea>`, { goi: o_.dan || '' })}
+      ${o('Mô tả', html`<textarea name="mo" rows="5" maxlength="${o_.mo || 1800}" placeholder="Ở màn nào, đang ra sao, bạn muốn thế nào">${r ? r.mo : ''}</textarea>`, { goi: `${o_.dan ? o_.dan + ' ' : ''}Đừng ghi mật khẩu, khóa.` })}
       ${chonMot(o_.nhanUu || 'Mức ưu tiên', 'uu', Object.entries(o_.ten.uu).map(([k, t]) => [k, t, MAU[k]]), r ? r.xin || r.uu : 3, 'ycn-uu')}
       ${o_.duong ? html`<div class="o ca"><span>Ảnh màn hình</span>${co.length ? html`<div class="vc-anh ycn-co">${co.map((a, k) => html`<span><img src="${o_.duong}?ma=${a.ma}&nho=1" alt="Ảnh đã gửi ${k + 1}"><button type="button" class="vc-xoa" data-ycn-bo="${a.id}" aria-label="Bỏ ảnh đã gửi ${k + 1}">${icon('dong')}</button></span>`)}</div>` : ''}<div data-ycn-tep></div><small>Chọn, kéo thả hoặc dán ảnh vừa chụp.</small></div>` : ''}${o_.them || ''}</div>`,
       mo: h => {

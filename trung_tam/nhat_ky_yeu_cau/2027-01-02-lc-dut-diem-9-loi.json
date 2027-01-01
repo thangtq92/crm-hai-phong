@@ -1,0 +1,120 @@
+[
+ {
+  "id": "lc-0201-dut-diem-9-loi",
+  "phien": "Cloud lc, dứt điểm 9 mục chưa sửa",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên lc",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr6QMEYCKoWJ9Yvhsy",
+  "luc": "2027-01-02T00:32",
+  "ma": "claude/youthful-pascal-pbaiu3",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "hoi": "Giải quyết dứt điểm 9 mục ở phần Lỗi chưa sửa của bản 12.2.",
+  "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Đã ghép bản 13.0, kiểm lại rồi gộp, chưa lên trang chính.",
+  "loai_vd": "",
+  "van_de": "Bài kiểm đạt nhưng bấm thật vẫn sai ở vài chỗ. Máy cài mới không mở được. Lệnh bị từ chối vẫn gọi AI. Bộ thử tấn công báo hỏng oan khi trùng cổng.",
+  "giai_phap": "Chia năm luồng không chồng tệp, tối đa ba người viết cùng lúc. Người khác soát và bấm thật, sửa tới gốc, mỗi lỗi có phép kiểm giữ.",
+  "phieu": {
+   "muc_tieu": "Chín mục chưa sửa của bản 12.2 được sửa hết, mục nào tốn tiền AI thì có công tắc và trần do chủ dự án đặt",
+   "pham_vi": "Màn Website và hộp bật đẩy đơn ở lõi; Sổ yêu cầu, nhóm chat đội AI, Bản đồ 5D ở Trung tâm",
+   "phai": [
+    "Ảnh trong bài và ảnh đại diện tự sang website, bài hẹn giờ tự kiểm lại",
+    "Nút Bỏ theo dõi ở website cũ, chỉ Chủ hệ thống, gõ lại mật khẩu",
+    "Bật đẩy đơn: người bật sau được báo kho đang dùng; đóng hộp hay mất mạng thì màn tự hỏi lại trạng thái thật",
+    "Bốn vai trống việc được giao phần hợp vai và ghi tên thật",
+    "Duyệt xong tự giao đội, có công tắc và trần phiên mỗi ngày",
+    "Nhân sự AI trò chuyện được khi đã gắn khóa và đặt trần tiền tháng",
+    "Việc viết bài, dựng video giao trong chat mở được lượt ở dự án sau khi duyệt",
+    "Xong một bước thì kết quả tự sang bước sau, dừng ở cổng duyệt"
+   ],
+   "khong": [
+    "Không tự bật phần tốn tiền, mặc định tắt",
+    "Không tự duyệt thay người, không tự đăng bài, không tự đổi tiền quảng cáo",
+    "Không lộ khóa, tên khách, số điện thoại ra AI hay nhật ký",
+    "Không đổi giá, lương, khai báo dự án, không xóa dữ liệu"
+   ],
+   "xong": [
+    "Mỗi mục có phép kiểm riêng đạt",
+    "Người kiểm khác người viết",
+    "Soát bảo mật và thử tấn công đạt hết",
+    "Bài hướng dẫn và Bản đồ 5D nói đúng hiện trạng mới"
+   ],
+   "vi_du": ""
+  },
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, ghi phiếu",
+    "luc": "2027-01-02T00:32"
+   },
+   {
+    "ten": "Viết xong năm phần",
+    "luc": "2027-01-02T04:58"
+   },
+   {
+    "ten": "Soát bảo mật và bấm thử",
+    "luc": "2027-01-02T04:58"
+   },
+   {
+    "ten": "Trọn bộ kiểm và thử tấn công",
+    "luc": "2027-01-02T05:26"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "phan-tich-nghiep-vu",
+    "viec": "Làm rõ chín mục, phần đã có và tiêu chí nghiệm thu",
+    "ket_qua": "Có bản phân tích, chốt phần nào phải có công tắc và trần"
+   },
+   {
+    "ma": "dieu-phoi",
+    "viec": "Chia việc thành năm luồng không chồng tệp",
+    "ket_qua": "Chia năm luồng, tối đa ba người viết cùng lúc"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết năm phần: bật đẩy đơn, website, tự giao đội, chat AI, chuỗi bước",
+    "ket_qua": "Xong, đã sửa theo các vòng soát"
+   },
+   {
+    "ma": "pho-xay-dung",
+    "viec": "Ghép nhánh chat AI với nhánh tự giao đội",
+    "ket_qua": "Đã ghép, kiểm nhóm liên quan đạt"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "Soát từng phần rồi soát lại sau khi sửa",
+    "ket_qua": "Tìm ra lỗi nặng ở chuỗi bước, đã sửa và thử lại hết lỗi"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Bấm thử trên màn ở khổ máy tính và điện thoại",
+    "ket_qua": "Tìm ra máy cài mới không mở được, các lỗi màn và câu hỏi bị ghi thành việc, đã sửa và thử lại đạt"
+   },
+   {
+    "ma": "pho-chat-luong",
+    "viec": "Gom lỗi các vòng soát, đối chiếu với mã thật",
+    "ket_qua": "Không còn lỗi nặng chưa sửa trong các danh sách soát, nêu rõ việc còn chặn gộp"
+   }
+  ],
+  "phat_sinh": "Ghép thêm bản 12.9, 13.0, 13.1 lên song song, đổi số bản thành 13.2. Thử nâng dữ liệu từ bản trước: năm dự án đều chạy. Sửa vài bài kiểm lúc đạt lúc hỏng. Góp ý dài cho AI bị cắt từ bản trước cũng sửa luôn. Ghép bản 13.1: giao hạng mục Kế hoạch cho nhân sự AI giữ tắt theo ý chủ dự án; đường sửa phiếu kèm giao AI cũng bị chặn, có phép kiểm.",
+  "bai_hoc": "kn-may-moi-thieu-bang, kn-ma-goi-cap-lai, kn-dat-kiem-van-sai-man, kn-ghep-lay-mot-ben, kn-cong-bo-thu-dung-nhau",
+  "duyet": [],
+  "do": {
+   "moi": 19026054,
+   "lai": 186231676,
+   "ra": 1604774,
+   "luot": 964,
+   "agent": 13
+  }
+ }
+]

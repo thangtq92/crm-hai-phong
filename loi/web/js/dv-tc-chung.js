@@ -6,7 +6,7 @@ const Tc = (() => {
   const G = '/api/dv/tc';
   let tong = null;
   const TANG = [['dieu_phoi', 'Điều phối', 'dich', 'Lập kế hoạch, giao đúng người, giữ hướng chung'], ['lam', 'Thực thi', 'sua', 'Viết, dịch, dựng nội dung cụ thể'], ['kiem', 'Kiểm duyệt', 'xong', 'Soi lại bài đã có trước khi dùng']];
-  const TT = { nhap: ['Bản nháp', 'xam'], cho_ai: ['Chờ AI làm', 'troi'], dang: ['Đang chạy', 'xanh'], cho_duyet: ['Chờ duyệt', 'cam'], dat: ['Đạt', 'la'], tra_lai: ['Trả lại', 'tim'], hong: ['Bị hỏng', 'do'], huy: ['Đã hủy', 'xam'], nop: ['Nộp về Kế hoạch', 'tim'] };
+  const TT = { nhap: ['Bản nháp', 'xam'], cho_ai: ['Chờ AI làm', 'troi'], dang: ['Đang chạy', 'xanh'], cho_duyet: ['Chờ duyệt', 'cam'], dat: ['Đạt', 'la'], tra_lai: ['Trả lại', 'tim'], hong: ['Bị hỏng', 'do'], huy: ['Đã hủy', 'xam'], nop: ['Nộp về Kế hoạch', 'tim'], qua: ['Đã qua bước', 'la'] };
   /* Bước: tên ngắn, tên đủ, hình. soi = một người kiểm làm cả hai phần */
   const BUOC = { lam: ['Người làm', 'Bản nháp', 'sua'], soi_so: ['Kiểm số liệu', 'Kiểm số liệu và nguồn', 'bieudo'], soi_loi: ['Kiểm giọng', 'Kiểm giọng, từ cấm, bảo mật', 'loa'], soi: ['Người kiểm', 'Kiểm số liệu, giọng, bảo mật', 'tim'], chot: ['Bản chốt', 'Bản chốt, đã sửa theo các bản kiểm', 'xong'], may: ['Máy soi', 'Máy soi: CRM tự dò, không tốn tiền', 'may'], duyet: ['Người duyệt', 'Quyết định của người duyệt', 'nguoi'] };
   const buoc = k => BUOC[k] || (String(k).startsWith('soi') ? BUOC.soi : [k, k, 'viec']);
@@ -14,7 +14,7 @@ const Tc = (() => {
   const ttBuoc = t => ({ dang: 'dang', chay: 'dang', xong: 'xong', dat: 'xong', hong: 'hong', loi: 'hong', cho_ai: 'cho', huy: 'bo', bo: 'bo' })[t] || 'cho';
   const dangChay = l => l.tt === 'cho_ai' || l.tt === 'dang';
   const chip = (chu, mau = 'xam', ic = '') => html`<span class="tc-chip ${mau}">${ic ? icon(ic) : ''}${chu}</span>`;
-  const nhanTt = l => { const [t, m] = TT[l.tt] || [l.tt, 'xam']; return html`<span class="tc-chip cham ${m}">${t}</span>`; };
+  const nhanTt = l => { const [t, m] = l.tt === 'hong' && l.hen ? [`Chờ thử lại lúc ${l.hen.slice(11, 16)}`, 'cam'] : TT[l.tt] || [l.tt, 'xam']; return html`<span class="tc-chip cham ${m}">${t}</span>`; };
   const skill = ma => tong?.skill.find(s => s.ma === ma), cong = ma => tong?.cong.find(c => c.ma === ma), tenCong = ma => cong(ma)?.ten || { may: 'CRM' }[ma] || ma || '';
   const hinhTang = t => (TANG.find(x => x[0] === t) || TANG[1])[2];
   const usd = n => n == null ? 'Chưa có giá' : n > 0 && n < .01 ? 'dưới 0,01 USD' : `${Number(n).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;

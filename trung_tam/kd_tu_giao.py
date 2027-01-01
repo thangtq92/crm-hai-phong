@@ -99,6 +99,13 @@ def cho_len(uid, ids):
     return {'so': len(ds)}
 
 
+def lo_giao(ids):
+    """ids: số các việc giao được, đã xếp thứ tự. -> (lô cho nút Giao khi chưa chọn gì, [số việc CRM tự tạo không nằm trong lô]). Việc CRM tự tạo phải giao riêng, chỉ còn loại đó thì mới lấy."""
+    tu = {r['id'] for r in nen.db().execute(f"SELECT id FROM yc_muc WHERE khoa LIKE '{DAU}#%' AND tt IN('hang','gui') AND id IN(SELECT value FROM json_each(?))", (json.dumps(ids),))}
+    co = [i for i in ids if i not in tu]
+    return (co or ids)[:Y.MOI_LAN], [i for i in ids if i in tu] if co else []
+
+
 def chua_cho_len():
     """Mã các việc tự giao chưa xong mà chủ dự án chưa cho lên bản, kể cả việc đã lưu tạm, loại trừ, xóa. ban-cat/chan_tu_giao.py dựa vào đây."""
     return [Y.ma(r['id']) for r in nen.db().execute(f"""SELECT id FROM yc_muc m WHERE khoa LIKE '{DAU}#%' AND id NOT IN(SELECT value FROM json_each(?))

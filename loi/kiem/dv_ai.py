@@ -115,7 +115,7 @@ def _chay(t, ok, g):
     # Trả lại, duyệt
     ql.post('dv/hm/buoc', id=i, viec='tra', nd='Câu đầu dài quá')
     h = cho(t, i, lambda h: h['tt'] == 1)
-    ok('trả lại: người viết sửa theo góp ý rồi nộp lại', h['tt'] == 1 and h['lan'] == 2 and h['ai_viec'][3]['ai'] == 'mkt-bien-tap' and 'Câu đầu dài quá' in h['ai_viec'][3]['nd'] and any('Câu đầu dài quá' in c[2] for c in g.cua('lam')), h['ai_viec'])
+    ok('trả lại: người viết sửa theo góp ý rồi nộp lại', h['tt'] == 1 and h['lan'] == 2 and h['ai_viec'][3]['ai'] == 'mkt-bien-tap' and h['ai_viec'][3]['gop'] == 'Câu đầu dài quá' and not h['ai_viec'][3]['khach'] and any('Câu đầu dài quá' in c[2] for c in g.cua('lam')), h['ai_viec'])
     ql.post('dv/hm/buoc', id=i, viec='duyet')
     h = mot(i)
     con = t.sql("SELECT id,ten,lam_id FROM dv_hm WHERE truoc_id=? AND nhom='Cần người làm'", i)
@@ -234,8 +234,9 @@ def _soat(t, ok, g):
     cho(t, i, nop)
     ql.post('dv/hm/buoc', id=i, viec='duyet')
     khach(i, 'khach_tra', nd='Sửa số liệu đoạn hai')
-    b = mot(i)['ai_viec'][-1]
-    ok('khách yêu cầu sửa ở cổng: AI nhận sửa tiếp, tính cho người đã giao', b['dot'] == 2 and 'Sửa số liệu đoạn hai' in b['nd'] and t.sql('SELECT boi FROM dv_ai WHERE id=?', b['id'])[0][0], b)
+    h = mot(i)
+    b = h['ai_viec'][-1]
+    ok('khách yêu cầu sửa ở cổng: AI nhận sửa tiếp, tính cho người đã giao', b['dot'] == 2 and (h['tra'], h['tra_kh']) == ('Sửa số liệu đoạn hai', 1) and t.sql('SELECT boi FROM dv_ai WHERE id=?', b['id'])[0][0], b)
     ql.post('dv/ai/viec', id=i, viec='dung')
 
     import threading
@@ -253,7 +254,7 @@ def _soat(t, ok, g):
     _nhip(t)
     ok('bỏ hoãn: AI tự làm tiếp', cho(t, i, nop)['tt'] == 1)
 
-    g.tra = Theo(g, [('Người duyệt yêu cầu sửa', 'BAI đã sửa'), *bai])
+    g.tra = Theo(g, [('nguoi="Người duyệt góp ý"', 'BAI đã sửa'), *bai])
     ql.post('dv/hm/buoc', id=i, viec='tra', nd='Câu đầu dài quá')
     cho(t, i, nop)
     ok('lần sửa thấy lại việc cần người đã nêu', 'Đăng bài lên trang chủ' in g.cua('lam')[-1][2])

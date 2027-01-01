@@ -28,8 +28,11 @@ class Gia:
                 b = json.dumps(d).encode()
                 self.send_response(ma)
                 self.send_header('Content-Length', str(len(b)))
-                self.end_headers()
-                self.wfile.write(b)
+                try:
+                    self.end_headers()
+                    self.wfile.write(b)
+                except ConnectionError:  # máy chủ thử vừa được mở lại giữa chừng, không còn ai nhận
+                    pass
 
             def _nha(self):
                 h = self.headers

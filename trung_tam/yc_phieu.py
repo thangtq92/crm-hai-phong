@@ -43,7 +43,7 @@ def doc(b):
 def _viec(d, i):
     if type(i) is not int or not 0 < i < 2**53:
         raise Loi('Mã yêu cầu chưa đúng')
-    r = one(d.execute("SELECT id,hoi,tieu,tt FROM yc_muc WHERE id=? AND tt<>'xoa'", (i,)))
+    r = one(d.execute("SELECT id,hoi,tieu,tt,tra FROM yc_muc WHERE id=? AND tt<>'xoa'", (i,)))
     if not r:
         raise Loi('Yêu cầu này không còn. Tải lại trang', 404)
     return r
@@ -56,7 +56,7 @@ def xem(x):
     Y._quyen(x)
     r = _viec(nen.db(), nen.so_nguyen(x.q.get('id'), 'Yêu cầu'))
     p, chinh = cua([r])[r['id']]
-    return {'id': r['id'], 'ma': Y.ma(r['id']), 'phieu': p, 'chinh': chinh, 'thieu': P.thieu(p), 'cau': dau(r['hoi']), 'chu': P.mot(Y.ma(r['id']), r['hoi'], p, chot=chinh)}
+    return {'id': r['id'], 'ma': Y.ma(r['id']), 'phieu': p, 'chinh': chinh, 'thieu': P.thieu(p), 'cau': dau(r['hoi']), 'chu': P.mot(Y.ma(r['id']), r['hoi'], p, chot=chinh, tra=r['tra'])}
 
 
 @route('POST', '/tt/api/so-yeu-cau/phieu', vai=('chu',))

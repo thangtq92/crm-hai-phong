@@ -304,6 +304,7 @@ DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin, ('GET', '/noi-bo/cho-tra-loi'): cho_tra_loi,
          ('GET', '/noi-bo/khoa'): khoa_ket_noi.xem, ('POST', '/noi-bo/khoa'): khoa_ket_noi.dat, ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/quang-cao'): so_quang_cao, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/gio-nhan'): so_gio_nhan, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem, ('GET', '/noi-bo/viec-sang'): viec_sang.du_lieu}
 if du_an.DV:
-    from . import dv_cong, dv_cong_bam, dv_mkt_so
+    from . import dv_cong, dv_cong_bam, dv_mkt_so, dv_tc_noi
     DUONG |= {('GET', '/noi-bo/dv/cong'): dv_cong.xem, ('POST', '/noi-bo/dv/cong'): dv_cong_bam.goi, ('GET', '/noi-bo/dv/cong-quyen'): dv_cong.quyen_moi, ('POST', '/noi-bo/dv/cong-tien'): dv_cong_bam.dat_tien,
-              ('GET', '/noi-bo/dv/doi'): dv_noi_bo.doi, ('GET', '/noi-bo/dv/marketing'): dv_mkt_so.so, ('POST', '/noi-bo/dv/buoc'): dv_noi_bo.buoc}
+              ('GET', '/noi-bo/dv/doi'): dv_noi_bo.doi, ('GET', '/noi-bo/dv/marketing'): dv_mkt_so.so, ('POST', '/noi-bo/dv/buoc'): dv_noi_bo.buoc,
+              ('POST', '/noi-bo/dv/tro-ly'): dv_tc_noi.mo, ('GET', '/noi-bo/dv/tro-ly'): dv_tc_noi.trang_thai, ('GET', '/noi-bo/dv/tro-ly/o'): dv_tc_noi.o_can}

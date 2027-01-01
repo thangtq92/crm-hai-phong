@@ -234,9 +234,9 @@ class H(BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.end_headers()
 
-    def loi(self, code, msg):
+    def loi(self, code, msg, them=None):
         self.close_connection = True
-        self.tra(code, json.dumps({'loi': msg}, ensure_ascii=False).encode(), extra=[('Connection', 'close')])
+        self.tra(code, json.dumps({**(them or {}), 'loi': msg}, ensure_ascii=False).encode(), extra=[('Connection', 'close')])
 
     def do_GET(self):
         self.xu_ly('GET')
@@ -404,7 +404,7 @@ class H(BaseHTTPRequestHandler):
                 extra, kq = [self.cookie(kq['_cookie'])], {'ok': True}
             self.tra(200, dong_goi(kq), extra=extra)
         except Loi as e:
-            self.loi(e.code, e.msg)
+            self.loi(e.code, e.msg, getattr(e, 'them', None))
         except (ConnectionError, TimeoutError):
             self.close_connection = True
         except (ValueError, RecursionError):
@@ -534,7 +534,7 @@ def main():
         return 3
     threading.Thread(target=sao_luu.vong_lap, daemon=True).start()
     threading.Thread(target=bao_duong, daemon=True).start()
-    threading.Thread(target=don_may.vong_gon, args=(core.nghi_bot, core.don_nho), daemon=True, name='giu-ram-gon').start()
+    threading.Thread(target=don_may.vong_gon, args=(core.nghi_bot, core.don_nho, core.moi_nhip, float(os.environ.get('HP_NHIP_NEN') or 20)), daemon=True, name='giu-ram-gon').start()
     if BAN_LE:
         threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
         threading.Thread(target=tu_lam.vong_lap, daemon=True, name='tu-lam').start()
