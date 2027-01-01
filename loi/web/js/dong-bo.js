@@ -168,7 +168,7 @@
 
       on(el, 'click', '[data-lay]', b => App.lam(b, async () => { await api.post(G + '/lay_ngay'); App.toast('Đang lấy từ POS Cake về'); await new Promise(r => setTimeout(r, 700)); }).then(ok => ok && tai()));
       on(el, 'click', '[data-day]', dayNgay);
-      on(el, 'click', '[data-chay-tiep]', b => App.lam(b, () => api.post(G + '/bat', { bat: true, kho: d.kho }), 'Đã chạy tiếp chiều đẩy đi').then(ok => ok && tai()));
+      on(el, 'click', '[data-chay-tiep]', b => App.lam(b, () => api.post(G + '/bat', { bat: true, kho: d.kho, kho_cu: d.kho }), 'Đã chạy tiếp chiều đẩy đi').then(ok => ok && tai()));
       on(el, 'click', '[data-bat-day]', () => hopBat(d, sauBat));
       on(el, 'click', '[data-them-day]', b => App.menu(b, [...(App.co('cd_gia') ? [{ ten: 'Bảng phí vận chuyển', icon: 'xe', lam: () => App.bangPhi() }] : []), { ten: 'Đổi kho', icon: 'kho', lam: () => hopKho(d, sauBat) }, ...(App.doiHang && App.co('cd_tien') ? [{ ten: d.doi ? 'Thôi đẩy đơn đổi hàng' : 'Đẩy cả đơn đổi hàng', icon: 'lap', lam: () => doiDoi() }] : []), App.co('cd_tien') && { ten: d.xn ? 'Thôi đồng bộ Đã xác nhận' : 'Đồng bộ Đã xác nhận', icon: 'xong', lam: () => doiXn() }, App.co('cd_tien') && { ten: 'Tắt đẩy đi', icon: 'dong', do: true, lam: () => tatDay(null) }]));
       on(el, 'click', '[data-xem-loi]', async () => { chon.clear(); await doi({ tt: 'loi' }); oDs.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
@@ -261,15 +261,41 @@
   function hopKho(d, xong) {
     if (!d.ds_kho?.length) return baoThieuKho();
     App.modal({ tieuDe: 'Đổi kho xuất hàng', rong: 'nho', nut: 'Đổi kho', than: html`<div class="luoi mot">${oKho(d)}</div><p class="mo">Chỉ áp dụng cho đơn đẩy từ bây giờ. Đơn đã sang POS Cake giữ kho cũ.</p>`,
-      luu: async f => { if (!f.kho) throw new Error('Chọn kho trước'); await api.post(G + '/bat', { bat: true, kho: f.kho }, LAU()); App.toast('Đã đổi kho'); await xong(); } });
+      luu: async f => { if (!f.kho) throw new Error('Chọn kho trước'); await api.post(G + '/bat', { bat: true, kho: f.kho, kho_cu: d.kho }, LAU()); App.toast('Đã đổi kho'); await xong(); } });
   }
+  /* Gửi lệnh bật. Mất mạng lúc chờ thì hỏi lại máy chủ xem đã bật chưa, không đoán. Ném lỗi có chuaRo khi vẫn chưa hỏi được */
+  const nghi = ms => new Promise(r => setTimeout(r, ms));
+  const guiBat = async kho => {
+    try { return await api.post(G + '/bat', { bat: true, kho, moi: true }, { signal: AbortSignal.timeout(20000) }); }
+    catch (e) {
+      if (!e.mang && !(e.ma >= 502)) throw e;
+      for (const cho of [800, 2000, 4000]) {
+        await nghi(cho);
+        let t; try { t = await api.get(G); } catch { continue; }
+        if (t.bat) return { da_bat: true, kho: t.kho, kho_ten: (t.ds_kho || []).find(k => String(k.id) === String(t.kho))?.ten || t.kho, nguoi: '' };
+        throw new Error('Mạng đứt nên chưa bật được. Bấm Bật đẩy đi lần nữa');
+      }
+      throw Object.assign(new Error('Mạng đứt, chưa rõ đã bật chưa. Có mạng lại thì CRM tự kiểm'), { chuaRo: true });
+    }
+  };
+  /* Đóng hộp lúc còn chưa rõ: theo tiếp một phút, thấy đã bật thì làm mới màn */
+  const theoBat = async xong => {
+    for (let i = 0; i < 12; i++) {
+      await nghi(5000);
+      let t; try { t = await api.get(G); } catch { continue; }
+      if (t.bat) { await xong(); App.toast('Đẩy đơn sang POS Cake đã bật từ lệnh lúc nãy'); }
+      return t.bat;
+    }
+    return false;
+  };
   function hopBat(d, xong) {
     if (!d.ds_kho?.length) return void baoThieuKho();
     const DOI = [['don', 'Từ nay lên đơn ở CRM', 'Đơn tự sang POS Cake. Đừng lên lại đơn đó ở POS Cake, sẽ thành hai đơn.'],
       ['sua', 'Sửa hoặc hủy ở CRM thì POS Cake đổi theo', 'Hai bên khác nhau thì bản CRM ghi đè lên POS Cake.'],
       ['kho', 'Kho trừ khi đơn sang Chờ chuyển hàng', 'POS Cake trừ kho. CRM không tự trừ.'],
       ['dong_ho', 'Đơn cũ không tự đẩy', 'Đơn đã có trong CRM trước lúc bật giữ nguyên như bây giờ.'], ...(d.xn ? [['xong', 'Đã xác nhận chỉ đồng bộ từ lúc bật', 'Đơn xác nhận ở CRM trước đó hoặc trong lúc tắt không tự sang. Ghi lại Đã xác nhận, hoặc xác nhận ở POS Cake.']] : [])];
-    return App.modal({
+    let dangGui = false, chuaRo = false;
+    const dlg = App.modal({
       tieuDe: 'Bật đẩy đơn từ CRM sang POS Cake', nut: 'Bật đẩy đi', huy: 'Để sau', rong: 'dp-hop-bat',
       than: html`${huong('day')}<h3>Bật xong sẽ khác thế này</h3><ul class="dp-doi">${DOI.map(([i, t, n]) => html`<li>${icon(i)}<div><b>${t}</b><span>${n}</span></div></li>`)}</ul>
         <div class="luoi mot">${oKho(d)}</div>
@@ -277,10 +303,18 @@
       luu: async f => {
         if (!f.kho) throw new Error('Chọn kho xuất hàng trước');
         if (!f.khoa) throw new Error('Xem lại khóa đã có quyền ghi đơn chưa, rồi đánh dấu vào ô');
-        await api.post(G + '/bat', { bat: true, kho: f.kho }, LAU());
-        App.toast('Đã bật. Đơn lên ở CRM từ giờ tự sang POS Cake'); await xong();
+        let r; dangGui = true;
+        try { r = await guiBat(f.kho); chuaRo = false; } catch (e) { chuaRo = !!e.chuaRo; throw e; } finally { dangGui = false; }
+        if (String(r.kho) !== String(f.kho)) App.modal({ tieuDe: 'Đã có người bật trước', rong: 'nho', than: html`<p>${r.nguoi || 'Người khác'} vừa bật đẩy đơn với kho <b>${r.kho_ten}</b>, nên CRM giữ kho đó, không dùng kho bạn vừa chọn.</p><p>Muốn đổi thì vào Đồng bộ POS, bấm nút ba chấm, chọn Đổi kho.</p>` });
+        else App.toast('Đã bật. Đơn lên ở CRM từ giờ tự sang POS Cake');
+        await xong();
       },
     });
+    /* Lệnh đã đi thì Để sau không rút lại được: giữ hộp tới khi biết kết quả */
+    const dongThu = dlg.thuDong;
+    dlg.thuDong = async () => dangGui ? App.toast('Đang gửi lệnh bật, chờ một chút') : dongThu();
+    dlg.addEventListener('close', () => { if (chuaRo) theoBat(xong); });
+    return dlg;
   }
 
   /* Bật ngay tại màn đang đứng, ví dụ bấm Lên đơn lúc đẩy đơn còn tắt. sau() chạy khi hộp đã đóng và chiều đẩy đang bật */

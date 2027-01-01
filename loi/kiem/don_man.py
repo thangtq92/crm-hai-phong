@@ -42,6 +42,40 @@ JS_HAI_LAN = r"""
 """
 
 
+# Gửi lệnh bật: mất mạng thì hỏi lại trạng thái thật, không đoán; Để sau lúc đang gửi thì không đóng hộp
+JS_BAT = r"""
+(async () => {
+  const mat = Object.assign(new Error('mạng'), { mang: 'cham' }), chan = Object.assign(new Error('Chọn kho'), { ma: 400 });
+  const ca = async (loi, tra) => {
+    let goi = 0, hoi = 0;
+    const api = { post: async () => { goi++; if (loi) throw loi; return { kho: 'a' }; }, get: async () => { const t = tra[hoi++]; if (!t) throw mat; return t; } };
+    const gui = new Function('api', 'G', 'AbortSignal', 'setTimeout', process.argv[1] + '; return guiBat;')(api, '', { timeout() {} }, f => queueMicrotask(f));
+    try { const r = await gui('a'); return ['được', r.kho, goi, hoi]; } catch (e) { return [e.chuaRo ? 'chưa rõ' : 'lỗi', e.message, goi, hoi]; }
+  };
+  const on = { bat: true, kho: 'a', ds_kho: [] }, off = { bat: false };
+  const kq = [await ca(null, []), await ca(mat, [null, on]), await ca(mat, [off]), await ca(mat, []), await ca(chan, [on])];
+  let dong = 0, tha, bao = 0, them = 0, cau;
+  const App = { modal: o => { if (o.luu) { App.o = o; return { thuDong() { dong++; this.nghe?.(); }, addEventListener(t, f) { this.nghe = f; } }; } cau = 1; }, toast: () => bao++ };
+  const hop = new Function('App', 'html', 'huong', 'icon', 'oKho', 'guiBat', 'theoBat', 'baoThieuKho', process.argv[2] + '; return hopBat;')(App, () => '', () => '', () => '', () => '', () => new Promise(r => { tha = r; }), () => them++, () => 0);
+  const d = hop({ ds_kho: [1] }, async () => {}), luu = App.o.luu({ kho: 'a', khoa: true });
+  await d.thuDong(); const giu = dong === 0 && bao === 1; tha({ da_bat: true, kho: 'b', kho_ten: 'B' }); await luu; await d.thuDong();
+  console.log(JSON.stringify([kq, giu, dong, cau, them]));
+})();
+"""
+
+
+def bat_day(ok):
+    dong_bo = _doc('js', 'dong-bo.js')
+    if not shutil.which('node'):
+        print('  lệnh bật đẩy đơn: CHƯA thử, máy này không có Node')
+        return
+    lay = lambda mau: re.search(mau, dong_bo, re.M | re.S)[0]  # noqa: E731
+    r = subprocess.run(['node', '-e', JS_BAT, lay(r'^  const nghi = .*?^  \};$'), lay(r'^  function hopBat\(.*?^  \}$')], capture_output=True, text=True, encoding='utf-8', timeout=30)
+    kq, giu, dong, cau, them = json.loads(r.stdout or '[[], 0, 0, 0, 0]')
+    ok('mất mạng lúc bật: hỏi lại thấy đã bật thì coi là được, chưa bật thì báo chưa, không hỏi được thì nói chưa rõ', [(k[0], k[3]) for k in kq] == [('được', 0), ('được', 2), ('lỗi', 1), ('chưa rõ', 3), ('lỗi', 0)] and all(k[2] == 1 for k in kq), (kq, r.stderr[-400:]))
+    ok('đang gửi mà bấm Để sau thì hộp còn nguyên, xong mới đóng được; kho khác thì báo người bật trước', (giu, dong, cau, them) == (True, 1, 1, 0), (giu, dong, cau, them))
+
+
 def nut_len(ok, js):
     """Đẩy đơn tắt: người được lên đơn vẫn thấy nút, bấm vào chỉ giải thích, không gọi máy chủ."""
     dau = js[js.index('      const nutLen ='):]
@@ -135,6 +169,7 @@ def o_nhan_vien(t, js):
 def kiem(t):
     ok, js, css = t.ok, _doc('js', 'don.js'), _doc('css', 'don.css')
     nut_len(ok, js)
+    bat_day(ok)
     thanh_loat(ok, js)
     o_nhan_vien(t, js)
     ok('YC-101: ID quảng cáo đứng dòng riêng dưới tên Page, vẫn có nút chép đủ mã', re.search(r'td\.don-nguon \.don-qc \{ display: flex; margin-left: 29px', _doc('css', 'ten-gon.css')) is not None and 'data-chep-qc' in js and "App.chep(String(cua(b).quang_cao), 'Đã chép ID quảng cáo')" in js)

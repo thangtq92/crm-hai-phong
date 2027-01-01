@@ -103,6 +103,11 @@ def kiem(t):
         ok('nhân viên không bật được', s1.post('dong-bo/bat', bat=True, kho='kho-a')[0] == 403)
         st, d = ql.post('dong-bo/bat', bat=True, kho='kho-a')
         ok('bật', st == 200 and xem()['bat'] and xem()['kho'] == 'kho-a' and not xem()['dung'] and ql.get('meta')[1]['don_ngoai'].get('day') is True, (d, xem()))
+        st, d = ql.post('dong-bo/bat', bat=True, kho='kho-b', moi=True)
+        ok('hai người cùng bật: người sau được báo, kho người trước giữ nguyên', st == 200 and d.get('da_bat') is True and (d['kho'], d['nguoi']) == ('kho-a', '') and d['kho_ten'] and xem()['kho'] == 'kho-a', d)
+        st, d = ql.post('dong-bo/bat', bat=True, kho='kho-b', kho_cu='kho-b')
+        ok('đổi kho theo màn đã cũ: báo kho đang dùng, không đổi', st == 409 and 'Kho vừa' in d['loi'] and xem()['kho'] == 'kho-a', d)
+        ok('đổi kho theo đúng kho đang thấy thì được', [ql.post('dong-bo/bat', bat=True, kho=m, kho_cu=c)[0] for m, c in (('kho-b', 'kho-a'), ('kho-a', 'kho-b'))] == [200, 200] and xem()['kho'] == 'kho-a')
         ok('đơn có từ trước khi bật không tự sang POS', s1.post('don/sua', id=truoc, address='5 Phố Cũ')[0] == 200 and not cho(gia.lenh, 1.5) and not cua(truoc))
 
     def danh_sach():
