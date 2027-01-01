@@ -44,6 +44,7 @@ Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-c
 - Mỗi câu lệnh, câu hỏi của chủ dự án là một dòng trong `trung_tam/nhat_ky_yeu_cau/<ngày>-<phiên>.json`, ghi trước khi báo kết quả. Luôn đủ nơi yêu cầu, lúc giao, lúc xong, tiến trình, Kết quả thực hiện, Vấn đề gặp phải, Giải pháp tối ưu.
 - Điều tự tìm ra có ích cho lần sau thì ghi kiểu `tu_hoc`, kèm nguồn. Việc dở đã xong thì sửa lại đúng dòng cũ.
 - Làm xong phải báo cáo: ai làm (`tk`), khó khăn, việc phát sinh, cách xử lý, `bai_hoc`, agent đã gọi. Điều dùng lại được thì ghi vào `trung_tam/kinh_nghiem/`, và cố để máy tự chặn. Trước khi sửa mã, đọc bài học mà `ban-cat/ai_lam.py <tệp>` in ra.
+- **Cấm bịa số liệu, dữ liệu trên toàn hệ thống** (chủ dự án dặn 02/01/2027): số nào cũng từ dữ liệu thật và nói được nguồn, chưa có thì ghi Chưa có số. Dữ liệu dựng cho bài kiểm chỉ ở kho tạm, không báo như kết quả thật.
 - Ghi thật, không tên khách, số điện thoại, khóa. Cách ghi: `trung_tam/nhat_ky_yeu_cau/DOC.md`. Kiểm: `trung_tam/kiem/so_yeu_cau_kiem.py`.
 
 ## 7. Việc phải được duyệt trước, bắt buộc

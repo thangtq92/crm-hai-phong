@@ -151,14 +151,17 @@
    "phai": [
     "Cổng API chạy riêng, tắt sẵn, thiết kế xong mới viết",
     "Agent đã có thì cập nhật, chưa có mới tạo, không trùng vai",
-    "Mỗi luồng có bài kiểm thật và người khác kiểm lại"
+    "Mỗi luồng có bài kiểm thật và người khác kiểm lại",
+    "Chấm AI bằng kết quả AI đã trả và đơn, tin thật đang có trong CRM, không gọi thêm AI",
+    "Soát toàn hệ thống tìm chỗ hiện số bịa, số mẫu"
    ],
    "khong": [
     "Gộp kho dữ liệu các công ty",
     "Đổi giá, lương, quyền, xóa dữ liệu, mở cổng ra ngoài khi chưa hỏi riêng",
     "Gọi AI hay dịch vụ thật khi kiểm",
     "Gộp vào main khi chưa kiểm",
-    "Chạy AI thật có tốn tiền để chấm, để kiểm: chủ dự án KHÔNG duyệt ngày 02/01/2027, chỉ dùng AI giả"
+    "Chạy AI thật có tốn tiền để chấm, để kiểm: chủ dự án KHÔNG duyệt ngày 02/01/2027, chỉ dùng AI giả",
+    "Bịa số liệu, dữ liệu ở bất kỳ đâu trên hệ thống; chưa có số thì nói chưa có"
    ],
    "xong": [
     "Từng luồng đạt bài kiểm của mình và được agent khác kiểm",
