@@ -103,18 +103,14 @@ RANH, DA_TRA = Ranh(), {'lan': 0, 'mb': 0}  # dùng chung cho cả chương trì
 DEU = 600  # giây: đang có người dùng thì cứ ngần này trả một lần nhẹ
 
 
-def vong_gon(khi_ranh, khi_deu=lambda: None, nhip=20, viec=()):
+def vong_gon(khi_ranh, khi_deu=lambda: None, moi_nhip=lambda: None, nhip=20):
     """Chạy nền suốt đời chương trình. Không ai dùng ba phút: bỏ bộ đệm (khi_ranh) rồi trả hết RAM thừa. Đang bận: mười phút trả nhẹ một lần, không ai phải chờ.
     Nhờ vậy RAM không leo dần theo giờ chạy: giờ cao điểm phình ra bao nhiêu thì vắng người lại xẹp về bấy nhiêu.
-    viec: các việc nền nhẹ gọi mỗi nhịp (core.VIEC_NEN), một việc hỏng không dừng vòng."""
+    moi_nhip: các việc nền nhẹ gọi mỗi nhịp (core.moi_nhip), một việc hỏng không dừng vòng."""
     deu = time.monotonic()
     while True:
         time.sleep(nhip)
-        for v in viec:
-            try:
-                v()
-            except Exception:
-                logging.exception('Việc nền %s', getattr(v, '__module__', ''))
+        moi_nhip()
         ranh = RANH.den()
         if not ranh and time.monotonic() - deu < DEU:
             continue

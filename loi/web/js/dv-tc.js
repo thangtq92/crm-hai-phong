@@ -1,6 +1,6 @@
 'use strict';
 /* Màn Trợ lý chuyên môn: khung và các tab. Mỗi tab dựng một lần rồi giữ nguyên trong trang, đổi tab chỉ ẩn hiện nên không tải lại, không mất chỗ cuộn hay chữ đang gõ.
-   Đường dẫn: #tro-ly-cm?tab=luot, ?luot=12 mở thẳng một lượt, ?skill=ma&hm=3 mở phiếu của một skill gắn với hạng mục 3. */
+   Đường dẫn: #tro-ly-cm?tab=luot, ?luot=12 (hoặc ?id=12, link từ Trung tâm) mở thẳng một lượt, ?skill=ma&hm=3 mở phiếu của một skill gắn với hạng mục 3. */
 (() => {
   const THU = ['dung', 'luot', 'duyet', 'kho', 'skill', 'cong'];
   let E, dang = 'dung', cho = null, cuon = {};
@@ -26,6 +26,7 @@
     ten: 'Trợ lý chuyên môn', icon: 'diem', quyen: ['lich-noi-dung'],
     async render(el, q) {
       await Tc.nap(); E = el; Tc.dongLuot?.();
+      if (/^\d+$/.test(q.id || '') && !q.luot) q = { luot: q.id };
       const ma = q.luot ? 'luot' : coTab(q.tab) ? q.tab : 'dung', cac = THU.filter(coTab);
       ve(el, html`<div class="dau"><h1>Trợ lý chuyên môn</h1>${App.duAn?.tong_quan && App.duAn.nhan_su ? html`<a class="nut" href="/admin#phong-marketing?da=${document.documentElement.dataset.ma}">${icon('dich')}<span>Các phòng AI</span></a>` : ''}</div><div class="tab gach tc-tabs" role="tablist" aria-label="Phần">${cac.map(m => html`<button type="button" role="tab" id="tc-tab-${m}" data-tab="${m}" aria-controls="tc-tam-${m}">${Tc.TAB[m].ten}<em class="so" hidden></em></button>`)}</div>${cac.map(m => html`<section role="tabpanel" id="tc-tam-${m}" data-tam-tab="${m}" aria-labelledby="tc-tab-${m}" hidden></section>`)}`);
       on(el, 'click', '[data-tab]', b => Tc.sangTab(b.dataset.tab));

@@ -75,7 +75,7 @@ def mo(db, l, luon=False):
 
 def _con(db, lid, vong, ma):
     """Tình trạng của đúng lần gửi này, {} nếu lượt đã hủy, sang vòng khác hoặc đã có lần gửi mới."""
-    r = db.execute("SELECT v.mo FROM dv_tc_vong v JOIN dv_tc_luot l ON l.id=v.luot_id AND l.vong=v.so WHERE v.luot_id=? AND v.so=? AND l.tt NOT IN('dat','huy','nop')", (lid, vong)).fetchone()
+    r = db.execute("SELECT v.mo FROM dv_tc_vong v JOIN dv_tc_luot l ON l.id=v.luot_id AND l.vong=v.so WHERE v.luot_id=? AND v.so=? AND l.tt NOT IN('dat','huy','nop','qua')", (lid, vong)).fetchone()
     d = json.loads(r[0]) if r and r[0] else {}
     return d if d.get('ma') == ma else {}
 

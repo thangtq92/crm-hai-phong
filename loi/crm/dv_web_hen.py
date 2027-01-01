@@ -1,4 +1,4 @@
-"""Bài hẹn giờ trên website: tới giờ thì CRM tự hỏi lại website, không ai phải bấm Kiểm lại. Chạy trong vòng nền sẵn có của máy chủ (core.VIEC_NEN), không mở luồng riêng.
+"""Bài hẹn giờ trên website: tới giờ thì CRM tự hỏi lại website, không ai phải bấm Kiểm lại. Chạy trong vòng nền sẵn có của máy chủ (core.NHIP), không mở luồng riêng.
 
 Mỗi bài hỏi tối đa TRAN lần, lần sau cách xa hơn lần trước. Website đã đăng thì bài tự sang Đã đăng. Từ lần thứ BAO mà vẫn chưa lên, hoặc bài không còn được hẹn, thì ghi hen_bao để chuông báo người phụ trách (dv_noi_bo.py); người đó đưa lên lại, gỡ hay bài tự lên là hết báo.
 Kiểm lại dùng đúng đường của nút Kiểm lại (dv_web_dua.doc_lai), nên lệnh hẹn bị mất câu trả lời cũng được làm rõ."""
@@ -81,4 +81,4 @@ def tinh_trang(w):
     return dict(qua=qua, lan=w['hen_lan'], tran=TRAN, toi=dt.datetime.fromtimestamp(w['hen_toi']).isoformat(timespec='seconds') if w['hen_toi'] and w['hen_lan'] < TRAN else '', bao=w['hen_bao'])
 
 
-core.VIEC_NEN.append(nhip)
+core.NHIP.append(nhip)

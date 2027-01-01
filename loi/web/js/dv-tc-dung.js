@@ -42,6 +42,7 @@
       ${s.viec_mau?.length ? html`<div class="tc-mau" role="group" aria-label="Câu mẫu, chạm để điền">${s.viec_mau.slice(0, 5).map(m => html`<button type="button" data-cau="${m}">${m}</button>`)}</div>` : ''}
       ${o('Bạn cần gì', html`<textarea name="de" rows="3" maxlength="4000" placeholder="Viết như nhắn cho đồng nghiệp: làm gì, cho ai, dùng ở đâu">${n.de || ''}</textarea>`, { bat: true })}
       ${(s.dau_vao || []).map(f => oMot(f, n.vao?.[f.k]))}
+      ${Tc.chuoiO(s)}
       <p class="tc-luu mo" data-luu role="status"></p>
       <fieldset class="tc-chon-luong"><legend>Kiểm chéo</legend>${[[3, '3 luồng', 'Hai người kiểm riêng, không thấy bài của nhau'], [2, '2 luồng', 'Một người kiểm cả hai phần, nhanh và rẻ hơn']].map(([v, t, g]) => html`<label><input type="radio" name="so_luong" value="${v}" ${(n.so_luong || 3) === v ? 'checked' : ''}><span>${hinhLuong(v)}<b>${t}</b><small>${g}</small></span></label>`)}</fieldset>
       <div class="tc-cong-chon">${o('AI làm', chon('cong_lam', congSan().map(x => [x.ma, x.ten]), c.lam))}${o('AI kiểm', chon('cong_kiem', congSan().map(x => [x.ma, x.ten]), c.kiem))}</div>
@@ -55,7 +56,7 @@
     const lam = $('[name=cong_lam]', f).value, kiem = $('[name=cong_kiem]', f).value, dong = Tc.d().cong.filter(c => !c.san && AI.includes(c.ma)), noi = $('[data-cong-ghi]', f);
     ve(noi, lam === 'chep' || kiem === 'chep' ? 'Cổng chép tay: bạn chép từng lệnh sang AI đang dùng rồi dán kết quả về. Không cần khóa.' : lam === 'phien' || kiem === 'phien' ? Tc.d().tu_gui ? 'CRM tự mở phiên Claude làm việc này, kết quả tự về. Tính vào gói Claude đang dùng.' : 'Phiên Claude Code hoặc Cowork đang mở sẽ lấy việc này về làm.' : lam === kiem ? html`Người làm và người kiểm đang dùng chung một AI.${dong.length && Tc.ql() ? html` <button type="button" class="tc-lien" data-sang="cong">Mở thêm cổng</button> để hai bên khác nhau.` : ''}` : 'Người kiểm dùng AI khác người làm nên khó cùng sai một chỗ.');
   };
-  const than = f => ({ skill: f.dataset.phieu, de: $('[name=de]', f).value.trim(), dau_vao: Object.fromEntries($$('[data-vao]', f).map(t => [t.dataset.vao, t.value.trim()])), so_luong: +$('[name=so_luong]:checked', f).value, cong_lam: $('[name=cong_lam]', f).value, cong_kiem: $('[name=cong_kiem]', f).value });
+  const than = f => ({ skill: f.dataset.phieu, de: $('[name=de]', f).value.trim(), dau_vao: Object.fromEntries($$('[data-vao]', f).filter(t => !t.closest('.o').hidden).map(t => [t.dataset.vao, t.value.trim()])), so_luong: +$('[name=so_luong]:checked', f).value, cong_lam: $('[name=cong_lam]', f).value, cong_kiem: $('[name=cong_kiem]', f).value, ...Tc.chuoiThan(f) });
 
   const ganPhieu = (goc, s, dong) => {
     const f = $('.tc-phieu', goc), ma = Dv.maMoi(); let luotUoc = 0, daGui = false;
@@ -63,9 +64,9 @@
     const luu = () => { if (daGui) return; const b = than(f), co = b.de || Object.values(b.dau_vao).some(Boolean); nho.dat(khoaNhap(s.ma), co ? JSON.stringify({ de: b.de, vao: b.dau_vao, so_luong: b.so_luong, luc: Date.now() }) : ''); ve($('[data-luu]', f), co ? html`${icon('xong')}Đã giữ bản nháp trên máy này<button type="button" class="tc-lien" data-xoa-nhap>Xóa nháp</button>` : ''); };
     const uoc = async () => {
       const l = ++luotUoc, b = than(f), g = $('[data-gia]', f), h = Tc.d().han || {}; g.classList.add('dang');
-      const r = await Tc.post('/uoc', b).catch(e => ({ loi: e.message })); if (l !== luotUoc || !f.isConnected) return; g.classList.remove('dang');
+      const r = await Tc.post('/uoc', Tc.chuoiUoc(s, b)).catch(e => ({ loi: e.message })); if (l !== luotUoc || !f.isConnected) return; g.classList.remove('dang');
       const tay = [b.cong_lam, b.cong_kiem].every(c => !AI.includes(c)), con = h.tran_lan ? `hôm nay ${h.lan || 0}/${h.tran_lan} lượt` : '', tien = h.tran_usd ? `${Tc.usd(h.usd || 0)} trên ${Tc.usd(h.tran_usd)}` : '';
-      veEm(g, r.loi ? html`<b class="qua-han">${r.loi}</b>` : html`<b>${tay ? 'Không tốn tiền API' : r.usd == null ? 'Chưa nhập giá' : `Khoảng ${Tc.usd(r.usd)}`}</b><small>${[!tay && r.cao > r.usd ? `cao nhất ${Tc.usd(r.cao)}` : '', con, tay ? '' : tien].filter(Boolean).join(', ')}</small>${h.tran_usd && !tay ? html`<i class="tc-tran" aria-hidden="true"><u style="transform:scaleX(${Math.min(1, (h.usd || 0) / h.tran_usd)})"></u></i>` : ''}`);
+      veEm(g, r.loi ? html`<b class="qua-han">${r.loi}</b>` : html`<b>${tay ? 'Không tốn tiền API' : r.usd == null ? 'Chưa nhập giá' : `Khoảng ${Tc.usd(r.usd)}${b.chuoi ? ' mỗi bước' : ''}`}</b><small>${[!tay && r.cao > r.usd ? `cao nhất ${Tc.usd(r.cao)}` : '', con, tay ? '' : tien].filter(Boolean).join(', ')}</small>${h.tran_usd && !tay ? html`<i class="tc-tran" aria-hidden="true"><u style="transform:scaleX(${Math.min(1, (h.usd || 0) / h.tran_usd)})"></u></i>` : ''}`);
       const canh = [...(r.ctx_bo?.length ? [html`Không gửi cho AI vì là tệp nội bộ: ${r.ctx_bo.map(x => x.ten || x.ma).join(', ')}.`] : []), ...(r.canh || []).map(Tc.chuCua).filter(c => !(r.ctx_bo?.length && /tệp nội bộ/.test(c)) && !/dùng chung một AI/.test(c))];
       veEm($('[data-canh]', f), canh.length ? html`<div class="nhac vang tc-canh">${icon('canh')}<ul>${canh.map(c => html`<li>${c}</li>`)}</ul></div>` : '');
     };
@@ -78,11 +79,12 @@
     f.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); f.requestSubmit(); } });
     f.addEventListener('submit', e => {
       e.preventDefault(); e.stopPropagation(); const b = than(f);
-      const thieu = [!b.de && $('[name=de]', f), ...(s.dau_vao || []).filter(x => x.bat_buoc && !b.dau_vao[x.k]).map(x => $(`[data-vao="${CSS.escape(x.k)}"]`, f))].filter(Boolean);
+      const thieu = [!b.de && $('[name=de]', f), ...Tc.chuoiCan(s, b).filter(x => x.bat_buoc && !b.dau_vao[x.k]).map(x => $(`[data-vao="${CSS.escape(x.k)}"]`, f))].filter(Boolean);
       thieu.forEach(t => t.closest('.o').classList.add('tc-thieu'));
       if (thieu.length) { thieu[0].focus(); return App.toast(`Còn ${thieu.length} ô cần điền`, 'loi'); }
       App.lam($('footer .chinh', f), async () => { const { id } = await Tc.post('/luot', { ...b, ...(S.hm ? { hm_id: +S.hm } : {}), ma_gui: ma }); daGui = true; nho.dat(khoaNhap(s.ma), ''); dong(); await Tc.moLuot(id); Tc.nap().then(() => { Tc.veDem?.(); veDs(); }).catch(() => { }); });
     });
+    Tc.chuoiGan(f, s, docNhap(s.ma).vao || {}, oMot, () => { luu(); uoc(); });
     $$('textarea', f).forEach(cao); congGhi(f); uoc(); if (docNhap(s.ma).de) luu();
     on(f, 'click', '[data-sang]', b => { if (goc.closest('dialog')) dong(); Tc.sangTab(b.dataset.sang); });
   };

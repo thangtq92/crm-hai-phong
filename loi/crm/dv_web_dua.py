@@ -179,4 +179,6 @@ def doc_lai(x, b):
         nhac.append('Bài đã bị sửa tay trong WordPress, khác bản đã duyệt')
     if tt == 'hen' and (p.get('date_gmt') or '9') < dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S'):
         nhac.append('Đã qua giờ hẹn mà WordPress chưa tự đăng. CRM còn tự kiểm lại thêm, cần gấp thì bấm Đăng ngay')
+    if tt != w['tt']:  # website vừa đổi trạng thái: giờ trên màn là giờ CRM biết việc đó
+        xong['luc'] = bay_gio()
     return _xong(x, d, h, p, 'go' if tt == 'nhap' and 'go' in (w['tt'], y) else tt, nhac, xong)

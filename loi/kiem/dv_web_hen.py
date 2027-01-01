@@ -98,8 +98,10 @@ def _tu_kiem(t, g, ok, ko):
     time.sleep(NHIP * 4)
     ok('chưa tới giờ thì không hỏi website', len(g.goi) == n and mot(t, i)['hen_tu']['lan'] == 0)
     w = _toi_gio(t, g, i)
+    t.sql("UPDATE dv_web SET luc='2020-01-01 00:00:00' WHERE bai_id=?", i)
     w['status'] = 'publish'
     ok('tới giờ, website đã đăng: bài tự sang Đã đăng', _doi(lambda: mot(t, i)['bai']['tt'] == 5), mot(t, i))
+    ok('giờ trên màn là giờ CRM biết bài đã lên, không phải giờ bấm Hẹn đăng', not _cot(t, i, 'luc')[0].startswith('2020'), _cot(t, i, 'luc'))
     m = t.ql.get('dv/bai/mot', id=i)[1]
     ok('có link, nhật ký ghi Hệ thống, không báo chuông', m['link'] == f"https://{MAY}/{w['slug']}/" and m['lich_su'][0]['user_id'] is None and m['lich_su'][0]['viec'] == 'Đã đăng' and not _chuong(t, t.id1), m['lich_su'][:2])
     # website chưa chịu đăng: hỏi thưa dần, tới lần ba thì báo, tới trần thì thôi

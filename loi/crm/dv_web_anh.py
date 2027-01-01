@@ -159,4 +159,4 @@ def ghi_media(db, trang, ma, d):
     db.execute(f"UPDATE dv_web_media SET {','.join(k + '=?' for k in d)} WHERE trang=? AND ma=?", (*d.values(), trang, ma))
 
 
-core.VIEC_NEN.append(don)
+core.NHIP.append(don)

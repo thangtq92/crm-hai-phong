@@ -2,9 +2,9 @@
 import os
 
 import server  # nạp mọi API vào ROUTES
-from crm import quyen
-from crm.core import ROUTES
+from crm import core, quyen
 
+ROUTES = dict(core.ROUTES)  # đúng các đường máy chủ của dự án này mở: chụp ngay sau khi nạp server, vì nhóm kiểm khác có thể nạp thêm API của dự án khác vào cùng tiến trình
 CHAN = ('Tài khoản của bạn chưa được mở chức năng này', 'Tài khoản của bạn chỉ được xem, không sửa được dữ liệu')
 BO_QUA = {'/api/login', '/api/setup', '/api/logout', '/api/password'}  # ai cũng gọi được, thử riêng ở nhóm khác
 CUOI = ('/api/mau/tao', '/api/mau/xoa', '/api/sao_luu/ngay')  # quản lý gọi thật là đổi cả dữ liệu: chỉ thử với người bị chặn

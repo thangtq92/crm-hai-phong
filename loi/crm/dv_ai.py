@@ -6,7 +6,7 @@ AI không tự duyệt: bước cuối xong thì hạng mục chờ người duy
 import datetime as dt
 import json
 
-from . import core, dich_vu as V, dv_ai_doi as D, dv_quan_ly as ql, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo as M
+from . import core, dich_vu as V, dv_ai_doi as D, dv_quan_ly as ql, dv_tc as T, dv_tc_chay as R, dv_tc_chuoi as CH, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo as M
 from .core import Loi, bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -72,10 +72,10 @@ def giao(db, uid, ids, ma):
         raise Loi('Chọn từ 1 đến 100 hạng mục')
     if ma != D.TU and (not isinstance(ma, str) or ma not in D.DOI):
         raise Loi('Không có nhân sự AI này, chọn lại')
-    bo, nguoi = [], {}
+    bo, nguoi, chuoi = [], {}, CH.dang_giu(db, ids)
     for i in dict.fromkeys(ids):
         h = V.lay(db, i)
-        ly = 'là ấn phẩm, đã có thợ AI làm ở Xưởng' if h['ap_id'] else 'là việc phía khách làm' if h['ben'] == 'khach' else 'đã gửi duyệt hoặc đã xong' if h['tt'] != V.LAM else ''
+        ly = 'đang có chuỗi việc của Trợ lý chuyên môn, dừng chuỗi đó trước' if i in chuoi else 'là ấn phẩm, đã có thợ AI làm ở Xưởng' if h['ap_id'] else 'là việc phía khách làm' if h['ben'] == 'khach' else 'đã gửi duyệt hoặc đã xong' if h['tt'] != V.LAM else ''
         ai = D.chon(h) if ma == D.TU else ma
         if not ly and h['ai'] and (h['ai'] == ai or ma == D.TU) and db.execute("SELECT 1 FROM dv_ai WHERE hm_id=? AND tt IN('hang','dang','cho_lai')", (h['id'],)).fetchone():
             ly = 'đang được AI làm'
