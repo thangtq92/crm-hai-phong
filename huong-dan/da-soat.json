@@ -181,7 +181,7 @@
   "loi/crm/doanh_so.py": "41bc82edafe4"
  },
  "doi-chieu-pos": {
-  "loi/web/js/pos-doi-chieu.js": "7c36ff927b57",
+  "loi/web/js/pos-doi-chieu.js": "cb266b374b55",
   "loi/web/js/pos-dc-don.js": "b167d6eae362",
   "loi/crm/api_pos_doi_chieu.py": "d252af1481c3",
   "loi/crm/nguon/dc_so.py": "a13f7fd08e4e",
@@ -191,7 +191,7 @@
   "loi/crm/api_day.py": "850ed00e0572",
   "loi/crm/nguon/pk_dua.py": "b4cf0153a42e",
   "loi/web/js/di-don.js": "4b81a3142a2e",
-  "loi/web/js/ket-noi.js": "54670b078f44"
+  "loi/web/js/ket-noi.js": "7397e818d2ac"
  },
  "doi-tac-gioi-thieu": {
   "trung_tam/web/js/gioi-thieu.js": "be43d79b9745",
@@ -617,7 +617,7 @@
   "trung_tam/web/js/noi-chuyen.js": "a0cd7b59c15e"
  },
  "noi-pos-cake": {
-  "loi/web/js/ket-noi.js": "54670b078f44",
+  "loi/web/js/ket-noi.js": "7397e818d2ac",
   "loi/crm/api_nguon.py": "129f89590b3d",
   "loi/web/js/dong-bo.js": "7c26f512f06f",
   "loi/crm/quyen.py": "fab54d5bd124"

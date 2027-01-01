@@ -5,7 +5,7 @@ import datetime as dt
 from .bc_chung import _gop
 from .don_so import CHUA_THU
 from .bc_chung import DON, Ky
-from .core import bo_dau, cong_ngay, hom_nay, route, rows
+from .core import bo_dau, cong_ngay, doc_int, hom_nay, route, rows
 from .doanh_so import HONG, MUA_LAI, han_truoc, sql_giao, sql_thu
 
 TUOI_NO = ((7, 'Tới 7 ngày'), (15, '8–15 ngày'), (30, '16–30 ngày'), (10**6, 'Trên 30 ngày'))
@@ -33,7 +33,10 @@ def _tong(moc, bo):
 
 @route('GET', '/api/bao_cao/doanh_so', quyen='bc_doanh_so', nho_ca=True)
 def doanh_so(x):
+    """no_trang=N: chỉ trả trang N của các đơn chưa thu, mỗi trang TOI_DA_DS đơn, để tệp xuất đủ mọi đơn."""
     k = Ky(x)
+    if x.q.get('no_trang'):
+        return {'no': _no(x, k, doc_int(x.q['no_trang'], 'Trang', 1, 10**4))}
     s, a = k.cua('o.user_id')
 
     gio = k.so_ngay == 1
@@ -119,7 +122,7 @@ def doanh_so(x):
             'giam': {'ds': phieu, 'dem': dem}, 'lon': lon, 'no': _no(x, k)}
 
 
-def _no(x, k):
+def _no(x, k, trang=1):
     """Đơn chưa thu tới hôm nay, không theo kỳ. Tuổi tính từ ngày khách nhận hàng (COD) hoặc ngày đặt (chuyển khoản)."""
     s, a = k.cua('o.user_id')
     tu = f"FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {CHUA_THU}{s}"
@@ -129,5 +132,5 @@ def _no(x, k):
     for r in x.db.execute(f'SELECT CASE {khi} END i, COUNT(*) so, SUM(total) tien FROM (SELECT {tuoi} tuoi, o.total {tu}) GROUP BY 1', [hom_nay(), *a]):
         o[r['i']].update(so=r['so'], tien=r['tien'])
     ds = _an_khach(x, rows(x.db.execute(f"""SELECT o.id, o.total, o.pay, o.status, {tuoi} tuoi, o.customer_id, c.name, c.owner_id,
-        (SELECT name FROM users WHERE id=o.user_id) nv {tu} ORDER BY tuoi DESC, o.total DESC, o.id LIMIT {TOI_DA_DS}""", [hom_nay(), *a])))
+        (SELECT name FROM users WHERE id=o.user_id) nv {tu} ORDER BY tuoi DESC, o.total DESC, o.id LIMIT {TOI_DA_DS} OFFSET ?""", [hom_nay(), *a, (trang - 1) * TOI_DA_DS])))
     return dict(nhom=o, ds=ds, so=sum(g['so'] for g in o), tien=sum(g['tien'] for g in o))

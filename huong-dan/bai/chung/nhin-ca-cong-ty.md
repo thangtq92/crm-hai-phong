@@ -9,7 +9,7 @@ tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
 
-Mở ra là số của hôm nay. Muốn xem cả tuần, cả tháng thì bấm ô ngày ở đầu trang.
+Mở ra là số của hôm nay. Muốn xem cả tuần, cả tháng thì bấm ô ngày ở đầu trang. Xem hôm nay thì mức tăng giảm so với cả ngày hôm qua, nên buổi sáng thường thấy giảm. Dashboard của từng dự án so tới cùng giờ.
 
 :::luong
 Cần chú ý | Chỗ bất thường, nặng đứng trước

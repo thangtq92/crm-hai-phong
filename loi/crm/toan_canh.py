@@ -1,15 +1,15 @@
 """Số của dự án cho màn Tổng quan 360 ở Trung tâm (GET /noi-bo/toan-canh), xem GIAO-KEO.md mục 5. Chỉ đọc, không danh tính khách.
 
 Tiền, số đơn, đã giao, đã thu lấy từ so_ngay nên luôn khớp các màn khác. Phần chưa có nguồn thì None, không trả 0.
-Tỷ lệ quay lại đếm trên bảng đơn, gồm cả đơn cũ nạp từ tệp, nên có mẫu số riêng (don_dem) và không phải lúc nào cũng bằng số đơn của kỳ."""
+Tỷ lệ quay lại (don_dem, don_cu, tien_cu) đếm đúng các đơn đã tính vào doanh số. Riêng kỳ có doanh số lấy từ bảng ngoài thì đếm trên mọi đơn CRM có, nên don_dem không bằng số đơn của kỳ."""
 from . import don_pos, du_an, quyen
 from .core import bo_dau, cong_ngay, hom_nay, nho
-from .doanh_so import CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, nhap
+from .doanh_so import CHO_XN, CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, LA_CHO_RIENG, MUA, nhap
 
 NGU = 90  # đã mua mà quá từng này ngày chưa mua lại
 SO_NGUOI = ('tien', 'don', 'tien_truoc', 'lai', 'khach', 'lien_he', 'viec_nay', 'qua_han', 'sap', 'xong')
 CO_VIEC = ('tien', 'don', 'tien_truoc', 'viec_nay', 'qua_han', 'sap', 'xong')  # người đã khóa còn một trong các số này thì vẫn hiện
-BAN = f"o.loai='Bán' AND o.{CON_HIEU_LUC} AND NOT {nhap()}"  # một lần mua, kể cả đơn cũ
+BAN = f"o.loai='Bán' AND o.{CON_HIEU_LUC} AND NOT {nhap()}" + (f' AND NOT {CHO_XN}' if LA_CHO_RIENG else '')  # một lần mua, kể cả đơn cũ
 
 
 def co_cot(db, bang, cot):
@@ -40,8 +40,9 @@ def _ky(db, luat, tu, den):
         d['da_thu'] = None
     d['phi_vc'] = (db.execute('SELECT SUM(p.phi_vc) FROM orders o JOIN don_pos p ON p.order_id=o.id WHERE o.created>=? AND o.created<? AND p.phi_vc>0', k).fetchone()[0]
                    if don_pos.co() else None)
+    mua = BAN if 'Bảng Doanh số' in (so.get('tu_nguon') or '') else MUA
     r = db.execute(f"""SELECT COUNT(*), COUNT(DISTINCT kh), COALESCE(SUM(cu),0), COALESCE(SUM(cu*total),0)
-        FROM (SELECT o.customer_id kh, o.total, {khach_cu(db)} cu FROM orders o WHERE {BAN} AND o.created>=? AND o.created<?)""", k).fetchone()
+        FROM (SELECT o.customer_id kh, o.total, {khach_cu(db)} cu FROM orders o WHERE {mua} AND o.created>=? AND o.created<?)""", k).fetchone()
     d.update(don_dem=r[0], khach_mua=r[1], don_cu=r[2], tien_cu=r[3])
     qc = luat.quang_cao(db, tu, den)
     d.update(ads=qc['ads'], hoa_hong=qc['hoa_hong'])
