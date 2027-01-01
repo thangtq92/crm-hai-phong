@@ -2,7 +2,7 @@
 /* Nhân sự AI nhận hạng mục Kế hoạch: ô chọn người AI khi giao, nhãn tình trạng, khối các bước ở ngăn chi tiết. Máy chủ: /api/dv/ai (dv_ai.py). Nạp trước dv-cung-lam.js. */
 const DvAi = (() => {
   let D = null;
-  /* Danh sách 54 người không đổi trong lúc mở trang, tình trạng chạy thì đọc lại mỗi lần mở hộp giao việc */
+  /* Danh sách nhân sự AI không đổi trong lúc mở trang, tình trạng chạy thì đọc lại mỗi lần mở hộp giao việc */
   const nap = async () => { D = await api.get('/api/dv/ai'); return D; };
   const PHONG = ['Công nghệ', 'Marketing', 'Media', 'Quảng cáo'];
   const oChon = (ten, gt = '', rong = null) => html`<select name="${ten}" aria-label="Nhân sự AI">${rong == null ? '' : html`<option value="">${rong}</option>`}<option value="tu" ${gt === 'tu' ? 'selected' : ''}>Tự chọn đúng người cho từng việc</option>${PHONG.map(p => html`<optgroup label="Phòng ${p}">${D.doi.filter(v => v.phong === p).map(v => html`<option value="${v.ma}" ${gt === v.ma ? 'selected' : ''}>${v.ten}: ${v.nguoi}</option>`)}</optgroup>`)}</select>`;
