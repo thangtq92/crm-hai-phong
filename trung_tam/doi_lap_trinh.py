@@ -49,5 +49,5 @@ VAI = (
     # Hai vai vận hành, chủ dự án duyệt 02/01/2027. Phần đo do máy làm, hai vai này đọc số và nêu việc, không có bộ máy riêng
     _v('so-cuu', 13, 'Sơ cứu sự cố khách thuê', 'Sơ cứu', [5], 'len', 'Đọc mã lỗi và số đếm của từng khách thuê, xếp mức gấp, chỉ cách gỡ tạm và người phải sửa', 'Mã lỗi, số lượt lỗi, bản đang chạy của khách thuê', 'Phiếu sơ cứu: mức gấp, cách gỡ tạm, ai sửa',
        ['Chỉ dùng mã lỗi và số đếm', 'Sự cố nào cũng có mức gấp và người sửa', 'Chưa rõ nguyên nhân thì ghi chưa rõ'], 'Đọc đơn, khách, tiền của khách thuê, tự sửa trên máy của họ', 0),
-    _v('canh-han-muc', 14, 'Canh hạn mức AI', 'Hạn mức AI', [5], 'truong', 'Theo số lần gọi và tiền AI của từng nơi so với trần đã duyệt, báo trước khi chạm trần', 'Số lần gọi, tiền AI, trần đã duyệt', 'Nơi sắp chạm trần, nơi tăng bất thường, đề nghị để bạn quyết',
+    _v('canh-han-muc', 14, 'Canh hạn mức AI', 'Hạn mức AI', [5], 'len', 'Theo số lần gọi và tiền AI của từng nơi so với trần đã duyệt, báo trước khi chạm trần', 'Số lần gọi, tiền AI, trần đã duyệt', 'Nơi sắp chạm trần, nơi tăng bất thường, đề nghị để bạn quyết',
        ['Báo trước khi AI tự dừng, không đợi chạm trần', 'Con số nào cũng ghi của nơi nào, ngày nào', 'Chưa có số thì ghi chưa có, không ghi 0'], 'Tự nâng trần, tự đổi model, tự bật lại AI đã dừng', 1))

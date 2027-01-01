@@ -5,6 +5,7 @@ Người làm lấy từ trường agent, thêm những ai được ghi ở từ
 Chất lượng (chat): việc đã xong hoặc đã bị trả lại thì tính, đạt ngay lần đầu là chưa bị trả lần nào. Chỉ là số đo: không chặn việc, không đổi quyền, không cộng trừ điểm.
 Điểm: việc đã lên bản 10, làm xong chờ lên bản 5, có ghi bài học thêm 3. Mỗi agent một lần cho mỗi việc."""
 from . import so_yeu_cau as S
+from .doi_lap_trinh import VAN_HANH
 from .nen import lui_ngay
 
 DIEM = {'xong': 10, 'cho_len': 5}
@@ -20,7 +21,7 @@ HUY = (  # (mã, tên, điều kiện, cần bao nhiêu)
 GAN = 5
 DU = 10  # dưới từng này việc thì chưa nói tỷ lệ: một việc hỏng đã kéo lệch quá nhiều
 KIEM = ('kiem-thu', 'bao-mat', 'trai-nghiem', 'pho-chat-luong')  # người kiểm: báo hỏng là làm đúng việc, không bị tính là phải làm lại
-KHONG_LAM = (*KIEM, 'dieu-phoi', 'pho-xay-dung', 'pho-chat-luong', 'dua-len')  # kiểm, chia việc, ghép, đưa lên: lỗi của bài không phải do họ viết
+KHONG_LAM = (*KIEM, 'dieu-phoi', 'pho-xay-dung', 'pho-chat-luong', 'dua-len', *VAN_HANH)  # kiểm, chia việc, ghép, đưa lên, trông bản đang chạy: lỗi của bài không phải do họ viết
 RONG = ('', 'không có', 'khong co', 'chưa có')
 
 
@@ -118,7 +119,7 @@ def tinh(so, tuan):
     for m, ds in cua.items():
         xong = [d for d, _ in ds if d['tt'] in DIEM]
         diem = sum(DIEM[d['tt']] + BAI * _co(d.get('bai_hoc')) for d in xong)
-        kq[m] = {'ma': m, 'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in xong), 'cho_len': sum(d['tt'] == 'cho_len' for d in xong), 'tuan': sum(_ngay(d) >= tuan for d in xong), 'diem': diem, 'cap': cap(diem), 'huy': _huy(xong, tuan), 'chat': chat_luong(len(tra[m]), tra[m].count(0), sum(tra[m])) | ({'chu': 'Không đo ở vai này: người kiểm, chia việc, ghép, đưa lên không tự viết bài'} if m in KHONG_LAM else {}),
+        kq[m] = {'ma': m, 'viec': len(ds), 'xong': sum(d['tt'] == 'xong' for d in xong), 'cho_len': sum(d['tt'] == 'cho_len' for d in xong), 'tuan': sum(_ngay(d) >= tuan for d in xong), 'diem': diem, 'cap': cap(diem), 'huy': _huy(xong, tuan), 'chat': chat_luong(len(tra[m]), tra[m].count(0), sum(tra[m])) | ({'chu': 'Không đo ở vai này: người kiểm, chia việc, ghép, đưa lên, trông bản đang chạy không tự viết bài'} if m in KHONG_LAM else {}),
                  'gan': [{'id': d['id'], 'luc': d['luc'], 'tt': d['tt'], 'ban': d.get('ban', ''), 'viec': a['viec'], 'ket_qua': a['ket_qua']} for d, a in ds[:GAN]]}
     for r in kq.values():  # bằng điểm thì cùng hạng; chưa có điểm thì chưa xếp
         r['hang'] = 1 + sum(o['diem'] > r['diem'] for o in kq.values()) if r['diem'] else None

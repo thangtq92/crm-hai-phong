@@ -13,3 +13,9 @@
 ## Sổ yêu cầu, trường agent
 Người làm: `lap-trinh-man`. Bài học: khung `May` của bài kiểm tự chọn cổng trống, kịch bản mở trình duyệt phải đọc `m.cong`, viết cứng số cổng là không vào được.
 Vì sao đặt phòng như vậy: Tiếp nhận và Soạn tin làm với khách nên về Marketing, bước 5 đón khách, cạnh Chăm khách. Sơ cứu và Canh hạn mức trông phần mềm đang chạy nên về Công nghệ, bước 5. Không lập phòng mới, không dựng lại hình 3D.
+
+## Sau khi ghép a2ff27a8
+- `pl_hang.KHONG_LAM` thêm `so-cuu`, `canh-han-muc`: hai vai trông bản đang chạy, không viết bài nên không đo phần trăm chất lượng.
+- `mkt-tiep-nhan`, `mkt-soan-tin` có làm ra bài nhưng Sổ yêu cầu chỉ ghi việc của đội Công nghệ, nên không nằm trong bảng đo này.
+- Canh hạn mức AI ngồi phòng Đưa lên (sàn 3D Phòng Công nghệ), vì ở phòng Ban dự án thẻ tên bị mặt người bên cạnh che.
+- Chưa chạy `huong-dan/dung.py` ghi mốc soát, vì `huong-dan/soat*` là tệp chung. Ba bài cần ghi mốc: nhin-ca-cong-ty, phong-marketing-va-media, suc-khoe-he-thong, đã đọc lại và sửa chữ.
