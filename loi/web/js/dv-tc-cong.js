@@ -13,7 +13,7 @@
   const dangDung = () => coAi().length ? 'khoa' : cong('phien').san ? 'phien' : 'chep';
   /* Đã nối mà khóa mới chưa được dùng lần nào (phien.dung rỗng) thì chưa chắc Claude đang giữ đúng khóa, nên chưa báo xanh */
   const tinhPhien = (p = d.phien || {}) => !cong('phien').san ? p.noi ? ['Cần khóa mới', 'cam'] : ['Chưa nối', 'xam'] : !p.noi ? ['Còn một bước', 'cam'] : p.dung ? ['Đã nối', 'la'] : ['Đã nối, chưa chạy lần nào', 'xanh'];
-  const tinhKhoa = () => coAi().length ? [`Đã có ${coAi().map(c => c.ten).join(', ')}`, 'la'] : coKhoa_().length ? [`Đã có khóa ${coKhoa_().map(c => c.ten).join(', ')}, còn chọn bản AI`, 'cam'] : ['Chưa có khóa', 'xam'];
+  const tinhKhoa = () => coAi().length ? [`Đã có ${coAi().map(c => c.ten).join(', ')}`, 'la'] : coKhoa_().length ? ['Có khóa, còn chọn bản AI', 'cam'] : ['Chưa có khóa', 'xam'];
   const tinh = ma => ma === 'chep' ? ['Dùng được ngay', 'la'] : ma === 'khoa' ? tinhKhoa() : tinhPhien();
   const dsModel = c => (c.ds_model || []).map(m => typeof m === 'string' ? [m, m] : [m.ma || m.id, m.ten || m.ma || m.id]);
   const buoc = (so, xong, ten, than) => html`<li class="${xong ? 'xong' : ''}"><i aria-hidden="true">${xong ? icon('xong') : so}</i><div><h3>${ten}</h3>${than}</div></li>`;
