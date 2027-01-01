@@ -54,6 +54,50 @@ def kiem(t):
     ok('lưu mà không đổi gì thì không sinh bản mới', len(phan(ql, 'dn')['ban']) == n)
     ok('ghi chú vào phần còn trống được', ql.post('dv/mc/loi', id='phap_ly', nd='Hỏi khách giấy phép')[0] == 200 and phan(ql, 'phap_ly')['tt'] == 0 and any(s['nd'] == 'Hỏi khách giấy phép' for s in phan(ql, 'phap_ly')['lich_su']))
 
+    # ---------- Nạp một lần ----------
+    from crm import dv_mc_nap as NAP
+    bai = """# Tài liệu mẫu\n\n## 1. Doanh nghiệp là ai\nBản khác của phần đã có\nNguồn: Buổi họp hai\n\n### 9. Giọng nói và thuật ngữ\n**Đội lắp đặt:** có 3 thợ\n#### Máy móc\n* Xe tải\nChưa có ảnh. Nguồn: Bảng A, Bảng B
+## 10. Đối thủ và cách khách đang làm tạm\n| Người | Vai trò | Sợ nhất |\n|---|---|---|\n| Chủ quán | Ký | Nước đục |\n| Bếp trưởng | Dùng | |\n\n## Phần khác\nKhông được lẫn vào\n"""
+    co, hai, bo, _ = NAP.tach(bai)
+    ok('chia đúng phần, đề mục lạ thì dừng, đề mục con giữ lại', set(co) == {'dn', 'giong', 'doi_thu'} and not hai and 'lẫn vào' not in str(co) and 'Máy móc\n- Xe tải' in co['giong'][0] and '**' not in co['giong'][0], co)
+    ok('đoạn không thuộc phần nào thì báo, không bỏ lặng lẽ', bo == [{'de': 'Phần khác', 'dai': 18}], bo)
+    ok('nguồn ở cuối câu, cuối đoạn đều sang ô Nguồn', co['dn'] == ('Bản khác của phần đã có', 'Buổi họp hai') and co['giong'][1] == 'Bảng A, Bảng B' and co['giong'][0].endswith('Chưa có ảnh.'), co)
+    ok('bảng thành chữ, giữ tên cột', co['doi_thu'][0] == '- Người: Chủ quán; Vai trò: Ký; Sợ nhất: Nước đục\n- Người: Bếp trưởng; Vai trò: Dùng', co['doi_thu'])
+    ok('đề mục không có dấu #, thiếu số vẫn nhận; tên phần trong gạch đầu dòng thì không', set(NAP.tach('Định vị:\nKhác\n- Bằng chứng\n14) Điều chưa biết\nHỏi giá')[0]) == {'dinh_vi', 'chua_biet'})
+    import time
+    tu = lambda c: NAP.tach(c)[0]  # noqa: E731
+    ok('nhận nhiều kiểu đề mục', all('khach' in tu(f'{d}\nChủ quán') for d in ('3 Khách mục tiêu', '## 3. Khách mục tiêu (B2B)', '**3. Khách mục tiêu (B2B)**', 'Phần 3 – Khách mục tiêu', 'III. Khách mục tiêu', '**Mục 3.** Khách mục tiêu:', 'KHÁCH MỤC TIÊU')))
+    c, _, _, nghi = NAP.tach('6. Định vị\nA\n12. Quy trình bán\n1. Gọi\n2. Định vị\n3. Ký')
+    ok('dòng nội dung trùng tên phần không cắt ngang, có báo', c['quy_trinh'][0] == '1. Gọi\n2. Định vị\n3. Ký' and nghi == ['2. Định vị'], (c, nghi))
+    c, _, _, nghi = NAP.tach('## Quy trình bán\n1. Gọi\n2. Định vị\n3. Ký')
+    ok('tài liệu có đề mục # thì chỉ tin đề mục #', list(c) == ['quy_trinh'] and nghi == ['2. Định vị'], (c, nghi))
+    ok('dòng Nguồn để trống không kéo nội dung bên dưới đi', tu('Bằng chứng\nNguồn:\nDự án A')['bang_chung'] == ('Dự án A', ''))
+    ok('nguồn giữa đoạn, trong gạch đầu dòng thì để nguyên; nguồn xuống dòng thì lấy đủ', tu('Vấn đề của khách\nPhèn. Nguồn: giếng. Mất 3 triệu.\n- Nguồn: nước giếng\nNguồn:\n- Bảng A\n- Bảng B')['van_de'] == ('Phèn. Nguồn: giếng. Mất 3 triệu.\n- Nguồn: nước giếng', 'Bảng A; Bảng B'))
+    ok('bảng không có hàng tiêu đề không mất ô nào', tu('Định vị\n| Trụ sở | Hải Phòng |\n| Nhân sự | 20 |')['dinh_vi'][0] == '- Trụ sở: Hải Phòng\n- Nhân sự: 20')
+    luc = time.time()
+    for c in ('|' + '-' * 140000 + 'x|', '| ' * 70000, '*' * 140000, 'Nguồn: ' * 20000, '# ' * 70000, '.\n' * 70000, 'a. Nguồn: b' * 12000, '( ' * 70000, '#' * 140000, '**a' * 46000, ' ' * 140000 + 'x', '|---|\n' * 23000):
+        NAP.tach('Định vị\n' + c)
+    ok('chữ cố ý làm chậm không treo máy chủ', time.time() - luc < 8, time.time() - luc)
+    ko('dán chữ không có phần nào', ql.post('dv/mc/nap/xem', chu='Xin chào'), (400,))
+    ko('một phần hai lần thì hỏi lại', ql.post('dv/mc/nap/xem', chu='Định vị\nA\nĐịnh vị\nB'), (400,))
+    ko('dán quá dài', ql.post('dv/mc/nap/xem', chu='a' * (NAP.TOI_DA + 1)), (400,))
+    ko('nhân viên không xem trước, không nạp được', a.post('dv/mc/nap/xem', chu=bai), (403,))
+    ko('nhân viên không nạp được', a.post('dv/mc/nap', chu=bai, chon={'giong': 0}), (403,))
+    d = {r['id']: r for r in ql.post('dv/mc/nap/xem', chu=bai)[1]['ds']}
+    ok('xem trước nói rõ phần nào mới, phần nào thay, chưa ghi gì', len(d) == len(MC.PHAN) and (d['dn']['viec'], d['giong']['viec'], d['khach']['viec']) == ('thay', 'moi', 'thieu') and not phan(ql, 'giong')['nd'], d)
+    ko('bản đã đổi sau lúc xem thì cả lượt không ghi', ql.post('dv/mc/nap', chu=bai, chon={'giong': 0, 'dn': 1}), (409,))
+    ok('một phần lỗi thì phần trước đó cũng không ghi', not phan(ql, 'giong')['nd'] and phan(ql, 'dn')['pb'] == 2)
+    ok('nguồn cũ sắp bị bỏ thì nói rõ', any(r['id'] == 'dn' and r['viec'] == 'thay' and 'Buổi họp đầu' in r['vi'] for r in ql.post('dv/mc/nap/xem', chu='Doanh nghiệp là ai\nBản khác')[1]['ds']))
+    ko('phần tài liệu không có thì không nạp', ql.post('dv/mc/nap', chu=bai, chon={'khach': 0}), (409,))
+    ok('nạp hai phần, bấm hai lần không ghi thêm', [ql.post('dv/mc/nap', chu=bai, chon={'giong': 0, 'doi_thu': 0}, ma_gui='nap-1')[1].get('so') for _ in '12'] == [2, 2])
+    r = phan(ql, 'giong')
+    ok('nạp xong là đề xuất, bản 1, có nguồn, chưa ai chốt', r['tt'] == 1 and r['pb'] == 1 and r['nguon'] == 'Bảng A, Bảng B' and not r['chot_ten'] and phan(ql, 'dn')['pb'] == 2, r)
+    ok('nạp lại đúng tài liệu cũ thì không có gì để ghi', {r['id']: r['viec'] for r in ql.post('dv/mc/nap/xem', chu=bai)[1]['ds']}['giong'] == 'giu')
+    ql.post('dv/mc/chot', id='giong', pb=1, nguon='Bảng A', chot_ten='Chị Mẫu')
+    ok('phần đã chốt thì không đụng', {r['id']: r['viec'] for r in ql.post('dv/mc/nap/xem', chu=bai)[1]['ds']}['giong'] == 'chot' and ql.post('dv/mc/nap', chu=bai, chon={'giong': 1})[0] == 409 and phan(ql, 'giong')['tt'] == 2)
+    r = next(r for r in ql.post('dv/mc/nap/xem', chu='Vấn đề của khách\nPage, mật khẩu: abc12345')[1]['ds'] if r['id'] == 'van_de')
+    ok('phần có mật khẩu thì báo ngay lúc xem', r['viec'] == 'hong' and 'mật khẩu' in r['vi'], r)
+
     # ---------- Ngữ cảnh cho AI ----------
     ql.post('dv/mc/chot', id='dn', pb=2, nguon='Buổi họp đầu', chot_ten='Chị Mẫu')
     moi(ql, 'dv/mc', id='khach', nd='Chủ quán ăn, gọi 0912 345 678 hoặc mail chu.quan@example.com')
@@ -149,12 +193,12 @@ def kiem(t):
 
     # ---------- Quyền ----------
     GET = ('mc', 'mc/mot', 'mc/khac', 'mc/ai', 'goi', 'goi/mot', 'kenh', 'kenh/mot', 'kenh/chon', 'dich', 'dich/mot', 'dich/chon')
-    POST = ('mc', 'mc/chot', 'mc/loi', 'goi', 'goi/loi', 'goi/bo', 'kenh', 'kenh/loi', 'kenh/bo', 'dich', 'dich/so', 'dich/loi', 'dich/bo', 'hs/chia')
+    POST = ('mc', 'mc/nap', 'mc/nap/xem', 'mc/chot', 'mc/loi', 'goi', 'goi/loi', 'goi/bo', 'kenh', 'kenh/loi', 'kenh/bo', 'dich', 'dich/so', 'dich/loi', 'dich/bo', 'hs/chia')
     ok('chưa đăng nhập thì không vào được đường nào', all(la.get('dv/' + p)[0] == 401 for p in GET) and all(la.post('dv/' + p)[0] in (401, 403) for p in POST))
     ok('nhân viên đọc hồ sơ, không ghi được phần nào', all(a.get('dv/' + p)[0] == 200 for p in ('mc', 'mc/ai', 'goi', 'kenh', 'dich')) and all(a.post('dv/' + p, id=1)[0] in (403, 404) for p in POST), [(p, a.post('dv/' + p, id=1)[0]) for p in POST])
     t.sql("UPDATE users SET role='ke_toan' WHERE id=?", B)
     ok('kế toán không vào được hồ sơ', all(b.get('dv/' + p)[0] == 403 for p in GET) and all(b.post('dv/' + p, id=1)[0] == 403 for p in POST), [(p, b.get('dv/' + p)[0]) for p in GET])
-    sai = [(p, v) for p in POST for v in ('x', -1, None, [], {}, True, 10 ** 30) if ql.post('dv/' + p, **{k: v for k in ('id', 'ten', 'nd', 'nguon', 'pb', 'giu_id', 'ra_lai', 'loai', 'chia', 'tt', 'mo_hinh', 'bac', 'kenh', 'chang', 'ben', 'dt_id', 'ag_id', 'tam', 'ky', 'cha_id', 'tu_so', 'nay_so', 'nay_luc', 'updated', 'xet')})[0] >= 500]
+    sai = [(p, v) for p in POST for v in ('x', -1, None, [], {}, True, 10 ** 30) if ql.post('dv/' + p, **{k: v for k in ('id', 'ten', 'nd', 'nguon', 'pb', 'giu_id', 'ra_lai', 'loai', 'chia', 'tt', 'mo_hinh', 'bac', 'kenh', 'chang', 'ben', 'dt_id', 'ag_id', 'tam', 'ky', 'cha_id', 'tu_so', 'nay_so', 'nay_luc', 'updated', 'xet', 'chu', 'chon')})[0] >= 500]
     ok('gửi sai kiểu không làm hỏng máy chủ', not sai, sai)
     sai = [(p, v) for p in GET for v in ('x', '-1', '[]', '9' * 30, '') if ql.get('dv/' + p, id=v, a=v, b=v, tt=v, trang=v, moi_trang=v, mo_hinh=v, chang=v, phan=v)[0] >= 500]
     ok('lọc sai kiểu không làm hỏng máy chủ', not sai, sai)

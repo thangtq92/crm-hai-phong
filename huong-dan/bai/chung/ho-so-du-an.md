@@ -4,7 +4,7 @@ hoi: Khách bán gì, bán cho ai, muốn đi tới đâu, làm sao để ai và
 tom: Viết những điều quan trọng nhất về doanh nghiệp khách vào một chỗ, có người xác nhận và có ngày rà lại. Phần nào chưa chốt thì ghi rõ là đề xuất.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ho-so-da
-tep: loi/crm/dv_mc.py, loi/crm/dv_ho_so.py, loi/crm/dv_dich.py, loi/crm/api_dv_ho_so.py, loi/crm/dv_tep.py, loi/crm/api_dv_tep.py, loi/web/js/dv-ho-so.js
+tep: loi/crm/dv_mc.py, loi/crm/dv_mc_nap.py, loi/crm/dv_ho_so.py, loi/crm/dv_dich.py, loi/crm/api_dv_ho_so.py, loi/crm/dv_tep.py, loi/crm/api_dv_tep.py, loi/web/js/dv-ho-so.js
 tiep: skill-soan-lenh-ai, chi-so-cac-ky, quan-tri-marketing
 ---
 Mỗi người hiểu khách một kiểu thì bài viết, quảng cáo và lời tư vấn cũng mỗi nơi một ý. Màn Hồ sơ dự án có năm tab: [[Master Context]], [[Gói sản phẩm]], [[Kênh]], [[Mục tiêu]] và [[Tài liệu]].
@@ -25,6 +25,8 @@ tt | [[Đề xuất]] | Mới là ý của đội, khách chưa xác nhận.
 2. Lưu xong, phần đó là [[Đề xuất]], chưa phải sự thật.
 3. Mở lại phần đó, bấm [[Chốt]], ghi tên người phía khách đã xác nhận và chọn ngày rà lại. Để trống ngày thì CRM hẹn {{loi/crm/dv_mc.py:RA_LAI}} ngày nữa.
 4. Tới ngày rà lại mà nội dung không đổi thì bấm [[Vẫn đúng]].
+
+Đã có sẵn tài liệu đủ các phần thì không phải dán từng phần. Bấm [[Nạp một lần]], dán cả tài liệu hoặc chọn tệp chữ. CRM chia theo tên phần, đưa dòng ghi nguồn sang ô [[Nguồn]] và cho xem trước. Phần đang có chữ khác thì phải tự tích mới thay. Phần đã chốt thì giữ nguyên.
 
 Người viết không tự chốt bài của mình, trừ khi đã có người phía khách xác nhận. Sửa phần đã chốt phải ghi lý do, và phần đó quay về [[Đề xuất]]. Bản cũ vẫn còn để so lại.
 
