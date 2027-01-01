@@ -43,16 +43,18 @@ const DvXem = (() => {
 
   /* ---------- Giao, đặt hạn cho nhiều hạng mục ---------- */
   const loat = async (ids, ds, xong) => {
-    let c; try { c = await api.get('/api/dv/chon'); } catch (e) { return App.toast(e.message, 'loi'); }
-    const nguoi = App.meta.users.filter(u => u.active), thieu = ds.filter(h => ids.includes(h.id) && !h.han).length, GIU = 'Giữ nguyên';
+    let c; try { [c] = await Promise.all([api.get('/api/dv/chon'), DvAi.nap()]); } catch (e) { return App.toast(e.message, 'loi'); }
+    const nguoi = App.meta.users.filter(u => u.active), chua = ds.filter(h => ids.includes(h.id)).every(h => h.chua), thieu = ds.filter(h => ids.includes(h.id) && !h.han).length, GIU = 'Giữ nguyên';
     App.modal({ tieuDe: ids.length === 1 ? 'Giao người làm' : `Giao, đặt hạn ${ids.length} hạng mục`, nut: 'Áp dụng', than: html`<div class="luoi"><p class="mo ca">${ids.length === 1 ? html`<b>${ds.find(h => h.id === ids[0])?.ten}</b>. ` : ''}Chỉ những ô bạn chọn mới đổi. ${ids.length === 1 ? (thieu ? 'Hạng mục này chưa có hạn, nên đặt luôn nếu đã biết.' : '') : thieu ? `${thieu} hạng mục chưa có hạn, nên đặt luôn nếu đã biết.` : ''}</p>
-      ${o('Người làm chính', chon('lam_id', nguoi.map(u => [u.id, u.name]), '', { rong: GIU }), { goi: nguoi.length < 2 ? 'Dự án mới có một người. Thêm người ở Cài đặt, Nhân viên' : 'Họ nhận phiếu giao việc ngay' })}${o('Người duyệt Hải Phong', chon('duyet_id', nguoi.filter(u => c.nguoi_duyet.includes(u.id)).map(u => [u.id, u.name]), '', { rong: GIU }))}
+      ${DvAi.bat() ? html`${o('Giao cho nhân sự AI', DvAi.oChon('ai', nguoi.length < 2 && chua ? 'tu' : '', GIU), { ca: true, goi: html`<span data-ai-goi></span>` })}<div class="ca" data-ai-nhac hidden>${DvAi.nhacCho()}</div>` : ''}
+      ${o(DvAi.bat() ? 'Hoặc người trong dự án' : 'Người làm', chon('lam_id', nguoi.map(u => [u.id, u.name]), '', { rong: GIU }), { goi: 'Họ nhận phiếu giao việc ngay' })}${o('Người duyệt Hải Phong', chon('duyet_id', nguoi.filter(u => c.nguoi_duyet.includes(u.id)).map(u => [u.id, u.name]), '', { rong: GIU }))}
       ${o('Hạn chung', oNgay('han'))}${o('Hoặc dời hạn đang có', chon('lui', [[-7, 'Sớm hơn 7 ngày'], [-3, 'Sớm hơn 3 ngày'], [3, 'Lùi 3 ngày'], [7, 'Lùi 7 ngày'], [14, 'Lùi 14 ngày'], [30, 'Lùi 30 ngày']], '', { rong: 'Không dời' }), { goi: 'Lùi hạn thì hạn gốc vẫn được giữ' })}
       ${o('Giai đoạn', chon('gd_id', c.gd.map(g => [g.id, g.ten]), '', { rong: GIU }))}${o('Ưu tiên', chon('uu', Dv.UU.map((t, i) => [i, t]), '', { rong: GIU }))}${c.cd.length ? o('Chiến dịch', chon('cd_id', c.cd.map(m => [m.id, m.ten]), '', { rong: GIU })) : ''}</div>`,
+      mo: d => { if (!DvAi.bat()) return; const a = $('[name=ai]', d), n = $('[name=lam_id]', d), xem = () => { $('[data-ai-goi]', d).textContent = a.value ? DvAi.goi(a.value) : 'AI làm thật, tự giao tiếp cho nhau, xong thì chờ bạn duyệt'; $('[data-ai-nhac]', d).hidden = !a.value; }; a.onchange = () => { if (a.value) n.value = ''; xem(); }; n.onchange = () => { if (n.value) a.value = ''; xem(); }; xem(); },
       luu: async f => {
         const { lui, ...dat } = f, co1 = Object.fromEntries(Object.entries(dat).filter(([, v]) => v !== '' && v != null));
         if (!lui && !Object.keys(co1).length) throw new Error('Chọn ít nhất một mục để đổi');
-        const r = await api.post('/api/dv/hm/loat', { ids, dat: co1, lui: +lui || 0 }); App.toast(`Đã đổi ${r.so} hạng mục${r.bo_qua ? `. ${r.bo_qua} hạng mục đã xong giữ nguyên người và hạn` : ''}`); xong();
+        const r = await api.post('/api/dv/hm/loat', { ids, dat: co1, lui: +lui || 0 }); if (r.ai) DvAi.bao(r.ai); else App.toast(`Đã đổi ${r.so} hạng mục${r.bo_qua ? `. ${r.bo_qua} hạng mục đã xong giữ nguyên người và hạn` : ''}`); xong();
       } });
   };
   /* ---------- Lịch tháng: hạng mục đặt ở ngày tới hạn ---------- */

@@ -68,6 +68,7 @@ bo_kiem.append(('Kiểm tra dữ liệu', B, r'trung_tam\kiem\kiem_so_kiem.py', 
 bo_kiem.append(('Kiểm dữ liệu quảng cáo Msmile', L, M + r'\kiem\kiem_so_qc.py', [], 1))
 bo_kiem.append(('Mọi màn Msmile cùng một nguồn số', L, M + r'\kiem\kiem_mot_nguon.py', [], 1))
 bo_kiem.append(('Thử mẫu quảng cáo, làm theo lời khuyên', L, M + r'\kiem\kiem_mau_qc.py', [], 1))
+bo_kiem.append(('Sổ thử nghiệm quảng cáo Msmile', L, M + r'\kiem\kiem_so_thu_qc.py', [], 1))
 bo_kiem.append(('Lưới an toàn các đường riêng Msmile', L, M + r'\kiem\kiem_luoi.py', [], 1))
 bo_kiem += [(f'Lưới an toàn Trung tâm: {t}', B, rf'trung_tam\kiem\luoi_{f}_kiem.py', [], 0) for f, t in (('tt', 'các đường ít ai gọi'), ('hay_loi', 'tệp hay phải sửa lỗi'))]
 bo_kiem.append(('Tổng quan 360', B, r'trung_tam\kiem\toan_canh_kiem.py', [], 0))
@@ -130,7 +131,10 @@ bo_kiem.append(('Chọn sẵn việc sửa lỗi an toàn', B, r'trung_tam\kiem\
 bo_kiem.append(('Việc tự giao dừng ở nhánh', B, r'trung_tam\kiem\chan_tu_giao_kiem.py', [], 0))
 bo_kiem.append(('Không lộ khóa trong kho mã', B, r'trung_tam\kiem\lo_khoa_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
+bo_kiem.append(('Khách thuê: tải trọn dữ liệu khi rời đi', B, r'trung_tam\kiem\goi_roi_di_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khách mẫu, lọc danh sách, gợi ý theo ngành', B, r'trung_tam\kiem\khach_mau_kiem.py', [], 0))
+bo_kiem.append(('Khách thuê: lần dùng, cần hỏi thăm, tiền AI', B, r'trung_tam\kiem\khach_ds_kiem.py', [], 0))
+bo_kiem.append(('Chịu lỗi khi hệ thống ngoài hỏng', B, r'trung_tam\kiem\chiu_loi_kiem.py', [], 0))
 bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))
 bo_kiem.append(('Tôn trọng giờ nghỉ, tin khẩn, ngoài giờ', B, r'trung_tam\kiem\gio_nghi_kiem.py', [], 0))
 bo_kiem.append(('Chạy dồn: tệp đang mở không tăng', B, r'trung_tam\kiem\chay_don_kiem.py', [], 0))

@@ -48,6 +48,16 @@ Lệch có lý do thì bấm [[Chấp nhận lệch]] và ghi lý do. Số đổ
 CRM chưa so tên, số điện thoại, địa chỉ người nhận, ghi chú, đơn vị vận chuyển và cửa hàng. Bấm [[Xem từng mục]] ở câu kết luận để biết những mục nào đã so.
 :::
 
+### Vì sao ba bảng so với POS Cake ra ba số
+
+Mỗi bảng đếm một thứ. Cần biết đơn nào lệch thì dùng màn Đối chiếu POS.
+
+| Bảng | Đếm đơn nào | Tiền gồm gì |
+|---|---|---|
+| Màn Đối chiếu POS | Mọi đơn, gồm cả đơn hủy, đơn hoàn | Tổng tiền đơn, gồm phí giao, không tính đơn hủy, đơn hoàn |
+| Màn Kết nối, tab Đối chiếu | Đơn không hủy, không hoàn, gồm cả đơn chưa xác nhận | Tổng tiền đơn, gồm phí giao |
+| Báo cáo Nguồn bán, khối So với thống kê POS Cake | Đơn đã xác nhận, không hủy, không hoàn | Tiền hàng sau giảm giá, chưa gồm phí giao |
+
 ## Lệch kiểu nào thì làm gì
 
 | Lệch | Làm gì |

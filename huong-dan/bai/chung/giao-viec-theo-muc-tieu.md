@@ -28,7 +28,7 @@ viec | Việc mẫu | Bấm để xem thế nào là xong, việc con và việc
 dung | [[Giao việc theo mẫu này]] | Mở phiếu đã điền sẵn. Bạn chọn người làm rồi mới giao.
 :::
 
-Chủ hệ thống và Giám đốc có thêm nút [[Đặt mục tiêu theo mẫu]]. Nút này mở hộp đặt mục tiêu đã điền sẵn. Con số trong mẫu là ví dụ, nhớ sửa đích cho hợp với mình.
+Chủ hệ thống và Giám đốc có thêm nút [[Đặt mục tiêu theo mẫu]]. Nút này mở hộp đặt mục tiêu đã điền sẵn. Mẫu để trống các con số, bạn nhập mức đầu quý và đích theo số thật của mình.
 
 ## Bước 1: Đặt mục tiêu quý
 
@@ -161,7 +161,7 @@ Mở phiếu, bấm biểu tượng chia sẻ ở góc trên, chọn người ho
 
 Biểu tượng bên cạnh để chép link. Người mở link vẫn phải có quyền xem việc đó.
 
-Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn.
+Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn. Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
 
 - Việc ai giao thì người đó duyệt. Giám đốc và Chủ hệ thống duyệt được mọi việc.
 - Hạng mục của dự án dịch vụ thì ai có quyền duyệt trong dự án đó đều có nút [[Duyệt]] ngay trên phiếu. Người làm thì không.

@@ -30,6 +30,8 @@
   const coBang = d => coSo(d) || d.doanh_thu || d.qua_han || d.so_phieu || d.xin_lan || d.dang_cham;
   const giaiIt = (k, d) => `Mới có ${fmt.so(d[CS[k].mau[0]])} ${CS[k].mau[2]}, chỉ để tham khảo`;
   const tenGon = t => String(t).replace(/\s*\(mẫu\)$/, '');
+  /* Người khác (-2), Quản lý (-1), Chưa rõ (0) có màu riêng, không trùng năm người đầu */
+  const loatThang = n => n.id > 0 ? { ten: tenGon(n.name) } : { ten: n.name, mau: { '-2': Tam.MAU[5], '-1': Tam.MAU[6] }[n.id] || BD.XAM };
   const thangChu = t => 'T' + +t.slice(5);
   const oCs = (k, nay, truoc, them = {}) => oSo({ ten: CS[k].ten, so: nhin(k, nay[k]), giai: CS[k].giai, doi: nay[k] == null ? '' : doiKy(nay[k], truoc[k], { diem: CS[k].dang === 'pt', nguoc: !!CS[k].nguoc }), ...them });
 
@@ -66,7 +68,7 @@
         <section class="khoi r4">${BD.tieu('Cần để ý')}${canDeY(d)}</section>
         <section class="khoi r12"><div class="khoi-dau">${BD.tieu('Chi tiết từng người')}<div class="tab" role="group" aria-label="Nhóm số">${Object.entries(NHOM).map(([k, [t]], i) => html`<button type="button" data-nhom="${k}" aria-pressed="${String(!i)}">${t}</button>`)}</div></div><div data-ve-bang></div>${chuaCo.length ? html`<p class="mo nho-chu bc-nhan-su-chua">Chưa có số trong kỳ: ${chuaCo.slice(0, 10).map(n => tenGon(n.name)).join(', ')}${chuaCo.length > 10 ? ` và ${chuaCo.length - 10} người nữa` : ''}</p>` : ''}</section>
         <section class="khoi r6">${BD.tieu('Liên hệ mỗi ngày')}${nhip(d.nhip)}</section>
-        <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Doanh thu 6 tháng')}${d.thang.nguoi.length > 1 ? BD.chuGiai(d.thang.nguoi.map(n => (n.id ? { ten: tenGon(n.name) } : { ten: n.name, mau: BD.XAM }))) : ''}</div><div data-ve-thang></div></section></div>`);
+        <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Doanh thu 6 tháng')}${d.thang.nguoi.length > 1 ? BD.chuGiai(d.thang.nguoi.map(loatThang)) : ''}</div><div data-ve-thang></div></section></div>`);
 
     const hang = k => {
       /* Người còn ít số xếp cuối, không đánh số hạng */
@@ -100,7 +102,7 @@
 
     const o = $('[data-ve-thang]', than);
     if (d.thang.nguoi.length) {
-      const bd = { nhan: d.thang.ds.map(thangChu), loat: d.thang.nguoi.map(n => ({ ...(n.id ? { ten: tenGon(n.name) } : { ten: n.name, mau: BD.XAM }), so: n.so })), dang: 'tien', cao: 230 };
+      const bd = { nhan: d.thang.ds.map(thangChu), loat: d.thang.nguoi.map(n => ({ ...loatThang(n), so: n.so })), dang: 'tien', cao: 230 };
       ve(o, html`<div></div>${BD.bangSo({ ...bd, dau: 'Tháng' })}`); BD.duong(o.firstElementChild, bd);
     } else ve(o, trong('Chưa có doanh thu trong 6 tháng'));
   }

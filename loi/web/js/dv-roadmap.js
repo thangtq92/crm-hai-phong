@@ -8,7 +8,7 @@
   DvXem.loc.roadmap = () => ({ theo });
 
   const laQuy = c => !!c.tu, gonQuy = (d, c) => c === d.chang[0] ? 'Quý này' : laQuy(c) ? `Q${c.q.slice(6)}/${c.q.slice(0, 4)}` : c.ten;
-  const tenHang = h => h.ten ? (h.cha ? `${h.cha} / ${h.ten}` : h.ten) : theo === 'nhom' ? 'Chưa xếp danh mục' : theo === 'gd' ? 'Chưa xếp giai đoạn' : ({ 0: 'Chưa giao', n: 'Đội ngoài công ty', k: `Phía ${Dv.khach()}` })[h.id] || App.tenNV(+h.id.slice(1));
+  const tenHang = h => h.ten ? (h.cha ? `${h.cha} / ${h.ten}` : h.ten) : theo === 'nhom' ? 'Chưa xếp danh mục' : theo === 'gd' ? 'Chưa xếp giai đoạn' : ({ 0: 'Chưa giao', a: 'Nhân sự AI', n: 'Đội ngoài công ty', k: `Phía ${Dv.khach()}` })[h.id] || App.tenNV(+h.id.slice(1));
   const hinhHang = h => theo === 'nguoi' ? (h.id[0] === 'u' ? ddNV(+h.id.slice(1)) : html`<i class="o-icon ${h.id === '0' ? 'cam' : 'xam'}">${icon(h.id === 'k' ? 'khach' : 'nguoi')}</i>`) : html`<i class="rm-mau"></i>`;
   const so = c => html`<span class="rm-so so">${c.tong} việc${c.gap ? html`<b class="rm-gap">${c.gap} gấp</b>` : ''}</span>`;
   const conHan = (d, h) => { if (!h.han) return ''; const n = soNgay(d.nay, h.han); return html`<span class="rm-han so ${n <= 7 ? 'gan' : ''}" title="Hạn ${fmt.ngay(h.han)}">${n < 0 ? `Quá ${-n} ngày` : n === 0 ? 'Hôm nay' : n <= 45 ? `Còn ${n} ngày` : fmt.ngay(h.han).slice(0, 5)}</span>`; };

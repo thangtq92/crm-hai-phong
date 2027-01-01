@@ -179,6 +179,8 @@ for _k in ('moc_follow', 'moc_cskh'):
     D[_k] = {int(n): v for n, v in sorted(D[_k].items(), key=lambda x: int(x[0]))}
 MA, TEN = D['ma'], D['ten']
 DV = D['loai'] == 'dich_vu'
+# Giao hạng mục Kế hoạch cho nhân sự AI là gọi AI thật, tốn tiền. Chủ dự án chưa duyệt (02/01/2027) nên tắt sẵn. Chỉ mở khi chủ dự án duyệt: đặt CRM_AI_KE_HOACH=1 cho máy chủ
+AI_KE_HOACH = os.environ.get('CRM_AI_KE_HOACH') == '1'
 TRUONG = D['truong']
 O = {t['khoa']: t for t in TRUONG}
 RIENG = ('api', 'js', 'css', 'js_sau', 'hang_mau')
@@ -188,6 +190,8 @@ def cho_giao_dien():
     """Phần khai báo gửi ra trình duyệt."""
     d = {k: v for k, v in D.items() if k not in RIENG and k != 'san_pham'}
     d['dich_vu'] = {k: D['dich_vu'].get(k, '' if k != 'nhom' else []) for k in ('khach', 'doi_lam', 'nhom')} if DV else {}  # kế hoạch đã nằm trong dữ liệu, đọc qua API có kiểm quyền
+    if AI_KE_HOACH and DV:
+        d['ai_ke_hoach'] = True
     return d
 
 

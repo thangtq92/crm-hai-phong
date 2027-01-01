@@ -264,6 +264,10 @@ def kiem(t):
         dem = lambda: [t.sql(f'SELECT COUNT(*),SUM(mau) FROM {b}')[0] for b in ('mkt_bai', 'mkt_camp', 'mkt_nghien_cuu')] + t.sql('SELECT COUNT(*) FROM mkt_dang') + t.sql('SELECT COUNT(*) FROM mkt_chi')  # noqa: E731
         truoc = dem()
         st, d = ql.post('mau/tao')
+        ok('đã có khách thật thì không tạo được khách mẫu, kho không đổi', st == 409 and 'khách thật' in d['loi'] and dem() == truoc and not t.sql('SELECT 1 FROM customers WHERE mau=1 LIMIT 1') and not ql.get('mau/co')[1]['tao_duoc'], (st, d))
+        t.sql('UPDATE customers SET mau=2 WHERE mau=0')  # giấu khách thật một lát để dựng lại cảnh: mẫu tạo từ lúc kho còn trống, khách thật vào sau
+        st, d = ql.post('mau/tao')
+        t.sql('UPDATE customers SET mau=0 WHERE mau=2')
         giua = dem()
         ok('dữ liệu mẫu có phần Marketing', st == 200 and giua[0][1] == 6 and giua[1][1] == 3 and giua[4][0] > 100, (d, giua))
         hq = ql.get('mkt/hieu_qua', tu=(dt.date.today() - 30 * NGAY).isoformat(), den=NAY)[1]

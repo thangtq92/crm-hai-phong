@@ -7,7 +7,7 @@ from .bc_chung import _ky, _ky_truoc
 from .cham_lai_so import _bang, _cong, _doc
 from .cham_lai import NGUOI, TINH_DON, xep_nhieu
 from .core import cong_ngay, hom_nay, route
-from .doanh_so import CON_HIEU_LUC, nhap
+from .doanh_so import DON
 
 NHOM = {'A': 'Đang theo', 'B': 'Data nguội', 'C': 'Khách cũ', 'M': 'Data mới'}
 IT_MAU = 30  # dưới số khách này thì tỷ lệ chỉ để tham khảo
@@ -96,7 +96,7 @@ def bao_cao_cham_lai(x):
     nguoi = [a for a in ds if a['nhom'] == 'B']
     chi_tiet['B'].update(theo_tuoi=_bang(nguoi, _tuoi, dict(TUOI).get, [t for t, _ in TUOI]),
                          theo_dot=sorted(_bang(nguoi, lambda a: min(a['dot'], 5), lambda k: 'Từ đợt 5' if k == 5 else f'Đợt {k}'), key=lambda d: d['khoa']))
-    khac = x.db.execute(f"""SELECT COALESCE(SUM(loai='Bán'),0) so, COALESCE(SUM(total),0) tien FROM orders WHERE cu=0 AND cham_id IS NULL
-        AND {CON_HIEU_LUC} AND NOT {nhap('')} AND created>=? AND created<?""", (tu, cong_ngay(den, 1))).fetchone()
+    khac = x.db.execute(f"""SELECT COALESCE(SUM(o.loai='Bán'),0) so, COALESCE(SUM(o.total),0) tien FROM orders o WHERE {DON} AND o.cham_id IS NULL
+        AND o.created>=? AND o.created<?""", (tu, cong_ngay(den, 1))).fetchone()
     return {'tu': tu, 'den': den, 'tong': tong, 'truoc': dict(tu=t2, den=d2, tong=_tong(x.db, t2, d2)[1]), 'chi_tiet': chi_tiet, 'theo_ngay': _theo_ngay(ds),
             'tu_dat': dict(khac), 'co_mau': x.db.execute('SELECT 1 FROM customers WHERE mau=1').fetchone() is not None, 'quy_tac': dict(nguoi=NGUOI, tinh_don=TINH_DON, it_mau=IT_MAU)}

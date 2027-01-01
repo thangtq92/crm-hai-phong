@@ -78,7 +78,7 @@ Nhập lại gói mới thì CRM cập nhật theo mã, không tạo trùng.
 
 ## Giao việc cho một agent
 
-1. Bấm vào agent, đọc mục Nhận, Trả, Không làm.
+1. Bấm vào agent, đọc mục Nhận, Trả, Không làm. Mục [[Chất lượng]] cho biết bao nhiêu việc đạt ngay lần đầu, phải làm lại mấy lần; dưới 10 việc thì ghi Chưa đủ số.
 2. Bấm [[Giao việc]], điền các ô rồi gửi.
 3. Mỗi việc đều qua người làm, người kiểm chéo, bản chốt, rồi mới tới bạn duyệt.
 
@@ -87,6 +87,16 @@ Thợ ảnh, thợ báo cáo, thợ slide ở Phòng Media, thợ landing page �
 Chưa gắn khóa AI thì vẫn làm được: chọn cách chép lệnh, dán sang Claude, dán kết quả về.
 
 Agent chỉ soạn và soát. Đăng bài, gửi tin, bật quảng cáo, tạo ảnh hay clip tốn tiền đều do người bấm.
+
+### Ba người đón khách ở bước 5 Phòng Marketing
+
+| Ai | Làm gì | Bạn làm gì |
+|---|---|---|
+| Tiếp nhận khách | Ghi đúng nguồn, chỉ ra khách trùng, ô còn thiếu | Bấm gộp, hỏi khách ô còn thiếu |
+| Chăm khách tiềm năng | Chấm điểm, xếp ai cần gọi trước | Gọi theo thứ tự |
+| Soạn tin trả lời khách | Viết sẵn câu trả lời đúng giá, đúng chính sách | Đọc lại, sửa, rồi tự bấm gửi |
+
+Không ai trong ba người này tự gửi tin cho khách. Gói đội nạp từ trước chưa có Tiếp nhận khách và Soạn tin: màn ghi còn thiếu vai thì nhập lại gói mới.
 
 ## Phòng Quảng cáo: tiền đang lãi hay lỗ
 

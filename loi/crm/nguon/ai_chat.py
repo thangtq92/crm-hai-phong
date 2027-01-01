@@ -14,9 +14,9 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from .. import core, du_an, hang
+from .. import che_lien_lac, core, du_an, hang
 from ..core import bay_gio, bo_dau, chuoi, hom_nay
-from . import ai_soan, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
+from . import ai_cham, ai_soan, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
 
 KHOA = 'claude'
 DANG_KHOA = re.compile(r'sk-ant-(?!admin)[\w-]{16,300}')
@@ -108,7 +108,8 @@ def thu_khoa(khoa, model):
 
 
 def hoi(khoa, model, than, han=75):
-    return _goi('/v1/messages', json.dumps({'model': model, **than}, ensure_ascii=False).encode(), khoa, han)
+    """Cửa duy nhất gửi nội dung cho Claude: số điện thoại, email còn sót ở bất kỳ phần nào bị che ở đây. Riêng Cách tư vấn đã che ở che_cach."""
+    return _goi('/v1/messages', json.dumps({'model': model, **che_lien_lac.che_goi(than)}, ensure_ascii=False).encode(), khoa, han)
 
 
 def _goi(duong, d, khoa, han):
@@ -151,7 +152,7 @@ def che(chu, ten=''):
     """Bỏ thông tin nhận ra khách. Tin có địa chỉ thì chỉ giữ các dòng không phải địa chỉ, vì tên người nhận hay nằm chung dòng."""
     kq = []
     for d in chu.split('\n'):
-        t = _SO_DAI.sub('[số điện thoại]', ch.SDT.sub('[số điện thoại]', _EMAIL.sub('[email]', d)))
+        t = _SO_DAI.sub('[số điện thoại]', ch.SDT.sub('[số điện thoại]', _EMAIL.sub('[email]', che_lien_lac.che(d))))
         if ch.la_dia_chi(d):
             t = '[địa chỉ]' + (' [số điện thoại]' if '[số điện thoại]' in t else '')
         kq.append(t)
@@ -160,6 +161,15 @@ def che(chu, ten=''):
         if w:
             t = re.sub(r'(?<!\w)' + re.escape(w) + r'(?!\w)', '[khách]', t) if w == ten or w[0].isupper() else t
     return t.replace('<', '‹').replace('>', '›')
+
+
+# Số công khai của cửa hàng. (?<!ho ): "hồ sơ shop" bỏ dấu cũng ra "so shop"
+_SO_SHOP = re.compile(r'(?<!\w)(?<!ho )(?:hotline|tong dai|so cua hang|so shop)(?!\w)')
+
+
+def che_cach(tv):
+    """Cách tư vấn: giữ số trên dòng nói rõ là hotline, tổng đài, số cửa hàng, số shop để AI nhắc được. Số ở dòng khác và mọi email vẫn che."""
+    return '\n'.join(che_lien_lac.che(d, lambda m: m[0]) if _SO_SHOP.search(bo_dau(d)) else che_lien_lac.che(d) for d in tv.split('\n'))
 
 
 def danh_muc(db):
@@ -179,7 +189,7 @@ def soan(db, hid):
         dong.append(f"{i}. {'Khách' if m['ben'] == 'khach' else 'Cửa hàng'} {m['luc'][11:16]} {m['luc'][8:10]}/{m['luc'][5:7]}: {' '.join(t for t in (che(m['chu'], h['ten'])[:1500], kem) if t)}")
     nay, tv = dt.datetime.now().strftime('%H:%M %d/%m/%Y'), cach(db)
     return {'max_tokens': 6000, 'output_config': {'effort': 'low', 'format': {'type': 'json_schema', 'schema': KHUON}},
-            'system': [{'type': 'text', 'text': LOI_DAN + (f'\n\nCách tư vấn của cửa hàng:\n{tv}' if tv else '')}, {'type': 'text', 'text': f'Danh mục đang bán, mỗi dòng: mã | tên | màu | size | giá bán lẻ (đồng)\n{danh_muc(db)}', 'cache_control': {'type': 'ephemeral'}}],
+            'system': [{'type': 'text', 'text': che_lien_lac.DaChe(LOI_DAN + (f'\n\nCách tư vấn của cửa hàng:\n{che_cach(tv)}' if tv else ''))}, {'type': 'text', 'text': f'Danh mục đang bán, mỗi dòng: mã | tên | màu | size | giá bán lẻ (đồng)\n{danh_muc(db)}', 'cache_control': {'type': 'ephemeral'}}],
             'messages': [{'role': 'user', 'content': f"Bây giờ là {nay}. {'Khách đến từ quảng cáo.' if h['ad_id'] else ''}\n<hoi_thoai>\n" + '\n'.join(dong) + '\n</hoi_thoai>'}]}, h['khach_luc'], tin
 
 
@@ -193,6 +203,8 @@ def _hop(v, ds):
 
 def kiem(db, d, tin):
     """Đối chiếu trả lời của AI với danh mục và số tin thật. Món không có trong danh mục thì giữ lời tả, bỏ mã."""
+    if d.get('muc') not in MUC:  # ô bắt buộc trong khuôn gửi AI; thiếu hay lạ là trả lời sai khuôn, không ghi đè kết quả cũ bằng giá trị mặc định
+        raise ValueError('sai khuôn')
     kho = {bo_dau(s['ma']): s for s in hang.danh_muc(db)}
     mon = []
     for m in (d.get('mon') or [])[:20]:
@@ -201,7 +213,7 @@ def kiem(db, d, tin):
                     'size': _hop(m.get('size'), s['size']) if s else chuoi(m.get('size'), 40), 'so_luong': max(1, min(99, int(m.get('so_luong') or 1)))})
     so = lambda k: [tin[i - 1]['id'] for i in dict.fromkeys(d.get(k) or []) if isinstance(i, int) and 1 <= i <= len(tin) and tin[i - 1]['ben'] == 'khach'][:5]
     gia = d.get('gia_bao')
-    return {'muc': d['muc'] if d.get('muc') in MUC else 'am', 'tom_tat': chuoi(d.get('tom_tat'), 500), 'chot': d.get('chot') is True, 'mon': mon, 'thieu': [chuoi(t, 60) for t in (d.get('thieu') or [])[:8] if chuoi(t, 60)],
+    return {'muc': d['muc'], 'tom_tat': chuoi(d.get('tom_tat'), 500), 'chot': d.get('chot') is True, 'mon': mon, 'thieu': [chuoi(t, 60) for t in (d.get('thieu') or [])[:8] if chuoi(t, 60)],
             'ban_khoan': chuoi(d.get('ban_khoan'), 300), 'goi_y': chuoi(d.get('goi_y'), 1000), 'tin_chung': so('tin_chung'), 'tin_dia_chi': so('tin_dia_chi'), 'gia_bao': gia if isinstance(gia, int) and 0 < gia < 10**9 else None}
 
 
@@ -237,7 +249,7 @@ def doc_hoi_thoai(hid):
             chu = [b.get('text', '') for b in r.get('content') or [] if b.get('type') == 'text']
             with core.doc() as db:
                 kq = kiem(db, json.loads(chu[-1]), tin)
-        except (ValueError, IndexError, TypeError, KeyError, AttributeError):
+        except (ValueError, IndexError, TypeError, KeyError, AttributeError, OverflowError):
             loi = 'AI trả lời chưa đúng mẫu'
         except LoiAI as e:
             if e.dung or e.tam:
@@ -254,6 +266,7 @@ def doc_hoi_thoai(hid):
             ch.tinh_lai(db, hid)
             if kq:
                 ai_soan.ghi(db, hid, kq)
+                ai_cham.ghi(db, hid, kq, tin)
             ch.doi()
         if loi:
             raise LoiAI(loi)

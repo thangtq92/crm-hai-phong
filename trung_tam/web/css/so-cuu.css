@@ -1,0 +1,3 @@
+/* Hộp Sơ cứu khách thuê */
+.sc-vd { border-bottom: 1px solid var(--vien); padding-bottom: 14px; margin-bottom: 14px; } .sc-vd h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; } .sc-vd p { margin: 0; } .sc-vd ol { margin: 8px 0; padding-left: 20px; } .sc-vd li { margin: 4px 0; } .sc-nut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .sc-nut .nut { min-height: 44px; } .sc-vd a { display: inline-flex; align-items: center; min-height: 44px; }
+.sc-so { margin: 8px 0 12px; display: grid; gap: 8px; } .sc-so div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; } .sc-so dt { color: var(--chu-mo); } .sc-so dd { margin: 0; overflow-wrap: anywhere; }

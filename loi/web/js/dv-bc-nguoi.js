@@ -6,7 +6,7 @@
     ten: 'Báo cáo công việc', icon: 'viec', quyen: ['ke-hoach'],
     async render(el) {
       const d = await api.get('/api/dv/bc-nguoi', { ky: S.ky, ...(S.ngay ? { ngay: S.ngay } : {}) }), kn = KY[d.ky], tenKy = kn.toLowerCase(), le = d.ky === 'ngay', nayKy = d.tu <= d.nay && d.nay <= d.den, ngan = s => fmt.ngay(s).slice(0, 5);
-      const PHAN = [['xong', 'Đã xong', 'xong'], ['gui', 'Đã gửi duyệt', 'len'], ['lam', 'Đang làm', 'viec'], ['tre', 'Trễ hạn', 'canh'], ['vuong', 'Đang vướng', 'dong_ho'], ['toi', le ? `Việc tiếp theo, tới ${ngan(d.sau)}` : `Việc ${tenKy} sau`, 'lich']];
+      const PHAN = [['xong', 'Đã xong', 'xong'], ['gui', 'Đã gửi duyệt', 'len'], ['lam', 'Đang làm', 'viec'], ['tre', 'Trễ, chưa gửi duyệt', 'canh'], ['vuong', 'Đang vướng', 'dong_ho'], ['toi', le ? `Việc tiếp theo, tới ${ngan(d.sau)}` : `Việc ${tenKy} sau`, 'lich']];
       const phu = v => [v.phu, v.han && `hạn ${ngan(v.han)}`].filter(Boolean).join(', '), co = n => n.ghi || PHAN.some(([k]) => n.phan[k].so);
       const toi = d.nguoi.find(n => n.id === App.me.id), khac = d.nguoi.filter(n => n !== toi && co(n)), trongTay = d.nguoi.filter(n => n !== toi && !co(n)), het = [...(toi && (co(toi) || !d.het || d.ghi) ? [toi] : []), ...khac];
       if (S.ai && !d.nguoi.some(n => n.id === +S.ai)) S.ai = '';
@@ -20,7 +20,7 @@
       ve(el, html`<div class="dau"><div><h1>Báo cáo công việc</h1><p class="mo">${kn} ${ky.replace(/^\S+ /, '')}${nayKy ? le ? ', hôm nay' : `, ${tenKy} này` : ''}</p></div><div class="nhom-nut"><button type="button" class="nut-icon" data-lui="-1" aria-label="${kn} trước">${icon('trai')}</button><button type="button" class="nut-icon" data-lui="1" aria-label="${kn} sau" ${d.den >= d.nay ? 'disabled' : ''}>${icon('phai')}</button><button type="button" class="nut chinh" data-chep>${icon('chep')}Chép báo cáo</button></div></div>
         <div class="tab gach" role="group" aria-label="Kỳ báo cáo">${Object.entries(KY).map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${String(k === d.ky)}">${t}</button>`)}</div>
         ${d.het ? html`<div class="loc dv-loc">${chon('ai', d.nguoi.map(n => [n.id, App.tenNV(n.id)]), S.ai, { rong: 'Cả đội', nhan: 'Thành viên' })}</div>` : ''}
-        ${Tam.nhom({ nhan: 'Tổng hợp', ds: [['xong', 'Đã xong', 'xong', 'la'], ['gui', 'Gửi duyệt', 'len', 'xanh'], ['tre', 'Trễ hạn', 'canh', 'do'], ['vuong', 'Đang vướng', 'dong_ho', 'cam']].map(([k, ten, i, mau]) => ({ ten, so: tong(k), icon: i, mau: tong(k) || k === 'xong' || k === 'gui' ? mau : 'xam', phu: k === 'tre' || k === 'vuong' ? 'lúc này' : `trong ${tenKy}` })) })}
+        ${Tam.nhom({ nhan: 'Tổng hợp', ds: [['xong', 'Đã xong', 'xong', 'la'], ['gui', 'Gửi duyệt', 'len', 'xanh'], ['tre', 'Trễ, chưa gửi duyệt', 'canh', 'do'], ['vuong', 'Đang vướng', 'dong_ho', 'cam']].map(([k, ten, i, mau]) => ({ ten, so: tong(k), icon: i, mau: tong(k) || k === 'xong' || k === 'gui' ? mau : 'xam', phu: k === 'tre' || k === 'vuong' ? 'lúc này' : `trong ${tenKy}` })) })}
         <div class="dv-tuan">${xem.map(the)}</div>
         ${!S.ai && trongTay.length ? html`<p class="mo">Chưa có việc nào: ${trongTay.map(n => App.tenNV(n.id)).join(', ')}.</p>` : ''}
         ${nayKy ? '' : html`<p class="mo">Đang làm, trễ hạn, đang vướng là tình trạng lúc này, không phải của ${tenKy} đang xem.</p>`}`);

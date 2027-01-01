@@ -8,9 +8,9 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "TK 3 đang ít sự vụ thế? Phân bổ lại thêm việc tk 3 cho hợp lý. (kèm ảnh Phòng phát triển hệ thống)",
-  "ket_qua": "GIAO VIỆC th, làm đầu tiên (YC-44, phần còn thiếu): đơn giao lỗi quá 2 giờ trong giờ làm mà chưa ai liên hệ thì báo trưởng nhóm. Ngoài giờ làm thì tính từ đầu ca sau. Xem loi/crm/cuu_don.py, bao_tin.py và mục TL-01 trong TU-LAM-THAY.md. Phần giao người trong ca đã có, đừng viết lại.",
+  "ket_qua": "GIAO VIỆC th, làm đầu tiên (YC-44, phần còn thiếu): đơn giao lỗi quá 2 giờ trong giờ làm mà chưa ai liên hệ thì báo trưởng nhóm. Ngoài giờ làm thì tính từ đầu ca sau. Xem loi/crm/cuu_don.py, bao_tin.py và mục TL-01 trong TU-LAM-THAY.md. Phần giao người trong ca đã có, đừng viết lại. Đóng khi soát số liệu 02/01/2027: th đã làm xong, vào bản 9.2, dòng th-3112-cuu-don-bao-truong.",
   "loai_vd": "gioi_han",
   "van_de": "Sổ cũ ghi có bản vá chưa ghép nhưng tìm trên GitHub không thấy, coi như viết mới.",
   "giai_phap": "Cỡ vừa: Cấu trúc, một người viết, một người khác kiểm. Không nới quyền xem khách, không tự gửi tin cho khách (chủ dự án đã quyết người bấm mới gửi). KIỂM: đúng 2 giờ, ngoài ca, đã gọi thì không báo, không báo lặp.",
@@ -25,16 +25,16 @@
     "luc": "2026-12-31T19:30"
    },
    {
-    "ten": "th nhận việc",
-    "luc": ""
-   },
-   {
-    "ten": "Viết xong",
-    "luc": ""
+    "ten": "Viết và kiểm riêng từng phần",
+    "luc": "2026-12-31T19:40"
    },
    {
     "ten": "Người khác kiểm",
-    "luc": ""
+    "luc": "2026-12-31T19:46"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "2026-12-31T20:11"
    },
    {
     "ten": "Lên Golive",
@@ -178,9 +178,9 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJqTYoUvun4uXwfNwgh",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "TK 3 đang ít sự vụ thế? Phân bổ lại thêm việc tk 3 cho hợp lý. (kèm ảnh Phòng phát triển hệ thống)",
-  "ket_qua": "Đã xếp lại bốn việc cho th, lập nhánh viec/th-viec-tiep. Phiếu lỗi chung và phần tự giao cũ của th do lc giữ, th không làm hai phiếu đó.",
+  "ket_qua": "Đã xếp lại bốn việc cho th, lập nhánh viec/th-viec-tiep. Phiếu lỗi chung và phần tự giao cũ của th do lc giữ, th không làm hai phiếu đó. Đóng khi soát số liệu 02/01/2027: th đã nhận và làm từng phiếu, mỗi phiếu theo dõi ở dòng riêng.",
   "loai_vd": "gioi_han",
   "van_de": "th chỉ còn một phiếu thật. Phiếu chỉ chạy khi có phiên của th mở, lc không mở thay được.",
   "giai_phap": "Chia theo vùng tệp không trùng. Sau khi màn Điều khiển đội chạy thì chủ dự án giao th ngay trên CRM.",
@@ -195,11 +195,11 @@
     "luc": "2026-12-31T19:30"
    },
    {
-    "ten": "Lập phiếu",
-    "luc": ""
+    "ten": "Lập phiếu, th nhận việc",
+    "luc": "2026-12-31T19:30"
    },
    {
-    "ten": "th nhận việc",
+    "ten": "Lên Golive",
     "luc": ""
    }
   ]

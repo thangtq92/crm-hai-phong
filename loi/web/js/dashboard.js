@@ -1,4 +1,6 @@
 'use strict';
+/* Đơn không gắn với tài khoản nào (id 0), cùng số với dòng này ở báo cáo Nhân sự. pos: phần đã xếp hạng theo tên ghi ở nơi bán */
+const ghiChuaRo = (ds, pos = []) => { const x = ds.find(i => !i.id), co = pos.reduce((t, i) => t + i.doanh_thu, 0); return x?.doanh_thu ? html`<p class="mo nho-chu ghi-ql">Chưa rõ người bán: ${fmt.tien(x.doanh_thu)}, ${fmt.so(x.so_don)} đơn. Có trong tổng, ${co > 0 ? `đã xếp hạng ${fmt.tien(co)} theo tên ghi ở nơi bán` : 'không xếp hạng'}.</p>` : ''; };
 /* Hình dùng chung cho Dashboard và các báo cáo (kiểu: css/dashboard.css, tiền tố hi-). Mọi hàm trả html, tên khối do màn tự đặt.
    Hinh.pheu([{ten, so}], {cau})   phễu, bước đầu là 100%; cau = kèm dòng nói rơi nhiều nhất ở đâu
    Hinh.buc([{ten, dd, so, chu, phu?, href?}])   bục ba người đầu, cao theo số; ds đã xếp giảm dần, dưới 2 người có số thì trả ''
@@ -82,8 +84,8 @@ const Hinh = (() => {
   const canXuLy = (c, k, rieng) => {
     /* Việc sự cố giao cho quản lý, nên người bán xem khách đang có sự cố ở màn Khách hàng; phiếu xin giảm chỉ người duyệt mới có chỗ mở */
     const muc = [
-      [c.su_co, 'khách có sự cố', rieng ? man('khach', '?status=' + encodeURIComponent('Khiếu nại')) : man('viec', '?kind=su_co'), 'do', 'canh'], [c.qua_han, 'việc quá hạn', man('viec', '?muc=qua_han') || bc('nhan-su', k), 'do', 'dong_ho'], [c.xin_giam, 'phiếu xin giảm giá', App.co('don_giam') ? man('viec') : '', 'do', 'tien'],
-      [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do', 'xe'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do', 'lui'], [c.chua_thu, 'đơn chưa thu tiền', man('don', '?loc=chua_thu'), 'cam', 'tien', BD.tienGon(c.tien_chua_thu)],
+      [c.su_co, rieng ? 'khách có sự cố' : 'sự cố đang xử lý', rieng ? man('khach', '?loc=su_co') : man('viec', '?kind=su_co'), 'do', 'canh'], [c.qua_han, 'việc quá hạn', man('viec', '?muc=qua_han') || bc('nhan-su', k), 'do', 'dong_ho'], [c.xin_giam, 'phiếu xin giảm giá', App.co('don_giam') ? man('viec') : '', 'do', 'tien'],
+      [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do', 'xe'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do', 'lui'], [c.chua_thu, rieng ? 'đơn chưa thu của khách bạn phụ trách' : 'đơn chưa thu tiền', man('don', '?loc=chua_thu'), 'cam', 'tien', BD.tienGon(c.tien_chua_thu)],
       [c.chua_giao, 'khách chưa giao ai', man('khach', '?owner=0'), 'xanh', 'khach'],
       ...c.khoa.map(u => [u.so, `khách của ${u.name} (đã khóa)`, man('khach', '?owner=' + u.id), 'xam', 'khoa']),
     ].filter(m => m[0]);
@@ -107,7 +109,7 @@ const Hinh = (() => {
     return html`<section class="khoi">${dau('Xếp hạng nhân viên', den, MUC['nhan-su'], ghi)}${buc}${con.length ? bang('Nhân viên', ['Chốt', 'Quá hạn'], con.map(x => ({
       ten: x.name, dd: dd(x), dt: x.doanh_thu, href: nguoi(x),
       o: x.pos ? html`<td class="phai-chu so mo" colspan="2">${fmt.so(x.don)} đơn</td>` : html`<td class="phai-chu so" title="${fmt.so(x.chot)}/${fmt.so(x.data_moi)} khách mới có đơn">${fmt.pt(x.chot, x.data_moi)}</td><td class="phai-chu so ${x.viec_qua_han ? 'qua-han' : 'mo'}">${fmt.so(x.viec_qua_han)}</td>`,
-    }))) : co.length || ql?.doanh_thu ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}${ghiQL(ql)}</section>`;
+    }))) : co.length || ql?.doanh_thu ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}${ghiQL(ql)}${ghiChuaRo(ds, pos)}</section>`;
   };
 
   /* Năm nguồn đứng đầu, phần còn lại gộp một dòng, bấm mới mở. Logo thay tên; hai nguồn chung logo thì App.oNguon kèm tên gọn đủ để phân biệt */
@@ -190,7 +192,7 @@ const Hinh = (() => {
       ganKy(el, doi);
       on(el, 'click', '[data-sang-thang]', () => { const [a, b] = ky.khoang('thang'); doi({ ky: 'thang', tu: a, den: b }); });
       on(el, 'click', '[data-kieu]', b => { kieu = b.dataset.kieu; veBieuDo($('.db-dt', than), dl, kieu); });
-      await tai();
+      await Promise.all([tai(), App.meta.du_an.ngay_dau && App.ngayDau(el)]); /* chủ công ty thuê phần mềm: năm việc ngày đầu (ngay-dau.js) */
       el._lamMoi = () => tai().then(() => danhDau(false)).catch(() => { });
     },
   });

@@ -15,6 +15,7 @@ from .bc_chung import MUA, Ky
 from .cham_lai import DA_NOI, NGUOI
 from .core import NGOAI_LE, NGUON, PIPELINE, Loi, cong_ngay, doc_int, hom_nay, route, rows
 from .doanh_so import DON_DAU, KHACH, TINH
+from .khach_so import LAN_MUA
 from .rules import DUNG_HAN
 
 IT_MAU = 20  # dưới số khách này thì chỉ nói số đếm, không nói tỷ lệ
@@ -264,6 +265,7 @@ def dong_khach(x, ids, xep):
     return {'tong': len(ids), 'ds': rows(x.db.execute(f"""SELECT c.id, c.name, c.phone, c.dnc, c.status, c.anh, c.xung_ho, u.name owner_name, c.created,
           (SELECT MAX(created) FROM activities WHERE customer_id=c.id AND type='lien_he') lien_he,
           (SELECT COUNT(*) FROM orders WHERE customer_id=c.id AND loai='Bán' AND status='Giao thành công') so_lan,
+          (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND {LAN_MUA} AND o.status<>'Giao thành công') dang_di,
           (SELECT COALESCE(SUM(total),0) FROM orders WHERE customer_id=c.id AND status='Giao thành công') tien
         FROM customers c LEFT JOIN users u ON u.id=c.owner_id WHERE c.id IN(SELECT value FROM json_each(?))
         ORDER BY {xep}, c.id DESC LIMIT ? OFFSET ?""", (json.dumps(ids), moi, (trang - 1) * moi)))}

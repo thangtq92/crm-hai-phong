@@ -6,15 +6,17 @@ suy ngược ra số của một đồng nghiệp; tên và số của người 
 """
 import datetime as dt
 
-from . import quyen
+from . import quyen, rules
 from .diem import CHUA_DU
 from .bc_chung import DON, MUA, Ky
 from .cham_lai import DA_NOI
 from .core import Loi, cong_ngay, hom_nay, route, rows
 from .doanh_so import KHACH
+from .luat import bo_mau
 
 KIN = 3
 SO_THANG = 6
+SO_THANG_NGUOI = ('doanh_thu', 'so_don', 'lien_he', 'viec_xong', 'nhan', 'chot')
 SO_TUAN = 12
 NGAY_DOI = 14
 SO = ('nhan', 'chot', 'dt_nhan', 'so_don', 'doanh_thu', 'lien_he', 'noi', 'ngay_lam', 'viec_xong', 'viec_han', 'dung_hen',
@@ -23,6 +25,7 @@ SO = ('nhan', 'chot', 'dt_nhan', 'so_don', 'doanh_thu', 'lien_he', 'noi', 'ngay_
 TY = {'ty_le': ('chot', 'nhan', 100), 'dt_khach': ('dt_nhan', 'nhan', 1), 'tb_don': ('doanh_thu', 'so_don', 1), 'lh_ngay': ('lien_he', 'ngay_lam', 1),
       'noi_pt': ('noi', 'lien_he', 100), 'dung': ('dung_hen', 'viec_han', 100), 'diem': ('diem_tong', 'so_phieu', 1)}
 MOI_NGUOI = ('doanh_thu', 'so_don', 'nhan', 'viec_xong', 'lien_he', 'qua_han')  # trung bình chia theo đầu người
+TEN_GOM = {-2: 'Người khác', -1: 'Quản lý', 0: 'Chưa rõ người bán'}  # dòng không phải một người ở biểu đồ 6 tháng
 TIEN = ('dt_khach', 'tb_don', 'doanh_thu')
 
 _KHACH = f"""SELECT c.owner_id, c.created, (SELECT SUM(o.total) FROM orders o WHERE o.customer_id=c.id AND {DON}) dt,
@@ -40,10 +43,11 @@ DUNG_HEN = """SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_han, SUM(status='xon
         AND (+status='xong' OR (+status='cho' AND due<?) OR (+status='huy' AND (tre=1 OR result='Gộp vào mốc sau')))"""
 
 
-def _so(db, tu, den):
-    """({id nhân viên: số thô trong kỳ}, đơn chưa rõ người bán {so_don, doanh_thu}). Chỉ phần đơn của id 0 được giữ, để tổng đội bằng Dashboard."""
+def _so(db, tu, den, ca_mau=True):
+    """ca_mau=False: bỏ khách mẫu, cho số nộp Trung tâm. ({id nhân viên: số thô trong kỳ}, đơn chưa rõ người bán {so_don, doanh_thu}). Chỉ phần đơn của id 0 được giữ, để tổng đội bằng Dashboard."""
     k, kq = (tu, cong_ngay(den, 1)), {}
     chua = dict(so_don=0, doanh_thu=0)
+    kh, don, viec = ('1', '1', '1') if ca_mau else (bo_mau(db, 'c.id'), bo_mau(db), bo_mau(db, 'customer_id'))
 
     def cong(sql, a):
         for r in db.execute(sql, a):
@@ -51,14 +55,14 @@ def _so(db, tu, den):
                 kq.setdefault(r['ai'], dict.fromkeys(SO, 0)).update({c: r[c] or 0 for c in r.keys() if c != 'ai'})
             elif 'doanh_thu' in r.keys():
                 chua.update({c: r[c] or 0 for c in chua})
-    cong(f'SELECT COALESCE(owner_id,0) ai, COUNT(*) nhan, SUM(chot) chot, SUM(dt) dt_nhan FROM ({_KHACH}) GROUP BY 1', k)
-    cong(f"SELECT COALESCE(o.user_id,0) ai, SUM(o.loai='Bán') so_don, SUM(o.total) doanh_thu FROM orders o WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1", k)
+    cong(f'SELECT COALESCE(owner_id,0) ai, COUNT(*) nhan, SUM(chot) chot, SUM(dt) dt_nhan FROM ({_KHACH} AND {kh}) GROUP BY 1', k)
+    cong(f"SELECT COALESCE(o.user_id,0) ai, SUM(o.loai='Bán') so_don, SUM(o.total) doanh_thu FROM orders o WHERE {DON} AND {don} AND o.created>=? AND o.created<? GROUP BY 1", k)
     cong(f"""SELECT COALESCE(user_id,0) ai, COUNT(*) lien_he, SUM{DA_NOI} noi, COUNT(DISTINCT substr(created,1,10)) ngay_lam
-        FROM activities WHERE type='lien_he' AND created>=? AND created<? GROUP BY 1""", k)
-    cong("SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_xong FROM tasks WHERE +status='xong' AND done_at>=? AND done_at<? GROUP BY 1", k)
+        FROM activities WHERE type='lien_he' AND {viec} AND created>=? AND created<? GROUP BY 1""", k)
+    cong(f"SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_xong FROM tasks WHERE +status='xong' AND {viec} AND done_at>=? AND done_at<? GROUP BY 1", k)
     # Đúng hẹn: cùng cách tính với Hiệu quả chăm lại (việc hẹn hôm nay chưa làm thì chưa tính)
     nay = hom_nay()
-    cong(DUNG_HEN + ' GROUP BY 1', (tu, min(den, nay), nay))
+    cong(f'{DUNG_HEN} AND {viec} GROUP BY 1', (tu, min(den, nay), nay))
     cong("""SELECT user_id ai, COUNT(*) so_phieu, SUM(total) diem_tong, SUM(violation='Có') vi_pham
         FROM scores WHERE rank<>? AND call_date>=? AND call_date<=? GROUP BY 1""", (CHUA_DU, tu, den))
     cong("""SELECT user_id ai, COUNT(*) xin_lan, SUM(discount) xin_tien, SUM(status IN('duyet','da_dung')) xin_duyet, SUM(status='tu_choi') xin_tu_choi,
@@ -94,14 +98,15 @@ def _cac_thang(den):
 
 
 def _theo_thang(db, den):
-    """{tháng: {id: {doanh_thu, lien_he, nhan, chot}}} của SO_THANG tháng, tháng cuối tính tới ngày den. id 0 = chưa rõ người bán, chưa giao cho ai."""
+    """{tháng: {id: {doanh_thu, so_don, lien_he, viec_xong, nhan, chot}}} của SO_THANG tháng, tháng cuối tính tới ngày den. id 0 = chưa rõ người bán, chưa giao cho ai."""
     thang = _cac_thang(den)
     k, kq = (thang[0] + '-01', cong_ngay(den, 1)), {t: {} for t in thang}
-    for sql in (f'SELECT COALESCE(o.user_id,0) ai, substr(o.created,1,7) t, SUM(o.total) doanh_thu FROM orders o WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1,2',
+    for sql in (f"SELECT COALESCE(o.user_id,0) ai, substr(o.created,1,7) t, SUM(o.loai='Bán') so_don, SUM(o.total) doanh_thu FROM orders o WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1,2",
                 "SELECT COALESCE(user_id,0) ai, substr(created,1,7) t, COUNT(*) lien_he FROM activities WHERE type='lien_he' AND created>=? AND created<? GROUP BY 1,2",
+                "SELECT COALESCE(owner_id,0) ai, substr(done_at,1,7) t, COUNT(*) viec_xong FROM tasks WHERE +status='xong' AND done_at>=? AND done_at<? GROUP BY 1,2",
                 f'SELECT COALESCE(owner_id,0) ai, substr(created,1,7) t, COUNT(*) nhan, SUM(chot) chot FROM ({_KHACH}) GROUP BY 1,2'):
         for r in db.execute(sql, k):
-            kq[r['t']].setdefault(r['ai'], dict(doanh_thu=0, lien_he=0, nhan=0, chot=0)).update({c: r[c] or 0 for c in r.keys() if c not in ('ai', 't')})
+            kq[r['t']].setdefault(r['ai'], dict.fromkeys(SO_THANG_NGUOI, 0)).update({c: r[c] or 0 for c in r.keys() if c not in ('ai', 't')})
     return kq
 
 
@@ -111,7 +116,7 @@ def nhan_su(x):
     db, het = x.db, x.co('xem_het')
     (nay, chua), (truoc, chua_truoc) = _so(db, k.tu, k.den), _so(db, *k.truoc)
     ten = {r['id']: r for r in db.execute('SELECT u.id,u.name,u.role,u.active,v.ten vai FROM users u LEFT JOIN vai_tro v ON v.id=u.role')}
-    qua_han = {r[0]: r[1] for r in db.execute("SELECT owner_id, COUNT(*) FROM tasks WHERE status='cho' AND due<? AND owner_id IS NOT NULL GROUP BY 1", (hom_nay(),))}
+    qua_han = {r[0]: r[1] for r in db.execute(f"SELECT owner_id, COUNT(*) FROM tasks WHERE status='cho' AND due<? AND owner_id IS NOT NULL AND NOT ({rules.MOC_GOP}) GROUP BY 1", (hom_nay(),) * 3)}
     giu = {r['id']: r for r in db.execute("""SELECT owner_id id, COUNT(*) giu, SUM(dnc=0 AND status NOT IN('Sai số','Không nhu cầu')) dang_cham
         FROM customers WHERE owner_id IS NOT NULL AND trong_kho=0 GROUP BY 1""")}
     for i, d in nay.items():
@@ -151,23 +156,25 @@ def nhan_su(x):
         return {**d, 'tb_don': _chia(d['doanh_thu'], d['so_don'], 1, True) or 0}
     co = [d['id'] for d in ds if d['id'] in nhip or d['ban']]
     thang = _theo_thang(db, k.den)
-    dau_bang = [d['id'] for d in ds if any(m.get(d['id'], {}).get('doanh_thu') for m in thang.values())][:5]
-    for m in thang.values():
+    dau_bang = [d['id'] for d in ds if d['id'] in ten and any(m.get(d['id'], {}).get('doanh_thu') for m in thang.values())][:5]
+    for m in thang.values():  # -2: mọi người còn lại, để các cột cộng lại bằng doanh thu của tháng
+        if khac := sum(d['doanh_thu'] for i, d in m.items() if i > 0 and i not in ql and i not in dau_bang):
+            m[-2] = dict(doanh_thu=khac)
         if co_ql := sum(m.get(i, {}).get('doanh_thu', 0) for i in ql):
             m[-1] = dict(doanh_thu=co_ql)
-    dau_bang += [i for i in (-1, 0) if any(m.get(i, {}).get('doanh_thu') for m in thang.values())]
+    dau_bang += [i for i in (-2, -1, 0) if any(m.get(i, {}).get('doanh_thu') for m in thang.values())]
     return {**ra, 'ds': ds, 'quan_ly': quan_ly, 'so_nguoi': len(lam), 'doi': _trung_binh(lam, False), 'doi_truoc': _trung_binh(lam_truoc, False),
             'tong': tong(nay, chua), 'tong_truoc': tong(truoc, chua_truoc), 'chua_ro': {**chua, 'tb_don': _chia(chua['doanh_thu'], chua['so_don'], 1, True)},
             'nhip': dict(ngay=ngay, ds=[dict(id=i, name=ten[i]['name'] if i in ten else 'Không rõ', so=[nhip.get(i, {}).get(n, 0) for n in ngay]) for i in co]),
-            'thang': dict(ds=list(thang), nguoi=[dict(id=i, name=ten[i]['name'] if i > 0 else 'Quản lý' if i else 'Chưa rõ người bán', so=[m.get(i, {}).get('doanh_thu', 0) for m in thang.values()])
-                                                 for i in dau_bang if i < 1 or i in ten])}
+            'thang': dict(ds=list(thang), nguoi=[dict(id=i, name=ten[i]['name'] if i > 0 else TEN_GOM[i], so=[m.get(i, {}).get('doanh_thu', 0) for m in thang.values()])
+                                                 for i in dau_bang])}
 
 
 def _mot_nguoi(db, k, nay, truoc, u, tb, doi, kin):
     truoc = {**dict.fromkeys(SO, 0), **(truoc or {})}
     thang = []
     for t, m in _theo_thang(db, k.den).items():
-        d, ds = m.get(nay['id']) or dict(doanh_thu=0, lien_he=0, nhan=0, chot=0), [e for i, e in m.items() if i in doi]
+        d, ds = m.get(nay['id']) or dict.fromkeys(SO_THANG_NGUOI, 0), [e for i, e in m.items() if i in doi and _co_lam(e)]
         dong = dict(thang=t, doanh_thu=d['doanh_thu'], lien_he=d['lien_he'], nhan=d['nhan'], ty_le=_chia(d['chot'], d['nhan'], 100))
         for c in ('doanh_thu', 'lien_he'):
             du = sum(e[c] > 0 for e in ds) >= (KIN if kin else 1)

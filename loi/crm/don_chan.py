@@ -89,7 +89,7 @@ def cham(nhan, hoan, canh, dc, tien, tinh, nen):
     if nen['giua'] and tien >= 2 * nen['giua']:
         ly.append((CONG['gia_cao'], 'Giá trị từ gấp đôi đơn thường'))
     if tl is not None and nen['tl'] is not None and tl > nen['tl']:
-        ly.append((CONG['tinh'], f'{ban_do.TEN_TINH[tinh]} hoàn {tl:.0f}%, mức chung {nen["tl"]:.0f}%'))
+        ly.append((CONG['tinh'], f'{ban_do.TEN_TINH[tinh]} hoàn {tl:.0f}%, mức chung {nen["tl"]:.0f}%, tính {NGAY_NEN} ngày qua'))
     if nhan >= 2 and not hoan:
         ly.append((CONG['quen'], f'Khách quen, đã nhận {nhan} đơn'))
     return max(sum(c for c, _ in ly), 0), ly

@@ -14,7 +14,7 @@ const pcBang = host => {
     trang = Math.min(trang, tong);
     ve($('[data-chon-phien]', host), chon('phien', d.phien.map(p => [p.ma, p.ten]), loc.phien, { rong: 'Mọi phiên', nhan: 'Phiên' }));
     ve($('[data-chon-buoc]', host), chon('buoc', [['chay', 'Đang chạy'], ...PC_BUOC.slice(0, 5), ['xong', 'Đã xong'], ['cho', 'Đang chờ'], ['loi', 'Đang hỏng']], loc.buoc, { rong: 'Mọi bước', nhan: 'Bước' }));
-    $('[data-bo-loc]', host).hidden = !loc.phien && !loc.buoc; $('[data-so-luong]', host).textContent = ds.length === d.luong.length ? `${fmt.so(ds.length)} luồng` : `${fmt.so(ds.length)} trên ${fmt.so(d.luong.length)} luồng`;
+    $('[data-bo-loc]', host).hidden = !loc.phien && !loc.buoc; $('[data-so-luong]', host).textContent = ds.length === d.chang.lam.luong ? `${fmt.so(ds.length)} luồng` : `${fmt.so(ds.length)} trên ${fmt.so(d.chang.lam.luong)} luồng`;
     const lau = l => pcGiay(la(l) || l.buoc === 'loi' || l.buoc === 'cho' ? d.cu ? d.bao_luc : d.luc : l.luc || l.tu, l.tu);
     ve($('[data-bang]', host), ds.length ? html`${ds.length > 10 ? phanTrang({ tong: ds.length, trang, moi }) : ''}<table><thead><tr><th>Tên việc</th><th>Phiên</th><th>Bước</th><th>Đã chạy</th><th>Ghi chú</th></tr></thead><tbody>${ds.slice((trang - 1) * moi, trang * moi).map(l => html`<tr><td class="dau-the"><b>${l.ten}</b></td><td data-nhan="Phiên"><button type="button" class="pc-phien" data-phien="${l.phien}" title="Chỉ xem phiên này">${ten[l.phien] || l.phien}</button></td>
       <td class="ca-dong" data-nhan="Bước">${thanh(l, la(l))}</td><td class="pc-lau" data-nhan="Đã chạy">${pcDai(lau(l))}</td><td class="ca-dong pc-ghi ${l.buoc === 'loi' ? 'xau' : ''} ${l.ghi ? '' : 'bo-dd'}" data-nhan="Ghi chú">${l.ghi}</td></tr>`)}</tbody></table>`
@@ -26,6 +26,6 @@ const pcBang = host => {
   return {
     loc: them => dat({ phien: '', buoc: '', ...them }, true),
     /* Đang mở ô chọn thì không vẽ lại ngay dưới tay người dùng, lượt sau vẽ */
-    dat(moi) { d = moi; const k = JSON.stringify([d.luong, d.phien, d.cu, d.luc.slice(0, 16)]); if (k === khoa || host.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && khoa) return; khoa = k; if (loc.phien && !d.phien.some(p => p.ma === loc.phien)) loc.phien = ''; veBang(); },
+    dat(moi) { d = moi; const k = JSON.stringify([d.luong, d.chang.lam.luong, d.phien, d.cu, d.luc.slice(0, 16)]); if (k === khoa || host.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && khoa) return; khoa = k; if (loc.phien && !d.phien.some(p => p.ma === loc.phien)) loc.phien = ''; veBang(); },
   };
 };

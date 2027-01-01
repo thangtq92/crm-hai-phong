@@ -50,7 +50,7 @@ luu | [[Sao lưu ngay]] | CRM tự sao lưu khi đang mở. Bấm thêm trước
 lay | [[Lấy lại dữ liệu cũ]] | Các bước đưa CRM về bản đã sao lưu. Nhờ người quản trị làm trên máy chủ.
 nhap | [[Nhập khách]] | Mở hộp nhập ở phần đầu bài.
 xuat | [[Xuất Excel]] | Tải danh sách khách. Chỉ người được cấp quyền mới thấy.
-mau | [[Xóa dữ liệu mẫu]] | Xóa khách dùng thử trước khi làm thật, để số liệu đúng.
+mau | [[Xóa dữ liệu mẫu]] | Xóa khách dùng thử trước khi làm thật, để số liệu đúng. Khách mẫu đã sửa thành khách thật hoặc đã lên đơn thì được giữ.
 :::
 
 :::luu-y

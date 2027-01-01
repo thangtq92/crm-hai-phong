@@ -20,8 +20,9 @@ CAM_API = ('/tt/api/khach-thue', '/tt/api/gioi-thieu', '/dt/api/gioi-thieu', '/t
 CAM_MAN = {'khach-thue', 'gioi-thieu', 'so-loi', 'suc-khoe', 'bo-nao', 'so-yeu-cau', 'yeu-cau', 'lo-trinh', 'dac-ta', 'phong-claude', 'phong-lap-trinh', 'van-phong-ai', 'phong-marketing', 'phong-media', 'phong-quang-cao', 'cau-truc', 'khoa-ket-noi', 'khach-web', 'landing'}
 TRUNG_MAN = {'phong-media'}  # mã này cũng là một màn của dự án: khách thuê không có màn ở Trung tâm nhưng vẫn có màn và bài hướng dẫn ở dự án
 SO_DU_AN = 2  # gói chưa ghi số dự án thì dùng mức này
-# Hết hạn vẫn được đăng nhập, đăng xuất, đánh dấu đã xem, khóa bớt người
-VAN_CHAY = ('/tt/api/vao', '/tt/api/ra', '/tt/api/phien/ra', '/tt/api/su-co', '/tt/api/dung', '/tt/api/tb/', '/tt/api/nhan-su/khoa', '/tt/api/toi/', '/dt/api/vao', '/dt/api/ra')
+# Hết hạn vẫn được đăng nhập, đăng xuất, đánh dấu đã xem, khóa bớt người, tải trọn dữ liệu
+VAN_CHAY = ('/tt/api/vao', '/tt/api/ra', '/tt/api/phien/ra', '/tt/api/su-co', '/tt/api/dung', '/tt/api/tb/', '/tt/api/nhan-su/khoa', '/tt/api/toi/', '/tt/api/roi-di/', '/dt/api/vao', '/dt/api/ra')
+TAI_BANG = re.compile(r'/[a-z0-9-]+/api/xuat/bang')  # tải bảng đang xem thành tệp Excel: gửi lên bằng POST nhưng không ghi gì vào dữ liệu, nên hết hạn vẫn dùng được
 _nho = [None, {}]
 
 
@@ -91,7 +92,7 @@ def bi_chan(method, d):
         return 404, 'Không có chức năng này'
     if (k := tinh_nang.cua(d)) and k not in tinh_nang_co():
         return 403, f'Gói đang dùng chưa có phần {tinh_nang.DS[k][1]}. Liên hệ đơn vị cung cấp phần mềm để thêm'
-    if method == 'POST' and d != '/tt/api/cai' and not d.startswith(VAN_CHAY) and goi()['chi_xem']:
+    if method == 'POST' and d != '/tt/api/cai' and not d.startswith(VAN_CHAY) and not TAI_BANG.fullmatch(d) and goi()['chi_xem']:
         return 403, 'Gói đã hết hạn nên chỉ xem và tải dữ liệu. Gia hạn xong là dùng tiếp được ngay, dữ liệu vẫn giữ nguyên'
     return None
 

@@ -64,6 +64,11 @@ def _theo_kho(db, ids):
     return kq
 
 
+def gop_dong(b, crm):
+    """Khóa gom mẫu hàng thành một dòng ở Tồn kho, Xuất nhập tồn: theo mã CRM như màn Sản phẩm, chưa khớp mã thì theo sản phẩm ở POS Cake."""
+    return ('ma', b['crm']) if b['crm'] in crm else ('sp', b['sp'])
+
+
 def _nhom_tt(s):
     """Sản phẩm này thuộc những mục lọc nào."""
     ds = [b for b in s['bt'] if not b['ngung']]
@@ -124,12 +129,12 @@ def ton_kho(x):
     chon = x.q.get('kho') if any(k['id'] == x.q.get('kho') for k in kho) else None
     crm, nhom = {r['ma']: r for r in rows(db.execute('SELECT ma,ten FROM san_pham'))}, {}
     for b in _bien_the(db, chon):
-        nhom.setdefault(b['sp'], []).append(b)
+        nhom.setdefault(gop_dong(b, crm), []).append(b)
     toc, het = {} if chon is not None else _toc_do(db), []
     dem, so, ds = dict.fromkeys(LOC, 0), dict.fromkeys(('ban', 'that', 've', 'loi', 'bt_het', 'bt_sap', 'ngung_that'), 0), []
-    for sp, bt in nhom.items():
-        ma = next((b['crm'] for b in bt if b['crm'] in crm), '')
-        s = {'sp': sp, 'ma': ma, 'ma_pos': bt[0]['ma_sp'], 'ten': (crm[ma]['ten'] if ma else '') or bt[0]['ten'] or bt[0]['ma_sp'] or 'Không tên', 'bt': bt}
+    for bt in nhom.values():
+        ma = bt[0]['crm'] if bt[0]['crm'] in crm else ''
+        s = {'sp': bt[0]['sp'], 'ma': ma, 'ma_pos': bt[0]['ma_sp'], 'ten': (crm[ma]['ten'] if ma else '') or bt[0]['ten'] or bt[0]['ma_sp'] or 'Không tên', 'bt': bt}
         s['muc'] = _nhom_tt(s)
         het.append(s)
         for k in s['muc']:
@@ -143,7 +148,7 @@ def ton_kho(x):
                 so[k] += b[k]
             so['bt_het'] += _tt(b) == 'het'
             so['bt_sap'] += _tt(b) == 'sap'
-        if loc in s['muc'] and (not con or chon is not None or _con_lau(s, toc)[0] == con) and (not tim or all(t in bo_dau(' '.join([s['ten'], ma, bt[0]['ten'], s['ma_pos'], *(f"{b['ma']} {b['mau']} {b['size']} {b['khac']}" for b in bt)])) for t in tim)):
+        if loc in s['muc'] and (not con or chon is not None or _con_lau(s, toc)[0] == con) and (not tim or all(t in bo_dau(' '.join([s['ten'], ma, *(f"{b['ten']} {b['ma_sp']} {b['ma']} {b['mau']} {b['size']} {b['khac']}" for b in bt)])) for t in tim)):
             ds.append(s)
     ds.sort(key=lambda s: (-sum(b['tb'] for b in s['bt']), bo_dau(s['ten']), s['sp']))
     trang, mot = _trang(x, ds)

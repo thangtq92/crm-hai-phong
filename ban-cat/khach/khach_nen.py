@@ -2,6 +2,7 @@
 import datetime as dt
 import importlib.util
 import json
+import math
 import os
 import re
 import secrets
@@ -36,10 +37,10 @@ def chay(*lenh, loi=True, vao=None, **k):
     return r.stdout
 
 
-def giup(nguoi, *lenh, ra=subprocess.PIPE):
+def giup(nguoi, *lenh, ra=subprocess.PIPE, vao=None):
     """Chạy goi-du-lieu.py bằng tài khoản của chủ tệp."""
     truoc = [] if THU else ['/usr/sbin/runuser', '-u', nguoi, '--']
-    r = subprocess.run([*truoc, sys.executable, '-I', '-X', 'utf8', GIUP, *lenh], stdout=ra, stderr=subprocess.PIPE, timeout=900, cwd=P('/') if THU else '/')
+    r = subprocess.run([*truoc, sys.executable, '-I', '-X', 'utf8', GIUP, *lenh], stdin=vao, stdout=ra, stderr=subprocess.PIPE, timeout=900, cwd=P('/') if THU else '/')
     if r.returncode:
         raise Hong(r.stderr.decode('utf-8', 'replace').strip()[-300:] or 'không đọc được dữ liệu')
     return r.stdout.decode('utf-8') if ra is subprocess.PIPE else ''
@@ -72,6 +73,26 @@ def ket_qua(ma, **o):
     ghi(f'{KQ}/{ma}.json', json.dumps(doc(f'{KQ}/{ma}.json') | {'luc': dt.datetime.now().isoformat(timespec='seconds')} | o, ensure_ascii=False), nhom='crm')
 
 
+def _dem(v, max_=10**15):
+    return v if type(v) is int and 0 <= v <= max_ else None
+
+
+def _ngay(v, trong=False):
+    return v if isinstance(v, str) and (re.fullmatch(r'\d{4}-\d\d-\d\d', v) or trong and not v) else None
+
+
+def sach_dem(o):
+    """Danh sách trắng bên ghi: số đếm của một khách chỉ gồm số, ngày và tiền. Ô lạ bị bỏ, ô thiếu hay sai dạng thành None (Bàn điều hành hiện Chưa có số).
+    Số lấy từ dữ liệu khách tự ghi nên không tin dạng của nó."""
+    if not isinstance(o, dict) or _dem(o.get('nguoi')) is None or _dem(o.get('byte')) is None:
+        raise Hong('số đếm của khách không đúng dạng')
+    a = o.get('ai') if isinstance(o.get('ai'), dict) else {}
+    ai = {k: _dem(a.get(k)) for k in ('lan', 'vao', 'ra', 'thieu', 'hong', 'pt', 'ngay_80')} | {'ngay': _ngay(a.get('ngay'))}
+    usd = a.get('usd')
+    ai['usd'] = round(float(usd), 4) if type(usd) in (int, float) and math.isfinite(usd) and 0 <= usd < 10**7 else None
+    return {'nguoi': o['nguoi'], 'byte': o['byte'], 'lan_dung': _ngay(o.get('lan_dung'), True), 'dung_7': _dem(o.get('dung_7')), 'ai': None if None in ai.values() else ai}
+
+
 def cac_khach():
     return sorted(t[:-5] for t in os.listdir(ETC) if t.endswith('.json') and t != 'may-chu.json' and MA.fullmatch(t[:-5]))
 
@@ -81,7 +102,7 @@ def kiem(y):
     """Trả bản sạch của yêu cầu. Không tin gì trong tệp: CRM có bị chiếm thì cũng chỉ làm được các việc hẹp này."""
     if not isinstance(y, dict) or not re.fullmatch(r'\d{14}-[0-9a-f]{8}', str(y.get('yc'))) or not MA.fullmatch(str(y.get('ma'))) or y['ma'] in DANH_RIENG:
         raise Hong('yêu cầu không đúng dạng')
-    if y.get('viec') not in ('tao', 'sua', 'link', 'khoa', 'mo', 'sao'):
+    if y.get('viec') not in ('tao', 'sua', 'link', 'khoa', 'mo', 'sao', 'thu'):
         raise Hong('việc không đúng')
     s = importlib.util.spec_from_file_location('nhan', MA_NGUON + '/loi/crm/nhan.py')
     nhan = importlib.util.module_from_spec(s)

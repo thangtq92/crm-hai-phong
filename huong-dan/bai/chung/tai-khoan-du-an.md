@@ -139,7 +139,7 @@ Xem lại | Đúng hết rồi mới tạo. Muốn xem thử thì bật thêm d�
 Dự án chưa có sản phẩm nào thì CRM thêm luôn năm món mẫu. Dự án dịch vụ thì có hạng mục ở đủ các bước duyệt.
 
 :::luu-y
-Số mẫu cộng vào Tổng quan công ty cho tới khi xóa. Trước khi nhập khách thật, vào Cài đặt của dự án, mục Dữ liệu và sao lưu, bấm [[Xóa dữ liệu mẫu]]. Đã có khách thật thì không nhập mẫu được nữa.
+Số mẫu chỉ hiện trong dự án, không cộng vào Tổng quan công ty. Trước khi nhập khách thật, vào Cài đặt của dự án, mục Dữ liệu và sao lưu, bấm [[Xóa dữ liệu mẫu]]. Đã có khách thật thì không nhập mẫu được nữa.
 :::
 
 Tạo xong thì làm ba việc: duyệt giá sản phẩm, đọc lại câu tư vấn cho hợp hàng mới, rồi nhập khách từ Excel.

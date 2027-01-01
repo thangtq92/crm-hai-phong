@@ -1,6 +1,7 @@
 """Trợ lý chuyên môn: quyền, gói, phiên bản, chạy ba luồng với AI giả, trần chi, hỏng và chạy lại, duyệt, đưa đi, chép tay.
 Ba điều phải chứng minh: tệp nội bộ không lọt ra ở cả bốn cổng; hai người kiểm không thấy bài nhau; khóa phiên chỉ mở đúng bước cổng phiên (kiểm ở dv_tc_khoa.py)."""
 import json
+import re
 import threading
 import time
 
@@ -41,8 +42,24 @@ def gui(m, cong='chep', kiem='', **k):
     return m.post('dv/tc/luot', **{**dict(skill='viet-mau', de='Viết về cầu trục', dau_vao={'chu_de': 'Cầu trục'}, so_luong=3, cong_lam=cong, cong_kiem=kiem or cong), **k})
 
 
+def chat_luong(ok):
+    """Số đạt ngay lần đầu, số lần bị trả của từng vai: đếm bằng đúng câu lệnh đang chạy, trên kho tạm trong bộ nhớ."""
+    import sqlite3
+    from crm import dv_mkt_so, dv_tc
+    db = sqlite3.connect(':memory:')
+    db.row_factory = sqlite3.Row
+    db.executescript(re.search(r'CREATE TABLE IF NOT EXISTS dv_tc_skill.*?;', open(dv_tc.__file__, encoding='utf-8').read(), re.S)[0] + re.search(r'CREATE TABLE IF NOT EXISTS dv_tc_luot.*?;', open(dv_tc.__file__, encoding='utf-8').read(), re.S)[0])
+    db.executemany("INSERT INTO dv_tc_skill(id,ma,ten,created,updated) VALUES(?,?,?,'','')", ((1, 'mkt-a', 'A'), (2, 'qc-b', 'B')))
+    for tt, vong, mau in (('dat', 1, 0), ('dat', 1, 0), ('dat', 3, 0), ('cho_ai', 2, 0), ('cho_duyet', 1, 0), ('hong', 1, 0), ('dat', 1, 1), ('dat', 2, 1)):
+        db.execute("INSERT INTO dv_tc_luot(skill_id,skill_ban,de,cong_lam,cong_kiem,tt,vong,mau,created,updated) VALUES(1,1,'x','chep','chep',?,?,?,'','')", (tt, vong, mau))
+    v = dv_mkt_so.vai(db)
+    ok('chất lượng vai: đếm lượt đã duyệt và lượt bị trả, bỏ lượt mẫu, lượt chưa duyệt', [v['mkt-a'][k] for k in ('lan', 'dat1', 'lai')] == [4, 2, 3] and [v['qc-b'][k] for k in ('lan', 'dat1', 'lai')] == [0, 0, 0], v)
+    db.close()
+
+
 def kiem(t):
     ok = t.ok
+    chat_luong(ok)
 
     def ko(ten, kq, ma=(400, 403, 404, 409)):
         ok(ten, kq[0] in ma and isinstance(kq[1], dict) and kq[1].get('loi'), kq)

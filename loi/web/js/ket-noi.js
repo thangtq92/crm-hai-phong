@@ -203,7 +203,7 @@
     if (!ds.length) return ve(host, trong('Chưa đối chiếu lần nào', 'CRM tự so số đơn và tiền với POS Cake mỗi đêm. Muốn xem ngay, bấm nút ba chấm rồi chọn Đối chiếu lại 7 ngày.'));
     App.chiaTrang(host, ds, t => html`<div class="bang the"><table><thead><tr><th>Ngày lên đơn</th><th class="phai-chu">Đơn POS Cake</th><th class="phai-chu">Đơn CRM</th><th class="phai-chu">Tiền POS Cake</th><th class="phai-chu">Tiền CRM</th><th>Kết quả</th></tr></thead><tbody>${t.map(r => html`<tr>
       <td class="dau-the so">${fmt.ngay(r.ngay)}</td><td class="phai-chu so" data-nhan="Đơn POS Cake">${fmt.so(r.so_pos)}</td><td class="phai-chu so" data-nhan="Đơn CRM">${fmt.so(r.so_crm)}</td><td class="phai-chu so" data-nhan="Tiền POS Cake">${fmt.tien(r.tien_pos)}</td><td class="phai-chu so" data-nhan="Tiền CRM">${fmt.tien(r.tien_crm)}</td>
-      <td class="goc-the">${lech(d).includes(r) ? html`<span class="tt xau">Lệch</span>` : html`<span class="tt tot">Khớp</span>`}</td></tr>`)}</tbody></table></div><p class="mo">Không tính đơn hủy, đơn hoàn. So lần cuối ${fmt.gio(d.doi.luc)}.</p>`);
+      <td class="goc-the">${lech(d).includes(r) ? html`<span class="tt xau">Lệch</span>` : html`<span class="tt tot">Khớp</span>`}</td></tr>`)}</tbody></table></div><p class="mo">Bảng này đếm mọi đơn không hủy, không hoàn, gồm cả đơn chưa xác nhận. Tiền là tổng tiền đơn, gồm phí giao. So lần cuối ${fmt.gio(d.doi.luc)}.${App.duocVao('pos-doi-chieu') ? html` <a href="#pos-doi-chieu">Mở Đối chiếu POS</a> để so từng đơn.` : ''}</p>`);
   }
 
   async function veLan(el, d) {

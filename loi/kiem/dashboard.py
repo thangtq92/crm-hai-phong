@@ -1,5 +1,6 @@
 """Dashboard và Báo cáo Tổng quan: số từng ngày, kỳ trước, tiền chưa thu, khách của người đã khóa, quyền."""
 import datetime as dt
+import os
 
 
 def ng(n):
@@ -60,6 +61,15 @@ def kiem(t):
         ok(f'sale xin owner={o!r} vẫn là số mình', s1.get('dashboard', **q, owner=o)[1] == r)
     ok('sale không nhận tên, số của người khác', {n['id'] for n in r['nay']['theo_sale']} <= {t.id1} and r['can']['khoa'] == [] and r['can']['chua_giao'] == 0 and 'sale2' not in str(r))
     ok('việc tồn chỉ tính đơn của mình', (r['can']['don_tre'], r['can']['chua_thu']) == (1, 1), r['can'])
+    for k in (b, c):
+        ok('báo sự cố', s1.post('su_co/tao', customer_id=k, product='Xịt', occurred=ng(0), severity='Nhẹ', description='ngứa')[0] == 200)
+    t.sql("UPDATE customers SET dnc=1, status='Từ chối liên hệ' WHERE id=?", b)
+    can, x = s1.get('dashboard', **q)[1]['can'], s1.get('khach', loc='su_co')[1]
+    ok('sale: thẻ khách có sự cố bằng danh sách mở ra, đủ cả khách đã từ chối liên hệ', can['su_co'] == x['tong'] == 2 and {k['id'] for k in x['ds']} == {b, c}, (can, x['tong']))
+    ok('sale khác không thấy khách có sự cố của người này', s2.get('khach', loc='su_co')[1]['tong'] == s2.get('dashboard', **q)[1]['can']['su_co'] == 0)
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'dashboard.js'), encoding='utf-8') as f:
+        js = f.read()
+    ok('thẻ của sale: mở đúng lối lọc sự cố, ghi rõ đơn chưa thu là của khách mình phụ trách', "man('khach', '?loc=su_co')" in js and "rieng ? 'đơn chưa thu của khách bạn phụ trách'" in js)
     m = s1.get('dashboard', tu=ng(0), den=ng(0))[1]['mot']
     m7 = ql.get('dashboard', tu=ng(-7), den=ng(-7))[1]
     ok('một ngày: theo giờ và 7 ngày nền cũng của mình', sum(m['gio']['nay']) == tien[o1] + tien[o2] + tien[o3] and sum(s1.get('dashboard', tu=ng(-7), den=ng(-7))[1]['mot']['gio']['nay']) == 0

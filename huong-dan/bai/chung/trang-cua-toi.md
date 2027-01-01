@@ -4,7 +4,7 @@ hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm 
 tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
 ai: moi_nguoi
 man: trang-toi
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/hoi-tham.js, trung_tam/web/js/nguoi-moi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/tin_bao.py, trung_tam/api_tin_bao.py, trung_tam/tin_thich.py, trung_tam/tai_ngoai.py, trung_tam/web/js/cai-dat-tin-bao.js, trung_tam/loi_khen.py, trung_tam/hoi_tham.py, trung_tam/nguoi_moi.py, loi/crm/thanh_tich.py, trung_tam/web/js/yc-nv.js
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/hoi-tham.js, trung_tam/web/js/nguoi-moi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/tin_bao.py, trung_tam/api_tin_bao.py, trung_tam/tin_thich.py, trung_tam/tai_ngoai.py, trung_tam/web/js/cai-dat-tin-bao.js, trung_tam/loi_khen.py, trung_tam/hoi_tham.py, trung_tam/nguoi_moi.py, loi/crm/thanh_tich.py, trung_tam/web/js/yc-nv.js
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -23,6 +23,8 @@ cong | [[Công tháng này tới hôm nay]] | Số công đã có trên số cô
 Trong thẻ Việc được giao có dòng [[Việc chính hôm nay, chỗ đang vướng]]. Bấm vào để chọn việc dồn sức trong ngày và báo chỗ cần người gỡ, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 
 Thấy chỗ nào khó dùng thì mở [[Sổ yêu cầu]] ngay dưới Trang của tôi để [góp ý, báo lỗi](gop-y-phan-mem).
+
+Ô [[Khách mới]] đếm khách được thêm trong kỳ đang xem, không phải tổng khách bạn đang giữ. Thẻ Việc được giao chỉ tính trễ với việc chưa nộp. Việc đã nộp thì ghi Chờ duyệt.
 
 Ô [[Việc khách quá hạn]] có số đỏ thì làm trước việc khác: khách đã chờ từ hôm trước.
 
@@ -97,10 +99,10 @@ mat | Các mục còn lại | Mỗi mục có luật xếp hạng ghi ở cuối
 | [[Phản hồi nhanh]] | Khách nhắn tin phải chờ ít nhất | {{trung_tam/vinh_danh.py:IT_LUOT}} lượt trả lời |
 | [[Hiệu suất công việc]] | Tỷ lệ việc xong đúng hẹn cao nhất | {{trung_tam/vinh_danh.py:IT_VIEC}} việc tới hạn |
 
-Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
+Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Số công ở mục Chuyên cần lấy từ Bảng công, tháng đã chốt thì theo bản chốt. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
 
 :::luu-y
-Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.
+Có dự án chưa trả lời thì đầu bảng ghi rõ xếp hạng chưa gồm phần đó. Mở lại sau vài phút để xem đủ. Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.
 :::
 
 ## Hỏi thăm hằng tháng
@@ -117,10 +119,10 @@ Lãnh đạo đọc góp ý nguyên văn. Đừng ghi tên mình hay chuyện ch
 Ban đầu phần này tắt. Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]], dòng [[Hỏi thăm hằng tháng]], nút [[Bật]]. Bật rồi cũng chưa hỏi ai: Chủ hệ thống hoặc Giám đốc phải tự mở từng đợt. Hai vai trò này đọc kết quả, đọc kết quả, rồi đăng một việc sẽ đổi trong {{trung_tam/hoi_tham.py:HAN_VIEC}} ngày để mọi người cùng thấy. Chưa đăng thì không mở được đợt sau.
 :::
 
-## Chỗ ghi chữ Mẫu là gì
+## Chỗ ghi Chưa có số là gì
 
-Chỗ nào chưa có số thật thì CRM hiện số mẫu cho dễ hình dung, luôn kèm nhãn [[Mẫu]]. Số mẫu không nằm trong khách, đơn, công hay lương. Có số thật thì số mẫu tự biến mất.
+CRM chỉ hiện số thật. Chỗ nào chưa lấy được số thì ghi [[Chưa có số]], không hiện 0 và không hiện số ví dụ. Trong biểu đồ 7 ngày, ngày chưa có số không tính vào trung bình. Khách mẫu, đơn mẫu để tập dùng cũng không tính vào đây.
 
 :::quan-ly
-Chủ hệ thống xóa hết trong một lần: mở Cài đặt hệ thống, mục [[Trang của tôi]], bấm [[Xóa hết dữ liệu mẫu]]. Cũng ở đó, bấm từng chủ đề để thêm hoặc sửa câu của ngày cho hợp với công ty.
+Chủ hệ thống sửa câu của ngày ở Cài đặt hệ thống, mục [[Trang của tôi]]: bấm từng chủ đề để thêm hoặc sửa câu cho hợp với công ty.
 :::

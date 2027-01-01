@@ -66,3 +66,11 @@ def kiem(t):
     don_gia(gia, '0912000006', 1, [mon('xa', 1, 500000)])
     lay()
     ok('đơn sau lúc nối cộng thêm, có việc chăm', lay_('dashboard')['nay']['tong']['doanh_thu'] == 660000 + 520000 and t.sql('SELECT COUNT(*) FROM tasks')[0][0] > viec)
+
+    # Khách vừa để lại số, chưa lên món, ghi chuyển khoản: chưa có gì để thu
+    don_gia(gia, '0912000007', 0, **trong)
+    lay()
+    t.sql("UPDATE orders SET pay='Chuyển khoản' WHERE phone='0912000007'")
+    so = (ql.get('don', loc='chua_thu')[1]['tong'], ql.get('don')[1]['chua_thu'], lay_('dashboard')['can']['chua_thu'], lay_('bao_cao/doanh_so')['no']['so'])
+    nhap = t.sql("SELECT COUNT(*) FROM orders WHERE phone='0912000007' AND hang='' AND cu=0 AND paid_at='' AND status='Chờ giao'")[0][0]
+    ok('đơn chưa thu: bỏ lượt để lại số, Dashboard và Doanh số bằng danh sách đơn', nhap == 1 and so == (0, 0, 0, 0), (nhap, so))

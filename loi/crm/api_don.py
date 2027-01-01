@@ -44,7 +44,7 @@ def _tim(x, dk, a):
 
 def loc_don(x):
     """Đọc bộ lọc trên đường dẫn, kiểm phạm vi người gọi. Màn Đơn hàng và tệp xuất ra dùng chung nên luôn cùng một tập đơn."""
-    dk, a = ['1=1'], []
+    dk, a = [*don_so.CA_SO], []
     if not x.co('xem_het'):
         dk.append('c.owner_id=?')
         a.append(x.user['id'])
@@ -94,11 +94,6 @@ def loc_don(x):
     dk0, a0 = dk, a  # chưa lọc mã sản phẩm: để đếm cho chính ô chọn mã
     dk, a = theo_ma(dk0, a0)
     nhom = don_so.cong(x.db, dk, a)
-    # Đếm đúng những đơn bấm vào sẽ thấy: lượt khách để lại số đứng tab riêng (xem tach bên dưới)
-    loc_moi, thay = None, [d for d in nhom if khach or x.q.get('q') or not don_pos.co() or bool(d[0]['de_so']) == (loc == 'de_so')]
-    if loc_them or not x.q.get('chi_id'):
-        loc_moi = don_xl.dem((d[0], d[2]) for d in thay)
-        don_so.tien_kenh(loc_moi['kenh'], thay)
     if x.q.get('q'):  # tìm chữ tốn công: dò một lần, rồi đếm và lấy trang trên kết quả
         dk0, a0 = ['o.id IN(SELECT value FROM json_each(?))'], [json.dumps(_tim(x, dk0, a0))]
         dk, a = theo_ma(dk0, a0)
@@ -109,8 +104,7 @@ def loc_don(x):
     # Lượt khách để lại số đứng tab riêng; tìm chữ hay xem đơn của một khách thì vẫn thấy hết
     tach = don_pos.co() and not x.q.get('q') and not khach
     dem, muc, so, tinh, ds_nhom = don_so.dem_tab(nhom, loc, tt, tach)
-    if loc_moi and not x.q.get('chi_id') and not khach:
-        loc_moi.update(don_so.dem_loc(x.db, dk0, a0, chua_loc, loc_them, loc, tt, tach, ma_sp))
+    loc_moi = None if x.q.get('chi_id') else don_so.dem_loc(x.db, dk0, a0, chua_loc, loc_them, loc, tt, tach, None if khach else ma_sp)
     return SimpleNamespace(dk=dk, a=a, goc=goc, khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom)
 
 

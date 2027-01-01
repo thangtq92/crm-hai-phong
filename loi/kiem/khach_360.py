@@ -76,6 +76,13 @@ def kiem(t):
     loai = [x['loai'] for x in d['dien_bien']]
     ok('diễn biến đủ đặt, nhận, hoàn, mới trước', loai.count('don') == 5 and loai.count('hoan') == 1 and [x['luc'] for x in d['dien_bien']] == sorted((x['luc'] for x in d['dien_bien']), reverse=True), loai)
 
+    e = t.khach()
+    for lui, tt in ((40, 'Giao thành công'), (0, 'Chờ giao')):
+        t.sql("""INSERT INTO orders(customer_id,user_id,hang,subtotal,total,receiver,phone,address,pay,eta,status,created,delivered)
+            VALUES(?,?,'x',1000,1000,'H','0900000001','x','COD',?,?,?,?)""", e, t.id1, ng(0), tt, ng(-lui) + 'T09:00:00', ng(-lui) if tt == 'Giao thành công' else '')
+    m = lay(e)[1]['so']['mua']
+    ok('một đơn đã nhận, một đơn đang đi: chưa có nhịp mua', (m['don'], m['nhip']) == (1, None), m)
+
     c = t.khach()
     t.ghi(c, 'Không nghe máy')
     t.ghi(c, 'Không nghe máy')

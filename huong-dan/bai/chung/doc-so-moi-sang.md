@@ -21,9 +21,9 @@ Ai cần giúp? | Bảng nhân viên
 Mở Dashboard, kéo xuống dưới biểu đồ doanh thu.
 
 :::hinh so-dash-viec Bấm vào dòng nào là mở đúng danh sách của dòng đó
-can | [[Cần xử lý ngay]] | Sự cố, đơn trễ hẹn giao, khách chưa giao ai. Số tính tới lúc này, không theo ngày bạn chọn.
+can | [[Cần xử lý ngay]] | Sự cố, đơn trễ hẹn giao, khách chưa giao ai. Số tính tới lúc này, không theo ngày bạn chọn. Chỉ xem phần mình thì đơn trễ hẹn và đơn chưa thu đếm theo khách bạn đang phụ trách.
 han | Việc quá hạn | Khách đáng lẽ đã được gọi. Xử lý trước khi nhận thêm khách mới.
-nv | [[Xếp hạng nhân viên]] | Cột Quá hạn cho biết ai đang dồn việc. Quản lý không xếp hạng, đơn của họ ghi ở dòng dưới bảng.
+nv | [[Xếp hạng nhân viên]] | Cột Quá hạn cho biết ai đang dồn việc. Quản lý không xếp hạng, đơn của họ ghi ở dòng dưới bảng. Đơn chưa rõ người bán cũng ghi ở đó, cộng lại là đủ doanh thu.
 nguon | [[Nguồn khách]] | Nguồn nào ra tiền, nguồn nào nhiều khách mà ít chốt. Logo thay cho tên nguồn.
 pheu | [[Phễu khách mới]] | Khách rơi nhiều nhất ở bước nào.
 :::

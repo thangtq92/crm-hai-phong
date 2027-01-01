@@ -283,10 +283,10 @@ def _theo_ngay(tu, den, thu):
     return kq
 
 
-def tinh(db, tu, den):
-    """Số của một kỳ. tong = các camp đã gắn; chua_gan = khách, đơn từ nguồn quảng cáo hoặc có ghi chiến dịch mà không khớp camp nào; khac = còn lại. Ba phần cộng lại bằng Báo cáo."""
-    camp, ky = rows(db.execute('SELECT * FROM mkt_camp')), (tu, cong_ngay(den, 1))
-    khop, von, ten = mk.Khop(camp), hang.gia_von(db), hang.ten_sp(db)
+def tinh(db, tu, den, ca_mau=True):
+    """Số của một kỳ. ca_mau=False: bỏ camp mẫu, khách mẫu và đơn của họ, cho số nộp Trung tâm. tong = các camp đã gắn; chua_gan = khách, đơn từ nguồn quảng cáo hoặc có ghi chiến dịch mà không khớp camp nào; khac = còn lại. Ba phần cộng lại bằng Báo cáo."""
+    camp, ky, that = rows(db.execute(f"SELECT * FROM mkt_camp{'' if ca_mau else ' WHERE mau=0'}")), (tu, cong_ngay(den, 1)), '1' if ca_mau else 'COALESCE(c.mau,0)=0'
+    khop, von, ten = mk.Khop(camp), hang.von_that(db), hang.ten_sp(db)
     nhom, chua, khac, kenh = {c['id']: _moi() for c in camp}, {}, _moi(), {}
 
     def vao(nguon, cd):
@@ -299,11 +299,11 @@ def tinh(db, tu, den):
             return [chua.setdefault((nguon, cd), _moi()), *([kenh.setdefault(nen, _moi())] if nen else [])]
         return [khac]
     N, C = "TRIM(COALESCE(c.source,'')) nguon", "TRIM(COALESCE(c.campaign,'')) cd"
-    for r in db.execute(f'SELECT {N},{C},COUNT(*) so FROM customers c WHERE {KHACH} AND c.created>=? AND c.created<? GROUP BY 1,2', ky):
+    for r in db.execute(f'SELECT {N},{C},COUNT(*) so FROM customers c WHERE {KHACH} AND {that} AND c.created>=? AND c.created<? GROUP BY 1,2', ky):
         for g in vao(r['nguon'], r['cd']):
             g['khach'] += r['so']
     don = {r['id']: r for r in db.execute(f"""SELECT o.id,substr(o.created,1,10) ngay,o.total,o.ship,o.loai='Bán' ban,o.status,o.so_luong,{MUA_LAI} mua_lai,{N},{C} FROM orders o LEFT JOIN customers c ON c.id=o.customer_id
-        WHERE {DON} AND o.created>=? AND o.created<?""", ky)}
+        WHERE {DON} AND {that} AND o.created>=? AND o.created<?""", ky)}
     dong = {}
     for r in db.execute(f"""SELECT d.order_id,d.ma,SUM(d.so_luong-d.tra) so,SUM(d.so_luong) dat FROM orders o JOIN don_dong d ON d.order_id=o.id
             WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1,2""", ky):

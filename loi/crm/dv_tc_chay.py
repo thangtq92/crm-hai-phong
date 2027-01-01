@@ -7,7 +7,7 @@ import json
 import logging
 import threading
 
-from . import core, dv_tc as T, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo
+from . import core, du_an, dv_tc as T, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo
 from .core import Loi, bay_gio, chen, hom_nay, one, rows, sua
 
 CHU_MOT_TOKEN = 2  # tiếng Việt có dấu: khoảng 2 chữ cái một token, tính dư để không báo thấp hơn thật
@@ -131,16 +131,20 @@ def tiep(db, lid, gui='can'):
     """Mở mọi bước tới lượt, rồi tính lại trạng thái cả lượt. Gọi khi đang giữ khóa ghi, sau mỗi lần một bước đổi.
     gui: bước cổng phien tới lượt thì 'can' mở phiên nếu chưa có phiên nào đang làm, 'luon' mở phiên mới, '' không mở vì phiên đang ở đây."""
     l = one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (lid,)))
-    if l['tt'] in ('dat', 'huy'):
+    if l['tt'] in ('dat', 'huy', 'nop'):
         return
     bs = cac_buoc(db, l)
+    # Lượt của nhân sự AI ở Kế hoạch: đang tắt thì không mở thêm bước nào tốn tiền, kể cả lượt dở từ trước
+    dung = not du_an.AI_KE_HOACH and db.execute('SELECT 1 FROM dv_ai WHERE luot_id=?', (lid,)).fetchone()
     for b in toi_luot(bs):
         if b['cong'] in C.API:
+            if dung:
+                continue
             _mo(db, l, b, bs)
         elif b['k'] == 'may':
             _may(db, l, b, bs)
     bs = cac_buoc(db, l)
-    if gui and any(b['cong'] == 'phien' for b in toi_luot(bs)):
+    if gui and not dung and any(b['cong'] == 'phien' for b in toi_luot(bs)):
         dv_tc_mo.mo(db, l, gui == 'luon')
     tt = {b['tt'] for b in bs}
     moi = 'dang' if 'dang' in tt else 'hong' if 'hong' in tt else 'cho_ai' if 'cho' in tt else 'cho_duyet'

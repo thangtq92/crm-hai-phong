@@ -45,7 +45,7 @@ def gom():
     ten = {p['ma']: p['ten'] for p in d['phien']}
     return {'cu': d['cu'], 'bao_luc': d['bao_luc'], 'lam': d['tom']['dang_lam'], 'phien': d['tom']['phien'], 'hong': d['tom']['hong'], 'den': den(d),
             'moi': c['yeu_cau']['moi'], 'duyet': c['yeu_cau']['duyet'], 'gap': c['yeu_cau']['gap'], 'ban': dem['cho_ban'], 'dang': dem['dang'] + dem['gui'] + dem['vuong'], 'cho_len': dem['cho_len'],
-            'kiem': {k: c['kiem'][k] for k in ('dang', 'dat', 'hong')}, 'golive': g, 'viec': viec(mo, P.viec_gap()),
+            'kiem': {k: c['kiem'][k] for k in ('dang', 'dat', 'hong')} | {'co': next(s['so'] for s in d['bien']['api'] if s['k'] == 'dang') is not None}, 'golive': g, 'viec': viec(mo, P.viec_gap()),
             'tin': [{'luc': r['luc'], 'loai': 'ai', 'muc': 'nguy' if r['kieu'] == 'loi' else '', 'chu': r['chu'][:DAI], 'noi': 'Yêu cầu mới' if r['kieu'] == 'yeu_cau' else ten.get(r['phien'], 'Claude')} for r in ngoai]}
 
 

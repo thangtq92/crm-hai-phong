@@ -114,7 +114,7 @@ def tim(x):
     if k.so_ngay < IT_NHAT_NGAY:
         x.q = {**x.q, 'tu': cong_ngay(k.den, -29), 'den': k.den}
         k, doi = Ky(x), 1
-    von, ten, coi_lai = hang.gia_von(x.db), Ten(x.db), _duoc(x, LAI)
+    von, ten, coi_lai = hang.von_that(x.db), Ten(x.db), _duoc(x, LAI)
     ds, ds0 = _nap(x, k), _nap(x, k, True)
     kq, t = [], _so(gom(ds, von, '')[1])
     tb = t['tien'] / t['so_don'] if t['so_don'] else 0
@@ -150,7 +150,7 @@ def tim(x):
     # Lãi theo nguồn, sản phẩm
     if coi_lai and t['tao'] >= DU_LEN:
         lai = lambda g: g['tien'] - g['von'] - g['phi']
-        chung = lai(t) / (t['tao'] + t['de_so'])
+        chung = 0 if t['thieu_von'] else lai(t) / (t['tao'] + t['de_so'])  # còn mã thiếu giá vốn thì chưa có mức chung để so
         for c, dan in (('nguon', 'Nguồn'), ('san_pham', 'Sản phẩm')):
             for ma, t_, g in nhom.get(c, []):
                 n = g['tao'] + g['de_so']

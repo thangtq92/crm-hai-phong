@@ -8,7 +8,7 @@ import threading
 import time
 
 from . import cai_tien, cau_truc, du_an, giam_sat, goi_thue, len_ban, nen, on_dinh_goc as G, on_dinh_pa as PA, so_loi, so_yeu_cau, soi_tien_trinh, suc_khoe, yc_duyet as Y
-from .nen import Loi, bay_gio, lui_ngay, route, rows
+from .nen import Loi, bay_gio, route, rows, tu_gio
 
 NGAY, NHIEU, GIU = 7, 12, 20  # xem mấy ngày; tối đa mấy vụ; giây nhớ kết quả
 BAC = {'nguy': 0, 'canh': 1, 'tot': 2}
@@ -35,7 +35,7 @@ def _vu(c, s, kho, khoa, loai, muc, tieu, ct, tu, den, **k):
 
 def cac_vu(c, s, kho):
     """Vụ việc bảy ngày qua: cảnh báo, lần web dừng, lỗi nhiều người gặp. Đang diễn ra đứng trước."""
-    tu, ra = lui_ngay(NGAY), []
+    tu, ra = tu_gio(NGAY), []
     cb = [dict(r) for r in c.execute("SELECT * FROM canh_bao WHERE dong='' OR mo>=? ORDER BY dong<>'',muc='nguy' DESC,mo DESC LIMIT ?", (tu, NHIEU))]
     for r in cb:
         lai = c.execute('SELECT COUNT(*) FROM canh_bao WHERE khoa=? AND mo>=?', (r['khoa'], tu)).fetchone()[0]
@@ -74,7 +74,7 @@ def som(c, kho):
     het = giam_sat.doc(c, 'https')[1].get('het')
     if het and (n := (dt.date.fromisoformat(het) - dt.date.today()).days) <= 30:
         them('ssl', giam_sat.muc('ssl', n) if n <= ng['ssl'][0] else 'canh', f'Chứng chỉ https còn {n} ngày', 'Bình thường máy tự gia hạn trước 30 ngày')
-    for r in c.execute('SELECT ma,duong,MAX(lau) lau,SUM(lan) lan FROM duong WHERE gio>=? AND lau>=? AND duong NOT LIKE ? GROUP BY ma,duong ORDER BY lau DESC LIMIT 5', (lui_ngay(NGAY)[:13], G.SAT_TRAN, '%' + G.TINH)).fetchall():
+    for r in c.execute('SELECT ma,duong,MAX(lau) lau,SUM(lan) lan FROM duong WHERE gio>=? AND lau>=? AND duong NOT LIKE ? GROUP BY ma,duong ORDER BY lau DESC LIMIT 5', (tu_gio(NGAY), G.SAT_TRAN, '%' + G.TINH)).fetchall():
         them('cpu', 'canh', f"{r['duong']} ({kho['ten'].get(r['ma'], r['ma'])}) có lượt chờ sát trần", f"Lâu nhất {G.giay(r['lau'])} trong {G.so(r['lan'])} lượt, phần lớn đường quá 10 giây là báo lỗi cho người dùng", cho=G.cho_ma(kho, r['ma'], r['duong']))
     return sorted(ra, key=lambda r: BAC[r['muc']])
 

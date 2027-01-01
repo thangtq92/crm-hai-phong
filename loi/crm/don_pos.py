@@ -120,6 +120,11 @@ def nhan_hoan(db, sdt, cid=None, moi=None):
     return xet_hoan(p, lich_mua(db, cid) if cid else None)
 
 
+def phan_tram(so, tong):
+    """Phần trăm tròn số, nửa thì lên (12,5 thành 13); None khi chưa có đơn nào."""
+    return int(so * 100 / tong + .5) if tong else None
+
+
 def ty_le(db, cids):
     """{khách: tỷ lệ hoàn} như cột ở POS Cake, để hiện ở mọi nơi có số điện thoại. Chỉ lấy số của POS Cake, không trộn số CRM đếm. POS Cake chưa ghi đơn nào nhận hay hoàn thì không có mặt, không báo 0%.
     tl: phần trăm, None khi chỉ có cảnh báo của POS Cake. muc: 0 bình thường, 1 để ý, 2 cao. nguon: 'sdt' POS Cake đếm theo số điện thoại, 'shop' POS Cake đếm riêng cửa hàng này."""
@@ -130,8 +135,7 @@ def ty_le(db, cids):
         x = xet_hoan(r, None)
         if x:
             tong = x['nhan'] + x['hoan']
-            tl = int(x['hoan'] * 100 / tong + .5) if tong else None
-            kq[r['id']] = dict(nhan=x['nhan'], hoan=x['hoan'], tl=tl, pos_canh=x['pos_canh'], nguon='sdt' if r['gop'] else 'shop',
+            kq[r['id']] = dict(nhan=x['nhan'], hoan=x['hoan'], tl=phan_tram(x['hoan'], tong), pos_canh=x['pos_canh'], nguon='sdt' if r['gop'] else 'shop',
                                muc=max(x['canh_bao'], int(x['hoan'] >= HOI_CAO[0] and x['hoan'] * 100 >= HOI_CAO[1] * tong)))
     return kq
 

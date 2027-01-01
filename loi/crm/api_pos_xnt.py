@@ -10,7 +10,7 @@ import time
 from contextlib import contextmanager
 
 from . import core
-from .api_pos_kho import _goi_kho, _ten_kho, _tinh_hinh, _trang, _xep_size
+from .api_pos_kho import _goi_kho, _ten_kho, _tinh_hinh, _trang, _xep_size, gop_dong
 from .api_san_pham import XEM
 from .core import Loi, bo_dau, chuoi, doc_int, doc_ngay, ngoai_khoa, route, rows
 from .nguon import cau_hinh, ghi_cau_hinh, lay_khoa, pancake as pc, pk_kho
@@ -227,15 +227,16 @@ def xnt(x):
     for i, ds in gop.items():
         s = _cong(ds)
         tat_ca.append(s)
-        nhom.setdefault(bt[i]['sp'], []).append((bt[i], s))
+        nhom.setdefault(gop_dong(bt[i], crm), []).append((bt[i], s))
     tim, ds = bo_dau(chuoi(x.q.get('q'), 100)).split(), []
-    for sp, cac in nhom.items():
+    for cac in nhom.values():
         if xem == 'dong' and not any(_dong_kho(s) for _, s in cac):
             continue
-        ma = next((b['crm'] for b, _ in cac if b['crm'] in crm), '')
-        ten = crm.get(ma) or ten_sp(cac[0][0])
-        if all(t in bo_dau(' '.join([ten, ma, cac[0][0]['ten'], cac[0][0]['ma_sp'], *(f"{b['ma']} {b['mau']} {b['size']} {b['khac']}" for b, _ in cac)])) for t in tim):
-            ds.append({'sp': sp, 'ma': ma, 'ma_pos': cac[0][0]['ma_sp'], 'ten': ten, 'xoa': not sp, 'cac': cac, **_cong([s for _, s in cac])})
+        dau = cac[0][0]
+        sp, ma = dau['sp'], dau['crm'] if dau['crm'] in crm else ''
+        ten = crm.get(ma) or ten_sp(dau)
+        if all(t in bo_dau(' '.join([ten, ma, *(f"{b['ten']} {b['ma_sp']} {b['ma']} {b['mau']} {b['size']} {b['khac']}" for b, _ in cac)])) for t in tim):
+            ds.append({'sp': sp, 'ma': ma, 'ma_pos': dau['ma_sp'], 'ten': ten, 'xoa': not sp, 'cac': cac, **_cong([s for _, s in cac])})
     ds.sort(key=lambda s: (s['xoa'], -sum(abs(b[k]) for _, b in s['cac'] for k in DONG), bo_dau(s['ten']), s['sp']))
     trang, mot = _trang(x, ds)
     for s in mot:

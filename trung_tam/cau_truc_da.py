@@ -7,7 +7,7 @@ import time
 
 from . import ct_phan_tich as P, du_an, lo_trinh, nen, so_loi, so_yeu_cau, su_dung, suc_khoe
 from .cau_truc import _co, doc
-from .nen import Loi, chuoi, khong_dau, lui_ngay, route
+from .nen import Loi, chuoi, khong_dau, route, tu_gio
 
 GIU, NGAY, NGAY_IM = 20, 7, 30  # giây nhớ số đo; số ngày xem lượt dùng; bao lâu không ai mở thì coi là bỏ không
 CAN_NOI = {'ket-noi', 'pos-kho', 'pos-hoan', 'dong-bo', 'pos-doi-chieu', 'lai-that'}  # màn chỉ có khi dự án nối POS
@@ -19,22 +19,22 @@ def do():
     with _khoa:
         if _nho and time.monotonic() - _nho['luc'] < GIU:
             return _nho['kq']
-        c = suc_khoe.mo()
+        tu, c = tu_gio(NGAY), suc_khoe.mo()
         try:
             suc_khoe.ghi(c)
-            duong = {(r['ma'], r['duong']): r for r in suc_khoe._toc(c, lui_ngay(NGAY - 1))['duong']}
+            duong = {(r['ma'], r['duong']): r for r in suc_khoe._toc(c, tu)['duong']}
         finally:
             c.close()
         c = su_dung.mo()
         try:
             mo = {(r['ma'], r['man']): (r['lan'], r['nguoi'], r['het']) for r in c.execute(
-                'SELECT ma,man,SUM(CASE WHEN ngay>=? THEN lan ELSE 0 END) lan,COUNT(DISTINCT CASE WHEN ngay>=? THEN tk_id END) nguoi,SUM(lan) het FROM dung WHERE ngay>=? GROUP BY ma,man', (lui_ngay(NGAY - 1), lui_ngay(NGAY - 1), lui_ngay(NGAY_IM - 1)))}
+                'SELECT ma,man,SUM(CASE WHEN ngay>=? THEN lan ELSE 0 END) lan,COUNT(DISTINCT CASE WHEN ngay>=? THEN tk_id END) nguoi,SUM(lan) het FROM dung WHERE ngay>=? GROUP BY ma,man', (tu[:10], tu[:10], tu_gio(NGAY_IM)[:10]))}
         finally:
             c.close()
         c = so_loi.mo()
         try:
-            loi = [dict(r) for r in c.execute("SELECT id,ma,muc,loai,noi,loi,lan,cuoi FROM su_co WHERE tt IN('moi','tai_phat') AND cuoi>=? ORDER BY cuoi DESC LIMIT 500", (lui_ngay(NGAY - 1),))]
-            loi_cu = dict(c.execute("SELECT ma,COUNT(*) FROM su_co WHERE tt IN('moi','tai_phat') AND muc='loi' AND cuoi<? GROUP BY ma", (lui_ngay(NGAY - 1),)).fetchall())
+            loi = [dict(r) for r in c.execute("SELECT id,ma,muc,loai,noi,loi,lan,cuoi FROM su_co WHERE tt IN('moi','tai_phat') AND cuoi>=? ORDER BY cuoi DESC LIMIT 500", (tu,))]
+            loi_cu = dict(c.execute("SELECT ma,COUNT(*) FROM su_co WHERE tt IN('moi','tai_phat') AND muc='loi' AND cuoi<? GROUP BY ma", (tu,)).fetchall())
         finally:
             c.close()
         _nho.update(luc=time.monotonic(), kq=dict(duong=duong, mo=mo, loi=loi, loi_cu=loi_cu))
@@ -103,7 +103,7 @@ def tong_loi(s, ma, ds):
     {hong, duong, loi}: lượt hỏng, số đường hỏng, lỗi phần mềm trong Sổ lỗi; ngoai: {hong, loi} chưa gắn được với chức năng nào; cu: lỗi chưa sửa đã quá NGAY ngày không gặp."""
     ma = 'trung-tam' if ma == 'tt' else ma
     goc = {g for f in ds for g in f['goc']}
-    hong = {r['duong']: r['hong'] for (m, _), r in s['duong'].items() if m == ma and r['hong']}
+    hong = {r['duong']: r['hong'] for (m, _), r in s['duong'].items() if m == ma and r['hong'] and 'Tệp giao diện' not in r['duong']}  # tệp giao diện hỏng đếm riêng, như Sức khỏe hệ thống
     loi = {r['id'] for r in s['loi'] if r['ma'] == ma and r['muc'] == 'loi'}
     gan = {d: n for d, n in hong.items() if d in goc}
     return dict(hong=sum(gan.values()), duong=len(gan), loi=len(loi & goc), ngoai=dict(hong=sum(hong.values()) - sum(gan.values()), loi=len(loi - goc)), cu=s['loi_cu'].get(ma, 0))

@@ -25,6 +25,7 @@ HAM = {'tu-lam': ('khoiTuLam',), 'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'n
 SAU['khach-360'], HAM['khach-360'] = ('khach-360',), ('khach360',)  # tab 360 độ trong hồ sơ khách
 SAU['cho-hang'], HAM['cho-hang'] = ('cho-hang',), ('choHang', 'boChoHang', 'veChoHang')
 SAU['don-chan-do'], HAM['don-chan-do'] = ('don-chan-do',), ('doChan',)  # hộp số đo đơn dễ hoàn, quản lý bấm mới mở
+SAU['chat-cham'], HAM['chat-cham'] = ('chat-cham',), ('doChat',)  # số đo AI trong Cài đặt tin nhắn khách, mở ra mới tải
 SAU['bang-phi'], HAM['bang-phi'] = ('bang-phi',), ('bangPhi',)  # bảng phí vận chuyển, quản lý bấm mới mở
 SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh cũ lúc máy để yên
 SAU['phong-anh'], HAM['phong-anh'] = ('phong-anh',), ('phongAnh',)  # chụm, chạm đúp trên ảnh đang mở lớn
@@ -35,11 +36,12 @@ SAU['chuc-nang'], HAM['chuc-nang'] = ('chuc-nang',), ('chucNang',)  # hộp Danh
 SAU['thong-tin-toi'], HAM['thong-tin-toi'] = ('thong-tin-toi',), ('doiMatKhau', 'thongTinToi')  # như Trung tâm: bấm mới mở
 SAU['dia-chi'], HAM['dia-chi'] = ('dia-chi-du-lieu', 'dia-chi'), ('goiDiaChi',)  # danh mục phường, xã nặng, chạm vào ô địa chỉ giao mới tải
 SAU['luyen'], HAM['bai-luyen'], HAM['cau-chot'] = ('bai-luyen', 'cau-chot'), ('baiLuyen',), ('cauChot',)
+SAU['ngay-dau'], HAM['ngay-dau'] = ('ngay-dau',), ('ngayDau',)  # năm việc ngày đầu, kết quả tuần đầu: chỉ chủ công ty thuê mới tải
 SAU['sau-mua'], HAM['sau-mua'], HAM['ban-kem'] = ('sau-mua', 'ban-kem'), ('moSauMua',), ('banKem',)  # chung một tệp css; gợi ý mua kèm chỉ cần khi mở form lên đơn
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
 CHUNG = {'chung', 'khung-app', 'bac-mau', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'ghim', 'chuc-nang', 'bao-may', 'trao-doi', 'khoi-dong'}
-DICH_VU = ('dv-em', 'dv-mau', *SAU['media'], 'dv-loc-ky', 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-kieu', 'dv-nguoi', 'dv-roadmap', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-ls-duyet', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'], *SAU['dv-tc'], *SAU['dv-web'])
+DICH_VU = ('dv-em', 'dv-mau', *SAU['media'], 'dv-loc-ky', 'dv-ai', 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-kieu', 'dv-nguoi', 'dv-roadmap', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-ls-duyet', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'], *SAU['dv-tc'], *SAU['dv-web'])
 DICH_VU += ('o-tep',)  # danh sách tệp Word, Excel, PDF: màn Hợp đồng và Hồ sơ dự án cùng dùng
 
 _khoa = threading.Lock()
@@ -77,7 +79,7 @@ def _doc(p):
         d = du_an.D
         if du_an.DV:
             chu = _loc_dich_vu(chu)
-        noi = [''.join(m.format(t) for t in ('ket-noi', 'cho-hang', 'pos-kho', 'nhap-hang', 'pos-hoan', 'pos-ban', 'bc-tuy-chinh', 'bc-hang-tinh', 'bc-khach-vang', 'dong-bo', 'pos-doi-chieu', 'pos-dc-don', 'di-don', *(['chat', 'chat-soan', 'cho-khach'] if 'chat' in d['ket_noi'] else []), 'lai-that')) if d['ket_noi'] else '' for m in ('<link rel="stylesheet" href="/css/{}.css">\n', '<script src="/js/{}.js"></script>\n')]
+        noi = [''.join(m.format(t) for t in ('ket-noi', 'cho-hang', 'pos-kho', 'nhap-hang', 'pos-hoan', 'pos-ban', 'bc-tuy-chinh', 'bc-hang-tinh', 'bc-khach-vang', 'dong-bo', 'pos-doi-chieu', 'pos-dc-don', 'di-don', *(['chat', 'chat-soan', 'chat-cham', 'cho-khach'] if 'chat' in d['ket_noi'] else []), 'lai-that')) if d['ket_noi'] else '' for m in ('<link rel="stylesheet" href="/css/{}.css">\n', '<script src="/js/{}.js"></script>\n')]
         chu = chu.replace('<!--du-an:css-->', noi[0] + ''.join(f'<link rel="stylesheet" href="/da/css/{t}">\n' for t in d['css']))
         chu = chu.replace('<!--du-an:js-->', noi[1] + ''.join(f'<script src="/da/js/{t}"></script>\n' for t in d['js']))
         chu = chu.replace('{{ten}}', h.escape(d['ten'])).replace('{{goc}}', GOC).replace('{{ma}}', d['ma']).replace('{{loai}}', d['loai'])

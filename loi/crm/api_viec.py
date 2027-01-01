@@ -2,7 +2,7 @@
 import calendar
 import re
 
-from . import du_an, ho_so, nhip_chung, phieu_giam, quyen, rules, sao_luu
+from . import du_an, ho_so, ngay_dau, nhip_chung, phieu_giam, quyen, rules, sao_luu
 from .core import (Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, ngay_vn, one, phien_ban_cai_dat, route, rows,
                    sua)
 from .quyen import MAN_KHACH
@@ -78,6 +78,7 @@ def _ngay_toi(v):
 def danh_sach(x):
     rules.quet(x.db)
     if x.q.get('muc'):
+        ngay_dau.da_xem_viec(x)
         return _man_viec(x)
     dk, a = _loc(x, x.q.get('owner'), x.q.get('kind'))
     _loc_loai(x.q.get('loai'), dk, a)
@@ -166,8 +167,9 @@ def dem(x):
     if du_an.DV:
         return dich_vu.dem(x) | dict(cd_v=phien_ban_cai_dat(x.db), hom_nay=hom_nay())
     nay = hom_nay()
-    r = one(x.db.execute("""SELECT COUNT(*) can_lam, COALESCE(SUM(due<?),0) qua_han FROM tasks
-      WHERE (? OR owner_id=?) AND status='cho' AND due<=?""", (nay, int(x.co('xem_het')), x.user['id'], nay)))
+    # Chỉ đọc: mốc bị dồn thì trừ ra chứ không gộp ở đây, để số trên menu bằng số sau khi mở màn
+    r = one(x.db.execute(f"""SELECT COUNT(*) can_lam, COALESCE(SUM(due<?),0) qua_han FROM tasks
+      WHERE (? OR owner_id=?) AND status='cho' AND due<=? AND NOT ({rules.MOC_GOP})""", (nay, int(x.co('xem_het')), x.user['id'], *[nay] * 3)))
     r.update(cd_v=phien_ban_cai_dat(x.db), hom_nay=nay)
     if x.co('don_giam'):
         r['xin_giam'] = phieu_giam.dem(x)

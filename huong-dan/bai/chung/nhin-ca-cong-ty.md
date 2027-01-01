@@ -9,7 +9,7 @@ tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
 
-Mở ra là số của hôm nay. Muốn xem cả tuần, cả tháng thì bấm ô ngày ở đầu trang.
+Mở ra là số của hôm nay. Muốn xem cả tuần, cả tháng thì bấm ô ngày ở đầu trang. Xem hôm nay thì mức tăng giảm so với cả ngày hôm qua, nên buổi sáng thường thấy giảm. Dashboard của từng dự án so tới cùng giờ.
 
 :::luong
 Cần chú ý | Chỗ bất thường, nặng đứng trước
@@ -27,7 +27,7 @@ canh | [[Cần chú ý]] | Chỗ bất thường, nặng đứng trước. Bấm
 tien | [[Đã giao xong]] | Tiền các đơn khách đã nhận.
 duong | [[Đang trên đường]] | Tiền các đơn đang giao, chưa chắc thu được.
 dubao | [[Dự báo hết tháng]] | Bán theo nhịp này thì cuối tháng được bao nhiêu, so với mục tiêu.
-hoan | [[Hoàn, hủy]] | Phần trăm đơn không thành trong kỳ.
+hoan | [[Hoàn, hủy]] | Phần trăm đơn hoàn, hủy trong kỳ, kể cả đơn lên từ kỳ trước.
 :::
 
 Khối [[Cần chú ý]] do máy tự soi: doanh số giảm mạnh, đơn hoàn tăng, quảng cáo dưới hòa vốn, việc quá hạn dồn lại, dữ liệu POS chưa về. Mục nào có nút Mở thì bấm để vào thẳng nơi cần xử lý.
@@ -175,7 +175,7 @@ Màn **Văn phòng Agent** nằm đầu nhóm **Phòng AI** trong menu Quản tr
 
 1. Đọc dãy sáu bước ở đầu màn: [[Giao việc]], [[Đang làm]], [[Chờ duyệt]], [[Gỡ vướng]], [[Báo cáo]], [[Bài học]]. Ba bước giữa ghi số agent đang ở đó, bấm vào thì danh sách dưới hình chỉ còn những người ấy. Ba bước còn lại mở đúng nơi làm của Phòng Công nghệ.
 2. Đọc góc trên bên trái của hình: bao nhiêu agent đang làm, đang chờ, đang vướng. Số là số thật, tự đổi khi đang mở màn.
-3. Nhìn vòng quanh mặt agent: xanh lá là đang làm, vàng là đang chờ, đỏ là đang vướng. Agent có việc thì gõ máy, việc đang chờ thì sang **Phòng chờ**, bốn Leader ngồi ở **Ban điều hành**.
+3. Nhìn vòng quanh mặt agent: xanh lá là đang làm, vàng là đang chờ, đỏ là đang vướng. Agent có việc thì gõ máy, việc đang chờ thì sang **Phòng chờ**, bốn Leader ngồi ở **Ban điều hành**, người Tiếp nhận khách ngồi ở **Sảnh**.
 4. Bấm một agent để xem người đó lo việc gì, nhận gì, trả gì, rồi bấm nút mở phòng để vào nơi làm việc.
 5. Bấm tên một phòng ở hàng nút dưới hình để chỉ xem phòng đó, bấm [[Cả văn phòng]] để xem lại tất cả.
 6. Bấm [[Bối cảnh]] để đổi cảnh, có đủ các cảnh như màn Văn phòng. Hai màn nhớ cảnh riêng.

@@ -15,8 +15,11 @@ NGUOI = 12  # số cột tối đa khi xếp theo người
 def _cot(x, nhom, dk, ts):
     """[(khóa, tên, điều kiện, tham số)] của một cách xếp."""
     nay = N.nay()
+    if x.q.get('xong') not in (None, '', 'nay'):
+        raise Loi('Ngày xong chưa đúng')
     if nhom == 'han':
-        return [('tre', 'Quá hạn', f'{MO} AND v.han<?', (nay,)), ('nay', 'Làm hôm nay', f'{MO} AND v.han=?', (nay,)), ('sap', 'Sắp tới', f'{MO} AND v.han>?', (nay,)), ('duyet', 'Chờ duyệt', 'v.tt=2', ()), ('xong', 'Hoàn thành', 'v.tt=3', ())]
+        xong = ('xong', 'Xong hôm nay', 'v.tt=3 AND v.xong_luc>=?', (nay,)) if x.q.get('xong') else ('xong', 'Hoàn thành', 'v.tt=3', ())
+        return [('tre', 'Quá hạn', f'{MO} AND v.han<?', (nay,)), ('nay', 'Làm hôm nay', f'{MO} AND v.han=?', (nay,)), ('sap', 'Sắp tới', f'{MO} AND v.han>?', (nay,)), ('duyet', 'Chờ duyệt', 'v.tt=2', ()), xong]
     if nhom == 'buoc':
         return [(str(i), t, 'v.tt=?', (i,)) for i, t in enumerate(('Chờ nhận', 'Đang làm', 'Chờ duyệt', 'Đã xong'))]
     if nhom == 'uu':
@@ -53,7 +56,7 @@ def _dieu_kien(x):
 
 @route('GET', '/tt/api/viec/bang')
 def bang(x):
-    """?nhom=han|buoc|uu|nguoi, lọc ai, giao, kq, mt, phong, uu, an_con=1, q. Trả {cot:[{khoa, ten, tong, ds}]}, mỗi cột 20 việc đầu.
+    """?nhom=han|buoc|uu|nguoi, lọc ai, giao, kq, mt, phong, uu, an_con=1, q; xong=nay: cột Hoàn thành khi xếp theo hạn chỉ còn việc xong hôm nay. Trả {cot:[{khoa, ten, tong, ds}]}, mỗi cột 20 việc đầu.
     ?cot=<khóa>|tat-ca&trang=&moi=: chỉ một cột (hoặc mọi việc) theo trang; các cột còn lại chỉ có tổng."""
     from . import thong_bao
     dk, ts = _dieu_kien(x)

@@ -2,19 +2,11 @@
 
 CRM chỉ giữ số cộng dồn theo giờ (bảng luu_luong), không ghi từng lượt, nên dòng nhỏ nhất là một giờ. Cộng mọi dòng của bảng thì bằng con số trên ô.
 Lý do và chức năng bị từ chối chỉ Chủ hệ thống xem, giống khối Bảo mật hôm nay."""
-import datetime as dt
-
 from . import an_ninh, suc_khoe
-from .nen import Loi, route, so_nguyen
+from .nen import Loi, route, so_nguyen, tu_gio
 
 KY, LOAI, CACH = ('1', '7', '30'), ('tot', 'tu_choi', 'gui'), ('gio', 'chuc_nang')
 LOC = {'tot': 'c2+c3+c5>0', 'tu_choi': 'c4>0', 'gui': 'byte>0'}  # giờ không có gì để kể thì bỏ
-
-
-def tu_gio(ky, nay=None):
-    """Giờ đầu tiên của kỳ, khớp các điểm trên hình: 24 giờ gần nhất, hoặc từ đầu ngày của n ngày gần nhất."""
-    nay = nay or dt.datetime.now()
-    return (nay - dt.timedelta(hours=23)).isoformat()[:13] if ky == 1 else (nay - dt.timedelta(days=ky - 1)).isoformat()[:10] + 'T00'
 
 
 def _ly_do(c, dau, cuoi):

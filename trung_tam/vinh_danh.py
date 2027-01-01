@@ -1,17 +1,17 @@
 """Bảng Vinh danh: năm người đứng đầu ở năm mặt (doanh số, chi phí quảng cáo, chuyên cần, trả lời khách, việc đúng hẹn).
 Ai cũng xem được tên, hạng và danh hiệu. Số tiền của một người chỉ hiện cho chính họ, cho quản lý, và cho người có mặt ở mọi dự án đã góp vào số tiền đó.
-Mặt nào chưa có nguồn (`co` là False) hoặc chưa ai đủ mức tối thiểu (CAN_MAU) thì hiện dữ liệu mẫu ở mau_hien.py, luôn có nhãn. Có số thật là số mẫu tự mất."""
+Mặt nào chưa có nguồn (`co` là False) hoặc chưa ai đủ mức tối thiểu thì để trống, màn ghi Chưa có số. Không có người mẫu, số mẫu."""
 import datetime as dt
 import threading
 import time
 
-from . import cai_dat_ht, du_an, mau_hien, nen, phan_luong, tai_khoan, toan_canh
+from . import du_an, nen, phan_luong, tai_khoan, toan_canh
+from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
 
 NHO, CHO, DAU = 120, 6, 5  # giây nhớ kết quả chung; giây chờ mỗi dự án; số người lên bảng
 IT_LUOT, IT_VIEC, IT_CHI, IT_DON = 20, 10, 1_000_000, 10  # dưới mức này thì chưa đủ để nói ai nhanh, ai đúng hẹn, quảng cáo nào tối ưu
-CAN_MAU = ('ads', 'tra_loi', 'viec')  # có nguồn nhưng chưa ai đủ mức tối thiểu thì cũng hiện mẫu; doanh số và chuyên cần thì nói thẳng là chưa có
 MAT = ('sale', 'ads', 'cong', 'tra_loi', 'viec')
 KY = ('tuan', 'thang', 'thang_truoc')
 XEM_TIEN = ('chu', 'lanh_dao', 'ke_toan')
@@ -70,13 +70,17 @@ def _cong_don(ai, dong):
 
 
 def _chuyen_can(ai, tu, den):
-    """Người đi đủ công theo lịch, không vắng, không muộn. (có ai chấm công không, danh sách)."""
+    """Người đi đủ công theo lịch, không vắng, không muộn. (có ai chấm công không, danh sách). Số công lấy từ Bảng công: tháng đã chốt thì theo bản chốt."""
     d = N.db()
     if not d.execute('SELECT 1 FROM cham WHERE bo=0 AND ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
         return False, []
-    nv = [n for n in rows(d.execute('SELECT * FROM nhan_vien WHERE cham=1')) if N.dang_lam(n, den)]
+    bang, _, _ = BC._khoang(tu, den, den, None, 0)
     ra = []
-    for n, k in ((n, N.tong(k)) for i, k in N.tinh(nv, tu, den).items() for n in nv if n['id'] == i):
+    for n in rows(d.execute('SELECT * FROM nhan_vien')):
+        r = bang.get(n['id'])
+        if not r or not r['nv'].get('cham', n['cham']) or not N.dang_lam(n, den):  # có phải chấm công không cũng theo bảng công của tháng đó
+            continue
+        k = N.tong(r['ngay'])
         if k['cong'] > 0 and not k['vang'] and not k['lan_muon']:
             p = ai.tk.get(n['tai_khoan_id']) or {'tk': None, 'ten': n['ten'], 'anh': '', 'gioi': n['gioi'], 'phong': '', 'mo': 1}
             if p['mo']:
@@ -105,7 +109,7 @@ def _tinh(db, ky):
 
     def gom(khoa):
         return [(m, *r) for m, d in tt.items() if d for r in d.get(khoa) or []]
-    sale = _cong_don(ai, [(m, r.get('id'), r.get('ten'), [r.get('tien'), r.get('don')]) for m, d in so.items() if isinstance(d, dict) for r in d['nguoi'] if not r.get('ql')])  # cấp quản lý không xếp hạng cùng sale
+    sale = _cong_don(ai, [(m, r.get('id'), r.get('ten'), [r.get('tien'), r.get('don')]) for m, d in so.items() if isinstance(d, dict) for r in d['nguoi'] if not r.get('ql') and not (r.get('mau') and (m, r.get('id')) not in ai.noi)])  # cấp quản lý không xếp hạng cùng sale; nhân viên mẫu chưa nối với ai thì không phải người thật
     ads = _cong_don(ai, [(m, i, ten, s) for m, i, ten, *s in gom('ads')])
     viec_da = [(m, i, '', s) for m, i, *s in gom('viec')]
     viec = _cong_don(ai, viec_da)
@@ -124,7 +128,8 @@ def _tinh(db, ky):
     co_cong, cong = _chuyen_can(ai, tu, den)
     ten = {d['ma']: d['ten'] for d in du_an.danh_sach()}
     nguon = [{'ma': m, 'ten': ten[m], 'nguon': g} for m, d in so.items() if (g := toan_canh.nguon_gon(d))]
-    return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'nguon': nguon, 'mat': {
+    thieu = sum(1 for d in du_an.danh_sach() if d['bat'] and d['loai'] == 'ban_le' and not isinstance(so.get(d['ma']), dict))  # đang bật mà chưa trả số: xếp hạng thiếu phần này
+    return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'nguon': nguon, 'thieu': thieu, 'mat': {
         'sale': (bool([s for s in sale if s[1][0] > 0]), sorted((s for s in sale if s[1][0] > 0), key=lambda r: -r[1][0])),
         'ads': (bool(ads), sorted((a for a in ads if a[1][0] >= IT_CHI and a[1][2] >= IT_DON and a[1][1] > 0), key=lambda r: r[1][0] / r[1][1])),
         'cong': (co_cong, cong),
@@ -164,12 +169,9 @@ def cua(u, kq):
     if u['vai_he_thong'] != 'chu' and het:
         het = False  # Lãnh đạo, Kế toán: chỉ dự án mình là thành viên, như Tổng quan
         minh = {r[0] for r in nen.db().execute('SELECT d.ma FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE v.tai_khoan_id=?', (u['id'],))}
-    mau, ra = cai_dat_ht.lay()['mau_hien'], {}
+    ra = {}
     for mat in MAT:
         co, ds = kq['mat'][mat]
-        if mau and not ds and (not co or mat in CAN_MAU):
-            ra[mat] = {'mau': True, 'ds': mau_hien.vinh_danh(mat), 'toi': None, 'tong': 0}
-            continue
         dong = [_dong(mat, p, so, het or p['tk'] == u['id'] or cac <= minh, i + 1) for i, (p, so, cac) in enumerate(ds) if i < DAU or p['tk'] == u['id']]
         ra[mat] = {'mau': False, 'co': co, 'ds': dong[:DAU], 'toi': next((d for d in dong if d['tk'] == u['id']), None), 'tong': len(ds)}
     return ra
@@ -177,10 +179,10 @@ def cua(u, kq):
 
 @route('GET', '/tt/api/vinh-danh')
 def xem(x):
-    """?ky=tuan|thang|thang_truoc"""
+    """?ky=tuan|thang|thang_truoc. thieu: số dự án đang bật mà chưa trả số, xếp hạng chưa gồm phần đó."""
     ky = x.q.get('ky') or 'thang'
     if ky not in KY:
         raise Loi('Khoảng thời gian chưa đúng')
     kq = tinh(x.db, ky)
     minh = {d['ma'] for d in tai_khoan.du_an_cua(x.user['id'])}
-    return {'ky': ky, 'tu': kq['tu'], 'den': kq['den'], 'luc': kq['luc'], 'nguon': [n for n in kq['nguon'] if n['ma'] in minh or x.la('chu')], 'mat': cua(x.user, kq)}
+    return {'ky': ky, 'tu': kq['tu'], 'den': kq['den'], 'luc': kq['luc'], 'thieu': kq['thieu'], 'nguon': [n for n in kq['nguon'] if n['ma'] in minh or x.la('chu')], 'mat': cua(x.user, kq)}

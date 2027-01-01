@@ -271,7 +271,8 @@ def gui(u, ids):
         G.ghi_doi(d, ds, 'gui', u['id'], luc)
         nhat_ky(u['id'], 'Sổ yêu cầu', 'Lấy lệnh gửi Claude: ' + ', '.join(ma(r['id']) for r in ds))
     anh, phieu = A.cua([r['khoa'] for r in ds]), yc_phieu.cua(ds)
-    return {'chu': lenh([{**r, 'phieu': phieu[r['id']][0], 'chot': phieu[r['id']][1], 'anh': len(anh.get(r['khoa'], []))} for r in ds], u['ten'], luc), 'so': len(ds)}
+    from . import yc_tu_xa as T  # tệp đó nạp tệp này
+    return {'chu': lenh([{**r, 'hoi': T.che(r['hoi']), 'tieu': T.che(r['tieu']), 'phieu': T.che_phieu(r, *phieu[r['id']]), 'chot': phieu[r['id']][1], 'anh': len(anh.get(r['khoa'], []))} for r in ds], u['ten'], luc), 'so': len(ds)}
 
 
 # ---------- Đường gọi ----------

@@ -32,7 +32,7 @@ CHONG = 600       # đọc lùi lại so với mốc trước, bù lệch giờ 
 MOI_TRANG = 100
 LO = 20           # số đơn mỗi lần giữ khóa ghi
 QUET = 7          # ngày đọc lại mỗi đêm
-HEN_GIAO = 5      # Pancake không có ngày hẹn giao: tạm tính số ngày này từ lúc tạo đơn
+HEN_GIAO = 5      # Pancake không có ngày hẹn giao: ước tính bằng số ngày này từ lúc tạo đơn, màn Đơn hàng ghi rõ là ước tính (henTam trong don.js, đổi số thì đổi cả hai)
 VN = dt.timezone(dt.timedelta(hours=7))
 
 CHO, DANG, XONG, HUY, HOAN = 'Chờ giao', 'Đang giao', 'Giao thành công', 'Hủy đơn', 'Hoàn hàng'

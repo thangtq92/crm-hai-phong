@@ -116,5 +116,119 @@
   "so": [
    "lc-0201-an-pham-khop"
   ]
+ },
+ {
+  "id": "kn-bai-hong-nua-dem-do-mui-gio",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Bài chat, chat_soan báo hỏng lúc 00:30, chat_soan như bị treo hơn 3 phút.",
+  "goc": "Không phải vì nửa đêm. Máy chạy giờ UTC, Pancake trả giờ UTC và phần mềm đổi sang giờ Việt Nam, còn bay_gio() lấy giờ máy: câu trả lời bị ghi sớm hơn tin của khách 7 tiếng, giữa trưa cũng hỏng.",
+  "lam": "Chạy bài kiểm với TZ=Asia/Ho_Chi_Minh. Bài hỏng lúc nửa đêm thì thử đổi múi giờ và đổi giờ riêng từng thứ rồi mới kết luận.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "TZ",
+   "chat_soan",
+   "loi/kiem/chat_soan.py",
+   "loi/kiem/chat.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": []
+ },
+ {
+  "id": "kn-lop-css-trung-ten-tep-js",
+  "tk": "lc",
+  "mang": "giao_dien",
+  "loi": "Tệp css của màn tải sau bị tính vào gói tải đầu.",
+  "goc": "Lớp css trùng chữ với tệp js khác.",
+  "lam": "Đặt tên lớp riêng cho màn tải sau.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "loi/web/css/",
+   "loi/crm/giao_dien.py",
+   "goi tai dau"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": []
+ },
+ {
+  "id": "kn-chep-nguyen-cau-giao",
+  "tk": "lc",
+  "mang": "quy_trinh",
+  "loi": "Lộ trình hiện năm dòng giống hệt nhau, số Đang làm cao hơn số việc thật.",
+  "goc": "Chia một câu giao thành nhiều phiếu mà phiếu nào cũng chép nguyên câu, việc xong rồi vẫn để dang.",
+  "lam": "Phiếu chia ghi phần việc riêng ở ket_qua. Máy gộp dòng cùng câu, cùng mã việc. Việc lên bản thì đổi dòng cũ sang cho_len.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/lo_trinh_kiem.py"
+  },
+  "tu": [
+   "trùng",
+   "Đang làm",
+   "trung_tam/lo_trinh.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-so-khop-toan-he"
+  ]
+ },
+ {
+  "id": "kn-dem-rieng-moi-man",
+  "tk": "lc",
+  "mang": "du_lieu",
+  "loi": "Cùng tên một con số mà hai màn ra hai giá trị: đơn chờ, đơn chưa thu, việc quá hạn, giá vốn 0đ.",
+  "goc": "Mỗi màn tự viết điều kiện đếm, sửa luật ở một nơi thì nơi khác giữ luật cũ.",
+  "lam": "Lấy điều kiện từ doanh_so.DON, rules.MOC_GOP, rules.CO_SU_CO, hang.von_that, don_so.CHUA_THU. Ô bấm được thì có phép kiểm số trên ô bằng số dòng mở ra.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/khop_so.py"
+  },
+  "tu": [
+   "khớp số",
+   "đếm",
+   "loi/crm/doanh_so.py",
+   "loi/crm/rules.py",
+   "loi/crm/don_so.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-so-khop-toan-he"
+  ]
+ },
+ {
+  "id": "kn-kiem-gio-viet-nam",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Ba luồng báo bài kiểm khớp số hỏng 6 tới 11 phép, chạy lại thì đạt.",
+  "goc": "Máy cloud theo giờ UTC, sau 0 giờ Việt Nam thì ngày hôm nay của bài kiểm và của phần mềm lệch nhau.",
+  "lam": "Chạy tay một nhóm kiểm trên cloud thì đặt TZ=Asia/Ho_Chi_Minh, như kiem_linux.py.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "TZ",
+   "kiểm hỏng giả",
+   "loi/kiem_tra.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-so-khop-toan-he"
+  ]
  }
 ]

@@ -91,7 +91,7 @@
       const deRieng = () => {
         const r = Object.entries({ ...d.rieng, thuan: d.thuan.so, khac_ngay: d.khac_ngay }).filter(([, n]) => n), k = d.dem_them || {};
         return html`<section class="pdc-rieng">${r.length || k.phu || k.luat ? html`<p class="mo">Để riêng, không tính là lệch:</p><div class="pdc-muc">${r.map(([i, n]) => html`<button type="button" data-rieng="${i}" aria-pressed="${String(S.rieng === i)}"><b class="so">${fmt.so(n)}</b>${RIENG[i]}${i === 'truoc_noi' && d.tu_ngay ? ` (${fmt.ngay(d.tu_ngay)})` : ''}</button>`)}${['phu', 'luat'].filter(i => k[i]).map(i => html`<button type="button" data-loai="${i}" aria-pressed="${String(S.loai === i)}"><b class="so">${fmt.so(k[i])}</b>${i === 'phu' ? 'khác người phụ trách, quảng cáo' : 'khác nhưng đúng luật'}</button>`)}</div>` : ''}
-          <p class="mo">Ngày tính theo lúc đơn lên ở POS Cake. Tổng tiền, phí giao, số món không tính đơn hủy, đơn hoàn.</p></section>`;
+          <p class="mo">Ngày tính theo lúc đơn lên ở POS Cake. Số đơn đếm mọi đơn, gồm cả đơn hủy, đơn hoàn. Tổng tiền, phí giao, số món không tính đơn hủy, đơn hoàn.</p></section>`;
       };
 
       /* ---------- Danh sách đơn ---------- */

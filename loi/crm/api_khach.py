@@ -1,7 +1,7 @@
 """API khách hàng và bảng tiến trình."""
 import json
 
-from . import api_anh, cho_hang, don_pos, du_an, hang, ho_so, khach_so, khach_vang, mat_khach, nguon, quyen, rules
+from . import api_anh, cho_hang, don_pos, du_an, hang, ho_so, khach_cu, khach_so, khach_vang, mat_khach, nguon, quyen, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
 from .doanh_so import CHUA_LEN
@@ -96,19 +96,26 @@ def loc_khach(x, ca_kho=False, loc=None):
         pass
     elif x.q.get('kho') == '1':
         dk += ' AND c.trong_kho=1'
-    elif not x.q.get('q') and loc != 'de_so':  # khách để lại số từ trước khi nối cũng phải lọc ra, giao được
+    elif not x.q.get('q') and loc not in ('de_so', 'su_co', 'tre_lien_he', 'tre_lau'):  # khách để lại số từ trước khi nối cũng phải lọc ra, giao được; đang có sự cố, trễ hẹn thì ô đếm tính mọi khách
         dk += ' AND c.trong_kho=0'
-    han = "EXISTS(SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status='cho' AND t.due{}?)"
+    han = f"EXISTS(SELECT 1 FROM tasks WHERE customer_id=c.id AND status='cho' AND due{{}}? AND NOT ({rules.MOC_GOP}))"  # mốc dồn sắp gộp thì không tính, như ô đếm
     if loc == 'khong_lich':
         dk += ' AND ' + rules.CHUA_LICH
+    elif loc == 'trong_lich':  # ba lối này mở từ ô "Khách đang rơi khỏi quy trình" và từ Kiểm số, điều kiện giữ đúng như nơi đếm
+        dk += f' AND {rules.CHUA_LICH} AND c.owner_id IS NOT NULL'
+    elif loc in ('tre_lien_he', 'tre_lau'):
+        dk += f" AND EXISTS(SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status='cho' AND t.kind IN({khach_cu.LIEN_HE}) AND t.due<?)"
+        ts.append(hom_nay() if loc == 'tre_lien_he' else cong_ngay(hom_nay(), -rules.TRE_LAU))
     elif loc == 'qua_han':
         dk += ' AND ' + han.format('<')
-        ts.append(hom_nay())
+        ts += [hom_nay()] * 3
     elif loc == 'hom_nay':  # việc gần nhất rơi vào hôm nay
         dk += f" AND {han.format('=')} AND NOT {han.format('<')}"
-        ts += [hom_nay()] * 2
+        ts += [hom_nay()] * 6
     elif loc == 'de_so':
         dk += ' AND ' + DE_SO
+    elif loc == 'su_co':
+        dk += ' AND ' + rules.CO_SU_CO
     tt = None
     if x.q.get('nhom'):
         tt = next((ds for k, _, ds in NHOM_TT if k == x.q['nhom']), None)

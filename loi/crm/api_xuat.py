@@ -61,6 +61,10 @@ COT = [
 CHI_POS = {'tinh', 'ly_do_hoan'}  # chỉ đơn lấy từ POS Cake mới có
 
 
+def cham(n):
+    return f'{n:,}'.replace(',', '.')
+
+
 def _duoc(x):
     """Các cột đơn hàng người này được xuất."""
     if not x.co('don'):
@@ -85,7 +89,6 @@ def xuat_don(x):
     if not tong:
         raise Loi('Không có đơn nào khớp bộ lọc để xuất')
     if tong > TOI_DA_DON:
-        cham = lambda n: f'{n:,}'.replace(',', '.')
         raise Loi(f'Đang lọc {cham(tong)} đơn, mỗi tệp tối đa {cham(TOI_DA_DON)} đơn. Chọn khoảng ngày ngắn hơn rồi xuất từng phần')
     ids = don_so.lay_trang(x.db, l.dk, l.a, l.nhom, tong, l.loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', TOI_DA_DON, 0)
     cot = [co[k] for k in chon]
@@ -108,7 +111,7 @@ def xuat_bang(x):
     if not isinstance(dong, list) or not dong or not all(isinstance(d, list) and len(d) == len(cot) and all(v is None or isinstance(v, (str, int, float)) for v in d) for d in dong):
         raise Loi('Chưa có số để xuất')
     if len(dong) > TOI_DA_DONG:
-        raise Loi(f'Bảng quá {TOI_DA_DONG} dòng. Chọn khoảng ngày ngắn hơn')
+        raise Loi(f'Bảng quá {cham(TOI_DA_DONG)} dòng. Lọc bớt, ví dụ chọn một nhân viên hoặc khoảng ngày ngắn hơn, rồi xuất từng phần')
     nhat_ky(x.db, x.user['id'], 'Xuất báo cáo', f'{ten}: {len(dong)} dòng, {len(cot)} cột')
     return tep_xlsx.tep('bao-cao', [(c[:100], 'so') for c in cot], dong, ten)
 

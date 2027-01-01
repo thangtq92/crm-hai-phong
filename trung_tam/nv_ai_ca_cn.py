@@ -1,10 +1,10 @@
-"""Việc trực của tám vai Phòng Công nghệ chưa có việc nào ở nv_ai_ca.py, để cả đội 13 người đều có phần. Chỉ đọc số đã đo sẵn, không gọi AI.
+"""Việc trực của các vai Phòng Công nghệ chưa có việc nào ở nv_ai_ca.py, để cả đội 15 người đều có phần. Chỉ đọc số đã đo sẵn, không gọi AI.
 
 Cùng quy ước với nv_ai_ca.do(): so = 0 là vừa đo và đã hết, không đo được thì không sinh ra việc. Vai nào bảy ngày không có việc ghi tên thì có một gợi ý nhẹ trong ngày."""
 import sqlite3
 
 from . import nen, pl_hang as H
-from .nen import lui_ngay
+from .nen import lui_ngay, tu_gio
 
 LUOT, PHU, O = 20, 1200, '/admin#'  # chỗ mở ít hơn chừng này lượt thì chưa đủ để gọi là chậm; PHU: số phút có đo trong 24 giờ
 # Việc nên làm khi bảy ngày qua chưa có việc nào ghi tên
@@ -21,7 +21,9 @@ GOI = {
     'lap-trinh-man': 'Chọn một màn còn nặng, làm cho mở nhanh hơn',
     'kiem-thu': 'Chọn một chức năng chưa có phép kiểm, viết thêm',
     'bao-mat': 'Rà quyền của một đường gọi mới',
-    'dua-len': 'Xem lại bản vừa lên có lỗi mới không'}
+    'dua-len': 'Xem lại bản vừa lên có lỗi mới không',
+    'so-cuu': 'Đếm lỗi theo mã của khách thuê, xếp lỗi nặng lên trước',
+    'canh-han-muc': 'So số lần gọi AI trong tuần với trần đã duyệt'}
 
 
 def _ten_trong_so():
@@ -35,7 +37,7 @@ def _suc_khoe(v):
     """Chỗ mở chậm, lượt hỏng, chức năng hiện ra mà bấm thì bị từ chối, lượt đoán mật khẩu, mã cần dọn.
     Số của 24 giờ trượt đổi liên tục nên so chỉ là có hay không, tránh mỗi mười phút lại nhắn một lần vào nhóm. Con số lúc giao nằm trong tên việc."""
     from . import ra_ma, suc_khoe as SK
-    c, tu = SK.mo(), lui_ngay(1)[:13]
+    c, tu = SK.mo(), tu_gio(1)
     try:
         if not c.execute('SELECT 1 FROM may WHERE luc>=?', (lui_ngay(.1)[:16],)).fetchone():
             return []  # phần đo đang ngừng: không có số mới, đừng nói là hết

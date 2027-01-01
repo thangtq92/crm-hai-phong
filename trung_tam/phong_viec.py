@@ -40,7 +40,7 @@ def _nhan_24h():
 def so_bien(bao, cu, yc, gl, ds_ban, tom, luong):
     """{biển: [số]} cho mọi biển trừ phien. bao: phần Claude báo lần cuối, cu: đã quá lâu không báo."""
     t, v, co = len_ban.tinh_trang(), _dem_vua(), bool(bao.get('bao_luc'))
-    kiem, ghep, ngay, tuan = bao.get('kiem') or {}, bao.get('ghep') or {}, lui_ngay(1), lui_ngay(7)
+    kiem, ghep, ngay, tuan = bao.get('kiem') or {}, bao.get('ghep') or {}, lui_ngay(1), lui_ngay(6)[:10]  # 7 ngày lịch kể cả hôm nay, đúng cách Lịch sử Golive đếm
     dem = lambda *b: sum(r['buoc'] in b for r in luong) if co else None  # noqa: E731
     cho_kiem = t.get('dang_kiem') or 0 if t else None
     return {
@@ -91,7 +91,7 @@ def _ds_nguoi(gap):
     xep = ('moi', 'cho_ban', 'vuong', 'hang', 'dang', 'gui', 'cho_len', 'tam')
     mo.sort(key=lambda d: (d['ma'] not in gap, xep.index(d['tt'])))
     toi = lambda noi, ma: f'{DUYET}&ma={ma}' if noi == 'duyet' else f'{SO}?ma={ma}'  # noqa: E731
-    co = {d['ma'] for d in mo}
+    co = {m for d in mo for m in (d['ma'], *d.get('cac_dong', ()))}
     return [_dong(d['chu'], ', '.join(x for x in ('Gấp' if d['ma'] in gap else '', d['ten_tt'], d['ma'] if d['noi'] == 'duyet' else '') if x), d['luc'], toi(d['noi'], d['ma']),
                   'do' if d['ma'] in gap or d['tt'] == 'vuong' else 'vang' if d['tt'] in ('moi', 'cho_ban') else '') for d in mo] + \
            [_dong(d['hoi'], S.TT[d['tt']] + (f", bản {d['ban']}" if d['ban'] else ''), d['luc'], toi('so', d['id']), 'xanh') for d in map(S.da_len, _nhan_24h()) if d['id'] not in co]
