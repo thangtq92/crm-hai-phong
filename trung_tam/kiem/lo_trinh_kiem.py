@@ -89,4 +89,11 @@ with May(8747) as m:
         kt('số tổng khớp danh sách', (t['so']['dang'], t['so']['sap']) == (3, 5) == (sum(x['dang'] for x in t['mang']), sum(x['sap'] for x in t['mang'])) and sum(x['so'] for x in t['tt']) == 8, t['so'])
     finally:
         S.doc = that
+    # ---------- Một yêu cầu một dòng ----------
+    cau = 'Tài khoản 3 đang ít việc, phân bổ lại thêm việc cho hợp lý'
+    v = lambda ma, tt, chu, noi='so', **k: {'ma': ma, 'tt': tt, 'chu': chu, 'noi': noi, 'luc': '2026-12-31T19:30', **k}  # noqa: E731
+    g = L._gop([v('p-1', 'dang', cau, kq='Phiếu một'), v('p-2', 'vuong', cau.upper(), kq='Phiếu hai', cac_ma=['YC-44']), v('p-3', 'dang', 'Câu khác hẳn', cac_ma=['YC-44']), v('YC-9', 'gui', 'Thêm tính năng\n- ' + cau, 'duyet', phien='cse_1')])
+    kt('một câu chia nhiều phiếu, chung mã YC, gửi lại có thêm tiêu đề: một dòng, đủ các phần', len(g) == 1 and [p['ma'] for p in g[0]['phan']] == ['p-1', 'p-2', 'p-3', 'YC-9'] and g[0]['cac_ma'] == ['YC-44', 'YC-9'], g)
+    kt('dòng gộp không che chỗ vướng, giữ phiên đang làm', (g[0]['tt'], g[0]['ma'], sorted(g[0]['cac_dong']), g[0].get('phien')) == ('vuong', 'p-2', ['YC-9', 'p-1', 'p-3'], 'cse_1'), g)
+    kt('câu ngắn giống nhau, việc theo mẫu khác dự án, việc chờ quyết: không gộp', len(L._gop([v('a-1', 'dang', 'Đồng ý'), v('a-2', 'dang', 'Đồng ý'), v('YC-1', 'gui', 'Sửa chỗ đang hỏng của Vinalift. 7 chức năng đang lỗi', 'duyet'), v('YC-2', 'gui', 'Sửa chỗ đang hỏng của An Cung. 7 chức năng đang lỗi', 'duyet'), v('YC-3', 'moi', cau, 'duyet'), v('YC-4', 'moi', cau, 'duyet')])) == 6)
     kt('chỉ đọc: không đổi mục nào ở Duyệt việc', len(sql('SELECT id FROM yc_muc')) == 9 and Y.ma(3) == 'YC-3')

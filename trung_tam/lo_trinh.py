@@ -89,8 +89,41 @@ def da_lam():
 
 
 # ---------- Đang làm, sắp làm ----------
+GOP_TU = 30  # câu ngắn hơn bấy nhiêu chữ cái ("Đồng ý", "Làm tiếp đi") giống nhau vẫn có thể là hai việc
+UU_TIEN = ('vuong', 'dang', 'cho_len', 'gui')  # việc gộp lấy trạng thái đứng trước nhất, để chỗ vướng không bị che
+
+
+def _cung_cau(a, b):
+    """Hai câu (đã bỏ dấu, bỏ ký hiệu) là một yêu cầu: giống hệt, hoặc câu này chép trọn câu kia và chỉ thêm tiêu đề."""
+    ngan, dai = sorted((a, b), key=len)
+    return len(ngan) >= GOP_TU and (ngan == dai or len(ngan) >= .6 * len(dai) and ngan in dai)
+
+
+def _gop(ds):
+    """Việc đang làm cùng một câu hoặc cùng mã YC là một dòng, dù sổ chia nhiều phiếu hay yêu cầu gửi hai lần. Việc chờ người quyết thì giữ riêng vì mỗi mục phải bấm riêng.
+    Dòng gộp có thêm: cac_ma đủ mọi mã YC, cac_dong mã các phần còn lại, phan: [{ma, noi, chu, luc, ten_tt}] đủ các phần, kể cả phần đứng đầu."""
+    nhom, ra = [], []
+    for d in ds:
+        if d['tt'] not in DANG:
+            ra.append(d)
+            continue
+        cau = ' '.join(re.findall(r'\w+', S._khong_dau(d['chu'])))
+        yc = set(d.get('cac_ma', [])) | ({d['ma']} if d['noi'] == 'duyet' else set())
+        trung = [g for g in nhom if g['yc'] & yc or any(_cung_cau(cau, c) for c in g['cau'])]
+        moi = {'yc': yc.union(*(g['yc'] for g in trung)), 'cau': {cau}.union(*(g['cau'] for g in trung)), 'ds': [*(x for g in trung for x in g['ds']), d]}
+        nhom = [g for g in nhom if g not in trung] + [moi]
+    for g in nhom:
+        d = min(g['ds'], key=lambda x: UU_TIEN.index(x['tt']))
+        if len(g['ds']) > 1:
+            phien = next((x['phien'] for x in g['ds'] if x.get('phien')), '')
+            d = {**d, 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': phien} if phien else {}),
+                 'phan': [{'ma': x['ma'], 'noi': x['noi'], 'chu': (x.get('kq') or x['chu'])[:200], 'luc': x['luc'], 'ten_tt': x.get('ten_tt') or DANG[x['tt']]} for x in g['ds']]}
+        ra.append(d)
+    return [{k: v for k, v in d.items() if k != 'kq'} for d in ra]
+
+
 def _mo():
-    """Việc chưa xong từ Sổ yêu cầu và Duyệt việc, mỗi việc một dòng: [{nhom, tt, ten_tt, chu, luc, noi, ma, mang, tu?, cac_ma?}].
+    """Việc chưa xong từ Sổ yêu cầu và Duyệt việc, mỗi việc một dòng: [{nhom, tt, ten_tt, chu, luc, noi, ma, mang, tu?, cac_ma?, cac_dong?, phan?}], ba mục cuối xem _gop.
     Một việc có ở cả hai nơi thì lấy một: đã có người làm thì theo sổ, còn chờ quyết thì theo Duyệt việc.
     cac_ma: mã YC ghi trong dòng sổ, một dòng làm cho nhiều yêu cầu thì có đủ. tu: lúc bước cuối của dòng sổ xong, tức là lúc vào chặng đang đứng."""
     so = [d for d in map(S.da_len, S.doc()) if d['tt'] != 'xong' and d['kieu'] == 'yeu_cau']
@@ -108,10 +141,10 @@ def _mo():
     muc = [r for r in muc if r['id'] not in bo_muc]
     # dòng Chờ bạn đã lấy sang Duyệt việc, kể cả đã loại trừ, thì quyết định nằm ở đó
     da_co = {r['khoa'][3:] for r in nen.db().execute("SELECT khoa FROM yc_muc WHERE khoa LIKE 'so:%' LIMIT ?", (TOI_DA_MUC,))}
-    ds = [{'tt': d['tt'], 'chu': d['hoi'], 'luc': d['luc'], 'noi': 'so', 'ma': d['id'], 'cac_ma': d.get('duyet', []), 'tu': max([d['luc'], *(b['luc'] for b in d.get('tien_trinh', []) if b.get('luc'))])}
+    ds = [{'tt': d['tt'], 'chu': d['hoi'], 'kq': d.get('ket_qua'), 'luc': d['luc'], 'noi': 'so', 'ma': d['id'], 'cac_ma': d.get('duyet', []), 'tu': max([d['luc'], *(b['luc'] for b in d.get('tien_trinh', []) if b.get('luc'))])}
           for d in so if d['tt'] in DANG or d['id'] not in da_co and d['id'] not in bo_so]
     ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {}), **({'phien': r['phien']} if r['phien'] else {'ten_tt': CHEP} if r['tt'] == 'gui' else {})} for r in muc]
-    xep = list(DANG) + list(SAP)
+    ds, xep = _gop(ds), list(DANG) + list(SAP)
     ds.sort(key=lambda d: xep.index(d['tt']))  # trong một trạng thái giữ thứ tự có sẵn: việc duyệt trước đứng trước
     return [{'nhom': 'dang' if d['tt'] in DANG else 'sap', 'ten_tt': (DANG | SAP)[d['tt']], 'mang': mang(d['chu']), **d} for d in ds]
 

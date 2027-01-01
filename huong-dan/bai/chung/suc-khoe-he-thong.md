@@ -618,6 +618,8 @@ Ai xem được Sổ yêu cầu thì có thêm màn này. Không phải nhập g
 - [[Theo mảng]]: mỗi mảng tính năng đã làm bao nhiêu, còn gì, làm nhiều vào lúc nào.
 - [[Từng việc]]: tìm và lọc theo mảng, giai đoạn.
 
+Một yêu cầu chia cho nhiều người làm hoặc gửi lại lần nữa chỉ hiện một dòng. Bấm dòng Gồm mấy phần ở dưới câu đó để xem từng phần. Số Đang làm ở Phòng Claude, Phòng AI và Phòng Công nghệ đếm cùng cách.
+
 Việc sắp làm không có ngày hẹn, vì trong sổ không ghi ngày. Mảng do máy xếp theo chữ trong câu nên có thể lệch vài việc.
 
 ## CRM chịu được bao nhiêu người, bao nhiêu đơn
