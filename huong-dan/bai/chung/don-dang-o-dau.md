@@ -106,7 +106,7 @@ Không thấy nút là vai trò của bạn chưa được bật quyền xuất.
 
 ## Tỉnh nào nên gửi hãng nào
 
-Dự án nối POS Cake và có màn Báo cáo thì vào mục [[Phân tích]], chọn báo cáo [[Hãng nào hợp tỉnh nào]]. Phần đầu so các hãng ở từng tỉnh: tỷ lệ hoàn, số ngày từ lúc gửi tới lúc khách nhận, phí trả hãng. Phí chỉ hiện với người được xem số cả đội.
+Dự án nối POS Cake và có màn Báo cáo thì vào mục [[Phân tích]], chọn báo cáo [[Hãng nào hợp tỉnh nào]]. Phần đầu so các hãng ở từng tỉnh: tỷ lệ hoàn, số ngày từ lúc gửi tới lúc khách nhận, phí trả hãng. Phí chỉ hiện với người được xem số cả đội. Các báo cáo theo tỉnh ở mục này đều gộp tên tỉnh cũ vào 34 tỉnh mới.
 
 - [[Nên dùng]]: hãng này hoàn thấp hơn rõ. Đọc dòng bên dưới xem hãng có giao chậm hơn hay đắt hơn không.
 - [[Tương đương]]: các hãng chênh ít, chọn theo phí hoặc số ngày.
