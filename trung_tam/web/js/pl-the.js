@@ -3,7 +3,7 @@
 const PL_BUOC = [
   ['Kế hoạch', 'Làm gì trước', [['lo-trinh', '', 'Lộ trình'], ['phong-lap-trinh', 'dau-vao', 'Việc chờ làm'], ['so-yeu-cau', 'duyet', 'Duyệt việc'], ['phong-lap-trinh', 'kiem-dem', 'Lỗi soi ban đêm'], ['cau-truc', '', 'Cấu trúc mã']]],
   ['Giao việc', 'Ai làm, thứ tự nào', [['phong-lap-trinh', 'dieu-phoi', 'Điều phối']]],
-  ['Thực hiện', 'Đang làm tới đâu', [['phong-lap-trinh', 'doi', 'Đội agent'], ['phong-claude', '', 'Phòng Claude']]],
+  ['Thực hiện', 'Đang làm tới đâu', [['phong-lap-trinh', 'doi', 'Đội agent'], ['phong-lap-trinh', 'ban-do', 'Bản đồ 5D'], ['phong-claude', '', 'Phòng Claude']]],
   ['Lên bản', 'Kiểm rồi đưa lên', [['phong-lap-trinh', 'github', 'Luồng GitHub'], ['suc-khoe', 'golive', 'Lịch sử Golive']]],
   ['Báo cáo', 'Kết quả, chỗ vướng', [['phong-lap-trinh', 'bao-cao', 'Từng người làm'], ['phong-lap-trinh', 'doi-bc', 'Đội AI'], ['so-yeu-cau', '', 'Sổ yêu cầu']]],
   ['Kinh nghiệm', 'Không lặp lại lỗi', [['phong-lap-trinh', 'kinh-nghiem', 'Bài học']]]];
