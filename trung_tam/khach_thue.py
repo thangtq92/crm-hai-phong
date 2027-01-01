@@ -183,8 +183,8 @@ def _tinh(k):
 
 @route('GET', '/tt/api/khach-thue', vai=('chu',))
 def ds(x):
-    """?q=&trang=&loc=chay|xem|han|qua&linh_vuc=&mo_hinh=&mau=1 : khách sắp hết hạn trước. mau=1: chỉ khách mẫu (khach_mau.py), không bao giờ lẫn với khách thật.
-    Không có dữ liệu bán hàng của khách, chỉ số đếm do máy chủ ghi."""
+    """?q=&trang=&loc=chay|xem|han|qua|hoi&linh_vuc=&mo_hinh=&mau=1 : khách sắp hết hạn trước. mau=1: chỉ khách mẫu (khach_mau.py), không bao giờ lẫn với khách thật.
+    Không có dữ liệu bán hàng của khách, chỉ số đếm, ngày và tiền AI do máy chủ ghi. Khách chưa gửi số thì lan_dung, dung_7, ai là null."""
     m, mau = may(), x.q.get('mau') == '1'
     return khach_ds.chung(x) | {'san_sang': bool(m), 'may': {c: m.get(c) for c in ('ram_trong', 'dia_trong', 'luc', 'nhan_them')}, 'duoi': (m.get('duoi') or DUOI)[0], 'mau': mau} | (
         khach_mau.ds(x) if mau else khach_ds.lay(x, 'khach_thue', _tinh))

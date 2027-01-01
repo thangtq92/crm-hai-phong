@@ -2,6 +2,7 @@
 import datetime as dt
 import importlib.util
 import json
+import math
 import os
 import re
 import secrets
@@ -70,6 +71,26 @@ def ghi_goi(g):
 def ket_qua(ma, **o):
     """Ghi cho Bàn điều hành đọc. Chỉ có số đếm, không có dữ liệu của khách."""
     ghi(f'{KQ}/{ma}.json', json.dumps(doc(f'{KQ}/{ma}.json') | {'luc': dt.datetime.now().isoformat(timespec='seconds')} | o, ensure_ascii=False), nhom='crm')
+
+
+def _dem(v, max_=10**15):
+    return v if type(v) is int and 0 <= v <= max_ else None
+
+
+def _ngay(v, trong=False):
+    return v if isinstance(v, str) and (re.fullmatch(r'\d{4}-\d\d-\d\d', v) or trong and not v) else None
+
+
+def sach_dem(o):
+    """Danh sách trắng bên ghi: số đếm của một khách chỉ gồm số, ngày và tiền. Ô lạ bị bỏ, ô thiếu hay sai dạng thành None (Bàn điều hành hiện Chưa có số).
+    Số lấy từ dữ liệu khách tự ghi nên không tin dạng của nó."""
+    if not isinstance(o, dict) or _dem(o.get('nguoi')) is None or _dem(o.get('byte')) is None:
+        raise Hong('số đếm của khách không đúng dạng')
+    a = o.get('ai') if isinstance(o.get('ai'), dict) else {}
+    ai = {k: _dem(a.get(k)) for k in ('lan', 'vao', 'ra', 'thieu', 'hong', 'pt', 'ngay_80')} | {'ngay': _ngay(a.get('ngay'))}
+    usd = a.get('usd')
+    ai['usd'] = round(float(usd), 4) if type(usd) in (int, float) and math.isfinite(usd) and 0 <= usd < 10**7 else None
+    return {'nguoi': o['nguoi'], 'byte': o['byte'], 'lan_dung': _ngay(o.get('lan_dung'), True), 'dung_7': _dem(o.get('dung_7')), 'ai': None if None in ai.values() else ai}
 
 
 def cac_khach():

@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, (os.environ.get('KHACH_THU', '') if not hasattr(os, 'geteuid') or os.geteuid() else '') + '/usr/local/lib/crm-khach')
-from khach_nen import CADDY, ETC, GIU, KHO, KQ, MA, MAU, RAM_CAN, SAO, THU, YC, Hong, cac_khach, cau_hinh, chay, doc, ghi, ghi_goi, giup, ket_qua, kiem, ram  # noqa: E402
+from khach_nen import CADDY, ETC, GIU, KHO, KQ, MA, MAU, RAM_CAN, SAO, THU, YC, Hong, cac_khach, cau_hinh, chay, doc, ghi, ghi_goi, giup, ket_qua, kiem, ram, sach_dem  # noqa: E402
 
 
 # ---------- Dịch vụ, trang web ----------
@@ -196,7 +196,7 @@ def sao(y):
 def cap_nhat():
     for ma in cac_khach():
         try:
-            k, o = doc(f'{KQ}/{ma}.json'), json.loads(giup('kh-' + ma, 'dem', f'{KHO}/{ma}'))
+            k, o = doc(f'{KQ}/{ma}.json'), sach_dem(json.loads(giup('kh-' + ma, 'dem', f'{KHO}/{ma}')))
             o['kich_hoat'] = o['nguoi'] > 0 or bool(k.get('kich_hoat'))
             if k.get('trang_thai') in ('chay', 'dung'):
                 o['trang_thai'] = 'chay' if THU or chay('systemctl', 'is-active', f'crm-khach@{ma}', loi=False).strip() == 'active' else 'dung'
