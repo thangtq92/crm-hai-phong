@@ -13,7 +13,7 @@ Hợp đồng hết hạn không ai hay, người nghỉ rồi mà tài khoản 
 
 :::hinh ns-nv-ds Xử lý hết khối Cần xử lý rồi mới xem danh sách
 can | [[Cần xử lý]] | Hợp đồng, thử việc sắp hết hạn và việc nhận người, nghỉ việc còn dở. Bấm nút bên phải để làm luôn.
-tab | Nhóm nhân viên | Đang làm, thử việc, sắp hết hạn, đã nghỉ. Bấm một ô để lọc.
+tab | Nhóm nhân viên | Đang làm, thử việc, sắp hết hạn, đã nghỉ. Có người chưa tới ngày vào làm thì thêm ô Sắp vào. Bấm một ô để lọc.
 tim | Ô tìm | Gõ tên, mã hoặc số điện thoại.
 nguoi | Một nhân viên | Bấm vào dòng để mở hồ sơ.
 phong | [[Phòng ban]] | Thêm phòng, chọn trưởng phòng.

@@ -191,7 +191,7 @@
   const hopPhong = async () => {
     let ds = (await api.get(A + '/phong')).ds, doiRoi = false;
     const d = App.modal({ tieuDe: 'Phòng ban', than: html`<div data-p></div><div class="tt-tren"><button type="button" class="nut" data-them-p>${icon('them')}Thêm phòng</button></div>` }), khung = $('[data-p]', d);
-    const hien = () => ve(khung, html`<ul class="nh-ds">${ds.map(p => html`<li class="${p.an ? 'nh-bo' : ''}"><div><b>${p.ten}</b>${p.an ? NS.nhan(['Đang ẩn', 'dung']) : ''}<small>${p.so} người${p.kiem ? `, thêm ${p.kiem} kiêm nhiệm` : ''}, ${p.truong ? `trưởng phòng ${p.truong}` : 'chưa có trưởng phòng'}</small></div><button type="button" class="nut be" data-p-sua="${p.id}">Sửa</button></li>`)}</ul>`);
+    const hien = () => ve(khung, html`<ul class="nh-ds">${ds.map(p => html`<li class="${p.an ? 'nh-bo' : ''}"><div><b>${p.ten}</b>${p.an ? NS.nhan(['Đang ẩn', 'dung']) : ''}<small>${p.so - p.sap} người${p.sap ? `, ${p.sap} sắp vào` : ''}${p.kiem ? `, thêm ${p.kiem} kiêm nhiệm` : ''}, ${p.truong ? `trưởng phòng ${p.truong}` : 'chưa có trưởng phòng'}</small></div><button type="button" class="nut be" data-p-sua="${p.id}">Sửa</button></li>`)}</ul>`);
     d.addEventListener('close', () => { if (doiRoi) App.lamMoi(); });
     const sua = async p => {
       const c = await NS.chung();
@@ -235,7 +235,7 @@
   };
   /* Đầu màn: ô lọc theo tình trạng, rồi quân số đi lên hay xuống, phòng nào bao nhiêu người, việc nào phải làm */
   const oLoc = q => { const h = D.hinh, d = D.dem; return Tam.nhom({ thuoc: 'data-tt', dang: q.tt, nhan: 'Lọc theo tình trạng', ds: [
-    { khoa: 'lam', ten: 'Đang làm', so: d.lam, icon: 'khach', mau: 'xanh', phu: h ? `${h.phong.filter(p => p.id).length} phòng` : '' }, { khoa: 'thu_viec', ten: 'Thử việc', so: d.thu_viec, icon: 'viec', mau: 'cam', phu: d.thu_viec ? `${D.nhac.thu_viec.length} người sắp hết` : 'Không có ai' },
+    { khoa: 'lam', ten: 'Đang làm', so: d.lam, icon: 'khach', mau: 'xanh', phu: h ? `${h.phong.filter(p => p.id).length} phòng` : '' }, (D.sap_vao > 0 || q.tt === 'sap_vao') && { khoa: 'sap_vao', ten: 'Sắp vào', so: D.sap_vao, icon: 'lich', mau: 'xanh', phu: 'Chưa tới ngày vào làm' }, { khoa: 'thu_viec', ten: 'Thử việc', so: d.thu_viec, icon: 'viec', mau: 'cam', phu: d.thu_viec ? `${D.nhac.thu_viec.length} người sắp hết` : 'Không có ai' },
     d.sap_het != null && { khoa: 'sap_het', ten: 'Sắp hết hạn', so: d.sap_het, icon: 'canh', mau: d.sap_het ? 'do' : 'xam', phu: 'Hợp đồng, thử việc' }, { khoa: 'nghi', ten: 'Đã nghỉ', so: d.nghi, icon: 'ra', mau: 'xam', phu: h ? `${h.nghi} người trong 12 tháng` : '' }, D.so_ai > 0 && { khoa: 'ai', ten: 'Nhân sự AI', so: D.so_ai, icon: 'may', mau: 'tim', phu: 'Không tính lương, công' }].filter(Boolean) }); };
   const cacTam = q => { const h = D.hinh, s = h?.quan_so, doi = s && s.at(-1).so - s[0].so, chuT = t => `${t.slice(5)}/${t.slice(0, 4)}`, ten = h?.phong.filter(p => p.id) || [], trong_ = h?.phong.find(p => !p.id)?.so;
     return Tam.luoi([s?.at(-1).so ? Tam.tien({ icon: 'bieudo', ten: 'Quân số 12 tháng', so: doi > 0 ? `Tăng ${doi}` : doi < 0 ? `Giảm ${-doi}` : 'Không đổi', phu: `${doi ? 'người ' : ''}so với cuối tháng ${chuT(s[0].thang)}`, cot: s.map(x => ({ nhan: chuT(x.thang), so: x.so, chu: `${x.so} người` })),
@@ -247,12 +247,12 @@
   const bang = (q, nay) => q.tt === 'ai' ? bangAi() : html`${phanTrang({ tong: D.tong, trang: D.trang, moi: q.moi })}${D.ds.length ? html`<table><thead><tr><th>Nhân viên</th><th>Phòng</th><th>Dự án phụ trách</th><th>Quản lý</th><th>Điện thoại</th><th>${q.tt === 'nghi' ? 'Ngày cuối' : 'Vào làm'}</th><th>Hợp đồng</th><th></th></tr></thead><tbody>${D.ds.map(n => html`<tr data-id="${n.id}" tabindex="0">
     <td class="dau-the">${NS.nguoi(n, [n.ma, n.chuc_danh].filter(Boolean).join(', '))}</td><td data-nhan="Phòng"><b class="nh-phong">${chua(n.phong, 'Chưa xếp')}</b>${q.phong && n.phong_id !== +q.phong ? html`<em class="ns-kn">Kiêm nhiệm</em>` : NS.kiem(n)}</td><td data-nhan="Dự án" class="nh-da ${n.du_an.length ? '' : 'bo-dd'}">${n.du_an.length ? html`<span title="${n.du_an.join(', ')}">${n.du_an.slice(0, 3).map(t => html`<i>${t}</i>`)}${n.du_an.length > 3 ? html`<i>+${n.du_an.length - 3}</i>` : ''}</span>` : html`<span class="mo">Chưa có</span>`}</td><td class="bo-dd">${n.quan_ly}</td><td data-nhan="Điện thoại" class="so nh-sdt ${n.sdt ? '' : 'bo-dd'}">${goi(n.sdt)}</td>
     <td class="so bo-dd">${fmt.ngay(q.tt === 'nghi' ? n.ngay_nghi : n.ngay_vao)}</td><td class="bo-dd">${chuHD(n.hd)}</td><td class="goc-the phai-chu">${D.so_ai ? html`<span class="tt">Người</span> ` : ''}${nhanNV(n, nay)}</td></tr>`)}</tbody></table>`
-    : q.tim || q.phong ? trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.') : q.tt === 'nghi' ? trong('Chưa có ai nghỉ việc') : q.tt === 'thu_viec' ? trong('Không có ai đang thử việc') : q.tt === 'sap_het' ? trong('Chưa có hợp đồng nào sắp hết hạn') : trong('Chưa có nhân viên nào', D.nhac.tai_khoan.length ? 'Bấm Tạo hồ sơ ở trên để lấy sẵn từ tài khoản CRM.' : 'Bấm Thêm nhân viên để bắt đầu.')}`;
+    : q.tim || q.phong ? trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.') : q.tt === 'nghi' ? trong('Chưa có ai nghỉ việc') : q.tt === 'sap_vao' ? trong('Không có ai sắp vào làm') : q.tt === 'thu_viec' ? trong('Không có ai đang thử việc') : q.tt === 'sap_het' ? trong('Chưa có hợp đồng nào sắp hết hạn') : trong('Chưa có nhân viên nào', D.nhac.tai_khoan.length ? 'Bấm Tạo hồ sơ ở trên để lấy sẵn từ tài khoản CRM.' : 'Bấm Thêm nhân viên để bắt đầu.')}`;
 
   App.page('nhan-vien', {
     ten: 'Nhân viên', icon: 'khach',
     async render(el, q0) {
-      const q = { tt: ['nghi', 'thu_viec', 'sap_het', 'ai'].includes(q0.tt) ? q0.tt : 'lam', tim: q0.tim || '', phong: q0.phong || '', trang: +q0.trang || 1, moi: soDong() };
+      const q = { tt: ['sap_vao', 'nghi', 'thu_viec', 'sap_het', 'ai'].includes(q0.tt) ? q0.tt : 'lam', tim: q0.tim || '', phong: q0.phong || '', trang: +q0.trang || 1, moi: soDong() };
       const lay = () => api.get(A, NS.sach({ ...q }));
       const [d1, c] = await Promise.all([lay(), NS.chung()]); D = d1;
       const soNhac = dongNhac(D.nhac).length + !!D.nhac.tai_khoan.length;

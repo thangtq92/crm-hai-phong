@@ -6,6 +6,7 @@ import threading
 import time
 
 from . import cai_dat_ht, du_an, mau_hien, nen, phan_luong, tai_khoan, toan_canh
+from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
 
@@ -70,13 +71,17 @@ def _cong_don(ai, dong):
 
 
 def _chuyen_can(ai, tu, den):
-    """Người đi đủ công theo lịch, không vắng, không muộn. (có ai chấm công không, danh sách)."""
+    """Người đi đủ công theo lịch, không vắng, không muộn. (có ai chấm công không, danh sách). Số công lấy từ Bảng công: tháng đã chốt thì theo bản chốt."""
     d = N.db()
     if not d.execute('SELECT 1 FROM cham WHERE bo=0 AND ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
         return False, []
-    nv = [n for n in rows(d.execute('SELECT * FROM nhan_vien WHERE cham=1')) if N.dang_lam(n, den)]
+    bang, _, _ = BC._khoang(tu, den, den, None, 0)
     ra = []
-    for n, k in ((n, N.tong(k)) for i, k in N.tinh(nv, tu, den).items() for n in nv if n['id'] == i):
+    for n in rows(d.execute('SELECT * FROM nhan_vien')):
+        r = bang.get(n['id'])
+        if not r or not r['nv'].get('cham', n['cham']) or not N.dang_lam(n, den):  # có phải chấm công không cũng theo bảng công của tháng đó
+            continue
+        k = N.tong(r['ngay'])
         if k['cong'] > 0 and not k['vang'] and not k['lan_muon']:
             p = ai.tk.get(n['tai_khoan_id']) or {'tk': None, 'ten': n['ten'], 'anh': '', 'gioi': n['gioi'], 'phong': '', 'mo': 1}
             if p['mo']:

@@ -219,10 +219,9 @@ def _hinh(het, lam, gon, nay):
     nam, thang = int(nay[:4]), int(nay[5:7])
     moc = [f'{(k := nam * 12 + thang - 1 - i) // 12}-{k % 12 + 1:02d}' for i in range(11, 0, -1)]
     cuoi = [N.dau_cuoi(t)[1] for t in moc] + [nay]
-    co = [n for n in lam if n['ngay_vao'] <= nay]
     return {'phong': sorted(phong.values(), key=lambda p: (not p['id'], -p['so'], p['ten'])), 'quan_so': [{'thang': t, 'so': sum(N.dang_lam(n, d) for n in het)} for t, d in zip([*moc, nay[:7]], cuoi)],
             'vao': sum(cuoi[0] < n['ngay_vao'] <= nay for n in het), 'nghi': sum(n['ngay_vao'] <= nay and _da_nghi(n, nay) and n['ngay_nghi'] >= cuoi[0] for n in het),
-            'tham_nien': round(sum(_cach(nay, n['ngay_vao']) for n in co) / len(co) / 30.4375) if co else 0}
+            'tham_nien': round(sum(_cach(nay, n['ngay_vao']) for n in lam) / len(lam) / 30.4375) if lam else 0}
 
 
 # ---------- Xem ----------
@@ -230,21 +229,23 @@ def _hinh(het, lam, gon, nay):
 def ds_ho_so(x):
     nay, tt = N.nay(), x.q.get('tt') or 'lam'
     from . import nv_ai
-    if tt not in ('lam', 'nghi', 'thu_viec', 'sap_het', 'ai'):
+    if tt not in ('lam', 'sap_vao', 'nghi', 'thu_viec', 'sap_het', 'ai'):
         raise Loi('Trạng thái chưa đúng')
     phong, trang, moi = _ma(x.q.get('phong'), 'Phòng'), nen.so_nguyen(x.q.get('trang') or 1, 'Trang'), nen.so_nguyen(x.q.get('moi') or 10, 'Số dòng')
     if moi not in (10, 20, 50, 100):
         raise Loi('Số dòng chưa đúng')
     het = rows(N.db().execute('SELECT * FROM nhan_vien'))
     gon = {g['id']: g for g in N.gon(het)}
-    nhom = {'lam': [n for n in het if not _da_nghi(n, nay)], 'nghi': [n for n in het if _da_nghi(n, nay)]}
+    chua_nghi = [n for n in het if not _da_nghi(n, nay)]
+    nhom = {'lam': [n for n in chua_nghi if n['ngay_vao'] <= nay], 'nghi': [n for n in het if _da_nghi(n, nay)]}
+    sap_vao = [n for n in chua_nghi if n['ngay_vao'] > nay]  # có hồ sơ mà chưa tới ngày vào: chưa tính là đang làm
     nhom['thu_viec'] = [n for n in nhom['lam'] if n['loai'] == 'thu_viec']
     hd = _hd_cuoi()
     a, b = _nhac_hd(het, nay, hd)
     han = {i['nv']: i['het'] for i in a + b}
-    nhom['sap_het'] = [n for n in nhom['lam'] if n['id'] in han]
+    nhom['sap_het'] = [n for n in chua_nghi if n['id'] in han]
     tim = _khong_dau(_chu(x.q.get('tim'), 80))
-    loc = [n for n in nhom.get(tt, ()) if N.o_phong(gon[n['id']], phong)
+    loc = [n for n in (sap_vao if tt == 'sap_vao' else nhom.get(tt, ())) if N.o_phong(gon[n['id']], phong)
            and (not tim or tim in _khong_dau(' '.join((n['ten'], n['ma'], n['chuc_danh'], n['email'], gon[n['id']]['dang_nhap'], *(k['chuc_danh'] for k in gon[n['id']]['kiem'])))) or len(tim) > 3 and tim.replace(' ', '') in n['sdt'])]
     loc.sort(key=(lambda n: n['ngay_nghi']) if tt == 'nghi' else (lambda n: _khong_dau(n['ten'])), reverse=tt == 'nghi')
     if tt == 'sap_het':
@@ -261,7 +262,7 @@ def ds_ho_so(x):
 
     def kem(i):
         return i | {'nguoi': gon[i['nv']]}
-    return {'ds': ds, 'tong': len(loc), 'kiem': sum(n['phong_id'] != phong for n in loc) if phong else 0, 'trang': trang, 'nay': nay, 'dem': {k: len(v) for k, v in nhom.items()}, 'so_ai': nv_ai.so(), 'ai': nv_ai.ho_so() if tt == 'ai' else [], 'ma_moi': _ma_moi(), 'loai_hd': LOAI_HD, 'hinh': _hinh(het, nhom['lam'], gon, nay),
+    return {'ds': ds, 'tong': len(loc), 'kiem': sum(n['phong_id'] != phong for n in loc) if phong else 0, 'trang': trang, 'nay': nay, 'dem': {k: len(v) for k, v in nhom.items()}, 'sap_vao': len(sap_vao), 'so_ai': nv_ai.so(), 'ai': nv_ai.ho_so() if tt == 'ai' else [], 'ma_moi': _ma_moi(), 'loai_hd': LOAI_HD, 'hinh': _hinh(het, nhom['lam'], gon, nay),
             'nhac': {'hop_dong': [kem(i) for i in a], 'thu_viec': [kem(i) for i in b], 'sinh_nhat': [kem(i) for i in _sinh_nhat(het, nay)],
                      'viec': [kem({'nv': k[0], 'nhom': k[1], 'so': v}) for k, v in sorted(viec.items(), key=lambda i: (i[0][1] != 'nghi', i[0][0]))], 'tai_khoan': _tk_trong()}}
 
@@ -662,7 +663,7 @@ def viec_xong(x):
 # ---------- Phòng ban ----------
 @route('GET', '/tt/api/ns/ho-so/phong', vai=HR)
 def ds_phong(x):
-    return {'ds': rows(N.db().execute("SELECT p.id,p.ten,p.truong_id,p.an,(SELECT COUNT(*) FROM nhan_vien n WHERE n.phong_id=p.id AND NOT(n.nghi_viec=1 AND n.ngay_nghi<?1)) so,(SELECT COUNT(DISTINCT k.nv_id) FROM kiem_nhiem k JOIN nhan_vien n ON n.id=k.nv_id WHERE k.phong_id=p.id AND n.phong_id<>p.id AND k.tu<=?1 AND (k.den='' OR k.den>=?1) AND NOT(n.nghi_viec=1 AND n.ngay_nghi<?1)) kiem,(SELECT ten FROM nhan_vien WHERE id=p.truong_id) truong FROM phong p ORDER BY p.an,p.thu_tu,p.ten", (N.nay(),)))}
+    return {'ds': rows(N.db().execute("SELECT p.id,p.ten,p.truong_id,p.an,(SELECT COUNT(*) FROM nhan_vien n WHERE n.phong_id=p.id AND NOT(n.nghi_viec=1 AND n.ngay_nghi<?1)) so,(SELECT COUNT(*) FROM nhan_vien n WHERE n.phong_id=p.id AND n.ngay_vao>?1 AND NOT(n.nghi_viec=1 AND n.ngay_nghi<?1)) sap,(SELECT COUNT(DISTINCT k.nv_id) FROM kiem_nhiem k JOIN nhan_vien n ON n.id=k.nv_id WHERE k.phong_id=p.id AND n.phong_id<>p.id AND k.tu<=?1 AND (k.den='' OR k.den>=?1) AND NOT(n.nghi_viec=1 AND n.ngay_nghi<?1)) kiem,(SELECT ten FROM nhan_vien WHERE id=p.truong_id) truong FROM phong p ORDER BY p.an,p.thu_tu,p.ten", (N.nay(),)))}
 
 
 @route('POST', '/tt/api/ns/ho-so/phong', vai=HR)
