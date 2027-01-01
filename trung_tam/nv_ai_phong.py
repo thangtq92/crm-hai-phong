@@ -1,8 +1,8 @@
 """Giao việc liên tục trong nhóm chat của bốn đội AI, và lập nhóm cho Phòng Marketing, Media, Quảng cáo. Chủ dự án yêu cầu 01/01/2027.
 
-Mười phút một lượt, trong giờ GIO: đo số thật (nv_ai_ca.py), chỗ nào mới kẹt thì Trưởng giao đúng agent, số đổi thì agent báo, hết kẹt thì agent nộp, lượt sau người soát đo lại rồi mới khép. Không gọi AI, không nói điều chưa xảy ra.
+Mười phút một lượt, trong giờ GIO: đo số thật (nv_ai_ca.py), chỗ nào mới kẹt thì Leader giao đúng agent, số đổi thì agent báo, hết kẹt thì agent nộp, lượt sau người soát đo lại rồi mới khép. Không gọi AI, không nói điều chưa xảy ra.
 Agent không tự bấm duyệt, đăng bài, đổi tiền quảng cáo: tin có nút mở đúng chỗ cho người làm.
-Mỗi đội một nhóm, lập đúng một lần. Mời Trưởng của đội ra khỏi nhóm, hoặc đóng nhóm, là tắt hẳn đội đó."""
+Mỗi đội một nhóm, lập đúng một lần. Mời Leader của đội ra khỏi nhóm, hoặc đóng nhóm, là tắt hẳn đội đó."""
 import datetime as dt
 import json
 import logging
@@ -31,7 +31,7 @@ CREATE INDEX IF NOT EXISTS ai_ca_ma ON ai_ca(ma,tu);""")
 
 
 def nhom(d, doi):
-    """Mã nhóm của đội: chưa đóng và Trưởng của đội còn ở trong. Không thì None."""
+    """Mã nhóm của đội: chưa đóng và Leader của đội còn ở trong. Không thì None."""
     if doi == 'cn':
         return CHAT._nhom(d)
     r = d.execute("""SELECT p.id FROM rieng r JOIN tc_phong p ON p.id=CAST(r.gia_tri AS INTEGER) AND p.kieu='nhom' AND p.an=0 JOIN tc_tv v ON v.phong_id=p.id AND v.ra=''

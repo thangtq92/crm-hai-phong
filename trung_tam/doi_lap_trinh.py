@@ -1,4 +1,4 @@
-"""Đội lập trình 12 agent (hai phó dự án và 10 vai chuyên môn) và Trưởng dự án: ai làm gì, nhận gì, trả gì, thế nào là xong. Chỉ là dữ liệu, màn Phòng Công nghệ hiện ra (phong_lap_trinh.py).
+"""Đội lập trình 12 agent (hai phó dự án và 10 vai chuyên môn) và Leader dự án: ai làm gì, nhận gì, trả gì, thế nào là xong. Chỉ là dữ liệu, màn Phòng Công nghệ hiện ra (phong_lap_trinh.py).
 Bản làm việc của từng agent nằm ở .claude/agents/<ma>.md; đổi việc một agent thì sửa cả hai nơi, phép kiểm phong_lap_trinh_kiem.py so tên hai bên. Tên người ở ten_ai.py: nguoi là đủ họ tên, goi là tên ngắn."""
 from .ten_ai import HO_TEN, goi
 
@@ -18,12 +18,12 @@ def _v(ma, so, ten, ngan, buoc, phong, viec, nhan, tra, xong, khong, nu):
 
 
 VAI = (
-    _v('truong', 0, 'Trưởng dự án', 'Trưởng dự án', [], 'truong', 'Chia việc, gọi đúng agent, ghép kết quả và báo cho bạn', 'Yêu cầu của bạn', 'Báo cáo từng ý đạt hay chưa',
+    _v('truong', 0, 'Leader dự án', 'Leader dự án', [], 'truong', 'Chia việc, gọi đúng agent, ghép kết quả và báo cho bạn', 'Yêu cầu của bạn', 'Báo cáo từng ý đạt hay chưa',
        ['Mỗi ý trong yêu cầu có người nhận', 'Lỗi trả lại đúng người, tối đa 3 vòng', 'Báo cả điều chưa làm'], 'Tự duyệt thay bạn', 0),
     _v('pho-xay-dung', 11, 'Phó dự án, luồng làm', 'Phó luồng làm', [3], 'truong', 'Lo luồng làm, từ phân tích, thiết kế tới viết mã: giữ nhịp các luồng song song, gỡ vướng tệp chung, ghép mã', 'Bảng chia việc, khung đã chốt, nhánh của từng người viết', 'Một nhánh đã ghép, kiểm đạt, sẵn sàng soát',
-       ['Không ai ôm quá 3 việc cùng lúc', 'Hai luồng không sửa chung một tệp', 'Ghép xong chạy kiểm trước khi đẩy, đạt hết'], 'Tự đổi khung đã chốt, nói chuyện thay Trưởng dự án', 0),
+       ['Không ai ôm quá 3 việc cùng lúc', 'Hai luồng không sửa chung một tệp', 'Ghép xong chạy kiểm trước khi đẩy, đạt hết'], 'Tự đổi khung đã chốt, nói chuyện thay Leader dự án', 0),
     _v('pho-chat-luong', 12, 'Phó dự án, luồng ra', 'Phó luồng ra', [4], 'truong', 'Lo luồng ra, từ kiểm thử, bảo mật tới đưa lên: gom báo cáo, trả lỗi đúng người, theo từng vòng tới khi đạt', 'Mã đã ghép, báo cáo của ba người soát', 'Bảng từng yêu cầu đạt hay chưa, lỗi còn lại',
-       ['Mỗi lỗi có người sửa và hạn vòng', 'Lỗi trùng gộp làm một', 'Quá 3 vòng thì dừng và báo Trưởng dự án'], 'Sửa mã, bỏ qua lỗi để kịp đưa lên', 1),
+       ['Mỗi lỗi có người sửa và hạn vòng', 'Lỗi trùng gộp làm một', 'Quá 3 vòng thì dừng và báo Leader dự án'], 'Sửa mã, bỏ qua lỗi để kịp đưa lên', 1),
     _v('dieu-phoi', 10, 'Điều phối và tiết kiệm', 'Điều phối', [1], 'truong', 'Xếp việc hợp lý và giữ token thấp nhất mà không giảm phần kiểm', 'Danh sách việc, số đo token', 'Bảng chia việc và tối đa 3 chỗ phí',
        ['Việc cùng tệp gom cho một người', 'Kiểm thử và bảo mật không bị cắt', 'Chỗ phí nào cũng có số đo và cách sửa'], 'Sửa mã, bớt phần kiểm để tiết kiệm', 1),
     _v('phan-tich-nghiep-vu', 1, 'Phân tích nghiệp vụ', 'Phân tích', [1], 'hieu', 'Làm rõ ai dùng, quy tắc, phần đã có trong phần mềm', 'Nguyên văn yêu cầu', 'Bảng yêu cầu và tiêu chí nghiệm thu',

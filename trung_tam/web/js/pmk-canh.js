@@ -1,5 +1,5 @@
 'use strict';
-/* Cảnh ba chiều của Phòng Marketing, Media, Quảng cáo: sáu trạm nối nhau theo đúng thứ tự làm, hai cổng duyệt đứng giữa, Trưởng phòng ở phía sau. Vẽ bằng bộ 5D chung (cau-truc-5d-*.js).
+/* Cảnh ba chiều của Phòng Marketing, Media, Quảng cáo: sáu trạm nối nhau theo đúng thứ tự làm, hai cổng duyệt đứng giữa, Leader ở phía sau. Vẽ bằng bộ 5D chung (cau-truc-5d-*.js).
    d: số của /tt/api/phong-marketing. dang: đoạn đường có hạt chạy [{tu, den, mau}]. Vật mang mã: b:<bước>, c:<cổng>, v:<mã vai> */
 const PMK_TT = { yen: ['Sẵn sàng', '#8fd0c4'], dang: ['Đang làm', '#4aa3ff'], cho: ['Chờ duyệt', '#f0b13c'], loi: ['Bị dừng', '#ef5148'], chua: ['Chưa nạp, đang tắt', '#5b6b88'] };
 const pmkTT = v => !v.nay || !v.nay.bat ? 'chua' : v.nay.dang ? 'dang' : v.nay.hong ? 'loi' : v.nay.cho ? 'cho' : 'yen';
@@ -30,6 +30,6 @@ const pmkMo = (d, chon, mau) => {
     tram: day.map(t => t.c ? { id: t.id, ten: `Cổng ${t.c.so}. ${t.c.cho ? `${fmt.so(t.c.cho)} việc chờ` : t.c.ten}`, mau: '#d99a2b', cong: 1, ban: 0, cho: t.c.cho } : { id: t.id, ten: `${t.b.so}. ${t.b.ten}`, mau, ban: t.b.dang || 0 }), viec: d.vai.filter(v => v.buoc.length).map(v => ({ ...ve1(v), o: cho(v), lan: 0 })) };
 };
 const PMK_CANH = {
-  phong: { ten: 'Sàn làm việc', ta: 'Sáu trạm nối nhau, hai cổng duyệt đứng giữa, Trưởng phòng ở phía sau.', nen: LC_NEN, lam: pmkCanh },
+  phong: { ten: 'Sàn làm việc', ta: 'Sáu trạm nối nhau, hai cổng duyệt đứng giữa, Leader ở phía sau.', nen: LC_NEN, lam: pmkCanh },
   ...Object.fromEntries(Object.entries({ 'nha-may': 'Mỗi bước là một máy trên dây chuyền, agent đứng phía trước. Cổng vàng là chỗ chờ bạn duyệt.', nui: 'Việc leo từ bước 1 ở chân núi lên bước 6 ở đỉnh. Cổng vàng là chỗ chờ bạn duyệt.', 'tau-dien': 'Mỗi bước là một ga, agent đứng trên sân ga. Hết vòng thì tàu quay về bước 1 với điều vừa học.' }).map(([k, ta]) => [k, { ten: LC_CANH[k].ten, ta, nen: LC_CANH[k].nen, lam: (d, chon, dang, mau) => LC_CANH[k].lam(pmkMo(d, chon, mau), dang) }])),
 };

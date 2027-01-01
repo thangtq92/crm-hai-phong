@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
 
 sys.path.insert(0, GOC)
-from trung_tam import nv_ai as NV, ten_ai as TA  # noqa: E402
+from trung_tam import doi_lap_trinh as DOI, nv_ai as NV, nv_ai_ca as CA, ten_ai as TA  # noqa: E402
 from trung_tam.trao_doi import bo_dau  # noqa: E402
 
 with May(8793) as m:
@@ -17,6 +17,7 @@ with May(8793) as m:
     ten = list(TA.HO_TEN.values())
     kt('mỗi vai của bốn đội có đúng một tên, không thừa', set(TA.HO_TEN) == set(NV.VAI) and len(ten) == 54, set(TA.HO_TEN) ^ set(NV.VAI))
     kt('họ tên đủ ba chữ, tên gọi không trùng kể cả khi bỏ dấu', all(len(t.split()) == 3 for t in ten) and len({bo_dau(t.split()[-1]) for t in ten}) == 54)
+    kt('người đứng đầu đội AI ghi Leader, không vai nào còn chữ Trưởng', sum(v.startswith('Leader ') for v in NV.VAI.values()) == 4 and 'trưởng' not in str([CA.VAI, DOI.VAI]).lower().replace('tăng trưởng', ''))
     c = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=10, isolation_level=None)
     tk = lambda: {r[0]: r[1] for r in c.execute("SELECT ai,ten FROM tai_khoan WHERE ai<>''")}  # noqa: E731
     kt('tài khoản nhân sự AI mang tên người', tk() == TA.HO_TEN)
