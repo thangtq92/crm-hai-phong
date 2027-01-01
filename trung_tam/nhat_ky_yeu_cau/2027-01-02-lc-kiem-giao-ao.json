@@ -88,5 +88,63 @@
   "ket_qua": "Đang làm.",
   "van_de": "Không có",
   "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-man-khoa",
+  "luc": "2027-01-02T06:20",
+  "tien_trinh": [
+   {
+    "ten": "Rà màn đang có, chốt phiếu",
+    "luc": "2027-01-02T06:25"
+   },
+   {
+    "ten": "Viết mã",
+    "luc": "",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Kiểm",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Xem lại chỗ nghiệp vụ quản lý khóa cho tôi, tôi thấy rất rối, riêng khóa đó phải hiển rõ khóa nào cần thiết, k cần bỏ đi, khóa nào đang chạy, trạng thái còn hạn hay phải làm mới gì không, khóa đó chạy để làm gì?",
+  "phieu": {
+   "muc_tieu": "Mỗi khóa nói rõ để làm gì, có đang chạy, có cần không, còn hạn hay phải làm mới",
+   "pham_vi": "Màn Kết nối và khóa ở Trung tâm",
+   "phai": [
+    "Xếp mỗi khóa vào một trong bốn nhóm: Cần làm ngay, Đang chạy, Có thể bỏ, Chưa nối",
+    "Câu Có thể bỏ kèm lý do lấy từ dữ liệu thật",
+    "Không biết hạn thì nói không biết"
+   ],
+   "khong": [
+    "Tự bỏ, tự đổi khóa",
+    "Đổi quyền, lộ khóa",
+    "Gọi ra ngoài khi mở màn"
+   ],
+   "xong": [
+    "Mỗi khóa đúng một nhóm, tổng khớp",
+    "Còn 14 ngày vào Cần làm ngay",
+    "Nút Thử, Đổi, Bỏ vẫn chạy",
+    "Bài kiểm liên quan đạt"
+   ],
+   "vi_du": "Gemini có khóa mà dự án chưa bật: nằm ở Có thể bỏ, ghi bỏ thì không mất gì đang chạy"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
  }
 ]
