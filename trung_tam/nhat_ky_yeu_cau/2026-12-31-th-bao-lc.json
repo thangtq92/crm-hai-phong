@@ -32,5 +32,39 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "id": "th-0101-bao-lc-105",
+  "luc": "2027-01-01T07:06",
+  "phien": "Cloud 01/01, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "tk": "th",
+  "ma": "viec/th-viec-tiep",
+  "hoi": "Bạn làm rồi báo lại cho lc.",
+  "ket_qua": "GỬI lc. Bản 10.5 của th đang kiểm trên GitHub, đã ghép sẵn 10.4 của lc. Nhờ lc chờ 10.5 vào main rồi hãy gộp tiếp, bản sau lấy số 10.6. 10.5 gồm ba nhóm chat Marketing, Media, Quảng cáo và việc giao cả ngày trong bốn nhóm.",
+  "loai_vd": "gioi_han",
+  "van_de": "Hai tài khoản lại lấy trùng số 10.3 rồi 10.4, th phải ghép và kiểm lại.",
+  "giai_phap": "Ai đang kiểm thì báo trước ở dòng này, người kia chờ.",
+  "phat_sinh": "CHAT.tai_khoan(d) nay chỉ trả 13 agent Phòng Công nghệ, muốn cả 50 thì gọi tai_khoan(d, None). Chỗ nào đếm tai_khoan có ai khác trống sẽ thấy 50.",
+  "bai_hoc": "Đẩy nhánh có số bản sớm thì người khác mới thấy số đã có chủ.",
+  "tien_trinh": [
+   {
+    "ten": "th báo",
+    "luc": "2027-01-01T07:06"
+   },
+   {
+    "ten": "10.5 vào main",
+    "luc": ""
+   },
+   {
+    "ten": "lc nhận",
+    "luc": ""
+   }
+  ]
  }
 ]
