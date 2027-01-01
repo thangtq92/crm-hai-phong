@@ -3,6 +3,7 @@ Dự án giả trả lời theo hợp đồng ở loi/GIAO-KEO.md, mục Nội b
 import os
 import sqlite3
 import sys
+import time
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -66,6 +67,7 @@ with May(0) as m:
     for tk, da, ng in ((Q, DA, 501), (A, DA, 502), (A, 'xuong-go', 502), (B, DA, 509)):
         c.execute('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id) VALUES(?,?,?)', (tk, did[da], ng))
     from trung_tam import trao_doi as T
+    time.sleep(1.1)  # duyệt đúng giây ghi mốc thì tính là việc cũ, bài này duyệt sau đó
     gia = DuAn()
     du_an.goi = gia.goi
     M.cac_du_an = lambda: [{'ma': k, 'ten': t, 'loai': 'dich_vu', 'trang_thai': 'chay'} for k, t in ((DA, 'Công ty nhà'), ('xuong-go', 'Xưởng Gỗ'))]
@@ -245,11 +247,51 @@ with May(0) as m:
     yc_sua.xoa(Q, [y9])
     _, _, y10 = noi(Q, DU)
     kt('xóa việc của dự án: số YC không dùng lại', y10 != y9)
-    c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc) VALUES(95000,'tay:cu','tay','Việc cũ','hang',?)", (nen.bay_gio(),))
-    c.execute("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,tu,luc,tin) VALUES('yc',?,'yc:95000','mkt-website','Việc cũ','x','x',?)", (MK, g))
-    TL.chuyen_cu(CA.VAI)
-    TL.chuyen_cu(CA.VAI)
-    kt('việc giao từ bản trước, chưa ai nhận: chuyển sang dự án', 95000 in TL.ids() and 95000 not in {r['id'] for r in TX._dang_lam()})
+    # Việc duyệt từ trước khi có phần này: không tự mở, người duyệt bấm từng việc
+    CU = (95000, 95001, 95002)
+    for i in CU:
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,doi_boi) VALUES(?,?,'tay',?,'hang','2026-12-30T08:00:00','2026-12-30T09:00:00',1)", (i, f'tay:cu{i}', DU))
+        c.execute("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,tu,luc,tin) VALUES('yc',?,?,'mkt-website','Việc cũ','x','x',?)", (MK, f'yc:{i}', g))
+    nut = lambda: {r['id']: bool(r['tl'] and r['tl'].get('cu')) for r in Y.danh_sach('hang', 1, 50)['ds'] if r['id'] in CU}  # noqa: E731
+    da_mo = lambda: {i for i in CU if f'yc-{i}' in gia.luot}  # noqa: E731
+    mk0 = c.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_tro_ly_moc'").fetchone()
+    for _ in range(3):  # mở lại máy chủ nhiều lần
+        Y.khoi_tao()
+        TL.chuyen_cu(CA.VAI)
+        V.mot_luot()
+    kt('việc giao từ bản trước: thuộc dự án, không vào đội phần mềm', set(CU) <= TL.ids() and not set(CU) & {r['id'] for r in TX._dang_lam()})
+    kt('việc duyệt từ trước: mở lại máy chủ nhiều lần vẫn không tự mở', not da_mo(), da_mo())
+    kt('mốc ghi một lần, mở lại không đổi', mk0 and c.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_tro_ly_moc'").fetchone()[0] == mk0[0])
+    c.execute("UPDATE rieng SET gia_tri='2026-12-31T00:00:00' WHERE khoa='yc_tro_ly_moc'")
+    Y.khoi_tao()
+    V.mot_luot()
+    kt('mốc cũ từ hôm trước vẫn được giữ', mk0 and so("SELECT gia_tri FROM rieng WHERE khoa='yc_tro_ly_moc'") == '2026-12-31T00:00:00' and not da_mo())
+    kt('màn Duyệt việc: việc cũ có dấu chờ bấm', nut() == dict.fromkeys(CU, True), nut())
+    D = '/tt/api/so-yeu-cau/tro-ly'
+    kt('bấm mở: người khác người duyệt bản 403', [m.nguoi(n).post(D, {'id': 95000})[0] for n in ('a', 'gd', 'hr')] == [403] * 3)
+    q = m.nguoi('quyetthang')
+    kt('bấm mở: mã hỏng, mã của đội phần mềm, mã không có', [q.post(D, {'id': i})[0] for i in ('x', None, cn, 99999999)] == [400, 400, 404, 404])
+    kt('bấm mở việc đã mở: 409, không mở thêm', q.post(D, {'id': y4})[0] == 409 and q.post(D, {'id': y6})[0] == 409)
+    bam = getattr(V, 'bam_mo', None)
+    X = type('X', (), {})()
+    X.user, X.body = dict(c.execute('SELECT * FROM tai_khoan WHERE id=1').fetchone()), {'id': 95000}
+    r = bam and bam(X)
+    kt('bấm một việc: mở đúng việc đó ngay, có link', r and r['duong'].startswith(f'/{DA}/#') and da_mo() == {95000} and tt(95000) == 'gui', r)
+    V.mot_luot()
+    kt('việc cũ còn lại vẫn chờ', da_mo() == {95000} and nut() == {95001: True, 95002: True}, da_mo())
+    duyet(95001)
+    V.mot_luot()
+    kt('duyệt lại việc cũ là duyệt mới: tự mở đúng việc đó', da_mo() == {95000, 95001}, da_mo())
+    X.body, gia.che = {'id': 95002}, 'tat'
+    try:
+        bam and bam(X)
+        kt('bấm lúc dự án tắt: báo lý do', False)
+    except nen.Loi as e:
+        kt('bấm lúc dự án tắt: báo lý do', 'đang tắt' in e.msg and e.code == 502, e.msg)
+    gia.che = ''
+    c.execute("UPDATE yc_tro_ly SET thu_luc=''")
+    V.mot_luot()
+    kt('đã bấm mà dự án tắt: có lại thì tự mở một lượt', da_mo() == set(CU))
     _, r, yn = noi(Q, 'x' * 1800)
     kt('lời giao quá dài: nói rõ, không cắt lén', yn is None and ('quá' in r or 'ô' in r), r)
     nen.nha()

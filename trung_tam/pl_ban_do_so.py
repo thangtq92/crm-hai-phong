@@ -5,7 +5,7 @@ Chỉ trả tên nơi và số đếm. Không trả tên khách, tên bài, tên
 import datetime as dt
 import logging
 
-from . import doi_lap_trinh as DOI, du_an, gui_thu, ket_noi_api, nen, nhip_song, nv_ai_khoa, phong_claude as P, phong_lap_trinh, pl_github, phong_marketing as M, phong_quang_cao, yc_giao_doi, yc_tu_giao, yc_tu_gom
+from . import doi_lap_trinh as DOI, du_an, gui_thu, ket_noi_api, nen, nhip_song, nv_ai_khoa, phong_claude as P, phong_lap_trinh, pl_github, phong_marketing as M, phong_quang_cao, yc_giao_doi, yc_tl_ghi, yc_tu_giao, yc_tu_gom
 from .nen import lui_ngay, rows
 from .pl_ban_do_khai import HE, HE_LA, PHONG, POS_DAY, SHEET_TAY, SU, TAY, TU, VAO
 
@@ -106,7 +106,8 @@ def giao_da():
     for r in nen.db().execute("""SELECT d.ma,d.ten,SUM(t.tt='mo') mo,SUM(t.tt='cho' AND t.ly<>'') ket,SUM(t.tt='cho' AND t.ly='') sap,MAX(m.gui) luc FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa JOIN du_an d ON d.ma=t.da WHERE m.tt IN('hang','gui') GROUP BY d.id"""):
         muc, chu = ('canh', f"{r['ket']} việc đã duyệt chưa mở được") if r['ket'] else ('tot', '')
         day.append(_duong('tt', 'da:' + r['ma'], 'Việc đã duyệt cho nhân sự AI', TU, 'Duyệt xong là mở, trong vài phút', muc, chu, r['luc'], r['mo'] + r['sap'], don_vi='việc đang chạy', dich=o + ('hang' if r['ket'] else 'gui')) | {'id': f"tt>da:{r['ma']}>viec"})
-    return [], day, []
+    cu = len(yc_tl_ghi.cho_bam())
+    return [], day, [{'chu': f'{cu} việc giao nhân sự AI duyệt từ trước, chưa mở', 'cach': 'Mở Duyệt việc, ngăn Chờ đội nhận, bấm Mở ở dự án từng việc', 'dich': o + 'hang'}] if cu else []
 
 
 def landing(ds_da):

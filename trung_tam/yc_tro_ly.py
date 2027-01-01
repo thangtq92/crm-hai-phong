@@ -7,9 +7,9 @@ import logging
 import re
 from urllib.parse import quote
 
-from . import du_an, nen, nv_ai_ca as CA, nv_ai_phong as PH, phong_marketing as M, yc_ls_ghi as G
+from . import du_an, nen, nv_ai_ca as CA, nv_ai_phong as PH, phong_marketing as M, yc_duyet as Y, yc_ls_ghi as G, yc_tl_ghi as TL
 from .kinh_nghiem import bo_dau
-from .nen import Loi, bay_gio, ghi, rows
+from .nen import Loi, bay_gio, ghi, nhat_ky, one, route, rows, so_nguyen
 
 DUONG, CHO, MOT_LAN, LO = '/noi-bo/dv/tro-ly', 8, 20, 50  # CHO: giây chờ dự án
 DUOI = re.compile(r'\n?Giao trong nhóm chat [^\n]*$')  # dòng nv_ai_nghe tự thêm cho người duyệt đọc
@@ -159,9 +159,9 @@ def _sang_gui(d, v):
         G.ghi_doi(d, [v], 'gui', v['doi_boi'], bay_gio())
 
 
-def mo():
-    """Mở các việc vừa được duyệt. Việc đã mở rồi mà được duyệt lại thì chỉ trả về ngăn Đã giao, không mở thêm."""
-    ds, can = rows(nen.db().execute("""SELECT t.*,m.id,m.hoi,m.nguon,m.tt ytt,m.doi mdoi,m.doi_boi FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa WHERE m.tt='hang' AND (t.tt<>'cho' OR t.thu_luc<=? OR t.doi<>m.doi) ORDER BY m.uu,m.doi,m.id LIMIT ?""", (bay_gio(), MOT_LAN))), set()
+def mo(mot=None, loi=None):
+    """Mở các việc vừa được duyệt. Việc duyệt từ trước khi có phần này (TL.CU) thì bỏ qua tới khi có người bấm. mot: chỉ mở đúng việc đó, ngay lúc này; lý do hỏng thêm vào loi. Việc đã mở rồi mà được duyệt lại thì chỉ trả về ngăn Đã giao, không mở thêm."""
+    ds, can = rows(nen.db().execute(f"""SELECT t.*,m.id,m.hoi,m.nguon,m.tt ytt,m.doi mdoi,m.doi_boi FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa WHERE m.tt='hang' AND NOT {TL.CU} AND (? IS NULL OR m.id=?) AND (? IS NOT NULL OR t.tt<>'cho' OR t.thu_luc<=? OR t.doi<>m.doi) ORDER BY m.uu,m.doi,m.id LIMIT ?""", (mot, mot, mot, bay_gio(), MOT_LAN))), set()
     for v in ds:
         v['doi'], cu = v['mdoi'], v['tt']
         v['tt'] = v['ytt']  # G.ghi_doi đọc ngăn cũ ở đây
@@ -172,6 +172,8 @@ def mo():
         try:
             da, r = _gui(v)
         except Loi as e:
+            if loi is not None:
+                loi.append(e)
             can.add(_hong(v, e))
             continue
         chep, duong = r.get('cong') == 'chep', r.get('duong') if _duong(da, r.get('duong')) else ''
@@ -216,12 +218,38 @@ def hoi():
 
 def mot_luot():
     """Gọi từ vòng của đội AI (nv_ai_chat._vong), hai phút một lần."""
-    from . import trao_doi as T
     can = set()
     for lam in (mo, hoi):
         try:
             can |= lam()
         except Exception:
             logging.exception('Việc của nhân sự AI ở dự án bị lỗi (%s)', lam.__name__)
+    _danh_thuc(can)
+
+
+def _danh_thuc(can):
+    from . import trao_doi as T
     for p in can - {None}:
         T.danh_thuc(T.nguoi_trong(p))
+
+
+@route('POST', '/tt/api/so-yeu-cau/tro-ly', vai=('chu',))
+def bam_mo(x):
+    """{id}: người duyệt bấm mở một việc đã duyệt ở dự án, mỗi lần một việc -> {ma, duong}. Chưa mở được thì báo lý do, CRM tự thử lại như việc mới duyệt."""
+    Y._quyen(x)
+    i, loi = so_nguyen(x.body.get('id'), 'Yêu cầu'), []
+    with ghi() as d:
+        r = one(d.execute("SELECT t.khoa,t.tt,m.tt ytt FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa WHERE m.id=? AND m.tt<>'xoa'", (i,)))
+        if not r:
+            raise Loi('Việc này không chạy ở dự án hoặc không còn. Tải lại trang', 404)
+        if r['tt'] != 'cho':
+            raise Loi('Việc này đã mở ở dự án rồi. Tải lại trang', 409)
+        if r['ytt'] != 'hang':
+            raise Loi('Việc này chưa được duyệt. Duyệt trước rồi mới mở', 409)
+        d.execute('UPDATE yc_tro_ly SET bam=? WHERE khoa=?', (x.user['id'], r['khoa']))
+        nhat_ky(x.user['id'], 'Sổ yêu cầu', f'Mở ở dự án: {Y.ma(i)}')
+    _danh_thuc(mo(i, loi))  # gọi dự án sau khi đã ghi xong
+    if loi:
+        raise Loi(f'{loi[0].msg}. CRM sẽ tự thử lại', loi[0].code if loi[0].code in (400, 403, 404, 409, 429) else 502)
+    r = one(nen.db().execute('SELECT da,duong FROM yc_tro_ly WHERE khoa=?', (r['khoa'],)))
+    return {'ma': Y.ma(i), 'duong': _duong(r['da'], r['duong'])}
