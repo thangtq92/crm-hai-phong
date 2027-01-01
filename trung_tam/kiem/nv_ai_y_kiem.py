@@ -88,11 +88,6 @@ Tạo ba tiêu đề cho bài kho nhé bạn
 Chuẩn bị kịch bản quay ngày mai
 Viết bài tại sao nên dùng phần mềm kho
 Viết bài vì sao shop nhỏ vẫn cần quản lý kho
-Dựng video trả lời câu hỏi khách có nên dùng CRM không?
-Viết giúp tôi bài trả lời câu hỏi có nên thuê kho không?
-Viết bài: Làm sao để quản lý kho hiệu quả?
-Hãy viết bài ngắn: Tại sao hàng tồn lâu?
-Làm video hướng dẫn nhập kho thế nào cho nhanh
 Viết bài giải thích tồn kho là gì'''.split('\n')
 CHUA_RO_MAU = '''Viết bài về kho được không?
 Gợi ý kịch bản video ngắn về bán hàng
@@ -105,7 +100,27 @@ Viết bài giải thích có phần mềm thì không lo mất hàng
 Nên đăng 2 bài mỗi ngày
 Viết bài tại sao lâu thế?
 Viết bài về kho: bao nhiêu chữ là vừa?
-Dựng video: bao nhiêu giây thì vừa?'''.split('\n')
+Dựng video: bao nhiêu giây thì vừa?
+Dựng video trả lời câu hỏi khách có nên dùng CRM không?
+Viết bài: Làm sao để quản lý kho hiệu quả?
+Viết bài: có nên chèn giá không?'''.split('\n')
+# Hỏi về chính việc viết, dựng: trả lời, không bao giờ tự thành việc
+KHONG_GIAO = '''Viết bài giải thích sản phẩm mất bao lâu
+Làm video trả lời câu hỏi khách thì mất bao lâu?
+Dựng video hướng dẫn thường dài mấy phút
+Làm kịch bản trả lời câu hỏi có khó không
+Đăng video giải đáp thắc mắc vào lúc nào thì tốt
+Làm video: tại sao toàn bị mờ vậy?
+Dựng clip trả lời cho câu hỏi khách có tốn tiền không
+Viết bài hướng dẫn khách thì nên xưng hô thế nào
+Làm reels giải thích giá liệu có ai xem không
+Làm video trả lời thắc mắc có cần người đọc lời không?
+Viết bài giải thích kỹ quá khách có đọc hết không nhỉ
+Viết bài: làm sao cho hay hơn?
+Đăng bài: cách nào để nhiều người thấy hơn?
+Viết bài tại sao lâu thế
+Dựng video vì sao mất bao lâu
+Hãy viết bài ngắn: Tại sao hàng tồn lâu?'''.split('\n')
 # Năm câu gặp lúc bấm thử: agent đòi thêm ô như lời giao việc
 GAP = HOI_MAU[:5]
 CACH = 'Muốn giao việc thì nhắc tên tôi'
@@ -118,6 +133,8 @@ with May(0) as m:
     for can, ds in (('hoi', HOI_MAU), ('giao', GIAO_MAU), ('chua_ro', CHUA_RO_MAU), ('tinh_hinh', ['tới đâu rồi?', 'Việc xong chưa', 'Đang làm gì đấy', 'tình hình thế nào'])):
         for s in ds:
             kt(f'{can}: {s}', Y.y_dinh(s) == can, Y.y_dinh(s))
+    for s in KHONG_GIAO:
+        kt(f'không thành việc: {s}', Y.y_dinh(s) in ('hoi', 'chua_ro'), Y.y_dinh(s))
     kt('câu mẫu chỉ cách giao việc của từng đội: chính máy đọc ra là giao việc', all(Y.y_dinh(s.split('ví dụ: ')[1]) == 'giao' for s in NG.CACH_GIAO.values()) and set(NG.CACH_GIAO) == {'cn', 'mkt', 'media', 'qc'})
     kt('chữ lạ, trống, rất dài: không lỗi, không thành việc', [Y.y_dinh(s) for s in ('', '???', '()', '\n\n', '🙂' * 50)] == ['chua_ro', 'hoi', 'chua_ro', 'chua_ro', 'chua_ro'] and Y.y_dinh('co ' * 3000) and Y.y_dinh('nen ' * 3000))
 

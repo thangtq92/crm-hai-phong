@@ -155,3 +155,12 @@ def loc(chu, b, ten_tk=None):
         return None
     ra = [_SO_DAI.sub('[số dài]', _che_ten(p, b)) if i % 2 == 0 else f' {_ngoac((ten_tk or {}).get(p, "[người trong nhóm]"))} ' for i, p in enumerate(phan)]
     return ' '.join(''.join(ra).translate({60: '(', 62: ')'}).split(' ')).strip()
+
+
+# Các kiểu viết số điện thoại mà yc_tu_xa.che chưa nhận: gạch có cách, dấu phẩy, gạch chéo, chữ O, số bàn. Ngày tháng thì để yên
+_SO_CUA = re.compile(r'(?<!\w)(?!\d{1,2}[./]\d{1,2}[./]\d{4}\b)\(?(?:\+?84|[oO0])(?:[ .,()/-]{0,3}\d){8,10}(?!\d)')
+
+
+def cua(chu):
+    """Lớp che cuối, chạy ngay ở cửa gọi AI (nv_ai_khoa.hoi) cho MỌI chữ gửi đi, dù nơi soạn đã lọc hay quên lọc."""
+    return _SO_CUA.sub('[số điện thoại]', yc_tu_xa.che(chu))

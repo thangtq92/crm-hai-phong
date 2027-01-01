@@ -15,7 +15,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import goi_thue, kho_sao, nen, thong_bao, yc_bao
+from . import goi_thue, kho_sao, nen, nv_ai_loc, thong_bao, yc_bao
 from .len_ban import can_mk
 from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, one, route
 
@@ -156,7 +156,7 @@ def hoi(model, he, nd):
     khoa, goc = _doc().get('khoa'), _goc()
     if not khoa:
         raise LoiAI('Chưa có khóa AI', True)
-    than = {'model': model, 'max_tokens': RA, 'output_config': {'effort': 'low'}, 'system': he, 'messages': [{'role': 'user', 'content': nd}]}
+    than = {'model': model, 'max_tokens': RA, 'output_config': {'effort': 'low'}, 'system': nv_ai_loc.cua(he), 'messages': [{'role': 'user', 'content': nv_ai_loc.cua(nd)}]}
     y = urllib.request.Request(goc + '/v1/messages', json.dumps(than, ensure_ascii=False).encode(), {'Content-Type': 'application/json', 'User-Agent': 'CRM', 'anthropic-version': '2026-10-21'}, method='POST')
     y.add_unredirected_header('x-api-key', khoa)
     mo, doc, han = urllib.request.build_opener(_KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc != MAY else [])), b'', time.monotonic() + CHO + 15
