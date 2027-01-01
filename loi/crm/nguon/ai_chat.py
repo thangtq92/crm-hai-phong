@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 from .. import che_lien_lac, core, du_an, hang
 from ..core import bay_gio, bo_dau, chuoi, hom_nay
-from . import ai_soan, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
+from . import ai_cham, ai_soan, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
 
 KHOA = 'claude'
 DANG_KHOA = re.compile(r'sk-ant-(?!admin)[\w-]{16,300}')
@@ -266,6 +266,7 @@ def doc_hoi_thoai(hid):
             ch.tinh_lai(db, hid)
             if kq:
                 ai_soan.ghi(db, hid, kq)
+                ai_cham.ghi(db, hid, kq, tin)
             ch.doi()
         if loi:
             raise LoiAI(loi)
