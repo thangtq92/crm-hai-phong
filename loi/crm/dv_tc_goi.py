@@ -61,6 +61,8 @@ def nhap(x, b):
     so = {'them': 0, 'sua': 0, 'giu': 0}
     for loai, ma, cu, d in _doc(x, b):
         doi = bool(cu) and _viec(cu, d) == 'sua'
+        if cu and cu['mau']:  # gói thật đè lên bản mẫu thì giữ lại khi dọn dữ liệu mẫu
+            x.db.execute(f"UPDATE {'dv_tc_skill' if loai == 'skill' else 'dv_tc_ctx'} SET mau=0 WHERE id=?", (cu['id'],))
         so[T.ghi(x.db, loai, cu, ma, d, x.user['id'], {'cho_ai': 0} if loai == 'ctx' and doi else None)[1]] += 1
     nhat_ky(x.db, x.user['id'], 'Nhập gói trợ lý', f"Thêm {so['them']}, sửa {so['sua']}, giữ nguyên {so['giu']}")
     return dict(them=so['them'], sua=so['sua'], bo=so['giu'])

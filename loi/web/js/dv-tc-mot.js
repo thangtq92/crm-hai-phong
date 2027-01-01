@@ -18,7 +18,7 @@
 
   /* ---------- Quyết định của người duyệt ---------- */
   Tc.quyet = async (r, dat, sau) => {
-    const l = r.luot, canh = Tc.canhBao(r), gui = async gop_y => { await Tc.post('/luot/duyet', { id: l.id, dat, gop_y }); await sau(dat); };
+    const l = r.luot, canh = Tc.canhBao(r), gui = async gop_y => { await Tc.post('/luot/duyet', { id: l.id, dat, gop_y, vong: l.vong }); await sau(dat); };
     if (dat) { if (canh.length && !await App.hoi('Vẫn duyệt đạt?', { nut: 'Duyệt đạt', giaiThich: `Bài này còn ${canh.length} cảnh báo chưa xử lý. Bạn chịu trách nhiệm về bản được duyệt.` })) return false; return App.lam(null, () => gui(''), 'Đã duyệt đạt'); }
     let ok = false; const mau = ['Sai số liệu, xem lại nguồn', 'Giọng chưa đúng', 'Dài quá, rút gọn', 'Thiếu lời kêu gọi'];
     await new Promise(x => App.modal({ tieuDe: 'Trả lại để làm vòng mới', rong: 'nho', nut: 'Trả lại, chạy vòng mới', than: html`<div class="luoi mot">${o('Cần sửa gì', html`<textarea name="gop_y" rows="4" maxlength="4000" placeholder="Nói rõ chỗ nào, muốn thành thế nào"></textarea>`, { bat: true, goi: 'Người làm đọc lời này trước khi viết lại. Các vòng cũ vẫn giữ.' })}<div class="tc-mau">${mau.map(m => html`<button type="button" data-gy="${m}">${m}</button>`)}</div></div>`,

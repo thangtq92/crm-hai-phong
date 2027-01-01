@@ -21,5 +21,29 @@
   "so": [
    "lc-0101-tro-ly-tu-gui-claude"
   ]
+ },
+ {
+  "id": "kn-duyet-dung-ban-dang-nhin",
+  "tk": "lc",
+  "mang": "du_lieu",
+  "loi": "Người duyệt mở bài vòng 1, người khác trả lại, thợ nộp vòng 2, bấm Duyệt thì vòng 2 được duyệt dù chưa ai xem.",
+  "goc": "Lời gửi duyệt chỉ có mã lượt, không có số vòng đang hiện trên màn.",
+  "lam": "Nút duyệt gửi kèm vong, máy chủ thấy lệch thì trả 409 và bảo mở lại.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/dv_ap.py"
+  },
+  "tu": [
+   "duyet",
+   "vong",
+   "loi/crm/dv_tc_luot.py",
+   "loi/web/js/dv-an-pham-mot.js"
+  ],
+  "lan": [
+   "2027-01-01"
+  ],
+  "so": [
+   "lc-0101-xuong-an-pham"
+  ]
  }
 ]

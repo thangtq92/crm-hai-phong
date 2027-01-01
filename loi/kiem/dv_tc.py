@@ -277,18 +277,20 @@ def _mau(t, ok):
     with closing(sqlite3.connect(t.db_path, timeout=20)) as c:
         c.row_factory = sqlite3.Row
         core._bo_dau_bang(c)
-        dem = lambda: [c.execute(f'SELECT COUNT(*) FROM {b}').fetchone()[0] for b in ('dv_tc_skill', 'dv_tc_ctx', 'dv_tc_ban', 'dv_tc_luot', 'dv_tc_vong', 'dv_tc_buoc')]  # noqa: E731
+        dem = lambda: [c.execute(f'SELECT COUNT(*) FROM {b}').fetchone()[0] for b in ('dv_tc_skill', 'dv_tc_ctx', 'dv_tc_ban', 'dv_tc_luot', 'dv_tc_vong', 'dv_tc_buoc', 'dv_ap')]  # noqa: E731
         truoc = dem()
         mau_dv_tc.tao(c, 1, [t.id1, t.id2, 1], t.id2)
         co = dem()
         mau_dv_tc.tao(c, 1, [t.id1, t.id2, 1], t.id2)
-        ok('tạo mẫu một lần', dem() == co and co[0] == truoc[0] + 2 and co[3] == truoc[3] + 3, (truoc, co))
+        ok('tạo mẫu một lần', dem() == co and co[0] == truoc[0] + 6 and co[3] == truoc[3] + 7, (truoc, co))
         mau_dv_tc.xoa(c)
         c.commit()
         ok('xóa mẫu sạch, dòng thật còn nguyên', dem() == truoc, (truoc, dem()))
     ql, so = t.ql, t.sql('SELECT COUNT(*) FROM dv_tc_goi')
+    d = ql.goi('GET', '/api/dv/ap', dau=M)[1]
+    ok('kho mẫu: xưởng ấn phẩm có đơn, có thợ', d['tong'] == 4 and all(v['co'] for v in ql.goi('GET', '/api/dv/ap/tong', dau=M)[1]['loai']), d)
     d = ql.goi('GET', '/api/dv/tc/tong', dau=M)[1]
-    ok('kho mẫu: chỉ cổng chép dùng được', [x['ma'] for x in d['cong'] if x['san']] == ['chep'] and len(d['skill']) == 2 and d['dem']['cho_duyet'] == 1, d['cong'])
+    ok('kho mẫu: chỉ cổng chép dùng được', [x['ma'] for x in d['cong'] if x['san']] == ['chep'] and len(d['skill']) == 6 and d['dem']['cho_duyet'] == 2, d['cong'])
     chan = [ql.goi('POST', '/api/dv/tc/' + p, b, dau=M)[0] for p, b in (('cong', dict(ma='gpt', khoa=KHOA['gpt'])), ('cong/phien', dict(viec='tao', mat_khau=t.mk)), ('luot', dict(skill='mau-viet-bai', de='x', dau_vao={'chu_de': 'x'}, cong_lam='claude', cong_kiem='claude')))]
     ok('kho mẫu không đụng khóa, tiền thật', chan == [403, 403, 409] and t.sql('SELECT COUNT(*) FROM dv_tc_goi') == so, chan)
 

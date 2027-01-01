@@ -6,7 +6,7 @@ const NHOM_MAN = [
   ['Hằng ngày', ['dashboard', 'viec', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'doi-ngu', 'cuoc-hop', 'rui-ro', 'bao-cao-nguoi', 'bao-cao-tuan', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly', 'ban-giao']],
   ['Hồ sơ dự án', ['ho-so-da', 'hop-dong', 'nguon-luc', 'skill', 'tri-thuc']],
   ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho', 'so-khieu-nai']],
-  ['Marketing', ['tro-ly-cm', 'chien-dich', 'khach-muc-tieu', 'lich-noi-dung', 'kenh-lanh-dao', 'san-xuat', 'kpi', 'mkt-nghien-cuu', 'mkt-noi-dung', 'phong-media', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
+  ['Marketing', ['tro-ly-cm', 'an-pham', 'chien-dich', 'khach-muc-tieu', 'lich-noi-dung', 'kenh-lanh-dao', 'san-xuat', 'kpi', 'mkt-nghien-cuu', 'mkt-noi-dung', 'phong-media', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
   ['Kinh doanh', ['kinh-doanh']],
   ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach']],
   ['Số liệu', ['bao-cao', 'cham-lai-khach-hang', 'cham-lai', 'ban-do', 'lai-that', 'pos-doi-chieu', 'kiem-so', 'tu-lam', 'cham-diem']],
