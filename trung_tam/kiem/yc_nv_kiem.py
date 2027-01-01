@@ -54,7 +54,7 @@ hai dòng','hang','2026-12-01T08:00:00');""")
         Y.khoi_tao()
         r = Y.danh_sach('hang', 1, 20)['ds'][0]
         kt('dữ liệu bản trước nâng cấp được, chạy lại không sao, việc chưa có tiêu đề vẫn đủ chữ', (r['tieu'], r['loai'], r['mo'], r['nguoi'], r['uu']) == ('', '', 'Câu cũ\nhai dòng', None, 3), r)
-        kt('lệnh của việc cũ không thêm dòng lạ', '\n\n<<< YC-1\nCâu cũ' in Y.lenh([{'id': 1, 'hoi': r['hoi'], 'uu': 3, 'loai': '', 'nguoi': None}], 'Người', '2026-12-29T00:30:00'))
+        kt('lệnh của việc cũ không thêm dòng lạ', '<user_request>\n<<< YC-1\nCâu cũ' in Y.lenh([{'id': 1, 'hoi': r['hoi'], 'uu': 3, 'loai': '', 'nguoi': None}], 'Người', '2026-12-29T00:30:00'))
     finally:
         Y.nen.DB_PATH = cu
 

@@ -20,7 +20,8 @@ const LOGO_DA = document.documentElement.dataset.logo || ''; /* bộ nhận di�
 const HIEU = html`<div class="cong-hieu"><img class="cong-logo ${LOGO_DA ? 'logo-nd' : ''}" src="${LOGO_DA || '/img/logo-trang.png'}" alt="${LOGO_DA ? TEN_DA : 'Hải Phong Global'}"><b>${TEN_DA}</b></div>`;
 const BIEU = alt => html`<img data-bieu ${LOGO_DA ? html`class="logo-nd"` : ''} src="${LOGO_DA || '/img/bieu-tuong-trang.png'}" alt="${LOGO_DA && alt ? TEN_DA : alt}">`;
 let _luot = 0;
-/* Thanh Tìm khách, Thêm khách ở trên cùng chỉ hiện ở màn làm việc với khách. Màn báo cáo, quảng cáo, kho, cài đặt bỏ hẳn thanh này để nhường chỗ cho số.
+/* Máy tính không có thanh trên: Tìm khách, Thêm khách ở đầu menu trái, Chat trong menu, Tải lại ở nút tài khoản và dải báo bản mới.
+   Điện thoại còn thanh trên; nút Tìm khách ở đó chỉ hiện ở màn làm việc với khách.
    Màn riêng của dự án cần thì khai thanhKhach: true */
 const MAN_KHACH = new Set(['viec', 'tro-ly', 'lich', 'khach', 'tien-trinh', 'don']);
 
@@ -113,17 +114,17 @@ App.mo = async () => {
   const tenMenu = i => App.pages[i].tenMenu || App.pages[i].ten; MenuGap.doc();
   const mucMenu = i => html`<a class="muc" href="#${i}" data-nav="${i}" title="${gon ? App.pages[i].ten : ''}">${icon(App.pages[i].icon)}<span>${tenMenu(i)}</span>${dem(i)}</a>`;
   const luuGon = nho.lay('gon'), gon = luuGon ? luuGon === '1' : innerWidth < 1180, sua = sua0;
+  const coKhach = App.co(...(App.meta.man_khach || ['khach'])); document.documentElement.classList.add('bo-tren');
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
       <div class="ben-dau"><a class="da-hieu" href="#${manDau(ds)}" aria-label="Hải Phong Global, CRM ${TEN_DA}">${BIEU('')}</a>
       ${khac ? html`<button type="button" class="o-du-an" data-chuyen aria-haspopup="menu" title="${TEN_DA}. Bấm để chuyển dự án"><b>${TEN_DA}</b>${icon('xuong')}</button>` : html`<div class="o-du-an" title="${TEN_DA}"><b>${TEN_DA}</b></div>`}</div>
+      ${coKhach ? html`<div class="ben-khach"><button type="button" data-mo-tim title="Tìm khách theo tên hoặc số điện thoại" aria-label="Tìm khách">${icon('tim')}<span>Tìm khách</span></button>${sua ? html`<button type="button" data-them-khach title="Thêm khách" aria-label="Thêm khách">${icon('them')}</button>` : ''}</div>` : ''}${App.meta.users.some(u => u.mau) ? html`<a class="chip-mau" ${App.co('cd_du_lieu') ? html`href="#cai-dat?tab=du-lieu"` : ''} title="Số liệu đang lẫn khách mẫu, chưa phải số thật">${icon('canh')}<span>Có dữ liệu mẫu</span></a>` : ''}
       ${Ghim.nhom(ghim, mucMenu, true)}${nhom.map(([ten, m]) => [ten, m.filter(i => !(i === 'cai-dat' && caiOQT) && !ghim.includes(i))]).filter(x => x[1].length).map(([ten, m], k) => html`<div class="ben-nhom">${MenuGap.dau(ten, ten, m.length, !k && !ghim.length)}${m.map(mucMenu)}</div>`)}
       <div class="toi"><button type="button" data-ttk>${chuDau(App.me.name, '', App.me)}<span><b>${App.me.name}</b><small>${App.me.vai_tro}</small></span></button><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button></div>${KeoBen.o()}</nav>
     <div class="phai"><header class="tren">
       <div class="ten-man">${khac ? html`<button type="button" class="hieu-dd ngang" data-chuyen aria-haspopup="menu" aria-label="${TEN_DA}. Chuyển dự án">${BIEU('')}<small><b>${TEN_DA}</b>${icon('xuong')}</small></button>` : html`<div class="hieu-dd ngang">${BIEU('Hải Phong Global')}<small><b>${TEN_DA}</b></small></div>`}<span></span></div>
       <div class="tim">${icon('tim')}<input id="tim" type="search" placeholder="Tìm khách theo tên hoặc số điện thoại" aria-label="Tìm khách" autocomplete="off" enterkeyhint="search"><kbd>/</kbd><button type="button" class="nut-icon chi-dd dong-tim" aria-label="Đóng tìm kiếm">${icon('dong')}</button><div id="kq-tim" hidden></div></div>
-      ${App.meta.users.some(u => u.mau) ? html`<a class="chip-mau" ${App.co('cd_du_lieu') ? html`href="#cai-dat?tab=du-lieu"` : ''} title="Số liệu đang lẫn khách mẫu, chưa phải số thật">${icon('canh')}Có dữ liệu mẫu</a>` : ''}
-      <button type="button" class="nut-icon chi-dd" data-mo-tim aria-label="Tìm khách">${icon('tim')}</button>${sua ? html`
-      <button class="nut chinh" id="them-khach" data-them-khach>${icon('them')}Thêm khách</button>` : ''}${nutTaiLai()}</header><main id="trang"></main></div>
+      <button type="button" class="nut-icon chi-dd" data-mo-tim aria-label="Tìm khách">${icon('tim')}</button></header><main id="trang"></main></div>
     <nav class="duoi" aria-label="Màn hay dùng"></nav></div>`);
   const doiMk = () => App.doiMatKhau(), toiLa = App.trungTam ? [{ ten: 'Thông tin của tôi', icon: 'nguoi', lam: () => App.thongTinToi() }] : [];
   const ra = async () => { if (App.trungTam) { try { await trungTam('ra', {}); } catch (e) { return App.toast(e.message, 'loi'); } App.NB?.quen?.(); return App.roi('/'); } await api.post('/api/logout').catch(() => { }); App.me = null; App.dangNhap(); };
@@ -172,7 +173,7 @@ App.mo = async () => {
     if (b && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); (e.key === 'ArrowDown' ? b.nextElementSibling : b.previousElementSibling || tim)?.focus(); }
   });
   /* Vai không mở màn nào về khách (Marketing): bỏ ô tìm khách và nút Thêm khách vì máy chủ cũng không cho */
-  if (!App.co(...(App.meta.man_khach || ['khach']))) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
+  if (!coKhach) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
   App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.nhip('dau'); App.chamNhanh?.(); App.chuong?.(); App.chatNB?.();
   if (App.co('cd_du_lieu') && innerWidth > 860 && nho.lay('anh-gon') !== homNay()) setTimeout(() => App.gonAnh?.(), 12e4); /* thu nhỏ ảnh cũ quá cỡ lúc máy để yên */
 };
@@ -214,8 +215,8 @@ App._ve = async giuCuon => {
 };
 
 addEventListener('hashchange', () => { App.dongTim?.(); App._ve(); });
-addEventListener('click', e => { if (!e.target.closest('.tim, [data-mo-tim]')) { const k = $('#kq-tim'); if (k) k.hidden = true; } });
-addEventListener('keydown', e => { if (e.key === '/' && !e.target.closest('input,textarea,select,dialog')) { const o1 = [$('#tim'), ...$$('#trang input[type=search]')].find(x => x?.offsetParent); if (o1) { e.preventDefault(); o1.focus(); } } }); /* màn không có thanh trên thì phím / vào ô tìm của chính màn đó */
+addEventListener('click', e => { if (!e.target.closest('.tim, [data-mo-tim]')) { const k = $('#kq-tim'); if (!dienThoai()) App.dongTim?.(); else if (k) k.hidden = true; } });
+addEventListener('keydown', e => { if (e.key === '/' && !e.target.closest('input,textarea,select,dialog')) { const nut = $('.ben [data-mo-tim]'), cua = $$('#trang input[type=search]').find(x => x.offsetParent), rieng = document.documentElement.classList.contains('khong-khach'); const n = rieng && cua || nut?.offsetParent && nut || cua; if (n) { e.preventDefault(); n === nut ? nut.click() : n.focus(); } } }); /* màn làm việc với khách: phím / mở ô tìm khách; màn khác: vào ô tìm của chính màn đó */
 addEventListener('input', e => { if (e.target.matches?.('.o-ngay input')) e.target.nextElementSibling.textContent = thuNgay(e.target.value); });
 /* Ô tiền tự thêm dấu chấm; chạm vùng tối thì đóng ngăn kéo */
 addEventListener('input', e => { if (e.target.classList?.contains('o-tien')) { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? Number(n).toLocaleString('vi-VN') : ''; } });

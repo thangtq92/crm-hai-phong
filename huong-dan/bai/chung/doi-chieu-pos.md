@@ -127,7 +127,7 @@ Muốn dừng thì vào lại chỗ cũ, chọn [[Thôi đồng bộ Đã xác n
 
 ## Khi dự án chưa bật đẩy
 
-Dự án chưa bật đẩy thì cột vẫn hiện tình trạng. Người có quyền bật bấm vào nút sẽ được dẫn tới màn Đồng bộ POS.
+Dự án chưa bật đẩy thì cột vẫn hiện tình trạng. Người có quyền bật bấm vào nút thì CRM mở hộp bật ngay tại chỗ: chọn kho, xác nhận khóa là xong. Người có quyền dữ liệu nhưng không có quyền bật kết nối thì được dẫn tới màn Đồng bộ POS.
 
 ## Khi CRM hỏi có phải cùng một đơn không
 

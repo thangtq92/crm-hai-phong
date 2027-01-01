@@ -5,14 +5,14 @@
 const NHOM_QT = [
   ['Điều hành', ['tong-quan', 'bao-sang', 'muc-tieu', 'bo-nao', 'ban-do']],
   ['Trao đổi', ['chat-nb', 'gui-tb', 'van-phong']],
-  ['Phòng AI', ['van-phong-ai', 'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'cau-truc', 'phong-claude', 'phong-marketing', 'phong-media', 'phong-quang-cao']],
+  ['Phòng AI', ['van-phong-ai', 'phong-lap-trinh', 'so-yeu-cau', 'dac-ta', 'lo-trinh', 'cau-truc', 'phong-claude', 'phong-marketing', 'phong-media', 'phong-quang-cao']],
   ['Dự án và khách', ['du-an', 'khach-web', 'khach-thue', 'gioi-thieu']],
   ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'bang-luong']],
   ['Hệ thống', ['cai-dat-ht', 'nhan-su', 'khoa-ket-noi']],
   ['Giám sát', ['suc-khoe', 'so-loi', 'kiem-so', 'nhat-ky']],
 ];
 /* Màn nằm trong thẻ của màn khác: vào được màn cha thì menu chỉ hiện màn cha */
-const CHA = { 'so-yeu-cau': 'phong-lap-trinh', 'lo-trinh': 'phong-lap-trinh', 'cau-truc': 'phong-lap-trinh', 'phong-claude': 'phong-lap-trinh' }, chaCua = i => CHA[i] && App.duocVao(CHA[i]) ? CHA[i] : i;
+const CHA = { 'so-yeu-cau': 'phong-lap-trinh', 'dac-ta': 'phong-lap-trinh', 'lo-trinh': 'phong-lap-trinh', 'cau-truc': 'phong-lap-trinh', 'phong-claude': 'phong-lap-trinh' }, chaCua = i => CHA[i] && App.duocVao(CHA[i]) ? CHA[i] : i;
 const NHOM_ND = [
   ['Việc của tôi', ['trang-toi', 'chon', 'muc-tieu', 'khach-web', 'thong-bao']],
   ['Trao đổi', ['chat-nb', 'noi-chuyen', 'yeu-cau']],

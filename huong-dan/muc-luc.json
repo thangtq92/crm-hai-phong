@@ -106,7 +106,7 @@
     "khach-web": "khach-tu-landing", "phong-marketing": "phong-marketing-va-media", "phong-quang-cao": "phong-marketing-va-media#phong-quang-cao-tien-dang-lai-hay-lo",
     "so-loi": "suc-khoe-he-thong#so-loi-cho-nao-cua-phan-mem-hay-hong",
     "so-yeu-cau": "suc-khoe-he-thong#so-yeu-cau-viec-da-giao-cho-claude",
-    "lo-trinh": "suc-khoe-he-thong#lo-trinh-phan-mem", "phong-claude": "suc-khoe-he-thong#phong-claude-claude-dang-lam-gi-luc-nay",
+    "dac-ta": "dac-ta-va-ke-hoach", "lo-trinh": "suc-khoe-he-thong#lo-trinh-phan-mem", "phong-claude": "suc-khoe-he-thong#phong-claude-claude-dang-lam-gi-luc-nay",
     "cau-truc": "suc-khoe-he-thong#ma-phan-mem-noi-voi-nhau-ra-sao", "phong-lap-trinh": "suc-khoe-he-thong#phong-cong-nghe-sau-buoc",
     "nhat-ky": "nhat-ky-su-dung",
     "don-tu.gui": "don-tu#gui-don",
@@ -303,6 +303,7 @@
             "tai-khoan-du-an",
             "cham-diem-cuoc-goi",
             "khach-thue-phan-mem",
+            "dac-ta-va-ke-hoach",
             "doi-tac-gioi-thieu"
           ]
         },

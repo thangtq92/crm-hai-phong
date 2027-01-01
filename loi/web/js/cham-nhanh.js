@@ -33,11 +33,9 @@
     if (TT) tren.insertBefore(b, $('.chi-dd', tren));
     else if (oBen) ($('.ben-dau', oBen) || $('.o-du-an', oBen)).after(b);
     else {
-      /* Đứng sát bên trái nhóm nút của thanh trên; nút Thêm khách không tự đẩy ra xa nữa */
-      const them = $('#them-khach', tren);
-      if (!$('.chip-mau', tren)) b.style.marginLeft = 'auto';
-      if (them) them.style.marginLeft = '0';
-      tren.insertBefore(b, $('[data-mo-tim]', tren) || $('[data-them-khach]', tren));
+      /* Đứng sát bên trái nhóm nút của thanh trên */
+      b.style.marginLeft = 'auto';
+      tren.insertBefore(b, $('[data-mo-tim]', tren));
     }
     on(b, 'click', '[data-cn]', n => n.dataset.cn === 'menu' ? menu(n) : n.dataset.cn === 'nhac' ? moNhac() : App.cham(n, n.dataset.cn));
   };

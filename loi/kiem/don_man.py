@@ -8,10 +8,11 @@ import subprocess
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web')
 
 JS = r"""
-const [ma, ds] = JSON.parse(process.argv[1]);
+const [ma, ds, dangTat] = JSON.parse(process.argv[1]);
 const html = (s, ...v) => String.raw({ raw: s }, ...v);
 console.log(JSON.stringify(ds.map(([ngoai, quyen]) => {
-  const ra = [], App = { meta: { don_ngoai: ngoai }, co: q => quyen.includes(q), dayBat: () => !!ngoai?.day, dayKhai: () => 'day' in (ngoai || {}), dayDangTat: v => ra.push('cho_bat', v), modal: m => ra.push('giai_thich', m.than) };
+  const ra = [], App = { meta: { don_ngoai: ngoai }, co: q => quyen.includes(q), dayBat: () => !!ngoai?.day, dayKhai: () => 'day' in (ngoai || {}), modal: m => ra.push('giai_thich', m.than) };
+  new Function('App', 'html', 'batDay', 'nutToi', 'dongKhiDi', dangTat)(App, html, () => ra.push('cho_bat', 'Lên đơn'), () => '', null);
   const { lenTat, giaiLenTat } = new Function('App', 'html', ma + '; return { lenTat, giaiLenTat };')(App, html);
   if (!lenTat()) return null;
   giaiLenTat(); return ra;
@@ -24,6 +25,23 @@ def _doc(*duong):
         return f.read()
 
 
+# Bấm Lên đơn hai lần lúc mạng chậm, rồi bấm lại khi hộp đang mở, rồi sau khi đóng hộp
+JS_HAI_LAN = r"""
+(async () => {
+  let hop = 0, phieu = 0, tha, dlg;
+  const App = { lam: async (n, f) => { await f(); return true; }, taiMeta: async () => {}, lamMoi() {}, modal() {} };
+  const api = { get: () => new Promise(r => { tha = () => r({ noi: true, bat: false }); }) };
+  const hopBat = (d, xong) => { hop++; dlg = { open: true, xong, addEventListener(t, f) { this.dong = () => { this.open = false; f(); }; } }; return dlg; };
+  const bat = new Function('App', 'api', 'G', 'hopBat', 'html', 'nutToi', 'dongKhiDi', process.argv[1] + '; return batDay;')(App, api, '', hopBat, () => '', () => '', null);
+  const a = bat(() => phieu++), b = bat(() => phieu++);
+  tha(); await a; await b; await bat(() => phieu++);
+  const mot = hop; await dlg.xong(); dlg.dong();
+  const c = bat(() => phieu++); tha(); await c; dlg.dong();
+  console.log(JSON.stringify([mot, phieu, hop]));
+})();
+"""
+
+
 def nut_len(ok, js):
     """Đẩy đơn tắt: người được lên đơn vẫn thấy nút, bấm vào chỉ giải thích, không gọi máy chủ."""
     dau = js[js.index('      const nutLen ='):]
@@ -31,16 +49,22 @@ def nut_len(ok, js):
     ok('đầu màn: Lên đơn đứng trước Ẩn biểu đồ', 0 < dau.index('${nutLen}') < dau.index('gapDon.nut()'), dau)
     ok('đơn của một khách: Lên đơn đứng trước Xem mọi đơn', re.search(r'\$\{nutLen\}<a class="nut" href="#don\?ky=het">Xem mọi đơn</a>', js) is not None)
     ma = '\n'.join(re.search(rf'^  const {t} = .*$', js, re.M)[0] for t in ('dayTat', 'lenTat', 'giaiLenTat'))
-    ok('nút giải thích không gọi máy chủ, không đổi cài đặt', 'api.' not in ma, ma)
+    dong_bo = _doc('js', 'dong-bo.js')
+    dang_tat = re.search(r'^  App\.dayDangTat = .*?^  \};$', dong_bo, re.M | re.S)[0]
+    ok('nút giải thích không gọi máy chủ, không đổi cài đặt', 'api.' not in ma + dang_tat, ma)
     if not shutil.which('node'):
         print('  nút Lên đơn lúc đẩy đơn tắt: CHƯA thử, máy này không có Node')
         return
     pos = {'ma': 'pancake', 'ten': 'POS Cake'}
     tat, bat = {**pos, 'day': False}, {**pos, 'day': True}
-    ca = [(None, ['don_tao']), (pos, ['don_tao']), (bat, ['don_tao', 'cd_du_lieu']), (tat, []), (tat, ['cd_du_lieu']), (tat, ['don_tao', 'cd_du_lieu']), (tat, ['don_tao'])]
-    r = subprocess.run(['node', '-e', JS, json.dumps([ma, ca])], capture_output=True, text=True, encoding='utf-8', timeout=60)
+    ca = [(None, ['don_tao']), (pos, ['don_tao']), (bat, ['don_tao', 'cd_du_lieu']), (tat, []), (tat, ['cd_du_lieu']), (tat, ['don_tao', 'cd_du_lieu', 'cd_tien']), (tat, ['don_tao'])]
+    r = subprocess.run(['node', '-e', JS, json.dumps([ma, ca, dang_tat])], capture_output=True, text=True, encoding='utf-8', timeout=60)
     kq = json.loads(r.stdout) if r.returncode == 0 else r.stderr[-400:]
     ok('chỉ hiện khi đã nối POS, có chiều đẩy, đang tắt và được lên đơn', kq[:5] == [None] * 5 and None not in kq[5:], kq)
+    ok('người được bật thì bật ngay tại chỗ rồi lên đơn luôn, phải chọn kho và xác nhận khóa', "if (quanLy && App.co('cd_tien')) return batDay(sau);" in dong_bo and "App.dayDangTat('Lên đơn', () => App.taoDon(khach))" in js and 'const batDay = async sau' in dong_bo
+       and all(x in dong_bo for x in ("if (!f.kho) throw", "if (!f.khoa) throw")))
+    r = subprocess.run(['node', '-e', JS_HAI_LAN, re.search(r'^  let dangHoi = .*?^  \};$', dong_bo, re.M | re.S)[0]], capture_output=True, text=True, encoding='utf-8', timeout=60)
+    ok('bấm Lên đơn hai lần lúc mạng chậm: một hộp bật, một phiếu; đóng rồi thì bấm lại được, không bật thì không mở phiếu', r.stdout.strip() == '[1,1,2]', r.stdout + r.stderr[-300:])
     ok('người bật được thì chỉ chỗ bật, người khác thì nói nhờ quản lý', kq[5] == ['cho_bat', 'Lên đơn'] and kq[6][0] == 'giai_thich' and 'POS Cake' in kq[6][1] and 'nhờ quản lý bật' in kq[6][1] and 'href' not in kq[6][1], kq)
 
 

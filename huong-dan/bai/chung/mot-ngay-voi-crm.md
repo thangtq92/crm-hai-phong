@@ -89,6 +89,8 @@ Vừa bấm lưu mà dải hiện lên thì CRM không tự gửi lại, để k
 
 ## Gửi cho đồng nghiệp đúng màn đang xem
 
+Trên máy tính, [[Tìm khách]] và dấu cộng thêm khách nằm ở đầu menu trái, màn nào cũng bấm được. Ở màn làm việc với khách, phím / mở nhanh ô tìm. Muốn tải lại thì bấm tên của bạn ở cuối menu.
+
 Trên máy tính, cạnh tên màn có nút hình mắt xích: [[Chép link màn này]]. Bấm rồi dán vào Zalo hoặc chat. Bộ lọc đang chọn đi theo link, riêng chữ trong ô tìm thì không, vì có thể là tên hay số điện thoại khách.
 
 Người nhận phải đăng nhập và có quyền mới thấy số liệu. Người chưa đăng nhập chỉ thấy tên màn và ảnh minh họa.

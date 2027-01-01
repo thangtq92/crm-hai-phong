@@ -1,16 +1,23 @@
 /* Khung như ứng dụng (js/khung-app.js): nút Chat góc trên, ô tài khoản và nút thu gọn đứng yên cuối menu, menu trượt và thanh dưới trên điện thoại */
 
-/* ---------- Nút Chat góc trên bên phải, máy tính và điện thoại ---------- */
+/* ---------- Nút Chat góc trên bên phải: điện thoại, và Trung tâm trên máy tính ---------- */
 .nut-chat { position: relative; order: 8; display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 40px; padding: 0 16px; border-radius: 11px; background: var(--chinh); color: var(--chinh-chu); font: 650 15px/1 var(--phong-so), system-ui, sans-serif; text-decoration: none; box-shadow: 0 3px 10px var(--chinh-mo-25); transition: transform var(--nhanh) var(--cong), background .15s; }
 .nut-chat .icon { width: 20px; height: 20px; } .nut-chat:hover { background: var(--lam-343); } .nut-chat:active { transform: scale(.96); } .nut-chat[aria-current] { background: var(--chinh-nhat); color: var(--chinh); box-shadow: none; }
 .nut-chat em { min-width: 22px; padding: 0 6px; border-radius: 99px; background: #fff; color: var(--chinh); font: 750 13px/22px var(--phong-so), sans-serif; text-align: center; } .nut-chat em:empty { display: none; } .nut-chat em.do { background: #d4372c; color: #fff; }
 .nut-ngan, .ben-man { display: none; }
 
 @media (min-width: 861px) {
-  /* Màn không có ô tìm khách vẫn giữ thanh trên, chỉ còn tên màn, nút Tải lại và Chat. Nút Chat nhờ vậy không đổi chỗ khi sang màn khác */
-  .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) { --cao-tren: 60px; } .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .tren { display: flex; } .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .tren :is(.tim, #them-khach) { display: none; }
-  .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .tren .ten-man { display: flex; align-items: center; min-width: 0; } .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .ten-man .hieu-dd { display: none; } .co-chat.khong-khach:not(.ca-man, :has(.trang-tin-nhan)) .ten-man > span { font-size: 15px; font-weight: 600; color: var(--chu-mo); white-space: nowrap; }
+  /* Dự án trên máy tính không có thanh trên, mọi màn được thêm 60px cho số. Bấm Tìm khách ở menu thì ô tìm hiện nổi giữa màn */
+  .bo-tren { --cao-tren: 0px; } .bo-tren .tren { display: none; }
+  .bo-tren .tren:has(> .tim.mo-ra) { display: block; position: fixed; z-index: 20; top: 16px; left: 50%; width: min(560px, calc(100vw - 32px)); height: auto; padding: 10px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); box-shadow: var(--bong-noi); transform: translateX(-50%); } .bo-tren .tren:has(> .tim.mo-ra) > :not(.tim) { display: none; }
 }
+
+/* ---------- Đầu menu: Tìm khách, Thêm khách (chỉ dự án, máy tính; điện thoại đã có ở thanh trên và nút cộng) ---------- */
+.ben-khach { display: flex; flex: none; gap: 6px; margin: 2px 0 6px; } .ben-khach button { display: flex; align-items: center; justify-content: center; gap: 9px; flex: none; width: 38px; min-height: 38px; padding: 0; border: 0; border-radius: var(--bo); background: var(--ben-mo-12); color: var(--ben-sang); font: inherit; cursor: pointer; } .ben-khach button:hover { background: var(--ben-mo-24); }
+.ben-khach [data-mo-tim] { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 10px; } .ben-khach .icon { flex: none; width: 18px; height: 18px; }
+/* nhóm đang gập mà có tin chưa đọc thì mục Chat vẫn hiện, vì máy tính không còn nút Chat góc trên */ .khung:not(.gon) .ben-nhom:has([aria-expanded=false]) a.muc[data-nav=chat-nb]:has(em:not(:empty)) { display: flex; }
+.ben .chip-mau { flex: none; justify-content: center; margin: 0 0 6px; } .gon .ben-khach { flex-direction: column; align-items: center; } .gon .ben-khach button { flex: none; width: 40px; justify-content: center; padding: 0; } .gon :is(.ben-khach, .chip-mau) span { display: none; }
+@media (max-width: 860px) { .ben-khach { display: none; } }
 
 /* ---------- Cuối menu: ô tài khoản và nút thu gọn luôn trong tầm mắt, danh sách màn cuộn phía sau ---------- */
 .ben { padding-bottom: 0; scroll-padding: 12px 0 84px; }

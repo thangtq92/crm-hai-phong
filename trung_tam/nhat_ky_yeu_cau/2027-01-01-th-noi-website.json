@@ -12,10 +12,10 @@
   "tt": "dang",
   "tk": "th",
   "hoi": "Đưa tất cả các nội dung bạn đề xuất thành kế hoạch và chức năng trên CRM, sau đó tổ chức Agent làm và giao việc thực hiện. Cần gì tôi sẽ duyệt và hỗ trợ.",
-  "ket_qua": "Đang làm: màn Website trong dự án Dịch vụ, gồm nối WordPress, đưa bài đã duyệt lên web, chấm SEO và AI tìm kiếm, đo sức khỏe trang, nạp kế hoạch sáu đợt.",
+  "ket_qua": "Màn Website trong mọi dự án Dịch vụ: nối WordPress, đưa bài đã duyệt lên bằng một nút, chấm bài cho Google và AI tìm kiếm, đo sức khỏe trang, nạp kế hoạch sáu đợt 36 việc. Gom kèm nhánh sao lưu khi dữ liệu đứng yên.",
   "loai_vd": "",
-  "van_de": "Chưa có.",
-  "giai_phap": "Làm theo thiết kế đăng WordPress đã lưu ngày 30/12, không đổi quyền, không đổi khai báo dự án.",
+  "van_de": "Mới thử với WordPress giả. Ảnh chưa tự sang website. Đổi tên miền thì bài đã đưa lên website cũ chưa chuyển sang được.",
+  "giai_phap": "Nối thật xong thì đưa một bài nháp trước. Bản sau thêm nút Bỏ theo dõi ở website cũ, chỉ Chủ hệ thống bấm, gõ lại mật khẩu.",
   "tien_trinh": [
    {
     "ten": "Nhận việc, chốt đường gọi",
@@ -23,17 +23,17 @@
    },
    {
     "ten": "Viết phần máy",
-    "luc": "",
+    "luc": "2027-01-01T15:53",
     "ai": "lap-trinh-may"
    },
    {
     "ten": "Viết phần màn",
-    "luc": "",
+    "luc": "2027-01-01T16:06",
     "ai": "lap-trinh-man"
    },
    {
     "ten": "Soát bảo mật",
-    "luc": "",
+    "luc": "2027-01-01T16:20",
     "ai": "bao-mat"
    },
    {
@@ -49,6 +49,54 @@
     "ten": "Lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "phat_sinh": "Soát bảo mật lần đầu thấy 9 lỗi, lần hai thấy 4 lỗi nhẹ, đã sửa hết. Trung tâm thiếu hai đường xác nhận mật khẩu nên Chủ không nối được website, chỉ lộ khi chạy qua Trung tâm thật.",
+  "bai_hoc": "Gọi ra ngoài thì ghi ý định xuống đĩa trước khi gửi, mất câu trả lời thì coi là chưa rõ, không coi là hỏng. Đường đặt khóa mới phải thử qua Trung tâm, không chỉ thử riêng dự án.",
+  "phieu": {
+   "muc_tieu": "Đưa bài đã duyệt từ CRM lên website và biết website đang cần sửa gì",
+   "pham_vi": "Dự án loại Dịch vụ, website chạy WordPress",
+   "phai": [
+    "Nối bằng Mật khẩu ứng dụng, chỉ Chủ hệ thống nối",
+    "Chỉ bài đã duyệt mới lên web",
+    "Đo sức khỏe trang và xếp việc cần sửa",
+    "Nạp kế hoạch sáu đợt vào Kế hoạch"
+   ],
+   "khong": [
+    "Không đăng trùng bài",
+    "Không đổi quyền, giá, khai báo dự án",
+    "Không để lộ khóa",
+    "Không gọi vào mạng nội bộ"
+   ],
+   "xong": [
+    "Kiểm với WordPress giả đạt hết",
+    "Thử tấn công bị chặn hết",
+    "Chạy được trên máy tính và điện thoại"
+   ],
+   "vi_du": ""
+  },
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần máy chủ, nối WordPress, đăng bài, đo trang",
+    "ket_qua": "xong, kèm bốn bộ kiểm"
+   },
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết màn Website, nút ở Lịch nội dung, bài hướng dẫn",
+    "ket_qua": "xong, tìm ra chỗ thiếu ở Trung tâm"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "soát hai lượt: khóa, quyền, mạng nội bộ, đăng trùng, duyệt đúng bản",
+    "ket_qua": "lượt một 9 lỗi, lượt hai 4 lỗi nhẹ, đã sửa hết; 112 cách tấn công bị chặn"
+   }
+  ],
+  "do": {
+   "moi": 5905044,
+   "lai": 57274883,
+   "ra": 614840,
+   "luot": 274,
+   "agent": 6
+  }
  }
 ]

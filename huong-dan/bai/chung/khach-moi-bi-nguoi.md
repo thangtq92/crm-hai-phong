@@ -11,7 +11,7 @@ Phần lớn khách không mua ở lần nói chuyện đầu tiên. Người b�
 
 ## Khách mới vào
 
-1. Bấm [[Thêm khách]], nhập tên và số điện thoại. Số đã có thì CRM báo để khỏi tạo trùng. Số chép từ tin nhắn có chữ số kiểu lạ thì CRM báo sai số, bạn gõ lại bằng tay.
+1. Bấm dấu cộng cạnh ô Tìm khách ở đầu menu trái, hoặc [[Thêm khách]] ở màn Khách hàng. Nhập tên và số điện thoại. Số đã có thì CRM báo để khỏi tạo trùng. Số chép từ tin nhắn có chữ số kiểu lạ thì CRM báo sai số, bạn gõ lại bằng tay.
 2. Việc gọi lần đầu tự xuất hiện ở Việc hôm nay. Gọi càng sớm càng tốt.
 3. Ghi kết quả. Khách còn quan tâm mà chưa mua thì chuyển sang [[Đang Follow]].
 
