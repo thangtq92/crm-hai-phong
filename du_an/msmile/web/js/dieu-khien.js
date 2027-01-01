@@ -36,6 +36,10 @@ const DK = (() => {
 
   const gui = async b => { const kq = await api.post('/api/fb/lenh', { ma: maMoi(), ...b }); App.toast(kq.ta + ', Facebook đã nhận'); return kq; };
 
+  /* Giả thuyết ghi vào Sổ thử nghiệm sau khi lệnh đã nhận. Ghi hỏng thì chỉ nhắc, không báo lỗi lệnh, kẻo người dùng bấm gửi lần nữa */
+  const oGt = () => o('Giả thuyết', html`<input name="gia_thuyet" maxlength="500" autocomplete="off" placeholder="Bạn nghĩ sẽ xảy ra gì, vì sao">`, { ca: true, goi: 'Không bắt buộc. Lưu vào Sổ thử nghiệm để so với kết quả sau 1, 3, 7 ngày' });
+  const ghiGt = async (id, f) => { const chu = (f.gia_thuyet || '').trim(); if (chu) await api.post('/api/mau/so/ghi', { ma: `lenh:${id}`, gia_thuyet: chu }).catch(() => App.toast('Lệnh đã gửi, nhưng chưa lưu được giả thuyết. Ghi lại ở Sổ thử nghiệm', 'loi')); };
+
   /* ---------- Một lệnh có xác nhận ---------- */
   const lenh = async (nut, q, { viec, pt = 0, vi_sao = '', danh_dau }, xong) => {
     const c = await mo1(nut, q); if (!c) return;
@@ -51,10 +55,10 @@ const DK = (() => {
       than: html`<p class="dk-ten"><b>${c.ten}</b></p>${vi_sao ? html`<p class="mo">${vi_sao}</p>` : html`<p class="dk-so">${soCamp(c)}<span class="mo">7 ngày</span></p>`}
         ${tien ? html`<div class="dk-doi"><div><span class="mo">Đang đặt trên Facebook</span><b class="so">${fmt.tien(c.ngan_sach)}</b></div>${icon('dk_toi')}${o('Ngân sách mới mỗi ngày', oTien('ngan_sach', Math.round(c.ngan_sach * (1 + pt / 100) / 1e4) * 1e4), { goi: pt ? `${pt > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(pt)}% so với số đang đặt` : '' })}</div>
           ${c.abo ? html`<p class="mo">Camp này đặt ngân sách ở từng nhóm. CRM chia số mới cho các nhóm đang bật theo tỷ lệ cũ.</p>` : ''}${c.bat ? '' : html`<p class="nhac vang">${icon('canh')}<span>Camp đang tắt, đổi ngân sách không làm camp chạy lại.</span></p>`}`
-          : viec === 'tat' ? html`<p>Camp ngừng chạy ngay. Muốn chạy lại thì bấm Hoàn tác trong 24 giờ, hoặc bật lại lúc nào cũng được.</p>` : html`<p>Camp bắt đầu tiêu tiền ngay, ngân sách <b>${fmt.tien(c.ngan_sach)}</b> mỗi ngày.</p>`}`,
+          : viec === 'tat' ? html`<p>Camp ngừng chạy ngay. Muốn chạy lại thì bấm Hoàn tác trong 24 giờ, hoặc bật lại lúc nào cũng được.</p>` : html`<p>Camp bắt đầu tiêu tiền ngay, ngân sách <b>${fmt.tien(c.ngan_sach)}</b> mỗi ngày.</p>`}${oGt()}`,
       luu: async f => {
-        await gui({ cap: 'camp', id: c.id, viec, thay: { ngan_sach: c.ngan_sach }, danh_dau, ...(tien ? { ngan_sach: soTien(f.ngan_sach) } : {}) });
-        xong?.();
+        const kq = await gui({ cap: 'camp', id: c.id, viec, thay: { ngan_sach: c.ngan_sach }, danh_dau, ...(tien ? { ngan_sach: soTien(f.ngan_sach) } : {}) });
+        await ghiGt(kq.id, f); xong?.();
       },
     });
   };
@@ -95,11 +99,11 @@ const DK = (() => {
       huongDan: 'dao-ads.nhan-ban', tieuDe: `Nhân bản ${CAP[cap]}`, nut: 'Nhân bản',
       than: html`<p class="dk-ten"><b>${r.ten}</b></p><div class="luoi">${o('Tên bản mới', html`<input name="ten" maxlength="200" value="${r.ten.replace(/\s*(-\s*)?(Bản sao|Copy|NB \d\d-\d\d).*$/i, '')} - NB ${ngayTen}" autocomplete="off">`, { ca: true, bat: true })}${tien ? o('Ngân sách mỗi ngày', oTien('ngan_sach', r.ngan_sach), { bat: true, goi: c.abo && cap === 'camp' ? 'Chia cho các nhóm theo tỷ lệ cũ' : '' }) : ''}</div>
         ${nhom.length ? html`<h3>Bài mang theo</h3><p class="mo">Đang chọn sẵn các bài đang bật. Bỏ bài yếu để bản mới chỉ chạy bài bán tốt.</p>${nhom.map(g => html`${nhom.length > 1 ? html`<p class="dk-nhom">${g.ten}</p>` : ''}${chonBai(g.bai, a => a.bat)}`)}` : ''}
-        ${chayO('tat', cap === 'camp' ? mai : '')}${cap === 'camp' ? '' : html`<p class="mo">Bản mới nằm trong ${cap === 'nhom' ? 'cùng camp' : 'cùng nhóm'} với bản gốc.</p>`}`,
+        ${chayO('tat', cap === 'camp' ? mai : '')}${cap === 'camp' ? '' : html`<p class="mo">Bản mới nằm trong ${cap === 'nhom' ? 'cùng camp' : 'cùng nhóm'} với bản gốc.</p>`}${cap === 'camp' ? oGt() : ''}`,
       luu: async (f, d) => {
         const bai = baiChon(d); if (nhom.length && !bai.length) throw new Error('Chọn ít nhất một bài');
-        await api.post('/api/fb/nhan_ban', { ma, cap, id: r.id, ten: f.ten, chay: f.chay, ngay: f.chay === 'hen' ? mai : '', ...(tien ? { ngan_sach: soTien(f.ngan_sach) } : {}), ...(nhom.length ? { bai } : {}) });
-        daGui(); xong?.();
+        const kq = await api.post('/api/fb/nhan_ban', { ma, cap, id: r.id, ten: f.ten, chay: f.chay, ngay: f.chay === 'hen' ? mai : '', ...(tien ? { ngan_sach: soTien(f.ngan_sach) } : {}), ...(nhom.length ? { bai } : {}) });
+        await ghiGt(kq.id, f); daGui(); xong?.();
       },
     });
   };
@@ -115,13 +119,13 @@ const DK = (() => {
         ${nb && !k.khop ? html`<p class="nhac vang">${icon('canh')}<span>Không thấy đúng camp gốc "${r.camp_goc}" trong ${r.tk}. Đang gợi ý camp gần giống nhất, hãy kiểm lại.</span></p>` : ''}
         <h3>Bài quảng cáo</h3>${nb ? html`<label class="kiem"><input type="checkbox" name="giu" checked data-giu><span>Mang theo mọi bài đang bật của camp gốc</span></label>` : ''}
         <div data-khu-bai ${nb ? 'hidden' : ''}>${k.bai.length ? html`<p class="mo">Bài của mã ${r.ma} trong ${r.tk}, 14 ngày gần nhất, bán nhiều đứng trước.</p>${chonBai(k.bai, a => chon.has(a.id))}` : html`<p class="mo">Mã ${r.ma} chưa có bài nào chạy trong ${r.tk}. Dán bài viết trên Page ở ô dưới.</p>`}
-        ${o('Hoặc dùng bài viết mới trên Page', html`<input name="bai_viet" maxlength="500" placeholder="Dán đường dẫn bài viết hoặc mã bài viết" autocomplete="off">`, { ca: true })}</div>${chayO('tat', hen)}`,
+        ${o('Hoặc dùng bài viết mới trên Page', html`<input name="bai_viet" maxlength="500" placeholder="Dán đường dẫn bài viết hoặc mã bài viết" autocomplete="off">`, { ca: true })}</div>${chayO('tat', hen)}${oGt()}`,
       mo: d => on(d, 'change', '[data-giu]', i => { $('[data-khu-bai]', d).hidden = i.checked; }),
       luu: async (f, d) => {
         const giu = nb && $('[data-giu]', d).checked, bai = baiChon(d), bv = giu ? '' : (f.bai_viet || '').trim();
         if (!giu && !bai.length && !bv) throw new Error('Chọn ít nhất một bài, hoặc dán bài viết trên Page');
-        await api.post('/api/fb/nhan_ban', { ma, ke_hoach: r.id, id: f.id, ten: f.ten, ngan_sach: soTien(f.ngan_sach), chay: f.chay, ngay: f.chay === 'hen' ? hen : '', ...(giu ? {} : { bai, bai_viet: bv }) });
-        daGui(); xong?.();
+        const kq = await api.post('/api/fb/nhan_ban', { ma, ke_hoach: r.id, id: f.id, ten: f.ten, ngan_sach: soTien(f.ngan_sach), chay: f.chay, ngay: f.chay === 'hen' ? hen : '', ...(giu ? {} : { bai, bai_viet: bv }) });
+        await ghiGt(kq.id, f); daGui(); xong?.();
       },
     });
   };
