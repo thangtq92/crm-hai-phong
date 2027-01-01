@@ -1,7 +1,7 @@
 # Luồng chiu-loi: phần để người ghép chép
 
 ## BAN-TIEP.md
-- Cập nhật: số điện thoại, email được che ở mọi đường gửi cho AI, kể cả số viết cách như (0912) 345 678, số trong Cách tư vấn và lệnh chép tay sang Claude. Giá tiền, mã hàng, số đo giữ nguyên. [màn: chat; dự án: msmile]
+- Cập nhật: số điện thoại, email được che ở mọi đường gửi cho AI, kể cả số viết cách như (0912) 345 678, số trong Cách tư vấn (trừ dòng hotline, tổng đài, số cửa hàng, số shop) và lệnh chép tay sang Claude. Giá tiền, mã hàng, số đo giữ nguyên. [màn: chat; dự án: msmile]
 - Kiểm thử: bài `chiu_loi`, `duong_hong` (lõi), `chiu_loi_kiem` (Trung tâm) dựng cảnh POS Cake, Pancake, Claude, máy đẩy tin, hộp thư hỏng.
 
 ## loi/GIAO-KEO.md
@@ -13,7 +13,7 @@
 ## Mọi chỗ đưa chữ cho AI
 | Chỗ | Gửi gì | Tình trạng che |
 |---|---|---|
-| `loi/crm/nguon/ai_chat.py` soan, hoi | Hội thoại khách, danh mục, Cách tư vấn | Tên, số, email, địa chỉ trong hội thoại. Cách tư vấn: trước chưa che, nay che số, email |
+| `loi/crm/nguon/ai_chat.py` soan, hoi | Hội thoại khách, danh mục, Cách tư vấn | Tên, số, email, địa chỉ trong hội thoại. Cách tư vấn: trước chưa che, nay che số, email, giữ số trên dòng hotline, tổng đài, số cửa hàng, số shop |
 | `loi/crm/dv_tc_cong.py` hoi | Trợ lý chuyên môn: Claude, ChatGPT, Gemini | Tên người phía khách, nhân viên, số, email. Nay che thêm một lần ở cửa gọi |
 | `loi/crm/dv_ap_goi_y.py` | Gợi ý phiếu ấn phẩm | Như trên, cùng cửa gọi |
 | `loi/crm/dv_tc_phien.py` | Lệnh cho phiên Claude Code | Cùng hàm soạn lệnh, cùng hàm che |

@@ -35,6 +35,12 @@ def che_ai(ok):
     ok('không đụng giá tiền, mã hàng, số đo, ngày', not [s for s in GIU_NGUYEN if L.che(s) != s], [L.che(s) for s in GIU_NGUYEN if L.che(s) != s])
     ok('chat: che theo hội thoại cũng đủ, kể cả địa chỉ', not lo(ai_chat.che(gui)) and ai_chat.che('giao 12 ngõ 5 đường Láng, quận Đống Đa') == '[địa chỉ]', ai_chat.che(gui))
 
+    giu_so = ('Hotline: 0912 345 678', 'Gọi TỔNG ĐÀI 0912345678', 'Số cửa hàng (0912) 345 678', 'số shop 024 3825 1234')
+    ok('Cách tư vấn: giữ số trên dòng hotline, tổng đài, số cửa hàng, số shop', all(ai_chat.che_cach(s) == s for s in giu_so), [ai_chat.che_cach(s) for s in giu_so])
+    s = ai_chat.che_cach('Hotline 1900 1234\nChị Hoa 0912 345 678\nHồ sơ shop: 0912345678\nHotline thư khach.hang@vi-du.test')
+    ok('Cách tư vấn: số ở dòng khác, email vẫn che', not lo(s) and '1900 1234' in s, s)
+    ok('chữ tự gõ, hội thoại có chữ hotline vẫn che hết', not lo([f(s) for s in giu_so for f in (L.che, L.che_goi, ai_chat.che)]))
+
     goi = []
     cu_claude, cu_khac = ai_chat._goi, C._goi
     ai_chat._goi = lambda duong, d, khoa, han: goi.append(d.decode()) or {}
@@ -78,10 +84,10 @@ def kiem(t):
     noi_day(t, pos)
     _mo(t, pos, SimpleNamespace(goc=d_chat.goc))
     ok('nối được Page', ql.post('chat/cai/tai_khoan', khoa=KHOA_TK, chon=['p1'])[0] == 200)
-    g.noi('h-1', 'Khách Thử', (-5, 'k', 'Mẫu này giá sao shop, số em 0912 - 345 - 678'), giao='nv-1')
+    g.noi('h-1', 'Khách Thử', (-5, 'k', 'Mẫu này giá sao shop, số em 0912 - 345 - 678, hotline 0912 345 678'), giao='nv-1')
     ql.post('chat/cai/bat', bat=True, ngay=2)
     ok('có hội thoại để thử', cho(lambda: q("SELECT 1 FROM chat_hoi WHERE id='h-1' AND can_tai=0"), 25))
-    ok('bật AI', ql.post('chat/cai/ai', bat=True, khoa=KHOA_AI, cach='Khách cần gấp thì gọi 0987 654 321')[0] == 200)
+    ok('bật AI', ql.post('chat/cai/ai', bat=True, khoa=KHOA_AI, cach='Hotline 0966 777 888\nKhách cần gấp thì gọi anh Nam 0987 654 321')[0] == 200)
     don, lau, nen = [], [], []  # don: [(mã đơn, số điện thoại, khách)]; lau: thao tác chậm hoặc hỏng; nen: kết quả các lệnh có người đang chờ hệ thống ngoài
 
     def do(ten, f, kieu=''):
@@ -142,7 +148,7 @@ def kiem(t):
     st, d = s1.post('chat/doc_ai', id='h-1')
     ok('thông lại: AI đọc được ngay, không phải bật lại', st == 200 and ql.get('chat/cai')[1]['ai']['bat'] is True, (st, d))
     gui = str(g.ai)
-    ok('gói thật gửi Claude không có số của khách, số trong Cách tư vấn cũng che', g.ai and '345' not in gui and '0987' not in gui and 'Khách Thử' not in gui and '[số điện thoại]' in str(g.ai[-1]['system'][0]), g.ai[-1:])
+    ok('gói thật gửi Claude: không có số của khách, Cách tư vấn chỉ còn hotline', g.ai and '345' not in gui and '0987' not in gui and 'Khách Thử' not in gui and '[số điện thoại]' in str(g.ai[-1]['system'][0]) and 'Hotline 0966 777 888' in str(g.ai[-1]['system'][0]), g.ai[-1:])
     ok('không thao tác nào chậm hay hỏng trong cả bài', not lau, lau)
     for d in (d_pos, d_chat):
         d.tat()

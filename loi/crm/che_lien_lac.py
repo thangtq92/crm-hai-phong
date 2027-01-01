@@ -18,10 +18,14 @@ def che(chu, so=SO, thu=THU):
     return _SDT.sub(so, _THU.sub(thu, chu))
 
 
+class DaChe(str):
+    """Chữ nơi soạn đã tự che theo luật riêng nên cửa gọi AI để nguyên. Ghép thêm chữ khác thì thành chuỗi thường, lại bị che."""
+
+
 def che_goi(v):
     """Che mọi chuỗi trong một gói dict, list sắp gửi đi, giữ nguyên dạng gói."""
     if isinstance(v, str):
-        return che(v)
+        return v if isinstance(v, DaChe) else che(v)
     if isinstance(v, dict):
         return {k: che_goi(c) for k, c in v.items()}
     return [che_goi(c) for c in v] if isinstance(v, (list, tuple)) else v
