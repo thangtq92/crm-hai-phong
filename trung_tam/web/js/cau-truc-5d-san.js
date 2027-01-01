@@ -1,5 +1,5 @@
 'use strict';
-/* Khung của mọi hình 5D: máy quay, kéo xoay, chụm phóng, bàn phím, bấm chọn, nhãn không đè nhau. Bộ vẽ ở cau-truc-5d-ve.js.
+/* Khung của mọi hình 5D (cảnh có lac thì tự đưa qua đưa lại, không xoay hết vòng): máy quay, kéo xoay, chụm phóng, bàn phím, bấm chọn, nhãn không đè nhau. Bộ vẽ ở cau-truc-5d-ve.js.
    o: {lam(chon): cảnh, nhan(cảnh, chon): [{p hoặc v, chu, cap}], tin(chỗ ghi, chon)}. Trả null khi máy không vẽ được 3D */
 const c5San = (noi, o) => {
   const im = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,11 +31,11 @@ const c5San = (noi, o) => {
   const datNhan = () => { const da = []; for (const n of nhan) { const p = C5V.chieu(mayQuay, n.v ? C5V.quy(n.v, t).map((x, i) => i === 1 ? x + n.v.r + .5 : x) : n.p, w, h), x = p ? p[0] - n.w / 2 : -1, y = p ? p[1] - n.h - (n.cap === 2 ? 5 : 0) : -1, o = [x - 3, y - 1, x + n.w + 3, y + n.h + 1], duoc = p && x > 2 && y > 2 && o[2] < w && o[3] < h && !da.some(b => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1]);
       n.e.style.opacity = duoc ? 1 : 0; if (duoc) { da.push(o); n.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } } };
   const khungHinh = luc => { if (!cv.isConnected) { mat.disconnect(); ro.disconnect(); return bo.bo(); } requestAnimationFrame(khungHinh); const dt = Math.min(.05, (luc - cu) / 1000); cu = luc; if (!hien || document.hidden || !canh) return;
-    if (!im) { t += dt; thay = true; } if (xoay && !ngon.size && !chon) { dich.xoay += dt * .05; thay = true; }
+    if (!im) { t += dt; thay = true; } if (xoay && !ngon.size && !chon) { dich.xoay += dt * .05 * (canh.lac ? Math.cos(t * .1) : 1); thay = true; }
     const e = im ? 1 : 1 - Math.exp(-dt * 7); for (const n of ['xoay', 'cao', 'xa']) { if (Math.abs(dich[n] - may[n]) > 1e-4) thay = true; may[n] += (dich[n] - may[n]) * e; } may.t = may.t.map((v, i) => v + (dich.t[i] - v) * e); if (!thay) return; thay = false;
     mayQuay = C5V.may(may, w / h); bo.ve({ ...mayQuay, t, tl: cv.width / w }); datNhan(); };
   const doCo = () => { const r = khung.getBoundingClientRect(); if (!r.width) return; w = r.width; h = r.height; const tl = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * tl); cv.height = Math.round(h * tl); if (!canh) dungCanh(true); thay = true; };  /* khung chưa hiện thì chưa có cỡ, đợi lượt báo cỡ đầu tiên */
   const mat = new IntersectionObserver(e => { hien = e.at(-1).isIntersecting; }), ro = new ResizeObserver(doCo); doCo(); ghiTin(); mat.observe(cv); ro.observe(khung); requestAnimationFrame(khungHinh);
-  /* Số mới về: dựng lại vật, giữ nguyên chỗ đang nhìn. chon: chọn thay người bấm, null là bỏ chọn */
-  return { dung: () => { if (canh) dungCanh(); ghiTin(); }, chon: v => { chon = v; if (canh) dungCanh(); ghiTin(); }, dang: () => chon };
+  /* Số mới về: dựng lại vật, giữ nguyên chỗ đang nhìn. chon: chọn thay người bấm, null là bỏ chọn. canh: đã đổi bối cảnh, dựng lại và về góc nhìn đầu của cảnh mới */
+  return { dung: () => { if (canh) dungCanh(); ghiTin(); }, chon: v => { chon = v; if (canh) dungCanh(); ghiTin(); }, dang: () => chon, canh: () => { if (canh) dungCanh(true); } };
 };

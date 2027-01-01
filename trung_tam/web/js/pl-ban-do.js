@@ -23,7 +23,7 @@ const veBanDo = async (el, q) => {
   let kieu = [q.canh, nho.lay('b5d_kieu')].find(k => B5D_KIEU[k]) || 'toi';
   ve(el, html`${plThe('phong-lap-trinh', 'ban-do')}<div class="dau"><div><h1>Bản đồ 5D</h1><p>Dữ liệu đi từ đâu tới đâu, chỗ nào đang vướng, agent nào đang làm. <span class="b5d-luc" data-b5d-luc></span></p></div></div>
     <ul class="gh-tom" data-b5d-tom></ul>
-    <section class="khoi c5"><div class="c5-dau"><div class="tab" role="group" aria-label="Kiểu nhìn">${Object.entries(B5D_KIEU).map(([k, c]) => html`<button type="button" data-b5d-kieu="${k}">${c.ten}</button>`)}</div><p class="mo">Bấm một nơi hoặc một dây để xem. Kéo để xoay.</p></div>
+    <section class="khoi c5"><div class="c5-dau"><div class="tab" role="group" aria-label="Bối cảnh">${Object.entries(B5D_KIEU).map(([k, c]) => html`<button type="button" data-b5d-kieu="${k}">${c.ten}</button>`)}</div><p class="mo">Bấm một nơi hoặc một dây để xem. Kéo để xoay.</p></div>
       <div class="c5-khung b5d-khung"><canvas tabindex="0" role="img" aria-label="Bản đồ dữ liệu: hệ thống ngoài, Trung tâm, các dự án, bốn phòng AI và người dùng. Các danh sách bên dưới có đủ thông tin. Phím mũi tên để xoay, cộng trừ để phóng."></canvas><div class="c5-nhan" aria-hidden="true"></div>
         <div class="c5-nut"><button type="button" data-b5d-may="gan" aria-label="Lại gần">${icon('them')}</button><button type="button" data-b5d-may="xa" aria-label="Ra xa"><span aria-hidden="true">−</span></button>${im ? '' : html`<button type="button" data-b5d-may="chay" aria-label="Cho hình chuyển động" aria-pressed="true">${icon('lap')}</button>`}<button type="button" data-b5d-may="dau" aria-label="Về góc nhìn đầu">${icon('lui')}</button></div>
         <ul class="c5-chu" data-b5d-chu></ul><div data-b5d-buoc></div></div>
@@ -73,7 +73,7 @@ const veBanDo = async (el, q) => {
 
   datKieu(kieu); veSo();
   S = b5dSan(el, { khi: k => { if (k || chon || thu) datChon(k); }, lam: doc => { const l = luong(); return b5dLam(d, { chon: thu ? '' : chon, buoc: l ? { ...l.buoc[thu.i], qua: l.buoc.slice(0, thu.i) } : null, kieu, doc, im }); } });
-  on(el, 'click', '[data-b5d-kieu]', b => { nho.dat('b5d_kieu', b.dataset.b5dKieu); datKieu(b.dataset.b5dKieu); S?.dung(); });
+  on(el, 'click', '[data-b5d-kieu]', b => { nho.dat('b5d_kieu', b.dataset.b5dKieu); datKieu(b.dataset.b5dKieu); S?.canh(); });
   on(el, 'click', '[data-b5d-chon]', b => datChon(b.dataset.b5dChon, true)); on(el, 'click', '[data-b5d-ai]', b => { datChon(b.dataset.b5dAi, 'dung'); const t = $('.b5d-phong .b5d-the', el); if (t) toi(t, 'nearest'); }); on(el, 'click', '[data-b5d-bo]', () => { datChon(''); $('canvas', el)?.focus({ preventScroll: true }); });
   on(el, 'click', '[data-b5d-het]', () => { het = true; veDuoi(); $$('[data-b5d-chua] a', el)[B5D_CHUA]?.focus({ preventScroll: true }); });
   on(el, 'click', '[data-b5d-thu]', b => { chon = ''; thu = { ma: b.dataset.b5dThu, i: 0, chay: !im }; vePhong(); veDs(); hienThu(); toi($('.b5d-khung', el), dienThoai() ? 'start' : 'nearest'); });

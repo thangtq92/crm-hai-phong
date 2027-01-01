@@ -4,7 +4,7 @@ hoi: Đội Marketing, Media, Quảng cáo đang làm tới đâu, việc gì đ
 tom: Ba đội agent, mỗi đội đi theo sáu bước, hai cổng duyệt. Màn này cho biết bước nào đang kẹt, việc nào chờ duyệt, ngành nào ra khách.
 ai: giam_doc
 man: phong-marketing
-tep: trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, trung_tam/web/js/pmk-buoc.js, trung_tam/web/js/pmk-canh.js, loi/web/js/dv-tc.js
+tep: trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, trung_tam/web/js/pmk-buoc.js, trung_tam/web/js/pmk-canh.js, trung_tam/web/js/luong-canh.js, loi/web/js/dv-tc.js
 tiep: khach-tu-landing, lam-video-phong-media
 ---
 Làm nội dung mà không có thứ tự thì hay viết trước, nghĩ sau. Màn này đặt mọi việc lên sáu bước, và chừa hai chỗ để người thật duyệt.
@@ -27,6 +27,21 @@ hinh | Hình luồng việc | Việc đang ở trạm nào, cổng nào.
 3. Nhìn hình: sáu trạm là sáu bước, hai khung vàng là hai cổng duyệt. Hạt sáng chạy tới đâu là đang có việc ở đó.
 4. Bấm một trạm, một cổng hay một agent để xem và mở.
 5. Đọc [[Việc cần làm trước]], bấm vào là tới đúng nơi xử lý.
+
+### Đổi bối cảnh của hình
+
+Bấm tên bối cảnh ở trên hình. Có bốn bối cảnh, số liệu như nhau. Máy nhớ bối cảnh bạn chọn và dùng chung cho cả ba phòng.
+
+| Bối cảnh | Hợp để nhìn |
+|---|---|
+| [[Sàn làm việc]] | Cả phòng một lượt: sáu trạm, hai cổng, Trưởng phòng ở phía sau |
+| [[Dây chuyền nhà máy]] | Chỗ nghẽn: mỗi bước một máy, hồ sơ chồng cao cạnh agent nào là việc đang dồn ở đó |
+| [[Đường lên đỉnh núi]] | Việc tới đâu: bước 1 ở chân núi, bước 6 ở đỉnh |
+| [[Tuyến tàu điện]] | Ai làm ở bước nào: mỗi bước một ga, agent đứng trên sân ga |
+
+Cảnh nào cũng vậy, cổng màu vàng là chỗ chờ bạn duyệt.
+
+### Xem thử một việc đi qua phòng
 
 Muốn hiểu phòng phối hợp ra sao, bấm [[Xem một việc đi qua phòng]]. Đó là việc mẫu, không giao việc thật.
 

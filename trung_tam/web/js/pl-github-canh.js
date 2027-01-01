@@ -1,5 +1,5 @@
 'use strict';
-/* Luồng vận hành trên GitHub: ba bối cảnh. Mỗi hàm nhận số liệu, thứ đang chọn, các đoạn đường đang có việc chạy; trả vật cần vẽ như cau-truc-5d-canh.js.
+/* Luồng vận hành trên GitHub: sáu bối cảnh: ba cảnh riêng ở đây, ba cảnh chung ở luong-canh.js. Mỗi hàm nhận số liệu, thứ đang chọn, các đoạn đường đang có việc chạy; trả vật cần vẽ như cau-truc-5d-canh.js.
    Vật mang mã: tk:<tài khoản>, n:<nhánh>, kiem, chinh, may */
 const GH_TT = { moi: ['Chưa có lượt kiểm', '#8492a8'], dang: ['GitHub đang kiểm', '#f0a23c'], dat: ['Kiểm đạt', '#35b58a'], hong: ['Kiểm hỏng', '#ef5148'], gop: ['Đã vào bản chính', '#5d9bf0'], bo: ['Lượt kiểm bị dừng', '#8492a8'] };
 const GH_MAU = Object.fromEntries(Object.entries(GH_TT).map(([k, [, m]]) => [k, c5Mau(m)])), GH_TK = ['#ffb45c', '#5fd4ff', '#c79bff', '#8fe08f', '#ff9ec2'].map(c5Mau);
@@ -47,3 +47,10 @@ const GH_CANH = {
     const [day, hat] = ghNoi(d, o, chon, dang.map(r => ({ ...r, mau: r.mauDam || r.mau })), { vong: () => 0, mo: .3, co: .8 });
     return { hop, kinh, cau, day, hat, vat, nhan: ghNhan(d, o, chon, 2.6), dinh: [], suong: c5Mau('#dfe8f4'), xaS: 420, sang: 1, may: { t: [0, 22, 0], xoay: .3, cao: .28, xa: 100 } }; } },
 };
+/* Ba cảnh chung: việc đứng đúng chỗ nó đang tới. Chưa kiểm, kiểm hỏng thì trước cổng kiểm; đang kiểm thì ở cổng; kiểm đạt thì chờ vào bản chính; đã gộp thì ở bản chính */
+const GH_CHO = { moi: -.5, hong: -.5, bo: -.5, dang: 0, dat: .5, gop: 1 };
+const ghMo = (d, chon) => ({ chon: chon?.nut, ro: id => ghSang(chon, id, d), nguon: d.tk.map((t, i) => ({ id: t.id, ten: `${t.ten} (${t.ma})`, mau: ['#e08a1e', '#1f9fd0', '#8a5fd0', '#4aa84a', '#d85f92'][i % 5] })),
+  tram: [{ id: 'kiem', ten: 'GitHub kiểm', mau: d.kiem ? GH_TT.dang[1] : '#7f93b5', ban: d.kiem }, { id: 'chinh', ten: 'Bản chính', mau: '#3f78c9' }, { id: 'may', ten: d.may.ban ? `Máy chủ thật, bản ${d.may.ban}` : 'Máy chủ thật', mau: d.may.tt === 'vuong' ? '#ef5148' : d.may.khop ? '#35b58a' : '#f0a23c' }],
+  viec: d.nhanh.map(n => ({ id: n.id, ten: ghGon(ghTen(n.ma), 26), mau: GH_TT[n.tt][1], o: GH_CHO[n.tt] ?? -.5, lan: Math.max(0, d.tk.findIndex(t => t.ma === n.tk)), cao: n.hon || 1, sang: n.tt === 'dang' || n.tt === 'hong' })) });
+const GH_TA = { 'nha-may': 'Mỗi băng chuyền là một tài khoản, mỗi kiện là một phần việc. Kiện dồn lại trước máy nào là việc đang chờ ở đó. Cuối dây chuyền là máy chủ thật.', nui: 'Việc leo từ chân núi lên đỉnh. Bậc càng cao càng gần xong, đỉnh có cờ là máy chủ thật.', 'tau-dien': 'Mỗi tài khoản một tuyến màu, mỗi toa là một phần việc. Các tuyến gặp nhau ở ga GitHub kiểm, qua ga Bản chính rồi tới ga Máy chủ thật.' };
+for (const [k, c] of Object.entries(LC_CANH)) GH_CANH[k] = { ten: c.ten, ta: GH_TA[k], nen: c.nen, chuToi: true, lam: (d, chon, dang) => c.lam(ghMo(d, chon), dang) };

@@ -1,0 +1,46 @@
+[
+ {
+  "tk": "lc",
+  "phien": "Cloud 01/01, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-0101-ba-boi-canh-luong-viec",
+  "luc": "2027-01-01T08:39",
+  "tt": "cho_len",
+  "hoi": "các báo cáo luồng việc đưa thêm 3 bối cảnh nữa toàn hệ thống",
+  "ket_qua": "Thêm Dây chuyền nhà máy, Đường lên đỉnh núi, Tuyến tàu điện cho Luồng GitHub, ba phòng Marketing, Media, Quảng cáo và Bản đồ 5D. Số liệu như nhau, máy nhớ cảnh đã chọn.",
+  "van_de": "Ba màn dùng ba kiểu số liệu khác nhau. Ở cảnh mới, bấm một bước hoặc một cổng của phòng thì hình bị hỏng; bài kiểm mới bắt được trước khi đẩy.",
+  "giai_phap": "Một tệp cảnh chung, mỗi màn chỉ đổi số của mình sang cùng một dạng. Đã sửa lỗi và để bài kiểm dựng mọi cảnh ở màn rộng, màn hẹp.",
+  "loai_vd": "loi",
+  "ban": "11.0",
+  "ma": "claude/project-thread-gbatpo",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T08:40"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-01T08:52",
+    "ai": "lap-trinh-man",
+    "kq": "Bài kiểm và bài hướng dẫn cho ba bối cảnh"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết bài kiểm dựng mọi cảnh, sửa hai bài hướng dẫn",
+    "ket_qua": "tìm ra 2 lỗi trong mã cảnh, đã sửa"
+   }
+  ],
+  "phat_sinh": "Mặt đất quá rộng làm hình trên điện thoại bị che một mảng, đã thu nhỏ. Hình ở phòng trước đây chưa có nút đổi cảnh nên làm thêm.",
+  "bai_hoc": "Thêm cảnh mới thì thử cả lúc đang chọn từng loại vật, không chỉ lúc mới mở."
+ }
+]
