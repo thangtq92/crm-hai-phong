@@ -54,5 +54,110 @@
   ],
   "phat_sinh": "Mặt đất quá rộng làm hình trên điện thoại bị che một mảng, đã thu nhỏ. Hình ở phòng trước đây chưa có nút đổi cảnh nên làm thêm.",
   "bai_hoc": "Thêm cảnh mới thì thử cả lúc đang chọn từng loại vật, không chỉ lúc mới mở."
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 01/01, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-0101-canh-luong-muot-hon",
+  "luc": "2027-01-01T09:27",
+  "tt": "cho_len",
+  "hoi": "Nhìn vẫn bị thô quá, cần làm mượt, công nghệ hơn như kiểu này rất đẹp (kèm ảnh Bản đồ 5D ban đêm)",
+  "ket_qua": "Mọi cảnh luồng việc đổi sang nền xanh đêm, lưới, dây sáng, khối có viền sáng, nhãn có chấm màu như Bản đồ 5D ban đêm. Máy quay lướt nhẹ vào khi mở, nét vẽ mịn hơn.",
+  "van_de": "Ba cảnh bản 11.1 dùng nền sáng, khối đặc màu, cây và xe trang trí nên trông thô, lệch với Bản đồ 5D mà chủ dự án thích.",
+  "giai_phap": "Lấy Bản đồ 5D ban đêm làm chuẩn màu cho mọi cảnh, bỏ mây, mặt trời, xe trang trí. Viền sáng thêm ở bộ vẽ chung, cảnh nào bật mới có.",
+  "loai_vd": "loi",
+  "ban": "11.2",
+  "ma": "claude/project-thread-gbatpo",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T09:27"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-01T09:45"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phat_sinh": "Sàn làm việc của ba phòng Marketing, Media, Quảng cáo cũng đổi màu theo cho cùng một kiểu.",
+  "bai_hoc": "Làm cảnh mới thì mở cảnh chủ dự án từng khen ra so cạnh nhau trước khi giao."
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 01/01, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-0101-nut-toan-man-hinh",
+  "luc": "2027-01-01T09:28",
+  "tt": "cho_len",
+  "hoi": "Tất cả các màn hình view trực quan trên hệ thống đều cần có Tính năng mở full màn hình ở góc trên bên phải trong màn hình hiển thị",
+  "ket_qua": "Mọi hình trực quan có nút mở toàn màn hình ở góc trên bên phải, trên máy tính lẫn điện thoại: luồng việc, Bản đồ 5D, Đội agent, Phòng Claude, Sức khỏe hệ thống, Cấu trúc mã, Bản đồ bộ não, Văn phòng, Bản đồ giao hàng. Rê chuột vào nút vẫn thấy rõ hình nút.",
+  "van_de": "Mỗi màn một kiểu, có màn không có nút. Ở Văn phòng, rê chuột vào thì nút trắng chữ trắng nên mất hình. iPhone không cho trang web mở toàn màn hình.",
+  "giai_phap": "Một chỗ chung trong phần phóng to tự gắn nút cho mọi hình. iPhone thì phóng kín khung trang. Đổi màu lúc rê chuột. Bản đồ bộ não và Bản đồ giao hàng chưa thử được trên máy tạm vì thiếu dữ liệu.",
+  "loai_vd": "loi",
+  "ban": "11.2",
+  "ma": "claude/project-thread-gbatpo",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T09:28"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-01T09:42"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phat_sinh": "Nút toàn màn hình của Văn phòng trên điện thoại trước đây nằm ở hàng dưới, đã đưa lên góc trên.",
+  "bai_hoc": "Nút dùng ở nhiều màn thì gắn từ một chỗ chung, màn mới chỉ khai tên khung."
+ },
+ {
+  "tk": "lc",
+  "phien": "Cloud 01/01, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-0101-van-phong-agent",
+  "luc": "2027-01-01T09:30",
+  "tt": "cho_len",
+  "hoi": "Tôi cần 1 Màn hình Văn phòng trực quan nữa và đưa toàn bộ các Phòng Agent vào đó, có 5 bối cảnh chọn như giao diện Văn phòng cũ",
+  "ket_qua": "Màn Văn phòng Agent: 54 agent của bốn phòng ngồi chung một văn phòng, ai làm thì gõ máy, ai chờ thì sang Phòng chờ. Lọc từng phòng, bấm từng người, danh sách đủ ở dưới. Có bảy bối cảnh như Văn phòng cũ.",
+  "van_de": "Văn phòng cũ có bảy bối cảnh, yêu cầu ghi năm. Mặt bằng cũ không đủ bàn cho 54 agent nếu mỗi phòng AI chỉ một phòng.",
+  "giai_phap": "Giữ đủ bảy bối cảnh để giống màn cũ. Chia Công nghệ, Marketing, Quảng cáo thành hai phòng theo việc, bốn trưởng phòng ngồi Ban điều hành, nên ai cũng có ghế. Dùng lại máy vẽ và số của Bản đồ 5D, không thêm đường đọc số mới.",
+  "loai_vd": "loi",
+  "ban": "11.2",
+  "ma": "claude/project-thread-gbatpo",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T09:30"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-01T10:05"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phat_sinh": "Tên phòng trên hình dài thì đè nhau, rút còn một hai chữ, chấm màu cho biết của phòng nào.",
+  "bai_hoc": "Cần không gian mới thì đếm chỗ ngồi của mặt bằng có sẵn trước, xếp khéo là khỏi dựng lại."
  }
 ]

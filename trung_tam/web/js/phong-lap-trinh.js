@@ -6,6 +6,7 @@
   const the = (t, them) => new Promise((ok, hong) => { const e = Object.assign(document.createElement(t), them); e.onload = ok; e.onerror = () => { e.remove(); hong(new Error(HONG)); }; document.head.append(e); });
   const js = t => DA[t] ||= the('script', { src: `/tt/js/${t}.js`, async: false }).catch(e => { delete DA[t]; throw e; }), css = t => $(`link[href^="/tt/css/${t}.css"]`) ? Promise.resolve() : the('link', { rel: 'stylesheet', href: `/tt/css/${t}.css` });
   const anh = u => new Promise((ok, hong) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => hong(new Error(HONG)); e.src = '/tt/img/' + u; });
+  window.PLT = { js, css, anh }; // Văn phòng Agent (van-phong-ai.js) tải phần 3D bằng cùng cách
   const TEP = ['ten-nhanh', 'canh-nho', 'vp-hinh', 'vp-do', 'vp-thiet-bi', 'vp-mat-bang', 'vp-to', 'vp-canh', 'vp-nguoi', 'vp-dang', 'vp-nhan-dien', 'vp-anh', 'vp-luat', 'vp-boi-canh', 'vp-san', 'pl-mat-bang', 'pl-kich-ban', 'pl-anh', 'pl-san'];
   let tai = null;
   const taiHet = () => tai ||= Promise.all([Promise.all(['pl-san.jpg', 'pl-dinh.png', 'logo-trang.png', 'vp-logo.png'].map(anh)), css('ban-do').then(() => css('van-phong')).then(() => css('phong-lap-trinh')), ...TEP.map(js)]).then(([[san, dinh, logo, nd]]) => { window.PL.ANH = window.VP.logoRieng({ san, dinh, logo, nd }); }).catch(e => { tai = null; throw e; });

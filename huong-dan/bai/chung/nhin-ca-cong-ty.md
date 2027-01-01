@@ -3,8 +3,8 @@ ten: Nhìn cả công ty trong một màn
 hoi: Các dự án đang lãi hay đuối, chỗ nào cần tôi xem trước?
 tom: Màn Tổng quan gom số mọi dự án. Đọc Cần chú ý trước, rồi tới tiền, mục tiêu tháng và từng người.
 ai: giam_doc
-man: tong-quan, bao-sang, van-phong
-tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/ten-nhanh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py, trung_tam/web/js/bao-sang.js, trung_tam/bao_cao_sang.py, trung_tam/bao_sang_chon.py
+man: tong-quan, bao-sang, van-phong, van-phong-ai
+tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/web/js/van-phong-ai.js, trung_tam/web/js/va-san.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/ten-nhanh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py, trung_tam/web/js/bao-sang.js, trung_tam/bao_cao_sang.py, trung_tam/bao_sang_chon.py
 tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
@@ -122,7 +122,7 @@ Dưới cảnh văn phòng có thể có ô Trợ lý, nêu ai đang cần giúp
 
 ### Đổi bối cảnh làm việc
 
-Văn phòng có bảy bối cảnh. Bấm [[Bối cảnh]] ở góc trên bên phải của hình (trên điện thoại là hàng nút phía dưới) rồi chọn:
+Văn phòng có bảy bối cảnh. Bấm [[Bối cảnh]] ở góc trên bên phải của hình (trên điện thoại là hàng nút phía dưới) rồi chọn. Nút mở toàn màn hình nằm ở góc trên bên phải của hình, trên máy tính lẫn điện thoại; bấm lần nữa hoặc bấm phím Esc để thu lại.
 
 | Bối cảnh | Bạn thấy |
 |---|---|
@@ -168,6 +168,18 @@ sua | [[Sửa mô tả]] | Chủ hệ thống và Giám đốc sửa cho đúng 
 - Chuột trái kéo để dời, chuột phải kéo để xoay, lăn chuột để lại gần. Trên điện thoại dùng một ngón để dời, hai ngón để phóng to.
 - Bấm nút chạy ở góc dưới để xem lại cả ngày theo giờ, từ đó thấy khung giờ nào ra đơn.
 - Người phòng khác đang mở màn của phòng này thì nằm ở mục [[Sang phối hợp]] trong thẻ phòng.
+
+## Xem đội agent trong một văn phòng
+
+Màn **Văn phòng Agent** nằm ngay dưới Văn phòng trong menu Quản trị, chỉ Chủ hệ thống mở được. Cả bốn phòng AI là Công nghệ, Marketing, Media, Quảng cáo ngồi chung một văn phòng, mỗi agent một chỗ.
+
+1. Đọc góc trên bên trái: bao nhiêu agent đang làm, đang chờ, đang vướng. Số là số thật, tự đổi khi đang mở màn.
+2. Nhìn vòng quanh mặt agent: xanh lá là đang làm, vàng là đang chờ, đỏ là đang vướng. Agent có việc thì gõ máy, việc đang chờ thì sang **Phòng chờ**, bốn trưởng phòng ngồi ở **Ban điều hành**.
+3. Bấm một agent để xem người đó lo việc gì, nhận gì, trả gì, rồi bấm nút mở phòng để vào nơi làm việc.
+4. Bấm tên một phòng ở hàng nút dưới hình để chỉ xem phòng đó, bấm [[Cả văn phòng]] để xem lại tất cả.
+5. Bấm [[Bối cảnh]] để đổi cảnh, có đủ các cảnh như màn Văn phòng. Hai màn nhớ cảnh riêng.
+
+Danh sách đủ mọi agent nằm ngay dưới hình, máy không vẽ được hình vẫn đọc được. Agent ghi **Chưa nạp vào dự án** hay **Đang tắt** thì chưa nhận việc được, bấm [[Mở phòng]] để bật.
 - [[Bảng số]] là cùng số liệu đó ở dạng bảng. [[Nguồn số]] nói rõ từng số lấy từ đâu.
 
 :::luu-y
