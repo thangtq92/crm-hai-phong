@@ -49,7 +49,7 @@
 @media (max-width: 1250px) { .ctm-cn { grid-template-columns: minmax(0, 1fr) 372px; } .ctm-song { grid-column: 1 / -1; } }
 @media (max-width: 860px) { .ctm-cn { grid-template-columns: minmax(0, 1fr); padding: 12px 0; } .ctm-chay { grid-template-columns: minmax(0, 1fr); gap: 18px; } .ctm-chay.dang-chon .mo-di { display: none; } .ctm-n { min-height: 44px; } .ctm-the { grid-template-columns: minmax(0, 1fr); } .ctm-the button { display: flex; align-items: baseline; gap: 10px; padding: 9px 13px; } .ctm-dau .tab { flex-wrap: wrap; } }
 /* Không gian 5D */
-.c5-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; } .c5-dau p { flex: 1 1 320px; margin: 0; }
+.c5-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; } .c5-dau p { flex: 1 1 420px; margin: 0; }
 .c5-khung { position: relative; height: clamp(420px, 66vh, 720px); border-radius: var(--bo-to); overflow: hidden; } .c5-khung canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; } .c5-khung canvas:focus-visible { outline: 3px solid var(--chinh); outline-offset: -3px; }
 .c5-nhan { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .c5-nhan span { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; transition: opacity .25s; }
 .c5-n0, .c5-n1 { padding: 2px 9px; border-radius: 5px; background: rgba(9, 16, 36, .78); color: #fff; font-size: 13px; font-weight: 650; } .c5-n0 { background: #fff; color: #14233f; } .c5-n2 { color: #eaf0ff; font-size: 12px; text-shadow: 0 0 4px #0b1226, 0 0 4px #0b1226; }

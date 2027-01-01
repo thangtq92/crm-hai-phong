@@ -23,3 +23,13 @@ const pmkCanh = (d, chon, dang, mau) => {
   /* Điện thoại đứng: nhìn dọc theo luồng để đủ sáu trạm trong màn hẹp */
   return { hop, day: nut, hat, vat, nhan, dinh: [], suong: c5Mau('#3a4f80'), xaS: 270, sang: 0, may: innerWidth < 860 ? { t: [0, 0, 0], xoay: 1.45, cao: .95, xa: 62 } : { t: [0, 1, -4], xoay: .08, cao: .66, xa: 80 } };
 };
+/* Bốn bối cảnh: cảnh của phòng ở trên và ba cảnh chung ở luong-canh.js. lam(d, chon, dang, màu phòng) */
+const pmkMo = (d, chon, mau) => {
+  const day = pmkDay(d), c = chon?.nut, tr = d.vai.find(v => !v.buoc.length), cho = v => day.findIndex(t => t.b?.so === v.buoc[0]), cua = c?.startsWith('v:') && d.vai.find(v => 'v:' + v.ma === c), ve1 = v => { const t = pmkTT(v); return { id: 'v:' + v.ma, ten: v.goi, mau: PMK_TT[t][1], nguoi: 1, mo: t === 'chua', cao: v.nay ? v.nay.dang + v.nay.cho : 0, sang: t === 'dang' || t === 'cho' }; };
+  return { chon: c, vong: true, nguon: tr ? [{ id: 'truong', nut: 'v:' + tr.ma, ten: tr.goi, mau, viec: ve1(tr) }] : [], ro: id => !c || c === id || !!(cua && cua.buoc.length) && id === 'b:' + cua.buoc[0] || c.startsWith('b:') && d.vai.some(v => 'v:' + v.ma === id && 'b:' + v.buoc[0] === c),
+    tram: day.map(t => t.c ? { id: t.id, ten: `Cổng ${t.c.so}. ${t.c.cho ? `${fmt.so(t.c.cho)} việc chờ` : t.c.ten}`, mau: '#d99a2b', cong: 1, ban: 0, cho: t.c.cho } : { id: t.id, ten: `${t.b.so}. ${t.b.ten}`, mau, ban: t.b.dang || 0 }), viec: d.vai.filter(v => v.buoc.length).map(v => ({ ...ve1(v), o: cho(v), lan: 0 })) };
+};
+const PMK_CANH = {
+  phong: { ten: 'Sàn làm việc', ta: 'Sáu trạm nối nhau, hai cổng duyệt đứng giữa, Trưởng phòng ở phía sau.', nen: 'linear-gradient(#0f1a38 0%, #3a4678 8%, #7f8fc4 16%, #3f568c 22%, #1f3561 100%)', lam: pmkCanh },
+  ...Object.fromEntries(Object.entries({ 'nha-may': 'Mỗi bước là một máy trên dây chuyền, agent đứng phía trước. Cổng vàng là chỗ chờ bạn duyệt.', nui: 'Việc leo từ bước 1 ở chân núi lên bước 6 ở đỉnh. Cổng vàng là chỗ chờ bạn duyệt.', 'tau-dien': 'Mỗi bước là một ga, agent đứng trên sân ga. Hết vòng thì tàu quay về bước 1 với điều vừa học.' }).map(([k, ta]) => [k, { ten: LC_CANH[k].ten, ta, nen: LC_CANH[k].nen, chuToi: true, lam: (d, chon, dang, mau) => LC_CANH[k].lam(pmkMo(d, chon, mau), dang) }])),
+};
