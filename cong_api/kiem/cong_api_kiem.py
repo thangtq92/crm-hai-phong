@@ -202,8 +202,7 @@ def duong_goi(kt, m, cong, mt, ql, chu, them, a, b, kc, d):
     xem3 = {k: do_giay(lambda v=v: xem(ka, v)) for k, v in ma3.items()}
     ra = [mat_ma(r) for r, _ in xem3.values()]
     kt('lúc xem: ba loại vẫn giống hệt nhau, kể cả khi khách cũ mua tiếp hay khách mới đã được gọi', ra[0] == ra[1] == ra[2] and ra[0][2] == {'ma': 24, 'trang_thai': 'da_nhan', 'don': None}, ra)
-    le = [g % .5 for _, g in (*ba.values(), *xem3.values())]
-    kt('chỉ trả lời ở mốc nửa giây, không đo giờ mà đoán được', all(g < .25 for g in le), [g for _, g in (*ba.values(), *xem3.values())])
+    kt('chỉ trả lời ở mốc nửa giây, không đo giờ mà đoán được', all(g >= .5 and g % .5 < .25 for _, g in (*ba.values(), *xem3.values())), [g for _, g in (*ba.values(), *xem3.values())])
     kt('số từ chối không vào CRM, lý do nằm ở nội bộ', dem(A, '0977000233') == 0 and '1 số đã từ chối liên hệ' in ql('ds')[1], ql('ds')[1])
     ghi(A, don, '0977000232')
     x = xem(ka, ma3['mới'])
