@@ -135,6 +135,8 @@ Cần hỏi: có. Riêng 13.0: bản này mở ba lối mới ra ngoài, cả ba
 - Bài kiểm của bản nháp cũ không còn dính vào bản nháp vừa làm lại.
 
 **Lỗi phát hiện, chưa sửa**
+- Bài sửa theo lời khách: màn duyệt trong dự án có nhắc, phiếu duyệt mở từ Trung tâm chưa nhắc.
+- Hai người cùng ghi khó khăn, giải pháp của một hạng mục trong cùng một giây thì người sau có thể đè người trước.
 - Khách thuê hết hạn không tải được bảng dữ liệu của mình, dù đặc tả hứa vẫn lấy được. Đang là một ý chờ bạn nhận ở Hội đồng phản biện.
 - Gói Cơ bản giao việc trong chat thì người nhận không mở được chi tiết. Cũng đang chờ bạn nhận.
 

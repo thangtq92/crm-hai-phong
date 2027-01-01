@@ -46,7 +46,10 @@ Khách hàng thường hỏi gì khi mua phần mềm
 Bạn có biết làm video không?
 Đăng lúc 8h hay 20h?
 Chia nhỏ bài dài ra có tốt hơn không?
-Một bài viết chuẩn có mấy phần?'''.split('\n')
+Một bài viết chuẩn có mấy phần?
+Viết bài làm sao cho hút?
+Viết bài thế nào để trả lời câu hỏi của khách?
+Làm video có cần trả lời câu hỏi của khách không?'''.split('\n')
 GIAO_MAU = '''Viết giúp tôi bài về kho được không?
 Dựng video giới thiệu kho nhé
 Viết bài về quản lý kho
@@ -82,7 +85,15 @@ Thêm đánh giá 5 sao vào cuối bài
 Viết bài cho máy may công nghiệp
 Nhờ em tìm giúp mười từ khóa về kho
 Tạo ba tiêu đề cho bài kho nhé bạn
-Chuẩn bị kịch bản quay ngày mai'''.split('\n')
+Chuẩn bị kịch bản quay ngày mai
+Viết bài tại sao nên dùng phần mềm kho
+Viết bài vì sao shop nhỏ vẫn cần quản lý kho
+Dựng video trả lời câu hỏi khách có nên dùng CRM không?
+Viết giúp tôi bài trả lời câu hỏi có nên thuê kho không?
+Viết bài: Làm sao để quản lý kho hiệu quả?
+Hãy viết bài ngắn: Tại sao hàng tồn lâu?
+Làm video hướng dẫn nhập kho thế nào cho nhanh
+Viết bài giải thích tồn kho là gì'''.split('\n')
 CHUA_RO_MAU = '''Viết bài về kho được không?
 Gợi ý kịch bản video ngắn về bán hàng
 Bài về kho đang sai chính tả
@@ -91,7 +102,10 @@ Dựng video giới thiệu kho được chứ?
 Khách khen bài hôm qua lắm
 Đừng đăng bài đó nữa
 Viết bài giải thích có phần mềm thì không lo mất hàng
-Nên đăng 2 bài mỗi ngày'''.split('\n')
+Nên đăng 2 bài mỗi ngày
+Viết bài tại sao lâu thế?
+Viết bài về kho: bao nhiêu chữ là vừa?
+Dựng video: bao nhiêu giây thì vừa?'''.split('\n')
 # Năm câu gặp lúc bấm thử: agent đòi thêm ô như lời giao việc
 GAP = HOI_MAU[:5]
 CACH = 'Muốn giao việc thì nhắc tên tôi'

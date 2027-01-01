@@ -26,7 +26,10 @@ _TU_HOI = re.compile(r"""\b(?:tai\ sao|vi\ sao|la\ gi|(?:nhu\ )?the\ nao|nhu\ na
 _VO_HAI = re.compile(r'\b(?:the nao|sao|gi|nao|luc nao|khi nao|bao nhieu) cung (?:duoc|on|tot)\b')  # "thế nào cũng được" không phải hỏi
 _LICH_SU = re.compile(r'\b(?:co )?(?:duoc|dc|on) (?:khong|ko|chu|chua)(?: (?:a|ban|em|anh|chi|nhi|nhe))?\W*$')  # đuôi lịch sự "được không?"
 _DUOI_HOI = re.compile(r'(?:\?|\b(?:khong|ko|chua|duoc chu|nhi|(?<!\d )sao|gi|nao|dau))\W*$')
-_CHU_DE = re.compile(r'\bve\b|:|["“]|\bten la\b')
+_BAI = r'\b(?:bai(?: viet| dang)?|video(?: ngan)?|clip|kich ban|reels|shorts|infographic|slide)(?: (?:ngan|moi))?'
+_CHU_DE = re.compile(rf'\bve\b|:|["“]|\bten la\b|{_BAI} (?=(?:tai|vi) sao\b)|{_BAI} (?:giai thich|huong dan|chi cach)\b')  # từ đây trở đi là đề bài
+# Đề bài tự nó là câu hỏi, dù có dấu hỏi: "Viết bài: Làm sao để...?", "Dựng video trả lời câu hỏi ..."
+_DE_HOI = re.compile(rf'{_BAI}(?:\s*:\s*(?:lam sao|lam the nao|(?:tai|vi) sao|co nen|khi nao nen|cach)\b| (?:de )?(?:tra loi|giai dap)(?: cho)? (?:cau hoi|thac mac)\b)')
 _O_DONG = re.compile(r'\n[^\n:]{2,40}:\s*\S')  # lời giao có dòng "Tên ô: nội dung"
 
 
@@ -41,6 +44,9 @@ def y_dinh(chu):
     if _MO_HOI.search(c):
         return 'hoi'
     giao, tu, hoi = bool(_MO_GIAO.search(c)), _TU_HOI.search(c), bool(_DUOI_HOI.search(c))
+    d = _DE_HOI.search(c)
+    if giao and d and not _TU_HOI.search(c[:d.start()]):
+        return 'giao'
     if _NHO.search(c) and (giao or _CO_LAM.search(c)):  # nhờ thẳng, dù viết dạng hỏi
         return 'chua_ro' if tu and hoi and not _LICH_SU.search(c) else 'giao'
     if not giao:
@@ -49,7 +55,7 @@ def y_dinh(chu):
         return 'chua_ro'
     if tu:
         d = _CHU_DE.search(c)
-        return 'hoi' if not d or d.start() > tu.start() else 'chua_ro' if hoi or '?' in c else 'giao'  # "Viết bài về vì sao cần quản lý kho": chữ hỏi nằm trong đề bài
+        return 'hoi' if not d or d.start() > tu.start() else 'chua_ro' if '?' in c or hoi and not re.match(_BAI, d[0]) else 'giao'  # "Viết bài về vì sao cần quản lý kho": chữ hỏi nằm trong đề bài
     if hoi and not _NHE.search(c):
         return 'hoi' if len(_LICH_SU.sub('', c).split()) <= 3 else 'chua_ro'  # "Bạn viết bài được không?" là hỏi khả năng
     return 'giao'

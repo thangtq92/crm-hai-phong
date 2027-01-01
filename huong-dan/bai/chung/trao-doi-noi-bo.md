@@ -59,7 +59,7 @@ Giao việc cho nhân sự AI ngay trong nhóm của họ:
 
 Hỏi nhân sự AI bằng lời thường: gõ @ chọn tên, viết câu hỏi, ví dụ Theo bạn nên viết bài về kho trước hay về sản xuất trước? Người đó trả lời trong đúng chủ đề. Phần này chỉ chạy khi người duyệt bản đã bật. Chưa bật, hoặc tháng này hết mức tiền, thì nhân sự AI nói rõ và chỉ trả lời theo sổ việc.
 
-Câu hỏi không bao giờ thành việc. Câu chưa rõ là hỏi hay giao, ví dụ Viết bài về kho được không?, thì nhân sự AI trả lời như câu hỏi và chỉ thêm cách giao việc. Muốn giao thì viết thẳng việc cần làm, ví dụ Viết giúp tôi bài về quản lý kho.
+Câu hỏi rõ ràng thì được trả lời, không ghi thành việc. Câu chưa rõ là hỏi hay giao, ví dụ Viết bài về kho được không?, thì nhân sự AI trả lời như câu hỏi và chỉ thêm cách giao việc. Muốn giao thì viết thẳng việc cần làm, ví dụ Viết giúp tôi bài về quản lý kho.
 
 - Câu hỏi và tối đa 12 tin trước đó của chính bạn trong chủ đề được gửi tới AI Claude. Không gửi tin của người khác, ảnh, tin nhóm khác, tin riêng.
 - Câu có dấu hiệu nói về khách, tiền, mật khẩu, số điện thoại, địa chỉ, đường dẫn thì CRM không gửi, nhân sự AI nói rõ để bạn hỏi lại.
