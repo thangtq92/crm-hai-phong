@@ -20,10 +20,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHAN_LOI = 8  # chia lõi mỗi dự án thành mấy bộ. Một bộ chạy trên một nhân, nên bộ dài nhất quyết định phải chờ bao lâu
-MANH = 2  # chia mỗi phần cho mấy máy GitHub. Đổi số này thì sửa cả matrix, outputs, SO, SO_PHAN trong kiem.yml
-# Giây của các bộ dài ở Trung tâm, đo trên GitHub 29/12, để chia đều hai máy. Bộ không ghi tính 5 giây, sai số chỉ làm lệch giờ chờ
-NANG_TT = dict(viec_dv_kiem=65, trao_doi_quyen_kiem=62, gio_nghi_kiem=48, qua_tai_kiem=38, du_an_moi=30, suc_khoe_kiem=28, cau_truc_kiem=28, kiem_tra=26, trao_doi_nhanh_kiem=25, on_dinh_kiem=25, ct_sua_kiem=24, sau_proxy=24, ra_ma_kiem=24,
-               khach_thue_kiem=19, thong_bao_kiem=17, doi_tac_kiem=16, noi_chuyen_kiem=16, bo_nao_kiem=16, viec_ngay_kiem=15, chay_don_kiem=15, toan_canh_kiem=14, hoi_tham_kiem=13, tu_len_kiem=12, trao_doi_kiem=11, mat_khau_kiem=11)
+MANH = {'trung-tam': 3}  # chia mỗi phần cho mấy máy GitHub, không ghi là 2. Trung tâm dài nhất nên ba máy. Đổi số này thì sửa cả matrix, outputs, SO, SO_PHAN trong kiem.yml
+# Giây của các bộ dài ở Trung tâm, đo trên GitHub 01/01/2027, để chia đều các máy. Lệch nhiều thì cuối lượt kiểm có dòng nhắc kèm số mới. Bộ không ghi tính 5 giây, sai số chỉ làm lệch giờ chờ
+NANG_TT = dict(cau_truc_kiem=95, viec_dv_kiem=69, trao_doi_quyen_kiem=64, ct_db_kiem=63, kd_tu_giao_kiem=55, nv_ai_phong_kiem=52, gio_nghi_kiem=49, ct_sua_kiem=44, nv_ai_kiem=39, qua_tai_kiem=38, kiem_dem_kiem=34, kiem_tra=34, ct_loi_kiem=33,
+               suc_khoe_kiem=31, huong_dan_quyen_kiem=29, kd_chac_kiem=29, du_an_moi=27, on_dinh_kiem=27, trao_doi_nhanh_kiem=26, xem_tu_xa_kiem=25, khach_thue_kiem=24, ra_ma_kiem=22, sau_proxy=22, da_tinh_nang_kiem=19, sao_luu_kiem=19, trao_doi_kiem=19,
+               pl_luong_kiem=18, chuyen_khach_kiem=17, doi_tac_kiem=17, thong_bao_kiem=17, viec_ngay_kiem=17, hoi_tham_kiem=16, mo_du_an_kiem=16, chay_don_kiem=15, toan_canh_kiem=15, noi_chuyen_kiem=14, phong_lap_trinh_kiem=14, khoa_ket_noi_kiem=13, tri_thuc_kiem=13,
+               tu_len_kiem=13, bo_nao_kiem=12, mat_khau_kiem=12, pl_chia_kiem=12, uu_tien_kiem=12, tc_cua_kiem=11, trao_doi_link_kiem=11, gioi_thieu_kiem=10, khach_mau_kiem=10, luoi_hay_loi_kiem=10, ns_diem_danh_kiem=10, nv_ai_ca_cn_kiem=10, tc_tu_xa_kiem=10)
 NHAN = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else 2
 HET_GIO = 900  # giây cho một bộ
 BO_QUA = {}  # tệp: lý do không chạy được trên Linux
@@ -67,13 +69,13 @@ def mot_minh(b):
     return b[1] in MOT_MINH or b[1] == 'loi/kiem_tra.py' and not set(b[2]).isdisjoint(LOI_DO_GIO)
 
 
-def chia(ds):
-    """Chia các bộ của một phần thành MANH mảnh nặng ngang nhau. Bộ phải chạy một mình thì chia trước, vì nó giữ cả máy."""
+def chia(ds, so=2):
+    """Chia các bộ của một phần thành so mảnh nặng ngang nhau. Bộ phải chạy một mình thì chia trước, vì nó giữ cả máy."""
     def nang(b):
         ten = os.path.basename(b[1])[:-3]
         giay = NANG_TT.get(ten, 5) if b[1].startswith('trung_tam/') else LOI_DO_GIO.get(b[2][0], 60) if b[2] else 10
         return giay * (4 if mot_minh(b) else 1)
-    manh = [[] for _ in range(MANH)]
+    manh = [[] for _ in range(so)]
     for b in sorted(ds, key=lambda b: (not mot_minh(b), -nang(b))):
         min(manh, key=lambda m: sum(map(nang, m))).append(b)
     assert sorted(b[0] for m in manh for b in m) == sorted(b[0] for b in ds) and all(manh), 'chia mảnh bị sót hoặc trùng bộ'
@@ -93,7 +95,7 @@ def danh_sach():
         ma, ten = os.path.relpath(f, H).replace(os.sep, '/').split('/')[1], os.path.basename(f)[:-3]
         if ten != 'kiem_luoi':
             ds.get(f'loi-{ma}', ds['loi-an-cung']).append((f'{ten} ({ma})', os.path.relpath(f, H), [], {}))
-    return {f'{k}-{i}': m for k, v in ds.items() for i, m in enumerate(chia(v), 1)}
+    return {f'{k}-{i}': m for k, v in ds.items() for i, m in enumerate(chia(v, MANH.get(k, 2)), 1)}
 
 
 def chay(bo):
@@ -122,6 +124,11 @@ def chay(bo):
     elif any(DONG_HONG.match(x) for x in ra.splitlines()):
         ly = 'mã thoát 0 nhưng có dòng báo hỏng'
     return ten, not ly, time.time() - bd, ly, ra
+
+
+def nang_cu(kq):
+    """Bộ của Trung tâm chạy lệch quá gấp đôi và quá 15 giây so với NANG_TT: bảng cân nặng đã cũ, các máy chia không đều. kq: [(tên tệp, giây)]."""
+    return {t: round(g) for t, g in kq if abs(g - (cu := NANG_TT.get(t, 5))) > 15 and not .5 <= g / cu <= 2}
 
 
 def cuoi(ra):
@@ -228,6 +235,9 @@ def main():
         phep = sum(int(m[1]) for r in kq if r[1] for m in [re.search(r'(\d+)/\1\b', cuoi(r[4]))] if m)
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
             f.write(f"{'_'.join(a.phan).replace('-', '_')}={len(kq) - len(hong)} {phep}\n")
+    tep = {b[0]: os.path.basename(b[1])[:-3] for b in ds if b[1].startswith('trung_tam/')}
+    if os.environ.get('GITHUB_ACTIONS') and (cu := nang_cu([(tep[r[0]], r[2]) for r in kq if r[1] and r[0] in tep])):  # máy khác nhanh chậm khác nhau, chỉ số của GitHub mới dùng được
+        print('::notice::Bảng NANG_TT trong ban-cat/kiem_linux.py đã cũ, sửa cho các máy xong cùng lúc: ' + ', '.join(f'{k}={v}' for k, v in cu.items()))
     if hong:
         print('HỎNG: ' + '; '.join(r[0] for r in hong))
     return 1 if hong or len(kq) != len(ds) else 0

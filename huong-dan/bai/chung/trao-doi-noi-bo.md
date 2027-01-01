@@ -11,7 +11,7 @@ Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười t
 
 ## Nhắn tin và trả lời theo chủ đề
 
-Bấm nút [[Chat]] ở góc trên bên phải, màn nào cũng có, trên máy tính và điện thoại. Số trên nút là số tin chưa đọc. Trên máy tính, menu bên trái tự thu gọn còn biểu tượng để màn chat rộng ra, rời màn thì menu trở lại như cũ.
+Trên máy tính, trong dự án thì bấm Chat nội bộ ở menu trái. Trên điện thoại và ở Trung tâm, bấm nút [[Chat]] ở góc trên bên phải, màn nào cũng có. Số bên cạnh là số tin chưa đọc. Trên máy tính, menu bên trái tự thu gọn còn biểu tượng để màn chat rộng ra, rời màn thì menu trở lại như cũ.
 
 :::hinh nb-chat Một nhóm đang trao đổi
 tao | Nút dấu cộng | Tạo nhóm chat, hoặc nhắn riêng cho một người.

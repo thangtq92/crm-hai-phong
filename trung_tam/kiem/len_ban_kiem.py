@@ -33,6 +33,16 @@ with May(8743) as m:
     c.execute("UPDATE tai_khoan SET ten_dang_nhap='quyetthang' WHERE ten_dang_nhap='chu'")
     c.commit()
     q = m.nguoi('quyetthang')
+    su = os.path.join(m.tam, 'trung-tam', 'lich-su-golive.md')
+    may_ghi(moi={'ma': B, 'so': '9.2', 'tom': 'lọc nhiều dự án; kèm 9.1 việc cũ', 'bo': 1, 'phep': 1, 'sua': [], 'ghi': '**Cập nhật**\n- Ô lọc tích được nhiều dự án cùng lúc: có logo trước tên. [màn: don; dự án: tat-ca]\n- Việc cũ đã lên.\n\n**Đã sửa lỗi**\n- Không có\n\n**Lỗi phát hiện, chưa sửa**\n- Hộp A: còn lỗi một.\n- Hộp A: còn lỗi hai.\n\n**Nguy cơ còn lại**\n- Lưu ý cũ'})
+    kt('lịch sử chưa có dòng nào của bản chờ: mọi dòng đều là mới, không hỏng màn', (g := q.get(D)[1]['moi']['gon']) and len(g['moi']) == 2 and g['cu'] == [], g)
+    with open(su, 'w', encoding='utf-8') as f:
+        f.write('## 9.1, 01/01/2027 08:00\n\n**Cập nhật**\n- việc cũ  đã lên [màn: don; dự án: tat-ca]\n\n**Nguy cơ còn lại**\n- Lưu ý cũ.\n\n## 9.0, 31/12/2026 08:00\n\n**Cập nhật**\n- x\n')
+    g = q.get(D)[1]['moi']['gon']
+    kt('hộp duyệt: biết đang chạy bản nào, tên bản bỏ đoạn kể các bản gộp', (g['tu'], g['tom']) == ('9.1', 'Lọc nhiều dự án'), g)
+    kt('chỉ nêu dòng mới so với bản đã lên, tách tên và chi tiết, ghi nơi dùng; dòng cũ gom riêng', g['moi'] == [{'ten': 'Ô lọc tích được nhiều dự án cùng lúc', 'ct': 'Có logo trước tên.', 'noi': ['Mọi dự án'], 'hinh': 'don'}] and g['sua'] == [] and g['nguy'] == [] and len(g['cu']) == 2, g)
+    kt('hai lỗi cùng chỗ không trùng tên', len({d['ten'] for d in g['ton']}) == 2, g['ton'])
+    os.remove(su)
     os.remove(TT)
     kt('máy chủ chưa cài: nói rõ, không duyệt được', q.get(D)[1] == {'duoc': True, 'co': False} and q.post(D, dict(viec='len', ma=B, cu=A, mat_khau=m.mk))[0] == 409, q.get(D))
     may_ghi()

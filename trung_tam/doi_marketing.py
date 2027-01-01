@@ -1,4 +1,4 @@
-"""Đội Marketing: Leader Marketing và 10 agent, sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Marketing hiện ra (phong_marketing.py).
+"""Đội Marketing: Leader Marketing và 11 agent, sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Marketing hiện ra (phong_marketing.py).
 Cách làm chi tiết của từng vai là skill cùng mã ở Trợ lý chuyên môn của dự án, nạp bằng Nhập gói. Kho mã công khai nên không để hướng dẫn, bối cảnh của công ty ở đây. Tên người ở ten_ai.py."""
 from .ten_ai import HO_TEN, goi
 
@@ -33,4 +33,6 @@ VAI = (
     _v('kiem-duyet', 7, 'Kiểm duyệt', 'Kiểm duyệt', [4], 'Bắt lỗi số liệu, lời hứa quá, giọng lệch, lộ thông tin', 'Bài chờ soát', 'Danh sách lỗi nặng, lỗi nhẹ', 'Không sửa bài rồi tự cho đạt'),
     _v('cham-khach', 8, 'Chăm khách tiềm năng', 'Chăm khách', [5], 'Chấm khách để lại tin và soạn sẵn câu trả lời', 'Nhu cầu của khách, đã bỏ tên và số', 'Điểm, câu hỏi tiếp, tin soạn sẵn', 'Không tự gửi, không hứa giá'),
     _v('quang-cao', 9, 'Đề bài quảng cáo', 'Đề bài quảng cáo', [5], 'Đổi mục tiêu chiến dịch thành đề bài, giao Phòng Quảng cáo chạy', 'Phiếu chiến dịch, trang đích, ngân sách đã duyệt', 'Đề bài đủ khách, lời mời, trần chi, mức dừng', 'Không tự bật chiến dịch, không tăng tiền'),
-    _v('do-luong', 10, 'Đo lường', 'Đo lường', [6], 'So số tuần với mục tiêu, chỉ ra điều phải đổi', 'Số của từng kênh, số khách để lại tin', 'Báo cáo tuần, ba việc đổi ở vòng sau', 'Không đoán số còn thiếu'))
+    _v('do-luong', 10, 'Đo lường', 'Đo lường', [6], 'So số tuần với mục tiêu, chỉ ra điều phải đổi', 'Số của từng kênh, số khách để lại tin', 'Báo cáo tuần, ba việc đổi ở vòng sau', 'Không đoán số còn thiếu'),
+    # Landing và website thuộc Marketing (chủ dự án chốt 01/01/2027). Giữ mã cũ để gói đã nạp vào dự án vẫn khớp
+    vai('media-', 'lam-landing', 11, 'Thợ landing page', 'Thợ landing', [3], 'Viết và dựng trang một mục tiêu, có form, xem đẹp trên điện thoại', 'Món bán, khách, lời mời, bằng chứng có thật', 'Link trang xem được, chỗ cần xác nhận', 'Không tự xuất bản, không bịa lời khen của khách'))

@@ -10,7 +10,7 @@ import logging
 import os
 import re
 
-from . import so_loi, trao_doi
+from . import phieu_lenh, so_loi, trao_doi
 from .nen import Loi, chuoi, lui_ngay, hom_nay, route, so_nguyen
 
 NOI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nhat_ky_yeu_cau')
@@ -24,6 +24,7 @@ BAT_BUOC = ('id', 'luc', 'phien', 'kieu', 'nguon', 'nguon_ten', 'nhom', 'tt', 'h
 CHU = {'hoi': 2000, 'ket_qua': 1500, 'van_de': 1000, 'giai_phap': 1000}
 MOI_TOI_DA = 100
 # Báo cáo của người làm (chủ dự án yêu cầu 30/12/2026). Từ mốc này, việc xong phải có đủ tk, phat_sinh, bai_hoc; dòng cũ thì có hay không cũng được
+PHIEU_TU = '2027-01-02T00:00'  # từ giờ này, tính năng và sửa lỗi phải có phiếu lệnh chuẩn trước khi làm (phieu_lenh.py)
 BAO_CAO_TU, TK = '2026-12-31T00:00', {'qt': 'Tài khoản chính', 'lc': 'Tài khoản thứ hai', 'th': 'Tài khoản thứ ba'}
 BAO_CAO = {'phat_sinh': 1000, 'bai_hoc': 1000}
 AGENT = ('phan-tich-nghiep-vu', 'trai-nghiem', 'kien-truc', 'thiet-ke', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len', 'dieu-phoi', 'pho-xay-dung', 'pho-chat-luong')
@@ -70,7 +71,12 @@ def loi_dong(d):
     return 'tự học phải có nguồn tham chiếu' if d['kieu'] == 'tu_hoc' and not tc else ''
 
 
+DO = {'moi', 'lai', 'ra', 'luot', 'agent'}  # số đo của phiên, lấy từ ban-cat/do_token.py --phien. Máy không đo được thì bỏ trống
+
+
 def _loi_bao_cao(d):
+    if 'do' in d and (not isinstance(d['do'], dict) or set(d['do']) != DO or any(type(v) is not int or v < 0 for v in d['do'].values())):
+        return 'do phải là {moi, lai, ra, luot, agent}, đều là số nguyên không âm, chép từ do_token.py --phien'
     if d.get('tk', '') not in ('', *TK):
         return 'tk phải là qt, lc hoặc th'
     if any(not isinstance(d.get(k, ''), str) or len(d.get(k, '')) > n for k, n in BAO_CAO.items()):
@@ -80,6 +86,8 @@ def _loi_bao_cao(d):
         return 'agent phải là [{ma: tên agent, viec, ket_qua}]'
     if d['luc'] >= BAO_CAO_TU and d['kieu'] == 'yeu_cau' and d['tt'] in ('xong', 'cho_len') and (thieu := [k for k in ('tk', *BAO_CAO) if not str(d.get(k, '')).strip()]):
         return 'việc xong phải có báo cáo, thiếu ' + ', '.join(thieu)
+    if 'phieu' in d or d['luc'] >= PHIEU_TU and d['kieu'] == 'yeu_cau' and d['nhom'] in ('tinh_nang', 'sua_loi') and d['tt'] != 'cho_ban':
+        return phieu_lenh.loi(d['phieu']) if 'phieu' in d else 'thiếu phieu: chạy ban-cat/phieu_lenh.py rồi điền đủ trước khi viết mã'
     return ''
 
 

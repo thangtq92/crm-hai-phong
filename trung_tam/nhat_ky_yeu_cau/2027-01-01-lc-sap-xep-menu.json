@@ -1,0 +1,114 @@
+[
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm và menu",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3gb6xS4KhvXQd1iAio",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "viec/lc-an-pham-menu",
+  "id": "lc-0101-sap-xep-menu",
+  "luc": "2027-01-01T10:35",
+  "tt": "cho_len",
+  "hoi": "Sắp xếp lại danh mục chức năng của hệ thống, các chức năng phụ để tăng UX, UI và gom các chức năng vào đúng Module, chủ đề, dự án. Làm ấn phẩm và menu trước, xong thì đẩy Golive luôn.",
+  "ket_qua": "Menu Quản trị và menu dự án gom đúng chủ đề. Không mất màn nào, quyền và đường dẫn giữ nguyên.",
+  "loai_vd": "hieu",
+  "van_de": "Nhóm đầu của menu dài, lẫn nhiều chủ đề.",
+  "giai_phap": "Chỉ đổi thứ tự và nhóm ở hai tệp khai menu, giữ nguyên mã màn để link cũ và ghim cũ vẫn chạy.",
+  "phat_sinh": "Một tiêu đề bài hướng dẫn mới làm trợ lý trả lời lạc câu hỏi, đã đổi tiêu đề",
+  "bai_hoc": "Đổi menu thì so tập mã màn với main bằng máy, không so bằng mắt",
+  "duyet": [],
+  "ban": "11.4",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử menu và ấn phẩm trên màn thật, máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, 2 vừa, 5 nhỏ; sửa chỗ nhận lại việc trống người, ghi rõ cách gửi lại khi bị trả"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt cách gom",
+    "luc": "2027-01-01T10:35"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T10:44"
+   },
+   {
+    "ten": "Kiểm thử riêng",
+    "luc": "2027-01-01T10:58"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm và menu",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3gb6xS4KhvXQd1iAio",
+  "nhom": "tu_van",
+  "tk": "lc",
+  "ma": "viec/lc-an-pham-menu",
+  "tt": "xong",
+  "loai_vd": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "luc": "2027-01-01T10:28",
+  "xong_luc": "2027-01-01T10:29",
+  "id": "lc-0101-lam-tiep-duoc-khong",
+  "hoi": "Bạn có làm tiếp được không?",
+  "ket_qua": "Làm tiếp được từ các nhánh đã đẩy lên GitHub.",
+  "van_de": "Các luồng trong dự án bị dừng giữa chừng.",
+  "giai_phap": "Đọc nhánh và sổ, lấy phần đã viết làm tiếp.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2027-01-01T10:29"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm và menu",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3gb6xS4KhvXQd1iAio",
+  "nhom": "tu_van",
+  "tk": "lc",
+  "ma": "viec/lc-an-pham-menu",
+  "tt": "xong",
+  "loai_vd": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "luc": "2027-01-01T10:32",
+  "xong_luc": "2027-01-01T10:33",
+  "id": "lc-0101-lay-duoc-gi",
+  "hoi": "Tài khoản đang làm là lc, bạn xem có lấy được gì dùng không?",
+  "ket_qua": "Lấy được phần Ấn phẩm AI tự điền đã viết gần xong; menu thì làm mới.",
+  "van_de": "Phần đã viết chưa soát bảo mật, chưa gộp.",
+  "giai_phap": "Gộp vào một nhánh, soát riêng rồi mới đưa lên.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2027-01-01T10:33"
+   }
+  ]
+ }
+]

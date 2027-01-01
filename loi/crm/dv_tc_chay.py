@@ -49,9 +49,12 @@ def vong_nay(db, l, bs):
 
 
 # ---------- Trần chi ----------
+GOC_GOI_Y = 900_000_000  # mã lượt từ số này là lần nhờ AI điền phiếu (dv_ap_goi_y), không phải lượt của Trợ lý
+
+
 def da_dung(db):
-    """(số lượt, USD) hôm nay. Một vòng của một lượt tính là một lượt; bước đang chạy tính theo mức cao nhất."""
-    r = db.execute('SELECT COUNT(DISTINCT luot_id*100+vong),COALESCE(SUM(usd),0) FROM dv_tc_goi WHERE ngay=?', (hom_nay(),)).fetchone()
+    """(số lượt, USD) hôm nay. Gợi ý điền phiếu chỉ tính tiền, không ăn vào số lượt. Một vòng của một lượt tính là một lượt; bước đang chạy tính theo mức cao nhất."""
+    r = db.execute('SELECT COUNT(DISTINCT CASE WHEN luot_id<? THEN luot_id*100+vong END),COALESCE(SUM(usd),0) FROM dv_tc_goi WHERE ngay=?', (GOC_GOI_Y, hom_nay())).fetchone()
     return r[0], round(r[1], 4)
 
 
@@ -116,6 +119,14 @@ def _mo(db, l, b, bs):
     threading.Thread(target=_nen, args=(g, b['id'], b['cong'], m, C.khoa(b['cong']), s), daemon=True, name='tro-ly').start()
 
 
+SAU_DOI = []  # hàm(db, mã lượt) chạy sau mỗi lần một lượt đổi trạng thái, ví dụ dv_ap_ke_hoach.khop
+
+
+def bao(db, lid):
+    for ham in SAU_DOI:
+        ham(db, lid)
+
+
 def tiep(db, lid, gui='can'):
     """Mở mọi bước tới lượt, rồi tính lại trạng thái cả lượt. Gọi khi đang giữ khóa ghi, sau mỗi lần một bước đổi.
     gui: bước cổng phien tới lượt thì 'can' mở phiên nếu chưa có phiên nào đang làm, 'luon' mở phiên mới, '' không mở vì phiên đang ở đây."""
@@ -134,6 +145,7 @@ def tiep(db, lid, gui='can'):
     tt = {b['tt'] for b in bs}
     moi = 'dang' if 'dang' in tt else 'hong' if 'hong' in tt else 'cho_ai' if 'cho' in tt else 'cho_duyet'
     sua(db, 'dv_tc_luot', lid, dict(tt=moi, updated=bay_gio(), **tom(bs), xong=bay_gio() if moi in ('cho_duyet', 'hong') else ''))
+    bao(db, lid)
 
 
 def tom(bs):
@@ -197,12 +209,17 @@ def _nen(g, bid, cong, m, khoa, s):
             db.commit()
 
 
-def _luu(db, g, bid, cong, m, r, loi, mat):
+def chot_tien(db, g, cong, m, r, loi, mat):
+    """Gọi xong: thay số giữ chỗ trong sổ bằng số thật. Dùng chung với dv_ap_goi_y."""
     if r:
         usd = r['usd'] if r['usd'] is not None else C.tien(db, cong, m, r['vao'], r['ra'])
         sua(db, 'dv_tc_goi', g, dict(tt='hong' if loi else 'xong', vao=r['vao'], ra=r['ra'], usd=usd))
     else:  # không nhận được trả lời thì có thể vẫn bị tính tiền: giữ mức cao nhất đã giữ chỗ
         sua(db, 'dv_tc_goi', g, dict(tt='hong', **({} if mat else {'usd': 0})))
+
+
+def _luu(db, g, bid, cong, m, r, loi, mat):
+    chot_tien(db, g, cong, m, r, loi, mat)
     b = one(db.execute("SELECT * FROM dv_tc_buoc WHERE id=? AND goi_id=? AND tt='dang'", (bid, g)))
     if not b:
         return

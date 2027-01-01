@@ -4,7 +4,7 @@ hoi: Làm sao để đơn không sai giá, sai địa chỉ?
 tom: Chọn khách, chọn món, để CRM tính ưu đãi, rồi đọc lại đơn cho khách trước khi lưu.
 ai: sale, cskh
 man: don
-tep: loi/web/js/don.js, loi/web/js/ban-kem.js, loi/crm/ban_kem.py, loi/crm/api_don.py, loi/crm/du_an.py, loi/crm/don_chan.py
+tep: loi/web/js/don.js, loi/web/js/dong-bo.js, loi/web/js/ban-kem.js, loi/crm/ban_kem.py, loi/crm/api_don.py, loi/crm/du_an.py, loi/crm/don_chan.py
 tiep: khach-xin-giam-gia, so-hay-hoan
 ---
 Đơn sai một số nhà hay một mức giá là mất tiền ship và mất khách. Phiếu lên đơn kiểm giúp bạn từng phần trước khi lưu.
@@ -20,7 +20,12 @@ Giao | Địa chỉ, phí giao, ngày hẹn
 
 Ở màn Đơn hàng, bấm [[Lên đơn]]. Phiếu mở ra, bên trái là khách, bên phải là hàng.
 
-Bấm mà chỉ hiện lời giải thích là dự án chưa bật đẩy đơn sang POS Cake. Lúc đó bạn lên đơn ở POS Cake, CRM tự lấy về sau ít phút. Muốn lên ngay ở CRM thì nhờ Chủ hệ thống bật ở màn Đồng bộ POS.
+Dự án lấy đơn từ POS Cake phải bật đẩy đơn một lần thì mới lên đơn ở CRM được:
+
+- Chủ hệ thống bấm [[Lên đơn]]: CRM hỏi kho xuất hàng và quyền của khóa, bấm [[Bật đẩy đi]] là xong, phiếu lên đơn mở ra luôn. Từ đó đơn lên, sửa, hủy ở CRM tự sang POS Cake.
+- Người khác bấm mà chỉ hiện lời giải thích thì lên đơn ở POS Cake, CRM tự lấy về sau ít phút, và nhờ Chủ hệ thống bật.
+
+Mỗi dự án bật riêng. Bật rồi thì đừng lên lại cùng một đơn ở POS Cake, sẽ thành hai đơn.
 
 :::hinh don-len-khach Chọn khách bên trái, chọn hàng bên phải
 tim | Gõ số điện thoại hoặc tên | Khách đã có trong CRM thì hiện ngay để chọn.

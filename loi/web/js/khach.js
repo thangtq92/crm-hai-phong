@@ -63,7 +63,8 @@
       ve(el, html`
         <div class="dau"><h1>Khách hàng</h1><div class="nhom-nut khach-nut">
           ${xuat ? html`<a class="nut" download data-xuat>${icon('tai')}Xuất Excel</a>` : ''}
-          ${nhap ? html`<button type="button" class="nut" data-nhap>${icon('len')}Nhập khách</button>` : ''}</div></div>
+          ${nhap ? html`<button type="button" class="nut" data-nhap>${icon('len')}Nhập khách</button>` : ''}
+          ${App.co('ghi') ? html`<button type="button" class="nut chinh" data-khach-moi>${icon('them')}Thêm khách</button>` : ''}</div></div>
         <div class="khach-tab" role="group" aria-label="Nhóm khách" data-nhom-host></div>
         <div class="khach-cong-cu">
           <div class="khach-tim">${icon('tim')}<input type="search" name="q" value="${S.q}" placeholder="Tìm trong danh sách" aria-label="Tìm trong danh sách" autocomplete="off" enterkeyhint="search" maxlength="100"></div>
@@ -226,6 +227,7 @@
       on(el, 'change', '.phan-trang [name=moi]', s => doi({ moi: +s.value }));
       on(el, 'click', '.phan-trang [data-trang]', b => doi({ trang: +b.dataset.trang }).then(() => { scrollTo(0, 0); $('tbody tr', bang)?.focus({ preventScroll: true }); }));
       on(el, 'click', '[data-nhap]', () => App.nhapKhach());
+      on(el, 'click', '[data-khach-moi]', () => App.suaKhach());
       on(el, 'click', '[data-them]', b => App.menu(b, [
         giao && d.ds.length && { ten: 'Chọn để giao khách', icon: 'xong', lam: () => { tat = true; capNhat(); } },
         nhap && { ten: 'Nhập từ Excel', icon: 'len', lam: () => App.nhapKhach() },

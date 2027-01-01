@@ -81,7 +81,8 @@ def tong(x):
         ra.append(dict(ma=k, ten=ten, ta=ta, skill=ma, co=bool(s and s['bat']), tho=s['ten'] if s else '', viec_mau=json.loads(s['viec_mau']) if s else [], dau_vao=json.loads(s['dau_vao']) if s else [], so=so.get(k, trong_),
                        khuon=[dict(id=d['id'], ten=d['ten'], giu=d['giu'], link=lk[d['id']][:1]) for d in kh if d['loai'] == k]))
     ly = dv_tc_mo.ly_do(db)
-    return dict(loai=ra, ngay=NGAY_DO, tu_gui=not ly, ly_do=ly, quyen=dict(dat=x.co('ghi'), giao=x.co('hm_giao'), khuon=x.co('hm_duyet') and x.co('ghi'), ql=T.la_ql(x), so=x.co('kpi')))
+    nguoi = rows(db.execute('SELECT id,name,active FROM users ORDER BY name'))  # Trung tâm mở màn này không có danh sách người của dự án
+    return dict(loai=ra, toi=x.user['id'], nguoi=nguoi, ngay=NGAY_DO, tu_gui=not ly, ly_do=ly, quyen=dict(dat=x.co('ghi'), giao=x.co('hm_giao'), khuon=x.co('hm_duyet') and x.co('ghi'), ql=T.la_ql(x), so=x.co('kpi')))
 
 
 def mot(x):
@@ -90,6 +91,7 @@ def mot(x):
     a = one(db.execute(f"SELECT {_COT},COALESCE(u.name,'') ten_dat,COALESCE(k.ten,'') ten_khuon FROM {_TU} LEFT JOIN users u ON u.id=a.boi LEFT JOIN dv_ap k ON k.id=a.khuon_id WHERE a.id=?", (i,)))
     l = a['luot_id'] and one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (a['luot_id'],)))
     _them(db, [a])
+    a['hm_id'] = (db.execute('SELECT id FROM dv_hm WHERE ap_id=? AND bo=0', (i,)).fetchone() or [None])[0]
     sua, ra = A.sua_duoc(x, a), dict(don=a, de='', de_goc='', dau_vao=[], bai='', sua_gi='', soat=[], gop_y='', buoc=[], gui=None)
     thay = LU.thay_het(x) or x.user['id'] in (a['boi'], a['phu_id'])
     if l and thay:  # khuôn thì cả đội xem được sản phẩm, còn đề bài, số liệu và bản chốt chỉ người trong cuộc đọc

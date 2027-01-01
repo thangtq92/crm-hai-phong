@@ -19,13 +19,14 @@ GON = open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'pmk-buoc.js'), encoding=
 
 with May(8761) as m:
     kt = m.kt
-    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 11), ('Media', doi_media, 'media-', 17), ('Quảng cáo', doi_quang_cao, 'qc-', 13)):
+    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 12), ('Media', doi_media, 'media-', 16), ('Quảng cáo', doi_quang_cao, 'qc-', 13)):
         v = doi.VAI
-        kt(f'đội {ten} đủ vai, mã không trùng', len(v) == so and len({x['ma'] for x in v}) == so and all(x['ma'].startswith(tien) for x in v))
+        kt(f'đội {ten} đủ vai, mã không trùng', len(v) == so and len({x['ma'] for x in v}) == so and all(x['ma'].startswith(tien) for x in v if x['ma'] != 'media-lam-landing'))
         kt(f'đội {ten}: mã vai hợp lệ, vai nào cũng có gương mặt', all(re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,59}', x['ma']) and os.path.exists(os.path.join(GOC, 'trung_tam', 'web', 'img', f"dt-{x['ma']}.svg")) for x in v))
         kt(f'đội {ten}: bước nào cũng có người, vai nào cũng có điều không làm', {n for x in v for n in x['buoc']} == {b[0] for b in doi.BUOC} and all(x['khong'] for x in v))
         kt(f'đội {ten}: tên gọn trên dãy bước đủ sáu', len(re.search(rf"{tien[:-1]}: {{ man:.*?gon: \[(.*?)\]", GON).group(1).split("', '")) == len(doi.BUOC))
         kt(f'đội {ten}: cổng đứng sau bước có thật', len(doi.CONG) == 2 and {c[2] for c in doi.CONG} <= {b[0] for b in doi.BUOC})
+    kt('thợ landing page thuộc Phòng Marketing, không còn ở Media', [d for d, D_ in (('mkt', doi_marketing), ('media', doi_media)) for x in D_.VAI if x['ma'] == 'media-lam-landing'] == ['mkt'])
     # Luật rút từ Msmile phải khớp số đang dùng thật trong mã của Msmile
     ma = {t: open(os.path.join(GOC, 'du_an', 'msmile', t + '.py'), encoding='utf-8').read() for t in ('ads', 'api_camp', 'mau_qc')}
     luat = ' '.join(b[0] for b in doi_quang_cao.BAI_HOC)
@@ -44,11 +45,11 @@ with May(8761) as m:
     goi = {'loai': 'goi-tro-ly', 'ban': 1, 'ctx': [], 'skill': [{'ma': x, 'ten': x, 'tang': 'lam', 'huong_dan': 'Viết ngắn'} for x in ('mkt-bien-tap', 'media-bien-kich', 'qc-truc-so', 'mkta', 'viec-khac')]}
     r = tn.post('/tiep-thi/api/dv/tc/goi/nhap', {'goi': goi})
     kt('nạp gói vai vào dự án', r[0] == 200, r)
-    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 10), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 16)):
+    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 11), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 15)):
         r = chu.get(f'{D}?doi={doi}')
         kt(f'{doi}: tự chọn dự án, thấy đúng vai đã nạp', r[0] == 200 and r[1]['da']['ma'] == 'tiep-thi' and r[1]['co_so'] and r[1]['thieu'] == thieu and [v['ma'] for v in r[1]['vai'] if v['nay']] == [ma], r)
     kt('chỗ kẹt nào cũng biết mình ở bước mấy', all(n['buoc'] in range(7) for n in r[1]['nghen']) and [n['buoc'] for n in r[1]['nghen'] if 'đề bài video' in n['chu']] == [3], r[1]['nghen'])
-    kt('thiếu vai thì báo ở chỗ kẹt', any('thiếu 16 vai' in n['chu'] for n in r[1]['nghen']), r[1]['nghen'])
+    kt('thiếu vai thì báo ở chỗ kẹt', any('thiếu 15 vai' in n['chu'] for n in r[1]['nghen']), r[1]['nghen'])
     b = tn.post('/tiep-thi/api/media/bai', {'ten': 'VIDEOBIMAT', 'san_pham': 'CRM', 'muc_tieu': 'khach_dn'})
     r = chu.get(f'{D}?doi=media')
     kt('đề bài video vào đúng bước', b[0] == 200 and r[1]['buoc'][2]['chinh'][0] == 1, (b, r[1]['buoc']))
@@ -75,6 +76,29 @@ with May(8761) as m:
     kt('đếm khách theo tình trạng, nhắc khách để quá một ngày', r['khach']['tong'] == 3 and r['khach']['tre'] == 1 and any('1 khách' in n['chu'] for n in r['nghen']), r['khach'])
     kt('không trả tên khách', 'KHACHBIMAT' not in json.dumps(r))
     kt('đội lạ, dự án lạ thì từ chối', chu.get(D + '?doi=la')[0] == 400 and chu.get(D + '?da=khong-co')[0] == 404)
+    # Lọc nhiều dự án: trống là tất cả, chọn nhiều thì cộng lại, một dự án tắt không kéo mất số của dự án kia
+    r2 = chu.post('/tt/api/du-an/tao', {'loai': 'dich_vu', 'ma': 'tiep-hai', 'ten': 'Tiếp Hai', 'khach': 'Khách B', 'doi_lam': '', 'nhom': ['Video'], 'quan_ly': i_tn, 'kem_toi': True,
+                                        'giai_doan': [{'ten': 'Nền tảng', 'bd': '2026-12-01', 'kt': '2027-03-01'}], 'hang_muc': [{'ten': 'Việc mẫu', 'gd': 0}], 'cau_cam': [], 'nguoi': []})
+    tn.post('/tiep-hai/api/dv/tc/goi/nhap', {'goi': goi})
+    tn.post('/tiep-hai/api/media/bai', {'ten': 'VIDEOBIMAT2', 'san_pham': 'CRM', 'muc_tieu': 'khach_dn'})
+    tn.post('/tiep-hai/api/dv/tc/luot', {'skill': 'media-bien-kich', 'de': 'VIECBIMAT', 'dau_vao': {}, 'so_luong': 2, 'cong_lam': 'chep', 'cong_kiem': 'chep'})
+    so = lambda da: (lambda j: (j['buoc'][2]['chinh'][0], j['buoc'][2]['dang'], j['chon'], j['dv']))(chu.get(f'{D}?doi=media{da}')[1])  # noqa: E731
+    ca = ['tiep-thi', 'tiep-hai']
+    kt('mặc định là tất cả dự án, số được cộng lại', r2[0] == 200 and so('') == (2, 2, [], ca), so(''))
+    kt('chọn một dự án thì chỉ số của nó, chọn nhiều thì cộng', so('&da=tiep-hai') == (1, 1, ['tiep-hai'], ['tiep-hai']) and so('&da=tiep-thi,tiep-hai') == (2, 2, ca, ca), so('&da=tiep-hai'))
+    r = chu.get(f'{D}?doi=media')[1]
+    kt('gộp nhiều dự án: chỗ kẹt ghi tên dự án, cổng không mở nhầm một nơi, biết vai nạp ở đâu', all(n['chu'].startswith(('Tiếp thị: ', 'Tiếp Hai: ')) for n in r['nghen']) and not any(c['dich'] for c in r['cong'])
+       and next(v['o'] for v in r['vai'] if v['ma'] == 'media-bien-kich') == ca and len(r['nghen']) <= 10, r['nghen'])
+    kt('dự án nào cũng có tên, loại, chỗ cho logo', all(set(x) == {'ma', 'ten', 'loai', 'logo'} for x in r['du_an']), r['du_an'])
+    from trung_tam import phong_marketing as PM
+    rong = {'vai': {}, 'video': {'buoc': [0] * 6, 'tre': 0, 'cho_chi': 0}, 'cong': '', 'tre': 0, 'cho_lau': 0, 'cd': [0, 0]}
+    kt('gộp nhiều dự án đều chưa nạp đội thì vẫn nhắc nạp, có dự án đã nạp thì mới bỏ bớt câu nhắc', any('thiếu 12 vai' in k['chu'] for k in PM.nghen_da('a', 'mkt', rong, 12, 'A', False)) and not PM.nghen_da('a', 'mkt', rong, 12, 'A'))
+    kt('bảng chọn dự án chuyển trang qua App.roi, App.diToi: gán location.href thì điện thoại bấm không đi đâu', 'pmkMo(b.dataset.pmkDen' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'phong-marketing.js'), encoding='utf-8').read() and not any('location.href =' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', t), encoding='utf-8').read() for t in ('phong-marketing.js', 'loc-da.js')))
+    kt('một mã lạ trong nhiều mã thì báo, không lặng lẽ bỏ qua; quá nhiều mã thì từ chối', chu.get(D + '?da=tiep-thi,khong-co')[0] == 404 and chu.get(D + '?da=' + ','.join(f'x{i}' for i in range(41)))[0] == 400)
+    chu.post('/tt/api/du-an/bat', {'ma': 'tiep-hai', 'bat': False})
+    r = chu.get(f'{D}?doi=media')[1]
+    kt('một dự án tắt: vẫn có số của dự án kia và nói rõ thiếu ai', r['co_so'] and r['buoc'][2]['chinh'][0] == 1 and 'Tiếp Hai' in r['loi'] and 'Tiếp thị' not in r['loi'], r['loi'])
+    r = chu.get(D)[1]
     kt('chỉ Chủ hệ thống xem được', [n.get(D)[0] for n in (tn, m.nguoi('hr'), m.nguoi('gd'))] == [403] * 3)
     kt('cổng ghi đúng thứ đang đếm', [c['don_vi'] for c in r['cong']] == ['chiến dịch chưa bắt đầu', 'việc chờ duyệt'])
     t = chu.post('/tt/api/du-an/bat', {'ma': 'tiep-thi', 'bat': False})

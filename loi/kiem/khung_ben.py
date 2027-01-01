@@ -56,6 +56,14 @@ def kiem(t):
     ok('nút Chat chỉ có khi người đó mở được Chat', '$(\'[data-nav="chat-nb"]\', g)' in ap and 'if (coChat)' in ap)
     ok('nút Lùi đóng ngăn menu chứ không rời màn', 'App.nganMo?.()' in loi and 'App.ngan(false)' in loi and 'setTimeout(lopHop' in ap)
     ok('ngăn mở thì phía sau không bấm trúng', 'p.inert = mo' in ap)
+    # ---- Dự án trên máy tính bỏ thanh trên cùng, lối tìm và thêm khách nằm ở đầu menu (chủ dự án yêu cầu 01/01/2027) ----
+    may = acss.split('@media (min-width: 861px) {', 1)[1].split('\n}', 1)[0]
+    ok('máy tính: dự án không có thanh trên, màn dùng hết chiều cao', '.bo-tren { --cao-tren: 0px; } .bo-tren .tren { display: none; }' in may and "classList.add('bo-tren')" in js and 'bo-tren' not in tt, may)
+    dau = js.split('<div class="ben-khach">', 1)[1].split('</div>', 1)[0]
+    ok('đầu menu có Tìm khách, Thêm khách; vai không được xem khách thì không có', '${coKhach ? html`<div class="ben-khach">' in js and 'data-mo-tim' in dau and '${sua ? html`<button type="button" data-them-khach' in dau, dau)
+    ok('bấm Tìm khách thì ô tìm hiện nổi', '.bo-tren .tren:has(> .tim.mo-ra) { display: block; position: fixed;' in may)
+    ok('bỏ thanh trên vẫn còn lối tải lại và số tin chat chưa đọc khi nhóm menu đang gập', 'MUC_TAI_LAI' in js and 'a.muc[data-nav=chat-nb]:has(em:not(:empty)) { display: flex; }' in acss)
+    ok('màn Khách hàng có nút Thêm khách', 'data-khach-moi' in man('khach'))
     ok('nút Chat trên điện thoại đủ rộng để bấm', 'width: 44px; min-height: 44px' in _khoi(acss, '.tren .nut-chat'))
     ok('Trung tâm có phát tệp khung', "'khung-app.js'" in _doc('trung_tam', 'tep.py') and "'khung-app.css'" in _doc('trung_tam', 'tep.py'))
 

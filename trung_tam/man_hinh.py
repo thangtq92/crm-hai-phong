@@ -104,6 +104,7 @@ MAN = {
     'phong-quang-cao': ('Phòng Quảng cáo', 'Quảng cáo từng dự án lãi hay lỗ, camp nào nên tắt, nên tăng, đội đang làm gì.', 'cot', 'cot', '#1f9d6b'),
     'phong-lap-trinh': ('Phòng Công nghệ', 'Từ kế hoạch, giao việc, làm, lên bản tới báo cáo và rút kinh nghiệm.', 'may', 'duong', '#7a5bd0'),
     'cau-truc': ('Cấu trúc mã', 'Phần mềm nối với nhau ra sao, sửa một chỗ thì đụng tới đâu, nên dọn chỗ nào trước.', 'may', 'duong', '#7a5bd0'),
+    'dac-ta': ('Hồ sơ sản phẩm', 'Đặc tả và kế hoạch CRM Hải Phong Core, sửa và duyệt từng phần.', 'chep', 'duong', '#2f62b5'),
     'lo-trinh': ('Lộ trình phần mềm', 'Cả hành trình làm CRM: đã làm gì, đang làm gì, sắp làm gì.', 'lich', 'duong', '#2f62b5'),
     'nhat-ky': ('Nhật ký', 'Ai đã làm gì, lúc nào.', 'viec', 'bang', '#5b6f8c'),
 }

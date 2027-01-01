@@ -1,5 +1,5 @@
 """API Xưởng ấn phẩm của dự án Dịch vụ. Luật ở dv_ap.py, câu đọc ở dv_ap_doc.py. Dùng chung quyền màn với Lịch nội dung. Duyệt, trả lại, gửi sang Claude, chạy lại đi qua /api/dv/tc/luot."""
-from . import dv_ap as A, dv_ap_doc as D, dv_mkt as M
+from . import dv_ap as A, dv_ap_doc as D, dv_ap_goi_y as GY, dv_mkt as M
 from .core import route
 
 MAN = 'lich-noi-dung'
@@ -23,6 +23,16 @@ def mot(x):
 @route('GET', '/api/dv/ap/so', quyen='kpi')
 def so(x):
     return D.so(x)
+
+
+@route('GET', '/api/dv/ap/goi-y', quyen=MAN)
+def goi_y(x):
+    return GY.mot(x) if x.q.get('id') else GY.san(x)
+
+
+@route('POST', '/api/dv/ap/goi-y', quyen=MAN)
+def hoi_goi_y(x):
+    return GY.hoi(x, x.body)
 
 
 @route('POST', '/api/dv/ap', quyen=MAN)

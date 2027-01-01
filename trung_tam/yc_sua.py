@@ -89,6 +89,7 @@ def xoa(uid, ids):
                 d.execute("UPDATE yc_muc SET tt='xoa',hoi='',tieu='',ly='',gui='',phien='',doi=?,doi_boi=? WHERE id=?", (luc, uid, r['id']))
         G.ghi_doi(d, ds, 'xoa', uid, luc)
         A.bo_theo_muc(d, [r['khoa'] for r in ds])
+        d.executemany('DELETE FROM yc_phieu WHERE id=?', [(r['id'],) for r in ds])
         nhat_ky(uid, 'Sổ yêu cầu', 'Xóa ' + ', '.join(Y.ma(r['id']) for r in ds))
     yc_bao.het_cho()
     return {'so': len(ds)}
