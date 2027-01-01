@@ -9,8 +9,15 @@ mkdir -p "$T"
 P="python3 -X utf8 -u -B ban-cat/ra-soat"
 $P/sinh_mau.py "$T/mau" || exit 1
 export MAU_THU=$T/mau
-CONG_BM=8842 $P/bao_mat.py . --tam "$T" > "$T/1.txt" 2>&1 & A=$!
-CONG_BM=8844 $P/tan_cong.py . --tam "$T" > "$T/2.txt" 2>&1 & B=$!
+# Bốn cổng liền nhau đang trống: hai phiên cùng chạy mà chung cổng thì bên này đăng nhập nhầm vào máy bên kia, báo hỏng oan
+C=$(python3 -c '
+import os, socket
+def trong(c):
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", c)) != 0
+print(next(c for c in (8842 + (os.getpid() * 4 + i * 4) % 1000 for i in range(250)) if all(trong(c + k) for k in range(4))))') || exit 1
+CONG_BM=$C $P/bao_mat.py . --tam "$T" > "$T/1.txt" 2>&1 & A=$!
+CONG_BM=$((C + 2)) $P/tan_cong.py . --tam "$T" > "$T/2.txt" 2>&1 & B=$!
 wait $A; a=$?
 wait $B; b=$?
 grep -hv '^ĐẠT' "$T/1.txt" "$T/2.txt"
