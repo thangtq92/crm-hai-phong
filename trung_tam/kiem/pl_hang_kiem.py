@@ -21,7 +21,7 @@ def viec(i, ngay, *ma, tt='xong', **k):
 
 
 r = H.tinh([], '2026-12-25')
-kt('chưa có việc nào: đủ 12 agent, không điểm, không hạng, không huy hiệu', set(r) == set(S.AGENT) == {v['ma'] for v in DOI.VAI} - {'truong'} and all(not x['diem'] and x['hang'] is None and x['cap']['so'] == 1 and not any(h['dat'] for h in x['huy']) for x in r.values()))
+kt('chưa có việc nào: đủ 14 agent, không điểm, không hạng, không huy hiệu', set(r) == set(S.AGENT) == {v['ma'] for v in DOI.VAI} - {'truong'} and all(not x['diem'] and x['hang'] is None and x['cap']['so'] == 1 and not any(h['dat'] for h in x['huy']) for x in r.values()))
 r = H.tinh([viec(1, 30, 'kiem-thu', bai_hoc='Có bài'), viec(2, 30, 'kiem-thu', 'bao-mat', tt='cho_len'), viec(3, 30, 'bao-mat', tt='dang'), viec(4, 30, 'bao-mat', kieu='tu_hoc'), viec(5, 30), viec(6, 30, 'thiet-ke', 'thiet-ke')], '2026-12-25')
 kt('điểm: lên bản 10, chờ lên 5, bài học 3; việc dở, việc tự học, việc không ghi ai thì không có điểm', [r[m]['diem'] for m in ('kiem-thu', 'bao-mat', 'thiet-ke', 'kien-truc')] == [18, 5, 10, 0], {m: x['diem'] for m, x in r.items()})
 kt('một việc ghi trùng agent chỉ tính một lần', r['thiet-ke']['viec'] == 1)
@@ -54,7 +54,7 @@ kt('chất lượng không đổi điểm, cấp, hạng', all(H.tinh([hong], '2
 kt('chưa có việc thì nói rõ', H.chat_luong(0, 0, 0)['chu'] == 'Chưa có việc nào để đo' and 'Chưa đủ số' in H.chat_luong(3, 1, 2)['chu'])
 from trung_tam import doi_marketing, doi_media, doi_quang_cao, phong_marketing as PM  # noqa: E402
 bon = [v['ma'] for v in DOI.VAI] + [v['ma'] for D in (doi_marketing, doi_media, doi_quang_cao) for v in PM._vai(D, []) if v['chat']['chu']]
-kt('đủ 54 agent của bốn phòng; ba phòng ngoài Công nghệ ai cũng có ô chất lượng', len(bon) == len(set(bon)) == 54, len(bon))
+kt('đủ 58 agent của bốn phòng; ba phòng ngoài Công nghệ ai cũng có ô chất lượng', len(bon) == len(set(bon)) == 58, len(bon))
 so_kiem = open(os.path.join(GOC, 'trung_tam', 'kiem', 'so_hai_vai_kiem.py'), encoding='utf-8').read()
 kt('danh sách người kiểm khớp bài kiểm Sổ', repr(H.KIEM) in so_kiem)
 x = H.ho_so()

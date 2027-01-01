@@ -99,14 +99,15 @@ with May360(0) as m:
     kt('hai màn dùng chung phần nhớ cảnh và tên hiện ngay', all("CanhNho('" + n in doc('web/js/' + f) for n, f in (('van-phong', 'vp-boi-canh.js'), ('bo-nao', 'bo-nao-canh.js'))) and all('TenNhanh?.giu(' in doc('web/js/' + f) for f in ('vp-san.js', 'bo-nao-3d.js', 'bo-nao-vu-tru.js')))
     # ---------- Văn phòng Agent: cả bốn phòng AI ngồi chung ----------
     sys.path.insert(0, os.path.dirname(GOC))
+    from trung_tam import doi_lap_trinh, nv_ai_ca
     from trung_tam.ten_ai import HO_TEN
     vs = doc('web/js/va-san.js')
-    o_dau = {i: p for p, ds in re.findall(r"\b(gd|hop2|media|it): '([^']+)'", vs.split('CHO = ', 1)[1].split('}).flatMap', 1)[0]) for i in ds.split()}
+    o_dau = {i: p for p, ds in re.findall(r"\b(gd|hop2|media|it|le|sale): '([^']+)'", vs.split('CHO = ', 1)[1].split('}).flatMap', 1)[0]) for i in ds.split()}
     nu = set(re.search(r"NU = new Set\('([^']+)'", vs)[1].split())
-    kt('mã agent khai chỗ ngồi, khai gương mặt đều có thật', len(o_dau) == 16 and not set(o_dau) - set(HO_TEN) and nu <= set(HO_TEN), (set(o_dau) | nu) - set(HO_TEN))
-    tat = lambda i: o_dau.get(i) or ('mkt' if i.startswith('mkt-') else 'sale' if i.startswith('media-') else 'hop1' if i.startswith('qc-') else 'vh')  # noqa: E731
-    dong = {p: sum(tat(i) == p for i in HO_TEN) for p in ('gd', 'mkt', 'media', 'it', 'hop2', 'vh', 'sale', 'hop1')}
-    CHO_NGOI = {'gd': 4, 'mkt': 6, 'media': 4, 'it': 4, 'hop2': 6, 'vh': 8, 'sale': 23, 'hop1': 8}  # bàn và ghế trong vp-mat-bang.js
+    kt('mã agent khai chỗ ngồi, khai gương mặt đều có thật', len(o_dau) == 21 and not set(o_dau) - set(HO_TEN) and nu <= set(HO_TEN), (set(o_dau) | nu) - set(HO_TEN))
+    tat = lambda i: o_dau.get(i) or {'cn': 'vh', 'mkt': 'mkt', 'media': 'sale', 'qc': 'hop1'}['cn' if i in {v['ma'] for v in doi_lap_trinh.VAI} else nv_ai_ca.VAI[i]['doi']]  # noqa: E731
+    dong = {p: sum(tat(i) == p for i in HO_TEN) for p in ('gd', 'mkt', 'media', 'it', 'hop2', 'vh', 'sale', 'hop1', 'le')}
+    CHO_NGOI = {'gd': 4, 'mkt': 6, 'media': 4, 'it': 4, 'hop2': 6, 'vh': 8, 'sale': 23, 'hop1': 8, 'le': 2}  # bàn và ghế trong vp-mat-bang.js
     kt('phòng nào cũng đủ ghế cho agent ngồi, không ai phải đứng', all(dong[p] <= CHO_NGOI[p] for p in dong), dong)
     kt('chỉ Chủ hệ thống có màn Văn phòng Agent', 'van-phong-ai' in chu.get(T + 'toi')[1]['user']['quyen'] and not any('van-phong-ai' in u.get(T + 'toi')[1]['user']['quyen'] for u in (gd, hr, a)))
     kt('đang mở tòa nhà mà trình duyệt tắt hình 3D thì mở lại về mặt bằng một tầng, không tắt đi tắt lại', re.search(r"hong: \(\) => \{[^}]*VP\.canhHong\(", doc('web/js/vp-khung.js')))
