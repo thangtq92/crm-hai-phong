@@ -1,0 +1,49 @@
+[
+ {
+  "id": "lc-0101-kiem-dem-11-9",
+  "luc": "2027-01-01T18:58",
+  "phien": "Giao từ chat 01/01",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "kiem",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "viec/lc-kiem-dem-11-9",
+  "hoi": "Không kiểm nữa, gộp vào bản chính rồi Golive. Kiểm thêm sau 12 giờ đêm nay, ở tài khoản lc.",
+  "phieu": {
+   "muc_tieu": "Kiểm lại bản 11.9 sau 0 giờ ngày 02/01/2027",
+   "pham_vi": "Hồ sơ sản phẩm, Kế hoạch, Phiếu lệnh ở Duyệt việc",
+   "phai": [
+    "Bắt đầu sau 0 giờ ngày 02/01/2027",
+    "Rà bảo mật lần hai phần vừa vá: phieu_lenh.py, yc_tu_xa.py, dac_ta.py",
+    "Thử trên máy tính và điện thoại"
+   ],
+   "khong": [
+    "Kiểm trên dữ liệu thật",
+    "Tự đổi nội dung đặc tả, kế hoạch"
+   ],
+   "xong": [
+    "Có kết quả ghi vào dòng này, lỗi tìm ra có bước tái hiện"
+   ],
+   "vi_du": ""
+  },
+  "ket_qua": "GIAO VIỆC lc: sau 0 giờ ngày 02/01/2027 kiểm lại bản 11.9 theo phiếu ở dòng này.",
+  "loai_vd": "",
+  "van_de": "Phần vá sau khi agent bảo mật soát chưa được rà độc lập lần hai. Một bài trong trung_tam/kiem_tra.py (Hồ sơ được khóa bù) đọc tệp đúng lúc đang ghi nên thỉnh thoảng hỏng.",
+  "giai_phap": "Rà lại phần vá; cho hàm da_khoa chờ thêm khi tệp còn trống.",
+  "duyet": [],
+  "ban": "11.9",
+  "tien_trinh": [
+   {
+    "ten": "Giao lc",
+    "luc": "2027-01-01T19:05"
+   },
+   {
+    "ten": "Kiểm sau 0 giờ",
+    "luc": ""
+   }
+  ]
+ }
+]
