@@ -177,20 +177,21 @@ def ky_mot(x):
 
 def ds_dot(x):
     q, nay, loc, hd = x.q, hom_nay(), x.q.get('loc') or '', doc_int(x.q.get('hd_id'), 'Hợp đồng')
-    KHOA = {'': '1', 'mo': "d.xong=''", 'qua': "d.xong='' AND d.han<>'' AND d.han<:nay", 'sap': "d.xong='' AND d.han>=:nay AND d.han<=:sap", 'xong': "d.xong<>''", 'chua_nhac': dv_thu.CHUA_NHAC}
+    KHOA = {'mo': "d.xong=''", 'qua': dv_thu.QUA, 'sap': "d.xong='' AND d.han>=:nay AND d.han<=:sap", 'xong': "d.xong<>''", 'chua_nhac': dv_thu.CHUA_NHAC}
+    KHOA = {'': '1', 'nhap': 'h.tt=0'} | {k: f'h.tt>0 AND {dk}' for k, dk in KHOA.items()}  # bản nháp chưa phải nợ, như chuông: đứng mục riêng, không cộng vào ô nào khác
     M.doc_chon(loc, KHOA, 'Bộ lọc')
-    tu, a = 'FROM dv_dot d JOIN dv_hd h ON h.id=d.hd_id AND h.bo=0 WHERE d.bo=0 AND (:hd=0 OR h.id=:hd OR h.cha_id=:hd)', dict(nay=nay, sap=cong_ngay(nay, D.MUC_NHAC[1]), hd=hd)
+    tu, a = 'FROM dv_dot d JOIN dv_hd h ON h.id=d.hd_id AND h.bo=0 WHERE d.bo=0 AND (:hd=0 OR h.id=:hd)', dict(nay=nay, sap=cong_ngay(nay, D.MUC_NHAC[1]), hd=hd)
     if ky := dv_loc_ky.doc(q):  # ?tg=: theo hạn thanh toán
         tu, a = tu + ' AND d.han>=:k1 AND d.han<=:k2', a | dict(k1=ky[0], k2=ky[1])
-    so = one(x.db.execute('SELECT ' + ','.join(f'COALESCE(SUM({dk}),0) so_{k or "tat_ca"},COALESCE(SUM(CASE WHEN {dk} THEN d.tien END),0) tien_{k or "tat_ca"}' for k, dk in KHOA.items()) + f',COALESCE(SUM(d.tien IS NULL),0) chua_nhap {tu}', a))
+    so = one(x.db.execute('SELECT ' + ','.join(f'COALESCE(SUM({dk}),0) so_{k or "tat_ca"},COALESCE(SUM(CASE WHEN {dk} THEN d.tien END),0) tien_{k or "tat_ca"},COALESCE(SUM({dk} AND d.tien IS NULL),0) trong_{k or "tat_ca"}' for k, dk in KHOA.items()) + f',COALESCE(SUM(d.tien IS NULL),0) chua_nhap {tu}', a))
     moi, trang = M.trang(q)
-    d = rows(x.db.execute(f"SELECT d.id,d.hd_id,d.ten,d.tien,d.han,d.can,d.xong,d.updated,h.ten hd_ten,h.so hd_so,h.loai hd_loai,COALESCE(h.cha_id,h.id) goc_id {tu} AND {KHOA[loc]} ORDER BY d.xong<>'',d.han='',d.han,d.id LIMIT :moi OFFSET :bo", a | dict(moi=moi, bo=(trang - 1) * moi)))
+    d = rows(x.db.execute(f"SELECT d.id,d.hd_id,d.ten,d.tien,d.han,d.can,d.xong,d.updated,h.ten hd_ten,h.so hd_so,h.loai hd_loai,h.tt hd_tt,COALESCE(h.cha_id,h.id) goc_id {tu} AND {KHOA[loc]} ORDER BY d.xong<>'',d.han='',d.han,d.id LIMIT :moi OFFSET :bo", a | dict(moi=moi, bo=(trang - 1) * moi)))
     cho = {}
     for k in K.tat(x.db)[0] if any(not r['xong'] for r in d) else ():
         if k['ben'] != 'khach':
             cho[k['goc_id']] = cho.get(k['goc_id'], 0) + k['cho_nt'] + k['thieu'] + k['chua_ghi']
     for r in d:  # số kỳ của cả cây hợp đồng còn chưa nghiệm thu xong, khách dễ dựa vào đó để giữ tiền
         r['cho_nt'] = 0 if r['xong'] else cho.get(r.pop('goc_id'), 0)
-        r['tre'] = not r['xong'] and bool(r['han']) and r['han'] < nay
+        r['tre'] = r['hd_tt'] > 0 and not r['xong'] and bool(r['han']) and r['han'] < nay
     dv_thu.them(x.db, d, nay)
     return {'ds': d, 'tong': so[f'so_{loc or "tat_ca"}'], 'trang': trang, 'moi': moi, 'so': so, 'sua': x.co('hd_sua')}

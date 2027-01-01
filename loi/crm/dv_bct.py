@@ -58,9 +58,7 @@ def _chi_so(db, ky, loai='thang'):
         yield dau + (f"{_so(k['thuc'])}{dv_}" if k['thuc'] is not None else 'chưa có số') + (f", mục tiêu {_so(k['muc'])}{dv_}" if k['muc'] is not None else '') + (', chưa đủ số các tuần' if k['thieu'] and k['thuc'] is not None else '')
 
 
-def thang_cua(tu):
-    """Tháng của một tuần (thứ Hai `tu`) là tháng chứa thứ Năm, nên mỗi tuần chỉ nằm trong một báo cáo tháng."""
-    return cong_ngay(tu, 3)[:7]
+thang_cua = dv_suc.thang_cua
 
 
 def trich(db, tu):
@@ -101,7 +99,7 @@ def ghep(ds, trong=TRONG):
 def soan(db, tu):
     """Chữ soạn sẵn cho tuần bắt đầu thứ Hai `tu` → {mục: chữ}. Trạng thái chờ và việc sắp tới tính lúc soạn."""
     den, nay = cong_ngay(tu, 6), hom_nay()
-    ds = viec_tuan(db, tu) | {'so': list(_chi_so(db, min(den, nay)[:7])), 'cho': cho_khach(db), 'toi': sap_toi(db, max(tu, nay), cong_ngay(den, 7))}
+    ds = viec_tuan(db, tu) | {'so': list(_chi_so(db, dv_suc.thang_so(tu, nay))), 'cho': cho_khach(db), 'toi': sap_toi(db, max(tu, nay), cong_ngay(den, 7))}
     return _che(db, ghep(ds) | (trich(db, tu) or {}))
 
 

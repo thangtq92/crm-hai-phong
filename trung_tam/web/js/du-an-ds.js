@@ -7,7 +7,7 @@ App.DaDs = (() => {
   const NHANH = [['khach', 'Khách'], ['don', 'Đơn'], ['bao-cao', 'Báo cáo']];
   /* [khóa, chữ, màu, màn trong dự án] */
   const VIEC = [['qua_han', 'việc quá hạn', 'do', 'viec?muc=qua_han'], ['su_co_mo', 'sự cố đang mở', 'do', 'viec?kind=su_co'], ['chua_giao_ai', 'khách chưa giao ai', 'vang', 'khach?owner=0']];
-  const VIEC_DV = [['tre', 'hạng mục trễ hạn', 'do', 'ke-hoach'], ['cho_hp', 'chờ mình duyệt', 'vang', 'cho-duyet'], ['chua', 'chưa giao người làm', 'vang', 'ke-hoach']];
+  const VIEC_DV = [['tre', 'hạng mục trễ hạn', 'do', 'ke-hoach?tt=tre'], ['cho_hp', 'chờ Hải Phong duyệt', 'vang', 'cho-duyet'], ['chua_giao', 'chưa giao người làm', 'vang', 'ke-hoach?tt=mo&lam=chua']];
   const LOC = { chay: d => d.trang_thai === 'chay', can: d => can(d), tat: d => !['chay', 'dang_mo'].includes(d.trang_thai) };
   const dv = d => d.loai === 'dich_vu', hong = d => ['loi', 'thieu'].includes(d.trang_thai), mo = d => d.trang_thai === 'chay' && d.vao;
   const cacViec = d => d.trang_thai === 'tat' ? [] : (dv(d) ? VIEC_DV : VIEC).map(([k, chu, mau, man]) => ({ so: (dv(d) ? d.dich_vu : d.viec)?.[k] || 0, chu, mau, man })).filter(v => v.so);

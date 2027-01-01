@@ -3,6 +3,7 @@
 Hạng mục đi một chiều: 0 đang làm -> 1 chờ Hải Phong duyệt -> 2 chờ khách duyệt -> 3 xong. Hạng mục không cần khách duyệt thì từ 1 sang thẳng 3.
 Trả sửa ở bước nào cũng về 0 và bắt buộc có lý do. Trạng thái chỉ đổi qua buoc(), không sửa thẳng cột tt.
 Khách chưa đăng nhập: người của Hải Phong ghi lại kết quả khách duyệt, kèm tên người duyệt, ngày và bằng chứng."""
+import math
 import re
 
 from . import core, du_an, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hs, dv_ht, dv_ket_qua, dv_mkt, nhan, quyen  # noqa: F401 dv_ht, dv_hs khai thêm bảng
@@ -75,6 +76,11 @@ def nguoi_duyet(db):
 
 
 SAU_XONG = []  # hàm (db, hạng mục) chạy khi một hạng mục được duyệt xong ở Kế hoạch
+
+
+def phan_tram(a, b):
+    """Phần trăm tròn số, nửa thì lên, giống Math.round trên màn. Mọi chỗ ghi phần trăm xong của dự án dùng chung."""
+    return math.floor(a / b * 100 + .5) if b else 0
 
 
 def chua_giao(h):

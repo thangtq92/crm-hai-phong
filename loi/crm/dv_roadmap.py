@@ -69,11 +69,11 @@ def xem(db, cot, dk, a, theo):
     dat = xong
     for q, c in chang.items():
         dat += c['tong']
-        c.update(toi=dat * 100 // max(1, tong), dich=dich.get(q))
+        c.update(toi=dv.phan_tram(dat, tong), dich=dich.get(q))
     mo.sort(key=lambda h: h.pop('xep'))
     gui = mo[:DONG]
     day = {h['id']: h for h in rows(db.execute(f'{cot} WHERE h.id IN({K._hoi(gui)})', [h['id'] for h in gui]))} if gui else {}
-    return dict(nay=nay, theo=theo, tong=tong, xong=xong, bat=xong * 100 // max(1, tong), gap=sum(c['gap'] for c in chang.values()), giao=sum(c['giao'] for c in chang.values()),
+    return dict(nay=nay, theo=theo, tong=tong, xong=xong, bat=dv.phan_tram(xong, tong), gap=sum(c['gap'] for c in chang.values()), giao=sum(c['giao'] for c in chang.values()),
                 chang=[c for q, c in chang.items() if c['tong'] or q not in (SAU, KHONG)], hang=_xep_hang(db, theo, dem), ds=[day[h['id']] | h for h in gui], thieu=len(mo) - len(gui))
 
 

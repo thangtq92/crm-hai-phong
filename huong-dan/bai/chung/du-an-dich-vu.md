@@ -213,7 +213,7 @@ Mở màn [[Đội ngũ]] trước khi giao thêm việc.
 :::hinh dv-doi-ngu Màn Đội ngũ
 loc | Hàng ô phía trên | Bấm [[Quá tải]] hoặc [[Còn rảnh]] để lọc.
 tai | [[Phải xong trong 7 ngày tới]] | Có giờ dự tính thì so với {{loi/crm/dv_quan_ly.py:GIO_TUAN}} giờ một tuần, chưa có giờ thì đếm hạng mục.
-tre | Trễ, Vướng | Hỏi người này trước.
+tre | Trễ, chưa gửi duyệt, và Vướng | Hỏi người này trước. Việc trễ đã gửi duyệt thì xem ở ô Trễ hạn của Kế hoạch.
 dung | [[Đúng hạn]] | Số hạng mục xong đúng hạn trên số đã xong có đặt hạn.
 :::
 
@@ -283,4 +283,4 @@ vao | [[Vào]] | Mở thẳng dự án.
 
 Số ở khối này là số lúc đang xem, không theo kỳ chọn ở đầu trang. Dự án dịch vụ không cộng vào doanh số công ty.
 
-Màn Dự án cũng ghi trên từng dự án: bao nhiêu hạng mục trễ hạn, chờ mình duyệt, chưa giao người làm. Bấm vào số là mở đúng màn trong dự án đó.
+Màn Dự án cũng ghi trên từng dự án: bao nhiêu hạng mục trễ hạn, chờ Hải Phong duyệt, chưa giao người làm. Bấm vào số là mở đúng danh sách trong dự án đó.

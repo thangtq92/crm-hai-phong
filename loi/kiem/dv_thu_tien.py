@@ -94,6 +94,33 @@ def kiem(t):
     ok('hợp đồng đã thanh lý mà tiền chưa về vẫn báo', f'dot{d3}' in ma(kt_id), ma(kt_id))
     t.sql('UPDATE dv_hd SET tt=1 WHERE id=?', h1)
 
+    # ---------- Một cách tính nợ quá hạn ----------
+    qua = lambda: (lambda d, td: (d['tong'], d['so']['so_qua'], d['so']['tien_qua'], sum(r['qua'] for r in td['ds']), sum(r['tien_qua'] for r in td['ds']), d['so']['so_chua_nhac']))(ql.get('dv/dot', loc='qua')[1], ql.get('dv/dot/tien-do')[1])  # noqa: E731
+    cu = qua()
+    nhap = dot('Đợt nháp', '9.000.000', ng(-3), h2)
+    ok('hợp đồng nháp không tính nợ quá hạn, giống chuông', cu[:5] == (1, 1, 87_654_321, 1, 87_654_321) and qua() == cu and not any(i.startswith(f'dotq{nhap}:') for i in ma(kt_id)), (cu, qua(), ma(kt_id)))
+    d = ql.get('dv/dot', loc='nhap')[1]
+    ok('đợt của bản nháp vẫn mở ra sửa được ở mục riêng, mọi mục cộng lại đủ', {r['ten'] for r in d['ds']} == {'Đợt a', 'Đợt nháp'} and d['tong'] == d['so']['so_nhap'] == 2 and not any(r['tre'] for r in d['ds']) and d['so']['so_mo'] + d['so']['so_xong'] + d['so']['so_nhap'] == d['so']['so_tat_ca'], d)
+    mu = lambda: [m['chu'] for m in ql.get('dv/hd')[1]['mu'] if 'quá hạn chưa ghi' in m['chu']]  # noqa: E731
+    for tt in (1, 3):
+        t.sql('UPDATE dv_hd SET tt=? WHERE id=?', tt, h1)
+        ok(f'hợp đồng ở trạng thái {tt}: ô Quá hạn, tiến độ, chuông, Chỗ dễ bỏ sót cùng ra một đợt', qua() == cu and len(mu()) == 1 and '1 đợt' in mu()[0] and sum(i.startswith((f'dotq{d2}:', f'doth{d2}:')) for i in ma(kt_id)) == 1, (qua(), mu(), ma(kt_id)))
+    t.sql('UPDATE dv_hd SET tt=1 WHERE id=?', h1)
+    trong = dot('Đợt quá hạn chưa nhập tiền', '', ng(-4))
+    s = ql.get('dv/dot')[1]['so']
+    ok('đợt quá hạn chưa nhập tiền được đếm riêng theo từng mục', (s['so_qua'], s['trong_qua'], s['tien_qua'], s['trong_xong']) == (2, 1, 87_654_321, 0) and s['trong_mo'] == 2, s)
+    ql.post('dv/dot/bo', id=trong)
+    pl = moi('dv/hd', ten='Phụ lục 1', loai='pl', cha_id=h1, tien='50.000.000')
+    ql.post('dv/hd/tt', id=pl, tt=1)
+    d5 = dot('Đợt của phụ lục', '50.000.000', ng(30), pl)
+    td = {r['id']: r for r in ql.get('dv/dot/tien-do')[1]['ds']}
+    for i in (h1, pl):
+        d = ql.get('dv/dot', hd_id=i)[1]
+        ok('bấm một dòng đã thu: ra đúng các đợt, đúng số đã thu của dòng đó', {r['hd_id'] for r in d['ds']} == {i} and (d['so']['so_tat_ca'], d['so']['so_xong'], d['so']['tien_xong'], d['so']['so_qua']) == tuple(td[i][k] for k in ('dot', 'xong', 'thu', 'qua')), (td[i], d['so']))
+    for i in (d5, nhap):
+        ql.post('dv/dot/bo', id=i)
+    t.sql('UPDATE dv_hd SET bo=1 WHERE id=?', pl)
+
     # ---------- Ai thấy tiền ----------
     ok('không có quyền xem tiền thì không vào được đợt, tiến độ, sổ nhắc, kể cả người theo dõi hợp đồng', all(m.get(p, id=d2)[0] == 403 for m in (cmo, a, ph) for p in ('dv/dot', 'dv/dot/tien-do', 'dv/dot/nhac')) and all(m.post(p, id=d2, cach='goi')[0] == 403 for m in (cmo, a, ph) for p in ('dv/dot/nhac', 'dv/dot/nhac/bo')))
     ok('kế toán xem được, vai chỉ xem thì không ghi được', kt.get('dv/dot/nhac', id=d2)[0] == 200 and kt.get('dv/dot/tien-do')[0] == 200 and kt.post('dv/dot/nhac', id=d2, cach='goi')[0] == 403)

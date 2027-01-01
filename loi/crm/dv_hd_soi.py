@@ -72,11 +72,13 @@ def _dieu_khoan(db, dk, theo):
 
 def _tien(db, dk, nay):
     """Không kèm con số tiền nào, chỉ nói chỗ lệch."""
-    for r in rows(db.execute("""SELECT h.id,h.ten,h.tien,COUNT(d.id) so,COALESCE(SUM(d.tien),0) tong,COALESCE(SUM(d.tien IS NULL),0) trong,COALESCE(SUM(d.xong='' AND d.han<>'' AND d.han<?),0) qua,COALESCE(SUM(d.xong='' AND d.han>=? AND d.han<=?),0) sap
-            FROM dv_hd h LEFT JOIN dv_dot d ON d.hd_id=h.id AND d.bo=0 WHERE h.bo=0 AND h.tt IN(1,2) AND h.loai IN('hd','pl') GROUP BY h.id""", (nay, nay, cong_ngay(nay, GAN)))):
+    for r in rows(db.execute("""SELECT h.id,h.ten,h.tt,h.tien,COUNT(d.id) so,COALESCE(SUM(d.tien),0) tong,COALESCE(SUM(d.tien IS NULL),0) trong,COALESCE(SUM(d.xong='' AND d.han<>'' AND d.han<?),0) qua,COALESCE(SUM(d.xong='' AND d.han>=? AND d.han<=?),0) sap
+            FROM dv_hd h LEFT JOIN dv_dot d ON d.hd_id=h.id AND d.bo=0 WHERE h.bo=0 AND h.tt IN(1,2,3) AND h.loai IN('hd','pl') GROUP BY h.id""", (nay, nay, cong_ngay(nay, GAN)))):
         den = f"#hop-dong?tab=tien&hd_id={r['id']}"
         if r['qua']:
             yield 'do', f'"{r["ten"]}" có {r["qua"]} đợt quá hạn chưa ghi thanh toán', den
+        if r['tt'] == 3:  # đã thanh lý: tiền chưa về vẫn phải thu, như chuông; ba chỗ dưới không còn sửa được nữa
+            continue
         if r['sap'] and any(d['cho_nt'] or d['thieu'] or d['chua_ghi'] for d in dk if d['hd_id'] == r['id'] or d['goc_id'] == r['id']):
             yield 'cam', f'"{r["ten"]}" sắp tới đợt thanh toán mà còn kỳ chưa nghiệm thu xong, dễ bị giữ tiền', den
         if r['tien'] and r['so'] and not r['trong'] and r['tong'] != r['tien']:

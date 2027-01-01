@@ -52,6 +52,11 @@ def kiem(t):
     ok('số tiền đọc đúng, chưa chi để trống chứ không thành 0', c['ngan_sach'] == 10_000_000 and c['da_chi'] is None and c['kpi'][0]['thuc'] is None and c['muc_do'] == 'xam', c)
     for ten, k in (('kênh lạ', dict(kenh=['x'])), ('ngày ngược', dict(tu=ng(5), den=ng(1))), ('tiền âm', dict(ngan_sach='-5')), ('tiền là chữ', dict(ngan_sach='nhiều')), ('trạng thái lạ', dict(tt=9)), ('chỉ số trùng tên', dict(kpi=[{'ten': 'A'}, {'ten': 'a'}])), ('chạy mà không có ngày', dict(tu='', den='')), ('thiếu tên', dict(ten=' '))):
         ko('chiến dịch sai bị chặn: ' + ten, ql.post('dv/cd', **{**cd, **k}), (400,))
+    c2 = [moi(ql, 'dv/cd', ten=f'Chiến dịch phụ {n}', ngan_sach=ns, da_chi=chi) for n, (ns, chi) in enumerate((('10.000.000', '5.000.000'), ('', '20.000.000')))]
+    tien = ql.get('dv/cd')[1]['tien']
+    ok('đã dùng bao nhiêu phần trăm: chỉ so phần chi của chiến dịch có ngân sách, phần chi ngoài để riêng', tien == dict(ngan_sach=20_000_000, da_chi=25_000_000, chua_nhap=1, chi_co_ns=5_000_000, chi_ngoai=20_000_000), tien)
+    for i in c2:
+        ql.post('dv/cd/bo', id=i)
     kc = a.get('dv/cd')[1]
     ok('người phụ trách thấy chiến dịch nhưng không thấy ngân sách', kc['tong'] == 1 and 'ngan_sach' not in kc['ds'][0] and kc['tien'] is None and 'ngan_sach' not in a.get('dv/cd/mot', id=c1)[1], kc)
     ok('người khác không thấy', b.get('dv/cd')[1]['tong'] == 0 and b.get('dv/cd/mot', id=c1)[0] == 404 and b.post('dv/cd/so', id=c1, kpi=[])[0] == 404 and b.post('dv/cd/loi', id=c1, nd='x')[0] == 404)
@@ -150,7 +155,13 @@ def kiem(t):
     s = ql.get('dv/tong')[1]['dk']
     ok('sức khỏe có lý do và đường tới', s['muc'] in ('la', 'cam', 'do', 'xam') and len(s['phan']) >= 7 and all(p['ly_do'] and p['href'].startswith('#') for p in s['phan']) and s['viec'], s)
     ok('nhân viên không thấy đánh giá cả dự án', a.get('dv/tong')[1]['dk']['muc'] is None and not a.get('dv/tong')[1]['dk']['phan'])
+    from crm import dv_suc as S
+    t2 = ql.get('dv/tuan')[1]['tu']
+    doi = [S.thang_so(t2, ng(0)), ng(0)[:7]]  # tuần vắt hai tháng thuộc tháng trước: đặt chỉ số mẫu vào đúng tháng của tuần, xem xong trả lại
+    t.sql('UPDATE dv_kpi SET thang=? WHERE thang=?', *doi)
     noi, khach = ql.get('dv/tuan')[1]['mkt'], ql.get('dv/tuan', khach=1)[1]['mkt']
+    ok('báo cáo tuần nội bộ, bản gửi khách lấy chỉ số cùng một tháng', noi['thang'] == khach['thang'] == doi[0], noi['thang'])
+    t.sql('UPDATE dv_kpi SET thang=? WHERE thang=?', *doi[::-1])
     ok('báo cáo tuần có chiến dịch, bài, chỉ số, rủi ro', noi['cd'] and noi['bai_dang']['so'] == 1 and noi['kpi'] and noi['rr'], noi)
     ok('bản gửi khách không có rủi ro, tiền, người viết, bài trễ', not khach['rr'] and 'ngan_sach' not in str(khach) and 'viet_id' not in str(khach) and not khach['bai_tre']['so'], khach)
 

@@ -68,6 +68,9 @@ def _dk_goc(x):
         i = doc_int(lam[1:], 'Người phía khách')
         dks.append(f'(h.dt_lam=? OR h.dt_duyet=? OR {dv_ben_khach.CUNG})')
         a += [i, i, i]
+    elif lam[:1] == 'c':  # chỉ người làm chính, như ô Ai đang giữ việc ở Tổng quan
+        dks.append('h.lam_id=?')
+        a.append(doc_int(lam[1:], 'Người làm chính', 1))
     elif lam:
         dks.append(dv_cung_lam.LAM)  # tính cả người cùng làm
         a += [x.user['id'] if lam == 'toi' else doc_int(lam, 'Người làm')] * 2
@@ -103,7 +106,7 @@ def _ngoai_ky(x):
 
 @route('GET', '/api/dv/hm', quyen=MAN)
 def ds(x):
-    """?q= &gd= &tt=0..3|chua|dang|mo|tre|cho|vuong|hoan|khong_han|khach_tre &lam=<id>|k<mã người phía khách>|toi|ngoai|chua &nhom= &uu= &cd= &ben=hp|khach &dk=<điều khoản>|0 &tg=<kỳ, xem dv_loc_ky> &tg_cot=han|gui &xep=han|uu|moi|cho &trang= &moi_trang=
+    """?q= &gd= &tt=0..3|chua|dang|mo|tre|cho|vuong|hoan|khong_han|khach_tre &lam=<id>|c<id, chỉ người làm chính>|k<mã người phía khách>|toi|ngoai|chua &nhom= &uu= &cd= &ben=hp|khach &dk=<điều khoản>|0 &tg=<kỳ, xem dv_loc_ky> &tg_cot=han|gui &xep=han|uu|moi|cho &trang= &moi_trang=
     &gom=1: xếp theo giai đoạn, kèm gom [{id, ten, tong, xong, tre}] từng giai đoạn; &gap=3,0: các giai đoạn đang thu gọn, không trả dòng (0 là chưa xếp).
     &gom=nguoi|ben|nhom|dk|cha: gom theo người làm, bên làm, loại, điều khoản; mỗi dòng có gk là khóa nhóm của nó."""
     q, (truoc, a) = x.q, _dk(x)
