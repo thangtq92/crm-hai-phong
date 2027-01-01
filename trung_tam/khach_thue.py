@@ -175,10 +175,11 @@ def _lay(x):
     return k
 
 
-def _tinh(k, co_thu):
+def _tinh(k, co_thu=None):
+    """co_thu: danh sách đọc số máy chủ một lần rồi đưa vào, khỏi mở lại tệp cho từng khách. None: tự đọc."""
     kq = _doc_kq(k['ma'])
     cho = _cho(k, kq)
-    return khach_ds.tinh(k, kq, cho, cho and _lau(k), co_thu)
+    return khach_ds.tinh(k, kq, cho, cho and _lau(k), bool(may().get('thu')) if co_thu is None else co_thu)
 
 
 @route('GET', '/tt/api/khach-thue', vai=('chu',))

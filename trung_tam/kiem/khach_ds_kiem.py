@@ -173,6 +173,9 @@ def ben_doc(m):
     with open(os.path.join(os.environ['HP_KHACH_KQ'], 'ban-cu.json'), 'w', encoding='utf-8') as f:
         json.dump({'trang_thai': 'chay', 'nguoi': 3, 'byte': 10, 'kich_hoat': True, 'sao_luc': ngay(0) + 'T03:20:00'}, f)
     kt('nhắc thử khôi phục chỉ khi máy chủ đã cài phần đó', nhac_thu() == [] and nhac_thu(thu=True) == ['Quá 30 ngày chưa thử khôi phục'], nhac_thu(thu=True))
+    os.remove(os.path.join(os.environ['HP_KHACH_KQ'], 'moi-mo.json'))
+    sc = chu.get(f"{D}/so-cuu?id={ds['moi-mo']['id']}")
+    kt('Sơ cứu khách chưa có số nào: nói chưa biết, không lỗi; khách không có thì báo rõ', sc[0] == 200 and {s['ten'] for s in sc[1]['so'] if s['chu'] is None} >= {'Tài khoản đang mở', 'Dung lượng', 'Sao lưu gần nhất', 'Thử khôi phục'} and chu.get(f'{D}/so-cuu?id=99999')[0] == 404, sc)
     kt('chỉ Chủ hệ thống xem được', all(m.nguoi(t).get(D + q)[0] == 403 for t in ('hr', 'gd', 'a') for q in ('', '?loc=hoi')))
     kt('ô lọc lạ thì báo', chu.get(D + '?loc=la')[0] == 400 and set(khach_ds.LOC) == {'chay', 'xem', 'han', 'qua', 'hoi'})
 

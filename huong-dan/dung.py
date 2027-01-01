@@ -26,7 +26,7 @@ RA, SO = os.path.join(DAY, 'ra'), os.path.join(DAY, 'da-soat.json')
 BAN = '_ban'  # khóa trong da-soat.json: đã đối chiếu lịch sử Golive tới bản nào
 AI = {'sale': 'Nhân viên sale', 'cskh': 'Chăm sóc khách', 'truong_nhom': 'Trưởng nhóm', 'quanly': 'Quản lý', 'giam_doc': 'Giám đốc', 'marketing': 'Marketing', 'moi_nguoi': 'Mọi nhân viên'}
 # Bài vận hành: trong CRM chỉ Chủ hệ thống đọc, kể cả khi người khác mở được màn của bài
-CHI_CHU = ('suc-khoe-he-thong', 'ket-noi-va-khoa', 'giu-ban-sao-du-lieu', 'khach-thue-phan-mem', 'doi-tac-gioi-thieu')
+CHI_CHU = ('suc-khoe-he-thong', 'ket-noi-va-khoa', 'giu-ban-sao-du-lieu', 'khach-thue-phan-mem', 'so-cuu-khach-thue', 'doi-tac-gioi-thieu')
 # Thứ không bao giờ được ra trang công khai, kể cả khi viết nhầm
 CAM = ((r'\b\d{1,3}(?:\.\d{1,3}){3}\b', 'địa chỉ máy chủ'), (r'(?i)haiphongglobal|localhost|\b[\w.-]+@[\w-]+\.\w+', 'tên miền, email nội bộ'), (r'(?i)[A-Z]:\\|/opt/|/var/|/root', 'đường dẫn trên máy'),
        (r'(?i)mật khẩu\s*(là|:)|\btoken\b|\bapi key\b', 'mật khẩu, khóa'), (r'(?i)hồi quy', 'tên cũ, nay là Chăm lại khách hàng'), (r'\b0(?!9000001)\d{9}\b', 'số điện thoại (bài mẫu chỉ dùng 0900000 1xx)'))

@@ -27,7 +27,7 @@ for d in ('tam', 'etc/crm-khach', 'etc/caddy/khach', 'var/lib/crm-khach/_ket-qua
     os.makedirs(P(d))
 tempfile.tempdir = None
 sys.path.insert(0, H)
-from trung_tam import goi_ban, khach_ds, khach_thue as K, nen  # noqa: E402
+from trung_tam import goi_ban, khach_ds, khach_thue as K, nen, so_cuu  # noqa: E402
 
 MAY = os.path.join(H, 'ban-cat', 'khach')
 shutil.copy(os.path.join(MAY, 'khach_nen.py'), P('usr/local/lib/crm-khach'))
@@ -156,7 +156,7 @@ try:
     sao()
     r = thu()
     kt('bản tốt: đạt, không bảng nào lệch, có số bảng đã so', r[:3] == (True, 0, '') and kq()['thu_bang'] >= 12 and kq()['thu_ban'] == dt.date.today().isoformat() and kq()['thu_luc'][:10] == dt.date.today().isoformat(), (r, kq()))
-    kt('không đưa số dòng, số tiền, tên khách ra ngoài kho của khách', set(kq()) <= {'luc', 'yc', 'trang_thai', 'loi', 'kich_hoat', 'sao_luc', 'nguoi', 'byte', 'ram', 'thu_luc', 'thu_ban', 'thu_dat', 'thu_bang', 'thu_lech'} and not re.search(r'7654|Người thử|x1\b', json.dumps(kq(), ensure_ascii=False) + r[3]), (kq(), r))
+    kt('không đưa số dòng, số tiền, tên khách ra ngoài kho của khách', set(kq()) <= {'luc', 'yc', 'trang_thai', 'loi', 'kich_hoat', 'sao_luc', 'nguoi', 'byte', 'ram', 'thu_luc', 'thu_ban', 'thu_dat', 'thu_bang', 'thu_lech', 'lan_dung', 'dung_7', 'ai'} and set(kq()['ai'] or {}) <= {'lan', 'vao', 'ra', 'usd', 'thieu', 'hong', 'pt', 'ngay_80', 'ngay'} and not re.search(r'7654|Người thử|x1\b', json.dumps(kq(), ensure_ascii=False) + r[3]), (kq(), r))
     kt('bản tốt thì không nằm trong Cần xem', not K.ds(xx())['ds'][0]['can'])
     goi_lai(lui=5)
     sql(BH, *[khach(i, 0) for i in range(51, 90)], *[don(i, 1, 5, 0) for i in range(51, 90)], 'DELETE FROM orders WHERE id BETWEEN 21 AND 30', 'DELETE FROM customers WHERE id BETWEEN 30 AND 35', 'UPDATE orders SET total=1 WHERE id>30', *[nk(i, 0) for i in range(31, 60)])
@@ -172,6 +172,8 @@ try:
     sql(os.path.join(SONG, 'du-lieu/moi/crm.db'), nk(2, 90))
     r = thu()
     kt('dự án có từ trước mà bản sao không có: hỏng', r[0] is False and 'thiếu tệp dữ liệu' in r[3], r)
+    sc = so_cuu.cua(xx(id=kid))
+    kt('Sơ cứu đọc đúng kết quả thử hỏng vừa ghi', [(v['muc'], 'Thử khôi phục' in v['nut']) for v in sc['van_de'] if v['k'] == 'thu'] == [('gap', True)] and ': hỏng' in next(s['chu'] for s in sc['so'] if s['ten'] == 'Thử khôi phục'), sc)
     kt('bản hỏng thì vào Cần xem', any('Thử khôi phục bị hỏng' in c for c in K.ds(xx())['ds'][0]['can']) and K.ds(xx(loc='xem'))['tong'] == 1)
     shutil.rmtree(os.path.join(SONG, 'du-lieu/moi'))
 
@@ -226,6 +228,8 @@ try:
     # ---------- Máy trục trặc thì không đổ cho bản sao ----------
     sao()
     kt('bản sao mới tốt thì đạt lại', thu()[:3] == (True, 0, ''))
+    sc = so_cuu.cua(xx(id=kid))
+    kt('Sơ cứu: thử đạt thì hết cảnh báo, ghi đạt', not [v for v in sc['van_de'] if v['k'] == 'thu'] and ': đạt' in next(s['chu'] for s in sc['so'] if s['ten'] == 'Thử khôi phục'), sc)
     giu = open(BH, 'rb').read()
     os.makedirs(P('tam', 'khach-thu-sen-cu'))
     open(BH, 'wb').write(b'x' * 9000)
