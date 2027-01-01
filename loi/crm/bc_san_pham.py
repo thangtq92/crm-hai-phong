@@ -2,13 +2,14 @@
 
 Tiền từng sản phẩm: tiền hàng sau giảm giá, phần giảm chia theo giá trị từng dòng trong đơn. Phí giao không tính vào sản phẩm nào.
 Vậy tổng tiền các sản phẩm + phí giao = doanh thu.
+Món POS Cake chưa khớp mã: phần tiền của món đó nằm ở dòng "Chưa ghi mã", không dồn sang món đã khớp.
 Đơn đổi hàng: món khách trả lại đã trừ khỏi số món (don_dong.tra), món đổi lấy được cộng vào; tiền thu thêm tính cho món đổi lấy; không đếm vào số đơn.
 """
 import json
 from collections import Counter
 from itertools import combinations
 
-from . import du_an, hang
+from . import don_pos, du_an, hang
 from .bc_chung import TOP_SP
 from .bc_chung import DON, MUA, Ky
 from .core import bo_dau, route, rows
@@ -40,21 +41,35 @@ def _giua(ds):
     return None if not n else ds[n // 2] if n % 2 else round((ds[n // 2 - 1] + ds[n // 2]) / 2)
 
 
+def tien_la(db, dk, a):
+    """{mã đơn: tiền các món chưa khớp mã}, đọc từ bản đơn POS Cake đang chờ khớp. Món cố ý không theo dõi thì không tính. dk, a: điều kiện trên orders o."""
+    if not don_pos.co():
+        return {}
+    # CROSS JOIN: lọc đơn theo ngày trước, đừng đọc hết nguon_cho
+    return dict(tuple(r) for r in db.execute(f"""SELECT o.id, SUM(json_extract(j.value,'$.so_luong')*json_extract(j.value,'$.gia')) FROM orders o CROSS JOIN don_pos p ON p.order_id=o.id
+          CROSS JOIN nguon_cho n ON n.nguon='pancake' AND n.shop=p.shop AND n.ma_ngoai=p.ma CROSS JOIN json_each(n.du_lieu,'$.dong') j
+          JOIN sp_ngoai s ON s.nguon='pancake' AND s.ma_ngoai=json_extract(j.value,'$.ma_ngoai') AND s.ma='' WHERE {dk} GROUP BY 1""", a))
+
+
 def _lay(db, k, truoc):
     """[đơn], mỗi đơn có dong = [[mã, màu, size, số món, tiền]] và ma = tập mã."""
     w, a = k.trong('o.created', truoc)
     s, b = k.cua('o.user_id')
     nk = du_an.D['nhom_khach']
     nhom = f"c.{nk['khoa']}" if nk and not truoc else "''"
-    ds = {r['id']: dict(r, dong=[]) for r in db.execute(f"""SELECT o.id, substr(o.created,1,10) ngay, o.subtotal-o.discount con, o.ship, o.loai='Bán' ban,
+    ds = {r['id']: dict(r, dong=[]) for r in db.execute(f"""SELECT o.id, substr(o.created,1,10) ngay, o.subtotal, o.subtotal-o.discount con, o.ship, o.loai='Bán' ban,
           {'0' if truoc else MUA_LAI} mua_lai, {nhom} nhom FROM orders o{' LEFT JOIN customers c ON c.id=o.customer_id' if nk and not truoc else ''}
         WHERE {DON} AND {w}{s} ORDER BY o.id""", [*a, *b])}
     for oid, *d in db.execute(f"""SELECT d.order_id, d.ma, d.mau_sac, d.size, d.so_luong-d.tra, d.so_luong*d.gia FROM orders o JOIN don_dong d ON d.order_id=o.id
             WHERE {DON} AND {w}{s} ORDER BY d.id""", [*a, *b]):
         ds[oid]['dong'].append(d)
+    la = tien_la(db, f'{DON} AND {w}{s}', [*a, *b])
     for d in ds.values():
         if not d['dong']:  # đơn không ghi món nào: giữ tiền ở dòng "Chưa ghi mã" để tổng vẫn khớp doanh thu
             d['dong'] = [['', '', '', 0, 0]]
+        # Không vượt phần tiền hàng còn ngoài các dòng đã khớp: có người sửa món trong CRM thì bản chờ khớp đã cũ
+        elif (them := min(la.get(d['id']) or 0, d['subtotal'] - sum(g[4] for g in d['dong']))) > 0:
+            d['dong'].append(['', '', '', 0, them])
         for g, t in zip(d['dong'], [d['con']] if len(d['dong']) == 1 else chia_tien([g[4] for g in d['dong']], d['con'])):
             g[4] = t
         d['ma'] = frozenset(g[0] for g in d['dong'] if g[0])
@@ -159,8 +174,10 @@ def san_pham(x):
 
     # Cột của biểu đồ
     co = [m for m in ma if m]
-    cot = co if len(co) <= SO_MAU else sorted((m for m in co if m in sp), key=lambda m: (-sp[m]['mon'], m))[:SO_MAU - 1]
-    gop = len(co) > len(cot)
+    la = '' in sp  # tiền chưa ghi mã cũng phải có cột, để cộng biểu đồ bằng ô tổng
+    cot = co if len(co) + la <= SO_MAU else sorted((m for m in co if m in sp), key=lambda m: (-sp[m]['mon'], m))[:SO_MAU - 1]
+    con = len(co) > len(cot)
+    gop = con or la
     vt = {m: i for i, m in enumerate(cot)}
     ngay = {n: [[0, 0] for _ in range(len(cot) + gop)] for n in k.ngay()}
     for d in nay:
@@ -172,15 +189,17 @@ def san_pham(x):
                 g[1] += t
 
     mua, mua0, kieu = [d for d in nay if d['ban']], [d for d in truoc if d['ban']], []
-    for i, chu in ((3, 'Từ 3 loại'), (2, 'Hai loại'), (1, 'Một loại')):
-        g = [d for d in mua if min(len(d['ma']), 3) == i]
-        kieu.append(dict(ten=chu, so_don=len(g), mon=sum(x[3] for d in g for x in d['dong']), tien=sum(d['con'] for d in g), truoc=sum(min(len(d['ma']), 3) == i for d in mua0)))
+    for i, chu in ((3, 'Từ 3 loại'), (2, 'Hai loại'), (1, 'Một loại'), (0, 'Chưa ghi mã')):
+        g, g0 = ([d for d in ds if min(len(d['ma']), 3) == i] for ds in (mua, mua0))
+        if not i and not g and not g0:
+            continue
+        kieu.append(dict(ten=chu, so_don=len(g), mon=sum(x[3] for d in g for x in d['dong']), tien=sum(d['con'] for d in g), truoc=len(g0)))
 
     def tong(ds, sp, sc):
         return {**_tong(ds, sp, bo), 'su_co': sum(g['so'] for g in sc.values())}
-    return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'nhieu_ma': nhieu, 'sp': [[m, ten[m], ngan[m]] for m in cot] + ([[KHAC, 'Khác', 'khác']] if gop else []),
+    return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'nhieu_ma': nhieu, 'sp': [[m, ten[m], ngan[m]] for m in cot] + ([[KHAC, 'Khác', 'khác'] if con else [KHAC, 'Chưa ghi mã', 'chưa ghi mã']] if gop else []),
             'tong': {'nay': tong(nay, sp, su_co), 'truoc': tong(truoc, sp0, su_co0)}, 'ten_bo': f'Đơn mua {bo[0]}' if bo else 'Đơn từ 2 mã',
-            'bang': bang[:TOI_DA_BANG], 'so_ma': len(bang), 'su_co_nhieu': su_co.get('', dict(so=0, nang=0, dang_mo=0)),
+            'bang': bang[:TOI_DA_BANG], 'so_ma': len(bang), 'ma_ban': sum(bool(m) and g['mon'] > 0 for m, g in sp.items()), 'su_co_nhieu': su_co.get('', dict(so=0, nang=0, dang_mo=0)),
             'ngay': [[n, *v] for n, v in ngay.items()], 'kieu': kieu, 'to_hop': _mua_cung(mua, nhieu, ngan),
             'nhom': _theo_nhom(mua, cot), 'dau': _co_mon([d for d in mua if not d['mua_lai']], cot), 'lai': _co_mon([d for d in mua if d['mua_lai']], cot),
             'bien_the': {b: _bien_the(nay, i) for b, i in (('mau_sac', 1), ('size', 2)) if b in du_an.D['bien_the']}, 'dung': _dung(x, k, cot, ten)}

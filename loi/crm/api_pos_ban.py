@@ -8,12 +8,13 @@ import json
 import re
 
 from .bc_chung import Ky
-from .doanh_so import CHUA_LEN, CON_HIEU_LUC, DE_SO, LUC_XONG, TRONG, han_truoc, nhap
+from .doanh_so import CHO_XN, CHUA_LEN, CON_HIEU_LUC, DE_SO, LA_CHO_RIENG, LUC_XONG, TRONG, han_truoc, nhap
 from .core import Loi, cong_ngay, doc_int, hom_nay, one, route, rows
 from .nguon import cau_hinh, pancake as pc, pk_ban
 from .nguon.pk_ban import _camp
 
 QUYEN = 'bc_hieu_qua'
+BO_CHO = f' AND NOT {CHO_XN}' if LA_CHO_RIENG else ''  # như doanh_so.TINH: dự án để riêng đơn chờ xác nhận thì không màn nào cộng đơn đó
 KHONG_POS = '\x02'  # nhóm "Đơn không qua POS Cake"
 QC = '\x01'         # khóa nhóm tạm: chiến dịch suy ra từ mã quảng cáo
 _pos = lambda cot: f"CASE WHEN p.order_id IS NULL THEN '{KHONG_POS}' ELSE {cot} END"
@@ -36,7 +37,7 @@ def _ca_cu(x):
 
 
 def _dk(x):
-    return '' if _ca_cu(x) else f' AND {TRONG}'
+    return BO_CHO if _ca_cu(x) else f' AND {TRONG}{BO_CHO}'
 
 
 def _nhom(x, k, cot):
@@ -104,7 +105,7 @@ def tong_quan(x):
         cot.setdefault(r[0] or CHIEU['cua_hang'][1], [0] * len(moc))[vi[r[1]]] += r[2]
     return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'theo_gio': gio, 'moc': moc, 'tong': {c: tong.get(c) or 0 for c in (t + c for t in ('', 'truoc_') for c in SO)},
             'duong': sorted(([t, v] for t, v in cot.items()), key=lambda c: (-sum(c[1]), c[0])),
-            'don_cu': db.execute(f"SELECT COUNT(*) FROM orders o WHERE NOT {TRONG} AND NOT {CHUA_LEN} AND o.loai='Bán' AND {w}{s}", [*b, *a]).fetchone()[0],
+            'don_cu': db.execute(f"SELECT COUNT(*) FROM orders o WHERE NOT {TRONG} AND NOT {CHUA_LEN}{BO_CHO} AND o.loai='Bán' AND {w}{s}", [*b, *a]).fetchone()[0],
             'ca_cu': _ca_cu(x), 'noi': bool(ch.get('shop')), 'moc_bat': ch.get('moc_bat', ''),
             'doi': _doi_chieu(x, k, ch) if x.co('xem_het') and k.ai is None else None, 'qc': _quang_cao(x, k, ch)}
 
@@ -158,7 +159,7 @@ def _quang_cao(x, k, ch):
     ds, theo_qc, theo_ma = _camp(x.db, ch['shop'])
     ban = {}
     for r in x.db.execute(f"""SELECT p.quang_cao, p.utm_camp, SUM(o.loai='Bán') so, SUM(o.total) tien FROM orders o JOIN don_pos p ON p.order_id=o.id
-          WHERE p.shop=? AND o.{CON_HIEU_LUC} AND NOT {nhap()} AND o.created>=? AND o.created<=? AND (p.quang_cao<>'' OR p.utm_camp<>'') GROUP BY 1,2""", (ch['shop'], nho['qc_tu'], nho['qc_luc'])):
+          WHERE p.shop=? AND o.{CON_HIEU_LUC} AND NOT {nhap()}{BO_CHO} AND o.created>=? AND o.created<=? AND (p.quang_cao<>'' OR p.utm_camp<>'') GROUP BY 1,2""", (ch['shop'], nho['qc_tu'], nho['qc_luc'])):
         c = theo_ma.get(r['utm_camp']) or theo_qc.get(r['quang_cao'])
         if c:
             g = ban.setdefault(c['id'], [0, 0])
