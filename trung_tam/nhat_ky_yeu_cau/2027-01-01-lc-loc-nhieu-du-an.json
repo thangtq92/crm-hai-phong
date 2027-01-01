@@ -1,0 +1,47 @@
+[
+ {
+  "phien": "Cloud 01/01, lc, Lọc nhiều dự án",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3gb6xS4KhvXQd1iAio",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "viec/lc-loc-nhieu-du-an",
+  "id": "lc-0101-loc-nhieu-du-an",
+  "luc": "2027-01-01T10:49",
+  "tt": "dang",
+  "hoi": "Các tùy chọn dự án luôn để mặc định Tất cả, và có checkbox chọn nhiều dự án 1 lúc, áp dụng cho toàn bộ báo cáo các phòng liên quan có phần lọc này. Có logo mỗi dự án ở đầu tên dễ nhận biết.",
+  "ket_qua": "Đã viết và tự kiểm cho Phòng Marketing, Media, Quảng cáo. Chờ bản 11.4 lên rồi gộp.",
+  "loai_vd": "hieu",
+  "van_de": "Ô chọn chỉ xem được một dự án, mặc định một dự án, không có logo.",
+  "giai_phap": "Một ô lọc dùng chung có logo, tích nhiều dự án; máy chủ cộng số, chỗ kẹt ghi tên dự án, nút giao việc hỏi dự án khi đang xem nhiều.",
+  "phat_sinh": "",
+  "bai_hoc": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt cách làm",
+    "luc": "2027-01-01T10:49"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T10:57"
+   },
+   {
+    "ten": "Kiểm thử riêng",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

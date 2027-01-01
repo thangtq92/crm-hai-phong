@@ -76,6 +76,25 @@ with May(8761) as m:
     kt('đếm khách theo tình trạng, nhắc khách để quá một ngày', r['khach']['tong'] == 3 and r['khach']['tre'] == 1 and any('1 khách' in n['chu'] for n in r['nghen']), r['khach'])
     kt('không trả tên khách', 'KHACHBIMAT' not in json.dumps(r))
     kt('đội lạ, dự án lạ thì từ chối', chu.get(D + '?doi=la')[0] == 400 and chu.get(D + '?da=khong-co')[0] == 404)
+    # Lọc nhiều dự án: trống là tất cả, chọn nhiều thì cộng lại, một dự án tắt không kéo mất số của dự án kia
+    r2 = chu.post('/tt/api/du-an/tao', {'loai': 'dich_vu', 'ma': 'tiep-hai', 'ten': 'Tiếp Hai', 'khach': 'Khách B', 'doi_lam': '', 'nhom': ['Video'], 'quan_ly': i_tn, 'kem_toi': True,
+                                        'giai_doan': [{'ten': 'Nền tảng', 'bd': '2026-12-01', 'kt': '2027-03-01'}], 'hang_muc': [{'ten': 'Việc mẫu', 'gd': 0}], 'cau_cam': [], 'nguoi': []})
+    tn.post('/tiep-hai/api/dv/tc/goi/nhap', {'goi': goi})
+    tn.post('/tiep-hai/api/media/bai', {'ten': 'VIDEOBIMAT2', 'san_pham': 'CRM', 'muc_tieu': 'khach_dn'})
+    tn.post('/tiep-hai/api/dv/tc/luot', {'skill': 'media-bien-kich', 'de': 'VIECBIMAT', 'dau_vao': {}, 'so_luong': 2, 'cong_lam': 'chep', 'cong_kiem': 'chep'})
+    so = lambda da: (lambda j: (j['buoc'][2]['chinh'][0], j['buoc'][2]['dang'], j['chon'], j['dv']))(chu.get(f'{D}?doi=media{da}')[1])  # noqa: E731
+    ca = ['tiep-thi', 'tiep-hai']
+    kt('mặc định là tất cả dự án, số được cộng lại', r2[0] == 200 and so('') == (2, 2, [], ca), so(''))
+    kt('chọn một dự án thì chỉ số của nó, chọn nhiều thì cộng', so('&da=tiep-hai') == (1, 1, ['tiep-hai'], ['tiep-hai']) and so('&da=tiep-thi,tiep-hai') == (2, 2, ca, ca), so('&da=tiep-hai'))
+    r = chu.get(f'{D}?doi=media')[1]
+    kt('gộp nhiều dự án: chỗ kẹt ghi tên dự án, cổng không mở nhầm một nơi, biết vai nạp ở đâu', all(n['chu'].startswith(('Tiếp thị: ', 'Tiếp Hai: ')) for n in r['nghen']) and not any(c['dich'] for c in r['cong'])
+       and next(v['o'] for v in r['vai'] if v['ma'] == 'media-bien-kich') == ca and len(r['nghen']) <= 10, r['nghen'])
+    kt('dự án nào cũng có tên, loại, chỗ cho logo', all(set(x) == {'ma', 'ten', 'loai', 'logo'} for x in r['du_an']), r['du_an'])
+    kt('một mã lạ trong nhiều mã thì báo, không lặng lẽ bỏ qua; quá nhiều mã thì từ chối', chu.get(D + '?da=tiep-thi,khong-co')[0] == 404 and chu.get(D + '?da=' + ','.join(f'x{i}' for i in range(41)))[0] == 400)
+    chu.post('/tt/api/du-an/bat', {'ma': 'tiep-hai', 'bat': False})
+    r = chu.get(f'{D}?doi=media')[1]
+    kt('một dự án tắt: vẫn có số của dự án kia và nói rõ thiếu ai', r['co_so'] and r['buoc'][2]['chinh'][0] == 1 and 'Tiếp Hai' in r['loi'] and 'Tiếp thị' not in r['loi'], r['loi'])
+    r = chu.get(D)[1]
     kt('chỉ Chủ hệ thống xem được', [n.get(D)[0] for n in (tn, m.nguoi('hr'), m.nguoi('gd'))] == [403] * 3)
     kt('cổng ghi đúng thứ đang đếm', [c['don_vi'] for c in r['cong']] == ['chiến dịch chưa bắt đầu', 'việc chờ duyệt'])
     t = chu.post('/tt/api/du-an/bat', {'ma': 'tiep-thi', 'bat': False})
