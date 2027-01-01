@@ -617,6 +617,14 @@ def so_lieu(t):
     ok('khách mẫu từ chối: hết việc, số bị chặn', t.sql("""SELECT COUNT(*) FROM customers c WHERE mau=1 AND dnc=1 AND (phone NOT IN(SELECT phone FROM chan_so)
         OR EXISTS(SELECT 1 FROM tasks WHERE customer_id=c.id AND status IN('cho','tam_dung')))""")[0][0] == 0)
     ok('mẫu không ghi gì ở tương lai', max(t.sql("SELECT MAX(created) FROM activities")[0][0], t.sql("SELECT MAX(done_at) FROM tasks")[0][0], t.sql("SELECT MAX(created) FROM orders")[0][0])[:10] <= ng(0))
+    if CO_MAU:  # một khách mẫu được đổi sang số thật: giữ lại, nhưng lịch sử bịa không được thành số thật
+        k = t.sql("SELECT c.id FROM customers c WHERE mau=1 AND EXISTS(SELECT 1 FROM orders WHERE customer_id=c.id AND status='Giao thành công') AND dnc=0 LIMIT 1")[0][0]
+        time.sleep(1.1)
+        st = ql.post('khach/luu', id=k, name='Khách nhập đè', phone='0912000777')[0]
+        cho = ql.post('mau/xoa')[0]
+        con = t.sql("SELECT c.mau,c.status,c.created>=date('now','localtime'),(SELECT COUNT(*) FROM orders WHERE customer_id=c.id),(SELECT COUNT(*) FROM activities WHERE customer_id=c.id AND type='lien_he'),(SELECT COUNT(*) FROM tasks WHERE customer_id=c.id AND status='cho'),(SELECT COUNT(*) FROM activities WHERE customer_id=c.id AND content LIKE 'Đổi số%') FROM customers c WHERE id=?", k)
+        ok('khách mẫu đổi sang số thật: còn khách, hết đơn và lượt gọi bịa, có một việc gọi, dòng đổi số còn', (st, cho, con) == (200, 200, [(0, 'Data mới', 1, 0, 0, 1, 1)]), (st, cho, con))
+        t.sql('DELETE FROM customers WHERE id=?', k), t.sql('DELETE FROM activities WHERE customer_id=?', k), t.sql('DELETE FROM tasks WHERE customer_id=?', k), t.sql('DELETE FROM nhat_ky WHERE customer_id=?', k)
     ok('xóa mẫu không đụng dữ liệu thật', ql.post('mau/xoa')[0] == 200 and ql.get('khach')[1]['tong'] == truoc and len(ql.get('diem')[1]['ds']) == phieu)
     ok('xóa mẫu: hết phiếu giảm, nhật ký, số chặn', t.sql("""SELECT (SELECT COUNT(*) FROM xin_giam WHERE customer_id NOT IN(SELECT id FROM customers))
         + (SELECT COUNT(*) FROM nhat_ky WHERE customer_id NOT IN(SELECT id FROM customers)) + (SELECT COUNT(*) FROM chan_so WHERE phone LIKE '000000%')""")[0][0] == 0)

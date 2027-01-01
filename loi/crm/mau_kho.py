@@ -6,7 +6,7 @@ import os
 import shutil
 import sqlite3
 
-from . import don_chan, du_an, media_bo_mau, page_so, sao_luu  # noqa: F401  don_chan: để bảng của nó có trước khi xóa mẫu
+from . import don_chan, du_an, media_bo_mau, page_so, rules, sao_luu  # noqa: F401  don_chan: để bảng của nó có trước khi xóa mẫu
 from .core import LOCK, Loi, bay_gio, nhat_ky
 from .luat import Luat
 from .nguon import cau_hinh
@@ -54,13 +54,33 @@ KHACH_NGUOI = f"(c.phone NOT LIKE '000000%' OR c.name NOT LIKE '%(mẫu)%' OR EX
 KHACH_MAU = f'(SELECT c.id FROM customers c WHERE c.mau=1 AND NOT {KHACH_NGUOI})'
 
 
+def _bo_lich_su_mau(db, kh):
+    """Khách được giữ không mang theo lượt gọi, việc, sự cố, trạng thái bịa: bỏ mọi dòng có từ trước lúc tạo mẫu xong, phần người ghi sau đó còn nguyên.
+    Lúc tạo mẫu xong lấy ở bài, camp mẫu (ghi cuối cùng, mau_bo._marketing). Kho không có mốc đó thì không xóa gì, thà thừa còn hơn mất chữ người ghi."""
+    if not kh or not db.execute("SELECT 1 FROM sqlite_master WHERE name='mkt_camp'").fetchone():
+        return
+    moc = db.execute('SELECT MIN(created) FROM (SELECT created FROM mkt_camp WHERE mau=1 UNION ALL SELECT created FROM mkt_bai WHERE mau=1)').fetchone()[0]
+    if not moc:
+        return
+    for i in kh:
+        for bang in ('activities', 'tasks', 'incidents', 'xin_giam', 'nhat_ky'):
+            db.execute(f'DELETE FROM {bang} WHERE customer_id=? AND created<=?', (i, moc))
+        dau = db.execute('SELECT MIN(created) FROM (SELECT created FROM orders WHERE customer_id=? UNION ALL SELECT created FROM activities WHERE customer_id=? UNION ALL SELECT created FROM nhat_ky WHERE customer_id=?)', (i, i, i)).fetchone()[0]
+        db.execute('UPDATE customers SET created=COALESCE(?,updated) WHERE id=?', (dau, i))
+        if not db.execute("SELECT 1 FROM orders WHERE customer_id=? UNION ALL SELECT 1 FROM activities WHERE customer_id=? AND type<>'he_thong'", (i, i)).fetchone():
+            db.execute("UPDATE customers SET status='Data mới', miss_count=0, tu_van_dau='', lost_reason='' WHERE id=?", (i,))
+        c = dict(db.execute('SELECT * FROM customers WHERE id=?', (i,)).fetchone())
+        rules.giu_lich(db, c, 'Quyết định bước tiếp với khách')
+
+
 def _giu_khach(db):
-    """Khách mẫu người dùng đã biến thành khách thật thì gỡ dấu mẫu để giữ lại cùng đơn người lên. Đơn mẫu cũ của khách đó vẫn xóa, để không thành doanh thu thật. Trả (số khách giữ, số đơn mẫu đã xóa)."""
+    """Khách mẫu người dùng đã biến thành khách thật thì gỡ dấu mẫu để giữ lại cùng đơn người lên. Đơn, lượt gọi, việc mẫu cũ của khách đó vẫn xóa, để không thành số thật. Trả (số khách giữ, số đơn mẫu đã xóa)."""
     kh = [r[0] for r in db.execute(f'SELECT c.id FROM customers c WHERE c.mau=1 AND {KHACH_NGUOI}')]
     don = [r[0] for i in kh for r in db.execute(f'SELECT o.id FROM orders o WHERE o.customer_id=? AND NOT {DON_NGUOI}', (i,))]
     for bang in ('don_dong', 'don_xl', 'don_goi', 'don_chan', 'tasks'):
         db.executemany(f'DELETE FROM {bang} WHERE order_id=?', [(i,) for i in don])
     db.executemany('DELETE FROM orders WHERE id=?', [(i,) for i in don])
+    _bo_lich_su_mau(db, kh)
     db.executemany('UPDATE customers SET mau=0 WHERE id=?', [(i,) for i in kh])
     return len(kh), len(don)
 
