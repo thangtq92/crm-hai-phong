@@ -10,7 +10,7 @@ from functools import lru_cache
 from . import ban_do, don_pos, hang, marketing as mk, quyen
 from .nguon.pk_ban import _camp
 from .bc_chung import Ky
-from .bc_san_pham import chia_tien
+from .bc_san_pham import chia_tien, tien_la
 from .core import LOCK, Loi, chuoi, cong_ngay, doc_int, hom_nay, ngay_vn, route, rows
 from .doanh_so import CHO_XN, CHUA_LEN, CON_HIEU_LUC, DON, LA_CHO_RIENG, LUC_XONG, MUA_LAI, TRONG, da_giao, han_truoc, nhap
 from .nguon import cau_hinh, pancake as pc, pk_ban
@@ -305,6 +305,11 @@ def _nap(x, k, truoc=False, moc='len'):
         if m is None:
             m = mon[(ma, mau, size)] = dict(san_pham=ma, nhom_hang=nhom.get(ma, ''), mau=mau, size=size)
         kq[oid]['dong'].append((m, sl, gia, dat))
+    # Món POS Cake chưa khớp mã: tiền nằm ở dòng chưa ghi mã như báo cáo Sản phẩm, không dồn sang món đã khớp. Số món là 0 vì chưa biết món gì
+    for oid, tien in tien_la(x.db, f'{TRONG} AND {w}{s}', [*a, *b]).items():
+        dong = kq[oid]['dong']
+        if dong and (them := min(tien or 0, kq[oid]['r']['subtotal'] - sum(m[2] for m in dong))) > 0:
+            dong.append((dict.fromkeys(THEO_MON, ''), 0, them, 0))
     return list(kq.values())
 
 

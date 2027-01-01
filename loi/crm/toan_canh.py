@@ -2,7 +2,7 @@
 
 Tiền, số đơn, đã giao, đã thu lấy từ so_ngay nên luôn khớp các màn khác. Phần chưa có nguồn thì None, không trả 0.
 Tỷ lệ quay lại (don_dem, don_cu, tien_cu) đếm đúng các đơn đã tính vào doanh số. Riêng kỳ có doanh số lấy từ bảng ngoài thì đếm trên mọi đơn CRM có, nên don_dem không bằng số đơn của kỳ."""
-from . import don_pos, du_an, quyen
+from . import don_pos, du_an, quyen, rules
 from .core import bo_dau, cong_ngay, hom_nay, nho
 from .doanh_so import CHO_XN, CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, LA_CHO_RIENG, MUA, nhap
 
@@ -71,7 +71,7 @@ def _nguoi(db, luat, ky, truoc):
         for r in db.execute(lenh, a):
             if r['ai'] in us:
                 cua(r['ai']).update({c: r[c] for c in r.keys() if c != 'ai'})
-    for r in db.execute("SELECT owner_id ai, SUM(due=?) viec_nay, SUM(due<?) qua_han, SUM(due>?) sap FROM tasks WHERE status='cho' GROUP BY 1", (nay, nay, nay)):
+    for r in db.execute(f"SELECT owner_id ai, SUM(due=?) viec_nay, SUM(due<?) qua_han, SUM(due>?) sap FROM tasks WHERE status='cho' AND NOT ({rules.MOC_GOP}) GROUP BY 1", (nay,) * 5):
         so = {c: r[c] for c in ('viec_nay', 'qua_han', 'sap')}
         if r['ai'] in us:
             cua(r['ai']).update(so)

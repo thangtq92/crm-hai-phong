@@ -6,7 +6,7 @@ suy ngược ra số của một đồng nghiệp; tên và số của người 
 """
 import datetime as dt
 
-from . import quyen
+from . import quyen, rules
 from .diem import CHUA_DU
 from .bc_chung import DON, MUA, Ky
 from .cham_lai import DA_NOI
@@ -114,7 +114,7 @@ def nhan_su(x):
     db, het = x.db, x.co('xem_het')
     (nay, chua), (truoc, chua_truoc) = _so(db, k.tu, k.den), _so(db, *k.truoc)
     ten = {r['id']: r for r in db.execute('SELECT u.id,u.name,u.role,u.active,v.ten vai FROM users u LEFT JOIN vai_tro v ON v.id=u.role')}
-    qua_han = {r[0]: r[1] for r in db.execute("SELECT owner_id, COUNT(*) FROM tasks WHERE status='cho' AND due<? AND owner_id IS NOT NULL GROUP BY 1", (hom_nay(),))}
+    qua_han = {r[0]: r[1] for r in db.execute(f"SELECT owner_id, COUNT(*) FROM tasks WHERE status='cho' AND due<? AND owner_id IS NOT NULL AND NOT ({rules.MOC_GOP}) GROUP BY 1", (hom_nay(),) * 3)}
     giu = {r['id']: r for r in db.execute("""SELECT owner_id id, COUNT(*) giu, SUM(dnc=0 AND status NOT IN('Sai số','Không nhu cầu')) dang_cham
         FROM customers WHERE owner_id IS NOT NULL AND trong_kho=0 GROUP BY 1""")}
     for i, d in nay.items():

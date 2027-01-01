@@ -1,6 +1,6 @@
 """Việc đã làm trong một ngày, cho màn Văn phòng ở Trung tâm (GET /noi-bo/van-phong), xem GIAO-KEO.md mục 5.
 Chỉ đọc. Không trả tên, số điện thoại hay nội dung về khách: chỉ có giờ, ai làm, loại việc và số tiền của đơn."""
-from . import du_an
+from . import du_an, rules
 from .core import bay_gio, cong_ngay, hom_nay, nho
 from .doanh_so import DON, TINH
 
@@ -31,8 +31,8 @@ def tung_nguoi(db, nay, gio):
     Mức ưu tiên xếp như màn Việc hôm nay: sự cố, đến giờ hẹn, quá hạn, trong hôm nay."""
     kq = {}
     cua = lambda i: kq.setdefault(i, dict(viec=[], hen=None, bay=dict.fromkeys((*BAY, 'don', 'tien'), 0)))  # noqa: E731
-    for r in db.execute("""SELECT owner_id ai, CASE WHEN kind='su_co' THEN 0 WHEN due=? AND gio<>'' AND gio<=? THEN 1 WHEN due<? THEN 2 ELSE 3 END uu, kind, COUNT(*) so
-        FROM tasks WHERE status='cho' AND due<=? AND owner_id IS NOT NULL GROUP BY 1,2,3 ORDER BY 1,2,4 DESC""", (nay, gio, nay, nay)):
+    for r in db.execute(f"""SELECT owner_id ai, CASE WHEN kind='su_co' THEN 0 WHEN due=? AND gio<>'' AND gio<=? THEN 1 WHEN due<? THEN 2 ELSE 3 END uu, kind, COUNT(*) so
+        FROM tasks WHERE status='cho' AND due<=? AND owner_id IS NOT NULL AND NOT ({rules.MOC_GOP}) GROUP BY 1,2,3 ORDER BY 1,2,4 DESC""", (nay, gio, *[nay] * 4)):
         cua(r['ai'])['viec'].append([r['uu'], r['kind'], r['so']])
     for r in db.execute("SELECT owner_id ai, MIN(gio) gio, kind FROM tasks WHERE status='cho' AND due=? AND gio>? AND owner_id IS NOT NULL GROUP BY 1", (nay, gio)):
         cua(r['ai'])['hen'] = [r['gio'], r['kind']]

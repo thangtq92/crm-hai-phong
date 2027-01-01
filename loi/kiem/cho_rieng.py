@@ -111,6 +111,9 @@ def kiem(t):
     ok('chia lại mà tổng không đổi một đồng', sum(tien(x).values()) == p['tien'] == truoc['tong']['nay']['tien'] + 960000 and p['tien'] + p['ship'] == dt, (p, dt))
     ok('biểu đồ cộng lại bằng ô Tiền hàng', sum(c[1] for d in x['ngay'] for c in d[1:]) == p['tien'] and len(x['sp']) <= 5, x['sp'])
     ok('kiểu mua cộng lại bằng số đơn', sum(r['so_don'] for r in x['kieu']) == p['so_don'] == 4, x['kieu'])
+    pt = xem('bao_cao/tuy_chinh', ch=json.dumps(dict(dong='san_pham', so=['tien'])))[1]
+    pm = {d['k']: d['so']['tien'] for d in pt['dong']}
+    ok('Phân tích theo sản phẩm: món chưa khớp giữ tiền của nó, cộng phần phí giao chia theo món, tổng bằng Doanh số', pm[''] == tien(x)[''] + 22500 and sum(pm.values()) == dt, (pm, dt))
     mot = xem('bao_cao/mot_ma', ma='goi')[1]['ban']
     ok('trang một sản phẩm cùng số', mot['tien'] == tien(x)['goi'] == sum(d[2] for d in mot['ngay']), mot)
     t.sql("UPDATE don_dong SET gia=400000 WHERE order_id=(SELECT o.id FROM orders o JOIN customers c ON c.id=o.customer_id WHERE c.phone='0916000004')")

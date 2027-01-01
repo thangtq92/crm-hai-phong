@@ -2,7 +2,7 @@
 
 Không thêm hàm ở đây nếu mới có một dự án cần: để ở phần riêng của dự án đó.
 """
-from . import du_an
+from . import du_an, rules
 from .core import bo_dau, cong_ngay, hom_nay, ngay_vn, rows
 from .doanh_so import DON, HONG, KHACH, TINH
 
@@ -96,7 +96,7 @@ class Luat:
             return db.execute(lenh, a).fetchone()[0]
         return {'ngay': ngay, 'nay': {
             'khach_tong': mot('SELECT COUNT(*) FROM customers WHERE trong_kho=0'), 'khach_kho': mot('SELECT COUNT(*) FROM customers WHERE trong_kho=1'),
-            'qua_han': mot("SELECT COUNT(*) FROM tasks WHERE status='cho' AND due<?", hom_nay()),
+            'qua_han': mot(f"SELECT COUNT(*) FROM tasks WHERE status='cho' AND due<? AND NOT ({rules.MOC_GOP})", *[hom_nay()] * 3),
             'su_co_mo': mot("SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý'"),
             'chua_giao_ai': mot('SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0')},
             'ghi_chu': {'doanh_so': 'Đơn tạo trong ngày, gồm phí giao, trừ đơn hủy và hoàn'}, 'tu_nguon': 'CRM'}
