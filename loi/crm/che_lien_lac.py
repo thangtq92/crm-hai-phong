@@ -10,12 +10,17 @@ _DUOI = rf'(?:{_N}\d)'
 _SDT = re.compile(rf'(?<!\d)(?:0[35789]\d{{8}}|02\d{{9}})(?!\d)'
                   rf'|(?<!\d)(?<!\d[.,])(?:\(?(?:\+|00)84\)?{_N}(?:\(?0\)?)?{_N}|\(?0)(?:[35789]\d{_DUOI}{{7}}|2\d{_DUOI}{{8}})(?!{_N}\d)'
                   rf'|(?<![\w.,])84{_N}[35789]\d{_DUOI}{{7}}(?!{_N}\d)(?!\s*(?:đồng|vnđ|vnd|đ|₫)(?![\w/]))', re.I)
+# Số viết theo cụm quen thuộc thì che cả khi ngay sau đó còn số khác: "0912 345 678 12 Lê Lợi". Chỉ nhận đúng cách ngắt cụm của số di động để ngày giờ "05.12.2026 15" không bị che nhầm
+_G = r'[ \t\u00a0.,/\-\u2010-\u2015]{1,3}'
+_CUM = re.compile(rf'(?<!\w)(?<!\d[.,])(?:(?:\+|00)84(?:{_G})?0?|\(?[0oO])[35789](?:\d\d\)?(?:{_G}\d{{3}}){{2}}|\d{_G}\d{{3}}{_G}\d{{4}}|\d{_G}\d{{4}}{_G}\d{{3}}|\d\d(?:{_G}\d\d){{3}}|\d\d{_G}\d{{6}}|\d{{3}}{_G}\d{{5}}|\d{{8}})(?!\d)'
+                  rf'|(?<!\w)(?<!\d[.,])0[35789](?P<n>[ .\-])\d\d(?:(?P=n)\d\d){{3}}(?!\d)'
+                  rf'|(?<![\w.,])84 [35789]\d\d \d{{3}} \d{{3}}(?!\d)(?!\s*(?:đồng|vnđ|vnd|đ|₫)(?![\w/]))')
 _THU = re.compile(r'(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+')
 
 
 def che(chu, so=SO, thu=THU):
     """Chữ đã che. so, thu: chữ thay vào, cho nơi đã có cách ghi riêng."""
-    return _SDT.sub(so, _THU.sub(thu, chu))
+    return _CUM.sub(so, _SDT.sub(so, _THU.sub(thu, chu)))
 
 
 class DaChe(str):
