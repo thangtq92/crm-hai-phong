@@ -533,7 +533,7 @@ def main():
         return 3
     threading.Thread(target=sao_luu.vong_lap, daemon=True).start()
     threading.Thread(target=bao_duong, daemon=True).start()
-    threading.Thread(target=don_may.vong_gon, args=(core.nghi_bot, core.don_nho), daemon=True, name='giu-ram-gon').start()
+    threading.Thread(target=don_may.vong_gon, args=(core.nghi_bot, core.don_nho, float(os.environ.get('HP_NHIP_NEN') or 20), core.VIEC_NEN), daemon=True, name='giu-ram-gon').start()
     if BAN_LE:
         threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
         threading.Thread(target=tu_lam.vong_lap, daemon=True, name='tu-lam').start()

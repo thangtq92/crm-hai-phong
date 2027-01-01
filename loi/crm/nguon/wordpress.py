@@ -236,6 +236,8 @@ def _cau(ma, code):
         return 'Website chuyển sang địa chỉ khác nên CRM không gửi khóa theo. Nối lại bằng đúng địa chỉ cuối cùng, ví dụ có hoặc không có www'
     if ma == 404:
         return 'Không thấy mục này trên website' if code else 'Website chưa mở cổng API của WordPress, hoặc không phải WordPress'
+    if ma == 413:
+        return 'Tệp nặng hơn mức website cho phép. Dùng ảnh nhỏ hơn, hoặc nhờ người quản website nâng mức tải lên'
     if code == 'rest_invalid_param':
         return 'Website không nhận một ô trong bài. Xem lại chuyên mục và đường dẫn'
     return 'Website đang giới hạn số lần gọi. Chờ vài phút rồi làm lại' if ma == 429 else f'Website từ chối yêu cầu (mã {ma})'
@@ -245,13 +247,13 @@ class KhongCo(Loi):
     """Website nói rõ bài này không còn. Mã 404 kiểu khác có thể chỉ là tường lửa hay cổng API đang tắt."""
 
 
-def api(d, cach, duong, q=None, than=None, han=CHO):
-    """Gọi REST API bằng khóa trong d. Trả (dữ liệu, đầu thư). POST: Loi là chắc chắn website chưa làm, ChuaRo là có thể đã làm. GET: mọi lỗi là Loi."""
+def api(d, cach, duong, q=None, than=None, han=CHO, dau_them=None):
+    """Gọi REST API bằng khóa trong d. than là byte thì gửi nguyên, kiểu tệp khai ở dau_them. Trả (dữ liệu, đầu thư). POST: Loi là chắc chắn website chưa làm, ChuaRo là có thể đã làm. GET: mọi lỗi là Loi."""
     u = hop_le(d['dia_chi'] + API + duong + ('?' + urlencode(q) if q else ''))
     dau = {'Authorization': 'Basic ' + base64.b64encode(f"{d['tai_khoan']}:{d['khoa']}".encode()).decode(), 'Accept': 'application/json'}
     ghi = cach != 'GET'
     try:
-        r = _goi(u, cach, json.dumps(than).encode() if ghi else None, dau | ({'Content-Type': 'application/json'} if ghi else {}), TRAN, han)
+        r = _goi(u, cach, (than if isinstance(than, bytes) else json.dumps(than).encode()) if ghi else None, dau | ({'Content-Type': 'application/json'} if ghi else {}) | (dau_them or {}), TRAN, han)
     except Hong as e:
         if ghi and e.da_gui:
             raise ChuaRo(str(e)) from None

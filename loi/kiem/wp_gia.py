@@ -1,4 +1,4 @@
-"""Website WordPress giả ở 127.0.0.1 cho kiem/dv_web.py, kiem/dv_web_do.py: bài viết, chuyên mục, tài khoản, Rank Math, vài trang công khai để đo. Ghi lại mọi lượt gọi kèm khóa để soi có lọt gì không.
+"""Website WordPress giả ở 127.0.0.1 cho kiem/dv_web*.py: bài viết, kho Media, chuyên mục, tài khoản, Rank Math, vài trang công khai để đo. Ghi lại mọi lượt gọi kèm khóa để soi có lọt gì không.
 
 Các kiểu hỏng, đặt vào gia.hong = {(cách, đầu đường dẫn): kiểu}: 'dut' làm xong mới cắt mạng, 'dut_truoc' cắt mà không làm, số là trả mã đó, 'rac' in chữ lạ trước JSON, 'chuyen' chuyển hướng."""
 import base64
@@ -16,6 +16,7 @@ TRANG = '<html><head><title>{t}</title><meta name="description" content="Mô t�
 
 class Gia:
     def __init__(self):
+        self.media = {}
         self.bai, self.goi, self.hong, self.meta, self.giu, self.rank, self.quyen = {}, [], {}, {}, None, True, {'publish_posts': True}
         self.trang = {'/': TRANG.format(t='Trang chủ giả'), '/robots.txt': 'User-agent: *\nDisallow: /wp-admin/\n\nUser-agent: GPTBot\nDisallow: /\n',
                       '/sitemap_index.xml': f'<x><loc>https://{MAY}/page-sitemap.xml</loc><loc>https://noi-khac.example/a.xml</loc></x>',
@@ -46,7 +47,8 @@ class Gia:
             def lam(self, cach):
                 u = urlsplit(self.path)
                 p, q = unquote(u.path), dict(parse_qsl(u.query))
-                than = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+                tho = self.rfile.read(int(self.headers.get('Content-Length') or 0))
+                than = {'tep': tho, 'kieu': self.headers.get('Content-Type'), 'ten': self.headers.get('Content-Disposition')} if (self.headers.get('Content-Type') or '').startswith('image/') else json.loads(tho or b'{}')
                 gia.goi.append((cach, p, q, than, self.headers.get('Authorization'), self.headers.get('Host')))
                 kieu = next((v for (c, d), v in gia.hong.items() if c == cach and p.startswith(d)), None)
                 if kieu == 'chuyen':
@@ -88,13 +90,15 @@ class Gia:
                 return 404, {'code': 'rest_no_route'}
             self.meta[than['objectID']] = than['meta']
             return 200, True
+        if p.startswith('wp/v2/media'):
+            return self.api_media(cach, p, q, than)
         with self.khoa:
             if p == 'wp/v2/posts' and cach == 'GET':
                 co = q['status'].split(',')
                 return 200, [self.xem(b) for b in self.bai.values() if b['status'] in co and (b['slug'] == q['slug'] if 'slug' in q else q['search'] in b['content'])]
             if p == 'wp/v2/posts':
                 i = 100 + len(self.bai)
-                self.bai[i] = dict(id=i, status='draft', slug='', title='', content='', excerpt='', date_gmt='', categories=[1])
+                self.bai[i] = dict(id=i, status='draft', slug='', title='', content='', excerpt='', date_gmt='', categories=[1], featured_media=0)
             elif m := re.fullmatch(r'wp/v2/posts/(\d+)', p):
                 i = int(m[1])
                 if i not in self.bai:
@@ -103,6 +107,8 @@ class Gia:
                 return 404, {'code': 'rest_no_route'}
             b = self.bai[i]
             if cach == 'POST':
+                if than.get('featured_media') and than['featured_media'] not in self.media:
+                    return 400, {'code': 'rest_invalid_param'}
                 b.update(than)
                 if b['status'] in ('publish', 'future'):  # như WordPress: ngày ở tương lai thì thành hẹn giờ, đã qua thì đăng luôn
                     nay = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
@@ -111,6 +117,27 @@ class Gia:
                     while any(k['slug'] == b['slug'] and k is not b for k in self.bai.values()):
                         b['slug'] += '-2'
             return 200, self.xem(b)
+
+    def api_media(self, cach, p, q, than):
+        """Như WordPress: tệp gửi nguyên trong thân, các ô khác ở phần ?...; đường dẫn trùng thì tự thêm đuôi."""
+        xem = lambda m: {k: m[k] for k in ('id', 'slug', 'source_url')} | {'description': {'raw': m['description']}}  # noqa: E731
+        with self.khoa:
+            if p == 'wp/v2/media' and cach == 'GET':
+                return 200, [xem(m) for m in self.media.values() if (str(m['id']) in q['include'].split(',') if 'include' in q else m['slug'] == q['slug'] if 'slug' in q else q['search'] in m['description'])]
+            if p == 'wp/v2/media':
+                if not than.get('tep'):
+                    return 400, {'code': 'rest_upload_no_data'}
+                i = 500 + len(self.media)
+                slug = q.get('slug', 'anh')
+                while any(m['slug'] == slug for m in self.media.values()):
+                    slug += '-2'
+                self.media[i] = dict(id=i, slug=slug, source_url=f'http://{MAY}/wp-content/uploads/{slug}.jpg', alt_text=q.get('alt_text', ''), description=q.get('description', ''), **than)
+                return 201, xem(self.media[i])
+            i = int(p.rsplit('/', 1)[1])
+            if i not in self.media:
+                return 404, {'code': 'rest_post_invalid_id'}
+            self.media[i].update(than)
+            return 200, xem(self.media[i])
 
     def xem(self, b):
         return b | {k: {'raw': b[k], 'rendered': b[k]} for k in ('title', 'content', 'excerpt')} | {'link': f"http://{MAY}/{b['slug']}/" if b['status'] == 'publish' else f"https://{MAY}/?p={b['id']}"}
