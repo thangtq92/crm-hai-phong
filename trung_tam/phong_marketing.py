@@ -66,9 +66,10 @@ def nghen(ma, doi, so, kh, thieu, qc=()):
     for v in phong_quang_cao.nghen(qc):
         them(*v)
     if so:
-        hong = sum(v['hong'] for k, v in so['vai'].items() if k.startswith(doi + '-'))
+        cua = [so['vai'][v['ma']] for v in DOI[doi].VAI if v['ma'] in so['vai']]
+        hong = sum(v['hong'] for v in cua)
         them(hong, 'do', f'{hong} lượt của trợ lý bị dừng trong 7 ngày', 'Mở ra xem lý do rồi chạy lại bước đó', o + 'tro-ly-cm?tab=luot&tt=hong&cua=het')
-        cho = sum(v['cho'] for k, v in so['vai'].items() if k.startswith(doi + '-'))
+        cho = sum(v['cho'] for v in cua)
         them(cho, 'vang', f'{cho} lượt của trợ lý chờ duyệt', 'Đọc bản chốt rồi duyệt hoặc trả lại kèm góp ý', o + 'tro-ly-cm?tab=duyet')
         them(thieu, 'vang', f'Dự án còn thiếu {thieu} vai của đội', 'Vào Trợ lý chuyên môn, Kho bối cảnh, bấm Nhập gói', o + 'tro-ly-cm?tab=kho')
         them(not so['cong'], 'vang', 'Chưa có AI nào tự chạy', 'Gắn khóa AI ở Cổng AI. Trong lúc chờ, dùng Chép lệnh', o + 'tro-ly-cm?tab=cong')

@@ -19,13 +19,14 @@ GON = open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'pmk-buoc.js'), encoding=
 
 with May(8761) as m:
     kt = m.kt
-    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 11), ('Media', doi_media, 'media-', 17), ('Quảng cáo', doi_quang_cao, 'qc-', 13)):
+    for ten, doi, tien, so in (('Marketing', doi_marketing, 'mkt-', 12), ('Media', doi_media, 'media-', 16), ('Quảng cáo', doi_quang_cao, 'qc-', 13)):
         v = doi.VAI
-        kt(f'đội {ten} đủ vai, mã không trùng', len(v) == so and len({x['ma'] for x in v}) == so and all(x['ma'].startswith(tien) for x in v))
+        kt(f'đội {ten} đủ vai, mã không trùng', len(v) == so and len({x['ma'] for x in v}) == so and all(x['ma'].startswith(tien) for x in v if x['ma'] != 'media-lam-landing'))
         kt(f'đội {ten}: mã vai hợp lệ, vai nào cũng có gương mặt', all(re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,59}', x['ma']) and os.path.exists(os.path.join(GOC, 'trung_tam', 'web', 'img', f"dt-{x['ma']}.svg")) for x in v))
         kt(f'đội {ten}: bước nào cũng có người, vai nào cũng có điều không làm', {n for x in v for n in x['buoc']} == {b[0] for b in doi.BUOC} and all(x['khong'] for x in v))
         kt(f'đội {ten}: tên gọn trên dãy bước đủ sáu', len(re.search(rf"{tien[:-1]}: {{ man:.*?gon: \[(.*?)\]", GON).group(1).split("', '")) == len(doi.BUOC))
         kt(f'đội {ten}: cổng đứng sau bước có thật', len(doi.CONG) == 2 and {c[2] for c in doi.CONG} <= {b[0] for b in doi.BUOC})
+    kt('thợ landing page thuộc Phòng Marketing, không còn ở Media', [d for d, D_ in (('mkt', doi_marketing), ('media', doi_media)) for x in D_.VAI if x['ma'] == 'media-lam-landing'] == ['mkt'])
     # Luật rút từ Msmile phải khớp số đang dùng thật trong mã của Msmile
     ma = {t: open(os.path.join(GOC, 'du_an', 'msmile', t + '.py'), encoding='utf-8').read() for t in ('ads', 'api_camp', 'mau_qc')}
     luat = ' '.join(b[0] for b in doi_quang_cao.BAI_HOC)
@@ -44,11 +45,11 @@ with May(8761) as m:
     goi = {'loai': 'goi-tro-ly', 'ban': 1, 'ctx': [], 'skill': [{'ma': x, 'ten': x, 'tang': 'lam', 'huong_dan': 'Viết ngắn'} for x in ('mkt-bien-tap', 'media-bien-kich', 'qc-truc-so', 'mkta', 'viec-khac')]}
     r = tn.post('/tiep-thi/api/dv/tc/goi/nhap', {'goi': goi})
     kt('nạp gói vai vào dự án', r[0] == 200, r)
-    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 10), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 16)):
+    for doi, ma, thieu in (('mkt', 'mkt-bien-tap', 11), ('qc', 'qc-truc-so', 12), ('media', 'media-bien-kich', 15)):
         r = chu.get(f'{D}?doi={doi}')
         kt(f'{doi}: tự chọn dự án, thấy đúng vai đã nạp', r[0] == 200 and r[1]['da']['ma'] == 'tiep-thi' and r[1]['co_so'] and r[1]['thieu'] == thieu and [v['ma'] for v in r[1]['vai'] if v['nay']] == [ma], r)
     kt('chỗ kẹt nào cũng biết mình ở bước mấy', all(n['buoc'] in range(7) for n in r[1]['nghen']) and [n['buoc'] for n in r[1]['nghen'] if 'đề bài video' in n['chu']] == [3], r[1]['nghen'])
-    kt('thiếu vai thì báo ở chỗ kẹt', any('thiếu 16 vai' in n['chu'] for n in r[1]['nghen']), r[1]['nghen'])
+    kt('thiếu vai thì báo ở chỗ kẹt', any('thiếu 15 vai' in n['chu'] for n in r[1]['nghen']), r[1]['nghen'])
     b = tn.post('/tiep-thi/api/media/bai', {'ten': 'VIDEOBIMAT', 'san_pham': 'CRM', 'muc_tieu': 'khach_dn'})
     r = chu.get(f'{D}?doi=media')
     kt('đề bài video vào đúng bước', b[0] == 200 and r[1]['buoc'][2]['chinh'][0] == 1, (b, r[1]['buoc']))
