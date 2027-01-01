@@ -17,7 +17,7 @@ def bai_kiem(diem=92, *nang):
 
 class Gia:
     def __init__(self):
-        self.nhan, self.tra, self.loi, self.giu, self.cat = [], {}, {}, {}, set()  # nhan: [(nhà, luồng, chữ cả gói)]; tra: {luồng: chữ}; loi: {luồng: (mã, thân)}; giu: {luồng: Event}
+        self.nhan, self.tra, self.loi, self.giu, self.cat, self.mo, self.tra_mo = [], {}, {}, {}, set(), [], None  # mo: [(đường, khóa, câu)] các lần mở phiên; tra_mo: (mã, thân) khi không muốn trả lời bình thường; nhan: [(nhà, luồng, chữ cả gói)]; tra: {luồng: chữ}; loi: {luồng: (mã, thân)}; giu: {luồng: Event}
         gia = self
 
         class H(BaseHTTPRequestHandler):
@@ -43,6 +43,9 @@ class Gia:
 
             def do_POST(self):
                 tho = self.rfile.read(int(self.headers['Content-Length'])).decode()
+                if self.path.endswith('/fire'):
+                    gia.mo.append((self.path, self.headers.get('Authorization'), json.loads(tho)))
+                    return self._ra(*(gia.tra_mo or (200, {'type': 'routine_fire', 'claude_code_session_id': f'session_01Thu{len(gia.mo)}abc'})))
                 n, chu = self._nha(), json.dumps(json.loads(tho), ensure_ascii=False)
                 k = next((v for c, v in VAI if c in chu), 'lam')
                 gia.nhan.append((n, k, chu, json.loads(tho)))

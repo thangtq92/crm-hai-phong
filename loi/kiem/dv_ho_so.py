@@ -66,9 +66,12 @@ def kiem(t):
     ok('đề mục không có dấu #, thiếu số vẫn nhận; tên phần trong gạch đầu dòng thì không', set(NAP.tach('Định vị:\nKhác\n- Bằng chứng\n14) Điều chưa biết\nHỏi giá')[0]) == {'dinh_vi', 'chua_biet'})
     import time
     tu = lambda c: NAP.tach(c)[0]  # noqa: E731
-    ok('nhận nhiều kiểu đề mục', all('khach' in tu(f'{d}\nChủ quán') for d in ('3 Khách mục tiêu', '## 3. Khách mục tiêu (B2B)', 'Phần 3 – Khách mục tiêu', 'III. Khách mục tiêu', '**Mục 3.** Khách mục tiêu:', 'KHÁCH MỤC TIÊU')))
+    ok('nhận nhiều kiểu đề mục', all('khach' in tu(f'{d}\nChủ quán') for d in ('3 Khách mục tiêu', '## 3. Khách mục tiêu (B2B)', '**3. Khách mục tiêu (B2B)**', 'Phần 3 – Khách mục tiêu', 'III. Khách mục tiêu', '**Mục 3.** Khách mục tiêu:', 'KHÁCH MỤC TIÊU')))
     c, _, _, nghi = NAP.tach('6. Định vị\nA\n12. Quy trình bán\n1. Gọi\n2. Định vị\n3. Ký')
     ok('dòng nội dung trùng tên phần không cắt ngang, có báo', c['quy_trinh'][0] == '1. Gọi\n2. Định vị\n3. Ký' and nghi == ['2. Định vị'], (c, nghi))
+    c, _, _, nghi = NAP.tach('## Quy trình bán\n1. Gọi\n2. Định vị\n3. Ký')
+    ok('tài liệu có đề mục # thì chỉ tin đề mục #', list(c) == ['quy_trinh'] and nghi == ['2. Định vị'], (c, nghi))
+    ok('dòng Nguồn để trống không kéo nội dung bên dưới đi', tu('Bằng chứng\nNguồn:\nDự án A')['bang_chung'] == ('Dự án A', ''))
     ok('nguồn giữa đoạn, trong gạch đầu dòng thì để nguyên; nguồn xuống dòng thì lấy đủ', tu('Vấn đề của khách\nPhèn. Nguồn: giếng. Mất 3 triệu.\n- Nguồn: nước giếng\nNguồn:\n- Bảng A\n- Bảng B')['van_de'] == ('Phèn. Nguồn: giếng. Mất 3 triệu.\n- Nguồn: nước giếng', 'Bảng A; Bảng B'))
     ok('bảng không có hàng tiêu đề không mất ô nào', tu('Định vị\n| Trụ sở | Hải Phòng |\n| Nhân sự | 20 |')['dinh_vi'][0] == '- Trụ sở: Hải Phòng\n- Nhân sự: 20')
     luc = time.time()

@@ -112,7 +112,7 @@
         };
         const cho = tre(() => xem(), 350);
         demN(); t.addEventListener('input', () => { luot++; ds = []; nut.disabled = true; cho(); }); on(h, 'change', '[data-p]', i => { tay[i.value] = i.checked; demN(); });
-        const dat = s => { t.value = s; t.dispatchEvent(new Event('input', { bubbles: true })); };
+        const dat = s => { t.value = s; t.dispatchEvent(Object.assign(new Event('input', { bubbles: true }), { nguoiChon: true })); };
         t.addEventListener('paste', e => { const s = e.clipboardData?.getData('text/html'); if (!s || !/<(h[1-6]|table|li)[\s>]/i.test(s)) return; e.preventDefault(); t.setRangeText(raChu(s), t.selectionStart, t.selectionEnd, 'end'); dat(t.value); });
         $('[data-tep]', h).addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; const s = f.size > 1024 * 1024 ? null : await f.text(); e.target.value = ''; if (s === null) return App.toast('Tệp lớn hơn 1 MB, chỉ giữ các phần của Master Context', 'loi'); if (s.includes('\ufffd') || s.includes('\0')) return App.toast('Tệp không phải chữ UTF-8. Mở tệp, chép rồi dán vào ô', 'loi'); dat(s); });
       },

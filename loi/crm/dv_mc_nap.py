@@ -44,7 +44,7 @@ def _sach(dong):
 
 
 def _tach_nguon(dong):
-    """Dòng bắt đầu bằng "Nguồn:" (trống thì lấy các dòng liền dưới) hoặc câu cuối đoạn bắt đầu bằng "Nguồn:" sang ô Nguồn. Còn lại là nội dung."""
+    """Dòng bắt đầu bằng "Nguồn:" (trống thì lấy các gạch đầu dòng, link liền dưới) hoặc câu cuối đoạn bắt đầu bằng "Nguồn:" sang ô Nguồn. Còn lại là nội dung."""
     nd, nguon, tiep = [], [], False
     for d in dong:
         m = None if d.lstrip().startswith('|') else _NGUON.match(d.strip())
@@ -53,10 +53,10 @@ def _tach_nguon(dong):
             nguon.append(chu)
             tiep = not chu
             continue
-        if tiep and d.strip():
+        if tiep and re.match(r'\s*([-*•]\s|https?://)', d):
             nguon.append(re.sub(r'^\s*[-*•]\s+', '', d).strip())
             continue
-        tiep = tiep and not any(nguon)
+        tiep = False
         if not d.lstrip().startswith(('|', '-', '*', '•')) and (c := [m for m in _NGUON.finditer(d) if d[:m.start()].rstrip().endswith(('.', '!', '?'))]):
             sau = d[c[-1].end():].strip()
             if sau and not re.search(r'[.!?]\s', sau):
@@ -77,17 +77,18 @@ def _de_muc(d):
     ten = bo_dau_cau(t)
     if not (co := _TEN.get(ten)) and (m := _SO.fullmatch(ten)) and (co := _TEN.get(m[2])):
         return bac, co[1], (int(m[1]) if m[1].isdigit() else _LA_MA.get(m[1])) == co[0]
-    if not co and bac:  # đề mục thật, có thêm chú thích: "## 3. Khách mục tiêu (B2B)"
-        return _de_muc(t.split('(')[0]) if '(' in t else (bac, None, False)
+    if not co and '(' in t[1:] and t.rstrip(' *_:').endswith(')'):  # có thêm chú thích: "3. Khách mục tiêu (B2B)"
+        return _de_muc(t[:t.index('(', 1)])
     return bac, co and co[1], False
 
 
 def tach(chu):
     """Chữ cả tài liệu → ({khóa: (nội dung, nguồn)}, [tên phần gặp hai lần], [đoạn không nạp {de, dai}], [dòng trùng tên phần nhưng coi là nội dung]).
-    Tài liệu dùng kiểu đề mục nào (dấu #, số đúng thứ tự, chỉ có tên) nhận ra nhiều phần nhất thì theo kiểu đó, để một dòng nội dung trùng tên phần không cắt ngang."""
+    Có đề mục # thì chỉ tin đề mục #; không có thì tin dòng đánh đúng số thứ tự (từ hai dòng trở lên); không nữa mới tin dòng chỉ có tên phần. Nhờ vậy một dòng nội dung trùng tên phần không cắt ngang."""
     dong = [(d, *_de_muc(d)) for d in re.split(r'\r\n|\r|\n', unicodedata.normalize('NFC', chu))]
-    kieu = [lambda b, dung: b > 0, lambda b, dung: dung, lambda b, dung: True]
-    la = max(kieu, key=lambda f: len({k for _, b, k, dung in dong if k and f(b, dung)}))
+    dem = lambda f: len({k for _, b, k, dung in dong if k and f(b, dung)})  # noqa: E731
+    co_thang, dung_so = (lambda b, dung: b > 0), (lambda b, dung: dung)
+    la = co_thang if dem(co_thang) else dung_so if dem(dung_so) > 1 else lambda b, dung: True
     gom, hai, bo, nghi, dang, bac, de = {}, [], {}, [], None, 9, 'Lời mở đầu'
     for d, b, k, dung in dong:
         if k and la(b, dung):
