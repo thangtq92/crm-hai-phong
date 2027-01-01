@@ -10,7 +10,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "sua_loi",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Loại bỏ những nội dung trùng nhau. Kiểm soát toàn bộ dữ liệu chính xác trên hệ thống, các báo cáo, con số cần phải khớp nhau. (kèm ảnh Lộ trình phần mềm, Đang làm 67)",
   "phieu": {
    "muc_tieu": "Mỗi việc hiện một lần, một con số ở mọi màn, báo cáo đều ra cùng giá trị",
@@ -33,14 +33,14 @@
    ],
    "vi_du": "Năm dòng giống hệt câu hỏi về tài khoản thứ ba ở ngăn Đang làm còn một dòng Gồm mấy phần"
   },
-  "ket_qua": "Đang ghép các luồng sửa.",
+  "ket_qua": "Việc trùng ở danh sách việc gộp một dòng, chỉ gộp khi câu giống hệt hoặc cùng mã yêu cầu. Các số lệch tìm thấy giữa Tổng quan, Dashboard, Đơn, Khách, Báo cáo, Kho, Nhân sự, Giao việc, dự án dịch vụ đã về một cách đếm, hoặc màn ghi rõ vì sao khác. Trọn bộ 200 bộ đạt; 2 bộ hỏng vì thư mục tạm không đọc được, chạy lại ở kho chính thì đạt. Thử tấn công 112 cách đều bị chặn. Chưa vào main, chưa lên Golive.",
   "loai_vd": "loi",
   "van_de": "Một câu giao chia cho nhiều người thì mỗi phiếu chép nguyên câu, nên Lộ trình đếm nhiều lần. Nhiều màn tự viết câu đếm riêng nên lệch ở đơn chờ xác nhận, khách để lại số, mốc chăm dồn, giá vốn 0đ.",
   "giai_phap": "Gộp theo câu và mã việc. Đưa cách đếm về một chỗ dùng chung, chỗ nào khác cách tính thì màn ghi rõ. Chỗ đụng luật tính tiền, thành tích, quyền thì gửi Duyệt việc.",
-  "phat_sinh": "Một chỗ ở màn Duyệt việc chưa sửa vì trùng tệp với nhánh viec/lc-doi-tu-giao.",
+  "phat_sinh": "Ghép thêm bản 12.9 của phiên khác, 15 tệp gộp tay. Chưa sửa: dòng trong đó N đã có người làm ở Duyệt việc, vì trùng với nhánh viec/lc-doi-tu-giao; ô chọn số dòng ở Golive bị cắt chữ trên máy rộng 360; Sổ lỗi quá 500 dòng chưa lật tiếp. Bài khach_thue chưa chạy vì máy này dùng quyền root, chờ GitHub chạy.",
   "bai_hoc": "kn-chep-nguyen-cau-giao, kn-dem-rieng-moi-man",
   "duyet": [],
-  "ban": "",
+  "ban": "13.0",
   "agent": [
    {
     "ma": "kiem-thu",
@@ -51,6 +51,16 @@
     "ma": "lap-trinh-may",
     "viec": "11 luồng sửa, mỗi luồng một nhánh riêng",
     "ket_qua": "xong, mỗi luồng có bài kiểm mới"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập bốn vòng, thử trên màn thật",
+    "ket_qua": "xong, 8 lỗi đã sửa, còn 1 điểm nhẹ"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "Rà quyền, đường mở, câu truy vấn trước khi ghép 12.9",
+    "ket_qua": "xong, không có lỗ hổng mới"
    }
   ],
   "tien_trinh": [
@@ -60,15 +70,15 @@
    },
    {
     "ten": "Viết xong, ghép 11 luồng",
-    "luc": ""
+    "luc": "2027-01-02T02:56"
    },
    {
     "ten": "Kiểm độc lập và sửa",
-    "luc": ""
+    "luc": "2027-01-02T03:17"
    },
    {
     "ten": "Trọn bộ kiểm, thử tấn công",
-    "luc": ""
+    "luc": "2027-01-02T03:36"
    },
    {
     "ten": "Vào main",
@@ -78,7 +88,14 @@
     "ten": "Lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "do": {
+   "moi": 22083442,
+   "lai": 136421624,
+   "ra": 1037493,
+   "luot": 874,
+   "agent": 32
+  }
  },
  {
   "id": "lc-0201-chia-20-luong",
@@ -91,7 +108,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Chia 20 luồng xử lý cho nhanh",
   "ket_qua": "20 luồng soi cùng lúc, rồi 11 luồng sửa song song, mỗi luồng giữ tệp riêng. Phần nào xong ghép trước.",
   "loai_vd": "gioi_han",
@@ -100,7 +117,7 @@
   "phat_sinh": "Ba tệp hai luồng cùng sửa, gộp tay giữ đủ hai phần.",
   "bai_hoc": "Mở nhiều luồng lợi khi đọc và soi. Viết mã và chạy kiểm trên máy 4 nhân thì thêm luồng không nhanh hơn.",
   "duyet": [],
-  "ban": "",
+  "ban": "13.0",
   "agent": [
    {
     "ma": "kiem-thu",
@@ -111,6 +128,16 @@
     "ma": "lap-trinh-may",
     "viec": "11 luồng sửa, mỗi luồng một nhánh riêng",
     "ket_qua": "xong, mỗi luồng có bài kiểm mới"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập bốn vòng, thử trên màn thật",
+    "ket_qua": "xong, 8 lỗi đã sửa, còn 1 điểm nhẹ"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "Rà quyền, đường mở, câu truy vấn trước khi ghép 12.9",
+    "ket_qua": "xong, không có lỗ hổng mới"
    }
   ],
   "tien_trinh": [
@@ -120,15 +147,15 @@
    },
    {
     "ten": "Viết xong, ghép 11 luồng",
-    "luc": ""
+    "luc": "2027-01-02T02:56"
    },
    {
     "ten": "Kiểm độc lập và sửa",
-    "luc": ""
+    "luc": "2027-01-02T03:17"
    },
    {
     "ten": "Trọn bộ kiểm, thử tấn công",
-    "luc": ""
+    "luc": "2027-01-02T03:36"
    },
    {
     "ten": "Vào main",
