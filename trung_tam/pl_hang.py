@@ -1,6 +1,7 @@
 """Hồ sơ từng agent: cấp bậc, hạng trong đội, huy hiệu, việc gần đây. phong_lap_trinh.tong() kèm vào từng vai, màn Đội agent hiện ra (web/js/pl-doi.js).
 
 Tính hết từ trường agent của Sổ yêu cầu, không ai chấm tay và không có bảng riêng. Việc không ghi agent nào làm thì không tính cho ai, không đoán.
+Người làm lấy từ trường agent, thêm những ai được ghi ở từng bước (tien_trinh.ai) đã xong của việc đó.
 Điểm: việc đã lên bản 10, làm xong chờ lên bản 5, có ghi bài học thêm 3. Mỗi agent một lần cho mỗi việc."""
 from . import so_yeu_cau as S
 from .nen import lui_ngay
@@ -47,6 +48,22 @@ def _huy(xong, tuan):
     return [{'ma': m, 'ten': t, 'mo': mo, 'co': min(co[m], can), 'can': can, 'dat': co[m] >= can} for m, t, mo, can in HUY]
 
 
+def nguoi(d):
+    """{mã: {ma, viec, ket_qua}} của mọi agent được ghi trong một dòng Sổ, mỗi người một lần. Bước chưa làm (luc trống) thì không tính."""
+    kq = {a['ma']: a for a in d.get('agent') or []}
+    for b in d.get('tien_trinh') or ():
+        ai = b.get('ai') or ()
+        for m in (ai if isinstance(ai, list) else [ai]) if b.get('luc') else ():
+            if m in S.AGENT:
+                kq.setdefault(m, {'ma': m, 'viec': b['ten'], 'ket_qua': b.get('kq') or 'Đã xong bước này'})
+    return kq
+
+
+def co_viec(tu):
+    """Những agent có việc ghi tên từ ngày này, tính cả việc đang làm."""
+    return set().union(*(nguoi(d) for d in S.doc() if d['kieu'] != 'tu_hoc' and _ngay(d) >= tu))
+
+
 def ho_so():
     return tinh(map(S.da_len, S.doc()), lui_ngay(6)[:10])
 
@@ -59,7 +76,7 @@ def tinh(so, tuan):
     """so: các dòng Sổ. tuan: ngày đầu của 7 ngày gần nhất. -> {mã agent: hồ sơ}."""
     cua = {m: [] for m in S.AGENT}
     for d in sorted((d for d in so if d['kieu'] != 'tu_hoc'), key=lambda d: d['luc'], reverse=True):
-        for a in {a['ma']: a for a in d.get('agent') or []}.values():
+        for a in nguoi(d).values():
             cua[a['ma']].append((d, a))
     kq = {}
     for m, ds in cua.items():

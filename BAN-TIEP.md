@@ -1,4 +1,4 @@
-# 10.8: Xưởng ấn phẩm với bốn thợ làm ảnh, landing page, báo cáo, slide; kèm 10.7 Hồ sơ dự án nạp đủ các phần Master Context trong một lần; kèm 10.6 Bản đồ 5D, 10.5 nhóm chat và giao việc cả ngày cho đội AI, 10.4 Trợ lý chuyên môn tự gửi việc sang Claude, 10.3 ba phòng đi theo sáu bước
+# 10.9: Xưởng ấn phẩm với bốn thợ làm ảnh, landing page, báo cáo, slide; kèm 10.8 Chia việc trực đủ 13 nhân sự AI Phòng Công nghệ, ghi số thật mỗi ngày; kèm 10.7 Hồ sơ dự án nạp một lần, 10.6 Bản đồ 5D, 10.5 nhóm chat và giao việc cả ngày cho đội AI, 10.4 Trợ lý chuyên môn tự gửi việc sang Claude, 10.3 ba phòng đi theo sáu bước
 
 Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
@@ -7,10 +7,13 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Ấn phẩm đã đạt dùng lại được làm khuôn, lần sau chọn khuôn là giữ đúng kiểu. Báo cáo lấy thẳng chỉ số của dự án hoặc đọc tệp CSV. [màn: an-pham; dự án: tat-ca]
 - Mỗi thợ có số đo: đang làm mấy đơn, mấy phần đạt ngay vòng đầu, mất bao lâu. [màn: an-pham; dự án: tat-ca]
 - Phòng Media thêm bốn thợ, có nút mở Xưởng ấn phẩm và giao việc thẳng cho từng thợ. [màn: phong-marketing; dự án: trung-tam]
+- Cả 13 nhân sự AI Phòng Công nghệ đều có phần việc trực riêng, lấy từ số đo thật: màn chậm, lượt hỏng, nút bấm vào bị từ chối, lỗi trên màn hình, việc mở quá hai ngày. Ai đang trống thì nhận trước. [màn: phong-lap-trinh; dự án: trung-tam]
+- Thẻ Gặp cả đội hiện việc đang trực và số việc trực đã khép. Người được ghi tên ở từng bước của Sổ yêu cầu cũng được tính điểm. [màn: phong-lap-trinh; dự án: trung-tam]
+- Sức khỏe hệ thống có khối Còn cách ngưỡng bao xa: mỗi đêm ghi số đơn nhiều nhất trong ngày, giờ, phút, RAM và cỡ dữ liệu của từng dự án, giữ lại để biết lúc nào máy chủ sắp chật. [màn: suc-khoe; dự án: trung-tam]
 - Hồ sơ dự án có nút Nạp một lần: dán cả tài liệu hoặc chọn một tệp chữ, CRM tự chia về từng phần Master Context, tách nguồn, đổi bảng thành chữ. Xem trước rồi mới ghi, phần nào cũng vào là Đề xuất. [màn: ho-so-da; dự án: tat-ca]
 - Bản đồ 5D ở Phòng Công nghệ: một hình cho thấy dữ liệu từ POS Cake, Facebook, landing page đi vào dự án nào, về Trung tâm ra sao, chỗ nào đang chạy, chỗ nào hỏng. Số tự làm mới. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chạy thử sáu luồng, như một đơn hàng, một tin nhắn, để xem dữ liệu đi qua từng bước. Bước chưa nối được ghi rõ. [màn: phong-lap-trinh; dự án: trung-tam]
-- Danh sách chỗ đang vướng, chỗ còn phải bấm tay, và 50 agent của bốn phòng đang làm gì. [màn: phong-lap-trinh; dự án: trung-tam]
+- Danh sách chỗ đang vướng, chỗ còn phải bấm tay, và 54 agent của bốn phòng đang làm gì. [màn: phong-lap-trinh; dự án: trung-tam]
 - Ba nhóm chat mới tự lập: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo, đủ nhân sự AI của phòng. Trưởng phòng chào, từng người tự giới thiệu. [màn: phong-marketing; dự án: trung-tam]
 - Bốn nhóm giao việc cả ngày, từ 7:30 tới 21:00, cứ 10 phút xem số thật một lần. Chỗ nào mới kẹt thì Trưởng giao đúng người, kèm cách làm và nút mở. Số đổi thì báo, hết kẹt thì có người soát lại rồi mới khép. [màn: phong-marketing, phong-quang-cao, phong-lap-trinh; dự án: trung-tam]
 - Nhắc tên một nhân sự AI kèm việc cần làm là việc vào ngăn Chờ duyệt của Sổ yêu cầu, có mã trả lời ngay. Được duyệt, đội nhận, làm xong đều báo lại trong chủ đề đó. [màn: so-yeu-cau; dự án: trung-tam]
@@ -23,6 +26,7 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 
 **Đã sửa lỗi**
 - Đang xem bài của Trợ lý mà người khác vừa trả lại thì nút Duyệt có thể trúng bản mới chưa xem. Nay CRM báo có bản mới và chưa nhận duyệt. [màn: tro-ly-cm; dự án: tat-ca]
+- Tám trong 13 nhân sự AI luôn ghi chưa có ghi nhận, vì việc trực chỉ chia cho năm người và thẻ không đọc sổ việc trực. [màn: phong-lap-trinh; dự án: trung-tam]
 - Nhóm chat đội AI im lặng sau lời chào, và chào cả nhóm không ai trả lời. Nay có người trả lời ngay và giao việc cả ngày. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chốt năm dòng Sổ yêu cầu của các bản 9.2 tới 10.2 đã lên trang.
 - Ba phòng trước đây dồn hết vào một trang dài nên khó thấy việc nào làm trước. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
@@ -30,6 +34,7 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Bài kiểm của bản nháp cũ không còn dính vào bản nháp vừa làm lại.
 
 **Lỗi phát hiện, chưa sửa**
+- Bốn vai Phân tích, Điều phối, Phó luồng làm, Phó luồng ra 7 ngày qua chưa có việc nào ghi tên trong Sổ. Không ghi bù việc cũ. Từ nay công cụ chia việc nhắc người lập trình giao cho vai đang trống.
 - Việc đã duyệt vẫn phải bấm Giao cho đội, chưa tự giao. Bản đồ 5D ghi đúng là chờ người bấm.
 - Nhân sự AI chưa trò chuyện tự do được, chỉ trả lời theo sổ việc. Muốn có thì phải gắn khóa AI cho Trung tâm và đặt trần tiền mỗi tháng, chờ chủ dự án quyết.
 - Việc giao trong chat do đội làm phần mềm nhận sau khi duyệt. Chạy trợ lý viết bài, dựng video vẫn bấm ở dự án.
@@ -37,6 +42,8 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 
 **Nguy cơ còn lại**
 - Bốn thợ chưa có sẵn: quản lý dự án phải nhập gói Xưởng ấn phẩm một lần ở Trợ lý chuyên môn, Kho bối cảnh. Chưa thử với Claude thật, nên đơn đầu tiên của mỗi loại cần xem kỹ.
+- Cỡ dữ liệu và mức tăng mỗi ngày chỉ có từ ngày bật, cần 14 ngày mới đủ để thay phần ước tính.
+- Việc trực do máy đo rồi giao, khép khi số đo đã hết. Sửa mã thật vẫn cần phiên Claude hoặc người lập trình nhận.
 - Nạp một lần nhận chữ dán và tệp .txt, .md. Tệp Word, PDF thì phải mở ra, chép rồi dán.
 - Bản đồ 5D mới thử với kết nối giả lập, chưa xem với POS Cake, Facebook thật đang chạy.
 - Hôm đầu mỗi nhóm có nhiều việc mới cùng lúc nên sẽ nhiều tin. Mỗi nhóm tối đa 60 tin một ngày ở dòng chính, mỗi lượt giao tối đa hai việc. Tin của đội không rung điện thoại, trừ khi nhắc đúng tên.

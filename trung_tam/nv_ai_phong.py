@@ -13,6 +13,7 @@ from .nen import bay_gio, chen, ghi, hom_nay, lui_ngay, one, rows, sua
 TEN = {'mkt': 'HPG - Phòng Marketing', 'media': 'HPG - Phòng Media', 'qc': 'HPG - Phòng Quảng cáo'}
 GIO, NHIP = ('07:30', '21:00'), 600
 MO, MO_NHE = 10, 3       # việc cùng mở trong một nhóm; trong đó gợi ý hằng ngày
+MO_RIENG, NHE_RIENG = {'cn': 24}, {'cn': 13}  # đội Công nghệ 13 người, mỗi người đều phải có phần
 GAP = 5                  # việc gấp được giao thêm khi đã đủ MO
 MOI = 2                  # việc giao mới mỗi lượt, để tin không dồn một lúc
 BO = 7                   # ngày không đo được thì thôi theo
@@ -111,7 +112,7 @@ def _cu(d, doi, pid, v, nay, ten):
         return None
     if v['nhe']:
         sua(d, 'ai_ca', v['id'], {'tt': 'xong', 'luc': luc, 'xong': luc})
-        return noi(d, pid, v['ma'], 'Đã có lượt chạy mới. Tôi khép gợi ý này, bản kết quả vẫn qua người duyệt.', v['tin'])
+        return noi(d, pid, v['ma'], 'Đã có việc ghi tên tôi. Tôi khép gợi ý này.' if doi == 'cn' else 'Đã có lượt chạy mới. Tôi khép gợi ý này, bản kết quả vẫn qua người duyệt.', v['tin'])
     if v['tt'] == 'soat':
         sua(d, 'ai_ca', v['id'], {'tt': 'xong', 'luc': luc, 'xong': luc})
         return noi(d, pid, s, 'Đo lại lần nữa vẫn không còn, tôi khép việc.', v['tin'])
@@ -119,16 +120,23 @@ def _cu(d, doi, pid, v, nay, ten):
     return noi(d, pid, v['ma'], f"Số vừa đo không còn chỗ này. {ten[s]} đo lại giúp tôi trước khi khép.", v['tin'])
 
 
-def _chon_moi(d, doi, ds, mo):
-    """Việc giao thêm lượt này: gấp trước. Gợi ý hằng ngày xoay vòng, ai lâu chưa được giao thì tới lượt, mỗi việc một ngày một lần."""
+def _chon_moi(d, doi, ds, mo, con=None):
+    """Việc giao thêm lượt này: gấp trước, rồi người đang trống trước người đã có việc. Gợi ý hằng ngày xoay vòng, mỗi việc một ngày một lần.
+    con: các vai còn ở trong nhóm. Lọc trước khi cắt MOI, không thì vai đã bị mời ra cứ chiếm suất mà không giao được."""
     cu = {r[0]: r[1] for r in d.execute('SELECT khoa,MAX(tu) FROM ai_ca WHERE doi=? GROUP BY khoa', (doi,))}
-    dang = {v['khoa'] for v in mo}
-    ds = [v for v in ds if v['so'] and v['gap'] >= 0 and v['khoa'] not in dang and not (v['nhe'] and cu.get(v['khoa'], '') >= hom_nay())]
+    dang, ban, toi_da, toi_nhe = {v['khoa'] for v in mo}, {v['ma'] for v in mo}, MO_RIENG.get(doi, MO), NHE_RIENG.get(doi, MO_NHE)
+    ds = [v for v in ds if v['so'] and v['gap'] >= 0 and v['khoa'] not in dang and not (v['nhe'] and cu.get(v['khoa'], '') >= hom_nay()) and (con is None or v['ma'] in con)]
     that = sorted((v for v in ds if not v['nhe']), key=lambda v: -v['gap'])
-    nhe = sorted((v for v in ds if v['nhe']), key=lambda v: cu.get(v['khoa'], ''))[:max(0, min(1, MO_NHE - sum(v['nhe'] for v in mo)))]
-    cho = max(0, MO - len(mo))
-    gap = [v for v in that if v['gap'] > 0][:max(0, MO + GAP - len(mo))]
-    return (gap + ([v for v in that if not v['gap']] + nhe)[:max(0, cho - len(gap))])[:MOI]
+    nhe = sorted((v for v in ds if v['nhe'] and not (doi == 'cn' and v['ma'] in ban)), key=lambda v: cu.get(v['khoa'], ''))[:max(0, min(1, toi_nhe - sum(v['nhe'] for v in mo)))]
+    cho = max(0, toi_da - len(mo))
+    gap = [v for v in that if v['gap'] > 0][:max(0, toi_da + GAP - len(mo))][:MOI]
+    thuong, ra = [v for v in that if not v['gap']] + nhe, []
+    while thuong and len(ra) < min(cho, MOI) - len(gap):
+        co = ban | {v['ma'] for v in gap + ra}
+        v = next((v for v in thuong if v['ma'] not in co), thuong[0])
+        thuong.remove(v)
+        ra.append(v)
+    return gap + ra
 
 
 def mot_luot(doi):
@@ -150,8 +158,8 @@ def mot_luot(doi):
                 co = bool(_cu(d, doi, pid, v, theo[v['khoa']], ten)) or co
             elif v['tu'] < lui_ngay(BO):  # lâu không đo được nữa: nhánh đã xóa, dự án đã gỡ. Thôi theo, không nói là xong
                 sua(d, 'ai_ca', v['id'], {'tt': 'thoi', 'luc': bay_gio()})
-        mo = rows(d.execute("SELECT khoa,nhe FROM ai_ca WHERE doi=? AND tt IN('lam','soat')", (doi,)))
-        for v in _chon_moi(d, doi, ds, mo):
+        mo = rows(d.execute("SELECT khoa,ma,nhe FROM ai_ca WHERE doi=? AND tt IN('lam','soat')", (doi,)))
+        for v in _chon_moi(d, doi, ds, mo, ten):
             if CHAT.con_lai(d, pid) <= 0 and not v['gap'] or v['ma'] not in ten:
                 continue
             tin = noi(d, pid, CA.TRUONG[doi], f"{'Tôi nhận' if v['ma'] == CA.TRUONG[doi] else ten[v['ma']] + (' hôm nay làm' if v['nhe'] else ' nhận việc')}: {CHAT.sach(v['ten'], 300)}.\nCách làm: {v['cach']}.", dich=v['dich'])

@@ -62,6 +62,19 @@ def trung(ds):
     return {t: list(n) for t, n in sorted(o.items()) if len(set(n.values())) > 1}
 
 
+def nguoi_trong():
+    """Nhắc chia việc cho agent bảy ngày qua chưa có việc nào ghi tên trong Sổ. Chủ dự án dặn 01/01/2027. Không đọc được Sổ thì thôi, không chặn ai."""
+    try:
+        sys.path.insert(0, os.getcwd())
+        from trung_tam import pl_hang, so_yeu_cau
+        from trung_tam.nen import lui_ngay
+        co = pl_hang.co_viec(lui_ngay(7)[:10])
+    except Exception as x:
+        return print(f'Chưa đọc được Sổ để xem ai đang trống việc: {x}')
+    if ds := [m for m in so_yeu_cau.AGENT if m not in co]:
+        print(f"AGENT ĐANG TRỐNG VIỆC 7 ngày: {', '.join(ds)}. Chia phần hợp vai cho họ làm thật, rồi ghi tên ở trường agent hoặc ở bước (ai). Không làm thì không ghi.")
+
+
 def main(hoi):
     os.environ['TZ'] = 'Asia/Ho_Chi_Minh'
     goc = git('rev-parse', '--show-toplevel')
@@ -96,6 +109,7 @@ def main(hoi):
     cu = sorted(moi & set(next((r[3] for r in ds if r[0] == minh), ())))
     for t in cu:
         print(f'MAIN VỪA ĐỔI: {t}, nhánh đang đứng cũng sửa. Chạy git merge origin/main rồi xem lại')
+    nguoi_trong()
     return bool(tr or cu)
 
 

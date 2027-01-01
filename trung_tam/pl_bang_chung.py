@@ -43,7 +43,7 @@ def tinh(so, may, bao):
     for d in so:
         if d['kieu'] == 'tu_hoc' or d['tt'] not in H.DIEM:
             continue
-        ds, trong = {a['ma'] for a in d.get('agent') or []}, H._ngay(d) >= tuan
+        ds, trong = set(H.nguoi(d)), H._ngay(d) >= tuan
         dem = trong and d['kieu'] == 'yeu_cau' and d['nhom'] in VIET_MA
         tong['viec'] += dem
         tong['co'] += dem and bool(ds)

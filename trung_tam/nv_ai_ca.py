@@ -4,7 +4,7 @@ Mỗi việc: khoa (cùng khóa là cùng một việc), ma (agent nhận), ten 
 so = 0 nghĩa là vừa đo và đã hết. KHÔNG đo được (dự án không trả lời, thiếu ngày, số cũ, vai chưa nạp) thì không sinh ra việc đó: khóa vắng mặt thì việc cũ giữ nguyên, không coi là đã xong."""
 import datetime as dt
 
-from . import doi_marketing, doi_media, doi_quang_cao, len_ban, nen, phong_claude as P, phong_marketing as PM, phong_quang_cao as PQ
+from . import doi_marketing, doi_media, doi_quang_cao, len_ban, nen, phong_claude as P, phong_marketing as PM, phong_quang_cao as PQ, nv_ai_ca_cn as CN
 
 DOI = {'mkt': doi_marketing, 'media': doi_media, 'qc': doi_quang_cao}
 VAI = {v['ma']: v | {'doi': k} for k, D in DOI.items() for v in D.VAI}
@@ -107,8 +107,10 @@ def _cn():
         ds += [_v(r[0], 'dua-len', 0, '', '', '') for r in d.execute("SELECT khoa FROM ai_ca WHERE doi='cn' AND khoa GLOB 'gl:[0-9]*' AND tt IN('lam','soat')") if r[0] != ds[0]['khoa']]  # bản cũ đã lên
     ds += [_v('yc:moi', 'phan-tich-nghiep-vu', moi, f'{moi} yêu cầu đang chờ duyệt', 'Đọc, gộp việc trùng, để Chủ hệ thống duyệt', o + 'so-yeu-cau?tab=duyet'), _v('yc:hang', 'dieu-phoi', hang, f'{hang} việc đã duyệt, chờ đội nhận', 'Xếp thứ tự, giao đội theo mức gấp', o + 'phong-lap-trinh?the=dau-vao'),
            _v('kd:chu', 'pho-chat-luong', kd, f'{kd} lỗi soi ban đêm chờ duyệt sửa', 'Xem từng mục, chọn rồi bấm Giao sửa', o + 'phong-lap-trinh?the=kiem-dem&tt=chu'), _v('loi:mo', 'kiem-thu', loi, f'{loi} lỗi thật đang mở trong Sổ lỗi', 'Làm lại từng lỗi, xếp lỗi nhiều người gặp lên trước', o + 'so-loi')]
+    ds += CN.them(_v)
     if s.get('loi') or s.get('kiem_luc', '') < (dt.datetime.now() - dt.timedelta(minutes=CU)).isoformat():
         return ds
+    ds += CN.nhanh(_v, s, pl_github._nhanh(s))
     # Nhánh đang chạy kiểm lại thì chưa biết kết quả. gap -1: chỉ theo việc đã giao, không giao mới
     hong = 0
     for k, n in sorted(pl_github._nhanh(s).items(), key=lambda r: r[1]['luc'], reverse=True):

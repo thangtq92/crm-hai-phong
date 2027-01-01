@@ -73,7 +73,7 @@ App.page('suc-khoe', {
     const DONG = { toc_do: d.tong.lan ? `${p95 ? `Lúc chậm chờ ${ms(p95)}, ` : ''}${fmt.so(d.tong.lan)} lượt, ${d.tong.hong ? fmt.so(d.tong.hong) + ' lượt hỏng' : 'không lượt nào hỏng'}` : 'Chưa có số đo', bao_mat: `${fmt.so(cong(2))} lượt bị từ chối, ${KY}`, du_lieu: sao ? `${sao.ten}: ${sao.ct.charAt(0).toLowerCase() + sao.ct.slice(1)}` : 'Chưa kiểm bản sao lưu', may_chu: may ? soMay(may.cpu, may.ram, may.dia) : 'Chưa có số đo', van_hanh: cua('van_hanh').find(x => x.ten === 'Dự án đang chạy')?.ct || '' };
     const THAN = {
       toc_do: () => html`<section class="khoi"><div class="khoi-dau"><h2>Thời gian chờ mở màn</h2></div>${d.tong.lan ? html`<div data-cg></div><div data-toc></div>` : trong('Chưa có số đo', 'CRM bắt đầu đo từ khi có bản này.')}</section>
-        <div data-hieu-nang></div><section class="khoi sk-vao"><div class="khoi-dau"><h2>Lượt truy cập</h2><small class="mo">Tính cả ảnh và tệp giao diện</small></div>${cong(0) + cong(2) + cong(3) ? html`<div data-cgl></div><div data-luu></div>` : trong('Chưa có số đo', 'Bắt đầu đếm từ khi có bản này.')}</section>
+        <div data-hieu-nang></div>${d.chu ? html`<div data-so-that></div>` : ''}<section class="khoi sk-vao"><div class="khoi-dau"><h2>Lượt truy cập</h2><small class="mo">Tính cả ảnh và tệp giao diện</small></div>${cong(0) + cong(2) + cong(3) ? html`<div data-cgl></div><div data-luu></div>` : trong('Chưa có số đo', 'Bắt đầu đếm từ khi có bản này.')}</section>
         ${d.chu ? html`<section class="khoi"><h2>Chỗ chậm nhất</h2><div class="bang the" data-bang></div></section>` : ''}`,
       bao_mat: () => html`${d.chu ? html`<section class="khoi sk-bm" data-bao-mat></section>` : ''}`,
       du_lieu: veNang,
@@ -104,7 +104,7 @@ App.page('suc-khoe', {
       const loat = [{ ten: 'Trả lời tốt', so: gs.luu.map(r => r[0] + r[1]), mau: BD.MAU[0] }, { ten: 'Bị từ chối', so: gs.luu.map(r => r[2]), mau: BD.MAU[2] }, { ten: 'Bị hỏng', so: gs.luu.map(r => r[3]), mau: BD.MAU[4] }];
       ve($('[data-cgl]', el), BD.chuGiai(loat)); BD.cot($('[data-luu]', el), { nhan, loat, dang: 'so', chong: true, cao: 180, moTa: 'Lượt truy cập' });
     }
-    const inHet = skGanNhom(el, { toc_do: () => App.hieuNang($('[data-hieu-nang]', el)), ...(d.chu ? { bao_mat: () => App.baoMat($('[data-bao-mat]', el)), may_chu: () => ODau.khoi($('[data-o-dau]', el)), ky_thuat: () => App.caiTien($('[data-cai-tien]', el)) } : {}) });
+    const inHet = skGanNhom(el, { toc_do: () => { App.hieuNang($('[data-hieu-nang]', el)); if (d.chu) App.soThat($('[data-so-that]', el)); }, ...(d.chu ? { bao_mat: () => App.baoMat($('[data-bao-mat]', el)), may_chu: () => ODau.khoi($('[data-o-dau]', el)), ky_thuat: () => App.caiTien($('[data-cai-tien]', el)) } : {}) });
     if ($('[data-bang-cb]', el)) App.chiaTrang($('[data-bang-cb]', el), daXong, bangCb);
     if (coSaBan) SaBan.gan($('[data-sa-ban]', el), { kiem: d.kiem, tieu: ket, api: so => KetNoiApi.ve($('.kn', el), so), may: ds => { const g = $('[data-g=may_chu] [data-g-so]', el); if (g) g.textContent = soMay(...ds.map(x => x.so)) || g.textContent; ['CPU', 'RAM', 'Ổ đĩa'].forEach((ten, i) => { // cùng một số với đồng hồ trên sa bàn
       const e = $(`[data-tuc="${ten}"]`, el), { so, muc } = ds[i]; if (!e || so == null) return;

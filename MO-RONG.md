@@ -85,7 +85,7 @@ Nối vào 6 đợt đã có, không đổi thứ tự của 6 đợt.
 | Khách không đổi dữ liệu thì khỏi sao lại, vẫn giữ đủ bản ngày và bản tuần | `loi/crm/sao_luu.py`, `ban-cat/khach/khach_crm.py` | 5 | Dữ liệu đứng yên: không chép lại. Đổi một dòng: chép. Khôi phục thử đạt |
 | Bàn điều hành, báo cáo đọc từ số cộng sẵn theo ngày | `loi/crm/api_bao_cao.py`, `san_so.py` | 5 | 1 triệu đơn: dưới 0,5 giây, số khớp từng đồng với cách cũ |
 | Đổi cách tính sổ thì dựng dần, không bắt chờ | `loi/crm/san_so.py` | 5 | 1 triệu đơn: mở dưới 5 giây, số trong lúc dựng không sai |
-| Ghi số thật mỗi ngày: đơn/giây cao nhất, cỡ tệp, RAM mỗi khách | màn Sức khỏe | riêng | Có 14 ngày số thật để thay phần giả định ở mục 4 |
+| Ghi số thật mỗi ngày: đơn/giây cao nhất, cỡ tệp, RAM mỗi khách | màn Sức khỏe | riêng | Có 14 ngày số thật để thay phần giả định ở mục 4. Mã: `trung_tam/so_that.py`, chưa đủ 14 ngày |
 
 Thời gian: 5 bản. Theo luật đang có, mỗi bản lõi theo dõi một ngày, nên khoảng 1 đến 2 tuần, chưa kể 6 đợt. Quay lại: lùi bản như thường, dữ liệu gốc không đổi dạng.
 

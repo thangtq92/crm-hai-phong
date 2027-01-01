@@ -26,7 +26,7 @@ os.environ.pop('HP_NHIP', None)
 sys.path[:0] = [GOC, os.path.join(GOC, 'ban-cat')]
 import agent_chay as A  # noqa: E402
 import claude_nhip as C  # noqa: E402
-from trung_tam import pl_bang_chung as BC, so_yeu_cau as SO  # noqa: E402
+from trung_tam import pl_bang_chung as BC, pl_hang as H, so_yeu_cau as SO  # noqa: E402
 
 D, N = '/tt/api/phong-lap-trinh', '/tt/api/phong-claude/nhip'
 HOOK = [sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'agent_chay.py')]
@@ -173,7 +173,7 @@ with May(8763) as m:
         return r.status
     vai = lambda r: {v['ma']: v for v in r['vai']}  # noqa: E731
     r0 = q.get(D)[1]
-    so_co = {a_['ma'] for d_ in SO.doc() if d_['kieu'] != 'tu_hoc' and d_['tt'] in ('xong', 'cho_len') for a_ in d_.get('agent') or []}
+    so_co = {m_ for d_ in SO.doc() if d_['kieu'] != 'tu_hoc' and d_['tt'] in ('xong', 'cho_len') for m_ in H.nguoi(d_)}
     kt('máy chưa ghi gì thì đúng những agent có tên trong Sổ mới có ghi nhận, còn lại để trống', r0['bang_chung']['luot'] == 0 and {ma for ma, v in vai(r0).items() if v['that']} == so_co and all(v['that']['nguon'] == 'so' for v in r0['vai'] if v['that']), so_co)
     kt('tổng việc xong bằng việc có ghi agent cộng việc không ghi', r0['bang_chung']['viec'] == r0['bang_chung']['co'] + r0['bang_chung']['khong'], r0['bang_chung'])
     b = C.than_agent()

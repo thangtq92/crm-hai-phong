@@ -32,8 +32,11 @@ huy = lambda ds: {h['ma'] for h in H.tinh(ds, '2026-12-25')['bao-mat']['huy'] if
 kt('huy hiệu Cháy máy: 3 việc cùng ngày, khác ngày thì không', 'chay_may' in huy([viec(i, 30, 'bao-mat') for i in range(3)]) and 'chay_may' not in huy([viec(i, 28 + i, 'bao-mat') for i in range(3)]))
 kt('huy hiệu Đều tay: 5 ngày khác nhau trong 7 ngày, việc cũ không tính', 'deu_tay' in huy([viec(i, 26 + i, 'bao-mat') for i in range(5)]) and 'deu_tay' not in huy([viec(i, 20 + i, 'bao-mat') for i in range(5)]))
 kt('huy hiệu Mượt: 10 việc gần nhất, vướng ở việc mới nhất thì mất', 'muot' in huy([viec(i, 10 + i, 'bao-mat') for i in range(10)]) and 'muot' not in huy([viec(i, 10 + i, 'bao-mat', loai_vd='loi' if i == 9 else '') for i in range(10)]))
+b = viec(1, 30, 'kiem-thu') | {'tien_trinh': [{'ten': 'Gộp', 'luc': '2026-12-30T01:00', 'ai': 'pho-xay-dung', 'kq': 'Đã gộp'}, {'ten': 'Kiểm', 'luc': '2026-12-30T02:00', 'ai': ['kiem-thu', 'la']}, {'ten': 'Vào main', 'luc': '', 'ai': 'dua-len'}]}
+r = H.tinh([b], '2026-12-25')
+kt('ghi tên ở bước đã xong cũng là có việc; bước chưa làm, tên lạ thì không; ghi hai chỗ chỉ tính một lần', [r[m]['viec'] for m in ('pho-xay-dung', 'kiem-thu', 'dua-len')] == [1, 1, 0] and r['pho-xay-dung']['gan'][0]['ket_qua'] == 'Đã gộp' and r['kiem-thu']['gan'][0]['viec'] == 'Việc', r)
 x = H.ho_so()
-kt('số thật khớp đếm lại từ các tệp Sổ', all(x[m]['viec'] == sum(any(a['ma'] == m for a in d.get('agent') or []) for d in S.doc() if d['kieu'] != 'tu_hoc') for m in S.AGENT))
+kt('số thật khớp đếm lại từ các tệp Sổ', all(x[m]['viec'] == sum(m in H.nguoi(d) for d in S.doc() if d['kieu'] != 'tu_hoc') for m in S.AGENT))
 kt('trả ra JSON được, tối đa 5 việc gần đây', json.dumps(x) and all(len(v['gan']) <= H.GAN for v in x.values()))
 doc = lambda *p: open(os.path.join(GOC, 'trung_tam', 'web', *p), encoding='utf-8').read()  # noqa: E731
 js, css = doc('js', 'pl-doi.js'), doc('css', 'pl-doi.css')
