@@ -227,7 +227,7 @@
  "du-an-dich-vu": {
   "trung_tam/web/js/du-an-dv.js": "d7cff32deb86",
   "trung_tam/web/js/du-an.js": "394b54165855",
-  "trung_tam/web/js/tong-quan.js": "a2cd5f3159ad",
+  "trung_tam/web/js/tong-quan.js": "15a466e16c3c",
   "trung_tam/viec_dv.py": "6d956a097f8d",
   "trung_tam/du_an_dv.py": "553d30764f09",
   "loi/crm/dv_quyen.py": "562486692a77",
@@ -416,7 +416,7 @@
  "khach-bi-bo-quen": {
   "loi/web/js/ho-so.js": "b7e2ef1cb269",
   "loi/web/js/khach-360.js": "b6815f50b993",
-  "loi/crm/khach_360.py": "eead09dc9f06",
+  "loi/crm/khach_360.py": "2f37814b5786",
   "loi/crm/khach_360_goi_y.py": "e886313779f5",
   "loi/crm/api_quy_trinh.py": "ecf42cdc2e69",
   "loi/web/js/khach-roi.js": "c67788c207e0",
@@ -594,7 +594,7 @@
   "loi/crm/dau_vet.py": "55f13719ba5e"
  },
  "nhin-ca-cong-ty": {
-  "trung_tam/web/js/tong-quan.js": "a2cd5f3159ad",
+  "trung_tam/web/js/tong-quan.js": "15a466e16c3c",
   "trung_tam/toan_canh.py": "278ac3ae0bc0",
   "trung_tam/tai_khoan.py": "2ef2e45728d2",
   "trung_tam/web/js/vp-khung.js": "98a2fb34b408",
