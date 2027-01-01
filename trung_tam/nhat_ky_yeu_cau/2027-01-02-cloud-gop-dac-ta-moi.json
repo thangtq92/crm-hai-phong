@@ -1,0 +1,36 @@
+[
+ {
+  "phien": "Cloud 02/01, đặc tả mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJssuacy7hxp7zgYmE8",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "ma": "claude/keen-ride-3hlz3q",
+  "duyet": [],
+  "id": "cloud-0201-gop-dac-ta-moi",
+  "luc": "2027-01-02T00:03",
+  "hoi": "Đọc hiểu sáu tệp đặc tả mới, phân tích thêm so với hệ thống. Các agent thì sao? Đưa toàn bộ các tri thức mới phù hợp vào để cải tiến hệ thống có chọn lọc.",
+  "ket_qua": "Chọn lọc xong vào tệp bổ sung cạnh đặc tả và chín việc mới KH-21 tới KH-29 trong kế hoạch, KH-06 thêm một dòng về luật mới. Chưa đổi mã, màn hay quyền nào.",
+  "loai_vd": "cho",
+  "van_de": "Duyệt chín việc mới KH-21 tới KH-29 trong kế hoạch không?",
+  "giai_phap": "Nên duyệt KH-21 và KH-22 trước vì không tốn tiền AI, không đổi quyền. KH-26 có xóa dữ liệu nên hỏi riêng lúc làm. Phần chữ đặc tả ghép sau khi nhánh viec/th-dac-ta-day-du xong.",
+  "phat_sinh": "Nhánh viec/th-dac-ta-day-du đang sửa dac-ta.md và đã dùng mã SP-19, nên không sửa tệp đó. Phiên chưa được cho biết mã tài khoản nên bỏ trống tk.",
+  "bai_hoc": "Bài kiểm đạt hết chưa nói lên gì nếu nó không gọi mã thật: xem nó gọi cái gì trước khi tin.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu sáu tệp với mã",
+    "luc": "2027-01-02T00:03"
+   },
+   {
+    "ten": "Chủ dự án duyệt việc mới",
+    "luc": ""
+   },
+   {
+    "ten": "Ghép vào đặc tả",
+    "luc": ""
+   }
+  ]
+ }
+]
