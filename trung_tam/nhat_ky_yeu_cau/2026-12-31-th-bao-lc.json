@@ -66,5 +66,39 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "id": "th-0101-bao-lc-108",
+  "luc": "2027-01-01T07:54",
+  "phien": "Cloud 01/01, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "tk": "th",
+  "ma": "viec/th-viec-tiep",
+  "hoi": "Mấy nhân sự AI không có việc là sao, để ý chia đầy đủ.",
+  "ket_qua": "GỬI lc. th đang kiểm bản 10.8 (nhánh viec/th-so-that-moi-ngay): chia việc trực đủ 13 vai Phòng Công nghệ, và Chặng 0 việc 4 ghi số thật mỗi ngày. Bản sau lấy số 10.9.",
+  "loai_vd": "gioi_han",
+  "van_de": "Bốn vai Phân tích, Điều phối, Phó luồng làm, Phó luồng ra 7 ngày qua chưa có việc ghi tên trong Sổ.",
+  "giai_phap": "ai_lam.py nay in ra vai đang trống. lc giao việc thật cho các vai đó rồi ghi tên ở agent hoặc ở bước.",
+  "phat_sinh": "pl_hang.nguoi(d) là chỗ duy nhất đọc ai làm một dòng Sổ.",
+  "bai_hoc": "Chia việc tự động phải chạy thử trọn một ngày rồi đếm đủ người.",
+  "tien_trinh": [
+   {
+    "ten": "th báo",
+    "luc": "2027-01-01T07:54"
+   },
+   {
+    "ten": "10.8 vào main",
+    "luc": ""
+   },
+   {
+    "ten": "lc nhận",
+    "luc": ""
+   }
+  ]
  }
 ]
