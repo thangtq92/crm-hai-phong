@@ -129,6 +129,7 @@ bo_kiem.append(('Chọn sẵn việc sửa lỗi an toàn', B, r'trung_tam\kiem\
 bo_kiem.append(('Việc tự giao dừng ở nhánh', B, r'trung_tam\kiem\chan_tu_giao_kiem.py', [], 0))
 bo_kiem.append(('Không lộ khóa trong kho mã', B, r'trung_tam\kiem\lo_khoa_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
+bo_kiem.append(('Khách thuê: tải trọn dữ liệu khi rời đi', B, r'trung_tam\kiem\goi_roi_di_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khách mẫu, lọc danh sách, gợi ý theo ngành', B, r'trung_tam\kiem\khach_mau_kiem.py', [], 0))
 bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))
 bo_kiem.append(('Tôn trọng giờ nghỉ, tin khẩn, ngoài giờ', B, r'trung_tam\kiem\gio_nghi_kiem.py', [], 0))
