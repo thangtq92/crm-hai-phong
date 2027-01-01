@@ -1,12 +1,11 @@
-"""Phiên Claude nào đang giữ chỗ, cho phần tự giao (yc_tu_giao.py): đếm vào trần cùng lúc và để không giao việc trùng chỗ sửa. Chỉ đọc, trừ bao_im gửi một tin chuông."""
+"""Phiên Claude nào đang giữ chỗ, cho phần tự giao (yc_tu_giao.py): đếm vào trần cùng lúc và để không giao việc trùng chỗ sửa. Danh sách phiên đã mở: yc_phien_mo.py."""
 import datetime as dt
 import json
 import re
 
-from . import nen, phong_claude as P, pl_git, pl_luong as L, thong_bao, yc_bao, yc_duyet as Y, yc_giao_doi as G
-from .nen import rows
-
-HAN = 2  # giờ: phiên không báo nhịp, không đẩy mã quá bấy nhiêu thì thôi chờ, báo chuông một lần
+from . import nen, phong_claude as P, pl_git, pl_luong as L, thong_bao, yc_bao, yc_duyet as Y, yc_giao_doi as G, yc_phien_mo as M
+from .nen import ghi, rows
+from .yc_phien_mo import HAN
 
 
 def cac_yc(nhanh):
@@ -14,9 +13,19 @@ def cac_yc(nhanh):
     return {int(m[1]) for m in re.finditer(r'(?:^|[/-])yc-(\d{1,9})(?=-|$)', nhanh)}
 
 
+def don():
+    """Bỏ phiên đã xong hoặc im quá GIU_NGAY ngày, thêm phiên giao từ bản trước chưa có trong danh sách. Không có gì đổi thì không ghi."""
+    def con():
+        return [{'phien': k[0], 'gui': k[1], 'viec': ds} for k, ds in sorted((k, ds) for nhom in tim() for k, ds in nhom.items()) if k[0] != 'treo']
+    if con() != M.doc():
+        with ghi():
+            M.luu(con())
+
+
 def tim():
-    """({(phiên, lúc giao): [{id, hoi, uu}]} các phiên đang giữ chỗ, như vậy nhưng đã im quá HAN). Tính theo phiên, không theo ngăn: việc đang vướng hay vừa xong mà phiên còn báo thì vẫn giữ chỗ. Phiên người bấm tay mở cũng tính.
-    Việc đã gọi mà chưa rõ kết quả cũng giữ chỗ, tới khi người giao xử lý."""
+    """({(phiên, lúc giao): [{id, hoi, uu}]} các phiên đang giữ chỗ, như vậy nhưng đã im quá HAN). Tính theo phiên, không theo ngăn: việc đang vướng, vừa xong hay đã rút về mà phiên chưa xong thì vẫn giữ chỗ. Phiên người bấm tay mở cũng tính.
+    Chỉ phiên tự báo xong, hoặc mọi việc của nó sổ đã ghi xong, mới trả chỗ ngay. Còn lại, kể cả phiên báo đang nghỉ hay chưa báo lần nào, thì coi như còn chạy tới khi im quá HAN.
+    Việc đã gọi mà chưa rõ kết quả cũng giữ chỗ tới khi người giao xử lý; đã rút việc đó về thì giữ tới HAN."""
     d, treo, song, im = nen.db(), G.treo(), {}, {}
     nhip = {r['ma']: r for r in d.execute('SELECT ma,tt,nhan FROM pc_phien')}
     day = {}
@@ -24,19 +33,24 @@ def tim():
         for i in cac_yc(ten):
             day[i] = max(day.get(i, ''), luc)
     cu = lambda **k: (dt.datetime.now() - dt.timedelta(**k)).isoformat(timespec='seconds')  # noqa: E731
-    im_nhip, het = cu(minutes=P.IM), cu(hours=HAN)
-    theo = {}
-    for r in rows(d.execute("SELECT id,hoi,uu,phien,gui FROM yc_muc WHERE tt='gui' AND phien<>'' AND gui>=? OR id IN(SELECT value FROM json_each(?))", (cu(days=P.GIU_NGAY), json.dumps(list(treo))))):
-        theo.setdefault((r['phien'], r['gui']) if r['phien'] else ('treo', treo[r['id']]), []).append(r)
+    het, bo = cu(hours=HAN), cu(days=P.GIU_NGAY)
+    theo = {(p['phien'], p['gui']): list(p['viec']) for p in M.doc()}
+    for r in rows(d.execute("SELECT id,hoi,uu,phien,gui FROM yc_muc WHERE tt='gui' AND phien<>'' AND gui>=? ORDER BY id", (bo,))):
+        ds = theo.setdefault((r['phien'], r['gui']), [])
+        if all(v['id'] != r['id'] for v in ds):
+            ds.append({k: r[k] for k in ('id', 'hoi', 'uu')})
+    goi = {int(i): v['luc'] for i, v in G._dau().items() if int(i) in treo or v['luc'] >= het}
+    chu = {r['id']: r for r in rows(d.execute('SELECT id,hoi,uu FROM yc_muc WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(list(goi)),)))}
+    for i, luc in goi.items():
+        song.setdefault(('treo', luc), []).append(chu.get(i) or {'id': i, 'hoi': '', 'uu': 3})
     xong = Y._da_xong()
     for k, ds in theo.items():
         p = nhip.get(k[0].rsplit('/', 1)[-1])
-        if k[0] != 'treo' and all(r['id'] in xong for r in ds):
+        if p and p['tt'] == 'xong' or all(r['id'] in xong for r in ds):
             continue
-        if k[0] == 'treo' or p and p['tt'] != 'xong' and p['nhan'] >= im_nhip:
-            song[k] = ds
-        elif not p or p['tt'] == 'chay':  # chưa báo lần nào, hoặc đang chạy mà mất tin
-            (song if max([k[1], p['nhan'] if p else '', *(day.get(r['id'], '') for r in ds)]) >= het else im)[k] = ds
+        tin = max([k[1], p['nhan'] if p else '', *(day.get(r['id'], '') for r in ds)])
+        if tin >= bo:
+            (song if tin >= het else im)[k] = ds
     return song, im
 
 

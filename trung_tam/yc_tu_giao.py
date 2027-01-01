@@ -92,25 +92,29 @@ def _san():
     return [int(v['ma'][3:]) for v in L.gan(LT._mo()) if v['noi'] == 'duyet' and v['ngan'] == 'san']
 
 
+def _co_nguoi():
+    """Số các việc đã có nhánh, có phiếu ghi tên tài khoản, hoặc đã gọi mà chưa rõ kết quả: máy không giao nữa."""
+    from . import pl_dieu_phoi  # tệp đó đọc lại yc_giao_doi
+    return {i for t in pl_git.da_biet()['nhanh'] for i in PS.cac_yc(t)} | set(G.treo()) | set(pl_dieu_phoi.cho_coder()['yc'])
+
+
 def cho_giao(hoan=0):
     """[{id, khoa, hoi, uu, doi}] việc tự giao được, việc gấp trước. hoan: bỏ qua việc vừa duyệt chưa đủ bấy nhiêu giây."""
-    from . import pl_dieu_phoi  # tệp đó đọc lại yc_giao_doi
-    hoi, cung = Q.cho(), Q.cung_viec()
-    bo = {i for t in pl_git.da_biet()['nhanh'] for i in PS.cac_yc(t)} | set(G.treo()) | set(pl_dieu_phoi.cho_coder()['yc'])
+    hoi, cung, bo = Q.cho(), Q.cung_viec(), _co_nguoi()
     moc = (dt.datetime.now() - dt.timedelta(seconds=hoan)).isoformat(timespec='seconds')
     # từng giao hoặc chép lệnh thì người quyết, kể cả đưa lại vào hàng. Câu của sổ mà đội hỏi lại thì lượt giao trước lần hỏi đó không tính
     ds = rows(nen.db().execute("""SELECT id,khoa,hoi,uu,doi,tra_dau FROM yc_muc WHERE tt='hang' AND phien='' AND doi<=? AND id IN(SELECT value FROM json_each(?))
         AND NOT EXISTS(SELECT 1 FROM yc_ls l WHERE l.khoa=yc_muc.khoa AND l.den='gui' AND NOT (l.nguon='so' AND l.id<(SELECT COALESCE(MAX(x.id),0) FROM yc_ls x WHERE x.khoa=l.khoa AND x.den='moi')))
         ORDER BY uu,doi,id LIMIT ?""", (moc, json.dumps([i for i in _san() if i not in bo]), XET)))
-    # yêu cầu mà đội đang hỏi chủ dự án: đi cùng câu trả lời (_kem). Phiên đang cầm việc đó còn chạy thì nó tự đọc câu trả lời
+    # yêu cầu mà đội đang hỏi chủ dự án: đi cùng câu trả lời (_kem). Phiên đang cầm việc đó còn chạy thì nó tự đọc câu trả lời; việc đó đã có nhánh, có phiếu thì người quyết giao ai
     ban = {r['id'] for v in phien_mo().values() for r in v} if cung else set()
-    return [r for r in ds if (Q.khop(r, hoi) and not cung[r['khoa']] - {r['id']} & ban if r['khoa'].startswith('so:') else not any(r['id'] in v for v in cung.values()))]
+    return [r for r in ds if (Q.khop(r, hoi) and not cung[r['khoa']] - {r['id']} & (ban | bo) if r['khoa'].startswith('so:') else not any(r['id'] in v for v in cung.values()))]
 
 
 def _kem(viec, ids):
     """Các yêu cầu cùng một việc với câu đã trả lời, chưa giao lần nào: đi chung phiên để không thành hai phiên."""
     cung = Q.cung_viec()
-    them = {i for v in viec if v['id'] in ids for i in cung.get(v['khoa'], ())} - set(ids) - set(G.treo())
+    them = {i for v in viec if v['id'] in ids for i in cung.get(v['khoa'], ())} - set(ids) - _co_nguoi()
     return [r['id'] for r in nen.db().execute("SELECT id FROM yc_muc WHERE tt='hang' AND phien='' AND khoa NOT LIKE ? AND id IN(SELECT value FROM json_each(?)) AND NOT EXISTS(SELECT 1 FROM yc_ls l WHERE l.khoa=yc_muc.khoa AND l.den='gui') ORDER BY id", (KD.DAU + '#%', json.dumps(sorted(them))))]
 
 
@@ -155,6 +159,7 @@ def _mot_lan():
         return dung(ly) or ''
     mo, im = PS.tim()
     PS.bao_im(im, d['luc'])
+    PS.don()
     if _da_mo(d) >= d['ngay'] or L._phan_ma() is None:  # chưa biết nhánh nào đang làm việc gì thì chờ
         return ''
     if len(mo) >= d['cung'] or not (viec := cho_giao(HOAN)) or not (cm := N.san_sang()):
@@ -271,5 +276,6 @@ def mo_may():
 
 def khoi_tao():
     if KD.duoc_chay():  # máy chạy thử, bài kiểm, khách thuê không tự mở phiên
+        PS.don()
         mo_may()
         threading.Thread(target=_vong, daemon=True, name='yc-tu-giao').start()

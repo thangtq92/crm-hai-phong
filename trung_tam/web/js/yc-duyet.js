@@ -21,11 +21,12 @@ const _ycdLoai = (r, d) => r.loai ? html`<span class="yc-loai">${d.loai[r.loai]}
 const _ycdDong = (r, d, nut, tt) => html`${nut ? html`<td class="ycd-o"><label class="ycd-tick"><input type="checkbox" data-chon="${r.id}" aria-label="Chọn ${r.ma}"></label></td>` : ''}<td class="dau-the"><button type="button" class="sl-ten" data-mo="${r.id}"><b class="yc-gon">${r.tieu || r.hoi}</b></button>${r.tieu && r.mo ? html`<p class="yc-gon yc-mo">${r.mo}</p>` : ''}${ycQuyet(r, tt)}${ycDai(r.anh, r.id)}${r.ly ? html`<p class="mo">Lý do: ${r.ly}</p>` : ''}</td>
   <td class="ycd-noi" data-nhan="Nơi yêu cầu">${_ycdGui(r) || _ycdNoi(r)}${ycUu(r, d.uu)}${_ycdLoai(r, d)}<small class="mo so">${r.ma}, ${fmt.gio(r.gui || r.doi || r.luc)}${r.sua ? ', đã sửa' : ''}</small>${gdNhan(r)}</td><td class="ycd-nut">${nut ? html`${ycChoTra(r, tt) ? '' : tt === 'gui' && !r.phien ? html`<button type="button" class="nut" data-giao-mot="${r.id}">Giao cho đội</button>` : _ycdNut(nut, r.id)}<button type="button" class="nut-icon ycd-them" data-them="${r.id}" aria-haspopup="menu" aria-label="Việc khác với ${r.ma}" title="Việc khác">${icon('ba_cham')}</button>` : ''}</td>`;
 const _ycdGom = d => html`${d.gom_luc ? `Lấy tài liệu lần cuối ${fmt.gio(d.gom_luc)}. ` : 'Chưa lấy lần nào. '}Lấy từ <a href="${d.tai_lieu}" target="_blank" rel="noopener noreferrer">tài liệu yêu cầu</a>, dòng Chờ bạn trong sổ và đề xuất của Claude. CRM tự lấy lại mỗi 10 phút. ${d.gom_loi?.cau ? html`<b class="xau">Lần lấy lúc ${fmt.gio(d.gom_loi.luc)} chưa được: ${d.gom_loi.cau}</b> ` : ''}${d.anh_tt.dang ? html`<b role="status">Đang lấy ảnh trong tài liệu, chừng nửa phút.</b>` : d.anh_tt.loi ? html`<b class="xau">${d.anh_tt.loi}</b>` : ''}`;
+const ycRieng = d => d.rieng.length ? ` ${d.rieng.slice(0, 5).join(', ')}${d.rieng.length > 5 ? ` và ${d.rieng.length - 5} việc nữa` : ''} do CRM tự tạo nên phải giao riêng: đánh dấu các việc đó rồi bấm Giao.` : '';
 const ycDuyet = async (el, q) => {
-  let trang = +q.trang || 1, d = await api.get(YCD, q.ma ? { ma: q.ma } : { tt: YCD_NGAN[q.ngan] ? q.ngan : 'moi', trang, moi: soDong() }), { tt } = d; const g = tt === 'hang' || tt === 'gui' ? await gdTai() : {}, soGiao = () => Math.min(tt === 'gui' ? d.chep.length : d.tong, 30), daChon = () => [...chon.keys()].filter(i => tt !== 'gui' || !muc[i].phien);
+  let trang = +q.trang || 1, d = await api.get(YCD, q.ma ? { ma: q.ma } : { tt: YCD_NGAN[q.ngan] ? q.ngan : 'moi', trang, moi: soDong() }), { tt } = d; const g = tt === 'hang' || tt === 'gui' ? await gdTai() : {}, soGiao = () => d.lo.length, daChon = () => [...chon.keys()].filter(i => tt !== 'gui' || !muc[i].phien);
   if (!d.ds.length && d.tong && trang > 1) return App.diToi('so-yeu-cau', { tab: 'duyet', ngan: tt });
   const di = them => App.diToi('so-yeu-cau', Object.fromEntries(Object.entries({ tab: 'duyet', ngan: tt, ...them }).filter(([, v]) => v)));
-  /* chon: mã việc -> số lần người gửi đã sửa lúc đánh dấu. muc: các mục đang thấy hoặc đang đánh dấu, theo mã việc */
+  /* chon: mã việc -> {lan: số lần người gửi đã sửa, dau: câu đội hỏi} lúc đánh dấu. muc: các mục đang thấy hoặc đang đánh dấu, theo mã việc */
   const chon = new Map(), muc = {};
   ve(el, html`${plThe('so-yeu-cau', 'duyet')}<div class="dau"><h1>Sổ yêu cầu</h1>${ycTab('duyet', d.dem.moi)}<button type="button" class="nut" data-gom>${icon('yc_lai')}<span>Tổng hợp yêu cầu</span></button><button type="button" class="nut chinh" data-moi>${icon('them')}<span>Thêm yêu cầu</span></button></div>
     <p class="mo yc-gom"><span class="pld-luc so" data-luc></span>. <span data-o-gom></span></p><div data-o-ngan></div>
@@ -44,7 +45,7 @@ const ycDuyet = async (el, q) => {
     plVa($('[data-yc-tab=duyet]', el), ycTabDuyet(d.dem.moi)); plVa(oGom, _ycdGom(d));
     plVa(oNgan, Tam.nhom({ thuoc: 'data-ngan', dang: tt, nhan: 'Ngăn', ds: Object.entries(d.ten).sort((a, b) => Object.keys(YCD_NGAN).indexOf(a[0]) - Object.keys(YCD_NGAN).indexOf(b[0])).map(([m, t]) => ({ khoa: m, ten: t, icon: YCD_NGAN[m][0], mau: YCD_NGAN[m][1], so: d.dem[m] })) }));
     /* Số trong khối này thay riêng, để nút Giao vẫn là nút cũ khi đóng hộp trả con trỏ về */
-    plVa(oGoi, tt === 'hang' && d.tong && !q.ma ? html`<div class="khoi yc-goi">${icon('viec')}<div><b data-tong></b><small>${g.doc ? 'Đội tự nhận theo lịch, việc Gấp trước. Muốn làm ngay thì bấm Giao.' : 'Đội chưa tự nhận được vì chưa có khóa đọc yêu cầu.'}</small></div>${gdPhu(g)}${gdNut(g, 0)}</div>` : tt === 'gui' && d.chep.length && !q.ma ? html`<div class="khoi yc-goi">${icon('chep')}<div><b>${d.chep.length} việc mới chép lệnh, chưa có phiên nào nhận</b><small>Chưa dán vào Claude thì bấm Giao, CRM mở phiên luôn. Đã dán rồi thì để nguyên.</small></div>${gdNut(g, 0)}</div>` : '');
+    plVa(oGoi, tt === 'hang' && d.tong && !q.ma ? html`<div class="khoi yc-goi">${icon('viec')}<div><b data-tong></b><small>${g.doc ? 'Đội tự nhận theo lịch, việc Gấp trước. Muốn làm ngay thì bấm Giao.' : 'Đội chưa tự nhận được vì chưa có khóa đọc yêu cầu.'}${ycRieng(d)}</small></div>${gdPhu(g)}${gdNut(g, 0)}</div>` : tt === 'gui' && d.chep.length && !q.ma ? html`<div class="khoi yc-goi">${icon('chep')}<div><b>${d.chep.length} việc mới chép lệnh, chưa có phiên nào nhận</b><small>Chưa dán vào Claude thì bấm Giao, CRM mở phiên luôn. Đã dán rồi thì để nguyên.${ycRieng(d)}</small></div>${gdNut(g, 0)}</div>` : '');
     const oTong = $('[data-tong]', oGoi); if (oTong) oTong.textContent = `${fmt.so(d.tong)} việc đã duyệt`;
     const pt = _v(phanTrang({ tong: d.tong, trang, moi: d.moi })), kieu = tt + (d.ds.length ? 'bang' + !!pt : 'trong');
     if (kieu !== khung) {
@@ -72,9 +73,9 @@ const ycDuyet = async (el, q) => {
     const nv = ids.map(i => muc[i]).filter(r => r?.nguon === 'nv');
     if (m === 'loai' && nv.length && ly == null) return App.modal({ tieuDe: `Không làm ${nv.length === 1 ? nv[0].ma : `${nv.length} yêu cầu`}`, rong: 'nho', nut: 'Loại trừ', than: o('Lý do', html`<textarea name="ly" rows="3" maxlength="300" required></textarea>`, { bat: true, goi: 'Người gửi và cả công ty đọc được câu này.' }),
       luu: async f => { if (!(f.ly || '').trim()) throw new Error('Ghi lý do để người gửi biết'); await datLai(ids, m, f.ly.trim()); } });
-    const lan = Object.fromEntries(nv.map(r => [r.id, chon.get(r.id) ?? r.lan]));
-    /* Người gửi vừa sửa sau lúc đánh dấu: máy chủ không nhận, bỏ dấu các dòng đó để đọc lại */
-    try { await api.post(YCD, { viec: 'dat', ids, tt: m, ly: ly || '', lan }); } catch (e) { for (const r of nv) if (lan[r.id] !== muc[r.id]?.lan) chon.delete(r.id); lai(); throw e; }
+    const lan = Object.fromEntries(nv.map(r => [r.id, chon.get(r.id)?.lan ?? r.lan])), hoi = ids.map(i => muc[i]).filter(r => r?.quyet), dau = Object.fromEntries(hoi.map(r => [r.id, chon.has(r.id) ? chon.get(r.id).dau : r.quyet.dau]));
+    /* Người gửi vừa sửa, hoặc đội vừa hỏi câu khác sau lúc đánh dấu: máy chủ không nhận, bỏ dấu các dòng đó để đọc lại */
+    try { await api.post(YCD, { viec: 'dat', ids, tt: m, ly: ly || '', lan, dau }); } catch (e) { await lai(); for (const r of nv) if (lan[r.id] !== muc[r.id]?.lan) chon.delete(r.id); for (const r of hoi) if (dau[r.id] !== muc[r.id]?.quyet?.dau) chon.delete(r.id); veChon(); throw e; }
     App.toast(m === 'hang' ? `Đã duyệt ${ids.length} việc, chờ đội nhận` : `Đã chuyển ${ids.length} việc sang ${d.ten[m]}`); await xong(ids);
   };
   /* Lệnh hiện ra trước, bấm chép mới tính là đã gửi */
@@ -94,13 +95,13 @@ const ycDuyet = async (el, q) => {
   on(el, 'click', '[data-gom]', b => App.lam(b, async () => { const r = await api.post(YCD, { viec: 'gom' }); App.toast(r.moi ? `Có ${r.moi} yêu cầu mới` : 'Không có yêu cầu mới'); if (tt === 'moi' && !q.ma) await lai(); else di({ ngan: '' }); }));
   on(el, 'click', '[data-ngan]', b => di({ ngan: b.dataset.ngan }));
   on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang })); on(el, 'change', '[name=moi]', () => di({}));
-  const danh = (o, r) => o.checked ? chon.has(r.id) || chon.set(r.id, r.lan) : chon.delete(r.id);
+  const danh = (o, r) => o.checked ? chon.has(r.id) || chon.set(r.id, { lan: r.lan, dau: r.quyet?.dau || '' }) : chon.delete(r.id);
   on(el, 'change', '[data-chon]', o => { danh(o, muc[o.dataset.chon]); veChon(); });
   on(el, 'change', '[data-het]', o => { for (const r of d.ds) danh(o, r); veChon(); });
   on(el, 'click', '[data-dat]', b => App.lam(b, () => datLai(b.dataset.id ? [+b.dataset.id] : [...chon.keys()], b.dataset.dat)));
   const laySap = async () => (chon.size ? [...chon.keys()].map(i => muc[i]) : (await api.get(YCD, { tt: 'hang', moi: 30 })).ds).slice(0, 30);
   on(el, 'click', '[data-goi]', b => App.lam(b, async () => goi(await laySap()))); on(el, 'click', '[data-goi-phu]', b => gdMenuPhu(b, async () => goi(await laySap())));
   on(el, 'click', '[data-giao-mot]', b => { const ids = [+b.dataset.giaoMot]; gdGiao(ids, () => xong(ids), true); }); ycGanQuyet(el, muc, xong);
-  on(el, 'click', '[data-giao-doi]', b => App.lam(b, async () => { const ids = tt === 'gui' ? (daChon().length ? daChon() : d.chep).slice(0, 30) : (await laySap()).map(r => r.id); gdGiao(ids, () => xong(ids), tt === 'gui'); }));
+  on(el, 'click', '[data-giao-doi]', b => App.lam(b, async () => { const ids = (daChon().length ? daChon() : d.lo).slice(0, 30); gdGiao(ids, () => xong(ids), tt === 'gui'); }));
   ycGanAnh(el, muc, b => { const r = muc[b.dataset.mo]; return { tieuDe: r.ma, noi: { yc: r.id }, than: html`<p class="yc-hang">${_ycdGui(r)}${_ycdNoi(r)}${_ycdLoai(r, d)}${ycUu(r, d.uu)}</p><p class="yc-hoi">${r.tieu || r.hoi}</p>${r.tieu && r.mo ? html`<p class="yc-ct-mo">${r.mo}</p>` : ''}${ycQuyetDoc(r)}${r.ly ? html`<p>Lý do không làm: ${r.ly}</p>` : ''}<p class="mo">Lấy về ${fmt.gio(r.luc)}${r.doi ? `, đổi ngăn ${fmt.gio(r.doi)}` : ''}${r.gui ? `, giao đội ${fmt.gio(r.gui)}` : ''}.</p>` }; });
 };

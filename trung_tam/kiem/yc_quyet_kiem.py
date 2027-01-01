@@ -4,6 +4,7 @@ import json
 import os
 import sqlite3
 import sys
+import types
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -87,5 +88,27 @@ with May(0) as m:
     with urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{m.cong}/tt/api/so-yeu-cau/tu-xa', headers={'Authorization': 'Bearer ' + khoa}), timeout=15) as f:
         r = json.loads(f.read())
     kt('qua máy chủ thật, đường từ xa vẫn đủ trường của cả hai bên', {'luc', 'tong', 'tu_giao_cho', 'chuyen', 'thu_tu', 'quyet', 'ds'} <= set(r) and all({'phieu', 'phieu_chot', 'tu_giao', 'so', 'tra_loi'} <= set(x) for x in r['ds']), r)
+    # ---------- Duyệt loạt phải kèm dấu câu hỏi đang thấy ----------
+    from trung_tam import pl_dau_vao
+    so |= {k: dong(k) for k in ('lc-d', 'lc-e')}
+    for i, khoa_ in ((90191, 'so:lc-d'), (90192, 'so:lc-e'), (90193, 'tay:d')):
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc) VALUES(?,?,?,'Việc thử','moi',?)", (i, khoa_, khoa_.partition(':')[0], nen.bay_gio()))
+
+    def duyet(ids, dau_, tt='hang'):
+        """Gọi thẳng đường duyệt: câu hỏi giả chỉ có ở tiến trình này. -> (mã, câu báo)."""
+        try:
+            return 200, Y.lam(types.SimpleNamespace(user={'id': 1, 'ten_dang_nhap': 'quyetthang', 'vai_he_thong': 'chu'}, body={'viec': 'dat', 'ids': ids, 'tt': tt, 'dau': dau_}))
+        except Y.Loi as e:
+            return e.code, e.msg
+    ngan = lambda: [c.execute('SELECT tt FROM yc_muc WHERE id=?', (i,)).fetchone()[0] for i in (90191, 90192, 90193)]  # noqa: E731
+    dau = {str(r['id']): r['quyet']['dau'] for r in Y.danh_sach('moi', 1, 50)['ds'] if r['quyet']}
+    so['lc-e'] = dong('lc-e', hoi='Xóa dữ liệu cũ không')
+    r = duyet([90191, 90192, 90193], {k: dau[k] for k in ('90191', '90192')})
+    kt('đội đổi câu hỏi sau lúc màn tải: duyệt loạt bị chặn, nói rõ mã, không việc nào đổi ngăn', r[0] == 409 and 'YC-90192' in r[1] and 'YC-90191' not in r[1] and ngan() == ['moi'] * 3, (r, ngan()))
+    kt('trang cũ không gửi dấu cũng bị chặn, kể cả loại trừ', [duyet([90192], {}, tt)[0] for tt in ('hang', 'loai')] == [409, 409] and ngan()[1] == 'moi', ngan())
+    kt('dấu sai kiểu thì báo lỗi', duyet([90193], [1])[0] == 400)
+    v = {r['id']: r.get('dau_hoi') for r in pl_dau_vao.danh_sach('duyet', '', 1, 50)['ds'] if r['id'] in (90191, 90192, 90193)}
+    kt('màn Đầu vào nhận đúng dấu từng câu', v == {90191: Q.dau(so['lc-d']), 90192: Q.dau(so['lc-e']), 90193: ''}, v)
+    kt('đúng dấu thì duyệt được cả loạt', duyet([90191, 90192, 90193], {str(k): x for k, x in v.items()})[0] == 200 and ngan() == ['hang'] * 3, ngan())
     nen.nha()
     c.close()

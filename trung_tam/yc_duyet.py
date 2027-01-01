@@ -225,8 +225,10 @@ def danh_sach(tt, trang, moi, mot=None):
     ds = rows(d.execute(f'SELECT b.*,t.ten,t.anh avt,t.gioi FROM (SELECT * FROM {bang} WHERE tt=? AND (? IS NULL OR id=?) ORDER BY {xep} LIMIT ? OFFSET ?) b LEFT JOIN tai_khoan t ON t.id=b.nguoi ORDER BY {xep}', (xong, tt, mot, mot, moi, (trang - 1) * moi)))
     lan = one(d.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_gom'"))
     anh, quyet = A.cua([r['khoa'] for r in ds]), Q.cho()
-    chep = [r['id'] for r in d.execute(f"SELECT id FROM {bang} WHERE tt='gui' AND phien='' ORDER BY uu,doi,id LIMIT ?", (xong, MOI_LAN))] if tt == 'gui' else []
-    return {'chep': chep, 'ds': [{**{k: v for k, v in r.items() if k not in ('khoa', 'ten', 'avt', 'gioi')}, 'nguoi': {'ten': r['ten'] or 'Đã nghỉ', 'anh': r['avt'] or '', 'gioi': r['gioi'] or ''} if r['nguoi'] else None, 'quyet': Q.cau(r['khoa'], quyet), 'mo': mo_ta(r), 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'gom_loi': _loi_tu_gom(), 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'loai': LOAI, 'tai_lieu': cau_hinh.lay('tai_lieu') + '/edit'}
+    from .kd_tu_giao import lo_giao  # tệp đó đọc lại tệp này
+    san = [r['id'] for r in d.execute(f"SELECT id FROM {bang} WHERE tt=? AND (tt='hang' OR phien='') ORDER BY uu,doi,id LIMIT ?", (xong, tt, TOI_DA_MUC))] if tt in ('hang', 'gui') else []
+    lo, rieng = lo_giao(san)
+    return {'chep': san[:MOI_LAN] if tt == 'gui' else [], 'lo': lo, 'rieng': [ma(i) for i in rieng], 'ds': [{**{k: v for k, v in r.items() if k not in ('khoa', 'ten', 'avt', 'gioi')}, 'nguoi': {'ten': r['ten'] or 'Đã nghỉ', 'anh': r['avt'] or '', 'gioi': r['gioi'] or ''} if r['nguoi'] else None, 'quyet': Q.cau(r['khoa'], quyet), 'mo': mo_ta(r), 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'gom_loi': _loi_tu_gom(), 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'loai': LOAI, 'tai_lieu': cau_hinh.lay('tai_lieu') + '/edit'}
 
 
 def _cac_muc(d, ids):
@@ -237,8 +239,9 @@ def _cac_muc(d, ids):
     return ds
 
 
-def dat(uid, ids, tt, lan=None, ly=''):
-    """lan: {id: số lần sửa mà người duyệt đang nhìn thấy}. Yêu cầu của nhân viên vừa đổi chữ thì không duyệt trúng câu chưa đọc."""
+def dat(uid, ids, tt, lan=None, ly='', dau=None):
+    """lan: {id: số lần sửa mà người duyệt đang nhìn thấy}. Yêu cầu của nhân viên vừa đổi chữ thì không duyệt trúng câu chưa đọc.
+    dau: {id: dấu câu hỏi đang nhìn thấy}, cùng lý do cho câu đội hỏi. Đường gọi từ màn luôn truyền; None là gọi trong máy chủ."""
     with ghi() as d:
         ds, luc = _cac_muc(d, ids), bay_gio()
         nv = [r for r in ds if r['nguon'] == 'nv']
@@ -247,6 +250,8 @@ def dat(uid, ids, tt, lan=None, ly=''):
         hoi = Q.cho()
         if tt in ('hang', 'tam') and (cu := [ma(r['id']) for r in ds if r['tra'] and r['khoa'] in hoi and not Q.khop(r, hoi)]):
             raise Loi(f"{', '.join(cu[:5])}: đội đã hỏi sang câu khác. Tải lại, đọc rồi trả lời", 409)
+        if dau is not None and tt != 'moi' and (cu := [ma(r['id']) for r in ds if r['nguon'] == 'so' and r['khoa'] in hoi and dau.get(str(r['id'])) != Q.dau(hoi[r['khoa']])]):
+            raise Loi(f"{', '.join(cu[:5])}: đội vừa đổi câu hỏi, hoặc trang đang mở đã cũ. Tải lại, đọc rồi quyết", 409)
         if tt == 'loai' and nv and not ly:
             raise Loi('Ghi lý do không làm để người gửi biết')
         d.execute("UPDATE yc_muc SET tt=?,doi=?,doi_boi=?,gui='',phien='',ly=CASE nguon WHEN 'nv' THEN ? ELSE '' END,tra=CASE WHEN ? THEN tra ELSE '' END,tra_dau=CASE WHEN ? THEN tra_dau ELSE '' END WHERE id IN(SELECT value FROM json_each(?))", (tt, luc, uid, ly if tt == 'loai' else '', *[tt in ('hang', 'tam')] * 2, json.dumps(ids)))
@@ -298,7 +303,7 @@ def cac_ma(ids, tran):
 
 @route('GET', '/tt/api/so-yeu-cau/duyet', vai=('chu',))
 def xem(x):
-    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, phien, uu, sua, tt, anh, quyet: {dong, hoi, de_xuat, dau}|null, tra: câu đã trả lời}], anh_tt:{dang, loi}, chep: [số việc mới chép lệnh, chưa có phiên, chỉ có ở ngăn gui, tối đa MOI_LAN], tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
+    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, phien, uu, sua, tt, anh, quyet: {dong, hoi, de_xuat, dau}|null, tra: câu đã trả lời}], anh_tt:{dang, loi}, chep: [số việc mới chép lệnh, chưa có phiên, chỉ có ở ngăn gui, tối đa MOI_LAN], lo: [số việc nút Giao lấy khi chưa chọn gì], rieng: [mã việc CRM tự tạo nên không nằm trong lo, phải giao riêng], tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
     _quyen(x)
     tt, trang, moi = x.q.get('tt') or 'moi', so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
     if tt not in TT or not 1 <= trang <= 10_000 or not 1 <= moi <= S.MOI_TOI_DA:
@@ -311,7 +316,7 @@ def xem(x):
 
 @route('POST', '/tt/api/so-yeu-cau/duyet', vai=('chu',))
 def lam(x):
-    """{viec:'gom'} -> {moi, bo}; {viec:'dat', ids, tt, lan: {id: số}, ly} -> {so}; {viec:'gui', ids} -> {chu, so}."""
+    """{viec:'gom'} -> {moi, bo}; {viec:'dat', ids, tt, lan: {id: số}, dau: {id: dấu câu hỏi, có ở mục đang chờ quyết}, ly} -> {so}; {viec:'gui', ids} -> {chu, so}."""
     _quyen(x)
     viec = x.body.get('viec')
     if viec == 'gom':
@@ -321,7 +326,7 @@ def lam(x):
         return gui(x.user, ids)
     if viec != 'dat' or x.body.get('tt') not in DUOC_DAT:
         raise Loi('Việc cần làm chưa đúng')
-    lan, ly = x.body.get('lan', {}), x.body.get('ly', '')
-    if not isinstance(lan, dict) or len(lan) > S.MOI_TOI_DA or not isinstance(ly, str) or len(ly) > LY:
+    lan, dau, ly = x.body.get('lan', {}), x.body.get('dau', {}), x.body.get('ly', '')
+    if any(not isinstance(v, dict) or len(v) > S.MOI_TOI_DA for v in (lan, dau)) or not isinstance(ly, str) or len(ly) > LY:
         raise Loi(f'Lý do tối đa {LY} ký tự')
-    return dat(x.user['id'], ids, x.body['tt'], lan, chuoi(ly, LY))
+    return dat(x.user['id'], ids, x.body['tt'], lan, chuoi(ly, LY), dau)

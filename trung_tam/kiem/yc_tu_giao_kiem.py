@@ -84,7 +84,7 @@ with May(0) as m:
 
     def sach(**k):
         """Về lại đầu: không việc, không phiên, đang bật."""
-        c.executescript("DELETE FROM yc_muc; DELETE FROM yc_ls; DELETE FROM rieng WHERE khoa='yc_giao_dau'")
+        c.executescript("DELETE FROM yc_muc; DELETE FROM yc_ls; DELETE FROM pc_phien; DELETE FROM rieng WHERE khoa IN('yc_giao_dau','yc_phien_mo')")
         for x in (G._giu, G._luot, T._nho):
             x.clear()
         LUOT.clear()
@@ -92,7 +92,14 @@ with May(0) as m:
         T._luu(T.GOC | {'bat': True, 'boi': uid, 'ngay': 10} | k)
     dong = lambda i: c.execute('SELECT tt,phien FROM yc_muc WHERE id=?', (i,)).fetchone()  # noqa: E731
     tin = lambda: c.execute("SELECT COUNT(*) FROM tb_tin WHERE khoa LIKE 'tu-giao:%'").fetchone()[0]  # noqa: E731
-    xong_phien = lambda *ids: [c.execute("DELETE FROM yc_muc WHERE id=?", (i,)) for i in ids]  # noqa: E731
+
+    def xong_phien(*ids):
+        """Phiên làm các việc này báo đã xong, việc rời danh sách."""
+        for i in ids:
+            ma = (dong(i)[1] or '').rsplit('/', 1)[-1]
+            if ma:
+                c.execute("INSERT OR REPLACE INTO pc_phien(ma,ten,tt,chay,xong,tong,luc,nhan) VALUES(?,'x','xong',0,1,1,?,?)", (ma, luc(), luc()))
+            c.execute('DELETE FROM yc_muc WHERE id=?', (i,))
 
     # ---------- Máy nào chạy ----------
     sach()

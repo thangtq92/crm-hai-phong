@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from . import goi_thue, kho_sao, khoa_noi_dung, nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G, yc_tu_xa
+from . import goi_thue, kho_sao, khoa_noi_dung, nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo, yc_tu_xa
 from .len_ban import dung_mk
 from .nen import Loi, bay_gio, ghi, nhat_ky, route, rows
 from .xem_tu_xa import con_han
@@ -197,9 +197,9 @@ def treo():
 
 
 def _dat_dau(c, them, bo=()):
-    """Ghi lại dấu trong lần ghi đang mở: giữ dấu còn hiệu lực, thêm việc sắp gọi, gỡ việc đã rõ."""
-    cu, con = _dau(), treo()
-    moi = {i: v for i, v in cu.items() if int(i) in con and int(i) not in bo} | {str(r['id']): {'doi': r['doi'], 'luc': bay_gio()} for r in them}
+    """Ghi lại dấu trong lần ghi đang mở: giữ dấu còn hiệu lực và dấu của việc đã rút về chưa quá HAN (phiên có thể đang chạy), thêm việc sắp gọi, gỡ việc đã rõ."""
+    cu, con, moc = _dau(), treo(), (dt.datetime.now() - dt.timedelta(hours=yc_phien_mo.HAN)).isoformat(timespec='seconds')
+    moi = {i: v for i, v in cu.items() if (int(i) in con or v['luc'] >= moc) and int(i) not in bo} | {str(r['id']): {'doi': r['doi'], 'luc': bay_gio()} for r in them}
     c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (DAU, json.dumps(moi)))
 
 
@@ -288,6 +288,7 @@ def da_giao(uid, ids):
 def _ghi_giao(uid, ids, ds, phien, may=False):
     luc, so = bay_gio(), json.dumps(ids)
     with ghi() as c:
+        yc_phien_mo.them(phien, luc, ds)  # phiên đã mở thật, dù việc vừa bị đổi ngăn
         con = rows(c.execute("SELECT id,khoa,nguon,tt FROM yc_muc WHERE tt IN('hang','gui') AND phien='' AND id IN(SELECT value FROM json_each(?))", (so,)))  # đổi ngăn trong lúc gọi thì theo người vừa đổi
         c.execute("UPDATE yc_muc SET tt='gui',gui=?,phien=? WHERE tt IN('hang','gui') AND phien='' AND id IN(SELECT value FROM json_each(?))", (luc, phien, so))
         G.ghi_doi(c, con, 'gui', uid, luc)

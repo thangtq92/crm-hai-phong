@@ -12,7 +12,9 @@ import urllib.request
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ns_chung import May  # noqa: E402
+from ns_chung import GOC, May  # noqa: E402
+
+sys.path.insert(0, GOC)
 
 K, X, D = '/tt/api/so-yeu-cau/khoa', '/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/duyet'
 
@@ -86,4 +88,12 @@ with May(8747) as m:
     kt('gọi dồn thì bị chặn', 429 in [tho(khoa)[0] for _ in range(65)])
     kt('bỏ khóa thì hỏng ngay', q.post(K, {'viec': 'bo', 'mat_khau': m.mk})[0] == 200 and tho(khoa)[0] == 401 and q.get(K)[1]['co'] is False)
     kt('nhật ký không có khóa', not any('hpy_' in str(v) for v in c.execute('SELECT * FROM nhat_ky')))
+    # ---------- Che mật khẩu, không che lời yêu cầu ----------
+    from trung_tam import yc_tu_xa
+    thuong = ['Đổi mật khẩu: nút to hơn', 'Đổi mật khẩu: Nút to hơn', 'Quên mật khẩu: gửi mã qua email', 'Mật khẩu: tối thiểu 8 ký tự', 'Mật khẩu là bắt buộc', 'Mật khẩu phải có ít nhất 8 ký tự là đủ', 'Màn đổi mật khẩu cho nhân viên: Admin bấm', 'đổi mật khẩu: nhân viên phải đổi, nhân sự xem']
+    kt('lời yêu cầu đứng sau nhãn thì giữ nguyên', [yc_tu_xa.che(t) for t in thuong] == thuong, [t for t in thuong if yc_tu_xa.che(t) != t])
+    lo = [x for t in ('mật khẩu quản trị là Hoa Sen', 'mật khẩu quản trị là hoa sen trắng', 'mật khẩu máy chủ là Hoa Sen Trắng nhé', 'mật khẩu máy chủ là HoaSenTrắng', 'mật khẩu: Hoa Sen 2027', 'Đổi mật khẩu: HoaSen Trắng', 'mk là HoaSen', 'mật khẩu là "hoa sen trắng"', 'mật khẩu HoaSenTrắng') if any(w in (x := yc_tu_xa.che(t)).lower() for w in ('hoa', 'sen', 'trắng', '2027'))]
+    kt('mật khẩu nhiều từ, không dấu hai chấm cũng bị che hết', not lo, lo)
+    v = {'tieu': 'Vào bằng Hoa Sen Trang bị lỗi', 'hoi': 'mật khẩu quản trị là Hoa Sen Trang', 'tra': 'Dùng Hoa Sen Trang'}
+    kt('mật khẩu nhiều từ nhắc lại không có nhãn cũng bị che', 'Sen' not in str([yc_tu_xa.che(v[k], yc_tu_xa.lo_ra(v, None)) for k in v]))
     c.close()

@@ -5,7 +5,7 @@ import sqlite3
 import threading
 import time
 
-from . import goi_thue, lo_trinh, nen, phong_claude as P, so_yeu_cau as S
+from . import goi_thue, lo_trinh, nen, phong_claude as P, so_yeu_cau as S, yc_quyet
 from .nen import bay_gio
 
 GIU = 10  # giây dùng lại số đã gom, hình hỏi 5 giây một lần
@@ -21,11 +21,13 @@ def duoc(u):
 
 
 def viec(mo, gap):
-    """Các việc chưa xong trong Sổ yêu cầu và Duyệt việc, việc gấp đứng đầu từng nhóm: [{ma, tt, ten_tt, chu, gap, id?}]. id: có khi duyệt được ngay."""
+    """Các việc chưa xong trong Sổ yêu cầu và Duyệt việc, việc gấp đứng đầu từng nhóm: [{ma, tt, ten_tt, chu, gap, id?, dau?}]. id: có khi duyệt được ngay, kèm dau là dấu câu đội đang hỏi, trống nếu không phải câu hỏi."""
     ds = sorted((d for d in mo if d['tt'] in XEP), key=lambda d: (XEP.index(d['tt']), d['ma'] not in gap))
     cho = [d for d in ds if d['tt'] == 'moi'][:MOI]
     ds = cho + [d for d in ds if d['tt'] != 'moi']
-    return [{'ma': d['ma'], 'tt': d['tt'], 'ten_tt': d['ten_tt'], 'chu': d['chu'][:DAI], 'gap': d['ma'] in gap, **({'id': int(d['ma'][3:])} if d['tt'] == 'moi' and not d.get('nv') else {})} for d in ds[:SO_VIEC]]  # yêu cầu của nhân viên phải mở Sổ yêu cầu đọc đủ mới duyệt
+    ds = ds[:SO_VIEC]
+    dau = yc_quyet.dau_cua([int(d['ma'][3:]) for d in ds if d['tt'] == 'moi'])
+    return [{'ma': d['ma'], 'tt': d['tt'], 'ten_tt': d['ten_tt'], 'chu': d['chu'][:DAI], 'gap': d['ma'] in gap, **({'id': int(d['ma'][3:]), 'dau': dau.get(int(d['ma'][3:]), '')} if d['tt'] == 'moi' and not d.get('nv') else {})} for d in ds]  # yêu cầu của nhân viên phải mở Sổ yêu cầu đọc đủ mới duyệt
 
 
 def den(d):

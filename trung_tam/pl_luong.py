@@ -132,7 +132,7 @@ def da_xong():
 def _dau_so():
     ds = S.doc()
     if _so[0] is not ds:
-        _so[:] = [ds, hashlib.blake2b(repr([(d['id'], d['tt'], d.get('duyet')) for d in ds]).encode(), digest_size=8).hexdigest()]
+        _so[:] = [ds, hashlib.blake2b(repr([(d['id'], d['tt'], d.get('duyet'), *([d.get('van_de'), d.get('giai_phap')] if d['tt'] == 'cho_ban' else ())) for d in ds]).encode(), digest_size=8).hexdigest()]
     return _so[1]
 
 

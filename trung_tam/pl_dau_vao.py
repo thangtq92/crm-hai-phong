@@ -5,7 +5,8 @@ Màn hỏi `/nhip` vài giây một lần, chỉ nhận về dấu; dấu đổi
 import re
 import time
 
-from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, pl_dinh_bien as B, pl_luong as L, so_yeu_cau as S, yc_duyet as Y
+from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, pl_dinh_bien as B, pl_luong as L, so_yeu_cau as S, yc_duyet as Y, yc_quyet as Q
+from .kd_tu_giao import lo_giao
 from .nen import Loi, bay_gio, route, so_nguyen
 
 NGAN = [k for k, *_ in L.NGAN]
@@ -131,7 +132,10 @@ def danh_sach(ngan, mang, trang, moi, chon=()):
             v['pv'] = pham_vi(d, v['chu'])
             v['doi'] = doi(v['chu'], v['mang'], v['pv'])
         ra.append(v | {'ten_mang': LT.TEN[v['mang']], 'chu': v['chu'][:400]})
-    return {'ds': ra, 'tong': len(loc), 'trang': trang, 'moi': moi, 'dang_xem': ngan, 'ngan': [{'k': k, 'ten': t, 'so': dem[k], 'chinh': c, 'lau': L.LAU.get(k, 0)} for k, t, c in L.NGAN],
+    dau_hoi = Q.dau_cua([v['id'] for v in ra if _duyet_duoc(v)])
+    ra = [v | {'dau_hoi': dau_hoi.get(v.get('id'), '')} for v in ra]
+    lo, rieng = lo_giao([v['id'] for v in ds if v['ngan'] == 'san' and v['id']])
+    return {'lo': lo, 'rieng': [Y.ma(i) for i in rieng], 'ds': ra, 'tong': len(loc), 'trang': trang, 'moi': moi, 'dang_xem': ngan, 'ngan': [{'k': k, 'ten': t, 'so': dem[k], 'chinh': c, 'lau': L.LAU.get(k, 0)} for k, t, c in L.NGAN],
             'song': sum(v['song'] for v in ds if v['ngan'] == 'dang'), 'xong': {'so': L.da_xong(), 'ngay': L.XONG_NGAY}, 'mang': cac, 'doc_ma': bool(d), 'dau': dau, 'luc': bay_gio(),
             'chon': [v['id'] for v in ds if v['ngan'] == 'san' and v['id'] in chon], 'chon_duyet': [v['id'] for v in ds if _duyet_duoc(v) and v['id'] in chon],
             'vai': {v['ma']: {'so': v['so'], 'ten': v['ten'], 'ngan': v['ngan'], 'nguoi': v['nguoi'], 'buoc': v['buoc'][0]} for v in DOI.VAI if v['so']}}

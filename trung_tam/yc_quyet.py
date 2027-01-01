@@ -3,9 +3,10 @@
 Trả lời xong là việc đã duyệt, sang Chờ đội nhận. Phiên Claude đọc câu trả lời kèm mã dòng sổ qua khóa đọc yêu cầu (yc_tu_xa.py). Tệp sổ trên máy chủ chỉ đọc nên câu trả lời nằm ở yc_muc."""
 import datetime as dt
 import hashlib
+import json
 import re
 
-from . import so_yeu_cau as S, yc_ls_ghi as G
+from . import nen, so_yeu_cau as S, yc_ls_ghi as G
 from .nen import Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 DAI, CHAT_CU = 1000, 24  # chữ của câu trả lời; câu chat im quá bấy nhiêu giờ thì không tự thành yêu cầu
@@ -28,6 +29,12 @@ def cau(khoa, ds):
     """{dong, hoi, de_xuat, dau} cho màn, None khi mục không phải câu chờ quyết. ds: cho()."""
     d = ds.get(khoa)
     return {'dong': d['id'], 'hoi': d['van_de'], 'de_xuat': d['giai_phap'], 'dau': dau(d)} if d else None
+
+
+def dau_cua(ids):
+    """{số việc: dấu câu hỏi} của các mục đang chờ quyết, cho màn nào có nút Duyệt: lúc duyệt phải gửi lại đúng dấu đã thấy."""
+    hoi = cho()
+    return {r['id']: dau(hoi[r['khoa']]) for r in nen.db().execute("SELECT id,khoa FROM yc_muc WHERE nguon='so' AND id IN(SELECT value FROM json_each(?))", (json.dumps(ids),)) if r['khoa'] in hoi}
 
 
 def co_de_xuat(d):
