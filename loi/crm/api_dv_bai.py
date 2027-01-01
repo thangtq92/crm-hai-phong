@@ -1,7 +1,7 @@
 """API lịch nội dung của dự án Dịch vụ. Luật ở dv_bai.py."""
 from . import dv_bai as bai
 from . import dv_bai_doc as doc
-from . import dv_mkt as M
+from . import dv_mkt as M, dv_web
 from .core import Loi, doc_ngay, route
 
 MAN = 'lich-noi-dung'
@@ -69,6 +69,8 @@ def loi(x):
 
 @route('POST', '/api/dv/bai/bo', quyen=MAN)
 def bo(x):
-    if 'bo' not in bai.duoc_lam(bai.lay(x, x.body.get('id')), x.user, set()):
+    b = bai.lay(x, x.body.get('id'))
+    if 'bo' not in bai.duoc_lam(b, x.user, set()):
         raise Loi('Bạn không bỏ được bài này', 403)
+    dv_web.chan(x.db, b, 'bo')
     M.bo(x, 'bai')

@@ -1,0 +1,49 @@
+[
+ {
+  "ten": "web-tong-quan",
+  "vai": "quantri",
+  "trang": "/mau-dv/#website",
+  "cho": 4000,
+  "cao": 900,
+  "diem": {
+   "on": ".wb-tinh h2",
+   "diem": ".wb-diem",
+   "ke": ".wb-ke",
+   "sau": ".wb-con h2",
+   "tab": ".tab.gach"
+  },
+  "buoc": []
+ },
+ {
+  "ten": "web-noi",
+  "vai": "quantri",
+  "trang": "/mau-dv/#website",
+  "cho": 4000,
+  "cao": 860,
+  "diem": {
+   "buoc": ".wb-buoc",
+   "gap": ".wb-hop-noi .wb-gap",
+   "web": "dialog [name=dia_chi]",
+   "khoa": "dialog [name=khoa]",
+   "mk": "dialog [name=mat_khau]"
+  },
+  "buoc": [
+   "document.querySelector('[data-noi]').click();await cho(1200);document.querySelector('dialog .than').scrollTop=9999;await cho(300)"
+  ]
+ },
+ {
+  "ten": "web-bai",
+  "vai": "quantri",
+  "trang": "/mau-dv/#website?bai=1",
+  "cho": 5000,
+  "cao": 900,
+  "diem": {
+   "tt": ".wb-tt",
+   "nut": ".wb-nut",
+   "gg": ".wb-gg",
+   "de": "dialog [name=tieu_de]",
+   "mo": "dialog [name=mo_ta]"
+  },
+  "buoc": []
+ }
+]

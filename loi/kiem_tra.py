@@ -667,7 +667,8 @@ def he_thong(t):
     ok('sao lưu ngay', st == 200 and d['gan_nhat'] and not d['loi'], d)
     ban = [f for f in os.listdir(d['thu_muc']) if f.startswith('crm-')][0]
     ban = os.path.join(d['thu_muc'], ban)
-    ok('bản sao nén ngay, không sót tệp phụ', ban.endswith('.db.xz') and all(f.endswith('.db.xz') for f in os.listdir(d['thu_muc'])), os.listdir(d['thu_muc']))
+    # dau.json là dấu của dữ liệu lúc sao (sao_luu._ghi_dau), không phải tệp sót
+    ok('bản sao nén ngay, không sót tệp phụ', ban.endswith('.db.xz') and all(f.endswith('.db.xz') for f in os.listdir(d['thu_muc']) if f != 'dau.json'), os.listdir(d['thu_muc']))
     with lzma.open(ban) as a, open(os.path.join(t.tmp.name, 'mo.db'), 'wb') as b:
         shutil.copyfileobj(a, b)
     with contextlib.closing(sqlite3.connect(os.path.join(t.tmp.name, 'mo.db'))) as c:
