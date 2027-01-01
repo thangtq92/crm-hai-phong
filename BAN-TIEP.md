@@ -1,4 +1,4 @@
-# 11.1: Ba bối cảnh mới cho mọi hình luồng việc; kèm 11.0 54 nhân sự AI có tên người, 10.9 Xưởng ấn phẩm với bốn thợ làm ảnh, landing page, báo cáo, slide; kèm 10.8 việc trực đội AI và số thật mỗi ngày, 10.7 Hồ sơ dự án nạp một lần, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý tự gửi việc sang Claude, 10.3 ba phòng theo sáu bước
+# 11.1: Ba bối cảnh mới cho mọi hình luồng việc; kèm 11.0 nhân sự AI có tên người, 10.9 Xưởng ấn phẩm, 10.8 việc trực đội AI, 10.7 Hồ sơ dự án nạp một lần, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý tự gửi việc sang Claude, 10.3 ba phòng theo sáu bước
 
 Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 

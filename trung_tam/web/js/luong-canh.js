@@ -17,7 +17,7 @@ const lcBo = (m, K) => {
   B.K = (x, y, z, w, h, d, c, k = .2) => B.kinh.push(x, y, z, w, h, d, ...mau(c), k, 0, 0);
   B.C = (x, y, z, r, c, ro = true, sang = .2) => B.cau.push(x, y, z, r, 0, 0, 0, 0, ...nhat(mau(c), ro), sang);
   B.V = (nut, x, y, z, w, h, d) => B.vat.push({ nut, x, y, z, w, h, d });
-  B.N = (nut, p, chu, cap) => B.nhan.push({ p, chu, cap: m.chon === nut ? 0 : cap });
+  B.N = (nut, p, chu, cap) => { const t = m.tram.find(x => x.id === nut); B.nhan.push({ p, chu, cap: m.chon === nut ? 0 : cap, uu: t && (t.cho || t.ban) ? 1 : 0 }); }; /* uu: trạm đang có việc thì được giữ tên trước */
   B.cay = (x, y, z, k = 1) => { B.H(x, y, z, .5 * k, 1.6 * k, .5 * k, '#8a6a4c'); B.C(x, y + 2.5 * k, z, 1.4 * k, '#5fae74'); B.C(x + .4 * k, y + 3.6 * k, z, .95 * k, '#79c48a'); };
   B.mau = mau;
   /* Một việc: kiện hàng có nẹp màu của nơi gửi, hoặc một người có chồng hồ sơ là số việc đang giữ */
@@ -44,7 +44,7 @@ const LC_CANH = {
   /* Việc nằm trên băng chuyền, mỗi chặng một máy; chỗ nào kiện dồn lại là chỗ đang nghẽn */
   'nha-may': { ...LC_KIEU['nha-may'], lam: (m, dang) => {
     const B = lcBo(m, LC_KIEU['nha-may']), { H, K, C, V, N, o } = B, S = Math.max(1, m.nguon.length), nhieu = S > 1, rong = nhieu ? 9.4 : 7, Z = nhieu ? S * rong : rong, zL = l => nhieu ? (l - (S - 1) / 2) * rong : 0;
-    const ks = lcKhoang(m).map(s => { const lan = Array.from({ length: S }, (_, l) => s.ds.filter(v => nhieu ? v.lan === l : true)), cot = s.ds[0]?.nguoi ? s.ds.length : Math.max(0, ...lan.map(x => Math.ceil(x.length / 2))); return { ...s, lan, cot, w: s.tram ? s.ds[0]?.nguoi ? Math.max(13, cot * 3.6 + 4) : 11 + cot * 4.6 : Math.max(12, cot * 4.6 + 9) }; });
+    const ks = lcKhoang(m).map(s => { const lan = Array.from({ length: S }, (_, l) => s.ds.filter(v => nhieu ? v.lan === l : true)), cot = s.ds[0]?.nguoi ? s.ds.length : Math.max(0, ...lan.map(x => Math.ceil(x.length / 2))); return { ...s, lan, cot, w: s.tram ? s.ds[0]?.nguoi ? Math.max(13, cot * 3.6 + 4) : 14 + cot * 4.6 : Math.max(12, cot * 4.6 + 9) }; });
     const L = ks.reduce((a, s) => a + s.w, 0), x0 = -L / 2; let x = x0;
     H(0, -1.2, 0, 1400, .6, 1400, LC_KIEU['nha-may'].san); H(0, -.6, 0, L + 34, .6, Z + 42, '#e9eef6'); for (const z of [-1, 1]) H(0, 0, z * (Z / 2 + 15), L + 28, .06, .7, '#f2b93b');
     /* Băng chuyền: thân, mặt băng, con lăn */
@@ -58,7 +58,7 @@ const LC_CANH = {
         for (const z of [-1, 1]) { H(mx, cao + (t.cong ? 1.6 : 3.3), z * zz * .8, .4, 1.4, .4, '#7a8aa6', r); C(mx, cao + (t.cong ? 3.5 : 5.2), z * zz * .8, .75, t.ban || t.cho ? t.cong ? '#f0a23c' : '#35b58a' : '#b4c0d2', r, t.ban || t.cho ? 1 : .1); }
         V(t.id, mx, cao, 0, 6, 3.6, zz * 2 + 3); V(t.id, mx, 0, -zz, 4.6, cao, 1.8); o[t.id] = [mx, 3.4, 0]; N(t.id, [mx, nhieu && lcHep() ? cao - 2 : cao + 5.4 + (nhieu ? 0 : s.k % 2 * 6), 0], lcTen(t), 1);
         if (nguoi) s.ds.forEach((v, i) => dat(v, cx + (i - (s.ds.length - 1) / 2) * 3.6, Z / 2 + (i % 2 ? 10.6 : 5.2), 0));
-        else s.lan.forEach((ds, l) => ds.forEach((v, i) => dat(v, x + 11 + Math.floor(i / 2) * 4.6, zL(l) + (ds.length > 1 ? i % 2 ? 2 : -2 : 0)))); }
+        else s.lan.forEach((ds, l) => ds.forEach((v, i) => dat(v, x + 14 + Math.floor(i / 2) * 4.6, zL(l) + (ds.length > 1 ? i % 2 ? 2 : -2 : 0)))); }
       else s.lan.forEach((ds, l) => ds.forEach((v, i) => dat(v, x + s.w - 9 - Math.floor(i / 2) * 4.6, zL(l) + (ds.length > 1 ? i % 2 ? 2 : -2 : 0))));
       x += s.w; }
     /* Xe chở hàng ở cuối dây chuyền */

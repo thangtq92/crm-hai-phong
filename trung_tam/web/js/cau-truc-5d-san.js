@@ -9,7 +9,7 @@ const c5San = (noi, o) => {
   let chon = null, canh, may, may0, dich, xoay = !im, cu = 0, t = 0, thay = true, nhan = [], w = 0, h = 0, hien = true, mayQuay, lac = 0;
   const dungCanh = dau => { canh = o.lam(chon); bo.nap(canh); if (dau) { may = { ...canh.may, t: [...canh.may.t] }; may.xa *= Math.max(1, 1.75 / (w / h)) ** .8; dich = { ...may, t: [...may.t] }; may0 = may.xa; lac = 0; }
     const ds = o.nhan(canh, chon);
-    ve(lop, html`${ds.map(n => html`<span class="c5-n${n.cap}">${n.chu}</span>`)}`); nhan = $$('span', lop).map((e, i) => ({ ...ds[i], e, w: e.offsetWidth, h: e.offsetHeight })).sort((a, b) => a.cap - b.cap); thay = true; };
+    ve(lop, html`${ds.map(n => html`<span class="c5-n${n.cap}">${n.chu}</span>`)}`); nhan = $$('span', lop).map((e, i) => ({ ...ds[i], e, w: e.offsetWidth, h: e.offsetHeight })).sort((a, b) => a.cap - b.cap || (b.uu || 0) - (a.uu || 0)); thay = true; };
   const ghiTin = () => o.tin(tin, chon);
   /* Bấm vào đâu: bắn một tia, lấy vật gần mắt nhất. Hành tinh được nới tầm bấm cho dễ trúng */
   const tim = (x, y) => { const c = mayQuay, r = C5V.tia(c, x / w * 2 - 1, 1 - y / h * 2), aa = r.reduce((a, v) => a + v * v, 0); let gan = 1e9, ra = null;
@@ -33,7 +33,7 @@ const c5San = (noi, o) => {
       if (p) for (const i of new Set([n.o || 0, ...thu.keys()])) { const x = p[0] - n.w / 2 + thu[i][0], y = p[1] - n.h - (n.cap === 2 ? 5 : 0) + thu[i][1], o = [x - 3, y - 1, x + n.w + 3, y + n.h + 1]; if (x > 2 && y > 2 && o[2] < w && o[3] < h && !da.some(b => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1])) { duoc = true; n.o = i; da.push(o); n.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; break; } }
       n.e.style.opacity = duoc ? 1 : 0; } };
   const khungHinh = luc => { if (!cv.isConnected) { mat.disconnect(); ro.disconnect(); return bo.bo(); } requestAnimationFrame(khungHinh); const dt = Math.min(.05, (luc - cu) / 1000); cu = luc; if (!hien || document.hidden || !canh) return;
-    if (!im) { t += dt; thay = true; } if (xoay && !ngon.size && !chon) { dich.xoay += dt * .05 * (canh.lac ? Math.cos((lac += dt) * .1) : 1); thay = true; }
+    if (!im) { t += dt; thay = true; } if (xoay && !ngon.size && !chon) { dich.xoay += dt * (canh.lac ? .025 : .05) * (canh.lac ? Math.cos((lac += dt) * .1) : 1); thay = true; }
     const e = im ? 1 : 1 - Math.exp(-dt * 7); for (const n of ['xoay', 'cao', 'xa']) { if (Math.abs(dich[n] - may[n]) > 1e-4) thay = true; may[n] += (dich[n] - may[n]) * e; } may.t = may.t.map((v, i) => v + (dich.t[i] - v) * e); if (!thay) return; thay = false;
     mayQuay = C5V.may(may, w / h); bo.ve({ ...mayQuay, t, tl: cv.width / w }); datNhan(); };
   const doCo = () => { const r = khung.getBoundingClientRect(); if (!r.width) return; w = r.width; h = r.height; const tl = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * tl); cv.height = Math.round(h * tl); if (!canh) dungCanh(true); thay = true; };  /* khung chưa hiện thì chưa có cỡ, đợi lượt báo cỡ đầu tiên */

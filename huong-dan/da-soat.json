@@ -599,7 +599,7 @@
   "trung_tam/web/js/phong-marketing.js": "24fab7f79a2b",
   "trung_tam/web/js/pmk-buoc.js": "e6ada1028614",
   "trung_tam/web/js/pmk-canh.js": "0847b3b1822c",
-  "trung_tam/web/js/luong-canh.js": "71616f6d732e",
+  "trung_tam/web/js/luong-canh.js": "5d60b175ff9d",
   "loi/web/js/dv-tc.js": "c68cd56f0e04"
  },
  "quan-tri-marketing": {
@@ -706,7 +706,7 @@
   "loi/crm/quyen.py": "fab54d5bd124"
  },
  "suc-khoe-he-thong": {
-  "trung_tam/web/js/luong-canh.js": "71616f6d732e",
+  "trung_tam/web/js/luong-canh.js": "5d60b175ff9d",
   "trung_tam/web/js/pl-ban-do.js": "3dc0e595dab9",
   "trung_tam/web/js/pl-ban-do-canh.js": "81d11106084a",
   "trung_tam/pl_ban_do_so.py": "19928498135d",
