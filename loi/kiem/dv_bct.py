@@ -12,7 +12,7 @@ GOC = '1999-09-09'  # hạn gốc giả, không trùng ngày nào khác
 def kiem(t):
     ok, ql, a, b = t.ok, t.ql, t.s1, t.s2
     A, B = t.id1, t.id2
-    from crm import core, dv_bct as R, nhan
+    from crm import core, dv_bct as R, dv_suc, nhan
     luc, nay = core.bay_gio(), core.hom_nay()
     t2 = dt.date.fromisoformat(nay) - dt.timedelta(days=dt.date.fromisoformat(nay).weekday())
     tuan = lambda n: (t2 + dt.timedelta(days=7 * n)).isoformat()  # noqa: E731
@@ -55,7 +55,7 @@ def kiem(t):
     chen('dv_rr', ten=MAT, kha=5, anh=5, **chung)
     chen('dv_cd', ten=MAT, tt=1, ngan_sach=77123000, da_chi=77123000, **chung)
     for ten, chia, thuc in (('Lượt truy cập', 1, 1250.5), ('Khách tiềm năng', 1, None), (MAT, 0, 3)):
-        k = chen('dv_kpi', thang=nay[:7], ten=ten, don_vi='lượt', cach='cong', muc=6000, nhap_id=A, boi=1, updated=luc)
+        k = chen('dv_kpi', thang=dv_suc.thang_so(tuan(0), nay), ten=ten, don_vi='lượt', cach='cong', muc=6000, nhap_id=A, boi=1, updated=luc)
         chen('dv_cs', ten=ten, chia=chia, **chung)
         if thuc is not None:
             t.sql('INSERT INTO dv_kpi_so(kpi_id,tuan,so,boi,luc) VALUES(?,?,?,?,?)', k, 1, thuc, A, luc)

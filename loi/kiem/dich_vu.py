@@ -213,6 +213,22 @@ def kiem(t):
     ok('Tổng quan: việc khách làm và việc chờ khách duyệt không nằm trong danh sách trễ của mình', not {kl, hb} & tre and {h['id'] for h in tq['tre_ds']} <= tre, [h['ten'] for h in tq['tre_ds']])
     ok('Tổng quan: số trễ của từng người cộng lại bằng số trễ chung', sum(n['tre'] for n in tq['nguoi']) == tq['tre'] == len(tre), ([n['tre'] for n in tq['nguoi']], tq['tre'], len(tre)))
     t.sql('UPDATE dv_hm SET tt=?,han=? WHERE id=?', *giu, hb)
+    cg = [luu(ten=f'Hết người làm {k}', lam_id='', han='')[1]['id'] for k in (0, 1)]  # người làm nghỉ khi việc đang chờ duyệt: vẫn là chưa giao
+    t.sql('UPDATE dv_hm SET tt=1 WHERE id=?', cg[1])
+    tq = ql.get('dv/tong')[1]
+    duong = [v['href'] for v in tq['dk']['viec'] if 'chưa có người làm' in v['ten']] + [p['href'] for p in tq['dk']['phan'] if p['khoa'] == 'nguoi']
+    mo_ra = [loc(**dict(p.split('=') for p in d.split('?')[1].split('&'))) for d in duong]
+    ok('Tổng quan: số chưa giao bằng danh sách mở ra, gồm việc đang chờ duyệt', len(duong) == 2 and all(len(m) == tq['chua_giao'] and set(cg) <= m for m in mo_ra), (tq['chua_giao'], duong, mo_ra))
+    cl = luu(ten='Hai người cùng làm', lam_id=t.id2, cung=[t.id1], han=ng(0))[1]['id']
+    tq = ql.get('dv/tong')[1]
+    ok('Ai đang giữ việc: số từng người bằng danh sách làm chính mở ra', all(n['so'] == len(loc(tt='mo', lam=f"c{n['id']}")) for n in tq['nguoi'] if n['id']) and cl in loc(lam=t.id1) and cl not in loc(lam=f'c{t.id1}') and cl in loc(lam=f'c{t.id2}'), tq['nguoi'])
+    ok('lọc làm chính: mã sai bị chặn, nhân viên không xem được phần người khác', all(ql.get('dv/hm', lam=v)[0] == 400 for v in ('c', 'cx', 'c-1')) and all(t.id1 in (h['lam_id'], *h['cung']) for h in a.get('dv/hm', lam=f'c{t.id2}')[1]['ds']))
+    ok('kiểu Theo người: lọc làm chính chỉ ra hàng người đó', {n['id'] for n in ql.get('dv/theo-nguoi', lam=f'c{t.id2}')[1]['nguoi']} == {f'u{t.id2}'})
+    ng2 = [luu(ten=f'Việc của {d}', lam_id='', lam_ngoai=d, han='')[1]['id'] for d in ('Đội quay A & B', 'Đội in')]
+    nn = [n for n in ql.get('dv/tong')[1]['nguoi'] if n['ngoai']]
+    ok('Ai đang giữ việc: hai đội ngoài, bấm đội nào ra đúng việc đội đó', len(nn) >= 2 and all(n['so'] == len(loc(tt='mo', lam='n' + n['ngoai'])) for n in nn) and ng2[0] not in loc(lam='nĐội in') and ql.get('dv/hm', lam='n' + 'x' * 300)[0] == 400, nn)
+    for i in (*cg, cl, *ng2):
+        ql.post('dv/hm/bo', id=i)
     t.sql('UPDATE dv_hm SET han=? WHERE id=?', ng(2), kl)
     for g in ('1', 'nguoi', 'ben', 'nhom', 'dk'):
         d = ql.get('dv/hm', gom=g, moi_trang=100)[1]

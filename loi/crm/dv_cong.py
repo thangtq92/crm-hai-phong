@@ -16,7 +16,7 @@ CHINH = ('quyet', 'dau_moi')
 COT = """h.id,h.ten,h.nhom,g.ten gd,h.tu,h.han,h.tt,h.ben,h.khach_han,h.khach_lan,h.link,h.lam_id IS NOT NULL OR h.lam_ngoai<>'' co_nguoi,h.dt_lam,h.dt_duyet,h.xong_luc,
     (SELECT ten FROM dv_dt WHERE id=h.dt_lam) ten_lam,(SELECT ten FROM dv_dt WHERE id=h.dt_duyet) ten_duyet"""
 TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
-LOC = {'': '1', 'cho_ban': 'h.tt=2', 'ben_khach': "h.ben='khach' AND h.tt=0", 'ben_minh': "h.ben='hp' AND h.tt<2", 'xong': 'h.tt=3', 'can': ''}
+LOC = {'': '1', 'cho_ban': 'h.tt=2', 'ben_khach': "h.ben='khach' AND h.tt<2", 'ben_minh': "h.ben='hp' AND h.tt<2", 'xong': 'h.tt=3', 'can': ''}
 TT_YC = ['Mới gửi, chờ trả lời', 'Đang chờ bạn bổ sung', 'Đã nhận làm', 'Chưa làm được', 'Đã xong']
 # Dòng lịch sử do nhân viên bấm mà khách được thấy: câu gốc -> (câu cho khách đọc, có đưa nội dung ra không). Câu không có ở đây thì chỉ hiện "Cập nhật", không kèm nội dung
 CAU = {dv.BUOC['duyet'][1]: ('Gửi bạn duyệt', 0), 'Tự duyệt, dự án chưa có người duyệt khác': ('Gửi bạn duyệt', 0), dv.BUOC['tra'][1]: ('Nhờ bên bạn sửa lại', 1), 'Nhắn cho khách': ('Trao đổi', 1)}
@@ -87,7 +87,7 @@ def lay(db, t, id_):
 # ---------- Các màn ----------
 def tong(db, t, b):
     (dk, a), (can, ca), nay = pham_vi(t), _can(t), hom_nay()
-    so = one(db.execute(f"""SELECT COUNT(*) tong, COALESCE(SUM(h.tt=3),0) xong, COALESCE(SUM(h.tt=2),0) cho_duyet, COALESCE(SUM(h.ben='khach' AND h.tt=0),0) ben_khach,
+    so = one(db.execute(f"""SELECT COUNT(*) tong, COALESCE(SUM(h.tt=3),0) xong, COALESCE(SUM(h.tt=2),0) cho_duyet, COALESCE(SUM({LOC['ben_khach']}),0) ben_khach,
         COALESCE(SUM(h.ben='hp' AND h.tt<2),0) ben_minh, COALESCE(SUM({ht.KHACH_TRE.format(h='h.')}),0) tre, COALESCE(SUM({can}),0) can FROM dv_hm h WHERE {dk}""", (nay, *ca, *a)))
     viec = rows(db.execute(f"SELECT {COT} {TU} WHERE {dk} AND {can} ORDER BY COALESCE(NULLIF(CASE WHEN h.tt=2 THEN h.khach_han ELSE h.han END,''),'9999'),h.id LIMIT 12", (*a, *ca)))
     sap = rows(db.execute(f"SELECT {COT} {TU} WHERE {dk} AND h.ben='hp' AND h.tt<2 AND h.han>=? AND h.han<=? ORDER BY h.han,h.id LIMIT 8", (*a, nay, cong_ngay(nay, 14))))

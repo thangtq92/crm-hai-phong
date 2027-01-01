@@ -37,7 +37,9 @@ def kiem(t):
     d = lay()
     theo = {c['q']: {h['id'] for h in d['ds'] if h['q'] == c['q']} for c in d['chang']}
     ok('đúng quý ở cả ngày đầu, ngày cuối quý; quá hạn nằm ở quý này', theo == {quy[0]: {qua, nay}, quy[1]: {q1}, quy[2]: set(), quy[3]: set(), quy[4]: {q4}, 'sau': {xa}, 'khong': {trong}}, theo)
-    ok('tổng, đã xong, phần trăm cộng dồn', (d['tong'], d['xong'], d['bat']) == (7, 1, 14) and [c['toi'] for c in d['chang']] == [42, 57, 57, 57, 71, 85, 100], [c['toi'] for c in d['chang']])
+    ok('tổng, đã xong, phần trăm cộng dồn', (d['tong'], d['xong'], d['bat']) == (7, 1, 14) and [c['toi'] for c in d['chang']] == [43, 57, 57, 57, 71, 86, 100], [c['toi'] for c in d['chang']])
+    from crm import dich_vu as dv
+    ok('phần trăm ở Roadmap bằng Tổng quan, nửa thì lên như trên màn', d['bat'] == dv.phan_tram(ql.get('dv/tong')[1]['xong'], 7) and [dv.phan_tram(*v) for v in ((2, 3), (1, 8), (1, 3), (0, 0))] == [67, 13, 33, 0])
     c = {c['q']: c for c in d['chang']}
     ok('số của từng quý khớp số dòng', all(c[q]['tong'] == len(v) for q, v in theo.items()) and sum(x['tong'] for x in d['chang']) == d['tong'] - d['xong'])
     ok('gấp: quá hạn, sắp tới hạn, ưu tiên Gấp', {qua, nay, q4} <= {h['id'] for h in d['ds'] if h['gap']} and not {xa, trong} & {h['id'] for h in d['ds'] if h['gap']})
