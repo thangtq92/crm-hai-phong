@@ -47,7 +47,7 @@
     cho('tke', 10.4, 1.5, Math.PI, { w: 1.8, man: 2, man2: 3, haiMan: true }); cho('tke', 14, 3.7, Math.PI, { w: 1.8, man: 3, man2: 2, haiMan: true });
     D.vao(10.6, 4.7, 0, () => { D.hop(0, .92, 0, 2.2, .05, 1, go, M.soi, { r: .008, luoi: .12 }); for (const a of [-1, 1]) for (const b of [-1, 1]) D.hop(a * .98, 0, b * .4, .06, .92, .06, kim, M.song, { r: .004 }); D.vao(-.5, 0, .1, () => { const p = D.p.length; DO.toGiay(D); D.vao(.3, .05, -.2, () => DO.soIn(D)); for (let i = p + 1; i < D.p.length; i += 3) D.p[i] += .97; }); D.chan(0, 0, 2.2, 1); });
     diem('tke', 10.2, 3.85, Math.PI); diem('tke', 12.2, 4.7, P2); diem('tke', 9, 4.7, -P2); D.vao(16.9, 1.7, -P2, () => DO.tivi(D, 9, 2.1, .95)); D.vao(8.12, 1.2, P2, () => DO.bangTrang(D, 1.6)); D.vao(16.5, .5, 0, () => DO.cay(D, r, 2, 1.4)); D.vao(8.6, 5.4, 0, () => DO.cay(D, r, 0, 1.2));
-    /* ---- Ban điều hành: Trưởng dự án, hai phó dự án ngồi cùng hàng, Điều phối phía sau, bàn họp nhỏ ---- */
+    /* ---- Ban điều hành: Leader dự án, hai phó dự án ngồi cùng hàng, Điều phối phía sau, bàn họp nhỏ ---- */
     cho('truong', 19.3, 1.9, Math.PI, { w: 2.1, d: .9, mat: M.oc, ghe: M.navy, lung: M.navy, haiMan: true, man: 4, man2: 10, loi: .8 });
     cho('truong', 22.1, 1.9, Math.PI, { w: 1.6, ghe: M.navy, lung: M.navy, haiMan: true, man: 11, man2: 5 }); cho('truong', 24.4, 1.9, Math.PI, { w: 1.6, ghe: M.navy, lung: M.navy, haiMan: true, man: 7, man2: 8 });
     cho('truong', 19.2, 4.45, Math.PI, { w: 1.5, man: 10, man2: 4, haiMan: true });

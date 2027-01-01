@@ -91,6 +91,7 @@
     "bang-cong.loi": "diem-danh#quan-ly-xem-va-xet-loi",
     "don-tu": "don-tu",
     "bang-cong": "chot-cong-tinh-luong",
+    "thu-hang": "diem-va-thu-hang",
     "xep-ca": "cham-cong#xem-goi-y-xep-ca",
     "bang-luong": "chot-cong-tinh-luong#tinh-luong-trinh-va-duyet",
     "phieu-luong": "cong-luong-cua-toi",
@@ -273,7 +274,7 @@
           "bai": [
             "giao-viec-theo-muc-tieu",
             "viec-duoc-giao",
-            "noi-chuyen-rieng"
+            "noi-chuyen-rieng", "diem-va-thu-hang"
           ]
         },
         {

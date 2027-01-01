@@ -1,0 +1,5 @@
+[
+ {"ten": "dg-toi", "vai": "mau-b", "trang": "/?o=1#thu-hang?thang=2026-12", "cho": 2600, "cao": 1120, "cat": "#trang", "diem": {"diem": ".dg-vong", "bac": ".dg-bacnay", "mat": ".dg-mang", "nang": ".dg-goiy", "tc": ".dg-ds"}},
+ {"ten": "dg-ra", "vai": "mau-tn", "trang": "/?o=1#thu-hang?thang=2026-12&tab=ra", "cho": 2600, "cao": 760, "cat": "#trang", "diem": {"buoc": ".dg-buoc", "xem": ".dg-viec", "o": "td.dg-o1", "nx": "tbody tr:nth-child(2) td:last-child"}},
+ {"ten": "dg-cai", "vai": "quantri", "trang": "/admin?o=1#thu-hang?tab=cai", "cho": 2600, "cao": 1350, "cat": "#trang", "diem": {"tong": "[data-vach]", "ts": ".dg-ts", "moc": ".dg-moc", "them": "[data-them]", "luu": "[data-luu]"}}
+]

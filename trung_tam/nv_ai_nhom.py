@@ -80,7 +80,7 @@ def lap_nhom():
 
 
 def _chao_dau(d, pid, chu, kem):
-    """Trưởng dự án AI chào cả nhóm, mỗi agent tự giới thiệu một câu trong chủ đề đó để dòng chính không bị trôi."""
+    """Leader dự án AI chào cả nhóm, mỗi agent tự giới thiệu một câu trong chủ đề đó để dòng chính không bị trôi."""
     from . import doi_lap_trinh as DOI, nv_ai, nv_ai_phong as PH, trao_doi as T
     tk = CHAT.tai_khoan(d)
     d.execute("INSERT OR IGNORE INTO rieng VALUES('ai_bao_nghe',?)", (bay_gio(),))  # lời chào này đã nói cách gọi

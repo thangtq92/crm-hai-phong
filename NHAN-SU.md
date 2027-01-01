@@ -17,6 +17,7 @@ Phần Nhân sự nằm trong Trung tâm (`trung_tam/`), dùng lại nguyên: đ
 | 4 Bảng công | `ns_bang_cong.py` | `ns-bang-cong.js` (`bang-cong`) | `ns-bang-cong.css` tiền tố `nb-` | `ns_bang_cong_kiem.py` 8724 |
 | 5 Bảng lương | `ns_luong.py` | `ns-luong.js` (`bang-luong`, `phieu-luong`) | `ns-luong.css` tiền tố `nl-` | `ns_luong_kiem.py` 8725 |
 | 6 Điểm danh, lịch sử lỗi | `ns_diem_danh.py`, `ns_loi_ngay.py` | `ns-loi.js` (tab trong `cham-cong`, `bang-cong`) + `loi/web/js/diem-danh.js` | `ns-loi.css` tiền tố `nx-`, `diem-danh.css` tiền tố `dd-` | `ns_diem_danh_kiem.py` 8733 |
+| 8 Điểm, thứ hạng, bậc | `ns_diem.py`, `ns_diem_tc.py`, `ns_diem_cai.py`, `ns_diem_ghi.py`, `api_ns_diem.py` | `ns-diem.js` (`thu-hang`), `ns-diem-ve.js`, `ns-diem-phieu.js`, `ns-diem-cai.js` | `ns-diem.css` tiền tố `dg-` | `ns_diem_kiem.py` |
 
 Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự nạp. Lỗi ở `ns_nen.py`, `ns-chung.*`: báo lại, chỉ tự sửa nếu một hai dòng và chắc chắn (đọc lại ngay trước khi sửa; chạy lại `ns_nen_kiem.py`).
 
@@ -113,6 +114,16 @@ Mã `ns_khong_dung.py`, `gui_thu.py`, `web/js/ns-khong-dung.js`; kiểm `ns_khon
 - Lần thao tác cuối lấy từ `su_dung.py`. Chỉ tính lúc đang trong ca; không tính nghỉ trưa, Tạm dừng, ngày lễ, buổi có đơn, lúc máy chủ tắt. Mỗi quãng lặng nhắc một lần, ghi vào bảng `khong_dung`.
 - `POST ns/cong/cai-dat {viec: 'khong_dung', bat, phut 15..240, thu}` (HR, Chủ). `GET ns/cong/cai-dat` trả thêm `kd_bat, kd_phut, kd_thu, thu: tình trạng hộp thư (không có mật khẩu), thieu_email: [tên]`. `GET ns/kd/lich-su?trang&moi` (HR, Chủ): các lần nhắc 30 ngày.
 - Hộp thư (chỉ Chủ): `POST thu/luu {may, cong 465|587, dia_chi, ten, mk}` đăng nhập thử được mới lưu, `thu/thu` gửi thử về chính nó, `thu/bo`. Mật khẩu ứng dụng nằm trong tệp bí mật ở thư mục dữ liệu, không ra API, không nằm trong bản sao lưu.
+
+## Mảng 8: Điểm, thứ hạng, bậc
+Chấm nhân viên thật có tài khoản; bỏ Chủ, cộng tác viên, nhân sự AI, người đã bỏ ở Cách chấm. **Không trừ công, không đổi lương.** Không lấy lời khen, việc ghi trong ngày, buổi nói chuyện riêng để chấm. Chat chỉ đếm lượt, không đọc lời tin.
+- Tám tiêu chí máy đo ở `ns_diem_tc.TC`, trọng số là đề xuất, sửa ở màn (`cai_dat.danh_gia`). Chủ thêm tối đa 4 tiêu chí quản lý tự chấm (mã `r1`, `r2`...). Chưa đủ dữ liệu thì `None`, chia lại trọng số; dưới 60% trọng số thì không xếp hạng. Cả công ty chưa có số ở một mặt thì mặt đó bỏ khỏi tháng, nhưng phần còn số phải từ 40% cả bộ mới xếp hạng. Nghỉ trọn ngày có đơn, trước ngày vào, sau ngày nghỉ việc: việc tới hạn và lời nhắc không tính là trễ, mốc số lượng giảm theo.
+- `GET ns/diem?thang` trả `{thang, nay, chot:{luc,ten}|null, tc:[{ma,ten,icon,ts,mo_ta,tay}], trong, muc, xep_loai, bac, so_hang, bang, top, toi, ds, chu}`. `ds` chỉ gồm người được xem; mỗi dòng `{nv, tc:{ma:{may,diem,chu,sua?,ly_do?,boi?}}, tong, du, phan, xep, hang, bac:{bac,tu,tam}, len, truoc, nx, hoi, cham}`. `top` theo `bang`: `dau` (ba hạng đầu), `het`, `khong`; không kèm điểm từng mặt. Người ngoài diện chấm (cộng tác viên, tài khoản không hồ sơ) nhận `top` trống.
+- `GET ns/diem/phieu?thang&nv`: phiếu đủ phần, `nhap` chỉ trả cho người được chấm. Ngoài quyền là 404.
+- `POST ns/diem/chinh {thang,nv,tc,diem|null,ly_do}`, `nhan-xet {thang,nv,nd}`, `tra {thang,nv,nd}`: Chủ, Giám đốc, quản lý của người đó; không ai tự chấm mình. `hoi {thang,nd}`: chính người đó, tới 7 ngày sau khi chốt.
+- Chỉ Chủ: `chot {thang, mo?, ly_do?}`, `bac {nv,bac,ly_do}`, `GET|POST cai-dat`. Chốt lưu bản chụp kèm trọng số vào `dg_chot`; mở chốt giữ dòng cũ.
+- Lên bậc: số tháng chốt liền nhau đạt điểm, tính từ tháng đổi bậc gần nhất. Máy chỉ gợi ý, không tự lên, không tự hạ.
+- `ns_diem_ghi.soi()` nằm trong vòng chuông: từ 9 giờ, ngày 1 tới 5 nhắc quản lý rà, ngày 4 tới 10 nhắc Chủ chốt, mỗi người một tin mỗi tháng, chỉ từ tháng bật tính năng (`dg_tu`).
 
 ## Mảng 5: Bảng lương và vai
 Vai hệ thống (mỗi tài khoản một vai): `chu`; `lanh_dao` = Giám đốc; `ke_toan`; `nhan_su`; `thanh_vien`. Trưởng phòng không phải vai, là `quan_ly_id` trong hồ sơ.
