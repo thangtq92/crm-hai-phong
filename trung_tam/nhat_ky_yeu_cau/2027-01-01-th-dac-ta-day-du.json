@@ -64,7 +64,7 @@
     "ket_qua": "Không có lỗi nặng, 4 lỗi vừa và 5 nhóm lỗi nhẹ. Đã sửa các lỗi vừa và phần lớn lỗi nhẹ, có phép kiểm"
    }
   ],
-  "viec_nho": "Phiên th và phiên lc tự viết mã trong phiên, không gọi agent lập trình. Có agent bảo mật soát riêng."
+  "viec_nho": "Hai phiên th và lc tự viết trong phiên, phần soát đã giao agent bảo mật riêng"
  },
  {
   "id": "th-0101-khach-thue-tu-noi-pos",

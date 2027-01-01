@@ -135,7 +135,7 @@
  "dac-ta-va-ke-hoach": {
   "trung_tam/web/js/dac-ta.js": "6d37272812ea",
   "trung_tam/web/js/dac-ta-hop.js": "10edd9092c78",
-  "trung_tam/web/js/hoi-dong.js": "8c082243eb25",
+  "trung_tam/web/js/hoi-dong.js": "a7662e99b2fd",
   "trung_tam/web/js/yc-phieu.js": "b23c4927284d",
   "trung_tam/dac_ta.py": "ec7ad635394a",
   "trung_tam/hoi_dong.py": "b2cda2c4892a",
@@ -806,7 +806,7 @@
   "trung_tam/yc_sua.py": "e367b868eb4c",
   "trung_tam/yc_lich_su.py": "08dc83314208",
   "trung_tam/web/js/yc-lich-su.js": "280a995bdb5b",
-  "trung_tam/yc_tu_xa.py": "30105b75a77d",
+  "trung_tam/yc_tu_xa.py": "b3aa04eaf433",
   "trung_tam/web/js/yc-sua.js": "3b41b55484b3",
   "trung_tam/yc_anh.py": "f79b93c71b34",
   "trung_tam/web/js/yc-anh.js": "1ac65f178800",

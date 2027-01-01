@@ -19,7 +19,7 @@ const HD_THU = { chan: 0, nen: 1, sau: 2 }, hdXep = ds => [...ds].sort((a, b) =>
 /* Khối nằm ngay dưới nội dung từng phần, hiện sẵn */
 const hdPhan = (r, hd) => {
   const ds = hdXep(hdCua(r.ma, hd)), nhan = ds.filter(y => y.quyet === 'nhan');
-  return html`<section class="hd" aria-label="Hội đồng phản biện ${r.ma}"><header><div><h4>${icon('chat')}Hội đồng phản biện</h4><p class="mo">${ds.length ? html`${ds.length} ý từ ${new Set(ds.map(y => y.ghe)).size} ghế, mỗi ý kèm căn cứ. Đây là lời cố vấn, bạn quyết.` : hd.hong ? 'Chưa tải được ý phản biện, bấm Tải lại để thử lần nữa.' : 'Chưa có ý nào về phần này.'}</p></div><button type="button" class="nut" data-hd-hop="${r.ma}">${icon('lap')}<span>${ds.length ? 'Phản biện lại' : 'Mời phản biện'}</span></button></header>
+  return html`<section class="hd-khoi" aria-label="Hội đồng phản biện ${r.ma}"><header><div><h4>${icon('chat')}Hội đồng phản biện</h4><p class="mo">${ds.length ? html`${ds.length} ý từ ${new Set(ds.map(y => y.ghe)).size} ghế, mỗi ý kèm căn cứ. Đây là lời cố vấn, bạn quyết.` : hd.hong ? 'Chưa tải được ý phản biện, bấm Tải lại để thử lần nữa.' : 'Chưa có ý nào về phần này.'}</p></div><button type="button" class="nut" data-hd-hop="${r.ma}">${icon('lap')}<span>${ds.length ? 'Phản biện lại' : 'Mời phản biện'}</span></button></header>
     ${ds.slice(0, 3).map(y => hdY(y, hd))}${ds.length > 3 ? html`<details class="hd-nua"><summary>Xem thêm ${ds.length - 3} ý</summary>${ds.slice(3).map(y => hdY(y, hd))}</details>` : ''}
     ${nhan.length ? html`<button type="button" class="nut chinh" data-hd-sua="${r.ma}">${icon('sua')}<span>Nhờ đội sửa theo ${nhan.length} ý đã nhận</span></button>` : ''}</section>`;
 };
