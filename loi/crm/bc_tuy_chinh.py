@@ -7,12 +7,12 @@ import datetime as dt
 import json
 from functools import lru_cache
 
-from . import don_pos, hang, marketing as mk, quyen
+from . import ban_do, don_pos, hang, marketing as mk, quyen
 from .nguon.pk_ban import _camp
 from .bc_chung import Ky
 from .bc_san_pham import chia_tien
 from .core import LOCK, Loi, chuoi, cong_ngay, doc_int, hom_nay, ngay_vn, route, rows
-from .doanh_so import CHUA_LEN, CON_HIEU_LUC, DON, LUC_XONG, MUA_LAI, TRONG, da_giao, han_truoc, nhap
+from .doanh_so import CHO_XN, CHUA_LEN, CON_HIEU_LUC, DON, LA_CHO_RIENG, LUC_XONG, MUA_LAI, TRONG, da_giao, han_truoc, nhap
 from .nguon import cau_hinh, pancake as pc, pk_ban
 
 QUYEN = ('bc_doanh_so', 'bc_hieu_qua', 'bc_san_pham')
@@ -62,6 +62,15 @@ def _chia(a, b, nhan=1, le=None):
     return None if not b else round(a / b * nhan, le)
 
 
+def _lai(g):
+    """Lãi trước quảng cáo. Còn món thiếu giá vốn thì None: không coi khoản thiếu là 0."""
+    return None if g['thieu_von'] else g['tien'] - g['von'] - g['phi']
+
+
+def _tren_lai(g, b, nhan=1, le=None):
+    return None if g['thieu_von'] else _chia(_lai(g), b, nhan, le)
+
+
 # (khóa, tên, dạng, cách tính, giải thích, tăng là xấu, quyền, nhóm). dạng: so, tien, pt, le (số lẻ)
 CHI_SO = [
     ('so_don', 'Số đơn', 'so', lambda g: g['so_don'], 'Đơn lên trong kỳ, không tính đơn hủy, hoàn. Khớp báo cáo Doanh số', 0, None, 'Bán hàng'),
@@ -93,22 +102,23 @@ CHI_SO = [
     ('ngay_giao', 'Ngày giao tới', 'le', lambda g: _chia(g['giao_ngay'], g['giao_n'], 1, 1), 'Trung bình từ lúc gửi tới lúc khách nhận, tính bằng ngày', 1, None, 'Giao hàng'),
     ('phi', 'Phí trả hãng', 'tien', lambda g: g['phi'], 'Phí vận chuyển trả hãng, gồm cả đơn hoàn', 1, 'xem_het', 'Lãi'),
     ('phi_don', 'Phí hãng mỗi đơn', 'tien', lambda g: _chia(g['phi'], g['don_phi']), 'Phí trả hãng chia số đơn có phí', 1, 'xem_het', 'Lãi'),
-    ('von', 'Giá vốn', 'tien', lambda g: g['von'], 'Giá vốn hàng của các đơn không hủy, không hoàn', 1, LAI, 'Lãi'),
-    ('lai', 'Lãi trước quảng cáo', 'tien', lambda g: g['tien'] - g['von'] - g['phi'], 'Doanh số trừ giá vốn, trừ phí trả hãng (cả phí đơn hoàn). Chưa trừ quảng cáo, lương, chi phí khác', 0, LAI, 'Lãi'),
-    ('tl_lai', 'Tỷ lệ lãi', 'pt', lambda g: _chia(g['tien'] - g['von'] - g['phi'], g['tien'], 100, 1), 'Lãi trước quảng cáo trên doanh số', 0, LAI, 'Lãi'),
-    ('tran_qc', 'Trần quảng cáo mỗi đơn', 'tien', lambda g: _chia(g['tien'] - g['von'] - g['phi'], g['tao'] + g['de_so']), 'Lãi trước quảng cáo chia mọi lượt đặt, đã tính phần hủy, hoàn. Chi quảng cáo cho một lượt đặt vượt số này là lỗ', 0, LAI, 'Lãi'),
+    ('von', 'Giá vốn', 'tien', lambda g: None if g['thieu_von'] else g['von'], 'Giá vốn hàng của các đơn không hủy, không hoàn. Còn món thiếu giá vốn thì để trống', 1, LAI, 'Lãi'),
+    ('lai', 'Lãi trước quảng cáo', 'tien', _lai, 'Doanh số trừ giá vốn, trừ phí trả hãng (cả phí đơn hoàn). Chưa trừ quảng cáo, lương, chi phí khác', 0, LAI, 'Lãi'),
+    ('tl_lai', 'Tỷ lệ lãi', 'pt', lambda g: _tren_lai(g, g['tien'], 100, 1), 'Lãi trước quảng cáo trên doanh số', 0, LAI, 'Lãi'),
+    ('tran_qc', 'Trần quảng cáo mỗi đơn', 'tien', lambda g: _tren_lai(g, g['tao'] + g['de_so']), 'Lãi trước quảng cáo chia mọi lượt đặt, đã tính phần hủy, hoàn. Chi quảng cáo cho một lượt đặt vượt số này là lỗ', 0, LAI, 'Lãi'),
     ('khach', 'Khách mua', 'so', lambda g: g['khach'], 'Số khách khác nhau có đơn không hủy, không hoàn', 0, None, 'Khách'),
     ('mua_lai', 'Đơn mua lại', 'so', lambda g: g['mua_lai'], 'Đơn từ lần mua thứ hai của khách', 0, None, 'Khách'),
     ('tl_mua_lai', 'Tỷ lệ mua lại', 'pt', lambda g: _chia(g['mua_lai'], g['so_don'], 100, 1), 'Đơn mua lại trên số đơn', 0, None, 'Khách'),
     ('chi', 'Chi quảng cáo', 'tien', lambda g: g['chi'], 'Lấy từ màn Quảng cáo của CRM. Chỉ chia được theo thời gian và theo kế hoạch camp', 1, 'mkt_tien', 'Quảng cáo'),
     ('cpa', 'Chi mỗi đơn', 'tien', lambda g: None if not g['chi'] else _chia(g['chi'], g['so_don']), 'Chi quảng cáo chia số đơn không hủy, không hoàn', 1, 'mkt_tien', 'Quảng cáo'),
-    ('roas', 'ROAS', 'le', lambda g: _chia(g['tien'], g['chi'], 1, 2), 'Doanh số chia chi quảng cáo', 0, 'mkt_tien', 'Quảng cáo'),
+    ('roas', 'Tổng doanh số trên chi', 'le', lambda g: _chia(g['tien'], g['chi'], 1, 2), 'Mọi doanh số chia chi quảng cáo, gồm cả đơn không từ quảng cáo. ROAS ở màn Quảng cáo chỉ tính đơn đã gắn camp', 0, 'mkt_tien', 'Quảng cáo'),
     ('acos', 'Chi trên doanh số', 'pt', lambda g: None if not g['chi'] else _chia(g['chi'], g['tien'], 100, 1), 'Chi quảng cáo trên doanh số', 1, 'mkt_tien', 'Quảng cáo'),
-    ('lai_sau_qc', 'Lãi sau quảng cáo', 'tien', lambda g: None if g['chi'] is None else g['tien'] - g['von'] - g['phi'] - g['chi'], 'Lãi trước quảng cáo trừ chi quảng cáo', 0, 'mkt_tien', 'Quảng cáo'),
+    ('lai_sau_qc', 'Lãi sau quảng cáo', 'tien', lambda g: None if g['chi'] is None or g['thieu_von'] else _lai(g) - g['chi'], 'Lãi trước quảng cáo trừ chi quảng cáo', 0, 'mkt_tien', 'Quảng cáo'),
 ]
 CS = {c[0]: c for c in CHI_SO}
 CAN_CHI = {'chi', 'cpa', 'roas', 'acos', 'lai_sau_qc'}
 CAN_VON = {'von', 'lai', 'tl_lai', 'tran_qc', 'lai_sau_qc'}
+GAN_CAMP = 'Ở đây đơn được gán cho camp theo UTM ghi trên đơn POS Cake. Màn Quảng cáo gán theo nguồn và chiến dịch ghi ở hồ sơ khách, nên doanh số từng camp ở hai màn có thể khác nhau.'
 
 MOC = {'len': ('Ngày lên đơn', 'o.created'), 'gui': ('Ngày gửi hàng', "COALESCE(p.gui_luc,'')"), 'xong': ('Ngày giao xong, hủy, hoàn', 'o.closed_at')}
 
@@ -128,7 +138,7 @@ MAU = [
     _m('mk-camp', 'Marketing', 'Chiến dịch', 'Chiến dịch nào ra đơn thật, chiến dịch nào toàn hủy, hoàn', 'camp', 'tao tl_chot so_don tien tl_hoan lai tran_qc', kieu='ngang', o='tien'),
     _m('mk-noi-dung', 'Marketing', 'Nội dung quảng cáo', 'Mẫu quảng cáo nào ra đơn chất lượng', 'noi_dung', 'tao tl_chot so_don tien tl_hoan tran_qc', kieu='ngang', o='tien'),
     _m('mk-nguon-tuan', 'Marketing', 'Nguồn đơn qua từng tuần', 'Nguồn nào đang lên, nguồn nào hụt dần', 'nguon', 'tien so_don', cot='tuan', o='tien'),
-    _m('mk-chi', 'Marketing', 'Chi quảng cáo từng ngày', 'Chi, chi mỗi đơn, ROAS, lãi sau quảng cáo', 'ngay', 'chi so_don cpa tien roas acos lai_sau_qc', kieu='duong', o='tien'),
+    _m('mk-chi', 'Marketing', 'Chi quảng cáo từng ngày', 'Chi, chi mỗi đơn, tổng doanh số trên chi, lãi sau quảng cáo', 'ngay', 'chi so_don cpa tien roas acos lai_sau_qc', kieu='duong', o='tien'),
     _m('vh-tinh', 'Giao hàng', 'Tỉnh nào hay hoàn', 'Tỷ lệ hoàn, phí, số ngày giao từng tỉnh', 'tinh', 'gui giao hoan tl_hoan tien_hoan phi_don ngay_giao', o='tl_hoan'),
     _m('vh-hang', 'Giao hàng', 'So các hãng vận chuyển', 'Hoàn, phí và tốc độ giao', 'hang_vc', 'gui giao hoan tl_hoan phi phi_don ngay_giao', kieu='cot', o='tl_hoan'),
     _m('vh-tinh-hang', 'Giao hàng', 'Hãng nào hợp tỉnh nào', 'Gợi ý hãng cho từng tỉnh, kèm tỷ lệ hoàn của từng hãng', 'tinh', 'tl_hoan gui hoan', cot='hang_vc', o='tl_hoan'),
@@ -169,6 +179,11 @@ def _cau_hinh_bc(x, d):
             raise Loi('Bộ lọc chưa đúng')
         if v:
             loc[k] = [str(i)[:200] for i in v[:50]]
+    if loc.get('camp'):  # báo cáo lưu từ trước lọc theo ID quảng cáo, tên chiến dịch hay tên tỉnh cũ
+        quy = _quy_camp(x.db)
+        loc['camp'] = list(dict.fromkeys(quy(i) for i in loc['camp']))
+    if loc.get('tinh'):
+        loc['tinh'] = list(dict.fromkeys(_ten_tinh(i) for i in loc['tinh']))
     if loc.get('nguoi_ban'):  # báo cáo lưu từ trước lọc theo tên một quản lý thì nay là nhóm Quản lý
         ql = {f'u{i}' for i in quyen.ds_quan_ly(x.db)}
         loc['nguoi_ban'] = list(dict.fromkeys('ql' if i in ql else i for i in loc['nguoi_ban']))
@@ -207,6 +222,22 @@ def _so_mon(d):
     return '0' if n <= 0 else str(n) if n < 3 else '3' if n < 5 else '4'
 
 
+def _ten_tinh(chu):
+    """Tên tỉnh theo 34 tỉnh mới, như Bản đồ và So hãng theo tỉnh. Không đọc được thì giữ nguyên chữ ở POS Cake."""
+    i = ban_do.tinh_cua(chu or '')
+    return chu or '' if i == ban_do.CHUA_RO else ban_do.TEN_TINH[i]
+
+
+def _quy_camp(db):
+    """Hàm đổi UTM campaign (mã hoặc tên) hay '\x01' + ID quảng cáo về mã chiến dịch, để một chiến dịch chỉ có một dòng. Chưa biết chiến dịch nào thì giữ nguyên."""
+    _, theo_qc, theo_ma = _camp(db, cau_hinh(db, pc.NGUON).get('shop', ''))
+
+    def quy(k):
+        c = theo_qc.get(k[1:]) if k[:1] == '\x01' else theo_ma.get(k)
+        return c['id'] if c else k
+    return quy
+
+
 # Cách đọc từng chiều từ một đơn. camp_crm tính trong _nap vì cần danh sách camp
 TINH_NHAN = {
     'ngay': lambda d: d['r']['luc'][:10], 'tuan': lambda d: _tuan(d['r']['luc'][:10]), 'thang': lambda d: d['r']['luc'][:7],
@@ -217,7 +248,7 @@ TINH_NHAN = {
     'page': lambda d: d['r']['page_id'] or d['r']['page'] or '', 'camp': lambda d: d['r']['utm_camp'] or ('\x01' + d['r']['quang_cao'] if d['r']['quang_cao'] else ''),
     'noi_dung': lambda d: d['r']['utm_noi_dung'] or '', 'marketer': lambda d: d['r']['marketer'] or '',
     'nguoi_ban': lambda d: f"u{d['r']['user_id']}" if d['r']['user_id'] else d['r']['nv'], 'khach': lambda d: '1' if d['r']['mua_lai'] else '0',
-    'tinh': lambda d: d['r']['tinh'] or '', 'hang_vc': lambda d: d['r']['van_chuyen'], 'kho': lambda d: d['r']['kho'] or '',
+    'tinh': lambda d: _ten_tinh(d['r']['tinh']), 'hang_vc': lambda d: d['r']['van_chuyen'], 'kho': lambda d: d['r']['kho'] or '',
     'xu_ly': lambda d: '3' if d['cho'] is None else '0' if d['cho'] < 24 else '1' if d['cho'] < 48 else '2',
     'ly_do_hoan': lambda d: (d['r']['ly_do_hoan'] or '') if d['r']['tt'] == 'Hoàn hàng' else '', 'trang_thai': lambda d: d['r']['tt'], 'thanh_toan': lambda d: d['r']['pay'],
 }
@@ -248,13 +279,19 @@ def _nap(x, k, truoc=False, moc='len'):
         if c not in camp:
             camp[c] = str(khop.tim('', c[0]) or khop.tim('', c[1]) or '')
         return camp[c]
+    quy = []  # bảng chiến dịch chỉ đọc khi có người xem theo chiến dịch
+
+    def chien_dich(d):
+        if not quy:
+            quy.append(_quy_camp(x.db))
+        return quy[0](TINH_NHAN['camp'](d))
     ql = quyen.ds_quan_ly(x.db)
-    tinh_nhan = {**TINH_NHAN, 'camp_crm': lambda d: camp_crm(d['r']), 'nguoi_ban': lambda d: 'ql' if d['r']['user_id'] in ql else TINH_NHAN['nguoi_ban'](d)}
+    tinh_nhan = {**TINH_NHAN, 'camp': chien_dich, 'camp_crm': lambda d: camp_crm(d['r']), 'nguoi_ban': lambda d: 'ql' if d['r']['user_id'] in ql else TINH_NHAN['nguoi_ban'](d)}
     nhom = {r[0]: r[1] for r in x.db.execute('SELECT ma,nhom FROM san_pham')}
     kq = {}
     for r in x.db.execute(f"""SELECT o.id, o.customer_id kh, o.user_id, o.loai='Bán' ban, o.status, o.status tt, ({DON}) con, {LUC_XONG} xong, o.subtotal, o.discount, o.ship, o.total, o.pay, o.created, o.delivered, o.closed_at, o.hang, o.van_chuyen,
           CASE WHEN o.{CON_HIEU_LUC} AND NOT {nhap()} THEN {MUA_LAI} ELSE EXISTS(SELECT 1 FROM orders e WHERE e.customer_id=o.customer_id AND e.loai='Bán' AND e.{CON_HIEU_LUC} AND NOT {nhap('e.')} AND e.created<o.created) END mua_lai,
-          {CHUA_LEN} de_so, (o.status='Hủy đơn' OR {nhap()}) AND EXISTS(SELECT 1 FROM orders e WHERE e.customer_id=o.customer_id AND e.loai='Bán' AND e.status<>'Hủy đơn' AND NOT {nhap('e.')} AND ABS(julianday(e.created)-julianday(o.created))<={TRUNG}) trung, {MOC[moc][1]} luc, p.order_id pos, p.page_id, p.page, p.tinh, p.nguon, p.kho, p.quang_cao, p.utm_nguon, p.utm_camp, p.utm_noi_dung, p.marketer, p.gui_luc, p.ly_do_hoan, p.phi_vc,
+          {CHUA_LEN} de_so, {f'{CHO_XN} AND NOT {CHUA_LEN}' if LA_CHO_RIENG else '0'} cho_xn, (o.status='Hủy đơn' OR {nhap()}) AND EXISTS(SELECT 1 FROM orders e WHERE e.customer_id=o.customer_id AND e.loai='Bán' AND e.status<>'Hủy đơn' AND NOT {nhap('e.')} AND ABS(julianday(e.created)-julianday(o.created))<={TRUNG}) trung, {MOC[moc][1]} luc, p.order_id pos, p.page_id, p.page, p.tinh, p.nguon, p.kho, p.quang_cao, p.utm_nguon, p.utm_camp, p.utm_noi_dung, p.marketer, p.gui_luc, p.ly_do_hoan, p.phi_vc,
           COALESCE(json_extract(n.du_lieu,'$.nv_ten'),'') nv
         FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN nguon_cho n ON n.nguon='{pc.NGUON}' AND n.shop=p.shop AND n.ma_ngoai=p.ma
         WHERE {TRONG} AND {w}{s}""", [*a, *b]):
@@ -275,6 +312,8 @@ def _so_don(d, von):
     """Số gốc của cả đơn, theo thứ tự GOC. Tiền chưa chia theo món."""
     r, g = d['r'], [0] * len(GOC)
     ban, tt = r['ban'], r['tt']
+    if r['cho_xn']:  # chờ xác nhận: chưa là đơn (doanh_so.TINH), không cộng vào đâu, càng không phải đơn hoàn
+        return g
     if r['de_so']:
         g[_DE_SO], g[_TRUNG] = 1, int(bool(r['trung']))
         return g
@@ -316,6 +355,8 @@ def gom(ds, von, dong, cot='', loc=None):
     theo_mon = bool(loc_mon) or dong in THEO_MON or cot in THEO_MON
     for d in ds:
         ch = d['chieu']
+        if d['r']['cho_xn']:
+            continue
         if any(ch[k] not in v for k, v in loc_don):
             continue
         if 'goc' not in d:
@@ -494,7 +535,7 @@ def khai(x):
 def xem(x):
     """ch = cấu hình báo cáo dạng JSON (dong, cot, so[], o, loc{}, moc, kieu), cùng tu, den, owner."""
     c, k = _doc_ch(x), Ky(x)
-    von, ten = hang.gia_von(x.db), Ten(x.db)
+    von, ten = hang.von_that(x.db), Ten(x.db)
     o, tong = gom(_nap(x, k, False, c['moc']), von, c['dong'], c['cot'], c['loc'])  # từng kỳ một, xong kỳ nào bỏ đơn của kỳ đó khỏi RAM
     o0, tong0 = gom(_nap(x, k, True, c['moc']), von, c['dong'], '', c['loc'])
     luu_y, can_chi = [], bool(CAN_CHI & set(c['so']))
@@ -540,15 +581,20 @@ def xem(x):
                     so={r['k']: [(lambda g: [tinh(g, [c['o']], t)[c['o']], g['tao'] + g['de_so']])(_so(cong_o(oi[(r['k'], q)]))) if (r['k'], q) in oi else None for q in cot] for r in bang[:TOI_DA_DONG]})
 
     if CAN_VON & set(c['so']) and t['thieu_von']:
-        luu_y.append(f"{t['thieu_von']} món chưa có giá vốn nên lãi đang cao hơn thật ở các dòng có dấu *. Điền giá vốn ở màn Sản phẩm.")
-    if {c['dong'], c['cot'], *c['loc']} & SAU_GUI and {'tl_huy', 'tl_mat', 'tl_chot', 'huy', 'mat', 'tran_qc', 'tao'} & set(c['so']):
+        luu_y.append(f"{t['thieu_von']} món chưa có giá vốn (để trống hoặc 0đ) nên các dòng có món đó và dòng Tổng chưa tính được lãi. Điền giá vốn ở màn Sản phẩm.")
+    dung = {c['dong'], c['cot'], *c['loc']}
+    if 'camp_crm' in dung:
+        luu_y.append(GAN_CAMP)
+    if 'tinh' in dung:
+        luu_y.append('Tỉnh ghi theo 34 tỉnh mới, đơn ghi tên tỉnh cũ được gộp vào tỉnh mới.')
+    if dung & SAU_GUI and {'tl_huy', 'tl_mat', 'tl_chot', 'huy', 'mat', 'tran_qc', 'tao'} & set(c['so']):
         luu_y.append('Tỉnh, hãng và thời gian xử lý chỉ có sau khi đơn được gửi, nên đơn hủy nằm hết ở dòng chưa ghi. Xem tỷ lệ hủy theo nguồn, sản phẩm hoặc người bán thì đúng hơn.')
     if t['dang'] + t['cho'] and {'tl_hoan', 'lai', 'giao', 'giao_tien', 'hoan'} & set(c['so']):
         luu_y.append(f"Còn {t['dang'] + t['cho']} đơn chưa giao xong nên số hoàn và lãi có thể đổi.")
     if c['dong'] in THEO_MON or c['cot'] in THEO_MON:
         luu_y.append('Đơn có nhiều sản phẩm được đếm ở mỗi sản phẩm, nên cộng cột số đơn sẽ lớn hơn tổng. Tiền thì chia theo giá trị từng món.')
     return {'ch': c, 'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'tong': tinh(t, c['so'], t), 'tong_truoc': tinh(t0, c['so'], t0) if t0['tao'] >= DU_SO else None,
-            'dong': bang[:TOI_DA_DONG], 'so_dong': len(bang), 'thu_tu': thu_tu, 'cheo': cheo, 'luu_y': luu_y, 'co': int(t['tao'] + t['de_so'] > 0),
+            'dong': bang[:TOI_DA_DONG], 'so_dong': len(bang), 'thu_tu': thu_tu, 'cheo': cheo, 'luu_y': luu_y, 'thieu_von': t['thieu_von'] if CAN_VON & set(c['so']) else 0, 'co': int(t['tao'] + t['de_so'] > 0),
             'ten_loc': {q: [[v, ten(q, v)] for v in vs if q not in NHAN or v in map(str, range(len(NHAN[q])))] for q, vs in c['loc'].items()}}
 
 
@@ -578,11 +624,12 @@ def _treo(d, nay):
 
 @route('GET', '/api/bao_cao/tuy_chinh/don', quyen=QUYEN)
 def tung_don(x):
-    """Các đơn nằm sau một ô số. Không kèm tên, số điện thoại khách; muốn xem khách thì mở đơn ở màn Đơn hàng, theo quyền của màn đó. treo=cho|giao: chỉ đơn để lâu."""
+    """Các đơn nằm sau một ô số. Không kèm tên, số điện thoại khách; muốn xem khách thì mở đơn ở màn Đơn hàng, theo quyền của màn đó. treo=cho|giao: chỉ đơn để lâu.
+    Đơn chờ xác nhận không nằm trong số nào của báo cáo nên chỉ hiện ở danh sách đơn để lâu."""
     c, k = _doc_ch(x), Ky(x)
     moi, trang, ten, treo = doc_int(x.q.get('moi_trang') or 10, 'Số dòng', 1, 100), doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), Ten(x.db), x.q.get('treo') or ''
     loc = [(q, set(v)) for q, v in c['loc'].items()]
-    dung = lambda d: all(any(m[0][q] in v for m in d['dong'] or [(dict.fromkeys(THEO_MON, ''),)]) if q in THEO_MON else d['chieu'][q] in v for q, v in loc) and (not treo or _treo(d, hom_nay()) == treo)
+    dung = lambda d: (treo or not d['r']['cho_xn']) and all(any(m[0][q] in v for m in d['dong'] or [(dict.fromkeys(THEO_MON, ''),)]) if q in THEO_MON else d['chieu'][q] in v for q, v in loc) and (not treo or _treo(d, hom_nay()) == treo)
     ds = sorted((d for d in _nap(x, k, False, c['moc']) if dung(d)), key=lambda d: (d['r']['created'], d['id']), reverse=True)
     trang = max(1, min(trang, -(-len(ds) // moi)))
     mot = ds[(trang - 1) * moi:trang * moi]

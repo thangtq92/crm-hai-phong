@@ -28,7 +28,7 @@
           ${o('Trung bình mỗi đơn', nay.gt_don, cu?.gt_don, {}, 'Doanh số chia số đơn', '', tien)}
           ${tyLe('Đơn mua từ hai loại', 'nhieu', 'don_mon', {}, 'Đơn có từ hai sản phẩm khác nhau trở lên, đo việc bán kèm')}
           ${tyLe('Mua lại trong 30 ngày', 'lai', 'dau', {}, 'Khách mua lần đầu đã đủ 30 ngày mà quay lại mua trong 30 ngày đó')}
-          ${'lai_khach' in nay ? o('Lãi mỗi khách', nay.lai_khach, cu?.lai_khach, {}, 'Doanh số trừ giá vốn, trừ phí trả hãng, chia số khách mua. Chi quảng cáo cho một khách mua vượt số này là lỗ', nay.thieu_von ? `${fmt.so(nay.thieu_von)} món thiếu giá vốn` : 'trước quảng cáo', tien) : ''}</div>`)}
+          ${'lai_khach' in nay ? o('Lãi mỗi khách', nay.lai_khach, cu?.lai_khach, {}, 'Doanh số trừ giá vốn, trừ phí trả hãng, chia số khách mua. Chi quảng cáo cho một khách mua vượt số này là lỗ', nay.thieu_von ? `${fmt.so(nay.thieu_von)} món thiếu giá vốn, chưa tính được` : 'trước quảng cáo', tien) : ''}</div>`)}
         ${BCB.khoi('', 'Bán kèm món gì', d.mon.length ? html`<div data-kv-mon></div>` : BCB.trong('Chưa có đơn nào có món hàng.'), { phu: 'tính trên mọi khách đã mua', phai: d.mon.length ? BCB.nutTai('mon') : '' })}
       </div>`);
       if (d.mon.length) App.chiaTrang($('[data-kv-mon]', than), d.mon, ds => html`<div class="bang the kv-mon"><table><thead><tr>${COT.map(c => html`<th class="${c.phai ? 'phai-chu' : ''}">${c.ten}</th>`)}</tr></thead><tbody>${ds.map(g => html`<tr>${COT.map((c, i) => html`<td class="${i ? '' : 'dau-the'} ${c.phai ? 'phai-chu so' : ''}" data-nhan="${i ? c.ten : ''}">${c.v(g)}</td>`)}</tr>`)}</tbody></table></div>`);

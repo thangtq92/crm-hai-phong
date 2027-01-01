@@ -69,9 +69,9 @@ def _mon(x, k):
 
 @route('GET', '/api/bao_cao/khach_vang', quyen=QUYEN, nho_ca=True)
 def khach_vang(x):
-    k, von = Ky(x), hang.gia_von(x.db)
+    k, von = Ky(x), hang.von_that(x.db)
     dem = _dem(x, k)
-    lai = lambda g: round((g['tien'] - g['von'] - g['phi']) / g['khach']) if g['khach'] else None
+    lai = lambda g: round((g['tien'] - g['von'] - g['phi']) / g['khach']) if g['khach'] and not g['thieu_von'] else None  # thiếu giá vốn thì không ra lãi
     so = []
     for truoc in (False, True):
         t, don, nhieu = _ky(x, k, truoc, von)

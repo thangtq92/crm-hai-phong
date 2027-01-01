@@ -43,6 +43,11 @@ def gia_von(db):
     return {r['ma']: r['gia_von'] for r in db.execute('SELECT ma,gia_von FROM san_pham WHERE gia_von IS NOT NULL')}
 
 
+def von_that(db):
+    """Giá vốn đã khai và lớn hơn 0. Giá vốn 0 là chưa khai, như bản đồ và Kiểm tra dữ liệu. Mọi chỗ tính lãi lấy giá vốn ở đây."""
+    return {ma: v for ma, v in gia_von(db).items() if v > 0}
+
+
 def doc_dong(db, dong, duoc_ban_chua_duyet=False, cu=None, sua_gia=False):
     """Kiểm các dòng khách đặt, giá lấy từ danh mục (không tin giá trình duyệt gửi). Trả [{ma, mau_sac, size, so_luong, gia}].
     cu = dòng đang có của đơn được sửa: mã đã ngừng bán vẫn giữ được, giá đã báo khách giữ được cho đúng số món đã đặt. sua_gia: được đặt giá khác danh mục."""
