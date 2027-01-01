@@ -99,9 +99,9 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
   const sanDi = d => d.status === 'Chờ giao' && !!spGon(d) && !d.ma_vd && !DANG_DI.includes(d.di?.tt), diDuoc = d => App.donPos(d) && sanDi(d);
   /* Dự án có chiều đẩy mà đang tắt: người bật được vẫn thấy đủ nút, bấm vào thì được chỉ chỗ bật */
   const dayTat = () => !!App.dayKhai?.() && !App.dayBat() && App.co('cd_du_lieu');
-  /* Nút Lên đơn lúc đẩy đơn đang tắt: chỉ giải thích. Người bật được thì chỉ chỗ bật, người khác thì nói lên đơn ở đâu và nhờ ai */
+  /* Nút Lên đơn lúc đẩy đơn đang tắt: người bật được thì bật luôn, người khác thì được chỉ lên đơn ở đâu và nhờ ai (App.dayDangTat, js/dong-bo.js) */
   const lenTat = () => !!App.dayKhai?.() && !App.dayBat() && App.co('don_tao');
-  const giaiLenTat = khach => dayTat() ? App.dayDangTat('Lên đơn', () => App.taoDon(khach)) : App.modal({ tieuDe: 'Lên đơn', rong: 'nho', than: html`<p>Dự án này chưa bật đẩy đơn sang ${App.meta.don_ngoai.ten}. Bạn lên đơn ở ${App.meta.don_ngoai.ten}, CRM tự lấy về sau ít phút.</p><p>Muốn lên ngay tại đây thì nhờ quản lý bật ở màn Đồng bộ POS.</p>` });
+  const giaiLenTat = khach => App.dayDangTat('Lên đơn', () => App.taoDon(khach));
   /* Nhà mạng theo đầu số, để chọn đúng sim gọi nội mạng */
   const goiAi = d => ({ ten: d.name || d.receiver, id: d.customer_id, dnc: d.dnc });
   /* Cùng cách hiểu với bộ lọc "Chưa thu" ở máy chủ: chuyển khoản chưa vào, hoặc COD đã giao mà chưa thu về */

@@ -51,12 +51,6 @@
   App.dayTay = d => App.dayKhai() && dayTay(d);
   App.oDay = d => { const t = App.tinhDay(d); return t ? html`<div class="don-day-tt ${t[0]}"><span class="tt ${t[1]}">${t[2]}</span>${t[3] ? html`<small title="${t[3]}">${t[3]}</small>` : ''}</div>` : ''; };
 
-  /* Đẩy đơn đang tắt: người bật được thì bật luôn tại chỗ, xong chạy tiếp sau(). Người khác thì nói vì sao chưa làm được và ai bật */
-  App.dayDangTat = (viec, sau) => App.co('cd_tien') ? App.batDay(sau) : App.modal({
-    tieuDe: viec, rong: 'nho',
-    than: html`<p>Dự án này chưa bật đẩy đơn sang ${noi()}, nên CRM chưa ghi gì sang đó.</p><p>Bật xong thì đơn lên, sửa, hủy ở CRM tự sang ${noi()}, và gửi hãng được ngay từ đây.</p><p>${App.chiTien}</p><a class="nut chinh di-lay" href="#dong-bo">Mở Đồng bộ POS</a>`,
-    mo: dlg => on(dlg, 'click', 'a[href="#dong-bo"]', () => dlg.dong()),
-  });
   /* Đẩy các đơn chỉ có trong CRM. xong() gọi khi có đơn đã vào hàng đợi */
   App.dayDon = async (ids, xong = App.lamMoi, nut = null) => {
     ids = [...new Set([].concat(ids))];

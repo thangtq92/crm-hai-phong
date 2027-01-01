@@ -284,13 +284,24 @@
   }
 
   /* Bật ngay tại màn đang đứng, ví dụ bấm Lên đơn lúc đẩy đơn còn tắt. sau() chạy khi hộp đã đóng và chiều đẩy đang bật */
-  App.batDay = async sau => {
+  const batDay = async sau => {
     let d, bat = false;
     if (!await App.lam(null, async () => { d = await api.get(G); })) return;
     const moi = async () => { await App.taiMeta(); App.lamMoi(); };
     if (d.bat) { await moi(); return void sau?.(); } /* người khác vừa bật */
     if (!d.noi) return void App.modal({ tieuDe: 'Chưa nối POS Cake', rong: 'nho', than: html`<p>Nối POS Cake xong mới đẩy đơn từ CRM sang được.</p>${nutToi('#ket-noi', 'Nối POS Cake')}`, mo: dongKhiDi });
     hopBat(d, async () => { bat = true; await moi(); })?.addEventListener('close', () => { if (bat) sau?.(); });
+  };
+
+  /* Đẩy đơn đang tắt: người bật được thì bật luôn tại chỗ, xong chạy tiếp sau(). Người khác thì nói lên đơn ở đâu, ai bật */
+  App.dayDangTat = (viec, sau) => {
+    const quanLy = App.co('cd_du_lieu');
+    if (quanLy && App.co('cd_tien')) return batDay(sau);
+    App.modal({
+      tieuDe: viec, rong: 'nho', mo: dongKhiDi,
+      than: quanLy ? html`<p>Dự án này chưa bật đẩy đơn sang POS Cake, nên CRM chưa ghi gì sang đó.</p><p>Bật xong thì đơn lên, sửa, hủy ở CRM tự sang POS Cake, và gửi hãng được ngay từ đây.</p><p>${App.chiTien}</p>${nutToi('#dong-bo', 'Mở Đồng bộ POS')}`
+        : html`<p>Dự án này chưa bật đẩy đơn sang POS Cake. Bạn lên đơn ở POS Cake, CRM tự lấy về sau ít phút.</p><p>Muốn lên ngay tại đây thì nhờ quản lý bật ở màn Đồng bộ POS.</p>`,
+    });
   };
 
   /* ---------- So hai bên ---------- */
