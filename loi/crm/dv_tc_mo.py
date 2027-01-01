@@ -48,14 +48,19 @@ def xem(db, l):
     return dict(noi=not ly, ly_do=ly, song=dang_song(d), **{k: d.get(k, '') for k in ('tt', 'luc', 'nhan', 'link', 'cau')})
 
 
+def nhip(uid):
+    """Trần số lần mở phiên của một người và của cả lịch. Quá thì ném Loi."""
+    _chan.qua(f'nguoi {uid}', 'mo', [(3600, MOT_NGUOI, f'Việc của bạn đã gửi {MOT_NGUOI} lần trong một giờ. Chờ thêm rồi gửi lại')])
+    _chan.qua('lich', 'mo', [(3600, MOI_GIO, f'Đã gửi {MOI_GIO} lần trong một giờ, bằng trần của Claude. Chờ thêm rồi gửi lại')])
+
+
 def mo(db, l, luon=False):
     """Gọi khi giữ khóa ghi và có bước cổng phien tới lượt. luon: vừa có AI khác làm xong bước trước, phiên cũ có thể đã nghỉ nên mở phiên mới."""
     if ly_do(db) or not luon and dang_song(doc(db, l)):
         return
     d = dict(tt='dang', luc=bay_gio(), ma=secrets.token_hex(8))
     try:
-        _chan.qua(f"nguoi {l['nguoi']}", 'mo', [(3600, MOT_NGUOI, f'Việc của bạn đã gửi {MOT_NGUOI} lần trong một giờ. Chờ thêm rồi gửi lại')])
-        _chan.qua('lich', 'mo', [(3600, MOI_GIO, f'Đã gửi {MOI_GIO} lần trong một giờ, bằng trần của Claude. Chờ thêm rồi gửi lại')])
+        nhip(l['nguoi'])
     except Loi as e:
         return _ghi(db, l['id'], l['vong'], d | dict(tt='hong', cau=e.msg))
     _ghi(db, l['id'], l['vong'], d)

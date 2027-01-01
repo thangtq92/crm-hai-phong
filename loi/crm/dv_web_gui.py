@@ -39,6 +39,29 @@ def dung_ban(p, w):
     return _tho(p) is None or nhan_ban(w) in _tho(p)
 
 
+def than_bai(b, w):
+    """Ba ô chữ CRM gửi sang website."""
+    return dict(title=C.thoat(b['ten'], False), content=f"{C.sang_html(b['nd'])}\n<!-- {nhan_ban(w)} -->", excerpt=C.thoat(w['mo_ta'], False))
+
+
+def sua_tay(p, b, w):
+    """Bản trên website khác bản CRM biết lần cuối, và cũng không phải bản lượt dở vừa gửi sang."""
+    if not w['dau_web'] or dau_tho(p) in ('', w['dau_web']):
+        return False
+    return not w['y_dinh'] or any((_tho(p, k) or '').strip() != v.strip() for k, v in than_bai(b, w).items())
+
+
+def co_seo(w):
+    return any(w[k] for k in ('tieu_de', 'mo_ta', 'tu_khoa'))
+
+
+def xem_lai(d, b, w):
+    """Kiểm lại. Lượt dở đã tới website mà chưa kịp gửi phần Google thì gửi nốt. -> (bài, câu nhắc)"""
+    p = hoi(d, w['wp_id']) if w['wp_id'] else tim(d, w['ma'])
+    do = w['y_dinh'] and not w['y_dinh'].startswith('go ')
+    return p, _seo(d, p['id'], w) if p and do and co_seo(w) and dung_ban(p, w) and not sua_tay(p, b, w) else ''
+
+
 def hoi(d, i):
     """Bài i trên website, None nếu không còn hoặc đã vào thùng rác."""
     try:
@@ -104,7 +127,7 @@ def gui(d, b, w, viec, hen, luu_ma, de):
     if viec == 'go' and not p:
         return None, ['Bài không còn trên website']
     dau_moi = nhan_ban(w)
-    than = dict(title=C.thoat(b['ten'], False), content=f"{C.sang_html(b['nd'])}\n<!-- {dau_moi} -->", excerpt=C.thoat(w['mo_ta'], False))
+    than = than_bai(b, w)
     cm, moi = w['chuyen_muc'], not w['wp_id'] or not p
     if moi:
         p = p or tim(d, w['ma']) or _tao(d, w['ma'], than)  # tạo không kèm chuyên mục nên website tự xếp vào chuyên mục mặc định: nhớ lại để sau này trả về
@@ -112,7 +135,7 @@ def gui(d, b, w, viec, hen, luu_ma, de):
     elif not cm and w['cm_gui'] and viec != 'go' and not (cm := w['cm_goc']):
         nhac.append('Bài vẫn nằm ở chuyên mục cũ trên website. Chọn chuyên mục khác ở CRM, hoặc đổi trong WordPress')
     than |= {'categories': cm} if cm else {}
-    if not moi and not w['y_dinh'] and w['dau_web'] and dau_tho(p) not in ('', w['dau_web']) and viec != 'go' and not de:
+    if not moi and viec != 'go' and not de and sua_tay(p, b, w):
         raise Loi('Bài này đã bị sửa tay trong WordPress sau lần đưa lên trước. Đưa tiếp thì phần sửa tay bị thay bằng bản đã duyệt ở CRM. Muốn thay thì xác nhận rồi gửi lại', 409)
     i, dang_hien = p['id'], p.get('status') == 'publish'
     if dang_hien and viec in ('nhap', 'hen'):
@@ -137,7 +160,7 @@ def gui(d, b, w, viec, hen, luu_ma, de):
     if viec != 'go':
         if r.get('status') == muon and muon == 'publish' and r.get('slug') != duong:
             nhac.append('Đường dẫn đã có bài khác dùng nên website tự đổi')
-        if any(w[k] for k in ('tieu_de', 'mo_ta', 'tu_khoa')) and (s := _seo(d, i, w)):
+        if co_seo(w) and (s := _seo(d, i, w)):
             nhac.append(s)
     return r, nhac
 

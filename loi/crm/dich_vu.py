@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS dv_hm(id INTEGER PRIMARY KEY, gd_id INTEGER, ten TEXT
   uu INTEGER NOT NULL DEFAULT 0, gio REAL NOT NULL DEFAULT 0, truoc_id INTEGER, goc_id INTEGER, vuong TEXT NOT NULL DEFAULT '', vuong_luc TEXT NOT NULL DEFAULT '', cd_id INTEGER, hop_id INTEGER,
   ben TEXT NOT NULL DEFAULT 'hp', chia INTEGER NOT NULL DEFAULT 0, dt_lam INTEGER, dt_duyet INTEGER, dk_id INTEGER, yc_id INTEGER, khach_han TEXT NOT NULL DEFAULT '', khach_lan INTEGER NOT NULL DEFAULT 0, tre_khach INTEGER NOT NULL DEFAULT 0,
   han_goc TEXT NOT NULL DEFAULT '', lui INTEGER NOT NULL DEFAULT 0, cha_id INTEGER, hoan TEXT NOT NULL DEFAULT '',
-  duyet2_id INTEGER, duyet3_id INTEGER, cap INTEGER NOT NULL DEFAULT 0, cap_ai TEXT NOT NULL DEFAULT '', dong_ai TEXT NOT NULL DEFAULT '', mot_ky INTEGER NOT NULL DEFAULT 0, kho_khan TEXT NOT NULL DEFAULT '', giai_phap TEXT NOT NULL DEFAULT '',
+  duyet2_id INTEGER, duyet3_id INTEGER, cap INTEGER NOT NULL DEFAULT 0, cap_ai TEXT NOT NULL DEFAULT '', dong_ai TEXT NOT NULL DEFAULT '', mot_ky INTEGER NOT NULL DEFAULT 0, kho_khan TEXT NOT NULL DEFAULT '', giai_phap TEXT NOT NULL DEFAULT '', ap_id INTEGER, ap_dat INTEGER NOT NULL DEFAULT 0,
   created TEXT NOT NULL, updated TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_buoc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, user_id INTEGER, viec TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, chung INTEGER NOT NULL DEFAULT 0, dt_id INTEGER, tra_id INTEGER);
 CREATE TABLE IF NOT EXISTS dv_muc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, ten TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER);
@@ -74,6 +74,9 @@ def nguoi_duyet(db):
     return {r['id'] for r in db.execute('SELECT id,role FROM users WHERE active=1') if 'hm_duyet' in quyen.cua(db, r['role'])}
 
 
+SAU_XONG = []  # hàm (db, hạng mục) chạy khi một hạng mục được duyệt xong ở Kế hoạch
+
+
 def chua_giao(h):
     """Chưa bắt đầu: còn ở bước làm mà chưa có người trong công ty hay đội ngoài nhận. Tính lúc đọc, không ghi vào tt."""
     return h['tt'] == LAM and not h['lam_id'] and not h['lam_ngoai']
@@ -102,6 +105,8 @@ def duoc_lam(h, user, duyet_khac):
         ds.append('mo_lai')
     if co('hm_giao'):
         ds += ['sua', 'bo'] + (['hoan'] if h['tt'] == LAM else [])
+    if h.get('ap_id') and not h.get('ap_dat'):  # bước đi theo đơn ở Xưởng ấn phẩm; đơn Đạt mà hạng mục còn chờ người duyệt, khách thì duyệt nốt ở đây
+        return [v for v in ds if v in ('sua', 'bo')]
     return ds
 
 
@@ -118,6 +123,9 @@ def _ghi(db, id_, d):
     d |= dict(updated=bay_gio(), v=db.execute('SELECT COALESCE(MAX(v),0)+1 FROM dv_hm').fetchone()[0])
     if id_:
         sua(db, 'dv_hm', id_, d)
+        for k, o in (('lam_id', 'phu_id'), ('han', 'han')):  # hạng mục của một ấn phẩm: đơn đổi người, đổi hạn theo
+            if k in d:
+                db.execute(f'UPDATE dv_ap SET {o}=?,updated=? WHERE id=(SELECT ap_id FROM dv_hm WHERE id=?) AND {o} IS NOT ?', (d[k], d['updated'], id_, d[k]))
         return id_
     return chen(db, 'dv_hm', d | dict(created=d['updated']))
 
@@ -243,6 +251,8 @@ def buoc(db, user, id_, viec, b):
     dk, a = ('h.bo=0', ()) if quyen.co(user, 'xem_het') else (f"h.bo=0 AND ({cl.LAM} OR ? IN(h.duyet_id,h.duyet2_id,h.duyet3_id) OR h.boi=? OR EXISTS(SELECT 1 FROM dv_ph p WHERE p.hm_id=h.id AND p.loai IN('d1','d2','d3') AND p.ai=?))", [user['id']] * 5)
     h, (tu, ten) = lay(db, id_, dk, a), BUOC[viec]
     duyet = nguoi_duyet(db)
+    if h['ap_id'] and not h['ap_dat']:
+        raise Loi('Hạng mục này đi theo đơn ở Xưởng ấn phẩm. Mở đơn để xem sản phẩm, duyệt hoặc trả lại', 409)
     if h['tt'] != tu:
         raise Loi(f'Hạng mục đang ở bước "{TT[h["tt"]]}", tải lại để xem bản mới', 409)
     if viec == 'gui' and chua_giao(h):
@@ -286,6 +296,8 @@ def buoc(db, user, id_, viec, b):
         dv_ket_qua.luu(db, h['id'], d['lan'], user['id'], kq, link)
     elif d['tt'] == XONG:
         dv_ket_qua.duyet(db, h['id'])
+        for lam in SAU_XONG:
+            lam(db, h)
     ghi_buoc(db, h['id'], user['id'], ten, nd, link, int(bool(h['chia']) and (d['tt'] == KHACH or viec == 'khach_duyet' or viec == 'tra' and h['ben'] == 'khach')))
     nhat_ky(db, user['id'], ten, h['ten'])
     return lay(db, h['id'])

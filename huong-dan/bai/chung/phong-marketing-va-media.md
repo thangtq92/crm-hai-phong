@@ -4,7 +4,7 @@ hoi: Đội Marketing, Media, Quảng cáo đang làm tới đâu, việc gì đ
 tom: Ba đội agent, mỗi đội đi theo sáu bước, hai cổng duyệt. Màn này cho biết bước nào đang kẹt, việc nào chờ duyệt, ngành nào ra khách.
 ai: giam_doc
 man: phong-marketing
-tep: trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, trung_tam/web/js/pmk-buoc.js, trung_tam/web/js/pmk-canh.js, trung_tam/web/js/luong-canh.js, loi/web/js/dv-tc.js
+tep: trung_tam/mkt_gop.py, trung_tam/web/js/loc-da.js, trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, trung_tam/web/js/pmk-buoc.js, trung_tam/web/js/pmk-canh.js, trung_tam/web/js/luong-canh.js, loi/web/js/dv-tc.js
 tiep: khach-tu-landing, lam-video-phong-media
 ---
 Làm nội dung mà không có thứ tự thì hay viết trước, nghĩ sau. Màn này đặt mọi việc lên sáu bước, và chừa hai chỗ để người thật duyệt.
@@ -27,6 +27,12 @@ hinh | Hình luồng việc | Việc đang ở trạm nào, cổng nào.
 3. Nhìn hình: sáu trạm là sáu bước, hai khung vàng là hai cổng duyệt. Hạt sáng chạy tới đâu là đang có việc ở đó.
 4. Bấm một trạm, một cổng hay một agent để xem và mở.
 5. Đọc [[Việc cần làm trước]], bấm vào là tới đúng nơi xử lý.
+
+### Chọn dự án để xem
+
+Mở lên là số của [[Tất cả dự án]] cộng lại. Muốn xem riêng thì bấm ô đó ở đầu màn, tích một hay nhiều dự án rồi bấm [[Áp dụng]]. Đổi sang phòng khác, lựa chọn vẫn giữ. Ở Phòng Quảng cáo chọn được cả dự án bán hàng.
+
+Đang xem nhiều dự án mà bấm [[Giao việc cho đội]] thì CRM hỏi giao vào dự án nào. Dự án nào chưa lấy được số thì có dòng vàng ghi rõ tên, số trên màn chưa gồm dự án đó.
 
 ### Đổi bối cảnh của hình
 
@@ -63,8 +69,8 @@ Vài bước có thêm thẻ con: [[Khách để lại tin]] và [[Bán CRM theo
 
 Làm một lần cho mỗi dự án Dịch vụ. Chỉ Chủ hệ thống thấy màn này.
 
-1. Mở Quản trị, nhóm **Phòng AI**, chọn phòng. Màn vào thẳng dự án Hải Phong Global, đổi được ở ô chọn dự án. Trong dự án, nút [[Các phòng AI]] ở màn Trợ lý chuyên môn cũng dẫn tới đây.
-2. Thấy dòng [[Đội chưa được nạp vào dự án này]] thì bấm link bên cạnh để sang Kho bối cảnh.
+1. Mở Quản trị, nhóm **Phòng AI**, chọn phòng. Màn mở ra với mọi dự án, lọc lại được ở ô [[Tất cả dự án]]. Trong dự án, nút [[Các phòng AI]] ở màn Trợ lý chuyên môn cũng dẫn tới đây.
+2. Thấy dòng [[Đội chưa được nạp vào]] dự án thì bấm link bên cạnh để sang Kho bối cảnh.
 3. Bấm [[Nhập gói]], chọn tệp gói đội, xem danh sách rồi xác nhận.
 4. Quay lại màn này, các gương mặt hết mờ là xong.
 
@@ -76,7 +82,7 @@ Nhập lại gói mới thì CRM cập nhật theo mã, không tạo trùng.
 2. Bấm [[Giao việc]], điền các ô rồi gửi.
 3. Mỗi việc đều qua người làm, người kiểm chéo, bản chốt, rồi mới tới bạn duyệt.
 
-Bốn thợ của Phòng Media làm ra ảnh, landing page, báo cáo, slide. Giao việc cho họ thì mở thẳng hộp đặt ở Xưởng ấn phẩm của dự án. Muốn xem mọi đơn thì bấm [[Mở Xưởng ấn phẩm]], cách dùng ở [Xưởng ấn phẩm](quan-tri-marketing#xuong-an-pham).
+Thợ ảnh, thợ báo cáo, thợ slide ở Phòng Media, thợ landing page ở Phòng Marketing. Giao việc cho họ thì hộp đặt mở ngay tại phòng, không phải sang dự án. Muốn xem mọi đơn thì bấm [[Đặt ấn phẩm]] hoặc thẻ [[Ấn phẩm]] ở Toàn cảnh. Đang xem nhiều dự án thì chọn dự án ở hàng nút có logo phía trên, cách dùng ở [Xưởng ấn phẩm](quan-tri-marketing#xuong-an-pham).
 
 Chưa gắn khóa AI thì vẫn làm được: chọn cách chép lệnh, dán sang Claude, dán kết quả về.
 

@@ -273,7 +273,7 @@ def doc_lai(x, b):
         raise Loi('Bài này chưa đưa lên website', 409)
     _nhan(db, h['id'])
     w = o_web(db, h['id'])
-    p = _chay(x, h['id'], lambda: G.hoi(d, w['wp_id']) if w['wp_id'] else G.tim(d, w['ma']))
+    p, seo = _chay(x, h['id'], lambda: G.xem_lai(d, h, w))
     y = w['y_dinh'].split(' ')[0]
     if y and w['cho'] > time.time() and not (p and G.khop(p, w, y, gio_hen(h))):  # lệnh cũ có thể vẫn đang chạy bên website
         _ghi(db, h['id'], dict(nhac='Website chưa thấy thay đổi. Chờ một phút rồi bấm Kiểm lại lần nữa'))
@@ -281,8 +281,8 @@ def doc_lai(x, b):
     xong = dict(loi='', cho=0, y_dinh='')
     if not p:
         return _xong(x, d, h, None, 'go' if w['wp_id'] else '', ['Bài không còn trên website' if w['wp_id'] else 'Website chưa có bài này'], xong | dict(dau_web=''))
-    tt, nhac = G.trang_thai(p), []
-    if y and y != 'go' and G.dung_ban(p, w):  # bản trên website là do lượt dở vừa rồi đưa lên
+    tt, nhac = G.trang_thai(p), [seo] if seo else []
+    if y and y != 'go' and G.dung_ban(p, w) and not G.sua_tay(p, h, w):  # bản trên website là do lượt dở vừa rồi đưa lên
         xong['dau_web'] = w['dau_web'] = G.dau_tho(p)
     if h['tt'] >= bai.LICH and w['dau_duyet'] and not G.dung_ban(p, w):
         nhac.append('Website đang giữ bản khác bản đã duyệt. Bấm đưa lên lại để cập nhật')

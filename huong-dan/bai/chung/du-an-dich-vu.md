@@ -151,6 +151,8 @@ Bảng cũ vẫn đổi hằng ngày thì xuất lại rồi nhập lần nữa,
 
 Bấm vào hạng mục để mở chi tiết. Người làm và người điều phối cùng nhìn một chỗ.
 
+Hạng mục loại Ấn phẩm là do [Xưởng ấn phẩm](quan-tri-marketing) tự mở. Bấm [[Mở ấn phẩm]] để xem sản phẩm và duyệt ở đó, hạng mục đổi trạng thái theo. Hạng mục có người duyệt riêng hoặc cần khách duyệt thì sau khi đơn Đạt vẫn chờ, duyệt nốt ngay ở hạng mục.
+
 :::hinh dv-chi-tiet Chi tiết một hạng mục
 vuong | Đang vướng | Người làm bấm [[Báo vướng]], ghi đang chờ gì, chọn [[Báo cho ai]]. Người được chọn và người điều phối nhận chuông ngay.
 lap | [[Lặp lại]] | Việc tuần nào cũng làm thì tạo sẵn các kỳ sau, hạn tự cộng. Bấm lại thì chỉ thêm kỳ còn thiếu.

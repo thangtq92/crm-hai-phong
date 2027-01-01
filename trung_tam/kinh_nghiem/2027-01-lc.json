@@ -45,5 +45,51 @@
   "so": [
    "lc-0101-xuong-an-pham"
   ]
+ },
+ {
+  "id": "kn-chi-muc-cot-moi",
+  "tk": "lc",
+  "mang": "du_lieu",
+  "loi": "Thêm cột ap_id kèm chỉ mục, mọi bài kiểm đạt nhưng EIA, Vinalift không mở được khi nâng từ bản cũ.",
+  "goc": "Chỉ mục nằm trong SCHEMA, chạy trước lúc tự thêm cột. Bài kiểm luôn tạo dữ liệu mới nên đã có cột, không thấy lỗi.",
+  "lam": "Chỉ mục trên cột thêm sau đặt ở core.CHI_MUC. Thêm cột thì có phép kiểm bỏ cột rồi mở lại.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/dv_ap_ke.py, phép _nang_cap"
+  },
+  "tu": [
+   "SCHEMA",
+   "CHI_MUC",
+   "loi/crm/dich_vu.py"
+  ],
+  "lan": [
+   "2027-01-01"
+  ],
+  "so": [
+   "lc-0101-ap-ke-hoach"
+  ]
+ },
+ {
+  "id": "kn-menu-dien-thoai-di-trang",
+  "tk": "lc",
+  "mang": "giao_dien",
+  "loi": "Trên điện thoại, chọn dự án trong bảng chọn để giao việc thì bảng đóng mà không mở trang nào. Máy tính thì đúng.",
+  "goc": "Bảng chọn trên điện thoại chiếm một lớp lịch sử, đóng thì tự lùi. Gán location.href đúng lúc đang lùi thì bị hủy.",
+  "lam": "Rời trang bằng App.roi, đổi màn bằng App.diToi. Nút mở từ App.menu phải thử ở cỡ 390, không chỉ chụp bảng mở ra.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/phong_marketing_kiem.py"
+  },
+  "tu": [
+   "App.menu",
+   "location.href",
+   "trung_tam/web/js/phong-marketing.js"
+  ],
+  "lan": [
+   "2027-01-01"
+  ],
+  "so": [
+   "lc-0101-loc-nhieu-du-an"
+  ]
  }
 ]

@@ -120,7 +120,7 @@
       vuong = '';
       const gui = async van_gui => {
         ma[v] ||= Dv.maMoi(); /* mất mạng rồi bấm lại thì gửi đúng mã cũ, máy chủ không làm hai lần */
-        try { const k = await api.post(Wb.G + '/dua', { id, viec: v, ma_gui: ma[v], ...(van_gui ? { van_gui } : {}) }); delete ma[v]; App.toast(k.tt !== v ? 'Website chưa làm đúng như yêu cầu, xem trong bài' : k.nhac ? `${XONG[v]}. Có chỗ cần để ý, xem trong bài` : XONG[v], k.tt !== v ? 'loi' : undefined); }
+        try { const k = await api.post(Wb.G + '/dua', { id, viec: v, ma_gui: ma[v], ...(van_gui ? { van_gui } : {}) }); for (const c of Object.keys(ma)) delete ma[c]; /* xong một việc thì việc nào sau đó cũng là lượt mới */ App.toast(k.tt !== v ? 'Website chưa làm đúng như yêu cầu, xem trong bài' : k.nhac ? `${XONG[v]}. Có chỗ cần để ý, xem trong bài` : XONG[v], k.tt !== v ? 'loi' : undefined); }
         catch (e) {
           if (!e.ma) throw e; delete ma[v];
           /* Bài bị sửa tay trong WordPress: hỏi riêng rồi mới được thay */

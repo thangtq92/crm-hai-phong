@@ -1,0 +1,287 @@
+[
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-ap-ai-dien",
+  "luc": "2027-01-01T09:45",
+  "tt": "cho_len",
+  "hoi": "Viết lại tính năng ấn phẩm: nhập tên sản phẩm và mô tả, sau đó AI tự điền gợi ý và người dùng sửa lại, có nút tạo lại thì mới tự động hóa.",
+  "ket_qua": "AI điền sẵn cả phiếu, đưa ba phương án, tạo lại cả phiếu hoặc từng ô, ô đã sửa tay thì giữ. Không có AI vẫn gửi được.",
+  "loai_vd": "hieu",
+  "van_de": "Phiếu đặt bắt người dùng tự nghĩ và gõ từng ô. Chưa thử với AI thật vì máy kiểm không có khóa, chỉ thử bằng cổng giả.",
+  "giai_phap": "Một lần hỏi lấy ba phương án nên Tạo lại đổi ngay. Dùng AI có khóa của dự án trước, chưa có thì nhờ phiên Claude đã nối.",
+  "phat_sinh": "Thêm trần 200 lượt gợi ý mỗi ngày cho một dự án, số AI tự nghĩ không được dùng làm nguồn cho lần sau.",
+  "bai_hoc": "Ô chữ AI trả về phải coi như người lạ gửi: lọc ký tự hỏng, bỏ số không có nguồn.",
+  "duyet": [],
+  "ban": "11.4",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "rà quyền, dữ liệu gửi AI, đường vòng qua luật duyệt",
+    "ket_qua": "1 nặng, 3 vừa, 5 nhỏ; đã sửa hết trừ 1 nhỏ về nhập bảng cũ và cổng đối tác"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử menu và ấn phẩm trên màn thật, máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, 2 vừa, 5 nhỏ; sửa chỗ nhận lại việc trống người, ghi rõ cách gửi lại khi bị trả"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:45"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T10:51"
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": "2027-01-01T10:58"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-ap-quan-tri",
+  "luc": "2027-01-01T09:47",
+  "tt": "cho_len",
+  "hoi": "Ấn phẩm này sao không đặt ở Admin, khu vực Phòng Marketing hoặc Media luôn?",
+  "ket_qua": "Thẻ Ấn phẩm có ngay trong Phòng Marketing, Phòng Media ở Quản trị.",
+  "loai_vd": "hieu",
+  "van_de": "Phải rời Quản trị, mở từng dự án mới đặt được.",
+  "giai_phap": "Dùng lại đúng màn của dự án, dữ liệu và quyền vẫn tách theo dự án.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Dùng lại màn sẵn có của dự án thì quyền và dữ liệu không phải viết lại.",
+  "duyet": [],
+  "ban": "11.4",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "rà quyền, dữ liệu gửi AI, đường vòng qua luật duyệt",
+    "ket_qua": "1 nặng, 3 vừa, 5 nhỏ; đã sửa hết trừ 1 nhỏ về nhập bảng cũ và cổng đối tác"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử menu và ấn phẩm trên màn thật, máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, 2 vừa, 5 nhỏ; sửa chỗ nhận lại việc trống người, ghi rõ cách gửi lại khi bị trả"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:47"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T10:51"
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": "2027-01-01T10:58"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-ap-hoc",
+  "luc": "2027-01-01T09:47",
+  "tt": "cho_len",
+  "hoi": "Liên tục rút ra bài học để tối ưu hơn?",
+  "ket_qua": "AI đọc phiếu đã đạt, lý do trả lại, kết quả sau khi dùng rồi mới gợi ý; thợ nhận lý do trả lại gần nhất.",
+  "loai_vd": "hieu",
+  "van_de": "Lần sau làm lại từ đầu, lặp lỗi cũ.",
+  "giai_phap": "Lấy bài học từ dữ liệu có sẵn, chỉ từ đơn người hỏi được xem.",
+  "phat_sinh": "Phạm vi bài học siết lại: người thường chỉ học từ đơn mình được xem.",
+  "bai_hoc": "Gửi dữ liệu cũ cho AI cũng phải qua đúng quyền xem của người hỏi.",
+  "duyet": [],
+  "ban": "11.4",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "rà quyền, dữ liệu gửi AI, đường vòng qua luật duyệt",
+    "ket_qua": "1 nặng, 3 vừa, 5 nhỏ; đã sửa hết trừ 1 nhỏ về nhập bảng cũ và cổng đối tác"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử menu và ấn phẩm trên màn thật, máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, 2 vừa, 5 nhỏ; sửa chỗ nhận lại việc trống người, ghi rõ cách gửi lại khi bị trả"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:47"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T10:51"
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": "2027-01-01T10:58"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-ap-ke-hoach",
+  "luc": "2027-01-01T09:48",
+  "tt": "cho_len",
+  "hoi": "Sau khi đặt thì tự đưa vào kế hoạch việc, thực thi. Làm cái gì cũng cần có luồng thực hiện bài bản đầy đủ.",
+  "ket_qua": "Đặt đơn là có hạng mục trong Kế hoạch, tự theo từng bước; duyệt Đạt thì mở việc đem ra dùng. Hạng mục có người duyệt riêng, cần khách duyệt thì duyệt nốt ở Kế hoạch.",
+  "loai_vd": "hieu",
+  "van_de": "Đơn nằm riêng ở Xưởng, Kế hoạch không biết. Chỉ mục trên cột mới làm hai dự án cũ không mở được khi nâng bản; đơn từng là lối vòng qua luật giao việc.",
+  "giai_phap": "Trạng thái chỉ đổi ở một nơi là lượt của Trợ lý, hạng mục đi theo. Người thật vẫn duyệt và bấm đăng.",
+  "phat_sinh": "Còn lại: bị trả lại ở Kế hoạch sau khi đơn Đạt thì gửi lại ở Kế hoạch, đơn không mở lại; bỏ hạng mục thì đơn vẫn chạy; nhập bảng cũ và cổng đối tác chưa xét đơn.",
+  "bai_hoc": "Bài kn-chi-muc-cot-moi.",
+  "duyet": [],
+  "ban": "11.4",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "rà quyền, dữ liệu gửi AI, đường vòng qua luật duyệt",
+    "ket_qua": "1 nặng, 3 vừa, 5 nhỏ; đã sửa hết trừ 1 nhỏ về nhập bảng cũ và cổng đối tác"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử menu và ấn phẩm trên màn thật, máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, 2 vừa, 5 nhỏ; sửa chỗ nhận lại việc trống người, ghi rõ cách gửi lại khi bị trả"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:48"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T10:51"
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": "2027-01-01T10:58"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+ },
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "id": "lc-0101-landing-mkt",
+  "luc": "2027-01-01T09:49",
+  "tt": "cho_len",
+  "hoi": "Chuyển đi, landing và website phải để MKT.",
+  "ket_qua": "Thợ landing nằm ở Phòng Marketing, gói đã nạp vẫn dùng được.",
+  "loai_vd": "hieu",
+  "van_de": "Thợ landing đang xếp ở Media.",
+  "giai_phap": "Giữ nguyên mã vai để gói đã nạp vẫn dùng được, chỉ đổi phòng.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "duyet": [],
+  "ban": "11.4",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "rà quyền, dữ liệu gửi AI, đường vòng qua luật duyệt",
+    "ket_qua": "1 nặng, 3 vừa, 5 nhỏ; đã sửa hết trừ 1 nhỏ về nhập bảng cũ và cổng đối tác"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "dùng thử menu và ấn phẩm trên màn thật, máy tính và điện thoại",
+    "ket_qua": "không có lỗi nặng, 2 vừa, 5 nhỏ; sửa chỗ nhận lại việc trống người, ghi rõ cách gửi lại khi bị trả"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt thiết kế",
+    "luc": "2027-01-01T09:49"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T10:51"
+   },
+   {
+    "ten": "Kiểm thử, soát bảo mật",
+    "luc": "2027-01-01T10:58"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+ }
+]

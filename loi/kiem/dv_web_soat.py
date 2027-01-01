@@ -88,8 +88,20 @@ def _mat_mang(t, g, ok, ko):
         ok(f'{viec} mất câu trả lời: có nút Gỡ và Kiểm lại', {'go', 'doc_lai'} <= set(m['nut']) and m['web']['tt'] == 'loi', m['nut'])
         r = _kiem_lai(t, i)
         ok(f'{viec}: Kiểm lại thấy website đã làm đúng lệnh thì xong ngay, không phải chờ', r[0] == 200 and r[1]['tt'] == viec and not r[1]['nhac'] and t.sql('SELECT y_dinh,loi,cho FROM dv_web WHERE bai_id=?', i) == [('', '', 0)], r)
+        ok(f'{viec}: Kiểm lại gửi nốt phần Google mà lượt dở chưa kịp gửi', _moi(g)['id'] in g.meta, g.meta)
         ko(f'{viec}: biết rõ rồi thì vẫn phải gỡ trước khi bỏ', t.ql.post('dv/bai/bo', id=i), 409, 'Gỡ')
         ok(f'{viec}: gỡ xong thì bỏ được', t.ql.post('dv/web/dua', id=i, viec='go')[1]['tt'] == 'go' and t.ql.post('dv/bai/bo', id=i)[0] == 200 and _moi(g)['status'] == 'draft')
+    # sửa tay trong lúc còn chưa rõ kết quả: không được lẳng lặng đè, Kiểm lại cũng không coi bản sửa tay là bản của mình
+    i = bai(t, ngay=2)
+    t.s1.post('dv/web/dua', id=i, viec='nhap')
+    _dut(t, g, i, 'dang')
+    _moi(g)['content'] = 'Sửa tay <!-- ' + _moi(g)['content'].split('<!-- ')[1]
+    _het_cho(t, i)
+    ko('sửa tay lúc chưa rõ kết quả: đưa tiếp thì hỏi trước', t.s1.post('dv/web/dua', id=i, viec='dang'), 409, 'sửa tay')
+    r = _kiem_lai(t, i)
+    ok('sửa tay lúc chưa rõ kết quả: Kiểm lại nói rõ', r[0] == 200 and 'sửa tay' in r[1]['nhac'], r)
+    ok('sửa tay: phần sửa còn nguyên, xác nhận rồi mới thay', _moi(g)['content'].startswith('Sửa tay') and t.s1.post('dv/web/dua', id=i, viec='dang', van_gui=True)[0] == 200 and not _moi(g)['content'].startswith('Sửa tay'))
+    t.ql.post('dv/web/dua', id=i, viec='go')
     # lệnh không tới nơi: chưa hết giờ chờ thì chưa được coi là chưa làm
     i = bai(t, ngay=2)
     _dut(t, g, i, 'hen', lam=False)
