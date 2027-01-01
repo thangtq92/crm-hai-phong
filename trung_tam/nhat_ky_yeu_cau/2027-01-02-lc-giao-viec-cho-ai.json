@@ -7,20 +7,36 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "ma": "claude/project-thread-dqzwtg",
   "hoi": "Sao không giao được. Tôi muốn thêm toàn bộ agent đã có xử lý, chứ không có nhân viên người thật. Xử lý tiếp để tự động các agent xử lý, giao việc cho nhau được.",
-  "ket_qua": "Đang làm: giao hạng mục Kế hoạch cho nhân sự AI, AI làm thật và tự giao tiếp cho nhau.",
+  "ket_qua": "Giao hạng mục Kế hoạch cho 54 nhân sự AI, từng việc hoặc cả loạt, có chế độ tự chọn người. AI làm thật qua Trợ lý chuyên môn, tự giao tiếp cho nhau tối đa sáu bước, xong thì chờ duyệt, trả lại thì tự sửa. Việc cần người thật tách thành hạng mục riêng.",
   "loai_vd": "gioi_han",
-  "van_de": "Ô Người làm chỉ có tài khoản người thật, dự án chỉ có một người nên không giao được.",
-  "giai_phap": "Thêm Nhân sự AI vào chỗ giao việc, nối với Trợ lý chuyên môn để chạy thật.",
+  "van_de": "Ô Người làm chỉ có tài khoản người thật, dự án chỉ có một người nên không giao được. Người kiểm còn tìm ra chín chỗ: khách bấm ở cổng thì AI không biết, hoãn giữa chừng bị bỏ qua, chạy lại vượt trần lượt, bài nhiều dòng trống làm máy chậm.",
+  "giai_phap": "Thêm Nhân sự AI vào chỗ giao việc, nối với Trợ lý chuyên môn để chạy thật, giữ trần lượt và trần tiền đang đặt. Sửa đủ chín chỗ và thêm phép kiểm cho từng chỗ.",
   "duyet": [],
   "tien_trinh": [
-   {"ten": "Nhận việc, chốt cách làm", "luc": "2027-01-02T00:50"},
-   {"ten": "Viết mã, kiểm", "luc": ""},
-   {"ten": "Vào main", "luc": ""},
-   {"ten": "Lên Golive", "luc": ""}
+   {
+    "ten": "Nhận việc, chốt cách làm",
+    "luc": "2027-01-02T00:50"
+   },
+   {
+    "ten": "Viết máy chủ, màn, tự kiểm",
+    "luc": "2027-01-02T00:25"
+   },
+   {
+    "ten": "Hai người kiểm soát, sửa chín chỗ",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
   ],
   "phieu": {
    "muc_tieu": "Giao được hạng mục Kế hoạch cho 54 nhân sự AI, AI làm thật rồi tự giao tiếp cho nhau, xong thì chờ người duyệt.",
@@ -43,6 +59,31 @@
     "Trên màn thật chọn 10 hạng mục, giao cho AI và thấy trạng thái đổi"
    ],
    "vi_du": "Giao hạng mục Viết lại tiêu đề các trang cho Leader Marketing, Leader chia cho Biên tập, Biên tập xong chuyển Kiểm duyệt, rồi chờ duyệt"
-  }
+  },
+  "ban": "12.7",
+  "phat_sinh": "Dự án phải nối AI một lần ở Trợ lý chuyên môn thì việc mới chạy. Chưa nối thì việc nằm trong hàng, màn ghi rõ lý do. Chưa thử với AI thật, mới thử với AI giả.",
+  "bai_hoc": "Thêm một kiểu người làm thì phải tìm mọi chỗ đang đoán người làm theo tên: Theo người và Roadmap từng hỏng vì gặp loại mới. Hành động duyệt, trả lại còn có lối thứ hai ở cổng khách, hai lối phải gọi chung một chỗ báo tiếp.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết máy chủ, phép kiểm; phiên chính tự viết",
+    "ket_qua": "54 phép kiểm nhóm dv_ai đạt"
+   },
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết màn, thử trên máy tính và điện thoại; phiên chính tự viết",
+    "ket_qua": "giao loạt, sửa việc, xem từng bước chạy được, không lỗi trên trình duyệt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "soát riêng, tự dựng ca thử",
+    "ket_qua": "2 lỗi nặng, 3 vừa, đã sửa hết"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "rà quyền, trần tiền, lái AI, chèn mã",
+    "ket_qua": "không có lỗ hổng nặng; 3 vừa, 1 nhẹ, đã vá"
+   }
+  ]
  }
 ]

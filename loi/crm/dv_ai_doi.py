@@ -100,8 +100,8 @@ Không có việc nào như vậy thì bỏ hẳn khối này. Không bao giờ 
 
 
 DAN_KIEM = f'Cuối bản nháp có thể có khối {GIAO} và {NGUOI}: đó là phần CRM đọc để chạy bước sau, không phải nội dung thừa. Chỉ báo lỗi khi việc giao sai người, hoặc bài nói đã làm việc mà chỉ người thật làm được.'
-_VACH = re.compile(r'^[#*\s]*={2,}\s*(GIAO TIẾP|CẦN NGƯỜI LÀM)\s*={2,}[*\s]*$', re.M)
-_DONG = re.compile(r'[-*\d.\s]*[`*]*([a-z]+(?:-[a-z]+)*)[`*]*\s*[:：]\s*(.+)')
+_VACH = re.compile(r'^[#* \t]*={2,}[ \t]*(GIAO TIẾP|CẦN NGƯỜI LÀM)[ \t]*={2,}[* \t]*$', re.M)  # không dùng \s: bài nhiều dòng trống sẽ dò rất lâu
+_DONG = re.compile(r'[-*\d.\s`]*([a-z]+(?:-[a-z]+)*)[`*]*\s*[:：]\s*(.+)')
 
 
 def tach(md):

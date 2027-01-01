@@ -35,6 +35,7 @@ def kiem(t):
     try:
         _doc(t.ok)
         _chay(t, t.ok, g)
+        _soat(t, t.ok, g)
         _phien(t, t.ok, g)
     finally:
         g.tat()
@@ -51,6 +52,9 @@ def _doc(ok):
     with open(D.__file__.replace('dv_ai_doi.py', 'web_ke_hoach.json'), encoding='utf-8') as f:
         ds = [c(v['ten'], f"Ai làm: {v['nguoi']}.") for d in json.load(f) for v in d['viec']]
     ok('36 việc website chia cho nhiều người, không dồn một chỗ', len(set(ds)) >= 8 and max(map(ds.count, ds)) <= 12, {v: ds.count(v) for v in ds})
+    luc = time.time()
+    D.tach('a' + '\n' * 60000 + 'b\n' + '*' * 60000 + 'x')
+    ok('bài dài, nhiều dòng trống vẫn đọc ngay', time.time() - luc < 1, time.time() - luc)
     d = D.dan('mkt-truong', ['mkt-truong'], 5)
     ok('lời dặn Leader có danh sách đồng đội, không có chính mình; hết bước thì không cho giao nữa', 'mkt-bien-tap:' in d and '\nmkt-truong:' not in d and 'bước cuối' in D.dan('mkt-truong', [], 0) and '=== GIAO' not in D.dan('mkt-truong', [], 0).split('không viết')[0])
 
@@ -182,6 +186,86 @@ def _chay(t, ok, g):
     ok('hết trần ngày: xếp hàng, nói rõ, không gọi AI', 'trần' in r['tinh_trang']['ly_do'] and mot(z)['ai_viec'][0]['tt'] == 'hang' and len(g.nhan) == n, r)
     ql.post('dv/ai/viec', id=z, viec='dung')
     ql.post('dv/tc/cong/tran', tran_lan=500, tran_usd=50, nguong=85)
+
+
+def _soat(t, ok, g):
+    """Các chỗ người kiểm độc lập tìm ra: khách bấm ở cổng, hoãn giữa chừng, trả lại mất việc cần người, chạy lại quá trần, kỹ năng quá dài, thiếu tiền."""
+    from crm import core, dv_ai, dv_ai_duyet, dv_cong as C, dv_cong_bam as B  # noqa: F401
+    ql, mot = t.ql, lambda i: t.ql.get('dv/hm/mot', id=i)[1]
+    nop = lambda h: h['tt'] == 1  # noqa: E731
+    giao = lambda i: ql.post('dv/ai', ids=[i], ai='mkt-bien-tap')  # noqa: E731
+    con = lambda i: t.sql("SELECT m.ten FROM dv_muc m JOIN dv_hm h ON h.id=m.hm_id WHERE h.truoc_id=?", i)  # noqa: E731
+    bai = [('Bạn là: Biên tập nội dung', 'BAI\n=== CẦN NGƯỜI LÀM ===\n- Đăng bài lên trang chủ')]
+    g.tra = Theo(g, bai)
+
+    def khach(i, viec, **b):
+        t.sql('UPDATE dv_hm SET chia=1 WHERE id=?', i)
+        db, k = core.mo_db(t.db_path), dict(id=1, ten='Khách thử', vai='quyet', duyet=True, lam=True)
+        try:
+            B.buoc(db, k, dict(id=i, viec=viec, ban=C.ban(C.lay(db, k, i)), **b))
+            db.commit()
+        finally:
+            db.close()
+    i = _hm(t, ten='Khách duyệt ở cổng', khach_duyet=True)
+    giao(i)
+    cho(t, i, nop)
+    ql.post('dv/hm/buoc', id=i, viec='duyet')
+    khach(i, 'khach_duyet')
+    ok('khách duyệt ở cổng: lượt thành Đạt, mở phần người làm nốt', mot(i)['tt'] == 3 and con(i) == [('Đăng bài lên trang chủ',)] and t.sql('SELECT l.tt FROM dv_ai v JOIN dv_tc_luot l ON l.id=v.luot_id WHERE v.hm_id=?', i)[0][0] == 'dat')
+    i = _hm(t, ten='Khách trả ở cổng', khach_duyet=True)
+    giao(i)
+    cho(t, i, nop)
+    ql.post('dv/hm/buoc', id=i, viec='duyet')
+    khach(i, 'khach_tra', nd='Sửa số liệu đoạn hai')
+    b = mot(i)['ai_viec'][-1]
+    ok('khách yêu cầu sửa ở cổng: AI nhận sửa tiếp, tính cho người đã giao', b['dot'] == 2 and 'Sửa số liệu đoạn hai' in b['nd'] and t.sql('SELECT boi FROM dv_ai WHERE id=?', b['id'])[0][0], b)
+    ql.post('dv/ai/viec', id=i, viec='dung')
+
+    import threading
+    g.giu = {'lam': threading.Event()}
+    i = _hm(t, ten='Hoãn giữa chừng')
+    giao(i)
+    lu = mot(i)['ai_viec'][0]['luot_id']
+    ql.post('dv/hm/hoan', id=i, nd='Chờ khách chốt giá', han=ng(20))
+    g.giu['lam'].set()
+    time.sleep(.5)
+    g.giu = {}
+    h = mot(i)
+    ok('hoãn khi AI đang làm: dừng lượt, giữ lý do, không nộp', h['tt'] == 0 and h['hoan'] and h['ai_viec'][0]['tt'] == 'hang' and t.sql('SELECT tt FROM dv_tc_luot WHERE id=?', lu)[0][0] == 'huy', (h['tt'], h['hoan'], h['ai_viec']))
+    ql.post('dv/hm/hoan', id=i, tiep=True)
+    _nhip(t)
+    ok('bỏ hoãn: AI tự làm tiếp', cho(t, i, nop)['tt'] == 1)
+
+    g.tra = Theo(g, [('Người duyệt yêu cầu sửa', 'BAI đã sửa'), *bai])
+    ql.post('dv/hm/buoc', id=i, viec='tra', nd='Câu đầu dài quá')
+    cho(t, i, nop)
+    ok('lần sửa thấy lại việc cần người đã nêu', 'Đăng bài lên trang chủ' in g.cua('lam')[-1][2])
+    ql.post('dv/hm/buoc', id=i, viec='duyet')
+    ok('bản sửa không nhắc lại thì việc cần người không mất', con(i) == [('Đăng bài lên trang chủ',)], con(i))
+    g.tra = Theo(g, bai)
+
+    i = _hm(t, ten='Việc hỏng rồi')
+    g.loi = {'lam': (500, {'error': {'message': 'x'}})}
+    giao(i)
+    b = cho(t, i, lambda h: h['ai_viec'][0]['tt'] == 'cho_lai')['ai_viec'][0]
+    g.loi = {}
+    ok('lượt của đội AI không duyệt, chạy lại, dán tay riêng ở Trợ lý', [ql.post(p, id=b['luot_id'], **k)[0] for p, k in (('dv/tc/luot/chay-lai', {}), ('dv/tc/luot/duyet', {'dat': True}), ('dv/tc/dan', {'buoc': 'lam', 'chu': 'x' * 50}), ('dv/tc/luot/gui', {}))] == [409] * 4 and not ql.get('dv/tc/luot/mot', id=b['luot_id'])[1]['quyen']['chay_lai'])
+    nay = ql.get('dv/ai')[1]['tinh_trang']['hom_nay']
+    ql.post('dv/tc/cong/tran', tran_lan=nay, tran_usd=50, nguong=85)
+    r = ql.post('dv/ai/viec', id=i, viec='lai')
+    ok('chạy lại không vượt trần ngày, nói rõ vì sao', r[0] == 409 and 'trần' in r[1]['loi'] and mot(i)['ai_viec'][0]['tt'] == 'cho_lai', r)
+    ql.post('dv/tc/cong/tran', tran_lan=500, tran_usd=50, nguong=85)
+    ql.post('dv/ai/viec', id=i, viec='lai')
+    ok('chạy lại tính vào số lượt hôm nay', cho(t, i, nop)['tt'] == 1 and ql.get('dv/ai')[1]['tinh_trang']['hom_nay'] == nay + 1)
+
+    ql.post('dv/tc/cong/tran', tran_lan=500, tran_usd=1, nguong=85)
+    i = _hm(t, ten='Việc thiếu tiền')
+    r = giao(i)[1]['tinh_trang']
+    ok('không đủ trần tiền: xếp hàng kèm lý do', mot(i)['ai_viec'][0]['tt'] == 'hang' and 'USD' in r['ly_do'] and not r['san'], r)
+    ql.post('dv/tc/cong/tran', tran_lan=500, tran_usd=50, nguong=85)
+    _nhip(t)
+    ok('nâng trần thì tự chạy', cho(t, i, nop)['tt'] == 1)
+    ok('mã hạng mục lạ kiểu thì 400', ql.post('dv/ai', ids=[[1]], ai='tu')[0] == 400)
 
 
 def _nhip(t):

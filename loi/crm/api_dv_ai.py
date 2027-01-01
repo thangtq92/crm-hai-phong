@@ -1,7 +1,7 @@
 """API giao hạng mục Kế hoạch cho nhân sự AI. Luật ở dv_ai.py."""
 import threading
 
-from . import dv_ai, dv_ai_doi, dv_ai_nhip
+from . import dv_ai, dv_ai_doi, dv_ai_duyet, dv_ai_nhip  # noqa: F401  dv_ai_duyet tự gắn vào lúc duyệt, trả lại
 from .core import route
 
 threading.Thread(target=dv_ai_nhip.vong_lap, daemon=True, name='doi-ai').start()

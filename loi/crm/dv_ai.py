@@ -11,7 +11,7 @@ from .core import Loi, bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, su
 
 core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS dv_ai(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, dot INTEGER NOT NULL DEFAULT 1, ai TEXT NOT NULL, tu_ai TEXT NOT NULL DEFAULT '', nd TEXT NOT NULL DEFAULT '', tt TEXT NOT NULL DEFAULT 'hang', luot_id INTEGER,
-  thu INTEGER NOT NULL DEFAULT 0, sau TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', can TEXT NOT NULL DEFAULT '[]', boi INTEGER, created TEXT NOT NULL, bat TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '');
+  thu INTEGER NOT NULL DEFAULT 0, sau TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', can TEXT NOT NULL DEFAULT '[]', boi INTEGER, created TEXT NOT NULL, bat TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', lan_mo INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS dvai_hm ON dv_ai(hm_id, id);
 CREATE INDEX IF NOT EXISTS dvai_tt ON dv_ai(tt, id);
 CREATE INDEX IF NOT EXISTS dvai_luot ON dv_ai(luot_id);
@@ -36,22 +36,39 @@ def cong(db):
     return '', '', C.CHAN_MAU if not C.kho_that(db) else 'Chưa nối AI cho dự án này. Mở Trợ lý chuyên môn, mục Kết nối, nối Claude một lần là đội AI tự chạy'
 
 
+def _nay(db):
+    """(số lượt đã mở hôm nay, tính cả chạy lại; trần mỗi ngày)."""
+    return db.execute('SELECT COALESCE(SUM(lan_mo),0) FROM dv_ai WHERE bat>=?', (hom_nay(),)).fetchone()[0], T.cai(db)['tran_lan']
+
+
+def dem_mo(db, v):
+    """Hai cột cần ghi khi mở thêm một lượt cho bước v."""
+    return dict(bat=bay_gio(), lan_mo=(v['lan_mo'] if v['bat'] >= hom_nay() else 0) + 1)
+
+
+def chan(db):
+    """Vì sao đội AI không mở thêm lượt được lúc này, '' là được."""
+    lam, _, ly = cong(db)
+    nay, tran = _nay(db)
+    if not ly and nay >= tran:
+        return f'Hôm nay đội AI đã nhận {nay} lượt, bằng trần mỗi ngày. Việc còn lại tự chạy tiếp ngày mai, hoặc nâng trần ở Trợ lý chuyên môn'
+    return ly or (R.qua_tran(db, 0) if lam in C.API else '')
+
+
 def tinh_trang(db):
     """{san, ly_do, hang, dang, hong, hom_nay, tran}: ly_do khác '' là đội AI đang đứng chờ, kèm vì sao."""
-    lam, _, ly = cong(db)
+    ly = chan(db)
+    if not ly and (r := db.execute("SELECT loi FROM dv_ai WHERE tt='hang' AND loi<>'' ORDER BY id DESC LIMIT 1").fetchone()):
+        ly = r[0]
     dem = dict(db.execute(f'SELECT v.tt,COUNT(*) FROM dv_ai v JOIN dv_hm h ON h.id=v.hm_id AND h.bo=0 WHERE v.tt IN{MO} GROUP BY 1').fetchall())
-    nay, tran = db.execute('SELECT COUNT(*) FROM dv_ai WHERE bat>=?', (hom_nay(),)).fetchone()[0], T.cai(db)['tran_lan']
-    if not ly and nay >= tran:
-        ly = f'Hôm nay đội AI đã nhận {nay} lượt, bằng trần mỗi ngày. Việc còn lại tự chạy tiếp ngày mai, hoặc nâng trần ở Trợ lý chuyên môn'
-    if not ly and lam in C.API:
-        ly = R.qua_tran(db, 0)
+    nay, tran = _nay(db)
     return dict(san=not ly, ly_do=ly, hang=dem.get('hang', 0), dang=dem.get('dang', 0) + dem.get('cho_lai', 0), hong=dem.get('hong', 0), hom_nay=nay, tran=tran)
 
 
 # ---------- Giao, dừng ----------
 def giao(db, uid, ids, ma):
     """ids: mã hạng mục; ma: mã nhân sự AI hoặc 'tu'. -> {so, bo_qua: [{ten, ly}], nguoi: {mã: số việc}}. Dòng không giao được thì bỏ qua kèm lý do, dòng khác vẫn giao."""
-    if not isinstance(ids, list) or not 1 <= len(ids) <= 100:
+    if not isinstance(ids, list) or not 1 <= len(ids) <= 100 or any(type(i) is not int for i in ids):
         raise Loi('Chọn từ 1 đến 100 hạng mục')
     if ma != D.TU and (not isinstance(ma, str) or ma not in D.DOI):
         raise Loi('Không có nhân sự AI này, chọn lại')
@@ -102,12 +119,20 @@ def thoi(db, hm):
     """Hủy mọi bước chưa xong của hạng mục, lượt đang chạy thì dừng. Kết quả về trễ không còn được nhận."""
     for v in rows(db.execute(f'SELECT id,luot_id FROM dv_ai WHERE hm_id=? AND tt IN{MO}', (hm,))):
         sua(db, 'dv_ai', v['id'], dict(tt='huy', xong=bay_gio()))
-        if v['luot_id'] and db.execute("UPDATE dv_tc_luot SET tt='huy',updated=?,xong=? WHERE id=? AND tt IN('cho_ai','dang','hong','cho_duyet')", (bay_gio(), bay_gio(), v['luot_id'])).rowcount:
-            db.execute("UPDATE dv_tc_buoc SET tt='hong',loi='Đã hủy',xong=? WHERE luot_id=? AND tt IN('dang','cho') AND k<>'may'", (bay_gio(), v['luot_id']))
+        _huy_luot(db, v['luot_id'])
+
+
+def _huy_luot(db, lid):
+    if lid and db.execute("UPDATE dv_tc_luot SET tt='huy',updated=?,xong=? WHERE id=? AND tt IN('cho_ai','dang','hong','cho_duyet')", (bay_gio(), bay_gio(), lid)).rowcount:
+        db.execute("UPDATE dv_tc_buoc SET tt='hong',loi='Đã hủy',xong=? WHERE luot_id=? AND tt IN('dang','cho') AND k<>'may'", (bay_gio(), lid))
 
 
 def _doi_nguoi(db, hm, d):
-    """Trước mỗi lần ghi hạng mục: giao cho người khác hoặc bỏ hạng mục thì AI thôi làm."""
+    """Trước mỗi lần ghi hạng mục: giao cho người khác hoặc bỏ hạng mục thì AI thôi làm; hoãn thì bước đang chạy về hàng, bỏ hoãn là tự làm tiếp."""
+    if d.get('hoan'):
+        for v in rows(db.execute("SELECT id,luot_id FROM dv_ai WHERE hm_id=? AND tt IN('dang','cho_lai')", (hm,))):
+            _huy_luot(db, v['luot_id'])
+            sua(db, 'dv_ai', v['id'], dict(tt='hang', luot_id=None, loi='', thu=0))
     if 'ai' in d or not (d.get('lam_id') or 'lam_ngoai' in d or d.get('bo')):
         return
     h = one(db.execute("SELECT ai,lam_ngoai FROM dv_hm WHERE id=? AND ai<>''", (hm,)))
@@ -122,15 +147,21 @@ V.TRUOC_GHI.append(_doi_nguoi)
 # ---------- Mở lượt ----------
 def chay(db):
     """Mở các bước tới lượt, việc gấp và hạn gần trước. Hết chỗ, hết trần hay chưa nối AI thì để nguyên trong hàng."""
-    lam, kiem, ly = cong(db)
-    for _ in range(SONG):
-        if ly or not tinh_trang(db)['san'] or db.execute("SELECT COUNT(*) FROM dv_ai WHERE tt='dang'").fetchone()[0] >= SONG:
+    lam, kiem, _ = cong(db)
+    bo = []  # việc không vừa phần trần tiền còn lại: để trong hàng, nhường việc nhỏ hơn
+    while len(bo) < 20:
+        if chan(db) or db.execute("SELECT COUNT(*) FROM dv_ai WHERE tt='dang'").fetchone()[0] >= SONG:
             return
         v = one(db.execute("""SELECT v.* FROM dv_ai v JOIN dv_hm h ON h.id=v.hm_id AND h.bo=0 AND h.tt=0 AND h.hoan='' LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0
             WHERE v.tt='hang' AND (p.id IS NULL OR p.tt=3) AND NOT EXISTS(SELECT 1 FROM dv_ai k WHERE k.hm_id=v.hm_id AND k.tt IN('dang','cho_lai','hong'))
-            ORDER BY h.uu DESC,h.han='',h.han,v.id LIMIT 1"""))
-        if not v or not _mo(db, v, lam, kiem):
+            AND v.id NOT IN(SELECT value FROM json_each(?)) ORDER BY h.uu DESC,h.han='',h.han,v.id LIMIT 1""", (json.dumps(bo),)))
+        if not v:
             return
+        try:
+            if not _mo(db, v, lam, kiem):
+                bo.append(v['id'])
+        except Loi as e:  # bối cảnh quá dài...: chỉ dừng bước này, việc khác vẫn chạy
+            _dung(db, v, str(e))
 
 
 def _mo(db, v, lam, kiem):
@@ -142,11 +173,12 @@ def _mo(db, v, lam, kiem):
     phan = (('Hạng mục', h['ten']), ('Phần việc của bạn', v['nd'] or ('Chia hạng mục này cho đúng người' if D.DOI[v['ai']]['truong'] else 'Làm trọn hạng mục này')), ('Loại', h['nhom']), ('Mô tả', h['mo_ta'][:2000]), ('Xong khi', h['xong_khi']), ('Hạn', h['han'] and core.ngay_vn(h['han'])), ('Người duyệt yêu cầu sửa', h['tra'][:1000]))
     vao = {TRUOC: t} if (t := _truoc(db, v)) else {}
     d = dict(skill_id=sk['id'], skill_ban=sk['ban'], de='\n'.join(f'{k}: {s}' for k, s in phan if s)[:4000], dau_vao=T.gon(vao), so_luong=2, cong_lam=lam, cong_kiem=kiem)
-    if {lam, kiem} & set(C.API) and R.qua_tran(db, R.uoc(db, d | dict(id=0))['cao']):
+    if {lam, kiem} & set(C.API) and (ly := R.qua_tran(db, R.uoc(db, d | dict(id=0))['cao'])):
+        sua(db, 'dv_ai', v['id'], dict(loi=ly[:500]))
         return False
     luc = bay_gio()
     i = chen(db, 'dv_tc_luot', d | dict(hm_id=h['id'], nguoi=v['boi'], created=luc, updated=luc))
-    sua(db, 'dv_ai', v['id'], dict(tt='dang', luot_id=i, bat=luc, sau=_sau(CHO_LAI)))
+    sua(db, 'dv_ai', v['id'], dict(tt='dang', luot_id=i, loi='', sau=_sau(CHO_LAI), **dem_mo(db, v)))
     R.them_vong(db, d | {'id': i}, 1)
     R.tiep(db, i)
     return True
@@ -157,7 +189,15 @@ def _truoc(db, v):
     ra = []
     for k in reversed(rows(db.execute("SELECT v.ai,v.nd,l.id,l.vong FROM dv_ai v JOIN dv_tc_luot l ON l.id=v.luot_id WHERE v.hm_id=? AND v.tt='xong' ORDER BY v.id DESC LIMIT 4", (v['hm_id'],)))):
         ra.append(f"### {D.DOI[k['ai']]['ten']}{': ' + k['nd'] if k['nd'] else ''}\n{D.tach(_bai(db, k))[0][:DAI_TRUOC]}")
+    if ra and (can := _can(db, v['hm_id'])):
+        ra.append('### Việc cần người làm đã nêu (việc nào còn cần thì nêu lại ở khối cuối)\n' + '\n'.join(f'- {c}' for c in can))
     return '\n\n'.join(ra)
+
+
+def _can(db, hm):
+    """Việc cần người thật của lần làm gần nhất có nêu. Lần sửa không nhắc lại thì giữ danh sách cũ, thà thừa còn hơn mất."""
+    ds = rows(db.execute("SELECT dot,can FROM dv_ai WHERE hm_id=? AND tt='xong' AND can<>'[]' ORDER BY id", (hm,)))
+    return list(dict.fromkeys(c for v in ds if v['dot'] == ds[-1]['dot'] for c in json.loads(v['can'])))[:40]
 
 
 def _bai(db, l):
@@ -233,40 +273,6 @@ def _dung(db, v, loi):
     sua(db, 'dv_ai', v['id'], dict(tt='hong', loi=loi[:500]))
     V._ghi(db, v['hm_id'], dict(vuong=f"{D.ten(v['ai'])} bị dừng: {loi}"[:500], vuong_luc=bay_gio()))
     V.ghi_buoc(db, v['hm_id'], None, 'Nhân sự AI bị dừng', loi)
-
-
-# ---------- Người duyệt ----------
-def _tra(db, h, uid, nd):
-    """Người duyệt, khách trả lại hoặc mở lại: người làm gần nhất làm tiếp theo góp ý, được giao tiếp cho đồng đội từ đầu."""
-    if not h['ai']:
-        return
-    lam = [r[0] for r in db.execute("SELECT ai FROM dv_ai WHERE hm_id=? AND tt='xong' ORDER BY id DESC LIMIT 20", (h['id'],))]
-    ai = next((m for m in lam if m not in D.SOAT and not D.DOI[m]['truong']), h['ai'])
-    _them(db, h['id'], ai, f'Sửa theo góp ý của người duyệt: {nd}'[:1000], '', uid, _dot(db, h['id']) + 1)
-    V._ghi(db, h['id'], dict(ai=ai, lam_ngoai=D.ten(ai)))
-    chay(db)
-
-
-V.SAU_TRA.append(_tra)
-
-
-def _duyet(db, h):
-    """Hạng mục được duyệt xong: các bài thành Đạt ở Trợ lý để đem dùng, việc cần người thật mở thành hạng mục riêng."""
-    if not h['ai']:
-        return
-    dot, luc = _dot(db, h['id']), bay_gio()
-    ds = rows(db.execute("SELECT luot_id,can,boi FROM dv_ai WHERE hm_id=? AND dot=? AND tt='xong' ORDER BY id", (h['id'], dot)))
-    db.execute("UPDATE dv_tc_luot SET tt='dat',xong=?,updated=? WHERE tt='nop' AND id IN(SELECT value FROM json_each(?))", (luc, luc, json.dumps([v['luot_id'] for v in ds])))
-    can = list(dict.fromkeys(c for v in ds for c in json.loads(v['can'])))[:40]
-    if can and not db.execute('SELECT 1 FROM dv_hm WHERE truoc_id=? AND nhom=? AND bo=0', (h['id'], NHOM_NGUOI)).fetchone():
-        boi = ds[-1]['boi'] if db.execute('SELECT 1 FROM users WHERE id=? AND active=1', (ds[-1]['boi'],)).fetchone() else None
-        i = V._ghi(db, None, dict(ten=f"Người làm nốt: {h['ten']}"[:160], gd_id=h['gd_id'], nhom=NHOM_NGUOI, mo_ta='Đội AI đã soạn xong phần của mình, kết quả ở hạng mục đứng trước. Còn lại là việc chỉ người thật làm được.', xong_khi='Đã tích hết các việc bên dưới', lam_id=boi, tu=hom_nay(), han=h['han'] if h['han'] > hom_nay() else '', khach_duyet=0, truoc_id=h['id'], boi=boi))
-        for c in can:
-            chen(db, 'dv_muc', dict(hm_id=i, ten=c))
-        V.ghi_buoc(db, i, None, 'Tạo hạng mục', 'Tự tạo khi duyệt kết quả của đội AI')
-
-
-V.SAU_XONG.append(_duyet)
 
 
 # ---------- Đọc ----------

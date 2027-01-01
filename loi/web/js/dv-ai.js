@@ -21,7 +21,7 @@ const DvAi = (() => {
 
   /* ---------- Ngăn chi tiết: từng bước ai làm, ai giao cho ai, bài ra sao ---------- */
   const B = { hang: ['Chờ tới lượt', ''], dang: ['Đang làm', 'nay'], cho_lai: ['Chờ thử lại', 'nay'], xong: ['Xong', 'qua'], hong: ['Bị dừng', 'loi'], huy: ['Đã dừng', 'huy'] };
-  const buoc = v => html`<li class="${B[v.tt][1]}"><i>${icon(v.tt === 'xong' ? 'xong' : v.tt === 'hong' ? 'canh' : v.tt === 'huy' ? 'dong' : 'dong_ho')}</i><div><p><b>${v.ten}</b><small>${B[v.tt][0]}${v.xong ? `, ${fmt.gio(v.xong)}` : ''}</small></p>${v.nd ? html`<p class="mo">${v.tu ? html`${v.tu} giao: ` : ''}${v.nd}</p>` : ''}${['hong', 'cho_lai'].includes(v.tt) && v.loi ? html`<p class="dv-tra">${v.loi}</p>` : ''}
+  const buoc = v => html`<li class="${B[v.tt][1]}"><i>${icon(v.tt === 'xong' ? 'xong' : v.tt === 'hong' ? 'canh' : v.tt === 'huy' ? 'dong' : 'dong_ho')}</i><div><p><b>${v.ten}</b><small>${B[v.tt][0]}${v.xong ? `, ${fmt.gio(v.xong)}` : ''}</small></p>${v.nd ? html`<p class="mo">${v.tu ? html`${v.tu} giao: ` : ''}${v.nd}</p>` : ''}${['hong', 'cho_lai', 'hang'].includes(v.tt) && v.loi ? html`<p class="dv-tra">${v.loi}</p>` : ''}
     ${v.md ? html`<details><summary>Xem bài${v.can.length ? `, ${v.can.length} việc cần người làm` : ''}</summary>${TcChu.md(v.md)}${v.can.length ? html`<p class="nhac vang">${icon('nguoi')}<span><b>Cần người làm:</b>${v.can.map(c => html`<br>${c}`)}</span></p>` : ''}</details>` : ''}</div></li>`;
   const khoi = h => {
     if (!h.ai_viec?.length) return '';
