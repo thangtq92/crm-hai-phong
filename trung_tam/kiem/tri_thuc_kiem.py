@@ -1,4 +1,4 @@
-"""Kiểm tab Tri thức hỏi AI: đúng người xem, đếm đủ mọi câu, gộp đúng, không lộ số điện thoại, email, khóa, tên khách, không kết luận khi thiếu số, đề xuất chỉ vào ngăn chờ duyệt, chuông báo một lần.
+"""Kiểm tab Tri thức hỏi AI: đúng người xem, đếm đủ mọi câu, gộp đúng, không lộ số điện thoại, email, khóa, tên khách, không kết luận khi thiếu số, chuông báo một lần.
 Chạy: python3 -X utf8 -B trung_tam/kiem/tri_thuc_kiem.py"""
 import json
 import os
@@ -64,7 +64,7 @@ with May(1) as m:
     kt('ít số thì nói chưa đủ, không kết luận', ket([co] * 300, [khong] * (T.DU - 1)) == 'it' and ket([], []) == 'it')
     kt('chênh rõ mới kết luận, chênh ít thì không', ket([co] * 30, [khong] * 30) == 'thieu' and ket([khong] * 30, [co] * 30) == 'nguoc' and ket([co] * 11 + [khong] * 19, [co] * 9 + [khong] * 21) == 'chua')
 
-    # Bài và đề xuất
+    # Bài. Phần đề xuất có bài kiểm riêng: de_xuat_kiem.py
     b = lay('?phan=bai')['ds']
     kt('bài nào cũng có câu đã hỏi và chỗ thật', len(b) == len(B.BAI) and all(x['so'] and x['ds'] and x['y'] and x['thu'] for x in b))
     kt('tệp nêu trong bài có thật', not (thieu := [t for x in B.BAI for _, t in x['cho'] if not t.startswith('#') and not os.path.exists(os.path.join(GOC, t))]), thieu)
@@ -72,15 +72,9 @@ with May(1) as m:
     nen.DB_PATH, nen.DU_LIEU = os.path.join(m.tam, 'trung-tam', 'crm.db'), m.tam
     man = set(tai_khoan.man_tt(nen.one(nen.db().execute("SELECT * FROM tai_khoan WHERE ten_dang_nhap='quyetthang'"))))
     kt('màn nêu trong bài mở được', not (la := [t for x in B.BAI for _, t in x['cho'] if t.startswith('#') and re.match(r'#([\w-]+)', t)[1] not in man]), la)
-    x = lay('?phan=de-xuat')['ds']
-    kt('đề xuất nào cũng có căn cứ từ hai câu trở lên, nhiều trước', x and all(r['so'] >= 2 and r['ds'] and r['duoc'] and r['cong'] for r in x) and [r['so'] for r in x] == sorted((r['so'] for r in x), reverse=True))
-    ma_, r = q.post(MUC, {'viec': 'them', 'tieu': x[0]['ten'], 'mo': x[0]['lam'], 'loai': 'de_xuat', 'uu': 3, 'tt': 'moi'})
-    kt('đưa vào Sổ thì nằm ngăn Chờ duyệt, không tự giao', ma_ == 200 and c.execute('SELECT tt,gui FROM yc_muc WHERE id=?', (r['id'],)).fetchone() == ('moi', ''), r)
-    kt('đã đưa rồi thì hiện mã, không mời đưa lần nữa', next(y['da'] for y in lay('?phan=de-xuat')['ds'] if y['ma'] == x[0]['ma']) == r['ma'])
     truoc = c.execute('SELECT count(*) FROM yc_muc').fetchone()
     [lay(p) for p in PHAN]
     kt('mở xem không ghi thêm gì', truoc == c.execute('SELECT count(*) FROM yc_muc').fetchone())
 
-    kt('các tiêu đề đề xuất vừa ô tiêu đề của Sổ', all(3 <= len(r['ten']) <= 120 for r in B.DE_XUAT))
     kt('tệp giao diện tải được khi đã đăng nhập', [q.get('/tt/' + t)[0] for t in ('js/tri-thuc.js', 'css/tri-thuc.css')] == [200, 200])
     kt('chuông báo một lần, tới đúng người, có nút mở tab', T.bao_da_len() == 1 and T.bao_da_len() == 0 and c.execute("SELECT duong,nut FROM tb_tin WHERE khoa='tri-thuc-da-len'").fetchall() == [('suc-khoe?the=tri-thuc', 'Mở tab')])
