@@ -263,7 +263,7 @@ def tu_sua(db, b, q):
 
 
 def mau(db, b, q):
-    return mau_kho.dem(db)
+    return mau_kho.se_xoa(db)
 
 
 def mau_tao(db, b, q):

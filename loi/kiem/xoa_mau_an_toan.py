@@ -16,8 +16,8 @@ BO = ('nhat_ky', 'nhip_bang', 'so_cho', 'so_dau', 'don_nhom', 'don_so', 'don_tim
 def chup(db):
     return {b: [list(r) for r in db.execute(f'SELECT * FROM "{b}"')] for (b,) in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite%' AND sql NOT LIKE 'CREATE VIRTUAL%'").fetchall() if b not in BO}
 def khach(db, i, mau, nv):
-    c = core.chen(db, 'customers', dict(name=f'Khách {i}', phone=f'09{i:08d}', owner_id=nv, mau=mau, created=nay, updated=nay))
-    o = core.chen(db, 'orders', dict(customer_id=c, user_id=nv, subtotal=i, total=i, receiver='x', phone='0', address='x', pay='COD', eta=nay, created=nay))
+    c = core.chen(db, 'customers', dict(name=f'Khách {i}' + ' (mẫu)' * mau, phone=f"{'000000' if mau else '090000'}{i:04d}", owner_id=nv, mau=mau, created=nay, updated=nay))
+    o = core.chen(db, 'orders', dict(customer_id=c, user_id=nv, subtotal=i, total=i, receiver='x', phone='0000000001' if mau else '0900000001', address='x', pay='COD', eta=nay, created=nay))
     core.chen(db, 'don_dong', dict(order_id=o, ma='x', so_luong=1, gia=i))
     core.chen(db, 'activities', dict(customer_id=c, user_id=nv, type='lien_he', content='x', created=nay))
     core.chen(db, 'tasks', dict(customer_id=c, owner_id=nv, due=nay, kind='goi', title='x', created=nay))
@@ -34,6 +34,12 @@ with core.LOCK:
         a = khach(db, 900, 0, m1)
         core.chen(db, 'scores', dict(user_id=m2, call_date=nay, created=nay)); db.commit()
         kq = [a, m2, mau_kho.se_xoa(db)]
+    elif viec == 'hoa_that':  # ba khách mẫu đã thành khách thật: đổi số; bỏ chữ (mẫu); để nguyên nhưng có người lên đơn
+        a, b, c = (r[0] for r in db.execute('SELECT id FROM customers WHERE mau=1 ORDER BY id LIMIT 3'))
+        db.execute("UPDATE customers SET name='Khách đổi số', phone='0911222333' WHERE id=?", (a,)); db.execute("UPDATE customers SET name='Khách đổi tên' WHERE id=?", (b,))
+        don = [core.chen(db, 'orders', dict(customer_id=k, subtotal=5, total=5, receiver='x', phone=p, address='x', pay='COD', eta=nay, created=nay, ma_gui=f'gui-{k}')) for k, p in ((a, '0911222333'), (c, '0000000003'))]
+        db.commit()
+        kq = [[a, b, c], don, mau_kho.se_xoa(db)]
     elif viec == 'chup':
         mau = lambda b, d: [x for x in d if b not in ('users', 'customers') or not x[CO[b]]]
         CO = {b: [r[1] for r in db.execute(f'PRAGMA table_info({b})')].index('mau') for b in ('users', 'customers')}
@@ -100,6 +106,15 @@ def kiem(t):
 
         shutil.rmtree(os.path.dirname(db))
         shutil.move(luu, os.path.dirname(db))
+        goc = os.path.join(tam, 'kho3')
+        shutil.copytree(os.path.dirname(db), goc)
+        ba, don, se = chay('hoa_that')
+        kq, sau = chay('xoa'), chay('chup')
+        ok('khách mẫu đã thành khách thật: hộp xác nhận nói giữ 3, không đếm là giả', (se['khach'], se['don'], se['giu_khach'], se['that']) == (17, 20, 3, 200), se)
+        ok('xóa xong còn đủ 3 khách đó và 2 đơn người lên, đơn mẫu cũ của họ không thành đơn thật', len(sau['that']['customers']) == 203 and set(ba) <= {x[0] for x in sau['that']['customers']} and len(sau['that']['orders']) == 202
+           and set(don) <= {x[0] for x in sau['that']['orders']} and (kq['khach'], kq['don'], kq['giu_khach']) == (17, 20, 3) and 'Giữ 3 khách mẫu' in kq['nk'][0], kq)
+        shutil.rmtree(os.path.dirname(db))
+        shutil.move(goc, os.path.dirname(db))
         k, m2, se = chay('giu')
         ok('hộp xác nhận: đếm đủ khách, đơn, nhân viên sẽ xóa, khách thật về mục chưa giao', (se['khach'], se['don'], se['nv'], se['that'], se['ve_chua_giao'], se['giu']) == (20, 20, 1, 201, 1, 1), se)
         kq, sau = chay('xoa'), chay('chup')

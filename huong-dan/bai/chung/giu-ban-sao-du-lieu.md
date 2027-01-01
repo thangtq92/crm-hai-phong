@@ -58,7 +58,7 @@ Ghi chú của [nói chuyện riêng](noi-chuyen-rieng) không nằm trong bản
 
 ## Xóa dữ liệu mẫu để chạy thật
 
-Khối [[Dữ liệu mẫu]] cho biết từng dự án còn bao nhiêu khách, đơn, nhân viên giả. Dự án dịch vụ thì đếm hạng mục và người mẫu. Bấm [[Xóa dữ liệu mẫu]], đọc kỹ số sắp xóa, gõ XÓA để xác nhận. Khách thật được giữ nguyên, CRM sao lưu và mở thử bản sao trước khi xóa; không sao lưu được thì không xóa gì.
+Khối [[Dữ liệu mẫu]] cho biết từng dự án còn bao nhiêu khách, đơn, nhân viên giả. Dự án dịch vụ thì đếm hạng mục và người mẫu. Bấm [[Xóa dữ liệu mẫu]], đọc kỹ số sắp xóa, gõ XÓA để xác nhận. Khách thật được giữ nguyên. Khách mẫu đã được đổi số, bỏ chữ (mẫu) hoặc có người lên đơn cũng được giữ, cùng các đơn đó. CRM sao lưu và mở thử bản sao trước khi xóa; không sao lưu được thì không xóa gì.
 
 :::do
 Dòng gửi gần nhất là đêm qua, dòng kiểm tra ghi Đều tốt, và bạn biết tệp khóa đang nằm ở đâu.

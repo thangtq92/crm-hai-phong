@@ -349,7 +349,7 @@ Khi `xong` không truyền thì mặc định `App.lamMoi()`.
 - GET /tt/api/trang-toi: `mau` luôn false; `cty.bay` có thể có None ở ngày chưa gom được.
 - GET /tt/api/viec/mau: `dau`, `dich` luôn None, thêm `chieu` (len, xuong).
 - POST /api/mau/tao: 409 khi dự án đã có khách thật.
-- GET /api/mau/co thêm `xoa`: {khach, don, nv, phieu, that, giu, ve_chua_giao} hoặc None.
+- GET /api/mau/co thêm `xoa`: {khach, don, nv, phieu, that, giu, giu_khach, ve_chua_giao} hoặc None. `giu_khach`: khách mẫu đã thành khách thật (đổi số, bỏ chữ (mẫu), hoặc có đơn người lên) nên được giữ cùng đơn đó; đơn mẫu cũ của họ vẫn xóa. GET /noi-bo/mau trả cùng dạng.
 - POST /api/mau/xoa vẫn trả `so`, thêm `don, nv, phieu, ban_sao, giu, ve_chua_giao`. Sao lưu không được thì 503, xóa không xong thì 500, cả hai đều không đổi gì trong kho. POST /noi-bo/mau/xoa như cũ, thêm `ban_sao, giu, ve_chua_giao`.
 - Bản sao trước khi xóa tên `truoc-xoa-mau-<ngày giờ>.db.xz`, nằm cạnh các bản sao khác, không tự dọn.
 

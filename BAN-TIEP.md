@@ -21,7 +21,7 @@ Cần hỏi: có. Riêng 12.9: có nút xóa dữ liệu mẫu, chỉ chạy khi
 - Đơn lấy từ POS Cake ghi rõ ngày hẹn giao và số trễ hẹn là ước tính. [màn: don; dự án: msmile]
 - Hoa hồng ở màn quảng cáo ghi rõ là ước tính. [màn: phan-tich; dự án: msmile]
 - Khách mẫu, đơn mẫu không còn tính vào số của công ty. Dự án đã có khách thật thì không tạo khách mẫu được.
-- Xóa dữ liệu mẫu có ghi rõ sẽ xóa bao nhiêu, và chỉ xóa khi đã sao lưu được. [màn: cai-dat; dự án: tat-ca]
+- Xóa dữ liệu mẫu có ghi rõ sẽ xóa bao nhiêu, và chỉ xóa khi đã sao lưu được. Khách mẫu đã sửa thành khách thật hoặc đã lên đơn thì được giữ. [màn: cai-dat; dự án: tat-ca]
 - Danh sách đơn khi xem mọi ngày và danh sách khách của từng nhân viên mở nhanh hơn. Số liệu, cách tính không đổi. [màn: don, khach; dự án: tat-ca]
 - Thêm mã nguồn cổng API cho đối tác ở `cong_api/`, chạy riêng, đang tắt, chưa nối với CRM.
 - Thêm kiểm thử: bài `chiu_loi`, `duong_hong` (lõi), `chiu_loi_kiem` (Trung tâm) dựng cảnh POS Cake, Pancake, Claude, máy đẩy tin, hộp thư hỏng.
@@ -94,6 +94,7 @@ Cần hỏi: có. Riêng 12.9: có nút xóa dữ liệu mẫu, chỉ chạy khi
 - Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
 
 **Đã sửa lỗi**
+- Dự án không nối POS có đơn đầu tiên thì màn Đơn hàng bị trắng, nay mở bình thường. [màn: don; dự án: tat-ca]
 - Công ty thuê hết hạn gói vẫn tải được bảng báo cáo ra Excel. Trước đây nút này bị chặn dù câu báo nói là tải được.
 - Tổng quan hiện chữ lạ ở ô Khách mới, Khách cũ mua lại khi chưa có số, nay hiện đúng.
 - Một sản phẩm có ô thuộc tính, màu, size hoặc ảnh hỏng định dạng không còn làm cả màn Sản phẩm không mở được.

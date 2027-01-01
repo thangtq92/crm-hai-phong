@@ -42,7 +42,7 @@
   });
 
   const xoaMau = (r, xong) => App.modal({
-    tieuDe: `Xóa dữ liệu mẫu của ${r.ten}`, huongDan: 'cai-dat-ht.sl', rong: 'nho', nut: 'Xóa dữ liệu mẫu', than: html`<p>Sẽ xóa hẳn ${r.hang_muc != null ? html`<b>${fmt.so(r.hang_muc)}</b> hạng mục và <b>${fmt.so(r.nv)}</b> người giả` : html`<b>${fmt.so(r.khach)}</b> khách, <b>${fmt.so(r.don)}</b> đơn, <b>${fmt.so(r.nv)}</b> nhân viên và <b>${fmt.so(r.phieu)}</b> phiếu chấm giả`}, kể cả phần bạn đã sửa trên đó.</p>
+    tieuDe: `Xóa dữ liệu mẫu của ${r.ten}`, huongDan: 'cai-dat-ht.sl', rong: 'nho', nut: 'Xóa dữ liệu mẫu', than: html`<p>Sẽ xóa hẳn ${r.hang_muc != null ? html`<b>${fmt.so(r.hang_muc)}</b> hạng mục và <b>${fmt.so(r.nv)}</b> người giả` : html`<b>${fmt.so(r.khach)}</b> khách, <b>${fmt.so(r.don)}</b> đơn, <b>${fmt.so(r.nv)}</b> nhân viên và <b>${fmt.so(r.phieu)}</b> phiếu chấm giả`}, kể cả phần bạn đã sửa trên đó.${r.giu_khach ? ` Giữ lại ${fmt.so(r.giu_khach)} khách mẫu đã được sửa thành khách thật hoặc đã lên đơn, cùng các đơn đó.` : ''}</p>
       <p>${r.hang_muc != null ? 'Hạng mục bạn tự thêm giữ nguyên.' : r.that ? `${fmt.so(r.that)} khách thật giữ nguyên.` : 'Dự án này chưa có khách thật nào, xóa xong danh sách khách sẽ trống.'} Nhân viên mẫu đang có người thật đăng nhập thì được giữ lại. CRM sao lưu dự án trước khi xóa.</p>
       ${o('Gõ XÓA để xác nhận', html`<input name="go" autocomplete="off" autocapitalize="characters">`)}`,
     luu: async f => { await api.post('/tt/api/mau/xoa', { ma: r.ma, go: f.go }); App.toast(`Đã xóa dữ liệu mẫu của ${r.ten}`); xong(); },

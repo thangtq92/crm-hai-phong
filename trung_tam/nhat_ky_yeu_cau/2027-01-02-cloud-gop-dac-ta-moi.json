@@ -235,7 +235,20 @@
     "kq": "Đã sửa hết, có phép kiểm canh"
    },
    {
-    "ten": "Kiểm lại, kiểm bốn luồng cuối",
+    "ten": "Kiểm bốn luồng cuối, nút xóa mẫu",
+    "luc": "2027-01-02T02:28",
+    "ai": "kiem-thu",
+    "hong": 1,
+    "kq": "Xóa mẫu mất cả khách đã sửa thành khách thật; màn Đơn hàng trắng ở dự án không nối POS"
+   },
+   {
+    "ten": "Sửa hai lỗi đó",
+    "luc": "2027-01-02T02:28",
+    "ai": "lap-trinh-may",
+    "kq": "Đã sửa, có phép kiểm canh, đã mở màn bằng trình duyệt thật"
+   },
+   {
+    "ten": "Kiểm lại lần cuối",
     "luc": ""
    },
    {
@@ -303,8 +316,8 @@
   "loai_vd": "",
   "hoi": "Cấm bịa số liệu, data trên toàn bộ hệ thống. Xóa hẳn khách mẫu",
   "ket_qua": "Đã có nút xóa dữ liệu mẫu, sao lưu lành mới xóa. CRM không tự xóa, chủ dự án tự bấm.",
-  "van_de": "Phiên cloud không có quyền xóa trên kho thật và chưa biết kho nào đang có khách mẫu.",
-  "giai_phap": "Nút xóa dữ liệu mẫu sao lưu và kiểm bản sao trước khi xóa.",
+  "van_de": "Phiên cloud không có quyền xóa trên kho thật và chưa biết kho nào đang có khách mẫu. Kiểm thử thấy khách mẫu đã sửa thành khách thật bị xóa theo.",
+  "giai_phap": "Nút xóa dữ liệu mẫu sao lưu và kiểm bản sao trước khi xóa. Khách đã đổi số, bỏ chữ (mẫu) hoặc có người lên đơn thì được giữ.",
   "phieu": {
    "muc_tieu": "Không còn khách mẫu, số bịa trong CRM",
    "pham_vi": "Kho các dự án của công ty, số công ty, Trang của tôi, Vinh danh",

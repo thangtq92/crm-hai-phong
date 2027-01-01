@@ -48,11 +48,28 @@ XOA_LUC = 'mau_xoa_luc'  # settings: lần xóa mẫu gần nhất, Trung tâm t
 GUI_LAI = 'CRM chưa xóa gì, dữ liệu còn nguyên.'
 
 
+# Khách mẫu đã thành khách thật: có người đổi số (mẫu luôn là 000000...), bỏ chữ (mẫu), hoặc lên đơn. Đơn mẫu không có mã gửi, mã nơi bán, và giữ số 000000
+DON_NGUOI = "(o.ma_gui IS NOT NULL OR o.ma_ngoai<>'' OR o.phone NOT LIKE '000000%')"
+KHACH_NGUOI = f"(c.phone NOT LIKE '000000%' OR c.name NOT LIKE '%(mẫu)%' OR EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id AND {DON_NGUOI}))"
+KHACH_MAU = f'(SELECT c.id FROM customers c WHERE c.mau=1 AND NOT {KHACH_NGUOI})'
+
+
+def _giu_khach(db):
+    """Khách mẫu người dùng đã biến thành khách thật thì gỡ dấu mẫu để giữ lại cùng đơn người lên. Đơn mẫu cũ của khách đó vẫn xóa, để không thành doanh thu thật. Trả (số khách giữ, số đơn mẫu đã xóa)."""
+    kh = [r[0] for r in db.execute(f'SELECT c.id FROM customers c WHERE c.mau=1 AND {KHACH_NGUOI}')]
+    don = [r[0] for i in kh for r in db.execute(f'SELECT o.id FROM orders o WHERE o.customer_id=? AND NOT {DON_NGUOI}', (i,))]
+    for bang in ('don_dong', 'don_xl', 'don_goi', 'don_chan', 'tasks'):
+        db.executemany(f'DELETE FROM {bang} WHERE order_id=?', [(i,) for i in don])
+    db.executemany('DELETE FROM orders WHERE id=?', [(i,) for i in don])
+    db.executemany('UPDATE customers SET mau=0 WHERE id=?', [(i,) for i in kh])
+    return len(kh), len(don)
+
+
 def _dang_dung(db):
     """Nhân viên mẫu đứng tên phiếu chấm thật, phiếu xin giảm hay phiếu bàn giao của khách thật. Các phiếu đó không để trống tên được, xóa người là phải xóa phiếu thật, nên giữ người lại."""
     if du_an.DV:
         return []
-    that = '(customer_id IS NULL OR customer_id NOT IN(SELECT id FROM customers WHERE mau=1))'
+    that = f'(customer_id IS NULL OR customer_id NOT IN{KHACH_MAU})'
     return [r[0] for r in db.execute(f"""SELECT id FROM users WHERE mau=1 AND id IN(SELECT user_id FROM scores WHERE mau=0 UNION SELECT user_id FROM xin_giam WHERE {that}
         UNION SELECT giao_id FROM ban_giao WHERE id IN(SELECT phieu_id FROM ban_giao_muc WHERE {that}) UNION SELECT nhan_id FROM ban_giao WHERE id IN(SELECT phieu_id FROM ban_giao_muc WHERE {that}))""")]
 
@@ -61,7 +78,9 @@ def se_xoa(db):
     """Những gì hộp xác nhận phải nói: số sẽ xóa từng loại, số khách thật sẽ về mục chưa giao, số nhân viên mẫu được giữ vì đang đứng tên phiếu thật."""
     giu = len(_dang_dung(db))
     kq = dem(db)
-    return kq | {'nv': kq['nv'] - giu, 'giu': giu, 've_chua_giao': db.execute('SELECT COUNT(*) FROM customers WHERE mau=0 AND owner_id IN(SELECT id FROM users WHERE mau=1)').fetchone()[0]}
+    giu_kh, don = db.execute(f'''SELECT (SELECT COUNT(*) FROM customers c WHERE c.mau=1 AND {KHACH_NGUOI}),
+        (SELECT COUNT(*) FROM orders o WHERE o.customer_id IN(SELECT id FROM customers WHERE mau=1) AND NOT {DON_NGUOI})''').fetchone()
+    return kq | {'khach': kq['khach'] - giu_kh, 'don': don, 'giu_khach': giu_kh, 'nv': kq['nv'] - giu, 'giu': giu, 've_chua_giao': db.execute(f'SELECT COUNT(*) FROM customers c WHERE (c.mau=0 OR {KHACH_NGUOI}) AND c.owner_id IN(SELECT id FROM users WHERE mau=1)').fetchone()[0]}
 
 
 def _dem_that(db):
@@ -108,28 +127,31 @@ def xoa_an_toan(db, ai, viec, giu=()):
         return dem(db)
     ban = _ban_sao(db)
     try:
+        giu_kh, don_bo = _giu_khach(db)  # trước khi đếm dòng thật, để khách vừa giữ cũng được canh
         rieng = _dang_dung(db)
         truoc = _dem_that(db)
         db.executemany('UPDATE users SET mau=0 WHERE id=?', [(i,) for i in {*giu, *rieng}])
         ve = se_xoa(db)['ve_chua_giao']
         so = xoa_het(db)
+        so['don'] += don_bo
         sau = _dem_that(db)
         if mat := [b for b, n in truoc.items() if sau.get(b, 0) < n]:
             raise RuntimeError('xóa mẫu làm mất dòng thật ở bảng ' + ', '.join(mat))
         db.execute('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)', (XOA_LUC, bay_gio()))
         nhat_ky(db, ai, viec, f"{so['khach']} khách, {so['don']} đơn, {so['nv']} nhân viên, {so['phieu']} phiếu chấm" + (f", {so['hang_muc']} hạng mục" if 'hang_muc' in so else '') + f'. Bản sao trước khi xóa: {ban}'
-                + (f'. {ve} khách thật về mục chưa giao' if ve else '') + (f". Giữ lại nhân viên mẫu đang đứng tên phiếu thật, mã {', '.join(map(str, rieng))}" if rieng else ''))
+                + (f'. Giữ {giu_kh} khách mẫu đã có người sửa thành khách thật hoặc lên đơn' if giu_kh else '') + (f'. {ve} khách thật về mục chưa giao' if ve else '') + (f". Giữ lại nhân viên mẫu đang đứng tên phiếu thật, mã {', '.join(map(str, rieng))}" if rieng else ''))
         db.commit()
     except Exception:
         db.rollback()
         logging.exception('Xóa dữ liệu mẫu không xong, đã trả lại nguyên trạng')
         raise Loi(f'Xóa dữ liệu mẫu chưa xong. {GUI_LAI} Lỗi đã ghi vào Sổ lỗi.', 500) from None
-    return so | {'ban_sao': ban, 'giu': rieng, 've_chua_giao': ve}
+    return so | {'ban_sao': ban, 'giu': rieng, 'giu_khach': giu_kh, 've_chua_giao': ve}
 
 
 def xoa_het(db, giu=()):
     """Xóa mọi dữ liệu mẫu, trả số đã xóa, không sao lưu: người dùng bấm thì đi qua xoa_an_toan. giu: mã nhân viên mẫu đang có người thật dùng, chỉ gỡ dấu mẫu."""
     db.executemany('UPDATE users SET mau=0 WHERE id=? AND mau=1', [(i,) for i in giu])
+    _giu_khach(db)
     so = dem(db)
     if du_an.DV:
         from . import mau_dich_vu
