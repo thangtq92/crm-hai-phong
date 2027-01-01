@@ -46,7 +46,7 @@ def sua(x, b):
         raise Loi('Ảnh này không còn trong bài. Mở lại bài để xem bản mới', 404)
     ma, db = b.get('ma'), x.db
     if viec == 'alt':
-        alt = ' '.join(b['alt'].split()) if isinstance(b.get('alt'), str) else ''
+        alt = ' '.join(C.sach(b['alt']).split()) if isinstance(b.get('alt'), str) else ''
         if len(alt) > DAI_ALT:
             raise Loi(f'Chữ thay thế dài quá {DAI_ALT} ký tự')
         db.execute('UPDATE dv_web_anh SET alt=? WHERE bai_id=? AND ma=?', (alt, h['id'], ma))

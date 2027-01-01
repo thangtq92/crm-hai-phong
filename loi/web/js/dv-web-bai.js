@@ -48,7 +48,9 @@
     const { bai: b, web: w } = r;
     if (w.tt === 'loi' || w.loi && !w.tt) return ''; /* đã có khung lỗi riêng */
     if (w.tt === 'dang') return ['la', 'xong', 'Bài đang hiện trên website', w.luc ? `CRM cập nhật lúc ${fmt.gio(w.luc)}` : ''];
-    if (w.tt === 'hen') return ['', 'lich', `Website sẽ tự đăng lúc ${ngayGio(b)}`, `Không cần mở máy. Qua giờ hẹn CRM tự hỏi website rồi ghi Đã đăng, chưa lên thì báo ở chuông. ${r.hen_tu?.lan ? `Đã tự kiểm ${r.hen_tu.lan} lần${r.hen_tu.toi ? `, lần tới ${fmt.gio(r.hen_tu.toi)}` : ', không tự kiểm nữa'}. ` : ''}Muốn sửa bài thì gỡ trước rồi mới mở lại.`];
+    const daKiem = r.hen_tu?.lan ? `Đã tự kiểm ${r.hen_tu.lan} lần${r.hen_tu.toi ? `, lần tới ${fmt.gio(r.hen_tu.toi)}` : ', không tự kiểm nữa'}. ` : '';
+    if (w.tt === 'hen' && r.hen_tu?.qua) return ['vang', 'dong_ho', `Giờ hẹn đăng là ${ngayGio(b)}, đã qua`, `CRM chưa ghi nhận bài lên website. ${daKiem || 'CRM sắp tự hỏi website. '}Muốn biết ngay thì bấm Kiểm lại.`];
+    if (w.tt === 'hen') return ['', 'lich', `Website sẽ tự đăng lúc ${ngayGio(b)}`, `Không cần mở máy. Qua giờ hẹn CRM tự hỏi website rồi ghi Đã đăng, chưa lên thì báo ở chuông. ${daKiem}Muốn sửa bài thì gỡ trước rồi mới mở lại.`];
     if (w.tt === 'nhap') return ['', 'sua', 'Bản nháp đã nằm trong WordPress', 'Chưa ai bên ngoài thấy. Xem xong thì hẹn giờ hoặc đăng.'];
     if (w.tt === 'go') return ['vang', 'lui', 'Bài đã gỡ khỏi website', `Bản nháp vẫn còn trong WordPress. Ở CRM bài vẫn là ${Mk.TT_BAI[b.tt]}, muốn sửa thì mở lại trong Lịch nội dung.`];
     if (b.tt === 5 && w.trang_cu) return ['vang', 'dong_ho', 'Bài từng đăng ở website cũ, chưa lên website mới', `Bài ở ${Wb.mien(w.trang_cu)} vẫn giữ nguyên.`];

@@ -43,7 +43,7 @@ def dung_ban(p, w):
 def than_bai(b, w):
     """Ba ô chữ CRM gửi sang website. w['anh_web']: {mã ảnh: {media_id, link}} ảnh đã có trên website."""
     anh = {a['ma']: (w['anh_web'][a['ma']]['link'], a['alt']) for a in w['anh'] if w['anh_web'].get(a['ma'], {}).get('link')}
-    return dict(title=C.thoat(b['ten'], False), content=f"{C.sang_html(b['nd'], anh)}\n<!-- {nhan_ban(w)} -->", excerpt=C.thoat(w['mo_ta'], False))
+    return dict(title=C.thoat(C.sach(b['ten']), False), content=f"{C.sang_html(b['nd'], anh)}\n<!-- {nhan_ban(w)} -->", excerpt=C.thoat(C.sach(w['mo_ta']), False))
 
 
 def dai_dien(b, w):
@@ -131,7 +131,7 @@ def _seo(d, i, w):
 def _alt_dai_dien(d, b, w, dd, lay, ghi):
     """Ảnh đã lên từ trước, nay bài viết chữ thay thế khác: đổi ở media. False khi website không nhận."""
     ma = A.dai_dien(b['nd'], w)
-    alt = next(a['alt'] for a in w['anh'] if a['ma'] == ma)
+    alt = C.sach(next(a['alt'] for a in w['anh'] if a['ma'] == ma))
     if not alt or alt == lay(ma).get('alt'):
         return True
     if not AL.sua_alt(d, dd, alt):
@@ -150,8 +150,8 @@ def khop(p, w, viec, hen):
     return trang_thai(p) == ('nhap' if viec == 'go' else viec) and (viec == 'go' or dung_ban(p, w)) and (viec != 'hen' or p.get('date_gmt') == hen)
 
 
-def gui(d, b, w, viec, hen, luu_ma, de, kho_anh):
-    """Cả một lượt đưa lên. w['y_dinh'], w['cm_gui']: của lượt trước. luu_ma(mã bài WordPress, chuyên mục mặc định, dấu bản trên website): gọi ngay khi biết mã. de: đồng ý đè lên chỗ sửa tay. kho_anh: (lay, ghi) của dv_web_anh_len.len_het. -> (bài trên website, [câu nhắc])"""
+def gui(d, b, w, viec, hen, luu_ma, de, kho_anh, giu):
+    """Cả một lượt đưa lên. w['y_dinh'], w['cm_gui']: của lượt trước. luu_ma(mã bài WordPress, chuyên mục mặc định, dấu bản trên website): gọi ngay khi biết mã. de: đồng ý đè lên chỗ sửa tay. kho_anh: (lay, ghi) của dv_web_anh_len.len_het. giu(): gia hạn lượt chạy, báo Loi khi lượt này đã quá giờ và người khác đang làm. -> (bài trên website, [câu nhắc])"""
     p = hoi(d, w['wp_id']) if w['wp_id'] else tim(d, w['ma']) if viec == 'go' else None
     muon, nhac = VIEC[viec][0], []
     if viec == 'go' and not p:
@@ -163,7 +163,11 @@ def gui(d, b, w, viec, hen, luu_ma, de, kho_anh):
     tay = bool(p) and (not moi or not w['wp_id']) and sua_tay(p, b, w)  # kể cả bài do lượt dở tạo ra: có thể đã có người sửa. Xét trước khi đưa ảnh, vì ảnh tải lại đổi địa chỉ
     dang_hien = bool(p) and p.get('status') == 'publish'
     if viec != 'go' and not (tay and not de) and not (dang_hien and viec in ('nhap', 'hen')):
-        w = w | dict(anh_web=AL.len_het(d, A.can_len(b['nd'], w), {a['ma']: a['alt'] for a in w['anh']}, *kho_anh))
+        can = A.can_len(b['nd'], w)
+        w = w | dict(anh_web=AL.len_het(d, can, {a['ma']: C.sach(a['alt']) for a in w['anh']}, *kho_anh, giu))
+        if moi and not p and can and (p := tim(d, w['ma'])):  # đưa ảnh lên lâu, trong lúc đó bài có thể đã được tạo
+            tay, dang_hien = sua_tay(p, b, w), p.get('status') == 'publish'
+    giu()
     than = than_bai(b, w)
     if moi:
         co = bool(p)
@@ -176,6 +180,7 @@ def gui(d, b, w, viec, hen, luu_ma, de, kho_anh):
         than['featured_media'] = dd
     if tay and viec != 'go' and not de:
         raise Loi('Bài này đã bị sửa tay trong WordPress sau lần đưa lên trước. Đưa tiếp thì phần sửa tay bị thay bằng bản đã duyệt ở CRM. Muốn thay thì xác nhận rồi gửi lại', 409)
+    giu()
     i = p['id']
     if dang_hien and viec in ('nhap', 'hen'):
         raise Loi('Bài đang hiện trên website nên không đổi về nháp hay hẹn giờ. Bấm Kiểm lại để CRM cập nhật', 409)

@@ -4,6 +4,7 @@
 Một ảnh ở một website chỉ tải lên một lần: bảng dv_web_media nhớ mã media theo dấu ảnh và website. gui khác 0 là đã gửi mà chưa biết website nhận chưa, lượt sau phải tìm lại trước khi gửi."""
 import hashlib
 import os
+import time
 
 from . import chong_don, core, dv_web_chu as C, kho_anh
 from .core import Loi, rows
@@ -11,10 +12,13 @@ from .core import Loi, rows
 core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS dv_web_anh(id INTEGER PRIMARY KEY, bai_id INTEGER NOT NULL, ma TEXT NOT NULL, alt TEXT NOT NULL DEFAULT '', nang INTEGER NOT NULL DEFAULT 0, boi INTEGER, luc TEXT NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS dvweb_anh_bai ON dv_web_anh(bai_id, ma);
+CREATE INDEX IF NOT EXISTS dvweb_anh_ma ON dv_web_anh(ma);
 CREATE TABLE IF NOT EXISTS dv_web_media(trang TEXT NOT NULL, ma TEXT NOT NULL, media_id INTEGER, link TEXT NOT NULL DEFAULT '', alt TEXT NOT NULL DEFAULT '', gui REAL NOT NULL DEFAULT 0, PRIMARY KEY(trang, ma)) WITHOUT ROWID;
 """
 _kho = kho_anh.Kho(Loi)
 TOI_DA, NANG, MOI_NGAY = 20, 5_000_000, 200  # ảnh mỗi bài; byte mỗi ảnh; ảnh mới một người gửi mỗi ngày
+GIU_TEP, NHIP_DON = 7 * 86400, 86400  # giây: tệp không bài nào dùng giữ thêm một tuần rồi mới xóa; mỗi ngày dọn một lần
+_don_luc = [None]
 BO = 'khong'  # dai_dien: người viết chọn không dùng ảnh đại diện
 
 
@@ -36,7 +40,32 @@ def _kiem(d):
 
 def ghi_tep(d, ai):
     _kiem(d)
-    return _kho.ghi_anh(thu_muc(), d, ai=ai, muc=MOI_NGAY, nang=NANG)
+    ma = _kho.ghi_anh(thu_muc(), d, ai=ai, muc=MOI_NGAY, nang=NANG)
+    os.utime(os.path.join(thu_muc(), ma))  # ảnh bỏ đã lâu nay thêm lại: tính tuổi từ bây giờ
+    return ma
+
+
+def don():
+    """Việc nền, mỗi ngày một lần: xóa tệp ảnh không còn bài nào giữ và đã cũ. Liệt kê thư mục ngoài khóa ghi, xét và xóa từng lô trong khóa để không đụng ảnh đang được thêm."""
+    nay = time.monotonic()
+    if _don_luc[0] is not None and nay - _don_luc[0] < NHIP_DON:
+        return
+    _don_luc[0], moc = nay, time.time() - GIU_TEP
+    try:
+        cu = [f.name for f in os.scandir(thu_muc()) if f.is_file() and (kho_anh.MA.fullmatch(f.name) or f.name.endswith('.tam')) and f.stat().st_mtime < moc]
+    except FileNotFoundError:  # dự án chưa dùng ảnh
+        return
+    for k in range(0, len(cu), 200):
+        lo = cu[k:k + 200]
+        with core.LOCK:
+            con = {r[0] for r in core.db().execute(f"SELECT ma FROM dv_web_anh WHERE ma IN({','.join('?' * len(lo))})", lo)}
+            for ten in lo:
+                f = os.path.join(thu_muc(), ten)
+                try:
+                    if ten not in con and os.path.getmtime(f) < moc:
+                        os.remove(f)
+                except OSError:  # đang có người mở, hoặc vừa mất: để lần sau
+                    pass
 
 
 def doc_tep(ma):
@@ -85,3 +114,6 @@ def tren_web(db, trang, ds):
 def ghi_media(db, trang, ma, d):
     db.execute('INSERT OR IGNORE INTO dv_web_media(trang,ma) VALUES(?,?)', (trang, ma))
     db.execute(f"UPDATE dv_web_media SET {','.join(k + '=?' for k in d)} WHERE trang=? AND ma=?", (*d.values(), trang, ma))
+
+
+core.VIEC_NEN.append(don)

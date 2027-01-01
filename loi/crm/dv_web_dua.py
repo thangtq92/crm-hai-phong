@@ -3,6 +3,7 @@
 Mỗi bài một lúc chỉ một lượt (cột chay). Ý định lưu xuống đĩa trước khi gọi mạng, lúc chờ mạng thì nhả khóa ghi."""
 import datetime as dt
 import json
+import secrets
 import time
 
 from . import core, dv_bai as bai, dv_mkt as M, dv_web as V, dv_web_anh as A, dv_web_gui as G
@@ -10,17 +11,26 @@ from .core import Loi, bay_gio, hom_nay, nhat_ky
 from .dv_web_gui import VIEC
 from .nguon import wordpress as W
 
+MAT_LUOT = 'Lượt này chạy quá lâu nên đã có lượt khác thay. Tải lại để xem kết quả'
+
 
 def _nhan(db, i):
-    """Giành lượt chạy của bài này và lưu luôn, để lúc nhả khóa ghi người khác thấy."""
-    nay = time.time()
+    """Giành lượt chạy của bài này và lưu luôn, để lúc nhả khóa ghi người khác thấy. -> mã riêng của lượt."""
+    nay, luot = time.time(), secrets.token_hex(8)
     V.ghi(db, i, {})
-    if not db.execute('UPDATE dv_web SET chay=? WHERE bai_id=? AND chay<?', (nay + V.GIU, i, nay)).rowcount:
+    if not db.execute('UPDATE dv_web SET chay=?,luot=? WHERE bai_id=? AND chay<?', (nay + V.GIU, luot, i, nay)).rowcount:
         raise Loi('Bài đang được gửi lên website. Chờ ít giây rồi tải lại để xem', 409)
     db.commit()
+    return luot
 
 
-def _chay(x, i, lam, tra=None):
+def _giu(db, i, luot):
+    """Gia hạn lượt chạy. Lượt đã quá giờ và người khác giành mất thì báo, để lượt này dừng trước khi gửi hay ghi thêm."""
+    if not db.execute('UPDATE dv_web SET chay=? WHERE bai_id=? AND luot=?', (time.time() + V.GIU, i, luot)).rowcount:
+        raise Loi(MAT_LUOT, 409)
+
+
+def _chay(x, i, luot, lam, tra=None):
     """Chạy lam() lúc đã nhả khóa ghi. Hỏng kiểu nào cũng trả lượt và ghi lại lý do trước khi báo lỗi. tra: các ô trả về như cũ khi chắc chắn website chưa làm; None là lượt chỉ đọc, hỏng thì bài vẫn như cũ."""
     loi, chi_hoi = dict(loi=V.DUNG, cho=time.time() + V.NGHI), tra is None
     try:
@@ -36,6 +46,7 @@ def _chay(x, i, lam, tra=None):
         loi = None if chi_hoi else dict(loi=e.msg) | tra
         raise
     finally:
+        _giu(x.db, i, luot)  # mất lượt thì không ghi gì, trạng thái là của lượt sau
         V.ghi(x.db, i, dict(chay=0) | (dict(luc=bay_gio()) if loi or not chi_hoi else {}) | (loi or {}))
         x.db.commit()
 
@@ -86,7 +97,7 @@ def dua(x, b):
             raise Loi('Giờ hẹn đã qua, hoặc còn quá sát. Đổi ngày giờ, hoặc bấm Đăng ngay' if hen else 'Chọn ngày và giờ đăng trước khi hẹn', 409)
     if w['cho'] > time.time():
         raise Loi(f"Lượt trước chưa rõ kết quả. Chờ {int(w['cho'] - time.time()) + 1} giây nữa rồi bấm lại", 409)
-    _nhan(db, h['id'])
+    luot = _nhan(db, h['id'])
     w = V.o_web(db, h['id'])
     w['anh_web'] = A.tren_web(db, d['dia_chi'], [a['ma'] for a in w['anh']])
     cu = {k: w[k] for k in ('y_dinh', 'cm_gui', 'hen')}  # lượt trước còn dở thì lượt này hỏng cũng chưa làm rõ được gì: giữ ý định cũ
@@ -94,9 +105,15 @@ def dua(x, b):
     V.ghi(db, h['id'], dict(y_dinh=f"{viec} {d['dia_chi']}", hen_lan=0, hen_toi=0, hen_bao='') | ({'hen': hen} if viec == 'hen' else {}) | ({'cm_gui': json.dumps(w['chuyen_muc'])} if gui_cm else {}))
     db.commit()  # xuống đĩa trước khi gọi mạng: máy tắt giữa chừng vẫn còn dấu
 
+    def giu():
+        with core.LOCK:
+            _giu(core.db(), h['id'], luot)
+            core.db().commit()
+
     def luu_ma(ma, cm, dau_w):
         with core.LOCK:
             c = core.db()
+            _giu(c, h['id'], luot)
             V.ghi(c, h['id'], dict(wp_id=ma, trang=d['dia_chi'], tt=w['tt'] if w['wp_id'] else 'nhap', cm_goc=json.dumps(cm), dau_web=dau_w))
             c.commit()
 
@@ -107,10 +124,10 @@ def dua(x, b):
     def ghi_anh(ma, o):
         with core.LOCK:
             c = core.db()
+            _giu(c, h['id'], luot)
             A.ghi_media(c, d['dia_chi'], ma, o)
-            V.ghi(c, h['id'], dict(chay=time.time() + V.GIU))  # nhiều ảnh thì lượt này kéo dài, không để người khác tưởng đã hỏng
             c.commit()
-    p, nhac = _chay(x, h['id'], lambda: G.gui(d, h, w, viec, hen, luu_ma, b.get('van_gui') is True, (lay_anh, ghi_anh)), cu | dict(cm_gui=json.dumps(cu['cm_gui'])))
+    p, nhac = _chay(x, h['id'], luot, lambda: G.gui(d, h, w, viec, hen, luu_ma, b.get('van_gui') is True, (lay_anh, ghi_anh), giu), cu | dict(cm_gui=json.dumps(cu['cm_gui'])))
     tt, them = G.trang_thai(p) if p else 'go', dict(loi='', cho=0, y_dinh='')
     if viec == 'go':
         tt = 'go' if tt == 'nhap' else tt
@@ -138,10 +155,10 @@ def doc_lai(x, b):
         raise Loi(V.TRUOC_DAY, 409)
     if not w['ma']:
         raise Loi('Bài này chưa đưa lên website', 409)
-    _nhan(db, h['id'])
+    luot = _nhan(db, h['id'])
     w = V.o_web(db, h['id'])
     w['anh_web'] = A.tren_web(db, d['dia_chi'], [a['ma'] for a in w['anh']])
-    p, seo = _chay(x, h['id'], lambda: G.xem_lai(d, h, w))
+    p, seo = _chay(x, h['id'], luot, lambda: G.xem_lai(d, h, w))
     y = w['y_dinh'].split(' ')[0]
     if y and w['cho'] > time.time() and not (p and G.khop(p, w, y, V.gio_hen(h))):  # lệnh cũ có thể vẫn đang chạy bên website
         V.ghi(db, h['id'], dict(nhac='Website chưa thấy thay đổi. Chờ một phút rồi bấm Kiểm lại lần nữa'))

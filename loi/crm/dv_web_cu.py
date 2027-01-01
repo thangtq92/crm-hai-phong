@@ -12,7 +12,7 @@ from .nguon import can_mk
 NOI = "CASE WHEN w.wp_id IS NOT NULL THEN w.trang ELSE substr(w.y_dinh,instr(w.y_dinh,' ')+1) END"
 TU = f"FROM dv_web w JOIN dv_bai b ON b.id=w.bai_id AND b.bo=0 WHERE (w.wp_id IS NOT NULL OR w.y_dinh<>'') AND {NOI}<>?"
 DEM = "COUNT(*) so,COALESCE(SUM(w.y_dinh<>''),0) chua_ro,COALESCE(SUM(w.tt='hen' OR w.y_dinh LIKE 'hen %'),0) hen"
-DAT = dict(trang='', wp_id=None, tt='', link='', hen='', loi='', nhac='', y_dinh='', cho=0, cm_goc='[]', cm_gui='[]', dd_gui=0, hen_lan=0, hen_toi=0, hen_bao='', dau_web=G.KHAC)
+DAT = dict(trang='', wp_id=None, tt='', link='', hen='', loi='', nhac='', y_dinh='', cho=0, cm_goc='[]', cm_gui='[]', dd_gui=0, hen_lan=0, hen_toi=0, hen_bao='', luot='', dau_web=G.KHAC)
 
 
 def dem(db, dia_chi):

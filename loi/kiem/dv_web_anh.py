@@ -221,7 +221,7 @@ def _hong(t, g, ok, ko):
     g.api = api
     r = a.post('dv/web/dua', id=i, viec='dang')
     g.api = goc
-    ko('ảnh thứ hai bị từ chối: nói đúng ảnh nào, vì sao', r, 400, 'Ảnh số 2')
+    ko('ảnh gửi thứ hai bị từ chối: nói đúng số ảnh trên màn, vì sao', r, 400, 'Ảnh số 1')  # ảnh 2 đứng trước trong chữ nên gửi trước
     ok('một ảnh hỏng thì bài không lên', len(g.bai) == n and 'nặng hơn' in r[1]['loi'] and mot(t, i)['web']['tt'] == 'loi' and mot(t, i)['bai']['tt'] == 4, r)
     k = g.dem('POST', 'wp/v2/media')
     ok('làm lại được ngay, ảnh đã lên không tải lại', a.post('dv/web/dua', id=i, viec='dang')[0] == 200 and g.dem('POST', 'wp/v2/media') == k + 1 and len(g.bai) == n + 1)

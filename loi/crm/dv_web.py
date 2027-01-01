@@ -21,10 +21,10 @@ core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS dv_web(bai_id INTEGER PRIMARY KEY, ma TEXT NOT NULL, tieu_de TEXT NOT NULL DEFAULT '', mo_ta TEXT NOT NULL DEFAULT '', duong_dan TEXT NOT NULL DEFAULT '', tu_khoa TEXT NOT NULL DEFAULT '', chuyen_muc TEXT NOT NULL DEFAULT '[]',
   dau_duyet TEXT NOT NULL DEFAULT '', trang TEXT NOT NULL DEFAULT '', wp_id INTEGER, tt TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', hen TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', nhac TEXT NOT NULL DEFAULT '',
   dau_web TEXT NOT NULL DEFAULT '', chay REAL NOT NULL DEFAULT 0, cho REAL NOT NULL DEFAULT 0, y_dinh TEXT NOT NULL DEFAULT '', cm_goc TEXT NOT NULL DEFAULT '[]', cm_gui TEXT NOT NULL DEFAULT '[]', updated TEXT NOT NULL DEFAULT '',
-  dai_dien TEXT NOT NULL DEFAULT '', dd_gui INTEGER NOT NULL DEFAULT 0, hen_lan INTEGER NOT NULL DEFAULT 0, hen_toi REAL NOT NULL DEFAULT 0, hen_bao TEXT NOT NULL DEFAULT '', trang_cu TEXT NOT NULL DEFAULT '');
+  dai_dien TEXT NOT NULL DEFAULT '', dd_gui INTEGER NOT NULL DEFAULT 0, hen_lan INTEGER NOT NULL DEFAULT 0, hen_toi REAL NOT NULL DEFAULT 0, hen_bao TEXT NOT NULL DEFAULT '', trang_cu TEXT NOT NULL DEFAULT '', luot TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS dvweb_tt ON dv_web(tt);
 """
-# tt: '' chưa đưa | nhap | hen | dang | go: trạng thái thật lần cuối biết được. loi: lần gần nhất chưa xong. chay, cho: giây, lượt đang chạy tới lúc nào thì coi như hỏng, và chưa được thử lại trước lúc nào
+# tt: '' chưa đưa | nhap | hen | dang | go: trạng thái thật lần cuối biết được. loi: lần gần nhất chưa xong. chay, cho: giây, lượt đang chạy tới lúc nào thì coi như hỏng, và chưa được thử lại trước lúc nào. luot: mã riêng của lượt đang chạy, lượt cũ đã quá giờ không còn khớp nên không ghi đè được
 # dai_dien: '' là ảnh đầu tiên, 'khong' là bỏ, còn lại là mã ảnh. dd_gui: mã media của ảnh đại diện gửi lần cuối, 0 là chưa. hen_lan, hen_toi, hen_bao: CRM tự kiểm bài hẹn giờ, xem dv_web_hen.py. trang_cu: website vừa bỏ theo dõi, còn tới khi bài lên website mới, xem dv_web_cu.py
 # y_dinh: 'việc địa chỉ website' của lệnh chưa rõ kết quả. cm_goc, cm_gui: chuyên mục mặc định website tự xếp lúc tạo bài, và chuyên mục CRM gửi lần cuối
 O = ('tieu_de', 'mo_ta', 'duong_dan', 'tu_khoa')
@@ -45,7 +45,7 @@ def _luc():
 # ---------- Đọc ----------
 def o_web(db, i):
     """Phần website của một bài, chưa có dòng nào thì trả ô trống."""
-    r = one(db.execute('SELECT * FROM dv_web WHERE bai_id=?', (i,))) or dict(bai_id=i, ma='', dau_duyet='', trang='', wp_id=None, tt='', link='', hen='', luc='', loi='', nhac='', dau_web='', chay=0, cho=0, y_dinh='', updated='', chuyen_muc='[]', cm_goc='[]', cm_gui='[]', dai_dien='', dd_gui=0, hen_lan=0, hen_toi=0, hen_bao='', trang_cu='', **dict.fromkeys(O, ''))
+    r = one(db.execute('SELECT * FROM dv_web WHERE bai_id=?', (i,))) or dict(bai_id=i, ma='', dau_duyet='', trang='', wp_id=None, tt='', link='', hen='', luc='', loi='', nhac='', dau_web='', chay=0, cho=0, y_dinh='', updated='', chuyen_muc='[]', cm_goc='[]', cm_gui='[]', dai_dien='', dd_gui=0, hen_lan=0, hen_toi=0, hen_bao='', trang_cu='', luot='', **dict.fromkeys(O, ''))
     return r | {k: json.loads(r[k]) for k in ('chuyen_muc', 'cm_goc', 'cm_gui')} | dict(anh=A.cua(db, i))
 
 

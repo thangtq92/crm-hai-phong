@@ -7,7 +7,7 @@ import re
 from .core import bo_dau_cau
 
 CHO_TRONG = re.compile(r'\[\s*(?:cần xác nhận|cần bổ sung|chưa rõ|điền|todo|tbd|xxx)\b[^\]\n]{0,80}\]|lorem ipsum', re.I)
-_LINK = re.compile(r'!?\[([^\[\]\n]{1,300})\]\((https://[^\s()<>"\'\\`]{1,1000}(?:\([^\s()<>"\'\\`]{0,200}\)[^\s()<>"\'\\`]{0,300})?)\)|(https://[^\s()<>"\'\\`\[\]|]{1,1000})', re.I)
+_LINK = re.compile(r'!?\[([^\[\]\n]{1,300})\]\((https://[^\s\x00-\x1f\x7f()<>"\'\\`]{1,1000}(?:\([^\s\x00-\x1f\x7f()<>"\'\\`]{0,200}\)[^\s\x00-\x1f\x7f()<>"\'\\`]{0,300})?)\)|(https://[^\s\x00-\x1f\x7f()<>"\'\\`\[\]|]{1,1000})', re.I)
 ANH = re.compile(r'!\[([^\[\]\n]{0,300})\]\(anh:([0-9a-f]{24})\)')
 ANH_NGOAI = re.compile(r'!\[[^\[\]\n]{1,300}\]\(https://', re.I)  # ảnh dán bằng link: chỉ thành link, không tải về
 _DAM = re.compile(r'\*\*(?=\S)([^*\n]{1,500})(?<=\S)\*\*')
@@ -17,6 +17,11 @@ _CHAM = re.compile(r'[-*•+][ \t]+(.+)')
 _SO = re.compile(r'\d{1,3}[.)][ \t]+(.+)')
 _KE = re.compile(r'\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?')
 DAI_DOAN, DAI_CAU, CACH_MUC = 120, 30, 350  # số chữ: đoạn dài nhất, câu dài nhất, khoảng cách giữa hai tiêu đề phụ
+
+
+def sach(s):
+    """Bỏ ký tự điều khiển. dong() dùng \x01 \x02 làm dấu giữ chỗ, nên chữ từ ngoài vào không bao giờ được mang theo chúng."""
+    return re.sub(r'[\x00-\x1f\x7f]', ' ', s or '').strip()
 
 
 def thoat(s, quote=True):
@@ -53,14 +58,17 @@ def muc_phu(nd):
 
 
 def dong(s, anh=None):
-    """Một dòng chữ: thoát HTML rồi mới thêm chữ đậm, nghiêng, link https, ảnh. anh: {mã: (địa chỉ, chữ thay thế)}; ảnh không có trong đó thì để nguyên chữ, không lẳng lặng bỏ."""
+    """Một dòng chữ: thoát HTML rồi mới thêm chữ đậm, nghiêng, link https, ảnh. anh: {mã: (địa chỉ, chữ thay thế)}; ảnh không có trong đó thì để nguyên chữ, không lẳng lặng bỏ.
+
+    lk giữ các thẻ đã dựng xong hẳn; cuối cùng thay vào chỗ giữ đúng một lượt, chữ vừa thay vào không bị dò lại. Nhờ vậy chữ nằm trong thuộc tính không thể gọi ra một thẻ khác."""
     lk = []
+    mo = lambda t: re.sub(r'\x01(\d+)\x02', lambda m: lk[int(m[1])], t)  # noqa: E731
 
     def hinh(m):
         if m[2] not in (anh or {}):
             return m[0]
         src, alt = anh[m[2]]
-        lk.append(f'<img src="{thoat(src)}" alt="{thoat(m[1].strip() or alt)}">')
+        lk.append(f'<img src="{thoat(src)}" alt="{thoat(sach(m[1]) or sach(alt))}">')
         return f'\x01{len(lk) - 1}\x02'
 
     def giu(m):
@@ -68,11 +76,10 @@ def dong(s, anh=None):
         if m[3]:  # dấu câu cuối câu không thuộc địa chỉ
             url = m[3].rstrip('.,;:!?*_')
             duoi = m[3][len(url):]
-        lk.append(f'<a href="{thoat(url)}">{thoat(m[1] or url)}</a>')
+        lk.append(f'<a href="{thoat(url)}">{mo(thoat(m[1] or url))}</a>')  # chữ của link chỉ có thể chứa ảnh, mà ảnh đã dựng xong ở trên
         return f'\x01{len(lk) - 1}\x02{duoi}'
     s = _LINK.sub(giu, ANH.sub(hinh, re.sub(r'[\x00-\x08\x0b-\x1f\x7f]', '', s)))
     s = _NGHIENG.sub(r'<em>\1</em>', _DAM.sub(r'<strong>\1</strong>', thoat(s)))
-    mo = lambda s: re.sub(r'\x01(\d+)\x02', lambda m: mo(lk[int(m[1])]), s)  # noqa: E731  ảnh nằm trong link thì mở hai lớp, số sau chỉ chứa số trước nên luôn dừng
     return mo(s)
 
 
