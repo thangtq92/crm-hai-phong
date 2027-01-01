@@ -12,7 +12,7 @@ const Wb = (() => {
   let tong = null;
   const mien = url => { try { return new URL(url).hostname; } catch { return String(url || '').replace(/^https?:\/\//, '').replace(/\/.*/, ''); } };
   const mauDiem = n => n == null ? 'xam' : n >= 80 ? 'la' : n >= 50 ? 'cam' : 'do';
-  const vong = n => html`<span class="tc-diem to wb-vong ${mauDiem(n)}" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" pathLength="100"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" style="stroke-dasharray:${n || 0} 100"/></svg><b>${n ?? '?'}</b></span>`;
+  const vong = n => html`<span class="tc-diem to wb-vong ${mauDiem(n)}" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" pathLength="100"/>${n ? html`<circle class="v" cx="18" cy="18" r="15.5" pathLength="100" style="stroke-dasharray:${n} 100"/>` : ''}</svg><b>${n ?? '?'}</b></span>`;
   /* Khung chờ chỉ hiện khi mạng chậm hơn 0,2 giây */
   const cho = async (el, n, fn) => { const h = el.firstElementChild ? 0 : setTimeout(() => ve(el, html`<div class="tc-khung" role="status" aria-label="Đang tải">${Array.from({ length: n }, () => html`<i></i>`)}</div>`), 200); try { return await fn(); } finally { clearTimeout(h); } };
   const loi = e => e.ma === 403 ? trong('Bạn chưa được xem phần này', 'Nhờ quản lý dự án mở màn Lịch nội dung cho bạn ở Phân quyền.') : trong('Chưa tải được', e.message, html`<button type="button" class="nut" data-thu-lai>Thử lại</button>`);
@@ -55,7 +55,7 @@ const Wb = (() => {
   const than = T => {
     const [mau, ic, cau, phu] = ketLuan(T), viec = viecKe(T), k = viec[0], con = viec.slice(1), s = T.so, o1 = (khoa, ten, so, i, m) => ({ khoa, ten, so, icon: i, mau: so ? m : 'xam', href: `#website?tab=bai&tt=${khoa}` });
     return html`<section class="wb-tinh ${mau}" data-khoa="tinh"><i>${icon(ic)}</i><div class="wb-cau"><h2>${cau}</h2>${phu ? html`<p>${phu}</p>` : ''}<p class="mo">${T.noi.co ? Wb.mien(T.noi.dia_chi) : ''}${T.do ? `${T.noi.co ? ', ' : ''}đo lúc ${fmt.gio(T.do.luc)}` : ''}</p></div>
-        ${T.do ? html`<div class="wb-diem">${Wb.DIEM.map(([ma, ten]) => html`<a href="#website?tab=do" aria-label="${ten}: ${T.do.diem[ma] ?? 'chưa có'} trên 100">${Wb.vong(T.do.diem[ma])}<span>${ten}</span></a>`)}</div>` : ''}</section>
+        ${T.do ? html`<div class="wb-diem">${Wb.DIEM.map(([ma, ten]) => html`<a href="#website?tab=do" aria-label="${ten}: ${T.do.diem[ma] ?? 'chưa đo được'} trên 100">${Wb.vong(T.do.diem[ma])}<span>${ten}${T.do.diem[ma] == null ? html`<small class="mo">Chưa đo được</small>` : ''}</span></a>`)}</div>` : ''}</section>
       <div class="wb-hai"><div>
         ${k ? html`<section class="khoi wb-ke" data-khoa="ke"><h2>Việc kế tiếp</h2><p class="wb-dau-viec"><span class="tc-chip ${Wb.MUC[k.muc]?.[1] || ''}">${Wb.MUC[k.muc]?.[0] || ''}</span>${Wb.nguoi(k.nguoi)}</p><h3>${k.ten}</h3><p>${k.cach}</p>${nutViec(k.nut, 'chinh')}${k.khoa === 'noi' && !k.nut ? html`<p class="mo">Bạn nhắn Chủ hệ thống mở màn này để nối.</p>` : ''}</section>`
           : html`<section class="khoi wb-ke" data-khoa="ke"><h2>Việc kế tiếp</h2><h3>Không có việc nào đang chờ</h3><p class="mo">Viết bài mới trong Lịch nội dung, hoặc đo lại sau một tuần.</p><a class="nut" href="#lich-noi-dung?xem=ds">Mở Lịch nội dung</a></section>`}

@@ -5,7 +5,7 @@ tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong d�
 ai: quanly, giam_doc, truong_nhom, marketing
 man: tro-ly-cm, an-pham, chien-dich, khach-muc-tieu, lich-noi-dung, kenh-lanh-dao, san-xuat, kpi, rui-ro, cuoc-hop
 tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js, loi/crm/dv_nh.py, loi/crm/dv_nh_tuan.py, loi/crm/dv_nh_doc.py, loi/web/js/dv-nh.js, loi/web/js/dv-nh-mot.js, loi/crm/dv_abm.py, loi/crm/dv_abm_cham.py, loi/crm/dv_abm_doc.py, loi/crm/dv_abm_nhap.py, loi/web/js/dv-abm.js, loi/web/js/dv-abm-mot.js, loi/web/js/dv-abm-tra.js, loi/web/js/dv-tc.js, loi/web/js/dv-tc-chung.js, loi/web/js/dv-tc-dung.js, loi/web/js/dv-tc-luot.js, loi/web/js/dv-tc-so-do.js, loi/web/js/dv-tc-mot.js, loi/web/js/dv-tc-duyet.js, loi/web/js/dv-tc-kho.js, loi/web/js/dv-tc-skill.js, loi/web/js/dv-tc-cong.js, loi/web/js/dv-tc-gui.js, loi/crm/dv_ap.py, loi/crm/dv_ap_doc.py, loi/web/js/dv-an-pham.js, loi/web/js/dv-an-pham-dat.js, loi/web/js/dv-an-pham-mot.js, loi/crm/dv_quyen.py
-tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
+tiep: dua-bai-len-website, chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
 
@@ -141,6 +141,8 @@ viec | Nút duyệt và trả sửa | Trả sửa thì phải ghi cần sửa g�
 chep | [[Chép sang kênh khác]] | Tạo bản mới ở bước Đang viết cho kênh đã chọn.
 chu | Nội dung | Có câu cấm trong Kho tri thức thì CRM báo ngay trên đầu.
 :::
+
+Bài kênh Website có thêm nút [[Lên website]] để điền phần cho Google và đưa bài lên web. Xem [Đưa bài lên website](dua-bai-len-website).
 
 CRM chỉ quản lý lịch, không tự đăng bài lên kênh nào.
 
