@@ -139,8 +139,8 @@
   "duyet": [],
   "luc": "2027-01-02T00:34",
   "loai_vd": "",
-  "van_de": "Không có",
-  "giai_phap": "Không có",
+  "van_de": "15 lệnh giao agent đầu tiên viết tay, không theo khuôn phiếu chuẩn ở mục 9. Chủ dự án phát hiện qua ảnh chụp.",
+  "giai_phap": "Viết lại cả 15 lệnh thành phiếu đủ mục và gửi lại. Thêm ban-cat/chan_giao.py: lệnh giao thiếu mục thì máy không cho gửi.",
   "nhom": "tinh_nang",
   "id": "cloud-0201-nhieu-luong",
   "hoi": "Duyệt FastAPI cho cổng API đối tác; không gộp kho; 17 agent theo hướng có rồi thì cập nhật, chưa có thì tạo; các đặc tả khác thêm mới hoặc cập nhật lại; chia 10 tới 20 luồng",
@@ -185,6 +185,50 @@
    },
    {
     "ten": "Ghép và kiểm chung",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, đặc tả mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJssuacy7hxp7zgYmE8",
+  "ma": "claude/keen-ride-3hlz3q",
+  "id": "cloud-0201-chuan-lenh",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "duyet": [],
+  "luc": "2027-01-02T00:42",
+  "loai_vd": "",
+  "hoi": "Các lệnh giao agent đã chuẩn hóa prompt theo yêu cầu chưa; phải luôn chuẩn yêu cầu đầu vào rồi hãy làm",
+  "ket_qua": "15 lệnh đã viết lại đủ mục. Máy tự chặn lệnh giao thiếu mục.",
+  "van_de": "Luật có trong CLAUDE.md nhưng không có gì chặn khi quên.",
+  "giai_phap": "Chốt chặn chạy trước mỗi lần giao agent.",
+  "phieu": {
+   "muc_tieu": "Mọi lệnh giao agent là phiếu chuẩn đủ mục trước khi làm",
+   "pham_vi": "ban-cat/chan_giao.py, .claude/settings.json, CLAUDE.md mục 9",
+   "phai": [
+    "CHECK lệnh trước khi agent chạy",
+    "SAY rõ mục nào thiếu"
+   ],
+   "khong": [
+    "BLOCK agent chỉ tra cứu"
+   ],
+   "xong": [
+    "Lệnh thiếu một mục bất kỳ thì bị chặn",
+    "Lệnh đủ mục thì qua"
+   ],
+   "vi_du": "Lệnh \"làm cổng API\" không có ACCEPTANCE CRITERIA. Assistant: máy chặn và nêu mục thiếu."
+  },
+  "tien_trinh": [
+   {
+    "ten": "Viết lại 15 lệnh, thêm chốt chặn",
+    "luc": "2027-01-02T00:42"
+   },
+   {
+    "ten": "Người khác kiểm",
     "luc": ""
    }
   ]
