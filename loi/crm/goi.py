@@ -23,7 +23,7 @@ MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=ut
 MAI, HOI_LAI = 'private, max-age=31536000, immutable', 'no-cache'  # private: chỉ trình duyệt của người đã đăng nhập giữ, máy trung gian không được giữ
 CSS = re.compile(r'<link rel="stylesheet" href="(/(?:da/|tt/)?css/[^"?]+)">\n?')
 JS = re.compile(r'<script src="(/(?:da/|tt/)?js/[^"?]+)"></script>\n?')
-NEN = ('/cot.js', '/theo-doi.js')  # hết phần nền (Trung tâm tải cot.js sau nên dừng ở theo-doi.js): ít đổi nên đứng gói riêng, bản mới lên thì máy người dùng khỏi tải lại
+NEN = ('/cot.js', '/huong-dan.js')  # hết phần nền (Trung tâm tải cot.js, theo-doi.js sau nên dừng ở huong-dan.js): ít đổi nên đứng gói riêng, bản mới lên thì máy người dùng khỏi tải lại
 DUOI = 'cham-nhanh.css'  # từ tệp này trở đi được đè lên css của màn; css tải sau chen vào ngay trước nó
 _CHUNG = re.compile(r'^(?:const|let|var|class|function|async function)\b', re.M)  # có khai báo dùng chung cho tệp khác
 _MAN = re.compile(r"App\.page\(\s*('[\w-]+'|MAN)\s*,\s*\{(.*?)(?:\basync )?\brender\(", re.S)

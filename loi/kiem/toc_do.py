@@ -53,8 +53,8 @@ def kiem(t):
     ngoai_goi = {f: h for f in that for _, d in goi._MAN.findall(giao_dien._doc(f)) if (h := set(re.findall(r'(?<![\w.$])([a-z_]\w*)\(', goi._GHI_CHU.sub('', d))) - {'quyen', 'if', 'html', 'icon'})}
     t.ok('khai báo màn tải sau không gọi hàm nằm trong gói chưa tải', not ngoai_goi, ngoai_goi)
     goi_ngoai = [(goi.ten(p), h, goi.ten(q)) for g in sau for _, p in vt[g] for h in set(re.findall(r'\bApp\.(\w+) = ', goi._GHI_CHU.sub('', giao_dien._doc(p)))) - {*giao_dien.HAM.get(goi.ten(p), ()), 'cdV'}
-                 for q in tep if q not in {f for _, f in vt[g]} and re.search(rf'\bApp\.{h}\b', goi._GHI_CHU.sub('', giao_dien._doc(q)))]
-    t.ok('hàm nằm trong gói tải sau mà màn khác gọi thì đã khai ở HAM', not goi_ngoai, goi_ngoai)
+                 for q in tep if q not in {f for _, f in vt[g]} and re.search(rf'\bApp\.{h}\b(?!\?\.\()', goi._GHI_CHU.sub('', giao_dien._doc(q)))]
+    t.ok('hàm nằm trong gói tải sau mà màn khác gọi thì đã khai ở HAM, hoặc gọi kiểu App.ham?.() nên chưa tải cũng không hỏng', not goi_ngoai, goi_ngoai)
     t.ok('một tệp chỉ nằm ở một gói tải sau', len(that) == len(set(that)), that)
     t.ok('gói tải sau cũng ở chế độ chặt', all(noi[g].startswith("'use strict';") for g in sau))
     kieu = _lay(t, css[0])[1].decode() + _lay(t, css[1])[1].decode()

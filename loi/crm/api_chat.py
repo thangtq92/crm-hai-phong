@@ -10,7 +10,7 @@ import time
 from . import don_pos, page_so, quyen
 from .chong_don import ChongDon, anh_an_toan
 from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nha_doc, nhat_ky, one, route, rows
-from .nguon import ai_chat as ai, ai_soan, can_chu, can_mk, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
+from .nguon import ai_cham, ai_chat as ai, ai_soan, can_chu, can_mk, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
 
 QUYEN, CAI = 'tin-nhan', 'cd_du_lieu'
 XEM_TON = ('cd_gia', 'don')  # như màn Kho hàng: có một trong hai quyền mới thấy số tồn, còn lại chỉ thấy còn hay hết
@@ -452,10 +452,23 @@ def xem_cai(x):
 @route('GET', '/api/chat/so_soan', quyen=CAI)
 def so_soan(x):
     """Câu AI soạn được dùng tới đâu, khách hỏi lại bao nhiêu, tiền AI mỗi đơn. ngay: 7, 14 hoặc 30."""
+    return ai_soan.so_do(x.db, _so_ngay(x))
+
+
+@route('GET', '/api/chat/so_cham', quyen=CAI)
+def so_cham(x):
+    """AI đọc đúng tới đâu so với đơn thật lên sau đó. ngay: 7, 14 hoặc 30. Chỉ có số đếm, không có khách nào."""
+    d = ai_cham.so_cham(x.db, _so_ngay(x))
+    for m in d['mon']['model']:
+        m['ten'] = (ai.MODEL.get(m['ma']) or (m['ma'],))[0]
+    return d
+
+
+def _so_ngay(x):
     ngay = doc_int(x.q.get('ngay') or 30, 'Số ngày')
     if ngay not in (7, 14, 30):
         raise Loi('Chọn 7, 14 hoặc 30 ngày')
-    return ai_soan.so_do(x.db, ngay)
+    return ngay
 
 
 def _ten_page(v, pid):

@@ -17,7 +17,7 @@ const Dv = (() => {
   /* n ngày làm việc sau ngày s, bỏ thứ Bảy, Chủ nhật; giống dv_ht.lam_viec */
   const lamViec = (s, n) => { while (n) { s = congNgay(s, 1); if (new Date(s).getUTCDay() % 6) n--; } return s; };
   const han = h => !h.han ? html`<span class="mo">Chưa có hạn</span>` : h.tt === 3 ? fmt.ngay(h.han) : html`<span class="${h.tre ? 'qua-han' : ''}">${fmt.ngay(h.han)}<small>${hanChu(h.han)}</small></span>`;
-  const lam = h => khachLam(h) ? html`<span class="dv-ben">${h.lam_ngoai || khach()}<small><em class="dv-uu kh-lam">Phía khách</em></small></span>` : h.lam_id ? DvCung.ten(h) : h.lam_ngoai ? html`<span>${h.lam_ngoai}<small class="mo">Ngoài công ty</small></span>` : html`<span class="dv-chua">Chưa giao</span>`;
+  const lam = h => khachLam(h) ? html`<span class="dv-ben">${h.lam_ngoai || khach()}<small><em class="dv-uu kh-lam">Phía khách</em></small></span>` : h.lam_id ? DvCung.ten(h) : h.ai ? DvAi.lam(h) : h.lam_ngoai ? html`<span>${h.lam_ngoai}<small class="mo">Ngoài công ty</small></span>` : html`<span class="dv-chua">Chưa giao</span>`;
   /* Dấu nhỏ cạnh tên: mức gấp, đang vướng, chờ việc khác, việc cần làm đã tích */
   const UU = ['Bình thường', 'Quan trọng', 'Gấp'];
   const dau = (h, gon) => html`${h.chia ? html`<em class="dv-uu kh-thay" title="Khách thấy hạng mục này ở cổng đối tác">${icon('hai_ben')}Khách thấy</em>` : ''}${khachLam(h) && !gon ? html`<em class="dv-uu kh-lam">Phía khách làm</em>` : ''}${h.uu && !gon ? html`<em class="dv-uu u${h.uu}">${UU[h.uu]}</em>` : ''}${h.hoan && h.tt === 0 ? html`<em class="dv-uu cho" title="${h.hoan}">Đang hoãn</em>` : ''}${h.vuong && h.tt === 0 ? html`<em class="dv-uu vuong" title="${h.vuong}">Đang vướng</em>` : ''}${h.cho_viec ? html`<em class="dv-uu cho" title="Chờ xong: ${h.truoc_ten}">Chờ việc khác</em>` : ''}${h.muc && !gon ? html`<em class="dv-muc so ${h.muc_xong === h.muc ? 'du' : ''}" title="Việc cần làm đã xong">${icon('viec')}${h.muc_xong}/${h.muc}</em>` : ''}`;
@@ -69,7 +69,7 @@ const Dv = (() => {
       <div><dt>Mã CRM</dt><dd class="so">${h.id}</dd></div>${h.nhom ? html`<div><dt>Loại</dt><dd>${h.nhom}</dd></div>` : ''}${h.khach_ten ? html`<div><dt>${khach()} duyệt</dt><dd>${h.khach_ten}, ${fmt.ngay(h.khach_ngay)}</dd></div>` : ''}</dl>
     ${h.ds_muc.length || h.nut.includes('muc') ? html`<h3>Việc cần làm ${h.ds_muc.length ? html`<small class="mo so">${h.ds_muc.filter(m => m.xong).length}/${h.ds_muc.length} xong</small>` : ''}</h3><ul class="dv-ds-muc">${h.ds_muc.map(m => html`<li><label><input type="checkbox" data-muc="${m.id}" ${m.xong ? 'checked' : ''} ${h.nut.includes('muc') ? '' : 'disabled'}><span>${m.ten}</span></label>${h.nut.includes('muc') ? html`<button type="button" class="nut-icon" data-muc-bo="${m.id}" aria-label="Bỏ ${m.ten}">${icon('dong')}</button>` : ''}</li>`)}</ul>${h.nut.includes('muc') ? html`<div class="dv-ghi" data-muc-them><input maxlength="200" autocomplete="off" placeholder="Thêm một việc cần làm" aria-label="Thêm một việc cần làm"><button type="button" class="nut">Thêm</button></div>` : ''}` : ''}
     ${h.con.length || h.nut.includes('sua') && h.them_con ? html`<h3>Việc con ${h.con.length ? html`<small class="mo so">${h.con.filter(c => c.tt === 3).length}/${h.con.length} xong</small>` : ''}</h3>${h.con.length ? html`<ul class="dv-gon">${h.con.map(c => html`<li data-dv-toi="${c.id}" class="dv-bac${Math.min(c.bac, 4)}"><div><button type="button" class="dv-ten">${c.ten}</button><small class="mo">${[DvCung.chu(c), c.han && fmt.ngay(c.han)].filter(Boolean).join(', ')}</small></div><span class="dv-tt t${c.tt}">${TT()[c.tt]}</span></li>`)}</ul>` : ''}${h.nut.includes('sua') && h.them_con ? html`<button type="button" class="nut" data-dv-con>${icon('them')}Thêm việc con</button>` : ''}` : ''}
-    ${DvKq.capDuyet(h)}${DvKq.ketQua(h)}${DvKq.nhanXet(h)}
+    ${DvAi.khoi(h)}${DvKq.capDuyet(h)}${DvKq.ketQua(h)}${DvKq.nhanXet(h)}
     ${h.link && !h.ket_qua.some(k => k.nd === h.link) ? html`<a class="nut dv-link" href="${h.link}" target="_blank" rel="noopener noreferrer">${icon('ra')}Mở kết quả</a>` : ''}
     ${h.mo_ta ? html`<h3>Mô tả</h3><p class="xuong">${h.mo_ta}</p>` : ''}${h.xong_khi ? html`<h3>Xong khi</h3><p class="xuong">${h.xong_khi}</p>` : ''}
     <h3>Trao đổi, lịch sử</h3><div class="dv-ghi" data-ghi-chu><input name="nd" maxlength="2000" autocomplete="off" placeholder="Ghi chú nội bộ, khách không thấy" aria-label="Lời nhắn"><button type="button" class="nut" data-dv-ghi>Ghi</button></div>${h.nhan_khach ? html`<label class="cong-tac dv-chung-khach"><input type="checkbox" data-dv-chung><span>Khách cùng thấy</span></label>` : ''}
@@ -78,10 +78,10 @@ const Dv = (() => {
   const mo = async id => {
     let h; try { h = await api.get('/api/dv/hm/mot', { id }); } catch (e) { return App.toast(e.message, 'loi'); }
     const d = App.modal({ tieuDe: h.ten, keo: true, than: html`<div class="dv-ct"></div>` }), noi = $('.dv-ct', d);
-    const lai = async () => { h = await api.get('/api/dv/hm/mot', { id }); $('h2', d).textContent = h.ten; ve(noi, chiTiet(h)); App.lamMoi(); };
+    const lai = async em => { h = await api.get('/api/dv/hm/mot', { id }); $('h2', d).textContent = h.ten; ve(noi, chiTiet(h)); if (em !== true) App.lamMoi(); };
     ve(noi, chiTiet(h));
     on(d, 'click', '[data-dv-viec]', b => buoc(h, b.dataset.dvViec, lai));
-    on(d, 'click', '[data-dv-sua]', () => sua(h, lai));
+    on(d, 'click', '[data-dv-sua]', () => sua(h, lai)); DvAi.gan(d, () => h, lai);
     on(d, 'click', '[data-dv-nx]', () => DvKq.suaNx(h, lai));
     on(d, 'click', '[data-dv-toi]', b => { d.dong(); mo(+b.dataset.dvToi); });
     on(d, 'click', '[data-dv-con]', () => sua(null, lai, { cha_id: h.id, cha: h, gd_id: h.gd_id, nhom: h.nhom }));
@@ -114,7 +114,7 @@ const Dv = (() => {
   };
 
   const sua = async (h = null, sau = xong, dat = {}) => {
-    let c; try { [c, h] = await Promise.all([api.get('/api/dv/chon'), h && h.mo_ta === undefined ? api.get('/api/dv/hm/mot', { id: h.id }) : h]); } catch (e) { return App.toast(e.message, 'loi'); } /* dòng ở danh sách không có mô tả: tải đủ rồi mới sửa, kẻo lưu là mất */
+    let c; try { [c, h] = await Promise.all([api.get('/api/dv/chon'), h && h.mo_ta === undefined ? api.get('/api/dv/hm/mot', { id: h.id }) : h, DvAi.nap()]); } catch (e) { return App.toast(e.message, 'loi'); } /* dòng ở danh sách không có mô tả: tải đủ rồi mới sửa, kẻo lưu là mất */
     if (h && h.truoc_id && h.truoc_ten && !c.mo.some(m => m.id === h.truoc_id)) c.mo.unshift({ id: h.truoc_id, ten: h.truoc_ten });
     if (h?.dk && !c.dk.some(m => m.id === h.dk_id)) c.dk.unshift(h.dk);
     if (h && h.cd_id && h.cd && !c.cd.some(m => m.id === h.cd_id)) c.cd.unshift({ id: h.cd_id, ten: h.cd });
@@ -133,7 +133,7 @@ const Dv = (() => {
       than: html`<div class="luoi">${o('Tên hạng mục', html`<input name="ten" maxlength="160" autocomplete="off" value="${x.ten || ''}">`, { ca: true, bat: true })}
         ${o('Giai đoạn', chon('gd_id', c.gd.map(g => [g.id, g.ten]), x.gd_id || '', { rong: 'Chưa xếp' }))}${o('Loại', html`<input name="nhom" maxlength="40" list="dv-nhom" autocomplete="off" value="${x.nhom || ''}"><datalist id="dv-nhom">${nhom.map(n => html`<option value="${n}"></option>`)}</datalist>`, { goi: 'Chọn hoặc gõ loại mới' })}
         ${DvCung.o(x, nguoi)}
-        ${o('Tên đội ngoài', html`<input name="lam_ngoai" maxlength="60" autocomplete="off" value="${x.lam_ngoai || ''}">`)}
+        ${o('Tên đội ngoài', html`<input name="lam_ngoai" maxlength="60" autocomplete="off" value="${x.ai ? '' : x.lam_ngoai || ''}">`)}
         ${o('Người duyệt Hải Phong', chon('duyet_id', duyet.map(u => [u.id, u.name]), x.duyet_id || '', { rong: 'Ai có quyền duyệt cũng được' }))}
         ${[2, 3].map(n => o(`Người duyệt cấp ${n}`, chon(`duyet${n}_id`, duyet.map(u => [u.id, u.name]), x[`duyet${n}_id`] || '', { rong: 'Không có' }), { goi: n === 2 ? 'Có cấp 2 thì cấp 1 duyệt xong mới tới lượt' : '' }))}
         ${DvKq.oThem(x, duyet)}
@@ -167,9 +167,9 @@ const Dv = (() => {
         if ($('[name=ly_do_han]', d)?.closest('.o').hidden === false) { if ((f.ly_do_han || '').length < 5) { $('[name=ly_do_han]', d).focus(); throw new Error('Ghi lý do lùi hạn, ít nhất 5 chữ cái'); } } else delete f.ly_do_han;
         if (kh) Object.assign(f, { lam: '', khach_duyet: false }, chiaDuoc ? { chia: true, dt_duyet: '' } : {}); else if (chiaDuoc) f.dt_lam = '';
         if (f.lam === 'ngoai' && !f.lam_ngoai) { $('[name=lam_ngoai]', d).focus(); throw new Error('Nhập tên đội làm'); }
-        const { lam: ai, ...g } = f; g.ho_tro = (f.ho_tro || []).map(Number); g.cung = kh ? [] : docCung(); g.dong = kh ? [] : DvKq.docThem(d); g.mot_ky = f.mot_ky === '1';
-        await api.post('/api/dv/hm', { ...g, ...(h ? { id: h.id, updated: h.updated } : { ma_gui: maGui }), lam_id: ai === 'ngoai' ? '' : ai, lam_ngoai: ai === 'ngoai' ? f.lam_ngoai : '' });
-        App.toast(h ? 'Đã lưu' : 'Đã thêm hạng mục'); await sau();
+        const { lam: ai, ai: nsAi, ...g } = f; g.ho_tro = (f.ho_tro || []).map(Number); g.cung = kh ? [] : docCung(); g.dong = kh ? [] : DvKq.docThem(d); g.mot_ky = f.mot_ky === '1';
+        const r = await api.post('/api/dv/hm', { ...g, ...(h ? { id: h.id, updated: h.updated } : { ma_gui: maGui }), lam_id: ['ngoai', 'ai'].includes(ai) ? '' : ai, lam_ngoai: ai === 'ngoai' ? f.lam_ngoai : ai === 'ai' && h?.ai ? h.lam_ngoai : '' });
+        if (ai === 'ai' && nsAi !== h?.ai) await DvAi.giao([h ? h.id : r.id], nsAi); else App.toast(h ? 'Đã lưu' : 'Đã thêm hạng mục'); await sau();
       } });
   };
 

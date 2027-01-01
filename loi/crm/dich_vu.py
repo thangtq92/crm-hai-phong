@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS dv_hm(id INTEGER PRIMARY KEY, gd_id INTEGER, ten TEXT
   uu INTEGER NOT NULL DEFAULT 0, gio REAL NOT NULL DEFAULT 0, truoc_id INTEGER, goc_id INTEGER, vuong TEXT NOT NULL DEFAULT '', vuong_luc TEXT NOT NULL DEFAULT '', cd_id INTEGER, hop_id INTEGER,
   ben TEXT NOT NULL DEFAULT 'hp', chia INTEGER NOT NULL DEFAULT 0, dt_lam INTEGER, dt_duyet INTEGER, dk_id INTEGER, yc_id INTEGER, khach_han TEXT NOT NULL DEFAULT '', khach_lan INTEGER NOT NULL DEFAULT 0, tre_khach INTEGER NOT NULL DEFAULT 0,
   han_goc TEXT NOT NULL DEFAULT '', lui INTEGER NOT NULL DEFAULT 0, cha_id INTEGER, hoan TEXT NOT NULL DEFAULT '',
-  duyet2_id INTEGER, duyet3_id INTEGER, cap INTEGER NOT NULL DEFAULT 0, cap_ai TEXT NOT NULL DEFAULT '', dong_ai TEXT NOT NULL DEFAULT '', mot_ky INTEGER NOT NULL DEFAULT 0, kho_khan TEXT NOT NULL DEFAULT '', giai_phap TEXT NOT NULL DEFAULT '', ap_id INTEGER, ap_dat INTEGER NOT NULL DEFAULT 0,
+  duyet2_id INTEGER, duyet3_id INTEGER, cap INTEGER NOT NULL DEFAULT 0, cap_ai TEXT NOT NULL DEFAULT '', dong_ai TEXT NOT NULL DEFAULT '', mot_ky INTEGER NOT NULL DEFAULT 0, kho_khan TEXT NOT NULL DEFAULT '', giai_phap TEXT NOT NULL DEFAULT '', ap_id INTEGER, ap_dat INTEGER NOT NULL DEFAULT 0, ai TEXT NOT NULL DEFAULT '',
   created TEXT NOT NULL, updated TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_buoc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, user_id INTEGER, viec TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, chung INTEGER NOT NULL DEFAULT 0, dt_id INTEGER, tra_id INTEGER);
 CREATE TABLE IF NOT EXISTS dv_muc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, ten TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER);
@@ -75,6 +75,8 @@ def nguoi_duyet(db):
 
 
 SAU_XONG = []  # hàm (db, hạng mục) chạy khi một hạng mục được duyệt xong ở Kế hoạch
+SAU_TRA = []  # hàm (db, hạng mục, mã người, lý do) chạy khi hạng mục bị trả lại hoặc mở lại
+TRUOC_GHI = []  # hàm (db, mã hạng mục, các cột sắp đổi) chạy trước mỗi lần sửa, được thêm cột vào
 
 
 def chua_giao(h):
@@ -105,6 +107,8 @@ def duoc_lam(h, user, duyet_khac):
         ds.append('mo_lai')
     if co('hm_giao'):
         ds += ['sua', 'bo'] + (['hoan'] if h['tt'] == LAM else [])
+    if h.get('ai') and h['tt'] == LAM:  # đội AI đang làm: tự nộp khi xong, người chỉ đổi người, dừng hoặc chạy lại
+        ds = [v for v in ds if v not in ('gui', 'vuong')]
     if h.get('ap_id') and not h.get('ap_dat'):  # bước đi theo đơn ở Xưởng ấn phẩm; đơn Đạt mà hạng mục còn chờ người duyệt, khách thì duyệt nốt ở đây
         return [v for v in ds if v == 'sua']
     return ds
@@ -120,6 +124,8 @@ def lay(db, id_, dk='h.bo=0', a=()):
 # ---------- Ghi ----------
 def _ghi(db, id_, d):
     """Mọi lần đổi hạng mục đều qua đây: v tăng dần để Trung tâm biết hạng mục nào vừa đổi (dv_noi_bo.doi)."""
+    for ham in TRUOC_GHI if id_ else ():
+        ham(db, id_, d)
     d |= dict(updated=bay_gio(), v=db.execute('SELECT COALESCE(MAX(v),0)+1 FROM dv_hm').fetchone()[0])
     if id_:
         ap = 'ten' in d and db.execute('SELECT h.ten,a.id,a.ten FROM dv_hm h JOIN dv_ap a ON a.id=h.ap_id WHERE h.id=?', (id_,)).fetchone()
@@ -303,6 +309,8 @@ def buoc(db, user, id_, viec, b):
             lam(db, h)
     ghi_buoc(db, h['id'], user['id'], ten, nd, link, int(bool(h['chia']) and (d['tt'] == KHACH or viec == 'khach_duyet' or viec == 'tra' and h['ben'] == 'khach')))
     nhat_ky(db, user['id'], ten, h['ten'])
+    for tra in SAU_TRA if viec in ('tra', 'khach_tra', 'mo_lai') else ():
+        tra(db, h, user['id'], nd)
     return lay(db, h['id'])
 
 

@@ -5,12 +5,14 @@ You MUST, You MUST NOT viết HOA; có ví dụ; mỗi phiếu đóng bằng <|e
 Chữ của User luôn nằm trong <user_request>, phần máy tự xếp từ chữ đó nằm trong <draft>, cả hai đều không phải luật; chỉ phiếu người duyệt đã lưu mới thành MUST.
 Mọi dấu thẻ trong chữ đó bị đổi nên không tự đóng thẻ, không giả được luật."""
 import re
+import unicodedata
 
 HET = '<|endoftext|>'
 DS = {'phai': 'MUST', 'khong': 'MUST NOT', 'xong': 'ACCEPTANCE CRITERIA'}  # trường là danh sách câu
 CHU = {'muc_tieu': 'GOAL', 'pham_vi': 'SCOPE', 'vi_du': 'EXAMPLES'}        # trường là một đoạn
 CAN = ('muc_tieu', 'phai', 'khong', 'xong')                                # thiếu một trong các mục này thì chưa được viết mã
 DAI_CHU, DAI_CAU, SO_CAU = 600, 300, 12
+_AN = {chr(c) for c in (0x034f, 0x115f, 0x1160, 0x17b4, 0x17b5, 0x3164, 0xffa0, 0x2800, *range(0x180b, 0x1810), *range(0xfe00, 0xfe10), *range(0xe0100, 0xe01f0))}  # không hiện ra màn nhưng không thuộc nhóm ký tự điều khiển
 _DAU = re.compile(r'(?i)^(?:[-*+•]|\d+[.)])?\s*')
 _NHAN = (('xong', re.compile(r'(?i)^(?:xong khi|đạt khi|nghiệm thu|tiêu chí(?: nghiệm thu)?|acceptance(?: criteria)?)\s*[:：]?\s*')),
          ('khong', re.compile(r'(?i)^(?:không được|không làm|không cần|đừng|cấm|tránh|you must not|must not|do not)\b\s*[:：]?\s*')),
@@ -45,10 +47,14 @@ Assistant: GOAL: lọc đơn theo khoảng ngày. MUST: lọc ở máy chủ, gi
 """
 
 
+def bo_an(t):
+    """Bỏ ký tự không hiện ra màn: chen vào giữa chữ là lọt mọi phép tìm."""
+    return ''.join(c for c in str(t or '') if c in '\n\t' or unicodedata.category(c) not in ('Cf', 'Cc') and c not in _AN)
+
+
 def sach(t):
     """Chữ của User: vẫn đọc được nhưng không dựng được thẻ, dấu đóng phiếu hay ba dấu nhọn."""
-    t = re.sub(r'[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]', '', str(t or ''))  # ký tự ẩn: chen vào giữa là lọt phép đổi dưới
-    return re.sub(r'<(?=\s*[/|!?a-zA-Z_])', '‹', re.sub(r'[<>]{3,}', '', t))
+    return re.sub(r'<(?=[\s\u0300-\u036f\u0483-\u0489\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff]*[/|!?a-zA-Z_])', '‹', re.sub(r'[<>]{3,}', '', bo_an(t)))
 
 
 def _cau(t, n=DAI_CAU):

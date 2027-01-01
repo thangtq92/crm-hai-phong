@@ -1,0 +1,64 @@
+[
+ {
+  "id": "lc-0201-lam-tiep-qt-th",
+  "luc": "2027-01-02T00:00",
+  "phien": "Cloud 02/01, lc, làm tiếp việc qt và th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "https://claude.ai/code/session_01XARyJrnpCoWen3dXMGKbr1",
+  "nhom": "golive",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "claude/project-thread-uo7bc9",
+  "ban": "12.4",
+  "hoi": "Tiếp tục các việc cũ và việc của mấy tài khoản qt, th trên git",
+  "ket_qua": "Bản 12.0 màn Website của th đã vào bản chính. Xong phiếu qt giao kiểm lại bản 11.9 và phần đặc tả đầy đủ, hội đồng phản biện của th, gom thành bản 12.4.",
+  "loai_vd": "",
+  "van_de": "Hai việc còn dở chưa làm tiếp được: chuyển cấu hình máy chủ ra khỏi kho mã cần khai trước trên máy của chủ dự án; màn Điều khiển đội chưa có mẫu.",
+  "giai_phap": "Giữ hai nhánh đó, nêu cho chủ dự án chọn.",
+  "phat_sinh": "Trong lúc làm có hai phiên khác gộp bản 12.1, 12.2, 12.3 nên bản này chờ lượt và nhận số 12.4.",
+  "bai_hoc": "Việc dở của tài khoản khác thì đọc dòng Sổ và phiếu trong nhánh đó trước, phần lớn nhánh cũ đã được bản sau thay.",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "Rà độc lập phần che mật khẩu, phiếu lệnh, hội đồng phản biện",
+    "ket_qua": "Không có lỗi nặng, 4 lỗi vừa và 5 nhóm lỗi nhẹ. Đã sửa các lỗi vừa và phần lớn lỗi nhẹ, có phép kiểm"
+   }
+  ],
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Gộp bản 12.0",
+    "luc": "2027-01-01T23:59"
+   },
+   {
+    "ten": "Kiểm lại 11.9, hội đồng phản biện",
+    "luc": "2027-01-02T00:16"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Việc dở của qt và th được làm xong và vào bản chính",
+   "pham_vi": "Các nhánh viec/qt-*, viec/th-* chưa gộp và phiếu giao lc",
+   "phai": [
+    "Soát nhánh nào còn việc thật",
+    "Kiểm đủ trước khi gộp",
+    "Ghi lại đúng dòng Sổ cũ"
+   ],
+   "khong": [
+    "Không đẩy vào nhánh của tài khoản khác",
+    "Không tự duyệt đưa lên trang chính",
+    "Không sửa đặc tả theo ý hội đồng khi chủ dự án chưa nhận"
+   ],
+   "xong": [
+    "Bài kiểm, thử tấn công đạt hết",
+    "Bản chính có phần việc của qt và th"
+   ],
+   "vi_du": ""
+  }
+ }
+]

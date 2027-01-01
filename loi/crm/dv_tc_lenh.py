@@ -73,6 +73,9 @@ def _dau_vao(skill, l):
 
 
 # ---------- Lệnh của từng luồng ----------
+DAN_THEM = []  # hàm (db, lượt, luồng) -> lời dặn nối vào cuối phần dặn, '' là không thêm
+
+
 def soan(db, l, k, vong):
     """l: dòng dv_tc_luot; k: luồng; vong: {gop_y, truoc (bản chốt vòng trước), lam (bản nháp), kiem: [(k, dict)]}. -> {ctx, he, nd, bo}: bối cảnh, phần dặn, phần dữ liệu, tệp nội bộ bị bỏ ra."""
     sk = db.execute('SELECT * FROM dv_tc_skill WHERE id=?', (l['skill_id'],)).fetchone()
@@ -97,6 +100,7 @@ def soan(db, l, k, vong):
         nd = [vao, cam, _the('ban_nhap', vong['lam']), *(_the('ban_kiem', _chu_kiem(d), f' nguoi="{TEN[q]}"') for q, d in vong['kiem'])]
     else:
         raise Loi('Luồng này không có lệnh')
+    he += ''.join('\n\n' + s for ham in DAN_THEM if (s := ham(db, l, k)))
     return dict(ctx=che(_boi_canh(gui, len(bo))), he=che(he), nd=che('\n\n'.join(s for s in nd if s)), bo=bo)
 
 

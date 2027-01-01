@@ -1,5 +1,5 @@
 """API quản lý dự án Dịch vụ: bảng việc, dòng thời gian, đội ngũ, báo cáo tuần, giao hàng loạt. Luật ở dv_quan_ly.py."""
-from . import api_dich_vu as A, dv_loc_ky, dv_quan_ly as ql, dv_suc, dv_vai
+from . import api_dich_vu as A, dv_ai, dv_loc_ky, dv_quan_ly as ql, dv_suc, dv_vai
 from .core import doc_int, hom_nay, route, rows
 
 COT = (('chua', "h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai=''"), ('lam', "h.tt=0 AND (h.lam_id IS NOT NULL OR h.lam_ngoai<>'')"), ('hp', 'h.tt=1'), ('khach', 'h.tt=2'), ('xong', 'h.tt=3'))
@@ -51,8 +51,8 @@ def tuan(x):
 
 @route('POST', '/api/dv/hm/loat', quyen='hm_giao')
 def loat(x):
-    so, bo_qua = ql.loat(x.db, x.user, x.body)
-    return {'so': so, 'bo_qua': bo_qua}
+    """{ids, dat, lui}. dat.ai: mã nhân sự AI hoặc 'tu', giao sau khi đổi các mục khác; kèm ai: {so, bo_qua, nguoi, tinh_trang} như POST /api/dv/ai."""
+    return dv_ai.loat(x.db, x.user, x.body)
 
 
 @route('POST', '/api/dv/hm/lap', quyen='hm_giao')
