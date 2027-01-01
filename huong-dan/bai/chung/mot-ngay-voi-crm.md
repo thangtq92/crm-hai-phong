@@ -35,7 +35,9 @@ Có dải màu vàng báo đơn nên gọi trước khi gửi thì bấm [[Xem �
 
 Nút [[Chăm sau mua]] ở đầu màn có sẵn khách tới lúc nên nhắn mua lại và tin để chép. Xem [Chăm sau mua để khách quay lại](khach-mua-mot-lan).
 
-Menu bên trái xếp mỗi nhóm một chủ đề: [[Hằng ngày]], [[Đơn và kho]], [[Chăm khách]], [[Marketing]], [[Quảng cáo]], [[Số liệu]]. Dự án không dùng nhóm nào thì nhóm đó không hiện. Menu dài quá thì bấm tên nhóm để gập bớt. Máy nhớ cho lần sau.
+Menu bên trái xếp mỗi nhóm một chủ đề: [[Hằng ngày]], [[Đơn và kho]], [[Chăm khách]], [[Marketing]], [[Quảng cáo]], [[Số liệu]]. Dự án không dùng nhóm nào thì nhóm đó không hiện. Menu dài thì các nhóm phía dưới gập sẵn, con số cạnh tên nhóm là số màn bên trong. Bấm tên nhóm để mở hoặc gập. Máy nhớ cho lần sau.
+
+Không nhớ một chức năng nằm ở đâu thì bấm [[Tìm chức năng]] ở đầu menu, trên máy tính có thể bấm phím Ctrl và K. Hộp hiện ra xếp đủ mọi chức năng theo từng nhóm, kể cả phần nhỏ nằm trong từng màn. Gõ vài chữ, không cần dấu, rồi bấm vào dòng cần tới. Chức năng bạn chưa được mở quyền thì không hiện.
 
 Màn nào mở nhiều thì ghim lên đầu menu, nhiều nhất 6 màn. Bấm [[Ghim menu]] ở đầu menu, tích các màn cần, bấm mũi tên lên để xếp thứ tự rồi [[Lưu]]. Mỗi dự án có danh sách ghim riêng, đổi máy vẫn còn. Trên điện thoại, màn đã ghim được giữ chỗ trước ở thanh dưới.
 
