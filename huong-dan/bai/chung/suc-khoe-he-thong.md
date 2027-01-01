@@ -244,7 +244,7 @@ Phần này chỉ người duyệt bản mới của công ty thấy, ở đầu
 Muốn biết ngay có bản mới không, bấm [[Kiểm tra bản mới]]. Máy chủ hỏi GitHub liền, vài giây sau kết quả hiện trên thanh kèm giờ kiểm. Hai lần bấm cách nhau 30 giây. Máy chủ vẫn tự hỏi 3 phút một lần để phần tự đưa lên chạy được. Đang bật tự đưa lên mà thấy bản đủ điều kiện thì bản đó lên luôn.
 
 1. Bấm [[Xem và duyệt]]. Đầu hộp cho biết đang từ bản nào sang bản nào, mấy cập nhật mới, mấy lỗi đã sửa, bao nhiêu phép kiểm đạt.
-2. Lướt [[Có gì mới]] và [[Cần biết trước khi lên]]. Mỗi mục một dòng, bấm vào mới hiện chi tiết. Hai phần này chỉ nêu điều mới so với bản đang chạy; phần đã có nằm ở [[Đã có từ bản trước]], bản gốc ở [[Ghi chú đầy đủ]].
+2. Lướt [[Có gì mới]] và [[Cần biết trước khi lên]]. Mỗi mục một dòng, bấm vào mới hiện chi tiết, hoặc bấm [[Mở hết]] để đọc cả nhóm. Hai phần này chỉ nêu điều mới so với bản đang chạy; phần đã có nằm ở [[Đã có từ bản trước]], bản gốc ở [[Ghi chú đầy đủ]].
 3. Nhập mật khẩu của bạn ở ô cuối hộp, lúc nào cũng thấy, rồi bấm [[Duyệt đưa lên]].
 4. CRM ngắt khoảng nửa phút rồi tự nối lại. Nên bấm lúc ít người dùng.
 

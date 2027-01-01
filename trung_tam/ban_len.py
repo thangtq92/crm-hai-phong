@@ -10,7 +10,7 @@ import json
 import os
 import re
 
-from . import golive, goi_thue, huong_dan_quyen as Q, nen, tai_khoan, thong_bao, yc_duyet as Y, yc_nv
+from . import golive, goi_thue, huong_dan_quyen as Q, man_hinh, nen, tai_khoan, thong_bao, yc_duyet as Y, yc_nv
 from .nen import bay_gio, ghi, one, rows
 
 TT, HET = 'trung-tam', 'tat-ca'
@@ -62,7 +62,7 @@ def _da_co(p, _moc):
 
 
 def tom_tat(m):
-    """Bản đang chờ, so với những gì đã lên, cho hộp duyệt: {tu: số bản đang chạy, tom, moi|sua|ton|nguy: [{ten, ct, noi}] chỉ dòng lần đầu có, cu: [dòng đã có từ bản trước]}.
+    """Bản đang chờ, so với những gì đã lên, cho hộp duyệt: {tu: số bản đang chạy, tom, moi|sua|ton|nguy: [{ten, ct, noi, hinh: biểu tượng của màn được nhắc tới}] chỉ dòng lần đầu có, cu: [dòng đã có từ bản trước]}.
     Ghi chú chép lại dòng của các bản trước, nên in cả ra thì người duyệt không thấy đâu là phần mới."""
     p = golive.tep_nguon()
     tu, da = _da_co(p, os.path.getmtime(p)) if p else ('', {n: set() for n in NHOM})
@@ -77,7 +77,8 @@ def tom_tat(m):
                 kq['cu'].append(chu)
                 continue
             c = re.match(r'(.{24,120}?)(?::|\.)\s+(.+)$', chu, re.S)  # cụm quá ngắn trước dấu hai chấm không đủ làm tên, hai dòng dễ trùng tên nhau
-            kq[n].append({'ten': (c[1] if c else chu).rstrip('.'), 'ct': c[2][:1].upper() + c[2][1:] if c else '', 'noi': [ten_da[d] for d in (k or {}).get('da', []) if d in ten_da]})
+            kq[n].append({'ten': (c[1] if c else chu).rstrip('.'), 'ct': c[2][:1].upper() + c[2][1:] if c else '', 'noi': [ten_da[d] for d in (k or {}).get('da', []) if d in ten_da],
+                          'hinh': next((man_hinh.MAN[i][2] for i in (k or {}).get('man', []) if i in man_hinh.MAN), '')})
     return kq
 
 
