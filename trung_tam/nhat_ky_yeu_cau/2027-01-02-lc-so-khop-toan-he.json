@@ -1,0 +1,578 @@
+[
+ {
+  "id": "lc-0201-so-khop-toan-he",
+  "luc": "2027-01-02T00:45",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Loại bỏ những nội dung trùng nhau. Kiểm soát toàn bộ dữ liệu chính xác trên hệ thống, các báo cáo, con số cần phải khớp nhau. (kèm ảnh Lộ trình phần mềm, Đang làm 67)",
+  "phieu": {
+   "muc_tieu": "Mỗi việc hiện một lần, một con số ở mọi màn, báo cáo đều ra cùng giá trị",
+   "pham_vi": "Lộ trình, Phòng Claude, Tổng quan, Dashboard, Đơn, Khách, Báo cáo, Kho, Nhân sự, Giao việc, dự án dịch vụ",
+   "phai": [
+    "Việc trùng gộp thành một dòng, vẫn mở được từng phần",
+    "Ô đếm bằng số dòng khi bấm vào",
+    "Cùng tên thì cùng cách tính, khác cách tính thì màn ghi rõ",
+    "Mỗi chỗ sửa có phép kiểm"
+   ],
+   "khong": [
+    "Bịa số, lấp số thiếu",
+    "Đổi giá, lương, quyền, khai báo dự án, xóa dữ liệu khi chưa được đồng ý riêng",
+    "Tự đổi luật tính thành tích, doanh số, mục tiêu"
+   ],
+   "xong": [
+    "Lộ trình không còn hai dòng cùng câu",
+    "Kiểm trọn bộ và thử tấn công đạt hết",
+    "Chỗ cần chủ dự án chọn đã nằm ở Duyệt việc"
+   ],
+   "vi_du": "Năm dòng giống hệt câu hỏi về tài khoản thứ ba ở ngăn Đang làm còn một dòng Gồm mấy phần"
+  },
+  "ket_qua": "Đang ghép các luồng sửa.",
+  "loai_vd": "loi",
+  "van_de": "Một câu giao chia cho nhiều người thì mỗi phiếu chép nguyên câu, nên Lộ trình đếm nhiều lần. Nhiều màn tự viết câu đếm riêng nên lệch ở đơn chờ xác nhận, khách để lại số, mốc chăm dồn, giá vốn 0đ.",
+  "giai_phap": "Gộp theo câu và mã việc. Đưa cách đếm về một chỗ dùng chung, chỗ nào khác cách tính thì màn ghi rõ. Chỗ đụng luật tính tiền, thành tích, quyền thì gửi Duyệt việc.",
+  "phat_sinh": "Một chỗ ở màn Duyệt việc chưa sửa vì trùng tệp với nhánh viec/lc-doi-tu-giao.",
+  "bai_hoc": "kn-chep-nguyen-cau-giao, kn-dem-rieng-moi-man",
+  "duyet": [],
+  "ban": "",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "19 luồng soi từng nhóm màn, mỗi lỗi có số chạy thử",
+    "ket_qua": "xong, 19 báo cáo"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "11 luồng sửa, mỗi luồng một nhánh riêng",
+    "ket_qua": "xong, mỗi luồng có bài kiểm mới"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Soi 20 luồng",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Viết xong, ghép 11 luồng",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm độc lập và sửa",
+    "luc": ""
+   },
+   {
+    "ten": "Trọn bộ kiểm, thử tấn công",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-chia-20-luong",
+  "luc": "2027-01-02T00:52",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Chia 20 luồng xử lý cho nhanh",
+  "ket_qua": "20 luồng soi cùng lúc, rồi 11 luồng sửa song song, mỗi luồng giữ tệp riêng. Phần nào xong ghép trước.",
+  "loai_vd": "gioi_han",
+  "van_de": "Máy 4 nhân nên bài kiểm nặng phải chờ nhau: luồng sửa đầu xong sau 17 phút, các luồng sau tới 75 phút.",
+  "giai_phap": "Mỗi luồng một thư mục riêng, xếp hàng chạy kiểm. Lần sau soi thì mở nhiều, viết mã thì ít luồng hơn.",
+  "phat_sinh": "Ba tệp hai luồng cùng sửa, gộp tay giữ đủ hai phần.",
+  "bai_hoc": "Mở nhiều luồng lợi khi đọc và soi. Viết mã và chạy kiểm trên máy 4 nhân thì thêm luồng không nhanh hơn.",
+  "duyet": [],
+  "ban": "",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "19 luồng soi từng nhóm màn, mỗi lỗi có số chạy thử",
+    "ket_qua": "xong, 19 báo cáo"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "11 luồng sửa, mỗi luồng một nhánh riêng",
+    "ket_qua": "xong, mỗi luồng có bài kiểm mới"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Soi 20 luồng",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Viết xong, ghép 11 luồng",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm độc lập và sửa",
+    "luc": ""
+   },
+   {
+    "ten": "Trọn bộ kiểm, thử tấn công",
+    "luc": ""
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-mot-khach-hai-hang-viec",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Khách Msmile vừa ở Chăm sau mua vừa có việc mời mua",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Một khách đang hiện ở cả Chăm sau mua và Việc hôm nay thì bấm Đã gửi có đóng luôn việc kia không?",
+  "giai_phap": "Nên đóng luôn, để nhân viên không nhắn một khách hai lần.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-xong-dung-han",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Xong đúng hạn: màn Điểm tính lúc nộp, Vinh danh và Văn phòng tính lúc duyệt",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Xong đúng hạn tính theo lúc nhân viên nộp hay lúc quản lý duyệt?",
+  "giai_phap": "Nên theo lúc nộp, để quản lý duyệt chậm không làm nhân viên bị trễ. Điểm đang tính như vậy. Xếp hạng Vinh danh sẽ đổi.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-ty-le-hoan-huy",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Ô Hoàn, hủy ở Tổng quan lấy đơn hoàn trong kỳ chia đơn tạo trong kỳ, khác Dashboard dự án",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Tỷ lệ Hoàn, hủy ở Tổng quan có đổi sang tính trên cùng một đợt đơn không?",
+  "giai_phap": "Nên đổi: đơn tạo trong kỳ, bao nhiêu đơn hoàn, hủy. Mục tiêu đang đặt theo số này sẽ đổi theo, nên cần xem lại đích.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-khach-da-mua-so-cu",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Khách đã mua, mua lại của Msmile: Tổng quan tính cả sổ đơn cũ, Báo cáo thì không",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Khách đã mua của Msmile có tính cả khách trong sổ đơn cũ không?",
+  "giai_phap": "Nên tính cả, vì khách đó đã mua thật. Báo cáo dự án sẽ tăng cho bằng Tổng quan.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-tin-sang-giam-doc",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Tin tóm tắt sáng gửi Giám đốc cộng mọi dự án, màn Tổng quan chỉ cộng dự án người đó tham gia",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Tin tóm tắt sáng của Giám đốc có chỉ cộng dự án người đó tham gia không?",
+  "giai_phap": "Nên chỉ cộng dự án người đó tham gia, cho khớp màn và đúng quyền xem. Việc này đổi quyền nên cần chủ dự án chọn.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-so-cua-sale-theo-ai",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Đơn chưa thu và biểu đồ Sản phẩm của nhân viên: nơi tính theo người bán, nơi theo người phụ trách khách",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Số của một nhân viên tính theo người bán đơn hay người đang phụ trách khách?",
+  "giai_phap": "Nên theo người bán đơn, như doanh số. Khách đổi người phụ trách thì số cũ không chạy theo.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-gan-doanh-so-camp",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Doanh số theo camp: Quảng cáo gán theo hồ sơ khách, Phân tích gán theo UTM trên đơn POS Cake",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Doanh số của camp gán theo UTM trên đơn hay theo nguồn ở hồ sơ khách?",
+  "giai_phap": "Nên theo UTM trên đơn, đơn không có UTM thì mới lấy hồ sơ khách. Số chấm camp sẽ đổi. Hiện hai màn đã ghi rõ mình gán theo gì.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-sua-ca-sau-chot-cong",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Công đã chốt mà sửa ca thì công chuẩn của bảng lương chưa duyệt vẫn đổi",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Lương chưa duyệt có giữ công chuẩn lúc chốt công không?",
+  "giai_phap": "Nên giữ theo lúc chốt. Muốn đổi thì mở chốt, sửa ca rồi chốt lại. Việc này đổi cách tính lương.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-doi-ca-tinh-lai-phep",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Đổi ca sau khi đơn phép đã duyệt thì số công trên đơn không tính lại",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Đổi ca có tính lại số công trên đơn phép đã duyệt không?",
+  "giai_phap": "Nên tính lại và báo cho người có đơn, để số phép còn lại đúng với lịch mới.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-thieu-gio-chuyen-can",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Người thiếu giờ một ngày vẫn có thể đứng hạng Chuyên cần",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Người thiếu giờ một ngày có được xếp hạng Chuyên cần không?",
+  "giai_phap": "Nên không, vì mục này dành cho người đi đủ, không muộn, không vắng.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-hoan-theo-ma-tra-truoc",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Tỷ lệ hoàn theo mã của Msmile bỏ đơn trả trước, ô tổng thì có",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Tỷ lệ hoàn theo mã của Msmile có đếm đơn khách trả trước không?",
+  "giai_phap": "Nên đếm, để các dòng cộng lại bằng ô tổng. Điểm chấm camp có thể đổi nhẹ.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-toc-do-ban-don-cho",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Tốc độ bán dùng gợi ý nhập hàng đang gồm đơn chờ xác nhận",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Tốc độ bán để gợi ý nhập hàng có bỏ đơn chờ xác nhận không?",
+  "giai_phap": "Nên giữ như đang chạy: đơn chờ vẫn cần hàng, bỏ đi dễ thiếu hàng. Màn đã ghi rõ gồm đơn chờ.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-lai-don-thieu-mon",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Đơn không ghi món hoặc có món chưa nối mã: Phân tích vẫn ra lãi, Lãi thật và Quảng cáo ghi thiếu",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Phân tích có để trống lãi khi đơn thiếu món hoặc món chưa nối mã không?",
+  "giai_phap": "Nên để trống và ghi rõ thiếu mấy đơn, vì lãi đang cao hơn thật. Nối đủ mã thì số tự hiện lại.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-khach-moi-trong-kho",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Khách mới của An Cung, Thezela gồm cả khách trong kho có đơn POS Cake, Tổng khách thì không",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Khách mới có tính khách còn trong kho mà đã có đơn không?",
+  "giai_phap": "Nên tính vào cả Khách mới và Tổng khách, vì đã có đơn là khách thật.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-phieu-nguoi-khac-lam",
+  "luc": "2027-01-02T02:20",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Phiếu giao cho tài khoản này nhưng tài khoản khác mở nhánh làm thay",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Người khác mở nhánh làm thay thì phiếu có tự chuyển tên sang người đó không?",
+  "giai_phap": "Nên tự chuyển và ghi lại ai giao cho ai, để số việc của từng tài khoản đúng.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi soát số",
+    "luc": "2027-01-02T01:05"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ }
+]
