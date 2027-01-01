@@ -1,4 +1,4 @@
-"""Kiểm Phòng phát triển hệ thống: ai xem được, tên 12 agent khớp kho mã, việc về đúng agent, chỗ kẹt có số chứng minh, chưa có tin thì không báo bằng 0, tệp màn tải được.
+"""Kiểm Phòng phát triển hệ thống: ai xem được, tên 14 agent khớp kho mã, việc về đúng agent, chỗ kẹt có số chứng minh, chưa có tin thì không báo bằng 0, tệp màn tải được.
 Chạy: python -X utf8 -B trung_tam/kiem/phong_lap_trinh_kiem.py"""
 import datetime as dt
 import json
@@ -35,7 +35,7 @@ with May(8757) as m:
     q = m.nguoi('quyetthang')
     ma, r = q.get(D)
     vai = {v['ma']: v for v in r.get('vai', [])}
-    kt('người giao việc xem được, đủ Leader dự án và 12 agent, hai phó dự án rồi điều phối đứng ngay sau Leader dự án', ma == 200 and [v['so'] for v in r['vai']] == [0, 11, 12, 10, *range(1, 10)] and [v['ma'] for v in r['vai'][1:4]] == ['pho-xay-dung', 'pho-chat-luong', 'dieu-phoi'], ma)
+    kt('người giao việc xem được, đủ Leader dự án và 14 agent, hai phó dự án rồi điều phối đứng ngay sau Leader dự án', ma == 200 and [v['so'] for v in r['vai']] == [0, 11, 12, 10, *range(1, 10), 13, 14] and [v['ma'] for v in r['vai'][1:4]] == ['pho-xay-dung', 'pho-chat-luong', 'dieu-phoi'], ma)
     tep = {f[:-3] for f in os.listdir(os.path.join(GOC, '.claude', 'agents')) if f.endswith('.md')}
     kt('tên agent trên màn khớp bản mô tả trong .claude/agents', set(vai) - {'truong'} == tep, set(vai) ^ tep)
     # Kiến thức nạp cho đội: đường dẫn nhắc tới phải có thật, agent nào cũng được chỉ tới bộ tri thức và lệnh tra cứu
@@ -171,7 +171,7 @@ with May(8757) as m:
     man = doc('trung_tam', 'web', 'js', 'phong-lap-trinh.js') + doc('trung_tam', 'web', 'js', 'van-phong.js')
     kt('các tệp màn mở mới tải đều có và được nhắc tới', all(os.path.exists(os.path.join(WEB, *p.split('/'))) and (p.split('/')[1] if p.startswith('img') else p.split('/')[1].rsplit('.', 1)[0]) in man + doc('trung_tam', 'web', 'js', 'pl-san.js') for p in ('js/pl-san.js', 'js/pl-kich-ban.js', 'js/pl-mat-bang.js', 'js/pl-anh.js', 'css/phong-lap-trinh.css', 'img/pl-san.jpg', 'img/pl-dinh.png')))
     hinh = {v['ma']: doc('trung_tam', 'web', 'img', f"dt-{v['ma']}.svg") for v in q.get(D)[1]['vai'] if os.path.exists(os.path.join(WEB, 'img', f"dt-{v['ma']}.svg"))}
-    kt('mỗi agent có gương mặt riêng, không lẫn mã chạy, biết đứng yên khi máy tắt chuyển động', len(hinh) == 13 == len(set(hinh.values())) and all('<script' not in s and 'http' not in s.replace('http://www.w3.org/2000/svg', '') and 'prefers-reduced-motion' in s for s in hinh.values()), sorted(hinh))
+    kt('mỗi agent có gương mặt riêng, không lẫn mã chạy, biết đứng yên khi máy tắt chuyển động', len(hinh) == 15 == len(set(hinh.values())) and all('<script' not in s and 'http' not in s.replace('http://www.w3.org/2000/svg', '') and 'prefers-reduced-motion' in s for s in hinh.values()), sorted(hinh))
     # Nhận diện: màu bước ở mặt bằng và ở css là một, đều nằm trong bảng màu thương hiệu; gương mặt không còn áo, nền ngoài bộ màu
     hop = lambda x: int(x[1:3], 16) <= int(x[3:5], 16) <= int(x[5:7], 16)  # noqa: E731  dải xanh Hải Phong: đỏ ít nhất, lam nhiều nhất
     goc_mau = dict(re.findall(r"(\w+): '(#\w{6})'", re.search(r'VP\.MAU = \{(.*?)\}', doc('trung_tam', 'web', 'js', 'vp-do.js'))[1]))

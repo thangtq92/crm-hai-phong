@@ -4,6 +4,7 @@ import json
 
 from . import bao_tin, dich_vu, dv_bai, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
+from .dv_ai_doi import DOI
 
 TT = {'nhap': 'bản nháp', 'cho_ai': 'chờ AI làm', 'dang': 'đang chạy', 'cho_duyet': 'chờ duyệt', 'dat': 'đạt', 'tra_lai': 'trả lại', 'hong': 'hỏng', 'huy': 'đã hủy', 'nop': 'đã nộp về Kế hoạch, duyệt ở hạng mục'}
 LOC = {'dang': "l.tt IN('cho_ai','dang')", 'tra_lai': "l.vong>1 AND l.tt NOT IN('dat','huy','nop')"}  # bộ lọc rộng hơn trạng thái: đang chạy gồm cả chờ người dán; trả lại là đang làm lại từ vòng hai
@@ -47,7 +48,13 @@ def duoc_duyet(x, l):
 # ---------- Tạo ----------
 def _doc(x, b):
     """Kiểm phiếu yêu cầu -> dòng dv_tc_luot chưa lưu."""
-    db, sk = x.db, T.lay(x.db, 'skill', b.get('skill'))
+    db, ma = x.db, b.get('skill')
+    try:
+        sk = T.lay(db, 'skill', ma)
+    except Loi as e:
+        if not isinstance(ma, str) or ma not in DOI:
+            raise
+        raise Loi(f"Dự án chưa có kỹ năng của {DOI[ma]['nguoi']}, {DOI[ma]['ten']}. Nhờ quản lý vào Trợ lý chuyên môn, Kho bối cảnh, bấm Nhập gói bản mới, rồi giao lại. Cần ngay thì giao ở Kế hoạch, mục Giao cho nhân sự AI", 404) from e
     if not sk['bat']:
         raise Loi('Skill này đang tắt', 409)
     vao, o = b.get('dau_vao') or {}, {k['k']: k for k in json.loads(sk['dau_vao'])}

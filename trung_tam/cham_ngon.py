@@ -51,7 +51,7 @@ def lay():
 
 @route('GET', '/tt/api/cham-ngon', vai=('chu',))
 def xem(x):
-    return {'ds': lay(), 'chu_de': CHU_DE, 'dai': DAI, 'toi_da': TOI_DA, 'mau_hien': bool(cai_dat_ht.lay()['mau_hien'])}
+    return {'ds': lay(), 'chu_de': CHU_DE, 'dai': DAI, 'toi_da': TOI_DA, 'mau_hien': False}
 
 
 @route('POST', '/tt/api/cham-ngon', vai=('chu',))

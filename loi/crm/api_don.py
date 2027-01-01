@@ -44,7 +44,7 @@ def _tim(x, dk, a):
 
 def loc_don(x):
     """Đọc bộ lọc trên đường dẫn, kiểm phạm vi người gọi. Màn Đơn hàng và tệp xuất ra dùng chung nên luôn cùng một tập đơn."""
-    dk, a = ['1=1'], []
+    dk, a = [*don_so.CA_SO], []
     if not x.co('xem_het'):
         dk.append('c.owner_id=?')
         a.append(x.user['id'])

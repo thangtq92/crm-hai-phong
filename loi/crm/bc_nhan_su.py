@@ -12,6 +12,7 @@ from .bc_chung import DON, MUA, Ky
 from .cham_lai import DA_NOI
 from .core import Loi, cong_ngay, hom_nay, route, rows
 from .doanh_so import KHACH
+from .luat import bo_mau
 
 KIN = 3
 SO_THANG = 6
@@ -42,10 +43,11 @@ DUNG_HEN = """SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_han, SUM(status='xon
         AND (+status='xong' OR (+status='cho' AND due<?) OR (+status='huy' AND (tre=1 OR result='Gộp vào mốc sau')))"""
 
 
-def _so(db, tu, den):
-    """({id nhân viên: số thô trong kỳ}, đơn chưa rõ người bán {so_don, doanh_thu}). Chỉ phần đơn của id 0 được giữ, để tổng đội bằng Dashboard."""
+def _so(db, tu, den, ca_mau=True):
+    """ca_mau=False: bỏ khách mẫu, cho số nộp Trung tâm. ({id nhân viên: số thô trong kỳ}, đơn chưa rõ người bán {so_don, doanh_thu}). Chỉ phần đơn của id 0 được giữ, để tổng đội bằng Dashboard."""
     k, kq = (tu, cong_ngay(den, 1)), {}
     chua = dict(so_don=0, doanh_thu=0)
+    kh, don, viec = ('1', '1', '1') if ca_mau else (bo_mau(db, 'c.id'), bo_mau(db), bo_mau(db, 'customer_id'))
 
     def cong(sql, a):
         for r in db.execute(sql, a):
@@ -53,14 +55,14 @@ def _so(db, tu, den):
                 kq.setdefault(r['ai'], dict.fromkeys(SO, 0)).update({c: r[c] or 0 for c in r.keys() if c != 'ai'})
             elif 'doanh_thu' in r.keys():
                 chua.update({c: r[c] or 0 for c in chua})
-    cong(f'SELECT COALESCE(owner_id,0) ai, COUNT(*) nhan, SUM(chot) chot, SUM(dt) dt_nhan FROM ({_KHACH}) GROUP BY 1', k)
-    cong(f"SELECT COALESCE(o.user_id,0) ai, SUM(o.loai='Bán') so_don, SUM(o.total) doanh_thu FROM orders o WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1", k)
+    cong(f'SELECT COALESCE(owner_id,0) ai, COUNT(*) nhan, SUM(chot) chot, SUM(dt) dt_nhan FROM ({_KHACH} AND {kh}) GROUP BY 1', k)
+    cong(f"SELECT COALESCE(o.user_id,0) ai, SUM(o.loai='Bán') so_don, SUM(o.total) doanh_thu FROM orders o WHERE {DON} AND {don} AND o.created>=? AND o.created<? GROUP BY 1", k)
     cong(f"""SELECT COALESCE(user_id,0) ai, COUNT(*) lien_he, SUM{DA_NOI} noi, COUNT(DISTINCT substr(created,1,10)) ngay_lam
-        FROM activities WHERE type='lien_he' AND created>=? AND created<? GROUP BY 1""", k)
-    cong("SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_xong FROM tasks WHERE +status='xong' AND done_at>=? AND done_at<? GROUP BY 1", k)
+        FROM activities WHERE type='lien_he' AND {viec} AND created>=? AND created<? GROUP BY 1""", k)
+    cong(f"SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_xong FROM tasks WHERE +status='xong' AND {viec} AND done_at>=? AND done_at<? GROUP BY 1", k)
     # Đúng hẹn: cùng cách tính với Hiệu quả chăm lại (việc hẹn hôm nay chưa làm thì chưa tính)
     nay = hom_nay()
-    cong(DUNG_HEN + ' GROUP BY 1', (tu, min(den, nay), nay))
+    cong(f'{DUNG_HEN} AND {viec} GROUP BY 1', (tu, min(den, nay), nay))
     cong("""SELECT user_id ai, COUNT(*) so_phieu, SUM(total) diem_tong, SUM(violation='Có') vi_pham
         FROM scores WHERE rank<>? AND call_date>=? AND call_date<=? GROUP BY 1""", (CHUA_DU, tu, den))
     cong("""SELECT user_id ai, COUNT(*) xin_lan, SUM(discount) xin_tien, SUM(status IN('duyet','da_dung')) xin_duyet, SUM(status='tu_choi') xin_tu_choi,

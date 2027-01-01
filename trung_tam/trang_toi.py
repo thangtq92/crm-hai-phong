@@ -1,6 +1,6 @@
 """Trang của tôi: màn đầu tiên của mỗi người sau khi đăng nhập. Số của chính mình trong ngày, chấm công, doanh số bảy ngày, câu của ngày.
 Việc được giao lấy từ /tt/api/viec/toi, bảng Vinh danh lấy từ /tt/api/vinh-danh, để phần nào xong trước hiện trước."""
-from . import cai_dat_ht, cham_ngon, du_an, gom, hoi_tham, mau_hien, nguoi_moi, tai_khoan, toan_canh, vinh_danh
+from . import cham_ngon, du_an, gom, hoi_tham, nguoi_moi, tai_khoan, toan_canh, vinh_danh
 from . import ns_nen as N
 from .gom import _cong
 from .nen import Loi, bay_gio, hom_nay, route, rows
@@ -47,11 +47,18 @@ def _cong_ty(x, tu, den):
     nay, trong = hom_nay(), ','.join('?' * len(ids))
     ngay = {r[0]: r[1] for r in x.db.execute(f"SELECT ngay,SUM(gia_tri) FROM so_ngay WHERE khoa='doanh_so' AND ngay BETWEEN ? AND ? AND du_an_id IN({trong}) GROUP BY ngay", (_cong(nay, -6), nay, *ids))}
 
+    # Ngày chưa gom được thì None, không phải 0: chưa dự án nào có số của ngày đó, hoặc còn dự án đang chạy mà lượt lấy gần nhất là hôm trước
+    co = [d for d in ds if 'doanh_so' in d['ky']]
+
+    def cua_ngay(n):
+        du = co and any(d['luc'][:10] >= n for d in co) and all(d['luc'][:10] >= n for d in co if d['trang_thai'] == 'chay')
+        return ngay.get(n, 0) if du else None
+
     def tong(o, k):
         v = [d[o][k] for d in ds if k in d[o]]
         return sum(v) if v else None
     return {'tien': tong('ky', 'doanh_so'), 'don': tong('ky', 'don_moi'), 'khach': tong('ky', 'khach_moi'), 'tien_truoc': None if any(d['truoc_thieu'] for d in ds) else tong('truoc', 'doanh_so'),
-            'bay': [[n, None, ngay.get(n, 0)] for n in N.cac_ngay(_cong(nay, -6), nay)], 'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'tien': d['ky'].get('doanh_so'), 'don': d['ky'].get('don_moi'), 'nguon': d['nay'].get('nguon')} for d in ds],
+            'bay': [[n, None, cua_ngay(n)] for n in N.cac_ngay(_cong(nay, -6), nay)], 'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'tien': d['ky'].get('doanh_so'), 'don': d['ky'].get('don_moi'), 'nguon': d['nay'].get('nguon')} for d in ds],
             'dv': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'so': d['so'] and {k: d['so'][k] for k in ('tong', 'xong', 'tre')}} for d in tq['dv']]}
 
 
@@ -75,7 +82,7 @@ def _cong_cua(u):
 
 @route('GET', '/tt/api/trang-toi')
 def xem(x):
-    """?tu=&den= , bỏ trống là hôm nay. so: số của mình (None nếu chưa vào dự án nào); mau: so và bay là dữ liệu mẫu; cty: chỉ quản lý có."""
+    """?tu=&den= , bỏ trống là hôm nay. so: số của mình (None nếu chưa vào dự án nào); mau: luôn False, không còn số mẫu; cty: chỉ quản lý có, ngày chưa gom được trong cty.bay là None."""
     nay = hom_nay()
     tu, den = gom._ngay(x.q.get('tu'), nay), gom._ngay(x.q.get('den'), nay)
     if not tu <= den <= nay or _cong(tu, 92) < den:
@@ -84,10 +91,8 @@ def xem(x):
     co = [r for _, r in cua if r is not None]
     so = {k: sum(r.get(k) or 0 for r in co) for k in SO} if co else None
     cty = _cong_ty(x, tu, den) if x.la(*XEM_CTY) else None
-    bay, mau = _bay(cua, nay) if co else None, False
-    if not cua and not cty and cai_dat_ht.lay()['mau_hien']:
-        (so, bay), mau = mau_hien.ca_nhan(N.cac_ngay(_cong(nay, -6), nay)), True
+    bay = _bay(cua, nay) if co else None
     n = N.cua(x.user)
     phong = rows(N.db().execute('SELECT ten FROM phong WHERE id=?', (n['phong_id'],))) if n and n['phong_id'] else []
-    return {'tu': tu, 'den': den, 'luc': bay_gio(), 'ten': x.user['ten'], 'chuc': (n or {}).get('chuc_danh') or '', 'phong': phong[0]['ten'] if phong else '', 'so': so, 'bay': bay, 'mau': mau, 'cty': cty, 'cong': _cong_cua(x.user),
+    return {'tu': tu, 'den': den, 'luc': bay_gio(), 'ten': x.user['ten'], 'chuc': (n or {}).get('chuc_danh') or '', 'phong': phong[0]['ten'] if phong else '', 'so': so, 'bay': bay, 'mau': False, 'cty': cty, 'cong': _cong_cua(x.user),
             'du_an': [{k: d[k] for k in ('ma', 'ten', 'logo', 'duong', 'loi')} | {'tien': (r or {}).get('tien'), 'don': (r or {}).get('don'), 'nguon': d['nguon']} for d, r in cua], 'cham_ngon': cham_ngon.lay(), 'hoi_tham': hoi_tham.bat(), 'nguoi_moi': nguoi_moi.phan(x.user)}

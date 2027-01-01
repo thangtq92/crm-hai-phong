@@ -1,0 +1,2 @@
+/* Số đo AI trong Cài đặt tin nhắn khách (chat-cham.js), tải cùng gói số đo. Tiền tố cs- chung với chat-soan.css */
+.cs-do { display: grid; gap: 2px; margin: 10px 0; } .cs-do div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--vien); } .cs-do dd { display: grid; justify-items: end; margin: 0; text-align: right; } .cs-do small { font-size: 12.5px; white-space: nowrap; }

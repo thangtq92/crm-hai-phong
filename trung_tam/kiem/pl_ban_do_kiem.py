@@ -28,7 +28,7 @@ with May(0) as m:
     ma, d = q.get(A)
     kt('chưa có dự án nào vẫn mở được', ma == 200 and {'luc', 'dau', 'nut', 'day', 'phong', 'luong', 'vuong', 'chua'} <= set(d), d)
     kt('dấu ở đường hỏi nhịp trùng dấu của số', q.get(A + '/nhip')[1] == {'dau': d['dau']})
-    kt('đủ bốn phòng, đủ agent', [(p['ma'], len(p['vai'])) for p in d['phong']] == [('cn', 13), ('mkt', 12), ('media', 16), ('qc', 13)], [(p['ma'], len(p['vai'])) for p in d['phong']])
+    kt('đủ bốn phòng, đủ agent', [(p['ma'], len(p['vai'])) for p in d['phong']] == [('cn', 15), ('mkt', 14), ('media', 16), ('qc', 13)], [(p['ma'], len(p['vai'])) for p in d['phong']])
     kt('agent nào cũng có gương mặt, trạng thái đọc được', all(os.path.exists(os.path.join(GOC, 'trung_tam', 'web', 'img', f"dt-{v['ma']}.svg")) and v['ten_tt'] for p in d['phong'] for v in p['vai']))
     kt('chưa có dự án của công ty: agent ba đội là chưa đọc được, không ghi sẵn sàng', all(v['tt'] == 'khong_ro' and v['so'] is None for p in d['phong'][1:] for v in p['vai']))
 

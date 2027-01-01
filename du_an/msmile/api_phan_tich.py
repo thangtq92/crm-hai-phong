@@ -1,5 +1,5 @@
 """Phân tích Ads: một bộ lọc áp cho mọi số trên màn, cách tính theo tab "Phân tích Ads MSmile" của Google Sheet.
-Chỉ tính quảng cáo tin nhắn (mess=1). Tỷ lệ ads thực, hoa hồng thực theo mức cố định của Sheet, khác luật chấm điểm ở ads.py (dùng tỷ lệ hoàn thật)."""
+Chỉ tính quảng cáo tin nhắn (mess=1). Tỷ lệ ads thực, hoa hồng ước tính theo mức cố định của Sheet, khác luật chấm điểm ở ads.py (dùng tỷ lệ hoàn thật)."""
 import json
 import re
 from collections import defaultdict
@@ -117,7 +117,7 @@ def chi_so(o):
                 ty_le=None if not o['dt'] else round(ty_le_ads(c, o['dt']), 4), hoa_hong=hoa_hong(c, o['dt']) if c or o['dt'] else None)
 
 
-HOA_VON = CHIA_TY_LE / (CON_LAI * MUC_LAI)  # ROAS làm hoa hồng thực vừa bằng 0
+HOA_VON = CHIA_TY_LE / (CON_LAI * MUC_LAI)  # ROAS làm hoa hồng ước tính vừa bằng 0
 LECH = .3  # Facebook báo ít hoặc nhiều hơn đơn thật từ 30% doanh số thì nhắc
 CANH = ('khong', 'thieu', 'pos', 'nghi', 'du')  # thứ tự nặng trước
 

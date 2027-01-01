@@ -51,9 +51,9 @@
             <dl><dt>Từ đầu tháng</dt><dd class="so">${viet(M.da, 'gon')}</dd><dt title="Tính theo nhịp bán của các ngày đã qua, xét cả thứ trong tuần">Dự báo hết tháng</dt><dd class="so">${viet(M.du_bao, 'gon')}</dd><dt>Mục tiêu</dt><dd class="so">${M.muc_tieu ? viet(M.muc_tieu, 'gon') : App.la('chu') ? html`<button type="button" class="nut be" data-dat>Đặt mục tiêu</button>` : 'Chưa đặt'}</dd></dl>` : html`<p class="mo">Đang tính dự báo…</p>`}</section></div>
           <div class="dai-so tq-so ${cho}">${oSo({ ten: 'Đơn', so: viet(tong('don_moi')), doi: doiKy(tong('don_moi'), tr('don_moi')), phu: tong('don_moi') ? `${BD.tienGon(tong('doanh_so') / tong('don_moi'))} mỗi đơn` : '', giai: truocChu })}
             ${oSo({ ten: 'Khách mới', so: viet(tong('khach_moi')), doi: doiKy(tong('khach_moi'), tr('khach_moi')), phu: html`Tổng ${viet(gop(ds, x => x.nay.khach_tong))} khách`, giai: `Tổng không gồm khách trong kho, như màn Khách. ${truocChu}` })}
-            ${oSo({ ten: 'Khách cũ mua lại', so: vT(lai, 'pt'), doi: lai != null && laiT != null ? doiKy(lai, laiT, { diem: true }) : '', phu: T && gk(y => y.don_cu) != null ? `${viet(gk(y => y.don_cu))} đơn` : '', giai: 'Phần đơn đến từ khách đã từng mua' })}
+            ${oSo({ ten: 'Khách cũ mua lại', so: vT(lai, 'pt'), doi: lai != null && laiT != null ? doiKy(lai, laiT, { diem: true }) : '', phu: T && gk(y => y.don_cu) != null ? html`${viet(gk(y => y.don_cu))} đơn` : '', giai: 'Phần đơn đến từ khách đã từng mua' })}
             ${oSo({ ten: 'Hoàn, hủy', so: vT(hp, 'pt'), doi: hp != null && hpT != null ? doiKy(hp, hpT, { diem: true, nguoc: true }) : '', phu: T && hong != null ? [`${fmt.so(gk(y => y.hoan))} hoàn, ${fmt.so(gk(y => y.huy))} hủy`, thieu(coH, 'có số')].filter(Boolean).join(', ') : '', giai: `Đơn hoàn, hủy trong kỳ, kể cả đơn lên từ kỳ trước, chia cho tổng của chính số đó và số đơn lên trong kỳ chưa bị hoàn, hủy. ${truocChu}` })}
-            ${oSo({ ten: 'Chi quảng cáo', so: vT(chi, 'gon'), doi: chi != null && chiT != null ? doiKy(chi, chiT) : '', phu: chi ? `ROAS ${viet(dtAds / chi, 'lan')}` : '', giai: thieu(coAds.length, 'có số quảng cáo') || truocChu })}
+            ${oSo({ ten: 'Chi quảng cáo', so: vT(chi, 'gon'), doi: chi != null && chiT != null ? doiKy(chi, chiT) : '', phu: chi ? html`ROAS ${viet(dtAds / chi, 'lan')}` : '', giai: thieu(coAds.length, 'có số quảng cáo') || truocChu })}
             ${oSo({ ten: 'Hoa hồng ước tính', so: vT(hh, 'gon'), doi: hh != null && hhT > 0 ? doiKy(hh, hhT) : '', phu: thieu(coHh, 'có mức'), giai: 'Dự án có bảng Google Sheet thì theo công thức trên đó, dự án khác theo mức đã đặt ở Mục tiêu, hoa hồng' })}</div>`;
       };
 
@@ -124,7 +124,7 @@
         ve(el, html`<div class="dau"><div><h1>Tổng quan</h1><p class="mo tq-luc"><i class="tq-cham"></i>${ds.some(x => x.dang_lay) ? 'Đang lấy số mới' : luc ? 'Số lúc ' + gio(luc) : ''}, ${ds.length + dv.length} dự án</p></div>${App.la('chu') ? html`<button type="button" class="nut" data-dat>${icon('diem')}Mục tiêu, hoa hồng</button>` : ''}</div>
           ${thanhKy(k, tu, den)}
           ${tat.length ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>${tat.map(x => `${x.ten} ${x.trang_thai === 'tat' ? 'đang tắt' : 'đang mở lại'}, ${x.luc ? 'số dưới đây lấy lúc ' + gio(x.luc) : 'chưa lấy được số'}`).join('. ')}.</span></p>` : ''}
-          ${T?.du_an.some(x => x.mau) ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>${T.du_an.filter(x => x.mau).map(x => x.ten).join(', ')} đang có dữ liệu mẫu, các số tổng dưới đây gồm cả phần mẫu.</span></p>` : ''}
+          ${T?.du_an.some(x => x.mau) ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>${T.du_an.filter(x => x.mau).map(x => x.ten).join(', ')} đang có dữ liệu mẫu. Các số dưới đây không tính phần mẫu.</span></p>` : ''}
           ${hongT ? html`<p class="nhac do tt-duoi">${icon('canh')}<span>Chưa lấy được phần chi tiết: ${hongT}</span></p>` : ''}
           ${veTren(ds)}
           ${T ? html`<div class="tq-hai">${veCanh()}${veNay()}</div>` : hongT ? '' : html`<div class="tq-hai"><section class="khoi tq-cho"></section><section class="khoi tq-cho"></section></div>`}

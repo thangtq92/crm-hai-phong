@@ -1,4 +1,4 @@
-"""Nhân sự AI: 13 agent của Đội agent có tài khoản riêng, sổ việc riêng và tự duyệt chéo cho nhau. Chủ dự án yêu cầu 31/12/2026.
+"""Nhân sự AI: 15 agent của Đội agent có tài khoản riêng, sổ việc riêng và tự duyệt chéo cho nhau. Chủ dự án yêu cầu 31/12/2026.
 
 Tài khoản: tai_khoan.ai là mã agent, hoat_dong=0 và không có mật khẩu, nên không đăng nhập được, không chấm công, không tính lương, không tính vào số người dùng.
 Sổ việc (ai_viec): mỗi luồng Claude báo về có thẻ [mã agent] là một việc, giữ lâu dài để làm báo cáo tuần, tháng, quý, năm. Luồng không ghi thẻ thì không tính cho ai, không đoán.
@@ -14,7 +14,7 @@ TEN = {v['ma']: v['nguoi'] for v in DOI.VAI}  # tên người, ten_ai.py
 VAI = {v['ma']: v['ngan'] for v in (*DOI.VAI, *CA.VAI.values())}
 # Việc của ai thì ai duyệt. Việc đụng quyền, khóa của người viết mã thì Bảo mật duyệt; Leader dự án không có người duyệt trong đội, kết quả nộp thẳng cho Chủ hệ thống
 NGUOI_DUYET = {'lap-trinh-may': 'kiem-thu', 'lap-trinh-man': 'trai-nghiem', 'phan-tich-nghiep-vu': 'kien-truc', 'kien-truc': 'bao-mat', 'thiet-ke': 'trai-nghiem', 'trai-nghiem': 'phan-tich-nghiep-vu',
-               'kiem-thu': 'pho-chat-luong', 'bao-mat': 'pho-chat-luong', 'dua-len': 'pho-chat-luong', 'pho-xay-dung': 'pho-chat-luong', 'pho-chat-luong': 'truong', 'dieu-phoi': 'truong'}
+               'kiem-thu': 'pho-chat-luong', 'bao-mat': 'pho-chat-luong', 'dua-len': 'pho-chat-luong', 'pho-xay-dung': 'pho-chat-luong', 'pho-chat-luong': 'truong', 'dieu-phoi': 'truong', 'so-cuu': 'pho-chat-luong', 'canh-han-muc': 'truong'}
 NGUOI_SOAT = set(NGUOI_DUYET.values())
 VIET_MA = ('lap-trinh-may', 'lap-trinh-man')
 SOAT, KHONG_SOAT = re.compile(r'\b(kiểm|duyệt|soát|rà|xem lại|dùng thử)\b', re.I), re.compile(r'\s*(viết|sửa|thêm|đổi|dựng|tạo|chạy)\b', re.I)  # tên việc nào là lượt duyệt

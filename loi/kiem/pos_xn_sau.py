@@ -1,6 +1,7 @@
 """Đồng bộ Đã xác nhận với POS Cake, phần dễ mất tiền, dễ gửi nhầm: hai bên cùng sửa một lúc, khách hủy sau khi đã báo sang, đơn có từ trước lúc nối, tắt rồi bật lại, và nhãn trên màn."""
 import json
 import os
+import re
 import shutil
 import subprocess
 
@@ -19,7 +20,8 @@ console.log(JSON.stringify(JSON.parse(ds).map(xn => { const d = { status: 'Chờ
 
 def man(ok):
     """Điện thoại chỉ báo khi hỏng hoặc cần người làm. Đơn bình thường, đơn đang tự chạy thì không thêm gì."""
-    ok('danh sách trên điện thoại có gọi nhãn này', '${App.nhanXnHep(d)}' in open(os.path.join(WEB, 'js', 'don.js'), encoding='utf-8').read())
+    ok('danh sách trên điện thoại có gọi nhãn này', '${App.nhanXnHep?.(d) ?? \'\'}' in (chu := open(os.path.join(WEB, 'js', 'don.js'), encoding='utf-8').read()))
+    ok('dự án không nối nơi bán không nạp di-don.js: màn Đơn hàng gọi nhãn phải chịu được lúc chưa có hàm', not re.search(r'App\.nhanXn(Hep)?\(', chu))
     if not shutil.which('node'):
         return print('  nhãn trên điện thoại: CHƯA thử, máy này không có Node')
     ds = [None, dict(tt='cho', loi=''), dict(tt='dang', loi=''), dict(tt='loi', loi='Đơn đang khóa'), dict(tt='canh', loi=CANH)]

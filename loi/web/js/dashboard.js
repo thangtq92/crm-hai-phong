@@ -190,7 +190,7 @@ const Hinh = (() => {
       ganKy(el, doi);
       on(el, 'click', '[data-sang-thang]', () => { const [a, b] = ky.khoang('thang'); doi({ ky: 'thang', tu: a, den: b }); });
       on(el, 'click', '[data-kieu]', b => { kieu = b.dataset.kieu; veBieuDo($('.db-dt', than), dl, kieu); });
-      await tai();
+      await Promise.all([tai(), App.meta.du_an.ngay_dau && App.ngayDau(el)]); /* chủ công ty thuê phần mềm: năm việc ngày đầu (ngay-dau.js) */
       el._lamMoi = () => tai().then(() => danhDau(false)).catch(() => { });
     },
   });

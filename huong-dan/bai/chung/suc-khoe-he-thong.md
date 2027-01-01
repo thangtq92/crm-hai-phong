@@ -432,7 +432,7 @@ Mục thiếu bằng chứng nằm ở [[Đang theo dõi]], chưa cần bạn qu
 
 Báo cáo lấy từ Sổ yêu cầu của bản đang chạy, không ai nhập tay. Việc đang làm dở thì xem ở [[Điều phối]]. Thẻ [[Chưa ghi ai làm]] là việc cũ, lúc đó sổ chưa có mục này. Việc giao từ 31/12/2026 bắt buộc ghi ai làm, việc phát sinh và bài học.
 
-### Báo cáo đội AI: 13 nhân sự AI như nhân viên
+### Báo cáo đội AI: 15 nhân sự AI như nhân viên
 
 Mỗi nhân sự AI có tên người, vai ghi ngay bên cạnh hoặc bên dưới. Tên này chỉ để dễ gọi, không phải nhân viên thật.
 
@@ -446,7 +446,7 @@ Bước **Báo cáo**, thẻ **Đội AI**. Chọn Ngày, Tuần, Tháng, Quý h
 
 **Hai cổng của bạn giữ nguyên:** duyệt yêu cầu trước khi làm và duyệt bản trước khi lên. Đội AI chỉ kiểm chéo việc của nhau.
 
-**Nhóm chat của đội:** lần đầu máy tự lập nhóm HPG - Phòng Công Nghệ, chủ dự án làm trưởng nhóm, cả 13 nhân sự AI vào và chào mọi người. Muốn dùng nhóm khác thì chọn nhóm rồi bấm **Dùng nhóm này**. Mỗi sáng sau 8:15 có một tin chia việc, ai mới vào nhóm được chào. Đội tự nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Mỗi việc một chủ đề. Tin của đội không rung điện thoại. Bấm **Rời nhóm** để tắt.
+**Nhóm chat của đội:** lần đầu máy tự lập nhóm HPG - Phòng Công Nghệ, chủ dự án làm trưởng nhóm, cả 15 nhân sự AI vào và chào mọi người. Muốn dùng nhóm khác thì chọn nhóm rồi bấm **Dùng nhóm này**. Mỗi sáng sau 8:15 có một tin chia việc, ai mới vào nhóm được chào. Đội tự nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Mỗi việc một chủ đề. Tin của đội không rung điện thoại. Bấm **Rời nhóm** để tắt.
 
 Chú ý: ai trong nhóm cũng thấy tên việc đội đang làm. Muốn giao việc thì nhắc tên một nhân sự AI kèm việc cần làm, việc vào ngăn Chờ duyệt. Từ 7:30 đến 21:00, cứ 10 phút đội xem lại một lần: bản chờ duyệt, việc chờ nhận, lỗi đang mở, nhánh kiểm chưa đạt, có gì mới thì giao ngay trong nhóm. Việc đọc từ GitHub nên chậm khoảng 5 phút. Việc nào không ghi tên nhân sự AI thì sổ không tính cho ai.
 
@@ -461,9 +461,9 @@ Mỗi bài ghi chuyện gì xảy ra, vì sao, lần sau làm gì. Đọc theo m
 
 Phiên Claude sắp sửa tệp nào thì máy tự đưa ra bài học dính tới tệp đó.
 
-### Đội agent: 12 agent làm việc thế nào
+### Đội agent: 14 agent làm việc thế nào
 
-Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Ban dự án ngồi chung một phòng: Leader dự án giữ yêu cầu của bạn, hai phó dự án đỡ việc khi có nhiều luồng (một người lo luồng làm: phân tích, thiết kế, viết mã; một người lo luồng ra: kiểm, bảo mật, đưa lên), Điều phối chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong.
+Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Ban dự án ngồi chung một phòng: Leader dự án giữ yêu cầu của bạn, hai phó dự án đỡ việc khi có nhiều luồng (một người lo luồng làm: phân tích, thiết kế, viết mã; một người lo luồng ra: kiểm, bảo mật, đưa lên), Điều phối chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong. Ở phòng Đưa lên có thêm hai người. Canh hạn mức AI báo trước nơi sắp dùng hết trần. Sơ cứu: máy khách thuê báo lỗi thì người này xếp mức gấp và chỉ ai sửa, chỉ đọc mã lỗi và số đếm, không xem đơn hay khách của họ. Trần AI chỉ bạn đổi được.
 
 - [[Đang chạy]]: số thật lúc này, lấy từ phần Claude báo về, Duyệt việc và Golive. Chưa có việc nào báo về thì màn mở [[Mô phỏng]].
 - [[Mô phỏng]]: một việc mẫu đi hết năm bước, có cả lúc soát ra lỗi và trả lại đúng người. Đây không phải số thật. Dùng thanh dưới cùng để dừng, tua hoặc đổi tốc độ.
@@ -471,7 +471,7 @@ Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở ph�
 
 Bấm một agent để xem người đó nhận gì, trả gì, thế nào là xong và không được làm gì. Bấm tên phòng hoặc một dòng bên trái để tới đúng bước đó.
 
-Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười ba gương mặt, người có vòng quay quanh mặt là chắc chắn đang làm, vòng đỏ là việc đang hỏng. Dưới mỗi gương mặt là cấp bậc, thanh điểm tới cấp sau, huy hiệu đã đạt và một câu nói việc của người đó. "Đang trực" là việc đội giao trong nhóm chat theo số đo thật của phần mềm, như màn mở chậm hay lỗi đang mở. Cả mười ba người đều có phần trực riêng, ai đang trống thì nhận trước.
+Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười lăm gương mặt, người có vòng quay quanh mặt là chắc chắn đang làm, vòng đỏ là việc đang hỏng. Dưới mỗi gương mặt là cấp bậc, thanh điểm tới cấp sau, huy hiệu đã đạt và một câu nói việc của người đó. "Đang trực" là việc đội giao trong nhóm chat theo số đo thật của phần mềm, như màn mở chậm hay lỗi đang mở. Cả mười lăm người đều có phần trực riêng, ai đang trống thì nhận trước.
 
 Bấm một gương mặt để mở hồ sơ:
 

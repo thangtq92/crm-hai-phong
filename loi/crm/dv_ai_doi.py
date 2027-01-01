@@ -1,4 +1,4 @@
-"""Nhân sự AI nhận hạng mục: danh sách 54 người, chọn người hợp việc, kỹ năng nền, lời dặn giao tiếp cho nhau và cách đọc lời giao đó. Chạy việc ở dv_ai.py.
+"""Nhân sự AI nhận hạng mục: danh sách người của bốn phòng, chọn người hợp việc, kỹ năng nền, lời dặn giao tiếp cho nhau và cách đọc lời giao đó. Chạy việc ở dv_ai.py.
 
 Danh sách ở nhan_su_ai.json, do trung_tam/xuat_nhan_su_ai.py ghi ra, không sửa tay.
 Vai nào dự án đã nạp kỹ năng riêng ở Trợ lý chuyên môn (trùng mã) thì dùng bản đó, chưa có thì tự tạo kỹ năng nền từ mô tả vai, mã ai-<mã>. Quản lý sửa kỹ năng nền ở Trợ lý được, lần sau giữ bản đã sửa."""

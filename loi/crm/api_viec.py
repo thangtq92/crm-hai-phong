@@ -2,7 +2,7 @@
 import calendar
 import re
 
-from . import du_an, ho_so, nhip_chung, phieu_giam, quyen, rules, sao_luu
+from . import du_an, ho_so, ngay_dau, nhip_chung, phieu_giam, quyen, rules, sao_luu
 from .core import (Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, ngay_vn, one, phien_ban_cai_dat, route, rows,
                    sua)
 from .quyen import MAN_KHACH
@@ -78,6 +78,7 @@ def _ngay_toi(v):
 def danh_sach(x):
     rules.quet(x.db)
     if x.q.get('muc'):
+        ngay_dau.da_xem_viec(x)
         return _man_viec(x)
     dk, a = _loc(x, x.q.get('owner'), x.q.get('kind'))
     _loc_loai(x.q.get('loai'), dk, a)

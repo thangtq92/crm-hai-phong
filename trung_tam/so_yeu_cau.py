@@ -27,7 +27,7 @@ MOI_TOI_DA = 100
 PHIEU_TU = '2027-01-02T00:00'  # từ giờ này, tính năng và sửa lỗi phải có phiếu lệnh chuẩn trước khi làm (phieu_lenh.py)
 BAO_CAO_TU, TK = '2026-12-31T00:00', {'qt': 'Tài khoản chính', 'lc': 'Tài khoản thứ hai', 'th': 'Tài khoản thứ ba'}
 BAO_CAO = {'phat_sinh': 1000, 'bai_hoc': 1000}
-AGENT = ('phan-tich-nghiep-vu', 'trai-nghiem', 'kien-truc', 'thiet-ke', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len', 'dieu-phoi', 'pho-xay-dung', 'pho-chat-luong')
+AGENT = ('phan-tich-nghiep-vu', 'trai-nghiem', 'kien-truc', 'thiet-ke', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len', 'dieu-phoi', 'pho-xay-dung', 'pho-chat-luong', 'so-cuu', 'canh-han-muc')
 GIO = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d')
 
 

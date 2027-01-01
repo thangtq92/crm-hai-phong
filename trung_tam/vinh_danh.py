@@ -1,18 +1,17 @@
 """Bảng Vinh danh: năm người đứng đầu ở năm mặt (doanh số, chi phí quảng cáo, chuyên cần, trả lời khách, việc đúng hẹn).
 Ai cũng xem được tên, hạng và danh hiệu. Số tiền của một người chỉ hiện cho chính họ, cho quản lý, và cho người có mặt ở mọi dự án đã góp vào số tiền đó.
-Mặt nào chưa có nguồn (`co` là False) hoặc chưa ai đủ mức tối thiểu (CAN_MAU) thì hiện dữ liệu mẫu ở mau_hien.py, luôn có nhãn. Có số thật là số mẫu tự mất."""
+Mặt nào chưa có nguồn (`co` là False) hoặc chưa ai đủ mức tối thiểu thì để trống, màn ghi Chưa có số. Không có người mẫu, số mẫu."""
 import datetime as dt
 import threading
 import time
 
-from . import cai_dat_ht, du_an, mau_hien, nen, phan_luong, tai_khoan, toan_canh
+from . import du_an, nen, phan_luong, tai_khoan, toan_canh
 from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
 
 NHO, CHO, DAU = 120, 6, 5  # giây nhớ kết quả chung; giây chờ mỗi dự án; số người lên bảng
 IT_LUOT, IT_VIEC, IT_CHI, IT_DON = 20, 10, 1_000_000, 10  # dưới mức này thì chưa đủ để nói ai nhanh, ai đúng hẹn, quảng cáo nào tối ưu
-CAN_MAU = ('ads', 'tra_loi', 'viec')  # có nguồn nhưng chưa ai đủ mức tối thiểu thì cũng hiện mẫu; doanh số và chuyên cần thì nói thẳng là chưa có
 MAT = ('sale', 'ads', 'cong', 'tra_loi', 'viec')
 KY = ('tuan', 'thang', 'thang_truoc')
 XEM_TIEN = ('chu', 'lanh_dao', 'ke_toan')
@@ -110,7 +109,7 @@ def _tinh(db, ky):
 
     def gom(khoa):
         return [(m, *r) for m, d in tt.items() if d for r in d.get(khoa) or []]
-    sale = _cong_don(ai, [(m, r.get('id'), r.get('ten'), [r.get('tien'), r.get('don')]) for m, d in so.items() if isinstance(d, dict) for r in d['nguoi'] if not r.get('ql')])  # cấp quản lý không xếp hạng cùng sale
+    sale = _cong_don(ai, [(m, r.get('id'), r.get('ten'), [r.get('tien'), r.get('don')]) for m, d in so.items() if isinstance(d, dict) for r in d['nguoi'] if not r.get('ql') and not (r.get('mau') and (m, r.get('id')) not in ai.noi)])  # cấp quản lý không xếp hạng cùng sale; nhân viên mẫu chưa nối với ai thì không phải người thật
     ads = _cong_don(ai, [(m, i, ten, s) for m, i, ten, *s in gom('ads')])
     viec_da = [(m, i, '', s) for m, i, *s in gom('viec')]
     viec = _cong_don(ai, viec_da)
@@ -170,12 +169,9 @@ def cua(u, kq):
     if u['vai_he_thong'] != 'chu' and het:
         het = False  # Lãnh đạo, Kế toán: chỉ dự án mình là thành viên, như Tổng quan
         minh = {r[0] for r in nen.db().execute('SELECT d.ma FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE v.tai_khoan_id=?', (u['id'],))}
-    mau, ra = cai_dat_ht.lay()['mau_hien'], {}
+    ra = {}
     for mat in MAT:
         co, ds = kq['mat'][mat]
-        if mau and not ds and (not co or mat in CAN_MAU):
-            ra[mat] = {'mau': True, 'ds': mau_hien.vinh_danh(mat), 'toi': None, 'tong': 0}
-            continue
         dong = [_dong(mat, p, so, het or p['tk'] == u['id'] or cac <= minh, i + 1) for i, (p, so, cac) in enumerate(ds) if i < DAU or p['tk'] == u['id']]
         ra[mat] = {'mau': False, 'co': co, 'ds': dong[:DAU], 'toi': next((d for d in dong if d['tk'] == u['id']), None), 'tong': len(ds)}
     return ra

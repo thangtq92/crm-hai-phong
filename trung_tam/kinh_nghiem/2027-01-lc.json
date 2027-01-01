@@ -118,6 +118,49 @@
   ]
  },
  {
+  "id": "kn-bai-hong-nua-dem-do-mui-gio",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Bài chat, chat_soan báo hỏng lúc 00:30, chat_soan như bị treo hơn 3 phút.",
+  "goc": "Không phải vì nửa đêm. Máy chạy giờ UTC, Pancake trả giờ UTC và phần mềm đổi sang giờ Việt Nam, còn bay_gio() lấy giờ máy: câu trả lời bị ghi sớm hơn tin của khách 7 tiếng, giữa trưa cũng hỏng.",
+  "lam": "Chạy bài kiểm với TZ=Asia/Ho_Chi_Minh. Bài hỏng lúc nửa đêm thì thử đổi múi giờ và đổi giờ riêng từng thứ rồi mới kết luận.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "TZ",
+   "chat_soan",
+   "loi/kiem/chat_soan.py",
+   "loi/kiem/chat.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": []
+ },
+ {
+  "id": "kn-lop-css-trung-ten-tep-js",
+  "tk": "lc",
+  "mang": "giao_dien",
+  "loi": "Tệp css của màn tải sau bị tính vào gói tải đầu.",
+  "goc": "Lớp css trùng chữ với tệp js khác.",
+  "lam": "Đặt tên lớp riêng cho màn tải sau.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "loi/web/css/",
+   "loi/crm/giao_dien.py",
+   "goi tai dau"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": []
+ },
+ {
   "id": "kn-chep-nguyen-cau-giao",
   "tk": "lc",
   "mang": "quy_trinh",

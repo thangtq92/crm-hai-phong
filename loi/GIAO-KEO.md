@@ -31,6 +31,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | GET /api/chat (phần `tt`) | | `ai_dung`, `ai_dung_luc`: lý do và giờ AI đọc tin tự dừng khi đang bật, chỉ gửi cho người có cd_du_lieu, còn lại là chuỗi trống. Tắt AI có chủ ý thì cũng trống, lý do cũ vẫn ở `ai.dung` của GET /api/chat/cai |
 | GET /api/chat/xem | id | quyền tin-nhan, chỉ hội thoại mình được xem. Có thêm `soan`: {nhac: [câu nhắc tự trả lời], có thì màn giấu câu AI soạn; ton: null hoặc {luc: giờ lấy tồn, trống là chưa có số; mon: [{ma, ten, mau_sac, size, tt: con, het, khong_ro; con?; o: [[loại, 1 còn 0 hết, số?]]; them: số loại chưa hiện}]}}. Số tồn (`con`, số trong `o`) chỉ trả khi có quyền cd_gia hoặc don. Khách không chờ trả lời thì nhac rỗng, ton null |
 | GET /api/chat/so_soan | ngay=7, 14 hoặc 30 (mặc định 30) | quyền cd_du_lieu; {ngay, tu, du_cau, du_don, dem: {nguyen, sua, bo, thay, ngoai, nguoi, cho}, mau: nguyen+sua+bo, ty_le: {nguyen, sua, bo} phần trăm, hoi_lai: {mau, cau, lan, ty_le}, tien: {usd, don, moi_don}}. Ít hơn du_cau câu thì ty_le là null, ít hơn du_don đơn thì moi_don là null. Nghĩa từng loại: đầu tệp crm/nguon/ai_soan.py |
+| GET /api/chat/so_cham | ngay=7, 14 hoặc 30 (mặc định 30) | quyền cd_du_lieu, chỉ đọc; {ngay, tu, du, han, ghi_tu, mon: {ma, mau_sac, size, so_luong, tu_hoi, bo: {sau_don, noi_them, chua_khop, khong_mon}, model: [{ma, ten, ...}]}, muc: {tu, den, nong, am, nguoi, chot}, soan, gia: {..., khach_noi}, hong}. Mỗi số đo là {dung, mau, du, ty_le}; ty_le là null khi mau ít hơn du. Nghĩa và cách chọn mẫu: đầu tệp crm/nguon/ai_cham.py |
 | GET /api/anh/nang | | quyền cd_du_lieu; ảnh cũ trên 500 KB chưa thu nhỏ: {ds: tối đa 20 mã, nặng nhất trước, so, byte} |
 | POST /api/anh/gon | ma ở đường dẫn, thân là tệp ảnh đã thu nhỏ | quyền cd_du_lieu; chỉ thay khi cùng tỷ lệ, cạnh dài 1280 đến 1920, nhẹ hơn 70% bản cũ, đọc lại khớp; mã ảnh giữ nguyên. Trả {bot: byte bớt được, 0 là giữ bản cũ}. Xem nen_anh.py |
 | GET /api/viec/dem | | {can_lam, qua_han (quản lý: cả đội; sale: của mình; trừ mốc sẽ gộp vào mốc sau khi mở màn), cd_v (đổi khi cài đặt đổi ⇒ tải lại /api/meta), hom_nay, quản lý: xin_giam, sao_luu_loi; sale: diem_moi} |
@@ -214,7 +215,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - GET /noi-bo/quyen (chỉ Trung tâm gọi được, `crm/noi_bo.py`): `{loai:'bl'|'dv', tat:[màn đã tắt], vai:{mã người đang làm: mã vai trò}, quyen:{mã vai trò: [quyền đang có hiệu lực]}}`. Trung tâm dùng để biết ai đọc được bài hướng dẫn nào (`trung_tam/huong_dan_quyen.py`), nhớ 60 giây. Không có tên người.
 - GET /noi-bo/bay-ngay {id, den}: `{ngay: [[ngày, số đơn, tiền]] x 7}` của một người.
 - Gửi dồn (`crm/chong_don.py`): trả lời khách 12 tin/10 giây, 40/phút, 600/giờ; đưa ảnh lên 40/phút, 400/giờ; lặp cùng nội dung quá 5 lần trong 60 giây; bị chặn 15 lần trong 10 phút thì tạm khóa 5 phút. Quá mức trả 429 `{loi}`, chưa gọi ra ngoài. Mức của Chat nội bộ ở `trung_tam/chan_don.py`.
-- Trung tâm: GET /tt/api/trang-toi {tu, den}, /tt/api/vinh-danh {ky: tuan|thang|thang_truoc}, /tt/api/hieu-nang (Chủ, Giám đốc), GET POST /tt/api/cham-ngon và POST /tt/api/mau-hien {hien} (Chủ). Dạng trả về ghi ở đầu từng tệp cùng tên. `trang-toi`: `so.khach` là khách đang giữ, `so.khach_moi` là khách tạo trong kỳ (ô Khách mới). `vinh-danh`: `thieu` là số dự án đang bật mà chưa trả số.
+- Trung tâm: GET /tt/api/trang-toi {tu, den}, /tt/api/vinh-danh {ky: tuan|thang|thang_truoc}, /tt/api/hieu-nang (Chủ, Giám đốc), GET POST /tt/api/cham-ngon (Chủ). GET trả `mau_hien` luôn là false, đường /tt/api/mau-hien đã bỏ. Dạng trả về ghi ở đầu từng tệp cùng tên. `trang-toi`: `so.khach` là khách đang giữ, `so.khach_moi` là khách tạo trong kỳ (ô Khách mới). `vinh-danh`: `thieu` là số dự án đang bật mà chưa trả số.
 - **GET /api/nguon_so** {tu?, den?} (`crm/nguon_so.py`, dự án khai `cho_rieng`, dự án khác trả `{}`): `{ten, luc, chu, dong}` (`chu`: "POS, lúc 22:58", `dong`: các câu để màn hiện nguyên); có đủ ngày và người gọi có `xem_het` thì thêm `don, tien, bang_cu` (true: kỳ có phần lấy từ bảng Doanh số cũ), `cho:{so, tien, chu}` (không gồm lượt để lại số), `ads:{don, dt, chi}|null`. Số lấy từ `Luat.so_ngay` và `Luat.quang_cao` nên khớp mọi màn. `/noi-bo/so-ngay` thêm `nay.nguon:{ten, luc, chu, cho}` (cho = hôm nay), `/noi-bo/toan-canh` thêm `nguon` (cho = kỳ đang xem); `/tt/api/trang-toi`, `/tt/api/van-phong`, `/tt/api/toan-canh` có `nguon` ở từng dự án, `/tt/api/vinh-danh` có `nguon:[{ma, ten, nguon}]`.
 - GET /noi-bo/van-phong {ngay} (chỉ Trung tâm gọi được): `{don, doi, giao, lien_he, viec: [[HH:MM:SS, mã người|null, tiền]], khong_gio: [[mã người|null, số đơn, tiền]], tung_nguoi (chỉ khi là hôm nay): [[mã người, {viec: [[mức ưu tiên 0-3, loại việc, số]], hen: [giờ, loại]|null, bay: {viec_han, dung_hen, lien_he, ngay_lam, nhan, chot, don, tien}}]]}`. `bay` là số thô 7 ngày, cùng cách tính với báo cáo Nhân sự. `don` + `khong_gio` luôn bằng `so_ngay` cùng ngày. Không có tên, số điện thoại, nội dung về khách. Xem `crm/van_phong.py`.
 - Gói bán, chỉ Chủ hệ thống (`trung_tam/goi_ban.py`): GET /tt/api/khach-thue/goi `{ds:[{ma,ten,gia,so_nguoi,so_du_an,tinh_nang:[khóa],khach}], tinh_nang:[{k,nhom,ten,mo_ta,can}], toi_da, linh_vuc, mo_hinh}`; POST .../goi/luu {ds:[{ma ('' là gói mới), ten, gia, so_nguoi 1 tới 500, so_du_an 1 tới 50, tinh_nang}]}: `{khach: số khách được cập nhật}`; POST .../goi/xoa {ma}. Khách thuê nhận thêm `so_du_an, linh_vuc, tinh_nang` khi tạo, sửa.
@@ -290,7 +291,28 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - `khach_so.py`: `khach_so` (tên không dấu, các lần mua), `khach_mon` (món đã mua), `don_tim` (người nhận không dấu). Dự án muốn thêm sổ thì viết một tệp như `du_an/msmile/mon_so.py`, nạp trong `luat.py`.
 - Sửa `orders`, `customers`, `don_dong`, `don_pos`, `don_xl`, `pos_sdt`, `pos_nguon`: trigger ghi khách bị đổi vào `so_cho`, trước khi lưu thì tính lại đúng các khách đó. Bảng mới có ảnh hưởng tới phân loại thì khai thêm vào `san_so.THEO`.
 - Sổ hỏng không chặn việc lưu: lỗi vào nhật ký, lần đọc sau tính bù. Đổi mã cách tính hoặc cấu hình dự án thì lần khởi động kế tiếp dựng lại cả sổ, nên lần đó mở lâu hơn.
+- `don_so.ma_ban` có hai đường đọc cho cùng một kết quả: lọc hẹp thì đi từ `don_so`, xem gần như mọi đơn (`rong`) thì đi từ dòng hàng theo chỉ mục `d_ma2`. Điều kiện khi không lọc gì viết bằng `don_so.CA_SO` để các màn dùng chung kết quả đang nhớ. Kiểm: `loi/kiem_tra.py duong_doc`.
 - Kiểm: `python -X utf8 -B loi/kiem_tra.py san_so`.
+
+## Bảng số đo AI đọc tin (`chat_cham`)
+Giao diện: phần vẽ số đo tách sang web/js/chat-cham.js, web/css/chat-cham.css, khai tải sau trong crm/giao_dien.py để gói đầu không vượt trần.
+
+Bảng mới `chat_cham`: mỗi lần AI đọc một dòng, chỉ có mã hàng, màu, size theo danh mục, số lượng, mức, loại AI và mã kết quả so giá. Tự xóa sau đúng số ngày giữ tin (pk_chat.GIU).
+
+## Nội dung gửi AI
+- Nội dung gửi AI phải đi qua `ai_chat.hoi` hoặc `dv_tc_cong.hoi`, số điện thoại và email bị che ở đó (`crm/che_lien_lac.py`). Chữ để người dùng chép sang AI thì gọi `che_lien_lac.che` trước khi trả. Thêm chỗ gọi mới mà chưa khai thì bài `chiu_loi` báo hỏng.
+
+## Xuất Excel và gói dữ liệu
+- `crm/xlsx_ghi.py`: `ghi(tep, [(tên trang, [(tên cột, dạng)], dòng)])` -> `{tên trang: số dòng}`. Ghi dần, không ô nào thành công thức, quá 1.000.000 dòng thì sang trang kế. `tep_xlsx.tep` gọi vào đây, dạng trả về như cũ.
+- `goi_ra.py`: tiến trình con. Nhận stdin `{ra, nguoi, luc}`, ghi tệp .xlsx của một dự án, trả stdout `{bang: [[tên trang, số dòng]]}`. Cột xuất khai ở danh sách trắng trong `crm/goi_ra.py`. Thêm cột vào bảng khách, đơn, việc, sản phẩm thì thêm ở đó, nếu không cột mới không có trong gói.
+
+## Ngày đầu, tuần đầu của công ty thuê
+- **Ngày đầu, tuần đầu** (`api_ngay_dau.py`; chỉ chạy ở bản khách thuê có `HP_KHACH`, dự án bán hàng; không phải bản thuê trả 404, không phải chủ công ty trả 403):
+  - GET /api/ngay_dau (`dashboard`) → `{viec: [{khoa: nguoi|khach|san_pham|don|viec, xong}], tuan: {tu, den, tron} | null, co_khach, cho_duyet}`. `viec` rỗng khi đủ năm việc, đã ẩn, hoặc quá ngày 30. `cho_duyet`: việc sản phẩm chưa xong vì hàng đã nhập còn chờ duyệt giá.
+  - POST /api/ngay_dau/an (`dashboard`; `phan: viec|tuan, an: bool`) → `{ok}`. Ẩn riêng cho người bấm.
+  - GET /api/tuan_dau (`bc_tong_quan`; `trang, moi_trang`) → trước ngày 7 `{mo_tu}`; sau đó `{tu, den, tron, khach, da_goi, so_don, co_mau, chua_goi: {tong, khong_hen, ds} | null}`. Ba số lấy nguyên từ hàm tính của Báo cáo, không tính riêng.
+- **/api/meta** thêm `du_an.ngay_dau: true`, chỉ có với chủ công ty ở bản khách thuê.
+- Sản phẩm chỉ tính là xong khi nhân viên bán được: đang bán, có giá, giá đã duyệt, không phải hàng mẫu (HD-006).
 
 ## Giao diện
 - Tệp trang gọi `App.page('id',{ten,icon,quyen?,async render(el,q){...}})`. `el` là khung mới mỗi lần vẽ, chưa nằm trong trang (chỉ dùng `$('..',el)`, không dùng document.querySelector). Vẽ bằng `ve(el, html\`...\`)`, gắn sự kiện bằng `on(el,...)`. Lưu xong gọi `App.lamMoi()`. KHÔNG đặt biến toàn cục (bọc trong IIFE) và không dùng `innerHTML` với chuỗi tự ghép. CSP chặn onclick="" nội tuyến.
@@ -320,6 +342,18 @@ Khi `xong` không truyền thì mặc định `App.lamMoi()`.
 - `crm/mau_khach.py`: lớp `K` (một khách chạy lại theo thời gian) và 50 khách dựng tay; `crm/mau_day_du.py`: khoảng 620 khách theo nhóm, gọi qua `them(db, ql, sale, ds)`. Đổi luật trong `rules.py` thì sửa `K`/`KC` theo; `kiem_tra.py` có phép kiểm trạng thái khách mẫu khớp đơn và lịch.
 - Biến `CRM_CONG_KHAI` (tên header mang IP thật, vd `CF-Connecting-IP`) bật chế độ bản thử: khóa tạo quản lý đầu tiên, xóa mẫu, sửa nhân viên, đổi mật khẩu; cookie Secure. Chỉ dùng cùng `CRM_HOST=127.0.0.1` và DB riêng. Xem thư mục `crm-ban-thu` bên cạnh.
 - Đơn cũ nhập từ tệp (`cu=1`) không tính vào doanh thu, số đơn và tỷ lệ chốt.
+
+### Số gửi Trung tâm không gồm dữ liệu mẫu, xóa mẫu an toàn
+- `/noi-bo/so-ngay`, `/noi-bo/toan-canh`, `/noi-bo/van-phong`, `/noi-bo/thanh-tich`, `/noi-bo/quang-cao`, `/noi-bo/bay-ngay`, `/noi-bo/ban-do`: không gồm khách mẫu, đơn mẫu, camp mẫu. Màn trong dự án vẫn thấy mẫu.
+- `/noi-bo/so-ngay` thêm `chi_mau` (đúng khi kho mới chỉ có khách mẫu, lúc đó `nay` là {} và Trung tâm coi mọi số là chưa có) và `mau_xoa_luc` (lần xóa mẫu gần nhất, Trung tâm thấy mới hơn lượt lấy đủ thì lấy lại từ đầu).
+- `/noi-bo/toan-canh`: kho chỉ có mẫu thì các số bán hàng trong `nay`, `truoc` là None, `khach`, `ton` là None. Người mẫu chỉ còn trong `nguoi` khi đang đứng tên việc, đơn thật, và có `mau: 1`.
+- `Luat.so_ngay(db, tu, den, ca_mau=False)`: dự án ghi đè hàm này phải nhận thêm `ca_mau`.
+- GET /tt/api/trang-toi: `mau` luôn false; `cty.bay` có thể có None ở ngày chưa gom được.
+- GET /tt/api/viec/mau: `dau`, `dich` luôn None, thêm `chieu` (len, xuong).
+- POST /api/mau/tao: 409 khi dự án đã có khách thật.
+- GET /api/mau/co thêm `xoa`: {khach, don, nv, phieu, that, giu, giu_khach, ve_chua_giao} hoặc None. `giu_khach`: khách mẫu đã thành khách thật (đổi số, bỏ chữ (mẫu), hoặc có đơn người lên) nên được giữ cùng đơn đó; đơn mẫu cũ của họ vẫn xóa. GET /noi-bo/mau trả cùng dạng.
+- POST /api/mau/xoa vẫn trả `so`, thêm `don, nv, phieu, ban_sao, giu, ve_chua_giao`. Sao lưu không được thì 503, xóa không xong thì 500, cả hai đều không đổi gì trong kho. POST /noi-bo/mau/xoa như cũ, thêm `ban_sao, giu, ve_chua_giao`.
+- Bản sao trước khi xóa tên `truoc-xoa-mau-<ngày giờ>.db.xz`, nằm cạnh các bản sao khác, không tự dọn.
 
 ## Số cho phần hình đầu màn (27/12)
 Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền với danh sách. Màn chỉ xin khi phần biểu đồ đang mở.
@@ -451,6 +485,10 @@ Mỗi công ty thuê là một bản CRM chạy riêng, cùng bộ mã: tài kho
 - **Bản của khách** bật bằng `HP_KHACH=<mã>` và `HP_GOI=<tệp gói>` (`trung_tam/goi_thue.py`). Tệp gói do máy chủ ghi, bản khách chỉ đọc: `{ma, ten, goi, so_nguoi, het_han, kich_hoat {bam, het}}`. Đọc không được thì chỉ xem. Quá `het_han`: mọi POST trả 403, trừ đăng nhập, đăng xuất, đánh dấu đã xem, khóa người. Đường của riêng công ty vận hành (`CAM_API`) trả 404. Tên và logo thay ở `loi/crm/nhan.py`: thêm chữ mới có tên công ty thì đi qua `nhan.doi`.
 - `POST /tt/api/cai` ở bản khách phải kèm `link` (mã sau `#kich-hoat=`), chỉ dùng được khi chưa có tài khoản nào. `GET /tt/api/toi` thêm `khach`, `nhac`. `GET /healthz` thêm `khach`.
 - **Bàn điều hành** (vai `chu`, `trung_tam/khach_thue.py`): GET /tt/api/khach-thue `?q=&trang=&loc=chay|xem|han|qua&linh_vuc=&mo_hinh=&mau=1` → {san_sang, may, duoi, goi, tinh_nang, linh_vuc [{k, ten, mo_ta, can}], mo_hinh [{k, ten, mo_ta, can: {tính năng: vì sao}}], moi, trang, tong, dem {tat, chay, xem, han, qua, byte}, co, mau, ds[{..., tt, con, byte, can: [câu cần để ý]}]}. `dem` tính trước khi áp `loc`; GET /kiem `?mien=|?id=` → {buoc[5] {ten, dat: true|false|null, chu}}; POST /tao {mien, ten, goi, so_nguoi, het_han, linh_vuc, mo_hinh, lien_he, ghi_chu} → {id, link} (`mo_hinh` chỉ giữ ở Trung tâm để gợi ý, không gửi sang máy chủ); POST /sua; POST /viec {id, viec: khoa|mo|sao|lam_lai}; POST /link {id} → {link}. Link chỉ trả một lần, trong kho chỉ có dạng băm.
+- `POST /tt/api/khach-thue/viec` nhận thêm `viec: thu`. 409 khi máy chủ chưa cài phần này hoặc khách chưa có bản sao. `GET /tt/api/khach-thue` thêm `may.thu` (máy chủ đã cài phần thử), mỗi dòng `ds` thêm `thu_luc`, `thu_dat`, `thu_bang`, `thu_lech`; chưa thử thì null, màn ghi Chưa thử khôi phục. Đang thử lại thì kết quả cũ ghi là Lần trước.
+- `khach_crm.py` việc `thu`: root mở tệp bản sao gần nhất, `goi_du_lieu.py thu` chạy bằng tài khoản của khách, mở ở chỗ tạm, kiểm lành, so, rồi xóa. Luật so ghi ở đầu phần Thử khôi phục trong `goi_du_lieu.py`. Kết quả thêm `thu_luc, thu_ban, thu_dat, thu_bang, thu_lech`, không có số dòng, số tiền. Gói sao lưu mới ghi thêm số dòng, tổng tiền vào `KIEM.json` nằm trong gói.
+
+- Dòng khách quá 30 ngày chưa thử (`khach_ds.THU_CU`; chưa thử lần nào thì tính từ ngày thêm khách) có câu nhắc trong `can`, không tự chạy.
 - **Khách mẫu** (vai `chu`, `trung_tam/khach_mau.py`, bảng riêng `khach_mau`): POST /tt/api/khach-thue/mau/tao → {so}, đang có thì 409; /mau/xoa → {so}, xóa trọn bảng mẫu; /mau/sua, /mau/viec {id, viec} như khách thật nhưng chỉ đổi dòng mẫu, không ghi yêu cầu sang máy chủ. Gợi ý tính năng theo mô hình và lĩnh vực: `mo_hinh.py`.
 - `hang_mau` trong `du_an.json`: [{ten, gia}] tối đa 9, là hàng dùng khi tạo dữ liệu mẫu mà dự án chưa khai sản phẩm. Tạo dự án nhanh tự điền theo lĩnh vực (`trung_tam/hang_mau.py`); trống thì dùng năm món chung.
 - CRM không có quyền quản trị máy chủ. CRM ghi yêu cầu vào `<cha của HP_DU_LIEU>/khach/yeu-cau/<yc>.json`, chương trình `ban-cat/khach/khach_crm.py` chạy quyền root tự kiểm lại từng mục rồi làm, ghi kết quả (chỉ số đếm) vào `/var/lib/crm-khach/_ket-qua`. Không có lệnh xóa dữ liệu.
@@ -490,6 +528,10 @@ Quyền `ms_camp`, POST cần thêm `ghi`. Sửa phần người khác tạo c�
 - GET `/api/mau/bai` {loc: chua|co, tim}; POST `/api/mau/gan` {qc_id, mau}, `mau` rỗng là bỏ gắn, tên bài đã rõ mẫu thì từ chối.
 - GET `/api/mau/nham` {loc: nham|giam|on|it|thieu} -> thêm {ngay, dem, it_hien, co_tan_suat}. `co_tan_suat` false thì không có bài `nham`.
 - GET `/api/camp/theo_khuyen` -> thêm {dem: {theo, khong, chua}, ngay_du, lai_that: null}; lời khuyên lấy nguyên từ `/api/camp/quyet_dinh`. GET `/api/camp/theo_khuyen/lich_su`; POST `/api/camp/khong_lam` {camp, tk, hanh_dong, ly_do} hoặc {camp, tk, bo: true}.
+- GET `/api/mau/so` ?loc (''|gt|bh)&trang&moi_trang (tối đa 100), quyền ms_camp -> {ds, tong, dem: {'', gt, bh}, ngay_du, viec: {mã: tên}, vuot: [{camp, tk, chi, ngan_sach}]}. Mỗi dòng: ma (`lenh:<id>` | `lam:<ngày>|<camp>|<tk>|<việc>` | `kh:<id>`), viec len|nhan|tang|giam|tat|bat, camp, tk, ngay, tu (ngày trọn đầu tiên, '' là chưa chạy), ngan_cu, ngan_moi, nguoi, gia_thuyet, gt_muon, bai_hoc, con (false: đã hoàn tác, bỏ dấu), chen (số lần chỉnh khác trong 7 ngày), sua, truoc (3 ngày trước), moc [{n, tu, den, co, giao_som, chi, don, dt, roas, hoan, roas_sau_hoan, hoa_von, don_giao, roas_giao}]. Chưa có số là null, không phải 0.
+- roas_sau_hoan: ROAS mọi đơn đã chốt × (1 − tỷ lệ hoàn của kỳ), tỷ lệ chọn bằng `ads.chon_hoan` như `ads.cham`. roas_giao: tiền đơn Giao thành công đặt trong khoảng ÷ tiền chi, null khi chưa đơn nào giao xong.
+- POST `/api/mau/so/ghi` {ma, gia_thuyet?, bai_hoc?}, mỗi ô tối đa 500 chữ cái -> {ok}. Người khác ghi thì 403 trừ quyền cd_du_lieu, không thấy dòng thì 404.
+- Chuông: khóa `camp_vuot`, loại `camp` có sẵn.
 
 ## Gợi ý bán kèm (`crm/ban_kem.py`)
 - GET `/api/don/ban_kem` (quyền `don_tao`) -> {san, kem: {mã: [[mã nên mời thêm, phần trăm đơn có món này cũng lấy món đó]]}}, tối đa 5 món mỗi mã. Tính ở luồng nền, giữ 6 giờ; `san: false` là đang tính, hỏi lại sau.

@@ -2,7 +2,7 @@
 /* Cài đặt hệ thống, chỉ Chủ hệ thống. Bấm là lưu ngay. Phần đã có màn riêng thì chỉ hiện tình trạng và nối sang */
 (() => {
   const { congTac, theoNhom } = App.tbPhan;
-  const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong', 'Công ty'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop', 'Công ty'], ['tt', 'Trang của tôi', 'Dữ liệu mẫu, câu của ngày', 'nguoi', 'Công ty'], ['tl', 'Trợ lý', 'Nhắc việc, báo cáo cuối ngày', 'viec', 'Công ty'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho', 'Công ty'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, chặn truy cập lạ', 'khoa', 'An toàn và dữ liệu'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich', 'An toàn và dữ liệu'], ['sl', 'Sao lưu', 'Google Drive, dữ liệu mẫu', 'kho', 'An toàn và dữ liệu']];
+  const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong', 'Công ty'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop', 'Công ty'], ['tt', 'Trang của tôi', 'Câu của ngày, tin tức, lời khen, hỏi thăm', 'nguoi', 'Công ty'], ['tl', 'Trợ lý', 'Nhắc việc, báo cáo cuối ngày', 'viec', 'Công ty'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho', 'Công ty'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, chặn truy cập lạ', 'khoa', 'An toàn và dữ liệu'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich', 'An toàn và dữ liệu'], ['sl', 'Sao lưu', 'Google Drive, dữ liệu mẫu', 'kho', 'An toàn và dữ liệu'], ['dl', 'Tải dữ liệu', 'Khách, đơn, việc dạng Excel', 'tai', 'An toàn và dữ liệu']];
   /* Mục đang có chỗ hỏng thì có chấm đỏ ngay ở danh sách mục */
   const mucCo = () => MUC.filter(m => m[0] !== 'sl' || !App.me.khach); /* khách thuê: máy chủ lo sao lưu */
   const HONG = { kn: D => D.du_an.some(d => d.bat && d.tt !== 'chay') && 'Có dự án không chạy', sl: D => D.sao.hong.length && 'Có bản sao hỏng' };
@@ -69,6 +69,7 @@
     tt: el => App.caiDatTrangToi(el, dong),
     tl: el => App.caiDatTroLy(el, dong),
     sl: (el, D) => App.saoLuu(el, D, { dong, mo, muc }),
+    dl: (el, D) => App.goiRoiDi(el, D, { dong }),
   };
   /* Ô Tìm cài đặt: lần đầu bấm vào thì vẽ thử mọi mục ở ngoài trang để lấy tên từng dòng, nên thêm dòng cài đặt mới là tìm được ngay, không phải khai lại */
   let _chiTiet = '', _muc = null;

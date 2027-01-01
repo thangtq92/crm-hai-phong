@@ -1,4 +1,4 @@
-"""Việc trực chia đủ 13 vai Phòng Công nghệ: số nào ra việc nấy, không đo được thì không nói là hết, người trống nhận trước, thẻ hiện việc trực. Chạy: python3 -X utf8 -B trung_tam/kiem/nv_ai_ca_cn_kiem.py"""
+"""Việc trực chia đủ 15 vai Phòng Công nghệ: số nào ra việc nấy, không đo được thì không nói là hết, người trống nhận trước, thẻ hiện việc trực. Chạy: python3 -X utf8 -B trung_tam/kiem/nv_ai_ca_cn_kiem.py"""
 import json
 import os
 import sqlite3
@@ -54,7 +54,7 @@ print(json.dumps([a, b, v(ds), {i['khoa']: i['ten'] for i in ds}, b2, b3]))''')
 nen.db().execute("INSERT INTO ai_viec(phien,luong,ma,ten,tt,tu,luc) VALUES('p','l','dua-len','x','lam',?,?)", (nen.bay_gio(),) * 2); nen.db().commit()
 print(json.dumps([v(CN._im(CA._v)), sorted(CN.GOI) == sorted(i['ma'] for i in DOI.VAI), sorted({i['ma'] for i in CA.do('cn')}), len(DOI.VAI)]))''')
     kt('bảy ngày không có việc ghi tên thì có gợi ý; có trong Sổ hoặc sổ việc thì thôi', r[0]['im:dieu-phoi'] == ['dieu-phoi', 1] and r[0]['im:kiem-thu'][1] == 0 and r[0]['im:dua-len'][1] == 0, r[0])
-    kt('cả 13 vai đều có phần việc trực', r[1] and len(r[2]) == r[3] == 13, r)
+    kt('cả 15 vai đều có phần việc trực', r[1] and len(r[2]) == r[3] == 15, r)
     r = chay('''x = nen.lui_ngay(3); g = nen.bay_gio()
 nh = {'viec/a': {'kq': 'dat', 'luc': x}, 'viec/b': {'kq': 'dat', 'luc': g}, 'viec/c': {'kq': 'hong', 'luc': x}, 'viec/d': {'kq': 'dat', 'luc': x}, 'viec/e': {'kq': 'dat', 'luc': x}}
 print(json.dumps(v(CN.nhanh(CA._v, {'so': {'viec/a': {'hon': 2}, 'viec/b': {'hon': 2}, 'viec/c': {'hon': 2}, 'viec/d': {'hon': 0}}}, nh))))''')
@@ -78,7 +78,7 @@ im = CN._im(CA._v)
 nhieu = [CA._v(f'k{i}', 'kiem-thu', 1, 'x', 'c', '/', 0) for i in range(6)] + im
 gap = [CA._v('g1', 'bao-mat', 1, 'x', 'c', '/', 1), CA._v('g2', 'lap-trinh-may', 1, 'x', 'c', '/', 1)] + im
 print(json.dumps([len(ngay(im, het)), len(ngay(nhieu, het)), ngay(gap, het - {'bao-mat', 'lap-trinh-may'})]))''')
-    kt('hết một ngày cả 13 người đều có việc, dù có người nhiều việc; vai bị mời ra không làm kẹt người khác', r[:2] == [13, 13] and len(r[2]) == 11, r)
+    kt('hết một ngày cả 15 người đều có việc, dù có người nhiều việc; vai bị mời ra không làm kẹt người khác', r[:2] == [15, 15] and len(r[2]) == 13, r)
     chay('''d = nen.db(); g = nen.bay_gio()
 for ma, ten, tt, x in (('thiet-ke', 'Việc đang giữ', 'lam', ''), ('thiet-ke', 'cũ', 'xong', g), ('kien-truc', 'xong lâu', 'xong', nen.lui_ngay(9)), ('dieu-phoi', 'vừa khép', 'xong', g)):
     d.execute("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,so,tt,tu,luc,xong) VALUES('cn',1,?,?,?,1,?,?,?,?)", (ten, ma, ten, tt, g, g, x))
