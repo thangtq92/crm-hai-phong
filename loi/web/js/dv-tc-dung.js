@@ -53,7 +53,7 @@
 
   const congGhi = (f, el) => {
     const lam = $('[name=cong_lam]', f).value, kiem = $('[name=cong_kiem]', f).value, dong = Tc.d().cong.filter(c => !c.san && AI.includes(c.ma)), noi = $('[data-cong-ghi]', f);
-    ve(noi, lam === 'chep' || kiem === 'chep' ? 'Cổng chép tay: bạn chép từng lệnh sang AI đang dùng rồi dán kết quả về. Không cần khóa.' : lam === 'phien' || kiem === 'phien' ? Tc.d().tu_gui ? 'CRM tự mở phiên Claude làm việc này, kết quả tự về. Tính vào gói Claude đang dùng.' : 'Phiên Claude Code hoặc Cowork đang mở sẽ lấy việc này về làm.' : lam === kiem ? html`Người làm và người kiểm đang dùng chung một AI.${dong.length && Tc.ql() ? html` <button type="button" class="tc-lien" data-sang="cong">Mở thêm cổng</button> để hai bên khác nhau.` : ''}` : 'Người kiểm dùng AI khác người làm nên khó cùng sai một chỗ.');
+    ve(noi, lam === 'chep' || kiem === 'chep' ? 'Bạn chép từng lệnh sang AI đang dùng rồi dán kết quả về. Không cần khóa.' : lam === 'phien' || kiem === 'phien' ? Tc.d().tu_gui ? 'CRM tự mở phiên Claude làm việc này, kết quả tự về. Tính vào gói Claude đang dùng.' : 'Phiên Claude đang mở sẽ lấy việc này về làm.' : lam === kiem ? html`Người làm và người kiểm đang dùng chung một AI.${dong.length && Tc.ql() ? html` <button type="button" class="tc-lien" data-sang="cong">Thêm AI khác</button> để hai bên khác nhau.` : ''}` : 'Người kiểm dùng AI khác người làm nên khó cùng sai một chỗ.');
   };
   const than = f => ({ skill: f.dataset.phieu, de: $('[name=de]', f).value.trim(), dau_vao: Object.fromEntries($$('[data-vao]', f).map(t => [t.dataset.vao, t.value.trim()])), so_luong: +$('[name=so_luong]:checked', f).value, cong_lam: $('[name=cong_lam]', f).value, cong_kiem: $('[name=cong_kiem]', f).value });
 

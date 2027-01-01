@@ -70,7 +70,7 @@ def qua_tran(db, cao, da_tinh=False):
     if (da_tinh or h['lan'] < h['tran_lan']) and h['usd'] + (cao or 0) <= h['tran_usd']:
         return ''
     s = lambda n: f'{n:.2f}'.replace('.', ',')  # noqa: E731
-    return f"Hôm nay đã dùng {h['lan']} lượt, {s(h['usd'])} USD, thêm bước này là quá trần {h['tran_lan']} lượt hoặc {s(h['tran_usd'])} USD mỗi ngày. Mai chạy tiếp, nhờ quản lý nâng trần, hoặc dùng cổng Chép sang AI khác"
+    return f"Hôm nay đã dùng {h['lan']} lượt, {s(h['usd'])} USD, thêm bước này là quá trần {h['tran_lan']} lượt hoặc {s(h['tran_usd'])} USD mỗi ngày. Mai chạy tiếp, nhờ quản lý nâng trần, hoặc chọn Tự chép rồi dán"
 
 
 def uoc(db, l):

@@ -60,9 +60,9 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "(Ảnh Trợ lý chuyên môn, tab Cổng AI.) mấy cái này là gì sao khó hiểu thế",
-  "ket_qua": "Đã giải thích từng ô trong chat.",
+  "ket_qua": "Đã giải thích từng ô trong chat. Chủ dự án chọn viết lại màn.",
   "loai_vd": "cho",
   "van_de": "Viết lại màn Cổng AI theo câu hỏi Bạn muốn AI chạy bằng cách nào, được không?",
   "giai_phap": "Nên viết lại: ba lựa chọn bằng chữ thường, bấm cách nào mới hiện ô cần điền. Giữ nguyên cách tính tiền và mức trần.",
@@ -77,6 +77,63 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T05:55"
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-viet-lai-cong-ai",
+  "luc": "2027-01-02T05:55",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Viết lại Cổng AI",
+  "phieu": {
+   "muc_tieu": "Người không rành kỹ thuật tự chọn được cách chạy AI ở tab Cổng AI",
+   "pham_vi": "Tab Cổng AI của Trợ lý chuyên môn và tên cách chạy ở các ô chọn liên quan",
+   "phai": [
+    "Mở đầu bằng câu hỏi Bạn muốn AI chạy bằng cách nào",
+    "Ba cách, mỗi cách nói CRM làm gì và tốn tiền ra sao",
+    "Bấm cách nào mới hiện phần cần điền của cách đó",
+    "Nói rõ việc mới đang chạy theo cách nào"
+   ],
+   "khong": [
+    "Đổi cách tính tiền, mức trần, quyền",
+    "Đổi dạng trả về của API",
+    "Gọi AI thật tốn tiền khi thử"
+   ],
+   "xong": [
+    "Ba cách mở đúng ở 1440 và 390, không tràn, không lỗi JS",
+    "Kiểm Trợ lý, khóa, ấn phẩm đạt hết",
+    "Người không phải Chủ không thấy nút khóa"
+   ],
+   "vi_du": "Thẻ cũ ghi Phiên Claude Code, Tạo khóa phiên, người xem không hiểu là gì"
+  },
+  "ket_qua": "Đã viết xong, đang kiểm.",
+  "loai_vd": "loi",
+  "van_de": "Màn cũ bày năm thẻ cổng theo tên kỹ thuật, không nói nên chọn cái nào.",
+  "giai_phap": "Xếp theo việc người dùng muốn làm, chỉ hiện phần cần điền của cách đang chọn. Dùng lại mọi đường gọi cũ.",
+  "phat_sinh": "",
+  "bai_hoc": "Màn cài đặt hỏi mục đích trước, hiện ô điền sau.",
+  "duyet": [],
+  "ban": "",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T05:57"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
     "luc": ""
    }
   ]

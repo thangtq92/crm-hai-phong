@@ -38,14 +38,14 @@ Giao một việc cho bộ skill của dự án: viết bài, lập kế hoạch
 
 Bước nào hỏng thì bấm [[Chạy lại bước này]], không phải làm lại từ đầu. Trong bài có thẻ Cần xác nhận là chỗ AI thiếu số, điền số thật trước khi dùng.
 
-Chưa có khóa AI vẫn dùng được: chọn cổng chép tay, bấm [[Chép lệnh]], dán vào AI đang dùng, rồi dán câu trả lời về và bấm [[Gửi kết quả]].
+Chưa có khóa AI vẫn dùng được: chọn [[Tự chép rồi dán]], bấm [[Chép lệnh]], dán vào AI đang dùng, rồi dán câu trả lời về và bấm [[Gửi kết quả]].
 
 Dự án đã nối với Claude thì khỏi chép dán: CRM tự mở phiên Claude khi có việc, từng bước xong hiện ngay trên sơ đồ. Lượt cũ đang chờ chép tay thì mở ra, bấm [[Gửi sang Claude]]. Báo chưa gửi được hoặc Claude đã dừng thì bấm [[Gửi lại]].
 
 :::quan-ly
-Tab [[Kho bối cảnh]]: bấm [[Nhập gói]] để đưa skill và bối cảnh vào, xem trước rồi mới ghi. Tệp [[Nội bộ]] không gửi cho AI, trừ khi bạn tự bật ở đúng tệp đó. Tab [[Bộ skill]] để bật, tắt, sửa skill. Tab [[Cổng AI]] để chọn model. Giá và [[Trần chi mỗi ngày]] do Chủ hệ thống đặt, hoặc người được Chủ cấp quyền [[Đặt trần tiền AI]]. Khóa thì chỉ Chủ dán, bỏ được, có hỏi mật khẩu, đã lưu không hiện lại.
+Tab [[Kho bối cảnh]]: bấm [[Nhập gói]] để đưa skill và bối cảnh vào, xem trước rồi mới ghi. Tệp [[Nội bộ]] không gửi cho AI, trừ khi bạn tự bật ở đúng tệp đó. Tab [[Bộ skill]] để bật, tắt, sửa skill. Tab [[Cổng AI]] hỏi bạn muốn AI chạy bằng cách nào, có ba cách: [[Dùng Claude đang thuê]], [[Tự chép rồi dán]], [[Mua khóa API]]. Bấm cách nào thì chỗ cần điền của cách đó hiện ngay bên dưới, chọn một cách là đủ. Giá và mức tiền, số lượt ở [[Giới hạn mỗi ngày]] do Chủ hệ thống đặt, hoặc người được Chủ cấp quyền [[Đặt trần tiền AI]]. Khóa thì chỉ Chủ dán, bỏ được, có hỏi mật khẩu, đã lưu không hiện lại.
 
-Muốn việc tự chạy bằng gói Claude đang dùng: ở tab [[Cổng AI]], thẻ Phiên Claude Code, bấm [[Tạo khóa phiên]] rồi [[Nối với Claude]] và làm theo bốn bước trong hộp. Chỉ làm một lần cho mỗi dự án. Mỗi dự án dùng một môi trường Claude riêng. Khóa phiên hết hạn sau 90 ngày thì tạo khóa mới và thay ở môi trường đó.
+Muốn việc tự chạy bằng gói Claude đang dùng: ở tab [[Cổng AI]], chọn [[Dùng Claude đang thuê]], bấm [[Tạo khóa]] rồi [[Nối với Claude]] và làm theo bốn bước trong hộp. Chỉ làm một lần cho mỗi dự án. Mỗi dự án dùng một môi trường Claude riêng. Khóa hết hạn sau 90 ngày thì tạo khóa mới và thay ở môi trường đó.
 :::
 
 ## Xưởng ấn phẩm
