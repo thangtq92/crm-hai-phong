@@ -1,0 +1,22 @@
+[
+ {
+  "id": "lc-0201-kiem-giao-ao",
+  "luc": "2027-01-02T05:56",
+  "tien_trinh": [{"ten": "Đối chiếu lịch, phiên, nhánh GitHub với 77 việc Đã giao đội", "luc": "2027-01-02T05:58"}, {"ten": "Chủ dự án nối lại lịch giao việc", "luc": ""}],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Kiểm tra xem có bị giao ảo, không chạy ngầm không (kèm ảnh Đội đã nhận 10 việc, và ảnh Không tìm thấy phiên này)",
+  "ket_qua": "Lệnh giao có mở phiên thật, nhưng chưa thấy việc được làm. Lịch CRM đang gọi không nằm trong các lịch đang bật của tài khoản lc nên lc không mở được link. Từ 22:30 ngày 31/12 có 54 việc đã giao: 18 việc (YC-160 tới YC-177) phiên tự ghi là bị CRM từ chối khóa đọc rồi dừng, 36 việc (YC-178 tới YC-213) chưa có dấu vết nào trên GitHub lúc 05:57. Riêng 10 việc giao lúc 05:54 mới qua ba phút nên chưa kết luận được.",
+  "van_de": "Bạn có đồng ý chuyển nút Giao cho đội sang lịch Đội agent nhận việc từ Sổ yêu cầu CRM của tài khoản lc không? CRM ghi Đã giao ngay khi Claude mở phiên, không kiểm đội có đọc được việc hay không, và lịch mỗi giờ của lc chỉ xét việc ở Chờ đội nhận nên các việc này không ai nhặt lại.",
+  "giai_phap": "Đề xuất: thêm kho vào lịch của lc (lượt 05:29 bị GitHub từ chối quyền đẩy), lấy địa chỉ gọi và khóa của lịch đó dán vào Đổi khóa, giao thử một việc trước. Sau đó sửa CRM: quá 15 phút chưa thấy đội nhận thì đưa việc về Chờ đội nhận và báo chuông.",
+  "loai_vd": "quyen",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Mở được phiên không có nghĩa là đội đã nhận việc. Phải thấy phiên đọc được việc và có nhánh trên GitHub mới tính là đã nhận."
+ }
+]
