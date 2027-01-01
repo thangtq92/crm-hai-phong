@@ -198,7 +198,7 @@ def _so(db, c, mua, hoi, tin, goi, viec):
     return {'mua': {'don': da, 'tien': tien, 'tb': tien // da if da else 0, 'cuoi': mua[0]['created'] if mua else '', 'nhip': _nhip_mua(mua)},
             'chat': {'hoi': len(hoi), 'tin': so_tin, 'cuoi': tin[0]['luc'] if tin else ''},
             'goi': {'so': cuoc, 'nghe': cuoc - nho, 'cuoi': next((a['created'] for a in goi if a['kenh'] == 'Gọi điện'), '')},
-            'hoan': {'nhan': nhan, 'hoan': tra, 'huy': huy, 'tl': round(tra * 100 / (nhan + tra)) if nhan + tra else None, 'muc': hoan.get('muc', 0)},
+            'hoan': {'nhan': nhan, 'hoan': tra, 'huy': huy, 'tl': don_pos.phan_tram(tra, nhan + tra), 'muc': hoan.get('muc', 0), 'theo_crm': not hoan and nhan + tra > 0},
             'cham': {'xong': sum(v['status'] == 'xong' for v in viec), 'cho': sum(v['status'] == 'cho' for v in viec), 'tre': sum(v['status'] == 'cho' and v['due'] < hom_nay() for v in viec)}}
 
 

@@ -61,7 +61,7 @@ Khách không nhu cầu hoặc từ chối liên hệ thì hồ sơ ghi [[Vì sa
 
 ## Xem khách 360 độ trước khi gọi
 
-Trong hồ sơ, bấm phần [[360 độ]]. Mua hàng, tin nhắn, cuộc gọi, hoàn hàng và lịch chăm nằm chung một chỗ.
+Trong hồ sơ, bấm phần [[360 độ]]. Mua hàng, tin nhắn, cuộc gọi, hoàn hàng và lịch chăm nằm chung một chỗ. Ô [[Hoàn hàng]] có chữ "theo đơn trong CRM" là POS Cake chưa đếm số này, nên cột Tỷ lệ hoàn ở Khách hàng và Đơn hàng để trống.
 
 1. Đọc tối đa ba việc nên làm ở trên cùng. Bấm [[Vì sao]] để xem đúng tin nhắn, đơn hay cuộc gọi dẫn tới lời gợi ý, bấm tiếp để mở chỗ gốc.
 2. Xem [[Sở thích, thói quen]]: màu, size, mức giá, giờ khách hay rảnh. Bấm vào từng ô để xem lấy từ đâu.

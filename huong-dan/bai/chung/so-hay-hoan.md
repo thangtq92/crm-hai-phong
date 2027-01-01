@@ -33,7 +33,7 @@ Khi bật, CRM giữ đơn lại khi khách hoàn từ {{loi/crm/don_pos.py:HAY_
 
 Người có quyền Sửa đơn đã xong, ban đầu là Quản lý và Trưởng nhóm, bấm [[Bỏ qua]] được nhưng phải ghi lý do.
 
-Dù bật hay tắt, mỗi đơn chờ gửi còn có điểm rủi ro kèm lý do. Điểm chỉ để gợi ý gọi trước, không tự giữ đơn.
+Dù bật hay tắt, mỗi đơn chờ gửi còn có điểm rủi ro kèm lý do. Điểm chỉ để gợi ý gọi trước, không tự giữ đơn. Lý do theo tỉnh so tỷ lệ hoàn trong {{loi/crm/don_chan.py:NGAY_NEN}} ngày qua.
 
 Người xem được cả đội bấm [[Số đo đơn dễ hoàn]] ở Việc hôm nay để so tỷ lệ hoàn trước và sau một tháng. Chưa bật chặn thì chưa có số để so.
 
