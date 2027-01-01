@@ -6,6 +6,7 @@ import threading
 from crm import dv_tc_lenh as L
 from crm.core import Loi
 from kiem.dich_vu import sua_khai
+from kiem.dv_tc import dat
 from kiem.dv_tc_chuoi import SACH, chuoi, doi, mo, san, toi
 from kiem.luoi_media import _nguoi
 
@@ -61,7 +62,7 @@ def _khoi_cham(ok):
 def _cong2(t):
     """Chuỗi mới, chạy tới cổng 2. Trả (mã chuỗi, các lượt)."""
     r = mo(t, t.s1)
-    t.ql.post('dv/tc/luot/duyet', id=toi(t, r['chuoi'], 2, 'cho_duyet')[1][-1]['id'], dat=True)
+    dat(t.ql, toi(t, r['chuoi'], 2, 'cho_duyet')[1][-1]['id'])
     return r['chuoi'], toi(t, r['chuoi'], 4, 'cho_duyet')[1]
 
 
@@ -84,7 +85,7 @@ def _tra_bai(t, ok, ko, g):
     ok('bước viết nhận góp ý, bước kiểm duyệt nhận bài mới', len(moi) == 2 and 'GOPYBAI' in moi[0] and 'BANMOI' in moi[1], [m[-300:] for m in moi])
     ok('chọn Chỉ kiểm duyệt lại thì bài giữ nguyên', t.ql.post('dv/tc/luot/duyet', id=soat, dat=False, gop_y='Soi lại số liệu', ve='buoc')[0] == 200 and (lambda v: v[1][2]['vong'] == 2 and v[1][3]['vong'] == 3)(doi(lambda: chuoi(t, c), lambda v: v[1][3]['tt'] == 'cho_duyet')))
     truoc = t.sql('SELECT COUNT(*) FROM dv_bai')[0][0]
-    t.ql.post('dv/tc/luot/duyet', id=soat, dat=True)
+    dat(t.ql, soat)
     nd = t.sql('SELECT nd FROM dv_bai ORDER BY id DESC LIMIT 1')[0][0]
     ok('duyệt xong thì nháp là bản đã sửa', 'BANMOI' in nd and t.sql('SELECT COUNT(*) FROM dv_bai')[0][0] == truoc + 1 and chuoi(t, c)[0]['tt'] == 'xong', nd[:100])
     g.tra['chot'] = SACH
@@ -122,8 +123,8 @@ def _chuyen_nguoi(t, ok, g):
         r = mo(t, t.s1)
         i = toi(t, r['chuoi'], 2, 'cho_duyet')[1][1]['id']
         g.tra['chot'] = la.replace('50 tấn', '50 tấn, dài 987 mét')
-        ql.post('dv/tc/luot/duyet', id=i, dat=True)
-        ql.post('dv/tc/luot/duyet', id=toi(t, r['chuoi'], 3, 'cho_duyet')[1][2]['id'], dat=True)
+        dat(ql, i)
+        dat(ql, toi(t, r['chuoi'], 3, 'cho_duyet')[1][2]['id'])
         g.tra['chot'] = la
         l = toi(t, r['chuoi'], 4, 'cho_duyet')[1]
         t.sql("UPDATE dv_tc_luot SET nguoi=? WHERE chuoi_id=? AND tt NOT IN('dat','huy')", im, r['chuoi'])
@@ -131,7 +132,7 @@ def _chuyen_nguoi(t, ok, g):
         if lan == 'mất quyền':
             t.sql('UPDATE users SET active=0 WHERE id=?', im)
         n = t.sql('SELECT COUNT(*) FROM dv_bai')[0][0]
-        ql.post('dv/tc/luot/duyet', id=l[3]['id'], dat=True)
+        dat(ql, l[3]['id'])
         c, l = chuoi(t, r['chuoi'])
         co = t.sql('SELECT COUNT(*) FROM dv_bai')[0][0] - n
         if lan == 'có quyền':

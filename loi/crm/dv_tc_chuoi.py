@@ -77,11 +77,11 @@ def mo(x, b):
     """{skill, de, dau_vao, so_luong, cong_lam, cong_kiem, hm_id} -> {id: lượt đầu, chuoi}. skill là Leader thì chạy từ bước đầu của đội."""
     db = x.db
     loai, dau, co, vao = chuan_bi(db, b.get('skill'), b.get('dau_vao'))
+    if ten := LU.doi_cam(db, LU.doc_hm(x, b)):  # mọi phép từ chối đứng trước _mo_buoc: mở rồi mới từ chối là đã có luồng chờ gọi AI
+        raise Loi(f'Hạng mục này đang giao cho {ten}. Dừng nhân sự AI hoặc giao người khác ở Kế hoạch rồi mới chạy chuỗi cho nó', 409)
     c = dict(loai=loai, dau=dau, buoc=dau, de=T.doc_dai(b.get('de'), 'Yêu cầu', 4000), vao=T.gon(vao), nguoi=x.user['id'], created=bay_gio(), updated=bay_gio())
     c['id'] = chen(db, 'dv_tc_chuoi', c)
     i = _mo_buoc(x, c, dau, b)
-    if db.execute("SELECT 1 FROM dv_tc_luot l JOIN dv_hm h ON h.id=l.hm_id AND h.ai<>'' WHERE l.id=?", (i,)).fetchone():  # Loi thì cả lệnh được hoàn lại, chưa gọi AI
-        raise Loi('Hạng mục này đang giao cho nhân sự AI. Dừng hoặc giao người khác ở Kế hoạch rồi mới chạy chuỗi cho nó', 409)
     nhat_ky(db, x.user['id'], 'Mở chuỗi việc cho trợ lý', f"{B.CHUOI[loai]['ten']}: {c['de'][:200]}")
     return dict(id=i, chuoi=c['id'])
 
@@ -109,7 +109,7 @@ def _lam_lai(db, l, truoc):
         raise Loi(f'Bước này đã làm {R.VONG_TOI_DA} vòng. Mở chuỗi mới với yêu cầu rõ hơn', 409)
     gop = db.execute('SELECT v.gop_y FROM dv_tc_vong v JOIN dv_tc_luot t ON t.id=v.luot_id AND t.vong=v.so WHERE t.id=?', (truoc,)).fetchone()[0]
     sua(db, 'dv_tc_luot', l['id'], dict(vong=l['vong'] + 1, truoc_id=truoc, tt='cho_ai', xong='', updated=bay_gio()))
-    R.them_vong(db, l, l['vong'] + 1, f'Bài ở bước trước đã được viết lại. Làm lại từ đầu trên bản mới trong <dau_vao>, soi xem góp ý này đã sửa chưa: {gop}'[:4000])
+    R.them_vong(db, l, l['vong'] + 1, f'Bản ở bước trước đã được làm lại. Làm lại từ đầu trên bản mới trong <dau_vao>, soi xem góp ý này đã sửa chưa: {gop}'[:4000])
     R.tiep(db, l['id'])
     return l['id']
 
@@ -117,13 +117,14 @@ def _lam_lai(db, l, truoc):
 # ---------- Tự sang bước ----------
 def chua_qua(db, l):
     """Câu nói vì sao bước này phải chờ người, '' là máy soát cho qua. Thiếu một điều cũng dừng."""
-    bs = [b for b in R.cac_buoc(db, l) if b['kiem']]
+    ca = R.cac_buoc(db, l)
+    bs = [b for b in ca if b['kiem']]
     kiem = [json.loads(b['kiem']) for b in bs]
     r = db.execute('SELECT may FROM dv_tc_vong WHERE luot_id=? AND so=?', (l['id'], l['vong'])).fetchone()
     may = json.loads(r[0]) if r and r[0] else None
     if not kiem or not may:
         return 'Chưa có đủ kết quả kiểm nên chờ người xem'
-    vi = [(any(b['cong'] == 'chep' for b in bs), 'kết quả kiểm do người dán vào'), (l['loi_nang'], f"có {l['loi_nang']} lỗi nặng"), (l['lech'], 'hai người kiểm chưa thống nhất'), (not all(k['dat'] for k in kiem), 'người kiểm chưa cho đạt'),
+    vi = [(any(b['cong'] == 'chep' for b in bs), 'kết quả kiểm do người dán vào'), (any(b['cong'] == 'chep' for b in ca if not b['kiem']), 'bài do người dán vào'), (l['loi_nang'], f"có {l['loi_nang']} lỗi nặng"), (l['lech'], 'hai người kiểm chưa thống nhất'), (not all(k['dat'] for k in kiem), 'người kiểm chưa cho đạt'),
           (may['tu_cam'], 'còn câu cấm'), (may['so_la'], 'có con số không rõ nguồn'), (may['can_xn'], 'còn chỗ cần xác nhận')]
     ds = [c for co, c in vi if co]
     return f"Chưa tự qua bước vì {', '.join(ds)}. Chờ người duyệt" if ds else ''
@@ -161,9 +162,9 @@ def khop(db, lid):
 R.SAU_DOI.append(khop)
 
 
-def bai_cua(db, c):
-    """Lượt viết ra bài của chuỗi, None khi chuỗi này không có bài đem vào Lịch nội dung."""
-    ma = B.CHUOI[c['loai']]['bai']
+def bai_cua(db, c, o='bai'):
+    """Lượt viết ra bài của chuỗi, None khi chuỗi này không có bài đem vào Lịch nội dung. o='tra': lượt làm ra thứ được duyệt ở cổng cuối, None khi chuỗi mở từ sau bước đó."""
+    ma = B.CHUOI[c['loai']][o]
     vt = next((i for i, b in enumerate(_buoc(c)) if b[0] == ma), None)
     return None if vt is None else one(db.execute("SELECT * FROM dv_tc_luot WHERE chuoi_id=? AND chuoi_buoc=? AND tt IN('qua','dat')", (c['id'], vt)))
 
@@ -201,19 +202,19 @@ def dua(x, b):
 
 # ---------- Người duyệt ----------
 def duyet(x, b):
-    """Như LU.duyet, thêm ve: 'bai' | 'buoc' khi trả lại ở cổng cuối của chuỗi có bài. bai (mặc định): viết lại bài theo góp ý rồi tự kiểm duyệt lại; buoc: chỉ làm lại bước soát."""
+    """Như LU.duyet, thêm ve: 'bai' | 'buoc' khi trả lại ở cổng cuối của chuỗi. bai (mặc định): về bước làm ra bài, phim, mẫu (cột tra ở dv_tc_bang), làm lại theo góp ý rồi tự soát lại; buoc: chỉ làm lại bước soát."""
     l, db = LU.lay(x, b.get('id')), x.db
     ve = M.doc_chon(b.get('ve') or 'bai', ('bai', 'buoc'), 'Làm lại từ đâu')
     c = l['chuoi_id'] and one(db.execute("SELECT * FROM dv_tc_chuoi WHERE id=? AND tt='chay' AND luot_id=?", (l['chuoi_id'], l['id'])))
-    a = bai_cua(db, c) if c and ve == 'bai' and l['chuoi_buoc'] + 1 == len(_buoc(c)) else None
+    a = bai_cua(db, c, 'tra') if c and ve == 'bai' and l['chuoi_buoc'] + 1 == len(_buoc(c)) else None
     LU.duyet(x, b, (lambda l, gop: _tra_bai(x, c, a, l, gop)) if a else None)
 
 
 def _tra_bai(x, c, a, l, gop):
-    """Trả bài về bước viết. Lượt soát đứng chờ (tra_lai), không duyệt, không chạy được, tới khi bài mới viết xong thì mở vòng mới."""
+    """Trả về bước làm ra bài. Lượt soát đứng chờ (tra_lai), không duyệt, không chạy được, tới khi bài mới viết xong thì mở vòng mới."""
     db, luc = x.db, bay_gio()
     if a['vong'] >= R.VONG_TOI_DA:
-        raise Loi(f'Bài này đã viết {R.VONG_TOI_DA} vòng. Mở chuỗi mới với yêu cầu rõ hơn', 409)
+        raise Loi(f'Bước trước đã làm {R.VONG_TOI_DA} vòng. Mở chuỗi mới với yêu cầu rõ hơn', 409)
     sua(db, 'dv_tc_luot', a['id'], dict(vong=a['vong'] + 1, duyet_id=x.user['id'], tt='cho_ai', xong='', bai_id=None, tri_id=None, updated=luc))  # bài cũ đã đưa đi giữa chừng thì để nguyên đó, bản mới thành bài mới
     R.them_vong(db, a, a['vong'] + 1, gop)
     sua(db, 'dv_tc_luot', l['id'], dict(tt='tra_lai', duyet_id=x.user['id'], updated=luc))
@@ -255,8 +256,8 @@ def tiep(x, b):
 
 # ---------- Đọc ----------
 def xem(x, lid):
-    """Cho màn một lượt: None, hoặc {id, ten, tt, ly, buoc, tong, ds: [{ten, cong, luot, tt}], dung, tiep, thieu, bai}. Gọi sau khi đã kiểm quyền xem lượt; mọi lượt trong chuỗi cùng một người gửi.
-    bai {id, ten, md}: có ở lượt đứng trước cổng cuối, vì bấm Đạt ở đó là duyệt luôn bài này."""
+    """Cho màn một lượt: None, hoặc {id, ten, tt, ly, buoc, tong, ds: [{ten, cong, luot, tt}], dung, tiep, thieu, bai, tra, chay}. Gọi sau khi đã kiểm quyền xem lượt; mọi lượt trong chuỗi cùng một người gửi.
+    bai {id, ten, md}: có ở lượt đứng trước cổng cuối, vì bấm Đạt ở đó là duyệt luôn bài này. tra: tên bước sẽ làm lại nếu Trả lại ở cổng cuối, '' là chỉ làm lại chính bước này. chay: bước đang đứng còn tự chạy hoặc tự thử lại, màn cứ hỏi tiếp dù đang mở bước khác."""
     db = x.db
     l = one(db.execute('SELECT id,tt,chuoi_id,chuoi_buoc,nguoi FROM dv_tc_luot WHERE id=?', (lid,)))
     c = l['chuoi_id'] and one(db.execute('SELECT * FROM dv_tc_chuoi WHERE id=?', (l['chuoi_id'],)))
@@ -265,10 +266,12 @@ def xem(x, lid):
     co, ds, ten = {r['chuoi_buoc']: r for r in rows(db.execute('SELECT id,tt,chuoi_buoc FROM dv_tc_luot WHERE chuoi_id=?', (c['id'],)))}, _buoc(c), B.CHUOI[c['loai']]
     minh, nghi = (l['nguoi'] == x.user['id'] or T.la_ql(x)) and x.co('ghi'), c['tt'] == 'chay' and co.get(c['buoc'], {}).get('tt') in ('qua', 'dat')
     sk = one(db.execute('SELECT * FROM dv_tc_skill WHERE ma=?', (ds[c['buoc'] + 1][0],))) if nghi else None
-    a = bai_cua(db, c) if c['tt'] == 'chay' and l['tt'] == 'cho_duyet' and l['chuoi_buoc'] + 1 == len(ds) else None
+    cuoi = c['tt'] == 'chay' and l['tt'] == 'cho_duyet' and l['chuoi_buoc'] + 1 == len(ds)
+    a, tra = (bai_cua(db, c), bai_cua(db, c, 'tra')) if cuoi else (None, None)
     return dict(id=c['id'], ten=ten['ten'], tt=c['tt'], ly=c['ly'], buoc=c['buoc'] - c['dau'] + 1, tong=len(ds) - c['dau'], day=l['chuoi_buoc'] - c['dau'] + 1, dung=minh and c['tt'] == 'chay', tiep=minh and nghi, thieu=thieu(sk, json.loads(c['vao'])) if sk else [],
                 ds=[dict(ten=b[1], cong=ten['cong'].get(b[2], ''), luot=co.get(i, {}).get('id'), tt=co.get(i, {}).get('tt', '')) for i, b in enumerate(ds) if i >= c['dau']],
-                bai=a and dict(id=a['id'], ten=ds[a['chuoi_buoc']][1], md=LU._bai(db, a)))
+                chay=c['tt'] == 'chay' and bool(db.execute(f"SELECT 1 FROM dv_tc_luot l WHERE l.chuoi_id=? AND l.chuoi_buoc=? AND (l.tt IN('cho_ai','dang') OR l.tt='hong' AND {LU.HEN}<>'')", (c['id'], c['buoc'])).fetchone()),
+                tra=ds[tra['chuoi_buoc']][1] if tra else '', bai=a and dict(id=a['id'], ten=ds[a['chuoi_buoc']][1], md=LU._bai(db, a)))
 
 
 def tin(db, ng):

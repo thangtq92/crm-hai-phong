@@ -168,8 +168,8 @@ const Dv = (() => {
         if (kh) Object.assign(f, { lam: '', khach_duyet: false }, chiaDuoc ? { chia: true, dt_duyet: '' } : {}); else if (chiaDuoc) f.dt_lam = '';
         if (f.lam === 'ngoai' && !f.lam_ngoai) { $('[name=lam_ngoai]', d).focus(); throw new Error('Nhập tên đội làm'); }
         const { lam: ai, ai: nsAi, ...g } = f; g.ho_tro = (f.ho_tro || []).map(Number); g.cung = kh ? [] : docCung(); g.dong = kh ? [] : DvKq.docThem(d); g.mot_ky = f.mot_ky === '1';
-        const r = await api.post('/api/dv/hm', { ...g, ...(h ? { id: h.id, updated: h.updated } : { ma_gui: maGui }), lam_id: ['ngoai', 'ai'].includes(ai) ? '' : ai, lam_ngoai: ai === 'ngoai' ? f.lam_ngoai : ai === 'ai' && h?.ai ? h.lam_ngoai : '' });
-        if (ai === 'ai' && nsAi !== h?.ai) await DvAi.giao([h ? h.id : r.id], nsAi); else App.toast(h ? 'Đã lưu' : 'Đã thêm hạng mục'); await sau();
+        const giaoAi = ai === 'ai' && nsAi !== h?.ai, r = await api.post('/api/dv/hm', { ...g, ...(giaoAi ? { ai: nsAi } : {}), ...(h ? { id: h.id, updated: h.updated } : { ma_gui: maGui }), lam_id: ['ngoai', 'ai'].includes(ai) ? '' : ai, lam_ngoai: ai === 'ngoai' ? f.lam_ngoai : ai === 'ai' && h?.ai ? h.lam_ngoai : '' });
+        if (r.ai) DvAi.bao(r.ai); else App.toast(h ? 'Đã lưu' : 'Đã thêm hạng mục'); await sau();
       } });
   };
 

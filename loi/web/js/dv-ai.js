@@ -17,7 +17,6 @@ const DvAi = (() => {
     if (!r.so) return App.toast(n ? `Chưa giao được: "${r.bo_qua[0].ten}" ${r.bo_qua[0].ly}` : 'Không có việc nào để giao', 'loi');
     App.toast([`Đã giao ${r.so} việc cho ${Object.keys(r.nguoi).length} nhân sự AI`, t.ly_do ? `Đang xếp hàng. ${t.ly_do}` : `${t.dang} việc đang chạy, ${t.hang} việc xếp hàng`, n ? `${n} việc bỏ qua vì ${r.bo_qua[0].ly}` : ''].filter(Boolean).join('. '));
   };
-  const giao = async (ids, ai) => { const r = await api.post('/api/dv/ai', { ids, ai }); bao(r); return r; };
 
   /* ---------- Ngăn chi tiết: từng bước ai làm, ai giao cho ai, bài ra sao ---------- */
   const B = { hang: ['Chờ tới lượt', ''], dang: ['Đang làm', 'nay'], cho_lai: ['Chờ thử lại', 'nay'], xong: ['Xong', 'qua'], hong: ['Bị dừng', 'loi'], huy: ['Đã dừng', 'huy'] };
@@ -39,5 +38,5 @@ const DvAi = (() => {
     await App.lam(b, async () => { await api.post('/api/dv/ai/viec', { id: h().id, viec }); await lai(); }, viec === 'lai' ? 'Đã cho chạy lại' : 'Đã dừng AI');
     });
   };
-  return { nap, oChon, goi, nhacCho, lam, giao, bao, khoi, gan, d: () => D };
+  return { nap, oChon, goi, nhacCho, lam, bao, khoi, gan, d: () => D };
 })();

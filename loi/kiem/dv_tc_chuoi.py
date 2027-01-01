@@ -6,7 +6,7 @@ import threading
 import time
 
 from kiem.dich_vu import sua_khai
-from kiem.dv_tc import CTX, buoc, cho_xong, dung, goi
+from kiem.dv_tc import CTX, buoc, cho_xong, dat, dung, goi
 from kiem.tc_gia import KHOA, bai_kiem
 
 SACH = 'BANCHOT Cầu trục 50 tấn, bảo hành 24 tháng.\n=== ĐÃ SỬA GÌ ===\n- Không sửa'
@@ -107,13 +107,13 @@ def _ca_chuoi(t, ok, ko, g):
     d = a.get('dv/tc/luot/mot', id=qua)[1]
     ok('màn lượt cho thấy đang ở bước nào', (d['chuoi']['buoc'], d['chuoi']['tong'], d['chuoi']['day'], d['chuoi']['dung']) == (2, 4, 1, True) and [x['luot'] for x in d['chuoi']['ds']] == [qua, l[1]['id'], None, None] and not d['quyen']['huy'], d['chuoi'])
     ko('người gửi không tự duyệt cổng', a.post('dv/tc/luot/duyet', id=l[1]['id'], dat=True), (403,))
-    ok('người duyệt bấm Đạt', ql.post('dv/tc/luot/duyet', id=l[1]['id'], dat=True)[0] == 200)
+    ok('người duyệt bấm Đạt', dat(ql, l[1]['id'])[0] == 200)
     c, l = toi(t, r['chuoi'], 4, 'cho_duyet')
     ok('sau Đạt tự tới cổng 2 rồi dừng, chưa có bài nào', [x['tt'] for x in l] == ['qua', 'dat', 'qua', 'cho_duyet'] and 'cổng 2' in c['ly'] and t.sql('SELECT COUNT(*) FROM dv_bai') == [(0,)], [x['tt'] for x in l])
     ok('lượt tự mở đứng tên người mở chuỗi, cùng cổng AI', {(x['nguoi'], x['cong_lam'], x['cong_kiem'], x['so_luong']) for x in l} == {(t.id1, 'claude', 'gpt', 3)}, l)
     d = ql.get('dv/tc/luot/mot', id=l[3]['id'])[1]
     ok('ở cổng cuối thấy bài sắp thành nháp', d['chuoi']['bai'] and d['chuoi']['bai']['id'] == l[2]['id'] and 'BANCHOT' in d['chuoi']['bai']['md'], d['chuoi'])
-    ql.post('dv/tc/luot/duyet', id=l[3]['id'], dat=True)
+    dat(ql, l[3]['id'])
     c, l = chuoi(t, r['chuoi'])
     b = t.sql('SELECT id,tt FROM dv_bai')  # tt dưới 3: chưa gửi duyệt bài
     ok('duyệt cổng cuối: đúng một bài NHÁP, người duyệt bài là người thật', c['tt'] == 'xong' and not c['ly'] and len(b) == 1 and b[0][1] < 3 and l[2]['tt'] == 'dat' and l[2]['duyet_id'] == l[3]['duyet_id'] != t.id1 and l[2]['bai_id'] == b[0][0], (c, b, l[2]))
@@ -134,7 +134,7 @@ def _dung_lai(t, ok, ko, g):
         g.tra[khoa] = cu
     ko('người khác không dừng được chuỗi của mình', t.s2.post('dv/tc/chuoi/dung', id=r['id']), (403, 404)) if not t.s2.get('dv/tc/luot/mot', id=r['id'])[0] == 200 else None
     ok('bấm Dừng chuỗi', a.post('dv/tc/chuoi/dung', id=r['id'])[0] == 200 and chuoi(t, r['chuoi'])[0]['tt'] == 'dung')
-    t.ql.post('dv/tc/luot/duyet', id=r['id'], dat=True)
+    dat(t.ql, r['id'])
     time.sleep(.5)
     ok('dừng rồi thì duyệt xong cũng không mở bước sau', len(chuoi(t, r['chuoi'])[1]) == 1)
     r = mo(t, a)
@@ -151,7 +151,7 @@ def _tra_lai(t, ok, g):
     c, l = doi(lambda: chuoi(t, r['chuoi']), lambda v: v[1][-1]['vong'] == 2 and v[1][-1]['tt'] == 'cho_duyet')
     ok('làm lại đúng bước đó, không sinh chuỗi hay lượt thứ hai', len(l) == 2 and l[1]['id'] == i and c['tt'] == 'chay' and t.sql('SELECT COUNT(*) FROM dv_tc_chuoi') == n, (c, len(l)))
     kq = []
-    ds = [threading.Thread(target=lambda m: kq.append(m.post('dv/tc/luot/duyet', id=i, dat=True)[0]), args=(m,)) for m in (t.ql, t.s2)]
+    ds = [threading.Thread(target=lambda m: kq.append(dat(m, i)[0]), args=(m,)) for m in (t.ql, t.s2)]
     [x.start() for x in ds], [x.join() for x in ds]
     ok('hai người cùng bấm Đạt: chỉ một lượt ở bước sau', kq.count(200) == 1 and len(toi(t, r['chuoi'], 4, 'cho_duyet')[1]) == 4, kq)
 
@@ -160,7 +160,7 @@ def _thieu(t, ok, ko):
     a = t.s1
     r = mo(t, a, dau_vao={'chu_de': 'Cầu trục'})
     i = toi(t, r['chuoi'], 2, 'cho_duyet')[1][-1]['id']
-    t.ql.post('dv/tc/luot/duyet', id=i, dat=True)
+    dat(t.ql, i)
     d = a.get('dv/tc/luot/mot', id=i)[1]['chuoi']
     ok('bước sau thiếu ô: lời duyệt vẫn giữ, nêu ô thiếu', 'Kênh đăng' in d['ly'] and d['tiep'] and [x['k'] for x in d['thieu']] == ['kenh'] and len(chuoi(t, r['chuoi'])[1]) == 2, d)
     ko('làm tiếp mà vẫn thiếu thì báo rõ', a.post('dv/tc/chuoi/tiep', id=i), (400,))
