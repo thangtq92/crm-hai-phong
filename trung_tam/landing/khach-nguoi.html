@@ -77,11 +77,14 @@
     <h2 id="t3">Mỗi số bị quên là một lần trả tiền quảng cáo không công</h2>
     <form class="cau" id="cau">
       <p>Mỗi ngày shop có <label><span class="an">Số khách mỗi ngày</span><input id="so" type="text" inputmode="numeric" value="20" maxlength="4"></label> khách để lại số.
-      Mỗi số tốn <label><span class="an">Tiền quảng cáo cho một số, đồng</span><input id="gia" type="text" inputmode="numeric" value="50.000" maxlength="9"></label> đồng quảng cáo.
+      Mỗi số tốn <label><span class="an">Tiền quảng cáo cho một số, đồng</span><input id="gia" type="text" inputmode="numeric" value="50.000" maxlength="10"></label> đồng quảng cáo.
       Cuối ngày còn <label><span class="an">Số khách chưa ai gọi</span><input id="quen" type="text" inputmode="numeric" value="6" maxlength="4"></label> người chưa ai gọi.</p>
     </form>
     <div class="ra">
-      <div class="cham" id="cham" aria-hidden="true"></div>
+      <div>
+        <div class="cham" id="cham" aria-hidden="true"></div>
+        <p class="cham-chu"><span>Khách đã gọi</span><span class="q">Khách chưa ai gọi</span><small id="cham-ti"></small></p>
+      </div>
       <div role="status">
         <p>Tiền đã trả cho những người chưa được gọi, trong 26 ngày bán hàng</p>
         <strong id="tong">7.800.000 đ</strong>
@@ -109,17 +112,18 @@
         <div class="cap"><h3>Hẹn rồi quên</h3><p>Gọi xong chọn một kết quả và một giờ hẹn. Tới giờ đó CRM nhắc, việc quá hạn nổi lên trước. <em>Có ở mọi gói</em></p></div>
         <figure class="cat lich"><img src="anh/lich.webp" width="1400" height="1145" loading="lazy" alt="Danh sách việc quá hạn 3 ngày trong Lịch chăm sóc, mỗi khách ghi rõ nhân viên đang giữ"></figure>
       </div>
-      <figure class="cat kq"><img src="anh/ket-qua.webp" width="1080" height="948" loading="lazy" alt="Hộp Ghi kết quả: Khách hẹn gọi lại, chọn hẹn chiều nay, tối nay, ngày mai"></figure>
+      <div><div class="cat kq" tabindex="0" role="region" aria-label="Ảnh hộp Ghi kết quả"><img src="anh/ket-qua.webp" width="1080" height="948" loading="lazy" alt="Hộp Ghi kết quả: Khách hẹn gọi lại, chọn hẹn chiều nay, tối nay, ngày mai"></div><p class="keo-anh">Kéo ngang ảnh để xem hết</p></div>
     </article>
 
     <article class="c3">
-      <figure class="cat hs"><img src="anh/ho-so.webp" width="1230" height="1020" loading="lazy" alt="Hồ sơ khách: đơn gần nhất, lần liên hệ gần nhất, việc nên làm tiếp và lịch sử chăm"></figure>
+      <div><div class="cat hs" tabindex="0" role="region" aria-label="Ảnh hồ sơ khách"><img src="anh/ho-so.webp" width="1230" height="1020" loading="lazy" alt="Hồ sơ khách: đơn gần nhất, lần liên hệ gần nhất, việc nên làm tiếp và lịch sử chăm"></div><p class="keo-anh">Kéo ngang ảnh để xem hết</p></div>
       <div class="cap"><h3>Nhân viên nghỉ là mất khách</h3><p>Lịch sử chăm nằm ở hồ sơ khách, không nằm trong máy của ai. Ai gọi, khách nói gì, hẹn hôm nào đều còn. Hết ca có phần bàn giao cho người sau. <em>Có ở mọi gói</em></p></div>
     </article>
 
     <article class="c4">
       <div class="cap"><h3>Khách rơi mất, không ai hay</h3><p>CRM đếm khách chờ chia, khách đã giao mà trống lịch, khách quá hạn chưa gọi. Bấm vào số là ra danh sách. <em>Có ở mọi gói</em></p></div>
       <div class="truot" tabindex="0" role="group" aria-label="Ảnh ô Khách đang rơi khỏi quy trình, vuốt ngang để xem hết"><img src="anh/roi.webp" width="1400" height="350" loading="lazy" alt="Ô Khách đang rơi khỏi quy trình: 72 khách chờ chia, 2 khách đã giao nhưng trống lịch, 19 khách quá hạn chưa gọi"></div>
+      <p class="keo-anh">Kéo ngang ảnh để xem hết</p>
     </article>
     <p class="chan-nho">Số trong ảnh là dữ liệu mẫu.</p>
   </div>
@@ -170,7 +174,7 @@
 </section>
 </main>
 
-<footer class="chan"><div class="w"><span class="nen-logo"><img src="anh/logo.svg" alt="Hải Phong Global" width="150" height="40"></span><p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p></div></footer>
+<footer class="chan"><div class="w"><span class="nen-logo"><img src="anh/logo.svg" alt="Hải Phong Global" width="150" height="40"></span><div class="chan-chu"><p class="chan-ten">Hải Phong Global</p><p class="chan-nho" data-lien-he hidden></p><p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p></div></div></footer>
 <div class="dinh" hidden><a class="nut" href="#dang-ky">Đăng ký xem thử</a></div>
 <script src="chung.js"></script>
 <script src="khach-nguoi.js"></script>

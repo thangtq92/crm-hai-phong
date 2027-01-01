@@ -63,10 +63,11 @@
     </div>
     <form class="bien" id="bien">
       <p class="b-dau">Tự tính cho shop mình</p>
-      <label>Tiền giao đi <span><input id="di" type="text" inputmode="numeric" maxlength="9" value="25.000"> đ</span></label>
-      <label>Tiền giao về <span><input id="ve" type="text" inputmode="numeric" maxlength="9" value="15.000"> đ</span></label>
-      <label>Hộp, băng dính, công gói <span><input id="goi" type="text" inputmode="numeric" maxlength="9" value="5.000"> đ</span></label>
-      <label>Số đơn hoàn một tháng <span><input id="don" type="text" inputmode="numeric" maxlength="5" value="40"> đơn</span></label>
+      <label>Tiền giao đi <span><input id="di" type="text" inputmode="numeric" maxlength="10" aria-describedby="b-loi" value="25.000"> đ</span></label>
+      <label>Tiền giao về <span><input id="ve" type="text" inputmode="numeric" maxlength="10" aria-describedby="b-loi" value="15.000"> đ</span></label>
+      <label>Hộp, băng dính, công gói <span><input id="goi" type="text" inputmode="numeric" maxlength="10" aria-describedby="b-loi" value="5.000"> đ</span></label>
+      <label>Số đơn hoàn một tháng <span><input id="don" type="text" inputmode="numeric" maxlength="6" aria-describedby="b-loi" value="40"> đơn</span></label>
+      <p class="b-loi" id="b-loi" role="status"></p>
       <p class="b-tong" role="status"><span>Mất mỗi tháng</span><strong id="tong">1.800.000 đ</strong></p>
       <p class="chan-nho">Số điền sẵn là ví dụ, anh chị sửa theo shop mình. Chưa tính hàng hỏng và tiền hàng nằm trên đường.</p>
     </form>
@@ -79,7 +80,7 @@
     <ol>
       <li class="d1">
         <div class="chu"><h3>Lúc lên đơn</h3><p class="vuong">Sai địa chỉ, sai hàng</p><p>Dán tin nhắn của khách là ra tên, số, địa chỉ. Trước khi lưu có sẵn lời đọc lại đơn cho khách nghe.</p><p class="goi">Có ở mọi gói</p></div>
-        <figure class="cat"><img src="anh/len-don.webp" width="1400" height="1014" loading="lazy" alt="Hộp Lên đơn: thông tin khách, dòng Đã nhận 1, hoàn 0 đơn, chọn sản phẩm và ô Đã đọc lại đơn, khách đồng ý"></figure>
+        <div><div class="cat" tabindex="0" role="region" aria-label="Ảnh hộp Lên đơn"><img src="anh/len-don.webp" width="1400" height="1014" loading="lazy" alt="Hộp Lên đơn: thông tin khách, dòng Đã nhận 1, hoàn 0 đơn, chọn sản phẩm và ô Đã đọc lại đơn, khách đồng ý"></div><p class="keo-anh">Kéo ngang ảnh để xem hết</p></div>
       </li>
       <li class="d2">
         <div class="chu"><h3>Trước khi gửi</h3><p class="vuong">Không biết đơn nào dễ hoàn</p><p>CRM xét lịch sử nhận, hoàn, hủy của từng khách rồi cảnh báo ngay trên đơn. Bấm Khách bom, hoàn là lọc ra các đơn nên gọi trước.</p><p class="goi">Có ở mọi gói</p></div>
@@ -87,7 +88,7 @@
       </li>
       <li class="d3">
         <div class="chu"><h3>Lúc hàng đi</h3><p class="vuong">Không biết đơn kẹt ở đâu</p><p>Mỗi đơn nằm đúng một chặng. Đơn trễ, đơn có vấn đề nổi lên trước để có người gọi.</p><p class="goi">Có ở mọi gói</p></div>
-        <figure class="cat chang"><img src="anh/chang.webp" width="1400" height="1222" loading="lazy" alt="Các chặng đơn hàng: 8 đơn chờ chuyển, 12 đơn đang vận chuyển trong đó 5 đơn trễ, 13 đơn đã hoàn"></figure>
+        <div><div class="cat" tabindex="0" role="region" aria-label="Ảnh các chặng đơn hàng"><div class="chang"><img src="anh/chang.webp" width="1400" height="1222" loading="lazy" alt="Các chặng đơn hàng: 8 đơn chờ chuyển, 12 đơn đang vận chuyển trong đó 5 đơn trễ, 13 đơn đã hoàn"></div></div><p class="keo-anh">Kéo ngang ảnh để xem hết</p></div>
       </li>
       <li class="d4">
         <div class="chu"><h3>Nhìn cả tháng</h3><p class="vuong">Không biết vùng nào hay hoàn</p><p>Bản đồ cho thấy đơn, doanh số, tỷ lệ hoàn từng tỉnh. Tỉnh nào hoàn nhiều thì gọi kỹ hơn trước khi gửi.</p><p class="goi">Thuộc phần Bản đồ giao hàng, bật theo gói</p></div>
@@ -142,7 +143,7 @@
 </section>
 </main>
 
-<footer class="chan"><div class="w"><span class="logo"><img src="anh/logo.svg" alt="Hải Phong Global" width="150" height="40"></span><p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p></div></footer>
+<footer class="chan"><div class="w"><span class="logo"><img src="anh/logo.svg" alt="Hải Phong Global" width="150" height="40"></span><div class="chan-chu"><p class="chan-ten">Hải Phong Global</p><p class="chan-nho" data-lien-he hidden></p><p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p></div></div></footer>
 <div class="dinh" hidden><a class="nut" href="#dang-ky">Đăng ký xem thử</a></div>
 <script src="chung.js"></script>
 <script src="don-hoan.js"></script>

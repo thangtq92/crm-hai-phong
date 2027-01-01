@@ -86,6 +86,8 @@ td.trong b{display:block;font:800 25px/1.2 Phudu,sans-serif;color:#a81710;margin
 .ra{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,70px);align-items:start;margin-top:44px}
 .so{font-size:clamp(25px,3vw,38px);font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
 .so output{font-size:clamp(130px,19vw,250px);font-weight:900;line-height:.95}
+.so [data-dai="1"]{font-size:clamp(84px,11vw,150px)}
+.so [data-dai="2"]{font-size:clamp(52px,6.5vw,88px)}
 #t-bao{font-size:20px;line-height:1.5;font-weight:600;margin-top:16px}
 .chu-thich{font-size:15px;margin-top:14px}
 .o-ngay{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
@@ -160,6 +162,12 @@ details p{padding:0 40px 24px 0;max-width:60ch}
 .chan p{max-width:64ch}
 .dinh{display:none}
 
+/* Màn máy tính thấp: nút Xé tờ này nằm trọn trong màn đầu */
+@media(min-width:901px) and (max-height:880px){
+  .bia{padding:60px 30px 30px}.bia-chu{top:32px}
+  .to{height:462px;padding-top:16px}
+  .ngay{margin-top:12px}.ngay b{font-size:260px}
+}
 @media(max-width:900px){
   .tuong-luoi{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .loi,.nganh,.treo,.hanh{grid-column:1;grid-row:auto}

@@ -99,7 +99,7 @@ function tinh() {
   const ten = ['số khách', 'số người', 'số cuộc mỗi ngày'], so = oT.map(doc), sai = so.findIndex(n => !(n > 0)), bao = lay('#t-bao'), luoi = lay('#t-o');
   oT.forEach((o, i) => { o.setAttribute('aria-invalid', String(!(so[i] > 0))); o.style.width = Math.max(2, o.value.length + .6) + 'ch'; });
   if (sai >= 0) { lay('#t-so').textContent = '?'; bao.textContent = `Ô ${ten[sai]} cần một số nguyên lớn hơn 0.`; luoi.innerHTML = ''; return; }
-  const n = Math.ceil(so[0] / (so[1] * so[2])); lay('#t-so').textContent = soVN(n);
+  const n = Math.ceil(so[0] / (so[1] * so[2])); lay('#t-so').textContent = soVN(n); lay('#t-so').dataset.dai = n > 99999 ? 2 : n > 999 ? 1 : 0;
   if (n > 3000) bao.textContent = 'Quá dài để gọi hết một vòng. Cần chọn nhóm khách nên gọi trước.';
   else {
     const d = sau(0); let con = n;

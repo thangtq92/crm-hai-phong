@@ -11,6 +11,7 @@
     "vi_sao": "Khách hỏi giá là câu đầu tiên. Người gọi lại phải có câu trả lời trước ngày chạy."
    },
    {
+    "khoa": "link",
     "ten": "Chưa có địa chỉ trang công khai",
     "vi_sao": "Năm trang mới mở được trong CRM để duyệt. Cần tên miền và chủ dự án đồng ý đăng."
    }
@@ -94,6 +95,11 @@
      "so": "1.0",
      "ngay": "2027-01-02",
      "doi": "Bản đầu, hai tiêu đề A và B"
+    },
+    {
+     "so": "1.1",
+     "ngay": "2027-01-02",
+     "doi": "Ghi rõ bên gọi lại, sửa ảnh và ô nhập trên điện thoại"
     }
    ],
    "tieu_de": {
@@ -207,7 +213,7 @@
       "11 tới 17 giây: màn Việc hôm nay, bấm Gọi. Chữ: Mở máy là thấy gọi ai trước.",
       "17 tới 20 giây: lời mời đăng ký xem thử."
      ],
-     "link": "https://drive.google.com/file/d/1Ze7adyebhxT_r9PB-d5wdKJyEW6HuSdT/view"
+     "link": "https://drive.google.com/file/d/1Q4f-OeJuwIXzCf-p4e6poV5MnFrFdDvW/view"
     }
    ]
   },
@@ -231,6 +237,11 @@
      "so": "1.0",
      "ngay": "2027-01-02",
      "doi": "Bản đầu, hai tiêu đề A và B"
+    },
+    {
+     "so": "1.1",
+     "ngay": "2027-01-02",
+     "doi": "Ghi rõ bên gọi lại, sửa ảnh và ô nhập trên điện thoại"
     }
    ],
    "tieu_de": {
@@ -338,12 +349,12 @@
      "ten": "Góc kho hàng hoàn",
      "dai": "20 giây",
      "canh": [
-      "0 tới 3 giây: thùng hàng hoàn rơi xếp đống. Chữ: Đống này là tiền đấy.",
-      "3 tới 9 giây: lật hai phiếu, cùng một số điện thoại. Chữ: Vẫn số này.",
-      "9 tới 16 giây: đơn trong CRM có nhãn Hoàn 75%, đóng dấu Gọi trước khi gói.",
+      "0 tới 4 giây: thùng hàng hoàn rơi chồng lên nhau. Chữ: Đống này là tiền đấy.",
+      "4 tới 9 giây: lật hai phiếu gửi, cùng một số điện thoại. Chữ: Vẫn số này.",
+      "9 tới 16 giây: thẻ đơn trên CRM, khoanh tỷ lệ hoàn, đóng dấu Gọi trước khi gói.",
       "16 tới 20 giây: lời mời đăng ký xem thử."
      ],
-     "link": "https://drive.google.com/file/d/1VZxw4nzpjWEs-TrdbY-KlWTrQs2rt2sD/view"
+     "link": "https://drive.google.com/file/d/1T385wOERPEErfICVHmTmfAMYHKis9FZI/view"
     }
    ]
   },
@@ -367,6 +378,11 @@
      "so": "1.0",
      "ngay": "2027-01-02",
      "doi": "Bản đầu, hai tiêu đề A và B"
+    },
+    {
+     "so": "1.1",
+     "ngay": "2027-01-02",
+     "doi": "Ghi rõ bên gọi lại, sửa ảnh và ô nhập trên điện thoại"
     }
    ],
    "tieu_de": {
@@ -472,15 +488,16 @@
    "video": [
     {
      "ten": "Bóc lịch",
-     "dai": "18 giây",
+     "dai": "19,5 giây",
      "canh": [
-      "0 tới 3 giây: tờ lịch số 1. Chữ: Khách vừa nhận hàng.",
-      "3 tới 8 giây: bóc tới ngày 7, 25, 40. Chữ: Vẫn chưa ai hỏi thăm.",
-      "8 tới 10 giây: ngày 60, số đỏ. Chữ: Khách mua chỗ khác rồi.",
-      "10 tới 15 giây: dán ngược về ngày 25, CRM báo khách đúng kỳ mua lại.",
-      "15 tới 18 giây: lời mời đăng ký xem thử."
+      "0 tới 3 giây: tờ lịch ngày 1, khách vừa mua.",
+      "3 tới 8 giây: bóc lịch qua ngày 7, ngày 25, dừng ở ngày 40.",
+      "8 tới 10 giây: ngày 60, số chuyển đỏ.",
+      "10 tới 12 giây: dán ngược về ngày 25.",
+      "12 tới 16 giây: CRM báo khách tới kỳ mua lại.",
+      "16 tới 19,5 giây: lời mời đăng ký xem thử."
      ],
-     "link": "https://drive.google.com/file/d/13XPNBl_Yww8qoV8I57bBZn2Ta7kSvE_r/view"
+     "link": "https://drive.google.com/file/d/1hx7Dx12MEtrPN8ZcbbL_GLuVXLmWjeFG/view"
     }
    ]
   },
@@ -504,6 +521,11 @@
      "so": "1.0",
      "ngay": "2027-01-02",
      "doi": "Bản đầu, hai tiêu đề A và B"
+    },
+    {
+     "so": "1.1",
+     "ngay": "2027-01-02",
+     "doi": "Nói đúng phần CRM tính: chưa trừ phí giao, phí hoàn"
     }
    ],
    "tieu_de": {
@@ -536,7 +558,7 @@
     "goc": [
      {
       "ten": "Tự tính",
-      "cau": "Nhập năm con số, biết ngay chiến dịch lãi hay lỗ."
+      "cau": "Nhập sáu con số, thấy ngay chiến dịch lãi hay lỗ."
      },
      {
       "ten": "Hai bảng số",
@@ -558,7 +580,7 @@
      },
      {
       "dau": "Không biết điểm hòa vốn",
-      "cach": "CRM so tiền thu trên mỗi đồng quảng cáo với mức hòa vốn đã đặt",
+      "cach": "Khai giá vốn từng sản phẩm, CRM tự tính mức hòa vốn rồi so với tiền thu trên mỗi đồng quảng cáo",
       "goi": "Marketing"
      },
      {
@@ -575,6 +597,7 @@
     "chua": [
      "Chi phí quảng cáo phải nhập tay hoặc nạp từ bảng tính. CRM khách thuê chưa tự lấy từ Facebook.",
      "CRM không tự tăng, tắt chiến dịch.",
+     "Màn Quảng cáo trừ giá vốn và tiền chi, chưa trừ phí giao và phí đơn hoàn.",
      "Lãi từng đơn sau giá vốn cần nối POS Cake, phải nhờ Hải Phong mở."
     ]
    },
@@ -592,8 +615,8 @@
    "bai": [
     {
      "goc": "Tự tính",
-     "tieu": "Lãi hay lỗ? Nhập năm số",
-     "nd": "Tiền quảng cáo. Số đơn. Giá trị đơn. Tỷ lệ hoàn. Phần trăm lãi gộp.\n\nNhập năm con số trên trang, hóa đơn tự chạy ra kết quả. Không cần để lại thông tin.\n\nMuốn CRM làm việc này mỗi ngày với đơn thật thì đăng ký xem thử."
+     "tieu": "Lãi hay lỗ? Nhập sáu số",
+     "nd": "Tiền quảng cáo. Số đơn. Giá trị đơn. Tỷ lệ hoàn. Phần trăm lãi gộp. Phí mỗi đơn hoàn.\n\nNhập sáu con số trên trang, hóa đơn tự chạy ra kết quả. Không cần để lại thông tin.\n\nMuốn thấy CRM đặt tiền quảng cáo cạnh đơn thật ra sao thì đăng ký xem thử."
     },
     {
      "goc": "Hai bảng số",
@@ -603,21 +626,22 @@
     {
      "goc": "Quyết sớm",
      "tieu": "Chiến dịch này nên tắt chưa?",
-     "nd": "Nhiều tin nhắn chưa chắc là tốt. Ít tin nhắn chưa chắc là tệ.\nCâu trả lời nằm ở điểm hòa vốn.\n\nĐặt mức hòa vốn một lần, CRM so mỗi ngày với doanh thu từ đơn."
+     "nd": "Nhiều tin nhắn chưa chắc là tốt. Ít tin nhắn chưa chắc là tệ.\nCâu trả lời nằm ở điểm hòa vốn.\n\nKhai giá vốn từng sản phẩm, CRM tự tính mức hòa vốn và so với doanh thu từ đơn."
     }
    ],
    "video": [
     {
      "ten": "Hóa đơn chạy dài",
-     "dai": "20 giây",
+     "dai": "24 giây",
      "canh": [
       "0 tới 3 giây: máy in hóa đơn chạy. Chữ: Báo cáo quảng cáo đẹp lắm.",
-      "3 tới 11 giây: in từng khoản trừ, số trong túi tụt dần.",
-      "11 tới 14 giây: dòng cuối in đỏ: Còn lại âm 2 triệu. Ghi rõ là số ví dụ.",
-      "14 tới 17 giây: màn Quảng cáo của CRM so với hòa vốn, camp nên tăng, nên tắt.",
-      "17 tới 20 giây: lời mời đăng ký xem thử."
+      "3 tới 11 giây: shop tự trừ từng khoản, số trong túi tụt dần. Ghi rõ là số ví dụ.",
+      "11 tới 14 giây: dòng cuối in đỏ: Còn lại âm 2 triệu.",
+      "14 tới 17 giây: CRM so tiền thu với mức hòa vốn. Chữ: Chưa trừ phí giao, phí hoàn.",
+      "17 tới 21 giây: bốn nhóm camp nên tăng, giữ, giảm, tắt.",
+      "21 tới 24 giây: So với đơn thật, rồi hãy tăng tiền. Lời mời đăng ký xem thử."
      ],
-     "link": "https://drive.google.com/file/d/1QDhQ8Zz7CYbnmeUc71yn9PgeHEW2tPYf/view"
+     "link": "https://drive.google.com/file/d/1AVeoQKOqze1N4PT4d6vMqZpTykuBhxTh/view"
     }
    ]
   },
@@ -641,6 +665,11 @@
      "so": "1.0",
      "ngay": "2027-01-02",
      "doi": "Bản đầu, hai tiêu đề A và B"
+    },
+    {
+     "so": "1.1",
+     "ngay": "2027-01-02",
+     "doi": "Ghi rõ bên gọi lại, sửa ảnh và ô nhập trên điện thoại"
     }
    ],
    "tieu_de": {
@@ -754,7 +783,7 @@
       "9 tới 17 giây: trời đổi từ sáng tới chiều, từng phần việc ở công ty tự chạy.",
       "17 tới 22 giây: trời tối, lời mời đăng ký xem thử."
      ],
-     "link": "https://drive.google.com/file/d/1snXg98ef2-Fhgq8iGKpS8U3cEQt3Rqse/view"
+     "link": "https://drive.google.com/file/d/1pW9F5LNeL0Xi20jVFSWYikws1tLBfVoK/view"
     }
    ]
   }

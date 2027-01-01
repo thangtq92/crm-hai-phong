@@ -24,16 +24,16 @@
     <h1 data-b="Quảng cáo báo ra đơn. Tiền về thì không khớp.">Hôm nay chạy quảng cáo lãi hay lỗ?</h1>
     <p class="dan">Gõ số của một ngày vào đây. Hóa đơn tự tính, không cần để lại thông tin.</p>
     <form class="may" id="may" novalidate>
-      <label>Tiền quảng cáo<span><input name="qc" inputmode="numeric" maxlength="15" value="5.000.000" aria-describedby="loi"><i>đ</i></span></label>
-      <label>Số đơn<span><input name="don" inputmode="numeric" maxlength="7" value="40" aria-describedby="loi"><i>đơn</i></span></label>
-      <label>Giá trị mỗi đơn<span><input name="gia" inputmode="numeric" maxlength="11" value="350.000" aria-describedby="loi"><i>đ</i></span></label>
+      <label>Tiền quảng cáo<span><input name="qc" inputmode="numeric" maxlength="13" value="5.000.000" aria-describedby="loi"><i>đ</i></span></label>
+      <label>Số đơn<span><input name="don" inputmode="numeric" maxlength="6" value="40" aria-describedby="loi"><i>đơn</i></span></label>
+      <label>Giá trị mỗi đơn<span><input name="gia" inputmode="numeric" maxlength="10" value="350.000" aria-describedby="loi"><i>đ</i></span></label>
       <label>Tỷ lệ hoàn<span><input name="hoan" inputmode="decimal" maxlength="5" value="20" aria-describedby="loi"><i>%</i></span></label>
       <label>Lãi gộp<span><input name="lai" inputmode="decimal" maxlength="5" value="45" aria-describedby="loi"><i>%</i></span></label>
-      <label>Phí mỗi đơn hoàn<span><input name="phi" inputmode="numeric" maxlength="13" value="45.000" aria-describedby="loi"><i>đ</i></span></label>
+      <label>Phí mỗi đơn hoàn<span><input name="phi" inputmode="numeric" maxlength="9" value="45.000" aria-describedby="loi"><i>đ</i></span></label>
     </form>
     <p class="loi" id="loi" role="alert"></p>
     <p class="nghia">Số có sẵn là ví dụ. Lãi gộp là giá bán trừ tiền hàng, chia cho giá bán. Phí mỗi đơn hoàn gồm tiền giao đi và chở về.</p>
-    <a class="nut chinh" href="#dang-ky">Xem CRM tính từ đơn thật</a>
+    <a class="nut chinh" href="#dang-ky">Xem màn Quảng cáo trong CRM</a>
   </div>
   <div class="khe">
     <div class="mieng" aria-hidden="true"></div>
@@ -63,7 +63,7 @@
 <section class="doi" aria-labelledby="doi-t">
   <h2 id="doi-t">Cùng một ngày, hai nơi báo hai số</h2>
   <div class="ben ben-qc"><p>Trình quảng cáo đếm lúc khách đặt</p><b>40</b><p>đơn</p></div>
-  <div class="ben ben-kho"><p>Kho đếm lúc hàng ra khỏi cửa</p><b>25</b><p>đơn</p></div>
+  <div class="ben ben-kho"><p>Kho trừ hàng lúc đơn sang Chờ chuyển hàng</p><b>25</b><p>đơn</p></div>
   <div class="giua">
     <p class="vd">Số ví dụ. 15 đơn chênh có thể là khách hủy, không nghe máy, đặt trùng.</p>
     <ul>
@@ -93,7 +93,7 @@
     <p class="chu-anh">ROAS trong ảnh là số tiền thu về trên mỗi đồng quảng cáo. Camp là chiến dịch.</p>
     <dl class="ba">
       <div><dt>Chi phí một nơi, đơn một nơi</dt><dd>Chi phí theo ngày và chiến dịch đặt cạnh khách, đơn, doanh thu có sẵn trong CRM.</dd></div>
-      <div><dt>Không biết điểm hòa vốn</dt><dd>Đặt mức hòa vốn một lần. CRM so tiền thu trên mỗi đồng quảng cáo với mức đó.</dd></div>
+      <div><dt>Không biết điểm hòa vốn</dt><dd>Khai giá vốn từng sản phẩm, CRM tự tính mức hòa vốn rồi so với tiền thu trên mỗi đồng quảng cáo. Thiếu giá vốn thì CRM để trống.</dd></div>
       <div><dt>Không rõ khách từ chiến dịch nào</dt><dd>Khách và đơn gắn về chiến dịch. Khách chưa gắn được thì đếm riêng, không giấu đi.</dd></div>
     </dl>
     <p class="goi">Ba việc trên cần bật phần Marketing</p>
@@ -105,11 +105,12 @@
       </div>
       <img class="nhap-1" src="anh/qc-chi.webp" width="960" height="742" loading="lazy" alt="Ô nhập chi phí quảng cáo theo ngày cho từng chiến dịch">
       <div class="nhap-2 cuon" tabindex="0" role="region" aria-label="Ảnh màn nạp dữ liệu"><img src="anh/nap.webp" width="1400" height="942" loading="lazy" alt="Màn nạp dữ liệu từ Google Sheet, có lịch sử nạp và số dòng cần xem lại"></div>
+      <p class="keo">Kéo ngang ảnh để xem hết.</p>
     </div>
 
     <div class="bc">
       <div><h3>Không biết kẹt ở đâu</h3><p>Quảng cáo ra khách mà không ra đơn thì xem tiếp báo cáo: doanh số, khách, sản phẩm, nhân viên theo kỳ.</p><p class="goi">Cần bật phần Báo cáo chi tiết</p></div>
-      <div class="cuon" tabindex="0" role="region" aria-label="Ảnh màn Báo cáo"><img src="anh/bao-cao.webp" width="1400" height="858" loading="lazy" alt="Màn Báo cáo: doanh thu, đơn, khách mới, tỷ lệ chốt và bước khách bị kẹt nhiều nhất"></div>
+      <div><div class="cuon" tabindex="0" role="region" aria-label="Ảnh màn Báo cáo"><img src="anh/bao-cao.webp" width="1400" height="858" loading="lazy" alt="Màn Báo cáo: doanh thu, đơn, khách mới, tỷ lệ chốt và bước khách bị kẹt nhiều nhất"></div><p class="keo">Kéo ngang ảnh để xem hết.</p></div>
     </div>
   </div>
 </section>
@@ -121,7 +122,7 @@
     <ul>
       <li><b>Chưa tự lấy chi phí từ Facebook</b><span>Chi phí quảng cáo phải nhập tay hoặc nạp từ bảng tính.</span></li>
       <li><b>Không tự tăng, tắt chiến dịch</b><span>CRM cho thấy chiến dịch nào nên xem lại. Người bấm vẫn là anh chị.</span></li>
-      <li><b>Chưa có ngay lãi từng đơn</b><span>Lãi sau giá vốn của từng đơn cần nối POS Cake, phải nhờ Hải Phong mở.</span></li>
+      <li><b>Chưa trừ phí giao, phí hoàn</b><span>Màn Quảng cáo lấy doanh thu trừ giá vốn, trừ tiền chi. Muốn thấy lãi thật từng đơn thì cần nối POS Cake, phải nhờ Hải Phong mở.</span></li>
     </ul>
     <p class="tru-ket"><b>Không hợp với ai?</b> Shop chưa chạy quảng cáo, hoặc đang tìm phần mềm tự động tăng tắt chiến dịch.</p>
   </div>
@@ -132,7 +133,7 @@
     <h2 id="lam-t">Bắt đầu từ bảng tính đang có</h2>
     <ol>
       <li><b>Nạp đơn cũ</b><p>Đưa khách và đơn từ Excel hoặc Google Sheet vào, xem trước rồi mới ghi.</p></li>
-      <li><b>Khai chiến dịch</b><p>Ghi tên các chiến dịch đang chạy và mức hòa vốn của mình.</p></li>
+      <li><b>Khai giá vốn</b><p>Nhập giá vốn từng sản phẩm để CRM tự tính mức hòa vốn, rồi ghi tên các chiến dịch đang chạy.</p></li>
       <li><b>Nhập chi phí</b><p>Mỗi ngày gõ số đã chi, hoặc nạp cả bảng một lượt.</p></li>
       <li><b>So rồi quyết</b><p>Mở màn Quảng cáo, xem chiến dịch nào trên, chiến dịch nào dưới mức hòa vốn.</p></li>
     </ol>
@@ -155,7 +156,7 @@
 <section class="ky" id="dang-ky" aria-labelledby="ky-t">
   <div class="w ky-luoi">
     <div>
-      <h2 id="ky-t">Để CRM cộng trừ mỗi ngày</h2>
+      <h2 id="ky-t">Xem tiền chi nằm cạnh đơn thật</h2>
       <p>Xem thử qua màn hình, trên dữ liệu mẫu. Mang theo câu hỏi về chiến dịch đang làm anh chị đau đầu.</p>
       <p class="vua"><span data-ten-phieu>Phiếu ví dụ</span> <b id="vua"></b><small>Kết quả này không gửi kèm mẫu đăng ký.</small></p>
     </div>
@@ -166,7 +167,7 @@
 
 <footer class="chan">
   <span class="logo-trang"><img src="anh/logo.svg" alt="CRM Hải Phong" width="150" height="40"></span>
-  <p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p>
+  <div class="chan-chu"><p class="chan-ten">Hải Phong Global</p><p class="chan-nho" data-lien-he hidden></p><p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p></div>
 </footer>
 
 <div class="dinh" id="dinh"><p aria-hidden="true"><span data-ten-phieu>Phiếu ví dụ</span><b id="dinh-kq"></b></p><a class="nut" href="#dang-ky">Đăng ký xem thử</a></div>

@@ -98,6 +98,17 @@ def _viec(ds, xong, may=None):
     return [{'khoa': k, 'nhom': n, 'ten': v, 'may': tu, 'xong': bool(may[k]) if tu else k in xong} for k, n, v, tu in ds]
 
 
+def _chan(ds, thieu, tong):
+    """Việc chặn trước khi chạy. Dòng có khóa link tự đổi theo số trang còn thiếu địa chỉ, đủ thì ẩn."""
+    ra = []
+    for c in ds:
+        if c.get('khoa') != 'link' or thieu == tong:
+            ra.append(c)
+        elif thieu:
+            ra.append({**c, 'ten': f'Còn {thieu} trang chưa có địa chỉ công khai'})
+    return ra
+
+
 def xem():
     """Cả màn: {chung, tt, nhom, chuan_bi_chung, form, trang, hom_nay}."""
     d, h = nen.db(), ho_so()
@@ -112,7 +123,7 @@ def xem():
         r = luu.get(t['ma']) or {'tt': 'duyet', 'link': '', 'form_id': None, 'ghi_chu': '', 'sua': 0}
         ds.append({**t, **{k: r[k] for k in ('tt', 'link', 'form_id', 'ghi_chu', 'sua')}, 'xem_thu': f"/tt/landing/{t['ma']}.html",
                    'so': _so(kh.get((r['form_id'], t['chay']['camp'])), chi.get(t['ma']), ky.get(t['ma'], 0)), 'chuan_bi': _viec(CBI, xong.get(t['ma'], ()), _may_xet(t, r, co))})
-    return {'chung': h['chung'], 'tt': TT, 'nhom': NHOM, 'chuan_bi_chung': _viec(CBI_CHUNG, xong.get('', ())), 'form': form, 'trang': ds, 'hom_nay': hom_nay()}
+    return {'chung': {**h['chung'], 'chan': _chan(h['chung']['chan'], sum(not t['link'] for t in ds), len(ds))}, 'tt': TT, 'nhom': NHOM, 'chuan_bi_chung': _viec(CBI_CHUNG, xong.get('', ())), 'form': form, 'trang': ds, 'hom_nay': hom_nay()}
 
 
 def _link(v):
@@ -187,5 +198,5 @@ def chi(uid, b):
 
 
 def cac_ngay(ma):
-    """60 ngày gần nhất đã ghi số của một trang."""
-    return {'ds': rows(nen.db().execute('SELECT ngay,chi,xem,bam FROM ld_chi WHERE ma=? ORDER BY ngay DESC LIMIT 60', (_trang(chuoi(ma, 40))['ma'],)))}
+    """400 ngày gần nhất đã ghi số của một trang, màn dùng để điền sẵn khi sửa."""
+    return {'ds': rows(nen.db().execute('SELECT ngay,chi,xem,bam FROM ld_chi WHERE ma=? ORDER BY ngay DESC LIMIT 400', (_trang(chuoi(ma, 40))['ma'],)))}

@@ -514,11 +514,11 @@
   "loi/web/js/media-don.js": "a28862fa1e66"
  },
  "landing-quang-cao": {
-  "trung_tam/web/js/landing-ql.js": "de33adc4d901",
+  "trung_tam/web/js/landing-ql.js": "17e2c3cbf4e7",
   "trung_tam/web/js/landing-the.js": "56f5f2c98e4b",
-  "trung_tam/landing_ql.py": "9b29e6e4710d",
+  "trung_tam/landing_ql.py": "c9591d566422",
   "trung_tam/api_landing.py": "6cf2ba8235d6",
-  "trung_tam/landing/ho-so.json": "8e13aece5c51"
+  "trung_tam/landing/ho-so.json": "920b4e244a5b"
  },
  "len-don-dung": {
   "loi/web/js/don.js": "2ecb48abacea",

@@ -3,7 +3,7 @@
    nhận được = đơn × giá trị × (1 − hoàn); lãi gộp = nhận được × % lãi gộp
    còn lại = lãi gộp − số đơn hoàn × phí mỗi đơn hoàn − tiền quảng cáo
    hòa vốn = 1 / % lãi gộp, chưa tính phí đơn hoàn */
-const may = lay('#may'), TEN = { qc: 'Tiền quảng cáo', don: 'Số đơn', gia: 'Giá trị mỗi đơn', hoan: 'Tỷ lệ hoàn', lai: 'Lãi gộp', phi: 'Phí mỗi đơn hoàn' }, PT = ['hoan', 'lai'];
+const may = lay('#may'), TEN = { qc: 'Tiền quảng cáo', don: 'Số đơn', gia: 'Giá trị mỗi đơn', hoan: 'Tỷ lệ hoàn', lai: 'Lãi gộp', phi: 'Phí mỗi đơn hoàn' }, PT = ['hoan', 'lai'], TOI_DA = { qc: 5e9, don: 2e4, gia: 5e7, phi: 5e6, hoan: 100, lai: 100 };
 const tien = n => (Math.round(n) < 0 ? '−' : '') + soVN(Math.abs(Math.round(n))) + 'đ', le = (n, k = 2) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: k }).format(n);
 const dat = (k, v) => { lay(`[data-g="${k}"]`).textContent = v; }, ghi = (k, v) => { lay(`[data-f="${k}"]`).textContent = v; };
 
@@ -14,7 +14,7 @@ function doc(k) {
   if (/^[-−]/.test(s)) return `${TEN[k]} phải từ 0 trở lên.`;
   const t = PT.includes(k) ? s.replace(',', '.') : s.replace(/[.,]/g, '');
   if (!/^\d+(\.\d+)?$/.test(t)) return `${TEN[k]} chỉ nhận chữ số.`;
-  return PT.includes(k) && +t > 100 ? `${TEN[k]} nhiều nhất là 100%.` : +t;
+  return +t > TOI_DA[k] ? `${TEN[k]} ở đây nhập nhiều nhất ${soVN(TOI_DA[k])}${PT.includes(k) ? '%' : k === 'don' ? ' đơn' : 'đ'}.` : +t;
 }
 function tinhSo({ qc, don, gia, hoan, lai, phi }) {
   const dt = don * gia, donHoan = don * hoan / 100, tienHoan = dt * hoan / 100, nhan = dt - tienHoan, gop = nhan * lai / 100, tongPhi = donHoan * phi;
@@ -39,7 +39,7 @@ function ve() {
   dat('phi', tien(-r.tongPhi)); ghi('phi', `${le(r.donHoan, 1)} đơn × ${tien(v.phi)}`); dat('qc', tien(-v.qc));
   dat('roas', r.roas === null ? 'Không chi' : le(r.roas) + ' đồng'); dat('hv', r.hv === null ? 'Không có' : le(r.hv) + ' đồng');
   kq.dataset.loai = r.con > 0 ? 'lai' : r.con < 0 ? 'lo' : 'hoa'; lay('#kq-chu').textContent = chu; lay('#kq-so').textContent = so;
-  kq.classList.toggle('dai', so.length > 12);
+  kq.classList.toggle('dai', so.length > 12); lay('#giay').classList.toggle('so-lon', r.dt >= 1e10 || v.qc >= 1e9);
   let ket;
   if (!v.qc && !r.dt) ket = 'Chưa chi quảng cáo và chưa có đơn.';
   else if (!r.dt) ket = 'Chưa có đơn nào nên tiền quảng cáo đang là lỗ trọn.';
@@ -65,7 +65,8 @@ function veCot(lai, roas = dang.roas) {
   /* Mức người xem nhập đứng thành một cột riêng. Lãi gộp quá mỏng thì cột chạm trần, số trên cột vẫn đúng */
   const ds = lai && !MUC.includes(lai) ? [...MUC, lai].sort((a, b) => a - b) : MUC, m = chon ?? lai, tran = Math.max(5, Math.min(10, 100 / (lai || 20)));
   lay('#cot').style.setProperty('--n', ds.length);
-  lay('#cot').innerHTML = ds.map(x => `<button type="button" data-m="${x}" aria-pressed="${x === m}" aria-label="Lãi gộp ${le(x)}%, hòa vốn ${le(100 / x)} đồng"><b>${le(100 / x)}</b><i style="--c:${Math.min(1, 100 / x / tran)}"></i><span>${le(x)}%</span></button>`).join('');
+  lay('#cot').innerHTML = ds.map(x => `<button type="button" data-m="${x}" aria-pressed="${x === m}" aria-label="Lãi gộp ${le(x)}%, hòa vốn ${le(100 / x)} đồng"><b>${le(100 / x)}</b><i></i><span>${le(x)}%</span></button>`).join('');
+  het('#cot i').forEach((e, i) => e.style.setProperty('--c', Math.min(1, 100 / ds[i] / tran)));
   lay('#cot-loi').textContent = !m ? 'Chọn một mức lãi gộp để xem điểm hòa vốn.' : `Lãi gộp ${le(m)}%: chi 1 triệu quảng cáo thì cần thu về khoảng ${tien(Math.round(1e8 / m / 1e3) * 1e3)}.` + (chon === null && roas ? ` ${daSua ? 'Phiếu của anh chị' : 'Phiếu ví dụ'} đang thu ${le(roas)} đồng trên mỗi đồng quảng cáo.` : '');
 }
 lay('#cot').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; chon = +b.dataset.m; veCot(dang.lai); lay(`[data-m="${chon}"]`).focus(); });

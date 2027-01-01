@@ -61,6 +61,7 @@ with May(8772) as m:
     for xau in ({'ma': 'la'}, {'tt': 'la'}, {'link': 'http://a.vn'}, {'link': 'javascript:alert(1)'}, {'link': 'https://a.vn/"onclick'}, {'link': 'https://x@a.vn'}, {'form_id': 99999}, {'form_id': 'x'}, {'tt': 'chay'}, {'tt': 'chay', 'link': TRANG + '/crm'}, {'tt': 'chay', 'form_id': f1}):
         kt(f'từ chối {xau}', chu.post(G, {**goc, **xau})[0] == 400)
     kt('đủ link và nơi nhận thì chạy được', chu.post(G, {**goc, 'tt': 'chay', 'link': TRANG + '/crm', 'form_id': f1, 'ghi_chu': '<b>thử</b>'})[0] == 200)
+    kt('cảnh báo địa chỉ đếm theo trang còn thiếu', [c['ten'] for c in chu.get(G)[1]['chung']['chan'] if c.get('khoa') == 'link'] == ['Còn 4 trang chưa có địa chỉ công khai'])
     t = trang()
     kt('giữ đúng điều vừa lưu', (t['tt'], t['link'], t['form_id'], t['ghi_chu'], t['sua']) == ('chay', TRANG + '/crm', f1, '<b>thử</b>', 1), t)
     kt('bản cũ không đè bản mới', chu.post(G, goc)[0] == 409)

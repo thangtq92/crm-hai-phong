@@ -39,17 +39,22 @@ veNgay();
 
 /* Câu tính tiền */
 const so = id => +lay('#' + id).value.replace(/\D/g, '') || 0;
+const GIA_MAX = 1e7;
 function veTien() {
   const khach = so('so'), quen = Math.min(so('quen'), khach), ngay = quen * so('gia');
+  for (const k of ['so', 'gia', 'quen']) lay('#' + k).style.width = Math.max(k === 'gia' ? 6 : 3, lay('#' + k).value.length) * .64 + 1.1 + 'em';
+  const qua = so('gia') > GIA_MAX; lay('#gia').setAttribute('aria-invalid', String(qua));
+  if (qua) { lay('#tong').textContent = 'Chưa tính'; lay('#tong').dataset.dai = 0; lay('#ngay').textContent = `Tiền quảng cáo cho một số nhập nhiều nhất ${soVN(GIA_MAX)} đ.`; return; }
   lay('#tong').textContent = soVN(ngay * 26) + ' đ';
-  lay('#tong').style.fontSize = ngay * 26 >= 1e8 ? 'clamp(36px,6vw,84px)' : '';
+  lay('#tong').dataset.dai = ngay * 26 >= 1e10 ? 2 : ngay * 26 >= 1e8 ? 1 : 0;
   lay('#ngay').textContent = `${soVN(ngay)} đ mỗi ngày` + (so('quen') > khach ? '. Số chưa gọi đang lớn hơn số khách, tính theo số khách.' : '');
   const cham = Math.min(khach, 60), lanh = khach ? Math.round(quen / khach * cham) : 0;
   lay('#cham').innerHTML = Array.from({ length: cham }, (_, i) => `<i${i >= cham - lanh ? ' class="q"' : ''}></i>`).join('');
+  lay('#cham-ti').textContent = khach > 60 ? `60 chấm chia theo tỷ lệ của ${soVN(khach)} khách` : '';
 }
 lay('#cau').addEventListener('input', veTien);
 lay('#cau').addEventListener('submit', e => e.preventDefault());
-lay('#gia').addEventListener('change', e => { e.target.value = soVN(so('gia')); });
+lay('#gia').addEventListener('change', e => { e.target.value = soVN(so('gia')); veTien(); });
 veTien();
 
 /* Nút dính dưới màn điện thoại: ẩn khi nút màn đầu hoặc mẫu đăng ký đang hiện */

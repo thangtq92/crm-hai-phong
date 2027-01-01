@@ -51,7 +51,14 @@ bay();
 
 /* Biên lai tự tính */
 const so = id => +lay('#' + id).value.replace(/\D/g, '') || 0;
-lay('#bien').addEventListener('input', () => { lay('#tong').textContent = soVN((so('di') + so('ve') + so('goi')) * so('don')) + ' đ'; });
+const TOI_DA = { di: 1e7, ve: 1e7, goi: 1e7, don: 1e4 };
+lay('#bien').addEventListener('input', () => {
+  const qua = Object.keys(TOI_DA).filter(k => so(k) > TOI_DA[k]), k = qua[0], tong = lay('#tong');
+  for (const i in TOI_DA) lay('#' + i).setAttribute('aria-invalid', String(qua.includes(i)));
+  lay('#b-loi').textContent = k ? `Ô này nhập nhiều nhất ${soVN(TOI_DA[k])} ${k === 'don' ? 'đơn' : 'đ'}.` : '';
+  tong.textContent = k ? 'Chưa tính' : soVN((so('di') + so('ve') + so('goi')) * so('don')) + ' đ';
+  tong.classList.toggle('dai', tong.textContent.length > 13);
+});
 lay('#bien').addEventListener('change', e => { e.target.value = soVN(so(e.target.id)); });
 lay('#bien').addEventListener('submit', e => e.preventDefault());
 
