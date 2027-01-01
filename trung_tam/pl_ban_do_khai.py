@@ -1,4 +1,4 @@
-"""Chữ của Bản đồ 5D (pl_ban_do.py): mỗi đường chở dữ liệu gì, chạy tự động hay chờ người bấm, và sáu luồng mẫu. Chỉ là dữ liệu.
+"""Chữ của Bản đồ 5D (pl_ban_do.py): mỗi đường chở dữ liệu gì, chạy tự động hay chờ người bấm, và các luồng mẫu. Chỉ là dữ liệu.
 
 Đường nối hệ thống ngoài với dự án tự có theo loi/crm/ket_noi_api.py: thêm một kết nối ở đó là bản đồ tự hiện. Muốn ghi rõ chở gì, mấy chiều thì khai thêm ở HE."""
 
@@ -52,6 +52,10 @@ LUONG = (
         ('da:nha', 'ph:media', 'Đề bài video sang đội Media'),
         ('ph:media', 'da:nha', 'Đội Media nộp kịch bản, bảng dựng'),
         ('nguoi', 'da:nha', 'Người phụ trách duyệt rồi mới đăng')]),
+    ('hoi', 'Một câu hỏi cho nhân sự AI', 'Hỏi trong nhóm chat, AI trả lời ngay', [
+        ('nguoi', 'tt', 'Nhắc tên một nhân sự AI kèm câu hỏi trong nhóm chat'),
+        ('tt', 'he:ai-noi', 'CRM che tên, số, giữ chỗ tiền trong mức tháng rồi mới gửi. Hết mức thì trả lời theo sổ việc'),
+        ('he:ai-noi', 'tt', 'Câu trả lời vào đúng chủ đề. AI không tạo việc, không duyệt, không đổi tiền')]),
     ('yc', 'Một yêu cầu sửa CRM', 'Từ câu yêu cầu tới bản mới đang chạy', [
         ('he:doc', 'tt', 'CRM đọc tài liệu yêu cầu 10 phút một lần, việc mới vào ngăn Chờ duyệt'),
         ('nguoi', 'tt', 'Chủ hệ thống duyệt. Chưa duyệt thì không ai làm'),

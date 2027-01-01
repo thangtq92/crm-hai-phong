@@ -7,7 +7,7 @@ Hai cổng của Chủ hệ thống (duyệt yêu cầu, duyệt đưa lên) gi�
 import datetime as dt
 import re
 
-from . import doi_lap_trinh as DOI, goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_phong as PH, phong_claude as P, phong_lap_trinh as PLT
+from . import doi_lap_trinh as DOI, goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_khoa as KHOA, nv_ai_phong as PH, phong_claude as P, phong_lap_trinh as PLT
 from .nen import bay_gio, chen, lui_ngay, rows, sua
 
 TEN = {v['ma']: v['nguoi'] for v in DOI.VAI}  # tên người, ten_ai.py
@@ -34,6 +34,7 @@ CREATE INDEX IF NOT EXISTS ai_viec_xong ON ai_viec(xong) WHERE xong<>'';""")
     if goi_thue.LA_KHACH:  # đội agent là của Hải Phong, không có ở bản cho thuê
         return
     PH.khoi_tao()
+    KHOA.khoi_tao()
     them_tk(d)
     P.SAU.append(nhan)
     CHAT.chay()

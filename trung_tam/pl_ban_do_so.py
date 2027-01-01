@@ -5,7 +5,7 @@ Chỉ trả tên nơi và số đếm. Không trả tên khách, tên bài, tên
 import datetime as dt
 import logging
 
-from . import doi_lap_trinh as DOI, du_an, gui_thu, ket_noi_api, nen, nhip_song, phong_claude as P, phong_lap_trinh, pl_github, phong_marketing as M, phong_quang_cao, yc_giao_doi, yc_tu_giao, yc_tu_gom
+from . import doi_lap_trinh as DOI, du_an, gui_thu, ket_noi_api, nen, nhip_song, nv_ai_khoa, phong_claude as P, phong_lap_trinh, pl_github, phong_marketing as M, phong_quang_cao, yc_giao_doi, yc_tu_giao, yc_tu_gom
 from .nen import lui_ngay, rows
 from .pl_ban_do_khai import HE, HE_LA, PHONG, POS_DAY, SHEET_TAY, SU, TAY, TU, VAO
 
@@ -86,6 +86,18 @@ def thu():
         return [], [], []
     muc, chu = ('canh', 'Lượt gần nhất hỏng') if t['loi'] else ('tot', '')
     return [_nut('he:thu', 'ngoai', 'Hộp thư gửi', 'Gửi mã, lời nhắc qua email', muc, chu, '#khoa-ket-noi')], [_duong('tt', 'he:thu', 'Email mã, lời nhắc', SU, 'Có việc là gửi', muc, chu, t['luc'], dich='#khoa-ket-noi')], []
+
+
+def ai_noi():
+    """AI trả lời câu hỏi trong nhóm chat của đội. Chưa bật thì không vẽ, nằm ở chỗ chưa tự chạy."""
+    t, o = nv_ai_khoa.tinh_trang(), '#phong-lap-trinh?the=doi-bc'
+    if not t['chay']:
+        return [], [], [{'chu': 'Nhân sự AI chưa trò chuyện được, chỉ trả lời theo sổ việc', 'cach': 'Mở Báo cáo đội AI, khối Trò chuyện bằng AI: ' + ('đặt mức tiền mỗi tháng rồi bật' if t['co'] else 'dán khóa AI, đặt mức tiền mỗi tháng rồi bật'), 'dich': o}]
+    lan, luc = nen.db().execute("SELECT COALESCE(SUM(luc>=?),0),MAX(luc) FROM ai_noi_so WHERE tin IS NOT NULL", (lui_ngay(1),)).fetchone()
+    muc, chu = ('tot', '') if t['dung'] < t['tran'] else ('canh', 'Hết mức tiền tháng này')
+    return [_nut('he:ai-noi', 'ngoai', 'AI trò chuyện', 'Trả lời câu hỏi trong nhóm chat của đội', muc, chu, o)], [
+        _duong('tt', 'he:ai-noi', 'Câu hỏi đã che tên, che số', SU, 'Có người nhắc tên kèm câu hỏi', muc, chu, luc, lan, don_vi='câu trong 24 giờ', dich=o),
+        _duong('he:ai-noi', 'tt', 'Câu trả lời', SU, 'Trả lời ngay trong chủ đề', muc, chu, luc, lan, don_vi='câu trong 24 giờ', dich=o)], []
 
 
 def landing(ds_da):
@@ -228,7 +240,7 @@ def gom():
     nha = _doc('Nhịp dự án', lambda: trong_nha(nhip_song.so_lieu(True), ds_da), None, hong) or _nha_thieu(ds_da)
     ai = phong_ai(L, hong)
     cac = [_doc('Kết nối ngoài', lambda: he_ngoai(ket_noi_api.xem()), rong, hong), _doc('Khách từ landing', lambda: landing(ds_da), rong, hong),
-           _doc('GitHub và Sổ yêu cầu', lambda: cong_nghe(L), rong, hong) if L else rong, _doc('Hộp thư gửi', thu, rong, hong), (*nha, []), ([], _doc('Chuông báo', chuong, [], hong), []), ai[:3]]
+           _doc('GitHub và Sổ yêu cầu', lambda: cong_nghe(L), rong, hong) if L else rong, _doc('Hộp thư gửi', thu, rong, hong), _doc('AI trò chuyện', ai_noi, rong, hong), (*nha, []), ([], _doc('Chuông báo', chuong, [], hong), []), ai[:3]]
     nut, day, chua = ([x for c in cac for x in c[i]] for i in range(3))
     co = {n['id'] for n in nut}
     day = [d for d in day if d['tu'] in co and d['den'] in co]

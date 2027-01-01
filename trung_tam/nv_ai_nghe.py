@@ -1,10 +1,14 @@
-"""Nghe người trong nhóm chat của đội AI: nhắc tên một agent, hoặc trả lời tin của agent, thì agent trả lời ngay trong chủ đề. Không gọi AI.
+"""Nghe người trong nhóm chat của đội AI: nhắc tên một agent, hoặc trả lời tin của agent, thì agent trả lời ngay trong chủ đề.
 
-Ba kiểu: hỏi tình hình thì đáp theo sổ việc; giao việc thì ghi vào ngăn Chờ duyệt của Sổ yêu cầu, có mã YC, rồi báo lại khi được duyệt, đội nhận, xong; chào hỏi ngắn thì nói cách giao việc.
+Ba kiểu không gọi AI: hỏi tình hình thì đáp theo sổ việc; giao việc thì ghi vào ngăn Chờ duyệt của Sổ yêu cầu, có mã YC, rồi báo lại khi được duyệt, đội nhận, xong; chào hỏi ngắn thì nói cách giao việc.
+Câu hỏi khác có nhắc tên một agent: đã bật trò chuyện thì giao nv_ai_noi.py hỏi AI ở luồng riêng, hết mức tiền hoặc quá lượt thì đáp theo sổ và nói rõ. Chưa bật thì theo ba kiểu trên.
 Nhắc @Tất cả thì Leader của đội đáp, không ghi thành việc. Tin trong nhóm không bao giờ tự được duyệt, kể cả tin của chủ dự án: hai cổng duyệt vẫn bấm ở màn riêng."""
+import logging
+import queue
 import re
+import threading
 
-from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_phong as PH, so_yeu_cau as S, trao_doi_bao as B, yc_duyet as Y, yc_nv, yc_sua
+from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_noi as NOI, nv_ai_phong as PH, so_yeu_cau as S, yc_duyet as Y, yc_nv, yc_sua
 from .nen import Loi, bay_gio, chen, ghi, one, rows, sua
 
 NGAN = 14  # chữ: ngắn hơn thì chưa phải một việc
@@ -13,6 +17,10 @@ _HOI = re.compile(r'(toi|den) dau( roi)?\W*$|xong chua|dang lam gi|con (viec )?g
 _DAU = re.compile(r'^(bao cao )?(tinh hinh|tien do)\b')
 _LAM = re.compile(r'\b(giup|viet|lam (?!gi|toi|den)|tao|sua|them|gui|dung|soan|thiet ke|bo sung|chay lai)\b')
 _THOI = re.compile(r'^(cam on|ok|oke|okie|da|vang|tot|hay|duoc roi|chuan|tuyet)\b')
+_NHO = re.compile(r'^(?:(?:ban|em|anh|chi|oi|hay|nho|giup|toi|minh|can|phai|lam on)\s+)*(?:viet|lam (?!sao|the nao)|tao|sua|them|gui|dung|soan|thiet ke|bo sung|chay|dang|duyet|lap|len)\b')  # mở đầu là lời giao việc
+_Y_KIEN = re.compile(r'\b(theo (ban|em|anh|chi)|co nen|nen .{1,60} hay|tai sao|vi sao|la gi|nhu the nao|the nao la|khac (gi|nhau)|bao nhieu|nghi (sao|gi)|y kien|lam sao|lam the nao|cach nao|giai thich)\b')
+_MO_HOI = re.compile(r'^(?:\w+ oi\W+)?(theo (ban|em|anh|chi)|co nen|tai sao|vi sao|lam sao|lam the nao|giai thich)\b')
+_hang, _khoa, _tho = queue.SimpleQueue(), threading.Lock(), None
 CHAN = {'moi': 0, 'tam': 0, 'hang': 1, 'gui': 2, 'xong': 3, 'loai': 9, 'xoa': 9}
 
 
@@ -20,6 +28,15 @@ def _hoi(chu):
     from . import trao_doi as T
     c = T.bo_dau(chu)
     return len(c) <= HOI_DAI and bool(_HOI.search(c)) or len(c) < HOI_NGAN and (bool(_DAU.search(c)) or c.endswith('?') and not _LAM.search(c))
+
+
+def _cau_hoi(chu):
+    """Câu hỏi kiến thức, ý kiến: không phải hỏi tình hình, không phải lời giao việc. Chỉ xét khi đã bật trò chuyện."""
+    from . import trao_doi as T
+    c = T.bo_dau(chu).strip()
+    if len(c) < 6 or _NHO.search(c) or _HOI.search(c) and len(c) <= HOI_DAI or _DAU.search(c) and len(c) < HOI_NGAN:
+        return False
+    return bool(_MO_HOI.search(c) or c.endswith('?') and (not _LAM.search(c) or _Y_KIEN.search(c)))
 
 
 def _goi(d, t):
@@ -61,8 +78,24 @@ def _ghi_so(u, t, chu, nhom, ma):
 
 
 def sau(tid):
-    """Đọc ở luồng làm sau, người gửi không phải chờ."""
-    B.lam_sau(lambda: nghe(tid))
+    """Đọc ở luồng riêng, đúng thứ tự: người gửi không phải chờ, và chuông của mọi người (trao_doi_bao.lam_sau) không phải chờ phần này."""
+    global _tho
+    with _khoa:
+        if not _tho:
+            _tho = threading.Thread(target=_chay, daemon=True, name='ai-nghe')
+            _tho.start()
+    _hang.put(tid)
+
+
+def _chay():
+    while True:
+        tid = _hang.get()
+        try:
+            nghe(tid)
+        except Exception:
+            logging.exception('Đội AI: chưa đọc được tin nhắc tên')
+        finally:
+            nen.nha()
 
 
 def nghe(tid):
@@ -81,6 +114,7 @@ def nghe(tid):
         return
     chu = '\n'.join(' '.join(i.split()) for i in T.NHAC.sub(' ', t['nd']).strip().split('\n')).strip(' ,:.-')
     goc, khoa, yc, dich, nut = t['goc_id'] or tid, f'nghe:{tid}', None, '', ''
+    nhac = {int(i) for i in T.NHAC.findall(t['nd']) if i != 'all'}
     if d.execute('SELECT 1 FROM tc_tin WHERE goc_id=? AND khoa=?', (goc, khoa)).fetchone():  # đã trả lời tin này
         return
     if ca and not _hoi(chu) and len(chu) >= NGAN:
@@ -89,11 +123,15 @@ def nghe(tid):
         nd = 'Cả đội đã thấy tin. Nếu đây là việc cần làm thì nhắc tên một người trong đội kèm việc, để có mã và có người chịu trách nhiệm.'
     elif _THOI.search(T.bo_dau(chu)) and len(chu) < HOI_NGAN:  # cảm ơn, đồng ý: không phải việc
         return
+    elif not ca and nhac and _cau_hoi(chu) and NOI.K.san():
+        if NOI.nhan(d, t, u, doi, ma, chu, goc):
+            return
+        nd = f'{NOI.cau_ly()}\n{_tinh_hinh(d, doi, ma)}'.strip()
     elif _hoi(chu):
         nd = _tinh_hinh(d, doi, ma)
     elif len(chu) < NGAN:
         nd = f"Chào <@{u['id']}>. {_tinh_hinh(d, doi, ma)}\nMuốn giao việc thì nhắc tên tôi kèm việc cần làm, càng rõ càng tốt. Muốn biết tình hình thì hỏi tôi tới đâu rồi."
-    elif not ca and not {int(i) for i in T.NHAC.findall(t['nd']) if i != 'all'}:  # chỉ trả lời tin của agent: chưa chắc là giao việc
+    elif not ca and not nhac:  # chỉ trả lời tin của agent: chưa chắc là giao việc
         nd = 'Nếu đây là việc cần làm thì nhắc tên tôi kèm việc, tôi ghi vào Sổ yêu cầu ngay.'
     else:
         try:
