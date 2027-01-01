@@ -416,8 +416,8 @@
   "luc": "2027-01-02T05:32",
   "loai_vd": "",
   "hoi": "Tách phần AI tốn tiền",
-  "ket_qua": "Giao hạng mục Kế hoạch cho nhân sự AI đã tắt hẳn: màn không hiện, máy chủ từ chối, nhịp nền không gọi AI. Mã giữ lại, chỉ mở khi chủ dự án duyệt.",
-  "van_de": "Phần này vào main cùng bản 12.8 do một phiên khác làm theo lời giao trước đó, khi chủ dự án chưa nói về tiền AI.",
+  "ket_qua": "Giao hạng mục Kế hoạch cho nhân sự AI đã tắt hẳn: màn không hiện, máy chủ từ chối, nhịp nền không gọi AI. Mã giữ lại, chỉ mở khi chủ dự án duyệt. Ra ở bản 13.1.",
+  "van_de": "Phần này vào main cùng bản 12.8 do một phiên khác làm theo lời giao trước đó, khi chủ dự án chưa nói về tiền AI. Lúc kiểm xong thì main đã có một bản 13.0 khác, phải ghép lại và đổi số.",
   "giai_phap": "Một công tắc ở máy chủ, tắt sẵn, chặn ở mọi đường gọi, có bài kiểm canh không gọi AI lần nào.",
   "phieu": {
    "muc_tieu": "Bấm Duyệt bản mới không làm tốn tiền AI",
@@ -446,7 +446,8 @@
    },
    {
     "ten": "Người khác kiểm",
-    "luc": ""
+    "luc": "2027-01-02T05:40",
+    "kq": "Bảo mật cho lên, mọi đường 0 lần gọi AI. Vá thêm lượt dở từ trước"
    },
    {
     "ten": "Gộp main",

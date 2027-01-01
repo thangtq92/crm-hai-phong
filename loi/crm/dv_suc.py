@@ -16,13 +16,13 @@ def _phan(khoa, ten, muc, so, ly_do, href):
 
 def _ke_hoach(t):
     mo, cham = t['tong'] - t['xong'], t['den_han'] - t['den_han_xong']
-    kh, that = round(t['den_han'] / t['tong'] * 100), round(t['xong'] / t['tong'] * 100)
+    kh, that = dich_vu.phan_tram(t['den_han'], t['tong']), dich_vu.phan_tram(t['xong'], t['tong'])
     yield _phan('tien_do', 'Tiến độ', 'xam' if not t['den_han'] else 'la' if not cham else 'do' if cham / t['den_han'] > CHAM_DO else 'cam', f'{that}%',
                 f"Kế hoạch tới hôm nay {kh}%. " + (f"Phải xong {t['den_han']} hạng mục, còn thiếu {cham}" if cham else 'Đúng kế hoạch' if t['den_han'] else 'Chưa có hạng mục nào tới hạn'), '#ke-hoach')
     yield _phan('tre', 'Trễ hạn', 'la' if not t['tre'] else 'do' if t['tre'] / max(mo, 1) > TRE_DO else 'cam', t['tre'], f"{t['tre']} trên {mo} việc đang mở" if t['tre'] else 'Không có việc trễ', '#ke-hoach?tt=tre')
     if mo:
         g = t['chua_giao']
-        yield _phan('nguoi', 'Người làm', 'la' if not g else 'do' if g / mo >= CHUA_GIAO_DO else 'cam', f'{mo - g}/{mo}', f'{g} hạng mục chưa có người làm' if g else 'Việc nào cũng có người làm', '#ke-hoach?tt=chua' if g else '#doi-ngu')
+        yield _phan('nguoi', 'Người làm', 'la' if not g else 'do' if g / mo >= CHUA_GIAO_DO else 'cam', f'{mo - g}/{mo}', f'{g} hạng mục chưa có người làm' if g else 'Việc nào cũng có người làm', '#ke-hoach?tt=mo&lam=chua' if g else '#doi-ngu')
 
 
 def _cho_duyet(db):
@@ -64,6 +64,16 @@ def _tuan(nay):
     d = dt.date.fromisoformat(nay)
     t2 = d - dt.timedelta(days=d.weekday())
     return t2.isoformat(), (t2 + dt.timedelta(days=6)).isoformat()
+
+
+def thang_cua(tu):
+    """Tháng của một tuần (thứ Hai `tu`) là tháng chứa thứ Năm, nên mỗi tuần chỉ nằm trong một báo cáo tháng."""
+    return cong_ngay(tu, 3)[:7]
+
+
+def thang_so(tu, nay):
+    """Tháng lấy chỉ số cho báo cáo tuần: đúng tháng của tuần đó. Tháng ấy chưa tới thì lấy tháng này."""
+    return min(thang_cua(tu), nay[:7])
 
 
 def _cd_mo(x, gioi=30):
@@ -115,7 +125,7 @@ def _viec(x, t, b, kq, kpi):
     giao = x.co('hm_giao')
     ds = [(t['tre'], 'hạng mục trễ hạn', 'Dời hạn hoặc thúc người làm', 'dong_ho', '#ke-hoach?tt=tre', 'Xem'), (t['vuong'], 'hạng mục đang vướng', 'Người làm chờ được gỡ', 'canh', '#ke-hoach?tt=vuong', 'Gỡ'),
           (b.get('tre', 0), 'bài quá ngày chưa đăng', 'Đăng, hoặc dời ngày', 'lich', '#lich-noi-dung?tt=tre', 'Xem'), (b.get('gap', 0), 'bài sắp đăng chưa duyệt', f'Còn không quá {dv_bai.NHAC} ngày', 'sua', '#lich-noi-dung?tt=gap', 'Xem'),
-          (t['chua_giao'] if giao else 0, 'hạng mục chưa có người làm', 'Chưa ai nhận thì chưa chạy', 'nguoi', '#ke-hoach?tt=chua', 'Giao người'), (t['chua_han'] if giao else 0, 'hạng mục chưa có hạn', 'Không có hạn thì không biết trễ hay đúng', 'lich', '#ke-hoach?tt=khong_han', 'Đặt hạn'),
+          (t['chua_giao'] if giao else 0, 'hạng mục chưa có người làm', 'Chưa ai nhận thì chưa chạy', 'nguoi', '#ke-hoach?tt=mo&lam=chua', 'Giao người'), (t['chua_han'] if giao else 0, 'hạng mục chưa có hạn', 'Không có hạn thì không biết trễ hay đúng', 'lich', '#ke-hoach?tt=khong_han', 'Đặt hạn'),
           (rr_cao, 'rủi ro, vấn đề mức cao', cao['ly_do'].split(', ', 1)[-1] if cao and ', ' in cao['ly_do'] else 'Cần người xử lý và hạn', 'canh', '#rui-ro?tt=cao', 'Xử lý'), (len(thieu), 'tuần chưa nhập chỉ số', f"Tuần {', '.join(map(str, thieu))} của tháng này", 'bieudo', '#kpi', 'Nhập'),
           (chua_muc if giao else 0, 'chỉ số chưa có mục tiêu', 'Chưa có mục tiêu thì chưa biết đạt hay không', 'dich', '#kpi', 'Đặt')]
     return [dict(so=n, ten=ten, phu=phu, icon=i, href=h, nut=nut) for n, ten, phu, i, h, nut in ds if n][:7]
@@ -129,7 +139,7 @@ def tuan(x, tu, den, khach):
         return {'so': db.execute(f'SELECT COUNT(*) FROM dv_bai WHERE bo=0 AND {dk}', a).fetchone()[0], 'ds': rows(db.execute(f'SELECT id,ten,kenh,ngay,gio,tt,link,dang_ngay{"" if khach else ",viet_id"} FROM dv_bai WHERE bo=0 AND {dk} ORDER BY {xep} LIMIT 60', a))}
     cd = [c for c in _cd_mo(x) if c['tt'] == dv_cd.CHAY]
     r = [] if khach else rows(db.execute(f"SELECT r.id,r.loai,r.ten,r.kha,r.anh,r.xl_id,r.boi,r.han,r.tt,r.cach FROM dv_rr r WHERE r.bo=0 AND r.tt<2 AND {dv_rr.DIEM}>=? ORDER BY {dv_rr.DIEM} DESC,r.id LIMIT 20", (dv_rr.CAO,)))
-    th = min(den, nay)[:7]
+    th = thang_so(tu, nay)
     kpi = [{k: v for k, v in i.items() if k in ('id', 'ten', 'don_vi', 'thuc', 'muc', 'dat', 'muc_do', 'chu')} for i in dv_kpi.thang(db, th, nay) if i['thuc'] is not None]
     return {'cd': [{k: c[k] for k in ('id', 'ten', 'tu', 'den', 'dat', 'thoi_gian', 'muc_do', 'ly_do', 'hm', 'hm_xong', 'bai', 'bai_dang', 'kpi')} for c in cd], 'bai_dang': bai('tt=5 AND dang_ngay>=? AND dang_ngay<=?', tu, den, xep='dang_ngay,id'),
             'bai_toi': bai('tt<5 AND ngay>? AND ngay<=?', max(den, cong_ngay(nay, -1)) if den >= nay else den, sau), 'bai_tre': {'so': 0, 'ds': []} if khach else bai("tt<5 AND ngay<>'' AND ngay<?", nay), 'kpi': kpi, 'thang': th, 'rr': dv_rr.them(x, r)}

@@ -35,6 +35,13 @@ def kiem(t):
     ok('phần hình: đơn chưa xong, trễ hẹn, tiền hôm nay khớp danh sách', 'hinh' not in x and ket(h) == (3, h['can_lam']['tre']) == (3, 2) and len(h['hinh']['ngay']) == 14 and sum(r['tien'] for r in h['hinh']['ngay']) == h['tinh']['doanh_thu'] and sum(r['so'] for r in h['hinh']['ngay']) == h['tinh']['so_don'], h.get('hinh'))
     ok('phần hình: từng chặng bằng số đơn bấm vào sẽ thấy', all(lay(status=r['muc'])['tong'] == r['so'] for r in h['hinh']['ket']), h['hinh']['ket'])
     ok('phần hình: sale chỉ thấy phần khách của mình, quản lý lọc nhân viên thì theo người đó', ket(lay(s1, hinh=1)) == (2, 2) and ket(lay(s2, hinh=1)) == ket(lay(owner=t.id2, hinh=1)) == (1, 0) and sum(r['tien'] for r in lay(s2, hinh=1)['hinh']['ngay']) == 299000)
+    kenh = [k for k in x['loc_moi']['kenh'] if k['so']]
+    ok('đơn đến từ đâu: số đơn bỏ đơn hủy như tiền, số trên ô lọc vẫn là số dòng', sum(k['so'] for k in kenh) == 6 and (sum(k.get('so_don', k['so']) for k in kenh), sum(k['tien'] for k in kenh)) == (5, x['tien']) == (x['tinh']['so_don'], x['tinh']['doanh_thu']), kenh)
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'don.js'), encoding='utf-8') as g:
+        js = g.read()
+    hinh = js[js.index('const veHinh'):js.index('const tai = async')]
+    ok('thẻ nguồn hiện số đơn cùng cách với tiền, cột 14 ngày ghi rõ không theo nguồn đang lọc', 'so: x.so_don' in hinh and 'fmt.so(x.so)} đơn</small>' not in hinh and 'Cột: 14 ngày gần nhất, mọi nguồn' in hinh)
+    ok('chú thích của người bán nói đúng đơn chưa thu ở Dashboard tính theo khách', 'Riêng đơn chưa thu ở Dashboard cũng theo khách bạn phụ trách' in js)
     x = lay(loc='tre')
     ok('lọc trễ hẹn: trễ lâu nhất trước, tab và tiền theo bộ lọc', [o['id'] for o in x['ds']] == [ob, oa] and x['tien'] == 1319000 and x['dem']['Chờ giao'] == 1 and x['dem']['Giao thành công'] == 0, x)
     ok('đang lọc trễ hẹn vẫn thấy số chưa thu sẽ có khi bấm sang', (x['tre'], x['chua_thu']) == (2, 3), x)

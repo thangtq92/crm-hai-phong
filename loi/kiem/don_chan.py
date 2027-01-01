@@ -27,6 +27,8 @@ def ham(t):
     ra = [c(0, 0, 0, du, 100, None), c(0, 2, 0, du, 100, None), c(0, 0, 1, du, 100, None), c(0, 0, 0, '1 Phố Mẫu', 100, None), c(0, 0, 0, du, 200, None), c(0, 0, 0, du, 100, hn),
           c(2, 0, 0, du, 200, None), c(0, 2, 0, '', 200, hn)]
     ok('cộng điểm từng phần, không xuống dưới 0', ra == [0, 50, 50, 25, 15, 10, 0, 100], ra)
+    ly = [x for _, x in don_chan.cham(0, 0, 0, du, 100, hn, nen)[1]]
+    ok('lý do theo tỉnh nói rõ tính trong bao nhiêu ngày', ly == [f'Hà Nội hoàn 30%, mức chung 10%, tính {don_chan.NGAY_NEN} ngày qua'], ly)
     ok('ba mức', [don_chan.muc(d) for d in (0, 29, 30, 59, 60)] == ['thap', 'thap', 'nen', 'nen', 'cao'])
 
 

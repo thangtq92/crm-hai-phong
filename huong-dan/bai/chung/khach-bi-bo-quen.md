@@ -21,7 +21,7 @@ qua | [[Quá hạn chưa gọi]] | Có lịch rồi, chỉ cần người gọi.
 |---|---|---|
 | [[Khách chờ chia]] | Khách gọi được, chưa giao cho ai và chưa có lịch | Giao hoặc chia cho sale |
 | [[Đã giao nhưng trống lịch]] | Có người phụ trách nhưng không việc nào nhắc gọi | Đặt việc tiếp theo |
-| [[Quá hạn chưa gọi]] | Có việc, đã qua ngày mà chưa làm | Nhắc người phụ trách, hoặc giao lại |
+| [[Quá hạn chưa gọi]] | Có việc gọi, nhắn đã qua ngày mà chưa làm. Việc theo dõi giao hàng không tính ở đây | Nhắc người phụ trách, hoặc giao lại |
 
 ## Làm mỗi sáng, chừng năm phút
 
@@ -39,7 +39,7 @@ Quá hạn dồn ở một người thường do khách nhiều quá sức, khô
 :::hinh ban-khach Chọn nhóm, lọc, rồi giao cho sale
 nhom | Nhóm khách | Bấm một ô để chỉ xem nhóm đó.
 tim | Tìm trong danh sách | Gõ tên hoặc số điện thoại.
-loc | [[Lọc]] | Lọc theo người phụ trách, trạng thái, việc quá hạn.
+loc | [[Lọc]] | Lọc theo người phụ trách, trạng thái, việc quá hạn, hoặc khách đang có sự cố.
 chon | Ô chọn | Đánh dấu nhiều khách rồi bấm [[Giao khách]]. Giao cho nhiều người thì ai đang ít khách nhận nhiều hơn.
 viec | [[Việc tiếp theo]] | Ô này trống là khách không ai được nhắc gọi.
 phu | [[Phụ trách]] | Người đang giữ khách.
@@ -61,14 +61,14 @@ Khách không nhu cầu hoặc từ chối liên hệ thì hồ sơ ghi [[Vì sa
 
 ## Xem khách 360 độ trước khi gọi
 
-Trong hồ sơ, bấm phần [[360 độ]]. Mua hàng, tin nhắn, cuộc gọi, hoàn hàng và lịch chăm nằm chung một chỗ.
+Trong hồ sơ, bấm phần [[360 độ]]. Mua hàng, tin nhắn, cuộc gọi, hoàn hàng và lịch chăm nằm chung một chỗ. Ô [[Hoàn hàng]] có chữ "theo đơn trong CRM" là POS Cake chưa đếm số này, nên cột Tỷ lệ hoàn ở Khách hàng và Đơn hàng để trống.
 
 1. Đọc tối đa ba việc nên làm ở trên cùng. Bấm [[Vì sao]] để xem đúng tin nhắn, đơn hay cuộc gọi dẫn tới lời gợi ý, bấm tiếp để mở chỗ gốc.
 2. Xem [[Sở thích, thói quen]]: màu, size, mức giá, giờ khách hay rảnh. Bấm vào từng ô để xem lấy từ đâu.
 3. Xem [[Khách ngại gì]] để chuẩn bị câu trả lời trước khi gọi.
 4. Có trang Facebook của khách thì bấm [[Thêm link]] rồi dán vào. CRM không tự tìm trang cá nhân của khách.
 
-Lời nhắn soạn sẵn chỉ để chép, CRM không tự gửi. Phần nào chưa có số liệu thì CRM để trống, không đoán.
+Lời nhắn soạn sẵn chỉ để chép, CRM không tự gửi. Phần nào chưa có số liệu thì CRM để trống, không đoán. [[Nhịp mua]] chỉ tính các đơn khách đã nhận.
 
 :::do
 Ô này báo mọi khách gọi được đều đã có người phụ trách và có lịch chăm.

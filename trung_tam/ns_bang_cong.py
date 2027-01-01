@@ -283,7 +283,7 @@ def theo_thang(x):
     nv = N.nhan_vien(x.q['nv'], xem)['id'] if x.q.get('nv') else 0
     phong = _loc(x)
     ds, le, c = bang_thang(t, xem, phong, nv, phep=bool(nv))
-    chinh = [r for r in ds if not _kiem(r, phong)]  # tổng công chỉ tính người có phòng chính ở đây, cộng các phòng lại mới đúng bằng cả công ty
+    chinh = [r for r in ds if not _kiem(r, phong)]  # thẻ, biểu đồ, nhóm lọc chỉ tính người có phòng chính ở đây: khớp nhau, cộng các phòng lại đúng bằng cả công ty
     nhom = x.q.get('nhom') or ''
     if nhom and nhom != 'hut' and nhom not in NHOM_THANG:
         raise Loi('Nhóm lọc chưa đúng')
@@ -295,11 +295,11 @@ def theo_thang(x):
         # Hai vế cùng tính tới hết hôm qua: công hôm nay, phép và ngày lễ sắp tới không bù cho ngày đã thiếu
         r['hut'] = max(0, round(r['chuan_nay'] - sum(k['luong'] for d, k in r['ngay'].items() if d < nay), 2)) if t <= nay[:7] else 0
         r['can_xem'] = sum(_can_xem(k, d, nay) for d, k in r['ngay'].items())
-    dang_hut = [r for r in ds if r['hut'] >= ns_bang_loc.HUT and t <= nay[:7]]
-    gop = {'nguoi': len(chinh), 'kiem': len(ds) - len(chinh), 'luong': sum(r['tong']['luong'] for r in chinh), 'chuan': sum(r['chuan'] for r in chinh)} | {n: {'so': sum(f(r['tong']) for r in ds), 'nguoi': sum(f(r['tong']) > 0 for r in ds)} for n, f in NHOM_THANG.items()}
+    dang_hut = [r for r in chinh if r['hut'] >= ns_bang_loc.HUT and t <= nay[:7]]
+    gop = {'nguoi': len(chinh), 'kiem': len(ds) - len(chinh), 'luong': sum(r['tong']['luong'] for r in chinh), 'chuan': sum(r['chuan'] for r in chinh)} | {n: {'so': sum(f(r['tong']) for r in chinh), 'nguoi': sum(f(r['tong']) > 0 for r in chinh)} for n, f in NHOM_THANG.items()}
     gop['hut'] = {'so': sum(r['hut'] for r in dang_hut), 'nguoi': len(dang_hut)}
     hinh = {} if nv else {'tung_ngay': _tung_ngay(chinh, nay), 'hay_tre': [{'nv': r['nv'], 'lan': r['tong']['lan_muon'], 'phut': r['tong']['muon']} for r in sorted(chinh, key=lambda r: (-r['tong']['lan_muon'], -r['tong']['muon'])) if r['tong']['lan_muon']][:6]}
-    ds = dang_hut if nhom == 'hut' else [r for r in ds if not nhom or NHOM_THANG[nhom](r['tong']) > 0]
+    ds = dang_hut if nhom == 'hut' else [r for r in chinh if NHOM_THANG[nhom](r['tong']) > 0] if nhom else ds
     ds = ns_bang_loc.xep(ds, x.q.get('xep') or '')
     tong, ds = len(ds), _trang(x, ds)
     from .ns_loi_ngay import ngay_lo  # hai tệp gọi lẫn nhau
@@ -374,6 +374,7 @@ def sua(x):
             raise Loi('Giờ chưa đổi. Nhập giờ vào hoặc giờ ra cần sửa')
         N.dat_gio(g, nv, d, vao, ra, 'tay', x.user['id'], ly_do)
         kq = N.tinh([n], d, d)[nv][d]
+    N.doi_cong()
     doi = ', '.join(f'{ten} {cu[k] or "trống"} thành {kq[k]}' for ten, k in (('giờ vào', 'vao'), ('giờ ra', 'ra')) if cu[k] != kq[k])
     nen.nhat_ky(x.user['id'], 'Sửa công', f'{n["ten"]} ngày {_ngay_vn(d)}: {doi}. Lý do: {ly_do}')
     return {'kq': kq}

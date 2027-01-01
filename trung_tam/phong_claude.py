@@ -164,15 +164,15 @@ def phien_luong():
     ls = rows(d.execute('SELECT l.*,p.nhan FROM pc_luong l JOIN pc_phien p ON p.ma=l.phien ORDER BY l.buoc IN(\'xong\',\'ghep\'),l.luc DESC,l.ma LIMIT ?', (GIU_PHIEN * TRAN['luong'],)))
     song = {p['ma'] for p in ps if p['tt'] == 'chay' and p['nhan'] >= im}
     dem = {p['ma']: collections.Counter() for p in ps}
-    for r in ls:
-        if r['phien'] in dem:
-            dem[r['phien']][r['buoc'] in XONG and 'xong' or r['buoc'] in LAM and r['phien'] in song and 'chay' or r['buoc']] += 1
+    co = {r['phien'] for r in ls}  # phiên có gửi luồng: chỉ đếm những luồng đang liệt kê, kể cả khi đó là 0
+    hien = [r for r in ls if r['phien'] in dem and (r['buoc'] not in XONG or r['luc'] >= ngay)]
+    for r in hien:
+        dem[r['phien']][r['buoc'] in XONG and 'xong' or r['buoc'] in LAM and r['phien'] in song and 'chay' or r['buoc']] += 1
     phien = []
     for p in ps:
         n = dem[p['ma']]
-        so = {'chay': n['chay'], 'xong': n['xong'], 'tong': n.total()} if n else {'chay': p['chay'] if p['ma'] in song else 0, 'xong': p['xong'], 'tong': p['tong']}
+        so = {'chay': n['chay'], 'xong': n['xong'], 'tong': n.total()} if p['ma'] in co else {'chay': p['chay'] if p['ma'] in song else 0, 'xong': p['xong'], 'tong': p['tong']}
         phien.append({'ma': p['ma'], 'ten': p['ten'], 'tt': p['tt'] if p['tt'] != 'chay' or p['ma'] in song else 'nghi', **so, 'luc': p['luc']})
-    hien = [r for r in ls if r['phien'] in dem and (r['buoc'] not in XONG or r['luc'] >= ngay)]
     tom = {'phien': len(song), 'dang_lam': sum(p['chay'] for p in phien), 'xong': sum(r['buoc'] in XONG for r in hien), 'hong': sum(r['buoc'] == 'loi' for r in hien)}
     return phien, [{k: r[k] for k in ('ma', 'phien', 'ten', 'buoc', 'tu', 'luc', 'ghi')} for r in hien], tom
 
@@ -234,7 +234,7 @@ def can_xem(luong, kiem, yc, gl, vuong, cu, bao_luc):
     ds += [('do', f"{yc['gap']} việc gấp chưa làm", O_DUYET)] if yc['gap'] else []
     ds += [('vang', f"Bản {gl['cho']} chờ bạn duyệt", O_GOLIVE)] if gl['cho'] else []
     ds += [('vang', f"{yc['moi']} yêu cầu chờ bạn duyệt", O_DUYET)] if yc['moi'] else []
-    ds += [('vang', f"{yc['ban']} việc trong sổ chờ bạn trả lời", '#so-yeu-cau?tt=cho_ban')] if yc['ban'] else []
+    ds += [('vang', f"{yc['ban']} việc trong sổ chờ bạn trả lời, chưa đưa sang Duyệt việc", '#so-yeu-cau?tt=cho_ban')] if yc['ban'] else []
     ds += [('vang', f"{r['ten']}: {r['ghi'] or 'đang chờ'}", '#phong-claude') for r in luong if r['buoc'] == 'cho']
     ds += [('vang', f'Claude chưa báo gì từ {bao_luc[11:16]} ngày {bao_luc[8:10]}/{bao_luc[5:7]}', '#phong-claude')] if cu and bao_luc else []
     ds.sort(key=lambda r: r[0] != 'do')
@@ -254,7 +254,7 @@ def tong():
     kiem = bao.get('kiem') or {'dang': 0, 'dat': 0, 'hong': 0, 'ghi': ''}
     vua, nhip = vua_nhip(ds_ban)
     return {'luc': nay, 'bao_luc': bao_luc, 'cu': cu, 'tom': tom | {'cho_ban': yc['moi'] + yc['ban'] + bool(gl['cho'])}, 'phien': phien, 'luong': luong[:TRAN['luong']],
-            'chang': {'yeu_cau': {t: yc[t] for t in ('moi', 'duyet', 'gap')}, 'lam': {'so': tom['dang_lam']}, 'kiem': kiem, 'ghep': bao.get('ghep') or {'so': 0, 'ban': ''}, 'golive': gl},
+            'chang': {'yeu_cau': {t: yc[t] for t in ('moi', 'duyet', 'gap')}, 'lam': {'so': tom['dang_lam'], 'luong': len(luong)}, 'kiem': kiem, 'ghep': bao.get('ghep') or {'so': 0, 'ban': ''}, 'golive': gl},
             'bien': V.so_bien(bao, cu, yc, gl, ds_ban, tom, luong), 'vua': vua, 'nhip': nhip, 'can_xem': can_xem(luong, kiem, yc, gl, vuong, cu, bao_luc), 'khoa': {'co': con_han(k), 'han': k.get('het', '')}}
 
 

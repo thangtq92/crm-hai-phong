@@ -4,20 +4,21 @@ Sáu chỉ số chọn từ bộ 12 chỉ số khách hàng hay dùng, chỉ gi�
 Nhóm khách tính tới hôm nay, không theo kỳ đang xem. Đơn trung bình, mất đơn, lãi mỗi khách, mua nhiều món thì theo kỳ."""
 import json
 
-from . import hang, khach_vang as kv
+from . import hang, khach_vang as kv, rules
 from .bc_chung import Ky
 from .bc_tuy_chinh import DU_SO, LAI, _duoc, _nap, _so, gom
 from .core import Loi, cong_ngay, doc_int, hom_nay, route, rows
 from .doanh_so import KHACH
 
 QUYEN = 'bc_khach_hang'
+CHAM = f"{KHACH} AND c.dnc=0 AND s.kv<>'' AND NOT {rules.CO_SU_CO}"  # khách đáng nhắc. Đang có sự cố thì lo sự cố trước, chưa mời mua, như khach_vang.cua_khach()
 CO_HOP, XET = 30, 90  # mua lại trong 30 ngày, xét khách mua lần đầu trong 90 ngày trước đó
 
 
 def _don_theo_khach(x, k, nhom):
-    """{khách: [đơn, cũ trước]} của khách thuộc nhóm này, còn liên hệ được và mấy ngày qua chưa ai liên hệ."""
+    """{khách: [đơn, cũ trước]} của khách thuộc nhóm này, còn liên hệ được, không có sự cố đang mở và mấy ngày qua chưa ai liên hệ."""
     s, b = k.cua('c.owner_id')
-    ids = [r[0] for r in x.db.execute(f"""SELECT c.id, s.kv, s.kv_moc FROM khach_so s JOIN customers c ON c.id=s.id WHERE {KHACH} AND c.dnc=0 AND s.kv<>''{s}
+    ids = [r[0] for r in x.db.execute(f"""SELECT c.id, s.kv, s.kv_moc FROM khach_so s JOIN customers c ON c.id=s.id WHERE {CHAM}{s}
         AND c.id NOT IN(SELECT customer_id FROM activities WHERE type='lien_he' AND created>=?)""", [*b, cong_ngay(hom_nay(), 1 - kv.DA_CHAM)]) if kv.xep(r[1], r[2])[0] == nhom]
     kq = {}
     for r in x.db.execute(f'SELECT {kv.COT} FROM orders o WHERE o.customer_id IN(SELECT value FROM json_each(?)) ORDER BY o.created, o.id', (json.dumps(ids),)):
@@ -30,7 +31,7 @@ def _dem(x, k):
     s, b = k.cua('c.owner_id')
     dem = {n: [0, 0] for n in kv.NHOM}
     for loai, moc, da, n in x.db.execute(f"""SELECT s.kv, s.kv_moc, c.id IN(SELECT customer_id FROM activities WHERE type='lien_he' AND created>=?) da, COUNT(*)
-            FROM khach_so s JOIN customers c ON c.id=s.id WHERE {KHACH} AND c.dnc=0 AND s.kv<>''{s} GROUP BY 1,2,3""", [cong_ngay(hom_nay(), 1 - kv.DA_CHAM), *b]):
+            FROM khach_so s JOIN customers c ON c.id=s.id WHERE {CHAM}{s} GROUP BY 1,2,3""", [cong_ngay(hom_nay(), 1 - kv.DA_CHAM), *b]):
         nhom = kv.xep(loai, moc)[0]
         if nhom in dem:
             dem[nhom][da] += n
@@ -69,9 +70,9 @@ def _mon(x, k):
 
 @route('GET', '/api/bao_cao/khach_vang', quyen=QUYEN, nho_ca=True)
 def khach_vang(x):
-    k, von = Ky(x), hang.gia_von(x.db)
+    k, von = Ky(x), hang.von_that(x.db)
     dem = _dem(x, k)
-    lai = lambda g: round((g['tien'] - g['von'] - g['phi']) / g['khach']) if g['khach'] else None
+    lai = lambda g: round((g['tien'] - g['von'] - g['phi']) / g['khach']) if g['khach'] and not g['thieu_von'] else None  # thiếu giá vốn thì không ra lãi
     so = []
     for truoc in (False, True):
         t, don, nhieu = _ky(x, k, truoc, von)

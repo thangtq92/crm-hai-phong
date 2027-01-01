@@ -4,7 +4,7 @@ hoi: Khách cũ có đang quay lại không, bao nhiêu tiền?
 tom: Màn Chăm lại khách hàng cho biết khách có quay lại không. Màn Hiệu quả chăm lại cho biết công gọi của đội ra được bao nhiêu đơn.
 ai: quanly, giam_doc, truong_nhom
 man: cham-lai-khach-hang, cham-lai
-tep: loi/crm/bc_cham_lai_khach_hang.py, loi/web/js/cham-lai-khach-hang.js, loi/web/js/cham-lai.js, loi/crm/cham_lai.py, loi/crm/api_cham_lai.py
+tep: loi/crm/bc_cham_lai_khach_hang.py, loi/web/js/cham-lai-khach-hang.js, loi/web/js/bc-khach-hang.js, loi/web/js/cham-lai.js, loi/crm/cham_lai.py, loi/crm/api_cham_lai.py
 tiep: khach-mua-mot-lan, chia-khach-cu, quy-trinh-cham-lai
 ---
 Doanh thu tăng có thể chỉ vì đổ thêm tiền quảng cáo. Hai màn dưới đây tách riêng phần tiền do khách cũ và do việc chăm khách mang về.
@@ -44,6 +44,7 @@ Muốn so công bằng, xem kiểu [[Theo tuổi khách]]. Kiểu này chỉ tí
 - Khách mua thêm vào một ngày khác, kể cả trong cùng tháng.
 - Nhiều đơn trong một ngày tính là một lần mua.
 - Không tính đơn hủy và đơn hoàn.
+- Đơn đang đi cũng tính là đã đặt mua. Trong danh sách khách, CRM ghi rõ [[Đơn đang đi]]. Vì vậy số khách ở đây có thể nhiều hơn số khách đã mua ở Tổng quan, nơi chỉ đếm khách đã nhận hàng.
 
 ### Ba câu nên hỏi mỗi tháng
 

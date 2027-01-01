@@ -450,7 +450,7 @@
       let chu;
       if (laCombo) {
         const le = d.dong.reduce((a, m) => a + (kho.get(m.ma)?.gia || 0) * m.so_luong, 0), bot = d.kieu === 'gia' ? (d.gia_tri ? le - d.gia_tri : 0) : d.kieu === 'tien' ? d.gia_tri : Math.min(d.toi_da || Infinity, le, Math.round(le * d.gia_tri / 1e5) * 1000);
-        const von = d.dong.every(m => kho.get(m.ma)?.gia_von != null) && d.dong.reduce((a, m) => a + kho.get(m.ma).gia_von * m.so_luong, 0);
+        const von = d.dong.every(m => kho.get(m.ma)?.gia_von > 0) && d.dong.reduce((a, m) => a + kho.get(m.ma).gia_von * m.so_luong, 0);
         chu = !d.dong.length ? 'Chọn các món trong combo' : bot > 0 && bot < le ? `Mua lẻ ${fmt.tien(le)}, khách trả ${fmt.tien(le - bot)}, bớt ${fmt.tien(bot)}.${von === false ? '' : le - bot < von ? ` Thấp hơn giá vốn ${fmt.tien(von)}.` : ` Còn lãi ${fmt.tien(le - bot - von)}.`}` : bot ? `Mức giảm phải thấp hơn giá mua lẻ ${fmt.tien(le)}` : `Mua lẻ ${fmt.tien(le)}`;
       } else {
         const uu = (d.kieu === 'tien' || d.kieu === 'pt') && !d.gia_tri ? '' : d.kieu === 'tang' && !d.dong.length ? '' : uuChu({ ...d, mon: (d.dong || []).map(m => ({ ten: ten(m.ma), so_luong: m.so_luong })) });

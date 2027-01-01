@@ -649,6 +649,15 @@ def xlsx(ten, dong, rong=()):
     return nen.Tep(ten + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', f.getvalue())
 
 
+KHI_DOI_CONG = []  # hàm bỏ số đang nhớ tính từ công, mảng khác tự gắn vào
+
+
+def doi_cong():
+    """Gọi SAU khi ra khỏi ghi(): công vừa bị sửa hoặc đơn vừa đổi, số nhớ sẵn phải tính lại."""
+    for f in KHI_DOI_CONG:
+        f()
+
+
 # ---------- API dùng chung cho mọi màn Nhân sự ----------
 @route('GET', '/tt/api/ns/chung')
 def chung(x):

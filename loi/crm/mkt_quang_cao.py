@@ -286,7 +286,7 @@ def _theo_ngay(tu, den, thu):
 def tinh(db, tu, den, ca_mau=True):
     """Số của một kỳ. ca_mau=False: bỏ camp mẫu, khách mẫu và đơn của họ, cho số nộp Trung tâm. tong = các camp đã gắn; chua_gan = khách, đơn từ nguồn quảng cáo hoặc có ghi chiến dịch mà không khớp camp nào; khac = còn lại. Ba phần cộng lại bằng Báo cáo."""
     camp, ky, that = rows(db.execute(f"SELECT * FROM mkt_camp{'' if ca_mau else ' WHERE mau=0'}")), (tu, cong_ngay(den, 1)), '1' if ca_mau else 'COALESCE(c.mau,0)=0'
-    khop, von, ten = mk.Khop(camp), hang.gia_von(db), hang.ten_sp(db)
+    khop, von, ten = mk.Khop(camp), hang.von_that(db), hang.ten_sp(db)
     nhom, chua, khac, kenh = {c['id']: _moi() for c in camp}, {}, _moi(), {}
 
     def vao(nguon, cd):

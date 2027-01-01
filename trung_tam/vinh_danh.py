@@ -6,6 +6,7 @@ import threading
 import time
 
 from . import du_an, nen, phan_luong, tai_khoan, toan_canh
+from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
 
@@ -69,13 +70,17 @@ def _cong_don(ai, dong):
 
 
 def _chuyen_can(ai, tu, den):
-    """Người đi đủ công theo lịch, không vắng, không muộn. (có ai chấm công không, danh sách)."""
+    """Người đi đủ công theo lịch, không vắng, không muộn. (có ai chấm công không, danh sách). Số công lấy từ Bảng công: tháng đã chốt thì theo bản chốt."""
     d = N.db()
     if not d.execute('SELECT 1 FROM cham WHERE bo=0 AND ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
         return False, []
-    nv = [n for n in rows(d.execute('SELECT * FROM nhan_vien WHERE cham=1')) if N.dang_lam(n, den)]
+    bang, _, _ = BC._khoang(tu, den, den, None, 0)
     ra = []
-    for n, k in ((n, N.tong(k)) for i, k in N.tinh(nv, tu, den).items() for n in nv if n['id'] == i):
+    for n in rows(d.execute('SELECT * FROM nhan_vien')):
+        r = bang.get(n['id'])
+        if not r or not r['nv'].get('cham', n['cham']) or not N.dang_lam(n, den):  # có phải chấm công không cũng theo bảng công của tháng đó
+            continue
+        k = N.tong(r['ngay'])
         if k['cong'] > 0 and not k['vang'] and not k['lan_muon']:
             p = ai.tk.get(n['tai_khoan_id']) or {'tk': None, 'ten': n['ten'], 'anh': '', 'gioi': n['gioi'], 'phong': '', 'mo': 1}
             if p['mo']:
@@ -123,7 +128,8 @@ def _tinh(db, ky):
     co_cong, cong = _chuyen_can(ai, tu, den)
     ten = {d['ma']: d['ten'] for d in du_an.danh_sach()}
     nguon = [{'ma': m, 'ten': ten[m], 'nguon': g} for m, d in so.items() if (g := toan_canh.nguon_gon(d))]
-    return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'nguon': nguon, 'mat': {
+    thieu = sum(1 for d in du_an.danh_sach() if d['bat'] and d['loai'] == 'ban_le' and not isinstance(so.get(d['ma']), dict))  # đang bật mà chưa trả số: xếp hạng thiếu phần này
+    return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'nguon': nguon, 'thieu': thieu, 'mat': {
         'sale': (bool([s for s in sale if s[1][0] > 0]), sorted((s for s in sale if s[1][0] > 0), key=lambda r: -r[1][0])),
         'ads': (bool(ads), sorted((a for a in ads if a[1][0] >= IT_CHI and a[1][2] >= IT_DON and a[1][1] > 0), key=lambda r: r[1][0] / r[1][1])),
         'cong': (co_cong, cong),
@@ -173,10 +179,10 @@ def cua(u, kq):
 
 @route('GET', '/tt/api/vinh-danh')
 def xem(x):
-    """?ky=tuan|thang|thang_truoc"""
+    """?ky=tuan|thang|thang_truoc. thieu: số dự án đang bật mà chưa trả số, xếp hạng chưa gồm phần đó."""
     ky = x.q.get('ky') or 'thang'
     if ky not in KY:
         raise Loi('Khoảng thời gian chưa đúng')
     kq = tinh(x.db, ky)
     minh = {d['ma'] for d in tai_khoan.du_an_cua(x.user['id'])}
-    return {'ky': ky, 'tu': kq['tu'], 'den': kq['den'], 'luc': kq['luc'], 'nguon': [n for n in kq['nguon'] if n['ma'] in minh or x.la('chu')], 'mat': cua(x.user, kq)}
+    return {'ky': ky, 'tu': kq['tu'], 'den': kq['den'], 'luc': kq['luc'], 'thieu': kq['thieu'], 'nguon': [n for n in kq['nguon'] if n['ma'] in minh or x.la('chu')], 'mat': cua(x.user, kq)}

@@ -38,7 +38,7 @@ def che(x, k, ma):
 def lai(x, k, ma):
     """Dòng của mã này trong Báo cáo tùy chỉnh xem theo sản phẩm."""
     from . import bc_tuy_chinh as tc
-    o, _ = tc.gom(tc._nap(x, k), hang.gia_von(x.db), 'san_pham')
+    o, _ = tc.gom(tc._nap(x, k), hang.von_that(x.db), 'san_pham')
     g = o.get((ma, ''))
     if not g:
         return dict(tien=0, von=0, phi=0, lai=0, tl_lai=None, thieu=0)

@@ -7,7 +7,7 @@ import json
 import re
 
 from . import cau_truc, cau_truc_da, ct_sua, kd_soi as K, on_dinh_goc as G, so_loi, su_dung, suc_khoe, yc_duyet as Y, yc_sua
-from .nen import lui_ngay, rows
+from .nen import lui_ngay, rows, tu_gio
 
 IT_NGUOI = 2  # lỗi trình duyệt phải có ít nhất ngần này người gặp
 # Đường được tự giao và tệp của nó. Chỉ đường đọc, không có tiền, khách, đơn, kho, quyền; không bao giờ thêm lõi, đường ghi, tệp tải lên hay chính phần soi lỗi này
@@ -88,7 +88,7 @@ def so_lieu(ds):
         s.close()
     c = suc_khoe.mo()
     try:
-        duong = {(r['ma'], r['duong']): r for r in suc_khoe._toc(c, lui_ngay(1)[:13])['duong']}
+        duong = {(r['ma'], r['duong']): r for r in suc_khoe._toc(c, tu_gio(1))['duong']}
     finally:
         c.close()
     return loi, duong, that | {(ma, p.split(' ', 1)[1]) for (ma, p), r in duong.items() if r['hong'] >= K.HONG_IT}

@@ -55,7 +55,7 @@ CRM đoán mạng theo ba số đầu. Khách đã chuyển mạng mà giữ s�
 
 ## Xem mã nào chốt nhiều, từ Page nào
 
-Ô [[Tất cả nhân viên]], [[Tất cả Page]] nằm ngay trên hàng lọc. Ô [[Tất cả mã SP]] nằm trong nút [[Thêm lọc]]. Số trong ngoặc là số đơn, và mỗi ô đếm theo những ô còn lại đang chọn. Dự án chỉ có một Page hoặc một mã thì ô đó tự ẩn.
+Ô [[Tất cả nhân viên]], [[Tất cả Page]] nằm ngay trên hàng lọc. Ô [[Tất cả mã SP]] nằm trong nút [[Thêm lọc]]. Số trong ngoặc là số đơn bạn sẽ thấy khi bấm vào. Mỗi ô đếm theo chữ đang tìm, mục đang xem và những ô còn lại đang chọn. Dự án chỉ có một Page hoặc một mã thì ô đó tự ẩn.
 
 :::hinh don-loc-ma Đang lọc đơn của một mã sản phẩm
 ma | [[Tất cả mã SP]] | Bấm [[Thêm lọc]] để thấy ô này. Mã nhiều đơn đứng trước. Tích một hay nhiều mã để chỉ xem đơn có các mã đó, hàng tặng kèm không tính.
@@ -108,7 +108,7 @@ Không thấy nút là vai trò của bạn chưa được bật quyền xuất.
 
 ## Tỉnh nào nên gửi hãng nào
 
-Dự án nối POS Cake và có màn Báo cáo thì vào mục [[Phân tích]], chọn báo cáo [[Hãng nào hợp tỉnh nào]]. Phần đầu so các hãng ở từng tỉnh: tỷ lệ hoàn, số ngày từ lúc gửi tới lúc khách nhận, phí trả hãng. Phí chỉ hiện với người được xem số cả đội.
+Dự án nối POS Cake và có màn Báo cáo thì vào mục [[Phân tích]], chọn báo cáo [[Hãng nào hợp tỉnh nào]]. Phần đầu so các hãng ở từng tỉnh: tỷ lệ hoàn, số ngày từ lúc gửi tới lúc khách nhận, phí trả hãng. Phí chỉ hiện với người được xem số cả đội. Các báo cáo theo tỉnh ở mục này đều gộp tên tỉnh cũ vào 34 tỉnh mới.
 
 - [[Nên dùng]]: hãng này hoàn thấp hơn rõ. Đọc dòng bên dưới xem hãng có giao chậm hơn hay đắt hơn không.
 - [[Tương đương]]: các hãng chênh ít, chọn theo phí hoặc số ngày.

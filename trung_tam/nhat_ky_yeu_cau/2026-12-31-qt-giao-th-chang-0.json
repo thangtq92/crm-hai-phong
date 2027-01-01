@@ -7,7 +7,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Đồng ý làm hết cho tôi. (Trả lời ba đề xuất: giữ người bấm; để sau bốn việc; mở rộng theo phương án A, làm Chặng 0 trước)",
   "loai_vd": "gioi_han",
   "phat_sinh": "Không có",
@@ -16,7 +16,7 @@
   "id": "qt-3112-giao-th-chang-0",
   "tk": "th",
   "ma": "viec/th-mo-rong-chang-0",
-  "ket_qua": "GIAO VIỆC th: làm Chặng 0 ở mục 5 của MO-RONG.md, làm sau phiếu viec/th-loi-chung. Mỗi việc một bản, theo đúng cột Xong khi:\n1) Khách thuê lên bản mới nhanh hơn: không nhớ 5 giây câu trả lời chưa sẵn sàng (giam_sat.py).\n2) Ghi số thật mỗi ngày ở Sức khỏe hệ thống: đơn mỗi giây cao nhất, cỡ tệp, RAM mỗi khách. Lên sớm để có 14 ngày số thật.\n3) Dữ liệu đứng yên thì khỏi sao lại, vẫn đủ bản ngày, bản tuần.\n4) Bàn điều hành, báo cáo đọc số cộng sẵn theo ngày, khớp từng đồng với cách cũ.\n5) Đổi cách tính sổ thì dựng dần, không bắt chờ.\nChưa làm: khách ngủ khi vắng, chia nhiều máy, thuê máy. Chạm mốc ở mục 7 mới trình lại.",
+  "ket_qua": "GIAO VIỆC th: làm Chặng 0 ở mục 5 của MO-RONG.md, làm sau phiếu viec/th-loi-chung. Mỗi việc một bản, theo đúng cột Xong khi:\n1) Khách thuê lên bản mới nhanh hơn: không nhớ 5 giây câu trả lời chưa sẵn sàng (giam_sat.py).\n2) Ghi số thật mỗi ngày ở Sức khỏe hệ thống: đơn mỗi giây cao nhất, cỡ tệp, RAM mỗi khách. Lên sớm để có 14 ngày số thật.\n3) Dữ liệu đứng yên thì khỏi sao lại, vẫn đủ bản ngày, bản tuần.\n4) Bàn điều hành, báo cáo đọc số cộng sẵn theo ngày, khớp từng đồng với cách cũ.\n5) Đổi cách tính sổ thì dựng dần, không bắt chờ.\nChưa làm: khách ngủ khi vắng, chia nhiều máy, thuê máy. Chạm mốc ở mục 7 mới trình lại. Đóng khi soát số liệu 02/01/2027: phiếu này được thay bằng lc-3112-giao-th-chang-0, phần còn lại theo dõi ở đó.",
   "van_de": "Việc 3 đụng sao lưu, việc 4 và 5 đụng số tiền. Chưa có số đo trên máy chủ thật.",
   "giai_phap": "KIỂM: đo trước, đo sau bằng ban-cat/do-suc-chiu.py; việc 3 phải khôi phục thử; việc 4 so từng đồng trên cả 5 dự án. LÊN: chủ dự án đã đồng ý phạm vi này, từng bản vẫn theo mục 7 CLAUDE.md, mỗi bản lõi chạy một ngày rồi mới lên bản kế.",
   "tien_trinh": [
@@ -25,19 +25,11 @@
     "luc": "2026-12-31T17:45"
    },
    {
-    "ten": "th nhận việc",
-    "luc": ""
+    "ten": "Thay bằng phiếu của lc",
+    "luc": "2026-12-31T19:30"
    },
    {
-    "ten": "Việc 1 và 2",
-    "luc": ""
-   },
-   {
-    "ten": "Việc 3",
-    "luc": ""
-   },
-   {
-    "ten": "Việc 4 và 5",
+    "ten": "Lên Golive",
     "luc": ""
    }
   ]

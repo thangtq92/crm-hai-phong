@@ -22,7 +22,7 @@ from functools import reduce
 from operator import add
 
 from . import an_ninh, bat_thuong, cho_mo, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, so_that, soi_tien_trinh, tep
-from .nen import Loi, bay_gio, lui_ngay, route
+from .nen import Loi, bay_gio, lui_ngay, route, tu_gio
 from .noi import nen_tep
 
 GIU = 90  # ngày
@@ -383,7 +383,8 @@ def soi(x, c, toc, may):
         p = r['p95']
         them('toc_do', 'nguy' if p > RAT_CHAM else 'canh' if p > CHAM else 'tot', f'Tốc độ {ten.get(ma, ma)}', f'95 trong 100 lượt mở nhanh hơn {p / 1000:.2f} giây'.replace('.', ','), 'Mở nhóm Tốc độ, xem bảng Chỗ chậm nhất, tối ưu dòng tốn nhiều thời gian nhất.')
     hong = toc['hong'] * 100 / toc['lan'] if toc['lan'] else 0
-    them('toc_do', 'nguy' if hong > 1 else 'canh' if toc['hong'] else 'tot', 'Lượt mở bị hỏng', (f"{toc['hong']} trong {toc['lan']} lượt" if toc['hong'] else 'Không có') + cho_mo.cau(c, lui_ngay(1)[:13]), 'Mở Sổ lỗi để biết hỏng ở đâu.', 'so-loi')
+    them('toc_do', 'nguy' if hong > 1 else 'canh' if toc['hong'] or toc['hong_tep'] else 'tot', 'Lượt mở bị hỏng',
+         '24 giờ qua ' + (f"có {toc['hong']} trong {toc['lan']} lượt" if toc['hong'] else 'không có') + (f". Thêm {toc['hong_tep']} lượt tải tệp giao diện, ảnh bị hỏng" if toc['hong_tep'] else '') + cho_mo.cau(c, tu_gio(1)), 'Mở Sổ lỗi để biết hỏng ở đâu.', 'so-loi')
 
     # Máy chủ
     if may:
@@ -430,7 +431,7 @@ def soi(x, c, toc, may):
     them('du_lieu', 'nguy' if rong else 'tot', 'Quyền đọc tệp dữ liệu', f'{len(rong)} tệp để tài khoản khác trên máy đọc được' if rong else 'Chỉ CRM đọc được', 'Nhờ kỹ thuật đóng quyền thư mục dữ liệu.')
 
     # Bảo mật
-    for m in an_ninh.muc_kiem(c, lui_ngay(1)[:13]):
+    for m in an_ninh.muc_kiem(c, tu_gio(1)):
         them('bao_mat', *m)
     them('bao_mat', *bat_thuong.dong_kiem(c))
     tk = tk_mo()
@@ -526,7 +527,7 @@ def _cac_doan(c, tu, den):
 
 
 def _toc(c, tu, den='9', dai=13):
-    """dai: theo_gio gộp theo giờ (13) hay theo ngày (10)."""
+    """dai: theo_gio gộp theo giờ (13) hay theo ngày (10). lan, hong không tính tệp giao diện; tệp giao diện hỏng đếm riêng ở hong_tep."""
     ma, dg, gio = {}, {}, {}
     for theo_duong, theo_gio in _cac_doan(c, tu, den):
         for k, v in theo_duong.items():
@@ -539,7 +540,8 @@ def _toc(c, tu, den='9', dai=13):
 
     def gon(v):
         return dict(lan=v[0], tb=round(v[1] / v[0]), lau=round(v[2]), hong=v[3], p50=phan_vi(v[4], 50, v[2]), p95=phan_vi(v[4], 95, v[2]), tong=round(v[1]))
-    return dict(lan=sum(v[0] for v in ma.values()), hong=sum(v[3] for v in dg.values()), theo_ma={k: gon(v) for k, v in sorted(ma.items())}, theo_gio={k: gon(v) for k, v in sorted(gio.items())},
+    hong = sum(v[3] for v in ma.values())
+    return dict(lan=sum(v[0] for v in ma.values()), hong=hong, hong_tep=sum(v[3] for v in dg.values()) - hong, theo_ma={k: gon(v) for k, v in sorted(ma.items())}, theo_gio={k: gon(v) for k, v in sorted(gio.items())},
                 duong=sorted(({'ma': k[0], 'duong': k[1], **gon(v)} for k, v in dg.items()), key=lambda r: -r['tong']))
 
 
@@ -594,13 +596,13 @@ def xem(x):
         ghi(c)
         if x.la('chu') and not doc_kiem(c, 'https')[1].get('ten'):
             _https(c, x)
-        tu = lui_ngay(n)
+        tu = tu_gio(n)
         dai = 13 if n == 1 else 10  # điểm trên hình: theo giờ nếu xem một ngày, theo ngày nếu dài hơn
-        toc = _toc(c, tu[:13], dai=dai)
+        toc = _toc(c, tu, dai=dai)
         may = [{**dict(r), 'them': json.loads(r['them'])} for r in c.execute('SELECT * FROM may WHERE luc>=? ORDER BY luc DESC LIMIT 60', (lui_ngay(1)[:16],))][::-1]  # một giờ gần nhất
-        toc1 = toc if n == 1 else _toc(c, lui_ngay(1)[:13])
+        toc1 = toc if n == 1 else _toc(c, tu_gio(1))
         kt = soi(x, c, toc1, may)
-        nhom = {r['k']: r for r in c.execute(f'SELECT substr(luc,1,{dai}) k,ROUND(AVG(cpu),1) cpu,ROUND(AVG(ram),1) ram,ROUND(AVG(dia),1) dia FROM may WHERE luc>=? GROUP BY 1', (tu[:16],))}
+        nhom = {r['k']: r for r in c.execute(f'SELECT substr(luc,1,{dai}) k,ROUND(AVG(cpu),1) cpu,ROUND(AVG(ram),1) ram,ROUND(AVG(dia),1) dia FROM may WHERE luc>=? GROUP BY 1', (tu,))}
         moc, d = [], dt.datetime.now()
         for i in range(24 if n == 1 else n):
             moc.append((d - (dt.timedelta(hours=i) if n == 1 else dt.timedelta(days=i))).isoformat()[:dai])
@@ -616,7 +618,7 @@ def xem(x):
         gs['luu'] = [luu.get(k, [0] * 5) for k in moc]
         kq = dict(luc=bay_gio(), ky=ky, ban=so_loi.BAN, kiem=kt, moc=moc, gio=n == 1, tu_dau=(c.execute('SELECT MIN(luc) FROM may').fetchone()[0] or ''),
                     lan=[theo.get(k, {}).get('lan', 0) for k in moc], p50=[theo.get(k, {}).get('p50') for k in moc], p95=[theo.get(k, {}).get('p95') for k in moc],
-                    cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], dia=[tb(k, 'dia') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong']),
+                    cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], dia=[tb(k, 'dia') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong'], hong_tep=toc['hong_tep']),
                     duong=[{**r, 'ten': ten.get(r['ma'], r['ma'])} for r in toc['duong'][:100]], theo_ma=[{'ten': ten.get(k, k), **v} for k, v in toc['theo_ma'].items()],
                     ten=ten, thu=_thu(), ma=_ma(c, toc1) if x.la('chu') and not goi_thue.LA_KHACH else None, cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
         return kq if kq['chu'] else _rut_gon(kq)

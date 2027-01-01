@@ -225,6 +225,13 @@ def _khach_vang(t):
     ok('dòng có tên, số, lý do, món gần nhất', x['phone'] and x['name'] and x['hang'] == 'Món sau' and x['vi'] == ['Nhận hàng 12 ngày trước', 'Khách quen, đã mua 2 lần'], x)
     ok('khách mới nhận hàng nằm ở nhóm hỏi thăm', kh[4] in [x['id'] for x in lay(nhom='hoi_tham', moi_trang=100)[1]['ds']])
     ok('đơn hủy sau đó không che món đã nhận', cua[3]['hang'] == 'Món đầu', cua[3])
+    so = lambda: next(n['so'] - n['da'] for n in ql.get('bao_cao/khach_vang')[1]['nhom'] if n['k'] == 'moi_them')  # noqa: E731
+    truoc = so(), lay(moi_trang=100)[1]['tong']
+    t.sql("INSERT INTO incidents(customer_id,assignee_id,product,occurred,severity,description,status,created) VALUES(?,?,'x',?,'Nhẹ','x','Đang xử lý',?)", kh[2], t.id1, ng(0), ng(0) + 'T00:00:00')
+    sau = so(), lay(moi_trang=100)[1]
+    ok('khách đang có sự cố không nằm trong Nên mời mua thêm, cả ô lẫn danh sách', truoc[0] == truoc[1] and sau[0] == sau[1]['tong'] == truoc[0] - 1 and kh[2] not in [x['id'] for x in sau[1]['ds']], (truoc, sau[0]))
+    t.sql("UPDATE incidents SET status='Đã xử lý' WHERE customer_id=?", kh[2])
+    ok('xử lý xong sự cố thì khách hiện lại', (so(), lay(moi_trang=100)[1]['tong']) == truoc)
     k6, k7 = t.khach(s1), t.khach(s1)
     don(k6, 100000, 3, 'Hủy đơn', 'Món bỏ')
     for i, m in ((4, 'Món chờ một'), (3, 'Món chờ hai')):

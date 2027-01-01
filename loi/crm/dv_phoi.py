@@ -184,7 +184,7 @@ def diem_mu(db):
             ds.append(dict(muc=muc, chu=chu, duong=duong))
     vai, nhac = [r['vai'] for r in H.ds_dt(db)], dv_yc.can_nhac(db)
     duyet = [v for v in vai if H.VAI[v][2]]
-    them(s['khong'], 'do' if s['gap'] else 'cam', f"{s['khong']} việc phía mình chưa có người làm" + (f", {s['gap']} việc còn dưới {GAN} ngày" if s['gap'] else ''), '#ke-hoach?tt=chua')
+    them(s['khong'], 'do' if s['gap'] else 'cam', f"{s['khong']} việc phía mình chưa có người làm" + (f", {s['gap']} việc còn dưới {GAN} ngày" if s['gap'] else ''), '#ke-hoach?tt=chua&ben=hp')
     them(s['k_tre'], 'do', f"{s['k_tre']} việc khách đã quá hạn trả lời. Báo khách và lùi hạn của mình", '#phoi-hop?loc=qua')
     them(s['can_duyet'] and not duyet, 'do', f"{s['can_duyet']} việc cần khách duyệt nhưng chưa ghi ai phía khách được duyệt", '#phoi-hop?tab=nguoi')
     them(vai and 'dau_moi' not in vai, 'cam', 'Phía khách chưa có đầu mối. Yêu cầu dễ đi thẳng tới từng người, không ai nắm hết', '#phoi-hop?tab=nguoi')

@@ -49,7 +49,7 @@
       ${o('don', 'Mua hàng', mua.don ? fmt.tien(mua.tien) : 'Chưa mua', mua.don ? `${mua.don} đơn, trung bình ${fmt.tien(mua.tb)}` : mua.cuoi ? 'Đơn đang đi' : '')}
       ${o('tin', 'Tin nhắn', chat.hoi ? `${fmt.so(chat.tin)} tin` : 'Chưa có', chat.cuoi ? `Nhắn ${daQua(chat.cuoi)}` : '')}
       ${o('goi', 'Cuộc gọi', goi.so ? `${goi.nghe}/${goi.so} nghe` : 'Chưa gọi', goi.cuoi ? `Gọi ${daQua(goi.cuoi)}` : '')}
-      ${o('hoan', 'Hoàn hàng', hoan.tl == null ? 'Chưa có' : `${hoan.tl}%`, [hoan.tl != null && `Nhận ${hoan.nhan}, hoàn ${hoan.hoan}`, hoan.huy && `hủy ${hoan.huy}`].filter(Boolean).join(', '), hoan.muc === 2)}
+      ${o('hoan', 'Hoàn hàng', hoan.tl == null ? 'Chưa có' : `${hoan.tl}%`, [hoan.tl != null && `Nhận ${hoan.nhan}, hoàn ${hoan.hoan}`, hoan.huy && `hủy ${hoan.huy}`, hoan.theo_crm && 'theo đơn trong CRM'].filter(Boolean).join(', '), hoan.muc === 2)}
       ${o('viec', 'Mốc chăm', cham.tre ? `${cham.tre} trễ` : `${cham.cho} đang chờ`, `Đã làm ${cham.xong}`, cham.tre)}</div>`;
 
     /* ---------- Sở thích ---------- */

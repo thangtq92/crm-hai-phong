@@ -4,7 +4,7 @@ import json
 import os
 
 from . import su_dung, suc_khoe
-from .nen import bay_gio, lui_ngay, route
+from .nen import bay_gio, route, tu_gio
 
 TEP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thu-tai.json')
 NGAY = 7
@@ -34,13 +34,13 @@ def dong_nhat(cac):
 
 @route('GET', '/tt/api/hieu-nang', vai=('chu', 'lanh_dao'))
 def xem(x):
-    tu = lui_ngay(NGAY)
+    tu = tu_gio(NGAY)
     c = suc_khoe.mo()
     try:
         suc_khoe.ghi(c)
-        t = suc_khoe._toc(c, tu[:13])
+        t = suc_khoe._toc(c, tu)
         tong = [0] * (len(suc_khoe.MOC) + 1)
-        for r in c.execute("SELECT o FROM duong WHERE gio>=? AND duong NOT LIKE '%Tệp giao diện%'", (tu[:13],)):
+        for r in c.execute("SELECT o FROM duong WHERE gio>=? AND duong NOT LIKE '%Tệp giao diện%'", (tu,)):
             tong = suc_khoe._cong_o(tong, json.loads(r[0]))
     finally:
         c.close()

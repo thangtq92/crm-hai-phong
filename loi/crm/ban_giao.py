@@ -232,7 +232,7 @@ def tin(db):
 def hen_ca(db, den):
     """{người nhận ca: [việc hẹn giờ hôm nay tới lúc den]}: nhắc cả người đang giữ ca, không chỉ người phụ trách khách."""
     kq = {}
-    for r in db.execute("""SELECT g.nhan_id u, t.id, t.gio FROM ban_giao g JOIN ban_giao_muc m ON m.phieu_id=g.id JOIN tasks t ON t.id=m.task_id
+    for r in db.execute("""SELECT g.nhan_id u, t.id, t.customer_id, t.gio FROM ban_giao g JOIN ban_giao_muc m ON m.phieu_id=g.id JOIN tasks t ON t.id=m.task_id
             WHERE g.tt='nhan' AND g.han>? AND m.tt='' AND t.status='cho' AND t.due=? AND t.gio<>'' AND t.gio<=? AND t.owner_id<>g.nhan_id ORDER BY t.gio""", (bay_gio(), hom_nay(), den)):
         kq.setdefault(r['u'], []).append(r)
     return kq
