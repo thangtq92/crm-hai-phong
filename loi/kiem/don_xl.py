@@ -5,7 +5,7 @@ import re
 import sqlite3
 import time
 
-from crm import core, don_xl, hang
+from crm import core, don_pos, don_xl, hang
 from kiem.pancake import Gia, don_gia, noi, utc
 
 N = 1440
@@ -185,7 +185,21 @@ def kiem(t):
 
 
 def khop_so(t, lay):
-    """Số trên bộ lọc phải bằng số đơn bấm vào thấy."""
+    """Số trên bộ lọc phải bằng số đơn bấm vào thấy, kể cả khi đang tìm chữ, đang ở một tab, đang lọc nhanh hay đã chọn ô khác."""
+    lech, co = [], 0
+    for dang in (dict(q='an binh'), dict(q='cuc', goi='chua'), dict(status='Giao thành công'), dict(status='Chờ giao', hang='moi'), dict(loc='tre'), dict(loc='chua_thu'), dict(kenh='zalo'),
+                 *([dict(loc='de_so'), dict(q='0905', status='Chờ giao')] if don_pos.co() else [])):
+        x = lay(**dang)
+        for k, ds in x['loc_moi'].items():
+            for m in ([dict(ma=1, so=ds)] if isinstance(ds, int) else ds):
+                n = lay(**{**dang, k: m['ma']})['tong']
+                co += n > 0
+                lech += [(dang, k, m['ma'], m['so'], n)] if n != m['so'] else []
+        bo = {k: v for k, v in dang.items() if k != 'kenh'}
+        mong, kenh = lay(**bo)['tinh'], x['loc_moi']['kenh']
+        if (sum(k['so_don'] for k in kenh), sum(k['tien'] for k in kenh)) != (mong['so_don'], mong['doanh_thu']):
+            lech.append((dang, 'kênh', kenh, mong))
+    t.ok('số trên ô lọc theo chữ tìm, tab và các ô khác; nguồn đơn cộng lại bằng số đơn, doanh thu đầu màn', co > 10 and not lech, (co, lech[:5]))
     for k, ds in lay()['loc_moi'].items():
         for m in ([dict(ma=1, so=ds)] if isinstance(ds, int) else ds):
             n = lay(**{k: m['ma']})['tong']

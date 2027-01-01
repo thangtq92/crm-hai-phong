@@ -53,7 +53,7 @@ CRM đoán mạng theo ba số đầu. Khách đã chuyển mạng mà giữ s�
 
 ## Xem mã nào chốt nhiều, từ Page nào
 
-Ô [[Tất cả nhân viên]], [[Tất cả Page]] nằm ngay trên hàng lọc. Ô [[Tất cả mã SP]] nằm trong nút [[Thêm lọc]]. Số trong ngoặc là số đơn, và mỗi ô đếm theo những ô còn lại đang chọn. Dự án chỉ có một Page hoặc một mã thì ô đó tự ẩn.
+Ô [[Tất cả nhân viên]], [[Tất cả Page]] nằm ngay trên hàng lọc. Ô [[Tất cả mã SP]] nằm trong nút [[Thêm lọc]]. Số trong ngoặc là số đơn bạn sẽ thấy khi bấm vào. Mỗi ô đếm theo chữ đang tìm, mục đang xem và những ô còn lại đang chọn. Dự án chỉ có một Page hoặc một mã thì ô đó tự ẩn.
 
 :::hinh don-loc-ma Đang lọc đơn của một mã sản phẩm
 ma | [[Tất cả mã SP]] | Bấm [[Thêm lọc]] để thấy ô này. Mã nhiều đơn đứng trước. Tích một hay nhiều mã để chỉ xem đơn có các mã đó, hàng tặng kèm không tính.

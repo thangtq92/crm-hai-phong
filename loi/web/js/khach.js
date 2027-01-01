@@ -4,7 +4,7 @@
    #khach?q&nhom&status&o_<ô hồ sơ>&source&owner&loc&kho&ky&tu&den&xep&trang (ky, tu, den = ngày thêm khách, trống là mọi ngày) */
 (() => {
   const oRieng = () => App.meta.du_an.truong.filter(t => t.loc); // ô hồ sơ của dự án được phép lọc
-  const VIEC = [['qua_han', 'Quá hạn'], ['hom_nay', 'Hôm nay'], ['khong_lich', 'Chưa có lịch']];
+  const VIEC = [['qua_han', 'Quá hạn'], ['hom_nay', 'Hôm nay'], ['khong_lich', 'Chưa có lịch'], ['su_co', 'Đang có sự cố']];
   const DE_SO = ['de_so', 'Để lại số, chưa mua'], viec = () => 'pancake' in (App.meta.ten_nguon || {}) ? [...VIEC, DE_SO] : VIEC;
   const XEP = [['', 'Mới cập nhật'], ['moi', 'Mới thêm'], ['viec', 'Việc gần nhất'], ['gia_tri', 'Mua nhiều nhất']];
   /* Hình và màu của từng nhóm trên đầu trang; nhóm lạ thì hình khách */

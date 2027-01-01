@@ -20,6 +20,7 @@ VIEC_DOI = 'Hỏi thăm hàng vừa đổi'
 VIEC_DINH_KY = 'Hỏi thăm định kỳ, gợi ý mua lại'
 CHUA_LICH = ("c.dnc=0 AND c.trong_kho=0 AND c.status NOT IN('Sai số','Không nhu cầu') AND NOT EXISTS("
              "SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status IN('cho','tam_dung'))")
+CO_SU_CO = "EXISTS(SELECT 1 FROM incidents i WHERE i.customer_id=c.id AND i.status='Đang xử lý')"  # khách đang có sự cố chưa xử lý xong, trên customers c
 
 
 # ---------- Đọc ----------

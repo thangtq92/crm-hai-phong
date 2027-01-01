@@ -25,9 +25,9 @@ Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. 
 Dự án lấy đơn từ POS Cake có một dòng chữ ngay dưới ô chọn ngày. Dòng này giống nhau ở mọi màn:
 
 - **Nguồn: POS, lúc mấy giờ**: lần gần nhất CRM lấy đơn xong. Đơn lên POS sau giờ này chưa có trong số.
-- **Tổng doanh thu**: mọi đơn đã xác nhận trong kỳ.
+- **Tổng doanh thu**: mọi đơn đã xác nhận trong kỳ. Có chữ "gồm bảng Doanh số cũ" nghĩa là kỳ có ngày trước khi nối POS, phần đó lấy từ bảng cũ. Dashboard và Báo cáo không cộng bảng cũ nên số nhỏ hơn.
 - **Từ ads**: phần đến từ quảng cáo. Chỉ tính đơn có ID quảng cáo.
-- **Chờ xác nhận**: đơn đã lên POS nhưng chưa xác nhận. Phần này đếm riêng, chưa cộng vào doanh thu.
+- **Chờ xác nhận**: đơn đã lên POS nhưng chưa xác nhận. Phần này đếm riêng, chưa cộng vào doanh thu, và không gồm lượt khách chỉ để lại số.
 
 Bạn chỉ xem được số của mình thì dòng này chỉ có tên nguồn và giờ lấy.
 

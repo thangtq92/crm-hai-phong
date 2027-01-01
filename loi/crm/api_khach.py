@@ -96,7 +96,7 @@ def loc_khach(x, ca_kho=False, loc=None):
         pass
     elif x.q.get('kho') == '1':
         dk += ' AND c.trong_kho=1'
-    elif not x.q.get('q') and loc != 'de_so':  # khách để lại số từ trước khi nối cũng phải lọc ra, giao được
+    elif not x.q.get('q') and loc not in ('de_so', 'su_co'):  # khách để lại số từ trước khi nối cũng phải lọc ra, giao được; đang có sự cố thì hiện đủ
         dk += ' AND c.trong_kho=0'
     han = "EXISTS(SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status='cho' AND t.due{}?)"
     if loc == 'khong_lich':
@@ -109,6 +109,8 @@ def loc_khach(x, ca_kho=False, loc=None):
         ts += [hom_nay()] * 2
     elif loc == 'de_so':
         dk += ' AND ' + DE_SO
+    elif loc == 'su_co':
+        dk += ' AND ' + rules.CO_SU_CO
     tt = None
     if x.q.get('nhom'):
         tt = next((ds for k, _, ds in NHOM_TT if k == x.q['nhom']), None)

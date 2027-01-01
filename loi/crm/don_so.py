@@ -7,7 +7,7 @@ from collections import Counter
 
 from . import core, don_pos, don_xl, hang, muc_don, san_so
 from .core import cong_ngay, hom_nay, nho
-from .doanh_so import CON_HIEU_LUC, TINH, TRONG, nhap  # noqa: F401
+from .doanh_so import CHUA_LEN, CON_HIEU_LUC, TINH, TRONG, nhap  # noqa: F401
 from .nguon import pancake as pc
 
 core.SCHEMA += """
@@ -20,7 +20,8 @@ CREATE INDEX IF NOT EXISTS ds_khach ON don_so(customer_id, nhom, han, total, cre
 CREATE INDEX IF NOT EXISTS ds_di ON don_so(di) WHERE di IS NOT NULL;
 """
 BO = ('Hủy đơn', 'Hoàn hàng')
-CHUA_THU = "o.paid_at='' AND o.cu=0 AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND (o.pay='Chuyển khoản' OR o.status='Giao thành công')"
+# Lượt khách để lại số chưa lên món thì chưa có gì để thu
+CHUA_THU = f"o.paid_at='' AND o.cu=0 AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND (o.pay='Chuyển khoản' OR o.status='Giao thành công') AND NOT {CHUA_LEN}"
 # Nhãn của một nhóm, đúng thứ tự lưu trong don_nhom.khoa
 NHAN = ('status', 'muc', 'ban', 'thu', 'tinh', 'trong', 'nhap', 'so_hoan', 'buoc', 'kenh', 'page', 'page_ten', 'goi', 'no', 'the', 'hang', 'canh', 'rui_ro', 'de_so', 'mang')
 _COT = ('id', 'customer_id', 'user_id', 'cua_hang', 'created', 'han', 'total', 'nhom', 'di', 'cod', 'so_don')
@@ -147,15 +148,15 @@ def dem_tab(g, loc, tt, tach):
     return dem, muc, kq, tinh_, nhom
 
 
-
-def tien_kenh(kenh, g):
-    """Ghi thêm tien vào từng dòng đếm theo kênh: doanh thu của các nhóm g, cùng cách tính với doanh_thu ở dem_tab (trừ đơn hủy, hoàn, đơn cũ)."""
-    tien = {}
-    for p, _, _, t, _, _ in g:
+def tien_kenh(kenh, g, tre):
+    """Ghi thêm tien, so_don vào từng dòng đếm theo kênh: doanh thu và số đơn bán của các nhóm g, cùng cách tính với doanh_thu, so_don ở dem_tab (trừ đơn hủy, hoàn, đơn cũ)."""
+    tien, don = Counter(), Counter()
+    for p, _, n, t, n_tre, t_tre in g:
         if p['tinh'] and p['status'] not in BO:
-            tien[p['kenh']] = tien.get(p['kenh'], 0) + t
+            tien[p['kenh']] += t_tre if tre else t
+            don[p['kenh']] += (n_tre if tre else n) * p['ban']
     for k in kenh:
-        k['tien'] = tien.get(k['ma'], 0)
+        k.update(tien=tien[k['ma']], so_don=don[k['ma']])
 
 
 CO_MA = 'o.id IN(SELECT order_id FROM don_dong WHERE ma IN(SELECT value FROM json_each(?)) AND tang=0)'  # đơn có bán một trong các mã này; hàng tặng kèm không tính là chốt
@@ -179,17 +180,29 @@ def ma_ban(db, dk, a, nhom, tre, dang=()):
 
 
 def dem_loc(db, dk, a, g, loc_them, loc, tt, tach, ma_sp):
-    """Số đếm cho ô chọn Page và ô chọn mã sản phẩm: theo mọi điều kiện đang lọc trừ chính ô đó, nên chọn mã là thấy đơn đến từ Page nào, chọn Page hay tình trạng là thấy mã nào chốt nhiều.
-    dk, a: điều kiện chưa có mã sản phẩm. g: các nhóm (cong) đã lọc mã, chưa lọc loc_them. Trả {page: [...], ma_sp: [...]}, giá trị đang chọn luôn có mặt."""
-    khac = [d for d in g if don_xl.khop(d[0], {k: v for k, v in loc_them.items() if k != 'page'})]
-    giu, tre = set(dem_tab(khac, loc, tt, tach)[-1]), loc == 'tre'
-    page, dang = don_xl.dem((d[0], d[4] if tre else d[2]) for d in khac if d[1] in giu)['page'], loc_them.get('page')
-    page = [p for p in page if p['so'] or p['ma'] == dang]
+    """Số đếm cho mọi ô lọc, nút lọc nhanh: theo mọi điều kiện đang lọc (chữ tìm, tab, lọc nhanh, các ô khác) trừ chính ô đó, nên số trên ô bằng số đơn bấm vào thấy.
+    dk, a: điều kiện chưa có mã sản phẩm. g: các nhóm (cong) đã lọc mã, chưa lọc loc_them. ma_sp None: không cần ô chọn mã. Giá trị đang chọn ở ô Page, ô mã luôn có mặt."""
+    tre = loc == 'tre'
+
+    def con(bo=None):
+        khac = [d for d in g if don_xl.khop(d[0], {k: v for k, v in loc_them.items() if k != bo})]
+        giu = set(dem_tab(khac, loc, tt, tach)[-1])
+        return [d for d in khac if d[1] in giu]
+
+    def so(ds):
+        return don_xl.dem((d[0], d[4] if tre else d[2]) for d in ds)
+    chung = con()
+    rieng = {k: con(k) for k in loc_them}
+    kq = so(chung) | {k: so(ds)[k] for k, ds in rieng.items()}
+    tien_kenh(kq['kenh'], rieng.get('kenh', chung), tre)
+    page, dang = [p for p in kq['page'] if p['so'] or p['ma'] == loc_them.get('page')], loc_them.get('page')
     if dang and all(p['ma'] != dang for p in page):
         page.append(dict(ma=dang, ten=next((n['page_ten'] for n in cac_nhom(db).values() if n['page'] == dang), dang), so=0))
-    chua_ma = cong(db, dk, a) if ma_sp else g
-    nhom = dem_tab([d for d in chua_ma if don_xl.khop(d[0], loc_them)], loc, tt, tach)[-1]
-    return dict(page=page, ma_sp=ma_ban(db, dk, a, nhom, tre, ma_sp))
+    kq['page'] = page
+    if ma_sp is not None:
+        nhom = dem_tab([d for d in cong(db, dk, a) if don_xl.khop(d[0], loc_them)], loc, tt, tach)[-1] if ma_sp else [d[1] for d in chung]
+        kq['ma_sp'] = ma_ban(db, dk, a, nhom, tre, ma_sp)
+    return kq
 
 
 XEP = {'moi': 'o.created', 'di': 'o.di', 'tien': 'o.total', 'cod': 'o.cod', 'so_don': 'o.so_don'}
