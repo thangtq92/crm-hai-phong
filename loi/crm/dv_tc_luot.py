@@ -5,8 +5,8 @@ import json
 from . import bao_tin, dich_vu, dv_bai, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
 
-TT = {'nhap': 'bản nháp', 'cho_ai': 'chờ AI làm', 'dang': 'đang chạy', 'cho_duyet': 'chờ duyệt', 'dat': 'đạt', 'tra_lai': 'trả lại', 'hong': 'hỏng', 'huy': 'đã hủy'}
-LOC = {'dang': "l.tt IN('cho_ai','dang')", 'tra_lai': "l.vong>1 AND l.tt NOT IN('dat','huy')"}  # bộ lọc rộng hơn trạng thái: đang chạy gồm cả chờ người dán; trả lại là đang làm lại từ vòng hai
+TT = {'nhap': 'bản nháp', 'cho_ai': 'chờ AI làm', 'dang': 'đang chạy', 'cho_duyet': 'chờ duyệt', 'dat': 'đạt', 'tra_lai': 'trả lại', 'hong': 'hỏng', 'huy': 'đã hủy', 'qua': 'đã qua bước trong chuỗi'}  # qua: máy soát cho sang bước sau, chưa người nào duyệt nên không đưa đi đâu được
+LOC = {'dang': "l.tt IN('cho_ai','dang')", 'tra_lai': "l.vong>1 AND l.tt NOT IN('dat','huy','qua')"}  # bộ lọc rộng hơn trạng thái: đang chạy gồm cả chờ người dán; trả lại là đang làm lại từ vòng hai
 DAI_VAO = 20_000  # chữ cái một ô đầu vào
 DAI_TRI = 4000    # chữ cái một mục Kho tri thức
 
@@ -56,8 +56,8 @@ def uoc(x, b):
     return R.uoc(x.db, _doc(x, b)[2])
 
 
-def tao(x, b):
-    """{skill, de, dau_vao, so_luong, cong_lam, cong_kiem, hm_id?} -> {id}. Quá trần thì từ chối trước khi gọi ra ngoài."""
+def tao(x, b, them=None):
+    """{skill, de, dau_vao, so_luong, cong_lam, cong_kiem, hm_id?} -> {id}. them: cột chuỗi do dv_tc_chuoi.py gắn, không bao giờ lấy từ trình duyệt. Quá trần thì từ chối trước khi gọi ra ngoài."""
     db = x.db
     sk, o, d = _doc(x, b)
     if not d['de']:
@@ -70,7 +70,7 @@ def tao(x, b):
     hm = M.doc_gan(db, 'hm', b.get('hm_id'))
     if hm and not x.co('xem_het') and not dv_bai._thay(x, 'hm_id', hm):
         raise Loi('Bạn không được gắn lượt này vào hạng mục đó', 403)
-    i = chen(db, 'dv_tc_luot', d | dict(hm_id=hm, nguoi=x.user['id'], created=bay_gio(), updated=bay_gio()))
+    i = chen(db, 'dv_tc_luot', d | (them or {}) | dict(hm_id=hm, nguoi=x.user['id'], created=bay_gio(), updated=bay_gio()))
     R.them_vong(db, d | {'id': i}, 1)
     nhat_ky(db, x.user['id'], 'Gửi việc cho trợ lý chuyên môn', f"{sk['ten']}: {d['de'][:200]}")
     R.tiep(db, i)
@@ -122,7 +122,7 @@ def mot(x):
     for v in db.execute('SELECT so,gop_y,may FROM dv_tc_vong WHERE luot_id=? ORDER BY so', (i,)):
         gop[v['so']], may[v['so']] = v['gop_y'], json.loads(v['may']) if v['may'] else None
     cuoi = []
-    for b in rows(db.execute("""SELECT b.id,b.vong,b.k,b.cong,b.model,b.tt,b.bat_dau,b.xong,b.loi,b.md,b.sua_gi,b.kiem,CASE WHEN COUNT(g.id)>COUNT(g.usd) THEN NULL ELSE COALESCE(SUM(g.usd),0) END usd
+    for b in rows(db.execute("""SELECT b.id,b.vong,b.k,b.cong,b.model,b.tt,b.bat_dau,b.xong,b.loi,b.thu_luc,b.md,b.sua_gi,b.kiem,CASE WHEN COUNT(g.id)>COUNT(g.usd) THEN NULL ELSE COALESCE(SUM(g.usd),0) END usd
             FROM dv_tc_buoc b LEFT JOIN dv_tc_goi g ON g.buoc_id=b.id WHERE b.luot_id=? GROUP BY b.id ORDER BY b.id""", (i,))):
         so = b.pop('vong')
         if so == l['vong']:
@@ -131,7 +131,7 @@ def mot(x):
         buoc.setdefault(so, []).append(b)
     minh = l['nguoi'] == x.user['id'] or T.la_ql(x)
     return dict(luot=l, vong=[dict(so=s, gop_y=g, buoc=buoc.get(s, []), may=may[s]) for s, g in gop.items()], lech=R.cau_lech(cuoi), gui=dv_tc_mo.xem(db, l),
-                quyen=dict(duyet=duoc_duyet(x, l), chay_lai=minh and l['tt'] in ('hong', 'cho_duyet', 'tra_lai', 'cho_ai'), huy=minh and l['tt'] not in ('dat', 'huy')))
+                quyen=dict(duyet=duoc_duyet(x, l), chay_lai=minh and l['tt'] in ('hong', 'cho_duyet', 'tra_lai', 'cho_ai'), huy=minh and l['tt'] not in ('dat', 'huy', 'qua')))
 
 
 # ---------- Người gửi điều khiển ----------
@@ -160,7 +160,7 @@ def chay_lai(x, b):
         sua(db, 'dv_tc_luot', l['id'], doi)
     for vai, nhom in (('cong_lam', ('lam', 'chot')), ('cong_kiem', L.KIEM)):
         db.execute("UPDATE dv_tc_buoc SET cong=?,model='' WHERE luot_id=? AND vong=? AND k IN(SELECT value FROM json_each(?)) AND (tt<>'xong' OR id IN(SELECT value FROM json_each(?)))", (l[vai], l['id'], l['vong'], json.dumps(nhom), json.dumps([c['id'] for c in lai])))
-    db.execute("UPDATE dv_tc_buoc SET tt='cho',loi='',md='',sua_gi='',kiem='',bat_dau='',xong='',goi_id=NULL WHERE id IN(SELECT value FROM json_each(?))", (json.dumps([c['id'] for c in lai]),))
+    db.execute("UPDATE dv_tc_buoc SET tt='cho',loi='',md='',sua_gi='',kiem='',bat_dau='',xong='',goi_id=NULL,thu=0,thu_luc='' WHERE id IN(SELECT value FROM json_each(?))", (json.dumps([c['id'] for c in lai]),))
     if any(c['k'] == 'may' for c in lai):
         db.execute("UPDATE dv_tc_vong SET may='' WHERE luot_id=? AND so=?", (l['id'], l['vong']))
     R.tiep(db, l['id'])
@@ -169,7 +169,7 @@ def chay_lai(x, b):
 def huy(x, b):
     l, db = lay(x, b.get('id')), x.db
     _cua_minh(x, l)
-    if l['tt'] in ('dat', 'huy'):
+    if l['tt'] in ('dat', 'huy', 'qua'):
         raise Loi(f"Lượt này {TT[l['tt']]} rồi", 409)
     db.execute("UPDATE dv_tc_buoc SET tt='hong',loi='Đã hủy',xong=? WHERE luot_id=? AND tt IN('dang','cho') AND k<>'may'", (bay_gio(), l['id']))
     sua(db, 'dv_tc_luot', l['id'], dict(tt='huy', updated=bay_gio(), xong=bay_gio()))
@@ -199,7 +199,7 @@ def gui(x, b):
 def _cho_dan(x, l, bs, v):
     """Các bước mà lệnh này gồm: một bước đã tới lượt, hoặc 'het' là cả vòng khi chưa có bước nào làm."""
     _cua_minh(x, l)
-    if l['tt'] in ('dat', 'huy', 'cho_duyet'):
+    if l['tt'] in ('dat', 'huy', 'cho_duyet', 'qua'):
         raise Loi(f"Lượt này {TT[l['tt']]}, không nhận thêm kết quả", 409)
     if v == 'het':
         if any(b['tt'] in ('xong', 'dang') for b in bs):
@@ -295,9 +295,9 @@ def dua(x, b):
 
 # ---------- Báo ở chuông ----------
 def tin(db, ng):
-    """Lượt chờ duyệt báo người duyệt (không báo người gửi duyệt bài mình, trừ khi chỉ có họ); lượt hỏng, lượt chờ duyệt từ lúc vừa xong báo người gửi."""
+    """Lượt chờ duyệt báo người duyệt (không báo người gửi duyệt bài mình, trừ khi chỉ có họ); lượt hỏng (trừ lượt CRM còn tự thử lại), lượt chờ duyệt từ lúc vừa xong báo người gửi."""
     cho = rows(db.execute("SELECT id,nguoi FROM dv_tc_luot WHERE tt='cho_duyet' ORDER BY id DESC LIMIT 200"))
-    hong = rows(db.execute("SELECT id,nguoi FROM dv_tc_luot WHERE tt='hong' AND updated>=? ORDER BY id DESC LIMIT 200", (cong_ngay(hom_nay(), -3),)))
+    hong = rows(db.execute("SELECT id,nguoi FROM dv_tc_luot WHERE tt='hong' AND updated>=? AND NOT EXISTS(SELECT 1 FROM dv_tc_buoc b WHERE b.luot_id=dv_tc_luot.id AND b.vong=dv_tc_luot.vong AND b.thu_luc<>'') ORDER BY id DESC LIMIT 200", (cong_ngay(hom_nay(), -3),)))
     ra, duyet, vao = [], set(ng.co('hm_duyet', 'lich-noi-dung')), set(ng.co('lich-noi-dung'))
     for u in sorted(duyet):
         if ids := [r['id'] for r in cho if r['nguoi'] != u or not duyet - {u}]:

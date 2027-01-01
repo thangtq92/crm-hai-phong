@@ -14,6 +14,9 @@ CHU_MOT_TOKEN = 2  # tiếng Việt có dấu: khoảng 2 chữ cái một token
 RA_UOC = {'lam': 4000, 'chot': 4500, 'soi': 2500, 'soi_so': 2000, 'soi_loi': 2000}  # token trả lời thường gặp
 TREO = 6           # phút: lâu hơn hạn chờ mạng, vượt là máy chủ đã mở lại giữa chừng
 VONG_TOI_DA = 10
+THU_SAU = (2, 10)   # phút: lỗi tạm thời thì tự thử lại sau từng này, hết danh sách thì chờ người
+HEN = '. CRM tự thử lại lúc '
+TREO_CAU = 'Luồng này dừng giữa chừng'
 HET_KHOA = 'Luồng này dừng giữa chừng. Bấm Chạy lại bước này'
 
 
@@ -98,8 +101,21 @@ def uoc(db, l):
 
 
 # ---------- Mở bước ----------
-def _hong(db, b, loi):
-    sua(db, 'dv_tc_buoc', b['id'], dict(tt='hong', loi=loi, xong=bay_gio()))
+def _hong(db, b, loi, tam=False):
+    """tam: bên AI bận, mất mạng. Ghi sẵn giờ thử lại để vòng nền làm. Hết tiền, sai khóa, quá trần thì không bao giờ tự thử lại."""
+    thu, luc = b['thu'], ''
+    if tam:
+        loi = loi.replace(', CRM tự thử lại sau', '').replace(', thử lại sau ít phút', '')
+        if thu < len(THU_SAU):
+            luc = _sau(THU_SAU[thu])
+            loi, thu = f'{loi}{HEN}{luc[11:16]}', thu + 1
+        else:
+            loi += f'. Đã tự thử lại {thu} lần, bấm Chạy lại bước này khi bên đó hết bận'
+    sua(db, 'dv_tc_buoc', b['id'], dict(tt='hong', loi=loi, xong=bay_gio(), thu=thu, thu_luc=luc))
+
+
+def _sau(phut):
+    return (dt.datetime.now() + dt.timedelta(minutes=phut)).isoformat(timespec='seconds')
 
 
 def _mo(db, l, b, bs):
@@ -131,7 +147,7 @@ def tiep(db, lid, gui='can'):
     """Mở mọi bước tới lượt, rồi tính lại trạng thái cả lượt. Gọi khi đang giữ khóa ghi, sau mỗi lần một bước đổi.
     gui: bước cổng phien tới lượt thì 'can' mở phiên nếu chưa có phiên nào đang làm, 'luon' mở phiên mới, '' không mở vì phiên đang ở đây."""
     l = one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (lid,)))
-    if l['tt'] in ('dat', 'huy'):
+    if l['tt'] in ('dat', 'huy', 'qua'):
         return
     bs = cac_buoc(db, l)
     for b in toi_luot(bs):
@@ -179,7 +195,7 @@ def nhan(db, b, chu):
         d['md'], d['sua_gi'] = L.doc_chot(s)
     else:
         d['md'] = L.doc_lam(s)
-    sua(db, 'dv_tc_buoc', b['id'], d | dict(tt='xong', loi='', xong=bay_gio(), bat_dau=b['bat_dau'] or bay_gio()))
+    sua(db, 'dv_tc_buoc', b['id'], d | dict(tt='xong', loi='', thu_luc='', xong=bay_gio(), bat_dau=b['bat_dau'] or bay_gio()))
 
 
 def _nen(g, bid, cong, m, khoa, s):
@@ -187,19 +203,19 @@ def _nen(g, bid, cong, m, khoa, s):
     with core.LOCK:
         if not core.db().execute("SELECT 1 FROM dv_tc_goi g JOIN dv_tc_buoc b ON b.id=g.buoc_id AND b.goi_id=g.id AND b.tt='dang' WHERE g.id=?", (g,)).fetchone():
             return
-    r, loi, mat = None, '', False
+    r, loi, mat, tam = None, '', False, False
     try:
         r = C.hoi(cong, m, khoa, s)
         loi = r['loi']
     except C.LoiAI as e:
-        loi, mat = e.msg, e.mat
+        loi, mat, tam = e.msg, e.mat, e.tam
     except Exception:  # noqa: BLE001 - luồng nền không được chết lặng, người dùng phải thấy câu báo
         logging.exception('Trợ lý chuyên môn, cổng %s', cong)
         loi, mat = 'AI trả lời sai dạng nên chưa đọc được. Bấm Chạy lại bước này', True
     with core.LOCK:
         db = core.db()
         try:
-            _luu(db, g, bid, cong, m, r, loi, mat)
+            _luu(db, g, bid, cong, m, r, loi, mat, tam)
             db.commit()
         except Exception:  # noqa: BLE001
             db.rollback()
@@ -218,7 +234,7 @@ def chot_tien(db, g, cong, m, r, loi, mat):
         sua(db, 'dv_tc_goi', g, dict(tt='hong', **({} if mat else {'usd': 0})))
 
 
-def _luu(db, g, bid, cong, m, r, loi, mat):
+def _luu(db, g, bid, cong, m, r, loi, mat, tam):
     chot_tien(db, g, cong, m, r, loi, mat)
     b = one(db.execute("SELECT * FROM dv_tc_buoc WHERE id=? AND goi_id=? AND tt='dang'", (bid, g)))
     if not b:
@@ -229,17 +245,48 @@ def _luu(db, g, bid, cong, m, r, loi, mat):
         except Loi as e:
             loi = e.msg
     if loi:
-        _hong(db, b, loi)
+        _hong(db, b, loi, tam)
     tiep(db, b['luot_id'], 'luon')
 
 
 def don_treo(db, lid=None):
-    """Bước chạy quá lâu là máy chủ đã mở lại giữa chừng: cho hỏng để người dùng chạy lại."""
-    moc = (dt.datetime.now() - dt.timedelta(minutes=TREO)).isoformat(timespec='seconds')
-    ds = rows(db.execute("SELECT id,luot_id FROM dv_tc_buoc WHERE tt='dang' AND bat_dau<? AND (? IS NULL OR luot_id=?) LIMIT 200", (moc, lid, lid)))
+    """Bước chạy quá lâu là máy chủ đã mở lại giữa chừng: cho hỏng, hẹn giờ tự thử lại như lỗi tạm thời."""
+    moc = _sau(-TREO)
+    ds = rows(db.execute("SELECT * FROM dv_tc_buoc WHERE tt='dang' AND bat_dau<? AND (? IS NULL OR luot_id=?) LIMIT 200", (moc, lid, lid)))
     if ds:
         ma = json.dumps([r['id'] for r in ds])
         db.execute("UPDATE dv_tc_goi SET tt='hong' WHERE tt='dang' AND buoc_id IN(SELECT value FROM json_each(?))", (ma,))
-        db.execute("UPDATE dv_tc_buoc SET tt='hong',loi=?,xong=? WHERE id IN(SELECT value FROM json_each(?))", (HET_KHOA, bay_gio(), ma))
+        for b in ds:
+            _hong(db, b, TREO_CAU if b['thu'] < len(THU_SAU) else HET_KHOA, b['thu'] < len(THU_SAU))
         for i in {r['luot_id'] for r in ds}:
             tiep(db, i)
+
+
+def thu_lai(db):
+    """Chạy lại các bước tới giờ hẹn. Cùng vòng còn bước hỏng phải chờ người (sai khóa, hết tiền), hay lượt đã xong, đã sang vòng khác, thì bỏ hẹn chứ không gọi thêm."""
+    ds = rows(db.execute("""SELECT b.id,b.luot_id,b.tt='hong' AND l.vong=b.vong AND l.tt NOT IN('dat','huy','qua') AND NOT EXISTS(SELECT 1 FROM dv_tc_buoc c WHERE c.luot_id=b.luot_id AND c.vong=b.vong AND c.tt='hong' AND c.thu_luc='') chay
+        FROM dv_tc_buoc b JOIN dv_tc_luot l ON l.id=b.luot_id WHERE b.thu_luc<>'' AND b.thu_luc<=? ORDER BY b.thu_luc LIMIT 20""", (bay_gio(),)))
+    di, thoi = (json.dumps([r['id'] for r in ds if bool(r['chay']) is c]) for c in (True, False))
+    db.execute("UPDATE dv_tc_buoc SET thu_luc='',loi=substr(loi,1,instr(loi||?,?)-1)||'. Bấm Chạy lại bước này' WHERE id IN(SELECT value FROM json_each(?))", (HEN, HEN, thoi))
+    db.execute("UPDATE dv_tc_buoc SET tt='cho',thu_luc='' WHERE id IN(SELECT value FROM json_each(?))", (di,))
+    for i in {r['luot_id'] for r in ds if r['chay']}:
+        tiep(db, i)
+
+
+def nhip():
+    """Vòng nền gọi: dọn bước treo, thử lại bước tới giờ, không cần ai mở màn. Hỏi bằng kết nối đọc trước nên lúc rảnh không giành khóa ghi."""
+    with core.doc() as db:
+        if not db.execute("SELECT 1 FROM dv_tc_buoc WHERE tt='dang' AND bat_dau<? UNION ALL SELECT 1 FROM dv_tc_buoc WHERE thu_luc<>'' AND thu_luc<=? LIMIT 1", (_sau(-TREO), bay_gio())).fetchone():
+            return
+    with core.LOCK:
+        db = core.db()
+        try:
+            don_treo(db)
+            thu_lai(db)
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+
+
+core.NHIP.append(nhip)

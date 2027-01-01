@@ -4,7 +4,7 @@ hoi: Thấy video của người khác hay mà không biết bắt đầu từ �
 tom: Đưa mẫu hoặc ý tưởng vào, CRM gợi ý dạng video hợp ngành, dựng khung kịch bản, chấm lỗi, đưa cho người dựng, nhận video về duyệt rồi nhập số để biết kiểu nào thắng.
 ai: quanly, truong_nhom, marketing
 man: phong-media
-tep: loi/crm/media.py, loi/crm/media_mau.py, loi/crm/media_tep.py, loi/crm/media_bai.py, loi/crm/media_kb.py, loi/crm/media_ke.py, loi/crm/media_viec.py, loi/crm/media_kq.py, loi/crm/api_media.py, loi/crm/api_media_lam.py, loi/web/js/media.js, loi/web/js/media-mau.js, loi/web/js/media-them.js, loi/web/js/media-xem.js, loi/web/js/media-kq.js, loi/crm/media_don.py, loi/crm/api_media_don.py, loi/web/js/media-don.js
+tep: loi/crm/media.py, loi/crm/media_mau.py, loi/crm/media_tep.py, loi/crm/media_bai.py, loi/crm/media_kb.py, loi/crm/media_ke.py, loi/crm/media_viec.py, loi/crm/media_kq.py, loi/crm/media_noi.py, loi/crm/api_media.py, loi/crm/api_media_lam.py, loi/web/js/media.js, loi/web/js/media-mau.js, loi/web/js/media-them.js, loi/web/js/media-xem.js, loi/web/js/media-kq.js, loi/crm/media_don.py, loi/crm/api_media_don.py, loi/web/js/media-don.js
 tiep: ke-hoach-noi-dung, ai-xem-duoc-gi
 ---
 Video hay bị kẹt ở chỗ không ai thấy: kịch bản chờ duyệt, người dựng chờ hình, video xong mà quên đăng. Màn này cho biết mỗi video đang ở chặng nào, ai giữ, có trễ ngày đăng không.
@@ -75,7 +75,7 @@ nut | Nút chính | Mỗi lúc chỉ một nút, đúng việc đang cần làm.
 ## Duyệt rồi đưa đi dựng
 
 1. Bấm [[Gửi duyệt kịch bản]]. Người viết không tự duyệt bản của mình, trừ Quản lý.
-2. Duyệt xong, bấm [[Đưa vào hàng đợi]] và chọn cách dựng.
+2. Duyệt xong, CRM tự đưa vào hàng đợi theo cách dựng đã chọn ở đề bài. Muốn cách khác thì bấm [[Đưa vào hàng đợi]] và chọn lại.
 3. Cách ghi [[Tốn tiền, phải duyệt chi]] thì dừng ở [[Chờ duyệt chi]] tới khi có người duyệt mức chi.
 4. Người dựng chép lệnh ở mục hàng đợi, dán vào Claude trên máy của mình.
 
@@ -83,7 +83,7 @@ nut | Nút chính | Mỗi lúc chỉ một nút, đúng việc đang cần làm.
 
 1. Dựng xong, để video trên Drive rồi bấm [[Nhận video về]] và dán link. CRM giữ link, không giữ tệp video.
 2. Người duyệt mở link, ghi góp ý theo từng giây, rồi [[Yêu cầu sửa]] hoặc [[Duyệt video]]. Lúc duyệt phải trả lời hình, nhạc, giọng lấy từ đâu để tránh bị gỡ. CRM chưa báo chuông cho người duyệt, nên nhắn họ một câu.
-3. Bấm [[Đưa vào lịch đăng]]. Bài nằm ở lịch nội dung dạng nháp, duyệt và đăng như bài thường.
+3. Dự án dịch vụ: duyệt video xong có ngay bài nháp ở Lịch nội dung, rút lời duyệt thì bài nháp đó được bỏ. Dự án bán hàng: bấm [[Đưa vào lịch đăng]] rồi chọn kênh. Bài nháp vẫn phải duyệt và đăng như bài thường.
 
 ## Nhập số để biết kiểu nào thắng
 

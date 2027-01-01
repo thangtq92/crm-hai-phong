@@ -1,5 +1,5 @@
 """API Trợ lý chuyên môn của dự án Dịch vụ, chỉ dùng nội bộ. Luật ở dv_tc.py (skill, bối cảnh), dv_tc_luot.py, dv_tc_chay.py, dv_tc_cong.py, dv_tc_phien.py. Dùng chung quyền màn với Lịch nội dung."""
-from . import core, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_goi as goi, dv_tc_luot as LU, dv_tc_mo, dv_tc_phien as P
+from . import core, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_chuoi as CH, dv_tc_cong as C, dv_tc_goi as goi, dv_tc_luot as LU, dv_tc_mo, dv_tc_phien as P
 from .core import route
 
 MAN = 'lich-noi-dung'
@@ -8,7 +8,7 @@ core.LON |= {'/api/dv/tc/goi/xem', '/api/dv/tc/goi/nhap'}
 
 @route('GET', '/api/dv/tc/tong', quyen=MAN)
 def tong(x):
-    return dict(skill=T.ds_skill(x), cong=C.ds(x.db), mac_dinh=C.mac_dinh(x.db), han=R.han(x.db), dem=LU.dem(x), tu_gui=not dv_tc_mo.ly_do(x.db), quyen=dict(dung=x.co('ghi'), duyet=x.co('hm_duyet'), ql=T.la_ql(x)))
+    return dict(skill=T.ds_skill(x), cong=C.ds(x.db), mac_dinh=C.mac_dinh(x.db), han=R.han(x.db), dem=LU.dem(x), tu_gui=not dv_tc_mo.ly_do(x.db), chuoi=CH.mo_duoc(x.db), quyen=dict(dung=x.co('ghi'), duyet=x.co('hm_duyet'), ql=T.la_ql(x)))
 
 
 @route('GET', '/api/dv/tc/luot', quyen=MAN)
@@ -19,7 +19,8 @@ def ds(x):
 
 @route('GET', '/api/dv/tc/luot/mot', quyen=MAN)
 def mot(x):
-    return LU.mot(x)
+    d = LU.mot(x)
+    return d | {'chuoi': CH.xem(x, d['luot']['id'])}
 
 
 @route('POST', '/api/dv/tc/uoc', quyen=MAN)
@@ -29,7 +30,19 @@ def uoc(x):
 
 @route('POST', '/api/dv/tc/luot', quyen=MAN)
 def tao(x):
-    return M.mot_lan(x, 'tc', lambda: LU.tao(x, x.body))
+    """Có chuoi: true thì mở cả chuỗi, dừng ở các cổng duyệt."""
+    return M.mot_lan(x, 'tc', lambda: (CH.mo if x.body.get('chuoi') is True else LU.tao)(x, x.body))
+
+
+@route('POST', '/api/dv/tc/chuoi/dung', quyen=MAN)
+def chuoi_dung(x):
+    CH.dung(x, x.body)
+
+
+@route('POST', '/api/dv/tc/chuoi/tiep', quyen=MAN)
+def chuoi_tiep(x):
+    """{id, dau_vao?} -> {id}"""
+    return CH.tiep(x, x.body)
 
 
 @route('POST', '/api/dv/tc/luot/duyet', quyen=MAN)

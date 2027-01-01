@@ -66,9 +66,17 @@ def _boi_canh(gui, so_bo):
     return 'BỐI CẢNH CỦA DỰ ÁN\n\n' + '\n\n'.join(ra)
 
 
-def _dau_vao(skill, l):
+def ban_truoc(db, l):
+    """(tên vai, bản chốt) của bước trước trong chuỗi, ('', '') khi lượt này không nối sau lượt nào. Chỉ nhận bước đã qua máy soát hoặc đã duyệt."""
+    r = l.get('truoc_id') and db.execute("SELECT COALESCE(s.ten,''),b.md FROM dv_tc_luot t JOIN dv_tc_buoc b ON b.luot_id=t.id AND b.vong=t.vong AND b.k='chot' LEFT JOIN dv_tc_skill s ON s.id=t.skill_id WHERE t.id=? AND t.tt IN('qua','dat')", (l['truoc_id'],)).fetchone()
+    return (r[0], r[1]) if r else ('', '')
+
+
+def _dau_vao(db, skill, l):
     ten = {o['k']: o['ten'] for o in json.loads(skill['dau_vao'])}
     vao = '\n\n'.join(f"## {ten.get(k, k)}\n{v}" for k, v in json.loads(l['dau_vao']).items() if v.strip())
+    vai, md = ban_truoc(db, l)
+    vao = '\n\n'.join(s for s in (vao, md and f'## Bản đã chốt của bước trước: {vai}\n{md}') if s)
     return '\n\n'.join(s for s in (_the('yeu_cau', l['de']), _the('dau_vao', vao)) if s)
 
 
@@ -79,7 +87,7 @@ def soan(db, l, k, vong):
     if not sk:
         raise Loi('Skill của lượt này không còn')
     gui, bo = ctx_gui(db, sk)
-    che, vao, cam = sach(db), _dau_vao(sk, l), _the('cau_cam', '\n'.join(cau_cam(db)))
+    che, vao, cam = sach(db), _dau_vao(db, sk, l), _the('cau_cam', '\n'.join(cau_cam(db)))
     lam = f"Bạn là: {sk['vai_tro'] or sk['ten']}\n\n{LUAT}\n\nCÁCH LÀM\n{sk['huong_dan']}" + (f"\n\nTRẢ VỀ\n{sk['dau_ra']}" if sk['dau_ra'] else '')
     if k == 'lam':
         he, nd = lam + '\n\nTrả về bản nháp hoàn chỉnh dạng Markdown, tiếng Việt có dấu trừ khi yêu cầu ngôn ngữ khác. Không kèm lời chào, không giải thích cách làm.', [vao, cam]

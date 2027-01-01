@@ -3,6 +3,7 @@ import datetime as dt
 import hashlib
 import importlib
 import json
+import logging
 import os
 import re
 import secrets
@@ -188,9 +189,9 @@ SCHEMA = _them_cot(SCHEMA)
 
 class Loi(Exception):
     """Lỗi báo cho người dùng bằng tiếng Việt."""
-    def __init__(self, msg, code=400):
+    def __init__(self, msg, code=400, **them):
         super().__init__(msg)
-        self.msg, self.code = msg, code
+        self.msg, self.code, self.them = msg, code, them  # them: ô trả kèm câu báo, ví dụ thieu=[tên ô còn trống]
 
 
 class Tep:
@@ -249,6 +250,18 @@ class KetNoiDoc(sqlite3.Connection):
 
 
 NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
+NHIP = []  # hàm() chạy nền chừng 20 giây một lần, xem moi_nhip
+
+
+def moi_nhip():
+    """Vòng giữ RAM gọn (don_may.vong_gon) gọi hộ: việc nền ngắn của các phần, khỏi mỗi phần một luồng. Một việc hỏng không kéo việc khác."""
+    for ham in NHIP:
+        try:
+            ham()
+        except Exception:
+            logging.exception('Việc nền %s', ham.__module__)
+
+
 TU_SUA = {}  # {đầu câu cảnh báo: hàm tự kiểm, tự làm lại}, xem noi_bo.tu_sua
 _dem_nho = [0, 0]  # lượt lấy lại từ bộ nhớ, lượt phải tính
 def dong_goi(kq):

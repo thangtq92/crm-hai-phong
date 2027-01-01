@@ -138,6 +138,8 @@ def duyet(x, b):
     db.execute("UPDATE md_lenh SET tt='xong',updated=? WHERE bai_id=? AND tt IN('cho_xem','sua_lai')", (bay_gio(), v['id']))
     M.dat(db, v, dict(buoc=M.DANG, tra=''), uid, f"Duyệt video, phiên bản {k['phien']}")
     nhat_ky(db, uid, 'Duyệt video', f"{v['ten']}, phiên bản {k['phien']}")
+    from . import media_noi
+    media_noi.sau_video(x, v, k)
 
 
 def yeu_cau_sua(x, b):
@@ -160,8 +162,10 @@ def yeu_cau_sua(x, b):
 def mo_lai(x, b):
     """{id: mã phiên bản}: rút lời duyệt khi phát hiện sai trước lúc đăng."""
     k, v = lay(x, b.get('id'))
-    if k['tt'] != DUYET or v['buoc'] != M.DANG or k['lich_id'] or k['so_luc']:
+    if k['tt'] != DUYET or v['buoc'] != M.DANG or k['lich_id'] and not k['lich_tu'] or k['so_luc']:
         raise Loi('Chỉ rút được khi video vừa duyệt, chưa đưa vào lịch đăng', 409)
+    from . import media_noi
+    media_noi.rut_bai(x, v, k)
     sua(x.db, 'md_kq', k['id'], dict(tt=CHO, duyet_boi=None, duyet_luc=''))
     M.dat(x.db, v, dict(buoc=M.XEM), x.user['id'], f"Rút lời duyệt phiên bản {k['phien']}")
 
@@ -177,13 +181,19 @@ def kenh_dang(x):
 def dua_lich(x, b):
     """{id: mã phiên bản, kenh:[mã kênh] (bán lẻ), ngay, gio, caption}: tạo bài ở Nội dung và kênh, hoặc Lịch nội dung của dự án Dịch vụ. Bài mới vẫn phải được duyệt bên đó. Trả {bai}."""
     k, v = lay(x, b.get('id'))
-    db, uid = x.db, x.user['id']
     if k['tt'] != DUYET:
         raise Loi('Duyệt video trước rồi mới đưa vào lịch đăng', 409)
-    if k['lich_id']:
-        return {'bai': k['lich_id'], 'lap': True}
     if not x.co('lich-noi-dung' if du_an.DV else 'mkt-noi-dung'):
         raise Loi('Bạn chưa được mở màn lịch nội dung nên chưa đưa vào được. Nhờ quản lý mở quyền', 403)
+    if k['lich_id']:
+        sua(x.db, 'md_kq', k['id'], dict(lich_tu=0))  # người dùng nhận bài CRM tạo sẵn: từ đây không tự bỏ bài đó nữa
+        return {'bai': k['lich_id'], 'lap': True}
+    return {'bai': tao_bai(x, k, v, b)}
+
+
+def tao_bai(x, k, v, b):
+    """Tạo bài nháp cho một phiên bản đã duyệt, trả mã bài. Nơi gọi đã kiểm x được mở màn lịch."""
+    db, uid = x.db, x.user['id']
     nhan_ai = json.loads(k['nguon']).get('ai') == 'co'
     ghi_chu, cap = 'Từ Phòng Media. ' + ('Nhớ gắn nhãn nội dung AI khi đăng.' if nhan_ai else ''), chuoi(b.get('caption'), 5000)
     ngay, gio = doc_ngay(b.get('ngay') or v['han'], 'Ngày đăng', False), doc_gio(b.get('gio'))
@@ -194,7 +204,7 @@ def dua_lich(x, b):
         i = _bai_ban_le(db, uid, v, k, b.get('kenh'), cap, f"{ngay}T{gio or '09:00'}" if ngay else '', ghi_chu.strip())
     sua(db, 'md_kq', k['id'], dict(lich_id=i, lich_luc=bay_gio()))
     M.nk(db, v['id'], uid, 'Đưa vào lịch đăng')
-    return {'bai': i}
+    return i
 
 
 def _bai_ban_le(db, uid, v, k, kenh, cap, hen, ghi_chu):

@@ -1,7 +1,7 @@
 """Trợ lý chuyên môn của dự án Dịch vụ: bảng dữ liệu, bộ skill, kho bối cảnh, mức trần. API ở api_dv_tc.py.
 
 Tệp khác trong phần này: dv_tc_goi (nhập gói), dv_tc_lenh (soạn lệnh, nơi duy nhất đọc bối cảnh để gửi ra AI), dv_tc_cong (các cổng), dv_tc_chay (chạy các luồng),
-dv_tc_luot (lượt làm, duyệt), dv_tc_may (CRM tự soi), dv_tc_phien (khóa cho phiên Claude Code), dv_tc_mo (tự mở phiên khi có việc). Nội dung skill, bối cảnh do quản lý nhập vào CSDL, không nằm trong mã.
+dv_tc_luot (lượt làm, duyệt), dv_tc_may (CRM tự soi), dv_tc_phien (khóa cho phiên Claude Code), dv_tc_mo (tự mở phiên khi có việc), dv_tc_chuoi và dv_tc_bang (nối bước giữa các vai), dv_tc_noi (Trung tâm giao việc sang). Nội dung skill, bối cảnh do quản lý nhập vào CSDL, không nằm trong mã.
 Bối cảnh mat=1 là nội bộ: không gửi ra AI ở bất kỳ cổng nào, trừ khi quản lý bật cho_ai cho đúng tệp đó."""
 import json
 import re
@@ -16,13 +16,16 @@ CREATE TABLE IF NOT EXISTS dv_tc_ctx(id INTEGER PRIMARY KEY, ma TEXT NOT NULL, t
   ban INTEGER NOT NULL DEFAULT 1, boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_tc_ban(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, doi_id INTEGER NOT NULL, ban INTEGER NOT NULL, nd TEXT NOT NULL, boi INTEGER, luc TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS dv_tc_luot(id INTEGER PRIMARY KEY, skill_id INTEGER NOT NULL, skill_ban INTEGER NOT NULL, de TEXT NOT NULL, dau_vao TEXT NOT NULL DEFAULT '{}', so_luong INTEGER NOT NULL DEFAULT 3, cong_lam TEXT NOT NULL, cong_kiem TEXT NOT NULL, hm_id INTEGER,
-  tt TEXT NOT NULL DEFAULT 'cho_ai', vong INTEGER NOT NULL DEFAULT 1, diem INTEGER, loi_nang INTEGER NOT NULL DEFAULT 0, lech INTEGER NOT NULL DEFAULT 0, nguoi INTEGER, duyet_id INTEGER, bai_id INTEGER, tri_id INTEGER,
+  tt TEXT NOT NULL DEFAULT 'cho_ai', vong INTEGER NOT NULL DEFAULT 1, diem INTEGER, loi_nang INTEGER NOT NULL DEFAULT 0, lech INTEGER NOT NULL DEFAULT 0, nguoi INTEGER, duyet_id INTEGER, bai_id INTEGER, tri_id INTEGER, chuoi_id INTEGER, chuoi_buoc INTEGER, truoc_id INTEGER,
   created TEXT NOT NULL, updated TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_tc_vong(luot_id INTEGER NOT NULL, so INTEGER NOT NULL, gop_y TEXT NOT NULL DEFAULT '', may TEXT NOT NULL DEFAULT '', mo TEXT NOT NULL DEFAULT '', PRIMARY KEY(luot_id, so)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS dv_tc_buoc(id INTEGER PRIMARY KEY, luot_id INTEGER NOT NULL, vong INTEGER NOT NULL, k TEXT NOT NULL, cong TEXT NOT NULL, model TEXT NOT NULL DEFAULT '', tt TEXT NOT NULL DEFAULT 'cho', bat_dau TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '',
-  loi TEXT NOT NULL DEFAULT '', md TEXT NOT NULL DEFAULT '', sua_gi TEXT NOT NULL DEFAULT '', kiem TEXT NOT NULL DEFAULT '', goi_id INTEGER);
+  loi TEXT NOT NULL DEFAULT '', md TEXT NOT NULL DEFAULT '', sua_gi TEXT NOT NULL DEFAULT '', kiem TEXT NOT NULL DEFAULT '', goi_id INTEGER, thu INTEGER NOT NULL DEFAULT 0, thu_luc TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS dv_tc_goi(id INTEGER PRIMARY KEY, buoc_id INTEGER NOT NULL, luot_id INTEGER NOT NULL, vong INTEGER NOT NULL, ngay TEXT NOT NULL, cong TEXT NOT NULL, model TEXT NOT NULL, tt TEXT NOT NULL DEFAULT 'dang', vao INTEGER NOT NULL DEFAULT 0, ra INTEGER NOT NULL DEFAULT 0,
   usd REAL, luc TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS dv_tc_chuoi(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, dau INTEGER NOT NULL DEFAULT 0, buoc INTEGER NOT NULL DEFAULT 0, luot_id INTEGER, de TEXT NOT NULL, vao TEXT NOT NULL DEFAULT '{}',
+  tt TEXT NOT NULL DEFAULT 'chay', ly TEXT NOT NULL DEFAULT '', nguoi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS dv_tc_yc(ma_gui TEXT PRIMARY KEY, bam TEXT NOT NULL, luot_id INTEGER NOT NULL, chuoi_id INTEGER, kq TEXT NOT NULL, luc TEXT NOT NULL) WITHOUT ROWID;
 CREATE UNIQUE INDEX IF NOT EXISTS dvtcs_ma ON dv_tc_skill(ma);
 CREATE UNIQUE INDEX IF NOT EXISTS dvtcx_ma ON dv_tc_ctx(ma);
 CREATE INDEX IF NOT EXISTS dvtcb_doi ON dv_tc_ban(loai, doi_id, ban);
@@ -33,6 +36,12 @@ CREATE INDEX IF NOT EXISTS dvtcu_luot ON dv_tc_buoc(luot_id, vong, id);
 CREATE INDEX IF NOT EXISTS dvtcu_tt ON dv_tc_buoc(tt, cong);
 CREATE INDEX IF NOT EXISTS dvtcg_ngay ON dv_tc_goi(ngay);
 CREATE INDEX IF NOT EXISTS dvtcg_luot ON dv_tc_goi(luot_id);
+CREATE INDEX IF NOT EXISTS dvtcc_tt ON dv_tc_chuoi(tt, id);
+"""
+# cột thêm vào bảng cũ nên chỉ mục tạo sau, xem core.mo_db. Một bước của chuỗi chỉ có đúng một lượt, dù hai luồng cùng mở
+core.CHI_MUC += """
+CREATE UNIQUE INDEX IF NOT EXISTS dvtcl_chuoi ON dv_tc_luot(chuoi_id, chuoi_buoc) WHERE chuoi_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS dvtcu_thu ON dv_tc_buoc(thu_luc) WHERE thu_luc<>'';
 """
 TANG = {'dieu_phoi': 'Điều phối', 'lam': 'Thực thi', 'kiem': 'Kiểm duyệt'}
 DAI_CTX, DAI_HD, SO_MUC = 60_000, 60_000, 200  # chữ cái một tệp bối cảnh, một phần hướng dẫn; số skill, số tệp tối đa
