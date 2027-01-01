@@ -28,6 +28,10 @@ Bài kiểm chạy bằng `KIEM_DU_AN=<mã> python3 -X utf8 -B loi/kiem_tra.py <
 | Hàng hoàn, đơn dễ hoàn | `loi/crm/nguon/pk_hoan.py`, `loi/crm/don_chan.py` | `pos_hoan`, `ty_le_hoan`, `don_chan` |
 | Kho, nhập hàng | `loi/crm/nguon/pk_kho.py`, `loi/crm/nhap_hang.py` | `pos_kho`, `nhap_hang` |
 | Tin nhắn khách, AI soạn trả lời | `loi/crm/api_chat.py`, `loi/crm/nguon/ai_chat.py` | `chat`, `chat_soan` |
+| AI đọc, soạn tin đúng tới đâu; che số điện thoại gửi AI | `loi/crm/nguon/ai_cham.py`, `loi/crm/che_lien_lac.py` | `chat_cham`, `chiu_loi` |
+| Ngày đầu, tuần đầu của công ty thuê | `loi/crm/api_ngay_dau.py`, `loi/crm/ngay_dau.py`, `loi/crm/tuan_dau.py` | `ngay_dau` |
+| Dữ liệu mẫu, xóa mẫu, số không gồm mẫu | `loi/crm/mau_kho.py`, `loi/crm/api_mau.py`, `loi/crm/luat.py` | `xoa_mau_an_toan`, `so_that` |
+| Sổ thử nghiệm quảng cáo (Msmile) | `du_an/msmile/so_thu_qc.py`, `du_an/msmile/api_so_thu_qc.py` | `du_an/msmile/kiem/kiem_so_thu_qc.py` |
 | Quảng cáo, lãi thật | `loi/crm/marketing.py`, `loi/crm/lai_don.py` | `marketing`, `lai_that` |
 | Dự án Dịch vụ: kế hoạch, duyệt hai bên, thu tiền | `loi/crm/dich_vu.py`, `loi/crm/dv_quyen.py` | `dich_vu`, `dv_nhieu_tang`, `dv_roadmap`, `dv_thu_tien` |
 | Tệp Word, Excel, PDF của hợp đồng, hồ sơ dự án | `loi/crm/dv_tep.py`, `loi/crm/kho_tep.py` | `dv_tep` |
@@ -48,6 +52,8 @@ Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
 | Sổ yêu cầu, duyệt việc | `trung_tam/so_yeu_cau.py`, `trung_tam/yc_duyet.py`, `trung_tam/yc_giao_doi.py` | `trung_tam/kiem/so_yeu_cau_kiem.py`, `trung_tam/kiem/yc_duyet_kiem.py`, `trung_tam/kiem/yc_giao_doi_kiem.py` |
 | Sức khỏe hệ thống, Sổ lỗi | `trung_tam/suc_khoe.py`, `trung_tam/so_loi.py` | `trung_tam/kiem/suc_khoe_kiem.py`, `trung_tam/kiem/so_loi_kiem.py` |
 | Khách thuê, đối tác | `trung_tam/khach_thue.py`, `trung_tam/doi_tac.py` | `trung_tam/kiem/khach_thue_kiem.py`, `trung_tam/kiem/doi_tac_kiem.py` |
+| Sơ cứu, thử khôi phục khách thuê | `trung_tam/so_cuu.py`, `trung_tam/khach_ds.py` | `trung_tam/kiem/so_cuu_kiem.py`, `trung_tam/kiem/thu_khoi_phuc_kiem.py`, `trung_tam/kiem/khach_ds_kiem.py` |
+| Tải trọn dữ liệu khi công ty rời đi | `trung_tam/goi_roi_di.py`, `loi/crm/goi_ra.py` | `trung_tam/kiem/goi_roi_di_kiem.py` |
 
 ## Màn hình
 - Dự án: `loi/web/js/`, khai màn ở `loi/web/js/khoi-dong.js`, hàm chung ở `loi/web/js/core.js`. Vuốt xuống để tải lại trên điện thoại: `loi/web/js/keo-tai.js`.
