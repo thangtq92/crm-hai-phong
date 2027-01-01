@@ -1,4 +1,4 @@
-"""Đội Quảng cáo: Trưởng Quảng cáo và 12 agent, sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Quảng cáo hiện ra (phong_marketing.py).
+"""Đội Quảng cáo: Leader Quảng cáo và 12 agent, sáu bước, hai cổng duyệt. Chỉ là dữ liệu, màn Phòng Quảng cáo hiện ra (phong_marketing.py).
 BAI_HOC rút từ luật đang chạy thật ở dự án Msmile (du_an/msmile/ads.py, api_camp.py, mau_qc.py). Số trong câu phải khớp số trong mã, phong_marketing_kiem.py so lại.
 Cách làm chi tiết là skill cùng mã ở Trợ lý chuyên môn, nạp bằng Nhập gói."""
 from .doi_marketing import vai
@@ -20,7 +20,7 @@ def _v(*a):
 
 
 VAI = (
-    _v('truong', 0, 'Trưởng Quảng cáo', 'Trưởng Quảng cáo', [], 'Chia việc, giữ trần chi, gom kết luận của cả đội thành một bản mỗi ngày', 'Mục tiêu tháng, trần chi đã duyệt', 'Bảng chia việc, bản tóm tắt sáng', 'Không duyệt tiền thay người'),
+    _v('truong', 0, 'Leader Quảng cáo', 'Leader Quảng cáo', [], 'Chia việc, giữ trần chi, gom kết luận của cả đội thành một bản mỗi ngày', 'Mục tiêu tháng, trần chi đã duyệt', 'Bảng chia việc, bản tóm tắt sáng', 'Không duyệt tiền thay người'),
     _v('chon-hang', 1, 'Chọn hàng và ưu đãi', 'Chọn hàng', [1], 'Chấm món nào đáng chạy theo doanh số sau hoàn, chặn món hoàn cao, hết hàng', 'Số theo mã hàng, tồn kho, tỷ lệ hoàn', 'Danh sách nên chạy, không chạy và vì sao', 'Không tự đặt giá, giảm giá'),
     _v('soi-mau', 2, 'Soi mẫu và đối thủ', 'Soi mẫu', [1], 'Mổ mẫu đang thắng của mình và của ngành: câu đầu, hình, lời mời', 'Mẫu cũ kèm số, mẫu đối thủ công khai', 'Công thức học được, ý cần thử', 'Không chép hình, lời của người khác'),
     _v('ke-hoach', 3, 'Kế hoạch và ngân sách', 'Kế hoạch', [2], 'Chia tiền cho từng camp trong trần chi, ghi sẵn mức tắt', 'Món đã chọn, tiền camp cũ đang chạy', 'Bảng camp ngày mai, tổng chi, phần còn lại', 'Không vượt trần đã duyệt'),

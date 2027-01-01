@@ -51,7 +51,7 @@ with May(8793) as m:
     ten = {d: so('SELECT ten FROM tc_phong WHERE id=?', p) for d, p in P.items()}
     kt('lập đúng ba nhóm, mỗi nhóm một lần', ten == PH.TEN and so("SELECT COUNT(*) FROM tc_phong WHERE ten LIKE 'HPG - Phòng %'") == 3, ten)
     kt('mỗi nhóm chỉ có chủ dự án, người mời cùng và đúng agent của đội', all(tv(P[d]) - {2} == {1} | {AI[v['ma']] for v in CA.DOI[d].VAI} for d in P))
-    kt('Trưởng chào, mọi agent tự giới thiệu trong chủ đề, một lần', all(len(tin(P[d])) == len(CA.DOI[d].VAI) and tin(P[d])[0]['tk_id'] == AI[CA.TRUONG[d]] and all(t['goc_id'] == tin(P[d])[0]['id'] for t in tin(P[d])[1:]) for d in P))
+    kt('Leader chào, mọi agent tự giới thiệu trong chủ đề, một lần', all(len(tin(P[d])) == len(CA.DOI[d].VAI) and tin(P[d])[0]['tk_id'] == AI[CA.TRUONG[d]] and all(t['goc_id'] == tin(P[d])[0]['id'] for t in tin(P[d])[1:]) for d in P))
     kt('không ai tự soát việc mình', all(CA.nguoi_soat(v['doi'], k) != k for k, v in CA.VAI.items()) and all(CA.nguoi_soat('cn', k) != k for k in NV.TEN))
     MK = P['mkt']
 
@@ -59,7 +59,7 @@ with May(8793) as m:
     n = len(tin(MK))
     luot([ca('v:a', 'mkt-bien-tap', 5), ca('v:b', 'mkt-website', 2), ca('v:c', 'mkt-cham-khach', 3, gap=1)])
     t = tin(MK)[n:]
-    kt('mỗi lượt giao tối đa hai việc, việc gấp trước, Trưởng nhắc đúng tên, có nút mở', len(t) == 2 and 'v:c' in t[0]['nd'] and all(i['tk_id'] == AI['mkt-truong'] and '<@' in i['nd'] and json.loads(i['chuyen'])['duong'] for i in t), t)
+    kt('mỗi lượt giao tối đa hai việc, việc gấp trước, Leader nhắc đúng tên, có nút mở', len(t) == 2 and 'v:c' in t[0]['nd'] and all(i['tk_id'] == AI['mkt-truong'] and '<@' in i['nd'] and json.loads(i['chuyen'])['duong'] for i in t), t)
     luot([ca('v:a', 'mkt-bien-tap', 5), ca('v:c', 'mkt-cham-khach', 3, gap=1)])
     kt('số không đổi thì không nhắn lại', len(tin(MK)) == n + 2)
     luot([ca('v:a', 'mkt-bien-tap', 2), ca('v:c', 'mkt-cham-khach', 3, gap=1)])
@@ -89,7 +89,7 @@ with May(8793) as m:
     k = len(tin(MK))
     chay("PH.GIUA=('00:00','99:99'); N.SANG=('00:00','99:99'); N.dau_ngay=None\nimport trung_tam.nv_ai_chat as C; C.TONG_KET='00:00'\nPH.diem_viec(); PH.diem_viec()")
     t = tin(MK)[k:]
-    kt('điểm việc sáng, giữa ngày, tổng kết: mỗi thứ một tin một ngày do Trưởng gửi', len(t) == 3 and all(i['tk_id'] == AI['mkt-truong'] for i in t), t)
+    kt('điểm việc sáng, giữa ngày, tổng kết: mỗi thứ một tin một ngày do Leader gửi', len(t) == 3 and all(i['tk_id'] == AI['mkt-truong'] for i in t), t)
     kt('đội chưa có việc gì thì không điểm việc', len(tin(P['qc'])) == 13)
 
     # ---------- Nghe ----------
@@ -110,7 +110,7 @@ with May(8793) as m:
     i, r = noi(q, f"<@{AI['mkt-bien-tap']}> tới đâu rồi?")
     kt('hỏi tình hình: đúng agent đáp theo sổ, trong chủ đề của tin, không tạo yêu cầu', len(r) == 1 and r[0]['tk_id'] == AI['mkt-bien-tap'] and 'đang giữ 1 việc' in r[0]['nd'] and r[0]['goc_id'] == i and dem() == y, r)
     i, r = noi(q, 'Hi <@all>')
-    kt('chào cả nhóm: Trưởng đáp một tin, kể tình hình', len(r) == 1 and r[0]['tk_id'] == AI['mkt-truong'] and 'Cả đội đang giữ' in r[0]['nd'], r)
+    kt('chào cả nhóm: Leader đáp một tin, kể tình hình', len(r) == 1 and r[0]['tk_id'] == AI['mkt-truong'] and 'Cả đội đang giữ' in r[0]['nd'], r)
     i, r = noi(q, f"<@{AI['mkt-website']}> viết giúp mười bài về phần mềm quản lý kho cho xưởng cơ khí")
     ycid = so('SELECT MAX(id) FROM yc_muc')
     kt('chủ dự án giao việc: có mã, nằm ở Chờ duyệt, có nút mở', dem() == y + 1 and so('SELECT tt FROM yc_muc WHERE id=?', ycid) == 'moi' and f'YC-{ycid}' in r[0]['nd'] and 'duyet' in r[0]['chuyen'], r)
@@ -198,6 +198,6 @@ print(json.dumps([a, [v['khoa'] for v in CA.do('cn') if v['khoa'][:3] == 'nh:']]
     luot([ca('v:z', 'mkt-bien-tap', 9, gap=1)])
     chay("PH.lap('mkt')")
     i, r = noi(q, f"<@{AI['mkt-website']}> tới đâu rồi?")
-    kt('mời Trưởng ra là đội im, không tự lập nhóm khác', len(tin(MK)) == k + 1 and r == [] and int(nhom('mkt')) == MK)
+    kt('mời Leader ra là đội im, không tự lập nhóm khác', len(tin(MK)) == k + 1 and r == [] and int(nhom('mkt')) == MK)
     kt('chuông không tạo cho tài khoản AI', so("SELECT COUNT(*) FROM tb_tin WHERE tai_khoan_id IN(SELECT id FROM tai_khoan WHERE ai<>'')") == 0)
     c.close()

@@ -1,4 +1,4 @@
-"""Kiểm bảng Việc của từng agent chỉ nói điều có bằng chứng: hook ghi lượt chạy thật, claude_nhip gửi đi, CRM nhận, việc chờ chưa ai nhận không đổ cho Trưởng dự án, phiên im thì là mất tin.
+"""Kiểm bảng Việc của từng agent chỉ nói điều có bằng chứng: hook ghi lượt chạy thật, claude_nhip gửi đi, CRM nhận, việc chờ chưa ai nhận không đổ cho Leader dự án, phiên im thì là mất tin.
 Chạy: python3 -X utf8 -B trung_tam/kiem/pl_bang_chung_kiem.py"""
 import datetime as dt
 import http.client
@@ -226,7 +226,7 @@ with May(8763) as m:
     bao({'phien': [p('moi')], 'luong': [l(f'm{i}', 'moi', f'Việc mới {i}') for i in range(4)] + [l('t', 'moi', '[bao-mat] Rà quyền'), l('v', 'moi', 'Sửa nút tải', 'viet'), l('w', 'moi', '[lap-trinh-may] Viết đường gọi', 'viet', luc=luc())]})
     r = q.get(D)[1]
     v, cg = vai(r), r['chua_giao']
-    kt('16 việc chờ không ghi ai: nằm ở Chưa giao cho ai, Trưởng dự án không bị đổ việc', (cg['so'], cg['im'], len(cg['ds'])) == (16, 12, 16) and v['truong']['nay']['cho'] == 0 and v['truong']['that'] is None, (cg['so'], cg['im'], v['truong']['nay']))
+    kt('16 việc chờ không ghi ai: nằm ở Chưa giao cho ai, Leader dự án không bị đổ việc', (cg['so'], cg['im'], len(cg['ds'])) == (16, 12, 16) and v['truong']['nay']['cho'] == 0 and v['truong']['that'] is None, (cg['so'], cg['im'], v['truong']['nay']))
     kt('mỗi việc chưa giao nói rõ của phiên nào, từ lúc nào', all(x['ten'] and x['phien'].startswith('Phiên ') and x['luc'] and x['dich'].startswith('#phong-claude?phien=') for x in cg['ds']))
     kt('việc chờ có thẻ thì vẫn là của đúng agent', v['bao-mat']['nay']['cho'] == 1 and v['bao-mat']['nay']['suy'] == 0)
     kt('phiên đã im thì việc dở là mất tin, không tính đang làm dù phiên khác còn báo', (v['kiem-thu']['nay']['dang'], v['kiem-thu']['nay']['im']) == (0, 1), v['kiem-thu']['nay'])
@@ -292,7 +292,7 @@ console.log(JSON.stringify(kq));'''
         kt('việc đoán người làm: thẻ, bảng, báo cáo đều nói là đoán, mặt không vẽ như đang gõ', not any(lam_.search(k['doan'][x]) for x in ('noi', 'giu', 'dong', 'bc')) and 'đoán' in k['doan']['noi'] and 'đoán' in k['doan']['bc'] and k['doan']['tt'] != 'dang' and 'plh-go' not in k['doan']['mat'], k['doan'])
         kt('lượt máy ghi chưa có tin xong thì nói đúng như vậy, không nói đang làm', all('chưa có tin xong' in k['may'][x].lower() for x in ('noi', 'giu', 'bc', 'td')) and not any(lam_.search(k['may'][x]) for x in ('noi', 'giu', 'dong', 'bc', 'td')) and k['may']['tt'] != 'dang', k['may'])
         kt('hết việc thì không nói đang làm', not any(lam_.search(k['het'][x]) for x in ('noi', 'giu', 'dong', 'bc')), k['het'])
-        kt('Trưởng, Phó không giữ việc thì không ghi đang cần 1 người; vai khác vẫn ghi', not any('</b> người' in k[x]['dong'] for x in ('truong', 'pho')) and '2</b> người' in k['sap']['dong'], (k['truong']['dong'], k['pho']['dong']))
+        kt('Leader, Phó không giữ việc thì không ghi đang cần 1 người; vai khác vẫn ghi', not any('</b> người' in k[x]['dong'] for x in ('truong', 'pho')) and '2</b> người' in k['sap']['dong'], (k['truong']['dong'], k['pho']['dong']))
         kt('số việc xong của đội ghi rõ là việc viết mã', re.search(r'việc viết mã', k['chua']) and 'tính năng' in k['chua'], k['chua'][:300])
         kt('chưa giao cho ai: điện thoại hiện 5 việc rồi Xem thêm, đã bấm thì mở hết, ít việc thì không có nút', k['chua'].count('class="them"') == 35 and 'data-chua-them' in k['chua'] and 'Xem thêm 35 việc' in k['chua'] and 'data-chua-them' not in k['it'] and 'class="plh-chua het"' in k['it'], k['it'])
         kt('việc cũ hơn bấm được sang Phòng Claude', re.search(r'<a [^>]*href="#phong-claude"[^>]*>[^<]*20 việc cũ hơn', k['chua']), k['chua'][-400:])

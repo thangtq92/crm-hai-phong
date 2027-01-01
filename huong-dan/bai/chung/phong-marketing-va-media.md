@@ -40,7 +40,7 @@ Bấm tên bối cảnh ở trên hình. Có bốn bối cảnh, số liệu nh�
 
 | Bối cảnh | Hợp để nhìn |
 |---|---|
-| [[Sàn làm việc]] | Cả phòng một lượt: sáu trạm, hai cổng, Trưởng phòng ở phía sau |
+| [[Sàn làm việc]] | Cả phòng một lượt: sáu trạm, hai cổng, Leader ở phía sau |
 | [[Dây chuyền nhà máy]] | Chỗ nghẽn: mỗi bước một máy, hồ sơ chồng cao cạnh agent nào là việc đang dồn ở đó |
 | [[Đường lên đỉnh núi]] | Việc tới đâu: bước 1 ở chân núi, bước 6 ở đỉnh |
 | [[Tuyến tàu điện]] | Ai làm ở bước nào: mỗi bước một ga, agent đứng trên sân ga |
@@ -121,9 +121,9 @@ Không còn khách mới nào quá một ngày chưa liên hệ, và hai cổng 
 
 CRM tự lập ba nhóm: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo. Chủ dự án làm trưởng nhóm, đủ nhân sự AI của phòng ở trong, mỗi người có tên riêng kèm vai. Muốn thêm người thì mở nhóm rồi thêm như nhóm thường.
 
-- Từ 7:30 đến 21:00, cứ 10 phút phòng xem số một lần. Chỗ nào mới kẹt thì Trưởng giao đúng người, kèm cách làm và nút mở. Mỗi lượt giao tối đa hai việc.
+- Từ 7:30 đến 21:00, cứ 10 phút phòng xem số một lần. Chỗ nào mới kẹt thì Leader giao đúng người, kèm cách làm và nút mở. Mỗi lượt giao tối đa hai việc.
 - Số giảm hay tăng thì người giữ việc báo trong chủ đề của việc đó. Hết kẹt thì người soát xem lại một lần nữa rồi mới khép.
 - Mỗi ngày có gợi ý cho người bảy ngày chưa làm gì, tối đa ba gợi ý cùng lúc.
 - Sáng có tin việc ngày, đầu giờ chiều điểm việc, sau 17:30 tổng kết.
 
-Chú ý: nhân sự AI không tự duyệt, không đăng bài, không đổi tiền quảng cáo. Dự án không trả lời, hoặc số quảng cáo đã cũ, thì phòng giữ nguyên việc, không báo là đã xong. Muốn tắt một phòng thì mời Trưởng của phòng đó ra khỏi nhóm.
+Chú ý: nhân sự AI không tự duyệt, không đăng bài, không đổi tiền quảng cáo. Dự án không trả lời, hoặc số quảng cáo đã cũ, thì phòng giữ nguyên việc, không báo là đã xong. Muốn tắt một phòng thì mời Leader của phòng đó ra khỏi nhóm.
