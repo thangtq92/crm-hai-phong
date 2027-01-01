@@ -27,7 +27,7 @@
   /* ---------- Tải và dựng ---------- */
   const the = t => new Promise((ok, hong) => { const e = Object.assign(document.createElement('script'), { src: `/tt/js/${t}.js`, async: false }); e.onload = ok; e.onerror = () => { e.remove(); hong(new Error('tải')); }; document.head.append(e); });
   const NHO = window.CanhNho('van-phong', () => 'hp-vp-canh-' + (App.me?.id || ''), () => VP.BOI_CANH, 'ngang'); VP.canhNho = v => { if (v) NHO.chon(v); return NHO.nay(); };
-  VP.canhHong = ma => VP['toa_' + ma] ? NHO.hong(ma) : NHO.chon('ngang'); // mã cảnh đã tải mà vẫn hỏng là do máy, chưa tải được là do mạng
+  VP.canhHong = (ma, nho = NHO) => VP['toa_' + ma] ? nho.hong(ma) : nho.chon('ngang'); // mã cảnh đã tải mà vẫn hỏng là do máy, chưa tải được là do mạng
   let bo = null; const tep = {};
   VP.layCanh = async ma => {
     await (bo ||= Promise.all(['vp-toa-to', 'vp-toa', 'vp-toa-ve', 'vp-toa-di'].map(the)).catch(e => { bo = null; throw e; })); await (tep[ma] ||= the('vp-toa-' + ma).catch(e => { delete tep[ma]; throw e; }));
@@ -35,11 +35,11 @@
   };
 
   /* ---------- Bảng chọn ngay trên màn ---------- */
-  VP.chonCanh = (goc, doi) => {
+  VP.chonCanh = (goc, doi, nho = NHO) => { // nho: nơi nhớ cảnh của màn đang mở (Văn phòng, Văn phòng Agent)
     const nut = $('[data-canh]', goc), bang = document.createElement('div'); bang.className = 'vp-canh'; bang.hidden = true; bang.setAttribute('role', 'group'); bang.setAttribute('aria-label', 'Chọn bối cảnh'); nut.after(bang);
-    const dong = () => { bang.hidden = true; nut.setAttribute('aria-expanded', 'false'); }, ve_ = () => ve(bang, html`${VP.BOI_CANH.map(b => html`<div class="canh-o"><button type="button" data-bc="${b.ma}" aria-pressed="${String(b.ma === VP.canhNho())}"><img src="/tt/img/vp-canh-${b.ma}.jpg" alt="" width="104" height="66"><span><b>${b.ten}</b><small>${b.mo}</small></span></button>${NHO.nut(b)}</div>`)}`);
+    const dong = () => { bang.hidden = true; nut.setAttribute('aria-expanded', 'false'); }, ve_ = () => ve(bang, html`${VP.BOI_CANH.map(b => html`<div class="canh-o"><button type="button" data-bc="${b.ma}" aria-pressed="${String(b.ma === nho.nay())}"><img src="/tt/img/vp-canh-${b.ma}.jpg" alt="" width="104" height="66"><span><b>${b.ten}</b><small>${b.mo}</small></span></button>${nho.nut(b)}</div>`)}`);
     nut.onclick = () => { if (!bang.hidden) return dong(); ve_(); bang.hidden = false; nut.setAttribute('aria-expanded', 'true'); };
-    const mo = async ma => { dong(); await doi(ma); }; on(bang, 'click', '[data-md]', b => NHO.bam(b, mo).then(() => { if (!bang.hidden) ve_(); }));
-    on(bang, 'click', '[data-bc]', async b => { const ma = b.dataset.bc; dong(); if (ma !== VP.canhNho()) await doi(ma); }); goc.addEventListener('pointerdown', e => { if (!bang.hidden && !bang.contains(e.target) && !nut.contains(e.target)) dong(); }); goc.addEventListener('keydown', e => { if (e.key === 'Escape' && !bang.hidden) { dong(); nut.focus(); } });
+    const mo = async ma => { dong(); await doi(ma); }; on(bang, 'click', '[data-md]', b => nho.bam(b, mo).then(() => { if (!bang.hidden) ve_(); }));
+    on(bang, 'click', '[data-bc]', async b => { const ma = b.dataset.bc; dong(); if (ma !== nho.nay()) await doi(ma); }); goc.addEventListener('pointerdown', e => { if (!bang.hidden && !bang.contains(e.target) && !nut.contains(e.target)) dong(); }); goc.addEventListener('keydown', e => { if (e.key === 'Escape' && !bang.hidden) { dong(); nut.focus(); } });
   };
 })();

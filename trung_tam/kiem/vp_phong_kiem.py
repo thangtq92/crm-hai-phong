@@ -89,7 +89,7 @@ with May360(0) as m:
     ma_nao = re.findall(r"\{ ma: '([\w-]+)', ten:", doc('web/js/bo-nao-canh.js'))
     ma_pm = re.findall(r"\{ ma: '([\w-]+)', ten:", doc('web/js/sa-ban-canh.js'))
     kho = re.search(r'^CANH = (\{.*?\})$', doc('boi_canh.py'), re.M | re.S)[1]
-    kt('mã bối cảnh ở máy chủ khớp với các màn', ast.literal_eval(kho) == {'van-phong': tuple(ma_bc), 'bo-nao': tuple(ma_nao), 'phong-may': tuple(ma_pm)}, kho)
+    kt('mã bối cảnh ở máy chủ khớp với các màn', ast.literal_eval(kho) == {'van-phong': tuple(ma_bc), 'van-phong-ai': tuple(ma_bc), 'bo-nao': tuple(ma_nao), 'phong-may': tuple(ma_pm)}, kho)
     kt('chưa đặt mặc định thì để trống', canh(a) == {}, canh(a))
     kt('đặt mặc định từng nơi, nơi này không đè nơi kia', a.post(BC, {'noi': 'van-phong', 'ma': 'ho'})[1] == {'canh': {'van-phong': 'ho'}} and a.post(BC, {'noi': 'bo-nao', 'ma': 'sao'})[0] == 200 and canh(a) == {'van-phong': 'ho', 'bo-nao': 'sao'}, canh(a))
     kt('mặc định của ai người đó giữ', canh(b) == {}, canh(b))
@@ -97,6 +97,18 @@ with May360(0) as m:
     kt('nơi lạ, cảnh lạ, sai kiểu bị từ chối và không đổi gì', [a.post(BC, d)[0] for d in ({'noi': 'khac', 'ma': 'ho'}, {'noi': 'van-phong', 'ma': 'sao'}, {'noi': ['van-phong'], 'ma': 'ho'}, {'noi': 'van-phong', 'ma': {'a': 1}}, {})] == [400] * 5 and canh(a) == {'van-phong': 'dem', 'bo-nao': 'sao'})
     kt('không đặt hộ được người khác, chưa đăng nhập thì 401', a.post(BC, {'noi': 'van-phong', 'ma': 'co', 'id': I['b'], 'uid': I['b']})[0] == 200 and canh(b) == {} and chua.post(BC, {'noi': 'van-phong', 'ma': 'ho'})[0] == 401)
     kt('hai màn dùng chung phần nhớ cảnh và tên hiện ngay', all("CanhNho('" + n in doc('web/js/' + f) for n, f in (('van-phong', 'vp-boi-canh.js'), ('bo-nao', 'bo-nao-canh.js'))) and all('TenNhanh?.giu(' in doc('web/js/' + f) for f in ('vp-san.js', 'bo-nao-3d.js', 'bo-nao-vu-tru.js')))
+    # ---------- Văn phòng Agent: cả bốn phòng AI ngồi chung ----------
+    sys.path.insert(0, os.path.dirname(GOC))
+    from trung_tam.ten_ai import HO_TEN
+    vs = doc('web/js/va-san.js')
+    o_dau = {i: p for p, ds in re.findall(r"\b(gd|hop2|media|it): '([^']+)'", vs.split('CHO = ', 1)[1].split('}).flatMap', 1)[0]) for i in ds.split()}
+    nu = set(re.search(r"NU = new Set\('([^']+)'", vs)[1].split())
+    kt('mã agent khai chỗ ngồi, khai gương mặt đều có thật', len(o_dau) == 16 and not set(o_dau) - set(HO_TEN) and nu <= set(HO_TEN), (set(o_dau) | nu) - set(HO_TEN))
+    tat = lambda i: o_dau.get(i) or ('mkt' if i.startswith('mkt-') else 'sale' if i.startswith('media-') else 'hop1' if i.startswith('qc-') else 'vh')  # noqa: E731
+    dong = {p: sum(tat(i) == p for i in HO_TEN) for p in ('gd', 'mkt', 'media', 'it', 'hop2', 'vh', 'sale', 'hop1')}
+    CHO_NGOI = {'gd': 4, 'mkt': 6, 'media': 4, 'it': 4, 'hop2': 6, 'vh': 8, 'sale': 23, 'hop1': 8}  # bàn và ghế trong vp-mat-bang.js
+    kt('phòng nào cũng đủ ghế cho agent ngồi, không ai phải đứng', all(dong[p] <= CHO_NGOI[p] for p in dong), dong)
+    kt('chỉ Chủ hệ thống có màn Văn phòng Agent', 'van-phong-ai' in chu.get(T + 'toi')[1]['user']['quyen'] and not any('van-phong-ai' in u.get(T + 'toi')[1]['user']['quyen'] for u in (gd, hr, a)))
     kt('đang mở tòa nhà mà trình duyệt tắt hình 3D thì mở lại về mặt bằng một tầng, không tắt đi tắt lại', re.search(r"hong: \(\) => \{[^}]*VP\.canhHong\(", doc('web/js/vp-khung.js')))
     kt('màn nói rõ phần nào thật, phần nào minh họa', 'xe cộ là hình minh họa' in doc('web/js/vp-khung.js'))
     kt('nội thất dùng đúng ba màu chính của thương hiệu', all(m in do_ for m in ('#0D2B4D', '#2C5D91', '#C99D3E')))

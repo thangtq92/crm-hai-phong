@@ -12,7 +12,7 @@
     let luat = new VP.Luat(canh), B = null; // B: bối cảnh nhiều tầng đang dùng, null là mặt bằng một tầng
     const M = may.may, dich = { ...M }, the = new Map(), bong = []; let theo = null, chon = null, laToan = true, chay = false, truoc = 0, W = 0, H = 0, tre = 0, xepLuc = 0, cham = 0, dem = 0, gio = 0, veLuc = 0, hut = 0, khuat = false, nhanh = !yen && (navigator.hardwareConcurrency || 4) >= 4 && (navigator.deviceMemory || 4) >= 4, dtMuot = 0;
     /* Phần sân khấu còn trống sau khi trừ bảng số bên trái và trục giờ. Máy quay lùi vừa đủ để cả văn phòng nằm gọn trong đó */
-    const trong = () => W > 700 ? [W > 1100 ? 300 : 250, nha ? 94 : 54, 20, nha ? 84 : 92] : [8, nha ? 128 : 118, 8, 104], datLe = () => { const [a, b, c, d] = trong(); may.le = [(a - c) / W, (d - b) / H]; };
+    const trong = () => W > 700 ? [W > 1100 ? 300 : 250, nha ? nha.le?.[0] ?? 94 : 54, 20, nha ? nha.le?.[1] ?? 84 : 92] : [8, nha ? nha.leHep?.[0] ?? 128 : 118, 8, nha?.leHep?.[1] ?? 104], datLe = () => { const [a, b, c, d] = trong(); may.le = [(a - c) / W, (d - b) / H]; };
     const lechMan = (px, py) => { const [lx, ly] = may.le || [0, 0], t = Math.tan(.25) * M.d, u = (px / W * 2 - 1 - lx) * t * W / H, v = (1 - py / H * 2 - ly) * t, a = Math.sin(M.xoay), b = Math.cos(M.xoay), c = Math.cos(M.nga), s = Math.sin(M.nga); return [b * u - a * s * v, c * v, -a * u - b * s * v]; }; // điểm trên màn -> độ dời so với tâm nhìn, trong mặt phẳng song song với màn
     /* Tòa nhà nhiều tầng: lùi máy cho cả mặt nhà nằm gọn phần trống, nhìn gần ngang tầm mắt */
     const toanToa = (nga, xoay) => {

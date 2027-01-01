@@ -2,11 +2,13 @@
 /* Phóng to toàn màn hình, tự có ở mọi màn: không màn nào phải khai gì thêm.
    - Bảng nhiều số (từ 6 dòng hoặc 6 cột) và biểu đồ có nút nhỏ ở góc. Nằm trong một khối thì phóng cả khối.
    - Màn có bảng, biểu đồ như thế thì đầu màn có thêm nút "Toàn màn hình": ẩn menu và thanh trên, vẫn lọc và bấm như thường.
+   - Hình trực quan (HINH bên dưới: cảnh 3D, sa bàn, bản đồ bộ não, sơ đồ, roadmap) luôn có nút ở góc trên bên phải trong hình. Hình mới thì thêm lớp của nó vào HINH.
    Khối được phóng ngay tại chỗ (thuộc tính popover đưa nó lên lớp trên cùng), không chép sang chỗ khác, nên sắp xếp, phân trang, bấm vào dòng vẫn chạy.
    Đóng bằng nút Thu nhỏ, phím Esc, hoặc Lùi trên điện thoại.
    Không muốn có nút: đặt data-khong-phong ở khối đó hoặc khối ngoài. */
 (() => {
   const VUNG = '#trang, dialog[open]', CUON = '.bang, .bc-cuon, .nhiet, .ds-cuon, .hh-cuon, .nl-cuon, .pk-cuon', BIEU = '.bd svg, .pt-svg';
+  const HINH = '.c5-khung, .sb-ban, .bn-san, .pl-san, .ctm-so, .rm, .tc-so-khung', NUT_HINH = '.c5-nut, .bn-nut, .bd-phai, .rm-tong > header'; // NUT_HINH: dãy nút sẵn có trong hình, nút mới đứng cùng dãy
   const ht = document.documentElement, to = new An('<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>'), be = new An('<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>');
   let lon = null, caMan = '', tuMo = false, dangCho = 0; // lon = {el, ten, man, thu, thanh, cuon}; caMan = màn đang mở toàn màn hình
   const man = () => location.hash.split('?')[0], noi = () => $$(VUNG);
@@ -18,10 +20,13 @@
     const k = e.closest('.khoi'); if (k) return k;
     return e.tagName === 'TABLE' ? e.closest(CUON) || e.parentElement : e.closest('.bd, .pt-bd')?.parentElement;
   };
+  /* Hình kèm thanh chọn cảnh và dòng giải thích thì phóng cả khối, để lúc xem lớn vẫn đổi cảnh, vẫn đọc được */
+  const khoiHinh = h => h.closest('.khoi.c5, .khoi.ctm-khoi, .sb') || h, cacHinh = vung => $$(HINH, vung);
   const cacKhoi = vung => {
     const ds = new Set();
     for (const t of $$('table', vung)) if (nhieuSo(t) || t.closest(CUON)?.querySelector('.phan-trang nav')) ds.add(khoiCua(t));
     for (const b of $$(BIEU, vung)) ds.add(khoiCua(b));
+    for (const h of cacHinh(vung)) ds.add(khoiHinh(h));
     ds.delete(null); ds.delete(undefined); ds.delete(vung);
     return [...ds];
   };
@@ -30,8 +35,12 @@
   /* ---------- Đặt nút ---------- */
   const hien = e => e.getClientRects().length > 0;
   const nut = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nut-lon'; b.dataset.phong = ''; b.title = 'Phóng to toàn màn hình'; b.setAttribute('aria-label', b.title); ve(b, to); return b; };
+  const datHinh = h => {
+    if ($('[data-phong-hinh]', h)) return; const day = $(NUT_HINH, h), b = nut(); b.dataset.phongHinh = '';
+    if (day?.matches('.bd-phai')) { b.className = 'bd-v bd-to'; day.append(b); } else if (day?.matches('.c5-nut')) { b.className = ''; day.prepend(b); } else if (day) { if (day.matches('.bn-nut')) b.className = ''; day.append(b); } else { b.classList.add('hinh'); h.classList.add('co-nut-hinh'); h.append(b); }
+  };
   const datNut = k => {
-    if (k === lon?.el) return;
+    if (k === lon?.el || $('[data-phong-hinh]', k)) return;
     const cot = $$('thead th', k), th = cot.find(x => !$('input', x)) || cot[0], cu = $$('[data-phong]', k).find(b => b.closest('.khoi') === k.closest('.khoi'));
     /* Điện thoại: bảng hiện thành thẻ dọc, hàng tiêu đề ẩn, nên nút nằm thành một dòng riêng phía trên các thẻ */
     const choTh = th && hien(th) ? 'th' : dienThoai() && k.matches('.the') ? 'hang' : 'goc';
@@ -104,12 +113,12 @@
     if (bat) { caMan = man(); doi(); await vaoToan(); if (!caMan) raToan(() => { }); } else { caMan = ''; raToan(doi); }
   };
 
-  const quet = () => { for (const v of noi()) { const ds = cacKhoi(v); ds.forEach(datNut); nutMan(v, ds.length > 0 || !!$('[data-phong-ca]', v)); } theoKhoi(); };
+  const quet = () => { for (const v of noi()) { cacHinh(v).forEach(datHinh); const ds = cacKhoi(v); ds.forEach(datNut); nutMan(v, ds.some(k => !$('[data-phong-hinh]', k)) || !!$('[data-phong-ca]', v)); } theoKhoi(); };
   /* Chỉ quét khi có phần tử được thêm bớt; bỏ qua chữ chạy trên bản đồ và nút do chính mình đặt */
-  new MutationObserver(ds => { if (ds.some(m => m.target.nodeType === 1 && !m.target.closest('svg, .bd, .bd-san, .pt-bd, .nut-lon, .nut-lon-man, .lon-thanh, #toast') || [...m.addedNodes].some(n => n.nodeName === 'svg'))) quet(); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(ds => { if (ds.some(m => m.target.nodeType === 1 && !m.target.closest('svg, .bd, .bd-san, .pt-bd, .nut-lon, .nut-lon-man, .lon-thanh, .c5-nhan, .sb-bay-ds, #toast') || [...m.addedNodes].some(n => n.nodeName === 'svg'))) quet(); }).observe(document.body, { childList: true, subtree: true });
 
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('[data-phong]'); if (b) { e.preventDefault(); e.stopPropagation(); const k = khoiCua(b.closest('table') || b) || b.closest(CUON) || b.parentElement; return lon ? dong() : mo(k); }
+    const b = e.target.closest?.('[data-phong]'); if (b) { e.preventDefault(); e.stopPropagation(); const h = 'phongHinh' in b.dataset && b.closest(HINH), k = h ? khoiHinh(h) : khoiCua(b.closest('table') || b) || b.closest(CUON) || b.parentElement; return lon ? dong() : mo(k); }
     if (e.target.closest?.('[data-phong-man]')) doiMan(!caMan);
   }, true);
   addEventListener('keydown', e => {
@@ -121,7 +130,7 @@
   document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement || !tuMo) return; tuMo = false; if ($$('dialog[open]').some(d => d !== lon?.hop)) return; dong(); if (caMan) doiMan(false); });
   addEventListener('hashchange', () => { if (lon && man() !== lon.man) dong(); if (caMan && man() !== caMan) doiMan(false); });
   matchMedia('(max-width: 860px)').addEventListener('change', quet);
-  App.dangLon = () => !!lon; App.thuNho = dong;
+  App.dangLon = () => !!lon; App.thuNho = dong; App.phongHinh = h => lon ? dong() : mo(h); /* iPhone không cho trang mở toàn màn hình: Văn phòng, bản đồ giao hàng gọi hàm này thay thế */
   quet(); /* khu Trung tâm tải tệp này sau, lúc màn đã vẽ xong */
 })();
 

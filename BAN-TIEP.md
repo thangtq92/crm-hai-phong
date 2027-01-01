@@ -1,8 +1,11 @@
-# 11.1: Ba bối cảnh mới cho mọi hình luồng việc; kèm 11.0 nhân sự AI có tên người, 10.9 Xưởng ấn phẩm, 10.8 việc trực đội AI, 10.7 Hồ sơ dự án nạp một lần, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý tự gửi việc sang Claude, 10.3 ba phòng theo sáu bước
+# 11.2: Văn phòng Agent, hình trực quan kiểu ban đêm, nút toàn màn hình; kèm 11.1 ba bối cảnh luồng việc, 11.0 nhân sự AI có tên người, 10.9 Xưởng ấn phẩm, 10.8 việc trực, 10.7 Hồ sơ dự án, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý gửi việc sang Claude, 10.3 ba phòng theo sáu bước
 
 Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
+- Văn phòng Agent: 54 agent của bốn phòng AI ngồi chung một văn phòng, đi theo sáu bước từ Giao việc tới Bài học, thấy ngay ai đang làm, ai đang chờ, ai đang vướng. Chọn bối cảnh như màn Văn phòng. [màn: van-phong-ai; dự án: trung-tam]
+- Mọi hình luồng việc đổi sang kiểu Bản đồ 5D ban đêm: nền xanh thẫm, lưới, dây sáng, nét mịn hơn. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
+- Mọi hình trực quan có nút mở toàn màn hình ở góc trên bên phải, trên máy tính lẫn điện thoại. [màn: van-phong, phong-lap-trinh, phong-marketing, phong-claude, suc-khoe, cau-truc, bo-nao; dự án: trung-tam]
 - Ba bối cảnh mới cho hình luồng việc: Dây chuyền nhà máy để thấy chỗ nghẽn, Đường lên đỉnh núi để thấy việc tới đâu, Tuyến tàu điện để thấy ai đi đường nào. Có ở Luồng GitHub, Bản đồ 5D và ba phòng Marketing, Media, Quảng cáo. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
 - Cả 54 nhân sự AI của bốn phòng có tên người, vai ghi ngay cạnh tên: thẻ đội, bản đồ 5D, báo cáo, ô Nhân sự AI, nhóm chat. Trùng họ tên với nhân viên thật thì CRM tự ghi thêm vai sau tên. [màn: phong-lap-trinh, phong-marketing, phong-quang-cao, nhan-vien; dự án: trung-tam]
 - Xưởng ấn phẩm: đặt ảnh, landing page, báo cáo, slide ngay trong dự án. Thợ làm ra bản mở xem được bằng link, hai người soát chéo, rồi người có quyền duyệt. [màn: an-pham; dự án: tat-ca]
@@ -27,6 +30,7 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
 
 **Đã sửa lỗi**
+- Màn Văn phòng, Bản đồ giao hàng: rê chuột vào các nút ở góc trên thì chữ bị chìm mất. Nay nhìn rõ. [màn: van-phong; dự án: trung-tam]
 - Gõ @ trong nhóm chat không hiện nhân sự AI nên khó nhắc tên để giao việc. Nay gõ tên hoặc vai đều ra, ví dụ @kiên hay @kiểm thử. [màn: phong-lap-trinh, phong-marketing; dự án: trung-tam]
 - Đang xem bài của Trợ lý mà người khác vừa trả lại thì nút Duyệt có thể trúng bản mới chưa xem. Nay CRM báo có bản mới và chưa nhận duyệt. [màn: tro-ly-cm; dự án: tat-ca]
 - Tám trong 13 nhân sự AI luôn ghi chưa có ghi nhận, vì việc trực chỉ chia cho năm người và thẻ không đọc sổ việc trực. [màn: phong-lap-trinh; dự án: trung-tam]

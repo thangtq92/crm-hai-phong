@@ -39,7 +39,7 @@ Bấm tên bối cảnh ở trên hình. Có bốn bối cảnh, số liệu nh�
 | [[Đường lên đỉnh núi]] | Việc tới đâu: bước 1 ở chân núi, bước 6 ở đỉnh |
 | [[Tuyến tàu điện]] | Ai làm ở bước nào: mỗi bước một ga, agent đứng trên sân ga |
 
-Cảnh nào cũng vậy, cổng màu vàng là chỗ chờ bạn duyệt.
+Cảnh nào cũng vậy, cổng màu vàng là chỗ chờ bạn duyệt. Nút ở góc trên bên phải của hình mở hình ra toàn màn hình.
 
 ### Xem thử một việc đi qua phòng
 

@@ -84,6 +84,7 @@
     "muc-tieu": "giao-viec-theo-muc-tieu",
     "bo-nao": "ban-do-bo-nao",
     "van-phong": "nhin-ca-cong-ty#xem-van-phong-dang-lam-gi",
+    "van-phong-ai": "nhin-ca-cong-ty#xem-doi-agent-trong-mot-van-phong",
     "nhan-vien": "ho-so-nhan-vien",
     "cham-cong": "cham-cong#dat-ca-lam",
     "cham-cong.loi": "diem-danh#lo-diem-danh-thi-giai-trinh",
