@@ -106,7 +106,7 @@
     "ket_qua": "Không còn lỗi nặng chưa sửa trong các danh sách soát, nêu rõ việc còn chặn gộp"
    }
   ],
-  "phat_sinh": "Ghép thêm bản 12.9 và 13.0 lên song song, đổi số bản thành 13.1. Thử nâng dữ liệu từ bản trước: năm dự án đều chạy. Sửa vài bài kiểm lúc đạt lúc hỏng. Góp ý dài cho AI bị cắt từ bản trước cũng sửa luôn.",
+  "phat_sinh": "Ghép thêm bản 12.9, 13.0, 13.1 lên song song, đổi số bản thành 13.2. Thử nâng dữ liệu từ bản trước: năm dự án đều chạy. Sửa vài bài kiểm lúc đạt lúc hỏng. Góp ý dài cho AI bị cắt từ bản trước cũng sửa luôn. Ghép bản 13.1: giao hạng mục Kế hoạch cho nhân sự AI giữ tắt theo ý chủ dự án; đường sửa phiếu kèm giao AI cũng bị chặn, có phép kiểm.",
   "bai_hoc": "kn-may-moi-thieu-bang, kn-ma-goi-cap-lai, kn-dat-kiem-van-sai-man, kn-ghep-lay-mot-ben, kn-cong-bo-thu-dung-nhau",
   "duyet": [],
   "do": {

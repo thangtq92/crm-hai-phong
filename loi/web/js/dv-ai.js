@@ -2,8 +2,9 @@
 /* Nhân sự AI nhận hạng mục Kế hoạch: ô chọn người AI khi giao, nhãn tình trạng, khối các bước ở ngăn chi tiết. Máy chủ: /api/dv/ai (dv_ai.py). Nạp trước dv-cung-lam.js. */
 const DvAi = (() => {
   let D = null;
+  const bat = () => !!App.meta.du_an.ai_ke_hoach; /* máy chủ tắt thì mọi ô chọn nhân sự AI không hiện */
   /* Danh sách nhân sự AI không đổi trong lúc mở trang, tình trạng chạy thì đọc lại mỗi lần mở hộp giao việc */
-  const nap = async () => { D = await api.get('/api/dv/ai'); return D; };
+  const nap = async () => { if (bat()) D = await api.get('/api/dv/ai'); return D; };
   const PHONG = ['Công nghệ', 'Marketing', 'Media', 'Quảng cáo'];
   const oChon = (ten, gt = '', rong = null) => html`<select name="${ten}" aria-label="Nhân sự AI">${rong == null ? '' : html`<option value="">${rong}</option>`}<option value="tu" ${gt === 'tu' ? 'selected' : ''}>Tự chọn đúng người cho từng việc</option>${PHONG.map(p => html`<optgroup label="Phòng ${p}">${D.doi.filter(v => v.phong === p).map(v => html`<option value="${v.ma}" ${gt === v.ma ? 'selected' : ''}>${v.ten}: ${v.nguoi}</option>`)}</optgroup>`)}</select>`;
   const goi = ma => ma === 'tu' ? 'Hệ thống đọc tên việc rồi chọn người hợp. Việc lớn thì giao Leader, Leader tự chia cho đội' : D.doi.find(v => v.ma === ma)?.viec || '';
@@ -42,5 +43,5 @@ const DvAi = (() => {
     await App.lam(b, async () => { await api.post('/api/dv/ai/viec', { id: h().id, viec }); await lai(); }, viec === 'lai' ? 'Đã cho chạy lại' : 'Đã dừng AI');
     });
   };
-  return { nap, oChon, goi, nhacCho, lam, bao, khoi, nhacKhach, oKhach, gan, d: () => D };
+  return { bat, nap, oChon, goi, nhacCho, lam, bao, khoi, nhacKhach, oKhach, gan, d: () => D };
 })();

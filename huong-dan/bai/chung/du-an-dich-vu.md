@@ -63,31 +63,16 @@ Kế hoạch mới nhập thường chưa có người làm. Không cần mở t
 
 1. Ở [[Danh sách]], tích các hạng mục cùng giao cho một người.
 2. Bấm [[Giao, đặt hạn]] ở thanh hiện ra bên dưới.
-3. Chọn nhân sự AI hoặc người trong dự án, rồi hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi. Chưa biết hạn vẫn giao được, đặt hạn sau. Việc đã giao và đã có hạn thì đổi được hạn, không xóa được.
+3. Chọn người làm, hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi. Chưa biết hạn vẫn giao được, đặt hạn sau. Việc đã giao và đã có hạn thì đổi được hạn, không xóa được.
 
 :::hinh dv-giao-loat Giao nhiều hạng mục cùng lúc
-nguoi | Người làm | Chọn ở [[Giao cho nhân sự AI]] hoặc [[Hoặc người trong dự án]]. Người thật nhận phiếu giao việc ngay.
+nguoi | [[Người làm]] | Người này nhận phiếu giao việc ngay.
 han | [[Hạn chung]] | Đặt một hạn cho mọi hạng mục đã tích.
 lui | [[Hoặc dời hạn đang có]] | Dự án chậm thì dời cả loạt, giữ khoảng cách giữa các việc.
 ok | [[Áp dụng]] | Có một hạng mục không hợp lệ thì cả loạt chưa đổi, CRM nói rõ vướng ở đâu.
 :::
 
 Hạng mục đã xong trong số đã tích thì giữ nguyên người làm và hạn, để thành tích cũ không bị sửa. Người nhận từ ba việc một lượt chỉ có một chuông chung, và không bị đếm 30 phút phản hồi cho từng việc.
-
-### Giao cho nhân sự AI
-
-Dự án chưa có nhân viên vẫn chạy được. Khi giao một việc hay nhiều việc, chọn [[Nhân sự AI]] rồi chọn đúng vai, hoặc để [[Tự chọn đúng người cho từng việc]]. Khi sửa một hạng mục mà không giao cho AI được, ví dụ việc đang có chuỗi của Trợ lý, CRM báo lý do và không lưu gì: người làm cũ giữ nguyên, các ô vừa sửa còn trên phiếu. Việc lớn thì giao cho Leader của phòng, Leader tự chia cho đội.
-
-1. AI đọc tên việc, mô tả, thế nào là xong, rồi làm thật bằng Trợ lý chuyên môn.
-2. Làm xong, AI tự giao tiếp cho đồng đội: Leader chia, biên tập viết, kiểm duyệt soát. Bạn không phải chuyển từng bước.
-3. Bước cuối xong thì hạng mục sang chờ duyệt, kết quả nằm sẵn trong đó. Bạn bấm [[Duyệt]] hoặc trả lại kèm góp ý. Trả lại thì AI sửa theo góp ý rồi nộp lại, AI đọc đủ cả góp ý dài. Nếu bản đó sửa theo lời khách, do khách viết ở cổng đối tác hoặc bạn ghi hộ, CRM nhắc trước khi duyệt: lời khách chưa ai trong dự án xác nhận, số khách nêu phải xem lại.
-4. Duyệt xong, việc chỉ người thật làm được như đăng nhập, ký, trả tiền, đăng bài thành một hạng mục riêng, có sẵn danh sách để tích.
-
-Mở hạng mục, xem [[Đội AI làm]] để biết ai đã làm gì, giao cho ai, bài ra sao. AI bị dừng thì bấm [[Cho chạy lại]]. Muốn lấy việc về thì bấm [[Dừng AI]] hoặc giao cho người khác. Hoãn hạng mục thì AI cũng nghỉ, bỏ hoãn là tự làm tiếp.
-
-:::luu-y
-Cần nối AI một lần ở Trợ lý chuyên môn, mục Kết nối. Chưa nối, hết số lượt hay hết số tiền trong ngày thì việc vẫn nhận và nằm trong hàng, CRM ghi rõ vì sao. Cùng lúc chạy tối đa {{loi/crm/dv_ai.py:SONG}} việc, mỗi lần giao tối đa {{loi/crm/dv_ai.py:BUOC_TOI_DA}} bước. AI không tự duyệt, không tự đăng, không tự trả tiền.
-:::
 
 ### Nhiều người làm chung một hạng mục
 

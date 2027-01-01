@@ -6,7 +6,7 @@ AI không tự duyệt: bước cuối xong thì hạng mục chờ người duy
 import datetime as dt
 import json
 
-from . import core, dich_vu as V, dv_ai_de as E, dv_ai_doi as D, dv_quan_ly as ql, dv_tc as T, dv_tc_chay as R, dv_tc_chuoi as CH, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo as M, dv_tc_so as S, dv_vai
+from . import core, du_an, dich_vu as V, dv_ai_de as E, dv_ai_doi as D, dv_quan_ly as ql, dv_tc as T, dv_tc_chay as R, dv_tc_chuoi as CH, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo as M, dv_tc_so as S, dv_vai
 from .core import Loi, bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -21,6 +21,7 @@ BUOC_TOI_DA, SONG, THU_LAI, CHO_LAI = 6, 3, 2, 10  # bước mỗi lần giao; l
 MO = "('hang','dang','cho_lai','hong')"  # bước còn chưa khép
 TRUOC, DAI_TRUOC = 'Kết quả các bước trước', 20_000
 NHOM_NGUOI = 'Cần người làm'
+TAT = 'Giao việc cho nhân sự AI đang tắt vì sẽ tốn tiền AI. Hãy giao cho người trong dự án'
 
 
 def _sau(phut):
@@ -48,6 +49,8 @@ def dem_mo(db, v):
 
 def chan(db):
     """Vì sao đội AI không mở thêm lượt được lúc này, '' là được."""
+    if not du_an.AI_KE_HOACH:
+        return TAT
     lam, _, ly = cong(db)
     nay, tran = _nay(db)
     if not ly and nay >= tran:
@@ -68,6 +71,8 @@ def tinh_trang(db):
 # ---------- Giao, dừng ----------
 def giao(db, uid, ids, ma):
     """ids: mã hạng mục; ma: mã nhân sự AI hoặc 'tu'. -> {so, bo_qua: [{ten, ly}], nguoi: {mã: số việc}}. Dòng không giao được thì bỏ qua kèm lý do, dòng khác vẫn giao."""
+    if not du_an.AI_KE_HOACH:
+        raise Loi(TAT, 409)
     if not isinstance(ids, list) or not 1 <= len(ids) <= 100 or any(type(i) is not int for i in ids):
         raise Loi('Chọn từ 1 đến 100 hạng mục')
     if ma != D.TU and (not isinstance(ma, str) or ma not in D.DOI):
@@ -112,6 +117,8 @@ def loat(db, user, b):
     """Đổi nhiều hạng mục như dv_quan_ly.loat, thêm dat.ai. Hạn, mức gấp ghi trước để AI nhận việc đã có đủ."""
     dat = dict(b['dat']) if isinstance(b.get('dat'), dict) else b.get('dat')
     ma = dat.pop('ai', None) if isinstance(dat, dict) else None
+    if ma and not du_an.AI_KE_HOACH:  # chặn trước khi đổi các mục khác, kẻo đổi nửa chừng
+        raise Loi(TAT, 409)
     if ma and dat.get('lam_id'):
         raise Loi('Chọn một trong hai: người trong dự án hoặc nhân sự AI')
     so, bo_qua = ql.loat(db, user, {**b, 'dat': dat}) if dat or b.get('lui') or not ma else (0, 0)

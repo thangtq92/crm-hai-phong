@@ -165,7 +165,7 @@
   "nhom": "tinh_nang",
   "id": "cloud-0201-nhieu-luong",
   "hoi": "Duyệt FastAPI cho cổng API đối tác; không gộp kho; 17 agent theo hướng có rồi thì cập nhật, chưa có thì tạo; các đặc tả khác thêm mới hoặc cập nhật lại; chia 10 tới 20 luồng",
-  "ket_qua": "14 luồng đã viết xong và ghép thành bản 12.9, đang kiểm trước khi gộp. Cổng API xong nhưng đang tắt, chờ duyệt phần nối.",
+  "ket_qua": "Bản 12.9 đủ 14 luồng đã vào main, chờ chủ dự án bấm Duyệt để lên trang chính. Cổng API xong nhưng đang tắt, chờ duyệt phần nối.",
   "phieu": {
    "muc_tieu": "Đưa phần đặc tả mới phù hợp vào phần mềm đang chạy, không viết lại phần đang chạy.",
    "pham_vi": "api: cổng API đối tác bằng FastAPI; agent: cập nhật 13 và thêm 4 agent; quang-cao: sổ thử nghiệm (KH-24); dieu-hanh: khách bỏ bê, chi phí AI (KH-05, KH-25); ngay-dau: việc ngày đầu, kết quả tuần đầu (KH-07, KH-13); roi-di: gói dữ liệu khi rời đi (KH-08); so-cuu: sơ cứu sự cố (KH-28); cham-ai: chấm AI soạn tin (KH-23); hanh-trinh: khách bịa đi trọn hành trình (KH-11); khoi-phuc: thử khôi phục, lên bản nhanh (KH-03, KH-04); toc-do: màn mở nhanh hơn; nua-dem: bài kiểm hỏng quanh nửa đêm; chiu-loi: AI, kết nối hỏng vẫn bán hàng",
@@ -249,10 +249,18 @@
    },
    {
     "ten": "Kiểm lại lần cuối",
-    "luc": ""
+    "luc": "2027-01-02T02:42",
+    "ai": "kiem-thu",
+    "hong": 0,
+    "kq": "Cho lên. Khách được giữ không mang số bịa"
    },
    {
-    "ten": "Gộp main, lên trang chính",
+    "ten": "Gộp main",
+    "luc": "2027-01-02T02:42",
+    "kq": "Bản 12.9, GitHub đạt đủ các phần kèm thử tấn công"
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt, lên trang chính",
     "luc": ""
    }
   ]
@@ -349,7 +357,10 @@
    },
    {
     "ten": "Người khác kiểm",
-    "luc": ""
+    "luc": "2027-01-02T02:42",
+    "ai": "kiem-thu",
+    "hong": 0,
+    "kq": "Khách thật còn đủ, khách mẫu đã thành thật được giữ, không mang số bịa"
    },
    {
     "ten": "Lên bản, xóa thật",
@@ -387,6 +398,63 @@
    },
    {
     "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, đặc tả mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJssuacy7hxp7zgYmE8",
+  "ma": "claude/keen-ride-3hlz3q",
+  "id": "cloud-0201-tach-ai-ton-tien",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "duyet": [],
+  "luc": "2027-01-02T05:32",
+  "loai_vd": "",
+  "hoi": "Tách phần AI tốn tiền",
+  "ket_qua": "Giao hạng mục Kế hoạch cho nhân sự AI đã tắt hẳn: màn không hiện, máy chủ từ chối, nhịp nền không gọi AI. Mã giữ lại, chỉ mở khi chủ dự án duyệt. Ra ở bản 13.1.",
+  "van_de": "Phần này vào main cùng bản 12.8 do một phiên khác làm theo lời giao trước đó, khi chủ dự án chưa nói về tiền AI. Lúc kiểm xong thì main đã có một bản 13.0 khác, phải ghép lại và đổi số.",
+  "giai_phap": "Một công tắc ở máy chủ, tắt sẵn, chặn ở mọi đường gọi, có bài kiểm canh không gọi AI lần nào.",
+  "phieu": {
+   "muc_tieu": "Bấm Duyệt bản mới không làm tốn tiền AI",
+   "pham_vi": "Giao hạng mục Kế hoạch cho nhân sự AI (bản 12.8): dv_ai.py, api_dv_ai.py, màn Kế hoạch",
+   "phai": [
+    "BLOCK mọi đường giao, chạy lại, chạy nền",
+    "HIDE ô chọn nhân sự AI trên màn",
+    "KEEP giao việc cho người như cũ"
+   ],
+   "khong": [
+    "DELETE dữ liệu, bảng đã có",
+    "CHANGE Trợ lý chuyên môn do người tự bấm",
+    "CALL AI thật khi kiểm"
+   ],
+   "xong": [
+    "Đã nối AI mà giao cho AI thì bị từ chối, 0 lượt gọi AI",
+    "Màn Kế hoạch không có chữ nhân sự AI ở cả hai khổ"
+   ],
+   "vi_du": "Quản lý mở hộp giao việc ở dự án đã nối Claude. Assistant: chỉ thấy người trong dự án, không có ô nhân sự AI."
+  },
+  "tien_trinh": [
+   {
+    "ten": "Tắt ở máy chủ và màn, viết bài kiểm",
+    "luc": "2027-01-02T05:32",
+    "kq": "dv_ai_tat 9/9, dv_ai 58/58, mở màn thật hai khổ không lỗi"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": "2027-01-02T05:40",
+    "kq": "Bảo mật cho lên, mọi đường 0 lần gọi AI. Vá thêm lượt dở từ trước"
+   },
+   {
+    "ten": "Gộp main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án bấm Duyệt",
     "luc": ""
    }
   ]

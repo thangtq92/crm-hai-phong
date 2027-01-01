@@ -7,7 +7,7 @@ import json
 import logging
 import threading
 
-from . import core, dv_tc as T, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo, dv_tc_so as S
+from . import core, du_an, dv_tc as T, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo, dv_tc_so as S
 from .core import Loi, bay_gio, chen, one, rows, sua
 from .dv_tc_so import GOC_GOI_Y, han, qua_tran  # noqa: F401 - nơi khác vẫn gọi qua tệp này
 
@@ -133,13 +133,17 @@ def tiep(db, lid, gui='can'):
     if l['tt'] in ('dat', 'huy', 'nop', 'qua'):
         return
     bs = cac_buoc(db, l)
+    # Lượt của nhân sự AI ở Kế hoạch: đang tắt thì không mở thêm bước nào tốn tiền, kể cả lượt dở từ trước
+    dung = not du_an.AI_KE_HOACH and db.execute('SELECT 1 FROM dv_ai WHERE luot_id=?', (lid,)).fetchone()
     for b in toi_luot(bs):
         if b['cong'] in C.API:
+            if dung:
+                continue
             _mo(db, l, b, bs)
         elif b['k'] == 'may':
             _may(db, l, b, bs)
     bs = cac_buoc(db, l)
-    if gui and any(b['cong'] == 'phien' for b in toi_luot(bs)):
+    if gui and not dung and any(b['cong'] == 'phien' for b in toi_luot(bs)):
         dv_tc_mo.mo(db, l, gui == 'luon')
     tt = {b['tt'] for b in bs}
     moi = 'dang' if 'dang' in tt else 'hong' if 'hong' in tt else 'cho_ai' if 'cho' in tt else 'cho_duyet'

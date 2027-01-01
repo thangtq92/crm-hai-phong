@@ -107,7 +107,7 @@ def vao_them(doi):
     T.danh_thuc(ai)
 
 
-CACH_GIAO = 'Nhắc tên một nhân sự AI kèm việc cần làm: việc vào Sổ yêu cầu, có người duyệt là đội nhận. Việc có sẵn trong Kế hoạch của dự án thì giao thẳng ở đó. Hỏi "tới đâu rồi" thì trả lời theo sổ việc.'
+CACH_GIAO = 'Nhắc tên một nhân sự AI kèm việc cần làm: việc vào Sổ yêu cầu, có người duyệt là đội nhận. Hỏi "tới đâu rồi" thì trả lời theo sổ việc.'
 
 
 def cach_goi():

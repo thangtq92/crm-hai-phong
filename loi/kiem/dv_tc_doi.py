@@ -114,3 +114,4 @@ def _tran(t, ok):
 
 
 kiem.chep, kiem.sua_khai, kiem.vai, kiem.dich_vu = True, sua_khai, 'nv', True
+kiem.moi_truong = {'CRM_AI_KE_HOACH': '1'}  # mặc định tắt (dv_ai_tat.py), bài này thử lúc chủ dự án đã cho mở, với AI giả
