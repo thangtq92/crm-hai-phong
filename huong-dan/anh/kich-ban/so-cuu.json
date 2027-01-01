@@ -1,0 +1,6 @@
+[
+{"ten": "kt-so-cuu", "vai": "quantri", "trang": "/admin#khach-thue", "cho": 3500, "cao": 1700,
+ "buoc": ["document.querySelector('#trang tr[data-id] [data-them]').click();await cho(500);await bam('Sơ cứu');await cho(900)"],
+ "cat": "dialog",
+ "diem": {"muc": "dialog .sc-vd h3 .tt", "lam": "dialog .sc-vd ol", "bai": "dialog .sc-vd a", "so": "dialog .sc-so"}}
+]

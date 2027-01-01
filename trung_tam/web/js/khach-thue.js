@@ -88,12 +88,13 @@
         if (b.matches('[data-mau-xoa]')) { if (await App.hoi('Xóa hết khách mẫu?', { nut: 'Xóa hết', nguy: true, giaiThich: 'Chỉ xóa công ty bịa ở thẻ này. Khách thật giữ nguyên.' })) { await App.lam(b, () => api.post(D + '/mau/xoa'), 'Đã xóa hết khách mẫu'); App.diToi('khach-thue', { the: 'mau' }); App.lamMoi(); } return; }
         if (!b.matches('[data-them]')) return;
         const k = cua(b);
-        App.menu(b, [!laMau && { ten: 'Kiểm tên miền', icon: 'tim', lam: () => kiemLai(k) },
+        const viecCo = [!laMau && { ten: 'Kiểm tên miền', icon: 'tim', lam: () => kiemLai(k) },
+          !laMau && { ten: 'Sơ cứu', icon: 'canh', lam: () => App.soCuu(k, [...viecCo, { ten: 'Sửa gói', lam: () => suaGoi(S, k) }]) },
           (k.tt === 'hong' || (k.tt === 'cho' && k.lau)) && { ten: 'Khởi tạo lại', icon: 'lap', lam: () => viec(b, k, 'lam_lai', 'Đang khởi tạo lại') },
           !laMau && k.tt === 'chay' && !k.kich_hoat && { ten: 'Cấp lại link kích hoạt', icon: 'lap', lam: async () => { let r; await App.lam(b, async () => { r = await api.post(D + '/link', { id: k.id }); }); if (r?.link) hienLink(k.ten, r.link); } },
           ['chay', 'khoa'].includes(k.tt) && { ten: 'Sao lưu ngay', icon: 'len', lam: () => viec(b, k, 'sao', 'Đang sao lưu') },
           k.tt === 'khoa' && { ten: 'Mở lại', icon: 'lap', lam: () => viec(b, k, 'mo', 'Đang mở lại') },
-          ['chay', 'dung'].includes(k.tt) && { ten: 'Khóa khách này', icon: 'khoa', do: true, lam: async () => { if (await App.hoi(`Khóa ${k.ten}?`, { nut: 'Khóa', nguy: true, giaiThich: laMau ? 'Đây là khách mẫu, chỉ đổi tình trạng trên màn này.' : 'Cả công ty không vào được cho tới khi mở lại. Dữ liệu vẫn giữ nguyên.' })) viec(b, k, 'khoa', 'Đang khóa'); } }]);
+          ['chay', 'dung'].includes(k.tt) && { ten: 'Khóa khách này', icon: 'khoa', do: true, lam: async () => { if (await App.hoi(`Khóa ${k.ten}?`, { nut: 'Khóa', nguy: true, giaiThich: laMau ? 'Đây là khách mẫu, chỉ đổi tình trạng trên màn này.' : 'Cả công ty không vào được cho tới khi mở lại. Dữ liệu vẫn giữ nguyên.' })) viec(b, k, 'khoa', 'Đang khóa'); } }]; App.menu(b, viecCo);
       };
       $('.kt-tim', el)?.addEventListener('submit', e => { e.preventDefault(); di({ q: e.target.q.value.trim() }); });
       for (const s of el.querySelectorAll('.kt-loc select')) s.addEventListener('change', () => di({ [s.name]: s.value }));
