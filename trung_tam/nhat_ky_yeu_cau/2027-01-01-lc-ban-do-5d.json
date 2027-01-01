@@ -1,0 +1,49 @@
+[
+ {
+  "tk": "lc",
+  "phien": "Cloud 01/01, dự án HPG",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, dự án HPG",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "id": "lc-0101-ban-do-5d",
+  "luc": "2027-01-01T06:22",
+  "tt": "cho_len",
+  "hoi": "Tự động hóa và show luồng xử lý lên Bản đồ 5D: hệ thống vận hành gửi nhận dữ liệu như thế nào, ở đâu, các Agent hoạt động ra sao",
+  "ket_qua": "Thẻ Bản đồ 5D ở bước Thực hiện của Phòng Công nghệ: nơi gửi, nơi nhận, dự án, Trung tâm và bốn phòng AI trên một hình, số tự làm mới. Chạy thử được sáu luồng. Có danh sách chỗ vướng, chỗ chưa tự chạy và 50 agent đang làm gì.",
+  "loai_vd": "hieu",
+  "van_de": "Số về kết nối, nhịp lấy số, agent nằm rải ở nhiều màn, không chỗ nào cho thấy đường đi trọn vẹn.",
+  "giai_phap": "Gom lại từ nguồn sẵn có, không đo thêm, không gọi ra ngoài. Một nguồn hỏng thì chỉ phần đó báo chưa đọc được.",
+  "ma": "claude/project-thread-gng1er",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T06:22"
+   },
+   {
+    "ten": "Viết xong máy chủ và màn",
+    "luc": "2027-01-01T06:50"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết màn và cảnh 5D",
+    "ket_qua": "xong, chạy được trên máy tính và điện thoại"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "đối chiếu số với màn gốc, thử màn thật",
+    "ket_qua": "tìm ra 8 chỗ, nặng nhất là báo xanh khi chưa biết và ghi tự động khi phải bấm tay, đã sửa"
+   }
+  ],
+  "phat_sinh": "Bộ vẽ 5D có sẵn chưa cho máy quay bay theo từng chặng nên màn này có khung quay riêng, sau này nên gộp lại.",
+  "bai_hoc": "Vẽ luồng dữ liệu thì chỉ lấy số màn khác đã đo. Chỗ chưa biết phải ghi chưa biết, không tô xanh.",
+  "ban": "10.6"
+ }
+]
