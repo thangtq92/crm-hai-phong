@@ -120,8 +120,16 @@ with May(1) as m:
     r = next((r for r in X.danh_sach()['ds'] if r['ma'] == 'sua-duong-hong'), None)
     X.Y._da_xong = X_cu
     kt('số về 0, tiêu đề đã bị sửa, thẻ vẫn còn mã việc và số trước sau', r and r['viec']['ma'] == kq['ma'] and r['nhan'][0][0] == 'Đã làm, số đã hết' and r['muc'] == 'nen' and next(k for k in r['duoi'] if k['ten'] == O.SO_DO['hong'][0])['truoc'] == 2, r and (r['viec'], r['nhan'], r['duoi']))
+    def hong(ten):
+        raise OSError('thử')
+    ng, O.NGUON = O.NGUON, (hong, *O.NGUON[1:])
+    X.Y._da_xong = lambda: {kq['id']}
+    r = next(r for r in X.danh_sach()['ds'] if r['ma'] == 'sua-duong-hong')
+    X.Y._da_xong, O.NGUON = X_cu, ng
+    kt('nguồn đo hỏng thì không kết luận là đã hết lỗi', r['nhan'][0][0] == 'Đã làm, chưa đo lại được' and r['ly'] == 'Chưa đo lại được', (r['nhan'], r['ly'], r['thieu']))
+    kt('thẻ chưa vào Sổ không nói số đã xuống', not [r['ma'] for r in X.danh_sach()['ds'] if not r['viec'] and 'xuống' in r['ly']])
     T = X.T
-    kt('làm lại vì giao diện không nhầm thợ với thô, rồi với rối', [bool(T.nguyen_nhan(v) == T.B.NGUYEN_NHAN[0][0]) for v in ('Thợ landing để sai phòng', 'Phải rời Quản trị', 'Báo lỗi rồi thôi', 'Bản đầu còn thô', 'Cảnh rối')] == [False, False, False, True, True])
+    kt('làm lại vì giao diện không nhầm thợ với thô, rồi với rối', [bool(T.nguyen_nhan(v) == T.B.NGUYEN_NHAN[0][0]) for v in ('Thợ landing để sai phòng', 'Phải rời Quản trị', 'Báo lỗi rồi thôi', 'Khách gặp rắc rối', 'Bản đầu còn thô', 'Cảnh rối')] == [False, False, False, False, True, True])
     git, O.cau_truc.doc_git = O.cau_truc.doc_git, dict
     gia, O.cau_truc.doc = O.cau_truc.doc, lambda: ({'phep': [{'k': 'hay_loi', 'so': 0, 'ds': []}, {'k': 'dai', 'so': 2, 'ds': []}]}, False)
     kt('thiếu lịch sử Git thì chưa đo được, không coi là 0', set(O.ma_do({})) == {'dai'})

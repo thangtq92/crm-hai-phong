@@ -27,7 +27,7 @@ YEU_TO = {
 # Mẫu đầu viết có dấu, vì bỏ dấu thì rối lẫn với rồi, thô lẫn với thợ. Tìm bằng nguyen_nhan()
 # (tên, mẫu tìm trong cột Vấn đề của các việc hiểu chưa đúng, ai sửa được gì). Trúng mẫu nào trước thì thuộc mẫu đó
 NGUYEN_NHAN = (
-    ('Giao diện chưa ưng, phải làm lại', r'\b(?:thô|xấu|rối|chìm)\b|đơn điệu|sơ sài|ô thừa', 'Gửi mẫu đã ưng và đòi xem bản phác trước khi dựng.'),
+    ('Giao diện chưa ưng, phải làm lại', r'\b(?:thô|xấu|(?<!rắc )(?<!bối )rối|chìm)\b|đơn điệu|sơ sài|ô thừa', 'Gửi mẫu đã ưng và đòi xem bản phác trước khi dựng.'),
     ('AI không nói rõ hoặc hướng dẫn thiếu bước', r'khong noi|chua noi|khong bao truoc|thieu buoc|chua tra loi|kho thay|khong thay|chi bao loi|ma khong|tat san|hai cho', 'Lỗi phía AI. Yêu cầu trả lời kèm link và từng bước.'),
     ('AI đoán sai hoặc hiểu nhầm phạm vi', r'\bdoan\b|hieu nham|la sai|nham|chi dem|tung tep|tu tim', 'Ghi rõ phạm vi và điều không được làm.'),
     ('Nhập nhầm chỗ, nhầm loại', r'bi dan|dan o|chon nham|khoa', 'Gửi ảnh màn đang mở trước khi dán khóa hay đổi cài đặt.'),

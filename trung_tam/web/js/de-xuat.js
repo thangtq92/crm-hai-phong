@@ -20,7 +20,7 @@ const dxNut = (r, i) => {
 
 const dxThe = (d, r) => html`<article class="khoi dx-the ${r.muc}"><div class="dx-nhan"><span class="tt ${DX_KIEU[r.muc]}">${dxTen(d.muc, r.muc)}</span><span class="dx-nhom">${dxTen(d.nhom, r.nhom)}</span>${r.nhan.map(([chu, kieu]) => html`<span class="tt ${kieu}">${chu}</span>`)}</div>
     <h2>${r.ten}</h2><p>${r.lam}</p>
-    <div class="dx-vi"><h3>Vì sao đề xuất</h3><p><b>${r.can.length ? r.can.map(dxGhep).join('. ') : 'Mọi số đo đã xuống dưới mốc'}.</b> ${r.can.length ? r.rui : ''}</p></div>
+    <div class="dx-vi"><h3>Vì sao đề xuất</h3><p><b>${r.can.length ? r.can.map(dxGhep).join('. ') : r.ly}.</b> ${r.can.length ? r.rui : ''}</p></div>
     ${dxSoSanh(r)}<details><summary>${r.can.length ? `Xem ${r.can.length} chứng cứ` : 'Xem chi tiết'}</summary><ul class="dx-can">${r.can.map(dxCanCu)}</ul>
       ${r.duoi.length ? html`<p class="mo">Đã đo mà dưới mốc: ${r.duoi.map(c => `${c.ten[0].toLowerCase()}${c.ten.slice(1)} ${fmt.so(c.so)}`).join(', ')}.</p>` : ''}${r.thieu.length ? html`<p class="mo">Chưa đo được: ${r.thieu.map(t => t[0].toLowerCase() + t.slice(1)).join(', ')}.</p>` : ''}
       <p><b>Xếp mức này vì:</b> ${r.ly}.</p><p><b>Cơ sở chuyên môn:</b> ${r.co_so.y} <a href="${r.co_so.link}" target="_blank" rel="noopener noreferrer">${r.co_so.nguon}</a></p></details>

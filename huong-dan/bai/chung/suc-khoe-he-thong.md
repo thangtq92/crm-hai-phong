@@ -608,7 +608,7 @@ Chủ đề và số câu liên quan do máy xếp theo từ khóa nên có th�
 
 Nhãn bên cạnh cho biết thêm: [[Người dùng đang gặp]], [[Hỏi nhiều lần]], [[Ít công]], [[Cần bạn duyệt kỹ]] (đụng quyền hoặc dữ liệu), [[Mọi dự án cùng hưởng]], [[Căn cứ còn ít]].
 
-Thấy dòng [[Có thể đã nằm trong việc đang mở]] thì mở việc đó xem trước, tránh giao hai lần. Việc đã đưa vào Sổ hiện mã, trạng thái, và số lúc đề xuất cạnh số bây giờ. Thẻ này ở lại cả khi số đã xuống, để bạn thấy việc làm có tác dụng: [[Đã làm, số đã hết]], hoặc [[Đã làm, số chưa hết]].
+Thấy dòng [[Có thể đã nằm trong việc đang mở]] thì mở việc đó xem trước, tránh giao hai lần. Việc đã đưa vào Sổ hiện mã, trạng thái, và số lúc đề xuất cạnh số bây giờ. Thẻ này ở lại cả khi số đã xuống, để bạn thấy việc làm có tác dụng: [[Đã làm, số đã hết]], [[Đã làm, số chưa hết]], hoặc [[Đã làm, chưa đo lại được]] khi nguồn số đang hỏng.
 
 ## Lộ trình phần mềm
 

@@ -8,10 +8,10 @@
   "nguon_ten": "Chat với Claude, kèm ảnh màn Đề xuất làm tiếp",
   "nguon_link": "https://claude.ai/code/session_01XARyJqUzd2ykUcXCvsegKM",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "ma": "claude/project-thread-pf1abv",
-  "ban": "",
+  "ban": "12.5",
   "hoi": "Đề xuất này rất quan trọng, cần đề xuất theo Chức năng, hệ thống, code, quy trình, giao diện, phải có cơ sở, chứng cứ rõ ràng tại sao lại đề xuất thế, và gắn tag quan trọng.",
   "phieu": {
    "muc_tieu": "Mỗi đề xuất cho chủ dự án thấy ngay vì sao nên làm, dựa trên số đo thật, và làm cái nào trước",
@@ -52,27 +52,37 @@
    }
   ],
   "duyet": [],
-  "agent": [],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết máy chủ, màn, bài hướng dẫn, phép kiểm; phiên chính tự viết",
+    "ket_qua": "22 đề xuất, 36 phép kiểm đạt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "soát riêng hai lượt, tự dựng ca thử",
+    "ket_qua": "lượt một 1 lỗi nặng, 2 vừa, 3 nhẹ; lượt hai 6 lỗi đều đạt, thêm 1 vừa, 1 nhẹ do chính việc sửa gây ra; đã sửa hết"
+   }
+  ],
   "tien_trinh": [
    {
-    "ten": "Nhận việc, đối chiếu dữ liệu",
-    "luc": "2027-01-01T10:22"
+    "ten": "Nhận việc, đối chiếu số đo và nguồn",
+    "luc": "2027-01-01T10:18"
    },
    {
-    "ten": "Viết phần đo, xếp mức, màn",
-    "luc": "2027-01-02T00:09",
-    "ai": [
-     "lap-trinh-may",
-     "lap-trinh-man"
-    ],
-    "kq": "31 phép kiểm mới đạt"
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T23:50"
    },
    {
-    "ten": "Kiểm thử riêng",
-    "luc": ""
+    "ten": "Người kiểm soát, sửa 8 lỗi",
+    "luc": "2027-01-02T00:38"
    },
    {
     "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
     "luc": ""
    }
   ]

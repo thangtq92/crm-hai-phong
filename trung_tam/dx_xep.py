@@ -48,11 +48,13 @@ def _can_cu(r, do, moc):
     return can, duoi, thieu
 
 
-def nhan(r, can, duoi, tt):
+def nhan(r, can, duoi, thieu, tt):
     """Nhãn phụ cạnh mức quan trọng: [chữ, kiểu]."""
     ra = []
     if tt == 'xong' and any(c['loai'] == 'do' for c in can):
         ra.append(['Đã làm, số chưa hết', 'xau'])
+    elif tt == 'xong' and thieu:  # nguồn đo đang hỏng thì không kết luận là đã hết
+        ra.append(['Đã làm, chưa đo lại được', ''])
     elif tt == 'xong' and duoi:
         ra.append(['Đã làm, số đã hết', 'tot'])
     if r['ai'] == 'dung' and any(c['nang'] for c in can):
@@ -110,13 +112,13 @@ def danh_sach():
         can, duoi, thieu = _can_cu(r, do, _moc_cu(cu['hoi']) if cu else {})
         giu = cu and cu['tt'] != 'loai'  # đã thành việc thì giữ thẻ để còn so trước và sau
         if not giu and (not can or r.get('sua') and not any(k['loai'] == 'do' for k in can)):
-            chua.append({'ten': r['ten'], 'nhom': r['nhom'], 'ly': 'Chưa đo được, mở lại sau một phút: ' + ', '.join(t[0].lower() + t[1:] for t in thieu) if thieu else 'Số đo đang dưới mốc' if duoi else 'Chưa có câu hỏi nào về chuyện này'})
+            chua.append({'ten': r['ten'], 'nhom': r['nhom'], 'ly': 'Chưa đo được: ' + ', '.join(t[0].lower() + t[1:] for t in thieu) if thieu else 'Số đo đang dưới mốc' if duoi else 'Chưa có câu hỏi nào về chuyện này'})
             continue
-        m, ly = muc(r['ai'], can) if any(k['loai'] == 'do' for k in can) or not duoi else ('nen', 'Số đo đã xuống dưới mốc')
+        m, ly = muc(r['ai'], can) if not giu or any(k['loai'] == 'do' for k in can) else ('nen', 'Chưa đo lại được' if thieu else 'Số đo đã xuống dưới mốc' if duoi else 'Chưa có số đo')
         trung = [] if cu and cu['tt'] in MO else [_viec(v) for v, chu in mo if r['viec'] and re.search(r['viec'], chu) and v is not cu][:3]
         y, nguon, link = D.CO_SO[r['co']]
         ra.append({k: r[k] for k in ('ma', 'nhom', 'ten', 'lam', 'duoc', 'rui', 'vi', 'dich')} | {
-            'cong': D.CONG[r['cong']], 'ai': D.AI[r['ai']], 'muc': m, 'ly': ly, 'nhan': nhan(r, can, duoi, cu['tt'] if cu else ''), 'can': can, 'duoi': duoi, 'thieu': thieu, 'co_so': {'y': y, 'nguon': nguon, 'link': link},
+            'cong': D.CONG[r['cong']], 'ai': D.AI[r['ai']], 'muc': m, 'ly': ly, 'nhan': nhan(r, can, duoi, thieu, cu['tt'] if cu else ''), 'can': can, 'duoi': duoi, 'thieu': thieu, 'co_so': {'y': y, 'nguon': nguon, 'link': link},
             'viec': _viec(cu) if cu else None, 'trung': trung, 'mo': mo_ta(r, ly, can)})
     hang = list(MUC)
     ra.sort(key=lambda r: (bool(r['viec'] and r['viec']['tt'] == 'loai'), hang.index(r['muc']), -sum(c['nang'] for c in r['can']), -len(r['can']), -max((c['so'] for c in r['can']), default=0), r['ma']))
