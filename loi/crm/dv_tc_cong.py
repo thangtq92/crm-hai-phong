@@ -150,7 +150,7 @@ def tien(db, cong, m, vao, ra):
 def san(db, cong):
     """'' là dùng được, còn lại là vì sao chưa."""
     if cong in API:
-        return CHAN_MAU if not kho_that(db) else f'Chưa có khóa {TEN[cong]}' if not khoa(cong) else 'Chưa chọn model' if not model(db, cong) else ''
+        return CHAN_MAU if not kho_that(db) else f'Chưa có khóa {TEN[cong]}' if not khoa(cong) else 'Chưa chọn bản AI' if not model(db, cong) else ''
     if cong == 'phien':
         from . import dv_tc_phien
         return CHAN_MAU if not kho_that(db) else '' if dv_tc_phien.con_han(dv_tc_phien.doc(db)) else 'Chưa nối Claude đang thuê'
@@ -215,7 +215,7 @@ def luu(x, b):
                 raise Loi(e.msg) from None
     if c != 'claude' and m and m not in {d['ma'] for d in h['ds']}:
         if b.get('model'):
-            raise Loi('Model này không có trong tài khoản. Chọn lại trong danh sách')
+            raise Loi('Bản AI này không có trong tài khoản. Chọn lại trong danh sách')
         m = ''
     T.luu_cai(db, cong=T.cai(db)['cong'] | {c: h | gia | dict(model=m)})
     if moi is not None:
