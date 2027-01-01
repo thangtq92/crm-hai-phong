@@ -32,15 +32,22 @@ a = v(CN._suc_khoe(CA._v))
 nay = nen.bay_gio()
 c.execute("INSERT INTO may VALUES(?,1,1,1,1,'{}')", (nay[:16],))
 b = v(CN._suc_khoe(CA._v))
+c.executemany("INSERT OR IGNORE INTO may VALUES(?,1,1,1,1,'{}')", [(nen.lui_ngay(i / 1440)[:16],) for i in range(1430)])
+c.execute("INSERT INTO duong VALUES(?,'trung-tam','GET /api/nhanh',50,500,20,0,?)", (nay[:13], json.dumps([50] + [0] * 9)))
+b2 = v(CN._suc_khoe(CA._v))
+c.execute("INSERT INTO duong VALUES(?,'trung-tam','GET /api/z',5,9000,2900,0,?)", (nay[:13], json.dumps([0] * 7 + [5, 0, 0])))
+b3 = v(CN._suc_khoe(CA._v))
 o = json.dumps([0] * 7 + [30, 0, 0])
 c.execute("INSERT INTO duong VALUES(?,'trung-tam','GET /api/x',30,60000,2900,2,?)", (nay[:13], o))
 c.execute("INSERT INTO duong VALUES(?,'trung-tam','GET /api/it',3,9000,2900,0,?)", (nay[:13], json.dumps([0] * 7 + [3, 0, 0])))
 c.execute("INSERT INTO tu_choi VALUES(?,1,'GET /tt/api/y',4)", (nay[:13],))
 c.execute("INSERT INTO an_ninh VALUES(?,'bi_chan','1.1.1.1',77)", (nay[:13],))
 ds = CN._suc_khoe(CA._v)
-print(json.dumps([a, b, v(ds), {i['khoa']: i['ten'] for i in ds}]))''')
+print(json.dumps([a, b, v(ds), {i['khoa']: i['ten'] for i in ds}, b2, b3]))''')
     kt('phần đo đang ngừng: không sinh việc, không nói là đã hết', r[0] == {}, r[0])
-    kt('đang đo mà không có gì: so = 0', r[1] and not any(x[1] for x in r[1].values()), r[1])
+    kt('máy vừa mở lại, chưa đủ 24 giờ: không nói là đã hết', r[1] == {}, r[1])
+    kt('đo đủ 24 giờ mà không có gì: so = 0', len(r[4]) == 4 and not any(x[1] for x in r[4].values()), r[4])
+    kt('chỗ chậm mới có vài lượt: chưa biết, không khép việc cũ', 'sk:cham' not in r[5] and len(r[5]) == 3, r[5])
     kt('chậm, hỏng, thiếu quyền, đoán mật khẩu giao đúng bốn vai', {k: r[2][k] for k in ('sk:cham', 'sk:hong', 'sk:cam', 'sk:chan')} == {'sk:cham': ['trai-nghiem', 1], 'sk:hong': ['lap-trinh-may', 1], 'sk:cam': ['thiet-ke', 1], 'sk:chan': ['bao-mat', 1]}, r[2])
     kt('tên việc có số thật, so chỉ là có hay không để nhóm không bị nhắn dồn; chỗ ít lượt không gọi là chậm', r[3]['sk:chan'].startswith('77 ') and r[3]['sk:cham'].startswith('1 '), r[3])
     r = chay('''H.co_viec = lambda tu: {'kiem-thu'}
@@ -57,6 +64,21 @@ i = lambda k, ma, gap=0: CA._v(k, ma, 1, k, 'c', '/', gap)
 mo = [{'khoa': 'z', 'ma': 'kiem-thu', 'nhe': 0}]
 print(json.dumps([[x['khoa'] for x in PH._chon_moi(d, 'cn', [i('1', 'kiem-thu'), i('2', 'thiet-ke'), i('3', 'bao-mat')], mo)], [x['khoa'] for x in PH._chon_moi(d, 'cn', [i('1', 'kiem-thu', 1), i('2', 'thiet-ke'), i('3', 'bao-mat')], mo)]]))''')
     kt('người đang trống nhận trước; việc gấp vẫn đi đầu', r == [['2', '3'], ['1', '2']], r)
+    r = chay('''d = nen.db()
+d.execute('DELETE FROM ai_ca')
+def ngay(ds, con):
+    mo = []
+    for _ in range(80):
+        mo += PH._chon_moi(d, 'cn', [x for x in ds if x['khoa'] not in {y['khoa'] for y in mo}], mo, con)
+    return sorted({x['ma'] for x in mo})
+H.co_viec = lambda tu: set()
+nen.db().execute('DELETE FROM ai_viec')
+het = {i['ma'] for i in DOI.VAI}
+im = CN._im(CA._v)
+nhieu = [CA._v(f'k{i}', 'kiem-thu', 1, 'x', 'c', '/', 0) for i in range(6)] + im
+gap = [CA._v('g1', 'bao-mat', 1, 'x', 'c', '/', 1), CA._v('g2', 'lap-trinh-may', 1, 'x', 'c', '/', 1)] + im
+print(json.dumps([len(ngay(im, het)), len(ngay(nhieu, het)), ngay(gap, het - {'bao-mat', 'lap-trinh-may'})]))''')
+    kt('hết một ngày cả 13 người đều có việc, dù có người nhiều việc; vai bị mời ra không làm kẹt người khác', r[:2] == [13, 13] and len(r[2]) == 11, r)
     chay('''d = nen.db(); g = nen.bay_gio()
 for ma, ten, tt, x in (('thiet-ke', 'Việc đang giữ', 'lam', ''), ('thiet-ke', 'cũ', 'xong', g), ('kien-truc', 'xong lâu', 'xong', nen.lui_ngay(9)), ('dieu-phoi', 'vừa khép', 'xong', g)):
     d.execute("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,so,tt,tu,luc,xong) VALUES('cn',1,?,?,?,1,?,?,?,?)", (ten, ma, ten, tt, g, g, x))

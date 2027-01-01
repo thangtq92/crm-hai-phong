@@ -1,0 +1,142 @@
+[
+ {
+  "phien": "Cloud 01/01, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2027-01-01T07:25",
+  "ma": "viec/th-so-that-moi-ngay",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "ban": "10.8",
+  "tk": "th",
+  "id": "th-0101-chia-du-13-vai",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "hoi": "Mấy nhân sự AI không có việc là sao, để ý chia đầy đủ.",
+  "ket_qua": "Cả 13 vai có phần trực riêng theo số đo thật, người trống nhận trước. Thẻ Gặp cả đội hiện việc đang trực. Công cụ chia việc nhắc vai nào đang trống.",
+  "loai_vd": "loi",
+  "van_de": "Việc trực chỉ chia cho năm vai, thẻ không đọc sổ việc trực và không đọc tên ghi ở từng bước.",
+  "giai_phap": "Thêm nguồn việc cho tám vai còn lại, chọn người trống trước, thẻ đọc cả sổ việc trực.",
+  "bai_hoc": "Chia việc mà chỉ thử một lượt thì không thấy ai bị bỏ quên. Phải chạy thử trọn một ngày rồi đếm xem đủ người chưa.",
+  "phat_sinh": "Bốn vai 7 ngày qua chưa có việc ghi tên trong Sổ, không ghi bù. Từ nay giao việc thật cho họ.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T07:25"
+   },
+   {
+    "ten": "Chia việc trực đủ 13 vai, thẻ hiện việc trực",
+    "luc": "2027-01-01T07:36",
+    "ai": [
+     "lap-trinh-may",
+     "lap-trinh-man"
+    ],
+    "kq": "13 phép kiểm mới đạt"
+   },
+   {
+    "ten": "Soát mã độc lập",
+    "luc": "2027-01-01T07:42",
+    "ai": "pho-chat-luong",
+    "kq": "Ba lỗi nặng, bốn vừa, bốn nhẹ. Đã sửa, trừ một chỗ nhẹ về hình"
+   },
+   {
+    "ten": "Đi thử trên máy tính, điện thoại và kiểm chữ",
+    "luc": "2027-01-01T07:40",
+    "ai": "trai-nghiem",
+    "kq": "Năm chỗ cần sửa, đã sửa hết"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "",
+    "ai": "dua-len"
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết việc trực cho tám vai, sửa cách chọn người",
+    "ket_qua": "13 phép kiểm mới đạt"
+   },
+   {
+    "ma": "pho-chat-luong",
+    "viec": "Soát mã độc lập, mô phỏng một ngày giao việc",
+    "ket_qua": "Tìm ra 11 chỗ, đã sửa 10"
+   },
+   {
+    "ma": "trai-nghiem",
+    "viec": "Đi thử hai màn trên máy tính và điện thoại",
+    "ket_qua": "Tìm ra năm chỗ, đã sửa"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 01/01, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2027-01-01T07:25",
+  "ma": "viec/th-so-that-moi-ngay",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "ban": "10.8",
+  "tk": "th",
+  "id": "th-0101-so-that-moi-ngay",
+  "nguon_ten": "Chặng 0 việc 4, lc giao th",
+  "hoi": "Ghi số thật mỗi ngày ở Sức khỏe hệ thống: đơn cao nhất, cỡ dữ liệu, RAM từng dự án.",
+  "ket_qua": "Mỗi đêm ghi số đơn cao nhất theo ngày, giờ, phút, lượt lưu, RAM, cỡ dữ liệu. Màn Sức khỏe có khối Còn cách ngưỡng bao xa.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Đếm từ dữ liệu sẵn có, chạy cùng lượt kiểm đêm, không thêm việc cho lúc bán hàng.",
+  "bai_hoc": "Đơn từ sàn có thể về trễ nên số của vài ngày gần nhất phải đếm lại, không chốt ngay đêm đầu.",
+  "phat_sinh": "Cần đủ 14 ngày chạy thật mới thay được phần ước tính trong bản mở rộng.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-01T07:25"
+   },
+   {
+    "ten": "Đo và lưu số thật, khối mới trên màn",
+    "luc": "2027-01-01T07:36",
+    "ai": [
+     "lap-trinh-may",
+     "lap-trinh-man"
+    ],
+    "kq": "16 phép kiểm mới đạt; 1,2 triệu đơn đo mất 4,9 giây lần đầu, sau đó 0,34 giây"
+   },
+   {
+    "ten": "Soát mã độc lập",
+    "luc": "2027-01-01T07:42",
+    "ai": "pho-chat-luong",
+    "kq": "Ba lỗi nặng, bốn vừa, bốn nhẹ. Đã sửa, trừ một chỗ nhẹ về hình"
+   },
+   {
+    "ten": "Đi thử trên máy tính, điện thoại và kiểm chữ",
+    "luc": "2027-01-01T07:40",
+    "ai": "trai-nghiem",
+    "kq": "Năm chỗ cần sửa, đã sửa hết"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "",
+    "ai": "dua-len"
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết phần đo, lưu và khối trên màn",
+    "ket_qua": "16 phép kiểm mới đạt"
+   },
+   {
+    "ma": "pho-chat-luong",
+    "viec": "Soát mã độc lập, mô phỏng một ngày giao việc",
+    "ket_qua": "Tìm ra 11 chỗ, đã sửa 10"
+   },
+   {
+    "ma": "trai-nghiem",
+    "viec": "Đi thử hai màn trên máy tính và điện thoại",
+    "ket_qua": "Tìm ra năm chỗ, đã sửa"
+   }
+  ]
+ }
+]

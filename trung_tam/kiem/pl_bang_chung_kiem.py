@@ -26,7 +26,7 @@ os.environ.pop('HP_NHIP', None)
 sys.path[:0] = [GOC, os.path.join(GOC, 'ban-cat')]
 import agent_chay as A  # noqa: E402
 import claude_nhip as C  # noqa: E402
-from trung_tam import pl_bang_chung as BC, so_yeu_cau as SO  # noqa: E402
+from trung_tam import pl_bang_chung as BC, pl_hang as H, so_yeu_cau as SO  # noqa: E402
 
 D, N = '/tt/api/phong-lap-trinh', '/tt/api/phong-claude/nhip'
 HOOK = [sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'agent_chay.py')]

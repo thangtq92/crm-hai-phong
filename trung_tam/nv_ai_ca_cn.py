@@ -6,7 +6,7 @@ import sqlite3
 from . import nen, pl_hang as H
 from .nen import lui_ngay
 
-LUOT, O = 20, '/admin#'  # chỗ mở ít hơn chừng này lượt thì chưa đủ để gọi là chậm
+LUOT, PHU, O = 20, 1200, '/admin#'  # chỗ mở ít hơn chừng này lượt thì chưa đủ để gọi là chậm; PHU: số phút có đo trong 24 giờ
 # Việc nên làm khi bảy ngày qua chưa có việc nào ghi tên
 GOI = {
     'truong': 'Đọc các việc đang mở của đội, việc nào đứng thì đổi người',
@@ -39,8 +39,9 @@ def _suc_khoe(v):
     try:
         if not c.execute('SELECT 1 FROM may WHERE luc>=?', (lui_ngay(.1)[:16],)).fetchone():
             return []  # phần đo đang ngừng: không có số mới, đừng nói là hết
+        du = c.execute('SELECT COUNT(*) FROM may WHERE luc>=?', (lui_ngay(1)[:16],)).fetchone()[0] >= PHU
         toc, ma = SK._toc(c, tu), SK.doc_kiem(c, 'ma')[1]
-        cham = sum(r['lan'] >= LUOT and r['p95'] > SK.CHAM for r in toc['duong'])
+        cham, it = (sum(r['p95'] > SK.CHAM and (r['lan'] >= LUOT) is b for r in toc['duong']) for b in (True, False))
         nha = c.execute('SELECT COUNT(DISTINCT duong) FROM tu_choi WHERE gio>=?', (tu,)).fetchone()[0]
         do = c.execute("SELECT COALESCE(SUM(lan),0) FROM an_ninh WHERE gio>=? AND loai='bi_chan'", (tu,)).fetchone()[0]
     finally:
@@ -49,6 +50,8 @@ def _suc_khoe(v):
           v('sk:hong', 'lap-trinh-may', toc['hong'] > 0, f"{toc['hong']} lượt máy chủ trả lời hỏng trong 24 giờ qua", 'Mở Sổ lỗi, tìm chỗ hỏng nhiều nhất, sửa kèm phép kiểm', O + 'so-loi', 1),
           v('sk:cam', 'thiet-ke', nha > 0, f'{nha} chức năng hiện ra nhưng người bấm chưa có quyền', 'Ẩn nút với vai chưa có quyền, hoặc nói rõ cần xin ai', O + 'suc-khoe'),
           v('sk:chan', 'bao-mat', do > 0, f'{do} lượt bị chặn vì thử mật khẩu quá nhiều trong 24 giờ qua', 'Mở nhóm Bảo mật, xem từ đâu, cần thì chặn hẳn', O + 'suc-khoe', 1)]
+    # chưa phủ đủ 24 giờ, hoặc chỗ chậm mới có vài lượt: có thì nói có, không thấy thì chưa dám nói là hết
+    ds = [i for i in ds if i['so'] or du and toc['lan'] >= LUOT and not (i['khoa'] == 'sk:cham' and it)]
     if ma.get('phep'):
         n = sum(r['so'] for r in ra_ma.bang(ma, False) if r['muc'] != 'tot')
         ds.append(v('ma:don', 'kien-truc', n > 0, f'{n} chỗ trong phần mềm cần dọn cho gọn', 'Mở Chất lượng mã, chọn nhóm nhiều chỗ nhất, nêu cách chia', O + 'suc-khoe'))
@@ -62,12 +65,12 @@ def _loi_man(v):
         n = c.execute("SELECT COUNT(*) FROM su_co WHERE tt IN('moi','tai_phat') AND muc='loi' AND nguon='trinh-duyet'").fetchone()[0]
     finally:
         c.close()
-    return [v('loi:man', 'lap-trinh-man', n, f'{n} lỗi trên màn hình người dùng đang mở', 'Mở Sổ lỗi, lọc lỗi trên màn hình, sửa lỗi nhiều người gặp trước', O + 'so-loi')]
+    return [v('loi:man', 'lap-trinh-man', n > 0, f'{n} lỗi trên màn hình người dùng đang mở', 'Mở Sổ lỗi, lọc lỗi trên màn hình, sửa lỗi nhiều người gặp trước', O + 'so-loi')]
 
 
 def _im(v):
     co = _ten_trong_so()
-    return [v(f'im:{m}', m, m not in co, f'{chu}. Bảy ngày qua chưa có việc nào ghi tên', 'Bấm vào tên trong Gặp cả đội, chọn Giao việc', O + 'phong-lap-trinh', 0, 1) for m, chu in GOI.items()]
+    return [v(f'im:{m}', m, m not in co, chu if m == 'truong' else f'{chu}. Bảy ngày qua chưa có việc nào ghi tên', 'Bấm vào tên trong Gặp cả đội, chọn Giao việc', O + 'phong-lap-trinh', 0, 1) for m, chu in GOI.items()]
 
 
 def them(v):

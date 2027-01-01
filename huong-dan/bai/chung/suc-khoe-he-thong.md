@@ -466,7 +466,7 @@ Thẻ [[Đội agent]] ở bước [[Thực hiện]]. Mỗi agent ngồi ở ph�
 
 Bấm một agent để xem người đó nhận gì, trả gì, thế nào là xong và không được làm gì. Bấm tên phòng hoặc một dòng bên trái để tới đúng bước đó.
 
-Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười ba gương mặt, người có vòng quay quanh mặt là chắc chắn đang làm, vòng đỏ là việc đang hỏng. Dưới mỗi gương mặt là cấp bậc, thanh điểm tới cấp sau, huy hiệu đã đạt và một câu nói việc của người đó.
+Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười ba gương mặt, người có vòng quay quanh mặt là chắc chắn đang làm, vòng đỏ là việc đang hỏng. Dưới mỗi gương mặt là cấp bậc, thanh điểm tới cấp sau, huy hiệu đã đạt và một câu nói việc của người đó. "Đang trực" là việc đội giao trong nhóm chat theo số đo thật của phần mềm, như màn mở chậm hay lỗi đang mở. Cả mười ba người đều có phần trực riêng, ai đang trống thì nhận trước.
 
 Bấm một gương mặt để mở hồ sơ:
 
@@ -475,7 +475,7 @@ Bấm một gương mặt để mở hồ sơ:
 - [[Huy hiệu]] và [[Việc gần đây]]: huy hiệu nào đã đạt, huy hiệu nào còn thiếu bao nhiêu, năm việc mới nhất kèm kết quả.
 - [[Giao việc]]: mở phiếu yêu cầu đã ghi sẵn tên agent. [[Xem trong phòng 3D]] đưa bạn tới chỗ người đó ngồi.
 
-Có năm cấp: Lính mới, Vào guồng, Cứng tay, Cao thủ, Huyền thoại. Điểm lấy từ Sổ yêu cầu, không ai chấm tay: việc đã lên bản 10 điểm, làm xong chờ lên bản 5 điểm, có ghi bài học thêm 3 điểm. Sổ chưa ghi agent nào làm thì chưa ai có điểm, nên lúc đầu phần lớn đội còn ở cấp Lính mới.
+Có năm cấp: Lính mới, Vào guồng, Cứng tay, Cao thủ, Huyền thoại. Điểm lấy từ Sổ yêu cầu, không ai chấm tay: việc đã lên bản 10 điểm, làm xong chờ lên bản 5 điểm, có ghi bài học thêm 3 điểm. Người được ghi tên ở từng bước của việc cũng được tính. Việc trực không tính điểm. Sổ chưa ghi tên ai thì người đó chưa có điểm, nên còn ở cấp Lính mới.
 
 Khối [[Chia việc theo khối lượng]] cho biết lúc này mỗi vai cần mấy người. Máy tính từ việc đang làm và việc đã duyệt sẵn sàng giao: mỗi người tối đa 3 việc, dồn hơn thì thêm người, không có việc thì không gọi cho đỡ tốn. Người viết mã cộng lại không quá 3, và chỉ thêm khi các việc không chung chỗ sửa; kiểm thử và bảo mật có việc là luôn có người. Lệnh giao đội dùng đúng con số này.
 
@@ -598,3 +598,11 @@ thu | [[Mức thử]] | Mỗi dòng là một lần thử với số đơn và s
 - Bảng [[Mức thử]] là kết quả thử trên một bản sao với dữ liệu bịa, để biết trước khi đơn tăng gấp nhiều lần thì chỗ nào chậm. Việc thử không chạm vào CRM đang dùng.
 
 Ô [[Lúc chậm]] dưới 1 giây là tốt. Từ 3 giây trở lên thì báo người phụ trách kỹ thuật.
+
+Khối [[Còn cách ngưỡng bao xa]] ngay bên dưới, chỉ Chủ hệ thống thấy, ghi số thật của 14 ngày gần nhất, mỗi đêm đo một lần:
+
+- Câu đầu so ngày nhiều đơn nhất với mức một dự án chịu được khi đo thử. Dưới 50% thì chưa phải làm gì.
+- Hình cột là số đơn từng ngày của các dự án nhiều đơn nhất.
+- Bảng ghi số cao nhất của từng dự án: đơn một ngày, một giờ, một phút, số lần lưu trong một giờ, bộ nhớ đang dùng, dữ liệu nặng bao nhiêu và tăng thêm mỗi ngày.
+
+"Chưa đo" là chưa có số, không phải bằng 0. Mới bật thì cỡ dữ liệu và mức tăng cần vài ngày mới có đủ.
