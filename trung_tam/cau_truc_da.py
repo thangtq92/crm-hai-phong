@@ -103,7 +103,7 @@ def tong_loi(s, ma, ds):
     {hong, duong, loi}: lượt hỏng, số đường hỏng, lỗi phần mềm trong Sổ lỗi; ngoai: {hong, loi} chưa gắn được với chức năng nào; cu: lỗi chưa sửa đã quá NGAY ngày không gặp."""
     ma = 'trung-tam' if ma == 'tt' else ma
     goc = {g for f in ds for g in f['goc']}
-    hong = {r['duong']: r['hong'] for (m, _), r in s['duong'].items() if m == ma and r['hong']}
+    hong = {r['duong']: r['hong'] for (m, _), r in s['duong'].items() if m == ma and r['hong'] and 'Tệp giao diện' not in r['duong']}  # tệp giao diện hỏng đếm riêng, như Sức khỏe hệ thống
     loi = {r['id'] for r in s['loi'] if r['ma'] == ma and r['muc'] == 'loi'}
     gan = {d: n for d, n in hong.items() if d in goc}
     return dict(hong=sum(gan.values()), duong=len(gan), loi=len(loi & goc), ngoai=dict(hong=sum(hong.values()) - sum(gan.values()), loi=len(loi - goc)), cu=s['loi_cu'].get(ma, 0))

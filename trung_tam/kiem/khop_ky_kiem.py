@@ -66,6 +66,12 @@ with May(8729) as m:
     dong = next(k for k in d['kiem'] if k['ten'] == 'Lượt mở bị hỏng')
     m.kt('tệp giao diện hỏng vẫn được báo, ở số riêng', t['hong_tep'] == d['tong']['hong_tep'] == 30 and dong['muc'] == 'canh' and 'Thêm 30 lượt tải tệp giao diện' in dong['ct'], dong)
 
+    with contextlib.closing(sk.mo()) as c:
+        c.execute("UPDATE duong SET hong=4 WHERE duong='GET /api/thu-khop'")
+    cau_truc_da._nho.clear()
+    tl = cau_truc_da.tong_loi(cau_truc_da.do(), 'tt', [])
+    m.kt('Cấu trúc mã của dự án: lượt hỏng không cộng tệp giao diện, bằng Sức khỏe', tl['ngoai']['hong'] == chu.get('/tt/api/suc-khoe?ky=7')[1]['tong']['hong'] == 4, tl)
+
     # ---------- Sổ lỗi ----------
     with contextlib.closing(so_loi.mo()) as s:
         s.execute('DELETE FROM su_co')

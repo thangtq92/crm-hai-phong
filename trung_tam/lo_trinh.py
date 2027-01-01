@@ -7,6 +7,7 @@ import collections
 import functools
 import os
 import re
+import unicodedata
 
 from . import golive, nen, so_yeu_cau as S, yc_duyet as Y
 from .nen import Loi, chuoi, route, rows, so_nguyen
@@ -90,19 +91,15 @@ def da_lam():
 
 # ---------- Đang làm, sắp làm ----------
 GOP_TU = 30  # câu ngắn hơn bấy nhiêu chữ cái ("Đồng ý", "Làm tiếp đi") giống nhau vẫn có thể là hai việc
-PHU_DINH = {'khong', 'dung', 'bo', 'chua', 'thoi', 'huy', 'ngung'}
 UU_TIEN = ('vuong', 'dang', 'cho_len', 'gui')  # việc gộp lấy trạng thái đứng trước nhất, để chỗ vướng không bị che
+NHAN_DAU = re.compile(r'^(?:phiếu \w+ giao \w+|thêm tính năng|sửa lỗi) (?=\w)')  # nhãn phiếu chia, đơn gửi lại thêm vào đầu câu, không đổi nghĩa
 
 
-def _cung_cau(a, b):
-    """Hai câu (đã bỏ dấu, bỏ ký hiệu) là một yêu cầu: giống hệt, hoặc câu này chép trọn câu kia và chỉ thêm tiêu đề ở đầu. Tiêu đề có số hay chữ phủ định thì coi là việc khác: gộp nhầm là mất việc, sót một dòng trùng thì không."""
-    ngan, dai = (a, b) if len(a) <= len(b) else (b, a)
-    if len(ngan) < GOP_TU or not dai.endswith(ngan):
-        return False
-    if ngan == dai:
-        return True
-    dau = dai[:-len(ngan)]
-    return len(ngan) >= .6 * len(dai) and dau[-1] == ' ' and not any(t in PHU_DINH or not t.isalpha() for t in dau.split())
+def _cau(chu):
+    """Câu để so trùng: bỏ hoa thường, ký hiệu và nhãn đầu câu, giữ dấu tiếng Việt (giá bán khác giá bàn). Câu quá ngắn thì '' (không so).
+    Chỉ câu giống hệt mới là một việc: gộp nhầm là mất việc, sót một dòng trùng thì không."""
+    c = NHAN_DAU.sub('', ' '.join(re.findall(r'\w+', unicodedata.normalize('NFC', chu).casefold())))
+    return c if len(c) >= GOP_TU else ''
 
 
 def _gop(ds):
@@ -113,10 +110,10 @@ def _gop(ds):
         if d['tt'] not in DANG:
             ra.append(d)
             continue
-        cau = ' '.join(re.findall(r'\w+', S._khong_dau(d['chu'])))
+        cau = {c} if (c := _cau(d['chu'])) else set()
         yc = set(d.get('cac_ma', [])) | ({d['ma']} if d['noi'] == 'duyet' else set())
-        trung = [g for g in nhom if g['yc'] & yc or any(_cung_cau(cau, c) for c in g['cau'])]
-        moi = {'yc': yc.union(*(g['yc'] for g in trung)), 'cau': {cau}.union(*(g['cau'] for g in trung)), 'ds': [*(x for g in trung for x in g['ds']), d]}
+        trung = [g for g in nhom if g['yc'] & yc or g['cau'] & cau]
+        moi = {'yc': yc.union(*(g['yc'] for g in trung)), 'cau': cau.union(*(g['cau'] for g in trung)), 'ds': [*(x for g in trung for x in g['ds']), d]}
         nhom = [g for g in nhom if g not in trung] + [moi]
     for g in nhom:
         d = min(g['ds'], key=lambda x: UU_TIEN.index(x['tt']))

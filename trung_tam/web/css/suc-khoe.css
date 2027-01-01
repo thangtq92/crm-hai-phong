@@ -70,7 +70,7 @@ html:not(.ca-man) .trang-suc-khoe :is(.sb-dau:not(.tat), .sb-viec) { display: no
 @media (max-width: 860px) {
   .gl-tren .tm-luoi { grid-template-columns: minmax(0, 1fr); margin-bottom: 10px; } .gl-tren .tm-tien { min-height: 0; } .gl-tren :is(.tm-thang, .tm-moc, .tm-the:not(.tm-tien)) { display: none; } .trang-suc-khoe .tm-nhom small.so { display: none; }
   .gl-loc { margin-bottom: 8px; } .gl-loc input { flex: 1; min-width: 0; }
-  .gl-bang .phan-trang { padding: 0 0 8px; gap: 4px; flex-wrap: nowrap; white-space: nowrap; } .gl-bang .phan-trang > .nut-lon.hang { flex: none; justify-content: center; width: 36px; height: 44px; margin: 0; padding: 0; font-size: 0; }
+  .gl-bang .phan-trang { padding: 0 0 8px; gap: 2px; flex-wrap: nowrap; white-space: nowrap; } .gl-bang .phan-trang > .so { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .gl-bang .phan-trang > .nut-lon.hang { flex: none; justify-content: center; width: 36px; height: 44px; margin: 0; padding: 0; font-size: 0; }
   .gl-bang.bang.the tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 8px 14px; } .gl-bang.bang.the td { flex: none; padding: 0 !important; } .gl-bang.bang.the td::before { display: none; } .gl-bang .dau-the { display: flex; align-items: center; gap: 10px; font-size: 17px; } .gl-bang .sl-ten { min-height: 44px; } .gl-bang.bang.the td.gl-luc { margin-left: auto; color: var(--chu-mo); font-size: 14px; } .gl-bang.bang.the td.gl-tom { flex: 1 0 100%; max-width: 100%; } .gl-bang.bang.the td.gl-gom { padding-bottom: 4px !important; }
 }
 /* Nút Tăng tốc, Làm mới cache: máy tính ở thanh trên cùng, điện thoại ở khối Bộ nhớ đệm */
