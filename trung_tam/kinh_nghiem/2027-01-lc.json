@@ -275,5 +275,28 @@
   "so": [
    "lc-0201-tri-thuc-lien-tuc"
   ]
+ },
+ {
+  "id": "kn-gio-trong-so-lay-tu-dong-ho",
+  "tk": "lc",
+  "mang": "quy_trinh",
+  "loi": "Dòng Sổ ghi 07:00 khi đồng hồ mới 06:05, thời gian làm việc tính ra thành số giả.",
+  "goc": "Người ghi ước chừng giờ thay vì chạy lệnh xem giờ.",
+  "lam": "Chạy TZ=Asia/Ho_Chi_Minh date rồi mới ghi luc, xong_luc và giờ từng bước.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/so_yeu_cau_kiem.py"
+  },
+  "tu": [
+   "nhat_ky_yeu_cau",
+   "ghi Sổ",
+   "giờ"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-van-hanh-so-that"
+  ]
  }
 ]

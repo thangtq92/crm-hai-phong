@@ -91,11 +91,11 @@
  },
  {
   "id": "lc-0201-man-khoa",
-  "luc": "2027-01-02T06:20",
+  "luc": "2027-01-02T06:01",
   "tien_trinh": [
    {
     "ten": "Rà màn đang có, chốt phiếu",
-    "luc": "2027-01-02T06:25"
+    "luc": "2027-01-02T06:02"
    },
    {
     "ten": "Viết mã",
@@ -149,12 +149,17 @@
  },
  {
   "id": "lc-0201-man-so-lieu",
-  "luc": "2027-01-02T07:00",
+  "luc": "2027-01-02T06:05",
   "tien_trinh": [
    {
     "ten": "Soát mọi con số trên màn",
-    "luc": "",
+    "luc": "2027-01-02T06:15",
     "ai": "phan-tich-nghiep-vu"
+   },
+   {
+    "ten": "Sửa chỗ sai chắc",
+    "luc": "",
+    "ai": "lap-trinh-may"
    },
    {
     "ten": "Chủ dự án xem mẫu màn",
@@ -206,7 +211,7 @@
  },
  {
   "id": "lc-0201-dashboard-dieu-hanh",
-  "luc": "2027-01-02T07:00",
+  "luc": "2027-01-02T06:05",
   "tien_trinh": [
    {
     "ten": "Xem phần đã có, dựng mẫu màn",
@@ -260,7 +265,7 @@
  },
  {
   "id": "lc-0201-tri-thuc-lien-tuc",
-  "luc": "2027-01-02T07:00",
+  "luc": "2027-01-02T06:05",
   "tien_trinh": [
    {
     "ten": "Ghi bài học của phiên này",
@@ -300,5 +305,187 @@
   "ket_qua": "Đang làm.",
   "van_de": "Không có",
   "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-mau-chuyen-nghiep",
+  "luc": "2027-01-02T06:09",
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại mẫu",
+    "luc": "2027-01-02T06:17"
+   },
+   {
+    "ten": "Chủ dự án xem mẫu",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "nhìn sơ sài quá, tôi cần chuyên nhiệp và đẹp hơn, logic có trí tuệ hơn",
+  "phieu": {
+   "muc_tieu": "Mẫu màn đẹp như màn thật, biết chỉ nguyên nhân và việc nên làm",
+   "pham_vi": "Mẫu màn Điều hành và Số liệu",
+   "phai": [
+    "Theo bộ nhận diện CRM",
+    "Mỗi đề xuất có cách tính và mức chắc chắn"
+   ],
+   "khong": [
+    "Để số minh họa lẫn với số thật"
+   ],
+   "xong": [
+    "Xem được ở máy tính và điện thoại",
+    "Chủ dự án duyệt"
+   ],
+   "vi_du": "Hụt đích thì chỉ ra khâu nào kéo xuống bao nhiêu"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-van-hanh-so-that",
+  "luc": "2027-01-02T06:09",
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại mẫu",
+    "luc": "2027-01-02T06:17"
+   },
+   {
+    "ten": "Chủ dự án xem mẫu",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Tôi cần sâu hơn về các con số vận hành của hệ thống, hiệu quả agent, phân chia việc và báo cáo thực hiện, các kiến thức học nạp được trên số liệu thật, cấm giả dối qua mặt tôi",
+  "phieu": {
+   "muc_tieu": "Nhìn thấy số thật về đội, agent, chia việc, bài học, kèm bằng chứng và chỗ thiếu bằng chứng",
+   "pham_vi": "Màn Vận hành ở Phòng Công nghệ",
+   "phai": [
+    "Số lấy từ Sổ, GitHub, sổ bài học, nói rõ nguồn",
+    "So lời khai với bằng chứng",
+    "Nói rõ điều chưa đo được"
+   ],
+   "khong": [
+    "Chấm điểm agent khi chưa có số đo",
+    "Dùng số minh họa"
+   ],
+   "xong": [
+    "Mỗi số chạy lại ra đúng",
+    "Chỗ thiếu bằng chứng hiện rõ"
+   ],
+   "vi_du": "77 việc ghi đã giao, 60 việc không có dấu vết trong Sổ thì hiện đúng như vậy"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-hoi-du-an-tat",
+  "luc": "2027-01-02T06:16",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T06:16"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Dự án đã tắt có tính vào tổng công ty không?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "van_de": "Dự án đã tắt có tính vào tổng công ty không?",
+  "giai_phap": "Nên tính phần đã bán trong kỳ và ghi tên dự án tắt, mọi màn như nhau."
+ },
+ {
+  "id": "lc-0201-hoi-don-hai-dot-chia",
+  "luc": "2027-01-02T06:16",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T06:16"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Khách ở hai đợt chia thì đơn tính cho đợt nào?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "van_de": "Khách ở hai đợt chia thì đơn tính cho đợt nào?",
+  "giai_phap": "Nên tính cho đợt gần nhất trước ngày lên đơn."
+ },
+ {
+  "id": "lc-0201-hoi-phi-ship-don-huy",
+  "luc": "2027-01-02T06:16",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T06:16"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "van_de": "Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
+  "giai_phap": "Nên tách thành hai số, hiện đang cộng chung."
  }
 ]
