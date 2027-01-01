@@ -1,5 +1,5 @@
 'use strict';
-/* Hồ sơ sản phẩm: đặc tả và kế hoạch CRM Hải Phong Core, chia từng phần để sửa, duyệt, yêu cầu sửa, giao đội (dac_ta.py). Hộp sửa: dac-ta-hop.js */
+/* Hồ sơ sản phẩm: đặc tả và kế hoạch CRM Hải Phong Core, chia từng phần để sửa, duyệt, yêu cầu sửa, giao đội (dac_ta.py). Hộp sửa: dac-ta-hop.js. Hội đồng phản biện: hoi-dong.js */
 const DT = '/tt/api/lo-trinh/dac-ta';
 const DT_TT = { cho: ['Chờ duyệt', 'chu-y', 'dong_ho'], duyet: ['Đã duyệt', 'tot', 'xong'], sua: ['Chờ đội sửa', 'dang', 'sua'] };
 const DT_VIEC = { hang: 'moi', gui: 'dang', xong: 'tot', moi: 'chu-y', tam: '', loai: '' };
@@ -25,7 +25,8 @@ const dtMo = new Set(); /* các phần đang mở, giữ qua mỗi lần vẽ l�
 App.page('dac-ta', {
   ten: 'Hồ sơ sản phẩm', icon: 'chep',
   async render(el, q) {
-    const d = await api.get(DT), kh = q.the === 'ke-hoach', theoNguoi = q.theo === 'nguoi';
+    if (q.the === 'hoi-dong') return hdTrang(el, q);
+    const [d, hd] = await Promise.all([api.get(DT), api.get(HD)]), kh = q.the === 'ke-hoach', theoNguoi = q.theo === 'nguoi';
     const cua = Object.fromEntries(d.ds.map(r => [r.ma, r])), ds = d.ds.filter(r => r.ma.startsWith('KH-') === kh), dem = f => ds.filter(f).length;
     const LOC = { cho: r => r.tt === 'cho', sua: r => r.tt === 'sua', duyet: r => r.tt === 'duyet', can: r => r.can, xong: dtXong, tre: r => r.den && r.den < d.nay && !dtXong(r) };
     const loc = LOC[q.loc] && (kh || !['xong', 'tre'].includes(q.loc)) ? q.loc : '', hien = loc ? ds.filter(LOC[loc]) : ds;
@@ -37,7 +38,7 @@ App.page('dac-ta', {
         : r.loai === 'nguoi' ? html`<button type="button" class="nut ${r.xong ? '' : 'chinh'}" data-xong="${r.ma}">${icon(r.xong ? 'lui' : 'xong')}<span>${r.xong ? 'Mở lại' : 'Đánh dấu xong'}</span></button>` : '';
     const nhac = r => html`${r.gop ? html`<p class="nhac">${icon('sua')}<span>Đã nhờ đội sửa: ${r.gop}</span></p>` : ''}${r.doi_sau ? html`<p class="nhac vang">${icon('canh')}<span>Nội dung đã đổi sau lần duyệt trước. Đọc lại rồi duyệt.</span></p>` : ''}${r.goc_moi ? html`<p class="nhac vang">${icon('canh')}<span>Đội vừa viết bản mới, màn vẫn đang dùng bản bạn sửa. Muốn lấy bản của đội thì mở nút ba chấm.</span></p>` : ''}`;
     const nut = r => html`<div class="dt-nut">${nutChinh(r)}<button type="button" class="nut" data-sua="${r.ma}">${icon('sua')}<span>Sửa</span></button><button type="button" class="nut" data-gop="${r.ma}">${icon('chat')}<span>Nhờ đội sửa</span></button><button type="button" class="nut-icon" data-them="${r.ma}" aria-haspopup="menu" aria-label="Việc khác với ${r.ma}" title="Việc khác">${icon('ba_cham')}</button></div>`;
-    const vien = (r, phu, than) => html`<details class="dt-phan tm-the" id="p-${r.ma}" data-p="${r.ma}" ${dtMo.has(r.ma) ? 'open' : ''}><summary><i class="dt-dau ${r.tt}" aria-hidden="true">${icon(DT_TT[r.tt][2])}</i><span class="dt-ten"><b>${r.ten}</b><small class="mo"><span class="so">${r.ma}</span>${phu}</small></span><span class="dt-nhan">${r.can ? html`<span class="tt chu-y">Cần chốt</span>` : ''}${dtTt(r)}</span>${icon('xuong')}</summary><div class="dt-than">${nhac(r)}${than}${nut(r)}</div></details>`;
+    const vien = (r, phu, than) => html`<details class="dt-phan tm-the" id="p-${r.ma}" data-p="${r.ma}" ${dtMo.has(r.ma) ? 'open' : ''}><summary><i class="dt-dau ${r.tt}" aria-hidden="true">${icon(DT_TT[r.tt][2])}</i><span class="dt-ten"><b>${r.ten}</b><small class="mo"><span class="so">${r.ma}</span>${phu}</small></span><span class="dt-nhan">${hdNhan(r, hd)}${r.can ? html`<span class="tt chu-y">Cần chốt</span>` : ''}${dtTt(r)}</span>${icon('xuong')}</summary><div class="dt-than">${nhac(r)}${than}${hdPhan(r, hd)}${nut(r)}</div></details>`;
     const phan = r => vien(r, html`${r.sua ? ', bạn đã sửa' : ''}${r.duyet_luc ? `, duyệt ${fmt.gio(r.duyet_luc)}` : ''}`, html`<div class="dt-chu">${dtChu(r.chu)}</div>`);
     const dsCau = (ten, lop, ic, v) => html`<section class="dt-cau ${lop}"><h4>${icon(ic)}${ten}</h4><ul>${v.map(c => html`<li>${c}</li>`)}</ul></section>`;
     const sauCon = r => (r.sau || []).filter(m => cua[m] && !dtXong(cua[m]));
@@ -60,6 +61,7 @@ App.page('dac-ta', {
     /* ---------- Bấm ---------- */
     const toi = ma => { const p = $('#p-' + ma, el); if (!p) return false; dtMo.add(ma); p.open = true; p.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('summary', p).focus({ preventScroll: true }); return true; };
     $$('details[data-p]', el).forEach(p => p.addEventListener('toggle', () => dtMo[p.open ? 'add' : 'delete'](p.dataset.p)));
+    hdBam(el, hd, cua, gui);
     if (q.ma) moNgay(el, () => toi(q.ma));
     on(el, 'click', '[data-toi]', (b, e) => { e.preventDefault(); if (!toi(b.dataset.toi)) App.diToi('dac-ta', { ...(b.dataset.toi.startsWith('KH-') ? { the: 'ke-hoach' } : {}), ma: b.dataset.toi }); });
     on(el, 'click', '[data-chang]', b => $('#n-' + b.dataset.chang, el)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
