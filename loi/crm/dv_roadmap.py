@@ -23,16 +23,16 @@ def cac_quy(nay):
 
 
 def _hang(h, theo):
-    """Mã hàng của một việc. Theo người: u<mã> người làm chính, k phía khách, n đội ngoài, 0 chưa giao."""
+    """Mã hàng của một việc. Theo người: u<mã> người làm chính, k phía khách, n đội ngoài, a nhân sự AI, 0 chưa giao."""
     if theo != 'nguoi':
         return h[theo]
-    return 'k' if h['ben'] == 'khach' else f"u{h['lam_id']}" if h['lam_id'] else 'n' if h['lam_ngoai'] else '0'
+    return 'k' if h['ben'] == 'khach' else f"u{h['lam_id']}" if h['lam_id'] else 'a' if h['ai'] else 'n' if h['lam_ngoai'] else '0'
 
 
 def _xep_hang(db, theo, dem):
     """[{id, ten, cha, tong, xong}] theo thứ tự người lập kế hoạch đã xếp; theo người thì ai nhiều việc chưa xong đứng trước."""
     if theo == 'nguoi':
-        ds = [dict(id=k, ten='', cha='') for k in sorted(dem, key=lambda k: ('0unk'.index(k[0]), dem[k][1] - dem[k][0], k))]
+        ds = [dict(id=k, ten='', cha='') for k in sorted(dem, key=lambda k: ('0uank'.index(k[0]), dem[k][1] - dem[k][0], k))]
     else:
         biet = [n for n in K._nhanh(db, theo) if n['id'] in dem]
         co = {n['id'] for n in biet}
@@ -50,7 +50,7 @@ def xem(db, cot, dk, a, theo):
     chang = {q: dict(q=q, ten=H.ten_ky(q), tu=(k := H.khoang(q))[0], den=k[1], tong=0, gap=0, giao=0) for q in quy}
     chang |= {q: dict(q=q, ten=t, tu='', den='', tong=0, gap=0, giao=0) for q, t in ((SAU, 'Về sau'), (KHONG, 'Chưa có hạn'))}
     cuoi, dem, mo, xong = chang[quy[-1]]['den'], {}, [], 0
-    for h in db.execute(f'SELECT h.id,h.han,h.tt,h.uu,h.ben,h.lam_id,h.lam_ngoai,h.nhom,COALESCE(g.id,0) gd {K.TU} WHERE {dk}', a):
+    for h in db.execute(f'SELECT h.id,h.han,h.tt,h.uu,h.ben,h.lam_id,h.lam_ngoai,h.ai,h.nhom,COALESCE(g.id,0) gd {K.TU} WHERE {dk}', a):
         d = dem.setdefault(_hang(h, theo), [0, 0])
         d[0] += 1
         if h['tt'] == dv.XONG:

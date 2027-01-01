@@ -192,7 +192,8 @@
     "KH-01"
    ],
    "phai": [
-    "Có điều khoản trả và xóa dữ liệu"
+    "Có điều khoản trả và xóa dữ liệu",
+    "Soát theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, hiệu lực từ 01/01/2026"
    ],
    "khong": [
     "Ký với khách trước khi luật sư trả lời"
@@ -594,6 +595,269 @@
    ],
    "xong": [
     "Chuyển đi, chuyển về một khách thử, số khớp"
+   ]
+  },
+  {
+   "ma": "KH-21",
+   "chang": "c1",
+   "loai": "ma",
+   "ten": "Bộ ca golden chạy vào mã thật",
+   "chu": "Nối 19 ca về ngăn dữ liệu, chống trùng, tiền, chờ duyệt vào mã đang chạy, để mỗi bản lên đều tự kiểm.",
+   "sp": [
+    "SP-10",
+    "SP-17",
+    "SP-18"
+   ],
+   "ai": "lc",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-01-20",
+   "sau": [],
+   "phai": [
+    "Xem trung_tam/ho-so-san-pham/bo-sung-2027-01-02.md, mục 19 ca golden",
+    "Mỗi ca gọi hàm hoặc đường gọi thật, dữ liệu bịa",
+    "Ca nào mã đang làm khác thì báo, không tự sửa mã cho khớp"
+   ],
+   "khong": [
+    "So tệp dữ liệu với chính nó",
+    "Gọi AI hay dịch vụ thật",
+    "Ghi số điện thoại, tên khách vào kho mã"
+   ],
+   "xong": [
+    "Cố ý làm hỏng một chỗ thì đúng ca đó báo",
+    "Chạy trong bộ kiểm trên GitHub"
+   ]
+  },
+  {
+   "ma": "KH-22",
+   "chang": "c1",
+   "loai": "ma",
+   "ten": "Đo chất lượng đủ 54 agent",
+   "chu": "Ngoài điểm cộng, mỗi agent có tỷ lệ đạt lần đầu và số lần phải làm lại. Ba phòng Marketing, Media, Quảng cáo tính từ việc đã được người duyệt.",
+   "sp": [
+    "SP-18"
+   ],
+   "ai": "th",
+   "kiem": "kiem-thu",
+   "co": "Vừa",
+   "den": "2027-01-24",
+   "sau": [],
+   "phai": [
+    "Tính từ Sổ và lượt Trợ lý chuyên môn đang có, không ai chấm tay",
+    "Dưới 10 việc thì ghi Chưa đủ số",
+    "Một việc chỉ tính một lần cho mỗi agent"
+   ],
+   "khong": [
+    "Chặn việc theo cấp bậc",
+    "Cho điểm đổi quyền",
+    "Tạo thêm bộ mã agent khác"
+   ],
+   "xong": [
+    "Đủ 54 agent có hồ sơ, ai chưa có việc thì ghi rõ",
+    "Việc bị trả lại làm giảm tỷ lệ đạt đúng người"
+   ]
+  },
+  {
+   "ma": "KH-23",
+   "chang": "c2",
+   "loai": "ma",
+   "ten": "Chấm AI soạn tin bằng tình huống mẫu",
+   "chu": "Bộ 50 tới 100 tình huống bịa theo kiểu thật: sai chính tả, hỏi giá, đơn hoàn, cố lừa AI. Đổi model hay câu lệnh thì chấm lại.",
+   "sp": [
+    "SP-12",
+    "SP-18"
+   ],
+   "ai": "lc",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-02-10",
+   "sau": [
+    "KH-21"
+   ],
+   "phai": [
+    "Hỏi chủ dự án trần tiền mỗi lần chấm trước khi gọi AI",
+    "Chấm riêng: đúng món, không bịa giá, không lộ thông tin"
+   ],
+   "khong": [
+    "Dùng hội thoại thật của khách",
+    "Để AI tự chấm câu của chính nó rồi coi là đạt"
+   ],
+   "xong": [
+    "Có bảng điểm từng lần chấm, so được hai model",
+    "Ca lừa AI lấy khóa hay dữ liệu đều bị chặn"
+   ]
+  },
+  {
+   "ma": "KH-24",
+   "chang": "c2",
+   "loai": "ma",
+   "ten": "Sổ thử nghiệm quảng cáo",
+   "chu": "Mỗi lần lên, nhân, tăng, tắt camp ghi giả thuyết, rồi máy điền kết quả sau 1, 3, 7 ngày và người ghi bài học.",
+   "sp": [
+    "SP-06"
+   ],
+   "ai": "th",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-02-12",
+   "sau": [],
+   "phai": [
+    "Tách ROAS ước tính sau hoàn và ROAS đơn đã giao",
+    "Chưa có số thì để trống",
+    "Chi vượt 150% ngân sách ngày hoặc trang đích hỏng thì báo chuông"
+   ],
+   "khong": [
+    "Tự bật, tắt camp hay đổi tiền",
+    "Dùng số đơn đã giao để tắt camp trong 3 ngày đầu"
+   ],
+   "xong": [
+    "Một lần thử bịa có đủ ba mốc và bài học",
+    "Số khớp với màn quảng cáo đang có"
+   ]
+  },
+  {
+   "ma": "KH-25",
+   "chang": "c3",
+   "loai": "ma",
+   "ten": "Chi phí AI theo từng khách thuê",
+   "chu": "Bàn điều hành thấy mỗi khách thuê tốn bao nhiêu tiền AI mỗi tháng và khi nào gần chạm trần.",
+   "sp": [
+    "SP-07",
+    "SP-16"
+   ],
+   "ai": "th",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-03-10",
+   "sau": [
+    "KH-05"
+   ],
+   "phai": [
+    "Chỉ lấy số lần, token và tiền",
+    "Báo khi tới 80% trần"
+   ],
+   "khong": [
+    "Lấy nội dung câu hỏi, câu trả lời",
+    "Tự nâng trần"
+   ],
+   "xong": [
+    "Tổng ở Bàn điều hành khớp với từng bản khách thử"
+   ]
+  },
+  {
+   "ma": "KH-26",
+   "chang": "c2",
+   "loai": "ma",
+   "ten": "Xóa hoặc ẩn danh một khách theo yêu cầu",
+   "chu": "Khách mua hàng đòi xóa thông tin thì che tên, số, địa chỉ ở mọi nơi, tổng đơn và doanh thu giữ nguyên.",
+   "sp": [
+    "SP-14",
+    "SP-10"
+   ],
+   "ai": "lc",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Lớn",
+   "den": "2027-02-14",
+   "sau": [
+    "KH-06"
+   ],
+   "phai": [
+    "Hỏi chủ dự án duyệt riêng trước khi viết, vì có xóa dữ liệu",
+    "Theo ý kiến luật sư về phần phải giữ và thời hạn",
+    "Chỉ người được giao quyền, gõ mật khẩu, có nhật ký"
+   ],
+   "khong": [
+    "Xóa dòng đơn hàng",
+    "Để nhân viên bán hàng tự làm"
+   ],
+   "xong": [
+    "Tìm theo số cũ không ra ở màn, tin nhắn, tệp tải",
+    "Doanh thu trước và sau khớp từng đồng",
+    "Khôi phục bản sao cũ thì khách đã ẩn vẫn được ẩn lại"
+   ]
+  },
+  {
+   "ma": "KH-27",
+   "chang": "c1",
+   "loai": "nguoi",
+   "ten": "Quyết kho mã để công khai hay riêng",
+   "chu": "Kho mã đang công khai nên ai cũng chép được phần mềm và thấy tên các dự án. Cần quyết trước khi bán.",
+   "sp": [
+    "SP-10",
+    "SP-17"
+   ],
+   "ai": "Chủ dự án",
+   "kiem": "lc",
+   "co": "Nhỏ",
+   "den": "2027-01-15",
+   "sau": [],
+   "phai": [
+    "Đội báo trước máy chủ tự lấy bản và lượt kiểm trên GitHub bị ảnh hưởng gì"
+   ],
+   "khong": [
+    "Đổi chế độ kho khi máy chủ chưa có cách lấy bản riêng"
+   ],
+   "xong": [
+    "Có quyết định, máy chủ vẫn tự lấy được bản mới"
+   ]
+  },
+  {
+   "ma": "KH-28",
+   "chang": "c4",
+   "loai": "ma",
+   "ten": "Vai sơ cứu sự cố khách thuê",
+   "chu": "Gom mã lỗi và số đếm của khách đang báo sự cố, gợi ý nguyên nhân và bài hướng dẫn cho người trực.",
+   "sp": [
+    "SP-13",
+    "SP-07"
+   ],
+   "ai": "lc",
+   "kiem": "bao-mat, kiem-thu",
+   "co": "Vừa",
+   "den": "2027-05-30",
+   "sau": [
+    "KH-09",
+    "KH-12"
+   ],
+   "phai": [
+    "Chỉ đọc mã lỗi, số đếm, lần sống gần nhất",
+    "Người trực bấm mới trả lời khách"
+   ],
+   "khong": [
+    "Đọc khách hàng, đơn hàng của công ty thuê",
+    "Tự sửa máy chủ"
+   ],
+   "xong": [
+    "Năm sự cố hay gặp đều có gợi ý đúng bài",
+    "Thử xin dữ liệu khách thì bị từ chối"
+   ]
+  },
+  {
+   "ma": "KH-29",
+   "chang": "c4",
+   "loai": "nguoi",
+   "ten": "Quyết có bán bản khách tự cài hay không",
+   "chu": "Bản cài trên máy của khách cần giấy phép, cách lên bản và người hỗ trợ riêng. Quyết sau khi nghe nhóm khách đầu tiên.",
+   "sp": [
+    "SP-03",
+    "SP-04"
+   ],
+   "ai": "Chủ dự án",
+   "kiem": "lc",
+   "co": "Nhỏ",
+   "den": "2027-04-15",
+   "sau": [
+    "KH-12",
+    "KH-27"
+   ],
+   "phai": [
+    "Đếm bao nhiêu khách thật sự hỏi bản tự cài"
+   ],
+   "khong": [
+    "Nhận tiền bản tự cài trước khi quyết"
+   ],
+   "xong": [
+    "Có quyết định và lý do, SP-03 ghi đúng theo đó"
    ]
   }
  ]

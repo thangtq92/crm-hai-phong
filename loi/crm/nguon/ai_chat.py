@@ -193,6 +193,8 @@ def _hop(v, ds):
 
 def kiem(db, d, tin):
     """Đối chiếu trả lời của AI với danh mục và số tin thật. Món không có trong danh mục thì giữ lời tả, bỏ mã."""
+    if d.get('muc') not in MUC:  # ô bắt buộc trong khuôn gửi AI; thiếu hay lạ là trả lời sai khuôn, không ghi đè kết quả cũ bằng giá trị mặc định
+        raise ValueError('sai khuôn')
     kho = {bo_dau(s['ma']): s for s in hang.danh_muc(db)}
     mon = []
     for m in (d.get('mon') or [])[:20]:
@@ -201,7 +203,7 @@ def kiem(db, d, tin):
                     'size': _hop(m.get('size'), s['size']) if s else chuoi(m.get('size'), 40), 'so_luong': max(1, min(99, int(m.get('so_luong') or 1)))})
     so = lambda k: [tin[i - 1]['id'] for i in dict.fromkeys(d.get(k) or []) if isinstance(i, int) and 1 <= i <= len(tin) and tin[i - 1]['ben'] == 'khach'][:5]
     gia = d.get('gia_bao')
-    return {'muc': d['muc'] if d.get('muc') in MUC else 'am', 'tom_tat': chuoi(d.get('tom_tat'), 500), 'chot': d.get('chot') is True, 'mon': mon, 'thieu': [chuoi(t, 60) for t in (d.get('thieu') or [])[:8] if chuoi(t, 60)],
+    return {'muc': d['muc'], 'tom_tat': chuoi(d.get('tom_tat'), 500), 'chot': d.get('chot') is True, 'mon': mon, 'thieu': [chuoi(t, 60) for t in (d.get('thieu') or [])[:8] if chuoi(t, 60)],
             'ban_khoan': chuoi(d.get('ban_khoan'), 300), 'goi_y': chuoi(d.get('goi_y'), 1000), 'tin_chung': so('tin_chung'), 'tin_dia_chi': so('tin_dia_chi'), 'gia_bao': gia if isinstance(gia, int) and 0 < gia < 10**9 else None}
 
 
@@ -237,7 +239,7 @@ def doc_hoi_thoai(hid):
             chu = [b.get('text', '') for b in r.get('content') or [] if b.get('type') == 'text']
             with core.doc() as db:
                 kq = kiem(db, json.loads(chu[-1]), tin)
-        except (ValueError, IndexError, TypeError, KeyError, AttributeError):
+        except (ValueError, IndexError, TypeError, KeyError, AttributeError, OverflowError):
             loi = 'AI trả lời chưa đúng mẫu'
         except LoiAI as e:
             if e.dung or e.tam:

@@ -2,6 +2,7 @@
 Việc chờ duyệt, lưu tạm, loại trừ, đã xóa, đã xong thì không trả. Khóa không đổi được gì: đọc xong việc vẫn ở nguyên ngăn, sổ ghi là xong thì mới sang Đã xong."""
 import json
 import re
+import unicodedata
 
 from . import nen, phieu_lenh as P, trao_doi_anh, yc_anh as A, yc_duyet as Y, yc_phieu
 from .nen import Loi, bay_gio, route, rows
@@ -11,22 +12,68 @@ TOI_DA = 100
 DOC = Khoa('yc_tu_xa', 'hpy_', 'Khóa đọc yêu cầu', 60)
 DOC.loi_doc('/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/tu-xa/anh')
 
-_CHE = ((re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+'), '[email]'), (re.compile(r'(?<![\w.])(?:\+?84|0)(?:[ .-]?\d){9}(?!\d)'), '[số điện thoại]'),
-        (re.compile(r'(?i)(mật khẩu|mat khau|password|token|api key)(\s*(?::|=|là)\s*)\S+'), r'\1\2[đã che]'), (re.compile(r'\b(?:sk|hp[a-z])[-_][\w-]{16,}'), '[khóa]'))
+_NHAN = r'mật\s{0,3}khẩu|mat\s{0,3}khau|password|passwd|api[\s_-]?key'
+_TAT = r'pass|pwd|mk|pw'
+_DAU, _NOI = r'(?i)(?<![^\W_])', r"""["']?\s{0,9}(?:(?:là\s{0,3})?[:=：]|là(?!\w))\s{0,9}["']?"""  # nhãn có thể đứng sau dấu gạch dưới: DB_PASSWORD, access_token
+_MK = (re.compile(rf'{_DAU}(?:{_NHAN}|token){_NOI}([^\s"\']\S*)'),
+       # nhãn viết tắt, hoặc có vài chữ chen giữa (mật khẩu đăng nhập: ...): chỉ che khi phần sau có chữ số, kẻo che nhầm câu thường
+       re.compile(rf'{_DAU}(?:(?:{_NHAN}|token|secret|kh[óo][aá](?!\s+học))(?:[ \t]{{1,3}}[^\W\d_]{{1,20}}){{0,4}}?|{_TAT}){_NOI}((?=\S{{0,99}}\d)[^\s"\']\S{{3,}})'),
+       # không có dấu nối: phải vừa có chữ vừa có số
+       re.compile(rf'{_DAU}(?:{_NHAN}|{_TAT}|bearer)\s{{1,9}}((?=\S{{0,99}}\d)(?=\S{{0,99}}[A-Za-z])\S{{6,}})'))
+_CHE = ((re.compile(r'(://[^\s:/@]{1,99}:)[^\s@/]{1,99}@'), r'\1[đã che]@'), (re.compile(r'(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+'), '[email]'),
+        (re.compile(r'-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----[^-]*(?:-----END [A-Z ]{0,30}-----)?'), '[khóa]'), (re.compile(r'\b\d{8,10}:[\w-]{30,}'), '[khóa]'),
+        (re.compile(r'(?<![\w.])\(?(?:\+?84|0084|0)(?:[ .()-]{0,2}\d){9}(?!\d)'), '[số điện thoại]'),
+        (re.compile(r'\b(?=[\w-]{0,200}\d)(?:(?:sk|hp[a-z]|cshk|gh[opsur]|github_pat|glpat|GOCSPX|xox[a-z])[-_]|EAA|AIza|AKIA)[\w-]{16,}'), '[khóa]'),
+        (re.compile(r'\b(?=.{0,28}[A-Za-z])(?:[A-Za-z0-9]{4} ){5}[A-Za-z0-9]{4}\b', re.A), '[khóa]'))
+CHE_MK = '[đã che]'
 
 
-def che(chu):
-    """Che email, số điện thoại, mật khẩu, khóa lỡ nằm trong câu yêu cầu trước khi gửi ra ngoài. Giữ nguyên các chữ và số khác vì đó là nội dung việc."""
+def _deu(chu):
+    """Chữ về một dạng: bỏ ký tự ẩn, mọi kiểu dấu cách, gạch nối thành kiểu thường, để không lọt phép tìm."""
+    chu = P.bo_an(unicodedata.normalize('NFC', chu or ''))
+    return ''.join({'Zs': ' ', 'Pd': '-', 'Nd': str(unicodedata.decimal(c, c))}.get(unicodedata.category(c), c) for c in chu)
+
+
+def _bi_mat(chu):
+    """Các mật khẩu, khóa đứng ngay sau nhãn của nó. Chữ trơn không có số hay ký tự lạ thì bỏ qua, kẻo che lan ra chữ thường ở chỗ khác."""
+    ds = {t.rstrip('.,;:!?)"\'') for mau in _MK for t in mau.findall(_deu(chu))}
+    return {t for t in ds if len(t) >= 4 and CHE_MK not in t and not t.isalpha() and not (t.isdigit() and len(t) < 6)}
+
+
+def che(chu, them=()):
+    """Che email, số điện thoại, mật khẩu, khóa lỡ nằm trong câu yêu cầu trước khi gửi ra ngoài. Giữ nguyên các chữ và số khác vì đó là nội dung việc.
+    them: mật khẩu đã thấy ở phần khác của cùng việc, che cả khi ở đây không có nhãn đi kèm."""
+    chu = _deu(chu)
+    for mau in _MK:
+        chu = mau.sub(lambda m: m[0] if m[1].startswith(CHE_MK[:3]) else m[0][:m.start(1) - m.start()] + CHE_MK, chu)
+    for t in sorted(them, key=len, reverse=True):
+        chu = chu.replace(t, CHE_MK)
     for mau, thay in _CHE:
-        chu = mau.sub(thay, chu or '')
+        chu = mau.sub(thay, chu)
     return chu
 
 
+def _gop(v):
+    return '\n'.join(v) if isinstance(v, list) else v or ''
+
+
+def lo_ra(r, p):
+    """Mật khẩu thấy ở bất kỳ phần nào của một việc: tiêu đề, nội dung, từng mục phiếu."""
+    return set().union(*(_bi_mat(t) for t in (r['tieu'], r['hoi'], *map(_gop, (p or {}).values()))))
+
+
 def che_phieu(r, p, chot):
-    """Che TRƯỚC khi tách: nhãn và mật khẩu nằm hai dòng thì tách rồi mới che là lọt."""
+    """Che TRƯỚC khi tách: nhãn và mật khẩu nằm hai dòng thì tách rồi mới che là lọt. Phiếu đã chốt thì nhãn và mật khẩu có thể ở hai mục khác nhau, nên tìm trong cả việc rồi che ở mọi mục."""
+    lo = lo_ra(r, p)
     if not chot:
-        return P.tach(che(r['hoi']), che(r['tieu']))
-    return {k: che('\n'.join(v)).split('\n') if v and isinstance(v, list) else che(v) if v else v for k, v in p.items()}
+        return P.tach(che(r['hoi'], lo), che(r['tieu'], lo))
+    return {k: che(_gop(v), lo).split('\n') if v and isinstance(v, list) else che(v, lo) if v else v for k, v in p.items()}
+
+
+def _sach(r, p, chot):
+    """Ba phần chữ của một việc, đã che cùng một lượt."""
+    lo = lo_ra(r, p)
+    return {'tieu': che(r['tieu'], lo), 'hoi': che(r['hoi'], lo), 'phieu': che_phieu(r, p, chot)}
 
 
 def _dang_lam():
@@ -55,7 +102,7 @@ def tu_xa(x):
     ds, dp = _dang_lam(), pl_dieu_phoi.cho_coder()
     ds.sort(key=lambda r: r['id'] not in dp['yc'])  # việc đã chỉ đích danh ai làm thì không bao giờ bị cắt
     anh, phieu = A.cua([r['khoa'] for r in ds[:TOI_DA]]), yc_phieu.cua(ds[:TOI_DA])
-    return {'luc': bay_gio(), 'tong': len(ds), 'tu_giao_cho': kd_tu_giao.chua_cho_len(), 'chuyen': [c | {'viec': che(c['viec'])} for c in dp['chuyen']], 'thu_tu': dp['thu_tu'], 'ds': [{'ma': Y.ma(r['id']), 'giao_cho': dp['yc'].get(r['id'], ''), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': che(r['tieu']), 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': che(r['hoi']), 'phieu': che_phieu(r, *phieu[r['id']]), 'phieu_chot': phieu[r['id']][1], 'duyet_luc': r['doi'], 'gui': r['gui'], 'tu_giao': r['khoa'].startswith(kd_tu_giao.DAU + '#'),
+    return {'luc': bay_gio(), 'tong': len(ds), 'tu_giao_cho': kd_tu_giao.chua_cho_len(), 'chuyen': [c | {'viec': che(c['viec'])} for c in dp['chuyen']], 'thu_tu': dp['thu_tu'], 'ds': [{'ma': Y.ma(r['id']), 'giao_cho': dp['yc'].get(r['id'], ''), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), **_sach(r, *phieu[r['id']]), 'phieu_chot': phieu[r['id']][1], 'duyet_luc': r['doi'], 'gui': r['gui'], 'tu_giao': r['khoa'].startswith(kd_tu_giao.DAU + '#'),
             'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds[:TOI_DA]]}
 
 

@@ -1,0 +1,12 @@
+/* Hộp Danh mục chức năng (js/chuc-nang.js), dùng chung cho dự án và Trung tâm */
+@media (min-width: 861px) { .hop.cn-hop { width: min(1120px, calc(100vw - 32px)); } }
+.cn-hop [data-cn-than] { min-height: min(56vh, 520px); } /* gõ tìm thì hộp không co giật theo số kết quả */
+.cn-tim { position: sticky; top: 0; z-index: 2; margin: 0 0 14px; background: var(--mat); } .cn-tim .icon { position: absolute; left: 13px; top: 13px; width: 20px; height: 20px; color: var(--chu-mo); pointer-events: none; } .cn-tim input { width: 100%; min-height: 46px; padding-left: 42px; font-size: 16px; }
+.cn-cot { columns: 250px; column-gap: 14px; }
+.cn-cot section { break-inside: avoid; margin: 0 0 14px; padding: 12px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--nen); } .cn-cot h3 { margin: 0 6px 6px; font-size: 13px; font-weight: 700; color: var(--chinh); }
+.cn-cot ul, .cn-kq { margin: 0; padding: 0; list-style: none; }
+.cn-man { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 6px; border-radius: 8px; color: var(--chu); font-weight: 600; text-decoration: none; } .cn-hop .icon, .cn-anh { flex: none; width: 19px; height: 19px; } .cn-anh { object-fit: contain; border-radius: 4px; } .cn-man .icon { color: var(--chinh); }
+.cn-phu { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 6px 29px; } .cn-phu a { padding: 3px 7px; border-radius: 6px; color: var(--chu-mo); font-size: 13px; text-decoration: none; }
+.cn-man:hover, .cn-phu a:hover, .cn-kq a:hover, .cn-kq li:first-child a { background: var(--chinh-nhat); color: var(--chinh); }
+.cn-kq a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 12px; border-radius: 10px; color: var(--chu); text-decoration: none; } .cn-kq small { margin-left: auto; color: var(--chu-mo); text-align: right; }
+@media (max-width: 860px) { .cn-man { min-height: 44px; } .cn-phu { gap: 4px; } .cn-phu a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; background: var(--mat); } .cn-kq a { min-height: 52px; } }

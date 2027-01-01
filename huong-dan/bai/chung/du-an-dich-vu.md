@@ -4,7 +4,7 @@ hoi: Nhận làm dự án cho khách là công ty, theo dõi ai làm, ai duyệt
 tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gán người làm và hạn. Mỗi hạng mục đi qua hai lần duyệt, nhìn một màn là biết đang chờ ai.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan, bao-cao-nguoi
-tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/crm/dv_nhap_nguoi.py, loi/crm/dv_nhap_ghi.py, loi/crm/dv_nhap_sua.py, loi/crm/dv_ben_khach.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_loc_ky.py, loi/web/js/dv-loc-ky.js, loi/crm/dv_bct_ky.py, loi/crm/dv_ky_hd.py, loi/crm/api_dv_mau.py, loi/crm/kho_mau.py, loi/web/js/dv-mau.js, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py, loi/crm/dv_roadmap.py, loi/crm/api_dv_roadmap.py, loi/web/js/dv-roadmap.js
+tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/crm/dv_nhap_nguoi.py, loi/crm/dv_nhap_ghi.py, loi/crm/dv_nhap_sua.py, loi/crm/dv_ben_khach.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_loc_ky.py, loi/web/js/dv-loc-ky.js, loi/crm/dv_bct_ky.py, loi/crm/dv_ky_hd.py, loi/crm/api_dv_mau.py, loi/crm/kho_mau.py, loi/web/js/dv-mau.js, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py, loi/crm/dv_roadmap.py, loi/crm/api_dv_roadmap.py, loi/web/js/dv-roadmap.js, loi/crm/dv_ai.py, loi/crm/dv_ai_doi.py, loi/crm/dv_ai_duyet.py, loi/crm/dv_ai_nhip.py, loi/crm/api_dv_ai.py, loi/web/js/dv-ai.js
 tiep: phoi-hop-hai-ben, cong-doi-tac, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
@@ -63,16 +63,31 @@ Kế hoạch mới nhập thường chưa có người làm. Không cần mở t
 
 1. Ở [[Danh sách]], tích các hạng mục cùng giao cho một người.
 2. Bấm [[Giao, đặt hạn]] ở thanh hiện ra bên dưới.
-3. Chọn người làm, hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi. Chưa biết hạn vẫn giao được, đặt hạn sau. Việc đã giao và đã có hạn thì đổi được hạn, không xóa được.
+3. Chọn nhân sự AI hoặc người trong dự án, rồi hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi. Chưa biết hạn vẫn giao được, đặt hạn sau. Việc đã giao và đã có hạn thì đổi được hạn, không xóa được.
 
 :::hinh dv-giao-loat Giao nhiều hạng mục cùng lúc
-nguoi | [[Người làm]] | Người này nhận phiếu giao việc ngay.
+nguoi | Người làm | Chọn ở [[Giao cho nhân sự AI]] hoặc [[Hoặc người trong dự án]]. Người thật nhận phiếu giao việc ngay.
 han | [[Hạn chung]] | Đặt một hạn cho mọi hạng mục đã tích.
 lui | [[Hoặc dời hạn đang có]] | Dự án chậm thì dời cả loạt, giữ khoảng cách giữa các việc.
 ok | [[Áp dụng]] | Có một hạng mục không hợp lệ thì cả loạt chưa đổi, CRM nói rõ vướng ở đâu.
 :::
 
 Hạng mục đã xong trong số đã tích thì giữ nguyên người làm và hạn, để thành tích cũ không bị sửa. Người nhận từ ba việc một lượt chỉ có một chuông chung, và không bị đếm 30 phút phản hồi cho từng việc.
+
+### Giao cho nhân sự AI
+
+Dự án chưa có nhân viên vẫn chạy được. Khi giao một việc hay nhiều việc, chọn [[Nhân sự AI]] rồi chọn đúng vai, hoặc để [[Tự chọn đúng người cho từng việc]]. Việc lớn thì giao cho Leader của phòng, Leader tự chia cho đội.
+
+1. AI đọc tên việc, mô tả, thế nào là xong, rồi làm thật bằng Trợ lý chuyên môn.
+2. Làm xong, AI tự giao tiếp cho đồng đội: Leader chia, biên tập viết, kiểm duyệt soát. Bạn không phải chuyển từng bước.
+3. Bước cuối xong thì hạng mục sang chờ duyệt, kết quả nằm sẵn trong đó. Bạn bấm [[Duyệt]] hoặc trả lại kèm góp ý. Trả lại thì AI sửa theo góp ý rồi nộp lại.
+4. Duyệt xong, việc chỉ người thật làm được như đăng nhập, ký, trả tiền, đăng bài thành một hạng mục riêng, có sẵn danh sách để tích.
+
+Mở hạng mục, xem [[Đội AI làm]] để biết ai đã làm gì, giao cho ai, bài ra sao. AI bị dừng thì bấm [[Cho chạy lại]]. Muốn lấy việc về thì bấm [[Dừng AI]] hoặc giao cho người khác. Hoãn hạng mục thì AI cũng nghỉ, bỏ hoãn là tự làm tiếp.
+
+:::luu-y
+Cần nối AI một lần ở Trợ lý chuyên môn, mục Kết nối. Chưa nối, hết số lượt hay hết số tiền trong ngày thì việc vẫn nhận và nằm trong hàng, CRM ghi rõ vì sao. Cùng lúc chạy tối đa {{loi/crm/dv_ai.py:SONG}} việc, mỗi lần giao tối đa {{loi/crm/dv_ai.py:BUOC_TOI_DA}} bước. AI không tự duyệt, không tự đăng, không tự trả tiền.
+:::
 
 ### Nhiều người làm chung một hạng mục
 

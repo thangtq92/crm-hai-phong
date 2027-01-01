@@ -11,7 +11,7 @@
   let nay_ = null; /* số mới nhất, để bảng chọn dự án biết tên và logo */
   on(document, 'click', '[data-pmk-den]', b => App.menu(b, b.dataset.pmkO.split(',').map(m => nay_?.du_an.find(x => x.ma === m)).filter(Boolean).map(x => ({ ten: x.ten, anh: x.logo, icon: 'hop', lam: () => { b.closest('dialog')?.close(); pmkMo(b.dataset.pmkDen.replace('{ma}', x.ma)); } }))));
   const hoSo = (d, v) => App.modal({ tieuDe: `${v.nguoi}, ${v.ten}`, huongDan: 'phong-marketing', than: html`<div class="pmk-hs">${mat(v)}<div><b>${v.viec}.</b><p class="mo">${noi(v, d)}</p></div></div>
-    <dl class="pmk-dl"><div><dt>Nhận</dt><dd>${v.nhan}</dd></div><div><dt>Trả</dt><dd>${v.tra}</dd></div><div><dt>Không làm</dt><dd>${v.khong}</dd></div>
+    <dl class="pmk-dl"><div><dt>Chất lượng</dt><dd>${d.co_so ? v.chat.chu : 'Chưa có số'}</dd></div><div><dt>Nhận</dt><dd>${v.nhan}</dd></div><div><dt>Trả</dt><dd>${v.tra}</dd></div><div><dt>Không làm</dt><dd>${v.khong}</dd></div>
     ${v.buoc.length ? html`<div><dt>Bước</dt><dd>${v.buoc.map(n => d.buoc[n - 1].ten).join(', ')}</dd></div>` : ''}</dl>
     ${d.da && d.co_so ? html`<p class="pmk-nut">${pmkDen(v.nay ? v.o : d.dv, v.nay ? giao(d, v) : '/{ma}/#tro-ly-cm?tab=kho', html`${icon(v.nay ? 'them' : 'dich')}<span>${v.nay ? 'Giao việc' : 'Nạp đội vào dự án'}</span>`, 'nut chinh')}</p>` : ''}` });
   const nghen = ds => html`<ul class="pmk-nghen">${ds.map(n => html`<li><a href="${n.dich}" class="${MUC[n.muc] || ''}"><b>${n.chu}</b><span>${n.cach}</span></a></li>`)}</ul>`;

@@ -85,6 +85,10 @@ def _hm_lam(db, k, ai, ten):
 def _hm_tt(k, v):
     cu, (tt, sua), luc = k.cu, tt_hm(v, k.nay('ben') == 'khach' or not k.nay('khach_duyet')), bay_gio()
     ten = lambda t: 'Cần sửa' if t == dv.LAM and k.cot.get('tra') else dv.TT[t]  # noqa: E731
+    if cu['ap_id'] and not cu['ap_dat']:
+        if tt != cu['tt'] or sua:
+            k.giu.append('Đi theo đơn ở Xưởng ấn phẩm nên giữ nguyên trạng thái')
+        return
     if cu['tt'] == dv.XONG:
         if tt != dv.XONG and (sua or y(v.get('tt', '')) or v.get('tt_duyet')):
             k.giu.append('Đã xong trong CRM nên giữ nguyên trạng thái')
