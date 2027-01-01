@@ -6,7 +6,7 @@ import re
 import time
 
 from . import du_an, nen, on_dinh, on_dinh_goc as G, on_dinh_pa as PA, so_loi, suc_khoe
-from .nen import Loi, lui_ngay
+from .nen import Loi, lui_ngay, tu_gio
 
 HOI, CHAM_MS = 5, 1000  # hỏi thử mỗi dự án mấy lần; trả lời lâu hơn chừng này là chậm
 IT_LUOT, HONG_IT, HONG_PT, P95 = 30, 3, 2, 3000  # đường ít lượt quá thì chưa kết luận chậm; số lượt hỏng, phần trăm hỏng, p95 (ms) bắt đầu tính
@@ -44,15 +44,15 @@ def _so_loi(s, kho, ma):
 def _duong(c, kho, ma):
     """Đường API hỏng nhiều hoặc chậm trong 24 giờ qua."""
     ra = []
-    for r in suc_khoe._toc(c, lui_ngay(1)[:13])['duong']:
+    for r in suc_khoe._toc(c, tu_gio(1))['duong']:
         if r['ma'] != ma or 'Tệp giao diện' in r['duong']:
             continue
         cho = {k: v for k, v in G.cho_ma(kho, ma, r['duong']).items() if k != 'yeu'} | {'duong': r['duong']}
         pt = 100 * r['hong'] / r['lan']
         if r['hong'] >= HONG_IT and pt >= HONG_PT:
-            ra.append(_v(f"hong_duong-{ma}-{r['duong']}", 'loi', 'nguy' if pt >= 10 else 'canh', f"{r['duong']} trả lỗi máy chủ", [f"{G.so(r['hong'])} trong {G.so(r['lan'])} lượt bị hỏng trong 24 giờ ({pt:.0f}%)"], cho, luc=lui_ngay(1)[:13]))
+            ra.append(_v(f"hong_duong-{ma}-{r['duong']}", 'loi', 'nguy' if pt >= 10 else 'canh', f"{r['duong']} trả lỗi máy chủ", [f"{G.so(r['hong'])} trong {G.so(r['lan'])} lượt bị hỏng trong 24 giờ ({pt:.0f}%)"], cho, luc=tu_gio(1)))
         elif r['lan'] >= IT_LUOT and (r['p95'] or 0) >= P95:
-            ra.append(_v(f"cham_duong-{ma}-{r['duong']}", 'cpu', 'canh', f"{r['duong']} mở chậm", [f"5% lượt chậm nhất từ {G.giay(r['p95'])}, lâu nhất {G.giay(r['lau'])}, trong {G.so(r['lan'])} lượt 24 giờ qua"], cho, luc=lui_ngay(1)[:13]))
+            ra.append(_v(f"cham_duong-{ma}-{r['duong']}", 'cpu', 'canh', f"{r['duong']} mở chậm", [f"5% lượt chậm nhất từ {G.giay(r['p95'])}, lâu nhất {G.giay(r['lau'])}, trong {G.so(r['lan'])} lượt 24 giờ qua"], cho, luc=tu_gio(1)))
     return ra
 
 

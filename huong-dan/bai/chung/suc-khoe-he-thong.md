@@ -209,7 +209,7 @@ Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu �
 Khối [[Cải tiến mỗi ngày]] nằm trong [[Chi tiết kỹ thuật]], chỉ Chủ hệ thống thấy. CRM lấy số đo của hôm qua, so với bảy ngày trước đó rồi chọn tối đa năm chỗ:
 
 - Màu đỏ: chỗ có lượt hỏng, sửa trước.
-- Lượt mở đúng lúc dự án mở lại hoặc bị tắt theo lệnh không tính là hỏng. Số lượt đó ghi cạnh dòng [[Lượt mở bị hỏng]] ở nhóm [[Tốc độ]]. Dự án tự chết hay trả lời quá lâu thì vẫn tính là hỏng.
+- Lượt mở đúng lúc dự án mở lại hoặc bị tắt theo lệnh không tính là hỏng. Số lượt đó ghi cạnh dòng [[Lượt mở bị hỏng]] ở nhóm [[Tốc độ]]. Dòng này luôn đếm 24 giờ qua. Tệp giao diện, ảnh tải hỏng thì ghi thành số riêng, không cộng vào lượt mở. Dự án tự chết hay trả lời quá lâu thì vẫn tính là hỏng.
 - Màu vàng: chỗ chậm hẳn so với tuần trước.
 - Màu xanh: chỗ đang ổn nhưng nhiều người chờ nhất, làm nhanh thì lợi nhất.
 
@@ -219,7 +219,7 @@ Phần [[RAM theo giờ chạy]] ở cuối khối trả lời một câu: CRM c
 
 ## Xem cả tháng, xuất báo cáo
 
-Chọn [[24 giờ]], [[7 ngày]] hoặc [[30 ngày]] ở phần [[Số đo]], số lượt dùng và các hình đổi theo. Muốn lấy số ra thì bấm nút xuất ở đầu màn:
+Chọn [[24 giờ]], [[7 ngày]] hoặc [[30 ngày]] ở phần [[Số đo]], số lượt dùng và các hình đổi theo. 24 giờ là 24 giờ gần nhất. 7 ngày và 30 ngày tính theo ngày lịch, kể cả hôm nay. Danh sách các mục đã kiểm ở cuối mỗi nhóm luôn đếm 24 giờ qua, không đổi theo nút này. Muốn lấy số ra thì bấm nút xuất ở đầu màn:
 
 - [[Tệp CSV, mở bằng Excel]] khi cần tính thêm hoặc gửi kỹ thuật.
 - [[In hoặc lưu PDF]] khi cần đính kèm báo cáo tháng.
@@ -280,8 +280,8 @@ Nút [[Làm mới cache]] bên cạnh thì khác: nó bỏ các kết quả đan
 Khi một màn bị hỏng, CRM tự ghi lại, nhân viên không cần báo. Sổ không lưu tên, số điện thoại hay nội dung của khách. Chỉ Chủ hệ thống mở được màn này.
 
 :::hinh ht-so-loi Màn Sổ lỗi
-tt | [[Chưa sửa]] | Danh sách cần để ý. Hai thẻ bên cạnh là lỗi đã sửa và lỗi bỏ qua.
-da | [[Tất cả dự án]] | Lọc riêng một dự án.
+tt | [[Chưa sửa]] | Danh sách cần để ý. Dòng nhỏ tách lỗi phần mềm với báo chậm, cảnh báo. Hai thẻ bên cạnh là lỗi đã sửa và lỗi bỏ qua.
+da | [[Tất cả dự án]] | Lọc riêng một dự án, các ô số đổi theo.
 ten | Tên lỗi | Bấm vào để xem gặp ở màn nào, lần đầu lúc nào.
 lan | [[Số lần]] | Nhìn cùng cột [[Người gặp]]. Nhiều người gặp thì sửa trước.
 sua | [[Tự sửa lỗi]] | CRM thử lại từng lỗi rồi nói lỗi nào đã xong.
@@ -292,6 +292,8 @@ Bấm [[Tự sửa lỗi]] trước, rồi đọc kết quả:
 - [[Đã tự sửa]]: xong, không phải làm gì.
 - [[Chưa xong, lát nữa bấm lại]]: chờ một lúc rồi thử lại.
 - [[Cần sửa mã, đã xếp hàng chờ]]: phải có người sửa phần mềm. Báo người phụ trách kỹ thuật.
+
+Số lỗi phần mềm ở ô [[Chưa sửa]] khi xem tất cả dự án bằng số ở dòng Lỗi phần mềm chưa sửa của Sức khỏe hệ thống. Nhiều lỗi quá thì danh sách hiện 500 dòng cần xem trước và ghi rõ tổng số lỗi.
 
 Lỗi được giữ {{trung_tam/so_loi.py:GIU}} ngày. Lỗi đã sửa mà gặp lại thì tự quay về danh sách chưa sửa.
 
