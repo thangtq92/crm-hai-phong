@@ -1,0 +1,73 @@
+[
+ {
+  "id": "lc-0101-diem-thu-hang",
+  "luc": "2027-01-01T10:02",
+  "phien": "Cloud 01/01, lc, Điểm và thứ hạng",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsqVDf2zKzKGM7dkpk",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "claude/project-thread-75lqbp",
+  "hoi": "Xây dựng tính năng quản lý điểm, thứ hạng, các tiêu chí đánh giá, thang bậc nhân sự chính của Hải Phong để chấm điểm trên hệ thống, nhằm phát triển kỹ năng làm việc nhóm, chuyên cần, chăm chỉ, khai thác phần mềm hiệu quả, đề xuất nhiều sáng kiến hay, làm việc hiệu quả, phối hợp chat mọi người hiệu quả, giao việc và xử lý việc nhanh.",
+  "ket_qua": "Màn Điểm và thứ hạng ở Trung tâm: máy tự chấm tám tiêu chí, quản lý rà và nhận xét, Chủ hệ thống chốt tháng, nhân viên đề nghị xem lại, gợi ý lên bậc. Trọng số, mốc, xếp loại, bậc sửa được trên màn.",
+  "loai_vd": "hieu",
+  "van_de": "Dữ liệu công, việc, chat, sáng kiến đã có nhưng nằm rải, không ai nhìn được một người đang mạnh yếu ở đâu. Chủ dự án chưa nói điểm có gắn lương thưởng hay không.",
+  "giai_phap": "Chỉ đọc dữ liệu sẵn có, không bắt ai nhập thêm. Mặc định điểm không đụng tới lương; trọng số và thang bậc là đề xuất, để Chủ hệ thống sửa.",
+  "phat_sinh": "Người kiểm tìm ra bốn lỗi nặng: nghỉ phép, nghỉ việc bị tính trễ; gần như trống dữ liệu vẫn xếp hạng; chốt sót lần chỉnh chen giữa; nhớ đệm giữ số cũ. Đã sửa hết. Để lại: gửi đề nghị lần hai thì câu trả lời lần trước mất khỏi phiếu.",
+  "bai_hoc": "Chấm điểm người thì phải thử ba ca trước: người nghỉ phép cả tháng, người nghỉ việc giữa tháng, tháng chưa có dữ liệu. Chụp số để chốt thì tính trong khóa ghi.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt bộ tiêu chí",
+    "luc": "2027-01-01T10:05"
+   },
+   {
+    "ten": "Người kiểm soát, sửa lỗi",
+    "luc": "2027-01-02T00:20"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "12.2",
+  "phieu": {
+   "muc_tieu": "Chấm điểm, xếp hạng, xếp bậc nhân sự chính ngay trên CRM để mỗi người biết mình cần nâng mặt nào",
+   "pham_vi": "Trung tâm, khu Nhân sự, màn Điểm và thứ hạng",
+   "phai": [
+    "Đủ tám mặt chủ dự án nêu, lấy từ dữ liệu thật",
+    "Có thứ hạng, xếp loại, thang bậc",
+    "Cách chấm sửa được trên màn",
+    "Quản lý rà trước khi chốt, nhân viên được đề nghị xem lại"
+   ],
+   "khong": [
+    "Tự trừ công, đổi lương theo điểm",
+    "Đọc lời tin nhắn, lấy lời khen hay buổi nói chuyện riêng để chấm",
+    "Chấm nhân sự AI",
+    "Ai đó tự chấm mình"
+   ],
+   "xong": [
+    "Điểm nào cũng ghi rõ từ đâu ra",
+    "Thiếu dữ liệu thì để trống, không thành 0",
+    "Người ngoài quyền không mở được phiếu người khác",
+    "Chốt rồi thì đổi trọng số không làm đổi điểm cũ"
+   ],
+   "vi_du": ""
+  },
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "soát độc lập quyền, cách tính, ghi cùng lúc, nhập sai kiểu",
+    "ket_qua": "bốn lỗi nặng, bốn lỗi vừa; đã sửa và chạy lại bài của người kiểm"
+   }
+  ],
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng"
+ }
+]
