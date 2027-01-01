@@ -157,7 +157,8 @@
     "Gộp kho dữ liệu các công ty",
     "Đổi giá, lương, quyền, xóa dữ liệu, mở cổng ra ngoài khi chưa hỏi riêng",
     "Gọi AI hay dịch vụ thật khi kiểm",
-    "Gộp vào main khi chưa kiểm"
+    "Gộp vào main khi chưa kiểm",
+    "Chạy AI thật có tốn tiền để chấm, để kiểm: chủ dự án KHÔNG duyệt ngày 02/01/2027, chỉ dùng AI giả"
    ],
    "xong": [
     "Từng luồng đạt bài kiểm của mình và được agent khác kiểm",
