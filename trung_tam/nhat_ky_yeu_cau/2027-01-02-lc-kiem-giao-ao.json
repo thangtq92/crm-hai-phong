@@ -146,5 +146,159 @@
   "ket_qua": "Đang làm.",
   "van_de": "Không có",
   "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-man-so-lieu",
+  "luc": "2027-01-02T07:00",
+  "tien_trinh": [
+   {
+    "ten": "Soát mọi con số trên màn",
+    "luc": "",
+    "ai": "phan-tich-nghiep-vu"
+   },
+   {
+    "ten": "Chủ dự án xem mẫu màn",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Kiểm tra lại toàn bộ dữ liệu hệ thống cần chính xác tuyệt đối, các con số hiển thị ra phải kiểm tra lại đồng bộ hết. Tôi không chấp nhận việc số liệu ảo, gian lận, biết sai vẫn làm, số không chính xác. Cho tôi riêng 1 màn hình quản lý số liệu trên hệ thống, xem bất thường ở đâu, và tự đưa vào luồng việc xử lý.",
+  "phieu": {
+   "muc_tieu": "Mọi con số có một cách tính, có nguồn, được đối chiếu hằng ngày trên dữ liệu thật; lệch thì thành việc có người xử lý",
+   "pham_vi": "Màn Kiểm tra dữ liệu ở Trung tâm và máy kiểm của từng dự án",
+   "phai": [
+    "Liệt kê mọi con số chính, nơi hiện, cách tính, nguồn",
+    "So cùng một số giữa các màn và với nguồn gốc trên dữ liệu thật",
+    "Bất thường tự thành việc, không tạo trùng, kiểm lại thấy hết mới đóng",
+    "Số chưa kiểm được thì ghi chưa kiểm, không ghi đúng"
+   ],
+   "khong": [
+    "Tự sửa dữ liệu thật để số khớp",
+    "Đổi cách tính tiền khi chủ dự án chưa chọn",
+    "Báo số dữ liệu dựng như số thật"
+   ],
+   "xong": [
+    "Cố ý làm lệch một số trong kho tạm thì màn báo đúng chỗ và sinh đúng một việc",
+    "Sửa xong, lượt kiểm sau tự xác nhận hết",
+    "Nguồn chết thì ghi chưa kiểm được"
+   ],
+   "vi_du": "Doanh số hôm qua ở Tổng quan khác Dashboard dự án: màn ghi hai số, hai cách tính, tạo một việc"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-dashboard-dieu-hanh",
+  "luc": "2027-01-02T07:00",
+  "tien_trinh": [
+   {
+    "ten": "Xem phần đã có, dựng mẫu màn",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án xem mẫu",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Hiện tại hệ thống CRM tổng đang phình rất to, tôi cần màn hình Dashboard tổng hợp đầy đủ để có thể hiểu và điều phối toàn bộ dự án. Bạn tư duy thêm đề xuất làm cho tôi cho phù hợp.",
+  "phieu": {
+   "muc_tieu": "Mở một màn là hiểu tình hình mọi dự án và giao việc được ngay",
+   "pham_vi": "Trung tâm, khu Điều hành",
+   "phai": [
+    "Gom số từ các màn đang có, không tính lại theo cách riêng",
+    "Mỗi khối có câu kết luận và nút làm tiếp",
+    "Mỗi con số có nguồn, giờ lấy, tình trạng đã đối chiếu"
+   ],
+   "khong": [
+    "Thêm một bản số liệu thứ hai",
+    "Xóa màn cũ khi chủ dự án chưa đồng ý"
+   ],
+   "xong": [
+    "Số trên màn bằng số ở màn gốc",
+    "Dự án không trả lời thì ghi chưa có số",
+    "Chủ dự án duyệt mẫu trước khi viết"
+   ],
+   "vi_du": "Dự án có doanh số giảm và đang có ba việc trễ: một dòng, bấm là giao việc"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-tri-thuc-lien-tuc",
+  "luc": "2027-01-02T07:00",
+  "tien_trinh": [
+   {
+    "ten": "Ghi bài học của phiên này",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Các tri thức trong quá trình làm được update liên tục để lần sau làm tốt hơn, tiết kiệm hơn, ...",
+  "phieu": {
+   "muc_tieu": "Mỗi lỗi, mỗi chỗ tốn đều thành bài học được đọc lại đúng lúc",
+   "pham_vi": "Sổ bài học trung_tam/kinh_nghiem",
+   "phai": [
+    "Ghi bài học ngay khi gặp",
+    "Bài nào máy chặn được thì có phép kiểm"
+   ],
+   "khong": [
+    "Ghi trùng bài cũ",
+    "Ghi khóa, tên khách"
+   ],
+   "xong": [
+    "Bài học mới hiện ra khi chạy ai_lam.py với tệp liên quan"
+   ],
+   "vi_du": "Sửa luồng giao đội thì máy nhắc: đã gửi chưa phải là đã nhận"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
  }
 ]

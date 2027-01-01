@@ -230,5 +230,50 @@
   "so": [
    "lc-0201-so-khop-toan-he"
   ]
+ },
+ {
+  "id": "kn-da-gui-chua-phai-da-nhan",
+  "tk": "lc",
+  "mang": "du_lieu",
+  "loi": "CRM ghi Đã giao đội ngay khi mở được phiên Claude, nhưng phiên bị từ chối khóa nên không ai làm việc.",
+  "goc": "Trạng thái đặt lúc gửi đi, không chờ bằng chứng bên nhận đã đọc.",
+  "lam": "Gửi và nhận là hai trạng thái. Chỉ ghi đã nhận khi bên kia gọi lại, quá hạn thì tự báo và trả việc về hàng.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "trung_tam/yc_giao_doi.py",
+   "trung_tam/yc_tu_xa.py",
+   "giao ảo"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-kiem-giao-ao"
+  ]
+ },
+ {
+  "id": "kn-phieu-agent-phai-co-the-task",
+  "tk": "lc",
+  "mang": "quy_trinh",
+  "loi": "Giao agent hai lần đều bị chặn dù lệnh đủ bốn mục.",
+  "goc": "Chốt chặn chỉ đọc phần nằm sau thẻ <task id=...>, thiếu thẻ thì coi như trống hết.",
+  "lam": "Ghi phiếu ra tệp .md có thẻ <task id=...>, rồi lệnh giao chỉ dẫn tới tệp đó. Vừa qua chốt vừa ngắn.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "ban-cat/chan_giao.py"
+  },
+  "tu": [
+   "ban-cat/chan_giao.py",
+   "giao agent"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-tri-thuc-lien-tuc"
+  ]
  }
 ]
