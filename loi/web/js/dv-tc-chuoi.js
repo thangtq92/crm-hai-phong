@@ -17,10 +17,10 @@
   };
 
   /* ---------- Màn một lượt ---------- */
-  const mau = b => b.tt === 'qua' || b.tt === 'dat' ? 'xong' : b.tt === 'hong' ? 'hong' : b.luot ? 'dang' : '';
+  const mau = b => b.tt === 'qua' || b.tt === 'dat' ? 'xong' : b.tt === 'hong' ? 'hong' : b.tt === 'tra_lai' ? '' : b.luot ? 'dang' : '';
   Tc.chuoiBai = r => { const b = r.chuoi?.bai; return b ? html`<details class="tc-ctx tc-chuoi-bai"><summary>${icon('sua')}<span>Bài sẽ thành nháp khi bấm Đạt: <b>${b.ten}</b></span>${icon('xuong')}</summary><div class="tc-bai">${TcChu.md(b.md)}</div></details>` : ''; };
   Tc.chuoiThe = r => {
-    const c = r.chuoi; if (!c) return ''; const nay = c.ds[c.buoc - 1], dau = c.tt === 'xong' ? 'Chuỗi đã xong' : c.tt === 'dung' ? 'Chuỗi đã dừng' : `Chuỗi đang ở bước ${c.buoc} trên ${c.tong}: ${nay.ten}`;
+    const c = r.chuoi; if (!c) return ''; const nay = c.ds[c.buoc - 1], dau = c.tt === 'xong' ? (c.ly ? 'Chuỗi đã duyệt, chưa có bài nháp' : 'Chuỗi đã xong') : c.tt === 'dung' ? 'Chuỗi đã dừng' : `Chuỗi đang ở bước ${c.buoc} trên ${c.tong}: ${nay.ten}`;
     return html`<section class="khoi tc-chuoi" aria-label="Chuỗi bước"><header><div><h3>${dau}</h3>${c.ly ? html`<p role="status">${c.ly}</p>` : ''}</div><div class="nhom-nut">${c.tt !== 'dung' && nay.luot && nay.luot !== r.luot.id ? html`<button type="button" class="nut" data-chuoi-mo="${nay.luot}">Mở bước ${nay.ten}</button>` : ''}${c.tiep ? html`<button type="button" class="nut chinh" data-chuoi-tiep>Làm tiếp</button>` : ''}${c.dung ? html`<button type="button" class="nut" data-chuoi-dung>Dừng chuỗi</button>` : ''}</div></header>
       <ol>${c.ds.map((b, i) => html`<li class="${mau(b)}" ${i + 1 === c.day ? html`aria-current="step"` : ''}>${b.luot ? html`<button type="button" data-chuoi-mo="${b.luot}">${b.ten}</button>` : html`<span>${b.ten}</span>`}${b.cong ? html`<small>${b.cong}</small>` : ''}</li>`)}</ol>
       ${Tc.chuoiBai(r)}</section>`;

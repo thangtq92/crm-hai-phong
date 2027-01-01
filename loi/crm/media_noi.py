@@ -21,26 +21,33 @@ def lay_tu(db, bai_id, kb_id, viec):
     return one(db.execute("SELECT * FROM md_lenh WHERE bai_id=? AND kb_id=? AND viec=? AND tu=1 AND tt IN('cho_duyet_chi','dang_lam') ORDER BY id DESC LIMIT 1", (bai_id, kb_id, viec)))
 
 
+def bo_lenh(db, bai_id):
+    """Video đã duyệt thì lệnh CRM tự tạo mà chưa ai dùng không còn việc gì để làm."""
+    db.execute("UPDATE md_lenh SET tt='huy',tu=0,bao='Video đã duyệt nên không cần nữa',updated=? WHERE bai_id=? AND tu=1 AND tt IN('cho_duyet_chi','cho_tram','dang_lam')", (bay_gio(), bai_id))
+
+
 def _nguoi_dua(x, v):
-    """Bài nháp đứng tên người giữ video nếu họ mở được Lịch nội dung, để người duyệt còn duyệt được bài đó; không thì tên người duyệt."""
-    for u in dict.fromkeys((v['giu_id'], v['boi'])):
+    """Bài nháp đứng tên người giữ video nếu họ mở được Lịch nội dung, để người duyệt còn duyệt được bài đó; không thì tên người duyệt, cũng phải đủ hai quyền đó. Không ai đủ thì ném Loi."""
+    for u in dict.fromkeys((v['giu_id'], v['boi'], x.user['id'])):
         if u:
             try:
                 return dv_mkt.nguoi_goi(x.db, u, 'lich-noi-dung', 'ghi')
             except Loi:
                 continue
-    return x
+    raise Loi('Người giữ video và người duyệt chưa được mở Lịch nội dung. Nhờ người có quyền bấm Đưa vào lịch đăng')
 
 
 def sau_video(x, v, k):
-    """Gọi khi phiên bản video vừa được duyệt. Dự án bán lẻ phải chọn kênh đăng nên người dùng vẫn bấm Đưa vào lịch đăng."""
+    """Gọi khi phiên bản video vừa được duyệt. Dự án bán lẻ phải chọn kênh đăng nên người dùng vẫn bấm Đưa vào lịch đăng. -> câu báo khi chưa tự tạo được, '' là ổn."""
     if not du_an.DV or k['lich_id']:
-        return
+        return ''
     try:
         media_kq.tao_bai(_nguoi_dua(x, v), one(x.db.execute('SELECT * FROM md_kq WHERE id=?', (k['id'],))), v, {})
     except Loi as e:
-        return M.nk(x.db, v['id'], None, 'Chưa tự tạo được bài nháp', e.msg)
+        M.nk(x.db, v['id'], None, 'Chưa tự tạo được bài nháp', e.msg)
+        return f'Chưa tự tạo được bài nháp: {e.msg}'
     sua(x.db, 'md_kq', k['id'], dict(lich_tu=1))
+    return ''
 
 
 def rut_bai(x, v, k):

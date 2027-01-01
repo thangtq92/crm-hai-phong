@@ -70,6 +70,9 @@ def kiem(t):
         nay = dem()
         ok('mất mạng rồi gửi lại: trả đúng bản ghi cũ', mo() == kq[0] and dem() == nay)
         ko('cùng mã mà đổi đề', mo(de='Viết bài khác'), 409)
+        ko('cùng mã mà người khác đứng tên', mo(nguoi_id=viet), 409)
+        ko('thiếu quyền thì 403, không lộ là mã đã mở', mo(nguoi_id=la), 403)
+        ko('thiếu quyền, đổi đề cũng chỉ thấy 403', mo(nguoi_id=la, de='Khác'), 403)
         ko('cùng mã mà đổi ô', mo(o={'chu_de': 'Khác'}), 409)
 
         # ---------- Ba loại việc ----------
@@ -93,6 +96,11 @@ def kiem(t):
         ko('quá 50 mã', hoi(*(f'yc-{i}' for i in range(51))), 400)
         ko('không mã nào', hoi(), 400)
         ko('mã hỏng', hoi('yc-1', "x' OR 1=1"), 400)
+        cu = t.sql('SELECT tt,ly FROM dv_tc_chuoi')[0]
+        t.sql("UPDATE dv_tc_chuoi SET tt='xong',ly='Đã duyệt nhưng chưa tạo được bài nháp: x'")
+        y = hoi('yc-1')[1]['ds'][0]
+        ok('đã duyệt mà chưa có nháp thì không báo đạt trơn', y['tt'] == 'loi' and 'chưa tạo được bài nháp' in y['ly'], y)
+        t.sql('UPDATE dv_tc_chuoi SET tt=?,ly=?', *cu)
         t.sql("UPDATE dv_tc_luot SET tt='huy' WHERE id=(SELECT luot_id FROM dv_tc_yc WHERE ma_gui='yc-2')")
         ok('hủy trong dự án thì báo dừng', hoi('yc-2')[1]['ds'][0]['tt'] == 'dung')
 

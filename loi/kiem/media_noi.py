@@ -47,6 +47,28 @@ def kiem(t):
         r = a.post('media/lenh', id=v2, skill=re)
         ok('chọn cách khác thì thay lệnh tự tạo, không chạy song song', r[0] == 200 and [x[1] for x in lenh(v2)] == ['huy', 'dang_lam'], lenh(v2))
 
+        # Đã duyệt chi thì lệnh không còn là lệnh tạm, người làm không tự thay được
+        v4, kb4 = toi_lam(a)
+        t.sql('UPDATE md_bai SET skill=? WHERE id=?', ton, v4)
+        ql.post('media/kb/duyet', id=kb4, dong_y=True)
+        i4 = lenh(v4)[0][0]
+        ok('duyệt chi thì bỏ dấu tự tạo', ql.post('media/lenh/duyet_chi', id=i4, dong_y=True, tran_chi=1000)[0] == 200 and lenh(v4)[0][1:3] == ('dang_lam', 0), lenh(v4))
+        ko('lệnh đã duyệt chi không bị thay lặng lẽ', a.post('media/lenh', id=v4, skill=re), (409,))
+        ok('và vẫn còn đó', [x[1] for x in lenh(v4)] == ['dang_lam'], lenh(v4))
+
+        # Video làm xong bằng đường khác trong lúc lệnh còn chờ chi
+        v5, kb5 = toi_lam(a)
+        t.sql('UPDATE md_bai SET skill=? WHERE id=?', ton, v5)
+        ql.post('media/kb/duyet', id=kb5, dong_y=True)
+        i5 = lenh(v5)[0][0]
+        a.post('media/kq', id=v5, link=LINK.format(51))
+        ko('video đã có bản để xem thì không duyệt chi nữa', ql.post('media/lenh/duyet_chi', id=i5, dong_y=True, tran_chi=1000), (409,))
+        ql.post('media/kq/duyet', id=a.get('media/bai', id=v5)[1]['kq'][0]['id'], nguon=NGUON)
+        ok('duyệt video thì hủy lệnh tự tạo còn chờ', lenh(v5)[0][1] == 'huy', lenh(v5))
+        ko('không duyệt chi được lệnh đó', ql.post('media/lenh/duyet_chi', id=i5, dong_y=True, tran_chi=1000), (409,))
+        t.sql('UPDATE dv_bai SET bo=1')
+        t.sql('DELETE FROM dv_bai')
+
     # ---------- Video duyệt xong ----------
     a.post('media/kq', id=v, link=LINK.format(11))
     k = a.get('media/bai', id=v)[1]['kq'][0]['id']
@@ -70,6 +92,15 @@ def kiem(t):
     k3 = b.get('media/bai', id=v3)[1]['kq'][0]['id']
     ok('người giữ không mở được lịch: lời duyệt vẫn qua, bài đứng tên người duyệt', ql.post('media/kq/duyet', id=k3, nguon=NGUON)[0] == 200 and b.get('media/bai', id=v3)[1]['kq'][0]['lich_id'])
     ko('mà người đó vẫn không tự đưa bài vào lịch được', b.post('media/kq/lich', id=k3), (403,))
+    # Người duyệt cũng không mở được lịch: không mượn quyền duyệt video để tạo bài
+    d, _ = _nguoi(t, 'chiduyet', 'phong-media', 'media_duyet', 'media_ghi', 'ghi', 'xem_het')
+    v6, kb6 = toi_lam(b)
+    ql.post('media/kb/duyet', id=kb6, dong_y=True)
+    b.post('media/kq', id=v6, link=LINK.format(61))
+    k6, n = b.get('media/bai', id=v6)[1]['kq'][0]['id'], len(bai())
+    r = d.post('media/kq/duyet', id=k6, nguon=NGUON)
+    x = b.get('media/bai', id=v6)[1]
+    ok('KHÔNG AI MỞ ĐƯỢC LỊCH: duyệt vẫn qua, không tạo bài, có câu báo', r[0] == 200 and 'Chưa tự tạo được bài nháp' in (r[1].get('nhac') or '') and len(bai()) == n and x['kq'][0]['tt'] == 1 and not x['kq'][0]['lich_id'] and any('Chưa tự tạo' in y['viec'] for y in x['nk']), (r, x['nk'][:2]))
     t.sql("UPDATE dv_bai SET updated='2099-01-01T00:00:00' WHERE id=(SELECT lich_id FROM md_kq WHERE id=?)", k3)
     ko('bài đã có người sửa thì không tự bỏ', ql.post('media/kq/mo_lai', id=k3), (409,))
     ok('và cả hai còn nguyên', t.sql('SELECT b.bo FROM md_kq k JOIN dv_bai b ON b.id=k.lich_id WHERE k.id=? AND k.tt=1', k3) == [(0,)])

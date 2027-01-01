@@ -1,5 +1,6 @@
 """Một lượt của Trợ lý chuyên môn: tạo, xem, chép tay, chạy lại, duyệt, đưa kết quả đi. Chạy các luồng ở dv_tc_chay.py.
 Người gửi thấy lượt của mình; người duyệt, quản lý, người có quyền xem hết thấy mọi lượt. AI không tự duyệt, người gửi không tự duyệt trừ khi không còn ai khác."""
+import hashlib
 import json
 
 from . import bao_tin, dich_vu, dv_bai, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo
@@ -130,8 +131,9 @@ def mot(x):
         b |= dict(ten=L.TEN.get(b['k'], 'CRM tự soi'), kiem=json.loads(b['kiem']) if b['kiem'] else None)
         buoc.setdefault(so, []).append(b)
     minh = l['nguoi'] == x.user['id'] or T.la_ql(x)
+    l['dau'] = dau(db, i)
     return dict(luot=l, vong=[dict(so=s, gop_y=g, buoc=buoc.get(s, []), may=may[s]) for s, g in gop.items()], lech=R.cau_lech(cuoi), gui=dv_tc_mo.xem(db, l),
-                quyen=dict(duyet=duoc_duyet(x, l), chay_lai=minh and l['tt'] in ('hong', 'cho_duyet', 'tra_lai', 'cho_ai'), huy=minh and l['tt'] not in ('dat', 'huy', 'qua')))
+                quyen=dict(duyet=duoc_duyet(x, l), chay_lai=minh and l['tt'] in ('hong', 'cho_duyet', 'cho_ai'), huy=minh and l['tt'] not in ('dat', 'huy', 'qua')))
 
 
 # ---------- Người gửi điều khiển ----------
@@ -146,14 +148,14 @@ def chay_lai(x, b):
     """{id, buoc?, cong_lam?, cong_kiem?}: không nói bước thì làm lại các bước hỏng; có bước thì làm lại bước đó và mọi bước sau."""
     l, db = lay(x, b.get('id')), x.db
     _cua_minh(x, l)
-    if l['tt'] not in ('hong', 'cho_duyet', 'tra_lai', 'cho_ai'):
+    if l['tt'] not in ('hong', 'cho_duyet', 'cho_ai'):  # tra_lai: đang chờ bài được viết lại ở bước trước của chuỗi
         raise Loi(f"Lượt này {TT[l['tt']]}, không chạy lại được", 409)
     bs = R.cac_buoc(db, l)
     if b.get('buoc'):
         k = _tim_buoc(bs, b['buoc'])['k']
         lai = [c for c in bs if c['k'] == k or k == 'lam' or c['k'] == 'may' or c['k'] == 'chot' and k in L.KIEM]
     else:
-        lai = [c for c in bs if c['tt'] == 'hong'] or ([] if l['tt'] in ('tra_lai', 'cho_ai') else bs)
+        lai = [c for c in bs if c['tt'] == 'hong'] or ([] if l['tt'] == 'cho_ai' else bs)
     cong = {k: C.doc_cong(db, b[k], 'lam') for k in ('cong_lam', 'cong_kiem') if b.get(k)}
     l |= cong
     if (doi := {k: v for k, v in cong.items()}):
@@ -232,8 +234,16 @@ def dan(x, b):
 
 
 # ---------- Duyệt, đưa đi ----------
-def duyet(x, b):
-    """{id, dat, gop_y, vong?}. Trả lại thì mở vòng mới, giữ nguyên các vòng cũ. vong: vòng người duyệt đang nhìn, lệch thì không nhận, để không duyệt nhầm bản chưa xem."""
+def dau(db, i):
+    """Dấu của thứ đang được duyệt: bản chốt của lượt, cùng mọi bản chốt trong chuỗi vì duyệt cổng cuối là duyệt cả bài ở bước trước. Chạy lại trong cùng một vòng cũng đổi dấu."""
+    h, c = hashlib.sha256(), db.execute('SELECT chuoi_id FROM dv_tc_luot WHERE id=?', (i,)).fetchone()[0]
+    for r in db.execute(f"SELECT b.id,b.goi_id,b.xong,b.md FROM dv_tc_luot l JOIN dv_tc_buoc b ON b.luot_id=l.id AND b.vong=l.vong AND b.k='chot' WHERE {'l.chuoi_id=?' if c else 'l.id=?'} ORDER BY b.id", (c or i,)):
+        h.update(json.dumps(list(r), ensure_ascii=False).encode())
+    return h.hexdigest()[:16]
+
+
+def duyet(x, b, tra=None):
+    """{id, dat, gop_y, vong?, dau?}. dau: dấu bản chốt đang xem, lấy ở /luot/mot, lệch thì 409. tra(l, góp ý): cách trả lại riêng của chuỗi, thay cho mở vòng mới ở chính lượt này. Trả lại thì mở vòng mới, giữ nguyên các vòng cũ. vong: vòng người duyệt đang nhìn, lệch thì không nhận, để không duyệt nhầm bản chưa xem."""
     l, db, uid = lay(x, b.get('id')), x.db, x.user['id']
     if not x.co('hm_duyet'):
         raise Loi('Bạn chưa có quyền duyệt', 403)
@@ -243,6 +253,8 @@ def duyet(x, b):
         raise Loi('Người gửi không tự duyệt lượt của mình', 403)
     if 'vong' in b and doc_int(b['vong'], 'Vòng') != l['vong']:
         raise Loi('Đã có bản mới hơn bản bạn đang xem. Đóng, mở lại rồi xem bản mới', 409)
+    if 'dau' in b and b['dau'] != dau(db, l['id']):
+        raise Loi('Bài vừa được làm lại nên khác bản bạn đang xem. Đóng, mở lại rồi xem bản mới', 409)
     if not isinstance(b.get('dat'), bool):
         raise Loi('Chọn Đạt hoặc Trả lại')
     if b['dat']:
@@ -254,6 +266,8 @@ def duyet(x, b):
         raise Loi('Ghi rõ cần sửa gì để vòng sau không lặp lại lỗi cũ')
     if l['vong'] >= R.VONG_TOI_DA:
         raise Loi(f'Lượt này đã làm {R.VONG_TOI_DA} vòng. Tạo lượt mới với yêu cầu rõ hơn', 409)
+    if tra:
+        return tra(l, gop)
     sua(db, 'dv_tc_luot', l['id'], dict(vong=l['vong'] + 1, duyet_id=uid))
     R.them_vong(db, l, l['vong'] + 1, gop)
     nhat_ky(db, uid, 'Trả lại kết quả trợ lý', gop[:500])
@@ -270,18 +284,26 @@ def _cat(s, dai, ten):
     return s
 
 
+def tao_nhap(x, l):
+    """Bài nháp ở Lịch nội dung từ một lượt đã Đạt, đứng tên x. Đã có bài thì giữ bài đó. Nơi gọi đã kiểm x được đụng lượt này. Trả mã bài."""
+    db = x.db
+    if not l['bai_id'] or not db.execute('SELECT 1 FROM dv_bai WHERE id=? AND bo=0', (l['bai_id'],)).fetchone():
+        hm = l['hm_id'] and db.execute('SELECT id FROM dv_hm WHERE id=? AND bo=0', (l['hm_id'],)).fetchone()
+        l['bai_id'] = dv_bai.luu(x, dict(ten=l['de'].splitlines()[0][:150], kenh='khac', nd=_cat(_bai(db, l), 20_000, 'Lịch nội dung'), hm_id=hm[0] if hm and (x.co('xem_het') or dv_bai._thay(x, 'hm_id', hm[0])) else None))
+        sua(db, 'dv_tc_luot', l['id'], dict(bai_id=l['bai_id']))
+    return l['bai_id']
+
+
 def dua(x, b):
     """{id, noi: lich|tri_thuc} -> {link}. Chỉ kết quả đã duyệt; bấm lại thì mở đúng mục đã tạo."""
     l, db = lay(x, b.get('id')), x.db
     if l['tt'] != 'dat':
         raise Loi('Kết quả phải được duyệt Đạt rồi mới đưa đi', 409)
-    noi, ten = M.doc_chon(b.get('noi'), ('lich', 'tri_thuc'), 'Nơi nhận'), (l['de'].splitlines()[0])[:150]
+    noi = M.doc_chon(b.get('noi'), ('lich', 'tri_thuc'), 'Nơi nhận')
     if noi == 'lich':
-        if not l['bai_id'] or not db.execute('SELECT 1 FROM dv_bai WHERE id=? AND bo=0', (l['bai_id'],)).fetchone():
-            hm = l['hm_id'] and db.execute('SELECT id FROM dv_hm WHERE id=? AND bo=0', (l['hm_id'],)).fetchone()
-            l['bai_id'] = dv_bai.luu(x, dict(ten=ten, kenh='khac', nd=_cat(_bai(db, l), 20_000, 'Lịch nội dung'), hm_id=hm[0] if hm and (x.co('xem_het') or dv_bai._thay(x, 'hm_id', hm[0])) else None))
-            sua(db, 'dv_tc_luot', l['id'], dict(bai_id=l['bai_id']))
+        tao_nhap(x, l)
         return {'link': '#lich-noi-dung'}
+    ten = l['de'].splitlines()[0][:150]
     if not x.co('tri_sua'):
         raise Loi('Bạn chưa có quyền sửa Kho tri thức', 403)
     if not l['tri_id'] or not db.execute('SELECT 1 FROM dv_tri WHERE id=? AND bo=0', (l['tri_id'],)).fetchone():

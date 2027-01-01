@@ -83,7 +83,7 @@ nut | Nút chính | Mỗi lúc chỉ một nút, đúng việc đang cần làm.
 
 1. Dựng xong, để video trên Drive rồi bấm [[Nhận video về]] và dán link. CRM giữ link, không giữ tệp video.
 2. Người duyệt mở link, ghi góp ý theo từng giây, rồi [[Yêu cầu sửa]] hoặc [[Duyệt video]]. Lúc duyệt phải trả lời hình, nhạc, giọng lấy từ đâu để tránh bị gỡ. CRM chưa báo chuông cho người duyệt, nên nhắn họ một câu.
-3. Dự án dịch vụ: duyệt video xong có ngay bài nháp ở Lịch nội dung, rút lời duyệt thì bài nháp đó được bỏ. Dự án bán hàng: bấm [[Đưa vào lịch đăng]] rồi chọn kênh. Bài nháp vẫn phải duyệt và đăng như bài thường.
+3. Dự án dịch vụ: duyệt video xong có ngay bài nháp ở Lịch nội dung, nếu người giữ video hoặc người duyệt mở được màn đó, rút lời duyệt thì bài nháp đó được bỏ. Dự án bán hàng: bấm [[Đưa vào lịch đăng]] rồi chọn kênh. Bài nháp vẫn phải duyệt và đăng như bài thường.
 
 ## Nhập số để biết kiểu nào thắng
 

@@ -18,7 +18,7 @@
 
   const duyet = (k, D, xong) => App.modal({ tieuDe: `Duyệt phiên bản ${k.phien}`, nut: 'Duyệt video', than: html`<p class="mo">Trả lời đủ để video đăng lên không bị gỡ hay khiếu nại bản quyền.</p><div class="luoi mot md-nguon">${Object.entries(D.nguon).map(([n, [t, ds]]) => o(t, chon('n_' + n, Object.entries(ds), '', { rong: 'Chọn' }), { bat: true }))}
       <label class="o-tick"><input type="checkbox" name="that"><span>Lời khách và số liệu trong video là thật, có nguồn</span></label></div>`,
-    luu: async f => { await api.post('/api/media/kq/duyet', { id: k.id, nguon: { ...Object.fromEntries(Object.keys(D.nguon).map(n => [n, f['n_' + n]])), that: f.that } }); await xong(); App.toast('Đã duyệt video'); } });
+    luu: async f => { const kq = await api.post('/api/media/kq/duyet', { id: k.id, nguon: { ...Object.fromEntries(Object.keys(D.nguon).map(n => [n, f['n_' + n]])), that: f.that } }); await xong(); App.toast(kq.nhac ? `Đã duyệt video. ${kq.nhac}` : 'Đã duyệt video', 'ok', kq.nhac ? { lau: 8000 } : {}); } });
 
   const traVe = (k, xong, do_ = '') => App.modal({ tieuDe: 'Yêu cầu sửa', rong: 'nho', nut: 'Gửi yêu cầu sửa', than: html`${k.gop.length ? html`<p class="mo">Gửi kèm ${k.gop.length} góp ý đã ghi. Phần mềm soạn sẵn lệnh sửa.</p>` : ''}${o('Điều cần sửa', html`<textarea name="nd" rows="3" maxlength="500">${do_}</textarea>`, { bat: !k.gop.length })}`,
     luu: async f => { const r = await api.post('/api/media/kq/sua', { id: k.id, nd: f.nd }); await xong(); App.toast(r.tt === 'cho_duyet_chi' ? 'Đã trả lại. Lệnh sửa tốn tiền nên đang chờ duyệt chi' : 'Đã trả lại, lệnh sửa nằm trong Hàng đợi'); } });

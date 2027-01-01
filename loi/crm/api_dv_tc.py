@@ -47,7 +47,7 @@ def chuoi_tiep(x):
 
 @route('POST', '/api/dv/tc/luot/duyet', quyen=MAN)
 def duyet(x):
-    LU.duyet(x, x.body)
+    CH.duyet(x, x.body)
 
 
 @route('POST', '/api/dv/tc/luot/chay-lai', quyen=MAN)
@@ -68,7 +68,7 @@ def gui(x):
 
 @route('POST', '/api/dv/tc/luot/dua', quyen=MAN)
 def dua(x):
-    return LU.dua(x, x.body)
+    return CH.dua(x, x.body)
 
 
 @route('GET', '/api/dv/tc/lenh', quyen=MAN)

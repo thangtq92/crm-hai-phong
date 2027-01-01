@@ -97,7 +97,7 @@ def mot(x):
     if l and thay:  # khuôn thì cả đội xem được sản phẩm, còn đề bài, số liệu và bản chốt chỉ người trong cuộc đọc
         R.don_treo(db, l['id'])
         l = one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (l['id'],)))
-        a |= {k: l[k] for k in ('tt', 'vong', 'diem', 'loi_nang', 'xong')}
+        a |= {k: l[k] for k in ('tt', 'vong', 'diem', 'loi_nang', 'xong')} | dict(dau=LU.dau(db, l['id']))
         ten = {o['k']: o['ten'] for o in json.loads((db.execute('SELECT dau_vao FROM dv_tc_skill WHERE id=?', (l['skill_id'],)).fetchone() or ['[]'])[0])}
         bs = R.cac_buoc(db, l)
         c = db.execute("SELECT md,sua_gi FROM dv_tc_buoc WHERE luot_id=? AND k='chot' AND tt='xong' ORDER BY vong DESC LIMIT 1", (l['id'],)).fetchone() or ('', '')

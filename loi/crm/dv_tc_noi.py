@@ -34,24 +34,25 @@ def _can(skill):
 
 
 def _doc(b):
-    """Kiểm dạng gói gửi sang -> (mã gửi, mã vai, đề bài, đầu vào, chạy chuỗi, dấu của nội dung)."""
+    """Kiểm dạng gói gửi sang -> (mã gửi, mã vai, đề bài, đầu vào, chạy chuỗi)."""
     ma, skill, de, o, chuoi = _ma(b.get('ma_gui')), T.doc_ma(b.get('skill'), 'Mã vai'), T.doc_dai(b.get('de'), 'Đề bài', 4000), b.get('o') or {}, b.get('chuoi', False)
     if not de:
         raise Loi('Thiếu đề bài')
     if not isinstance(o, dict) or not all(isinstance(v, str) for v in o.values()) or not isinstance(chuoi, bool):
         raise Loi('Dữ liệu gửi sang chưa đúng')
-    return ma, skill, de, o, chuoi, hashlib.sha256(json.dumps([skill, de, o, chuoi], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    return ma, skill, de, o, chuoi
 
 
 def mo(db, b, q):
     """POST {nguoi_id: mã người trong dự án này, ma_gui: 'yc-<số>', skill, de, o: {ô: chữ}, chuoi} -> {id, loai: luot|ap|video, duong, cong, chuoi}.
-    Gửi lại cùng ma_gui thì trả đúng bản ghi cũ; cùng mã mà khác nội dung thì 409. Gọi khi đang giữ khóa ghi nên hai lượt song song xếp hàng; khóa chính của dv_tc_yc chặn lần nữa."""
-    ma, skill, de, o, chuoi, bam = _doc(b)
+    Gửi lại cùng ma_gui thì trả đúng bản ghi cũ; cùng mã mà khác người, khác nội dung thì 409. Gọi khi đang giữ khóa ghi nên hai lượt song song xếp hàng; khóa chính của dv_tc_yc chặn lần nữa."""
+    ma, skill, de, o, chuoi = _doc(b)
+    x = M.nguoi_goi(db, b.get('nguoi_id'), *_can(skill))  # trước khi tra bản cũ: người không đủ quyền thì không được biết mã đã mở hay chưa
+    bam = hashlib.sha256(json.dumps([x.user['id'], skill, de, o, chuoi], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     if cu := one(db.execute('SELECT bam,kq FROM dv_tc_yc WHERE ma_gui=?', (ma,))):
         if cu['bam'] != bam:
-            raise Loi('Mã này đã mở với đề bài khác. Tạo yêu cầu mới, không sửa đề của việc đã giao', 409)
+            raise Loi('Mã này đã mở cho người khác hoặc với đề bài khác. Tạo yêu cầu mới, không sửa đề của việc đã giao', 409)
         return json.loads(cu['kq'])
-    x = M.nguoi_goi(db, b.get('nguoi_id'), *_can(skill))
     sk, chuoi = _vai(db, skill), bool(chuoi and B.cua(skill) and skill not in AP)  # vai không mở đầu chuỗi nào thì chạy một lượt, trả chuoi: 0
     dau = sk
     if chuoi:
@@ -119,6 +120,8 @@ def _mot(r, bs):
 
 def _tt(r, bs):
     hong = [b for b in bs if b['tt'] == 'hong']
+    if r['chuoi_id'] and r['ctt'] == 'xong' and r['ly']:  # đã duyệt nhưng bài nháp chưa có
+        return 'loi', r['ly']
     if r['chuoi_id'] and r['ctt'] == 'xong' or not r['chuoi_id'] and r['tt'] == 'dat':
         return 'dat', r['ly'] or ''
     if r['tt'] == 'huy' or r['ctt'] == 'dung' or r['tt'] in ('dat', 'qua'):  # dat, qua mà chuỗi chưa xong: đang kẹt giữa hai bước

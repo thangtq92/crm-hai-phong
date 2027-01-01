@@ -82,6 +82,8 @@ def mo(x, b):
 def _mo_buoc(x, c, vt, cu, truoc=None):
     """Mở lượt ở bước vt. Không mở được thì ném Loi trước khi ghi gì. cu: phiếu người dùng vừa gửi, hoặc lượt bước trước, để dùng lại số luồng, cổng AI, hạng mục."""
     db, ma = x.db, _buoc(c)[vt][0]
+    if cu_ := one(db.execute('SELECT * FROM dv_tc_luot WHERE chuoi_id=? AND chuoi_buoc=?', (c['id'], vt))):
+        return _lam_lai(db, cu_, truoc)
     if db.execute('SELECT COUNT(*) FROM dv_tc_luot WHERE chuoi_id=?', (c['id'],)).fetchone()[0] >= B.TRAN:
         raise Loi(f'Chuỗi này đã đủ {B.TRAN} lượt')
     sk, vao = T.lay(db, 'skill', ma), json.loads(c['vao'])
@@ -94,15 +96,27 @@ def _mo_buoc(x, c, vt, cu, truoc=None):
                   dict(chuoi_id=c['id'], chuoi_buoc=vt, truoc_id=truoc))['id']
 
 
+def _lam_lai(db, l, truoc):
+    """Bước sau đã có lượt từ lần trước, bài vừa viết lại theo góp ý: kiểm lại từ đầu trên bài mới, ở vòng mới của chính lượt đó."""
+    if l['vong'] >= R.VONG_TOI_DA:
+        raise Loi(f'Bước này đã làm {R.VONG_TOI_DA} vòng. Mở chuỗi mới với yêu cầu rõ hơn', 409)
+    gop = db.execute('SELECT v.gop_y FROM dv_tc_vong v JOIN dv_tc_luot t ON t.id=v.luot_id AND t.vong=v.so WHERE t.id=?', (truoc,)).fetchone()[0]
+    sua(db, 'dv_tc_luot', l['id'], dict(vong=l['vong'] + 1, truoc_id=truoc, tt='cho_ai', xong='', updated=bay_gio()))
+    R.them_vong(db, l, l['vong'] + 1, f'Bài ở bước trước đã được viết lại. Làm lại từ đầu trên bản mới trong <dau_vao>, soi xem góp ý này đã sửa chưa: {gop}'[:4000])
+    R.tiep(db, l['id'])
+    return l['id']
+
+
 # ---------- Tự sang bước ----------
 def chua_qua(db, l):
     """Câu nói vì sao bước này phải chờ người, '' là máy soát cho qua. Thiếu một điều cũng dừng."""
-    kiem = [json.loads(b['kiem']) for b in R.cac_buoc(db, l) if b['kiem']]
+    bs = [b for b in R.cac_buoc(db, l) if b['kiem']]
+    kiem = [json.loads(b['kiem']) for b in bs]
     r = db.execute('SELECT may FROM dv_tc_vong WHERE luot_id=? AND so=?', (l['id'], l['vong'])).fetchone()
     may = json.loads(r[0]) if r and r[0] else None
     if not kiem or not may:
         return 'Chưa có đủ kết quả kiểm nên chờ người xem'
-    vi = [(l['loi_nang'], f"có {l['loi_nang']} lỗi nặng"), (l['lech'], 'hai người kiểm chưa thống nhất'), (not all(k['dat'] for k in kiem), 'người kiểm chưa cho đạt'),
+    vi = [(any(b['cong'] == 'chep' for b in bs), 'kết quả kiểm do người dán vào'), (l['loi_nang'], f"có {l['loi_nang']} lỗi nặng"), (l['lech'], 'hai người kiểm chưa thống nhất'), (not all(k['dat'] for k in kiem), 'người kiểm chưa cho đạt'),
           (may['tu_cam'], 'còn câu cấm'), (may['so_la'], 'có con số không rõ nguồn'), (may['can_xn'], 'còn chỗ cần xác nhận')]
     ds = [c for co, c in vi if co]
     return f"Chưa tự qua bước vì {', '.join(ds)}. Chờ người duyệt" if ds else ''
@@ -154,11 +168,51 @@ def _xong(db, c, l):
         if a['tt'] == 'qua':
             sua(db, 'dv_tc_luot', a['id'], dict(tt='dat', duyet_id=l['duyet_id'], updated=bay_gio()))
         try:
-            LU.dua(M.nguoi_goi(db, c['nguoi'], 'lich-noi-dung', 'ghi'), dict(id=a['id'], noi='lich'))
-            db.execute('UPDATE dv_tc_luot SET bai_id=(SELECT bai_id FROM dv_tc_luot WHERE id=?) WHERE id=?', (a['id'], l['id']))  # bấm đưa đi ở bước soát cũng mở đúng bài này
+            _nhap(M.nguoi_goi(db, c['nguoi'], 'lich-noi-dung', 'ghi'), a, l['id'])
         except Loi as e:
-            d['ly'] = f'Đã duyệt nhưng chưa tạo được bài nháp: {e.msg}'
+            d['ly'] = f'Đã duyệt nhưng chưa tạo được bài nháp: {e.msg}. Bấm Đưa vào Lịch nội dung để tạo'
     sua(db, 'dv_tc_chuoi', c['id'], d)
+
+
+def _nhap(x, a, cuoi):
+    """Bài của chuỗi thành nháp. Lấy thẳng lượt viết bài của chuỗi đã kiểm, không lọc theo người gửi: chuỗi vừa chuyển cho người khác thì lượt đã duyệt vẫn mang tên người cũ."""
+    i = LU.tao_nhap(x, a)
+    sua(x.db, 'dv_tc_luot', cuoi, dict(bai_id=i))  # bấm đưa đi ở bước soát cũng mở đúng bài này
+
+
+def dua(x, b):
+    """Như LU.dua. Ở chuỗi đã xong thì bấm từ bước viết hay bước soát đều ra đúng bài của chuỗi, không lấy bản nhận xét của bước soát làm bài."""
+    l, db = LU.lay(x, b.get('id')), x.db
+    c = b.get('noi') == 'lich' and l['chuoi_id'] and one(db.execute("SELECT * FROM dv_tc_chuoi WHERE id=? AND tt='xong'", (l['chuoi_id'],)))
+    a = bai_cua(db, c) if c else None
+    if not a or l['id'] not in (a['id'], c['luot_id']):
+        return LU.dua(x, b)
+    _nhap(x, a, c['luot_id'])
+    sua(db, 'dv_tc_chuoi', c['id'], dict(ly='', updated=bay_gio()))
+    return {'link': '#lich-noi-dung'}
+
+
+# ---------- Người duyệt ----------
+def duyet(x, b):
+    """Như LU.duyet, thêm ve: 'bai' | 'buoc' khi trả lại ở cổng cuối của chuỗi có bài. bai (mặc định): viết lại bài theo góp ý rồi tự kiểm duyệt lại; buoc: chỉ làm lại bước soát."""
+    l, db = LU.lay(x, b.get('id')), x.db
+    ve = M.doc_chon(b.get('ve') or 'bai', ('bai', 'buoc'), 'Làm lại từ đâu')
+    c = l['chuoi_id'] and one(db.execute("SELECT * FROM dv_tc_chuoi WHERE id=? AND tt='chay' AND luot_id=?", (l['chuoi_id'], l['id'])))
+    a = bai_cua(db, c) if c and ve == 'bai' and l['chuoi_buoc'] + 1 == len(_buoc(c)) else None
+    LU.duyet(x, b, (lambda l, gop: _tra_bai(x, c, a, l, gop)) if a else None)
+
+
+def _tra_bai(x, c, a, l, gop):
+    """Trả bài về bước viết. Lượt soát đứng chờ (tra_lai), không duyệt, không chạy được, tới khi bài mới viết xong thì mở vòng mới."""
+    db, luc = x.db, bay_gio()
+    if a['vong'] >= R.VONG_TOI_DA:
+        raise Loi(f'Bài này đã viết {R.VONG_TOI_DA} vòng. Mở chuỗi mới với yêu cầu rõ hơn', 409)
+    sua(db, 'dv_tc_luot', a['id'], dict(vong=a['vong'] + 1, duyet_id=x.user['id'], tt='cho_ai', xong='', bai_id=None, tri_id=None, updated=luc))  # bài cũ đã đưa đi giữa chừng thì để nguyên đó, bản mới thành bài mới
+    R.them_vong(db, a, a['vong'] + 1, gop)
+    sua(db, 'dv_tc_luot', l['id'], dict(tt='tra_lai', duyet_id=x.user['id'], updated=luc))
+    sua(db, 'dv_tc_chuoi', c['id'], dict(buoc=a['chuoi_buoc'], luot_id=a['id'], ly='', updated=luc))
+    nhat_ky(db, x.user['id'], 'Trả lại bài của trợ lý', gop[:500])
+    R.tiep(db, a['id'])
 
 
 # ---------- Người dùng điều khiển ----------

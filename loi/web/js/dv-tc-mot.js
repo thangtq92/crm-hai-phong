@@ -18,13 +18,13 @@
 
   /* ---------- Quyết định của người duyệt ---------- */
   Tc.quyet = async (r, dat, sau) => {
-    const l = r.luot, canh = Tc.canhBao(r), gui = async gop_y => { await Tc.post('/luot/duyet', { id: l.id, dat, gop_y, vong: l.vong }); await sau(dat); };
+    const l = r.luot, canh = Tc.canhBao(r), gui = async (gop_y, ve) => { await Tc.post('/luot/duyet', { id: l.id, dat, gop_y, vong: l.vong, dau: l.dau, ...(ve ? { ve } : {}) }); await sau(dat); };
     if (dat && r.chuoi?.bai && !await App.hoi(`Duyệt luôn bài của bước ${r.chuoi.bai.ten}?`, { nut: 'Duyệt đạt', giaiThich: 'Đây là cổng cuối của chuỗi. Bài ở mục Bài sẽ thành nháp phía trên được ghi là bạn duyệt và vào Lịch nội dung dạng nháp.' })) return false;
     if (dat) { if (canh.length && !await App.hoi('Vẫn duyệt đạt?', { nut: 'Duyệt đạt', giaiThich: `Bài này còn ${canh.length} cảnh báo chưa xử lý. Bạn chịu trách nhiệm về bản được duyệt.` })) return false; return App.lam(null, () => gui(''), 'Đã duyệt đạt'); }
     let ok = false; const mau = ['Sai số liệu, xem lại nguồn', 'Giọng chưa đúng', 'Dài quá, rút gọn', 'Thiếu lời kêu gọi'];
-    await new Promise(x => App.modal({ tieuDe: 'Trả lại để làm vòng mới', rong: 'nho', nut: 'Trả lại, chạy vòng mới', than: html`<div class="luoi mot">${o('Cần sửa gì', html`<textarea name="gop_y" rows="4" maxlength="4000" placeholder="Nói rõ chỗ nào, muốn thành thế nào"></textarea>`, { bat: true, goi: 'Người làm đọc lời này trước khi viết lại. Các vòng cũ vẫn giữ.' })}<div class="tc-mau">${mau.map(m => html`<button type="button" data-gy="${m}">${m}</button>`)}</div></div>`,
+    await new Promise(x => App.modal({ tieuDe: 'Trả lại để làm vòng mới', rong: 'nho', nut: 'Trả lại, chạy vòng mới', than: html`<div class="luoi mot">${o('Cần sửa gì', html`<textarea name="gop_y" rows="4" maxlength="4000" placeholder="Nói rõ chỗ nào, muốn thành thế nào"></textarea>`, { bat: true, goi: 'Người làm đọc lời này trước khi viết lại. Các vòng cũ vẫn giữ.' })}${r.chuoi?.bai ? o('Làm lại từ đâu', chon('ve', [['bai', `Viết lại bài ở bước ${r.chuoi.bai.ten}, rồi tự kiểm duyệt lại`], ['buoc', 'Chỉ kiểm duyệt lại, giữ nguyên bài']], 'bai')) : ''}<div class="tc-mau">${mau.map(m => html`<button type="button" data-gy="${m}">${m}</button>`)}</div></div>`,
       mo: d => { on(d, 'click', '[data-gy]', b => { const t = $('[name=gop_y]', d); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.gy; t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); }); d.addEventListener('close', () => x()); },
-      luu: async f => { if (!f.gop_y) throw new Error('Ghi rõ cần sửa gì để vòng sau không lặp lại lỗi cũ'); await gui(f.gop_y); ok = true; App.toast('Đã trả lại, vòng mới bắt đầu chạy'); } }));
+      luu: async f => { if (!f.gop_y) throw new Error('Ghi rõ cần sửa gì để vòng sau không lặp lại lỗi cũ'); await gui(f.gop_y, f.ve); ok = true; App.toast('Đã trả lại, vòng mới bắt đầu chạy'); } }));
     return ok;
   };
 

@@ -125,7 +125,7 @@ def doc_nguon(d):
 
 
 def duyet(x, b):
-    """{id: mã phiên bản, nguon}: duyệt video. Phải có link xem được và trả lời đủ bảng nguồn."""
+    """{id: mã phiên bản, nguon}: duyệt video. Phải có link xem được và trả lời đủ bảng nguồn. -> {nhac}: lời duyệt đã ghi nhưng chưa tự tạo được bài nháp."""
     k, v = lay(x, b.get('id'))
     db, uid = x.db, x.user['id']
     if v['buoc'] != M.XEM or k['tt'] != CHO:
@@ -139,7 +139,8 @@ def duyet(x, b):
     M.dat(db, v, dict(buoc=M.DANG, tra=''), uid, f"Duyệt video, phiên bản {k['phien']}")
     nhat_ky(db, uid, 'Duyệt video', f"{v['ten']}, phiên bản {k['phien']}")
     from . import media_noi
-    media_noi.sau_video(x, v, k)
+    media_noi.bo_lenh(db, v['id'])
+    return {'nhac': media_noi.sau_video(x, v, k)}
 
 
 def yeu_cau_sua(x, b):
