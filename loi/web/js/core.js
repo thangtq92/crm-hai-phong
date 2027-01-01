@@ -109,6 +109,9 @@ const MenuGap = {
   dong: new Set(),
   doc(san = []) { const v = nho.lay('nhom-dong'); this.dong = new Set(v == null ? san : v.split('|').filter(Boolean)); },
   dau(ma, ten, so, gap) { return html`<h3><button type="button" data-nhom="${ma}" aria-expanded="${String(!this.dong.has(ma))}" title="Gập hoặc mở nhóm này"><span>${ten}</span><small>${so}</small>${icon('xuong')}</button>${gap ? this.nut() : ''}</h3>`; },
+  /* Menu dài thì để mở khoảng một màn hình nhóm đầu, phần sau gập sẵn; vào màn nào thì nhóm của màn đó tự mở. Ai đã tự gập, mở thì theo người đó */
+  san(nhom) { let n = 0; return nhom.flatMap(x => x[1]).length > 16 ? nhom.filter(([, m]) => (n += m.length) > 13).map(x => x[0]) : []; },
+  theo(id) { const b = nho.lay('nhom-dong') == null && $(`.ben-nhom:has([data-nav="${id}"]) [data-nhom][aria-expanded=false]`); if (b) { this.dong.delete(b.dataset.nhom); b.setAttribute('aria-expanded', 'true'); } },
   nut: () => html`<button type="button" class="ben-gap" data-gap-het title="Gập hết hoặc mở hết các nhóm" aria-label="Gập hết hoặc mở hết các nhóm">${icon('gap')}</button>`,
   gan(goc) {
     const nhan = b => b.setAttribute('aria-expanded', String(!this.dong.has(b.dataset.nhom))), luu = () => nho.dat('nhom-dong', [...this.dong].join('|')), cac = () => $$('.ben [data-nhom]', goc);

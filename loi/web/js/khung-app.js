@@ -49,9 +49,11 @@
     vuot(ben); theoMay();
     on(g, 'click', '[data-mo-ngan]', () => App.ngan(true));
     on(g, 'click', '.ben a.muc', () => App.ngan(false));
+    on(g, 'click', '[data-chuc-nang]', () => { App.ngan(false); App.moChucNang(); });
   };
   /* Trên điện thoại nút thu gọn là nút đóng ngăn, không đổi lựa chọn đã nhớ cho máy tính */
   addEventListener('click', e => { if (dangMo() && e.target.closest?.('.ben #gon')) { e.stopPropagation(); App.ngan(false); } }, true);
+  addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key?.toLowerCase() === 'k' && !e.defaultPrevented && App.me && goc() && !$('dialog[open]')) { e.preventDefault(); App.moChucNang?.(); } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && dangMo() && !$('dialog[open]')) App.ngan(false); });
 
   /* ---------- Thanh dưới trên điện thoại: đổi theo nhóm chức năng đang mở ----------
