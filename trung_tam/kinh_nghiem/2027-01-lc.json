@@ -159,5 +159,120 @@
    "2027-01-02"
   ],
   "so": []
+ },
+ {
+  "id": "kn-may-moi-thieu-bang",
+  "tk": "lc",
+  "mang": "ma",
+  "loi": "Máy chủ cài mới từ dữ liệu trống không mở được, báo thiếu bảng, trong khi mọi bài kiểm đều đạt.",
+  "goc": "Phần khởi tạo của tệp này đọc bảng do tệp khác tạo sau. Bài kiểm nào cũng dựng sẵn đủ bảng nên không thấy.",
+  "lam": "Khởi tạo chỉ tạo bảng của mình. Việc đọc dữ liệu và mở luồng nền để ở hàm chạy, gọi sau khi mọi phần đã tạo bảng.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/khoi_dong_kiem.py"
+  },
+  "tu": [
+   "trung_tam/may_chu.py",
+   "khoi_tao",
+   "luồng nền"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-dut-diem-9-loi"
+  ]
+ },
+ {
+  "id": "kn-ma-goi-cap-lai",
+  "tk": "lc",
+  "mang": "du_lieu",
+  "loi": "Lệnh mở việc bị từ chối vẫn gọi AI, có lượt nhận bài của việc khác.",
+  "goc": "Hoàn lại dữ liệu thì số thứ tự bị cấp lại, luồng nền đã mở cầm đúng số đó và tưởng là việc của mình.",
+  "lam": "Mã của việc chạy nền là mã ngẫu nhiên. Luồng nền xét dòng của mình còn không rồi mới gọi ra ngoài.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/dv_tc_va.py"
+  },
+  "tu": [
+   "loi/crm/dv_tc_so.py",
+   "loi/crm/dv_tc_chay.py",
+   "luồng nền"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-dut-diem-9-loi"
+  ]
+ },
+ {
+  "id": "kn-dat-kiem-van-sai-man",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Bài kiểm máy chủ đạt hết nhưng bấm thật thì thiếu nút, báo sai, câu hỏi thành giao việc.",
+  "goc": "Bài kiểm đi theo đường người viết đã nghĩ tới, không đi lối mất mạng, khổ điện thoại, câu nói tự nhiên.",
+  "lam": "Việc có màn thì phải có người khác bấm thật ở 1280 và 390, kể cả mất mạng giữa chừng, trước khi coi là xong.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "trung_tam/web/js/",
+   "loi/web/js/",
+   "bấm thử"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-dut-diem-9-loi"
+  ]
+ },
+ {
+  "id": "kn-ghep-lay-mot-ben",
+  "tk": "lc",
+  "mang": "git",
+  "loi": "Ghép nhánh xong thì mất năm phép kiểm của bên mình.",
+  "goc": "Gỡ xung đột bằng cách lấy trọn tệp của một bên.",
+  "lam": "Ghép ba chiều từng đoạn, rồi so số phép kiểm trước và sau khi ghép. Ít đi là phải tìm ra vì sao.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem"
+  },
+  "tu": [
+   "trung_tam/kiem/",
+   "gộp nhánh",
+   "xung đột"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-dut-diem-9-loi"
+  ]
+ },
+ {
+  "id": "kn-cong-bo-thu-dung-nhau",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Bộ thử tấn công báo hỏng ở bước đăng nhập dù mã không sai.",
+  "goc": "Chỗ chạy dùng cổng cố định, khi hai phiên cùng chạy thì bên này hỏi nhầm máy của bên kia. Chạy lại một mình thì đạt.",
+  "lam": "Bài kiểm mở máy thì tự tìm cổng trống, không đặt số cổng cố định.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "ban-cat/ra-soat/chay-linux.sh"
+  },
+  "tu": [
+   "ban-cat/ra-soat/",
+   "cổng",
+   "tấn công"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-dut-diem-9-loi"
+  ]
  }
 ]

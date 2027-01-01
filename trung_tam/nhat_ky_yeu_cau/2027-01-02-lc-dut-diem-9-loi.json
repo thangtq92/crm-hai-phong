@@ -14,8 +14,8 @@
   "hoi": "Giải quyết dứt điểm 9 mục ở phần Lỗi chưa sửa của bản 12.2.",
   "ket_qua": "Đang làm.",
   "loai_vd": "",
-  "van_de": "Không có",
-  "giai_phap": "Chia năm luồng không chồng tệp, tối đa ba người viết cùng lúc.",
+  "van_de": "Bài kiểm đạt nhưng bấm thật vẫn sai ở vài chỗ. Máy cài mới không mở được. Lệnh bị từ chối vẫn gọi AI. Bộ thử tấn công báo hỏng oan khi trùng cổng.",
+  "giai_phap": "Chia năm luồng không chồng tệp, tối đa ba người viết cùng lúc. Người khác soát và bấm thật, sửa tới gốc, mỗi lỗi có phép kiểm giữ.",
   "phieu": {
    "muc_tieu": "Chín mục chưa sửa của bản 12.2 được sửa hết, mục nào tốn tiền AI thì có công tắc và trần do chủ dự án đặt",
    "pham_vi": "Màn Website và hộp bật đẩy đơn ở lõi; Sổ yêu cầu, nhóm chat đội AI, Bản đồ 5D ở Trung tâm",
@@ -49,6 +49,14 @@
     "luc": "2027-01-02T00:32"
    },
    {
+    "ten": "Viết xong năm phần",
+    "luc": ""
+   },
+   {
+    "ten": "Soát bảo mật và bấm thử",
+    "luc": ""
+   },
+   {
     "ten": "Vào main",
     "luc": ""
    },
@@ -57,9 +65,45 @@
     "luc": ""
    }
   ],
-  "agent": [],
-  "phat_sinh": "Không có",
-  "bai_hoc": "Không có",
+  "agent": [
+   {
+    "ma": "phan-tich-nghiep-vu",
+    "viec": "Làm rõ chín mục, phần đã có và tiêu chí nghiệm thu",
+    "ket_qua": "Có bản phân tích, chốt phần nào phải có công tắc và trần"
+   },
+   {
+    "ma": "dieu-phoi",
+    "viec": "Chia việc thành năm luồng không chồng tệp",
+    "ket_qua": "Chia năm luồng, tối đa ba người viết cùng lúc"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết năm phần: bật đẩy đơn, website, tự giao đội, chat AI, chuỗi bước",
+    "ket_qua": "Xong, đã sửa theo các vòng soát"
+   },
+   {
+    "ma": "pho-xay-dung",
+    "viec": "Ghép nhánh chat AI với nhánh tự giao đội",
+    "ket_qua": "Đã ghép, kiểm nhóm liên quan đạt"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "Soát từng phần rồi soát lại sau khi sửa",
+    "ket_qua": "Tìm ra lỗi nặng ở chuỗi bước, đã sửa và thử lại hết lỗi"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Bấm thử trên màn ở khổ máy tính và điện thoại",
+    "ket_qua": "Tìm ra máy cài mới không mở được và các lỗi màn, đã sửa, đang bấm lại"
+   },
+   {
+    "ma": "pho-chat-luong",
+    "viec": "Gom lỗi các vòng soát, đối chiếu với mã thật",
+    "ket_qua": "Không còn lỗi nặng chưa sửa trong các danh sách soát, nêu rõ việc còn chặn gộp"
+   }
+  ],
+  "phat_sinh": "Ghép thêm bản 12.9 đang lên song song. Sửa vài bài kiểm lúc đạt lúc hỏng. Góp ý dài cho AI bị cắt từ bản trước cũng sửa luôn.",
+  "bai_hoc": "kn-may-moi-thieu-bang, kn-ma-goi-cap-lai, kn-dat-kiem-van-sai-man, kn-ghep-lay-mot-ben, kn-cong-bo-thu-dung-nhau",
   "duyet": []
  }
 ]
