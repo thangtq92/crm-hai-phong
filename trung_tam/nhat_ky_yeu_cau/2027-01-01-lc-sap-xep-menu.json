@@ -1,0 +1,31 @@
+[
+ {
+  "phien": "Cloud 01/01, lc, Ấn phẩm và menu",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3gb6xS4KhvXQd1iAio",
+  "nhom": "tinh_nang",
+  "tk": "lc",
+  "ma": "viec/lc-an-pham-menu",
+  "id": "lc-0101-sap-xep-menu",
+  "luc": "2027-01-01T10:45",
+  "tt": "dang",
+  "hoi": "Sắp xếp lại danh mục chức năng của hệ thống, các chức năng phụ để tăng UX, UI và gom các chức năng vào đúng Module, chủ đề, dự án. Làm ấn phẩm và menu trước, xong thì đẩy Golive luôn.",
+  "ket_qua": "Đang làm: gom menu Quản trị và menu dự án theo đúng chủ đề, không đổi quyền, không đổi đường dẫn màn.",
+  "loai_vd": "hieu",
+  "van_de": "Nhóm đầu của menu dài, lẫn nhiều chủ đề.",
+  "giai_phap": "Chỉ đổi thứ tự và nhóm ở hai tệp khai menu, giữ nguyên mã màn để link cũ và ghim cũ vẫn chạy.",
+  "phat_sinh": "",
+  "bai_hoc": "",
+  "duyet": [],
+  "ban": "",
+  "agent": [],
+  "tien_trinh": [
+   {"ten": "Nhận việc, chốt cách gom", "luc": "2027-01-01T10:45"},
+   {"ten": "Viết, tự kiểm", "luc": ""},
+   {"ten": "Vào main", "luc": ""},
+   {"ten": "Lên Golive", "luc": ""}
+  ]
+ }
+]
