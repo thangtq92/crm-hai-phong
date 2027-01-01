@@ -1,7 +1,7 @@
 """Nghe người trong nhóm chat của đội AI: nhắc tên một agent, hoặc trả lời tin của agent, thì agent trả lời ngay trong chủ đề. Không gọi AI.
 
 Ba kiểu: hỏi tình hình thì đáp theo sổ việc; giao việc thì ghi vào ngăn Chờ duyệt của Sổ yêu cầu, có mã YC, rồi báo lại khi được duyệt, đội nhận, xong; chào hỏi ngắn thì nói cách giao việc.
-Nhắc @Tất cả thì Trưởng của đội đáp, không ghi thành việc. Tin trong nhóm không bao giờ tự được duyệt, kể cả tin của chủ dự án: hai cổng duyệt vẫn bấm ở màn riêng."""
+Nhắc @Tất cả thì Leader của đội đáp, không ghi thành việc. Tin trong nhóm không bao giờ tự được duyệt, kể cả tin của chủ dự án: hai cổng duyệt vẫn bấm ở màn riêng."""
 import re
 
 from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_phong as PH, so_yeu_cau as S, trao_doi_bao as B, yc_duyet as Y, yc_nv, yc_sua
@@ -34,7 +34,7 @@ def _goi(d, t):
 
 
 def _tinh_hinh(d, doi, ma):
-    """Câu trả lời theo sổ việc. Trưởng thì kể cả đội."""
+    """Câu trả lời theo sổ việc. Leader thì kể cả đội."""
     if ma == CA.TRUONG[doi]:
         n = {r[0]: r[1] for r in d.execute("SELECT tt,COUNT(*) FROM ai_ca WHERE doi=? AND tt IN('lam','soat') GROUP BY tt", (doi,))}
         xong = d.execute("SELECT COUNT(*) FROM ai_ca WHERE doi=? AND tt='xong' AND xong>=?", (doi, nen.hom_nay())).fetchone()[0]

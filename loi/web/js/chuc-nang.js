@@ -32,6 +32,7 @@
   };
   /* Dùng ở Trung tâm: Quản trị và Trang làm việc */
   const PHU_TT = {
+    'thu-hang': [['Bảng xếp hạng', 'tab=bang', 'thi đua'], ['Thang bậc', 'tab=bac', 'lên bậc']],
     'tong-quan': [['Dòng tiền', 'xem=tien', 'đã thu tiền'], ['Khách cũ', 'xem=khach', 'mua lại'], ['Quảng cáo, hoa hồng', 'xem=ads', 'roas chi ads']],
     'don-tu': [['Ngày lễ và phép', 'tab=phep', 'phép năm nghỉ lễ', 'qt-hr']],
     'muc-tieu': [['Việc của tôi', 'tab=toi'], ['Việc hôm nay', 'tab=ngay'], ['Mục tiêu', 'tab=muc-tieu', 'kpi chỉ tiêu'], ['Bảng việc', 'tab=giao', 'giao việc kanban'], ['Phản hồi việc', 'tab=phan-hoi'], ['Tổng hợp mục tiêu', 'tab=tong', '', 'ql'], ['Mẫu làm theo', 'tab=mau']],
@@ -53,7 +54,7 @@
   /* Chữ nhân viên hay gõ cho từng màn, khi tên màn không có sẵn chữ đó. Chung cho hai khu, màn không có ở khu nào thì bỏ qua */
   const HAY_GO = {
     'dashboard': 'doanh thu doanh số tổng quan trang chủ', 'viec': 'gọi khách nhắc việc', 'tin-nhan': 'chat khách inbox hội thoại', 'don': 'lên đơn tạo đơn chốt đơn giao hàng ship vận đơn phí ship', 'pos-hoan': 'bom hàng trả hàng', 'hoan-hang': 'bom hàng trả hàng vận đơn', 'khach': 'thêm khách tìm khách số điện thoại danh bạ', 'san-pham': 'mã hàng giá bán', 'pos-kho': 'kho hàng', 'so-khieu-nai': 'phàn nàn', 'lich': 'lịch hẹn', 'tro-ly': 'gọi điện kịch bản', 'chia-khach': 'phân khách giao khách', 'cham-diem': 'đánh giá nhân viên', 'lai-that': 'lợi nhuận lãi lỗ', 'cho-duyet': 'duyệt bài', 'lich-noi-dung': 'bài viết content đăng bài', 'chien-dich': 'campaign', 'cuoc-hop': 'họp biên bản',
-    'tong-quan': 'doanh thu doanh số dashboard trang chủ', 'chat-nb': 'nhắn tin trao đổi nhóm', 'nhan-su': 'phân quyền tạo tài khoản thêm nhân viên vai trò khóa tài khoản đổi mật khẩu', 'nhan-vien': 'thêm nhân viên hồ sơ hợp đồng lao động', 'don-tu': 'nghỉ phép xin nghỉ đi muộn đơn nghỉ', 'bang-cong': 'chấm công giờ làm', 'cham-cong': 'chấm công vào ca tan ca', 'bang-luong': 'tiền lương thưởng phiếu lương', 'du-an': 'thêm dự án tạo dự án', 'so-loi': 'báo lỗi lỗi phần mềm', 'khoa-ket-noi': 'api token facebook pos', 'nhat-ky': 'lịch sử thao tác', 'trang-toi': 'đổi mật khẩu thông tin cá nhân', 'so-yeu-cau': 'yêu cầu góp ý duyệt',
+    'thu-hang': 'kpi chấm điểm nhân viên đánh giá', 'tong-quan': 'doanh thu doanh số dashboard trang chủ', 'chat-nb': 'nhắn tin trao đổi nhóm', 'nhan-su': 'phân quyền tạo tài khoản thêm nhân viên vai trò khóa tài khoản đổi mật khẩu', 'nhan-vien': 'thêm nhân viên hồ sơ hợp đồng lao động', 'don-tu': 'nghỉ phép xin nghỉ đi muộn đơn nghỉ', 'bang-cong': 'chấm công giờ làm', 'cham-cong': 'chấm công vào ca tan ca', 'bang-luong': 'tiền lương thưởng phiếu lương', 'du-an': 'thêm dự án tạo dự án', 'so-loi': 'báo lỗi lỗi phần mềm', 'khoa-ket-noi': 'api token facebook pos', 'nhat-ky': 'lịch sử thao tác', 'trang-toi': 'đổi mật khẩu thông tin cá nhân', 'so-yeu-cau': 'yêu cầu góp ý duyệt',
   };
   const gon = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   /* Trong dự án hỏi quyền của dự án, ở Trung tâm hỏi vai của tài khoản. 'man:<mã>' là phải vào được màn đó */

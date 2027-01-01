@@ -12,7 +12,7 @@ from .nen import bay_gio, chen, lui_ngay, rows, sua
 
 TEN = {v['ma']: v['nguoi'] for v in DOI.VAI}  # tên người, ten_ai.py
 VAI = {v['ma']: v['ngan'] for v in (*DOI.VAI, *CA.VAI.values())}
-# Việc của ai thì ai duyệt. Việc đụng quyền, khóa của người viết mã thì Bảo mật duyệt; Trưởng dự án không có người duyệt trong đội, kết quả nộp thẳng cho Chủ hệ thống
+# Việc của ai thì ai duyệt. Việc đụng quyền, khóa của người viết mã thì Bảo mật duyệt; Leader dự án không có người duyệt trong đội, kết quả nộp thẳng cho Chủ hệ thống
 NGUOI_DUYET = {'lap-trinh-may': 'kiem-thu', 'lap-trinh-man': 'trai-nghiem', 'phan-tich-nghiep-vu': 'kien-truc', 'kien-truc': 'bao-mat', 'thiet-ke': 'trai-nghiem', 'trai-nghiem': 'phan-tich-nghiep-vu',
                'kiem-thu': 'pho-chat-luong', 'bao-mat': 'pho-chat-luong', 'dua-len': 'pho-chat-luong', 'pho-xay-dung': 'pho-chat-luong', 'pho-chat-luong': 'truong', 'dieu-phoi': 'truong'}
 NGUOI_SOAT = set(NGUOI_DUYET.values())

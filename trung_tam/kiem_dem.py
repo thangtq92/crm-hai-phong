@@ -1,6 +1,6 @@
 """Kiểm soát lỗi ban đêm (màn #phong-lap-trinh?the=kiem-dem): từng dự án được soi hai lượt trong khung 0h tới 5h, vấn đề đã soát kỹ thì CRM tự giao cho đội hoặc nằm chờ chủ dự án duyệt. Chủ dự án yêu cầu 30/12/2026.
 
-Bốn chặng, không nhảy bước: agent kiểm soát thu thập (lượt 1), Trưởng dự án soát lại năm điều ở lượt 2 cách ít nhất CACH phút, rồi mới thành việc ở Duyệt việc: lỗi ở đường khai sẵn trong kd_soan.TRANG thì kd_tu_giao.py tự giao (31/12/2026, tắt được), còn lại chờ chủ dự án duyệt trên màn.
+Bốn chặng, không nhảy bước: agent kiểm soát thu thập (lượt 1), Leader dự án soát lại năm điều ở lượt 2 cách ít nhất CACH phút, rồi mới thành việc ở Duyệt việc: lỗi ở đường khai sẵn trong kd_soan.TRANG thì kd_tu_giao.py tự giao (31/12/2026, tắt được), còn lại chờ chủ dự án duyệt trên màn.
 Chỉ đọc số đo. Không sửa mã, không bấm Tự sửa ở Sổ lỗi, không mở lại dự án, không đổi trạng thái lỗi, trừ lỗi của việc tự giao đã xong ba ngày không gặp lại. Phần thu thập và soát ở kd_soi.py.
 Mỗi nửa phút tối đa một dự án một lượt; máy đang bận thì chờ. Ngoài khung giờ không soi, kể cả khi đêm đó chưa xong."""
 import datetime as dt
@@ -134,7 +134,7 @@ def bao_sang(nay):
     tu = len(dem['viec']) if dem['ngay'] == ngay else 0
     if n or thieu or tu:
         tieu = f'CRM đã tự giao {tu} lỗi, ' + (f'còn {n} việc cần bạn duyệt' if n else 'không có việc nào cần bạn duyệt') if tu else f'{n} vấn đề của dự án chờ bạn duyệt' if n else f'Đêm qua còn {thieu} dự án chưa soi xong'
-        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), tieu, 'Trưởng dự án đã soát. Bạn duyệt thì mới thành việc.' if n else 'Đội sẽ tự nhận việc, bạn không phải làm gì.' if tu else 'Đêm nay soi tiếp.', 'phong-lap-trinh?the=kiem-dem' + '&tt=chu' * bool(n), 'Mở để duyệt' if n else 'Mở xem', 'Phòng Công nghệ', khoa=f'kd:{ngay}')
+        thong_bao.bao('he_thong', yc_bao.nguoi_giao(), tieu, 'Leader dự án đã soát. Bạn duyệt thì mới thành việc.' if n else 'Đội sẽ tự nhận việc, bạn không phải làm gì.' if tu else 'Đêm nay soi tiếp.', 'phong-lap-trinh?the=kiem-dem' + '&tt=chu' * bool(n), 'Mở để duyệt' if n else 'Mở xem', 'Phòng Công nghệ', khoa=f'kd:{ngay}')
 
 
 def _nhip(nay):
@@ -192,7 +192,7 @@ def _lay(d, ids, tt):
 
 
 def duyet(uid, ids):
-    """Chỉ mục trưởng dự án đã soát đạt. Các mục cùng một đường thành một việc. Tạo việc và đổi ngăn trong cùng một lần ghi: bấm hai lần không ra hai việc."""
+    """Chỉ mục Leader dự án đã soát đạt. Các mục cùng một đường thành một việc. Tạo việc và đổi ngăn trong cùng một lần ghi: bấm hai lần không ra hai việc."""
     ds = _lay(nen.db(), ids, ('chu',))
     that, so, ra = kd_soan.ma_that(), kd_soan.so_lieu(ds), []
     if not that[0]:  # chưa có mã để đối chiếu thì câu việc không nêu được chỗ sửa

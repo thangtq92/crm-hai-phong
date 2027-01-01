@@ -7,7 +7,7 @@ const NHOM_QT = [
   ['Trao đổi', ['chat-nb', 'gui-tb', 'van-phong']],
   ['Phòng AI', ['van-phong-ai', 'phong-lap-trinh', 'so-yeu-cau', 'dac-ta', 'lo-trinh', 'cau-truc', 'phong-claude', 'phong-marketing', 'phong-media', 'phong-quang-cao']],
   ['Dự án và khách', ['du-an', 'khach-web', 'khach-thue', 'gioi-thieu']],
-  ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'bang-luong']],
+  ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'thu-hang', 'bang-luong']],
   ['Hệ thống', ['cai-dat-ht', 'nhan-su', 'khoa-ket-noi']],
   ['Giám sát', ['suc-khoe', 'so-loi', 'kiem-so', 'nhat-ky']],
 ];
@@ -16,7 +16,7 @@ const CHA = { 'so-yeu-cau': 'phong-lap-trinh', 'dac-ta': 'phong-lap-trinh', 'lo-
 const NHOM_ND = [
   ['Việc của tôi', ['trang-toi', 'chon', 'muc-tieu', 'khach-web', 'thong-bao']],
   ['Trao đổi', ['chat-nb', 'noi-chuyen', 'yeu-cau']],
-  ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'xep-ca', 'phieu-luong', 'ho-so-toi']],
+  ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'xep-ca', 'thu-hang', 'phieu-luong', 'ho-so-toi']],
 ];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)?$/;
@@ -93,7 +93,7 @@ App.mo = async () => {
   if (MAN.includes(vaiTro)) location.hash = '#' + vaiTro;
   if (App.pages['cham-cong'] && QT) App.pages['cham-cong'].ten = 'Ca làm việc';
   const ds = manKhu(), gon = localStorage.getItem('tt:gon') === '1' || (localStorage.getItem('tt:gon') == null && innerWidth < 1180);
-  const dau = manDau(ds), TEN_NGAN = { 'van-phong-ai': 'VP Agent', 'bao-sang': 'Báo sáng', 'muc-tieu': 'Giao việc', 'bo-nao': 'Bộ não', 'ban-do': 'Bản đồ', 'trang-toi': 'Của tôi', 'yeu-cau': 'Yêu cầu', 'chat-nb': 'Chat', 'noi-chuyen': 'Nói riêng', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'suc-khoe': 'Sức khỏe', 'phong-claude': 'Claude', 'phong-lap-trinh': 'Công nghệ', 'phong-marketing': 'Marketing', 'phong-media': 'Media', 'phong-quang-cao': 'Quảng cáo', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'xep-ca': 'Xếp ca', 'ho-so-toi': 'Hồ sơ', 'phieu-luong': 'Lương', 'khoa-ket-noi': 'Khóa', 'khach-web': 'Khách web', 'gioi-thieu': 'Đối tác' }, demO = i => html`<em data-dem="${i}"></em>`;
+  const dau = manDau(ds), TEN_NGAN = { 'thu-hang': 'Điểm, hạng', 'van-phong-ai': 'VP Agent', 'bao-sang': 'Báo sáng', 'muc-tieu': 'Giao việc', 'bo-nao': 'Bộ não', 'ban-do': 'Bản đồ', 'trang-toi': 'Của tôi', 'yeu-cau': 'Yêu cầu', 'chat-nb': 'Chat', 'noi-chuyen': 'Nói riêng', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'suc-khoe': 'Sức khỏe', 'phong-claude': 'Claude', 'phong-lap-trinh': 'Công nghệ', 'phong-marketing': 'Marketing', 'phong-media': 'Media', 'phong-quang-cao': 'Quảng cáo', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'xep-ca': 'Xếp ca', 'ho-so-toi': 'Hồ sơ', 'phieu-luong': 'Lương', 'khoa-ket-noi': 'Khóa', 'khach-web': 'Khách web', 'gioi-thieu': 'Đối tác' }, demO = i => html`<em data-dem="${i}"></em>`;
   const khu = QT ? 'qt' : 'nd', ghim = Ghim.lay(App.me.ghim?.rieng[khu], App.me.ghim?.vai[khu], ds.filter(i => NHOM.some(n => n[1].includes(i)) && chaCua(i) === i)); /* thanh dưới điện thoại cũng ưu tiên menu ghim */
   const macDinh = [...(App.me.vai === 'ke_toan' ? ['bang-luong'] : []), ...(QT ? [dau, 'muc-tieu', 'du-an', 'suc-khoe', 'phong-lap-trinh', 'so-loi'] : [...(App.me.ns.cham ? ['cham-cong'] : []), 'trang-toi', 'chon', 'muc-tieu', 'don-tu', 'bang-cong'])];
   const ra = async () => { await api.post('/tt/api/ra').catch(() => { }); App.NB?.quen(); App.me = null; location.hash = ''; App.dangNhap(); };
