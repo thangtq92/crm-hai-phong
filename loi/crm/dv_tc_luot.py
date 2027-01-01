@@ -5,8 +5,8 @@ import json
 from . import bao_tin, dich_vu, dv_bai, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
 
-TT = {'nhap': 'bản nháp', 'cho_ai': 'chờ AI làm', 'dang': 'đang chạy', 'cho_duyet': 'chờ duyệt', 'dat': 'đạt', 'tra_lai': 'trả lại', 'hong': 'hỏng', 'huy': 'đã hủy'}
-LOC = {'dang': "l.tt IN('cho_ai','dang')", 'tra_lai': "l.vong>1 AND l.tt NOT IN('dat','huy')"}  # bộ lọc rộng hơn trạng thái: đang chạy gồm cả chờ người dán; trả lại là đang làm lại từ vòng hai
+TT = {'nhap': 'bản nháp', 'cho_ai': 'chờ AI làm', 'dang': 'đang chạy', 'cho_duyet': 'chờ duyệt', 'dat': 'đạt', 'tra_lai': 'trả lại', 'hong': 'hỏng', 'huy': 'đã hủy', 'nop': 'đã nộp về Kế hoạch, duyệt ở hạng mục'}
+LOC = {'dang': "l.tt IN('cho_ai','dang')", 'tra_lai': "l.vong>1 AND l.tt NOT IN('dat','huy','nop')"}  # bộ lọc rộng hơn trạng thái: đang chạy gồm cả chờ người dán; trả lại là đang làm lại từ vòng hai
 DAI_VAO = 20_000  # chữ cái một ô đầu vào
 DAI_TRI = 4000    # chữ cái một mục Kho tri thức
 
@@ -131,7 +131,7 @@ def mot(x):
         buoc.setdefault(so, []).append(b)
     minh = l['nguoi'] == x.user['id'] or T.la_ql(x)
     return dict(luot=l, vong=[dict(so=s, gop_y=g, buoc=buoc.get(s, []), may=may[s]) for s, g in gop.items()], lech=R.cau_lech(cuoi), gui=dv_tc_mo.xem(db, l),
-                quyen=dict(duyet=duoc_duyet(x, l), chay_lai=minh and l['tt'] in ('hong', 'cho_duyet', 'tra_lai', 'cho_ai'), huy=minh and l['tt'] not in ('dat', 'huy')))
+                quyen=dict(duyet=duoc_duyet(x, l), chay_lai=minh and l['tt'] in ('hong', 'cho_duyet', 'tra_lai', 'cho_ai'), huy=minh and l['tt'] not in ('dat', 'huy', 'nop')))
 
 
 # ---------- Người gửi điều khiển ----------
@@ -169,7 +169,7 @@ def chay_lai(x, b):
 def huy(x, b):
     l, db = lay(x, b.get('id')), x.db
     _cua_minh(x, l)
-    if l['tt'] in ('dat', 'huy'):
+    if l['tt'] in ('dat', 'huy', 'nop'):
         raise Loi(f"Lượt này {TT[l['tt']]} rồi", 409)
     db.execute("UPDATE dv_tc_buoc SET tt='hong',loi='Đã hủy',xong=? WHERE luot_id=? AND tt IN('dang','cho') AND k<>'may'", (bay_gio(), l['id']))
     sua(db, 'dv_tc_luot', l['id'], dict(tt='huy', updated=bay_gio(), xong=bay_gio()))
@@ -199,7 +199,7 @@ def gui(x, b):
 def _cho_dan(x, l, bs, v):
     """Các bước mà lệnh này gồm: một bước đã tới lượt, hoặc 'het' là cả vòng khi chưa có bước nào làm."""
     _cua_minh(x, l)
-    if l['tt'] in ('dat', 'huy', 'cho_duyet'):
+    if l['tt'] in ('dat', 'huy', 'nop', 'cho_duyet'):
         raise Loi(f"Lượt này {TT[l['tt']]}, không nhận thêm kết quả", 409)
     if v == 'het':
         if any(b['tt'] in ('xong', 'dang') for b in bs):

@@ -75,7 +75,7 @@ def lap(db, user, b):
         if han in co:
             continue
         i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'duyet2_id', 'duyet3_id', 'uu', 'gio', 'cd_id', 'ben', 'chia', 'dt_lam', 'dt_duyet', 'dk_id')}, 'khach_duyet': bool(h['khach_duyet']),
-                              'cung': cl.cung(h), 'dong': [*dv_duyet_cap.dong(h).values()], 'mot_ky': bool(h['mot_ky']), 'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
+                              'lam_ngoai': '' if h['ai'] else h['lam_ngoai'], 'cung': cl.cung(h), 'dong': [*dv_duyet_cap.dong(h).values()], 'mot_ky': bool(h['mot_ky']), 'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
         db.execute('UPDATE dv_hm SET goc_id=? WHERE id=?', (goc['id'], i))
         moi += 1
         for t in muc:
