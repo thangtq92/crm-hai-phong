@@ -1,4 +1,4 @@
-# 11.3: Người đứng đầu đội AI gọi là Leader; kèm 11.2 Văn phòng Agent, hình trực quan kiểu ban đêm, nút toàn màn hình; kèm 11.1 ba bối cảnh luồng việc, 11.0 nhân sự AI có tên người, 10.9 Xưởng ấn phẩm, 10.8 việc trực, 10.7 Hồ sơ dự án, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 Trợ lý gửi việc sang Claude, 10.3 ba phòng theo sáu bước
+# 11.3: Người đứng đầu đội AI gọi là Leader; kèm 11.2 Văn phòng Agent, nền đêm, toàn màn hình, 11.1 ba bối cảnh luồng việc, 11.0 tên người, 10.9 Xưởng ấn phẩm, 10.8 việc trực, 10.7 Hồ sơ dự án, 10.6 Bản đồ 5D, 10.5 nhóm chat AI, 10.4 Trợ lý gửi việc sang Claude, 10.3 ba phòng sáu bước
 
 Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
