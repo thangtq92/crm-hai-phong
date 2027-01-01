@@ -41,6 +41,9 @@ def nut_len(ok, js):
     r = subprocess.run(['node', '-e', JS, json.dumps([ma, ca])], capture_output=True, text=True, encoding='utf-8', timeout=60)
     kq = json.loads(r.stdout) if r.returncode == 0 else r.stderr[-400:]
     ok('chỉ hiện khi đã nối POS, có chiều đẩy, đang tắt và được lên đơn', kq[:5] == [None] * 5 and None not in kq[5:], kq)
+    di, dong_bo = _doc('js', 'di-don.js'), _doc('js', 'dong-bo.js')
+    ok('người được bật thì bật ngay tại chỗ rồi lên đơn luôn, phải chọn kho và xác nhận khóa', "App.co('cd_tien') ? App.batDay(sau)" in di and "App.dayDangTat('Lên đơn', () => App.taoDon(khach))" in js and 'App.batDay = async sau' in dong_bo
+       and all(x in dong_bo for x in ("if (!f.kho) throw", "if (!f.khoa) throw")))
     ok('người bật được thì chỉ chỗ bật, người khác thì nói nhờ quản lý', kq[5] == ['cho_bat', 'Lên đơn'] and kq[6][0] == 'giai_thich' and 'POS Cake' in kq[6][1] and 'nhờ quản lý bật' in kq[6][1] and 'href' not in kq[6][1], kq)
 
 

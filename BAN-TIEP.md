@@ -1,8 +1,10 @@
-# 11.6: lọc nhiều dự án ở ba phòng; kèm 11.5 đội AI rút kinh nghiệm, 11.4 Ấn phẩm AI điền, menu theo chủ đề, 11.2 Văn phòng Agent, 11.1 ba bối cảnh, 11.0 nhân sự AI có tên, 10.8 việc trực, 10.7 Hồ sơ dự án, 10.6 Bản đồ 5D, 10.3 tới 10.5
+# 11.7: lên đơn từ CRM bật ngay tại chỗ, bỏ thanh trên cùng; kèm 11.6 lọc nhiều dự án ở ba phòng; kèm 11.5 đội AI rút kinh nghiệm, 11.4 Ấn phẩm AI điền, menu theo chủ đề, 11.2 Văn phòng Agent, 11.1 ba bối cảnh, 11.0 nhân sự AI có tên, 10.8 việc trực, 10.7 Hồ sơ dự án, 10.6 Bản đồ 5D, 10.3 tới 10.5
 
-Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 11.6: chỉ đổi cách lọc và cộng số ở ba phòng, không đổi quyền, dữ liệu. Riêng 11.5: chỉ đổi công cụ của đội làm phần mềm và một trường trong Sổ yêu cầu, không đổi màn, quyền, dữ liệu. Riêng 11.4: không đổi quyền, giá, lương hay khai báo dự án, không mở cổng mới. Hạng mục Kế hoạch có thêm một cột, dữ liệu cũ tự nâng lúc mở. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
+Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 11.7: không tự bật đẩy đơn ở dự án nào, người được bật vẫn như cũ, chỉ đổi chỗ bấm và bố cục; không đổi quyền, giá, dữ liệu. Riêng 11.6: chỉ đổi cách lọc và cộng số ở ba phòng, không đổi quyền, dữ liệu. Riêng 11.5: chỉ đổi công cụ của đội làm phần mềm và một trường trong Sổ yêu cầu, không đổi màn, quyền, dữ liệu. Riêng 11.4: không đổi quyền, giá, lương hay khai báo dự án, không mở cổng mới. Hạng mục Kế hoạch có thêm một cột, dữ liệu cũ tự nâng lúc mở. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
+- Bấm Lên đơn khi dự án chưa bật đẩy đơn sang POS Cake thì bật được ngay tại chỗ: chọn kho, xác nhận khóa, phiếu lên đơn mở ra luôn. Từ đó đơn lên, sửa, hủy ở CRM tự sang POS Cake. Mỗi dự án bật một lần, chỉ Chủ hệ thống hoặc người được mở quyền. [màn: don; dự án: an-cung, msmile, thezela]
+- Trên máy tính, các dự án bỏ thanh trên cùng, mọi màn rộng thêm một hàng. Tìm khách và dấu cộng thêm khách nằm ở đầu menu trái, Chat trong menu, Tải lại ở nút tên của bạn. Điện thoại giữ như cũ. [màn: dashboard, khach; dự án: tat-ca]
 - Phòng Marketing, Media, Quảng cáo mở lên là số của tất cả dự án. Ô lọc tích được nhiều dự án cùng lúc, có logo trước tên. Chỗ kẹt ghi rõ thuộc dự án nào, giao việc thì CRM hỏi giao vào dự án nào. [màn: phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
 - Đội AI tra mã là thấy ngay bài học đã trả giá ở đúng chỗ đó, không phải nhớ đi tìm.
 - Cuối mỗi phiên có số đo token của cả phiên và các chỗ phí kèm cách sửa, ghi được vào Sổ yêu cầu để so giữa các lần.
@@ -57,6 +59,7 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Agent xong một bước chưa tự chuyển kết quả sang bước sau, người vẫn phải giao tiếp.
 
 **Nguy cơ còn lại**
+- Đẩy đơn sang POS Cake mới thử với POS giả. Khóa POS Cake của từng dự án phải có quyền ghi đơn. Bật xong nên lên thử một đơn, thấy bên POS Cake rồi mới cho cả đội làm theo.
 - Bốn thợ chưa có sẵn: quản lý dự án phải nhập gói Xưởng ấn phẩm một lần ở Trợ lý chuyên môn, Kho bối cảnh. Chưa thử với Claude thật, nên đơn đầu tiên của mỗi loại cần xem kỹ.
 - Cỡ dữ liệu và mức tăng mỗi ngày chỉ có từ ngày bật, cần 14 ngày mới đủ để thay phần ước tính.
 - Việc trực do máy đo rồi giao, khép khi số đo đã hết. Sửa mã thật vẫn cần phiên Claude hoặc người lập trình nhận.

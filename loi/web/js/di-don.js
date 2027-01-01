@@ -51,16 +51,16 @@
   App.dayTay = d => App.dayKhai() && dayTay(d);
   App.oDay = d => { const t = App.tinhDay(d); return t ? html`<div class="don-day-tt ${t[0]}"><span class="tt ${t[1]}">${t[2]}</span>${t[3] ? html`<small title="${t[3]}">${t[3]}</small>` : ''}</div>` : ''; };
 
-  /* Đẩy đơn đang tắt: nói vì sao chưa làm được và ai bật. Chỉ người bật được mới thấy các nút dẫn tới đây */
-  App.dayDangTat = viec => App.modal({
+  /* Đẩy đơn đang tắt: người bật được thì bật luôn tại chỗ, xong chạy tiếp sau(). Người khác thì nói vì sao chưa làm được và ai bật */
+  App.dayDangTat = (viec, sau) => App.co('cd_tien') ? App.batDay(sau) : App.modal({
     tieuDe: viec, rong: 'nho',
-    than: html`<p>Dự án này chưa bật đẩy đơn sang ${noi()}, nên CRM chưa ghi gì sang đó.</p><p>Bật xong thì đơn lên, sửa, hủy ở CRM tự sang ${noi()}, và gửi hãng được ngay từ đây. Nên bật lúc vắng đơn, thử một đơn trước.</p><a class="nut chinh di-lay" href="#dong-bo">Mở Đồng bộ POS</a>`,
+    than: html`<p>Dự án này chưa bật đẩy đơn sang ${noi()}, nên CRM chưa ghi gì sang đó.</p><p>Bật xong thì đơn lên, sửa, hủy ở CRM tự sang ${noi()}, và gửi hãng được ngay từ đây.</p><p>${App.chiTien}</p><a class="nut chinh di-lay" href="#dong-bo">Mở Đồng bộ POS</a>`,
     mo: dlg => on(dlg, 'click', 'a[href="#dong-bo"]', () => dlg.dong()),
   });
   /* Đẩy các đơn chỉ có trong CRM. xong() gọi khi có đơn đã vào hàng đợi */
   App.dayDon = async (ids, xong = App.lamMoi, nut = null) => {
     ids = [...new Set([].concat(ids))];
-    if (!App.dayBat()) return void App.dayDangTat('Đẩy đơn');
+    if (!App.dayBat()) return void App.dayDangTat('Đẩy đơn', () => App.dayDon(ids, xong));
     if (ids.length > 20) return void App.toast('Mỗi lượt đẩy tối đa 20 đơn', 'loi');
     if (!await App.hoi(ids.length > 1 ? `Đẩy ${fmt.so(ids.length)} đơn sang ${noi()}?` : `Đẩy đơn #${ids[0]} sang ${noi()}?`, { nut: 'Đẩy đơn', giaiThich: `CRM tra ở ${noi()} trước, thấy đơn giống thì dừng và báo, không tạo đơn trùng.` })) return;
     let r;

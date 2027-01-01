@@ -93,10 +93,10 @@ a { color: var(--chinh); }
 .gon .ben .hieu { margin: 0 2px 4px; } .gon .ben a.muc { justify-content: center; margin-top: 2px; } .gon .ben em { position: absolute; top: 2px; right: 0; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; } .gon .toi button { padding: 4px; justify-content: center; }
 .phai { min-width: 0; }
 .tren { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; height: var(--cao-tren); padding: 0 24px 0 14px; background: var(--mat); border-bottom: 1px solid var(--vien); }
-.tren .ten-man, .tren .chi-dd { display: none; } .tren #them-khach { margin-left: auto; }
-/* Màn không cần tìm khách thì bỏ cả thanh trên (máy tính), điện thoại bỏ hai nút tìm và thêm khách */
+.tren .ten-man, .tren .chi-dd { display: none; }
+/* Màn không cần tìm khách: thanh trên của điện thoại bỏ nút tìm. Máy tính: khung-app.css */
 .ben { overflow-x: hidden; }
-@media (min-width: 861px) { .khong-khach { --cao-tren: 0px; } .khong-khach .tren { display: none; } } @media (max-width: 860px) { .khong-khach .tren :is([data-mo-tim], [data-them-khach]) { display: none; } }
+@media (max-width: 860px) { .khong-khach .tren [data-mo-tim] { display: none; } }
 .tim { position: relative; flex: 0 1 440px; }
 .tim > .icon { position: absolute; left: 12px; top: 10px; color: var(--chu-mo); }
 .tim input { padding-left: 38px; background: var(--nen); border-color: transparent; } .tim input:hover { border-color: var(--vien-dam); } .tim input:focus { background: var(--mat); }
@@ -231,7 +231,7 @@ dialog form { display: flex; flex-direction: column; max-height: inherit; height
   /* Thanh trên: logo Hải Phong và tên dự án, tìm, thêm khách. Tên màn hình là h1 ở đầu nội dung */
   .tren { height: calc(var(--cao-tren) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) calc(6px + var(--mep-phai)) 0 calc(14px + var(--mep-trai)); gap: 4px; background: var(--chinh-dam); border: 0; color: #fff; }
   .tren .ten-man { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; font-size: 18px; font-weight: 650; } .tren .ten-man img { height: 28px; width: auto; } .tren .ten-man > span { display: none; }
-  .tren .chi-dd { display: inline-grid; } .tren .nut-icon { width: 44px; height: 44px; color: #fff; } .tren .nut-icon:hover { background: #ffffff1f; } .tren .nut-icon .icon { width: 22px; height: 22px; } .tren #them-khach, .chip-mau { display: none; }
+  .tren .chi-dd { display: inline-grid; } .tren .nut-icon { width: 44px; height: 44px; color: #fff; } .tren .nut-icon:hover { background: #ffffff1f; } .tren .nut-icon .icon { width: 22px; height: 22px; } .chip-mau { display: none; }
   .tim { display: none; } .tim.mo-ra { display: block; position: absolute; inset: env(safe-area-inset-top, 0px) 0 auto; height: var(--cao-tren); padding: 6px 54px 6px 10px; background: var(--chinh-dam); } .tim.mo-ra > .icon { left: 22px; top: 18px; } .tim.mo-ra input { min-height: 42px; background: #fff; color: var(--chu); } .tim kbd { display: none; } #kq-tim { inset: calc(var(--cao-tren) + 4px) 10px auto; color: var(--chu); } #kq-tim button { min-height: 48px; }
   .tim .dong-tim { position: absolute; right: 4px; top: 5px; }
   /* Thanh dưới như ứng dụng */
@@ -321,7 +321,7 @@ img.dd { object-fit: cover; background: var(--chinh-nhat); } .dd.lon { width: 64
 .nut-hd { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -4px 0 -4px 6px; border-radius: 50%; color: var(--chu-mo); vertical-align: middle; } .nut-link { margin-left: 0; padding: 0; background: none; border: 0; cursor: pointer; } .nut-hd .icon { width: 19px; height: 19px; margin: 0; } .nut-hd:hover { background: var(--chinh-nhat); color: var(--chinh); } dialog header > h2:has(+ .nut-hd) { flex: 0 1 auto; } dialog header > .nut-hd { flex: none; margin-right: auto; }
 @media (max-width: 860px) { .nut-link { display: none; } .nut-hd { width: 44px; height: 44px; margin: -12px -2px -12px 0; } .nut-hd .icon { width: 21px; height: 21px; } }
 /* Tải lại bản mới nhất */
-.tren .nut-tai-lai { margin-left: auto; } .tren #them-khach + .nut-tai-lai, .tren #them-khach ~ .nut-tai-lai { margin-left: 0; } .nut-tai-lai .icon { width: 17px; height: 17px; }
+.tren .nut-tai-lai { margin-left: auto; } .nut-tai-lai .icon { width: 17px; height: 17px; }
 .nut-tai-lai.dang-quay .icon { animation: quay-tai 1s linear infinite; } @keyframes quay-tai { to { transform: rotate(360deg); } }
 .co-ban-moi .nut-tai-lai { border-color: var(--vang-hp); background: var(--dong-nhat); color: var(--dong); }
 .bao-ban { position: fixed; z-index: 40; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 18px; border-radius: 14px; background: var(--mat); box-shadow: var(--bong-noi); white-space: nowrap; }
