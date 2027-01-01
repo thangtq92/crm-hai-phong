@@ -23,6 +23,7 @@ Giao | Địa chỉ, phí giao, ngày hẹn
 Dự án lấy đơn từ POS Cake phải bật đẩy đơn một lần thì mới lên đơn ở CRM được:
 
 - Chủ hệ thống bấm [[Lên đơn]]: CRM hỏi kho xuất hàng và quyền của khóa, bấm [[Bật đẩy đi]] là xong, phiếu lên đơn mở ra luôn. Từ đó đơn lên, sửa, hủy ở CRM tự sang POS Cake.
+- Có người bật trước thì CRM giữ kho của người đó và báo tên kho. Mạng đứt lúc bấm thì CRM tự kiểm lại đã bật hay chưa, bạn không phải bấm lại để dò.
 - Người khác bấm mà chỉ hiện lời giải thích thì lên đơn ở POS Cake, CRM tự lấy về sau ít phút, và nhờ Chủ hệ thống bật.
 
 Mỗi dự án bật riêng. Bật rồi thì đừng lên lại cùng một đơn ở POS Cake, sẽ thành hai đơn.

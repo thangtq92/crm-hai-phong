@@ -1,6 +1,7 @@
 """CRM tự soi bản chốt của Trợ lý chuyên môn, không gọi AI, không tốn tiền: câu cấm còn sót, con số không có trong bối cảnh hay đầu vào, số thẻ cần xác nhận."""
 import json
 import re
+import unicodedata
 
 from . import dv_bai, dv_tc_lenh as L
 
@@ -31,5 +32,6 @@ def so_la(bai, nguon):
 def soi(db, l, skill, gop_y, md):
     """-> {tu_cam: [câu], so_la: [số], can_xn: n}. Nguồn chỉ gồm tệp đã được gửi cho AI, đầu vào và góp ý của người duyệt."""
     gui, _ = L.ctx_gui(db, skill)
-    nguon = '\n'.join([*(c['noi_dung'] for c in gui), l['de'], *json.loads(l['dau_vao']).values(), gop_y])
+    md, truoc = unicodedata.normalize('NFC', md), L.ban_truoc(db, l)  # bản chốt bước trước đã soát số rồi nên được tính là nguồn
+    nguon = '\n'.join([*(c['noi_dung'] for c in gui), l['de'], truoc[1], *json.loads(l['dau_vao']).values(), gop_y])
     return dict(tu_cam=dv_bai.cau_cam(db, md), so_la=so_la(md, nguon), can_xn=md.upper().count('[CẦN XÁC NHẬN'))

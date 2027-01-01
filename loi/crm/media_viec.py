@@ -4,7 +4,7 @@ import json
 
 from . import media_kb, media_lenh, media_mau, media_nghe
 from . import media as M
-from .core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, rows, sua
+from .core import KetNoiDoc, Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, rows, sua
 
 CACH = {'chep': 'Chép lệnh'}
 VIEC_LAM = ('hinh', 'dung', 'sua')  # việc ghi vào hàng đợi; viết kịch bản thì chỉ chép lệnh
@@ -55,6 +55,12 @@ def tao(x, b, nhan_xet=()):
     if v['buoc'] < M.LAM:
         raise Loi('Duyệt kịch bản trước rồi mới làm video', 409)
     kb = kb_duyet(db, v, b.get('kb_id'))
+    from . import media_noi
+    if san := media_noi.lay_tu(db, v['id'], kb['id'], viec):  # CRM đã tạo sẵn lúc duyệt kịch bản: cùng cách làm thì dùng luôn, chọn cách khác thì thay
+        if san['skill'] == sk and san['tt'] == 'dang_lam':
+            sua(db, 'md_lenh', san['id'], dict(tu=0, boi=uid, updated=bay_gio()))
+            return dict(id=san['id'], tt=san['tt'], chu=san['chu'])
+        sua(db, 'md_lenh', san['id'], dict(tt='huy', tu=0, bao='Thay bằng lệnh người dùng tạo', updated=bay_gio()))
     if db.execute(f"SELECT 1 FROM md_lenh WHERE bai_id=? AND kb_id=? AND viec=? AND tt IN({','.join('?' * len(M.DANG_CHAY))})", (v['id'], kb['id'], viec, *M.DANG_CHAY)).fetchone():
         raise Loi(f"Kịch bản {kb['ban']} đang có một lệnh cùng việc chưa xong. Hủy lệnh đó trước nếu muốn làm lại", 409)
     ton, tran = bool(s.get('ton_tien')), M.so_dem(b.get('tran_chi'), 'Trần chi phí', 10**9)
@@ -79,6 +85,9 @@ def chu(x, id_):
     r, _ = lay(x, id_)
     if r['tt'] == 'cho_duyet_chi' and not x.co(M.DUYET):
         raise Loi('Lệnh này chờ duyệt chi. Người duyệt đồng ý rồi mới chép được', 403)
+    if r['tu']:  # có người lấy về làm rồi thì không coi là lệnh tự tạo bỏ đi được nữa
+        lenh = 'UPDATE md_lenh SET tu=0 WHERE id=?', (r['id'],)
+        x.db.cho_ghi.append(lenh) if isinstance(x.db, KetNoiDoc) else x.db.execute(*lenh)
     return r['chu']
 
 
@@ -91,6 +100,8 @@ def duyet_chi(x, b):
     if not b.get('dong_y'):
         sua(db, 'md_lenh', r['id'], dict(tt='huy', bao=chuoi(b.get('ly_do'), 300) or 'Không duyệt chi', updated=bay_gio()))
         return M.nk(db, v['id'], uid, 'Không duyệt chi', chuoi(b.get('ly_do'), 300))
+    if v['buoc'] > M.LAM:
+        raise Loi('Video đã có bản để xem hoặc đã duyệt nên không duyệt chi cho lệnh này nữa. Hủy lệnh, hoặc yêu cầu sửa video trước', 409)
     tran = M.so_dem(b.get('tran_chi'), 'Trần chi phí', 10**9)
     if not tran:
         raise Loi('Nhập số tiền tối đa được chi cho lệnh này')
@@ -98,7 +109,7 @@ def duyet_chi(x, b):
     if not kb or kb['tt'] != media_kb.DUYET:
         raise Loi('Kịch bản của lệnh này không còn ở trạng thái đã duyệt', 409)
     from . import media_kq
-    sua(db, 'md_lenh', r['id'], dict(tt='dang_lam', tran_chi=tran, duyet_boi=uid, duyet_luc=bay_gio(), updated=bay_gio(), chu=soan(db, v, r['viec'], kb, r['skill'], tran, media_kq.nhan_xet(db, v['id']) if r['viec'] == 'sua' else ())))
+    sua(db, 'md_lenh', r['id'], dict(tt='dang_lam', tu=0, tran_chi=tran, duyet_boi=uid, duyet_luc=bay_gio(), updated=bay_gio(), chu=soan(db, v, r['viec'], kb, r['skill'], tran, media_kq.nhan_xet(db, v['id']) if r['viec'] == 'sua' else ())))
     M.nk(db, v['id'], uid, 'Duyệt chi', f'Tối đa {tran:,} đ'.replace(',', '.'))
     nhat_ky(db, uid, 'Duyệt chi làm video', f"{v['ten']}, tối đa {tran:,} đ".replace(',', '.'))
 

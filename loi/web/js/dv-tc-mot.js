@@ -18,12 +18,13 @@
 
   /* ---------- Quyết định của người duyệt ---------- */
   Tc.quyet = async (r, dat, sau) => {
-    const l = r.luot, canh = Tc.canhBao(r), gui = async gop_y => { await Tc.post('/luot/duyet', { id: l.id, dat, gop_y, vong: l.vong }); await sau(dat); };
+    const l = r.luot, canh = Tc.canhBao(r), gui = async (gop_y, ve) => { await Tc.post('/luot/duyet', { id: l.id, dat, gop_y, vong: l.vong, dau: l.dau, ...(ve ? { ve } : {}) }); await sau(dat); };
+    if (dat && r.chuoi?.bai && !await App.hoi(`Duyệt luôn bài của bước ${r.chuoi.bai.ten}?`, { nut: 'Duyệt đạt', giaiThich: 'Đây là cổng cuối của chuỗi. Bài ở mục Bài sẽ thành nháp phía trên được ghi là bạn duyệt và vào Lịch nội dung dạng nháp.' })) return false;
     if (dat) { if (canh.length && !await App.hoi('Vẫn duyệt đạt?', { nut: 'Duyệt đạt', giaiThich: `Bài này còn ${canh.length} cảnh báo chưa xử lý. Bạn chịu trách nhiệm về bản được duyệt.` })) return false; return App.lam(null, () => gui(''), 'Đã duyệt đạt'); }
     let ok = false; const mau = ['Sai số liệu, xem lại nguồn', 'Giọng chưa đúng', 'Dài quá, rút gọn', 'Thiếu lời kêu gọi'];
-    await new Promise(x => App.modal({ tieuDe: 'Trả lại để làm vòng mới', rong: 'nho', nut: 'Trả lại, chạy vòng mới', than: html`<div class="luoi mot">${o('Cần sửa gì', html`<textarea name="gop_y" rows="4" maxlength="4000" placeholder="Nói rõ chỗ nào, muốn thành thế nào"></textarea>`, { bat: true, goi: 'Người làm đọc lời này trước khi viết lại. Các vòng cũ vẫn giữ.' })}<div class="tc-mau">${mau.map(m => html`<button type="button" data-gy="${m}">${m}</button>`)}</div></div>`,
+    await new Promise(x => App.modal({ tieuDe: 'Trả lại để làm vòng mới', rong: 'nho', nut: 'Trả lại, chạy vòng mới', than: html`<div class="luoi mot">${o('Cần sửa gì', html`<textarea name="gop_y" rows="4" maxlength="4000" placeholder="Nói rõ chỗ nào, muốn thành thế nào"></textarea>`, { bat: true, goi: 'Người làm đọc lời này trước khi viết lại. Các vòng cũ vẫn giữ.' })}${r.chuoi?.bai ? o('Làm lại từ đâu', chon('ve', [['bai', `Viết lại bài ở bước ${r.chuoi.bai.ten}, rồi tự kiểm duyệt lại`], ['buoc', 'Chỉ kiểm duyệt lại, giữ nguyên bài']], 'bai')) : ''}<div class="tc-mau">${mau.map(m => html`<button type="button" data-gy="${m}">${m}</button>`)}</div></div>`,
       mo: d => { on(d, 'click', '[data-gy]', b => { const t = $('[name=gop_y]', d); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.gy; t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); }); d.addEventListener('close', () => x()); },
-      luu: async f => { if (!f.gop_y) throw new Error('Ghi rõ cần sửa gì để vòng sau không lặp lại lỗi cũ'); await gui(f.gop_y); ok = true; App.toast('Đã trả lại, vòng mới bắt đầu chạy'); } }));
+      luu: async f => { if (!f.gop_y) throw new Error('Ghi rõ cần sửa gì để vòng sau không lặp lại lỗi cũ'); await gui(f.gop_y, f.ve); ok = true; App.toast('Đã trả lại, vòng mới bắt đầu chạy'); } }));
     return ok;
   };
 
@@ -46,7 +47,7 @@
   /* phu: { khac: true } xem so sánh nháp và bản chốt */
   Tc.noiDung = (el, r, v, k, phu = {}) => {
     const n = Tc.nutCua(r, v), b = tatCa(n).find(x => x.k === k) || n.chot, l = r.luot, t = Tc.ttBuoc(b.tt); el._loi = null;
-    if (k === 'duyet') return ve(el, html`<div class="tc-ket">${v.gop_y ? html`<p class="nhac">${icon('chat')}<span>Vòng này làm lại theo góp ý: ${v.gop_y}</span></p>` : ''}${b.tra ? html`<p class="nhac vang">${icon('lui')}<span>Đã trả lại${b.gop_y ? `: ${b.gop_y}` : ''}</span></p>` : l.tt === 'dat' ? html`<p class="nhac">${icon('xong')}<span>Đã duyệt đạt${l.xong ? ` lúc ${fmt.gio(l.xong)}` : ''}. Dùng các nút phía trên để đưa bài đi.</span></p>` : l.tt === 'cho_duyet' ? html`<p>${r.quyen.duyet ? 'Đọc bản chốt và hai bản kiểm, rồi bấm Đạt hoặc Trả lại ở phía trên.' : 'Bài đang chờ người có quyền duyệt xem.'}</p>` : html`<p class="mo">Tới lượt người duyệt khi máy soi xong. AI không tự duyệt.</p>`}</div>`);
+    if (k === 'duyet') return ve(el, html`<div class="tc-ket">${v.gop_y ? html`<p class="nhac">${icon('chat')}<span>Vòng này làm lại theo góp ý: ${v.gop_y}</span></p>` : ''}${b.tra ? html`<p class="nhac vang">${icon('lui')}<span>Đã trả lại${b.gop_y ? `: ${b.gop_y}` : ''}</span></p>` : l.tt === 'dat' ? html`<p class="nhac">${icon('xong')}<span>Đã duyệt đạt${l.xong ? ` lúc ${fmt.gio(l.xong)}` : ''}. Dùng các nút phía trên để đưa bài đi.</span></p>` : l.tt === 'cho_duyet' ? html`<p>${r.quyen.duyet ? 'Đọc bản chốt và hai bản kiểm, rồi bấm Đạt hoặc Trả lại ở phía trên.' : 'Bài đang chờ người có quyền duyệt xem.'}</p>` : l.tt === 'qua' ? html`<p>Máy soát không thấy lỗi nên cho sang bước sau. Chưa có người duyệt bản này, nên chưa đưa đi đâu được.</p>` : html`<p class="mo">Tới lượt người duyệt khi máy soi xong. AI không tự duyệt.</p>`}</div>`);
     if (k === 'may') return b.may ? baiSoi(el, n.chot.md, [...(b.may.tu_cam || []).map(x => ({ muc: 'nang', cho: Tc.chuCua(x), ly_do: 'Từ cấm còn sót' })), ...(b.may.so_la || []).map(x => ({ muc: 'nhe', cho: Tc.chuCua(x), ly_do: 'Con số không có trong bối cảnh hay đầu vào' }))], b.may.can_xn ? html`<p class="nhac vang">${icon('canh')}<span>${b.may.can_xn} thẻ Cần xác nhận, đã tô vàng trong bài.</span></p>` : '') : ve(el, dangLam(b, l));
     if (t === 'hong') return ve(el, html`<div class="tc-hong"><p class="nhac do">${icon('canh')}<span><b>${Tc.buoc(k)[1]} bị hỏng.</b> ${b.loi || 'AI không trả lời được.'}</span></p>${r.quyen.chay_lai && v === r.vong.at(-1) ? html`<button type="button" class="nut chinh" data-chay-lai="${maBuoc(b)}">${icon('lap')}Chạy lại bước này</button>` : ''}</div>`);
     if (t !== 'xong') return ve(el, v === r.vong.at(-1) && Tc.dangChay(l) && Tc.choTay(b) ? tay(r, b, k === 'lam') : dangLam(b, l));
@@ -73,7 +74,7 @@
   const dua = (b, r) => App.lam(b, async () => { const { link } = await Tc.post('/luot/dua', { id: r.luot.id, noi: b.dataset.dua }); App.toast(b.dataset.dua === 'lich' ? 'Đã tạo bài nháp trong Lịch nội dung' : 'Đã lưu vào Kho tri thức', 'ok', { nut: link ? [['Mở xem', () => { location.hash = link.slice(link.indexOf('#')); }]] : [], lau: 7000 }); });
 
   /* ---------- Cả màn ---------- */
-  const tuChon = (r, v) => { const n = Tc.nutCua(r, v), l = r.luot; if (['cho_duyet', 'dat', 'tra_lai'].includes(l.tt) || v !== r.vong.at(-1)) return 'chot'; const ds = [n.lam, ...n.kiem, n.chot]; return (ds.find(b => Tc.ttBuoc(b.tt) === 'hong') || ds.find(b => Tc.ttBuoc(b.tt) === 'dang') || ds.find(b => Tc.ttBuoc(b.tt) !== 'xong') || n.chot).k; };
+  const tuChon = (r, v) => { const n = Tc.nutCua(r, v), l = r.luot; if (['cho_duyet', 'nop', 'dat', 'qua', 'tra_lai'].includes(l.tt) || v !== r.vong.at(-1)) return 'chot'; const ds = [n.lam, ...n.kiem, n.chot]; return (ds.find(b => Tc.ttBuoc(b.tt) === 'hong') || ds.find(b => Tc.ttBuoc(b.tt) === 'dang') || ds.find(b => Tc.ttBuoc(b.tt) !== 'xong') || n.chot).k; };
   const dauMuc = () => {
     const { r } = M, l = r.luot, ch = chotMd(r), c = l.tt === 'cho_duyet' && r.quyen.duyet;
     return html`<div class="tc-dau"><button type="button" class="nut-icon" data-ve-ds aria-label="Về danh sách">${icon('trai')}</button><div><h2>${l.de || l.ten_skill}</h2><p>${Tc.nhanTt(l)}<span>${[l.ten_skill, l.ten_nguoi, fmt.gio(l.tao), l.usd ? Tc.usd(l.usd) : ''].filter(Boolean).join(', ')}</span></p></div>
@@ -82,7 +83,7 @@
   };
   const xem = () => {
     const { r, el } = M, v = r.vong.find(x => x.so === M.vong) || r.vong.at(-1); M.vong = v.so; if (!M.tay) M.nut = tuChon(r, v);
-    veEm($('[data-dau]', el), dauMuc()); veEm($('[data-so]', el), Tc.soDo(r, v, M.nut));
+    veEm($('[data-dau]', el), dauMuc()); veEm($('[data-so]', el), Tc.soDo(r, v, M.nut)); veEm($('[data-chuoi]', el), Tc.chuoiThe(r));
     const canh = v === r.vong.at(-1) && ['cho_duyet', 'dat'].includes(r.luot.tt) ? Tc.canhBao(r) : []; veEm($('[data-canh]', el), html`${v.gop_y ? html`<p class="nhac">${icon('chat')}<span><b>Góp ý vòng trước:</b> ${v.gop_y}</span></p>` : ''}${canh.map(([m, c]) => html`<p class="nhac ${m}">${icon('canh')}<span>${c}</span></p>`)}`);
     const tat = Tc.nutCua(r, v), b = tatCa(tat).find(x => x.k === M.nut) || tat.chot, dau = JSON.stringify([M.vong, M.nut, M.khac, b.tt, b.md?.length, b.loi, b.kiem, b.may, r.luot.tt, Tc.choTay(b), b.k === 'chot' || tat.lam.md?.length, r.gui && [r.gui.noi, r.gui.tt, r.gui.song, !!r.gui.nhan, r.gui.cau, r.gui.link]]);
     if (dau !== M.dau) { const doi = M.dau && M.nut !== M.cu; M.dau = dau; M.cu = M.nut; const nd = $('[data-nd]', el); $('[data-nd-ten]', el).textContent = Tc.buoc(b.k)[1]; Tc.noiDung(nd, r, v, M.nut, { khac: M.khac }); if (doi) { nd.classList.remove('tc-hien'); void nd.offsetWidth; nd.classList.add('tc-hien'); } }
@@ -93,14 +94,16 @@
     if (cu && !moi) for (const b of r.vong.at(-1).buoc) if (cu.get(b.k) !== Tc.ttBuoc(b.tt)) { const n = $(`[data-nut="${b.k}"]`, m.el); n?.classList.add('tc-vua'); setTimeout(() => n?.classList.remove('tc-vua'), 700); }
     if (doiTt) Tc.nap().then(() => Tc.veDem?.()).catch(() => { });
   };
-  const hoi = () => { clearTimeout(hen); hen = setTimeout(async () => { const m = M; if (!m?.el.isConnected) return; if (!document.hidden && m.el.offsetParent && m.r && Tc.dangChay(m.r.luot)) await tai().catch(() => { }); if (M === m) hoi(); }, mangYeu() ? 6000 : 2500); };
+  /* Bước hỏng vì mạng, AI bận thì CRM hẹn giờ tự thử lại: vẫn phải hỏi tiếp để thấy */
+  const conChay = r => Tc.dangChay(r.luot) || r.vong.at(-1).buoc.some(b => b.thu_luc);
+  const hoi = () => { clearTimeout(hen); hen = setTimeout(async () => { const m = M; if (!m?.el.isConnected) return; if (!document.hidden && m.el.offsetParent && m.r && conChay(m.r)) await tai().catch(() => { }); if (M === m) hoi(); }, mangYeu() ? 6000 : 2500); };
   Tc.dongLuot = () => { clearTimeout(hen); M = null; };
 
   Tc.veLuot = async (el, id) => {
     clearTimeout(hen); const m = M = { id, el, vong: 0, nut: '', tay: false, khac: false, dau: '' };
-    ve(el, html`<div class="tc-mot"><div data-dau>${Tc.cho('dau', 1)}</div><div class="tc-so-khung" data-so>${Tc.cho('so', 5)}</div><div class="tc-canhs" data-canh></div><section class="khoi tc-nd" aria-live="off"><h3 data-nd-ten>Đang tải</h3><div data-nd>${Tc.cho('bai', 5)}</div></section></div>`);
+    ve(el, html`<div class="tc-mot"><div data-dau>${Tc.cho('dau', 1)}</div><div class="tc-so-khung" data-so>${Tc.cho('so', 5)}</div><div data-chuoi></div><div class="tc-canhs" data-canh></div><section class="khoi tc-nd" aria-live="off"><h3 data-nd-ten>Đang tải</h3><div data-nd>${Tc.cho('bai', 5)}</div></section></div>`);
     if (!el._gan) {
-      el._gan = true; Tc.ganNoiDung(el, () => M.id, () => tai().then(hoi));
+      el._gan = true; Tc.chuoiNut(el, () => M.r, () => tai().then(hoi)); Tc.ganNoiDung(el, () => M.id, () => tai().then(hoi));
       on(el, 'click', '[data-ve-ds]', () => Tc.veDs()); on(el, 'click', '[data-vong]', b => { M.vong = +b.dataset.vong; M.tay = false; xem(); });
       on(el, 'click', '[data-nut]', b => { M.nut = b.dataset.nut; M.tay = true; xem(); if (dienThoai()) $('.tc-nd', el).scrollIntoView({ block: 'start', behavior: document.documentElement.classList.contains('nhe') ? 'auto' : 'smooth' }); });
       on(el, 'keydown', '[data-nut]', (b, e) => { const ds = $$('[data-nut]', el), n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (n) { e.preventDefault(); ds[ds.indexOf(b) + n]?.focus(); } });

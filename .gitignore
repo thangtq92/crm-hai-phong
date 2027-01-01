@@ -73,6 +73,7 @@
 !/ban-cat/tu-len/
 !/ban-cat/canh/
 !/ban-cat/phieu_lenh.py
+!/ban-cat/chan_giao.py
 
 # Không bao giờ vào kho, dù nằm trong chỗ đã mở
 /ban-cat/nhat-ky/

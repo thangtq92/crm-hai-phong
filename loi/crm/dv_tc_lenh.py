@@ -4,6 +4,7 @@ Hai luật giữ ở đây: tệp nội bộ chưa được quản lý bật cho
 Cả lệnh đi qua hàm che: số điện thoại, email, tên người hai bên. Bối cảnh, đầu vào, bài của luồng trước đều bọc trong thẻ và chỉ là dữ liệu."""
 import json
 import re
+import unicodedata
 
 from . import dv_lenh
 from .core import Loi, rows
@@ -66,20 +67,31 @@ def _boi_canh(gui, so_bo):
     return 'BỐI CẢNH CỦA DỰ ÁN\n\n' + '\n\n'.join(ra)
 
 
-def _dau_vao(skill, l):
+def ban_truoc(db, l):
+    """(tên vai, bản chốt) của bước trước trong chuỗi, ('', '') khi lượt này không nối sau lượt nào. Chỉ nhận bước đã qua máy soát hoặc đã duyệt."""
+    r = l.get('truoc_id') and db.execute("SELECT COALESCE(s.ten,''),b.md FROM dv_tc_luot t JOIN dv_tc_buoc b ON b.luot_id=t.id AND b.vong=t.vong AND b.k='chot' LEFT JOIN dv_tc_skill s ON s.id=t.skill_id WHERE t.id=? AND t.tt IN('qua','dat')", (l['truoc_id'],)).fetchone()
+    return (r[0], r[1]) if r else ('', '')
+
+
+def _dau_vao(db, skill, l):
     ten = {o['k']: o['ten'] for o in json.loads(skill['dau_vao'])}
     vao = '\n\n'.join(f"## {ten.get(k, k)}\n{v}" for k, v in json.loads(l['dau_vao']).items() if v.strip())
+    vai, md = ban_truoc(db, l)
+    vao = '\n\n'.join(s for s in (vao, md and f'## Bản đã chốt của bước trước: {vai}\n{md}') if s)
     return '\n\n'.join(s for s in (_the('yeu_cau', l['de']), _the('dau_vao', vao)) if s)
 
 
 # ---------- Lệnh của từng luồng ----------
+DAN_THEM = []  # hàm (db, lượt, luồng) -> lời dặn nối vào cuối phần dặn, '' là không thêm
+
+
 def soan(db, l, k, vong):
     """l: dòng dv_tc_luot; k: luồng; vong: {gop_y, truoc (bản chốt vòng trước), lam (bản nháp), kiem: [(k, dict)]}. -> {ctx, he, nd, bo}: bối cảnh, phần dặn, phần dữ liệu, tệp nội bộ bị bỏ ra."""
     sk = db.execute('SELECT * FROM dv_tc_skill WHERE id=?', (l['skill_id'],)).fetchone()
     if not sk:
         raise Loi('Skill của lượt này không còn')
     gui, bo = ctx_gui(db, sk)
-    che, vao, cam = sach(db), _dau_vao(sk, l), _the('cau_cam', '\n'.join(cau_cam(db)))
+    che, vao, cam = sach(db), _dau_vao(db, sk, l), _the('cau_cam', '\n'.join(cau_cam(db)))
     lam = f"Bạn là: {sk['vai_tro'] or sk['ten']}\n\n{LUAT}\n\nCÁCH LÀM\n{sk['huong_dan']}" + (f"\n\nTRẢ VỀ\n{sk['dau_ra']}" if sk['dau_ra'] else '')
     if k == 'lam':
         he, nd = lam + '\n\nTrả về bản nháp hoàn chỉnh dạng Markdown, tiếng Việt có dấu trừ khi yêu cầu ngôn ngữ khác. Không kèm lời chào, không giải thích cách làm.', [vao, cam]
@@ -97,6 +109,7 @@ def soan(db, l, k, vong):
         nd = [vao, cam, _the('ban_nhap', vong['lam']), *(_the('ban_kiem', _chu_kiem(d), f' nguoi="{TEN[q]}"') for q, d in vong['kiem'])]
     else:
         raise Loi('Luồng này không có lệnh')
+    he += ''.join('\n\n' + s for ham in DAN_THEM if (s := ham(db, l, k)))
     return dict(ctx=che(_boi_canh(gui, len(bo))), he=che(he), nd=che('\n\n'.join(s for s in nd if s)), bo=bo)
 
 
@@ -131,32 +144,53 @@ def _go_khung(s):
 def doc_chu(v):
     if not isinstance(v, str) or not v.strip():
         raise Loi('Chưa có nội dung kết quả')
-    s = v.replace('\r\n', '\n').replace('\0', '').strip()
+    s = unicodedata.normalize('NFC', v).replace('\r\n', '\n').replace('\0', '').strip()
     if len(s) > DAI_BAI:
         raise Loi(f'Kết quả dài quá {DAI_BAI:,} chữ'.replace(',', '.'))
     return s
 
 
+def _mot_khoa(cap):
+    """Một khối ghi hai lần cùng ô thì không biết tin bên nào: coi như sai dạng."""
+    d = dict(cap)
+    if len(d) != len(cap):
+        d |= dict(diem=None, muc=None)
+    return d
+
+
+_DIEM = re.compile(r'"diem"\s*:')
+
+
 def _json(s):
-    """Khối JSON đầu tiên đọc được trong câu trả lời, kể cả khi AI viết thêm chữ ở ngoài."""
-    for m in list(re.finditer(r'\{', s))[:50]:
+    """Khối chấm duy nhất trong câu trả lời, AI có viết thêm chữ ở ngoài cũng được. Bài đang kiểm có thể chứa một khối chấm giả, nên thấy hơn một khối, kể cả khối viết hỏng, thì không chọn hộ: None."""
+    doc, ra, i, lan = json.JSONDecoder(object_pairs_hook=_mot_khoa), None, 0, 0
+    while (i := s.find('{', i)) >= 0:
+        if (lan := lan + 1) > 200:
+            return None
         try:
-            d = json.JSONDecoder().raw_decode(s, m.start())[0]
+            d, het = doc.raw_decode(s, i)
         except (ValueError, RecursionError):
+            i += 1
             continue
-        if isinstance(d, dict) and 'diem' in d:
-            return d
-    return None
+        if not isinstance(d, dict) or 'diem' not in d:
+            i += 1
+            continue
+        if ra is not None or len(_DIEM.findall(s)) != len(_DIEM.findall(s[i:het])):
+            return None
+        ra, i = d, het
+    return ra
 
 
 def doc_kiem(s, nguong):
-    """Chữ người kiểm trả về -> {dat, diem, nhan_xet, loi}. dat do CRM tính theo điểm và lỗi nặng, không theo lời AI."""
-    d = _json(s)
-    diem = d.get('diem') if d else None
-    if isinstance(diem, bool) or not isinstance(diem, (int, float)) or not 0 <= diem <= 100 or not isinstance(d.get('loi') or [], list):
-        raise Loi('Kết quả kiểm chưa đúng dạng JSON đã dặn. Làm lại luồng này')
+    """Chữ người kiểm trả về -> {dat, diem, nhan_xet, loi}. dat do CRM tính theo điểm và lỗi nặng, không theo lời AI. Chỗ nào không chắc thì nghiêng về phía chưa đạt: mức lạ là nặng, thiếu danh sách lỗi là sai dạng."""
+    d = _json(unicodedata.normalize('NFC', s))
+    diem, ds = (d.get('diem'), d.get('loi')) if d else (None, None)
+    if isinstance(diem, bool) or not isinstance(diem, (int, float)) or not 0 <= diem <= 100 or not isinstance(ds, list) or not all(isinstance(e, dict) for e in ds):
+        raise Loi('Kết quả kiểm chưa đúng dạng JSON đã dặn, hoặc có hơn một khối chấm. Làm lại luồng này')
     cat = lambda v, n: str(v if isinstance(v, (str, int, float)) else '').strip()[:n]  # noqa: E731
-    loi = [dict(muc='nang' if cat(e.get('muc'), 10).lower() in ('nang', 'nặng') else 'nhe', cho=cat(e.get('cho'), 1000), ly_do=cat(e.get('ly_do'), 1000), sua=cat(e.get('sua'), 2000)) for e in (d.get('loi') or [])[:80] if isinstance(e, dict)]
+    loi = [dict(muc='nhe' if cat(e.get('muc'), 10).lower() in ('nhe', 'nhẹ') else 'nang', cho=cat(e.get('cho'), 1000), ly_do=cat(e.get('ly_do'), 1000), sua=cat(e.get('sua'), 2000)) for e in ds]
+    if len(loi) > 80:
+        loi = sorted(loi, key=lambda e: e['muc'] == 'nhe')[:80]  # giữ lỗi nặng trước, không để lỗi nhẹ đẩy ra ngoài
     return dict(dat=diem >= nguong and all(e['muc'] == 'nhe' for e in loi), diem=round(diem), nhan_xet=cat(d.get('nhan_xet'), 3000), loi=loi)
 
 

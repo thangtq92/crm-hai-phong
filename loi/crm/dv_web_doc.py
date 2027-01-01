@@ -5,7 +5,7 @@ import json
 import threading
 import time
 
-from . import core, dv_bai as bai, dv_mkt as M, dv_web as V, dv_web_chu as C, dv_web_do, dv_web_kh
+from . import core, dv_bai as bai, dv_mkt as M, dv_web as V, dv_web_anh as A, dv_web_chu as C, dv_web_cu as CU, dv_web_do, dv_web_dua as DU, dv_web_hen as H, dv_web_kh
 from .chong_don import ChongDon
 from .core import Loi, chuoi, nhat_ky, one, rows
 from .nguon import can_chu, can_mk, cau_hinh, ghi_cau_hinh, wordpress as W
@@ -13,7 +13,7 @@ from .nguon import can_chu, can_mk, cau_hinh, ghi_cau_hinh, wordpress as W
 # Bài từng đưa lên mà lượt gần nhất hỏng thì tính là loi, còn lại theo trạng thái thật trên website
 LOI = f"CASE WHEN COALESCE(w.loi,'')<>'' THEN w.loi WHEN COALESCE(w.y_dinh,'')<>'' AND w.chay<CAST(strftime('%s','now') AS REAL) THEN '{V.DUNG}' ELSE '' END"
 TT = f"CASE WHEN {LOI}<>'' THEN 'loi' ELSE COALESCE(w.tt,'') END"
-LOC = {'cho': f"b.tt=4 AND {TT} IN('','go')"} | {k: f"{TT}='{k}'" for k in ('nhap', 'hen', 'dang', 'loi')}
+LOC = {'cho': f"(b.tt=4 OR b.tt=5 AND COALESCE(w.trang_cu,'')<>'') AND {TT} IN('','go')"} | {k: f"{TT}='{k}'" for k in ('nhap', 'hen', 'dang', 'loi')}
 TU = 'FROM dv_bai b LEFT JOIN dv_web w ON w.bai_id=b.id'
 _chan = ChongDon(Loi)
 _muc = core.NHO_KHAC.setdefault('web_chuyen_muc', {})  # {địa chỉ: (lúc lấy, danh sách)}
@@ -36,16 +36,16 @@ def _so(x):
 def tong(x):
     d, ch, chu = V.noi(x.db), cau_hinh(x.db, W.O), x.user.get('chu') is True
     return dict(noi=dict(co=bool(d), dia_chi=d.get('dia_chi', ''), tai_khoan=d.get('tai_khoan', '') if chu else '', luc=ch.get('luc', '') if d else '', vai=ch.get('vai', '') if d else ''),
-                quyen=dict(noi=chu, do=x.co('hm_giao') and x.co('ghi'), ke_hoach=x.co('hm_giao') and x.co('ghi')), so=_so(x), do=dv_web_do.moi_nhat(x.db), ke_hoach=dv_web_kh.so(x.db))
+                quyen=dict(noi=chu, do=x.co('hm_giao') and x.co('ghi'), ke_hoach=x.co('hm_giao') and x.co('ghi')), so=_so(x), do=dv_web_do.moi_nhat(x.db), ke_hoach=dv_web_kh.so(x.db), cu=CU.dem(x.db, d.get('dia_chi', '')) if chu else [])
 
 
 def _cham(b, cam, d):
     """(số mục đạt, tổng) của một dòng, nhớ theo đúng những chữ đã chấm."""
-    k = hashlib.sha256(json.dumps([d, cam, *(b[c] for c in ('ten', 'nd', 'tieu_de', 'mo_ta', 'tu_khoa'))]).encode()).digest()
+    k = hashlib.sha256(json.dumps([d, cam, *(b.get(c) for c in ('ten', 'nd', 'tieu_de', 'mo_ta', 'tu_khoa', 'anh'))]).encode()).digest()
     if k not in _diem:
         if len(_diem) >= 5000:
             _diem.clear()
-        c = C.cham(b, b, bai.soi_cam(cam, b['ten'], b['nd'], b['tieu_de'], b['mo_ta']), d)
+        c = C.cham(b, b, bai.soi_cam(cam, b['ten'], b['nd'], b['tieu_de'], b['mo_ta'], *(a['alt'] for a in b.get('anh') or ())), d)
         _diem[k] = kq = c['dat'], c['tong']
         return kq
     return _diem.get(k) or (0, 0)
@@ -62,8 +62,10 @@ def ds(x):
     moi = min(moi, TOI_DA)
     n = x.db.execute(f'SELECT COUNT(*) {TU} WHERE {dk}', a).fetchone()[0]
     ra, cam = [], [r[0] for r in x.db.execute("SELECT ten FROM dv_tri WHERE bo=0 AND loai='cam' LIMIT 1000")]
-    for b in rows(x.db.execute(f"SELECT b.id,b.ten,b.nd,b.tt,b.ngay,b.gio,{TT} w_tt,COALESCE(w.link,'') link,COALESCE(w.luc,'') luc,{LOI} loi,COALESCE(w.tieu_de,'') tieu_de,COALESCE(w.mo_ta,'') mo_ta,COALESCE(w.tu_khoa,'') tu_khoa {TU} WHERE {dk} ORDER BY b.tt=5,b.ngay='',b.ngay,b.gio,b.id DESC LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi))):
-        dat, tren = _cham(b, cam, d)
+    ds_bai = rows(x.db.execute(f"SELECT b.id,b.ten,b.nd,b.tt,b.ngay,b.gio,{TT} w_tt,COALESCE(w.link,'') link,COALESCE(w.luc,'') luc,{LOI} loi,COALESCE(w.tieu_de,'') tieu_de,COALESCE(w.mo_ta,'') mo_ta,COALESCE(w.tu_khoa,'') tu_khoa {TU} WHERE {dk} ORDER BY b.tt=5,b.ngay='',b.ngay,b.gio,b.id DESC LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
+    anh = A.cua_nhieu(x.db, [b['id'] for b in ds_bai])
+    for b in ds_bai:
+        dat, tren = _cham(b | dict(anh=anh[b['id']]), cam, d)
         ra.append({k: b[k] for k in ('id', 'ten', 'tt', 'ngay', 'gio')} | dict(web=dict(tt=b['w_tt'], link=b['link'], luc=b['luc'], loi=b['loi']), diem=dict(dat=dat, tong=tren)))
     return dict(ds=ra, tong=n, trang=trang, moi=moi, so=_so(x))
 
@@ -76,9 +78,11 @@ def mot(x):
         nhac = V.TRUOC_DAY
     elif w['tt'] == 'hen' and b['tt'] == bai.LICH and w['hen'] != V.gio_hen(b):
         nhac = 'Ngày giờ trên CRM khác giờ đã hẹn trên website. Bấm Hẹn đăng để gửi giờ mới'
+    dd, chu = A.dai_dien(b['nd'], w), C.ma_anh(b['nd'])
     return dict(bai={k: b[k] for k in ('id', 'ten', 'tt', 'ngay', 'gio', 'nd')},
-                web={k: w[k] for k in (*V.O, 'chuyen_muc', 'link', 'luc')} | dict(loi=loi, tt='loi' if loi else w['tt'], that=w['tt'], nhac=nhac, sua_link=f"{w['trang']}/wp-admin/post.php?post={w['wp_id']}&action=edit" if w['wp_id'] else ''),
-                khoa=b['tt'] > bai.THIET, cham=V.cham(x.db, b, w, d), nut=V.nut(b, w, x.user, d), html=C.sang_html(b['nd']), updated=w['updated'])
+                web={k: w[k] for k in (*V.O, 'chuyen_muc', 'link', 'luc')} | dict(loi=loi, tt='loi' if loi else w['tt'], that=w['tt'], nhac=nhac, trang_cu=w['trang_cu'], sua_link=f"{w['trang']}/wp-admin/post.php?post={w['wp_id']}&action=edit" if w['wp_id'] else ''),
+                khoa=b['tt'] > bai.THIET, cham=V.cham(x.db, b, w, d), nut=V.nut(b, w, x.user, d), html=C.sang_html(b['nd'], {a['ma']: ('anh:' + a['ma'], a['alt']) for a in w['anh']}), updated=w['updated'],
+                anh=dict(ds=[a | dict(dai_dien=a['ma'] == dd, trong_bai=a['ma'] in chu) for a in w['anh']], toi_da=A.TOI_DA, tu_chon=not w['dai_dien'], vi_tri=C.muc_phu(b['nd'])), hen_tu=H.tinh_trang(w), cu=CU.cua_bai(w, d) if x.user.get('chu') is True else None)
 
 
 def chuyen_muc(x):
@@ -120,7 +124,7 @@ def _hoi_muc(d):
 
 def doc_lai(x, b):
     _chan.qua(f"nguoi {x.user['id']}", 'doc lai', [(60, 20, 'Bạn bấm Kiểm lại quá nhiều. Chờ một phút rồi bấm tiếp')])
-    return V.doc_lai(x, b)
+    return DU.doc_lai(x, b)
 
 
 # ---------- Kết nối: chỉ Chủ hệ thống ----------

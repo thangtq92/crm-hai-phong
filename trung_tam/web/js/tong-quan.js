@@ -54,7 +54,7 @@
             ${oSo({ ten: 'Khách cũ mua lại', so: vT(lai, 'pt'), doi: lai != null && laiT != null ? doiKy(lai, laiT, { diem: true }) : '', phu: T ? `${viet(gk(y => y.don_cu))} đơn` : '', giai: 'Phần đơn đến từ khách đã từng mua' })}
             ${oSo({ ten: 'Hoàn, hủy', so: vT(hp, 'pt'), doi: hp != null && hpT != null ? doiKy(hp, hpT, { diem: true, nguoc: true }) : '', phu: T && hong != null ? [`${fmt.so(gk(y => y.hoan))} hoàn, ${fmt.so(gk(y => y.huy))} hủy`, thieu(coH, 'có số')].filter(Boolean).join(', ') : '', giai: `Đơn hoàn, hủy trong kỳ so với tổng số đơn. ${truocChu}` })}
             ${oSo({ ten: 'Chi quảng cáo', so: vT(chi, 'gon'), doi: chi != null && chiT != null ? doiKy(chi, chiT) : '', phu: chi ? `ROAS ${viet(dtAds / chi, 'lan')}` : '', giai: thieu(coAds.length, 'có số quảng cáo') || truocChu })}
-            ${oSo({ ten: 'Hoa hồng ước tính', so: vT(hh, 'gon'), doi: hh != null && hhT > 0 ? doiKy(hh, hhT) : '', phu: thieu(coHh, 'có mức'), giai: 'Msmile theo công thức trên Google Sheet; dự án khác theo mức đã đặt ở Mục tiêu, hoa hồng' })}</div>`;
+            ${oSo({ ten: 'Hoa hồng ước tính', so: vT(hh, 'gon'), doi: hh != null && hhT > 0 ? doiKy(hh, hhT) : '', phu: thieu(coHh, 'có mức'), giai: 'Dự án có bảng Google Sheet thì theo công thức trên đó, dự án khác theo mức đã đặt ở Mục tiêu, hoa hồng' })}</div>`;
       };
 
       const veCanh = () => html`<section class="khoi tq-canh"><div class="khoi-dau"><h2>Cần chú ý</h2><small class="mo">Máy tự soi từ số thật</small></div>${T.canh.length ? html`<ul>${T.canh.map(c => html`<li class="${c.muc}"><i>${icon(DUOI[c.muc][0])}</i><div><b>${c.ten}</b><p>${c.ct}</p></div>${c.man ? html`<a class="nut be" href="${c.man}">Mở</a>` : ''}</li>`)}</ul>` : trong('Không có gì bất thường')}</section>`;

@@ -193,7 +193,8 @@ def duyet(x, b):
         sua(db, 'md_kb', k['id'], dict(tt=DUYET, duyet_boi=uid, duyet_luc=bay_gio(), tra='', diem=kq['diem'], loi=json.dumps(kq['loi'], ensure_ascii=False)))
         M.dat(db, v, dict(buoc=M.LAM, tra=''), uid, f"Duyệt kịch bản {k['ban']}")
         nhat_ky(db, uid, 'Duyệt kịch bản video', f"{v['ten']}, bản {k['ban']}")
-        return
+        from . import media_noi
+        return media_noi.sau_kich_ban(x, v, k['id'])
     ly_do = chuoi(b.get('ly_do'), 500)
     if len(ly_do) < 5:
         raise Loi('Ghi rõ cần sửa gì để người viết biết')
@@ -211,8 +212,8 @@ def mo_lai(x, b):
         raise Loi('Chỉ mở lại được kịch bản đang chờ duyệt hoặc vừa duyệt', 409)
     if v['buoc'] == M.LAM and not x.co(M.DUYET):
         raise Loi('Kịch bản đã duyệt, người duyệt mới mở lại được', 403)
-    if db.execute("SELECT 1 FROM md_lenh WHERE bai_id=? AND tt='dang_lam'", (v['id'],)).fetchone():
+    if db.execute("SELECT 1 FROM md_lenh WHERE bai_id=? AND tt='dang_lam' AND tu=0", (v['id'],)).fetchone():
         raise Loi('Trạm đang làm video này. Hủy lệnh đang làm trước rồi mở lại', 409)
     db.execute(f'UPDATE md_kb SET tt={NHAP},duyet_boi=NULL,duyet_luc=\'\' WHERE bai_id=?', (v['id'],))
-    db.execute("UPDATE md_lenh SET tt='huy',updated=? WHERE bai_id=? AND tt IN('cho_duyet_chi','cho_tram')", (bay_gio(), v['id']))
+    db.execute("UPDATE md_lenh SET tt='huy',updated=? WHERE bai_id=? AND (tt IN('cho_duyet_chi','cho_tram') OR tt='dang_lam' AND tu=1)", (bay_gio(), v['id']))
     M.dat(db, v, dict(buoc=M.KB), x.user['id'], 'Mở lại kịch bản')

@@ -25,7 +25,7 @@ from crm.san import dau, san_gui
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
-for m in ('anh', 'ghim', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_tep', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nh', 'dv_nhap', 'dv_ke_ky', 'dv_kieu', 'dv_roadmap', 'dv_ket_qua', 'dv_bc', 'dv_ls_duyet', 'dv_abm', 'dv_tc', 'dv_ap', 'dv_web', 'dv_mau', 'media', 'media_lam', 'nhan_dien') if du_an.DV else ('anh', 'ghim', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua', 'nhan_dien'):
+for m in ('anh', 'ghim', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_tep', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nh', 'dv_nhap', 'dv_ke_ky', 'dv_kieu', 'dv_roadmap', 'dv_ket_qua', 'dv_bc', 'dv_ls_duyet', 'dv_abm', 'dv_tc', 'dv_ap', 'dv_ai', 'dv_web', 'dv_mau', 'media', 'media_lam', 'nhan_dien') if du_an.DV else ('anh', 'ghim', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua', 'nhan_dien'):
     importlib.import_module('crm.api_' + m)
 api_ghim = sys.modules['crm.api_ghim']
 for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'mat_khach', 'cham_lai_khach_hang') if BAN_LE else ():
@@ -233,9 +233,9 @@ class H(BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.end_headers()
 
-    def loi(self, code, msg):
+    def loi(self, code, msg, them=None):
         self.close_connection = True
-        self.tra(code, json.dumps({'loi': msg}, ensure_ascii=False).encode(), extra=[('Connection', 'close')])
+        self.tra(code, json.dumps({**(them or {}), 'loi': msg}, ensure_ascii=False).encode(), extra=[('Connection', 'close')])
 
     def do_GET(self):
         self.xu_ly('GET')
@@ -403,7 +403,7 @@ class H(BaseHTTPRequestHandler):
                 extra, kq = [self.cookie(kq['_cookie'])], {'ok': True}
             self.tra(200, dong_goi(kq), extra=extra)
         except Loi as e:
-            self.loi(e.code, e.msg)
+            self.loi(e.code, e.msg, getattr(e, 'them', None))
         except (ConnectionError, TimeoutError):
             self.close_connection = True
         except (ValueError, RecursionError):
@@ -533,7 +533,7 @@ def main():
         return 3
     threading.Thread(target=sao_luu.vong_lap, daemon=True).start()
     threading.Thread(target=bao_duong, daemon=True).start()
-    threading.Thread(target=don_may.vong_gon, args=(core.nghi_bot, core.don_nho), daemon=True, name='giu-ram-gon').start()
+    threading.Thread(target=don_may.vong_gon, args=(core.nghi_bot, core.don_nho, core.moi_nhip, float(os.environ.get('HP_NHIP_NEN') or 20)), daemon=True, name='giu-ram-gon').start()
     if BAN_LE:
         threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
         threading.Thread(target=tu_lam.vong_lap, daemon=True, name='tu-lam').start()

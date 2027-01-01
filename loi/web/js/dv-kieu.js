@@ -6,7 +6,7 @@ DvXem.loc = {};
 DvXem.giuaTab = b => { const t = b.closest('.tab'); if (t && t.scrollWidth > t.clientWidth) t.scrollTo({ left: b.offsetLeft - t.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 (() => {
   const thanh = (x, n) => html`<span class="kk-thanh" aria-hidden="true"><i style="width:${n ? Math.round(x / n * 100) : 0}%"></i></span>`;
-  const nguoi = h => html`<span class="kv-ai ${h.lam_id || h.lam_ngoai || Dv.khachLam(h) ? '' : 'dv-chua'}" title="${DvCung.meo(h)}">${h.lam_id ? ddNV(h.lam_id) : html`<i class="o-icon xam">${icon(Dv.khachLam(h) ? 'khach' : 'nguoi')}</i>`}<span>${Dv.khachLam(h) ? h.lam_ngoai || `Phía ${Dv.khach()}` : DvCung.chu({ ...h, cung: [] })}</span>${h.cung.length ? html`<b class="cl-them so">+${h.cung.length}</b>` : ''}</span>`;
+  const nguoi = h => html`<span class="kv-ai ${h.lam_id || h.lam_ngoai || Dv.khachLam(h) ? '' : 'dv-chua'}" title="${DvCung.meo(h)}">${h.lam_id ? ddNV(h.lam_id) : html`<i class="o-icon xam">${icon(Dv.khachLam(h) ? 'khach' : h.ai ? 'nao' : 'nguoi')}</i>`}<span>${Dv.khachLam(h) ? h.lam_ngoai || `Phía ${Dv.khach()}` : DvCung.chu({ ...h, cung: [] })}</span>${h.cung.length ? html`<b class="cl-them so">+${h.cung.length}</b>` : ''}</span>`;
   const trongLoc = loc => { const co = Object.values(loc).some(Boolean); return trong(co ? 'Không có hạng mục nào khớp' : App.co('xem_het') ? 'Chưa có hạng mục nào' : 'Bạn chưa được giao hạng mục nào', co ? 'Đổi hoặc bỏ bớt bộ lọc.' : '', co ? html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>` : ''); };
 
   /* ---------- Thẻ ---------- */

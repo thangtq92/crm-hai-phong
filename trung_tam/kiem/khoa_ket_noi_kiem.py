@@ -126,6 +126,8 @@ try:
     noi = lambda **b: u.post(W + 'noi', dict(dia_chi='https://127.0.0.1/', tai_khoan='crm-thu', khoa='abcd efgh ijkl mnop qrst uvwx', **b))  # noqa: E731
     thieu, lech, dung = noi(), noi(mat_khau='sai-roi'), noi(mat_khau=MK)
     kt('nối website: thiếu, sai mật khẩu bị chặn, đúng thì qua bước mật khẩu', [x[0] for x in (thieu, lech, dung)] == [400] * 3 and all('ật khẩu của bạn' in str(x[1]) for x in (thieu, lech)) and 'ật khẩu của bạn' not in str(dung[1]), (thieu, lech, dung))
+    cu = [u.post(W + 'bo-cu', {'id': 1, **k}) for k in ({}, {'mat_khau': 'sai-roi'}, {'mat_khau': MK})]
+    kt('bỏ theo dõi website cũ: đường này nhận mật khẩu do Trung tâm kiểm, chưa nối thì báo chưa nối', [x[0] for x in cu] == [400, 400, 409] and 'Chưa nối' in str(cu[2][1]), cu)
     kt('bỏ nối website: thiếu mật khẩu bị chặn, đúng thì được', [u.post(W + 'bo', {})[0], u.post(W + 'bo', {'mat_khau': MK})[0]] == [400, 200])
     kt('sửa phần không phải khóa thì không hỏi mật khẩu', u.post(V, {'ma': 'gpt', 'gia_vao': 1, 'gia_ra': 2})[0] == 200)
     nk = sql("SELECT chi_tiet FROM nhat_ky WHERE viec='Kết nối và khóa'")

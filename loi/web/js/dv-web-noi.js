@@ -1,5 +1,5 @@
 'use strict';
-/* Website: hộp Nối website và bỏ kết nối, chỉ Chủ hệ thống. Khóa chỉ gửi đi một lần lúc nối, máy chủ không bao giờ trả lại. */
+/* Website: hộp Nối website, bỏ kết nối, bỏ theo dõi bài ở website cũ, chỉ Chủ hệ thống. Khóa chỉ gửi đi một lần lúc nối, máy chủ không bao giờ trả lại. */
 (() => {
   const BUOC = [
     ['Tạo tài khoản WordPress riêng cho CRM', html`Vào trang quản trị WordPress, mở <b>Thành viên</b>, bấm <b>Thêm mới</b> (bản tiếng Anh: Users, Add New). Đặt tên dễ nhận, ví dụ <b>crm</b>. Ô <b>Vai trò</b> chọn <b>Biên tập viên</b> (Editor), hoặc <b>Tác giả</b> (Author) nếu CRM chỉ đăng bài của mình.`],
@@ -27,6 +27,12 @@
         const r = await api.post(Wb.G + '/noi', { ...f, dia_chi: dc }); App.toast(r.chu || 'Đã nối website'); await App.lamMoi();
       },
     });
+  };
+  /* dich: { id } một bài, { trang } mọi bài của website cũ đó. cu: { dia_chi, so, chua_ro, hen } máy chủ đếm sẵn */
+  Wb.boCu = async (dich, cu, sau) => {
+    const mot = dich.id != null, web = Wb.mien(cu.dia_chi); let chu = '';
+    const them = [cu.hen && `${mot ? 'Bài' : `${+cu.hen} bài`} đã hẹn giờ ở đó vẫn tự đăng, muốn dừng thì vào WordPress của website cũ.`, cu.chua_ro && `${mot ? 'Lệnh cuối' : `${+cu.chua_ro} bài có lệnh`} chưa rõ kết quả, nên website cũ có thể đã có bài mà CRM không biết.`].filter(Boolean).join(' ');
+    if (await App.hoiMk(mot ? 'Bỏ theo dõi bài này ở website cũ?' : `Bỏ theo dõi ${cu.so} bài ở website cũ?`, { nut: 'Bỏ theo dõi', nguy: true, giaiThich: `Bài ở ${web} để nguyên, CRM không xóa, không sửa và không theo dõi nữa. Ở CRM, bài về chưa đưa lên để đưa lên website đang nối. ${them}` }, async mat_khau => { chu = (await api.post(Wb.G + '/bo-cu', { ...dich, mat_khau })).chu; })) { App.toast(chu, 'ok', { lau: 8000 }); await sau(); }
   };
   Wb.boNoi = async () => {
     let chu = ''; if (await App.hoiMk('Bỏ kết nối với website?', { nut: 'Bỏ kết nối', nguy: true, giaiThich: 'CRM xóa khóa đã lưu, không đưa bài lên và không đo được nữa. Bài đang có trên website vẫn giữ nguyên, bài đã hẹn giờ vẫn tự lên. Nên vào WordPress xóa luôn mật khẩu ứng dụng tên CRM.' }, async mat_khau => { chu = (await api.post(Wb.G + '/bo', { mat_khau })).chu; })) { App.toast(chu || 'Đã bỏ kết nối', 'ok', { lau: 8000 }); await App.lamMoi(); }

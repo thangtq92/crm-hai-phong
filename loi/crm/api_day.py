@@ -140,8 +140,14 @@ def _da_bo(n):
     return f', bỏ {n} việc đang chờ báo Đã xác nhận' if n else ''
 
 
+def _da_bat(db, cu, toi):
+    ai = one(db.execute('SELECT name FROM users WHERE id=?', (cu.get('nguoi'),))) if cu.get('nguoi') != toi else None
+    return {'ok': True, 'da_bat': True, 'kho': cu.get('kho', ''), 'kho_ten': cu.get('kho_ten') or cu.get('kho', ''), 'nguoi': ai['name'] if ai else '', 'dung': cu.get('dung', '')}
+
+
 @route('POST', GOC + '/bat', quyen=QUYEN)
 def bat(x):
+    """{bat, kho, moi?, kho_cu?} -> {ok, kho, kho_ten}. moi: lệnh bật lần đầu, chiều đẩy đã bật rồi thì giữ kho đang dùng và trả thêm da_bat, nguoi. kho_cu: kho người bấm đang thấy, đã đổi thì 409."""
     _can_phep()
     db, cu = x.db, cau_hinh(x.db, pk_day.MA_CH)
     if x.body.get('bat') is not True or not cu.get('bat'):  # đang bật mà gửi bật: chỉ đổi kho hoặc chạy tiếp sau lỗi
@@ -152,11 +158,17 @@ def bat(x):
         kho = one(db.execute('SELECT id,ten FROM pos_kho WHERE id=?', (chuoi(x.body.get('kho'), 80),)))
         if not kho:
             raise Loi('Chọn kho xuất hàng ở POS Cake')
+        if cu.get('bat') and x.body.get('moi') is True:  # hai người cùng mở hộp: người bật trước quyết kho
+            return _da_bat(db, cu, x.user['id'])
+        if cu.get('bat') and 'kho_cu' in x.body and chuoi(x.body['kho_cu'], 80) != cu.get('kho', ''):
+            raise Loi(f"Kho vừa được người khác đổi sang {cu.get('kho_ten') or cu.get('kho')}. Tải lại rồi chọn lại", 409)
+        dat = {'ok': True, 'kho': kho['id'], 'kho_ten': kho['ten'] or kho['id']}
         if cu.get('bat') and cu.get('kho') == kho['id'] and not cu.get('dung'):
-            return {'ok': True}
+            return dat
         ghi_cau_hinh(db, pk_day.MA_CH, dict(bat=True, kho=kho['id'], kho_ten=kho['ten'], luc_bat=cu['luc_bat'] if cu.get('bat') else bay_gio(), nguoi=x.user['id'], dung='', doi=cu.get('doi') is True, xn=cu.get('xn') is True, xn_tu=bay_gio() if cu.get('xn') is True and not cu.get('bat') else cu.get('xn_tu', '')))
         nhat_ky(db, x.user['id'], VIEC, f"Bật đẩy đơn sang POS Cake, kho {kho['ten'] or kho['id']}")
         danh_thuc_sau()
+        return dat
     elif x.body.get('bat') is False:
         if cu.get('bat'):
             bo = pk_xn.ngat(db)
