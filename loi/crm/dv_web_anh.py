@@ -85,7 +85,9 @@ def don():
 def _xep(d, ten, dung, moc, gio):
     f = os.path.join(d, ten)
     if d == _cho():
-        if dung:
+        if dung and os.path.exists(os.path.join(thu_muc(), ten)):  # đã thêm lại: bản đang dùng là bản mới, không đè
+            os.remove(f)
+        elif dung:
             os.replace(f, os.path.join(thu_muc(), ten))
         elif os.path.getmtime(f) < gio - GIU_CHO:
             os.remove(f)

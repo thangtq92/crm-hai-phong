@@ -30,8 +30,10 @@ def cua_bai(w, dia_chi):
 def bo(x, b):
     """{id, mat_khau} một bài, hoặc {trang, mat_khau} mọi bài của website cũ đó -> {so, chu}."""
     can_chu(x)
-    d = V.can_noi(x.db)['dia_chi']  # đang xem dữ liệu mẫu thì chặn ở đây, trước khi hỏi mật khẩu
+    if not V.kho_that(x.db):
+        raise Loi(V.CHAN_MAU, 403)
     can_mk(x)
+    d = V.can_noi(x.db)['dia_chi']
     db, nay = x.db, time.time()
     if b.get('id') is not None:
         h, w = V.lay(x, b['id'])

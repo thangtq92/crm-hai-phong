@@ -260,9 +260,13 @@ def _don_tep(t, g, ok):
     cho = lambda ten: os.path.exists(os.path.join(d, 'cho-xoa', ten))  # noqa: E731
     ok('ảnh dọn nằm ở thư mục chờ xóa, hạn tính từ lúc chuyển', cho(cu_bo) and not cho(dung) and time.time() - os.path.getmtime(os.path.join(d, 'cho-xoa', cu_bo)) < 600)
     ok('ảnh đã dọn thì thêm lại được', tai(t.s1, i, anh(63))[1]['ma'] == cu_bo and co(cu_bo))
+    with open(os.path.join(d, 'cho-xoa', cu_bo), 'wb') as f:
+        f.write(b'hong')
 
     def lai():
         t.mo_lai(CRM_DU_AN=t.du_an, HP_NS_KIEM='1', WP_GIA=str(g.cong), HP_NHIP_NEN=str(NHIP))
+    lai()
+    ok('ảnh thêm lại thì bỏ bản đang chờ xóa, không đè bản đang dùng', _doi(lambda: not cho(cu_bo), 5) and os.path.getsize(os.path.join(d, cu_bo)) == len(anh(63)))
     # khôi phục dữ liệu cũ: bài lại cần ảnh đang chờ xóa
     os.replace(os.path.join(d, dung), os.path.join(d, 'cho-xoa', dung))
     r = t.s1.goi('GET', f'/api/dv/web/anh?id={i}&ma={dung}')
