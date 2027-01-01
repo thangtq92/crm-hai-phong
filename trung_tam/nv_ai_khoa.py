@@ -27,6 +27,7 @@ MODEL = {'claude-sonnet-5-6': ('Sonnet 5.6, cân bằng', 2, 10), 'claude-opus-5
 GOC = {'bat': False, 'tran': 0, 'model': 'claude-sonnet-5-6', 'boi': None, 'luc': ''}
 GOI_Y, CAO_NHAT = 10, 200  # USD mỗi tháng
 RA, THEM = 1500, 300  # token trả lời tối đa, kể cả phần AI nghĩ; token khung lệnh cộng thêm khi ước mức cao nhất
+CAU_THUONG = 2000  # byte của một câu hỏi thường, kể cả lời dẫn
 MOI_NGUOI, MOI_NHOM = 20, 60  # câu mỗi người một giờ, mỗi nhóm một ngày
 CHO, LON = 60, 1_000_000  # giây chờ mạng; số byte trả lời tối đa
 CO_THE_DA_TINH = (408, 500, 502, 504, 520, 522, 524)  # bên kia hoặc máy đứng giữa hỏng nửa chừng: có thể đã tính tiền
@@ -86,6 +87,16 @@ def muc_cao(model, *chu):
 
 def da_dung(thang=''):
     return nen.db().execute('SELECT COALESCE(SUM(tien),0) FROM ai_noi_so WHERE thang=?', (thang or hom_nay()[:7],)).fetchone()[0]
+
+
+def het_muc():
+    """Mức còn lại không đủ cho một câu thường. Câu trong nhóm và màn cài đặt cùng hỏi hàm này, kẻo màn ghi Đang bật mà câu nào cũng bị từ chối."""
+    c = cai()
+    return bool(c['tran']) and da_dung() + muc_cao(c['model'], 'x' * CAU_THUONG) > c['tran']
+
+
+def bao_het():
+    _bao_tran(cai())
 
 
 def _bao_tran(c):
@@ -182,7 +193,7 @@ def hoi(model, he, nd):
 def tinh_trang():
     c, k, thang = cai(), _doc(), hom_nay()[:7]
     cau, ro = nen.db().execute("SELECT COUNT(*),COALESCE(SUM(tt IN('giu','chua_ro')),0) FROM ai_noi_so WHERE thang=? AND tt<>'hong'", (thang,)).fetchone()
-    return {'co': bool(k), 'khoa_luc': k.get('luc', ''), 'bat': c['bat'], 'chay': san(), 'tran': c['tran'] / 1e6, 'dung': da_dung() / 1e6, 'cau': cau, 'chua_ro': ro, 'thang': thang, 'goi_y': GOI_Y, 'cao_nhat': CAO_NHAT,
+    return {'co': bool(k), 'khoa_luc': k.get('luc', ''), 'bat': c['bat'], 'chay': san(), 'het': bool(c['bat'] and het_muc()), 'tran': c['tran'] / 1e6, 'dung': da_dung() / 1e6, 'cau': cau, 'chua_ro': ro, 'thang': thang, 'goi_y': GOI_Y, 'cao_nhat': CAO_NHAT,
             'model': c['model'], 'cac_model': [{'ma': m, 'ten': t, 'vao': v, 'ra': r} for m, (t, v, r) in MODEL.items()], 'moi_nguoi': MOI_NGUOI, 'moi_nhom': MOI_NHOM}
 
 
@@ -249,7 +260,7 @@ def thu(uid):
 
 @route('GET', '/tt/api/doi-ai/noi', vai=('chu',))
 def xem(x):
-    """-> {co: đã dán khóa, khoa_luc, bat, chay: đủ điều kiện trò chuyện, tran, dung: USD tháng này, cau, chua_ro: số câu chưa rõ tốn bao nhiêu nên tính mức cao, thang, goi_y, cao_nhat, model, cac_model:[{ma, ten, vao, ra}], moi_nguoi, moi_nhom}. Không bao giờ trả khóa."""
+    """-> {co: đã dán khóa, khoa_luc, bat, chay: đủ điều kiện trò chuyện, het: đang bật mà mức còn lại không đủ cho một câu, tran, dung: USD tháng này, cau, chua_ro: số câu chưa rõ tốn bao nhiêu nên tính mức cao, thang, goi_y, cao_nhat, model, cac_model:[{ma, ten, vao, ra}], moi_nguoi, moi_nhom}. Không bao giờ trả khóa."""
     quyen(x)
     return tinh_trang()
 

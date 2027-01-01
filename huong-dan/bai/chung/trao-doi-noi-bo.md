@@ -51,13 +51,15 @@ Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI kèm vai, hoặc nhã
 Giao việc cho nhân sự AI ngay trong nhóm của họ:
 - Gõ @ rồi gõ tên hoặc vai, ví dụ @kiên hay @kiểm thử, chọn người, viết kèm việc cần làm. Việc vào Sổ yêu cầu ở ngăn Chờ duyệt, người đó trả lời mã việc. Được duyệt, đội nhận, làm xong đều báo lại trong đúng chủ đề.
 - Việc giao cho đội Marketing, Media, Quảng cáo chạy ở Trợ lý chuyên môn của dự án. Còn thiếu ô nào thì người đó hỏi lại trong chủ đề, trả lời mỗi ô một dòng, ví dụ Chủ đề bài: quản lý kho. Muốn bỏ thì trả lời Bỏ. Được duyệt là CRM mở việc trong vài phút, gửi link, rồi báo khi chờ duyệt, xong hoặc vướng.
-- Việc đã duyệt từ trước khi có cách làm này không tự mở. Người duyệt bản vào Duyệt việc, ngăn Chờ đội nhận, bấm [[Mở ở dự án]] ở từng việc cần làm.
+- Việc đã duyệt từ trước khi có cách làm này không tự mở. Người duyệt bản vào Duyệt việc, ngăn Chờ đội nhận, bấm [[Mở ở dự án]] ở từng việc cần làm. Dự án đang tắt thì dòng việc ghi CRM thử lại lúc mấy giờ, không phải bấm lại.
 - Hạng mục có sẵn trong Kế hoạch của dự án thì giao thẳng cho nhân sự AI ở đó, không cần qua nhóm chat và Sổ yêu cầu. Cách làm: [Dự án Dịch vụ](du-an-dich-vu). Một việc chỉ giao một nơi, kẻo làm hai lần.
 - Muốn chạy ở dự án khác thì viết đúng tên dự án đó trong tin, bạn phải có hồ sơ ở đó. Nhắc tên Leader của đội thì cả chuỗi việc chạy lần lượt.
 - Nhắc tên rồi hỏi tới đâu rồi: người đó trả lời các việc đang giữ.
 - Chào cả nhóm: Leader của đội trả lời tình hình chung.
 
-Hỏi nhân sự AI bằng lời thường: gõ @ chọn tên, viết câu hỏi, ví dụ Theo bạn nên viết bài về kho trước hay về sản xuất trước? Người đó trả lời trong đúng chủ đề. Phần này chỉ chạy khi người duyệt bản đã bật. Chưa bật, hoặc tháng này hết mức tiền, thì nhân sự AI chỉ trả lời theo sổ việc.
+Hỏi nhân sự AI bằng lời thường: gõ @ chọn tên, viết câu hỏi, ví dụ Theo bạn nên viết bài về kho trước hay về sản xuất trước? Người đó trả lời trong đúng chủ đề. Phần này chỉ chạy khi người duyệt bản đã bật. Chưa bật, hoặc tháng này hết mức tiền, thì nhân sự AI nói rõ và chỉ trả lời theo sổ việc.
+
+Câu hỏi không bao giờ thành việc. Câu chưa rõ là hỏi hay giao, ví dụ Viết bài về kho được không?, thì nhân sự AI trả lời như câu hỏi và chỉ thêm cách giao việc. Muốn giao thì viết thẳng việc cần làm, ví dụ Viết giúp tôi bài về quản lý kho.
 
 - Câu hỏi và tối đa 12 tin trước đó của chính bạn trong chủ đề được gửi tới AI Claude. Không gửi tin của người khác, ảnh, tin nhóm khác, tin riêng.
 - Câu có dấu hiệu nói về khách, tiền, mật khẩu, số điện thoại, địa chỉ, đường dẫn thì CRM không gửi, nhân sự AI nói rõ để bạn hỏi lại.
@@ -66,7 +68,7 @@ Hỏi nhân sự AI bằng lời thường: gõ @ chọn tên, viết câu hỏi
 
 Chú ý: AI có thể trả lời sai, số liệu quan trọng thì kiểm lại. AI chỉ trả lời, không tạo việc, không duyệt, không đăng bài. Tin trong nhóm không bao giờ tự được duyệt.
 
-Bật trò chuyện, dành cho người duyệt bản: mở Phòng Công nghệ, thẻ Báo cáo đội AI, khối Trò chuyện bằng AI. Bấm [[Dán khóa AI]], rồi [[Bật trò chuyện]] và đặt mức tiền mỗi tháng. Bấm [[Thử một câu]] để chắc là chạy. Khối này cho biết tháng này đã dùng bao nhiêu. Bấm [[Tắt]] là dừng ngay.
+Bật trò chuyện, dành cho người duyệt bản: mở Phòng Công nghệ, thẻ Báo cáo đội AI, khối Trò chuyện bằng AI. Bấm [[Dán khóa AI]], rồi [[Bật trò chuyện]] và đặt mức tiền mỗi tháng. Bấm [[Thử một câu]] để chắc là chạy. Khối này cho biết tháng này đã dùng bao nhiêu, ghi Đã hết mức tháng này khi phần còn lại không đủ cho một câu. Bấm [[Tắt]] là dừng ngay.
 
 ## Gửi tin khẩn
 

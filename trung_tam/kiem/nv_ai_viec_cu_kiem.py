@@ -55,12 +55,17 @@ with May(0) as m:
     duyet(95001)
     V.mot_luot()
     kt('duyệt lại việc cũ là duyệt mới: tự mở đúng việc đó', da_mo() == {95000, 95001}, da_mo())
+    dong = lambda i, n='hang': next((r['tl'] for r in Y.danh_sach(n, 1, 50)['ds'] if r['id'] == i), None) or {}  # noqa: E731
     X.body, gia.che = {'id': 95002}, 'tat'
     try:
         bam and bam(X)
         kt('bấm lúc dự án tắt: báo lý do', False)
     except nen.Loi as e:
         kt('bấm lúc dự án tắt: báo lý do', 'đang tắt' in e.msg and e.code == 502, e.msg)
+    d_ = dong(95002)
+    hen = so('SELECT thu_luc FROM yc_tro_ly WHERE khoa=(SELECT khoa FROM yc_muc WHERE id=95002)')
+    kt('bấm lúc dự án tắt: dòng việc hết nút bấm và nói CRM thử lại lúc nào', d_ and d_['cu'] is False and len(hen) == 19 and d_.get('thu') == hen, d_)
+    kt('việc đã mở, việc còn chờ bấm: không có giờ thử lại', [(dong(i, n) or {}).get('thu') for i, n in ((95000, 'gui'), (95001, 'gui'))] == ['', ''])
     gia.che = ''
     c.execute("UPDATE yc_tro_ly SET thu_luc=''")
     V.mot_luot()
@@ -72,7 +77,6 @@ with May(0) as m:
     TL.chuyen_cu(CA.VAI)
     duyet(95010)
     V.mot_luot()
-    dong = lambda i, n='hang': next((r['tl'] for r in Y.danh_sach(n, 1, 50)['ds'] if r['id'] == i), None) or {}  # noqa: E731
     kt('không rõ ai giao: duyệt lại cũng không tự mở, màn nói sẽ chạy dưới tên người duyệt', 'yc-95010' not in gia.luot and dong(95010).get('cu') and dong(95010).get('duoi_ban'), dong(95010))
     X.body = {'id': 95010}
     r, ma = [], threading.Barrier(4)

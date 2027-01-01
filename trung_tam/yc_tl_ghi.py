@@ -97,10 +97,10 @@ def chan(ds):
 
 
 def gan(ds):
-    """Gắn tl = {da, tt, duong, ly, cu: chờ người duyệt bấm mở, duoi_ban: người giao chưa có hồ sơ ở dự án nên việc sẽ chạy dưới tên người duyệt} vào từng dòng đang hiện ở Duyệt việc, việc khác là None."""
+    """Gắn tl = {da, tt, duong, ly, thu: gọi dự án chưa được, CRM thử lại lúc này, trống là không có gì chờ, cu: chờ người duyệt bấm mở, duoi_ban: người giao chưa có hồ sơ ở dự án nên việc sẽ chạy dưới tên người duyệt} vào từng dòng đang hiện ở Duyệt việc, việc khác là None."""
     from .phong_marketing import NHA
-    co = {r['id']: r for r in rows(nen.db().execute(f"SELECT m.id,{CU} cu,t.tt='cho' AND NOT EXISTS(SELECT 1 FROM thanh_vien v JOIN du_an a ON a.id=v.du_an_id WHERE v.tai_khoan_id=t.tk AND v.nguoi_id IS NOT NULL AND a.ma=COALESCE(NULLIF(t.da,''),?)) duoi,t.da,t.tt,t.duong,t.ly,COALESCE(d.ten,'') ten FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa LEFT JOIN du_an d ON d.ma=t.da WHERE m.id IN(SELECT value FROM json_each(?))", (NHA, json.dumps([r['id'] for r in ds]))))}
+    co = {r['id']: r for r in rows(nen.db().execute(f"SELECT m.id,{CU} cu,t.tt='cho' AND NOT EXISTS(SELECT 1 FROM thanh_vien v JOIN du_an a ON a.id=v.du_an_id WHERE v.tai_khoan_id=t.tk AND v.nguoi_id IS NOT NULL AND a.ma=COALESCE(NULLIF(t.da,''),?)) duoi,t.da,t.tt,t.duong,t.ly,CASE WHEN t.tt='cho' AND m.tt='hang' AND t.lan>0 AND t.doi=m.doi THEN t.thu_luc ELSE '' END thu,COALESCE(d.ten,'') ten FROM yc_tro_ly t JOIN yc_muc m ON m.khoa=t.khoa LEFT JOIN du_an d ON d.ma=t.da WHERE m.id IN(SELECT value FROM json_each(?))", (NHA, json.dumps([r['id'] for r in ds]))))}
     for r in ds:
         v = co.get(r['id'])
-        r['tl'] = v and {'da': v['ten'] or v['da'], 'tt': v['tt'], 'duong': f"/{v['da']}/{v['duong']}" if v['duong'] else '', 'ly': v['ly'], 'cu': bool(v['cu']), 'duoi_ban': bool(v['duoi'])}
+        r['tl'] = v and {'da': v['ten'] or v['da'], 'tt': v['tt'], 'duong': f"/{v['da']}/{v['duong']}" if v['duong'] else '', 'ly': v['ly'], 'thu': '' if v['cu'] else v['thu'], 'cu': bool(v['cu']), 'duoi_ban': bool(v['duoi'])}
     return ds
