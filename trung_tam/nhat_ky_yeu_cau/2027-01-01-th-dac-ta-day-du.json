@@ -1,0 +1,97 @@
+[
+ {
+  "id": "th-0101-dac-ta-day-du",
+  "kieu": "yeu_cau",
+  "phien": "Cloud 01/01, th, đặc tả",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3feWp7vpzxs29WeJPL",
+  "ma": "viec/th-dac-ta-day-du",
+  "tk": "th",
+  "loai_vd": "",
+  "luc": "2027-01-01T20:30",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Nội dung sơ sài quá, trên CRM rất nhiều tính năng. Cần rà soát lại tính năng viết lại mô tả cho đúng",
+  "ket_qua": "Viết lại SP-01, 02, 03, 06, 07, 12, bổ sung SP-04, thêm SP-19 cho phần chỉ Hải Phong dùng. Mỗi chức năng ghi làm được gì, thuộc gói nào. Hội đồng phản biện soi đủ hồ sơ, 30 ý lên màn chờ chủ dự án nhận hoặc bác, 7 ý về vận hành và pháp lý gửi riêng.",
+  "van_de": "Đặc tả cũ ghi sai: khách thuê chưa tự nối được POS Cake hay Facebook như đã viết.",
+  "giai_phap": "Dựng một công ty thuê giả đủ gói, đọc menu thật rồi mới viết. Chỗ chưa có thì ghi rõ là chưa có.",
+  "tien_trinh": [
+   {
+    "ten": "Rà tính năng, dựng khách thuê giả, viết bản đầu",
+    "luc": "2027-01-01T20:49"
+   },
+   {
+    "ten": "Hội đồng phản biện, 37 ý",
+    "luc": "2027-01-02T00:10"
+   },
+   {
+    "ten": "Soát bảo mật",
+    "luc": "2027-01-02T00:16",
+    "ai": "bao-mat"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phat_sinh": "Dự án mới của khách thuê không có màn Kết nối, Tồn kho, Hàng hoàn, Lãi thật, Đối chiếu POS, Tin nhắn khách. Phiên lc làm tiếp từ bước Hội đồng phản biện theo lời chủ dự án. Ba agent soi chín ghế, người điều phối chạy lại các ý xếp phải xong trước khi bán.",
+  "bai_hoc": "Viết mô tả tính năng thì mở đúng loại tài khoản đó ra xem menu, không suy từ danh sách màn trong mã.",
+  "phieu": {
+   "muc_tieu": "Đặc tả nói đúng và đủ tính năng đang có, để tư vấn khách không hứa sai",
+   "pham_vi": "trung_tam/ho-so-san-pham/dac-ta.md",
+   "phai": [
+    "Kê đủ chức năng theo nhóm, ghi gói",
+    "Tách phần khách thuê có và phần chỉ Hải Phong dùng",
+    "Kiểm bằng bản khách thuê chạy thật"
+   ],
+   "khong": [
+    "Không ghi giá, tên khách, khóa",
+    "Không đổi tính năng nào",
+    "Không đè phần chủ dự án đã sửa trên màn"
+   ],
+   "xong": [
+    "Bài kiểm đặc tả đạt hết",
+    "Menu của khách thuê giả khớp với SP-06"
+   ],
+   "vi_du": "Tồn kho ghi là cần mở kết nối, không ghi luôn có"
+  },
+  "ban": "12.4",
+  "agent": [
+   {
+    "ma": "bao-mat",
+    "viec": "Rà độc lập phần che mật khẩu, phiếu lệnh, hội đồng phản biện",
+    "ket_qua": "Không có lỗi nặng, 4 lỗi vừa và 5 nhóm lỗi nhẹ. Đã sửa các lỗi vừa và phần lớn lỗi nhẹ, có phép kiểm"
+   }
+  ],
+  "viec_nho": "Hai phiên th và lc tự viết trong phiên, phần soát đã giao agent bảo mật riêng"
+ },
+ {
+  "id": "th-0101-khach-thue-tu-noi-pos",
+  "kieu": "yeu_cau",
+  "phien": "Cloud 01/01, th, đặc tả",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3feWp7vpzxs29WeJPL",
+  "ma": "viec/th-dac-ta-day-du",
+  "tk": "th",
+  "loai_vd": "",
+  "luc": "2027-01-01T20:50",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất: cho khách thuê tự bật kết nối POS Cake và tin nhắn Pancake",
+  "ket_qua": "Chưa làm, chờ chủ dự án quyết.",
+  "van_de": "Có cho khách thuê tự bật kết nối POS Cake ngay trong phần mềm của họ không?",
+  "giai_phap": "Nên có. Chủ công ty thuê bấm bật, tự dán khóa, các màn Tồn kho, Hàng hoàn, Đối chiếu hiện ra. Làm trước khi mở bán.",
+  "tien_trinh": [
+   {
+    "ten": "Phát hiện khi rà đặc tả",
+    "luc": "2027-01-01T20:50"
+   },
+   {
+    "ten": "Chủ dự án quyết",
+    "luc": ""
+   }
+  ]
+ }
+]

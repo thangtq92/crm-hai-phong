@@ -4,7 +4,7 @@ hoi: Xem cả bản thiết kế phần mềm ở đâu, sửa và duyệt từn
 tom: Mở Hồ sơ sản phẩm, đọc từng phần rồi bấm Duyệt, Sửa hoặc Nhờ đội sửa. Việc trong kế hoạch duyệt xong thì giao đội ngay tại chỗ.
 ai: giam_doc
 man: dac-ta, so-yeu-cau
-tep: trung_tam/web/js/dac-ta.js, trung_tam/web/js/dac-ta-hop.js, trung_tam/web/js/yc-phieu.js, trung_tam/dac_ta.py, trung_tam/yc_phieu.py, trung_tam/phieu_lenh.py
+tep: trung_tam/web/js/dac-ta.js, trung_tam/web/js/dac-ta-hop.js, trung_tam/web/js/hoi-dong.js, trung_tam/web/js/yc-phieu.js, trung_tam/dac_ta.py, trung_tam/hoi_dong.py, trung_tam/yc_phieu.py, trung_tam/phieu_lenh.py
 tiep: suc-khoe-he-thong, khach-thue-phan-mem
 ---
 Chỉ người giao việc cho đội thấy màn này. Vào **Phòng Công nghệ**, bước [[Kế hoạch]], thẻ [[Đặc tả sản phẩm]] hoặc [[Kế hoạch]].
@@ -24,6 +24,21 @@ Duyệt gắn với đúng nội dung bạn đã đọc. Ai sửa, hoặc đội
 - [[Sửa]]: tự sửa chữ ngay tại chỗ. Bấm [[Xem trước]] để xem thử. Để dấu ở [[Lưu và duyệt luôn phần này]] thì lưu xong là duyệt.
 - [[Nhờ đội sửa]]: ghi muốn đổi gì. Đội nhận thành một việc, sửa xong thì phần đó chờ bạn duyệt lại.
 - Nút ba chấm: xem [[Lịch sử sửa, duyệt]], chép nội dung, bỏ duyệt, hoặc [[Lấy bản của đội]] để bỏ phần mình đã sửa.
+
+## Hội đồng phản biện: nghe ý ngược trước khi duyệt
+
+Dưới mỗi phần có ý phản biện từ nhiều ghế như nghiệp vụ, người dùng, kinh doanh, an toàn. Câu đặc tả đang viết nằm một bên, hội đồng nói gì nằm bên kia. Hội đồng là AI, chỉ cố vấn, bạn quyết.
+
+1. Bấm dòng [[Căn cứ:]] để xem dựa vào đâu và ý đó có thể sai khi nào.
+2. Đồng ý thì bấm [[Nhận]]. Không đồng ý thì bấm [[Bác]] và ghi lý do, vòng sau hội đồng đọc lý do đó.
+3. Nhận xong, bấm nút nhờ đội sửa theo các ý đã nhận. Ô nội dung điền sẵn, sửa lại được trước khi gửi.
+4. Có kết quả thật thì bấm [[Nhìn lại đúng sai]]. Một ghế được chấm từ {{trung_tam/hoi_dong.py:DU_CHAM}} ý trở lên mới hiện độ tin.
+
+Thẻ [[Hội đồng phản biện]] gom mọi ý một chỗ, lọc theo ô đang chờ hoặc theo ghế. Bấm [[Mở vòng mới]] khi đặc tả đổi nhiều hoặc muốn soi kỹ một điều.
+
+:::luu-y
+Nhận một ý chưa làm đặc tả đổi. Đặc tả chỉ đổi khi đội sửa xong và bạn duyệt lại phần đó.
+:::
 
 ## Theo dõi kế hoạch và giao việc
 

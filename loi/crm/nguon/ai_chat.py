@@ -239,7 +239,7 @@ def doc_hoi_thoai(hid):
             chu = [b.get('text', '') for b in r.get('content') or [] if b.get('type') == 'text']
             with core.doc() as db:
                 kq = kiem(db, json.loads(chu[-1]), tin)
-        except (ValueError, IndexError, TypeError, KeyError, AttributeError):
+        except (ValueError, IndexError, TypeError, KeyError, AttributeError, OverflowError):
             loi = 'AI trả lời chưa đúng mẫu'
         except LoiAI as e:
             if e.dung or e.tam:
