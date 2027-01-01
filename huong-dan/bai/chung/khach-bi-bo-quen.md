@@ -39,7 +39,7 @@ Quá hạn dồn ở một người thường do khách nhiều quá sức, khô
 :::hinh ban-khach Chọn nhóm, lọc, rồi giao cho sale
 nhom | Nhóm khách | Bấm một ô để chỉ xem nhóm đó.
 tim | Tìm trong danh sách | Gõ tên hoặc số điện thoại.
-loc | [[Lọc]] | Lọc theo người phụ trách, trạng thái, việc quá hạn.
+loc | [[Lọc]] | Lọc theo người phụ trách, trạng thái, việc quá hạn, hoặc khách đang có sự cố.
 chon | Ô chọn | Đánh dấu nhiều khách rồi bấm [[Giao khách]]. Giao cho nhiều người thì ai đang ít khách nhận nhiều hơn.
 viec | [[Việc tiếp theo]] | Ô này trống là khách không ai được nhắc gọi.
 phu | [[Phụ trách]] | Người đang giữ khách.

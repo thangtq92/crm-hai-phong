@@ -32,6 +32,7 @@ db.execute("INSERT INTO settings(key,value) VALUES('nguon_ads_that',?)", (json.d
 don(0, 1000, '100000001'); don(0, 2000, '100000001', cu=0); fbkh = don(0, 3000, nguon='Facebook Ads'); zl = don(0, 400, nguon='Zalo'); tay = don(0, 60, cu=0)
 db.execute("INSERT INTO don_xl(order_id,kenh) VALUES(?,'ads_fb')", (tay,))
 don(0, 90000, '100000001', tt=0); don(0, 0, tt=17); don(0, 80000, '100000001', st='Hủy đơn', tt=6); don(0, 5, cu=0, pos=0); don(-1, 700, '100000001'); don(-3, 99999, '100000001')
+for i in range(3): db.execute("UPDATE orders SET hang='' WHERE id=?", (don(0, 0, tt=0, cu=0),))   # khách vừa để lại số
 db.commit(); core.xoa_nho()
 class X:
     def __init__(s, q, u=1, body=None): s.db, s.q, s.body, s.user = db, q, body or {}, dict(db.execute('SELECT * FROM users WHERE id=?', (u,)).fetchone())
@@ -47,7 +48,7 @@ kq['man'] = {'so-ngay': [v['don_moi'], v['doanh_so']], 'toan-canh': [tc['nay']['
   'phan-tich': tong(api('/api/ads/phan_tich', **H))[:2], 'ads-pos': tong(p.tinh(db, ng(0), ng(0), p._loc({}), 'camp', p.THAT))[:2]}
 dao = api('/api/ads/dao', ky='nay')['tong']
 kq['ads'] = {'toan-canh': [a['chi'], a['don'], a['dt']], 'phan-tich': tong(api('/api/ads/phan_tich', **H))[2:], 'ads-pos': tong(p.tinh(db, ng(0), ng(0), p._loc({}), 'camp', p.THAT))[2:], 'tang-tat': [dao['chi'], dao['don'], dao['dt']]}
-g = api('/api/nguon_so', **H); kq['nguon'] = g; kq['nguon_sale'] = api('/api/nguon_so', 2, **H); kq['nb'] = [sn['nay']['nguon'], tc['nguon']]
+g = api('/api/nguon_so', **H); kq['nguon'] = g; kq['nguon_sale'] = api('/api/nguon_so', 2, **H); kq['de_so'] = ds['de_so']; kq['bang_cu'] = [api('/api/nguon_so', tu=ng(a), den=ng(0)) for a in (-3, -1)]; kq['nb'] = [sn['nay']['nguon'], tc['nguon']]
 kq['cu'] = [nb('/noi-bo/so-ngay', tu=ng(-3), den=ng(-3))['ngay'][ng(-3)][k] for k in ('don_moi', 'doanh_so')], tong(api('/api/ads/phan_tich', tu=ng(-3), den=ng(-3)))[:3]
 kq['hai'] = [sum(d[k] for d in nb('/noi-bo/so-ngay', tu=ng(-3), den=ng(0))['ngay'].values()) for k in ('don_moi', 'doanh_so')], tong(api('/api/ads/phan_tich', tu=ng(-3), den=ng(0)))[:3]
 kq['kenh'] = {d['id']: d['kenh'] for d in ds['ds']}; kq['ma'] = [fbkh, zl, tay]
@@ -68,6 +69,8 @@ ok('một ngày: mọi màn cùng số đơn, cùng số tiền', all(v == [6, 6
 ok('một ngày: mọi màn cùng chi ads Facebook, cùng số đơn từ ads', all(v == [4000, 2, 3000] for v in d['ads'].values()), d['ads'])
 n = d['nguon']
 ok('dòng nguồn: tên, tổng doanh thu, từ ads, chờ xác nhận tách riêng', (n['ten'], n['don'], n['tien'], n['ads'], (n['cho']['so'], n['cho']['tien']), len(n['dong'])) == ('POS', 6, 6465, dict(don=2, dt=3000, chi=4000), (2, 90000), 4), n)
+ok('để lại số: màn Đơn hàng đếm riêng, không nằm trong chờ xác nhận', (d['de_so'], n['cho']['so']) == (3, 2), (d['de_so'], n['cho']))
+ok('kỳ chạm bảng cũ thì dòng nguồn ghi rõ, kỳ từ mốc thì không', ['gồm bảng Doanh số cũ' in x['dong'][1] for x in d['bang_cu']] == [True, False] and 'bảng' not in str(n['dong']), d['bang_cu'])
 ok('người chỉ xem phần mình: dòng nguồn không có số của cả đội', set(d['nguon_sale']) == {'ten', 'luc', 'chu', 'dong'}, d['nguon_sale'])
 ok('số gửi Trung tâm có nguồn và phần chờ', all(x['ten'] == 'POS' and (x['cho']['so'], x['cho']['tien']) == (2, 90000) for x in d['nb']), d['nb'])
 ok('trước mốc vẫn là bảng cũ', d['cu'] == [[3, 1500], [3, 1500, 7777]], d['cu'])

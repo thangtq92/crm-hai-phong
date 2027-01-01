@@ -21,6 +21,7 @@ TRE_LAU = 7  # việc liên hệ quá hẹn hơn số ngày này là trễ lâu
 VIEC_DINH_KY = 'Hỏi thăm định kỳ, gợi ý mua lại'
 CHUA_LICH = ("c.dnc=0 AND c.trong_kho=0 AND c.status NOT IN('Sai số','Không nhu cầu') AND NOT EXISTS("
              "SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status IN('cho','tam_dung'))")
+CO_SU_CO = "EXISTS(SELECT 1 FROM incidents i WHERE i.customer_id=c.id AND i.status='Đang xử lý')"  # khách đang có sự cố chưa xử lý xong, trên customers c
 
 
 # ---------- Đọc ----------
@@ -32,7 +33,6 @@ def lay_khach(db, cid, user=None):
     return c
 
 
-CO_SU_CO = "SELECT customer_id FROM incidents WHERE status='Đang xử lý'"  # mọi khách đang có sự cố mở, cùng điều kiện với dang_su_co()
 
 
 def dang_su_co(db, cid):

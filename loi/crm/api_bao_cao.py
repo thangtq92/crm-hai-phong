@@ -273,7 +273,7 @@ def dashboard(x):
     viec, don = 'viec' in phan, 'don' in phan
     can = {k: v if don else 0 for k, v in d.items()}
     can |= {'qua_han': qua_han if viec else 0, 'chua_giao': 0, 'khoa': [],
-            'su_co': x.db.execute("SELECT COUNT(*) FROM incidents i JOIN customers c ON c.id=i.customer_id WHERE i.status='Đang xử lý' AND c.owner_id=?", (ai,)).fetchone()[0] if viec else 0,
+            'su_co': x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE c.owner_id=? AND {rules.CO_SU_CO}', (ai,)).fetchone()[0] if viec else 0,
             'xin_giam': x.db.execute("SELECT COUNT(*) FROM xin_giam WHERE status='cho' AND user_id=?", (ai,)).fetchone()[0] if don else 0}
     if mot:
         mot['nen'] = {**_che(mot['nen'], phan)}

@@ -4,7 +4,7 @@
    #khach?q&nhom&status&o_<ô hồ sơ>&source&owner&loc&kho&ky&tu&den&xep&trang (ky, tu, den = ngày thêm khách, trống là mọi ngày) */
 (() => {
   const oRieng = () => App.meta.du_an.truong.filter(t => t.loc); // ô hồ sơ của dự án được phép lọc
-  const VIEC = [['qua_han', 'Quá hạn'], ['hom_nay', 'Hôm nay'], ['khong_lich', 'Chưa có lịch']];
+  const VIEC = [['qua_han', 'Quá hạn'], ['hom_nay', 'Hôm nay'], ['khong_lich', 'Chưa có lịch'], ['su_co', 'Đang có sự cố']];
   /* Lối mở từ ô đếm ở màn khác: chỉ hiện trong hộp Lọc khi đang bật */
   const VIEC_O = [['trong_lich', 'Đã giao nhưng trống lịch'], ['tre_lien_he', 'Quá hạn chưa gọi'], ['tre_lau', 'Trễ hẹn gọi hơn 7 ngày']];
   const DE_SO = ['de_so', 'Để lại số, chưa mua'], viec = () => 'pancake' in (App.meta.ten_nguon || {}) ? [...VIEC, DE_SO] : VIEC;

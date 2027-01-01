@@ -11,7 +11,7 @@ from .core import Loi, cong_ngay, doc_int, hom_nay, route, rows
 from .doanh_so import KHACH
 
 QUYEN = 'bc_khach_hang'
-CHAM = f"{KHACH} AND c.dnc=0 AND s.kv<>'' AND c.id NOT IN({rules.CO_SU_CO})"  # khách đáng nhắc. Đang có sự cố thì lo sự cố trước, chưa mời mua, như khach_vang.cua_khach()
+CHAM = f"{KHACH} AND c.dnc=0 AND s.kv<>'' AND NOT {rules.CO_SU_CO}"  # khách đáng nhắc. Đang có sự cố thì lo sự cố trước, chưa mời mua, như khach_vang.cua_khach()
 CO_HOP, XET = 30, 90  # mua lại trong 30 ngày, xét khách mua lần đầu trong 90 ngày trước đó
 
 
