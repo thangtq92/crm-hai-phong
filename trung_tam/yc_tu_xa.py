@@ -73,7 +73,7 @@ def che_phieu(r, p, chot):
 def _sach(r, p, chot):
     """Bốn phần chữ của một việc, đã che cùng một lượt."""
     lo = lo_ra(r, p)
-    return {'tieu': che(r['tieu'], lo), 'hoi': che(r['hoi'], lo), 'tra_loi': che(r['tra'], lo), 'phieu': che_phieu(r, p, chot)}
+    return {'tieu': che(r['tieu'], lo), 'hoi': che(r['hoi'], lo), 'tra_loi': che(r.get('tra'), lo), 'phieu': che_phieu(r, p, chot)}
 
 
 def _dang_lam():
