@@ -1,6 +1,8 @@
 """Gộp số của nhiều dự án Dịch vụ cho ba Phòng Marketing, Media, Quảng cáo (phong_marketing.py). Hàm thuần: nhận số đã hỏi, không gọi dự án, không đọc dữ liệu."""
 from .nen import Loi
 
+DEM = ('dang', 'cho', 'hong', 'dat7')  # số đếm của một vai, cộng giữa các dự án
+CHAT = ('lan', 'dat1', 'lai')  # như trên, dự án còn chạy bản cũ chưa gửi thì bỏ qua, không thay bằng 0
 NHIEU = 40  # số mã nhận trong một lần lọc
 
 
@@ -31,8 +33,8 @@ def so(cac):
             ra = s | {'vai': {k: dict(v) for k, v in s['vai'].items()}, 'video': dict(s['video']), 'kpi': dict(s['kpi'])}
             continue
         for k, v in s['vai'].items():
-            c = ra['vai'].setdefault(k, v | {'dang': 0, 'cho': 0, 'hong': 0, 'dat7': 0, 'bat': 0})
-            c.update({x: c[x] + v[x] for x in ('dang', 'cho', 'hong', 'dat7')}, bat=int(bool(c['bat'] or v['bat'])), cuoi=max(c['cuoi'], v['cuoi']))
+            c = ra['vai'].setdefault(k, v | dict.fromkeys((*DEM, 'bat', *(x for x in CHAT if x in v)), 0))
+            c.update({x: c[x] + v[x] for x in DEM}, **{x: c.get(x, 0) + v[x] for x in CHAT if x in v}, bat=int(bool(c['bat'] or v['bat'])), cuoi=max(c['cuoi'], v['cuoi']))
         ra['video'] = {k: _cong(c, s['video'][k]) if isinstance(c, list) else c + s['video'][k] for k, c in ra['video'].items()}
         ra['kpi'] = {k: c + s['kpi'][k] for k, c in ra['kpi'].items()}
         ra |= {'cd': _cong(ra['cd'], s['cd']), 'bai': _cong(ra['bai'], s['bai']), 'cong': ra['cong'] or s['cong']} | {k: ra[k] + s[k] for k in ('tre', 'cho_lau', 'dang7', 'ctx')}
