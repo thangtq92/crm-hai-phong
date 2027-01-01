@@ -48,7 +48,7 @@ Cần đổi sang website khác thì bấm [[Nối lại]]. Bấm [[Bỏ kết n
 Phần cho Google được duyệt cùng nội dung, nên điền xong rồi mới gửi duyệt.
 
 1. Ở Lịch nội dung, mở bài kênh Website rồi bấm [[Lên website]].
-2. Điền [[Tiêu đề trên Google]], [[Mô tả]], [[Đường dẫn]], [[Từ khóa chính]] và chọn [[Chuyên mục]]. Ô xem trước đổi theo từng chữ. Bấm [[Lưu phần này]].
+2. Điền [[Tiêu đề trên Google]], [[Mô tả]], [[Đường dẫn]], [[Từ khóa chính]] và chọn [[Chuyên mục]]. Ô xem trước đổi theo từng chữ. Đừng dùng dấu ngoặc nhọn hay kẹp chữ giữa hai dấu %, website hiểu đó là mã. Bấm [[Lưu phần này]].
 3. Xem phần [[Chấm bài]]. Mục ghi Bắt buộc chưa đạt thì chưa đưa lên được, mục Nên sửa thì không chặn. Mục nào cũng kèm cách sửa.
 4. Gửi duyệt trong Lịch nội dung. Người duyệt thấy cả chữ bài lẫn phần cho Google, đọc rồi mới bấm [[Duyệt]]. Bài bị sửa trong lúc đó thì CRM mở bản mới để đọc lại.
 5. Mở lại bài ở màn Website, chọn một trong ba cách ở bảng dưới.
@@ -76,7 +76,7 @@ mo | [[Mô tả]] | Từ 110 đến 165 ký tự.
 - **Bài hẹn giờ đã lên chưa?** CRM không tự biết. Qua giờ hẹn thì bấm [[Kiểm lại]].
 - **Muốn sửa bài đang hẹn giờ.** Bấm [[Gỡ khỏi website]] trước, rồi mở lại bài trong Lịch nội dung, sửa và gửi duyệt lại.
 - **Gỡ bài đang hiện.** Link bài báo không tìm thấy, kể cả với người bấm từ Google hay Facebook. Bài về bản nháp trong WordPress, không bị xóa. Bước của bài trong CRM không tự đổi.
-- **Mất mạng giữa chừng.** Bài ghi Chưa rõ kết quả. Bấm [[Kiểm lại]] để hỏi website đang có gì, xong mới làm tiếp. CRM tìm đúng bài cũ nên không đăng hai lần.
+- **Mất mạng giữa chừng.** Bài ghi Chưa rõ kết quả. Bấm [[Kiểm lại]] để hỏi website đang có gì, xong mới làm tiếp. Chưa kiểm lại thì CRM chưa cho mở lại, bỏ hay đổi kênh. CRM tìm đúng bài cũ nên không đăng hai lần.
 - **Có người sửa bài ngay trong WordPress.** CRM hỏi trước khi thay. Muốn giữ phần đã sửa thì chép nó vào Lịch nội dung trước.
 - **Bài đã đăng tay.** CRM không đưa lên nữa, vì đưa thêm sẽ thành hai bài giống nhau.
 - **Bài duyệt từ trước khi có màn này.** Mở lại trong Lịch nội dung, xem phần cho Google rồi gửi duyệt lại.
