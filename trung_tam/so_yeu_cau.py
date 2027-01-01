@@ -70,7 +70,12 @@ def loi_dong(d):
     return 'tự học phải có nguồn tham chiếu' if d['kieu'] == 'tu_hoc' and not tc else ''
 
 
+DO = {'moi', 'lai', 'ra', 'luot', 'agent'}  # số đo của phiên, lấy từ ban-cat/do_token.py --phien. Máy không đo được thì bỏ trống
+
+
 def _loi_bao_cao(d):
+    if 'do' in d and (not isinstance(d['do'], dict) or set(d['do']) != DO or any(type(v) is not int or v < 0 for v in d['do'].values())):
+        return 'do phải là {moi, lai, ra, luot, agent}, đều là số nguyên không âm, chép từ do_token.py --phien'
     if d.get('tk', '') not in ('', *TK):
         return 'tk phải là qt, lc hoặc th'
     if any(not isinstance(d.get(k, ''), str) or len(d.get(k, '')) > n for k, n in BAO_CAO.items()):
