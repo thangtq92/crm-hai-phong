@@ -232,7 +232,7 @@ def dan(x, b):
 
 # ---------- Duyệt, đưa đi ----------
 def duyet(x, b):
-    """{id, dat, gop_y}. Trả lại thì mở vòng mới, giữ nguyên các vòng cũ."""
+    """{id, dat, gop_y, vong?}. Trả lại thì mở vòng mới, giữ nguyên các vòng cũ. vong: vòng người duyệt đang nhìn, lệch thì không nhận, để không duyệt nhầm bản chưa xem."""
     l, db, uid = lay(x, b.get('id')), x.db, x.user['id']
     if not x.co('hm_duyet'):
         raise Loi('Bạn chưa có quyền duyệt', 403)
@@ -240,6 +240,8 @@ def duyet(x, b):
         raise Loi(f"Lượt này {TT[l['tt']]}, không phải đang chờ duyệt", 409)
     if not duoc_duyet(x, l):
         raise Loi('Người gửi không tự duyệt lượt của mình', 403)
+    if 'vong' in b and doc_int(b['vong'], 'Vòng') != l['vong']:
+        raise Loi('Đã có bản mới hơn bản bạn đang xem. Đóng, mở lại rồi xem bản mới', 409)
     if not isinstance(b.get('dat'), bool):
         raise Loi('Chọn Đạt hoặc Trả lại')
     if b['dat']:

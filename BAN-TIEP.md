@@ -1,8 +1,12 @@
-# 10.7: Hồ sơ dự án nạp đủ các phần Master Context trong một lần; kèm 10.6 Bản đồ 5D, 10.5 nhóm chat và giao việc cả ngày cho đội AI, 10.4 Trợ lý chuyên môn tự gửi việc sang Claude, 10.3 ba phòng đi theo sáu bước
+# 10.8: Xưởng ấn phẩm với bốn thợ làm ảnh, landing page, báo cáo, slide; kèm 10.7 Hồ sơ dự án nạp đủ các phần Master Context trong một lần; kèm 10.6 Bản đồ 5D, 10.5 nhóm chat và giao việc cả ngày cho đội AI, 10.4 Trợ lý chuyên môn tự gửi việc sang Claude, 10.3 ba phòng đi theo sáu bước
 
 Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
+- Xưởng ấn phẩm: đặt ảnh, landing page, báo cáo, slide ngay trong dự án. Thợ làm ra bản mở xem được bằng link, hai người soát chéo, rồi người có quyền duyệt. [màn: an-pham; dự án: tat-ca]
+- Ấn phẩm đã đạt dùng lại được làm khuôn, lần sau chọn khuôn là giữ đúng kiểu. Báo cáo lấy thẳng chỉ số của dự án hoặc đọc tệp CSV. [màn: an-pham; dự án: tat-ca]
+- Mỗi thợ có số đo: đang làm mấy đơn, mấy phần đạt ngay vòng đầu, mất bao lâu. [màn: an-pham; dự án: tat-ca]
+- Phòng Media thêm bốn thợ, có nút mở Xưởng ấn phẩm và giao việc thẳng cho từng thợ. [màn: phong-marketing; dự án: trung-tam]
 - Hồ sơ dự án có nút Nạp một lần: dán cả tài liệu hoặc chọn một tệp chữ, CRM tự chia về từng phần Master Context, tách nguồn, đổi bảng thành chữ. Xem trước rồi mới ghi, phần nào cũng vào là Đề xuất. [màn: ho-so-da; dự án: tat-ca]
 - Bản đồ 5D ở Phòng Công nghệ: một hình cho thấy dữ liệu từ POS Cake, Facebook, landing page đi vào dự án nào, về Trung tâm ra sao, chỗ nào đang chạy, chỗ nào hỏng. Số tự làm mới. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chạy thử sáu luồng, như một đơn hàng, một tin nhắn, để xem dữ liệu đi qua từng bước. Bước chưa nối được ghi rõ. [màn: phong-lap-trinh; dự án: trung-tam]
@@ -18,6 +22,7 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
 
 **Đã sửa lỗi**
+- Đang xem bài của Trợ lý mà người khác vừa trả lại thì nút Duyệt có thể trúng bản mới chưa xem. Nay CRM báo có bản mới và chưa nhận duyệt. [màn: tro-ly-cm; dự án: tat-ca]
 - Nhóm chat đội AI im lặng sau lời chào, và chào cả nhóm không ai trả lời. Nay có người trả lời ngay và giao việc cả ngày. [màn: phong-lap-trinh; dự án: trung-tam]
 - Chốt năm dòng Sổ yêu cầu của các bản 9.2 tới 10.2 đã lên trang.
 - Ba phòng trước đây dồn hết vào một trang dài nên khó thấy việc nào làm trước. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
@@ -31,6 +36,7 @@ Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud l�
 - Agent xong một bước chưa tự chuyển kết quả sang bước sau, người vẫn phải giao tiếp.
 
 **Nguy cơ còn lại**
+- Bốn thợ chưa có sẵn: quản lý dự án phải nhập gói Xưởng ấn phẩm một lần ở Trợ lý chuyên môn, Kho bối cảnh. Chưa thử với Claude thật, nên đơn đầu tiên của mỗi loại cần xem kỹ.
 - Nạp một lần nhận chữ dán và tệp .txt, .md. Tệp Word, PDF thì phải mở ra, chép rồi dán.
 - Bản đồ 5D mới thử với kết nối giả lập, chưa xem với POS Cake, Facebook thật đang chạy.
 - Hôm đầu mỗi nhóm có nhiều việc mới cùng lúc nên sẽ nhiều tin. Mỗi nhóm tối đa 60 tin một ngày ở dòng chính, mỗi lượt giao tối đa hai việc. Tin của đội không rung điện thoại, trừ khi nhắc đúng tên.

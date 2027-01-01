@@ -62,7 +62,7 @@ don | Một đơn | Bấm link để mở sản phẩm ngay. Bấm tên để xe
 1. Bấm [[Đặt ấn phẩm]], chọn loại, đặt tên.
 2. Ở ô [[Đề bài]], ghi ai xem và xem xong phải làm gì. Điền thêm các ô riêng của loại đó.
 3. Bấm [[Gửi cho thợ]]. Đơn mở ra, cho thấy đang ở bước nào. Đóng lại cũng được, việc vẫn chạy.
-4. Khi đơn [[Chờ duyệt]], mở từng link xem, đọc lỗi người soát ghi, rồi bấm [[Duyệt Đạt]] hoặc [[Trả lại]]. Trả lại thì ghi cần sửa gì. Người đặt không tự duyệt khi dự án còn người duyệt khác.
+4. Khi đơn [[Chờ duyệt]], mở từng link xem, đọc lỗi người soát ghi, rồi bấm [[Duyệt Đạt]] hoặc [[Trả lại]]. Trả lại thì ghi cần sửa gì. Người đặt không tự duyệt khi dự án còn người duyệt khác. Đang xem mà thợ nộp bản mới thì CRM không nhận bấm duyệt bản cũ, mở lại để xem bản mới.
 
 Đơn bị dừng thì mở ra xem lý do rồi bấm [[Chạy lại]]. Cần thêm một bản gần giống thì bấm [[Đặt lại tương tự]].
 

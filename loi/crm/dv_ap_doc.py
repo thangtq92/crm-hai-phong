@@ -14,7 +14,7 @@ _COT = "a.id,a.loai,a.ten,a.luot_id,a.khuon_id,a.phu_id,a.han,a.link,a.la_khuon,
 
 def _bai(db, luot):
     """{mã lượt: bản chốt mới nhất đã xong}. Đang làm lại thì vẫn là bản của vòng trước."""
-    return {r[0]: r[1] for r in db.execute("SELECT b.luot_id,b.md FROM dv_tc_buoc b WHERE b.k='chot' AND b.tt='xong' AND b.luot_id IN(SELECT value FROM json_each(?)) ORDER BY b.vong", (json.dumps(luot),))}
+    return {r[0]: r[1] for r in db.execute("SELECT b.luot_id,b.md FROM dv_tc_buoc b WHERE b.k='chot' AND b.tt='xong' AND b.luot_id IN(SELECT value FROM json_each(?)) AND b.vong=(SELECT MAX(c.vong) FROM dv_tc_buoc c WHERE c.luot_id=b.luot_id AND c.k='chot' AND c.tt='xong')", (json.dumps(luot),))}
 
 
 def link_cua(db, ds):

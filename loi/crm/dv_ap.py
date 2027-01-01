@@ -4,6 +4,7 @@ Xưởng không tự gọi AI. Mỗi đơn mở một lượt ở Trợ lý chuy
 Thợ trả sản phẩm thật (link mở được) ở mục "Sản phẩm" của bản chốt. Đơn đã đạt có thể đánh dấu làm khuôn để đơn sau làm theo; khuôn làm ngoài xưởng thì thêm bằng link, không có lượt."""
 import json
 import re
+import unicodedata
 
 from . import core, dv_mkt as M, dv_tc as T, dv_tc_luot as LU, dv_tc_mo
 from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, ngay_vn, nhat_ky, one, sua
@@ -23,17 +24,20 @@ LOAI = {
     'bao_cao': ('Báo cáo', 'media-lam-bao-cao', 'Bảng số trực quan có bộ lọc, so mục tiêu, việc cần làm tiếp'),
     'slide': ('Slide', 'media-lam-slide', 'Bộ trình chiếu theo nhận diện của công ty'),
 }
-DAI_DE, SO_LINK, SO_KHUON = 3000, 30, 60
-_MUC = re.compile(r'^#{1,4}[ \t]*(?:\d+[.)][ \t]*)?sản phẩm[ \t:]*$(.*?)(?=^#{1,4}[ \t]|\Z)', re.M | re.S | re.I)
-_LINK = re.compile(r'\[([^\[\]\n]{1,300})\]\((https://[^\s()<>"\']{4,480})\)|(https://[^\s()<>"\'\]|,]{4,480})')
+DAI_DE, DAI_LENH, SO_LINK, SO_KHUON = 2500, 4000, 30, 60  # DAI_LENH: trần yêu cầu của một lượt ở dv_tc_luot.py
+_MUC = re.compile(r'^(?:#{1,4}[ \t]*(?:\d+[.)][ \t]*)?\**|\*\*)sản phẩm\b[^\n]{0,60}$(.*?)(?=^#{1,4}[ \t]|\Z)', re.M | re.S | re.I)
+# Địa chỉ được có cặp ngoặc tròn. Dài quá trần thì bỏ cả link, không cắt ngang thành link hỏng
+_DC = r'https://(?:[^\s()<>"\'%s]|\([^\s()<>"\']{0,200}\)){4,1500}'
+_LINK = re.compile(r'\[([^\[\]\n]{1,300})\]\((' + _DC % '' + r')\)|(' + _DC % r'\]|,' + r')(?![^\s()<>"\'\]|,])')
 _TRANG = 'https://claude.ai/artifact/'
 
 
 # ---------- Đọc sản phẩm trong bài ----------
 def san_pham(md):
     """Link sản phẩm thợ nộp: [{ten, url}]. Ưu tiên mục "Sản phẩm"; bài không có mục đó thì chỉ nhận link trang Claude, để link nguồn tham khảo không bị coi là sản phẩm."""
-    m, ra = _MUC.search(md or ''), {}
-    for ten, a, b in _LINK.findall(m[1] if m else md or ''):
+    md, ra = unicodedata.normalize('NFC', md or ''), {}
+    m = _MUC.search(md)
+    for ten, a, b in _LINK.findall(m[1] if m else md):
         url = (a or b).rstrip('.;:!?*_')
         if m or url.startswith(_TRANG):
             ra.setdefault(url, ten.strip(' *_`')[:150] or 'Bản xem')
@@ -45,7 +49,10 @@ def doc_link(v):
     from .dich_vu import doc_link as mot
     if not isinstance(v, list) or len(v) > SO_LINK or not all(isinstance(d, dict) for d in v):
         raise Loi(f'Danh sách link không đúng dạng, tối đa {SO_LINK} link')
-    return [dict(ten=chuoi(d.get('ten'), 150) or 'Bản xem', url=u) for d in v if (u := mot(d.get('url')))]
+    ra = [dict(ten=chuoi(d.get('ten'), 150) or 'Bản xem', url=u) for d in v if (u := mot(d.get('url')))]
+    if any(not d['url'].startswith('https://') or '@' in d['url'].split('/')[2] for d in ra):
+        raise Loi('Link phải bắt đầu bằng https:// và là địa chỉ thật của trang')
+    return ra
 
 
 # ---------- Quyền trên từng đơn ----------
@@ -117,14 +124,17 @@ def dat(x, b):
     if not db.execute('SELECT 1 FROM dv_tc_skill WHERE ma=? AND bat=1', (skill,)).fetchone():
         raise Loi(f'Thợ {LOAI[loai][0].lower()} chưa có trong dự án hoặc đang tắt. Vào Trợ lý chuyên môn, Kho bối cảnh, bấm Nhập gói', 409)
     k, phu, han = khuon(db, loai, b.get('khuon_id')), _phu(x, b.get('phu_id')), doc_ngay(b.get('han'), 'Hạn', False)
-    phan = [ten, de]
+    phan = [ten]  # hạn và khuôn đứng trước đề bài, để đề dài không đẩy mất điều phải giữ
+    if han:
+        phan.append(f'Cần xong trước ngày {ngay_vn(han)}')
     if k:
         lk = link_cua(db, [k])[k['id']]
         phan.append(f"Làm theo khuôn: {k['ten']}" + ''.join(f"\n- {d['ten']}: {d['url']}" for d in lk[:3]) + (f"\nPhải giữ: {k['giu']}" if k['giu'] else ''))
-    if han:
-        phan.append(f'Cần xong trước ngày {ngay_vn(han)}')
+    lenh = '\n\n'.join([*phan, de])
+    if len(lenh) > DAI_LENH:
+        raise Loi('Đề bài cộng với khuôn dài quá. Rút gọn đề bài, hoặc chọn khuôn có link ngắn hơn')
     cong = 'chep' if dv_tc_mo.ly_do(db) else 'phien'
-    i = LU.tao(x, dict(skill=skill, de='\n\n'.join(phan)[:4000], dau_vao=b.get('dau_vao'), so_luong=3, cong_lam=cong, cong_kiem=cong))['id']
+    i = LU.tao(x, dict(skill=skill, de=lenh, dau_vao=b.get('dau_vao'), so_luong=3, cong_lam=cong, cong_kiem=cong))['id']
     a = chen(db, 'dv_ap', dict(loai=loai, ten=ten, de=de, luot_id=i, khuon_id=k and k['id'], phu_id=phu, han=han, boi=x.user['id'], created=bay_gio(), updated=bay_gio()))
     return dict(id=a, luot_id=i)
 
@@ -143,6 +153,8 @@ def sua_don(x, b):
         d['han'] = doc_ngay(b['han'], 'Hạn', False)
     if 'link' in b:
         d['link'] = T.gon(doc_link(b['link']))
+        if d['link'] != a['link'] and not x.co('hm_duyet') and x.db.execute("SELECT 1 FROM dv_tc_luot WHERE id=? AND tt='dat'", (a['luot_id'],)).fetchone():
+            raise Loi('Đơn đã duyệt Đạt, chỉ người có quyền duyệt mới thêm bớt link', 403)
     if 'giu' in b:
         _can_khuon(x)
         d['giu'] = T.doc_dai(b['giu'], 'Điều phải giữ', 500)

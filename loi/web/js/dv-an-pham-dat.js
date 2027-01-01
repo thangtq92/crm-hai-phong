@@ -33,7 +33,7 @@
     App.modal({
       tieuDe: 'Đặt ấn phẩm', nut: 'Gửi cho thợ', huongDan: 'an-pham',
       than: html`<div class="ap-dat">${oLoai(T.loai, dau)}${o('Tên ấn phẩm', html`<input name="ten" maxlength="150" autocomplete="off" placeholder="Ví dụ: Ảnh ưu đãi tháng này" value="${x.ten || ''}">`, { bat: true })}
-        ${o('Đề bài', html`<textarea name="de" rows="4" maxlength="3000" placeholder="Ai xem, xem xong phải làm gì">${x.de || ''}</textarea>`, { bat: true })}<div class="ap-rieng" data-rieng></div>
+        ${o('Đề bài', html`<textarea name="de" rows="4" maxlength="2500" placeholder="Ai xem, xem xong phải làm gì">${x.de || ''}</textarea>`, { bat: true })}<div class="ap-rieng" data-rieng></div>
         <div class="luoi">${q.giao ? o('Người đứng tên', chon('phu_id', Mk.dsNguoi(x.phu_id), x.phu_id || App.me.id)) : ''}${o('Cần xong trước', oNgay('han', '', { min: homNay() }))}</div></div>`,
       mo: d => {
         const loai = () => Ap.loai($('[name=loai]:checked', d).value), noi = $('[data-rieng]', d), soLieu = () => $('[name=o_so_lieu]', d);

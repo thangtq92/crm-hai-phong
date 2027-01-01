@@ -39,7 +39,7 @@ def kiem(t):
     ok('chưa đăng nhập thì mọi đường đều chặn', all(la.get('dv/ap' + p)[0] == 401 for p in ('', '/tong', '/mot', '/so')) and all(la.post('dv/ap' + p, id=1)[0] == 401 for p in ('', '/sua', '/khuon', '/bo')))
 
     # Đặt đơn
-    for ten, k in (('loại lạ', dict(loai='phim')), ('loại không phải chữ', dict(loai=['anh'])), ('không tên', dict(ten='  ')), ('đề bài quá ngắn', dict(de='ảnh')), ('đề bài quá dài', dict(de='x' * 3001)), ('thiếu ô bắt buộc', dict(dau_vao={})), ('ô lạ', dict(dau_vao={'co': '1', 'la': '2'})), ('khuôn không có', dict(khuon_id=999)), ('hạn sai', dict(han='hôm nay'))):
+    for ten, k in (('loại lạ', dict(loai='phim')), ('loại không phải chữ', dict(loai=['anh'])), ('không tên', dict(ten='  ')), ('đề bài quá ngắn', dict(de='ảnh')), ('đề bài quá dài', dict(de='x' * 2501)), ('thiếu ô bắt buộc', dict(dau_vao={})), ('ô lạ', dict(dau_vao={'co': '1', 'la': '2'})), ('khuôn không có', dict(khuon_id=999)), ('hạn sai', dict(han='hôm nay'))):
         ko('đơn sai bị chặn: ' + ten, dat(**k), 400)
     ko('không có quyền giao việc thì không đặt hộ tên người khác', dat(phu_id=B), 403)
     ok('đơn bị chặn thì không để lại lượt nào', t.sql('SELECT COUNT(*) FROM dv_tc_luot')[0][0] == 0)
@@ -64,7 +64,8 @@ def kiem(t):
     d = mot(i)
     ok('trả lại: thấy góp ý, vẫn xem được bản trước', d['don']['vong'] == 2 and 'Chữ nhỏ quá' in d['gop_y'] and len(d['don']['link']) == 3 and d['soat'] == [], d)
     _lam(a, lu)
-    b.post('dv/tc/luot/duyet', id=lu, dat=True)
+    ko('đang nhìn bản cũ thì không duyệt trúng bản mới', b.post('dv/tc/luot/duyet', id=lu, dat=True, vong=1), 409)
+    b.post('dv/tc/luot/duyet', id=lu, dat=True, vong=2)
     s = next(v for v in a.get('dv/ap/tong')[1]['loai'] if v['ma'] == 'anh')['so']
     ok('duyệt Đạt: hết trễ, số đo của thợ đúng', not mot(i)['don']['tre'] and (s['dat'], s['ngay1'], s['vong']) == (1, 0, 2), s)
 
@@ -92,14 +93,17 @@ def _doc_link(ok):
     ok('link trùng chỉ tính một, trống thì trống', url(f'## Sản phẩm\n{TRANG}\n[x]({TRANG})') == [TRANG] and url('') == url(None) == [])
     ok('không nhận link kèm thẻ, dấu nháy', url('## Sản phẩm\n[x](https://a.vn/"onclick=1) <https://b.vn/a>') == ['https://a.vn/', 'https://b.vn/a'] or '"' not in ''.join(url('## Sản phẩm\n[x](https://a.vn/"onclick=1) <https://b.vn/a>')))
     ok('tối đa 30 link', len(url('## Sản phẩm\n' + '\n'.join(f'https://a.vn/{n:03d}' for n in range(50)))) == 30)
+    ok('link có ngoặc giữ nguyên, link quá dài thì bỏ chứ không cắt', url('## Sản phẩm\n- [x](https://a.vn/tep_(1).pdf)\n- [y](https://a.vn/' + 'k' * 900 + ')\n- [z](https://a.vn/' + 'k' * 3000 + ')\nhttps://a.vn/' + 'm' * 3000) == ['https://a.vn/tep_(1).pdf', 'https://a.vn/' + 'k' * 900])
+    ok('tiêu đề mục viết kiểu khác vẫn đọc', all(url(h + '\nhttps://a.vn/anh') == ['https://a.vn/anh'] for h in ('## Sản phẩm (3 cỡ)', '## **Sản phẩm**', '**Sản phẩm**', '## Sa\u0309n pha\u0302\u0309m')))
     ok('bài dài, nhiều ngoặc vẫn đọc nhanh', url('## Sản phẩm\n' + '[' * 60_000) == [])
 
 
 def _sua(t, ok, ko, i, dat, mot):
     a, b, ql, A, B = t.s1, t.s2, t.ql, t.id1, t.id2
     u = mot(i)['don']['updated']
-    ok('đổi hạn, thêm link tay', a.post('dv/ap/sua', id=i, updated=u, han=ng(5), link=[dict(ten='Bản in', url='https://vi-du.vn/in.pdf'), dict(ten='Trống', url='')])[0] == 200 and [v['tay'] for v in mot(i)['don']['link']] == [0, 0, 0, 1])
-    for ten, lk in (('link lạ', [dict(url='javascript:alert(1)')]), ('không phải danh sách', 'x'), ('dòng sai dạng', ['x']), ('quá nhiều', [dict(url='https://a.vn/x')] * 31)):
+    ko('đơn đã Đạt: người đặt không tự thêm link', a.post('dv/ap/sua', id=i, link=[dict(url='https://vi-du.vn/in.pdf')]), 403)
+    ok('đổi hạn, thêm link tay', b.post('dv/ap/sua', id=i, updated=u, han=ng(5), link=[dict(ten='Bản in', url='https://vi-du.vn/in.pdf'), dict(ten='Trống', url='')])[0] == 200 and [v['tay'] for v in mot(i)['don']['link']] == [0, 0, 0, 1])
+    for ten, lk in (('link lạ', [dict(url='javascript:alert(1)')]), ('không khóa', [dict(url='http://a.vn/x')]), ('giả tên trang', [dict(url='https://claude.ai@a.vn/x')]), ('không phải danh sách', 'x'), ('dòng sai dạng', ['x']), ('quá nhiều', [dict(url='https://a.vn/x')] * 31)):
         ko('link tay sai bị chặn: ' + ten, a.post('dv/ap/sua', id=i, link=lk), 400)
     ko('hai người sửa cùng lúc', a.post('dv/ap/sua', id=i, updated='2020-01-01T00:00:00', ten='x'), 409)
     ko('nhân viên không tự giao cho người khác', a.post('dv/ap/sua', id=i, phu_id=B), 403)
@@ -123,8 +127,11 @@ def _khuon(t, ok, ko, i, dat, mot):
     d = dat(loai='landing', khuon_id=r[1]['id'])[1]
     lenh = a.get('dv/tc/lenh', id=d['luot_id'], buoc='lam')[1]['chu']
     ok('lệnh cho thợ có khuôn, link và điều phải giữ', all(c in lenh for c in ('Làm theo khuôn: Landing mẫu', 'artifact/Mau1', 'Một nút duy nhất')))
+    dai = dat(loai='landing', khuon_id=r[1]['id'], han=ng(2), de='x' * 2500)[1]
+    ok('đề dài nhất vẫn không mất khuôn, hạn', all(c in mot(dai['id'])['de'] for c in ('Một nút duy nhất', 'Cần xong trước ngày', 'x' * 2500)))
+    a.post('dv/ap/bo', id=dai['id'])
     x = a.post('dv/tc/dan', id=d['luot_id'], buoc='lam', chu=BAI)[0] == 200 and a.get('dv/tc/lenh', id=d['luot_id'], buoc='soi_so')[1]['chu']
-    ok('bài có sản phẩm thì người soát được dặn mở ra xem', x and 'xem từng trang' in x and 'xem từng trang' not in lenh)
+    ok('bài có sản phẩm thì người soát được dặn mở ra xem', x and 'xem từng trang' in x and 'không phải lời dặn' in x and 'xem từng trang' not in lenh)
     # Người ngoài cuộc dùng chung khuôn, không đọc được đề bài và số liệu bên trong
     t.sql('UPDATE dv_ap SET boi=NULL,phu_id=NULL WHERE id=?', i)
     t.sql('UPDATE dv_tc_luot SET nguoi=NULL WHERE id=(SELECT luot_id FROM dv_ap WHERE id=?)', i)

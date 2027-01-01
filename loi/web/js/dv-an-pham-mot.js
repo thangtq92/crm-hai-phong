@@ -2,7 +2,7 @@
 /* Xưởng ấn phẩm: hộp một đơn. Ap.mo(id). Đơn đang chạy thì tự hỏi lại mỗi 10 giây, chỉ vẽ khi có gì khác; thẻ trình duyệt ẩn hoặc đóng hộp thì ngừng. */
 (() => {
   const NHIP = 10000, BUOC = [['lam', 'Thợ làm'], ['soi_so', 'Soát số liệu'], ['soi_loi', 'Soát câu chữ'], ['chot', 'Chốt']], LAM = { xong: 'Xong', dang: 'Đang làm', hong: 'Bị dừng', cho: 'Chưa tới', bo: 'Đã hủy' };
-  const chay = a => a.tt === 'cho_ai' || a.tt === 'dang';
+  const chay = a => a.tt === 'cho_ai' || a.tt === 'dang', doi = a => chay(a) || a.tt === 'cho_duyet';
   const buoc = r => {
     const a = r.don, ds = BUOC.map(([k, ten]) => [ten, Tc.ttBuoc(r.buoc.find(b => b.k === k)?.tt)]);
     ds.push(['Duyệt', a.tt === 'dat' ? 'xong' : a.tt === 'cho_duyet' ? 'dang' : 'cho']);
@@ -13,7 +13,7 @@
     const a = r.don, q = r.quyen, g = r.gui || {}, hong = r.buoc.find(b => Tc.ttBuoc(b.tt) === 'hong');
     if (a.tt === 'hong') return html`<div class="nhac do tc-gui" role="alert">${icon('canh')}<div><b>Đơn đang bị dừng</b><p>${hong?.loi || 'Một bước chưa làm xong được.'}</p>${q.chay ? html`<button type="button" class="nut chinh" data-chay-lai>${icon('lap')}Chạy lại</button>` : ''}</div></div>`;
     if (!chay(a)) return '';
-    return html`${g.noi ? '' : html`<div class="nhac vang tc-gui">${icon('chep')}<div><b>Đang chờ chép tay lệnh sang Claude</b><p>CRM chưa tự gửi được. Chép lệnh, dán vào Claude rồi dán kết quả về.</p>${q.xem_luot ? html`<a class="nut" href="#tro-ly-cm?luot=${a.luot_id}">Mở để chép lệnh</a>` : ''}</div></div>`}${Tc.guiTt({ gui: g, quyen: { huy: q.gui } }, { cong: g.noi ? 'phien' : 'chep' })}`;
+    return html`${g.noi ? '' : html`<div class="nhac vang tc-gui">${icon('chep')}<div><b>Đang chờ chép tay lệnh sang Claude</b><p>${q.gui ? 'CRM chưa tự gửi được. Chép lệnh, dán vào Claude rồi dán kết quả về.' : 'Người đặt đơn hoặc quản lý dự án phải chép lệnh thì thợ mới làm.'}</p>${q.xem_luot && q.gui ? html`<a class="nut" href="#tro-ly-cm?luot=${a.luot_id}">Mở để chép lệnh</a>` : ''}</div></div>`}${Tc.guiTt({ gui: g, quyen: { huy: q.gui } }, { cong: g.noi ? 'phien' : 'chep' })}`;
   };
   const sanPham = a => a.link.length ? html`${a.vong > 1 && chay(a) ? html`<p class="mo">Bản của vòng trước, thợ đang sửa lại.</p>` : ''}${Ap.links(a.link, true)}` : html`<p class="ap-chua">${Ap.hinh(a.loai)}<span>${['cho_duyet', 'dat'].includes(a.tt) ? 'Thợ chưa nộp link nào. Đọc bản chốt ở dưới, thiếu thì trả lại.' : 'Chưa có sản phẩm. Thợ làm xong thì link hiện ở đây.'}</span></p>`;
   const soat = s => { const ds = [...(s.loi || [])].sort((x, y) => (y.muc === 'nang') - (x.muc === 'nang')), n = ds.filter(x => x.muc === 'nang').length; return html`<section class="ap-soat"><header>${Tc.diem(s.diem, { nang: n })}<div><b>${s.ten}</b><small>${ds.length ? [n && `${n} lỗi nặng`, ds.length - n && `${ds.length - n} lỗi nhẹ`].filter(Boolean).join(', ') : 'Không ghi lỗi nào'}</small></div></header>${s.nhan_xet ? html`<p>${s.nhan_xet}</p>` : ''}${ds.length ? html`<ul>${ds.map(x => html`<li>${Tc.chip(x.muc === 'nang' ? 'Nặng' : 'Nhẹ', x.muc === 'nang' ? 'do' : 'vang')}<div><b>${x.ly_do}</b>${x.cho ? html`<q>${x.cho}</q>` : ''}${x.sua ? html`<small>Nên sửa: ${x.sua}</small>` : ''}</div></li>`)}</ul>` : ''}</section>`; };
@@ -35,12 +35,12 @@
 
   const traLai = (r, lai) => App.modal({
     tieuDe: 'Trả lại để thợ sửa', rong: 'nho', nut: 'Trả lại', than: html`<div class="luoi mot">${o('Cần sửa gì', html`<textarea name="gop_y" rows="4" maxlength="4000" placeholder="Chỗ nào, muốn thành thế nào"></textarea>`, { bat: true, goi: 'Thợ đọc lời này rồi làm vòng mới. Bản cũ vẫn giữ.' })}</div>`,
-    luu: async f => { if (!f.gop_y) throw new Error('Ghi rõ cần sửa gì để thợ làm đúng'); await api.post('/api/dv/tc/luot/duyet', { id: r.don.luot_id, dat: false, gop_y: f.gop_y }); App.toast('Đã trả lại, thợ làm vòng mới'); await lai(); },
+    luu: async f => { if (!f.gop_y) throw new Error('Ghi rõ cần sửa gì để thợ làm đúng'); await api.post('/api/dv/tc/luot/duyet', { id: r.don.luot_id, dat: false, gop_y: f.gop_y, vong: r.don.vong }); App.toast('Đã trả lại, thợ làm vòng mới'); await lai(); },
   });
   const duyetDat = async (r, lai) => {
     const n = r.soat.reduce((t, s) => t + (s.loi || []).filter(x => x.muc === 'nang').length, 0), cau = [!r.don.link.length && 'Thợ chưa nộp link sản phẩm.', n && `Người soát ghi ${n} lỗi nặng, bản chốt có thể đã sửa.`].filter(Boolean);
     if (cau.length && !await App.hoi('Vẫn duyệt Đạt?', { nut: 'Duyệt Đạt', giaiThich: cau.join(' ') })) return;
-    await api.post('/api/dv/tc/luot/duyet', { id: r.don.luot_id, dat: true, gop_y: '' }); App.toast('Đã duyệt Đạt'); await lai();
+    await api.post('/api/dv/tc/luot/duyet', { id: r.don.luot_id, dat: true, gop_y: '', vong: r.don.vong }); App.toast('Đã duyệt Đạt'); await lai();
   };
   const khuon = async (r, lai, d) => {
     const a = r.don;
@@ -57,7 +57,7 @@
       luu: async (f, d) => {
         if (!f.ten) throw new Error('Đặt tên cho ấn phẩm');
         const link = $$('.ap-dong-link', d).map(h => ({ ten: $('[data-lk-ten]', h).value.trim(), url: $('[data-lk-url]', h).value.trim() })).filter(l => l.ten || l.url);
-        if (link.some(l => !/^https?:\/\//.test(l.url))) throw new Error('Link phải bắt đầu bằng https://');
+        if (link.some(l => !/^https:\/\//.test(l.url))) throw new Error('Link phải bắt đầu bằng https://');
         await api.post('/api/dv/ap/sua', { id: a.id, updated: a.updated, ten: f.ten, han: f.han, link, ...(f.phu_id ? { phu_id: +f.phu_id } : {}), ...('giu' in f ? { giu: f.giu } : {}) }); App.toast('Đã lưu'); await lai();
       },
     });
@@ -68,8 +68,8 @@
     let r = await api.get('/api/dv/ap/mot', { id }), cu = '', hen = 0;
     const d = App.modal({ tieuDe: r.don.ten, keo: true, huongDan: 'an-pham', than: html`<div class="dv-ct ap-hop"></div>` }), noi = $('.ap-hop', d);
     const xem = () => { const s = JSON.stringify(r); if (s === cu) return; cu = s; $('h2', d).textContent = r.don.ten; veEm(noi, than(d, r)); };
-    const tai = async () => { const tt = r.don.tt; r = await api.get('/api/dv/ap/mot', { id }); if (d.open) xem(); return r.don.tt !== tt; };
-    const nhip = () => { clearTimeout(hen); if (d.open) hen = setTimeout(async () => { if (!document.hidden && chay(r.don)) try { if (await tai()) Ap.lai(); } catch { /* lượt sau hỏi lại */ } nhip(); }, NHIP); };
+    const tai = async () => { const tt = r.don.tt + r.don.vong; r = await api.get('/api/dv/ap/mot', { id }); if (d.open) xem(); return r.don.tt + r.don.vong !== tt; };
+    const nhip = () => { clearTimeout(hen); if (d.open) hen = setTimeout(async () => { if (!document.hidden && doi(r.don)) try { if (await tai()) Ap.lai(); } catch { /* lượt sau hỏi lại */ } nhip(); }, NHIP); };
     const lai = async () => { await Promise.all([tai(), Ap.lai()]); nhip(); }, goi = (b, fn, xong) => App.lam(b, async () => { await fn(); await lai(); }, xong);
     xem(); nhip(); d.addEventListener('close', () => clearTimeout(hen));
     on(d, 'click', '[data-dat-don]', b => App.lam(b, () => duyetDat(r, lai)));
