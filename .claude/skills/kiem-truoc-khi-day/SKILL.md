@@ -35,4 +35,4 @@ Mục tiêu: lỗi dễ thấy thì sửa ngay trong phiên, không bắt GitHub
 | `kiem-thu` | Sau khi ghép: chạy lại từ đầu, thêm các phần của `kiem_linux.py` liên quan. Không nhận kết quả do người viết mã báo |
 | `bao-mat` | Việc đụng quyền, đường mở, nhận tệp: chạy với `--tan-cong` |
 | `dua-len` | Đọc kết quả GitHub, xử lý theo bảng báo đỏ, theo dõi bài quá giờ lặp lại |
-| Trưởng dự án | Người duy nhất đẩy nhánh đã ghép và gộp, khi `kiem-thu` đạt và GitHub đã đóng dấu |
+| Leader dự án | Người duy nhất đẩy nhánh đã ghép và gộp, khi `kiem-thu` đạt và GitHub đã đóng dấu |

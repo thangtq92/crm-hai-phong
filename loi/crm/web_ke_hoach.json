@@ -1,0 +1,50 @@
+[
+ {"ma": "1", "ten": "Vá gấp", "gd": "Website: Vá gấp", "viec": [
+  {"ma": "sao-luu", "ten": "Sao lưu đủ website và thử khôi phục", "nguoi": "Phòng Công nghệ", "cach": "Sao lưu mã, ảnh, cơ sở dữ liệu ra nơi khác máy chủ, rồi dựng thử từ bản đó.", "xong_khi": "Có bản sao lưu trong ngày và một lần khôi phục thử thành công", "can_duyet": false},
+  {"ma": "ban-thu", "ten": "Dựng bản sao để thử", "nguoi": "Phòng Công nghệ", "cach": "Bản sao đặt mật khẩu, chặn máy tìm kiếm, mọi thay đổi thử ở đây trước.", "xong_khi": "Mở được bản sao, máy tìm kiếm không thấy", "can_duyet": false},
+  {"ma": "cap-nhat", "ten": "Cập nhật WordPress, giao diện, phần mở rộng", "nguoi": "Phòng Công nghệ", "cach": "Cập nhật trên bản sao, xem các trang chính, rồi mới làm trên bản thật.", "xong_khi": "Mọi thành phần ở bản mới, các trang chính và biểu mẫu vẫn chạy", "can_duyet": true},
+  {"ma": "tai-khoan", "ten": "Rà tài khoản quản trị", "nguoi": "Phòng Công nghệ", "cach": "Khóa tài khoản không dùng, hạ quyền người không cần quản trị, bật xác thực hai lớp.", "xong_khi": "Danh sách quản trị viên được duyệt, ai cũng bật hai lớp", "can_duyet": true},
+  {"ma": "tk-crm", "ten": "Tạo tài khoản riêng cho CRM", "nguoi": "Phòng Công nghệ", "cach": "Vai trò Biên tập viên, tạo Mật khẩu ứng dụng, không dùng chung với người.", "xong_khi": "CRM nối được, tài khoản này không có quyền quản trị", "can_duyet": true},
+  {"ma": "bieu-mau", "ten": "Thử mọi biểu mẫu liên hệ", "nguoi": "Phòng Marketing", "cach": "Gửi thử từng biểu mẫu trên điện thoại và máy tính, xem tin về đúng nơi.", "xong_khi": "Mọi biểu mẫu gửi được và có người nhận", "can_duyet": false}
+ ]},
+ {"ma": "2", "ten": "Nền tốc độ và bảo vệ", "gd": "Website: Nền tốc độ và bảo vệ", "viec": [
+  {"ma": "do-nen", "ten": "Đo mốc ban đầu", "nguoi": "Phòng Công nghệ", "cach": "Chạy đo ở màn Website, ghi lại điểm trước khi sửa.", "xong_khi": "Có kết quả đo trước khi sửa để so", "can_duyet": false},
+  {"ma": "bo-dem", "ten": "Bật bộ nhớ đệm trang", "nguoi": "Phòng Công nghệ", "cach": "Bật đệm cho khách chưa đăng nhập, loại trừ giỏ hàng và biểu mẫu.", "xong_khi": "Máy chủ trả lời dưới 800 ms ở các trang đã đo", "can_duyet": false},
+  {"ma": "anh-nhe", "ten": "Nén ảnh và xuất đúng cỡ", "nguoi": "Phòng Công nghệ", "cach": "Đổi sang WebP, làm cỡ riêng cho điện thoại, tải chậm ảnh dưới màn hình đầu.", "xong_khi": "Không còn ảnh nặng hơn 200 KB ở các trang đã đo", "can_duyet": false},
+  {"ma": "ma-thua", "ten": "Bỏ phông chữ, mã theo dõi, phần mở rộng thừa", "nguoi": "Phòng Công nghệ", "cach": "Liệt kê từng thứ đang tải, hỏi người dùng nó, không ai dùng thì bỏ.", "xong_khi": "Danh sách còn lại có lý do cho từng mục", "can_duyet": true},
+  {"ma": "tuong-lua", "ten": "Bật tường lửa và giới hạn đăng nhập sai", "nguoi": "Phòng Công nghệ", "cach": "Dùng tường lửa của nhà cung cấp, chặn thử mật khẩu nhiều lần, chừa đường cho CRM.", "xong_khi": "Nhập sai nhiều lần thì bị chặn, CRM vẫn gọi được", "can_duyet": false},
+  {"ma": "sao-luu-tu", "ten": "Tự sao lưu hằng ngày", "nguoi": "Phòng Công nghệ", "cach": "Đặt lịch sao lưu, giữ ít nhất 14 bản, để ở nơi khác máy chủ.", "xong_khi": "Ba ngày liền có bản sao lưu mới", "can_duyet": false}
+ ]},
+ {"ma": "3", "ten": "Nối và đăng bài", "gd": "Website: Nối và đăng bài", "viec": [
+  {"ma": "noi-crm", "ten": "Nối website với CRM", "nguoi": "Phòng Công nghệ", "cach": "Chủ hệ thống dán địa chỉ, tên đăng nhập, mật khẩu ứng dụng ở màn Website.", "xong_khi": "Màn Website báo đã nối", "can_duyet": true},
+  {"ma": "thu-dang", "ten": "Đăng thử một bài thật", "nguoi": "Phòng Marketing", "cach": "Đưa một bài lên bản nháp, xem trên điện thoại, đăng, rồi gỡ thử.", "xong_khi": "Bài lên đúng chữ, đúng chuyên mục, gỡ được", "can_duyet": true},
+  {"ma": "thu-hen", "ten": "Thử hẹn giờ", "nguoi": "Phòng Marketing", "cach": "Hẹn một bài sau 15 phút, xem có lên đúng giờ Việt Nam không.", "xong_khi": "Bài tự lên đúng giờ đã hẹn", "can_duyet": false},
+  {"ma": "thu-seo", "ten": "Thử tiêu đề, mô tả SEO sang từ CRM", "nguoi": "Phòng Công nghệ", "cach": "Xem ô SEO của bài thử. Chưa sang thì dán tay và ghi lại để làm phần nối thêm.", "xong_khi": "Biết rõ sang được hay phải dán tay", "can_duyet": false},
+  {"ma": "chuyen-muc", "ten": "Xếp lại chuyên mục", "nguoi": "Phòng Marketing", "cach": "Gộp chuyên mục trùng, mỗi bài một chuyên mục chính, đặt tên như khách gọi.", "xong_khi": "Không còn chuyên mục trống hoặc trùng nghĩa", "can_duyet": false},
+  {"ma": "quy-trinh", "ten": "Chốt ai viết, ai duyệt, ai đăng", "nguoi": "Phòng Marketing", "cach": "Ghi quy trình một trang, chỉ đúng vai trò trên CRM.", "xong_khi": "Mỗi bài có người viết và người duyệt khác nhau", "can_duyet": true}
+ ]},
+ {"ma": "4", "ten": "Nội dung, SEO, AI tìm kiếm", "gd": "Website: Nội dung, SEO, AI tìm kiếm", "viec": [
+  {"ma": "tu-khoa", "ten": "Lập danh sách câu khách hay hỏi", "nguoi": "Phòng Marketing", "cach": "Lấy từ tin nhắn, cuộc gọi, ô tìm kiếm. Mỗi câu ghi trang nào sẽ trả lời.", "xong_khi": "Có ít nhất 30 câu, mỗi câu gắn một trang", "can_duyet": true},
+  {"ma": "tieu-de", "ten": "Viết lại tiêu đề, mô tả các trang chính", "nguoi": "Phòng Marketing", "cach": "Tiêu đề 30 đến 65 ký tự, mô tả 110 đến 165 ký tự, không trùng nhau.", "xong_khi": "Đo lại không còn trang thiếu tiêu đề, mô tả", "can_duyet": false},
+  {"ma": "h1", "ten": "Mỗi trang đúng một tiêu đề H1", "nguoi": "Phòng Công nghệ", "cach": "Giữ một H1, các tiêu đề còn lại đổi thành H2, H3.", "xong_khi": "Đo lại không còn trang thiếu hoặc thừa H1", "can_duyet": false},
+  {"ma": "anh-mo-ta", "ten": "Viết mô tả cho ảnh", "nguoi": "Phòng Marketing", "cach": "Tả điều thấy trong ảnh bằng một câu ngắn. Ảnh trang trí thì để trống.", "xong_khi": "Đo lại không còn ảnh thiếu mô tả", "can_duyet": false},
+  {"ma": "cau-truc", "ten": "Thêm dữ liệu có cấu trúc", "nguoi": "Phòng Công nghệ", "cach": "Khai tổ chức, bài viết, hỏi đáp, sản phẩm đúng với nội dung đang hiện.", "xong_khi": "Công cụ kiểm tra của Google không báo lỗi", "can_duyet": false},
+  {"ma": "so-do-trang", "ten": "Gửi sơ đồ trang vào Search Console", "nguoi": "Phòng Công nghệ", "cach": "Bật sơ đồ trang, xác minh Search Console, gửi sơ đồ.", "xong_khi": "Search Console đọc được sơ đồ", "can_duyet": false},
+  {"ma": "bot-ai", "ten": "Cho bot AI đọc các trang công khai", "nguoi": "Phòng Công nghệ", "cach": "Xem robots.txt và tường lửa, mở cho bot AI tìm kiếm, vẫn chặn khu quản trị.", "xong_khi": "Đo lại không còn bot AI bị chặn", "can_duyet": true},
+  {"ma": "bai-tru-cot", "ten": "Viết loạt bài trả lời câu hỏi chính", "nguoi": "Phòng Marketing", "cach": "Đoạn đầu trả lời thẳng, có bảng hoặc danh sách, có nguồn, link tới trang dịch vụ.", "xong_khi": "Tám bài đã đăng, bài nào cũng qua các mục bắt buộc", "can_duyet": false}
+ ]},
+ {"ma": "5", "ten": "Trải nghiệm và chuyển đổi", "gd": "Website: Trải nghiệm và chuyển đổi", "viec": [
+  {"ma": "dien-thoai", "ten": "Rà các trang chính trên điện thoại", "nguoi": "Phòng Công nghệ", "cach": "Xem chữ, nút, biểu mẫu trên máy nhỏ thật.", "xong_khi": "Không phải phóng to, không tràn ngang, bấm đúng nút", "can_duyet": false},
+  {"ma": "loi-moi", "ten": "Mỗi trang một lời mời rõ ràng", "nguoi": "Phòng Marketing", "cach": "Chọn một việc muốn khách làm, đặt nút ở đầu và cuối trang.", "xong_khi": "Trang chính nào cũng có một nút chính", "can_duyet": true},
+  {"ma": "bieu-mau-gon", "ten": "Rút gọn biểu mẫu", "nguoi": "Phòng Marketing", "cach": "Chỉ hỏi điều cần để gọi lại, nói rõ bao lâu sẽ trả lời.", "xong_khi": "Biểu mẫu không quá bốn ô bắt buộc", "can_duyet": false},
+  {"ma": "bang-chung", "ten": "Thêm bằng chứng thật", "nguoi": "Phòng Marketing", "cach": "Dự án đã làm, lời khách, chứng nhận. Chỉ dùng thứ được phép công bố.", "xong_khi": "Ba trang dịch vụ chính có bằng chứng kèm nguồn", "can_duyet": true},
+  {"ma": "trang-hong", "ten": "Sửa link hỏng, chuyển hướng trang cũ", "nguoi": "Phòng Công nghệ", "cach": "Lập danh sách trang hỏng, chuyển sang trang thay thế gần nhất.", "xong_khi": "Đo lại mọi trang đều mở được", "can_duyet": false}
+ ]},
+ {"ma": "6", "ten": "Đo, học, tự chạy", "gd": "Website: Đo, học, tự chạy", "viec": [
+  {"ma": "do-luong", "ten": "Đo lượt xem, lượt gửi biểu mẫu", "nguoi": "Phòng Công nghệ", "cach": "Cài công cụ đo, đếm riêng lượt gọi, lượt gửi biểu mẫu, có thông báo thu thập dữ liệu.", "xong_khi": "Gửi thử một biểu mẫu thì thấy ngay trong số đo", "can_duyet": true},
+  {"ma": "chi-so", "ten": "Nhập chỉ số website vào CRM hằng tuần", "nguoi": "Phòng Marketing", "cach": "Lượt xem, từ khóa vào trang đầu, khách để lại tin.", "xong_khi": "Bốn tuần liền có số", "can_duyet": false},
+  {"ma": "do-thang", "ten": "Đo lại mỗi tháng và so với lần trước", "nguoi": "Phòng Công nghệ", "cach": "Bấm đo ở màn Website, mục nào tụt thì thành việc.", "xong_khi": "Có kết quả đo của ba tháng liền", "can_duyet": false},
+  {"ma": "cap-nhat-bai", "ten": "Làm mới bài cũ", "nguoi": "Phòng Marketing", "cach": "Mỗi tháng chọn bài tụt hạng, sửa số liệu cũ, thêm câu hỏi mới.", "xong_khi": "Mỗi tháng làm mới ít nhất hai bài", "can_duyet": false},
+  {"ma": "hop-thang", "ten": "Họp website mỗi tháng", "nguoi": "Phòng Marketing", "cach": "Xem số đo, bài nào ra khách, chọn ba việc cho tháng sau.", "xong_khi": "Có biên bản và ba việc được giao", "can_duyet": true}
+ ]}
+]

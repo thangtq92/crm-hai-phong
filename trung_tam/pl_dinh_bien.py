@@ -1,7 +1,7 @@
 """Quân số đội agent theo khối lượng việc: vai nào cần mấy người lúc này, vai nào nghỉ cho đỡ tốn. Chỉ tính, không đọc dữ liệu, không gọi ai.
 Màn Đội agent (phong_lap_trinh.py), lệnh chia việc (ban-cat/chia_viec.py) và lời giao việc (pl_dau_vao.giao) cùng gọi một chỗ này nên ba nơi ra một số.
 
-Luật: mỗi người giữ tối đa MOI việc, nhiều hơn thì thêm người, không có việc thì nghỉ. Trưởng dự án luôn có mặt.
+Luật: mỗi người giữ tối đa MOI việc, nhiều hơn thì thêm người, không có việc thì nghỉ. Leader dự án luôn có mặt.
 Từ hai luồng trở lên, hoặc có việc cỡ lớn, thì hai phó dự án vào việc: một người giữ các luồng xây dựng, một người giữ khâu soát và trả lỗi.
 Người viết mã cộng lại không quá TRAN_CHAY, cũng không quá số nhóm việc tách được tệp: việc chung chỗ sửa thì một người làm lần lượt. Kiểm thử và bảo mật không bao giờ bị bớt để tiết kiệm."""
 import collections
@@ -58,7 +58,7 @@ def tinh(viec, nhom=None, phut=None):
             nhom, ten = PHO[m]
             k = max((so[x] for x in nhom), default=0) if m == 'pho-chat-luong' else sum(so[x] for x in nhom)
             co = k >= LUONG_CO_PHO
-            kq[m] = {'viec': max(n, k * co), 'nguoi': int(co or n > 0), 'luot': 1, 'vi': f'Có {k} {ten}, giữ nhịp thay Trưởng dự án' if co else 'Có việc cỡ lớn' if n else f'Dưới {LUONG_CO_PHO} {ten} thì Trưởng dự án tự giữ'}
+            kq[m] = {'viec': max(n, k * co), 'nguoi': int(co or n > 0), 'luot': 1, 'vi': f'Có {k} {ten}, giữ nhịp thay Leader dự án' if co else 'Có việc cỡ lớn' if n else f'Dưới {LUONG_CO_PHO} {ten} thì Leader dự án tự giữ'}
         else:
             p = nguoi[m]
             luot = -(-n // (p * MOI)) if p else 0

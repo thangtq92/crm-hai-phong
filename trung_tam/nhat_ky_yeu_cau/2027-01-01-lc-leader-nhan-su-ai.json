@@ -1,0 +1,56 @@
+[
+ {
+  "id": "lc-0101-leader-nhan-su-ai",
+  "luc": "2027-01-01T10:03",
+  "phien": "Cloud 01/01, lc, Leader nhân sự AI",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpwXHGmRbqui5LP1PT",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "lc",
+  "ma": "claude/project-thread-12jvfz",
+  "hoi": "Trưởng ở Agent cần thay bằng Leader, toàn bộ hệ thống.",
+  "ket_qua": "Bốn người đứng đầu đội AI ghi là Leader dự án, Leader Marketing, Leader Media, Leader Quảng cáo, ở mọi màn, nhóm chat và bài hướng dẫn. Chức danh của nhân viên thật và trưởng nhóm chat giữ nguyên.",
+  "loai_vd": "gioi_han",
+  "van_de": "Chữ Trưởng vừa là vai agent, vừa là chức danh nhân viên thật và người quản nhóm chat, nên không thay hàng loạt được.",
+  "giai_phap": "Chỉ thay ở tệp của đội AI, đọc lại từng chỗ còn sót. Thêm một bài kiểm để vai mới không ghi lại chữ Trưởng.",
+  "phat_sinh": "Hai gói nhập Trợ lý chuyên môn để ngoài kho cũng đã đổi, chủ dự án nhập lại. Phiếu lệnh ghi bổ sung sau khi viết mã, vì quy định phiếu ra sau lúc giao việc.",
+  "bai_hoc": "Tên vai nằm một chỗ ở doi_*.py nên mọi màn đổi theo. Còn lại là chữ viết tay trong câu mô tả và bài hướng dẫn, phải tìm riêng.",
+  "viec_nho": "Chỉ thay chữ, phiên này không được phép gọi agent con nên tự sửa, tự kiểm.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Sửa xong, bài kiểm liên quan đạt",
+    "luc": "2027-01-01T10:06"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "12.1",
+  "phieu": {
+   "muc_tieu": "Mọi vai đứng đầu đội nhân sự AI gọi là Leader, thay chữ Trưởng.",
+   "pham_vi": "Các màn CRM, nhóm chat, bài hướng dẫn, gói nhập Trợ lý chuyên môn.",
+   "phai": [
+    "Đổi đủ bốn vai đứng đầu: dự án, Marketing, Media, Quảng cáo",
+    "Có phép kiểm chặn chữ Trưởng quay lại ở vai agent"
+   ],
+   "khong": [
+    "Không đổi chức danh nhân viên thật",
+    "Không đổi trưởng nhóm chat, quyền, cách tính"
+   ],
+   "xong": [
+    "Mở Phòng Công nghệ, Marketing, Media, Quảng cáo, Văn phòng Agent đều thấy Leader",
+    "ten_ai_kiem.py đạt hết"
+   ],
+   "vi_du": "Trưởng Marketing thành Leader Marketing"
+  }
+ }
+]

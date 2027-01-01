@@ -4,7 +4,7 @@
 (() => {
   const VP = window.VP, MAU = { cn: '#4FA3FF', mkt: '#F2B84B', media: '#B79CFF', qc: '#45D0D8' };
   /* Phòng trong hình: id giữ như vp-mat-bang.js để bối cảnh nhiều tầng đặt đúng chỗ. d: phòng AI, tat: nơi ngồi của người chưa khai ở CHO */
-  const O = { gd: ['Ban điều hành', '', 'Bốn trưởng phòng: nhận việc, chia việc, gom báo cáo cho bạn.'], mkt: ['Marketing, chiến lược', 'mkt', 'Nghiên cứu ngành, lập chiến dịch, chăm khách, đo lường, kiểm duyệt.'], media: ['Marketing, nội dung', 'mkt', 'Bài viết, website, thiết kế, đề bài video.'],
+  const O = { gd: ['Ban điều hành', '', 'Bốn Leader: nhận việc, chia việc, gom báo cáo cho bạn.'], mkt: ['Marketing, chiến lược', 'mkt', 'Nghiên cứu ngành, lập chiến dịch, chăm khách, đo lường, kiểm duyệt.'], media: ['Marketing, nội dung', 'mkt', 'Bài viết, website, thiết kế, đề bài video.'],
     it: ['Quảng cáo, trực số', 'qc', 'Gắn mã đo, lên camp, trực số hằng ngày, tính lãi thật.'], hop2: ['Công nghệ, thiết kế', 'cn', 'Làm rõ yêu cầu, trải nghiệm, cấu trúc, giao diện.'], vh: ['Công nghệ, xây dựng', 'cn', 'Viết mã, kiểm thử, bảo mật, đưa lên.'], sale: ['Media, xưởng video', 'media', 'Từ mẫu thắng, kịch bản, dựng phim tới đăng kênh và làm ấn phẩm.'],
     hop1: ['Quảng cáo, mẫu và ngân sách', 'qc', 'Chọn hàng, soi mẫu, lập kế hoạch, viết mẫu, soát chính sách.'], tra: ['Phòng chờ', '', 'Agent đang giữ việc chờ duyệt hoặc chờ người khác.'], le: ['Sảnh', '', 'Lối vào văn phòng.'] };
   const NHAN = { mkt: 'Marketing', media: 'Nội dung', it: 'Trực số', hop2: 'Thiết kế', vh: 'Công nghệ', sale: 'Media', hop1: 'Quảng cáo' }; // tên ngắn trên hình, chấm màu cho biết của phòng nào

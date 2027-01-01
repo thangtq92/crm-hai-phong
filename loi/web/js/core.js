@@ -136,7 +136,7 @@ const api = {
     if (!opt) camLai.xem(path);
     let r, chu;
     const cu = opt ? null : _dau.get(path);
-    const goi = async () => { chu = null; r = await NoiLai.tai((path.startsWith('/tt/') ? '' : GOC) + path, () => ({ signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...(cu ? { headers: { 'If-None-Match': cu.the } } : {}), ...opt })); chu = r.status === 304 && cu ? cu.chu : await r.text(); };
+    const goi = async () => { chu = null; r = await NoiLai.tai((path.startsWith('/tt/') ? '' : GOC) + path, () => ({ signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|dv\/web\/|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...(cu ? { headers: { 'If-None-Match': cu.the } } : {}), ...opt })); chu = r.status === 304 && cu ? cu.chu : await r.text(); };
     /* Sóng chập chờn: lượt đọc số rớt giữa đường thì tự gọi lại một lần. Lượt lưu thì không, để khỏi lưu hai lần */
     try { await goi().catch(async e => { if (opt || !r || e.name === 'TimeoutError' || navigator.onLine === false) throw e; await new Promise(x => setTimeout(x, 700)); return goi(); }); }
     catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(opt?.method === 'POST' && (r || cham) ? 'Mạng đứt lúc chờ trả lời, có thể đã lưu rồi. Bấm lại nút vừa bấm, CRM tự kiểm để không ghi hai lần' : cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
