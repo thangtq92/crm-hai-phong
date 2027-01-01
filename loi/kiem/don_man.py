@@ -31,13 +31,17 @@ JS_HAI_LAN = r"""
   let hop = 0, phieu = 0, tha, dlg;
   const App = { lam: async (n, f) => { await f(); return true; }, taiMeta: async () => {}, lamMoi() {}, modal() {} };
   const api = { get: () => new Promise(r => { tha = () => r({ noi: true, bat: false }); }) };
-  const hopBat = (d, xong) => { hop++; dlg = { open: true, xong, addEventListener(t, f) { this.dong = () => { this.open = false; f(); }; } }; return dlg; };
-  const bat = new Function('App', 'api', 'G', 'hopBat', 'html', 'nutToi', 'dongKhiDi', process.argv[1] + '; return batDay;')(App, api, '', hopBat, () => '', () => '', null);
+  const hopBat = (d, xong) => { hop++; dlg = { open: true, xong, addEventListener(t, f) { this.dong = () => { this.open = false; return f(); }; } }; return dlg; };
+  const bat = new Function('App', 'api', 'G', 'hopBat', 'html', 'nutToi', 'dongKhiDi', 'location', '$', process.argv[1] + '; return batDay;')(App, api, '', hopBat, () => '', () => '', null, { hash: '#don' }, () => null);
   const a = bat(() => phieu++), b = bat(() => phieu++);
   tha(); await a; await b; await bat(() => phieu++);
-  const mot = hop; await dlg.xong(); dlg.dong();
-  const c = bat(() => phieu++); tha(); await c; dlg.dong();
-  console.log(JSON.stringify([mot, phieu, hop]));
+  const mot = hop; await dlg.xong(); await dlg.dong();
+  const c = bat(() => phieu++); tha(); await c; await dlg.dong();
+  const truoc = [mot, phieu, hop];
+  await dlg.xong(); const muon = phieu; /* đóng lúc chưa rõ, sau mới biết đã bật: vẫn mở phiếu */
+  const e = bat(() => phieu++); tha(); await e; let doc; dlg.cho = new Promise(x => { doc = x; });
+  await dlg.xong(); const dg = dlg.dong(); await null; const che = phieu; doc(); await dg; /* phiếu chờ đọc xong báo người bật trước */
+  console.log(JSON.stringify([...truoc, muon, che, phieu]));
 })();
 """
 
@@ -55,7 +59,7 @@ JS_BAT = r"""
   const on = { bat: true, kho: 'a', ds_kho: [] }, off = { bat: false };
   const kq = [await ca(null, []), await ca(mat, [null, on]), await ca(mat, [off]), await ca(mat, []), await ca(chan, [on])];
   let dong = 0, tha, bao = 0, them = 0, cau;
-  const App = { modal: o => { if (o.luu) { App.o = o; return { thuDong() { dong++; this.nghe?.(); }, addEventListener(t, f) { this.nghe = f; } }; } cau = 1; }, toast: () => bao++ };
+  const App = { modal: o => { if (o.luu) { App.o = o; return { focus() {}, thuDong() { dong++; this.nghe?.(); }, addEventListener(t, f) { this.nghe = f; } }; } cau = 1; return { addEventListener(t, f) { f(); } }; }, toast: () => bao++ };
   const hop = new Function('App', 'html', 'huong', 'icon', 'oKho', 'guiBat', 'theoBat', 'baoThieuKho', process.argv[2] + '; return hopBat;')(App, () => '', () => '', () => '', () => '', () => new Promise(r => { tha = r; }), () => them++, () => 0);
   const d = hop({ ds_kho: [1] }, async () => {}), luu = App.o.luu({ kho: 'a', khoa: true });
   await d.thuDong(); const giu = dong === 0 && bao === 1; tha({ da_bat: true, kho: 'b', kho_ten: 'B' }); await luu; await d.thuDong();
@@ -98,7 +102,7 @@ def nut_len(ok, js):
     ok('người được bật thì bật ngay tại chỗ rồi lên đơn luôn, phải chọn kho và xác nhận khóa', "if (quanLy && App.co('cd_tien')) return batDay(sau);" in dong_bo and "App.dayDangTat('Lên đơn', () => App.taoDon(khach))" in js and 'const batDay = async sau' in dong_bo
        and all(x in dong_bo for x in ("if (!f.kho) throw", "if (!f.khoa) throw")))
     r = subprocess.run(['node', '-e', JS_HAI_LAN, re.search(r'^  let dangHoi = .*?^  \};$', dong_bo, re.M | re.S)[0]], capture_output=True, text=True, encoding='utf-8', timeout=60)
-    ok('bấm Lên đơn hai lần lúc mạng chậm: một hộp bật, một phiếu; đóng rồi thì bấm lại được, không bật thì không mở phiếu', r.stdout.strip() == '[1,1,2]', r.stdout + r.stderr[-300:])
+    ok('bấm Lên đơn hai lần lúc mạng chậm: một hộp bật, một phiếu; đóng rồi thì bấm lại được, không bật thì không mở phiếu', r.stdout.strip() == '[1,1,2,2,2,3]', r.stdout + r.stderr[-300:])
     ok('người bật được thì chỉ chỗ bật, người khác thì nói nhờ quản lý', kq[5] == ['cho_bat', 'Lên đơn'] and kq[6][0] == 'giai_thich' and 'POS Cake' in kq[6][1] and 'nhờ quản lý bật' in kq[6][1] and 'href' not in kq[6][1], kq)
 
 
