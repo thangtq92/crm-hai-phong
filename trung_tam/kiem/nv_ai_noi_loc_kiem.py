@@ -175,10 +175,10 @@ with May(0) as m:
         mau = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse(f.read()).body if isinstance(n, ast.Assign) and n.targets[0].id in ('SO_LIEN_LAC', 'RIENG')}
     sach()
     khoa_lo = 'sk-' + 'ant-api03-' + 'a1' * 20
-    nd = '\n'.join(('Ngày 05/01/2027, bài 500 chữ.', *mau['SO_LIEN_LAC'], khoa_lo))
+    nd = '\n'.join(('Ngày 05/01/2027, bài 500 chữ.', *mau['SO_LIEN_LAC'], '0912_345_678', '0912*345*678', '0912    345    678', 'SĐT0912345678', '0912\n345\n678', '4111 1111 1111 1234', 'eyJ' + 'hbGciOiJIUzI1NiJ9.abc345', khoa_lo))
     K.hoi('claude-sonnet-5-6', 'Lời dặn.\n' + nd, nd)
     hai = [GOI[0]['than']['system'], GOI[0]['than']['messages'][0]['content']]
-    kt('cửa gọi AI che đủ mọi kiểu số điện thoại, email, khóa ở cả lời dặn và câu hỏi, giữ ngày và chữ thường', len(mau['SO_LIEN_LAC']) > 20 and all('05/01/2027, bài 500 chữ.' in h and khoa_lo not in h and not any(r in h for r in mau['RIENG']) for h in hai), hai)
+    kt('cửa gọi AI che đủ mọi kiểu số điện thoại, email, khóa ở cả lời dặn và câu hỏi, giữ ngày và chữ thường', len(mau['SO_LIEN_LAC']) > 20 and all('05/01/2027, bài 500 chữ.' in h and khoa_lo not in h and not any(r in h for r in (*mau['RIENG'], '4111', 'eyJ')) for h in hai), hai)
 
     # ---------- D4: chữ trong nhóm không phải lệnh ----------
     c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc) VALUES(91000,'tay:d4','tay','Việc chờ','moi','2026-01-01T08:00:00')")

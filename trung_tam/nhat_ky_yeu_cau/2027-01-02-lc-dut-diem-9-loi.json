@@ -12,7 +12,7 @@
   "tt": "dang",
   "tk": "lc",
   "hoi": "Giải quyết dứt điểm 9 mục ở phần Lỗi chưa sửa của bản 12.2.",
-  "ket_qua": "Đang làm.",
+  "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Đang kiểm trọn bộ trước khi gộp, chưa lên trang chính.",
   "loai_vd": "",
   "van_de": "Bài kiểm đạt nhưng bấm thật vẫn sai ở vài chỗ. Máy cài mới không mở được. Lệnh bị từ chối vẫn gọi AI. Bộ thử tấn công báo hỏng oan khi trùng cổng.",
   "giai_phap": "Chia năm luồng không chồng tệp, tối đa ba người viết cùng lúc. Người khác soát và bấm thật, sửa tới gốc, mỗi lỗi có phép kiểm giữ.",
@@ -50,11 +50,11 @@
    },
    {
     "ten": "Viết xong năm phần",
-    "luc": ""
+    "luc": "2027-01-02T04:58"
    },
    {
     "ten": "Soát bảo mật và bấm thử",
-    "luc": ""
+    "luc": "2027-01-02T04:58"
    },
    {
     "ten": "Vào main",
@@ -94,7 +94,7 @@
    {
     "ma": "kiem-thu",
     "viec": "Bấm thử trên màn ở khổ máy tính và điện thoại",
-    "ket_qua": "Tìm ra máy cài mới không mở được và các lỗi màn, đã sửa, đang bấm lại"
+    "ket_qua": "Tìm ra máy cài mới không mở được, các lỗi màn và câu hỏi bị ghi thành việc, đã sửa và thử lại đạt"
    },
    {
     "ma": "pho-chat-luong",

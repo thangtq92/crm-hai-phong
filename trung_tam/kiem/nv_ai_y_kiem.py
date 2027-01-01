@@ -88,7 +88,11 @@ Tạo ba tiêu đề cho bài kho nhé bạn
 Chuẩn bị kịch bản quay ngày mai
 Viết bài tại sao nên dùng phần mềm kho
 Viết bài vì sao shop nhỏ vẫn cần quản lý kho
-Viết bài giải thích tồn kho là gì'''.split('\n')
+Viết bài giải thích tồn kho là gì
+Làm giúp anh video 30 giây giới thiệu kho
+Làm giúp em bài về kho
+Làm giấy mời họp
+Viết giúp tôi bài về kho ạ'''.split('\n')
 CHUA_RO_MAU = '''Viết bài về kho được không?
 Gợi ý kịch bản video ngắn về bán hàng
 Bài về kho đang sai chính tả
@@ -120,6 +124,16 @@ Viết bài: làm sao cho hay hơn?
 Đăng bài: cách nào để nhiều người thấy hơn?
 Viết bài tại sao lâu thế
 Dựng video vì sao mất bao lâu
+Duyệt bài này chưa em
+Em ơi bài tuần này lên chưa nhé
+Em làm video đó xong rồi hả
+Viết bài mới à
+Video này cần ba cảnh à
+Cần mấy video cho một chiến dịch là đủ
+Làm video này hết nhiều tiền lắm hả em
+Viết bài dài hay ngắn thì tốt
+Viết bài tại sao lâu
+Viết bài tại sao lại tốn nhiều thời gian đến mức đó
 Hãy viết bài ngắn: Tại sao hàng tồn lâu?'''.split('\n')
 # Năm câu gặp lúc bấm thử: agent đòi thêm ô như lời giao việc
 GAP = HOI_MAU[:5]

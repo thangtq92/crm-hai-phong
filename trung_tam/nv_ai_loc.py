@@ -158,9 +158,10 @@ def loc(chu, b, ten_tk=None):
 
 
 # Các kiểu viết số điện thoại mà yc_tu_xa.che chưa nhận: gạch có cách, dấu phẩy, gạch chéo, chữ O, số bàn. Ngày tháng thì để yên
-_SO_CUA = re.compile(r'(?<!\w)(?!\d{1,2}[./]\d{1,2}[./]\d{4}\b)\(?(?:\+?84|[oO0])(?:[ .,()/-]{0,3}\d){8,10}(?!\d)')
+_SO_CUA = re.compile(r'(?<!\d)(?!\d{1,2}[./]\d{1,2}[./]\d{4}\b)\(?(?:\+?84|(?<![^\W\d_])[oO]|0)(?:[\s.,()/_*-]{0,5}\d){8,10}(?!\d)')
+_THE_PHIEN = re.compile(r'(?<!\d)\d(?:[ -]?\d){15,18}(?!\d)|\beyJ[\w-]{10,}(?:\.[\w-]+)*')  # số thẻ, mã phiên
 
 
 def cua(chu):
     """Lớp che cuối, chạy ngay ở cửa gọi AI (nv_ai_khoa.hoi) cho MỌI chữ gửi đi, dù nơi soạn đã lọc hay quên lọc."""
-    return _SO_CUA.sub('[số điện thoại]', yc_tu_xa.che(chu))
+    return _SO_CUA.sub('[số điện thoại]', _THE_PHIEN.sub('[đã che]', yc_tu_xa.che(chu)))

@@ -23,7 +23,7 @@ SO_LIEN_LAC = ('0912345678', '0912.345.678', '(0912) 345 678', '0912 - 345 - 678
 GIU_NGUYEN = ('Giá 350.000đ, giảm còn 1.250.000 đồng', 'mã AO-0912, SP08651', 'cao 160cm, nặng 50kg, size 84-60-90', 'dự án 84.500.000.000 đ', 'tải 0.35 - 0.5 - 12.5 tấn', 'hợp đồng 0512/2026/HD-01 ngày 09/12/2026 08:30', 'mã vạch 8930001112223', 'hotline 1900 1234',
               'ngày 05.12.2026 15:30', 'lúc 09/12/2026 10 giờ', '84.912.300.678 đ', '84,500,000,000 đ', 'Doanh thu 84.500.000.000', 'size 35 36 37 38 39', 'giá 350.000, 450.000, 550.000')
 RIENG = ('345', '3825', 'khach.hang', 'vi-du')
-# Nơi được gọi AI. Thêm chỗ mới thì nội dung phải qua ai_chat.hoi hoặc dv_tc_cong.hoi (đã che ở đó), rồi mới ghi tên vào đây
+# Nơi được gọi AI. Thêm chỗ mới thì nội dung phải qua ai_chat.hoi, dv_tc_cong.hoi hoặc nv_ai_khoa.hoi (đã che ở đó), rồi mới ghi tên vào đây
 # Cửa của Trung tâm nv_ai_khoa.hoi tự che bằng nv_ai_loc.cua, thử đủ SO_LIEN_LAC ở trên trong trung_tam/kiem/nv_ai_noi_loc_kiem.py
 CUA_AI = {'loi/crm/nguon/ai_chat.py', 'loi/crm/nguon/goi_lich.py', 'loi/crm/dv_tc_cong.py', 'trung_tam/yc_giao_doi.py', 'trung_tam/nv_ai_khoa.py'}
 GOI_HOI = {'loi/crm/dv_tc_cong.py', 'loi/crm/dv_tc_chay.py', 'loi/crm/dv_ap_goi_y.py'}
