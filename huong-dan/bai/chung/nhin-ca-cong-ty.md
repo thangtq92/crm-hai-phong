@@ -171,7 +171,7 @@ sua | [[Sửa mô tả]] | Chủ hệ thống và Giám đốc sửa cho đúng 
 
 ## Xem đội agent trong một văn phòng
 
-Màn **Văn phòng Agent** nằm ngay dưới Văn phòng trong menu Quản trị, chỉ Chủ hệ thống mở được. Cả bốn phòng AI là Công nghệ, Marketing, Media, Quảng cáo ngồi chung một văn phòng, mỗi agent một chỗ.
+Màn **Văn phòng Agent** nằm đầu nhóm **Phòng AI** trong menu Quản trị, chỉ Chủ hệ thống mở được. Cả bốn phòng AI là Công nghệ, Marketing, Media, Quảng cáo ngồi chung một văn phòng, mỗi agent một chỗ.
 
 1. Đọc dãy sáu bước ở đầu màn: [[Giao việc]], [[Đang làm]], [[Chờ duyệt]], [[Gỡ vướng]], [[Báo cáo]], [[Bài học]]. Ba bước giữa ghi số agent đang ở đó, bấm vào thì danh sách dưới hình chỉ còn những người ấy. Ba bước còn lại mở đúng nơi làm của Phòng Công nghệ.
 2. Đọc góc trên bên trái của hình: bao nhiêu agent đang làm, đang chờ, đang vướng. Số là số thật, tự đổi khi đang mở màn.

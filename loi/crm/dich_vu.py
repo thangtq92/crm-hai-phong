@@ -31,8 +31,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS dvbh_tri ON dv_bh(tri_id) WHERE tri_id IS NOT 
 CREATE INDEX IF NOT EXISTS dvh_tt ON dv_hm(bo, tt, han);
 CREATE INDEX IF NOT EXISTS dvh_gd ON dv_hm(gd_id);
 CREATE INDEX IF NOT EXISTS dvh_lam ON dv_hm(lam_id);
-CREATE INDEX IF NOT EXISTS dvh_ap ON dv_hm(ap_id) WHERE ap_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS dvh_truoc ON dv_hm(truoc_id) WHERE truoc_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS dvh_v ON dv_hm(v);
 CREATE INDEX IF NOT EXISTS dvm_hm ON dv_muc(hm_id, id);
 CREATE INDEX IF NOT EXISTS dvh_xong ON dv_hm(xong_luc) WHERE tt=3;

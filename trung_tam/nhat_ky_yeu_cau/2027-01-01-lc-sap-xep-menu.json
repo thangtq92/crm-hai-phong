@@ -9,7 +9,7 @@
   "tk": "lc",
   "ma": "viec/lc-an-pham-menu",
   "id": "lc-0101-sap-xep-menu",
-  "luc": "2027-01-01T10:45",
+  "luc": "2027-01-01T10:33",
   "tt": "dang",
   "hoi": "Sắp xếp lại danh mục chức năng của hệ thống, các chức năng phụ để tăng UX, UI và gom các chức năng vào đúng Module, chủ đề, dự án. Làm ấn phẩm và menu trước, xong thì đẩy Golive luôn.",
   "ket_qua": "Đang làm: gom menu Quản trị và menu dự án theo đúng chủ đề, không đổi quyền, không đổi đường dẫn màn.",
@@ -22,7 +22,7 @@
   "ban": "",
   "agent": [],
   "tien_trinh": [
-   {"ten": "Nhận việc, chốt cách gom", "luc": "2027-01-01T10:45"},
+   {"ten": "Nhận việc, chốt cách gom", "luc": "2027-01-01T10:33"},
    {"ten": "Viết, tự kiểm", "luc": ""},
    {"ten": "Vào main", "luc": ""},
    {"ten": "Lên Golive", "luc": ""}

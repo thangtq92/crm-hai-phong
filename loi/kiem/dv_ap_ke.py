@@ -2,7 +2,17 @@
 import json
 
 from kiem.dich_vu import ng
-from kiem.dv_ap import _goi, _lam
+from kiem.dv_ap import _goi, _lam, sua_khai
+
+
+def _nang_cap(t, i):
+    """Dữ liệu đời trước chưa có cột ap_id: mở là tự nâng. Chỉ mục của cột mới mà đặt ở SCHEMA thì dự án dừng hẳn, không mở được."""
+    from crm import core, dv_ap_ke_hoach  # noqa: F401  khai bảng, chỉ mục của dự án Dịch vụ
+    t.sql('DROP INDEX dvh_ap')
+    t.sql('ALTER TABLE dv_hm DROP COLUMN ap_id')
+    c = core.mo_db(t.db_path)
+    t.ok('dữ liệu cũ tự có cột ap_id và chỉ mục, hạng mục cũ còn nguyên', not core._cot_thieu(c) and c.execute("SELECT 1 FROM sqlite_master WHERE name='dvh_ap'").fetchone() and c.execute('SELECT 1 FROM dv_hm WHERE id=? AND ap_id IS NULL', (i,)).fetchone())
+    c.close()
 
 
 def kiem(t):
@@ -16,6 +26,7 @@ def kiem(t):
     hm = lambda i, m=ql: m.get('dv/hm/mot', id=i)[1]  # noqa: E731
     xong = lambda i: [m['ten'] for m in hm(i)['ds_muc'] if m['xong']]  # noqa: E731
 
+    _nang_cap(t, dat()['hm_id'])
     d = dat(han=ng(4))
     h = hm(d['hm_id'])
     ok('đặt xong có hạng mục: đúng người, hạn, đủ năm bước', (h['ten'], h['lam_id'], h['han'], h['tt'], len(h['ds_muc'])) == ('Ảnh: Ảnh ưu đãi', A, ng(4), 0, 5) and a.get('dv/ap/mot', id=d['id'])[1]['don']['hm_id'] == h['id'], h)
@@ -57,4 +68,4 @@ def kiem(t):
     ok('Kế hoạch lọc loại Ấn phẩm đếm đúng', json.dumps(ql.get('dv/hm', nhom='Ấn phẩm')[1], ensure_ascii=False).count('"nhom": "Ấn phẩm"') >= 2)
 
 
-kiem.dich_vu = True
+kiem.chep, kiem.sua_khai, kiem.vai, kiem.dich_vu = True, sua_khai, 'nv', True

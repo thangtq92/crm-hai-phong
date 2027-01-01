@@ -2,9 +2,11 @@
 
 Chiều đi: trạng thái chỉ đổi ở lượt của Trợ lý, dv_tc_chay.bao() gọi khop() sau mỗi lần đổi. Chiều về: đổi tên, người làm, hạn ở Kế hoạch thì dich_vu._ghi chép sang đơn.
 Hạng mục có ap_id thì không gửi duyệt, duyệt bằng tay ở Kế hoạch: bản thật nằm trong đơn, duyệt ở đó mới thấy sản phẩm. Việc kế tiếp không có ap_id, làm như mọi hạng mục khác. Không tự đăng, không tự gửi gì ra ngoài."""
-from . import dich_vu as V, dv_ht, dv_tc_chay as R
+from . import core, dich_vu as V, dv_ht, dv_tc_chay as R
 from .core import bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, sua
 
+# ap_id là cột thêm sau: chỉ mục phải ở CHI_MUC, đặt ở SCHEMA thì dữ liệu cũ chưa có cột và dự án không mở được
+core.CHI_MUC += 'CREATE INDEX IF NOT EXISTS dvh_ap ON dv_hm(ap_id) WHERE ap_id IS NOT NULL;\n'
 NHOM, HAN_DUNG = 'Ấn phẩm', 9  # ngày để đem ra dùng và có số đo đầu tiên
 MUC = (('lam', 'Thợ làm bản đầu'), ('soi_so', 'Soát số liệu, nguồn'), ('soi_loi', 'Soát câu chữ, bảo mật'), ('chot', 'Chốt bản hoàn chỉnh'), ('duyet', 'Người có quyền duyệt'))
 HOC = 'Ghi kết quả và bài học vào ô Gửi duyệt, lần đặt sau AI đọc lại'

@@ -2,7 +2,7 @@
 import json
 import time
 
-from kiem.dv_ap import BAI, _lam
+from kiem.dv_ap import BAI, _lam, sua_khai
 from kiem.dv_tc import dung
 from kiem.dv_tc_gui import P, TK, URL, V
 from kiem.tc_gia import KHOA
@@ -125,4 +125,4 @@ def _phien(t, ok, ko, g, hoi, cho):
     ok('chờ quá lâu thì báo, vẫn gửi luôn được', d['tt'] == 'hong' and 'gửi luôn' in d['loi'] and lay(GOC + i)[1]['ds'] == [], d)
 
 
-kiem.dich_vu = True
+kiem.chep, kiem.sua_khai, kiem.vai, kiem.dich_vu = True, sua_khai, 'nv', True

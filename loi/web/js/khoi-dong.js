@@ -1,15 +1,17 @@
 'use strict';
 /* Khung trang, đăng nhập, điều hướng */
-/* Menu của mọi dự án, một nơi duy nhất quyết định thứ tự. Xếp theo dòng việc: việc trong ngày, đơn và kho, kéo khách về, chăm khách, xem số, rồi tới kết nối và cài đặt.
+/* Menu của mọi dự án, một nơi duy nhất quyết định thứ tự. Mỗi nhóm một chủ đề, xếp theo dòng việc: việc trong ngày, triển khai dự án, đơn và kho, chăm khách, kéo khách về, bán, xem số, hồ sơ, rồi tới kết nối và cài đặt.
    Ghi cả màn riêng của dự án (Msmile); dự án không có màn nào thì chỗ đó tự bỏ qua. Màn mới chưa ghi ở đây thì vào cuối nhóm nó khai (nhom) */
 const NHOM_MAN = [
-  ['Hằng ngày', ['dashboard', 'viec', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'doi-ngu', 'cuoc-hop', 'rui-ro', 'bao-cao-nguoi', 'bao-cao-tuan', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly', 'ban-giao']],
-  ['Hồ sơ dự án', ['ho-so-da', 'hop-dong', 'nguon-luc', 'skill', 'tri-thuc']],
+  ['Hằng ngày', ['dashboard', 'viec', 'tin-nhan', 'lich', 'tro-ly', 'ban-giao', 'chat-nb']],
+  ['Triển khai dự án', ['ke-hoach', 'cho-duyet', 'phoi-hop', 'cuoc-hop', 'rui-ro', 'doi-ngu']],
   ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho', 'so-khieu-nai']],
-  ['Marketing', ['tro-ly-cm', 'an-pham', 'chien-dich', 'khach-muc-tieu', 'lich-noi-dung', 'kenh-lanh-dao', 'san-xuat', 'kpi', 'mkt-nghien-cuu', 'mkt-noi-dung', 'phong-media', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
-  ['Kinh doanh', ['kinh-doanh']],
-  ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach']],
-  ['Số liệu', ['bao-cao', 'cham-lai-khach-hang', 'cham-lai', 'ban-do', 'lai-that', 'pos-doi-chieu', 'kiem-so', 'tu-lam', 'cham-diem']],
+  ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach', 'cham-lai-khach-hang', 'cham-lai', 'cham-diem']],
+  ['Marketing', ['chien-dich', 'lich-noi-dung', 'san-xuat', 'an-pham', 'tro-ly-cm', 'kenh-lanh-dao', 'mkt-nghien-cuu', 'mkt-noi-dung', 'phong-media']],
+  ['Quảng cáo', ['mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
+  ['Kinh doanh', ['khach-muc-tieu', 'kinh-doanh']],
+  ['Số liệu', ['bao-cao', 'kpi', 'bao-cao-nguoi', 'bao-cao-tuan', 'lai-that', 'ban-do', 'pos-doi-chieu', 'kiem-so', 'tu-lam']],
+  ['Hồ sơ dự án', ['ho-so-da', 'hop-dong', 'nguon-luc', 'tri-thuc', 'skill']],
   ['Kết nối và cài đặt', ['ket-noi', 'dong-bo', 'nap-so-lieu', 'cai-dat']],
 ];
 /* Tên dự án lấy từ thẻ html nên có ngay cả khi chưa đăng nhập. Mọi màn: logo Hải Phong bên trái, tên dự án viết hoa bên phải; logo riêng của dự án chỉ ở menu chọn dự án */
