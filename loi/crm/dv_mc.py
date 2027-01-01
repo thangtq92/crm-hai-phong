@@ -6,7 +6,7 @@ Nơi khác cần ngữ cảnh cho AI thì gọi cho_ai(db, phan), không tự gh
 import difflib
 import re
 
-from . import dv_hs, marketing, dv_mkt as M  # noqa: F401 dv_hs khai bảng
+from . import che_lien_lac, dv_hs, marketing, dv_mkt as M  # noqa: F401 dv_hs khai bảng
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 # (khóa, tên, câu hỏi gợi ý, bắt buộc). Đổi tên, câu hỏi thì được; không đổi khóa vì dữ liệu cũ và skill trỏ vào khóa
@@ -34,8 +34,6 @@ DAI = 6000  # chữ mỗi phần. Dài hơn thì nên để ở tài liệu gố
 RA_LAI = 90  # ngày: chốt mà không chọn ngày rà lại thì hẹn một quý
 TRONG, DE, CHOT = range(3)
 _MK = re.compile(r'(?i)(mật khẩu|mat khau|password|passcode|\bpass\b|\bmk\b|\botp\b|token|api key|secret)\s*(là|la|is)?\s*[:=]\s*\S{4,}')
-_SDT = re.compile(r'(?<![\d.,])(?:\+?84|0)(?:[ .-]?\d){9,10}(?![\d])')
-_THU = re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]+')
 
 
 # ---------- Đọc dữ liệu vào ----------
@@ -194,7 +192,7 @@ def _che(db):
     ng = re.compile('|'.join(rf'(?<!\w){re.escape(t)}(?!\w)' for t in ten)) if ten else None  # phân biệt hoa thường: tên Thảo không đụng chữ hội thảo
 
     def che(s):
-        s = _THU.sub('[email đã ẩn]', _SDT.sub('[số điện thoại đã ẩn]', s))
+        s = che_lien_lac.che(s, '[số điện thoại đã ẩn]', '[email đã ẩn]')
         return ng.sub('[người phía khách]', s) if ng else s
     return che
 
@@ -224,7 +222,7 @@ def cho_ai(db, phan=None):
     muc('SỐ LIỆU CHƯA ĐƯỢC DÙNG, còn chờ bằng chứng hoặc đang lệch nhau:', [f"- {r['ten']}" for r in t if r['loai'] == 'so' and r['tt'] != 'dung'])
     muc('CÂU CẤM. Không viết, không viết lại bằng từ gần nghĩa:', [f"- {r['ten']}" + (f" (gợi ý: {che(r['nd'])})" if r['nd'] else '') for r in t if r['loai'] == 'cam'])
     ra.append('KHI VIẾT: câu nào nói về doanh nghiệp thì ghi tên phần đã lấy ở trên. Không tìm thấy nguồn thì đừng viết, liệt kê chỗ thiếu ở cuối.')
-    return '\n\n'.join(ra)
+    return che('\n\n'.join(ra))  # cả tên mục người dùng đặt
 
 
 # ---------- Điểm mù ----------

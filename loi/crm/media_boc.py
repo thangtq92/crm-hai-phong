@@ -6,7 +6,7 @@ import hashlib
 import re
 import unicodedata
 
-from . import du_an
+from . import che_lien_lac, du_an
 from .core import bo_dau_cau
 from .marketing import CAU_CAM
 from .marketing import _gon as gon
@@ -37,7 +37,7 @@ def sach(chu, dai=20000):
 def che(chu, giu='', dai=20000):
     """Như sach, che thêm email, số điện thoại, tên người. giu: tên sản phẩm, thương hiệu không được che nhầm."""
     s, giu = sach(chu, dai), bo_dau_cau(f"{giu} {du_an.D.get('ten', '')}")
-    s = _SO_DAI.sub('[số dài]', _SDT.sub('[số điện thoại]', _EMAIL.sub('[email]', s)))
+    s = _SO_DAI.sub('[số dài]', _SDT.sub('[số điện thoại]', _EMAIL.sub('[email]', che_lien_lac.che(s))))
     lanh = lambda t: any(d in bo_dau_cau(t) for d in _DIA_DANH) or bo_dau_cau(t) in giu
     s = _XUNG.sub(lambda m: m.group() if lanh(m.group()) or lanh(m.group(2)) else m.group(1) + ' [tên]', s)
     return _HO.sub(lambda m: m.group() if lanh(m.group()) else '[tên]', s)

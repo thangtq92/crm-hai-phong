@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from .. import core, du_an, hang
+from .. import che_lien_lac, core, du_an, hang
 from ..core import bay_gio, bo_dau, chuoi, hom_nay
 from . import ai_soan, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
 
@@ -108,7 +108,8 @@ def thu_khoa(khoa, model):
 
 
 def hoi(khoa, model, than, han=75):
-    return _goi('/v1/messages', json.dumps({'model': model, **than}, ensure_ascii=False).encode(), khoa, han)
+    """Cửa duy nhất gửi nội dung cho Claude: số điện thoại, email còn sót ở bất kỳ phần nào (cả cách tư vấn người dùng gõ) bị che ở đây."""
+    return _goi('/v1/messages', json.dumps({'model': model, **che_lien_lac.che_goi(than)}, ensure_ascii=False).encode(), khoa, han)
 
 
 def _goi(duong, d, khoa, han):
@@ -151,7 +152,7 @@ def che(chu, ten=''):
     """Bỏ thông tin nhận ra khách. Tin có địa chỉ thì chỉ giữ các dòng không phải địa chỉ, vì tên người nhận hay nằm chung dòng."""
     kq = []
     for d in chu.split('\n'):
-        t = _SO_DAI.sub('[số điện thoại]', ch.SDT.sub('[số điện thoại]', _EMAIL.sub('[email]', d)))
+        t = _SO_DAI.sub('[số điện thoại]', ch.SDT.sub('[số điện thoại]', _EMAIL.sub('[email]', che_lien_lac.che(d))))
         if ch.la_dia_chi(d):
             t = '[địa chỉ]' + (' [số điện thoại]' if '[số điện thoại]' in t else '')
         kq.append(t)
