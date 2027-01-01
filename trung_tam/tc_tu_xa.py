@@ -17,7 +17,7 @@ from .tai_khoan import kiem_mk
 DUONG, PHIEN, DONG = '/api/dv/tc/tu-xa', '/api/dv/tc/cong/phien', 'X-Tro-Ly-Key'
 # Các đường đặt, bỏ khóa trong dự án: có gửi kèm mật khẩu thì Trung tâm kiểm và ký vào danh tính. Thêm đường mới mà quên ghi ở đây thì dự án chặn, không lọt
 DOI_KHOA = {PHIEN, '/api/dv/tc/cong', '/api/nguon/pancake/khoa', '/api/nguon/pancake/xoa_khoa', '/api/chat/cai/page', '/api/chat/cai/tai_khoan', '/api/chat/cai/page_doi', '/api/chat/cai/ai',
-            '/api/ads/pos_fb/khoa', '/api/ads/pos_fb/xoa_khoa'}
+            '/api/ads/pos_fb/khoa', '/api/ads/pos_fb/xoa_khoa', '/api/dv/web/noi', '/api/dv/web/bo'}
 THAN = 600_000  # byte
 _DANG = re.compile(r'Bearer hpa_[\w-]{43}', re.A)
 _chan = chan_don._m.ChongDon(Loi)

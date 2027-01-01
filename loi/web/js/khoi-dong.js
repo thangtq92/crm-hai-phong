@@ -7,7 +7,7 @@ const NHOM_MAN = [
   ['Triển khai dự án', ['ke-hoach', 'cho-duyet', 'phoi-hop', 'cuoc-hop', 'rui-ro', 'doi-ngu']],
   ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho', 'so-khieu-nai']],
   ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach', 'cham-lai-khach-hang', 'cham-lai', 'cham-diem']],
-  ['Marketing', ['chien-dich', 'lich-noi-dung', 'san-xuat', 'an-pham', 'tro-ly-cm', 'kenh-lanh-dao', 'mkt-nghien-cuu', 'mkt-noi-dung', 'phong-media']],
+  ['Marketing', ['chien-dich', 'lich-noi-dung', 'website', 'san-xuat', 'an-pham', 'tro-ly-cm', 'kenh-lanh-dao', 'mkt-nghien-cuu', 'mkt-noi-dung', 'phong-media']],
   ['Quảng cáo', ['mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
   ['Kinh doanh', ['khach-muc-tieu', 'kinh-doanh']],
   ['Số liệu', ['bao-cao', 'kpi', 'bao-cao-nguoi', 'bao-cao-tuan', 'lai-that', 'ban-do', 'pos-doi-chieu', 'kiem-so', 'tu-lam']],

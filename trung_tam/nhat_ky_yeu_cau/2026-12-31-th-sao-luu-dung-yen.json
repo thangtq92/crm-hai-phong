@@ -1,0 +1,40 @@
+[
+ {
+  "phien": "Cloud 31/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiếu lc giao, Chặng 0 việc 2",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "luc": "2026-12-31T20:01",
+  "ma": "viec/th-sao-luu-dung-yen",
+  "id": "th-3112-sao-luu-dung-yen",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Đồng ý làm hết cho tôi. Mở rộng theo phương án A, làm Chặng 0 trước. Việc 2: dữ liệu đứng yên thì khỏi sao lại.",
+  "ket_qua": "Dữ liệu không đổi thì vòng tự động không chép lại, vẫn đủ 14 bản ngày và 8 bản tuần, mỗi ngày một tệp riêng. Đổi một dòng là chép. Khôi phục thật từ bản giữ lại: đủ mọi dòng. Người khác kiểm: không tìm được ca mất dữ liệu trên Linux, tìm ra 5 lỗi, đã sửa đủ; nặng nhất là bản sao hỏng trong ngày mà vẫn được coi là mới.",
+  "loai_vd": "",
+  "van_de": "Dự án đang nối POS Cake thì dữ liệu đổi liên tục nên vẫn chép như cũ. Mỗi đêm máy tự soát số có ghi vào dữ liệu, nên khách không ai dùng vẫn chép một lần mỗi ngày. Bản sao lưu đêm của khách thuê ở khach_crm.py chưa đổi. Chưa thử trên Windows và mất điện thật.",
+  "giai_phap": "So giờ sửa và cỡ của tệp dữ liệu với lần chép trước. Không chắc thì luôn chép. Bấm sao lưu tay thì luôn chép thật.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2026-12-31T20:01"
+   },
+   {
+    "ten": "Viết, khôi phục thử",
+    "luc": "2026-12-31T20:01"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": "2026-12-31T20:11"
+   },
+   {
+    "ten": "Vào main, sau khi bản lõi trước chạy yên một ngày",
+    "luc": ""
+   }
+  ],
+  "tk": "th",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Bỏ bớt một lần sao lưu thì vẫn phải đọc lại trọn bản đang giữ, đừng tin giờ tệp một mình."
+ }
+]
