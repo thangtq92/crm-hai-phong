@@ -31,7 +31,6 @@ a{color:inherit}
 .mau .dong-y input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--nhan)}
 .mau .bay{position:absolute;left:-9999px}
 .mau [data-crm-bao]{min-height:1.6em;font-size:15px}
-.bac-video{position:relative}
 .chan-nho{font-size:14px;line-height:1.55}
 @media(max-width:520px){.mau .hai{grid-template-columns:1fr}.nut{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

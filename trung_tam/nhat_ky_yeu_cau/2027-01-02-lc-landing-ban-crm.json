@@ -91,5 +91,35 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "luc": "2027-01-02T01:06",
+  "phien": "Cloud 02/01, lc, landing bán CRM",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "cong_cu",
+  "tt": "cho_ban",
+  "tk": "lc",
+  "ma": "claude/dazzling-davinci-ceht5s",
+  "id": "lc-0201-ke-hoach-44-viec",
+  "hoi": "Triển khai hết đi bạn (kèm ảnh màn Kế hoạch và hạng mục, 44 hạng mục chưa bắt đầu)",
+  "ket_qua": "Đã đối chiếu: 44 khớp 8 việc soạn sẵn của dự án cộng 36 việc trong kế hoạch website. Chưa làm việc nào trong 44 việc này. Năm landing, màn quản lý, năm video làm trước.",
+  "loai_vd": "gioi_han",
+  "van_de": "Cho phép nối website Hải Phong Global để làm 36 việc website trước được không? Phiên này chưa mở được website đó và chưa có tài khoản riêng cho CRM.",
+  "giai_phap": "Đề xuất: làm 36 việc website trước, bắt đầu bằng sao lưu và bản thử. Tám việc còn lại cần chủ dự án chốt công thức thưởng, kênh gửi tin và trần phí, giá và tên miền, nối Google Drive, tài khoản dịch vụ theo dõi.",
+  "agent": [],
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu danh sách",
+    "luc": "2027-01-02T01:20"
+   },
+   {
+    "ten": "Chủ dự án chọn việc làm trước",
+    "luc": ""
+   }
+  ]
  }
 ]

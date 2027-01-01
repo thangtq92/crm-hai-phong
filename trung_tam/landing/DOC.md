@@ -14,6 +14,6 @@ Mỗi trang đánh một nỗi đau, cho một nhóm khách. Hồ sơ từng tra
 
 Nguồn ở `video/`: mỗi video một bộ `<mã>.html/.css/.js`, khung chung `khung.js`, `khung.css`, tiếng tổng hợp bằng `tieng.py`. Máy chủ không đưa thư mục này ra. Tệp mp4 nằm trên Drive, không đưa vào kho.
 
-- Xem vài khung trước: `node video/xuat.cjs <mã> <thư mục ra> --anh 1,5,12`, rồi `python3 video/to-anh.py <mã> <thư mục ra>`.
+- Xem vài khung trước: `node video/xuat.cjs <mã> <thư mục ra> --anh 1,5,12`.
 - Xuất cả video: `node video/xuat.cjs <mã> <thư mục ra>`, khoảng nửa phút một video. Tải lên Drive, dán link vào `video[].link` trong `ho-so.json`.
 - Đổi trang thì chụp lại hai ảnh `anh/xem-<mã>.webp` (1280 x 800) và `anh/xem-<mã>-dt.webp` (390 x 844).
