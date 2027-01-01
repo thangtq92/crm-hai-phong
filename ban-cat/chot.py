@@ -114,6 +114,8 @@ bo_kiem.append(('Giao việc cho đội qua lịch chạy', B, r'trung_tam\kiem\
 bo_kiem.append(('Duyệt xong tự giao đội', B, r'trung_tam\kiem\yc_tu_giao_kiem.py', [], 0))
 bo_kiem.append(('Tự giao đội: chỗ hở đã soát', B, r'trung_tam\kiem\yc_tu_giao_soat_kiem.py', [], 0))
 bo_kiem.append(('Tự giao đội: một việc một phiên', B, r'trung_tam\kiem\yc_tu_giao_soat3_kiem.py', [], 0))
+bo_kiem.append(('Tự giao đội: câu và số trên màn', B, r'trung_tam\kiem\yc_tu_giao_man_kiem.py', [], 0))
+bo_kiem.append(('Mở máy như máy chủ thật', B, r'trung_tam\kiem\khoi_dong_kiem.py', [], 0))
 bo_kiem.append(('Trả lời câu đội hỏi', B, r'trung_tam\kiem\yc_quyet_kiem.py', [], 0))
 bo_kiem.append(('Khóa xem từ xa', B, r'trung_tam\kiem\xem_tu_xa_kiem.py', [], 0))
 bo_kiem.append(('Sổ yêu cầu của nhân viên', B, r'trung_tam\kiem\yc_nv_kiem.py', [], 0))

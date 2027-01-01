@@ -309,6 +309,21 @@ def da_giao(uid, ids):
     return {'so': len(ds), 'phien': phien}
 
 
+def hoi_lai(ids):
+    """Màn gửi lệnh giao mà mất câu trả lời thì hỏi lại ở đây, không gọi Claude. -> {kq, so, phien}. kq: da_giao | dang (đang chờ Claude trả lời) | chua_ro | chua (chưa giao: lệnh chưa tới, hoặc chắc chắn không mở được phiên)."""
+    nay = time.monotonic()
+    with _khoa:  # xem chỗ giữ trước, ngăn sau: giao() ghi ngăn rồi mới thả chỗ nên không có lúc nào lọt giữa
+        cau = [_giu[i][1] for i in ids if i in _giu and _giu[i][0] > nay]
+    if DANG in cau:
+        return {'kq': 'dang', 'so': 0, 'phien': ''}
+    if link := next((c.removeprefix(CHUA_GHI) for c in cau if c.startswith(CHUA_GHI)), ''):
+        return {'kq': 'chua_ro', 'so': 0, 'phien': link}
+    co = [r[0] for r in nen.db().execute("SELECT phien FROM yc_muc WHERE phien<>'' AND id IN(SELECT value FROM json_each(?))", (json.dumps(ids),))]
+    if co:
+        return {'kq': 'da_giao', 'so': len(co), 'phien': co[0]}
+    return {'kq': 'chua_ro' if cau or set(treo()) & set(ids) else 'chua', 'so': 0, 'phien': ''}
+
+
 def _ghi_giao(uid, ids, ds, phien, may=False):
     luc, so = bay_gio(), json.dumps(ids)
     with ghi() as c:
@@ -330,8 +345,11 @@ def _quyen(x):
 
 @route('GET', '/tt/api/so-yeu-cau/giao-doi', vai=('chu',))
 def xem(x):
-    """-> {noi: đã dán khóa, doc: khóa đọc yêu cầu còn hạn, luc, duoi: 4 chữ cuối của mã lịch, chan: lần gần nhất đội bị từ chối khi đọc việc, null là không vướng}. Không bao giờ trả khóa."""
+    """-> {noi: đã dán khóa, doc: khóa đọc yêu cầu còn hạn, luc, duoi: 4 chữ cuối của mã lịch, chan: lần gần nhất đội bị từ chối khi đọc việc, null là không vướng}. Không bao giờ trả khóa. ?ids=1,2 -> {kq, so, phien} của lần giao các việc đó, xem hoi_lai."""
     _quyen(x)
+    if 'ids' in x.q:
+        so = x.q['ids'].split(',')
+        return hoi_lai(Y.cac_ma([int(i) if re.fullmatch(r'[0-9]{1,15}', i) else 0 for i in so], Y.MOI_LAN))
     return tinh_trang()
 
 

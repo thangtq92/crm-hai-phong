@@ -101,11 +101,15 @@ const ycDuyet = async (el, q) => {
   on(el, 'change', '[data-chon]', o => { danh(o, muc[o.dataset.chon]); veChon(); });
   on(el, 'change', '[data-het]', o => { for (const r of d.ds) danh(o, r); veChon(); });
   on(el, 'click', '[data-dat]', b => App.lam(b, () => datLai(b.dataset.id ? [+b.dataset.id] : [...chon.keys()], b.dataset.dat)));
-  const laySap = async () => (chon.size ? [...chon.keys()].map(i => muc[i]) : (await api.get(YCD, { tt: 'hang', moi: 30 })).ds).filter(r => !r.tl).slice(0, 30);
+  const laySap = async () => {
+    const ds = (chon.size ? [...chon.keys()].map(i => muc[i]) : (await api.get(YCD, { tt: 'hang', moi: 30 })).ds).filter(r => !r.tl).slice(0, 30);
+    if (!ds.length) throw new Error(chon.size ? 'Việc đang chọn làm ở dự án, không chép lệnh cho đội phần mềm. Bỏ chọn rồi chép lại' : 'Chưa có việc nào của đội phần mềm để chép lệnh');
+    return ds;
+  };
   on(el, 'click', '[data-goi]', b => App.lam(b, async () => goi(await laySap()))); on(el, 'click', '[data-goi-phu]', b => gdMenuPhu(b, async () => goi(await laySap())));
   on(el, 'click', '[data-mo-tl]', b => { const id = +b.dataset.moTl; App.modal({ tieuDe: `Mở YC-${id} ở dự án`, rong: 'nho', nut: 'Mở việc', than: html`<p>Nhân sự AI bắt đầu làm ngay ở dự án. Dự án đã nối AI thì lượt này tốn tiền AI.</p>${muc[id]?.tl?.duoi_ban ? html`<p><b>Việc này sẽ chạy dưới tên bạn</b>, vì người giao chưa có hồ sơ ở dự án.</p>` : ''}`,
     luu: async () => { await api.post('/tt/api/so-yeu-cau/tro-ly', { id }, { signal: AbortSignal.timeout(60000) }); App.toast(`Đã mở YC-${id} ở dự án`); await xong([id]); } }); });
   on(el, 'click', '[data-giao-mot]', b => { const ids = [+b.dataset.giaoMot]; gdGiao(ids, () => xong(ids), true); }); ycGanQuyet(el, muc, xong);
   on(el, 'click', '[data-giao-doi]', b => App.lam(b, async () => { if (!daChon().length && [...chon.keys()].some(i => muc[i].tl)) throw new Error('Việc đang chọn làm ở dự án, không giao đội phần mềm. Bỏ chọn rồi bấm Giao'); const ids = (daChon().length ? daChon() : d.lo).slice(0, 30); gdGiao(ids, () => xong(ids), tt === 'gui'); }));
-  ycGanAnh(el, muc, b => { const r = muc[b.dataset.mo]; return { tieuDe: r.ma, noi: { yc: r.id }, than: html`<p class="yc-hang">${_ycdGui(r)}${_ycdNoi(r)}${_ycdLoai(r, d)}${ycUu(r, d.uu)}</p><p class="yc-hoi">${r.tieu || r.hoi}</p>${r.tieu && r.mo ? html`<p class="yc-ct-mo">${r.mo}</p>` : ''}${ycQuyetDoc(r)}${r.ly ? html`<p>Lý do không làm: ${r.ly}</p>` : ''}<p class="mo">Lấy về ${fmt.gio(r.luc)}${r.doi ? `, đổi ngăn ${fmt.gio(r.doi)}` : ''}${r.gui ? `, giao đội ${fmt.gio(r.gui)}` : ''}.</p>` }; });
+  ycGanAnh(el, muc, b => { const r = muc[b.dataset.mo]; return { tieuDe: r.ma, noi: { yc: r.id }, mo: h => ycGanQuyet(h, { [r.id]: r }, async ids => { h.dong(); await xong(ids); }), than: html`<p class="yc-hang">${_ycdGui(r)}${_ycdNoi(r)}${_ycdLoai(r, d)}${ycUu(r, d.uu)}</p><p class="yc-hoi">${r.tieu || r.hoi}</p>${r.tieu && r.mo ? html`<p class="yc-ct-mo">${r.mo}</p>` : ''}${ycQuyet(r, tt)}${r.ly ? html`<p>Lý do không làm: ${r.ly}</p>` : ''}<p class="mo">Lấy về ${fmt.gio(r.luc)}${r.doi ? `, đổi ngăn ${fmt.gio(r.doi)}` : ''}${r.gui ? `, giao đội ${fmt.gio(r.gui)}` : ''}.</p>` }; });
 };

@@ -360,7 +360,7 @@ Phiên im quá {{trung_tam/yc_phien_mo.py:HAN}} giờ, không báo tiến độ 
 
 Việc do CRM tự tạo không giao chung với việc khác, kể cả khi bạn tự bấm Giao. Hộp báo mã nào thì tick riêng mã đó.
 
-Hết lượt dùng, khóa hỏng, hoặc chưa rõ phiên đã mở hay chưa thì CRM tự dừng và báo chuông một lần. Khối này ghi lý do và việc nào cần xem. Xử lý xong thì bấm [[Bật lại]]. Muốn dừng ngay thì bấm [[Tắt]], không cần mật khẩu.
+Hết lượt dùng, khóa hỏng, hoặc chưa rõ phiên đã mở hay chưa thì CRM tự dừng và báo chuông một lần. Khối này ghi lý do và việc nào cần xem. Đủ số phiên trong ngày thì mai CRM giao tiếp. Đang phải chờ phiên cũ thì dưới khối có tên việc và link phiên đó. Xử lý xong thì bấm [[Bật lại]]. Muốn dừng ngay thì bấm [[Tắt]], không cần mật khẩu.
 
 ### Trả lời câu đội hỏi
 
@@ -390,7 +390,7 @@ Khóa thứ hai để CRM mở được phiên cho đội:
 Bấm [[Giao cho đội]] xong, hộp cho biết một trong các điều sau:
 
 - Ô xanh: đang mở phiên, có lúc mất gần một phút.
-- Ô vàng [[Chưa rõ đội đã nhận việc chưa]]: đừng giao lại ngay. Bấm [[Xem các phiên]], có phiên vừa tạo thì bấm [[Đã thấy phiên]] để CRM ghi là đã giao. Không có thì 5 phút nữa giao lại.
+- Ô vàng [[Chưa rõ đội đã nhận việc chưa]]: đừng giao lại ngay. Bấm [[Xem các phiên]], có phiên vừa tạo thì bấm [[Đã thấy phiên]] để CRM ghi là đã giao. Không có thì 5 phút nữa giao lại. Mất mạng ngay sau khi bấm Giao thì cứ để hộp đó mở: CRM tự hỏi lại rồi báo đội đã nhận hay chưa.
 - Ô vàng [[Phiên cũ của việc này chưa báo xong]]: bấm [[Mở phiên cũ]] xem trước. Chắc chắn phiên cũ đã dừng thì bấm [[Vẫn mở phiên mới]].
 - Ô đỏ [[Chưa giao được]]: chưa có phiên nào mở, việc vẫn ở Chờ đội nhận. Làm theo câu trong ô rồi giao lại.
 
@@ -526,7 +526,7 @@ Thẻ [[Việc chờ làm]] ở bước [[Kế hoạch]] gom việc chưa xong c
 
 Dải ở đầu màn là đường đi của việc, từ trái sang phải. Bấm chặng nào thì xem việc ở chặng đó, số trên chặng đúng bằng số dòng:
 
-1. [[Chờ bạn duyệt]]: bấm [[Duyệt]] ngay tại dòng. Muốn duyệt nhiều việc thì đánh dấu ô ở đầu dòng hoặc [[Chọn cả trang]], rồi bấm nút duyệt các việc đã chọn. Câu đội đang hỏi thì bấm [[Mở để trả lời]] để đọc câu hỏi trước. Yêu cầu của nhân viên không có ô này, phải mở ra đọc.
+1. [[Chờ bạn duyệt]]: bấm [[Duyệt]] ngay tại dòng. Muốn duyệt nhiều việc thì đánh dấu ô ở đầu dòng hoặc [[Chọn cả trang]], rồi bấm nút duyệt các việc đã chọn. Câu đội đang hỏi thì bấm [[Mở để trả lời]], đọc rồi bấm [[Đồng ý đề xuất]] hoặc [[Ý khác]] ngay trong ngăn. Yêu cầu của nhân viên không có ô này, phải mở ra đọc.
 2. [[Sẵn sàng giao]]: việc bạn đã duyệt. Mở màn là đứng ở đây, trống thì đứng ở Chờ bạn duyệt.
 3. [[Đã chép lệnh]]: mới chép lệnh, CRM chưa biết ai nhận.
 4. [[Đội đang làm]]: hiện ai đang giữ và đang ở bước nào, theo tin đội báo về. Quá 10 phút không có tin thì ghi "Chưa có tin từ" kèm giờ.

@@ -15,7 +15,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, bat_thuong, cho_mo, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, bat_thuong, cho_mo, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhan_khach, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv, yc_tu_giao
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 from .noi import don_may, rut, san
@@ -632,6 +632,7 @@ def main():
     suc_khoe.chay()
     threading.Thread(target=don_may.vong_gon, args=(rut, rut), daemon=True, name='giu-ram-gon').start()
     thong_bao.chay()
+    yc_tu_giao.chay()  # đọc bảng của nhiều phần nên phải sau vòng khoi_tao
     ns_diem_danh.BAO_NGAY.append(trao_doi.danh_thuc)  # màn hình đổi ngay qua đường chờ tin của chat
     ns_diem_danh.chay()
     su_dung.chay()  # trước ns_khong_dung: nơi đó đọc tệp thống kê này

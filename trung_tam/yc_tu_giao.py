@@ -17,6 +17,7 @@ from .len_ban import can_mk
 from .nen import Loi, bay_gio, ghi, hom_nay, nhat_ky, route, rows
 
 KHOA = yc_tl_ghi.TU_GIAO  # bảng rieng
+NUT_THAY = 'Đã thấy phiên'  # đúng chữ trên nút ở màn
 GOC = {'bat': False, 'ngay': 3, 'cung': 1, 'boi': None, 'luc': '', 'dung': None, 'dem': ['', 0], 'hong': 0, 'cho': ''}
 TRAN = {'ngay': 10, 'cung': 3}  # số phiên tự mở mỗi ngày, số phiên cùng lúc: đặt cao nhất được bấy nhiêu
 NHIP, HOAN = 60, 180  # giây giữa hai lần xem; chờ sau lúc duyệt để gom các việc duyệt liền nhau và kịp bấm Bỏ duyệt
@@ -152,6 +153,12 @@ def mot_lan():
         _mot.release()
 
 
+def _chon(cm, viec, mo):
+    """Nhóm việc giao được ngay, không trùng chỗ sửa với phiên đang mở. Việc CRM tự tạo đi sau và đi riêng. None là phải chờ."""
+    dang, tu_tao = [v for ds in mo.values() for v in ds], lambda v: v['khoa'].startswith(KD.DAU + '#')
+    return next((i for loai in (False, True) if (ds := [v for v in viec if tu_tao(v) is loai]) and (i := chia(cm, ds, dang)[0])), None)
+
+
 def _mot_lan():
     if not KD.duoc_chay():
         return ''
@@ -169,8 +176,7 @@ def _mot_lan():
         return ''
     if len(mo) >= d['cung'] or not (viec := cho_giao(HOAN)) or not (cm := N.san_sang()):
         return ''
-    dang, tu_tao = [v for ds in mo.values() for v in ds], lambda v: v['khoa'].startswith(KD.DAU + '#')
-    ids = next((i for loai in (False, True) if (ds := [v for v in viec if tu_tao(v) is loai]) and (i := chia(cm, ds, dang)[0])), None)
+    ids = _chon(cm, viec, mo)
     if not ids or not _tinh_luot(1):  # tính lượt trước khi gọi: đứt giữa chừng thì vẫn đã tính
         return ''
     ids = [*ids, *_kem(viec, ids)][:Y.MOI_LAN]
@@ -182,7 +188,7 @@ def _mot_lan():
         phien = G.giao(d['boi'], ids, may=True, xem_lai=xem_lai)['phien']
     except G.LoiGiao as e:
         if e.loai == 'chua_ro':
-            dung(e.msg if e.msg.startswith(G.CHUA_GHI) else f"Chưa rõ Claude đã mở phiên cho {', '.join(map(Y.ma, ids))} chưa. Mở claude.ai/code xem. Có phiên mới thì bấm Đã thấy phiên ở Duyệt việc, không có thì tự bấm Giao lại")
+            dung(e.msg if e.msg.startswith(G.CHUA_GHI) else f"Chưa rõ Claude đã mở phiên cho {', '.join(map(Y.ma, ids))} chưa. Mở claude.ai/code xem. Có phiên mới thì bấm {NUT_THAY} ở Duyệt việc, không có thì tự bấm Giao lại")
             return ''
         hong = d['hong'] + 1
         _tinh_luot(-1)
@@ -229,8 +235,8 @@ def tat(uid):
 
 
 def tinh_trang():
-    d, treo = doc(), G.treo()
-    kq = {k: d[k] for k in ('bat', 'ngay', 'cung', 'dung')} | {'tran': TRAN, 'chay': KD.duoc_chay(), 'hom_nay': _da_mo(d), 'dang': len(phien_mo()), 'nghi': d['cho'] if d['cho'] > bay_gio() else '', 'treo': [Y.ma(i) for i in sorted(treo)], 'chua_ro': [], 'cho': 0, 'tay': [], 'doc_ma': True, 'doc_git': L._phan_ma() is not None}
+    d, treo, mo = doc(), G.treo(), phien_mo()
+    kq = {k: d[k] for k in ('bat', 'ngay', 'cung', 'dung')} | {'tran': TRAN, 'chay': KD.duoc_chay(), 'hom_nay': _da_mo(d), 'dang': len(mo), 'nghi': d['cho'] if d['cho'] > bay_gio() else '', 'treo': [Y.ma(i) for i in sorted(treo)], 'chua_ro': [], 'cho': 0, 'tay': [], 'doi': [], 'doc_ma': True, 'doc_git': L._phan_ma() is not None}
     viec = cho_giao() if d['bat'] else []
     if d['bat'] and len(viec) < XET:
         kq['tay'] = [Y.ma(i) for i in sorted(set(_san()) - {v['id'] for v in viec} - set(treo))]
@@ -238,12 +244,16 @@ def tinh_trang():
         cm = N.san_sang()
         ro = chia(cm, viec)[1] if cm else []
         kq |= {'chua_ro': [Y.ma(i) for i in ro], 'cho': len(viec), 'doc_ma': bool(cm)}
+        if kq['hom_nay'] < d['ngay'] and (len(mo) >= d['cung'] or cm and not _chon(cm, viec, mo)):
+            kq['doi'] = [{'phien': G.CHUNG if p == 'treo' else p, 'luc': luc, 'ma': [Y.ma(v['id']) for v in ds]} for (p, luc), ds in mo.items()]
+    if d['dung'] and not treo and NUT_THAY in d['dung']['ly']:  # xử lý xong thì nút đó không còn trên màn
+        kq['dung'] = d['dung'] | {'ly': 'Việc chưa rõ lúc đó bạn đã xử lý xong. Bấm Bật lại thì CRM giao tiếp các việc đang chờ'}
     return kq
 
 
 @route('GET', '/tt/api/so-yeu-cau/tu-giao', vai=('chu',))
 def xem(x):
-    """-> {bat, chay: máy này có tự chạy không (máy thử, khách thuê thì không), ngay, cung, tran, dung: {ly, luc}|null, hom_nay: đã tự mở mấy phiên, dang: phiên đang chạy, nghi: nghỉ tới lúc nào, treo: [mã chưa rõ kết quả], chua_ro: [mã chưa rõ chỗ sửa], cho: số việc sẽ tự giao, tay: [mã máy không tự giao, chờ người bấm], doc_ma, doc_git: đọc được nhánh trên GitHub}."""
+    """-> {bat, chay: máy này có tự chạy không (máy thử, khách thuê thì không), ngay, cung, tran, dung: {ly, luc}|null, hom_nay: đã tự mở mấy phiên, dang: phiên đang chạy, nghi: nghỉ tới lúc nào, treo: [mã chưa rõ kết quả], chua_ro: [mã chưa rõ chỗ sửa], cho: số việc sẽ tự giao, tay: [mã máy không tự giao, chờ người bấm], doi: [{phien, luc, ma: [mã việc]}] các phiên mà việc đang chờ phải đợi xong, trống là không phải đợi, doc_ma, doc_git: đọc được nhánh trên GitHub}."""
     G._quyen(x)
     return tinh_trang()
 
@@ -276,10 +286,11 @@ def _vong():
 def mo_may():
     """Máy chủ vừa mở mà còn việc gọi dở: không biết phiên đã mở chưa nên dừng, báo người giao."""
     if doc()['bat'] and (treo := G.treo()):
-        dung(f"Máy chủ vừa mở lại lúc đang giao {', '.join(Y.ma(i) for i in sorted(treo)[:5])}, chưa rõ phiên đã mở chưa. Mở claude.ai/code xem. Có phiên mới thì bấm Đã thấy phiên ở Duyệt việc, không có thì tự bấm Giao lại")
+        dung(f"Máy chủ vừa mở lại lúc đang giao {', '.join(Y.ma(i) for i in sorted(treo)[:5])}, chưa rõ phiên đã mở chưa. Mở claude.ai/code xem. Có phiên mới thì bấm {NUT_THAY} ở Duyệt việc, không có thì tự bấm Giao lại")
 
 
-def khoi_tao():
+def chay():
+    """may_chu.main gọi sau khi mọi phần đã tạo bảng: chỗ này đọc bảng của yc_duyet, phong_claude, pl_git, chuông. Đừng đổi thành khoi_tao, máy cài mới sẽ không mở được."""
     if KD.duoc_chay():  # máy chạy thử, bài kiểm, khách thuê không tự mở phiên
         PS.don()
         mo_may()

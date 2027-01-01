@@ -34,7 +34,7 @@ const ycGanAnh = (el, ds, chiTiet) => {
     App.modal({ tieuDe: c.tieuDe, huongDan: 'so-yeu-cau', keo: true, nut: 'Lưu ảnh', huy: 'Đóng', than: html`<div class="yc-ct">${c.than}<section><h3>${icon('anh')}Ảnh ${r.anh.length ? html`<small class="so">${r.anh.length}</small>` : ''}</h3>
       ${r.anh.length ? html`<div class="vc-anh yc-anh">${r.anh.map((a, k) => html`<span><button type="button" data-lon="${k}" aria-label="Xem ảnh ${k + 1}"><img src="${ycUrl(a.ma)}" alt="" loading="lazy"></button><button type="button" class="vc-xoa" data-bo="${a.id}" aria-label="Bỏ ảnh ${k + 1}">${icon('dong')}</button></span>`)}</div>` : ''}<div class="yc-them" data-them></div>${con > 0 ? html`<p class="mo yc-dan">Chọn, kéo thả hoặc dán ảnh vừa chụp.</p>` : ''}</section></div>`,
       mo: h => {
-        const nut = $('footer .chinh', h); nut.hidden = true;
+        const nut = $('footer .chinh', h); nut.hidden = true; c.mo?.(h);
         if (con > 0) o = App.VC.oTep($('[data-them]', h), { anh: con, link: 0, duong: YCA, doi: () => { nut.hidden = !o.co(); } });
         on(h, 'click', '[data-lon]', n => ycXemAnh(r.anh, +n.dataset.lon));
         on(h, 'click', '[data-bo]', async n => { if (await App.hoi('Bỏ ảnh này khỏi yêu cầu?', { nut: 'Bỏ ảnh', nguy: true })) App.lam(n, async () => { await api.post(YCA + '/sua', { viec: 'bo', id: +n.dataset.bo }); h.dong(); App.lamMoi(); }, 'Đã bỏ ảnh'); });
