@@ -113,7 +113,7 @@
   "loai_vd": "",
   "van_de": "Không có",
   "giai_phap": "Không có",
-  "nhom": "hoi_dap",
+  "nhom": "tu_van",
   "id": "cloud-0201-nen-tang",
   "hoi": "Backend dùng nền tảng gì, sao không dùng FastAPI hay Node; phân tích kỹ năm mục để quyết định triển khai",
   "ket_qua": "Đã trả lời kèm số đo thật: FastAPI đỡ khoảng 6 ms trên 45 ms.",
