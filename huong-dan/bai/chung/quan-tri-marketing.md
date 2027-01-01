@@ -77,7 +77,7 @@ Duyệt Đạt xong, CRM mở tiếp một việc đem ra dùng: đăng ảnh, �
 
 ### Làm báo cáo
 
-Ở ô số liệu, bấm [[Lấy chỉ số của dự án]] để lấy số đã nhập ở màn Chỉ số trong 6 tháng, hoặc bấm [[Chọn tệp CSV]]. Chỗ nào chưa nhập thì để trống, CRM không thay bằng 0.
+Ở ô số liệu, CRM điền sẵn số đã nhập ở màn Chỉ số trong 6 tháng. Xem và sửa trước khi gửi. Muốn lấy lại thì bấm [[Lấy chỉ số của dự án]], hoặc bấm [[Chọn tệp CSV]]. Chỗ nào chưa nhập thì để trống, CRM không thay bằng 0.
 
 :::luu-y
 Số liệu này gửi cho AI. Xóa cột tên, số điện thoại khách trước khi chọn tệp.
