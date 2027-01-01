@@ -65,12 +65,29 @@ with May(8757) as m:
     d = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'do_token.py'), nk, lk], capture_output=True, text=True, encoding='utf-8', timeout=60)
     kt('đo token ra số đúng, không đếm trùng', d.returncode == 0 and 'Việc bịa' in d.stdout and 'model model-bia | lượt 2 | lệnh 1 | token mới 2.020 | đọc lại 10.000 | ra 100' in d.stdout and 'Bash 1.500 ký tự' in d.stdout and 'Tổng 1 agent' in d.stdout, d.stdout + d.stderr[-300:])
     kt('đo token không in nội dung lệnh hay kết quả', 'BIMAT' not in d.stdout + d.stderr)
+    nha = os.path.join(_t.name, 'nha')
+    con = os.path.join(nha, '.claude', 'projects', 'x', 'phien-bia', 'subagents')
+    os.makedirs(con)
+    luot = lambda i, lai, dai=0: json.dumps({'message': {'id': f'm{i}', 'model': 'model-bia', 'usage': {'input_tokens': 10, 'output_tokens': 1, 'cache_read_input_tokens': lai}, 'content': [{'type': 'tool_use', 'id': f't{i}', 'name': 'Bash'}]}}) + '\n' + (json.dumps({'message': {'content': [{'type': 'tool_result', 'tool_use_id': f't{i}', 'content': 'BIMAT' + 'x' * dai}]}}) + '\n' if dai else '')  # noqa: E731
+    with open(os.path.join(nha, '.claude', 'projects', 'x', 'phien-bia.jsonl'), 'w', encoding='utf-8') as f:
+        f.write(luot(1, 100, 30000) + luot(2, 200))
+    with open(os.path.join(con, 'agent-a.jsonl'), 'w', encoding='utf-8') as f:
+        f.write(''.join(luot(i, 1000) for i in range(30)))
+    do_phien = lambda n: subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'do_token.py'), '--phien'], capture_output=True, text=True, encoding='utf-8', timeout=60, env={**os.environ, 'HOME': n, 'USERPROFILE': n, 'CLAUDE_CODE_SESSION_ID': '', 'CLAUDE_SESSION_ID': ''})  # noqa: E731
+    d = do_phien(nha)
+    do = json.loads((re.search(r'"do": (\{.*\})', d.stdout) or [0, '{}'])[1])
+    kt('đo phiên: cộng cả phiên chính lẫn agent, ra đúng trường do', do == {'moi': 320, 'lai': 30300, 'ra': 32, 'luot': 32, 'agent': 1}, d.stdout + d.stderr[-300:])
+    kt('đo phiên: chỉ ra kết quả quá dài và agent chạy quá nhiều lượt, không in nội dung', d.stdout.count('Phí:') == 2 and '30.005' in d.stdout and 'dài nhất 30' in d.stdout and 'BIMAT' not in d.stdout, d.stdout)
+    r0 = do_phien(os.path.join(_t.name, 'khong-co'))
+    kt('máy không lưu nhật ký thì nói thật, không bịa số', r0.returncode == 1 and 'không đo được' in r0.stdout and '"do"' not in r0.stdout, r0.stdout + r0.stderr[-300:])
     nhom = set(re.findall(r'`(\w+)`', ' '.join(d.rsplit('|', 2)[1] for d in doc('BAN-DO-MA.md').split('## Trung tâm')[0].splitlines() if d.startswith('| ') and 'loi/crm/' in d)))
     co = {f[:-3] for f in os.listdir(os.path.join(GOC, 'loi', 'kiem'))} | set(re.findall(r'(?m)^def (\w+)\(t\)', doc('loi', 'kiem_tra.py')))
     kt('nhóm kiểm ghi trong bản đồ mã đều chạy được', len(nhom) > 15 and nhom <= co, nhom - co)
     tra = lambda *a: subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'tim_ma.py'), *a], capture_output=True, text=True, encoding='utf-8', timeout=60)  # noqa: E731
     r1, r2, r3 = tra('so', 'yeu', 'cau'), tra('trung_tam/yc_duyet.py'), tra('zq' * 9)
     kt('lệnh tra cứu tìm ra theo nghiệp vụ, theo tệp, và nói thật khi không thấy', 'trung_tam/so_yeu_cau.py' in r1.stdout and 'trung_tam/kiem/yc_duyet_kiem.py' in r2.stdout and [r1.returncode, r2.returncode, r3.returncode] == [0, 0, 1], (r1.stderr + r2.stderr)[-300:])
+    b1, b2 = tra('ban-cat/kiem_truoc.py'), tra('preexec_fn')
+    kt('tra mã thì bài học dính tới tệp, tới chữ đó in ra trước tiên, tệp không dính thì không in', all(x.returncode == 0 and x.stdout.startswith('BÀI HỌC') and 'Lần sau:' in x.stdout for x in (b1, b2)) and 'BÀI HỌC' not in tra('trung_tam/cai_tien.py').stdout, b1.stdout[:300] + b2.stdout[:300])
     kt('mỗi agent nói rõ nhận gì, trả gì, xong là thế nào, không làm gì', all(v['viec'] and v['nhan'] and v['tra'] and len(v['xong']) == 3 and v['khong'] for v in vai.values()))
     phong = set(re.findall(r"\{ id: '(\w+)'", doc('trung_tam', 'web', 'js', 'pl-mat-bang.js')))
     can = {v['phong'] for v in vai.values()} | {b['phong'] for b in r['buoc']} | {b['phong'] for b in r['cong']}

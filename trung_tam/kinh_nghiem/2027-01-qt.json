@@ -1,0 +1,68 @@
+[
+ {
+  "id": "kn-bai-hoc-khong-toi-tay",
+  "tk": "qt",
+  "mang": "quy_trinh",
+  "loi": "Kho có 26 bài học nhưng không tệp vai agent nào nhắc tới, agent chỉ thấy khi tự chạy ai_lam.py.",
+  "goc": "Bài học để ở lệnh riêng, trông vào việc người làm nhớ mở.",
+  "lam": "Muốn mọi người đọc điều gì thì in nó ở lệnh ai cũng phải chạy, đừng thêm một lệnh phải nhớ.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/phong_lap_trinh_kiem.py, phép tra mã in bài học"
+  },
+  "tu": [
+   "ban-cat/tim_ma.py",
+   "bai hoc agent"
+  ],
+  "lan": [
+   "2027-01-01"
+  ],
+  "so": [
+   "qt-0101-toi-uu-phien"
+  ]
+ },
+ {
+  "id": "kn-do-ma-khong-ghi",
+  "tk": "qt",
+  "mang": "quy_trinh",
+  "loi": "69 lượt gọi agent từ 30/12 tới 01/01, không lượt nào để lại số token, nên không biết cách nào tốn, cách nào đỡ.",
+  "goc": "Lệnh đo bỏ sót phiên chính, phải gọi tay, và Sổ không có chỗ ghi số.",
+  "lam": "Cuối phiên chạy do_token.py --phien, chép trường do vào dòng Sổ, đọc các dòng Phí.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "kiem_truoc.py tự in số đo ở cuối; cách ghi ở trung_tam/nhat_ky_yeu_cau/DOC.md"
+  },
+  "tu": [
+   "ban-cat/do_token.py",
+   "token"
+  ],
+  "lan": [
+   "2027-01-01"
+  ],
+  "so": [
+   "qt-0101-toi-uu-phien"
+  ]
+ },
+ {
+  "id": "kn-bang-can-nang-cu",
+  "tk": "qt",
+  "mang": "kiem",
+  "loi": "Các máy GitHub chia việc không đều, phần Trung tâm luôn xong sau cùng hơn một phút.",
+  "goc": "Bảng số giây từng bài kiểm đo một lần rồi để đó, có bài ghi 28 giây mà thật là 95.",
+  "lam": "Số đo viết cứng trong mã thì phải có chỗ tự so với thực tế và nhắc khi lệch.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "ban-cat/kiem_linux.py, nang_cu in dòng nhắc trên GitHub"
+  },
+  "tu": [
+   "ban-cat/kiem_linux.py",
+   "NANG_TT"
+  ],
+  "lan": [
+   "2027-01-01"
+  ],
+  "so": [
+   "qt-0101-toi-uu-phien"
+  ]
+ }
+]

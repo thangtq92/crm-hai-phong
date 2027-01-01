@@ -1,0 +1,54 @@
+[
+ {
+  "id": "qt-0101-toi-uu-phien",
+  "luc": "2027-01-01T11:24",
+  "phien": "Chat 01/01, tối ưu sau mỗi phiên",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-toi-uu-phien",
+  "hoi": "Luôn tối ưu tốc độ xử lý sau mỗi phiên làm việc để hiệu năng và token tốt hơn. Các agent và nhân sự cũng vậy, học rút kinh nghiệm liên tục, rà soát lại cả hệ thống và đẩy lên hệ thống.",
+  "ket_qua": "Tra mã tự in bài học; đo token cả phiên chính, chỉ chỗ phí; Sổ có chỗ ghi số đo; GitHub chia Trung tâm ba máy và tự nhắc khi bảng chia việc cũ.",
+  "loai_vd": "gioi_han",
+  "van_de": "69 lượt gọi agent không có số token nào. Bài học không tới agent. Trung tâm là phần GitHub chậm nhất. Phiên chat này chạy ở máy không lưu nhật ký nên chưa có số đo của chính nó.",
+  "giai_phap": "Đặt việc nhắc vào lệnh ai cũng phải chạy (tim_ma.py, kiem_truoc.py) thay vì thêm quy tắc phải nhớ.",
+  "phat_sinh": "so_hai_vai_kiem và luong_canh_kiem từng hỏng trên GitHub mà chưa nằm trong nhóm chạy trước khi đẩy, đã thêm.",
+  "bai_hoc": "kn-bai-hoc-khong-toi-tay, kn-do-ma-khong-ghi, kn-bang-can-nang-cu",
+  "duyet": [],
+  "ban": "11.5",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập năm phần sửa và cách GitHub chia máy",
+    "ket_qua": "đang chờ"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đo, tìm chỗ phí",
+    "luc": "2027-01-01T11:26"
+   },
+   {
+    "ten": "Viết, tự kiểm",
+    "luc": "2027-01-01T11:31"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án duyệt lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

@@ -10,6 +10,9 @@ import sys
 import unicodedata
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(GOC, 'trung_tam'))
+import kinh_nghiem  # noqa: E402
+
 MA = ('loi/*.py', 'loi/crm/**/*.py', 'loi/web/js/*.js', 'trung_tam/*.py', 'trung_tam/web/js/*.js', 'du_an/**/*.py')
 KIEM = ('loi/kiem_tra.py', 'loi/kiem/*.py', 'trung_tam/kiem_tra.py', 'trung_tam/kiem/*.py', 'du_an/*/kiem/*.py')
 TAI_LIEU = ('*.md', 'loi/*.md', 'trung_tam/DOC.md', 'ban-cat/tu-len/DOC.md', 'du_an/*/*.md')
@@ -82,6 +85,13 @@ def xep(ds):
     return [d for n, d in sorted(ds, key=lambda x: (-x[0], x[1])) if n]
 
 
+def bai_hoc(tep_sua=(), tu=''):
+    """Bài học dính tới tệp hoặc các từ này. Mọi agent đều tra mã bằng lệnh này, nên in ở đây thì không ai phải nhớ đi tìm."""
+    if ds := kinh_nghiem.khop(tep_sua, tu):
+        print(f'BÀI HỌC đã trả giá, đọc trước khi làm:\n{kinh_nghiem.in_ra(ds, 3)}' + (f'\n  còn {len(ds) - 3} bài: ban-cat/kinh_nghiem.py' if len(ds) > 3 else '') + '\n')
+    return bool(ds)
+
+
 def theo_chu(tu):
     ma, api, kiem, tl, hd, cu = [], [], [], [], [], []
     trong_kiem = set(tep(KIEM))
@@ -130,6 +140,7 @@ def lien_quan(t):
 
 def theo_tep(t):
     ten, chu = os.path.basename(t).rsplit('.', 1)[0], doc(t)
+    bai_hoc([t])
     print(f'{t}: {mo_ta(chu)}\n{len(chu.splitlines())} dòng')
     dung, duong, thu = lien_quan(t)
     in_ra('NƠI DÙNG TỆP NÀY, sửa thì phải thử cả đây', dung, 40)
@@ -153,8 +164,10 @@ def main(ts):
             return 2
         return 0 if theo_tep(t) else 1
     tu = phang(' '.join(ts)).split()
-    if tu and theo_chu(tu):
-        return 0
+    if tu:
+        co = bai_hoc(tu=' '.join(tu))
+        if theo_chu(tu) or co:
+            return 0
     print('Không thấy gì. Thử ít chữ hơn hoặc chữ khác, rồi dùng git grep.')
     return 1
 

@@ -50,6 +50,9 @@ with May(8741) as m:
     kt('sai loại, sai giờ, link lạ, tự học không nguồn đều bị bắt', all(S.loi_dong({**MAU, **t}) for t in (
         {'tt': 'la'}, {'luc': '28/12/2026'}, {'loai_vd': 'x'}, {'tham_chieu': [{'ten': 'x', 'link': 'javascript:alert(1)'}]}, {'kieu': 'tu_hoc'}, {'hoi': 'a' * 5000}, {'ban': 3}, {'nguon': 'la'}, {'nguon_ten': ''}, {'nguon_link': 'http://x'}, {'xong_luc': ''}, {'xong_luc': '2026-12-28T09:00'}, {'tien_trinh': []}, {'tien_trinh': [{'ten': 'Làm', 'luc': ''}]}, {'tt': 'dang'})) and S.loi_dong([]))
 
+    so = {'moi': 1, 'lai': 2, 'ra': 3, 'luot': 4, 'agent': 0}
+    kt('số đo phiên đủ năm số nguyên thì qua, thiếu, âm, số lẻ hay chữ thì bị bắt', S.loi_dong({**MAU, 'do': so}) == '' and all('do phải' in S.loi_dong({**MAU, 'do': v}) for v in ({}, 'x', None, {**so, 'moi': -1}, {**so, 'lai': 1.5}, {**so, 'ra': '3'}, {**so, 'la': 1}, {**so, 'luot': True})))
+
     # ---------- Quyền ----------
     chu = m.nguoi('chu')
     kt('chưa đăng nhập, nhân viên, giám đốc đều bị chặn', [m.nguoi(t).get(D)[0] for t in ('a', 'gd', 'hr')] == [403] * 3 and S.duoc_xem(None) is False)
