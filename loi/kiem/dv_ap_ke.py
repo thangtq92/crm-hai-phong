@@ -60,6 +60,40 @@ def kiem(t):
     r = ql.post('dv/hm', id=h['id'], ten=h['ten'], gd_id=h['gd_id'], lam_id=A, han=ng(8), khach_duyet=False, ly_do_han='Khách đổi lịch')
     o = ql.get('dv/ap/mot', id=d2['id'])[1]['don']
     ok('sửa ở Kế hoạch thì đơn đổi theo', r[0] == 200 and (o['phu_id'], o['han']) == (A, ng(8)), (r, o))
+    # Đơn không phải lối vòng qua luật giao việc, luật duyệt của Kế hoạch
+    sua_hm = lambda i, **k: ql.post('dv/hm', id=i, **dict(ten='Ảnh: Ảnh bốn', lam_id=A, han=ng(4), khach_duyet=False, ly_do_han='Khách đổi lịch') | k)  # noqa: E731
+    t.sql("UPDATE users SET role='nv' WHERE id=?", B)
+    d3 = dat(ten='Ảnh bốn', han=ng(4))
+    sua_hm(d3['hm_id'], lam_id=B)
+    ko('việc đã giao người khác: người đặt không giành lại được', a.post('dv/ap/sua', id=d3['id'], phu_id=A), 403)
+    ko('không có quyền giao việc thì không lùi hạn được', a.post('dv/ap/sua', id=d3['id'], han=ng(60)), 403)
+    ok('rút ngắn hạn thì được', a.post('dv/ap/sua', id=d3['id'], han=ng(3))[0] == 200 and hm(d3['hm_id'])['han'] == ng(3))
+    t.sql("UPDATE users SET role='pho_ql' WHERE id=?", B)
+    sua_hm(d3['hm_id'], duyet_id=B)
+    cu = t.sql('SELECT lam_id FROM dv_hm WHERE id=?', d3['hm_id'])[0][0]
+    t.sql('UPDATE dv_hm SET lam_id=NULL WHERE id=?', d3['hm_id'])
+    t.sql('UPDATE dv_ap SET phu_id=NULL WHERE id=?', d3['id'])
+    r = a.post('dv/ap/sua', id=d3['id'], phu_id=A)
+    ok('việc đang trống người thì người đặt tự nhận lại được', r[0] == 200 and t.sql('SELECT lam_id FROM dv_hm WHERE id=?', d3['hm_id'])[0][0] == A, r)
+    t.sql('UPDATE dv_hm SET lam_id=? WHERE id=?', cu, d3['hm_id'])
+    t.sql('UPDATE dv_ap SET phu_id=? WHERE id=?', cu, d3['id'])
+    ko('người đứng tên không được trùng người duyệt', ql.post('dv/ap/sua', id=d3['id'], phu_id=B), 400)
+    sua_hm(d3['hm_id'], lam_id=B, duyet_id=None, khach_duyet=True)
+    _lam(a, d3['luot_id'])
+    b.post('dv/tc/luot/duyet', id=d3['luot_id'], dat=True, vong=1)
+    h3 = hm(d3['hm_id'])
+    ke3 = lambda: len(t.sql('SELECT id FROM dv_hm WHERE truoc_id=?', h3['id']))  # noqa: E731
+    ok('người làm tự duyệt đơn: hạng mục vẫn chờ người khác, chưa mở việc sau', h3['tt'] == 1 and 'duyet' in h3['nut'] and 'duyet' not in hm(h3['id'], b)['nut'] and ke3() == 0, h3['nut'])
+    r = ql.post('dv/hm/buoc', id=h3['id'], viec='duyet')
+    ok('người khác duyệt xong thì vẫn phải qua khách', r[0] == 200 and hm(h3['id'])['tt'] == 2 and ke3() == 0, r)
+    r = ql.post('dv/hm/buoc', id=h3['id'], viec='khach_duyet', khach_ten='Chị Lan', khach_ngay=ng(0), nd='Khách nhắn đồng ý')
+    ok('khách duyệt rồi mới xong và mở việc đem ra dùng', r[0] == 200 and hm(h3['id'])['tt'] == 3 and ke3() == 1, r)
+
+    # Khuôn cho cả đội xem sản phẩm, không cho đọc góp ý của đơn người khác
+    t.sql("UPDATE users SET role='nv' WHERE id=?", B)
+    ql.post('dv/ap/khuon', id=d['id'], bat=True, giu='Nền sáng')
+    ok('đơn của người khác thành khuôn: góp ý của nó không lọt sang đơn mình', 'Chữ nhỏ quá' not in b.get('dv/ap/mot', id=dat(b, ten='Ảnh của B')['id'])[1]['de'] and 'Chữ nhỏ quá' in a.get('dv/ap/mot', id=dat(ten='Ảnh của A')['id'])[1]['de'])
+    t.sql("UPDATE users SET role='pho_ql' WHERE id=?", B)
     a.post('dv/ap/bo', id=d2['id'])
     ok('bỏ đơn thì hạng mục cũng bỏ', ql.get('dv/hm/mot', id=h['id'])[0] == 404)
     n = t.sql('SELECT COUNT(*) FROM dv_hm')[0][0]

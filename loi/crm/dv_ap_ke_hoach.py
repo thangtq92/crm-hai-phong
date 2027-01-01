@@ -1,9 +1,9 @@
 """Ấn phẩm và Kế hoạch đi cùng nhau: đặt đơn thì có ngay một hạng mục trong Kế hoạch, đơn đi tới bước nào hạng mục theo tới đó, duyệt Đạt thì hạng mục xong và mở việc kế tiếp là đem ra dùng, đo, rút bài học.
 
-Chiều đi: trạng thái chỉ đổi ở lượt của Trợ lý, dv_tc_chay.bao() gọi khop() sau mỗi lần đổi. Chiều về: đổi tên, người làm, hạn ở Kế hoạch thì dich_vu._ghi chép sang đơn.
+Chiều đi: trạng thái chỉ đổi ở lượt của Trợ lý, dv_tc_chay.bao() gọi khop() sau mỗi lần đổi. Chiều về: đổi người làm, hạn ở Kế hoạch thì dich_vu._ghi chép sang đơn.
 Hạng mục có ap_id thì không gửi duyệt, duyệt bằng tay ở Kế hoạch: bản thật nằm trong đơn, duyệt ở đó mới thấy sản phẩm. Việc kế tiếp không có ap_id, làm như mọi hạng mục khác. Không tự đăng, không tự gửi gì ra ngoài."""
 from . import core, dich_vu as V, dv_ht, dv_tc_chay as R
-from .core import bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, sua
+from .core import Loi, bay_gio, chen, cong_ngay, hom_nay, nhat_ky, one, rows, sua
 
 # ap_id là cột thêm sau: chỉ mục phải ở CHI_MUC, đặt ở SCHEMA thì dữ liệu cũ chưa có cột và dự án không mở được
 core.CHI_MUC += 'CREATE INDEX IF NOT EXISTS dvh_ap ON dv_hm(ap_id) WHERE ap_id IS NOT NULL;\n'
@@ -44,12 +44,20 @@ def them(x, a, ten_loai):
     return i
 
 
-def doi(db, a, d, uid, ten_loai):
-    """Đơn vừa sửa tên, người đứng tên, hạn: hạng mục đổi theo."""
+def doi(x, a, d, ten_loai):
+    """Đơn vừa sửa tên, người đứng tên, hạn: hạng mục đổi theo, và vẫn theo luật giao việc của Kế hoạch."""
+    db, uid = x.db, x.user['id']
     h = _hm(db, a['id'])
     if not h or h['tt'] == V.XONG:
         return
     m = {k2: v for k, k2 in (('ten', 'ten'), ('phu_id', 'lam_id'), ('han', 'han')) if k in d and (v := f'{ten_loai}: {d[k]}'[:160] if k == 'ten' else d[k]) != h[k2]}
+    if not x.co('hm_giao'):
+        if 'lam_id' in m and h['lam_id'] != uid and not (h['lam_id'] is None and m['lam_id'] == uid):  # việc đang trống người thì được tự nhận
+            raise Loi('Việc này đã giao cho người khác. Nhờ người giao việc đổi người', 403)
+        if 'han' in m and h['han'] and (not m['han'] or m['han'] > h['han']):
+            raise Loi('Chỉ người có quyền giao việc mới lùi hoặc bỏ hạn được', 403)
+    if m.get('lam_id') and m['lam_id'] in (h['duyet_id'], h['duyet2_id'], h['duyet3_id']):
+        raise Loi('Người đứng tên phải khác người duyệt của hạng mục')
     if m:
         V._ghi(db, h['id'], m | (dv_ht.doi_han(h, m['han']) if 'han' in m else {}))
         V.ghi_buoc(db, h['id'], uid, 'Sửa', 'Đổi theo đơn ở Xưởng ấn phẩm')
@@ -68,7 +76,7 @@ def khop(db, lid):
     """Lượt lid vừa đổi: đưa hạng mục của đơn về đúng bước. Lượt không thuộc đơn nào thì thôi."""
     a = one(db.execute('SELECT a.id,a.ten,a.loai,a.link,a.luot_id,a.phu_id,l.tt,l.vong,l.duyet_id FROM dv_ap a JOIN dv_tc_luot l ON l.id=a.luot_id WHERE a.luot_id=?', (lid,)))
     h = a and _hm(db, a['id'])
-    if not h or h['tt'] == V.XONG:
+    if not h or h['tt'] == V.XONG or h['ap_dat']:
         return
     bs, luc = R.cac_buoc(db, dict(id=lid, vong=a['vong'])), bay_gio()
     _tich(db, h['id'], bs, a['tt'] == 'dat')
@@ -97,13 +105,37 @@ def _nop(db, a, h, luc):
         V.dv_ket_qua.luu(db, h['id'], d['lan'], None, [dict(loai='link', nd=r['url'], ten=r['ten'][:80]) for r in lk[:10]])
         V.ghi_buoc(db, h['id'], None, 'Xưởng ấn phẩm nộp bản chốt', 'Đã qua hai lượt soát, chờ người duyệt', url)
     if a['tt'] == 'dat':
-        d |= dict(tt=V.XONG, duyet_luc=luc, xong_luc=luc)
+        if not _du_duyet(db, h, a['duyet_id']):
+            d |= dict(tt=V.HP, ap_dat=1)
+        elif h['khach_duyet']:
+            d |= dict(tt=V.KHACH, ap_dat=1, duyet_luc=luc, **dv_ht.sang_khach(h, {}))
+        else:
+            d |= dict(tt=V.XONG, duyet_luc=luc, xong_luc=luc)
     if d:
         V._ghi(db, h['id'], d)
-    if a['tt'] == 'dat':
+    if d.get('ap_dat'):
+        cho = 'khách duyệt' if d['tt'] == V.KHACH else 'người duyệt của hạng mục'
+        V.ghi_buoc(db, h['id'], a['duyet_id'], 'Duyệt Đạt ở Xưởng ấn phẩm', f'Hạng mục còn chờ {cho}, duyệt tiếp ở Kế hoạch', url)
+    elif a['tt'] == 'dat':
         V.dv_ket_qua.duyet(db, h['id'])
         V.ghi_buoc(db, h['id'], a['duyet_id'], 'Duyệt Đạt ở Xưởng ấn phẩm', '', url)
         _ke_tiep(db, a, h, url)
+
+
+def _du_duyet(db, h, uid):
+    """Người duyệt đơn có đủ quyền khép luôn hạng mục không. Chặt hơn Kế hoạch một nấc ở chỗ có người được chỉ định: không tự duyệt phần mình khi còn người khác, đúng người được chỉ định, không bỏ cấp."""
+    duyet, nhom = V.nguoi_duyet(db), V.cl.nhom(h)
+    return (uid not in nhom or not duyet - nhom) and not V.cap.nhieu(h) and (h['duyet_id'] in (None, uid) or h['duyet_id'] not in duyet)
+
+
+def _sau_xong(db, h):
+    """Hạng mục được duyệt nốt ở Kế hoạch: mở việc đem ra dùng như khi duyệt thẳng ở đơn. Mở lại rồi xong lần nữa thì không mở thêm."""
+    a = h['ap_id'] and one(db.execute('SELECT a.*,l.duyet_id FROM dv_ap a JOIN dv_tc_luot l ON l.id=a.luot_id WHERE a.id=?', (h['ap_id'],)))
+    if a and not db.execute('SELECT 1 FROM dv_hm WHERE truoc_id=? AND nhom=?', (h['id'], NHOM)).fetchone():
+        _ke_tiep(db, a, h, h['link'])
+
+
+V.SAU_XONG.append(_sau_xong)
 
 
 def _ke_tiep(db, a, h, url):

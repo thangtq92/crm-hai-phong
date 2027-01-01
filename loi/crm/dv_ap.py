@@ -63,6 +63,11 @@ def pham_vi(x):
     return 'a.bo=0 AND (a.la_khuon=1 OR ? IN(a.boi,a.phu_id))', [x.user['id']]
 
 
+def pham_vi_hoc(x):
+    """Đơn được lấy đề bài, góp ý để học: hẹp hơn pham_vi, vì khuôn cho cả đội xem sản phẩm chứ không cho đọc đề bài, góp ý của người khác."""
+    return ('a.bo=0', []) if LU.thay_het(x) else ('a.bo=0 AND ? IN(a.boi,a.phu_id)', [x.user['id']])
+
+
 def lay(x, v):
     dk, a = pham_vi(x)
     r = one(x.db.execute(f'SELECT a.* FROM dv_ap a WHERE a.id=? AND {dk}', (doc_int(v, 'Mã đơn'), *a)))
@@ -131,7 +136,7 @@ def dat(x, b):
         lk = link_cua(db, [k])[k['id']]
         phan.append(f"Làm theo khuôn: {k['ten']}" + ''.join(f"\n- {d['ten']}: {d['url']}" for d in lk[:3]) + (f"\nPhải giữ: {k['giu']}" if k['giu'] else ''))
     lenh = '\n\n'.join([*phan, de])
-    hoc = [' '.join(c.split())[:200] for c in KH.tra_lai(db, loai, *pham_vi(x), 3)]
+    hoc = [' '.join(c.split())[:200] for c in KH.tra_lai(db, loai, *pham_vi_hoc(x), 3)]
     if hoc and len(dai := lenh + '\n\nCác đơn trước bị trả lại vì, đừng lặp lại:\n' + '\n'.join('- ' + c for c in hoc)) <= DAI_LENH:
         lenh = dai
     if len(lenh) > DAI_LENH:
@@ -167,7 +172,7 @@ def sua_don(x, b):
         _can_khuon(x)
     if d := {k: v for k, v in d.items() if v != a[k]}:
         sua(x.db, 'dv_ap', a['id'], d | dict(updated=bay_gio()))
-        KH.doi(x.db, a, d, x.user['id'], LOAI[a['loai']][0])
+        KH.doi(x, a, d, LOAI[a['loai']][0])
         nhat_ky(x.db, x.user['id'], 'Sửa ấn phẩm', a['ten'])
 
 

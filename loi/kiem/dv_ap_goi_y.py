@@ -66,6 +66,10 @@ def _chay(t, ok, g):
     ok('sản phẩm gần đây chỉ của mình', [x['sp'] for x in a.get('dv/ap/goi-y')[1]['gan_day']] == ['Phần mềm chăm khách'] and b.get('dv/ap/goi-y')[1]['gan_day'] == [])
     cho(hoi(giu=dict(de='GIUDE của tôi'), tranh=['HUONGCU'])[1]['id'])
     ok('ô đã sửa và hướng đã đưa tới được AI', 'GIUDE' in g.nhan[-1][2] and 'HUONGCU' in g.nhan[-1][2])
+    g.tra['lam'] = tra(pa(1, gia='99.000 đồng'), pa('2 \ud800'))
+    d = cho(hoi(tranh=['Giá 99.000 đồng'])[1]['id'])
+    ok('số AI tự nghĩ ở lần trước không thành nguồn của lần sau, ký tự hỏng không làm hỏng bước lưu', d['tt'] == 'xong' and [p['vao'].get('gia') for p in d['pa']] == [None, None], d)
+    ok('gợi ý tính tiền nhưng không ăn vào số lượt mỗi ngày của Trợ lý', (lambda h: h['lan'] == 0 and h['usd'] > 0)(ql.get('dv/tc/tong')[1]['han']), ql.get('dv/tc/tong')[1]['han'])
     for ten, s in (('không phải JSON', 'xin lỗi'), ('sai dạng', '{"phuong_an": [1, {"ten": ["x"], "de": 5}]}'), ('ngoặc lồng sâu', '{"phuong_an":' + '[' * 50_000), ('trống', '{"phuong_an": []}')):
         g.tra['lam'] = s
         d = cho(hoi()[1]['id'])
