@@ -5,13 +5,16 @@ Dòng Cập nhật, Đã sửa lỗi trong BAN-TIEP.md khai ở cuối dòng: [m
 - Dòng chưa khai: chỉ cấp quản lý nhận như trước, không gửi cả công ty.
 Mỗi người nhiều nhất một tin cho một bản. Có yêu cầu của mình thì nhận tin người gửi, là quản lý thì nhận tin quản lý, còn lại nhận tin của phần mình dùng."""
 import datetime as dt
+import functools
 import json
+import os
 import re
 
 from . import golive, goi_thue, huong_dan_quyen as Q, nen, tai_khoan, thong_bao, yc_duyet as Y, yc_nv
 from .nen import bay_gio, ghi, one, rows
 
 TT, HET = 'trung-tam', 'tat-ca'
+NHOM = ('moi', 'sua', 'ton', 'nguy')
 KHAI = re.compile(r'\s*\[(màn:[^\[\]]*)\]\s*$', re.I)
 # Chuyện bảo mật và tên tệp mã không gửi cho mọi người. Bài kiểm ghi_chu_ban_kiem chặn từ lúc viết, chỗ này chặn lần nữa
 KIN = re.compile(r'lỗ hổng|tấn công|vượt quyền|bảo mật|mật khẩu|token|mã độc|chèn mã|\blộ\b|đọc được tin|xem được .*(?:của người khác|dự án khác)|\w\.(?:py|js|css|html|md|json|db)\b|\bviec/', re.I)
@@ -48,6 +51,34 @@ def loi_khai(dong, man, du_an):
         if not any('tt' in man[i] if d == TT else set(man[i]) - {'tt'} for d in k['da']):
             return f'màn {i} không có ở nơi đã khai'
     return 'dòng gửi cho mọi người không nói chuyện bảo mật, tên tệp' if KIN.search(chu) else ''
+
+
+@functools.lru_cache(4)
+def _da_co(p, _moc):
+    """(số bản đang chạy, {nhóm: các dòng từng có trong Lịch sử Golive}). _moc: giờ sửa tệp, đổi thì đọc lại."""
+    with open(p, encoding='utf-8') as f:
+        ds = golive.doc_chu(f.read())
+    return ds[0]['so'] if ds else '', {n: {golive.khoa(t) for b in ds for t in b[n]} for n in NHOM}
+
+
+def tom_tat(m):
+    """Bản đang chờ, so với những gì đã lên, cho hộp duyệt: {tu: số bản đang chạy, tom, moi|sua|ton|nguy: [{ten, ct, noi}] chỉ dòng lần đầu có, cu: [dòng đã có từ bản trước]}.
+    Ghi chú chép lại dòng của các bản trước, nên in cả ra thì người duyệt không thấy đâu là phần mới."""
+    p = golive.tep_nguon()
+    tu, da = _da_co(p, os.path.getmtime(p)) if p else ('', {n: set() for n in NHOM})
+    b = next(iter(golive.doc_chu(f"## 0.0, nay\n{m.get('ghi') or ''}\n", khai=True)), {n: [] for n in NHOM})
+    ten_da = {TT: 'Quản trị', HET: 'Mọi dự án', **dict(nen.db().execute('SELECT ma,ten FROM du_an').fetchall())}
+    kq = {'tu': tu, 'tom': golive.tom_gon(m.get('tom')), 'cu': []}
+    for n in NHOM:
+        kq[n] = []
+        for dong in b[n]:
+            chu, k = tach(dong)
+            if golive.khoa(chu) in da[n]:
+                kq['cu'].append(chu)
+                continue
+            c = re.match(r'(.{24,120}?)(?::|\.)\s+(.+)$', chu, re.S)  # cụm quá ngắn trước dấu hai chấm không đủ làm tên, hai dòng dễ trùng tên nhau
+            kq[n].append({'ten': (c[1] if c else chu).rstrip('.'), 'ct': c[2][:1].upper() + c[2][1:] if c else '', 'noi': [ten_da[d] for d in (k or {}).get('da', []) if d in ten_da]})
+    return kq
 
 
 def _ban():

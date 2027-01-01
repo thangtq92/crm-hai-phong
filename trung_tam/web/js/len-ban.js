@@ -2,12 +2,22 @@
 /* Duyệt đưa bản mới lên: dải ở đầu thẻ Lịch sử Golive (golive.js gọi). Máy chủ tự kiểm lại rồi mới đổi bản */
 const veLenBan = async kh => {
   const D = '/tt/api/len-ban'; let S, hen = 0, rinh = 0;
-  const oMk = () => o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Nhập lại để chắc là bạn đang duyệt' });
+  const oMk = (goi = 'Nhập lại để chắc là bạn đang duyệt') => o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi });
   const ghiChu = s => s.split('\n').filter(d => d.trim()).map(d => { const t = d.replace(/^[-*]\s+/, '').replace(/`/g, ''), m = t.match(/^\*\*(.+?)\*\*$/); return m ? html`<h3>${m[1]}</h3>` : html`<p>${t.replace(/\*\*/g, '')}</p>`; });
   const gui = async (viec, ma, f) => { await api.post(D, { viec, ma, cu: S.dang, mat_khau: f.mat_khau }); App.toast('Đã gửi máy chủ, CRM sẽ ngắt khoảng nửa phút'); S.lam = { ...S.lam, dang: true, viec }; ve_(); theo(); };
-  const duyet = () => App.modal({ tieuDe: `Đưa bản ${S.moi.so} lên`, nut: 'Duyệt đưa lên', luu: f => gui('len', S.moi.ma, f), than: html`<p><b>${S.moi.tom}</b></p>
-    <p class="mo">Đã kiểm ${fmt.so(S.moi.phep)} phép trong ${S.moi.bo} bộ. Máy chủ sao lưu trước khi đổi, hỏng thì tự về bản cũ.</p><div class="lb-ghi">${ghiChu(S.moi.ghi)}</div>
-    ${S.moi.sua.length ? html`<details><summary>${S.moi.sua.length} lần sửa mã</summary><ul>${S.moi.sua.map(d => html`<li>${d}</li>`)}</ul></details>` : ''}${oMk()}` });
+  /* Hộp duyệt: nhìn đầu hộp là đủ quyết. Mỗi mục một dòng, bấm mới mở chi tiết. Chỉ nêu phần mới so với bản đang chạy, phần đã có gom vào cuối */
+  const muc1 = d => { const noi = d.noi.length ? html`<small class="lb-noi">${d.noi.slice(0, 2).join(', ')}${d.noi.length > 2 ? ` +${d.noi.length - 2}` : ''}</small>` : ''; return d.ct ? html`<li><details><summary><span>${d.ten}</span>${noi}${icon('xuong')}</summary><p>${d.ct}</p></details></li>` : html`<li><div><span>${d.ten}</span>${noi}</div></li>`; };
+  const nhomMuc = (ten, hinh, mau, ds, hien = 5) => ds.length ? html`<section class="lb-nhom ${mau}"><h3>${icon(hinh)}${ten}<em>${ds.length}</em></h3><ul>${ds.slice(0, hien).map(muc1)}</ul>${ds.length > hien ? html`<details class="lb-con"><summary>Xem thêm ${ds.length - hien} mục</summary><ul>${ds.slice(hien).map(muc1)}</ul></details>` : ''}</section>` : '';
+  const duyet = () => { const m = S.moi, g = m.gon; return App.modal({ tieuDe: 'Duyệt bản mới', nut: 'Duyệt đưa lên', huy: 'Để sau', rong: 'lb-hop', luu: f => gui('len', m.ma, f), than: html`
+    <div class="lb-dau"><div class="lb-doi">${g.tu ? html`<span>Đang chạy <b>${g.tu}</b></span>${icon('phai')}` : ''}<span class="moi">Bản mới <b>${m.so}</b></span></div><p>${g.tom}</p></div>
+    <dl class="lb-so"><div><dt>Cập nhật mới</dt><dd>${fmt.so(g.moi.length)}</dd></div><div><dt>Lỗi đã sửa</dt><dd>${fmt.so(g.sua.length)}</dd></div><div class="tot"><dt>Phép kiểm đạt</dt><dd>${fmt.so(m.phep)}</dd></div><div><dt>Tạm ngắt</dt><dd>30 giây</dd></div></dl>
+    ${m.hoi ? html`<div class="lb-hoi">${icon('canh')}<details><summary>Vì sao bản này cần bạn duyệt${icon('xuong')}</summary><p>${m.hoi}</p></details></div>` : ''}
+    ${nhomMuc('Có gì mới', 'them', 'tot', g.moi)}${nhomMuc('Đã sửa lỗi', 'xong', 'xanh', g.sua, 3)}${nhomMuc('Cần biết trước khi lên', 'canh', 'cho', [...g.nguy, ...g.ton], 3)}
+    ${g.moi.length + g.sua.length ? '' : html`<p class="mo">Bản này không có mục mới so với bản đang chạy.</p>`}
+    <div class="lb-them">${g.cu.length ? html`<details><summary>Đã có từ bản trước<em>${g.cu.length}</em>${icon('xuong')}</summary><ul>${g.cu.map(d => html`<li>${d}</li>`)}</ul></details>` : ''}
+      <details><summary>Ghi chú đầy đủ${icon('xuong')}</summary><div class="lb-ghi">${ghiChu(m.ghi)}</div></details>
+      ${m.sua.length ? html`<details><summary>Các lần sửa mã<em>${m.sua.length}</em>${icon('xuong')}</summary><ul>${m.sua.map(d => html`<li>${d}</li>`)}</ul></details>` : ''}</div>
+    <div class="lb-mk">${oMk('')}<small>${icon('khoa')}Máy chủ sao lưu trước khi đổi, hỏng thì tự về bản ${g.tu || 'cũ'}.</small></div>` }); };
   const quay = () => App.modal({ tieuDe: 'Quay lại bản trước', nut: 'Quay lại', rong: 'nho', luu: f => gui('quay', S.truoc, f), than: html`<p>CRM về bản đang cất trên máy chủ. Đơn, khách, tin nhắn giữ nguyên.</p>${oMk()}` });
   /* Ba mức. Máy chủ cũ chưa có mức tất cả thì tu_het là null, không cho chọn */
   const TU = [['tat', 'Tắt', 'Bản nào cũng chờ bạn bấm duyệt'], ['thuong', 'Tự lên, hỏi bản nhạy cảm', 'Bản đụng quyền, lương, gói bán, tiền quảng cáo vẫn chờ bạn duyệt'], ['het', 'Tự lên tất cả', 'Không chờ duyệt. Claude chỉ hỏi khi việc đó bạn chưa quyết']];
@@ -23,7 +33,7 @@ const veLenBan = async kh => {
     if (!S.co) return ve(kh, an ? gon('Tự đưa bản lên: máy chủ chưa cài') : html`<section class="khoi lb-dai">${icon('len')}<div><b>Máy chủ chưa cài phần tự lấy bản mới</b><small>Đưa bản lên vẫn làm từ máy tính.</small></div>${nutAn}</section>`);
     const l = S.lam, m = S.moi, yen = !l.dang && !m && !S.vuong && !S.dang_kiem && !S.loi && l.chay !== 'hong' && !l.canh.length;
     if (yen && an) return ve(kh, gon(`Đang ở bản mới nhất, tự đưa lên đang ${S.tu ? 'bật' : 'tắt'}`));
-    const chu = l.dang ? ['dong_ho', l.viec === 'quay' ? 'Đang quay lại bản trước' : 'Đang đưa bản mới lên', 'CRM ngắt khoảng nửa phút rồi tự nối lại'] : m ? ['len', S.tu && !m.hoi ? `Bản ${m.so} sắp tự lên` : `Bản ${m.so} chờ bạn duyệt`, S.tu && m.hoi ? `${m.tom}. Phải hỏi vì: ${m.hoi}` : m.tom]
+    const chu = l.dang ? ['dong_ho', l.viec === 'quay' ? 'Đang quay lại bản trước' : 'Đang đưa bản mới lên', 'CRM ngắt khoảng nửa phút rồi tự nối lại'] : m ? ['len', S.tu && !m.hoi ? `Bản ${m.so} sắp tự lên` : `Bản ${m.so} chờ bạn duyệt`, [m.gon.tom, m.gon.moi.length && `${m.gon.moi.length} cập nhật`, m.gon.sua.length && `${m.gon.sua.length} lỗi đã sửa`].filter(Boolean).join(' · ')]
       : S.vuong ? ['canh', 'Bản mới chưa lên được', S.vuong] : S.dang_kiem ? ['dong_ho', 'GitHub đang kiểm bản mới', `${S.dang_kiem} lần sửa chưa kiểm xong`] : ['xong', 'Đang ở bản mới nhất', ''], tim = S.kiem_ngay === 'dang';
     const luc = l.dang ? '' : tim ? 'Đang hỏi GitHub' : S.xem_luc ? `Kiểm lúc ${S.xem_luc.slice(0, 10) === homNay() ? S.xem_luc.slice(11, 16) : fmt.gio(S.xem_luc)}` : '';
     ve(kh, html`<section class="khoi lb-dai ${m && !l.dang ? 'co' : ''}" aria-live="polite">${icon(chu[0])}<div><b>${chu[1]}</b><small>${chu[2]}${chu[2] && luc ? '. ' : ''}${luc}</small></div>

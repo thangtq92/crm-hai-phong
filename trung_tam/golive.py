@@ -59,12 +59,23 @@ def lan_dau(ds):
         for k in ('moi', 'sua'):
             o[k] = []
             for i, t in enumerate(b[k]):
-                dau = (k, ' '.join(t.lower().split()).rstrip('.'))
+                dau = (k, khoa(t))
                 if dau not in da:
                     da.add(dau)
                     o[k].append(i)
         kq.append(o)
     return kq[::-1]
+
+
+def khoa(t):
+    """Hai dòng ghi chú là một việc khi chữ giống nhau, không kể hoa thường, khoảng trắng, dấu chấm cuối."""
+    return ' '.join(t.lower().split()).rstrip('.')
+
+
+def tom_gon(t):
+    """Tên ngắn của một bản: bỏ đoạn '; kèm 11.6 ...' liệt kê các bản gộp chung."""
+    t = re.split(r'[;,]\s*kèm\b', t or '', maxsplit=1)[0].strip()
+    return t[:1].upper() + t[1:]
 
 
 def tep_nguon():
@@ -79,4 +90,4 @@ def xem(x):
         return {'ds': []}
     with open(p, encoding='utf-8') as f:
         ds = doc_chu(f.read())
-    return {'ds': [b | {'dau': o} for b, o in zip(ds, lan_dau(ds))]}
+    return {'ds': [b | {'dau': o, 'tom': tom_gon(b['tom'])} for b, o in zip(ds, lan_dau(ds))]}

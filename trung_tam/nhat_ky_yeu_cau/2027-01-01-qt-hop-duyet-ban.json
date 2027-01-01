@@ -1,0 +1,44 @@
+[
+ {
+  "id": "qt-0101-hop-duyet-ban",
+  "luc": "2027-01-01T17:15",
+  "phien": "Chat 01/01, hộp duyệt bản mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude, kèm ảnh",
+  "nguon_link": "",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "tk": "qt",
+  "ma": "viec/qt-hop-duyet-ban",
+  "hoi": "Hộp Đưa bản 11.7 lên nhìn rất rối, nhiều chữ. Điều chỉnh thông số, chi tiết, trải nghiệm và giao diện lại cho đẹp, chuyên nghiệp hơn.",
+  "ket_qua": "Hộp duyệt mới: dải từ bản nào sang bản nào, bốn con số, mỗi mục một dòng bấm mới mở. Chỉ nêu phần mới so với bản đang chạy: với 11.7 từ hơn 60 mục còn 5. Ô mật khẩu luôn thấy ở đáy. Tên bản ở Lịch sử Golive, thông báo cũng ngắn lại.",
+  "loai_vd": "loi",
+  "van_de": "Ghi chú bản chép lại dòng của mọi bản trước, màn in nguyên khối, ô mật khẩu bị đẩy xuống cuối.",
+  "giai_phap": "Máy chủ so ghi chú với Lịch sử Golive, tách tên và chi tiết. Bản gốc vẫn xem được ở Ghi chú đầy đủ.",
+  "phat_sinh": "Hai lỗi cùng chỗ bị trùng tên khi tách, đã sửa và có phép kiểm.",
+  "bai_hoc": "Chụp màn bằng dữ liệu thật của bản gần nhất, dữ liệu bịa ngắn không lộ ra chỗ rối.",
+  "duyet": [],
+  "ban": "11.8",
+  "agent": [],
+  "viec_nho": "Chỉ đổi cách trình bày một hộp, chủ dự án giao thẳng; đã chụp màn máy tính, điện thoại và có phép kiểm",
+  "tien_trinh": [
+   {
+    "ten": "Đọc mã, chốt cách trình bày",
+    "luc": "2027-01-01T17:20"
+   },
+   {
+    "ten": "Viết, chụp màn, chỉnh",
+    "luc": "2027-01-01T17:19"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án duyệt lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
