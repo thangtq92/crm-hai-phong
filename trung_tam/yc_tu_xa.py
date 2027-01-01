@@ -44,12 +44,12 @@ def che(chu, them=()):
     """Che email, số điện thoại, mật khẩu, khóa lỡ nằm trong câu yêu cầu trước khi gửi ra ngoài. Giữ nguyên các chữ và số khác vì đó là nội dung việc.
     them: mật khẩu đã thấy ở phần khác của cùng việc, che cả khi ở đây không có nhãn đi kèm."""
     chu = _deu(chu)
+    for mau in _MK:
+        chu = mau.sub(lambda m: m[0] if m[1].startswith(CHE_MK[:3]) else m[0][:m.start(1) - m.start()] + CHE_MK, chu)
     for t in sorted(them, key=len, reverse=True):
         chu = chu.replace(t, CHE_MK)
     for mau, thay in _CHE:
         chu = mau.sub(thay, chu)
-    for mau in _MK:
-        chu = mau.sub(lambda m: m[0] if m[1].startswith(CHE_MK[:3]) else m[0][:m.start(1) - m.start()] + CHE_MK, chu)
     return chu
 
 
