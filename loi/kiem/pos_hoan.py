@@ -2,6 +2,8 @@
 import datetime as dt
 import json
 
+from crm import ban_do
+
 from kiem.pancake import KHOA, Gia, don_gia, mon, noi, utc
 
 P, NGAY = 'pos/hoan', 1440
@@ -17,6 +19,42 @@ def _phieu(ma, goc, doi=None, tt=0, tao=0, **k):
 
 def _lich(*moc):
     return [{'status': s, 'updated_at': utc(p)} for s, p in moc]
+
+
+def _tinh_nhu_ban_do(t, kho):
+    """Một tỉnh ghi nhiều kiểu chữ vẫn là một dòng, và bằng số ở Bản đồ giao hàng. Trả lại dữ liệu cũ khi xong."""
+    cu = t.sql('SELECT d.order_id, d.tinh, o.address, o.status FROM don_pos d JOIN orders o ON o.id=d.order_id WHERE o.status IN(?,?) ORDER BY o.id', 'Giao thành công', 'Hoàn hàng')
+    hoan, xong = ([r[0] for r in cu if r[3] == s] for s in ('Hoàn hàng', 'Giao thành công'))
+    for ds, tinh, dia_chi in ((hoan[:3], 'Hồ Chí Minh', '1 Phố Mẫu'), (xong[:3], '', '9 Phố Mẫu, Phường Một, HCM'), (xong[3:4], 'Hải Dương', '1 Phố Mẫu'), (xong[4:5], 'Hải Phòng', '1 Phố Mẫu'), (xong[5:6], '???', '')):
+        for i in ds:
+            t.sql('UPDATE don_pos SET tinh=? WHERE order_id=?', tinh, i)
+            t.sql('UPDATE orders SET address=? WHERE id=?', dia_chi, i)
+    t.sql("UPDATE customers SET area='' WHERE id IN(SELECT customer_id FROM orders WHERE id=?)", xong[5])
+    d = t.ql.get(P + '/bao_cao', **kho)[1]
+    bang = {e['ten']: (e['don'], e['hoan']) for e in d['tinh']}
+    t.ok('một tỉnh viết nhiều kiểu chỉ có một dòng, tỉnh cũ gộp vào tỉnh mới, chữ hỏng vào Chưa rõ', (bang.get('TP. Hồ Chí Minh'), bang.get('Hải Phòng'), bang.get('Chưa rõ')) == ((6, 3), (2, 0), (1, 0)), bang)
+    t.ok('cộng bảng Tỉnh bằng ô tổng', (sum(n for n, _ in bang.values()), sum(h for _, h in bang.values())) == (d['tong']['don'], d['tong']['hoan']), (bang, d['tong']))
+    st, m = t.ql.get('ban_do', tu=d['tu'], den=d['den'])
+    m, dem = m['ds'][0], {}
+    for i, s in zip(m['cot']['t'], m['cot']['s']):
+        if s < 2:
+            g = dem.setdefault('Chưa rõ' if i == ban_do.CHUA_RO else ban_do.TEN_TINH[i], [0, 0])
+            g[0] += 1
+            g[1] += s
+    t.ok('bảng Tỉnh bằng Bản đồ giao hàng', st == 200 and {k: tuple(v) for k, v in dem.items()} == bang, (dem, bang))
+    for i, tinh, dia_chi, _ in cu:
+        t.sql('UPDATE don_pos SET tinh=? WHERE order_id=?', tinh, i)
+        t.sql('UPDATE orders SET address=? WHERE id=?', dia_chi, i)
+
+
+def _bang_dai(t, kho):
+    """Bảng quá 300 dòng: vẫn cắt, nhưng báo có bao nhiêu dòng để màn nói ra."""
+    oid = t.sql("SELECT o.id FROM don_pos d JOIN orders o ON o.id=d.order_id WHERE o.status='Giao thành công' ORDER BY o.id LIMIT 1")[0][0]
+    co = t.ql.get(P + '/bao_cao', **kho)[1]['so_dong']['bien_the']
+    t.sql("WITH RECURSIVE i(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM i WHERE n<305) INSERT INTO don_dong(order_id,ma,mau_sac,size) SELECT ?,'AO9','Thử '||n,'M' FROM i", oid)
+    d = t.ql.get(P + '/bao_cao', **kho)[1]
+    t.ok('bảng dài thì cắt còn 300 dòng và báo đủ số dòng thật', (len(d['bien_the']), d['so_dong']['bien_the']) == (300, co + 305), (len(d['bien_the']), d['so_dong']))
+    t.sql("DELETE FROM don_dong WHERE mau_sac LIKE 'Thử %'")
 
 
 def kiem(t):
@@ -164,6 +202,9 @@ def kiem(t):
     ok('đơn vị vận chuyển, tỉnh, nhân viên', dong('van_chuyen')[0][:3] == ('GHTK', 6, 0) and ('J&T', 4, 4, True) in dong('van_chuyen') and dong('tinh') == [('Huế', 7, 0, False), ('Lào Cai', 4, 4, True)] and dong('nhan_vien') == [('Chưa giao', 11, 4, False)], (dong('tinh'), dong('nhan_vien')))
     ok('sản phẩm: hoàn một phần chỉ tính món trả', ('Áo thử', 11, 5, False) in dong('san_pham') and next(e for e in d['san_pham'] if e['ma'] == 'goi')['hoan'] == 0, dong('san_pham'))
     ok('theo màu, size', [(e['mau_sac'], e['size'], e['don'], e['hoan'], e['mon'], e['it']) for e in d['bien_the'] if e['ma'] == 'AO9'] == [('Đỏ', 'M', 7, 1, 1, False), ('Xanh', 'L', 4, 4, 4, True)], d['bien_the'])
+    ok('bảng chưa bị cắt thì số dòng bằng số dòng trả về', d['so_dong'] == {k: len(d[k]) for k in ('san_pham', 'bien_the', 'cua_hang', 'van_chuyen', 'tinh', 'nhan_vien')}, d.get('so_dong'))
+    _tinh_nhu_ban_do(t, kho)
+    _bang_dai(t, kho)
     ok('báo cáo của nhân viên chỉ có số của mình', s1.get(P + '/bao_cao', **kho)[1]['tong']['don'] == 0)
     t.sql("UPDATE vai_tro SET quyen=? WHERE id='sale'", json.dumps(['viec', 'ghi']))
     ok('bỏ quyền thì chặn cả hai', s1.get(P)[0] == 403 and s1.get(P + '/bao_cao')[0] == 403)
