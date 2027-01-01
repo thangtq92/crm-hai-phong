@@ -1,0 +1,48 @@
+[
+ {
+  "id": "lc-0201-giao-viec-cho-ai",
+  "luc": "2027-01-02T00:05",
+  "phien": "Cloud 02/01, lc, Giao việc Kế hoạch cho Agent",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "claude/project-thread-dqzwtg",
+  "hoi": "Sao không giao được. Tôi muốn thêm toàn bộ agent đã có xử lý, chứ không có nhân viên người thật. Xử lý tiếp để tự động các agent xử lý, giao việc cho nhau được.",
+  "ket_qua": "Đang làm: giao hạng mục Kế hoạch cho nhân sự AI, AI làm thật và tự giao tiếp cho nhau.",
+  "loai_vd": "gioi_han",
+  "van_de": "Ô Người làm chỉ có tài khoản người thật, dự án chỉ có một người nên không giao được.",
+  "giai_phap": "Thêm Nhân sự AI vào chỗ giao việc, nối với Trợ lý chuyên môn để chạy thật.",
+  "duyet": [],
+  "tien_trinh": [
+   {"ten": "Nhận việc, chốt cách làm", "luc": "2027-01-02T00:50"},
+   {"ten": "Viết mã, kiểm", "luc": ""},
+   {"ten": "Vào main", "luc": ""},
+   {"ten": "Lên Golive", "luc": ""}
+  ],
+  "phieu": {
+   "muc_tieu": "Giao được hạng mục Kế hoạch cho 54 nhân sự AI, AI làm thật rồi tự giao tiếp cho nhau, xong thì chờ người duyệt.",
+   "pham_vi": "Màn Kế hoạch của dự án Dịch vụ, phần Trợ lý chuyên môn mà việc chạy qua.",
+   "phai": [
+    "Chọn được đủ 54 nhân sự AI khi giao một việc, nhiều việc, hoặc để hệ thống tự chọn",
+    "Giao xong là có việc chạy thật hoặc xếp hàng, chưa chạy được thì nói rõ vì sao",
+    "AI làm xong tự giao bước sau cho AI khác, kết quả bước trước đi theo",
+    "Bước cuối xong thì hạng mục sang chờ duyệt, người trả lại thì AI làm lại theo góp ý",
+    "Phần phải có người thật (đăng nhập, ký, trả tiền, đăng bài) tách thành việc cho người"
+   ],
+   "khong": [
+    "Không để AI tự duyệt, tự đăng, tự tiêu tiền, tự đổi quyền",
+    "Không chạy quá trần lượt và trần tiền mỗi ngày đang đặt",
+    "Không giao vòng tròn giữa các AI",
+    "Không đổi quyền, giá, khai báo dự án"
+   ],
+   "xong": [
+    "Bài kiểm dv_ai đạt hết với AI giả, gồm dữ liệu cũ tự nâng lên",
+    "Trên màn thật chọn 10 hạng mục, giao cho AI và thấy trạng thái đổi"
+   ],
+   "vi_du": "Giao hạng mục Viết lại tiêu đề các trang cho Leader Marketing, Leader chia cho Biên tập, Biên tập xong chuyển Kiểm duyệt, rồi chờ duyệt"
+  }
+ }
+]
