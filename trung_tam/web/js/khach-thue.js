@@ -42,12 +42,17 @@
   const kiemLai = async k => { const d = App.modal({ tieuDe: k.mien, rong: 'nho', than: html`<div data-buoc><p class="mo">Đang kiểm tên miền…</p></div>` }); try { const r = await api.get(`${D}/kiem?id=${k.id}`); if (d.isConnected) ve($('[data-buoc]', d), buoc(r.buoc)); } catch (e) { if (d.isConnected) ve($('[data-buoc]', d), html`<p class="nhac do">${icon('canh')}<span>${e.message}</span></p>`); } };
 
   const THE = [['', 'Khách'], ['goi', 'Gói và tính năng'], ['nganh', 'Theo ngành'], ['mau', 'Khách mẫu']], CHU = { goi: 'Mỗi gói gồm những tính năng nào, giá và mức dùng', nganh: 'Mỗi kiểu kinh doanh nên có phần nào', mau: 'Công ty bịa để xem thử, không tính chung với khách thật' };
+  const thuLai = k => { /* kết quả nằm ở cột Dung lượng, ngay dưới ngày sao lưu */
+    if (!k.thu_luc && !k.sao_luc) return '';
+    const dang = k.cho && !k.lau && k.yc_viec === 'thu', kq = k.thu_luc ? `${ngay(k.thu_luc.slice(0, 10)).slice(0, 5)} ${k.thu_luc.slice(11, 16)}: ${k.thu_dat ? 'đạt' : 'hỏng'}, so ${k.thu_bang} bảng, lệch ${k.thu_lech}` : '';
+    return html`${dang ? html`<small class="cam-chu">Đang thử khôi phục</small>` : ''}${kq ? html`<small class="kt-thu-kq ${k.thu_dat || dang ? '' : 'do-chu'}">${dang ? 'Lần trước' : 'Thử khôi phục'} ${kq}</small>` : dang ? '' : html`<small>Chưa thử khôi phục</small>`}`;
+  };
   const dong = (S, k) => {
     const [mau, chu] = k.cho && k.tt !== 'cho' ? ['chu-y', 'Đang làm'] : TT[k.tt] || TT.moi, du = k.nguoi >= k.so_nguoi, t = (ds, x) => ds.find(i => i.k === x)?.ten;
     return html`<tr data-id="${k.id}"><td class="dau-the" title="${[t(S.mo_hinh, k.mo_hinh), k.lien_he, k.ghi_chu].filter(Boolean).join('. ')}"><b>${k.ten}</b><small>${k.tt === 'chay' && !S.mau ? html`<a href="https://${k.mien}/" target="_blank" rel="noopener noreferrer">${ten(k.mien)}</a>` : ten(k.mien)}</small>${k.linh_vuc ? html`<small>${t(S.linh_vuc, k.linh_vuc)}</small>` : ''}</td>
       <td data-nhan="Tình trạng"><span class="tt ${mau}">${chu}</span>${k.can.map(c => html`<small class="${k.loi || k.lau || k.tt === 'dung' ? 'do-chu' : 'cam-chu'}">${c}</small>`)}</td>
       <td data-nhan="Hạn dùng">${han(k)}<small>${ngay(k.het_han)}</small></td>
-      <td data-nhan="Dung lượng" class="so">${byte(k.byte)}<small>${k.sao_luc ? `Sao lưu ${ngay(k.sao_luc.slice(0, 10)).slice(0, 5)}` : 'Chưa có bản sao'}</small></td>
+      <td data-nhan="Dung lượng" class="so">${byte(k.byte)}<small>${k.sao_luc ? `Sao lưu ${ngay(k.sao_luc.slice(0, 10)).slice(0, 5)}` : 'Chưa có bản sao'}</small>${S.mau ? '' : thuLai(k)}</td>
       <td data-nhan="Người dùng" class="so">${k.nguoi ?? 0}/${k.so_nguoi}${du ? html`<small>Đã đủ</small>` : ''}</td>
       <td data-nhan="Gói">${k.ten_goi}<small>${k.tinh_nang.length}/${S.tinh_nang.length} tính năng${k.co_rieng ? ', chỉnh riêng' : ''}</small></td>
       <td class="kt-nut"><button type="button" class="nut be" data-sua>Sửa gói</button><button type="button" class="nut-icon" data-them aria-label="Thao tác khác với ${k.ten}">${icon('ba_cham')}</button></td></tr>`;
@@ -92,6 +97,7 @@
           (k.tt === 'hong' || (k.tt === 'cho' && k.lau)) && { ten: 'Khởi tạo lại', icon: 'lap', lam: () => viec(b, k, 'lam_lai', 'Đang khởi tạo lại') },
           !laMau && k.tt === 'chay' && !k.kich_hoat && { ten: 'Cấp lại link kích hoạt', icon: 'lap', lam: async () => { let r; await App.lam(b, async () => { r = await api.post(D + '/link', { id: k.id }); }); if (r?.link) hienLink(k.ten, r.link); } },
           ['chay', 'khoa'].includes(k.tt) && { ten: 'Sao lưu ngay', icon: 'len', lam: () => viec(b, k, 'sao', 'Đang sao lưu') },
+          !laMau && m.thu && k.sao_luc && ['chay', 'dung', 'khoa'].includes(k.tt) && { ten: 'Thử khôi phục', icon: 'lap', lam: () => viec(b, k, 'thu', 'Đang mở thử bản sao gần nhất') },
           k.tt === 'khoa' && { ten: 'Mở lại', icon: 'lap', lam: () => viec(b, k, 'mo', 'Đang mở lại') },
           ['chay', 'dung'].includes(k.tt) && { ten: 'Khóa khách này', icon: 'khoa', do: true, lam: async () => { if (await App.hoi(`Khóa ${k.ten}?`, { nut: 'Khóa', nguy: true, giaiThich: laMau ? 'Đây là khách mẫu, chỉ đổi tình trạng trên màn này.' : 'Cả công ty không vào được cho tới khi mở lại. Dữ liệu vẫn giữ nguyên.' })) viec(b, k, 'khoa', 'Đang khóa'); } }]);
       };

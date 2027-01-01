@@ -36,10 +36,10 @@ def chay(*lenh, loi=True, vao=None, **k):
     return r.stdout
 
 
-def giup(nguoi, *lenh, ra=subprocess.PIPE):
+def giup(nguoi, *lenh, ra=subprocess.PIPE, vao=None):
     """Chạy goi-du-lieu.py bằng tài khoản của chủ tệp."""
     truoc = [] if THU else ['/usr/sbin/runuser', '-u', nguoi, '--']
-    r = subprocess.run([*truoc, sys.executable, '-I', '-X', 'utf8', GIUP, *lenh], stdout=ra, stderr=subprocess.PIPE, timeout=900, cwd=P('/') if THU else '/')
+    r = subprocess.run([*truoc, sys.executable, '-I', '-X', 'utf8', GIUP, *lenh], stdin=vao, stdout=ra, stderr=subprocess.PIPE, timeout=900, cwd=P('/') if THU else '/')
     if r.returncode:
         raise Hong(r.stderr.decode('utf-8', 'replace').strip()[-300:] or 'không đọc được dữ liệu')
     return r.stdout.decode('utf-8') if ra is subprocess.PIPE else ''
@@ -81,7 +81,7 @@ def kiem(y):
     """Trả bản sạch của yêu cầu. Không tin gì trong tệp: CRM có bị chiếm thì cũng chỉ làm được các việc hẹp này."""
     if not isinstance(y, dict) or not re.fullmatch(r'\d{14}-[0-9a-f]{8}', str(y.get('yc'))) or not MA.fullmatch(str(y.get('ma'))) or y['ma'] in DANH_RIENG:
         raise Hong('yêu cầu không đúng dạng')
-    if y.get('viec') not in ('tao', 'sua', 'link', 'khoa', 'mo', 'sao'):
+    if y.get('viec') not in ('tao', 'sua', 'link', 'khoa', 'mo', 'sao', 'thu'):
         raise Hong('việc không đúng')
     s = importlib.util.spec_from_file_location('nhan', MA_NGUON + '/loi/crm/nhan.py')
     nhan = importlib.util.module_from_spec(s)

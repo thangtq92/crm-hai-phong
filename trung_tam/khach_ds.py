@@ -7,7 +7,7 @@ from .nen import Loi, chuoi, rows
 MOI = 50
 NHIEU = 1000  # một máy chủ chứa vài trăm khách là hết cổng
 LOC = {'chay': 'Đang chạy', 'xem': 'Cần xem', 'han': 'Sắp hết hạn', 'qua': 'Quá hạn'}
-NHAC, SAO_CU = 7, 2  # ngày
+NHAC, SAO_CU, THU_CU = 7, 2, 30  # ngày
 BO = ('yc', 'yc_luc', 'rieng', 'kq')
 
 
@@ -20,6 +20,10 @@ def can_xem(k, o):
         ds.append('Chủ công ty chưa kích hoạt')
     if o['tt'] == 'chay' and o['sao_luc'] and o['sao_luc'][:10] < (dt.date.today() - dt.timedelta(days=SAO_CU)).isoformat():
         ds.append(f"Chưa sao lưu từ {o['sao_luc'][8:10]}/{o['sao_luc'][5:7]}")
+    if o['thu_dat'] is False:
+        ds.append('Thử khôi phục bị hỏng, sao lưu lại rồi thử lần nữa')
+    elif o['sao_luc'] and (o['thu_luc'] or k.get('tao') or '9')[:10] < (dt.date.today() - dt.timedelta(days=THU_CU)).isoformat():  # chỉ nhắc, không tự chạy. Chưa thử lần nào thì tính từ ngày thêm khách
+        ds.append(f'Quá {THU_CU} ngày chưa thử khôi phục')
     return ds
 
 
@@ -27,7 +31,7 @@ def tinh(k, kq, cho=False, lau=False):
     """Tình trạng một khách từ số máy chủ ghi."""
     o = {'con': (dt.date.fromisoformat(k['het_han']) - dt.date.today()).days, 'cho': cho, 'lau': lau,
          'tt': 'cho' if cho and not kq.get('trang_thai') else kq.get('trang_thai') or 'moi',
-         **{c: kq.get(c) for c in ('loi', 'nguoi', 'phien_ban', 'byte', 'ram', 'sao_luc', 'kich_hoat', 'luc')}}
+         **{c: kq.get(c) for c in ('loi', 'nguoi', 'phien_ban', 'byte', 'ram', 'sao_luc', 'kich_hoat', 'luc', 'thu_luc', 'thu_dat', 'thu_bang', 'thu_lech')}}
     return o | {'can': can_xem(k, o)}
 
 

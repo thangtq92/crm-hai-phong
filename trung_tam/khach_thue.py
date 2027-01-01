@@ -186,7 +186,7 @@ def ds(x):
     """?q=&trang=&loc=chay|xem|han|qua&linh_vuc=&mo_hinh=&mau=1 : khách sắp hết hạn trước. mau=1: chỉ khách mẫu (khach_mau.py), không bao giờ lẫn với khách thật.
     Không có dữ liệu bán hàng của khách, chỉ số đếm do máy chủ ghi."""
     m, mau = may(), x.q.get('mau') == '1'
-    return khach_ds.chung(x) | {'san_sang': bool(m), 'may': {c: m.get(c) for c in ('ram_trong', 'dia_trong', 'luc', 'nhan_them')}, 'duoi': (m.get('duoi') or DUOI)[0], 'mau': mau} | (
+    return khach_ds.chung(x) | {'san_sang': bool(m), 'may': {c: m.get(c) for c in ('ram_trong', 'dia_trong', 'luc', 'nhan_them', 'thu')}, 'duoi': (m.get('duoi') or DUOI)[0], 'mau': mau} | (
         khach_mau.ds(x) if mau else khach_ds.lay(x, 'khach_thue', _tinh))
 
 
@@ -233,15 +233,17 @@ def luu(x):
     return {'id': k['id']}
 
 
-VIEC = {'khoa': 'Khóa khách thuê', 'mo': 'Mở lại khách thuê', 'sao': 'Sao lưu khách thuê', 'lam_lai': 'Khởi tạo lại khách thuê'}
+VIEC = {'khoa': 'Khóa khách thuê', 'mo': 'Mở lại khách thuê', 'sao': 'Sao lưu khách thuê', 'lam_lai': 'Khởi tạo lại khách thuê', 'thu': 'Thử khôi phục bản sao khách thuê'}
 
 
 @route('POST', '/tt/api/khach-thue/viec', vai=('chu',))
 def viec(x):
-    """{id, viec: khoa | mo | sao | lam_lai}. lam_lai: lần khởi tạo trước hỏng, làm lại và trả link mới."""
+    """{id, viec: khoa | mo | sao | thu | lam_lai}. thu: mở thử bản sao gần nhất ở chỗ tạm, không đụng dữ liệu đang chạy. lam_lai: lần khởi tạo trước hỏng, làm lại và trả link mới."""
     k, v = _lay(x), x.body.get('viec')
     if v not in VIEC:
         raise Loi('Việc chưa đúng')
+    if v == 'thu' and not (may().get('thu') and _doc_kq(k['ma']).get('sao_luc')):
+        raise Loi('Khách này chưa có bản sao để thử' if may().get('thu') else 'Máy chủ chưa cài phần thử khôi phục', 409)
     link, them = _link(k['mien']) if v == 'lam_lai' else ('', None)
     if v == 'lam_lai' and _doc_kq(k['ma']).get('trang_thai') not in (None, 'hong'):
         raise Loi('Khách này đã khởi tạo xong')

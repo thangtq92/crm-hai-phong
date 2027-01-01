@@ -1,7 +1,7 @@
 /* Màn Khách thuê phần mềm */
 .kt-khoi { padding-top: 14px; } .kt-loc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; } .kt-loc select { width: auto; max-width: 210px; } .kt-dl { margin: 0 0 0 auto; color: var(--chu-mo); } .kt-dl b { color: var(--chu); } .kt-tim { flex: 1 1 220px; max-width: 340px; } .kt-tim input { width: 100%; }
 .kt-bang td { vertical-align: top; overflow-wrap: break-word; } .kt-bang small { display: block; color: var(--chu-mo); font-size: var(--chu-nho); } .kt-bang small.do-chu, .kt-khoi .do-chu { color: #b3362b; } .kt-khoi .cam-chu, .kt-bang small.cam-chu { color: #a5620c; } .kt-mau { margin-bottom: 14px; } .kt-thu { margin: 16px 0 0; }
-.kt-nut { white-space: nowrap; text-align: right; } .kt-bang td:is([data-nhan="Hạn dùng"], [data-nhan="Gói"], [data-nhan="Dung lượng"]) { white-space: nowrap; }
+.kt-bang small.kt-thu-kq { white-space: normal; max-width: 150px; margin-left: auto; } .kt-nut { white-space: nowrap; text-align: right; } .kt-bang td:is([data-nhan="Hạn dùng"], [data-nhan="Gói"], [data-nhan="Dung lượng"]) { white-space: nowrap; }
 .kt-mien { display: flex; align-items: center; gap: 8px; } .kt-mien input { flex: 1 1 110px; min-width: 0; } .kt-mien i { font-style: normal; color: var(--chu-mo); }
 .kt-link { display: flex; gap: 8px; margin: 14px 0 10px; } .kt-link input { flex: 1; min-width: 0; }
 .kt-buoc { list-style: none; margin: 4px 0 18px; padding: 0; display: grid; gap: 10px; } .kt-buoc li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; }

@@ -104,3 +104,18 @@ sua | [[Sửa gói]] | Gia hạn, thêm người, thêm dự án, bật tắt t�
 Mở nút ba chấm ở dòng của khách, chọn [[Khóa khách này]]. Cả công ty không vào được cho tới khi bấm [[Mở lại]]. Dữ liệu vẫn giữ nguyên, màn này không có nút xóa.
 
 CRM tự sao lưu từng khách mỗi đêm. Cần bản sao ngay, ví dụ trước khi khách nạp dữ liệu lớn, thì bấm [[Sao lưu ngay]].
+
+## Thử xem bản sao có mở lại được không
+
+Làm mỗi tháng một lần cho từng khách. Quá {{trung_tam/khach_ds.py:THU_CU}} ngày chưa thử thì dòng của khách có lời nhắc và nằm trong ô Cần xem. CRM chỉ nhắc, không tự chạy.
+
+1. Mở nút ba chấm ở dòng của khách, chọn [[Thử khôi phục]].
+2. CRM mở bản sao gần nhất ở chỗ tạm, so với bản đang chạy rồi xóa chỗ tạm. Khách vẫn làm việc bình thường, dữ liệu đang chạy không bị đụng.
+3. Cột Dung lượng ghi Đang thử khôi phục, xong thì hiện giờ thử, đạt hay hỏng, đã so mấy bảng và lệch mấy bảng. Trong lúc thử lại, kết quả cũ ghi là Lần trước.
+
+| Kết quả | Nghĩa là gì |
+|---|---|
+| Đạt | Bản sao mở được và đủ dữ liệu tới lúc sao lưu. Khách, đơn có thêm sau đó không tính là lệch |
+| Hỏng | Bản sao không mở trọn, thiếu dữ liệu hoặc sai số. Bấm [[Sao lưu ngay]] rồi thử lại. Vẫn hỏng thì báo người lo máy chủ |
+
+Màn này chỉ nói đạt hay hỏng, không hiện số khách, số đơn hay doanh thu của công ty thuê.
