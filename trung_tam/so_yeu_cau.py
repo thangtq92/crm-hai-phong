@@ -150,6 +150,13 @@ def thong_ke(ds, nay):
             'ngay': [{'ngay': n, 'so': ngay[n]} for i in range(13, -1, -1) if (n := lui_ngay(i, nay)[:10])]}
 
 
+def da_chuyen(ds):
+    """Số yêu cầu Chờ bạn trong ds mà Phòng Claude, Lộ trình không đếm nữa vì câu hỏi đã nằm ở Duyệt việc."""
+    from . import lo_trinh  # tệp đó đọc sổ ở đây
+    con = {d['ma'] for d in lo_trinh._mo() if d['noi'] == 'so'}
+    return sum(d['tt'] == 'cho_ban' and d['kieu'] == 'yeu_cau' and d['id'] not in con for d in ds)
+
+
 def loc(ds, q):
     """Lọc theo loại, trạng thái, nhóm việc, loại vấn đề ('co' = có vấn đề) và chữ tìm không dấu."""
     tim = _khong_dau(q.get('tim', '')).split()
@@ -188,4 +195,4 @@ def xem(x):
     trang_nay = ds[(trang - 1) * moi:trang * moi]
     anh = yc_anh.cho_so(trang_nay)
     return {'ds': [{**{k: v for k, v in d.items() if k != '_tim'}, 'nguoi': nguoi(d, x.user), 'anh': anh[d['id']]} for d in trang_nay], 'tong': len(ds), 'trang': trang, 'moi': moi,
-            'tk': thong_ke(ky, hom_nay()), 'ten': {'kieu': KIEU, 'nguon': NGUON, 'tt': TT, 'nhom': NHOM, 'loai_vd': LOAI_VD}}
+            'tk': thong_ke(ky, hom_nay()) | {'da_chuyen': da_chuyen(ky)}, 'ten': {'kieu': KIEU, 'nguon': NGUON, 'tt': TT, 'nhom': NHOM, 'loai_vd': LOAI_VD}}

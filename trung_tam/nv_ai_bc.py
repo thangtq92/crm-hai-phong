@@ -36,7 +36,12 @@ def _sau(ngay):
     return (dt.date.fromisoformat(ngay) + dt.timedelta(days=1)).isoformat()
 
 
-def tinh(tu, den):
+def san():
+    """Việc đã duyệt chờ đội nhận, mỗi việc một lần, cùng số với ngăn Sẵn sàng giao ở Đầu vào."""
+    return [v for v in V.gom() if v['ngan'] == 'san']
+
+
+def tinh(tu, den, cho=None):
     """{mã: {phan: {tên: {so, ds}}, luot}}. Việc đã duyệt mà chưa ai nhận thì chia theo đội đề xuất của Đầu vào."""
     kq = {v['ma']: {'phan': {p: {'so': 0, 'ds': []} for p in PHAN}, 'luot': 0} for v in DOI.VAI}
 
@@ -86,11 +91,10 @@ def tinh(tu, den):
         if r[0] in kq:
             kq[r[0]]['luot'] = r[1]
     if den >= hom_nay():
-        for v in V.gom():
-            if v['ngan'] == 'san':
-                for m in V.doi(v['chu'], v['mang'])['vai']:
-                    if m in kq:
-                        them(m, 'toi', CHAT.sach(v['chu'], 120), 'đã duyệt, chờ đội nhận', v['luc'], v['ma'] if v['ma'].startswith('YC-') else '')
+        for v in san() if cho is None else cho:
+            for m in V.doi(v['chu'], v['mang'])['vai']:
+                if m in kq:
+                    them(m, 'toi', CHAT.sach(v['chu'], 120), 'đã duyệt, chờ đội nhận', v['luc'], v['ma'] if v['ma'].startswith('YC-') else '')
     return kq
 
 
@@ -100,11 +104,12 @@ def _tu_dau():
 
 @route('GET', '/tt/api/doi-ai/bao-cao', vai=('chu',))
 def bao_cao(x):
-    """?ky=ngay|tuan|thang|quy|nam&ngay= -> {ky, tu, den, nay, luc, tu_dau, nguoi: [{ma, ten, ngan, so, buoc, luot, duyet, phan: {tên: {so, ds: [{ten, phu, luc, yc}]}}}], nhom: {dang, chon}}. tu_dau: ngày sổ việc bắt đầu ghi."""
+    """?ky=ngay|tuan|thang|quy|nam&ngay= -> {ky, tu, den, nay, luc, tu_dau, nguoi: [{ma, ten, ngan, so, buoc, luot, duyet, phan: {tên: {so, ds: [{ten, phu, luc, yc}]}}}], nhom: {dang, chon}, toi: số việc chờ đội nhận, một việc giao nhiều vai vẫn là một}. tu_dau: ngày sổ việc bắt đầu ghi."""
     CHAT._quyen(x)
     from .nv_ai import NGUOI_DUYET
     ky = x.q.get('ky') or 'ngay'
     tu, den = khoang(ky, x.q.get('ngay'))
-    kq = tinh(tu, den)
-    return {'ky': ky, 'tu': tu, 'den': den, 'nay': hom_nay(), 'luc': bay_gio(), 'tu_dau': _tu_dau(), 'nhom': CHAT.xem_nhom(x),
+    cho = san() if den >= hom_nay() else []
+    kq = tinh(tu, den, cho)
+    return {'ky': ky, 'tu': tu, 'den': den, 'nay': hom_nay(), 'luc': bay_gio(), 'tu_dau': _tu_dau(), 'toi': len(cho), 'nhom': CHAT.xem_nhom(x),
             'nguoi': [{k: v[k] for k in ('ma', 'ten', 'ngan', 'nguoi', 'goi', 'so', 'buoc')} | {'duyet': NGUOI_DUYET.get(v['ma'], '')} | kq[v['ma']] for v in DOI.VAI]}
