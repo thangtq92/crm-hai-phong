@@ -135,7 +135,7 @@ CẦN CHỐT: số khách thuê dự kiến trong quý 1 và quý 2. Con số n�
 ## SP-11 | Kỹ thuật | Sao lưu, khôi phục, lên bản
 | Việc | Hiện nay | Mức cần đạt khi bán |
 |---|---|---|
-| Sao lưu từng khách | Mỗi đêm, và bấm tay | Thêm một bản ở nơi khác máy chủ |
+| Sao lưu từng khách | Mỗi đêm, và bấm tay | Nhiều lớp bản sao, ở nhiều nơi |
 | Khôi phục | Làm tay | Thử thật mỗi tháng một lần, có ghi kết quả |
 | Lên bản mới | Sao lưu rồi lên, hỏng thì tự về bản cũ | Lên cho nhóm khách thử trước, một ngày sau mới lên hết |
 | Báo trước cho khách | Chưa có | Báo trước ít nhất một ngày nếu phải dừng |

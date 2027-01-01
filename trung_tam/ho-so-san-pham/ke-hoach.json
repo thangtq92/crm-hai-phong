@@ -5,7 +5,7 @@
    "ten": "Chặng 1. Chốt đặc tả, vá chỗ hở",
    "tu": "2027-01-02",
    "den": "2027-01-24",
-   "dich": "Đặc tả được duyệt, dữ liệu khách có bản sao ở nơi khác, số đo thật bắt đầu chạy."
+   "dich": "Đặc tả được duyệt, dữ liệu khách có nhiều lớp bản sao, số đo thật bắt đầu chạy."
   },
   {
    "k": "c2",
@@ -68,8 +68,8 @@
    "ma": "KH-02",
    "chang": "c1",
    "loai": "ma",
-   "ten": "Bản sao dữ liệu ở nơi khác máy chủ",
-   "chu": "Hiện mỗi khách được sao lưu hằng đêm nhưng bản sao nằm cùng máy. Máy hỏng là mất cả hai.",
+   "ten": "Nhiều lớp bản sao dữ liệu",
+   "chu": "Thêm một lớp bản sao, để sự cố phần cứng không làm mất dữ liệu của khách.",
    "sp": [
     "SP-11"
    ],

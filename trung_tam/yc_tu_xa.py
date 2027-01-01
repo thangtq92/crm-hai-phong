@@ -3,7 +3,7 @@ Việc chờ duyệt, lưu tạm, loại trừ, đã xóa, đã xong thì không
 import json
 import re
 
-from . import nen, trao_doi_anh, yc_anh as A, yc_duyet as Y, yc_phieu
+from . import nen, phieu_lenh as P, trao_doi_anh, yc_anh as A, yc_duyet as Y, yc_phieu
 from .nen import Loi, bay_gio, route, rows
 from .xem_tu_xa import Khoa
 
@@ -20,6 +20,13 @@ def che(chu):
     for mau, thay in _CHE:
         chu = mau.sub(thay, chu or '')
     return chu
+
+
+def che_phieu(r, p, chot):
+    """Che TRƯỚC khi tách: nhãn và mật khẩu nằm hai dòng thì tách rồi mới che là lọt."""
+    if not chot:
+        return P.tach(che(r['hoi']), che(r['tieu']))
+    return {k: che('\n'.join(v)).split('\n') if v and isinstance(v, list) else che(v) if v else v for k, v in p.items()}
 
 
 def _dang_lam():
@@ -48,7 +55,7 @@ def tu_xa(x):
     ds, dp = _dang_lam(), pl_dieu_phoi.cho_coder()
     ds.sort(key=lambda r: r['id'] not in dp['yc'])  # việc đã chỉ đích danh ai làm thì không bao giờ bị cắt
     anh, phieu = A.cua([r['khoa'] for r in ds[:TOI_DA]]), yc_phieu.cua(ds[:TOI_DA])
-    return {'luc': bay_gio(), 'tong': len(ds), 'tu_giao_cho': kd_tu_giao.chua_cho_len(), 'chuyen': [c | {'viec': che(c['viec'])} for c in dp['chuyen']], 'thu_tu': dp['thu_tu'], 'ds': [{'ma': Y.ma(r['id']), 'giao_cho': dp['yc'].get(r['id'], ''), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': che(r['tieu']), 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': che(r['hoi']), 'phieu': {k: [che(c) for c in v] if isinstance(v, list) else che(v) for k, v in phieu[r['id']][0].items()}, 'duyet_luc': r['doi'], 'gui': r['gui'], 'tu_giao': r['khoa'].startswith(kd_tu_giao.DAU + '#'),
+    return {'luc': bay_gio(), 'tong': len(ds), 'tu_giao_cho': kd_tu_giao.chua_cho_len(), 'chuyen': [c | {'viec': che(c['viec'])} for c in dp['chuyen']], 'thu_tu': dp['thu_tu'], 'ds': [{'ma': Y.ma(r['id']), 'giao_cho': dp['yc'].get(r['id'], ''), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': che(r['tieu']), 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': che(r['hoi']), 'phieu': che_phieu(r, *phieu[r['id']]), 'phieu_chot': phieu[r['id']][1], 'duyet_luc': r['doi'], 'gui': r['gui'], 'tu_giao': r['khoa'].startswith(kd_tu_giao.DAU + '#'),
             'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds[:TOI_DA]]}
 
 

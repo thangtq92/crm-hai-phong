@@ -7,7 +7,7 @@ man: dac-ta, so-yeu-cau
 tep: trung_tam/web/js/dac-ta.js, trung_tam/web/js/dac-ta-hop.js, trung_tam/web/js/yc-phieu.js, trung_tam/dac_ta.py, trung_tam/yc_phieu.py, trung_tam/phieu_lenh.py
 tiep: suc-khoe-he-thong, khach-thue-phan-mem
 ---
-Chỉ người giao việc cho đội thấy màn này. Vào [[Phòng Công nghệ]], bước [[Kế hoạch]], thẻ [[Đặc tả sản phẩm]] hoặc [[Kế hoạch]].
+Chỉ người giao việc cho đội thấy màn này. Vào **Phòng Công nghệ**, bước [[Kế hoạch]], thẻ [[Đặc tả sản phẩm]] hoặc [[Kế hoạch]].
 
 ## Đọc và duyệt từng phần
 
@@ -30,11 +30,11 @@ Duyệt gắn với đúng nội dung bạn đã đọc. Ai sửa, hoặc đội
 Thẻ [[Kế hoạch]] chia việc theo chặng, mỗi việc ghi người làm, người kiểm, ngày hẹn, phải làm gì, không được làm gì và xong khi nào. Chọn [[Theo người làm]] để xem ai đang giữ việc nào.
 
 1. Duyệt việc, rồi bấm [[Giao đội làm]] và chọn mức ưu tiên.
-2. Việc sang [[Duyệt việc]], ngăn [[Chờ đội nhận]]. Dòng trong kế hoạch tự đổi theo tình trạng thật, không phải nhập.
+2. Việc sang [[Duyệt việc]], ngăn **Chờ đội nhận**. Dòng trong kế hoạch tự đổi theo tình trạng thật, không phải nhập.
 3. Việc do người làm, ví dụ gặp luật sư, thì bấm [[Đánh dấu xong]].
 
 :::do
-Dòng việc hiện [[Chờ đội nhận]]. Bấm vào chữ đó là mở đúng việc ở Duyệt việc.
+Dòng việc hiện **Chờ đội nhận**. Bấm vào chữ đó là mở đúng việc ở Duyệt việc.
 :::
 
 ## Phiếu lệnh: đội nhận việc theo một mẫu

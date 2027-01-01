@@ -33,7 +33,7 @@ App.page('dac-ta', {
     const gui = async (b, cau) => { const k = await api.post(DT, b); App.toast(typeof cau === 'function' ? cau(k) : cau); await App.lamMoi(); return k; };
     /* ---------- Một phần ---------- */
     const nutChinh = r => r.tt !== 'duyet' ? html`<button type="button" class="nut chinh" data-duyet="${r.ma}">${icon('xong')}<span>Duyệt</span></button>`
-      : r.loai === 'ma' && !r.yc ? html`<button type="button" class="nut chinh" data-giao="${r.ma}">${icon('len')}<span>Giao đội làm</span></button>`
+      : r.loai === 'ma' && (!r.yc || r.yc.tt === 'loai') ? html`<button type="button" class="nut chinh" data-giao="${r.ma}">${icon('len')}<span>Giao đội làm</span></button>`
         : r.loai === 'nguoi' ? html`<button type="button" class="nut ${r.xong ? '' : 'chinh'}" data-xong="${r.ma}">${icon(r.xong ? 'lui' : 'xong')}<span>${r.xong ? 'Mở lại' : 'Đánh dấu xong'}</span></button>` : '';
     const nhac = r => html`${r.gop ? html`<p class="nhac">${icon('sua')}<span>Đã nhờ đội sửa: ${r.gop}</span></p>` : ''}${r.doi_sau ? html`<p class="nhac vang">${icon('canh')}<span>Nội dung đã đổi sau lần duyệt trước. Đọc lại rồi duyệt.</span></p>` : ''}${r.goc_moi ? html`<p class="nhac vang">${icon('canh')}<span>Đội vừa viết bản mới, màn vẫn đang dùng bản bạn sửa. Muốn lấy bản của đội thì mở nút ba chấm.</span></p>` : ''}`;
     const nut = r => html`<div class="dt-nut">${nutChinh(r)}<button type="button" class="nut" data-sua="${r.ma}">${icon('sua')}<span>Sửa</span></button><button type="button" class="nut" data-gop="${r.ma}">${icon('chat')}<span>Nhờ đội sửa</span></button><button type="button" class="nut-icon" data-them="${r.ma}" aria-haspopup="menu" aria-label="Việc khác với ${r.ma}" title="Việc khác">${icon('ba_cham')}</button></div>`;
@@ -43,7 +43,7 @@ App.page('dac-ta', {
     const sauCon = r => (r.sau || []).filter(m => cua[m] && !dtXong(cua[m]));
     const tinh = r => dtXong(r) ? html`<span class="tt tot">Đã xong</span>` : r.yc ? html`<a class="tt ${DT_VIEC[r.yc.tt]}" href="#so-yeu-cau?tab=duyet&ma=${r.yc.ma}">${r.yc.ten}</a>` : '';
     const viec = r => vien(r, html`, ${dtAi(r.ai)}${r.den ? html`, <span class="${LOC.tre(r) ? 'xau' : ''}">${LOC.tre(r) ? 'quá hẹn ' : 'hẹn '}${fmt.ngay(r.den)}</span>` : ''} ${tinh(r)}`, html`<p>${r.chu}</p>
-      <dl class="dt-so"><div><dt>Người làm</dt><dd>${dtAi(r.ai)}</dd></div><div><dt>Người kiểm</dt><dd>${r.kiem}</dd></div><div><dt>Cỡ việc</dt><dd>${r.co}</dd></div><div><dt>Hẹn xong</dt><dd>${r.den ? fmt.ngay(r.den) : 'Khi chạm mốc'}</dd></div></dl>
+      <dl class="dt-so"><div><dt>Người làm</dt><dd>${dtAi(r.ai)}</dd></div><div><dt>Người kiểm</dt><dd>${r.kiem}</dd></div><div><dt>Cỡ việc</dt><dd>${r.co}</dd></div><div><dt>Hẹn xong</dt><dd>${r.den ? fmt.ngay(r.den) : d.chang.find(c => c.k === r.chang)?.tu ? 'Chưa đặt ngày' : 'Khi chạm mốc'}</dd></div></dl>
       <div class="dt-ba">${dsCau('Phải làm', 'phai', 'xong', r.phai)}${dsCau('Không được làm', 'khong', 'dong', r.khong)}${dsCau('Xong khi', 'xong', 'diem', r.xong_khi)}</div>
       <p class="mo dt-lien">Theo đặc tả: ${r.sp.map((m, i) => html`${i ? ', ' : ''}<a href="#dac-ta" data-toi="${m}">${cua[m]?.ten || m}</a>`)}.${r.sau.length ? html` Làm sau: ${r.sau.map((m, i) => html`${i ? ', ' : ''}<a href="#dac-ta?the=ke-hoach" data-toi="${m}">${m} ${cua[m]?.ten || ''}</a>`)}.` : ''}</p>`);
     /* ---------- Bố cục ---------- */

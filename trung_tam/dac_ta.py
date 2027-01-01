@@ -23,7 +23,7 @@ def khoi_tao():
     nen.db().executescript("""
 CREATE TABLE IF NOT EXISTS dt_phan(
   ma TEXT PRIMARY KEY, du TEXT NOT NULL DEFAULT '', goc TEXT NOT NULL DEFAULT '', duyet TEXT NOT NULL DEFAULT '', duyet_luc TEXT NOT NULL DEFAULT '',
-  gop TEXT NOT NULL DEFAULT '', gop_dau TEXT NOT NULL DEFAULT '', yc TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '');
+  gop TEXT NOT NULL DEFAULT '', gop_dau TEXT NOT NULL DEFAULT '', gop_yc TEXT NOT NULL DEFAULT '', yc TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS dt_ls(id INTEGER PRIMARY KEY, ma TEXT NOT NULL, viec TEXT NOT NULL, du TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, boi INTEGER);
 CREATE INDEX IF NOT EXISTS dt_ls_ma ON dt_ls(ma, id);""")
 
@@ -85,6 +85,10 @@ def tat_ca():
     return ra, chang
 
 
+def lich_su(ma):
+    return rows(nen.db().execute('SELECT l.id,l.viec,l.du,l.luc,t.ten FROM dt_ls l LEFT JOIN tai_khoan t ON t.id=l.boi WHERE l.ma=? ORDER BY l.id DESC LIMIT ?', (ma, LS)))
+
+
 def _mot(d, ma, dau_):
     """(dòng đã lưu hoặc None, nội dung đang dùng). Nội dung khác bản người bấm đang đọc thì không làm."""
     if not isinstance(ma, str) or ma not in goc()[0]:
@@ -122,7 +126,7 @@ def _doc(ma, v):
         t = v.get(k)
         if not isinstance(t, str) or len(t.replace('\r', '').strip()) > DAI[k]:
             raise Loi(f'Nội dung dài quá {DAI[k]} ký tự' if isinstance(t, str) else 'Nội dung chưa đúng')
-        p[k] = chuoi(t.replace('\r', ''), DAI[k])
+        p[k] = chuoi(t.replace('\r', '') if k == 'chu' else ' '.join(t.split()), DAI[k])
         if len(p[k]) < 2:
             raise Loi('Tên, nội dung, người làm không được để trống')
     if ma.startswith('SP-'):
@@ -134,7 +138,7 @@ def _doc(ma, v):
         p[k] = [c for c in (chuoi(' '.join(c.split()), DAI_CAU) for c in ds) if c]
         if not p[k]:
             raise Loi('Phải làm, Không được làm, Xong khi đều cần ít nhất một dòng')
-    if v.get('co') not in CO or v.get('chang') not in {c['k'] for c in goc()[1]}:
+    if v.get('co') not in CO or not isinstance(v.get('chang'), str) or v['chang'] not in {c['k'] for c in goc()[1]}:
         raise Loi('Chọn cỡ việc và chặng')
     den = v.get('den')
     if not isinstance(den, str) or den and not _ngay(den):
@@ -198,9 +202,11 @@ def gop_y(uid, ma, dau_, chu):
     phieu = {'muc_tieu': f'Sửa phần {ma} theo góp ý của User', 'pham_vi': f'Chỉ phần {ma} trong trung_tam/ho-so-san-pham/', 'vi_du': '', 'phai': [chu[i:i + 300] for i in range(0, len(chu), 300)],
              'khong': ['Đổi phần khác', 'Ghi giá, tên khách, khóa vào tệp này'], 'xong': [f'Màn Hồ sơ sản phẩm hiện bản mới của {ma}, trạng thái Chờ duyệt']}
     with ghi() as d:
-        _mot(d, ma, dau_)
+        r, _ = _mot(d, ma, dau_)
+        if r and r['gop_dau'] == dau_ and (t := _tien_do([r['gop_yc']]).get(r['gop_yc'])) and t[1] not in ('loai', 'xong'):
+            raise Loi(f'Phần này đã nhờ đội sửa rồi, muốn ghi thêm thì sửa {t[0]} ở Duyệt việc', 409)
         k = _tao(d, uid, hoi, tieu, 'sua', phieu)
-        _ghi(d, uid, ma, 'gop', chu, gop=chu, gop_dau=dau_, duyet='', duyet_luc='')
+        _ghi(d, uid, ma, 'gop', chu, gop=chu, gop_dau=dau_, gop_yc=k['khoa'], duyet='', duyet_luc='')
     return {'ma': k['ma']}
 
 
@@ -231,7 +237,7 @@ def giao(uid, ma, dau_, uu):
         lien = '\n'.join(f'- {s}: {g[s]["ten"]}' for s in p['sp'] if s in g)
         tieu = f"{ma}: {p['ten']}"[:yc_sua.TIEU]
         muc = lambda t, k: t + ':\n' + '\n'.join('- ' + c for c in p[k])  # noqa: E731
-        hoi = Y.ghep(tieu, f"{p['chu']}\nNgười làm: {p['ai']}. Người kiểm: {p['kiem']}. Cỡ: {p['co']}." + (f" Hẹn: {p['den']}." if p['den'] else '')
+        hoi = Y.ghep(tieu, f"{p['chu']}\nNgười làm: {p['ai']}. Người kiểm: {p['kiem']}. Cỡ: {p['co']}." + (f" Hẹn: {dt.date.fromisoformat(p['den']):%d/%m/%Y}." if p['den'] else '')
                      + f"\n{muc('Phải', 'phai')}\n{muc('Không được', 'khong')}\n{muc('Xong khi', 'xong')}\nĐặc tả liên quan, đọc ở trung_tam/ho-so-san-pham/dac-ta.md:\n{lien}")[:Y.DAI]
         k = _tao(d, uid, hoi, tieu, 'de_xuat', phieu_cua(ma, p), uu)
         _ghi(d, uid, ma, 'giao', k['ma'], yc=k['khoa'])
@@ -257,7 +263,7 @@ def xem(x):
     if ma := x.q.get('ma'):
         if ma not in goc()[0]:
             raise Loi('Không có phần này', 404)
-        return {'ls': rows(nen.db().execute('SELECT l.id,l.viec,l.du,l.luc,t.ten FROM dt_ls l LEFT JOIN tai_khoan t ON t.id=l.boi WHERE l.ma=? ORDER BY l.id DESC LIMIT ?', (ma, LS)))}
+        return {'ls': lich_su(ma)}
     ds, chang = tat_ca()
     return {'ds': ds, 'chang': chang, 'co': CO, 'nay': nen.hom_nay(), 'uu': Y.UU}
 

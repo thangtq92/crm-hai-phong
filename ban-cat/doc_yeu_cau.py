@@ -84,8 +84,10 @@ def phieu(v):
     if not isinstance(p, dict) or P.loi(p, du=False):
         p = P.tach(v.get('hoi', ''), v.get('tieu') or '')
     dau = '. '.join(f'{t}: {P.sach(v[k])}' for k, t in (('loai', 'Loại'), ('nguoi_gui', 'Người gửi'), ('muc', 'Mức'), ('giao_cho', 'Giao cho')) if v.get(k))
+    if v.get('tu_giao'):
+        dau = 'TỰ GIAO: CRM tự tạo, chủ dự án CHƯA ĐỌC. You MUST dừng ở nhánh, You MUST NOT gộp vào main.\n' + dau
     anh = ', '.join(x['ten'] for x in v.get('anh') or [] if re.fullmatch(r'YC-\d+-\d+\.jpg', x['ten']))
-    return P.mot(v['ma'], v.get('hoi', ''), p, dau + '\n' if dau else '', f"\nẢnh của {v['ma']}: {anh}" if anh else '')
+    return P.mot(v['ma'], v.get('hoi', ''), p, dau + '\n' if dau else '', f"\nẢnh của {v['ma']}: {anh}" if anh else '', v.get('phieu_chot') is True)
 
 
 def main(a, goc=GOC):

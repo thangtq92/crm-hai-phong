@@ -56,7 +56,7 @@ def xem(x):
     Y._quyen(x)
     r = _viec(nen.db(), nen.so_nguyen(x.q.get('id'), 'Yêu cầu'))
     p, chinh = cua([r])[r['id']]
-    return {'id': r['id'], 'ma': Y.ma(r['id']), 'phieu': p, 'chinh': chinh, 'thieu': P.thieu(p), 'cau': dau(r['hoi']), 'chu': P.mot(Y.ma(r['id']), r['hoi'], p)}
+    return {'id': r['id'], 'ma': Y.ma(r['id']), 'phieu': p, 'chinh': chinh, 'thieu': P.thieu(p), 'cau': dau(r['hoi']), 'chu': P.mot(Y.ma(r['id']), r['hoi'], p, chot=chinh)}
 
 
 @route('POST', '/tt/api/so-yeu-cau/phieu', vai=('chu',))
