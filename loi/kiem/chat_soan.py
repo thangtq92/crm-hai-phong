@@ -3,7 +3,7 @@ import json
 import sqlite3
 import time
 
-from .chat import _mo
+from .chat import _mo, can_gio_vn
 from .chat_gia import KHOA_AI, KHOA_TK, ChatGia
 from .pos_gia_ghi import GiaGhi, cho, noi_day
 
@@ -35,6 +35,7 @@ def _luat(ok):
 
 
 def kiem(t):
+    can_gio_vn()
     ok, ql, s1, s2, q, pos, g = t.ok, t.ql, t.s1, t.s2, t.sql, GiaGhi(), ChatGia()
     _luat(ok)
     for mau, size, n in (('Đỏ đô', 'M', 50), ('Đỏ đô', 'L', 0), ('Xanh', 'M', 7), ('Xanh', 'L', 3)):
