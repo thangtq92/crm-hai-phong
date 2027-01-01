@@ -1,0 +1,54 @@
+[
+ {
+  "id": "th-0101-noi-website",
+  "phien": "Cloud 01/01, th, website",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chủ dự án giao thẳng trong phiên th",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3feWp7vpzxs29WeJPL",
+  "luc": "2027-01-01T10:47",
+  "ma": "viec/th-noi-website",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "th",
+  "hoi": "Đưa tất cả các nội dung bạn đề xuất thành kế hoạch và chức năng trên CRM, sau đó tổ chức Agent làm và giao việc thực hiện. Cần gì tôi sẽ duyệt và hỗ trợ.",
+  "ket_qua": "Đang làm: màn Website trong dự án Dịch vụ, gồm nối WordPress, đưa bài đã duyệt lên web, chấm SEO và AI tìm kiếm, đo sức khỏe trang, nạp kế hoạch sáu đợt.",
+  "loai_vd": "",
+  "van_de": "Chưa có.",
+  "giai_phap": "Làm theo thiết kế đăng WordPress đã lưu ngày 30/12, không đổi quyền, không đổi khai báo dự án.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, chốt đường gọi",
+    "luc": "2027-01-01T10:47"
+   },
+   {
+    "ten": "Viết phần máy",
+    "luc": "",
+    "ai": "lap-trinh-may"
+   },
+   {
+    "ten": "Viết phần màn",
+    "luc": "",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Soát bảo mật",
+    "luc": "",
+    "ai": "bao-mat"
+   },
+   {
+    "ten": "Kiểm đi thử",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Chủ dự án duyệt mở cổng ra website",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
