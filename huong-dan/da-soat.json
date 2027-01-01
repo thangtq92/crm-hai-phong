@@ -592,14 +592,16 @@
   "loi/web/js/dv-yeu-cau.js": "6d2e55ad869c"
  },
  "phong-marketing-va-media": {
-  "trung_tam/phong_marketing.py": "0f43190c9faa",
+  "trung_tam/mkt_gop.py": "0e02b1291bb4",
+  "trung_tam/web/js/loc-da.js": "1cfce52dc967",
+  "trung_tam/phong_marketing.py": "ec13e3019ea4",
   "trung_tam/phong_quang_cao.py": "0123ec9696e7",
   "trung_tam/doi_marketing.py": "3b1b288ed483",
   "trung_tam/doi_media.py": "6ab00e3fe636",
   "trung_tam/doi_quang_cao.py": "0803a8e4f93f",
   "trung_tam/web/js/phong-quang-cao.js": "530362e68f18",
-  "trung_tam/web/js/phong-marketing.js": "463338dbb2d7",
-  "trung_tam/web/js/pmk-buoc.js": "da6ae51cdcd0",
+  "trung_tam/web/js/phong-marketing.js": "1ad5e21c2738",
+  "trung_tam/web/js/pmk-buoc.js": "b6fc8109a679",
   "trung_tam/web/js/pmk-canh.js": "55b9e5ae6d92",
   "trung_tam/web/js/luong-canh.js": "776f571c6858",
   "loi/web/js/dv-tc.js": "c68cd56f0e04"

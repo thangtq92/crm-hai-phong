@@ -1,8 +1,9 @@
-# 11.4: Ấn phẩm AI điền giúp phiếu, menu gom theo chủ đề; kèm 11.2 Văn phòng Agent, hình kiểu ban đêm, 11.1 ba bối cảnh, 11.0 nhân sự AI có tên, 10.9 Xưởng ấn phẩm, 10.8 việc trực, 10.7 Hồ sơ dự án, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 gửi việc sang Claude, 10.3 ba phòng sáu bước
+# 11.5: lọc nhiều dự án ở ba phòng; kèm 11.4 Ấn phẩm AI điền giúp phiếu, menu gom theo chủ đề, 11.2 Văn phòng Agent, 11.1 ba bối cảnh, 11.0 nhân sự AI có tên, 10.8 việc trực, 10.7 Hồ sơ dự án, 10.6 Bản đồ 5D, 10.5 nhóm chat đội AI, 10.4 gửi việc sang Claude, 10.3 ba phòng sáu bước
 
 Cần hỏi: có, bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 11.4: không đổi quyền, giá, lương hay khai báo dự án, không mở cổng mới. Hạng mục Kế hoạch có thêm một cột, dữ liệu cũ tự nâng lúc mở. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
 
 **Cập nhật**
+- Phòng Marketing, Media, Quảng cáo mở lên là số của tất cả dự án. Ô lọc tích được nhiều dự án cùng lúc, có logo trước tên. Chỗ kẹt ghi rõ thuộc dự án nào, giao việc thì CRM hỏi giao vào dự án nào. [màn: phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
 - Đặt ấn phẩm chỉ cần ghi tên sản phẩm và vài dòng mô tả, AI điền sẵn cả phiếu theo ba phương án. Chưa ưng thì Tạo lại cả phiếu hoặc đổi riêng từng ô, ô đã sửa tay được giữ nguyên. Giá, bằng chứng chưa có thì để trống, không tự nghĩ ra. [màn: an-pham; dự án: tat-ca]
 - Đặt xong, đơn tự có một hạng mục trong Kế hoạch và đi theo từng bước. Duyệt Đạt thì mở tiếp việc đem ra dùng, kèm ghi kết quả và bài học để lần sau AI gợi ý sát hơn. [màn: an-pham, ke-hoach; dự án: tat-ca]
 - Đặt và xem ấn phẩm ngay ở Phòng Marketing, Phòng Media trong Quản trị, không phải sang từng dự án. Thợ landing page chuyển về Phòng Marketing. [màn: phong-marketing, phong-media; dự án: trung-tam]
