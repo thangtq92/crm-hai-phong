@@ -22,7 +22,7 @@
   const oSo = (D, s, k) => { const nay = k === 'nay', truoc = nay ? 'hôm qua' : 'kỳ trước', cty = s === D.cty; return Tam.nhom({ nhan: 'Số của kỳ đang xem', ds: [
     { ten: cty ? 'Doanh số công ty' : 'Doanh số của tôi', icon: 'tien', mau: 'xanh', so: s.tien == null ? '–' : gonTien(s.tien), phu: s.tien == null ? 'Chưa có số' : lech(s.tien, s.tien_truoc, truoc), giai: s.tien == null ? '' : fmt.tien(s.tien) },
     { ten: 'Đơn đã chốt', icon: 'don', mau: 'la', so: s.don == null ? '–' : s.don, phu: s.don > 0 && s.tien ? `Trung bình ${gonTien(s.tien / s.don)} một đơn` : '' },
-    { ten: 'Khách mới', icon: 'khach', mau: 'tim', so: s.khach == null ? '–' : s.khach, phu: cty ? '' : `${fmt.so(s.lien_he)} lượt liên hệ` },
+    { ten: 'Khách mới', icon: 'khach', mau: 'tim', so: (cty ? s.khach : s.khach_moi) ?? '–', phu: cty ? '' : `${fmt.so(s.lien_he)} lượt liên hệ` },
     ...(cty ? [] : [{ ten: 'Khách cần gọi', icon: 'goi', mau: 'troi', so: s.viec_nay, phu: `${fmt.so(s.xong)} việc đã xong` },
       { ten: 'Việc khách quá hạn', icon: 'dong_ho', mau: s.qua_han ? 'do' : 'xam', so: s.qua_han, phu: s.qua_han ? 'Làm trước việc khác' : 'Không có, rất tốt' }])] }); };
 
@@ -30,9 +30,9 @@
     cot: bay.map(x => ({ nhan: x[0] === homNay() ? 'Hôm nay' : fmt.ngayNgan(x[0]), so: x[2], chu: fmt.tien(x[2]) })),
     duoi: (() => { const max = bay.reduce((a, b) => b[2] > a[2] ? b : a), n = bay.filter(x => x[2] > 0).length; return [[gonTien(bay.reduce((t, x) => t + x[2], 0) / 7), 'trung bình ngày'], [gonTien(max[2]), max[2] ? 'cao nhất, ' + fmt.ngayNgan(max[0]) : 'cao nhất'], [`${n}/7`, 'ngày có đơn']]; })() }) : '';
 
-  const theViec = V => { const nay = V.nay, tre = V.mo.filter(v => v.han < nay), ds = [...V.mo].sort((a, b) => (a.han > b.han) - (a.han < b.han)).slice(0, 5), tong = V.mo.length + V.chat.tong + V.cho_duyet.length;
+  const theViec = V => { const nay = V.nay, tre = V.mo.filter(v => v.tre), ds = [...V.mo].sort((a, b) => (a.han > b.han) - (a.han < b.han)).slice(0, 5), tong = V.mo.length + V.chat.tong + V.cho_duyet.length;
     return Tam.the({ icon: 'viec', ten: 'Việc được giao', nut: html`<a href="#muc-tieu?tab=toi">Xem hết</a>` }, html`<p class="tto-dem"><span><b class="so">${V.mo.length + V.chat.tong}</b>đang làm</span><span class="${tre.length ? 'xau' : ''}"><b class="so">${tre.length}</b>trễ hạn</span><span><b class="so">${V.xong_tuan}</b>xong tuần này</span>${V.cho_duyet.length ? html`<a href="#muc-tieu?tab=toi"><b class="so">${V.cho_duyet.length}</b>chờ tôi duyệt</a>` : ''}</p>
-      ${ds.length ? html`<ul class="tto-viec">${ds.map(v => html`<li><button type="button" data-viec="${v.id}"><span>${v.ten}</span><small class="${v.han < nay ? 'xau' : v.han === nay ? 'nay' : ''}">${hanChu(v.han)}</small></button></li>`)}</ul>` : html`<p class="mo tto-khong">${tong ? 'Việc của bạn đang ở phần chat hoặc chờ duyệt.' : 'Chưa có việc nào được giao. Muốn tự ghi việc cho mình thì bấm Xem hết.'}</p>`}<p><a href="#muc-tieu?tab=ngay">Việc chính hôm nay, chỗ đang vướng</a></p>`); };
+      ${ds.length ? html`<ul class="tto-viec">${ds.map(v => html`<li><button type="button" data-viec="${v.id}"><span>${v.ten}</span><small class="${v.tre ? 'xau' : v.tt < 2 && v.han === nay ? 'nay' : ''}">${v.tt === 2 ? 'Chờ duyệt' : hanChu(v.han)}</small></button></li>`)}</ul>` : html`<p class="mo tto-khong">${tong ? 'Việc của bạn đang ở phần chat hoặc chờ duyệt.' : 'Chưa có việc nào được giao. Muốn tự ghi việc cho mình thì bấm Xem hết.'}</p>`}<p><a href="#muc-tieu?tab=ngay">Việc chính hôm nay, chỗ đang vướng</a></p>`); };
 
   const theCong = D => D.cong ? Tam.the({ icon: 'lich', ten: 'Công tháng này tới hôm nay', nut: html`<a href="#bang-cong">Bảng công</a>` }, html`<div class="tto-cong">${Tam.vong({ pt: D.cong.chuan ? D.cong.cong * 100 / D.cong.chuan : 0, so: fmt.so(D.cong.cong), chu: D.cong.chuan ? `trên ${fmt.so(D.cong.chuan)} công` : 'công', mau: '#1c9a6c' })}
       <dl><div><dd class="so">${D.cong.chuoi}</dd><dt>ngày liền đúng giờ</dt></div><div><dd class="so">${fmt.so(D.cong.gio)}</dd><dt>giờ đã làm</dt></div><div><dd class="so ${D.cong.muon ? 'xau' : ''}">${D.cong.muon}</dd><dt>lần đi muộn</dt></div></dl></div>`)

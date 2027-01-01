@@ -107,7 +107,7 @@ const Hinh = (() => {
     return html`<section class="khoi">${dau('Xếp hạng nhân viên', den, MUC['nhan-su'], ghi)}${buc}${con.length ? bang('Nhân viên', ['Chốt', 'Quá hạn'], con.map(x => ({
       ten: x.name, dd: dd(x), dt: x.doanh_thu, href: nguoi(x),
       o: x.pos ? html`<td class="phai-chu so mo" colspan="2">${fmt.so(x.don)} đơn</td>` : html`<td class="phai-chu so" title="${fmt.so(x.chot)}/${fmt.so(x.data_moi)} khách mới có đơn">${fmt.pt(x.chot, x.data_moi)}</td><td class="phai-chu so ${x.viec_qua_han ? 'qua-han' : 'mo'}">${fmt.so(x.viec_qua_han)}</td>`,
-    }))) : co.length || ql?.doanh_thu ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}${ghiQL(ql)}</section>`;
+    }))) : co.length || ql?.doanh_thu ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}${ghiQL(ql)}${ghiChuaRo(ds, pos)}</section>`;
   };
 
   /* Năm nguồn đứng đầu, phần còn lại gộp một dòng, bấm mới mở. Logo thay tên; hai nguồn chung logo thì App.oNguon kèm tên gọn đủ để phân biệt */

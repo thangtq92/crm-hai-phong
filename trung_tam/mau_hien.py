@@ -20,7 +20,7 @@ def vinh_danh(mat):
 def ca_nhan(cac_ngay):
     """Số của một ngày bán hàng bình thường, cho tài khoản chưa vào dự án nào."""
     tien = (6_200_000, 7_900_000, 5_400_000, 8_800_000, 9_600_000, 7_100_000, 8_450_000)
-    return {'tien': tien[-1], 'don': 11, 'tien_truoc': tien[-2], 'khach': 14, 'lien_he': 46, 'viec_nay': 18, 'qua_han': 2, 'xong': 27, 'lai': 3_200_000}, [[n, round(t / 770_000), t] for n, t in zip(cac_ngay, tien)]
+    return {'tien': tien[-1], 'don': 11, 'tien_truoc': tien[-2], 'khach': 14, 'khach_moi': 14, 'lien_he': 46, 'viec_nay': 18, 'qua_han': 2, 'xong': 27, 'lai': 3_200_000}, [[n, round(t / 770_000), t] for n, t in zip(cac_ngay, tien)]
 
 
 @route('POST', '/tt/api/mau-hien', vai=('chu',))

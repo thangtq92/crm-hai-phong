@@ -6,7 +6,7 @@ from .gom import _cong
 from .nen import Loi, bay_gio, hom_nay, route, rows
 
 XEM_CTY = ('chu', 'lanh_dao', 'ke_toan')
-SO = toan_canh.SO
+SO = (*toan_canh.SO, 'khach_moi')  # khach: khách đang giữ; khach_moi: khách tạo trong kỳ
 
 
 def _cua_minh(x, tu, den):

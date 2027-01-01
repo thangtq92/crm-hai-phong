@@ -620,6 +620,8 @@ const maSale = v => v === 'ql' ? v : Number(v) || '';
 const tachQL = (ds, cot) => { const ql = ds.filter(x => laQL(x.id)); return [ds.filter(x => !laQL(x.id)), ql.length ? { id: 'ql', name: 'Quản lý', ...Object.fromEntries(cot.map(c => [c, ql.reduce((t, x) => t + (x[c] || 0), 0)])) } : null]; };
 /* Dòng ghi chú dưới bảng xếp hạng, để các dòng cộng lại vẫn khớp tổng */
 const ghiQL = ql => ql?.doanh_thu ? html`<p class="mo nho-chu ghi-ql">Quản lý: ${fmt.tien(ql.doanh_thu)}, ${fmt.so(ql.so_don)} đơn. Có trong tổng, không xếp hạng.</p>` : '';
+/* Đơn không gắn với tài khoản nào (id 0), cùng số với dòng này ở báo cáo Nhân sự. pos: phần đã xếp hạng theo tên ghi ở nơi bán */
+const ghiChuaRo = (ds, pos = []) => { const x = ds.find(i => !i.id), co = pos.reduce((t, i) => t + i.doanh_thu, 0); return x?.doanh_thu ? html`<p class="mo nho-chu ghi-ql">Chưa rõ người bán: ${fmt.tien(x.doanh_thu)}, ${fmt.so(x.so_don)} đơn. Có trong tổng, ${co > 0 ? `đã xếp hạng ${fmt.tien(co)} theo tên ghi ở nơi bán` : 'không xếp hạng'}.</p>` : ''; };
 /* Số lượng đi kèm chữ luôn để trong ngoặc: Gọi điện (49) */
 const dem = n => html`<span class="dem so">(${fmt.so(n)})</span>`;
 /* Dòng bảng bấm vào là mở, trong dòng không có nút nào làm việc đó: thêm tabindex="0" data-enter vào <tr> để Tab tới được, Enter thì như bấm chuột */

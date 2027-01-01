@@ -24,6 +24,8 @@ Trong thẻ Việc được giao có dòng [[Việc chính hôm nay, chỗ đang
 
 Thấy chỗ nào khó dùng thì mở [[Sổ yêu cầu]] ngay dưới Trang của tôi để [góp ý, báo lỗi](gop-y-phan-mem).
 
+Ô [[Khách mới]] đếm khách được thêm trong kỳ đang xem, không phải tổng khách bạn đang giữ. Thẻ Việc được giao chỉ tính trễ với việc chưa nộp. Việc đã nộp thì ghi Chờ duyệt.
+
 Ô [[Việc khách quá hạn]] có số đỏ thì làm trước việc khác: khách đã chờ từ hôm trước.
 
 :::quan-ly
