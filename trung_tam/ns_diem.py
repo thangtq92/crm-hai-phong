@@ -38,6 +38,9 @@ def xoa_nho():
     _nho.clear()
 
 
+N.KHI_DOI_CONG.append(xoa_nho)
+
+
 def luc():
     return N.gio().isoformat(timespec='seconds')
 

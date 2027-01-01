@@ -54,6 +54,7 @@ Tìm nhanh: gõ tên, chọn phòng hoặc dự án. Bấm chữ Công, Trễ, N
 
 - [[Thiếu công]] so công hưởng lương với mức phải có, cả hai đều tính tới hết hôm qua. Công hôm nay, ngày phép và ngày lễ sắp tới không bù vào. Nghỉ không lương cũng làm thiếu công.
 - Bấm vào tên để mở lịch của một người, xem các [[Ngày cần xem]]. Bấm [[Người sau]] để sang người kế tiếp.
+- Khi lọc theo phòng, các ô số và biểu đồ của cả tháng chỉ tính người có phòng chính ở đó. Người kiêm nhiệm vẫn hiện trong bảng, nhưng không hiện khi bấm một ô số.
 - Lọc theo dự án lấy người đang vào được dự án đó lúc này. [[Tải Excel]] chỉ tải những người đang tìm, đang lọc theo phòng và dự án.
 
 1. Duyệt hết đơn đang chờ của tháng.
@@ -85,6 +86,7 @@ duyet | [[Duyệt lương]] | Duyệt xong thì nhân viên thấy phiếu lươ
 | Kế toán | Trả lương xong thì bấm [[Ghi ngày trả]] |
 
 - Màn báo [[Cần xử lý trước khi trình]] thì bấm từng dòng để xử lý, ví dụ người chưa có mức lương.
+- [[Tải Excel]] tải đúng phòng đang lọc, tên tệp ghi rõ phòng. Cần cả công ty thì chọn Tất cả phòng trước.
 - Trên điện thoại, Cách tính, Mức đóng và Tải Excel nằm trong nút ba gạch ở đầu màn.
 - Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ.
 - Sửa số sau khi trình thì phải trình lại.

@@ -518,10 +518,20 @@ def cua_toi(x):
 
 
 # ---------- Excel ----------
+def _ten_phong(id_):
+    p = one(N.db().execute('SELECT ten FROM phong WHERE id=?', (id_,)))
+    if not p:
+        raise Loi('Không tìm thấy phòng này', 404)
+    return p['ten']
+
+
 @route('GET', '/tt/api/ns/luong/excel', vai=XEM)
 def excel(x):
     t = N.thang(x.q.get('thang') or N.nay()[:7])
+    phong = BC._loc(x)
+    ten_phong = _ten_phong(phong) if phong else ''
     ds, c, _ = bang(t)
+    ds = [r for r in ds if not phong or r['nv']['phong_id'] == phong]  # đúng những người đang hiện trên màn
     cot = [('Mã', 9), ('Họ tên', 24), ('Phòng', 13), ('Lương tháng', 14), ('Công chuẩn', 11), ('Công hưởng lương', 17), ('Lương theo công', 16), ('Phụ cấp', 13), ('Làm thêm', 13), ('Hoa hồng', 13), ('Thưởng, cộng khác', 17), ('Tổng thu nhập', 15),
            ('Thu nhập chịu thuế', 18), ('BHXH 8%', 12), ('BHYT 1,5%', 12), ('BHTN 1%', 12), ('Giảm trừ gia cảnh', 17), ('Thu nhập tính thuế', 18), ('Thuế TNCN', 12), ('Tạm ứng', 12), ('Trừ khác', 12), ('Thực lĩnh', 15), ('Công ty đóng BH, công đoàn', 26), ('Tổng chi phí', 15), ('Ghi chú', 50), ('Kiêm nhiệm', 30)]
     qd = c['du_lieu']['qd'] if c else quy_dinh(t)
@@ -540,4 +550,4 @@ def excel(x):
             tong[3 + i] += v
     if len(dong) > 1:
         dong.append(tong)
-    return N.xlsx(f'Bảng lương {t[5:]}-{t[:4]}' + ('' if c else ' (tạm tính)'), dong, [w for _, w in cot])
+    return N.xlsx(f'Bảng lương {t[5:]}-{t[:4]}' + (f', phòng {ten_phong}' if phong else '') + ('' if c else ' (tạm tính)'), dong, [w for _, w in cot])
