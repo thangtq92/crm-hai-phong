@@ -1,0 +1,30 @@
+[
+ {
+  "id": "lc-0101-xuong-an-pham",
+  "luc": "2027-01-01T07:19",
+  "phien": "Cloud 01/01, lc, Xưởng ấn phẩm",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "ma": "claude/project-thread-8nqazk",
+  "hoi": "Giờ bạn đưa vào tính năng hệ thống và built thành đội Agent xử lý mấy việc trên (làm ảnh, landing page, slide, báo cáo), sau này tôi phải làm việc rất nhiều về tư liệu Media và landing page cũng như báo cáo.",
+  "ket_qua": "Đang làm màn Xưởng ấn phẩm trong dự án Dịch vụ: đặt ảnh, landing, slide, báo cáo; bốn thợ Agent làm, hai người soát chéo, người duyệt chốt. Tệp mới: dv_ap*.py, api_dv_ap.py, dv-ap*.js.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Dùng lại máy chạy của Trợ lý chuyên môn, không dựng đường gọi AI thứ hai.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "duyet": [],
+  "tien_trinh": [
+   {"ten": "Nhận việc, chốt thiết kế", "luc": "2027-01-01T07:24"},
+   {"ten": "Viết xong máy chủ và màn", "luc": ""},
+   {"ten": "Kiểm thử, soát bảo mật", "luc": ""},
+   {"ten": "Vào main", "luc": ""},
+   {"ten": "Lên Golive", "luc": ""}
+  ]
+ }
+]
