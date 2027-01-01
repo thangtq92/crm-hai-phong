@@ -1,0 +1,50 @@
+[
+ {
+  "id": "qt-0101-len-11-7",
+  "luc": "2027-01-01T16:18",
+  "phien": "Chat 01/01, đưa 11.7 lên",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude",
+  "nguon_link": "",
+  "nhom": "golive",
+  "tt": "dang",
+  "tk": "qt",
+  "ma": "viec/qt-len-ban-11-7",
+  "hoi": "Có bản nào mới trên Git thì đẩy lên Golive. Sau khi nghe 11.7 còn thiếu kiểm thử: đẩy lên đi.",
+  "ket_qua": "Nhận 11.7 của lc (nhánh viec/lc-len-don-crm, mã e8d9f29e), làm nốt phần kiểm thử riêng, soát bài hướng dẫn, ghi Sổ rồi gộp.",
+  "loai_vd": "cho",
+  "van_de": "Nhánh 11.7 chưa có dòng Sổ, chưa có người kiểm riêng, 9 bài hướng dẫn chưa soát lại, GitHub chưa kiểm.",
+  "giai_phap": "Soát 9 bài, sửa một câu lỗi thời ở bài Đối chiếu POS. Giao agent kiểm thử luồng bật đẩy đơn và bố cục mới.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "duyet": [],
+  "ban": "11.7",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "thử bật đẩy đơn tại chỗ trên máy chủ tạm và bố cục mới",
+    "ket_qua": "đang chạy"
+   }
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhận nhánh, đọc mã, chạy bộ kiểm",
+    "luc": "2027-01-01T16:25"
+   },
+   {
+    "ten": "Kiểm thử riêng",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án duyệt lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
