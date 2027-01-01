@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from . import cau_hinh, nen, phieu_lenh, so_yeu_cau as S, yc_anh as A, yc_bao, yc_ls_ghi as G, yc_phien_mo, yc_phieu, yc_quyet as Q
+from . import cau_hinh, nen, phieu_lenh, so_yeu_cau as S, yc_anh as A, yc_bao, yc_ls_ghi as G, yc_phien_mo, yc_phieu, yc_quyet as Q, yc_tl_ghi as TL
 from .nen import VAI, Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 NOI_THU = None  # bài kiểm thay bằng hàm trả chữ, không gọi mạng
@@ -43,6 +43,7 @@ CREATE INDEX IF NOT EXISTS yc_tt ON yc_muc(tt, id);""")
     nen.db().execute('CREATE INDEX IF NOT EXISTS yc_nguoi ON yc_muc(nguoi, luc) WHERE nguoi IS NOT NULL')
     A.khoi_tao()
     G.khoi_tao()
+    TL.khoi_tao()
     yc_phieu.khoi_tao()
 
 
@@ -202,7 +203,7 @@ def _da_xong():
     """Số mục mà sổ đã ghi là làm xong: mã ở trường duyet của dòng, hoặc mục lấy từ chính dòng đó."""
     xong = [d for d in map(S.da_len, S.doc()) if d['tt'] == 'xong']
     dong = {'so:' + d['id'] for d in xong}
-    return {int(m[3:]) for d in xong for m in d.get('duyet', [])} | {r['id'] for r in nen.db().execute("SELECT id,khoa FROM yc_muc WHERE nguon='so' AND tt<>'xoa'") if r['khoa'] in dong}
+    return {int(m[3:]) for d in xong for m in d.get('duyet', [])} | {r['id'] for r in nen.db().execute("SELECT id,khoa FROM yc_muc WHERE nguon='so' AND tt<>'xoa'") if r['khoa'] in dong} | TL.da_xong()
 
 
 def _loi_tu_gom():
@@ -225,11 +226,13 @@ def danh_sach(tt, trang, moi, mot=None):
     xep = 'uu,doi,id' if tt == 'hang' else ('' if tt == 'xong' else 'uu,') + 'CASE WHEN doi>luc THEN doi ELSE luc END DESC,id'
     ds = rows(d.execute(f'SELECT b.*,t.ten,t.anh avt,t.gioi FROM (SELECT * FROM {bang} WHERE tt=? AND (? IS NULL OR id=?) ORDER BY {xep} LIMIT ? OFFSET ?) b LEFT JOIN tai_khoan t ON t.id=b.nguoi ORDER BY {xep}', (xong, tt, mot, mot, moi, (trang - 1) * moi)))
     lan = one(d.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_gom'"))
-    anh, quyet = A.cua([r['khoa'] for r in ds]), Q.cho()
+    anh, quyet, tl = A.cua([r['khoa'] for r in TL.gan(ds)]), Q.cho(), TL.ids()
     from .kd_tu_giao import lo_giao  # tệp đó đọc lại tệp này
-    san = [r['id'] for r in d.execute(f"SELECT id FROM {bang} WHERE tt=? AND (tt='hang' OR phien='') ORDER BY uu,doi,id LIMIT ?", (xong, tt, TOI_DA_MUC))] if tt in ('hang', 'gui') else []
+    # việc của dự án không giao đội phần mềm: bỏ trước khi tính lô, việc mới chép lệnh và số việc chờ
+    trong = [r['id'] for r in d.execute(f"SELECT id FROM {bang} WHERE tt=?", (xong, tt))] if tt in ('hang', 'gui') else []
+    san = [r['id'] for r in d.execute(f"SELECT id FROM {bang} WHERE tt=? AND (tt='hang' OR phien='') ORDER BY uu,doi,id LIMIT ?", (xong, tt, TOI_DA_MUC)) if r['id'] not in tl] if trong else []
     lo, rieng = lo_giao(san)
-    return {'chep': san[:MOI_LAN] if tt == 'gui' else [], 'lo': lo, 'rieng': [ma(i) for i in rieng], 'ds': [{**{k: v for k, v in r.items() if k not in ('khoa', 'ten', 'avt', 'gioi')}, 'nguoi': {'ten': r['ten'] or 'Đã nghỉ', 'anh': r['avt'] or '', 'gioi': r['gioi'] or ''} if r['nguoi'] else None, 'quyet': Q.cau(r['khoa'], quyet), 'mo': mo_ta(r), 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'gom_loi': _loi_tu_gom(), 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'loai': LOAI, 'tai_lieu': cau_hinh.lay('tai_lieu') + '/edit'}
+    return {'chep': san[:MOI_LAN] if tt == 'gui' else [], 'lo': lo, 'rieng': [ma(i) for i in rieng], 'doi': len(set(trong) - tl), 'ds': [{**{k: v for k, v in r.items() if k not in ('khoa', 'ten', 'avt', 'gioi')}, 'nguoi': {'ten': r['ten'] or 'Đã nghỉ', 'anh': r['avt'] or '', 'gioi': r['gioi'] or ''} if r['nguoi'] else None, 'quyet': Q.cau(r['khoa'], quyet), 'mo': mo_ta(r), 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'gom_loi': _loi_tu_gom(), 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'loai': LOAI, 'tai_lieu': cau_hinh.lay('tai_lieu') + '/edit'}
 
 
 def _cac_muc(d, ids):
@@ -279,6 +282,7 @@ def lenh(ds, nguoi, luc):
 
 def gui(u, ids):
     """Chỉ mục đã duyệt mới ra lệnh được. Trả {chu} và chuyển mục sang Đã giao đội."""
+    TL.chan(ids)
     with ghi() as d:
         ds, luc = _cac_muc(d, ids), bay_gio()
         if any(r['tt'] not in ('hang', 'gui') for r in ds):
@@ -304,7 +308,7 @@ def cac_ma(ids, tran):
 
 @route('GET', '/tt/api/so-yeu-cau/duyet', vai=('chu',))
 def xem(x):
-    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, phien, uu, sua, tt, anh, quyet: {dong, hoi, de_xuat, dau}|null, tra: câu đã trả lời}], anh_tt:{dang, loi}, chep: [số việc mới chép lệnh, chưa có phiên, chỉ có ở ngăn gui, tối đa MOI_LAN], lo: [số việc nút Giao lấy khi chưa chọn gì], rieng: [mã việc CRM tự tạo nên không nằm trong lo, phải giao riêng], tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
+    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, phien, uu, sua, tt, anh, quyet: {dong, hoi, de_xuat, dau}|null, tra: câu đã trả lời}], anh_tt:{dang, loi}, chep: [số việc mới chép lệnh, chưa có phiên, chỉ có ở ngăn gui, tối đa MOI_LAN], lo: [số việc nút Giao lấy khi chưa chọn gì], rieng: [mã việc CRM tự tạo nên không nằm trong lo, phải giao riêng], doi: số việc của đội phần mềm trong ngăn hang, gui (không tính việc làm ở dự án; chep, lo, rieng cũng vậy), ds còn có tl, xem yc_tl_ghi.gan, tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
     _quyen(x)
     tt, trang, moi = x.q.get('tt') or 'moi', so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
     if tt not in TT or not 1 <= trang <= 10_000 or not 1 <= moi <= S.MOI_TOI_DA:

@@ -7,7 +7,7 @@ import datetime as dt
 import json
 import logging
 
-from . import kd_tu_giao, nen, nv_ai_ca as CA, nv_ai_chat as CHAT
+from . import kd_tu_giao, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_khoa
 from .nen import bay_gio, chen, ghi, hom_nay, lui_ngay, one, rows, sua
 
 TEN = {'mkt': 'HPG - Phòng Marketing', 'media': 'HPG - Phòng Media', 'qc': 'HPG - Phòng Quảng cáo'}
@@ -74,7 +74,7 @@ def lap(doi):
         d.execute('UPDATE rieng SET gia_tri=? WHERE khoa=?', (str(pid), khoa))
         truong = CA.TRUONG[doi]
         goc = noi(d, pid, truong, '\n'.join([f"Chào mừng <@{chu}>{f', <@{kem}>' if kem else ''} và {len(tk)} nhân sự AI vào nhóm {TEN[doi]}.",
-                                             'Trong ngày, chỗ nào có số báo kẹt thì tôi giao ngay cho đúng người, mỗi việc một chủ đề. Xong thì người soát đo lại rồi mới khép.', CACH_GOI]
+                                             'Trong ngày, chỗ nào có số báo kẹt thì tôi giao ngay cho đúng người, mỗi việc một chủ đề. Xong thì người soát đo lại rồi mới khép.', cach_goi()]
                                             + ([] if kem else [f'<@{chu}> bấm Thêm người giúp tôi nhé, tôi chưa tìm được đúng tài khoản của người cần mời cùng.'])))
         for v in CA.DOI[doi].VAI if goc else ():
             if v['ma'] != truong:
@@ -83,7 +83,12 @@ def lap(doi):
     T.danh_thuc(ai)
 
 
-CACH_GOI = 'Nhắc tên một nhân sự AI kèm việc cần làm: việc vào Sổ yêu cầu, có người duyệt là đội nhận. Hỏi "tới đâu rồi" thì trả lời theo sổ việc. Chúng tôi chưa trò chuyện tự do được.'
+CACH_GIAO = 'Nhắc tên một nhân sự AI kèm việc cần làm: việc vào Sổ yêu cầu, có người duyệt là đội nhận. Việc có sẵn trong Kế hoạch của dự án thì giao thẳng ở đó. Hỏi "tới đâu rồi" thì trả lời theo sổ việc.'
+
+
+def cach_goi():
+    """Nói đúng tình trạng lúc này: trò chuyện bằng AI chỉ có khi đã gắn khóa, bật và còn mức tiền."""
+    return CACH_GIAO + (' Hỏi câu khác kèm tên thì chúng tôi trả lời bằng AI.' if nv_ai_khoa.san() else ' Phần trò chuyện tự do chưa bật, người duyệt bản bật ở màn Báo cáo đội AI.')
 
 
 def bao_cach_goi():
@@ -94,7 +99,7 @@ def bao_cach_goi():
         return
     with ghi() as d:
         if d.execute("INSERT OR IGNORE INTO rieng VALUES('ai_bao_nghe',?)", (bay_gio(),)).rowcount:
-            noi(d, pid, 'truong', 'Từ hôm nay đội đọc được tin nhắc tên. ' + CACH_GOI)
+            noi(d, pid, 'truong', 'Từ hôm nay đội đọc được tin nhắc tên. ' + cach_goi())
     T.danh_thuc(T.nguoi_trong(pid))
 
 

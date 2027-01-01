@@ -87,7 +87,7 @@ def _chao_dau(d, pid, chu, kem):
     loi = [f"Chào mừng <@{chu}>{f', <@{kem}>' if kem else ''} và {len(tk) - 1} nhân sự AI vào nhóm {TEN}.",
            'Mỗi việc một chủ đề: tôi giao, người nhận báo khi xong, người soát trả lời đạt hay chưa. Vướng thì nhắc tên nhau ngay tại đây.',
            'Sáng có danh sách việc, cuối ngày có tổng kết.',
-           f'<@{chu}> giữ hai cổng: duyệt yêu cầu và duyệt đưa lên. ' + PH.CACH_GOI]
+           f'<@{chu}> giữ hai cổng: duyệt yêu cầu và duyệt đưa lên. ' + PH.cach_goi()]
     if not kem:
         loi.append(f'<@{chu}> bấm Thêm người giúp tôi nhé, tôi chưa tìm được đúng tài khoản của người cần mời cùng.')
     goc = T.ghi_tin(d, pid, tk['truong'], '\n'.join(loi))[0]

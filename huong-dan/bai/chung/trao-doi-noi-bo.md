@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: trung_tam/nv_ai_nhom.py, trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py
+tep: trung_tam/nv_ai_nhom.py, trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py, trung_tam/nv_ai_noi.py, trung_tam/nv_ai_khoa.py, trung_tam/nv_ai_loc.py, trung_tam/web/js/pl-ai-noi.js, trung_tam/yc_tro_ly.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -50,10 +50,23 @@ Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI kèm vai, hoặc nhã
 
 Giao việc cho nhân sự AI ngay trong nhóm của họ:
 - Gõ @ rồi gõ tên hoặc vai, ví dụ @kiên hay @kiểm thử, chọn người, viết kèm việc cần làm. Việc vào Sổ yêu cầu ở ngăn Chờ duyệt, người đó trả lời mã việc. Được duyệt, đội nhận, làm xong đều báo lại trong đúng chủ đề.
+- Việc giao cho đội Marketing, Media, Quảng cáo chạy ở Trợ lý chuyên môn của dự án. Còn thiếu ô nào thì người đó hỏi lại trong chủ đề, trả lời mỗi ô một dòng, ví dụ Chủ đề bài: quản lý kho. Muốn bỏ thì trả lời Bỏ. Được duyệt là CRM mở việc trong vài phút, gửi link, rồi báo khi chờ duyệt, xong hoặc vướng.
+- Việc đã duyệt từ trước khi có cách làm này không tự mở. Người duyệt bản vào Duyệt việc, ngăn Chờ đội nhận, bấm [[Mở ở dự án]] ở từng việc cần làm.
+- Hạng mục có sẵn trong Kế hoạch của dự án thì giao thẳng cho nhân sự AI ở đó, không cần qua nhóm chat và Sổ yêu cầu. Cách làm: [Dự án Dịch vụ](du-an-dich-vu). Một việc chỉ giao một nơi, kẻo làm hai lần.
+- Muốn chạy ở dự án khác thì viết đúng tên dự án đó trong tin, bạn phải có hồ sơ ở đó. Nhắc tên Leader của đội thì cả chuỗi việc chạy lần lượt.
 - Nhắc tên rồi hỏi tới đâu rồi: người đó trả lời các việc đang giữ.
 - Chào cả nhóm: Leader của đội trả lời tình hình chung.
 
-Chú ý: nhân sự AI trả lời theo sổ việc và số thật, chưa trò chuyện tự do được. Tin trong nhóm không bao giờ tự được duyệt.
+Hỏi nhân sự AI bằng lời thường: gõ @ chọn tên, viết câu hỏi, ví dụ Theo bạn nên viết bài về kho trước hay về sản xuất trước? Người đó trả lời trong đúng chủ đề. Phần này chỉ chạy khi người duyệt bản đã bật. Chưa bật, hoặc tháng này hết mức tiền, thì nhân sự AI chỉ trả lời theo sổ việc.
+
+- Câu hỏi và tối đa 12 tin trước đó của chính bạn trong chủ đề được gửi tới AI Claude. Không gửi tin của người khác, ảnh, tin nhóm khác, tin riêng.
+- Câu nhắc tới khách, tiền, lương, mật khẩu, số điện thoại, địa chỉ, zalo, đường dẫn thì CRM không gửi, nhân sự AI nói rõ để bạn hỏi lại. Tên viết hoa được che.
+- Máy không bắt được hết, nhất là tên người viết thường hoặc chuyện riêng kể bằng lời thường. Đừng viết thông tin khách khi hỏi AI.
+- Mỗi người hỏi được 20 câu một giờ, mỗi nhóm 60 câu một ngày.
+
+Chú ý: AI có thể trả lời sai, số liệu quan trọng thì kiểm lại. AI chỉ trả lời, không tạo việc, không duyệt, không đăng bài. Tin trong nhóm không bao giờ tự được duyệt.
+
+Bật trò chuyện, dành cho người duyệt bản: mở Phòng Công nghệ, thẻ Báo cáo đội AI, khối Trò chuyện bằng AI. Bấm [[Dán khóa AI]], rồi [[Bật trò chuyện]] và đặt mức tiền mỗi tháng. Bấm [[Thử một câu]] để chắc là chạy. Khối này cho biết tháng này đã dùng bao nhiêu. Bấm [[Tắt]] là dừng ngay.
 
 ## Gửi tin khẩn
 
