@@ -3,6 +3,7 @@
 ## BAN-TIEP.md, mục Cập nhật
 - Khách thuê phần mềm: thêm cột Dùng gần nhất, số người dùng trong 7 ngày và ô lọc Cần hỏi thăm cho khách không ai vào 7 ngày. [màn: khach-thue; dự án: trung-tam]
 - Khách thuê phần mềm: thêm cột AI tháng này (tiền, lượt, token) của từng khách, báo khi có dự án dùng tới 80% trần AI trong ngày. [màn: khach-thue; dự án: trung-tam]
+- Khách thuê phần mềm: đổi chữ Người dùng thành tài khoản đang mở, người liên hệ hiện thẳng dưới tên công ty. [màn: khach-thue; dự án: trung-tam]
 
 ## ban-cat/chot.py, ngay sau dòng khach_mau_kiem.py
 bo_kiem.append(('Khách thuê: lần dùng, cần hỏi thăm, tiền AI', B, r'trung_tam\kiem\khach_ds_kiem.py', [], 0))

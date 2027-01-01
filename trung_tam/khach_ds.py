@@ -9,7 +9,7 @@ from .nen import Loi, chuoi, rows
 MOI = 50
 NHIEU = 1000  # một máy chủ chứa vài trăm khách là hết cổng
 LOC = {'chay': 'Đang chạy', 'xem': 'Cần xem', 'han': 'Sắp hết hạn', 'qua': 'Quá hạn', 'hoi': 'Cần hỏi thăm'}
-NHAC, SAO_CU, VANG = 7, 2, 7  # ngày. VANG: không ai vào chừng này ngày thì nên hỏi thăm
+NHAC, SAO_CU, THU_CU, VANG = 7, 2, 30, 7  # ngày. VANG: không ai vào chừng này ngày thì nên hỏi thăm
 GAN_TRAN = 80  # phần trăm trần AI trong ngày thì báo. Trần do khách tự đặt, ở đây chỉ xem
 BO = ('yc', 'yc_luc', 'rieng', 'kq')
 
@@ -53,18 +53,22 @@ def can_xem(k, o):
         ds.append('Chủ công ty chưa kích hoạt')
     if o['tt'] == 'chay' and o['sao_luc'] and o['sao_luc'][:10] < (dt.date.today() - dt.timedelta(days=SAO_CU)).isoformat():
         ds.append(f"Chưa sao lưu từ {o['sao_luc'][8:10]}/{o['sao_luc'][5:7]}")
-    if o['ai'] and (o['ai']['pt'] or 0) >= GAN_TRAN:
+    if o['thu_dat'] is False:
+        ds.append('Thử khôi phục bị hỏng, sao lưu lại rồi thử lần nữa')
+    elif o.get('co_thu', True) and o['sao_luc'] and (o['thu_luc'] or k.get('tao') or '9')[:10] < (dt.date.today() - dt.timedelta(days=THU_CU)).isoformat():  # máy chủ chưa cài phần thử thì không nhắc việc không làm được. Chỉ nhắc, không tự chạy. Chưa thử lần nào thì tính từ ngày thêm khách
+        ds.append(f'Quá {THU_CU} ngày chưa thử khôi phục')
+    if o.get('ai') and (o['ai']['pt'] or 0) >= GAN_TRAN:
         ds.append('AI hôm nay đã chạm trần' if o['ai']['pt'] >= 100 else f"AI hôm nay đã dùng {o['ai']['pt']}% trần")
     return ds
 
 
-def tinh(k, kq, cho=False, lau=False):
-    """Tình trạng một khách từ số máy chủ ghi."""
+def tinh(k, kq, cho=False, lau=False, co_thu=False):
+    """Tình trạng một khách từ số máy chủ ghi. co_thu: máy chủ đã cài phần thử khôi phục."""
     o = {'con': (dt.date.fromisoformat(k['het_han']) - dt.date.today()).days, 'cho': cho, 'lau': lau,
          'tt': 'cho' if cho and not kq.get('trang_thai') else kq.get('trang_thai') or 'moi',
-         **{c: kq.get(c) for c in ('loi', 'nguoi', 'phien_ban', 'byte', 'ram', 'sao_luc', 'kich_hoat', 'luc')}}
+         **{c: kq.get(c) for c in ('loi', 'nguoi', 'phien_ban', 'byte', 'ram', 'sao_luc', 'kich_hoat', 'luc', 'thu_luc', 'thu_dat', 'thu_bang', 'thu_lech')}}
     o |= so_dung(k, kq, o['tt']) | {'ai': so_ai(kq)}
-    return o | {'can': can_xem(k, o)}
+    return o | {'can': can_xem(k, o | {'co_thu': co_thu})}
 
 
 def tong_ai(ds):

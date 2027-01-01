@@ -172,6 +172,12 @@ def mo(y):
     ket_qua(y['ma'], trang_thai='chay', loi='')
 
 
+def cac_ban(ma):
+    """Tên các bản sao của một khách, cũ trước mới sau."""
+    d = f'{SAO}/{ma}'
+    return sorted(t for t in os.listdir(d) if re.fullmatch(re.escape(ma) + r'-\d{4}-\d\d-\d\d\.tgz', t)) if os.path.isdir(d) else []
+
+
 def sao_mot(ma):
     d = f'{SAO}/{ma}'
     os.makedirs(d, mode=0o700, exist_ok=True)
@@ -183,7 +189,7 @@ def sao_mot(ma):
             raise Hong('bản sao lưu ghi dở')
     os.chmod(tam, 0o600)
     os.replace(tam, tep)
-    for cu in sorted(t for t in os.listdir(d) if re.fullmatch(re.escape(ma) + r'-\d{4}-\d\d-\d\d\.tgz', t))[:-GIU]:
+    for cu in cac_ban(ma)[:-GIU]:
         os.remove(f'{d}/{cu}')
     ket_qua(ma, sao_luc=dt.datetime.now().isoformat(timespec='seconds'))
 
@@ -191,6 +197,24 @@ def sao_mot(ma):
 def sao(y):
     goi_cu(y)
     sao_mot(y['ma'])
+
+
+def thu(y):
+    """Thử khôi phục: bản sao gần nhất được mở, so và xóa ở chỗ tạm bằng tài khoản của khách (goi-du-lieu.py thu, luật so nằm ở đó). Kho đang chạy chỉ mở để đọc.
+    Chỉ ghi ngày thử, đạt hay hỏng, số bảng. Máy trục trặc nên chưa thử được thì báo lỗi và giữ kết quả lần trước, không kết luận bản sao hỏng."""
+    goi_cu(y)
+    ma, ban = y['ma'], cac_ban(y['ma'])
+    if not ban:
+        raise Hong('khách này chưa có bản sao nào để thử')
+    with open(f'{SAO}/{ma}/{ban[-1]}', 'rb') as f:
+        try:
+            r = json.loads(giup('kh-' + ma, 'thu', f'{KHO}/{ma}', str(int(os.fstat(f.fileno()).st_mtime)), vao=f))
+            dat, bang, lech = r['dat'] is True, min(9999, int(r['bang'])), min(9999, int(r['lech']))
+        except (ValueError, KeyError, TypeError):
+            raise Hong('chưa thử khôi phục được, xem nhật ký khach-crm') from None
+    vi = {'goi': 'gói không mở trọn', 'tep': 'tệp dữ liệu hỏng', 'thieu': 'thiếu tệp dữ liệu', 'lech': f'{lech} bảng lệch'}.get(r.get('vi'), '')
+    print(f"{ma}: thử khôi phục {ban[-1]}: {'đạt' if dat else 'HỎNG, ' + vi}")
+    ket_qua(ma, thu_luc=dt.datetime.now().isoformat(timespec='seconds'), thu_ban=ban[-1][-14:-4], thu_dat=dat, thu_bang=bang, thu_lech=lech)
 
 
 def cap_nhat():
@@ -207,7 +231,7 @@ def cap_nhat():
             print(f'{ma}: {e}', file=sys.stderr)
     c, r = cau_hinh(), ram()
     ghi(f'{KQ}/_may.json', json.dumps({'ip': c['ip'], 'duoi': c['duoi'], 'ram_trong': r, 'nhan_them': max(0, (r - RAM_CAN) // 180 + 1) if r >= RAM_CAN else 0,
-                                       'dia_trong': shutil.disk_usage(KHO).free, 'luc': dt.datetime.now().isoformat(timespec='seconds')}), nhom='crm')
+                                       'dia_trong': shutil.disk_usage(KHO).free, 'thu': True, 'luc': dt.datetime.now().isoformat(timespec='seconds')}), nhom='crm')
 
 
 def xu_ly():
@@ -216,7 +240,7 @@ def xu_ly():
         ma = y.get('ma') if isinstance(y, dict) and MA.fullmatch(str(y.get('ma'))) else ''
         try:
             s = kiem(y)
-            {'tao': tao, 'sua': sua, 'link': link, 'khoa': khoa, 'mo': mo, 'sao': sao}[s['viec']](s)
+            {'tao': tao, 'sua': sua, 'link': link, 'khoa': khoa, 'mo': mo, 'sao': sao, 'thu': thu}[s['viec']](s)
             ket_qua(ma, yc=s['yc'], loi='')
             print(f"{ma}: {s['viec']} xong")
         except (Hong, OSError, StopIteration, subprocess.TimeoutExpired) as e:

@@ -166,6 +166,13 @@ def ben_doc(m):
     a = t1['dem']['ai']
     co = [v['ai'] for v in ds.values() if v['ai']]
     kt('tổng AI khớp từng khách, tính trên mọi trang, nói rõ bao nhiêu khách chưa có số', (a['usd'], a['lan'], a['vao'], a['chua']) == (round(1.25 * 3 + .5 + .01 * 55, 4), 590, 59000, 8) and round(sum(x['usd'] for x in co), 4) == a['usd'] and t2['dem'] == t1['dem'], a)
+    def nhac_thu(**co_):
+        with open(os.path.join(os.environ['HP_KHACH_KQ'], '_may.json'), 'w', encoding='utf-8') as f:
+            json.dump({'ip': '203.0.113.5', 'duoi': ['vi.du'], 'luc': ngay(0)} | co_, f)
+        return [c for c in lay('?q=ban-cu')['ds'][0]['can'] if 'thử khôi phục' in c]
+    with open(os.path.join(os.environ['HP_KHACH_KQ'], 'ban-cu.json'), 'w', encoding='utf-8') as f:
+        json.dump({'trang_thai': 'chay', 'nguoi': 3, 'byte': 10, 'kich_hoat': True, 'sao_luc': ngay(0) + 'T03:20:00'}, f)
+    kt('nhắc thử khôi phục chỉ khi máy chủ đã cài phần đó', nhac_thu() == [] and nhac_thu(thu=True) == ['Quá 30 ngày chưa thử khôi phục'], nhac_thu(thu=True))
     kt('chỉ Chủ hệ thống xem được', all(m.nguoi(t).get(D + q)[0] == 403 for t in ('hr', 'gd', 'a') for q in ('', '?loc=hoi')))
     kt('ô lọc lạ thì báo', chu.get(D + '?loc=la')[0] == 400 and set(khach_ds.LOC) == {'chay', 'xem', 'han', 'qua', 'hoi'})
 
