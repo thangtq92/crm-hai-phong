@@ -4,15 +4,15 @@
 (() => {
   const VP = window.VP, MAU = { cn: '#4FA3FF', mkt: '#F2B84B', media: '#B79CFF', qc: '#45D0D8' };
   /* Phòng trong hình: id giữ như vp-mat-bang.js để bối cảnh nhiều tầng đặt đúng chỗ. d: phòng AI, tat: nơi ngồi của người chưa khai ở CHO */
-  const O = { gd: ['Ban điều hành', '', 'Bốn Leader: nhận việc, chia việc, gom báo cáo cho bạn.'], mkt: ['Marketing, chiến lược', 'mkt', 'Nghiên cứu ngành, lập chiến dịch, chăm khách, đo lường, kiểm duyệt.'], media: ['Marketing, nội dung', 'mkt', 'Bài viết, website, thiết kế, đề bài video.'],
-    it: ['Quảng cáo, trực số', 'qc', 'Gắn mã đo, lên camp, trực số hằng ngày, tính lãi thật.'], hop2: ['Công nghệ, thiết kế', 'cn', 'Làm rõ yêu cầu, trải nghiệm, cấu trúc, giao diện.'], vh: ['Công nghệ, xây dựng', 'cn', 'Viết mã, kiểm thử, bảo mật, đưa lên.'], sale: ['Media, xưởng video', 'media', 'Từ mẫu thắng, kịch bản, dựng phim tới đăng kênh và làm ấn phẩm.'],
-    hop1: ['Quảng cáo, mẫu và ngân sách', 'qc', 'Chọn hàng, soi mẫu, lập kế hoạch, viết mẫu, soát chính sách.'], tra: ['Phòng chờ', '', 'Agent đang giữ việc chờ duyệt hoặc chờ người khác.'], le: ['Sảnh', '', 'Lối vào văn phòng.'] };
-  const NHAN = { mkt: 'Marketing', media: 'Nội dung', it: 'Trực số', hop2: 'Thiết kế', vh: 'Công nghệ', sale: 'Media', hop1: 'Quảng cáo' }; // tên ngắn trên hình, chấm màu cho biết của phòng nào
+  const O = { gd: ['Ban điều hành', '', 'Bốn Leader: nhận việc, chia việc, gom báo cáo cho bạn.'], mkt: ['Marketing, chiến lược', 'mkt', 'Nghiên cứu ngành, lập chiến dịch, chăm khách, đo lường, kiểm duyệt.'], media: ['Marketing, nội dung', 'mkt', 'Bài viết, website, thiết kế, soạn tin trả lời khách.'],
+    it: ['Quảng cáo, trực số', 'qc', 'Gắn mã đo, lên camp, trực số hằng ngày, tính lãi thật.'], hop2: ['Công nghệ, thiết kế', 'cn', 'Chia việc, canh hạn mức AI, làm rõ yêu cầu, trải nghiệm, cấu trúc, giao diện.'], vh: ['Công nghệ, xây dựng', 'cn', 'Viết mã, kiểm thử, bảo mật, đưa lên, sơ cứu sự cố.'], sale: ['Media, xưởng video', 'media', 'Từ mẫu thắng, kịch bản, dựng phim tới đăng kênh và làm ấn phẩm. Thợ landing và người ra đề bài video của Marketing ngồi cùng.'],
+    hop1: ['Quảng cáo, mẫu và ngân sách', 'qc', 'Chọn hàng, soi mẫu, lập kế hoạch, viết mẫu, soát chính sách.'], tra: ['Phòng chờ', '', 'Agent đang giữ việc chờ duyệt hoặc chờ người khác.'], le: ['Sảnh, đón khách', 'mkt', 'Lối vào văn phòng, nơi tiếp nhận khách mới.'] };
+  const NHAN = { mkt: 'Marketing', media: 'Nội dung', it: 'Trực số', hop2: 'Thiết kế', vh: 'Công nghệ', sale: 'Media', hop1: 'Quảng cáo', le: 'Sảnh' }; // tên ngắn trên hình, chấm màu cho biết của phòng nào
   const TAT = { cn: 'vh', mkt: 'mkt', media: 'sale', qc: 'hop1' }, CHO = Object.fromEntries(Object.entries({
-    gd: 'truong mkt-truong media-truong qc-truong', hop2: 'phan-tich-nghiep-vu trai-nghiem kien-truc thiet-ke', media: 'mkt-bien-tap mkt-website mkt-thiet-ke mkt-video', it: 'qc-gan-ma qc-len-camp qc-truc-so qc-lai-that',
+    gd: 'truong mkt-truong media-truong qc-truong', hop2: 'phan-tich-nghiep-vu trai-nghiem kien-truc thiet-ke dieu-phoi canh-han-muc', media: 'mkt-bien-tap mkt-website mkt-thiet-ke mkt-soan-tin', it: 'qc-gan-ma qc-len-camp qc-truc-so qc-lai-that', le: 'mkt-tiep-nhan', sale: 'mkt-video media-lam-landing',
   }).flatMap(([p, m]) => m.split(' ').map(i => [i, p])));
   /* Vai có gương mặt nữ trong hình dt-<mã>.svg, để dáng người khớp với mặt */
-  const NU = new Set('pho-chat-luong dieu-phoi phan-tich-nghiep-vu thiet-ke lap-trinh-man bao-mat mkt-nghien-cuu mkt-website mkt-thiet-ke mkt-cham-khach media-truong media-soi-kenh media-xay-kenh media-anh media-dung-phim media-kiem-hinh media-lam-anh media-lam-landing media-lam-slide qc-truong qc-chon-hang qc-soi-mau qc-ke-hoach qc-len-camp qc-lai-that'.split(' '));
+  const NU = new Set('pho-chat-luong dieu-phoi phan-tich-nghiep-vu thiet-ke lap-trinh-man bao-mat canh-han-muc mkt-nghien-cuu mkt-website mkt-thiet-ke mkt-cham-khach mkt-tiep-nhan media-truong media-soi-kenh media-xay-kenh media-anh media-dung-phim media-kiem-hinh media-lam-anh media-lam-landing media-lam-slide qc-truong qc-chon-hang qc-soi-mau qc-ke-hoach qc-len-camp qc-lai-that'.split(' '));
   const NHO = window.CanhNho('van-phong-ai', () => 'hp-va-canh-' + (App.me?.id || ''), () => VP.BOI_CANH, 'ngang');
 
   VP.vanPhongAi = (cho0, d0, { TT, XEP, dem }) => {

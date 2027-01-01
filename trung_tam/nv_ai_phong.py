@@ -13,7 +13,7 @@ from .nen import bay_gio, chen, ghi, hom_nay, lui_ngay, one, rows, sua
 TEN = {'mkt': 'HPG - Phòng Marketing', 'media': 'HPG - Phòng Media', 'qc': 'HPG - Phòng Quảng cáo'}
 GIO, NHIP = ('07:30', '21:00'), 600
 MO, MO_NHE = 10, 3       # việc cùng mở trong một nhóm; trong đó gợi ý hằng ngày
-MO_RIENG, NHE_RIENG = {'cn': 24}, {'cn': 13}  # đội Công nghệ 13 người, mỗi người đều phải có phần
+MO_RIENG, NHE_RIENG = {'cn': 26}, {'cn': 15}  # đội Công nghệ 15 người, mỗi người đều phải có phần
 GAP = 5                  # việc gấp được giao thêm khi đã đủ MO
 MOI = 2                  # việc giao mới mỗi lượt, để tin không dồn một lúc
 BO = 7                   # ngày không đo được thì thôi theo
@@ -79,6 +79,30 @@ def lap(doi):
         for v in CA.DOI[doi].VAI if goc else ():
             if v['ma'] != truong:
                 T.ghi_tin(d, pid, tk[v['ma']], f"Chào cả nhà, tôi là {v['nguoi']}, phụ trách {v['ten']}. Việc của tôi: {v['viec'][:1].lower()}{v['viec'][1:]}. {v['khong']}.", goc=goc)
+        ai = T.nguoi_trong(pid, d)
+    T.danh_thuc(ai)
+
+
+def vao_them(doi):
+    """Vai thêm vào đội sau khi nhóm đã lập: đưa vào nhóm, Leader chào, mỗi người giới thiệu một câu. Ai từng ở nhóm này, kể cả đã bị mời ra, thì không đụng tới."""
+    from . import doi_lap_trinh, trao_doi as T, trao_doi_phong as TP
+    vai = {v['ma']: v for v in (doi_lap_trinh if doi == 'cn' else CA.DOI[doi]).VAI}
+
+    def thieu(d):
+        pid = nhom(d, doi)
+        co = {r[0] for r in d.execute('SELECT tk_id FROM tc_tv WHERE phong_id=?', (pid,))} if pid else ()
+        return pid, {m: i for m, i in CHAT.tai_khoan(d, None).items() if m in vai and i not in co} if pid else {}
+    if not thieu(nen.db())[1]:
+        return
+    with ghi() as d:
+        pid, moi = thieu(d)
+        if not moi:
+            return
+        TP._them(d, pid, list(moi.values()))
+        goc = noi(d, pid, CA.TRUONG[doi], f"Đội có thêm {len(moi)} người: {', '.join(f'<@{i}>' for i in moi.values())}.")
+        for m in moi:
+            v = vai[m]
+            T.ghi_tin(d, pid, moi[m], f"Chào cả nhà, tôi là {v['nguoi']}, phụ trách {v['ten']}. Việc của tôi: {v['viec'][:1].lower()}{v['viec'][1:]}. Không làm: {v['khong'].removeprefix('Không ')[:1].lower()}{v['khong'].removeprefix('Không ')[1:]}.", goc=goc)
         ai = T.nguoi_trong(pid, d)
     T.danh_thuc(ai)
 
@@ -219,6 +243,7 @@ def vong():
     if not kd_tu_giao.duoc_chay():
         return
     _moi_doi(lap, TEN)
+    _moi_doi(vao_them, CA.TRUONG)
     nay = dt.datetime.now()
     if GIO[0] <= bay_gio()[11:16] < GIO[1] and (not _luot['luc'] or (nay - _luot['luc']).total_seconds() >= NHIP):
         _luot['luc'] = nay

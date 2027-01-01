@@ -54,6 +54,7 @@ main{min-width:0}.bai main{padding-bottom:40px}.bai main>:not(article),article>:
 /* Ảnh màn hình có số, giải thích bên cạnh */
 .hinh{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(230px,1fr);gap:0 28px;align-items:center;margin:28px 0;padding:18px 20px 20px;border-radius:22px;background:#e6f0fe}
 .hinh.dt{grid-template-columns:minmax(0,300px) minmax(230px,1fr);justify-content:start}
+.hinh .ghi-hinh{grid-column:1/-1;margin:12px 0 0;font-size:14px;color:var(--mo,#5b6b80)}
 .hinh figcaption{grid-column:1/-1;margin-bottom:14px;font-size:19px;font-weight:650;color:var(--navy)}
 .khung-hinh{position:relative;display:block;cursor:zoom-in;border-radius:12px;box-shadow:0 8px 28px rgba(22,56,107,.16)}.khung-hinh img{display:block;width:100%;height:auto;border-radius:12px}
 .khung-hinh i{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;display:grid;place-items:center;border-radius:50%;background:#e0452f;box-shadow:0 0 0 2.5px #fff,0 3px 8px rgba(10,30,70,.35);color:#fff;font:700 14px/1 "Segoe UI",system-ui,sans-serif;transition:transform .18s}

@@ -195,7 +195,7 @@ del os.environ['KHACH_RAM']
 kt('Máy chủ thiếu bộ nhớ thì không nhận thêm khách', 'bộ nhớ' in ra and not os.path.exists(P('etc/crm-khach/xau0.json')), ra)
 kt('Yêu cầu thất lạc: chờ 5 phút rồi cho gửi lại', 'chờ xong' in loi_cua(K.viec, xx({'id': k['id'], 'viec': 'sao'})))
 nen.db().execute("UPDATE khach_thue SET yc_luc='2026-01-01 00:00:00'")
-duoc = {'luc', 'yc', 'trang_thai', 'loi', 'kich_hoat', 'sao_luc', 'nguoi', 'byte', 'ram'}
+duoc = {'luc', 'yc', 'trang_thai', 'loi', 'kich_hoat', 'sao_luc', 'nguoi', 'byte', 'ram', 'lan_dung', 'dung_7', 'ai'}
 kt('Kết quả trả về chỉ có số đếm', all(set(json.load(open(os.path.join(K.KQ, t), encoding='utf-8'))) <= duoc for t in ('hoasen.json', 'senvang.json')))
 dv = DV
 kt('Dịch vụ khách: khóa quyền, không thấy kho công ty', all(x in dv for x in ('User=kh-%i', 'NoNewPrivileges=yes', 'ProtectSystem=strict', 'ReadWritePaths=/var/lib/crm-khach/%i\n', '-/var/lib/crm-hai-phong', '-/var/backups', 'MemoryMax=400M', 'CapabilityBoundingSet=\n')))
@@ -352,6 +352,16 @@ try:
     crm('cap-nhat')
     x1 = next(x for x in K.ds(xx({}))['ds'] if x['ma'] == 'hoasen')
     kt('Bàn điều hành đếm đúng số người, biết đã kích hoạt', x1['nguoi'] == 4 and x1['kich_hoat'], x1)
+    nay_ = dt.date.today()
+    c = sqlite3.connect(P('var/lib/crm-khach/hoasen/du-lieu/tra-hoa-sen/crm.db'), timeout=20)
+    for n_, lan_, usd_ in ((nay_, 7, .42), (nay_.replace(day=1) - dt.timedelta(days=1), 50, 9)):
+        c.execute('INSERT INTO chat_ai_ngay(ngay,lan,vao,ra,usd) VALUES(?,?,?,?,?)', (n_.isoformat(), lan_, 1500, 200, usd_))
+    c.commit()
+    c.close()
+    ra = crm('cap-nhat')
+    x1 = next(x for x in K.ds(xx({}))['ds'] if x['ma'] == 'hoasen')
+    kt('Số AI của khách tới được Bàn điều hành, chỉ tính tháng này', {c_: (x1['ai'] or {}).get(c_) for c_ in ('lan', 'vao', 'ra', 'usd')} == {'lan': 7, 'vao': 1500, 'ra': 200, 'usd': .42}, (x1, ra))
+    kt('Hai người đã vào trong 7 ngày, lần gần nhất là hôm nay', (x1['lan_dung'], x1['dung_7'], x1['hoi']) == (nay_.isoformat(), 2, False), x1)
     kt('Đã kích hoạt thì không cấp lại link', 'đã kích hoạt' in loi_cua(K.link_moi, xx({'id': k['id']})))
     K.viec(xx({'id': k['id'], 'viec': 'sao'}))
     ra = crm('xu-ly')

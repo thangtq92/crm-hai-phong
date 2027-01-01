@@ -88,6 +88,16 @@ Chưa gắn khóa AI thì vẫn làm được: chọn cách chép lệnh, dán s
 
 Agent chỉ soạn và soát. Đăng bài, gửi tin, bật quảng cáo, tạo ảnh hay clip tốn tiền đều do người bấm.
 
+### Ba người đón khách ở bước 5 Phòng Marketing
+
+| Ai | Làm gì | Bạn làm gì |
+|---|---|---|
+| Tiếp nhận khách | Ghi đúng nguồn, chỉ ra khách trùng, ô còn thiếu | Bấm gộp, hỏi khách ô còn thiếu |
+| Chăm khách tiềm năng | Chấm điểm, xếp ai cần gọi trước | Gọi theo thứ tự |
+| Soạn tin trả lời khách | Viết sẵn câu trả lời đúng giá, đúng chính sách | Đọc lại, sửa, rồi tự bấm gửi |
+
+Không ai trong ba người này tự gửi tin cho khách. Gói đội nạp từ trước chưa có Tiếp nhận khách và Soạn tin: màn ghi còn thiếu vai thì nhập lại gói mới.
+
 ## Phòng Quảng cáo: tiền đang lãi hay lỗ
 
 Đội 13 agent lo từ chọn hàng, lên kế hoạch, làm mẫu, soát, trực số tới tính lãi thật. Đội học từ dự án đang chạy quảng cáo nhiều nhất của công ty.

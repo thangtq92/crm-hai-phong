@@ -28,7 +28,7 @@ viec | Việc mẫu | Bấm để xem thế nào là xong, việc con và việc
 dung | [[Giao việc theo mẫu này]] | Mở phiếu đã điền sẵn. Bạn chọn người làm rồi mới giao.
 :::
 
-Chủ hệ thống và Giám đốc có thêm nút [[Đặt mục tiêu theo mẫu]]. Nút này mở hộp đặt mục tiêu đã điền sẵn. Con số trong mẫu là ví dụ, nhớ sửa đích cho hợp với mình.
+Chủ hệ thống và Giám đốc có thêm nút [[Đặt mục tiêu theo mẫu]]. Nút này mở hộp đặt mục tiêu đã điền sẵn. Mẫu để trống các con số, bạn nhập mức đầu quý và đích theo số thật của mình.
 
 ## Bước 1: Đặt mục tiêu quý
 

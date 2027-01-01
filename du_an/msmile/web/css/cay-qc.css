@@ -62,3 +62,9 @@ dialog.cq-hop .than { padding: 0; overflow: hidden; }
   .cq-lui { display: inline-flex; margin-bottom: 12px; }
 }
 dialog .cq-mau > header { justify-content: flex-start; gap: 10px; }
+/* Sổ thử nghiệm ở thẻ Mẫu và theo dõi. Để ở tệp này vì css của nó đi cùng gói tải sau, dao-ads.css thì nằm ở gói đầu */
+.mq-moc small { display: block; font-size: var(--chu-nho); } .mq-moc th { vertical-align: bottom; } .mq-so.mq-moc :is(th, td), .mq-moc small { white-space: normal; } .mq-so td.mq-chua { text-align: left; } .mq-thu > p { overflow-wrap: anywhere; }
+@media (max-width: 860px) { .mq-so.mq-moc { font-size: 13px; } .mq-so.mq-moc th { font-size: 12px; } .mq-so.mq-moc :is(th, td) { padding-inline: 3px; } .mq-moc small { font-size: 12px; } }
+.mq-goc { display: flex; flex-wrap: wrap; flex: none; max-width: 50%; justify-content: flex-end; align-items: center; gap: 6px; } .mq-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: inherit; text-align: left; text-decoration: underline; cursor: pointer; overflow-wrap: anywhere; } .mq-chon select { width: 100%; }
+@media (max-width: 860px) { .dau:has(+ .mq-man) p { display: none; } .mq-link { min-height: 32px; } .mq-thu > p { margin: 4px 0; } }
+.mq-moc td:first-child b { white-space: nowrap; }

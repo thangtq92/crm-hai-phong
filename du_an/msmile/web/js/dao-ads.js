@@ -109,7 +109,7 @@
       on(host, 'click', '[data-the-man]', b => App.diToi(MAN, b.dataset.theMan ? { the: b.dataset.theMan } : {}));
       if (tra) return traCuu(host, q, the);
       if (mau) {
-        ve(host, html`<div class="dau"><div><h1>Tăng, tắt, lên camp</h1><p class="mo">Mẫu nào nên giữ, lời khuyên nào đã làm</p></div>${the}</div><div data-mq></div>`);
+        ve(host, html`<div class="dau"><div><h1>Tăng, tắt, lên camp</h1><p class="mo">Mẫu nào nên giữ, lời khuyên nào đã làm</p></div>${the}</div><div class="mq-man" data-mq></div>`);
         return App.mauQc($('[data-mq]', host), q);
       }
       if (nb) {
@@ -149,9 +149,9 @@
       on(el, 'click', '[data-nhom]', r => { S.o = [S.xem, r.dataset.nhom]; S.xem = 'camp'; S.tt = 'het'; S.tim = $('[name=tim]', el).value = ''; ghi(); });
   }
 })();
-/* Thẻ "Mẫu và theo dõi" (App.mauQc). Ba phần: thử mẫu có kết luận, mẫu sắp nhàm, có làm theo lời khuyên không. Số ở api_mau_qc.py; thẻ này không gửi lệnh nào sang Facebook */
+/* Thẻ "Mẫu và theo dõi" (App.mauQc). Bốn phần: thử mẫu có kết luận, mẫu sắp nhàm, có làm theo lời khuyên không (api_mau_qc.py), sổ thử nghiệm (api_so_thu_qc.py). Thẻ này không gửi lệnh nào sang Facebook */
 (() => {
-  const MAN = 'dao-ads', PHAN = [['', 'Thử mẫu'], ['nham', 'Mẫu sắp nhàm'], ['khuyen', 'Làm theo lời khuyên']];
+  const MAN = 'dao-ads', PHAN = [['', 'Thử mẫu'], ['nham', 'Mẫu sắp nhàm'], ['khuyen', 'Làm theo lời khuyên'], ['so', 'Sổ thử nghiệm']];
   const KQ = { chua: ['Chưa kết luận', 'chu-y'], hoa: ['Hòa', 'moi'], hon: ['Có mẫu hơn', 'tot'] }, LENH = { tang: 'Tăng', giam: 'Giảm', tat: 'Tắt', giu: 'Giữ', thu: 'Chờ thêm số' };
   const NHAM = { nham: ['Sắp nhàm', 'xau'], giam: ['Tỷ lệ bấm giảm 3 ngày', 'chu-y'], on: ['Chưa giảm liền 3 ngày', 'tot'], it: ['Ít lượt hiện', ''], thieu: ['Thiếu số', ''] }, TRA = { theo: ['Làm theo', 'tot'], khong: ['Không làm', 'chu-y'], chua: ['Chưa ghi', ''] };
   const rs = v => v == null ? '–' : v.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), so = n => fmt.so(n), nhan = ([t, m]) => html`<span class="tt ${m}">${t}</span>`, chia = (a, b) => b ? a / b : null;
@@ -167,9 +167,10 @@
 
   App.mauQc = async (el, q) => {
     const phan = PHAN.some(p => p[0] === q.phan) ? q.phan : '';
-    ve(el, html`<div class="tab gach mq-phan" role="group" aria-label="Phần xem">${PHAN.map(([k, t]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === phan)}">${t}</button>`)}</div><div data-than></div>`);
+    ve(el, html`${dienThoai() ? html`<div class="mq-phan mq-chon">${chon('phan', PHAN, phan, { nhan: 'Phần xem' })}</div>` : html`<div class="tab gach mq-phan" role="group" aria-label="Phần xem">${PHAN.map(([k, t]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === phan)}">${t}</button>`)}</div>`}<div data-than></div>`);
+    on(el, 'change', '[name=phan]', i => App.diToi(MAN, MS.sach({ the: 'mau', phan: i.value })));
     on(el, 'click', '[data-phan]', b => App.diToi(MAN, MS.sach({ the: 'mau', phan: b.dataset.phan })));
-    await { '': thuMau, nham, khuyen }[phan]($('[data-than]', el));
+    await { '': thuMau, nham, khuyen, so: soThu }[phan]($('[data-than]', el));
   };
 
   /* ---------- Thử mẫu ---------- */
@@ -235,5 +236,33 @@
       if (v === 'khong') return App.modal({ tieuDe: `Không ${lenh(c).toLowerCase()}`, huongDan: 'dao-ads', rong: 'nho', than: html`<p>${c.camp}</p>${o('Vì sao không làm', html`<input name="ly_do" maxlength="300" autocomplete="off">`, { bat: true })}`, luu: async f => { await api.post('/api/camp/khong_lam', { ...k, ly_do: f.ly_do }); App.toast('Đã ghi'); lai().catch(e => App.toast(e.message, 'loi')); } });
       if (await App.lam(b, () => v === 'bo-khong' ? api.post('/api/camp/khong_lam', { ...k, bo: true }) : api.post('/api/camp/da_lam', { ...k, da_lam: v === 'lam' }), 'Đã ghi')) lai().catch(e => App.toast(e.message, 'loi'));
     });
+  }
+
+  /* ---------- Sổ thử nghiệm: mỗi lần lên, nhân, tăng, giảm, tắt camp ---------- */
+  async function soThu(el) {
+    const LOC = [['', 'Tất cả'], ['bh', 'Cần bài học'], ['gt', 'Thiếu giả thuyết']]; let ds = [], viec = {}, loc = '';
+    const giai = html`<b>ROAS ước tính sau hoàn</b>: mọi đơn đã chốt, trừ tỷ lệ hoàn của kỳ, dùng hằng ngày. <b>ROAS đơn đã giao</b>: chỉ đơn giao xong, tới chậm vài ngày, đừng dựa vào để tắt camp trong 3 ngày đầu. Ngày đếm từ ngày trọn đầu tiên sau khi làm.`;
+    ve(el, html`<div data-dau></div><div class="tab mq-phan" role="group" aria-label="Lọc sổ" data-dem></div>${dienThoai() ? html`<details class="mo mq-phan"><summary>Hai loại ROAS khác nhau thế nào</summary><p>${giai}</p></details>` : html`<p class="mo mq-phan">${giai}</p>`}<div data-ds></div>`);
+    const CHUA = html`<span class="mo">Chưa có số</span>`, sr = (v, phu) => v == null ? CHUA : html`${rs(v)}${phu}`;
+    const dong = (ten, m) => html`<tr><td><b>${ten}</b><small class="mo">${fmt.ngayNgan(m.tu)}${m.den !== m.tu ? ` đến ${fmt.ngayNgan(m.den)}` : ''}</small></td>${!m.co ? html`<td class="mq-chua" colspan="4"><span class="mo">Chưa có số, chờ lượt lấy số quảng cáo</span></td>` : html`<td class="so">${fmt.tien(m.chi)}</td><td class="so">${m.don == null ? CHUA : so(m.don)}</td>
+      <td class="so">${m.roas == null && m.chi === 0 ? html`<span class="mo">Không chi</span>` : html`${sr(m.roas_sau_hoan, '')}${m.roas == null ? '' : html`<small class="mo">Chưa trừ hoàn ${rs(m.roas)}</small>`}`}</td><td class="so">${sr(m.roas_giao, html`<small class="mo">${so(m.don_giao)}/${so(m.don)} đơn${m.giao_som ? ', còn sớm' : ''}</small>`)}</td>`}</tr>`;
+    const cacMoc = t => { const chua = t.moc.filter(m => !m.co && m.den >= homNay()); return html`${t.moc.filter(m => !chua.includes(m)).map(m => dong(`Sau ${m.n} ngày`, m))}${chua.length ? html`<tr><td class="mq-chua mo" colspan="5">Chưa tới mốc: ${chua.map(m => `${m.n} ngày (hết ${fmt.ngayNgan(m.den)})`).join(', ')}</td></tr>` : ''}`; };
+    const chu = (ten, v, phu) => html`<p>${v ? html`<b>${ten}:</b> ${v}${phu ? html` <small class="mo">${phu}</small>` : ''}` : html`<span class="mo">${ten}: chưa ghi</span>`}</p>`;
+    const mot = (t, i) => html`<article class="khoi mq-thu"><div class="mq-thu-dau"><h3>${t.camp}</h3><span class="mq-goc">${nhan([viec[t.viec], t.con ? 'moi' : ''])}${t.sua ? html`<button type="button" class="nut be" data-ghi="${i}" aria-label="${t.gia_thuyet ? 'Ghi bài học' : 'Ghi giả thuyết'} cho ${t.camp}">${t.gia_thuyet ? 'Ghi bài học' : 'Ghi giả thuyết'}</button>` : ''}</span></div>
+      <p class="mo">${[fmt.ngay(t.ngay), t.ngan_cu && t.ngan_moi ? `${fmt.tien(t.ngan_cu)} thành ${fmt.tien(t.ngan_moi)}` : t.ngan_moi && `${fmt.tien(t.ngan_moi)} mỗi ngày`, t.tk, t.nguoi, !t.con && 'đã hoàn tác hoặc bỏ dấu'].filter(Boolean).join(' · ')}</p>
+      ${chu('Giả thuyết', t.gia_thuyet, t.gt_muon && 'ghi sau khi đã có số')}
+      ${t.moc.length ? html`<table class="mq-so mq-moc"><thead><tr><th>Mốc</th><th>Tiền chi</th><th>Đơn</th><th>ROAS ước tính sau hoàn</th><th>ROAS đơn đã giao</th></tr></thead><tbody>${t.truoc ? dong('3 ngày trước', t.truoc) : ''}${cacMoc(t)}</tbody></table>` : html`<p class="mo">Camp mới đang tắt, chưa chi đồng nào nên chưa bắt đầu đếm ngày.</p>`}
+      ${t.chen ? html`<p class="mo">Trong 7 ngày đó camp còn ${so(t.chen)} lần chỉnh khác, nên khó nói kết quả do lần này.</p>` : ''}${chu('Bài học', t.bai_hoc, t.bh_nguoi)}</article>`;
+    const tai = bang($('[data-ds]', el), async p => { const r = await api.get('/api/mau/so', { ...p, loc }); ({ ds, viec } = r);
+      ve($('[data-dau]', el), r.vuot.length ? html`<div class="nhac vang">${icon('canh')}<span><b>Hôm nay chi quá 150% ngân sách ngày.</b> CRM chỉ báo, không tự tắt.${r.vuot.map(v => html`<br>${App.co('ms_ads') ? html`<button type="button" class="mq-link" data-xem-camp="${v.camp}">${v.camp}</button>` : v.camp} chi ${fmt.tien(v.chi)} trên ngân sách ${fmt.tien(v.ngan_sach)}`)}</span></div>` : '');
+      ve($('[data-dem]', el), LOC.map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t} ${dem(r.dem[k])}</button>`)); return r; },
+      r => r.ds.length ? html`<div class="mq-luoi">${r.ds.map(mot)}</div>` : trong(loc ? 'Không có lần nào ở nhóm này' : 'Chưa có lần nào', loc ? '' : 'Gửi lệnh Facebook từ CRM, đánh dấu Đã làm hoặc đã lên thì có dòng ở đây.'));
+    $('[data-ds]', el).className = '';
+    await tai(); on(el, 'click', '[data-loc]', b => { loc = b.dataset.loc; tai.dau(); });
+    on(el, 'click', '[data-xem-camp]', b => App.diToi(MAN, { the: 'tra-cuu', ky: 'nay', tim: b.dataset.xemCamp }));
+    on(el, 'click', '[data-ghi]', b => { const t = ds[b.dataset.ghi], oChu = (k, ten, goi) => o(ten, html`<textarea name="${k}" rows="3" maxlength="500">${t[k]}</textarea>`, { ca: true, goi });
+      App.modal({ tieuDe: 'Ghi sổ thử nghiệm', huongDan: 'dao-ads', than: html`<p>${viec[t.viec]}: <b>${t.camp}</b></p><div class="luoi">${oChu('gia_thuyet', 'Giả thuyết', 'Bạn nghĩ sẽ xảy ra gì, vì sao')}${oChu('bai_hoc', 'Bài học', 'Kết quả đúng hay sai so với giả thuyết, lần sau làm gì')}</div>`,
+        luu: async f => { const d = Object.fromEntries(['gia_thuyet', 'bai_hoc'].filter(k => f[k] !== t[k]).map(k => [k, f[k]])); /* chỉ gửi ô đã sửa, kèm chữ lúc mở hộp để máy chủ biết có ai vừa ghi trước không */
+          if (Object.keys(d).length) await api.post('/api/mau/so/ghi', { ma: t.ma, ...d, cu: Object.fromEntries(Object.keys(d).map(k => [k, t[k]])) }); App.toast('Đã ghi'); tai().catch(e => App.toast(e.message, 'loi')); } }); });
   }
 })();

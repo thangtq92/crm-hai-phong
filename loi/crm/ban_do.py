@@ -16,6 +16,7 @@ from . import don_pos, du_an
 from .core import DB_PATH, bay_gio, bo_dau, cong_ngay, hom_nay
 from .don_may import nho_gon
 from .doanh_so import CHUA_LEN, LUC_XONG, TINH as TRONG_BC
+from .luat import bo_mau
 
 # 34 tỉnh, thành từ 1/7/2025: (tên, các cách gọi của tỉnh cũ gộp vào và nơi nổi tiếng trong tỉnh). THỨ TỰ phải trùng ban-do-dia.js, có phép kiểm.
 TINH = (
@@ -119,10 +120,10 @@ def _danh_sach(gt, toi_da, khac):
     return ten, [vt.get(t, len(ten) - 1) for t in gt]
 
 
-def _tinh_so(db, tu, den):
+def _tinh_so(db, tu, den, ca_mau):
     moc, cuoi = dt.datetime.fromisoformat(tu), cong_ngay(den, 1)
-    dang = den >= hom_nay()
-    dk = f"""o.loai='Bán' AND NOT {CHUA_LEN} AND ((o.status IN('Giao thành công','Hoàn hàng') AND {LUC_XONG}>=? AND {LUC_XONG}<?) OR (? AND o.status='Đang giao'))"""
+    dang, that = den >= hom_nay(), '1' if ca_mau else bo_mau(db)
+    dk = f"""o.loai='Bán' AND NOT {CHUA_LEN} AND ((o.status IN('Giao thành công','Hoàn hàng') AND {LUC_XONG}>=? AND {LUC_XONG}<?) OR (? AND o.status='Đang giao')) AND {that}"""
     a = (tu, cuoi, dang)
     ds = db.execute(f"""SELECT o.id,o.status,o.total,o.created,{LUC_XONG} xong,o.van_chuyen,o.cua_hang,NOT ({TRONG_BC}) cu,o.address,c.area,c.source,c.mau,p.order_id co_pos,
             COALESCE(p.utm_nguon,'') utm_nguon,COALESCE(p.page_id,'') page_id,COALESCE(p.tinh,'') tinh,p.gui_luc,p.ve_luc,COALESCE(p.phi_vc,0) phi
@@ -169,8 +170,8 @@ def _tinh_so(db, tu, den):
     cot = {k: [r[i] for r in dong] for i, k in enumerate(COT, 1)}
     tk, cot['k'] = _danh_sach(cot['k'], TOI_DA_KENH, 'Kênh khác')
     th, cot['h'] = _danh_sach(cot['h'], 6, 'Hãng khác')
-    bc = du_an.luat().so_ngay(db, tu, den)
-    doi = db.execute(f"SELECT COUNT(*),COALESCE(SUM(o.total),0),COALESCE(SUM(CASE WHEN {TRONG_BC} THEN o.total END),0) FROM orders o WHERE o.loai<>'Bán' AND o.status='Giao thành công' AND {LUC_XONG}>=? AND {LUC_XONG}<?", a[:2]).fetchone()
+    bc = du_an.luat().so_ngay(db, tu, den, ca_mau=ca_mau)
+    doi = db.execute(f"SELECT COUNT(*),COALESCE(SUM(o.total),0),COALESCE(SUM(CASE WHEN {TRONG_BC} THEN o.total END),0) FROM orders o WHERE o.loai<>'Bán' AND o.status='Giao thành công' AND {that} AND {LUC_XONG}>=? AND {LUC_XONG}<?", a[:2]).fetchone()
     return {'ma': du_an.MA, 'ten': du_an.TEN, 'tu': tu, 'den': den, 'luc': bay_gio(), 'kho': kho(db), 'kenh': tk, 'hang': th, 'cot': cot, 'dem': dem,
             'bc': {'doanh_so': sum(n.get('doanh_so') or 0 for n in bc['ngay'].values()), 'tien_giao': sum(n.get('tien_giao') or 0 for n in bc['ngay'].values()),
                    'ghi_chu': bc.get('ghi_chu', {}).get('doanh_so', ''), 'doi': doi[0], 'tien_doi': doi[1], 'tien_doi_bc': doi[2]}}
@@ -192,16 +193,17 @@ def _dau():
     return kq
 
 
-def du_lieu(db, tu, den):
+def du_lieu(db, tu, den, ca_mau=True):
+    """ca_mau=False: bỏ đơn của khách mẫu, cho màn tổng của Trung tâm."""
     dau, nay = _dau(), time.monotonic()
     with _khoa:
-        cu = _kho.get((tu, den))
+        cu = _kho.get((tu, den, ca_mau))
     if cu and cu[0] == dau and nay - cu[1] < HAN:
         return cu[2]
-    kq = _tinh_so(db, tu, den)
+    kq = _tinh_so(db, tu, den, ca_mau)
     with _khoa:
-        _kho.pop((tu, den), None)
-        _kho[tu, den] = dau, nay, kq
+        _kho.pop((tu, den, ca_mau), None)
+        _kho[tu, den, ca_mau] = dau, nay, kq
         while len(_kho) > 4:
             _kho.pop(next(iter(_kho)))
     return kq

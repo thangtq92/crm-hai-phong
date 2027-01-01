@@ -254,17 +254,20 @@
       ${App.dv() && !mau.co ? '' : html`<section class="khoi">
       ${App.co('khach_nhap') && !App.dv() ? dong('len', 'la', 'Nhập khách từ Excel, Google Sheet', 'Xem trước từng dòng rồi mới nhập. Số đã có thì bỏ qua.', html`<button type="button" class="nut" data-nhap>Nhập khách</button>`) : ''}
       ${App.co('khach_xuat') && !App.dv() ? dong('tai', 'xanh', 'Xuất danh sách khách', 'Tệp có số điện thoại khách, hãy giữ kín.', html`<button type="button" class="nut" data-xuat>Xuất Excel</button>`) : ''}
-      ${!mau.co && !mau.tao_duoc ? '' : dong('hop', 'vang', 'Dữ liệu mẫu', mau.co ? `Đang có ${mau.so ? fmt.so(mau.so) + ' khách mẫu' : 'dữ liệu mẫu'}. Xóa trước khi dùng thật để số liệu đúng.` : 'Khách và nhân viên giả để tập dùng. Xóa được bất cứ lúc nào.',
+      ${!mau.co && !mau.tao_duoc ? '' : dong('hop', 'vang', 'Dữ liệu mẫu', mau.co ? `Đang có ${mau.so ? fmt.so(mau.so) + ' khách mẫu' : 'dữ liệu mẫu'}. Xóa trước khi dùng thật để số liệu đúng.` : 'Khách và nhân viên giả để tập dùng, không tính vào số của công ty. Xóa được bất cứ lúc nào.',
         mau.co ? html`<button type="button" class="nut" data-mau="xoa">Xóa dữ liệu mẫu</button>` : html`<button type="button" class="nut" data-mau="tao">Tạo dữ liệu mẫu</button>`)}
       </section>`}</div>`);
     on(el, 'click', '[data-sao-luu]', async b => { await App.lam(b, () => api.post('/api/sao_luu/ngay'), 'Đã sao lưu'); App.lamMoi(); });
     on(el, 'click', '[data-nhap]', () => App.nhapKhach());
     on(el, 'click', '[data-xuat]', b => App.lam(b, xuatKhach, 'Đã tải tệp danh sách khách'));
     on(el, 'click', '[data-mau]', async b => {
-      const xoa = b.dataset.mau === 'xoa';
+      const xoa = b.dataset.mau === 'xoa', m = xoa ? (await api.get('/api/mau/co')).xoa : null, n = (so, chu) => html`<b>${fmt.so(so)}</b> ${chu}`;
       if (!await App.hoi(xoa ? 'Xóa toàn bộ dữ liệu mẫu?' : 'Tạo dữ liệu mẫu?', {
         nut: xoa ? 'Xóa dữ liệu mẫu' : 'Tạo dữ liệu mẫu', nguy: xoa,
-        giaiThich: App.dv() ? 'Hạng mục mẫu, tri thức mẫu và người mẫu sẽ mất hẳn, kể cả phần bạn đã sửa. Hạng mục bạn tự thêm giữ nguyên.' : xoa ? 'Khách mẫu, nhân viên mẫu cùng đơn, lịch, phiếu chấm và ghi chú sẽ mất hẳn, kể cả phần bạn đã sửa. Khách thật giữ nguyên; khách thật đang giao cho nhân viên mẫu sẽ về mục chưa giao.' : 'Khách giả sẽ hiện chung với khách thật và tính vào báo cáo cho tới khi bạn xóa.',
+        giaiThich: !xoa ? 'Khách giả, đơn giả chỉ hiện trong dự án này, không tính vào số của công ty. Xóa trước khi nhập khách thật.'
+          : !m ? 'Dữ liệu mẫu đã được xóa rồi.'
+            : App.dv() ? html`Sẽ xóa hẳn ${n(m.hang_muc, 'hạng mục mẫu')}, ${n(m.nv, 'người mẫu')} cùng tri thức mẫu, kể cả phần bạn đã sửa. Hạng mục bạn tự thêm giữ nguyên. CRM sao lưu trước, không sao lưu được thì không xóa.`
+              : html`Sẽ xóa hẳn ${n(m.khach, 'khách')}, ${n(m.don, 'đơn')}, ${n(m.nv, 'nhân viên')} và ${n(m.phieu, 'phiếu chấm')} mẫu, kể cả phần bạn đã sửa trên đó. ${m.giu_khach ? html`Giữ lại ${n(m.giu_khach, 'khách mẫu')} đã được sửa thành khách thật hoặc đã lên đơn, cùng các đơn đó. ` : ''}${m.that ? html`${n(m.that, 'khách thật')} giữ nguyên.` : m.giu_khach ? '' : 'Dự án chưa có khách thật nào.'}${m.ve_chua_giao ? html` ${n(m.ve_chua_giao, 'khách thật')} đang giao cho nhân viên mẫu sẽ về mục chưa giao.` : ''}${m.giu ? html` Giữ lại ${n(m.giu, 'nhân viên mẫu')} đang đứng tên phiếu thật.` : ''} CRM sao lưu trước, không sao lưu được thì không xóa.`,
       })) return;
       /* App.mo dựng lại cả khung để nhãn "Có dữ liệu mẫu" trên thanh đầu đổi theo */
       await App.lam(b, async () => { await api.post('/api/mau/' + b.dataset.mau); await App.mo(); }, xoa ? 'Đã xóa dữ liệu mẫu' : 'Đã tạo dữ liệu mẫu');

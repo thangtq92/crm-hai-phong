@@ -74,8 +74,10 @@ def _chay(tam, ma, **khai):
         d = {**json.load(f), 'ma': ma, 'ten': 'Thử ' + ma, **khai}
     with open(os.path.join(da, 'du_an.json'), 'w', encoding='utf-8') as f:
         json.dump(d, f, ensure_ascii=False)
+    kho = os.path.join(tam, 'kho-' + ma)  # mỗi dự án một thư mục như máy chủ thật: xóa mẫu có sao lưu vào thư mục cạnh kho, chung chỗ thì sáu dự án ghi đè bản sao của nhau
+    os.makedirs(kho)
     return subprocess.Popen([sys.executable, '-X', 'utf8', '-B', '-c', MA, ROOT], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8',
-                            env={**os.environ, 'CRM_DU_AN': da, 'CRM_DB': os.path.join(tam, ma + '.db')})
+                            env={**os.environ, 'CRM_DU_AN': da, 'CRM_DB': os.path.join(kho, ma + '.db')})
 
 
 def kiem(t):

@@ -26,6 +26,9 @@ def _bang(ds):
         '<tr>' + ''.join(f'<td data-ten="{html.escape(re.sub(r"<[^>]+>", "", dau[i]))}">{x}</td>' for i, x in enumerate(d)) + '</tr>' for d in than) + '</tbody></table></div>'
 
 
+GHI_HINH = '<p class="ghi-hinh">Hình chụp từ dữ liệu minh họa, không phải số thật của công ty.</p>'
+
+
 def _hinh(dau, trong, hinh):
     """Ảnh màn hình có số: ':::hinh <ảnh> <tên ảnh>', mỗi dòng 'mã điểm | tên | giải thích'. Số tự đánh theo thứ tự dòng."""
     ten, _, chu = dau.strip().partition(' ')
@@ -39,7 +42,7 @@ def _hinh(dau, trong, hinh):
     khung = {k: f' data-khung="{" ".join(map(str, v))}"' for k, v in a.get('khung', {}).items()}  # ô thật của điểm lúc chụp, ảnh chụp trước đó chưa có
     so = ''.join(f'<i style="left:{a["diem"][k][0]}%;top:{a["diem"][k][1]}%"{khung.get(k, "")}>{i}</i>' for i, (k, *_) in enumerate(ds, 1))
     return (f'<figure class="hinh {a["may"]}"><figcaption>{dong(chu)}</figcaption><a class="khung-hinh" href="{a["tep"]}" target="_blank" title="Bấm để phóng to"><img src="{a["tep"]}" alt="{html.escape(chu)}" width="{a["rong"]}" height="{a["cao"]}" loading="lazy">{so}</a>'
-            '<ol class="cham">' + ''.join(f'<li><b>{dong(t)}</b>{f"<span>{dong(g)}</span>" if g else ""}</li>' for _, t, g in ds) + '</ol></figure>')
+            '<ol class="cham">' + ''.join(f'<li><b>{dong(t)}</b>{f"<span>{dong(g)}</span>" if g else ""}</li>' for _, t, g in ds) + f'</ol>{GHI_HINH}</figure>')
 
 
 def html_cua(chu, hinh=None):

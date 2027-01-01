@@ -54,6 +54,15 @@ with May(8793) as m:
     kt('Leader chào, mọi agent tự giới thiệu trong chủ đề, một lần', all(len(tin(P[d])) == len(CA.DOI[d].VAI) and tin(P[d])[0]['tk_id'] == AI[CA.TRUONG[d]] and all(t['goc_id'] == tin(P[d])[0]['id'] for t in tin(P[d])[1:]) for d in P))
     kt('không ai tự soát việc mình', all(CA.nguoi_soat(v['doi'], k) != k for k, v in CA.VAI.items()) and all(CA.nguoi_soat('cn', k) != k for k in NV.TEN))
     MK = P['mkt']
+    # Nhóm đã lập từ bản trước, đội thêm vai mới: như thể Soạn tin chưa từng ở nhóm, còn Website thì đã bị mời ra
+    c.execute('DELETE FROM tc_tv WHERE phong_id=? AND tk_id=?', (MK, AI['mkt-soan-tin']))
+    c.execute("UPDATE tc_tv SET ra='2026-12-31T08:00:00' WHERE phong_id=? AND tk_id=?", (MK, AI['mkt-website']))
+    n = len(tin(MK))
+    chay('for _ in 1, 2:\n    for d in CA.TRUONG: PH.vao_them(d)')
+    t = tin(MK)[n:]
+    kt('vai mới vào nhóm đã lập, chào đúng một lần; người đã bị mời ra thì không đưa vào lại', AI['mkt-soan-tin'] in tv(MK) and AI['mkt-website'] not in tv(MK) and len(t) == 2 and t[0]['tk_id'] == AI['mkt-truong'] and f"<@{AI['mkt-soan-tin']}>" in t[0]['nd']
+       and t[1]['tk_id'] == AI['mkt-soan-tin'] and t[1]['goc_id'] == t[0]['id'] and len(tin(P['qc'])) == 13, t)
+    c.execute("UPDATE tc_tv SET ra='' WHERE phong_id=? AND tk_id=?", (MK, AI['mkt-website']))
 
     # ---------- Giao, báo, soát, khép ----------
     n = len(tin(MK))
