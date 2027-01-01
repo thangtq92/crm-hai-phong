@@ -2,7 +2,7 @@
 Người gửi thấy lượt của mình; người duyệt, quản lý, người có quyền xem hết thấy mọi lượt. AI không tự duyệt, người gửi không tự duyệt trừ khi không còn ai khác."""
 import json
 
-from . import bao_tin, dich_vu, dv_bai, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L
+from . import bao_tin, dich_vu, dv_bai, dv_mkt as M, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_mo
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
 
 TT = {'nhap': 'bản nháp', 'cho_ai': 'chờ AI làm', 'dang': 'đang chạy', 'cho_duyet': 'chờ duyệt', 'dat': 'đạt', 'tra_lai': 'trả lại', 'hong': 'hỏng', 'huy': 'đã hủy'}
@@ -130,7 +130,7 @@ def mot(x):
         b |= dict(ten=L.TEN.get(b['k'], 'CRM tự soi'), kiem=json.loads(b['kiem']) if b['kiem'] else None)
         buoc.setdefault(so, []).append(b)
     minh = l['nguoi'] == x.user['id'] or T.la_ql(x)
-    return dict(luot=l, vong=[dict(so=s, gop_y=g, buoc=buoc.get(s, []), may=may[s]) for s, g in gop.items()], lech=R.cau_lech(cuoi),
+    return dict(luot=l, vong=[dict(so=s, gop_y=g, buoc=buoc.get(s, []), may=may[s]) for s, g in gop.items()], lech=R.cau_lech(cuoi), gui=dv_tc_mo.xem(db, l),
                 quyen=dict(duyet=duoc_duyet(x, l), chay_lai=minh and l['tt'] in ('hong', 'cho_duyet', 'tra_lai', 'cho_ai'), huy=minh and l['tt'] not in ('dat', 'huy')))
 
 
@@ -174,6 +174,24 @@ def huy(x, b):
     db.execute("UPDATE dv_tc_buoc SET tt='hong',loi='Đã hủy',xong=? WHERE luot_id=? AND tt IN('dang','cho') AND k<>'may'", (bay_gio(), l['id']))
     sua(db, 'dv_tc_luot', l['id'], dict(tt='huy', updated=bay_gio(), xong=bay_gio()))
     nhat_ky(db, x.user['id'], 'Hủy lượt trợ lý chuyên môn', l['de'][:200])
+
+
+def gui(x, b):
+    """{id}: gửi các bước đang chờ sang Claude, thay cho chép tay. Bước và các vòng sau của lượt này chuyển từ cổng chep sang phien."""
+    l, db = lay(x, b.get('id')), x.db
+    _cua_minh(x, l)
+    if l['tt'] not in ('cho_ai', 'dang'):
+        raise Loi(f"Lượt này {TT[l['tt']]}, không còn bước nào chờ gửi", 409)
+    if ly := dv_tc_mo.ly_do(db):
+        raise Loi(f'Chưa gửi tự động được: {ly[0].lower()}{ly[1:]}', 409)
+    if dv_tc_mo.dang_song(dv_tc_mo.doc(db, l)):
+        raise Loi('Claude đang nhận lượt này. Chờ vài phút, chưa thấy bài về thì gửi lại', 409)
+    db.execute("UPDATE dv_tc_buoc SET cong='phien',model='' WHERE luot_id=? AND vong=? AND tt='cho' AND cong='chep'", (l['id'], l['vong']))
+    sua(db, 'dv_tc_luot', l['id'], {k: 'phien' for k in ('cong_lam', 'cong_kiem') if l[k] == 'chep'} | dict(updated=bay_gio()))
+    if not any(c['cong'] == 'phien' for c in R.toi_luot(R.cac_buoc(db, l))):
+        raise Loi('Đang chờ AI khác làm xong bước trước, chưa có gì để gửi', 409)
+    nhat_ky(db, x.user['id'], 'Gửi việc trợ lý sang Claude', l['de'][:200])
+    R.tiep(db, l['id'])
 
 
 # ---------- Cổng chép tay ----------

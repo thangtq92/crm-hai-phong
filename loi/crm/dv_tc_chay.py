@@ -7,7 +7,7 @@ import json
 import logging
 import threading
 
-from . import core, dv_tc as T, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may
+from . import core, dv_tc as T, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo
 from .core import Loi, bay_gio, chen, hom_nay, one, rows, sua
 
 CHU_MOT_TOKEN = 2  # tiếng Việt có dấu: khoảng 2 chữ cái một token, tính dư để không báo thấp hơn thật
@@ -116,8 +116,9 @@ def _mo(db, l, b, bs):
     threading.Thread(target=_nen, args=(g, b['id'], b['cong'], m, C.khoa(b['cong']), s), daemon=True, name='tro-ly').start()
 
 
-def tiep(db, lid):
-    """Mở mọi bước tới lượt, rồi tính lại trạng thái cả lượt. Gọi khi đang giữ khóa ghi, sau mỗi lần một bước đổi."""
+def tiep(db, lid, gui='can'):
+    """Mở mọi bước tới lượt, rồi tính lại trạng thái cả lượt. Gọi khi đang giữ khóa ghi, sau mỗi lần một bước đổi.
+    gui: bước cổng phien tới lượt thì 'can' mở phiên nếu chưa có phiên nào đang làm, 'luon' mở phiên mới, '' không mở vì phiên đang ở đây."""
     l = one(db.execute('SELECT * FROM dv_tc_luot WHERE id=?', (lid,)))
     if l['tt'] in ('dat', 'huy'):
         return
@@ -128,6 +129,8 @@ def tiep(db, lid):
         elif b['k'] == 'may':
             _may(db, l, b, bs)
     bs = cac_buoc(db, l)
+    if gui and any(b['cong'] == 'phien' for b in toi_luot(bs)):
+        dv_tc_mo.mo(db, l, gui == 'luon')
     tt = {b['tt'] for b in bs}
     moi = 'dang' if 'dang' in tt else 'hong' if 'hong' in tt else 'cho_ai' if 'cho' in tt else 'cho_duyet'
     sua(db, 'dv_tc_luot', lid, dict(tt=moi, updated=bay_gio(), **tom(bs), xong=bay_gio() if moi in ('cho_duyet', 'hong') else ''))
@@ -210,7 +213,7 @@ def _luu(db, g, bid, cong, m, r, loi, mat):
             loi = e.msg
     if loi:
         _hong(db, b, loi)
-    tiep(db, b['luot_id'])
+    tiep(db, b['luot_id'], 'luon')
 
 
 def don_treo(db, lid=None):

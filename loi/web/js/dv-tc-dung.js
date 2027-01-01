@@ -27,9 +27,11 @@
   const khoaNhap = ma => 'tc-nhap-' + ma;
   const docNhap = ma => { try { return JSON.parse(nho.lay(khoaNhap(ma))) || {}; } catch { return {}; } };
   const congSan = () => { const ds = Tc.d().cong.filter(c => c.san); return ds.length ? ds : Tc.d().cong.filter(c => c.ma === 'chep'); };
+  /* Nối Claude rồi thì nhớ lựa chọn ở ô riêng: ai từng chọn chép tay lúc chưa nối vẫn được chuyển sang gửi tự động */
+  const oNho = k => Tc.d().tu_gui ? k + '-gui' : k;
   const macDinh = () => {
-    const san = congSan().map(c => c.ma), co = k => san.includes(nho.lay(k)) ? nho.lay(k) : '', ai = san.filter(m => AI.includes(m));
-    const lam = co('tc-cong-lam') || ai[0] || san[0] || 'chep', kiem = co('tc-cong-kiem') || ai.find(m => m !== lam) || lam;
+    const san = congSan().map(c => c.ma), co = k => san.includes(nho.lay(oNho(k))) ? nho.lay(oNho(k)) : '', ai = san.filter(m => AI.includes(m));
+    const lam = co('tc-cong-lam') || ai[0] || (Tc.d().tu_gui ? 'phien' : san[0]) || 'chep', kiem = co('tc-cong-kiem') || ai.find(m => m !== lam) || lam;
     return { lam, kiem };
   };
   const oMot = (f, gt) => o(f.ten, html`<textarea data-vao="${f.k}" rows="2" maxlength="20000" placeholder="${f.goi_y || ''}">${gt || ''}</textarea>`, { bat: f.bat_buoc });
@@ -51,7 +53,7 @@
 
   const congGhi = (f, el) => {
     const lam = $('[name=cong_lam]', f).value, kiem = $('[name=cong_kiem]', f).value, dong = Tc.d().cong.filter(c => !c.san && AI.includes(c.ma)), noi = $('[data-cong-ghi]', f);
-    ve(noi, lam === 'chep' || kiem === 'chep' ? 'Cổng chép tay: bạn chép từng lệnh sang AI đang dùng rồi dán kết quả về. Không cần khóa.' : lam === 'phien' || kiem === 'phien' ? 'Phiên Claude Code hoặc Cowork đang mở sẽ lấy việc này về làm.' : lam === kiem ? html`Người làm và người kiểm đang dùng chung một AI.${dong.length && Tc.ql() ? html` <button type="button" class="tc-lien" data-sang="cong">Mở thêm cổng</button> để hai bên khác nhau.` : ''}` : 'Người kiểm dùng AI khác người làm nên khó cùng sai một chỗ.');
+    ve(noi, lam === 'chep' || kiem === 'chep' ? 'Cổng chép tay: bạn chép từng lệnh sang AI đang dùng rồi dán kết quả về. Không cần khóa.' : lam === 'phien' || kiem === 'phien' ? Tc.d().tu_gui ? 'CRM tự mở phiên Claude làm việc này, kết quả tự về. Tính vào gói Claude đang dùng.' : 'Phiên Claude Code hoặc Cowork đang mở sẽ lấy việc này về làm.' : lam === kiem ? html`Người làm và người kiểm đang dùng chung một AI.${dong.length && Tc.ql() ? html` <button type="button" class="tc-lien" data-sang="cong">Mở thêm cổng</button> để hai bên khác nhau.` : ''}` : 'Người kiểm dùng AI khác người làm nên khó cùng sai một chỗ.');
   };
   const than = f => ({ skill: f.dataset.phieu, de: $('[name=de]', f).value.trim(), dau_vao: Object.fromEntries($$('[data-vao]', f).map(t => [t.dataset.vao, t.value.trim()])), so_luong: +$('[name=so_luong]:checked', f).value, cong_lam: $('[name=cong_lam]', f).value, cong_kiem: $('[name=cong_kiem]', f).value });
 
@@ -69,7 +71,7 @@
     };
     const uocTre = tre(uoc, 600), luuTre = tre(luu, 400);
     f.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') { cao(e.target); e.target.closest('.o')?.classList.remove('tc-thieu'); } luuTre(); uocTre(); });
-    on(f, 'change', '[name=cong_lam], [name=cong_kiem]', x => { nho.dat(x.name.replace('_', '-').replace('cong', 'tc-cong'), x.value); congGhi(f); uoc(); });
+    on(f, 'change', '[name=cong_lam], [name=cong_kiem]', x => { nho.dat(oNho(x.name.replace('_', '-').replace('cong', 'tc-cong')), x.value); congGhi(f); uoc(); });
     on(f, 'click', '[data-cau]', b => { const t = $('[name=de]', f), cu = t.value; t.value = b.dataset.cau; cao(t); t.focus(); luu(); uocTre(); if (cu.trim() && cu.trim() !== b.dataset.cau) App.toast('Đã thay bằng câu mẫu', 'ok', { nut: [['Lấy lại chữ cũ', () => { t.value = cu; cao(t); luu(); }]], lau: 5000 }); });
     on(f, 'click', '[data-xoa-nhap]', () => { $$('textarea', f).forEach(t => { t.value = ''; t.style.height = ''; }); luu(); uocTre(); $('[name=de]', f).focus(); });
     on(f, 'click', '[data-dong-phieu]', () => dong());
