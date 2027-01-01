@@ -19,7 +19,7 @@ def hoi(db, ten, **q): return noi_bo.DUONG['GET', '/noi-bo/' + ten](db, {}, {'tu
 def chup(db):
     core.xoa_nho()
     d = {t: hoi(db, t) for t in ('so-ngay', 'toan-canh', 'quang-cao', 'van-phong', 'thanh-tich', 'bay-ngay', 'ban-do')}
-    d['toan-canh'].pop('mau', None)
+    d['toan-canh'].pop('mau', None); d['ban-do'].pop('luc')  # cờ đang có mẫu và giờ trả lời: không phải số liệu
     return json.loads(json.dumps(d, default=str))
 with core.LOCK:
     db = core.db()
