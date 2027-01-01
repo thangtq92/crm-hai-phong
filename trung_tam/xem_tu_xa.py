@@ -10,7 +10,7 @@ import time
 
 from . import chan_don, cua_vao, goi_thue, khoa_noi_dung, nen, so_loi, suc_khoe
 from .len_ban import dung_mk
-from .nen import Loi, bay_gio, lui_ngay, nhat_ky, route
+from .nen import Loi, bay_gio, lui_ngay, nhat_ky, route, tu_gio
 from .so_yeu_cau import duoc_xem
 
 HAN = 90  # ngày dùng của một khóa
@@ -152,7 +152,7 @@ def so_do():
     c = suc_khoe.mo()
     try:
         m = c.execute('SELECT luc,cpu,ram,dia,them FROM may ORDER BY luc DESC LIMIT 1').fetchone()
-        t = suc_khoe._toc(c, lui_ngay(1)[:13])
+        t = suc_khoe._toc(c, tu_gio(1))
     finally:
         c.close()
     may = m and {**{k: m[k] for k in ('luc', 'cpu', 'ram', 'dia')}, **{k: json.loads(m['them']).get(k) for k in ('ram_tong', 'dia_con')}}

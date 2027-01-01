@@ -10,7 +10,7 @@ import unicodedata
 from . import du_an, goi_thue, gom, ns_luong, nen, phan_luong, so_loi, su_dung, suc_khoe
 from . import ns_nen as N
 from .gom import _cong
-from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, route, rows
+from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, route, rows, tu_gio
 
 CHO, NHO, TOI_DA = 6, 60, 40  # giây chờ mỗi dự án; giây nhớ kết quả; số khóa nhớ tối đa
 CU, NHIP = 900, 300  # giây: số cũ tới mức này vẫn đưa ra ngay rồi tính lại ở nền; nhịp tính sẵn số hôm nay để ai mở cũng có liền
@@ -314,7 +314,7 @@ def _he_thong(x):
         try:
             suc_khoe.ghi(c)
             may = [{**dict(r), 'them': json.loads(r['them'])} for r in c.execute('SELECT * FROM may WHERE luc>=? ORDER BY luc', (lui_ngay(1)[:16],))]
-            kt = suc_khoe.soi(x, c, suc_khoe._toc(c, lui_ngay(1)[:13]), may)
+            kt = suc_khoe.soi(x, c, suc_khoe._toc(c, tu_gio(1)), may)
         finally:
             c.close()
         s = so_loi.mo()
