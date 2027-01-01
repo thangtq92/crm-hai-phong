@@ -96,6 +96,10 @@ def tong(c, ten):
     return {'ngay': ngay, 'ds': sorted(ra, key=lambda r: (-(r['don'] or 0), r['ten'])), 'chiu': CHIU}
 
 
+def _ten(d):
+    return {'trung-tam': 'Trung tâm', **dict(d.execute('SELECT ma,ten FROM du_an').fetchall())}
+
+
 def _do_nen():
     """Lần đầu có thể mất vài giây vì đếm 14 ngày của mọi dự án, nên không bắt người mở màn chờ."""
     from . import suc_khoe
@@ -118,6 +122,6 @@ def xem(x):
     try:
         if suc_khoe.doc_kiem(c, 'so_that')[1].get('ngay') != nen.hom_nay() and _khoa.acquire(blocking=False):
             threading.Thread(target=_do_nen, daemon=True, name='so-that').start()
-        return tong(c, {'trung-tam': 'Trung tâm', **dict(x.db.execute('SELECT ma,ten FROM du_an').fetchall())}) | {'dang': _khoa.locked()}
+        return tong(c, _ten(x.db)) | {'dang': _khoa.locked()}
     finally:
         c.close()
