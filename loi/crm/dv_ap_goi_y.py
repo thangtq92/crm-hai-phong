@@ -19,8 +19,9 @@ core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS dv_ap_gy(id INTEGER PRIMARY KEY, nguoi INTEGER, loai TEXT NOT NULL, sp TEXT NOT NULL, mo_ta TEXT NOT NULL, vao TEXT NOT NULL DEFAULT '{}', cong TEXT NOT NULL, tt TEXT NOT NULL DEFAULT 'dang', kq TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS dvapg_nguoi ON dv_ap_gy(nguoi, id);
 """
-GOC = 900_000_000  # mã việc gợi ý gửi cho phiên và ghi ở sổ tiền = GOC + id
+GOC = R.GOC_GOI_Y  # mã việc gợi ý gửi cho phiên và ghi ở sổ tiền = GOC + id
 SO_PA, GIU_NGAY = 3, 90
+MOI_NGAY = 200  # lần hỏi của cả dự án trong một ngày
 HAN = {'phien': 10}  # phút chờ; AI có khóa thì theo R.TREO
 DAI = {'ten': 150, 'de': A.DAI_DE}
 DAI_O, DAI_SP, DAI_MT = 2000, 150, 2000
@@ -81,9 +82,9 @@ def doc_kq(db, g, chu):
     """Chữ AI trả về -> [{ten, de, vao}]. Chỉ nhận ô có thật, cắt theo trần; ô sự thật có số không nằm trong nguồn thì bỏ trống."""
     o, ra, n = {i['k'] for i in _o(_skill(db, g['loai']))}, [], L.doc_chu(chu)
     d = next((v for m in list(re.finditer(r'\{', n))[:20] if (v := _thu(n, m.start())) is not None), None)
-    sg = soan(db, g)
+    sg = soan(db, g | {'vao': T.gon(json.loads(g['vao']) | {'tranh': [], 'hoc': {}})})  # hướng AI đã đưa không phải nguồn, nếu không số bịa lần trước thành thật ở lần sau
     nguon = sg['ctx'] + sg['nd']
-    cat = lambda v, dai: v.replace('\0', '').strip()[:dai] if isinstance(v, str) else ''  # noqa: E731
+    cat = lambda v, dai: v.replace('\0', '').encode('utf-8', 'ignore').decode().strip()[:dai] if isinstance(v, str) else ''  # noqa: E731
     for p in (d or {}).get('phuong_an', [])[:SO_PA]:
         if not isinstance(p, dict) or not isinstance(p.get('vao') or {}, dict):
             continue
@@ -122,7 +123,7 @@ def _doc_giu(v, o):
 
 def _hoc(x, loai):
     """Điều rút ra từ các đơn trước mà người này được xem: phiếu đã đạt, lý do trả lại, kết quả sau khi dùng."""
-    pv = A.pham_vi(x)
+    pv = A.pham_vi_hoc(x)
     d = {'Phiếu của các đơn đã đạt, học cách viết': [f'{t}: {de}' for t, de in KH.da_dat(x.db, loai, *pv)], 'Lý do trả lại gần đây, đừng lặp lại': KH.tra_lai(x.db, loai, *pv), 'Kết quả, bài học sau khi dùng': KH.bai_hoc(x.db, loai, *pv)}
     return {k: [' '.join(c.split())[:500] for c in ds] for k, ds in d.items() if ds}
 
@@ -141,6 +142,8 @@ def hoi(x, b):
     if not c:
         raise Loi(f'Chưa có AI để điền giúp: {ly[0].lower()}{ly[1:]}', 409)
     _chan.qua(f"{x.user['id']}", 'goi_y', [(3600, 30, 'Bạn đã hỏi AI 30 lần trong một giờ. Sửa tay, hoặc chờ thêm rồi hỏi lại')])
+    if db.execute('SELECT COUNT(*) FROM dv_ap_gy WHERE luc>=?', (hom_nay(),)).fetchone()[0] >= MOI_NGAY:
+        raise Loi(f'Hôm nay cả dự án đã nhờ AI điền {MOI_NGAY} lần. Tự điền, hoặc mai hỏi tiếp', 429)
     db.execute('DELETE FROM dv_ap_gy WHERE luc<?', (cong_ngay(hom_nay(), -GIU_NGAY),))
     g = dict(nguoi=x.user['id'], loai=loai, sp=sp, mo_ta=mo_ta, vao=T.gon(vao), cong=c, luc=bay_gio())
     g['id'] = chen(db, 'dv_ap_gy', g)
@@ -228,6 +231,7 @@ def _nen_phien(i):
         _ghi(i, lambda db: dict(tt='hong', loi=cau))
     except Exception:  # noqa: BLE001
         logging.exception('Gửi việc gợi ý ấn phẩm sang Claude')
+        _ghi(i, lambda db: dict(tt='hong', loi='Chưa gửi được sang Claude. Bấm Tạo lại'))
 
 
 # ---------- Phiên Claude Code lấy và nộp ----------

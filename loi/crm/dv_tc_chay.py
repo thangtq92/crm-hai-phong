@@ -49,9 +49,12 @@ def vong_nay(db, l, bs):
 
 
 # ---------- Trần chi ----------
+GOC_GOI_Y = 900_000_000  # mã lượt từ số này là lần nhờ AI điền phiếu (dv_ap_goi_y), không phải lượt của Trợ lý
+
+
 def da_dung(db):
-    """(số lượt, USD) hôm nay. Một vòng của một lượt tính là một lượt; bước đang chạy tính theo mức cao nhất."""
-    r = db.execute('SELECT COUNT(DISTINCT luot_id*100+vong),COALESCE(SUM(usd),0) FROM dv_tc_goi WHERE ngay=?', (hom_nay(),)).fetchone()
+    """(số lượt, USD) hôm nay. Gợi ý điền phiếu chỉ tính tiền, không ăn vào số lượt. Một vòng của một lượt tính là một lượt; bước đang chạy tính theo mức cao nhất."""
+    r = db.execute('SELECT COUNT(DISTINCT CASE WHEN luot_id<? THEN luot_id*100+vong END),COALESCE(SUM(usd),0) FROM dv_tc_goi WHERE ngay=?', (GOC_GOI_Y, hom_nay())).fetchone()
     return r[0], round(r[1], 4)
 
 
