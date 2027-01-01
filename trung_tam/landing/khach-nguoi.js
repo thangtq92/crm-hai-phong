@@ -2,7 +2,7 @@
 /* Màn đầu: kéo giờ, từng khách nguội theo số phút chờ. Bật "Có người giữ" thì cùng ngày đó ai cũng được gọi đúng hẹn */
 const manDau = lay('.ngay'), oGio = lay('#gio'), nutGat = lay('#gat'), dongKhach = het('.khach li').map(li => ({ li, o: lay('span', li), den: +li.dataset.den, goi: +li.dataset.goi, ai: li.dataset.ai }));
 const gioChu = p => `${Math.floor(p / 60)}:${String(p % 60).padStart(2, '0')}`, SO_CHU = ['Chưa', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy'];
-const lau = p => p < 60 ? `${p} phút` : `${Math.floor(p / 60)} giờ${p % 60 ? ' ' + p % 60 : ''}`;
+const lau = p => p < 60 ? `${p} phút` : `${Math.floor(p / 60)} giờ${p % 60 ? ' ' + String(p % 60).padStart(2, '0') : ''}`;
 const bac = (x, moc) => moc.filter(m => x >= m).length;
 const NGUOI = [60, 105, 165, 240, 330], MAN = [750, 840, 900, 960, 1020]; // phút chờ của khách, giờ của nền màn đầu
 

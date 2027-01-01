@@ -43,6 +43,7 @@
     'phong-marketing': [['Ấn phẩm', 'the=an-pham', 'landing ảnh slide'], ['Đội Marketing', 'the=doi', 'agent'], ['Khách để lại tin', 'buoc=5&the=khach', 'landing'], ['Bán CRM theo ngành', 'buoc=6&the=nganh']],
     'phong-media': [['Ấn phẩm', 'the=an-pham', 'ảnh video'], ['Đội Media', 'the=doi', 'agent']],
     'phong-quang-cao': [['Đội Quảng cáo', 'the=doi', 'agent'], ['Camp từng dự án', 'buoc=5&the=du-an', 'chiến dịch ads'], ['Luật đã học', 'buoc=6&the=luat']],
+    landing: [['Năm trang bán CRM, video quảng cáo', '', 'landing ads quảng cáo nỗi đau', 'chu']],
     'khach-web': [['Nơi nhận khách', 'tab=noi', 'landing webcake', 'chu']],
     'khach-thue': [['Gói và tính năng', 'the=goi', 'bảng giá'], ['Theo ngành', 'the=nganh'], ['Khách mẫu', 'the=mau']],
     'gioi-thieu': [['Khách được giới thiệu', 'the=khach'], ['Hoa hồng', 'the=khoan', 'chi trả'], ['Chính sách, tỷ lệ', 'the=chinh-sach']],

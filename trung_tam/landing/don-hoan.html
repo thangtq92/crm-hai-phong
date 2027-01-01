@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soi đơn trước khi gửi, gọi đúng đơn cần gọi | CRM Hải Phong</title>
+<meta name="description" content="Dành cho shop giao hàng thu tiền tận nơi. CRM Hải Phong xét lịch sử nhận, hoàn, hủy của khách từng mua ở shop và cảnh báo lúc hàng còn ở kho.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="anh/bieu-tuong.svg" type="image/svg+xml">
+<link rel="stylesheet" href="chung.css">
+<link rel="stylesheet" href="don-hoan.css">
+</head>
+<body data-ma="don-hoan">
+<a class="bo-qua" href="#chinh">Tới phần chính</a>
+
+<main id="chinh">
+<section class="mo" aria-labelledby="td">
+  <header class="w dau"><span class="logo"><img src="anh/logo.svg" alt="Hải Phong Global" width="150" height="40"></span><a class="nut" href="#dang-ky">Xem thử</a></header>
+  <div class="w">
+    <div class="tren"><h1 id="td" data-b="Đơn đã gửi đi rồi mới biết khách này hay bom hàng">Biết đơn nào dễ hoàn trước khi dán phiếu gửi</h1><p class="dan">Thử với bốn phiếu ví dụ. Anh chị gửi luôn hay gọi trước? Chọn xong sẽ thấy khách từng nhận, hoàn, hủy bao nhiêu đơn.</p></div>
+    <div class="ban">
+      <div class="chong">
+        <article class="phieu" id="phieu" aria-label="Phiếu gửi hàng ví dụ">
+          <div class="p-dau"><strong id="p-tinh">Nam Định</strong><div class="ma"><svg id="p-vach" viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true"></svg><span id="p-ma">VD 0001 2214</span></div></div>
+          <div class="p-nguoi"><p><small>Người gửi</small>Shop mẫu<br>Kho hàng</p><p><small>Người nhận</small><b id="p-ten">Anh Tuấn</b><span id="p-dc">Số 18 đường Mẫu, phường Mẫu, Nam Định</span></p></div>
+          <div class="p-hang"><p><small>Hàng</small><span id="p-hang">Áo khoác dù, 1 cái</span></p><p><small>Thu hộ</small><b id="p-thu">420.000 đ</b></p></div>
+          <p class="p-ghi"><small>Ghi chú</small><span id="p-ghi">Giao giờ hành chính</span></p>
+          <p class="dong" id="dong" hidden></p>
+          <div class="xe" role="group" aria-label="Anh chị chọn gì cho phiếu này">
+            <button type="button" data-chon="gui">Gửi luôn</button><button type="button" data-chon="goi">Gọi trước</button>
+          </div>
+        </article>
+      </div>
+      <div class="ben">
+        <div class="tra" id="tra" data-kin>
+          <p class="tra-dau"><b>Lịch sử ở shop</b><span id="p-so">Phiếu ví dụ 1 trên 4</span></p>
+          <dl><div><dt>Nhận</dt><dd id="l-nhan">?</dd></div><div class="hoan"><dt>Hoàn</dt><dd id="l-hoan">?</dd></div><div><dt>Hủy</dt><dd id="l-huy">?</dd></div></dl>
+          <p class="ket" id="ket" role="status">Chọn một nút trên phiếu để lật phần này.</p>
+          <button class="tiep" id="tiep" type="button" hidden>Lật phiếu tiếp theo</button>
+        </div>
+        <a class="nut" href="#dang-ky">Đăng ký xem thử</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kho" aria-labelledby="t2">
+  <div class="w">
+    <h2 id="t2">Góc kho này trông có quen không?</h2>
+    <ul>
+      <li><span>Hàng hoàn</span>Cuối tháng mới biết hoàn bao nhiêu</li>
+      <li><span>Hàng hoàn</span>Cùng một số đã bom hàng vẫn lên đơn lại</li>
+      <li><span>Hàng hoàn</span>Đơn giao trục trặc mà không ai gọi cứu</li>
+    </ul>
+  </div>
+</section>
+
+<section class="mat" aria-labelledby="t3">
+  <div class="w">
+    <div>
+      <h2 id="t3">Một đơn hoàn mất nhiều hơn một đơn</h2>
+      <p>Tiền giao đi, tiền giao về, công gói. Chốt nhiều đơn mà cuối tháng không thấy tiền đâu, thử cộng riêng phần này xem.</p>
+    </div>
+    <form class="bien" id="bien">
+      <p class="b-dau">Tự tính cho shop mình</p>
+      <label>Tiền giao đi <span><input id="di" type="text" inputmode="numeric" maxlength="9" value="25.000"> đ</span></label>
+      <label>Tiền giao về <span><input id="ve" type="text" inputmode="numeric" maxlength="9" value="15.000"> đ</span></label>
+      <label>Hộp, băng dính, công gói <span><input id="goi" type="text" inputmode="numeric" maxlength="9" value="5.000"> đ</span></label>
+      <label>Số đơn hoàn một tháng <span><input id="don" type="text" inputmode="numeric" maxlength="5" value="40"> đơn</span></label>
+      <p class="b-tong" role="status"><span>Mất mỗi tháng</span><strong id="tong">1.800.000 đ</strong></p>
+      <p class="chan-nho">Số điền sẵn là ví dụ, anh chị sửa theo shop mình. Chưa tính hàng hỏng và tiền hàng nằm trên đường.</p>
+    </form>
+  </div>
+</section>
+
+<section class="duong" aria-labelledby="t4">
+  <div class="w">
+    <h2 id="t4">CRM đi cùng một đơn từ lúc lên tới lúc giao</h2>
+    <ol>
+      <li class="d1">
+        <div class="chu"><h3>Lúc lên đơn</h3><p class="vuong">Sai địa chỉ, sai hàng</p><p>Dán tin nhắn của khách là ra tên, số, địa chỉ. Trước khi lưu có sẵn lời đọc lại đơn cho khách nghe.</p><p class="goi">Có ở mọi gói</p></div>
+        <figure class="cat"><img src="anh/len-don.webp" width="1400" height="1014" loading="lazy" alt="Hộp Lên đơn: thông tin khách, dòng Đã nhận 1, hoàn 0 đơn, chọn sản phẩm và ô Đã đọc lại đơn, khách đồng ý"></figure>
+      </li>
+      <li class="d2">
+        <div class="chu"><h3>Trước khi gửi</h3><p class="vuong">Không biết đơn nào dễ hoàn</p><p>CRM xét lịch sử nhận, hoàn, hủy của từng khách rồi cảnh báo ngay trên đơn. Bấm Khách bom, hoàn là lọc ra các đơn nên gọi trước.</p><p class="goi">Có ở mọi gói</p></div>
+        <div class="soi"><img class="the" src="anh/the-rui-ro.webp" width="586" height="241" loading="lazy" alt="Thẻ đơn hàng chờ chuyển, nhãn đỏ ghi Hoàn 75%"><img class="man" src="anh/rui-ro.webp" width="1400" height="1001" loading="lazy" alt="Màn Đơn hàng đang lọc khách rủi ro, nút Khách bom, hoàn báo 3 đơn"></div>
+      </li>
+      <li class="d3">
+        <div class="chu"><h3>Lúc hàng đi</h3><p class="vuong">Không biết đơn kẹt ở đâu</p><p>Mỗi đơn nằm đúng một chặng. Đơn trễ, đơn có vấn đề nổi lên trước để có người gọi.</p><p class="goi">Có ở mọi gói</p></div>
+        <figure class="cat chang"><img src="anh/chang.webp" width="1400" height="1222" loading="lazy" alt="Các chặng đơn hàng: 8 đơn chờ chuyển, 12 đơn đang vận chuyển trong đó 5 đơn trễ, 13 đơn đã hoàn"></figure>
+      </li>
+      <li class="d4">
+        <div class="chu"><h3>Nhìn cả tháng</h3><p class="vuong">Không biết vùng nào hay hoàn</p><p>Bản đồ cho thấy đơn, doanh số, tỷ lệ hoàn từng tỉnh. Tỉnh nào hoàn nhiều thì gọi kỹ hơn trước khi gửi.</p><p class="goi">Thuộc phần Bản đồ giao hàng, bật theo gói</p></div>
+        <picture><source media="(max-width:800px)" srcset="anh/ban-do-m.webp" width="780" height="752"><img src="anh/ban-do.webp" width="1400" height="1125" loading="lazy" alt="Bản đồ giao hàng Việt Nam, mỗi tỉnh ghi tiền thu và tỷ lệ hoàn, trên dữ liệu mẫu"></picture>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="ky" aria-labelledby="t5">
+  <div class="w">
+    <div class="tem">
+      <h2 id="t5">Đọc kỹ trước khi nhận</h2>
+      <ul>
+        <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 6h32l-3 20a13 13 0 0 1-10 11v13h10v8H19v-8h10V37a13 13 0 0 1-10-11z"/><path d="m34 6-7 11 8 5-5 10" fill="none" stroke="#fff" stroke-width="3.5"/></svg><div><h3>Khách mới thì chưa xét được</h3><p>CRM chỉ nhận ra khách đã từng có đơn ở shop. Khách mới hoàn toàn chưa có lịch sử, người bán vẫn phải tự hỏi.</p></div></li>
+        <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 4 32 22H23v26h-9V22H4zM46 4l14 18h-9v26h-9V22H32zM6 52h52v7H6z"/></svg><div><h3>Màn Hàng hoàn cần nối POS Cake</h3><p>Phần cứu đơn theo tình trạng giao chỉ có khi Hải Phong mở nối POS Cake cho shop.</p></div></li>
+        <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M29 4h6v5a25 25 0 0 1 23 24c-6-5-11-5-16 0-2-2-4.5-3.500-7-4v21a9 9 0 0 1-18 0h6a3 3 0 0 0 6 0V29c-2.5.5-5 2-7 4-5-5-10-5-16 0A25 25 0 0 1 29 9z"/></svg><div><h3>Chưa có số đo giảm hoàn</h3><p>Hải Phong chưa đo được CRM giúp giảm hoàn bao nhiêu phần trăm, nên không hứa con số nào.</p></div></li>
+      </ul>
+      <p class="khong"><b>Không hợp:</b> bán tại cửa hàng, hoặc khách luôn trả tiền trước.</p>
+    </div>
+  </div>
+</section>
+
+<section class="buoc" aria-labelledby="t6">
+  <div class="w"><h2 id="t6">Bắt đầu thế nào</h2></div>
+  <ol class="w">
+    <li><h3>Nạp khách cũ</h3><p>Từ Excel hoặc Google Sheet, xem trước rồi mới nhập.</p></li>
+    <li><h3>Lên đơn trên CRM</h3><p>Từ đây mỗi lần nhận, hoàn, hủy đều được ghi vào khách.</p></li>
+    <li><h3>Lọc đơn nên gọi</h3><p>Trước giờ gửi hàng, bấm Khách bom, hoàn.</p></li>
+    <li><h3>Gọi rồi mới gói</h3><p>Ghi kết quả xác nhận ngay trên đơn.</p></li>
+  </ol>
+</section>
+
+<section class="dap" aria-labelledby="t7">
+  <div class="w">
+    <h2 id="t7">Hỏi trước cho rõ</h2>
+    <details open><summary>Giá tính thế nào?</summary><p>Tính theo số người dùng, số dự án và phần cần bật. Hải Phong báo cụ thể trong buổi xem thử.</p></details>
+    <details><summary>Mới dùng thì lấy đâu ra lịch sử khách?</summary><p>Lịch sử dày dần theo đơn lên trên CRM. Shop đang dùng POS Cake thì hỏi Hải Phong về việc mở nối trong buổi xem thử.</p></details>
+    <details><summary>CRM có tự gọi, tự hủy đơn không?</summary><p>Không. CRM chỉ ra đơn nên gọi. Gọi hay gửi vẫn do người bán quyết.</p></details>
+    <details><summary>Dùng trên điện thoại được không?</summary><p>Được, mở bằng trình duyệt. Hiện chưa có ứng dụng trên kho ứng dụng.</p></details>
+    <details><summary>Xem thử có phải đưa đơn hàng của shop không?</summary><p>Không. Hải Phong mở CRM trên dữ liệu mẫu và cho anh chị xem qua màn hình.</p></details>
+  </div>
+</section>
+
+<section class="gui" id="dang-ky" aria-labelledby="t8">
+  <div class="w">
+    <div class="to">
+      <div class="g-dau"><h2 id="t8">Gửi phiếu này, Hải&nbsp;Phong gọi lại</h2><p>Hẹn một giờ tiện cho anh chị, xem CRM qua màn hình trên dữ liệu mẫu.</p><div class="g-vach" aria-hidden="true"></div></div>
+      <form class="mau" data-crm-nhan data-nut="Đăng ký xem thử" data-hoi="Anh chị đang vướng gì nhất?" data-chon="Hàng hoàn nhiều|Không biết đơn nào nên gọi trước|Đơn kẹt mà không ai hay|Sai địa chỉ, sai hàng|Việc khác"></form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="chan"><div class="w"><span class="logo"><img src="anh/logo.svg" alt="Hải Phong Global" width="150" height="40"></span><p class="chan-nho">Ảnh màn hình chụp từ dữ liệu mẫu. Tên, số điện thoại, số tiền trong ảnh không phải của khách hàng thật.</p></div></footer>
+<div class="dinh" hidden><a class="nut" href="#dang-ky">Đăng ký xem thử</a></div>
+<script src="chung.js"></script>
+<script src="don-hoan.js"></script>
+</body>
+</html>

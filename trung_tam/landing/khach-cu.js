@@ -2,32 +2,32 @@
 /* Lịch bloc: mốc chép từ trung_tam/linh_vuc.py (my_pham, me_be, thuc_pham, lam_dep, thoi_trang, suc_khoe). Đổi mốc ở đó thì sửa theo ở đây.
    Mỗi mốc: [ngày, việc, câu nhắn ví dụ] */
 const LICH = {
-  my_pham: ['Mỹ phẩm', 'khách nhận hàng', [
+  my_pham: ['Mỹ phẩm', 'nhận hàng', [
     [0, 'Hướng dẫn dùng', 'Chị [tên] nhận kem chưa ạ? Tối rửa mặt xong chị lấy một lượng bằng hạt đậu thôi nhé.'],
     [7, 'Hỏi trải nghiệm tuần đầu', 'Chị dùng được một tuần rồi, da có khô hay châm chích chỗ nào không ạ?'],
     [25, 'Hỏi lượng còn', 'Hũ kem của chị còn nhiều không ạ? Còn ít thì em gửi sớm cho khỏi đứt ngày.'],
     [40, 'Mời mua tiếp', 'Lần trước chị hợp loại da khô. Em gửi lại đúng loại đó cho chị nhé?']]],
-  me_be: ['Mẹ và bé', 'khách nhận hàng', [
+  me_be: ['Mẹ và bé', 'nhận hàng', [
     [0, 'Hướng dẫn dùng', 'Mẹ [tên] nhận tã rồi ạ? Mẹ dán hai bên đều nhau cho bé đỡ hằn đùi nhé.'],
     [7, 'Hỏi bé dùng hợp không', 'Bé mặc tã mới một tuần rồi, có chỗ nào hăm hay chật không mẹ?'],
     [20, 'Hỏi lượng còn', 'Nhà mình còn mấy bịch ạ? Bé lên cân rồi thì em xem lại size giúp mẹ.'],
     [30, 'Mời mua tiếp', 'Em chuẩn bị đơn như tháng trước cho bé nhé? Mẹ báo cân nặng mới giúp em.']]],
-  thuc_pham: ['Thực phẩm', 'khách nhận hàng', [
+  thuc_pham: ['Thực phẩm', 'nhận hàng', [
     [0, 'Dặn cách bảo quản', 'Trà mở túi rồi anh kẹp kín, để chỗ khô giúp em. Đừng để gần bếp anh nhé.'],
     [3, 'Hỏi có ngon không', 'Anh pha thử chưa ạ? Nếu thấy chát thì anh bớt thời gian ngâm lại chút.'],
     [15, 'Hỏi lượng còn', 'Nhà mình uống tới đâu rồi anh? Còn ít thì em giữ phần mẻ tới cho.'],
     [30, 'Mời mua tiếp', 'Mẻ mới về rồi ạ. Em gửi loại anh uống lần trước nhé?']]],
-  lam_dep: ['Spa, làm đẹp', 'khách làm xong buổi đầu', [
+  lam_dep: ['Spa, làm đẹp', 'làm buổi đầu', [
     [0, 'Dặn cách chăm tại nhà', 'Tối nay chị chỉ rửa mặt bằng nước ấm thôi nhé, mai hãy trang điểm lại.'],
     [3, 'Hỏi cảm nhận sau buổi làm', 'Da chị mấy hôm nay thấy sao ạ? Có chỗ nào đỏ thì chụp em xem.'],
     [20, 'Nhắc lịch buổi tới', 'Sắp tới buổi sau của chị rồi. Chiều thứ Năm hay sáng thứ Bảy tiện hơn ạ?'],
     [45, 'Mời gói tiếp theo', 'Chị làm gần xong gói rồi. Hôm tới em soi da lại rồi mình bàn bước sau nhé?']]],
-  thoi_trang: ['Thời trang', 'khách nhận hàng', [
+  thoi_trang: ['Thời trang', 'nhận hàng', [
     [0, 'Báo đơn, dặn cách giặt', 'Váy của chị tới rồi ạ. Lần đầu chị giặt riêng, lộn trái giúp em nhé.'],
     [3, 'Hỏi vừa size không', 'Chị mặc thử chưa ạ? Phần eo có vừa không để em ghi lại số đo cho lần sau.'],
     [15, 'Gợi ý phối thêm', 'Váy be lần trước đi với áo khoác ngắn này hợp lắm. Em gửi ảnh chị xem nhé?'],
     [45, 'Báo mẫu mới', 'Có mẫu mới đúng kiểu chị hay mặc, còn size của chị. Em gửi chị xem trước nhé?']]],
-  suc_khoe: ['Dược, sức khỏe', 'khách nhận hàng', [
+  suc_khoe: ['Dược, sức khỏe', 'nhận hàng', [
     [0, 'Dặn cách dùng', 'Bác nhận hàng chưa ạ? Cách dùng có ghi trên nhãn, chỗ nào chưa rõ bác gọi cháu.'],
     [7, 'Hỏi dùng có hợp không', 'Bác dùng một tuần rồi, trong người có thấy gì khác lạ không ạ?'],
     [25, 'Hỏi lượng còn', 'Hộp của bác còn nhiều không ạ? Bác đang uống thuốc gì mới thì báo cháu biết với.'],
@@ -38,7 +38,9 @@ const hai = n => String(n).padStart(2, '0'), ngayVN = d => `${hai(d.getDate())}/
 const sau = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
 const it = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const bloc = lay('#bloc'), tren = lay('.tren', bloc), duoi = lay('.duoi', bloc), nutXe = lay('#xe'), hangMoc = lay('#moc-nut');
-let nganh = 'my_pham', vt = 0;
+/* Mở ra ở tờ thứ ba: lúc hàng sắp hết, tờ hay bị quên nhất */
+const DAU = 2;
+let nganh = 'my_pham', vt = DAU;
 
 /* Ngày rơi vào Chủ nhật thì số màu đỏ, như lịch bloc thật */
 function veTo(el, i) {
@@ -73,7 +75,7 @@ const keo = (x, y) => `translate(${x}px,${y}px) rotate(${x / 26}deg)`;
 
 lay('#nganh').innerHTML = Object.entries(LICH).map(([k, v]) => `<label><input type="radio" name="nganh" value="${k}"${k === nganh ? ' checked' : ''}><span>${v[0]}</span></label>`).join('');
 lay('#nganh').addEventListener('change', e => {
-  nganh = e.target.value; vt = 0; ve();
+  nganh = e.target.value; vt = DAU; ve();
   const o = lay('#ld-nhu_cau'); if (o) o.selectedIndex = Object.keys(LICH).indexOf(nganh);
 });
 hangMoc.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vt = +b.dataset.i; ve(); lay(`[data-i="${vt}"]`, hangMoc).focus(); } });

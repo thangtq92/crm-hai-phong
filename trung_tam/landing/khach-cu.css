@@ -19,11 +19,11 @@ main>section:not(.tuong){padding-block:clamp(64px,9vw,120px)}
 .loi,.nganh,.hanh{grid-column:1}
 .treo{grid-column:2;grid-row:1/4}
 h1{font-size:clamp(38px,6.3vw,84px);color:var(--la);padding-top:clamp(4px,3vw,38px)}
-.dan{margin-top:20px;font-size:19px;max-width:42ch}
+.dan{text-wrap:pretty;margin-top:20px;font-size:19px;max-width:42ch}
 .nganh{border:0;padding:0;margin:28px 0 0}
 .nganh legend{font-weight:800;padding:0;margin-bottom:10px}
 #nganh{display:flex;flex-wrap:wrap;gap:8px}
-#nganh label{position:relative;cursor:pointer}
+#nganh label{position:relative;flex:none;cursor:pointer}
 #nganh input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 #nganh span{display:flex;align-items:center;min-height:46px;padding:6px 16px;background:var(--giay);font-weight:600;border-radius:3px;white-space:nowrap}
 #nganh input:checked+span{background:var(--do);color:#fff}
@@ -50,11 +50,11 @@ h1{font-size:clamp(38px,6.3vw,84px);color:var(--la);padding-top:clamp(4px,3vw,38
 .to-dau{border-bottom:2px solid;padding-bottom:9px}
 .ngay{position:relative;margin-top:16px}
 .ngay small{display:block;font:600 16px/1.2 BVP,sans-serif}
-.ngay b{display:block;font-size:268px;line-height:.86;font-weight:900;letter-spacing:-.03em;font-variant-numeric:lining-nums}
+.ngay b{display:block;font-size:320px;line-height:.8;margin-top:-10px;font-weight:900;letter-spacing:-.01em;font-variant-numeric:lining-nums}
 .viec{font-size:29px;margin-top:12px}
 .nhan{color:var(--muc);font-size:17px;line-height:1.5;margin-top:10px;text-wrap:balance}
 .to-chan{margin:auto -26px 0;padding:11px 26px;border-top:2px dashed #b8c9be;text-align:left}
-.to-chan span:last-child{text-align:right;white-space:nowrap}
+.to-chan span:last-child{text-align:right;flex:none;white-space:nowrap}
 .cn{color:var(--do)}
 .dieu{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
 .moc-nut{display:flex;gap:6px}
@@ -78,13 +78,14 @@ td.trong b{display:block;font:800 25px/1.2 Phudu,sans-serif;color:#a81710;margin
 /* Phép tính */
 .tinh{background:var(--do);color:#fff;--nhan:#fff}
 .tinh h2{color:#fff}
+.tinh h2,.go h2{max-width:none;font-size:clamp(33px,5.9vw,76px)}
 .cau{font-size:clamp(25px,3.7vw,46px);font-weight:600;line-height:1.6;margin-top:30px}
 .cau span{display:inline-block;margin-right:.25em}
 .cau input{font-weight:800;text-align:center;background:#fff;color:#a81710;border:0;border-radius:3px;padding:0 .1em;min-height:48px;height:1.35em;max-width:7em;line-height:1}
 .cau input[aria-invalid=true]{background:var(--hong);outline:3px dashed #fff;outline-offset:2px}
 .ra{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,70px);align-items:start;margin-top:44px}
 .so{font-size:clamp(25px,3vw,38px);font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
-.so output{font-size:clamp(130px,19vw,250px);font-weight:900;line-height:.95;letter-spacing:-.03em}
+.so output{font-size:clamp(130px,19vw,250px);font-weight:900;line-height:.95}
 #t-bao{font-size:20px;line-height:1.5;font-weight:600;margin-top:16px}
 .chu-thich{font-size:15px;margin-top:14px}
 .o-ngay{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
@@ -99,6 +100,7 @@ td.trong b{display:block;font:800 25px/1.2 Phudu,sans-serif;color:#a81710;margin
 .go-moc figure{background:var(--hong);padding:26px 26px 18px}
 figcaption{font-size:15px;margin-top:14px}
 .go-chu{align-self:center}
+.go-chu h3{font-size:clamp(24px,3.1vw,38px)}
 .go-chu p:not(.goi),.go-dau p:not(.goi),.go-do p:not(.goi){margin-top:12px;font-size:18px;max-width:44ch}
 .go-chu .goi+h3{margin-top:64px}
 .go-chia{margin:clamp(64px,8vw,110px) calc(50% - 50vw) 0;padding:clamp(48px,6vw,84px) max(calc(50vw - 600px),clamp(18px,5vw,56px));background:#e5eee8}
@@ -118,17 +120,18 @@ figcaption{font-size:15px;margin-top:14px}
 /* Nói thật */
 .that{background:var(--la);color:#fff;--nhan:#fff}
 .that h2{color:#fff}
-.that-luoi{display:grid;grid-template-columns:5fr 7fr;gap:44px clamp(30px,6vw,90px)}
+.that ul{grid-row:1/3;grid-column:2}
+.that-luoi{display:grid;grid-template-rows:auto 1fr;grid-template-columns:5fr 7fr;gap:44px clamp(30px,6vw,90px)}
 .that li{padding:26px 0;border-bottom:3px dotted #ffffff80;font-size:18px}
 .that li:first-child{padding-top:6px}
 .that b{display:block;font-size:clamp(21px,2.3vw,27px);line-height:1.3;margin-bottom:8px}
-.khong{grid-column:2;background:var(--hong);color:var(--muc);padding:22px 26px;font-weight:600;font-size:18px}
+.khong{align-self:end;background:var(--hong);color:var(--muc);padding:22px 26px;font-weight:600;font-size:18px}
 
 /* Các bước: bốn tờ treo chung một gáy, mỗi tờ xé ngắn hơn */
 .buoc{background:var(--hong)}
 .buoc ol{display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px;margin-top:48px;border-top:26px solid var(--do);align-items:start}
 .buoc li{background:#fff;padding:26px 22px 44px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),92% 100%,84% calc(100% - 14px),75% calc(100% - 3px),66% calc(100% - 15px),57% calc(100% - 2px),48% calc(100% - 12px),39% 100%,30% calc(100% - 14px),21% calc(100% - 4px),12% calc(100% - 15px),5% calc(100% - 2px),0 calc(100% - 11px))}
-.buoc li:nth-child(1){min-height:400px}.buoc li:nth-child(2){min-height:360px}.buoc li:nth-child(3){min-height:320px}.buoc li:nth-child(4){min-height:280px}
+.buoc li:nth-child(1){min-height:350px}.buoc li:nth-child(2){min-height:320px}.buoc li:nth-child(3){min-height:290px}.buoc li:nth-child(4){min-height:260px}
 .buoc b{display:block;font-size:clamp(50px,6.2vw,84px);font-weight:900;color:var(--la)}
 .buoc li:last-child b{color:var(--do)}
 .buoc p{margin-top:16px;font-size:18px}
@@ -162,7 +165,7 @@ details p{padding:0 40px 24px 0;max-width:60ch}
   .loi,.nganh,.treo,.hanh{grid-column:1;grid-row:auto}
   .treo{margin-top:24px;max-width:540px;width:100%;justify-self:center}
   .ra,.go-moc,.go-dau,.go-do>div,.that-luoi,.hoi-luoi,.ky-luoi{grid-template-columns:minmax(0,1fr)}
-  .khong,.go-do>div .goi{grid-column:1}
+  .that ul,.go-do>div .goi{grid-column:1;grid-row:auto}
   .go-do p:not(.goi){margin-top:12px}
   .buoc ol{grid-template-columns:1fr 1fr;row-gap:0}
   .buoc li:nth-child(n){min-height:0;height:100%}
@@ -175,19 +178,18 @@ details p{padding:0 40px 24px 0;max-width:60ch}
   .nganh{margin-top:16px}.nganh legend{margin-bottom:6px}
   #nganh{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding:4px 18px;scrollbar-width:none}
   .bia{padding:58px 16px 30px}.bia-chu{font-size:18px;top:34px}
-  .to{height:448px;padding:14px 16px 0}
+  .to{height:480px;padding:14px 16px 0}
   .to-chan{margin-inline:-16px;padding-inline:16px;font-size:14px}
-  .ngay{margin-top:12px}.ngay b{font-size:196px}
+  .ngay{margin-top:12px}.ngay b{font-size:238px;margin-top:-6px}
   .viec{font-size:25px}.nhan{font-size:16px}
   .dieu{gap:8px}.moc-nut button{min-width:46px}.xe{padding:0 14px}
   .bang-cu .cuon{margin-inline:-18px;padding-inline:18px}
   .bang-cu table,.bang-cu tbody,.bang-cu caption{display:block;min-width:0}
   .bang-cu thead{display:none}
-  .bang-cu tr{display:grid;grid-template-columns:1fr 1fr 62px}
-  .bang-cu tr:first-child{grid-template-columns:1fr 1fr 62px}
+  .bang-cu tr{display:contents}
   .bang-cu td{padding:11px 8px;font-size:15px;margin:0 -1px -1px 0}
   .bang-cu td.trong{width:auto;grid-column:1/-1;font-size:16px;padding:16px;order:2}
-  .bang-cu tbody{display:flex;flex-direction:column}
+  .bang-cu tbody{display:grid;grid-template-columns:1fr 1fr 62px}
   .o-ngay{gap:4px}.o-ngay i{border-top-width:4px}
   .go-moc figure{margin-inline:-18px;padding:18px}
   .go-chia .cuon{margin-right:-18px}
@@ -201,3 +203,5 @@ details p{padding:0 40px 24px 0;max-width:60ch}
   .dinh.an{transform:translateY(110%);visibility:hidden}
   .hanh .nut{display:none}
 }
+@media(max-width:380px){.to{height:520px}}
+@media(max-width:340px){.to{height:566px}}

@@ -2,124 +2,761 @@
  "chung": {
   "loi_moi": "Đăng ký một buổi xem thử qua màn hình, xem trên dữ liệu mẫu đúng ngành của khách. Chưa mời mua, chưa nói giá, chưa hứa thời hạn dùng thử vì chủ dự án chưa chốt.",
   "chan": [
-   {"ten": "Chưa được thu tiền khách ngoài", "vi_sao": "Đặc tả SP-17 đòi đủ năm điều: khách bịa đi hết hành trình, khôi phục thử đạt, người ngoài rà bảo mật, luật sư xem hợp đồng, có người trực và chốt giá. Quảng cáo lúc này chỉ nên xin đăng ký xem thử."},
-   {"ten": "Chưa chốt giá và thời hạn dùng thử", "vi_sao": "Khách hỏi giá là câu đầu tiên. Người gọi lại phải có câu trả lời trước ngày chạy."},
-   {"ten": "Chưa có địa chỉ trang công khai", "vi_sao": "Năm trang mới mở được trong CRM để duyệt. Cần tên miền và chủ dự án đồng ý đăng."}
+   {
+    "ten": "Chưa được thu tiền khách ngoài",
+    "vi_sao": "Đặc tả SP-17 đòi đủ năm điều: khách bịa đi hết hành trình, khôi phục thử đạt, người ngoài rà bảo mật, luật sư xem hợp đồng, có người trực và chốt giá. Quảng cáo lúc này chỉ nên xin đăng ký xem thử."
+   },
+   {
+    "ten": "Chưa chốt giá và thời hạn dùng thử",
+    "vi_sao": "Khách hỏi giá là câu đầu tiên. Người gọi lại phải có câu trả lời trước ngày chạy."
+   },
+   {
+    "ten": "Chưa có địa chỉ trang công khai",
+    "vi_sao": "Năm trang mới mở được trong CRM để duyệt. Cần tên miền và chủ dự án đồng ý đăng."
+   }
   ],
   "giai_doan": [
-   {"ma": "chuan-bi", "ten": "Chuẩn bị", "khi": "Trước ngày chạy", "viec": ["Đăng trang, tự gửi thử một khách, thấy khách về CRM", "Gắn mã đo của Facebook, kiểm sự kiện để lại thông tin", "Chốt người gọi lại và câu trả lời về giá"], "xong": "Khách thử về CRM, chuông reo đúng người"},
-   {"ma": "thu", "ten": "Thử thông điệp", "khi": "Ngày 1 tới 4", "viec": ["Mỗi trang một chiến dịch, ba mẫu quảng cáo theo ba góc nói", "Cùng một tệp người xem, cùng ngân sách, chỉ khác thông điệp", "Không sửa giữa chừng để máy còn học"], "xong": "Mỗi mẫu đã chi ít nhất bằng hai lần giá khách chấp nhận được"},
-   {"ma": "loc", "ten": "Lọc", "khi": "Ngày 5 tới 7", "viec": ["Tắt mẫu đã chi gấp đôi giá khách chấp nhận được mà chưa có ai để lại số", "Giữ trang có giá mỗi khách thấp và khách nghe máy", "Gọi từng khách, ghi lý do không hợp"], "xong": "Còn hai trang và hai mẫu tốt nhất"},
-   {"ma": "doi", "ten": "Thử tiêu đề", "khi": "Tuần 2", "viec": ["Chia đôi lượt xem giữa bản A và bản B của trang thắng", "Chỉ đổi tiêu đề, giữ nguyên phần còn lại"], "xong": "Một bản hơn rõ khi mỗi bản có ít nhất 30 khách. Ít hơn thì chưa kết luận"},
-   {"ma": "tang", "ten": "Tăng dần", "khi": "Từ tuần 3", "viec": ["Mỗi lần tăng không quá một phần năm ngân sách, cách nhau ít nhất ba ngày", "Làm tệp người xem gần giống khách đã hẹn xem thử", "Chạy lại với người đã vào trang mà chưa để lại số"], "xong": "Giá mỗi khách giữ trong mức chấp nhận được sau khi tăng"}
+   {
+    "ma": "chuan-bi",
+    "ten": "Chuẩn bị",
+    "khi": "Trước ngày chạy",
+    "viec": [
+     "Đăng trang, tự gửi thử một khách, thấy khách về CRM",
+     "Gắn mã đo của Facebook, kiểm sự kiện để lại thông tin",
+     "Chốt người gọi lại và câu trả lời về giá"
+    ],
+    "xong": "Khách thử về CRM, chuông reo đúng người"
+   },
+   {
+    "ma": "thu",
+    "ten": "Thử thông điệp",
+    "khi": "Ngày 1 tới 4",
+    "viec": [
+     "Mỗi trang một chiến dịch, ba mẫu quảng cáo theo ba góc nói",
+     "Cùng một tệp người xem, cùng ngân sách, chỉ khác thông điệp",
+     "Không sửa giữa chừng để máy còn học"
+    ],
+    "xong": "Mỗi mẫu đã chi ít nhất bằng hai lần giá khách chấp nhận được"
+   },
+   {
+    "ma": "loc",
+    "ten": "Lọc",
+    "khi": "Ngày 5 tới 7",
+    "viec": [
+     "Tắt mẫu đã chi gấp đôi giá khách chấp nhận được mà chưa có ai để lại số",
+     "Giữ trang có giá mỗi khách thấp và khách nghe máy",
+     "Gọi từng khách, ghi lý do không hợp"
+    ],
+    "xong": "Còn hai trang và hai mẫu tốt nhất"
+   },
+   {
+    "ma": "doi",
+    "ten": "Thử tiêu đề",
+    "khi": "Tuần 2",
+    "viec": [
+     "Chia đôi lượt xem giữa bản A và bản B của trang thắng",
+     "Chỉ đổi tiêu đề, giữ nguyên phần còn lại"
+    ],
+    "xong": "Một bản hơn rõ khi mỗi bản có ít nhất 30 khách. Ít hơn thì chưa kết luận"
+   },
+   {
+    "ma": "tang",
+    "ten": "Tăng dần",
+    "khi": "Từ tuần 3",
+    "viec": [
+     "Mỗi lần tăng không quá một phần năm ngân sách, cách nhau ít nhất ba ngày",
+     "Làm tệp người xem gần giống khách đã hẹn xem thử",
+     "Chạy lại với người đã vào trang mà chưa để lại số"
+    ],
+    "xong": "Giá mỗi khách giữ trong mức chấp nhận được sau khi tăng"
+   }
   ],
   "tinh": "Giá khách chấp nhận được = tiền lãi năm đầu của một công ty thuê × tỷ lệ khách để lại số rồi ký. Hai số này chưa có vì chưa chốt giá, nên chưa ghi ngân sách ở đây."
  },
  "trang": [
   {
-   "ma": "khach-nguoi", "ten": "Khách nguội dần", "uu_tien": 1,
-   "phong_cach": {"ten": "Nhiệt kế", "mo_ta": "Trang đổi từ đỏ nóng sang xanh lạnh theo thời gian khách chờ. Chữ to, nền phẳng, một danh sách khách nguội dần trước mắt người xem.", "mau": ["#E5341D", "#FFFFFF", "#CFE3F1", "#14232E"], "chu": "Be Vietnam Pro"},
-   "phien_ban": [{"so": "1.0", "ngay": "2027-01-02", "doi": "Bản đầu, hai tiêu đề A và B"}],
-   "tieu_de": {"a": "Khách để lại số lúc 9 giờ. Chiều mới gọi thì họ mua chỗ khác rồi.", "b": "Tiền quảng cáo đã trả. Khách nào đang bị bỏ quên?"},
-   "khach": {"la_ai": "Chủ shop bán online hoặc bán qua điện thoại, có từ 2 người bán", "hoan_canh": "Khách vào mỗi ngày từ quảng cáo, đang ghi bằng bảng tính, sổ tay hoặc tin nhắn Zalo", "dau_hieu": ["Hỏi ai đang giữ khách này thì không ai chắc", "Hẹn gọi lại nằm trong đầu từng người", "Nhân viên nghỉ là mất luôn khách đang theo"], "khong_hop": "Bán một mình, mỗi ngày vài khách, còn nhớ hết được"},
-   "dau": {"chinh": "Khách để lại số rồi bị gọi muộn hoặc bị quên", "lon_nhat": "Trả tiền mua khách mỗi ngày mà không biết bao nhiêu người chưa được gọi lần nào", "cau_noi": "Ads vẫn ra số mà sao doanh thu không lên?"},
-   "key": {"thong_diep": "Khách nào cũng có người giữ và có giờ gọi", "tu_khoa": ["phần mềm quản lý khách hàng", "crm bán hàng online", "phần mềm chăm sóc khách hàng", "quản lý data khách hàng"], "goc": [{"ten": "Mất tiền", "cau": "Mỗi số điện thoại bị quên là một lần trả tiền quảng cáo không công."}, {"ten": "Cảnh quen", "cau": "Sáng vào 20 khách. Tối hỏi lại, 6 khách chưa ai gọi."}, {"ten": "Cách làm", "cau": "Mở máy ra là thấy gọi ai trước, gọi xong có lịch hẹn lại."}]},
-   "giai": {"muc": "tot", "co": [
-     {"dau": "Không biết gọi ai trước", "cach": "Việc hôm nay xếp sẵn khách cần gọi, việc gấp nằm trên", "goi": "Luôn có"},
-     {"dau": "Hẹn rồi quên", "cach": "Khách hẹn giờ nào thì CRM nhắc đúng giờ đó, việc quá hạn nổi lên trước", "goi": "Luôn có"},
-     {"dau": "Nhân viên nghỉ là mất khách", "cach": "Lịch sử chăm nằm ở hồ sơ khách, có bàn giao ca cho người sau", "goi": "Luôn có"},
-     {"dau": "Khách rơi khỏi quy trình mà không ai thấy", "cach": "CRM đếm khách chờ chia, khách đã giao mà trống lịch, khách quá hạn chưa gọi", "goi": "Luôn có"}],
-    "chua": ["CRM không tự gọi, không tự nhắn cho khách. Nhân viên vẫn phải gọi.", "Khách từ landing, tin nhắn Facebook tự về CRM thì phải nhờ Hải Phong mở kết nối, không có sẵn.", "Nhân viên không ghi kết quả sau cuộc gọi thì lịch hẹn không chạy."]},
-   "chay": {"nen_tang": "Facebook, Instagram", "muc_tieu": "Khách để lại thông tin trên trang", "tep": ["Chủ cửa hàng, người quản lý trang bán hàng, 25 tới 50 tuổi", "Tệp rộng, để máy tự tìm, so với tệp trên", "Người đã vào trang mà chưa để lại số"], "camp": "crm-khach-nguoi", "vi_sao": "Nỗi đau rộng nhất, dễ hiểu nhất, chạy trước để lấy mốc so sánh"},
+   "ma": "khach-nguoi",
+   "ten": "Khách nguội dần",
+   "uu_tien": 1,
+   "phong_cach": {
+    "ten": "Nhiệt kế",
+    "mo_ta": "Trang đổi từ đỏ nóng sang xanh lạnh theo thời gian khách chờ. Chữ to, nền phẳng, một danh sách khách nguội dần trước mắt người xem.",
+    "mau": [
+     "#DC2F19",
+     "#FFFFFF",
+     "#CFE3F1",
+     "#14232E"
+    ],
+    "chu": "Be Vietnam Pro"
+   },
+   "phien_ban": [
+    {
+     "so": "1.0",
+     "ngay": "2027-01-02",
+     "doi": "Bản đầu, hai tiêu đề A và B"
+    }
+   ],
+   "tieu_de": {
+    "a": "Khách để lại số lúc 9 giờ. Chiều mới gọi thì họ mua chỗ khác rồi.",
+    "b": "Tiền quảng cáo đã trả. Khách nào đang bị bỏ quên?"
+   },
+   "khach": {
+    "la_ai": "Chủ shop bán online hoặc bán qua điện thoại, có từ 2 người bán",
+    "hoan_canh": "Khách vào mỗi ngày từ quảng cáo, đang ghi bằng bảng tính, sổ tay hoặc tin nhắn Zalo",
+    "dau_hieu": [
+     "Hỏi ai đang giữ khách này thì không ai chắc",
+     "Hẹn gọi lại nằm trong đầu từng người",
+     "Nhân viên nghỉ là mất luôn khách đang theo"
+    ],
+    "khong_hop": "Bán một mình, mỗi ngày vài khách, còn nhớ hết được"
+   },
+   "dau": {
+    "chinh": "Khách để lại số rồi bị gọi muộn hoặc bị quên",
+    "lon_nhat": "Trả tiền mua khách mỗi ngày mà không biết bao nhiêu người chưa được gọi lần nào",
+    "cau_noi": "Ads vẫn ra số mà sao doanh thu không lên?"
+   },
+   "key": {
+    "thong_diep": "Khách nào cũng có người giữ và có giờ gọi",
+    "tu_khoa": [
+     "phần mềm quản lý khách hàng",
+     "crm bán hàng online",
+     "phần mềm chăm sóc khách hàng",
+     "quản lý data khách hàng"
+    ],
+    "goc": [
+     {
+      "ten": "Mất tiền",
+      "cau": "Mỗi số điện thoại bị quên là một lần trả tiền quảng cáo không công."
+     },
+     {
+      "ten": "Cảnh quen",
+      "cau": "Sáng vào 20 khách. Tối hỏi lại, 6 khách chưa ai gọi."
+     },
+     {
+      "ten": "Cách làm",
+      "cau": "Mở máy ra là thấy gọi ai trước, gọi xong có lịch hẹn lại."
+     }
+    ]
+   },
+   "giai": {
+    "muc": "tot",
+    "co": [
+     {
+      "dau": "Không biết gọi ai trước",
+      "cach": "Việc hôm nay xếp sẵn khách cần gọi, việc gấp nằm trên",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Hẹn rồi quên",
+      "cach": "Khách hẹn giờ nào thì CRM nhắc đúng giờ đó, việc quá hạn nổi lên trước",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Nhân viên nghỉ là mất khách",
+      "cach": "Lịch sử chăm nằm ở hồ sơ khách, có bàn giao ca cho người sau",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Khách rơi khỏi quy trình mà không ai thấy",
+      "cach": "CRM đếm khách chờ chia, khách đã giao mà trống lịch, khách quá hạn chưa gọi",
+      "goi": "Luôn có"
+     }
+    ],
+    "chua": [
+     "CRM không tự gọi, không tự nhắn cho khách. Nhân viên vẫn phải gọi.",
+     "Khách từ landing, tin nhắn Facebook tự về CRM thì phải nhờ Hải Phong mở kết nối, không có sẵn.",
+     "Nhân viên không ghi kết quả sau cuộc gọi thì lịch hẹn không chạy."
+    ]
+   },
+   "chay": {
+    "nen_tang": "Facebook, Instagram",
+    "muc_tieu": "Khách để lại thông tin trên trang",
+    "tep": [
+     "Chủ cửa hàng, người quản lý trang bán hàng, 25 tới 50 tuổi",
+     "Tệp rộng, để máy tự tìm, so với tệp trên",
+     "Người đã vào trang mà chưa để lại số"
+    ],
+    "camp": "crm-khach-nguoi",
+    "vi_sao": "Nỗi đau rộng nhất, dễ hiểu nhất, chạy trước để lấy mốc so sánh"
+   },
    "bai": [
-    {"goc": "Mất tiền", "tieu": "Khách đã trả tiền để có", "nd": "Một ngày chạy quảng cáo, khách để lại số khá nhiều.\nCuối ngày thử hỏi: bao nhiêu người đã được gọi?\n\nCRM Hải Phong giao từng khách cho một người, xếp sẵn ai cần gọi trước, hẹn giờ nào nhắc đúng giờ đó.\n\nĐăng ký xem thử trên dữ liệu mẫu, chưa cần đổi gì ở shop."},
-    {"goc": "Cảnh quen", "tieu": "Khách này ai đang giữ?", "nd": "Khách nhắn lại: \"Hôm trước có bạn nào gọi chị rồi mà.\"\nCả nhóm nhìn nhau.\n\nMở hồ sơ khách là thấy ai gọi, gọi lúc nào, khách nói gì, hẹn hôm nào. Người khác nghe máy vẫn nói tiếp được.\n\nXem thử CRM Hải Phong qua màn hình."},
-    {"goc": "Cách làm", "tieu": "Sáng mở máy, biết gọi ai trước", "nd": "Không lọc bảng tính. Không lục tin nhắn.\nViệc hôm nay xếp sẵn: khách quá hạn ở trên, khách hẹn hôm nay ở giữa, khách mới có người nhận.\n\nGọi xong chọn một kết quả, lịch tiếp theo tự đặt."}],
-   "video": [{"ten": "Ly cà phê nguội", "dai": "20 giây", "canh": ["0 tới 3 giây: điện thoại sáng lên, có khách mới. Ly cà phê đang bốc khói. Chữ: 9 giờ 02, khách để lại số.", "3 tới 9 giây: người bán bận việc khác, đồng hồ chạy, cà phê nguội dần. Chữ: 11 giờ, 14 giờ, 17 giờ.", "9 tới 16 giây: cùng khách đó, màn Việc hôm nay hiện tên ở đầu danh sách, người bán bấm Gọi.", "16 tới 20 giây: lời mời đăng ký xem thử."]}]
+    {
+     "goc": "Mất tiền",
+     "tieu": "Khách đã trả tiền để có",
+     "nd": "Một ngày chạy quảng cáo, khách để lại số khá nhiều.\nCuối ngày thử hỏi: bao nhiêu người đã được gọi?\n\nCRM Hải Phong giao từng khách cho một người, xếp sẵn ai cần gọi trước, hẹn giờ nào nhắc đúng giờ đó.\n\nĐăng ký xem thử trên dữ liệu mẫu, chưa cần đổi gì ở shop."
+    },
+    {
+     "goc": "Cảnh quen",
+     "tieu": "Khách này ai đang giữ?",
+     "nd": "Khách nhắn lại: \"Hôm trước có bạn nào gọi chị rồi mà.\"\nCả nhóm nhìn nhau.\n\nMở hồ sơ khách là thấy ai gọi, gọi lúc nào, khách nói gì, hẹn hôm nào. Người khác nghe máy vẫn nói tiếp được.\n\nXem thử CRM Hải Phong qua màn hình."
+    },
+    {
+     "goc": "Cách làm",
+     "tieu": "Sáng mở máy, biết gọi ai trước",
+     "nd": "Không lọc bảng tính. Không lục tin nhắn.\nViệc hôm nay xếp sẵn: khách quá hạn ở trên, khách hẹn hôm nay ở giữa, khách mới có người nhận.\n\nGọi xong chọn một kết quả, lịch tiếp theo tự đặt."
+    }
+   ],
+   "video": [
+    {
+     "ten": "Ly cà phê nguội",
+     "dai": "20 giây",
+     "canh": [
+      "0 tới 3 giây: ly cà phê bốc khói, báo có khách mới. Chữ: 9 giờ 02, khách để lại số.",
+      "3 tới 8 giây: đồng hồ nhảy tới 11 giờ, 14 giờ, 17 giờ, nền nguội từ đỏ sang xanh. Chữ: Đang bận, lát gọi.",
+      "8 tới 11 giây: khách nhắn đã mua bên kia. Chữ: Tiền quảng cáo vẫn phải trả.",
+      "11 tới 17 giây: màn Việc hôm nay, bấm Gọi. Chữ: Mở máy là thấy gọi ai trước.",
+      "17 tới 20 giây: lời mời đăng ký xem thử."
+     ],
+     "link": "https://drive.google.com/file/d/1Ze7adyebhxT_r9PB-d5wdKJyEW6HuSdT/view"
+    }
+   ]
   },
   {
-   "ma": "don-hoan", "ten": "Đơn hoàn ăn hết lãi", "uu_tien": 2,
-   "phong_cach": {"ten": "Phiếu gửi hàng", "mo_ta": "Trang dựng như một phiếu gửi hàng khổ lớn: nền vàng thùng hàng, chữ đen nén, vạch kẻ, dấu đóng. Người xem tự soi từng phiếu xem đơn nào nên gọi trước.", "mau": ["#FFC61A", "#111111", "#FFFFFF", "#C8102E"], "chu": "Barlow Condensed và Be Vietnam Pro"},
-   "phien_ban": [{"so": "1.0", "ngay": "2027-01-02", "doi": "Bản đầu, hai tiêu đề A và B"}],
-   "tieu_de": {"a": "Biết đơn nào dễ hoàn trước khi dán phiếu gửi", "b": "Đơn đã gửi đi rồi mới biết khách này hay bom hàng"},
-   "khach": {"la_ai": "Shop giao hàng thu tiền tận nơi: thời trang, gia dụng, mỹ phẩm, đồ ăn", "hoan_canh": "Gửi hàng mỗi ngày, hàng hoàn chất ở góc kho, tiền giao hai chiều tự chịu", "dau_hieu": ["Cuối tháng mới biết hoàn bao nhiêu", "Cùng một số đã bom hàng vẫn lên đơn lại", "Đơn giao trục trặc mà không ai gọi cứu"], "khong_hop": "Bán tại cửa hàng hoặc khách trả tiền trước hết"},
-   "dau": {"chinh": "Hàng hoàn nhiều, chỉ biết khi đã muộn", "lon_nhat": "Bán được đơn mà lãi bị tiền giao hai chiều và hàng hoàn ăn mất", "cau_noi": "Chốt nhiều đơn mà cuối tháng không thấy tiền đâu."},
-   "key": {"thong_diep": "Soi đơn trước khi gửi, gọi đúng đơn cần gọi", "tu_khoa": ["giảm tỷ lệ hoàn hàng", "khách bom hàng", "phần mềm quản lý đơn hàng", "quản lý đơn cod"], "goc": [{"ten": "Chặn trước", "cau": "Số này từng hoàn hàng. Gọi xác nhận rồi hãy gửi."}, {"ten": "Tiền mất", "cau": "Một đơn hoàn không chỉ mất đơn. Mất cả tiền giao đi và giao về."}, {"ten": "Theo vùng", "cau": "Tỉnh nào hay hoàn, nhìn bản đồ là biết."}]},
-   "giai": {"muc": "mot_phan", "co": [
-     {"dau": "Không biết đơn nào dễ hoàn", "cach": "CRM xét lịch sử nhận, hoàn, hủy của từng khách rồi cảnh báo trước khi gửi", "goi": "Luôn có"},
-     {"dau": "Không biết đơn kẹt ở đâu", "cach": "Mỗi đơn nằm đúng một chặng, đơn có vấn đề nổi lên trước", "goi": "Luôn có"},
-     {"dau": "Sai địa chỉ, sai hàng", "cach": "Dán tin nhắn là ra tên, số, địa chỉ. Có lời đọc lại đơn cho khách trước khi lưu", "goi": "Luôn có"},
-     {"dau": "Không biết vùng nào hay hoàn", "cach": "Bản đồ giao hàng cho thấy đơn, doanh số, tỷ lệ hoàn từng tỉnh", "goi": "Bản đồ giao hàng"}],
-    "chua": ["Chỉ nhận ra khách đã từng mua ở shop. Khách mới hoàn toàn thì chưa có lịch sử để xét.", "Màn Hàng hoàn, cứu đơn theo tình trạng giao chỉ có khi Hải Phong mở nối POS Cake cho dự án.", "Chưa có số đo giảm hoàn bao nhiêu phần trăm, nên không được hứa con số trong quảng cáo."]},
-   "chay": {"nen_tang": "Facebook, TikTok", "muc_tieu": "Khách để lại thông tin trên trang", "tep": ["Người bán hàng online, chủ shop thời trang, gia dụng, mỹ phẩm", "Tệp rộng ở các tỉnh, thành có nhiều shop online", "Người xem quá nửa video về hàng hoàn"], "camp": "crm-don-hoan", "vi_sao": "Nỗi đau tính được ra tiền, hình ảnh hàng hoàn dễ làm video"},
+   "ma": "don-hoan",
+   "ten": "Đơn hoàn ăn hết lãi",
+   "uu_tien": 2,
+   "phong_cach": {
+    "ten": "Phiếu gửi hàng",
+    "mo_ta": "Trang dựng như một phiếu gửi hàng khổ lớn: nền vàng thùng hàng, chữ đen nén, vạch kẻ, dấu đóng. Người xem tự soi từng phiếu xem đơn nào nên gọi trước.",
+    "mau": [
+     "#FFC61A",
+     "#111111",
+     "#FFFFFF",
+     "#C8102E"
+    ],
+    "chu": "Barlow Condensed và Be Vietnam Pro"
+   },
+   "phien_ban": [
+    {
+     "so": "1.0",
+     "ngay": "2027-01-02",
+     "doi": "Bản đầu, hai tiêu đề A và B"
+    }
+   ],
+   "tieu_de": {
+    "a": "Biết đơn nào dễ hoàn trước khi dán phiếu gửi",
+    "b": "Đơn đã gửi đi rồi mới biết khách này hay bom hàng"
+   },
+   "khach": {
+    "la_ai": "Shop giao hàng thu tiền tận nơi: thời trang, gia dụng, mỹ phẩm, đồ ăn",
+    "hoan_canh": "Gửi hàng mỗi ngày, hàng hoàn chất ở góc kho, tiền giao hai chiều tự chịu",
+    "dau_hieu": [
+     "Cuối tháng mới biết hoàn bao nhiêu",
+     "Cùng một số đã bom hàng vẫn lên đơn lại",
+     "Đơn giao trục trặc mà không ai gọi cứu"
+    ],
+    "khong_hop": "Bán tại cửa hàng hoặc khách trả tiền trước hết"
+   },
+   "dau": {
+    "chinh": "Hàng hoàn nhiều, chỉ biết khi đã muộn",
+    "lon_nhat": "Bán được đơn mà lãi bị tiền giao hai chiều và hàng hoàn ăn mất",
+    "cau_noi": "Chốt nhiều đơn mà cuối tháng không thấy tiền đâu."
+   },
+   "key": {
+    "thong_diep": "Soi đơn trước khi gửi, gọi đúng đơn cần gọi",
+    "tu_khoa": [
+     "giảm tỷ lệ hoàn hàng",
+     "khách bom hàng",
+     "phần mềm quản lý đơn hàng",
+     "quản lý đơn cod"
+    ],
+    "goc": [
+     {
+      "ten": "Chặn trước",
+      "cau": "Số này từng hoàn hàng. Gọi xác nhận rồi hãy gửi."
+     },
+     {
+      "ten": "Tiền mất",
+      "cau": "Một đơn hoàn không chỉ mất đơn. Mất cả tiền giao đi và giao về."
+     },
+     {
+      "ten": "Theo vùng",
+      "cau": "Tỉnh nào hay hoàn, nhìn bản đồ là biết."
+     }
+    ]
+   },
+   "giai": {
+    "muc": "mot_phan",
+    "co": [
+     {
+      "dau": "Không biết đơn nào dễ hoàn",
+      "cach": "CRM xét lịch sử nhận, hoàn, hủy của từng khách rồi cảnh báo trước khi gửi",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Không biết đơn kẹt ở đâu",
+      "cach": "Mỗi đơn nằm đúng một chặng, đơn có vấn đề nổi lên trước",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Sai địa chỉ, sai hàng",
+      "cach": "Dán tin nhắn là ra tên, số, địa chỉ. Có lời đọc lại đơn cho khách trước khi lưu",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Không biết vùng nào hay hoàn",
+      "cach": "Bản đồ giao hàng cho thấy đơn, doanh số, tỷ lệ hoàn từng tỉnh",
+      "goi": "Bản đồ giao hàng"
+     }
+    ],
+    "chua": [
+     "Chỉ nhận ra khách đã từng mua ở shop. Khách mới hoàn toàn thì chưa có lịch sử để xét.",
+     "Màn Hàng hoàn, cứu đơn theo tình trạng giao chỉ có khi Hải Phong mở nối POS Cake cho dự án.",
+     "Chưa có số đo giảm hoàn bao nhiêu phần trăm, nên không được hứa con số trong quảng cáo."
+    ]
+   },
+   "chay": {
+    "nen_tang": "Facebook, TikTok",
+    "muc_tieu": "Khách để lại thông tin trên trang",
+    "tep": [
+     "Người bán hàng online, chủ shop thời trang, gia dụng, mỹ phẩm",
+     "Tệp rộng ở các tỉnh, thành có nhiều shop online",
+     "Người xem quá nửa video về hàng hoàn"
+    ],
+    "camp": "crm-don-hoan",
+    "vi_sao": "Nỗi đau tính được ra tiền, hình ảnh hàng hoàn dễ làm video"
+   },
    "bai": [
-    {"goc": "Chặn trước", "tieu": "Số này từng hoàn hàng", "nd": "Đơn mới vào. Nhìn thì bình thường.\nNhưng số điện thoại này đã hoàn hàng ở shop trước đây.\n\nCRM Hải Phong xét lịch sử nhận, hoàn, hủy của từng khách và báo ngay trên đơn, lúc hàng còn ở kho.\n\nĐăng ký xem thử với dữ liệu mẫu."},
-    {"goc": "Tiền mất", "tieu": "Đơn hoàn mất nhiều hơn một đơn", "nd": "Tiền giao đi. Tiền giao về. Công gói. Hàng nằm đường cả tuần.\nTất cả chỉ vì thiếu một cuộc gọi xác nhận.\n\nGọi hết thì không xuể. CRM chỉ ra đơn nào nên gọi trước."},
-    {"goc": "Theo vùng", "tieu": "Tỉnh nào đang hoàn nhiều?", "nd": "Bản đồ giao hàng tô từng tỉnh: bao nhiêu đơn, bao nhiêu tiền, hoàn bao nhiêu.\nNhìn một lần là biết vùng nào cần gọi kỹ hơn trước khi gửi.\n\nXem thử CRM Hải Phong qua màn hình."}],
-   "video": [{"ten": "Góc kho hàng hoàn", "dai": "20 giây", "canh": ["0 tới 3 giây: máy quay lướt qua chồng thùng hàng hoàn. Chữ: Đống này là tiền đấy.", "3 tới 8 giây: lật từng phiếu, cùng một số điện thoại xuất hiện hai lần.", "8 tới 15 giây: quay màn đơn hàng, nhãn cảnh báo hiện trên đơn, người bán gọi xác nhận trước khi gói.", "15 tới 20 giây: lời mời đăng ký xem thử."]}]
+    {
+     "goc": "Chặn trước",
+     "tieu": "Số này từng hoàn hàng",
+     "nd": "Đơn mới vào. Nhìn thì bình thường.\nNhưng số điện thoại này đã hoàn hàng ở shop trước đây.\n\nCRM Hải Phong xét lịch sử nhận, hoàn, hủy của từng khách và báo ngay trên đơn, lúc hàng còn ở kho.\n\nĐăng ký xem thử với dữ liệu mẫu."
+    },
+    {
+     "goc": "Tiền mất",
+     "tieu": "Đơn hoàn mất nhiều hơn một đơn",
+     "nd": "Tiền giao đi. Tiền giao về. Công gói. Hàng nằm đường cả tuần.\nTất cả chỉ vì thiếu một cuộc gọi xác nhận.\n\nGọi hết thì không xuể. CRM chỉ ra đơn nào nên gọi trước."
+    },
+    {
+     "goc": "Theo vùng",
+     "tieu": "Tỉnh nào đang hoàn nhiều?",
+     "nd": "Bản đồ giao hàng tô từng tỉnh: bao nhiêu đơn, bao nhiêu tiền, hoàn bao nhiêu.\nNhìn một lần là biết vùng nào cần gọi kỹ hơn trước khi gửi.\n\nXem thử CRM Hải Phong qua màn hình."
+    }
+   ],
+   "video": [
+    {
+     "ten": "Góc kho hàng hoàn",
+     "dai": "20 giây",
+     "canh": [
+      "0 tới 3 giây: thùng hàng hoàn rơi xếp đống. Chữ: Đống này là tiền đấy.",
+      "3 tới 9 giây: lật hai phiếu, cùng một số điện thoại. Chữ: Vẫn số này.",
+      "9 tới 16 giây: đơn trong CRM có nhãn Hoàn 75%, đóng dấu Gọi trước khi gói.",
+      "16 tới 20 giây: lời mời đăng ký xem thử."
+     ],
+     "link": "https://drive.google.com/file/d/1VZxw4nzpjWEs-TrdbY-KlWTrQs2rt2sD/view"
+    }
+   ]
   },
   {
-   "ma": "khach-cu", "ten": "Khách cũ bỏ không", "uu_tien": 3,
-   "phong_cach": {"ten": "Lịch bloc", "mo_ta": "Trang là cuốn lịch bóc treo tường: mỗi tờ là một ngày cần hỏi thăm khách. Người xem chọn ngành, lịch tự đổi mốc. Đỏ, xanh lá, giấy trắng, chữ số khổng lồ.", "mau": ["#0B6B3A", "#D7261E", "#FFFFFF", "#F4C9D6"], "chu": "Phudu và Be Vietnam Pro"},
-   "phien_ban": [{"so": "1.0", "ngay": "2027-01-02", "doi": "Bản đầu, hai tiêu đề A và B"}],
-   "tieu_de": {"a": "Hôm nay nên hỏi thăm khách cũ nào?", "b": "Khách mua một lần rồi thôi, vì không ai gọi lại"},
-   "khach": {"la_ai": "Shop có hàng dùng hết rồi mua lại: mỹ phẩm, mẹ và bé, thực phẩm, chăm sóc sức khỏe, spa", "hoan_canh": "Có danh sách khách cũ dài nằm trong bảng tính, cả đội chỉ lo khách mới", "dau_hieu": ["Không biết bao nhiêu khách quay lại lần hai", "Nhắn khách cũ hàng loạt, ai cũng một câu", "Khách cũ không thuộc về ai"], "khong_hop": "Hàng mua một lần trong nhiều năm và chưa có khách cũ"},
-   "dau": {"chinh": "Khách mua một lần rồi mất", "lon_nhat": "Tiền mua khách mới ngày càng nhiều, còn danh sách khách cũ thì bỏ không", "cau_noi": "Có mấy nghìn số khách cũ mà không biết bắt đầu từ đâu."},
-   "key": {"thong_diep": "Đúng ngày, đúng người, có lý do để gọi", "tu_khoa": ["chăm sóc khách hàng cũ", "tăng tỷ lệ mua lại", "kịch bản chăm sóc khách sau mua", "phần mềm chăm sóc sau bán"], "goc": [{"ten": "Đúng ngày", "cau": "Hộp kem dùng khoảng 30 ngày. Ngày 25 đã có ai hỏi khách chưa?"}, {"ten": "Kho bỏ quên", "cau": "Danh sách khách cũ là thứ shop đã trả tiền xong từ lâu."}, {"ten": "Chia việc", "cau": "3.000 khách cũ, mỗi ngày gọi đúng phần của mình."}]},
-   "giai": {"muc": "tot", "co": [
-     {"dau": "Không biết lúc nào nên gọi", "cach": "Mốc chăm sau mua theo ngành, sửa được từng mốc, tới ngày là có việc", "goi": "Luôn có"},
-     {"dau": "Không biết nói gì", "cach": "Mỗi mốc có lời nhắn mẫu để chép, có câu nói gợi ý khi gọi", "goi": "Luôn có"},
-     {"dau": "Nhiều khách quá, không ai nhận", "cach": "Chia đều khách cũ theo sức từng người, xem trước rồi mới chia", "goi": "Chăm lại khách cũ"},
-     {"dau": "Không biết chăm có ra tiền không", "cach": "Đo khách quay lại theo tháng mua đầu, số đơn và doanh thu từ khách cũ", "goi": "Chăm lại khách cũ"}],
-    "chua": ["CRM soạn sẵn lời nhắn, không tự gửi Zalo hay Facebook hàng loạt.", "Chia khách và đo mua lại là tính năng theo gói, gói Cơ bản không có.", "Khách phải có số điện thoại và ngày mua thì mới đặt được mốc."]},
-   "chay": {"nen_tang": "Facebook, Google tìm kiếm", "muc_tieu": "Khách để lại thông tin trên trang", "tep": ["Chủ shop mỹ phẩm, mẹ và bé, thực phẩm, spa", "Người tìm cách chăm khách sau mua trên Google", "Người đã dùng bảng chọn ngành trên trang mà chưa để lại số"], "camp": "crm-khach-cu", "vi_sao": "Ít bên nói tới, hợp nhóm hàng mua lặp, khách có sẵn dữ liệu nên thấy kết quả sớm"},
+   "ma": "khach-cu",
+   "ten": "Khách cũ bỏ không",
+   "uu_tien": 3,
+   "phong_cach": {
+    "ten": "Lịch bloc",
+    "mo_ta": "Trang là cuốn lịch bóc treo tường: mỗi tờ là một ngày cần hỏi thăm khách. Người xem chọn ngành, lịch tự đổi mốc. Đỏ, xanh lá, giấy trắng, chữ số khổng lồ.",
+    "mau": [
+     "#0B6B3A",
+     "#D7261E",
+     "#FFFFFF",
+     "#F4C9D6"
+    ],
+    "chu": "Phudu và Be Vietnam Pro"
+   },
+   "phien_ban": [
+    {
+     "so": "1.0",
+     "ngay": "2027-01-02",
+     "doi": "Bản đầu, hai tiêu đề A và B"
+    }
+   ],
+   "tieu_de": {
+    "a": "Hôm nay nên hỏi thăm khách cũ nào?",
+    "b": "Khách mua một lần rồi thôi, vì không ai gọi lại"
+   },
+   "khach": {
+    "la_ai": "Shop có hàng dùng hết rồi mua lại: mỹ phẩm, mẹ và bé, thực phẩm, chăm sóc sức khỏe, spa",
+    "hoan_canh": "Có danh sách khách cũ dài nằm trong bảng tính, cả đội chỉ lo khách mới",
+    "dau_hieu": [
+     "Không biết bao nhiêu khách quay lại lần hai",
+     "Nhắn khách cũ hàng loạt, ai cũng một câu",
+     "Khách cũ không thuộc về ai"
+    ],
+    "khong_hop": "Hàng mua một lần trong nhiều năm và chưa có khách cũ"
+   },
+   "dau": {
+    "chinh": "Khách mua một lần rồi mất",
+    "lon_nhat": "Tiền mua khách mới ngày càng nhiều, còn danh sách khách cũ thì bỏ không",
+    "cau_noi": "Có mấy nghìn số khách cũ mà không biết bắt đầu từ đâu."
+   },
+   "key": {
+    "thong_diep": "Đúng ngày, đúng người, có lý do để gọi",
+    "tu_khoa": [
+     "chăm sóc khách hàng cũ",
+     "tăng tỷ lệ mua lại",
+     "kịch bản chăm sóc khách sau mua",
+     "phần mềm chăm sóc sau bán"
+    ],
+    "goc": [
+     {
+      "ten": "Đúng ngày",
+      "cau": "Hộp kem dùng khoảng 30 ngày. Ngày 25 đã có ai hỏi khách chưa?"
+     },
+     {
+      "ten": "Kho bỏ quên",
+      "cau": "Danh sách khách cũ là thứ shop đã trả tiền xong từ lâu."
+     },
+     {
+      "ten": "Chia việc",
+      "cau": "3.000 khách cũ, mỗi ngày gọi đúng phần của mình."
+     }
+    ]
+   },
+   "giai": {
+    "muc": "tot",
+    "co": [
+     {
+      "dau": "Không biết lúc nào nên gọi",
+      "cach": "Mốc chăm sau mua theo ngành, sửa được từng mốc, tới ngày là có việc",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Không biết nói gì",
+      "cach": "Mỗi mốc có lời nhắn mẫu để chép, có câu nói gợi ý khi gọi",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Nhiều khách quá, không ai nhận",
+      "cach": "Chia đều khách cũ theo sức từng người, xem trước rồi mới chia",
+      "goi": "Chăm lại khách cũ"
+     },
+     {
+      "dau": "Không biết chăm có ra tiền không",
+      "cach": "Đo khách quay lại theo tháng mua đầu, số đơn và doanh thu từ khách cũ",
+      "goi": "Chăm lại khách cũ"
+     }
+    ],
+    "chua": [
+     "CRM soạn sẵn lời nhắn, không tự gửi Zalo hay Facebook hàng loạt.",
+     "Chia khách và đo mua lại là tính năng theo gói, gói Cơ bản không có.",
+     "Khách phải có số điện thoại và ngày mua thì mới đặt được mốc."
+    ]
+   },
+   "chay": {
+    "nen_tang": "Facebook, Google tìm kiếm",
+    "muc_tieu": "Khách để lại thông tin trên trang",
+    "tep": [
+     "Chủ shop mỹ phẩm, mẹ và bé, thực phẩm, spa",
+     "Người tìm cách chăm khách sau mua trên Google",
+     "Người đã dùng bảng chọn ngành trên trang mà chưa để lại số"
+    ],
+    "camp": "crm-khach-cu",
+    "vi_sao": "Ít bên nói tới, hợp nhóm hàng mua lặp, khách có sẵn dữ liệu nên thấy kết quả sớm"
+   },
    "bai": [
-    {"goc": "Đúng ngày", "tieu": "Ngày 25, đã ai hỏi khách chưa?", "nd": "Khách mua hộp kem dùng khoảng một tháng.\nNgày 7 hỏi dùng có hợp không. Ngày 25 hỏi còn nhiều không.\nĐúng lúc thì khách thấy được quan tâm. Muộn một tuần thì khách đã mua chỗ khác.\n\nCRM Hải Phong đặt sẵn các mốc này theo ngành. Tới ngày là có tên trong danh sách gọi."},
-    {"goc": "Kho bỏ quên", "tieu": "Danh sách khách cũ đang nằm ở đâu?", "nd": "Trong bảng tính. Trong máy của người đã nghỉ. Trong tin nhắn.\n\nĐưa vào CRM Hải Phong: khách trùng được chỉ ra trước, rồi chia cho từng người theo số cuộc gọi mỗi ngày.\n\nĐăng ký xem thử với ngành của anh chị."},
-    {"goc": "Chia việc", "tieu": "3.000 khách cũ, bắt đầu từ ai?", "nd": "3 người, mỗi người 20 cuộc một ngày: 50 ngày là gọi hết một vòng.\nKhó ở chỗ gọi ai trước.\n\nCRM xếp khách dễ mua lại lên trên và trả khách về đúng người từng bán cho họ."}],
-   "video": [{"ten": "Bóc lịch", "dai": "15 giây", "canh": ["0 tới 3 giây: tay bóc tờ lịch, số 1 rơi xuống. Chữ: Khách vừa nhận hàng.", "3 tới 9 giây: bóc nhanh tới 7, 25, 40, mỗi tờ một câu hỏi thăm viết tay.", "9 tới 12 giây: tờ 60, chữ: Khách mua chỗ khác rồi.", "12 tới 15 giây: quay ngược về tờ 25, màn CRM hiện tên khách. Lời mời đăng ký xem thử."]}]
+    {
+     "goc": "Đúng ngày",
+     "tieu": "Ngày 25, đã ai hỏi khách chưa?",
+     "nd": "Khách mua hộp kem dùng khoảng một tháng.\nNgày 7 hỏi dùng có hợp không. Ngày 25 hỏi còn nhiều không.\nĐúng lúc thì khách thấy được quan tâm. Muộn một tuần thì khách đã mua chỗ khác.\n\nCRM Hải Phong đặt sẵn các mốc này theo ngành. Tới ngày là có tên trong danh sách gọi."
+    },
+    {
+     "goc": "Kho bỏ quên",
+     "tieu": "Danh sách khách cũ đang nằm ở đâu?",
+     "nd": "Trong bảng tính. Trong máy của người đã nghỉ. Trong tin nhắn.\n\nĐưa vào CRM Hải Phong: khách trùng được chỉ ra trước, rồi chia cho từng người theo số cuộc gọi mỗi ngày.\n\nĐăng ký xem thử với ngành của anh chị."
+    },
+    {
+     "goc": "Chia việc",
+     "tieu": "3.000 khách cũ, bắt đầu từ ai?",
+     "nd": "3 người, mỗi người 20 cuộc một ngày: 50 ngày là gọi hết một vòng.\nKhó ở chỗ gọi ai trước.\n\nCRM xếp khách dễ mua lại lên trên và trả khách về đúng người từng bán cho họ."
+    }
+   ],
+   "video": [
+    {
+     "ten": "Bóc lịch",
+     "dai": "18 giây",
+     "canh": [
+      "0 tới 3 giây: tờ lịch số 1. Chữ: Khách vừa nhận hàng.",
+      "3 tới 8 giây: bóc tới ngày 7, 25, 40. Chữ: Vẫn chưa ai hỏi thăm.",
+      "8 tới 10 giây: ngày 60, số đỏ. Chữ: Khách mua chỗ khác rồi.",
+      "10 tới 15 giây: dán ngược về ngày 25, CRM báo khách đúng kỳ mua lại.",
+      "15 tới 18 giây: lời mời đăng ký xem thử."
+     ],
+     "link": "https://drive.google.com/file/d/13XPNBl_Yww8qoV8I57bBZn2Ta7kSvE_r/view"
+    }
+   ]
   },
   {
-   "ma": "ads-lai-lo", "ten": "Quảng cáo lãi hay lỗ", "uu_tien": 4,
-   "phong_cach": {"ten": "Hóa đơn in nhiệt", "mo_ta": "Nền xanh dương đậm phủ kín, giữa trang là tờ hóa đơn dài tự tính: nhập tiền quảng cáo, số đơn, tỷ lệ hoàn, hóa đơn chạy ra lãi hoặc lỗ.", "mau": ["#1A3DF0", "#FFFFFF", "#0A0F2C", "#FF5A3C"], "chu": "Archivo"},
-   "phien_ban": [{"so": "1.0", "ngay": "2027-01-02", "doi": "Bản đầu, hai tiêu đề A và B"}],
-   "tieu_de": {"a": "Hôm nay chạy quảng cáo lãi hay lỗ?", "b": "Quảng cáo báo ra đơn. Tiền về thì không khớp."},
-   "khach": {"la_ai": "Chủ shop hoặc người chạy quảng cáo, chi tiền quảng cáo đều mỗi ngày", "hoan_canh": "Xem số trong trình quản lý quảng cáo, đơn thì ở nơi khác, cuối tháng mới cộng tay", "dau_hieu": ["Chiến dịch nhiều tin nhắn nhưng ít đơn giao thành công", "Người chạy quảng cáo và người bán đổ lỗi cho nhau", "Tăng ngân sách theo cảm giác"], "khong_hop": "Chưa chạy quảng cáo, hoặc cần CRM tự tăng tắt chiến dịch"},
-   "dau": {"chinh": "Không biết quảng cáo đang lãi hay lỗ", "lon_nhat": "Đổ thêm tiền vào chiến dịch tưởng là tốt, tới lúc trừ hàng hoàn mới biết lỗ", "cau_noi": "Báo cáo quảng cáo thì đẹp, tài khoản ngân hàng thì không."},
-   "key": {"thong_diep": "So tiền quảng cáo với đơn thật, không phải với số tin nhắn", "tu_khoa": ["tính roas thực tế", "quảng cáo facebook lỗ", "phần mềm quản lý quảng cáo bán hàng", "đo hiệu quả quảng cáo"], "goc": [{"ten": "Tự tính", "cau": "Nhập năm con số, biết ngay chiến dịch lãi hay lỗ."}, {"ten": "Hai bảng số", "cau": "Bên quảng cáo nói có 40 đơn. Bên kho nói gửi được 25."}, {"ten": "Quyết sớm", "cau": "Biết điểm hòa vốn thì biết lúc nào nên tắt."}]},
-   "giai": {"muc": "mot_phan", "co": [
-     {"dau": "Chi phí một nơi, đơn một nơi", "cach": "Chi phí theo ngày và chiến dịch nằm cạnh khách, đơn, doanh thu lấy từ CRM", "goi": "Marketing"},
-     {"dau": "Không biết điểm hòa vốn", "cach": "CRM so tiền thu trên mỗi đồng quảng cáo với mức hòa vốn đã đặt", "goi": "Marketing"},
-     {"dau": "Khách đến từ chiến dịch nào không rõ", "cach": "Khách và đơn gắn về đúng chiến dịch, khách chưa gắn được đếm riêng", "goi": "Marketing"},
-     {"dau": "Không biết kẹt ở đâu", "cach": "Báo cáo doanh số, khách, sản phẩm, nhân viên theo kỳ", "goi": "Báo cáo chi tiết"}],
-    "chua": ["Chi phí quảng cáo phải nhập tay hoặc nạp từ bảng tính. CRM khách thuê chưa tự lấy từ Facebook.", "CRM không tự tăng, tắt chiến dịch.", "Lãi từng đơn sau giá vốn cần nối POS Cake, phải nhờ Hải Phong mở."]},
-   "chay": {"nen_tang": "Facebook, Google tìm kiếm", "muc_tieu": "Khách để lại thông tin trên trang", "tep": ["Người quản lý quảng cáo, chủ shop đang chạy quảng cáo", "Người tìm cách tính lãi lỗ quảng cáo trên Google", "Người đã dùng bảng tính trên trang mà chưa để lại số"], "camp": "crm-ads-lai-lo", "vi_sao": "Người xem đang chi tiền thật mỗi ngày. Bảng tính giúp giữ chân và lọc đúng khách"},
+   "ma": "ads-lai-lo",
+   "ten": "Quảng cáo lãi hay lỗ",
+   "uu_tien": 4,
+   "phong_cach": {
+    "ten": "Hóa đơn in nhiệt",
+    "mo_ta": "Nền xanh dương đậm phủ kín, giữa trang là tờ hóa đơn dài tự tính: nhập tiền quảng cáo, số đơn, tỷ lệ hoàn, hóa đơn chạy ra lãi hoặc lỗ.",
+    "mau": [
+     "#1A3DF0",
+     "#FFFFFF",
+     "#0A0F2C",
+     "#FF5A3C"
+    ],
+    "chu": "Archivo"
+   },
+   "phien_ban": [
+    {
+     "so": "1.0",
+     "ngay": "2027-01-02",
+     "doi": "Bản đầu, hai tiêu đề A và B"
+    }
+   ],
+   "tieu_de": {
+    "a": "Hôm nay chạy quảng cáo lãi hay lỗ?",
+    "b": "Quảng cáo báo ra đơn. Tiền về thì không khớp."
+   },
+   "khach": {
+    "la_ai": "Chủ shop hoặc người chạy quảng cáo, chi tiền quảng cáo đều mỗi ngày",
+    "hoan_canh": "Xem số trong trình quản lý quảng cáo, đơn thì ở nơi khác, cuối tháng mới cộng tay",
+    "dau_hieu": [
+     "Chiến dịch nhiều tin nhắn nhưng ít đơn giao thành công",
+     "Người chạy quảng cáo và người bán đổ lỗi cho nhau",
+     "Tăng ngân sách theo cảm giác"
+    ],
+    "khong_hop": "Chưa chạy quảng cáo, hoặc cần CRM tự tăng tắt chiến dịch"
+   },
+   "dau": {
+    "chinh": "Không biết quảng cáo đang lãi hay lỗ",
+    "lon_nhat": "Đổ thêm tiền vào chiến dịch tưởng là tốt, tới lúc trừ hàng hoàn mới biết lỗ",
+    "cau_noi": "Báo cáo quảng cáo thì đẹp, tài khoản ngân hàng thì không."
+   },
+   "key": {
+    "thong_diep": "So tiền quảng cáo với đơn thật, không phải với số tin nhắn",
+    "tu_khoa": [
+     "tính roas thực tế",
+     "quảng cáo facebook lỗ",
+     "phần mềm quản lý quảng cáo bán hàng",
+     "đo hiệu quả quảng cáo"
+    ],
+    "goc": [
+     {
+      "ten": "Tự tính",
+      "cau": "Nhập năm con số, biết ngay chiến dịch lãi hay lỗ."
+     },
+     {
+      "ten": "Hai bảng số",
+      "cau": "Bên quảng cáo nói có 40 đơn. Bên kho nói gửi được 25."
+     },
+     {
+      "ten": "Quyết sớm",
+      "cau": "Biết điểm hòa vốn thì biết lúc nào nên tắt."
+     }
+    ]
+   },
+   "giai": {
+    "muc": "mot_phan",
+    "co": [
+     {
+      "dau": "Chi phí một nơi, đơn một nơi",
+      "cach": "Chi phí theo ngày và chiến dịch nằm cạnh khách, đơn, doanh thu lấy từ CRM",
+      "goi": "Marketing"
+     },
+     {
+      "dau": "Không biết điểm hòa vốn",
+      "cach": "CRM so tiền thu trên mỗi đồng quảng cáo với mức hòa vốn đã đặt",
+      "goi": "Marketing"
+     },
+     {
+      "dau": "Khách đến từ chiến dịch nào không rõ",
+      "cach": "Khách và đơn gắn về đúng chiến dịch, khách chưa gắn được đếm riêng",
+      "goi": "Marketing"
+     },
+     {
+      "dau": "Không biết kẹt ở đâu",
+      "cach": "Báo cáo doanh số, khách, sản phẩm, nhân viên theo kỳ",
+      "goi": "Báo cáo chi tiết"
+     }
+    ],
+    "chua": [
+     "Chi phí quảng cáo phải nhập tay hoặc nạp từ bảng tính. CRM khách thuê chưa tự lấy từ Facebook.",
+     "CRM không tự tăng, tắt chiến dịch.",
+     "Lãi từng đơn sau giá vốn cần nối POS Cake, phải nhờ Hải Phong mở."
+    ]
+   },
+   "chay": {
+    "nen_tang": "Facebook, Google tìm kiếm",
+    "muc_tieu": "Khách để lại thông tin trên trang",
+    "tep": [
+     "Người quản lý quảng cáo, chủ shop đang chạy quảng cáo",
+     "Người tìm cách tính lãi lỗ quảng cáo trên Google",
+     "Người đã dùng bảng tính trên trang mà chưa để lại số"
+    ],
+    "camp": "crm-ads-lai-lo",
+    "vi_sao": "Người xem đang chi tiền thật mỗi ngày. Bảng tính giúp giữ chân và lọc đúng khách"
+   },
    "bai": [
-    {"goc": "Tự tính", "tieu": "Lãi hay lỗ? Nhập năm số", "nd": "Tiền quảng cáo. Số đơn. Giá trị đơn. Tỷ lệ hoàn. Phần trăm lãi gộp.\n\nNhập năm con số trên trang, hóa đơn tự chạy ra kết quả. Không cần để lại thông tin.\n\nMuốn CRM làm việc này mỗi ngày với đơn thật thì đăng ký xem thử."},
-    {"goc": "Hai bảng số", "tieu": "Đơn bên quảng cáo, tiền bên kho", "nd": "Trình quảng cáo đếm đơn lúc khách đặt.\nKho đếm đơn lúc khách nhận.\nỞ giữa là hủy, hoàn, sai số.\n\nCRM Hải Phong để chi phí quảng cáo cạnh đơn thật của từng chiến dịch, nhìn một bảng là thấy."},
-    {"goc": "Quyết sớm", "tieu": "Chiến dịch này nên tắt chưa?", "nd": "Nhiều tin nhắn chưa chắc là tốt. Ít tin nhắn chưa chắc là tệ.\nCâu trả lời nằm ở điểm hòa vốn.\n\nĐặt mức hòa vốn một lần, CRM so mỗi ngày với doanh thu từ đơn."}],
-   "video": [{"ten": "Hóa đơn chạy dài", "dai": "20 giây", "canh": ["0 tới 3 giây: máy in hóa đơn kêu, dòng đầu: Doanh thu quảng cáo báo về. Chữ số lớn.", "3 tới 12 giây: từng dòng trừ chạy ra: tiền hàng, tiền giao, hàng hoàn, tiền quảng cáo.", "12 tới 15 giây: dòng cuối in đỏ: Còn lại.", "15 tới 20 giây: bảng tính trên trang, lời mời tự nhập số của mình. Ghi rõ số trong video là ví dụ."]}]
+    {
+     "goc": "Tự tính",
+     "tieu": "Lãi hay lỗ? Nhập năm số",
+     "nd": "Tiền quảng cáo. Số đơn. Giá trị đơn. Tỷ lệ hoàn. Phần trăm lãi gộp.\n\nNhập năm con số trên trang, hóa đơn tự chạy ra kết quả. Không cần để lại thông tin.\n\nMuốn CRM làm việc này mỗi ngày với đơn thật thì đăng ký xem thử."
+    },
+    {
+     "goc": "Hai bảng số",
+     "tieu": "Đơn bên quảng cáo, tiền bên kho",
+     "nd": "Trình quảng cáo đếm đơn lúc khách đặt.\nKho đếm đơn lúc khách nhận.\nỞ giữa là hủy, hoàn, sai số.\n\nCRM Hải Phong để chi phí quảng cáo cạnh đơn thật của từng chiến dịch, nhìn một bảng là thấy."
+    },
+    {
+     "goc": "Quyết sớm",
+     "tieu": "Chiến dịch này nên tắt chưa?",
+     "nd": "Nhiều tin nhắn chưa chắc là tốt. Ít tin nhắn chưa chắc là tệ.\nCâu trả lời nằm ở điểm hòa vốn.\n\nĐặt mức hòa vốn một lần, CRM so mỗi ngày với doanh thu từ đơn."
+    }
+   ],
+   "video": [
+    {
+     "ten": "Hóa đơn chạy dài",
+     "dai": "20 giây",
+     "canh": [
+      "0 tới 3 giây: máy in hóa đơn chạy. Chữ: Báo cáo quảng cáo đẹp lắm.",
+      "3 tới 11 giây: in từng khoản trừ, số trong túi tụt dần.",
+      "11 tới 14 giây: dòng cuối in đỏ: Còn lại âm 2 triệu. Ghi rõ là số ví dụ.",
+      "14 tới 17 giây: màn Quảng cáo của CRM so với hòa vốn, camp nên tăng, nên tắt.",
+      "17 tới 20 giây: lời mời đăng ký xem thử."
+     ],
+     "link": "https://drive.google.com/file/d/1QDhQ8Zz7CYbnmeUc71yn9PgeHEW2tPYf/view"
+    }
+   ]
   },
   {
-   "ma": "mot-ngay", "ten": "Vắng chủ vẫn chạy", "uu_tien": 5,
-   "phong_cach": {"ten": "Một ngày, từ sáng tới tối", "mo_ta": "Cuộn trang là đi hết một ngày: trời hửng hồng lúc 7 giờ, trong xanh buổi trưa, tím sẫm khi tối. Mỗi giờ một việc chủ shop khỏi phải hỏi.", "mau": ["#FFB59A", "#7CC6F2", "#2B2A6B", "#FFF3E6"], "chu": "Lexend"},
-   "phien_ban": [{"so": "1.0", "ngay": "2027-01-02", "doi": "Bản đầu, hai tiêu đề A và B"}],
-   "tieu_de": {"a": "Vắng anh chị một ngày, công ty có chạy không?", "b": "Cả ngày trả lời nhân viên, tối mới được làm việc của mình"},
-   "khach": {"la_ai": "Chủ công ty bán hàng khoảng 10 tới 50 người, có vài phòng", "hoan_canh": "Giao việc qua Zalo, mỗi phòng một bảng tính, công và lương cuối tháng cộng tay", "dau_hieu": ["Việc giao trong nhóm trôi mất, tới hạn mới hỏi", "Muốn biết số hôm nay phải hỏi ba người", "Kỳ lương nào cũng có người khiếu nại công"], "khong_hop": "Nhóm dưới 5 người ngồi cùng phòng"},
-   "dau": {"chinh": "Mọi việc đều phải qua tay chủ", "lon_nhat": "Công ty lớn lên thì chủ càng bận, rời ra là việc đứng", "cau_noi": "Tôi nghỉ một hôm là cả nhóm nhắn hỏi liên tục."},
-   "key": {"thong_diep": "Số, việc, công, lương ở một nơi, ai cũng biết phần của mình", "tu_khoa": ["phần mềm quản lý công ty", "phần mềm giao việc", "phần mềm chấm công tính lương", "quản lý nhân viên bán hàng"], "goc": [{"ten": "Thoát việc vặt", "cau": "Một sáng chỉ cần quyết vài việc, không phải đọc 200 tin nhắn."}, {"ten": "Việc không trôi", "cau": "Giao trong chat mà có người nhận, có hạn, tự nhắc."}, {"ten": "Kỳ lương yên", "cau": "Công, phép, lương nối nhau, mỗi người tự xem phiếu của mình."}]},
-   "giai": {"muc": "tot", "co": [
-     {"dau": "Muốn biết số phải đi hỏi", "cach": "Báo cáo sáng gom số và nêu nhiều nhất ba việc cần quyết", "goi": "Luôn có"},
-     {"dau": "Việc giao qua Zalo bị trôi", "cach": "Giao việc trong chat, có người nhận, có hạn, quá hạn nổi lên trước", "goi": "Chat nội bộ, Mục tiêu và giao việc"},
-     {"dau": "Công và lương tính tay", "cach": "Chấm công, đơn từ, bảng công, bảng lương nối liền, duyệt rồi gửi phiếu riêng", "goi": "Chấm công, đơn từ và Bảng lương"},
-     {"dau": "Sợ lộ số liệu cho nhân viên", "cach": "Mỗi vai chỉ thấy màn của mình, người không có quyền thì không gọi được dữ liệu", "goi": "Luôn có"}],
-    "chua": ["Bảng lương và giao việc là tính năng theo gói, không có ở gói Cơ bản.", "Chưa có ứng dụng trên kho ứng dụng. Dùng bản web trên điện thoại.", "Chuyển cả công ty sang cùng lúc dễ rối. Nên bắt đầu từ bán hàng, rồi mới tới công và lương."]},
-   "chay": {"nen_tang": "Facebook, Zalo", "muc_tieu": "Khách để lại thông tin trên trang", "tep": ["Chủ doanh nghiệp, giám đốc, 30 tới 55 tuổi", "Người quản lý nhân sự, vận hành ở công ty bán hàng", "Người giống khách đã hẹn xem thử, khi đủ số"], "camp": "crm-mot-ngay", "vi_sao": "Khách lớn hơn, quyết lâu hơn. Chạy sau khi đã có người gọi lại quen việc"},
+   "ma": "mot-ngay",
+   "ten": "Vắng chủ vẫn chạy",
+   "uu_tien": 5,
+   "phong_cach": {
+    "ten": "Một ngày, từ sáng tới tối",
+    "mo_ta": "Cuộn trang là đi hết một ngày: trời hửng hồng lúc 7 giờ, trong xanh buổi trưa, tím sẫm khi tối. Mỗi giờ một việc chủ shop khỏi phải hỏi.",
+    "mau": [
+     "#FFB59A",
+     "#7CC6F2",
+     "#2B2A6B",
+     "#FFF3E6"
+    ],
+    "chu": "Lexend"
+   },
+   "phien_ban": [
+    {
+     "so": "1.0",
+     "ngay": "2027-01-02",
+     "doi": "Bản đầu, hai tiêu đề A và B"
+    }
+   ],
+   "tieu_de": {
+    "a": "Vắng anh chị một ngày, công ty có chạy không?",
+    "b": "Cả ngày trả lời nhân viên, tối mới được làm việc của mình"
+   },
+   "khach": {
+    "la_ai": "Chủ công ty bán hàng khoảng 10 tới 50 người, có vài phòng",
+    "hoan_canh": "Giao việc qua Zalo, mỗi phòng một bảng tính, công và lương cuối tháng cộng tay",
+    "dau_hieu": [
+     "Việc giao trong nhóm trôi mất, tới hạn mới hỏi",
+     "Muốn biết số hôm nay phải hỏi ba người",
+     "Kỳ lương nào cũng có người khiếu nại công"
+    ],
+    "khong_hop": "Nhóm dưới 5 người ngồi cùng phòng"
+   },
+   "dau": {
+    "chinh": "Mọi việc đều phải qua tay chủ",
+    "lon_nhat": "Công ty lớn lên thì chủ càng bận, rời ra là việc đứng",
+    "cau_noi": "Tôi nghỉ một hôm là cả nhóm nhắn hỏi liên tục."
+   },
+   "key": {
+    "thong_diep": "Số, việc, công, lương ở một nơi, ai cũng biết phần của mình",
+    "tu_khoa": [
+     "phần mềm quản lý công ty",
+     "phần mềm giao việc",
+     "phần mềm chấm công tính lương",
+     "quản lý nhân viên bán hàng"
+    ],
+    "goc": [
+     {
+      "ten": "Thoát việc vặt",
+      "cau": "Một sáng chỉ cần quyết vài việc, không phải đọc 200 tin nhắn."
+     },
+     {
+      "ten": "Việc không trôi",
+      "cau": "Giao trong chat mà có người nhận, có hạn, tự nhắc."
+     },
+     {
+      "ten": "Kỳ lương yên",
+      "cau": "Công, phép, lương nối nhau, mỗi người tự xem phiếu của mình."
+     }
+    ]
+   },
+   "giai": {
+    "muc": "tot",
+    "co": [
+     {
+      "dau": "Muốn biết số phải đi hỏi",
+      "cach": "Báo cáo sáng gom số và nêu nhiều nhất ba việc cần quyết",
+      "goi": "Luôn có"
+     },
+     {
+      "dau": "Việc giao qua Zalo bị trôi",
+      "cach": "Giao việc trong chat, có người nhận, có hạn, quá hạn nổi lên trước",
+      "goi": "Chat nội bộ, Mục tiêu và giao việc"
+     },
+     {
+      "dau": "Công và lương tính tay",
+      "cach": "Chấm công, đơn từ, bảng công, bảng lương nối liền, duyệt rồi gửi phiếu riêng",
+      "goi": "Chấm công, đơn từ và Bảng lương"
+     },
+     {
+      "dau": "Sợ lộ số liệu cho nhân viên",
+      "cach": "Mỗi vai chỉ thấy màn của mình, người không có quyền thì không gọi được dữ liệu",
+      "goi": "Luôn có"
+     }
+    ],
+    "chua": [
+     "Bảng lương và giao việc là tính năng theo gói, không có ở gói Cơ bản.",
+     "Chưa có ứng dụng trên kho ứng dụng. Dùng bản web trên điện thoại.",
+     "Chuyển cả công ty sang cùng lúc dễ rối. Nên bắt đầu từ bán hàng, rồi mới tới công và lương.",
+     "Chấm công hiện chỉ bấm được trên máy tính."
+    ]
+   },
+   "chay": {
+    "nen_tang": "Facebook, Zalo",
+    "muc_tieu": "Khách để lại thông tin trên trang",
+    "tep": [
+     "Chủ doanh nghiệp, giám đốc, 30 tới 55 tuổi",
+     "Người quản lý nhân sự, vận hành ở công ty bán hàng",
+     "Người giống khách đã hẹn xem thử, khi đủ số"
+    ],
+    "camp": "crm-mot-ngay",
+    "vi_sao": "Khách lớn hơn, quyết lâu hơn. Chạy sau khi đã có người gọi lại quen việc"
+   },
    "bai": [
-    {"goc": "Thoát việc vặt", "tieu": "Sáng nay cần quyết mấy việc?", "nd": "Không phải đọc hết các nhóm chat.\nBáo cáo sáng của CRM Hải Phong gom số hôm qua và nêu nhiều nhất ba việc cần chủ quyết, xếp theo số tiền ảnh hưởng.\n\nPhần còn lại đã có người nhận và có hạn."},
-    {"goc": "Việc không trôi", "tieu": "Giao trong nhóm rồi trôi mất", "nd": "\"Em tưởng chị nhắn bạn kia.\"\n\nGiao việc ngay trong chat của CRM: chọn người, đặt hạn. Người nhận bấm nhận. Quá hạn thì nổi lên trước.\n\nĐăng ký xem thử qua màn hình."},
-    {"goc": "Kỳ lương yên", "tieu": "Cuối tháng không phải cộng công", "nd": "Ca làm, nghỉ phép, làm thêm đi thẳng vào bảng công.\nBảng công đi thẳng vào bảng lương.\nDuyệt xong, mỗi người nhận phiếu của riêng mình."}],
-   "video": [{"ten": "Điện thoại không reo", "dai": "25 giây", "canh": ["0 tới 3 giây: chủ shop ngồi ăn sáng với con, điện thoại úp trên bàn. Chữ: 7 giờ 30, chưa ai gọi.", "3 tới 12 giây: cắt nhanh từng người ở công ty tự mở việc của mình.", "12 tới 20 giây: chủ shop lật điện thoại, màn Báo cáo sáng có ba việc, bấm xem một việc rồi úp máy.", "20 tới 25 giây: lời mời đăng ký xem thử."]}]
+    {
+     "goc": "Thoát việc vặt",
+     "tieu": "Sáng nay cần quyết mấy việc?",
+     "nd": "Không phải đọc hết các nhóm chat.\nBáo cáo sáng của CRM Hải Phong gom số hôm qua và nêu nhiều nhất ba việc cần chủ quyết, xếp theo số tiền ảnh hưởng.\n\nPhần còn lại đã có người nhận và có hạn."
+    },
+    {
+     "goc": "Việc không trôi",
+     "tieu": "Giao trong nhóm rồi trôi mất",
+     "nd": "\"Em tưởng chị nhắn bạn kia.\"\n\nGiao việc ngay trong chat của CRM: chọn người, đặt hạn. Người nhận bấm nhận. Quá hạn thì nổi lên trước.\n\nĐăng ký xem thử qua màn hình."
+    },
+    {
+     "goc": "Kỳ lương yên",
+     "tieu": "Cuối tháng không phải cộng công",
+     "nd": "Ca làm, nghỉ phép, làm thêm đi thẳng vào bảng công.\nBảng công đi thẳng vào bảng lương.\nDuyệt xong, mỗi người nhận phiếu của riêng mình."
+    }
+   ],
+   "video": [
+    {
+     "ten": "Điện thoại không reo",
+     "dai": "22 giây",
+     "canh": [
+      "0 tới 3 giây: bàn ăn sáng, điện thoại úp. Chữ: 7 giờ 30, điện thoại không reo.",
+      "3 tới 9 giây: lật máy, Báo cáo sáng có ba việc, xem xong úp lại.",
+      "9 tới 17 giây: trời đổi từ sáng tới chiều, từng phần việc ở công ty tự chạy.",
+      "17 tới 22 giây: trời tối, lời mời đăng ký xem thử."
+     ],
+     "link": "https://drive.google.com/file/d/1snXg98ef2-Fhgq8iGKpS8U3cEQt3Rqse/view"
+    }
+   ]
   }
  ]
 }
