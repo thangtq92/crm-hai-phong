@@ -2,7 +2,16 @@
  {
   "id": "lc-0201-kiem-giao-ao",
   "luc": "2027-01-02T05:56",
-  "tien_trinh": [{"ten": "Đối chiếu lịch, phiên, nhánh GitHub với 77 việc Đã giao đội", "luc": "2027-01-02T05:58"}, {"ten": "Chủ dự án nối lại lịch giao việc", "luc": ""}],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu lịch, phiên, nhánh GitHub với 77 việc Đã giao đội",
+    "luc": "2027-01-02T05:58"
+   },
+   {
+    "ten": "Chủ dự án nối lại lịch giao việc",
+    "luc": ""
+   }
+  ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
   "kieu": "hoi",
   "nguon": "claude",
@@ -18,5 +27,66 @@
   "loai_vd": "quyen",
   "phat_sinh": "Không có",
   "bai_hoc": "Mở được phiên không có nghĩa là đội đã nhận việc. Phải thấy phiên đọc được việc và có nhánh trên GitHub mới tính là đã nhận."
+ },
+ {
+  "id": "lc-0201-sua-giao-ao",
+  "luc": "2027-01-02T06:00",
+  "tien_trinh": [
+   {
+    "ten": "Chốt phiếu",
+    "luc": "2027-01-02T06:02"
+   },
+   {
+    "ten": "Viết mã",
+    "luc": "",
+    "ai": "lap-trinh-may"
+   },
+   {
+    "ten": "Kiểm",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Sửa CRM báo giao ảo",
+  "phieu": {
+   "muc_tieu": "Giao việc mà đội không đọc được việc thì CRM tự phát hiện, báo chuông và đưa việc về Chờ đội nhận",
+   "pham_vi": "Duyệt việc ở Trung tâm: giao đội, đường đọc việc từ xa, chuông",
+   "phai": [
+    "Chỉ ghi đội đã đọc việc khi đúng phiên được giao gọi đường đọc việc bằng khóa đúng",
+    "Quá 15 phút chắc chắn phiên chưa đọc thì việc về Chờ đội nhận, có dòng lịch sử và một chuông gộp, nói lý do nếu CRM đã từ chối khóa",
+    "Có máy không khai phiên đã đọc, hoặc không biết mã phiên, thì chỉ báo chưa rõ, không tự đưa về hàng",
+    "Hộp sau khi giao và từng việc nói đúng trạng thái: chờ đội đọc, đã đọc lúc nào, chưa rõ"
+   ],
+   "khong": [
+    "Tự giao lại, tự gọi Claude",
+    "Động tới việc đã giao trước khi có bản này",
+    "Đổi quyền, khóa, đường mở ra ngoài, xóa dữ liệu"
+   ],
+   "xong": [
+    "Phiên không đọc trong 15 phút: việc về hàng, một chuông",
+    "Đúng phiên đọc: có giờ đọc, không bị đưa về",
+    "Phiên khác đọc: không tính là đã nhận",
+    "Máy không khai phiên đọc: giữ nguyên ngăn, báo chưa rõ một lần",
+    "Việc giao từ trước bản này giữ nguyên",
+    "Bài kiểm liên quan đạt hết"
+   ],
+   "vi_du": "Giao YC-204 lúc 05:54, phiên bị từ chối khóa: 06:09 việc về Chờ đội nhận và người giao có chuông"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
  }
 ]
