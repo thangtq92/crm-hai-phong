@@ -248,6 +248,7 @@ class KetNoiDoc(sqlite3.Connection):
     cho_ghi = ()
 
 
+VIEC_NEN = []  # việc nhẹ chạy theo nhịp của vòng nền sẵn có (don_may.vong_gon, 20 giây một nhịp); việc tự xét đã tới lượt chưa và không được giữ khóa ghi lúc chờ mạng
 NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
 TU_SUA = {}  # {đầu câu cảnh báo: hàm tự kiểm, tự làm lại}, xem noi_bo.tu_sua
 _dem_nho = [0, 0]  # lượt lấy lại từ bộ nhớ, lượt phải tính
