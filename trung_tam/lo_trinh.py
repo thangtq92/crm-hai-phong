@@ -95,8 +95,8 @@ UU_TIEN = ('vuong', 'dang', 'cho_len', 'gui')  # việc gộp lấy trạng thá
 
 def _cung_cau(a, b):
     """Hai câu (đã bỏ dấu, bỏ ký hiệu) là một yêu cầu: giống hệt, hoặc câu này chép trọn câu kia và chỉ thêm tiêu đề."""
-    ngan, dai = sorted((a, b), key=len)
-    return len(ngan) >= GOP_TU and (ngan == dai or len(ngan) >= .6 * len(dai) and ngan in dai)
+    ngan, dai = (a, b) if len(a) <= len(b) else (b, a)
+    return len(ngan) >= GOP_TU and len(ngan) >= .6 * len(dai) and ngan in dai
 
 
 def _gop(ds):

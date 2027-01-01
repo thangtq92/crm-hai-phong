@@ -55,20 +55,21 @@ def kiem(t):
         ok('một sự cố chỉ hiện một dòng, cộng lại bằng ô Sự cố', sum(r['so'] for r in ds) == p['su_co'] == 1 and len(ds) == 1, ds)
 
     # ---------- Đơn chưa thu: bảng, tệp xuất ----------
-    for _ in range(105):
-        t.sql("INSERT INTO orders(customer_id,user_id,subtotal,total,receiver,phone,address,pay,eta,status,created) VALUES(?,?,1000,1000,'x','0900000001','x','Chuyển khoản',?,'Chờ giao',?)", a, t.id1, ng(0), ng(0) + 'T01:00:00')
+    t.sql("""WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<1005)
+        INSERT INTO orders(customer_id,user_id,subtotal,total,receiver,phone,address,pay,eta,status,created) SELECT ?,?,1000,1000,'x','0900000001','x','Chuyển khoản',?,'Chờ giao',? FROM n""", a, t.id1, ng(0), ng(0) + 'T01:00:00')
     lay = lambda m=ql, **k: m.get('bao_cao/doanh_so', **{**ky, **k})  # noqa: E731
     n = lay()[1]['no']
     trang = [lay(no_trang=i)[1] for i in (1, 2, 3)]
-    ok('bảng có tối đa 100 đơn, ô ghi đủ số', (n['so'], n['tien'], len(n['ds'])) == (105, 105000, 100), (n['so'], len(n['ds'])))
-    ok('các trang không trùng, không sót, trang đầu như bảng', [list(x) for x in trang] == [['no']] * 3 and trang[0]['no'] == n and len({d['id'] for x in trang for d in x['no']['ds']}) == 105 and not trang[2]['no']['ds'])
+    ok('bảng có tối đa 100 đơn, ô ghi đủ số', (n['so'], n['tien'], len(n['ds'])) == (1005, 1005000, 100), (n['so'], len(n['ds'])))
+    ok('các trang không trùng, không sót, trang đầu bắt đầu như bảng', [list(x) for x in trang] == [['no']] * 3 and trang[0]['no']['ds'][:100] == n['ds'] and [len(x['no']['ds']) for x in trang] == [1000, 5, 0] and len({d['id'] for x in trang for d in x['no']['ds']}) == 1005)
     ok('số trang sai bị từ chối', [lay(no_trang=v)[0] for v in ('0', '-1', 'x', '999999')] == [400] * 4)
-    ok('sale: chỉ đơn mình bán, không xem được của người khác', lay(s1, no_trang=1)[1]['no']['so'] == 105 and lay(t.s2, no_trang=1, owner=t.id1)[1]['no']['so'] == 0 and lay(t.la, no_trang=1)[0] == 401)
+    ok('sale: chỉ đơn mình bán, không xem được của người khác', lay(s1, no_trang=1)[1]['no']['so'] == 1005 and lay(t.s2, no_trang=1, owner=t.id1)[1]['no']['so'] == 0 and lay(t.la, no_trang=1)[0] == 401)
     if shutil.which('node'):
         s = doc('bc-doanh-so.js')
         dong = re.search(r'const noDu = .*', s)[0]
         ma = ("const [d, tra] = process.argv.slice(1).map(JSON.parse), st = {owner: ''}, api = { _layMoi: async u => tra[+new URL('http://x' + u).searchParams.get('no_trang') - 1] };"
               + dong + "noDu().then(ds => console.log(JSON.stringify(ds.map(r => r.id))));")
-        ds = node(ma, dict(tu=ky['tu'], den=ky['den'], no=n), trang)
+        gon = lambda no: no | {'ds': [{'id': d['id']} for d in no['ds']]}  # dòng lệnh Node có hạn  # noqa: E731
+        ds = node(ma, dict(tu=ky['tu'], den=ky['den'], no=gon(n)), [{'no': gon(x['no'])} for x in trang])
         ok('tệp Excel có đủ mọi đơn, cộng lại bằng ô Chưa thu', len(ds) == len(set(ds)) == n['so'], len(ds))
         ok('nút xuất dùng danh sách đủ', re.search(r"no: \['don-chua-thu', COT_NO, noDu,", s) is not None)

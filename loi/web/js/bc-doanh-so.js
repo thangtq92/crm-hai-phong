@@ -116,8 +116,8 @@ const BCB = {
       if (d.giam.ds.length) chia('[data-phieu]', COT.phieu, d.giam.ds); else ve($('[data-phieu]', than), BCB.trong('Không có phiếu nào trong kỳ này.'));
       on(than, 'click', '.bcb-ds tbody tr', r => { const b = $('[data-khach]', r); if (b) App.moKhach(+b.dataset.khach); }); /* cả dòng bấm được, dễ chạm trên điện thoại */
       const COT_NO = [{ ten: 'Mã đơn', csv: r => r.id }, ...COT.no, { ten: 'Cách trả', csv: r => r.pay }, { ten: 'Trạng thái', csv: r => r.status }, { ten: 'Nhân viên', csv: r => r.nv || '' }];
-      /* Bảng chỉ có trang đầu: lúc xuất thì lấy tiếp các trang sau, tới khi đủ số đơn */
-      const noDu = async () => { const het = [...d.no.ds]; for (let t = 2; het.length < d.no.so; t++) { const { no } = await api._layMoi('/api/bao_cao/doanh_so?' + new URLSearchParams({ tu: d.tu, den: d.den, ...(st.owner ? { owner: st.owner } : {}), no_trang: t })); if (!no.ds.length) break; het.push(...no.ds); } return het; };
+      /* Bảng chỉ có trang đầu: lúc xuất thì lấy từng trang lớn, tới khi đủ số đơn */
+      const noDu = async () => { if (d.no.ds.length >= d.no.so) return d.no.ds; const het = []; for (let t = 1; het.length < d.no.so; t++) { const { no } = await api._layMoi('/api/bao_cao/doanh_so?' + new URLSearchParams({ tu: d.tu, den: d.den, ...(st.owner ? { owner: st.owner } : {}), no_trang: t })); if (!no.ds.length) break; het.push(...no.ds); } return het; };
       BCB.ganTai(than, st, { nguon: ['doanh-so-theo-nguon', COT.nguon, d.nguon], no: ['don-chua-thu', COT_NO, noDu, homNay()], lon: ['don-lon-nhat', themMa(COT.lon), d.lon] });
     },
   });

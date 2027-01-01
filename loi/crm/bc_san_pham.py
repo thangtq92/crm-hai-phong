@@ -45,10 +45,10 @@ def tien_la(db, dk, a):
     """{mã đơn: tiền các món chưa khớp mã}, đọc từ bản đơn POS Cake đang chờ khớp. Món cố ý không theo dõi thì không tính. dk, a: điều kiện trên orders o."""
     if not don_pos.co():
         return {}
-    # CROSS JOIN: lọc đơn theo ngày trước, đừng đọc hết nguon_cho
+    # CROSS JOIN: lọc đơn theo ngày trước, đừng đọc hết nguon_cho. IN chứ không JOIN sp_ngoai: thiếu thống kê thì SQLite đi từ mã, tách lại JSON cho từng mã
     return dict(tuple(r) for r in db.execute(f"""SELECT o.id, SUM(json_extract(j.value,'$.so_luong')*json_extract(j.value,'$.gia')) FROM orders o CROSS JOIN don_pos p ON p.order_id=o.id
           CROSS JOIN nguon_cho n ON n.nguon='pancake' AND n.shop=p.shop AND n.ma_ngoai=p.ma CROSS JOIN json_each(n.du_lieu,'$.dong') j
-          JOIN sp_ngoai s ON s.nguon='pancake' AND s.ma_ngoai=json_extract(j.value,'$.ma_ngoai') AND s.ma='' WHERE {dk} GROUP BY 1""", a))
+          WHERE {dk} AND json_extract(j.value,'$.ma_ngoai') IN(SELECT ma_ngoai FROM sp_ngoai WHERE nguon='pancake' AND ma='') GROUP BY 1""", a))
 
 
 def _lay(db, k, truoc):
