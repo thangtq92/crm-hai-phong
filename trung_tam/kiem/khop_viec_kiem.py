@@ -101,6 +101,13 @@ with May360(0) as m:
     u = a.get(f'{T}trang-toi?tu={ngay(-1)}&den={ngay(0)}')[1]['so']
     kt('Trang của tôi có riêng khách mới và khách đang giữ', u and u['khach_moi'] > 0 and u['khach'] == 3 * u['khach_moi'], u)
 
+    # ---------- Vinh danh thiếu dự án thì phải nói ----------
+    kt('đủ dự án thì không báo thiếu', a.get(T + 'vinh-danh?ky=thang')[1]['thieu'] == 0)
+    m.ghi_so('hai', {'loi': 'Dự án đang bận'})
+    r = a.get(T + 'vinh-danh?ky=thang_truoc')[1]
+    with open(os.path.join(GOC, 'trung_tam/web/js/vinh-danh.js'), encoding='utf-8') as f:
+        kt('một dự án lỗi thì bảng vinh danh báo thiếu một, không lộ tên dự án', r['thieu'] == 1 and 'hai' not in [n['ma'] for n in r['nguon']] and '${D.thieu} dự án chưa trả lời' in f.read(), r['thieu'])
+
     # ---------- Màn dùng đúng các số trên ----------
     if not shutil.which('node'):
         print('  phần màn hình: CHƯA thử, máy này không có Node')

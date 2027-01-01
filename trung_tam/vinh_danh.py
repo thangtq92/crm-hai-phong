@@ -124,7 +124,8 @@ def _tinh(db, ky):
     co_cong, cong = _chuyen_can(ai, tu, den)
     ten = {d['ma']: d['ten'] for d in du_an.danh_sach()}
     nguon = [{'ma': m, 'ten': ten[m], 'nguon': g} for m, d in so.items() if (g := toan_canh.nguon_gon(d))]
-    return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'nguon': nguon, 'mat': {
+    thieu = sum(1 for d in du_an.danh_sach() if d['bat'] and d['loai'] == 'ban_le' and not isinstance(so.get(d['ma']), dict))  # đang bật mà chưa trả số: xếp hạng thiếu phần này
+    return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'nguon': nguon, 'thieu': thieu, 'mat': {
         'sale': (bool([s for s in sale if s[1][0] > 0]), sorted((s for s in sale if s[1][0] > 0), key=lambda r: -r[1][0])),
         'ads': (bool(ads), sorted((a for a in ads if a[1][0] >= IT_CHI and a[1][2] >= IT_DON and a[1][1] > 0), key=lambda r: r[1][0] / r[1][1])),
         'cong': (co_cong, cong),
@@ -177,10 +178,10 @@ def cua(u, kq):
 
 @route('GET', '/tt/api/vinh-danh')
 def xem(x):
-    """?ky=tuan|thang|thang_truoc"""
+    """?ky=tuan|thang|thang_truoc. thieu: số dự án đang bật mà chưa trả số, xếp hạng chưa gồm phần đó."""
     ky = x.q.get('ky') or 'thang'
     if ky not in KY:
         raise Loi('Khoảng thời gian chưa đúng')
     kq = tinh(x.db, ky)
     minh = {d['ma'] for d in tai_khoan.du_an_cua(x.user['id'])}
-    return {'ky': ky, 'tu': kq['tu'], 'den': kq['den'], 'luc': kq['luc'], 'nguon': [n for n in kq['nguon'] if n['ma'] in minh or x.la('chu')], 'mat': cua(x.user, kq)}
+    return {'ky': ky, 'tu': kq['tu'], 'den': kq['den'], 'luc': kq['luc'], 'thieu': kq['thieu'], 'nguon': [n for n in kq['nguon'] if n['ma'] in minh or x.la('chu')], 'mat': cua(x.user, kq)}

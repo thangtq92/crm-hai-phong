@@ -942,7 +942,7 @@
  },
  "trang-cua-toi": {
   "trung_tam/web/js/trang-toi.js": "047421487961",
-  "trung_tam/web/js/vinh-danh.js": "449a032fbd90",
+  "trung_tam/web/js/vinh-danh.js": "2495953483e2",
   "trung_tam/web/js/cai-dat-trang-toi.js": "dbe32ae0480a",
   "trung_tam/web/js/tin-tuc.js": "d863e4064546",
   "trung_tam/web/js/cai-dat-tin-tuc.js": "559678881e52",
@@ -951,7 +951,7 @@
   "trung_tam/web/js/hoi-tham.js": "dc75681b4a8e",
   "trung_tam/web/js/nguoi-moi.js": "4943bc3789b3",
   "trung_tam/trang_toi.py": "4b2273768cc2",
-  "trung_tam/vinh_danh.py": "2d23a976b073",
+  "trung_tam/vinh_danh.py": "37a5ea5c91a4",
   "trung_tam/mau_hien.py": "6b7db1392cc9",
   "trung_tam/cham_ngon.py": "dcfc89b98594",
   "trung_tam/tin_tuc.py": "eff16145d7f2",
