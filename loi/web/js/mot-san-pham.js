@@ -25,7 +25,7 @@
       const mau = ban && ['mau_sac', 'size'].filter(b => ban.bien_the[b]?.some(r => r.ten !== 'Chưa ghi'));
       ve(el, html`<div class="dau"><div class="co-dd msp-ten">${anhSP(sp.ma)}<div><h1>${sp.ten}</h1><p>${[sp.ma !== sp.ten && sp.ma, sp.nhom, sp.gia ? fmt.tien(sp.gia) : 'Chưa có giá', sp.gia_von > 0 && `giá vốn ${fmt.tien(sp.gia_von)}`, !sp.dang_ban && 'ngừng bán'].filter(Boolean).join(', ')}</p></div></div>
           <div class="msp-chon">${chon('ma', ds.map(s => [s.ma, s.ten || s.ma]), sp.ma, { nhan: 'Đổi sản phẩm' })}</div></div>
-        ${thanhKy(k, tu, den)}${d.cua_toi ? html`<p class="mo">Chỉ tính khách bạn phụ trách, trừ số tồn.</p>` : ''}
+        ${thanhKy(k, tu, den)}${d.cua_toi ? html`<p class="mo">Số bán tính theo đơn bạn bán, sự cố theo khách bạn phụ trách. Số tồn là của cả kho.</p>` : ''}
         ${o1.length ? html`<div class="dai-so">${o1}</div>` : ''}
         <div class="o-luoi">
         ${ban ? khoi('Bán ra từng ngày', ban.mon ? html`<div data-ngay></div>` : html`<p class="mo">${DAU}</p>`, { lop: 'r12', goc: link('bao-cao', 'Báo cáo Sản phẩm', { muc: 'san-pham', ...kyQ }) }) : ''}

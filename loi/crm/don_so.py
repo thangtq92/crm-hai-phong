@@ -75,6 +75,7 @@ def cong(db, dk, a):
     return nho(db, 'don_cong', (hom_nay(), *dk, *a), lam, 8)
 
 
+BAN_BOI = 'o.user_id=?'  # số của một nhân viên tính theo người bán đơn, không theo người đang phụ trách khách (YC-210)
 CA_SO = ['1=1']  # điều kiện khi không lọc gì. Các màn cùng viết một kiểu thì dùng chung được một kết quả đang nhớ của cong()
 TRE = "o.status IN('Chờ giao','Đang giao') AND o.eta<?"  # quá ngày hẹn giao mà chưa xong, cho câu đọc thẳng bảng orders; cột han của sổ theo đúng luật này
 LOC_NHOM = {'': lambda p: True, 'tre': lambda p: True, 'chua_thu': lambda p: p['thu']}

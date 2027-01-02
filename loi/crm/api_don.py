@@ -45,7 +45,8 @@ def _tim(x, dk, a):
 def loc_don(x):
     """Đọc bộ lọc trên đường dẫn, kiểm phạm vi người gọi. Màn Đơn hàng và tệp xuất ra dùng chung nên luôn cùng một tập đơn."""
     dk, a = [*don_so.CA_SO], []
-    if not x.co('xem_het'):
+    rieng = not x.co('xem_het')
+    if rieng:
         dk.append('c.owner_id=?')
         a.append(x.user['id'])
     elif x.q.get('owner') == 'ql':  # đơn của mọi người cấp quản lý
@@ -104,8 +105,11 @@ def loc_don(x):
     # Lượt khách để lại số đứng tab riêng; tìm chữ hay xem đơn của một khách thì vẫn thấy hết
     tach = don_pos.co() and not x.q.get('q') and not khach
     dem, muc, so, tinh, ds_nhom = don_so.dem_tab(nhom, loc, tt, tach)
+    ban_boi = lambda d: [don_so.BAN_BOI if i == 'c.owner_id=?' else i for i in d]  # danh sách theo khách mình được xem, còn doanh thu là số của người bán, như Dashboard
+    if rieng and not khach and not x.q.get('q'):
+        tinh = don_so.dem_tab([d for d in don_so.cong(x.db, ban_boi(dk), a) if not loc_them or don_xl.khop(d[0], loc_them)], loc, tt, tach)[3]
     loc_moi = None if x.q.get('chi_id') else don_so.dem_loc(x.db, dk0, a0, chua_loc, loc_them, loc, tt, tach, None if khach else ma_sp)
-    return SimpleNamespace(dk=dk, a=a, goc=goc, khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom)
+    return SimpleNamespace(dk=dk, a=a, goc=goc, goc_ban=(ban_boi(goc[0]), *goc[1:]), khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom)
 
 
 def dong_don(db, ids, ca_doi, canh=True):
@@ -125,7 +129,7 @@ def ds_don(x):
     l = loc_don(x)
     dk, a, loc, so, ds_nhom, tach = l.dk, l.a, l.loc, l.so, l.nhom, l.tach
     can_lam = don_so.can_lam(x.db, *l.goc)
-    hinh = don_so.hinh(x.db, *l.goc) if x.q.get('hinh') == '1' else None
+    hinh = don_so.hinh(x.db, *l.goc) | ({} if x.co('xem_het') or l.khach else {'ngay': don_so.hinh(x.db, *l.goc_ban)['ngay']}) if x.q.get('hinh') == '1' else None
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
         ids = don_so.lay_trang(x.db, dk, a, ds_nhom, so['tong'], loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', 500, 0)  # đúng thứ tự bảng đang xếp
         tt_don = dict(x.db.execute('SELECT id,status FROM orders WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),)).fetchall())

@@ -263,7 +263,8 @@ def dashboard(x):
     nay, truoc = _hai_ky(x, ai)
     mot = _mot_ngay(x.db, ai, nay['den'], truoc['den']) if nay['tu'] == nay['den'] else None
     don = don_so.cong(x.db, *((don_so.CA_SO, []) if ai is None else ([*don_so.CA_SO, 'c.owner_id=?'], [ai])))  # như danh sách ở màn Đơn hàng
-    thu, that = [g for g in don if g[0]['thu']], [g for g in don if not g[0]['nhap']]
+    ban = don if ai is None else don_so.cong(x.db, [*don_so.CA_SO, don_so.BAN_BOI], [ai])  # tiền chưa thu là số của người bán, như Báo cáo Doanh số
+    thu, that = [g for g in ban if g[0]['thu']], [g for g in don if not g[0]['nhap']]
     d = dict(chua_thu=sum(g[2] for g in thu), tien_chua_thu=sum(g[3] for g in thu), don_tre=sum(g[4] for g in that), don_so_hoan=sum(g[2] for g in that if g[0]['so_hoan']))
     qua_han = nay['tong']['viec_qua_han']
     if ai is None:

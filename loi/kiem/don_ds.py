@@ -41,7 +41,7 @@ def kiem(t):
         js = g.read()
     hinh = js[js.index('const veHinh'):js.index('const tai = async')]
     ok('thẻ nguồn hiện số đơn cùng cách với tiền, cột 14 ngày ghi rõ không theo nguồn đang lọc', 'so: x.so_don' in hinh and 'fmt.so(x.so)} đơn</small>' not in hinh and 'Cột: 14 ngày gần nhất, mọi nguồn' in hinh)
-    ok('chú thích của người bán nói đúng đơn chưa thu ở Dashboard tính theo khách', 'Riêng đơn chưa thu ở Dashboard cũng theo khách bạn phụ trách' in js)
+    ok('chú thích của người bán nói đúng doanh thu theo đơn bạn bán, danh sách theo khách phụ trách', 'Doanh thu tính theo đơn bạn bán. Danh sách bên dưới là đơn của khách bạn đang phụ trách' in js)
     x = lay(loc='tre')
     ok('lọc trễ hẹn: trễ lâu nhất trước, tab và tiền theo bộ lọc', [o['id'] for o in x['ds']] == [ob, oa] and x['tien'] == 1319000 and x['dem']['Chờ giao'] == 1 and x['dem']['Giao thành công'] == 0, x)
     ok('đang lọc trễ hẹn vẫn thấy số chưa thu sẽ có khi bấm sang', (x['tre'], x['chua_thu']) == (2, 3), x)
