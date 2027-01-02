@@ -45,7 +45,7 @@ SO = [dong('vh-a-ban', 0, 'xong', ban='9.1', agent=ag('lap-trinh-may', 'kiem-thu
       dong('vh-l-hoc', 0, 'xong', kieu='tu_hoc', tham_chieu=[{'ten': 'Nguồn'}]),
       dong('vh-m-hoi', 1, 'xong', 'tu_van', kieu='hoi', tk='qt'),
       dong('vh-n-giao-xong', 25, 'xong', ban='8.8', duyet=['YC-8'])]
-BAI = [{'id': f'kn-thu-{i}', 'tk': 'lc', 'mang': mang, 'loi': f'Lỗi số {i} đủ dài', 'goc': 'Vì sao lại như vậy', 'lam': 'Lần sau làm thế này', 'chan': {'loai': chan, 'noi': '' if chan == 'chua' else 'nơi chặn'}, 'lan': [luc(n)[:10]], 'tu': ['thu']}
+BAI = [{'id': f'kn-thu-{i}', 'tk': 'lc', 'mang': mang, 'ten': f'Bài học số {i}', 'cho': ['ky_thuat'], 'loi': f'Lỗi số {i} đủ dài', 'goc': 'Vì sao lại như vậy', 'lam': 'Lần sau làm thế này', 'chan': {'loai': chan, 'noi': '' if chan == 'chua' else 'nơi chặn'}, 'lan': [luc(n)[:10]], 'tu': ['thu']}
        for i, (mang, chan, n) in enumerate((('ma', 'kiem', 0), ('ma', 'quy_tac', 1), ('kiem', 'chua', 2), ('git', 'kiem', 3), ('git', 'kiem', 40)))]
 CHAY = {'1': ('main', 'dat', 0), '2': ('viec/lc-thu', 'hong', 0), '3': ('viec/th-x', 'dat', 1), '4': ('viec/th-x', 'dang', 0), '5': ('main', 'dat', 15)}
 

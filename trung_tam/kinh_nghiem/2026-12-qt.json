@@ -3,6 +3,10 @@
   "id": "kn-tep-bi-gitignore",
   "tk": "qt",
   "mang": "git",
+  "ten": "Tệp mới có thể bị bỏ sót khi đẩy",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Bài kiểm đạt ở máy cloud nhưng GitHub báo thiếu tệp ban-cat/doc_yeu_cau.py.",
   "goc": "Thư mục ban-cat bị .gitignore chặn theo mặc định, tệp mới phải khai tên. Máy viết mã có sẵn tệp nên không thấy lỗi.",
   "lam": "Thêm tệp vào ban-cat thì thêm dòng !/ban-cat/<tệp> vào .gitignore ngay.",
@@ -18,13 +22,18 @@
    "2026-12-30"
   ],
   "so": [
-   "qt-3012-ke-hoach-chuyen"
+   "qt-3012-ke-hoach-chuyen",
+   "qt-3112-giao-lc-truong-ca"
   ]
  },
  {
   "id": "kn-goi-nguoc-lop",
   "tk": "qt",
   "mang": "ma",
+  "ten": "Phần trong không được gọi ngược ra màn",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "May_chu.py nạp thẳng tệp api_khach_web.py, GitHub báo hỏng cả hai phần lõi.",
   "goc": "Bộ kiểm trước khi đẩy chỉ chạy nhóm lop khi sửa loi/ hay du_an/, trong khi nhóm này soi cả trung_tam/.",
   "lam": "Đường nhận từ ngoài đặt ở tệp riêng không mang tên api_, như nhan_khach.py, tc_tu_xa.py.",
@@ -47,6 +56,10 @@
   "id": "kn-so-lieu-cau-truc",
   "tk": "qt",
   "mang": "kiem",
+  "ten": "Thêm đường gọi mới thì cập nhật số liệu cấu trúc",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Thêm đường gọi API mới thì cau_truc_kiem hỏng vì số liệu cũ.",
   "goc": "Tệp ct_git.json tính sẵn, không tự cập nhật theo mã.",
   "lam": "Thêm hay bỏ đường gọi thì chạy ban-cat/cau-truc-git.py rồi commit cùng lượt.",
@@ -69,6 +82,10 @@
   "id": "kn-may-mau-con-sot",
   "tk": "qt",
   "mang": "kiem",
+  "ten": "Tắt hết máy chủ thử trước khi thử lại",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Bộ thử tấn công không mở được máy mẫu, tưởng là trùng bài chạy song song.",
   "goc": "Tiến trình con của lượt trước kẹt và còn giữ cổng 8842. Đoán nguyên nhân trước khi đọc nhật ký nên mất một lượt chạy lại.",
   "lam": "Bài báo không mở được máy thì đọc ra.txt và xem tiến trình còn sống trước, đừng chạy lại ngay.",
@@ -81,16 +98,22 @@
    "cong dang ban"
   ],
   "lan": [
-   "2026-12-30"
+   "2026-12-30",
+   "2027-01-02"
   ],
   "so": [
-   "qt-3012-tien-trinh-con-ket"
+   "qt-3012-tien-trinh-con-ket",
+   "lc-0201-nhom-khach-viec"
   ]
  },
  {
   "id": "kn-preexec-fn",
   "tk": "qt",
   "mang": "ma",
+  "ten": "Tiến trình phụ có thể giữ cổng của máy chủ",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Tiến trình phụ kẹt mãi và giữ cổng mạng của máy chủ.",
   "goc": "subprocess dùng preexec_fn trong lúc nhiều luồng đang chạy, tiến trình con chờ một khóa SQLite không ai mở.",
   "lam": "Không dùng preexec_fn. Hạ ưu tiên bằng os.nice ở đầu chính tiến trình phụ.",
@@ -116,6 +139,10 @@
   "id": "kn-gop-khach-mat-so",
   "tk": "qt",
   "mang": "du_lieu",
+  "ten": "Gộp khách không được mất số điện thoại mới",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Khách gửi lại form với số khác thì bị gộp vào dòng cũ, mất số điện thoại mới.",
   "goc": "Chỉ so một trong hai ô liên hệ rồi coi là một người. Bài kiểm chỉ thử trường hợp gửi lại y hệt.",
   "lam": "Gộp hai bản ghi thì liệt kê từng ô có thể khác nhau và thử từng trường hợp. Khác thông tin liên hệ là hai dòng.",
@@ -138,6 +165,10 @@
   "id": "kn-man-moi-phai-khai",
   "tk": "qt",
   "mang": "ma",
+  "ten": "Thêm màn mới phải khai đủ tên, chuông, ảnh",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Thêm màn mới thì ba bài kiểm hỏng: chuông chưa xếp giờ nghỉ, đường chưa có tên, thiếu ảnh xem trước.",
   "goc": "Một màn mới phải khai ở nhiều nơi, không có danh sách.",
   "lam": "Màn mới: tep.py, man_hinh.py, khoi-dong.js, tai_khoan.man_tt, SK_TEN ở suc-khoe.js, gio_nghi nếu có chuông, ảnh xem trước bằng ve-anh-xem.mjs, muc-luc.json.",
@@ -161,6 +192,10 @@
   "id": "kn-ma-nho-trung-so",
   "tk": "qt",
   "mang": "kiem",
+  "ten": "Việc mẫu trong bài kiểm phải dùng mã lớn",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Bài kiểm có việc YC-1 bị coi là đã xong nên danh sách trống, ba lần trong một ngày.",
   "goc": "Mã nhỏ trùng với việc thật mà Sổ yêu cầu đã ghi xong.",
   "lam": "Bài kiểm tạo việc ở Duyệt việc thì chèn trước một dòng yc_muc có id 90000.",
@@ -176,13 +211,18 @@
    "2026-12-30"
   ],
   "so": [
-   "qt-3012-man-dieu-phoi"
+   "qt-3012-man-dieu-phoi",
+   "qt-3012-kiem-soat-loi-dem"
   ]
  },
  {
   "id": "kn-403-che-ly-do",
   "tk": "qt",
   "mang": "hieu",
+  "ten": "Bị từ chối thì đọc lý do thật trước khi đoán",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Bốn lượt giao đội cùng dừng vì CRM trả 403, tưởng là bị chặn mạng.",
   "goc": "Gọi bằng curl nên bị lớp chặn máy quét từ chối trước, che mất lý do thật là khóa chưa đúng.",
   "lam": "Đọc việc bằng ban-cat/doc_yeu_cau.py. Gặp 403 thì hỏi ai từ chối, vì lớp nào, trước khi kết luận.",
@@ -198,13 +238,19 @@
    "2026-12-30"
   ],
   "so": [
-   "qt-3012-noi-dung-khoa"
+   "qt-3012-noi-dung-khoa",
+   "lc-3112-khoa-doc-hong"
   ]
  },
  {
   "id": "kn-mot-ban-mot-vong",
   "tk": "qt",
   "mang": "quy_trinh",
+  "ten": "Gom việc nhỏ vào một bản",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
   "loi": "Ba phần việc nhỏ xếp hàng lên riêng, mỗi phần chờ GitHub kiểm một vòng khoảng 10 phút.",
   "goc": "Mỗi nhánh tự gộp, không ai gom.",
   "lam": "Các nhánh đã xanh thì qt ghép vào một chuyến, kiểm một lần, gộp một lần.",
@@ -227,6 +273,11 @@
   "id": "kn-phien-khong-mo",
   "tk": "qt",
   "mang": "quy_trinh",
+  "ten": "Phiếu không ai mở thì phải giao lại",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
   "loi": "Phiếu giao việc nằm chờ nhiều giờ vì phiên của tài khoản kia không mở.",
   "goc": "Không tài khoản nào thấy chat hay mở được phiên của tài khoản khác.",
   "lam": "Giao phiếu xong thì báo chủ dự án câu mở phiên để gửi đi ngay, đừng chỉ ghi lên git rồi chờ.",
@@ -249,6 +300,10 @@
   "id": "kn-day-ma-khong-kiem",
   "tk": "qt",
   "mang": "git",
+  "ten": "Đẩy xong phải xem lượt kiểm có chạy không",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Đẩy bản 7.5 lên GitHub, chờ 8 phút mới biết không có lượt kiểm nào chạy.",
   "goc": "GitHub bỏ sót lần đẩy đó. Lệnh chờ chỉ hỏi trạng thái, không phân biệt đang chạy với không có lượt nào.",
   "lam": "Đẩy xong 30 giây thì hỏi có lượt kiểm chưa, không có thì xử lý ngay.",
@@ -271,6 +326,10 @@
   "id": "kn-tai-song-song-sai-thu-tu",
   "tk": "qt",
   "mang": "giao_dien",
+  "ten": "Tệp cần nhau thì tải đúng thứ tự",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Mở Luồng GitHub thỉnh thoảng hỏng, báo thiếu c5Mau.",
   "goc": "Năm tệp vẽ tải song song, tệp nào về trước chạy trước, trong khi tệp sau dùng hàm của tệp trước ngay lúc nạp.",
   "lam": "Tệp cần nhau lúc nạp thì tải bằng plTaiTheo, không dùng Promise.all với taiJs.",
@@ -294,6 +353,10 @@
   "id": "kn-trung-ten-lop-css",
   "tk": "qt",
   "mang": "giao_dien",
+  "ten": "Kiểu mới không được đè lên màn khác",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Dãy sáu bước mới làm vỡ danh sách bước ở phòng 3D, và ngược lại.",
   "goc": "Cả hai cùng đặt tên lớp pl-buoc ở hai tệp css khác nhau.",
   "lam": "Trước khi đặt tên lớp mới, tìm tên đó trong mọi tệp css, rồi chụp lại các màn dùng chung gói.",
@@ -315,6 +378,11 @@
   "id": "kn-khai-bao-chan-ban",
   "tk": "qt",
   "mang": "quy_trinh",
+  "ten": "Khai cần hỏi thì bản sẽ đứng chờ",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
   "loi": "Sáu bản từ 7.3 tới 7.8 nằm chờ ở main gần một ngày vì phải có máy Windows mới lên được.",
   "goc": "Bản 7.3 đổi du_an.json của Vinalift. Máy chủ không tự nhận bản đổi khai báo dự án, và mọi bản sau đó kẹt theo.",
   "lam": "Gộp mã trước, để phần khai báo thành bước riêng. Thấy bản kẹt thì tìm đúng tệp chặn rồi tách ra, không chỉ chờ máy cá nhân.",
@@ -329,16 +397,23 @@
   ],
   "lan": [
    "2026-12-30",
-   "2026-12-31"
+   "2026-12-31",
+   "2027-01-02"
   ],
   "so": [
-   "qt-3112-len-khong-may"
+   "qt-3112-len-khong-may",
+   "qt-3112-bat-kinh-doanh",
+   "lc-0201-dua-len-151"
   ]
  },
  {
   "id": "kn-khong-mo-thu-du-an-that",
   "tk": "qt",
   "mang": "kiem",
+  "ten": "Trước khi lên, mở thử đủ các dự án thật",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Lên bản 7.9 thì Vinalift dừng hẳn, dù GitHub kiểm đạt đủ.",
   "goc": "Tách khai báo khỏi bản nhưng phần nâng cấp dữ liệu vẫn cần hai vai trò trong khai báo đó. Không bài kiểm nào mở thẳng Vinalift bằng khai báo thật.",
   "lam": "Đổi khai báo hay phần nâng cấp dữ liệu của dự án thì mở thử dự án đó bằng đúng khai báo ở máy chủ, trên dữ liệu của bản đang chạy.",
@@ -355,13 +430,20 @@
    "2026-12-31"
   ],
   "so": [
-   "qt-3112-vinalift-dung"
+   "qt-3112-vinalift-dung",
+   "qt-3012-gom-78",
+   "qt-3112-bat-kinh-doanh"
   ]
  },
  {
   "id": "kn-viec-cu-chua-noi-ma",
   "tk": "qt",
   "mang": "quy_trinh",
+  "ten": "Xem việc đã có ai làm chưa rồi mới bắt tay",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
   "loi": "Trong 50 việc đang chờ có 16 việc đã làm xong từ trước, suýt làm lại.",
   "goc": "Dòng trong sổ ghi chờ chủ dự án mà không ghi mã YC, nên CRM tạo lại thành việc mới ở Duyệt việc.",
   "lam": "Trước khi nhận loạt việc thì so nguyên câu với sổ. Làm xong ghi mã vào trường duyet ngay.",
@@ -374,16 +456,24 @@
    "trung lap"
   ],
   "lan": [
-   "2026-12-31"
+   "2026-12-31",
+   "2027-01-02"
   ],
   "so": [
-   "qt-3112-50-viec-da-giao"
+   "qt-3112-50-viec-da-giao",
+   "qt-3112-doi-dien-thoai",
+   "lc-0201-lam-tiep-qt-th",
+   "lc-0201-sau-ma-da-co-ban"
   ]
  },
  {
   "id": "kn-so-dong-lam-ma",
   "tk": "qt",
   "mang": "du_lieu",
+  "ten": "Không dùng số dòng làm mã khách",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Xóa khách landing cuối rồi có khách mới thì khách mới bị nhận nhầm là người cũ khi chuyển sang dự án.",
   "goc": "Dùng số dòng làm mã gửi sang nơi khác. SQLite cấp lại số của dòng cuối vừa xóa.",
   "lam": "Mã gửi ra ngoài phải là mã ngẫu nhiên lưu cùng dòng. Lệnh ghi kết quả phải khớp cả mã đó.",
@@ -407,6 +497,10 @@
   "id": "kn-danh-sach-thua-bao-oan",
   "tk": "qt",
   "mang": "kiem",
+  "ten": "Danh sách mã thừa phải kiểm lại trước khi xóa",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Danh sách mã thừa báo cả đường API và tệp đang dùng. Dọn theo thì hỏng màn; gỡ hàm còn được tệp khác nạp thì Trung tâm không mở được.",
   "goc": "Bộ quét không hiểu địa chỉ API ghép qua biến của tệp khác, gói da của dự án, và bỏ qua mọi tệp tên kiem_. Kiểm cú pháp từng tệp không thấy lệnh nạp hụt.",
   "lam": "Lần đường gọi từng mục trước khi bỏ. Bỏ xong mở thử máy chủ bằng một bài kiểm Trung tâm. Cố ý giữ thì ghi lý do vào ct_giu.json.",

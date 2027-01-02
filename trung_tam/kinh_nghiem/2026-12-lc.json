@@ -3,6 +3,10 @@
   "id": "kn-phieu-tro-tep-thieu",
   "tk": "lc",
   "mang": "git",
+  "ten": "Tệp nêu trong phiếu giao phải có thật, đủ nội dung",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Phiếu giao việc bảo đọc ban-giao/BAN-GIAO.md nhưng tệp đó không có trên GitHub, người nhận phải dựng lại từ đầu.",
   "goc": "Thư mục mới ở gốc kho bị .gitignore chặn, git add bỏ qua mà không báo. Người giao không xem lại commit.",
   "lam": "Tạo thư mục mới ở gốc kho thì mở trong .gitignore. Commit xong chạy git show --stat, đếm đủ tệp rồi mới đẩy.",
@@ -18,13 +22,19 @@
    "2026-12-31"
   ],
   "so": [
-   "lc-3112-hoc-moi-ngay"
+   "lc-3112-hoc-moi-ngay",
+   "lc-3112-chot-a-b"
   ]
  },
  {
   "id": "kn-viet-truoc-nghi-sau",
   "tk": "lc",
   "mang": "quy_trinh",
+  "ten": "Việc lớn phải nghĩ trước, viết sau",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
   "loi": "Việc lớn, màn mới được giao thẳng cho người viết mã, bỏ qua Phân tích, Trải nghiệm, Cấu trúc, Thiết kế.",
   "goc": "Trưởng điều phối muốn nhanh, không chọn cỡ đội trước khi gọi agent.",
   "lam": "Chọn cỡ việc trước. Việc lớn, màn mới hoặc từng bị chê thì đủ bốn bước nghĩ trước, có mẫu màn gửi chủ dự án xem rồi mới viết mã.",
@@ -41,13 +51,19 @@
    "2026-12-31"
   ],
   "so": [
-   "lc-3112-hoc-moi-ngay"
+   "lc-3112-hoc-moi-ngay",
+   "lc-3112-soat-cach-qt"
   ]
  },
  {
   "id": "kn-mo-qua-tran-agent",
   "tk": "lc",
   "mang": "quy_trinh",
+  "ten": "Không mở quá ba người viết cùng lúc",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
   "loi": "Mở 4 tới 5 agent viết cùng lúc trong khi trần là 3, máy cloud 4 nhân quá tải khi các agent cùng chạy bộ kiểm.",
   "goc": "Gọi agent theo số nhánh đang có, không theo trần và sức máy.",
   "lam": "Tối đa 3 agent viết hoặc phân tích cùng lúc. Trong lúc viết chỉ chạy bài liên quan, kiem_truoc.py chạy một lần ở cuối.",
@@ -61,16 +77,24 @@
    "quá tải"
   ],
   "lan": [
-   "2026-12-31"
+   "2026-12-31",
+   "2027-01-02"
   ],
   "so": [
-   "lc-3112-hoc-moi-ngay"
+   "lc-3112-hoc-moi-ngay",
+   "lc-3112-soat-cach-qt",
+   "lc-0201-chia-20-luong"
   ]
  },
  {
   "id": "kn-bao-cao-khong-dau-vet",
   "tk": "lc",
   "mang": "quy_trinh",
+  "ten": "Báo đã làm thì phải có tệp để xem",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
   "loi": "Báo rằng agent đã làm xong bước nghĩ trước, có khung nháp, nhưng trên GitHub không có tệp nào.",
   "goc": "Kết quả chỉ nằm trong phiên chat, tài khoản khác không đọc được và mất khi phiên dừng.",
   "lam": "Mỗi bước để lại tệp trên nhánh của việc đó. Nhận báo cáo thì đối chiếu với kho mã rồi mới báo lại chủ dự án.",
@@ -87,7 +111,8 @@
    "2026-12-31"
   ],
   "so": [
-   "lc-3112-hoc-moi-ngay"
+   "lc-3112-hoc-moi-ngay",
+   "lc-3112-soat-cach-qt"
   ]
  }
 ]

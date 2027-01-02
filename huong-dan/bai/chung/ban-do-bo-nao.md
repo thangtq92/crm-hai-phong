@@ -4,7 +4,7 @@ hoi: Dự án đã có gì, việc nào phải làm trước, mỗi quý đi t�
 tom: Màn Bản đồ bộ não gom tri thức mọi dự án vào một chỗ. Bốn thẻ trả lời bốn câu: đang có gì, làm gì trước, đi đường nào, tìm ở đâu.
 ai: giam_doc
 man: bo-nao
-tep: trung_tam/bo_nao.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-kieu.js, trung_tam/web/js/bo-nao-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js, trung_tam/web/js/bo-nao-hinh.js, trung_tam/web/js/bo-nao-vu-tru.js, trung_tam/web/js/bo-nao-bau-troi.js, trung_tam/web/js/bo-nao-ngan-ha.js, trung_tam/web/js/bo-nao-hanh-tinh.js
+tep: trung_tam/bo_nao.py, trung_tam/bo_nao_kn.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-kieu.js, trung_tam/web/js/bo-nao-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js, trung_tam/web/js/bo-nao-hinh.js, trung_tam/web/js/bo-nao-vu-tru.js, trung_tam/web/js/bo-nao-bau-troi.js, trung_tam/web/js/bo-nao-ngan-ha.js, trung_tam/web/js/bo-nao-hanh-tinh.js
 tiep: nhin-ca-cong-ty, giao-viec-theo-muc-tieu
 ---
 Mỗi dự án có nhiều điều đã chốt, nhiều đề xuất còn chờ và vài chỗ chưa ai nghĩ tới. Màn này gom hết lại, chỉ ra việc nên làm trước và để bạn giao việc ngay. Chủ hệ thống xem mọi bản đồ. Giám đốc xem bản đồ của dự án mình đang ở.
@@ -73,6 +73,17 @@ Quý nào có mục tiêu của công ty hoặc của dự án thì hiện số 
 
 Gõ vài chữ vào ô tìm, không cần dấu. CRM tìm trong tên, mô tả, dự án và tô vàng chỗ khớp. Bấm một dòng để đọc bên cạnh, có các mục liên quan. Bấm [[Mở nguồn]] để đọc tài liệu gốc, [[Chép link]] để gửi đúng mục đó cho người khác. Chưa gõ gì thì màn hiện mục lục theo dự án.
 
+## Bản đồ Bài học khi xây CRM
+
+Bản đồ này CRM tự dựng từ kho bài học của đội làm phần mềm, chỉ Chủ hệ thống xem. Mỗi vùng là một mảng: hiểu yêu cầu, quy trình, dữ liệu, bảo mật, giao diện, viết mã, bài kiểm, đưa lên, bán hàng. Mở một bài thì thấy:
+
+- [[Lần sau]]: việc cần làm để không gặp lại.
+- Chuyện đã xảy ra và vì sao.
+- Máy đã tự chặn, hay người làm còn phải nhớ. Bài chưa có gì chặn là chấm còn trống.
+- Ai cần đọc: người quản lý, đội kỹ thuật, hay người bán hàng, làm nội dung.
+
+Bản đồ đổi theo từng bản CRM, không cần bấm [[Cập nhật từ Claude]].
+
 ## Lấy bản mới nhất từ Claude
 
 Bấm [[Cập nhật từ Claude]]. CRM ghi lại yêu cầu, Claude đọc bản đồ mới ở lượt gần nhất rồi đưa lên. Màn đang mở tự đổi khi xong. Bản mới lên thì các việc bạn đã ghim, đã chốt quý, đã giao vẫn giữ nguyên. Xem mỗi lần thêm bớt bao nhiêu ở nút ba chấm, dòng [[Lịch sử cập nhật]].
@@ -90,4 +101,4 @@ Claude chỉ đọc được khi máy tính cài ứng dụng Claude của công
 CRM tự che số tiền, số điện thoại và địa chỉ máy trước khi lưu, để bản đồ này không lộ số của công ty.
 
 ### Muốn sửa nội dung một mục thì sửa ở đâu?
-Sửa ở dự án đó trên Claude. CRM chỉ đọc về, không sửa ngược lại.
+Sửa ở dự án đó trên Claude. CRM chỉ đọc về, không sửa ngược lại. Riêng Bài học khi xây CRM thì nhờ Claude sửa, bài mới hiện khi bản sau lên.

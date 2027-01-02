@@ -125,6 +125,17 @@ def _ghi_rieng(c, khoa, v):
     c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (khoa, json.dumps(v, ensure_ascii=False)))
 
 
+def cat(c, ma, ten, thu_tu, ban, link, nd, luc):
+    """Ghi một bản đồ đã làm sạch, kèm một dòng lịch sử. Gọi trong khóa ghi. Trả (thêm, đổi, bớt)."""
+    r = c.execute('SELECT nd FROM bo_nao WHERE ma=?', (ma,)).fetchone()
+    t, d, b = so_doi(json.loads(r['nd']) if r else None, nd, luc)
+    c.execute('INSERT INTO bo_nao VALUES(?,?,?,?,?,?,?) ON CONFLICT(ma) DO UPDATE SET ten=excluded.ten,ban=excluded.ban,link=excluded.link,luc=excluded.luc,nd=excluded.nd',
+              (ma, ten, thu_tu, ban, link, luc, json.dumps(nd, ensure_ascii=False)))
+    c.execute('INSERT INTO bo_nao_lan(ma,luc,them,doi,bot) VALUES(?,?,?,?,?)', (ma, luc, t, d, b))
+    c.execute('DELETE FROM bo_nao_lan WHERE ma=? AND id NOT IN(SELECT id FROM bo_nao_lan WHERE ma=? ORDER BY id DESC LIMIT ?)', (ma, ma, GIU_LAN))
+    return t, d, b
+
+
 def nap(goi):
     """Nạp các bản đồ gửi lên trong một lần, sai một bản thì bỏ cả lượt. Trả [{ma, them, doi, bot}]."""
     ds = goi.get('ban') if isinstance(goi, dict) else None
@@ -135,13 +146,9 @@ def nap(goi):
     if len(sach) != len(ds) or len({s[0] for s in sach}) != len(sach):
         raise Loi('Gói bản đồ trùng mã hoặc sai dạng')
     with ghi() as c:
-        cu = {r['ma']: json.loads(r['nd']) for r in c.execute('SELECT ma,nd FROM bo_nao')}
+        co = c.execute('SELECT COUNT(*) FROM bo_nao').fetchone()[0]
         for i, (ma, ten, ban, link, nd) in enumerate(sach):
-            t, d, b = so_doi(cu.get(ma), nd, luc)
-            c.execute('INSERT INTO bo_nao VALUES(?,?,?,?,?,?,?) ON CONFLICT(ma) DO UPDATE SET ten=excluded.ten,ban=excluded.ban,link=excluded.link,luc=excluded.luc,nd=excluded.nd',
-                      (ma, ten, len(cu) + i, ban, link, luc, json.dumps(nd, ensure_ascii=False)))
-            c.execute('INSERT INTO bo_nao_lan(ma,luc,them,doi,bot) VALUES(?,?,?,?,?)', (ma, luc, t, d, b))
-            c.execute('DELETE FROM bo_nao_lan WHERE ma=? AND id NOT IN(SELECT id FROM bo_nao_lan WHERE ma=? ORDER BY id DESC LIMIT ?)', (ma, ma, GIU_LAN))
+            t, d, b = cat(c, ma, ten, co + i, ban, link, nd, luc)
             kq.append({'ma': ma, 'them': t, 'doi': d, 'bot': b})
         _ghi_rieng(c, KHOA_XEM, {'luc': luc})
         if kq:

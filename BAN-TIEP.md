@@ -1,8 +1,10 @@
-# 15.6: Dashboard Msmile chọn Kỳ này thì so với cùng đoạn của kỳ trước; kèm 15.5 mở màn không phải chờ người đang lưu, tìm chức năng bằng lời thường, chi phí AI và GitHub theo việc
+# 15.8: bài học khi xây CRM lên Bản đồ bộ não, phân loại cho người và máy cùng đọc; kèm 15.6 Dashboard Msmile so Kỳ này với cùng đoạn của kỳ trước; 15.5 mở màn không phải chờ người đang lưu
 
 Cần hỏi: không
 
 **Cập nhật**
+- Bản đồ bộ não có thêm bản đồ Bài học khi xây CRM: 115 bài chia chín mảng, mỗi bài ghi lần sau làm gì, ai cần đọc, máy đã tự chặn hay còn phải nhớ. [màn: bo-nao; dự án: trung-tam]
+- Phòng Công nghệ, bước Kinh nghiệm: bài nào cũng có tên ngắn dễ hiểu, lọc được theo người cần đọc. [màn: phong-lap-trinh; dự án: trung-tam]
 - Msmile: Dashboard chọn Kỳ này thì so với cùng số ngày đầu của kỳ trước, trọn kỳ so trọn kỳ. Các khoảng ngày khác so như cũ. Kỳ 11 chưa so được vì CRM chỉ có số từ 27/11/2026, từ kỳ 12 so đủ. [màn: dashboard; dự án: msmile]
 - Tìm chức năng: gõ câu nói thường, có dấu hay không dấu. Màn chưa mở được thì ghi rõ lý do. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-172]
 - Phòng Công nghệ, bước Báo cáo có thẻ Chi phí: nhập hóa đơn AI và GitHub mỗi tháng, CRM chia ra mỗi việc và mỗi lượt kiểm. Chưa đủ số thì ghi Chưa có số. [màn: phong-lap-trinh; dự án: trung-tam; yêu cầu: YC-173]
@@ -15,6 +17,7 @@ Cần hỏi: không
 - Nút Kiểm lại ở Sức khỏe hệ thống trả lời trong 10 giây. Lượt kiểm hỏng thì giữ số cũ và báo rõ. [màn: suc-khoe; dự án: trung-tam; yêu cầu: YC-198]
 
 **Lỗi phát hiện, chưa sửa**
+- Kho bài học: phần lớn bài mới là lời nhắc, máy chưa tự chặn được. Số bài mỗi loại hiện ở màn Kinh nghiệm.
 - Hiệu quả chăm lại của Msmile chưa ghi chú khi kỳ đem so thiếu số trước 27/11/2026, có từ trước.
 - Lãi, tiền chưa thu, kho, việc trễ Dịch vụ: 9 chỗ lệch đã tìm ra, sửa ở bản kế. Lương, công: các chỗ lệch số hiển thị cũng ở bản kế.
 - Tìm chức năng: câu lạ ra đúng ngay dòng đầu khoảng một nửa tới hai phần ba.

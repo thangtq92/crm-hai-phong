@@ -2,7 +2,7 @@
 ghim ưu tiên hoặc để sau, quý đã chọn, phiếu giao việc đã nối, tên và đích từng chặng. Luật chấm ở bo_nao_uu.py."""
 import json
 
-from . import bo_nao, bo_nao_uu as U, du_an, muc_tieu, nen
+from . import bo_nao, bo_nao_kn, bo_nao_uu as U, du_an, muc_tieu, nen
 from . import ns_nen as N
 from .nen import Loi, bay_gio, chuoi, ghi, nhat_ky, route, so_nguyen
 
@@ -16,6 +16,7 @@ CHUNG = '*'  # chặng của cả công ty, không thuộc riêng bản đồ n�
 def khoi_tao():
     bo_nao.khoi_tao()
     nen.db().executescript(SCHEMA)
+    bo_nao_kn.dong_bo()
 
 
 # ---------- Gom ----------
