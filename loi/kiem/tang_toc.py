@@ -62,6 +62,30 @@ print('xong, có số đo:', not kq['dang'] and kq['kq'] and kq['kq']['man'] >= 
 print('màn đã tính sẵn mở nhanh hơn lần đầu:', kq['kq']['sau'] <= kq['kq']['truoc'])
 print('nhật ký ghi không phình thêm:', kq['kq']['wal'][1] <= kq['kq']['wal'][0])
 print('dữ liệu không đổi:', van_tay() == truoc)
+import logging
+loi = []
+bat = logging.Handler()
+bat.emit = lambda r: loi.append(r.getMessage() + str(r.exc_info and r.exc_info[1]))
+logging.getLogger().addHandler(bat)
+with core.LOCK:
+    kh = db.execute("INSERT INTO customers(name,phone,created,updated) VALUES('Khách mốc','0900000008','2020-05-06','2020-05-06')").lastrowid
+    for ngay in ('2020-05-07', '2020-05-08'):
+        db.execute("INSERT INTO tasks(customer_id,kind,title,due,status,created) VALUES(?,'cskh','Chăm',?,'cho','2020-05-06')", (kh, ngay))
+    db.commit()
+con = lambda: [t for t, in db.execute('SELECT status FROM tasks WHERE customer_id=? ORDER BY id', (kh,))]
+core._nho_chung.clear()
+kq = tang_toc._lam()
+print('có mốc chăm chờ gộp: bỏ qua màn đó, không ghi vào dữ liệu, không báo lỗi giả vào Sổ lỗi:', con() == ['cho', 'cho'] and tang_toc._kq.get('can_ghi', 0) >= 1 and not loi)
+core.ROUTES[('GET', duong)], giu_ham = (lambda x: 1 / 0, *core.ROUTES[('GET', duong)][1:]), core.ROUTES[('GET', duong)]
+core._nho_chung.clear()
+tang_toc._lam()
+core.ROUTES[('GET', duong)] = giu_ham
+print('lỗi thật vẫn vào Sổ lỗi:', any('ZeroDivision' in d or 'division' in d for d in loi))
+logging.getLogger().removeHandler(bat)
+with core.LOCK:
+    db.execute('DELETE FROM tasks WHERE customer_id=?', (kh,))
+    db.execute('DELETE FROM customers WHERE id=?', (kh,))
+    db.commit()
 with core.LOCK:
     db.execute('UPDATE users SET active=0 WHERE id=?', (ql['id'],))
     db.commit()
