@@ -173,7 +173,7 @@ ghi | Ghi chú nội bộ | Khách không thấy.
 
 - [[Người hỗ trợ]] và [[Người giám sát]] thấy hạng mục và ghi chú được, nhưng không gửi duyệt thay người làm.
 - Việc lớn thì bấm [[Thêm việc con]], mỗi việc con có người và hạn riêng. Việc con lại chia nhỏ tiếp được, tối đa năm tầng. Dòng [[Thuộc việc]] cho biết đang đứng ở nhánh nào. Bỏ một việc ở giữa thì việc dưới nó lên thay chỗ.
-- Tạm dừng thì người điều phối bấm [[Hoãn]], ghi lý do và ngày làm lại. Ngày đó thành hạn mới, hạn gốc vẫn được giữ. Tới ngày đó thì hạng mục tự hết hoãn. Bấm [[Làm tiếp]] khi quay lại sớm hơn.
+- Tạm dừng thì người điều phối bấm [[Hoãn]], ghi lý do và ngày làm lại. Ngày đó thành hạn mới, hạn gốc vẫn được giữ. Việc còn mở mà đã qua hạn gốc thì chi tiết ghi số ngày quá hạn gốc và hạn mới, ô [[Trễ hạn]] chỉ đếm theo hạn mới. Tới ngày đó thì hạng mục tự hết hoãn. Bấm [[Làm tiếp]] khi quay lại sớm hơn.
 
 Ba ô nên điền khi thêm hạng mục: [[Ưu tiên]] để người làm biết làm gì trước, [[Giờ dự tính]] để thấy ai quá tải, [[Làm sau khi xong]] khi phải chờ một việc khác. Việc phía trước chưa xong thì hạng mục hiện nhãn Chờ việc khác, và CRM hỏi lại khi gửi duyệt. Vẫn gửi thì lịch sử ghi lại.
 
@@ -255,6 +255,8 @@ Màn Báo cáo công việc xem được theo ngày, tuần, tháng, quý, năm.
 
 Bản tháng chia sẵn theo tuần, bản quý và năm chia theo tháng. Bản cả hợp đồng đối chiếu thêm từng cam kết đã cho khách xem, không có số tiền; chỉ người xem được hợp đồng mới mở được. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng đã duyệt. Bản tháng chưa duyệt thì mục việc đã xong, bài đã đăng của bản tuần để trống, CRM nhắc người soạn. Bản tuần soạn từ trước mà hai mục này đang có chữ thì CRM nhắc đối chiếu, người duyệt phải xác nhận đã đọc. Duyệt bản tháng xong thì bấm [[Lấy lại số mới]] ở bản tuần. Bấm [[Danh sách nhận]] để nhập người nhận thư. Người khác vừa lưu danh sách thì CRM báo mở lại, không đè lên nhau. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
 
+Bản tháng chia sẵn theo tuần, bản quý và năm chia theo tháng. Bản cả hợp đồng đối chiếu thêm từng cam kết đã cho khách xem, không có số tiền; chỉ người xem được hợp đồng mới mở được. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng. Bấm [[Danh sách nhận]] để nhập người nhận thư. Người khác vừa lưu danh sách thì CRM báo, không đè lên nhau. Đóng hộp rồi mở lại là thấy danh sách mới. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
+
 ### Gửi báo cáo cho khách
 
 1. Mở tab gửi khách, bấm [[Soạn báo cáo]]. CRM lấy sẵn việc đã xong, bài đã đăng, chỉ số đã bật cho khách xem, việc đang chờ khách và việc sắp tới. Phần nào chưa có thì ghi là chưa có. Chỉ số còn thiếu số của tuần đã qua thì ghi rõ là chưa đủ số các tuần.
@@ -274,7 +276,7 @@ CRM không tự gửi báo cáo cho khách. Máy chỉ bắt được chữ quen
 
 ## Kho tri thức
 
-Nơi cả đội dùng chung một bản, để không ai viết sai về khách. Hai người cùng sửa một mục thì người lưu sau được báo mở lại để xem bản mới.
+Nơi cả đội dùng chung một bản, để không ai viết sai về khách. Hai người cùng sửa một mục thì người lưu sau được báo, chữ đang gõ vẫn còn. Đóng hộp rồi mở lại là thấy bản mới, sửa tiếp được.
 
 - Tài liệu: link tới bản gốc.
 - [[Tài liệu kỹ thuật]]: nhóm thiết bị, phiên bản, và được dùng công khai hay chỉ nội bộ.

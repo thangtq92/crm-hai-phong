@@ -195,7 +195,7 @@ def nhap(x, b):
         if s == co_san:  # không đổi thì giữ nguyên người nhập, giờ nhập
             continue
         if i in cu and M.so_thuc(cu[i], k['ten']) != co_san:
-            raise Loi(f"Số \"{k['ten']}\" vừa được người khác đổi. Chưa lưu ô nào, tải lại để xem số mới", 409)
+            raise Loi(f"Số \"{k['ten']}\" vừa được người khác đổi. Chưa lưu ô nào. Đóng rồi mở lại để xem số mới", 409)
         if s is None:
             db.execute('DELETE FROM dv_kpi_so WHERE kpi_id=? AND tuan=?', (k['id'], t))
         else:

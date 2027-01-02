@@ -2,7 +2,7 @@
 
 Hai kiểu tin:
 - tin: việc ĐANG mở (đơn giao lỗi, tới giờ gọi...). Mỗi lần hỏi đều trả đủ, kèm ids để Trung tâm biết có gì mới. Hết việc thì không trả nữa, tin trên chuông tự hết.
-- su_kien: chuyện vừa xảy ra kể từ moc lần hỏi trước (vừa được chia khách). Chưa có moc thì chỉ trả mốc, không dội chuyện cũ.
+- su_kien: chuyện vừa xảy ra kể từ moc lần hỏi trước (vừa được chia khách). Tin cùng gop (không khai thì lấy đầu câu nhieu) mà chưa đọc thì cộng dồn. Chưa có moc thì chỉ trả mốc, không dội chuyện cũ.
 Không trả tên, số điện thoại, địa chỉ khách. Dự án có tin riêng thì viết hàm bao_tin trong luat.py (xem du_an/msmile/bao_tin.py).
 Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại lạ bị Trung tâm bỏ qua."""
 import datetime as dt

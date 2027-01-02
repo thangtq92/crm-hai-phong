@@ -126,6 +126,26 @@ def _chay(t, ok, g):
     t.sql("INSERT INTO dv_ai(hm_id,ai,tt,luot_id,created) VALUES(0,'mkt-bien-tap','dang',?,'2027-01-01')", r)
     ok('lượt của đội AI, CRM tự mở lại: không báo', not ket())
     t.sql('DELETE FROM dv_ai WHERE luot_id=?', r)
+    def tay(**cong):
+        """Đặt cổng, tình trạng từng bước rồi xem chuông, xong trả lại như cũ."""
+        cu = t.sql('SELECT cong,tt,id FROM dv_tc_buoc WHERE luot_id=?', r)
+        for k_, (c_, tt_) in cong.items():
+            t.sql('UPDATE dv_tc_buoc SET cong=?,tt=? WHERE luot_id=? AND k=?', c_, tt_, r, k_)
+        kq = bool(ket())
+        for x_ in cu:
+            t.sql('UPDATE dv_tc_buoc SET cong=?,tt=? WHERE id=?', *x_)
+        return kq
+    ok('L4 đã dán tay bước đầu: hết chuông', not tay(lam=('chep', 'xong')))
+    ok('L4 bước đầu do Claude làm xong, bước sau chưa gửi được: vẫn báo', tay(lam=('phien', 'xong')))
+    t.sql("UPDATE dv_tc_luot SET cong_lam='chep' WHERE id=?", r)
+    ok('L4 phần làm vốn chọn chép tay, phần kiểm chưa gửi được: vẫn báo', tay(lam=('chep', 'xong')))
+    t.sql("UPDATE dv_tc_luot SET cong_lam='phien' WHERE id=?", r)
+    a_, n_ = a if u == t.id1 else b, 'dv/tc/luot/chay-lai'
+    q = a_.post(n_, id=r, cong_lam='chep', cong_kiem='chep')
+    ok('L4 chuyển cả lượt sang chép tay: hết chuông', q[0] == 200 and not ket(), (q, ket()))
+    t.sql("UPDATE dv_tc_buoc SET cong='phien' WHERE luot_id=? AND cong='chep'", r)
+    t.sql("UPDATE dv_tc_luot SET cong_lam='phien',cong_kiem='phien' WHERE id=?", r)
+    ok('chuông còn nếu vẫn chờ Claude', bool(ket()))
     t.sql("UPDATE dv_tc_vong SET mo=json_set(mo,'$.tt','duoc') WHERE luot_id=?", r)
     ok('gửi lại được thì hết chuông', not ket())
     ok('bỏ nối phải có mật khẩu, bỏ rồi thì thôi gửi', ql.post(V, viec='cat', mat_khau='x')[0] == 400 and ql.get(V)[1]['noi'] and ql.post(V, viec='cat', mat_khau=t.mk)[0] == 200 and not ql.get('dv/tc/tong')[1]['tu_gui'])

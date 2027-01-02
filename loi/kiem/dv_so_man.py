@@ -54,12 +54,30 @@ const man = async (teps, tra, q = {}) => {
   const rr = async (den, q) => (await man(['dv-rui-ro.js'], { rr: { ds: [], tong: 0, o: {}, so: { mo: 2, cao: 0, tre: 1, den, xong: 0, rr: 2, vd: 0 } } }, q)).o.filter(x => x.khoa === 'den').map(x => x.so);
   const nhapSo = async f => {
     const nguon = doc('dv-kpi.js'), ham = nguon.slice(nguon.indexOf('  function nhap('), nguon.lastIndexOf('})();')), gui = [], k = (id, so) => ({ id, ten: 'CS' + id, don_vi: '', cach: 'cong', so });
-    const w = vm.createContext({ html: rong, o: rong, chon: rong, ve() { }, on() { }, $: rong, api: { post: async (u, b) => { gui.push(b); } }, App: { toast() { }, modal: x => { w.luu = x.luu; } } });
+    const w = vm.createContext({ html: rong, o: rong, chon: rong, ve() { }, on() { }, $: rong, Dv: { khiLech: g => g }, api: { post: async (u, b) => { gui.push(b); } }, App: { toast() { }, modal: x => { w.luu = x.luu; } } });
     vm.runInContext(ham + ';globalThis.nhap = nhap;', w);
     w.nhap({ nay: '2026-06-10', so_tuan: 5, ds: [k(1, { 1: 10 }), k(2, {}), k(3, { 1: 1234.5 })], nhap: [1, 2, 3] }, '2026-06', String, 1, async () => { });
     await w.luu({ tuan: '1', ...f }); return gui.map(b => [b.so, b.cu]);
   };
   kq.so = [await nhapSo({ tuan: '1', s1: '10', s2: '20', s3: '1.234,5' }), await nhapSo({ tuan: '1', s1: '', s2: '', s3: '1.234,5' }), await nhapSo({ tuan: '1', s1: '10', s2: '', s3: '1.234,5' })];
+  /* Lưu bị báo 409: hộp còn mở thì màn phía sau đã nạp lại. Lỗi khác thì không nạp */
+  kq.lech = [];
+  const hop = async (tep, tu, den, ma) => {
+    const nguon = doc(tep), i = nguon.indexOf(tu), ham = nguon.slice(i, den ? nguon.indexOf(den, i) + den.length : nguon.lastIndexOf('})();')); let nap = 0, loi = '';
+    const w = vm.createContext({ html: rong, o: rong, chon: rong, icon: rong, ve() { }, on: (e, v, s, fn) => { w.bam = fn; }, $: rong, $$: () => [], MUC: { so: ['', ''] }, TT: {}, O: [], CACH: {}, LOAI: {}, tenKy: String, Mk: { dsNguoi: () => [] }, hoiTen: async () => { }, encodeURIComponent, fmt: { ngay: String },
+      api: { get: async () => ({ ds: [], dk: [] }), post: async () => { throw Object.assign(new Error('x'), { ma }); } }, App: { co: () => false, tenNV: String, toast() { }, lamMoi: async () => { nap++; }, modal: x => { w.luu = x.luu; } }, Dv: { khach: String, maMoi: String } });
+    const chung = doc('dv-chung.js').match(/^ *const khiLech = [\s\S]*?;$/m); if (chung) { vm.runInContext(chung[0] + ';globalThis.khiLech = khiLech;', w); w.Dv.khiLech = w.khiLech; }
+    vm.runInContext(ham + ';globalThis.ham = typeof nhap === "function" ? nhap : typeof sua === "function" ? sua : null;', w);
+    const sau = async () => { nap++; };
+    if (tep === 'dv-kpi.js') w.ham({ nay: '2026-06-10', so_tuan: 5, ds: [{ id: 1, ten: 'A', cach: 'cong', so: {} }], nhap: [1] }, '2026-06', String, 1, sau);
+    else if (tep === 'dv-tri-thuc.js') w.ham('so', { id: 1, updated: 'x' });
+    else { w.Dv.bctThu({ da_gui: [], duyet: {}, thu: { to: [], cc: [] }, thu_dau: 'x', ten: 'x' }, {}, '').gan({}); w.bam({ dataset: { thu: 'ds' } }); }
+    try { await w.luu({ tuan: '1', s1: '5', to: '', cc: '' }); } catch (e) { loi = e.ma; } return [nap, loi];
+  };
+  for (const ma of [409, 400]) for (const x of [['dv-kpi.js', '  function nhap('], ['dv-tri-thuc.js', '  function sua('], ['dv-bct-thang.js', 'Dv.bctThu =', '\n};']]) kq.lech.push(await hop(x[0], x[1], x[2], ma).catch(e => String(e)));
+  const tg = doc('dv-chung.js').match(/^ *const treGoc = .*$/m), wg = vm.createContext({ fmt: { ngay: s => s.slice(8) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) }, html: (m, ...g) => m.reduce((x, y, i) => x + (g[i - 1] ?? '') + y) });
+  const treGoc = h => tg ? String(vm.runInContext('{' + tg[0] + ';treGoc}', wg)({ han: '2027-01-20', han_goc: '2027-01-10', tre_ngay: 5, tt: 0, ...h })).replace(/<[^>]*>/g, '') : 'chưa có';
+  kq.goc = [treGoc({}), treGoc({ tt: 1 }), treGoc({ tt: 3 }), treGoc({ tre_ngay: 0 }), treGoc({ han_goc: '' }), treGoc({ han: '' })];
   kq.bct = [];
   for (const [ban, ky] of [['tuan', '2026-06-01'], ['thang', '2026-05'], ['quy', '2026-Q2']]) { const x = await man(['dv-tuan.js'], {}, { ban, ky }).catch(e => ({ S: e.message })); await new Promise(f => setTimeout(f, 5)); kq.bct.push([x.S?.ban, ban === 'tuan' ? x.S?.ngay : ban === 'thang' ? x.S?.thang : x.S?.ky?.quy, x.dia]); }
   kq.rr = [await rr(2, {}), await rr(1, {}), await rr(1, { tt: 'den' })];
@@ -87,6 +105,8 @@ def kiem(t):
 
     ok('Đội ngũ: cạnh số đúng hạn có số lần lùi hạn, không lùi thì không ghi', k['lui'] == [True, False], k['lui'])
     ok('Nhập số tuần: chỉ gửi ô đã đổi, kèm số đang thấy; không đổi gì thì không gửi', k['so'] == [[[{'2': '20'}, {'2': None}]], [[{'1': ''}, {'1': 10}]], []], k['so'])
+    ok('L1 lưu bị 409: màn nạp lại để mở lại hộp thấy số mới, lỗi khác thì không', k['lech'] == [[1, 409]] * 3 + [[0, 400]] * 3, k['lech'])
+    ok('N1 còn mở mà quá hạn gốc: ghi Quá hạn gốc và hạn mới, việc xong vẫn ghi trễ', k['goc'] == ['Quá hạn gốc 5 ngày, hạn mới 20/01', 'Quá hạn gốc 5 ngày, hạn mới 20/01', 'Trễ 5 ngày so với hạn gốc', '', '', 'Quá hạn gốc 5 ngày'], k['goc'])
     ok('Chuông mở thẳng đúng báo cáo, đúng kỳ, rồi trả địa chỉ về gọn', k['bct'] == [['tuan', '2026-06-01', '#bao-cao-tuan'], ['thang', '2026-05', '#bao-cao-tuan'], ['quy', '2026-Q2', '#bao-cao-tuan']], k['bct'])
     ok('Rủi ro: ô Tới hạn hiện khi có mục hạn hôm nay, hoặc khi mở từ chuông', k['rr'] == [[2], [], [1]], k['rr'])
 

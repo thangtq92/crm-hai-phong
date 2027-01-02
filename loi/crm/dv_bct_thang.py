@@ -110,10 +110,13 @@ def _doc_thu(v, ten_o):
 def luu_thu(x, b):
     """{to, cc, dau?}: chữ, mỗi dòng một người. dau: thu_dau của danh sách đang mở, lệch thì 409, không đè lên bản người khác vừa lưu. Trùng ở cả hai ô thì chỉ giữ ở ô Tới."""
     to, cc = _doc_thu(b.get('to'), 'Tới'), _doc_thu(b.get('cc'), 'Đồng gửi')
-    if 'dau' in b and b['dau'] != dau_thu(thu(x.db)):
+    dang, moi = thu(x.db), {'to': [dict(ten=t, email=e) for e, t in to.items()], 'cc': [dict(ten=t, email=e) for e, t in cc.items() if e not in to]}
+    if dang == moi:  # đúng danh sách đang có: coi như đã lưu
+        return
+    if 'dau' in b and b['dau'] != dau_thu(dang):
         raise Loi('Danh sách nhận vừa được người khác sửa. Mở lại để xem bản mới', 409)
     x.db.execute('DELETE FROM dv_bc_thu')
-    for i, (e, ten, loai) in enumerate([(e, t, 'to') for e, t in to.items()] + [(e, t, 'cc') for e, t in cc.items() if e not in to]):
+    for i, (e, ten, loai) in enumerate((r['email'], r['ten'], k) for k in ('to', 'cc') for r in moi[k]):
         chen(x.db, 'dv_bc_thu', dict(email=e, loai=loai, ten=ten, thu_tu=i))
     core.nhat_ky(x.db, x.user['id'], 'Sửa danh sách nhận báo cáo tháng', f'{len(to)} người nhận, {len(cc)} đồng gửi')
 

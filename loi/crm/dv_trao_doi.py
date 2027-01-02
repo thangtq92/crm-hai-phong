@@ -52,7 +52,7 @@ def tin(db, ng):
 
 
 def moi(db, moc, ng):
-    """Trao đổi mới kể từ mốc → (mốc sau, [su_kien]). Câu trả lời báo người viết dòng gốc; ghi chú nội bộ mới báo mọi người làm hạng mục. Mỗi người mỗi hạng mục một tin, không kèm lời nhắn.
+    """Trao đổi mới kể từ mốc → (mốc sau, [su_kien]). Câu trả lời báo người viết dòng gốc; ghi chú nội bộ mới báo mọi người làm hạng mục. Mỗi người mỗi hạng mục một tin (gop: khóa gộp theo mã hạng mục, vì nhiều việc tên giống nhau ở đầu), không kèm lời nhắn.
     Không báo chính người viết, người đã khóa, người không mở được hạng mục đó (cùng luật với dich_vu.loc). Chưa có mốc, hoặc kho vừa khôi phục bản cũ, thì chỉ trả mốc.
     Loại tin là dv_cung: loại Trung tâm chưa khai thì bị bỏ qua."""
     cuoi = db.execute('SELECT COALESCE(MAX(id),0) FROM dv_buoc').fetchone()[0]
@@ -75,4 +75,4 @@ def moi(db, moc, ng):
         duoc = (het | thay.get(i, set()) | {r[k] for k in ('lam_id', 'duyet_id', 'duyet2_id', 'duyet3_id', 'boi')}) & vao
         for u in (({r['goc']} if r['tra_id'] else lam.get(i, set()) | {r['lam_id']}) & duoc) - {r['user_id']}:
             dem[u, i] = (dem.get((u, i), (0,))[0] + 1, r['ten'])
-    return cuoi, [dict(loai='dv_cung', ai=[u], n=n, nhieu=f'{{n}} trao đổi mới: {ten}', nd='', duong=f'#ke-hoach?hm={i}', nut='Xem') for (u, i), (n, ten) in dem.items()]
+    return cuoi, [dict(loai='dv_cung', ai=[u], n=n, nhieu=f'{{n}} trao đổi mới: {ten}', gop=f'trao-doi-{i}', nd='', duong=f'#ke-hoach?hm={i}', nut='Xem') for (u, i), (n, ten) in dem.items()]

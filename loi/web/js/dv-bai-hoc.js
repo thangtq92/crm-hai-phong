@@ -67,7 +67,7 @@ const DvBh = (() => {
     const ma = Dv.maMoi();
     App.modal({ tieuDe: x.id ? 'Sửa bài học' : 'Viết bài học', nut: 'Gửi duyệt', than: html`<div class="luoi mot"><p class="nhac">${icon('canh')}<span><b>Đừng ghi tên ai vào bốn ô.</b> Bài học nói về quy trình, không nói về người.</span></p>
       ${O.map(([k, ten, goi]) => o(ten, html`<textarea name="${k}" rows="3" maxlength="1000">${x[k] || ''}</textarea>`, { bat: true, goi }))}</div>`,
-      luu: async f => { const k = await api.post('/api/dv/tri/bh', { ...f, ...(x.id ? { id: x.id, updated: x.updated } : { ma_gui: ma }) }); App.toast(k.co_ten.length ? 'Đã gửi duyệt. ' + nhacTen(k.co_ten) : 'Đã gửi duyệt'); await sau(); } });
+      luu: async f => { const k = await Dv.khiLech(api.post('/api/dv/tri/bh', { ...f, ...(x.id ? { id: x.id, updated: x.updated } : { ma_gui: ma }) }), sau); App.toast(k.co_ten.length ? 'Đã gửi duyệt. ' + nhacTen(k.co_ten) : 'Đã gửi duyệt'); await sau(); } });
   };
   return { man, viet, mo };
 })();
