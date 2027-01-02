@@ -2,7 +2,7 @@
 import logging
 import time
 
-from . import core, dich_vu as V, dv_ai as A, dv_ai_doi as D, dv_tc_chay as R, dv_tc_mo as M
+from . import core, dich_vu as V, dv_ai as A, dv_ai_doi as D, dv_tc_chay as R, dv_tc_mo as M, dv_vai
 from .core import Loi, bay_gio, one, rows, sua
 
 
@@ -52,6 +52,7 @@ def nhip(db):
         R.tiep(db, l['id'])
     for v in rows(db.execute("SELECT v.* FROM dv_ai v JOIN dv_tc_luot l ON l.id=v.luot_id AND l.tt='cho_ai' WHERE v.tt='dang' AND v.sau<=? ORDER BY v.id LIMIT 20", (luc,))):
         _goi_lai(db, v)
+    dv_vai.het_hoan(db)  # việc hoãn tới ngày làm lại thì vào hàng ngay lượt này
     A.chay(db)
 
 

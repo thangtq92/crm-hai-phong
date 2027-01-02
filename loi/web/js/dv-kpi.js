@@ -185,9 +185,13 @@
 
   function nhap(d, thang, tuanChu, chonTuan, sau) {
     const nay = d.nay.slice(0, 7), toi = thang < nay ? d.so_tuan : Math.min(d.so_tuan, Math.ceil(+d.nay.slice(8) / 7)), ds = d.ds.filter(k => d.nhap.includes(k.id)), thieu = chonTuan || Array.from({ length: toi }, (_, i) => i + 1).find(t => ds.some(k => k.so[t] == null)) || toi;
-    const oSo = t => html`${ds.map(k => o(`${k.ten}${k.don_vi ? `, ${k.don_vi}` : ''}`, html`<input name="s${k.id}" inputmode="decimal" maxlength="16" autocomplete="off" value="${k.so[t] == null ? '' : k.so[t].toLocaleString('vi-VN')}">`, { goi: k.cach === 'cuoi' ? 'Số tại cuối tuần' : k.cach === 'tb' ? 'Trung bình của tuần' : '' }))}`;
+    const thay = (k, t) => k.so[t] == null ? '' : k.so[t].toLocaleString('vi-VN');
+    const oSo = t => html`${ds.map(k => o(`${k.ten}${k.don_vi ? `, ${k.don_vi}` : ''}`, html`<input name="s${k.id}" inputmode="decimal" maxlength="16" autocomplete="off" value="${thay(k, t)}">`, { goi: k.cach === 'cuoi' ? 'Số tại cuối tuần' : k.cach === 'tb' ? 'Trung bình của tuần' : '' }))}`;
     App.modal({ tieuDe: 'Nhập số tuần', nut: 'Lưu số', than: html`<div class="luoi mot">${o('Tuần', chon('tuan', Array.from({ length: toi }, (_, i) => [i + 1, `Ngày ${tuanChu(i + 1)}`]), thieu))}<p class="mo">Nhập số riêng của tuần này, không cộng dồn. Chưa có số thì để trống.</p></div><div class="luoi" data-o-so>${oSo(thieu)}</div>`,
       mo: h => on(h, 'change', '[name=tuan]', s => ve($('[data-o-so]', h), oSo(+s.value))),
-      luu: async f => { await api.post('/api/dv/kpi/so', { thang, tuan: +f.tuan, so: Object.fromEntries(ds.map(k => [k.id, f['s' + k.id]])) }); App.toast('Đã lưu số'); await sau(); } });
+      /* Chỉ gửi ô đã đổi, kèm số đang thấy: người khác vừa nhập thì máy chủ báo, không đè mất số của họ */
+      luu: async f => {
+        const t = +f.tuan, doi = ds.filter(k => f['s' + k.id].trim() !== thay(k, t)); if (!doi.length) return App.toast('Chưa đổi số nào');
+        await api.post('/api/dv/kpi/so', { thang, tuan: t, so: Object.fromEntries(doi.map(k => [k.id, f['s' + k.id]])), cu: Object.fromEntries(doi.map(k => [k.id, k.so[t] ?? null])) }); App.toast('Đã lưu số'); await sau(); } });
   }
 })();
