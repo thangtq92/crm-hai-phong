@@ -13,7 +13,7 @@ from .nen import Loi, bay_gio, ghi, nhat_ky, one, rows
 
 COT = {'kw_khach': (('ma_gui', "TEXT NOT NULL DEFAULT ''"), ('luot', 'INTEGER NOT NULL DEFAULT 1'), ('da_ma', "TEXT NOT NULL DEFAULT ''"), ('da_id', 'INTEGER'), ('da_luot', 'INTEGER NOT NULL DEFAULT 0'),
                     ('da_moi', 'INTEGER NOT NULL DEFAULT 0'), ('da_loi', "TEXT NOT NULL DEFAULT ''"), ('hong_luot', 'INTEGER NOT NULL DEFAULT 0')),  # hong_luot: lượt mà dự án từ chối hẳn, tự chuyển không thử lại
-       'kw_form': (('tu_chuyen', 'INTEGER NOT NULL DEFAULT 0'), ('tu_luc', "TEXT NOT NULL DEFAULT ''"))}
+       'kw_form': (('tu_chuyen', 'INTEGER NOT NULL DEFAULT 0'), ('tu_luc', "TEXT NOT NULL DEFAULT ''"), ('rac_bo', 'INTEGER NOT NULL DEFAULT 0'))}
 TU_TOI_DA = 3  # số lượt của một khách được tự chuyển; quá thì chờ người bấm, để kẻ biết số điện thoại không bơm được ghi chú vào hồ sơ
 _khoa, _dang, _tu, _co = threading.Lock(), {}, threading.Lock(), threading.Event()
 

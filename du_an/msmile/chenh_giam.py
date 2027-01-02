@@ -11,7 +11,7 @@ from crm.core import hom_nay, nho
 
 from . import ads
 
-MUC = ((5, 20), (4, 15), (2, 10), (1, 5))  # (từ mấy bộ, giảm bao nhiêu %), nhiều bộ trước
+MUC = ((6, 20), (4, 15), (2, 10), (1, 5))  # (từ mấy bộ, giảm bao nhiêu %), nhiều bộ trước. Chủ dự án chốt lại 02/01/2027: 4, 5 bộ 15%, từ 6 bộ 20%
 CANH_BAO = 9   # %: đạt mức này thì báo đỏ
 TOI_DA = 10    # %: tỷ lệ phải dưới mức này
 LAM_TRON = 1000  # đồng: giá sau giảm làm tròn về nghìn

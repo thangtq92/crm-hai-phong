@@ -7,7 +7,7 @@ Hai cổng của Chủ hệ thống (duyệt yêu cầu, duyệt đưa lên) gi�
 import datetime as dt
 import re
 
-from . import doi_lap_trinh as DOI, goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_khoa as KHOA, nv_ai_phong as PH, phong_claude as P, phong_lap_trinh as PLT, yc_tl_ghi
+from . import doi_lap_trinh as DOI, goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_khoa as KHOA, nv_ai_phong as PH, nv_ai_phu_trach as PT, phong_claude as P, phong_lap_trinh as PLT, yc_tl_ghi
 from .nen import bay_gio, chen, lui_ngay, rows, sua
 
 TEN = {v['ma']: v['nguoi'] for v in DOI.VAI}  # tên người, ten_ai.py
@@ -34,6 +34,7 @@ CREATE INDEX IF NOT EXISTS ai_viec_xong ON ai_viec(xong) WHERE xong<>'';""")
     if goi_thue.LA_KHACH:  # đội agent là của Hải Phong, không có ở bản cho thuê
         return
     PH.khoi_tao()
+    PT.khoi_tao()
     KHOA.khoi_tao()
     yc_tl_ghi.chuyen_cu(CA.VAI)
     them_tk(d)
@@ -147,10 +148,11 @@ def so():
 
 
 def ho_so():
-    """Danh sách nhân sự AI cho màn Nhân viên. Chỉ có số việc, không có tên việc vì người quản lý nhân sự không xem được Phòng phát triển hệ thống."""
+    """Danh sách nhân sự AI cho màn Nhân viên. Chỉ có số việc, không có tên việc vì người quản lý nhân sự không xem được Phòng phát triển hệ thống.
+    bao: ba đội Marketing, Media, Quảng cáo chỉ có số chỗ kẹt đã báo cho người phụ trách trong 30 ngày. Hết kẹt là do người làm, không tính là nhân sự AI xong việc."""
     d = nen.db()
     dem = {r[0]: r[1:] for r in d.execute("SELECT ma,SUM(tt<>'xong'),SUM(xong>=?) FROM ai_viec GROUP BY ma", (lui_ngay(30),))}
-    ca = {r[0]: r[1:] for r in d.execute("SELECT ma,SUM(tt IN('lam','soat')),SUM(tt='xong' AND xong>=?) FROM ai_ca WHERE doi<>'yc' GROUP BY ma", (lui_ngay(30),))}
+    bao = {r[0]: r[1] for r in d.execute("SELECT ma,COUNT(*) FROM ai_ca WHERE doi<>'yc' AND nhe=0 AND nguoi IS NOT NULL AND tu>=? GROUP BY ma", (lui_ngay(30),))}
     co = {r[0] for r in d.execute("SELECT ai FROM tai_khoan WHERE ai<>''")}
     return [{'ma': v['ma'], 'ten': v['nguoi'], 'chuc': v['ten'], 'viec': v['viec'], 'duyet': TEN.get(NGUOI_DUYET.get(v['ma'], ''), ''), 'mo': dem.get(v['ma'], (0, 0))[0], 'xong': dem.get(v['ma'], (0, 0))[1]} for v in DOI.VAI if v['ma'] in co] + [
-        {'ma': m, 'ten': v['nguoi'], 'chuc': v['ten'], 'viec': v['viec'], 'duyet': CA.VAI[CA.nguoi_soat(v['doi'], m)]['nguoi'] if m != CA.TRUONG[v['doi']] else '', 'mo': ca.get(m, (0, 0))[0], 'xong': ca.get(m, (0, 0))[1]} for m, v in CA.VAI.items() if m in co]
+        {'ma': m, 'ten': v['nguoi'], 'chuc': v['ten'], 'viec': v['viec'], 'duyet': CA.VAI[CA.nguoi_soat(v['doi'], m)]['nguoi'] if m != CA.TRUONG[v['doi']] else '', 'mo': 0, 'xong': 0, 'bao': bao.get(m, 0)} for m, v in CA.VAI.items() if m in co]

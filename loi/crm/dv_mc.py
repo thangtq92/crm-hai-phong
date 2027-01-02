@@ -1,12 +1,12 @@
 """Master Context của dự án Dịch vụ: 14 phần cố định, mỗi phần có trạng thái, nguồn, người chốt, ngày rà lại và mọi phiên bản. API ở api_dv_ho_so.py, bảng ở dv_hs.py.
 
-Ba luật: phần đã chốt là sự thật chung cho cả đội và cho AI. Sửa phần đã chốt thì về đề xuất, giữ bản cũ. Không tự duyệt: người viết muốn chốt chính bản mình viết thì phải ghi tên người phía khách đã xác nhận.
+Ba luật: phần đã chốt là sự thật chung cho cả đội và cho AI. Sửa phần đã chốt thì về đề xuất, giữ bản cũ. Không tự duyệt: người viết bản đang xem không tự chốt khi còn người khác chốt được, kể cả khi khách đã xác nhận, xem tu_chot(). Người phía khách xác nhận phải chọn trong danh sách đang dùng, không gõ tên.
 Câu cấm và số liệu vẫn nằm ở Kho tri thức (dv_tri), ở đây chỉ đọc sang.
 Nơi khác cần ngữ cảnh cho AI thì gọi cho_ai(db, phan), không tự ghép từ bảng dv_mc."""
 import difflib
 import re
 
-from . import che_lien_lac, dv_hs, marketing, dv_mkt as M  # noqa: F401 dv_hs khai bảng
+from . import che_lien_lac, dich_vu, dv_chia_lai, dv_cong, dv_hs, marketing, dv_mkt as M  # noqa: F401 dv_hs khai bảng
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 # (khóa, tên, câu hỏi gợi ý, bắt buộc). Đổi tên, câu hỏi thì được; không đổi khóa vì dữ liệu cũ và skill trỏ vào khóa
@@ -57,9 +57,9 @@ def doc_dai(v, ten, dai):
     return s
 
 
-def thoi_chia(x, cu, d):
-    """Người không quản lý phần chia mà đổi mục khách đang thấy thì mục về nội bộ, chờ chia lại."""
-    if cu and cu['chia'] and not x.co('dt_moi') and any(cu[k] != v for k, v in d.items()):
+def thoi_chia(cu, d):
+    """Mục khách đang thấy mà đổi thì về nội bộ, chờ đọc lại rồi chia lại. Áp cho mọi người sửa, như hợp đồng."""
+    if cu and cu['chia'] and any(cu[k] != v for k, v in d.items()):
         d['chia'] = 0
     return d
 
@@ -91,7 +91,7 @@ def luu(x, b):
         raise Loi('Phần này đã chốt. Ghi vì sao phải đổi, rồi nhờ người có quyền chốt lại')
     if doi:
         d |= dict(tt=DE if d['nd'] else TRONG, pb=c['pb'] + 1, boi=uid, chot_boi=None, chot_ten='', chot_ngay='', ra_lai='')
-        thoi_chia(x, cu, d)
+        thoi_chia(cu, d)
     if cu and all(cu[i] == v for i, v in d.items()):
         return cu['id']
     if cu:
@@ -102,20 +102,47 @@ def luu(x, b):
         chen(db, 'dv_mc_pb', dict(mc_id=cu['id'], pb=d['pb'], nd=d['nd'], tt=d['tt'], nguon=d['nguon'], ly_do=ly_do, boi=uid, luc=luc))
         M.nk(db, 'mc', cu['id'], uid, f"{'Sửa phần đã chốt, về đề xuất' if c['tt'] == CHOT else 'Viết'}, bản {d['pb']}", ly_do)
         nhat_ky(db, uid, 'Sửa Master Context', KHOA[k][1])
+        if c['chia'] and d.get('chia') == 0:
+            dv_chia_lai.tu_ve(x, 'mc', cu['id'])
     elif d['giu_id'] != c['giu_id']:
         M.nk(db, 'mc', cu['id'], uid, 'Đổi người giữ')
     return cu['id']
 
 
+def tu_chot(db, boi, uid):
+    """Người này chốt được bản do `boi` viết không → {duoc, mot_minh: người viết tự chốt vì không còn ai khác, ai: [mã những người chốt được]}."""
+    co = dich_vu.nguoi_duyet(db, 'hs_chot')
+    khac = co - {boi}
+    return {'duoc': uid in co and (uid != boi or not khac), 'mot_minh': uid in co and uid == boi and not khac, 'ai': sorted(khac or co)}
+
+
+def khach_chot(db):
+    """Người phía khách đang dùng, có vai quyết được cho cả hồ sơ: người quyết định, đầu mối."""
+    return rows(db.execute(f"SELECT id,ten,vai FROM dv_dt WHERE bo=0 AND vai IN({','.join('?' * len(dv_cong.CHINH))}) ORDER BY ten,id LIMIT 200", dv_cong.CHINH))
+
+
+def _khach_xac_nhan(db, b):
+    """Tên người phía khách đã xác nhận, lấy từ danh sách ở máy chủ. Không chọn ai thì trả ''."""
+    i = doc_int(b.get('chot_dt'), 'Người phía khách') or None
+    if not i:
+        if chuoi(b.get('chot_ten'), 80):
+            raise Loi('Chọn người phía khách trong danh sách, không gõ tên. Chưa có thì thêm ở Phối hợp, vai Người quyết định hoặc Đầu mối')
+        return ''
+    r = one(db.execute('SELECT ten,vai FROM dv_dt WHERE id=? AND bo=0', (i,)))
+    if not r or r['vai'] not in dv_cong.CHINH:
+        raise Loi('Người này không còn trong danh sách phía khách, chọn người khác' if not r else 'Người phía khách này chưa có vai quyết định. Chọn người quyết định hoặc đầu mối')
+    return r['ten']
+
+
 def chot(x, b):
-    """{id, pb: bản đang xem, chot_ten: người phía khách đã xác nhận, nguon, ra_lai}. Phần đã chốt mà gọi lại là rà lại, vẫn đúng: để trống tên thì giữ tên cũ, nhật ký không ghi là khách vừa xác nhận."""
+    """{id, pb: bản đang xem, chot_dt: mã người phía khách đã xác nhận, nguon, ra_lai}. Phần đã chốt mà gọi lại là rà lại, vẫn đúng: không chọn ai thì giữ tên cũ, nhật ký không ghi là khách vừa xác nhận."""
     db, k, uid, nay = x.db, doc_phan(b.get('id')), x.user['id'], hom_nay()
     cu = _dong(db, k)
     if not cu or not cu['nd']:
         raise Loi('Phần này còn trống, viết nội dung trước')
     if doc_int(b.get('pb'), 'Phiên bản') != cu['pb']:
         raise Loi('Phần này vừa có bản mới. Mở lại, đọc bản mới rồi hãy chốt', 409)
-    lai, ai = cu['tt'] == CHOT, chuoi(b.get('chot_ten'), 80)
+    lai, ai, tu = cu['tt'] == CHOT, _khach_xac_nhan(db, b), tu_chot(db, cu['boi'], uid)
     nguon = cu['nguon'] if lai else doc_dai(b.get('nguon'), 'Nguồn', 500) or cu['nguon']  # đã chốt thì đổi nguồn phải qua luu(), thành bản mới
     ra_lai = doc_ngay(b.get('ra_lai'), 'Ngày rà lại', False) or cong_ngay(nay, RA_LAI)
     cam_mat_khau(nguon)
@@ -123,12 +150,12 @@ def chot(x, b):
         raise Loi('Ghi nguồn: lấy từ đâu, ai nói, link tài liệu nào. Không có nguồn thì chưa chốt được')
     if ra_lai <= nay:
         raise Loi('Ngày rà lại phải sau hôm nay')
-    if cu['boi'] == uid and not ai:
-        raise Loi(f"Bạn là người viết bản này nên không tự {'rà lại' if lai else 'chốt'}. Ghi tên người phía khách đã xác nhận, hoặc nhờ người khác làm")
+    if not tu['duoc']:
+        raise Loi(f"Bạn là người viết bản này nên không tự {'rà lại' if lai else 'chốt'}. Nhờ người khác có quyền chốt làm")
     sua(db, 'dv_mc', cu['id'], dict(tt=CHOT, nguon=nguon, chot_ten=ai or cu['chot_ten'], ra_lai=ra_lai, updated=bay_gio()) | ({} if lai else dict(chot_boi=uid, chot_ngay=nay)))
     db.execute('UPDATE dv_mc_pb SET tt=2,nguon=? WHERE mc_id=? AND pb=?', (nguon, cu['id'], cu['pb']))
-    M.nk(db, 'mc', cu['id'], uid, f"{'Rà lại, vẫn đúng' if lai else 'Chốt'}, bản {cu['pb']}", f"{ai + ' phía khách xác nhận. ' if ai else ''}Rà lại {ngay_vn(ra_lai)}")
-    nhat_ky(db, uid, 'Rà lại Master Context' if lai else 'Chốt Master Context', KHOA[k][1])
+    M.nk(db, 'mc', cu['id'], uid, f"{'Rà lại, vẫn đúng' if lai else 'Chốt'}, bản {cu['pb']}", f"{'Người viết tự làm vì không còn người khác chốt được. ' if tu['mot_minh'] else ''}{ai + ' phía khách xác nhận. ' if ai else ''}Rà lại {ngay_vn(ra_lai)}")
+    nhat_ky(db, uid, 'Rà lại Master Context' if lai else 'Chốt Master Context', KHOA[k][1] + (', tự chốt vì không còn người khác' if tu['mot_minh'] else ''))
 
 
 def ghi_chu(x, b):

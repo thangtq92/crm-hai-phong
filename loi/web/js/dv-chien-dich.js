@@ -47,7 +47,7 @@
     Mk.ganGhi(d, 'cd', id, lai);
     on(d, 'click', '[data-sua]', () => sua(c(), lai));
     on(d, 'click', '[data-so]', () => ketQua(c(), lai));
-    on(d, 'click', '[data-bo]', () => Mk.boMuc(c().ten, '/api/dv/cd/bo', id, 'Hạng mục và bài của chiến dịch vẫn còn, chỉ không gắn vào chiến dịch nữa.', async () => { d.dong(); await App.lamMoi(); }));
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(c().ten, '/api/dv/cd/bo', id, 'Hạng mục và bài của chiến dịch vẫn còn, chỉ không gắn vào chiến dịch nữa.', async () => { d.dong(); await App.lamMoi(); }, c().updated));
     on(d, 'click', '[data-hm]', b => App.moHangMuc(+b.dataset.hm));
     on(d, 'click', '[data-bai]', b => App.duocVao('lich-noi-dung') && App.lam(b, () => App.moBai(+b.dataset.bai)));
     on(d, 'click', '[data-bai-moi]', b => App.lam(b, () => App.suaBai(null, { cd_id: id }, lai)));

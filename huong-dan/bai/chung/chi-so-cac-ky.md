@@ -25,6 +25,8 @@ dong | Một chỉ số | Bấm để xem biểu đồ, mục tiêu và hồ sơ
 2. Chọn tuần, nhập số riêng của tuần đó.
 3. Chưa có số thì để trống. Đừng nhập 0, vì 0 nghĩa là không có gì.
 
+Hai người nhập cùng một tuần thì số của cả hai đều được giữ. Cùng sửa một ô thì người lưu sau được báo, chưa ô nào của lần lưu đó được ghi. Đóng hộp rồi mở lại là thấy số mới, sửa tiếp được.
+
 Tuần ở đây tính theo ngày trong tháng: 1 tới 7, 8 tới 14, 15 tới 21, 22 tới 28, 29 tới hết tháng. Tuần cuối tháng ngắn nên số thấp hơn là bình thường.
 
 ## Ba loại chỉ số

@@ -76,7 +76,7 @@ def _bai_viet(goi, ds):
             logging.warning('Chữ của bài viết: Facebook chưa cho đọc (%s, mã %s)', e.loai, e.ma)
 
 
-@route('POST', ads_that.GOC + '/cay', quyen='ms_ads')
+@route('POST', ads_that.GOC + '/cay', quyen='ms_ads', chi_xem=True)
 def cay(x):
     """{ten, tk}: chiến dịch vừa bấm. Trả nhóm, quảng cáo kèm mẫu; `loi` nói vì sao chưa có mẫu, khi đó popup vẫn đủ số của CRM."""
     ten, tk = (str(x.body.get(k) or '') for k in ('ten', 'tk'))

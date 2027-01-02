@@ -4,7 +4,7 @@ hoi: Hôm nay công ty đang ổn hay đang có vấn đề?
 tom: Xem Dashboard theo thứ tự: việc cần xử lý, doanh thu, tỷ lệ chốt, rồi tới từng người. Cần biết vì sao thì mở Báo cáo.
 ai: quanly, giam_doc, truong_nhom
 man: dashboard, bao-cao
-tep: loi/web/js/dashboard.js, loi/web/js/db-quan-tri.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py
+tep: loi/web/js/dashboard.js, loi/web/js/db-quan-tri.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py, loi/web/js/bc-hieu-qua.js
 tiep: nhin-ca-cong-ty, vi-sao-so-khac-nhau, khach-bi-bo-quen
 ---
 Không cần mở hết báo cáo. Đi theo bốn câu hỏi dưới đây, câu nào có vấn đề mới bấm vào xem sâu.
@@ -21,7 +21,7 @@ Ai cần giúp? | Bảng nhân viên
 Mở Dashboard, kéo xuống dưới biểu đồ doanh thu.
 
 :::hinh so-dash-viec Bấm vào dòng nào là mở đúng danh sách của dòng đó
-can | [[Cần xử lý ngay]] | Sự cố, đơn trễ hẹn giao, khách chưa giao ai. Số tính tới lúc này, không theo ngày bạn chọn. Chỉ xem phần mình thì đơn trễ hẹn đếm theo khách bạn đang phụ trách, còn đơn chưa thu đếm theo đơn bạn đã bán.
+can | [[Cần xử lý ngay]] | Sự cố, đơn trễ hẹn giao, khách chưa giao ai. Số tính tới lúc này, không theo ngày bạn chọn. Chỉ xem phần mình thì đơn trễ hẹn đếm theo khách bạn đang phụ trách, còn đơn chưa thu đếm theo đơn bạn đã bán. Đơn chờ xác nhận chuyển khoản có dòng riêng, không nằm trong đơn chưa thu.
 han | Việc quá hạn | Khách đáng lẽ đã được gọi. Xử lý trước khi nhận thêm khách mới.
 nv | [[Xếp hạng nhân viên]] | Cột Quá hạn cho biết ai đang dồn việc. Quản lý không xếp hạng, đơn của họ ghi ở dòng dưới bảng. Đơn chưa rõ người bán cũng ghi ở đó, cộng lại là đủ doanh thu.
 nguon | [[Nguồn khách]] | Nguồn nào ra tiền, nguồn nào nhiều khách mà ít chốt. Logo thay cho tên nguồn.
@@ -53,7 +53,7 @@ hoan | [[Hoàn, hủy về trong ngày]] | Đơn bị hủy, hoàn về trong kh
 
 Tin tóm tắt mỗi sáng đếm khác ô này: chỉ đếm đơn lên hôm qua mà nay đã hủy, hoàn, giống màn Tổng quan của Trung tâm. Rê chuột vào ô ở Dashboard để thấy cả hai số.
 
-Dự án Msmile có thêm phần Quản trị cho người xem được cả đội. Hàng ô số và các việc nên xem nằm ngay dưới hàng doanh thu, bấm một ô là xuống đúng báo cáo.
+Có dự án bán hàng bật thêm phần Quản trị cho người xem được cả đội. Hàng ô số và các việc nên xem nằm ngay dưới hàng doanh thu, bấm một ô là xuống đúng báo cáo.
 
 | Báo cáo | Dùng để biết |
 |---|---|
@@ -66,6 +66,8 @@ Dự án Msmile có thêm phần Quản trị cho người xem được cả đ�
 
 Số quảng cáo của hôm nay thường chưa đủ. CRM ghi rõ và không so với kỳ trước.
 
+Báo cáo, tab Hiệu quả có thêm các số về tốc độ. [[Tỷ lệ chốt]] là phần khách mới trong kỳ đã có đơn, không tính đơn hủy, đơn hoàn. [[Đến cuộc gọi đầu]] và [[Đến đơn đầu]] cho biết khách phải chờ bao lâu. [[Gọi được]] và [[Làm đúng hẹn]] cho biết đội có theo sát hay không.
+
 ## Bước 3: Muốn biết vì sao, mở Báo cáo
 
 :::hinh so-bao-cao Đọc ba dòng máy rút ra trước khi xem biểu đồ
@@ -77,6 +79,8 @@ chu | [[Đáng chú ý]] | Khách đang kẹt nhiều nhất ở bước nào.
 :::
 
 Mấy dòng này nói rõ doanh thu đổi do số đơn hay do tiền mỗi đơn. Kỳ có ít đơn thì CRM không kết luận.
+
+Từng tab Doanh số, Khách hàng, Nhân sự, Hội thoại có bài riêng: [Đọc các tab Báo cáo](doc-cac-tab-bao-cao).
 
 :::vi-du
 Doanh thu tháng này tăng 31%, số đơn tăng 35%, tiền mỗi đơn giảm 3%. Nghĩa là đội bán được nhiều đơn hơn, nhưng mỗi khách mua ít đi một chút. Việc nên thử là mời khách mua thêm món.

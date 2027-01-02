@@ -85,6 +85,12 @@ def kiem(t):
     ok('bấm Đưa vào lịch ra đúng bài đó', r[0] == 200 and r[1]['bai'] == n[0][0] and len([y for y in bai() if not y[2]]) == 1, r)
     ko('người đã nhận bài rồi thì không rút lời duyệt được nữa', ql.post('media/kq/mo_lai', id=k), (409,))
 
+    t.sql('UPDATE md_kq SET lich_id=NULL WHERE id=?', k)
+    r = ql.post('media/kq/lich', id=k, caption='Chữ quản lý tự viết')
+    ok('tự viết chữ đăng kèm thì là người soạn, CRM tự dựng bài thì không', [t.sql('SELECT soan FROM dv_bai WHERE id=?', i)[0][0] for i in (r[1]['bai'], n[0][0])] == [f"[{ql.get('me')[1]['user']['id']}]", '[]'], r)
+    t.sql('DELETE FROM dv_bai WHERE id=?', r[1]['bai'])
+    t.sql('UPDATE md_kq SET lich_id=? WHERE id=?', n[0][0], k)
+
     # ---------- Bài đã có người sửa; người giữ không mở được lịch ----------
     v3, kb3 = toi_lam(b)
     ql.post('media/kb/duyet', id=kb3, dong_y=True)

@@ -103,6 +103,34 @@ def hoan(db, user, b):
     dv.ghi_buoc(db, h['id'], user['id'], f'Hoãn tới {ngay_vn(han)}', nd)
 
 
+TOI_NGAY = f"bo=0 AND tt={dv.LAM} AND hoan<>'' AND hoan<>? AND han<>'' AND han<=?"  # đang hoãn mà đã tới ngày làm lại
+
+
+def het_hoan(db):
+    """Tới ngày làm lại thì bỏ cờ hoãn, ghi một dòng lịch sử. Hoãn không hẹn ngày, hoãn ghi ở bảng cũ thì chờ người bấm Làm tiếp. Chạy lại không đổi gì thêm."""
+    for (i,) in db.execute(f'SELECT id FROM dv_hm WHERE {TOI_NGAY} ORDER BY id LIMIT 50', (dv_ht.HOAN_CU, hom_nay())).fetchall():
+        dv._ghi(db, i, dict(hoan=''))
+        dv.ghi_buoc(db, i, None, 'Tới ngày hẹn, tự làm tiếp')
+
+
+def nhip():
+    """Vòng nền gọi. Hỏi bằng kết nối đọc trước nên lúc rảnh không giành khóa ghi."""
+    with core.doc() as db:
+        if not db.execute(f'SELECT 1 FROM dv_hm WHERE {TOI_NGAY} LIMIT 1', (dv_ht.HOAN_CU, hom_nay())).fetchone():
+            return
+    with core.LOCK:
+        db = core.db()
+        try:
+            het_hoan(db)
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+
+
+core.NHIP.append(nhip)
+
+
 def chi_tiet(x, h):
     """ho_tro, gs, cha, con cho ngăn chi tiết. Việc cha, việc con chỉ hiện phần người xem được thấy."""
     dk, a = dv.pham_vi(x)

@@ -38,7 +38,7 @@ const NhapHang = (() => {
     const dong = m => {
       const dang = mo.has(m.ma), chon1 = ql && S.tt === 'thieu_ncc', thieu = m.thieu.includes('ncc') ? 'Chưa có nhà cung cấp' : m.thieu.length ? 'Chưa có số ngày chờ hoặc mức tối thiểu' : '';
       return html`<tr data-id="${m.ma}" class="${dang ? 'pk-dang' : ''}"><td class="dau-the"><div class="nh-dau">${chon1 ? html`<label class="nh-tick"><input type="checkbox" data-chon="${m.ma}" ${chonMa.has(m.ma) ? 'checked' : ''} aria-label="Chọn ${m.ma}"></label>` : ''}<button type="button" class="pk-ten" data-mo aria-expanded="${String(dang)}">${anhSP(m.ma)}<span><b>${m.ten}</b><small>${[m.ma, ql && m.ncc?.ten].filter(Boolean).join(' · ')}</small></span>${icon('xuong')}</button></div></td>
-        <td class="phai-chu so" data-nhan="Bán được">${fmt.so(m.ban)}</td><td class="phai-chu so" data-nhan="Bán mỗi ngày">${le(m.tb)}</td><td class="phai-chu so" data-nhan="Hết sớm nhất">${ngay(m.ngay)}</td>
+        <td class="phai-chu so" data-nhan="Bán được">${fmt.so(m.ban)}</td><td class="phai-chu so" data-nhan="Bán mỗi ngày">${le(m.tb)}</td><td class="phai-chu so" data-nhan="Hết sớm nhất">${m.tb == null ? html`<span class="mo" title="Có màu, size còn hàng mà chưa đủ ngày để biết mức bán. Mở mã để xem từng size">Chưa có số</span>` : ngay(m.ngay)}</td>
         <td class="phai-chu so" data-nhan="Nên đặt">${m.sl ? html`<b>${fmt.so(m.sl)}</b>` : '–'}</td>${ql ? html`<td class="phai-chu so" data-nhan="Tiền dự kiến">${m.sl ? m.tien == null ? html`<span class="nh-thieu">Thiếu giá vốn</span>` : fmt.tien(m.tien) : '–'}</td>` : ''}
         <td class="goc-the">${nhan(TT[m.tt])}${thieu && ql ? html`<small>${thieu}</small>` : ''}</td></tr>${dang ? html`<tr class="pk-mo"><td colspan="${ql ? 7 : 6}" class="ca-dong">${chiTiet(m)}</td></tr>` : ''}`;
     };
@@ -129,10 +129,17 @@ const NhapHang = (() => {
         <table class="nh-ct"><thead><tr><th>Mã, màu, size</th><th class="phai-chu">Hết sau</th><th class="phai-chu">Số đặt</th><th class="phai-chu">Giá vốn</th></tr></thead><tbody>${p.dong.map(r => html`<tr><td><b>${r.ma}</b> ${tenBt(r)}<small>lúc soạn còn ${fmt.so(r.ton)}, bán ${le(r.tb)} mỗi ngày</small></td><td class="phai-chu so">${ngay(r.ngay_het)}</td><td class="phai-chu so">${nhap ? html`<input class="nh-sl" name="sl_${r.id}" data-sl="${r.id}" inputmode="numeric" value="${r.sl}" aria-label="Số đặt ${r.ma} ${tenBt(r)}">` : fmt.so(r.sl)}${r.sl !== r.goi_y || nhap ? html`<small>gợi ý ${fmt.so(r.goi_y)}</small>` : ''}</td><td class="phai-chu so">${r.gia_von ? fmt.tien(r.gia_von) : html`<span class="nh-thieu">Thiếu</span>`}</td></tr>`)}</tbody></table>
         ${nhap ? o('Ghi chú', html`<textarea name="ghi_chu" rows="2" maxlength="500">${p.ghi_chu}</textarea>`) : p.ghi_chu ? html`<p>${p.ghi_chu}</p>` : ''}
         ${nhap || p.tt === 'duyet' ? html`<p class="mo">CRM không gửi phiếu cho nhà cung cấp và không ghi sang POS Cake. Duyệt xong bạn tự đặt hàng.</p>` : ''}
+        ${nhap ? html`<p class="nhac vang" data-vi-sao ${p.duyet_chan ? '' : 'hidden'}>${icon('khoa')}<span>${p.duyet_chan}</span></p>` : ''}
         <p class="nh-chan">${nhap ? html`<button type="button" class="nut" data-luu-so>Lưu, chưa duyệt</button>` : ''}${p.tt === 'duyet' ? html`<button type="button" class="nut chinh" data-ve>Hàng đã về</button>` : ''}${nhap || p.tt === 'duyet' ? html`<button type="button" class="nut" data-bo>Bỏ phiếu</button>` : ''}</p>`,
       luu: nhap ? async (_, dlg) => { await luuSo(dlg); await api.post(G + '/phieu/duyet', { id, ban }); App.toast('Đã duyệt. Bạn tự đặt hàng với nhà cung cấp'); App.lamMoi(); } : undefined,
       mo: dlg => {
-        cong(dlg); on(dlg, 'input', '[data-sl]', () => cong(dlg));
+        /* Người soạn, người đổi số lượng không tự duyệt khi còn người khác duyệt được */
+        const xetDuyet = () => {
+          const doi = p.dong.some(r => $(`[data-sl="${r.id}"]`, dlg).value.trim() !== String(r.sl)), chan = doi ? p.sua_chan : p.duyet_chan, h = $('[data-vi-sao]', dlg);
+          h.hidden = !chan; $('span', h).textContent = chan; $('footer .chinh', dlg).disabled = !!chan;
+        };
+        cong(dlg); if (nhap) xetDuyet();
+        on(dlg, 'input', '[data-sl]', () => { cong(dlg); xetDuyet(); });
         const xong = async (nut, viec, chu) => { if (await App.lam(nut, viec) === false) return; App.toast(chu); dlg.dong(); App.lamMoi(); };
         on(dlg, 'click', '[data-luu-so]', b => xong(b, () => luuSo(dlg), 'Đã lưu phiếu'));
         on(dlg, 'click', '[data-ve]', b => xong(b, () => api.post(G + '/phieu/ve', { id }), 'Đã ghi hàng về'));

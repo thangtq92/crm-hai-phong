@@ -147,7 +147,7 @@
     if (r().sua) Mk.ganGhi(d, 'ag', id, lai); else $('[data-ghi-chu]', d)?.remove();
     on(d, 'click', '[data-sua]', () => suaAg(r(), lai));
     on(d, 'click', '[data-cham]', () => chamAg(r(), lai));
-    on(d, 'click', '[data-bo]', () => Mk.boMuc(r().ten, '/api/dv/ag/bo', id, 'Đơn vị không còn hiện ở danh sách. Chỉ thôi hợp tác thì bấm Sửa, chọn Đã dừng, để còn lịch sử điểm.', async () => { d.dong(); await App.lamMoi(); }));
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(r().ten, '/api/dv/ag/bo', id, 'Đơn vị không còn hiện ở danh sách, kênh họ đang giữ về chưa ai giữ. Chỉ thôi hợp tác thì bấm Sửa, chọn Đã dừng, để còn lịch sử điểm.', async () => { d.dong(); await App.lamMoi(); }, r().updated));
   });
   const chamAg = (a, lai) => {
     const nay = new Date(), th = [...Array(6)].map((_, i) => { const x = new Date(nay.getFullYear(), nay.getMonth() - i, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; });

@@ -201,14 +201,16 @@ def kiem(t):
     # ---------- Quyền ----------
     ok('vai nhân viên không vào được phần hợp đồng', all(a.get(p, id=h1)[0] == 403 for p in GET) and all(a.post(p, id=h1)[0] == 403 for p in POST))
     ok('chưa đăng nhập thì không vào được', all(la.get(p)[0] == 401 for p in GET) and all(la.post(p)[0] in (401, 403) for p in POST))
-    d = cmo.get('dv/hd')[1]
+    d, dpid0 = cmo.get('dv/hd')[1], dp.get('me')[1]['user']['id']
     ok('người sửa hợp đồng không có quyền tiền thì không thấy tiền ở đâu cả', cmo.get('dv/dot')[0] == 403 and all('tien' not in r for r in (d['ds'][0], *d['ds'][0]['con_ds'], cmo.get('dv/hd/mot', id=h1)[1])) and 'dot' not in cmo.get('dv/hd/mot', id=h1)[1] and 'thanh toán chưa' not in mu(cmo) and 'giá trị' not in mu(cmo), mu(cmo))
     ok('người đó sửa hợp đồng thì không xóa mất giá trị', sua(cmo, 'dv/hd', h1, ghi_chu='Thêm ghi chú', tien='1')[0] == 200 and ql.get('dv/hd/mot', id=h1)[1]['tien'] == 120_000_000)
     ok('lịch sử không lộ số tiền', '120' not in str([s for s in cmo.get('dv/hd/mot', id=h1)[1]['lich_su']]))
     ko('không có quyền tiền thì không ghi được đợt thanh toán', cmo.post('dv/dot', hd_id=h1, ten='x'), (403,))
     ok('kế toán xem được tiền, không sửa được', kt.get('dv/dot')[0] == 200 and 'tien' in kt.get('dv/hd/mot', id=h1)[1] and all(kt.post(p, id=h1)[0] == 403 for p in POST if not p.endswith('/loi') and 'dk/ky' not in p) and kt.post('dv/dk/ky/loat', ky=thang[0], ds=[dict(id=t1, giao=1)])[0] == 403 and ghi(kt, t1, thang[0], giao=1)[0] == 403)
     ko('sửa hợp đồng được nhưng không có quyền đối tác thì không chia ra ngoài được', cmo.post('dv/hd/chia', loai='hd', id=h1, chia=True), (403,))
-    ok('người có quyền đối tác chia được, tắt được', dp.post('dv/hd/chia', loai='dk', id=t1, chia=True)[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 1 and dp.post('dv/hd/chia', loai='dk', id=t1, chia=False)[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 0)
+    ok('người có quyền đối tác chia được, tắt được', dp.post('dv/hd/chia', loai='dk', id=t1, chia=True, dau_ban=dp.get('dv/dk/mot', id=t1)[1].get('dau_ban'))[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 1 and dp.post('dv/hd/chia', loai='dk', id=t1, chia=False)[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 0)
+    chia_hd = lambda m, c=True: m.post('dv/hd/chia', loai='hd', id=h1, chia=c, dau_ban=m.get('dv/hd/mot', id=h1)[1].get('dau_ban'))[0]  # noqa: E731
+    ok('không xem được giá trị thì không chia hợp đồng, chỉ gỡ được', chia_hd(dp) == 403 and ql.get('dv/hd/mot', id=h1)[1]['chia'] == 0 and chia_hd(ql) == 200 and dpid0 not in ql.get('dv/hd/mot', id=h1)[1]['ai_chia'] and chia_hd(dp, False) == 200 and ql.get('dv/hd/mot', id=h1)[1]['chia'] == 0)
     ok('gửi chia hay tiền kèm lúc sửa điều khoản thì không lọt', sua(cmo, 'dv/dk', t1, chia=1, mau=1, boi=99)[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 0)
     ok('điều phối xem được mà không sửa được hợp đồng', dp.get('dv/hd')[0] == 200 and dp.post('dv/hd', ten='x')[0] == 403)
     dpid = dp.get('me')[1]['user']['id']

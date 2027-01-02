@@ -30,9 +30,10 @@ def doc(db):
 
 
 def xem(db):
-    """{ds [{id, ten, cha_id, so}], la [{ten, so}]}. so: hạng mục đang dùng; la: loại gõ tay chưa có trong danh mục."""
+    """{ds [{id, ten, cha_id, so, yc}], la [{ten, so}]}. so: hạng mục đang dùng; yc: yêu cầu của khách đang dùng; la: loại gõ tay chưa có trong danh mục."""
     dung = {r[0]: r[1] for r in db.execute("SELECT nhom,COUNT(*) FROM dv_hm WHERE bo=0 AND nhom<>'' GROUP BY nhom")}
-    ds = [d | {'so': dung.pop(d['ten'], 0)} for d in doc(db)]
+    yc = dict(db.execute("SELECT nhom,COUNT(*) FROM dv_yc WHERE bo=0 AND nhom<>'' GROUP BY nhom").fetchall())
+    ds = [d | {'so': dung.pop(d['ten'], 0), 'yc': yc.get(d['ten'], 0)} for d in doc(db)]
     return {'ds': ds, 'la': [{'ten': t, 'so': n} for t, n in sorted(dung.items())][:60]}
 
 
@@ -83,13 +84,13 @@ def xep(db, b):
 
 
 def bo(x, b):
-    """{id, sang}: bỏ một danh mục. Còn hạng mục dùng thì phải gửi sang: mã danh mục nhận, hoặc 0 để thành chưa xếp loại."""
+    """{id, sang}: bỏ một danh mục. Còn hạng mục, yêu cầu dùng thì phải gửi sang: mã danh mục nhận, hoặc 0 để thành chưa xếp loại."""
     db, d = x.db, _lay(x.db, b.get('id'))
     if db.execute('SELECT 1 FROM dv_dm WHERE cha_id=? AND bo=0', (d['id'],)).fetchone():
         raise Loi('Danh mục còn mục con. Bỏ hoặc chuyển các mục con trước')
-    n = db.execute('SELECT COUNT(*) FROM dv_hm WHERE nhom=? AND bo=0', (d['ten'],)).fetchone()[0]
-    if n and b.get('sang') in (None, ''):
-        raise Loi(f'Còn {n} hạng mục thuộc danh mục này. Chọn danh mục nhận trước khi bỏ', 409)
+    n, yc = db.execute('SELECT (SELECT COUNT(*) FROM dv_hm WHERE nhom=? AND bo=0),(SELECT COUNT(*) FROM dv_yc WHERE nhom=? AND bo=0)', (d['ten'],) * 2).fetchone()
+    if (n or yc) and b.get('sang') in (None, ''):
+        raise Loi(f"Còn {' và '.join(f'{s} {t}' for s, t in ((n, 'hạng mục'), (yc, 'yêu cầu')) if s)} thuộc danh mục này. Chọn danh mục nhận trước khi bỏ", 409)
     sang = doc_int(b.get('sang'), 'Danh mục nhận')
     if sang == d['id']:
         raise Loi('Chọn danh mục khác để nhận')

@@ -51,10 +51,10 @@ NHAN = {'thu': THU, 'buoi': BUOI, 'so_mon': SO_MON, 'xu_ly': XU_LY, 'khach': KHA
 
 DU_SO = 10  # kỳ trước có từ 10 đơn mới so tăng giảm, ít hơn thì phần trăm nhảy lung tung
 TRUNG = 7  # hủy mà khách có đơn khác không hủy trong 7 ngày trước hoặc sau: là đặt trùng, không phải mất khách
-GOC = ('tao', 'so_don', 'huy', 'hoan', 'cho', 'dang', 'giao', 'giao_het', 'gui', 'de_so', 'mua_lai', 'trung', 'huy_trung', 'don_phi', 'giao_n', 'gui_n', 'mon', 'thieu_von', 'don_thieu',
+GOC = ('tao', 'so_don', 'huy', 'hoan', 'cho', 'dang', 'giao', 'giao_het', 'gui', 'de_so', 'mua_lai', 'trung', 'huy_trung', 'don_phi', 'giao_n', 'gui_n', 'mon', 'thieu_von', 'don_thieu', 'thieu_phi',
        'tien', 'hang', 'giam', 'ship', 'giao_tien', 'tien_huy', 'tien_hoan', 'phi', 'phi_hoan', 'von', 'giao_ngay', 'gui_gio')
 VT = {k: i for i, k in enumerate(GOC)}
-_TAO, _SO_DON, _HUY, _HOAN, _CHO, _DANG, _GIAO, _GIAO_HET, _GUI, _DE_SO, _MUA_LAI, _TRUNG, _HUY_TRUNG, _DON_PHI, _GIAO_N, _GUI_N, _MON, _THIEU_VON, _DON_THIEU, \
+_TAO, _SO_DON, _HUY, _HOAN, _CHO, _DANG, _GIAO, _GIAO_HET, _GUI, _DE_SO, _MUA_LAI, _TRUNG, _HUY_TRUNG, _DON_PHI, _GIAO_N, _GUI_N, _MON, _THIEU_VON, _DON_THIEU, _THIEU_PHI, \
     _TIEN, _HANG, _GIAM, _SHIP, _GIAO_TIEN, _TIEN_HUY, _TIEN_HOAN, _PHI, _PHI_HOAN, _VON, _GIAO_NGAY, _GUI_GIO = range(len(GOC))
 
 
@@ -117,7 +117,8 @@ CHI_SO = [
 ]
 CS = {c[0]: c for c in CHI_SO}
 CAN_CHI = {'chi', 'cpa', 'roas', 'acos', 'lai_sau_qc'}
-CAN_VON = {'von', 'lai', 'tl_lai', 'tran_qc', 'lai_sau_qc'}
+CAN_PHI = {'lai', 'tl_lai', 'tran_qc', 'lai_sau_qc'}
+CAN_VON = {'von', *CAN_PHI}
 GAN_CAMP = 'Đơn được gán cho camp theo UTM ghi trên đơn POS Cake, đơn không có UTM thì theo nguồn và chiến dịch ở hồ sơ khách. Màn Quảng cáo gán cùng cách này.'
 
 MOC = {'len': ('Ngày lên đơn', 'o.created'), 'gui': ('Ngày gửi hàng', "COALESCE(p.gui_luc,'')"), 'xong': ('Ngày giao xong, hủy, hoàn', 'o.closed_at')}
@@ -290,7 +291,7 @@ def _nap(x, k, truoc=False, moc='len'):
     nhom = {r[0]: r[1] for r in x.db.execute('SELECT ma,nhom FROM san_pham')}
     kq = {}
     for r in x.db.execute(f"""SELECT o.id, o.customer_id kh, o.user_id, o.loai='Bán' ban, o.status, o.status tt, ({DON}) con, {LUC_XONG} xong, o.subtotal, o.discount, o.ship, o.total, o.pay, o.created, o.delivered, o.closed_at, o.hang, o.van_chuyen, o.so_luong,
-          CASE WHEN o.{CON_HIEU_LUC} AND NOT {nhap()} THEN {MUA_LAI} ELSE EXISTS(SELECT 1 FROM orders e WHERE e.customer_id=o.customer_id AND e.loai='Bán' AND e.{CON_HIEU_LUC} AND NOT {nhap('e.')} AND e.created<o.created) END mua_lai,
+          CASE WHEN o.{CON_HIEU_LUC} AND NOT {nhap()} THEN {MUA_LAI} ELSE EXISTS(SELECT 1 FROM orders e WHERE e.customer_id=o.customer_id AND e.loai='Bán' AND e.{CON_HIEU_LUC} AND NOT {nhap('e.')} AND e.created<substr(o.created,1,10)) END mua_lai,
           {CHUA_LEN} de_so, {f'{CHO_XN} AND NOT {CHUA_LEN}' if LA_CHO_RIENG else '0'} cho_xn, (o.status='Hủy đơn' OR {nhap()}) AND EXISTS(SELECT 1 FROM orders e WHERE e.customer_id=o.customer_id AND e.loai='Bán' AND e.status<>'Hủy đơn' AND NOT {nhap('e.')} AND ABS(julianday(e.created)-julianday(o.created))<={TRUNG}) trung, {MOC[moc][1]} luc, p.order_id pos, p.page_id, p.page, p.tinh, p.nguon, p.kho, p.quang_cao, p.utm_nguon, p.utm_camp, p.utm_noi_dung, p.marketer, p.gui_luc, p.ly_do_hoan, p.phi_vc,
           COALESCE(json_extract(n.du_lieu,'$.nv_ten'),'') nv, TRIM(COALESCE(kh.source,'')) kh_nguon, TRIM(COALESCE(kh.campaign,'')) kh_cd
         FROM orders o LEFT JOIN customers kh ON kh.id=o.customer_id LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN nguon_cho n ON n.nguon='{pc.NGUON}' AND n.shop=p.shop AND n.ma_ngoai=p.ma
@@ -334,6 +335,7 @@ def _so_don(d, von):
         return g
     gui = (r['gui_luc'] or '') if r['pos'] else r['created'] if tt != 'Chờ giao' else ''
     g[_GUI], g[_PHI], g[_DON_PHI] = ban if gui or tt != 'Chờ giao' else 0, phi, int(phi > 0)
+    g[_THIEU_PHI] = int(phi <= 0 and tt in ('Giao thành công', 'Hoàn hàng'))  # đã có kết quả mà chưa biết phí, như lai_don._thieu
     if r['pos'] and d['cho'] is not None:
         g[_GUI_N], g[_GUI_GIO] = 1, d['cho']
     if not con:
@@ -597,6 +599,9 @@ def xem(x):
         luu_y.append(f"{t['don_thieu']} đơn thiếu món, có món chưa nối mã hoặc món chưa có giá vốn, nên các dòng có đơn đó và dòng Tổng để trống lãi. Nối đủ mã và điền giá vốn thì số tự hiện lại.")
     if CAN_VON & set(c['so']) and t['thieu_von']:
         luu_y.append(f"{t['thieu_von']} món chưa có giá vốn (để trống hoặc 0đ). Điền giá vốn ở màn Sản phẩm.")
+    thieu_phi = t['thieu_phi'] if CAN_PHI & set(c['so']) else 0
+    if thieu_phi:
+        luu_y.append(f'{thieu_phi} đơn đã giao hoặc hoàn chưa có phí trả hãng, lãi đang tính như phí 0đ nên cao hơn thật. Xem từng đơn ở màn Lãi thật.')
     dung = {c['dong'], c['cot'], *c['loc']}
     if 'camp_crm' in dung:
         luu_y.append(GAN_CAMP)
@@ -609,7 +614,7 @@ def xem(x):
     if c['dong'] in THEO_MON or c['cot'] in THEO_MON:
         luu_y.append('Đơn có nhiều sản phẩm được đếm ở mỗi sản phẩm, nên cộng cột số đơn sẽ lớn hơn tổng. Tiền thì chia theo giá trị từng món.')
     return {'ch': c, 'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'tong': tinh(t, c['so'], t), 'tong_truoc': tinh(t0, c['so'], t0) if t0['tao'] >= DU_SO else None,
-            'dong': bang[:TOI_DA_DONG], 'so_dong': len(bang), 'thu_tu': thu_tu, 'cheo': cheo, 'luu_y': luu_y, 'thieu_von': t['thieu_von'] if CAN_VON & set(c['so']) else 0, 'don_thieu': t['don_thieu'] if CAN_VON & set(c['so']) else 0, 'co': int(t['tao'] + t['de_so'] > 0),
+            'dong': bang[:TOI_DA_DONG], 'so_dong': len(bang), 'thu_tu': thu_tu, 'cheo': cheo, 'luu_y': luu_y, 'thieu_von': t['thieu_von'] if CAN_VON & set(c['so']) else 0, 'don_thieu': t['don_thieu'] if CAN_VON & set(c['so']) else 0, 'thieu_phi': thieu_phi, 'co': int(t['tao'] + t['de_so'] > 0),
             'ten_loc': {q: [[v, ten(q, v)] for v in vs if q not in NHAN or v in map(str, range(len(NHAN[q])))] for q, vs in c['loc'].items()}}
 
 

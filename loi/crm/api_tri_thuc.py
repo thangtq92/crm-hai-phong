@@ -1,7 +1,7 @@
 """Kho tri thức của dự án Dịch vụ: tài liệu, sổ số liệu (số nào được dùng), câu cấm, và soi một đoạn chữ trước khi gửi khách."""
 from . import dich_vu as dv
 from . import dv_bh, dv_loc_ky, dv_mkt, dv_tl_kt, marketing
-from .core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, route, rows, sua
+from .core import Loi, chen, chuoi, doc_int, nhat_ky, one, route, rows, sua
 
 LOAI = {'tl': 'tài liệu', 'so': 'số liệu', 'cam': 'câu cấm', 'bh': 'bài học'}
 TT_SO = ('dung', 'cho', 'lech')  # dùng được, cần bằng chứng, lệch chờ khách chốt
@@ -41,7 +41,7 @@ def luu(x):
         raise Loi('Chọn loại')
     if loai == 'bh':
         raise Loi('Bài học phải viết đủ bốn ô và được duyệt mới vào kho. Mở mục Bài học để viết')
-    d = dict(ten=chuoi(b.get('ten'), 160), nd=chuoi(b.get('nd'), 4000), nguon=chuoi(b.get('nguon'), 500), tt='', boi=x.user['id'], updated=bay_gio())
+    d = dict(ten=chuoi(b.get('ten'), 160), nd=chuoi(b.get('nd'), 4000), nguon=chuoi(b.get('nguon'), 500), tt='')
     if not d['ten']:
         raise Loi('Nhập ' + {'tl': 'tên tài liệu', 'so': 'tên số liệu', 'cam': 'câu cấm'}[loai])
     if loai == 'tl' and not (cu and d['nguon'] == cu['nguon'] and d['nguon'].startswith('#')):  # tài liệu đưa từ màn khác sang có link nội bộ, sửa tên hay ghi chú thì giữ nguyên
@@ -56,6 +56,10 @@ def luu(x):
             raise Loi('Số được dùng phải ghi rõ lấy từ đâu')
     if loai == 'cam' and x.db.execute("SELECT 1 FROM dv_tri WHERE bo=0 AND loai='cam' AND bo_dau(ten)=bo_dau(?) AND id<>?", (d['ten'], cu['id'] if cu else 0)).fetchone():
         raise Loi('Câu này đã có trong danh sách cấm')
+    if cu and all(cu[k] == v for k, v in d.items()):  # đúng nội dung đang có: coi như đã lưu, không báo người khác sửa
+        return {'id': cu['id']}
+    dv_mkt.khop_ban(cu, b, 'Mục này')
+    d |= dict(boi=x.user['id'], updated=dv_mkt.luc_sau(cu))
     if cu:
         sua(x.db, 'dv_tri', cu['id'], d)
     else:

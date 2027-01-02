@@ -23,12 +23,12 @@ tt | [[Đề xuất]] | Mới là ý của đội, khách chưa xác nhận.
 
 1. Phần chưa ai viết nằm cuối trang. Bấm vào, trả lời câu hỏi gợi ý, ghi luôn nguồn: ai nói, tài liệu nào.
 2. Lưu xong, phần đó là [[Đề xuất]], chưa phải sự thật.
-3. Mở lại phần đó, bấm [[Chốt]], ghi tên người phía khách đã xác nhận và chọn ngày rà lại. Để trống ngày thì CRM hẹn {{loi/crm/dv_mc.py:RA_LAI}} ngày nữa.
+3. Mở lại phần đó, bấm [[Chốt]], chọn người phía khách đã xác nhận và chọn ngày rà lại. Để trống ngày thì CRM hẹn {{loi/crm/dv_mc.py:RA_LAI}} ngày nữa.
 4. Tới ngày rà lại mà nội dung không đổi thì bấm [[Vẫn đúng]].
 
 Đã có sẵn tài liệu đủ các phần thì không phải dán từng phần. Bấm [[Nạp một lần]], dán cả tài liệu hoặc chọn tệp chữ. CRM chia theo tên phần, đưa dòng ghi nguồn sang ô [[Nguồn]] và cho xem trước. Phần đang có chữ khác thì phải tự tích mới thay. Phần đã chốt thì giữ nguyên.
 
-Người viết không tự chốt bài của mình, trừ khi đã có người phía khách xác nhận. Sửa phần đã chốt phải ghi lý do, và phần đó quay về [[Đề xuất]]. Bản cũ vẫn còn để so lại.
+Chưa ghi nguồn thì chưa chốt được. Người viết không tự chốt, không tự rà lại bài của mình khi còn người khác chốt được, kể cả khi khách đã xác nhận. Màn ghi tên người chốt được. Chỉ còn một mình bạn có quyền chốt thì bạn tự chốt, nhật ký ghi rõ điều đó. Người phía khách phải chọn trong danh sách, chỉ gồm người quyết định và đầu mối. Chưa có tên thì thêm ở màn Phối hợp. Sửa phần đã chốt phải ghi lý do, và phần đó quay về [[Đề xuất]]. Bản cũ vẫn còn để so lại.
 
 :::luu-y
 Bản cho AI đã giấu số điện thoại, email và tên người phía khách. Số tiền bạn tự gõ thì vẫn còn, nên đọc lại trước khi dán ra ngoài.
@@ -53,6 +53,8 @@ tk | [[Tài khoản đứng tên]] | Phải là doanh nghiệp khách. Đứng t
 xet | Quá ngày xét | Đã tới lúc quyết giữ, sửa hay dừng kênh này.
 :::
 
+Chọn nhóm khách hoặc chặng thì các ô số đổi theo. Bảng kênh theo chặng vẫn hiện đủ để thấy chỗ trống.
+
 ## Mục tiêu
 
 :::hinh hs-dich Mục tiêu lớn chia thành mục tiêu nhỏ
@@ -61,7 +63,7 @@ thanh | [[So với thời gian]] | Vạch đứng là thời gian đã qua. Than
 con | Mục tiêu con | Thụt vào dưới mục tiêu mà nó phục vụ.
 :::
 
-Người chịu trách nhiệm bấm [[Ghi số]] để cập nhật, nên làm ít nhất mỗi tháng một lần. Mục tiêu không có số đầu hoặc số đích thì hiện [[Chưa đo được]].
+Người chịu trách nhiệm bấm [[Ghi số]] để cập nhật, nên làm ít nhất mỗi tháng một lần. Mục tiêu không có số đầu hoặc số đích thì hiện [[Chưa đo được]]. Thanh chỉ tới 100% khi số thật đã đủ, thiếu một chút vẫn ghi 99%.
 
 ## Tài liệu
 
@@ -71,7 +73,7 @@ Ai mở được Hồ sơ dự án đều thấy các tệp này, nên hợp đ�
 
 ## Khách có thấy không
 
-Mặc định là không. Quản lý hoặc điều phối bấm [[Cho khách thấy]] ở từng phần Master Context đã chốt thì khách mới thấy phần đó. Gói, kênh, mục tiêu, tài liệu hiện chưa đưa ra cổng của khách.
+Mặc định là không. Quản lý hoặc điều phối bấm [[Cho khách thấy]] ở từng phần Master Context đã chốt thì khách mới thấy phần đó. Ai sửa nội dung hoặc nguồn của phần khách đang thấy, kể cả quản lý, thì phần đó tự về nội bộ. Muốn khách thấy lại thì người khác bấm [[Chốt]], rồi bấm [[Cho khách thấy]]. Người chia lại được có chuông mở đúng phần đó. Có người sửa đúng lúc bạn đang mở thì CRM chưa chia, tải bản mới để bạn đọc lại. Gói, kênh, mục tiêu, tài liệu hiện chưa đưa ra cổng của khách.
 
 :::do
 Người mới vào dự án đọc hồ sơ trong 15 phút là trả lời được: khách bán gì, cho ai, và điều gì không được nói.

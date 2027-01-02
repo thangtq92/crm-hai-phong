@@ -62,9 +62,9 @@
   const khoiQuyet = (d, giam, loc) => {
     const don = loc.owner ? [] : (([a, b]) => b ? [...a, b] : a)(tachQL(d.qua_nv, ['n'])).filter(x => x.n >= QUA_NHIEU), max = Math.max(...don.map(x => x.n));
     const phan = [
-      giam.length && html`<section><h3>Xin giảm giá ${dem(giam.length)}</h3><ul>${giam.map((g, i) => html`<li class="viec-giam" data-giam="${g.id}" ${i > 1 ? 'data-du' : ''}>
+      giam.length && html`<section><h3>${giam.some(g => g.don_id) ? 'Xin giảm giá, thu thiếu' : 'Xin giảm giá'} ${dem(giam.length)}</h3><ul>${giam.map((g, i) => html`<li class="viec-giam" data-giam="${g.id}" ${i > 1 ? 'data-du' : ''}>
         <div><b class="so">${fmt.tien(g.discount)}</b><span class="ten-nguoi">${g.user_name}</span></div>
-        <p>${g.ly_do}</p>
+        ${g.don_id ? html`<span class="tt chu-y">Đơn đổi hàng thu thiếu</span>` : ''}<p>${g.ly_do}</p>
         <small class="mo"><button type="button" class="viec-lien ten-nguoi" data-khach="${g.customer_id}">${g.name}</button>${g.so_don ? `, đã mua ${g.so_don} đơn` : ', chưa mua'}</small>
         <div class="viec-hai"><button type="button" class="nut be" data-duyet="0">Từ chối</button><button type="button" class="nut be viec-chinh" data-duyet="1">Đồng ý</button></div></li>`)}</ul>
         ${giam.length > 2 ? html`<button type="button" class="nut phu be viec-du" data-xem-du>Xem thêm ${giam.length - 2} phiếu</button>` : ''}</section>`,
@@ -177,7 +177,7 @@
           try { await api.post('/api/giam/duyet', { id: +b.closest('[data-giam]').dataset.giam, ok }); }
           catch (e) { if (e.ma === 409) { dong?.(); App.lamMoi(); } throw e; }
           lucDuyet = Date.now();
-          App.toast(ok ? 'Đã đồng ý giảm giá' : 'Đã từ chối giảm giá');
+          App.toast(ok ? 'Đã đồng ý' : 'Đã từ chối');
           if (dong && $$('[data-giam]', goc).length > 1) { b.closest('[data-giam]').remove(); $('[data-du]', goc)?.removeAttribute('data-du'); $('.viec-du', goc)?.remove(); goc.doi = true; $('section h3 .so', goc).textContent = `(${$$('[data-giam]', goc).length})`; }
           else { dong?.(); App.lamMoi(); }
         }));

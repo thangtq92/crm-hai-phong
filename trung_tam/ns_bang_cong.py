@@ -91,8 +91,8 @@ def bang_thang(t, xem=None, phong=0, nv=0, phep=True):
         goc = [n for n in _nhan_vien(tu, den) if giu(n['id'])]
         gon = {g['id']: g for g in N.gon(goc, N.kiem_nhiem(tu, max(tu, min(den, N.nay())))) if N.o_phong(g, phong)}
         nguoi = [n for n in goc if n['id'] in gon]
-        k = N.tinh(nguoi, tu, den)
-        ds = [{'nv': gon[n['id']], 'ngay': k[n['id']], 'tong': N.tong(k[n['id']]), 'chuan': N.chuan(n, tu, den), 'phep': N.phep(n, int(t[:4])) if phep else None} for n in nguoi]
+        k, ca, ph = N.tinh(nguoi, tu, den), N.lich_ca(), N.phep_nhieu(nguoi, int(t[:4])) if phep else {}
+        ds = [{'nv': gon[n['id']], 'ngay': k[n['id']], 'tong': N.tong(k[n['id']]), 'chuan': N.chuan(n, tu, den, ca), 'phep': ph.get(n['id'])} for n in nguoi]
     return sorted(ds, key=lambda r: (_kiem(r, phong), r['nv']['phong'], r['nv']['ma'])), le, c
 
 
@@ -302,8 +302,9 @@ def theo_thang(x):
     # Công chuẩn tới hết hôm qua: giữa tháng nhìn vào biết ai đang hụt
     tu, qua = N.dau_cuoi(t)[0], (dt.date.fromisoformat(nay) - dt.timedelta(1)).isoformat()
     goc = {n['id']: n for n in _nhan_vien(tu, nay)} if t == nay[:7] and not c else {}
+    ca = N.lich_ca() if goc else {}
     for r in ds:
-        r['chuan_nay'] = N.chuan(goc[r['nv']['id']], tu, qua) if r['nv']['id'] in goc and qua >= tu else 0 if goc else r['chuan']
+        r['chuan_nay'] = N.chuan(goc[r['nv']['id']], tu, qua, ca) if r['nv']['id'] in goc and qua >= tu else 0 if goc else r['chuan']
         # Hai vế cùng tính tới hết hôm qua: công hôm nay, phép và ngày lễ sắp tới không bù cho ngày đã thiếu
         r['hut'] = max(0, round(r['chuan_nay'] - sum(k['luong'] for d, k in r['ngay'].items() if d < nay), 2)) if t <= nay[:7] else 0
         r['can_xem'] = sum(_can_xem(k, d, nay) for d, k in r['ngay'].items())
@@ -372,6 +373,9 @@ def sua(x):
         raise Loi('Bạn chỉ xem được công của người này', 403)
     d = N.ngay(b.get('ngay'))
     vao, ra, ly_do = N.hh(b.get('vao'), 'Giờ vào', True), N.hh(b.get('ra'), 'Giờ ra', True), nen.chuoi(b.get('ly_do'), 300)
+    bo = b.get('bo_gio', False)  # bỏ mọi giờ của ngày này: bấm Bắt đầu nhầm
+    if not isinstance(bo, bool) or bo and (vao or ra):
+        raise Loi('Chọn một việc: sửa giờ, hoặc bỏ giờ của ngày này')
     if d > N.nay():
         raise Loi('Chưa tới ngày này nên chưa sửa công được')
     if not N.dang_lam(n, d):
@@ -383,14 +387,17 @@ def sua(x):
         if b.get('moc') is not None and b['moc'] != _moc(nv, d):
             raise Loi('Giờ của ngày này vừa được cập nhật. Đóng ô này, mở lại rồi sửa', 409)
         cu = N.tinh([n], d, d)[nv][d]
-        # Ô không đổi thì giữ dòng gốc người đó đã bấm
-        vao, ra = '' if vao == cu['vao'] else vao, '' if ra == cu['ra'] else ra
-        if not vao and not ra:
-            raise Loi('Giờ chưa đổi. Nhập giờ vào hoặc giờ ra cần sửa')
-        N.dat_gio(g, nv, d, vao, ra, 'tay', x.user['id'], ly_do)
+        if bo:
+            N.bo_gio(g, nv, d, x.user['id'], ly_do)
+        else:
+            # Ô không đổi thì giữ dòng gốc người đó đã bấm
+            vao, ra = '' if vao == cu['vao'] else vao, '' if ra == cu['ra'] else ra
+            if not vao and not ra:
+                raise Loi('Giờ chưa đổi. Nhập giờ vào hoặc giờ ra cần sửa. Bấm nhầm thì chọn Bỏ giờ của ngày này')
+            N.dat_gio(g, nv, d, vao, ra, 'tay', x.user['id'], ly_do)
         kq = N.tinh([n], d, d)[nv][d]
     N.doi_cong()
-    doi = ', '.join(f'{ten} {cu[k] or "trống"} thành {kq[k]}' for ten, k in (('giờ vào', 'vao'), ('giờ ra', 'ra')) if cu[k] != kq[k])
+    doi = ', '.join(f'{"bỏ " if bo else ""}{ten} {cu[k] or "trống"}' + ('' if bo else f' thành {kq[k]}') for ten, k in (('giờ vào', 'vao'), ('giờ ra', 'ra')) if cu[k] != kq[k])
     nen.nhat_ky(x.user['id'], 'Sửa công', f'{n["ten"]} ngày {_ngay_vn(d)}: {doi}. Lý do: {ly_do}')
     return {'kq': kq}
 
@@ -469,6 +476,12 @@ def mo_chot(x):
 
 
 # ---------- Excel ----------
+def ghi_tai(x, viec, t, phong, nguoi, tam):
+    """Một dòng nhật ký cho mỗi lần tải bảng công, bảng lương. Không ghi tên nhân viên, chữ đang tìm, số tiền."""
+    p = one(N.db().execute('SELECT ten FROM phong WHERE id=?', (phong,))) if phong else None
+    nen.nhat_ky(x.user['id'], viec, f"Tháng {_thang_vn(t)}{tam}, {'phòng ' + p['ten'] if p else 'tất cả phòng'}, {nguoi} người")
+
+
 @route('GET', '/tt/api/ns/bang/excel', vai=('nhan_su', 'lanh_dao', 'ke_toan'))
 def excel(x):
     t = N.thang(x.q.get('thang') or N.nay()[:7])
@@ -483,4 +496,6 @@ def excel(x):
         g = r['tong']
         dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], so(r['chuan']), *(so(g[k]) for k in ('cong', 'phep', 'le', 'luong', 'che_do', 'khong_luong', 'vang', 'thieu', 'lan_muon', 'muon', 'lan_som', 'som', 'them')),
                      *(r['ngay'].get(i, {}).get('hieu', '') for i in ngay), N.chu_kiem(r['nv'])])
-    return N.xlsx(f'Bảng công {t[5:]}-{t[:4]}' + ('' if c else ' (chưa chốt)'), dong, [w for _, w in cot])
+    tep = N.xlsx(f'Bảng công {t[5:]}-{t[:4]}' + ('' if c else ' (chưa chốt)'), dong, [w for _, w in cot])
+    ghi_tai(x, 'Tải bảng công', t, _loc(x), len(ds), '' if c else ' (chưa chốt)')
+    return tep

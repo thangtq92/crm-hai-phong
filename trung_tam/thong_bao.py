@@ -6,13 +6,15 @@ import datetime as dt
 import logging
 import os
 import re
-import sqlite3
 import threading
+import time
 
 from . import cai_dat_ht, day_may, gio_nghi, nen
 from .nen import Loi, bay_gio, ghi, lui_ngay, nhat_ky, one, route, rows, so_nguyen
 
 NHIP = float(os.environ.get('HP_TB_NHIP') or 60)
+IM_LAU = 900  # giây: quá ngần này không thấy vòng nền sang lượt mới thì coi là đã dừng
+_song = {'luc': 0.0, 'hong': set()}  # lúc bắt đầu lượt gần nhất, các việc nền lỗi ở lần chạy gần nhất
 MUC = ('gap', 'lam', 'biet')
 # khóa: (nhóm, tên, giải thích, icon, màu, mức, ai nhận, bắt buộc: 0 tùy, 1 bắt buộc nhưng Chủ đổi được, 2 luôn bắt buộc)
 LOAI = {
@@ -169,7 +171,8 @@ def nhan_duoc(u):
     if tro_ly.la_bat(u['id']):
         da |= {'tro_ly'} | ({'cuoi_ngay'} if vai in ('chu', 'lanh_dao') or 'tom_tat' in da else set())
     kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin']
-    if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']):
+    # người đang đứng giao một việc cần duyệt, như nhân viên báo chỗ vướng, cũng nhận tin chờ duyệt
+    if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']) or nen.db().execute('SELECT 1 FROM giao_viec WHERE bo=0 AND giao=? AND tt<3 AND ai<>giao AND duyet=1 LIMIT 1', (u['id'],)).fetchone():
         kq.append('viec_duyet')
     if vai in ('chu', 'lanh_dao'):
         kq += ['mt_duyet'] + (['hoi_tham'] if hoi_tham.bat() else [])
@@ -446,8 +449,10 @@ def _nhac_ca():
     from . import ns_cham_cong as C
     from . import ns_nen as N
     luc = N.gio()
-    for n in rows(N.db().execute('SELECT * FROM nhan_vien WHERE nghi_viec=0 AND cham=1 AND tai_khoan_id IS NOT NULL')):
-        viec = C.can_nhac(n, luc)
+    ds = rows(N.db().execute('SELECT * FROM nhan_vien WHERE nghi_viec=0 AND cham=1 AND tai_khoan_id IS NOT NULL'))
+    can = C.can_nhac(ds, luc)
+    for n in ds:
+        viec = can.get(n['id'])
         if viec == 'vao':
             bao('nhac_ca', [n['tai_khoan_id']], 'Bạn chưa bấm Bắt đầu làm việc', 'Bấm trên máy tính. Nếu nghỉ hoặc đi muộn, gửi đơn để không bị tính vắng.', 'cham-cong', 'Mở chấm công', 'Nhân sự', khoa=f'ca-vao:{luc.date()}')
         elif viec:
@@ -493,32 +498,51 @@ def _don():
 
 
 def _vong():
-    from . import bao_cao_sang, cho_khach, chuyen_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, ns_diem_ghi, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nhan, yc_nv
+    from . import bao_cao_sang, cho_khach, chuyen_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, nghi_khoa_nen, noi_chuyen, ns_diem_ghi, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nhan, yc_nv
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gio_nghi.bao_gop, gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, viec_ngay.nhac, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, bao_cao_sang.soi, len_ban.soi, noi_chuyen.nhac, hoi_tham.soi, ns_diem_ghi.soi, yc_nhan.soi):
-            _thu(viec)
-        if lan % 10 == 4:
-            _thu(_soi_he_thong)
-            _thu(yc_nv.bao_xong)
-            _thu(chuyen_khach.tu_chuyen)  # dự án vừa bật lại thì khách landing đang chờ được chuyển tiếp
-            threading.Thread(target=mt_so.nen_chay, daemon=True, name='muc-tieu').start()  # hỏi dự án có thể lâu, không giữ vòng chuông
-        if ngay != nen.hom_nay() and (dt.datetime.now().hour >= 8 or NHIP < 10):
-            ngay = nen.hom_nay()
-            _thu(_nhac_hop_dong)
-            _thu(_nhac_khoa)
-            _thu(_don)
+        _song['luc'] = time.monotonic()
+        try:
+            for viec in (nghi_khoa_nen.soi, gio_nghi.bao_gop, gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, viec_ngay.nhac, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, bao_cao_sang.soi, len_ban.soi, noi_chuyen.nhac, hoi_tham.soi, ns_diem_ghi.soi, yc_nhan.soi):
+                _thu(viec)
+            if lan % 10 == 4:
+                _thu(_soi_he_thong)
+                _thu(yc_nv.bao_xong)
+                _thu(chuyen_khach.tu_chuyen)  # dự án vừa bật lại thì khách landing đang chờ được chuyển tiếp
+                threading.Thread(target=mt_so.nen_chay, daemon=True, name='muc-tieu').start()  # hỏi dự án có thể lâu, không giữ vòng chuông
+            if ngay != nen.hom_nay() and (dt.datetime.now().hour >= 8 or NHIP < 10):
+                ngay = nen.hom_nay()
+                _thu(_nhac_hop_dong)
+                _thu(_nhac_khoa)
+                _thu(_don)
+        except Exception:  # noqa: BLE001 - hỏng ngoài từng việc, như không mở được luồng mới: lượt sau làm tiếp
+            logging.exception('Vòng thông báo bị lỗi')
         lan += 1
 
 
 def _thu(fn):
+    """Một việc hỏng kiểu gì cũng chỉ mất việc đó, lượt sau thử lại."""
+    ten = f'{fn.__module__}.{fn.__name__}'
     try:
-        return fn()
-    except (Loi, sqlite3.Error, OSError, ValueError, KeyError, TypeError):
-        logging.exception('Vòng thông báo bị lỗi')
+        kq = fn()
+        _song['hong'].discard(ten)
+        return kq
+    except Exception:  # noqa: BLE001 - sót một kiểu lỗi là cả công ty hết chuông tới lần mở máy sau
+        _song['hong'].add(ten)
+        logging.exception('Vòng thông báo: %s bị lỗi', ten)
         return None
 
 
+def tinh_trang():
+    """(mức, câu) cho Sức khỏe hệ thống: vòng còn chạy không, có việc nền nào đang lỗi không."""
+    im = time.monotonic() - _song['luc'] if _song['luc'] else None
+    if im is None or im > NHIP + IM_LAU:
+        return 'nguy', 'Chưa chạy' if im is None else f'Đã im {im / 60:.0f} phút, chuông nhắc hạn, hẹn giờ không gửi'
+    n = len(_song['hong'])
+    return ('canh', f'Đang chạy, {n} việc nền bị lỗi ở lượt gần nhất') if n else ('tot', 'Đang chạy')
+
+
 def chay():
+    _song['luc'] = time.monotonic()
     threading.Thread(target=_vong, daemon=True, name='thong-bao').start()

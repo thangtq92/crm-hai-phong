@@ -34,7 +34,7 @@ bang | Bằng chứng | Dưới mức cần thì phải ghi: việc nào, bài n
 huong | Hướng xử lý và chỗ vướng | Người biết làm mà thiếu giờ, thiếu công cụ thì đào tạo không giúp được.
 :::
 
-Kỹ năng người đó không cần làm thì để trống. Đánh giá quá {{loi/crm/dv_luc.py:CU_NGAY}} ngày thì CRM nhắc xem lại.
+Kỹ năng người đó không cần làm thì để trống. Xóa mức đã chấm thì về chưa đánh giá, lịch sử chấm vẫn còn. Đánh giá quá {{loi/crm/dv_luc.py:CU_NGAY}} ngày thì CRM nhắc xem lại.
 
 ## Đơn vị thuê ngoài
 
@@ -46,6 +46,8 @@ diem | [[Điểm chung]] | Điểm các tháng gần đây.
 :::
 
 Mỗi tháng mở từng đơn vị, bấm [[Chấm tháng]]: sáu tiêu chí, 1 là kém, 3 là đạt, 5 là rất tốt. Chưa đủ căn cứ thì để trống. Từ 2 điểm trở xuống phải ghi việc cụ thể.
+
+Bỏ một đơn vị khỏi danh sách thì kênh họ đang giữ về chưa ai giữ. Mở Hồ sơ dự án, tab Kênh để giao lại.
 
 :::luu-y
 Chỉ ghi tên tài khoản, không ghi mật khẩu.

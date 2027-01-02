@@ -71,7 +71,7 @@ const Hinh = (() => {
       { ten: 'Tỷ lệ chốt', so: fmt.pt(a.chot, a.data_moi), doi: a.data_moi ? doiKy(pt(a.chot, a.data_moi), pt(b.chot, b.data_moi), { diem: true }) : '', phu: canh(a.data_moi, fmt.pt(c.chot, c.data_moi), a.data_moi ? `${fmt.so(a.chot)}/${fmt.so(a.data_moi)}` : ''), tia: nho(tia.chot, cot('data_moi')), href: bc('hieu-qua', k),
         giai: `Khách mới trong kỳ có đơn không hủy, không hoàn, chia cho tổng khách mới. Khách kỳ trước có nhiều thời gian để chốt hơn nên thường cao hơn${thang}` },
       { ten: 'Khách mua lại', so: tienVua(a.doanh_thu_mua_lai), doi: doiKy(a.doanh_thu_mua_lai, b.doanh_thu_mua_lai), phu: canh(a.doanh_thu_mua_lai, BD.tienGon(c.doanh_thu_mua_lai), a.doanh_thu ? `${fmt.pt(a.doanh_thu_mua_lai, a.doanh_thu)} DT` : ''), tia: nho(tia.mua_lai), href: bc('khach-hang', k),
-        giai: `Doanh thu từ đơn thứ hai trở đi của mỗi khách: ${fmt.tien(a.doanh_thu_mua_lai)}, ${cu.toLowerCase()} ${fmt.tien(c.doanh_thu_mua_lai)}${thang}` },
+        giai: `Doanh thu từ lần mua thứ hai trở đi của mỗi khách, đơn lên cùng ngày mua đầu thì chưa tính: ${fmt.tien(a.doanh_thu_mua_lai)}, ${cu.toLowerCase()} ${fmt.tien(c.doanh_thu_mua_lai)}${thang}` },
       { ten: mot ? 'Hoàn, hủy về trong ngày' : 'Hoàn, hủy về trong kỳ', so: `${fmt.so(a.hoan_trong_ky)} đơn`, doi: doiKy(a.hoan_trong_ky, b.hoan_trong_ky, { nguoc: true }), phu: canh(a.hoan_trong_ky, `${fmt.so(c.hoan_trong_ky)} đơn`, a.tien_hoan ? BD.tienGon(a.tien_hoan) : ''), tia: nho(tia.hoan), href: bc('doanh-so', k),
         giai: `Đơn bị hủy hoặc hoàn về trong ${mot ? 'ngày' : 'kỳ'}, kể cả đơn lên từ trước, trị giá ${fmt.tien(a.tien_hoan)}. Riêng các đơn lên trong ${mot ? 'ngày' : 'kỳ'}, tới lúc này ${fmt.so(a.hoan_huy)} đơn đã hủy, hoàn: đây là số ở tin tóm tắt và Tổng quan. ${cu} ${fmt.so(c.hoan_trong_ky)} đơn${thang}` },
     ].filter(o => thay(o.ten)).map(oSo)}</div>`;
@@ -85,7 +85,7 @@ const Hinh = (() => {
     /* Việc sự cố giao cho quản lý, nên người bán xem khách đang có sự cố ở màn Khách hàng; phiếu xin giảm chỉ người duyệt mới có chỗ mở */
     const muc = [
       [c.su_co, rieng ? 'khách có sự cố' : 'sự cố đang xử lý', rieng ? man('khach', '?loc=su_co') : man('viec', '?kind=su_co'), 'do', 'canh'], [c.qua_han, 'việc quá hạn', man('viec', '?muc=qua_han') || bc('nhan-su', k), 'do', 'dong_ho'], [c.xin_giam, 'phiếu xin giảm giá', App.co('don_giam') ? man('viec') : '', 'do', 'tien'],
-      [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do', 'xe'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do', 'lui'], [c.chua_thu, rieng ? 'đơn bạn bán chưa thu tiền' : 'đơn chưa thu tiền', rieng && bc('doanh-so', k) || man('don', '?loc=chua_thu'), 'cam', 'tien', BD.tienGon(c.tien_chua_thu)],
+      [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do', 'xe'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do', 'lui'], [c.chua_thu, rieng ? 'đơn bạn bán chưa thu tiền' : 'đơn chưa thu tiền', rieng && bc('doanh-so', k) || man('don', '?loc=chua_thu'), 'cam', 'tien', BD.tienGon(c.tien_chua_thu)], [c.cho_ck || 0, rieng ? 'đơn bạn bán chờ xác nhận chuyển khoản' : 'đơn chờ xác nhận chuyển khoản', man('don', '?loc=cho_ck'), 'cam', 'tien', BD.tienGon(c.tien_cho_ck || 0)],
       [c.chua_giao, 'khách chưa giao ai', man('khach', '?owner=0'), 'xanh', 'khach'],
       ...c.khoa.map(u => [u.so, `khách của ${u.name} (đã khóa)`, man('khach', '?owner=' + u.id), 'xam', 'khoa']),
     ].filter(m => m[0]);

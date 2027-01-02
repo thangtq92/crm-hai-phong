@@ -10,7 +10,7 @@ import logging
 import os
 import re
 
-from . import phieu_lenh, so_loi, trao_doi
+from . import nen, phieu_lenh, so_loi, trao_doi
 from .nen import Loi, chuoi, lui_ngay, hom_nay, route, so_nguyen
 
 NOI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nhat_ky_yeu_cau')
@@ -121,6 +121,11 @@ def doc():
             da.add(d['id'])
             kq.append({'loai_vd': '', 'xong_luc': '', 'nguon_link': '', 'ban': '', 'ma': '', 'tham_chieu': [], **d, '_tim': _khong_dau(' '.join(d[k] for k in (*CHU, 'phien', 'nguon_ten')) + ' ' + d.get('ban', ''))})
     return sorted(kq, key=lambda d: (d['luc'], d['id']), reverse=True)
+
+
+def ai_xem():
+    """Tên những người mở được phần này lúc này, để lời từ chối chỉ đúng người cần hỏi."""
+    return [r['ten'] for r in nen.db().execute("SELECT id,ten,ten_dang_nhap,vai_he_thong FROM tai_khoan WHERE hoat_dong=1 AND vai_he_thong='chu' ORDER BY id") if duoc_xem(r)]
 
 
 def duoc_xem(u):

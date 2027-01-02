@@ -31,6 +31,42 @@ TEN = {'ma': 'Mã', 'ten': 'Tên', 'nuoc': 'Nước', 'thi_truong': 'Thị trư�
        'bang_chung': 'Bằng chứng dùng được', 'lam_id': 'Người phụ trách', 'dt_id': 'Lãnh đạo đại diện', 'dt_chu': 'Lãnh đạo đại diện', 'cd_id': 'Chiến dịch', 'ghi_chu': 'Ghi chú'}
 DAI = {'ten': 200, 'nuoc': 80, 'thi_truong': 120, 'nhom': 160, 'vai': 120, 'nhu_cau': 2000, 'tieu_chuan': 2000, 'avl_chu': 200, 'bang_chung': 3000, 'dt_chu': 120, 'ghi_chu': 4000}
 
+# Giữa hai chữ số được có tới ba dấu ngăn: "(090) 000 0001", "+84 (0) 900 000 001". Mọi phép lặp đều có chặn trên, riêng email chỉ bắt đầu ở đầu một cụm, nên chuỗi dài không làm chậm
+_N, _SO_VN = r'[\s.()–-]{0,3}', r'(?:[35789](?:[\s.()–-]{0,3}\d){8}|2(?:[\s.()–-]{0,3}\d){9})(?!\d)'  # di động 9 số, máy bàn 10 số, chưa kể số 0 hoặc 84 đứng đầu
+LIEN_HE = re.compile('|'.join((r'(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+',
+                               rf'(?<!\d)(?:(?:\+|00){_N}84{_N}(?:0{_N})?|0{_N}){_SO_VN}',  # kể cả viết dính chữ hay sau gạch chéo: Zalo09..., LH/09...
+                               rf'(?<![\d.,])84(?!\.)[\s()-]{{0,3}}(?:0{_N})?{_SO_VN}(?!\s?(?:đ\b|đồng|vn[dđ]|usd))',  # 84 không có dấu cộng; 84.900.000.001 đồng là tiền
+                               r'(?<!\d)\+\d(?:[\s.()-]{0,3}\d){8,12}', r'(?<![\w/.,])00[\s.-]?\d(?:[\s.()-]{0,3}\d){8,12}', r'(?<![\w/.,])0(?:[\s.()-]{0,2}\d){8,9}\d*')), re.I)
+KHONG_PHAI = re.compile(r'\b\d{1,2}([-./])\d{1,2}\1(?:19|20)\d\d\b(?![-.]?\d)'  # ngày tháng
+                        r'|\b(?:mst|msdn|mã số(?: thuế| doanh nghiệp| dn)?|mã doanh nghiệp|(?:giấy )?(?:đkkd|đăng ký kinh doanh)|tax (?:code|id)|business (?:code|id))(?: số)?\W{0,3}\d(?:[ .]?\d){9}(?:-?\d{3})?(?!\d)'  # mã số công ty: 10 số, chi nhánh thêm 3 số
+                        r'|\b(?:mã đơn(?: hàng)?|số đơn(?: hàng)?|đơn(?: đặt)? hàng|hợp đồng|hóa đơn|hoá đơn|số seri|serial|mã vạch|mã hàng)(?: số)?\W{0,3}(?:[a-z]{1,6}[-/]?)?\d{6,20}(?!\d)', re.I)  # mã đơn, mã chứng từ viết liền
+DUONG_DAN = re.compile(r'(?:https?://|www\.|(?<![\w.-])[\w-]+(?:\.[\w-]+)*\.(?:com|vn|net|org|jp|sg|io)/)[^\s,;]*', re.I)
+GOI_QUA = re.compile(r'zalo|wa\.me|whatsapp|viber|tel|phone|sdt|mobile', re.I)  # đường dẫn mở cuộc gọi, khung chat: số bên trong vẫn là số điện thoại
+
+
+def _ngoai_le(s):
+    """Chữ cùng độ dài, che các con số chắc chắn không phải số điện thoại: ngày tháng, mã số công ty, mã đơn, mã bài trong đường dẫn."""
+    s = DUONG_DAN.sub(lambda m: m[0] if GOI_QUA.search(m[0]) else re.sub(r'\d', '_', m[0]), s or '')
+    return KHONG_PHAI.sub(lambda m: '_' * len(m[0]), s)
+
+
+def lien_he(s):
+    """Các số điện thoại, email có trong chữ, viết liền để so được với nhau."""
+    return {re.sub(r'[\s.()–-]', '', s[m.start():m.end()]).lower() for m in LIEN_HE.finditer(_ngoai_le(s))}
+
+
+def bo_lien_he(s):
+    """Chữ sau khi bỏ số điện thoại, email. Phần còn lại giữ nguyên."""
+    for m in reversed(list(LIEN_HE.finditer(_ngoai_le(s)))):
+        s = s[:m.start()] + '[đã bỏ liên lạc]' + s[m.end():]
+    return s
+
+
+def cam_lien_he(*cap):
+    """Mỗi cặp là (chữ mới, chữ đang có). Chỉ chặn liên lạc mới thêm: ghi chú cũ đã có thì vẫn sửa được ô khác, máy không tự xóa."""
+    if any(lien_he(moi) - lien_he(cu) for moi, cu in cap):
+        raise Loi('Không lưu số điện thoại, email của người bên khách. Chỉ ghi link LinkedIn ở hội đồng mua hàng')
+
 
 def thay_het(x):
     """Cả danh sách khách chỉ dành cho cấp quản lý: xem cả dự án và là người duyệt. Điều phối, kế toán xem cả dự án nhưng không duyệt nên không thấy."""
@@ -102,6 +138,7 @@ def _doc(x, b, g):
             M.doc_chon(d[k], ds, TEN[k])
     if not d['ten']:
         raise Loi('Nhập tên khách')
+    cam_lien_he(*((d[k], g.get(k)) for k in DAI))
     if la_ql(x):
         d |= dict(lam_id=M.doc_nguoi(db, b.get('lam_id', g.get('lam_id')), 'Người phụ trách', g.get('lam_id')), dt_id=dv_ht.doc_dt(db, b.get('dt_id', g.get('dt_id')), 'Lãnh đạo đại diện', g.get('dt_id')),
                   cd_id=M.doc_gan(db, 'cd', b.get('cd_id', g.get('cd_id')), g.get('cd_id')))
@@ -139,6 +176,7 @@ def doi_gd(x, b):
     k, gd = lay_sua(x, b.get('id')), doc_int(b.get('gd'), 'Giai đoạn', 0, len(GD) - 1)
     M.khop_ban(k, b, 'Khách này')
     ly_do, ngay = chuoi(b.get('ly_do'), 1000), doc_ngay(b.get('ngay') or hom_nay(), 'Ngày chuyển')
+    cam_lien_he((ly_do, ''))
     if gd == k['gd']:
         raise Loi(f'Khách đang ở giai đoạn {GD[gd]}')
     if gd >= THANG and len(ly_do) < 5:
@@ -172,6 +210,7 @@ def cham_diem(x, b):
         raise Loi('Nhập điểm ít nhất một phần')
     if len(ly_do) < 5:
         raise Loi('Ghi vì sao chấm như vậy, để người sau hiểu')
+    cam_lien_he((ly_do, ''))
     sua(x.db, 'dv_abm', k['id'], d | dict(diem_boi=x.user['id'], diem_luc=bay_gio(), diem_ly_do=ly_do, updated=bay_gio()))
     tong = tong_diem(d)
     phan = ', '.join(f"{ten.lower()} {d['d_' + t] if d['d_' + t] is not None else 'chưa chấm'}/{cao}" for t, (ten, cao) in TIEU_CHI.items())

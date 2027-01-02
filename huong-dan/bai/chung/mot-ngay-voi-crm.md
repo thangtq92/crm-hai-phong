@@ -31,7 +31,7 @@ ghi | [[Ghi kết quả]] | Bấm ngay khi vừa gác máy.
 
 Chưa biết bắt đầu từ ai thì nhìn thẻ [[Việc kế tiếp]] ở đầu màn. Đó là khách nên làm trước nhất.
 
-Dự án Msmile có thêm hàng [[Nhóm khách]] ngay trên danh sách. Bấm một ô là chỉ còn việc của nhóm đó, bấm lại để xem hết:
+Có dự án bán hàng bật thêm hàng [[Nhóm khách]] ngay trên danh sách. Bấm một ô là chỉ còn việc của nhóm đó, bấm lại để xem hết:
 
 - Khách cũ chăm lại: lần nhận hàng gần nhất đã hơn {{du_an/msmile/gop.py:MOC_NHOM_MUA[0]}} ngày, hôm nay có việc gọi hoặc nhắn.
 - Khách mới nhận hàng: nhận hàng trong khoảng đó.
@@ -49,9 +49,9 @@ Menu bên trái xếp mỗi nhóm một chủ đề: [[Hằng ngày]], [[Đơn v
 
 Không nhớ một chức năng nằm ở đâu thì bấm [[Tìm chức năng]] ở đầu menu, trên máy tính có thể bấm phím Ctrl và K. Hộp hiện ra xếp đủ mọi chức năng theo từng nhóm, kể cả phần nhỏ nằm trong từng màn. Gõ vài chữ, không cần dấu, rồi bấm vào dòng cần tới. Chức năng bạn chưa được mở quyền thì không hiện.
 
-Màn nào mở nhiều thì ghim lên đầu menu, nhiều nhất 6 màn. Bấm [[Ghim menu]] ở đầu menu, tích các màn cần, bấm mũi tên lên để xếp thứ tự rồi [[Lưu]]. Mỗi dự án có danh sách ghim riêng, đổi máy vẫn còn. Trên điện thoại, màn đã ghim được giữ chỗ trước ở thanh dưới.
+Màn nào mở nhiều thì ghim lên đầu menu, nhiều nhất 6 màn. Bấm [[Ghim menu]] ở đầu menu, tích các màn cần, bấm mũi tên lên để xếp thứ tự rồi [[Lưu]]. Mỗi dự án có danh sách ghim riêng, đổi máy vẫn còn. Khu Quản trị và Trang làm việc cũng ghim được, mỗi nơi một danh sách. Trên điện thoại, màn đã ghim được giữ chỗ trước ở thanh dưới.
 
-Quản lý dự án đặt được danh sách ghim sẵn cho từng vai trò ở ô [[Áp dụng cho]]. Ai đã tự ghim thì giữ của mình. Ghim không mở thêm quyền: màn bạn không được xem thì không hiện.
+Quản lý dự án đặt được danh sách ghim sẵn cho từng vai trò ở ô [[Áp dụng cho]]. Ở khu Quản trị và Trang làm việc thì Chủ hệ thống đặt. Ai đã tự ghim thì giữ của mình. Ghim không mở thêm quyền: màn bạn không được xem thì không hiện.
 
 Muốn menu rộng hay hẹp hơn thì đưa chuột tới mép phải của menu rồi kéo. Bấm đúp vào mép đó là về như cũ. Mỗi dự án nhớ một độ rộng riêng trên máy bạn đang dùng.
 
@@ -122,7 +122,7 @@ Xem mục [[3 ngày tới]] để biết mai có đông không. Trưởng nhóm 
 Khối [[Cần bạn quyết]] nằm sẵn ở cột bên phải trên máy tính. Màn hẹp hoặc điện thoại thì bấm nút cùng tên để mở. Trả lời sớm thì sale không phải để khách chờ.
 
 :::hinh ban-quyet Mọi việc đang chờ quản lý, gom một chỗ
-so | Phiếu xin giảm giá | Số tiền, lý do, tên sale và khách đã mua mấy đơn.
+so | Phiếu xin giảm giá, thu thiếu | Số tiền, lý do, tên sale và khách đã mua mấy đơn. Đơn đổi hàng thu thiếu cũng nằm ở đây.
 nut | [[Từ chối]], [[Đồng ý]] | Chạm một lần là sale nhận được trả lời.
 giao | [[Giao khách]] | Khách chưa có ai phụ trách. Giao ngay kẻo không ai gọi.
 don | [[Đang dồn việc quá hạn]] | Ai đang trễ nhiều. Hỏi xem cần san bớt việc không.

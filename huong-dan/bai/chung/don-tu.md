@@ -25,7 +25,9 @@ con | Phép còn | Còn mấy ngày, đã nghỉ mấy ngày. Xem trước khi x
 cho | Đơn của bạn | Đơn nào đang chờ, đơn nào đã duyệt.
 :::
 
-Đổi ý thì bấm [[Rút đơn]] khi đơn còn chờ. Trên điện thoại, chạm vào đơn để mở rồi bấm nút này. Đơn nghỉ đã duyệt cũng rút được nếu chưa tới ngày.
+Đổi ý thì bấm [[Rút đơn]] khi đơn còn chờ. Trên điện thoại, chạm vào đơn để mở rồi bấm nút này. Đơn đã duyệt cũng rút được nếu chưa tới ngày.
+
+Đơn đã duyệt và đã tới ngày thì nhờ Quản trị nhân sự hủy, có ghi lý do. Riêng đơn bổ sung giờ công đã duyệt thì giờ đã vào công, cần đổi thì nhờ quản lý sửa giờ ở Bảng công. Tháng đã chốt công thì không hủy được nữa.
 
 ## Gửi đơn
 
@@ -48,7 +50,9 @@ Chị Lan còn 10 ngày phép, xin nghỉ sáng thứ Ba để đi khám. Chị 
 
 ## Duyệt đơn
 
-Người duyệt là quản lý trực tiếp, trưởng phòng hoặc Quản trị nhân sự. Không ai tự duyệt đơn của mình, trừ Chủ hệ thống.
+Quản lý trực tiếp, cấp trên của quản lý đó, trưởng phòng và Quản trị nhân sự đều duyệt được. Một người duyệt là xong. Không ai tự duyệt đơn của mình, trừ Chủ hệ thống.
+
+Lúc duyệt, CRM tính lại số phép còn. Hết phép thì CRM không cho duyệt, bạn từ chối và nhắn người đó gửi lại đơn nghỉ không lương.
 
 :::hinh ns-don-duyet Đọc phần chữ nhỏ trên thẻ trước khi duyệt
 tab | [[Chờ duyệt]] | Con số bên cạnh là số đơn đang đợi bạn.
@@ -64,13 +68,14 @@ duyet | [[Duyệt]] | Đơn bổ sung giờ được duyệt thì giờ tự và
 :::quan-ly
 Phần này dành cho Quản trị nhân sự và Chủ hệ thống, trong trang Quản trị, màn Đơn từ, mục [[Ngày lễ và phép]].
 
-- Mức phép chung lúc đầu là {{trung_tam/ns_nen.py:CAI_DAT[phep_nam]}} ngày một năm. Bấm [[Đổi mức chung]] để sửa.
+- Mức phép chung lúc đầu là {{trung_tam/ns_nen.py:CAI_DAT[phep_nam]}} ngày một năm. Bấm [[Đổi mức chung]] để sửa. Mức mới tính từ năm nay, các năm trước giữ mức cũ.
 - Người vào làm giữa năm được tính phép theo số tháng làm việc.
 - Đổi ca của một người thì đơn nghỉ của họ tự tính lại số công theo ca mới. Ngày nghỉ thuộc tháng đã chốt công giữ nguyên, phép còn lại cũng vậy. Mở chốt thì tính lại.
 - Bấm vào tên một người để cộng, trừ phép hoặc đặt mức riêng. Mức riêng thấp hơn số đã nghỉ thì CRM báo phép sẽ âm mấy ngày và hỏi lại trước khi lưu.
 - Nhập đủ ngày lễ từ đầu năm. Ngày lễ vẫn hưởng lương, không ai phải gửi đơn nghỉ.
+- Ngày lễ rơi đúng ngày nghỉ trong tuần của ca thì vẫn là ngày nghỉ. CRM không cộng thêm công và không tự xếp ngày nghỉ bù.
 :::
 
 :::do
-Mục Chờ duyệt về 0 trước khi hết ngày.
+Mục Chờ duyệt về 0 trước khi hết ngày. Chủ hệ thống còn thấy ở đây đề nghị đổi giờ ca của người đang làm chính ca đó: xem giờ cũ, giờ mới rồi bấm [[Duyệt]] hoặc [[Từ chối]].
 :::

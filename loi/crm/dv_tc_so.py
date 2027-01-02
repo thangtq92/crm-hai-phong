@@ -44,4 +44,4 @@ def qua_tran(db, cao, da_tinh=False):
 def het_lan(db, da_tinh=False):
     """Như qua_tran nhưng chỉ xét số lượt: cho cổng phien, vốn không tốn tiền API nên hết trần tiền vẫn chạy."""
     h = han(db)
-    return '' if da_tinh or h['lan'] < h['tran_lan'] else f"Hôm nay đã mở {h['lan']} lượt, thêm nữa là quá trần {h['tran_lan']} lượt mỗi ngày. Mai chạy tiếp, nhờ quản lý nâng trần, hoặc chọn Tự chép rồi dán"
+    return '' if da_tinh or h['lan'] < h['tran_lan'] else f"Hôm nay đã mở {h['lan']} lượt, thêm nữa là quá trần {h['tran_lan']} lượt mỗi ngày. Mai gửi lại, nhờ quản lý nâng trần, hoặc chọn Tự chép rồi dán"

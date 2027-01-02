@@ -20,6 +20,9 @@ DS = {
     'luong': ('Nhân sự', 'Bảng lương', 'Tính, duyệt, gửi phiếu lương', (), ('bang-luong', 'phieu-luong'), ('/tt/api/ns/luong',), 'cham-cong'),
 }
 MOI = tuple(DS)
+# Việc giao trong chat có thể kèm phiếu chi tiết. Gói có Chat mà chưa có Mục tiêu và giao việc vẫn mở, nhận, báo xong, duyệt được các phiếu đó.
+# Chỉ gồm đường làm trên phiếu đã có; đặt việc ngoài chat, bảng việc, tổng hợp, mẫu vẫn thuộc Mục tiêu và giao việc.
+PHIEU_CHAT = frozenset('/tt/api/viec/' + k for k in ('mot', 'buoc', 'anh', 'tep', 'gon', 'tu-chat', 'muc', 'loi', 'lui', 'lui-duyet'))
 _DU_AN = re.compile(r'/[a-z][a-z0-9-]{1,30}(/api/.*)')
 
 
@@ -51,6 +54,12 @@ def cua(d):
             return None
         d = m[1]
     return next((k for k, v in DS.items() if any(d == p or d.startswith(p + '/') for p in v[5])), None)
+
+
+def duoc_goi(d, co):
+    """None nếu các tính năng co đủ để gọi đường d, không thì khóa tính năng còn thiếu."""
+    k = cua(d)
+    return None if not k or k in co or d in PHIEU_CHAT and 'chat' in co else k
 
 
 def cho_man():

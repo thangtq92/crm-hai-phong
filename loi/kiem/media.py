@@ -187,6 +187,9 @@ def kiem_video(t, v, ko, dv):
     ko('chưa duyệt thì chưa nhập số', a.post('media/kq/so', id=k, xem=10), (409,))
     ko('chưa duyệt thì chưa vào lịch đăng', ql.post('media/kq/lich', id=k, kenh=[1]), (409,))
     ok('duyệt video', ql.post('media/kq/duyet', id=k, nguon=NGUON)[0] == 200 and xem()['bai']['buoc'] == 5)
+    r = a.post('media/lenh', id=v)
+    ko('video đã duyệt thì không tạo lệnh làm lại', r, (409,))
+    ok('bước và lời duyệt còn nguyên', 'Rút lời duyệt' in str(r[1].get('loi')) and xem()['bai']['buoc'] == 5 and xem()['kq'][0]['tt'] == 1, (r, xem()['bai']['buoc']))
     ok('rút lời duyệt rồi duyệt lại được', ql.post('media/kq/mo_lai', id=k)[0] == 200 and xem()['bai']['buoc'] == 4 and ql.post('media/kq/duyet', id=k, nguon=NGUON)[0] == 200)
 
     # Lịch đăng

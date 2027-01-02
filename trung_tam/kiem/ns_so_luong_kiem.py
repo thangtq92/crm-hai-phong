@@ -1,8 +1,9 @@
-"""Kiểm con số công, phép, lương cùng nghĩa giữa các màn và lúc duyệt: duyệt đúng bản đã trình, Công tháng này bằng Bảng công, phép lúc chốt và hiện nay, Ngoài giờ của tháng đã chốt,
+"""Kiểm con số công, phép, lương cùng nghĩa giữa các màn và lúc duyệt: Công tháng này bằng Bảng công, phép lúc chốt và hiện nay, Ngoài giờ của tháng đã chốt,
 người thiếu trong bảng công đã chốt, phép âm, nhãn. Dữ liệu dựng. Chạy: python -X utf8 -B trung_tam/kiem/ns_so_luong_kiem.py"""
 import json
 import os
 import re
+import sys
 
 from ns_bang_cong_doc import cung_luc, doc_xlsx
 from ns_chung import GOC, May
@@ -18,6 +19,9 @@ def js(ten):
 
 with May(0) as m:
     v, kt = m.nv, m.kt
+    os.environ.update(HP_DU_LIEU=m.tam, HP_DU_AN=os.path.join(m.tam, 'du_an'), HP_NS_KIEM='1')
+    sys.path.insert(0, GOC)
+    from trung_tam import ns_luong_luat as LL, toan_canh
     chu, hr, gd, a, tn = (m.nguoi(i) for i in ('chu', 'hr', 'gd', 'a', 'tn'))
     db = m.db()
     db.isolation_level = None
@@ -54,7 +58,7 @@ with May(0) as m:
     db.execute("UPDATE nhan_vien SET ngay_vao='2025-01-01' WHERE id=?", (v['tn'],))
     kt('màn ghi rõ gồm lễ và phép', 'Công hưởng lương trên công chuẩn cả tháng, gồm cả ngày lễ và phép đã duyệt' in js('trang-toi'))
 
-    # ---------- Duyệt đúng bản đã trình ----------
+    # ---------- Trình bảng lương, phần so dấu nằm ở ns_luong_le_kiem.py ----------
     m.gio(TU)
     for t in ('hr', 'gd', 'tn', 'a', 'b', 'c', 'kt'):
         cham(t, lam)
@@ -65,23 +69,8 @@ with May(0) as m:
     kt('chốt công tháng 2', hr.post(B + 'chot', {'thang': T, 'van_chot': True, 'ly_do': 'Bài kiểm'})[1].get('ok'))
     D = bang()
     kt('trình', gui('trinh', D, ktn)[0] == 200 and not bang()['trinh']['lech'] and bang()['duoc']['chot'])
-    ktn.post(L + 'khoan-bo', {'nv': v['a'], 'id': x['id']}), khoan('b', 1_000_000)
-    D2 = bang()
-    kt('chuyển tạm ứng từ a sang b: tổng như cũ mà vẫn báo đã đổi ở 2 người', D2['tong_ct'] == D['tong_ct'] and D2['trinh']['lech'] and D2['trinh']['cau'].startswith('Bảng lương đã đổi ở 2 người sau khi trình. Kế toán cần trình lại') and D2['trinh']['ai'] == ['Người a', 'Người b'] and not D2['duoc']['chot'], D2['trinh'])
-    for ten, D_ in (('màn mới tải', D2), ('màn đang mở từ trước', D)):
-        r = gui('chot', D_, gd)
-        kt('Giám đốc không duyệt được bản khác bản đã trình, ' + ten, r[0] in (400, 409) and not db.execute('SELECT 1 FROM luong_chot').fetchone(), r)
-    kt('máy cũ chỉ gửi tổng cũng không duyệt được', gd.post(L + 'chot', {'thang': T, 'tong': D2['tong_ct']})[1]['loi'] == 'Bảng lương đã đổi ở 2 người sau khi trình. Kế toán cần trình lại')
-    kt('Kế toán đang xem bản cũ thì không trình được bản mới', gui('trinh', D, ktn)[0] == 409)
-    kt('Chủ hệ thống đang xem bản cũ thì không duyệt thẳng được bản mới', gui('chot', D, chu)[0] == 409)
-    b_ = db.execute("SELECT id FROM khoan_luong WHERE nv_id=? AND bo=0", (v['b'],)).fetchone()[0]
-    ktn.post(L + 'khoan-bo', {'nv': v['b'], 'id': b_}), khoan('a', 1_000_000)
-    kt('nhập lại đúng như lúc trình thì hết lệch', not bang()['trinh']['lech'] and bang()['dau'] == D['dau'], bang()['trinh'])
-    db.execute("UPDATE luong_trinh SET dau=''")
-    D = bang()
-    kt('bảng trình từ bản cũ chưa có dấu: báo trình lại bằng câu dễ hiểu', D['trinh']['lech'] and 'trình lại một lần' in D['trinh']['cau'] and not D['duoc']['chot'] and 'trình lại một lần' in gui('chot', D, gd)[1]['loi'] and D['duoc']['trinh'] is False and bang(ktn)['duoc']['trinh'], D['trinh'])
-    kt('trình lại là duyệt được', gui('trinh', D, ktn)[0] == 200 and bang()['duoc']['chot'])
-    kt('màn gửi dấu của bảng đang xem', 'dau: D.dau' in js('ns-luong'))
+    dau = json.loads(db.execute('SELECT dau FROM luong_trinh').fetchone()[0])
+    kt('bảng đã trình ở bản 15.0 vẫn khớp: dấu không tính ô thêm để ghi phép nhân', dau[str(v['a'])] == LL.dau_nguoi([{'nv': {'id': v['a']}, 'k': (k := nguoi(v['a'])['dong']['k']) | {'them': [{i: o for i, o in x.items() if i != 'luong'} for x in k['them']]}}])[str(v['a'])] and k['them'])
 
     # ---------- Người không có trong bảng công đã chốt ----------
     so_cu = {r['nv']['id']: r['k'] for r in bang()['ds']}
@@ -155,10 +144,6 @@ with May(0) as m:
     kt('phiếu lương: lương ÷ giờ của tháng × phút × hệ số ra đúng tiền làm thêm', int(x['luong'] * x['phut'] * x['he_so'] / (round(k['gio'] * 60) * 100) + .5) == x['tien'] and 'x.luong' in js('ns-luong'), (k['gio'], x))
     kt('Excel lương ghi Công chuẩn cả tháng', 'Công chuẩn cả tháng' in doc_xlsx(ktn.get(f'{L}excel?thang={T}')[1])[0] and not re.search(r'công chuẩn(?! cả tháng)', js('ns-luong'), re.I))
     db.execute("UPDATE muc_luong SET bo=1 WHERE nv_id IN(?,?)", (v['c'], v['tn']))
-    import sys
-    os.environ.update(HP_DU_LIEU=m.tam, HP_DU_AN=os.path.join(m.tam, 'du_an'), HP_NS_KIEM='1')
-    sys.path.insert(0, GOC)
-    from trung_tam import toan_canh
     r, D = toan_canh._tinh_luong('2027-03'), bang(t='2027-03')
     kt('Chi phí lương ở Tổng quan nói còn mấy người chưa có mức lương', r['tong'] == D['cong_tien']['chi_phi'] and r['chua_muc'] == D['tong'] - D['co_luong'] >= 2 and r['dang_chay'] and not toan_canh._tinh_luong(T)['dang_chay'], (r, D['tong'], D['co_luong']))
     kt('nhãn tạm tính nói gồm lễ, phép đã duyệt sắp tới', all('ngày lễ và phép đã duyệt sắp tới' in js(i) for i in ('tong-quan', 'ns-luong')) and 'chưa có mức lương' in js('tong-quan'))

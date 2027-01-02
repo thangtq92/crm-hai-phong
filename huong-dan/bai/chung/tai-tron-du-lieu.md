@@ -26,7 +26,7 @@ tao | [[Tạo và tải]] | Bấm xong vẫn dùng CRM bình thường trong lú
 
 Dưới nút tải có số dòng của từng bảng. So với số ở màn Khách hàng, Đơn hàng để chắc là đủ.
 
-Mỗi gói giữ trên máy chủ một giờ rồi tự xóa, tải lại được tối đa {{trung_tam/goi_roi_di.py:MOI_GOI}} lần. Trong 24 giờ tạo được {{trung_tam/goi_roi_di.py:MOI_NGAY}} gói, tính chung cả công ty.
+Mỗi gói giữ trên máy chủ một giờ rồi tự xóa, tải lại được tối đa {{trung_tam/goi_roi_di.py:MOI_GOI}} lần. Trong 24 giờ tạo được {{trung_tam/goi_roi_di.py:MOI_NGAY}} gói, tính chung cả công ty. Chỉ tải được ở đúng lần đăng nhập đã tạo gói. Đã đăng xuất hoặc sang máy khác thì tạo gói mới.
 
 ## Trong tệp có gì, không có gì
 

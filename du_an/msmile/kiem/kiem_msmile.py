@@ -145,6 +145,19 @@ def nghiep_vu(db):
     for d in ('/api/khach?trong_kho=1', '/api/khach', '/api/viec'):
         ok('marketing không thấy khách ở ' + d, '09000000' not in json.dumps(goi('marketing', d)[1]))
 
+    # Khách tách hai đơn trong một ngày: số đơn là 2 mà chỉ một lần mua, như Dashboard
+    lai = lambda: (goi('quanly', '/api/khai_thac/goi_hom_nay')[1]['thong_ke']['mua_lai'], goi('quanly', f'/api/bao_cao?tu={ng(-60)}&den={ng(0)}')[1]['tong']['khach_mua_lai'])  # noqa: E731
+    truoc = lai()
+    c.execute("INSERT INTO customers(id,name,phone,owner_id,status,created,updated,so_don_mua,tien_mua,mua_cuoi) VALUES(990,'Khách thử','0',2,'Đang CSKH',?,?,2,500000,?)", (ng(-9), ng(-9), ng(-9)))
+    for i in (990, 991):
+        c.execute("INSERT INTO orders(id,customer_id,user_id,subtotal,total,receiver,phone,address,pay,eta,status,created,delivered,hang) VALUES(?,990,2,250000,250000,'A','0','x','COD',?,'Giao thành công',?,?,'x')", (i, ng(-9), ng(-9) + 'T10:00:00', ng(-9)))
+    c.commit()
+    mot_ngay = lai()
+    c.execute('UPDATE orders SET created=? WHERE id=991', (ng(-5) + 'T10:00:00',)); c.commit()
+    hai_ngay = lai()
+    ok('hai đơn cùng ngày: Khai thác và Dashboard đều chưa tính là mua lại, khác ngày thì cả hai tính', mot_ngay == truoc and hai_ngay == (truoc[0] + 1, truoc[1] + 1), (truoc, mot_ngay, hai_ngay))
+    c.execute('DELETE FROM orders WHERE customer_id=990'); c.execute('DELETE FROM customers WHERE id=990'); c.commit()
+
     s, r = goi('sale', '/api/khai_thac/goi_hom_nay')
     ok('khai thác chỉ khách của mình', s == 200 and all(k['owner_id'] == 2 for k in r['ds']) and r['ds'])
     t = r['thong_ke']

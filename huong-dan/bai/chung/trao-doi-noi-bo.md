@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: trung_tam/nv_ai_nhom.py, trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py, trung_tam/nv_ai_noi.py, trung_tam/nv_ai_khoa.py, trung_tam/nv_ai_loc.py, trung_tam/web/js/pl-ai-noi.js, trung_tam/yc_tro_ly.py
+tep: trung_tam/nv_ai_giao.py, trung_tam/nv_ai_tin.py, trung_tam/nv_ai_chuong.py, trung_tam/nv_ai_nhan.py, trung_tam/nv_ai_nhom.py, trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py, trung_tam/nv_ai_noi.py, trung_tam/nv_ai_khoa.py, trung_tam/nv_ai_loc.py, trung_tam/web/js/pl-ai-noi.js, trung_tam/yc_tro_ly.py, trung_tam/viec_ket.py, trung_tam/web/js/viec-ket.js
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -46,14 +46,21 @@ Gửi quá nhiều tin trong vài giây, hoặc lặp đi lặp lại một câu
 Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat, có mạng lại CRM tự gửi tiếp, không ra hai tin. Tin nào CRM không nhận thì có nút [[Gửi lại]]. Máy dùng chung mà người khác đã đăng nhập thì tin đang chờ của bạn chưa gửi, không ra tên người kia. Đăng nhập lại tài khoản của bạn rồi bấm gửi lại. Chữ đang gõ dở được giữ riêng cho từng cuộc trò chuyện trên máy đó, đăng xuất thì xóa.
 :::
 
-Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI kèm vai, hoặc nhãn Người. Mỗi nhân sự AI có tên người riêng, ví dụ Phan Trung Kiên, Kiểm thử. Nhân sự AI chào người mới, sáng chia việc, trong ngày giao chỗ nào đang kẹt, cuối ngày tổng kết.
+Nhóm nào có nhân sự AI thì cạnh tên có nhãn AI kèm vai, hoặc nhãn Người. Mỗi nhân sự AI có tên người riêng, ví dụ Phan Trung Kiên, Kiểm thử. Nhân sự AI chào người mới, trong ngày nhắc người phụ trách chỗ nào đang kẹt, sáng và cuối ngày điểm việc.
+
+Tin có nhắc bạn kèm nút [[Tôi nhận]] là việc đang chờ bạn:
+- Bấm [[Mở để làm]] để xem, bấm [[Tôi nhận]] khi bạn làm. Chỉ bạn bấm được, bấm lại không đổi giờ nhận.
+- Không làm được thì bấm [[Không nhận]], ghi lý do ngắn. Lý do chỉ gửi Chủ hệ thống, nhóm không thấy.
+- Đã nhận mà không làm tiếp được thì bấm [[Trả lại việc]], cũng ghi lý do.
+- Việc đã chuyển cho người khác thì bạn có chuông báo và nút ở tin cũ không còn.
+- Chỗ gợi ý trong tin là của nhân sự AI, bạn quyết cách làm.
 
 Giao việc cho nhân sự AI ngay trong nhóm của họ:
 - Gõ @ rồi gõ tên hoặc vai, ví dụ @kiên hay @kiểm thử, chọn người, viết kèm việc cần làm. Việc vào Sổ yêu cầu ở ngăn Chờ duyệt, người đó trả lời mã việc. Được duyệt, đội nhận, làm xong đều báo lại trong đúng chủ đề.
 - Việc giao cho đội Marketing, Media, Quảng cáo chạy ở Trợ lý chuyên môn của dự án. Còn thiếu ô nào thì người đó hỏi lại trong chủ đề, trả lời mỗi ô một dòng, ví dụ Chủ đề bài: quản lý kho. Muốn bỏ thì trả lời Bỏ. Được duyệt là CRM mở việc trong vài phút, gửi link, rồi báo khi chờ duyệt, xong hoặc vướng.
 - Việc đã duyệt từ trước khi có cách làm này không tự mở. Người duyệt bản vào Duyệt việc, ngăn Chờ đội nhận, bấm [[Mở ở dự án]] ở từng việc cần làm. Dự án đang tắt thì dòng việc ghi CRM thử lại lúc mấy giờ, không phải bấm lại.
 - Muốn chạy ở dự án khác thì viết đúng tên dự án đó trong tin, bạn phải có hồ sơ ở đó. Nhắc tên Leader của đội thì cả chuỗi việc chạy lần lượt.
-- Nhắc tên rồi hỏi tới đâu rồi: người đó trả lời các việc đang giữ.
+- Nhắc tên rồi hỏi tới đâu rồi: người đó trả lời việc bạn giao đang tới đâu, chỗ kẹt nào đã có người nhận, chỗ nào chưa.
 - Chào cả nhóm: Leader của đội trả lời tình hình chung.
 
 Hỏi nhân sự AI bằng lời thường: gõ @ chọn tên, viết câu hỏi, ví dụ Theo bạn nên viết bài về kho trước hay về sản xuất trước? Người đó trả lời trong đúng chủ đề. Phần này chỉ chạy khi người duyệt bản đã bật. Chưa bật, hoặc tháng này hết mức tiền, thì nhân sự AI nói rõ và chỉ trả lời theo sổ việc.
@@ -94,6 +101,8 @@ xoa | [[Xóa]] | Chỉ ẩn ở phía bạn.
 
 Nhắn nhầm thì dùng Thu hồi. Muốn khung chat của mình gọn lại thì dùng Xóa. Cả hai đều không lấy lại được.
 
+Gõ sai thì bấm [[Sửa]] ở tin của mình, không cần thu hồi. Tin chuyển tiếp thì không sửa được. Tin giao việc đã có phiếu chi tiết mà việc chưa xong thì mở phiếu, hủy việc trước rồi mới thu hồi được tin.
+
 Công ty bật lời khen thì bảng thao tác có thêm nút [[Khen]], để khen người viết tin hoặc người đã làm xong việc trong tin. Cách khen xem [Trang của tôi](trang-cua-toi).
 
 Mỗi cuộc trò chuyện ghim được 5 tin. Ai trong nhóm cũng ghim được, còn bỏ ghim thì là người đã ghim hoặc trưởng nhóm. Nhắn riêng thì cả hai người đều bỏ được.
@@ -104,7 +113,9 @@ nut | Thanh thao tác | [[Chép]], [[Chuyển tiếp]], [[Thu hồi]], [[Xóa]] 
 huy | [[Hủy chọn]] | Trở lại nhắn tin.
 :::
 
-Chép nhiều tin thì mỗi tin có kèm tên người nhắn và giờ. Mỗi lần chọn được 50 tin, chuyển tiếp được 20 tin.
+Chép nhiều tin thì mỗi tin có kèm tên người nhắn và giờ. Mỗi lần chọn được 50 tin, chuyển tiếp được 20 tin, tới nhiều nhất 10 nơi.
+
+Tìm tin cũ: gõ vài chữ vào ô [[Tìm người, nhóm, tin]] ở đầu danh sách, không cần dấu. Chỉ tìm trong một cuộc trò chuyện thì mở cuộc đó, bấm hình kính lúp [[Tìm trong cuộc trò chuyện này]]. CRM chỉ tìm ở nơi bạn đang có mặt.
 
 :::luu-y
 Nút Thu hồi mờ đi khi trong các tin đã chọn có tin của người khác. Việc bạn chưa làm xong thì chưa xóa được, để không quên việc.
@@ -134,7 +145,7 @@ CRM nhắc trước hạn 30 phút và khi tới hạn. Người nhận thả �
 
 Việc này cũng hiện ở màn Việc của tôi của người làm, chung chỗ với việc quản lý giao, xem [Nhận và báo xong việc được giao](viec-duoc-giao). Đánh dấu xong ở chỗ nào thì chỗ kia cũng xong.
 
-Đã giao nhanh rồi mới cần ghi thêm thì bấm [[Chi tiết]] cạnh tên người làm. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo.
+Đã giao nhanh rồi mới cần ghi thêm thì bấm [[Chi tiết]] cạnh tên người làm. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo. Gói phần mềm chỉ có Chat thì phiếu không có nút Sửa, Thêm việc con, Chia sẻ.
 
 :::luu-y
 Phiếu chép lại lời việc trong chat. Quản lý của người làm, Giám đốc và Chủ hệ thống đọc được phiếu, kể cả khi việc giao qua tin nhắn riêng.
@@ -196,5 +207,7 @@ Trưởng nhóm mở [[Thông tin nhóm]], chọn [[Tin hệ thống vào nhóm]
 Nhóm của một dự án chỉ nhận được tin của chính dự án đó.
 
 :::quan-ly
-Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa.
+Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa. Việc người khác đã giao cho họ trong nhóm vẫn nằm ở Việc của tôi và vẫn nhắc hạn, tới khi người giao đánh dấu xong hoặc thu hồi. Lời việc sửa sau lúc họ rời, bình luận viết sau đó thì họ không đọc được.
+
+Người giao và người nhận cùng rời nhóm thì việc hiện ở Việc của tôi của trưởng nhóm, mục [[Việc nhóm không còn ai theo]]. Bấm [[Giao lại]] để chọn người khác trong nhóm, hoặc [[Đóng việc]] và ghi lý do. Chủ hệ thống cũng xử lý được, nhưng không đọc được lời việc nếu không ở trong nhóm.
 :::

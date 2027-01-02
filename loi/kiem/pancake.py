@@ -234,6 +234,11 @@ def kiem(t):
     d = ql.get(G)[1]
     ok('màn báo: chưa khớp, chưa nối', d['so_sp'] == 1 and [(v['ten'], v['uid']) for v in d['nv']] == [('Người bán A', None)], d)
     ok('nối nhân viên: giao khách, tính doanh số cho người đó', ql.post(G + '/nv', id='u-1', uid=t.id1)[1].get('so_don') == 1 and crm(a, 'user_id') == t.id1 and t.xem(ca)['khach']['owner_id'] == t.id1)
+    t.sql('UPDATE users SET active=0,nhan_thay=? WHERE id=?', t.id2, t.id1)
+    kb = don('+84 903.000.077', 0, [mon('goi', 1)], assigning_seller={'id': 'u-1', 'name': 'Người bán A'})
+    lay()
+    ok('người bán đã khóa: khách mới về người nhận bàn giao, đơn vẫn đứng tên người bán', (t.xem(khach(kb))['khach']['owner_id'], crm(kb, 'user_id')) == (t.id2, t.id1), (t.xem(khach(kb))['khach']['owner_id'], crm(kb, 'user_id'), t.id1, t.id2))
+    t.sql('UPDATE users SET active=1,nhan_thay=NULL WHERE id=?', t.id1)
     x = ql.get(G + '/sp')[1]
     ok('bảng khớp sản phẩm, chưa khớp đứng đầu', x['tong'] == 3 and x['ds'][0]['ma'] == '' and x['ds'][0]['ten'] == 'Hàng LA1', x)
     ok('mã CRM không có thì chặn', ql.post(G + '/sp', ma_ngoai='v-LA1', ma='khong-co')[0] == 400)

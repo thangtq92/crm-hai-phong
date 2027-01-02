@@ -20,7 +20,7 @@ Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. 
 | [[Hoàn, hủy về trong kỳ]] | Đơn bị hủy, hoàn về trong kỳ đó, kể cả đơn lên từ trước. Có ở Dashboard và Báo cáo |
 | Khách đã mua | Khách từng nhận hàng, gồm cả đơn ở sổ cũ trước khi dùng CRM |
 | Lãi | Chỉ tính khi mọi đơn đã nối đủ món và có giá vốn. Còn thiếu thì màn ghi thiếu bao nhiêu đơn |
-| [[Khách mua lại]] | Doanh thu từ đơn thứ hai trở đi của mỗi khách |
+| [[Khách mua lại]] | Doanh thu từ đơn lên sau ngày mua đầu của mỗi khách. Nhiều đơn trong ngày đầu là một lần mua |
 
 Đơn đổi hàng không đếm là một đơn mới, nhưng tiền khách trả thêm vẫn cộng vào doanh thu. Số điện thoại khách vừa để lại mà chưa chọn món thì chưa phải đơn.
 
@@ -47,6 +47,16 @@ hoan | [[Hoàn, hủy về trong kỳ]] | Đơn không thành. Số này nằm n
 :::
 
 Người nói 41 triệu, người nói 23 triệu thì có thể cả hai đều đúng: một người đọc doanh thu, một người đọc tiền đã thu.
+
+## Cần thu gồm những đơn nào
+
+Nút [[Cần thu]] ở màn Đơn hàng gồm đơn đã giao mà tiền chưa về, và đơn chuyển khoản mà tiền chưa vào, tính mọi ngày.
+
+Dự án đếm riêng đơn chờ xác nhận thì có thêm dòng [[Chờ xác nhận chuyển khoản]]. Đơn nằm ở đó chưa cộng vào doanh thu nên cũng chưa nằm trong Cần thu. Xác nhận đơn ở POS Cake xong, đơn tự sang Cần thu. Dashboard, Báo cáo Doanh số và màn Đơn hàng dùng chung cách đếm này.
+
+:::vi-du
+Một đơn đã xác nhận còn thu 500.000đ, một đơn chuyển khoản chờ xác nhận 300.000đ. Cần thu ghi 500.000đ, Chờ xác nhận chuyển khoản ghi 300.000đ.
+:::
 
 ## Hay lệch ở đâu
 

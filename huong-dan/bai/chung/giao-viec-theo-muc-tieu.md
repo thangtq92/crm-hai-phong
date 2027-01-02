@@ -56,6 +56,8 @@ Mỗi quý, cả công ty đặt tối đa 3 mục tiêu. Từng dự án, từn
 | Bán hàng | Doanh số, số đơn bán, khách mới, doanh số từ khách mua lại, tỷ lệ đơn hoàn hủy, việc chăm khách đúng hẹn, khách đã mua quay lại mua tiếp, giá trị một đơn, tiền quảng cáo trên doanh số, khách nhắn tin từ quảng cáo |
 | Dịch vụ | Hạng mục được nghiệm thu, làm xong đúng hạn, được duyệt ngay lần đầu, chỉ số cam kết với khách đạt mức |
 
+Khách đã mua quay lại mua tiếp là khách có từ hai lần mua. Nhiều đơn cùng ngày là một lần.
+
 Con số khác, như số video, thì người đứng tên tự nhập. Mục tiêu của phòng, của người chỉ cộng phần họ làm ra, với số tách được theo người như doanh số, số đơn.
 
 :::vi-du
@@ -64,7 +66,7 @@ Mục tiêu quý: bán được nhiều hơn cho khách đã mua. Ba kết quả
 
 ### Trưởng phòng đề xuất mục tiêu
 
-Trưởng phòng và người quản lý trực tiếp có nút [[Đề xuất mục tiêu]] cho phòng mình, người mình quản lý. Giám đốc hoặc Chủ hệ thống bấm [[Duyệt]] thì mục tiêu mới có hiệu lực. Bấm [[Trả lại]] thì phải ghi cần sửa gì, người đề xuất sửa rồi gửi lại. Không ai tự duyệt đề xuất của mình.
+Trưởng phòng và người quản lý trực tiếp có nút [[Đề xuất mục tiêu]] cho phòng mình, người mình quản lý. Giám đốc hoặc Chủ hệ thống bấm [[Duyệt]] thì mục tiêu mới có hiệu lực. Bấm [[Trả lại]] thì phải ghi cần sửa gì, người đề xuất sửa rồi gửi lại. Không ai tự duyệt đề xuất của mình. Đề xuất có số của dự án mà Giám đốc không thuộc thì nhờ Chủ hệ thống duyệt. Nơi đó đã đủ {{trung_tam/mt_luu.py:TOI_DA}} mục tiêu trong kỳ thì phải bớt một mục tiêu trước.
 
 ## Bước 2: Nhìn mục tiêu có kịp nhịp không
 
@@ -85,7 +87,7 @@ nhip | Thanh và vạch đứng | Thanh là phần đường đã đi, vạch l�
 :::hinh gv-chi-tiet Chi tiết một mục tiêu
 duong | Góp vào đâu | Bấm để lên mục tiêu phía trên.
 can | [[Mỗi ngày còn cần]] | Để đạt đích thì từ nay mỗi ngày phải được bao nhiêu. So với số đang được mỗi ngày trong 28 ngày qua.
-uoc | [[Ước tính cuối kỳ]] | Giữ nhịp này thì cuối kỳ tới đâu.
+uoc | [[Ước tính cuối kỳ]] | Giữ nhịp này thì cuối kỳ tới đâu. Số của hôm nay không bị cộng hai lần.
 dau | [[Diễn biến]] | Đường thực tế so với kế hoạch, và đích của từng mốc.
 xich | [[Chậm ở đâu]] | So số khách, tỷ lệ chốt, giá trị đơn, hoàn để biết hụt chỗ nào.
 chia | [[Chia thêm]] | Chia phần cho dự án, phòng, người. CRM cho biết cộng lại còn thiếu bao nhiêu so với đích.
@@ -121,7 +123,7 @@ Trưởng nhóm giao cho người mình quản lý trong hồ sơ nhân viên. G
 :::hinh gv-giao Phiếu giao một việc
 viec | [[Việc chính]] | Một việc cụ thể, làm xong trong vài ngày.
 ai | [[Người phụ trách chính]] | Một người nhận việc, báo xong và chịu hạn.
-phoi | [[Người phối hợp]] | Chọn bao nhiêu người cũng được, tối đa {{trung_tam/viec_nguoi.py:PHOI}}. Họ xem, bình luận, tích việc cần làm và gửi tệp.
+phoi | [[Người phối hợp]] | Chọn bao nhiêu người cũng được, tối đa {{trung_tam/viec_nguoi.py:PHOI}}. Họ xem, bình luận, tích việc cần làm và gửi tệp. Ai rời nhóm chat của việc thì không thấy mô tả và việc cần làm nữa.
 xong | [[Thế nào là xong]] | Điều nhìn vào là biết xong hay chưa. Phần này giúp đỡ cãi nhau nhất.
 buoc | [[Việc cần làm]] | Bấm Enter để thêm dòng, hoặc dán cả danh sách. Người làm tích từng dòng.
 con | [[Việc con]] | Việc lớn thì chia cho từng người, mỗi người một phần.
@@ -161,7 +163,7 @@ Mở phiếu, bấm biểu tượng chia sẻ ở góc trên, chọn người ho
 
 Biểu tượng bên cạnh để chép link. Người mở link vẫn phải có quyền xem việc đó.
 
-Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn (tính theo lúc nộp, không theo lúc duyệt). Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
+Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn. Đúng hạn tính theo ngày người làm nộp, bạn duyệt muộn thì họ không bị tính trễ. Hạng mục dự án đang chờ duyệt mà CRM không biết nộp ngày nào thì phiếu ghi Chưa có số, không tính đúng hạn cũng không tính trễ. Việc của dự án dịch vụ đã lùi hạn thì tính theo hạn đầu. Số này đếm việc đã duyệt xong trong 30 ngày, gồm cả việc tự giao, nên khác số ở Điểm và thứ hạng. Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
 
 - Việc ai giao thì người đó duyệt. Giám đốc và Chủ hệ thống duyệt được mọi việc.
 - Hạng mục của dự án dịch vụ thì ai có quyền duyệt trong dự án đó đều có nút [[Duyệt]] ngay trên phiếu. Người làm thì không.
@@ -179,7 +181,7 @@ Mở tab [[Hôm nay]]. Phần này có sẵn, không phải bật.
 
 ## Việc giao rồi có ai trả lời không?
 
-Người được giao phải phản hồi trong 30 phút giờ làm. Nghỉ trưa, ngày nghỉ và đơn nghỉ đã duyệt không tính. Giao việc lúc 9 giờ tối thì tính từ đầu giờ làm hôm sau.
+Người được giao phải phản hồi trong 30 phút giờ làm, kể cả việc giao cho nhiều người một lần. Nghỉ trưa, ngày nghỉ và đơn nghỉ đã duyệt không tính. Giao việc lúc 9 giờ tối thì tính từ đầu giờ làm hôm sau.
 
 Tính là đã phản hồi: bấm [[Nhận việc]], viết bình luận, xin lùi hạn; việc trong chat thì thả icon 👀 hoặc trả lời tin đó.
 

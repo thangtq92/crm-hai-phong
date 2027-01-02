@@ -10,6 +10,9 @@ from .ns_nen import ngay as doc_ngay
 
 MOI = 50
 NHIEU = 500  # số lựa chọn nhiều nhất trong ô chọn
+# khoản n (chưa trả) thu sau ngày chấm dứt hợp đồng: giữ trong sổ, không duyệt, không trả. Khoản hoàn đi theo khoản gốc: hoàn khoản cũ, hay khoản đã lỡ trả, thì vẫn trừ
+NGAY_GOC = "COALESCE((SELECT CASE WHEN g.tt='tra' THEN '' ELSE g.ngay END FROM gt_khoan g WHERE g.id=n.goc_id),n.ngay)"
+KHONG_TINH = f"""n.tt<>'tra' AND EXISTS(SELECT 1 FROM gt_dt q WHERE q.id=n.dt_id AND q.tt_hd='cham_dut' AND q.ngay_het<>'' AND {NGAY_GOC}>q.ngay_het)"""
 VAN = 10_000  # tỷ lệ lưu bằng phần vạn: 40% là 4000
 MAC = {'tu_ngay': '', 'moi': 4000, 'gia_han': 1500, 'thue': 1000}  # khi chưa đặt mốc nào
 HD = {'chua': 'Chưa ký', 'hieu_luc': 'Đang hiệu lực', 'tam_dung': 'Tạm dừng', 'cham_dut': 'Đã chấm dứt'}
@@ -20,7 +23,8 @@ CHINH_SACH = """1. Công ty ký hợp đồng cộng tác viên bán hàng với
 5. Khách được hoàn tiền hoặc hủy thì hoa hồng của khoản đó được trừ lại.
 6. Đối tác xem doanh số, hoa hồng và tình trạng chi trả ở trang này bất cứ lúc nào."""
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS gt_dt(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, lien_he TEXT NOT NULL DEFAULT '', so_hd TEXT NOT NULL DEFAULT '', ngay_ky TEXT NOT NULL DEFAULT '', tt_hd TEXT NOT NULL DEFAULT 'chua',
+-- ngay_het: ngày chấm dứt hợp đồng, chỉ có khi tt_hd='cham_dut'. Khoản thu tới hết ngày đó vẫn duyệt, trả; sau đó thì không tính
+CREATE TABLE IF NOT EXISTS gt_dt(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, lien_he TEXT NOT NULL DEFAULT '', so_hd TEXT NOT NULL DEFAULT '', ngay_ky TEXT NOT NULL DEFAULT '', tt_hd TEXT NOT NULL DEFAULT 'chua', ngay_het TEXT NOT NULL DEFAULT '',
   ghi_chu TEXT NOT NULL DEFAULT '', boi INTEGER NOT NULL, tao TEXT NOT NULL);
 -- Mỗi lần đổi là thêm một dòng, không sửa dòng cũ. Cùng tu_ngay thì dòng ghi sau được dùng
 CREATE TABLE IF NOT EXISTS gt_ty_le(id INTEGER PRIMARY KEY, tu_ngay TEXT NOT NULL, moi INTEGER NOT NULL, gia_han INTEGER NOT NULL, thue INTEGER NOT NULL, boi INTEGER NOT NULL, tao TEXT NOT NULL);
@@ -43,7 +47,10 @@ CREATE INDEX IF NOT EXISTS gtn_ct ON gt_khoan(so_ct);"""
 
 
 def khoi_tao():
-    nen.db().executescript(SCHEMA)
+    d = nen.db()
+    d.executescript(SCHEMA)
+    if 'ngay_het' not in {r['name'] for r in d.execute('PRAGMA table_info(gt_dt)')}:  # bảng tạo từ bản trước
+        d.execute("ALTER TABLE gt_dt ADD COLUMN ngay_het TEXT NOT NULL DEFAULT ''")
 
 
 def so_trang(q):
@@ -118,14 +125,14 @@ def ds_dt(d, q):
     trang, tim = so_trang(q), '%' + chuoi(q.get('q'), 60) + '%'
     loc = "FROM gt_dt p WHERE p.ten LIKE ? OR p.so_hd LIKE ? OR p.lien_he LIKE ?"
     ds = rows(d.execute(f"""WITH p AS (SELECT p.* {loc} ORDER BY p.id DESC LIMIT ? OFFSET ?)
-      SELECT p.id,p.ten,p.lien_he,p.so_hd,p.ngay_ky,p.tt_hd,p.ghi_chu,(SELECT COUNT(*) FROM gt_khach k WHERE k.dt_id=p.id) khach,EXISTS(SELECT 1 FROM dt_noi n WHERE n.du_an_id=0 AND n.dt_id=p.id AND n.bo='') vao,
-        COALESCE(SUM(n.truoc_vat),0) doanh_so,COALESCE(SUM(n.hoa_hong),0) hoa_hong,COALESCE(SUM(n.thuc_nhan),0) thuc_nhan,COALESCE(SUM(CASE WHEN n.tt='tra' THEN n.thuc_nhan END),0) da_tra
+      SELECT p.id,p.ten,p.lien_he,p.so_hd,p.ngay_ky,p.tt_hd,p.ngay_het,p.ghi_chu,(SELECT COUNT(*) FROM gt_khach k WHERE k.dt_id=p.id) khach,EXISTS(SELECT 1 FROM dt_noi n WHERE n.du_an_id=0 AND n.dt_id=p.id AND n.bo='') vao,
+        COALESCE(SUM(n.truoc_vat),0) doanh_so,COALESCE(SUM(n.hoa_hong),0) hoa_hong,COALESCE(SUM(n.thuc_nhan),0) thuc_nhan,COALESCE(SUM(CASE WHEN n.tt='tra' THEN n.thuc_nhan END),0) da_tra,COALESCE(SUM(CASE WHEN {KHONG_TINH} THEN n.thuc_nhan END),0) khong_tinh
       FROM p LEFT JOIN gt_khoan n ON n.dt_id=p.id GROUP BY p.id ORDER BY p.id DESC""", (tim, tim, tim, MOI, (trang - 1) * MOI)))
-    return {'moi': MOI, 'trang': trang, 'tong': d.execute('SELECT COUNT(*) ' + loc, (tim, tim, tim)).fetchone()[0], 'ds': [p | {'con_lai': p['thuc_nhan'] - p['da_tra'], 'ten_hd': HD[p['tt_hd']]} for p in ds]}
+    return {'moi': MOI, 'trang': trang, 'tong': d.execute('SELECT COUNT(*) ' + loc, (tim, tim, tim)).fetchone()[0], 'ds': [p | {'con_lai': p['thuc_nhan'] - p['da_tra'] - p['khong_tinh'], 'ten_hd': HD[p['tt_hd']]} for p in ds]}
 
 
 def luu_dt(uid, b):
-    """{id?, ten, lien_he, so_hd, ngay_ky, tt_hd, ghi_chu} -> id."""
+    """{id?, ten, lien_he, so_hd, ngay_ky, tt_hd, ngay_het: bắt buộc khi cham_dut, ghi_chu} -> id."""
     o = {'ten': chuoi(b.get('ten'), 80), 'lien_he': chuoi(b.get('lien_he'), 120), 'so_hd': chuoi(b.get('so_hd'), 60), 'ngay_ky': doc_ngay(b.get('ngay_ky'), 'Ngày ký', rong=True), 'tt_hd': b.get('tt_hd'), 'ghi_chu': chuoi(b.get('ghi_chu'), 500)}
     if len(o['ten']) < 2:
         raise Loi('Nhập tên đối tác')
@@ -135,13 +142,31 @@ def luu_dt(uid, b):
         raise Loi('Hợp đồng đã ký thì cần số hợp đồng và ngày ký')
     if o['ngay_ky'] > hom_nay():
         raise Loi('Ngày ký chưa tới')
+    o['ngay_het'] = doc_ngay(b.get('ngay_het'), 'Ngày chấm dứt') if o['tt_hd'] == 'cham_dut' else ''
+    if o['ngay_het'] and not o['ngay_ky'] <= o['ngay_het'] <= hom_nay():
+        raise Loi('Ngày chấm dứt phải từ ngày ký tới hôm nay')
     with ghi() as d:
         cu = mot_dt(d, b['id']) if b.get('id') else None
         if cu:
             sua(d, 'gt_dt', cu['id'], o)
         id_ = cu['id'] if cu else chen(d, 'gt_dt', o | {'boi': uid, 'tao': bay_gio()})
-        nhat_ky(uid, 'Sửa đối tác giới thiệu' if cu else 'Thêm đối tác giới thiệu', f"{o['ten']}, hợp đồng: {HD[o['tt_hd']]}")
+        nhat_ky(uid, 'Sửa đối tác giới thiệu' if cu else 'Thêm đối tác giới thiệu', f"{o['ten']}, hợp đồng: {HD[o['tt_hd']]}" + (f" từ {o['ngay_het']}" if o['ngay_het'] else ''))
     return id_
+
+
+def co_hieu_luc(tt_hd, ngay_het, ngay):
+    """Hợp đồng có bao khoản thu ngày này không. Đã chấm dứt thì khoản tới hết ngày chấm dứt vẫn tính; chưa ghi ngày chấm dứt thì None, chưa biết."""
+    if tt_hd == 'cham_dut':
+        return ngay <= ngay_het if ngay_het else None
+    return tt_hd == 'hieu_luc'
+
+
+def phan_biet(ds, ten='ten'):
+    """Hai đối tác trùng tên thì ghi thêm số hợp đồng, chưa có thì mã đối tác, để người chọn không lẫn. ds: [{dt_id, so_hd, <ten>}]. Bỏ so_hd khỏi kết quả."""
+    co = {}
+    for r in ds:
+        co.setdefault(r[ten].casefold(), set()).add(r['dt_id'])
+    return [{k: v for k, v in r.items() if k != 'so_hd'} | ({ten: f"{r[ten]} ({r['so_hd'] or 'mã ' + str(r['dt_id'])})"} if len(co[r[ten].casefold()]) > 1 else {}) for r in ds]
 
 
 # ---------- Khách giới thiệu ----------
@@ -168,7 +193,9 @@ def _co_khach_thue(d):
 def chon(d):
     """Lựa chọn cho các hộp nhập: đối tác, khách đã gắn, khách ở màn Khách thuê chưa gắn cho ai."""
     thue = rows(d.execute('SELECT id,ten FROM khach_thue WHERE id NOT IN(SELECT khach_thue_id FROM gt_khach WHERE khach_thue_id IS NOT NULL) ORDER BY ten LIMIT ?', (NHIEU,))) if _co_khach_thue(d) else []
-    return {'dt': rows(d.execute('SELECT id,ten FROM gt_dt ORDER BY ten LIMIT ?', (NHIEU,))), 'khach': rows(d.execute('SELECT k.id,k.ten,p.ten dt FROM gt_khach k JOIN gt_dt p ON p.id=k.dt_id ORDER BY k.ten LIMIT ?', (NHIEU,))), 'thue': thue}
+    dt = phan_biet(rows(d.execute('SELECT id,id dt_id,ten,so_hd FROM gt_dt ORDER BY ten LIMIT ?', (NHIEU,))))
+    khach = phan_biet(rows(d.execute('SELECT k.id,k.ten,p.ten dt,p.id dt_id,p.so_hd FROM gt_khach k JOIN gt_dt p ON p.id=k.dt_id ORDER BY k.ten LIMIT ?', (NHIEU,))), 'dt')
+    return {'dt': [{k: p[k] for k in ('id', 'ten')} for p in dt], 'khach': [{k: r[k] for k in ('id', 'ten', 'dt')} for r in khach], 'thue': thue}
 
 
 def luu_khach(uid, b):

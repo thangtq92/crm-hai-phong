@@ -21,6 +21,7 @@ KHUNG_MAU = [('Nghiên cứu khách hàng, thị trường', 'Chiến lược', 
 KHOA = '_dv_khung_nl'
 TU_LAM = 2      # từ mức này mới thay được cho người khác: chỉ một người như vậy là phụ thuộc một người
 CU_NGAY = 180   # đánh giá cũ hơn ngần này ngày thì nhắc xem lại
+LS = 'nl_'  # loại nhật ký của kỹ năng đã bỏ đánh giá, kèm u hoặc dt, gắn với người thay vì dòng đánh giá
 TOI_DA = 40     # kỹ năng trong khung
 CON_LAM = "((loai='u' AND ai IN(SELECT id FROM users WHERE active=1)) OR (loai='dt' AND ai IN(SELECT id FROM dv_dt WHERE bo=0)))"
 
@@ -99,7 +100,7 @@ def _doc_dong(v, ten_co):
 
 
 def luu(x, b):
-    """{loai: dt|u, ai, ngay, xn, het, ds: [{ky_nang, muc, can, bang, huong, chan, updated}]}. muc trống là bỏ đánh giá. xn: người phía khách cùng xác nhận.
+    """{loai: dt|u, ai, ngay, xn, het, ds: [{ky_nang, muc, can, bang, huong, chan, updated}]}. muc trống là bỏ đánh giá, lịch sử chấm vẫn giữ. xn: người phía khách cùng xác nhận.
     het: đã xem lại cả bảng, ghi ngày mới cho mọi dòng gửi lên. Trả số dòng đổi."""
     db, uid, vao = x.db, x.user['id'], b.get('ds')
     ng, ngay = nguoi(db, b.get('loai'), b.get('ai')), doc_ngay(b.get('ngay') or hom_nay(), 'Ngày đánh giá')
@@ -118,8 +119,12 @@ def luu(x, b):
         cu = co.get(kn)
         if not d:
             if cu:
+                if cu['mau']:  # dữ liệu mẫu thì dọn hẳn
+                    db.execute("DELETE FROM dv_nk WHERE loai='nl' AND doi_id=?", (cu['id'],))
+                else:  # lịch sử chuyển sang gắn với người: dòng đánh giá mất đi, mã của nó có thể được dùng lại
+                    db.execute("UPDATE dv_nk SET loai=?,doi_id=? WHERE loai='nl' AND doi_id=?", (LS + b['loai'], ng['id'], cu['id']))
+                    M.nk(db, LS + b['loai'], ng['id'], uid, f"{kn}: bỏ đánh giá, trước đó mức {cu['muc']}")
                 db.execute('DELETE FROM dv_nl WHERE id=?', (cu['id'],))
-                db.execute("DELETE FROM dv_nk WHERE loai='nl' AND doi_id=?", (cu['id'],))
                 n += 1
             continue
         khac = not cu or any(d[k] != cu[k] for k in d)
@@ -144,9 +149,14 @@ def diem(db):
 
 def thue(db):
     """{mảng bỏ dấu: [tên đơn vị]} của các đơn vị đang thuê."""
+    return {m: [r['ten'] for r in ds] for m, ds in don_vi(db).items()}
+
+
+def don_vi(db):
+    """{mảng bỏ dấu: [{id, ten}]} của các đơn vị đang thuê và còn hạn."""
     ra = {}
-    for r in db.execute("SELECT ten,mang FROM dv_ag WHERE bo=0 AND tt=1 AND mang<>'' AND (den='' OR den>=?) ORDER BY ten LIMIT 300", (hom_nay(),)):
-        ra.setdefault(bo_dau(r[1]), []).append(r[0])
+    for r in rows(db.execute("SELECT id,ten,mang FROM dv_ag WHERE bo=0 AND tt=1 AND mang<>'' AND (den='' OR den>=?) ORDER BY ten LIMIT 300", (hom_nay(),))):
+        ra.setdefault(bo_dau(r.pop('mang')), []).append(r)
     return ra
 
 
@@ -188,7 +198,7 @@ def diem_mu(db):
         if a := [k['ten'] for k in ds if k['tt'] == tt]:
             noi(muc, f"{cau}: {', '.join(a[:3])}" + (f' và {len(a) - 3} kỹ năng khác' if len(a) > 3 else ''), tt=tt)
     r = one(db.execute(f"""SELECT COALESCE(SUM(muc<can AND huong=''),0) khong, COALESCE(SUM(ngay<?),0) cu, COALESCE(SUM(loai='dt' AND muc<can AND xn=''),0) xn, COALESCE(SUM(muc>=3 AND bang=''),0) bang
-        FROM dv_nl WHERE {CON_LAM}""", (cong_ngay(hom_nay(), -CU_NGAY),)))
+        FROM dv_nl WHERE {CON_LAM} AND ky_nang IN(SELECT value FROM json_each(?))""", (cong_ngay(hom_nay(), -CU_NGAY), json.dumps([k['ten'] for k in ds]))))  # kỹ năng đã bỏ khỏi khung thì thôi nhắc
     for so, cau, tab in ((r['khong'], 'chỗ dưới mức cần chưa chọn hướng xử lý', 'dt'), (r['xn'], 'điểm thấp của người phía khách chưa có ai bên khách cùng xác nhận', 'dt'), (r['bang'], 'điểm từ mức 3 mà chưa ghi bằng chứng', 'u'), (r['cu'], f'đánh giá đã quá {CU_NGAY} ngày, cần xem lại', 'dt')):
         if so:
             noi('cam', f'{so} {cau}', tab)

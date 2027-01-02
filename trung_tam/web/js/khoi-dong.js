@@ -131,6 +131,11 @@ App._ve = async giuCuon => {
   const el = $('#trang'); if (!el || !App.me) return;
   const kia = khuKia(location.hash); if (kia) return location.replace(kia);
   const [id, qs] = location.hash.slice(1).split('?');
+  /* Gói có Chat mà chưa có Mục tiêu và giao việc: chuông, link trỏ tới phiếu thì mở phiếu ngay trên màn Chat */
+  if (id === 'muc-tieu' && !App.duocVao(id) && App.duocVao('chat-nb')) {
+    const v = +new URLSearchParams(qs).get('viec'), goi = App.pages[id]?._sau; location.replace('#chat-nb?x=viec');
+    return void (v && (goi ? taiJs(goi) : Promise.resolve()).then(() => App.MT?.moViec(v)).catch(() => App.toast('Chưa mở được phiếu. Tải lại trang rồi bấm lại', 'loi')));
+  }
   const k = MAN.includes(id) && oKhu(id) ? id : manDau(manKhu()), luot = ++_luot;
   MenuGap.theo(chaCua(k)); App.doiThanhDuoi(chaCua(k)); $$('[data-nav]').forEach(a => a.dataset.nav === chaCua(k) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('.ben a.muc[aria-current]')?.scrollIntoView({ block: 'nearest' }); /* menu dài: mục đang mở luôn trong tầm nhìn */

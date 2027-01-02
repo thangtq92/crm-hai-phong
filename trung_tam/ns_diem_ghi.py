@@ -92,11 +92,9 @@ def nhan_xet(u, t, nv_id, nd):
 
 
 def _nguoi_xet(ids):
-    """{nv_id: [tài khoản quản lý trực tiếp]}, không có quản lý thì các Chủ hệ thống."""
-    ql = {r[0]: [r[1]] for r in N.db().execute(f"""SELECT n.id,q.tai_khoan_id FROM nhan_vien n LEFT JOIN phong p ON p.id=n.phong_id JOIN nhan_vien q ON q.id=COALESCE(n.quan_ly_id,p.truong_id) AND q.id<>n.id
-        WHERE q.tai_khoan_id IS NOT NULL AND n.id IN({','.join('?' * len(ids))})""", ids)}
+    """{nv_id: [tài khoản người quản lý gần nhất còn làm, đang mở tài khoản]}, không có ai thì các Chủ hệ thống."""
     chu = _chu()
-    return {i: ql.get(i, chu) for i in ids}
+    return {i: [tk] if tk else chu for i, tk in N.quan_ly_mo(ids).items()}
 
 
 def _chu():
@@ -119,7 +117,7 @@ def hoi(u, t, nd):
     if len(nd) < 10:
         raise Loi('Ghi rõ mục nào chưa đúng, vì sao')
     _ghi_phieu(t, n['id'], {'hoi': nd, 'hoi_luc': luc(), 'tra': '', 'tra_boi': None, 'tra_luc': ''})
-    thong_bao.bao('diem', _nguoi_xet([n['id']])[n['id']], f"{r['nv']['ten']} đề nghị xem lại điểm tháng {int(t[5:])}", 'Đọc lý do, chỉnh nếu đúng, rồi trả lời.', f"thu-hang?tab=ra&thang={t}&nv={n['id']}", 'Mở phiếu', 'Điểm và thứ hạng', gop=f"dg-hoi:{t}:{n['id']}")
+    thong_bao.bao('diem', _nguoi_xet([n['id']])[n['id']], f"{r['nv']['ten']} đề nghị xem lại điểm tháng {int(t[5:])}", 'Tháng này đã chốt điểm. Đọc lý do rồi trả lời. Cần sửa điểm thì Chủ hệ thống phải mở chốt trước.' if D['chot'] else 'Đọc lý do, chỉnh nếu đúng, rồi trả lời.', f"thu-hang?tab=ra&thang={t}&nv={n['id']}", 'Mở phiếu', 'Điểm và thứ hạng', gop=f"dg-hoi:{t}:{n['id']}")
 
 
 def tra(u, t, nv_id, nd):

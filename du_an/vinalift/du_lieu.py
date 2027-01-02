@@ -4,6 +4,8 @@ import json
 
 CAN_BANG = ('dv_abm',)  # trigger vl_xoa_khach dưới đây gắn vào bảng này của lõi
 
+# Người nghỉ thì các dòng còn phải làm chuyển cho người nhận, xem dv_mkt.nghi. Cơ hội Hoãn (bước 6) sẽ mở lại nên cũng chuyển; Thắng, Thua giữ tên người đã làm
+CHUYEN_NGHI = (('vl_giao', 'den_id', 'tt=0'), ('vl_ch', 'lam_id', 'bo=0 AND buoc NOT IN(4,5)'), ('vl_yc', 'lam_id', 'bo=0 AND tt<2'), ('vl_bc', 'giu_id', 'bo=0'))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS vl_giao(id INTEGER PRIMARY KEY, abm_id INTEGER NOT NULL, ten TEXT NOT NULL, tom_tat TEXT NOT NULL, thieu TEXT NOT NULL DEFAULT '', den_id INTEGER, han TEXT NOT NULL, tt INTEGER NOT NULL DEFAULT 0,

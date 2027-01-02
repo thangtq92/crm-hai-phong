@@ -1,0 +1,358 @@
+[
+ {
+  "ten": "bc-doanh-so",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#bao-cao?ky=30&muc=doanh-so",
+  "cho": 3000,
+  "buoc": [
+   "const b0=tim('Bắt đầu làm việc');if(b0){b0.click();await cho(2500)}"
+  ],
+  "diem": {
+   "ky": "#trang .ky-gon",
+   "nv": "#trang select[name=owner], #trang select",
+   "dt": ".o-so.chinh",
+   "thu": "Đã thu tiền",
+   "tb": "Trung bình mỗi đơn",
+   "huy": "Hủy, hoàn"
+  },
+  "cao": 980,
+  "cat": "#trang"
+ },
+ {
+  "ten": "bc-khach-hang",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#bao-cao?ky=30&muc=khach-hang",
+  "cho": 3000,
+  "buoc": [],
+  "diem": {
+   "moi": ".o-so.chinh",
+   "lau": "Lâu chưa liên hệ",
+   "nguon": "Nguồn khách",
+   "nhom": "Nhóm khách đã mua",
+   "nhac": "Nên nhắc mua lại",
+   "ly": "Lý do chưa mua"
+  },
+  "cao": 1700,
+  "cat": "#trang"
+ },
+ {
+  "ten": "bc-nhan-su",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#bao-cao?ky=30&muc=nhan-su",
+  "cho": 3000,
+  "buoc": [],
+  "diem": {
+   "dt": ".o-so.chinh",
+   "hang": "Xếp hạng",
+   "chon": "Mỗi khách",
+   "y": "Cần để ý",
+   "ct": "Chi tiết từng người",
+   "it": "ít khách"
+  },
+  "cao": 1500,
+  "cat": "#trang"
+ },
+ {
+  "ten": "bc-hoi-thoai",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#bao-cao?ky=30&muc=hoi-thoai",
+  "cho": 3000,
+  "buoc": [],
+  "diem": {
+   "lan": ".o-so.chinh",
+   "nghe": "Khách nghe máy",
+   "ghi": "Ghi chú đủ ý",
+   "gio": "Giờ nào dễ gặp khách",
+   "ly": "Lý do khách chần chừ",
+   "nhac": "Khách hay nhắc"
+  },
+  "cao": 1900,
+  "cat": "#trang"
+ },
+ {
+  "ten": "di-don-chon",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#don",
+  "cho": 3000,
+  "buoc": [
+   "const f0=window.fetch;window.fetch=async(u,o)=>{const p=String(u).split('?')[0],K={\"/api/di-don/hang\": {\"hang\": [{\"id\": \"3\", \"ten\": \"Viettel Post\", \"tk\": [{\"id\": \"a\", \"ten\": \"Tài khoản mẫu\"}]}, {\"id\": \"15\", \"ten\": \"J&T Express\", \"tk\": [{\"id\": \"b\", \"ten\": \"Tài khoản mẫu\"}]}], \"luc\": \"\", \"loi\": \"\", \"mac\": {\"hang\": \"3\", \"tk\": \"a\"}, \"bat\": true}, \"/api/di-don/xem\": {\"duoc\": [{\"id\": 121, \"ten\": \"Khách mẫu 21\", \"sdt\": \"0900000221\", \"dia_chi\": \"Địa chỉ mẫu, Hải Phòng\", \"tong\": 389000, \"thu_ho\": 389000, \"hang\": \"Mẫu áo 01 x1\", \"van_chuyen\": \"\", \"thieu_hang\": [], \"so_hoan\": null}, {\"id\": 122, \"ten\": \"Khách mẫu 22\", \"sdt\": \"0900000222\", \"dia_chi\": \"Địa chỉ mẫu, Hải Phòng\", \"tong\": 718000, \"thu_ho\": 718000, \"hang\": \"Mẫu áo 01 x1\", \"van_chuyen\": \"\", \"thieu_hang\": [{\"ten\": \"Mẫu áo 01, Đỏ, L\", \"con\": 0, \"can\": 2}], \"so_hoan\": null}], \"bo_qua\": [{\"id\": 123, \"ten\": \"Khách mẫu 23\", \"vi\": \"Đơn thiếu địa chỉ người nhận\"}]}, \"/api/di-don/gui\": {\"xong\": [121, 122], \"bo_qua\": []}, \"/api/di-don/tt\": {\"ds\": [{\"id\": 121, \"tt\": \"xong\", \"ma_vd\": \"VDMAU0121\", \"loi\": \"\", \"hang_ten\": \"Viettel Post\"}, {\"id\": 122, \"tt\": \"loi\", \"ma_vd\": \"\", \"loi\": \"Hãng báo thiếu phường, xã ở địa chỉ người nhận\", \"hang_ten\": \"Viettel Post\"}]}};for(const k in K)if(p.endsWith(k))return new Response(JSON.stringify(K[k]),{headers:{'Content-Type':'application/json'}});return f0(u,o)};",
+   "App.diDon([121,122,123]);await cho(1500)"
+  ],
+  "diem": {
+   "so": "Đi được",
+   "bo": "Bỏ qua",
+   "thieu": "1 đơn có món thiếu hàng",
+   "hang": "dialog .di-cac-hang label",
+   "gui": "dialog footer .nut.chinh"
+  },
+  "cao": 1000,
+  "cat": "dialog.di-hop, dialog[open]"
+ },
+ {
+  "ten": "di-don-theo-doi",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#don",
+  "cho": 3000,
+  "buoc": [
+   "const f0=window.fetch;window.fetch=async(u,o)=>{const p=String(u).split('?')[0],K={\"/api/di-don/hang\": {\"hang\": [{\"id\": \"3\", \"ten\": \"Viettel Post\", \"tk\": [{\"id\": \"a\", \"ten\": \"Tài khoản mẫu\"}]}, {\"id\": \"15\", \"ten\": \"J&T Express\", \"tk\": [{\"id\": \"b\", \"ten\": \"Tài khoản mẫu\"}]}], \"luc\": \"\", \"loi\": \"\", \"mac\": {\"hang\": \"3\", \"tk\": \"a\"}, \"bat\": true}, \"/api/di-don/xem\": {\"duoc\": [{\"id\": 121, \"ten\": \"Khách mẫu 21\", \"sdt\": \"0900000221\", \"dia_chi\": \"Địa chỉ mẫu, Hải Phòng\", \"tong\": 389000, \"thu_ho\": 389000, \"hang\": \"Mẫu áo 01 x1\", \"van_chuyen\": \"\", \"thieu_hang\": [], \"so_hoan\": null}, {\"id\": 122, \"ten\": \"Khách mẫu 22\", \"sdt\": \"0900000222\", \"dia_chi\": \"Địa chỉ mẫu, Hải Phòng\", \"tong\": 718000, \"thu_ho\": 718000, \"hang\": \"Mẫu áo 01 x1\", \"van_chuyen\": \"\", \"thieu_hang\": [{\"ten\": \"Mẫu áo 01, Đỏ, L\", \"con\": 0, \"can\": 2}], \"so_hoan\": null}], \"bo_qua\": [{\"id\": 123, \"ten\": \"Khách mẫu 23\", \"vi\": \"Đơn thiếu địa chỉ người nhận\"}]}, \"/api/di-don/gui\": {\"xong\": [121, 122], \"bo_qua\": []}, \"/api/di-don/tt\": {\"ds\": [{\"id\": 121, \"tt\": \"xong\", \"ma_vd\": \"VDMAU0121\", \"loi\": \"\", \"hang_ten\": \"Viettel Post\"}, {\"id\": 122, \"tt\": \"loi\", \"ma_vd\": \"\", \"loi\": \"Hãng báo thiếu phường, xã ở địa chỉ người nhận\", \"hang_ten\": \"Viettel Post\"}]}};for(const k in K)if(p.endsWith(k))return new Response(JSON.stringify(K[k]),{headers:{'Content-Type':'application/json'}});return f0(u,o)};",
+   "App.diDon([121,122,123]);await cho(1500);await bam('dialog footer .nut.chinh');await cho(3000)"
+  ],
+  "diem": {
+   "tom": ".di-tom",
+   "ma": ".di-ma",
+   "loi": "dialog .di-ds .qua-han",
+   "lai": "Thử lại",
+   "khac": "Chọn hãng khác"
+  },
+  "cao": 900,
+  "cat": "dialog[open]"
+ },
+ {
+  "ten": "ai-giao",
+  "vai": "mau-tn",
+  "trang": "/mau-dv/#ke-hoach",
+  "cho": 3000,
+  "buoc": [
+   "const b0=tim('Bắt đầu làm việc');if(b0){b0.click();await cho(2500)}",
+   "const o=[...document.querySelectorAll('[data-bang] tbody input[type=checkbox]')].slice(-3);for(const i of o)i.click();await cho(500);await bam('[data-loat]');await cho(1500);await go('dialog [name=ai]','tu')"
+  ],
+  "diem": {
+   "ai": "dialog [name=ai]",
+   "goi": "[data-ai-goi]",
+   "cho": "[data-ai-nhac]",
+   "nguoi": "dialog [name=lam_id]",
+   "ap": "dialog footer .nut.chinh"
+  },
+  "cao": 900,
+  "cat": "dialog[open]"
+ },
+ {
+  "ten": "ai-dang-lam",
+  "vai": "mau-tn",
+  "trang": "/mau-dv/#ke-hoach",
+  "cho": 3000,
+  "buoc": [
+   "Dv.mo(6);await cho(1800);document.querySelector('.ai-buoc')?.scrollIntoView({block:'center'})"
+  ],
+  "diem": {
+   "xong": ".ai-buoc li.qua",
+   "hong": ".ai-buoc li.loi",
+   "lai": "Cho chạy lại",
+   "dung": "Dừng AI"
+  },
+  "cao": 900,
+  "cat": "dialog[open]"
+ },
+ {
+  "ten": "don-sua",
+  "vai": "quantri",
+  "trang": "/an-cung/#don",
+  "cho": 3000,
+  "buoc": [
+   "App.suaDon(6);await cho(1800)"
+  ],
+  "diem": {
+   "dc": "dialog textarea",
+   "gia": "Giảm giá, phí giao",
+   "tt": "Thanh toán, hẹn giao",
+   "mon": "Sản phẩm trong đơn",
+   "tong": "Tổng tiền",
+   "luu": "Lưu đơn"
+  },
+  "cao": 1100,
+  "cat": "dialog[open]"
+ },
+ {
+  "ten": "don-viec-loat",
+  "vai": "quantri",
+  "trang": "/an-cung/#don?ky=het&status=cho",
+  "cho": 3000,
+  "buoc": [
+   "const o=[...document.querySelectorAll('tbody [data-chon]')].slice(0,3);if(!o.length)await bam('[data-chon-nhieu]');for(const i of [...document.querySelectorAll('tbody [data-chon]')].slice(0,3))i.click();await cho(700);await bam('[data-loat-khac]')"
+  ],
+  "diem": {
+   "chon": "tbody tr:nth-child(1) .don-chon",
+   "ca": "Chọn cả trang",
+   "gui": "[data-loat=gui]",
+   "huy": "[data-loat=huy]",
+   "xoa": "Xóa đơn tạo nhầm"
+  },
+  "cao": 760,
+  "cat": "#trang"
+ },
+ {
+  "ten": "bc-hang-hoan",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#bao-cao?ky=30&muc=pos-hoan",
+  "cho": 3000,
+  "buoc": [],
+  "diem": {
+   "tl": ".o-so.chinh",
+   "phan": "Hoàn một phần",
+   "lam": "Nên làm",
+   "vi": "Vì sao hoàn",
+   "ch": ".pos-hoan-bang",
+   "chu": ".pos-hoan-chu"
+  },
+  "cao": 1000,
+  "cat": "#trang"
+ },
+ {
+  "ten": "bc-nguon-ban",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#bao-cao?ky=30&muc=pos-ban",
+  "cho": 3000,
+  "buoc": [
+   "document.querySelector('.pos-ban-nhac')?.remove();await bam('[data-chieu=page]');await cho(1200)"
+  ],
+  "diem": {
+   "cu": ".pos-ban-cu",
+   "ds": ".o-so.chinh",
+   "giao": "Đã giao thành công",
+   "bo": "Hoàn trên đơn lên",
+   "chieu": "[data-chieu=page]",
+   "xep": "select[name=xep]"
+  },
+  "cao": 1550,
+  "cat": "#trang"
+ },
+ {
+  "ten": "bc-phan-tich",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#bao-cao?ky=30&muc=tuy-chinh",
+  "cho": 3000,
+  "buoc": [],
+  "diem": {
+   "lam": "Nên làm gì",
+   "bc": "Bán hàng từng ngày",
+   "chinh": "Tự chỉnh",
+   "bang": "Ngày"
+  },
+  "cao": 1000,
+  "cat": "#trang"
+ },
+ {
+  "ten": "nap-khach-cu",
+  "vai": "quantri",
+  "trang": "/msmile/#san-pham",
+  "cho": 3000,
+  "buoc": [
+   "const f0=window.fetch;window.fetch=async(u,o)=>{const p=String(u).split('?')[0],K={\"/api/nap_khach/xem\": {\"tab\": {\"Khách hàng CRM\": 412, \"Đơn hàng\": 530, \"Khách tiềm năng\": 96, \"Khách chỉ có ở tab VIP\": 8}, \"du_kien\": {\"khach\": 398, \"tiem_nang\": 90, \"vip\": 8, \"don\": 521, \"dong_hang\": 604, \"khach_dien_them\": 20}, \"don_bo_qua\": [{\"dong\": 17, \"ma_don\": \"M-017\", \"trang_thai\": \"Đã hủy\", \"tien\": 0, \"ly_do\": \"Đơn không có tiền hàng\"}], \"canh_bao\": []}};for(const k in K)if(p.endsWith(k))return new Response(JSON.stringify(K[k]),{headers:{'Content-Type':'application/json'}});return f0(u,o)};",
+   "location.hash='#nap-so-lieu';await cho(2500);document.querySelector('#trang').style.display='none';App.napKhachCu();await cho(900);const i=document.querySelector('dialog input[type=file]'),t=new DataTransfer();t.items.add(new File(['x'],'khach-cu-mau.xlsx'));i.files=t.files;i.dispatchEvent(new Event('change',{bubbles:true}));await cho(1500)"
+  ],
+  "diem": {
+   "tep": "Số dòng trong tệp",
+   "du": "Dự kiến nạp",
+   "bo": ".nap-cu-bo summary",
+   "nap": "Nạp vào phần mềm"
+  },
+  "cao": 1000,
+  "cat": "dialog[open]"
+ },
+ {
+  "ten": "khach-trang-thai",
+  "vai": "quantri",
+  "trang": "/an-cung/#khach",
+  "cho": 3000,
+  "buoc": [
+   "App.doiTrangThai({id:54,name:'Khách mẫu 142',status:'Đang Follow',so_don:0,dnc:0},'');await cho(900)"
+  ],
+  "diem": {
+   "nay": "Đang ở",
+   "tv": "dialog fieldset:nth-of-type(1), dialog .o:nth-of-type(1)",
+   "nl": "Không nhu cầu",
+   "tc": "Từ chối liên hệ",
+   "chuyen": "dialog footer .nut.chinh"
+  },
+  "cao": 900,
+  "cat": "dialog[open]"
+ },
+ {
+  "ten": "fb-quyen",
+  "vai": "quantri",
+  "trang": "/msmile/#san-pham",
+  "cho": 3000,
+  "buoc": [
+   "const f0=window.fetch;window.fetch=async(u,o)=>{const p=String(u).split('?')[0],K={\"/api/fb/trang_thai\": {\"bat\": false, \"duoc\": true, \"mo\": true, \"mo_tien\": true, \"co_khoa\": true, \"ai\": \"quan_ly\", \"tran\": 1000000, \"it_nhat\": 20000, \"tk\": [{\"id\": \"11111111\", \"ten\": \"TK mẫu 1\", \"chon\": true}, {\"id\": \"22222222\", \"ten\": \"TK mẫu 2\", \"chon\": true}], \"ds\": [], \"dang\": 0}};for(const k in K)if(p.endsWith(k))return new Response(JSON.stringify(K[k]),{headers:{'Content-Type':'application/json'}});return f0(u,o)};",
+   "location.hash='#dao-ads';await cho(3000);await bam('[data-dk-cd]');await cho(900)"
+  ],
+  "diem": {
+   "mo": "dialog .dk-cong",
+   "tk": "Tài khoản được điều khiển",
+   "tran": "dialog [name=tran]",
+   "ai": "dialog [name=ai]",
+   "page": "[data-kiem-trang]"
+  },
+  "cao": 900,
+  "cat": "dialog[open]"
+ },
+ {
+  "ten": "fb-noi",
+  "vai": "quantri",
+  "trang": "/msmile/#ads-pos",
+  "cho": 3000,
+  "buoc": [
+   "await bam('[data-noi-fb]');await cho(1000);const w=document.createTreeWalker(document.querySelector('dialog[open]'),4);for(let n;n=w.nextNode();)n.data=n.data.replace(/ Msmile/g,'')"
+  ],
+  "diem": {
+   "cach": "dialog .pt-cach-noi",
+   "khoa": "dialog [name=khoa]",
+   "mk": "dialog [type=password]",
+   "kiem": "dialog footer .nut.chinh"
+  },
+  "cao": 1000,
+  "cat": "dialog[open]"
+ },
+ {
+  "ten": "dv-ls-duyet",
+  "vai": "mau-tn",
+  "trang": "/mau-dv/#cho-duyet?tab=lich-su",
+  "cho": 3000,
+  "buoc": [
+   "const b0=tim('Bắt đầu làm việc');if(b0){b0.click();await cho(2500)}"
+  ],
+  "diem": {
+   "the": "Lịch sử duyệt",
+   "kq": "Đã duyệt",
+   "dau": "Duyệt ngay lần đầu",
+   "loc": "#trang [name=duyet]",
+   "nguoi": "Theo người duyệt",
+   "ly": "Lý do, ghi chú"
+  },
+  "cao": 830,
+  "cat": "#trang"
+ },
+ {
+  "ten": "bc-cham-khach",
+  "vai": "mau-gd",
+  "trang": "/an-cung/#bao-cao?ky=30&muc=khach-vang",
+  "cho": 3000,
+  "buoc": [],
+  "diem": {
+   "de": "Hôm nay nên chăm ai",
+   "nhom": "Hủy hoặc hoàn, chưa mua lại",
+   "moi": "Nên mời mua thêm",
+   "lam": "Hỏi vì sao",
+   "goi": "#trang li .nut.be"
+  },
+  "cao": 900,
+  "cat": "#trang"
+ },
+ {
+  "ten": "ban-do-chung",
+  "vai": "quantri",
+  "trang": "/admin#ban-do",
+  "cho": 3000,
+  "buoc": [],
+  "diem": {
+   "xem": "Bảng số",
+   "ky": "#trang .ky-gon",
+   "da": "Tất cả dự án",
+   "tien": "Tiền thu từ đơn đã giao",
+   "hoan": "Tỷ lệ hoàn",
+   "chay": "1x"
+  },
+  "cao": 800,
+  "cat": "#trang"
+ }
+]

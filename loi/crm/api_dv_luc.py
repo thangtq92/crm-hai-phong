@@ -63,4 +63,4 @@ def loi_ag(x):
 
 @route('POST', '/api/dv/ag/bo', quyen='nl_sua')
 def bo_ag(x):
-    M.bo(x, 'ag')
+    ag.bo(x)

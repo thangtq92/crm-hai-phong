@@ -1,6 +1,5 @@
-"""Bảng lương, phần soát trước khi trình và duyệt: dấu của từng dòng lúc trình, người có ngày làm trong tháng mà bảng công đã chốt chưa có.
+"""Bảng lương, phần soát trước khi trình và duyệt: người có ngày làm trong tháng mà bảng công đã chốt chưa có.
 Không tính tiền ở đây, chỉ so và báo. Dùng ở ns_luong.py và lúc lưu hồ sơ (ns_ho_so.py)."""
-import hashlib
 import json
 
 from . import nen
@@ -9,7 +8,6 @@ from . import ns_nen as N
 from .nen import Loi, one, rows
 
 THIEU_CONG = 'Chưa có trong bảng công đã chốt. Mở chốt công rồi chốt lại, hoặc ghi không tính lương tháng này'
-SO_TIEN = ('chuan', 'cong', 't_luong', 't_pc', 't_them', 't_khoan', 'tong', 'thue', 'tam_ung', 'tru', 'thuc_linh', 'chi_phi')
 
 SCHEMA = """
 -- Người không tính lương của riêng một tháng vì bảng công đã chốt không có họ. Bỏ ghi thì bo=1, không xóa
@@ -19,46 +17,13 @@ CREATE TABLE IF NOT EXISTS luong_khong_tinh(thang TEXT NOT NULL, nv_id INTEGER N
 
 def khoi_tao(d):
     d.executescript(SCHEMA)
-    if 'dau' not in {r[1] for r in d.execute('PRAGMA table_info(luong_trinh)')}:
-        d.execute("ALTER TABLE luong_trinh ADD COLUMN dau TEXT NOT NULL DEFAULT ''")  # trống: bảng trình trước bản có dấu, phải trình lại
 
 
-# ---------- Dấu của từng dòng ----------
-def _gon(v):
-    return hashlib.sha256(json.dumps(v, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
-
-
-def dau_dong(k):
-    """Dấu của một dòng lương: đổi bất kỳ số nào hay khoản nào thì dấu khác. Nhập lại đúng khoản cũ thì dấu như cũ."""
-    so = lambda v: f'{round(v, 4):g}' if isinstance(v, float) else str(v)
-    return _gon([[so(k[c]) for c in SO_TIEN], so(k['bh']['tong']), sorted([i['loai'], i['ten'], i['tien']] for i in k['khoan'])])
-
-
-def dau_bang(ds, khong_tinh=()):
-    """{mã người: dấu}. Người ghi không tính lương cũng có dấu, để thêm bớt họ sau khi trình thì phải trình lại."""
-    return {str(r['nv']['id']): dau_dong(r['k']) for r in ds if r['k']} | {f"kt{r['nv']}": _gon(r['ly_do']) for r in khong_tinh}
-
-
-def dau_chung(dau):
-    return _gon(dau)
-
-
-def da_doi(cu, dau):
-    """Mã những người khác với lúc trình. None: bảng trình từ trước bản có dấu, không so được."""
-    if not cu:
-        return None
-    cu = json.loads(cu)
-    return sorted({int(i.removeprefix('kt')) for i in cu.keys() | dau.keys() if cu.get(i) != dau.get(i)})
-
-
-def cau_lech(doi):
-    return ('Bảng lương này trình từ trước khi phần mềm ghi lại từng dòng lúc trình. Kế toán cần trình lại một lần' if doi is None
-            else f'Bảng lương đã đổi ở {len(doi)} người sau khi trình. Kế toán cần trình lại')
-
-
-def ten_nguoi(ids, nhieu=5):
-    ids = ids[:nhieu]
-    return [r[0] for r in N.db().execute(f"SELECT ten FROM nhan_vien WHERE id IN({','.join('?' * len(ids))}) ORDER BY id", ids)] if ids else []
+def de_so(ds, bo_qua=()):
+    """Các dòng đưa vào dấu lúc trình (ns_luong_luat.py): thêm người ghi không tính lương, để thêm bớt họ sau khi trình thì phải trình lại.
+    Bỏ them[].luong, ô chỉ để ghi phép nhân, để bảng đã trình ở bản 15.0 không bị coi là đã đổi."""
+    return [r | {'k': r['k'] | {'them': [{i: v for i, v in o.items() if i != 'luong'} for o in r['k']['them']]}} if r['k'] else r for r in ds] \
+        + [{'nv': {'id': r['nv'], 'ten': r['ten']}, 'k': {'khong_tinh': r['ly_do'], 'khoan': []}} for r in bo_qua]
 
 
 # ---------- Người thiếu trong bảng công đã chốt ----------

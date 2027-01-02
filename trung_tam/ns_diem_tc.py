@@ -5,7 +5,7 @@ import bisect
 import datetime as dt
 import sqlite3
 
-from . import giao_viec, nen, ns_diem_danh, su_dung, viec_phan_hoi
+from . import nen, ns_diem_danh, su_dung, viec_han, viec_phan_hoi
 from . import ns_nen as N
 
 IT_NGAY, IT_VIEC, IT_LUOT, IT_NHAC = 3, 3, 3, 5  # ít hơn từng này thì chưa đủ để chấm
@@ -14,7 +14,7 @@ GIAY_MAN = 60                                     # mở một màn từ từng 
 # khóa: tên, biểu tượng, trọng số đề xuất, cách tính, việc nên làm khi điểm thấp
 TC = {
     'chuyen_can': ('Chuyên cần', 'dong_ho', 20, 'Ngày đủ công trên số ngày phải làm. Đi trễ, về sớm trừ 3 điểm mỗi lần, lỡ điểm danh trừ 5. Ngày nghỉ có đơn không tính.', 'Bấm giờ đủ hai đầu, có việc bận thì gửi đơn trước.'),
-    'hieu_qua': ('Làm việc hiệu quả', 'dich', 20, 'Bảy phần là việc xong đúng hạn, ba phần là việc đạt ngay lần đầu, không bị trả lại. Chỉ tính việc người khác giao.', 'Việc khó kịp thì xin lùi hạn sớm, soát lại theo câu Xong khi trước khi gửi.'),
+    'hieu_qua': ('Làm việc hiệu quả', 'dich', 20, 'Bảy phần là việc xong đúng hạn, ba phần là việc đạt ngay lần đầu, không bị trả lại. Đếm việc người khác giao, gồm phiếu giao việc và việc trong chat, không tính việc tự giao. Ngày nghỉ có đơn không tính trễ. Từ tháng 01/2027, việc dự án dịch vụ tính theo hạn gốc, lùi hạn không đổi kết quả.', 'Việc khó kịp thì xin lùi hạn sớm, soát lại theo câu Xong khi trước khi gửi.'),
     'nhanh': ('Giao và xử lý việc nhanh', 'hai_chieu', 15, 'Nhận hoặc trả lời việc được giao trong hạn phản hồi, và duyệt bài người khác gửi trong 48 giờ.', 'Có việc mới thì bấm nhận hoặc hỏi lại ngay, duyệt bài trong hai ngày.'),
     'chat': ('Phối hợp qua chat', 'chat', 10, 'Được nhắc đích danh thì trả lời hoặc thả biểu tượng trong 24 giờ, Chủ nhật không tính. Chỉ đếm lượt, không đọc lời tin.', 'Chưa có câu trả lời thì thả một biểu tượng để người hỏi biết bạn đã xem.'),
     'nhom': ('Làm việc nhóm', 'nguoi', 10, 'Số việc phối hợp cùng người khác đã xong, cộng số chỗ vướng bạn gỡ giúp, so với mốc tháng.', 'Nhận thêm một việc phối hợp, gỡ giúp một chỗ đồng đội đang vướng.'),
@@ -52,35 +52,9 @@ def _chuyen_can(ds, lam):
     return kq
 
 
-def _vang(ds, tu, den):
-    """{tài khoản: tập ngày không đi làm}: nghỉ trọn ngày có đơn đã duyệt, trước ngày vào, sau ngày nghỉ việc. Việc, lời nhắc rơi vào các ngày này thì không tính là trễ."""
-    tk, ngay = {n['id']: n['tai_khoan_id'] for n in ds}, N.cac_ngay(tu, den)
-    nghi = [k for k, v in N.LOAI_DON.items() if v.get('nghi')]
-    kq = {n['tai_khoan_id']: {i for i in ngay if not N.dang_lam(n, i)} for n in ds}
-    for r in N.db().execute(f"SELECT nv_id,tu,den FROM don WHERE trang_thai='duyet' AND buoi='' AND loai IN({_o(nghi)}) AND tu<=? AND den>=? AND nv_id IN({_o(ds)})", (*nghi, den, tu, *tk)):
-        kq[tk[r['nv_id']]] |= {i for i in ngay if r['tu'] <= i <= r['den']}
-    return kq
-
-
 def _viec_toi_han(d, tks, tu, den, nay, vang):
-    """{tk: [tới hạn, đúng hạn, không bị trả]}. Đúng hạn theo giao_viec.DUNG_HAN."""
-    kq = {}
-    for r in d.execute(f"""SELECT v.ai,v.han,{giao_viec.DUNG_HAN} dung,
-            (v.tt>=2 AND NOT EXISTS(SELECT 1 FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.viec='tra')) dat FROM giao_viec v
-            WHERE v.bo=0 AND v.ai IN({_o(tks)}) AND v.giao<>v.ai AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong)""", (*tks, tu, den, nay)):
-        _cong(kq, r['ai'], r, vang)
-    for r in d.execute(f"""SELECT tk_id,han,(xong<>'' AND xong<=han||':59') dung,(xong<>'') dat FROM tc_viec WHERE viec_id IS NULL AND tk_id IN({_o(tks)}) AND boi<>tk_id
-            AND han BETWEEN ? AND ? AND (xong<>'' OR han<?)""", (*tks, tu, den + 'T99', nay)):  # việc giao trong chat chưa mở phiếu
-        _cong(kq, r['tk_id'], r, vang)
-    return kq
-
-
-def _cong(kq, tk, r, vang):
-    if r['dung'] or r['han'][:10] not in vang[tk]:
-        o = kq.setdefault(tk, [0, 0, 0])
-        o[0] += 1
-        o[1] += r['dung'] or 0
-        o[2] += r['dat'] or 0
+    """{tk: [tới hạn, đúng hạn, không bị trả]}, cùng một phép đếm với Vinh danh và Văn phòng."""
+    return viec_han.toi_han(d, tks, tu, den, nay, vang)
 
 
 def _duyet(d, tks, tu, den, luc, vang):
@@ -135,7 +109,7 @@ def _nhom(d, tks, tu, den):
 
 def _xong(d, tks, tu, den):
     a = _dem(d, f"SELECT ai,COUNT(*) FROM giao_viec WHERE bo=0 AND tt=3 AND giao<>ai AND ai IN({_o(tks)}) AND xong_luc BETWEEN ? AND ? AND id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY 1", (*tks, tu, den + 'T99'))
-    b = _dem(d, f"SELECT tk_id,COUNT(*) FROM tc_viec WHERE viec_id IS NULL AND boi<>tk_id AND tk_id IN({_o(tks)}) AND xong BETWEEN ? AND ? GROUP BY 1", (*tks, tu, den + 'T99'))
+    b = _dem(d, f"SELECT tk_id,COUNT(*) FROM tc_viec WHERE viec_id IS NULL AND dong=0 AND boi<>tk_id AND tk_id IN({_o(tks)}) AND xong BETWEEN ? AND ? GROUP BY 1", (*tks, tu, den + 'T99'))
     return {i: a.get(i, 0) + b.get(i, 0) for i in {*a, *b}}
 
 
@@ -166,7 +140,7 @@ def do(ds, t, moc):
     den, tks, d = min(cuoi, nay), [n['tai_khoan_id'] for n in ds], nen.db()
     if not ds or tu > nay:
         return {}
-    lam, vang = ns_diem_danh.hien_dien(ds, tu, den), _vang(ds, tu, den)
+    lam, vang = ns_diem_danh.hien_dien(ds, tu, den), viec_han.vang(ds, tu, den)
     cc, han, ph = _chuyen_can(ds, lam), _viec_toi_han(d, tks, tu, den, nay, vang), viec_phan_hoi.dem(tks, tu, den)
     dy, tl, nh, xg, sk, pm = _duyet(d, tks, tu, den, luc, vang), _tra_loi(d, tks, tu, den, luc, vang), _nhom(d, tks, tu, den), _xong(d, tks, tu, den), _sang_kien(d, tks, tu, den), _phan_mem(tks, tu, den)
     dai = int(cuoi[8:])

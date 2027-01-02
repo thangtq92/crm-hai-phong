@@ -101,7 +101,7 @@ def _doi_nhieu(nay, truoc, chieu, dan):
     return kq
 
 
-@route('GET', '/api/bao_cao/tuy_chinh/de_xuat', quyen=QUYEN)
+@route('GET', '/api/bao_cao/tuy_chinh/de_xuat', quyen=QUYEN, nho_ca=True)
 def de_xuat(x):
     kq = tim(x)
     return {**kq, 'ds': [{i: v for i, v in d.items() if i not in ('khoa', 'loai')} for d in kq['ds']]}

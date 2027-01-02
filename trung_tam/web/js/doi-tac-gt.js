@@ -16,7 +16,7 @@
       <nav class="thanh" aria-label="Các phần">${[['tong', 'Doanh số', 'so'], ['chinh-sach', 'Chính sách', 'hd']].map(([m, t, i]) => html`<a href="${dia({ m })}" data-m="${m}">${icon(i)}<span>${t}</span></a>`)}</nav><main id="man" tabindex="-1"></main>`);
   };
 
-  const dong = k => html`<tr class="${k.loai === 'hoan' ? 'gt-am' : ''}"><td><b>${k.ten_loai}</b><small>${ngay(k.ngay)}</small></td><td data-nhan="Trước VAT">${tien(k.truoc_vat)}</td><td data-nhan="Hoa hồng ${pt(k.ty_le)}">${tien(k.hoa_hong)}</td><td data-nhan="Thuế">${tien(k.thue)}</td><td data-nhan="Thực nhận"><b>${tien(k.thuc_nhan)}</b></td><td class="gt-tt"><span class="the ${MAU[k.tt]}">${k.ten_tt}</span>${k.tra_ngay ? html`<small>${ngay(k.tra_ngay)}</small>` : ''}</td></tr>`;
+  const dong = k => html`<tr class="${k.loai === 'hoan' ? 'gt-am' : ''}"><td><b>${k.ten_loai}</b><small>${ngay(k.ngay)}</small></td><td data-nhan="Trước VAT">${tien(k.truoc_vat)}</td><td data-nhan="Hoa hồng ${pt(k.ty_le)}">${tien(k.hoa_hong)}</td><td data-nhan="Thuế">${tien(k.thue)}</td><td data-nhan="Thực nhận"><b>${tien(k.thuc_nhan)}</b></td><td class="gt-tt"><span class="the ${k.ten_tt === 'Không tính' ? 'xam' : MAU[k.tt]}">${k.ten_tt}</span>${k.tra_ngay ? html`<small>${ngay(k.tra_ngay)}</small>` : ''}</td></tr>`;
   const motKhach = k => { const ky = k.khoan.filter(x => x.loai === 'moi'), gh = k.khoan.filter(x => x.loai === 'gia_han').length;
     return html`<section class="khoi gt-khach"><header><h2>${k.ten}</h2><small>Giới thiệu ${ngay(k.ngay)}</small></header>
       ${k.khoan.length ? html`<p class="mo">${[ky.length && `Ký ${tien(ky.reduce((t, x) => t + x.truoc_vat, 0))}`, gh && `gia hạn ${gh} lần`].filter(Boolean).join(', ')}</p><table class="gt-bang"><thead><tr><th>Khoản</th><th>Trước VAT</th><th>Hoa hồng</th><th>Thuế</th><th>Thực nhận</th><th>Chi trả</th></tr></thead><tbody>${k.khoan.map(dong)}</tbody></table>` : html`<p class="mo">Chưa có khoản thu nào.</p>`}</section>`; };
@@ -24,7 +24,7 @@
   const tongMan = async (el, q) => {
     const thang = q.get('thang') || '', [T, K] = await Promise.all([lay('tong', { thang }), lay('khach', { thang, trang: q.get('trang') })]), s = T.so;
     ve(el, html`<div class="dau-man"><h1>Doanh số và hoa hồng</h1><label class="gt-thang"><span class="an-chu">Tháng</span><select data-thang><option value="">Từ đầu tới nay</option>${[...new Set([...T.thang, thang])].filter(Boolean).map(t => html`<option value="${t}" ${t === thang ? 'selected' : ''}>${ten(t)}</option>`)}</select></label></div>
-      <section class="khoi gt-so"><div class="gt-chinh"><span>${s.con_lai < 0 ? 'Trừ vào lần trả sau' : 'Còn lại chưa trả'}</span><b>${tien(s.con_lai)}</b><small>Đã trả ${tien(s.da_tra)}</small></div>
+      <section class="khoi gt-so"><div class="gt-chinh"><span>${s.con_lai < 0 ? 'Trừ vào lần trả sau' : 'Còn lại chưa trả'}</span><b>${tien(s.con_lai)}</b><small>Đã trả ${tien(s.da_tra)}${s.khong_tinh ? `. Không tính ${tien(s.khong_tinh)} thu sau ngày chấm dứt hợp đồng` : ''}</small></div>
         <dl><div><dt>Doanh số trước VAT</dt><dd>${tien(s.doanh_so)}</dd></div><div><dt>Hoa hồng</dt><dd>${tien(s.hoa_hong)}</dd></div><div><dt>Thuế khấu trừ</dt><dd>${tien(-s.thue)}</dd></div><div class="gt-cong"><dt>Thực nhận</dt><dd>${tien(s.thuc_nhan)}</dd></div></dl></section>
       <div class="dau-man gt-dau"><h2>${thang ? `Khách có khoản thu, ${ten(thang).toLowerCase()}` : `Khách của bạn (${so(T.khach)})`}</h2>${chan(K)}</div>
       ${K.ds.length ? K.ds.map(motKhach) : html`<div class="khoi trong"><b>${thang ? 'Tháng này chưa có khoản nào' : 'Chưa có khách nào'}</b><p>${thang ? 'Chọn tháng khác để xem.' : 'Khách bạn giới thiệu sẽ hiện ở đây sau khi công ty ghi nhận.'}</p></div>`}`);
@@ -35,7 +35,7 @@
     ve(el, html`<div class="dau-man"><h1>Chính sách hợp tác</h1>${C.tu_ngay ? html`<small>Áp dụng từ ${ngay(C.tu_ngay)}</small>` : ''}</div>
       <ul class="gt-muc"><li><span>Đơn hàng đầu tiên</span><b>${pt(m.moi)}</b><small>trên tiền trước VAT</small></li><li><span>Mỗi lần gia hạn</span><b>${pt(m.gia_han)}</b><small>trên tiền trước VAT</small></li><li><span>Thuế khấu trừ</span><b>${pt(m.thue)}</b><small>trên tiền hoa hồng</small></li></ul>
       <section class="khoi"><div class="chu">${C.nd}</div></section>
-      <section class="khoi gt-hd"><header><h2>Hợp đồng của bạn</h2><span class="the ${MAU_HD[T.hd.tt] || 'xam'}">${T.hd.ten_tt}</span></header><p class="mo">${T.hd.so ? `Số ${T.hd.so}, ký ngày ${ngay(T.hd.ngay_ky)}` : 'Công ty sẽ liên hệ để ký hợp đồng cộng tác viên.'}</p></section>`); };
+      <section class="khoi gt-hd"><header><h2>Hợp đồng của bạn</h2><span class="the ${MAU_HD[T.hd.tt] || 'xam'}">${T.hd.ten_tt}</span></header><p class="mo">${T.hd.so ? `Số ${T.hd.so}, ký ngày ${ngay(T.hd.ngay_ky)}${T.hd.ngay_het ? `, chấm dứt ngày ${ngay(T.hd.ngay_het)}. Khoản thu tới hết ngày đó vẫn được trả` : ''}` : 'Công ty sẽ liên hệ để ký hợp đồng cộng tác viên.'}</p></section>`); };
 
   const MAN = { tong: tongMan, 'chinh-sach': chinhSachMan };
   const di = async moi => {

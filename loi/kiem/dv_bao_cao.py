@@ -80,12 +80,13 @@ def kiem(t):
     sua = {f'xong_{tuan[1]}': 'Trang chủ mới, đã chạy thử'}
     r = ql.post('dv/bct/luu', id=d['bc']['id'], so=d['bc']['so'], nd=nd | sua)
     ok('sửa bản tháng được, thiếu mục thì báo', r[0] == 200 and ql.post('dv/bct/luu', id=d['bc']['id'], so=th()['bc']['so'], nd={'mo': 'x'})[0] == 400, r)
+    t.sql('UPDATE dv_bct SET tt=2 WHERE id=?', d['bc']['id'])  # chỉ bản tháng đã duyệt mới được trích
     ql.post('dv/bct/soan', ngay=tuan[1])
     w = ql.get('dv/bct', ngay=tuan[1])[1]
     ok('báo cáo tuần trích đúng phần của tuần trong báo cáo tháng, kể cả chỗ đã sửa', w['trich'] == thang and w['bc']['nd']['xong'] == sua[f'xong_{tuan[1]}'] and w['bc']['nd']['bai'] == nd[f'bai_{tuan[1]}'] and 'trích từ báo cáo tháng' in str(w['lich_su']), w)
     t.sql('UPDATE dv_bct SET lay_ngay=? WHERE id=?', tuan[1], d['bc']['id'])
     ok('bản tháng lấy số khi tuần chưa hết thì tuần tự lấy số mới', ql.get('dv/bct', ngay=tuan[1])[1]['trich'] == '')
-    t.sql('UPDATE dv_bct SET lay_ngay=? WHERE id=?', nay, d['bc']['id'])
+    t.sql('UPDATE dv_bct SET lay_ngay=?,tt=0 WHERE id=?', nay, d['bc']['id'])
     ok('chưa duyệt thì chưa có bản để ghi đã gửi', ql.post('dv/bct/da-gui', id=d['bc']['id'], lan=1)[0] == 404)
     vai(A, 'pho_ql')
     buoc(ql, 'gui')

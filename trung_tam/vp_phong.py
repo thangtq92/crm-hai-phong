@@ -2,7 +2,7 @@
 Số bán hàng chỉ thuộc phòng Sale. Phòng nào chưa có nguồn số thì không trả số, không đoán."""
 import re
 
-from . import giao_viec, nen, so_loi
+from . import giao_viec, nen, so_loi, viec_han
 from . import ns_nen as N
 from .nen import Loi, route
 
@@ -73,7 +73,7 @@ def so_du_an(k, nay):
     if ads.get('chi') is not None:
         kq['ads'] = {c: ads.get(c) for c in ('chi', 'dt', 'don')}
     if nay and ton:
-        kq['ton'] = {c: (ton.get(c) or {}).get('so', 0) for c in ('cho_giao', 'dang_giao', 'chua_thu')} | {'su_co': ton.get('su_co') or 0}
+        kq['ton'] = {c: (ton.get(c) or {}).get('so', 0) for c in ('cho_giao', 'dang_giao', 'chua_thu')} | {'su_co': ton.get('su_co') or 0} | ({'cho_ck': ton['cho_ck'].get('so', 0)} if ton.get('cho_ck') else {})
     return kq
 
 
@@ -83,17 +83,21 @@ def so_chung(x):
 
 
 def viec_xong(u, ids, ngay):
-    """{tài khoản: {nay, bay, han, dung}}: việc được giao đã xong trong ngày, trong 7 ngày; 7 ngày qua có mấy việc tới hạn, mấy việc xong đúng hạn (theo lúc nộp, giao_viec.DUNG_HAN).
-    Gồm giao việc và việc trong chat chưa mở thành phiếu, chỉ đếm số. Người mà người xem không được thấy việc thì không có trong kết quả."""
+    """{tài khoản: {nay, bay, han, dung, thieu?}}: việc đã xong trong ngày, trong 7 ngày (theo lúc xong, gồm cả việc tự giao); 7 ngày qua có mấy việc được giao tới hạn, mấy việc nộp đúng hạn (viec_han.toi_han). thieu: viec_han.thieu, chỉ có khi khác 0.
+    Gồm phiếu giao việc và việc trong chat chưa mở phiếu, chỉ đếm số. Người mà người xem không được thấy việc thì không có trong kết quả."""
     thay = None if giao_viec.het(u) else giao_viec.duoi(u) | {u['id']}
     ids = [i for i in ids if i and (thay is None or i in thay)]
     if not ids:
         return {}
     o, tu = ','.join('?' * len(ids)), nen.lui_ngay(6, ngay)[:10]
     kq = {i: dict.fromkeys(('nay', 'bay', 'han', 'dung'), 0) for i in ids}
-    for r in nen.db().execute(f"""SELECT ai,SUM(substr(xong,1,10)=?),SUM(substr(xong,1,10) BETWEEN ? AND ?),SUM(han BETWEEN ? AND ?),SUM(han BETWEEN ? AND ? AND dung) FROM (
-            SELECT v.ai,CASE WHEN v.tt=3 THEN v.xong_luc ELSE '' END xong,v.han,{giao_viec.DUNG_HAN} dung FROM giao_viec v WHERE v.bo=0 AND v.ai IN({o}) AND (v.han>=? OR v.xong_luc>=?)
-            UNION ALL SELECT w.tk_id,w.xong,substr(w.han,1,10),w.xong<>'' AND substr(w.xong,1,length(w.han))<=w.han FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.viec_id IS NULL AND w.tk_id IN({o}) AND (w.han>=? OR w.xong>=?)) GROUP BY ai""",
-                              (ngay, tu, ngay, tu, ngay, tu, ngay, *ids, tu, tu, *ids, tu, tu)):
-        kq[r[0]] = dict(zip(kq[r[0]], r[1:]))
+    for ai, nay, bay in nen.db().execute(f"""SELECT ai,SUM(substr(xong,1,10)=?),COUNT(*) FROM (
+            SELECT ai,xong_luc xong FROM giao_viec WHERE bo=0 AND tt=3 AND ai IN({o}) AND xong_luc BETWEEN ? AND ?
+            UNION ALL SELECT w.tk_id,w.xong FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.viec_id IS NULL AND w.dong=0 AND w.tk_id IN({o}) AND w.xong BETWEEN ? AND ?) GROUP BY ai""",
+                                         (ngay, *ids, tu, ngay + 'T99', *ids, tu, ngay + 'T99')):
+        kq[ai] |= {'nay': nay, 'bay': bay}
+    for ai, r in viec_han.toi_han(nen.db(), ids, tu, ngay, N.nay()).items():
+        kq[ai] |= {'han': r[0], 'dung': r[1]}
+    for ai, n in viec_han.thieu(nen.db(), ids, tu, ngay).items():
+        kq[ai]['thieu'] = n
     return kq

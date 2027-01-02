@@ -30,6 +30,7 @@ UU = {'CONVERSATIONS': 'Tin nhắn', 'MESSAGING_PURCHASE_CONVERSION': 'Mua qua t
 
 _CHO = f' AND NOT {CHO_XN}' if TINH_TU else ''  # đơn chờ xác nhận chưa cộng doanh thu
 _HET = "('Hủy đơn','Hoàn hàng')"
+DON_THAT = f"o.status NOT IN{_HET} AND NOT(o.hang='' AND o.total=0){_CHO}"  # đơn o được tính cho quảng cáo; màn nào tự đếm đơn cũng dùng đúng câu này
 _PAGE = "COALESCE(NULLIF(g.page,'Chưa rõ'),NULLIF(c.page,'Chưa rõ'){})"
 ADS = f"""(SELECT n.ngay, c.ten camp, c.tk, c.tk_id, COALESCE(g.ten,'') nhom_qc, n.nhom_id, n.qc_id, COALESCE(NULLIF(g.ma,''),c.ma) ma, {_PAGE.format(",'Chưa rõ'")} page,
   CASE WHEN c.bat=1 AND COALESCE(g.bat,1)=1 THEN 'Đang chạy' ELSE '' END trang_thai, COALESCE(g.toi_uu,'') toi_uu, c.mess, n.chi, n.hien_thi, n.click, n.tin_nhan, n.don_fb, n.dt_fb
@@ -38,7 +39,7 @@ ADS = f"""(SELECT n.ngay, c.ten camp, c.tk, c.tk_id, COALESCE(g.ten,'') nhom_qc,
 DON = f"""(SELECT o.id, o.customer_id kh, substr(o.created,1,10) ngay, k.phone sdt, COALESCE((SELECT ma FROM don_dong WHERE order_id=o.id ORDER BY id LIMIT 1),'') ma, o.so_luong, o.total doanh_thu,
   o.loai='Bán' chot, o.loai='Đổi' doi, COALESCE(p.quang_cao,'') qc_id, COALESCE(c.ten,'') camp, COALESCE(c.tk,'') tk, COALESCE(g.ten,'') nhom_qc, {_PAGE.format(",pg.so,NULLIF(p.page,''),'Chưa rõ'")} page, COALESCE(c.mess,1) mess
   FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id JOIN customers k ON k.id=o.customer_id LEFT JOIN fb_qc q ON q.id=p.quang_cao LEFT JOIN fb_camp c ON c.id=q.camp_id
-  LEFT JOIN fb_nhom g ON g.id=q.nhom_id LEFT JOIN fb_page pg ON pg.ten=p.page WHERE (p.order_id IS NOT NULL OR o.cu=0) AND o.status NOT IN{_HET} AND NOT(o.hang='' AND o.total=0){_CHO})"""
+  LEFT JOIN fb_nhom g ON g.id=q.nhom_id LEFT JOIN fb_page pg ON pg.ten=p.page WHERE (p.order_id IS NOT NULL OR o.cu=0) AND {DON_THAT})"""
 NGAN = """(SELECT c.tk, c.ten camp, '' nhom_qc, CASE WHEN c.ngan_sach>0 THEN c.ngan_sach ELSE (SELECT COALESCE(SUM(ngan_sach),0) FROM fb_nhom WHERE camp_id=c.id AND bat=1) END ngan_sach, c.ma, c.page, c.mess FROM fb_camp c WHERE c.bat=1
   UNION ALL SELECT c.tk, c.ten, g.ten, g.ngan_sach, COALESCE(NULLIF(g.ma,''),c.ma), COALESCE(NULLIF(g.page,'Chưa rõ'),c.page), c.mess FROM fb_nhom g JOIN fb_camp c ON c.id=g.camp_id WHERE g.bat=1 AND c.bat=1)"""
 # Khách đã có đơn thật ở ngày trước đó
@@ -212,20 +213,22 @@ def xem_han(ch):
     return kq('gan', tk=gan) if pct >= GAN else kq('on' if muc or chung['pct'] else '')
 
 
-def _keo_fb(khoa, ch, tu, den):
+def _keo_fb(khoa, ch, tu, den, chi=None):
     goi = fb.Goi(khoa)
     try:
-        return _keo_fb_goi(goi, ch, tu, den)
+        return _keo_fb_goi(goi, ch, tu, den, chi)
     except fb.LoiFacebook as e:
         _ghi_ch(han=_han_moi(goi, ch, _chung(e)))
         raise
 
 
-def _keo_fb_goi(goi, ch, tu, den):
-    ten, hong = ten_tk(ch['tk']), {}
+def _keo_fb_goi(goi, ch, tu, den, chi=None):
+    """chi: chỉ hỏi các tài khoản này, None là tất cả. Tài khoản không hỏi thì giữ nguyên tình trạng của lượt trước."""
+    ten, hong, hoi = ten_tk(ch['tk']), {}, [t for t in ch['tk'] if chi is None or t['id'] in chi]
     cam = {i: m['het'] for i, m in ((ch.get('han') or {}).get('muc') or {}).items() if m['het'] > bay_gio()}
-    truoc, luc_tk = {h['id']: h for h in ch.get('hong', [])}, dict(ch.get('luc_tk', {}))
-    CHAY.update(tong=len(ch['tk']) + 1, xong=0, viec='Đang lấy số các tài khoản')
+    truoc, luc_tk, dem_tk = {h['id']: h for h in ch.get('hong', [])}, dict(ch.get('luc_tk', {})), dict(ch.get('dem_tk', {}))
+    du_dem = den == hom_nay() and tu <= cong_ngay(den, 1 - NGAY_DEM)  # lượt này đủ dài để tính là đã đọc lại số cũ của hôm nay
+    CHAY.update(tong=len(hoi) + 1, xong=0, viec='Đang lấy số các tài khoản')
     dung = []  # Facebook đã báo giới hạn: tài khoản chưa hỏi thì thôi, hỏi tiếp chỉ bị khóa lâu hơn
 
     def doc(t):
@@ -250,6 +253,8 @@ def _keo_fb_goi(goi, ch, tu, den):
                 ghi_fb(db, t['id'], ten[t['id']], tu, den, ds, bat)
             hong.pop(t['id'], None)
             luc_tk[t['id']] = bay_gio()
+            if du_dem:
+                dem_tk[t['id']] = den
         except fb.LoiFacebook as e:
             if e.khoa and 'hết hạn' in e.msg:
                 raise
@@ -257,7 +262,7 @@ def _keo_fb_goi(goi, ch, tu, den):
         return True
     # Nhiều luồng chỉ để chờ Facebook trả lời; ghi vào CRM vẫn lần lượt ở luồng này, mỗi tài khoản một lượt ngắn
     with ThreadPoolExecutor(CUNG_LUC) as nhom:
-        viec = {nhom.submit(doc, t): t for t in ch['tk']}
+        viec = {nhom.submit(doc, t): t for t in hoi}
         try:
             for v in as_completed(viec):
                 if not nhan(viec[v], v.result):
@@ -267,7 +272,7 @@ def _keo_fb_goi(goi, ch, tu, den):
             nhom.shutdown(wait=False, cancel_futures=True)
     # Facebook quá tải hay mạng chập chờn: nghỉ một nhịp rồi hỏi lại từng tài khoản một. Hai tài khoản liền vẫn hỏng thì thôi, để lượt sau
     lien = 0
-    for t in [t for t in ch['tk'] if t['id'] in hong and hong[t['id']].loai in ('su_co', 'mang', 'cham')]:
+    for t in [t for t in hoi if t['id'] in hong and hong[t['id']].loai in ('su_co', 'mang', 'cham')]:
         if dung or lien == 2:
             break
         CHAY['viec'] = f"Đang thử lại {ten[t['id']]}"
@@ -277,8 +282,10 @@ def _keo_fb_goi(goi, ch, tu, den):
         lien = lien + 1 if t['id'] in hong else 0
     for i, e in hong.items():
         logging.warning('Số quảng cáo: một tài khoản chưa lấy được (%s, mã %s)', e.loai, e.ma)
-    _ghi_ch(han=_han_moi(goi, ch, any(_chung(e) for e in hong.values())), luc_tk={t['id']: luc_tk[t['id']] for t in ch['tk'] if t['id'] in luc_tk},
-            hong=[dict(id=t['id'], tk=ten[t['id']], loai=hong[t['id']].loai, ma=hong[t['id']].ma, loi=hong[t['id']].msg, lan=truoc.get(t['id'], {}).get('lan', 0) + 1) for t in ch['tk'] if t['id'] in hong])
+    da_hoi = {t['id'] for t in hoi}
+    con_hong = [truoc[i] if i not in da_hoi else dict(id=i, tk=ten[i], loai=hong[i].loai, ma=hong[i].ma, loi=hong[i].msg, lan=truoc.get(i, {}).get('lan', 0) + 1)
+                for i in (t['id'] for t in ch['tk']) if (i in hong if i in da_hoi else i in truoc)]
+    _ghi_ch(han=_han_moi(goi, ch, any(_chung(e) for e in hong.values())), hong=con_hong, **{k: {t['id']: v[t['id']] for t in ch['tk'] if t['id'] in v} for k, v in (('luc_tk', luc_tk), ('dem_tk', dem_tk))})
     CHAY['viec'] = 'Đang ghép đơn với quảng cáo'
     with core.doc() as db:
         thieu = [r[0] for r in db.execute("""SELECT DISTINCT p.quang_cao FROM don_pos p LEFT JOIN fb_qc q ON q.id=p.quang_cao WHERE p.quang_cao GLOB '[0-9]*' AND length(p.quang_cao)>5
@@ -293,10 +300,10 @@ def _keo_fb_goi(goi, ch, tu, den):
             anh_qc.lay(goi)
         except Exception as e:  # thiếu ảnh không được làm hỏng lượt lấy số
             logging.warning('Ảnh quảng cáo: chưa lấy được (%s)', type(e).__name__)
-    if len(hong) == len(ch['tk']):
+    if chi is None and len(hong) == len(hoi):
         e = next(iter(hong.values()))
         raise fb.LoiFacebook(e.msg, loai=e.loai, ma=e.ma)
-    return '. '.join(f'{ten[i]}: {e.msg}' for i, e in list(hong.items())[:3])
+    return '. '.join(f"{h['tk']}: {h['loi']}" for h in con_hong[:3])
 
 
 def _doc_pos(goi, shop, ngay):
@@ -333,8 +340,16 @@ def _nguon(ch, pos):
     return 'fb' if ch.get('tk') and lay_khoa(fb.NGUON) else 'pos' if pos.get('bat') and lay_khoa(pc.NGUON) else ''
 
 
-def lay_so(tu='', den=''):
-    """Một lượt lấy chi phí quảng cáo. Không ghi khoảng thì lấy ngày mới, bù cả ngày chưa có. Trả câu lỗi, '' là xong; None là đang có lượt khác."""
+def _moc_rieng(ch, tk, den):
+    """Mốc sau lượt chỉ hỏi vài tài khoản: `luc` theo tài khoản tốt đọc lâu nhất, để không báo đủ số sớm hơn thật."""
+    moi = _doc_ch()[0]
+    hong, luc = {h['id'] for h in moi.get('hong', [])}, moi.get('luc_tk', {})
+    co = any(luc.get(i) != ch.get('luc_tk', {}).get(i) for i in tk)
+    return dict(luc=max(ch.get('luc', ''), min((luc.get(t['id'], '') for t in moi['tk'] if t['id'] not in hong), default='')), cuoi=max(den, ch['cuoi']) if co else ch['cuoi'], dung='')
+
+
+def lay_so(tu='', den='', tk=None):
+    """Một lượt lấy chi phí quảng cáo. Không ghi khoảng thì lấy ngày mới, bù cả ngày chưa có. tk: chỉ hỏi các tài khoản Facebook này. Trả câu lỗi, '' là xong; None là đang có lượt khác."""
     if not _mot.acquire(blocking=False):
         return None
     try:
@@ -351,13 +366,15 @@ def lay_so(tu='', den=''):
         else:
             tu, den = min(tu or nay, cong_ngay(nay, 1 - LUI)), nay
         den = min(den or nay, nay)
+        if not cung or ng != 'fb' or tk is not None and set(tk) >= {t['id'] for t in ch['tk']}:
+            tk = None
         CHAY.update(dang=True, viec='Đang bắt đầu', xong=0, tong=0)
         them, loi = {}, ''
         try:
-            loi = _keo_fb(lay_khoa(fb.NGUON), ch, tu, den) if ng == 'fb' else _keo_pos(lay_khoa(pc.NGUON), pos, tu, den)
+            loi = _keo_fb(lay_khoa(fb.NGUON), ch, tu, den, tk) if ng == 'fb' else _keo_pos(lay_khoa(pc.NGUON), pos, tu, den)
             with pc._ghi() as db:
                 doan_page(db)
-            them = dict(luc=bay_gio(), nguon=ng, dau=min(tu, ch['dau']) if cung else tu, cuoi=max(den, ch['cuoi']) if cung else den, dung='')
+            them = _moc_rieng(ch, tk, den) if tk is not None else dict(luc=bay_gio(), nguon=ng, dau=min(tu, ch['dau']) if cung else tu, cuoi=max(den, ch['cuoi']) if cung else den, dung='')
         except (fb.LoiFacebook, pc.LoiPancake) as e:
             loi = 'Khóa API của POS Cake chưa được xem quảng cáo' if e.khoa and ng == 'pos' else e.msg
             them = dict(dung=loi) if e.khoa else {}
@@ -423,6 +440,28 @@ def ket_noi_fb(db):
 ket_noi_api.KHAI.append(ket_noi_fb)
 
 
+def toi_luot_tk(ch, nay=None):
+    """(đọc lại 28 ngày, đọc ngày mới): ID tài khoản Facebook cần hỏi ở lượt này. Mỗi tài khoản một dấu riêng, nên một tài khoản hỏng lâu chỉ làm mình nó được thử lại dày."""
+    nay = nay or dt.datetime.now()
+    moc, luc, hong = (nay - dt.timedelta(seconds=NHIP_FB - 60)).isoformat(timespec='seconds'), ch.get('luc_tk', {}), {h['id'] for h in ch.get('hong', [])}
+    ids = [t['id'] for t in ch.get('tk', [])]
+    toi = [i for i in ids if i in hong or not moc < luc.get(i, '') <= nay.isoformat()] or ids
+    sau = [i for i in toi if ch.get('dem_tk', {}).get(i) != nay.date().isoformat()]
+    return sau, [i for i in toi if i not in sau]
+
+
+def _luot_nen(ch, ng):
+    """Một lượt tự lấy của vòng nền."""
+    if ng != 'fb' or ch.get('nguon') != ng:
+        return lay_so()
+    sau, moi = toi_luot_tk(ch)
+    if sau:
+        lay_so(cong_ngay(hom_nay(), 1 - NGAY_DEM), hom_nay(), sau)
+        ch = _doc_ch()[0]
+    if moi and not ch.get('dung') and xem_han(ch)['tt'] != 'chan':
+        lay_so(tk=moi)
+
+
 def _vong_lap():
     while True:
         time.sleep(60)
@@ -432,10 +471,7 @@ def _vong_lap():
             ch, pos = _doc_ch()
             ng = _nguon(ch, pos)
             if den_luot(ch, ng):
-                dem = ng == 'fb' and ch.get('dem') != hom_nay()
-                loi = lay_so(cong_ngay(hom_nay(), 1 - NGAY_DEM), hom_nay()) if dem else lay_so()
-                if dem and loi == '':
-                    _ghi_ch(dem=hom_nay())
+                _luot_nen(ch, ng)
         except Exception as e:
             logging.error('Số quảng cáo: vòng tự lấy gặp lỗi (%s)', type(e).__name__)
 
@@ -463,7 +499,7 @@ def xem_nguon(x):
 _bat_nho, NHO_BAT = core.NHO_KHAC.setdefault('qc_dang_chay', {}), 600  # {quảng cáo: (lúc hỏi, đang chạy)}: mở lại trong 10 phút thì khỏi hỏi Facebook
 
 
-@route('POST', GOC + '/mau', quyen='ms_ads')
+@route('POST', GOC + '/mau', quyen='ms_ads', chi_xem=True)
 def mau(x):
     """Ảnh mẫu và trạng thái của các quảng cáo đang nhìn. Chỉ đọc. Facebook bận hay bị giới hạn thì trả phần đã có, không báo hỏng cả màn."""
     ids = x.body.get('ids')
@@ -611,7 +647,7 @@ def chon_tk(x):
         cho = ','.join('?' * len(ds))
         x.db.execute(f'DELETE FROM fb_qc_ngay WHERE camp_id IN(SELECT id FROM fb_camp WHERE tk_id NOT IN({cho}))', [t['id'] for t in ds])
         x.db.execute(f'UPDATE fb_camp SET bat=0 WHERE tk_id NOT IN({cho})', [t['id'] for t in ds])
-    ghi_cau_hinh(x.db, 'ads_that', {**cu, 'tk': [dict(id=t['id'], ten=t['ten']) for t in ds], 'nguon': '', 'dung': '', 'loi': '', 'dem': ''})
+    ghi_cau_hinh(x.db, 'ads_that', {**cu, 'tk': [dict(id=t['id'], ten=t['ten']) for t in ds], 'nguon': '', 'dung': '', 'loi': '', 'dem_tk': {}})
     nhat_ky(x.db, x.user['id'], 'Nối Facebook Ads', f'Chọn {len(ds)} tài khoản quảng cáo')
     x.db.commit()
     chay_nen()

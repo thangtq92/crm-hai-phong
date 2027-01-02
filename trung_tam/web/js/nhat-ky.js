@@ -57,7 +57,7 @@ const SD_THE = {
       <div class="bang the sd-bang sd-gon">${d.nguoi.length ? html`${phanTrang({ tong: d.nguoi.length, trang, moi })}<table><thead><tr><th>Nhân viên</th><th>Thời gian</th><th class="so">Lượt mở</th><th class="so">Lần lưu</th><th>Hay dùng</th><th>Lần cuối</th></tr></thead><tbody>${d.nguoi.slice((trang - 1) * moi, trang * moi).map(n => html`<tr data-nguoi="${n.id}">
         <td class="dau-the"><button type="button" class="sd-ten">${chuDau(n.ten, '', n)}<span><b>${n.ten}</b><small>${n.vai}</small></span></button></td><td class="${n.giay || n.lan ? '' : 'bo-dd'}">${n.giay || n.lan ? html`${sdGio(n.giay)}<i class="sd-vach"><u style="width:${Math.max(2, n.giay / toGiay * 100)}%"></u></i>` : '–'}</td><td class="so ${n.lan ? '' : 'bo-dd'}" data-dv="lượt mở">${n.lan ? fmt.so(n.lan) : '–'}</td><td class="so ${n.viec ? '' : 'bo-dd'}" data-dv="lần lưu">${n.viec ? fmt.so(n.viec) : '–'}</td>
         <td class="${n.hay.length ? 'ca-dong' : 'bo-dd'}"><span class="sd-hay">${n.hay.map(t => html`<span>${t}</span>`)}</span></td><td class="goc-the">${n.cuoi ? fmt.gio(n.cuoi) : 'Chưa vào lần nào'}${n.lau && n.cuoi ? html`<span class="sd-nhan cho sd-lau">${n.nghi} ngày chưa dùng</span>` : ''}</td></tr>`)}</tbody></table>`
-        : trong('Không có nhân viên nào khớp')}</div>
+        : trong('Không có nhân viên nào khớp')}${d.khoa.nguoi ? html`<p class="sd-ghi mo">Tài khoản đã khóa: ${fmt.so(d.khoa.nguoi)} người, ${sdGio(d.khoa.giay)}, ${fmt.so(d.khoa.lan)} lượt mở, ${fmt.so(d.khoa.viec)} lần lưu. Ô Thời gian dùng ở trên đã gồm phần này.</p>` : ''}</div>
       ${d.man.length && d.chua.length ? html`<section class="khoi"><div class="khoi-dau"><h2>Chưa ai mở</h2><small>${d.chua.length} tính năng</small></div><div class="sd-chua">${d.chua.slice(0, 16).map(tenNoi)}</div>${d.chua.length > 16 ? html`<details class="sd-them"><summary>Xem thêm ${d.chua.length - 16} tính năng</summary><div class="sd-chua">${d.chua.slice(16).map(tenNoi)}</div></details>` : ''}</section>` : ''}${sdGhi(d)}`);
     return d;
   },
@@ -72,7 +72,7 @@ const SD_THE = {
   },
   async viec(el, q, loc, trang, moi) {
     const d = await api.get('/tt/api/nhat-ky', { trang, moi, q: q.q, ma: q.ma, tu: loc.tu, den: loc.den });
-    ve(el, html`<section class="khoi nk">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi })}${nkNgay(nkGop(d.ds)).map(([ngay, ds]) => html`<h2 class="nk-ngay">${tenNgay(ngay)}</h2><ol>${ds.map(n => { const [i, m] = nkLoai(n.viec); return html`<li data-id="${n.id}">
+    ve(el, html`${d.tim_tu ? html`<p class="mo nho-chu tt-duoi">Đang tìm từ ngày ${fmt.ngay(d.tim_tu)}. Chọn khoảng ngày để tìm xa hơn.</p>` : ''}<section class="khoi nk">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi })}${nkNgay(nkGop(d.ds)).map(([ngay, ds]) => html`<h2 class="nk-ngay">${tenNgay(ngay)}</h2><ol>${ds.map(n => { const [i, m] = nkLoai(n.viec); return html`<li data-id="${n.id}">
         <time class="so" title="${fmt.gio(n.luc)}">${n.luc.slice(11, 16)}</time><i class="o-icon ${m}">${icon(i)}</i><b class="nk-viec">${n.viec}</b><span class="nk-ai">${chuDau(n.nguoi || 'Hệ thống', 'be')}${n.nguoi || 'Hệ thống'}</span><p>${n.chi_tiet}</p><span class="nk-da">${n.da.map(t => html`<em>${t}</em>`)}</span></li>`; })}</ol>`)}`
       : trong(q.q || q.ma ? 'Không có dòng nào khớp trong khoảng ngày này' : 'Khoảng ngày này chưa có việc nào', '', html`<button type="button" class="nut" data-thang>Xem Tháng này</button>`)}</section>`);
     return d;

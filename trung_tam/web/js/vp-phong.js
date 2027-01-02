@@ -18,7 +18,7 @@
   function soPhong(ph, D, da) {
     const ds = D.du_an.filter((a, i) => da < 0 || i === da).map(a => a.so || {}), ton = ds.map(a => a.ton).filter(Boolean), ads = ds.map(a => a.ads).filter(Boolean), C = D.chung, cong = (d, k) => d.reduce((t, a) => t + (a[k] || 0), 0), kq = [];
     if (ph === 'mkt' && ads.length) { const chi = cong(ads, 'chi'), dt = ads.every(a => a.dt != null) ? cong(ads, 'dt') : null; kq.push(['Đã chi quảng cáo', gon(chi), chi ? `chi ${gon(chi)}` : '']); if (ads.every(a => a.don != null)) kq.push(['Đơn từ quảng cáo', so(cong(ads, 'don'))]); if (chi && dt != null) kq.push(['Doanh thu trên mỗi đồng chi', (dt / chi).toFixed(2).replace('.', ',')]); }
-    if (ph === 'vh') { if (ton.length) { const c = cong(ton, 'cho_giao'); kq.push(['Đơn chờ giao', so(c), c ? `${so(c)} chờ giao` : ''], ['Đơn đang giao', so(cong(ton, 'dang_giao'))], ['Sự cố đang xử lý', so(cong(ton, 'su_co'))], ['Đơn chưa thu tiền', so(cong(ton, 'chua_thu'))]); } if (C) kq.push(['Đơn từ chờ duyệt', so(C.don_tu)]); }
+    if (ph === 'vh') { if (ton.length) { const c = cong(ton, 'cho_giao'); kq.push(['Đơn chờ giao', so(c), c ? `${so(c)} chờ giao` : ''], ['Đơn đang giao', so(cong(ton, 'dang_giao'))], ['Sự cố đang xử lý', so(cong(ton, 'su_co'))], ['Đơn chưa thu tiền', so(cong(ton, 'chua_thu'))]); if (cong(ton, 'cho_ck')) kq.push(['Chờ xác nhận chuyển khoản', so(cong(ton, 'cho_ck'))]); } if (C) kq.push(['Đơn từ chờ duyệt', so(C.don_tu)]); }
     if (ph === 'it' && C?.loi != null) kq.push(['Lỗi phần mềm chưa sửa', so(C.loi), C.loi ? `${so(C.loi)} lỗi` : '']);
     if (ph === 'gd' && C) kq.push(['Việc chờ bạn duyệt', so(C.cho_duyet)], ['Đơn từ chờ duyệt', so(C.don_tu), C.don_tu ? `${so(C.don_tu)} chờ duyệt` : '']);
     return kq;
@@ -28,7 +28,7 @@
 
   /* ---------- Thẻ của người ngoài phòng Sale ---------- */
   const o4 = (p, D) => html`<dl>${D.nay ? html`<div><dt>Việc đang giữ</dt><dd>${thay(p) ? so(viecCua(p)) : '–'}</dd></div><div><dt>Trễ hạn</dt><dd class="${treCua(p) ? 'tre' : ''}">${thay(p) ? so(treCua(p)) : '–'}</dd></div>` : ''}<div><dt>${D.nay ? 'Xong hôm nay' : 'Xong trong ngày'}</dt><dd>${thay(p) ? so(p.giao_xong.nay) : '–'}</dd></div><div><dt>Vào ca</dt><dd>${p.vao || '–'}</dd></div></dl>`;
-  function bay(p, thanh) { const x = p.giao_xong; return x ? html`<h4>Việc được giao, 7 ngày</h4>${thanh('Nộp đúng hạn', x.dung, x.han, 'việc tới hạn', null)}${hang([['Đã xong', so(x.bay)]])}` : ''; }
+  function bay(p, thanh) { const x = p.giao_xong; return x ? html`<h4>Việc được giao, 7 ngày</h4>${thanh('Nộp đúng hạn', x.dung, x.han, 'việc tới hạn', null)}${hang([['Đã xong', so(x.bay)], ...(x.thieu ? [['Chờ duyệt, ngày nộp', `Chưa có số (${so(x.thieu)} việc)`]] : [])])}<p class="mo2">Đúng hạn đếm việc người khác giao tới hạn trong 7 ngày, không tính việc tự giao. Đã xong đếm mọi việc xong trong 7 ngày.</p>` : ''; }
   const cuaPhong = (p, D, da) => { const s = soPhong(p.ph, D, da); return s.length ? html`<h4>Số của phòng ${ten(p.ph)}</h4>${hang(s)}` : ''; };
   /* Màn vừa mở trong ngày: chỉ Chủ hệ thống có dữ liệu này */
   const vuaMo = (p, luc, phut) => { const ds = p.man.filter(m => phut(m[0]) <= luc).slice(-5).reverse(); return ds.length ? html`<h4>Vừa mở</h4><ul>${ds.map(m => html`<li><time>${m[0].slice(0, 5)}</time><span>${m[1]}<small>${m[2]}</small></span></li>`)}</ul>` : ''; };

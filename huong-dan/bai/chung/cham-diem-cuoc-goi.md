@@ -55,6 +55,8 @@ Kéo xuống cuối phiếu để điền phần còn lại:
 Sale mẫu 3 được 78 điểm, thấp nhất ở phần khai thác nhu cầu. Trưởng nhóm chọn đúng một việc để luyện: tóm lại nhu cầu của khách trước khi tư vấn. Hẹn một tuần sau nghe lại một cuộc mới.
 :::
 
+Sửa hay xóa một phiếu đã có thì CRM ghi lại trong Nhật ký ai làm, lúc nào.
+
 ## Người được chấm thấy gì
 
 Nhân viên chỉ thấy phiếu của mình, phiếu mới có nhãn Mới. Phiếu đang chấm dở thì nhân viên chưa thấy.

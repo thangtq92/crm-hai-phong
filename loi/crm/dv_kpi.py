@@ -170,14 +170,18 @@ def luu(db, user, b):
 
 
 def nhap(x, b):
-    """{thang, tuan, so: {mã chỉ số: số hoặc trống}}: nhập cả bảng của một tuần. Người lập kế hoạch nhập mọi chỉ số, người khác chỉ chỉ số được giao nhập."""
+    """{thang, tuan, so: {mã chỉ số: số hoặc trống}, cu?: {mã chỉ số: số đang thấy}}: nhập các ô đã đổi của một tuần. Số đang lưu khác cu thì 409, không lưu ô nào. Người lập kế hoạch nhập mọi chỉ số, người khác chỉ chỉ số được giao nhập."""
     th, db = doc_thang(b.get('thang')), x.db
     t, so = doc_int(b.get('tuan'), 'Tuần', 1, so_tuan(th)), b.get('so')
     if not isinstance(so, dict) or not so or len(so) > TOI_DA:
         raise Loi('Chưa nhập số nào')
+    cu = b.get('cu', {})
+    if not isinstance(cu, dict):
+        raise Loi('Số đang thấy chưa đúng, tải lại trang rồi nhập lại')
     if f'{th}-{1 + (t - 1) * 7:02d}' > hom_nay():
         raise Loi('Tuần này chưa tới')
     co = {k['id']: k for k in rows(db.execute('SELECT id,ten,cach,nhap_id FROM dv_kpi WHERE bo=0 AND thang=?', (th,)))}
+    dang = dict(db.execute('SELECT s.kpi_id,s.so FROM dv_kpi_so s JOIN dv_kpi k ON k.id=s.kpi_id WHERE k.bo=0 AND k.thang=? AND s.tuan=?', (th, t)).fetchall())
     n = 0
     for i, v in so.items():
         k = co.get(doc_int(i, 'Chỉ số'))
@@ -187,13 +191,18 @@ def nhap(x, b):
             raise Loi(f"\"{k['ten']}\" do CRM tự đếm, không nhập tay")
         if not x.co('hm_giao') and k['nhap_id'] != x.user['id']:
             raise Loi(f"Bạn không được giao nhập \"{k['ten']}\"", 403)
-        s = M.so_thuc(v, k['ten'])
+        s, co_san = M.so_thuc(v, k['ten']), dang.get(k['id'])
+        if s == co_san:  # không đổi thì giữ nguyên người nhập, giờ nhập
+            continue
+        if i in cu and M.so_thuc(cu[i], k['ten']) != co_san:
+            raise Loi(f"Số \"{k['ten']}\" vừa được người khác đổi. Chưa lưu ô nào. Đóng rồi mở lại để xem số mới", 409)
         if s is None:
             db.execute('DELETE FROM dv_kpi_so WHERE kpi_id=? AND tuan=?', (k['id'], t))
         else:
             db.execute('INSERT INTO dv_kpi_so(kpi_id,tuan,so,boi,luc) VALUES(?,?,?,?,?) ON CONFLICT(kpi_id,tuan) DO UPDATE SET so=excluded.so,boi=excluded.boi,luc=excluded.luc', (k['id'], t, s, x.user['id'], bay_gio()))
         n += 1
-    nhat_ky(db, x.user['id'], 'Nhập chỉ số', f'{n} chỉ số, tuần {t} tháng {th[5:]}/{th[:4]}')
+    if n:
+        nhat_ky(db, x.user['id'], 'Nhập chỉ số', f'{n} chỉ số, tuần {t} tháng {th[5:]}/{th[:4]}')
     return n
 
 

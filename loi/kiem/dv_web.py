@@ -101,6 +101,14 @@ def _khoa_duyet(t, g, ok, ko):
     u = mot(t, i, a)['updated']
     ok('nút lúc đang viết chỉ có sửa', mot(t, i, a)['nut'] == ['sua'] and not mot(t, i)['khoa'])
     ok('sửa phần website, đường dẫn tự bỏ dấu', a.post('dv/web/bai', id=i, duong_dan='Bảo dưỡng / Cầu trục!', updated=u)[0] == 200 and mot(t, i)['web']['duong_dan'] == 'bao-duong-cau-truc')
+    soan = lambda: json.loads(t.sql('SELECT soan FROM dv_bai WHERE id=?', i)[0][0])  # noqa: E731
+    truoc = soan()
+    ql.post('dv/web/bai', id=i, duong_dan='bao-duong-cau-truc')
+    khong = soan()
+    ql.post('dv/web/bai', id=i, mo_ta=MO + '.')
+    ok('sửa mô tả cho Google thì thành người soạn, gửi lại số cũ thì không', khong == truoc and soan() == truoc + [ql.get('me')[1]['user']['id']], (truoc, khong, soan()))
+    a.post('dv/web/bai', id=i, mo_ta=MO)
+    t.sql('UPDATE dv_bai SET soan=? WHERE id=?', json.dumps(truoc), i)
     ko('hai người sửa cùng lúc', a.post('dv/web/bai', id=i, mo_ta='x', updated=u), 409)
     for ten, d in (('mô tả quá dài', dict(mo_ta='x' * 321)), ('mô tả không phải chữ', dict(mo_ta=['x'])), ('chuyên mục lạ', dict(chuyen_muc=['a'])), ('chuyên mục âm', dict(chuyen_muc=[-1]))):
         ko('ô sai bị chặn: ' + ten, a.post('dv/web/bai', id=i, **d), 400)

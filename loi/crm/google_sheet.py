@@ -240,6 +240,8 @@ def _nap(n, loai, k, user, dl):
     kq = dict(the=the, kiem_luc=nay, loi='. '.join(m['loi'] for m in muc if m.get('loi')))
     if not k.get('muc') or any(m.get('moi') or m.get('doi') for m in muc):
         kq.update(doi_luc=nay, muc=muc)
+    elif [m.get('da_dang', 0) for m in muc] != [m.get('da_dang', 0) for m in k['muc']]:  # không có gì mới nhưng có bài cần hỏi: màn phải hiện
+        kq.update(muc=muc)
     return muc, kq
 
 
@@ -369,6 +371,7 @@ def nap(x):
         kieu, link, kk = k['kieu'], k['link'], k
     else:
         raise Loi('Chưa nối Sheet nào. Dán link rồi bấm Kiểm tra và nạp')
+    kk = {**kk, 'da_dang': x.body.get('da_dang')}  # câu trả lời về bài cũ đã đăng chỉ dùng cho lượt này, không lưu
     with ngoai_khoa(), _mot_lan():
         try:
             s = _san.pop(loai, None)

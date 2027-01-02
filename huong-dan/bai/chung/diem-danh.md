@@ -32,7 +32,7 @@ Rời máy lâu giữa ca thì bấm Tạm dừng trước khi đi. Bấm sau kh
 1. Mở Chấm công, chọn [[Lịch sử lỗi]].
 2. Ở dòng Trượt điểm danh, bấm [[Giải trình]], viết lúc đó bạn đang làm gì rồi gửi.
 
-Mỗi lỗi chỉ gửi được một lần, trong {{trung_tam/ns_loi_ngay.py:GT_NGAY}} ngày. Người quản lý xem rồi bỏ lỗi hoặc giữ nguyên, bạn nhận thông báo kết quả.
+Mỗi lỗi chỉ gửi được một lần, trong {{trung_tam/ns_loi_ngay.py:GT_NGAY}} ngày. Người quản lý xem rồi bỏ lỗi hoặc giữ nguyên, bạn nhận thông báo kết quả. Hồ sơ không ghi quản lý thì trưởng phòng nhận. Người đó đã nghỉ thì cấp trên gần nhất còn làm nhận.
 
 :::vi-du
 Chị Lan đang họp với khách nên không thấy hộp. Chiều về chị gửi giải trình ghi rõ họp ở phòng nào, với ai. Trưởng nhóm bỏ lỗi, ngày đó không còn tính là trượt.

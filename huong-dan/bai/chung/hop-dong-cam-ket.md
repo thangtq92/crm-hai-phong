@@ -19,7 +19,23 @@ con | Phụ lục, bảo mật, biên bản | Nằm ngay dưới hợp đồng g
 :::
 
 1. Bấm [[Thêm hợp đồng]]. Lưu xong, mở hợp đồng, bấm [[Tải tệp lên]] ở mục Tệp hợp đồng để đưa bản Word, Excel, PDF lên. Có sẵn link bản đã ký thì dán vào ô link cũng được.
-2. Muốn thêm phụ lục, thỏa thuận bảo mật hay biên bản thì mở hợp đồng gốc, bấm dấu ba chấm rồi chọn loại.
+2. Muốn thêm phụ lục, thỏa thuận bảo mật hay biên bản thì mở hợp đồng gốc, bấm dấu ba chấm rồi chọn loại. Phụ lục thì có sẵn nút ở mục Phụ lục, biên bản.
+3. Thêm điều khoản và đợt thanh toán khi hợp đồng còn nháp. Lúc này sửa số, sửa ngày chưa phải ghi lý do.
+4. Hai bên ký xong, mở hợp đồng, bấm [[Chuyển sang hiệu lực]]. Chưa bấm thì cam kết chưa được tính, tab Cam kết từng kỳ chưa có gì để ghi.
+
+:::hinh hd-hieu-luc Một phụ lục còn nháp
+tt | [[Nháp]] | Chưa tính cam kết, chưa nhắc hạn của điều khoản.
+chuyen | [[Chuyển sang hiệu lực]] | Bấm khi đã ký. Từ lúc này điều khoản bắt đầu được tính.
+sua | [[Sửa]] | Còn nháp thì sửa tự do. Đã hiệu lực thì phải ghi lý do.
+khac | Nút ba chấm | Tạm dừng, hết hạn, thanh lý, mở lại, hoặc bỏ khi ghi nhầm.
+dk | [[Thêm]] | Thêm điều khoản cho chính bản này.
+:::
+
+Phụ lục chỉ hiệu lực được khi hợp đồng gốc đã hiệu lực. Chuyển hợp đồng gốc trước.
+
+Tạm dừng, thanh lý hoặc đưa hợp đồng gốc về nháp thì phụ lục chuyển cùng. CRM hiện tên các phụ lục đó trước khi bạn xác nhận. Danh sách vừa đổi trong lúc hộp đang mở thì CRM chưa chuyển, đóng hộp rồi mở lại để xem đủ tên. Cho hợp đồng hiệu lực lại thì mở từng phụ lục.
+
+Biên bản không có gia hạn nên CRM không nhắc.
 
 :::vi-du
 Hợp đồng hết ngày 30/6 và phải báo trước 30 ngày thì hạn thật là 31/5. CRM nhắc theo ngày 31/5.
@@ -28,6 +44,12 @@ Hợp đồng hết ngày 30/6 và phải báo trước 30 ngày thì hạn th�
 :::luu-y
 Mỗi tệp tối đa {{loi/crm/kho_tep.py:TOI_MB}} MB, nặng hơn thì CRM cảnh báo và không tải lên. Hợp đồng thường ghi giá trị, nên chỉ người được xem tiền hợp đồng mới thấy tệp. Khách không thấy.
 :::
+
+### Đổi, dừng hoặc bỏ hợp đồng đã ký
+
+- Gõ sai số, ngày, giá trị thì bấm [[Sửa]] và ghi lý do. Hai bên thỏa thuận lại thì thêm phụ lục, đừng sửa bản gốc.
+- [[Tạm dừng]], [[Hết hạn, thanh lý]] hay mở lại đều phải ghi lý do. Đã hết hạn, thanh lý thì không thêm, sửa điều khoản được nữa.
+- Hợp đồng đã có số từng kỳ, hạng mục hoặc đợt thanh toán thì không bỏ được. Không dùng nữa thì chuyển sang [[Hết hạn, thanh lý]].
 
 ## Điều khoản đang hiệu lực
 
@@ -41,6 +63,8 @@ tt | [[Tình trạng]] | Kỳ thiếu, kỳ chưa ghi, kỳ chờ nghiệm thu, 
 Mỗi điều nên có một người giữ. Điều chưa có ai giữ nằm ở ô [[Thiếu người giữ]].
 
 Khi có phụ lục mới, mở phụ lục và rà các điều khoản cũ. Điều nào bị đổi thì bấm [[Thay]] để soạn bản mới, xong bấm [[Đã rà xong]]. Bản cũ vẫn xem lại được.
+
+Điều khoản đã có số từng kỳ hoặc đã gắn hạng mục thì không bỏ được. Thôi áp dụng thì soạn bản thay ở phụ lục.
 
 ## Cam kết từng kỳ
 
@@ -61,6 +85,7 @@ Mỗi ô giữ ba con số khác nhau:
 Ô xanh là đã nghiệm thu. Ô cam là cần để ý: chờ nghiệm thu, hoặc kỳ này chưa ghi. Ô đỏ là thiếu, hoặc kỳ đã qua mà chưa ghi.
 
 - Khách chưa trả lời thì để trống số nghiệm thu. Im lặng không phải là đồng ý.
+- Ghi số nghiệm thu thì chọn người xác nhận phía khách và gắn link, hoặc ghi rõ khách xác nhận ở đâu. Số này không được nhiều hơn số đã giao.
 - Tháng hai bên chốt số khác hợp đồng thì sửa số cam kết của ô đó và ghi chốt ở đâu. Tháng nghỉ thì ghi 0.
 - Ô ghi "Vượt" là làm nhiều hơn cam kết. Hỏi lại phần vượt có tính tiền không, có cần phụ lục không.
 
@@ -101,7 +126,7 @@ CRM báo người theo dõi hợp đồng và người được xem tiền từ 
 
 - **Người có quyền sửa hợp đồng:** thêm, sửa, bỏ, ghi mọi kỳ.
 - **Người giữ điều khoản:** ghi kỳ của điều mình giữ.
-- **Khách:** không thấy gì cho tới khi người được phép bấm [[Cho khách xem]].
+- **Khách:** không thấy gì cho tới khi người được phép bấm [[Cho khách xem]]. Riêng hợp đồng thì người bấm phải xem được giá trị hợp đồng. Sửa chỗ khách đang thấy, như tên, số, ngày, nội dung, khối lượng, thì mục tự về nội bộ tới khi được chia lại. Người chia lại được, trừ người vừa sửa, nhận một dòng chuông cho mỗi mục, chia lại xong thì dòng đó tự hết. Có người sửa đúng lúc bạn đang mở thì CRM chưa chia, tải bản mới để bạn đọc lại. Hợp đồng về nội bộ thì các điều khoản bên trong cũng ẩn. Sửa ghi chú, người theo dõi thì khách vẫn thấy.
 
 :::do
 Cuối mỗi tháng, cột tháng đó không còn ô đỏ, ô nào cam thì đã biết đang chờ ai xác nhận.

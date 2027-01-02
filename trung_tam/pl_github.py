@@ -1,7 +1,7 @@
 """Luồng vận hành trên GitHub: tài khoản nào vừa đẩy gì lên, GitHub kiểm tới đâu, phần nào đã vào bản chính, máy chủ đã nhận bản nào (thẻ của Phòng phát triển hệ thống).
 
 Chỉ đọc phần ai cũng xem được của kho mã, không cần khóa, không gửi gì đi. Có người mở màn thì đọc danh sách nhánh 15 giây một lần (không tính lượt); không ai mở thì 5 phút một lần.
-Lượt kiểm và so nhánh thì tính lượt: GitHub cho 60 lượt một giờ khi không có khóa, ở đây tự giữ dưới TRAN_LUOT để chừa phần cho chỗ khác."""
+Lượt kiểm và so nhánh thì tính lượt: GitHub cho 60 lượt một giờ khi không có khóa, ở đây tự giữ dưới TRAN_LUOT và lấy lượt ở sổ chung gh_luot.py để chừa phần cho pl_git.py."""
 import datetime as dt
 import hashlib
 import json
@@ -10,7 +10,7 @@ import re
 import threading
 import time
 
-from . import cau_hinh, goi_thue, len_ban, nen, phong_claude as P, so_loi, tai_ngoai
+from . import cau_hinh, gh_luot, goi_thue, len_ban, nen, phong_claude as P, so_loi, tai_ngoai
 from .nen import bay_gio, ghi, route
 from .pl_dau_vao import _quyen
 
@@ -34,7 +34,7 @@ def _tinh(url):
     """Một lượt có tính. Hết phần của giờ này, hay GitHub bảo hết lượt, thì trả None: danh sách nhánh vẫn đọc tiếp."""
     nay = time.monotonic()
     _luot[:] = [t for t in _luot if nay - t < 3600]
-    if len(_luot) >= TRAN_LUOT or nay < _nghi[0]:
+    if len(_luot) >= TRAN_LUOT or nay < _nghi[0] or not gh_luot.xin():
         return None
     _luot.append(nay)
     try:

@@ -30,7 +30,7 @@ const DvKt = (() => {
     const ma = Dv.maMoi(), chu = (nhan, name, dai, them, kieu = '') => o(nhan, html`<input name="${name}" maxlength="${dai}" autocomplete="off" value="${r[name] || ''}" ${new An(kieu)}>`, them);
     App.modal({ tieuDe: r.id ? 'Sửa tài liệu kỹ thuật' : 'Thêm tài liệu kỹ thuật', than: html`<div class="luoi">${chu('Tên tài liệu', 'ten', 200, { bat: true })}${chu('Nhóm thiết bị', 'nhom', 80, { goi: 'Chọn nhóm đã có hoặc gõ nhóm mới' }, 'list="kt-nhom"')}${chu('Link tài liệu gốc', 'link', 500, { goi: 'Bắt đầu bằng https://' })}${chu('Phiên bản', 'phien_ban', 40)}${o('Ngày tài liệu', html`<input type="date" name="ngay" value="${r.ngay || ''}">`)}
       ${o('Phạm vi dùng', chon('tt', Object.entries(TT).map(([k, v]) => [k, v[0]]), r.tt || 'cho'), { goi: 'Chưa ai xác nhận thì để Chờ xác nhận' })}${o('Ghi chú', html`<textarea name="ghi_chu" rows="3" maxlength="4000">${r.ghi_chu || ''}</textarea>`)}</div><datalist id="kt-nhom">${(d?.nhom || []).map(n => html`<option value="${n}">`)}</datalist>`,
-      luu: async f => { await api.post('/api/dv/tl-kt', { ...f, ...(r.id ? { id: r.id, updated: r.updated } : { ma_gui: ma }) }); App.toast('Đã lưu'); await App.lamMoi(); } });
+      luu: async f => { await Dv.khiLech(api.post('/api/dv/tl-kt', { ...f, ...(r.id ? { id: r.id, updated: r.updated } : { ma_gui: ma }) })); App.toast('Đã lưu'); await App.lamMoi(); } });
   };
   return { man };
 })();

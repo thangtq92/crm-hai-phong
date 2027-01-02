@@ -1,36 +1,12 @@
-"""Việc trực của các vai Phòng Công nghệ chưa có việc nào ở nv_ai_ca.py, để cả đội 15 người đều có phần. Chỉ đọc số đã đo sẵn, không gọi AI.
+"""Chỗ kẹt của Phòng Công nghệ chưa có ở nv_ai_ca.py: sức khỏe máy chủ, lỗi màn hình, nhánh chờ gộp. Chỉ đọc số đã đo sẵn, không gọi AI.
 
-Cùng quy ước với nv_ai_ca.do(): so = 0 là vừa đo và đã hết, không đo được thì không sinh ra việc. Vai nào bảy ngày không có việc ghi tên thì có một gợi ý nhẹ trong ngày."""
+Cùng quy ước với nv_ai_ca.do(): so = 0 là vừa đo và đã hết, không đo được thì không sinh ra việc."""
 import sqlite3
 
-from . import nen, pl_hang as H
+from . import nen
 from .nen import lui_ngay, tu_gio
 
 LUOT, PHU, O = 20, 1200, '/admin#'  # chỗ mở ít hơn chừng này lượt thì chưa đủ để gọi là chậm; PHU: số phút có đo trong 24 giờ
-# Việc nên làm khi bảy ngày qua chưa có việc nào ghi tên
-GOI = {
-    'truong': 'Đọc các việc đang mở của đội, việc nào đứng thì đổi người',
-    'pho-xay-dung': 'Xem các nhánh đang làm, gộp việc trùng tệp',
-    'pho-chat-luong': 'Gom lỗi của các bản vừa lên, trả đúng người',
-    'dieu-phoi': 'Xếp lại việc đã duyệt theo thứ tự nên làm',
-    'phan-tich-nghiep-vu': 'Chọn một yêu cầu đang chờ, viết rõ ai dùng và quy tắc',
-    'trai-nghiem': 'Đi thử một đường dùng trên điện thoại bằng vai nhân viên',
-    'kien-truc': 'Đọc một phần dài nhất của phần mềm, nêu cách chia',
-    'thiet-ke': 'Soát chữ và bố cục của một màn mới lên',
-    'lap-trinh-may': 'Chọn một lỗi ở Sổ lỗi, viết phép kiểm rồi sửa',
-    'lap-trinh-man': 'Chọn một màn còn nặng, làm cho mở nhanh hơn',
-    'kiem-thu': 'Chọn một chức năng chưa có phép kiểm, viết thêm',
-    'bao-mat': 'Rà quyền của một đường gọi mới',
-    'dua-len': 'Xem lại bản vừa lên có lỗi mới không',
-    'so-cuu': 'Đếm lỗi theo mã của khách thuê, xếp lỗi nặng lên trước',
-    'canh-han-muc': 'So số lần gọi AI trong tuần với trần đã duyệt'}
-
-
-def _ten_trong_so():
-    """Những vai có việc ghi tên trong bảy ngày: ở Sổ yêu cầu, hoặc ở sổ việc của nhân sự AI."""
-    tu = lui_ngay(7)
-    co = {r[0] for r in nen.db().execute('SELECT DISTINCT ma FROM ai_viec WHERE luc>=?', (tu,))}
-    return co | H.co_viec(tu[:10])
 
 
 def _suc_khoe(v):
@@ -70,21 +46,16 @@ def _loi_man(v):
     return [v('loi:man', 'lap-trinh-man', n > 0, f'{n} lỗi trên màn hình người dùng đang mở', 'Mở Sổ lỗi, lọc lỗi trên màn hình, sửa lỗi nhiều người gặp trước', O + 'so-loi')]
 
 
-def _im(v):
-    co = _ten_trong_so()
-    return [v(f'im:{m}', m, m not in co, chu if m == 'truong' else f'{chu}. Bảy ngày qua chưa có việc nào ghi tên', 'Bấm vào tên trong Gặp cả đội, chọn Giao việc', O + 'phong-lap-trinh', 0, 1) for m, chu in GOI.items()]
-
-
 def them(v):
     """Các việc thêm cho đội Công nghệ. v: hàm tạo một việc của nv_ai_ca. Phần nào chưa có số thì bỏ riêng phần đó."""
     ds = []
-    for lam in (_suc_khoe, _loi_man, _im):
+    for lam in (_suc_khoe, _loi_man):
         try:
             ds += lam(v)
         except sqlite3.Error:
             pass
-    n = nen.db().execute("SELECT COUNT(*) FROM ai_ca WHERE doi='cn' AND tt IN('lam','soat') AND nhe=0 AND khoa<>'cn:lau' AND tu<?", (lui_ngay(2),)).fetchone()[0]
-    return ds + [v('cn:lau', 'truong', n, f'{n} việc của đội mở quá hai ngày chưa khép', 'Hỏi người giữ đang kẹt gì, đổi người nếu cần', O + 'phong-lap-trinh')]
+    n = nen.db().execute("SELECT COUNT(*) FROM ai_ca WHERE doi='cn' AND tt IN('lam','soat') AND nguoi IS NOT NULL AND khoa<>'cn:lau' AND tu<?", (lui_ngay(2),)).fetchone()[0]
+    return ds + [v('cn:lau', 'truong', n, f'{n} chỗ kẹt của đội quá hai ngày chưa hết', 'Xem việc nào chưa ai nhận, hỏi người đã nhận đang vướng gì', O + 'phong-lap-trinh')]
 
 
 def nhanh(v, s, ds):
@@ -94,11 +65,12 @@ def nhanh(v, s, ds):
 
 
 def so_ca():
-    """{mã: {mo, xong, ten}} cho thẻ Gặp cả đội: việc trực đang giữ, đã khép trong bảy ngày, tên việc gần nhất đang giữ."""
+    """{mã: {mo, xong, ten, bao}} cho thẻ Gặp cả đội. mo, xong, ten: việc người ta giao cho agent này trong nhóm (doi='yc'), xong tính bảy ngày.
+    bao: chỗ kẹt agent đã báo cho người phụ trách trong bảy ngày. Hết kẹt là nhờ người làm, không tính là agent xong việc."""
     kq = {}
-    for ma, ten, tt in nen.db().execute("SELECT ma,ten,tt FROM ai_ca WHERE doi IN('cn','yc') AND (tt IN('lam','soat') OR tt='xong' AND xong>=?) ORDER BY nhe,id", (lui_ngay(7),)):
-        o = kq.setdefault(ma, {'mo': 0, 'xong': 0, 'ten': ''})
-        o['xong' if tt == 'xong' else 'mo'] += 1
-        if tt != 'xong':
+    for ma, ten, tt, doi in nen.db().execute("SELECT ma,ten,tt,doi FROM ai_ca WHERE doi='yc' AND (tt IN('lam','soat') OR tt='xong' AND xong>=?) OR doi='cn' AND nhe=0 AND nguoi IS NOT NULL AND tu>=? ORDER BY id", (lui_ngay(7),) * 2):
+        o = kq.setdefault(ma, {'mo': 0, 'xong': 0, 'ten': '', 'bao': 0})
+        o['bao' if doi == 'cn' else 'xong' if tt == 'xong' else 'mo'] += 1
+        if doi == 'yc' and tt != 'xong':
             o['ten'] = o['ten'] or ten
     return kq

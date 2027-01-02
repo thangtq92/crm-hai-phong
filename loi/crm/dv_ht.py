@@ -152,8 +152,11 @@ def doi_han(cu, moi):
     return {}
 
 
-# Hạn dùng để tính số ngày trễ trong báo cáo: hạn gốc nếu đã lùi. {h} là 'h.' hoặc trống
+# Hạn dùng để tính đúng hạn, số ngày trễ ở mọi màn: hạn gốc nếu đã lùi (chủ dự án chốt 02/01/2027). Việc cũ không lưu hạn gốc thì han_goc trống, tính theo hạn hiện tại. {h} là 'h.' hoặc trống
 HAN_TINH = "COALESCE(NULLIF({h}han_goc,''),{h}han)"
+# 1 khi đội nộp không muộn hơn hạn trên: tính theo lần gửi duyệt cuối, khách trả lời chậm không phải lỗi của đội. Việc nhập từ bảng cũ không có giờ gửi thì lấy ngày xong
+DUNG_HAN = "({h}tt>0 AND substr(CASE WHEN {h}gui_luc<>'' THEN {h}gui_luc ELSE {h}xong_luc END,1,10) BETWEEN '1' AND " + HAN_TINH + ')'
+HOAN_CU = 'Bảng cũ ghi hoãn hoặc dừng'  # lý do hoãn của việc nhập từ bảng cũ: không ai hẹn ngày làm lại nên không tự hết hoãn
 
 
 def tre_ngay(h, nay):
@@ -253,6 +256,7 @@ def bo_dt(x, ten_khach):
     dv_ben_khach.go(x.db, r['id'])
     x.db.execute("DELETE FROM dv_ph WHERE loai='dt' AND ai=?", (r['id'],))
     x.db.execute('UPDATE dv_dk SET dt_id=NULL WHERE dt_id=?', (r['id'],))
+    M.go_kenh(x, 'dt_id', r['id'], 'Gỡ người phía khách', r['ten'])
 
 
 def chung(db, hm, viec, nd='', link='', uid=None, dt_id=None):

@@ -81,7 +81,7 @@ def _tung_don(x, lam):
             o = _don(x, oid)
             xong.append(lam(o))
         except Loi as e:
-            bo.append({'id': oid, 'ten': o['receiver'] if o else '', 'vi': e.msg, **({'chan': 1} if isinstance(e, don_chan.Chan) else {})})
+            bo.append({'id': oid, 'ten': o['receiver'] if o else '', 'vi': e.msg, **({'chan': 1} if isinstance(e, don_chan.Chan) and e.goi else {})})
     return xong, bo
 
 

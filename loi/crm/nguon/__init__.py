@@ -104,6 +104,14 @@ def kich_ban(db):
     return cau_chot.kem_kich_ban(db)
 
 
+def giu_chat():
+    """Số ngày CRM giữ nội dung hội thoại Page, None khi dự án không nối hội thoại. Xóa khách không xóa hội thoại: hết hạn này thì tự xóa."""
+    if 'chat' not in du_an.D['ket_noi']:
+        return None
+    from . import pk_chat
+    return pk_chat.GIU
+
+
 def goc_chat(db, oid):
     if 'chat' not in du_an.D['ket_noi']:
         return {}

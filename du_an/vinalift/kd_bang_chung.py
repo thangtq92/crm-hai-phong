@@ -120,8 +120,9 @@ def bo(x, b):
 def viec(x):
     """Việc của người giữ: chốt trước hạn, gia hạn chứng chỉ. Chưa có người giữ thì nhắc quản lý kinh doanh."""
     nay, ra = hom_nay(), []
-    toi = 'bo=0 AND (giu_id=? OR ? AND (giu_id IS NULL OR giu_id NOT IN(SELECT id FROM users WHERE active=1)))'
-    for r in rows(x.db.execute(f"SELECT id,ten,loai,het_han,han,tt FROM vl_bc WHERE {toi} AND (het_han<>'' AND het_han<=? OR tt={CAN} AND han<>'' AND han<=?)", (x.user['id'], K.la_ql(x), cong_ngay(nay, SAP_HET), cong_ngay(nay, 7)))):
+    vo, a = K.vo_chu(x.db, 'giu_id') if K.la_ql(x) else ('0', [])
+    toi = f'bo=0 AND (giu_id=? OR {vo})'
+    for r in rows(x.db.execute(f"SELECT id,ten,loai,het_han,han,tt FROM vl_bc WHERE {toi} AND (het_han<>'' AND het_han<=? OR tt={CAN} AND han<>'' AND han<=?)", (x.user['id'], *a, cong_ngay(nay, SAP_HET), cong_ngay(nay, 7)))):
         if r['het_han'] and r['het_han'] <= cong_ngay(nay, SAP_HET):
             ra.append(dict(loai='Gia hạn chứng chỉ' if r['loai'] == 'chung_chi' else 'Bằng chứng hết hạn', m='do' if r['het_han'] < nay else 'cam', ten=r['ten'], nd='Đã hết hạn, đừng gửi khách' if r['het_han'] < nay else 'Sắp hết hạn', ngay=r['het_han'], bc=1))
         else:

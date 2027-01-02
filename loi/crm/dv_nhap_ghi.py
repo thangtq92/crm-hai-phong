@@ -4,7 +4,7 @@ Mỗi hàm nhận (x, bảng, v các mục đã đọc, ai người hai bên, te
 import json
 import re
 
-from . import dich_vu as dv, dv_bai, dv_ben_khach as bk, dv_cung_lam, dv_mkt as M, dv_sx, dv_tl_kt, dv_vai
+from . import dich_vu as dv, dv_bai, dv_ben_khach as bk, dv_cung_lam, dv_ht, dv_mkt as M, dv_sx, dv_tl_kt, dv_vai
 from .core import bay_gio, bo_dau_cau, chen, hom_nay
 from .dv_nhap_cot import KENH, la_link, suy_buoc, y
 from .dv_nhap_nguoi import sot
@@ -62,7 +62,7 @@ def hm(x, _bang, v, ai, ten):
     elif can_sua:
         sua = dict(tra=loi_sua(v))
     if y(v.get('tt', '')) == 'hoan' and tt == dv.LAM:
-        sua['hoan'] = 'Bảng cũ ghi hoãn hoặc dừng'
+        sua['hoan'] = dv_ht.HOAN_CU
     if sua:
         dv._ghi(db, i, sua)
     cha = db.execute('SELECT id,cha_id FROM dv_hm WHERE bo=0 AND id<>? AND bo_dau(ten)=bo_dau(?) ORDER BY id LIMIT 1', (i, v.get('cha', '')[:160])).fetchone() if v.get('cha') else None

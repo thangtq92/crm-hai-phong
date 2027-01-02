@@ -96,12 +96,15 @@ Object.assign(_i, {
     const nutDong = r => DK.duoc() && r.tt === 'duyet' ? html`<button type="button" class="nut be chinh" data-len>${icon('qd_moi')}Đưa lên</button><button type="button" class="nut be phu" data-tt="da_len">Đã tự lên</button><button type="button" class="nut be phu" data-tt="de_xuat">Bỏ duyệt</button>` : r.tt === 'da_len' ? html`<button type="button" class="nut be phu" data-tt="duyet">Bỏ đã lên</button>` : r.tt === 'duyet' ? html`<button type="button" class="nut be chinh" data-tt="da_len">Đã lên</button><button type="button" class="nut be phu" data-tt="de_xuat">Bỏ duyệt</button>` : html`<button type="button" class="nut be chinh" data-tt="duyet">Duyệt</button>`;
     const dongMoi = r => html`<tr data-dong="${r.id}" class="qd-tt-${r.tt} ${r.du_phong ? 'qd-phong' : ''}">
       <td class="dau-the"><button type="button" class="qd-ten" data-sua title="Bấm để sửa. ${r.ten_camp}">${MS.anh(r.ma, 'be')}<span><b>${r.ten_camp || r.ma}</b><small>${[r.page && App.tenPage(r.page), r.tk].filter(Boolean).join(' · ')}</small></span></button></td>
-      <td class="qd-lenh ca-dong"><span class="qd-chip ${r.kieu === 'nb' ? 'qd-nb' : 'qd-moi'}">${icon(r.kieu === 'nb' ? 'chep' : 'them')}${r.kieu === 'nb' ? 'Nhân bản' : 'Làm mới'}</span> <span class="qd-loai">${r.loai}</span>${r.du_phong ? html` <span class="qd-loai">Dự phòng</span>` : ''}<p>${String(r.ly_do || '').replace(/^Dự phòng\. /, '')}</p></td>
+      <td class="qd-lenh ca-dong"><span class="qd-chip ${r.kieu === 'nb' ? 'qd-nb' : 'qd-moi'}">${icon(r.kieu === 'nb' ? 'chep' : 'them')}${r.kieu === 'nb' ? 'Nhân bản' : 'Làm mới'}</span> <span class="qd-loai">${r.loai}</span>${r.du_phong ? html` <span class="qd-loai">Dự phòng</span>` : ''}<p>${String(r.ly_do || '').replace(/^Dự phòng\. /, '')}</p>${r.cho_lai ? html`<p class="nhac vang">${icon('canh')}<span>${r.cho_lai}. Cần duyệt lại.</span></p>` : ''}</td>
       <td class="phai-chu so" data-nhan="Ngân sách ngày"><input class="o-tien so" data-ns inputmode="numeric" value="${so(r.ngan_sach)}" aria-label="Ngân sách ngày của ${r.ten_camp || r.ma}"></td>
       <td class="goc-the"><span class="tt ${TT[r.tt]?.[1] || ''}">${TT[r.tt]?.[0] || r.tt}</span></td>
       <td class="ca-dong"><div class="qd-nut">${nutDong(r)}<button type="button" class="nut be phu" data-sua>Sửa</button>${r.tt === 'da_len' ? '' : html`<button type="button" class="nut-icon" data-xoa title="Xóa dòng" aria-label="Xóa ${r.ten_camp || r.ma}">${icon('dong')}</button>`}</div></td></tr>`;
     const dauMa = r => { const m = maTin(r.ma); return html`<tr class="qd-nhom qd-moi"><td colspan="5"><div>${icon('qd_moi')}<b>${r.ma}</b>${m ? html`<span class="so">ROAS kỳ <b>${rs(m.roas_ky)}</b></span><span class="so">3 ngày <b>${rs(m.roas3)}</b></span><span class="so">Doanh số kỳ <b>${gon(m.dt_ky)}</b></span>${m.hoan == null ? html`<span>Chưa có số hoàn</span>` : html`<span class="so ${m.hoan >= 15 ? 'qd-do' : m.hoan >= 10 ? 'qd-vang' : ''}">${m.hoan >= 15 ? icon('canh') : ''}Hoàn <b>${pt(m.hoan)}</b>${m.mau_nho ? ', ít đơn' : ''}</span>`}` : html`<span class="qd-vang">Mã này không còn trong nhóm nên lên, xem lại</span>`}</div></td></tr>`; };
+    /* Số người bấm đang nhìn, ghi lúc vẽ bảng. d có thể mới hơn bảng, nên khi duyệt phải gửi đúng số này để máy chủ so */
+    let nhin = new Map(); const ghiNhin = r => nhin.set(r.id, { ma: r.ma, loai: r.loai, ngan_sach: r.ngan_sach, tk: r.tk, page: r.page, camp_goc: r.camp_goc });
     const veMoi = () => {
+      nhin = new Map(); ds().forEach(ghiNhin);
       const n = ds().length, cho = choDuyet().length, ghi = (d.ghi_chu || []).filter(x => !x.startsWith('Số liệu mới đủ') && !x.includes('vượt mức')); vung('ghi').textContent = ghi.join('. '); vung('ghi').hidden = !ghi.length;
       ve(vung('nut'), n ? html`<button type="button" class="nut" data-them>${icon('them')}Thêm dòng</button><button type="button" class="nut" data-lap>Lập lại</button><button type="button" class="nut" data-chep>${icon('chep')}Chép bảng</button>${cho ? html`<button type="button" class="nut ${daDuyet().length && DK.duoc() ? '' : 'chinh'}" data-duyet-het>Duyệt tất cả ${dem(cho)}</button>` : ''}${DK.duoc() && nbDuyet() ? html`<button type="button" class="nut chinh" data-len-het>${icon('qd_moi')}Đưa camp nhân bản lên Facebook ${dem(nbDuyet())}</button>` : ''}` : html`<button type="button" class="nut" data-them>${icon('them')}Thêm dòng</button>`);
       const h = document.createElement('div'); h.className = 'bang the qd-bang'; vung('moi').replaceChildren(h);
@@ -145,13 +148,17 @@ Object.assign(_i, {
     on(el, 'keydown', '[data-ns]', (i, e) => { if (e.key === 'Enter') { e.preventDefault(); i.blur(); } });
     on(el, 'change', '[data-ns]', async i => {
       const r = cua(i), v = soTien(i.value); if (v === r.ngan_sach) return i.value = so(v);
-      if (await App.lam(i, () => api.post('/api/camp/sua', { id: r.id, ngay, ngan_sach: v }), 'Đã lưu ngân sách')) { d = await lay(); veTren(); i.value = so(v); } else i.value = so(r.ngan_sach);
+      if (await App.lam(i, () => api.post('/api/camp/sua', { id: r.id, ngay, ngan_sach: v }), r.tt === 'duyet' ? 'Đã lưu. Dòng về chờ duyệt vì ngân sách đã đổi' : 'Đã lưu ngân sách')) { if (r.tt === 'duyet') return taiLai().catch(e => App.toast(e.message, 'loi')); nhin.get(r.id).ngan_sach = v; d = await lay(); veTren(); i.value = so(v); } else i.value = so(r.ngan_sach);
     });
-    on(el, 'click', '[data-tt]', b => { const r = cua(b), t = b.dataset.tt; lam(b, () => api.post('/api/camp/duyet', { ids: [r.id], tt: t }), t === 'da_len' ? 'Đã đánh dấu đã lên' : t === 'duyet' ? 'Đã duyệt' : 'Đã bỏ duyệt'); });
+    const duyet = (ids, tt) => async () => {
+      try { await api.post('/api/camp/duyet', { ids, tt, ...(tt === 'de_xuat' ? {} : { thay: Object.fromEntries(ids.map(i => [i, nhin.get(i)])) }) }); }
+      catch (e) { if (e.ma === 409) await taiLai().catch(() => {}); throw e; } /* số đã đổi: hiện số mới rồi mới báo */
+    };
+    on(el, 'click', '[data-tt]', b => { const id = +b.closest('[data-dong]').dataset.dong, t = b.dataset.tt; lam(b, duyet([id], t), t === 'da_len' ? 'Đã đánh dấu đã lên' : t === 'duyet' ? 'Đã duyệt' : 'Đã bỏ duyệt'); });
     on(el, 'click', '[data-duyet-het]', async b => {
-      const ids = choDuyet().map(r => r.id);
+      const ids = choDuyet().map(r => r.id).filter(i => nhin.has(i)); /* dòng người khác vừa thêm, chưa hiện trên bảng thì không duyệt */
       if (vuot() && !await App.hoi('Tổng ngân sách đang vượt trần', { nut: `Vẫn duyệt ${ids.length} dòng`, nguy: true, giaiThich: `Camp mới ${fmt.tien(d.tong_ngan_sach)}, camp đang chạy ${fmt.tien(d.dang_chi)}, trần cả ngày ${fmt.tien(d.tran_ngan_sach)}.` })) return;
-      lam(b, () => api.post('/api/camp/duyet', { ids, tt: 'duyet' }), `Đã duyệt ${ids.length} dòng`);
+      lam(b, duyet(ids, 'duyet'), `Đã duyệt ${ids.length} dòng`);
     });
     on(el, 'click', '[data-xoa]', async b => { const r = cua(b); if (await App.hoi('Xóa dòng này?', { nut: 'Xóa dòng', nguy: true, giaiThich: r.ten_camp || r.ma })) lam(b, () => api.post('/api/camp/xoa', { id: r.id }), 'Đã xóa dòng'); });
     on(el, 'click', '[data-lap]', async b => {
@@ -171,8 +178,8 @@ Object.assign(_i, {
         if ('ma' in b && !b.ma) throw new Error('Nhập mã hàng');
         if (!b.ngan_sach) throw new Error('Nhập ngân sách');
         if ('camp_goc' in b) b.kieu = b.camp_goc ? 'nb' : 'moi';
-        await api.post('/api/camp/sua', { id: r?.id ?? null, ngay, ...b });
-        App.toast(r ? 'Đã lưu' : 'Đã thêm dòng'); taiLai().catch(e => App.toast(e.message, 'loi'));
+        const kq = await api.post('/api/camp/sua', { id: r?.id ?? null, ngay, ...b });
+        App.toast(!r ? 'Đã thêm dòng' : r.tt === 'duyet' && kq.dong.tt === 'de_xuat' ? 'Đã lưu. Dòng về chờ duyệt vì nội dung đã duyệt vừa đổi' : 'Đã lưu'); taiLai().catch(e => App.toast(e.message, 'loi'));
       },
     });
     on(el, 'click', '[data-them]', () => hopDong()); on(el, 'click', '[data-sua]', b => hopDong(cua(b)));
