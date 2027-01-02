@@ -10,10 +10,10 @@
   const nang = p => p.tt === 'co' && p.muc !== 'goi_y', cuaDa = p => p.da || CHUNG, ngay = n => fmt.ngayNgan(n);
   const laCua = (v, p) => v.phep.includes(p.ma) && (v.nguon === 'da' ? v.da === p.da : !p.da);
   const nut = v => v.duong ? html`<a class="nut be" href="${v.duong}">Mở ${v.yc}</a>` : html`<span class="tt">${v.yc}</span>`;
-  const dongViec = v => html`<div class="ks-yen ks-dv"><span class="ks-ten"><b>${v.ten}</b><small>${v.ten_da ? html`<i class="ks-da">${v.ten_da}</i>` : ''}Tạo ${fmt.gio(v.luc)}${v.khop ? html`, <em class="ks-giam">máy so lại đã khớp lúc ${fmt.gio(v.khop)}</em>` : v.ly ? `, ${v.kiem === 'chua' ? 'chưa kiểm lại được: ' : ''}${v.ly}` : ''}</small></span><span class="tt ${v.khop ? 'tot' : 'moi'}">${v.ten_tt}</span>${nut(v)}</div>`;
+  const dongViec = v => html`<div class="ks-yen ks-dv"><span class="ks-ten"><b>${v.ten}</b><small>${v.ten_da ? html`<i class="ks-da">${v.ten_da}</i>` : ''}Tạo ${fmt.gio(v.luc)}${v.khop ? html`, <em class="ks-giam">máy so lại đã khớp lúc ${fmt.gio(v.khop)}</em>` : v.ly ? `, ${v.kiem === 'chua' ? 'chưa kiểm lại được: ' : ''}${v.ly}` : ''}</small></span><span class="tt ${v.khop ? 'tot' : 'moi'}">${v.kiem === 'het' ? KIEM.het : v.ten_tt}</span>${nut(v)}</div>`;
 
-  const KIEM = { khop: 'Đã khớp lại', xac_nhan: 'Có người xác nhận', chua: 'Chưa kiểm lại được' };
-  const chuaViec = c => c ? html`<p class="ks-ghi">Còn ${fmt.so(c.so)} chỗ lệch, ${fmt.so(c.dong)} dòng, chưa thành việc: ${c.ly === 'mo' ? `đang có đủ ${c.mo} việc còn mở. Xong bớt thì lượt kiểm sau tạo tiếp.` : `hôm nay đã tạo đủ ${c.ngay} việc. Lượt kiểm ngày mai tạo tiếp.`}</p>` : '';
+  const KIEM = { khop: 'Đã khớp lại', het: 'Chờ người đóng', xac_nhan: 'Có người xác nhận', chua: 'Chưa kiểm lại được' };
+  const chuaViec = c => c ? html`<p class="ks-ghi">Còn ${fmt.so(c.so)} chỗ lệch, ${fmt.so(c.dong)} dòng, chưa thành việc: ${{ mo: `đang có đủ ${c.mo} việc còn lệch. Xong bớt thì lượt kiểm sau tạo tiếp.`, ngay: `hôm nay đã tạo đủ ${c.ngay} việc. Lượt kiểm ngày mai tạo tiếp.`, ca: `hôm nay đã tạo đủ ${c.ngay} việc và đang có đủ ${c.mo} việc còn lệch. Chỗ cần xử lý ngay được tạo trước, từ lượt kiểm ngày mai.` }[c.ly]}</p>` : '';
   const phamVi = p => html`<p class="ks-ghi">Đang so giữa Trung tâm và dự án: hôm nay so ${p.nay.join(', ')}. Từ hôm qua trở về trước, ${fmt.so(p.so_ngay)} ngày, so ${p.cu.join(', ')}. Ngày cũ hơn chỉ so lại khi còn lệch. Chỗ vừa lệch phải còn nguyên qua ${fmt.so(p.cho)} phút và hai lượt kiểm mới tính là sai.</p>`;
 
   const hinhDa = (x, ten) => x?.logo ? html`<img class="ks-logo" src="${x.logo}" alt="" width="40" height="40">` : html`<i class="ks-logo" aria-hidden="true">${ten.trim().charAt(0).toUpperCase()}</i>`;

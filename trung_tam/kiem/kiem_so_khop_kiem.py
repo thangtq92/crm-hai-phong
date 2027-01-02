@@ -291,7 +291,7 @@ try:
             dat(ma, *ds)
             K.chay()
         return viec()
-    kt('hai danh sách phép được thành việc đúng như đã chốt', (V.VIEC_TT, V.VIEC_DA) == (('khop_gom', 'khop_ngay', 'khop_hom_nay'), ('tong_lech', 'mon_lech', 'pos_lech_ngay')))
+    kt('hai danh sách phép được thành việc đúng như đã chốt', (V.VIEC_TT, V.VIEC_DA) == (('khop_gom', 'khop_tron', 'khop_ngay', 'khop_hom_nay'), ('tong_lech', 'mon_lech', 'pos_lech_ngay', 'pos_chua_doc')))
     hang_ngay = [phep(m) for m in ('don_tre', 'don_trung', 'chua_gan_ban', 'chua_thu', 'giao_vuong', 'pos_dung', 'thieu_hang', 'ads_khong_ra_don', 'phep_moi_them')] + [phep('khach_qua_han', nhom='khach'), phep('luong_thieu', nhom='ns')]
     kt('việc hằng ngày và phép mới thêm không thành việc, vẫn hiện trên màn', not luot_da(*hang_ngay) and sum(p['tt'] == 'co' for p in K.tom_tat(X['chu'])['ds'] if p.get('da') == 'mot') == len(hang_ngay), viec())
     P.phep('khop_moi', 'Phép so mới thêm', 'khop', 'nguy')(lambda: ([P.dong('mot:x', 'x', 'y', da='mot', ngay=ng(-1))], {}, {}))
@@ -327,9 +327,12 @@ try:
         toi(24 * 60)
         for ma in DU_AN:
             SO_DA[ma][ng(0)] = {'khach_moi': 1, 'don_moi': 1, 'doanh_so': TR}
-        ds = luot_da(*[phep(f'p{i}') for i in range(20)], lan=1)
+        gom_tron(0)
+        ds = luot_da(*[phep(f'p{i}', muc='canh') for i in range(20)], lan=1)
     c = K.tom_tat(X['chu'])['chua_viec']
-    kt('sang các ngày sau vẫn không quá 10 việc còn mở', len(ds) == V.MO_TOI_DA == 10 and c['ly'] == 'mo' and c['so'] == 9, (len(ds), c))
+    kt('sang các ngày sau vẫn không quá 10 việc còn lệch', len(ds) == V.MO_TOI_DA == 10 and c['ly'] == 'mo' and c['so'] == 9, (len(ds), c))
+    ds = luot_da(*[phep(f'p{i}', muc='nguy' if i == 9 else 'canh') for i in range(20)], lan=1)
+    kt('đủ 10 việc rồi thì mức cần xử lý ngay vẫn được tạo', len(ds) == 11 and 'p9 (' in ds[-1]['hoi'] and K.tom_tat(X['chu'])['chua_viec']['so'] == 8, len(ds))
     kt('lãnh đạo dự án khác không thấy số chỗ chưa thành việc', K.SU.cho_man(X['lanh_dao'], {'hai': 'Dự án Hai'}, {})['chua_viec'] is None)
     V.VIEC_DA = cu
     dung()
@@ -547,6 +550,202 @@ try:
     gom._lay = lambda ma, a: tu.append(a)
     LAY_MO('mot').join()
     kt('cửa sổ lấy số thường đúng bằng GAN ngày', tu == [ng(-KH.GAN)], tu)
+    gom._lay = lay_sai
+
+    # ---------- 8. Chỗ chờ có hạn, trần chỉ đếm việc còn lệch, một chuyện một việc, lượt hai đúng một lần ----------
+    def nhieu_ngay(n, tron=False):
+        for _ in range(n):
+            ngay_moi()
+            for ma in DU_AN:
+                lay(ma, gom.TU_DAU if tron else None).join()
+            K.chay()
+            di(31)
+            K.chay()
+    dung()
+    SO_DA['mot'][ng(-60)]['doanh_so'] += TR
+    D = ng(-60)
+    nhieu_ngay(1)
+    kt('A: lượt lấy trọn chưa quá hạn thì ngày cũ còn chờ', o_phep('khop_ngay')['tt'] == 'cho' and o_phep('khop_gom')['tt'] == 'dat' and not viec(), o_phep('khop_ngay'))
+    nhieu_ngay(2)
+    r = [r for r in viec() if 'Dự án Một' in r['tieu']]
+    kt('A: lượt lấy trọn hỏng ba đêm: ngày cũ tính là sai', (o_phep('khop_ngay')['tt'], o_phep('khop_ngay')['so']) == ('co', 1), o_phep('khop_ngay'))
+    kt('A: có phép báo riêng, khop_gom không xanh và nói rõ vì sao', o_phep('khop_tron')['so'] == 3 and o_phep('khop_gom')['tt'] == 'hong' and 'Lượt lấy trọn số đang quá hạn: Dự án Một' in o_phep('khop_gom')['loi'], (o_phep('khop_tron'), o_phep('khop_gom')))
+    kt('A: một việc chung cho lượt lấy trọn hỏng và ngày cũ bị lệch', len(r) == 1 and 'khop_tron (1 dòng), khop_ngay (1 dòng)' in r[0]['hoi'] and V._vn(D) in r[0]['hoi'] and 'chưa chạy xong kể từ 11:00 ngày 16/12/2026' in r[0]['tieu'], [i['hoi'] for i in r])
+    kt('A: màn gom ngày cũ dưới gốc đó', [(g['goc'], g['so']) for g in K.tom_tat(X['chu'])['goc']] == [('tt:khop_tron:mot', 1)], K.tom_tat(X['chu'])['goc'])
+    gom_tron()
+    K.chay()
+    kt('A: lấy trọn xong thì hết lệch, việc ghi đã khớp', all(cuoi(i).startswith('đã khớp') for i in viec()) and o_phep('khop_gom')['tt'] == o_phep('khop_tron')['tt'] == o_phep('khop_ngay')['tt'] == 'dat', [cuoi(i) for i in viec()])
+    dung()
+    SO_DA['mot'][ng(-60)]['doanh_so'] += TR
+    nhieu_ngay(3)
+    for i in viec():
+        Y.dat(1, [i['id']], 'loai')
+    SO_DA['mot'][ng(-62)]['doanh_so'] += TR
+    D = ng(-62)
+    K.chay()
+    di(31)
+    K.chay()
+    kt('A: việc lượt lấy trọn bị loại thì ngày cũ lệch mới vẫn có việc riêng', len(viec()) == 1 and V._vn(D) in viec()[0]['hoi'] and 'khop_ngay' in viec()[0]['hoi'], [i['hoi'] for i in viec()])
+    dung()
+    GOM_HONG.add('hai')
+    for _ in range(3):
+        ngay_moi()
+        lay('mot', gom.TU_DAU).join()
+        lay('ba', gom.TU_DAU).join()
+        K.chay()
+    kt('A: dự án ngừng hẳn thì chỉ một gốc, không thêm gốc lấy trọn', o_phep('khop_tron')['so'] in (0, None) and [V._sach(i['tieu'])[:22] for i in viec()] == ['Chưa lấy được số từ Dự'], [i['tieu'] for i in viec()])
+
+    def dat_bo(ma, bo_, *ds):
+        dat(ma, *ds)
+        if bo_ is not None:
+            PHEP[ma]['bo'] = bo_
+
+    def muoi(bo_):
+        """Mười việc mức cần chú ý của dự án, hết dòng cả mười, rồi phép thứ mười một lệch."""
+        dung()
+        V.VIEC_DA, cu = tuple(f'p{i:02}' for i in range(11)), V.VIEC_DA
+        for _ in range(3):
+            ngay_moi()
+            gom_tron(0)
+            for _ in range(2):
+                di(31)
+                dat('mot', *[phep(f'p{i:02}', muc='canh') for i in range(10)])
+                K.chay()
+        n = len(viec())
+        for _ in range(2):
+            di(31)
+            dat_bo('mot', bo_, *[phep(f'p{i:02}', muc='canh', tt='dat', n=0) for i in range(10)], phep('p10', muc='canh'))
+            K.chay()
+        V.VIEC_DA = cu
+        return n, viec()
+    n, ds = muoi({f'p{i:02}': 0 for i in range(11)})
+    kt('B: dự án báo hết dòng, không dòng nào bỏ qua thì việc thôi chiếm trần', n == 10 and len(ds) == 11, (n, len(ds)))
+    kt('B: việc đó ghi chờ người đóng, không ghi đã khớp', cuoi(ds[0]).startswith('dự án báo không còn dòng lệch, chờ người đóng') and 'đã khớp' not in ds[0]['hoi'] and {v['khop'] for v in K.tom_tat(X['chu'])['viec']} == {''}, ds[0]['hoi'])
+    kt('B: câu Xong khi nói đúng điều đó', 'Xong khi dự án kiểm lại và báo không còn dòng lệch, cũng không có dòng nào đang bỏ qua' in ds[0]['hoi'], ds[0]['hoi'])
+    n, ds = muoi({f'p{i:02}': 1 for i in range(11)})
+    kt('B: còn dòng đang bỏ qua thì vẫn đếm vào trần, ghi mấy dòng', (n, len(ds)) == (10, 10) and 'ngoài 1 dòng đang bỏ qua' in cuoi(ds[0]), (len(ds), cuoi(ds[0])))
+    n, ds = muoi(None)
+    kt('B: dự án bản cũ không gửi số dòng bỏ qua thì coi là chưa biết, vẫn đếm', (n, len(ds)) == (10, 10) and 'chỉ gửi số đếm' in cuoi(ds[0]), (len(ds), cuoi(ds[0])))
+    di(31)
+    dat_bo('mot', {'p00': 0}, phep('p00', muc='canh', tt='dat', n=0))
+    K.chay()
+    di(31)
+    dat('mot', phep('p00', muc='canh'))
+    K.chay()
+    kt('B: dự án báo hết rồi lệch lại thì ghi lệch trở lại', cuoi(viec()[0]).startswith('lệch trở lại'), cuoi(viec()[0]))
+
+    def sai_hom_nay(k='doanh_so'):
+        """Lượt lấy số sai ở hôm nay, có việc khop_hom_nay, rồi sang ngày mới."""
+        dung()
+        SAI_GOM['ba', ng(0), 'doanh_so'] = TR
+        di(0)
+        K.chay()
+        di(31)
+        K.chay()
+        d, n = ng(0), len(viec())
+        if k != 'doanh_so':
+            SAI_GOM.clear()
+            SAI_GOM['ba', d, k] = 1
+        ngay_moi()
+        for _ in range(2):
+            di(31)
+            K.chay()
+        return n, viec()
+    n, ds = sai_hom_nay()
+    kt('C: cùng ngày, cùng chỉ số thì nối vào việc của hôm trước', n == len(ds) == 1 and 'khop_hom_nay (1 dòng), khop_ngay (1 dòng)' in ds[0]['hoi'], [i['hoi'] for i in ds])
+    SAI_GOM.clear()
+    di(31)
+    K.chay()
+    kt('C: chỉ ghi đã khớp khi cả hai phép đều bằng nhau', cuoi(viec()[0]).startswith('đã khớp'), cuoi(viec()[0]))
+    n, ds = sai_hom_nay('khach_moi')
+    kt('C: cùng ngày mà chỉ số khác thì là chuyện khác, việc riêng', n == 1 and len(ds) == 2 and 'khop_ngay (1 dòng)' in ds[1]['hoi'], [i['hoi'] for i in ds])
+
+    goi_cu, hoi = du_an.goi, []
+
+    def ghi_hoi(ma, method, duong, *a, **k):
+        hoi.append((ma, method, duong.split('?')[0]))
+        return goi_cu(ma, method, duong, *a, **k)
+    du_an.goi = ghi_hoi
+
+    def tu_chay(lan=12):
+        """Số lần máy tự kiểm trong `lan` nhịp 10 phút."""
+        n = 0
+        for _ in range(lan):
+            di(10)
+            hoi.clear()
+            n += K.kiem_luot_hai()
+            da_hoi.extend(h for h in hoi if '/so-ngay' not in h[2] or len(hoi) > 3)
+        return n
+    for ten, doi in (('dự án ngừng trả lời', lambda: TAT.add('mot')), ('phép ở dự án hỏng', lambda: dat('mot', phep('tong_lech', tt='hong', n=None))), ('phép ở dự án biến mất', lambda: dat('mot'))):
+        dung()
+        da_hoi = []
+        dat('mot', phep('tong_lech'))
+        K.chay()
+        doi()
+        n = tu_chay()
+        kt(f'D: {ten}: hai giờ chỉ tự kiểm một lần, chỉ hỏi đúng dự án đó', n == 1 and {h[0] for h in da_hoi if 'kiem-so' in h[2]} <= {'mot'} and sum(h[1] == 'POST' for h in da_hoi) == 1, (n, da_hoi))
+    TAT.clear()
+    dat('mot', phep('tong_lech'))
+    K.chay()
+    kt('D: dự án trả lời lại mà còn lệch thì lượt thường tạo việc', len(viec()) == 1, viec())
+    dung()
+    SAI_GOM['mot', ng(-3), 'doanh_so'] = TR
+    dat('ba', phep('don_tre'))
+    di(0)
+    K.chay()
+    da_hoi, chay_phep, that = [], [], {m: P.SO[m].ham for m in P.SO}
+    for m in P.SO:
+        P.SO[m].ham = lambda *a, m=m: chay_phep.append((m, *a)) or that[m](*a)
+    truoc = K.N.doc_kq()
+    n = tu_chay()
+    kt('D: lệch giữa các nơi: một lần, chỉ chạy phép đó cho dự án đó, không hỏi phép của dự án nào', n == 1 and chay_phep == [('khop_ngay', {'mot'})] and len(viec()) == 1 and not any('kiem-so' in h[2] for h in da_hoi), (n, chay_phep, da_hoi))
+    sau = K.N.doc_kq()
+    kt('D: kết quả của dự án khác, phép khác giữ nguyên', all(sau[m] == truoc[m] for m in P.SO if m != 'khop_ngay') and {k: v for k, v in sau['khop_ngay']['bang'].items() if k != 'mot'} == {k: v for k, v in truoc['khop_ngay']['bang'].items() if k != 'mot'})
+    kt('D: lịch sử vẫn đủ số của dự án khác', ['da', 'don_tre', 'ba', 'tien', 2] in K._doc(K.SU.KHOA)[ng(0)]['so'], K._doc(K.SU.KHOA))
+    SAI_GOM['mot', ng(-5), 'doanh_so'] = TR
+    P.SO['khop_ngay'].ham = that['khop_ngay']
+    di(1)
+    K.chay()
+    P.SO['khop_ngay'].ham = lambda *a: 1 / 0
+    n = tu_chay()
+    kt('D: phép của Trung tâm hỏng thì cũng chỉ thử một lần, không mất chỗ đang chờ', n == 1 and f'mot:{ng(-5)}:doanh_so' in K.N.doc_kq()['khop_ngay']['o'] and 'hai' in K.N.doc_kq()['khop_ngay']['bang'], n)
+    for m in P.SO:
+        P.SO[m].ham = that[m]
+
+    # ---------- 9. Kho nhớ thiếu khóa, ngày quá cũ ----------
+    dung()
+    SAI_GOM['mot', ng(-3), 'doanh_so'] = TR
+    di(0)
+    with nen.ghi() as c:
+        V.ghi_rieng(c, V.KHOA, {'viec': {'tt:khop_ngay:hai': {'khoa': 'tay:ks#x', 'luc': GIO[0], 'phep': ['khop_ngay']}, 'hỏng': 1}, 'thay': {'da:tong_lech:mot': {'luc': GIO[0], 'dau': ['*']}, 'da:mon_lech:mot': 3}, 'con': [{}], 'loai': None})
+        V.ghi_rieng(c, K.KHOA_KQ, {'khop_ngay': {'tt': 'xong', 'luc': GIO[0], 'loi': '', 'loi_da': {}, 'ds': []}, 'khop_gom': {}})
+        V.ghi_rieng(c, K.SU.KHOA, {ng(-1): {}})
+    db.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tieu,tt,luc) VALUES(900001,'tay:ks#x','tay','Việc cũ','Việc cũ','moi','2026-12-15')")
+    K.tom_tat(X['chu'])
+    di(31)
+    kt('N9: lượt hai đọc được kho nhớ bản cũ, không ném lỗi', K.kiem_luot_hai() is True)
+    K.chay()
+    di(31)
+    K.chay()
+    r = next(i for i in viec() if i['id'] == 900001)
+    kt('N9: việc cũ không nhớ ngày lệch thì không tự ghi đã khớp', 'đã khớp' not in r['hoi'] and 'cần người xem lại' in cuoi(r) and len(viec()) == 2, [i['hoi'] for i in viec()])
+    dung()
+    so_ngay = [n for n in range(-KH.XA - 3, -120)]
+    SO_DA['mot'].update({ng(n): {'khach_moi': 4, 'don_moi': 3, 'doanh_so': 3 * TR} for n in so_ngay})
+    lay('mot', gom.TU_DAU).join()
+    st = K.N.doc_viec()
+    st['viec']['tt:khop_ngay:mot'] = {'khoa': 'tay:ks#y', 'luc': GIO[0], 'cho': [['khop_ngay', ng(n)] for n in (-KH.XA, -KH.XA - 1, -200, -190)]}
+    with nen.ghi() as c:
+        V.ghi_rieng(c, V.KHOA, st)
+    db.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tieu,tt,luc) VALUES(900002,'tay:ks#y','tay','Việc cũ','Việc cũ','moi','2026-12-15')")
+    cac, du_an.goi = [], lambda ma, m, duong, *a, **k: (cac.append(duong.split('?')[1]) if ma == 'mot' and 'so-ngay' in duong else None) or goi_cu(ma, m, duong, *a, **k)
+    loi = dong('khop_ngay')[1]
+    kt('ngày cũ gần nhau hỏi chung một câu, xa nhau thì tách, không quá 400 ngày', cac == [f'tu={ng(a)}&den={ng(b)}' for a, b in ((-90, -1), (-200, -190), (-KH.XA, -KH.XA))], cac)
+    kt('ngày quá 400 ngày: nói không kiểm lại được', loi == {'mot': KH.QUA_XA}, loi)
+    du_an.goi = goi_cu
+    K.chay()
+    r = next(i for i in viec() if i['id'] == 900002)
+    kt('việc ghi không kiểm lại được, còn mở, không ghi đã khớp', 'đã quá 400 ngày, không kiểm lại được' in cuoi(r) and K.N.doc_viec()['viec']['tt:khop_ngay:mot']['cho'] == [['khop_ngay', ng(-KH.XA - 1)]], r['hoi'])
 except Exception:  # noqa: BLE001
     kt('bài chạy tới cuối', False, traceback.format_exc()[-900:])
 shutil.rmtree(TAM, ignore_errors=True)

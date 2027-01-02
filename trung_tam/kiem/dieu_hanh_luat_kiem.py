@@ -49,7 +49,7 @@ for ma in (*L.VIEC_TT, *L.VIEC_DA):
     kt(f'{ma} là số hỏng', [v[0] for v in xep(**so_lieu(phep(ma)))] == ['Số liệu hỏng'])
 kt('phép khác có tiền là việc tiền', xep(**so_lieu(phep('chua_thu', 8 * TR))) == [('Tiền', 'chua_thu, b', 8 * TR, 'Số liệu')], xep(**so_lieu(phep('chua_thu', 8 * TR))))
 kt('phép khác không có tiền thì để trống tiền, nhóm Cần xử lý ngay', xep(**so_lieu(phep('khach_qua_han', 0))) == [('Cần xử lý ngay', 'khach_qua_han, b', None, 'Số liệu')])
-kt('mỗi phép một dòng, không gộp mất', len(xep(**so_lieu(*[phep(m) for m in L.VIEC_DA], *[phep(f'p{i}', i) for i in range(9)]))) == 12)
+kt('mỗi phép một dòng, không gộp mất', len(xep(**so_lieu(*[phep(m) for m in L.VIEC_DA], *[phep(f'p{i}', i) for i in range(9)]))) == len(L.VIEC_DA) + 9)
 
 # Cùng chuyện với Báo cáo sáng
 K = '#kiem-so?da=b&ma='

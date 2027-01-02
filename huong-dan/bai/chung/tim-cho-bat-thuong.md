@@ -4,7 +4,7 @@ hoi: Có đơn quên thu tiền, khách bị bỏ rơi hay số lệch mà mình
 tom: Mỗi đêm CRM tự soi tiền, đơn, kho, khách, phân quyền rồi xếp việc gấp lên trên. Bạn chỉ sửa từ trên xuống.
 ai: quanly, giam_doc, truong_nhom
 man: kiem-so
-tep: loi/web/js/kiem-so-chung.js, loi/web/js/kiem-so.js, loi/crm/api_kiem_so.py, loi/crm/kiem_so/__init__.py, trung_tam/web/js/kiem-so.js, trung_tam/kiem_so.py, trung_tam/kiem_so_phep.py, trung_tam/kiem_so_khop.py, trung_tam/kiem_so_viec.py, trung_tam/kiem_so_su.py
+tep: loi/web/js/kiem-so-chung.js, loi/web/js/kiem-so.js, loi/crm/api_kiem_so.py, loi/crm/kiem_so/__init__.py, trung_tam/web/js/kiem-so.js, trung_tam/kiem_so.py, trung_tam/kiem_so_phep.py, trung_tam/kiem_so_khop.py, trung_tam/kiem_so_nho.py, trung_tam/kiem_so_hai.py, trung_tam/kiem_so_viec.py, trung_tam/kiem_so_su.py
 tiep: doi-chieu-pos, vi-sao-so-khac-nhau, khach-bi-bo-quen
 ---
 Tiền thất thoát thường không nằm ở báo cáo, mà nằm ở vài đơn giao xong quên ghi thu, vài khách không ai gọi. Màn này tự đi tìm những chỗ đó thay bạn.
@@ -74,16 +74,21 @@ Dự án quá {{trung_tam/kiem_so_khop.py:TRE}} phút chưa lấy được số 
 
 ## Đang chờ đồng bộ nghĩa là gì
 
-Đơn vừa sửa xong thì hai nơi có thể khác nhau ít phút. Chỗ vừa lệch được ghi [[Đang chờ đồng bộ]], chưa tính là sai. Còn lệch sau {{trung_tam/kiem_so_khop.py:CHO_DB}} phút và hai lượt kiểm thì mới chuyển sang [[Lệch]]. Ngày cũ hơn 45 ngày phải chờ thêm lượt lấy lại toàn bộ số sau 2 giờ sáng.
+Đơn vừa sửa xong thì hai nơi có thể khác nhau ít phút. Chỗ vừa lệch được ghi [[Đang chờ đồng bộ]], chưa tính là sai. Còn lệch sau {{trung_tam/kiem_so_nho.py:CHO_DB}} phút và hai lượt kiểm thì mới chuyển sang [[Lệch]]. Đủ thời gian đó CRM tự kiểm lại chỗ vừa lệch một lần, bạn không phải bấm.
+
+Ngày cũ hơn 45 ngày phải chờ thêm lượt lấy lại toàn bộ số sau 2 giờ sáng. Chờ quá {{trung_tam/kiem_so_nho.py:HAN_CHO}} giờ thì CRM tính là sai. Lượt lấy lại toàn bộ mà quá chừng đó giờ chưa xong thì CRM cũng báo riêng, để kỹ thuật xem.
 
 ## Chỗ lệch tự thành việc
 
-- Chỉ chỗ hai con số phải bằng nhau mà khác mới thành việc: số ở Trung tâm khác số trong dự án, tổng tiền đơn khác phép cộng, tiền món khác tiền hàng, doanh số ngày khác POS Cake. Dự án lâu chưa lấy được số cũng thành việc.
+- Chỉ chỗ hai con số phải bằng nhau mà khác mới thành việc: số ở Trung tâm khác số trong dự án, tổng tiền đơn khác phép cộng, tiền món khác tiền hàng, doanh số ngày khác POS Cake, đơn POS Cake mà CRM chưa đọc được. Dự án lâu chưa lấy được số cũng thành việc.
+- Một chỗ lệch chỉ có một việc. Hôm sau vẫn lệch thì CRM ghi thêm vào việc cũ.
 - Trễ hẹn, nghi trùng, chưa gán người bán và các việc hằng ngày khác chỉ hiện trên màn. Người phụ trách tự xử lý.
-- Cả hệ thống tối đa {{trung_tam/kiem_so_viec.py:MOI_NGAY}} việc mỗi ngày và {{trung_tam/kiem_so_viec.py:MO_TOI_DA}} việc còn mở. Hết mức thì màn ghi còn mấy chỗ chưa thành việc.
+- Cả hệ thống tối đa {{trung_tam/kiem_so_viec.py:MOI_NGAY}} việc mỗi ngày và {{trung_tam/kiem_so_viec.py:MO_TOI_DA}} việc còn lệch. Việc đã khớp thì không tính. Chỗ cần xử lý ngay được tạo trước, kể cả khi đã đủ {{trung_tam/kiem_so_viec.py:MO_TOI_DA}} việc. Hết mức thì màn ghi còn mấy chỗ chưa thành việc.
 - Việc nằm ở Duyệt việc, chờ chủ dự án duyệt mới làm. CRM không tự duyệt, không tự đóng, không tự sửa số.
 
-CRM chỉ ghi đã khớp khi đã so lại đúng ngày đó và thấy bằng nhau. Dự án đang tắt hoặc không trả lời thì việc còn mở, kèm lý do. Bấm [[Đúng là vậy]] thì việc cũng còn mở, ghi lúc có người xác nhận. Việc từ phép kiểm trong dự án thì CRM chỉ biết số dòng, nên bạn mở dự án xem lại trước khi đóng.
+CRM chỉ ghi đã khớp khi đã so lại đúng ngày đó và thấy bằng nhau. Dự án đang tắt hoặc không trả lời thì việc còn mở, kèm lý do. Bấm [[Đúng là vậy]] thì việc cũng còn mở, ghi lúc có người xác nhận. Ngày lệch đã quá {{trung_tam/kiem_so_nho.py:XA}} ngày thì CRM ghi không kiểm lại được.
+
+Việc từ phép kiểm trong dự án thì CRM chỉ biết số dòng. Dự án báo hết dòng thì việc ghi [[Chờ người đóng]], bạn mở dự án xem lại rồi đóng.
 
 :::do
 Ô [[Cần xử lý ngay]] giảm dần từng tuần, và không loại nào nằm trên cùng quá hai ngày.
