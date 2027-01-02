@@ -23,6 +23,10 @@ def khoi_tao():
 
 
 # ---------- Ngày lễ trùng ngày nghỉ tuần ----------
+# Tháng từng duyệt, kể cả đã mở lại để sửa: vẫn tính là đã duyệt, luật mới không lùi về đó
+DA_DUYET = '(SELECT thang FROM luong_chot UNION SELECT thang FROM luong_chot_cu)'
+
+
 def _vn(t):
     return f'{t[5:]}/{t[:4]}'
 
@@ -48,7 +52,7 @@ def _cong_thang(t, n):
 def khoang(dau):
     """(sớm nhất, mặc định, muộn nhất) của tháng bắt đầu áp dụng. Sớm nhất là tháng sau tháng đã duyệt lương gần nhất, chưa duyệt tháng nào thì là tháng dau.
     Mặc định là tháng đang chạy, trừ khi lương tháng này đã duyệt."""
-    t = N.db().execute('SELECT MAX(thang) FROM luong_chot').fetchone()[0]
+    t = N.db().execute(f'SELECT MAX(thang) FROM {DA_DUYET}').fetchone()[0]
     nay, som = N.nay()[:7], _cong_thang(t, 1) if t else dau
     return som, max(nay, som), _cong_thang(max(nay, som), XA)
 
@@ -75,7 +79,7 @@ def dat(uid, co, dau, tu=''):
                 raise Loi(f'Tháng áp dụng xa nhất là {_vn(muon)}')
             d.execute('INSERT INTO luat_luong VALUES(?,?,?,?)', (LE_TRUNG_NGHI, tu, uid, N.gio().isoformat()))
             return tu
-        t = d.execute('SELECT MAX(thang) FROM luong_chot WHERE thang>=?', (r['tu'],)).fetchone()[0]
+        t = d.execute(f'SELECT MAX(thang) FROM {DA_DUYET} WHERE thang>=?', (r['tu'],)).fetchone()[0]
         if t:
             raise Loi(f'Lương tháng {t[5:]}/{t[:4]} đã duyệt theo mức này nên không bỏ xác nhận được')
         d.execute('DELETE FROM luat_luong WHERE ma=?', (LE_TRUNG_NGHI,))
