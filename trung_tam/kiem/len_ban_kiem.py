@@ -40,7 +40,7 @@ with May(8743) as m:
         f.write('## 9.1, 01/01/2027 08:00\n\n**Cập nhật**\n- việc cũ  đã lên [màn: don; dự án: tat-ca]\n\n**Nguy cơ còn lại**\n- Lưu ý cũ.\n\n## 9.0, 31/12/2026 08:00\n\n**Cập nhật**\n- x\n')
     g = q.get(D)[1]['moi']['gon']
     kt('hộp duyệt: biết đang chạy bản nào, tên bản bỏ đoạn kể các bản gộp', (g['tu'], g['tom']) == ('9.1', 'Lọc nhiều dự án'), g)
-    kt('chỉ nêu dòng mới so với bản đã lên, tách tên và chi tiết, ghi nơi dùng; dòng cũ gom riêng', g['moi'] == [{'ten': 'Ô lọc tích được nhiều dự án cùng lúc', 'ct': 'Có logo trước tên.', 'noi': ['Mọi dự án'], 'hinh': 'don'}] and g['sua'] == [] and g['nguy'] == [] and len(g['cu']) == 2, g)
+    kt('chỉ nêu dòng mới so với bản đã lên, tách tên và chi tiết, ghi nơi dùng; dòng cũ gom riêng', g['moi'] == [{'ten': 'Ô lọc tích được nhiều dự án cùng lúc', 'ct': 'Có logo trước tên.', 'noi': ['Mọi dự án'], 'hinh': 'don', 'mo': [], 'sau': False}] and g['sua'] == [] and g['nguy'] == [] and len(g['cu']) == 2, g)
     kt('hai lỗi cùng chỗ không trùng tên', len({d['ten'] for d in g['ton']}) == 2, g['ton'])
     os.remove(su)
     os.remove(TT)
