@@ -5,7 +5,7 @@ from crm.core import cong_ngay, ngay_vn, one, rows, sua
 from crm.luat import Luat as Chung
 from crm.luat import bo_mau
 
-from . import gop, hang, mon_so, van_don_pos  # noqa: F401  mon_so tự khai vào san_so
+from . import gop, hang, mon_so, nhom_khach, van_don_pos  # noqa: F401  mon_so tự khai vào san_so, nhom_khach vào Việc hôm nay
 
 
 class Luat(Chung):
