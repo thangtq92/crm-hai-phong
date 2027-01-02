@@ -4,7 +4,7 @@ hoi: Mở phần mềm lên thì làm gì trước?
 tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau mỗi cuộc gọi. Phần còn lại CRM tự nhắc.
 ai: sale, cskh, truong_nhom
 man: viec, dashboard
-tep: loi/web/js/khung-app.js, loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js, loi/web/js/sau-mua.js, loi/web/js/ghim.js, loi/web/js/core.js
+tep: loi/web/js/chuc-nang.js, trung_tam/tim_chuc_nang.py, loi/web/js/khung-app.js, loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js, loi/web/js/sau-mua.js, loi/web/js/ghim.js, loi/web/js/core.js
 tiep: ban-giao-ca, goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
@@ -47,7 +47,9 @@ Nút [[Chăm sau mua]] ở đầu màn có sẵn khách tới lúc nên nhắn m
 
 Menu bên trái xếp mỗi nhóm một chủ đề: [[Hằng ngày]], [[Đơn và kho]], [[Chăm khách]], [[Marketing]], [[Quảng cáo]], [[Số liệu]]. Dự án không dùng nhóm nào thì nhóm đó không hiện. Menu dài thì các nhóm phía dưới gập sẵn, con số cạnh tên nhóm là số màn bên trong. Bấm tên nhóm để mở hoặc gập. Máy nhớ cho lần sau.
 
-Không nhớ một chức năng nằm ở đâu thì bấm [[Tìm chức năng]] ở đầu menu, trên máy tính có thể bấm phím Ctrl và K. Hộp hiện ra xếp đủ mọi chức năng theo từng nhóm, kể cả phần nhỏ nằm trong từng màn. Gõ vài chữ, không cần dấu, rồi bấm vào dòng cần tới. Chức năng bạn chưa được mở quyền thì không hiện.
+Không nhớ một chức năng nằm ở đâu thì bấm [[Tìm chức năng]] ở đầu menu, trên máy tính có thể bấm phím Ctrl và K. Hộp hiện ra xếp đủ mọi chức năng theo từng nhóm, kể cả phần nhỏ nằm trong từng màn. Gõ vài chữ hoặc hỏi như nói, ví dụ xem tồn kho ở đâu, không cần dấu, không cần đúng thứ tự, rồi bấm vào dòng cần tới.
+
+Phần dưới của kết quả chỉ chỗ ở các dự án khác bạn đang tham gia. Dòng chữ nhạt là chức năng có thật mà bạn chưa mở được, kèm lý do: dự án đang tắt màn đó, hay tài khoản của bạn chưa được mở và cần hỏi quản lý dự án.
 
 Màn nào mở nhiều thì ghim lên đầu menu, nhiều nhất 6 màn. Bấm [[Ghim menu]] ở đầu menu, tích các màn cần, bấm mũi tên lên để xếp thứ tự rồi [[Lưu]]. Mỗi dự án có danh sách ghim riêng, đổi máy vẫn còn. Khu Quản trị và Trang làm việc cũng ghim được, mỗi nơi một danh sách. Trên điện thoại, màn đã ghim được giữ chỗ trước ở thanh dưới.
 
