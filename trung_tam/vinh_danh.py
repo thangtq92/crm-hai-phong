@@ -5,7 +5,7 @@ import datetime as dt
 import threading
 import time
 
-from . import du_an, nen, phan_luong, tai_khoan, toan_canh
+from . import du_an, giao_viec, nen, phan_luong, tai_khoan, toan_canh
 from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
@@ -89,9 +89,9 @@ def _chuyen_can(ai, tu, den):
 
 
 def _viec_giao(ai, db, tu, den):
-    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã xong. Đúng hạn tính theo lúc người làm báo xong, không bắt họ chịu thời gian chờ duyệt."""
-    return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute("""SELECT ai,COUNT(*),SUM(tt=3 AND substr(COALESCE((SELECT MAX(luc) FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.viec='xong'),xong_luc),1,10)<=han)
-        FROM giao_viec v WHERE bo=0 AND han BETWEEN ? AND ? AND (tt=3 OR han<?) AND id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
+    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã nộp. Đúng hạn theo giao_viec.DUNG_HAN, như điểm Làm việc hiệu quả."""
+    return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute(f"""SELECT ai,COUNT(*),SUM({giao_viec.DUNG_HAN})
+        FROM giao_viec v WHERE bo=0 AND han BETWEEN ? AND ? AND (tt>=2 OR han<?) AND id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
 
 
 def _tinh(db, ky):

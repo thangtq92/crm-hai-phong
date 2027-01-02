@@ -83,17 +83,17 @@ def so_chung(x):
 
 
 def viec_xong(u, ids, ngay):
-    """{tài khoản: {nay, bay, han, dung}}: việc được giao đã xong trong ngày, trong 7 ngày; 7 ngày qua có mấy việc tới hạn, mấy việc xong đúng hạn.
-    Gồm giao việc và việc trong chat, chỉ đếm số. Người mà người xem không được thấy việc thì không có trong kết quả."""
+    """{tài khoản: {nay, bay, han, dung}}: việc được giao đã xong trong ngày, trong 7 ngày; 7 ngày qua có mấy việc tới hạn, mấy việc xong đúng hạn (theo lúc nộp, giao_viec.DUNG_HAN).
+    Gồm giao việc và việc trong chat chưa mở thành phiếu, chỉ đếm số. Người mà người xem không được thấy việc thì không có trong kết quả."""
     thay = None if giao_viec.het(u) else giao_viec.duoi(u) | {u['id']}
     ids = [i for i in ids if i and (thay is None or i in thay)]
     if not ids:
         return {}
     o, tu = ','.join('?' * len(ids)), nen.lui_ngay(6, ngay)[:10]
     kq = {i: dict.fromkeys(('nay', 'bay', 'han', 'dung'), 0) for i in ids}
-    for r in nen.db().execute(f"""SELECT ai,SUM(substr(xong,1,10)=?),SUM(substr(xong,1,10) BETWEEN ? AND ?),SUM(han BETWEEN ? AND ?),SUM(han BETWEEN ? AND ? AND xong<>'' AND substr(xong,1,length(han_du))<=han_du) FROM (
-            SELECT ai,CASE WHEN tt=3 THEN xong_luc ELSE '' END xong,han,han han_du FROM giao_viec WHERE bo=0 AND ai IN({o}) AND (han>=? OR xong_luc>=?)
-            UNION ALL SELECT w.tk_id,w.xong,substr(w.han,1,10),w.han FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.tk_id IN({o}) AND (w.han>=? OR w.xong>=?)) GROUP BY ai""",
+    for r in nen.db().execute(f"""SELECT ai,SUM(substr(xong,1,10)=?),SUM(substr(xong,1,10) BETWEEN ? AND ?),SUM(han BETWEEN ? AND ?),SUM(han BETWEEN ? AND ? AND dung) FROM (
+            SELECT v.ai,CASE WHEN v.tt=3 THEN v.xong_luc ELSE '' END xong,v.han,{giao_viec.DUNG_HAN} dung FROM giao_viec v WHERE v.bo=0 AND v.ai IN({o}) AND (v.han>=? OR v.xong_luc>=?)
+            UNION ALL SELECT w.tk_id,w.xong,substr(w.han,1,10),w.xong<>'' AND substr(w.xong,1,length(w.han))<=w.han FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.viec_id IS NULL AND w.tk_id IN({o}) AND (w.han>=? OR w.xong>=?)) GROUP BY ai""",
                               (ngay, tu, ngay, tu, ngay, tu, ngay, *ids, tu, tu, *ids, tu, tu)):
         kq[r[0]] = dict(zip(kq[r[0]], r[1:]))
     return kq
