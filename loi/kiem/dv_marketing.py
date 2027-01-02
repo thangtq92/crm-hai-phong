@@ -102,6 +102,26 @@ def kiem(t):
     tin = [x for x in json.loads(ra.stdout or '[]') if x['loai'] == 'dv_bai' and A in x['ai']]
     ok('chuông nhắc đúng bài quá ngày chưa duyệt, không nhắc bài đã đăng', len(tin) == 1 and str(tre) in tin[0]['ids'] and str(b1) not in tin[0]['ids'], tin or ra.stderr[-300:])
 
+    # Người soạn hoặc đổi tên người viết vẫn là người làm, khi còn người khác duyệt được
+    vai_b, Q = t.sql('SELECT role FROM users WHERE id=?', B)[0][0], t.sql("SELECT id FROM users WHERE role='quanly' AND active=1 ORDER BY id LIMIT 1")[0][0]
+    t.sql("UPDATE users SET role='quanly' WHERE id=?", B)
+    bai_ = dict(kenh='fb', ngay=ng(3))
+    d1 = moi(ql, 'dv/bai', ten='Soạn hộ', nd='Chữ của quản lý', viet_id=A, **bai_)
+    d2 = moi(ql, 'dv/bai', ten='Đổi tên', nd='Chữ', viet_id=Q, **bai_)
+    ok('đổi người viết trước khi gửi vẫn được', ql.post('dv/bai', id=d2, ten='Đổi tên', nd='Chữ', viet_id=A, **bai_)[0] == 200)
+    d3 = moi(ql, 'dv/bai', ten='Giao đề bài', viet_id=A, **bai_)
+    a.post('dv/bai', id=d3, ten='Giao đề bài', nd='Chữ của người viết', viet_id=A, **bai_)
+    gui = [ql.post('dv/bai/buoc', id=i, viec='gui')[0] for i in (d1, d2, d3)]
+    nut = [{'duyet', 'tra'} & set(ql.get('dv/bai/mot', id=i)[1]['nut']) for i in (d1, d2, d3)]
+    cho = [m.get('viec/dem')[1].get('bai_cho') for m in (ql, b)]
+    kq = [ql.post('dv/bai/buoc', id=i, viec='duyet') for i in (d1, d2, d3)]
+    ok('người soạn, người đổi tên người viết không tự duyệt; chỉ giao đề bài thì vẫn duyệt được', gui == [200] * 3 and [k[0] for k in kq] == [403, 403, 200] and nut == [set(), set(), {'duyet', 'tra'}] and 'tự duyệt' in kq[0][1]['loi'], (gui, kq, nut))
+    ok('huy hiệu chờ duyệt không đếm bài mình không duyệt được', cho == [1, 3], cho)
+    ok('người duyệt khác duyệt được', b.post('dv/bai/buoc', id=d1, viec='duyet')[0] == 200)
+    t.sql('UPDATE users SET role=? WHERE id=?', vai_b, B)
+    ok('không còn ai khác duyệt được thì tự duyệt như cũ', ql.post('dv/bai/buoc', id=d2, viec='duyet')[0] == 200)
+    t.sql(f'UPDATE dv_bai SET bo=1 WHERE id IN({d1},{d2},{d3})')
+
     # ---------- Chỉ số ----------
     ok('chia tuần đúng', [K.so_tuan('2026-02'), K.so_tuan('2026-03'), K.cuoi_tuan('2026-03', 5), K.tuan_xong('2026-03', '2026-03-08'), K.tuan_xong('2026-03', '2026-03-07'), K.tuan_xong('2026-03', '2026-04-01'), K.tuan_xong('2026-03', '2026-02-28')] == [4, 5, 31, 1, 0, 5, 0])
     k = lambda **x: K.tinh(dict(cach='cong', nguoc=0, muc=310, so={}) | x, '2026-03', '2026-03-16')  # noqa: E731  đã qua 14 trên 31 ngày: phải đạt 140

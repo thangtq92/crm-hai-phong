@@ -1,7 +1,7 @@
 """Nạp bảng bài đăng, bảng YouTube và chi quảng cáo từ Google Sheet. Tải và lịch tự lấy nằm ở google_sheet.py, ở đây chỉ đọc cột.
 
 Nạp lại không nhân đôi: bài khớp theo chủ đề trước, số thứ tự sau (chèn thêm dòng làm STT xô lệch vẫn đúng). Mỗi ô nhớ giá trị lần trước lấy từ Sheet (cột goc);
-trong CRM đã sửa khác đi thì giữ bản CRM. Người nạp không có quyền duyệt thì bài Đã duyệt, Đã đăng trong Sheet vào CRM ở Chờ duyệt."""
+trong CRM đã sửa khác đi thì giữ bản CRM. Bài ghi Đã duyệt, Đã đăng trong Sheet phải qua đúng luật duyệt ở màn (marketing.tu_duyet): người nạp không duyệt được bài đó thì vào CRM ở Chờ duyệt."""
 import datetime as dt
 import json
 import re
@@ -9,7 +9,7 @@ import re
 from . import google_sheet, page_so, quyen
 from . import marketing as mk
 from .doc_xlsx import TOI_DA_COT, TOI_DA_DONG, cac_bang_xlsx, doc_ngay_o, sach
-from .core import Loi, bay_gio, bo_dau_cau, chen, hom_nay, rows, sua
+from .core import Loi, bay_gio, bo_dau_cau, chen, hom_nay, nhat_ky, rows, sua
 
 CHUNG = {'stt': 'stt', 'giai doan': 'giai_doan', 'nhanh': 'nhanh', 'muc tieu': 'muc_tieu', 'chu de con': 'chu_de', 'chu de': 'chu_de', 'media chung': 'link', 'media': 'link', 'tu lieu': 'link', 'ghi chu': 'ghi_chu'}
 YT = {'stt': 'stt', 'ngay gio dang': 'hen', 'tai video': 'link', 'loai': 'loai', 'tieu de': 'tieu_de', 'mo ta': 'caption', 'danh sach phat': 'dsp', 'cai dat khi dang': 'cai_dat', 'trang thai': 'tt'}
@@ -171,7 +171,8 @@ def _tim_kenh(kenh, ten, nen):
 
 def _chay(db, user, dl, ghi):
     """Dùng chung cho xem trước (ghi=False) và nạp. Trả các mục đếm."""
-    duyet, nay, cam, muc = quyen.co(user, 'mkt_duyet'), bay_gio(), mk.cau_cam(db), []
+    co_quyen, nay, cam, muc = quyen.co(user, 'mkt_duyet'), bay_gio(), mk.cau_cam(db), []
+    minh = mk.tu_duyet(db, {'nguoi': user['id']}, user['id'])  # bài mới nạp đứng tên người nạp
     kenh = rows(db.execute('SELECT * FROM mkt_kenh ORDER BY thu_tu,id'))
     for ma, ten in (('bd', 'Bài đăng'), ('yt', 'YouTube')):
         if dl[ma] is None:
@@ -187,6 +188,8 @@ def _chay(db, user, dl, ghi):
                 dem['bo'] += 1
                 continue
             goc, co_doi, bid = {k: d.get(k, '') for k in O_BAI}, False, cu and cu['id']
+            cua_minh = not cu or cu['nguoi'] == user['id']
+            duyet = co_quyen and not (cua_minh and minh == 'chan')
             if cu:
                 doi, _ = _tach(cu, cu['goc'], goc, O_BAI)
                 co_doi = bool(doi)
@@ -205,25 +208,34 @@ def _chay(db, user, dl, ghi):
                     kenh.append(k)
                 g = {**{o: g.get(o, '') for o in O_DANG}, 'tt': g['tt'], 'dang': g['dang'], 'hen': _hen(g['hen'], (k['gio'] or '11:30').split(',')[0])}
                 goc_d, r = {o: g[o] for o in (*O_DANG, 'tt', 'dang')}, dang.get((bid, k['id'])) if cu else None
-                tt = g['tt']
-                if tt in ('Đã duyệt', 'Đã đăng') and not duyet:
-                    tt, ha = 'Chờ duyệt', ha + 1
+                gc = json.loads(r['goc']) if r else {}
+                doi_d = {} if not r or r['trang_thai'] == 'Đã đăng' else _tach(r, gc, g, O_DANG)[0]
+                tt, doi_nd = g['tt'], bool(set(doi_d) - {'hen'} or cu and 'link' in doi)
+                san = co_quyen and r and r['trang_thai'] == 'Đã duyệt' and not doi_nd  # người khác đã duyệt đúng bản này, chỉ còn ghi Đã đăng
+                if tt in ('Đã duyệt', 'Đã đăng') and not duyet and not san:
+                    tt, ha = 'Chờ duyệt', ha + (not r or r['trang_thai'] in ('Chưa đăng', 'Chờ duyệt'))
                 sach_ = not mk.soi(g['tieu_de'] + '\n' + g['caption'], cam, k['nen'])
                 if tt in ('Chờ duyệt', 'Đã duyệt') and (not sach_ or not link or not g['caption'] or not g['hen']):
                     tt = 'Chưa đăng'
                 cam_n += not sach_
                 xong = dict(link=g['dang'], dang_luc=min(g['hen'] or nay[:16], nay[:16])) if tt == 'Đã đăng' else {}
+                ky = tt in ('Đã duyệt', 'Đã đăng') and not (r and r['trang_thai'] in ('Đã duyệt', 'Đã đăng'))  # lượt nạp này chính là lần duyệt
+                if ky:
+                    xong |= dict(duyet_boi=user['id'], duyet_luc=nay)
+                ten_bai = f"{d['chu_de']}, kênh {k['ten']}. Nạp từ Google Sheet" + ('. Tự duyệt bài mình viết vì không còn ai khác duyệt được' if cua_minh and minh else '')
                 if not r:
                     co_doi = True
                     if ghi:
                         chen(db, 'mkt_dang', dict(bai_id=bid, kenh_id=k['id'], **{o: g[o] for o in O_DANG}, trang_thai=tt, **xong, goc=json.dumps(goc_d, ensure_ascii=False)))
+                        if ky:
+                            nhat_ky(db, user['id'], 'Duyệt bài đăng', ten_bai)
                     continue
-                gc = json.loads(r['goc'])
-                doi_d = {} if r['trang_thai'] == 'Đã đăng' else _tach(r, gc, g, O_DANG)[0]
                 them = {}
                 if g['tt'] != gc.get('tt') and mk.TT_BAI.index(tt) > mk.TT_BAI.index(r['trang_thai']):  # trạng thái chỉ đi tới, không để Sheet kéo lùi việc đã làm trong CRM
                     them = dict(trang_thai=tt, **xong)
-                elif r['trang_thai'] in ('Đã duyệt', 'Chờ duyệt') and (set(doi_d) - {'hen'} or cu and 'link' in doi) and (not duyet or not sach_):
+                    if ky and ghi:
+                        nhat_ky(db, user['id'], 'Duyệt bài đăng', ten_bai)
+                elif r['trang_thai'] in ('Đã duyệt', 'Chờ duyệt') and doi_nd and (not duyet or not sach_):
                     them = dict(trang_thai='Chưa đăng', duyet_boi=None, duyet_luc='')  # nội dung đổi thì duyệt lại
                 elif r['trang_thai'] == 'Đã đăng' and not r['link'] and g['dang']:
                     them = dict(link=g['dang'])
@@ -269,11 +281,13 @@ def doc_chi(nguon):
 
 
 def _so_tien(s):
-    s = re.sub(r'[^\d.,-]', '', s)
-    if re.fullmatch(r'-?\d+[.,]\d{1,2}', s):
-        s = str(round(float(s.replace(',', '.'))))
-    s = re.sub(r'[.,]', '', s)
-    return int(s) if re.fullmatch(r'\d{1,11}', s) else None
+    """Tiền viết kiểu Việt hay kiểu Anh -> số đồng, làm tròn. Dấu nào đứng đúng chỗ ngăn nghìn thì là ngăn nghìn, dấu còn lại là phần lẻ. Viết lạ thì None để báo dòng sai, không đoán."""
+    s = re.sub(r'[^\d.,-]', '', s).strip('.,')
+    m = re.fullmatch(r'([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d+))?|([1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d+))?|(\d+)(?:[.,](\d+))?', s)
+    if not m:
+        return None
+    n = round(float(re.sub(r'[.,]', '', m[1] or m[3] or m[5]) + '.' + (m[2] or m[4] or m[6] or '0')))
+    return n if n < 10**11 else None
 
 
 def _chay_chi(db, user, dl, ghi):

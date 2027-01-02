@@ -54,6 +54,8 @@ def tao(x, b, nhan_xet=()):
         raise Loi(f"\"{s['ten']}\" không làm được việc này. Chọn cách khác")
     if v['buoc'] < M.LAM:
         raise Loi('Duyệt kịch bản trước rồi mới làm video', 409)
+    if v['buoc'] > M.XEM:  # làm lại mà giữ lời duyệt cũ thì bước và phiên bản nói hai điều khác nhau
+        raise Loi('Video này đã duyệt. Rút lời duyệt trước, hoặc nhân bản thành video mới, rồi mới tạo lệnh', 409)
     kb = kb_duyet(db, v, b.get('kb_id'))
     from . import media_noi
     if san := media_noi.lay_tu(db, v['id'], kb['id'], viec):  # CRM đã tạo sẵn lúc duyệt kịch bản: cùng cách làm thì dùng luôn, chọn cách khác thì thay

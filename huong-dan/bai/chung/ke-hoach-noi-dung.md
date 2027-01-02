@@ -18,7 +18,7 @@ Gửi duyệt | Chờ duyệt
 
 ## Bước 1: Xem việc hôm nay
 
-Bốn ô đầu màn cho biết [[Chỉ tiêu hôm nay]] đã đạt mấy bài, bài nào trễ, bài nào chờ duyệt và bài nào [[Thiếu link tư liệu]].
+Bốn ô đầu màn cho biết [[Chỉ tiêu hôm nay]] đã đạt mấy bài, bài nào trễ, bài nào chờ duyệt và bài nào [[Thiếu link tư liệu]]. Một bài trễ ở nhiều kênh vẫn đếm là một bài, kênh Tạm ngưng không tính.
 
 :::hinh mkt-nd-lich Làm hết phần Đăng ngay trước
 viec | [[Đăng ngay]] | Bài tới giờ hoặc trễ. Bấm vào dòng để xử lý. Bên cạnh là [[Nhịp đăng hôm nay]]: kênh nào còn thiếu bài.
@@ -49,6 +49,8 @@ Lịch đăng đang nằm ở Google Sheet thì bấm [[Nạp từ Sheet]], xem 
 Người duyệt bấm vào bài để đọc. Chưa ổn thì trả lại và ghi lý do, người soạn sửa rồi gửi lại. Bài đã duyệt mà sửa nội dung thì phải duyệt lại.
 
 Người viết không tự duyệt bài của mình, kể cả khi chọn nhiều bài một lượt. Khi dự án không còn ai khác duyệt được thì mới tự duyệt, và lịch sử ghi rõ.
+
+Bài nạp từ Google Sheet cũng theo luật này. Trong Sheet ghi Đã duyệt mà người nạp không được duyệt bài đó thì bài vào CRM ở Chờ duyệt.
 
 ## Bước 3: Giữ nhịp từng kênh
 

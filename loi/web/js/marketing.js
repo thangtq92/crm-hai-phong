@@ -203,7 +203,7 @@ const Mkt = (() => {
   };
   const viecNgay = v => {
     const nuoi = kenhNuoi(), con = v.so_toi_gio - v.toi_gio.length;
-    const dong = v.toi_gio.map(d => html`<li><button type="button" data-bai="${d.bai_id}">${nen(d.nen)}<span><b class="cat">${d.chu_de}</b><small>${oKenh(d.nen, d.kenh, d.kenh_id)}. ${d.trang_thai === 'Đã duyệt' ? 'Đã duyệt, đăng ngay' : d.trang_thai === 'Chờ duyệt' ? 'Còn chờ duyệt' : 'Chưa gửi duyệt'}</small></span><i class="so mk-tre">${gioHen(d.hen)}${d.hen.slice(0, 10) === homNay() ? '' : ' ' + fmt.ngayNgan(d.hen)}</i></button></li>`);
+    const dong = v.toi_gio.map(d => html`<li><button type="button" data-bai="${d.bai_id}">${nen(d.nen)}<span><b class="cat">${d.chu_de}</b><small>${oKenh(d.nen, d.kenh, d.kenh_id)}${d.so_kenh > 1 ? ` và ${d.so_kenh - 1} kênh khác` : ''}. ${d.trang_thai === 'Đã duyệt' ? 'Đã duyệt, đăng ngay' : d.trang_thai === 'Chờ duyệt' ? 'Còn chờ duyệt' : 'Chưa gửi duyệt'}</small></span><i class="so mk-tre">${gioHen(d.hen)}${d.hen.slice(0, 10) === homNay() ? '' : ' ' + fmt.ngayNgan(d.hen)}</i></button></li>`);
     const nhip = nuoi.map(k => {
       const hen = Math.min(k.con_hen, k.thieu), thieu = k.thieu - hen, phu = [!k.thieu ? 'Đủ bài' : thieu ? `Còn thiếu ${thieu} bài` : 'Đã hẹn đủ', k.bao_ngung && (k.ngung == null ? 'chưa ghi bài nào' : `${k.ngung} ngày không đăng`)].filter(Boolean).join(', ');
       return html`<li><a href="${kho({ kenh: k.id })}">${nen(k.nen)}<span><b class="cat">${oKenh(k.nen, k.ten, k.id)}</b><small class="${thieu ? 'mk-tre' : ''}">${phu}</small></span><span class="mk-nhip">${chia([[Math.min(k.hom_nay, k.chi_tieu), 'xong'], [hen, 'hen'], [thieu, 'thieu']])}</span><b class="so">${k.hom_nay}/${k.chi_tieu}</b></a></li>`;

@@ -70,7 +70,7 @@ def kiem(t):
     ok('tỉ lệ lần đầu theo bộ lọc đang chọn', d['tk']['noi_bo']['ti_le'] == 100 and ls()['tk']['noi_bo']['ti_le'] == 50, d['tk'])
 
     # ---------- Bài nội dung, sản xuất ----------
-    bai = moi('dv/bai', ten='Bài cho trang', kenh='web', nd='Nội dung', viet_id=A, ngay=ng(3))
+    bai = moi('dv/bai', a, ten='Bài cho trang', kenh='web', nd='Nội dung', viet_id=A, ngay=ng(3))
     lam(a, 'dv/bai/buoc', id=bai, viec='gui')
     lam(ql, 'dv/bai/buoc', id=bai, viec='tra', nd='Sửa đoạn mở đầu')
     lam(a, 'dv/bai/buoc', id=bai, viec='gui')

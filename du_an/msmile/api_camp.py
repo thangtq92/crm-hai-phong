@@ -579,6 +579,19 @@ def _bao(chu):
     raise Loi(chu)
 
 
+DUYET_LAI = {'ngan_sach': 'ngân sách', 'tk': 'tài khoản', 'page': 'Page', 'camp_goc': 'camp gốc'}  # đổi một trong các mục này thì lời duyệt cũ không còn đúng
+
+
+def _doi_sau_duyet(cu, moi):
+    """Câu nói rõ dòng đã đổi gì sau khi duyệt, '' nếu không phải duyệt lại."""
+    o = lambda r, c: core.tien(r[c]) if c == 'ngan_sach' else r[c] or 'để trống'  # noqa: E731
+    gon = {'tk': chuan_tk, 'page': chuan_page, 'camp_goc': lambda v: ' '.join(v.split())}  # hộp Sửa gửi lại mọi ô: cùng một tên mà khác cách viết thì không phải là đổi
+    doi = [f'{ten} từ {o(cu, c)} thành {o(moi, c)}' for c, ten in DUYET_LAI.items() if moi[c] != cu[c] and (c not in gon or gon[c](moi[c]) != gon[c](cu[c]))]
+    if not doi or cu['tt'] != 'duyet' and not cu['cho_lai']:
+        return ''
+    return (cu['cho_lai'] + '; ' if cu['cho_lai'] else 'Đã đổi sau khi duyệt: ')[:400] + ', '.join(doi)
+
+
 @route('POST', '/api/camp/sua', quyen='ms_camp')
 def api_sua(x):
     db, b = x.db, x.body
@@ -613,6 +626,10 @@ def api_sua(x):
             _dat_ten(s, [moi], moi['ngay'])
             d['ten_camp'] = moi['ten_camp']
     d |= dict(user_id=x.user['id'], sua_luc=core.bay_gio())
+    if cu and cu['tt'] != 'da_len' and (vi := _doi_sau_duyet(cu, moi | d)):
+        d |= dict(tt='de_xuat', cho_lai=vi[:1000])
+        if cu['tt'] == 'duyet':
+            nhat_ky(db, x.user['id'], 'Kế hoạch camp: về chờ duyệt', f"{moi['ten_camp']}. {vi}")
     if cu:
         sua(db, 'camp_ke_hoach', cu['id'], d)
     else:
@@ -640,7 +657,7 @@ def api_duyet(x):
     luc = core.bay_gio()
     ds = [_dong(x.db, i) for i in ids]
     for r in ds:
-        d = dict(tt=tt, sua_luc=luc, len_luc=(r['len_luc'] or luc) if tt == 'da_len' else '')
+        d = dict(tt=tt, sua_luc=luc, cho_lai='', len_luc=(r['len_luc'] or luc) if tt == 'da_len' else '')
         sua(x.db, 'camp_ke_hoach', r['id'], d if tt == 'de_xuat' else d | dict(du_phong=0))
     nhat_ky(x.db, x.user['id'], 'Kế hoạch camp: ' + TT[tt], ', '.join(r['ten_camp'] for r in ds))
     return dict(so=len(ds))

@@ -29,8 +29,23 @@ def lay(x, id_):
     return r
 
 
+def tu_lam(b, uid, duyet):
+    """Người này đang duyệt việc mình làm trong khi còn người khác duyệt được. Người làm là người viết, và người đã soạn hoặc đã đổi tên người viết (cột soan)."""
+    soan = set(json.loads(b['soan']))
+    return b['viet_id'] == uid and bool(duyet - {uid}) or uid in soan and bool(duyet - soan)
+
+
+def _soan(cu, d, uid):
+    """Cột soan sau lần lưu này: thêm uid khi họ là người đưa nội dung vào bài còn trống, hoặc đổi tên người viết."""
+    co = lambda r: bool(r and (r['nd'] or r['thiet_ke']))  # noqa: E731
+    soan = set(json.loads(cu['soan'])) if cu else set()
+    if co(d) and not co(cu) or cu and cu['viet_id'] and d['viet_id'] != cu['viet_id']:
+        soan.add(uid)
+    return json.dumps(sorted(soan))
+
+
 def duoc_lam(b, user, duyet):
-    """Nút người này bấm được. duyet: tập người duyệt được. Người viết không tự duyệt, trừ khi dự án không còn ai khác duyệt được."""
+    """Nút người này bấm được. duyet: tập người duyệt được. Người làm không tự duyệt, trừ khi dự án không còn ai khác duyệt được."""
     co, ds = (lambda k: quyen.co(user, k)), []
     if not co('ghi'):
         return ds
@@ -38,7 +53,7 @@ def duoc_lam(b, user, duyet):
     if b['tt'] <= THIET and (minh or ql):
         ds += ['chuyen', 'gui']
     if b['tt'] == CHO:
-        if co('hm_duyet') and (b['viet_id'] != user['id'] or not duyet - {user['id']}):
+        if co('hm_duyet') and not tu_lam(b, user['id'], duyet):
             ds += ['duyet', 'tra']
         if minh or ql:
             ds.append('rut')
@@ -53,7 +68,8 @@ def duoc_lam(b, user, duyet):
     return ds
 
 
-def luu(x, b):
+def luu(x, b, may=False):
+    """may: CRM tự dựng bài từ việc đã có người duyệt, x chỉ là người bấm nên không tính là người soạn."""
     from . import dich_vu, dv_web
     cu = lay(x, b['id']) if b.get('id') else None
     if cu and 'sua' not in duoc_lam(cu, x.user, set()):
@@ -87,6 +103,7 @@ def luu(x, b):
             raise Loi('Bài đã lên lịch thì phải có ngày đăng')
     if cu and d['kenh'] != cu['kenh']:
         dv_web.chan(db, cu, 'kenh')
+    d['soan'] = '[]' if may else _soan(cu, d, x.user['id'])
     i = M.ghi(db, 'bai', cu, d | ({} if cu else {'tt': VIET if d['nd'] else Y}), x.user['id'])
     M.nk(db, 'bai', i, x.user['id'], 'Sửa bài' if cu else 'Tạo bài', f"Đổi ngày đăng thành {d['ngay'][8:]}/{d['ngay'][5:7]}" if cu and d['ngay'] and d['ngay'] != cu['ngay'] else '')
     return i
@@ -107,8 +124,8 @@ def buoc(x, b):
     if viec != 'chuyen' and viec not in BUOC:
         raise Loi('Thao tác không hợp lệ')
     if viec not in duoc_lam(h, x.user, dich_vu.nguoi_duyet(db)):
-        if viec == 'duyet' and h['tt'] == CHO and h['viet_id'] == uid:
-            raise Loi('Người viết không tự duyệt bài của mình', 403)
+        if viec == 'duyet' and h['tt'] == CHO and x.co('hm_duyet') and tu_lam(h, uid, dich_vu.nguoi_duyet(db)) or viec == 'duyet' and h['tt'] == CHO and h['viet_id'] == uid:
+            raise Loi('Người viết không tự duyệt bài của mình. Người đã soạn hoặc đổi tên người viết cũng vậy. Nhờ người duyệt khác', 403)
         raise Loi(f'Bài đang ở bước "{TT[h["tt"]]}", hoặc bạn không có quyền làm bước này', 409)
     nd, ten = chuoi(b.get('nd'), 2000), BUOC.get(viec, '')
     d = {}
@@ -166,7 +183,7 @@ def nhan_ban(x, b):
     for k in dict.fromkeys(kenh):
         if k in co:
             continue
-        i = M.ghi(x.db, 'bai', None, dict(ten=h['ten'], kenh=k, nd=dv_web_chu.rut_anh(h['nd']), thiet_ke=h['thiet_ke'], ghi_chu=h['ghi_chu'], cd_id=h['cd_id'], hm_id=h['hm_id'], viet_id=h['viet_id'], duyet_id=h['duyet_id'], ngay=ngay, gio=h['gio'], tt=VIET, goc_id=goc, dt=h['dt']), x.user['id'])
+        i = M.ghi(x.db, 'bai', None, dict(ten=h['ten'], kenh=k, nd=dv_web_chu.rut_anh(h['nd']), thiet_ke=h['thiet_ke'], ghi_chu=h['ghi_chu'], cd_id=h['cd_id'], hm_id=h['hm_id'], viet_id=h['viet_id'], duyet_id=h['duyet_id'], ngay=ngay, gio=h['gio'], tt=VIET, goc_id=goc, dt=h['dt'], soan=h['soan']), x.user['id'])
         M.nk(x.db, 'bai', i, x.user['id'], 'Chép từ kênh khác', M.KENH[h['kenh']])
         so += 1
     if not so:
@@ -181,6 +198,7 @@ def trang_thai(x, ds):
     han = cong_ngay(nay, NHAC)
     for b in ds:
         b['nut'] = duoc_lam(b, x.user, duyet)
+        del b['soan']  # chỉ để máy chủ xét nút
         b['tre'] = b['tt'] < DANG and bool(b['ngay']) and b['ngay'] < nay
         b['gap'] = b['tt'] < LICH and bool(b['ngay']) and nay <= b['ngay'] <= han
     return bk.hien(x.db, ds)

@@ -59,6 +59,10 @@ Kéo xuống phần lên mới, bấm [[Lập đề xuất]]. CRM chọn mã hà
 3. Bấm [[Chép bảng]] để gửi cho người lên camp.
 4. Lên xong thì đánh dấu đã lên.
 
+Dòng đã duyệt mà đổi ngân sách, tài khoản, Page hoặc camp gốc thì tự về chờ duyệt, trên dòng ghi rõ đã đổi gì. Ví dụ duyệt 250.000đ rồi sửa thành 400.000đ thì phải duyệt lại mới đưa lên được.
+
+CRM xem lại mức tiền cao nhất một lần nữa ngay trước khi bật camp. Vượt mức thì bản mới nằm tắt, chưa tiêu tiền. Hạ ngân sách hoặc nhờ quản lý nâng mức rồi bấm làm tiếp.
+
 Camp đang lãi có dòng nhắc nên nhân bản. Mở phần [[Nhân bản]] để chọn camp, bài và số bản. Phần này chỉ dùng được khi đã mở quyền điều khiển Facebook.
 
 ## Bật, tắt, nhân bản camp ngay trên CRM
