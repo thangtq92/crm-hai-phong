@@ -58,6 +58,7 @@ def kiem(t):
     c, dt0 = y['nay']['chung'], tong['doanh_thu']
     ok('chưa điền tỷ lệ hoàn thì 18%; hoa hồng tính trên tổng doanh số Dashboard đang hiện', y['hoan'] == 18 and c['doanh_so'] == dt0 and so(c) == tinh(dt0, 720000, 18), (c, tinh(dt0, 720000, 18)))
     ok('tin nhắn bằng màn Phân tích Ads', y['nay']['tin'] == g['tin_nhan'] == 8, y['nay'])
+    ok('tỷ lệ chốt của ads: đơn chia tin nhắn, bằng màn Phân tích Ads', y['nay']['don'] > 0 and round(y['nay']['don'] / y['nay']['tin'], 4) == g['chot'], (y['nay'], g))
     ok('điền tỷ lệ hoàn 25,5: lưu được', hoan('25,5') == (200, {'hoan': 25.5}), hoan('25,5'))
     z, pt = lay(**q)[1]['ads'], ql.get('ads/phan_tich', **q, cap='ma')[1]
     ok('đổi tỷ lệ hoàn: kỳ đang xem, kỳ trước, tháng này và Phân tích Ads cùng tính lại', z['hoan'] == pt['hoan'] == 25.5 and so(z['nay']['chung']) == tinh(dt0, 720000, 25.5)
