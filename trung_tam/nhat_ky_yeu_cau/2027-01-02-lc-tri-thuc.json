@@ -6,12 +6,12 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
-  "ma": "claude/relaxed-einstein-om9900",
+  "ma": "a3499c75",
   "tk": "lc",
   "duyet": [],
   "luc": "2027-01-02T16:55",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Rà soát lại tri thức, phân loại cho người và máy hiểu, cập nhật vào bộ não trên CRM và bộ nhớ của Claude.",
   "tien_trinh": [
    {
@@ -24,11 +24,11 @@
    },
    {
     "ten": "Kiểm trọn bộ, thử tấn công",
-    "luc": ""
+    "luc": "2027-01-02T17:39"
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T17:49"
    }
   ],
   "ket_qua": "Kho có 116 bài: 54 bài cũ được đặt tên dễ hiểu, 62 bài mới gộp từ các dòng chưa nối. Mỗi bài ghi ai cần đọc, máy chặn hay phải nhớ, tệp nào thì nhắc. Màn Bản đồ bộ não có bản đồ Bài học khi xây CRM.",
@@ -39,6 +39,11 @@
     "ma": "lap-trinh-may",
     "viec": "viết phần dựng bản đồ từ kho bài",
     "ket_qua": "xong"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập kho bài và màn",
+    "ket_qua": "trả lại một lần, các lỗi chính đã sửa, bài kiểm đạt"
    }
   ],
   "phieu": {
@@ -59,7 +64,11 @@
     "Bản đồ đủ số bài trong kho"
    ],
    "vi_du": "Sắp sửa tệp quảng cáo thì máy nhắc bài Thiếu một ngày tiền chi là lãi đẹp giả"
-  }
+  },
+  "ban": "15.8",
+  "xong_luc": "2027-01-02T17:49",
+  "phat_sinh": "Mã mục bản đồ đổi theo thứ tự bài nên thêm một bài là cả bản đồ đổi. Đã dùng mã cố định theo từng bài, có phép kiểm.",
+  "bai_hoc": "Không có"
  },
  {
   "phien": "Cloud 02/01, lc, phân loại tri thức",
@@ -67,13 +76,13 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
-  "ma": "claude/relaxed-einstein-om9900",
+  "ma": "a3499c75",
   "tk": "lc",
   "duyet": [],
   "nhom": "tinh_nang",
   "id": "lc-0201-bo-nao-de-hieu",
   "luc": "2027-01-02T17:21",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Làm sao để tri thức đồng bộ lên cho Chủ hệ thống xem dễ hiểu nhất?",
   "tien_trinh": [
    {
@@ -82,11 +91,11 @@
    },
    {
     "ten": "Kiểm, thử tấn công",
-    "luc": ""
+    "luc": "2027-01-02T17:39"
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T17:49"
    }
   ],
   "ket_qua": "Mở bản đồ là thấy phần Bạn nên nhớ: 14 câu nhắc bằng lời thường, xếp theo lúc xem số, duyệt, giao việc, bán hàng. Dưới đó là số bài máy tự chặn và số bài còn phải nhớ. Kho đổi thì bản đồ tự đổi theo bản đưa lên.",
@@ -97,6 +106,11 @@
     "ma": "lap-trinh-man",
     "viec": "viết phần Đọc trước trên bản đồ",
     "ket_qua": "xong"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập kho bài và màn",
+    "ket_qua": "trả lại một lần, các lỗi chính đã sửa, bài kiểm đạt"
    }
   ],
   "phieu": {
@@ -115,6 +129,86 @@
     "Xem được trên máy tính và điện thoại"
    ],
    "vi_du": "Khi xem con số: thấy lãi đẹp bất thường thì xem đã nhập đủ tiền quảng cáo từng ngày chưa"
+  },
+  "ban": "15.8",
+  "xong_luc": "2027-01-02T17:49",
+  "phat_sinh": "Lần viết đầu phần đọc trước vẫn đầy chữ nghề. Đã viết riêng câu cho Chủ hệ thống, máy từ chối chữ nghề.",
+  "bai_hoc": "Không có"
+ },
+ {
+  "id": "lc-0201-mau-tinh-nang-lon",
+  "phien": "Cloud 02/01, lc, phân loại tri thức",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "tk": "lc",
+  "kieu": "yeu_cau",
+  "ma": "",
+  "duyet": [],
+  "luc": "2027-01-02T17:28",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Cần một luồng đơn giản để quản lý mã, dự án, tài nguyên, tính năng lớn; xem đã từng làm chưa. Làm mẫu cho xem, tham khảo sơ đồ sáu bước, hỏi hội đồng, hiện số chưa xử lý chính xác và dễ dùng hơn.",
+  "tien_trinh": [
+   {
+    "ten": "Mẫu đầu tiên",
+    "luc": "2027-01-02T17:36"
+   },
+   {
+    "ten": "Ba ghế hội đồng soi, thiết kế lại",
+    "luc": "2027-01-02T17:46"
+   },
+   {
+    "ten": "Làm lại quanh số việc chưa xong",
+    "luc": "2027-01-02T17:50"
+   },
+   {
+    "ten": "Chủ dự án duyệt mẫu",
+    "luc": ""
+   },
+   {
+    "ten": "Viết vào CRM",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Mới có mẫu, chưa viết mã. Mẫu hiện việc chưa xong của tám tính năng, chờ ai, và số tồn chung của CRM. Số nhập tay từ Sổ, kho mã, Sổ lỗi.",
+  "van_de": "Dùng mẫu này để viết màn Tính năng lớn vào CRM không?",
+  "giai_phap": "Đề xuất duyệt. Mỗi tính năng khai một lần nhánh, màn và vùng rủi ro để máy tự đếm.",
+  "loai_vd": "cho",
+  "agent": [
+   {
+    "ma": "trai-nghiem",
+    "viec": "ghế người dùng, đo mẫu đầu",
+    "ket_qua": "12 ý, 7 phải sửa"
+   },
+   {
+    "ma": "phan-tich-nghiep-vu",
+    "viec": "ghế vận hành, lập tiêu chí",
+    "ket_qua": "12 tiêu chí; không mở được trang nghiên cứu gốc"
+   },
+   {
+    "ma": "kien-truc",
+    "viec": "ghế hệ thống, đo số thật",
+    "ket_qua": "12 ý, số của bốn tính năng"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Chủ dự án mở một màn là biết tính năng lớn nào còn việc gì, chờ ai",
+   "pham_vi": "Phòng Công nghệ, bước Kế hoạch",
+   "phai": [
+    "Số đếm từ việc thật, cộng khớp",
+    "Việc chờ chủ dự án lên đầu, có nút chọn",
+    "Xem được trên điện thoại"
+   ],
+   "khong": [
+    "Không hiện phần trăm hay chi phí khi chưa có nguồn",
+    "Không viết mã trước khi duyệt mẫu"
+   ],
+   "xong": [
+    "Chủ dự án duyệt mẫu",
+    "Màn thật tự đếm, người khác kiểm đạt"
+   ],
+   "vi_du": "Tiền cọc còn 6 việc: 1 đang làm, 5 chưa tới lượt"
   }
  }
 ]
