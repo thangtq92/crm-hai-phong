@@ -39,7 +39,7 @@
   "phat_sinh": "Người kiểm thấy nút ngày bị ô cạnh đè ở màn 1280, mở qua đêm thì chữ lệch số, tra cứu quảng cáo tính cả ngày chưa đủ số. Đã sửa cả ba, có bài kiểm cho hai lỗi sau.",
   "bai_hoc": "Thêm mốc ngày thì thử luôn mốc có chữ dài nhất ở màn 1280 và lúc qua đêm.",
   "duyet": [],
-  "ban": "14.4",
+  "ban": "14.5",
   "tien_trinh": [
    {
     "ten": "Nhận việc",

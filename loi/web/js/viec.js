@@ -1,11 +1,12 @@
 'use strict';
 /* Việc hôm nay: trả lời "còn bao nhiêu, giờ làm gì trước". Trên cùng là ô đếm theo hạn, việc kế tiếp và phần việc theo loại, dưới là danh sách. Máy chủ xếp thứ tự và chia trang; bộ lọc nằm trên đường dẫn
-   (#viec?muc=qua_han&kind=goi&owner=2&trang=2) nên vẽ lại sau mỗi lần lưu vẫn giữ nguyên chỗ. */
+   (#viec?muc=qua_han&kind=goi&nhom=vip&owner=2&trang=2) nên vẽ lại sau mỗi lần lưu vẫn giữ nguyên chỗ. */
 (() => {
   const LOAI = [['goi', 'Gọi điện', 'goi'], ['follow', 'Follow', 'chat'], ['cskh', 'CSKH', 'nguoi'], ['giao', 'Giao hàng', 'xe'], ['su_co', 'Sự cố', 'canh'], ['khac', 'Khác', 'viec']];
   const MUC = [['can_lam', 'Cần làm', 'viec', 'xanh'], ['qua_han', 'Quá hạn', 'canh', 'do'], ['sap_toi', '3 ngày tới', 'lich', 'cam'], ['xong', 'Đã xong', 'xong', 'la']];
   const MAU_LOAI = { goi: 'var(--m1)', follow: '#2d9bc7', cskh: '#1f8f7a', giao: '#e2852a', su_co: '#cf4a3f', khac: 'var(--lam-602)' };
-  const NHOM = { den_gio: 'Đến giờ hẹn', su_co: 'Sự cố', qua_han: 'Quá hạn', hom_nay: 'Hôm nay' };
+  const NHOM = { den_gio: 'Đến giờ hẹn', su_co: 'Sự cố', qua_han: 'Quá hạn', hom_nay: 'Hôm nay', sap_toi: 'Chưa tới hẹn' };
+  const MAU_NHOM = { do: 'xau', cam: 'chu-y', la: 'tot', ngoc: 'moi' }; // màu ô nhóm khách -> màu nhãn trên dòng việc
   const QUA_NHIEU = 5; // từ ngần này việc quá hạn thì nhắc quản lý về sale đó
   const dienThoai = matchMedia('(max-width: 860px)');
   let lucDuyet = 0; // bấm đúp Đồng ý, Từ chối: cú thứ hai rơi trúng phiếu vừa dồn lên thì bỏ qua
@@ -33,17 +34,19 @@
     return html`<span class="tt so ${mau}" title="Hẹn ${v.gio} ${fmt.ngay(v.due)}">${chu}</span>`;
   };
   const goiAi = v => ({ ten: v.name, id: v.customer_id, viec: ['giao', 'su_co'].includes(v.kind) ? 0 : v.id, dnc: v.dnc });
-  const dong = (v, muc, caDoi) => {
+  /* Nhãn nhóm khách trên dòng việc: nhóm dự án khai, đang lọc nhóm nào thì bớt nhãn đó */
+  const nhanNhom = (v, ds = [], bo) => ds.filter(n => n.ma !== bo && v.nhom_kh?.includes(n.ma)).map(n => html`<span class="tt viec-nk ${MAU_NHOM[n.mau] || 'dang'}" title="${n.giai}">${n.ten.replace(/^Khách /, '').replace(/^./, c => c.toUpperCase())}</span>`);
+  const dong = (v, muc, caDoi, nk) => {
     const l = loaiCua(v.kind), tien = muonLienHe(v), xong = muc === 'xong';
     const phu = xong ? [v.result || 'Đã xong'] : [v.so_lan_doi >= 2 && `Đã dời ${v.so_lan_doi} lần`, v.c_status, tien && 'Tiện: ' + tien].filter(Boolean);
     return html`<li class="viec-dong ${xong ? 'viec-da-xong' : ''}" data-viec="${v.id}">
       <span class="viec-mat" title="${l[1]}">${ddKhach(v)}<i class="viec-loai viec-l-${v.kind}">${icon(xong ? 'xong' : l[2])}</i></span>
       <div class="viec-khach">${tenGoi(html`<button type="button" class="viec-ten" data-lam="ho-so">${v.name}</button>`, v.phone, goiAi(v))}<span class="so mo">${soMang(v.phone, goiAi(v))}</span></div>
-      <div class="viec-gi"><div><b title="${v.title}">${v.title}</b>${v.muc ? html`<span class="tt ${v.muc === 'Nhẹ' ? 'chu-y' : 'xau'}">${v.muc}</span>` : ''}</div><small class="mo" title="${tenNhom(v)}">${phu.join(' · ')}</small></div>
+      <div class="viec-gi"><div><b title="${v.title}">${v.title}</b>${v.muc ? html`<span class="tt ${v.muc === 'Nhẹ' ? 'chu-y' : 'xau'}">${v.muc}</span>` : ''}${nk ? nhanNhom(v, nk.ds, nk.dang) : ''}</div><small class="mo" title="${tenNhom(v)}">${phu.join(' · ')}</small></div>
       <div class="viec-han">${hen(v, muc)}${caDoi ? html`<small class="mo viec-ai">${ddNV(v.owner_id)}<span>${v.owner_name || 'Chưa giao'}</span></small>` : ''}</div>
       ${xong ? '' : html`<div class="viec-nut">${nutViec(v)}</div>`}</li>`;
   };
-  const danhSach = (d, muc, caDoi, ke, kind) => {
+  const danhSach = (d, muc, caDoi, ke, kind, nhom) => {
     /* Việc kế tiếp đã đứng riêng ở trên: chỉ bớt khi nó thuộc mục và loại đang xem */
     const bot = k => ke?.uu === k && (!kind || ke.kind === kind) && (muc === 'can_lam' || ke.due < homNay());
     const khoa = v => muc === 'xong' ? '' : muc === 'sap_toi' ? v.due : v.uu;
@@ -51,7 +54,7 @@
     let cu = '';
     return html`<ul class="viec-ds ${caDoi ? 'viec-ca-doi' : ''}">${d.ds.filter(v => v.id !== ke?.id).map(v => {
       const k = khoa(v), moi = k !== cu; cu = k;
-      return html`${moi ? html`<li class="viec-nhom"><h2 class="viec-n-${muc === 'sap_toi' ? 'sap_toi' : k}">${ten(k)}</h2></li>` : ''}${dong(v, muc, caDoi)}`;
+      return html`${moi ? html`<li class="viec-nhom"><h2 class="viec-n-${muc === 'sap_toi' ? 'sap_toi' : k}">${ten(k)}</h2></li>` : ''}${dong(v, muc, caDoi, { ds: d.nhom_kh, dang: nhom })}`;
     })}</ul>`;
   };
 
@@ -81,7 +84,7 @@
       const veLai = (l, trang, moi, kq) => {
       const [d, { ds: giam }] = kq, so = d.so, muc = l.muc, caDoi = het && !l.owner;
       if (l.owner !== loc?.owner) ke = null;
-      if (muc === 'can_lam' && !l.kind && d.trang === 1) ke = d.ds[0];
+      if (muc === 'can_lam' && !l.kind && !l.nhom && d.trang === 1) ke = d.ds[0];
       loc = l; theoId = new Map([ke, ...d.ds].filter(Boolean).map(v => [v.id, v])); dangVe = [l, trang, moi, kq];
       el._dau = { tai: () => tai(l, trang, moi), cu: JSON.stringify(kq), hash: location.hash };
       const n = { qua_han: tong(so.qua_han), sap_toi: tong(so.sap_toi), xong: tong(so.xong) }, nay = tong(so.hom_nay);
@@ -92,11 +95,12 @@
       const PHU = { can_lam: nay ? `${fmt.so(nay)} hẹn hôm nay` : '', qua_han: n.qua_han ? nhieu('qua_han') : 'Không trễ việc nào', sap_toi: nhieu('sap_toi'), xong: !n.xong ? 'Chưa xong việc nào' : caNgay ? `${fmt.pt(n.xong, caNgay)} việc cả ngày` : '' };
       const cacLoai = LOAI.filter(([k]) => theoLoai(k) || k === loc.kind);
       quyet = khoiQuyet(d, giam, loc);
-      const coLoai = cacLoai.length > 1 || loc.kind, conLai = d.ds.some(v => v.id !== ke?.id);
+      const coLoai = cacLoai.length > 1 || loc.kind, keDs = loc.nhom ? null : ke, conLai = d.ds.some(v => v.id !== keDs?.id); // lọc nhóm khách thì danh sách đủ mọi việc, kể cả việc kế tiếp, để bằng số trên ô
       const chuaLich = d.chua_lich && App.co('khach') && (caNgay || n.sap_toi); // không có việc nào thì nút này nằm ngay trong khung trống
 
       const trongDs = () => {
         const nut = (ds, chu) => html`<button type="button" class="nut" data-di="${JSON.stringify(ds)}">${chu}</button>`;
+        if (loc.nhom) return trong('Không có việc nào của nhóm khách này', '', n[muc] ? nut({ nhom: '' }, `Xem ${n[muc]} việc mọi nhóm`) : '');
         if (loc.kind) return trong(muc === 'xong' ? 'Chưa xong việc nào loại này' : 'Hết việc loại này', '', n[muc] ? nut({ kind: '' }, `Xem ${n[muc]} việc loại khác`) : '');
         if (muc === 'qua_han') return trong('Không có việc quá hạn', '', nay ? nut({ muc: '' }, `Làm ${nay} việc hôm nay`) : '');
         if (muc === 'sap_toi') return trong('3 ngày tới chưa có lịch');
@@ -113,12 +117,14 @@
         ${!MUC.some(m => n[m[0]]) ? '' : Tam.nhom({ thuoc: 'data-muc', dang: muc, nhan: 'Xem việc theo hạn', ds: MUC.map(([khoa, ten, icon, mau]) => ({ khoa, ten, icon, mau: khoa === 'qua_han' && !n[khoa] ? 'xam' : mau, so: n[khoa], phu: PHU[khoa], chay: 'viec-' + khoa })) })}
         <div class="dc-dai" data-dai-chan hidden></div>
         ${ke || coLoai ? html`<div class="viec-tren ${ke ? 'co-ke' : ''}">
-          ${ke ? html`<section class="tm-the tm-tien viec-ke" aria-label="Việc kế tiếp"><h3>${icon('goi')}<span>Việc kế tiếp</span><small class="so">Đã xong ${fmt.so(n.xong)}/${fmt.so(caNgay)}</small></h3><ul class="viec-ds">${dong(ke, 'can_lam', caDoi)}</ul>
+          ${ke ? html`<section class="tm-the tm-tien viec-ke" aria-label="Việc kế tiếp"><h3>${icon('goi')}<span>Việc kế tiếp</span><small class="so">Đã xong ${fmt.so(n.xong)}/${fmt.so(caNgay)}</small></h3><ul class="viec-ds">${dong(ke, 'can_lam', caDoi, { ds: d.nhom_kh })}</ul>
             <div class="viec-thanh" role="img" aria-label="Đã xong ${n.xong}, quá hạn ${n.qua_han}, còn trong hôm nay ${nay}"><i class="x" style="width:${pt(n.xong)}"></i></div></section>` : ''}
           ${coLoai ? Tam.dai({ icon: 'viec', ten: 'Loại việc', thuoc: 'data-kind', dang: loc.kind, phu: loc.kind ? '' : 'Bấm để lọc', nut: loc.kind ? html`<button type="button" data-kind="">Xem tất cả</button>` : '',
             ds: cacLoai.map(([khoa, ten]) => ({ khoa, ten, so: theoLoai(khoa), chu: fmt.so(theoLoai(khoa)), mau: MAU_LOAI[khoa] })) }) : ''}</div>` : ''}
+        ${d.nhom_kh && (caNgay || n.sap_toi || loc.nhom || d.nhom_kh.some(x => x.so)) ? html`<section class="viec-nhom-kh" aria-label="Nhóm khách"><h2>Nhóm khách<small>${loc.nhom ? html`<button type="button" data-nhom="">Xem tất cả</button>` : 'Bấm để xem danh sách của nhóm'}</small></h2>
+          ${Tam.nhom({ thuoc: 'data-nhom', dang: loc.nhom, nhan: 'Lọc theo nhóm khách', ds: d.nhom_kh.map(x => ({ ...x, khoa: x.ma })) })}</section>` : ''}
         <div class="viec-khung ${quyet.so ? 'co-q' : ''}"><div class="viec-trai">
-          <section class="bang viec-bang" aria-label="Danh sách việc">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}${conLai ? danhSach(d, muc, caDoi, ke, loc.kind) : trong('Chỉ còn việc ở trên', muc === 'can_lam' && !loc.kind ? 'Làm xong là hết việc hôm nay.' : '')}` : trongDs()}</section></div>
+          <section class="bang viec-bang" aria-label="Danh sách việc">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}${conLai ? danhSach(d, muc, caDoi, keDs, loc.kind, loc.nhom) : trong('Chỉ còn việc ở trên', muc === 'can_lam' && !loc.kind ? 'Làm xong là hết việc hôm nay.' : '')}` : trongDs()}</section></div>
           ${quyet.so ? html`<aside class="khoi viec-quyet" aria-label="Cần bạn quyết"><h2>Cần bạn quyết</h2>${quyet.than}</aside>` : ''}</div>`);
       if (quyet.so) ganQuyet($('.viec-quyet', el));
       App.daiChan($('[data-dai-chan]', el), loc.owner);
@@ -131,23 +137,30 @@
         const p = new URLSearchParams(Object.entries({ ...l, muc: l.muc === 'can_lam' ? '' : l.muc, trang: trang > 1 ? trang : '' }).filter(([, v]) => v !== ''));
         history.replaceState(null, '', '#viec' + (p.size ? '?' + p : ''));
         const h = location.hash, con = () => l1 === luot && el.isConnected && location.hash === h;
-        for (const [k, v] of [['muc', l.muc], ['kind', l.kind]]) $$(`[data-${k}]`, el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[k] === v)));
+        for (const [k, v] of [['muc', l.muc], ['kind', l.kind], ['nhom', l.nhom]]) $$(`[data-${k}]`, el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[k] === v)));
         try {
           const kq = await App.nap($('.viec-bang', el), () => tai(l, trang, moi));
           if (!con()) return;
-          const cuon = $('.viec-tren .tm-chu', el)?.scrollLeft || 0;
+          const HANG = ['.tm-nhom[aria-label="Xem việc theo hạn"]', '.viec-tren .tm-chu', '.viec-nhom-kh .tm-nhom'], cuon = HANG.map(h => $(h, el)?.scrollLeft || 0);
           veLai(l, kq[0].trang, moi, kq);
-          const t = $('.viec-tren .tm-chu', el), b = t && $('[aria-pressed=true]', t);
-          if (b) { t.scrollLeft = cuon; const x = b.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft; if (x < t.scrollLeft || x + b.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = x - 60; } // loại đang chọn luôn trong tầm nhìn khi vuốt ngang
+          /* Hàng nào vuốt ngang thì giữ chỗ đang vuốt, ô đang chọn luôn trong tầm nhìn */
+          HANG.forEach((h, i) => {
+            const t = $(h, el), b = t && $('[aria-pressed=true]', t); if (!t) return;
+            t.scrollLeft = cuon[i]; if (!b) return;
+            const x = b.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft;
+            if (x < t.scrollLeft || x + b.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = x - 60;
+          });
           if (tieu) $(tieu, el)?.focus({ preventScroll: true });
         } catch (e) {
           if (!con()) return;
           history.replaceState(null, '', cu || '#viec'); veLai(...dangVe); App.toast(e.message, 'loi');
         }
       };
-      on(el, 'click', '[data-muc]', b => di({ muc: b.dataset.muc, kind: '' }, `[data-muc=${b.dataset.muc}]`));
+      on(el, 'click', '[data-muc]', b => di({ muc: b.dataset.muc, kind: '', nhom: '' }, `[data-muc=${b.dataset.muc}]`));
       /* Bấm lại loại đang chọn là bỏ lọc */
-      on(el, 'click', '[data-kind]', b => di({ kind: b.dataset.kind === loc.kind ? '' : b.dataset.kind }, `[data-kind="${b.dataset.kind || loc.kind}"]`));
+      on(el, 'click', '[data-kind]', b => di({ kind: b.dataset.kind === loc.kind ? '' : b.dataset.kind, nhom: '' }, `[data-kind="${b.dataset.kind || loc.kind}"]`));
+      /* Nhóm khách: mỗi lúc lọc một kiểu, chọn nhóm thì bỏ loại việc, nên số trên ô luôn bằng danh sách mở ra */
+      on(el, 'click', '[data-nhom]', b => di({ nhom: b.dataset.nhom === loc.nhom ? '' : b.dataset.nhom, kind: '' }, `.viec-nhom-kh .tm-nhom [data-nhom="${b.dataset.nhom || loc.nhom}"]`));
       on(el, 'change', '[name=owner]', s => di({ owner: s.value, kind: '' }, '[name=owner]'));
       on(el, 'change', '[name=moi]', () => di({}, '[name=moi]'));
       on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang }, '.viec-ten'));
@@ -157,7 +170,7 @@
       const ganQuyet = (goc, dong) => {
         on(goc, 'click', '[data-xem-du]', b => { $$('[data-du]', goc).forEach(x => x.removeAttribute('data-du')); b.remove(); });
         on(goc, 'click', '[data-khach]', b => { dong?.(); App.moKhach(+b.dataset.khach); });
-        on(goc, 'click', '[data-xem-nv]', b => { dong?.(); di({ owner: b.dataset.xemNv, muc: 'qua_han', kind: '' }); });
+        on(goc, 'click', '[data-xem-nv]', b => { dong?.(); di({ owner: b.dataset.xemNv, muc: 'qua_han', kind: '', nhom: '' }); });
         on(goc, 'click', 'a', () => dong?.());
         on(goc, 'click', '[data-duyet]', b => Date.now() - lucDuyet > 600 && App.lam(b, async () => {
           const ok = b.dataset.duyet === '1';
@@ -215,8 +228,8 @@
         else if (!String(getSelection())) App.moKhach(v.customer_id); // đang bôi đen để chép số thì thôi
       });
 
-      const l0 = { muc: MUC.some(m => m[0] === q.muc) ? q.muc : 'can_lam', kind: LOAI.some(l => l[0] === q.kind) ? q.kind : '', owner: het && /^(\d+|ql)$/.test(q.owner || '') ? q.owner : '' };
-      const t0 = Math.max(1, parseInt(q.trang, 10) || 1), m0 = soDong(), kq0 = await tai(l0, t0, m0);
+      const l0 = { muc: MUC.some(m => m[0] === q.muc) ? q.muc : 'can_lam', kind: LOAI.some(l => l[0] === q.kind) ? q.kind : '', nhom: /^[a-z_]{1,20}$/.test(q.nhom || '') ? q.nhom : '', owner: het && /^(\d+|ql)$/.test(q.owner || '') ? q.owner : '' };
+      const t0 = Math.max(1, parseInt(q.trang, 10) || 1), m0 = soDong(), kq0 = await tai(l0, t0, m0).catch(e => { if (!l0.nhom || e.ma !== 400) throw e; l0.nhom = ''; return tai(l0, 1, m0); }); // link có nhóm khách mà dự án này không dùng thì mở danh sách đủ
       veLai(l0, kq0[0].trang, m0, kq0);
     },
   });

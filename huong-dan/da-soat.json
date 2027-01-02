@@ -369,8 +369,8 @@
  },
  "goi-khach-voi-tro-ly": {
   "loi/web/js/tro-ly.js": "03dc867064cc",
-  "loi/web/js/viec.js": "d18ecf9ec456",
-  "loi/crm/api_viec.py": "4774aab28fb4",
+  "loi/web/js/viec.js": "5b627af4004b",
+  "loi/crm/api_viec.py": "f9aa07a75767",
   "loi/web/js/mat-khach.js": "4e6dff14584b",
   "loi/crm/cau_chot.py": "8e4fdca8a962"
  },
@@ -440,7 +440,7 @@
   "loi/web/js/khach-roi.js": "c67788c207e0",
   "loi/web/js/cham-lai.js": "9c9da9316d77",
   "loi/web/js/quy-trinh.js": "0099b660ff21",
-  "loi/web/js/viec.js": "d18ecf9ec456",
+  "loi/web/js/viec.js": "5b627af4004b",
   "loi/web/js/khach.js": "69aa17d6d493",
   "loi/web/js/mat-khach.js": "4e6dff14584b"
  },
@@ -454,16 +454,16 @@
  "khach-khong-nghe-may": {
   "loi/crm/rules.py": "98dbecd47bab",
   "loi/crm/core.py": "57642359f503",
-  "loi/web/js/viec.js": "d18ecf9ec456",
+  "loi/web/js/viec.js": "5b627af4004b",
   "loi/web/js/tien-trinh.js": "a95379e441d5",
   "loi/web/js/mat-khach.js": "4e6dff14584b"
  },
  "khach-moi-bi-nguoi": {
-  "loi/crm/api_viec.py": "4774aab28fb4",
+  "loi/crm/api_viec.py": "f9aa07a75767",
   "loi/crm/rules.py": "98dbecd47bab",
   "loi/crm/du_an.py": "69bdd150473b",
   "loi/crm/core.py": "57642359f503",
-  "loi/web/js/viec.js": "d18ecf9ec456",
+  "loi/web/js/viec.js": "5b627af4004b",
   "loi/web/js/tien-trinh.js": "a95379e441d5",
   "loi/web/js/khoi-dong.js": "ebb82391a272",
   "loi/web/js/quy-trinh.js": "0099b660ff21",
@@ -507,7 +507,7 @@
  "khach-xin-giam-gia": {
   "loi/web/js/cai-dat.js": "0ae25d840116",
   "loi/web/js/don.js": "0f4abcb62dee",
-  "loi/web/js/viec.js": "d18ecf9ec456",
+  "loi/web/js/viec.js": "5b627af4004b",
   "loi/crm/api_don.py": "39e5e4065788",
   "loi/crm/phieu_giam.py": "008fb0837f38",
   "loi/crm/quyen.py": "fab54d5bd124",
@@ -575,7 +575,7 @@
  },
  "mot-ngay-voi-crm": {
   "loi/web/js/khung-app.js": "39141801b872",
-  "loi/web/js/viec.js": "d18ecf9ec456",
+  "loi/web/js/viec.js": "5b627af4004b",
   "loi/web/js/tro-ly.js": "03dc867064cc",
   "loi/web/js/dashboard.js": "8cf590de3035",
   "loi/web/js/khoi-dong.js": "ebb82391a272",
