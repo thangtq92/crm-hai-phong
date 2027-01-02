@@ -601,5 +601,92 @@
   "viec_nho": "Chỉ soạn bảng giao việc, không viết mã.",
   "phat_sinh": "Không có.",
   "bai_hoc": "Việc nào cũng cần một người, một hạn và bằng chứng xong."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-ban-15-1",
+  "luc": "2027-01-02T08:11",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Làm nốt các việc báo ảo: lỗi hỏng, chậm và ba màn Tìm chức năng, Chi phí AI và GitHub, Bảng tính năng",
+  "ket_qua": "Mở Việc hôm nay, Lịch, Dashboard không chờ người đang lưu. Bỏ ảnh không báo lỗi. Kiểm lại trả lời trong 10 giây. Có tìm chức năng bằng lời thường, thẻ Chi phí, bảng tính năng theo dự án.",
+  "loai_vd": "loi",
+  "van_de": "Ghép với bản 15.0 có 7 tệp chồng nhau. Câu tìm lạ chỉ đúng dòng đầu khoảng một nửa tới hai phần ba. Chưa thử với GitHub và hóa đơn thật.",
+  "giai_phap": "Chỗ bản 15.0 đã làm tốt hơn thì giữ bản đó. Câu tìm còn trượt ghi trong tim_cau_kiem.py để bổ sung dần.",
+  "duyet": [
+   "YC-152",
+   "YC-172",
+   "YC-173",
+   "YC-174",
+   "YC-186",
+   "YC-187",
+   "YC-188",
+   "YC-198",
+   "YC-201",
+   "YC-202",
+   "YC-222",
+   "YC-223"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết mã hai nhóm",
+    "luc": "2027-01-02T12:47"
+   },
+   {
+    "ten": "Kiểm độc lập vòng hai đạt",
+    "luc": "2027-01-02T14:41"
+   },
+   {
+    "ten": "Ghép với bản 15.0",
+    "luc": "2027-01-02T15:52"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Sửa nhóm lỗi hỏng, chậm",
+    "ket_qua": "kiem_truoc đạt"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết ba màn YC-172, 173, 174",
+    "ket_qua": "kiem_truoc đạt, thử tấn công 0 lọt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập hai vòng cả hai nhóm",
+    "ket_qua": "Đạt, còn lỗi nhẹ ghi ở BAN-TIEP"
+   }
+  ],
+  "phat_sinh": "Phiên khác gộp 15.0 trước nên phải ghép lại và đổi số bản.",
+  "bai_hoc": "Hỏi lượt gộp rồi mà chậm vẫn bị chen, nhóm nào đạt thì đưa lên ngay.",
+  "phieu": {
+   "muc_tieu": "Các việc đã duyệt mà chưa làm thì làm thật và lên trang chính.",
+   "pham_vi": "Việc hôm nay, Lịch, Dashboard, Chat, Sức khỏe, Tìm chức năng, Phòng Công nghệ, Cấu trúc.",
+   "phai": [
+    "Có phép kiểm hỏng ở mã cũ",
+    "Chưa có số thì ghi Chưa có số"
+   ],
+   "khong": [
+    "Không đổi quyền, lương, giá",
+    "Không lộ dự án người hỏi không tham gia"
+   ],
+   "xong": [
+    "Kiểm độc lập đạt",
+    "GitHub xanh kèm thử tấn công"
+   ],
+   "vi_du": "Đang có người lưu lâu, mở Việc hôm nay vẫn ra trong khoảng nửa giây."
+  }
  }
 ]

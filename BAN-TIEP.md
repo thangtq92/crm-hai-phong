@@ -1,31 +1,21 @@
-# 15.0: số liệu và duyệt chặt hơn: một luật đúng hạn, khách mua lại theo ngày, hai người duyệt tiền và giá, nghỉ việc tự khóa, hợp đồng đang chia mà sửa thì về nội bộ
+# 15.1: mở màn không phải chờ người đang lưu, tìm chức năng bằng lời thường, chi phí AI và GitHub theo việc
 
-Cần hỏi: có. Bản này đổi cách tính lương ngày lễ, tiền đối tác, quyền duyệt và quyền chia hợp đồng. Không khai dự án mới, không mở cổng mới.
+Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng ra ngoài.
 
 **Cập nhật**
-- Việc tính đúng hạn theo hạn giao ban đầu và ngày nộp. Lùi hạn thì phiếu ghi số lần lùi, mọi màn dùng chung một cách tính. [màn: muc-tieu; dự án: trung-tam]
-- Điểm nhân sự từ tháng 01/2027 tính theo hạn ban đầu, bỏ việc tự giao cho mình. Kỳ cũ giữ nguyên. [màn: nhan-su; dự án: trung-tam]
-- Làm thêm ngày lễ trùng ngày nghỉ tuần được 300% sau khi kế toán xác nhận, chưa xác nhận thì 200%. Tháng đã chốt không đổi. [màn: nhan-su; dự án: trung-tam]
-- Nhân sự sửa giờ ca của chính mình thì Chủ hệ thống duyệt. [màn: nhan-su; dự án: trung-tam]
-- Hết ngày làm việc cuối thì tài khoản tự khóa. Người đã ghi nghỉ từ trước bản này thì Chủ hệ thống nhận báo, 24 giờ sau mới khóa. [màn: nhan-su; dự án: trung-tam]
-- Trả hoa hồng đối tác cần người thứ hai xác nhận. Đối tác chấm dứt vẫn được trả khoản có trước ngày chấm dứt. [màn: gioi-thieu; dự án: trung-tam]
-- Giá, phiếu nhập kho do một người lập, người khác duyệt. Giá cũ vẫn bán tới khi giá mới được duyệt. [màn: san-pham; dự án: tat-ca]
-- Đổi hàng mà thu thiếu tiền chênh thì phải ghi lý do và chờ duyệt. [màn: don; dự án: msmile]
-- Msmile: đơn chờ xác nhận chuyển khoản có dòng riêng, không nằm trong Cần thu. [màn: don; dự án: msmile]
-- Giám đốc Msmile xem được mẫu quảng cáo. [màn: phan-tich; dự án: msmile]
-- Sửa ngân sách, mã hàng, tài khoản, Page của camp đã duyệt thì phải duyệt lại. Người làm video không tự duyệt video của mình. [màn: phan-tich; dự án: msmile]
-- Người bán đã khóa thì khách mới từ POS Cake về người nhận bàn giao, đơn vẫn đứng tên người bán. [màn: khach; dự án: tat-ca]
-- Hợp đồng, điều khoản đang cho khách xem mà sửa thì về nội bộ, người chia nhận chuông để xem lại. Chỉ người xem được giá trị mới chia hợp đồng. [màn: hop-dong; dự án: vinalift, eia]
-- Báo cáo tuần cho khách chỉ lấy số của tháng đã duyệt. [màn: bao-cao; dự án: vinalift, eia]
+- Tìm chức năng: gõ câu nói thường, có dấu hay không dấu. Màn chưa mở được thì ghi rõ lý do. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-172]
+- Phòng Công nghệ, bước Báo cáo có thẻ Chi phí: nhập hóa đơn AI và GitHub mỗi tháng, CRM chia ra mỗi việc và mỗi lượt kiểm. Chưa đủ số thì ghi Chưa có số. [màn: phong-lap-trinh; dự án: trung-tam; yêu cầu: YC-173]
+- Cấu trúc phần mềm có bảng tính năng theo từng dự án. [màn: cau-truc; dự án: trung-tam; yêu cầu: YC-174]
 
 **Đã sửa lỗi**
-- Khách mua lại đếm theo ngày: hai đơn cùng ngày là một lần mua, ở mọi màn và báo cáo. Số khách mua lại, doanh thu mua lại có thể giảm so với trước. [màn: bao-cao; dự án: tat-ca]
-- Mã hàng chưa đủ số nhập, xuất thì tồn kho ghi Chưa có số, không đoán. [màn: pos-kho; dự án: tat-ca]
-- Gói chỉ có Chat: người nhận mở, nhận, báo xong được việc giao trong chat.
-- AI hỏng ngay lúc nối thì không trừ lượt.
-- Hơn một trăm lỗi khác về khách, đơn, kho, công, lương, việc, thông báo, quảng cáo, hợp đồng tìm thấy khi rà từng chức năng.
+- Việc hôm nay, Lịch, Dashboard mở được ngay khi người khác đang lưu lâu, số việc quá hạn ở các màn bằng nhau. [màn: viec; dự án: an-cung, msmile, thezela; yêu cầu: YC-152, YC-202, YC-222, YC-223]
+- Bỏ ảnh trong Chat và trong ô giao việc không còn báo lỗi. [màn: chat-nb; dự án: trung-tam; yêu cầu: YC-186]
+- Nút Kiểm lại ở Sức khỏe hệ thống trả lời trong 10 giây. Lượt kiểm hỏng thì giữ số cũ và báo rõ. [màn: suc-khoe; dự án: trung-tam; yêu cầu: YC-198]
 
 **Lỗi phát hiện, chưa sửa**
+- Lãi, tiền chưa thu, kho, việc trễ Dịch vụ: 9 chỗ lệch đã tìm ra, sửa ở bản kế. Lương, công: các chỗ lệch số hiển thị cũng ở bản kế.
+- Tìm chức năng: câu lạ ra đúng ngay dòng đầu khoảng một nửa tới hai phần ba.
+- Chi phí: tháng đang chạy thì tiền mỗi việc có thể cao vì mới có ít việc xong. Mở hộp sửa hóa đơn thì con trỏ nằm ở nút Đóng.
 - Quản lý dự án vẫn tự duyệt được video, kịch bản do mình làm. Chuyển video cho người khác rồi tự duyệt cũng chưa chặn.
 - Đổi tiền thẳng trên Facebook, đổi đơn thẳng trên POS Cake thì CRM chỉ thấy sau, không chặn được.
 - Chia lại khách chỉ làm được với tài khoản đã khóa.
@@ -62,7 +52,6 @@ Cần hỏi: có. Bản này đổi cách tính lương ngày lễ, tiền đố
 - Báo cáo nợ hàng đếm mọi món trong đơn nợ, vì CRM chỉ đánh dấu nợ cho cả đơn. Mới thử với đơn dựng, lên rồi cần xem lại trên số thật.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
-- Lương, công, giá vốn, tồn kho và số của dự án Dịch vụ chưa được soát trong lượt soát số ngày 02/01.
 - Tự giao đội, trò chuyện AI và chuỗi bước mới thử với máy Claude giả. Lần bật đầu nên đặt trần thấp, xem trọn một việc rồi mới nâng.
 - Câu hỏi AI: máy chỉ chặn được câu có dấu hiệu dễ nhận. Tên khách viết thường, số tiền viết bằng chữ, mật khẩu không ghi rõ vẫn có thể gửi đi.
 - Đang hẹn giờ giao việc ở claude.ai thì tắt lịch đó trước khi bật tự giao, kẻo một việc có hai phiên.
