@@ -67,7 +67,7 @@
     /* Trả lời kèm đoạn trích: k = { id, tk_id, nd, kieu, so, ma } */
     const veTrich = () => { const e = $('[data-dang-tl]', h), k = cu.trich; e.hidden = !k || !!dangSua; ve(e, k ? html`${icon('nb_tl')}<span><b>Trả lời ${k.tk_id === S.toi ? 'chính bạn' : k.tk_id ? V.ten(k.tk_id) : 'CRM'}</b><span>${V.chuTrich(k)}</span></span><button type="button" data-bo-tl aria-label="Bỏ trả lời">${icon('dong')}</button>` : ''); };
     const trich = tin => { cu.trich = tin ? { id: tin.id, tk_id: tin.tk_id, kieu: tin.kieu, nd: String(tin.nd || '').slice(0, 300), so: tin.anh?.length || 0, ma: tin.anh?.[0]?.[0] || '' } : null; NB.L.ghiNhap(o.ma); if (dangSua) thoiSua(); veTrich(); if (tin) t.focus(); };
-    const veAnh = () => { const k = $('[data-anh-cho]', h); k.hidden = !cu.anh.length || !!dangSua; ve(k, cu.anh.map((a, i) => html`<span class="${a.hong ? 'hong' : a.ma ? '' : 'dang'}"><img src="${a.xem}" alt=""><button type="button" data-bo-anh="${i}" aria-label="Bỏ ảnh này">${icon('dong')}</button></span>`)); nut(); };
+    const veAnh = () => { const k = $('[data-anh-cho]', h); k.hidden = !cu.anh.length || !!dangSua; ve(k, cu.anh.map((a, i) => html`<span class="${a.hong ? 'hong' : a.ma ? '' : 'dang'}"><img src="${a.xem}" alt=""><button type="button" data-go-anh="${i}" aria-label="Bỏ ảnh này">${icon('dong')}</button></span>`)); nut(); };
     const chen = chu => { const a = t.selectionStart; t.setRangeText(chu, a, t.selectionEnd, 'end'); luu(); t.focus(); };
     const themAnh = async ds => {
       if (dangSua) return App.toast('Sửa xong tin này rồi hãy gửi ảnh', 'loi');
@@ -122,7 +122,7 @@
     on(h, 'click', '[data-khan]', () => { if (dangSua) return App.toast('Sửa xong tin này rồi hãy gửi tin khẩn', 'loi'); datKhan(!khan); t.focus(); }); on(h, 'click', '[data-bo-khan]', () => { datKhan(false); t.focus(); });
     on(h, 'click', '[data-anh-them]', () => f.click()); on(h, 'click', '[data-icon-them]', b => NB.chonIcon(b, chen));
     on(h, 'click', '[data-nhac]', () => { const a = t.value.slice(0, t.selectionStart); chen(a && !/\s$/.test(a) ? ' @' : '@'); xemGoi(); });
-    on(h, 'click', '[data-bo-anh]', b => { const [a] = cu.anh.splice(+b.dataset.boAnh, 1); URL.revokeObjectURL(a.xem); veAnh(); });
+    on(h, 'click', '[data-go-anh]', b => { const [a] = cu.anh.splice(+b.dataset.goAnh, 1); URL.revokeObjectURL(a.xem); veAnh(); });
     on(h, 'click', '[data-viec-them]', () => { const nd = sangMa(t.value.trim(), o.ai(), cu.chon), ai = nd.includes('<@all>') ? o.ai().filter(i => i !== S.toi) : [...nd.matchAll(/<@(\d+)>/g)].map(m => +m[1]); o.viec(nd.replace(/<@(\d+|all)>/g, '').replace(/[^\S\n]+/g, ' ').trim(), ai, () => { cu.chu = ''; if (h.isConnected && !dangSua) { t.value = ''; luu(); } }); });
     t.value = cu.chu; veAnh(); veTrich(); setTimeout(() => { cao(); nut(); });
     return { nhin: () => { if (!camUng()) t.focus({ preventScroll: true }); }, sua, trich, them: themAnh, bo: id => { if (dangSua === id) thoiSua(); if (cu.trich?.id === id) trich(null); } };
