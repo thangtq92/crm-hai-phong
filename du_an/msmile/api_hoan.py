@@ -77,14 +77,13 @@ def cuu(x):
     return {'ok': True, 'cuu_tt': tt, 'cuu_ghi': ghi, 'cuu_ten': x.user['name'] if co else None, 'cuu_boi': x.user['id'] if co else None, 'cuu_luc': luc}
 
 
-def _dong(khoa, don, cod, thuc_thu):
-    chenh = cod - thuc_thu
-    return dict(khoa=khoa or 'Chưa rõ', don=don, cod=cod, chenh=chenh, pt=round(chenh / cod * 100, 2) if cod else 0, mau_nho=don < ads.MAU_NHO)
+def _dong(khoa, don, cod, thuc_thu, pt):
+    return dict(khoa=khoa or 'Chưa rõ', don=don, cod=cod, chenh=cod - thuc_thu, pt=pt, mau_nho=don < ads.MAU_NHO)
 
 
 def _xep(ds):
     """Đủ mẫu đứng trước, tỷ lệ cao trước."""
-    return sorted(ds, key=lambda d: (d['mau_nho'], -d['pt'], -d['don'], d['khoa']))
+    return sorted(ds, key=lambda d: (d['mau_nho'], -(d['pt'] or 0), -d['don'], d['khoa']))
 
 
 @route('GET', '/api/hoan/tong', quyen='ms_hoan_ty_le')
@@ -101,12 +100,12 @@ def tong(x):
           COALESCE(SUM(CASE WHEN bo_dau(tt_goc)='giao thanh cong' AND NOT {ads.TRA_HET} THEN cod-thuc_thu END),0) tra_bot
         FROM van_don WHERE tinh_hoan=1 AND {trong}""", ts))
     t['thuc_thu'] = t['cod'] - t['chenh']
-    t['pt'] = round(t['chenh'] / t['cod'] * 100, 2) if t['cod'] else 0
+    t['pt'] = ads.ty_le_hoan(t['cod'], t['thuc_thu'], t['bom'])
     t['mau_nho'] = t['don'] < ads.MAU_NHO
     t['dang_di'] = db.execute(f"SELECT COUNT(*) FROM van_don WHERE bo_dau(CASE WHEN tt_goc='' THEN tt ELSE tt_goc END) IN('dang van chuyen','da lay hang','doi lay hang','dang giao hang','kien van de') AND {trong}", ts).fetchone()[0]
     t['doi'] = db.execute(f"SELECT COUNT(*) FROM van_don WHERE tinh_hoan=0 AND (bo_dau(tt_goc)='giao thanh cong' OR {ads.BOM}) AND {trong}", ts).fetchone()[0]
-    theo = {c: _xep(_dong(khoa, d['don'], d['cod'], d['thuc_thu']) for khoa, d in ads.hoan(db, c, tu, den).items()) for c in ('ma', 'page', 'tk')}
-    tinh = _xep(_dong(*r) for r in db.execute(f"""SELECT tinh, COUNT(*), SUM(cod), SUM(cod-{ads.TIEN_HOAN})
+    theo = {c: _xep(_dong(khoa, d['don'], d['cod'], d['thuc_thu'], d['pt']) for khoa, d in ads.hoan(db, c, tu, den, het=True).items()) for c in ('ma', 'page', 'tk')}
+    tinh = _xep(_dong(*r[:4], ads.ty_le_hoan(*r[2:])) for r in db.execute(f"""SELECT tinh, COUNT(*), SUM(cod), SUM(cod-{ads.TIEN_HOAN}), SUM({ads.BOM})
         FROM van_don WHERE tinh_hoan=1 AND {trong} GROUP BY tinh""", ts))
     tt = rows(db.execute(f"""SELECT COALESCE(NULLIF(tt_goc,''), NULLIF(tt,''), 'Chưa rõ') ten, COUNT(*) so
         FROM van_don WHERE {trong} GROUP BY 1 ORDER BY so DESC, ten""", ts))
