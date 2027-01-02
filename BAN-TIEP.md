@@ -1,8 +1,9 @@
-# 14.8: con số giữa các màn khớp nhau theo 11 luật tính đã duyệt; cột Tin nhắn đứng trước ở bảng quảng cáo; kèm 14.7 chênh lệch giảm giá Msmile có lũy kế theo kỳ; 14.6 Dashboard Msmile có phần Quản trị
+# 14.9: Msmile mua 5 bộ giảm 15%, từ 6 bộ mới 20%; kèm 14.8 con số giữa các màn khớp nhau theo 11 luật tính đã duyệt, cột Tin nhắn đứng trước ở bảng quảng cáo; 14.7 chênh lệch giảm giá Msmile có lũy kế theo kỳ; 14.6 Dashboard Msmile có phần Quản trị
 
 Cần hỏi: không. 11 luật tính số đã được chủ dự án duyệt trên CRM ngày 02/01/2027 (YC-204, 205, 208, 210, 211, 212, 214 tới 218). Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng ra ngoài.
 
 **Cập nhật**
+- Đơn hàng: ô Chênh lệch giảm giá tính lại theo quy định mới. 1 bộ giảm 5%, 2 và 3 bộ 10%, 4 và 5 bộ 15%, từ 6 bộ 20%. Đơn 5 bộ giảm 20% nay bị tính là giảm quá. Số của các ngày trước và lũy kế cũng tính lại theo mức này. [màn: don; dự án: msmile]
 - Tổng quan và tin buổi sáng: số hoàn, hủy tính trên đơn lên trong kỳ, hai nơi cùng một số. Tỷ lệ có thể khác số bạn từng thấy. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-205]
 - Dashboard: ô hoàn, hủy ghi rõ là đơn về trong ngày hoặc trong kỳ, kể cả đơn lên từ trước. Rê chuột vào ô để thấy thêm số tính trên đơn lên trong kỳ, là số của Tổng quan. [màn: dashboard; dự án: an-cung, msmile, thezela; yêu cầu: YC-205]
 - Đơn hàng: nhân viên thấy doanh thu và đơn Cần thu theo đơn chính mình bán, khớp Dashboard. Đơn mình bán mà khách đã chuyển người khác thì ghi số đơn và tổng tiền. [màn: don; dự án: an-cung, msmile, thezela; yêu cầu: YC-210]
