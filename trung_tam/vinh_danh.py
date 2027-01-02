@@ -5,7 +5,7 @@ import datetime as dt
 import threading
 import time
 
-from . import du_an, nen, phan_luong, tai_khoan, toan_canh, viec_han
+from . import du_an, giao_viec, nen, phan_luong, tai_khoan, toan_canh
 from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
@@ -70,7 +70,7 @@ def _cong_don(ai, dong):
 
 
 def _chuyen_can(ai, tu, den):
-    """Người đi đủ công theo lịch, không vắng, không muộn. (có ai chấm công không, danh sách). Số công lấy từ Bảng công: tháng đã chốt thì theo bản chốt."""
+    """Người đi đủ công theo lịch, không vắng, không muộn, không ngày nào Thiếu giờ (bấm thiếu giờ vào hoặc giờ ra). (có ai chấm công không, danh sách). Số công lấy từ Bảng công: tháng đã chốt thì theo bản chốt."""
     d = N.db()
     if not d.execute('SELECT 1 FROM cham WHERE bo=0 AND ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
         return False, []
@@ -81,7 +81,7 @@ def _chuyen_can(ai, tu, den):
         if not r or not r['nv'].get('cham', n['cham']) or not N.dang_lam(n, den):  # có phải chấm công không cũng theo bảng công của tháng đó
             continue
         k = N.tong(r['ngay'])
-        if k['cong'] > 0 and not k['vang'] and not k['lan_muon']:
+        if k['cong'] > 0 and not k['vang'] and not k['lan_muon'] and not k['thieu']:
             p = ai.tk.get(n['tai_khoan_id']) or {'tk': None, 'ten': n['ten'], 'anh': '', 'gioi': n['gioi'], 'phong': '', 'mo': 1}
             if p['mo']:
                 ra.append((p, [k['cong'], k['lam']], set()))
@@ -89,9 +89,9 @@ def _chuyen_can(ai, tu, den):
 
 
 def _viec_giao(ai, db, tu, den):
-    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã nộp. Đúng hạn tính như viec_han.py."""
-    return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute(f"""SELECT v.ai,COUNT(*),SUM({viec_han.DUNG})
-        FROM giao_viec v WHERE v.bo=0 AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY v.ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
+    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã nộp. Đúng hạn theo giao_viec.DUNG_HAN, như điểm Làm việc hiệu quả."""
+    return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute(f"""SELECT ai,COUNT(*),SUM({giao_viec.DUNG_HAN})
+        FROM giao_viec v WHERE bo=0 AND han BETWEEN ? AND ? AND (tt>=2 OR han<?) AND id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
 
 
 def _tinh(db, ky):

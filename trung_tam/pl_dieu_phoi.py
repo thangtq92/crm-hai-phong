@@ -103,6 +103,9 @@ def _viec(g, nay):
         if m := re.search(r'-yc-(\d+)(?:-|$)', n['ma']):
             tu_yc.append((int(m[1]), v))
     for p in phieu:
+        for n, v in tu_yc:  # phiếu tự sang tên người mở nhánh làm thay (pl_doi_nguoi): thẻ nói rõ chuyển từ ai
+            if n == p['yc_id'] and p['tu_tk'] and v['tk'] == p['tk'] and not v['tu_tk']:
+                v['tu_tk'] = p['tu_tk']
         # người khác đẩy phần của việc này sau lúc có phiếu thì việc đã có nhánh, không hiện thêm thẻ phiếu
         if p['yc_id'] and not any(n == p['yc_id'] and (v['tk'] == p['tk'] or v['luc'] >= p['luc']) for n, v in tu_yc):
             ra.append({'ma': f"p{p['id']}", 'ten': p['viec'], 'tk': p['tk'], 'tu_tk': '', 'cd': GIAO, 'hong': False, 'im': False, 'hoi': False, 'khai': False, 'cho_nhan': True, 'phut': _phut(p['luc'], nay), 'luc': p['luc'], 'phieu': '. '.join(filter(None, (p['viec'], p['xong_khi'] and 'Xong khi: ' + p['xong_khi'], p['khong_dung'] and 'Không đụng: ' + p['khong_dung']))), 'vuong': '', 'id_phieu': p['id'], 'yc': f"YC-{p['yc_id']}"})
@@ -197,7 +200,7 @@ def tong():
     tk = []
     for t in g['tk']:
         cua = [v for v in viec if v['tk'] == t['ma']]
-        gan = max([v['luc'] for v in cua if not v['ma'].startswith('p') and v['cd'] != GIAO and not v['tu_tk']] + [doc.get(t['ma'], '')])
+        gan = max([v['luc'] for v in cua if not v['ma'].startswith('p') and v['cd'] != GIAO and v['ma'][:2] == t['ma']] + [doc.get(t['ma'], '')])
         o = r['token'].get(t['ma']) or {}
         tk.append({'ma': t['ma'], 'ten': t['ten'], 'vung': VUNG.get(t['ma'], ''), 'gan': gan, 'phut': _phut(gan, nay) if gan else None, 'token': o.get('muc') or 0, 'token_luc': o.get('luc', ''), 'so': sum(v['cd'] < CHINH for v in cua)})
     cai = _cai_dat(g, doc, nay)
@@ -273,11 +276,11 @@ def chuyen(uid, b):
             if tk == v['tk']:
                 continue
             if v['ma'].startswith('p') and v['ma'][1:].isdigit():
-                c.execute("UPDATE dp_phieu SET tk=?,luc=? WHERE id=? AND tt='cho'", (tk, bay_gio(), v['id_phieu']))
+                c.execute("UPDATE dp_phieu SET tk=?,tu_tk='',luc=? WHERE id=? AND tt='cho'", (tk, bay_gio(), v['id_phieu']))
             else:
                 c.execute("UPDATE dp_phieu SET tt='huy' WHERE nhanh=? AND tt='cho'", (v['ma'],))
                 if m := re.search(r'-yc-(\d+)(?:-|$)', v['ma']):  # phiếu gốc đi theo nhánh, kẻo hai người cùng được giao
-                    c.execute("UPDATE dp_phieu SET tk=? WHERE yc_id=? AND tt='cho'", (tk, int(m[1])))
+                    c.execute("UPDATE dp_phieu SET tk=?,tu_tk='' WHERE yc_id=? AND tt='cho'", (tk, int(m[1])))
                 if tk != v['ma'][:2]:  # trả về đúng chủ nhánh thì chỉ cần bỏ phiếu chuyển
                     chen(c, 'dp_phieu', {'tk': tk, 'tu_tk': v['ma'][:2], 'nhanh': v['ma'], 'sha': sha.get('viec/' + v['ma'], ''), 'viec': f"Làm tiếp nhánh viec/{v['ma']}, đọc phiếu trong nhánh đó", 'boi': uid, 'luc': bay_gio()})
             nhat_ky(uid, 'Sổ yêu cầu', f"Chuyển {v['ma']} từ {v['tk']} sang {tk}")

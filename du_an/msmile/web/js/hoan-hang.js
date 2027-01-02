@@ -5,7 +5,7 @@
   const KQ = ['Đã gọi, giao lại', 'Khách không nhận', 'Không nghe máy'];
   const pt = n => Number(n || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '%';
   const muc = n => n >= 15 ? 'do' : n >= 10 ? 'cam' : n >= 5 ? 'vang' : '';
-  const theTyLe = d => !d.don ? html`<span class="mo">–</span>` : d.mau_nho ? html`<span class="mo">${pt(d.pt)}</span>` : html`<span class="hh-pt ${muc(d.pt)}">${pt(d.pt)}</span>`;
+  const theTyLe = d => !d.don || d.pt == null ? html`<span class="mo">–</span>` : d.mau_nho ? html`<span class="mo">${pt(d.pt)}</span>` : html`<span class="hh-pt ${muc(d.pt)}">${pt(d.pt)}</span>`;
 
   /* ---- Cần gọi cứu ---- */
   const nguoi = d => d.khach ? html`<button type="button" class="hh-ten" data-khach="${d.khach.id}">${d.khach.name}</button>` : d.ten ? html`<b>${d.ten}</b>` : html`<span class="mo">Chưa dò ra khách</span>`;
@@ -32,12 +32,12 @@
     const t = d.tong, tongTT = d.theo_tt.reduce((a, x) => a + x.so, 0);
     if (!t.don) return html`<section class="khoi">${trong(tongTT ? `${fmt.so(tongTT)} đơn gửi trong khoảng này chưa có kết quả` : 'Khoảng này chưa có vận đơn', d.moi_nhat ? `Đơn cần vài ngày mới biết giao được hay hoàn. Ngày gửi gần nhất đã có kết quả là ${fmt.ngay(d.moi_nhat)}.` : 'Bấm Nạp vận đơn, chọn tệp xuất từ phần mềm vận chuyển.', d.moi_nhat ? MS.nutXem(d.moi_nhat <= homNay() ? d.moi_nhat : '') : '')}</section>`;
     const mucT = t.mau_nho ? '' : muc(t.pt), khuc = [{ ten: 'Hãng chuyển hoàn', so: t.bom, mau: 'var(--do)' }, { ten: 'Mở xem rồi trả hết', so: t.tra_het, mau: 'var(--m2)' }];
-    return html`<div class="dai-so hh-dai">${oSo({ ten: 'Tỷ lệ hoàn', so: pt(t.pt), phu: t.mau_nho ? 'Mẫu nhỏ, chưa kết luận được' : { do: 'Rất cao, từ 15%', cam: 'Cao, từ 10%', vang: 'Cần để ý, từ 5%' }[mucT] || 'Tốt, dưới 5%', icon: 'lui', chinh: true, giai: 'Tiền hoàn chia giá trị hàng, theo ngày gửi hàng' })}
+    return html`<div class="dai-so hh-dai">${oSo({ ten: 'Tỷ lệ hoàn', so: t.pt == null ? '–' : pt(t.pt), phu: t.mau_nho ? 'Mẫu nhỏ, chưa kết luận được' : { do: 'Rất cao, từ 15%', cam: 'Cao, từ 10%', vang: 'Cần để ý, từ 5%' }[mucT] || 'Tốt, dưới 5%', icon: 'lui', chinh: true, giai: 'Tiền hoàn chia giá trị hàng, theo ngày gửi hàng' })}
         ${oSo({ ten: 'Tiền hoàn', so: MS.tienThe(t.chenh), phu: `trên ${BD.tienThe(t.cod)} giá trị hàng`, icon: 'tien', mau: 'do', giai: `${fmt.tien(t.chenh)} trên ${fmt.tien(t.cod)}. Đơn chuyển hoàn tính thực thu 0đ. Giá trị hàng là tiền thu hộ của đơn đã có kết quả` })}
         ${oSo({ ten: 'Đơn hoàn', so: fmt.so(t.bom + t.tra_het), phu: `trong ${fmt.so(t.don)} đơn đã có kết quả` })}
         ${oSo({ ten: 'Đang đi', so: fmt.so(t.dang_di), phu: 'đơn chưa tính vào tỷ lệ', icon: 'xe', mau: 'xanh' })}</div>
       <div class="hh-luoi hh-vi-sao"><section class="khoi"><h2>Vì sao hoàn ${dem(t.bom + t.tra_het)}</h2>${t.bom + t.tra_het ? BD.ty(khuc) : html`<p class="mo">Chưa có đơn hoàn nào.</p>`}
-          <details class="hh-cach"><summary>Cách tính và mức màu</summary><p>Tính theo ngày gửi hàng. Đơn hoàn gồm: đơn chuyển hoàn (đăng ký, đang chuyển, đã ký nhận) và đơn giao thành công nhưng khách trả lại hết, chỉ thu tối đa 30.000đ.${t.doi ? ` Không tính ${fmt.so(t.doi)} đơn đổi, thu hàng về.` : ''}${t.mot_phan ? ` ${fmt.so(t.mot_phan)} đơn khách chỉ nhận một phần, bớt ${fmt.tien(t.tra_bot)}, không tính là hoàn.` : ''}</p>
+          <details class="hh-cach"><summary>Cách tính và mức màu</summary><p>Tính theo ngày gửi hàng. Đơn hoàn gồm: đơn chuyển hoàn (đăng ký, đang chuyển, đã ký nhận) và đơn giao thành công nhưng khách trả lại hết, chỉ thu tối đa 30.000đ.${t.doi ? ` Không tính ${fmt.so(t.doi)} đơn đổi, thu hàng về.` : ''}${t.mot_phan ? ` ${fmt.so(t.mot_phan)} đơn khách chỉ nhận một phần, bớt ${fmt.tien(t.tra_bot)}, không tính là hoàn.` : ''} Đơn khách trả trước vẫn đếm là đơn, nhưng không có tiền thu hộ nên không đổi phần trăm. Nhóm chỉ có đơn trả trước mà có đơn hoàn thì ghi dấu –.</p>
             <p>Màu tỷ lệ hoàn: <span class="hh-pt vang">từ 5%</span> <span class="hh-pt cam">từ 10%</span> <span class="hh-pt do">từ 15%</span> Dưới 5 đơn là mẫu nhỏ, không tô màu.</p></details></section>
         <section class="khoi"><h2>Tình trạng vận đơn ${dem(tongTT)}</h2>${BD.ngang(d.theo_tt.map(x => ({ ...x, mau: /hoàn/i.test(x.ten) ? 'var(--do)' : '' })))}</section></div>
       <div class="hh-luoi">${THEO.map(([k, ten]) => html`<section class="khoi"><h2>${ten} ${dem(d['theo_' + k].length)}</h2><div data-theo="${k}">${d['theo_' + k].length ? '' : html`<p class="mo">Chưa có số liệu.</p>`}</div></section>`)}</div>`;

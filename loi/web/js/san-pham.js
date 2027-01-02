@@ -95,8 +95,8 @@
       const h = d.hinh, minh = !App.co('xem_het');
       ve($('[data-cho-gap]', el), GAP.nut());
       ve($('[data-hinh-sp]', el), !GAP.mo() || !h?.top.length ? '' : Tam.luoi([
-        Tam.tien({ icon: 'don', ten: minh ? 'Khách của bạn đã mua' : 'Đã bán', so: fmt.so(h.tong), phu: `món trong 14 ngày, ${fmt.so(h.so_ma)} mã`, cot: h.ngay.map(x => ({ nhan: fmt.ngayNgan(x.ngay), so: x.so, chu: `${fmt.so(x.so)} món` })) }),
-        Tam.hang({ icon: 'bieudo', ten: minh ? 'Khách của bạn mua nhiều' : 'Bán chạy', phu: '14 ngày qua', thuoc: 'data-xem-ma', dang: null, ds: h.top.map(r => ({ khoa: r.ma, ten: r.ten, hinh: anhSP(r.ma), giai: `${r.ten}, bán ${fmt.so(r.so)}. Bấm để xem`, phu: html`${fmt.so(r.so)} món${r.ton && !['an', 'ngung'].includes(r.ton.tt) ? r.ton.ban > 0 ? html`, <span class="${r.ton.tt === 'sap' ? 'sp-ton-sap' : ''}">còn ${fmt.so(r.ton.ban)}</span>` : html`, <span class="qua-han">hết hàng</span>` : ''}` })) }),
+        Tam.tien({ icon: 'don', ten: minh ? 'Bạn đã bán' : 'Đã bán', so: fmt.so(h.tong), phu: `món trong 14 ngày, ${fmt.so(h.so_ma)} mã`, cot: h.ngay.map(x => ({ nhan: fmt.ngayNgan(x.ngay), so: x.so, chu: `${fmt.so(x.so)} món` })) }),
+        Tam.hang({ icon: 'bieudo', ten: minh ? 'Bạn bán chạy' : 'Bán chạy', phu: '14 ngày qua', thuoc: 'data-xem-ma', dang: null, ds: h.top.map(r => ({ khoa: r.ma, ten: r.ten, hinh: anhSP(r.ma), giai: `${r.ten}, bán ${fmt.so(r.so)}. Bấm để xem`, phu: html`${fmt.so(r.so)} món${r.ton && !['an', 'ngung'].includes(r.ton.tt) ? r.ton.ban > 0 ? html`, <span class="${r.ton.tt === 'sap' ? 'sp-ton-sap' : ''}">còn ${fmt.so(r.ton.ban)}</span>` : html`, <span class="qua-han">hết hàng</span>` : ''}` })) }),
       ]));
       oTT.hidden = !sua && d.dem.con == null; oTT.classList.toggle('dang-loc', dt && !!locSP.loc);
       const oNhom = $('[name=nhom]', el); oNhom.hidden = !d.nhom.length && !locSP.nhom;

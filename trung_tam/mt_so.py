@@ -16,7 +16,7 @@ NGUON = {
     'don': ('Số đơn bán', 'đơn', True, 'Cộng số đơn từ đầu quý, trừ đơn hoàn và hủy', 'don_moi'),
     'khach_moi': ('Khách mới', 'khách', True, 'Cộng khách mới từ đầu quý', 'khach_moi'),
     'tien_cu': ('Doanh số từ khách mua lại', 'triệu', True, 'Tiền các đơn trong quý của khách đã từng mua', ''),
-    'hoan': ('Tỷ lệ đơn hoàn, hủy', '%', False, 'Đơn hoàn và hủy trong quý, chia cho số đơn bán cộng số đơn hoàn và hủy', ''),
+    'hoan': ('Tỷ lệ đơn hoàn, hủy', '%', False, 'Trong các đơn lên trong quý, bao nhiêu đơn đã hoàn hoặc hủy', ''),
     'dung_hen': ('Việc chăm khách làm đúng hẹn', '%', False, 'Việc làm đúng hẹn, chia cho việc tới hạn trong quý', ''),
     'mua_lai': ('Khách đã mua quay lại mua tiếp', '%', False, 'Khách có từ 2 đơn thành công, chia cho mọi khách đã mua, tính tới hôm nay', ''),
     'gia_don': ('Giá trị một đơn', 'nghìn', False, 'Doanh số chia cho số đơn bán trong kỳ', ''),

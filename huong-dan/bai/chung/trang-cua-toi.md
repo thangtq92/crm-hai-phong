@@ -95,7 +95,7 @@ mat | Các mục còn lại | Mỗi mục có luật xếp hạng ghi ở cuối
 |---|---|---|
 | [[Ngôi sao doanh số]] | Tổng doanh số ở mọi dự án cao nhất | Có đơn trong kỳ |
 | [[Quảng cáo tối ưu]] | Tiền quảng cáo trên doanh thu thấp nhất | 1 triệu tiền quảng cáo và {{trung_tam/vinh_danh.py:IT_DON}} đơn |
-| [[Chuyên cần]] | Nhiều công nhất trong số người không vắng, không đi muộn | Có chấm công |
+| [[Chuyên cần]] | Nhiều công nhất trong số người không vắng, không đi muộn, không ngày nào thiếu giờ vào, giờ ra | Có chấm công |
 | [[Phản hồi nhanh]] | Khách nhắn tin phải chờ ít nhất | {{trung_tam/vinh_danh.py:IT_LUOT}} lượt trả lời |
 | [[Hiệu suất công việc]] | Tỷ lệ việc xong đúng hẹn cao nhất | {{trung_tam/vinh_danh.py:IT_VIEC}} việc tới hạn |
 

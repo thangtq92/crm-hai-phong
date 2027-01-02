@@ -14,7 +14,7 @@ App.baoNo = (() => {
       duoi: [[fmt.so(d.don), 'đơn nợ'], [fmt.so(d.mon), 'món nợ', 'Mọi món trong các đơn nợ, không tính hàng tặng kèm'], [fmt.so(d.so_ma), 'mã nợ']] })}${hetNgay ? html`<button type="button" class="nut bno-het-ngay" data-no-ngay>Xem nợ của mọi ngày</button>` : ''}</div>
       ${Tam.the({ icon: 'hop', ten: 'Nợ theo từng mã', phu: 'bấm mã để lọc đơn' }, html`<div class="bno-ds" role="group" aria-label="Các mã đang nợ">${hien.map(r => hang(r, ma.includes(r.ma)))}</div>
         ${d.ds.length > MOI ? html`<button type="button" class="nut be phu bno-them" data-no-het aria-expanded="${String(het)}">${het ? 'Thu gọn' : `Xem đủ ${fmt.so(d.ds.length)} mã`}</button>` : ''}
-        <p class="mo bno-chu">Đơn nợ được đánh dấu cho cả đơn nên ở đây đếm mọi món trong đơn. Doanh số là tổng tiền các đơn, tiền từng mã thì chưa trừ giảm giá, chưa gồm phí giao.${d.chua_ro ? ` ${fmt.so(d.chua_ro)} đơn chưa có mã sản phẩm.` : ''}${d.so_ma > d.ds.length ? ` Chỉ hiện ${fmt.so(d.ds.length)} mã nợ nhiều nhất.` : ''}</p>`)}</div>`);
+        <p class="mo bno-chu">Tính các đơn nợ trong bảng bên dưới${App.co('xem_het') ? '' : ', là đơn của khách bạn đang phụ trách, kể cả đơn người khác bán'}. Đơn nợ được đánh dấu cho cả đơn nên ở đây đếm mọi món trong đơn. Doanh số là tổng tiền các đơn, tiền từng mã thì chưa trừ giảm giá, chưa gồm phí giao.${d.chua_ro ? ` ${fmt.so(d.chua_ro)} đơn chưa có mã sản phẩm.` : ''}${d.so_ma > d.ds.length ? ` Chỉ hiện ${fmt.so(d.ds.length)} mã nợ nhiều nhất.` : ''}</p>`)}</div>`);
   };
   return async (el, t) => {
     const l = ++luot, kq = $('.don-kq', el);

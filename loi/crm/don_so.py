@@ -78,6 +78,8 @@ def cong(db, dk, a):
     return nho(db, 'don_cong', (hom_nay(), *dk, *a), lam, 8)
 
 
+CUA_KHACH = 'c.owner_id=?'  # danh sách đơn một nhân viên được xem: đơn của khách mình phụ trách
+BAN_BOI = 'o.user_id=?'  # số của một nhân viên tính theo người bán đơn, không theo người đang phụ trách khách (YC-210)
 CA_SO = ['1=1']  # điều kiện khi không lọc gì. Các màn cùng viết một kiểu thì dùng chung được một kết quả đang nhớ của cong()
 TRE = "o.status IN('Chờ giao','Đang giao') AND o.eta<?"  # quá ngày hẹn giao mà chưa xong, cho câu đọc thẳng bảng orders; cột han của sổ theo đúng luật này
 LOC_NHOM = {'': lambda p: True, 'tre': lambda p: True, 'chua_thu': lambda p: p['thu'] and p['tinh']}
@@ -90,6 +92,17 @@ def dem_thu(g, loc):
     """{chua_thu, tien_chua_thu} hoặc {cho_ck, tien_cho_ck} cộng từ các nhóm của cong()."""
     chon = [d for d in g if {**LOC_NHOM, **LOC_POS}[loc](d[0])]
     return {loc: sum(d[2] for d in chon), 'tien_' + loc: sum(d[3] for d in chon)}
+
+
+def theo_ban(dk):
+    """Cùng bộ lọc nhưng lấy đơn người đó bán, thay cho đơn của khách người đó phụ trách. Chỉ dùng để đếm và cộng tiền, không dùng để mở danh sách đơn."""
+    return [BAN_BOI if i == CUA_KHACH else i for i in dk]
+
+
+def so_thu(db, dk, a):
+    """Cần thu, và dòng chờ xác nhận chuyển khoản ở dự án để riêng, của các đơn khớp dk. Dashboard, hai nút ở màn Đơn hàng cùng gọi."""
+    g = cong(db, dk, a)
+    return dem_thu(g, 'chua_thu') | (dem_thu(g, 'cho_ck') if LA_CHO_RIENG else {})
 
 
 def can_lam(db, dk, a, bo_nhap):

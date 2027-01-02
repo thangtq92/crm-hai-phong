@@ -18,13 +18,16 @@
       : `${d.canh ? 'Cảnh báo: đã' : 'Chưa'} tới mức ${d.canh_bao}%. Giảm quá quy định ${fmt.tien(d.tien)} trên doanh số ${fmt.tien(d.doanh_so)}. Bấm để xem cách tính`;
     return html`<button type="button" class="o-chenh tm-${co && d.canh ? 'do canh' : 'la'} ${co ? '' : 'khong'}" data-chenh title="${giai}"><i>${icon(co && d.canh ? 'canh' : 'tien')}</i><b class="so">${co ? pt(d.tl) : so.d === undefined ? '…' : '–'}</b><span>Chênh lệch giảm giá</span><em style="--c:${co ? Math.min(100, d.tl / d.toi_da * 100).toFixed(1) : 0}%"></em></button>`;
   };
+  /* Một phần số: của khoảng ngày đang xem, hoặc cộng dồn từ đầu kỳ */
+  const phanChenh = (d, trong_) => html`${d.tl == null ? html`<p>Chưa có đơn nào đủ dữ liệu để so trong ${trong_}.</p>` : html`<p class="chenh-so ${d.canh ? 'do' : ''}"><b>${pt(d.tl)}</b> ${d.tl >= d.toi_da ? 'Đã vượt mức cho phép' : d.canh ? `Đã tới mức cảnh báo ${d.canh_bao}%` : `Dưới mức cảnh báo ${d.canh_bao}%`}, mức cho phép là dưới ${d.toi_da}%</p>`}
+      <dl><dt>Tiền giảm quá quy định</dt><dd>${fmt.tien(d.tien)}</dd><dt>Doanh số chốt</dt><dd>${fmt.tien(d.doanh_so)}</dd><dt>Đơn giảm quá quy định</dt><dd>${fmt.so(d.don)} trên ${fmt.so(d.xet)} đơn đã so</dd>
+        ${d.thap ? html`<dt>Đơn ghi giá món thấp hơn danh mục</dt><dd>${fmt.so(d.thap)}</dd>` : ''}${d.chua_ro ? html`<dt>Đơn chưa so được</dt><dd>${fmt.so(d.chua_ro)}</dd>` : ''}${d.khong_bo ? html`<dt>Đơn không có bộ nào</dt><dd>${fmt.so(d.khong_bo)}</dd>` : ''}</dl>`;
   const xemChenh = d => App.modal({
     tieuDe: 'Chênh lệch giảm giá', rong: 'nho', than: html`<div class="chenh-hop">
-      ${d.tl == null ? html`<p>Chưa có đơn nào đủ dữ liệu để so trong bộ lọc đang xem.</p>` : html`<p class="chenh-so ${d.canh ? 'do' : ''}"><b>${pt(d.tl)}</b> ${d.tl >= d.toi_da ? 'Đã vượt mức cho phép' : d.canh ? `Đã tới mức cảnh báo ${d.canh_bao}%` : `Dưới mức cảnh báo ${d.canh_bao}%`}, mức cho phép là dưới ${d.toi_da}%</p>`}
-      <dl><dt>Tiền giảm quá quy định</dt><dd>${fmt.tien(d.tien)}</dd><dt>Doanh số chốt</dt><dd>${fmt.tien(d.doanh_so)}</dd><dt>Đơn giảm quá quy định</dt><dd>${fmt.so(d.don)} trên ${fmt.so(d.xet)} đơn đã so</dd>
-        ${d.thap ? html`<dt>Đơn ghi giá món thấp hơn danh mục</dt><dd>${fmt.so(d.thap)}</dd>` : ''}${d.chua_ro ? html`<dt>Đơn chưa so được</dt><dd>${fmt.so(d.chua_ro)}</dd>` : ''}${d.khong_bo ? html`<dt>Đơn không có bộ nào</dt><dd>${fmt.so(d.khong_bo)}</dd>` : ''}</dl>
+      <h3>Đang xem</h3>${phanChenh(d, 'bộ lọc đang xem')}
+      ${d.luy_ke ? html`<section class="chenh-ky" data-luy-ke><h3>Lũy kế ${d.luy_ke.ten}</h3><p class="mo">Từ ${fmt.ngay(d.luy_ke.tu)} tới ${fmt.ngay(d.luy_ke.den)}. Kỳ hết ngày ${fmt.ngay(d.luy_ke.het)}</p>${phanChenh(d.luy_ke, 'kỳ này')}</section>` : ''}
       <h3>Quy định giảm giá</h3><dl>${chuMuc(d).map(([ten, giam]) => html`<dt>${ten}</dt><dd>${giam}%</dd>`)}</dl>
-      <p class="mo">Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Giá gốc là giá cao hơn giữa giá trong đơn và giá ở Sản phẩm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã. Các đơn này có trong doanh số mà chưa có tiền chênh, nên tỷ lệ thật có thể cao hơn.' : ''}</p></div>`,
+      <p class="mo">${App.co('xem_het') ? '' : 'Tính trên đơn của khách bạn đang phụ trách, kể cả đơn người khác bán, nên có thể khác ô Doanh thu bạn bán. '}Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Lũy kế giữ các bộ lọc khác, chỉ đổi khoảng ngày. Giá gốc là giá cao hơn giữa giá trong đơn và giá ở Sản phẩm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro || d.luy_ke?.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã. Các đơn này có trong doanh số mà chưa có tiền chênh, nên tỷ lệ thật có thể cao hơn.' : ''}</p></div>`,
   });
   App.oDon = {
     ve: cho => oChenh(nhoO.get(cho)),

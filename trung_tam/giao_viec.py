@@ -10,6 +10,9 @@ from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_n
 CHO, LAM, DUYET, XONG = range(4)
 UU_TIEN = 3  # số việc ưu tiên mỗi người mỗi tuần
 MOI_LAN = 20  # số việc mỗi cột mỗi lần lấy
+# Xong đúng hạn tính theo lúc người làm nộp lần cuối, quản lý duyệt chậm không làm họ bị trễ. Mọi màn lấy luật ở đây. v: tên bảng giao_viec trong câu lệnh
+NOP_LUC = "COALESCE((SELECT MAX(nb.luc) FROM giao_viec_buoc nb WHERE nb.viec_id=v.id AND nb.viec IN('gui','xong')),v.xong_luc)"
+DUNG_HAN = f"(v.tt>=2 AND substr({NOP_LUC},1,10)<=v.han)"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS giao_viec(
   id INTEGER PRIMARY KEY, ten TEXT NOT NULL, kq_id INTEGER REFERENCES ket_qua(id), giao INTEGER NOT NULL REFERENCES tai_khoan(id), ai INTEGER NOT NULL REFERENCES tai_khoan(id),

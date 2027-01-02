@@ -355,7 +355,7 @@ def _dem_khach(ma):
         c = _mo_db(ma)
         if c:
             try:
-                return c.execute('SELECT COUNT(*) FROM customers WHERE trong_kho=0').fetchone()[0]  # như khach_tong dự án nộp
+                return c.execute('SELECT COUNT(*) FROM customers WHERE trong_kho=0').fetchone()[0]  # tạm đếm khách đang chăm tới khi dự án nộp khach_tong
             finally:
                 c.close()
     except sqlite3.Error:
