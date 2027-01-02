@@ -669,6 +669,29 @@ def khoa(x):
     return {'loi': loi}
 
 
+@route('POST', '/tt/api/nhan-su/chia-khach', vai=QL)
+def chia_khach(x):
+    """{id, giao_cho: {mã dự án: người nhận, 0 là để sau}}: chia khách còn đứng tên một tài khoản đã khóa. Trả {loi, con: số khách còn lại}."""
+    t = lay_tk(x, x.body.get('id'), dung_minh=False)
+    if t['hoat_dong']:
+        raise Loi('Tài khoản này đang dùng. Chia khách của người đang làm thì làm trong dự án', 409)
+    chan_quan_ly(x, t, 'chia khách được')
+    with _lam:  # hai người cùng bấm: người sau đếm lại, không còn khách thì dừng
+        vs = {v['ma']: v for v in cho_trong(t['id']) if v['mo'] == 1}
+        ds = list(kho.map(_con_khach, vs.values()))
+        giao, loi = _nguoi_nhan(ds, x.body.get('giao_cho')), [f"{k['ten']}: {k['loi']}, chưa chia được khách ở đó" for k in ds if k['loi']]
+        if not giao:
+            raise Loi('. '.join(loi) or ('Chọn người nhận khách' if any(k['so_khach'] for k in ds) else 'Người này không còn khách nào cần chia'), 409)
+        con = {k['ma']: k['so_khach'] for k in ds}
+        for ma, nhan in giao.items():
+            if _dat(vs[ma], {'active': 0, 'giao_cho': nhan}):
+                loi.append(f"{vs[ma]['ten']}: chưa chia được khách, thử lại sau ít phút")
+                continue
+            nhat_ky(x.user['id'], 'Chia khách của người đã khóa', f"{t['ten']}, {con[ma]} khách, hồ sơ nhận số {nhan}", ma)
+            con[ma] = 0
+    return {'loi': loi, 'con': sum(con.values())}
+
+
 @route('POST', '/tt/api/nhan-su/mo', vai=QL)
 def mo(x):
     t = lay_tk(x, x.body.get('id'), dung_minh=False)

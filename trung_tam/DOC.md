@@ -46,7 +46,7 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 
 ## Avatar và lưu nhân sự
 - `POST /tt/api/anh` (tệp ảnh, `?nho=<mã>` cho bản nhỏ) → `{ma}`; cột `anh` lưu `tt:<mã>`. Xem: `GET /tt/anh?ma=<mã>&nho=1`, ai đăng nhập cũng xem được. Tệp ở `du-lieu/trung-tam/anh`, mã kho ảnh dùng chung ở `loi/crm/kho_anh.py`.
-- `POST /tt/api/nhan-su/luu`: một lần cho tài khoản và mọi dự án (`du_an: {ma: vai trò | '__xem' | ''}`, `giao_cho`). Kiểm hết rồi mới ghi. `POST /tt/api/nhan-su/gop` (Chủ): gộp hồ sơ trùng. `POST /tt/api/toi/anh`: tự đổi avatar.
+- `POST /tt/api/nhan-su/luu`: một lần cho tài khoản và mọi dự án (`du_an: {ma: vai trò | '__xem' | ''}`, `giao_cho`). Kiểm hết rồi mới ghi. `POST /tt/api/nhan-su/gop` (Chủ): gộp hồ sơ trùng. `POST /tt/api/toi/anh`: tự đổi avatar. `POST /tt/api/nhan-su/chia-khach {id, giao_cho: {mã dự án: người nhận, 0 là để sau}}`: chia khách còn đứng tên tài khoản đã khóa, trả `{loi, con}`; 409 khi tài khoản đang dùng, chưa chọn đủ hoặc không còn khách.
 - `POST /tt/api/toi/boi-canh` `{noi: van-phong|bo-nao|phong-may, ma}` → `{canh: {nơi: mã}}`: đặt bối cảnh 3D mặc định của chính người gọi, nơi hoặc mã lạ thì 400. `GET /tt/api/toi` trả kèm `user.canh`. Danh sách mã ở `boi_canh.py`, phải khớp với `vp-boi-canh.js`, `bo-nao-canh.js`, `sa-ban-canh.js`. Phía màn: `js/canh-nho.js` (thứ tự chọn cảnh lúc mở, nút Đặt mặc định), `js/ten-nhanh.js` (tên hiện ngay khi rê chuột, đi bằng phím Tab, chạm giữ; dùng trong `.vp-san`, `.bn`).
 - Thêm bối cảnh Văn phòng: một mục ở `vp-boi-canh.js`, tệp `js/vp-toa-<mã>.js` (chỉ tải khi chọn), ảnh `img/vp-canh-<mã>.jpg` 260x165 dưới 20 KB, một mã ở `boi_canh.py`.
 - Dự án đang tắt lúc đổi tên, avatar: `thanh_vien.cho_gui=1`, tự gửi khi dự án mở lại.

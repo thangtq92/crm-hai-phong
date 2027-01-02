@@ -140,11 +140,11 @@ def tep(x):
             if not r or not chu and r[0] != u['id']:
                 raise Loi('Chỉ xóa được tệp mình gửi', 403)
             d.execute('DELETE FROM giao_viec_tep WHERE id=?', (b['tep'],))
-    return {'tep': cac_tep(v['id'])}
+    return {'tep': chi_tiet(x, v)['tep']}
 
 
 def cac_tep(viec_id, buoc_id=None):
-    return rows(nen.db().execute('SELECT id,kieu,nd,ten,rong,cao,ai FROM giao_viec_tep WHERE viec_id=? AND buoc_id IS ? ORDER BY id', (viec_id, buoc_id)))
+    return rows(nen.db().execute('SELECT id,kieu,nd,ten,rong,cao,ai,luc FROM giao_viec_tep WHERE viec_id=? AND buoc_id IS ? ORDER BY id', (viec_id, buoc_id)))
 
 
 def ket_qua(viec_id):
@@ -162,7 +162,10 @@ def _chia_duoc(u, v):
 def chi_tiet(x, v):
     """Phần người và tệp của phiếu."""
     from . import giao_viec as G
+    from . import viec_them
     u, chia = x.user, []
+    ra = '' if u['id'] in (v['ai'], v['giao']) else viec_them.moc_roi(u, v)  # người phối hợp, người được chia sẻ đã rời nhóm: không đưa tệp, kết quả gửi sau lúc rời
+    tep_, kq = [t for t in cac_tep(v['id']) if not ra or t['luc'] < ra or t['ai'] == u['id']], ket_qua(v['id'])
     ds = x.db.execute("SELECT loai,ma FROM giao_viec_nguoi WHERE viec_id=? AND loai<>'phoi' ORDER BY luc", (v['id'],)).fetchall()
     ng = muc_tieu.nguoi({r['ma'] for r in ds if r['loai'] == 'chia'})
     ph = [r['ma'] for r in ds if r['loai'] == 'phong']
@@ -172,7 +175,7 @@ def chi_tiet(x, v):
         if t:
             chia.append({'loai': r['loai'], 'ma': r['ma'], 'ten': t})
     chu = _chia_duoc(u, v)
-    return {'tep': cac_tep(v['id']), 'ket_qua': ket_qua(v['id']), 'chia': chia, 'chia_duoc': chu, 'xoa_tep': G._sua_duoc(u, v, G.duoi(u)), 'gui_tep': v['tt'] < 2 and (chu or la_phoi(x.db, v['id'], u['id']))}
+    return {'tep': tep_, 'ket_qua': None if ra and kq and kq['luc'] >= ra else kq, 'chia': chia, 'chia_duoc': chu, 'xoa_tep': G._sua_duoc(u, v, G.duoi(u)), 'gui_tep': v['tt'] < 2 and (chu or la_phoi(x.db, v['id'], u['id']))}
 
 
 @route('GET', '/tt/api/viec/chia')

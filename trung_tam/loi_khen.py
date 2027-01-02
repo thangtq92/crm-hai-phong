@@ -90,7 +90,7 @@ def _cua_tin(uid, ma, ai):
     if t['xoa'] or nen.db().execute('SELECT 1 FROM tc_an WHERE tk_id=? AND tin_id=?', (uid, ma)).fetchone():
         raise Loi('Tin này đã thu hồi hoặc bạn đã xóa ở phía mình', 404)
     if t['kieu'] == 'viec':
-        xong = [r[0] for r in nen.db().execute("SELECT tk_id FROM tc_viec WHERE tin_id=? AND xong<>'' ORDER BY tk_id", (ma,))]
+        xong = [r[0] for r in nen.db().execute("SELECT tk_id FROM tc_viec WHERE tin_id=? AND xong<>'' AND dong=0 ORDER BY tk_id", (ma,))]
         if not xong:
             raise Loi('Việc này chưa xong. Xong rồi hãy khen')
         if ai is None and len(xong) == 1:

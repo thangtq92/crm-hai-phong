@@ -89,9 +89,9 @@ def _chuyen_can(ai, tu, den):
 
 
 def _viec_giao(ai, db, tu, den):
-    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã nộp. Đúng hạn tính như viec_han.py."""
+    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã nộp. Đúng hạn tính như viec_han.py, việc chưa có số lúc nộp thì không đếm."""
     return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute(f"""SELECT v.ai,COUNT(*),SUM({viec_han.DUNG})
-        FROM giao_viec v WHERE v.bo=0 AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY v.ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
+        FROM giao_viec v WHERE v.bo=0 AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND {viec_han.CO_SO} AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY v.ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
 
 
 def _tinh(db, ky):

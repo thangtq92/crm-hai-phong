@@ -259,9 +259,9 @@ def loi(x):
         G._con(d, v['id'])
         i = G._buoc(d, v['id'], u['id'], 'loi', nd)
         ai = [r[0] for r in d.execute("SELECT ai FROM giao_viec_buoc WHERE viec_id=? AND viec='loi' GROUP BY 1 ORDER BY MAX(id) DESC LIMIT 20", (v['id'],))]
-    # Người từng viết nhưng đã ra khỏi nhóm hoặc hết quyền xem thì không báo, vì chuông chép nội dung
+    # Ai đã ra khỏi nhóm của việc, kể cả người làm, người giao, hoặc hết quyền xem thì không báo, vì chuông chép nội dung
     lien = {v['ai'], v['giao'], *viec_nguoi.phoi_cua([v['id']]).get(v['id'], ())}
-    con = (lien | {n for n in ai if n not in lien | {u['id'], None} and _con_thay(n, v['id'])}) - {u['id'], None}
+    con = (lien | {n for n in ai if n not in lien | {u['id'], None} and _con_thay(n, v['id'])}) - {u['id'], None} - set(da_roi(v))
     thong_bao.bao('hoi_dap', con, f"{u['ten']} viết trong việc: {v['ten']}"[:120], nd[:300], f"muc-tieu?tab=toi&viec={v['id']}", 'Mở phiếu', 'Giao việc', khoa=f'gvl:{i}')
     return {'ok': True}
 
@@ -275,9 +275,23 @@ def _con_thay(uid, id_):
     return bool(nen.db().execute(f'SELECT 1 FROM giao_viec v WHERE {dk} AND v.id=?', (*ts, id_)).fetchone())
 
 
-def lich_su(d, id_):
-    """Lời trao đổi và các lần đổi, mới nhất trước. Lấy riêng hai loại để lời trao đổi không bị lịch sử đẩy mất."""
-    lay = lambda la_loi, n: rows(d.execute("SELECT id,ai,viec,nd,luc FROM giao_viec_buoc WHERE viec_id=? AND (viec IN('loi','hoi','dap'))=? ORDER BY id DESC LIMIT ?", (id_, la_loi, n)))  # noqa: E731
+def da_roi(v):
+    """{tài khoản: lúc rời} của những người đã ra khỏi nhóm chat mà việc này thuộc về."""
+    return dict(tuple(r) for r in nen.db().execute("SELECT tk_id,ra FROM tc_tv WHERE phong_id=? AND ra<>''", (v['phong_id'],))) if v['phong_id'] else {}
+
+
+def moc_roi(u, v):
+    """Lúc người xem rời nhóm của việc: nội dung từ lúc đó trở đi không đưa cho họ. Rỗng: đang ở trong nhóm, chưa từng ở, hoặc là quản lý của người làm, Giám đốc, Chủ hệ thống nên xem theo quyền quản lý."""
+    from . import giao_viec as G
+    ra = da_roi(v).get(u['id'], '')
+    return '' if not ra or G.het(u) or v['ai'] in G.duoi(u) else ra
+
+
+def lich_su(d, v, u):
+    """Lời trao đổi và các lần đổi, mới nhất trước. Lấy riêng hai loại để lời trao đổi không bị lịch sử đẩy mất.
+    Người xem đã rời nhóm của việc: từ lúc rời chỉ còn thấy phần của chính mình; người làm, người giao còn thấy các bước của phiếu và câu hỏi lại giữa hai người, không thấy lời cả nhóm viết."""
+    ra, phan = moc_roi(u, v), "viec<>'loi'" if u['id'] in (v['ai'], v['giao']) else '0'
+    lay = lambda la_loi, n: rows(d.execute(f"SELECT id,ai,viec,nd,luc FROM giao_viec_buoc WHERE viec_id=? AND (viec IN('loi','hoi','dap'))=? AND (?='' OR luc<? OR ai IS ? OR {phan}) ORDER BY id DESC LIMIT ?", (v['id'], la_loi, ra, ra, u['id'], n)))  # noqa: E731
     return sorted(lay(1, LOI) + lay(0, 50), key=lambda r: -r['id'])
 
 
@@ -290,4 +304,4 @@ def chi_tiet(x, v):
     tong = x.db.execute('SELECT COUNT(*) FROM giao_viec WHERE cha_id=? AND bo=0', (v['id'],)).fetchone()[0]
     duoc = v['tt'] < DUYET and (u['id'] == v['ai'] or G._sua_duoc(u, v, G.duoi(u)))
     t = v['phong_id'] and x.db.execute('SELECT tin_id FROM tc_viec WHERE viec_id=?', (v['id'],)).fetchone()
-    return {'mo_ta': v['mo_ta'], 'muc': cac_muc(v['id']), 'con': G.hien(con, u), 'con_khac': tong - len(con), 'doi_muc': duoc or v['tt'] < DUYET and viec_nguoi.la_phoi(x.db, v['id'], u['id']), 'them_con': duoc and not v['cha_id'], 'tin': t[0] if t else None} | viec_nguoi.chi_tiet(x, v)
+    return {'mo_ta': v['mo_ta'], 'muc': cac_muc(v['id']), 'con': G.hien(con, u), 'con_khac': tong - len(con), 'doi_muc': duoc or v['tt'] < DUYET and viec_nguoi.la_phoi(x.db, v['id'], u['id']), 'them_con': duoc and not v['cha_id'], 'tin': t[0] if t else None, 'roi': u['id'] in da_roi(v)} | viec_nguoi.chi_tiet(x, v)

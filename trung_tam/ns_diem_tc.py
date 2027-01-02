@@ -63,13 +63,13 @@ def _vang(ds, tu, den):
 
 
 def _viec_toi_han(d, tks, tu, den, nay, vang):
-    """{tk: [tới hạn, đúng hạn, không bị trả]}. Đúng hạn tính như viec_han.py."""
+    """{tk: [tới hạn, đúng hạn, không bị trả]}. Đúng hạn tính như viec_han.py, việc chưa có số lúc nộp thì không đếm."""
     kq = {}
     for r in d.execute(f"""SELECT v.ai,v.han,{viec_han.DUNG} dung,
             (v.tt>=2 AND NOT EXISTS(SELECT 1 FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.viec='tra')) dat FROM giao_viec v
-            WHERE v.bo=0 AND v.ai IN({_o(tks)}) AND v.giao<>v.ai AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong)""", (*tks, tu, den, nay)):
+            WHERE v.bo=0 AND v.ai IN({_o(tks)}) AND v.giao<>v.ai AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND {viec_han.CO_SO} AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong)""", (*tks, tu, den, nay)):
         _cong(kq, r['ai'], r, vang)
-    for r in d.execute(f"""SELECT tk_id,han,(xong<>'' AND xong<=han||':59') dung,(xong<>'') dat FROM tc_viec WHERE viec_id IS NULL AND tk_id IN({_o(tks)}) AND boi<>tk_id
+    for r in d.execute(f"""SELECT tk_id,han,(xong<>'' AND xong<=han||':59') dung,(xong<>'') dat FROM tc_viec WHERE viec_id IS NULL AND dong=0 AND tk_id IN({_o(tks)}) AND boi<>tk_id
             AND han BETWEEN ? AND ? AND (xong<>'' OR han<?)""", (*tks, tu, den + 'T99', nay)):  # việc giao trong chat chưa mở phiếu
         _cong(kq, r['tk_id'], r, vang)
     return kq
@@ -135,7 +135,7 @@ def _nhom(d, tks, tu, den):
 
 def _xong(d, tks, tu, den):
     a = _dem(d, f"SELECT ai,COUNT(*) FROM giao_viec WHERE bo=0 AND tt=3 AND giao<>ai AND ai IN({_o(tks)}) AND xong_luc BETWEEN ? AND ? AND id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY 1", (*tks, tu, den + 'T99'))
-    b = _dem(d, f"SELECT tk_id,COUNT(*) FROM tc_viec WHERE viec_id IS NULL AND boi<>tk_id AND tk_id IN({_o(tks)}) AND xong BETWEEN ? AND ? GROUP BY 1", (*tks, tu, den + 'T99'))
+    b = _dem(d, f"SELECT tk_id,COUNT(*) FROM tc_viec WHERE viec_id IS NULL AND dong=0 AND boi<>tk_id AND tk_id IN({_o(tks)}) AND xong BETWEEN ? AND ? GROUP BY 1", (*tks, tu, den + 'T99'))
     return {i: a.get(i, 0) + b.get(i, 0) for i in {*a, *b}}
 
 

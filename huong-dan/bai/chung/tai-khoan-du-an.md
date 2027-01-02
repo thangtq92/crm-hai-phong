@@ -66,7 +66,13 @@ luu | [[Lưu]] | Có dự án chưa lưu được thì CRM nói rõ là dự án
 Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chia sau]] thì khách vẫn đứng tên người đã nghỉ và chưa có ai chăm.
 :::
 
-Dự án đang tắt lúc bạn khóa thì CRM chưa đếm được khách ở đó. Khi dự án mở lại mà còn khách, Chủ hệ thống và Quản trị nhân sự nhận chuông để chia lại.
+Chia phần còn lại sau khi đã khóa:
+
+1. Ở màn Tài khoản, bấm ô [[Đã khóa]]. Dòng nào còn khách thì ghi rõ còn bao nhiêu khách chưa chia.
+2. Mở người đó, bấm [[Chia khách]].
+3. Chọn người nhận ở từng dự án, rồi bấm [[Chia khách]]. Khách và việc đang chờ của khách chuyển sang người nhận, tài khoản cũ vẫn khóa.
+
+Dự án đang tắt lúc bạn khóa thì CRM chưa đếm được khách ở đó. Khi dự án mở lại mà còn khách, Chủ hệ thống và Quản trị nhân sự nhận chuông để chia lại bằng nút [[Chia khách]].
 
 Đặt lại mật khẩu cho ai thì ghi chú [nói chuyện riêng](noi-chuyen-rieng) cũ của người đó tạm khóa, tới khi người còn lại trong buổi bấm mở lại.
 

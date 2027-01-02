@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: trung_tam/nv_ai_nhom.py, trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py, trung_tam/nv_ai_noi.py, trung_tam/nv_ai_khoa.py, trung_tam/nv_ai_loc.py, trung_tam/web/js/pl-ai-noi.js, trung_tam/yc_tro_ly.py
+tep: trung_tam/nv_ai_nhom.py, trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/viec_ket.py, trung_tam/web/js/viec-ket.js, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py, trung_tam/nv_ai_noi.py, trung_tam/nv_ai_khoa.py, trung_tam/nv_ai_loc.py, trung_tam/web/js/pl-ai-noi.js, trung_tam/yc_tro_ly.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -196,5 +196,7 @@ Trưởng nhóm mở [[Thông tin nhóm]], chọn [[Tin hệ thống vào nhóm]
 Nhóm của một dự án chỉ nhận được tin của chính dự án đó.
 
 :::quan-ly
-Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa. Việc người khác đã giao cho họ trong nhóm vẫn nằm ở Việc của tôi và vẫn nhắc hạn, tới khi người giao đánh dấu xong hoặc thu hồi.
+Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa. Việc người khác đã giao cho họ trong nhóm vẫn nằm ở Việc của tôi và vẫn nhắc hạn, tới khi người giao đánh dấu xong hoặc thu hồi. Lời việc sửa sau lúc họ rời, bình luận viết sau đó thì họ không đọc được.
+
+Người giao và người nhận cùng rời nhóm thì việc hiện ở Việc của tôi của trưởng nhóm, mục [[Việc nhóm không còn ai theo]]. Bấm [[Giao lại]] để chọn người khác trong nhóm, hoặc [[Đóng việc]] và ghi lý do. Chủ hệ thống cũng xử lý được, nhưng không đọc được lời việc nếu không ở trong nhóm.
 :::
