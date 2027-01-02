@@ -161,7 +161,7 @@ Mở phiếu, bấm biểu tượng chia sẻ ở góc trên, chọn người ho
 
 Biểu tượng bên cạnh để chép link. Người mở link vẫn phải có quyền xem việc đó.
 
-Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn. Đúng hạn tính theo ngày người làm nộp, bạn duyệt muộn thì họ không bị tính trễ. Việc của dự án dịch vụ đã lùi hạn thì tính theo hạn đầu. Số này đếm việc đã duyệt xong trong 30 ngày, gồm cả việc tự giao, nên khác số ở Điểm và thứ hạng. Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
+Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn. Đúng hạn tính theo ngày người làm nộp, bạn duyệt muộn thì họ không bị tính trễ. Hạng mục dự án đang chờ duyệt mà CRM không biết nộp ngày nào thì phiếu ghi Chưa có số, không tính đúng hạn cũng không tính trễ. Việc của dự án dịch vụ đã lùi hạn thì tính theo hạn đầu. Số này đếm việc đã duyệt xong trong 30 ngày, gồm cả việc tự giao, nên khác số ở Điểm và thứ hạng. Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
 
 - Việc ai giao thì người đó duyệt. Giám đốc và Chủ hệ thống duyệt được mọi việc.
 - Hạng mục của dự án dịch vụ thì ai có quyền duyệt trong dự án đó đều có nút [[Duyệt]] ngay trên phiếu. Người làm thì không.

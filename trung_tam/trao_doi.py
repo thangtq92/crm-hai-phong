@@ -76,11 +76,11 @@ CREATE INDEX IF NOT EXISTS tc_ghim_phong ON tc_ghim(phong_id);
 def khoi_tao():
     d = nen.db()
     d.executescript(SCHEMA)
-    # Cột thêm sau. kq: kết quả ghi lúc đánh dấu xong. tu_id: chỉ thấy tin có id lớn hơn số này, 0 là thấy hết (người vào từ bản trước). da: mã dự án của nhóm, trống là nhóm chung.
+    # Cột thêm sau. kq: kết quả ghi lúc đánh dấu xong. dong=1: việc không còn ai theo nên được đóng (viec_ket.py), không phải làm xong, không tính vào điểm. tu_id: chỉ thấy tin có id lớn hơn số này, 0 là thấy hết (người vào từ bản trước). da: mã dự án của nhóm, trống là nhóm chung.
     # moc: tin cuối trước lần gỡ hay đổi dự án gần nhất, người thêm sau đó không bao giờ thấy tin tới mốc này. xem_stt: số thay đổi của dấu đã nhận, đã xem. trich_id: tin được trả lời kèm trích dẫn.
     # khan: tin đánh dấu Khẩn, kêu cả khi người nhận ngoài ca (gio_nghi.py)
     # ngoai: 0 chỉ người trong công ty, 1 có người ngoài, 2 hỗ trợ phần mềm. Mới chuẩn bị chỗ, chưa đường nào đặt khác 0 (xem DOC.md)
-    for bang, cot, kieu in (('viec', 'viec_id', 'INTEGER'), ('viec', 'kq', "TEXT NOT NULL DEFAULT ''"), ('tv', 'tu_id', 'INTEGER NOT NULL DEFAULT 0'), ('phong', 'da', "TEXT NOT NULL DEFAULT ''"), ('phong', 'moc', 'INTEGER NOT NULL DEFAULT 0'),
+    for bang, cot, kieu in (('viec', 'viec_id', 'INTEGER'), ('viec', 'kq', "TEXT NOT NULL DEFAULT ''"), ('viec', 'dong', 'INTEGER NOT NULL DEFAULT 0'), ('tv', 'tu_id', 'INTEGER NOT NULL DEFAULT 0'), ('phong', 'da', "TEXT NOT NULL DEFAULT ''"), ('phong', 'moc', 'INTEGER NOT NULL DEFAULT 0'),
                            ('tv', 'xem_stt', 'INTEGER NOT NULL DEFAULT 0'), ('tin', 'trich_id', 'INTEGER'), ('phong', 'ngoai', 'INTEGER NOT NULL DEFAULT 0'), ('tin', 'khan', 'INTEGER NOT NULL DEFAULT 0'),
                            ('tv', 'doc_stt', 'INTEGER NOT NULL DEFAULT 0'), ('chu_de', 'doc_stt', 'INTEGER NOT NULL DEFAULT 0')):  # doc_stt: số thay đổi của lần xem gần nhất, nhỏ hơn là xem trước
         if cot not in {r['name'] for r in d.execute(f'PRAGMA table_info(tc_{bang})')}:

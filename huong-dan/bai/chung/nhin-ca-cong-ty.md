@@ -125,7 +125,7 @@ nay | Kết quả hôm nay | Doanh số, đơn, cuộc liên hệ, việc đã x
 suat | Hiệu suất và hiệu quả | Tính trong 7 ngày gần nhất. Đúng hẹn cho biết làm việc có trễ không, Chốt được cho biết khách nhận về có thành đơn không. Vạch trên thanh là mức chung của nhóm đang xem.
 :::
 
-Doanh số, đơn và tỷ lệ chốt chỉ có trên thẻ của người phòng Sale. Người phòng khác thì thẻ nói về việc của phòng đó: việc đang giữ, việc trễ, việc đã xong, đúng hạn bao nhiêu, và con số của phòng. Đúng hạn chỉ đếm việc người khác giao tới hạn trong 7 ngày, còn việc đã xong thì đếm cả việc tự giao.
+Doanh số, đơn và tỷ lệ chốt chỉ có trên thẻ của người phòng Sale. Người phòng khác thì thẻ nói về việc của phòng đó: việc đang giữ, việc trễ, việc đã xong, đúng hạn bao nhiêu, và con số của phòng. Đúng hạn chỉ đếm việc người khác giao tới hạn trong 7 ngày, còn việc đã xong thì đếm cả việc tự giao. Việc chờ duyệt mà CRM không biết nộp ngày nào thì thẻ ghi [[Chưa có số]] ở dòng riêng, không tính vào đúng hạn.
 
 Người chưa được giao việc, chưa đứng tên mục tiêu nào thì thẻ không có hai mục đầu. Không còn việc nào trong chat thì cũng không có mục Giao trong chat. Muốn giao việc ngay, bấm vào người đó rồi bấm [[Giao việc]], xem [Đặt mục tiêu quý và giao việc](giao-viec-theo-muc-tieu).
 

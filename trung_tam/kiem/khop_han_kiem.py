@@ -74,6 +74,23 @@ with May360(0) as m:
     kt('Tổng hợp: 10 trên 12 việc đã xong là đúng hạn', (th['dung'], th['xong']) == (10, 12), th)
     kt('Bảng theo dõi: 10 trên 12 việc đã xong là đúng hạn', (td['dung_han'], td['viec_xong']) == (10, 12), td)
 
+    # ---------- Phiếu dự án đang chờ duyệt mà thiếu bước nộp: chưa có số, không đúng cũng không trễ ----------
+    for han in (ngay(-1), ngay(-1)):
+        i = dat('Gửi duyệt từ trước khi có phiếu', han, '', tt=2)
+        m.crm('UPDATE giao_viec SET da_id=1,hm_id=? WHERE id=?', i, i)
+    m.crm('INSERT INTO giao_viec(ten,xong_khi,giao,ai,han,tt,tao,da_id,hm_id) VALUES(?,?,?,?,?,2,?,1,9999)', 'Chỉ có việc thiếu số', 'x', I['tn'], I['b'], ngay(-1), ngay(-5))
+    diem = ns_diem_tc._viec_toi_han(nen.db(), [I['a'], I['b']], *N.dau_cuoi(thang), ngay(0), {I['a']: set(), I['b']: set()})
+    from trung_tam import vinh_danh, vp_phong
+    vd = {r[4]: r[3] for r in vinh_danh._viec_giao(vinh_danh._Nguoi(nen.db()), nen.db(), *N.dau_cuoi(thang))}
+    vp = vp_phong.viec_xong({'id': I['chu'], 'vai_he_thong': 'chu'}, [I['a'], I['b']], ngay(0))
+    kt('thiếu bước nộp: Điểm nhân sự không tính đúng hạn, không tính trễ', diem.get(I['a'], [])[:2] == [13, 11] and I['b'] not in diem, diem)
+    kt('thiếu bước nộp: Vinh danh cũng vậy', vd == {I['a']: [13, 11]}, vd)
+    kt('thiếu bước nộp: Văn phòng ghi riêng số việc chưa có số', [(vp[I[t]]['dung'], vp[I[t]]['han'], vp[I[t]].get('thieu')) for t in ('a', 'b')] == [(11, 13, 2), (0, 0, 1)], vp)
+    nop = m.crm("INSERT INTO giao_viec_buoc(viec_id,ai,viec,luc) VALUES(?,?,'gui',?) RETURNING id", i, I['a'], ngay(-1) + 'T10:00:00')[0][0]
+    kt('có bước nộp thì tính lại như thường', ns_diem_tc._viec_toi_han(nen.db(), [I['a']], *N.dau_cuoi(thang), ngay(0), {I['a']: set()})[I['a']][:2] == [14, 12])
+    m.crm('DELETE FROM giao_viec_buoc WHERE id=?', nop)
+    m.crm('DELETE FROM giao_viec WHERE hm_id IS NOT NULL')
+
     # ---------- Hơn 100 việc đang mở ----------
     kt('ít việc thì tổng bằng số dòng', (lambda r: r['mo_tong'] == len(r['mo']) and r['tre_tong'] == 0)(a.get(V + '/toi')[1] | {} if 'mo_tong' in a.get(V + '/toi')[1] else {'mo_tong': -1, 'mo': [], 'tre_tong': -1}))
     for i in range(105):

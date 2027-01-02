@@ -109,7 +109,7 @@ def _nhom(d, tks, tu, den):
 
 def _xong(d, tks, tu, den):
     a = _dem(d, f"SELECT ai,COUNT(*) FROM giao_viec WHERE bo=0 AND tt=3 AND giao<>ai AND ai IN({_o(tks)}) AND xong_luc BETWEEN ? AND ? AND id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY 1", (*tks, tu, den + 'T99'))
-    b = _dem(d, f"SELECT tk_id,COUNT(*) FROM tc_viec WHERE viec_id IS NULL AND boi<>tk_id AND tk_id IN({_o(tks)}) AND xong BETWEEN ? AND ? GROUP BY 1", (*tks, tu, den + 'T99'))
+    b = _dem(d, f"SELECT tk_id,COUNT(*) FROM tc_viec WHERE viec_id IS NULL AND dong=0 AND boi<>tk_id AND tk_id IN({_o(tks)}) AND xong BETWEEN ? AND ? GROUP BY 1", (*tks, tu, den + 'T99'))
     return {i: a.get(i, 0) + b.get(i, 0) for i in {*a, *b}}
 
 

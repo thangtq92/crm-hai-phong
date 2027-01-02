@@ -73,6 +73,7 @@ Việc ai đó giao cho bạn trong nhóm chat hay nhắn riêng cũng hiện �
 
 - Làm xong thì bấm [[Đã xong]] ngay tại đây và ghi kết quả, không cần quay lại nhóm. Loại việc này không phải chờ duyệt.
 - Chưa rõ thì bấm [[Mở chat]], CRM đưa tới đúng tin giao việc để hỏi lại.
+- Đã rời nhóm thì việc vẫn ở đây, nhưng bạn không đọc được lời sửa và bình luận viết sau lúc rời. Làm xong thì báo người giao đánh dấu giúp.
 
 ## Việc từ kế hoạch của dự án
 

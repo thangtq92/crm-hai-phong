@@ -68,7 +68,13 @@ Khi khóa, nên chọn luôn người nhận khách. Việc đang chờ, sự c�
 
 Khóa ở Cài đặt, mục Nhân viên của dự án cũng được. Muốn giao khách ngay lúc đó thì bạn cần thêm quyền [[Giao, chia khách]]. Không ai tự khóa hay tự hạ vai của mình, và mỗi dự án phải còn ít nhất một quản lý đang hoạt động.
 
-Dự án đang tắt lúc bạn khóa thì CRM chưa đếm được khách ở đó. Khi dự án mở lại mà còn khách, Chủ hệ thống và Quản trị nhân sự nhận chuông để chia lại.
+Chia phần còn lại sau khi đã khóa:
+
+1. Ở màn Tài khoản, bấm ô [[Đã khóa]]. Dòng nào còn khách thì ghi rõ còn bao nhiêu khách chưa chia.
+2. Mở người đó, bấm [[Chia khách]].
+3. Chọn người nhận ở từng dự án, rồi bấm [[Chia khách]]. Khách và việc đang chờ của khách chuyển sang người nhận, tài khoản cũ vẫn khóa.
+
+Dự án đang tắt lúc bạn khóa thì CRM chưa đếm được khách ở đó. Khi dự án mở lại mà còn khách, Chủ hệ thống và Quản trị nhân sự nhận chuông để chia lại bằng nút [[Chia khách]].
 
 Đặt lại mật khẩu cho ai thì ghi chú [nói chuyện riêng](noi-chuyen-rieng) cũ của người đó tạm khóa, tới khi người còn lại trong buổi bấm mở lại.
 

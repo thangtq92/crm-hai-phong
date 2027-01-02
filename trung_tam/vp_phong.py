@@ -83,7 +83,7 @@ def so_chung(x):
 
 
 def viec_xong(u, ids, ngay):
-    """{tài khoản: {nay, bay, han, dung}}: việc đã xong trong ngày, trong 7 ngày (theo lúc xong, gồm cả việc tự giao); 7 ngày qua có mấy việc được giao tới hạn, mấy việc nộp đúng hạn (viec_han.toi_han).
+    """{tài khoản: {nay, bay, han, dung, thieu?}}: việc đã xong trong ngày, trong 7 ngày (theo lúc xong, gồm cả việc tự giao); 7 ngày qua có mấy việc được giao tới hạn, mấy việc nộp đúng hạn (viec_han.toi_han). thieu: viec_han.thieu, chỉ có khi khác 0.
     Gồm phiếu giao việc và việc trong chat chưa mở phiếu, chỉ đếm số. Người mà người xem không được thấy việc thì không có trong kết quả."""
     thay = None if giao_viec.het(u) else giao_viec.duoi(u) | {u['id']}
     ids = [i for i in ids if i and (thay is None or i in thay)]
@@ -93,9 +93,11 @@ def viec_xong(u, ids, ngay):
     kq = {i: dict.fromkeys(('nay', 'bay', 'han', 'dung'), 0) for i in ids}
     for ai, nay, bay in nen.db().execute(f"""SELECT ai,SUM(substr(xong,1,10)=?),COUNT(*) FROM (
             SELECT ai,xong_luc xong FROM giao_viec WHERE bo=0 AND tt=3 AND ai IN({o}) AND xong_luc BETWEEN ? AND ?
-            UNION ALL SELECT w.tk_id,w.xong FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.viec_id IS NULL AND w.tk_id IN({o}) AND w.xong BETWEEN ? AND ?) GROUP BY ai""",
+            UNION ALL SELECT w.tk_id,w.xong FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.viec_id IS NULL AND w.dong=0 AND w.tk_id IN({o}) AND w.xong BETWEEN ? AND ?) GROUP BY ai""",
                                          (ngay, *ids, tu, ngay + 'T99', *ids, tu, ngay + 'T99')):
         kq[ai] |= {'nay': nay, 'bay': bay}
     for ai, r in viec_han.toi_han(nen.db(), ids, tu, ngay, N.nay()).items():
         kq[ai] |= {'han': r[0], 'dung': r[1]}
+    for ai, n in viec_han.thieu(nen.db(), ids, tu, ngay).items():
+        kq[ai]['thieu'] = n
     return kq

@@ -50,7 +50,7 @@ Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
 | Đăng nhập, tài khoản, chặn truy cập lạ | `trung_tam/tai_khoan.py`, `trung_tam/cua_vao.py` | `trung_tam/kiem_tra.py`, `trung_tam/kiem/cua_vao_kiem.py` |
 | Chat nội bộ | `trung_tam/trao_doi.py` | `trung_tam/kiem/trao_doi_kiem.py` |
 | Nhóm đội AI giao việc cho người thật | `trung_tam/nv_ai_giao.py`, `trung_tam/nv_ai_tin.py`, `trung_tam/nv_ai_diem.py`, `trung_tam/nv_ai_chuong.py`, `trung_tam/nv_ai_phu_trach.py`, `trung_tam/nv_ai_nhan.py` | `trung_tam/kiem/nv_ai_nhan_kiem.py`, `trung_tam/kiem/nv_ai_chuyen_kiem.py`, `trung_tam/kiem/nv_ai_chuong_kiem.py` |
-| Giao việc, mục tiêu | `trung_tam/giao_viec.py`, `trung_tam/muc_tieu.py`, đúng hạn: `trung_tam/viec_han.py` | `trung_tam/kiem/muc_tieu_kiem.py` |
+| Giao việc, mục tiêu | `trung_tam/giao_viec.py`, `trung_tam/muc_tieu.py`, đúng hạn: `trung_tam/viec_han.py`, việc nhóm không còn ai theo: `trung_tam/viec_ket.py` | `trung_tam/kiem/muc_tieu_kiem.py` |
 | Nhân sự: công, đơn từ, lương | `trung_tam/ns_nen.py`, `trung_tam/ns_bang_cong.py`, `trung_tam/ns_luong.py` | `trung_tam/kiem/ns_quyen_kiem.py`, `trung_tam/kiem/ns_luong_kiem.py` |
 | Điểm, thứ hạng, bậc nhân sự | `trung_tam/ns_diem_tc.py` (đo), `trung_tam/ns_diem.py`, `trung_tam/ns_diem_ghi.py` | `trung_tam/kiem/ns_diem_kiem.py` |
 | Tệp trong hồ sơ nhân viên, hợp đồng lao động | `trung_tam/ns_tep.py`, `loi/crm/kho_tep.py` | `trung_tam/kiem/ns_tep_kiem.py` |
