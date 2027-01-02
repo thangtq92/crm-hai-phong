@@ -4,7 +4,7 @@
 const Yc = (() => {
   const TT = ['Chờ trả lời', 'Chờ bổ sung', 'Đã nhận', 'Từ chối', 'Xong'], MAU = ['cam', 'tim', 'xanh', 'xam', 'la'], PV = { trong: 'Trong phạm vi', ngoai: 'Ngoài phạm vi' };
   const NUT = { nhan: ['Nhận', 'xong'], hoi: ['Hỏi thêm', 'chat'], tu_choi: ['Từ chối', 'dong'], bo_sung: ['Ghi bổ sung', 'sua'], xong: ['Xong, báo khách', 'xong'], doi_hen: ['Đổi ngày hẹn', 'lich'], mo_lai: ['Mở lại', 'lap'] };
-  const LOC = { qua: 'Quá hạn trả lời', bao: 'Chưa báo khách', hen: 'Quá ngày hẹn', ngoai: 'Làm không tính phí', khong_dk: 'Chưa gắn điều khoản', 3: 'Từ chối', 4: 'Xong' };
+  const LOC = { qua: 'Quá hạn trả lời', bao: 'Chưa báo khách', hen: 'Quá ngày hẹn', ngoai: 'Làm không tính phí', ngoai90: 'Làm không tính phí, 90 ngày qua', khong_dk: 'Chưa gắn điều khoản', 3: 'Từ chối', 4: 'Xong' };
   const tt = y => html`<span class="mk-tt ${MAU[y.tt]}">${TT[y.tt]}</span>`, ngan = s => s ? fmt.ngay(s).slice(0, 5) : '';
   /* Một câu ngắn: còn phải làm gì với yêu cầu này */
   const nho = y => y.tt === 0 ? y.qua ? html`<small class="qua-han">Trễ ${soNgay(y.tra_han, homNay())} ngày</small>` : html`<small class="mo">Trả lời trước ${ngan(y.tra_han)}</small>` : y.bao ? html`<small class="ph-bao">Cần báo khách</small>` : y.tre ? html`<small class="qua-han">Quá ngày hẹn</small>` : '';
@@ -50,15 +50,16 @@ const Yc = (() => {
     on(d, 'click', '[data-hm]', h => { d.dong(); Dv.mo(+h.dataset.hm); });
     on(d, 'click', '[data-chep]', () => App.chep(y().tra_loi, 'Đã chép lời trả lời'));
     on(d, 'click', '[data-sua]', () => sua(y(), lai));
-    on(d, 'click', '[data-bo]', () => Mk.boMuc(y().ten, '/api/dv/yc/bo', id, 'Yêu cầu không còn hiện. Không làm thì bấm Từ chối để khách biết lý do, đừng bỏ.', async () => { d.dong(); await App.lamMoi(); }));
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(y().ten, '/api/dv/yc/bo', id, 'Yêu cầu không còn hiện. Không làm thì bấm Từ chối để khách biết lý do, đừng bỏ.', async () => { d.dong(); await App.lamMoi(); }, y().updated));
   });
 
   /* ---------- Một bước ---------- */
   const gui = (y, viec, f, sau) => api.post('/api/dv/yc/buoc', { ...f, id: y.id, updated: y.updated, viec }).then(async () => { App.toast('Đã lưu'); await sau(); });
   const buoc = (y, viec, sau) => {
     if (viec === 'nhan') return nhan(y, sau);
+    const han = y.viec.filter(h => h.tt < 3).map(h => h.han).sort().pop();
     const chu = { hoi: ['Cần khách bổ sung gì', 'Đồng hồ trả lời dừng lại, chạy tiếp khi khách bổ sung'], bo_sung: ['Khách bổ sung gì', 'Nối vào yêu cầu, lời cũ giữ nguyên'], tu_choi: ['Lý do, viết để gửi khách', 'Ngoài hợp đồng thì nói rõ cần phụ lục'], xong: ['Lời báo khách', y.viec.length ? '' : 'Hạng mục đã bị bỏ, ghi vì sao vẫn tính là xong'], doi_hen: ['Lý do, viết để báo khách', ''], mo_lai: ['Vì sao mở lại', '']}[viec], ma = Dv.maMoi();
-    App.modal({ tieuDe: NUT[viec][0], rong: 'nho', nut: viec === 'xong' ? 'Khép yêu cầu' : NUT[viec][0], than: html`<div class="luoi mot"><p class="mo">${y.ten}</p>${viec === 'doi_hen' ? o('Ngày hẹn mới', oNgay('hen', y.hen >= homNay() ? y.hen : '', { min: homNay() }), { bat: true }) : ''}${o(chu[0], html`<textarea name="nd" rows="3" maxlength="2000"></textarea>`, { bat: viec !== 'xong' || !y.viec.length, goi: chu[1] })}${viec === 'bo_sung' ? o('Link', html`<input name="link" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://">`) : ''}</div>`, luu: f => gui(y, viec, { ...f, ma_gui: ma }, sau) });
+    App.modal({ tieuDe: NUT[viec][0], rong: 'nho', nut: viec === 'xong' ? 'Khép yêu cầu' : NUT[viec][0], than: html`<div class="luoi mot"><p class="mo">${y.ten}</p>${viec === 'doi_hen' ? o('Ngày hẹn mới', oNgay('hen', y.hen >= homNay() ? y.hen : '', { min: homNay() }), { bat: true, goi: han ? `Việc đang làm có hạn tới ${fmt.ngay(han)}. Hẹn sớm hơn thì đổi hạn của việc trước` : '' }) : ''}${o(chu[0], html`<textarea name="nd" rows="3" maxlength="2000"></textarea>`, { bat: viec !== 'xong' || !y.viec.length, goi: chu[1] })}${viec === 'bo_sung' ? o('Link', html`<input name="link" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://">`) : ''}</div>`, luu: f => gui(y, viec, { ...f, ma_gui: ma }, sau) });
   };
 
   /* Hộp nhận: phạm vi, ngày hẹn, việc thực hiện, việc nào nhường chỗ khi gấp. Chỉ hiện ô cần điền theo lựa chọn */

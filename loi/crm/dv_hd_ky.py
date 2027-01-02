@@ -39,6 +39,18 @@ def thieu_nguoi(d):
     return bool(d['ben'] != 'khach' and not d['lam_id'] or d['ben'] != 'hp' and not d['dt_id'])
 
 
+def phu_luc_theo(db, h, tt):
+    """Phụ lục phải chuyển cùng khi hợp đồng gốc rời Hiệu lực sang tt: phụ lục không sống lâu hơn gốc. Biên bản, thỏa thuận bảo mật có hiệu lực riêng nên giữ nguyên."""
+    if h['loai'] != 'hd' or tt == HIEU_LUC:
+        return []
+    return rows(db.execute("SELECT * FROM dv_hd WHERE cha_id=? AND bo=0 AND loai='pl' AND (tt=? OR tt=? AND ?<>?) ORDER BY id", (h['id'], HIEU_LUC, DUNG, tt, DUNG)))
+
+
+def lac_goc(h):
+    """Phụ lục còn ghi hiệu lực, tạm dừng trong khi gốc đã thanh lý hoặc còn nháp: gia hạn riêng nó không có nghĩa."""
+    return h['loai'] == 'pl' and h['tt'] in (HIEU_LUC, DUNG) and h.get('cha_tt') in (NHAP, HET)
+
+
 def nap(db):
     """Mọi điều khoản của hợp đồng đã qua bước nháp. bd, kt: ngày bắt đầu, ngày hết; hl: đang hiệu lực; thay_boi, thay_tu: bản mới đã thay nó và từ ngày nào."""
     nay = hom_nay()

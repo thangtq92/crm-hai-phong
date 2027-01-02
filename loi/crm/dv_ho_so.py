@@ -102,9 +102,10 @@ def luu_kenh(x, b):
     return _ghi(x, 'kenh', cu, d, f"Chuyển sang {TT_KENH[d['tt']].lower()}" if cu and cu['tt'] != d['tt'] else 'Sửa')
 
 
-GIU = "(k.lam_id IS NULL AND k.dt_id IS NULL AND k.ag_id IS NULL)"
-COT_KENH = 'k.id,k.ten,k.kenh,k.mo_hinh,k.chang,k.cho_ai,k.vai_tro,k.nhip,k.do_bang,k.ben,k.lam_id,k.dt_id,d.ten dt,k.ag_id,g.ten ag,k.chu_tk,k.link,k.tt,k.xet,k.dung_khi,k.danh_gia,k.chia,k.updated'
-TU_KENH = 'FROM dv_kenh k LEFT JOIN dv_dt d ON d.id=k.dt_id LEFT JOIN dv_ag g ON g.id=k.ag_id'
+# người, đơn vị đã bỏ thì coi như không ai giữ, kể cả kênh bỏ sót từ trước
+GIU = '(k.lam_id IS NULL AND (k.dt_id IS NULL OR k.dt_id NOT IN(SELECT id FROM dv_dt WHERE bo=0)) AND (k.ag_id IS NULL OR k.ag_id NOT IN(SELECT id FROM dv_ag WHERE bo=0)))'
+COT_KENH = 'k.id,k.ten,k.kenh,k.mo_hinh,k.chang,k.cho_ai,k.vai_tro,k.nhip,k.do_bang,k.ben,k.lam_id,d.id dt_id,d.ten dt,g.id ag_id,g.ten ag,k.chu_tk,k.link,k.tt,k.xet,k.dung_khi,k.danh_gia,k.chia,k.updated'
+TU_KENH = 'FROM dv_kenh k LEFT JOIN dv_dt d ON d.id=k.dt_id AND d.bo=0 LEFT JOIN dv_ag g ON g.id=k.ag_id AND g.bo=0'
 
 
 def _tk_sai():
@@ -141,12 +142,13 @@ def ds_kenh(x):
     if t := chuoi(q.get('q'), 80):
         dk += ' AND (instr(bo_dau(k.ten),bo_dau(?))>0 OR instr(bo_dau(k.cho_ai),bo_dau(?))>0)'
         a += [t, t]
-    so = one(x.db.execute(f'SELECT COUNT(*) het, COALESCE(SUM(k.tt=1),0) chay, COALESCE(SUM(k.tt=0),0) cb, COALESCE(SUM(k.tt<3 AND {_tk_sai()}),0) tk, COALESCE(SUM(k.tt<2 AND {GIU}),0) giu FROM dv_kenh k WHERE {dk}', a))
+    # lưới phễu luôn đủ mọi nhóm, mọi chặng; ô đếm theo đúng bộ lọc đang chọn
     luoi = rows(x.db.execute(f'SELECT k.id,k.ten,k.mo_hinh,k.chang,k.tt FROM dv_kenh k WHERE {dk} AND k.tt<2 ORDER BY k.tt DESC,k.id LIMIT 200', a))
     for cot, bang in (('mo_hinh', MO_HINH), ('chang', CHANG)):
         if q.get(cot):
             dk += f' AND k.{cot}=?' if cot == 'chang' else " AND k.mo_hinh IN(?,'ca_hai')"
             a.append(M.doc_chon(q[cot], bang, 'Bộ lọc'))
+    so = one(x.db.execute(f'SELECT COUNT(*) het, COALESCE(SUM(k.tt=1),0) chay, COALESCE(SUM(k.tt=0),0) cb, COALESCE(SUM(k.tt<3 AND {_tk_sai()}),0) tk, COALESCE(SUM(k.tt<2 AND {GIU}),0) giu FROM dv_kenh k WHERE {dk}', a))
     tt = q.get('tt') or ''
     if tt in ('tk', 'giu'):
         dk += f' AND k.tt<3 AND {_tk_sai()}' if tt == 'tk' else f' AND k.tt<2 AND {GIU}'
@@ -172,7 +174,7 @@ def ds_ag(db):
 
 # ---------- Chung ----------
 def chia(x, b):
-    """{loai, id, chia}: bật, tắt cho khách thấy. Chỉ gọi từ đường có quyền dt_moi."""
+    """{loai, id, chia}: bật, tắt cho khách thấy. Chỉ gọi từ đường có quyền dt_moi. Cổng đối tác chỉ hiện phần hồ sơ (dv_cong.ho_so), nên loại khác chỉ tắt được."""
     loai, bat = b.get('loai'), int(b.get('chia') in (1, True))
     if loai == 'mc':
         k = dv_mc.doc_phan(b.get('id'))
@@ -183,6 +185,8 @@ def chia(x, b):
     else:
         r = M.lay(x.db, M.doc_chon(loai, LOAI, 'Loại'), b.get('id'))
         ten = r['ten']
+        if bat:
+            raise Loi('Cổng đối tác mới hiện phần hồ sơ đã chốt. Gói, kênh, mục tiêu chưa có chỗ hiện nên chưa chia cho khách được')
     if r['chia'] != bat:
         sua(x.db, 'dv_mc' if loai == 'mc' else M.BANG[loai][0], r['id'], dict(chia=bat, updated=bay_gio()))
         M.nk(x.db, loai, r['id'], x.user['id'], 'Cho khách thấy' if bat else 'Thôi cho khách thấy')
@@ -208,7 +212,7 @@ def mu_goi(db):
 
 
 def mu_kenh(db):
-    ds, ra, nay, so = rows(db.execute('SELECT k.id,k.ten,k.kenh,k.mo_hinh,k.chang,k.chu_tk,k.tt,k.do_bang,k.xet,k.lam_id,k.dt_id,k.ag_id FROM dv_kenh k WHERE k.bo=0 AND k.tt<3 ORDER BY k.id LIMIT 200')), [], hom_nay(), dem_kenh(db)
+    ds, ra, nay, so = rows(db.execute('SELECT k.id,k.ten,k.kenh,k.mo_hinh,k.chang,k.chu_tk,k.tt,k.do_bang,k.xet,k.lam_id,d.id dt_id,g.id ag_id FROM dv_kenh k LEFT JOIN dv_dt d ON d.id=k.dt_id AND d.bo=0 LEFT JOIN dv_ag g ON g.id=k.ag_id AND g.bo=0 WHERE k.bo=0 AND k.tt<3 ORDER BY k.id LIMIT 200')), [], hom_nay(), dem_kenh(db)
     chay = [k for k in ds if k['tt'] == 1]
     for muc, co, cau, loc in (
             ('do', [k for k in ds if k['chu_tk'] in TK_SAI], 'có tài khoản không đứng tên doanh nghiệp', 'tk'),

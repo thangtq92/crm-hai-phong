@@ -253,6 +253,7 @@ def bo_dt(x, ten_khach):
     dv_ben_khach.go(x.db, r['id'])
     x.db.execute("DELETE FROM dv_ph WHERE loai='dt' AND ai=?", (r['id'],))
     x.db.execute('UPDATE dv_dk SET dt_id=NULL WHERE dt_id=?', (r['id'],))
+    M.go_kenh(x, 'dt_id', r['id'], 'Gỡ người phía khách', r['ten'])
 
 
 def chung(db, hm, viec, nd='', link='', uid=None, dt_id=None):

@@ -20,6 +20,9 @@ con | Phụ lục, bảo mật, biên bản | Nằm ngay dưới hợp đồng g
 
 1. Bấm [[Thêm hợp đồng]]. Lưu xong, mở hợp đồng, bấm [[Tải tệp lên]] ở mục Tệp hợp đồng để đưa bản Word, Excel, PDF lên. Có sẵn link bản đã ký thì dán vào ô link cũng được.
 2. Muốn thêm phụ lục, thỏa thuận bảo mật hay biên bản thì mở hợp đồng gốc, bấm dấu ba chấm rồi chọn loại.
+3. Tạm dừng, thanh lý hoặc đưa hợp đồng gốc về nháp thì phụ lục chuyển cùng. CRM hiện tên các phụ lục đó trước khi bạn xác nhận. Cho hợp đồng hiệu lực lại thì mở từng phụ lục.
+
+Biên bản không có gia hạn nên CRM không nhắc.
 
 :::vi-du
 Hợp đồng hết ngày 30/6 và phải báo trước 30 ngày thì hạn thật là 31/5. CRM nhắc theo ngày 31/5.

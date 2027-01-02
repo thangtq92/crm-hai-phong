@@ -54,7 +54,7 @@
     on(d, 'click', '[data-chep]', () => App.chep(chuAnh(b().nd), 'Đã chép chữ bài'));
     on(d, 'click', '[data-hm]', () => App.moHangMuc(b().hm_id));
     on(d, 'click', '[data-khac]', n => { d.dong(); mo(+n.dataset.khac); });
-    on(d, 'click', '[data-bo]', () => Mk.boMuc(b().ten, '/api/dv/bai/bo', id, 'Bài không còn trong lịch nội dung. Nhật ký vẫn giữ.', async () => { d.dong(); await App.lamMoi(); }));
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(b().ten, '/api/dv/bai/bo', id, 'Bài không còn trong lịch nội dung. Nhật ký vẫn giữ.', async () => { d.dong(); await App.lamMoi(); }, b().updated));
   });
 
   /* Ô Kênh lãnh đạo và Tuyến, chỉ hiện khi kênh là LinkedIn. Chọn kênh thì điền người viết, người duyệt, giờ nếu đang trống */

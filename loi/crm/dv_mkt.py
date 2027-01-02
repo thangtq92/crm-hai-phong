@@ -165,17 +165,29 @@ def mot_lan(x, loai, lam):
 
 
 def bo(x, loai):
-    r = lay(x.db, loai, x.body.get('id'))
+    """{id, updated}: bỏ một mục. updated là bản màn đang hiện, lệch với kho thì 409 và nói ai vừa sửa."""
+    r, ten = lay(x.db, loai, x.body.get('id')), BANG[loai][1].capitalize()
+    if x.body.get('updated') and x.body['updated'] != r['updated']:
+        ai = x.db.execute('SELECT u.name FROM dv_nk k JOIN users u ON u.id=k.user_id WHERE k.loai=? AND k.doi_id=? AND k.luc>=? ORDER BY k.id DESC LIMIT 1', (loai, r['id'], r['updated'])).fetchone()
+        raise Loi(f"{ten} vừa được {ai[0] if ai else 'người khác'} sửa. Mở lại để xem bản mới rồi hãy bỏ", 409)
     sua(x.db, BANG[loai][0], r['id'], dict(bo=1, updated=bay_gio()))
     core.nhat_ky(x.db, x.user['id'], f'Bỏ {BANG[loai][1]}', r['ten'])
     return r
 
 
-def nghi(db, cu, moi):
-    """Người nghỉ: phần chưa xong chuyển cho người nhận, không có người nhận thì để trống."""
+def go_kenh(x, cot, id_, viec, ten):
+    """Người phía khách, đơn vị thuê ngoài vừa bị bỏ: kênh họ giữ về chưa ai giữ, để màn Hồ sơ dự án nhắc giao lại. cot là hằng số nội bộ."""
     luc = bay_gio()
-    for bang, cot, dk in (('dv_cd', 'lam_id', 'tt<3'), ('dv_bai', 'viet_id', 'tt<5'), ('dv_rr', 'xl_id', 'tt<2'), ('dv_sx', 'lam_id', 'xong=0'), ('dv_sx', 'lam2_id', 'xong=0'), ('dv_sx', 'dang_id', 'xong=0'), ('dv_kpi', 'nhap_id', 'bo=0'), ('dv_yc', 'xl_id', 'tt<4'), ('dv_dk', 'lam_id', 'bo=0'), ('dv_hd', 'lam_id', 'bo=0'), ('dv_kenh', 'lam_id', 'bo=0'), ('dv_dich', 'lam_id', 'bo=0'), ('dv_ag', 'lam_id', 'bo=0'), ('dv_mc', 'giu_id', '1'), ('dv_sk', 'giu_id', 'bo=0'), ('dv_bh', 'doi_id', 'doi=0'), ('dv_nh', 'viet_id', 'bo=0'), ('dv_abm', 'lam_id', 'gd<5'), ('dv_abm_cham', 'lam_id', 'kh=1'), ('dv_abm_cham', 'tiep_lam_id', 'tiep_xong=0'), ('dv_tc_luot', 'nguoi', "tt NOT IN('dat','huy')"), ('dv_tc_chuoi', 'nguoi', "tt='chay'"), ('dv_ap', 'phu_id', 'bo=0')):
-        db.execute(f'UPDATE {bang} SET {cot}=?,updated=? WHERE {cot}=? AND {dk}', (moi, luc, cu))
+    x.db.execute(f"INSERT INTO dv_nk(loai,doi_id,user_id,viec,nd,luc) SELECT 'kenh',id,?,?,?,? FROM dv_kenh WHERE {cot}=? AND bo=0", (x.user['id'], viec, f'{ten} không còn trong danh sách', luc, id_))
+    x.db.execute(f'UPDATE dv_kenh SET {cot}=NULL,updated=? WHERE {cot}=?', (luc, id_))
+
+
+def nghi(db, cu, moi):
+    """Người nghỉ: phần chưa xong chuyển cho người nhận, không có người nhận thì để trống. Bảng riêng của dự án khai ở CHUYEN_NGHI trong du_lieu.py: [(bảng, cột người, điều kiện còn phải làm)]."""
+    from .du_an import du_lieu
+    luc = bay_gio()
+    for bang, cot, dk in (*getattr(du_lieu(), 'CHUYEN_NGHI', ()), ('dv_cd', 'lam_id', 'tt<3'), ('dv_bai', 'viet_id', 'tt<5'), ('dv_rr', 'xl_id', 'tt<2'), ('dv_sx', 'lam_id', 'xong=0'), ('dv_sx', 'lam2_id', 'xong=0'), ('dv_sx', 'dang_id', 'xong=0'), ('dv_kpi', 'nhap_id', 'bo=0'), ('dv_yc', 'xl_id', 'tt<4'), ('dv_dk', 'lam_id', 'bo=0'), ('dv_hd', 'lam_id', 'bo=0'), ('dv_kenh', 'lam_id', 'bo=0'), ('dv_dich', 'lam_id', 'bo=0'), ('dv_ag', 'lam_id', 'bo=0'), ('dv_mc', 'giu_id', '1'), ('dv_sk', 'giu_id', 'bo=0'), ('dv_bh', 'doi_id', 'doi=0'), ('dv_nh', 'viet_id', 'bo=0'), ('dv_abm', 'lam_id', 'gd NOT IN(5,6)'), ('dv_abm_cham', 'lam_id', 'kh=1'), ('dv_abm_cham', 'tiep_lam_id', 'tiep_xong=0'), ('dv_tc_luot', 'nguoi', "tt NOT IN('dat','huy')"), ('dv_tc_chuoi', 'nguoi', "tt='chay'"), ('dv_ap', 'phu_id', 'bo=0')):
+        db.execute(f'UPDATE {bang} SET {cot}=?,updated=? WHERE {cot}=? AND ({dk})', (moi, luc, cu))
     db.execute('UPDATE dv_bai SET duyet_id=NULL WHERE duyet_id=? AND tt<4', (cu,))
     db.execute('UPDATE dv_nh SET duyet_id=NULL WHERE duyet_id IN(?,viet_id)', (cu,))
     db.execute('UPDATE dv_nh SET chu_ten=COALESCE((SELECT name FROM users WHERE id=chu_id),chu_ten),chu_id=NULL WHERE chu_id=?', (cu,))

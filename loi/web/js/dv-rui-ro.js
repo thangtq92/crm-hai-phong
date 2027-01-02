@@ -38,7 +38,7 @@
     on(d, 'click', '[data-xay-ra]', async () => { if (await App.hoi('Chuyện này đã xảy ra?', { nut: 'Chuyển thành vấn đề', giaiThich: 'Mục này chuyển từ rủi ro sang vấn đề và tính mức cao hơn.' })) await App.lam(null, async () => { const { loai: _, ...x } = r(); await api.post('/api/dv/rr', { ...x, loai: 'vd' }); await lai(); }, 'Đã chuyển'); });
     on(d, 'click', '[data-sua]', () => sua(r(), lai));
     on(d, 'click', '[data-bai-hoc]', () => DvBh.viet({ xay_ra: r().ten }));
-    on(d, 'click', '[data-bo]', () => Mk.boMuc(r().ten, '/api/dv/rr/bo', id, 'Mục này không còn hiện. Đã xử lý xong thì bấm Đã xử lý xong, đừng bỏ.', async () => { d.dong(); await App.lamMoi(); }));
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(r().ten, '/api/dv/rr/bo', id, 'Mục này không còn hiện. Đã xử lý xong thì bấm Đã xử lý xong, đừng bỏ.', async () => { d.dong(); await App.lamMoi(); }, r().updated));
   });
 
   const sua = async (r = null, sau = () => App.lamMoi()) => {

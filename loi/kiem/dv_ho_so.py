@@ -185,7 +185,7 @@ def kiem(t):
     ok('mọi mục mới đều là nội bộ', not any(r['chia'] for r in ql.get('dv/goi')[1]['ds'] + ql.get('dv/kenh')[1]['ds'] + ql.get('dv/dich')[1]['ds']))
     t.sql("UPDATE users SET role='cmo' WHERE id=?", B)
     ok('CMO sửa, chốt được hồ sơ nhưng không bật chia', b.get('dv/mc')[1]['sua'] and b.get('dv/mc')[1]['chot'] and not b.get('dv/mc')[1]['chia'] and b.post('dv/hs/chia', loai='goi', id=g, chia=1)[0] == 403)
-    ql.post('dv/hs/chia', loai='goi', id=g, chia=1)
+    t.sql('UPDATE dv_goi SET chia=1 WHERE id=?', g)  # dấu chia ghi từ trước: nay máy chủ không nhận bật chia cho gói, xem dv_bo_muc
     ql.post('dv/mc', id='loi', nd='Nước sạch', nguon='Họp')
     ok('CMO chốt bài người khác viết thì không cần tên phía khách', b.post('dv/mc/chot', id='loi', pb=1)[0] == 200 and phan(ql, 'loi')['tt'] == 2)
     ok('người không quản lý phần chia mà đổi chữ thì mục về nội bộ', b.post('dv/goi', **{**goi, 'ket_qua': 'Nước rất trong'}, id=g)[0] == 200 and ql.get('dv/goi/mot', id=g)[1]['chia'] == 0)

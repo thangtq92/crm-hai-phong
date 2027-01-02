@@ -80,7 +80,7 @@
       on(el, 'click', '[data-chep]', b => App.lam(b, async () => { const r = await api.post('/api/dv/kpi/chep', { thang, tu: b.dataset.chep }); App.toast(`Đã thêm ${r.so} chỉ số`); await tai(); }));
       on(el, 'click', '[data-them]', () => sua(null, thang, d, sau));
       on(el, 'click', '[data-nhap]', () => nhap(d, thang, tuanChu, 0, sau));
-      on(el, 'click', '[data-viec]', b => { const k = d.ds.find(x => x.id === +b.dataset.viec); App.menu(b, [{ ten: 'Sửa, đặt mục tiêu', icon: 'sua', lam: () => sua(k, thang, d, sau) }, { ten: 'Sửa hồ sơ chỉ số', icon: 'viec', lam: () => suaHoSo(k, sau) }, { ten: 'Bỏ chỉ số', icon: 'xoa', do: true, lam: () => Mk.boMuc(k.ten, '/api/dv/kpi/bo', k.id, 'Chỉ bỏ ở tháng này, tháng khác giữ nguyên.', () => App.lamMoi()) }]); });
+      on(el, 'click', '[data-viec]', b => { const k = d.ds.find(x => x.id === +b.dataset.viec); App.menu(b, [{ ten: 'Sửa, đặt mục tiêu', icon: 'sua', lam: () => sua(k, thang, d, sau) }, { ten: 'Sửa hồ sơ chỉ số', icon: 'viec', lam: () => suaHoSo(k, sau) }, { ten: 'Bỏ chỉ số', icon: 'xoa', do: true, lam: () => Mk.boMuc(k.ten, '/api/dv/kpi/bo', k.id, 'Chỉ bỏ ở tháng này, tháng khác giữ nguyên.', () => App.lamMoi(), k.updated) }]); });
       await tai();
     },
   });

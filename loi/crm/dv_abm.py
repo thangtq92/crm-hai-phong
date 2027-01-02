@@ -31,6 +31,31 @@ TEN = {'ma': 'Mã', 'ten': 'Tên', 'nuoc': 'Nước', 'thi_truong': 'Thị trư�
        'bang_chung': 'Bằng chứng dùng được', 'lam_id': 'Người phụ trách', 'dt_id': 'Lãnh đạo đại diện', 'dt_chu': 'Lãnh đạo đại diện', 'cd_id': 'Chiến dịch', 'ghi_chu': 'Ghi chú'}
 DAI = {'ten': 200, 'nuoc': 80, 'thi_truong': 120, 'nhom': 160, 'vai': 120, 'nhu_cau': 2000, 'tieu_chuan': 2000, 'avl_chu': 200, 'bang_chung': 3000, 'dt_chu': 120, 'ghi_chu': 4000}
 
+LIEN_HE = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?<![\w/.,])(?:(?:\+|00)\d(?:[\s.()-]?\d){8,12}|0(?:[\s.()-]?\d){8,9}\d*)')  # email, số điện thoại bắt đầu bằng 0, 00 hoặc +
+KHONG_PHAI = re.compile(r'(?i)\b\d{1,2}([-./])\d{1,2}\1(?:19|20)\d\d\b(?![-.]?\d)|\b(?:mst|mã số thuế|tax (?:code|id))\W{0,3}\d[\d-]{8,13}')  # ngày tháng, mã số thuế công ty
+
+
+def _ngoai_le(s):
+    return KHONG_PHAI.sub(lambda m: '_' * len(m[0]), s or '')
+
+
+def lien_he(s):
+    """Các số điện thoại, email có trong chữ, viết liền để so được với nhau."""
+    return {re.sub(r'[\s.()-]', '', m[0]).lower() for m in LIEN_HE.finditer(_ngoai_le(s))}
+
+
+def bo_lien_he(s):
+    """Chữ sau khi bỏ số điện thoại, email. Phần còn lại giữ nguyên."""
+    for m in reversed(list(LIEN_HE.finditer(_ngoai_le(s)))):
+        s = s[:m.start()] + '[đã bỏ liên lạc]' + s[m.end():]
+    return s
+
+
+def cam_lien_he(*cap):
+    """Mỗi cặp là (chữ mới, chữ đang có). Chỉ chặn liên lạc mới thêm: ghi chú cũ đã có thì vẫn sửa được ô khác, máy không tự xóa."""
+    if any(lien_he(moi) - lien_he(cu) for moi, cu in cap):
+        raise Loi('Không lưu số điện thoại, email của người bên khách. Chỉ ghi link LinkedIn ở hội đồng mua hàng')
+
 
 def thay_het(x):
     """Cả danh sách khách chỉ dành cho cấp quản lý: xem cả dự án và là người duyệt. Điều phối, kế toán xem cả dự án nhưng không duyệt nên không thấy."""
@@ -102,6 +127,7 @@ def _doc(x, b, g):
             M.doc_chon(d[k], ds, TEN[k])
     if not d['ten']:
         raise Loi('Nhập tên khách')
+    cam_lien_he(*((d[k], g.get(k)) for k in DAI))
     if la_ql(x):
         d |= dict(lam_id=M.doc_nguoi(db, b.get('lam_id', g.get('lam_id')), 'Người phụ trách', g.get('lam_id')), dt_id=dv_ht.doc_dt(db, b.get('dt_id', g.get('dt_id')), 'Lãnh đạo đại diện', g.get('dt_id')),
                   cd_id=M.doc_gan(db, 'cd', b.get('cd_id', g.get('cd_id')), g.get('cd_id')))
@@ -139,6 +165,7 @@ def doi_gd(x, b):
     k, gd = lay_sua(x, b.get('id')), doc_int(b.get('gd'), 'Giai đoạn', 0, len(GD) - 1)
     M.khop_ban(k, b, 'Khách này')
     ly_do, ngay = chuoi(b.get('ly_do'), 1000), doc_ngay(b.get('ngay') or hom_nay(), 'Ngày chuyển')
+    cam_lien_he((ly_do, ''))
     if gd == k['gd']:
         raise Loi(f'Khách đang ở giai đoạn {GD[gd]}')
     if gd >= THANG and len(ly_do) < 5:
@@ -172,6 +199,7 @@ def cham_diem(x, b):
         raise Loi('Nhập điểm ít nhất một phần')
     if len(ly_do) < 5:
         raise Loi('Ghi vì sao chấm như vậy, để người sau hiểu')
+    cam_lien_he((ly_do, ''))
     sua(x.db, 'dv_abm', k['id'], d | dict(diem_boi=x.user['id'], diem_luc=bay_gio(), diem_ly_do=ly_do, updated=bay_gio()))
     tong = tong_diem(d)
     phan = ', '.join(f"{ten.lower()} {d['d_' + t] if d['d_' + t] is not None else 'chưa chấm'}/{cao}" for t, (ten, cao) in TIEU_CHI.items())

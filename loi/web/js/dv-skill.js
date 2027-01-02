@@ -62,7 +62,7 @@
     on(d, 'click', '[data-ghi-lan]', () => ghiKq({ sk: id, ma: Dv.maMoi() }, lai));
     on(d, 'click', '[data-ghi]', b => ghiKq({ id: +b.dataset.ghi }, lai));
     on(d, 'click', '[data-bat]', () => doiTt(1, 'Đã bật, cả đội dùng được'));
-    on(d, 'click', '[data-them-viec]', b => App.menu(b, [{ ten: 'Sửa', icon: 'sua', lam: () => sua(r(), lai) }, r().tt === 1 ? { ten: 'Ngừng dùng', icon: 'khoa', lam: () => doiTt(2, 'Đã ngừng') } : { ten: 'Bật dùng', icon: 'xong', lam: () => doiTt(1, 'Đã bật, cả đội dùng được') }, { ten: 'Bỏ', icon: 'xoa', do: true, lam: () => Mk.boMuc(r().ten, '/api/dv/sk/bo', id, 'Skill không còn hiện trong thư viện. Chỉ tạm thôi dùng thì chọn Ngừng dùng để còn số đo.', async () => { d.dong(); await App.lamMoi(); }) }]));
+    on(d, 'click', '[data-them-viec]', b => App.menu(b, [{ ten: 'Sửa', icon: 'sua', lam: () => sua(r(), lai) }, r().tt === 1 ? { ten: 'Ngừng dùng', icon: 'khoa', lam: () => doiTt(2, 'Đã ngừng') } : { ten: 'Bật dùng', icon: 'xong', lam: () => doiTt(1, 'Đã bật, cả đội dùng được') }, { ten: 'Bỏ', icon: 'xoa', do: true, lam: () => Mk.boMuc(r().ten, '/api/dv/sk/bo', id, 'Skill không còn hiện trong thư viện. Chỉ tạm thôi dùng thì chọn Ngừng dùng để còn số đo.', async () => { d.dong(); await App.lamMoi(); }, r().updated) }]));
   });
 
   /* ---------- Thêm, sửa ---------- */

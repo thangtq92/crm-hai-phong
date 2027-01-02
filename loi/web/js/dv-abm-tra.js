@@ -13,7 +13,7 @@
     const tim = b => d.ds.find(r => r.id === +(b.dataset.suaTra || b.dataset.boTra));
     Mk.ganLoc(el, L, Mk.taiBao(el, noi, tai));
     on(el, 'click', '[data-sua-tra]', b => App.suaTraAbm(loai, tim(b)));
-    on(el, 'click', '[data-bo-tra]', async b => { const r = tim(b); if (await App.hoi(`Bỏ "${r.ten}"?`, { nut: 'Bỏ', nguy: true, giaiThich: 'Dòng này không còn hiện ở bảng và ở ngăn chi tiết của khách.' })) await App.lam(null, async () => { await api.post('/api/dv/abm/tra/bo', { loai, id: r.id }); await tai(); }, 'Đã bỏ'); });
+    on(el, 'click', '[data-bo-tra]', async b => { const r = tim(b); if (await App.hoi(`Bỏ "${r.ten}"?`, { nut: 'Bỏ', nguy: true, giaiThich: 'Dòng này không còn hiện ở bảng và ở ngăn chi tiết của khách.' })) await App.lam(null, async () => { await api.post('/api/dv/abm/tra/bo', { loai, id: r.id, updated: r.updated }); await tai(); }, 'Đã bỏ'); });
     await tai();
   };
 

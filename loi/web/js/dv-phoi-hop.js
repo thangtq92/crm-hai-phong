@@ -83,7 +83,7 @@
     const cong = () => veCong(d, id, p); cong();
     on(d, 'click', '[data-hm]', h => { d.dong(); Dv.mo(+h.dataset.hm); });
     on(d, 'click', '[data-sua]', async () => { const n = await api.get('/api/dv/phoi/nguoi').catch(e => App.toast(e.message, 'loi')); if (n?.vai) suaDt(p(), n.vai, async () => { await lai(); await cong(); }); });
-    on(d, 'click', '[data-bo]', () => Mk.boMuc(p().ten, '/api/dv/phoi/dt/bo', id, p().viec.length ? `${p().viec.length} việc đang chờ người này sẽ thành chưa rõ ai. Người này không vào được cổng đối tác nữa.` : 'Người này không vào được cổng đối tác nữa.', async () => { d.dong(); await App.lamMoi(); }));
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(p().ten, '/api/dv/phoi/dt/bo', id, p().viec.length ? `${p().viec.length} việc đang chờ người này sẽ thành chưa rõ ai. Người này không vào được cổng đối tác nữa.` : 'Người này không vào được cổng đối tác nữa.', async () => { d.dong(); await App.lamMoi(); }, p().updated));
   });
   /* Cổng đối tác: mời, thu hồi, tạo lại link, xem như khách. Trung tâm giữ tài khoản của khách, dự án chỉ cho biết ai được quản lý. Phần mềm không tự gửi link đi đâu */
   const veCong = async (d, id, p) => {
