@@ -51,7 +51,7 @@ hoan | [[Hoàn, hủy]] | Tăng nhanh thì xem lại khâu xác nhận đơn và
 | Khách mới đều, [[Tỷ lệ chốt]] giảm | Cách tư vấn, giá, gọi chậm | Lý do chưa mua |
 | Chốt tốt mà [[Hoàn, hủy]] tăng | Xác nhận đơn, giao hàng | Mục Kiện vấn đề ở Đơn hàng |
 
-Dự án Msmile có thêm phần Quản trị cho người xem được cả đội. Hàng ô số và các việc nên xem nằm ngay dưới hàng doanh thu, bấm một ô là xuống đúng báo cáo.
+Có dự án bán hàng bật thêm phần Quản trị cho người xem được cả đội. Hàng ô số và các việc nên xem nằm ngay dưới hàng doanh thu, bấm một ô là xuống đúng báo cáo.
 
 | Báo cáo | Dùng để biết |
 |---|---|

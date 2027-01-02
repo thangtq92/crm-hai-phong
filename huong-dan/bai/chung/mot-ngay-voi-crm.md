@@ -31,7 +31,7 @@ ghi | [[Ghi kết quả]] | Bấm ngay khi vừa gác máy.
 
 Chưa biết bắt đầu từ ai thì nhìn thẻ [[Việc kế tiếp]] ở đầu màn. Đó là khách nên làm trước nhất.
 
-Dự án Msmile có thêm hàng [[Nhóm khách]] ngay trên danh sách. Bấm một ô là chỉ còn việc của nhóm đó, bấm lại để xem hết:
+Có dự án bán hàng bật thêm hàng [[Nhóm khách]] ngay trên danh sách. Bấm một ô là chỉ còn việc của nhóm đó, bấm lại để xem hết:
 
 - Khách cũ chăm lại: lần nhận hàng gần nhất đã hơn {{du_an/msmile/gop.py:MOC_NHOM_MUA[0]}} ngày, hôm nay có việc gọi hoặc nhắn.
 - Khách mới nhận hàng: nhận hàng trong khoảng đó.

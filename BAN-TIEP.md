@@ -1,37 +1,23 @@
-# 14.7: chênh lệch giảm giá Msmile có lũy kế theo kỳ; kèm 14.6 Dashboard Msmile có phần Quản trị; 14.5 số theo kỳ 15 tới 14; 14.4 nhóm khách ở Việc hôm nay; 14.3 link tới màn vừa đổi; 14.2 màn Điều hành, Số liệu; 14.1 lương không đổi khi sửa ca sau chốt công; 14.0 chênh lệch giảm giá
+# 14.8: nhóm chat các đội AI giao việc cho người thật; kèm 14.7 chênh lệch giảm giá Msmile có lũy kế theo kỳ
 
-Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới. Phần 14.5 chỉ thêm mốc chọn ngày, không đổi cách tính.
+Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng mới. Phần đổi luật lương, phép của 14.1 đã chạy trên trang chính từ bản trước.
 
 **Cập nhật**
+- Nhóm chat của bốn đội AI: việc cần người làm được giao cho đúng người phụ trách của dự án đó, tin nêu dự án, việc gì, số đo lúc nào. Người đó bấm Tôi nhận thì mới tính là đã giao, không nhận được thì bấm trả lại kèm lý do. [màn: chat-nb; dự án: trung-tam]
+- Chủ hệ thống chọn người phụ trách cho từng đội, từng dự án ở Phòng Công nghệ, thẻ Báo cáo đội AI. Đổi người lúc nào cũng được, người mới nhận chuông ngay. [màn: phong-lap-trinh; dự án: trung-tam]
+- Mỗi người chỉ có một dòng chuông cho các việc đang chờ mình nhận, bấm vào là mở đúng việc mới nhất. [màn: chat-nb; dự án: trung-tam]
 - Đơn hàng: bấm ô Chênh lệch giảm giá thấy thêm Lũy kế của kỳ, cộng dồn từ ngày 15 tới ngày cuối đang xem. Sang kỳ mới thì tự đổi. Lọc theo nhân viên, Page thì lũy kế cũng theo. [màn: don; dự án: msmile]
-- Dashboard: người quản lý có thêm hàng ô số và việc nên xem trước ở đầu màn, phía dưới là báo cáo Hiệu quả sale, Chi phí ads, Hoa hồng ước tính, Đơn nợ chưa đi hàng, Mã bán chạy và Tiến độ tháng. Bấm ô số là xuống đúng báo cáo. [màn: dashboard; dự án: msmile]
-- Chọn ngày: Msmile có thêm Kỳ này và Kỳ trước, ghi rõ số kỳ. Kỳ chạy từ ngày 15 tới ngày 14 tháng sau, kỳ 11 là 15/12/2026 tới 14/01/2027. Có ở mọi màn có nút chọn ngày. [màn: don; dự án: msmile]
-- Việc hôm nay: thêm hàng Nhóm khách ngay trên danh sách, gồm Khách cũ chăm lại, Khách mới nhận hàng, Khách VIP, Khách vấn đề, Khách đăng ký chuyển hoàn. Mỗi ô có số việc, bấm là ra đúng danh sách đó, bấm lại là bỏ lọc. Mỗi dòng việc có nhãn nhóm. Việc giao hàng của khách đang vướng hoặc đang chuyển hoàn hiện ngay khi bấm nhóm, không đợi tới hẹn. [màn: viec; dự án: msmile]
-- Duyệt bản mới: mỗi mục có nút mở đúng màn vừa đổi ở thẻ mới, hộp duyệt còn nguyên. Mục đổi ở nhiều nơi thì bấm vào để thấy đủ nút. Lên bản rồi vẫn bấm được trong Lịch sử Golive. [màn: suc-khoe; dự án: trung-tam]
-- Màn Điều hành mới, đứng đầu nhóm Điều hành trong menu Trung tâm: một câu kết luận tháng này, sáu ô số, việc nên xử lý trước, từng dự án, đội phần mềm và hệ thống. Bấm là tới đúng chỗ làm. Mỗi khối ghi giờ lấy số, chỗ nào chưa có số thì ghi rõ. [màn: dieu-hanh; dự án: trung-tam]
-- Màn Kiểm tra dữ liệu đổi tên thành Số liệu: so cùng một con số giữa Trung tâm và từng dự án, gom các chỗ lệch theo gốc, cho biết số nào tin được. Lệch chắc thì tự thành việc chờ bạn duyệt, mỗi gốc một việc, nhiều nhất 5 việc một ngày. [màn: kiem-so; dự án: trung-tam]
-- Việc chờ làm có ngăn Chưa ai làm: việc đã giao quá 15 phút không có dấu vết nào, hoặc im quá 3 giờ. Một nút đưa các việc đó về Sẵn sàng giao, CRM không tự giao lại. [màn: phong-lap-trinh; dự án: trung-tam]
-- Các màn của Phòng Công nghệ và Phòng AI đếm Đang làm như nhau. Việc không ai làm đứng ở Sắp làm. [màn: lo-trinh, phong-lap-trinh; dự án: trung-tam]
-- Cấu trúc mã: chỗ hỏng đã nằm trong một việc đang mở thì không giao thành việc thứ hai. [màn: cau-truc; dự án: trung-tam]
-- Chốt công xong thì sửa ca không làm đổi lương của tháng đó nữa, kể cả khi lương chưa duyệt. [màn: bang-luong; dự án: trung-tam]
-- Đổi ca thì đơn nghỉ đang chờ và đã duyệt tự tính lại số công, phép còn lại đổi theo, mỗi người nhận một tin. Tháng đã chốt giữ nguyên. [màn: don-tu; dự án: trung-tam]
-- Tóm tắt buổi sáng: Giám đốc chỉ nhận số của dự án mình tham gia. Chưa tham gia dự án nào thì không nhận. [màn: cai-dat-ht; dự án: trung-tam]
-- Hồ sơ khách: nút Nhắn có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, bấm là mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. [màn: khach; dự án: msmile]
-- Đơn hàng: thêm ô Chênh lệch giảm giá sau ô Đã hủy, cho biết sale giảm quá quy định bao nhiêu phần trăm doanh số chốt. Đạt 9% thì ô chuyển đỏ. Giá sau giảm làm tròn về nghìn đồng. Bấm vào ô để xem chi tiết. [màn: don; dự án: msmile]
-- Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile, thezela]
-- Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
-- Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
 **Đã sửa lỗi**
-- Đơn hàng: chọn Tháng trước, Quý trước trên máy tính nhỏ thì nút ngày hết bị ô bên cạnh đè mất chữ.
-- Tổng quan: có dự án đặt mục tiêu mà chưa bán đơn nào thì cả công ty bị tính hụt nhiều hơn thật. Nay ghi Chưa có số và nêu tên dự án đó, từng dự án khác vẫn có dự báo riêng. [màn: tong-quan; dự án: trung-tam]
-- Dashboard An Cung bị ghi lỗi lặp lại trong Sổ lỗi do lượt tính sẵn chạy ngầm. Người mở màn không gặp lỗi này, số liệu không đổi.
+- Nhóm chat các đội AI nhắn việc chung chung, ghi đang làm mà không có ai nhận. [màn: chat-nb; dự án: trung-tam]
+- Hai bài hướng dẫn nhắc thẳng tên một dự án.
 
 **Lỗi phát hiện, chưa sửa**
+- Nhóm chat: ba loại tin Việc ngày, Điểm việc, Tổng kết không ẩn lại tên dự án khi có người mới vào nhóm. Tin cũ quá 30 ngày cũng vậy.
+- Nhóm chat: người bị chuyển việc đi khi chưa bấm nhận thì không có chuông riêng, dòng chờ nhận của họ tự hết.
 - Việc hôm nay Msmile: khách vừa nhận hàng đổi mà đơn gốc đã quá 30 ngày thì vẫn nằm ở Khách cũ chăm lại, vì CRM không tính đơn Đổi là lần mua mới.
 - Điều hành: ngày 2, 3 đầu tháng, dự án nghỉ bán ngày 1 bị dự báo gần 0. Câu đầu màn có ghi còn sớm để kết luận, dòng của dự án thì chưa nhắc.
 - Số liệu: việc hôm nay đã loại, số khớp lại rồi lệch lần nữa trước khi máy kịp so ngày đó thì không ra việc mới.
-- Nhóm chat các đội AI còn nhắn việc chung chung cho nhân sự AI mà không giao cho người thật. Chủ dự án đã duyệt cách sửa ngày 02/01, đang làm, chưa có trong bản này.
 - Bài sửa theo lời khách: màn duyệt trong dự án có nhắc, phiếu duyệt mở từ Trung tâm chưa nhắc.
 - Hai người cùng ghi khó khăn, giải pháp của một hạng mục trong cùng một giây thì người sau có thể đè người trước.
 - Khách thuê hết hạn không tải được bảng dữ liệu của mình, dù đặc tả hứa vẫn lấy được. Đang là một ý chờ bạn nhận ở Hội đồng phản biện.
@@ -39,6 +25,7 @@ Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
+- Nhóm chat giao người thật mới thử bằng dữ liệu dựng. Lên rồi cần chọn người phụ trách cho từng đội, từng dự án. Chưa chọn thì mỗi ngày nhóm chỉ có một tin đếm số việc.
 - Phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng là ước tính của công ty trên doanh thu quảng cáo, CRM chưa có mức hoa hồng của từng sale.
 - Kỳ này của Msmile ở Dashboard so với số ngày liền trước, chưa so với cùng đoạn của kỳ trước.
 - Nhóm khách ở Việc hôm nay mới thử bằng dữ liệu dựng. Lên rồi cần mở từng nhóm xem có đúng khách không, nhất là nhóm chuyển hoàn vì dựa vào trạng thái hãng vận chuyển báo về.
