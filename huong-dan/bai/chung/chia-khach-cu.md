@@ -66,7 +66,7 @@ Có 39 khách ở ba nhóm nên chia trước. Đội 5 người, mỗi người
 
 ## Theo dõi đợt đã chia
 
-Bảng [[Các đợt đã chia]] ở cuối màn cho biết mỗi đợt đã gọi được bao nhiêu, bao nhiêu khách mua lại và doanh số. Đợt nào ghi Trễ thì hỏi người nhận đang vướng gì.
+Bảng [[Các đợt đã chia]] ở cuối màn cho biết mỗi đợt đã gọi được bao nhiêu, bao nhiêu khách mua lại và doanh số. Doanh số đếm cùng cách với màn Báo cáo, nên đơn còn chờ xác nhận chưa được cộng ở dự án để riêng đơn chờ. Đợt nào ghi Trễ thì hỏi người nhận đang vướng gì.
 
 Chia nhầm thì bấm [[Thu hồi]]. Chỉ khách chưa ai gọi mới bị lấy lại. Khách đã gọi hoặc đã có đơn vẫn thuộc về sale đó.
 

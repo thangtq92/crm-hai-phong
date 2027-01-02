@@ -169,20 +169,33 @@ def du_bao(so, nay, dau):
 
 def _thang(x, ds, dat):
     nay = hom_nay()
-    mung1, theo, thieu = nay[:8] + '01', [], False
+    mung1, theo, thieu, chua_du, chua_bao, da_tat = nay[:8] + '01', [], False, [], [], []
     for d in ds:
-        if 'doanh_so' not in d['ky']:  # dự án không nộp doanh số
+        if 'doanh_so' not in d['ky'] and d['luc']:  # dự án không nộp doanh số. Chưa gom được lần nào thì chưa biết, phải tính là thiếu
             continue
         did = d['id']
         so = {r[0]: r[1] for r in x.db.execute("SELECT ngay,gia_tri FROM so_ngay WHERE du_an_id=? AND khoa='doanh_so' AND ngay BETWEEN ? AND ?", (did, min(mung1, _cong(nay, -28)), nay))}
         dau = x.db.execute("SELECT MIN(ngay) FROM so_ngay WHERE du_an_id=? AND khoa='doanh_so'", (did,)).fetchone()[0]
         mt = dat(d['ma'])['muc_tieu']
+        du, tat, ten = gom.du_toi(d['luc'], nay), d.get('tat', False), d.get('ten') or d['ma']
+        t = {'ma': d['ma'], 'da': round(sum(v for n, v in so.items() if n >= mung1)) if gom.co_phan(d['luc'], mung1) else None, 'du_bao': du_bao(so, nay, dau) if du and not tat else None, 'muc_tieu': mt, 'tat': tat}
+        theo.append(t)
+        if tat:  # dự án đã tắt không bán tiếp: không vào dự báo, mục tiêu, và không làm dự án khác mất dự báo
+            da_tat.append(ten)
+            continue
         thieu |= mt is None
-        # Dự án tắt từ hôm trước thì số còn thiếu ngày, đừng dự báo
-        theo.append({'ma': d['ma'], 'da': round(sum(v for n, v in so.items() if n >= mung1)), 'du_bao': du_bao(so, nay, dau) if d['luc'][:10] >= nay else None, 'muc_tieu': mt})
-    db = [t['du_bao'] for t in theo if t['du_bao'] is not None]
+        if not du:
+            chua_du.append(ten)
+        if t['du_bao'] is None:
+            chua_bao.append((ten, du and not t['da']))
+    # Dự báo, mục tiêu chỉ gồm dự án đang bật. Còn dự án chưa dự báo được thì tổng dự báo để trống, không cộng phần còn lại thành số nhỏ hơn số đã bán.
+    # Dự án đủ số mà tháng này chưa bán đồng nào thì bỏ qua không làm lệch, chỉ ghi tên
+    db = [t['du_bao'] for t in theo if t['du_bao'] is not None] if all(i[1] for i in chua_bao) else []
+    bat, da = [t for t in theo if not t['tat']], lambda ds: sum(v) if (v := [t['da'] for t in ds if t['da'] is not None]) else None
+    # da gồm cả phần đã bán của dự án đã tắt; da_bat chỉ dự án đang bật, để so với dự báo và mục tiêu.
     # Tổng mục tiêu chỉ có nghĩa khi dự án nào cũng đã đặt, không thì đem so với tổng dự báo sẽ thành vượt giả
-    return {'thang': nay[:7], 'da': sum(t['da'] for t in theo) if theo else None, 'du_bao': sum(db) if db else None, 'muc_tieu': None if thieu or not theo else sum(t['muc_tieu'] for t in theo), 'theo': theo}
+    return {'thang': nay[:7], 'da': da(theo), 'da_bat': da(bat), 'du_bao': sum(db) if db else None, 'muc_tieu': None if thieu or not bat else sum(t['muc_tieu'] for t in bat), 'theo': theo,
+            'da_tat': da_tat, 'chua_du': chua_du, 'chua_bao': [i[0] for i in chua_bao]}
 
 
 # ---------- Con người ----------
@@ -250,7 +263,7 @@ def _nguoi(x, ds, so, thay):
         tt = 'khoa' if t and not t['hoat_dong'] else 'online' if i in dang else 'nghi' if nghi else 'dang_lam' if lam else 'vang_mat'
         kq[khoa] = {'tk': i, 'ten': ten, 'anh': t['anh'] if t else '', 'gioi': (n and n['gioi']) or (t['gioi'] if t else ''), 'phong': (n and n['phong']) or '',
                     'chuc': (n and n['chuc_danh']) or (nen.VAI[t['vai']] if t and t['vai'] != 'thanh_vien' else ''), 'kiem': kiem.get(n['id'], []) if n else [], 'tt': tt, 'dang_o': dang.get(i, ''), 'o_man': man.get(i, ''),
-                    'cuoi': max(cuoi.get(i, ''), vao.get(i) or ''), 'giay': giay.get(i, 0) if i else None, 'cong': c, 'cua': [], '_dem': bool(t['hoat_dong'] if t else n), '_chua': chua}
+                    'cuoi': max(cuoi.get(i, ''), vao.get(i) or ''), 'giay': giay.get(i, 0) if i else None, 'cong': c, 'cua': [], 'chua': [], '_dem': bool(t['hoat_dong'] if t else n), '_chua': chua}
         return kq[khoa]
     for t in tk.values():
         if t['hoat_dong']:
@@ -259,7 +272,10 @@ def _nguoi(x, ds, so, thay):
         if not n['tai_khoan_id']:
             le.setdefault(_khoa_ten(n['ten']), []).append(them(('nv', n['id']), None, n, n['ten']))
     for d in ds:
-        if isinstance(so[d['ma']], str):
+        if isinstance(so[d['ma']], str):  # dự án chưa trả lời: ghi vào người có hồ sơ ở đó, kẻo màn tưởng họ không bán hàng
+            for (did, _), i in noi.items():
+                if did == d['id'] and i in kq and d['ma'] not in kq[i]['chua']:
+                    kq[i]['chua'].append(d['ma'])
             continue
         for r in so[d['ma']]['nguoi']:
             o = {'ma': d['ma'], 'id': r.get('id')} | {k: r.get(k) for k in SO}
@@ -370,7 +386,7 @@ def canh(kq, sosanh, ngay_qua, man):
     for d in kq['du_an']:
         ma, ten, nay = d['ma'], d['ten'], d['nay'] or {}
         if d['loi']:
-            them('canh', ma, f'{ten}: chưa lấy được số', d['loi'], '#du-an' if h else '')
+            them('canh', ma, f'{ten}: đã tắt' if thang.get(ma, {}).get('tat') else f'{ten}: chưa lấy được số', d['loi'], '#du-an' if h else '')
         if d['pos']:
             p = _cach(d['pos'].get('luc')) if d['pos'].get('luc') else None
             if p is not None and p > 60:
@@ -451,7 +467,7 @@ def xem(x):
     nguoi, quan_so = _nguoi(x, [*ds, *dv], so, {'tt': 'Trung tâm', **{d['ma']: d['ten'] for d in [*ds, *dv]}})
     thieu = {d['ma'] for d in ra if d['truoc_thieu']}
     for n in nguoi:
-        if any(c['ma'] in thieu for c in n['cua']):
+        if n['chua'] or any(c['ma'] in thieu for c in n['cua']):
             n['tien_truoc'] = None
     kq = {'tu': tu, 'den': den, 'dang_moi': bool(dang), 'truoc': tq['truoc'], 'luc': bay_gio(), 'du_an': ra, 'nguoi': nguoi, 'quan_so': quan_so, 'chua_gan': [{'ma': d['ma'], **d['chua_gan']} for d in ra if d['chua_gan']],
           'luong': _luong(x, den[:7]), 'he_thong': _he_thong(x) if x.la('chu') else None, 'thang': _thang(x, ds, cua)}

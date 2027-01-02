@@ -23,10 +23,11 @@
 @media (max-width: 860px) { .tq-dau { grid-template-columns: minmax(0, 1fr); } .tq-lon { grid-template-columns: minmax(0, 1fr); padding: 16px; } .tq-ds > b { font-size: 29px; } .tq-buoc { gap: 12px; } .tq-buoc b { font-size: 16px; } .tq-buoc span { font-size: 12.5px; } .tq-so { grid-template-columns: 1fr 1fr; } .tq-dat { grid-template-columns: 1fr; } .tq-dich { gap: 12px; padding: 12px 14px; } .tq-nho, .tq-cv, .tq-tien { max-width: none; min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .tq-cham, .tq-cho { animation: none; } }
 /* Bảng theo ngày và dòng tổng */
-.tq-tong > td { background: #f8fafc; font-weight: 650; } .tq-chua { font-size: var(--chu-nho); font-weight: 400; }
+.tq-tong > td { background: #f8fafc; font-weight: 650; } .tq-chua { font-size: var(--chu-nho); font-weight: 400; } .tq-ds .tq-chua { color: inherit; font-size: 24px; } .tq-dich dd.tq-thieu { font-size: 13px; font-weight: 400; }
 .tq-ngay .chu-giai { margin-bottom: 8px; } .tq-ngay [data-bang] { margin-top: 12px; } .tq-ngay .tq-tong > td:first-child { padding-left: 8px !important; } .tq-ngay .tq-tong > td:last-child { padding-right: 8px !important; } .tq-ngay th:last-child, .tq-ngay td:last-child { padding-right: 8px !important; } .tq-ngay th:first-child, .tq-ngay td:first-child { padding-left: 8px !important; }
 @media (max-width: 860px) {
   .trang-tong-quan .o-so.chinh { grid-column: 1 / -1; } .bang.the .tq-tong { display: none !important; }
   .tq-ngay td, .tq-ngay th { padding-inline: 8px; }
  .tq-tong > td { background: none; }
 }
+.tq-ngay [data-hut] { pointer-events: none; fill: var(--vang-nhat); stroke: var(--vang); stroke-dasharray: 4 3; }

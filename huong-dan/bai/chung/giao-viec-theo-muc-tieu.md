@@ -95,7 +95,7 @@ Bấm nút ba chấm để sửa hoặc bỏ mục tiêu. Bỏ mục tiêu thì 
 
 Phần trăm tính theo con số kết quả, không theo số việc đã làm. Xong hết việc mà số không nhích nghĩa là chọn sai việc, cần đổi cách làm. Kết quả kiểu giữ giới hạn không cộng vào phần trăm, nhưng vượt mức thì mục tiêu không còn được tính là kịp nhịp.
 
-Số tự lấy cập nhật khoảng 10 phút một lần. Hết quý, CRM cập nhật thêm {{trung_tam/mt_so.py:THEM_NGAY}} ngày vì đơn cuối quý còn có thể hoàn.
+Số tự lấy cập nhật khoảng 10 phút một lần. Có dự án chưa lấy đủ số thì CRM giữ số lần trước, ghi lý do và tên dự án, không cộng thiếu. Hết quý, CRM cập nhật thêm {{trung_tam/mt_so.py:THEM_NGAY}} ngày vì đơn cuối quý còn có thể hoàn.
 
 :::quan-ly
 Điểm mục tiêu không tính vào lương. Gắn vào lương thì mọi người sẽ xin đặt đích thấp cho chắc.

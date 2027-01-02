@@ -6,6 +6,7 @@
    BD.ty([{ten,so,mau?}], {dang})   trả html: một thanh chia phần kèm chú giải và tỷ lệ
    BD.nhiet({hang:[..], cot:[..], so:[[..]], dang, ghi?})   trả html: bảng nhiệt, đậm = nhiều
    BD.tia([..], {rong,cao})   trả html: đường nhỏ không trục cho ô số
+   thieu: [[tên nguồn chưa đủ số] theo từng mốc], bỏ trống được: mốc đó có khung nét đứt và câu ghi tên, ô null không coi là 0. Dùng cho cot, duong. Màn nào dùng thì tự khai kiểu [data-hut] (mẫu: tong-quan.css)
    BD.bangSo({nhan, loat, dang, dau:'Ngày'})   trả html: "Xem bảng số" mở ra được, đặt dưới biểu đồ
    BD.tieu('Tên khối', {phu})   trả html: tên khối kèm icon theo việc          BD.ket([{muc, chu, phu, href}])   trả html: ba câu đọc nhanh đầu báo cáo
    BD.oVach(chữ, số, max)   trả html: ô bảng có thanh so sánh
@@ -35,7 +36,7 @@ const BD = (() => {
   const chuGiai = loat => html`<div class="chu-giai">${loat.map((l, i) => html`<span>${oMau(l, i)}${l.ten}</span>`)}</div>`;
 
   /* Khung chung cho cột và đường: trục, vùng chạm, ô chú thích, bàn phím */
-  function khung(host, { nhan, loat, dang = 'so', cao = 220, chong = false, moTa = '' }, veHinh) {
+  function khung(host, { nhan, loat, dang = 'so', cao = 220, chong = false, moTa = '', thieu = [] }, veHinh) {
     const n = nhan.length, tong = i => loat.reduce((t, l) => t + (l.so[i] || 0), 0);
     const max = Math.max(0, ...(chong ? nhan.map((_, i) => tong(i)) : loat.flatMap(l => l.so.map(v => v || 0))));
     const vs = truc(max, dang === 'so'), dinh = vs.at(-1), tren = 10, duoi = 24, goc = cao; let day = cao - duoi;
@@ -49,13 +50,14 @@ const BD = (() => {
       ve(noi, html`<svg width="${rong}" height="${cao}" tabindex="0" role="img" aria-label="${moTa || loat.map(l => l.ten).join(', ')}. Dùng phím mũi tên trái, phải để xem từng mốc">
         ${vs.map(v => html`<line class="ke" x1="${trai}" x2="${rong}" y1="${y(v)}" y2="${y(v)}"/><text x="${trai - 8}" y="${y(v) + 4}" text-anchor="end">${gon(dang, v, dinh)}</text>`)}
         ${nhan.map((_, i) => html`<rect class="vung" data-i="${i}" x="${trai + bang * i}" y="0" width="${bang}" height="${day}"/>`)}
-        <g pointer-events="none">${veHinh({ x, y, bang, day, trai, rong, dien: dien && !rongCu })}</g>
+        ${thieu.map((t, i) => t.length ? html`<path data-hut d="M${trai + bang * i} ${tren}h${bang}V${day}h${-bang}z"/>` : '')}<g pointer-events="none">${veHinh({ x, y, bang, day, trai, rong, dien: dien && !rongCu })}</g>
         ${nhan.map((t, i) => i % cach === 0 && x(i) < rong - 8 ? html`<text x="${x(i) + 18 > rong ? rong : x(i)}" y="${cao - 6}" text-anchor="${x(i) + 18 > rong ? 'end' : 'middle'}">${t}</text>` : '')}</svg>`);
     };
     const hien = i => {
       if (i < 0 || i >= n) return;
+      const hut = thieu[i]?.join(', ');
       $$('.vung', noi).forEach((r, k) => r.classList.toggle('dang', k === i)); dangO = i;
-      ve(tip, html`<b>${nhan[i]}</b>${loat.map((l, k) => html`<div>${oMau(l, k)}<span>${l.ten}</span><b class="so">${chu(dang, l.so[i])}</b></div>`)}${chong && loat.length > 1 ? html`<div><span>Tổng</span><b class="so">${chu(dang, tong(i))}</b></div>` : ''}`);
+      ve(tip, html`<b>${nhan[i]}</b>${loat.map((l, k) => html`<div>${oMau(l, k)}<span>${l.ten}</span><b class="so">${chu(dang, l.so[i])}</b></div>`)}${hut || chong && loat.length > 1 ? html`<div><span>Tổng${hut ? ', chưa đủ số của ' + hut : ''}</span><b class="so">${chu(dang, hut && loat.every(l => l.so[i] == null) ? null : tong(i))}</b></div>` : ''}`);
       tip.hidden = false;
       const giua = trai + bang * (i + .5), w = tip.offsetWidth;
       tip.style.left = Math.max(0, Math.min(host.clientWidth - w, giua + 14 + w <= host.clientWidth ? giua + 14 : giua - 14 - w)) + 'px';

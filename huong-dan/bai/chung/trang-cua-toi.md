@@ -121,7 +121,7 @@ Ban đầu phần này tắt. Chủ hệ thống bật ở Cài đặt hệ th�
 
 ## Chỗ ghi Chưa có số là gì
 
-CRM chỉ hiện số thật. Chỗ nào chưa lấy được số thì ghi [[Chưa có số]], không hiện 0 và không hiện số ví dụ. Trong biểu đồ 7 ngày, ngày chưa có số không tính vào trung bình. Khách mẫu, đơn mẫu để tập dùng cũng không tính vào đây.
+CRM chỉ hiện số thật. Chỗ nào chưa lấy được số thì ghi [[Chưa có số]], không hiện 0 và không hiện số ví dụ. Trong biểu đồ 7 ngày, ngày chưa có số không tính vào trung bình. Số công ty mà còn thiếu dự án thì vẫn hiện phần đã có, bằng số ở màn Tổng quan. Đầu trang ghi tên dự án thiếu và giờ lấy số gần nhất, và không so tăng giảm với kỳ trước. Ngày chưa đủ số cũng không tính vào trung bình 7 ngày. Dự án đã tắt thì ghi đã tắt. Khách mẫu, đơn mẫu để tập dùng cũng không tính vào đây.
 
 :::quan-ly
 Chủ hệ thống sửa câu của ngày ở Cài đặt hệ thống, mục [[Trang của tôi]]: bấm từng chủ đề để thêm hoặc sửa câu cho hợp với công ty.

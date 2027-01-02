@@ -123,8 +123,9 @@ def tinh(x):
     dung, (tu, den) = _muc_thu(b, that, khoa), mt_so.khoang(quy)
     con = mt_nhip.ngay_lam(max(tu, N.nay()), den, mt_nhip.ngay_le(tu, den)) or 1
     # Kỳ đang chạy thì chỉ còn phải làm phần còn thiếu trong những ngày còn lại
-    da = (mt_so.tinh('hm_nt' if dv else 'doanh_so', ma, tu, min(den, N.nay()))[0] or 0) if tu <= N.nay() else 0
-    thieu = max(dich - da, 0)
+    da, chua = mt_so.tinh('hm_nt' if dv else 'doanh_so', ma, tu, min(den, N.nay())) if tu <= N.nay() else (0, '')
+    loi = loi or chua  # chưa lấy được phần đã làm: da là None kèm lý do, các bước tính trên cả đích
+    thieu = max(dich - (da or 0), 0)
     kq = (tinh_dich_vu if dv else tinh_ban_le)(dung, thieu or dich * 1e-9, con)
     return {'loai': 'dich_vu' if dv else 'ban_le', 'that': that, 'dung': dung, 'thieu': [k for k in khoa if dung[k] is None], 'buoc': kq, 'da': da, 'con': con, 'du': not thieu, 'loi': loi,
             'ten': {k: CHINH[k] for k in khoa}, 'nhip': _nhip_cu(that, dv)}

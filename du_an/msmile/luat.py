@@ -3,6 +3,7 @@ import json
 
 from crm.core import cong_ngay, ngay_vn, one, rows, sua
 from crm.luat import Luat as Chung
+from crm.luat import bo_mau
 
 from . import gop, hang, mon_so, van_don_pos  # noqa: F401  mon_so tự khai vào san_so
 
@@ -85,7 +86,7 @@ class Luat(Chung):
         kq, moc = super().so_ngay(db, tu, den, ca_mau), nguon_so.MOC
         for r in db.execute(f"""SELECT ngay, SUM(don) don, SUM(tien) tien FROM (
               SELECT ngay, chot don, CASE WHEN chot=1 OR doi=1 THEN doanh_thu ELSE 0 END tien FROM ds_dong WHERE ngay<:moc AND ngay BETWEEN :tu AND :den
-              UNION ALL SELECT substr(o.created,1,10), o.loai<>'Đổi', o.total FROM orders o WHERE {nguon_so.TU_DON} AND substr(o.created,1,10) BETWEEN :tu AND :den) GROUP BY ngay""",
+              UNION ALL SELECT substr(o.created,1,10), o.loai<>'Đổi', o.total FROM orders o WHERE {nguon_so.TU_DON} AND {'1' if ca_mau else bo_mau(db)} AND substr(o.created,1,10) BETWEEN :tu AND :den) GROUP BY ngay""",
                             dict(moc=moc, tu=tu, den=den)):
             kq['ngay'][r['ngay']].update(don_moi=r['don'] or 0, doanh_so=r['tien'] or 0)
         cuoi = db.execute('SELECT MAX(ngay) FROM ds_dong WHERE ngay<?', (moc,)).fetchone()[0]

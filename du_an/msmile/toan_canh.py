@@ -1,5 +1,6 @@
 """Số của Msmile cho Tổng quan 360: bán hàng theo người lấy cùng nguồn với so_ngay, quảng cáo bằng đúng số tổng của màn Phân tích Ads."""
 from crm.core import bo_dau, ngay_vn, rows
+from crm.luat import bo_mau
 from crm.toan_canh import khach_cu
 
 from . import ads, ads_that, nguon_so
@@ -22,7 +23,7 @@ def ai_ban(nv, ten):
 def ban_theo_nguoi(db, tu, den):
     """Đơn POS Cake theo người bán của đơn; ngày trước nguon_so.MOC có trong bảng Doanh số cũ thì theo tên sale của bảng đó."""
     ds = rows(db.execute(f"""SELECT o.user_id id, '' ten, SUM(o.loai<>'Đổi') don, SUM(o.total) tien, SUM({khach_cu(db)}) lai FROM orders o
-        WHERE {nguon_so.TU_DON} AND substr(o.created,1,10) BETWEEN ? AND ? GROUP BY 1""", (tu, den)))
+        WHERE {nguon_so.TU_DON} AND {bo_mau(db)} AND substr(o.created,1,10) BETWEEN ? AND ? GROUP BY 1""", (tu, den)))
     nv = [(r['id'], bo_dau(r['name']).split()) for r in db.execute('SELECT id,name FROM users')]
     for r in db.execute(f"""SELECT d.sale ten, SUM(d.chot) don, SUM(CASE WHEN d.chot=1 OR d.doi=1 THEN d.doanh_thu ELSE 0 END) tien, SUM(d.chot=1 AND ({pt.SHEET.cu})) lai
             FROM ds_dong d WHERE d.ngay<? AND d.ngay BETWEEN ? AND ? GROUP BY 1""", (nguon_so.MOC, tu, den)):

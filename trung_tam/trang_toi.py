@@ -47,18 +47,21 @@ def _cong_ty(x, tu, den):
     nay, trong = hom_nay(), ','.join('?' * len(ids))
     ngay = {r[0]: r[1] for r in x.db.execute(f"SELECT ngay,SUM(gia_tri) FROM so_ngay WHERE khoa='doanh_so' AND ngay BETWEEN ? AND ? AND du_an_id IN({trong}) GROUP BY ngay", (_cong(nay, -6), nay, *ids))}
 
-    # Ngày chưa gom được thì None, không phải 0: chưa dự án nào có số của ngày đó, hoặc còn dự án đang chạy mà lượt lấy gần nhất là hôm trước
-    co = [d for d in ds if 'doanh_so' in d['ky']]
+    # Cùng cách với Tổng quan: cộng phần đã có, dự án chưa gom đủ thì ghi tên. Chỉ để trống (None, không phải 0) khi chưa dự án nào có số
+    co = [d for d in ds if 'doanh_so' in d['ky'] or not d['luc']]  # dự án không nộp doanh số thì không tính là thiếu
+    bat = [d for d in co if not d['tat']]
 
     def cua_ngay(n):
-        du = co and any(d['luc'][:10] >= n for d in co) and all(d['luc'][:10] >= n for d in co if d['trang_thai'] == 'chay')
-        return ngay.get(n, 0) if du else None
+        return ngay.get(n, 0) if any(gom.co_phan(d['luc'], n) for d in co) else None
 
     def tong(o, k):
-        v = [d[o][k] for d in ds if k in d[o]]
+        v = [d[o][k] for d in ds if d[o].get(k) is not None]
         return sum(v) if v else None
-    return {'tien': tong('ky', 'doanh_so'), 'don': tong('ky', 'don_moi'), 'khach': tong('ky', 'khach_moi'), 'tien_truoc': None if any(d['truoc_thieu'] for d in ds) else tong('truoc', 'doanh_so'),
-            'bay': [[n, None, cua_ngay(n)] for n in N.cac_ngay(_cong(nay, -6), nay)], 'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'tien': d['ky'].get('doanh_so'), 'don': d['ky'].get('don_moi'), 'nguon': d['nay'].get('nguon')} for d in ds],
+    bay = N.cac_ngay(_cong(nay, -6), nay)
+    return {'tien': tong('ky', 'doanh_so'), 'don': tong('ky', 'don_moi'), 'khach': tong('ky', 'khach_moi'), 'tien_truoc': None if any(d['truoc_thieu'] or d['lech_ky'] for d in ds) else tong('truoc', 'doanh_so'),
+            'thieu': [f"{d['ten']}: {gom.toi_luc(d['luc'])}" for d in bat if not d['du']], 'da_tat': [d['ten'] for d in co if d['tat'] and not d['du']],
+            'bay': [[n, None, cua_ngay(n)] for n in bay], 'bay_thieu': {n: v for n in bay if (v := [d['ten'] for d in bat if not gom.du_toi(d['luc'], n)])},
+            'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'tien': d['ky'].get('doanh_so'), 'don': d['ky'].get('don_moi'), 'du': d['du'], 'tat': d['tat'], 'nguon': d['nay'].get('nguon')} for d in ds],
             'dv': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'so': d['so'] and {k: d['so'][k] for k in ('tong', 'xong', 'tre')}} for d in tq['dv']]}
 
 

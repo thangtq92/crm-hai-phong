@@ -330,7 +330,8 @@ with May(8729) as m:
     for ma, ngay, khoa, so in (('thu', tu, 'doanh_so', 2000000), ('thu', '2026-12-27', 'doanh_so', 1000000), ('thu', tu, 'don_moi', 5), ('hai', tu, 'doanh_so', 500000),
                                ('thu', D._ngay(tu, -7), 'doanh_so', 2000000), ('thu', D._ngay(tu, -1), 'doanh_so', 99000000)):
         sql("INSERT OR REPLACE INTO so_ngay VALUES(?,?,?,?,'')", da[ma], ngay, khoa, so)
-    sql("INSERT OR REPLACE INTO so_nay(du_an_id,nay) VALUES(?,'{\"qua_han\":7,\"su_co_mo\":0}')", da['thu'])
+    for ma, nay_ in (('thu', '{"qua_han":7,"su_co_mo":0}'), ('hai', '{}')):  # hai dự án đã gom sáng 28/12, từ đó tới 30/12 chưa gom được lần nào
+        sql("INSERT OR REPLACE INTO so_nay(du_an_id,nay,khoa,luc) VALUES(?,?,?,'2026-12-28T06:00:00')", da[ma], nay_, '["doanh_so","don_moi","khach_moi","don_hoan"]')
     D.tom_tat('2026-12-28')
     D.tom_tat('2026-12-28')
     t, c_ = tin(b, 'tom_tat'), tin(chu, 'tom_tat')
@@ -338,7 +339,7 @@ with May(8729) as m:
     kt('Chủ và Ban lãnh đạo nhận một tin gộp mọi dự án', len(c_) == len(tin(gd, 'tom_tat')) == 1 and '3.500.000đ' in c_[0]['tieu'] and 'Dự án Hai: 500.000đ' in c_[0]['nd'], c_)
     kt('người khác không nhận số', not tin(a, 'tom_tat') and not tin(hr, 'tom_tat'))
     D.tom_tat('2026-12-30')
-    kt('ngày thường chỉ tính hôm qua', any(i['tieu'].startswith('Tóm tắt hôm qua: 0đ') for i in tin(b, 'tom_tat')), tin(b, 'tom_tat'))
+    kt('ngày thường chỉ tính hôm qua; chưa gom được hôm qua thì ghi chưa có số, không ghi 0đ', any(i['tieu'] == 'Tóm tắt hôm qua: chưa có số' for i in tin(b, 'tom_tat')) and not any(': 0đ' in i['tieu'] + i['nd'] for i in tin(b, 'tom_tat') + tin(chu, 'tom_tat')), tin(b, 'tom_tat'))
 
     # ---------- Thông báo theo từng dự án ----------
     sql('UPDATE thanh_vien SET mo=1 WHERE tai_khoan_id=?', tk['a'])

@@ -27,9 +27,10 @@
 
   /* Ngày chưa gom được thì x[2] là null: ghi Chưa có số, không vẽ thành 0 và không tính vào trung bình */
   const tong = ds => ds.reduce((t, x) => t + (x[2] || 0), 0);
-  const theBay = (bay, cty) => { const thieu = bay?.filter(x => x[2] == null).length; return bay ? Tam.tien({ icon: 'bieudo', ten: cty ? 'Doanh số công ty 7 ngày' : 'Doanh số 7 ngày của tôi', so: thieu === bay.length ? 'Chưa có số' : gonTien(tong(bay)), phu: thieu ? `chưa có số ${thieu} ngày` : '',
-    cot: bay.map(x => ({ nhan: x[0] === homNay() ? 'Hôm nay' : fmt.ngayNgan(x[0]), so: x[2] || 0, chu: x[2] == null ? 'Chưa có số' : fmt.tien(x[2]) })),
-    duoi: (() => { const co = bay.filter(x => x[2] != null); if (!co.length) return []; const max = co.reduce((a, b) => b[2] > a[2] ? b : a); return [[gonTien(tong(co) / co.length), 'trung bình ngày'], [gonTien(max[2]), max[2] ? 'cao nhất, ' + fmt.ngayNgan(max[0]) : 'cao nhất'], [`${co.filter(x => x[2] > 0).length}/${co.length}`, 'ngày có đơn']]; })() })
+  /* lech: {ngày: [dự án chưa gom trọn ngày đó]}, chỉ số công ty mới có. Ngày đó vẫn cộng phần đã có, nhưng không tính vào trung bình */
+  const theBay = (bay, cty, lech = {}) => { const do_ = bay?.filter(x => x[2] != null && lech[x[0]]).length, thieu = bay?.filter(x => x[2] == null).length; return bay ? Tam.tien({ icon: 'bieudo', ten: cty ? 'Doanh số công ty 7 ngày' : 'Doanh số 7 ngày của tôi', so: thieu === bay.length ? 'Chưa có số' : gonTien(tong(bay)), phu: [thieu && `chưa có số ${thieu} ngày`, do_ && `${do_} ngày chưa đủ`].filter(Boolean).join(', '),
+    cot: bay.map(x => ({ nhan: x[0] === homNay() ? 'Hôm nay' : fmt.ngayNgan(x[0]), so: x[2] || 0, chu: x[2] == null ? 'Chưa có số' : fmt.tien(x[2]) + (lech[x[0]] ? `, chưa đủ số của ${lech[x[0]].join(', ')}` : '') })),
+    duoi: (() => { const co = bay.filter(x => x[2] != null && !lech[x[0]]); if (!co.length) return []; const max = co.reduce((a, b) => b[2] > a[2] ? b : a); return [[gonTien(tong(co) / co.length), do_ ? 'trung bình ngày đủ số' : 'trung bình ngày'], [gonTien(max[2]), max[2] ? 'cao nhất, ' + fmt.ngayNgan(max[0]) : 'cao nhất'], [`${co.filter(x => x[2] > 0).length}/${co.length}`, 'ngày có đơn']]; })() })
     : Tam.the({ icon: 'bieudo', ten: cty ? 'Doanh số công ty 7 ngày' : 'Doanh số 7 ngày của tôi' }, html`<p class="mo tto-khong">Chưa có số.</p>`); };
 
   const theViec = V => { const nay = V.nay, tre = V.mo.filter(v => v.tre), ds = [...V.mo].sort((a, b) => (a.han > b.han) - (a.han < b.han)).slice(0, 5), tong = V.mo.length + V.chat.tong + V.cho_duyet.length;
@@ -38,7 +39,7 @@
 
   const theCong = D => D.cong ? Tam.the({ icon: 'lich', ten: 'Công tháng này tới hôm nay', nut: html`<a href="#bang-cong">Bảng công</a>` }, html`<div class="tto-cong">${Tam.vong({ pt: D.cong.chuan ? D.cong.cong * 100 / D.cong.chuan : 0, so: fmt.so(D.cong.cong), chu: D.cong.chuan ? `trên ${fmt.so(D.cong.chuan)} công` : 'công', mau: '#1c9a6c' })}
       <dl><div><dd class="so">${D.cong.chuoi}</dd><dt>ngày liền đúng giờ</dt></div><div><dd class="so">${fmt.so(D.cong.gio)}</dd><dt>giờ đã làm</dt></div><div><dd class="so ${D.cong.muon ? 'xau' : ''}">${D.cong.muon}</dd><dt>lần đi muộn</dt></div></dl></div>`)
-    : D.cty ? Tam.hang({ icon: 'hop', ten: 'Dự án trong kỳ', het: true, ds: [...[...D.cty.du_an].sort((a, b) => (b.tien || 0) - (a.tien || 0)).map(d => ({ ten: d.ten, phu: d.tien == null ? 'Chưa có số' : `${gonTien(d.tien)}, ${fmt.so(d.don)} đơn`, hinh: ttLogo(d) })),
+    : D.cty ? Tam.hang({ icon: 'hop', ten: 'Dự án trong kỳ', het: true, ds: [...[...D.cty.du_an].sort((a, b) => (b.tien || 0) - (a.tien || 0)).map(d => ({ ten: d.ten, phu: d.tien == null ? d.tat ? 'Đã tắt' : 'Chưa có số' : `${gonTien(d.tien)}, ${fmt.so(d.don)} đơn${d.tat && d.du === false ? ', đã tắt' : d.du === false ? ', chưa đủ kỳ' : ''}`, hinh: ttLogo(d) })),
       ...(D.cty.dv || []).map(d => ({ ten: d.ten, phu: d.so ? `${d.so.xong}/${d.so.tong} hạng mục xong${d.so.tre ? `, ${d.so.tre} trễ hạn` : ''}` : 'Chưa có số', hinh: ttLogo(d) }))] }) : '';
 
   const chuNguon = (ds, nay) => { const co = ds.filter(d => d.nguon); return co.length ? html`<p class="nguon-so">${co.map(d => html`<span>${d.ten}: nguồn ${d.nguon.chu}${nay && d.nguon.cho?.chu ? `. ${d.nguon.cho.chu}` : ''}</span>`)}</p>` : ''; };
@@ -55,8 +56,9 @@
           ${D.cty && D.so && (coMinh || q.xem === 'toi') ? html`<div class="tab" role="group" aria-label="Xem số của ai">${[['', 'Công ty'], ['toi', 'Của tôi']].map(([v, t]) => html`<button type="button" data-xem="${v}" aria-pressed="${String((q.xem || '') === v)}">${t}</button>`)}</div>` : ''}
           <div class="tab" role="group" aria-label="Kỳ xem">${KY.map(([v, t]) => html`<button type="button" data-ky="${v}" aria-pressed="${String(v === k)}">${t}</button>`)}</div>${App.me.tro_ly ? html`<button type="button" class="nut" data-hoi-dung>Hỏi cách dùng</button>` : ''}</div>
         ${hong.length ? html`<p class="tto-hong">${icon('canh')}${hong.map(d => d.ten).join(', ')} chưa trả lời, số dưới đây chưa gồm phần này.</p>` : ''}
+        ${xemCty && s.thieu?.length ? html`<p class="tto-hong" data-thieu>${icon('canh')}${s.tien == null ? 'Chưa có số của cả công ty' : 'Chưa gồm đủ số của mọi dự án'}. ${s.thieu.join('. ')}.</p>` : ''}${xemCty && s.da_tat?.length ? html`<p class="mo nho-chu" data-da-tat>${s.da_tat.join(', ')} đã tắt.</p>` : ''}
         ${s ? oSo(D, s, k) : html`<p class="mo tto-khong">Chưa có số. ${D.du_an.length ? 'Dự án của bạn chưa trả lời.' : 'Tài khoản của bạn chưa vào dự án nào.'}</p>`}${chuNguon(xemCty ? D.cty.du_an : D.du_an, k === 'nay')}
-        <div class="tto-giua">${Tam.luoi([theBay(xemCty ? D.cty.bay : D.bay, xemCty), coViec && Tam.the({ icon: 'viec', ten: 'Việc được giao' }, html`<p class="mo">Đang lấy việc…</p>`, 'cho'), theCong(D)].filter(Boolean))}</div>
+        <div class="tto-giua">${Tam.luoi([theBay(xemCty ? D.cty.bay : D.bay, xemCty, xemCty ? D.cty.bay_thieu : {}), coViec && Tam.the({ icon: 'viec', ten: 'Việc được giao' }, html`<p class="mo">Đang lấy việc…</p>`, 'cho'), theCong(D)].filter(Boolean))}</div>
         ${D.nguoi_moi === 'ql' ? nm : ''}<div data-khen></div><div data-tin-tuc></div><div data-vinh-danh></div>`);
       App.tinTuc($('[data-tin-tuc]', el)); /* không chờ: tin tức chậm hay không có mạng thì trang vẫn hiện như thường */
       const moi = D.nguoi_moi && taiJs('/tt/js/nguoi-moi.js').then(() => App.nguoiMoi($('[data-nguoi-moi]', el))).catch(e => { const h = $('[data-nguoi-moi]', el); if (h) h.textContent = 'Chưa lấy được phần Người mới. ' + e.message; });

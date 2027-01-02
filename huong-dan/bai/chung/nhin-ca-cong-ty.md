@@ -48,6 +48,19 @@ Tháng này bán 500.000.000đ, đã giao xong 320.000.000đ, đang trên đư�
 
 Chỗ ghi "chưa có" nghĩa là dự án đó không có nguồn cho số này, không phải bằng 0.
 
+### Khi một dự án chưa gửi được số
+
+CRM không coi số chưa lấy được là 0. Bạn sẽ thấy:
+
+- Ô của dự án đó ghi [[Chưa có số]], kèm giờ của lần lấy gần nhất.
+- Dưới doanh số có dòng [[Chưa gồm đủ số của]] và tên dự án. Lúc này màn không ghi tăng hay giảm so với kỳ trước.
+- Dự báo hết tháng ghi chưa có, kèm dòng [[Chưa dự báo được cho]] dự án nào. Từ đầu tháng và mục tiêu vẫn hiện, kèm tên dự án chưa đủ số.
+- Biểu đồ [[Từng ngày]] có khung nét đứt ở ngày chưa đủ số. Bấm vào ngày đó để xem tên dự án còn thiếu.
+- Dự án đã tắt thì ghi đã tắt, không tính là thiếu số. Dự báo và mục tiêu tháng chỉ gồm dự án đang bật. Từ đầu tháng vẫn gồm phần dự án đó đã bán.
+- Người bán ở dự án không trả lời thì ghi [[Chưa lấy được số của]] dự án đó, không ghi Không bán hàng.
+
+CRM tự lấy lại mỗi vài phút. Lát sau mở lại vẫn còn dòng nhắc thì báo người quản trị.
+
 ## Bước 2: So các dự án
 
 :::hinh so-tong-du-an Đổi góc nhìn ở góc trên bên phải

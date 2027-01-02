@@ -349,7 +349,11 @@ Khi `xong` không truyền thì mặc định `App.lamMoi()`.
 - `/noi-bo/so-ngay` thêm `chi_mau` (đúng khi kho mới chỉ có khách mẫu, lúc đó `nay` là {} và Trung tâm coi mọi số là chưa có) và `mau_xoa_luc` (lần xóa mẫu gần nhất, Trung tâm thấy mới hơn lượt lấy đủ thì lấy lại từ đầu).
 - `/noi-bo/toan-canh`: kho chỉ có mẫu thì các số bán hàng trong `nay`, `truoc` là None, `khach`, `ton` là None. Người mẫu chỉ còn trong `nguoi` khi đang đứng tên việc, đơn thật, và có `mau: 1`.
 - `Luat.so_ngay(db, tu, den, ca_mau=False)`: dự án ghi đè hàm này phải nhận thêm `ca_mau`.
-- GET /tt/api/trang-toi: `mau` luôn false; `cty.bay` có thể có None ở ngày chưa gom được.
+- GET /tt/api/trang-toi: `mau` luôn false; `cty.tien`, `don`, `khach`, `cty.bay` cộng phần đã có, cùng cách với Tổng quan, chỉ None khi không dự án nào có số. Thêm `cty.thieu`: [câu "<dự án>: số mới có tới 20:00 ngày 14/12"] của dự án đang bật chưa gom đủ kỳ, kể cả chưa gom lần nào; `cty.da_tat`: [tên dự án đã tắt, thiếu ngày trong kỳ]; `cty.bay_thieu`: {ngày: [tên dự án chưa gom trọn ngày đó]}; `cty.du_an[].du`, `.tat`. Kỳ này còn thiếu thì `tien_truoc` None.
+- GET /tt/api/tong-quan: mỗi dự án ở `ds` thêm `du` (đã gom đủ tới hết kỳ, `gom.du_toi`), `lech_ky` (kỳ này thiếu, đừng so tăng giảm), `tat` (Chủ hệ thống đã tắt, không tính là thiếu), `thieu_tu` (ngày đầu tiên của kỳ chưa gom trọn, '' nếu đủ); `dv` cũng có `tat`. Chưa gom được thì `hom_nay`, `ngay`, `ky`, `truoc` là None ở từng chỉ số, không phải 0.
+- GET /tt/api/toan-canh: `thang` thêm `chua_du`, `chua_bao` (tên dự án đang bật chưa đủ số, chưa dự báo được), `da_tat` (tên dự án đã tắt), `da_bat` (từ đầu tháng, chỉ dự án đang bật), `theo[].tat`. `du_bao`, `muc_tieu` chỉ gồm dự án đang bật; `da` vẫn gồm phần đã bán của dự án đã tắt, None khi chưa gom được gì trong tháng; còn dự án chưa dự báo được mà đã có bán, hoặc chưa đủ số, thì `thang.du_bao` None. `nguoi[]` thêm `chua`: [mã dự án người đó có hồ sơ mà lúc này không trả lời].
+- POST /tt/api/muc-tieu/tinh: chưa lấy đủ số đã làm thì `da` None, lý do ở `loi`.
+- GET /api/chia_khach: `dot[].da_mua`, `dot[].tien` theo `doanh_so.MUA`, `doanh_so.DON`, cùng điều kiện với Báo cáo.
 - GET /tt/api/viec/mau: `dau`, `dich` luôn None, thêm `chieu` (len, xuong).
 - POST /api/mau/tao: 409 khi dự án đã có khách thật.
 - GET /api/mau/co thêm `xoa`: {khach, don, nv, phieu, that, giu, giu_khach, ve_chua_giao} hoặc None. `giu_khach`: khách mẫu đã thành khách thật (đổi số, bỏ chữ (mẫu), hoặc có đơn người lên) nên được giữ cùng đơn đó; đơn mẫu cũ của họ vẫn xóa. GET /noi-bo/mau trả cùng dạng.

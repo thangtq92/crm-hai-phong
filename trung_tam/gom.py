@@ -149,6 +149,22 @@ def ky_truoc(tu, den):
     return (a - dt.timedelta(days=n)).isoformat(), (a - dt.timedelta(days=1)).isoformat()
 
 
+def du_toi(luc, den):
+    """Lượt gom lúc `luc` đã có trọn số tới hết ngày `den` chưa. Ngày đã qua thì phải gom từ hôm sau trở đi, hôm nay (hoặc sau đó) thì gom trong hôm nay.
+    Chưa đủ thì số 0, số thiếu không được hiện hay cộng như số thật. Mọi màn của Trung tâm dùng chung phép xét này."""
+    return bool(luc) and luc[:10] >= min(_cong(den, 1), hom_nay())
+
+
+def co_phan(luc, ngay):
+    """Lượt gom lúc `luc` đã chạm tới ngày này, dù có thể chưa trọn ngày. Không thì số của ngày đó là chưa biết."""
+    return bool(luc) and luc[:10] >= ngay
+
+
+def toi_luc(luc):
+    """'số mới có tới 20:00 ngày 31/12', hoặc 'chưa lấy được số lần nào'."""
+    return f'số mới có tới {luc[11:16]} ngày {luc[8:10]}/{luc[5:7]}' if luc else 'chưa lấy được số lần nào'
+
+
 def _ngay(s, md):
     if not s:
         return md
@@ -167,7 +183,8 @@ def xem(x):
 
 
 def tong_quan(x, cho=.8):
-    """cho: chờ số tươi tối đa bấy nhiêu giây. Dự án chưa có số nào thì luôn chờ 0,8 giây."""
+    """cho: chờ số tươi tối đa bấy nhiêu giây. Dự án chưa có số nào thì luôn chờ 0,8 giây.
+    Mỗi dự án: tat = Chủ hệ thống đã tắt, khác với đang bật mà chưa chạy; thieu_tu = ngày đầu tiên của kỳ chưa gom trọn, '' nếu đủ; du = đã gom đủ tới hết kỳ; chưa đủ thì hom_nay, ngay, và ky (khi cả kỳ chưa gom) là None chứ không phải 0. lech_ky: kỳ này còn thiếu nên đừng so tăng giảm; riêng dự án đã tắt từ trước cả kỳ so sánh thì vắng ở cả hai kỳ, phần còn lại vẫn so được."""
     nay = hom_nay()
     tu, den = _ngay(x.q.get('tu'), nay[:8] + '01'), _ngay(x.q.get('den'), nay)
     if tu > den or (dt.date.fromisoformat(den) - dt.date.fromisoformat(tu)).days > 366:
@@ -193,7 +210,7 @@ def tong_quan(x, cho=.8):
     for d in ds:
         s = so.get(d['id'])
         if d['loai'] == 'dich_vu':  # để riêng: các màn cộng doanh số, đơn, khách không bao giờ lẫn dự án không bán hàng
-            dv.append({k: d[k] for k in ('ma', 'ten', 'mo_ta', 'trang_thai')} | {'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'vao': d['ma'] in vao, 'luc': s['luc'] if s else '',
+            dv.append({k: d[k] for k in ('ma', 'ten', 'mo_ta', 'trang_thai')} | {'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'vao': d['ma'] in vao, 'tat': not d['bat'], 'luc': s['luc'] if s else '',
                       'so': json.loads(s['nay']).get('dich_vu') if s else None})
             continue
         khoa = json.loads(s['khoa']) if s else []
@@ -203,8 +220,18 @@ def tong_quan(x, cho=.8):
         for r in x.db.execute("SELECT ngay,khoa,gia_tri FROM so_ngay WHERE du_an_id=? AND ngay BETWEEN ? AND ? AND khoa IN('doanh_so','don_moi','khach_moi')", (d['id'], tu, den)):
             if r[1] in o:
                 o[r[1]][(dt.date.fromisoformat(r[0]) - dt.date.fromisoformat(tu)).days] = r[2]
+        luc = s['luc'] if s else ''
+        du = du_toi(luc, den)
+        if not du_toi(luc, nay):
+            h = dict.fromkeys(khoa)
+        if not co_phan(luc, tu):  # cả kỳ chưa gom được ngày nào
+            ky = dict.fromkeys(khoa)
+        if not co_phan(luc, ttu):
+            truoc = dict.fromkeys(khoa)
+        for k in o:
+            o[k] = [v if co_phan(luc, i) else None for i, v in zip(ngay, o[k])]
         kq.append({'ma': d['ma'], 'ten': d['ten'], 'mo_ta': d['mo_ta'], 'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'trang_thai': d['trang_thai'],
-                   'vao': d['ma'] in vao, 'luc': s['luc'] if s else '', 'dang_lay': d['ma'] in _dang, 'nay': json.loads(s['nay']) if s else {}, 'hom_nay': h, 'ky': ky,
+                   'vao': d['ma'] in vao, 'luc': luc, 'tat': not d['bat'], 'du': du, 'thieu_tu': '' if du else max(tu, luc[:10]), 'lech_ky': not du and bool(d['bat'] or co_phan(luc, ttu)), 'dang_lay': d['ma'] in _dang, 'nay': json.loads(s['nay']) if s else {}, 'hom_nay': h, 'ky': ky,
                    'truoc': truoc, 'truoc_thieu': ban[1] < ban[0] * .7, 'ngay': o,  # kỳ trước có bán quá ít ngày (dự án mới, dữ liệu chưa đủ) thì đem so sẽ ra mức tăng ảo
                    'ghi_chu': json.loads(s['ghi_chu']) if s else {}, 'tu_nguon': s['tu_nguon'] if s else ''})
     return {'tu': tu, 'den': den, 'truoc': [ttu, tden], 'ngay': ngay, 'ds': kq, 'dv': dv}

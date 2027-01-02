@@ -6,7 +6,7 @@ import logging
 import re
 import threading
 
-from . import du_an, nen, toan_canh
+from . import du_an, gom, nen, toan_canh
 from . import ns_nen as N
 from .nen import Loi, bay_gio, ghi, rows
 
@@ -143,6 +143,9 @@ def tinh(nguon, ma, tu, den, kho=None, nguoi=None):
         co = [r[0] for r in nen.db().execute(f"SELECT d.ten FROM du_an d LEFT JOIN so_nay s ON s.du_an_id=d.id WHERE d.ma IN({o}) AND (s.khoa IS NULL OR instr(s.khoa,?)=0)", (*ds, f'"{cot}"'))]
         if co:
             return None, f"{', '.join(co)} chưa có số này"
+        cu = [f"{r[0]}: {gom.toi_luc(r[1])}" for r in nen.db().execute(f'SELECT d.ten,s.luc FROM du_an d JOIN so_nay s ON s.du_an_id=d.id WHERE d.ma IN({o}) ORDER BY d.thu_tu,d.id', ds) if not gom.du_toi(r[1], den)]
+        if cu:  # thiếu ngày của một dự án mà vẫn cộng thì ra số thấp hơn thật
+            return None, f"Chưa lấy đủ số tới ngày {den[8:]}/{den[5:7]}. {'; '.join(cu)}"
         v = nen.db().execute(f'SELECT COALESCE(SUM(s.gia_tri),0) FROM so_ngay s JOIN du_an d ON d.id=s.du_an_id WHERE d.ma IN({o}) AND s.khoa=? AND s.ngay BETWEEN ? AND ?', (*ds, cot, tu, den)).fetchone()[0]
         return round(v / 1e6 if cot == 'doanh_so' else v, 1), ''
     tong, mau = 0, 0

@@ -77,6 +77,15 @@ def kiem(t):
     if d['qc']:  # Msmile xem quảng cáo ở màn riêng
         ok('Nguồn bán: đơn của chiến dịch cũng bỏ đơn chờ', [(c['so_don'], c['tien']) for c in d['qc']['ds']] == [(1, 220000)], d['qc'])
 
+    # ---------- Kết quả đợt chia khách ----------
+    t.sql("INSERT INTO chia_dot(id,luc,user_id,moi_ngay,tu,den) VALUES(1,?,1,10,?,?)", ng(-2) + 'T00:00:00', ng(-2), ng(0))
+    for (kh,) in t.sql("SELECT id FROM customers WHERE phone IN('0916000001','0916000002','0916000003')"):
+        t.sql("INSERT INTO chia_khach(dot,customer_id,owner_id,nhom,ngay) VALUES(1,?,?,'chua_mua',?)", kh, t.id1, ng(-2))
+    d = ql.get('chia_khach')[1]['dot'][0]
+    ok('Chia khách: doanh số của đợt bằng Báo cáo, không cộng đơn chờ xác nhận', (d['so'], d['tien'], d['da_mua']) == (3, *cap), d)
+    t.sql('DELETE FROM chia_khach')
+    t.sql('DELETE FROM chia_dot')
+
     # ---------- Khách cũ mua lại ----------
     n = tc['nay']
     ok('khách cũ mua lại: chỉ đếm đơn đã tính vào doanh số', [n[k] for k in ('don_dem', 'khach_mua', 'don_cu', 'tien_cu')] == [1, 1, 0, 0], n)

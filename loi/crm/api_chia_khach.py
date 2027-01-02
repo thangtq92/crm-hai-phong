@@ -10,7 +10,7 @@ from collections import Counter
 
 from . import du_an, khach_cu, rules
 from .core import MOC_CSKH, Loi, bay_gio, bo_dau, chen, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, route, rows, sua
-from .doanh_so import CON_HIEU_LUC, nhap
+from .doanh_so import DON, MUA
 from .khach_cu import LIEN_HE, NGAY_MUA, TEN, cach, nhom, nguoi_nhan
 
 TOI_DA = 2000    # khách mỗi đợt
@@ -122,11 +122,11 @@ def tong(x):
         o['hang'][c['hang']] += 1
     giu = dict(db.execute('SELECT owner_id,COUNT(*) FROM customers WHERE owner_id IS NOT NULL AND trong_kho=0 AND dnc=0 GROUP BY 1').fetchall())
     viec = dict(db.execute(f"SELECT owner_id,COUNT(*) FROM tasks WHERE status='cho' AND kind IN({LIEN_HE}) AND due<=? GROUP BY 1", (hom_nay(),)).fetchall())
-    # Kết quả từng đợt chỉ tính việc xảy ra sau lúc chia; khách đã chuyển người vẫn tính cho đợt
+    # Kết quả từng đợt chỉ tính việc xảy ra sau lúc chia; khách đã chuyển người vẫn tính cho đợt. Đơn nào được tính: cùng điều kiện với Báo cáo
     dot = rows(db.execute(f"""SELECT d.id,d.luc,d.moi_ngay,d.tu,d.den,u.name nguoi_chia,COUNT(k.customer_id) so,COALESCE(SUM(k.thu_hoi),0) thu_hoi,
           COALESCE(SUM(k.thu_hoi=0 AND EXISTS(SELECT 1 FROM activities a WHERE a.customer_id=k.customer_id AND a.type='lien_he' AND a.created>=d.luc)),0) da_goi,
-          COALESCE(SUM(k.thu_hoi=0 AND EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=k.customer_id AND o.loai<>'Đổi' AND o.{CON_HIEU_LUC} AND NOT {nhap()} AND o.created>=d.luc)),0) da_mua,
-          COALESCE(SUM((SELECT SUM(o.total) FROM orders o WHERE k.thu_hoi=0 AND o.customer_id=k.customer_id AND o.loai<>'Đổi' AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND o.created>=d.luc)),0) tien
+          COALESCE(SUM(k.thu_hoi=0 AND EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=k.customer_id AND {MUA} AND o.created>=d.luc)),0) da_mua,
+          COALESCE(SUM((SELECT SUM(o.total) FROM orders o WHERE k.thu_hoi=0 AND o.customer_id=k.customer_id AND {DON} AND o.created>=d.luc)),0) tien
         FROM chia_dot d LEFT JOIN users u ON u.id=d.user_id LEFT JOIN chia_khach k ON k.dot=d.id GROUP BY d.id ORDER BY d.id DESC LIMIT 100"""))
     return {'nhom': [dict(khoa=k, ten=t, mo_ta=m, san=bool(s), **dem[k]) for k, t, m, s in khach_cu.ds_nhom() if k != 'xac_minh' or dem[k]['so']], 'cho': dem['cho']['so'], 'hang': {h: hang[h] for h in du_an.luat().HANG_KHACH},
             'nguoi': [u | dict(giu=giu.get(u['id'], 0), viec=viec.get(u['id'], 0)) for u in nguoi_nhan(db)], 'dot': dot, 'toi_da': TOI_DA, 'moi_ngay': khach_cu.MOI_NGAY,

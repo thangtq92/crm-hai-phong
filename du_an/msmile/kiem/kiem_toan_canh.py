@@ -51,6 +51,11 @@ kq['khop'] = [[x['nay'][k], sum(n[k] for n in x['nguoi']) + x['chua_gan'][k], su
 m, t = du_an.luat().ads_ma(db, 'bd1', ng(-11), ng(0)), p.tinh(db, ng(-11), ng(0), {'ma': 'BD1'}, cap='ma')['tong']
 kq['mot_ma'] = [[m['chi'], m['dt'], m['don']], [t['chi'], t['dt'], t['don']], du_an.luat().ads_ma(db, 'KHONGCO', ng(-11), ng(0))]
 db.execute("UPDATE fb_qc_ngay SET nguon='pos'"); kq['tam'] = goi('/noi-bo/toan-canh', **ky)['ads_nguon']
+# Khách mẫu có đơn: số nộp Trung tâm, số từng người không được đổi; màn trong dự án (ca_mau) thì vẫn thấy
+L, k5 = du_an.luat(), (ng(-5), ng(0)); ky_ = lambda **k: [sum(n[v] for n in L.so_ngay(db, *k5, **k)['ngay'].values()) for v in ('doanh_so', 'don_moi')]
+ng_ = lambda: [sum(n[v] for n in L.ban_theo_nguoi(db, *k5)) for v in ('tien', 'don')]
+truoc = [ky_(), ng_()]; db.execute("INSERT INTO customers(id,name,phone,created,updated,mau) VALUES(900,'Mẫu','0900900900',?,?,1)", (ng(-1), ng(-1))); don(-1, 1, 7000000, 900); db.commit(); core.xoa_nho()
+kq['mau'] = [truoc, [ky_(), ng_()], ky_(ca_mau=True)]
 print(json.dumps(kq))"""
 
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
@@ -79,5 +84,6 @@ ok('chỉ có Google Sheet: khớp tổng của màn Phân tích Ads', all(x == 
 ok('có Facebook: khớp tổng của màn Ads từ POS, Facebook', d['fb'][0][0] == d['fb'][0][1] and d['fb'][0][0][2] > 0, d['fb'])
 ok('nói rõ nguồn, giờ cập nhật, kỳ trước khác nguồn', d['fb'][1].startswith('Facebook, cập nhật 10:20') and 'Kỳ trước: Google Sheet' in d['fb'][1] and d['tam'].startswith('Chi phí tạm từ POS Cake'), (d['fb'][1], d['tam']))
 ok('thêm nhiều đơn vẫn khớp', all(len(set(x)) == 1 for x in d['khop']), d['khop'])
+ok('đơn của khách mẫu không vào số nộp Trung tâm, số từng người; màn trong dự án vẫn thấy', d['mau'][0] == d['mau'][1] and d['mau'][0][0] == d['mau'][0][1] and d['mau'][2] == [d['mau'][0][0][0] + 7000000, d['mau'][0][0][1] + 1], d['mau'])
 print(f'Đúng {so[0]}, sai {so[1]}')
 sys.exit(bool(so[1]))
