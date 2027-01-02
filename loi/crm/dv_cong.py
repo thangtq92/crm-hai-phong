@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 
-from . import dich_vu as dv, dv_hd_ky, dv_ht as ht, dv_mkt as M, dv_yc, nhan, nhan_dien
+from . import dich_vu as dv, dv_chia_lai, dv_hd_ky, dv_ht as ht, dv_mkt as M, dv_yc, nhan, nhan_dien
 from .core import Loi, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 
 MOI = 20
@@ -249,4 +249,4 @@ def quyen_moi(db, b, q):
         raise Loi('Không có người này trong danh sách phía khách', 404)
     chia = one(db.execute("""SELECT (SELECT COUNT(*) FROM dv_hm WHERE bo=0 AND chia=1) hm, (SELECT COUNT(*) FROM dv_hd WHERE bo=0 AND chia=1 AND tt>0) hd, (SELECT COUNT(*) FROM dv_cs WHERE bo=0 AND chia=1) cs,
         (SELECT COUNT(*) FROM dv_mc WHERE chia=1 AND tt=2 AND nd<>'') mc"""))
-    return {'duoc': True, 'dt': p | {'ten_vai': ht.VAI[p['vai']][0]}, 'chia': chia, 'tien': thay_tien(db)}
+    return {'duoc': True, 'dt': p | {'ten_vai': ht.VAI[p['vai']][0]}, 'chia': chia, 'tien': thay_tien(db), 'tien_doi': [] if thay_tien(db) else dv_chia_lai.doi_so(db)}

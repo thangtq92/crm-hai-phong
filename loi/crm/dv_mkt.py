@@ -34,6 +34,7 @@ CREATE INDEX IF NOT EXISTS dvkp_thang ON dv_kpi(thang, bo, thu_tu);
 CREATE INDEX IF NOT EXISTS dvrr_tt ON dv_rr(bo, loai, tt);
 CREATE INDEX IF NOT EXISTS dvho_ngay ON dv_hop(bo, ngay);
 CREATE INDEX IF NOT EXISTS dvnk_doi ON dv_nk(loai, doi_id, id);
+CREATE INDEX IF NOT EXISTS dvnk_tu_ve ON dv_nk(loai, doi_id, id) WHERE viec='Thôi cho khách xem, tự về nội bộ';
 """
 # cột thêm vào bảng cũ thì chỉ mục phải tạo sau khi đã thêm cột, xem core.mo_db
 core.CHI_MUC += """

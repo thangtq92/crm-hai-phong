@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv, dv_bai, dv_bct, dv_bh, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hd, dv_ht, dv_kpi, dv_tc_chuoi, dv_tc_luot, dv_thu, dv_trao_doi, dv_web_hen, dv_yc
+from . import bao_tin, dich_vu as dv, dv_bai, dv_bct, dv_bh, dv_chia_lai, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hd, dv_ht, dv_kpi, dv_tc_chuoi, dv_tc_luot, dv_thu, dv_trao_doi, dv_web_hen, dv_yc
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -143,7 +143,7 @@ def tin(db, moc=None):
         if u in ng.q:
             ds.append(bao_tin.mo('dv_rr', 'dv_rr', [u], ids, f'{len(ids)} rủi ro, vấn đề tới hạn xử lý', '', '#rui-ro?tt=den', 'Xem', 24 * 60))
     tro_ly = dv_tc_luot.tin(db, ng) + dv_tc_chuoi.tin(db, ng)
-    hop_tac, bct = list(_hop_tac(db, ng)), dv_bct.tin(db, ng)
+    hop_tac, bct = list(_hop_tac(db, ng)), dv_bct.tin(db, ng) + dv_chia_lai.tin(db, ng)
     ds += [t for _, t in hop_tac] + dv_bh.tin(db, ng) + tro_ly + bct
     cuoi, trao_doi = dv_trao_doi.moi(db, (moc or {}).get('td'), ng)
     return {'moc': {'td': cuoi}, 'tin': ds, 'su_kien': trao_doi, 'dau_ngay': [], 'nhan': {'dv_duyet': sorted({*duyet, *(u for t in bct for u in t['ai'])}), 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': sorted({*ng.co('hm_giao'), *(t['ai'][0] for t in nho)}), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted({*rr, *(u for u, _ in hop_tac)}), 'dv_cung': sorted({t['ai'][0] for t in cung + trao_doi}), 'dv_bh': ng.co('tri-thuc'), 'dv_tc': ng.co('lich-noi-dung'), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}

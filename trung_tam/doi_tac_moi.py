@@ -90,7 +90,7 @@ def tinh_trang(x, ma, dt_id):
     if not kq['duoc']:
         return {'duoc': False}
     p = kq['dt']
-    return {'duoc': True, 'mo': D.dang_mo(), 'chu': x.la('chu'), 'mau': bool(p['mau']), 'ten_vai': p['ten_vai'], 'chia': kq['chia'], 'tien': kq['tien']} | vao_moi(da['id'], p['id'], p['moc'])
+    return {'duoc': True, 'mo': D.dang_mo(), 'chu': x.la('chu'), 'mau': bool(p['mau']), 'ten_vai': p['ten_vai'], 'chia': kq['chia'], 'tien': kq['tien'], 'tien_doi': kq.get('tien_doi') or []} | vao_moi(da['id'], p['id'], p['moc'])
 
 
 def vao_moi(da_id, dt_id, moc):
@@ -151,10 +151,10 @@ def thu_hoi(x, ma, dt_id):
     nhat_ky(x.user['id'], 'Thu hồi cổng đối tác', f"{kq['dt']['ten']}, dự án {da['ten']}", ma)
 
 
-def dat_tien(x, ma, dt_id, bat):
+def dat_tien(x, ma, dt_id, bat, xac_nhan=None):
     da, _ = _phai_duoc(x, ma, dt_id)
     v = tai_khoan.vao_du_an(x.user, ma)
-    kq = du_an.goi(ma, 'POST', '/noi-bo/dv/cong-tien', {'nguoi': v['nguoi_id'] if v else 0, 'chu': x.la('chu'), 'bat': bat is True})
+    kq = du_an.goi(ma, 'POST', '/noi-bo/dv/cong-tien', {'nguoi': v['nguoi_id'] if v else 0, 'chu': x.la('chu'), 'bat': bat is True, 'xac_nhan': xac_nhan})
     nhat_ky(x.user['id'], 'Đổi phần tiền ở cổng đối tác', f"Dự án {da['ten']}: {'cho xem' if kq['tien'] else 'không cho xem'}", ma)
     return kq
 

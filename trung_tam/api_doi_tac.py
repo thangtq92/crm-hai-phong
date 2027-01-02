@@ -56,7 +56,8 @@ def thu_hoi(x):
 
 @route('POST', '/tt/api/doi-tac/tien')
 def dat_tien(x):
-    return M.dat_tien(x, x.body.get('da'), x.body.get('dt'), x.body.get('bat'))
+    """{da, dt, bat, xac_nhan: [khoa trong tien_doi đã xem lại]}"""
+    return M.dat_tien(x, x.body.get('da'), x.body.get('dt'), x.body.get('bat'), x.body.get('xac_nhan'))
 
 
 @route('GET', '/tt/api/doi-tac/xem')
