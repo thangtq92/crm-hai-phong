@@ -45,12 +45,14 @@
   /* ---------- Ngăn kéo hồ sơ ---------- */
   let dang = null; // { id, dlg, doi, d, luot, tab, ls }
 
-  /* Nhắn khách c: lời mẫu của việc t (nếu có), hội thoại Page, Zalo, tin nhắn điện thoại. dong: đóng hộp trước khi sang màn khác. sau: chạy khi nhắn xong quay lại (điện thoại) */
-  App.nhanKhach = (nut, c, t, { dong, sau }) => {
+  /* Nhắn khách c: lời mẫu của việc t (nếu có), hội thoại Page, Zalo, tin nhắn điện thoại. hoi: hội thoại gần nhất của khách ({id, lien_ket}), chưa có thì để tìm theo số. dong: đóng hộp trước khi sang màn khác. sau: chạy khi nhắn xong quay lại (điện thoại) */
+  App.nhanKhach = (nut, c, t, { dong, sau, hoi }) => {
     const mau = t && loiNhan(t), ra = d => { App.choGoi(sau); if (d.startsWith('sms:')) location.href = d; else open(d, '_blank', 'noopener'); };
     App.menu(nut, [
       mau && { ten: 'Chép lời nhắn mẫu', icon: 'chep', lam: () => { const loi = App.dienLoi(mau, c), thieu = loi.match(/\[[^\]]+\]/); return chep(loi, thieu ? `Đã chép tin nhắn. Nhớ điền ${thieu[0]} trước khi gửi` : 'Đã chép tin nhắn'); } },
-      App.duocVao('tin-nhan') && { ten: 'Tìm hội thoại trên Page', icon: 'tim', lam: () => { dong(); App.diToi('tin-nhan', { q: c.phone }); } },
+      hoi && { ten: 'Nhắn tin qua Pancake', icon: 'ra', lam: () => ra(hoi.lien_ket) },
+      hoi && { ten: 'Nhắn tin qua hội thoại trên CRM', icon: 'chat', lam: () => { dong(); App.diToi('tin-nhan', { id: hoi.id }); } },
+      !hoi && App.duocVao('tin-nhan') && { ten: 'Tìm hội thoại trên Page', icon: 'tim', lam: () => { dong(); App.diToi('tin-nhan', { q: c.phone }); } },
       { ten: 'Mở Zalo của khách', icon: 'chat', lam: () => ra('https://zalo.me/' + c.phone) },
       camUng() && { ten: 'Tin nhắn điện thoại', icon: 'goi', lam: () => ra('sms:' + c.phone) },
     ]);
@@ -333,7 +335,7 @@
       tai: () => tai(S),
       menu: b => App.menu(b, cacThaoTac(S)),
       chep: () => chep(S.d.khach.phone, 'Đã chép số điện thoại'),
-      nhan: b => App.nhanKhach(b, S.d.khach, S.d.viec.find(v => v.status === 'cho' && v.kind !== 'su_co'), { dong, sau: () => S.lam('ghi') }),
+      nhan: b => App.nhanKhach(b, S.d.khach, S.d.viec.find(v => v.status === 'cho' && v.kind !== 'su_co'), { dong, sau: () => S.lam('ghi'), hoi: S.d.hoi }),
       hen: () => { const t = viecHen(S.d); return t ? App.doiLich(viecDay(t), sau) : lam['them-viec'](); },
       'trang-thai': () => App.doiTrangThai({ ...S.d.khach, so_don: S.d.mua.so_lan }, '', sau),
       goi: () => { const t = viecToiHan(S.d), q = { khach: S.id }; if (t) q.viec = t.id; dong(); App.diToi('tro-ly', q); },

@@ -66,6 +66,7 @@ Phần này dành cho Quản trị nhân sự và Chủ hệ thống, trong tran
 
 - Mức phép chung lúc đầu là {{trung_tam/ns_nen.py:CAI_DAT[phep_nam]}} ngày một năm. Bấm [[Đổi mức chung]] để sửa.
 - Người vào làm giữa năm được tính phép theo số tháng làm việc.
+- Đổi ca của một người thì đơn nghỉ của họ tự tính lại số công theo ca mới. Ngày nghỉ thuộc tháng đã chốt công giữ nguyên, phép còn lại cũng vậy. Mở chốt thì tính lại.
 - Bấm vào tên một người để cộng, trừ phép hoặc đặt mức riêng.
 - Nhập đủ ngày lễ từ đầu năm. Ngày lễ vẫn hưởng lương, không ai phải gửi đơn nghỉ.
 :::

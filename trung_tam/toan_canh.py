@@ -187,9 +187,9 @@ def _thang(x, ds, dat):
         if not du:
             chua_du.append(ten)
         if t['du_bao'] is None:
-            chua_bao.append((ten, du and not t['da']))
+            chua_bao.append((ten, du and not t['da'] and not mt))
     # Dự báo, mục tiêu chỉ gồm dự án đang bật. Còn dự án chưa dự báo được thì tổng dự báo để trống, không cộng phần còn lại thành số nhỏ hơn số đã bán.
-    # Dự án đủ số mà tháng này chưa bán đồng nào thì bỏ qua không làm lệch, chỉ ghi tên
+    # Dự án chưa bán đồng nào: có mục tiêu thì mục tiêu đó vẫn nằm trong tổng, nên cũng để trống, không thì đem dự báo thiếu một dự án so với mục tiêu đủ dự án. Chưa đặt mục tiêu thì chỉ ghi tên
     db = [t['du_bao'] for t in theo if t['du_bao'] is not None] if all(i[1] for i in chua_bao) else []
     bat, da = [t for t in theo if not t['tat']], lambda ds: sum(v) if (v := [t['da'] for t in ds if t['da'] is not None]) else None
     # da gồm cả phần đã bán của dự án đã tắt; da_bat chỉ dự án đang bật, để so với dự báo và mục tiêu.

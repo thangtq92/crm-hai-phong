@@ -212,13 +212,14 @@ def cho_tra_loi(db, b, q):
 
 def so_kiem(db, b, q):
     """Kết quả Kiểm tra dữ liệu, chỉ số đếm: không có tên dòng, mã đơn hay tên người. Chưa kiểm được thì so, tien là None.
-    Phép đòi quyền xem giá vốn, chi phí thì không gửi tiền sang: Trung tâm không biết người xem có quyền đó ở dự án này không."""
+    Phép đòi quyền xem giá vốn, chi phí thì không gửi tiền sang: Trung tâm không biết người xem có quyền đó ở dự án này không.
+    bo: {mã phép: số dòng đang bỏ qua} của phép đã kiểm được, để Trung tâm phân biệt đã hết lệch với đang bỏ qua."""
     if du_an.DV:  # phép kiểm nói về đơn, tiền, khách: dự án Dịch vụ không có
-        return {'luc': '', 'dang': False, 'ds': []}
+        return {'luc': '', 'dang': False, 'ds': [], 'bo': {}}
     kiem_so.nap()
     ds = kiem_so.tom_tat(db)
     kin = {m for m, p in kiem_so.SO.items() if set(p.quyen) - {'don', 'xem_het'}}
-    return {'luc': max((d['luc'] for d in ds), default=''), 'dang': bool(kiem_so.dang()),
+    return {'luc': max((d['luc'] for d in ds), default=''), 'dang': bool(kiem_so.dang()), 'bo': {d['ma']: d['bo'] or 0 for d in ds if d['so'] is not None},
             'ds': [{k: d[k] for k in ('ma', 'ten', 'nhom', 'muc', 'tt', 'so', 'tien', 'loi', 'vi_sao', 'cach_sua')} | ({'tien': None} if d['ma'] in kin else {}) for d in ds]}
 
 

@@ -8,7 +8,7 @@ import time
 from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ns_chung import May  # noqa: E402
+from ns_chung import GOC, May  # noqa: E402
 
 A, D = '/tt/api/cau-truc', '/tt/api/so-yeu-cau/duyet'
 with May(8769) as m:
@@ -28,7 +28,7 @@ with May(8769) as m:
     s.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (time.strftime('%Y-%m-%dT%H'), 'trung-tam', 'GET /api/cau-truc/ds', 60, 60000, 3000, 4, json.dumps(o)))
     muc = 'tt|suc-khoe'
     han = time.time() + 40
-    while not (r := xem(chu, 'cn', muc)[1])['viec'] and time.time() < han:  # số chạy được nhớ một lúc
+    while not (r := xem(chu, 'cn', muc)[1]).get('viec') and time.time() < han:  # số chạy được nhớ một lúc; máy bận thì bản đọc mã chưa xong, trả câu báo chứ chưa có viec
         time.sleep(1)
     # Một đường hỏng dùng ở nhiều chức năng, một lỗi, một lần báo chậm, một lỗi cũ: số tổng chỉ đếm một lần
     s.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (time.strftime('%Y-%m-%dT%H'), 'trung-tam', 'GET /api/toi', 60, 600, 30, 16, json.dumps([60] + [0] * 13)))
@@ -87,6 +87,21 @@ with May(8769) as m:
     kt('giao xong có mã, vào thẳng ngăn Chờ đội nhận, báo chưa có khóa đọc', g[0] == 200 and g[1]['khoa_doc'] is False and any(x['id'] == g[1]['id'] for x in q.get(D + '?tt=hang&moi=50')[1]['ds']), g)
     lai = q.post(A + '/sua', than)
     kt('giao lần nữa thì báo mã cũ', lai[0] == 409 and g[1]['ma'] in lai[1]['loi'], lai)
+    # Ca thật 02/01/2027: một đường hỏng giao thành bốn việc ở bốn màn. Dựng hai màn cùng chạy qua GET /api/toi
+    viec_ = {f"tt|{f['id']}": [c.split(',')[0] for v_ in xem(q, 'cn', f"tt|{f['id']}")[1]['viec'] for c in v_['cho']] for f in dung}
+    hai = [k for k, c in viec_.items() if c == ['GET /tt/api/toi']][:2]
+    gui_ = lambda mu: q.post(A + '/sua', {'loai': 'cn', 'muc': mu, 'hoi': xem(q, 'cn', mu)[1]['hoi'], 'uu': 1})  # noqa: E731
+    mot, hai_ = gui_(hai[0]), gui_(hai[1])
+    kt('chỗ hỏng đã nằm trong việc đang mở thì màn khác không giao thành việc thứ hai', mot[0] == 200 and hai_[0] == 409 and mot[1]['ma'] in hai_[1]['loi'], (hai, mot, hai_))
+    sys.path.insert(0, GOC)
+    from trung_tam import ct_sua as CS  # noqa: E402
+    cho_ = lambda d, k='hỏng 2 trong 5 lượt', t='loi/x.py', n=3: f'{d}, {t} dòng {n}: {k}'  # noqa: E731
+    trung = lambda cu, moi: bool(CS._dau_cho(moi).search('   Ở: ' + cu))  # noqa: E731
+    kt('so chỗ hỏng: cùng đường khác dòng là một; khác phương thức, khác đường, khác kiểu thì không', [trung(a, b) for a, b in ((cho_('GET /api/don'), cho_('GET /api/don', n=9)), (cho_('POST /api/don'), cho_('GET /api/don')), (cho_('GET /api/don-hang'), cho_('GET /api/don')), (cho_('GET /api/don.csv'), cho_('GET /api/don')), (cho_('GET /api/don', 'lúc chậm 3000 ms'), cho_('GET /api/don')), ('Lỗi số 51, x, gặp 1 lần', 'Lỗi số 5, x, gặp 1 lần'), ('Lỗi số 5, x, gặp 1 lần', 'Lỗi số 5, x, gặp 9 lần'))] == [True] + [False] * 5 + [True])
+    q.post(D, {'viec': 'dat', 'ids': [mot[1]['id']], 'tt': 'loai'})
+    sau = gui_(hai[1])
+    kt('việc trước bị loại trừ thì giao được', sau[0] == 200, sau)
+    q.post(D, {'viec': 'dat', 'ids': [sau[1]['id']], 'tt': 'loai'})
     kt('màn biết mục nào đã giao', q.get(A + '/sua')[1]['da']['cn:' + muc]['ma'] == g[1]['ma'])
     kt('lấy được lệnh cho Claude', g[1]['ma'] in q.post(D, {'viec': 'gui', 'ids': [g[1]['id']]})[1]['chu'])
     q.post(D, {'viec': 'dat', 'ids': [g[1]['id']], 'tt': 'loai'})

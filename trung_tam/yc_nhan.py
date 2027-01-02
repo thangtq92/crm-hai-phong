@@ -105,6 +105,21 @@ def _qua_han(c, xong):
         FROM yc_muc m WHERE tt='gui' AND gui<>'' AND gui<=? AND nhan IN('','mo') AND phien<>'' AND id NOT IN(SELECT value FROM json_each(?)) ORDER BY id""", (LINK, LINK, moc, xong)))
 
 
+def rut(uid, ids, thay):
+    """Người bấm đưa việc về Chờ đội nhận. thay: {id: (gui, phien, nhan)} lúc xét, dòng nào đổi từ đó thì bỏ qua. Nhả chỗ của phiên cũ và ghi ve như soi(), nên giao lại được và phiên đó đọc trễ thì nhận ra. Trả số việc."""
+    from . import yc_giao_doi
+    luc, giu = bay_gio(), yc_giao_doi.dang_giao(ids)
+    with ghi() as c:
+        ds = [r for r in rows(c.execute("SELECT id,khoa,nguon,tt,gui,phien,nhan FROM yc_muc WHERE tt='gui' AND id IN(SELECT value FROM json_each(?)) ORDER BY id", (json.dumps(ids),)))
+              if (r['gui'], r['phien'], r['nhan']) == thay.get(r['id']) and r['id'] not in giu]
+        if ds:
+            c.execute("UPDATE yc_muc SET tt='hang',gui='',ve=CASE WHEN phien LIKE ? THEN ?||' '||phien ELSE '' END,phien='',nhan='' WHERE id IN(SELECT value FROM json_each(?))", (LINK + '_%', luc, json.dumps([r['id'] for r in ds])))
+            G.ghi_doi(c, ds, 'hang', uid, luc)
+            yc_phien_mo.nha({(r['phien'], r['id']) for r in ds})
+            nhat_ky(uid, 'Sổ yêu cầu', 'Đưa việc chưa ai làm về Chờ đội nhận: ' + ', '.join(Y.ma(r['id']) for r in ds))
+    return len(ds)
+
+
 def soi():
     """Vòng của thong_bao gọi mỗi phút. Không ai đọc: về Chờ đội nhận. Không chắc: giữ ngăn, báo một lần để người giao tự xem."""
     if goi_thue.LA_KHACH:

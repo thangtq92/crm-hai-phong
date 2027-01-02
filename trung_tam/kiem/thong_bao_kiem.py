@@ -332,11 +332,26 @@ with May(8729) as m:
         sql("INSERT OR REPLACE INTO so_ngay VALUES(?,?,?,?,'')", da[ma], ngay, khoa, so)
     for ma, nay_ in (('thu', '{"qua_han":7,"su_co_mo":0}'), ('hai', '{}')):  # hai dự án đã gom sáng 28/12, từ đó tới 30/12 chưa gom được lần nào
         sql("INSERT OR REPLACE INTO so_nay(du_an_id,nay,khoa,luc) VALUES(?,?,?,'2026-12-28T06:00:00')", da[ma], nay_, '["doanh_so","don_moi","khach_moi","don_hoan"]')
+    gd_id = sql("SELECT id FROM tai_khoan WHERE vai_he_thong='lanh_dao'")[0][0]
+    D.tom_tat('2026-12-28')
+    kt('Giám đốc chưa tham gia dự án nào thì không nhận số (YC-207)', not tin(gd, 'tom_tat') and len(tin(chu, 'tom_tat')) == 1)
+    sql("DELETE FROM tb_tin WHERE loai='tom_tat'")
+    sql('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id) VALUES(?,?,31)', gd_id, da['thu'])
     D.tom_tat('2026-12-28')
     D.tom_tat('2026-12-28')
     t, c_ = tin(b, 'tom_tat'), tin(chu, 'tom_tat')
     kt('quản lý dự án nhận số dự án mình, một lần', len(t) == 1 and '3.000.000đ' in t[0]['tieu'] and 'tăng 50%' in t[0]['nd'] and '7 việc quá hạn' in t[0]['nd'] and 'sự cố' not in t[0]['nd'], t)
-    kt('Chủ và Ban lãnh đạo nhận một tin gộp mọi dự án', len(c_) == len(tin(gd, 'tom_tat')) == 1 and '3.500.000đ' in c_[0]['tieu'] and 'Dự án Hai: 500.000đ' in c_[0]['nd'], c_)
+    kt('Chủ nhận một tin gộp mọi dự án', len(c_) == 1 and '3.500.000đ' in c_[0]['tieu'] and 'Dự án Hai: 500.000đ' in c_[0]['nd'], c_)
+    g_ = tin(gd, 'tom_tat')
+    kt('Giám đốc nhận một tin, chỉ cộng dự án mình tham gia', len(g_) == 1 and '3.000.000đ' in g_[0]['tieu'] and 'Dự án Thử' in g_[0]['nd'] and 'Dự án Hai' not in str(g_[0]) and '1 dự án' in g_[0]['nd'], g_)
+    that_, D.du_an.loai = D.du_an.loai, lambda ma: 'dich_vu' if ma == 'thu' else 'ban_le'
+    sql("UPDATE so_nay SET nay=json_set(nay,'$.dich_vu',json('{\"tong\":5,\"xong\":2}')) WHERE du_an_id=?", da['thu'])
+    sql("DELETE FROM tb_tin WHERE loai='tom_tat' AND tai_khoan_id=?", gd_id)
+    D.tom_tat('2026-12-28')
+    g_ = tin(gd, 'tom_tat')
+    D.du_an.loai = that_
+    sql("UPDATE so_nay SET nay=json_remove(nay,'$.dich_vu') WHERE du_an_id=?", da['thu'])
+    kt('Giám đốc chỉ tham gia dự án Dịch vụ thì nhận tiến độ, không có tiền', len(g_) == 1 and g_[0]['tieu'] == 'Tiến độ dự án' and 'xong 2 trên 5 hạng mục' in g_[0]['nd'] and 'đ.' not in g_[0]['nd'] and g_[0]['noi'] == 'Dự án của bạn', g_)
     kt('người khác không nhận số', not tin(a, 'tom_tat') and not tin(hr, 'tom_tat'))
     D.tom_tat('2026-12-30')
     kt('ngày thường chỉ tính hôm qua; chưa gom được hôm qua thì ghi chưa có số, không ghi 0đ', any(i['tieu'] == 'Tóm tắt hôm qua: chưa có số' for i in tin(b, 'tom_tat')) and not any(': 0đ' in i['tieu'] + i['nd'] for i in tin(b, 'tom_tat') + tin(chu, 'tom_tat')), tin(b, 'tom_tat'))
@@ -364,9 +379,11 @@ with May(8729) as m:
     r = a.get(T + 'tb?da=')[1]
     kt('lọc theo dự án', noi(a, '&da=thu') == ['thu'] and noi(a, '&da=hai') == ['hai'] and noi(a, '&da=chung') == [] and noi(a, '&da=la') == [] and sorted(d['ma'] for d in r['du_an']) == ['hai', 'thu'], r)
     chua = lambda u: u.get(T + 'tb/dem')[1]['chua']  # noqa: E731
+    assert a.post(T + 'tb/cach', {'loai': 'nhac_ca', 'bat': False})[0] == 200  # vòng nền nhắc chấm công xen vào giữa hai lần đếm thì số lệch
     truoc = chua(a)
     sql('UPDATE thanh_vien SET mo=0 WHERE tai_khoan_id=? AND du_an_id=?', tk['a'], da['hai'])
     kt('rút khỏi dự án thì không thấy, không đếm tin của dự án đó', noi(a) == ['thu'] and chua(a) == truoc - 1 and a.get(T + 'tb/day')[1]['chua'] == truoc - 1 and 'hai' not in cach(a)[1], (noi(a), chua(a), truoc))
+    a.post(T + 'tb/cach', {'loai': 'nhac_ca', 'bat': True})
     sql('UPDATE thanh_vien SET mo=1 WHERE tai_khoan_id=? AND du_an_id=?', tk['a'], da['hai'])
     kt('thêm lại thì thấy lại', sorted(noi(a)) == ['hai', 'thu'])
     # Luật riêng của dự án: b là quản lý của "thu", không phải của "hai"

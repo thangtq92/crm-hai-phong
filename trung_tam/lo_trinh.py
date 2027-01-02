@@ -30,6 +30,7 @@ TEN = {k: t for k, t, _ in MANG} | {KHAC: 'Việc khác'}
 _DO = [(k, re.compile(rf'\b(?:{c})\b')) for k, _, c in MANG]
 # Trạng thái của việc chưa xong: (nhóm, câu hiện trên màn)
 DANG = {'dang': 'Đang làm', 'vuong': 'Đang vướng', 'cho_len': 'Chờ lên bản', 'gui': 'Đã giao đội'}
+BO = 'Chưa ai làm'
 SAP = {'hang': 'Đã duyệt, chờ làm', 'moi': 'Chờ duyệt', 'cho_ban': 'Chờ bạn', 'tam': 'Để sau'}
 CHEP = 'Đã chép lệnh'  # ở ngăn Đã giao đội nhưng chưa có phiên nào nhận
 NHOM = ('xong', 'dang', 'sap')
@@ -105,7 +106,7 @@ def _cau(chu):
 
 def _gop(ds):
     """Việc đang làm cùng một câu hoặc cùng mã YC là một dòng, dù sổ chia nhiều phiếu hay yêu cầu gửi hai lần. Việc chờ người quyết thì giữ riêng vì mỗi mục phải bấm riêng.
-    Dòng gộp có thêm: cac_ma đủ mọi mã YC, cac_dong mã các phần còn lại, phan: [{ma, noi, chu, luc, ten_tt}] đủ các phần, kể cả phần đứng đầu."""
+    Dòng gộp có thêm: cac_ma đủ mọi mã YC, cac_dong mã các phần còn lại, phan: [{ma, noi, chu, luc, ten_tt}] đủ các phần, kể cả phần đứng đầu; luc_moi: lúc mới nhất trong các phần, để một phần vừa giao thì cả dòng không bị coi là bỏ; co_chep: có phần là lệnh chép tay."""
     nhom, ra = [], []
     for d in ds:
         if d['tt'] not in DANG:
@@ -119,8 +120,8 @@ def _gop(ds):
     for g in nhom:
         d = min(g['ds'], key=lambda x: UU_TIEN.index(x['tt']))
         if len(g['ds']) > 1:
-            phien = next((x['phien'] for x in g['ds'] if x.get('phien')), '')
-            d = {**d, 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': phien} if phien else {}),
+            co = max((x for x in g['ds'] if x.get('phien')), key=lambda x: (x.get('nhan', '')[:1].isdigit(), x.get('nhan', '')), default={})  # phiên đã đọc việc gần nhất, để cả nhóm không bị coi là chưa ai làm
+            d = {**d, 'luc_moi': max(max(x['luc'], x.get('tu', ''), x.get('luc_moi', '')) for x in g['ds']), 'co_chep': any(x['tt'] == 'gui' and not x.get('phien') for x in g['ds']), 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': co['phien'], 'nhan': co.get('nhan', '')} if co else {}),
                  'phan': [{'ma': x['ma'], 'noi': x['noi'], 'chu': (x.get('kq') or x['chu'])[:200], 'luc': x['luc'], 'ten_tt': x.get('ten_tt') or DANG[x['tt']]} for x in g['ds']]}
         ra.append(d)
     return [{k: v for k, v in d.items() if k != 'kq'} for d in ra]
@@ -132,9 +133,10 @@ def _mo():
     cac_ma: mã YC ghi trong dòng sổ, một dòng làm cho nhiều yêu cầu thì có đủ. tu: lúc bước cuối của dòng sổ xong, tức là lúc vào chặng đang đứng."""
     so = [d for d in map(S.da_len, S.doc()) if d['tt'] != 'xong' and d['kieu'] == 'yeu_cau']
     dang_lam = {int(m[3:]) for d in so if d['tt'] in DANG for m in d.get('duyet', [])}
-    muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
+    muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,nhan,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
     het = Y._da_xong() | dang_lam
     o_du_an = yc_tl_ghi.ids()  # đã duyệt thì nhân sự AI làm ở dự án, không vào hàng của đội phần mềm
+    vet = {r['id']: max(r['gui'], r['nhan'] if r['nhan'][:1].isdigit() else '') for r in muc if r['tt'] == 'gui'}  # lúc giao, lúc đội đọc của yêu cầu, kể cả yêu cầu không hiện vì dòng sổ đã đại diện
     muc = [r for r in muc if r['id'] not in het and not (r['tt'] in ('hang', 'gui') and r['id'] in o_du_an)]
     # dòng Chờ bạn làm cho một yêu cầu còn mở ở Duyệt việc: đội đang cầm mà hỏi lại thì giữ dòng sổ, còn lại quyết định nằm ở Duyệt việc
     cua, bo_so, bo_muc = {r['id']: r['tt'] for r in muc}, set(), set()
@@ -146,30 +148,38 @@ def _mo():
     muc = [r for r in muc if r['id'] not in bo_muc]
     # dòng Chờ bạn đã lấy sang Duyệt việc, kể cả đã loại trừ, thì quyết định nằm ở đó
     da_co = {r['khoa'][3:] for r in nen.db().execute("SELECT khoa FROM yc_muc WHERE khoa LIKE 'so:%' LIMIT ?", (TOI_DA_MUC,))}
-    ds = [{'tt': d['tt'], 'chu': d['hoi'], 'kq': d.get('ket_qua'), 'luc': d['luc'], 'noi': 'so', 'ma': d['id'], 'cac_ma': d.get('duyet', []), 'tu': max([d['luc'], *(b['luc'] for b in d.get('tien_trinh', []) if b.get('luc'))])}
+    ds = [{'tt': d['tt'], 'chu': d['hoi'], 'kq': d.get('ket_qua'), 'luc': d['luc'], 'noi': 'so', 'ma': d['id'], 'cac_ma': d.get('duyet', []), 'tu': max([d['luc'], *(b['luc'] for b in d.get('tien_trinh', []) if b.get('luc'))]),
+           **({'luc_moi': m} if (m := max((vet.get(int(i[3:]), '') for i in d.get('duyet', [])), default='')) else {})}
           for d in so if d['tt'] in DANG or d['id'] not in da_co and d['id'] not in bo_so]
-    ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {}), **({'phien': r['phien']} if r['phien'] else {'ten_tt': CHEP} if r['tt'] == 'gui' else {})} for r in muc]
+    ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {}), **({'phien': r['phien'], 'nhan': r['nhan']} if r['phien'] else {'ten_tt': CHEP} if r['tt'] == 'gui' else {})} for r in muc]
     ds, xep = _gop(ds), list(DANG) + list(SAP)
     ds.sort(key=lambda d: xep.index(d['tt']))  # trong một trạng thái giữ thứ tự có sẵn: việc duyệt trước đứng trước
     return [{'nhom': 'dang' if d['tt'] in DANG else 'sap', 'ten_tt': (DANG | SAP)[d['tt']], 'mang': mang(d['chu']), **d} for d in ds]
 
 
+def mo():
+    """Như _mo(), nhưng việc đã giao mà không dấu vết ai làm thì vào Sắp làm với chữ Chưa ai làm, cùng cách đếm với Đầu vào và Phòng AI."""
+    from . import pl_luong  # tệp đó đọc việc ở đây
+    ds = _mo()
+    return [d | {'nhom': 'sap', 'tt': 'bo', 'ten_tt': BO} if v['ngan'] == 'bo' else d for d, v in zip(ds, pl_luong.gan(ds))]
+
+
 # ---------- Cho màn ----------
 def tong():
-    gd, mo = da_lam(), _mo()
-    dem = {n: collections.Counter(d['mang'] for d in mo if d['nhom'] == n) for n in ('dang', 'sap')}
+    gd, mo_ = da_lam(), mo()
+    dem = {n: collections.Counter(d['mang'] for d in mo_ if d['nhom'] == n) for n in ('dang', 'sap')}
     xong = sum((g['mang'] for g in gd), collections.Counter())
     moi_nhat = {}
     for g in gd:
         for b in g['ban']:
             for v in b['viec']:
                 moi_nhat.setdefault(v['mang'], b['so'])
-    tt = collections.Counter(d['tt'] for d in mo)
+    tt = collections.Counter(d['tt'] for d in mo_)
     return {'giai_doan': [{k: v for k, v in g.items() if k != 'ban'} | {'so_ban': len(g['ban'])} for g in gd],
             'nay': {k: gd[0]['ban'][0][k] for k in ('so', 'luc', 'tom')} if gd else None,
             'so': {'ban': sum(len(g['ban']) for g in gd), 'moi': sum(g['moi'] for g in gd), 'sua': sum(g['sua'] for g in gd), 'dang': sum(dem['dang'].values()), 'sap': sum(dem['sap'].values())},
             'mang': [{'k': k, 'ten': t, 'xong': xong[k], 'dang': dem['dang'][k], 'sap': dem['sap'][k], 'ban': moi_nhat.get(k, '')} for k, t in TEN.items() if xong[k] or dem['dang'][k] or dem['sap'][k]],
-            'tt': [{'k': k, 'ten': t, 'so': tt[k]} for k, t in (DANG | SAP).items() if tt[k]]}
+            'tt': [{'k': k, 'ten': t, 'so': tt[k]} for k, t in (DANG | {'bo': BO} | SAP).items() if tt[k]]}
 
 
 def viec(nhom, mang_, gd, tim, trang, moi):
@@ -177,7 +187,7 @@ def viec(nhom, mang_, gd, tim, trang, moi):
     if nhom == 'xong':
         ds = [{**v, 'ban': b['so'], 'luc': b['luc']} for g in da_lam() if not gd or g['k'] == gd for b in g['ban'] for v in b['viec']]
     else:
-        ds = [d for d in _mo() if d['nhom'] == nhom]
+        ds = [d for d in mo() if d['nhom'] == nhom]
     tu = S._khong_dau(tim).split()
     ds = [d for d in ds if (not mang_ or d['mang'] == mang_) and (not tu or all(t in S._khong_dau(d['chu']) for t in tu))]
     return {'ds': ds[(trang - 1) * moi:trang * moi], 'tong': len(ds), 'trang': trang, 'moi': moi}

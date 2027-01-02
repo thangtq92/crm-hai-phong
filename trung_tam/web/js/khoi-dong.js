@@ -3,7 +3,7 @@
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
 const NHOM_QT = [
-  ['Điều hành', ['tong-quan', 'bao-sang', 'van-hanh', 'muc-tieu', 'bo-nao', 'ban-do']],
+  ['Điều hành', ['dieu-hanh', 'tong-quan', 'bao-sang', 'van-hanh', 'muc-tieu', 'bo-nao', 'ban-do']],
   ['Trao đổi', ['chat-nb', 'gui-tb', 'van-phong']],
   ['Phòng AI', ['van-phong-ai', 'phong-lap-trinh', 'so-yeu-cau', 'dac-ta', 'lo-trinh', 'cau-truc', 'phong-claude', 'phong-marketing', 'phong-media', 'phong-quang-cao']],
   ['Dự án và khách', ['du-an', 'khach-web', 'khach-thue', 'gioi-thieu']],
@@ -93,7 +93,7 @@ App.mo = async () => {
   if (MAN.includes(vaiTro)) location.hash = '#' + vaiTro;
   if (App.pages['cham-cong'] && QT) App.pages['cham-cong'].ten = 'Ca làm việc';
   const ds = manKhu(), gon = localStorage.getItem('tt:gon') === '1' || (localStorage.getItem('tt:gon') == null && innerWidth < 1180);
-  const dau = manDau(ds), TEN_NGAN = { 'thu-hang': 'Điểm, hạng', 'van-phong-ai': 'VP Agent', 'bao-sang': 'Báo sáng', 'muc-tieu': 'Giao việc', 'bo-nao': 'Bộ não', 'ban-do': 'Bản đồ', 'trang-toi': 'Của tôi', 'yeu-cau': 'Yêu cầu', 'chat-nb': 'Chat', 'noi-chuyen': 'Nói riêng', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'suc-khoe': 'Sức khỏe', 'phong-claude': 'Claude', 'phong-lap-trinh': 'Công nghệ', 'phong-marketing': 'Marketing', 'phong-media': 'Media', 'phong-quang-cao': 'Quảng cáo', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'xep-ca': 'Xếp ca', 'ho-so-toi': 'Hồ sơ', 'phieu-luong': 'Lương', 'khoa-ket-noi': 'Khóa', 'khach-web': 'Khách web', 'gioi-thieu': 'Đối tác' }, demO = i => html`<em data-dem="${i}"></em>`;
+  const dau = manDau(ds), TEN_NGAN = { 'thu-hang': 'Điểm, hạng', 'van-phong-ai': 'VP Agent', 'bao-sang': 'Báo sáng', 'muc-tieu': 'Giao việc', 'bo-nao': 'Bộ não', 'ban-do': 'Bản đồ', 'trang-toi': 'Của tôi', 'yeu-cau': 'Yêu cầu', 'chat-nb': 'Chat', 'noi-chuyen': 'Nói riêng', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'suc-khoe': 'Sức khỏe', 'phong-claude': 'Claude', 'phong-lap-trinh': 'Công nghệ', 'phong-marketing': 'Marketing', 'phong-media': 'Media', 'phong-quang-cao': 'Quảng cáo', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'xep-ca': 'Xếp ca', 'ho-so-toi': 'Hồ sơ', 'phieu-luong': 'Lương', 'khoa-ket-noi': 'Khóa', 'khach-web': 'Khách web', 'gioi-thieu': 'Đối tác' }, demO = i => html`<em data-dem="${i}"></em>`;
   const khu = QT ? 'qt' : 'nd', ghim = Ghim.lay(App.me.ghim?.rieng[khu], App.me.ghim?.vai[khu], ds.filter(i => NHOM.some(n => n[1].includes(i)) && chaCua(i) === i)); /* thanh dưới điện thoại cũng ưu tiên menu ghim */
   const macDinh = [...(App.me.vai === 'ke_toan' ? ['bang-luong'] : []), ...(QT ? [dau, 'muc-tieu', 'du-an', 'suc-khoe', 'phong-lap-trinh', 'so-loi'] : [...(App.me.ns.cham ? ['cham-cong'] : []), 'trang-toi', 'chon', 'muc-tieu', 'don-tu', 'bang-cong'])];
   const ra = async () => { await api.post('/tt/api/ra').catch(() => { }); App.NB?.quen(); App.me = null; location.hash = ''; App.dangNhap(); };
