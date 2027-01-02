@@ -220,7 +220,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T10:55"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -231,7 +231,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Kiểm tra lại toàn bộ dữ liệu hệ thống cần chính xác tuyệt đối, các con số hiển thị ra phải kiểm tra lại đồng bộ hết. Tôi không chấp nhận việc số liệu ảo, gian lận, biết sai vẫn làm, số không chính xác. Cho tôi riêng 1 màn hình quản lý số liệu trên hệ thống, xem bất thường ở đâu, và tự đưa vào luồng việc xử lý.",
   "phieu": {
    "muc_tieu": "Mọi con số có một cách tính, có nguồn, được đối chiếu hằng ngày trên dữ liệu thật; lệch thì thành việc có người xử lý",
@@ -272,7 +272,8 @@
    }
   ],
   "bai_hoc": "kn-da-khop-phai-so-lai",
-  "phat_sinh": "Ba câu về cách tính tiền chờ chủ dự án chọn ở Duyệt việc, chưa đổi."
+  "phat_sinh": "Ba câu về cách tính tiền chờ chủ dự án chọn ở Duyệt việc, chưa đổi.",
+  "xong_luc": "2027-01-02T10:55"
  },
  {
   "id": "lc-0201-dashboard-dieu-hanh",
@@ -296,7 +297,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T10:55"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -307,7 +308,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Hiện tại hệ thống CRM tổng đang phình rất to, tôi cần màn hình Dashboard tổng hợp đầy đủ để có thể hiểu và điều phối toàn bộ dự án. Bạn tư duy thêm đề xuất làm cho tôi cho phù hợp.",
   "phieu": {
    "muc_tieu": "Mở một màn là hiểu tình hình mọi dự án và giao việc được ngay",
@@ -346,7 +347,8 @@
     "ket_qua": "vòng một 3 lỗi nặng, vòng hai đạt"
    }
   ],
-  "bai_hoc": "kn-tong-thieu-so-voi-muc-tieu-du"
+  "bai_hoc": "kn-tong-thieu-so-voi-muc-tieu-du",
+  "xong_luc": "2027-01-02T10:55"
  },
  {
   "id": "lc-0201-tri-thuc-lien-tuc",
@@ -413,7 +415,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T10:55"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -424,7 +426,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "nhìn sơ sài quá, tôi cần chuyên nhiệp và đẹp hơn, logic có trí tuệ hơn",
   "phieu": {
    "muc_tieu": "Mẫu màn đẹp như màn thật, biết chỉ nguyên nhân và việc nên làm",
@@ -459,7 +461,8 @@
    }
   ],
   "phat_sinh": "Không có",
-  "bai_hoc": "kn-tong-thieu-so-voi-muc-tieu-du"
+  "bai_hoc": "kn-tong-thieu-so-voi-muc-tieu-du",
+  "xong_luc": "2027-01-02T10:55"
  },
  {
   "id": "lc-0201-van-hanh-so-that",
@@ -639,7 +642,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T10:55"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -650,7 +653,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "định dạng thêm theo dạng này cho trực quan. Làm xong đẩy lên luôn đi bạn (kèm ảnh màn Sản phẩm)",
   "phieu": {
    "muc_tieu": "Ba màn mới nhìn trực quan như màn Sản phẩm, đạt kiểm thì đưa lên",
@@ -687,7 +690,8 @@
    }
   ],
   "phat_sinh": "Không có",
-  "bai_hoc": "kn-nguon-hong-phai-noi-thieu"
+  "bai_hoc": "kn-nguon-hong-phai-noi-thieu",
+  "xong_luc": "2027-01-02T10:55"
  },
  {
   "id": "lc-0201-dashboard-an-cung",
