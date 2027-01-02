@@ -167,6 +167,10 @@
     "luc": "2027-01-02T17:55"
    },
    {
+    "ten": "Nâng lên tầm cả dự án: năm chặng, điều kiện bán, tám mảng",
+    "luc": "2027-01-02T17:57"
+   },
+   {
     "ten": "Chủ dự án duyệt mẫu",
     "luc": ""
    },
@@ -175,8 +179,8 @@
     "luc": ""
    }
   ],
-  "ket_qua": "Mới có mẫu, chưa viết mã. Mẫu vẽ luồng sáu bước, mỗi tính năng nằm ở bước đang đứng, bấm vào thấy việc còn lại theo từng bước. Số nhập tay.",
-  "van_de": "Dùng mẫu này để viết màn Tính năng lớn vào CRM không?",
+  "ket_qua": "Mới có mẫu, chưa viết mã. Mẫu cho thấy cả dự án: năm chặng tới lúc bán, 29 việc trong kế hoạch, 5 điều kiện bán, tám mảng. Số nhập tay, đối chiếu kế hoạch với mã.",
+  "van_de": "Dùng mẫu Cả dự án CRM này để viết màn thật không?",
   "giai_phap": "Đề xuất duyệt. Mỗi tính năng khai một lần nhánh, màn và vùng rủi ro để máy tự đếm.",
   "loai_vd": "cho",
   "agent": [
@@ -197,7 +201,7 @@
    }
   ],
   "phieu": {
-   "muc_tieu": "Chủ dự án mở một màn là biết tính năng lớn nào còn việc gì, chờ ai",
+   "muc_tieu": "Chủ dự án mở một màn là thấy cả dự án đang ở chặng nào, còn thiếu gì để bán, việc nào chờ mình",
    "pham_vi": "Phòng Công nghệ, bước Kế hoạch",
    "phai": [
     "Số đếm từ việc thật, cộng khớp",
@@ -212,7 +216,7 @@
     "Chủ dự án duyệt mẫu",
     "Màn thật tự đếm, người khác kiểm đạt"
    ],
-   "vi_du": "Tiền cọc còn 6 việc: 1 đang làm, 5 chưa tới lượt"
+   "vi_du": "Chặng 1 còn 4 việc, cả 4 chờ chủ dự án"
   }
  }
 ]
