@@ -65,7 +65,7 @@ const KS = {
   async man(el, q, n) {
     let d = await n.lay(), het = [];
     const di = them => App.diToi(n.id, Object.fromEntries(Object.entries({ ...q, ma: '', ...them }).filter(([, v]) => v)));
-    if (q.ma) { const p = d.ds.find(x => x.ma === q.ma && (x.tt === 'co' || x.tt === 'cho')); if (p && !KS.mo.has(KS.khoa(p))) KS.mo.set(KS.khoa(p), { trang: 1, bo: false }); }
+    if (q.ma) { const p = d.ds.find(x => x.ma === q.ma && (!q.da || (x.da || 'tt') === q.da) && (x.tt === 'co' || x.tt === 'cho')); if (p && !KS.mo.has(KS.khoa(p))) KS.mo.set(KS.khoa(p), { trang: 1, bo: false }); }
     ve(el, html`<div class="ks"></div>`);
     const goc = $('.ks', el), tim = k => het.find(p => KS.khoa(p) === k), cua = b => tim(b.closest('[data-khoi]').dataset.khoi);
 
