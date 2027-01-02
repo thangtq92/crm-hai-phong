@@ -42,7 +42,7 @@
   "phat_sinh": "Bấm một nhóm từng kéo cả đơn bình thường của cùng khách lên sớm, đã sửa và thêm phép kiểm. Khách vừa nhận hàng đổi mà đơn gốc quá 30 ngày vẫn ở nhóm Khách cũ, giữ nguyên vì CRM không tính đơn Đổi là lần mua.",
   "bai_hoc": "Tắt máy chủ thử thì tắt cả tiến trình con, rồi xem cổng đã trống chưa. Lần này máy cũ còn sống nên một lượt xem màn chạy nhầm mã cũ, phải làm lại.",
   "duyet": [],
-  "ban": "14.3",
+  "ban": "14.4",
   "tien_trinh": [
    {
     "ten": "Nhận việc",

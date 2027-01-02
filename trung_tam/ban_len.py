@@ -10,7 +10,7 @@ import json
 import os
 import re
 
-from . import golive, goi_thue, huong_dan_quyen as Q, man_hinh, nen, tai_khoan, thong_bao, yc_duyet as Y, yc_nv
+from . import golive, goi_thue, huong_dan_quyen as Q, man_hinh, nen, phan_luong, tai_khoan, thong_bao, yc_duyet as Y, yc_nv
 from .nen import bay_gio, ghi, one, rows
 
 TT, HET = 'trung-tam', 'tat-ca'
@@ -61,14 +61,32 @@ def _da_co(p, _moc):
     return ds[0]['so'] if ds else '', {n: {golive.khoa(t) for b in ds for t in b[n]} for n in NHOM}
 
 
-def tom_tat(m):
-    """Bản đang chờ, so với những gì đã lên, cho hộp duyệt: {tu: số bản đang chạy, tom, moi|sua|ton|nguy: [{ten, ct, noi, hinh: biểu tượng của màn được nhắc tới}] chỉ dòng lần đầu có, cu: [dòng đã có từ bản trước]}.
+def lien_ket(u, dong):
+    """{dòng có khai: {mo: [{ten, duong}] màn người này mở được ở bản đang chạy, sau: có màn mới, lên bản xong mới mở được}}. dong: các dòng ghi chú còn phần khai."""
+    co = {d: k for d in dong if (k := tach(d)[1])}
+    if not co:
+        return {}
+    du_an = {d['ma'] for d in tai_khoan.du_an_cua(u['id'])}
+    if can := [ma for ma in du_an if any(HET in k['da'] or ma in k['da'] for k in co.values())]:
+        phan_luong.hoi(can, Q.quyen_da, Q.CHO + 1, 'Link ở ghi chú bản mới')  # hỏi cùng lúc để quyen_da nhớ sẵn, một dự án chậm không làm cả hộp chờ lâu
+    kq = {}
+    thay, ten = _cho_thay(u, [((d, k), '') for d, k in co.items()], Q.bang(), set())
+    noi = {d: n for d, n, _ in thay}
+    for d, k in co.items():
+        mo = [{'ten': (f'{ten[ma]}: ' if ma else '') + man_hinh.MAN[i][0], 'duong': f'/{ma}/#{i}' if ma else f'/admin#{i}'} for ma, i in noi.get(d, ()) if i in man_hinh.MAN]
+        kq[d] = {'mo': mo, 'sau': any(i not in man_hinh.MAN for i in k['man'])}
+    return kq
+
+
+def tom_tat(m, u=None):
+    """Bản đang chờ, so với những gì đã lên, cho hộp duyệt: {tu: số bản đang chạy, tom, moi|sua|ton|nguy: [{ten, ct, noi, hinh: biểu tượng của màn được nhắc tới, mo, sau: xem lien_ket}] chỉ dòng lần đầu có, cu: [dòng đã có từ bản trước]}.
     Ghi chú chép lại dòng của các bản trước, nên in cả ra thì người duyệt không thấy đâu là phần mới."""
     p = golive.tep_nguon()
     tu, da = _da_co(p, os.path.getmtime(p)) if p else ('', {n: set() for n in NHOM})
     b = next(iter(golive.doc_chu(f"## 0.0, nay\n{m.get('ghi') or ''}\n", khai=True)), {n: [] for n in NHOM})
     ten_da = {TT: 'Quản trị', HET: 'Mọi dự án', **dict(nen.db().execute('SELECT ma,ten FROM du_an').fetchall())}
     kq = {'tu': tu, 'tom': golive.tom_gon(m.get('tom')), 'cu': []}
+    lk = lien_ket(u, [d for n in ('moi', 'sua') for d in b[n] if golive.khoa(tach(d)[0]) not in da[n]]) if u else {}
     for n in NHOM:
         kq[n] = []
         for dong in b[n]:
@@ -78,7 +96,7 @@ def tom_tat(m):
                 continue
             c = re.match(r'(.{24,120}?)(?::|\.)\s+(.+)$', chu, re.S)  # cụm quá ngắn trước dấu hai chấm không đủ làm tên, hai dòng dễ trùng tên nhau
             kq[n].append({'ten': (c[1] if c else chu).rstrip('.'), 'ct': c[2][:1].upper() + c[2][1:] if c else '', 'noi': [ten_da[d] for d in (k or {}).get('da', []) if d in ten_da],
-                          'hinh': next((man_hinh.MAN[i][2] for i in (k or {}).get('man', []) if i in man_hinh.MAN), '')})
+                          'hinh': next((man_hinh.MAN[i][2] for i in (k or {}).get('man', []) if i in man_hinh.MAN), ''), **lk.get(dong, {'mo': [], 'sau': False})})
     return kq
 
 
