@@ -7,7 +7,7 @@ from collections import Counter
 
 from . import api_cho_hang, api_day, api_di_don, api_lai, api_nhap_hang, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_hang_tinh, bc_khach_vang, bc_tuy_chinh, core, don_pos, du_an, khoa_ket_noi, quyen  # noqa: F401  nạp để đăng ký đường API
 from .core import Loi, chuan_sdt, chuoi, doc_int, ngoai_khoa, nhat_ky, one, route, rows
-from .nguon import can_mk, cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho, pk_xn
+from .nguon import can_mk, cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho, pk_xn
 
 pc.PHAN[:] = [pk_kho, pk_hoan, pk_ban, pk_anh, *([pk_di] if pk_day.cho_phep() else []), pk_dc]
 
@@ -101,7 +101,7 @@ def _hoi_khoa(k, shop):
     return f'Xem được {len(ds)} cửa hàng', None
 
 
-khoa_ket_noi.KHAI['pancake'] = khoa_ket_noi.Muc(don_pos.co, pc.NGUON, kiem_dang, (lambda db: cau_hinh(db, pc.NGUON).get('shop', ''), _hoi_khoa), lambda db, k, _: luu(db, k), bo)
+khoa_ket_noi.KHAI['pancake'] = khoa_ket_noi.Muc(don_pos.co, pc.NGUON, kiem_dang, (lambda db: cau_hinh(db, pc.NGUON).get('shop', ''), _hoi_khoa), lambda db, k, _: (luu(db, k), pc.danh_thuc()), bo)
 
 
 @route('POST', GOC + '/khoa', quyen=QUYEN)
@@ -112,9 +112,11 @@ def dat_khoa(x):
     k = k.strip() if isinstance(k, str) else ''
     kiem_dang(k)
     shop = cau_hinh(x.db, pc.NGUON).get('shop', '')
-    with ngoai_khoa():
+    with ngoai_khoa(), nhip_api.thu_khoa_moi():
         _hoi_khoa(k, shop)
     luu(x.db, k)
+    nhip_api.khoa_moi(pc.NGUON)
+    pc.danh_thuc()  # lấy ngay một lượt để màn khóa không còn hiện lỗi của khóa cũ
     nhat_ky(x.db, x.user['id'], 'Kết nối POS Cake', 'Lưu khóa API')
     return {'ok': True}
 

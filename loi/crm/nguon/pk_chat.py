@@ -72,6 +72,17 @@ def co():
     return 'chat' in du_an.D['ket_noi']
 
 
+def tat_lay(db, page_id):
+    """Quản lý đang tắt lấy tin của Page này, hoặc của cả kết nối. Page đã gỡ thì không tính là tắt."""
+    p = db.execute('SELECT bat FROM chat_page WHERE id=?', (page_id,)).fetchone()
+    return bool(p) and not (p['bat'] and cau_hinh(db, MA).get('bat'))
+
+
+def cho_gui(ch):
+    """Nhân viên có được trả lời khách từ CRM không. ch: cau_hinh(db, MA). Không phụ thuộc việc lấy tin đang bật hay tắt."""
+    return ch.get('gui') is not False
+
+
 # ---------- Gọi API ----------
 def goc():
     """Chỉ bài kiểm được đổi, và chỉ đổi về chính máy này."""
@@ -166,6 +177,11 @@ def _gui(url, ai, than, loai, han=25):
     return d
 
 
+def nhip_page(page_id):
+    """Tên bộ đếm các lệnh ghi của một Page. Bộ đếm 'chat' gộp mọi Page nên không nói được khóa nào hỏng."""
+    return f'{MA}:{page_id}'
+
+
 class Goi:
     """Các lệnh của một Page."""
     def __init__(self, page_id, khoa=None, han=60):
@@ -198,14 +214,26 @@ class Goi:
                 kq.append([chuoi(r.get('shortcut'), 60), chu[:3000], [u for u in anh if u], sum(len(i.get('files') or []) for i in m)])
         return kq
 
+    def _ghi(self, duong, than, loai):
+        """Lệnh ghi bằng khóa Page, nhớ khóa có được nhận không ở bộ đếm riêng của Page (nhip_page). Mạng đứt, khách quá hạn nhắn không nói gì về khóa nên không tính."""
+        t = time.monotonic()
+        try:
+            kq = _gui(f"{goc()}/public_api/v1/pages/{quote(self.page, safe='')}{duong}?{urlencode({'page_access_token': self.khoa})}", self.page, than, loai)
+        except LoiPancake as e:
+            if e.khoa:
+                nhip_api.ghi(nhip_page(self.page), (time.monotonic() - t) * 1000, 401)
+            raise
+        nhip_api.ghi(nhip_page(self.page), (time.monotonic() - t) * 1000)
+        return kq
+
     def post(self, duong, than):
-        return _gui(f"{goc()}/public_api/v1/pages/{quote(self.page, safe='')}{duong}?{urlencode({'page_access_token': self.khoa})}", self.page, json.dumps(than).encode(), 'application/json')
+        return self._ghi(duong, json.dumps(than).encode(), 'application/json')
 
     def len_anh(self, d, kieu):
         """Đưa ảnh lên Pancake, trả mã nội dung để gửi."""
         b = '----crm' + secrets.token_hex(16)
         than = f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="anh.{kieu.split("/")[1]}"\r\nContent-Type: {kieu}\r\n\r\n'.encode() + d + f'\r\n--{b}--\r\n'.encode()
-        kq = _gui(f"{goc()}/public_api/v1/pages/{quote(self.page, safe='')}/upload_contents?{urlencode({'page_access_token': self.khoa})}", self.page, than, f'multipart/form-data; boundary={b}')
+        kq = self._ghi('/upload_contents', than, f'multipart/form-data; boundary={b}')
         if not kq.get('id'):
             raise LoiPancake('Pancake chưa nhận ảnh này. Thử ảnh khác')
         return str(kq['id'])
@@ -279,7 +307,7 @@ def lay_anh(u):
             if not duoc_lay(dang):
                 break
             try:
-                with _mo.open(urllib.request.Request(dang, headers={'User-Agent': 'CRM'}), timeout=8) as r:
+                with _mo.tho.open(urllib.request.Request(dang, headers={'User-Agent': 'CRM'}), timeout=8) as r:
                     d = r.read(6_000_001)
                 kieu = kho_anh.loai(d) if len(d) <= 6_000_000 else ''
                 kq = (kieu, d) if kieu else None

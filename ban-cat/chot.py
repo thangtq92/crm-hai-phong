@@ -128,6 +128,7 @@ bo_kiem += [(f'Trợ lý: {t}', B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f,
 bo_kiem.append(('Báo cáo sáng', B, r'trung_tam\kiem\bao_cao_sang_kiem.py', [], 0))
 bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r'trung_tam\kiem\goi_rieng_kiem.py', [], 0))
 bo_kiem.append(('Kết nối và khóa: đổi khóa từ Trung tâm', B, r'trung_tam\kiem\khoa_ket_noi_kiem.py', [], 0))
+bo_kiem.append(('Kết nối và khóa: xếp bốn nhóm', B, r'trung_tam\kiem\khoa_xep_kiem.py', [], 0))
 bo_kiem.append(('Nơi đang dùng khóa CRM cấp', B, r'trung_tam\kiem\khoa_noi_dung_kiem.py', [], 0))
 bo_kiem.append(('Khách từ landing', B, r'trung_tam\kiem\khach_web_kiem.py', [], 0))
 bo_kiem.append(('Thẻ Điều phối', B, r'trung_tam\kiem\pl_dieu_phoi_kiem.py', [], 0))

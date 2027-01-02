@@ -97,6 +97,21 @@ try:
     for m in ('claude', 'gpt', 'gemini'):
         ma, r = u.post(D, dict(ma=m, du_an='dich-vu', viec='luu', khoa=KHOA_AI[m], mat_khau=MK))
         kt(f'{m}: lưu được', ma == 200 and o(u.get(D)[1], m, 'dich-vu').get('duoi') == KHOA_AI[m][-4:], r)
+    kt('có khóa AI mà chưa chọn loại AI: Có thể bỏ; Claude đang bật: Đang chạy', [o(u.get(D)[1], m, 'dich-vu').get('nhom') for m in ('gpt', 'gemini', 'claude')] == ['bo', 'bo', 'chay'], u.get(D)[1]['ds'])
+    that = KHOA_AI['claude']
+    time.sleep(1.1)  # giờ ghi tới giây: lượt sau phải mới hơn hẳn
+    ma, r = u.post(D, dict(ma='claude', du_an='dich-vu', viec='luu', khoa='sk-ant-' + 'z' * 40, mat_khau=MK))
+    d = o(u.get(D)[1], 'claude', 'dich-vu')
+    kt('dán thử khóa AI sai: không lưu, khóa đang tốt vẫn ở Đang chạy', ma == 400 and (d['nhom'], d['muc'], d['duoi']) == ('chay', 'tot', that[-4:]), (r, d))
+    KHOA_AI['claude'] = 'sk-ant-' + 'y' * 40  # bên kia thôi nhận khóa đang dùng
+    u.post(D, dict(ma='claude', du_an='dich-vu', viec='thu'))
+    KHOA_AI['claude'] = that
+    d = o(u.get(D)[1], 'claude', 'dich-vu')
+    kt('khóa AI đang dùng bị từ chối thật: Cần làm ngay, nút Đổi khóa, không nói tự thử lại', (d['nhom'], d['nut']) == ('lam', 'luu') and 'tự thử lại' not in d['can_lam'], d)
+    ma, r = u.post(D, dict(ma='claude', du_an='dich-vu', viec='luu', khoa=that, mat_khau=MK))
+    d = o(u.get(D)[1], 'claude', 'dich-vu')
+    kt('đổi sang khóa tốt: về Đang chạy ngay', ma == 200 and d['nhom'] == 'chay', (r, d))
+    kt('dự án Dịch vụ hiện thêm website, lịch chạy, khóa phiên', [o(u.get(D)[1], m, 'dich-vu').get('nhom') for m in ('website', 'lich-tro-ly', 'phien-tro-ly')] == ['trong'] * 3, u.get(D)[1]['ds'])
     chu = json.dumps(u.get(D)[1], ensure_ascii=False)
     kt('không trả khóa nào ra màn hình', not any(k[4:-4] in chu for k in (KHOA_POS, *KHOA_AI.values())))
     for b in ({}, dict(ma='pancake', du_an='dich-vu', viec='thu'), dict(ma='gpt', du_an='ban-le', viec='luu', khoa=KHOA_AI['gpt'], mat_khau=MK), dict(ma='pancake', du_an='../trung-tam', viec='bo', mat_khau=MK),
@@ -132,7 +147,7 @@ try:
     kt('sửa phần không phải khóa thì không hỏi mật khẩu', u.post(V, {'ma': 'gpt', 'gia_vao': 1, 'gia_ra': 2})[0] == 200)
     nk = sql("SELECT chi_tiet FROM nhat_ky WHERE viec='Kết nối và khóa'")
     tin = sql("SELECT * FROM tb_tin WHERE duong LIKE '%khoa-ket-noi%'")
-    kt('mỗi lần đổi, bỏ có một dòng nhật ký và chuông cho Chủ', len(nk) == 5 and len(tin) == 5, (nk, tin))
+    kt('mỗi lần đổi, bỏ có một dòng nhật ký và chuông cho Chủ', len(nk) == 6 and len(tin) == 6, (nk, tin))
     het = b''
     for g, _, ds in os.walk(tam):
         for t in ds:
@@ -175,7 +190,7 @@ try:
     sql("UPDATE tai_khoan SET ten_dang_nhap='chu2@vi.du.vn' WHERE ai=''")
     kq = u.get(D)[1]
     kt('Chủ khác không xem, không đổi được thông số', [u.get(CH)[0], u.post(CH, dict(ma='tai_lieu', gia_tri='', mat_khau=MK))[0]] == [403, 403])
-    kt('Chủ khác không thấy khóa của người duyệt bản', kq['cap'] == [] and 'giao-doi' not in {h['ma'] for h in kq['ds']}, kq['cap'])
+    kt('Chủ khác không thấy khóa của người duyệt bản', kq['cap'] == [] and not {'giao-doi', 'phien-tro-ly'} & {h['ma'] for h in kq['ds']}, kq['cap'])
     sql("UPDATE tai_khoan SET vai_he_thong='lanh_dao'")
     kt('lãnh đạo, không phải Chủ, thì không xem, không đổi được', [u.get(D)[0], u.post(D, {'ma': 'pancake', 'du_an': 'ban-le', 'viec': 'bo', 'mat_khau': MK})[0]] == [403, 403])
 finally:

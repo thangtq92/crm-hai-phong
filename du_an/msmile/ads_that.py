@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from crm import core, ket_noi_api, khoa_ket_noi
 from crm.core import Loi, bay_gio, chuoi, cong_ngay, hom_nay, ngoai_khoa, nhat_ky, route, rows
 from crm.doanh_so import CHO_XN, TINH_TU
-from crm.nguon import can_mk, cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_ban
+from crm.nguon import can_mk, cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_ban
 
 from . import anh_qc, hang
 from .api_nap_ads import KHOA_TEN_PAGE, _ma
@@ -563,10 +563,12 @@ def dat_khoa(x):
     can_mk(x)
     k = str(x.body.get('khoa') or '').strip()
     _dang(k)
-    ds = _tai_khoan(k)
+    with nhip_api.thu_khoa_moi():
+        ds = _tai_khoan(k)
     if not ds:
         raise Loi('Khóa này chưa được giao tài khoản quảng cáo nào')
     _luu(x.db, k)
+    nhip_api.khoa_moi(fb.NGUON)
     nhat_ky(x.db, x.user['id'], 'Nối Facebook Ads', 'Lưu khóa chỉ đọc')
     return _kem_chon(x, ds)
 

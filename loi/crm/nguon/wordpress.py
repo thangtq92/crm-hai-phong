@@ -169,7 +169,7 @@ def _doc(r, tran, het):
 
 
 def _goi(u, cach, than, dau, tran, han, bo_than=False):
-    """Một lượt, không theo chuyển hướng. -> dict(ma, dau, than, cat, ms, cc). Hong có .da_gui: lệnh đã rời máy này."""
+    """Một lượt, không theo chuyển hướng. -> dict(ma, dau, than, cat, ms, cc). Hong có .da_gui: lệnh đã rời máy này. Lượt không kèm khóa (tai) đếm riêng: trang công khai bị chặn không nói gì về khóa."""
     ten, t0, het = u.hostname.lower(), time.monotonic(), time.monotonic() + han
     c, ngat, da_gui, loi = http.client.HTTPConnection(ten, 443, timeout=han), None, False, 0
     try:
@@ -200,7 +200,7 @@ def _goi(u, cach, than, dau, tran, han, bo_than=False):
         if ngat:
             ngat.cancel()
         c.close()
-        nhip_api.ghi('website', (time.monotonic() - t0) * 1000, loi)
+        nhip_api.ghi('website' if 'Authorization' in dau else 'trang-web', (time.monotonic() - t0) * 1000, loi)
     h.da_gui = da_gui
     raise h
 

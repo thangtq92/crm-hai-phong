@@ -122,6 +122,24 @@ with May(0) as m:
         _, r = noi(q, ai + f'Theo bạn lỗi {k} nghĩa là gì?')
         d = dict(c.execute('SELECT tt,tien FROM ai_noi_so').fetchone())
         kt(f'máy AI {k}: có câu báo, tiền {"về 0" if tt == "hong" else "giữ mức cao"}, gọi đúng một lần', d['tt'] == tt and (d['tien'] == 0) == (tt == 'hong') and len(GOI) == 1 and r and 'chưa trả lời được' in r[0]['nd'] and 'KHOABIMAT' not in r[0]['nd'], (d, r, len(GOI)))
+    # Màn Kết nối và khóa phải nói đúng: bị từ chối, gần hết mức thì không được ghi Đang chạy
+    man = lambda: next((n['nhom'], n['nut'], n['ct'] or n['tt']) for h in q.get('/tt/api/khoa-ket-noi')[1]['ds'] if h['ma'] == 'ai-noi' for n in h['ds'])  # noqa: E731
+    sach()
+    noi(q, ai + 'Theo bạn nên viết bài gì?')  # một lượt tốt để xóa lần 401 ở vòng trên
+    KIEU['k'] = 429
+    noi(q, ai + 'Theo bạn lúc AI bận thì sao?')
+    bt = man()
+    KIEU['k'] = 401
+    noi(q, ai + 'Theo bạn khóa hỏng thì sao?')
+    hong = man()
+    sach()
+    noi(q, ai + 'Theo bạn nên đăng lúc nào?')
+    kt('khóa AI bị từ chối thì sang Cần làm ngay, bận thì không, gọi được lại thì hết', bt[0] == 'chay' and hong == ('lam', 'mo', 'Claude không nhận khóa AI này') and man()[0] == 'chay', (bt, hong, man()))
+    sach()
+    c.execute("INSERT INTO ai_noi_so(thang,luc,tk_id,tien,tt) VALUES(?,?,1,?,'xong')", (nen.hom_nay()[:7], nen.bay_gio(), K.cai()['tran'] - 100))
+    gan = man()
+    sach()
+    kt('còn tiền mà không đủ một câu thì sang Cần làm ngay', gan == ('lam', 'mo', 'Hết mức tiền tháng này') and man()[0] == 'chay', gan)
     sach()
     i, _ = noi(q, 'Câu bị ngắt giữa chừng', .1)
     c.execute("INSERT INTO ai_noi_so(thang,luc,tk_id,phong,ma,tin,goc,tien) VALUES(?,'2026-12-31T08:00:00',1,?,'mkt-bien-tap',?,?,9000)", (nen.hom_nay()[:7], MK, i, i))

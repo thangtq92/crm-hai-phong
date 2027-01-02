@@ -138,6 +138,13 @@ def kiem(t):
     r = q("SELECT ben,ten,tam FROM chat_tin WHERE hoi_id='h-nong' AND chu LIKE 'Dạ chị xem%'")
     ok('đọc lại từ Pancake không nhân đôi tin, vẫn là người trả lời', len(r) == 1 and r[0][0] == 'shop' and r[0][2] == 0, r)
     ok('khách im lại chờ khi nhắn tiếp', x['cho_tu'] == '')
+    q("UPDATE chat_page SET bat=0 WHERE id='p1'")
+    r1 = s1.post('chat/tai', id='h-nong')
+    q("UPDATE chat_page SET bat=1 WHERE id='p1'")
+    q("UPDATE settings SET value=json_set(value,'$.bat',json('false')) WHERE key='nguon_chat'")
+    r2 = s1.post('chat/tai', id='h-nong')
+    q("UPDATE settings SET value=json_set(value,'$.bat',json('true')) WHERE key='nguon_chat'")
+    ok('tắt lấy tin của Page hay toàn kết nối thì nút lấy tin mới không dùng khóa, báo câu dễ hiểu', all(st == 400 and 'tắt lấy tin' in d.get('loi', '') for st, d in (r1, r2)) and s1.post('chat/tai', id='h-nong')[0] == 200, (r1, r2))
     g.gui_hong = {'success': False, 'message': 'This message is sent outside of allowed window ' + KHOA_PAGE}
     st, d = s1.post('chat/gui', id='h-nong', chu='Thử hết hạn')
     ok('Facebook từ chối thì nói rõ, không ghi tin, không lộ khóa', st == 400 and 'hết hạn' in d['loi'] and KHOA_PAGE not in d['loi'] and not q("SELECT 1 FROM chat_tin WHERE chu='Thử hết hạn'"), d)
@@ -298,6 +305,11 @@ def kiem(t):
     ql.post('chat/cai/bat', bat=True)
     ok('khóa hỏng thì báo trên màn, không lộ khóa', cho(lambda: ql.get('chat')[1]['tt']['loi'], 25) and KHOA_PAGE not in json.dumps(ql.get('chat')[1]), ql.get('chat')[1]['tt'])
     ok('gỡ Page thì hết khóa', ql.post('chat/cai/page_doi', id='p1', bo=True)[0] == 200 and ql.get('chat/cai')[1]['page'] == [])
+    q("UPDATE chat_hoi SET da_xem=0,kh_id='kh-h-nong' WHERE id='h-nong'")
+    n, r = len(g.ghi), [ql.post('chat/gui', id='h-nong', chu='Page không khóa'), ql.goi('POST', '/api/chat/len_anh?id=h-nong', raw=png), ql.post('chat/ghi_chu', id='h-nong', chu='a'), ql.post('chat/doc', id='h-nong')]
+    ok('Page không có khóa: gửi tin, đưa ảnh, ghi chú, đánh dấu đã xem đều trả câu dễ hiểu, không phải lỗi 500, không lệnh nào đi', all(st == 400 and 'Page này chưa có khóa' in d.get('loi', '') for st, d in r) and len(g.ghi) == n, r)
+    r = [ql.post('chat/tai', id='h-nong')[0] for _ in range(42)]
+    ok('lấy tin mới dồn dập thì bị bảo chờ', r[0] == 400 and r[-1] == 429, r)
     q("UPDATE chat_tin SET luc='2020-01-01T00:00:00' WHERE hoi_id='h-nhieu'")
     ql.post('chat/cai/bat', bat=False)
     ok('tin quá hạn giữ thì tự xóa', cho(lambda: q("SELECT COUNT(*) FROM chat_tin WHERE hoi_id='h-nhieu'")[0][0] == 0, 15))

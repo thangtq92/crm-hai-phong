@@ -10,7 +10,7 @@ import time
 from . import don_pos, page_so, quyen
 from .chong_don import ChongDon, anh_an_toan
 from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nha_doc, nhat_ky, one, route, rows
-from .nguon import ai_cham, ai_chat as ai, ai_soan, can_chu, can_mk, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
+from .nguon import ai_cham, ai_chat as ai, ai_soan, can_chu, can_mk, cau_hinh, chat_nhac, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
 
 QUYEN, CAI = 'tin-nhan', 'cd_du_lieu'
 XEM_TON = ('cd_gia', 'don')  # như màn Kho hàng: có một trong hai quyền mới thấy số tồn, còn lại chỉ thấy còn hay hết
@@ -245,9 +245,13 @@ def doc_ai(x):
 def tai_lai(x):
     """Lấy ngay tin mới của một hội thoại."""
     h = _mot(x, x.body.get('id'))
+    if ch.tat_lay(x.db, h['page_id']):
+        raise Loi('Quản lý đang tắt lấy tin của Page này. Mở Pancake để xem tin mới')
+    _chan.qua(x.user['id'], 'tai', MUC['tai'])
+    goi = _page(h, han=11)
     with ngoai_khoa():
         try:
-            ch.tai_tin(ch.Goi(h['page_id'], han=11), h['id'])
+            ch.tai_tin(goi, h['id'])
         except pc.LoiPancake as e:
             raise Loi(e.msg)
     return {'ok': True}
@@ -258,15 +262,24 @@ _chan = ChongDon(Loi)
 MUC = {  # trả lời khách dồn dập thì Facebook dễ khóa Page
     'tin': [(10, 12, 'Bạn gửi nhanh quá, chờ vài giây rồi gửi tiếp'), (60, 40, 'Bạn gửi hơn 40 tin trong một phút, Facebook dễ khóa Page. Chờ một phút rồi gửi tiếp'), (3600, 600, 'Bạn gửi quá nhiều tin trong một giờ, Facebook dễ khóa Page. Nghỉ một lát rồi gửi tiếp')],
     'ai': [(60, 10, 'Bạn nhờ AI đọc nhanh quá, chờ một phút rồi bấm lại'), (3600, 120, 'Bạn đã nhờ AI đọc nhiều trong một giờ. Nghỉ một lát rồi bấm lại')],
+    'tai': [(60, 40, 'Bạn lấy tin mới nhanh quá, chờ một phút rồi bấm lại'), (3600, 600, 'Bạn đã lấy tin mới nhiều lần trong một giờ. Nghỉ một lát rồi bấm lại')],
     'anh': [(60, 40, 'Bạn đưa lên quá nhiều ảnh trong một phút. Chờ một phút rồi gửi tiếp'), (3600, 400, 'Bạn đưa lên quá nhiều ảnh trong một giờ. Nghỉ một lát rồi gửi tiếp')],
 }
 
 
 def _duoc_gui(x, hid):
     h = _mot(x, hid)
-    if cau_hinh(x.db, ch.MA).get('gui') is False:
+    if not ch.cho_gui(cau_hinh(x.db, ch.MA)):
         raise Loi('Quản lý đang tắt trả lời từ CRM. Mở Pancake để làm việc này')
     return h
+
+
+def _page(h, **k):
+    """Lệnh của Page chứa hội thoại này. Page đã gỡ khóa mà hội thoại cũ còn mở thì báo câu dễ hiểu."""
+    try:
+        return ch.Goi(h['page_id'], **k)
+    except pc.LoiPancake:
+        raise Loi('Page này chưa có khóa nên CRM chưa làm được. Nhờ Chủ hệ thống nối lại Page ở Cài đặt Tin nhắn') from None
 
 
 def _goi_pc(viec):
@@ -284,7 +297,7 @@ def _nguoi_pc(x):
 
 def _gui_tin(x, h, than, chu, dinh):
     """Gửi một tin rồi ghi bản tạm vào CRM. Bản thật thay vào ở lượt đọc sau."""
-    goi, ai_gui = ch.Goi(h['page_id']), _nguoi_pc(x)
+    goi, ai_gui = _page(h), _nguoi_pc(x)
     kq = _goi_pc(lambda: goi.post(f"/conversations/{ch.quote(h['id'], safe='')}/messages", {**than, **({'sender_id': ai_gui} if ai_gui else {})}))
     x.db.execute('INSERT OR IGNORE INTO chat_tin(id,hoi_id,luc,ben,ten,chu,dinh,tam) VALUES(?,?,?,?,?,?,?,1)', (chuoi(kq.get('id'), 200) or 'crm-' + secrets.token_hex(12), h['id'], bay_gio(), 'shop', x.user['name'], chu, json.dumps(dinh, ensure_ascii=False)))
     # Khách chưa ai phụ trách thì sale trả lời đầu tiên là người nhận
@@ -332,7 +345,7 @@ def len_anh(x):
     if not anh_an_toan(x.raw):
         raise Loi('Ảnh hỏng hoặc kích thước quá lớn')
     _chan.qua(x.user['id'], 'anh', MUC['anh'])
-    goi = ch.Goi(h['page_id'])
+    goi = _page(h)
     return {'ma': _goi_pc(lambda: goi.len_anh(x.raw, kieu))}
 
 
@@ -343,7 +356,7 @@ def gan_the(x):
     muc = next((m for m in [*json.loads(p['the'] if p else '[]'), *json.loads(h['the'])] if str(m[0]) == t), None)
     if not muc:
         raise Loi('Không tìm thấy thẻ này bên Pancake', 404)
-    goi = ch.Goi(h['page_id'])
+    goi = _page(h)
     _goi_pc(lambda: goi.post(f"/conversations/{ch.quote(h['id'], safe='')}/tags", {'action': 'add' if them else 'remove', 'tag_id': t}))
     nay = [m for m in json.loads(x.db.execute('SELECT the FROM chat_hoi WHERE id=?', (h['id'],)).fetchone()[0]) if str(m[0]) != t]
     x.db.execute('UPDATE chat_hoi SET the=? WHERE id=?', (json.dumps([*nay, muc] if them else nay, ensure_ascii=False), h['id']))
@@ -358,7 +371,7 @@ def ghi_chu(x):
         raise Loi('Nhập ghi chú trước khi lưu')
     if not h['kh_id']:
         raise Loi('Pancake chưa có hồ sơ khách này, chưa ghi chú được')
-    goi = ch.Goi(h['page_id'])
+    goi = _page(h)
     # Ghi bằng khóa Page nên Pancake không biết ai viết: thêm tên người viết vào cuối
     _goi_pc(lambda: goi.post(f"/page_customers/{ch.quote(h['kh_id'], safe='')}/notes", {'message': f"{chu} ({x.user['name']})"}))
     cu = json.loads(x.db.execute('SELECT ghi_chu FROM chat_hoi WHERE id=?', (h['id'],)).fetchone()[0])
@@ -373,7 +386,7 @@ def danh_dau_doc(x):
     h, chua = _duoc_gui(x, x.body.get('id')), x.body.get('chua') is True
     if bool(h['da_xem']) != chua:
         return {'ok': True}
-    goi = ch.Goi(h['page_id'], han=11)
+    goi = _page(h, han=11)
     _goi_pc(lambda: goi.post(f"/conversations/{ch.quote(h['id'], safe='')}/{'unread' if chua else 'read'}", {}))
     x.db.execute('UPDATE chat_hoi SET da_xem=? WHERE id=?', (int(not chua), h['id']))
     ch.doi()
@@ -482,7 +495,7 @@ def luu_page(x):
     pid, khoa = chuoi(x.body.get('id'), 60), _doc_khoa(x.body.get('khoa'), 'Pancake')
     if not re.fullmatch(r'[\w.\-]{3,60}', pid):
         raise Loi('Mã Page chưa đúng')
-    with ngoai_khoa():
+    with ngoai_khoa(), nhip_api.thu_khoa_moi():
         try:
             ch.Goi(pid, khoa, han=11).hoi_thoai()
         except pc.LoiPancake as e:
@@ -493,6 +506,7 @@ def luu_page(x):
 
 def _them_page(x, pid, ten, khoa):
     luu_khoa(f'{ch.MA}:{pid}', khoa)
+    nhip_api.khoa_moi(ch.nhip_page(pid), da_thu=False)  # thử bằng lệnh đọc, chưa biết gửi được không
     x.db.execute("INSERT INTO chat_page(id,ten) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET ten=excluded.ten,dung=0,loi=''", (pid, ten))
     page_so.cap(x.db)
     nhat_ky(x.db, x.user['id'], 'Tin nhắn khách', f'Lưu khóa Page {ten}')
@@ -509,7 +523,7 @@ def lay_page(x):
     if chon is not None:  # lần đầu chỉ xem danh sách, chưa lưu gì nên chưa hỏi mật khẩu
         can_mk(x)
     het, hong, lo = time.monotonic() + 45, [], {}
-    with ngoai_khoa():
+    with ngoai_khoa(), nhip_api.thu_khoa_moi():  # khóa tài khoản, không phải khóa Page nào đang dùng
         try:
             ds = ch.cac_page(khoa)
         except pc.LoiPancake as e:
@@ -634,10 +648,12 @@ def cai_ai(x):
     if moi:
         with ngoai_khoa():
             try:
-                ai.thu_khoa(moi, model)
+                with nhip_api.thu_khoa_moi():
+                    ai.thu_khoa(moi, model)
             except ai.LoiAI as e:
                 raise Loi(e.msg.replace(' rồi bật lại', ''))
         luu_khoa(ai.KHOA, moi)
+        nhip_api.khoa_moi(ai.KHOA)
         c['dung'] = ''
     if b.get('bo_khoa') is True:
         luu_khoa(ai.KHOA, '')

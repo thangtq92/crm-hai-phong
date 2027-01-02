@@ -8,7 +8,7 @@ import time
 from . import core, dv_bai as bai, dv_mkt as M, dv_web as V, dv_web_anh as A, dv_web_chu as C, dv_web_cu as CU, dv_web_do, dv_web_dua as DU, dv_web_hen as H, dv_web_kh
 from .chong_don import ChongDon
 from .core import Loi, chuoi, nhat_ky, one, rows
-from .nguon import can_chu, can_mk, cau_hinh, ghi_cau_hinh, wordpress as W
+from .nguon import can_chu, can_mk, cau_hinh, ghi_cau_hinh, nhip_api, wordpress as W
 
 # Bài từng đưa lên mà lượt gần nhất hỏng thì tính là loi, còn lại theo trạng thái thật trên website
 LOI = f"CASE WHEN COALESCE(w.loi,'')<>'' THEN w.loi WHEN COALESCE(w.y_dinh,'')<>'' AND w.chay<CAST(strftime('%s','now') AS REAL) THEN '{V.DUNG}' ELSE '' END"
@@ -145,8 +145,10 @@ def dat_noi(x, b):
         raise Loi(V.CHAN_MAU, 403)
     can_mk(x)
     d = W.doc_moi(b)
-    vai = _hoi_thu(x, d)
+    with nhip_api.thu_khoa_moi():
+        vai = _hoi_thu(x, d)
     W.luu(d)
+    nhip_api.khoa_moi('website')
     _muc.clear()
     ghi_cau_hinh(x.db, W.O, dict(luc=core.bay_gio(), vai=vai))
     nhat_ky(x.db, x.user['id'], 'Nối website')

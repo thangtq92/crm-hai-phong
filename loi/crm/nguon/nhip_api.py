@@ -2,6 +2,7 @@
 
 Bọc quanh opener của từng nguồn: _mo = nhip_api.Cua('facebook', build_opener(...)). Chỉ ghi số lượt, thời gian chờ, mã lỗi;
 không bao giờ ghi đường dẫn hay nội dung vì trong đó có khóa và dữ liệu khách. Giữ 24 giờ, chép ra nhip-api.json mỗi phút để mở lại máy không mất."""
+import contextlib
 import datetime as dt
 import json
 import logging
@@ -16,6 +17,8 @@ GIU, GHI = 24, 60  # giờ giữ lại; giây giữa hai lần chép ra tệp
 _khoa = threading.Lock()
 _so = {}  # {mã hệ thống: {'gio': {'2026-12-27T09': [lượt, hỏng, tổng ms]}, 'tot': lúc trả lời được gần nhất, 'xau': {luc, chu}, 'tong': lượt từ khi mở máy}}
 _tep_nho = {'nap': '', 'ghi': 0.0}
+KHONG_NHAN = 'Không nhận khóa, hoặc khóa thiếu quyền'
+_thu = threading.local()  # .dang: luồng này đang thử một khóa chưa lưu
 
 
 def _tep():
@@ -52,11 +55,13 @@ def _chep():
 
 
 def _loi(ma):
-    return 'Không kết nối được' if not ma else 'Không nhận khóa, hoặc khóa thiếu quyền' if ma in (401, 403) else 'Đang giới hạn số lần gọi' if ma == 429 else f'Máy chủ bên kia gặp sự cố (mã {ma})' if ma >= 500 else f'Từ chối yêu cầu (mã {ma})'
+    return 'Không kết nối được' if not ma else KHONG_NHAN if ma in (401, 403) else 'Đang giới hạn số lần gọi' if ma == 429 else f'Máy chủ bên kia gặp sự cố (mã {ma})' if ma >= 500 else f'Từ chối yêu cầu (mã {ma})'
 
 
 def ghi(he, ms, loi=None):
-    """loi: None là trả lời được, 0 là không nối được, còn lại là mã HTTP."""
+    """loi: None là trả lời được, 0 là không nối được, còn lại là mã HTTP. Lượt thử khóa mới không tính: nó không nói gì về khóa đang dùng."""
+    if getattr(_thu, 'dang', False):
+        return
     nay = dt.datetime.now()
     with _khoa:
         _nap()
@@ -74,6 +79,40 @@ def ghi(he, ms, loi=None):
             han = (nay - dt.timedelta(hours=GIU)).isoformat()[:13]
             r['gio'] = {g: v for g, v in r['gio'].items() if g > han}
         _chep()
+
+
+@contextlib.contextmanager
+def thu_khoa_moi():
+    """Bọc quanh lượt hỏi thử một khóa chưa lưu: khóa dán sai không được làm khóa đang tốt bị báo hỏng."""
+    cu, _thu.dang = getattr(_thu, 'dang', False), True
+    try:
+        yield
+    finally:
+        _thu.dang = cu
+
+
+def khoa_moi(he, da_thu=True):
+    """Vừa lưu một khóa mới: lỗi của khóa cũ không còn nghĩa. da_thu: khóa mới đã thử được, nên lần trả lời gần nhất là lúc này."""
+    with _khoa:
+        _nap()
+        r = _so.setdefault(he, dict(gio={}, tot='', xau=None, tong=0))
+        r.update(tot=dt.datetime.now().isoformat(timespec='seconds') if da_thu else '', xau=None)
+        _tep_nho['ghi'] = 0.0  # chép ngay, mở lại máy không thấy lại lỗi cũ
+        _chep()
+
+
+def khoa_hong(he):
+    """Bên kia báo khóa hỏng bằng mã khác 401, 403 (Gemini trả 400): sửa lý do của lượt vừa ghi."""
+    with _khoa:
+        if not getattr(_thu, 'dang', False) and he in _so and _so[he]['xau']:
+            _so[he]['xau']['chu'] = KHONG_NHAN
+
+
+def chua_ro(he):
+    """Lượt vừa ghi không biết bên kia đã nhận chưa: không tính là hỏng."""
+    with _khoa:
+        if he in _so:
+            _so[he]['xau'] = None
 
 
 def xem(he):

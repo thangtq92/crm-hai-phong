@@ -10,9 +10,10 @@ import urllib.error
 import urllib.request
 
 from ..core import Loi
-from . import ai_chat, lay_khoa, luu_khoa
+from . import ai_chat, lay_khoa, luu_khoa, nhip_api
 
-O = 'tro_ly_lich'
+O, NHIP = 'tro_ly_lich', 'lich-tro-ly'  # NHIP: bộ đếm riêng, khóa của lịch không phải khóa API của Claude
+_mo = nhip_api.Cua(NHIP, ai_chat._mo.tho)
 MAY, CHUNG = 'https://api.anthropic.com', 'https://claude.ai/code'  # CHUNG: phiên đã mở mà không biết mã thì dẫn tới danh sách phiên
 DIA_CHI = re.compile(re.escape(MAY) + r'(/v1/claude_code/routines/trig_[A-Za-z0-9]{6,64}/fire)', re.A)
 KHOA = re.compile(r'sk-ant-[A-Za-z0-9_-]{10,400}', re.A)
@@ -40,6 +41,7 @@ def luu(dia_chi, khoa):
     if not KHOA.fullmatch(khoa):
         raise Loi('Khóa chưa đúng. Bấm Generate token rồi chép trọn dòng, mở đầu bằng sk-ant-')
     luu_khoa(O, json.dumps({'dia_chi': dia_chi, 'khoa': khoa}))
+    nhip_api.khoa_moi(NHIP, da_thu=False)  # nối lịch không có cách thử mà không mở phiên
 
 
 def bo():
@@ -76,7 +78,7 @@ def goi(chu):
                                {'Content-Type': 'application/json', 'User-Agent': 'CRM', 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01'}, method='POST')
     y.add_unredirected_header('Authorization', 'Bearer ' + d['khoa'])
     try:
-        with ai_chat._mo.open(y, timeout=CHO) as r:
+        with _mo.open(y, timeout=CHO) as r:
             than = r.read(65536)
     except urllib.error.HTTPError as e:
         try:
@@ -86,11 +88,13 @@ def goi(chu):
         ma = e.code
         e.close()
         if ma in (408, 502, 504, 520, 524):  # máy đứng giữa trả lời thay: lệnh có thể đã tới nơi
+            nhip_api.chua_ro(NHIP)
             raise ChuaRo(f'Máy chủ trung gian báo mã {ma}') from None
         raise Loi(_cau_loi(ma, than)) from None
     except urllib.error.URLError:  # chưa gửi xong lệnh
         raise Loi('Máy chủ CRM chưa nối được tới Claude. Vài phút nữa gửi lại') from None
     except (OSError, http.client.HTTPException):
+        nhip_api.chua_ro(NHIP)
         raise ChuaRo('Claude không trả lời kịp hoặc mạng đứt giữa chừng') from None
     try:
         kq = json.loads(than)
