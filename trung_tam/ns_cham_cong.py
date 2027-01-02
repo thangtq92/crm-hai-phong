@@ -62,7 +62,10 @@ def _doc_mang(v):
 # ---------- Trạng thái hôm nay ----------
 def _gio_cham(nv_id, d):
     """(vào đầu tiên, ra cuối cùng) còn hiệu lực của một ngày công, dạng ISO hoặc ''. Ra trước lúc vào thì không tính, giống N.tinh_ngay."""
-    ds = N.db().execute('SELECT loai,luc FROM cham WHERE nv_id=? AND ngay=? AND bo=0 ORDER BY luc', (nv_id, d)).fetchall()
+    return _vao_ra(N.db().execute('SELECT loai,luc FROM cham WHERE nv_id=? AND ngay=? AND bo=0 ORDER BY luc', (nv_id, d)).fetchall())
+
+
+def _vao_ra(ds):
     vao = next((r['luc'] for r in ds if r['loai'] == 'vao'), '')
     return vao, next((r['luc'] for r in reversed(ds) if r['loai'] == 'ra' and r['luc'] >= vao), '')
 
@@ -82,12 +85,12 @@ def _don_ngay(nv_id, d):
     return rows(N.db().execute("SELECT * FROM don WHERE nv_id=? AND trang_thai='duyet' AND tu<=? AND den>=?", (nv_id, d, d)))
 
 
-def _ra_tu(d, lich, vao, don):
-    """Từ lúc này bấm Ra ca thì không cần hỏi lại. Tính cả buổi chiều nghỉ có đơn, đơn về sớm; vừa vào được 10 phút thì luôn hỏi."""
+def _ra_tu(d, lich, vao, don, le=None):
+    """Từ lúc này bấm Ra ca thì không cần hỏi lại. Tính cả buổi chiều nghỉ có đơn, đơn về sớm; vừa vào được 10 phút thì luôn hỏi. le: có phải ngày lễ không, bỏ trống thì tự đọc."""
     if not vao:
         return ''
     kq = (dt.datetime.fromisoformat(vao) + dt.timedelta(minutes=10)).isoformat()
-    le = N.db().execute('SELECT 1 FROM ngay_le WHERE ngay=?', (d,)).fetchone()
+    le = N.db().execute('SELECT 1 FROM ngay_le WHERE ngay=?', (d,)).fetchone() if le is None else le
     if lich and not le:
         het = lich['ra']
         for x in don:
@@ -134,17 +137,27 @@ def _phai_bam(lich, don, luc, trong_ca):
     return not any(a - 60 <= p < b and any(i['buoi'] == ten or ten == 'ca' for i in phep) for ten, a, b, _ in (N.buoi_cua(lich) if lich else ()))
 
 
-def can_nhac(n, luc):
-    """'vao' nếu đã tới giờ làm mà chưa bấm Bắt đầu; ngày công 'YYYY-MM-DD' nếu quá giờ tan 15 phút mà chưa bấm Kết thúc; '' nếu không cần nhắc."""
+def can_nhac(ds, luc):
+    """{nhân viên: việc cần nhắc}: 'vao' nếu đã tới giờ làm mà chưa bấm Bắt đầu; ngày công 'YYYY-MM-DD' nếu quá giờ tan 15 phút mà chưa bấm Kết thúc.
+    Gọi mỗi phút nên đọc giờ chấm, đơn, ngày lễ, ca một lượt cho mọi người."""
+    d, c, cham, don, kq = luc.date().isoformat(), N.db(), {}, {}, {}
+    for r in rows(c.execute('SELECT nv_id,loai,luc FROM cham WHERE ngay=? AND bo=0 ORDER BY luc', (d,))):
+        cham.setdefault(r['nv_id'], []).append(r)
+    for r in rows(c.execute("SELECT * FROM don WHERE trang_thai='duyet' AND tu<=? AND den>=?", (d, d))):
+        don.setdefault(r['nv_id'], []).append(r)
+    le, ca = bool(c.execute('SELECT 1 FROM ngay_le WHERE ngay=?', (d,)).fetchone()), N.lich_ca()
+    for n in ds:
+        if not _vi_sao_khong(n, d):
+            kq[n['id']] = _nhac_gi(luc, N.lich_ngay(N.ca_cua(n, ca), d), don.get(n['id'], []), *_vao_ra(cham.get(n['id'], [])), le)
+    return {i: v for i, v in kq.items() if v}
+
+
+def _nhac_gi(luc, lich, don, vao, ra, le):
     d = luc.date().isoformat()
-    if _vi_sao_khong(n, d):
-        return ''
-    vao, ra = _gio_cham(n['id'], d)
-    lich, don = N.lich_ngay(N.ca_cua(n), d), _don_ngay(n['id'], d)
     if vao:
-        het = _ra_tu(d, lich, vao, don)
+        het = _ra_tu(d, lich, vao, don, le)
         return d if lich and not ra and dt.timedelta(minutes=15) <= luc - dt.datetime.fromisoformat(het) < dt.timedelta(hours=3) else ''
-    if not lich or N.db().execute('SELECT 1 FROM ngay_le WHERE ngay=?', (d,)).fetchone():
+    if not lich or le:
         return ''
     # Buổi đang diễn ra và đã bắt đầu; có đơn đi muộn được duyệt thì đợi tới giờ đã xin
     dau = _can_vao(lich, don, luc)[0]

@@ -68,6 +68,8 @@ Khi khóa, nên chọn luôn người nhận khách. Việc đang chờ, sự c�
 
 Khóa ở Cài đặt, mục Nhân viên của dự án cũng được. Muốn giao khách ngay lúc đó thì bạn cần thêm quyền [[Giao, chia khách]]. Không ai tự khóa hay tự hạ vai của mình, và mỗi dự án phải còn ít nhất một quản lý đang hoạt động.
 
+Dự án đang tắt lúc bạn khóa thì CRM chưa đếm được khách ở đó. Khi dự án mở lại mà còn khách, Chủ hệ thống và Quản trị nhân sự nhận chuông để chia lại.
+
 Đặt lại mật khẩu cho ai thì ghi chú [nói chuyện riêng](noi-chuyen-rieng) cũ của người đó tạm khóa, tới khi người còn lại trong buổi bấm mở lại.
 
 Quản trị nhân sự không đặt lại được mật khẩu cho cấp quản trị và cho người xem được khách cả đội, việc này nhờ Chủ hệ thống. Người đó thuộc một dự án đang tắt thì chờ mở dự án, hoặc cũng nhờ Chủ hệ thống.

@@ -85,7 +85,7 @@ nhip | Thanh và vạch đứng | Thanh là phần đường đã đi, vạch l�
 :::hinh gv-chi-tiet Chi tiết một mục tiêu
 duong | Góp vào đâu | Bấm để lên mục tiêu phía trên.
 can | [[Mỗi ngày còn cần]] | Để đạt đích thì từ nay mỗi ngày phải được bao nhiêu. So với số đang được mỗi ngày trong 28 ngày qua.
-uoc | [[Ước tính cuối kỳ]] | Giữ nhịp này thì cuối kỳ tới đâu.
+uoc | [[Ước tính cuối kỳ]] | Giữ nhịp này thì cuối kỳ tới đâu. Số của hôm nay không bị cộng hai lần.
 dau | [[Diễn biến]] | Đường thực tế so với kế hoạch, và đích của từng mốc.
 xich | [[Chậm ở đâu]] | So số khách, tỷ lệ chốt, giá trị đơn, hoàn để biết hụt chỗ nào.
 chia | [[Chia thêm]] | Chia phần cho dự án, phòng, người. CRM cho biết cộng lại còn thiếu bao nhiêu so với đích.
@@ -161,7 +161,7 @@ Mở phiếu, bấm biểu tượng chia sẻ ở góc trên, chọn người ho
 
 Biểu tượng bên cạnh để chép link. Người mở link vẫn phải có quyền xem việc đó.
 
-Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn. Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
+Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn. Đúng hạn tính theo ngày người làm nộp, bạn duyệt muộn thì họ không bị tính trễ. Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
 
 Đúng hạn hiện tính theo ngày bạn bấm duyệt, không theo ngày nhân viên gửi duyệt. Việc không cần duyệt thì tính theo ngày báo xong. Duyệt trễ là việc bị tính trễ, nên duyệt ngay trong ngày.
 
@@ -181,7 +181,7 @@ Mở tab [[Hôm nay]]. Phần này có sẵn, không phải bật.
 
 ## Việc giao rồi có ai trả lời không?
 
-Người được giao phải phản hồi trong 30 phút giờ làm. Nghỉ trưa, ngày nghỉ và đơn nghỉ đã duyệt không tính. Giao việc lúc 9 giờ tối thì tính từ đầu giờ làm hôm sau.
+Người được giao phải phản hồi trong 30 phút giờ làm, kể cả việc giao cho nhiều người một lần. Nghỉ trưa, ngày nghỉ và đơn nghỉ đã duyệt không tính. Giao việc lúc 9 giờ tối thì tính từ đầu giờ làm hôm sau.
 
 Tính là đã phản hồi: bấm [[Nhận việc]], viết bình luận, xin lùi hạn; việc trong chat thì thả icon 👀 hoặc trả lời tin đó.
 

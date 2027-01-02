@@ -160,7 +160,7 @@ mau | Mẫu hay dùng | Bấm một cái là có sẵn chữ. Bấm [[Lưu làm 
 
 1. Chọn người nhận, viết tiêu đề đủ ý: việc gì, lúc nào.
 2. Bật [[Cần xác nhận đã đọc]] cho quy định, lịch họp.
-3. Muốn gửi sau thì đổi ô [[Gửi ngay]] thành sáng mai hoặc ngày giờ khác. Tin hẹn giờ có thể lặp mỗi ngày hoặc mỗi tuần, và còn [[Hủy]] được.
+3. Muốn gửi sau thì đổi ô [[Gửi ngay]] thành sáng mai hoặc ngày giờ khác. Tin hẹn giờ có thể lặp mỗi ngày hoặc mỗi tuần, và còn [[Hủy]] được. Người hẹn nghỉ việc thì tin lặp tự dừng, Chủ hệ thống được báo để hẹn lại nếu còn cần.
 4. Bấm nút gửi, trên nút ghi sẵn số người nhận. Tin đã gửi thì không thu lại được.
 
 ## Giao việc cho nhiều người một lần
@@ -169,6 +169,8 @@ mau | Mẫu hay dùng | Bấm một cái là có sẵn chữ. Bấm [[Lưu làm 
 2. Viết việc cần làm và thế nào là xong. Ví dụ: "Đủ 40 cuộc, có ghi chú từng khách".
 3. Chọn hạn. Bật [[Ưu tiên của tuần]] nếu cần làm trước.
 4. Bấm giao. Mỗi người nhận một việc riêng, bấm [[Xem việc]] trên chuông để đọc rồi nhận. Việc giao ở đây hiện chưa tính hạn phản hồi 30 phút. Cần họ trả lời ngay thì giao ở màn Mục tiêu và việc.
+
+4. Bấm giao. Mỗi người nhận một việc riêng, bấm [[Xem việc]] trên chuông để đọc rồi nhận trong 30 phút giờ làm.
 
 :::luu-y
 Mỗi người tối đa 3 việc ưu tiên mỗi tuần. Ai đã đủ thì việc mới vào ở mức bình thường, CRM báo lại cho bạn có mấy người như vậy.

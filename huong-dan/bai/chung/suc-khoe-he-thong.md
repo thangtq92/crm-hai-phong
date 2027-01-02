@@ -28,7 +28,7 @@ Chủ hệ thống và Giám đốc mở được màn này trong phần quản 
 1. **Câu kết luận.** Hệ thống đang ổn, hay có mấy việc cần làm. Màu xanh thì đóng màn lại được rồi.
 2. **Việc cần làm**, nằm ngay dưới câu đó, việc nặng đứng trước.
 3. **[[Hình phòng máy]]**: máy đang chạy ra sao ngay lúc này.
-4. **[[Số đo]]**: bốn số chính, rồi năm nhóm [[Tốc độ]], [[Bảo mật]], [[Dữ liệu]], [[Máy chủ]], [[Vận hành]]. Mỗi nhóm một dòng, bấm vào mới mở ra. Nhóm vàng hay đỏ thì chuyện nằm ở đó.
+4. **[[Số đo]]**: bốn số chính, rồi năm nhóm [[Tốc độ]], [[Bảo mật]], [[Dữ liệu]], [[Máy chủ]], [[Vận hành]]. Mỗi nhóm một dòng, bấm vào mới mở ra. Nhóm vàng hay đỏ thì chuyện nằm ở đó. Dòng Vòng thông báo trong nhóm Vận hành mà đỏ thì chuông nhắc hạn, tin hẹn giờ đang không gửi.
 5. **[[Chi tiết kỹ thuật]]**: dành cho người phụ trách kỹ thuật, chỉ Chủ hệ thống thấy.
 
 Phần nào bạn mở hay gập, CRM nhớ cho lần sau trên máy đó.

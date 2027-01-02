@@ -137,29 +137,32 @@ def _thang_duoc(k):
 
 def du_bao(ds):
     """{id: {can, con, moi, du, du_p}} cho các kết quả cộng dồn và nhập tay có đích tăng dần.
-    can: mỗi ngày còn lại phải thêm bao nhiêu. moi: 28 ngày qua mỗi ngày được bao nhiêu. du: ước tính cuối kỳ nếu giữ nhịp đó."""
+    can: mỗi ngày còn lại phải thêm bao nhiêu. moi: 28 ngày qua mỗi ngày được bao nhiêu. du: ước tính cuối kỳ nếu giữ nhịp đó, hôm nay không tính hai lần."""
     nay, kq = N.nay(), {}
     ds = [k for k in ds if not k['giu'] and k['dich'] > 0 and (la_cong(k) or not k['nguon'] and k['dv'] != '%' and k['dich'] > k['dau'])]
     if not ds:
         return kq
     qua, xa = cong(nay, -1), cong(nay, -TUAN_NHIP)
-    so, le = _theo_ngay([k for k in ds if _thang_duoc(k)], xa, qua), ngay_le(min(xa, nay), max(mt_so.khoang(k['quy'])[1] for k in ds))
+    so, le = _theo_ngay([k for k in ds if _thang_duoc(k)], xa, nay), ngay_le(min(xa, nay), max(mt_so.khoang(k['quy'])[1] for k in ds))
     cu = {}
     for r in nen.db().execute(f"SELECT kq_id,ngay,gia_tri FROM ket_qua_so WHERE ngay>=? AND kq_id IN({','.join('?' * len(ds))}) ORDER BY ngay", (xa, *[k['id'] for k in ds])):
         cu.setdefault(r[0], []).append((r[1], r[2]))
     for k in ds:
         tu, den = mt_so.khoang(k['quy'])
         da, con = k['nay'] or 0, ngay_lam(max(nay, tu), den, le)
-        moi = None
+        moi, hom = None, 0  # hom: phần của hôm nay đã nằm trong da, None là hôm nay đã chốt số
         if _thang_duoc(k):
             ngay = _gop(k, so)
+            hom = ngay.pop(nay, 0)
             if ngay and so_ngay(min(ngay), qua) >= IT_NGAY:
                 moi = sum(ngay.values()) / (ngay_lam(min(ngay), qua, le) or 1)
         elif len(cu.get(k['id'], ())) > 1:
             (a, x), (b, y) = cu[k['id']][0], cu[k['id']][-1]
             if so_ngay(a, b) > IT_NGAY:
                 moi = max(0, y - x) / (ngay_lam(cong(a, 1), b, le) or 1)
-        du = round(da + moi * con, 1) if moi is not None and nay >= tu else None
+            hom = None if b == nay else 0
+        mai = ngay_lam(max(cong(nay, 1), tu), den, le)  # hôm nay chỉ cộng phần còn thiếu so với nhịp, không cộng thêm cả ngày
+        du = round(da + moi * mai + (max(0, moi - hom) if con > mai and hom is not None else 0), 1) if moi is not None and nay >= tu else None
         kq[k['id']] = {'con': con, 'can': round(max(0, k['dich'] - da) / con, 2) if con else None, 'moi': None if moi is None else round(moi, 2),
                        'du': du, 'du_p': None if du is None else round(du * 100 / k['dich'])}
     return kq

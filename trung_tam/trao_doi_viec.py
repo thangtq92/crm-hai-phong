@@ -138,7 +138,7 @@ def ds(x):
 
 # ---------- Nhắc việc ----------
 def nhac(nay=None):
-    """Vòng của thong_bao gọi mỗi phút: việc còn dưới 30 phút thì nhắc, quá hạn thì nhắc thêm một lần. Nhắc cả trong cuộc trò chuyện lẫn trên chuông của người chưa làm xong."""
+    """Vòng của thong_bao gọi mỗi phút: việc còn dưới 30 phút thì nhắc, quá hạn thì nhắc thêm một lần. Nhắc cả trong cuộc trò chuyện lẫn trên chuông của người chưa làm xong. Người đã rời nhóm chỉ được nhắc trên chuông, mở Việc của tôi."""
     nay = nay or dt.datetime.now()
     if _don[0] != nay.date():
         _don[0] = nay.date()
@@ -147,24 +147,26 @@ def nhac(nay=None):
         viec_nguoi.don()
         yc_anh.don()
     moc = lambda ph: (nay + dt.timedelta(minutes=ph)).strftime('%Y-%m-%dT%H:%M')  # noqa: E731
-    ds_ = rows(nen.db().execute("""SELECT w.tin_id,w.tk_id,w.han,w.nhac,t.phong_id,t.nd,t.luc FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_phong p ON p.id=t.phong_id AND p.an=0
-        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tai_khoan k ON k.id=w.tk_id AND k.hoat_dong=1 WHERE w.xong='' AND w.viec_id IS NULL AND w.nhac<2 AND w.han<>'' AND w.han<=? LIMIT 500""", (moc(NHAC_TRUOC),)))
+    ds_ = rows(nen.db().execute("""SELECT w.tin_id,w.tk_id,w.han,w.nhac,t.phong_id,t.nd,t.luc,v.ra FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_phong p ON p.id=t.phong_id AND p.an=0
+        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND (v.ra='' OR w.boi<>w.tk_id) JOIN tai_khoan k ON k.id=w.tk_id AND k.hoat_dong=1 WHERE w.xong='' AND w.viec_id IS NULL AND w.nhac<2 AND w.han<>'' AND w.han<=? LIMIT 500""", (moc(NHAC_TRUOC),)))
     nhom = {}
     for r in ds_:
         qua = r['han'] <= moc(0)
         if qua or not r['nhac']:
             nhom.setdefault((r['tin_id'], 2 if qua else 1), []).append(r)
     for (tid, muc), v in nhom.items():
-        r, ai = v[0], [i['tk_id'] for i in v]
+        r, o, roi = v[0], [i['tk_id'] for i in v if not i['ra']], [i['tk_id'] for i in v if i['ra']]
         lau = muc == 2 and r['han'] < moc(-1440)  # máy tắt lâu: việc quá hạn hơn một ngày thì thôi không nhắc dồn
         gap = muc == 1 and (dt.datetime.fromisoformat(r['han']) - dt.datetime.fromisoformat(r['luc'])).total_seconds() < NHAC_TRUOC * 60 + 60  # vừa giao đã sát hạn: chỉ nhắc lúc tới hạn
         with ghi() as d:
-            d.executemany('UPDATE tc_viec SET nhac=? WHERE tin_id=? AND tk_id=?', [(muc, tid, i) for i in ai])
-            if not lau and not gap:
+            d.executemany('UPDATE tc_viec SET nhac=? WHERE tin_id=? AND tk_id=?', [(muc, tid, i) for i in o + roi])
+            if o and not lau and not gap:
                 gio = f"{r['han'][11:16]}" + ('' if r['han'][:10] == nay.date().isoformat() else f" ngày {int(r['han'][8:10])}/{int(r['han'][5:7])}")
-                T.ghi_tin(d, r['phong_id'], None, (f'Việc tới hạn lúc {gio}: ' if muc == 2 else f'Sắp tới hạn {gio}: ') + ' '.join(f'<@{i}>' for i in ai), 'ht', chuyen=json.dumps({'viec': tid}))
+                T.ghi_tin(d, r['phong_id'], None, (f'Việc tới hạn lúc {gio}: ' if muc == 2 else f'Sắp tới hạn {gio}: ') + ' '.join(f'<@{i}>' for i in o), 'ht', chuyen=json.dumps({'viec': tid}))
         if lau or gap:
             continue
-        T.danh_thuc(T.nguoi_trong(r['phong_id']))
-        thong_bao.bao('viec_chat', ai, 'Việc trong chat đã tới hạn' if muc == 2 else 'Việc trong chat sắp tới hạn', T.chu_thuong(r['nd'])[:200], f"chat-nb?p={r['phong_id']}&tin={tid}", 'Xem việc', 'Chat nội bộ', khoa=f'tcv{muc}:{tid}')
+        if o:
+            T.danh_thuc(T.nguoi_trong(r['phong_id']))
+        for nguoi, duong in ((o, f"chat-nb?p={r['phong_id']}&tin={tid}"), (roi, f'muc-tieu?tab=toi&tin={tid}')):
+            thong_bao.bao('viec_chat', nguoi, 'Việc trong chat đã tới hạn' if muc == 2 else 'Việc trong chat sắp tới hạn', T.chu_thuong(r['nd'])[:200], duong, 'Xem việc', 'Chat nội bộ', khoa=f'tcv{muc}:{tid}')
 

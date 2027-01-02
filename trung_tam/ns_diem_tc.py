@@ -5,7 +5,7 @@ import bisect
 import datetime as dt
 import sqlite3
 
-from . import nen, ns_diem_danh, su_dung, viec_phan_hoi
+from . import nen, ns_diem_danh, su_dung, viec_han, viec_phan_hoi
 from . import ns_nen as N
 
 IT_NGAY, IT_VIEC, IT_LUOT, IT_NHAC = 3, 3, 3, 5  # ít hơn từng này thì chưa đủ để chấm
@@ -63,9 +63,9 @@ def _vang(ds, tu, den):
 
 
 def _viec_toi_han(d, tks, tu, den, nay, vang):
-    """{tk: [tới hạn, đúng hạn, không bị trả]}. Đúng hạn tính theo lúc người làm báo xong, không bắt họ chịu thời gian chờ duyệt."""
+    """{tk: [tới hạn, đúng hạn, không bị trả]}. Đúng hạn tính như viec_han.py."""
     kq = {}
-    for r in d.execute(f"""SELECT v.ai,v.han,(v.tt>=2 AND substr(COALESCE((SELECT MAX(luc) FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.viec IN('gui','xong')),v.xong_luc),1,10)<=v.han) dung,
+    for r in d.execute(f"""SELECT v.ai,v.han,{viec_han.DUNG} dung,
             (v.tt>=2 AND NOT EXISTS(SELECT 1 FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.viec='tra')) dat FROM giao_viec v
             WHERE v.bo=0 AND v.ai IN({_o(tks)}) AND v.giao<>v.ai AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong)""", (*tks, tu, den, nay)):
         _cong(kq, r['ai'], r, vang)
