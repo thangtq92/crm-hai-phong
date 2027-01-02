@@ -71,7 +71,7 @@ Camp A có ROAS 3,54, hòa vốn 1,59: tăng thêm. Camp B có ROAS 1,24, hòa v
 :::luu-y
 Lợi nhuận ở đây chưa trừ phí trả cho đơn vị giao hàng. Sản phẩm chưa có giá vốn, hoặc giá vốn ghi 0đ, thì CRM không đoán, mà ghi là chưa tính được.
 
-Khách, đơn được gán cho camp theo nguồn và chiến dịch ghi ở hồ sơ khách. Mục Phân tích trong Báo cáo gán theo UTM ghi trên đơn POS Cake, nên doanh số từng camp ở hai nơi có thể khác nhau.
+Đơn được gán cho camp theo UTM ghi trên đơn POS Cake. Đơn không có UTM thì lấy nguồn và chiến dịch ghi ở hồ sơ khách. Mục Phân tích trong Báo cáo gán cùng cách này, nên doanh số từng camp ở hai nơi bằng nhau.
 :::
 :::do
 Tuần này không còn ngày nào thiếu chi phí, phần chưa gắn được camp nhỏ dần, và camp nào ghi Tắt đều đã có người xử lý.

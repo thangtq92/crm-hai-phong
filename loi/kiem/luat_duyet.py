@@ -1,7 +1,8 @@
 """Các luật tính chủ dự án duyệt ngày 02/01/2027, phía dự án: một luật thì mọi màn ra cùng một số.
 
 YC-205 tỷ lệ hoàn, hủy trên đơn tạo trong kỳ. YC-210 số của nhân viên theo người bán đơn. YC-212 Đã gửi thì đóng việc nhắc mua lại. YC-214 thiếu món thì lãi để trống.
-YC-215 khách trong kho đã có đơn vào Khách mới, Tổng khách. YC-216 khách đã mua gồm sổ đơn cũ."""
+YC-215 khách trong kho đã có đơn vào Khách mới, Tổng khách. YC-216 khách đã mua gồm sổ đơn cũ.
+YC-218 doanh số camp theo UTM trên đơn rồi mới tới hồ sơ khách."""
 import json
 
 from .toan_canh import goi
@@ -13,6 +14,7 @@ def kiem(t):
     nguoi_ban(t, ng)
     thieu_lai(t, ng)
     khach_kho(t, ng)
+    camp(t, ng)
     da_gui(t, ng)
 
 
@@ -164,3 +166,29 @@ def khach_kho(t, ng):
         ok('YC-216: bấm vào Từ 3 lần thấy đúng khách sổ cũ, đủ số lần và tiền', ('0933000003', 3, 900000) in [(r['phone'], r['so_lan'], r['tien']) for r in ds['ds']] and ds['tong'] == k1['so_lan'][2]['so'], ds)
     else:
         ok('YC-216: số khách đã mua ra một số ở mọi màn', len(set(truoc['mua'].values())) == 1, truoc['mua'])
+
+
+def camp(t, ng):
+    """YC-218: đơn có UTM thì theo UTM, không có thì theo hồ sơ khách; màn Quảng cáo và Phân tích ra cùng doanh số từng camp."""
+    ok, ql = t.ok, t.ql
+    if not t.sql("SELECT 1 FROM sqlite_master WHERE name='don_pos'"):
+        return
+    ky = dict(tu=ng(-303), den=ng(-300))  # kỳ riêng
+    (ma, a), (_, b) = (ql.post('mkt/camp/luu', ten=ten, nen='facebook', o={}) for ten in ('Camp duyệt A', 'Camp duyệt B'))
+    if ma == 403:  # Msmile không mở màn Quảng cáo chung: bảng riêng đã gán theo ID quảng cáo trên đơn
+        return
+
+    def don(tien, utm, cd, n):
+        o = dat_don(t, t.khach(source='Facebook Ads', campaign=cd), tien, ng(-301), 'Giao thành công', ng(-300))
+        if utm is not None:
+            t.sql('INSERT INTO don_pos(order_id,shop,ma,utm_camp,tt_goc) VALUES(?,?,?,?,3)', o, 's', f'thu-218-{n}', utm)
+    don(100000, b['ma'], a['ma'], 1)     # UTM nói B, hồ sơ nói A: theo đơn
+    don(200000, '', a['ma'], 2)          # đơn không có UTM: theo hồ sơ
+    don(400000, None, b['ma'], 3)        # đơn lên tay, không ở POS Cake
+    don(800000, 'la-lam', a['ma'], 4)    # UTM lạ: chưa gắn, không đoán theo hồ sơ
+    d = ql.get('mkt/hieu_qua', **ky)[1]
+    r = ql.get('bao_cao/tuy_chinh', **ky, ch=json.dumps(dict(dong='camp_crm', so=['tien', 'so_don'])))[1]
+    qc = {str(c['id']): (c['doanh_thu'], c['don']) for c in d['camp'] if c['don']}
+    pt = {x['k']: (x['so']['tien'], x['so']['so_don']) for x in r['dong'] if x['so']['so_don']}
+    ok('YC-218: Quảng cáo và Phân tích cùng doanh số từng camp, theo UTM rồi tới hồ sơ khách', qc == {str(a['id']): (200000, 1), str(b['id']): (500000, 2)} and {k: v for k, v in pt.items() if k} == qc, (qc, pt))
+    ok('YC-218: UTM không khớp camp nào thì nằm ở phần chưa gắn, hai màn cùng số', d['tong_chua']['doanh_thu'] == pt.get('', (0,))[0] == 800000 and [c['chien_dich'] for c in d['chua_gan'] if c['don']] == ['la-lam'], (d['tong_chua'], pt))

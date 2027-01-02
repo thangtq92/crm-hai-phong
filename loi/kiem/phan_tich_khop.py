@@ -140,5 +140,5 @@ def kiem(t):
     goc = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(os.path.join(goc, 'web', 'js', 'mkt-quang-cao.js'), encoding='utf-8') as f:
         js = f.read()
-    ok('màn Quảng cáo nói rõ gán camp theo hồ sơ khách và chưa trừ phí hãng', 'theo nguồn và chiến dịch ghi ở hồ sơ khách' in js and 'chưa trừ phí trả hãng vận chuyển' in js and 'CRM chưa ghi phí' not in js)
+    ok('màn Quảng cáo nói rõ gán camp theo UTM rồi tới hồ sơ khách và chưa trừ phí hãng', 'theo UTM trên đơn POS Cake, đơn không có UTM thì theo nguồn và chiến dịch ghi ở hồ sơ khách' in js and 'chưa trừ phí trả hãng vận chuyển' in js and 'CRM chưa ghi phí' not in js)
     _muc_chung(t, ky)

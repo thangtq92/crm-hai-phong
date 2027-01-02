@@ -1,11 +1,12 @@
 """Quảng cáo: kế hoạch camp, chi theo ngày, hiệu quả. Khách, đơn, doanh thu lấy từ CRM, không nhập tay.
+Khách gán cho camp theo hồ sơ khách. Đơn, doanh thu gán theo UTM trên đơn, không có UTM mới theo hồ sơ khách (marketing.Khop.cua_don).
 
 Lợi nhuận = doanh thu (đơn không hủy, không hoàn) - giá vốn - chi quảng cáo. Đơn hoàn đã nằm ngoài doanh thu nên không trừ thêm lần nữa.
 Doanh thu tính như màn Báo cáo (gồm phí giao thu của khách). CRM chưa ghi phí trả đơn vị vận chuyển nên chưa trừ, màn hình nói rõ điều này."""
 import datetime as dt
 import json
 
-from . import hang
+from . import don_pos, hang
 from . import marketing as mk
 from .bc_chung import _ky
 from .doanh_so import DON, KHACH, MUA_LAI
@@ -156,7 +157,7 @@ def xoa_camp(x):
 
 @route('POST', '/api/mkt/camp/gan', quyen=MAN)
 def gan(x):
-    """Gắn một tên chiến dịch đang ghi ở hồ sơ khách vào camp. Từ nay khách ghi tên đó tính cho camp này."""
+    """Gắn một tên chiến dịch đang ghi ở hồ sơ khách hoặc UTM của đơn vào camp. Từ nay khách, đơn ghi tên đó tính cho camp này."""
     c, ten = _camp(x.db, x.body.get('id')), chuoi(x.body.get('chien_dich'), 200)
     if not bo_dau(ten):
         raise Loi('Khách chưa ghi chiến dịch thì không gắn được. Sửa ô Chiến dịch trong hồ sơ khách')
@@ -289,9 +290,9 @@ def tinh(db, tu, den, ca_mau=True):
     khop, von, ten = mk.Khop(camp), hang.von_that(db), hang.ten_sp(db)
     nhom, chua, khac, kenh = {c['id']: _moi() for c in camp}, {}, _moi(), {}
 
-    def vao(nguon, cd):
-        """Các nhóm mà một khách hay đơn được cộng vào."""
-        i, nen = khop.tim(nguon, cd), mk.nen_goc(mk.nen_cua(nguon))
+    def vao(nguon, cd, i):
+        """Các nhóm mà một khách hay đơn thuộc camp i được cộng vào."""
+        nen = mk.nen_goc(mk.nen_cua(nguon))
         if i:
             nen = nen or mk.nen_goc(next(c['nen'] for c in camp if c['id'] == i))
             return [nhom[i], kenh.setdefault(nen, _moi())]
@@ -300,9 +301,10 @@ def tinh(db, tu, den, ca_mau=True):
         return [khac]
     N, C = "TRIM(COALESCE(c.source,'')) nguon", "TRIM(COALESCE(c.campaign,'')) cd"
     for r in db.execute(f'SELECT {N},{C},COUNT(*) so FROM customers c WHERE {KHACH} AND {that} AND c.created>=? AND c.created<? GROUP BY 1,2', ky):
-        for g in vao(r['nguon'], r['cd']):
+        for g in vao(r['nguon'], r['cd'], khop.tim(r['nguon'], r['cd'])):
             g['khach'] += r['so']
-    don = {r['id']: r for r in db.execute(f"""SELECT o.id,substr(o.created,1,10) ngay,o.total,o.ship,o.loai='Bán' ban,o.status,o.so_luong,{MUA_LAI} mua_lai,{N},{C} FROM orders o LEFT JOIN customers c ON c.id=o.customer_id
+    utm, noi = ("COALESCE(p.utm_camp,'') utm_camp,COALESCE(p.utm_nguon,'') utm_nguon", ' LEFT JOIN don_pos p ON p.order_id=o.id') if don_pos.co() else ("'' utm_camp,'' utm_nguon", '')
+    don = {r['id']: r for r in db.execute(f"""SELECT o.id,substr(o.created,1,10) ngay,o.total,o.ship,o.loai='Bán' ban,o.status,o.so_luong,{MUA_LAI} mua_lai,{N},{C},{utm} FROM orders o LEFT JOIN customers c ON c.id=o.customer_id{noi}
         WHERE {DON} AND {that} AND o.created>=? AND o.created<?""", ky)}
     dong = {}
     for r in db.execute(f"""SELECT d.order_id,d.ma,SUM(d.so_luong-d.tra) so,SUM(d.so_luong) dat FROM orders o JOIN don_dong d ON d.order_id=o.id
@@ -316,7 +318,8 @@ def tinh(db, tu, den, ca_mau=True):
             thieu_don.add('Đơn không ghi rõ sản phẩm')
         elif hang.thieu_mon(r['so_luong'], [dat for *_, dat in mon]):  # món chưa nối với sản phẩm thì chỉ có trong số món của đơn, không có dòng hàng
             thieu_don.add('Món chưa nối với sản phẩm trong CRM')
-        cac = vao(r['nguon'], r['cd'])
+        camp_id, cd = khop.cua_don(r['utm_camp'], r['utm_nguon'], r['nguon'], r['cd'])
+        cac = vao(r['nguon'], cd, camp_id)
         if id(cac[0]) in cua_camp:
             thu_ngay[r['ngay']] = thu_ngay.get(r['ngay'], 0) + r['total']
         for g in cac:

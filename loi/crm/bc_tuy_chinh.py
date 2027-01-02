@@ -118,7 +118,7 @@ CHI_SO = [
 CS = {c[0]: c for c in CHI_SO}
 CAN_CHI = {'chi', 'cpa', 'roas', 'acos', 'lai_sau_qc'}
 CAN_VON = {'von', 'lai', 'tl_lai', 'tran_qc', 'lai_sau_qc'}
-GAN_CAMP = 'Ở đây đơn được gán cho camp theo UTM ghi trên đơn POS Cake. Màn Quảng cáo gán theo nguồn và chiến dịch ghi ở hồ sơ khách, nên doanh số từng camp ở hai màn có thể khác nhau.'
+GAN_CAMP = 'Đơn được gán cho camp theo UTM ghi trên đơn POS Cake, đơn không có UTM thì theo nguồn và chiến dịch ở hồ sơ khách. Màn Quảng cáo gán cùng cách này.'
 
 MOC = {'len': ('Ngày lên đơn', 'o.created'), 'gui': ('Ngày gửi hàng', "COALESCE(p.gui_luc,'')"), 'xong': ('Ngày giao xong, hủy, hoàn', 'o.closed_at')}
 
@@ -275,9 +275,9 @@ def _nap(x, k, truoc=False, moc='len'):
     khop, camp = mk.Khop(rows(x.db.execute('SELECT * FROM mkt_camp'))), {}
 
     def camp_crm(r):
-        c = r['utm_camp'] or '', r['utm_nguon'] or ''
+        c = r['utm_camp'] or '', r['utm_nguon'] or '', r['kh_nguon'], r['kh_cd']
         if c not in camp:
-            camp[c] = str(khop.tim('', c[0]) or khop.tim('', c[1]) or '')
+            camp[c] = str(khop.cua_don(*c)[0] or '')
         return camp[c]
     quy = []  # bảng chiến dịch chỉ đọc khi có người xem theo chiến dịch
 
@@ -292,8 +292,8 @@ def _nap(x, k, truoc=False, moc='len'):
     for r in x.db.execute(f"""SELECT o.id, o.customer_id kh, o.user_id, o.loai='Bán' ban, o.status, o.status tt, ({DON}) con, {LUC_XONG} xong, o.subtotal, o.discount, o.ship, o.total, o.pay, o.created, o.delivered, o.closed_at, o.hang, o.van_chuyen, o.so_luong,
           CASE WHEN o.{CON_HIEU_LUC} AND NOT {nhap()} THEN {MUA_LAI} ELSE EXISTS(SELECT 1 FROM orders e WHERE e.customer_id=o.customer_id AND e.loai='Bán' AND e.{CON_HIEU_LUC} AND NOT {nhap('e.')} AND e.created<o.created) END mua_lai,
           {CHUA_LEN} de_so, {f'{CHO_XN} AND NOT {CHUA_LEN}' if LA_CHO_RIENG else '0'} cho_xn, (o.status='Hủy đơn' OR {nhap()}) AND EXISTS(SELECT 1 FROM orders e WHERE e.customer_id=o.customer_id AND e.loai='Bán' AND e.status<>'Hủy đơn' AND NOT {nhap('e.')} AND ABS(julianday(e.created)-julianday(o.created))<={TRUNG}) trung, {MOC[moc][1]} luc, p.order_id pos, p.page_id, p.page, p.tinh, p.nguon, p.kho, p.quang_cao, p.utm_nguon, p.utm_camp, p.utm_noi_dung, p.marketer, p.gui_luc, p.ly_do_hoan, p.phi_vc,
-          COALESCE(json_extract(n.du_lieu,'$.nv_ten'),'') nv
-        FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN nguon_cho n ON n.nguon='{pc.NGUON}' AND n.shop=p.shop AND n.ma_ngoai=p.ma
+          COALESCE(json_extract(n.du_lieu,'$.nv_ten'),'') nv, TRIM(COALESCE(kh.source,'')) kh_nguon, TRIM(COALESCE(kh.campaign,'')) kh_cd
+        FROM orders o LEFT JOIN customers kh ON kh.id=o.customer_id LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN nguon_cho n ON n.nguon='{pc.NGUON}' AND n.shop=p.shop AND n.ma_ngoai=p.ma
         WHERE {TRONG} AND {w}{s}""", [*a, *b]):
         gui = r['gui_luc'] or ''
         d = kq[r['id']] = dict(r=r, id=r['id'], dong=[], han=han, cho=_gio_giua(r['created'], gui) if gui else None)
