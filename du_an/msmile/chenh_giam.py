@@ -9,6 +9,8 @@ import json
 from crm import don_so
 from crm.core import hom_nay, nho
 
+from . import ads
+
 MUC = ((5, 20), (4, 15), (2, 10), (1, 5))  # (từ mấy bộ, giảm bao nhiêu %), nhiều bộ trước
 CANH_BAO = 9   # %: đạt mức này thì báo đỏ
 TOI_DA = 10    # %: tỷ lệ phải dưới mức này
@@ -57,6 +59,13 @@ def _cong(db, dk, a, nhom, tre):
     return kq
 
 
+def ky_xem(den, nay):
+    """Kỳ để cộng dồn khi đang xem tới ngày den (trống là mọi ngày): {ten, tu, den, het}. Cộng từ đầu kỳ tới den, không quá hôm nay; het là ngày cuối của kỳ."""
+    den = min(den or nay, nay)
+    k = ads.ky(den)
+    return dict(ten=k['ten'], tu=k['tu'], den=den, het=k['den'])
+
+
 def tinh(db, l):
     """l: bộ lọc đã đọc và kiểm phạm vi người xem (api_don.loc_don). Không theo ô trạng thái đang bấm, giống số trên các ô cạnh nó.
     Trả thêm doanh_so (của các đơn trong danh sách đang xem; với người xem cả đội thì bằng Doanh thu của màn Đơn hàng), tl (%, một số lẻ, None khi chưa có doanh số), canh (đã đạt mức báo đỏ)."""
@@ -64,6 +73,6 @@ def tinh(db, l):
     t, ds_nhom = don_so.dem_tab(l.moi_muc, loc, '', l.tach)[3:]
     nhan = don_so.cac_nhom(db)
     nhom = sorted(n for n in set(ds_nhom) if nhan[n]['tinh'] and nhan[n]['ban'] and nhan[n]['status'] not in don_so.BO)
-    kq = nho(db, 'ms_chenh_giam', (hom_nay(), *l.dk, *l.a, tuple(nhom), loc == 'tre'), lambda: _cong(db, l.dk, l.a, nhom, loc == 'tre'), 8)
+    kq = nho(db, 'ms_chenh_giam', (hom_nay(), *l.dk, *l.a, tuple(nhom), loc == 'tre'), lambda: _cong(db, l.dk, l.a, nhom, loc == 'tre'), 16)
     tl = round(kq['tien'] / t['doanh_thu'] * 100, 1) if t['doanh_thu'] > 0 and kq['xet'] else None
     return {**kq, 'doanh_so': t['doanh_thu'], 'tl': tl, 'canh': tl is not None and tl >= CANH_BAO, 'muc': [list(m) for m in reversed(MUC)], 'canh_bao': CANH_BAO, 'toi_da': TOI_DA}

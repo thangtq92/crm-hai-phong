@@ -1,0 +1,65 @@
+[
+ {
+  "id": "qt-0201-chenh-giam-luy-ke",
+  "luc": "2027-01-02T11:22",
+  "phien": "Cloud 02/01, qt, chênh lệch giảm giá lũy kế",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-chenh-giam-luy-ke",
+  "tk": "qt",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "(Ảnh hộp Chênh lệch giảm giá ở màn Đơn hàng Msmile.) Phần này cần tính thêm lũy kế theo kỳ. Hiện tại đang kỳ 11, tính từ 15/12/2026 đến 14/01/2027.",
+  "ket_qua": "Hộp Chênh lệch giảm giá có thêm phần Lũy kế Kỳ 11: tỷ lệ, tiền giảm quá, doanh số, số đơn, cộng dồn từ 15/12/2026 tới ngày cuối đang xem. Số của khoảng ngày đang xem giữ nguyên. Mới thử bằng đơn dựng ở kho tạm.",
+  "van_de": "Yêu cầu chưa nói cộng dồn tới ngày nào khi đang xem ngày cũ.",
+  "giai_phap": "Cộng tới ngày cuối đang xem, không quá hôm nay, giống phần Lũy kế ở màn Phân tích.",
+  "phieu": {
+   "muc_tieu": "Mở hộp Chênh lệch giảm giá là thấy thêm tỷ lệ cộng dồn từ đầu kỳ.",
+   "pham_vi": "Hộp chi tiết và GET /api/don/chenh_giam của Msmile",
+   "phai": [
+    "Kỳ từ ngày 15 tới ngày 14 tháng sau, dùng chung ads.ky với màn Phân tích, sang kỳ mới tự đổi",
+    "Cộng dồn từ đầu kỳ tới ngày cuối đang xem, không quá hôm nay",
+    "Giữ các bộ lọc khác và phạm vi người xem",
+    "Cùng công thức, cùng mức đỏ 9%"
+   ],
+   "khong": [
+    "Không đổi số đang hiện của khoảng ngày đang xem",
+    "Không đổi quyền, giá, khai báo dự án",
+    "Sale không thấy số của người khác"
+   ],
+   "xong": [
+    "Đơn trước ngày 15 và sau ngày cuối đang xem không lọt vào lũy kế",
+    "Doanh số lũy kế bằng Doanh thu màn Đơn hàng khi chọn đúng khoảng đó",
+    "02/01/2027 ra Kỳ 11 từ 15/12/2026, 15/01/2027 ra Kỳ 12",
+    "Ảnh 1280 và 390 không tràn, không lỗi JS"
+   ],
+   "vi_du": "Xem hôm nay 02/01/2027 thì hộp có thêm Lũy kế Kỳ 11, từ 15/12/2026 tới 02/01/2027."
+  },
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T11:22"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T11:24"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T11:24"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "14.7",
+  "loai_vd": "hieu",
+  "phat_sinh": "Nhánh lc-loc-ca-ky cũng làm về kỳ 15 tới 14 nhưng ở bảng chọn ngày, cùng công thức, không chung tệp mã.",
+  "bai_hoc": "Không có",
+  "viec_nho": "Chỉ cộng thêm một khoảng ngày bằng đúng công thức và bộ lọc đã có, không đổi quyền hay dữ liệu."
+ }
+]

@@ -249,9 +249,19 @@ def tong_quan(db):
 
 
 # ---------- Chênh lệch giảm giá ----------
+def ky_truoc():
+    """Kỳ liền trước kỳ này (ngày 15 tới 14 tháng sau), tính riêng để không dùng lại hàm đang kiểm."""
+    d = dt.date.today()
+    cuoi = (d if d.day >= 15 else d.replace(day=1) - dt.timedelta(days=1)).replace(day=14)
+    return dict(tu=(cuoi.replace(day=1) - dt.timedelta(days=1)).replace(day=15).isoformat(), den=cuoi.isoformat())
+
+
 def chenh_giam(db):
     """Ví dụ của chủ dự án: 1 bộ 675.000đ được giảm 5% còn 641.000đ, bán 608.000đ thì chênh 33.000đ. Đơn bịa dồn vào một ngày riêng để không lẫn đơn của phần khác."""
     ngay = ng(-1)
+    k = ky_truoc()
+    lui = lambda d, n: (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
+    giua, truoc, sau = lui(k['tu'], 10), lui(k['tu'], -1), lui(k['tu'], 11)
     r = chay_ma(db, f"""import json
 from crm import core
 db = core.db()
@@ -274,6 +284,9 @@ don(9012, 702, 608000, 0, [('BD971', 1, 608000, 0)])                            
 don(9013, 702, 1130500, 0, [('BD971', 1, 573000, 0), ('BD972', 1, 557500, 0)])          # gõ gộp -15%: 1.197.000 - 1.131.000 = 66.000
 don(9014, 702, 675000, 34000, [('BD973', 1, 675000, 0)])                                # giá danh mục chưa duyệt thì không dùng
 don(9015, 702, 742000, 34000, [('BD1', 1, 675000, 0)], ud=67000)                          # POS chép lại giá đủ, ưu đãi còn nguyên: không cộng hai lần, chênh 0
+for i, luc in ((9021, '{k['tu']}'), (9022, '{giua}'), (9023, '{truoc}'), (9024, '{sau}')):  # đầu kỳ, giữa kỳ, trước kỳ một ngày, sau ngày đang xem một ngày
+    don(i, 701 if i == 9022 else 702, 675000, 67000, [('BD1', 1, 675000, 0)])
+    db.execute("UPDATE orders SET created=? WHERE id=?", (luc + 'T00:00:00', i))
 don(9010, 702, 675000, 300000, [('BD1', 1, 675000, 0)], st='Hủy đơn')
 don(9011, 702, 675000, 300000, [('BD1', 1, 675000, 0)], loai='Đổi')
 db.commit()""")
@@ -287,6 +300,12 @@ db.commit()""")
     ok('chênh giảm giá: lọc theo mã, theo sale thì tính đúng phần đó', goi('quanly', f'{duong}?{mot}&ma_sp=LOT')[1]['tien'] == 38000 and goi('quanly', f'{duong}?{mot}&owner=2')[1]['tien'] == 33000)
     s = goi('sale', f'{duong}?{mot}')[1]
     ok('chênh giảm giá: sale chỉ thấy phần khách của mình', (s['tien'], s['xet']) == (33000, 3) and s['doanh_so'] == goi('sale', f'/api/don?{mot}')[1]['tinh']['doanh_thu'], s)
+    lk, g = f'tu={giua}&den={giua}', f"tu={k['tu']}&den={giua}"
+    d, man = goi('quanly', f'{duong}?{lk}')[1], goi('quanly', f'/api/don?{g}')[1]
+    l = d['luy_ke']
+    ok('lũy kế: từ đầu kỳ tới ngày đang xem, đơn trước kỳ và sau ngày đó không tính', (d['tien'], d['don'], l['tien'], l['don']) == (33000, 1, 66000, 2) and (l['tu'], l['den'], l['het']) == (k['tu'], giua, k['den']), d)
+    ok('lũy kế: doanh số bằng Doanh thu của màn khi chọn đúng khoảng đó', l['doanh_so'] == man['tinh']['doanh_thu'] > 0 and l['tl'] == round(6600000 / l['doanh_so'], 1), (l, man['tinh']))
+    ok('lũy kế: giữ bộ lọc khác, sale chỉ thấy phần mình', goi('quanly', f'{duong}?{lk}&owner=2')[1]['luy_ke']['tien'] == 33000 == goi('sale', f'{duong}?{lk}')[1]['luy_ke']['tien'])
     r = chay_ma(db, f"""from crm import core
 db = core.db()
 db.execute("UPDATE orders SET user_id=1 WHERE id=9002")  # người khác bán, khách nay do sale này phụ trách
@@ -302,6 +321,8 @@ from unittest import mock
 from crm import du_an; du_an.nap_api()
 from da import chenh_giam as c
 assert [c.muc(n) for n in range(9)] == [None, 5, 10, 10, 15, 20, 20, 20, 20]
+assert [tuple(c.ky_xem(d, n).values()) for d, n in (('2027-01-02', '2027-01-02'), ('', '2027-01-02'), ('2027-02-01', '2027-01-02'), ('2026-12-14', '2027-01-02'), ('2027-01-15', '2027-01-20'))] == [
+    *[('Kỳ 11', '2026-12-15', '2027-01-02', '2027-01-14')] * 3, ('Kỳ 10', '2026-11-15', '2026-12-14', '2026-12-14'), ('Kỳ 12', '2027-01-15', '2027-01-15', '2027-02-14')]
 assert [c.tron(x) for x in (641250, 641499, 641500, 641550, 607500)] == [641000, 641000, 642000, 642000, 608000]
 assert [c.chenh(675000, x, 1) for x in (608000, 607500, 641250, 640600, 640400, 675000)] == [33000, 33000, 0, 0, 1000, 0]
 def tl(tien, ds):

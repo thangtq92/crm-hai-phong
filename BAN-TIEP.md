@@ -1,4 +1,4 @@
-# 14.7: con số giữa các màn khớp nhau theo 11 luật tính đã duyệt; cột Tin nhắn đứng trước ở bảng quảng cáo; kèm 14.6 Dashboard Msmile có phần Quản trị
+# 14.8: con số giữa các màn khớp nhau theo 11 luật tính đã duyệt; cột Tin nhắn đứng trước ở bảng quảng cáo; kèm 14.7 chênh lệch giảm giá Msmile có lũy kế theo kỳ; 14.6 Dashboard Msmile có phần Quản trị
 
 Cần hỏi: không. 11 luật tính số đã được chủ dự án duyệt trên CRM ngày 02/01/2027 (YC-204, 205, 208, 210, 211, 212, 214 tới 218). Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng ra ngoài.
 
@@ -16,6 +16,7 @@ Cần hỏi: không. 11 luật tính số đã được chủ dự án duyệt t
 - Xong đúng hạn tính theo lúc nộp ở mọi màn: Điểm, Vinh danh, Văn phòng. Tháng có ngày thiếu giờ thì không xếp hạng Chuyên cần. [màn: van-phong; dự án: trung-tam; yêu cầu: YC-204, YC-208]
 - Việc giao cho tài khoản này mà tài khoản khác mở nhánh làm thay thì tự sang tên người đang làm. [màn: phong-lap-trinh; dự án: trung-tam; yêu cầu: YC-211]
 - Dashboard: người quản lý có thêm hàng ô số và việc nên xem trước ở đầu màn, phía dưới là báo cáo Hiệu quả sale, Chi phí ads, Hoa hồng ước tính, Đơn nợ chưa đi hàng, Mã bán chạy và Tiến độ tháng. Bấm ô số là xuống đúng báo cáo. [màn: dashboard; dự án: msmile]
+- Đơn hàng: bấm ô Chênh lệch giảm giá thấy thêm Lũy kế của kỳ, cộng dồn từ ngày 15 tới ngày cuối đang xem. Sang kỳ mới thì tự đổi. Lọc theo nhân viên, Page thì lũy kế cũng theo. [màn: don; dự án: msmile]
 
 **Đã sửa lỗi**
 - Dashboard và màn Đơn hàng ra số đơn chưa thu khác nhau với cùng một nhân viên. [màn: don; dự án: an-cung, msmile, thezela]
