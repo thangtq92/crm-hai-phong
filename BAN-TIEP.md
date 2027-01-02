@@ -3,7 +3,7 @@
 Cần hỏi: không
 
 **Cập nhật**
-- Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile]
+- Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile, thezela]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
