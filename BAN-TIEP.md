@@ -7,6 +7,9 @@ Cần hỏi: có. Bản này đổi cách tính tỷ lệ ads, hoa hồng ước
 - Msmile: ô Tỷ lệ hoàn ở Dashboard, gõ số rồi bấm Lưu. Mọi ngày và cả Phân tích Ads, Đào ads, Lên camp tính lại theo số đó. Chưa điền thì dùng 18% như trước. [màn: dashboard; dự án: msmile]
 - Msmile: hoa hồng và tỷ lệ ads ở Dashboard tính trên tổng doanh số, khớp bảng Báo cáo hằng ngày. Phân tích Ads vẫn tính trên doanh thu từ quảng cáo. [màn: dashboard; dự án: msmile]
 
+**Đã sửa lỗi**
+- Msmile: câu giải thích hoa hồng ở Đào ads, Lên camp ghi cứng 82%, nay ghi theo tỷ lệ hoàn đã điền. [màn: phan-tich; dự án: msmile]
+
 **Lỗi phát hiện, chưa sửa**
 - Quản lý dự án vẫn tự duyệt được video, kịch bản do mình làm. Chuyển video cho người khác rồi tự duyệt cũng chưa chặn.
 - Đổi tiền thẳng trên Facebook, đổi đơn thẳng trên POS Cake thì CRM chỉ thấy sau, không chặn được.
