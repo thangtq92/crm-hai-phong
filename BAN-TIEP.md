@@ -1,4 +1,4 @@
-# 14.4: Dashboard Msmile có phần Quản trị gồm sale, quảng cáo, hoa hồng, đơn nợ; kèm 14.3 hộp duyệt bản mới có link tới từng màn vừa đổi; kèm 14.2 màn Điều hành xem cả công ty và việc cần xử lý trước, màn Số liệu chỉ chỗ số lệch và tự đưa thành việc; kèm 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
+# 14.4: Dashboard Msmile có phần Quản trị: sale, quảng cáo, hoa hồng, đơn nợ; kèm 14.3 hộp duyệt bản mới có link tới màn vừa đổi; 14.2 màn Điều hành và màn Số liệu; 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công; 14.0 chênh lệch giảm giá
 
 Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
