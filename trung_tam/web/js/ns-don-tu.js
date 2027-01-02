@@ -195,10 +195,19 @@
       });
       on(el, 'click', '[data-chuan]', () => App.modal({
         tieuDe: 'Mức phép chung', rong: 'nho', than: html`<div class="luoi nd-hai">${o('Số ngày mỗi năm', html`<input name="phep_nam" inputmode="decimal" value="${NS.cong(p.cai_nay.phep_nam)}">`)}${o('Thêm 1 ngày sau mỗi (năm)', html`<input name="tham_nien" inputmode="numeric" value="${p.cai_nay.tham_nien}">`, { goi: '0 là không cộng thâm niên' })}</div><p class="mo nho-chu tt-tren">Áp dụng từ năm ${p.nam_nay} cho mọi người chưa đặt mức riêng. Các năm trước giữ mức cũ. Người vào giữa năm được tính theo số tháng làm.</p>`,
-        luu: async f => { await api.post(U + 'phep', { viec: 'chuan', ...f }); App.toast('Đã lưu mức phép chung'); xong(); },
+        luu: async f => { await hoiAm(van_luu => api.post(U + 'phep', { viec: 'chuan', ...f, van_luu })); App.toast('Đã lưu mức phép chung'); xong(); },
       }));
       on(el, 'click', 'tr[data-id]', t => suaPhep(p.ds.find(n => n.nv.id === +t.dataset.id), nam, p.cai, xong));
     },
+  };
+
+  /* Mức mới làm phép của ai âm thì máy chủ trả 409 và chưa lưu: hỏi lại, đồng ý mới gửi kèm van_luu */
+  const hoiAm = async gui => {
+    try { await gui(false); } catch (e) {
+      if (e.ma !== 409) throw e;
+      if (!await App.hoi('Phép còn sẽ bị âm, vẫn lưu?', { nut: 'Vẫn lưu', nguy: true, giaiThich: e.message + '.' })) throw new Error('Chưa lưu mức phép');
+      await gui(true);
+    }
   };
 
   /* Một người: cộng trừ phép (việc hay làm) và mức riêng, lưu một lần */
@@ -210,7 +219,10 @@
       const doi = f.phep_nam !== (n.rieng != null ? NS.cong(n.rieng) : '');
       if (!f.so && !doi) throw new Error('Chưa có gì thay đổi');
       if (f.so && !f.ly_do) throw new Error('Ghi lý do cộng trừ phép');
-      if (doi) { await api.post(U + 'phep', { viec: 'rieng', nv_id: n.nv.id, phep_nam: f.phep_nam }); n.rieng = f.phep_nam === '' ? null : +f.phep_nam.replace(',', '.'); }
+      if (doi) {
+        await hoiAm(van_luu => api.post(U + 'phep', { viec: 'rieng', nv_id: n.nv.id, nam, phep_nam: f.phep_nam, van_luu }));
+        n.rieng = f.phep_nam === '' ? null : +f.phep_nam.replace(',', '.');
+      }
       if (f.so) await api.post(U + 'phep', { viec: 'sua', nv_id: n.nv.id, nam, so: f.so, ly_do: f.ly_do });
       App.toast('Đã lưu phép'); xong();
     },

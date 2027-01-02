@@ -139,7 +139,7 @@
           ${T ? html`<div class="tq-hai">${veCanh()}${veNay()}</div>` : hongT ? '' : html`<div class="tq-hai"><section class="khoi tq-cho"></section><section class="khoi tq-cho"></section></div>`}
           ${T ? html`<section class="khoi" data-nguoi></section>` : ''}<section class="khoi" data-da></section>${dv.length ? veDv(dv) : ''}
           ${d.ngay.length < 2 ? '' : html`<section class="khoi tq-ngay"><div class="khoi-dau"><h2>Từng ngày</h2><div class="tab" role="group" aria-label="Chỉ số">${SO.map(([v, t]) => html`<button type="button" data-so="${v}" aria-pressed="${String(v === so[0])}">${t}</button>`)}</div></div><div data-hinh></div></section>`}
-          ${P ? html`<p class="mo nho-chu tt-tren">Chi phí lương tháng ${+P.thang.slice(5)}${P.chot ? '' : ', tạm tính tới hôm nay'}: <b class="so">${fmt.tien(P.tong)}</b>. <a href="#bang-luong">Mở bảng lương</a></p>` : ''}`);
+          ${P ? html`<p class="mo nho-chu tt-tren">Chi phí lương tháng ${+P.thang.slice(5)}${P.chot ? '' : P.dang_chay ? ', tạm tính tới hôm nay, gồm cả ngày lễ và phép đã duyệt sắp tới' : ', tạm tính vì lương chưa duyệt'}: <b class="so">${fmt.tien(P.tong)}</b>${P.chua_muc ? `, chưa gồm ${P.chua_muc} người chưa có mức lương` : ''}${P.thieu_cong ? `, chưa gồm ${P.thieu_cong} người không có trong bảng công đã chốt` : ''}. <a href="#bang-luong">Mở bảng lương</a></p>` : ''}`);
         /* Ngày còn dự án chưa gom trọn thì bỏ khỏi đường này, không kéo xuống 0 */
         const ngay = d.ngay.map((n, i) => ds.some(x => !x.tat && x.luc && x.thieu_tu && n >= x.thieu_tu) ? null : ds.reduce((a, x) => a + (x.ngay.doanh_so?.[i] || 0), 0)).filter(v => v != null);
         if (ngay.length > 2) ve($('[data-tia]', el), BD.tia(ngay, { rong: 420, cao: 64 }));

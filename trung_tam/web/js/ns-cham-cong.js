@@ -52,7 +52,7 @@
   const mau = k => ['sau', 'nghi', 'chua'].includes(k.tt) ? '' : k.tt === 'du' && (k.muon || k.som) ? 'chu-y' : NS.TT[k.tt][1];
   const lich = (t, thg) => {
     const dau = `${thg}-01`, trongDau = (new Date(dau + 'T00:00').getDay() + 6) % 7, so = new Date(+thg.slice(0, 4), +thg.slice(5), 0).getDate(), g = t.tong;
-    const tong = [['Công làm', `${NS.cong(g.cong)}/${NS.cong(t.chuan)}`, 'Công làm thật trên công chuẩn cả tháng'], ['Công hưởng lương', NS.cong(g.luong), 'Gồm công làm, phép năm và ngày lễ'], ['Nghỉ phép', NS.cong(g.phep), '', g.phep ? '' : 'khong'], ['Đi trễ', g.lan_muon ? `${g.lan_muon} lần` : '0', g.muon ? `Tổng ${NS.phut(g.muon)}` : '', g.lan_muon ? 'nc-tre' : 'khong'],
+    const tong = [['Công làm', `${NS.cong(g.cong)}/${NS.cong(t.chuan)}`, 'Công làm thật trên công chuẩn trong thời gian làm việc'], ['Công hưởng lương', NS.cong(g.luong), 'Gồm công làm, phép năm và ngày lễ'], ['Nghỉ phép', NS.cong(g.phep), '', g.phep ? '' : 'khong'], ['Đi trễ', g.lan_muon ? `${g.lan_muon} lần` : '0', g.muon ? `Tổng ${NS.phut(g.muon)}` : '', g.lan_muon ? 'nc-tre' : 'khong'],
       ['Về sớm', g.lan_som ? `${g.lan_som} lần` : '0', g.som ? `Tổng ${NS.phut(g.som)}` : '', g.lan_som ? 'nc-tre' : 'khong'], ['Thiếu giờ', g.thieu ? `${g.thieu} ngày` : '0', 'Ngày quên bấm bắt đầu hoặc kết thúc, chưa tính công', g.thieu ? 'nc-tre' : 'khong']];
     const co = {}; /* mỗi màu bao nhiêu ngày */
     const o1 = n => {

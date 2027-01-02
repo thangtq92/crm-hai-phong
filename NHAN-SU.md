@@ -15,7 +15,7 @@ Phần Nhân sự nằm trong Trung tâm (`trung_tam/`), dùng lại nguyên: đ
 | 2 Chấm công | `ns_cham_cong.py` | `ns-cham-cong.js` (`cham-cong`) + `loi/web/js/cham-nhanh.js` | `ns-cham-cong.css` tiền tố `nc-` | `ns_cham_cong_kiem.py` 8722 |
 | 3 Đơn từ | `ns_don_tu.py` | `ns-don-tu.js` (`don-tu`) | `ns-don-tu.css` tiền tố `nd-` | `ns_don_tu_kiem.py` 8723 |
 | 4 Bảng công | `ns_bang_cong.py` | `ns-bang-cong.js` (`bang-cong`) | `ns-bang-cong.css` tiền tố `nb-` | `ns_bang_cong_kiem.py` 8724 |
-| 5 Bảng lương | `ns_luong.py` | `ns-luong.js` (`bang-luong`, `phieu-luong`) | `ns-luong.css` tiền tố `nl-` | `ns_luong_kiem.py` 8725 |
+| 5 Bảng lương | `ns_luong.py`, `ns_luong_soat.py` | `ns-luong.js` (`bang-luong`, `phieu-luong`) | `ns-luong.css` tiền tố `nl-` | `ns_luong_kiem.py` 8725 |
 | 6 Điểm danh, lịch sử lỗi | `ns_diem_danh.py`, `ns_loi_ngay.py` | `ns-loi.js` (tab trong `cham-cong`, `bang-cong`) + `loi/web/js/diem-danh.js` | `ns-loi.css` tiền tố `nx-`, `diem-danh.css` tiền tố `dd-` | `ns_diem_danh_kiem.py` 8733 |
 | 8 Điểm, thứ hạng, bậc | `ns_diem.py`, `ns_diem_tc.py`, `ns_diem_cai.py`, `ns_diem_ghi.py`, `api_ns_diem.py` | `ns-diem.js` (`thu-hang`), `ns-diem-ve.js`, `ns-diem-phieu.js`, `ns-diem-cai.js` | `ns-diem.css` tiền tố `dg-` | `ns_diem_kiem.py` |
 
@@ -83,7 +83,7 @@ Danh sách chung ở bảng `chuc_danh(id, ten, cap 1..5, phong_id, an)`. Hồ s
 - `POST ns/don/gui`: kiểm trùng đơn nghỉ cùng buổi, ngày nghỉ sẵn (0 công) thì từ chối, phép không đủ thì từ chối và gợi ý Nghỉ không lương; `sua_cong` chỉ cho ngày đã qua hoặc hôm nay, tối đa 45 ngày trước, cần ít nhất một giờ; `them_gio` 15 tới 240 phút trong ngày; đơn nghỉ cho phép ngày đã qua tối đa 7 ngày. HR gửi hộ được (`nv_id`). Đơn của Chủ tự duyệt ngay.
 - `POST ns/don/duyet {ids, dong_y, tra_loi}`: duyệt nhiều đơn; từ chối phải có lý do; `N.duoc_duyet` cho từng đơn; hai người bấm cùng lúc thì người sau được báo "đã xử lý". Duyệt `sua_cong` gọi `N.dat_gio(..., 'don', ...)` trong cùng `N.ghi()`. Kiểm lại phép lúc duyệt.
 - `POST ns/don/rut`: người gửi rút đơn đang chờ, hoặc đơn đã duyệt mà chưa tới ngày; HR hủy được đơn đã duyệt (kèm lý do; `sua_cong` đã duyệt thì không hủy, phải sửa công). `DEM['don']` = số đơn chờ mà người này duyệt được.
-- `GET/POST ns/le` (HR): ngày lễ theo năm, nút điền sẵn các ngày cố định 1/1, 30/4, 1/5, 2/9; nhắc tự nhập Tết và Giỗ Tổ theo lịch nhà nước công bố. `GET/POST ns/phep` (HR): bảng phép cả công ty, cộng trừ phép tay có lý do, số phép năm riêng cho từng người, phép chuẩn và thâm niên. Đổi phép chuẩn thì tính từ năm nay (`cai_dat.phep_moc`), năm trước giữ mức cũ.
+- `GET/POST ns/le` (HR): ngày lễ theo năm, nút điền sẵn các ngày cố định 1/1, 30/4, 1/5, 2/9; nhắc tự nhập Tết và Giỗ Tổ theo lịch nhà nước công bố. `GET/POST ns/phep` (HR): bảng phép cả công ty, cộng trừ phép tay có lý do, số phép năm riêng cho từng người, phép chuẩn và thâm niên. Đổi phép chuẩn thì tính từ năm nay (`cai_dat.phep_moc`), năm trước giữ mức cũ; làm ai âm phép thì 409, gửi lại `van_luu: true` mới lưu.
 - Màn: tab Của tôi (thẻ phép còn, nút Tạo đơn), Chờ duyệt (duyệt ngay trên thẻ, có ngữ cảnh: phép còn, ai cùng nghỉ), Tất cả, Ngày lễ và phép (HR). Mở thẳng biểu mẫu: `#don-tu?tao=<loại>&ngay=<ngày>`. Biểu mẫu chỉ hiện ô cần cho loại đơn đã chọn, số ngày tự tính khi chọn.
 
 ## Mảng 4: Bảng công
@@ -91,7 +91,7 @@ Danh sách chung ở bảng `chuc_danh(id, ten, cap 1..5, phong_id, an)`. Hồ s
 - `GET ns/bang/thang?thang&phong`: lưới người × ngày (ký hiệu `hieu`, màu theo `tt`), tổng (`N.tong`), công chuẩn, số ngày bất thường. Tháng đã chốt đọc từ `chot.du_lieu`, không tính lại.
 - `GET ns/bang/o?nv&ngay`: chi tiết một ô: mọi lần chấm (kể cả dòng đã thay, ai sửa, lý do), đơn. `POST ns/bang/sua {nv, ngay, vao, ra, ly_do}`: `N.duoc_duyet`, lý do bắt buộc, qua `N.dat_gio(..., 'tay', ...)`. `{nv, ngay, bo_gio: true, ly_do}` bỏ mọi giờ của ngày (bấm nhầm) qua `N.bo_gio`: dòng cũ giữ với `bo=1`, thêm dòng `loai='bo'`.
 - `POST ns/bang/chot {thang}` (HR; tháng đã qua): từ chối khi còn đơn chờ hoặc ngày thiếu giờ, trả danh sách để bấm xử lý, cho chốt vẫn nếu gửi `van_chot: true` kèm lý do; lưu JSON đủ để vẽ lại bảng và làm lương sau này (từng người: thông tin gọn, ngày, tổng, chuẩn, phép còn). `POST ns/bang/mo-chot` (chỉ chủ, có lý do).
-- `GET ns/bang/excel?thang` (HR, lãnh đạo): `N.xlsx`: mã, tên, phòng, công chuẩn, công làm, phép, lễ, công hưởng lương, chế độ, không lương, vắng, số lần và phút trễ, sớm, làm thêm, rồi từng ngày.
+- `GET ns/bang/excel?thang` (HR, lãnh đạo): `N.xlsx`: mã, tên, phòng, công chuẩn trong thời gian làm việc, công làm, phép, lễ, công hưởng lương, chế độ, không lương, vắng, số lần và phút trễ, sớm, làm thêm, rồi từng ngày.
 - Màn: tab Hôm nay (đếm trên, danh sách dưới, chọn ngày), Tháng (lưới cuộn ngang, cột tên đứng yên, bấm ô mở chi tiết và sửa; điện thoại đổi thành danh sách người, bấm vào thấy lịch của họ), chú giải ký hiệu.
 
 ## Gợi ý xếp ca

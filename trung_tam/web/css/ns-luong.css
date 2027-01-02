@@ -10,7 +10,7 @@
 .nl-buoc i { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--vien); border-radius: 50%; background: var(--mat); font-style: normal; font-size: 12px; } .nl-buoc .icon { width: 14px; height: 14px; }
 .nl-buoc .xong { color: var(--tot); } .nl-buoc .xong i { border-color: var(--tot); background: var(--tot-nhat); } .nl-buoc .dang { color: var(--chinh); } .nl-buoc .dang i { border-color: var(--chinh); background: var(--chinh); color: #fff; }
 
-.nl-viec b { display: block; } .nl-viec button { display: block; min-height: 32px; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.nl-viec, .nl-keo .nhac { overflow-wrap: anywhere; } .nl-viec b { display: block; } .nl-viec button { display: block; min-height: 32px; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
 .nl-bang :is(th, td) { white-space: nowrap; } .nl-bang th { white-space: normal; line-height: 1.3; vertical-align: bottom; } .nl-bang :is(th, td) { padding-left: 8px; padding-right: 8px; } .nl-bang :is(th, td):first-child { padding-left: 14px; } .nl-bang :is(th, td):last-child { padding-right: 14px; } .nl-bang tr[data-id] { cursor: pointer; } .nl-bang td small { display: block; color: var(--vang); } .nl-bang .nb-ten small { color: var(--chu-mo); }
 .nl-lon { margin: 4px 0 10px; font-size: 30px; line-height: 1.25; font-weight: 700; color: var(--chinh); }
 

@@ -4,7 +4,7 @@ hoi: Cuối tháng chốt công, tính lương theo thứ tự nào?
 tom: Nhân sự chốt công, Kế toán trình, Giám đốc duyệt, rồi ghi ngày trả. Mỗi bước xong mới tới bước sau.
 ai: quanly, giam_doc
 man: bang-cong, bang-luong
-tep: trung_tam/ns_bang_cong.py, trung_tam/ngoai_gio.py, trung_tam/ns_luong.py, trung_tam/web/js/ns-bang-cong.js, trung_tam/web/js/ns-ngoai-gio.js, trung_tam/web/js/ns-luong.js
+tep: trung_tam/ns_bang_cong.py, trung_tam/ngoai_gio.py, trung_tam/ns_luong.py, trung_tam/ns_luong_soat.py, trung_tam/web/js/ns-bang-cong.js, trung_tam/web/js/ns-ngoai-gio.js, trung_tam/web/js/ns-luong.js
 tiep: don-tu, ho-so-nhan-vien
 ---
 Lương sai phần lớn vì công chưa sạch: thiếu giờ ra, đơn chưa duyệt, vắng không ai hỏi. Xem công mỗi ngày thì cuối tháng chốt rất nhanh.
@@ -39,7 +39,7 @@ Mục [[Lỗi và điểm danh]] gom mọi lỗi trong tháng theo từng ngư�
 
 Mở thẻ [[Ngoài giờ]] trong Bảng công. Mỗi dòng là một người có làm trước giờ vào, sau giờ tan hoặc làm ngày nghỉ: mấy ngày, bao nhiêu giờ. Bấm [[Xem ngày]] để biết ngày nào. Ngày lệch dưới {{trung_tam/ngoai_gio.py:TU}} phút thì bỏ qua.
 
-Danh sách xếp theo tên, không xếp hạng. Dùng để chia lại việc cho người đang gánh nhiều. Số ở đây không cộng vào công hay lương, làm thêm có trả lương thì vẫn phải có đơn Làm thêm giờ. Bạn chỉ thấy người mình quản lý.
+Danh sách xếp theo tên, không xếp hạng. Dùng để chia lại việc cho người đang gánh nhiều. Số ở đây không cộng vào công hay lương, làm thêm có trả lương thì vẫn phải có đơn Làm thêm giờ. Bạn chỉ thấy người mình quản lý. Tháng đã chốt công thì số ở đây cũng đứng yên, sửa ca không đổi. Tháng chốt từ trước khi CRM giữ giờ ca thì đầu thẻ có câu báo đang so với ca hiện nay.
 
 ## Cuối tháng: chốt công
 
@@ -49,13 +49,14 @@ Mở mục [[Cả tháng]].
 thang | Chọn tháng | Bấm mũi tên để lùi về tháng cần chốt.
 loc | Các con số cần xử lý | Thiếu công, lượt trễ, thiếu giờ, công vắng, công nghỉ. Bấm một ô để lọc ra người liên quan.
 o | Một ngày của một người | Bấm vào để xem và sửa. Dấu hỏi là thiếu giờ, chữ V là vắng.
-excel | [[Tải Excel]] | Lấy bảng công về máy để đối chiếu.
+excel | [[Tải Excel]] | Lấy bảng công về máy để đối chiếu. Cột Công chuẩn đếm từ ngày vào làm.
 :::
 
 Tìm nhanh: gõ tên, chọn phòng hoặc dự án. Bấm chữ Công, Trễ, Nghỉ, Cần xem ở đầu bảng để xếp người nhiều nhất lên đầu. Trên điện thoại, các ô này nằm trong nút Lọc.
 
 - [[Thiếu công]] so công hưởng lương với mức phải có, cả hai đều tính tới hết hôm qua. Công hôm nay, ngày phép và ngày lễ sắp tới không bù vào. Nghỉ không lương cũng làm thiếu công.
-- Bấm vào tên để mở lịch của một người, xem các [[Ngày cần xem]]. Bấm [[Người sau]] để sang người kế tiếp.
+- [[Công chuẩn trong thời gian làm việc]] là số công phải làm trong tháng. Người vào làm hay nghỉ việc giữa tháng chỉ đếm những ngày còn làm. Bảng lương thì chia cho công chuẩn của trọn tháng, nên hai số khác nhau với người vào giữa tháng.
+- Bấm vào tên để mở lịch của một người, xem các [[Ngày cần xem]]. Bấm [[Người sau]] để sang người kế tiếp. Tháng đã chốt ghi hai số phép: [[Phép còn lúc chốt]] và [[Phép còn hiện nay]], số sau bằng số ở Hồ sơ và Đơn từ.
 - Khi lọc theo phòng, các ô số và biểu đồ của cả tháng chỉ tính người có phòng chính ở đó. Người kiêm nhiệm vẫn hiện trong bảng, nhưng không hiện khi bấm một ô số.
 - Lọc theo dự án lấy người đang vào được dự án đó lúc này. [[Tải Excel]] chỉ tải những người đang tìm, đang lọc theo phòng và dự án.
 
@@ -90,6 +91,11 @@ duyet | [[Duyệt lương]] | Duyệt xong thì nhân viên thấy phiếu lươ
 | Kế toán | Trả lương xong thì bấm [[Ghi ngày trả]] |
 
 - Màn báo [[Cần xử lý trước khi trình]] thì bấm từng dòng để xử lý, ví dụ người chưa có mức lương.
+- Dòng [[Thiếu công]] là người có ngày vào làm trong tháng nhưng hồ sơ thêm sau khi chốt công. Người đó có làm thì mở chốt công, rồi chốt lại. Không tính lương tháng đó thì Kế toán bấm tên, chọn [[Ghi không tính lương tháng này]] và ghi lý do. Giám đốc thấy lý do khi duyệt. Tệp Excel cũng có dòng của người này kèm lý do.
+- Thêm khoản cho một người rồi mới đổi ngày vào làm hoặc ngày nghỉ của họ ra ngoài tháng thì Bảng lương báo còn khoản và chưa cho trình. Sửa lại ngày, hoặc mở tên người đó rồi bỏ khoản.
+- Người thiếu công còn khoản thưởng, tạm ứng trong tháng thì chưa ghi không tính lương được. Mở tên người đó, xem mục [[Khoản đang chờ trong tháng]], bỏ từng khoản rồi ghi lại. Đã ghi không tính lương thì muốn thêm khoản phải bấm [[Bỏ ghi không tính lương]] trước.
+- Khung [[Có ngày làm chưa tính lương]] hiện khi ngày vào làm được sửa sớm hơn sau lúc chốt công. Khung ghi rõ ai, mấy ngày, và hộp trình, hộp duyệt nhắc lại lần nữa. Cần tính các ngày đó thì mở chốt công rồi chốt lại. Không cần thì vẫn duyệt được.
+- Người nghỉ việc mà phép đang âm thì có dòng lưu ý. CRM không tự trừ tiền, Kế toán xem lại trước khi trả.
 - [[Tải Excel]] tải đúng phòng đang lọc, tên tệp ghi rõ phòng. Cần cả công ty thì chọn Tất cả phòng trước. Mỗi lần tải bảng công, bảng lương có một dòng trong Nhật ký, mục Việc đã làm: ai tải, tháng nào, lúc nào.
 - Trên điện thoại, Cách tính, Mức đóng và Tải Excel nằm trong nút ba gạch ở đầu màn.
 - Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ. Tháng đã duyệt lương thì không đổi mức lùi về tháng đó được.
@@ -117,7 +123,7 @@ CRM chỉ ghi nhận ngày trả, không chuyển tiền. Kế toán vẫn chuy�
 :::
 
 :::vi-du
-Tháng có 27 công chuẩn, chị Lan đi làm 24 công, nghỉ phép 2 ngày, vắng 1 ngày. Công hưởng lương là 26. Lương tháng 10.000.000đ thì lương theo công là 9.629.630đ.
+Cả tháng có 27 công chuẩn, chị Lan đi làm 24 công, nghỉ phép 2 ngày, vắng 1 ngày. Công hưởng lương là 26. Lương tháng 10.000.000đ thì lương theo công là 9.629.630đ.
 :::
 
 :::do
