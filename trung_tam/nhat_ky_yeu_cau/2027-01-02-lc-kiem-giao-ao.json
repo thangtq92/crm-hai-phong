@@ -669,6 +669,6 @@
     "ket_qua": "đạt, nhóm tang_toc 22/22 ở An Cung"
    }
   ],
-  "viec_nho": "Phiên điều phối tự viết: đổi 6 dòng ở một tệp mã, thêm hai phép kiểm. Người kiểm là agent khác."
+  "viec_nho": "Phiên điều phối tự viết vì chỉ sửa một hàm trong một tệp mã và thêm hai phép kiểm, người kiểm là agent khác"
  }
 ]
