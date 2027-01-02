@@ -2,7 +2,7 @@
 
 Gói và kênh là của doanh nghiệp khách. Giá ghi ở gói là giá được phép nói ra, không phải giá vốn, giá sàn.
 Tài khoản kênh phải đứng tên doanh nghiệp: hết hợp tác thì họ vẫn giữ được Page, dữ liệu, danh sách khách."""
-from . import dich_vu, dv_dich, dv_ht as ht, dv_mc, dv_mkt as M
+from . import dich_vu, dv_chia_lai, dv_dich, dv_ht as ht, dv_mc, dv_mkt as M
 from .core import Loi, bay_gio, bo_dau, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, nhat_ky, one, rows, sua
 from .dv_hs import CHANG, MO_HINH
 
@@ -28,7 +28,7 @@ def _trung_ten(db, loai, ten, cu):
 
 
 def _ghi(x, loai, cu, d, ten_viec):
-    i = M.ghi(x.db, loai, cu, dv_mc.thoi_chia(x, cu, d), x.user['id'])
+    i = M.ghi(x.db, loai, cu, dv_mc.thoi_chia(cu, d), x.user['id'])
     M.nk(x.db, loai, i, x.user['id'], ten_viec if cu else 'Thêm')
     nhat_ky(x.db, x.user['id'], f"{'Sửa' if cu else 'Thêm'} {LOAI[loai]}", d['ten'])
     return i
@@ -174,13 +174,15 @@ def ds_ag(db):
 
 # ---------- Chung ----------
 def chia(x, b):
-    """{loai, id, chia}: bật, tắt cho khách thấy. Chỉ gọi từ đường có quyền dt_moi. Cổng đối tác chỉ hiện phần hồ sơ (dv_cong.ho_so), nên loại khác chỉ tắt được."""
+    """{loai, id, chia, pb}: bật, tắt cho khách thấy. Chỉ gọi từ đường có quyền dt_moi. Cổng đối tác chỉ hiện phần hồ sơ (dv_cong.ho_so), nên loại khác chỉ tắt được. Bật thì phải kèm pb, số bản đang mở."""
     loai, bat = b.get('loai'), int(b.get('chia') in (1, True))
     if loai == 'mc':
         k = dv_mc.doc_phan(b.get('id'))
-        r = one(x.db.execute('SELECT id,nd,tt,chia FROM dv_mc WHERE phan=?', (k,)))
+        r = one(x.db.execute('SELECT id,nd,tt,chia,pb FROM dv_mc WHERE phan=?', (k,)))
         if not r or not r['nd']:
             raise Loi('Phần này còn trống, chưa có gì để chia')
+        if bat:
+            dv_chia_lai.khop(b.get('pb'), r['pb'])
         ten = dv_mc.KHOA[k][1]
     else:
         r = M.lay(x.db, M.doc_chon(loai, LOAI, 'Loại'), b.get('id'))

@@ -135,9 +135,11 @@ def da_ra(x, b):
 
 
 def chia(x, b):
-    """{loai: hd|dk, id, chia}: cho khách thấy ở cổng đối tác hay không. Chỉ người có dt_moi."""
+    """{loai: hd|dk, id, chia, dau_ban}: cho khách thấy ở cổng đối tác hay không. Chỉ người có dt_moi. Bật thì phải kèm dau_ban của bản đang mở, gỡ thì không cần."""
     loai = M.doc_chon(b.get('loai'), ('hd', 'dk'), 'Loại')
     r, c = M.lay(x.db, loai, b.get('id')), 1 if b.get('chia') is True else 0
+    if c:
+        dv_chia_lai.khop(b.get('dau_ban'), dv_chia_lai.dau_ban(x.db, loai, r['id']))
     if c != r['chia']:
         M.ghi(x.db, loai, r, dict(chia=c), x.user['id'])
         M.nk(x.db, loai, r['id'], x.user['id'], 'Cho khách xem' if c else 'Thôi cho khách xem')

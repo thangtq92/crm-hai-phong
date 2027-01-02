@@ -1,5 +1,5 @@
 """Các câu đọc của màn Hợp đồng: cây hợp đồng, điều khoản đang hiệu lực, bảng cam kết từng kỳ, đợt thanh toán. Gọi từ api_dv_hd.py."""
-from . import dich_vu, dv_cong, dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_loc_ky, dv_mkt as M, dv_tep, dv_thu, dv_vuot
+from . import dich_vu, dv_chia_lai, dv_cong, dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_loc_ky, dv_mkt as M, dv_tep, dv_thu, dv_vuot
 from .core import Loi, bo_dau, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 
 KY_XEM = 13  # số kỳ hiện trong ngăn chi tiết của một điều khoản
@@ -45,6 +45,7 @@ def ds(x):
 
 def mot(x):
     db, nay = x.db, hom_nay()
+    dau = dv_chia_lai.dau_ban(db, 'hd', doc_int(x.q.get('id'), 'Mã'))
     h = M.lay(db, 'hd', x.q.get('id'))
     h = _hop(x, h, nay, (one(db.execute('SELECT tt FROM dv_hd WHERE id=? AND bo=0', (h['cha_id'],))) or {}).get('tt'))
     ho = rows(db.execute('SELECT id,loai,so,ten,tt,tu,cha_id FROM dv_hd WHERE bo=0 AND (cha_id=? OR id=?) ORDER BY tu,id LIMIT 200', (h['id'], h['cha_id'])))
@@ -62,7 +63,7 @@ def mot(x):
         thay = {d['thay_id'] for d in h['dk']}
         h['ra'] = {'luc': next((n['luc'] for n in h['lich_su'] if n['viec'] == D.DA_RA), ''), 'ds': [_gon(d) | {'thay': d['id'] in thay} for d in theo.values() if d['goc_id'] == h['cha_id'] and d['hd_id'] != h['id'] and (d['hl'] or d['id'] in thay)]}
     h['tep'] = dv_tep.cua_hd(x, h['id'])
-    return h | _chia_lai(db, 'hd', h) | {'ghi_dk': x.co('hd_sua') and h['tt'] != K.HET}
+    return h | _chia_lai(db, 'hd', h) | {'dau_ban': dau, 'ghi_dk': x.co('hd_sua') and h['tt'] != K.HET}
 
 
 def _chia_lai(db, loai, r):
@@ -113,12 +114,13 @@ def ds_dk(x):
 def mot_dk(x):
     """Một điều khoản: các bản cũ, từng kỳ, cả thời hạn hợp đồng, hạng mục đang gắn."""
     db, nay = x.db, hom_nay()
+    dau = dv_chia_lai.dau_ban(db, 'dk', doc_int(x.q.get('id'), 'Mã'))
     r = M.lay(db, 'dk', x.q.get('id'))
     r.pop('bo')
     h = one(db.execute('SELECT id,loai,so,ten,tt,tu,den,cha_id FROM dv_hd WHERE id=?', (r['hd_id'],)))
     _, theo = K.nap(db)
     d = theo.get(r['id'])
-    kq = r | _chia_lai(db, 'dk', r) | {'hd': h, 'dt_ten': (one(db.execute('SELECT ten FROM dv_dt WHERE id=?', (r['dt_id'],))) or {}).get('ten'), 'hl': bool(d and d['hl']), 'moi': None, 'cu': [], 'ky': [], 'ca_hd': None, 'cam_ket': K.cam_ket(r), 'sua': x.co('hd_sua') and h['tt'] != K.HET,
+    kq = r | _chia_lai(db, 'dk', r) | {'dau_ban': dau, 'hd': h, 'dt_ten': (one(db.execute('SELECT ten FROM dv_dt WHERE id=?', (r['dt_id'],))) or {}).get('ten'), 'hl': bool(d and d['hl']), 'moi': None, 'cu': [], 'ky': [], 'ca_hd': None, 'cam_ket': K.cam_ket(r), 'sua': x.co('hd_sua') and h['tt'] != K.HET,
               'ghi': False, 'lich_su': M.ds_nk(db, 'dk', r['id'])}
     ma = [r['id']]
     if d:

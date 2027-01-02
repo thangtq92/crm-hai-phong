@@ -130,7 +130,7 @@ def _chia(t):
         t.sql(f'UPDATE dv_{loai} SET chia=1 WHERE id=?', ma)
         ok(f'{loai}: dấu chia cũ vẫn tắt được', ql.post('dv/hs/chia', loai=loai, id=ma, chia=0)[0] == 200 and t.sql(f'SELECT chia FROM dv_{loai} WHERE id=?', ma) == [(0,)])
     ql.post('dv/mc', id='dn', nd='Doanh nghiệp mẫu', nguon='Họp')
-    ok('phần hồ sơ vẫn chia được', ql.post('dv/hs/chia', loai='mc', id='dn', chia=1)[0] == 200 and t.sql("SELECT chia FROM dv_mc WHERE phan='dn'") == [(1,)])
+    ok('phần hồ sơ vẫn chia được', ql.post('dv/hs/chia', loai='mc', id='dn', chia=1, pb=1)[0] == 200 and t.sql("SELECT chia FROM dv_mc WHERE phan='dn'") == [(1,)])
 
 
 def kiem(t):

@@ -41,7 +41,7 @@ def kiem(t):
     ko('người viết không tự rà lại bài mình khi còn người khác chốt được', ql.post('dv/mc/chot', id='dn', pb=r['pb']), (400,))
     ok('khách xác nhận lại thì rà được, nhật ký ghi tên', b.post('dv/mc/chot', id='dn', pb=r['pb'], chot_dt=KH)[0] == 200 and 'Chị Mẫu' in str(phan(ql, 'dn')['lich_su'][0]), phan(ql, 'dn')['lich_su'][:2])
     ko('sửa phần đã chốt phải có lý do', ql.post('dv/mc', id='dn', nd='Bán máy lọc nước cho quán ăn', nguon='Buổi họp đầu', pb=1), (400,))
-    ql.post('dv/hs/chia', loai='mc', id='dn', chia=1)
+    ql.post('dv/hs/chia', loai='mc', id='dn', chia=1, pb=phan(ql, 'dn')['pb'])
     ok('chia cho khách bật được', phan(ql, 'dn')['chia'] == 1)
     ok('sửa có lý do thì thành bản 2, về đề xuất', ql.post('dv/mc', id='dn', nd='Bán máy lọc nước cho quán ăn', nguon='Buổi họp đầu', pb=1, giu_id=A, ly_do='Khách đổi hướng')[0] == 200)
     r = phan(ql, 'dn')
