@@ -253,7 +253,7 @@ Màn Báo cáo công việc xem được theo ngày, tuần, tháng, quý, năm.
 
 ### Bản tháng, quý, năm, cả hợp đồng
 
-Bản tháng chia sẵn theo tuần, bản quý và năm chia theo tháng. Bản cả hợp đồng đối chiếu thêm từng cam kết đã cho khách xem, không có số tiền; chỉ người xem được hợp đồng mới mở được. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng. Bấm [[Danh sách nhận]] để nhập người nhận thư. Người khác vừa lưu danh sách thì CRM báo mở lại, không đè lên nhau. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
+Bản tháng chia sẵn theo tuần, bản quý và năm chia theo tháng. Bản cả hợp đồng đối chiếu thêm từng cam kết đã cho khách xem, không có số tiền; chỉ người xem được hợp đồng mới mở được. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng đã duyệt. Bản tháng chưa duyệt thì mục việc đã xong, bài đã đăng của bản tuần để trống, CRM nhắc người soạn. Duyệt bản tháng xong thì bấm [[Lấy lại số mới]] ở bản tuần. Bấm [[Danh sách nhận]] để nhập người nhận thư. Người khác vừa lưu danh sách thì CRM báo mở lại, không đè lên nhau. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
 
 ### Gửi báo cáo cho khách
 

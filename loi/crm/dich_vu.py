@@ -70,9 +70,9 @@ def pham_vi(x):
     return 'h.bo=0 AND (h.lam_id=? OR ? IN(h.duyet_id,h.duyet2_id,h.duyet3_id) OR h.boi=? OR EXISTS(SELECT 1 FROM dv_ph p WHERE p.hm_id=h.id AND p.loai<>\'dt\' AND p.ai=?))', [x.user['id']] * 4  # người hỗ trợ, giám sát cũng thấy
 
 
-def nguoi_duyet(db):
-    """Người đang hoạt động có quyền duyệt."""
-    return {r['id'] for r in db.execute('SELECT id,role FROM users WHERE active=1') if 'hm_duyet' in quyen.cua(db, r['role'])}
+def nguoi_duyet(db, khoa='hm_duyet'):
+    """Người đang hoạt động có quyền duyệt. khoa: quyền khác, như hs_chot chốt hồ sơ, dt_moi chia cho khách."""
+    return {r['id'] for r in db.execute('SELECT id,role FROM users WHERE active=1') if khoa in quyen.cua(db, r['role'])}
 
 
 SAU_XONG = []  # hàm (db, hạng mục) chạy khi một hạng mục được duyệt xong ở Kế hoạch

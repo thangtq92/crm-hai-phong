@@ -126,7 +126,7 @@ CRM báo người theo dõi hợp đồng và người được xem tiền từ 
 
 - **Người có quyền sửa hợp đồng:** thêm, sửa, bỏ, ghi mọi kỳ.
 - **Người giữ điều khoản:** ghi kỳ của điều mình giữ.
-- **Khách:** không thấy gì cho tới khi người được phép bấm [[Cho khách xem]].
+- **Khách:** không thấy gì cho tới khi người được phép bấm [[Cho khách xem]]. Sửa chỗ khách đang thấy, như tên, số, ngày, nội dung, khối lượng, thì mục tự về nội bộ tới khi được chia lại. Hợp đồng về nội bộ thì các điều khoản bên trong cũng ẩn. Sửa ghi chú, người theo dõi thì khách vẫn thấy.
 
 :::do
 Cuối mỗi tháng, cột tháng đó không còn ô đỏ, ô nào cam thì đã biết đang chờ ai xác nhận.

@@ -166,14 +166,26 @@
   /* ---------- Thêm, sửa ---------- */
   const oChu = (name, gt, dai, them = '') => html`<input name="${name}" maxlength="${dai}" autocomplete="off" value="${gt || ''}" ${new An(them)}>`, oVan = (name, gt, dai, dong = 2) => html`<textarea name="${name}" rows="${dong}" maxlength="${dai}">${gt || ''}</textarea>`, oSoNhap = (name, gt, dai = 16) => html`<input name="${name}" inputmode="decimal" maxlength="${dai}" autocomplete="off" value="${gt == null ? '' : fmt.so(gt)}">`;
   const oLyDo = tt1 => tt1 ? o('Lý do sửa', oChu('ly_do', '', 300), { ca: true, goi: 'Hợp đồng đã qua bước nháp. Đổi ngày, con số, nội dung thì phải ghi lý do. Hai bên thỏa thuận lại thì thêm phụ lục' }) : '';
+  /* Mục đang chia cho khách: nói trước khi lưu là sẽ về nội bộ, và ai chia lại được. Cột khách thấy do máy chủ trả (khach_thay) */
+  const baoChia = r => r?.chia ? html`<p class="nhac ca" data-bao-chia role="status"></p>` : '';
+  const canhChia = (d, r, laHd) => {
+    if (!r?.chia) return;
+    const p = $('[data-bao-chia]', d), nut = $('footer .chinh', d), gt = () => r.khach_thay.map(k => $(`[name=${k}]`, d)?.value ?? '').join('\u0001'), dau = gt(), ten = r.ai_chia.slice(0, 5).map(i => App.tenNV(i)).join(', ') + (r.ai_chia.length > 5 ? ` và ${r.ai_chia.length - 5} người khác` : '');
+    const xem = () => {
+      const doi = gt() !== dau; p.classList.toggle('vang', doi); nut.textContent = doi ? 'Lưu, đưa về nội bộ' : 'Lưu';
+      ve(p, doi ? html`${icon('canh')}<span><b>Lưu xong thì khách thôi thấy ${laHd ? 'hợp đồng này và các điều khoản bên trong' : 'điều khoản này'}.</b> Muốn khách thấy bản mới thì đọc lại rồi bấm Cho khách xem. Người bấm được: ${ten || 'chưa có ai'}.</span>` : html`${icon('hai_ben')}<span>Khách đang xem mục này. Đổi chỗ khách thấy thì mục tự về nội bộ, chờ chia lại. Đổi ${laHd ? 'ghi chú, người theo dõi, số ngày báo trước' : 'người giữ'} thì khách vẫn thấy.</span>`);
+    };
+    $('footer', d).before(p);  /* nằm ngoài phần cuộn để lúc nào cũng thấy ngay trên nút Lưu */
+    xem(); on(d, 'input', '[name]', xem); on(d, 'change', '[name]', xem);
+  };
   const suaHd = async (h = null, san = {}, sau = () => App.lamMoi()) => {
     let c; try { c = h ? { hd: [] } : await api.get('/api/dv/hd/chon'); } catch (e) { return App.toast(e.message, 'loi'); }
     const x = h || { loai: 'hd', bao_truoc: 30, lam_id: App.me.id, ...san }, ma = Dv.maMoi(), goc = c.hd.filter(g => g.loai === 'hd'), loai0 = san.loai;
     App.modal({ tieuDe: h ? `Sửa ${LOAI[h.loai].toLowerCase()}` : loai0 ? `Thêm ${{ pl: 'phụ lục', bm: 'thỏa thuận bảo mật', bb: 'biên bản' }[loai0]}` : 'Thêm hợp đồng', nut: 'Lưu', than: html`<div class="luoi hd-l2">${h || loai0 ? '' : html`${o('Loại', chon('loai', [['hd', 'Hợp đồng'], ['pl', 'Phụ lục'], ['bm', 'Thỏa thuận bảo mật'], ['bb', 'Biên bản']], x.loai))}<div data-cha>${o('Thuộc hợp đồng', chon('cha_id', goc.map(g => [g.id, g.so ? `${g.so}. ${g.ten}` : g.ten]), goc.length === 1 ? goc[0].id : '', { rong: 'Chọn hợp đồng' }))}</div>`}
       ${o('Tên', oChu('ten', x.ten, 200), { ca: true, bat: true })}${o('Số', oChu('so', x.so, 60))}${o('Ngày ký', oNgay('ky', x.ky))}${o('Hiệu lực từ', oNgay('tu', x.tu), { goi: 'Để trống thì lấy ngày ký' })}${o('Đến ngày', oNgay('den', x.den))}
       ${o('Phải báo trước, ngày', html`<input name="bao_truoc" inputmode="numeric" maxlength="3" autocomplete="off" value="${x.bao_truoc}">`, { goi: 'Muốn dừng hoặc đổi thì báo trước bao lâu. CRM nhắc theo hạn này' })}${o('Người theo dõi', chon('lam_id', Mk.dsNguoi(x.lam_id), x.lam_id || '', { rong: 'Chưa chọn' }))}
-      ${App.co('hd_tien') ? o('Giá trị, đồng', oSoNhap('tien', x.tien), { goi: 'Chỉ người được xem tiền thấy' }) : ''}${o('Link bản đã ký', html`<input name="link" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://" value="${x.link || ''}">`)}${o('Ghi chú', oVan('ghi_chu', x.ghi_chu, 4000), { ca: true })}${oLyDo(h?.tt)}</div>`,
-      mo: d => { const an = () => { const s = $('[name=loai]', d); if (s) $('[data-cha]', d).hidden = s.value === 'hd'; }; an(); on(d, 'change', '[name=loai]', an); },
+      ${App.co('hd_tien') ? o('Giá trị, đồng', oSoNhap('tien', x.tien), { goi: 'Chỉ người được xem tiền thấy' }) : ''}${o('Link bản đã ký', html`<input name="link" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://" value="${x.link || ''}">`)}${o('Ghi chú', oVan('ghi_chu', x.ghi_chu, 4000), { ca: true })}${oLyDo(h?.tt)}${baoChia(h)}</div>`,
+      mo: d => { const an = () => { const s = $('[name=loai]', d); if (s) $('[data-cha]', d).hidden = s.value === 'hd'; }; an(); on(d, 'change', '[name=loai]', an); canhChia(d, h, true); },
       luu: async f => { if (f.loai === 'hd') delete f.cha_id; const r = await api.post('/api/dv/hd', { ...(loai0 ? { loai: loai0, cha_id: san.cha_id } : {}), ...f, ...(h ? { id: h.id, updated: h.updated } : { ma_gui: ma }) }); App.toast('Đã lưu'); await sau(); if (!h) setTimeout(() => mo(r.id)); } });
   };
 
@@ -185,8 +197,8 @@
     App.modal({ tieuDe: r ? 'Sửa điều khoản' : thay ? 'Điều khoản mới thay bản cũ' : 'Thêm điều khoản', nut: 'Lưu', than: html`<div class="luoi hd-l2">${thay ? html`<p class="nhac ca">${icon('chep')}<span>Thay "${san.ten}". Khi phụ lục có hiệu lực thì chỉ bản mới được tính, bản cũ vẫn xem lại được.</span></p>` : ''}${r || san.hd_id ? '' : o('Hợp đồng', chon('hd_id', c.hd.map(h => [h.id, tenHd(h)]), c.hd.find(h => h.loai === 'hd')?.id), { ca: true })}
       ${o('Số điều khoản', oChu('so', x.so, 30, 'placeholder="1.1"'))}${o('Nhóm', chon('nhom', ds2(NHOM), x.nhom))}${o('Tên', oChu('ten', x.ten, 200), { ca: true, bat: true })}${o('Bên phải làm', chon('ben', ds2(BEN()), x.ben))}${o('Lặp lại', chon('chu_ky', ds2(CK), x.chu_ky || ''))}
       ${o('Khối lượng mỗi kỳ', oSoNhap('sl', x.sl), { goi: 'Không đếm được thì để trống' })}${o('Đơn vị', oChu('don_vi', x.don_vi, 30, 'placeholder="bài, video, báo cáo"'))}<div data-han>${o('Hạn', oNgay('han', x.han))}</div>
-      <div data-hp>${o('Người giữ phía mình', chon('lam_id', Mk.dsNguoi(x.lam_id), x.lam_id || '', { rong: 'Chưa có' }))}</div><div data-kh>${o(`Người giữ phía ${Dv.khach()}`, chon('dt_id', c.dt.map(t => [t.id, t.chuc ? `${t.ten}, ${t.chuc}` : t.ten]), x.dt_id || '', { rong: 'Chưa có' }))}</div>${o('Nội dung', oVan('nd', x.nd, 6000, 3), { ca: true })}${oLyDo(r?.hd.tt)}</div>`,
-      mo: d => { const an = () => { const b = $('[name=ben]', d).value; $('[data-han]', d).hidden = !!$('[name=chu_ky]', d).value; $('[data-hp]', d).hidden = b === 'khach'; $('[data-kh]', d).hidden = b === 'hp'; }; an(); on(d, 'change', '[name=ben], [name=chu_ky]', an); },
+      <div data-hp>${o('Người giữ phía mình', chon('lam_id', Mk.dsNguoi(x.lam_id), x.lam_id || '', { rong: 'Chưa có' }))}</div><div data-kh>${o(`Người giữ phía ${Dv.khach()}`, chon('dt_id', c.dt.map(t => [t.id, t.chuc ? `${t.ten}, ${t.chuc}` : t.ten]), x.dt_id || '', { rong: 'Chưa có' }))}</div>${o('Nội dung', oVan('nd', x.nd, 6000, 3), { ca: true })}${oLyDo(r?.hd.tt)}${baoChia(r)}</div>`,
+      mo: d => { const an = () => { const b = $('[name=ben]', d).value; $('[data-han]', d).hidden = !!$('[name=chu_ky]', d).value; $('[data-hp]', d).hidden = b === 'khach'; $('[data-kh]', d).hidden = b === 'hp'; }; an(); on(d, 'change', '[name=ben], [name=chu_ky]', an); canhChia(d, r, false); },
       luu: async f => { await api.post('/api/dv/dk', { ...(san.hd_id ? { hd_id: san.hd_id } : {}), ...(x.thay_id ? { thay_id: x.thay_id } : {}), ...f, ...(r ? { id: r.id, updated: r.updated } : { ma_gui: ma }) }); App.toast('Đã lưu'); await sau(); } });
   };
 
