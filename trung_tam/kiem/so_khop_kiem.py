@@ -37,8 +37,9 @@ def ngay(n, gio):
     return f'{dt.date.today() - dt.timedelta(days=n)}T{gio}'
 
 
+# Giờ trong Sổ chỉ tới phút; để lọt giây thì Python 3.14 trên GitHub báo hỏng
 def dong(i, tt='xong', l=None, **k):
-    return {'id': f'kt-{i}', 'luc': l or ngay(0, '00:00'), 'xong_luc': '', 'phien': 'x', 'kieu': 'yeu_cau', 'nguon': 'claude', 'nguon_ten': 'x', 'nguon_link': '', 'nhom': 'kiem', 'tt': tt, 'hoi': f'Việc {i}', 'ket_qua': '', 'van_de': '', 'giai_phap': '',
+    return {'id': f'kt-{i}', 'luc': (l or ngay(0, '00:00'))[:16], 'xong_luc': '', 'phien': 'x', 'kieu': 'yeu_cau', 'nguon': 'claude', 'nguon_ten': 'x', 'nguon_link': '', 'nhom': 'kiem', 'tt': tt, 'hoi': f'Việc {i}', 'ket_qua': '', 'van_de': '', 'giai_phap': '',
             'loai_vd': '', 'ban': '', 'ma': '', 'tk': 'lc', 'tham_chieu': [], 'tien_trinh': [], '_tim': '', **k}
 
 
