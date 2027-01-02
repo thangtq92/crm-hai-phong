@@ -468,5 +468,353 @@
   "agent": [],
   "phat_sinh": "",
   "bai_hoc": ""
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-ba-luat-luong-phep-chua-sua",
+  "luc": "2027-01-02T12:42",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "B. Sửa thì đổi tiền hoặc số phép, cần bạn đồng ý => Chưa sửa",
+  "ket_qua": "Giữ nguyên ba chỗ: mức làm thêm ngày lễ trùng ngày nghỉ tuần, cách trừ phép nửa buổi khi đổi sang ca không nghỉ trưa, đơn phép năm trước ở tháng chưa chốt. Không phiên nào được sửa tới khi chủ dự án nói lại.",
+  "loai_vd": "cho",
+  "van_de": "Ba chỗ này vẫn có thể ra số khác với mức đã khai, chủ dự án đã biết.",
+  "giai_phap": "Khi chốt lương tháng có lễ trùng ngày nghỉ, hoặc có đơn nửa buổi rồi đổi ca, thì Kế toán xem tay những người đó.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án chọn chưa sửa",
+    "luc": "2027-01-02T12:42"
+   }
+  ],
+  "xong_luc": "2027-01-02T12:42",
+  "agent": [],
+  "viec_nho": "Chỉ ghi lựa chọn của chủ dự án, không viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Chỗ sai làm đổi tiền thì nêu ca thử và chờ chủ dự án chọn, không tự sửa kèm việc khác."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-viec-web-treo",
+  "luc": "2027-01-02T12:53",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Những việc sửa web này đang diễn ra ntn, sao còn treo lâu thế",
+  "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Đang kiểm độc lập, chưa lên trang chính.",
+  "loai_vd": "loi",
+  "van_de": "Lượt sửa đầu làm hỏng nút Nạp vào Kế hoạch, bài kiểm dv_web_do bắt được và đã sửa. Chưa đọc được tình trạng 36 việc trên trang chính.",
+  "giai_phap": "Chỉ đánh dấu tích khi hạng mục thật đã Xong. Chủ dự án chọn người nhận từng nhóm việc.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân",
+    "luc": "2027-01-02T12:53"
+   },
+   {
+    "ten": "Sửa màn và bài kiểm",
+    "luc": "2027-01-02T12:53"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "Phiên lc tự sửa màn và phần đọc số",
+    "ket_qua": "dv_web_do đạt 47, hỏng 0 ở Vinalift và EIA"
+   }
+  ],
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Tạo đầu việc không phải là làm việc. Thanh tiến độ phải đo bằng việc đã xong.",
+  "phieu": {
+   "muc_tieu": "Màn Website nói đúng việc nào chưa ai làm, đang làm, trễ, xong.",
+   "pham_vi": "Tab Kế hoạch và Tổng quan của màn Website, dự án Dịch vụ.",
+   "phai": [
+    "Lấy tình trạng từ hạng mục thật",
+    "Có đường đi giao người"
+   ],
+   "khong": [
+    "Không tự giao người",
+    "Không đổi website thật",
+    "Không đổi dữ liệu Kế hoạch"
+   ],
+   "xong": [
+    "Vừa nạp thì báo 0 việc xong",
+    "Đếm đúng khi giao, trễ, chờ duyệt, xong"
+   ],
+   "vi_du": "36 việc vừa nạp: Đã xong 0/36, 36 việc chưa giao ai."
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-giao-nguoi-va-gap-web",
+  "luc": "2027-01-02T13:12",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Giao người của công ty",
+  "ket_qua": "Đã soạn bảng giao 6 việc Vá gấp. Sau đó chủ dự án đổi ý, giao Claude làm phần kỹ thuật, nên không giao người của công ty phần đó nữa.",
+  "loai_vd": "",
+  "van_de": "Chủ dự án chưa cho tên người nhận trước khi đổi cách làm.",
+  "giai_phap": "Làm tiếp ở dòng lc-0201-claude-lam-ky-thuat-web.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Soạn bảng giao việc",
+    "luc": "2027-01-02T13:12"
+   },
+   {
+    "ten": "Chủ dự án chuyển sang Claude làm",
+    "luc": "2027-01-02T13:13"
+   }
+  ],
+  "xong_luc": "2027-01-02T16:22",
+  "agent": [],
+  "viec_nho": "Chỉ soạn bảng giao việc, không viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Việc nào cũng cần một người, một hạn và bằng chứng xong."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-ban-15-1",
+  "luc": "2027-01-02T08:11",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Làm nốt các việc báo ảo: lỗi hỏng, chậm và ba màn Tìm chức năng, Chi phí AI và GitHub, Bảng tính năng",
+  "ket_qua": "Mở Việc hôm nay, Lịch, Dashboard không chờ người đang lưu. Bỏ ảnh không báo lỗi. Kiểm lại trả lời trong 10 giây. Có tìm chức năng bằng lời thường, thẻ Chi phí, bảng tính năng theo dự án.",
+  "loai_vd": "loi",
+  "van_de": "Ghép với bản 15.0 có 7 tệp chồng nhau. Câu tìm lạ chỉ đúng dòng đầu khoảng một nửa tới hai phần ba. Chưa thử với GitHub và hóa đơn thật. GitHub báo hỏng ba bài kiểm: hai bài cùng dựng một thư mục hướng dẫn, một bài báo nhầm vì chữ trong Sổ.",
+  "giai_phap": "Chỗ bản 15.0 đã làm tốt hơn thì giữ bản đó. Câu tìm còn trượt ghi trong tim_cau_kiem.py để bổ sung dần. Hướng dẫn dựng ở thư mục tạm rồi đổi tên, bài kiểm chỉ xét dòng vừa thêm.",
+  "duyet": [
+   "YC-152",
+   "YC-172",
+   "YC-173",
+   "YC-174",
+   "YC-186",
+   "YC-187",
+   "YC-188",
+   "YC-198",
+   "YC-201",
+   "YC-202",
+   "YC-222",
+   "YC-223"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết mã hai nhóm",
+    "luc": "2027-01-02T12:47"
+   },
+   {
+    "ten": "Kiểm độc lập vòng hai đạt",
+    "luc": "2027-01-02T14:41"
+   },
+   {
+    "ten": "Ghép với bản 15.0",
+    "luc": "2027-01-02T15:52"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Sửa nhóm lỗi hỏng, chậm",
+    "ket_qua": "kiem_truoc đạt"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết ba màn YC-172, 173, 174",
+    "ket_qua": "kiem_truoc đạt, thử tấn công 0 lọt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập hai vòng cả hai nhóm",
+    "ket_qua": "Đạt, còn lỗi nhẹ ghi ở BAN-TIEP"
+   }
+  ],
+  "phat_sinh": "Phiên khác gộp 15.0, 15.1 và 15.4 trước nên phải ghép lại, số bản thành 15.5.",
+  "bai_hoc": "Hỏi lượt gộp rồi mà chậm vẫn bị chen, nhóm nào đạt thì đưa lên ngay.",
+  "phieu": {
+   "muc_tieu": "Các việc đã duyệt mà chưa làm thì làm thật và lên trang chính.",
+   "pham_vi": "Việc hôm nay, Lịch, Dashboard, Chat, Sức khỏe, Tìm chức năng, Phòng Công nghệ, Cấu trúc.",
+   "phai": [
+    "Có phép kiểm hỏng ở mã cũ",
+    "Chưa có số thì ghi Chưa có số"
+   ],
+   "khong": [
+    "Không đổi quyền, lương, giá",
+    "Không lộ dự án người hỏi không tham gia"
+   ],
+   "xong": [
+    "Kiểm độc lập đạt",
+    "GitHub xanh kèm thử tấn công"
+   ],
+   "vi_du": "Đang có người lưu lâu, mở Việc hôm nay vẫn ra trong khoảng nửa giây."
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-claude-lam-ky-thuat-web",
+  "luc": "2027-01-02T13:13",
+  "nhom": "tu_van",
+  "tt": "dang",
+  "hoi": "Claude làm phần kỹ thuật: Tôi cần bạn xử lý phần này cho tôi",
+  "ket_qua": "Đã đọc 60 trong 74 trang công khai của website: không trang hỏng, 1 trang thiếu tiêu đề chính, 231 trong 239 ảnh không có mô tả, thời gian chờ giữa là 1,7 giây. Đã mở ô nhập khóa hai lần và gửi hướng dẫn lấy khóa WordPress. Chưa sửa gì trên website.",
+  "loai_vd": "cho",
+  "van_de": "Chưa có khóa WordPress và chưa có bản sao lưu. Ô nhập khóa hai lần đóng lại khi chưa nhập xong.",
+  "giai_phap": "Chủ dự án lấy khóa theo hướng dẫn, nhắn lại thì mở ô nhập. Chỉ đọc trước, có bản sao lưu mới sửa.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đọc các trang công khai",
+    "luc": "2027-01-02T13:32"
+   },
+   {
+    "ten": "Gửi hướng dẫn lấy khóa",
+    "luc": "2027-01-02T15:47"
+   },
+   {
+    "ten": "Chủ dự án nhập khóa",
+    "luc": ""
+   },
+   {
+    "ten": "Sao lưu rồi sửa",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [],
+  "viec_nho": "Mới đọc trang công khai và hướng dẫn, chưa viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Lấy khóa trước rồi mới mở ô nhập, vì nhắn tin khác thì ô tự đóng."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-tai-khoan-crm-o-nhap",
+  "luc": "2027-01-02T13:29",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "có tài khoản crm rồi k dc à b sao đơ thế nhỉ",
+  "ket_qua": "Đã giải thích: tài khoản CRM không vào được WordPress của website, cần khóa riêng của website.",
+  "loai_vd": "",
+  "van_de": "Ô nhập khóa đang mở nên phiên đứng chờ.",
+  "giai_phap": "Làm tiếp ở dòng lc-0201-claude-lam-ky-thuat-web.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2027-01-02T13:29"
+   }
+  ],
+  "xong_luc": "2027-01-02T13:29",
+  "agent": [],
+  "viec_nho": "Trả lời và hướng dẫn, không viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Lấy khóa trước rồi mới mở ô nhập, vì nhắn tin khác thì ô tự đóng."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-mo-lai-o-nhap",
+  "luc": "2027-01-02T13:32",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Mở lại ô nhập",
+  "ket_qua": "Đã mở lại ô nhập, ô đóng khi chưa nhập xong.",
+  "loai_vd": "",
+  "van_de": "Chưa có khóa lúc mở ô.",
+  "giai_phap": "Làm tiếp ở dòng lc-0201-claude-lam-ky-thuat-web.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2027-01-02T13:32"
+   }
+  ],
+  "xong_luc": "2027-01-02T13:32",
+  "agent": [],
+  "viec_nho": "Trả lời và hướng dẫn, không viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Lấy khóa trước rồi mới mở ô nhập, vì nhắn tin khác thì ô tự đóng."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-huong-dan-lay-khoa-web",
+  "luc": "2027-01-02T15:47",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "hướng dẫn tôi làm đi",
+  "ket_qua": "Đã gửi hướng dẫn hai phần: lấy khóa ở WordPress, rồi nhập vào ô bảo mật.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Làm tiếp ở dòng lc-0201-claude-lam-ky-thuat-web.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2027-01-02T15:47"
+   }
+  ],
+  "xong_luc": "2027-01-02T15:47",
+  "agent": [],
+  "viec_nho": "Trả lời và hướng dẫn, không viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Lấy khóa trước rồi mới mở ô nhập, vì nhắn tin khác thì ô tự đóng."
  }
 ]

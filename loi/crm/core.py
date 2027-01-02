@@ -255,6 +255,8 @@ class KetNoi(sqlite3.Connection):
 class KetNoiDoc(sqlite3.Connection):
     """Kết nối chỉ đọc. Dòng nhật ký phát sinh trong lúc đọc được xếp vào cho_ghi, server.py ghi ngay sau đó bằng kết nối ghi."""
     cho_ghi = ()
+    nguoi_mo = False  # server.py bật khi có người mở màn thật; lượt tính sẵn ngầm thì không, nên không được ghi chen
+    chua_gop = False  # lượt này chưa gộp được mốc dồn, xem rules.quet và rules.bo_doi
 
 
 NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
@@ -531,7 +533,7 @@ def doc():
             c = _noi(DB_PATH, KetNoiDoc, 4)  # hệ điều hành đã giữ sẵn tệp dữ liệu trong RAM. Đo 27/12/2026: 16 MB không nhanh hơn mà nhân lên theo số kết nối
             c.execute('PRAGMA query_only=1')
         try:
-            c.cho_ghi = []
+            c.cho_ghi, c.nguoi_mo, c.chua_gop = [], False, False
             c.execute('BEGIN')
             yield c
             c.rollback()
@@ -641,6 +643,31 @@ def ghi_kem(db, ds):
     else:
         for lenh, a in ds:
             db.execute(lenh, a)
+
+
+def ghi_chen(db, lam, cho=.5):
+    """Lượt đọc cần dọn vài dòng trước khi đếm: lam(kết nối ghi) chạy riêng, lưu xong thì db đọc ảnh dữ liệu mới. Không tính lại cả màn trong lúc giữ khóa ghi.
+    Quá `cho` giây chưa tới lượt (có người đang lưu lâu) thì thôi, màn vẫn mở theo số đang có, lượt mở sau dọn tiếp. Trả True nếu đã lưu."""
+    if not LOCK.acquire(timeout=cho):
+        return False
+    try:
+        c = globals()['db']()
+        try:
+            c.execute(f'PRAGMA busy_timeout={int(cho * 1000)}')  # chương trình khác giữ tệp dữ liệu thì cũng chỉ chờ ngần ấy
+            lam(c)
+            c.commit()
+        except BaseException as e:
+            c.rollback()
+            if isinstance(e, sqlite3.OperationalError) and 'locked' in str(e):
+                return False
+            raise
+        finally:
+            c.execute('PRAGMA busy_timeout=15000')  # như _noi
+    finally:
+        LOCK.release()
+    db.rollback()
+    db.execute('BEGIN')
+    return True
 
 
 def ghi_sau(ds):

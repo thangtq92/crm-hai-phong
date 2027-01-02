@@ -405,9 +405,9 @@
   "id": "lc-0201-hoi-tu-duyet-camp",
   "luc": "2027-01-02T13:42",
   "nhom": "tu_van",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi khắc phục điểm mù: Người tạo camp có được tự duyệt camp của mình không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án chọn vẫn cho tự duyệt. Giữ nguyên cách đang chạy, không sửa mã. Người làm video vẫn không tự duyệt video của mình.",
   "loai_vd": "quyen",
   "van_de": "Người tạo camp có được tự duyệt camp của mình không?",
   "giai_phap": "Nên không, khi còn người khác có quyền duyệt. Chỉ có một người thì vẫn cho, để camp không bị kẹt.",
@@ -417,10 +417,13 @@
     "luc": "2027-01-02T13:42"
    },
    {
-    "ten": "Chủ dự án chọn",
-    "luc": ""
+    "ten": "Chủ dự án chọn vẫn cho tự duyệt",
+    "luc": "2027-01-02T15:16"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T15:16",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Người tạo camp được tự duyệt camp của mình là chủ ý của chủ dự án, không phải lỗi. Đừng đề xuất hoặc tự chặn lại."
  },
  {
   "phien": "Cloud 02/01, lc, khắc phục điểm mù",
@@ -446,6 +449,68 @@
    {
     "ten": "Đối chiếu từng phiếu",
     "luc": "2027-01-02T14:05"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-lam-het-chua",
+  "luc": "2027-01-02T15:14",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "xong_luc": "2027-01-02T15:16",
+  "hoi": "Những đề nghị của tôi bạn làm hết chưa?",
+  "ket_qua": "Trả lời chưa hết: 12 trong 26 phiếu xong hoặc nằm trong 15.0, 4 phiếu đang làm, 6 chưa bắt đầu, 4 chờ chủ dự án chọn.",
+  "loai_vd": "hieu",
+  "van_de": "Bốn việc chờ chủ dự án chưa được gửi kèm đề xuất rõ ràng.",
+  "giai_phap": "Làm theo thứ tự: tài liệu, quản trị đội AI, dự án đã tắt, tiền cọc, khóa doanh thu tháng, rồi sáu phiếu còn lại.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Việc nhiều phiếu thì báo theo phiếu: xong, đang làm, chờ ai.",
+  "tien_trinh": [
+   {
+    "ten": "Đếm lại từng phiếu",
+    "luc": "2027-01-02T15:16"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-dua-len-150",
+  "luc": "2027-01-02T15:12",
+  "nhom": "golive",
+  "tt": "xong",
+  "xong_luc": "2027-01-02T15:25",
+  "hoi": "Đưa 15.0 lên",
+  "ket_qua": "Bản 15.0 lên trang chính lúc 15:25, mã 35d6d7f7. GitHub đạt trọn bộ kiểm và thử tấn công.",
+  "loai_vd": "hieu",
+  "van_de": "Ba lượt kiểm trước khi lên đều có bài hỏng ở lần đầu, chạy riêng lại thì đạt. Bài kiểm chuông so cả phút đo nên có lúc hỏng oan.",
+  "giai_phap": "Sửa chỗ lấy cổng của máy chủ phụ. Bài chuông sửa ở bản sau.",
+  "phat_sinh": "Bài kiểm chuông cần bỏ phút đo khi so.",
+  "bai_hoc": "Chạy GitHub bằng nút thì phần thử tấn công bị bỏ qua, phải chạy tại máy. Đọc hết nhật ký lượt kiểm rồi mới báo không bài nào hỏng.",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án đồng ý",
+    "luc": "2027-01-02T15:12"
+   },
+   {
+    "ten": "Gộp vào trang chính",
+    "luc": "2027-01-02T15:13"
+   },
+   {
+    "ten": "Máy chủ nhận bản",
+    "luc": "2027-01-02T15:25"
    }
   ]
  }

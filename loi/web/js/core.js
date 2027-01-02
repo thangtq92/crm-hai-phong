@@ -63,6 +63,8 @@ const ky = {
   /* Mốc riêng của dự án, đứng ngay sau Hôm qua: tinh(từ) -> { ten, gon: tên trên nút, tu, den } trọn kỳ chứa ngày từ, bỏ trống thì theo hôm nay; den được nằm sau hôm nay. Nút ngày tính theo ngày đầu của số đang hiện, nên mở trang qua đêm thì chữ vẫn khớp số. Số liệu lấy tới hôm nay như Tháng này */
   RIENG: Object.create(null),
   them(k, tinh) { if (!ky.RIENG[k]) ky.DS.splice(2 + Object.keys(ky.RIENG).length, 0, Object.defineProperty([k], 1, { get: () => tinh().ten })); ky.RIENG[k] = tinh; },
+  /* Tham số gửi máy chủ để so với kỳ riêng liền trước; mốc khác thì rỗng */
+  so: k => ky.RIENG[k] ? { theo_ky: 1 } : {},
   /* Đọc kỳ từ tham số đường dẫn: [mã kỳ, từ, đến]. Sai hoặc thiếu thì về mặc định */
   doc(q, md = ky.MD) { let k = ky.DS.some(x => x[0] === q.ky) ? q.ky : md; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = md; return k === 'chon' ? [k, q.tu, q.den] : [k, ...ky.khoang(k)]; },
   /* Tham số để ghi lại vào đường dẫn */
@@ -827,13 +829,13 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
   /* Máy chủ đã sang bản khác với trang đang mở. Chưa biết chắc thì coi là không */
   App.lechBan = async () => {
     if (!ban || het) return false;
-    try { const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(5000) }), d = r.ok ? await r.json() : {}; return !!d.ban && d.ban !== ban; } catch { return false; }
+    try { const r = await fetch(GOC + (App.meta ? '' : '/tt') + '/api/nhip', { signal: AbortSignal.timeout(5000) }), d = r.ok ? await r.json() : {}; return d.ban && d.ban !== ban; } catch { return false; }
   };
   const nhan = d => {
     if (d.chat) App.nhanChat?.(d.chat);
     if (document.hidden) return; /* chưa ghi dấu số mới: hiện lại thẻ thì màn mới tự lấy */
     const doi = v && d.v !== v;
-    if (ban && d.ban !== ban) coBan(); else ban = d.ban;
+    ban && d.ban && d.ban !== ban ? coBan() : ban ||= d.ban;
     if (d.viec) App.nhanDem(d.viec);
     v = d.v || ''; if (doi) { dispatchEvent(new Event('so-moi')); tuoi(); }
   };

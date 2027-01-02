@@ -589,6 +589,7 @@ def lam_moi_cache(x):
 
 @route('GET', '/tt/api/nhip', vai=())
 def nhip(x):
+    """{ban}: '' khi máy chủ vừa mở, chưa gộp xong giao diện. Mọi trang đang mở cùng hỏi đúng lúc đó, đứng chờ thì lượt nào cũng mất vài giây."""
     return {'ban': tep.ban()}
 
 
@@ -637,13 +638,13 @@ def xem(x):
                     lan=[theo.get(k, {}).get('lan', 0) for k in moc], p50=[theo.get(k, {}).get('p50') for k in moc], p95=[theo.get(k, {}).get('p95') for k in moc],
                     cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], dia=[tb(k, 'dia') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong'], hong_tep=toc['hong_tep']),
                     duong=[{**r, 'ten': ten.get(r['ma'], r['ma'])} for r in toc['duong'][:100]], theo_ma=[{'ten': ten.get(k, k), **v} for k, v in toc['theo_ma'].items()],
-                    ten=ten, thu=_thu(), ma=_ma(c, toc1) if x.la('chu') and not goi_thue.LA_KHACH else None, cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
+                    ten=ten, thu=_thu(), ma=_ma(c, toc1) if x.la('chu') and not goi_thue.LA_KHACH else None, cache=bo_nho(ten) if x.la('chu') else [], **_luot_kiem(c), cham=CHAM, chu=x.la('chu'), gs=gs)
         return kq if kq['chu'] else _rut_gon(kq)
     finally:
         c.close()
 
 
-_dang_kiem, CHO_DO = threading.Lock(), 8  # giây chờ phép đo cả ổ đĩa khi có người bấm Kiểm lại
+_dang_kiem, CHO_DO, CHO_TRA = threading.Lock(), 8, 10  # giây chờ phép đo cả ổ đĩa khi có người bấm Kiểm lại; giây người bấm phải chờ cả lượt, dưới hạn 15 giây của trình duyệt
 
 
 def _https(c, x):
@@ -656,24 +657,55 @@ def _https(c, x):
 
 @route('POST', '/tt/api/suc-khoe/kiem', vai=('chu',))
 def kiem_ngay(x):
+    """Kiểm ở luồng riêng. Quá CHO_TRA giây chưa xong thì trả {ok, dang: true} và kiểm tiếp ngầm: dữ liệu lớn dần, chờ hết thì có ngày quá hạn chờ của trình duyệt."""
     if not _dang_kiem.acquire(blocking=False):
         raise Loi('Đang kiểm rồi, chờ ít giây', 409)
-    try:
-        c = mo()
+    loi, roi = [], []
+
+    def lam():
         try:
-            with ThreadPoolExecutor(2) as p:  # hai việc đều chờ ổ đĩa
-                a, b = p.submit(kiem_du_lieu), p.submit(giam_sat.dung_luong, CHO_DO)
-                luu_kiem(c, 'du_lieu', a.result())
-                do = b.result()
-                luu_kiem(c, 'dung_luong', do if do['ngoai'] else do | {'ngoai': doc_kiem(c, 'dung_luong')[1].get('ngoai') or {}})
-            giam_sat.soi_ma()
-            _https(c, x)
-            if not goi_thue.LA_KHACH:  # khách thuê dùng chung một bộ mã, đã đọc ở trang chính
-                _do_ma_nen()
+            _kiem_het(x)
+        except Exception as e:  # noqa: BLE001 - người bấm còn chờ thì nhận lỗi này, không thì ghi sổ
+            loi.append(e)
+            if roi:
+                logging.exception('Kiểm lại hệ thống bị lỗi')
         finally:
-            c.close()
+            _dang_kiem.release()
+            nen.nha()
+    t = threading.Thread(target=lam, daemon=True, name='kiem-lai')
+    t.start()
+    t.join(CHO_TRA)
+    roi.extend([1] * t.is_alive())
+    if loi:
+        raise loi[0]
+    return {'ok': True, 'dang': True} if roi else {'ok': True}
+
+
+def _kiem_het(x):
+    """Có đủ kết quả mới lưu, lưu một lần: hỏng hay tắt máy giữa chừng thì màn giữ trọn kết quả cũ, không nửa mới nửa cũ."""
+    c = mo()
+    try:
+        luu_kiem(c, 'kiem_lai', {'xong': False})  # còn nguyên dòng này mà không lượt nào đang chạy là lượt đó đã hỏng
+        with ThreadPoolExecutor(2) as p:  # hai việc đều chờ ổ đĩa
+            a, b = p.submit(kiem_du_lieu), p.submit(giam_sat.dung_luong, CHO_DO)
+            du_lieu, do = a.result(), b.result()
+        giam_sat.soi_ma()
+        _https(c, x)
+        c.execute('BEGIN IMMEDIATE')
+        luu_kiem(c, 'dung_luong', do if do['ngoai'] else do | {'ngoai': doc_kiem(c, 'dung_luong')[1].get('ngoai') or {}})
+        luu_kiem(c, 'du_lieu', du_lieu)
+        luu_kiem(c, 'kiem_lai', {'xong': True})
+        c.execute('COMMIT')
+        if not goi_thue.LA_KHACH:  # khách thuê dùng chung một bộ mã, đã đọc ở trang chính
+            _do_ma_nen()
     finally:
-        _dang_kiem.release()
+        c.close()
+
+
+def _luot_kiem(c):
+    """{kiem_luc: giờ lượt kiểm xong gần nhất, kiem_dang: đang có lượt chạy, kiem_hong: giờ bắt đầu của lượt Kiểm lại bị hỏng nếu sau đó chưa lượt nào xong}"""
+    dang, xong, (luc, r) = _dang_kiem.locked(), doc_kiem(c, 'du_lieu')[0], doc_kiem(c, 'kiem_lai')
+    return dict(kiem_luc=xong, kiem_dang=dang, kiem_hong=luc if luc and not r.get('xong') and not dang and luc >= xong else '')
 
 
 def _la_ip(t):

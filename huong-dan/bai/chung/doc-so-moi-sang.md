@@ -36,6 +36,10 @@ Ai nhiều việc quá hạn thì hỏi người đó đang vướng gì trướ
 
 Dashboard mặc định xem hôm nay, so với hôm qua. Buổi sáng số luôn thấp vì ngày chưa hết, nên muốn đánh giá thì xem 7 ngày hoặc cả tháng.
 
+Dòng dưới tên Dashboard ghi rõ đang so với khoảng ngày nào. Dự án tính theo kỳ từ ngày 15 tới ngày 14 thì chọn [[Kỳ này]] sẽ so với cùng số ngày đầu của kỳ trước. Ví dụ 15/12 tới 02/01 so với 15/11 tới 03/12. Hết kỳ thì so trọn kỳ với trọn kỳ.
+
+Kỳ trước bắt đầu từ trước ngày CRM có số thì Dashboard ghi [[Chưa so được]] và không hiện mũi tên, để không báo tăng giả.
+
 :::hinh so-dash Hàng ô số ở đầu Dashboard
 ky | Khoảng ngày | Bấm để đổi sang 7 ngày hoặc cả tháng.
 tien | [[Doanh thu]] | Mũi tên cho biết tăng hay giảm so với kỳ trước.
@@ -53,13 +57,19 @@ hoan | [[Hoàn, hủy về trong ngày]] | Đơn bị hủy, hoàn về trong kh
 
 Tin tóm tắt mỗi sáng đếm khác ô này: chỉ đếm đơn lên hôm qua mà nay đã hủy, hoàn, giống màn Tổng quan của Trung tâm. Rê chuột vào ô ở Dashboard để thấy cả hai số.
 
-Có dự án bán hàng bật thêm phần Quản trị cho người xem được cả đội. Hàng ô số và các việc nên xem nằm ngay dưới hàng doanh thu, bấm một ô là xuống đúng báo cáo.
+Có dự án bán hàng bật thêm phần Quản trị cho người xem được cả đội. Đầu Dashboard khi đó là mười ô: doanh số, chi phí ads, tỷ lệ ads, hoa hồng, tổng số tin nhắn, tỷ lệ chốt, khách mua lại, đơn đi hàng, doanh số hàng đi, đơn nợ chưa đi. Các số còn lại xếp nhỏ ở hàng dưới.
+
+- [[Tỷ lệ hoàn]]: gõ số của bạn vào ô phía trên rồi bấm Lưu. Mọi ngày tính lại theo số mới, kể cả ngày cũ và màn Phân tích Ads. Ai được sửa camp quảng cáo mới đổi được, người khác chỉ xem.
+- [[Tỷ lệ ads]]: chi phí ads chia cho doanh số sau thuế 1,08 và sau hoàn.
+- [[Hoa hồng]] ở Dashboard tính trên tổng doanh số. Màn Phân tích Ads chỉ tính trên doanh thu từ quảng cáo nên số ở đó thấp hơn.
+- [[Tỷ lệ chốt]] ở mười ô này là số đơn chốt qua quảng cáo chia cho số tin nhắn mới từ quảng cáo, bằng màn Phân tích Ads. Tỷ lệ chốt theo khách mới xem ở Báo cáo, mục Hiệu quả.
+- [[Đơn đi hàng]] đếm theo ngày hãng vận chuyển lấy hàng, không theo ngày lên đơn.
 
 | Báo cáo | Dùng để biết |
 |---|---|
 | Hiệu quả sale | Ai bán được, ai chốt thấp, ai còn việc quá hạn và đơn nợ |
 | Chi phí ads | Tiền chi và doanh thu quảng cáo từng ngày, đã hòa vốn chưa |
-| Hoa hồng ước tính | Phần công ty ước tính từ quảng cáo, chưa phải tiền trả cho từng sale |
+| Hoa hồng ước tính | Phần công ty ước tính trên tổng doanh số, chưa phải tiền trả cho từng sale |
 | Đơn nợ chưa đi hàng | Nợ bao nhiêu đơn, mã nào, đã chờ mấy ngày |
 | Mã bán chạy | Mã nào bán tốt mà đang thiếu hàng |
 | Tiến độ tháng | Tháng này nhanh hay chậm hơn tháng trước |

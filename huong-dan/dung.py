@@ -222,7 +222,8 @@ def trang_dau(ch, bai, co):
 
 
 def mot_ban(ten, ch, bai, co, than, loi, noi=None):
-    ra = noi or os.path.join(RA, ten)
+    dich = noi or os.path.join(RA, ten)
+    ra = f'{dich}.tam-{os.getpid()}'  # dựng xong mới đổi tên: hai lượt dựng cùng lúc không phá nhau, người đọc không thấy thư mục dở
     shutil.rmtree(ra, ignore_errors=True)
     os.makedirs(ra)
     ch = dict(ch, ve_crm=ten == 'trong-crm')
@@ -249,7 +250,28 @@ def mot_ban(ten, ch, bai, co, than, loi, noi=None):
             thay = re.sub(r'https?://[^\s"<]+', '', s) if t in ('sitemap.xml', 'index.html') or t.endswith('.html') else s
             loi += [f'{t}: có {n} ({m[0][:40]})' for mau, n in CAM for m in [re.search(mau, thay)] if m]
         viet_ra(ra, t, s)
-    return len(co), sum(os.path.getsize(os.path.join(ra, f)) for f in os.listdir(ra))
+    kq = len(co), sum(os.path.getsize(os.path.join(ra, f)) for f in os.listdir(ra))
+    thay_cho(ra, dich)
+    return kq
+
+
+def thay_cho(moi, dich):
+    """Đặt thư mục moi vào chỗ dich. Lượt khác vừa đặt trước thì bỏ bản cũ đó ra rồi đặt lại."""
+    for lan in range(20):
+        cu = f'{moi}-cu{lan}'
+        try:
+            os.rename(dich, cu)
+        except FileNotFoundError:
+            pass
+        try:
+            os.rename(moi, dich)
+        except OSError:
+            if lan == 19:
+                raise
+        else:
+            return
+        finally:
+            shutil.rmtree(cu, ignore_errors=True)
 
 
 def viet_ra(ra, t, s):
