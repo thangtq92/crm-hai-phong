@@ -384,5 +384,33 @@
    ],
    "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
   }
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-tu-duyet-camp",
+  "luc": "2027-01-02T13:42",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Người tạo camp có được tự duyệt camp của mình không?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "quyen",
+  "van_de": "Người tạo camp có được tự duyệt camp của mình không?",
+  "giai_phap": "Nên không, khi còn người khác có quyền duyệt. Chỉ có một người thì vẫn cho, để camp không bị kẹt.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:42"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
  }
 ]
