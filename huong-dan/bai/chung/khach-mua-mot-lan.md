@@ -37,7 +37,7 @@ Mỗi mốc có lời nhắn mẫu, bấm chép rồi gửi. Nên thêm một c�
 Ở màn Việc hôm nay, bấm [[Chăm sau mua]]. CRM chọn sẵn khách nên nhắn hôm nay và soạn sẵn tin.
 
 1. Bấm [[Chép tin]], dán vào Zalo hoặc Facebook, đọc lại rồi gửi. CRM không tự gửi tin.
-2. Gửi xong mới bấm [[Đã gửi]]. Lúc đó CRM mới tính là đã nhắn một tin, và việc nhắc mua lại đã tới hạn của khách đó tự đóng. Việc có hẹn giờ, việc giao hàng hay sự cố vẫn giữ nguyên.
+2. Gửi xong mới bấm [[Đã gửi]]. Lúc đó CRM mới tính là đã nhắn một tin, và việc mời mua lại đã tới hạn của khách đó tự đóng, tính là việc bạn làm. Mốc chăm khác, việc có hẹn giờ, việc giao hàng hay sự cố vẫn giữ nguyên.
 
 Hàng dùng hết thì khách hiện trước ngày dự kiến hết {{loi/crm/sau_mua.py:TRUOC}} ngày. Hàng mặc thì khách hiện đúng mốc mời mua lại; quản lý chưa chọn mốc thì danh sách ghi [[Chưa đặt mốc mua lại]]. Người có quyền [[Giá và chính sách]] bấm nút [[Dùng ngày]] để lấy mốc gợi ý, hoặc [[Chọn ngày khác]].
 

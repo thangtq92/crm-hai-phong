@@ -231,7 +231,7 @@ chep | [[Chép báo cáo]] | Chép bản nội bộ. Bản gửi khách phải d
 
 ## Công việc ngày, tuần của từng người
 
-Màn Báo cáo công việc xem được theo ngày, tuần, tháng, quý, năm. Màn tự gom việc đã xong, đã gửi duyệt, đang làm, trễ và kế hoạch kỳ sau của từng người. Mỗi người viết thêm nhận xét rồi bấm [[Lưu nhận xét]]. Nhân viên chỉ thấy phần của mình.
+Màn Báo cáo công việc xem được theo ngày, tuần, tháng, quý, năm. Màn tự gom việc đã xong, đã gửi duyệt, đang làm, trễ và kế hoạch kỳ sau của từng người. Mỗi người viết thêm nhận xét rồi bấm [[Lưu nhận xét]]. Nhân viên chỉ thấy phần của mình. Phần nào dài thì chỉ hiện 5 việc đầu, bấm Xem hết ở cuối phần để thấy đủ.
 
 ### Bản tháng, quý, năm, cả hợp đồng
 

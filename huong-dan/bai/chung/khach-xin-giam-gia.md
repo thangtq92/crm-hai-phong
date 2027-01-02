@@ -50,6 +50,7 @@ Cuối tháng, đơn giảm sâu nào cũng có người duyệt và lý do.
 Dự án có quy định giảm giá theo số bộ thì màn Đơn hàng có ô [[Chênh lệch giảm giá]], đứng sau ô Đã hủy. Ô cho biết phần giảm vượt quy định chiếm bao nhiêu phần trăm doanh số chốt.
 
 - Tính theo ngày, nhân viên và các bộ lọc đang xem. Muốn xem riêng một sale thì chọn tên người đó.
+- Sale tự xem thì ô tính trên đơn trong danh sách của mình, gồm cả đơn người khác bán cho khách đó. Vì vậy doanh số ở đây có thể khác số Doanh thu bạn bán ở đầu màn.
 - Ô chuyển đỏ khi đạt {{du_an/msmile/chenh_giam.py:CANH_BAO}}%. Mức cho phép là dưới {{du_an/msmile/chenh_giam.py:TOI_DA}}%.
 - Bấm vào ô để xem số tiền giảm quá, doanh số, bao nhiêu đơn giảm quá và mức giảm theo từng số bộ.
 

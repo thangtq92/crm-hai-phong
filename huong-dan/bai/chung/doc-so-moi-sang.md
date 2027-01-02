@@ -42,14 +42,16 @@ tien | [[Doanh thu]] | Mũi tên cho biết tăng hay giảm so với kỳ trư�
 giao | [[Đã giao xong]] | Phần doanh thu mà khách đã nhận hàng.
 moi | [[Khách mới]] | Khách vào ít đi thì xem lại quảng cáo.
 chot | [[Tỷ lệ chốt]] | Trong số khách mới, bao nhiêu phần trăm mua.
-hoan | [[Hoàn, hủy]] | Tăng nhanh thì xem lại khâu xác nhận đơn và giao hàng.
+hoan | [[Hoàn, hủy về trong ngày]] | Đơn bị hủy, hoàn về trong khoảng đang xem, kể cả đơn lên từ trước. Xem nhiều ngày thì ô ghi [[Hoàn, hủy về trong kỳ]]. Tăng nhanh thì xem lại khâu xác nhận đơn và giao hàng.
 :::
 
 | Dấu hiệu | Thường là do | Xem tiếp |
 |---|---|---|
 | Khách mới giảm, tỷ lệ chốt vẫn đều | Quảng cáo hoặc nguồn khách | Báo cáo Hiệu quả |
 | Khách mới đều, [[Tỷ lệ chốt]] giảm | Cách tư vấn, giá, gọi chậm | Lý do chưa mua |
-| Chốt tốt mà [[Hoàn, hủy]] tăng | Xác nhận đơn, giao hàng | Mục Kiện vấn đề ở Đơn hàng |
+| Chốt tốt mà hoàn, hủy tăng | Xác nhận đơn, giao hàng | Mục Kiện vấn đề ở Đơn hàng |
+
+Tin tóm tắt mỗi sáng đếm khác ô này: chỉ đếm đơn lên hôm qua mà nay đã hủy, hoàn, giống màn Tổng quan của Trung tâm. Rê chuột vào ô ở Dashboard để thấy cả hai số.
 
 ## Bước 3: Muốn biết vì sao, mở Báo cáo
 

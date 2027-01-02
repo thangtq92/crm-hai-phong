@@ -63,7 +63,7 @@ nen | [[Nên làm]] | Lời khuyên cho từng camp, kèm lý do bên dưới.
 - **Giữ**: có lãi nhưng mỏng. Theo dõi thêm.
 - **Giảm**: đang lỗ nhẹ. Bớt ngân sách, đổi video hoặc câu mở đầu.
 - **Tắt**: lỗ nặng, hoặc đã chi bằng hai đơn trung bình mà chưa có đơn nào.
-- **Chưa đủ số liệu**: chưa đủ {{loi/crm/mkt_quang_cao.py:DU_DON}} đơn, thiếu giá vốn, hoặc nhập chi phí chưa đủ ngày. Bổ sung trước khi quyết.
+- **Chưa đủ số liệu**: chưa đủ {{loi/crm/mkt_quang_cao.py:DU_DON}} đơn, còn đơn thiếu món hoặc thiếu giá vốn, hoặc nhập chi phí chưa đủ ngày. Bổ sung trước khi quyết.
 
 :::vi-du
 Camp A có ROAS 3,54, hòa vốn 1,59: tăng thêm. Camp B có ROAS 1,24, hòa vốn 1,58: bán được hàng nhưng vẫn lỗ, giảm tiền và đổi video.
@@ -72,6 +72,8 @@ Camp A có ROAS 3,54, hòa vốn 1,59: tăng thêm. Camp B có ROAS 1,24, hòa v
 Lợi nhuận ở đây chưa trừ phí trả cho đơn vị giao hàng. Sản phẩm chưa có giá vốn, hoặc giá vốn ghi 0đ, thì CRM không đoán, mà ghi là chưa tính được.
 
 Đơn được gán cho camp theo UTM ghi trên đơn POS Cake. Đơn không có UTM thì lấy nguồn và chiến dịch ghi ở hồ sơ khách. Mục Phân tích trong Báo cáo gán cùng cách này, nên doanh số từng camp ở hai nơi bằng nhau.
+
+Khách thì luôn đếm theo hồ sơ khách. Camp có nhiều đơn từ UTM mà ít khách ghi camp đó thì cột [[Giá 1 khách]] để gạch ngang, vì chia ra sẽ sai.
 :::
 :::do
 Tuần này không còn ngày nào thiếu chi phí, phần chưa gắn được camp nhỏ dần, và camp nào ghi Tắt đều đã có người xử lý.
