@@ -972,7 +972,7 @@
     "luc": "2027-01-02T13:35"
    }
   ],
-  "ket_qua": "Chủ hệ thống chọn người phụ trách theo đội và dự án. Người đó bấm Tôi nhận mới tính là đã giao, quá 2 giờ làm việc chưa nhận thì Chủ có chuông. Chưa lên trang chính.",
+  "ket_qua": "Chủ hệ thống chọn người phụ trách theo đội và dự án. Người đó bấm Tôi nhận mới tính là đã giao, quá 2 giờ làm việc chưa nhận thì Chủ có chuông. Đã lên bản 14.10 lúc 13:35. Mới thử bằng dữ liệu dựng.",
   "van_de": "Hai vòng đầu còn lộ tên dự án cho người không được vào và kêu chuông lại nhiều lần khi việc chập chờn.",
   "giai_phap": "Che tên dự án theo người yếu quyền nhất trong nhóm, chi tiết gửi riêng. Kẹt lại trong ngày là việc cũ.",
   "agent": [
@@ -1007,7 +1007,9 @@
    "vi_du": "Camp kẹt ở Msmile: nhắc đúng người phụ trách, người đó bấm Tôi nhận lúc 9:05"
   },
   "xong_luc": "2027-01-02T13:35",
-  "ban": "14.10"
+  "ban": "14.10",
+  "phat_sinh": "Tìm và sửa thêm hộp Đổi hàng Msmile không mở được.",
+  "bai_hoc": "Nhắn tên trong nhóm chưa phải là đã giao. Phải có người bấm nhận và ghi giờ nhận."
  },
  {
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
