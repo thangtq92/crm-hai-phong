@@ -1,15 +1,19 @@
 """Màn Điều hành, phần luật: câu kết luận và Nên xử lý trước. Chỉ nhận số dieu_hanh.py đã lấy về, không đọc kho, không hỏi dự án, không gọi AI.
 
 Câu kết luận chỉ nói vượt hay hụt bao nhiêu và dự án nào kéo nhiều nhất, không nói vì sao. Còn dự án thiếu số, chưa đặt mục tiêu, hoặc tháng mới qua ít ngày thì nói đúng điều đó, không kết luận.
-Thứ tự việc: số liệu hỏng, rồi việc đang chặn người dùng, rồi việc có số tiền (nhiều tiền trước), cuối cùng là việc chờ bạn. Không nguồn nào có số tiền thì để trống, không ước thêm."""
+Thứ tự việc: số liệu hỏng, rồi việc đang chặn người dùng, rồi việc có số tiền (nhiều tiền trước), rồi việc mức nguy không kèm tiền, cuối cùng là việc chờ bạn.
+Số liệu hỏng chỉ là dự án chưa gom số và phép trong VIEC_TT, VIEC_DA: hai con số phải bằng nhau mà khác nhau. Phép mức nguy khác nói về việc chưa làm, không phải số sai. Chỗ đang chờ đồng bộ (tt cho) không lên đây. Không nguồn nào có số tiền thì để trống, không ước thêm."""
 from . import bao_sang_chon as chon
+from .kiem_so_khop import GOC
 from .kiem_so_viec import VIEC_DA, VIEC_TT
 from .toan_canh import tien
 
 SO_VIEC, NGAY_IT = 5, 3  # số việc hiện; dưới ngần này ngày đã qua thì dự báo còn lệch nhiều, cùng mốc với Tổng quan và Báo cáo sáng
-CACH_XEP = ('Số liệu hỏng đứng trước, vì số sai thì quyết sai.', 'Rồi tới việc đang chặn người dùng: lỗi gặp hôm nay, khóa bị từ chối. Mục Sức khỏe hệ thống báo nguy đứng cùng nhóm này.',
-            'Rồi tới việc có số tiền, nhiều tiền đứng trước.', 'Cuối cùng là việc đang chờ bạn duyệt hoặc xem lại.')
-BAC = ('Số liệu hỏng', 'Chặn người dùng', 'Tiền', 'Chờ bạn')
+CACH_XEP = ('Số liệu hỏng đứng trước, vì số sai thì quyết sai. Chỉ gồm dự án chưa gửi số và chỗ hai con số phải bằng nhau mà khác nhau.', 'Rồi tới việc đang chặn người dùng: lỗi gặp hôm nay, khóa bị từ chối. Mục Sức khỏe hệ thống báo nguy đứng cùng nhóm này.',
+            'Rồi tới việc có số tiền, nhiều tiền đứng trước.', 'Rồi tới việc Số liệu báo phải xử lý ngay mà không kèm số tiền.', 'Cuối cùng là việc đang chờ bạn duyệt hoặc xem lại.')
+BAC = ('Số liệu hỏng', 'Chặn người dùng', 'Tiền', 'Cần xử lý ngay', 'Chờ bạn')
+
+SO_SAI = (*VIEC_TT, *VIEC_DA)  # phép nói số sai
 
 
 def gio(luc):
@@ -53,23 +57,39 @@ def ket_luan(p, da_qua):
 
 
 # ---------- Nên xử lý trước ----------
+def _viec_phep(l):
+    """Một phép mức nguy đang lệch thành một việc."""
+    return {'ten': l['ten'] + (f", {l['ten_da']}" if l['da'] else ''), 'vi_sao': f"{l['so'] or 0} dòng, mức cần xử lý ngay.", 'tien': abs(l['tien']) if l['tien'] else None, 'chu': 'liên quan' if l['tien'] else '',
+            'nguon': 'Số liệu', 'duong': f"#kiem-so?da={l['da'] or 'tt'}&ma={l['ma']}", 'nut': 'Xem từng dòng', 'da': l['da']}
+
+
+def _phep_sang(p):
+    """[(mã phép, việc)] của Báo cáo sáng lấy từ phép kiểm, chỉ khi bây giờ chưa biết phép đó ra sao. Biết rồi thì số mới ở Số liệu thay cho số lúc sáng."""
+    k = p['so_lieu']
+    for v in p['sang'].get('viec', ()):
+        if (ma := _ma_phep(v)) and (k.get('tt') != 'ok' or v['da'] not in k['theo'] or k['theo'][v['da']]['loi']):
+            yield ma, _viec_sang(v)
+
+
+def _ma_phep(v):
+    return v['duong'].partition('&ma=')[2] if v['duong'].startswith('#kiem-so') else ''
+
+
+def _viec_sang(v):
+    return {'ten': f"{v['cau']}, {v['ten_da']}", 'vi_sao': f"Chưa chốt: {v['chua_chot']}." if v['chua_chot'] else 'Tính trên các ngày đã trọn.', 'tien': v['tien'], 'chu': v['chu'], 'nguon': 'Báo cáo sáng', 'duong': v['duong'], 'nut': v['nut'], 'da': v['da']}
+
+
 def _so_lieu(p):
-    """Dự án chưa gom số, rồi phép kiểm số liệu mức nguy đang lệch. Dự án chưa gom thì các chỗ lệch của nó nằm chung một gốc, không nêu thêm."""
-    tre = set()
+    """Dự án chưa gom số, rồi chỗ hai con số phải bằng nhau mà khác nhau. Phép khop_gom nói đúng chuyện dự án chưa gom, đã nêu từng dự án thì không nêu lại."""
+    tre = 0
     for d in p['thang'].get('du_an', ()):
         if d['tre']:
-            tre.add(d['ma'])
+            tre += 1
             chet = not d['chay']
             sao = 'Dự án đang không chạy, người dùng không vào được' if chet else 'Dự án vẫn chạy nhưng Trung tâm chưa lấy được số mới'
             yield {'ten': f"Gom lại số của {d['ten']}", 'vi_sao': f"{sao}. Số mới có tới {gio(d['luc'])}." if d['luc'] else f'{sao}. Chưa lấy được số lần nào.', 'nguon': 'Tổng quan', 'duong': '#du-an' if chet else '#tong-quan', 'nut': 'Mở dự án' if chet else 'Mở Tổng quan', 'da': d['ma']}
-    gom = {}
-    for l in p['so_lieu'].get('nguy', ()):
-        if l['ma'] in (*VIEC_TT, *VIEC_DA) and l['da'] not in tre:
-            gom.setdefault(l['da'], []).append(l)
-    for da, ds in gom.items():
-        dau = max(ds, key=lambda l: (l['tien'] or 0, l['so'] or 0))
-        yield {'ten': dau['ten'] + (f", {dau['ten_da']}" if da else ''), 'vi_sao': f"{dau['so'] or 0} dòng đang lệch" + (f', cùng {len(ds) - 1} phép kiểm khác cũng báo cần xử lý ngay.' if len(ds) > 1 else ', mức cần xử lý ngay.'),
-               'tien': abs(dau['tien']) if dau['tien'] else None, 'chu': 'liên quan' if dau['tien'] else '', 'nguon': 'Số liệu', 'duong': f"#kiem-so?da={da or 'tt'}&tt=lech", 'nut': 'Xem chỗ lệch', 'da': da}
+    ds = [_viec_phep(l) for l in p['so_lieu'].get('nguy', ()) if l['ma'] in SO_SAI and not (l['ma'] == GOC and (l['so'] or 0) <= tre)]
+    yield from sorted(ds + [v for ma, v in _phep_sang(p) if ma in SO_SAI], key=lambda v: (-(v['tien'] or 0), v['da'], v['ten']))
 
 
 def _chan(p):
@@ -82,14 +102,13 @@ def _chan(p):
         yield {'ten': v['ten'], 'vi_sao': v['ct'].rstrip('.') + '.', 'nguon': 'Sức khỏe hệ thống', 'duong': v['man'], 'nut': 'Xem cách xử lý', 'da': '', 'ten_bac': 'Máy chủ báo nguy'}
 
 
-def _tien(p, da_qua, da_so):
-    """Việc của Báo cáo sáng hôm nay, giữ nguyên số tiền ở đó. Dự án nào báo cáo chưa nói tới doanh số mà dự báo thiếu mục tiêu thì thêm một dòng, bằng đúng luật của Báo cáo sáng."""
-    ds, co = [], set()
-    for v in p['sang'].get('viec', ()):
-        if v['loai'] == 'doanh_so':
-            co.add(v['da'])
-        if not (v['duong'].startswith('#kiem-so') and v['da'] in da_so):
-            ds.append({'ten': f"{v['cau']}, {v['ten_da']}", 'vi_sao': f"Chưa chốt: {v['chua_chot']}." if v['chua_chot'] else 'Tính trên các ngày đã trọn.', 'tien': v['tien'], 'chu': v['chu'], 'nguon': 'Báo cáo sáng', 'duong': v['duong'], 'nut': v['nut'], 'da': v['da']})
+def _tien(p, da_qua):
+    """Việc có số tiền: Báo cáo sáng hôm nay, phép mức nguy còn lại của Số liệu, dự án dự báo thiếu mục tiêu mà báo cáo chưa nói tới (bằng đúng luật của Báo cáo sáng)."""
+    sang = p['sang'].get('viec', ())
+    co = {v['da'] for v in sang if v['loai'] == 'doanh_so'}
+    de_xuat = {(v['da'], v['loai']) for v in sang if not _ma_phep(v)}  # đề xuất đơn để lâu nói cùng chuyện với phép kiểm: Báo cáo sáng coi là một, ở đây cũng vậy
+    ds = [_viec_sang(v) for v in sang if not _ma_phep(v)] + [v for ma, v in _phep_sang(p) if ma not in SO_SAI]
+    ds += [_viec_phep(l) for l in p['so_lieu'].get('nguy', ()) if l['ma'] not in SO_SAI and l['tien'] and (l['da'], chon.CHU_DE_KIEM.get(l['ma'])) not in de_xuat]
     theo = {r['ma']: r for r in (p['thang'].get('thang') or {}).get('theo', ())}
     for d in p['thang'].get('du_an', ()):
         t = theo.get(d['ma'])
@@ -107,8 +126,11 @@ def _cho(p):
         yield {'ten': f"Xem lại {v['chua_doc']} việc đã giao mà chưa ai nhận", 'vi_sao': f"Trên {v['giao']} việc đã giao. Chưa thấy đội đọc hay ghi vào Sổ.", 'nguon': 'Vận hành', 'duong': '#van-hanh?ngay=0&o=nhan:thieu', 'nut': 'Xem từng việc', 'da': ''}
 
 
+def _ngay(p):
+    return [_viec_phep(l) for l in sorted(p['so_lieu'].get('nguy', ()), key=lambda l: (-(l['so'] or 0), l['da'], l['ma'])) if l['ma'] not in SO_SAI and not l['tien']]
+
+
 def uu_tien(p, da_qua):
-    """-> {ds: tối đa SO_VIEC việc, tong: tất cả việc tìm được, cach}. Mỗi việc {bac, ten_bac, ten, vi_sao, tien|None, chu, nguon, duong, nut, da}."""
-    so = list(_so_lieu(p))
-    ra = [{'tien': None, 'chu': '', 'bac': b, 'ten_bac': BAC[b]} | v for b, ds in enumerate((so, _chan(p), _tien(p, da_qua, {v['da'] for v in so}), _cho(p))) for v in ds]
-    return {'ds': ra[:SO_VIEC], 'tong': len(ra), 'cach': CACH_XEP}
+    """-> {ds: tối đa SO_VIEC việc, con: các việc còn lại để không việc nào bị giấu, tong, cach}. Mỗi việc {bac, ten_bac, ten, vi_sao, tien|None, chu, nguon, duong, nut, da}."""
+    ra = [{'tien': None, 'chu': '', 'bac': b, 'ten_bac': BAC[b]} | v for b, ds in enumerate((_so_lieu(p), _chan(p), _tien(p, da_qua), _ngay(p), _cho(p))) for v in ds]
+    return {'ds': ra[:SO_VIEC], 'con': ra[SO_VIEC:], 'tong': len(ra), 'cach': CACH_XEP}

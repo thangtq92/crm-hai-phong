@@ -28,16 +28,19 @@ da | Từng dự án | Vạch đứng là mục tiêu tháng.
 
 Bấm [[Cách xếp]] để xem ngay trên màn. Thứ tự là:
 
-1. Số liệu hỏng. Số sai thì quyết sai, nên sửa trước.
+1. Số liệu hỏng. Chỉ gồm dự án chưa gửi số và chỗ hai con số phải bằng nhau mà khác nhau. Số sai thì quyết sai, nên sửa trước.
 2. Việc đang chặn người dùng, như lỗi gặp hôm nay hoặc khóa kết nối bị từ chối.
 3. Việc có số tiền, nhiều tiền đứng trước. Số tiền lấy nguyên từ Báo cáo sáng, Số liệu hoặc Tổng quan.
-4. Việc đang chờ bạn.
+4. Việc Số liệu báo phải xử lý ngay mà không kèm số tiền, như khách quá hẹn đã lâu.
+5. Việc đang chờ bạn.
 
-Màn hiện tối đa {{trung_tam/dieu_hanh_chon.py:SO_VIEC}} việc. Việc nào không có số tiền thì để trống, CRM không ước thêm.
+Màn hiện tối đa {{trung_tam/dieu_hanh_chon.py:SO_VIEC}} việc, bấm dòng ghi còn mấy việc nữa để xem hết. Đơn giao lâu chưa ghi thu tiền là việc tiền, không phải số sai, nên nằm ở nhóm 3. Việc nào không có số tiền thì để trống, CRM không ước thêm.
 
 :::vi-du
 Dự án B chưa gửi số từ 08:00. Câu đầu màn ghi chưa đủ số để kết luận tháng này, thiếu Dự án B. Việc đứng đầu là gom lại số của Dự án B. Dòng Dự án B ghi số lúc 08:00.
 :::
+
+Chỗ vừa lệch có thể do số đang trên đường về. CRM chờ so lại rồi mới tính là sai, trong lúc đó ô [[Số đang lệch]] chỉ ghi thêm số chỗ đang chờ đồng bộ.
 
 ## Khi nào CRM không kết luận
 

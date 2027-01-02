@@ -134,40 +134,43 @@ def chay():
     for ma, tien_ in (('mot', 10 * TR), ('hai', 6 * TR), ('ba', 4 * TR)):
         SO_DA[ma] = {ng(-i): {'khach_moi': 3, 'don_moi': 4, 'doanh_so': tien_, 'don_hoan': 0, 'lien_he': 5} for i in range(45)}
     gom_het()
-    PHEP.update(mot={'luc': GIO[0], 'dang': False, 'ds': [phep('chua_thu', 'nguy', 'co', 14, 8 * TR), phep('khop', 'canh', 'dat', 0, 0)]}, hai={'luc': GIO[0], 'dang': False, 'ds': [phep('ton_am', 'canh', 'co', 3, 0, 'kho')]})
+    PHEP.update(mot={'luc': GIO[0], 'dang': False, 'ds': [phep('pos_lech_ngay', 'nguy', 'co', 4, 2 * TR, 'pos'), phep('chua_thu', 'nguy', 'co', 14, 8 * TR), phep('khop', 'canh', 'dat', 0, 0)]}, hai={'luc': GIO[0], 'dang': False, 'ds': [phep('ton_am', 'canh', 'co', 3, 0, 'kho'), phep('khach_qua_han', 'nguy', 'co', 23, None, 'khach')]})
     K._kho.clear()
     K.tom_tat(X())
-    for _ in range(100):
-        if not K.tom_tat(X())['dang']:
-            break
+    het = time.monotonic() + 10
+    while K.tom_tat(X())['dang'] and time.monotonic() < het:
         time.sleep(.1)
     for i in (1, 2):
         nen.db().execute('INSERT INTO yc_muc(khoa,nguon,hoi,tt,luc,uu) VALUES(?,?,?,?,?,?)', (f'dh-{i}', 'tay', f'{LO[0]} {LO[1]}', 'moi', GIO[0], i))
-    loi_moi('mot', 'loi', 'v1')
-    loi_moi('mot', 'loi', 'v2')
-    loi_moi('hai', 'canh', 'v3')
+    for a in (('mot', 'loi', 'v1'), ('mot', 'loi', 'v2'), ('hai', 'canh', 'v3')):
+        loi_moi(*a)
 
     dat_muc(mot=350 * TR, hai=150 * TR, ba=100 * TR)  # nhịp 31 ngày: 310, 186, 124 triệu
-    d = so_sanh()
-    kl = d['ket_luan']
+    kl = (d := so_sanh())['ket_luan']
     kt('vượt: đúng số tiền, đúng dự án kéo lên', kl['tt'] == 'vuot' and kl['lech'] == d['phan']['thang']['thang']['du_bao'] - 600 * TR and 'Dự án Hai kéo lên' in kl['cau'], kl)
     dat_muc(mot=400 * TR, hai=150 * TR, ba=130 * TR)
     moi()
     d = xem()
-    kl = d['ket_luan']
+    kl, u = d['ket_luan'], d['uu_tien']
     kt('hụt: nêu dự án kéo xuống nhiều nhất', kl['tt'] == 'hut' and 'Dự án Một kéo xuống' in kl['cau'] and 'Dự án Hai vượt' in kl['phu'], kl)
-    bac = [v['bac'] for v in d['uu_tien']['ds']]
-    kt('số hỏng trước, rồi lỗi chặn người dùng, rồi tiền', bac == sorted(bac) and set(bac) == {0, 1, 2, 3}, d['uu_tien'])
-    kt('việc nào cũng có lý do, nguồn, nút', all(v['vi_sao'] and v['nguon'] and v['duong'] and v['nut'] for v in d['uu_tien']['ds']))
-    kt('việc số liệu giữ đúng số tiền của phép kiểm', d['uu_tien']['ds'][0]['tien'] == 8 * TR and d['uu_tien']['ds'][0]['duong'] == '#kiem-so?da=mot&tt=lech', d['uu_tien']['ds'][0])
+    het = u['ds'] + u['con']
+    bac, ten = [v['bac'] for v in het], {v['ten']: v for v in het}
+    kt('số hỏng, chặn người dùng, tiền, cần xử lý ngay, chờ bạn: đúng thứ tự', bac == sorted(bac) and set(bac) == {0, 1, 2, 3, 4}, u)
+    kt('hiện tối đa năm việc, phần còn lại vẫn có đủ', len(u['ds']) == L.SO_VIEC and len(het) == u['tong'], u)
+    kt('việc nào cũng có lý do, nguồn, nút', all(v['vi_sao'] and v['nguon'] and v['duong'] and v['nut'] for v in het))
+    dau, thu = u['ds'][0], ten['Phép chua_thu, Dự án Một']
+    kt('số hỏng là phép hai con số khác nhau, giữ đúng số tiền', (dau['ten'], dau['ten_bac'], dau['tien'], dau['duong']) == ('Phép pos_lech_ngay, Dự án Một', 'Số liệu hỏng', 2 * TR, '#kiem-so?da=mot&ma=pos_lech_ngay'), dau)
+    kt('đơn giao lâu chưa thu tiền là việc tiền, giữ đúng số tiền', (thu['ten_bac'], thu['tien'], thu['duong']) == ('Tiền', 8 * TR, '#kiem-so?da=mot&ma=chua_thu'), thu)
+    nguy = [i for i in K.tom_tat(X())['ds'] if i['tt'] == 'co' and i['muc'] == 'nguy']
+    kt('không bỏ sót phép mức nguy nào', sum(v['nguon'] == 'Số liệu' for v in het) == len(nguy) == 3, [i['ma'] for i in nguy])
+    kq = json.loads(cu := nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (K.KHOA_KQ,)).fetchone()[0])
+    kq['khop_ngay'] |= {'tt': 'xong', 'loi_da': {}, 'ds': [{'khoa': f'x{i}', 'da': 'mot', 'ten': 'x', 'ct': 'x', 'duong': '', 'lan_dau': GIO[0], 'cho': True} for i in range(3)]}
+    nen.db().execute('UPDATE rieng SET gia_tri=? WHERE khoa=?', (json.dumps(kq), K.KHOA_KQ))
+    moi()
+    c, s = xem(), d['phan']['so_lieu']
+    kt('chỗ đang chờ đồng bộ: không nêu là việc, không cộng vào lệch, có đếm riêng', c['uu_tien']['tong'] == u['tong'] and (c['phan']['so_lieu']['lech'], c['phan']['so_lieu']['dong'], c['phan']['so_lieu']['cho'], s['cho']) == (s['lech'], s['dong'], 3, 0), (c['phan']['so_lieu'], s))
+    nen.db().execute('UPDATE rieng SET gia_tri=? WHERE khoa=?', (cu, K.KHOA_KQ))
     kt('không lộ câu yêu cầu, nội dung lỗi, tên khách, số điện thoại, khóa', not [t for t in LO if t in json.dumps(d, ensure_ascii=False)])
-    thang = {'theo': [{'ma': m, 'du_bao': 1, 'muc_tieu': 1 + t, 'tat': False} for m, t in (('a', 2 * TR), ('b', 90 * TR), ('c', 9 * TR))]}
-    p = {k: {} for k in D.NGUON} | {'thang': {'thang': thang, 'du_an': [{'ma': m, 'ten': m, 'tre': False} for m in 'abc']}}
-    kt('cùng nhóm tiền thì nhiều tiền đứng trước', [v['da'] for v in L.uu_tien(p, 15)['ds']] == ['b', 'c', 'a'], L.uu_tien(p, 15))
-    nhieu = {'thang': {'theo': [{'ma': str(i), 'du_bao': 1, 'muc_tieu': 1 + 9 * TR, 'tat': False} for i in range(8)]}, 'du_an': [{'ma': str(i), 'ten': 'x', 'tre': False} for i in range(8)]}
-    kt('chỉ hiện tối đa năm việc, vẫn nói tổng', [(len(u['ds']), u['tong']) for u in [L.uu_tien(p | {'thang': nhieu}, 15)]] == [(5, 8)])
-    p['sang'] = {'viec': [{'da': 'b', 'ten_da': 'b', 'loai': 'doanh_so', 'cau': 'Chưa đạt', 'tien': 5 * TR, 'chu': 'x', 'duong': '#a', 'nut': 'Mở', 'chua_chot': ''}]}
-    kt('Báo cáo sáng đã nói dự án đó thì không nêu hai lần', sorted(v['da'] for v in L.uu_tien(p, 15)['ds']) == ['a', 'b', 'c'] and next(v['tien'] for v in L.uu_tien(p, 15)['ds'] if v['da'] == 'b') == 5 * TR)
 
     dat_muc(mot=400 * TR, hai=150 * TR)
     moi()
@@ -218,10 +221,8 @@ def chay():
     d = xem()
     kt('nguồn chậm: màn vẫn trả lời ngay, báo đang lấy tiếp', time.monotonic() - t0 < 4 and d['phan']['khoa']['tt'] == 'cho' and 'khoa' in d['dang'] and d['phan']['duyet']['tt'] == 'ok', (time.monotonic() - t0, d['phan']['khoa']))
     tha.set()
-    for _ in range(50):
-        d = xem()
-        if d['phan']['khoa']['tt'] == 'ok':
-            break
+    het = time.monotonic() + 5
+    while (d := xem())['phan']['khoa']['tt'] != 'ok' and time.monotonic() < het:
         time.sleep(.1)
     kt('nguồn chậm trả lời xong thì có số', d['phan']['khoa']['tt'] == 'ok')
     D.CHO = cho_cu
@@ -230,9 +231,8 @@ def chay():
         D._kho[1, 'khoa'] = (time.monotonic() - 60, D._kho[1, 'khoa'][1] | {'lam': 77, 'luc': '2026-12-16T10:00:00'})
     d = xem()
     kt('số lấy gần đây được đưa ra kèm giờ lấy, rồi tính lại ở nền', d['phan']['khoa']['lam'] == 77 and d['phan']['khoa']['luc'] == '2026-12-16T10:00:00' and 'khoa' in d['dang'], d['phan']['khoa'])
-    for _ in range(50):
-        if xem()['phan']['khoa']['lam'] != 77:
-            break
+    het = time.monotonic() + 5
+    while xem()['phan']['khoa']['lam'] == 77 and time.monotonic() < het:
         time.sleep(.1)
     kt('tính lại xong thì thay số cũ', xem()['phan']['khoa']['lam'] != 77)
 

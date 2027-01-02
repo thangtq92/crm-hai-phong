@@ -3,7 +3,7 @@
    Nguồn nào chưa có số thì ghi Chưa có số kèm lý do, không bao giờ vẽ 0 thay cho không biết. */
 (() => {
   const URL_ = '/tt/api/dieu-hanh', CHUA = 'Chưa có số', LUI = [3000, 6000, 12000, 20000];
-  const KET = { vuot: ['xong', 'tm-la'], dat: ['xong', 'tm-la'], hut: ['canh', 'tm-cam'], thieu: ['dong_ho', 'tm-xam'], som: ['lich', 'tm-xanh'] }, BAC = ['tm-do', 'tm-do', 'tm-cam', 'tm-xanh'];
+  const KET = { vuot: ['xong', 'tm-la'], dat: ['xong', 'tm-la'], hut: ['canh', 'tm-cam'], thieu: ['dong_ho', 'tm-xam'], som: ['lich', 'tm-xanh'] }, BAC = ['tm-do', 'tm-do', 'tm-cam', 'tm-cam', 'tm-xanh'];
   const ok = p => p.tt === 'ok', gio = s => s ? `${s.slice(11, 16)} ${fmt.ngayNgan(s)}` : '', /* từ 1 tỷ viết hai số lẻ, để khớp với câu kết luận */ tien = n => Math.abs(n) >= 1e9 ? (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tỷ' : BD.tienGon(n);
   const lay = (ten, s) => s ? `${ten} lúc ${gio(s)}` : '', dongGio = (...k) => html`<p class="dh-gio">Lấy số: ${k.filter(Boolean).join(', ') || CHUA.toLowerCase()}.</p>`;
 
@@ -16,7 +16,7 @@
     return Tam.nhom({ nhan: 'Sáu con số cần biết', ds: [
       { ten: 'Dự báo tháng này', icon: 'dich', mau: { hut: 'cam', vuot: 'la', dat: 'la' }[kl.tt] || 'xanh', href: '#tong-quan?ky=thang', so: du ? tien(th.du_bao) : CHUA, phu: !ok(t) ? t.ly : th.muc_tieu == null ? 'chưa đặt mục tiêu' : `${kl.tt === 'thieu' ? 'tạm tính, ' : ''}mục tiêu ${tien(th.muc_tieu)}`, giai: 'Mở Tổng quan, kỳ tháng này' },
       o(p.duyet, 'moi', { ten: 'Chờ bạn duyệt', icon: 'viec', mau: 'xanh', href: '#so-yeu-cau?tab=duyet&ngan=moi' }, x => x.gap ? `${fmt.so(x.gap)} việc Gấp` : 'không có việc Gấp'),
-      o(p.so_lieu, 'lech', { ten: 'Số đang lệch', icon: 'canh', mau: 'cam', href: '#kiem-so?tt=lech' }, x => `${fmt.so(x.dong)} dòng, ${fmt.so(x.chua)} phép chưa kiểm được`, x => !x.chua),
+      o(p.so_lieu, 'lech', { ten: 'Số đang lệch', icon: 'canh', mau: 'cam', href: '#kiem-so?tt=lech' }, x => `${fmt.so(x.dong)} dòng, ${x.cho ? `thêm ${fmt.so(x.cho)} chỗ đang chờ đồng bộ` : `${fmt.so(x.chua)} phép chưa kiểm được`}`, x => !x.chua),
       o(p.loi, 'mo', { ten: 'Lỗi đang mở', icon: 'may', mau: 'do', href: '#so-loi' }, x => `${fmt.so(x.phan_mem)} lỗi phần mềm`),
       o(p.khoa, 'lam', { ten: 'Khóa cần làm ngay', icon: 'khoa', mau: 'tim', href: '#khoa-ket-noi' }, x => x.tat.length ? `${fmt.so(x.tat.length)} dự án chưa trả lời` : `${fmt.so(x.sap_het)} khóa sắp hết hạn`, x => !x.tat.length),
       o(p.doi, 'chua_doc', { ten: 'Giao mà chưa ai đọc', icon: 'dong_ho', mau: 'vang', href: '#van-hanh?ngay=0&o=nhan:thieu' }, x => x.giao ? `trên ${fmt.so(x.giao)} việc đã giao` : 'chưa giao việc nào từ CRM'),
@@ -32,11 +32,12 @@
       duoi: [[t.du_bao == null ? CHUA : di(tien(t.du_bao)), 'dự báo cả tháng'], [di(t.muc_tieu == null ? 'Chưa đặt' : tien(t.muc_tieu)), 'mục tiêu'], [lech == null ? CHUA : di(tien(Math.abs(lech))), lech < 0 ? 'còn thiếu' : 'vượt mục tiêu']] })}
       ${thieu.length ? html`<p class="dh-gio">${fmt.so(thieu.length)} ngày chưa đủ số: ${thieu.slice(-3).map(n => `${fmt.ngayNgan(n.ngay)} thiếu ${n.thieu.join(', ')}`).join('; ')}${thieu.length > 3 ? '...' : ''}</p>` : ''}</section>`;
   };
+  const dongViec = (v, i) => html`<li class="${BAC[v.bac]}"><i>${i + 1}</i><div><b>${v.ten}</b><small>${v.vi_sao}</small><small>${v.ten_bac}, nguồn: ${v.nguon}</small></div><p>${v.tien == null ? '' : html`<b class="so">${tien(v.tien)}</b> <small>${v.chu}</small>`}</p><a class="nut" href="${v.duong}" aria-label="${v.nut}: ${v.ten}">${v.nut}</a></li>`;
   const viec = (u, p) => {
     const thieu = Object.entries({ thang: 'Tổng quan', so_lieu: 'Số liệu', loi: 'Sổ lỗi', khoa: 'Kết nối và khóa', he: 'Sức khỏe hệ thống', sang: 'Báo cáo sáng', duyet: 'Duyệt việc', doi: 'Vận hành' }).filter(([k]) => !ok(p[k])).map(([k, t]) => `${t}: ${p[k].ly.charAt(0).toLowerCase() + p[k].ly.slice(1)}`);
-    return Tam.the({ icon: 'viec', ten: 'Nên xử lý trước', phu: u.tong > u.ds.length ? `${fmt.so(u.ds.length)} trên ${fmt.so(u.tong)} việc` : '' }, html`${u.ds.length ? html`<ol class="dh-viec">${u.ds.map((v, i) => html`<li class="${BAC[v.bac]}"><i>${i + 1}</i><div><b>${v.ten}</b><small>${v.vi_sao}</small><small>${v.ten_bac}, nguồn: ${v.nguon}</small></div><p>${v.tien == null ? '' : html`<b class="so">${tien(v.tien)}</b> <small>${v.chu}</small>`}</p><a class="nut" href="${v.duong}" aria-label="${v.nut}: ${v.ten}">${v.nut}</a></li>`)}</ol>`
+    return Tam.the({ icon: 'viec', ten: 'Nên xử lý trước', phu: u.tong > u.ds.length ? `${fmt.so(u.ds.length)} trên ${fmt.so(u.tong)} việc` : '' }, html`${u.ds.length ? html`<ol class="dh-viec">${u.ds.map(dongViec)}</ol>`
       : trong(thieu.length ? 'Chưa thấy việc nào trong các nguồn đã đọc được' : 'Không có việc nào cần xử lý trước')}
-      <details class="dh-cach"><summary>Cách xếp</summary><ol>${u.cach.map(c => html`<li>${c}</li>`)}</ol></details>${thieu.length ? html`<p class="dh-gio">Chưa xét được: ${thieu.join('. ')}.</p>` : ''}`);
+      ${u.con.length ? html`<details class="dh-cach"><summary>Còn ${fmt.so(u.con.length)} việc nữa</summary><ol class="dh-viec" start="${u.ds.length + 1}">${u.con.map((v, i) => dongViec(v, i + u.ds.length))}</ol></details>` : ''}<details class="dh-cach"><summary>Cách xếp</summary><ol>${u.cach.map(c => html`<li>${c}</li>`)}</ol></details>${thieu.length ? html`<p class="dh-gio">Chưa xét được: ${thieu.join('. ')}.</p>` : ''}`);
   };
 
   /* ---------- Từng dự án ---------- */

@@ -60,15 +60,16 @@ def _so_lieu(x):
     """Số liệu: đếm phép như hàng ô của màn đó (js/kiem-so.js). Dự án không trả lời tính là một phép chưa kiểm được."""
     d = kiem_so.tom_tat(x)
     im = {a['ma']: a['loi'] for a in d['du_an'] if a['loi']}
-    o = {m: {'lech': 0, 'dat': 0, 'chua': 0, 'dong': 0, 'loi': im.get(m, '')} for m in [a['ma'] for a in d['du_an']] + ['tt']}
+    o = {m: {'lech': 0, 'dat': 0, 'chua': 0, 'dong': 0, 'cho': 0, 'loi': im.get(m, '')} for m in [a['ma'] for a in d['du_an']] + ['tt']}
     for p in d['ds']:
         k = o[p.get('da') or 'tt']
         k[{'co': 'lech', 'dat': 'dat'}.get(p['tt'], 'chua') if p['luc'] != '' else 'chua'] += 1
         k['dong'] += (p['so'] or 0) if p['tt'] == 'co' else 0
+        k['cho'] += p.get('cho') or 0  # chỗ vừa lệch, đang chờ đồng bộ: chưa phải số sai, không cộng vào lệch
     for m in im:
         o[m]['chua'] += 1
     nguy = [{'da': p.get('da') or '', 'ten_da': p.get('ten_da') or '', **{k: p[k] for k in ('ma', 'ten', 'so', 'tien')}} for p in d['ds'] if p['tt'] == 'co' and p['muc'] == 'nguy']
-    return {**{k: sum(v[k] for v in o.values()) for k in ('lech', 'dat', 'chua', 'dong')}, 'theo': o, 'nguy': nguy, 'kiem_luc': d['luc'], 'dang_kiem': bool(d['dang'])}
+    return {**{k: sum(v[k] for v in o.values()) for k in ('lech', 'dat', 'chua', 'dong', 'cho')}, 'theo': o, 'nguy': nguy, 'kiem_luc': d['luc'], 'dang_kiem': bool(d['dang'])}
 
 
 def _loi(x):
