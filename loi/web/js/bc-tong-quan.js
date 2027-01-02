@@ -74,7 +74,7 @@
         khoi('Gọi và chăm khách', den('hoi-thoai'), (() => {
           const t = k => d.theo_sale.reduce((s, x) => s + x[k], 0);
           const o = (pt_, chu, ghi, mau, giai) => html`<div title="${giai}">${Tam.vong({ pt: pt_, so: pt_ == null ? '–' : pt_ + '%', chu, mau })}<small class="so">${ghi}</small></div>`;
-          const vong = [t('cuoc_goi') && o(pt(t('nghe_may'), t('cuoc_goi')), 'nghe máy', `${fmt.so(t('cuoc_goi'))} cuộc gọi`, '#1f8f7a', 'Cuộc gọi đã ghi trong kỳ, không tính tin nhắn'), a.khach_da_mua && o(pt(a.khach_mua_lai, a.khach_da_mua), 'mua lại', `${fmt.so(a.khach_mua_lai)}/${fmt.so(a.khach_da_mua)} khách từng mua`, '#7d68c4', 'Khách nhận từ 2 đơn trên tổng khách đã nhận hàng, từ trước tới nay, không theo kỳ đang chọn')].filter(Boolean);
+          const vong = [t('cuoc_goi') && o(pt(t('nghe_may'), t('cuoc_goi')), 'nghe máy', `${fmt.so(t('cuoc_goi'))} cuộc gọi`, '#1f8f7a', 'Cuộc gọi đã ghi trong kỳ, không tính tin nhắn'), a.khach_da_mua && o(pt(a.khach_mua_lai, a.khach_da_mua), 'mua lại', `${fmt.so(a.khach_mua_lai)}/${fmt.so(a.khach_da_mua)} khách từng mua`, '#7d68c4', 'Khách nhận từ 2 đơn trên tổng khách đã nhận hàng, từ trước tới nay, gồm cả sổ đơn cũ, không theo kỳ đang chọn')].filter(Boolean);
           return html`${vong.length ? html`<div class="bc-tong-quan-vong">${vong}</div>` : ''}${dongSo([
             ...(t('cuoc_goi') ? [] : [['Cuộc gọi', '0', '', 'Cuộc gọi đã ghi trong kỳ, không tính tin nhắn']]),
             ['Phản hồi khách mới', choGoi(a.gio_phan_hoi), '', 'Từ lúc có khách tới lần gọi, nhắn đầu tiên. Một nửa số khách được liên hệ nhanh hơn mức này. Tính cả giờ nghỉ, không tính khách chưa liên hệ'],

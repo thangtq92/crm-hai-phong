@@ -4,7 +4,7 @@ Chỉ đơn loai='Bán' là một lần mua: số đơn, chốt, đơn đầu, m
 Đơn đổi hàng (loai='Đổi') chỉ góp tiền thu thêm vào doanh thu."""
 import datetime as dt
 
-from . import don_pos, don_so, hang, quyen, rules
+from . import don_pos, don_so, hang, khach_mua, quyen, rules
 from .bc_chung import TOP_SP, _co_nhu_cau, _gop, _ky, _ky_truoc, _nguoi
 from .core import bay_gio, cong_ngay, hom_nay, nho, route, rows
 from .doanh_so import CON_HIEU_LUC, HONG, KHACH, MUA, MUA_LAI, POS_GOC, TINH, han_truoc, sql_giao, sql_thu
@@ -13,11 +13,8 @@ from .doanh_so import CON_HIEU_LUC, HONG, KHACH, MUA, MUA_LAI, POS_GOC, TINH, ha
 
 def _chung(db, ai):
     """Phần không theo kỳ xem: khách mua lại từ trước tới nay, việc quá hạn, nhân viên."""
-    # Không lọc người thì khỏi nối bảng khách: đơn nào cũng có khách
-    noi, a = ('', []) if ai is None else (' JOIN customers c ON c.id=o.customer_id AND COALESCE(c.owner_id,0)=?', [ai])
     # Nhớ riêng: ghi cuộc gọi, xong việc không đụng tới đơn thì khỏi đếm lại mọi đơn
-    mua = nho(db, 'bc_mua', ai, lambda: db.execute(f"""SELECT COUNT(*) da_mua, COALESCE(SUM(n>=2),0) mua_lai FROM (
-          SELECT COUNT(*) n FROM orders o{noi} WHERE o.status='Giao thành công' AND o.loai='Bán' GROUP BY o.customer_id)""", a).fetchone(), 12)
+    mua = nho(db, 'bc_mua', ai, lambda: khach_mua.dem(db, *(() if ai is None else ('COALESCE(c.owner_id,0)=?', [ai]))), 12)
     s, a = _loc(ai, 'owner_id')
     qua_han = {r['ai']: r['n'] for r in db.execute(f"""SELECT COALESCE(owner_id,0) ai, COUNT(*) n FROM tasks
         WHERE status='cho' AND due<? AND NOT ({rules.MOC_GOP}){s} GROUP BY 1""", [*[hom_nay()] * 3, *a])}

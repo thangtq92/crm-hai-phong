@@ -3,19 +3,16 @@
 Tiền, số đơn, đã giao, đã thu lấy từ so_ngay nên luôn khớp các màn khác. Phần chưa có nguồn thì None, không trả 0.
 Không số nào gồm khách mẫu (luat.bo_mau). Dự án mới chỉ có khách mẫu thì số bán hàng, khách, tồn là None.
 Tỷ lệ quay lại (don_dem, don_cu, tien_cu) đếm đúng các đơn đã tính vào doanh số. Riêng kỳ có doanh số lấy từ bảng ngoài thì đếm trên mọi đơn CRM có, nên don_dem không bằng số đơn của kỳ."""
-from . import don_pos, du_an, quyen, rules
+from . import don_pos, du_an, khach_mua, quyen, rules
 from .core import bo_dau, cong_ngay, hom_nay, nho
 from .doanh_so import CHO_XN, CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, LA_CHO_RIENG, MUA, hong_lo, nhap
 from .luat import bo_mau, chi_mau
+from .khach_mua import co_cot
 
 NGU = 90  # đã mua mà quá từng này ngày chưa mua lại
 SO_NGUOI = ('tien', 'don', 'tien_truoc', 'lai', 'khach', 'lien_he', 'viec_nay', 'qua_han', 'sap', 'xong')
 CO_VIEC = ('tien', 'don', 'tien_truoc', 'viec_nay', 'qua_han', 'sap', 'xong')  # người đã khóa còn một trong các số này thì vẫn hiện
 BAN = f"o.loai='Bán' AND o.{CON_HIEU_LUC} AND NOT {nhap()}" + (f' AND NOT {CHO_XN}' if LA_CHO_RIENG else '')  # một lần mua, kể cả đơn cũ
-
-
-def co_cot(db, bang, cot):
-    return any(r[1] == cot for r in db.execute(f'PRAGMA table_info({bang})'))
 
 
 def khach_cu(db):
@@ -96,15 +93,10 @@ def _nguoi(db, luat, ky, truoc):
 
 def _khach(db):
     """Đã mua = có đơn Bán giao thành công, gồm đơn cũ. Dự án giữ sẵn số gộp (danh sách khách cũ không có trong bảng đơn) thì lấy số lớn hơn."""
-    mua = f"""WITH m AS (SELECT o.customer_id kh, COUNT(*) n, substr(MAX(CASE WHEN o.closed_at<>'' THEN o.closed_at WHEN o.delivered<>'' THEN o.delivered ELSE o.created END),1,10) cuoi
-        FROM orders o WHERE o.loai='Bán' AND o.status='Giao thành công' AND {bo_mau(db)} GROUP BY 1)"""
-    if co_cot(db, 'customers', 'so_don_mua'):
-        mua += """, g AS MATERIALIZED (SELECT MAX(COALESCE(m.n,0),c.so_don_mua) n, MAX(COALESCE(m.cuoi,''),substr(c.mua_cuoi,1,10)) cuoi FROM customers c LEFT JOIN m ON m.kh=c.id WHERE c.mau=0)"""
-    else:
-        mua += ', g AS (SELECT n, cuoi FROM m)'
-    r = db.execute(f"""{mua} SELECT COALESCE(SUM(n>0),0) da_mua, COALESCE(SUM(n>1),0) mua_lai, COALESCE(SUM(n>0 AND cuoi<>'' AND cuoi<?),0) ngu,
-        (SELECT COUNT(*) FROM customers WHERE mau=0) tong, (SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0 AND mau=0) chua_giao FROM g""", (cong_ngay(hom_nay(), -NGU),)).fetchone()
-    return dict(r)
+    # bo_mau đặt ở đơn để bảng mẫu không lẫn vào; dự án có số gộp thì khách mẫu còn bị bỏ ở chính bảng khách
+    mua = khach_mua.dem(db, 'c.mau=0' if co_cot(db, 'customers', 'so_don_mua') else '', don=bo_mau(db), ngu=cong_ngay(hom_nay(), -NGU))
+    return dict(mua) | dict(db.execute(f"""SELECT (SELECT COUNT(*) FROM customers c WHERE {KHACH} AND c.mau=0) tong,
+        (SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0 AND mau=0) chua_giao""").fetchone())
 
 
 def _ton(db):

@@ -1,6 +1,7 @@
 """Các luật tính chủ dự án duyệt ngày 02/01/2027, phía dự án: một luật thì mọi màn ra cùng một số.
 
-YC-205 tỷ lệ hoàn, hủy trên đơn tạo trong kỳ. YC-210 số của nhân viên theo người bán đơn. YC-212 Đã gửi thì đóng việc nhắc mua lại. YC-214 thiếu món thì lãi để trống."""
+YC-205 tỷ lệ hoàn, hủy trên đơn tạo trong kỳ. YC-210 số của nhân viên theo người bán đơn. YC-212 Đã gửi thì đóng việc nhắc mua lại. YC-214 thiếu món thì lãi để trống.
+YC-215 khách trong kho đã có đơn vào Khách mới, Tổng khách. YC-216 khách đã mua gồm sổ đơn cũ."""
 import json
 
 from .toan_canh import goi
@@ -11,6 +12,7 @@ def kiem(t):
     tao(t, ng)
     nguoi_ban(t, ng)
     thieu_lai(t, ng)
+    khach_kho(t, ng)
     da_gui(t, ng)
 
 
@@ -123,3 +125,42 @@ def thieu_lai(t, ng):
        and lai[ng(n)] is not None and lai[ng(n - 1)] is None and lai[ng(n - 2)] is None, r)
     d = ql.get('lai/don', **ky)[1]
     ok('YC-214: Lãi từng đơn và Phân tích đếm cùng số đơn thiếu giá vốn', d['thieu']['khoan']['gia_von'] == r.get('don_thieu') == 2, d)
+
+
+def khach_kho(t, ng):
+    """YC-215, YC-216: khách trong kho đã có đơn là khách mới và nằm trong tổng khách; khách chỉ có trong sổ cũ vẫn là khách đã mua."""
+    ok, ql = t.ok, t.ql
+    ky = dict(tu=ng(-6), den=ng(0))
+    cot = {r[1] for r in t.sql('PRAGMA table_info(customers)')}
+
+    def so():
+        nop = goi(t, ['/noi-bo/so-ngay', ky])[0]
+        tc = goi(t, ['/noi-bo/toan-canh', dict(ky, ttu=ng(-13), tden=ng(-7))])[0]['khach']
+        d, k = ql.get('dashboard', **ky)[1]['nay']['tong'], ql.get('bao_cao/khach_hang', **ky)[1]
+        return dict(moi=dict(nop=sum(n['khach_moi'] for n in nop['ngay'].values()), dashboard=d['data_moi'], khach_hang=k['nay']['moi'], man_khach=ql.get('khach', dem=1, **ky)[1]['tat_ca']),
+                    tong=dict(nop=nop['nay']['khach_tong'], man_khach=ql.get('khach', dem=1)[1]['tat_ca'], nhom=sum(n['tong'] for n in ql.get('khach', dem=1)[1]['nhom']),
+                              trang_thai=sum(n for g in k['trang_thai'] for _, n in g['ds'])),
+                    mua=dict(tong_quan=(tc['da_mua'], tc['mua_lai']), dashboard=(d['khach_da_mua'], d['khach_mua_lai']), khach_hang=(k['nay']['da_mua'], sum(n['so'] for n in k['so_lan'][1:])))), k
+
+    def kho(sdt, **them):
+        o = dict(name='Khách cũ', phone=sdt, trong_kho=1, status='Đang CSKH', created=ng(-1) + 'T08:00:00', updated=ng(-1)) | them
+        t.sql(f"INSERT INTO customers({','.join(o)}) VALUES({','.join('?' * len(o))})", *o.values())
+        return t.sql('SELECT MAX(id) FROM customers')[0][0]
+    truoc, _ = so()
+    if t.sql("SELECT 1 FROM sqlite_master WHERE name='don_pos'"):
+        kho('0933000001')  # trong kho, chưa có đơn: không tính ở đâu
+        o = dat_don(t, kho('0933000002'), 100000, ng(-1), nguon='pancake', cu=1)
+        t.sql("INSERT INTO don_pos(order_id,shop,ma,tt_goc) VALUES(?,'s','thu-215',1)", o)
+        sau, _ = so()
+        ok('YC-215: khách trong kho đã có đơn vào cả Khách mới và Tổng khách, mọi màn cùng số', all(len(set(sau[m].values())) == 1 and sau[m]['nop'] == truoc[m]['nop'] + 1 for m in ('moi', 'tong')), (truoc, sau))
+        ok('YC-215: mục Khách cũ chưa chăm vẫn đủ người để chia', ql.get('khach', kho=1)[1]['tong'] == t.sql('SELECT COUNT(*) FROM customers WHERE trong_kho=1')[0][0])
+    if 'so_don_mua' in cot:
+        truoc, k0 = so()
+        kho('0933000003', so_don_mua=3, tien_mua=900000, created=ng(-400) + 'T00:00:00')
+        sau, k1 = so()
+        ok('YC-216: khách chỉ có trong sổ đơn cũ là khách đã mua ở Tổng quan, Dashboard, Báo cáo Khách hàng', len(set(sau['mua'].values())) == 1 and sau['mua']['tong_quan'] == tuple(n + 1 for n in truoc['mua']['tong_quan']), (truoc['mua'], sau['mua']))
+        ok('YC-216: sổ cũ không ghi ngày mua thì để riêng, không xếp bừa vào nhóm', k1.get('chua_ro_ngay') == k0.get('chua_ro_ngay', 0) + 1 and sum(n['so'] for n in k1['nhom']) + k1['chua_ro_ngay'] == k1['nay']['da_mua'], k1['nhom'])
+        ds = ql.get('bao_cao/khach_hang/ds', **ky, loai='so_lan', khoa='3')[1]
+        ok('YC-216: bấm vào Từ 3 lần thấy đúng khách sổ cũ, đủ số lần và tiền', ('0933000003', 3, 900000) in [(r['phone'], r['so_lan'], r['tien']) for r in ds['ds']] and ds['tong'] == k1['so_lan'][2]['so'], ds)
+    else:
+        ok('YC-216: số khách đã mua ra một số ở mọi màn', len(set(truoc['mua'].values())) == 1, truoc['mua'])
