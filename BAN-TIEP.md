@@ -1,8 +1,9 @@
-# 13.6: màn Vận hành xem đội, việc và bằng chứng; Dashboard An Cung hết báo lỗi giả
+# 13.8: nút Nhắn ở hồ sơ khách mở thẳng hội thoại trên Pancake hoặc trên CRM; kèm 13.6 màn Vận hành, Dashboard An Cung hết báo lỗi giả
 
 Cần hỏi: không
 
 **Cập nhật**
+- Hồ sơ khách: nút Nhắn có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, bấm là mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. [màn: khach; dự án: msmile]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
@@ -18,6 +19,7 @@ Cần hỏi: không
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
+- Nút Nhắn mở Pancake mới thử bằng dữ liệu dựng. Lên rồi nên bấm thử một khách thật. Người mở phải đang đăng nhập Pancake và có quyền ở Page đó.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
 - Lương, công, giá vốn, tồn kho và số của dự án Dịch vụ chưa được soát trong lượt soát số ngày 02/01.
