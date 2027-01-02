@@ -17,7 +17,7 @@ vao | Nút vào dự án | Bấm là vào thẳng dự án đó để làm việ
 ky | [[Hôm nay]] | Đổi sang 7 ngày hoặc tháng này, các ô số đổi theo.
 so | Số của bạn | Doanh số, đơn, khách mới, khách cần gọi, việc quá hạn.
 viec | [[Việc được giao]] | Việc sắp tới hạn đứng trước. Bấm vào việc để mở và báo xong.
-cong | [[Công tháng này]] | Công hưởng lương trên công chuẩn cả tháng, gồm ngày lễ và phép đã duyệt. Bằng số ở Bảng công.
+cong | [[Công tháng này]] | Công hưởng lương trên công chuẩn của tháng, gồm ngày lễ và phép đã duyệt. Vào làm giữa tháng thì công chuẩn đếm từ ngày vào làm. Bằng số ở Bảng công.
 :::
 
 Trong thẻ Việc được giao có dòng [[Việc chính hôm nay, chỗ đang vướng]]. Bấm vào để chọn việc dồn sức trong ngày và báo chỗ cần người gỡ, xem [Nhận và báo xong việc được giao](viec-duoc-giao).

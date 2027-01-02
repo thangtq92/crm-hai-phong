@@ -609,10 +609,24 @@ def ds_phep(x):
             'ds': [{'nv': g, 'ngay_vao': n['ngay_vao'], 'rieng': n['phep_nam'], **phep[n['id']], 'lich_su': sua.get(n['id'], [])} for n, g in zip(ds, N.gon(ds))]}
 
 
+def _doi_chuan(so, tn, van_luu):
+    """Đổi mức phép chung. Có người âm thêm vì mức mới thì 409 và chưa lưu, trừ khi van_luu. Trả câu nói mấy người âm, '' là không ai. Xét năm nay và năm sau vì các năm trước giữ mức cũ."""
+    nay = int(N.nay()[:4])
+    with N.ghi() as d:  # đổi thử trong lượt ghi này, hỏi lại thì bỏ hết
+        nv = rows(d.execute("SELECT * FROM nhan_vien WHERE phep_nam IS NULL AND (nghi_viec=0 OR ngay_nghi='' OR ngay_nghi>=?)", (f'{nay}-01-01',)))
+        cu = {y: N.phep_nhieu(nv, y) for y in (nay, nay + 1)}
+        N.doi_muc_phep(so, tn)
+        am = {y: [-p['con'] for i, p in N.phep_nhieu(nv, y).items() if p['con'] < 0 and p['con'] < cu[y][i]['con']] for y in cu}
+        cau = ', '.join(f'năm {y} có {len(v)} người âm phép, âm nhiều nhất {_so(max(v))} ngày' for y, v in am.items() if v)
+        if cau and not van_luu:
+            raise Loi(f'Chưa lưu. Với mức này, {cau}, vì số ngày đã duyệt và đang chờ nhiều hơn số được nghỉ', 409)
+    return cau
+
+
 @route('POST', '/tt/api/ns/phep')
 def sua_phep(x):
-    """viec: sua (nv_id, nam, so, ly_do) | rieng (nv_id, phep_nam; trống = theo mức chung; nam đang xem; van_luu) | chuan (phep_nam, tham_nien).
-    Mức riêng làm phép còn âm thì 409 kèm số âm và chưa lưu, gửi lại với van_luu=true mới lưu."""
+    """viec: sua (nv_id, nam, so, ly_do) | rieng (nv_id, phep_nam; trống = theo mức chung; nam đang xem; van_luu) | chuan (phep_nam, tham_nien; van_luu).
+    Mức riêng, mức chung làm phép còn âm thì 409 kèm số âm và chưa lưu, gửi lại với van_luu=true mới lưu."""
     N.can_hr(x)
     b, viec, boi = x.body, x.body.get('viec'), x.user['id']
     if viec == 'chuan':
@@ -623,9 +637,8 @@ def sua_phep(x):
             tn = -1
         if not 0 <= tn <= 20:
             raise Loi('Số năm thâm niên phải từ 0 tới 20, 0 là không cộng')
-        with N.ghi():
-            N.doi_muc_phep(so, tn)
-        nen.nhat_ky(boi, 'Đổi phép chuẩn', f"{_so(so)} ngày một năm, {f'thêm 1 ngày mỗi {tn} năm làm việc' if tn else 'không cộng thâm niên'}, từ năm {N.nay()[:4]}")
+        cau = _doi_chuan(so, tn, b.get('van_luu') is True)
+        nen.nhat_ky(boi, 'Đổi phép chuẩn', f"{_so(so)} ngày một năm, {f'thêm 1 ngày mỗi {tn} năm làm việc' if tn else 'không cộng thâm niên'}, từ năm {N.nay()[:4]}" + (f'. Vẫn lưu khi {cau}' if cau else ''))
         return
     if viec not in ('sua', 'rieng'):
         raise Loi('Việc chưa đúng')

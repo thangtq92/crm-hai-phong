@@ -67,7 +67,8 @@ def _cong_ty(x, tu, den):
 
 def _cong_cua(u):
     """Công tháng này và chuỗi ngày đi làm đúng giờ của mình. Không phải chấm công thì None.
-    cong, chuan: công hưởng lương trên công chuẩn của cả tháng, cùng nghĩa và cùng số với Bảng công."""
+    cong, chuan: công hưởng lương trên công chuẩn, cùng nghĩa và cùng số với Bảng công.
+    Công chuẩn chỉ đếm từ ngày vào làm tới ngày nghỉ việc: tu_vao, toi_nghi là hai ngày đó khi rơi vào giữa tháng, '' là đủ tháng."""
     n, nay = N.cua(u), N.nay()
     if not n or not n['cham'] or not N.dang_lam(n, nay):
         return None
@@ -82,7 +83,8 @@ def _cong_cua(u):
         if v['muon'] or v['vang'] or not v['vao']:
             break
         chuoi += 1
-    return {'cong': round(t['luong'], 2), 'chuan': round(N.chuan(n, tu, den), 2), 'muon': t['lan_muon'], 'gio': round(t['lam'] / 60), 'chuoi': chuoi}
+    return {'cong': round(t['luong'], 2), 'chuan': round(N.chuan(n, tu, den), 2), 'tu_vao': n['ngay_vao'] if n['ngay_vao'] > tu else '',
+            'toi_nghi': n['ngay_nghi'] if n['nghi_viec'] and n['ngay_nghi'] and n['ngay_nghi'] < den else '', 'muon': t['lan_muon'], 'gio': round(t['lam'] / 60), 'chuoi': chuoi}
 
 
 @route('GET', '/tt/api/trang-toi')

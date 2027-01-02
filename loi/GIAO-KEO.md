@@ -397,7 +397,7 @@ Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền vớ
 - POST /tt/api/ns/ho-so/nghi-viec: tài khoản CRM tự khóa từ 0 giờ ngày sau `ngay`, `bao` nói rõ lúc khóa. POST /tt/api/vao trả 403 khi đã qua ngày đó, POST /tt/api/nhan-su/mo trả 409.
 - GET /tt/api/ns/luong/quy-dinh thêm `le_nghi` {xac_nhan, tu, boi, luc, ap_tu, som_nhat, muon_nhat}: làm thêm ngày lễ trùng ngày nghỉ tuần; `ap_tu` là tháng chọn sẵn (tháng đang chạy), `som_nhat` là tháng sau tháng đã duyệt lương gần nhất. POST /tt/api/ns/luong/le-nghi {xac_nhan: true|false, tu: 'YYYY-MM'} (Kế toán, Chủ; thiếu `tu` thì lấy `ap_tu`, ngoài khoảng thì 400) trả {doi: 0|1, tu}; đã duyệt lương một tháng theo mức mới thì không bỏ xác nhận được (400).
 - POST /tt/api/ns/bang/sua nhận thêm `bo_gio: true` (kèm `ly_do`, `moc`, không kèm `vao`, `ra`): bỏ mọi giờ của ngày. GET ns/bang/o: `cham` có thể có dòng `loai: 'bo'`.
-- GET /tt/api/ns/phep: `cai` là mức chung của năm đang xem, thêm `cai_nay` (mức đang áp dụng) và `nam_nay`. POST `viec: chuan` chỉ áp dụng từ năm nay.
+- GET /tt/api/ns/phep: `cai` là mức chung của năm đang xem, thêm `cai_nay` (mức đang áp dụng) và `nam_nay`. POST `viec: chuan` chỉ áp dụng từ năm nay; làm ai âm phép thì 409 và chưa lưu, gửi lại `van_luu: true` mới lưu.
 - GET /tt/api/nhat-ky thêm `tim_tu`: có `q` mà không có `tu` thì chỉ tìm từ ngày này (90 ngày trước `den` hoặc hôm nay); còn lại là rỗng.
 - GET /tt/api/so-loi thêm `hinh` {theo_ngay 14 ngày [{ngay, lan}] theo `ma`; theo_da {ma: số lỗi} ở mục đang xem}.
 

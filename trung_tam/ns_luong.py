@@ -184,7 +184,7 @@ def bang(t, nv=0, het=False):
         if i in muc and not khoan.get(i) and not any(m['luong'] for m in muc[i] if m['tu'] <= max(r['ngay'], default=den)):
             continue
         k = tinh_luong(muc.get(i, []), r['ngay'], chuan, ky['gio'], qd, khoan.get(i, []), con_lai)
-        cb, chan = [], []
+        cb, chan, sot = [], [], None
         if not k:
             chan.append('Chưa nhập mức lương')
         else:
@@ -207,8 +207,9 @@ def bang(t, nv=0, het=False):
                 cb.append(f'Nghỉ việc còn {so} ngày phép chưa nghỉ, cần trả tiền các ngày này' if con > 0
                           else f'Nghỉ việc mà phép đang âm {so} ngày, tức là đã xin nghỉ nhiều hơn số được hưởng. Phần mềm không tự trừ tiền, Kế toán xem lại trước khi trả')
             if cong_chot and (thieu := S.ngay_thieu(n, r['ngay'], lich)):
-                cb.append(S.cau_ngay_thieu(thieu))
-        kq.append({'nv': r['nv'], 'k': k, 'canh_bao': cb, 'chan': chan})
+                sot = {'ngay': len(thieu), 'cau': S.cau_ngay_thieu(thieu)}
+                cb.append(sot['cau'])
+        kq.append({'nv': r['nv'], 'k': k, 'canh_bao': cb, 'chan': chan} | ({'ngay_thieu': sot} if sot else {}))
     ngoai = [g for g in S.thieu_cong(t, cong_chot, nv) if g['id'] not in muc or khoan.get(g['id']) or any(m['luong'] for m in muc[g['id']] if m['tu'] <= den)] if cong_chot else []  # người không nhận lương thì không báo
     if ngoai:
         kq = sorted(kq + [{'nv': g, 'k': None, 'canh_bao': [], 'chan': [S.THIEU_CONG], 'thieu_cong': 1} for g in ngoai], key=lambda r: (r['nv']['phong'], r['nv']['ma']))
@@ -226,6 +227,11 @@ def _tong(ds):
 def _minh(x, nv):
     n = N.cua(x.user)
     return bool(n and n['id'] == nv and not x.la('chu'))
+
+
+def _bo_qua(t, c):
+    """Người ghi không tính lương: tháng đã duyệt đọc từ bản duyệt."""
+    return c['du_lieu'].get('khong_tinh', []) if c else S.khong_tinh(t)
 
 
 def _trinh(t, ds, bo_qua=()):
@@ -276,13 +282,13 @@ def theo_thang(x):
     ca_ct, c, cong_chot = bang(t)
     ds = [r for r in ca_ct if not phong or r['nv']['phong_id'] == phong]
     viec = [{'nv': r['nv']['id'], 'ten': r['nv']['ten'], 'viec': v} for r in ca_ct for v in r['chan']]
-    bo_qua = c['du_lieu'].get('khong_tinh', []) if c else S.khong_tinh(t)
+    bo_qua = _bo_qua(t, c)
     tr = None if c else _trinh(t, ca_ct, bo_qua)
     san = not c and cong_chot and not viec and bool(ca_ct)
     cho = bool(tr and not tr['tra_lai'] and not tr['lech'])
     gon = [{'nv': r['nv'], 'canh_bao': r['canh_bao'], 'chan': r['chan'], 'thieu_cong': r.get('thieu_cong', 0), 'k': r['k'] and {i: r['k'][i] for i in ('chuan', 'cong', *COT_TONG)} | {'bh': r['k']['bh']['tong']}} for r in ds]
     return {'thang': t, 'nay': nay, 'ds': BC._trang(x, gon), 'tong': len(gon), 'cong_tien': _tong(ds), 'viec': viec, 'cong_chot': cong_chot, 'chot': _chot_gon(c),
-            'tong_ct': _tong(ca_ct)['thuc_linh'], 'dau': '' if c else LL.dau_bang(S.de_so(ca_ct, bo_qua)), 'khong_tinh': bo_qua, 'trinh': tr, 'co_luong': sum(bool(r['k']) for r in ds), 'theo_phong': _theo_phong(ca_ct), 'truoc': _thang_truoc(t, phong),
+            'tong_ct': _tong(ca_ct)['thuc_linh'], 'dau': '' if c else LL.dau_bang(S.de_so(ca_ct, bo_qua)), 'khong_tinh': bo_qua, 'chua_tinh': S.chua_tinh(ca_ct), 'trinh': tr, 'co_luong': sum(bool(r['k']) for r in ds), 'theo_phong': _theo_phong(ca_ct), 'truoc': _thang_truoc(t, phong),
             'duoc': {'trinh': x.la('chu', *LAP) and san and not cho, 'chot': san and (x.la('chu') or x.la(*DUYET) and cho), 'tra_lai': x.la('chu', *DUYET) and cho, 'mo': x.la('chu', *DUYET) and bool(c), 'tra': x.la('chu', *LAP) and bool(c), 'qd': x.la('chu', *LAP)}}
 
 
@@ -297,7 +303,7 @@ def mot_nguoi(x):
     thieu, lap = bool(ds and ds[0].get('thieu_cong')), x.la('chu', *LAP) and not minh and not c
     return {'thang': t, 'nv': N.gon([n])[0] | {'ngay_vao': n['ngay_vao']}, 'dong': ds[0] if ds else None, 'muc': muc, 'chot': _chot_gon(c), 'cong_chot': cong_chot, 'qd': (c['du_lieu']['qd'] if c else quy_dinh(t)),
             'chi_muc': x.la(*MUC), 'tu_minh': minh, 'sua_muc': x.la('chu', *MUC) and not minh, 'sua_khoan': lap and bool(ds),
-            'khong_tinh': bo_qua, 'ghi_khong_tinh': lap and (thieu or bool(bo_qua))}
+            'khoan_cho': S.con_khoan(t, n['id']) if thieu else [], 'khong_tinh': bo_qua, 'ghi_khong_tinh': lap and (thieu or bool(bo_qua))}
 
 
 def _tien(v, ten, am=False):
@@ -384,6 +390,7 @@ def them_khoan(x):
         raise Loi('Tháng này người đó không làm việc')
     with N.ghi() as d:
         _chan(t)
+        S.chan_khoan(t, n['id'])
         id_ = nen.chen(d, 'khoan_luong', {'nv_id': n['id'], 'thang': t, 'loai': b['loai'], 'ten': ten, 'tien': tien, 'boi': x.user['id'], 'tao': N.gio().isoformat()})
     nen.nhat_ky(x.user['id'], 'Thêm khoản lương', f"{n['ten']}, tháng {BC._thang_vn(t)}: {KHOAN[b['loai']][0]}")
     return {'id': id_}
@@ -403,11 +410,16 @@ def bo_khoan(x):
 
 @route('POST', '/tt/api/ns/luong/khong-tinh', vai=LAP)
 def khong_tinh(x):
-    """Người có ngày làm trong tháng mà bảng công đã chốt không có: ghi rõ không tính lương tháng đó, kèm lý do. bo=true là bỏ ghi chú này."""
+    """Người có ngày làm trong tháng mà bảng công đã chốt không có: ghi rõ không tính lương tháng đó, kèm lý do. bo: true là bỏ ghi chú này, false hoặc không gửi là ghi. Còn khoản trong tháng thì 400."""
     b, n, t = x.body, _nguoi_sua(x), N.thang(x.body.get('thang'))
-    bo, ly_do = b.get('bo') is True, nen.chuoi(b.get('ly_do'), 300)
+    bo, ly_do = b.get('bo', False), b.get('ly_do')
+    if not isinstance(bo, bool):
+        raise Loi('Chọn ghi hoặc bỏ ghi không tính lương')
+    ly_do = nen.chuoi(ly_do, 301) if isinstance(ly_do, str) else ''
     if not bo and len(ly_do) < 3:
         raise Loi('Ghi lý do vì sao không tính lương tháng này')
+    if not bo and len(ly_do) > 300:
+        raise Loi('Lý do dài quá 300 ký tự, hãy viết ngắn lại')
     with N.ghi() as d:
         _chan(t)
         S.ghi_khong_tinh(d, t, n, ly_do, x.user['id'], bo)
@@ -596,6 +608,9 @@ def excel(x):
         dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *so, '. '.join(r['chan'] + r['canh_bao']), N.chu_kiem(r['nv'])])
         for i, v in enumerate(so):
             tong[3 + i] += v
+    for r in _bo_qua(t, c):
+        if not phong or r.get('phong_id') == phong:
+            dong.append([r.get('ma', ''), r['ten'], r.get('phong', ''), *[''] * 21, f"Không tính lương tháng này: {r['ly_do']}" + (f" ({r['boi']} ghi)" if r['boi'] else ''), r.get('kiem', '')])
     if len(dong) > 1:
         dong.append(tong)
     tep = N.xlsx(f'Bảng lương {t[5:]}-{t[:4]}' + (f', phòng {ten_phong}' if phong else '') + ('' if c else ' (tạm tính)'), dong, [w for _, w in cot])

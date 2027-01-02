@@ -55,7 +55,15 @@ with May(0) as m:
     db.execute("UPDATE nhan_vien SET ngay_vao='2027-01-15' WHERE id=?", (v['tn'],))
     the, r = tn.get('/tt/api/trang-toi')[1]['cong'], cong('tn', '2027-01')
     kt('vào giữa tháng: vẫn bằng Bảng công', (the['cong'], the['chuan']) == (r['tong']['luong'], r['chuan']), (the, r['chuan']))
-    db.execute("UPDATE nhan_vien SET ngay_vao='2025-01-01' WHERE id=?", (v['tn'],))
+    kt('vào giữa tháng: trả ngày vào làm để màn không ghi là cả tháng', (the.get('tu_vao'), the.get('toi_nghi')) == ('2027-01-15', ''), the)
+    db.execute("UPDATE nhan_vien SET ngay_vao='2025-01-01',nghi_viec=1,ngay_nghi='2027-01-25' WHERE id=?", (v['tn'],))
+    the, r = tn.get('/tt/api/trang-toi')[1]['cong'], cong('tn', '2027-01')
+    kt('sắp nghỉ việc giữa tháng: trả ngày nghỉ, số vẫn bằng Bảng công', (the.get('tu_vao'), the.get('toi_nghi'), the['chuan']) == ('', '2027-01-25', r['chuan']), the)
+    db.execute("UPDATE nhan_vien SET nghi_viec=0,ngay_nghi='' WHERE id=?", (v['tn'],))
+    the = tn.get('/tt/api/trang-toi')[1]['cong']
+    kt('làm đủ tháng: không có mốc giữa tháng', (the.get('tu_vao'), the.get('toi_nghi')) == ('', ''), the)
+    kt('màn Trang của tôi, Bảng công, Chấm công nói rõ tính từ ngày vào làm', 'từ ngày vào làm ${' in js('trang-toi') and js('ns-bang-cong').count('ông chuẩn từ ngày vào làm') >= 4 and 'công chuẩn từ ngày vào làm' in js('ns-cham-cong') and not re.search('chuẩn cả tháng|chuẩn của tháng', js('ns-bang-cong') + js('ns-cham-cong')))
+    kt('Excel công: cột ghi Công chuẩn từ ngày vào làm', 'Công chuẩn từ ngày vào làm' in doc_xlsx(hr.get(f'{B}excel?thang=2027-01')[1])[0])
     kt('màn ghi rõ gồm lễ và phép', 'Công hưởng lương trên công chuẩn cả tháng, gồm cả ngày lễ và phép đã duyệt' in js('trang-toi'))
 
     # ---------- Trình bảng lương, phần so dấu nằm ở ns_luong_le_kiem.py ----------
@@ -91,12 +99,51 @@ with May(0) as m:
     D = bang()
     kt('ghi xong thì hết chặn, Giám đốc thấy lý do và phải có bản trình mới', not D['viec'] and [(i['nv'], i['ly_do']) for i in D['khong_tinh']] == [(moi, 'Tháng đó chưa nhận việc')] and D['trinh']['lech'] and not D['duoc']['chot'] and bang(ktn)['duoc']['trinh'], D['trinh'])
     kt('ngăn kéo của người đó nói rõ', nguoi(moi)['dong'] is None and nguoi(moi)['khong_tinh']['ly_do'] and nguoi(moi)['ghi_khong_tinh'] and nguoi(moi, ai=hr)['khong_tinh'] is None)
+    cu_ = ghi(ktn, moi, bo=False)
+    kt('bo: false là ghi, giá trị lạ bị chặn và không đổi gì', cu_[0] == 200 and [ghi(ktn, moi, bo=i)[0] for i in ('true', 1, 0, None, 'co')] == [400] * 5 and len(bang()['khong_tinh']) == 1)
+    r = ghi(ktn, moi, ly_do='x' * 301)
+    kt('lý do quá 300 ký tự: báo lỗi, không cắt ngầm', r[0] == 400 and '300' in r[1]['loi'] and bang()['khong_tinh'][0]['ly_do'] == 'Tháng đó chưa nhận việc', r)
+    kt('lý do đúng 300 ký tự thì giữ đủ, lý do không phải chữ bị chặn', ghi(ktn, moi, ly_do='y' * 300)[0] == 200 and bang()['khong_tinh'][0]['ly_do'] == 'y' * 300 and ghi(ktn, moi, ly_do=['a', 'b', 'c'])[0] == 400)
+    ghi(ktn, moi)
+    thuong = lambda loai='thuong', tien=700_000: ktn.post(L + 'khoan', {'nv': moi, 'thang': T, 'loai': loai, 'tien': tien, 'ten': 'Thưởng nóng'})  # noqa: E731
+    con = lambda: [i[0] for i in db.execute('SELECT id FROM khoan_luong WHERE nv_id=? AND bo=0', (moi,))]  # noqa: E731
+    r = thuong()
+    kt('đã ghi không tính lương thì không thêm khoản được, nói rõ vì sao', r[0] == 400 and 'không tính lương tháng 02/2027' in r[1]['loi'] and not con(), r)
+    x = doc_xlsx(ktn.get(f'{L}excel?thang={T}')[1])
+    i = next((i for i in x if i[1] == 'Người thêm muộn'), None)
+    kt('Excel lương có người không tính kèm lý do, ai ghi; tổng không đổi', i and i[x[0].index('Ghi chú')] == 'Không tính lương tháng này: Tháng đó chưa nhận việc (Người kt ghi)' and x[-1][1] == 'Tổng cộng' and x[-1][x[0].index('Thực lĩnh')] == bang()['tong_ct'] and len(x) == len(bang()['ds']) + 3, i)
+    sale = db.execute("SELECT id FROM phong WHERE ten='Sale'").fetchone()[0]
+    kt('Excel lương lọc phòng khác thì không có người đó', not any(i[1] == 'Người thêm muộn' for i in doc_xlsx(ktn.get(f'{L}excel?thang={T}&phong={sale}')[1])))
+    ghi(ktn, moi, bo=True)
+    kt('bỏ ghi rồi thì thêm khoản được', thuong()[0] == 200 and len(con()) == 1)
+    r = ghi(ktn, moi)
+    kt('còn khoản thưởng 700.000đ: không ghi không tính được, nói rõ còn khoản gì', r[0] == 400 and 'còn 1 khoản thưởng trong tháng' in r[1]['loi'] and len(con()) == 1 and not bang()['khong_tinh'] and len(bang()['viec']) == 1, r)
+    kt('màn thấy khoản đang chờ để bỏ, Nhân sự không thấy tiền', [(i['loai'], i['tien']) for i in nguoi(moi, ai=ktn)['khoan_cho']] == [('thuong', 700_000)] and not nguoi(moi, ai=hr)['khoan_cho'] and nguoi(v['a'])['khoan_cho'] == [] and 'R.khoan_cho' in js('ns-luong'))
+    thuong('tam_ung', 200_000), thuong('tam_ung', 100_000)
+    r = ghi(chu, moi)
+    kt('nhiều khoản thì kể đủ loại và số khoản', r[0] == 400 and '1 khoản thưởng, 2 khoản tạm ứng' in r[1]['loi'], r)
+    db.execute("INSERT OR REPLACE INTO luong_khong_tinh(thang,nv_id,ly_do,luc,bo) VALUES(?,?,'Ghi từ trước','x',0)", (T, moi))
+    kt('ghi từ trước mà vẫn còn khoản: báo thiếu công lại, không cho trình', len(bang()['viec']) == 1 and not bang()['khong_tinh'] and gui('trinh', bang(), ktn)[0] == 400)
+    db.execute('UPDATE luong_khong_tinh SET bo=1')
+    kt('bỏ hết khoản rồi thì ghi được', [ktn.post(L + 'khoan-bo', {'nv': moi, 'id': i})[0] for i in con()] == [200] * 3 and ghi(ktn, moi)[0] == 200 and len(bang()['khong_tinh']) == 1)
+    kq = []
+    for _ in range(4):  # hai người bấm cùng lúc: không bao giờ vừa ghi không tính vừa còn khoản
+        ghi(ktn, moi, bo=True), [ktn.post(L + 'khoan-bo', {'nv': moi, 'id': i}) for i in con()]
+        r = cung_luc(lambda: ghi(chu, moi), thuong)
+        kq.append((sorted(i[0] for i in r), len(con()) + len(bang()['khong_tinh'])))
+    kt('ghi không tính và thêm khoản cùng lúc: chỉ một việc được', all(i == ([200, 400], 1) for i in kq), kq)
+    [ktn.post(L + 'khoan-bo', {'nv': moi, 'id': i}) for i in con()], ghi(ktn, moi)
     kt('bỏ ghi thì báo thiếu công lại', ghi(ktn, moi, bo=True)[0] == 200 and len(bang()['viec']) == 1)
     chu.post(B + 'mo-chot', {'thang': T, 'ly_do': 'Thêm người'})
     muc(moi, 12_000_000, tu=T + '-10'), hr.post(B + 'chot', {'thang': T, 'van_chot': True, 'ly_do': 'Bài kiểm'})
     kt('mở chốt rồi chốt lại: người đó có trong bảng lương, hết báo', not bang()['viec'] and nguoi(moi)['dong']['k'] and not nguoi(moi)['ghi_khong_tinh'], bang()['viec'])
+    D_ = bang()
+    kt('chưa lùi ngày vào thì không nhắc', D_.get('chua_tinh') == [])
     r = hr.post('/tt/api/ns/ho-so/luu', {'id': moi, 'ngay_vao': T + '-03'})
     kt('lùi ngày vào của người đã có trong bản chốt: nhắc ngay và có lưu ý ở Bảng lương', r[0] == 200 and any('ngày vào làm cũ' in i for i in r[1]['bao']) and any('6 ngày làm từ 03/02/2027 tới 09/02/2027' in i for i in nguoi(moi)['dong']['canh_bao']), (r, nguoi(moi)['dong']['canh_bao']))
+    sot = bang().get('chua_tinh')
+    kt('đầu Bảng lương có người và số ngày chưa tính lương, hộp trình và duyệt nhắc lại', [(i['nv'], i['ngay'], i['cau'][:10]) for i in sot or []] == [(moi, 6, '6 ngày làm')] and 'D.chua_tinh?.length' in js('ns-luong') and '${nhacSot}' in js('ns-luong'), sot)
+    kt('chỉ nhắc, tiền không đổi', bang()['tong_ct'] == D_['tong_ct'] and not bang()['viec'])
 
     # ---------- Phép lúc chốt và hiện nay ----------
     db.execute("INSERT INTO don(nv_id,loai,tu,den,so_ngay,trang_thai,tao) VALUES(?,'phep','2027-03-08','2027-03-10',3,'duyet','x')", (v['a'],))
@@ -131,7 +178,22 @@ with May(0) as m:
     kt('đồng ý thì lưu', rieng(van_luu=True)[0] == 200 and la() == 2)
     kt('nâng lên mà vẫn còn âm thì không hỏi, mức đủ dùng thì lưu ngay', rieng(phep_nam=3)[0] == 200 and rieng(phep_nam=12)[0] == 200 and rieng(phep_nam=2, van_luu=True)[0] == 200)
     kt('năm sai bị chặn', rieng(nam='1999')[0] == 400)
-    db.execute("DELETE FROM don WHERE nv_id=? AND loai='phep'", (v['b'],))
+
+    # ---------- Hạ mức chung làm nhiều người âm ----------
+    rieng(phep_nam=''), don('c', 'phep', '2027-03-22', '2027-03-25', so=4)
+    phep = lambda: {i['nv']['id']: i['con'] for i in hr.get(P + '?nam=2027&moi=100')[1]['ds']}  # noqa: E731
+    cai = lambda: [tuple(i) for i in db.execute("SELECT * FROM cai_dat WHERE khoa LIKE 'phep_%' OR khoa='tham_nien' ORDER BY khoa")]  # noqa: E731
+    chung = lambda ai=hr, so=3, **k: ai.post(P, {'viec': 'chuan', 'phep_nam': so, 'tham_nien': 5, **k})  # noqa: E731
+    cu_, cai_, r = phep(), cai(), chung()
+    kt('hạ mức chung làm phép âm: hỏi lại, nói mấy người và âm nhiều nhất, chưa lưu gì', r[0] == 409 and 'năm 2027 có 3 người âm phép, âm nhiều nhất 3 ngày' in r[1]['loi'] and phep() == cu_ and cai() == cai_, r)
+    kt('van_luu bậy không lọt, người thường không đụng được', [chung(van_luu=i)[0] for i in ('co', 1)] == [409] * 2 and chung(a, van_luu=True)[0] == 403 and cai() == cai_)
+    kt('đồng ý thì lưu', chung(van_luu=True)[0] == 200 and phep()[v['b']] == -3 and phep()[v['c']] == -1, phep())
+    kt('nâng lên mà vẫn còn âm thì không hỏi', chung(so=4)[0] == 200 and phep()[v['b']] == -2)
+    kt('bớt phép thâm niên mà thành âm thì cũng hỏi', chung(so=5, tham_nien=1)[0] == 200 and phep()[v['b']] == 1 and chung(so=5, tham_nien=0)[0] == 409)
+    kt('mức đủ dùng thì lưu ngay', chung(so=12)[0] == 200 and phep() == cu_, (phep(), cu_))
+    kt('màn hỏi lại cho cả hai cách đổi mức', js('ns-don-tu').count('hoiAm(van_luu') == 2)
+    rieng(phep_nam=2, van_luu=True)
+    db.execute("DELETE FROM don WHERE nv_id IN(?,?) AND loai='phep'", (v['b'], v['c']))
     don('b', 'phep', '2027-03-01', so=6, den='2027-03-06')
     m.gio('2027-03-25T09:00:00')
     db.execute("UPDATE nhan_vien SET nghi_viec=1,ngay_nghi='2027-03-20' WHERE id=?", (v['b'],))

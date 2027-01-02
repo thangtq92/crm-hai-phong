@@ -8,6 +8,8 @@ from . import ns_nen as N
 from .nen import Loi, one, rows
 
 THIEU_CONG = 'Chưa có trong bảng công đã chốt. Mở chốt công rồi chốt lại, hoặc ghi không tính lương tháng này'
+TEN_KHOAN = {'hoa_hong': 'hoa hồng', 'thuong': 'thưởng', 'cong': 'cộng khác', 'cong_mien': 'cộng không tính thuế', 'tam_ung': 'tạm ứng', 'tru': 'trừ khác'}  # đủ loại của ns_luong.KHOAN
+DANG_GHI = 'k.thang=? AND k.bo=0 AND NOT EXISTS(SELECT 1 FROM khoan_luong x WHERE x.thang=k.thang AND x.nv_id=k.nv_id AND x.bo=0)'  # còn khoản thì không coi là đã ghi: tiền không được rơi mất
 
 SCHEMA = """
 -- Người không tính lương của riêng một tháng vì bảng công đã chốt không có họ. Bỏ ghi thì bo=1, không xóa
@@ -33,21 +35,38 @@ def _ngoai(t, cong_chot):
 
 
 def thieu_cong(t, cong_chot, nv=0):
-    """Người phải báo thiếu công ở bảng lương, bỏ người đã ghi không tính."""
+    """Người phải báo thiếu công ở bảng lương, bỏ người đã ghi không tính và không còn khoản nào."""
     ds = [n for n in _ngoai(t, cong_chot) if not nv or n['id'] == nv]
-    bo = {r[0] for r in N.db().execute('SELECT nv_id FROM luong_khong_tinh WHERE thang=? AND bo=0', (t,))} if ds else set()
+    bo = {r[0] for r in N.db().execute(f'SELECT k.nv_id FROM luong_khong_tinh k WHERE {DANG_GHI}', (t,))} if ds else set()
     ds = [n for n in ds if n['id'] not in bo]
     return N.gon(ds, N.kiem_nhiem(*N.dau_cuoi(t))) if ds else []
 
 
 def khong_tinh(t):
-    """[{nv, ten, ly_do, boi}] đang được ghi không tính lương tháng t. Đã có lại trong bảng công thì không kể."""
-    ds = rows(N.db().execute('SELECT k.nv_id nv,n.ten,k.ly_do,k.boi FROM luong_khong_tinh k JOIN nhan_vien n ON n.id=k.nv_id WHERE k.thang=? AND k.bo=0 ORDER BY n.ten,n.id', (t,)))
+    """[{nv, ten, ly_do, boi, ma, phong, phong_id, kiem}] đang được ghi không tính lương tháng t. Đã có lại trong bảng công thì không kể."""
+    ds = rows(N.db().execute(f'SELECT k.nv_id nv,n.ten,k.ly_do,k.boi FROM luong_khong_tinh k JOIN nhan_vien n ON n.id=k.nv_id WHERE {DANG_GHI} ORDER BY n.ten,n.id', (t,)))
     c = BC._chot(t) if ds else None
     if not c:
         return []
-    ngoai, ten = {n['id'] for n in _ngoai(t, c)}, BC._ten_tk()
-    return [r | {'boi': ten.get(r['boi'], '')} for r in ds if r['nv'] in ngoai]
+    co, ten = {r['nv'] for r in ds}, BC._ten_tk()
+    gon = {g['id']: {'ma': g['ma'], 'phong': g['phong'], 'phong_id': g['phong_id'], 'kiem': N.chu_kiem(g)} for g in N.gon([n for n in _ngoai(t, c) if n['id'] in co], N.kiem_nhiem(*N.dau_cuoi(t)))}
+    return [r | {'boi': ten.get(r['boi'], '')} | gon[r['nv']] for r in ds if r['nv'] in gon]
+
+
+def con_khoan(t, nv):
+    """Các khoản thưởng, tạm ứng... của một người trong tháng, chưa bỏ."""
+    return rows(N.db().execute('SELECT id,loai,ten,tien FROM khoan_luong WHERE thang=? AND nv_id=? AND bo=0 ORDER BY id', (t, nv)))
+
+
+def _cau_khoan(ds):
+    loai = [r['loai'] for r in ds]
+    return ', '.join(f'{loai.count(i)} khoản {TEN_KHOAN[i]}' for i in dict.fromkeys(loai))
+
+
+def chan_khoan(t, nv):
+    """Gọi trong ghi(), trước khi thêm khoản: người đã ghi không tính lương thì khoản mới sẽ không được trả."""
+    if any(r['nv'] == nv for r in khong_tinh(t)):
+        raise Loi(f'Người này đang được ghi không tính lương tháng {BC._thang_vn(t)}, khoản thêm vào sẽ không được trả. Bỏ ghi đó trước rồi thêm khoản')
 
 
 def ghi_khong_tinh(d, t, n, ly_do, boi, bo):
@@ -61,6 +80,8 @@ def ghi_khong_tinh(d, t, n, ly_do, boi, bo):
         raise Loi(f'Công tháng {BC._thang_vn(t)} chưa chốt, người này vẫn được tính như thường')
     if n['id'] not in {i['id'] for i in _ngoai(t, c)}:
         raise Loi('Người này đã có trong bảng công đã chốt, hoặc không làm việc tháng này')
+    if khoan := con_khoan(t, n['id']):
+        raise Loi(f"Người này còn {_cau_khoan(khoan)} trong tháng. Bỏ {'khoản đó' if len(khoan) == 1 else 'các khoản đó'} rồi ghi lại, hoặc tính lương cho họ bằng cách mở chốt công rồi chốt lại")
     d.execute('INSERT OR REPLACE INTO luong_khong_tinh(thang,nv_id,ly_do,boi,luc,bo) VALUES(?,?,?,?,?,0)', (t, n['id'], ly_do, boi, N.gio().isoformat()))
 
 
@@ -71,6 +92,11 @@ def ngay_thieu(n, ngay, lich):
 
 def cau_ngay_thieu(ds):
     return f"{len(ds)} ngày làm từ {BC._ngay_vn(ds[0])} tới {BC._ngay_vn(ds[-1])} không có trong bảng công đã chốt nên chưa tính lương. Cần tính thì mở chốt công rồi chốt lại"
+
+
+def chua_tinh(ds):
+    """[{nv, ten, ngay: số ngày, cau}] của người có ngày làm chưa tính lương, để hiện ở đầu Bảng lương và trong hộp trình, duyệt."""
+    return [{'nv': r['nv']['id'], 'ten': r['nv']['ten'], **r['ngay_thieu']} for r in ds if r.get('ngay_thieu')]
 
 
 def nhac_chot(n):

@@ -101,7 +101,7 @@ with May(8726) as m:
     tung = [hr.get(f'{B}thang?thang=2026-12&phong={i}&moi=100')[1]['gop'] for i in ph.values()]
     kt('cộng từng phòng bằng cả công ty: người, công chuẩn, công hưởng lương', all(abs(sum(i[k] for i in tung) - het[k]) < 1e-6 for k in ('nguoi', 'chuan', 'luong')) and het['nguoi'] == 7, (het, tung))
     dong = doc_xlsx(hr.get(f'{B}excel?thang=2026-12&phong={MKT}')[1])
-    kt('Excel công: cột Kiêm nhiệm ở cuối, cột cũ đứng yên', dong[0][:4] == ['Mã', 'Họ tên', 'Phòng', 'Công chuẩn'] and dong[0][-1] == 'Kiêm nhiệm' and next(i for i in dong if i[1] == 'Người a')[-1] == 'Marketing (Viết bài), Sale (Đào tạo)' and len(dong) == 3, dong[0])
+    kt('Excel công: cột Kiêm nhiệm ở cuối, cột cũ đứng yên', dong[0][:4] == ['Mã', 'Họ tên', 'Phòng', 'Công chuẩn từ ngày vào làm'] and dong[0][-1] == 'Kiêm nhiệm' and next(i for i in dong if i[1] == 'Người a')[-1] == 'Marketing (Viết bài), Sale (Đào tạo)' and len(dong) == 3, dong[0])
 
     # ---------- Tháng đã chốt giữ nguyên bản cũ ----------
     sau = hr.get(f'{B}thang?thang={T}&moi=100')[1]
