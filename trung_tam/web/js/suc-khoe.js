@@ -166,6 +166,6 @@ App.page('suc-khoe', {
     const lamTT = async b => { let r; if (await App.lam(b, async () => { r = await api.post('/tt/api/suc-khoe/tang-toc', {}); })) { veTT(r); hoiTT(); $('[data-g=ky_thuat]', el).open = true; $('.sk-cache', el).scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
     on(el, 'click', '[data-cache]', lamCache); on(el, 'click', '[data-tang-toc]', lamTT);
     if (d.cache.length) skNutTren(el, lamCache, lamTT);
-    on(el, 'click', '[data-kiem]', async b => { if (await App.lam(b, () => api.post('/tt/api/suc-khoe/kiem', {}), 'Đã kiểm lại')) App.lamMoi(); });
+    on(el, 'click', '[data-kiem]', async b => { if (await App.lam(b, async () => { App.toast((await api.post('/tt/api/suc-khoe/kiem', {})).dang ? 'Dữ liệu nhiều nên còn kiểm tiếp. Một phút nữa mở lại màn này' : 'Đã kiểm lại'); })) App.lamMoi(); });
   },
 });

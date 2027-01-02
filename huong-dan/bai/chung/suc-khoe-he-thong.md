@@ -196,7 +196,7 @@ mo | [[Mở]] | Có nút này thì bấm để tới đúng màn cần xem.
 1. Hỏi nhân viên có đang làm việc được không.
 2. Gửi khung này cho người phụ trách kỹ thuật, hỏi bao giờ xong.
 3. Bấm [[Tôi lo việc này]], ghi tên người đang làm và giờ hẹn.
-4. Tới giờ hẹn mở lại, bấm [[Kiểm lại]].
+4. Tới giờ hẹn mở lại, bấm [[Kiểm lại]]. Nếu CRM báo còn kiểm tiếp thì một phút sau mở lại màn này là có số mới.
 
 Muốn màn gọn thì bấm [[Ẩn việc nên xem]]. CRM nhớ lựa chọn này, câu kết luận vẫn đếm đủ. Việc màu đỏ luôn hiện, không ẩn được.
 

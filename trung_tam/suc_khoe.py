@@ -572,7 +572,8 @@ def lam_moi_cache(x):
 
 @route('GET', '/tt/api/nhip', vai=())
 def nhip(x):
-    return {'ban': tep.ban()}
+    """{ban}: '' khi máy chủ vừa mở, chưa gộp xong giao diện. Mọi trang đang mở cùng hỏi đúng lúc đó, đứng chờ thì lượt nào cũng mất vài giây."""
+    return {'ban': tep.ban(cho=tep.GO_LOI)}
 
 
 def _rut_gon(d):
@@ -626,7 +627,7 @@ def xem(x):
         c.close()
 
 
-_dang_kiem, CHO_DO = threading.Lock(), 8  # giây chờ phép đo cả ổ đĩa khi có người bấm Kiểm lại
+_dang_kiem, CHO_DO, CHO_TRA = threading.Lock(), 8, 10  # giây chờ phép đo cả ổ đĩa khi có người bấm Kiểm lại; giây người bấm phải chờ cả lượt, dưới hạn 15 giây của trình duyệt
 
 
 def _https(c, x):
@@ -639,24 +640,44 @@ def _https(c, x):
 
 @route('POST', '/tt/api/suc-khoe/kiem', vai=('chu',))
 def kiem_ngay(x):
+    """Kiểm ở luồng riêng. Quá CHO_TRA giây chưa xong thì trả {ok, dang: true} và kiểm tiếp ngầm: dữ liệu lớn dần, chờ hết thì có ngày quá hạn chờ của trình duyệt."""
     if not _dang_kiem.acquire(blocking=False):
         raise Loi('Đang kiểm rồi, chờ ít giây', 409)
-    try:
-        c = mo()
+    loi, roi = [], []
+
+    def lam():
         try:
-            with ThreadPoolExecutor(2) as p:  # hai việc đều chờ ổ đĩa
-                a, b = p.submit(kiem_du_lieu), p.submit(giam_sat.dung_luong, CHO_DO)
-                luu_kiem(c, 'du_lieu', a.result())
-                do = b.result()
-                luu_kiem(c, 'dung_luong', do if do['ngoai'] else do | {'ngoai': doc_kiem(c, 'dung_luong')[1].get('ngoai') or {}})
-            giam_sat.soi_ma()
-            _https(c, x)
-            if not goi_thue.LA_KHACH:  # khách thuê dùng chung một bộ mã, đã đọc ở trang chính
-                _do_ma_nen()
+            _kiem_het(x)
+        except Exception as e:  # noqa: BLE001 - người bấm còn chờ thì nhận lỗi này, không thì ghi sổ
+            loi.append(e)
+            if roi:
+                logging.exception('Kiểm lại hệ thống bị lỗi')
         finally:
-            c.close()
+            _dang_kiem.release()
+            nen.nha()
+    t = threading.Thread(target=lam, daemon=True, name='kiem-lai')
+    t.start()
+    t.join(CHO_TRA)
+    roi.extend([1] * t.is_alive())
+    if loi:
+        raise loi[0]
+    return {'ok': True, 'dang': True} if roi else {'ok': True}
+
+
+def _kiem_het(x):
+    c = mo()
+    try:
+        with ThreadPoolExecutor(2) as p:  # hai việc đều chờ ổ đĩa
+            a, b = p.submit(kiem_du_lieu), p.submit(giam_sat.dung_luong, CHO_DO)
+            luu_kiem(c, 'du_lieu', a.result())
+            do = b.result()
+            luu_kiem(c, 'dung_luong', do if do['ngoai'] else do | {'ngoai': doc_kiem(c, 'dung_luong')[1].get('ngoai') or {}})
+        giam_sat.soi_ma()
+        _https(c, x)
+        if not goi_thue.LA_KHACH:  # khách thuê dùng chung một bộ mã, đã đọc ở trang chính
+            _do_ma_nen()
     finally:
-        _dang_kiem.release()
+        c.close()
 
 
 def _la_ip(t):

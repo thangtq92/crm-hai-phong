@@ -823,13 +823,13 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
   /* Máy chủ đã sang bản khác với trang đang mở. Chưa biết chắc thì coi là không */
   App.lechBan = async () => {
     if (!ban || het) return false;
-    try { const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(5000) }), d = r.ok ? await r.json() : {}; return !!d.ban && d.ban !== ban; } catch { return false; }
+    try { const r = await fetch(GOC + (App.meta ? '' : '/tt') + '/api/nhip', { signal: AbortSignal.timeout(5000) }), d = r.ok ? await r.json() : {}; return d.ban && d.ban !== ban; } catch { return false; }
   };
   const nhan = d => {
     if (d.chat) App.nhanChat?.(d.chat);
     if (document.hidden) return; /* chưa ghi dấu số mới: hiện lại thẻ thì màn mới tự lấy */
     const doi = v && d.v !== v;
-    if (ban && d.ban !== ban) coBan(); else ban = d.ban;
+    ban && d.ban && d.ban !== ban ? coBan() : ban ||= d.ban;
     if (d.viec) App.nhanDem(d.viec);
     v = d.v || ''; if (doi) { dispatchEvent(new Event('so-moi')); tuoi(); }
   };
