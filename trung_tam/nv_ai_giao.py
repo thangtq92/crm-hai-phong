@@ -64,7 +64,8 @@ def _roi(d, v, n, chon, duoc, con, b):
     sua(d, 'ai_ca', v['id'], {k: '' for k in ('nhan', 'han', 'ly', 'bao')} | {'nguoi': None, 'truoc': ai})
     if not v['nhan']:
         return lambda: None
-    tieu, tin = f"Việc đã chuyển, bạn không cần làm nữa: {TN.cau(v, b._replace(mo=None))}", v['tin_rieng'] or v['tin']
+    ten = f": {TN.cau(v, b._replace(mo=None))}" if (ai, da) in con else ''  # đã bị rút khỏi dự án thì không nêu tên dự án, số đo
+    tieu, tin = 'Việc đã chuyển, bạn không cần làm nữa' + ten, v['tin_rieng'] or v['tin']
     return lambda: thong_bao.bao('viec_moi', [ai], tieu, 'Chủ hệ thống đã đổi người phụ trách, hoặc bạn không còn mở được màn của việc này.', TN.toi_tin(tin), 'Mở chat', 'Đội AI', khoa=f"ai-ca-roi:{v['id']}.{v['lan']}")
 
 

@@ -65,4 +65,6 @@ def soat(ai=0):
             if not o:
                 d.execute('UPDATE tb_tin SET doc=? WHERE id=?', (bay_gio(), r['id']))
             elif (o['khoa'], o['duong']) != (r['khoa'], r['duong']):
-                d.execute('UPDATE OR IGNORE tb_tin SET khoa=?,duong=?,so=?,tieu=?,nd=?,noi=? WHERE id=?', (o['khoa'], o['duong'], o['so'], o['tieu'][:200], o['nd'], o['noi'], r['id']))
+                so = (o['duong'], o['so'], o['tieu'][:200], o['nd'], o['noi'], r['id'])
+                if not d.execute('UPDATE OR IGNORE tb_tin SET khoa=?,duong=?,so=?,tieu=?,nd=?,noi=? WHERE id=?', (o['khoa'], *so)).rowcount:  # khóa mới trùng một dòng đã đọc: giữ khóa cũ, số vẫn phải đúng
+                    d.execute('UPDATE tb_tin SET duong=?,so=?,tieu=?,nd=?,noi=? WHERE id=?', so)

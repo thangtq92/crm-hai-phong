@@ -21,7 +21,7 @@ Ai cần giúp? | Bảng nhân viên
 Mở Dashboard, kéo xuống dưới biểu đồ doanh thu.
 
 :::hinh so-dash-viec Bấm vào dòng nào là mở đúng danh sách của dòng đó
-can | [[Cần xử lý ngay]] | Sự cố, đơn trễ hẹn giao, khách chưa giao ai. Số tính tới lúc này, không theo ngày bạn chọn. Chỉ xem phần mình thì đơn trễ hẹn và đơn chưa thu đếm theo khách bạn đang phụ trách.
+can | [[Cần xử lý ngay]] | Sự cố, đơn trễ hẹn giao, khách chưa giao ai. Số tính tới lúc này, không theo ngày bạn chọn. Chỉ xem phần mình thì đơn trễ hẹn đếm theo khách bạn đang phụ trách, còn đơn chưa thu đếm theo đơn bạn đã bán.
 han | Việc quá hạn | Khách đáng lẽ đã được gọi. Xử lý trước khi nhận thêm khách mới.
 nv | [[Xếp hạng nhân viên]] | Cột Quá hạn cho biết ai đang dồn việc. Quản lý không xếp hạng, đơn của họ ghi ở dòng dưới bảng. Đơn chưa rõ người bán cũng ghi ở đó, cộng lại là đủ doanh thu.
 nguon | [[Nguồn khách]] | Nguồn nào ra tiền, nguồn nào nhiều khách mà ít chốt. Logo thay cho tên nguồn.
@@ -42,14 +42,16 @@ tien | [[Doanh thu]] | Mũi tên cho biết tăng hay giảm so với kỳ trư�
 giao | [[Đã giao xong]] | Phần doanh thu mà khách đã nhận hàng.
 moi | [[Khách mới]] | Khách vào ít đi thì xem lại quảng cáo.
 chot | [[Tỷ lệ chốt]] | Trong số khách mới, bao nhiêu phần trăm mua.
-hoan | [[Hoàn, hủy]] | Tăng nhanh thì xem lại khâu xác nhận đơn và giao hàng.
+hoan | [[Hoàn, hủy về trong ngày]] | Đơn bị hủy, hoàn về trong khoảng đang xem, kể cả đơn lên từ trước. Xem nhiều ngày thì ô ghi [[Hoàn, hủy về trong kỳ]]. Tăng nhanh thì xem lại khâu xác nhận đơn và giao hàng.
 :::
 
 | Dấu hiệu | Thường là do | Xem tiếp |
 |---|---|---|
 | Khách mới giảm, tỷ lệ chốt vẫn đều | Quảng cáo hoặc nguồn khách | Báo cáo Hiệu quả |
 | Khách mới đều, [[Tỷ lệ chốt]] giảm | Cách tư vấn, giá, gọi chậm | Lý do chưa mua |
-| Chốt tốt mà [[Hoàn, hủy]] tăng | Xác nhận đơn, giao hàng | Mục Kiện vấn đề ở Đơn hàng |
+| Chốt tốt mà hoàn, hủy tăng | Xác nhận đơn, giao hàng | Mục Kiện vấn đề ở Đơn hàng |
+
+Tin tóm tắt mỗi sáng đếm khác ô này: chỉ đếm đơn lên hôm qua mà nay đã hủy, hoàn, giống màn Tổng quan của Trung tâm. Rê chuột vào ô ở Dashboard để thấy cả hai số.
 
 Có dự án bán hàng bật thêm phần Quản trị cho người xem được cả đội. Hàng ô số và các việc nên xem nằm ngay dưới hàng doanh thu, bấm một ô là xuống đúng báo cáo.
 

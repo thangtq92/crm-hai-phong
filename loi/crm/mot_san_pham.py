@@ -41,8 +41,8 @@ def lai(x, k, ma):
     o, _ = tc.gom(tc._nap(x, k), hang.von_that(x.db), 'san_pham')
     g = o.get((ma, ''))
     if not g:
-        return dict(tien=0, von=0, phi=0, lai=0, tl_lai=None, thieu=0)
+        return dict(tien=0, von=0, phi=0, lai=0, tl_lai=None, thieu=0, don_thieu=0)
     g = tc._so(g)
     # Phí trả hãng ở báo cáo gốc cần quyền xem cả đội
-    return {**tc.tinh(g, ['tien', 'von', 'lai', 'tl_lai']), 'phi': g['phi'] if x.co('xem_het') else None, 'thieu': g['thieu_von']}
+    return {**tc.tinh(g, ['tien', 'von', 'lai', 'tl_lai']), 'phi': g['phi'] if x.co('xem_het') else None, 'thieu': g['thieu_von'], 'don_thieu': g['don_thieu']}
 

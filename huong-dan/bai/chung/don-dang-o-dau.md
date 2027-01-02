@@ -21,6 +21,8 @@ tim | Ô tìm | Gõ tên, số điện thoại hoặc mã đơn.
 len | [[Lên đơn]] | Tạo đơn mới.
 :::
 
+Nhân viên thấy danh sách đơn của khách mình phụ trách, còn tổng tiền, biểu đồ theo ngày và nút [[Cần thu]] chỉ tính đơn chính mình bán. Khách đã chuyển cho người khác thì đơn đó không mở được nữa. Bấm Cần thu, CRM ghi rõ có mấy đơn bạn bán nay do người khác phụ trách, để hai số khớp nhau.
+
 Dự án tính theo kỳ từ ngày 15 tới ngày 14 tháng sau thì bảng chọn ngày có thêm mốc Kỳ này và Kỳ trước, ghi rõ kỳ số mấy. Kỳ này tính tới hôm nay, nút ngày vẫn ghi đủ ngày đầu và ngày cuối của kỳ. Mốc này có ở mọi màn có nút chọn ngày.
 
 Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng nào, bao nhiêu đơn trễ. Không cần thì bấm nút Ẩn biểu đồ, muốn xem lại thì bấm lại nút đó.
@@ -81,7 +83,7 @@ Bấm nút [[Nợ hàng]] ở hàng nút việc cần làm. Ngay trên bảng đ
 - [[Tổng doanh số nợ]]: tổng tiền các đơn đang nợ, kèm số đơn nợ, số món nợ, số mã nợ.
 - [[Nợ theo từng mã]]: mỗi mã nợ bao nhiêu món, ở bao nhiêu đơn, bao nhiêu tiền, chia theo màu và size. Mã nợ nhiều đứng trước.
 
-Bấm một mã thì bảng bên dưới chỉ còn các đơn nợ mã đó, bấm lại là bỏ. Báo cáo tính theo khoảng ngày và các ô đang lọc. Đang xem hôm nay thì bấm [[Xem nợ của mọi ngày]] để thấy hết.
+Bấm một mã thì bảng bên dưới chỉ còn các đơn nợ mã đó, bấm lại là bỏ. Báo cáo tính theo khoảng ngày và các ô đang lọc, luôn khớp các đơn trong bảng. Nhân viên thấy đơn nợ của khách mình phụ trách, kể cả đơn người khác bán. Đang xem hôm nay thì bấm [[Xem nợ của mọi ngày]] để thấy hết.
 
 :::luu-y
 Nợ hàng được đánh dấu cho cả đơn. Đơn có hai món mà chỉ thiếu một thì báo cáo vẫn đếm cả hai. Cần biết món nào thiếu thì xem ô [[Thiếu gì]] trên đơn.

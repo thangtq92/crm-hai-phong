@@ -126,5 +126,35 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('vận đơn: bảng tổng vẫn đưa được đơn tới kết quả, đơn chỉ có ở bảng tổng vẫn sửa bình thường', k['sheet'][2] == [['6', 'Ký nhận chuyển hoàn', 1], ['99', 'Đợi lấy hàng', 0]], k['sheet'][2])
         ok('vận đơn: giữ mã chính, có số điện thoại, nối khách', k['ma3'] == [['BD533', '0912000001', 1]], k['ma3'])
         ok('vận đơn: Page, tài khoản lấy theo dòng doanh số đã nối', k['noi'] == [['Page A', 'TK A', 1]], k['noi'])
+# YC-217: đơn khách trả trước (không có tiền thu hộ) cũng được đếm, nên các dòng theo mã, Page, tài khoản, tỉnh cộng lại bằng ô tổng
+TRA_TRUOC = """import json
+from crm import core, du_an
+du_an.nap_api()
+from da import ads, api_hoan
+from da.ads import *
+db = core.db()
+ng = lambda n: cong_ngay(core.hom_nay(), n)
+def vd(ma, n, cod, hoan=0):
+    for i in range(n):
+        db.execute("INSERT INTO van_don(ma_vd,ngay,ma,tt_goc,cod,thuc_thu,tinh_hoan,page,tk,tinh) VALUES(?,?,?,?,?,?,1,?,?,?)",
+                   (f'{ma}-{i}', ng(-1), ma, 'Ký nhận chuyển hoàn' if i < hoan else 'Giao thành công', cod, 0 if i < hoan else cod, 'P ' + ma, 'T ' + ma, 'Tỉnh ' + ma))
+vd('BD1', 8, 100000, 2); vd('BD2', 6, 0); vd('BD3', 2, 0, 1)
+db.commit()
+class X:
+    def __init__(s, **q): s.db, s.q = db, q
+t = api_hoan.tong(X(tu=ng(-1), den=ng(-1)))
+h = ads.hoan(db, 'ma', ng(-1), ng(-1))
+print(json.dumps(dict(tong=[t['tong'][k] for k in ('don', 'cod', 'chenh', 'pt')], cong={k: [sum(r[c] for r in t['theo_' + k]) for c in ('don', 'cod', 'chenh')] for k in ('ma', 'page', 'tk', 'tinh')},
+  ma={r['khoa']: [r['don'], r['pt']] for r in t['theo_ma']}, tinh={r['khoa']: r['pt'] for r in t['theo_tinh']}, cham={k: v['pt'] for k, v in h.items()}), ensure_ascii=False))
+"""
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
+    r = chay_ma(os.path.join(tam, 'tt.db'), TRA_TRUOC)
+    if r.returncode:
+        ok('đơn trả trước: chạy được', False, r.stderr[-1500:])
+    else:
+        k = json.loads(r.stdout.strip().split('\n')[-1])
+        ok('YC-217: các dòng theo mã, Page, tài khoản, tỉnh cộng lại bằng ô tổng, kể cả đơn trả trước', k['tong'][:3] == [16, 800000, 200000] and all(v == k['tong'][:3] for v in k['cong'].values()), k)
+        ok('YC-217: mã toàn đơn trả trước không hoàn là 0%, có đơn hoàn thì chưa tính được, không ghi bừa 0%', k['ma'] == {'BD1': [8, 25.0], 'BD2': [6, 0.0], 'BD3': [2, None]} and k['tinh'] == {'Tỉnh BD1': 25.0, 'Tỉnh BD2': 0.0, 'Tỉnh BD3': None}, k)
+        ok('YC-217: chấm camp dùng số riêng của mã trả trước, mã chưa tính được thì bỏ qua để lấy mức chung', k['cham'] == {'BD1': 25.0, 'BD2': 0.0}, k['cham'])
 print(f'Đúng {so[0]}, sai {so[1]}')
 sys.exit(bool(so[1]))

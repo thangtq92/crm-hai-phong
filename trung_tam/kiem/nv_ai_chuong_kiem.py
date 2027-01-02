@@ -69,8 +69,32 @@ with May(8732) as m:
     c2 = cho(A)
     kt('P kẹt lại: cùng dòng chuông thành hai việc', len(c2) == 1 and c2[0]['id'] == c[0]['id'] and c2[0]['so'] == 2 and c2[0]['tieu'] == ten('2 việc'), c2)
 
+    # ---------- Khóa mới trùng một dòng đã đọc ----------
+    sach()
+    g, h = v('qc:da-mot:g', 2, 'camp G'), v('qc:da-mot:h', 3, 'camp H')
+    luot(g)
+    k.c.execute("UPDATE tb_tin SET doc='x'")
+    luot(g, h)
+    o = viec(g['khoa'])
+    k.chay(f"from trung_tam import nv_ai_chuong as CG\nCG.gui({A}, [({o['id']}, {o['lan']})])")
+    nhan(h)
+    c = cho(A)
+    kt('dòng cũ cùng khóa đã đọc: nhận bớt một việc thì chuông vẫn về đúng một việc', len(c) == 1 and c[0]['so'] == 1 and '2 camp G' in c[0]['tieu'], c)
+
+    # ---------- Bị rút khỏi dự án sau khi đã nhận ----------
+    sach()
+    r = v('qc:da-mot:rut', 6, 'camp Rút')
+    luot(r)
+    nhan(r)
+    k.c.execute(f'UPDATE thanh_vien SET mo=0 WHERE tai_khoan_id={A} AND du_an_id=1')
+    luot(r)
+    c = cho(A)
+    kt('đã nhận rồi bị rút khỏi dự án: có chuông không cần làm nữa, không nêu dự án, số đo', len(c) == 1 and c[0]['tieu'] == 'Việc đã chuyển, bạn không cần làm nữa' and 'Một' not in c[0]['tieu'] + c[0]['nd'], c)
+    k.c.execute(f'UPDATE thanh_vien SET mo=1 WHERE tai_khoan_id={A} AND du_an_id=1')
+
     # ---------- Trong nhóm, lần giao sau viết lại đúng tin cũ ----------
     sach()
+    k.c.execute("UPDATE tc_tin SET luc='2026-01-01T08:00:00'")  # trả lại suất tin trong ngày mà các phần trên đã dùng
     QC = k.nhom('qc')
     m.nguoi('quyetthang').post('/tt/api/tc/nhom/them', {'id': QC, 'nguoi': [A, B]})
     w, keu, tin = v('qc:da-mot:nhom', 7, 'camp W'), [], []

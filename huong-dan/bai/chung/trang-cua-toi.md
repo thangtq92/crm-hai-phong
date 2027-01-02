@@ -95,11 +95,11 @@ mat | Các mục còn lại | Mỗi mục có luật xếp hạng ghi ở cuối
 |---|---|---|
 | [[Ngôi sao doanh số]] | Tổng doanh số ở mọi dự án cao nhất | Có đơn trong kỳ |
 | [[Quảng cáo tối ưu]] | Tiền quảng cáo trên doanh thu thấp nhất | 1 triệu tiền quảng cáo và {{trung_tam/vinh_danh.py:IT_DON}} đơn |
-| [[Chuyên cần]] | Nhiều công nhất trong số người không vắng, không đi muộn | Có chấm công |
+| [[Chuyên cần]] | Nhiều công nhất trong số người không vắng, không đi muộn, không ngày nào thiếu giờ vào, giờ ra | Có chấm công |
 | [[Phản hồi nhanh]] | Khách nhắn tin phải chờ ít nhất | {{trung_tam/vinh_danh.py:IT_LUOT}} lượt trả lời |
 | [[Hiệu suất công việc]] | Tỷ lệ việc xong đúng hẹn cao nhất | {{trung_tam/vinh_danh.py:IT_VIEC}} việc tới hạn |
 
-Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Số công ở mục Chuyên cần lấy từ Bảng công, tháng đã chốt thì theo bản chốt. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
+Việc được giao tính đúng hẹn theo lúc bạn nộp, quản lý duyệt chậm không làm bạn bị trễ. Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Số công ở mục Chuyên cần lấy từ Bảng công, tháng đã chốt thì theo bản chốt. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
 
 :::luu-y
 Có dự án chưa trả lời thì đầu bảng ghi rõ xếp hạng chưa gồm phần đó. Mở lại sau vài phút để xem đủ. Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.

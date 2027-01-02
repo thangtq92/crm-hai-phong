@@ -1,14 +1,14 @@
-# 14.8: nhóm chat các đội AI giao việc cho người thật; kèm 14.7 chênh lệch giảm giá Msmile có lũy kế theo kỳ
+# 14.9: nhóm chat các đội AI giao việc cho người thật, người đó bấm nhận mới tính là đã giao, sửa hộp Đổi hàng Msmile không mở được
 
-Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng mới. Phần đổi luật lương, phép của 14.1 đã chạy trên trang chính từ bản trước.
+Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
 **Cập nhật**
 - Nhóm chat của bốn đội AI: việc cần người làm được giao cho đúng người phụ trách của dự án đó, tin nêu dự án, việc gì, số đo lúc nào. Người đó bấm Tôi nhận thì mới tính là đã giao, không nhận được thì bấm trả lại kèm lý do. [màn: chat-nb; dự án: trung-tam]
 - Chủ hệ thống chọn người phụ trách cho từng đội, từng dự án ở Phòng Công nghệ, thẻ Báo cáo đội AI. Đổi người lúc nào cũng được, người mới nhận chuông ngay. [màn: phong-lap-trinh; dự án: trung-tam]
 - Mỗi người chỉ có một dòng chuông cho các việc đang chờ mình nhận, bấm vào là mở đúng việc mới nhất. [màn: chat-nb; dự án: trung-tam]
-- Đơn hàng: bấm ô Chênh lệch giảm giá thấy thêm Lũy kế của kỳ, cộng dồn từ ngày 15 tới ngày cuối đang xem. Sang kỳ mới thì tự đổi. Lọc theo nhân viên, Page thì lũy kế cũng theo. [màn: don; dự án: msmile]
 
 **Đã sửa lỗi**
+- Msmile: bấm Đổi hàng ở đơn đã giao thì hộp không mở được, có từ bản thêm ô Chênh lệch giảm giá. [màn: don; dự án: msmile]
 - Nhóm chat các đội AI nhắn việc chung chung, ghi đang làm mà không có ai nhận. [màn: chat-nb; dự án: trung-tam]
 - Hai bài hướng dẫn nhắc thẳng tên một dự án.
 
@@ -23,6 +23,8 @@ Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, k
 - Khách thuê hết hạn không tải được bảng dữ liệu của mình, dù đặc tả hứa vẫn lấy được. Đang là một ý chờ bạn nhận ở Hội đồng phản biện.
 - Gói Cơ bản giao việc trong chat thì người nhận không mở được chi tiết. Cũng đang chờ bạn nhận.
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
+- Quảng cáo: camp có nhiều đơn của khách thuộc camp khác mà số đơn chưa vượt số khách thì giá một khách vẫn có thể cao hơn thật.
+- Đơn hàng trên điện thoại: số đơn ở đầu màn của nhân viên đếm theo người bán, chưa ghi rõ, nên khác số ở nút Tất cả.
 
 **Nguy cơ còn lại**
 - Nhóm chat giao người thật mới thử bằng dữ liệu dựng. Lên rồi cần chọn người phụ trách cho từng đội, từng dự án. Chưa chọn thì mỗi ngày nhóm chỉ có một tin đếm số việc.
@@ -62,3 +64,6 @@ Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, k
 - Hình luồng việc mới thử trên máy giả lập, chưa mở trên iPhone thật. Máy không vẽ được ba chiều thì hiện lời báo, các phần khác vẫn dùng được.
 - Số ở ba phòng hỏi lại 45 giây một lần, nên có thể chậm hơn việc thật chừng đó.
 - Tự gửi việc Trợ lý sang Claude mới thử với máy Claude giả. Lần nối thật đầu tiên cần xem một lượt chạy trọn vẹn. Môi trường Claude của Trợ lý phải để riêng, không gắn khóa khác, vì đề bài do nhân viên gõ được đưa cho Claude đọc.
+- 11 luật tính mới thử bằng dữ liệu dựng. Lên rồi cần so Tổng quan, Dashboard và tin sáng trên số thật một ngày.
+- Số hoàn đã lưu ở Trung tâm chỉ được tính lại trong 44 ngày gần nhất, vào ban đêm. Ngày xa hơn giữ số cũ.
+- Ảnh trong bài hướng dẫn màn Đơn hàng, Quảng cáo chưa chụp lại, chữ trong ảnh có thể khác màn thật.

@@ -97,6 +97,7 @@ def da_gui(db, c, uid):
     _ghi_dot(db, [r])
     chen(db, 'sm_tin', dict(customer_id=c['id'], user_id=uid, luc=bay_gio()))
     rules.ghi(db, c['id'], uid, 'he_thong', 'Đã nhắn tin chăm sau mua')
+    rules.xong_nhac_mua(db, c, uid, 'Đã nhắn ở Chăm sau mua')
 
 
 # ---------- So với nhóm không nhắn ----------
