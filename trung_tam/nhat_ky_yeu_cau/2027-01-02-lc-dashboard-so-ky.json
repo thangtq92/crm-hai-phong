@@ -10,7 +10,7 @@
   "ma": "viec/lc-dashboard-so-ky",
   "tk": "lc",
   "nhom": "cai_tien",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Sửa Dashboard (trả lời câu: có muốn sửa Dashboard để Kỳ này so với cùng số ngày đầu của kỳ trước không).",
   "phieu": {
    "muc_tieu": "Xem Kỳ này của Msmile là biết nhanh hay chậm hơn kỳ trước ở cùng thời điểm",
@@ -31,7 +31,7 @@
    ],
    "vi_du": "Kỳ 11 tới 02/01 so 19 ngày đầu của kỳ 10"
   },
-  "ket_qua": "",
+  "ket_qua": "Dashboard Msmile xem Kỳ này thì so cùng số ngày đầu của kỳ trước, trọn kỳ so trọn kỳ. Kỳ trước thiếu số thì ghi Chưa so được và không hiện mũi tên. Mới thử bằng đơn dựng.",
   "duyet": [],
   "tien_trinh": [
    {
@@ -40,16 +40,41 @@
    },
    {
     "ten": "Viết xong",
-    "luc": ""
+    "luc": "2027-01-02T16:02"
    },
    {
     "ten": "Kiểm độc lập",
-    "luc": ""
+    "luc": "2027-01-02T16:02"
    },
    {
     "ten": "Lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "ban": "15.3",
+  "loai_vd": "hieu",
+  "van_de": "CRM chỉ tính đơn Msmile từ 27/11/2026 nên 12 ngày đầu của kỳ 10 không có số, so thẳng sẽ báo tăng giả.",
+  "giai_phap": "Khoảng đem so bắt đầu trước ngày CRM có số thì bỏ mũi tên và ghi rõ lý do. Từ kỳ 12 so được đủ.",
+  "phat_sinh": "Người kiểm thấy 7 ngày bắt đầu đúng ngày 15 bị so theo kỳ, trang một sản phẩm báo tăng giả. Đã sửa cả hai, kiểm lại đạt.",
+  "bai_hoc": "So với kỳ trước thì kiểm ngày CRM bắt đầu có số trước, rồi mới tin mũi tên.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết cách so, chặn thiếu số, bài kiểm",
+    "ket_qua": "phiên chính tự viết"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập hai vòng",
+    "ket_qua": "vòng 1: 2 lỗi vừa, 2 nhẹ; vòng 2: không còn lỗi, còn một chỗ giao diện chưa có bài kiểm"
+   }
+  ],
+  "do": {
+   "moi": 2031771,
+   "lai": 51616314,
+   "ra": 256907,
+   "luot": 225,
+   "agent": 4
+  }
  }
 ]
