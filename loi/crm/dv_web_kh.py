@@ -21,18 +21,22 @@ def mau():
 
 
 def _co(db):
-    """{mã việc đã có hạng mục còn dùng}."""
-    return {r[0] for r in db.execute('SELECT k.ma FROM dv_web_kh k JOIN dv_hm h ON h.id=k.doi_id AND h.bo=0')}
+    """{mã việc đã có hạng mục còn dùng: tình trạng thật của hạng mục đó}. Nạp vào Kế hoạch chưa phải là có người làm.
+    buoc: chua (chưa giao ai), lam, duyet, xong; tre: quá hạn theo cùng luật với màn Kế hoạch."""
+    return {r['ma']: dict(buoc='xong' if r['tt'] == dv.XONG else 'chua' if r['trong'] else 'lam' if r['tt'] == dv.LAM else 'duyet', han=r['han'], tre=bool(r['tre']))
+            for r in db.execute("""SELECT k.ma, h.tt, h.han, h.lam_id IS NULL AND h.lam_ngoai='' trong, h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<? tre
+                FROM dv_web_kh k JOIN dv_hm h ON h.id=k.doi_id AND h.bo=0""", (core.hom_nay(),))}
 
 
 def so(db):
     co, ds = _co(db), [v['ma'] for d in mau() for v in d['viec']]
-    return dict(tong=len(ds), da_co=sum(m in co for m in ds))
+    dem = [co[m] for m in ds if m in co]
+    return dict(tong=len(ds), da_co=len(dem), xong=sum(v['buoc'] == 'xong' for v in dem), chua_giao=sum(v['buoc'] == 'chua' for v in dem), tre=sum(v['tre'] for v in dem))
 
 
 def xem(db):
     co = _co(db)
-    return dict(dot=[dict(ten=d['ten'], viec=[v | dict(da_co=v['ma'] in co) for v in d['viec']]) for d in mau()])
+    return dict(so=so(db), dot=[dict(ten=d['ten'], viec=[v | dict(da_co=v['ma'] in co, **co.get(v['ma'], {})) for v in d['viec']]) for d in mau()])
 
 
 def _giai_doan(db, x, dot):
@@ -59,7 +63,7 @@ def nap(x, b):
     co_that = {v['ma'] for d in mau() for v in d['viec']}
     if not isinstance(chon, list) or not chon or any(not isinstance(m, str) or m not in co_that for m in chon):
         raise Loi('Chọn việc muốn đưa vào Kế hoạch')
-    them, da = set(chon) - _co(db), 0
+    them, da = set(chon) - set(_co(db)), 0
     for d in mau():
         ds = [v for v in d['viec'] if v['ma'] in them]
         if not ds:

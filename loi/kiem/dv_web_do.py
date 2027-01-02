@@ -144,7 +144,7 @@ def _ke_hoach(t, ok):
     ok('tệp kế hoạch mẫu đúng dạng, sáu đợt', not _mau_sai(dv_web_kh.mau()) and len(dv_web_kh.mau()) == 6, _mau_sai(dv_web_kh.mau()))
     d = ql.get('dv/web/ke-hoach')[1]['dot']
     ma = [v['ma'] for x in d for v in x['viec']]
-    ok('xem kế hoạch: chưa có việc nào', len(ma) >= 30 and not any(v['da_co'] for x in d for v in x['viec']) and ql.get('dv/web')[1]['ke_hoach'] == dict(tong=len(ma), da_co=0))
+    ok('xem kế hoạch: chưa có việc nào', len(ma) >= 30 and not any(v['da_co'] for x in d for v in x['viec']) and ql.get('dv/web')[1]['ke_hoach'] == dict(tong=len(ma), da_co=0, xong=0, chua_giao=0, tre=0))
     ok('nhân viên không nạp được', a.post('dv/web/ke-hoach', ma=ma[:1])[0] == 403)
     ok('mã lạ, sai dạng bị chặn', [ql.post('dv/web/ke-hoach', ma=m)[0] for m in (['la'], [], 'sao-luu', [1], None, [['x']])] == [400] * 6)
     n, gd = t.sql('SELECT COUNT(*) FROM dv_hm')[0][0], t.sql('SELECT COUNT(*) FROM dv_gd')[0][0]
@@ -153,6 +153,17 @@ def _ke_hoach(t, ok):
     ok('nạp lần hai không sinh trùng', ql.post('dv/web/ke-hoach', ma=ma)[1] == {'so': 0} and t.sql('SELECT COUNT(*) FROM dv_hm')[0][0] == n + len(ma) and t.sql('SELECT COUNT(*) FROM dv_gd')[0][0] == gd + 6)
     h = t.sql("SELECT h.id,h.mo_ta,h.xong_khi,h.nhom,h.khach_duyet,h.lam_id FROM dv_hm h JOIN dv_web_kh k ON k.doi_id=h.id WHERE k.ma='cap-nhat'")[0]
     ok('hạng mục có người, cách làm, thế nào là xong, cần duyệt', 'Phòng Công nghệ' in h[1] and 'chủ dự án duyệt' in h[1] and h[2] and h[3:] == ('Website', 0, None), h)
+    # Nạp rồi chưa phải là làm: màn phải nói đúng tình trạng thật của từng việc, không được báo như đã xong
+    so = lambda: ql.get('dv/web')[1]['ke_hoach']
+    mot = lambda m: next(v for x in ql.get('dv/web/ke-hoach')[1]['dot'] for v in x['viec'] if v['ma'] == m)
+    ok('vừa nạp: chưa việc nào xong, tất cả chưa giao ai', so() == dict(tong=len(ma), da_co=len(ma), xong=0, chua_giao=len(ma), tre=0) and mot('cap-nhat')['buoc'] == 'chua', so())
+    ids = [t.sql('SELECT doi_id FROM dv_web_kh WHERE ma=?', m)[0][0] for m in ma[:3]]
+    lam = t.sql('SELECT id FROM users WHERE active=1 LIMIT 1')[0][0]
+    t.sql("UPDATE dv_hm SET lam_id=?, han='2020-01-01' WHERE id=?", lam, ids[0])
+    t.sql('UPDATE dv_hm SET lam_id=?, tt=1 WHERE id=?', lam, ids[1])
+    t.sql("UPDATE dv_hm SET lam_ngoai='Đội ngoài', tt=3 WHERE id=?", ids[2])
+    ok('giao người, quá hạn, chờ duyệt, xong: đếm đúng', so() == dict(tong=len(ma), da_co=len(ma), xong=1, chua_giao=len(ma) - 3, tre=1), so())
+    ok('từng việc ghi đúng bước', [(mot(m)['buoc'], mot(m)['tre']) for m in ma[:3]] == [('lam', True), ('duyet', False), ('xong', False)], [mot(m) for m in ma[:3]])
     ql.post('dv/hm/bo', id=h[0])
     ok('bỏ hạng mục thì thêm lại được đúng một', ql.get('dv/web')[1]['ke_hoach']['da_co'] == len(ma) - 1 and ql.post('dv/web/ke-hoach', ma=ma)[1] == {'so': 1})
 

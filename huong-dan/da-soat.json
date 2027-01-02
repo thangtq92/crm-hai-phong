@@ -300,12 +300,12 @@
   "loi/web/js/dv-ai.js": "94bdd8914d7b"
  },
  "dua-bai-len-website": {
-  "loi/web/js/dv-web.js": "c9d303ced000",
+  "loi/web/js/dv-web.js": "3425434e56cb",
   "loi/web/js/dv-web-noi.js": "33cdd8f99f68",
   "loi/web/js/dv-web-anh.js": "ca9681f4d9aa",
   "loi/web/js/dv-web-bai.js": "3de2809f0799",
   "loi/web/js/dv-web-do.js": "00260ee66ed2",
-  "loi/web/js/dv-web-kh.js": "c1ce81d4bddd",
+  "loi/web/js/dv-web-kh.js": "f0b24eccd419",
   "loi/web/js/dv-bai.js": "4c3c1b04dc01",
   "loi/crm/dv_web.py": "9ecbdb02250c",
   "loi/crm/dv_web_chu.py": "188886430cea",
@@ -318,7 +318,7 @@
   "loi/crm/dv_web_cu.py": "83cf02d66382",
   "loi/crm/dv_web_doc.py": "5e0985adf2c2",
   "loi/crm/dv_web_do.py": "0a14fa82809c",
-  "loi/crm/dv_web_kh.py": "2dfad39ae34a",
+  "loi/crm/dv_web_kh.py": "659b85e4d156",
   "loi/crm/api_dv_web.py": "0674c41888ae"
  },
  "dung-chung-moi-du-an": {

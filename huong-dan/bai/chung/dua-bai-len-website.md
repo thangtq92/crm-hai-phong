@@ -110,3 +110,5 @@ Chỗ ghi Chưa đo được là lượt đó CRM không mở được trang ho�
 ## Sáu đợt việc có sẵn
 
 Tab Kế hoạch có sẵn sáu đợt việc, mỗi việc ghi ai làm và thế nào là xong. Chọn việc hợp với website của bạn, hoặc bấm [[Chọn cả đợt]], rồi bấm [[Nạp vào Kế hoạch]]. Việc vào màn Kế hoạch của dự án, ở đó bạn giao người và đặt hạn. Việc đã nạp thì không nạp lại lần hai.
+
+Nạp vào Kế hoạch mới chỉ là tạo đầu việc, CRM không tự sửa website. Mỗi việc đã nạp ghi đúng tình trạng ở màn Kế hoạch: Chưa giao ai, Đang làm, Chờ duyệt hoặc Xong, kèm hạn. Quá hạn thì hiện nhãn đỏ Trễ hạn. Còn việc chưa giao thì bấm [[Giao người làm]] ở đầu tab để giao người và đặt hạn.
