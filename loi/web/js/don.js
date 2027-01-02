@@ -402,6 +402,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
         if (loc.trang !== d.trang) { loc.trang = d.trang; cat(); }
         const dangLoc = !!(loc.owner || loc.cua_hang || loc.q || loc.loc && loc.loc !== 'de_so' || PHU.some(k => loc[k])), tatCa = Object.values(d.muc).reduce((a, b) => a + b, 0);
         veKy(); veNhanh(d); veHinh(d);
+        if (loc.no && !loc.khach || $('[data-bao-no]', el)) App.baoNo(el, { bat: !!loc.no && !loc.khach, loc: { ...thamSo(), ma_sp: '' }, ma: oMa.chon(), ky: loc.ky === 'het' ? 'mọi ngày' : ky.chu(loc.tu, loc.den).toLowerCase(), doiMa: ma_sp => doi({ ma_sp }), hetNgay: loc.ky === 'het' ? null : () => doiKy('het') }); /* báo cáo nợ hàng, chỉ khi đang lọc Nợ hàng */
         /* Đơn chờ giao đang ở bước nào bên POS Cake, mọi ngày. Chỉ hiện bước có đơn */
         const buoc = canLam.buoc || [];
         ve($('.don-cho', el), !buoc.length || loc.rui_ro || !(loc.status === 'cho' || /^buoc_/.test(loc.loc)) ? '' : html`<b>Đang ở bước</b><div class="tab" role="group" aria-label="Đơn chờ giao theo bước ở POS Cake, mọi ngày">${buoc.map(b => html`<button type="button" data-buoc="buoc_${b.ma}" aria-pressed="${String(loc.loc === `buoc_${b.ma}`)}" title="${b.lau ? `${b.lau} đơn đứng ở bước này từ ${DUNG_LAU} ngày` : 'Đơn mọi ngày. Bấm để lọc'}">${b.ten} ${dem(b.so)}${b.lau ? html` <span class="qua-han">${fmt.so(b.lau)} đứng lâu</span>` : ''}</button>`)}</div>`);

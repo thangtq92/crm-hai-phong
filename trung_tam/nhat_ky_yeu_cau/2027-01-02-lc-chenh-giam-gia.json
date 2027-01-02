@@ -43,7 +43,7 @@
   "phat_sinh": "Người kiểm thấy gõ thẳng giá đã giảm vào đơn thì chênh bằng 0, và ưu đãi bị cộng hai lần khi POS Cake chép lại tiền đơn. Đã sửa cả hai, có bài kiểm. Ở điện thoại phải vuốt ngang mới thấy ô.",
   "bai_hoc": "Tính giảm giá thì hỏi ngay giá gốc lấy ở đâu và làm tròn thế nào, trước khi viết.",
   "duyet": [],
-  "ban": "13.7",
+  "ban": "13.9",
   "tien_trinh": [
    {
     "ten": "Chủ dự án chốt cách tính",
