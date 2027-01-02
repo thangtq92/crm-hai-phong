@@ -73,7 +73,8 @@
   "van_de": "Còn một việc chỉ Chủ hệ thống làm được: cho phép CRM ghi vào Google Drive.",
   "giai_phap": "Mở Cài đặt hệ thống, mục Sao lưu, nối Google Drive, bấm Sao lưu ngay. Phần mềm đã xong, chỉ chờ bước này.",
   "duyet": [
-   "YC-33"
+   "YC-33",
+   "YC-158"
   ],
   "tien_trinh": [
    {
@@ -443,7 +444,8 @@
   "van_de": "Chưa có công thức thưởng theo lãi và tỷ lệ hoàn.",
   "giai_phap": "Chủ dự án chốt công thức, sau đó mới làm bảng tính thử, không trả tiền thật trong tháng đầu.",
   "duyet": [
-   "YC-62"
+   "YC-62",
+   "YC-155"
   ],
   "tien_trinh": [
    {

@@ -1,0 +1,196 @@
+[
+ {
+  "id": "lc-0201-viec-bao-ao",
+  "luc": "2027-01-02T08:11",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Kiểm tra lại toàn bộ việc này đang báo ảo, không thấy thực hiện, thực hiện ngay cho tôi (kèm ảnh Việc chờ làm: Đã chép lệnh 27, Đội đang làm 69)",
+  "phieu": {
+   "muc_tieu": "Màn Việc chờ làm chỉ ghi đang làm khi có người làm thật, và các việc còn tồn được làm",
+   "pham_vi": "82 việc đã giao ở Duyệt việc, thẻ Việc chờ làm",
+   "phai": [
+    "Đối chiếu từng việc với kho mã và Sổ",
+    "Việc không có dấu vết ai làm thì ghi Chưa ai làm",
+    "Có nút đưa về Sẵn sàng giao",
+    "Làm ngay việc đã rõ, việc cần chủ dự án chọn thì hỏi"
+   ],
+   "khong": [
+    "Tự mở phiên Claude tốn lượt khi chưa bấm",
+    "Đổi lương, quyền, giá khi chưa hỏi riêng",
+    "Ghi xong khi chưa làm"
+   ],
+   "xong": [
+    "Giao quá 10 phút không dấu vết thì không nằm ở Đội đang làm",
+    "Kiểm dòng chảy việc đạt hết",
+    "Đủ 82 việc có kết luận trong Sổ"
+   ],
+   "vi_du": "YC-223 ghi Đã chép lệnh 2 giờ nhưng không ai làm"
+  },
+  "ket_qua": "Đã kiểm 82 việc trên CRM lúc 08:12: không việc nào có phiên đang làm. Đã sửa cách xếp ngăn, đang làm các việc còn tồn.",
+  "loai_vd": "loi",
+  "van_de": "CRM coi việc đã mở phiên là đang làm, chờ tới 24 giờ mới nghi ngờ. Các việc giao trước bản 13.5 không được theo dõi. CRM cũng không đọc nhánh của phiên Claude nên việc làm thật lại không thấy.",
+  "giai_phap": "Chỉ tính đang làm khi có dấu vết: tin đội báo, lúc đội đọc việc, phần mã mới. Đọc thêm nhánh của phiên Claude.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu 82 việc",
+    "luc": "2027-01-02T08:13"
+   },
+   {
+    "ten": "Sửa màn Việc chờ làm",
+    "luc": "2027-01-02T08:18"
+   },
+   {
+    "ten": "Làm các việc còn tồn",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-lam-luat-luong",
+  "luc": "2027-01-02T08:11",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Hai luật đổi cách tính lương và phép",
+  "ket_qua": "Chưa làm, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Cho làm hai luật này không: lương giữ công chuẩn lúc chốt, đổi ca thì tính lại số công trên đơn phép đã duyệt?",
+  "giai_phap": "Nên làm. Bạn đã bấm duyệt đề xuất, nhưng bản có đổi lương thì phải hỏi riêng một lần nữa.",
+  "duyet": [
+   "YC-209",
+   "YC-219"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu việc đã giao",
+    "luc": "2027-01-02T08:13"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-lam-quyen-tin-sang",
+  "luc": "2027-01-02T08:11",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Tin tóm tắt sáng chỉ gồm dự án Giám đốc tham gia",
+  "ket_qua": "Chưa làm, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Cho đổi để Giám đốc chỉ nhận số của dự án mình tham gia trong tin sáng không?",
+  "giai_phap": "Nên làm, vì tin đang cho xem cả dự án ngoài quyền. Việc này đổi quyền xem nên hỏi riêng.",
+  "duyet": [
+   "YC-207"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu việc đã giao",
+    "luc": "2027-01-02T08:13"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-sau-chang-marketing",
+  "luc": "2027-01-02T08:11",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Sáu việc Marketing bán CRM 2027",
+  "ket_qua": "Chưa làm, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Giao sáu chặng Marketing này cho ai?",
+  "giai_phap": "Nên chuyển sang màn Mục tiêu và việc, giao cho người phụ trách Marketing. Đây là việc của người: hỏi luật sư, quay phim, thu tiền. Đội phần mềm không làm thay được.",
+  "duyet": [
+   "YC-165",
+   "YC-166",
+   "YC-167",
+   "YC-168",
+   "YC-169",
+   "YC-170"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu việc đã giao",
+    "luc": "2027-01-02T08:13"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-ba-viec-nua-cau",
+  "luc": "2027-01-02T08:11",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Ba việc chỉ còn nửa câu: Chưa cần trả phí Zalo, Quản lý, Dự án dịch vụ",
+  "ket_qua": "Chưa làm, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Bỏ ba việc này được không?",
+  "giai_phap": "Nên bỏ. Đây là mẩu câu cắt từ chat cũ, không đủ ý để làm. Cần gì thì ghi lại thành yêu cầu mới.",
+  "duyet": [
+   "YC-87",
+   "YC-88",
+   "YC-89"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu việc đã giao",
+    "luc": "2027-01-02T08:13"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ }
+]
