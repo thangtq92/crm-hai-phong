@@ -21,7 +21,7 @@ HE = 10_000  # phần giữ lại cộng bằng số nguyên (đồng x phần v
 
 
 def _bang(db):
-    """{chung: số dùng cho kỳ chưa điền, ky: {ngày đầu kỳ: số}}. Bản trước 15.8 lưu một số cho mọi ngày ở KHOA: giữ nguyên làm số chung, để lùi bản thì mã cũ vẫn đọc được."""
+    """{chung: số dùng cho kỳ chưa điền, ky: {ngày đầu kỳ: số}}. Bản trước 15.9 lưu một số cho mọi ngày ở KHOA: giữ nguyên làm số chung, để lùi bản thì mã cũ vẫn đọc được."""
     r = dict(db.execute('SELECT key,value FROM settings WHERE key IN(?,?)', (KHOA, KHOA_KY)).fetchall())
     return dict(chung=json.loads(r[KHOA]) if KHOA in r else MAC_DINH, ky=json.loads(r.get(KHOA_KY) or '{}'))
 

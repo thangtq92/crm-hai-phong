@@ -11,7 +11,7 @@
   "tk": "qt",
   "tt": "cho_len",
   "duyet": [],
-  "ban": "15.8",
+  "ban": "15.9",
   "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
   "bai_hoc": "Đổi kiểu của một cài đặt đang dùng thì lưu ở khóa mới, để lùi bản mã cũ vẫn đọc được",
   "nhom": "tinh_nang",
@@ -79,7 +79,7 @@
   "tk": "qt",
   "tt": "cho_len",
   "duyet": [],
-  "ban": "15.8",
+  "ban": "15.9",
   "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
   "bai_hoc": "Đổi kiểu của một cài đặt đang dùng thì lưu ở khóa mới, để lùi bản mã cũ vẫn đọc được",
   "nhom": "tinh_nang",
@@ -147,7 +147,7 @@
   "tk": "qt",
   "tt": "cho_len",
   "duyet": [],
-  "ban": "15.8",
+  "ban": "15.9",
   "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
   "bai_hoc": "Đổi kiểu của một cài đặt đang dùng thì lưu ở khóa mới, để lùi bản mã cũ vẫn đọc được",
   "nhom": "sua_loi",
@@ -215,7 +215,7 @@
   "tk": "qt",
   "tt": "cho_len",
   "duyet": [],
-  "ban": "15.8",
+  "ban": "15.9",
   "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
   "bai_hoc": "Đổi kiểu của một cài đặt đang dùng thì lưu ở khóa mới, để lùi bản mã cũ vẫn đọc được",
   "nhom": "tinh_nang",
@@ -238,7 +238,7 @@
    "xong": [
     "Hai tiếng khác nhau khi bấm nghe thử"
    ],
-   "vi_du": "CRM đã lên bản 15.8: ba nốt trầm đi xuống thay cho ting ting"
+   "vi_du": "CRM đã lên bản 15.9: ba nốt trầm đi xuống thay cho ting ting"
   },
   "tien_trinh": [
    {
@@ -283,7 +283,7 @@
   "tk": "qt",
   "tt": "cho_len",
   "duyet": [],
-  "ban": "15.8",
+  "ban": "15.9",
   "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
   "bai_hoc": "Đổi kiểu của một cài đặt đang dùng thì lưu ở khóa mới, để lùi bản mã cũ vẫn đọc được",
   "nhom": "tinh_nang",

@@ -1,4 +1,4 @@
-# 15.8: Msmile tỷ lệ hoàn từng kỳ điền ở Cài đặt, có quyền riêng; hoa hồng mọi màn ra một số, doanh số giữ đơn hoàn như Sheet; chuông riêng cho tin cập nhật phần mềm; kèm 15.5, 15.6
+# 15.9: Msmile tỷ lệ hoàn từng kỳ điền ở Cài đặt, có quyền riêng; hoa hồng mọi màn ra một số, doanh số giữ đơn hoàn như Sheet; chuông riêng cho tin cập nhật phần mềm; kèm 15.5, 15.6
 
 Cần hỏi: có. Bản này đổi cách tính doanh số, tỷ lệ ads, hoa hồng đang hiện ở Msmile, không đổi lương thật. Thêm quyền Sửa tỷ lệ hoàn từng kỳ, lúc đầu chỉ Quản lý dự án và Chủ hệ thống có. Người lên camp trước đây sửa được thì nay phải được cấp. Không khai dự án mới, không mở cổng mới.
 
