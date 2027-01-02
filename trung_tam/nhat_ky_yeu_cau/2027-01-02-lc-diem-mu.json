@@ -61,7 +61,7 @@
    {
     "ma": "kien-truc",
     "viec": "thiết kế cọc, trả nhiều lần, hoàn tiền",
-    "ket_qua": "đang làm"
+    "ket_qua": "xong thiết kế, bốn điểm chờ chủ dự án chọn"
    }
   ]
  },
@@ -142,6 +142,118 @@
   "loai_vd": "quyen",
   "van_de": "Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
   "giai_phap": "Nên không. Chỉ người xem được giá trị mới chia, để không ai gửi con số mình chưa thấy.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-tra-mon-ky-cu",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Khách trả một phần đơn thì trừ doanh số vào tháng nào?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Khách trả một phần đơn thì trừ doanh số vào tháng nào?",
+  "giai_phap": "Nên trừ vào tháng lên đơn, như luật hoàn đang chạy. Tháng đã khóa thì ghi bút toán điều chỉnh.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-duyet-hoan-tien",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Ai được duyệt hoàn tiền cho khách?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "quyen",
+  "van_de": "Ai được duyệt hoàn tiền cho khách?",
+  "giai_phap": "Nên là người có quyền lùi đơn và khác người xin. Nơi chỉ có một người duyệt thì thêm người thứ hai.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-coc-don-pos",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: CRM có đẩy số tiền cọc sang POS Cake không?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "CRM có đẩy số tiền cọc sang POS Cake không?",
+  "giai_phap": "Nên có, để hãng giao hàng chỉ thu hộ phần còn lại. Không đẩy thì khách bị thu cả phần đã cọc.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-khach-bo-coc",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Khách bỏ cọc, shop giữ tiền thì có tính doanh số không?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Khách bỏ cọc, shop giữ tiền thì có tính doanh số không?",
+  "giai_phap": "Nên chưa tính. Tiền để ở dòng riêng cho kế toán xử lý.",
   "tien_trinh": [
    {
     "ten": "Nêu câu hỏi",
