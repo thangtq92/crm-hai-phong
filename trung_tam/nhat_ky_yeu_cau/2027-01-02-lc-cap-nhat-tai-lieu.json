@@ -56,19 +56,7 @@
   "van_de": "Tài liệu ghi bản 14.2 và 14.4 trong khi trang chính đã chạy 14.8, vì đợi gộp với bản sửa lớn.",
   "giai_phap": "Cập nhật theo bản đang chạy, phần chưa lên ghi riêng.",
   "loai_vd": "cho",
-  "phat_sinh": "Vinh danh và Điểm nhân sự đếm việc khác nhóm nên tỷ lệ đúng hạn vẫn có thể lệch, đã ghi vào sơ đồ.",
-  "bai_hoc": "Tài liệu cập nhật theo từng bản đã lên, không đợi bản đang sửa.",
-  "agent": [
-   {
-    "ma": "general-purpose",
-    "viec": "đối chiếu sơ đồ khách, đơn, quảng cáo, dịch vụ, hợp đồng",
-    "ket_qua": "đổi 18, thêm 1"
-   },
-   {
-    "ma": "general-purpose",
-    "viec": "đối chiếu sơ đồ việc, điều hành, nhân sự",
-    "ket_qua": "đổi 12, thêm 2, xác nhận 2 lỗi đã hết"
-   }
-  ]
+  "phat_sinh": "Vinh danh và Điểm nhân sự đếm việc khác nhóm nên tỷ lệ đúng hạn vẫn có thể lệch, đã ghi vào sơ đồ. Hai agent phụ chia nhau đối chiếu sơ đồ.",
+  "bai_hoc": "Tài liệu cập nhật theo từng bản đã lên, không đợi bản đang sửa."
  }
 ]
