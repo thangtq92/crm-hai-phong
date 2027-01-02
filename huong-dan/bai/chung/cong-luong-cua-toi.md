@@ -4,7 +4,7 @@ hoi: Lương tháng này tính ra sao, sai thì báo ai?
 tom: Phiếu lương ghi rõ từng dòng cộng, từng dòng trừ. Hồ sơ của tôi giữ số điện thoại, hợp đồng, ngày phép.
 ai: moi_nguoi
 man: phieu-luong, ho-so-toi
-tep: trung_tam/ns_luong.py, trung_tam/web/js/ns-luong.js, trung_tam/web/js/ns-ho-so.js, loi/web/js/thong-tin-toi.js
+tep: trung_tam/ns_luong.py, trung_tam/ns_luong_soat.py, trung_tam/web/js/ns-luong.js, trung_tam/web/js/ns-ho-so.js, loi/web/js/thong-tin-toi.js
 tiep: cham-cong, don-tu
 ---
 Nhận lương mà không biết vì sao ra con số đó thì dễ sinh nghi ngờ. Phiếu lương trong CRM ghi cách tính từng dòng, bạn tự đối chiếu được.
@@ -16,7 +16,7 @@ Mở màn Phiếu lương, chọn tháng. Phiếu chỉ hiện sau khi Giám đ�
 :::hinh ns-phieu Đọc từ trên xuống: phần cộng, phần trừ, rồi số thực lĩnh
 tra | Tình trạng trả | Đã trả ngày nào, hay đã duyệt và đang chờ trả.
 linh | Số tiền nhận | Bằng đúng dòng Thực lĩnh ở cuối phiếu.
-cong | [[Lương theo công]] | Lương tháng chia công chuẩn, nhân số công của bạn.
+cong | [[Lương theo công]] | Lương tháng chia công chuẩn cả tháng, nhân số công của bạn.
 bh | [[Bảo hiểm]] | Dòng nhỏ ghi mức đóng và từng phần trăm.
 thue | [[Thuế thu nhập cá nhân]] | Dòng nhỏ ghi thu nhập chịu thuế và mức giảm trừ.
 cuoi | [[Thực lĩnh]] | Tổng thu nhập trừ các khoản trừ.
@@ -25,6 +25,8 @@ cuoi | [[Thực lĩnh]] | Tổng thu nhập trừ các khoản trừ.
 :::vi-du
 Lương tháng 10.000.000đ, tháng có 27 công chuẩn, chị Lan có 26 công. Lương theo công là 10.000.000 chia 27 nhân 26, ra 9.629.630đ.
 :::
+
+Vào làm hay nghỉ việc giữa tháng cũng chia cho công chuẩn của cả tháng. Dòng [[Làm thêm giờ]] lấy lương tháng chia số giờ làm của tháng, nhân số giờ làm thêm, nhân hệ số.
 
 ## Khi thấy số chưa đúng
 

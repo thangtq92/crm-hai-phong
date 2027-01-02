@@ -15,7 +15,7 @@ Phần Nhân sự nằm trong Trung tâm (`trung_tam/`), dùng lại nguyên: đ
 | 2 Chấm công | `ns_cham_cong.py` | `ns-cham-cong.js` (`cham-cong`) + `loi/web/js/cham-nhanh.js` | `ns-cham-cong.css` tiền tố `nc-` | `ns_cham_cong_kiem.py` 8722 |
 | 3 Đơn từ | `ns_don_tu.py` | `ns-don-tu.js` (`don-tu`) | `ns-don-tu.css` tiền tố `nd-` | `ns_don_tu_kiem.py` 8723 |
 | 4 Bảng công | `ns_bang_cong.py` | `ns-bang-cong.js` (`bang-cong`) | `ns-bang-cong.css` tiền tố `nb-` | `ns_bang_cong_kiem.py` 8724 |
-| 5 Bảng lương | `ns_luong.py` | `ns-luong.js` (`bang-luong`, `phieu-luong`) | `ns-luong.css` tiền tố `nl-` | `ns_luong_kiem.py` 8725 |
+| 5 Bảng lương | `ns_luong.py`, `ns_luong_soat.py` | `ns-luong.js` (`bang-luong`, `phieu-luong`) | `ns-luong.css` tiền tố `nl-` | `ns_luong_kiem.py` 8725 |
 | 6 Điểm danh, lịch sử lỗi | `ns_diem_danh.py`, `ns_loi_ngay.py` | `ns-loi.js` (tab trong `cham-cong`, `bang-cong`) + `loi/web/js/diem-danh.js` | `ns-loi.css` tiền tố `nx-`, `diem-danh.css` tiền tố `dd-` | `ns_diem_danh_kiem.py` 8733 |
 | 8 Điểm, thứ hạng, bậc | `ns_diem.py`, `ns_diem_tc.py`, `ns_diem_cai.py`, `ns_diem_ghi.py`, `api_ns_diem.py` | `ns-diem.js` (`thu-hang`), `ns-diem-ve.js`, `ns-diem-phieu.js`, `ns-diem-cai.js` | `ns-diem.css` tiền tố `dg-` | `ns_diem_kiem.py` |
 

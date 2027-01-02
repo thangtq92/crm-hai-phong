@@ -48,6 +48,8 @@ Tháng này bán 500.000.000đ, đã giao xong 320.000.000đ, đang trên đư�
 
 Chỗ ghi "chưa có" nghĩa là dự án đó không có nguồn cho số này, không phải bằng 0.
 
+Cuối màn có dòng [[Chi phí lương tháng]]. Chưa duyệt lương thì đây là số tạm tính: công đã làm tới hôm nay, cộng ngày lễ và phép đã duyệt của cả tháng. Còn người chưa có mức lương thì dòng này ghi rõ chưa gồm mấy người.
+
 ### Khi một dự án chưa gửi được số
 
 CRM không coi số chưa lấy được là 0. Bạn sẽ thấy:

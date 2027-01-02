@@ -38,7 +38,7 @@ tk | [[Tài khoản CRM]] | Nối với tài khoản của người đó. Chưa 
 phong | [[Phòng chính]] | Người chưa chọn quản lý riêng thì theo trưởng phòng.
 chuc | [[Chức danh]] | Chọn trong danh sách chung. Chưa có thì thêm ở nút Chức danh.
 ql | [[Quản lý trực tiếp]] | Người này duyệt đơn và xem công.
-vao | [[Ngày vào làm]] | Phép năm tính từ ngày này, nhập cho đúng.
+vao | [[Ngày vào làm]] | Phép năm tính từ ngày này, nhập cho đúng. Rơi vào tháng đã chốt công thì CRM nhắc ngay khi lưu.
 cham | [[Phải chấm công hằng ngày]] | Bỏ chọn với người không cần chấm công.
 viec | Việc nhận người mới | Để chọn thì CRM tạo sẵn các việc cần làm, khỏi quên.
 :::
