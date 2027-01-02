@@ -116,7 +116,7 @@ Lãnh đạo đọc góp ý nguyên văn. Đừng ghi tên mình hay chuyện ch
 :::
 
 :::quan-ly
-Ban đầu phần này tắt. Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]], dòng [[Hỏi thăm hằng tháng]], nút [[Bật]]. Bật rồi cũng chưa hỏi ai: Chủ hệ thống hoặc Giám đốc phải tự mở từng đợt. Hai vai trò này đọc kết quả, đọc kết quả, rồi đăng một việc sẽ đổi trong {{trung_tam/hoi_tham.py:HAN_VIEC}} ngày để mọi người cùng thấy. Chưa đăng thì không mở được đợt sau.
+Ban đầu phần này tắt. Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]], dòng [[Hỏi thăm hằng tháng]], nút [[Bật]]. Bật rồi cũng chưa hỏi ai: Chủ hệ thống hoặc Giám đốc phải tự mở từng đợt. Hai vai trò này đọc kết quả, rồi đăng một việc sẽ đổi trong {{trung_tam/hoi_tham.py:HAN_VIEC}} ngày để mọi người cùng thấy. Chưa đăng thì không mở được đợt sau.
 :::
 
 ## Chỗ ghi Chưa có số là gì

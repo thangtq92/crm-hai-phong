@@ -4,7 +4,7 @@ hoi: Hôm nay phải đăng bài nào, ở đâu, ai duyệt?
 tom: Soạn một lần cho nhiều kênh, gửi duyệt, đăng đúng giờ rồi dán link bài.
 ai: marketing, quanly
 man: mkt-noi-dung
-tep: loi/web/js/marketing.js, loi/crm/marketing.py, loi/crm/api_marketing.py, loi/crm/page_so.py
+tep: loi/web/js/marketing.js, loi/crm/marketing.py, loi/crm/api_marketing.py, loi/crm/page_so.py, loi/crm/mkt_sheet.py
 tiep: lam-video-phong-media, nghien-cuu-thi-truong, quang-cao-co-lai-khong
 ---
 Kênh bỏ trống vài ngày là người theo dõi quên mình. Màn Nội dung và kênh cho biết hôm nay còn thiếu bài nào, bài nào đang chờ duyệt, kênh nào ngưng đăng.
@@ -43,6 +43,8 @@ gui | [[Lưu và gửi duyệt]] | Bài chuyển sang người duyệt. Chưa xo
 :::
 
 CRM nhắc ngay khi bài có câu cấm, có giá tiền hoặc phần trăm giảm. Bài Facebook có số điện thoại hay địa chỉ cũng bị nhắc. Hai trang Facebook không nên dùng chung một đoạn chữ, cũng không nên đăng sát giờ nhau.
+
+Lịch đăng đang nằm ở Google Sheet thì bấm [[Nạp từ Sheet]], xem trước rồi nạp. Nạp lại bảng đó nhiều lần không sinh bài trùng. Bài đã sửa trong CRM thì giữ bản CRM, bài đã xóa không quay lại. Bạn không có quyền duyệt thì bài ghi Đã duyệt trong bảng sẽ vào ở Chờ duyệt.
 
 Người duyệt bấm vào bài để đọc. Chưa ổn thì trả lại và ghi lý do, người soạn sửa rồi gửi lại. Bài đã duyệt mà sửa nội dung thì phải duyệt lại.
 

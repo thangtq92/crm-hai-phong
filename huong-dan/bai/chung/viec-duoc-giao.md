@@ -4,7 +4,7 @@ hoi: Hôm nay sếp giao gì, việc nào phải làm trước?
 tom: Mở Việc của tôi. Nhận việc trong 30 phút, làm việc ưu tiên trước, xong thì gửi kèm kết quả.
 ai: moi_nguoi
 man: muc-tieu
-tep: trung_tam/viec_dv.py, trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/viec_ngay.py, trung_tam/web/js/viec-ngay.js
+tep: trung_tam/viec_dv.py, trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/viec_ngay.py, trung_tam/web/js/viec-ngay.js, trung_tam/tra_loi_tin.py, loi/web/js/chuong.js, loi/web/js/chuong-viec.js
 tiep: mot-ngay-voi-crm, thong-bao
 ---
 Việc giao miệng thì dễ quên, nhắn trong nhóm chat thì trôi. Trong CRM, việc được giao nằm một chỗ, có hạn và ghi rõ thế nào là xong.
@@ -33,7 +33,7 @@ Bận họp, đi gặp khách nên không kịp thì báo quản lý, họ bỏ 
 Mỗi sáng ngày làm việc, CRM gộp việc trễ, việc tới hạn hôm nay và ngày mai vào một tin chuông.
 
 :::luu-y
-Thấy không kịp hạn thì báo người giao sớm để họ dời. Người làm không tự đổi hạn được.
+Thấy không kịp hạn thì xin sớm. Bấm [[Xem việc]] ở tin báo việc trên chuông, chọn [[Xin lùi hạn]], chọn ngày mới và ghi lý do. Người duyệt việc đồng ý thì hạn mới đổi, bạn không tự đổi được. Việc từ kế hoạch của dự án thì không có nút này, bấm [[Hỏi lại]] để nhờ đổi hạn ở hạng mục.
 :::
 
 ## Việc chính trong ngày và chỗ đang vướng

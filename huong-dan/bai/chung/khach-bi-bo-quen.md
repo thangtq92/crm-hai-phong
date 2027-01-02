@@ -4,7 +4,7 @@ hoi: Có khách nào đang không ai chăm không?
 tom: Một ô ở màn Hiệu quả chăm lại chỉ ra ba kiểu khách bị bỏ quên, bấm vào là thấy danh sách.
 ai: truong_nhom, quanly
 man: cham-lai, khach
-tep: loi/web/js/ho-so.js, loi/web/js/khach-360.js, loi/crm/khach_360.py, loi/crm/khach_360_goi_y.py, loi/crm/api_quy_trinh.py, loi/web/js/khach-roi.js, loi/web/js/cham-lai.js, loi/web/js/quy-trinh.js, loi/web/js/viec.js, loi/web/js/khach.js, loi/web/js/mat-khach.js
+tep: loi/web/js/ho-so.js, loi/web/js/khach-360.js, loi/crm/khach_360.py, loi/crm/khach_360_goi_y.py, loi/crm/api_quy_trinh.py, loi/web/js/khach-roi.js, loi/web/js/cham-lai.js, loi/web/js/quy-trinh.js, loi/web/js/viec.js, loi/web/js/khach.js, loi/web/js/mat-khach.js, loi/crm/quyen.py, loi/crm/api_khach.py
 tiep: chia-khach-cu, doc-so-moi-sang
 ---
 Khách mất nhiều nhất không phải vì từ chối, mà vì không ai được nhắc gọi. CRM gom họ vào một ô tên [[Khách đang rơi khỏi quy trình]].
@@ -43,6 +43,12 @@ loc | [[Lọc]] | Lọc theo người phụ trách, trạng thái, việc quá h
 chon | Ô chọn | Đánh dấu nhiều khách rồi bấm [[Giao khách]]. Giao cho nhiều người thì ai đang ít khách nhận nhiều hơn.
 viec | [[Việc tiếp theo]] | Ô này trống là khách không ai được nhắc gọi.
 phu | [[Phụ trách]] | Người đang giữ khách.
+:::
+
+Mỗi lượt giao được tối đa {{loi/crm/api_khach.py:TOI_DA_CHON}} khách.
+
+:::luu-y
+Người có quyền [[Xóa khách]] xóa được hồ sơ tạo nhầm. Xóa là mất hẳn, không lấy lại từ màn này được. Khách đã có đơn thì không xóa được.
 :::
 
 ## Mở hồ sơ một khách

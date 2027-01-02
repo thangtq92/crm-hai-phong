@@ -94,6 +94,8 @@ xoa | [[Xóa]] | Chỉ ẩn ở phía bạn.
 
 Nhắn nhầm thì dùng Thu hồi. Muốn khung chat của mình gọn lại thì dùng Xóa. Cả hai đều không lấy lại được.
 
+Gõ sai thì bấm [[Sửa]] ở tin của mình, không cần thu hồi. Tin chuyển tiếp thì không sửa được. Tin giao việc đã có phiếu chi tiết mà việc chưa xong thì mở phiếu, hủy việc trước rồi mới thu hồi được tin.
+
 Công ty bật lời khen thì bảng thao tác có thêm nút [[Khen]], để khen người viết tin hoặc người đã làm xong việc trong tin. Cách khen xem [Trang của tôi](trang-cua-toi).
 
 Mỗi cuộc trò chuyện ghim được 5 tin. Ai trong nhóm cũng ghim được, còn bỏ ghim thì là người đã ghim hoặc trưởng nhóm. Nhắn riêng thì cả hai người đều bỏ được.
@@ -104,7 +106,9 @@ nut | Thanh thao tác | [[Chép]], [[Chuyển tiếp]], [[Thu hồi]], [[Xóa]] 
 huy | [[Hủy chọn]] | Trở lại nhắn tin.
 :::
 
-Chép nhiều tin thì mỗi tin có kèm tên người nhắn và giờ. Mỗi lần chọn được 50 tin, chuyển tiếp được 20 tin.
+Chép nhiều tin thì mỗi tin có kèm tên người nhắn và giờ. Mỗi lần chọn được 50 tin, chuyển tiếp được 20 tin, tới nhiều nhất 10 nơi.
+
+Tìm tin cũ: gõ vài chữ vào ô [[Tìm người, nhóm, tin]] ở đầu danh sách, không cần dấu. Chỉ tìm trong một cuộc trò chuyện thì mở cuộc đó, bấm hình kính lúp [[Tìm trong cuộc trò chuyện này]]. CRM chỉ tìm ở nơi bạn đang có mặt.
 
 :::luu-y
 Nút Thu hồi mờ đi khi trong các tin đã chọn có tin của người khác. Việc bạn chưa làm xong thì chưa xóa được, để không quên việc.

@@ -4,7 +4,7 @@ hoi: Nhận làm dự án cho khách là công ty, theo dõi ai làm, ai duyệt
 tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gán người làm và hạn. Mỗi hạng mục đi qua hai lần duyệt, nhìn một màn là biết đang chờ ai.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan, bao-cao-nguoi
-tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/crm/dv_nhap_nguoi.py, loi/crm/dv_nhap_ghi.py, loi/crm/dv_nhap_sua.py, loi/crm/dv_ben_khach.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_loc_ky.py, loi/web/js/dv-loc-ky.js, loi/crm/dv_bct_ky.py, loi/crm/dv_ky_hd.py, loi/crm/api_dv_mau.py, loi/crm/kho_mau.py, loi/web/js/dv-mau.js, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py, loi/crm/dv_roadmap.py, loi/crm/api_dv_roadmap.py, loi/web/js/dv-roadmap.js, loi/crm/dv_ai.py, loi/crm/dv_ai_doi.py, loi/crm/dv_ai_duyet.py, loi/crm/dv_ai_nhip.py, loi/crm/api_dv_ai.py, loi/web/js/dv-ai.js
+tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/crm/dv_nhap_nguoi.py, loi/crm/dv_nhap_ghi.py, loi/crm/dv_nhap_sua.py, loi/crm/dv_ben_khach.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_loc_ky.py, loi/web/js/dv-loc-ky.js, loi/crm/dv_bct_ky.py, loi/crm/dv_ky_hd.py, loi/crm/api_dv_mau.py, loi/crm/kho_mau.py, loi/web/js/dv-mau.js, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py, loi/crm/dv_roadmap.py, loi/crm/api_dv_roadmap.py, loi/web/js/dv-roadmap.js, loi/crm/dv_ai.py, loi/crm/dv_ai_doi.py, loi/crm/dv_ai_duyet.py, loi/crm/dv_ai_nhip.py, loi/crm/api_dv_ai.py, loi/web/js/dv-ai.js, loi/web/js/dv-ls-duyet.js
 tiep: phoi-hop-hai-ben, cong-doi-tac, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
@@ -63,7 +63,7 @@ Kế hoạch mới nhập thường chưa có người làm. Không cần mở t
 
 1. Ở [[Danh sách]], tích các hạng mục cùng giao cho một người.
 2. Bấm [[Giao, đặt hạn]] ở thanh hiện ra bên dưới.
-3. Chọn người làm, hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi. Chưa biết hạn vẫn giao được, đặt hạn sau. Việc đã giao và đã có hạn thì đổi được hạn, không xóa được.
+3. Chọn người làm, hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi. Chưa biết hạn vẫn giao được, đặt hạn sau. Việc đã giao và đã có hạn thì đổi được hạn, không xóa được. Lùi hạn thì phải ghi lý do, hạn gốc vẫn được giữ để đối chiếu.
 
 :::hinh dv-giao-loat Giao nhiều hạng mục cùng lúc
 nguoi | [[Người làm]] | Người này nhận phiếu giao việc ngay.
@@ -73,6 +73,8 @@ ok | [[Áp dụng]] | Có một hạng mục không hợp lệ thì cả loạt 
 :::
 
 Hạng mục đã xong trong số đã tích thì giữ nguyên người làm và hạn, để thành tích cũ không bị sửa. Người nhận từ ba việc một lượt chỉ có một chuông chung, và không bị đếm 30 phút phản hồi cho từng việc.
+
+Giao cho AI soạn nháp cũng bắt đầu từ hộp này, xem [Giao hạng mục cho nhân sự AI](giao-viec-cho-nhan-su-ai). Ban đầu phần đó đang tắt.
 
 ### Nhiều người làm chung một hạng mục
 
@@ -189,11 +191,26 @@ khach | Chờ khách | Phần đã gửi khách, cần nhắc khách trả lời
 viec | Nút duyệt và trả lại | Trả lại thì phải ghi lý do, người làm đọc được ngay trên phiếu.
 :::
 
-Khách im lặng thì hạng mục vẫn chờ, CRM không tự coi là đã duyệt. Muốn khách tự duyệt thì xem bài [Cổng đối tác](cong-doi-tac).
+Người duyệt phải khác người làm. Khách im lặng thì hạng mục vẫn chờ, CRM không tự coi là đã duyệt. Muốn khách tự duyệt thì xem bài [Cổng đối tác](cong-doi-tac).
 
 :::do
 Mỗi sáng mở màn Chờ duyệt, hoặc mục chờ duyệt ở Việc của tôi. Mọi người có quyền duyệt hạng mục đều thấy nút, không phải đợi đúng một người. Hàng Chờ Hải Phong trống nghĩa là không ai bên mình đang giữ chân dự án.
 :::
+
+### Xem lại lịch sử duyệt
+
+Ở màn Chờ duyệt, mở thẻ [[Lịch sử duyệt]] để biết bài hay bị trả vì đâu và ai đang để việc chờ lâu.
+
+:::hinh dv-ls-duyet Mọi lượt duyệt và trả sửa
+the | [[Lịch sử duyệt]] | Thẻ nằm cạnh danh sách đang chờ.
+kq | Hàng ô số | Tổng lượt, đã duyệt, trả sửa và thời gian chờ trung bình.
+dau | [[Duyệt ngay lần đầu]] | Thấp là đề bài chưa rõ, hoặc bài nộp vội.
+loc | Bộ lọc | Lọc theo người duyệt, người làm, kết quả, loại.
+nguoi | [[Theo người duyệt]] | Ai duyệt bao nhiêu, chờ bao lâu.
+ly | Cột lý do | Câu người duyệt đã ghi khi trả sửa.
+:::
+
+[[Chờ trung bình]] tính cả đêm và ngày nghỉ. Ô duyệt ngay lần đầu không tính phần khách duyệt.
 
 ### Nhiều cấp duyệt
 

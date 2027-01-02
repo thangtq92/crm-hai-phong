@@ -3,7 +3,7 @@ ten: Phòng Marketing, Phòng Media, Phòng Quảng cáo
 hoi: Đội Marketing, Media, Quảng cáo đang làm tới đâu, việc gì đang chờ tôi?
 tom: Ba đội agent, mỗi đội đi theo sáu bước, hai cổng duyệt. Màn này cho biết bước nào đang kẹt, việc nào chờ duyệt, ngành nào ra khách.
 ai: giam_doc
-man: phong-marketing
+man: phong-marketing, phong-quang-cao
 tep: trung_tam/mkt_gop.py, trung_tam/web/js/loc-da.js, trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, trung_tam/web/js/pmk-buoc.js, trung_tam/web/js/pmk-canh.js, trung_tam/web/js/luong-canh.js, loi/web/js/dv-tc.js
 tiep: khach-tu-landing, lam-video-phong-media
 ---

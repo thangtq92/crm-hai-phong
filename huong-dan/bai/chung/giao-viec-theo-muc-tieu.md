@@ -64,7 +64,7 @@ Mục tiêu quý: bán được nhiều hơn cho khách đã mua. Ba kết quả
 
 ### Trưởng phòng đề xuất mục tiêu
 
-Trưởng phòng và người quản lý trực tiếp có nút [[Đề xuất mục tiêu]] cho phòng mình, người mình quản lý. Giám đốc hoặc Chủ hệ thống bấm [[Duyệt]] thì mục tiêu mới có hiệu lực. Bấm [[Trả lại]] thì phải ghi cần sửa gì, người đề xuất sửa rồi gửi lại. Không ai tự duyệt đề xuất của mình.
+Trưởng phòng và người quản lý trực tiếp có nút [[Đề xuất mục tiêu]] cho phòng mình, người mình quản lý. Giám đốc hoặc Chủ hệ thống bấm [[Duyệt]] thì mục tiêu mới có hiệu lực. Bấm [[Trả lại]] thì phải ghi cần sửa gì, người đề xuất sửa rồi gửi lại. Không ai tự duyệt đề xuất của mình. Đề xuất có số của dự án mà Giám đốc không thuộc thì nhờ Chủ hệ thống duyệt. Nơi đó đã đủ {{trung_tam/mt_luu.py:TOI_DA}} mục tiêu trong kỳ thì phải bớt một mục tiêu trước.
 
 ## Bước 2: Nhìn mục tiêu có kịp nhịp không
 
@@ -162,6 +162,8 @@ Mở phiếu, bấm biểu tượng chia sẻ ở góc trên, chọn người ho
 Biểu tượng bên cạnh để chép link. Người mở link vẫn phải có quyền xem việc đó.
 
 Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn. Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
+
+Đúng hạn hiện tính theo ngày bạn bấm duyệt, không theo ngày nhân viên gửi duyệt. Việc không cần duyệt thì tính theo ngày báo xong. Duyệt trễ là việc bị tính trễ, nên duyệt ngay trong ngày.
 
 - Việc ai giao thì người đó duyệt. Giám đốc và Chủ hệ thống duyệt được mọi việc.
 - Hạng mục của dự án dịch vụ thì ai có quyền duyệt trong dự án đó đều có nút [[Duyệt]] ngay trên phiếu. Người làm thì không.

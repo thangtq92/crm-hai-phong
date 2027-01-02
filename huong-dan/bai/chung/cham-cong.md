@@ -73,6 +73,24 @@ bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì ng�
 Đổi giờ ca thì công của những tháng chưa chốt được tính lại theo giờ mới, đơn nghỉ cũng tính lại số công. Người có đơn đã duyệt nhận một tin báo, dù nhiều đơn. Báo cho mọi người trước khi đổi.
 :::
 
+Ca còn người đang làm thì chưa xóa được, chuyển họ sang ca khác trước. Ca mặc định không xóa được, chỉ sửa giờ.
+
+## Chỉ cho chấm công tại văn phòng
+
+Phần này nằm dưới cùng màn Ca làm việc, chỉ Chủ hệ thống đổi được. Ban đầu chưa bật, ai bấm ở đâu cũng được ghi.
+
+:::hinh ns-van-phong Khối Mạng văn phòng
+dung | [[Dùng mạng này làm mạng văn phòng]] | Chỉ bấm khi bạn đang ngồi ở công ty và nối wifi công ty.
+mang | Mạng bạn đang dùng | Địa chỉ mạng CRM đang thấy ở máy này.
+chi | [[Chỉ cho chấm công tại văn phòng]] | Thêm mạng xong mới bật được. Ai ở ngoài mạng đó thì không bấm bắt đầu, kết thúc được.
+:::
+
+1. Ngồi ở công ty, nối wifi công ty rồi bấm thêm mạng. Công ty có nhiều nơi thì tới từng nơi, làm lại bước này.
+2. Chỉ muốn biết ai bấm ở ngoài thì dừng ở đây. CRM ghi lần bấm đó là ngoài văn phòng.
+3. Muốn chặn hẳn thì bật công tắc. Báo mọi người trước khi bật.
+
+Người có đơn [[Làm ngoài]] đã duyệt thì hôm đó vẫn bấm được ở ngoài. Cả phòng bỗng bị ghi là ngoài văn phòng thì nhà mạng đã đổi địa chỉ, vào đây thêm lại mạng đang dùng.
+
 ## Xem gợi ý xếp ca
 
 Dự án đã nối tin nhắn khách thì Nhân sự, Chủ hệ thống và quản lý của dự án có thêm màn [[Gợi ý xếp ca]]. Giám đốc, Kế toán thấy dự án mình tham gia.

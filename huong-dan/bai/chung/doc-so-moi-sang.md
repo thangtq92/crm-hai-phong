@@ -4,7 +4,7 @@ hoi: Hôm nay công ty đang ổn hay đang có vấn đề?
 tom: Xem Dashboard theo thứ tự: việc cần xử lý, doanh thu, tỷ lệ chốt, rồi tới từng người. Cần biết vì sao thì mở Báo cáo.
 ai: quanly, giam_doc, truong_nhom
 man: dashboard, bao-cao
-tep: loi/web/js/dashboard.js, loi/web/js/db-quan-tri.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py
+tep: loi/web/js/dashboard.js, loi/web/js/db-quan-tri.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py, loi/web/js/bc-hieu-qua.js
 tiep: nhin-ca-cong-ty, vi-sao-so-khac-nhau, khach-bi-bo-quen
 ---
 Không cần mở hết báo cáo. Đi theo bốn câu hỏi dưới đây, câu nào có vấn đề mới bấm vào xem sâu.
@@ -64,6 +64,8 @@ Dự án Msmile có thêm phần Quản trị cho người xem được cả đ�
 
 Số quảng cáo của hôm nay thường chưa đủ. CRM ghi rõ và không so với kỳ trước.
 
+Báo cáo, tab Hiệu quả có thêm các số về tốc độ. [[Tỷ lệ chốt]] là phần khách mới trong kỳ đã có đơn, không tính đơn hủy, đơn hoàn. [[Đến cuộc gọi đầu]] và [[Đến đơn đầu]] cho biết khách phải chờ bao lâu. [[Gọi được]] và [[Làm đúng hẹn]] cho biết đội có theo sát hay không.
+
 ## Bước 3: Muốn biết vì sao, mở Báo cáo
 
 :::hinh so-bao-cao Đọc ba dòng máy rút ra trước khi xem biểu đồ
@@ -75,6 +77,8 @@ chu | [[Đáng chú ý]] | Khách đang kẹt nhiều nhất ở bước nào.
 :::
 
 Mấy dòng này nói rõ doanh thu đổi do số đơn hay do tiền mỗi đơn. Kỳ có ít đơn thì CRM không kết luận.
+
+Từng tab Doanh số, Khách hàng, Nhân sự, Hội thoại có bài riêng: [Đọc các tab Báo cáo](doc-cac-tab-bao-cao).
 
 :::vi-du
 Doanh thu tháng này tăng 31%, số đơn tăng 35%, tiền mỗi đơn giảm 3%. Nghĩa là đội bán được nhiều đơn hơn, nhưng mỗi khách mua ít đi một chút. Việc nên thử là mời khách mua thêm món.
