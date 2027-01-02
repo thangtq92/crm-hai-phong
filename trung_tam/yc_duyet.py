@@ -25,9 +25,10 @@ XONG = re.compile(r'^\s*Đã hoàn thành\b', re.I)
 _khoa = threading.Lock()  # mỗi lúc một lần tổng hợp
 
 
-# tieu: dòng đầu của hoi, trống là việc chưa có tiêu đề. nguoi, xin: người gửi và mức họ xin, chỉ có ở nguon='nv'. ly: vì sao không làm. lan: số lần người gửi sửa. bao: lúc đã báo xong. phien: link phiên Claude đã nhận việc, trống ở ngăn 'gui' là mới chép lệnh, chưa biết ai nhận
+# tieu: dòng đầu của hoi, trống là việc chưa có tiêu đề. nguoi, xin: người gửi và mức họ xin, chỉ có ở nguon='nv'. ly: vì sao không làm. lan: số lần người gửi sửa. bao: lúc đã báo xong. phien: link phiên Claude đã nhận việc, trống ở ngăn 'gui' là mới chép lệnh, chưa biết ai nhận. nhan, theo, ve: đội đã đọc việc chưa, xem yc_nhan.py
 COT_THEM = (('uu', 'INTEGER NOT NULL DEFAULT 3'), ('sua', "TEXT NOT NULL DEFAULT ''"), ('tieu', "TEXT NOT NULL DEFAULT ''"), ('loai', "TEXT NOT NULL DEFAULT ''"), ('nguoi', 'INTEGER'),
-            ('xin', 'INTEGER NOT NULL DEFAULT 0'), ('ly', "TEXT NOT NULL DEFAULT ''"), ('lan', 'INTEGER NOT NULL DEFAULT 0'), ('bao', "TEXT NOT NULL DEFAULT ''"), ('phien', "TEXT NOT NULL DEFAULT ''"), *Q.COT)
+            ('xin', 'INTEGER NOT NULL DEFAULT 0'), ('ly', "TEXT NOT NULL DEFAULT ''"), ('lan', 'INTEGER NOT NULL DEFAULT 0'), ('bao', "TEXT NOT NULL DEFAULT ''"), ('phien', "TEXT NOT NULL DEFAULT ''"), *Q.COT,
+            *((c, "TEXT NOT NULL DEFAULT ''") for c in ('nhan', 'theo', 've')))
 
 
 def khoi_tao():
@@ -37,9 +38,12 @@ CREATE TABLE IF NOT EXISTS yc_muc(
   luc TEXT NOT NULL, doi TEXT NOT NULL DEFAULT '', doi_boi INTEGER, gui TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS yc_tt ON yc_muc(tt, id);""")
     co = {r['name'] for r in nen.db().execute('PRAGMA table_info(yc_muc)')}
-    for cot, kieu in COT_THEM:
-        if cot not in co:  # dữ liệu tạo từ bản trước
-            nen.db().execute(f'ALTER TABLE yc_muc ADD COLUMN {cot} {kieu}')
+    with ghi() as d:  # trọn một giao dịch: máy tắt giữa chừng thì lần sau làm lại từ đầu
+        for cot, kieu in COT_THEM:
+            if cot not in co:  # dữ liệu tạo từ bản trước
+                d.execute(f'ALTER TABLE yc_muc ADD COLUMN {cot} {kieu}')
+        # việc do bản chưa biết cột theo giao, kể cả lúc quay về bản cũ: không biết đội đã đọc chưa nên không theo dõi
+        d.execute("UPDATE yc_muc SET nhan='bo' WHERE tt='gui' AND nhan<>'bo' AND (? OR phien='' OR phien<>theo)", ('nhan' not in co,))
     nen.db().execute('CREATE INDEX IF NOT EXISTS yc_nguoi ON yc_muc(nguoi, luc) WHERE nguoi IS NOT NULL')
     A.khoi_tao()
     G.khoi_tao()
@@ -214,7 +218,7 @@ def _loi_tu_gom():
 def danh_sach(tt, trang, moi, mot=None):
     """mot: chỉ lấy đúng mục đó, đang ở ngăn nào thì trả ngăn đó trong tt."""
     xong = json.dumps(sorted(_da_xong()))
-    bang = "(SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,uu,sua,tieu,loai,ly,lan,nguoi,tra,CASE WHEN tt IN('hang','gui') AND id IN(SELECT value FROM json_each(?)) THEN 'xong' ELSE tt END tt FROM yc_muc)"
+    bang = "(SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,nhan,uu,sua,tieu,loai,ly,lan,nguoi,tra,CASE WHEN tt IN('hang','gui') AND id IN(SELECT value FROM json_each(?)) THEN 'xong' ELSE tt END tt FROM yc_muc)"
     d = nen.db()
     dem = {r['tt']: r['n'] for r in d.execute(f'SELECT tt,COUNT(*) n FROM {bang} GROUP BY tt', (xong,))}
     if mot:
@@ -258,7 +262,7 @@ def dat(uid, ids, tt, lan=None, ly='', dau=None):
             raise Loi(f"{', '.join(cu[:5])}: đội vừa đổi câu hỏi, hoặc trang đang mở đã cũ. Tải lại, đọc rồi quyết", 409)
         if tt == 'loai' and nv and not ly:
             raise Loi('Ghi lý do không làm để người gửi biết')
-        d.execute("UPDATE yc_muc SET tt=?,doi=?,doi_boi=?,gui='',phien='',ly=CASE nguon WHEN 'nv' THEN ? ELSE '' END,tra=CASE WHEN ? THEN tra ELSE '' END,tra_dau=CASE WHEN ? THEN tra_dau ELSE '' END WHERE id IN(SELECT value FROM json_each(?))", (tt, luc, uid, ly if tt == 'loai' else '', *[tt in ('hang', 'tam')] * 2, json.dumps(ids)))
+        d.execute("UPDATE yc_muc SET tt=?,doi=?,doi_boi=?,gui='',phien='',nhan='',ly=CASE nguon WHEN 'nv' THEN ? ELSE '' END,tra=CASE WHEN ? THEN tra ELSE '' END,tra_dau=CASE WHEN ? THEN tra_dau ELSE '' END WHERE id IN(SELECT value FROM json_each(?))", (tt, luc, uid, ly if tt == 'loai' else '', *[tt in ('hang', 'tam')] * 2, json.dumps(ids)))
         if tt != 'moi':  # giữ dấu của câu đang hỏi: đội đổi câu hỏi thì quyết định này không còn tính
             d.executemany('UPDATE yc_muc SET tra_dau=? WHERE id=?', [(Q.dau(hoi[r['khoa']]) if r['khoa'] in hoi else '', r['id']) for r in ds if r['nguon'] == 'so'])
         G.ghi_doi(d, ds, tt, uid, luc)
@@ -287,7 +291,7 @@ def gui(u, ids):
         ds, luc = _cac_muc(d, ids), bay_gio()
         if any(r['tt'] not in ('hang', 'gui') for r in ds):
             raise Loi('Có mục chưa duyệt. Duyệt trước rồi mới giao đội')
-        d.execute("UPDATE yc_muc SET tt='gui',gui=? WHERE id IN(SELECT value FROM json_each(?))", (luc, json.dumps(ids)))
+        d.execute("UPDATE yc_muc SET tt='gui',gui=?,nhan='bo' WHERE id IN(SELECT value FROM json_each(?))", (luc, json.dumps(ids)))
         G.ghi_doi(d, ds, 'gui', u['id'], luc)
         nhat_ky(u['id'], 'Sổ yêu cầu', 'Lấy lệnh gửi Claude: ' + ', '.join(ma(r['id']) for r in ds))
     anh, phieu = A.cua([r['khoa'] for r in ds]), yc_phieu.cua(ds)
@@ -309,7 +313,7 @@ def cac_ma(ids, tran):
 
 @route('GET', '/tt/api/so-yeu-cau/duyet', vai=('chu',))
 def xem(x):
-    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, phien, uu, sua, tt, anh, quyet: {dong, hoi, de_xuat, dau}|null, tra: câu đã trả lời}], anh_tt:{dang, loi}, chep: [số việc mới chép lệnh, chưa có phiên, chỉ có ở ngăn gui, tối đa MOI_LAN], lo: [số việc nút Giao lấy khi chưa chọn gì], rieng: [mã việc CRM tự tạo nên không nằm trong lo, phải giao riêng], doi: số việc của đội phần mềm trong ngăn hang, gui (không tính việc làm ở dự án; chep, lo, rieng cũng vậy), ds còn có tl, xem yc_tl_ghi.gan, tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
+    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, phien, nhan: xem yc_nhan.py, uu, sua, tt, anh, quyet: {dong, hoi, de_xuat, dau}|null, tra: câu đã trả lời}], anh_tt:{dang, loi}, chep: [số việc mới chép lệnh, chưa có phiên, chỉ có ở ngăn gui, tối đa MOI_LAN], lo: [số việc nút Giao lấy khi chưa chọn gì], rieng: [mã việc CRM tự tạo nên không nằm trong lo, phải giao riêng], doi: số việc của đội phần mềm trong ngăn hang, gui (không tính việc làm ở dự án; chep, lo, rieng cũng vậy), ds còn có tl, xem yc_tl_ghi.gan, tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
     _quyen(x)
     tt, trang, moi = x.q.get('tt') or 'moi', so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
     if tt not in TT or not 1 <= trang <= 10_000 or not 1 <= moi <= S.MOI_TOI_DA:
