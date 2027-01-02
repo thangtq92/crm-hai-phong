@@ -126,6 +126,8 @@ with ns_du_an.May360(0) as m:
     kt('hộp duyệt: mục có khai kèm link, mục không khai thì không', [len(i['mo']) for i in g] == [2, 0], g)
     may('dang', moi={'ma': 'b' * 40, 'so': '9.3', 'tom': 'Thử', 'ghi': f'**Cập nhật**\n- Mục mới {D1}'})
     kt('đang đổi bản: không hỏi dự án, không có link', L.ra(L.tinh_trang(), U('a'))['moi']['gon']['moi'][0]['mo'] == [])
+    lech = '## 9.1, 01/01/2027 08:00\n\n**Cập nhật**\n- Không có [màn: don; dự án: mot]\n- Dòng thường\n- Đơn mới [màn: don; dự án: mot]\n'
+    kt('đọc có và không có phần khai: cùng số dòng, cùng vị trí', [B.tach(d)[0] for d in golive.doc_chu(lech, khai=True)[0]['moi']] == golive.doc_chu(lech)[0]['moi'] == ['Dòng thường', 'Đơn mới'], golive.doc_chu(lech, khai=True))
     h = golive.xem(type('X', (), {'user': U('a')}))['ds'][0]
     kt('Lịch sử Golive: link đúng vị trí dòng, chữ vẫn không có phần khai', [i['duong'] for i in h['link']['moi'][0]] == ['/mot/#don'] and [i['duong'] for i in h['link']['sua'][0]] == ['/mot/#khach'] and 2 not in h['link']['moi'] and '[màn' not in json.dumps(h, ensure_ascii=False), h)
 

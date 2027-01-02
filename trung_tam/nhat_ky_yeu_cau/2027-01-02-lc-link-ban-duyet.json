@@ -10,7 +10,7 @@
   "ma": "viec/lc-link-ban-duyet",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "(Ảnh hộp Duyệt bản mới.) Phát triển thông báo. Khi có thông báo duyệt gắn thêm link chức năng vào các update mới tương ứng để tôi bấm vào tiện theo dõi.",
   "phieu": {
    "muc_tieu": "Người duyệt bấm từ từng mục cập nhật là tới đúng màn vừa đổi, không phải tự tìm trong menu",
@@ -35,10 +35,10 @@
    ],
    "vi_du": "Mục Việc chờ làm có ngăn Chưa ai làm có nút Phòng Lập trình, bấm là mở /admin#phong-lap-trinh ở thẻ mới"
   },
-  "ket_qua": "",
-  "loai_vd": "",
-  "van_de": "",
-  "giai_phap": "",
+  "ket_qua": "Mỗi mục ở hộp Duyệt bản mới có nút mở đúng màn vừa đổi ở thẻ mới; màn chưa có thì ghi Có sau khi lên. Lịch sử Golive cũng có link để xem lại sau khi lên. Chỉ đưa link màn người xem mở được.",
+  "loai_vd": "hieu",
+  "van_de": "Hộp duyệt chỉ ghi nơi dùng bằng chữ, người duyệt phải tự tìm màn trong menu.",
+  "giai_phap": "Dùng lại phần khai màn, dự án ở cuối dòng ghi chú và phép tính quyền của tin báo bản mới, không đoán từ chữ.",
   "duyet": [],
   "tien_trinh": [
    {
@@ -47,16 +47,43 @@
    },
    {
     "ten": "Viết xong",
-    "luc": ""
+    "luc": "2027-01-02T10:50"
    },
    {
     "ten": "Kiểm độc lập",
-    "luc": ""
+    "luc": "2027-01-02T10:50"
    },
    {
     "ten": "Lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "ban": "14.3",
+  "phat_sinh": "Biểu tượng link không có ở Trung tâm, điện thoại tràn ngang: thấy khi chụp màn, đã sửa. Người kiểm thấy link lệch một dòng khi có dòng Không có kèm phần khai, đã sửa và có phép kiểm. Dự án đứng hẳn thì hộp duyệt chờ thêm 3 giây.",
+  "bai_hoc": "Ghép hai danh sách theo vị trí thì phải lọc cùng một điều kiện ở cả hai cách đọc.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phép tính link và bài kiểm",
+    "ket_qua": "phiên chính tự viết"
+   },
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết nút link, chỉnh điện thoại",
+    "ket_qua": "phiên chính tự viết, chụp 1280 và 390"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập, mở 134 link với ba dự án thật kho trống",
+    "ket_qua": "đạt bốn tiêu chí, 1 lỗi nhẹ và 4 điểm nhỏ; đã sửa lỗi và 1 điểm"
+   }
+  ],
+  "do": {
+   "moi": 388839,
+   "lai": 7223149,
+   "ra": 47875,
+   "luot": 38,
+   "agent": 1
+  }
  }
 ]

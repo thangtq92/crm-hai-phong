@@ -43,8 +43,9 @@ def doc_chu(chu, khai=False):
                     n = dang
             if not y or not n or KY_THUAT.search(t):
                 continue
-            t = re.sub(r'\*\*|`', '', t if khai else KHAI.sub('', t)).strip()
+            goc, t = t, re.sub(r'\*\*|`', '', KHAI.sub('', t)).strip()  # lọc trên chữ đã bỏ phần khai: hai cách đọc luôn cùng vị trí dòng
             if t and t.lower().rstrip('.') not in ('không có', 'không', 'chưa có') and not t.lower().startswith(('không có lỗi', 'không có tính năng')):
+                t = re.sub(r'\*\*|`', '', goc).strip() if khai else t
                 b[n].append(t[0].upper() + t[1:])
         kq.append(b)
     return kq
