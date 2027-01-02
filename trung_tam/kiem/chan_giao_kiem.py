@@ -44,6 +44,8 @@ with tempfile.TemporaryDirectory() as d:
             f.write(p)
     ok('dẫn tới tệp phiếu đủ thì được giao, tệp thiếu thì bị chặn', chay(goi(f'Đọc và làm theo {d}/du.md'))[0] == 0 and chay(goi(f'Đọc và làm theo {d}/thieu.md'))[0] == 2)
 ok('dẫn tới tệp không có thật thì bị chặn', chay(goi('Đọc và làm theo /khong/co/that.md'))[0] == 2)
+ok('dòng trống sau đề mục, xuống dòng kiểu Windows, mục con thì vẫn được giao', all(chay(goi(x))[0] == 0 for x in (
+    phieu(DU).replace('## You MUST\n', '## You MUST\n\n'), phieu(DU).replace('\n', '\r\n'), phieu(DU).replace('## You MUST\n', '## You MUST\n### Máy chủ\n'))))
 nhieu = [f'Sửa trung_tam/t{i}.py' for i in range(9)]
 ok('phiếu ôm quá 8 tệp mã thì bị chặn, bảo chia nhỏ', (r := chay(goi(phieu({**DU, 'phai': nhieu}))))[0] == 2 and 'Chia thành nhiều phiếu' in r[1])
 ok('đúng 8 tệp, hoặc tệp chỉ nằm ở mục cấm đụng, thì được giao', chay(goi(phieu({**DU, 'phai': nhieu[:8]})))[0] == 0 and chay(goi(phieu({**DU, 'khong': nhieu})))[0] == 0)

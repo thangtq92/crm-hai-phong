@@ -13,12 +13,13 @@ TRA_CUU = {'Explore', 'Plan', 'web-fetch', 'claude-code-guide', 'statusline-setu
 
 def thieu(chu):
     """Các mục một phiếu còn thiếu hoặc để trống. Rỗng là đủ."""
+    chu = chu.replace('\r\n', '\n')
     phan = chu[chu.find('<task id='):] if '<task id=' in chu else ''  # phần luật đứng trước cũng nhắc <task>, <examples>
     ra = []
     for m in MUC:
-        dong = re.search(r'(?m)^' + re.escape(m) + r'[ \t]*\n(.*)$', phan)
+        dong = re.search(r'(?m)^' + re.escape(m) + r'[ \t]*\n\s*(.*)$', phan)
         nd = dong[1].strip() if dong else ''
-        if not nd or nd.startswith(('##', '</')) or '[MISSING]' in nd:
+        if not nd or nd.startswith(('## ', '</', '<user_request>')) or '[MISSING]' in nd:
             ra.append(m)
     return ra
 
@@ -27,7 +28,7 @@ def qua_to(chu):
     """Các tệp mã nêu ở mục ## You MUST khi nhiều hơn TEP_TOI_DA. Mục MUST NOT không tính, vì đó là tệp cấm đụng."""
     m = re.search(r'(?ms)^## You MUST[ \t]*\n(.*?)(?=^## |\Z)', chu[chu.find('<task id='):] if '<task id=' in chu else '')
     ds = sorted(set(re.findall(r'(?<![\w./-])(?:[\w-]+/)*[\w-]+\.(?:py|js|css)\b', m[1]))) if m else []
-    return ds if len(ds) > TEP_TOI_DA else []
+    return ds if len(ds) > TEP_TOI_DA else []  # tính cả tệp chỉ đọc: đọc nhiều tệp cũng nặng như sửa
 
 
 def soat(vao, goc='.'):

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TEP = os.path.join(GOC, 'ban-cat', 'gon_ra.py')
@@ -40,7 +41,14 @@ with tempfile.TemporaryDirectory() as tam:
     ok('các phần khác của kết quả giữ nguyên', {k: v for k, v in moi.items() if k != 'stdout'} == {'stderr': 'cảnh báo nhỏ', 'interrupted': False, 'isImage': False})
     with open(tep, encoding='utf-8') as f:
         ok('bản đủ nằm ở tệp đã nêu, chỉ mình đọc được', f.read() == dai and (os.name == 'nt' or os.stat(tep).st_mode & 0o77 == 0))
-    ok('toàn dòng báo hỏng thì vẫn dưới trần và nói là còn nữa', len(s := chay(goi('SAI dòng hỏng\n' * 5000))[1]['updatedToolOutput']['stdout']) < 9000 and 'còn dòng báo hỏng nữa' in s)
+    ok('toàn dòng báo hỏng thì vẫn dưới trần và nói là còn nữa', len(s := chay(goi('\n'.join(f'SAI dòng hỏng {i}' for i in range(5000))))[1]['updatedToolOutput']['stdout']) < 9000 and 'dòng chắc hỏng' in s)
+    giua = lambda d: chay(goi('đầu\n' * 1500 + d + '\n' + 'cuối\n' * 1500))[1]['updatedToolOutput']['stdout']  # noqa: E731
+    mau = ('kiem_a.py: 9/10 đạt', '✗ lãi khác', 'LỆCH 5 đồng', 'ValueError: x', 'Exception: y', 'Killed', unicodedata.normalize('NFD', 'Đạt 3, hỏng 2'), 'TRẢ LẠI bản này')
+    ok('mọi kiểu dòng báo hỏng ở giữa đều hiện, kể cả chữ dấu rời', not (sot := [m for m in mau if unicodedata.normalize('NFC', m) not in giua(m)]) or sot)
+    ok('dòng đạt đủ thì không bị coi là hỏng', 'báo hỏng' not in giua('kiem_a.py: 10/10 đạt\n  Đạt   nhập sai khóa thì bị từ chối\nĐạt 21, hỏng 0'))
+    ok('trăm dòng Đạt có chữ sai không đẩy mất lỗi thật', 'SAI   LỖI THẬT' in giua('  Đạt   nhập sai khóa\n' * 100 + 'cảnh báo nhỏ\n' * 200 + '  SAI   LỖI THẬT'))
+    ok('chữ SAI giữa một dòng rất dài vẫn hiện', 'SAI ở giữa' in giua('x' * 15000 + ' SAI ở giữa ' + 'y' * 15000) and 'SAI ở giữa' in chay(goi('x' * 15000 + ' SAI ở giữa ' + 'y' * 15000))[1]['updatedToolOutput']['stdout'])
+    ok('dòng hỏng nằm đúng mép cắt thì còn nguyên', all('  SAI   ngay mép' in chay(goi('a' * (k - 1) + '\n  SAI   ngay mép\n' + 'b' * 20 + '\n' + 'c\n' * 6000))[1]['updatedToolOutput']['stdout'].replace('\nSAI', '\n  SAI') for k in range(2485, 2505)))
     cu = os.path.join(noi, 'cu.txt')
     open(cu, 'w').close()
     os.utime(cu, (time.time() - 3 * 86400,) * 2)

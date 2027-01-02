@@ -8,38 +8,57 @@ import os
 import re
 import sys
 import time
+import unicodedata
 
 TRAN, DAU, CUOI, LOI = 8000, 2500, 3500, 1500  # ký tự
 MOC_AGENT, MOC_PHIEN = (60, 100, 140), 250  # số lệnh. Phiên chính nhắc ở mỗi bội của MOC_PHIEN
 GIU = 2 * 86400  # tệp kết quả giữ hai ngày
 NOI = os.environ.get('HP_GON_RA') or os.path.join(os.path.expanduser('~'), '.cache', 'crm-hai-phong', 'ket-qua')
-HONG = re.compile(r'SAI|HỎNG|DỪNG|CẢNH BÁO|không đạt|Traceback|\w*Error\b|\bFAIL|\bfatal:|CONFLICT|Cần hỏi', re.I)
+# Dòng chắc là hỏng đứng trước, dòng chỉ nghi ngờ đứng sau. Thiếu dòng hỏng thì phiên tưởng là đạt, nên thà hiện thừa.
+CHAC = re.compile(r'^\W*(?:SAI|HỎNG|LỆCH|FAIL\w*|DỪNG)\b|[✗✘❌]|Traceback|\bfatal:|CONFLICT|\b\w*(?:Error|Exception)\b|\bKilled\b|Segmentation|hỏng [1-9]')
+NGHI = re.compile(r'SAI|HỎNG|LỆCH|DỪNG|CẢNH BÁO|không đạt|error|\bfail|TRẢ LẠI|TỪ CHỐI|Cần hỏi', re.I)
+PHAN = re.compile(r'(\d+)/(\d+) đạt')
+
+
+def _khop(d):
+    """(mức, chỗ khớp) của một dòng: 0 chắc hỏng, 1 nghi ngờ; None là không có gì."""
+    if m := CHAC.search(d) or next((x for x in PHAN.finditer(d) if x[1] != x[2]), None):
+        return 0, m.start()
+    if not re.match(r'\W*Đạt\b', d) and (m := NGHI.search(d)):
+        return 1, m.start()
+    return None
 
 
 def gon(chu, tep):
     """Bản rút gọn của chu; đủ chữ thì trả nguyên."""
     if len(chu) <= TRAN:
         return chu
-    giua, loi, dai = chu[DAU:-CUOI], [], 0
-    for d in giua.split('\n'):
-        if HONG.search(d):
-            d = d.strip()[:300]
-            if dai + len(d) > LOI:
-                loi.append('(còn dòng báo hỏng nữa, tìm trong tệp)')
-                break
-            loi.append(d)
-            dai += len(d)
-    return (chu[:DAU] + f'\n\n[... rút {len(giua)} ký tự ở giữa. Đủ {len(chu)} ký tự ở {tep}: tìm bằng grep -n hoặc sed -n đúng đoạn, đừng in lại cả tệp]\n'
-            + ('Dòng có thể báo hỏng trong phần bị rút:\n' + '\n'.join(loi) + '\n' if loi else '') + '[...]\n\n' + chu[-CUOI:])
+    dau, cuoi = chu.rfind('\n', 0, DAU) + 1 or DAU, chu.find('\n', len(chu) - CUOI) + 1  # cắt ở đầu dòng để không chẻ đôi một dòng
+    if not cuoi or len(chu) - cuoi < CUOI // 2:
+        cuoi = len(chu) - CUOI
+    thay, loi, dai = ([], []), [], 0
+    for d in chu[chu.rfind('\n', 0, dau) + 1:(chu.find('\n', cuoi) + 1 or len(chu))].split('\n'):
+        d = unicodedata.normalize('NFC', d).strip()
+        if k := _khop(d):
+            tu = max(0, k[1] - 100)
+            thay[k[0]].append(('…' if tu else '') + d[tu:tu + 300])
+    for d in dict.fromkeys(thay[0] + thay[1]):
+        if dai + len(d) > LOI:
+            loi.append(f'(còn nữa: {len(thay[0])} dòng chắc hỏng, {len(thay[1])} dòng nghi ngờ, tìm trong tệp)')
+            break
+        loi.append(d)
+        dai += len(d)
+    return (chu[:dau] + f'\n\n[... rút {cuoi - dau} ký tự ở giữa. Đủ {len(chu)} ký tự ở {tep}: tìm bằng grep -n hoặc sed -n đúng đoạn, đừng in lại cả tệp]\n'
+            + ('Dòng có thể báo hỏng quanh phần bị rút:\n' + '\n'.join(loi) + '\n' if loi else '') + '[...]\n\n' + chu[cuoi:])
 
 
 def luu(chu):
     os.makedirs(NOI, mode=0o700, exist_ok=True)
     for t in os.scandir(NOI):
-        if t.is_file(follow_symlinks=False) and t.name.endswith('.txt') and time.time() - t.stat().st_mtime > GIU:
+        if t.is_file(follow_symlinks=False) and t.name.endswith(('.txt', '.dem')) and time.time() - t.stat().st_mtime > GIU:
             os.remove(t.path)
     tep = os.path.join(NOI, hashlib.blake2b(chu.encode('utf-8', 'replace'), digest_size=8).hexdigest() + '.txt')
-    with os.fdopen(os.open(tep, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w', encoding='utf-8', errors='replace') as f:
+    with os.fdopen(os.open(tep, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, 'O_NOFOLLOW', 0), 0o600), 'w', encoding='utf-8', errors='replace') as f:
         f.write(chu)
     return tep
 
