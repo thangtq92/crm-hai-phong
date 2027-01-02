@@ -169,15 +169,20 @@ def _tim_kenh(kenh, ten, nen):
     return next((k for k in cung if bo_dau_cau(k['ten']) == b), None) or next((k for k in cung if len(b) > 6 and (bo_dau_cau(k['ten']) in b or b in bo_dau_cau(k['ten']))), None)
 
 
-def _chay(db, user, dl, ghi):
-    """Dùng chung cho xem trước (ghi=False) và nạp. Trả các mục đếm."""
+def _dang_cu(g, nay):
+    """Sheet ghi Đã đăng và giờ hẹn đã qua, hoặc không ghi giờ: bài đăng từ trước khi vào CRM."""
+    return g['tt'] == 'Đã đăng' and _hen(g['hen'], '00:00') <= nay[:16]
+
+
+def _chay(db, user, dl, ghi, ca_cu=False):
+    """Dùng chung cho xem trước (ghi=False) và nạp. Trả các mục đếm. Bài cũ đã đăng mà người nạp không duyệt được thì không tự vào Chờ duyệt: đếm ở da_dang để hỏi, ca_cu là đã đồng ý."""
     co_quyen, nay, cam, muc = quyen.co(user, 'mkt_duyet'), bay_gio(), mk.cau_cam(db), []
     minh = mk.tu_duyet(db, {'nguoi': user['id']}, user['id'])  # bài mới nạp đứng tên người nạp
     kenh = rows(db.execute('SELECT * FROM mkt_kenh ORDER BY thu_tu,id'))
     for ma, ten in (('bd', 'Bài đăng'), ('yt', 'YouTube')):
         if dl[ma] is None:
             continue
-        ds, dem, bao, ha, cam_n, kenh_moi, khong_link = dl[ma], dict(moi=0, doi=0, giu=0, bo=0), [], 0, 0, [], 0
+        ds, dem, bao, ha, cam_n, kenh_moi, khong_link, cho_hoi = dl[ma], dict(moi=0, doi=0, giu=0, bo=0), [], 0, 0, [], 0, 0
         co = [{**b, 'goc': json.loads(b['goc'])} for b in rows(db.execute('SELECT * FROM mkt_bai WHERE nguon=?', (ma,)))]
         dang = {}
         for r in rows(db.execute('SELECT d.* FROM mkt_dang d JOIN mkt_bai b ON b.id=d.bai_id WHERE b.nguon=?', (ma,))):
@@ -190,6 +195,10 @@ def _chay(db, user, dl, ghi):
             goc, co_doi, bid = {k: d.get(k, '') for k in O_BAI}, False, cu and cu['id']
             cua_minh = not cu or cu['nguoi'] == user['id']
             duyet = co_quyen and not (cua_minh and minh == 'chan')
+            hoi = not duyet and not ca_cu
+            if hoi and not cu and d['kenh'] and all(_dang_cu(g, nay) for g in d['kenh']):  # cả bài là bài cũ: không tạo bài trống
+                cho_hoi, dem['bo'] = cho_hoi + len(d['kenh']), dem['bo'] + 1
+                continue
             if cu:
                 doi, _ = _tach(cu, cu['goc'], goc, O_BAI)
                 co_doi = bool(doi)
@@ -206,13 +215,19 @@ def _chay(db, user, dl, ghi):
                     if ghi:
                         k['id'] = chen(db, 'mkt_kenh', dict(ten=k['ten'], nen=k['nen'], thu_tu=len(kenh)))
                     kenh.append(k)
+                cu_dang = _dang_cu(g, nay)
                 g = {**{o: g.get(o, '') for o in O_DANG}, 'tt': g['tt'], 'dang': g['dang'], 'hen': _hen(g['hen'], (k['gio'] or '11:30').split(',')[0])}
                 goc_d, r = {o: g[o] for o in (*O_DANG, 'tt', 'dang')}, dang.get((bid, k['id'])) if cu else None
                 gc = json.loads(r['goc']) if r else {}
                 doi_d = {} if not r or r['trang_thai'] == 'Đã đăng' else _tach(r, gc, g, O_DANG)[0]
                 tt, doi_nd = g['tt'], bool(set(doi_d) - {'hen'} or cu and 'link' in doi)
                 san = co_quyen and r and r['trang_thai'] == 'Đã duyệt' and not doi_nd  # người khác đã duyệt đúng bản này, chỉ còn ghi Đã đăng
-                if tt in ('Đã duyệt', 'Đã đăng') and not duyet and not san:
+                if hoi and cu_dang and not san and (not r or r['trang_thai'] == 'Chưa đăng'):
+                    cho_hoi += 1
+                    if not r:
+                        continue
+                    tt, goc_d['tt'] = r['trang_thai'], gc.get('tt', '')  # giữ nguyên, nhớ trạng thái Sheet cũ để lần sau còn hỏi
+                elif tt in ('Đã duyệt', 'Đã đăng') and not duyet and not san:
                     tt, ha = 'Chờ duyệt', ha + (not r or r['trang_thai'] in ('Chưa đăng', 'Chờ duyệt'))
                 sach_ = not mk.soi(g['tieu_de'] + '\n' + g['caption'], cam, k['nen'])
                 if tt in ('Chờ duyệt', 'Đã duyệt') and (not sach_ or not link or not g['caption'] or not g['hen']):
@@ -249,12 +264,19 @@ def _chay(db, user, dl, ghi):
             bao.append(f"Thêm kênh mới: {', '.join(kenh_moi)}. Vào tab Kênh để đặt chỉ tiêu")
         if ha:
             bao.append(f'{ha} bài ghi Đã duyệt hoặc Đã đăng trong Sheet, vào CRM ở Chờ duyệt. Người có quyền duyệt bấm duyệt trong CRM')
+        if cho_hoi:
+            bao.append(f'{cho_hoi} bài cũ Sheet ghi Đã đăng nhưng chưa ai duyệt trong CRM, chưa đưa vào Chờ duyệt. Muốn đưa vào thì chọn lúc nạp')
         if cam_n:
             bao.append(f'{cam_n} bài có câu cấm, giá hoặc số điện thoại, cần sửa trước khi duyệt')
         if khong_link:
             bao.append(f'{khong_link} bài chưa có link tư liệu https')
-        muc.append(dict(ten=ten, **dem, canh_bao=bao))
+        muc.append(dict(ten=ten, **dem, canh_bao=bao, da_dang=cho_hoi))
     return muc
+
+
+def _nap_bai(viet, user, dl, k):
+    with viet() as db:
+        return _chay(db, user, dl, True, k.get('da_dang') == 'cho_duyet'), {}
 
 
 def _xem(ham):
@@ -322,6 +344,6 @@ def _chay_chi(db, user, dl, ghi):
 
 
 # Hai link riêng vì bảng bài đăng và bảng YouTube thường nằm ở hai Sheet; cùng một Sheet thì nối link nào cũng đọc đủ
-google_sheet.dang_ky('mkt_bai', 'mkt-noi-dung', doc, _xem(_chay), _nap(_chay))
-google_sheet.dang_ky('mkt_yt', 'mkt-noi-dung', doc, _xem(_chay), _nap(_chay))
+google_sheet.dang_ky('mkt_bai', 'mkt-noi-dung', doc, _xem(_chay), _nap_bai)
+google_sheet.dang_ky('mkt_yt', 'mkt-noi-dung', doc, _xem(_chay), _nap_bai)
 google_sheet.dang_ky('mkt_chi', 'mkt-quang-cao', doc_chi, _xem(_chay_chi), _nap(_chay_chi))

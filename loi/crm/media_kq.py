@@ -130,8 +130,8 @@ def duyet(x, b):
     db, uid = x.db, x.user['id']
     if v['buoc'] != M.XEM or k['tt'] != CHO:
         raise Loi('Phiên bản này không còn chờ duyệt', 409)
-    if media_kb.tu_lam(x, k['boi']):
-        raise Loi('Người làm không tự duyệt video của mình. Nhờ người duyệt khác', 403)
+    if media_kb.tu_lam(x, k['boi'], v):
+        raise Loi('Người làm, người tạo và người đang giữ không tự duyệt video của mình. Nhờ người duyệt khác', 403)
     if not k['link']:
         raise Loi('Phiên bản này chưa có link video nên chưa duyệt được')
     nguon = doc_nguon(b.get('nguon'))
@@ -202,7 +202,7 @@ def tao_bai(x, k, v, b):
     ngay, gio = doc_ngay(b.get('ngay') or v['han'], 'Ngày đăng', False), doc_gio(b.get('gio'))
     if du_an.DV:
         from . import dv_bai
-        i = dv_bai.luu(x, dict(ten=v['ten'], kenh=KENH_DV.get(v['kenh']) or KENH_DV.get(media_nghe.KENH.get(v['kenh'], {}).get('nen'), 'khac'), nd=cap or v['thong_diep'], thiet_ke=k['link'], ghi_chu=ghi_chu.strip(), viet_id=v['giu_id'], ngay=ngay, gio=gio), may=True)
+        i = dv_bai.luu(x, dict(ten=v['ten'], kenh=KENH_DV.get(v['kenh']) or KENH_DV.get(media_nghe.KENH.get(v['kenh'], {}).get('nen'), 'khac'), nd=cap or v['thong_diep'], thiet_ke=k['link'], ghi_chu=ghi_chu.strip(), viet_id=v['giu_id'], ngay=ngay, gio=gio), may=not cap)  # tự viết chữ đăng kèm thì là người soạn
     else:
         i = _bai_ban_le(db, uid, v, k, b.get('kenh'), cap, f"{ngay}T{gio or '09:00'}" if ngay else '', ghi_chu.strip())
     sua(db, 'md_kq', k['id'], dict(lich_id=i, lich_luc=bay_gio()))

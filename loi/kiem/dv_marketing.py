@@ -118,9 +118,37 @@ def kiem(t):
     ok('người soạn, người đổi tên người viết không tự duyệt; chỉ giao đề bài thì vẫn duyệt được', gui == [200] * 3 and [k[0] for k in kq] == [403, 403, 200] and nut == [set(), set(), {'duyet', 'tra'}] and 'tự duyệt' in kq[0][1]['loi'], (gui, kq, nut))
     ok('huy hiệu chờ duyệt không đếm bài mình không duyệt được', cho == [1, 3], cho)
     ok('người duyệt khác duyệt được', b.post('dv/bai/buoc', id=d1, viec='duyet')[0] == 200)
+    # Ai sửa chữ thì thành người soạn, kể cả khi bài đã có chữ. Người viết cũ không mất tên khi bị đổi
+    mot_ = lambda m, i: m.get('dv/bai/mot', id=i)[1]  # noqa: E731
+    d4 = moi(a, 'dv/bai', ten='Sửa chữ', nd='Chữ của a', viet_id=A, **bai_)
+    ql.post('dv/bai', id=d4, ten='Sửa chữ', nd='Chữ quản lý viết lại', viet_id=A, **bai_)
+    a.post('dv/bai/buoc', id=d4, viec='gui')
+    r = ql.post('dv/bai/buoc', id=d4, viec='duyet')
+    ok('người sửa chữ sau cùng không tự duyệt', r[0] == 403 and not {'duyet', 'tra'} & set(mot_(ql, d4)['nut']), r)
+    ok('nút Duyệt ẩn thì màn có lý do, người duyệt được thì không', 'sửa' in mot_(ql, d4).get('khoa_duyet', '') and mot_(b, d4).get('khoa_duyet') == '' and 'quyền duyệt' in mot_(a, d4).get('khoa_duyet', ''), (mot_(ql, d4).get('khoa_duyet'), mot_(a, d4).get('khoa_duyet')))
+    ok('bài chưa gửi duyệt thì không hiện lý do', mot_(ql, moi(ql, 'dv/bai', ten='Còn nháp', viet_id=A, **bai_)).get('khoa_duyet') == '')
+    ok('người không đụng vào chữ thì duyệt được', b.post('dv/bai/buoc', id=d4, viec='duyet')[0] == 200)
+    d5 = moi(b, 'dv/bai', ten='Người viết cũ', nd='Chữ của b', viet_id=B, **bai_)
+    t.sql("UPDATE dv_bai SET soan='[]' WHERE id=?", d5)  # bài có từ trước khi có cột soan
+    ql.post('dv/bai', id=d5, ten='Người viết cũ', nd='Chữ của b', viet_id=A, **bai_)
+    ql.post('dv/bai/buoc', id=d5, viec='gui')
+    soan_ = lambda i: json.loads(t.sql('SELECT soan FROM dv_bai WHERE id=?', i)[0][0])  # noqa: E731
+    ok('đổi người viết: người viết cũ vẫn là người soạn, người đổi đứng sau cùng', soan_(d5) == [B, Q], soan_(d5))
+    ok('mọi người duyệt đều đã đụng vào: chỉ người đụng sau cùng không duyệt được, không ai kẹt', (ql.post('dv/bai/buoc', id=d5, viec='duyet')[0], b.post('dv/bai/buoc', id=d5, viec='duyet')[0]) == (403, 200))
+    d6 = moi(ql, 'dv/bai', ten='Chỉ đổi ngày', viet_id=A, **bai_)
+    a.post('dv/bai', id=d6, ten='Chỉ đổi ngày', nd='Chữ của a', viet_id=A, **bai_)
+    ql.post('dv/bai', id=d6, ten='Chỉ đổi ngày', nd='Chữ của a', viet_id=A, kenh='fb', ngay=ng(4))
+    ok('chỉ dời ngày đăng thì không thành người soạn', soan_(d6) == [A], soan_(d6))
+    t.sql('UPDATE users SET mau=1 WHERE id=?', B)
+    a.post('dv/bai/buoc', id=d6, viec='gui')
+    d7 = moi(ql, 'dv/bai', ten='Còn mình', nd='Chữ', viet_id=A, **bai_)
+    ql.post('dv/bai/buoc', id=d7, viec='gui')
+    ok('người duyệt khác chỉ là tài khoản mẫu thì không tính', 'duyet' in mot_(ql, d7)['nut'], mot_(ql, d7)['nut'])
+    t.sql('UPDATE users SET mau=0 WHERE id=?', B)
     t.sql('UPDATE users SET role=? WHERE id=?', vai_b, B)
     ok('không còn ai khác duyệt được thì tự duyệt như cũ', ql.post('dv/bai/buoc', id=d2, viec='duyet')[0] == 200)
-    t.sql(f'UPDATE dv_bai SET bo=1 WHERE id IN({d1},{d2},{d3})')
+    t.sql("UPDATE dv_bai SET bo=1 WHERE ten='Còn nháp'")
+    t.sql(f'UPDATE dv_bai SET bo=1 WHERE id IN({d1},{d2},{d3},{d4},{d5},{d6},{d7})')
 
     # ---------- Chỉ số ----------
     ok('chia tuần đúng', [K.so_tuan('2026-02'), K.so_tuan('2026-03'), K.cuoi_tuan('2026-03', 5), K.tuan_xong('2026-03', '2026-03-08'), K.tuan_xong('2026-03', '2026-03-07'), K.tuan_xong('2026-03', '2026-04-01'), K.tuan_xong('2026-03', '2026-02-28')] == [4, 5, 31, 1, 0, 5, 0])

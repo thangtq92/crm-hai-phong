@@ -12,6 +12,7 @@
   const chiTiet = b => html`${buocHinh(b)}
     ${b.tra ? html`<p class="nhac vang">${icon('canh')}<span><b>Cần sửa:</b> ${b.tra}</span></p>` : ''}${b.tre ? html`<p class="nhac vang">${icon('canh')}<span>Đã quá ngày đăng ${fmt.ngay(b.ngay)}.</span></p>` : b.gap ? html`<p class="nhac vang">${icon('dong_ho')}<span>${hanChu(b.ngay)} là đăng mà bài chưa duyệt.</span></p>` : ''}
     ${b.cam.length ? html`<p class="nhac vang">${icon('canh')}<span>Có câu cấm trong bài: ${b.cam.map((c, i) => html`${i ? ', ' : ''}<b>${c}</b>`)}</span></p>` : ''}
+    ${b.khoa_duyet ? html`<p class="nhac">${icon('khoa')}<span>${b.khoa_duyet}.</span></p>` : ''}
     ${b.nh && b.nh.tt !== 2 && b.tt < 5 ? canhKenh(b.nh) : ''}
     <div class="dv-viec">${nutBuoc(b)}${b.nut.includes('sua') ? html`<button type="button" class="nut" data-sua>${icon('sua')}Sửa</button>` : ''}${b.nut.includes('nhan') ? html`<button type="button" class="nut" data-nhan>${icon('chep')}Chép sang kênh khác</button>` : ''}${b.kenh === 'web' && App.duocVao('website') ? html`<button type="button" class="nut" data-len-web>${icon('may')}Lên website</button>` : ''}${b.nut.includes('bo') ? html`<button type="button" class="nut-icon" data-bo aria-label="Bỏ bài" title="Bỏ bài">${icon('xoa')}</button>` : ''}</div>
     ${b.nut.includes('chuyen') ? html`<div class="mk-chuyen" role="group" aria-label="Đang ở bước">${[0, 1, 2].map(i => html`<button type="button" data-toi="${i}" aria-pressed="${String(i === b.tt)}">${Mk.TT_BAI[i]}</button>`)}</div>` : ''}

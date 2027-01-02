@@ -129,6 +129,12 @@ def _cua(role, r):
     return _tinh(r[0]) if r else frozenset()  # vai trò lạ: không có quyền gì
 
 
+def nguoi_that(db, khoa):
+    """Tập người thật đang hoạt động có quyền này. Dùng để biết còn ai khác duyệt được không: tài khoản mẫu, tài khoản khóa không duyệt thay ai được."""
+    vai = {}
+    return {i for i, r in db.execute('SELECT id,role FROM users WHERE active=1 AND mau=0').fetchall() if khoa in (vai.get(r) or vai.setdefault(r, cua(db, r)))}
+
+
 def cua_nguoi(db, role, chu):
     """Quyền của người đang gọi. Chủ hệ thống có thêm quyền Chủ giữ, khi vai của họ đủ quyền đi kèm."""
     q = cua(db, role)

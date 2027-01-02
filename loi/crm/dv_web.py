@@ -152,6 +152,8 @@ def luu(x, b):
         d['chuyen_muc'] = json.dumps(list(dict.fromkeys(doc_int(c, 'Chuyên mục', 1) for c in b['chuyen_muc'] or [])))
     luc = _luc()
     ghi(x.db, h['id'], d | dict(updated=luc))
+    if any(k in d and d[k] != w[k] for k in ('tieu_de', 'mo_ta')):  # chữ hiện trên Google cũng là chữ của bài
+        x.db.execute('UPDATE dv_bai SET soan=? WHERE id=?', (bai.them_soan(h['soan'], x.user['id']), h['id']))
     M.nk(x.db, 'bai', h['id'], x.user['id'], 'Sửa phần website')
     return dict(updated=luc)
 

@@ -45,15 +45,21 @@
       try { await fn(); } catch (e) { if (nut.isConnected) { nut.disabled = false; nut.innerHTML = cu; } bao(e.message); if (/riêng tư/.test(e.message) && $('.sh-rieng', el)) $('.sh-rieng', el).open = true; }
       finally { ban = false; }
     };
+    /* Bài Sheet ghi Đã đăng mà chưa ai duyệt trong CRM: máy chủ chưa đưa vào, hỏi rồi mới nạp lượt nữa */
+    const hoiCu = async s => {
+      const n = (s.vua_nap || []).reduce((t, m) => t + (m.da_dang || 0), 0);
+      if (!n || !await App.hoi(`Đưa ${fmt.so(n)} bài cũ vào Chờ duyệt?`, { nut: 'Đưa vào Chờ duyệt', giaiThich: 'Sheet ghi các bài này đã đăng nhưng chưa ai duyệt trong CRM. Không đưa vào thì bài để nguyên, lần sau bấm lấy mới CRM hỏi lại.' })) return;
+      dat(await goi('nap', { loai, da_dang: 'cho_duyet' })); App.toast(`Đã đưa ${fmt.so(n)} bài vào Chờ duyệt`);
+    };
     const dat = s => { tt = s; veTT(); xong?.(s); };
     const kiem = () => { link = $('[data-sh-o]', el).value.trim(); if (!link) return bao('Dán link Google Sheet vào ô trên'); return chay($('[data-sh-xem]', el), 'Đang đọc Sheet...', async () => { const kq = await goi('xem', { loai, link }); kieu = kq.kieu; if (el.isConnected) xem ? xem(kq, link) : veXem(kq); }); };
     on(el, 'click', '[data-sh-xem]', kiem);
     on(el, 'keydown', '[data-sh-o]', (i, e) => { if (e.key === 'Enter') { e.preventDefault(); kiem(); } });
     on(el, 'click', '[data-sh-lui]', () => { if (!ban) veTT(); });
     on(el, 'click', '[data-sh-chep]', b => chay(b, 'Đang lấy mã...', async () => { ma ||= (await goi('ma', { loai })).ma; await App.chep(ma, 'Đã chép mã'); ve(b, html`${icon('xong')}Đã chép, bấm để chép lại`); b.disabled = false; }));
-    on(el, 'click', '[data-sh-nap]', b => chay(b, 'Đang nạp...', async () => { const s = await goi('nap', { loai, link, bat: $('[name=lich]', el).value }); link = ma = ''; dat(s); App.toast(kieu === 'cong_khai' && !s.bat ? 'Đã nạp xong. Nên tắt chia sẻ công khai của Sheet' : 'Đã nạp xong'); }));
+    on(el, 'click', '[data-sh-nap]', b => chay(b, 'Đang nạp...', async () => { const s = await goi('nap', { loai, link, bat: $('[name=lich]', el).value }); link = ma = ''; dat(s); App.toast(kieu === 'cong_khai' && !s.bat ? 'Đã nạp xong. Nên tắt chia sẻ công khai của Sheet' : 'Đã nạp xong'); await hoiCu(s); }));
     on(el, 'click', '[data-sh-moi]', b => chay(b, 'Đang lấy...', async () => {
-      try { const s = await goi('nap', { loai }), n = s.vua_nap.reduce((t, m) => t + m.moi + m.doi, 0); dat(s); App.toast(s.loi ? 'Có bảng chưa lấy được' : n ? `Đã lấy ${fmt.so(n)} dòng mới hoặc vừa đổi` : 'Sheet không có gì mới', s.loi ? 'loi' : undefined); }
+      try { const s = await goi('nap', { loai }), n = s.vua_nap.reduce((t, m) => t + m.moi + m.doi, 0); dat(s); App.toast(s.loi ? 'Có bảng chưa lấy được' : n ? `Đã lấy ${fmt.so(n)} dòng mới hoặc vừa đổi` : 'Sheet không có gì mới', s.loi ? 'loi' : undefined); await hoiCu(s); }
       catch (e) { try { tt = await api.get('/api/nhap_sheet', { loai }); veTT(); } catch { /* báo lỗi gốc là đủ */ } if (!tt.loi) throw e; }
     }));
     on(el, 'click', '[data-sh-lich]', b => { if (b.getAttribute('aria-pressed') !== 'true') App.lam(b, async () => { tt = await goi('lich', { loai, bat: b.dataset.shLich }); veTT(); }, 'Đã lưu'); });

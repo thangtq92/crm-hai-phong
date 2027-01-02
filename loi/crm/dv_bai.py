@@ -29,19 +29,43 @@ def lay(x, id_):
     return r
 
 
+def nguoi_duyet(db):
+    """Người thật duyệt được bài. Tài khoản mẫu, tài khoản khóa không tính."""
+    return quyen.nguoi_that(db, 'hm_duyet')
+
+
 def tu_lam(b, uid, duyet):
-    """Người này đang duyệt việc mình làm trong khi còn người khác duyệt được. Người làm là người viết, và người đã soạn hoặc đã đổi tên người viết (cột soan)."""
-    soan = set(json.loads(b['soan']))
-    return b['viet_id'] == uid and bool(duyet - {uid}) or uid in soan and bool(duyet - soan)
+    """Người này đang duyệt việc mình làm trong khi còn người khác duyệt được. Người làm là người viết và những người trong cột soan.
+    Mọi người duyệt đều là người làm thì chỉ người đụng vào sau cùng không duyệt được, để bài không bị kẹt."""
+    soan = json.loads(b['soan'])
+    lam = {b['viet_id'], *soan}
+    return uid in lam and (bool(duyet - lam) or uid == (soan[-1] if soan else b['viet_id']) and bool(duyet - {uid}))
+
+
+def them_soan(soan, *ai):
+    """Cột soan thêm người, người đụng vào sau cùng đứng cuối."""
+    ds = json.loads(soan)
+    for i in ai:
+        ds = [j for j in ds if j != i] + [i]
+    return json.dumps(ds)
 
 
 def _soan(cu, d, uid):
-    """Cột soan sau lần lưu này: thêm uid khi họ là người đưa nội dung vào bài còn trống, hoặc đổi tên người viết."""
-    co = lambda r: bool(r and (r['nd'] or r['thiet_ke']))  # noqa: E731
-    soan = set(json.loads(cu['soan'])) if cu else set()
-    if co(d) and not co(cu) or cu and cu['viet_id'] and d['viet_id'] != cu['viet_id']:
-        soan.add(uid)
-    return json.dumps(sorted(soan))
+    """Cột soan sau lần lưu này. Người soạn là ai đổi chữ, thiết kế, tên của bài đã có nội dung, hoặc đổi tên người viết. Người viết cũ của bài đã có nội dung vẫn là người soạn."""
+    if not cu:
+        return json.dumps([uid] if d['nd'] or d['thiet_ke'] else [])
+    co, doi_viet = bool(cu['nd'] or cu['thiet_ke']), bool(cu['viet_id']) and d['viet_id'] != cu['viet_id']
+    doi = doi_viet or any(d[k] != cu[k] for k in ('nd', 'thiet_ke')) or co and d['ten'] != cu['ten']
+    return them_soan(cu['soan'], *([cu['viet_id']] if doi_viet and co and cu['viet_id'] not in json.loads(cu['soan']) else []), *([uid] if doi else []))
+
+
+def khoa_duyet(b, x, duyet):
+    """Vì sao bài đang chờ duyệt mà người này không có nút Duyệt, '' là có nút hoặc bài chưa gửi duyệt."""
+    if b['tt'] != CHO or 'duyet' in duoc_lam(b, x.user, duyet):
+        return ''
+    if not x.co('hm_duyet') or not x.co('ghi'):
+        return 'Bài đang chờ người có quyền duyệt'
+    return f"Bạn {'là người viết bài này' if b['viet_id'] == x.user['id'] else 'đã sửa nội dung hoặc đổi người viết của bài này'} nên không tự duyệt được. Nhờ người duyệt khác"
 
 
 def duoc_lam(b, user, duyet):
@@ -123,9 +147,10 @@ def buoc(x, b):
     h, viec, db, uid = lay(x, b.get('id')), b.get('viec'), x.db, x.user['id']
     if viec != 'chuyen' and viec not in BUOC:
         raise Loi('Thao tác không hợp lệ')
-    if viec not in duoc_lam(h, x.user, dich_vu.nguoi_duyet(db)):
-        if viec == 'duyet' and h['tt'] == CHO and x.co('hm_duyet') and tu_lam(h, uid, dich_vu.nguoi_duyet(db)) or viec == 'duyet' and h['tt'] == CHO and h['viet_id'] == uid:
-            raise Loi('Người viết không tự duyệt bài của mình. Người đã soạn hoặc đổi tên người viết cũng vậy. Nhờ người duyệt khác', 403)
+    duyet = nguoi_duyet(db)
+    if viec not in duoc_lam(h, x.user, duyet):
+        if viec == 'duyet' and h['tt'] == CHO and x.co('hm_duyet') and tu_lam(h, uid, duyet) or viec == 'duyet' and h['tt'] == CHO and h['viet_id'] == uid:
+            raise Loi('Người viết không tự duyệt bài của mình. Người đã sửa nội dung hoặc đổi tên người viết cũng vậy. Nhờ người duyệt khác', 403)
         raise Loi(f'Bài đang ở bước "{TT[h["tt"]]}", hoặc bạn không có quyền làm bước này', 409)
     nd, ten = chuoi(b.get('nd'), 2000), BUOC.get(viec, '')
     d = {}
@@ -192,12 +217,12 @@ def nhan_ban(x, b):
 
 
 def trang_thai(x, ds):
-    """Thêm nut, tre (đáng lẽ đã đăng), gap (sắp tới ngày đăng mà chưa duyệt)."""
-    from . import dich_vu
-    duyet, nay = dich_vu.nguoi_duyet(x.db), hom_nay()
+    """Thêm nut, khoa_duyet (vì sao không có nút Duyệt), tre (đáng lẽ đã đăng), gap (sắp tới ngày đăng mà chưa duyệt)."""
+    duyet, nay = nguoi_duyet(x.db), hom_nay()
     han = cong_ngay(nay, NHAC)
     for b in ds:
         b['nut'] = duoc_lam(b, x.user, duyet)
+        b['khoa_duyet'] = khoa_duyet(b, x, duyet)
         del b['soan']  # chỉ để máy chủ xét nút
         b['tre'] = b['tt'] < DANG and bool(b['ngay']) and b['ngay'] < nay
         b['gap'] = b['tt'] < LICH and bool(b['ngay']) and nay <= b['ngay'] <= han

@@ -215,6 +215,13 @@ def _sheet(t, mkt, camp):
     ok('bài đã nạp từ trước giữ nguyên', lay('Luật A ') == {'một': ('Đã duyệt', uid, True), 'hai': ('Đã đăng', uid, True)}, lay('Luật A '))
     g.bang = {'Bai': hang('Luật B ', 'Đã duyệt', 'Đã đăng')}
     d = p('nap')[1]
+    ok('bài cũ Sheet ghi Đã đăng không tự vào Chờ duyệt, có đếm để hỏi', lay('Luật B ') == {'một': ('Chờ duyệt', None, False)} and d['vua_nap'][0]['da_dang'] == 1 and any('1 bài cũ' in s for s in d['vua_nap'][0]['canh_bao']), (lay('Luật B '), d))
+    d = p('nap')[1]
+    ok('chưa trả lời thì lần nạp sau vẫn hỏi, không tự vào', len(lay('Luật B ')) == 1 and d['vua_nap'][0]['da_dang'] == 1, d)
+    ok('xem trước có số bài cần hỏi', p('xem', link=LINK)[1]['muc'][0]['da_dang'] == 1)
+    t.sql("DELETE FROM mkt_dang WHERE caption LIKE 'Luật B %'")
+    t.sql("DELETE FROM mkt_bai WHERE chu_de='Bài Luật B'")
+    d = p('nap', da_dang='cho_duyet')[1]
     ok('còn người khác duyệt được: bài của chính người nạp về Chờ duyệt, có báo', lay('Luật B ') == {'một': ('Chờ duyệt', None, False), 'hai': ('Chờ duyệt', None, False)} and any('2 bài' in s and 'Chờ duyệt' in s for s in d['vua_nap'][0]['canh_bao']), (lay('Luật B '), d))
     t.sql("UPDATE mkt_dang SET trang_thai='Đã duyệt',duyet_boi=?,duyet_luc='2026-01-01T08:00:00' WHERE caption='Luật B một'", t.id2)
     g.bang = {'Bai': hang('Luật B ', 'Đã đăng', 'Đã đăng')}
@@ -224,6 +231,20 @@ def _sheet(t, mkt, camp):
     t.sql("UPDATE mkt_dang SET goc=replace(goc,'Đã đăng','Chưa đăng') WHERE caption='Luật B hai'")
     p('nap')
     ok('bài người khác viết thì người nạp duyệt được, ghi tên và có nhật ký', lay('Luật B ')['hai'] == ('Đã đăng', uid, True) and t.sql("SELECT COUNT(*) FROM nhat_ky WHERE viec='Duyệt bài đăng' AND chi_tiet LIKE '%Luật B%'")[0][0] == 1, lay('Luật B '))
+    g.bang = {'Bai': hang('Luật C ', 'Đã đăng', 'Đã đăng')}
+    g.bang['Bai'][2][8] = f'{hom_kia:%d/%m/%Y} 09:00'
+    n_bai = lambda: t.sql("SELECT COUNT(*) FROM mkt_bai WHERE chu_de='Bài Luật C'")[0][0]  # noqa: E731
+    d = p('nap')[1]
+    ok('mọi kênh của bài đều là bài cũ: không tạo bài trống', n_bai() == 0 and d['vua_nap'][0]['da_dang'] == 2 and d['vua_nap'][0]['moi'] == 0, d)
+    g.bang['Bai'][2][7] = g.bang['Bai'][2][10] = 'Chưa đăng'
+    p('nap')
+    g.bang['Bai'][2][7] = g.bang['Bai'][2][10] = 'Đã đăng'
+    d = p('nap')[1]
+    ok('bài đang Chưa đăng, Sheet đổi thành Đã đăng: giữ nguyên rồi hỏi', {v[0] for v in lay('Luật C ').values()} == {'Chưa đăng'} and d['vua_nap'][0]['da_dang'] == 2, (lay('Luật C '), d))
+    p('nap', da_dang={'a': 1})
+    ok('câu trả lời lạ thì coi như chưa trả lời', {v[0] for v in lay('Luật C ').values()} == {'Chưa đăng'})
+    d = p('nap', da_dang='cho_duyet')[1]
+    ok('đồng ý thì mới vào Chờ duyệt, hết câu hỏi', {v[0] for v in lay('Luật C ').values()} == {'Chờ duyệt'} and d['vua_nap'][0]['da_dang'] == 0, (lay('Luật C '), d))
     t.sql('UPDATE users SET role=? WHERE id=?', vai, t.id2)
     g.sv.shutdown()
 

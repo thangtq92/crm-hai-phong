@@ -79,6 +79,36 @@ def _tu_duyet(t):
     ql.post('media/kb/duyet', id=kb, dong_y=True)
     ql.post('media/kq', id=v, link=LINK.format('tuduyet3'))
     ok('Quản lý dự án tự duyệt được, như kịch bản', kq(ql, v)[2] is True and ql.post('media/kq/duyet', id=kq(ql, v)[0], nguon=NGUON)[0] == 200)
+    # Người tạo video, người đang giữ cũng là người làm, dù link do người khác dán
+    e, ide = _nguoi(t, 'chi-lam', 'phong-media', 'media_ghi', 'xem_het', 'ghi')
+    v = e.post('media/bai', ten='Video c giữ', han=ng(20), dang='review', nguyen_lieu=['canh_that'], **DE)[1]['id']
+    t.sql('UPDATE md_bai SET boi=?,giu_id=? WHERE id=?', ide, idc, v)
+    kb = _dung_kb(t, e, v)
+    e.post('media/kb/gui', id=v)
+    ko('kịch bản: người đang giữ không tự duyệt', c.post('media/kb/duyet', id=kb, dong_y=True), 403)
+    ok('kịch bản: màn biết ai bị chặn', (c.get('media/bai', id=v)[1].get('khoa_kb'), d.get('media/bai', id=v)[1].get('khoa_kb')) == ([kb], []), c.get('media/bai', id=v)[1].get('khoa_kb'))
+    ok('kịch bản: người ngoài việc duyệt được', d.post('media/kb/duyet', id=kb, dong_y=True)[0] == 200)
+    r = e.post('media/kq', id=v, link=LINK.format('tuduyet4'))
+    ok('người khác dán link video', r[0] == 200, r)
+    k = kq(d, v)[0]
+    ko('video: người đang giữ không tự duyệt', c.post('media/kq/duyet', id=k, nguon=NGUON), 403)
+    t.sql('UPDATE md_bai SET boi=?,giu_id=? WHERE id=?', idc, ide, v)
+    ko('video: người tạo không tự duyệt', c.post('media/kq/duyet', id=k, nguon=NGUON), 403)
+    ok('màn cũng ẩn nút với người tạo', kq(c, v)[2] is False and kq(d, v)[2] is True)
+    # Chỉ đếm người duyệt thật: tài khoản mẫu, tài khoản khóa không duyệt thay được
+    giu = [i for i, in t.sql('SELECT id FROM users WHERE active=1 AND id NOT IN(?,?)', idc, idd)]
+    t.sql(f"UPDATE users SET active=0 WHERE id IN({','.join(map(str, giu))})")
+    t.sql('UPDATE users SET mau=1 WHERE id=?', idd)
+    r = kq(c, v)[2]
+    t.sql('UPDATE users SET mau=0 WHERE id=?', idd)
+    hai = kq(c, v)[2]
+    # Hai người duyệt đều là người làm: người không dán link duyệt được, không ai bị kẹt
+    t.sql('UPDATE md_bai SET giu_id=? WHERE id=?', idd, v)
+    t.sql('UPDATE md_kq SET boi=? WHERE id=?', idc, k)
+    ket = kq(c, v)[2], kq(d, v)[2]
+    t.sql(f"UPDATE users SET active=1 WHERE id IN({','.join(map(str, giu))})")
+    ok('người duyệt còn lại là tài khoản mẫu thì coi như không có ai khác', (r, hai) == (True, False), (r, hai))
+    ok('hai người duyệt cùng làm video: đúng một người duyệt được', ket == (False, True), ket)
 
 
 def _bai(t, a, ida, b, idb, xem):
