@@ -319,12 +319,12 @@
   "loi/web/js/dv-ls-duyet.js": "42713a993bf1"
  },
  "dua-bai-len-website": {
-  "loi/web/js/dv-web.js": "c9d303ced000",
+  "loi/web/js/dv-web.js": "b9bdd0db1106",
   "loi/web/js/dv-web-noi.js": "33cdd8f99f68",
   "loi/web/js/dv-web-anh.js": "ca9681f4d9aa",
   "loi/web/js/dv-web-bai.js": "3de2809f0799",
   "loi/web/js/dv-web-do.js": "00260ee66ed2",
-  "loi/web/js/dv-web-kh.js": "c1ce81d4bddd",
+  "loi/web/js/dv-web-kh.js": "f6dfbfa3d2a0",
   "loi/web/js/dv-bai.js": "27a849017640",
   "loi/crm/dv_web.py": "e808e09c6748",
   "loi/crm/dv_web_chu.py": "188886430cea",
@@ -337,7 +337,7 @@
   "loi/crm/dv_web_cu.py": "83cf02d66382",
   "loi/crm/dv_web_doc.py": "5e0985adf2c2",
   "loi/crm/dv_web_do.py": "0a14fa82809c",
-  "loi/crm/dv_web_kh.py": "2dfad39ae34a",
+  "loi/crm/dv_web_kh.py": "ea623204ea35",
   "loi/crm/api_dv_web.py": "0674c41888ae"
  },
  "dung-chung-moi-du-an": {
@@ -622,7 +622,7 @@
  },
  "mot-ngay-voi-crm": {
   "loi/web/js/chuc-nang.js": "5ed001f83f35",
-  "trung_tam/tim_chuc_nang.py": "5f8003832758",
+  "trung_tam/tim_chuc_nang.py": "437848b72cf4",
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "2e9b2ecd1d5d",
   "loi/web/js/tro-ly.js": "03dc867064cc",
@@ -975,7 +975,7 @@
   "trung_tam/yc_phien_mo.py": "e0d665026245",
   "trung_tam/yc_quyet.py": "19f27e2b5b4f",
   "trung_tam/web/js/yc-tu-giao.js": "a8af2cb412e8",
-  "trung_tam/web/js/pl-chi-phi.js": "6d223266b0b6",
+  "trung_tam/web/js/pl-chi-phi.js": "966e3b7e11d1",
   "trung_tam/chi_phi.py": "2f426b912951",
   "trung_tam/chi_phi_dem.py": "44a4133eac83",
   "trung_tam/web/js/cau-truc-tinh-nang.js": "eeb47507ec22",
