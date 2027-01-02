@@ -70,8 +70,18 @@ def luu(x, b):
     return i
 
 
+def _khop_kem(con, kem):
+    """Người bấm chỉ đồng ý với những phụ lục đã nêu tên. Có phụ lục vừa thêm, vừa mở lại hay vừa dừng thì phải xem lại danh sách."""
+    if kem is not None and not (isinstance(kem, list) and len(kem) <= TOI_DA and all(type(i) is int for i in kem)):
+        raise Loi('Danh sách phụ lục chưa đúng. Mở lại hợp đồng rồi chuyển', 409)
+    if {c['id'] for c in con} != set(kem or ()):
+        ten = ', '.join(c['ten'] for c in con[:5]) + (f' và {len(con) - 5} phụ lục khác' if len(con) > 5 else '')
+        dau = 'Danh sách phụ lục vừa đổi. ' if kem else ''
+        raise Loi(dau + (f'Còn {len(con)} phụ lục chưa dừng theo: {ten}. Mở lại hợp đồng, xem đủ tên rồi xác nhận chuyển cùng' if con else 'Không còn phụ lục nào phải chuyển cùng. Mở lại hợp đồng rồi chuyển'), 409)
+
+
 def doi_tt(x, b):
-    """{id, tt, ly_do, updated, kem}. Gốc rời Hiệu lực mà còn phụ lục chưa dừng thì 409, gửi lại kèm kem: true để chuyển cùng."""
+    """{id, tt, ly_do, updated, kem}. Gốc rời Hiệu lực mà còn phụ lục chưa dừng thì phải gửi kem: [mã các phụ lục đã nêu cho người bấm]; lệch với danh sách lúc này thì 409, không chuyển gì."""
     h, tt, ly_do = M.lay(x.db, 'hd', b.get('id')), doc_int(b.get('tt'), 'Trạng thái', 0, HET), chuoi(b.get('ly_do'), 500)
     M.khop_ban(h, b, 'Hợp đồng')
     if tt == h['tt']:
@@ -81,8 +91,7 @@ def doi_tt(x, b):
     if tt == NHAP and x.db.execute('SELECT 1 FROM dv_dk_ky k JOIN dv_dk d ON d.id=k.dk_id WHERE d.hd_id=? LIMIT 1', (h['id'],)).fetchone():
         raise Loi('Đã có số từng kỳ, không đưa về nháp được')
     con = K.phu_luc_theo(x.db, h, tt)
-    if con and b.get('kem') is not True:
-        raise Loi(f'Còn {len(con)} phụ lục chưa dừng theo: {", ".join(c["ten"] for c in con[:3])}. Xác nhận chuyển cùng hợp đồng gốc', 409)
+    _khop_kem(con, b.get('kem'))
     if con and tt == NHAP and x.db.execute('SELECT 1 FROM dv_dk_ky k JOIN dv_dk d ON d.id=k.dk_id JOIN dv_hd h ON h.id=d.hd_id WHERE h.cha_id=? AND h.bo=0 LIMIT 1', (h['id'],)).fetchone():
         raise Loi('Phụ lục đã có số từng kỳ, không đưa về nháp được')
     if (h['tt'], tt) != (NHAP, HIEU_LUC) and len(ly_do) < 5:

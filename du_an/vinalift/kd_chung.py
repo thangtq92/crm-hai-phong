@@ -3,10 +3,11 @@
 Quyền: 'kinh-doanh' mở màn, 'kd_ql' thấy và chia mọi khách, 'kd_tien' thấy số tiền, 'kd_duyet' duyệt báo giá. Người chỉ có 'kinh-doanh' thấy khách mình phụ trách,
 khách có cơ hội hoặc phiếu bàn giao của mình. Ai được xem cả danh sách Khách mục tiêu thì ở đây cũng xem được cả, nhưng muốn sửa vẫn phải có quyền."""
 import datetime as dt
+import json
 import re
 from types import SimpleNamespace
 
-from crm import dv_abm as A, dv_mkt as M
+from crm import dv_abm as A, dv_mkt as M, quyen
 from crm.core import Loi, chuoi, cong_ngay, doc_int, hom_nay, one
 
 BUOC = ['Làm rõ nhu cầu', 'Giải pháp kỹ thuật', 'Báo giá', 'Đấu thầu, đàm phán', 'Thắng', 'Thua', 'Hoãn']
@@ -44,6 +45,12 @@ def la_ql(x):
 def can_ghi(x):
     if not x.co('ghi'):
         raise Loi('Bạn chỉ được xem', 403)
+
+
+def vo_chu(db, cot):
+    """(điều kiện, tham số): cột người giữ này chưa có ai thật sự làm được: để trống, đã nghỉ, hoặc vai trò không mở được màn Kinh doanh nên không thấy việc. Cấp quản lý phải chia lại. cot là hằng số nội bộ."""
+    mo = [v for v, in db.execute('SELECT DISTINCT role FROM users WHERE active=1') if 'kinh-doanh' in quyen.cua(db, v)]
+    return f'({cot} IS NULL OR {cot} NOT IN(SELECT id FROM users WHERE active=1 AND role IN(SELECT value FROM json_each(?))))', [json.dumps(mo)]
 
 
 def pv_khach(x):

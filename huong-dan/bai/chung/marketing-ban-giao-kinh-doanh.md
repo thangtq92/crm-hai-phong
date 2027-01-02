@@ -58,7 +58,7 @@ buoc | [[Chuyển bước]] | Thắng, thua, hoãn đều phải ghi lý do.
 - Báo giá có từng bản. Người lập không tự duyệt được bản của mình. Bản đã hết hiệu lực thì không ghi đã gửi được, lập bản mới.
 - Cần bảng thông số, video, bản dịch thì bấm [[Nhờ marketing]]. Yêu cầu hiện ở việc chờ của marketing.
 - Gửi báo giá hoặc thắng thì khách bên marketing tự lên giai đoạn tương ứng.
-- Một người nghỉ việc thì phiếu bàn giao, cơ hội đang mở, tài liệu đang làm sang người nhận. Chưa chọn người nhận thì trưởng phòng thấy ở việc chờ để chia lại.
+- Một người nghỉ việc thì phiếu bàn giao, cơ hội đang mở, tài liệu đang làm sang người nhận. Chưa chọn người nhận, hoặc người nhận chưa được mở màn Kinh doanh, thì trưởng phòng thấy ở việc chờ để chia lại.
 
 :::luu-y
 Giá ngoại tệ chưa ghi tỷ giá thì không cộng vào tổng. Màn luôn nói còn bao nhiêu cơ hội chưa tính được.

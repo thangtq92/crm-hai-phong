@@ -87,7 +87,7 @@
   "loi/crm/dv_cs.py": "138d2f9080ac",
   "loi/crm/dv_kpi.py": "35a224206940",
   "loi/crm/api_dv_ky.py": "57eb9dcf30f7",
-  "loi/web/js/dv-kpi.js": "0832ede02f03"
+  "loi/web/js/dv-kpi.js": "ff3f5bac9e66"
  },
  "chia-khach-cu": {
   "loi/crm/khach_cu.py": "b960c9405276",
@@ -105,7 +105,7 @@
  "cong-doi-tac": {
   "loi/web/js/dv-phoi-hop.js": "bd94ca5aec90",
   "loi/web/js/dv-chung.js": "58f77acb8aca",
-  "loi/web/js/dv-hop-dong.js": "4a069752bd02",
+  "loi/web/js/dv-hop-dong.js": "2adafd018b04",
   "loi/web/js/dv-kpi.js": "ff3f5bac9e66",
   "loi/web/js/dv-yeu-cau.js": "f7a385199a9d",
   "loi/crm/dv_ht.py": "1281ea3298b1",
@@ -304,7 +304,7 @@
   "loi/web/js/dv-web-bai.js": "3de2809f0799",
   "loi/web/js/dv-web-do.js": "00260ee66ed2",
   "loi/web/js/dv-web-kh.js": "c1ce81d4bddd",
-  "loi/web/js/dv-bai.js": "4c3c1b04dc01",
+  "loi/web/js/dv-bai.js": "ce5bcb26b631",
   "loi/crm/dv_web.py": "9ecbdb02250c",
   "loi/crm/dv_web_chu.py": "188886430cea",
   "loi/crm/dv_web_gui.py": "8ec4c6af4ebe",
@@ -405,13 +405,13 @@
   "loi/crm/dv_thu.py": "31435ba9cfd9",
   "loi/crm/dv_vuot.py": "e7d958d65eb5",
   "loi/web/js/dv-thu-tien.js": "ef404c19d269",
-  "loi/crm/dv_hd.py": "505ebd702bae",
+  "loi/crm/dv_hd.py": "aba7349cd370",
   "loi/crm/dv_hd_ky.py": "db90b4473384",
-  "loi/crm/dv_hd_doc.py": "158297c5a8c8",
+  "loi/crm/dv_hd_doc.py": "fa321fc42b70",
   "loi/crm/dv_hd_soi.py": "ac6a913427de",
   "loi/crm/api_dv_hd.py": "b784bdef7202",
   "loi/crm/dv_tep.py": "ec7fb7cd9bb9",
-  "loi/web/js/dv-hop-dong.js": "4a069752bd02"
+  "loi/web/js/dv-hop-dong.js": "2adafd018b04"
  },
  "ke-hoach-noi-dung": {
   "loi/web/js/marketing.js": "a1e362ae66ae",
@@ -561,12 +561,12 @@
   "du_an/vinalift/tinh_nang.json": "c3d6402fc5ca",
   "du_an/vinalift/kd_giao.py": "e160fbadd367",
   "du_an/vinalift/kd_co_hoi.py": "c097edce43b6",
-  "du_an/vinalift/kd_doc.py": "0316aba359db",
+  "du_an/vinalift/kd_doc.py": "0a0231e7583f",
   "du_an/vinalift/kd_360.py": "3e3ae07c5134",
   "du_an/vinalift/kd_phan_tich.py": "1cb02e584dfd",
-  "du_an/vinalift/kd_chung.py": "a3d5875800ca",
+  "du_an/vinalift/kd_chung.py": "6af3dc7b9083",
   "du_an/vinalift/kd_phieu.py": "71a0a257a6a5",
-  "du_an/vinalift/kd_bang_chung.py": "b88541c0241a",
+  "du_an/vinalift/kd_bang_chung.py": "0fad93e93f3f",
   "du_an/vinalift/web/js/kinh-doanh.js": "09dd38d39b9a",
   "du_an/vinalift/web/js/kd-co-hoi.js": "5cb762c82995",
   "du_an/vinalift/web/js/kd-khach.js": "4ef09f2d216d",
@@ -707,10 +707,10 @@
   "loi/crm/dv_nh_doc.py": "a6f90c5ecb14",
   "loi/web/js/dv-nh.js": "974ea32dd03a",
   "loi/web/js/dv-nh-mot.js": "396a1aa13d5b",
-  "loi/crm/dv_abm.py": "53740e8f0e5d",
+  "loi/crm/dv_abm.py": "58272089ca48",
   "loi/crm/dv_abm_cham.py": "82796215a284",
   "loi/crm/dv_abm_doc.py": "8d71db7e9033",
-  "loi/crm/dv_abm_nhap.py": "addbc23a10ea",
+  "loi/crm/dv_abm_nhap.py": "e37fd35e715e",
   "loi/web/js/dv-abm.js": "157f64c21689",
   "loi/web/js/dv-abm-mot.js": "5981d8fbe338",
   "loi/web/js/dv-abm-tra.js": "52f40ae8636a",
@@ -772,7 +772,7 @@
   "loi/crm/dv_lenh.py": "a7bb321c1257",
   "loi/crm/dv_sk_mau.py": "af48e82f5047",
   "loi/crm/api_dv_skill.py": "0bc623857c7e",
-  "loi/web/js/dv-skill.js": "8c6072a0c103"
+  "loi/web/js/dv-skill.js": "fbc990aa8e39"
  },
  "so-cuu-khach-thue": {
   "trung_tam/so_cuu.py": "ad2f556187c5",

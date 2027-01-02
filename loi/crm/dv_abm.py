@@ -31,17 +31,28 @@ TEN = {'ma': 'Mã', 'ten': 'Tên', 'nuoc': 'Nước', 'thi_truong': 'Thị trư�
        'bang_chung': 'Bằng chứng dùng được', 'lam_id': 'Người phụ trách', 'dt_id': 'Lãnh đạo đại diện', 'dt_chu': 'Lãnh đạo đại diện', 'cd_id': 'Chiến dịch', 'ghi_chu': 'Ghi chú'}
 DAI = {'ten': 200, 'nuoc': 80, 'thi_truong': 120, 'nhom': 160, 'vai': 120, 'nhu_cau': 2000, 'tieu_chuan': 2000, 'avl_chu': 200, 'bang_chung': 3000, 'dt_chu': 120, 'ghi_chu': 4000}
 
-LIEN_HE = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?<![\w/.,])(?:(?:\+|00)\d(?:[\s.()-]?\d){8,12}|0(?:[\s.()-]?\d){8,9}\d*)')  # email, số điện thoại bắt đầu bằng 0, 00 hoặc +
-KHONG_PHAI = re.compile(r'(?i)\b\d{1,2}([-./])\d{1,2}\1(?:19|20)\d\d\b(?![-.]?\d)|\b(?:mst|mã số thuế|tax (?:code|id))\W{0,3}\d[\d-]{8,13}')  # ngày tháng, mã số thuế công ty
+# Giữa hai chữ số được có tới ba dấu ngăn: "(090) 000 0001", "+84 (0) 900 000 001". Mọi phép lặp đều có chặn trên, riêng email chỉ bắt đầu ở đầu một cụm, nên chuỗi dài không làm chậm
+_N, _SO_VN = r'[\s.()–-]{0,3}', r'(?:[35789](?:[\s.()–-]{0,3}\d){8}|2(?:[\s.()–-]{0,3}\d){9})(?!\d)'  # di động 9 số, máy bàn 10 số, chưa kể số 0 hoặc 84 đứng đầu
+LIEN_HE = re.compile('|'.join((r'(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+',
+                               rf'(?<!\d)(?:(?:\+|00){_N}84{_N}(?:0{_N})?|0{_N}){_SO_VN}',  # kể cả viết dính chữ hay sau gạch chéo: Zalo09..., LH/09...
+                               rf'(?<![\d.,])84(?!\.)[\s()-]{{0,3}}(?:0{_N})?{_SO_VN}(?!\s?(?:đ\b|đồng|vn[dđ]|usd))',  # 84 không có dấu cộng; 84.900.000.001 đồng là tiền
+                               r'(?<!\d)\+\d(?:[\s.()-]{0,3}\d){8,12}', r'(?<![\w/.,])00[\s.-]?\d(?:[\s.()-]{0,3}\d){8,12}', r'(?<![\w/.,])0(?:[\s.()-]{0,2}\d){8,9}\d*')), re.I)
+KHONG_PHAI = re.compile(r'\b\d{1,2}([-./])\d{1,2}\1(?:19|20)\d\d\b(?![-.]?\d)'  # ngày tháng
+                        r'|\b(?:mst|msdn|mã số(?: thuế| doanh nghiệp| dn)?|mã doanh nghiệp|(?:giấy )?(?:đkkd|đăng ký kinh doanh)|tax (?:code|id)|business (?:code|id))(?: số)?\W{0,3}\d(?:[ .]?\d){9}(?:-?\d{3})?(?!\d)'  # mã số công ty: 10 số, chi nhánh thêm 3 số
+                        r'|\b(?:mã đơn(?: hàng)?|số đơn(?: hàng)?|đơn(?: đặt)? hàng|hợp đồng|hóa đơn|hoá đơn|số seri|serial|mã vạch|mã hàng)(?: số)?\W{0,3}(?:[a-z]{1,6}[-/]?)?\d{6,20}(?!\d)', re.I)  # mã đơn, mã chứng từ viết liền
+DUONG_DAN = re.compile(r'(?:https?://|www\.|(?<![\w.-])[\w-]+(?:\.[\w-]+)*\.(?:com|vn|net|org|jp|sg|io)/)[^\s,;]*', re.I)
+GOI_QUA = re.compile(r'zalo|wa\.me|whatsapp|viber|tel|phone|sdt|mobile', re.I)  # đường dẫn mở cuộc gọi, khung chat: số bên trong vẫn là số điện thoại
 
 
 def _ngoai_le(s):
-    return KHONG_PHAI.sub(lambda m: '_' * len(m[0]), s or '')
+    """Chữ cùng độ dài, che các con số chắc chắn không phải số điện thoại: ngày tháng, mã số công ty, mã đơn, mã bài trong đường dẫn."""
+    s = DUONG_DAN.sub(lambda m: m[0] if GOI_QUA.search(m[0]) else re.sub(r'\d', '_', m[0]), s or '')
+    return KHONG_PHAI.sub(lambda m: '_' * len(m[0]), s)
 
 
 def lien_he(s):
     """Các số điện thoại, email có trong chữ, viết liền để so được với nhau."""
-    return {re.sub(r'[\s.()-]', '', m[0]).lower() for m in LIEN_HE.finditer(_ngoai_le(s))}
+    return {re.sub(r'[\s.()–-]', '', s[m.start():m.end()]).lower() for m in LIEN_HE.finditer(_ngoai_le(s))}
 
 
 def bo_lien_he(s):
