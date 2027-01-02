@@ -117,6 +117,16 @@ with May(0) as m:
     so_hong.clear()
     G.mot_lan()
     kt('tải lại được thì có ngay ở nhịp sau, dù nhánh không đổi', G.bao_xong() == {33, 34} and not G.chua_doc())
+    SHA['claude/phien-a'] = '1' * 40
+    G.mot_lan()
+    dau = G.da_biet()['phien']['claude/phien-a']
+    SHA['claude/phien-a'] = '2' * 40
+    G.mot_lan()
+    sau = G.da_biet()['phien']['claude/phien-a']
+    G.mot_lan()
+    kt('nhánh của phiên Claude: mới gặp thì chưa biết lúc nào, đổi phần mã thì có giờ, không đổi thì giữ giờ cũ', dau['luc'] == '' and sau['luc'] >= dt.datetime.now().strftime('%Y-%m-%d') and G.da_biet()['phien']['claude/phien-a'] == sau, (dau, sau))
+    kt('đã từng đọc kho mã thì nhánh mới của phiên Claude là vừa có', G.phien_moi({'claude/a': '1', 'claude/b': '2'}, {'claude/a': {'sha': '1', 'luc': ''}}, {})['claude/b']['luc'] >= dt.datetime.now().strftime('%Y-%m-%d') and G.phien_moi({'claude/b': '2'}, {}, {})['claude/b']['luc'] == '')
+    kt('nhánh của phiên Claude không tự thành một việc ở Phòng Claude', 'claude/phien-a' not in G.da_biet()['nhanh'])
     hong[:] = [tai_ngoai.MatNoi('mất nối')]
     G.mot_lan()
     kt('GitHub hỏng thì giữ phần đã biết và nói chưa đọc được', G.bao_xong() == {33, 34} and G.chua_doc())

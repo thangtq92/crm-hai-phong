@@ -5,6 +5,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
@@ -32,6 +33,13 @@ with May(8767) as m:
     kt('chỉ việc chờ duyệt có mã để duyệt ngay', all(('id' in r) == (r['tt'] == 'moi') for r in v), v)
     kt('duyệt ngay từ thẻ, số đổi liền', q.post(D, {'viec': 'dat', 'ids': [v[0]['id']], 'tt': 'hang'})[0] == 200 and (lambda b: (b['moi'], b['duyet']) == (a['moi'] - 1, a['duyet'] + 1))(ai()))
     kt('giám đốc không duyệt được', m.nguoi('gd').post(D, {'viec': 'dat', 'ids': [90002], 'tt': 'hang'})[0] == 403)
+    # Ca thật 02/01/2027: 69 việc ghi đang làm mà không phiên nào làm
+    b = ai()
+    for i, phut in ((90010, 5), (90011, 300)):
+        g = time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(time.time() - phut * 60))
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,gui,phien,uu) VALUES(?,?,'tay','Việc đã giao','gui',?,?,'https://claude.ai/code/session_x',3)", (i, f'tay:ai{i}', g, g))
+    d = ai()
+    kt('việc giao lâu không dấu vết ai làm thì không đếm là đang làm, việc vừa giao thì có', d['dang'] - b['dang'] == 1, (b['dang'], d['dang']))
     s = p['may_chu']
     kt('Phòng Claude có số máy chủ, cùng số nơi với Sức khỏe hệ thống', set(s) == {'luc', 'phut', 'nguoi', 'canh_bao', 'muc', 'noi'} and len(s['noi']) == len(q.get(N)[1]['noi']) and s['muc'] in ('tot', 'canh', 'nguy'), s)
     kt('không lộ khóa', 'hpn_' not in json.dumps(a) and 'hpy_' not in json.dumps(a))

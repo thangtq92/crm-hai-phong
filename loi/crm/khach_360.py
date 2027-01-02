@@ -5,7 +5,7 @@ import json
 from collections import Counter
 
 from . import don_pos, du_an, khach_vang as kv, rules
-from .core import cong_ngay, hom_nay, rows
+from .core import cong_ngay, hom_nay, one, rows
 from .doanh_so import CHUA_LEN, CON_HIEU_LUC
 from .khach_360_chu import NGAI, QUAN_TAM, bien_the, che_so, ngai, quan_tam, so_do, tim_mau, tim_size
 from .khach_360_goi_y import ba_viec
@@ -35,22 +35,39 @@ def _don(db, cid):
     return ds
 
 
+CUA_KHACH = "(h.id IN(SELECT id FROM chat_hoi WHERE sdt<>'' AND sdt=?) OR h.don_id IN(SELECT id FROM orders WHERE customer_id=?))"  # hội thoại của một khách, tham số: số điện thoại, mã khách
+
+
+def lien_ket(h):
+    """Địa chỉ mở đúng hội thoại h ở Pancake."""
+    return f"https://pancake.vn/{h['page_id']}?c_id={h['id']}"
+
+
+def hoi_moi(x, c):
+    """Hội thoại để nhắn khách c: {id, page, lien_ket}, tin nhắn trước bình luận, mới nhất trước. None khi khách chưa nhắn hoặc hội thoại do người khác giữ."""
+    if not ch.co() or not x.co('tin-nhan'):
+        return None
+    thay, a = ch.thay(x)
+    h = one(x.db.execute(f"""SELECT h.id,h.page_id,COALESCE(p.ten,'') page FROM {ch.TU} LEFT JOIN chat_page p ON p.id=h.page_id
+        WHERE {CUA_KHACH} AND {thay} ORDER BY h.loai='INBOX' DESC,h.cap_nhat DESC LIMIT 1""", (c['phone'], c['id'], *a)))
+    return {'id': h['id'], 'page': h['page'], 'lien_ket': lien_ket(h)} if h else None
+
+
 def _hoi_thoai(x, c):
     """(các hội thoại người này được xem, số hội thoại của khách do người khác giữ). Cùng phạm vi với màn Tin nhắn khách: ch.thay()."""
     if not ch.co() or not x.co('tin-nhan'):
         return [], 0
     thay, a = ch.thay(x)
-    cua = '(h.id IN(SELECT id FROM chat_hoi WHERE sdt<>\'\' AND sdt=?) OR h.don_id IN(SELECT id FROM orders WHERE customer_id=?))'
     ds = rows(x.db.execute(f"""SELECT h.id,h.page_id,COALESCE(p.ten,'') page,h.loai,h.ten,h.psid<>'' anh,h.goc_luc,h.khach_luc,h.cho_tu,h.dot_tu,h.muc,h.dau,h.the,h.ad_id,{ch.DA_DON} co_don,{ch.CHUA_XONG} mo,
         (SELECT COUNT(*) FROM chat_tin m WHERE m.hoi_id=h.id) so_tin,a.luc ai_luc,a.den_luc,a.kq FROM {ch.TU} LEFT JOIN chat_page p ON p.id=h.page_id LEFT JOIN chat_ai a ON a.hoi_id=h.id
-        WHERE {cua} AND {thay} ORDER BY h.cap_nhat DESC LIMIT ?""", (c['phone'], c['id'], *a, TOI_DA_HOI)))
-    het = x.db.execute(f'SELECT COUNT(*) FROM {ch.TU} WHERE {cua}', (c['phone'], c['id'])).fetchone()[0]
-    con = x.db.execute(f'SELECT COUNT(*) FROM {ch.TU} WHERE {cua} AND {thay}', (c['phone'], c['id'], *a)).fetchone()[0]
+        WHERE {CUA_KHACH} AND {thay} ORDER BY h.cap_nhat DESC LIMIT ?""", (c['phone'], c['id'], *a, TOI_DA_HOI)))
+    het = x.db.execute(f'SELECT COUNT(*) FROM {ch.TU} WHERE {CUA_KHACH}', (c['phone'], c['id'])).fetchone()[0]
+    con = x.db.execute(f'SELECT COUNT(*) FROM {ch.TU} WHERE {CUA_KHACH} AND {thay}', (c['phone'], c['id'], *a)).fetchone()[0]
     for h in ds:
         k = h.pop('kq')
         h['ai'] = {**json.loads(k), 'luc': h['ai_luc'], 'cu': h['den_luc'] < h['khach_luc']} if k and h['den_luc'] >= h['dot_tu'] else None
         h['dau'], h['the'] = json.loads(h['dau']), [t[1] for t in json.loads(h['the'])]
-        h['lien_ket'] = f"https://pancake.vn/{h['page_id']}?c_id={h['id']}"
+        h['lien_ket'] = lien_ket(h)
     return ds, het - con
 
 

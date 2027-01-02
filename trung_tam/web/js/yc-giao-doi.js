@@ -10,7 +10,7 @@ const gdNut = (g, so) => gdDuoc(g) ? html`<button type="button" class="nut chinh
 const gdPhu = g => gdDuoc(g) ? html`<button type="button" class="nut-icon" data-goi-phu aria-haspopup="menu" aria-label="Cách khác" title="Cách khác">${icon('ba_cham')}</button>` : html`<button type="button" class="nut pld-gon" data-goi aria-label="Chép lệnh" title="Chép lệnh để tự dán">${icon('chep')}</button>`;
 const gdMenuPhu = (b, lam) => App.menu(b, [{ ten: 'Chép lệnh để tự dán', icon: 'chep', lam: () => App.lam(b, lam) }]);
 const GD_CODE = 'https://claude.ai/code';
-const gdLink = url => html`<a href="${url}" target="_blank" rel="noopener noreferrer">${url === GD_CODE ? 'Tìm phiên trên Claude' : 'Mở phiên đang làm'}</a>`;
+const gdLink = (url, chu = 'Mở phiên đang làm') => html`<a href="${url}" target="_blank" rel="noopener noreferrer">${url === GD_CODE ? 'Tìm phiên trên Claude' : chu}</a>`;
 /* nhan do yc_nhan.py ghi: '' chờ đội đọc, giờ là lúc đúng phiên đó đọc, 'mo' và 'la' là chưa rõ, 'bo' là không theo dõi */
 const gdDoc = n => n === 'bo' ? '' : n === 'mo' || n === 'la' ? html`<span class="tt chu-y" title="Mở phiên xem trước khi giao lại">Chưa rõ đội đọc chưa</span>` : html`<small class="mo so">${n ? `Đội đã đọc ${fmt.gio(n)}` : 'Chờ đội đọc việc'}</small>`;
 const gdNhan = r => r.tt !== 'gui' ? '' : r.phien ? html`${gdLink(r.phien)}${gdDoc(r.nhan)}` : html`<span class="tt chu-y" title="Chưa có phiên nào nhận qua CRM">Mới chép lệnh</span>`;

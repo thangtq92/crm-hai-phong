@@ -148,6 +148,20 @@ with May(8725) as m:
     kt('chưa chốt công thì chưa trình', trinh(D()['tong_ct'])[0] == 400)
     ma, r = hr.post('/tt/api/ns/bang/chot', {'thang': T, 'van_chot': True, 'ly_do': 'Kiểm thử'})
     kt('HR chốt công', ma == 200 and r['ok'], r)
+
+    # ---------- Công đã chốt thì sửa ca không đổi lương chưa duyệt (YC-209) ----------
+    db.execute('UPDATE nhan_vien SET ngay_vao=? WHERE id=?', (ngay_lam[3], v['c']))  # người vào giữa tháng: công chuẩn lấy trọn tháng theo ca
+    so_luong = lambda: {i['nv']['id']: (i['k'] or {}).get('chuan') and (i['k']['chuan'], i['k']['gio_thang'] if 'gio_thang' in i['k'] else 0, i['k']['thuc_linh'], i['k']['t_them']) for i in D()['ds']}  # noqa: E731
+    truoc_ca, lich_cu = so_luong(), db.execute('SELECT id,lich FROM ca').fetchall()
+    for i, l_ in lich_cu:
+        db.execute('UPDATE ca SET lich=? WHERE id=?', (json.dumps({k: o for k, o in json.loads(l_).items() if k in '123'}), i))
+    kt('sửa ca sau khi chốt công: lương của mọi người giữ nguyên', so_luong() == truoc_ca and truoc_ca[v['c']][0] == chuan, (truoc_ca, so_luong()))
+    chu.post('/tt/api/ns/bang/mo-chot', {'thang': T, 'ly_do': 'Đổi ca'})
+    kt('mở chốt thì tính theo ca mới', so_luong()[v['c']][0] < chuan, so_luong())
+    for i, l_ in lich_cu:
+        db.execute('UPDATE ca SET lich=? WHERE id=?', (l_, i))
+    hr.post('/tt/api/ns/bang/chot', {'thang': T, 'van_chot': True, 'ly_do': 'Kiểm thử'})
+    db.execute("UPDATE nhan_vien SET ngay_vao='2025-01-01' WHERE id=?", (v['c'],))
     r = D()
     S1 = r['tong_ct']
     kt('Kế toán được trình, Giám đốc chưa duyệt được', r['duoc']['trinh'] and not r['duoc']['chot'] and not D(gd)['duoc']['chot'] and D(chu)['duoc']['chot'])

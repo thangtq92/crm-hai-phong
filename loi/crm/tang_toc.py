@@ -2,6 +2,7 @@
 
 Không sửa, không xóa dữ liệu, không ngắt ai đang làm. Chạy ở luồng riêng, mỗi lúc một lượt; Trung tâm hỏi lại GET /noi-bo/tang-toc tới khi xong."""
 import logging
+import sqlite3
 import threading
 import time
 
@@ -81,8 +82,11 @@ def _lam():
                 do.append((a, _mo(duong, u, q)))
         except core.Loi:
             pass  # bộ lọc cũ không còn hợp lệ: bỏ qua, người đó mở lại sẽ thấy lời nhắc
-        except Exception:
-            logging.exception('Tăng tốc: chưa tính sẵn được %s', duong)
+        except Exception as e:
+            if isinstance(e, sqlite3.OperationalError) and 'readonly' in str(e):
+                _kq['can_ghi'] = _kq.get('can_ghi', 0) + 1  # màn có mốc chăm cần gộp trước khi đếm. Ở đây không được ghi: để người mở, máy chủ tự chạy lại bằng kết nối ghi (server.py)
+            else:
+                logging.exception('Tăng tốc: chưa tính sẵn được %s', duong)
         _kq.update(xong=_kq['xong'] + 1)
         time.sleep(.05)  # nhường người đang dùng
     tra_ram()

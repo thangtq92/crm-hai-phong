@@ -591,6 +591,45 @@ def so_cong_nghi(n, tu, den, buoi=''):
     return sum(b[3] for i in cac_ngay(tu, den) if i not in le and dang_lam(n, i) and (l := lich_ngay(c, i)) for b in buoi_cua(l) if buoi in ('', b[0]) or b[0] == 'ca')
 
 
+_nghi_chot = {}  # (tệp dữ liệu, tháng): (lúc chốt, {mã người: {ngày: {loại đơn: số công}}}), chỉ giữ ngày có nghỉ
+
+
+def _nghi_da_chot(thang, luc):
+    """Công nghỉ từng ngày đã khóa trong bảng công của một tháng đã chốt."""
+    o = (nen.DB_PATH, thang)
+    if _nghi_chot.get(o, ('',))[0] != luc:
+        r = db().execute('SELECT du_lieu FROM chot WHERE thang=?', (thang,)).fetchone()
+        nv = json.loads(r[0]).get('nv', {}) if r else {}
+        _nghi_chot[o] = luc, {i: {d: co for d, k in v['ngay'].items() if (co := {x: k[x] for x in ('phep', 'che_do', 'khong_luong') if k.get(x)})} for i, v in nv.items()}
+    return _nghi_chot[o][1]
+
+
+def quen_chot(thang):
+    """Vừa mở chốt: bỏ số đang nhớ, kẻo chốt lại ngay trong cùng một giây thì đọc nhầm số cũ."""
+    _nghi_chot.pop((nen.DB_PATH, thang), None)
+
+
+def cong_don(n, r, tu='', den=''):
+    """Số công của một đơn nghỉ trong khoảng tu tới den (trống là cả đơn). Ngày thuộc tháng đã chốt thì lấy đúng số đã khóa trong bảng công, ngày khác tính theo ca đang dùng."""
+    tu, den = max(r['tu'], tu), min(r['den'], den or r['den'])
+    chot = dict(db().execute('SELECT thang,luc FROM chot WHERE thang BETWEEN ? AND ?', (tu[:7], den[:7])).fetchall()) if r['trang_thai'] == 'duyet' else {}
+    if not chot:
+        return so_cong_nghi(n, tu, den, r['buoi'])
+    tong_ = 0
+    for t in sorted({i[:7] for i in cac_ngay(tu, den)}):
+        a, b = dau_cuoi(t)
+        a, b = max(a, tu), min(b, den)
+        nghi = _nghi_da_chot(t, chot[t]).get(str(n['id'])) if t in chot else None
+        if nghi is None:  # tháng chưa chốt, hoặc bảng công đã chốt không có người này
+            tong_ += so_cong_nghi(n, a, b, r['buoi'])
+            continue
+        so = sum(nghi.get(i, {}).get(r['loai'], 0) for i in cac_ngay(a, b))
+        if so and r['buoi']:  # hai đơn nửa buổi cùng ngày: bảng công chỉ giữ tổng của ngày
+            so /= max(1, db().execute("SELECT COUNT(*) FROM don WHERE nv_id=? AND loai=? AND trang_thai='duyet' AND buoi<>'' AND tu<=? AND den>=?", (n['id'], r['loai'], a, a)).fetchone()[0])
+        tong_ += so
+    return tong_
+
+
 def phep(n, nam):
     """{quyen, sua, dung, cho, con, tich}: quyen = phép cả năm (theo số tháng làm trong năm), con = quyen + sua - dung - cho, tich = phần đã tích tới tháng này.
     dung lấy theo từng ngày để đơn vắt qua hai năm vẫn đúng."""
@@ -614,8 +653,8 @@ def phep(n, nam):
     def tron(v):
         return int(v * 2 + .5) / 2
     d, t = db(), {'duyet': 0, 'cho': 0}
-    for r in d.execute("SELECT trang_thai,tu,den,buoi FROM don WHERE nv_id=? AND loai='phep' AND trang_thai IN('duyet','cho') AND tu<=? AND den>=?", (n['id'], b, a)).fetchall():
-        t[r['trang_thai']] += so_cong_nghi(n, max(r['tu'], a), min(r['den'], b), r['buoi'])
+    for r in d.execute("SELECT loai,trang_thai,tu,den,buoi FROM don WHERE nv_id=? AND loai='phep' AND trang_thai IN('duyet','cho') AND tu<=? AND den>=?", (n['id'], b, a)).fetchall():
+        t[r['trang_thai']] += cong_don(n, r, a, b)
     sua = d.execute('SELECT COALESCE(SUM(so),0) FROM phep_sua WHERE nv_id=? AND nam=?', (n['id'], nam)).fetchone()[0]
     quyen, tich = tron(goc * so_thang(het) / 12), tron(goc * so_thang(min(het, dt.date.fromisoformat(nay()))) / 12)
     return {'quyen': quyen, 'sua': sua, 'dung': t['duyet'], 'cho': t['cho'], 'con': quyen + sua - t['duyet'] - t['cho'], 'tich': tich}

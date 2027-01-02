@@ -5,7 +5,7 @@ import re
 import unicodedata
 
 from . import nen
-from . import ns_nen as N
+from . import ns_don_tu as DT, ns_nen as N
 from .nen import Loi, one, route, rows
 
 HR = ('nhan_su',)  # Chủ hệ thống luôn qua
@@ -378,7 +378,7 @@ def _them_viec(d, nv_id, nhom, xong=(), boi=None):
 @route('POST', '/tt/api/ns/ho-so/luu', vai=HR)
 def luu(x):
     """Có id: sửa những ô gửi lên. Không id: tạo mới, viec=false thì không sinh việc nhận người (người đã làm lâu); kiem = [{phong_id, chuc_danh, tu}] là các vị trí kiêm nhiệm."""
-    b, id_, bao, luc, kiem = x.body, _ma(x.body.get('id'), 'Nhân viên'), [], N.gio().isoformat(), []
+    b, id_, bao, luc, kiem, lai = x.body, _ma(x.body.get('id'), 'Nhân viên'), [], N.gio().isoformat(), [], []
     with N.ghi() as d:
         cu = N.nhan_vien(id_) if id_ else None
         o = _doc_ho_so(b, cu)
@@ -408,6 +408,8 @@ def luu(x):
                 if cu['nghi_viec'] and o['ngay_vao'] > cu['ngay_nghi']:
                     raise Loi('Ngày vào làm phải trước ngày nghỉ việc')
             nen.sua(d, 'nhan_vien', id_, o | {'sua': luc})
+            if 'ca_id' in o:
+                lai = DT.tinh_lai_ca(d, {id_})
             if 'phong_id' in o:
                 bao = [f"{cu['ten']} vẫn là trưởng phòng {r['ten']}. Vào Phòng ban nếu cần đổi" for r in d.execute('SELECT ten FROM phong WHERE truong_id=? AND id<>?', (id_, o['phong_id'] or 0))]
         else:
@@ -418,6 +420,7 @@ def luu(x):
             if b.get('kiem'):
                 kiem = KN.them_nhieu(d, N.nhan_vien(id_), b['kiem'])
         n = N.nhan_vien(id_)
+    DT.bao_tinh_lai(x, lai)
     nen.nhat_ky(x.user['id'], 'Sửa hồ sơ nhân viên' if cu else 'Thêm nhân viên', _ai(n) + (': ' + ', '.join(TEN_COT[k] for k in o) if cu else f". Kiêm nhiệm {'; '.join(kiem)}" if kiem else ''))
     return {'id': id_, 'ma': n['ma'], 'bao': bao}
 

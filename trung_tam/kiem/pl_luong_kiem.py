@@ -121,7 +121,7 @@ with May(0) as m:
     v = o(YC)
     kt('phiên im 20 phút: vẫn ở Đội đang làm nhưng không tính là có tin, có giờ tin cuối', (v['ngan'], v['song'], v['lam']) == ('dang', False, None) and v['tin'] <= luc(19) and xem()['song'] == 0 and q.get(P + '/dau-vao/nhip')[1]['dau'] != d1, v)
 
-    # ---------- Bỏ dở: quá 24 giờ không có phần mã hay tin mới ----------
+    # ---------- Chưa ai làm: quá 3 giờ không có phần mã hay tin mới ----------
     from trung_tam import pl_git  # noqa: E402
     ma_co = lambda nhanh, loi='', phut=1: json.dumps({'nhanh': nhanh, 'loi': loi, 'luc': luc(phut)})  # noqa: E731
     dat_ma = lambda **k: c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, ma_co(**k)))  # noqa: E731
@@ -130,23 +130,99 @@ with May(0) as m:
     c.execute('UPDATE pc_phien SET nhan=?', (luc(25 * 60),))
     c.execute('UPDATE pc_luong SET luc=?,tu=?', (luc(25 * 60), luc(25 * 60)))
     dat_ma(nhanh={}, loi='Chưa đọc được')
-    kt('chưa đọc được kho mã thì không kết luận bỏ dở', o(YC)['ngan'] == 'dang', o(YC))
+    kt('từng có tin mà chưa đọc được kho mã thì không kết luận là không ai làm', o(YC)['ngan'] == 'dang', o(YC))
     dat_ma(nhanh={})
     v = o(YC)
-    kt('im quá 24 giờ, không có phần mã: sang Bỏ dở, tách khỏi Đội đang làm', (v['ngan'], v['ten_tt']) == ('bo', 'Bỏ dở') and '24 giờ' in v['ghi'] and khop(xem()), v)
+    kt('im quá 3 giờ, không có phần mã: sang Chưa ai làm, tách khỏi Đội đang làm', (v['ngan'], v['ten_tt']) == ('bo', 'Chưa ai làm') and '3 giờ' in v['ghi'] and khop(xem()), v)
     dat_ma(nhanh={'viec/qt-nut-tai-yc-77001': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M:%SZ')}})
     kt('nhánh của việc có phần mã 2 giờ trước: vẫn là Đội đang làm', o(YC)['ngan'] == 'dang', o(YC))
     dat_ma(nhanh={'viec/qt-nut-tai-yc-7700': {'sha': 'a', 'hon': 1, 'luc': '2026-12-31T00:00:00Z'}})
     kt('nhánh của mã khác gần giống thì không tính', o(YC)['ngan'] == 'bo', o(YC))
+    # Ca thật sáng 02/01/2027: 69 việc ghi Đội đang làm, 27 việc Đã chép lệnh, không việc nào có người làm
+    for i, tt, ph, ph_gui, nhan in ((77101, 'gui', 'https://claude.ai/code/session_01KhongAiLam', 120, 'bo'), (77102, 'gui', '', 120, 'bo'), (77103, 'gui', 'https://claude.ai/code/session_01DaDoc', 120, luc(60)), (77104, 'gui', '', 26 * 60, 'bo'), (77105, 'gui', 'https://claude.ai/code/session_01VuaGiao', 2, '')):
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,gui,phien,nhan,theo) VALUES(?,?,'tay',?,?,?,?,?,?,?,?)", (i, f'pl{i}', f'Việc ảo {i}', tt, luc(3000), luc(2900), luc(ph_gui), ph, nhan, ph))
+    dat_ma(nhanh={}, loi='Chưa đọc được')
+    nay = {i: o(f'YC-{i}')['ngan'] for i in range(77101, 77106)}
+    kt('giao hai giờ mà không có dấu vết nào thì không được đếm là đội đang làm, kể cả khi chưa đọc được kho mã', nay == {77101: 'bo', 77102: 'chep', 77103: 'dang', 77104: 'bo', 77105: 'dang'} and khop(xem()), nay)
+    kt('màn nhận đúng các việc đưa về được', sorted(i for i in xem()['bo'] if i > 77100) == [77101, 77104], xem()['bo'])
+    kt('đưa về Sẵn sàng giao: người không có quyền bị từ chối, việc còn người làm thì không đụng tới', a.post(P + '/dau-vao', {'viec': 've', 'ids': [77101]})[0] == 403 and q.post(P + '/dau-vao', {'viec': 've', 'ids': [77103, 77105]})[0] == 409 and o('YC-77103')['ngan'] == 'dang')
+    truoc = Gia.so
+    kt('đưa về Sẵn sàng giao: đúng việc, không tự mở phiên mới', q.post(P + '/dau-vao', {'viec': 've', 'ids': [77101, 77104, 77103]})[1] == {'so': 2} and {o('YC-77101')['ngan'], o('YC-77104')['ngan']} == {'san'} and o('YC-77103')['ngan'] == 'dang' and Gia.so == truoc and khop(xem()))
+    c.execute('DELETE FROM yc_muc WHERE id BETWEEN 77101 AND 77105')
+    # Người kiểm tìm ra 02/01/2027: dán nhãn sớm hơn hạn đọc, đưa về không nhả phiên cũ, màn không tự đổi khi đội đọc việc
+    from trung_tam import yc_nhan, yc_phien_mo  # noqa: E402
+    PH = 'https://claude.ai/code/session_01Thu'
+
+    def them(i, phut, nhan='', cau='', ph=None):
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,gui,phien,nhan,theo) VALUES(?,?,'tay',?,'gui',?,?,?,?,?,?)", (i, f'pl{i}', cau or f'Việc hạn {i}', luc(3000), luc(2900), luc(phut), PH + str(i) if ph is None else ph, nhan, PH + str(i)))
+    for i, phut, nhan in ((77111, 14, ''), (77112, 20, ''), (77113, 30, 'mo'), (77114, 30, 'la'), (77115, 26 * 60, 'la')):
+        them(i, phut, nhan)
+    dat_ma(nhanh={})
+    nay = {i: o(f'YC-{i}')['ngan'] for i in range(77111, 77116)}
+    kt('còn trong hạn đội đọc việc, hoặc chưa rõ đội đã đọc chưa, thì chưa ghi là không ai làm', nay == {77111: 'dang', 77112: 'bo', 77113: 'dang', 77114: 'dang', 77115: 'bo'}, nay)
+    nhip_ = lambda: q.get(P + '/dau-vao/nhip')[1]['dau']  # noqa: E731
+    d2 = nhip_()
+    c.execute('UPDATE yc_muc SET nhan=? WHERE id=77112', (luc(),))
+    d3 = nhip_()
+    dat_ma(nhanh={}, phut=2)
+    d4 = nhip_()
+    dat_ma(nhanh={'viec/qt-han-yc-77115': {'sha': 'a', 'hon': 1, 'luc': '2026-12-31T00:00:00Z'}})
+    kt('đội đọc việc hoặc nhánh có phần mới thì màn tự đổi; đọc lại kho mã mà không có gì mới thì không', d2 != d3 == d4 != nhip_() and o('YC-77112')['ngan'] == 'dang', (d2, d3, d4))
+    dat_ma(nhanh={})
+    c.execute("UPDATE yc_muc SET nhan='' WHERE id=77112")
+    nen.DB_PATH = p
+    with nen.ghi():
+        yc_phien_mo.them(PH + '77112', luc(20), [{'id': 77112, 'hoi': 'x', 'uu': 3}])
+    kt('đưa về: nhả chỗ phiên cũ và nhớ phiên đó để nhận ra khi nó đọc trễ', q.post(P + '/dau-vao', {'viec': 've', 'ids': [77112]})[1] == {'so': 1} and not [x for x in yc_phien_mo.doc() if x['phien'] == PH + '77112'] and c.execute('SELECT tt,substr(ve,21) FROM yc_muc WHERE id=77112').fetchone() == ('hang', PH + '77112'))
+    yc_nhan.da_doc({'phien': 'session_01Thu77112'}, [77112])
+    kt('phiên cũ đọc trễ thì nhận lại việc, không thành hai phiên', c.execute('SELECT tt,phien FROM yc_muc WHERE id=77112').fetchone() == ('gui', PH + '77112'))
+    cu_ = {77115: c.execute('SELECT gui,phien,nhan FROM yc_muc WHERE id=77115').fetchone()}
+    c.execute("UPDATE yc_muc SET phien=?,gui=? WHERE id=77115", (PH + 'moi', luc()))
+    kt('vừa có người giao lại thì bấm đưa về không xóa phiên mới', yc_nhan.rut(1, [77115], cu_) == 0 and c.execute('SELECT phien FROM yc_muc WHERE id=77115').fetchone()[0] == PH + 'moi')
+    c.execute('DELETE FROM yc_muc WHERE id BETWEEN 77111 AND 77115')
+    cau = 'Sửa cột ngày của bảng thử gộp hai việc trùng câu cho dễ đọc hơn'
+    them(77121, 26 * 60, 'bo', cau, '')
+    them(77122, 120, luc(50), cau)
+    kt('hai việc trùng câu: một việc có đội đọc thì cả dòng là đang làm', next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'] == 'dang')
+    c.execute("UPDATE yc_muc SET nhan='',gui=? WHERE id=77122", (luc(600),))
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(2),))
+    kt('hai việc trùng câu, một việc vừa giao: cả dòng chưa phải Chưa ai làm, bấm đưa về không rút phiên mới', next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'] != 'bo' and q.post(P + '/dau-vao', {'viec': 've', 'ids': [77121, 77122]})[0] == 409)
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(60),))
+    kt('hai việc trùng câu, một việc mới chép lệnh một giờ: còn trong hạn 3 giờ', next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'] != 'bo')
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(26 * 60),))
+    day_ = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    kq = []
+    for i in (77121, 77122):
+        dat_ma(nhanh={f'viec/lc-x-yc-{i}': {'sha': 'a', 'hon': 1, 'luc': day_}})
+        kq.append(next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'])
+    kt('hai việc trùng câu: nhánh của việc nào vừa đẩy mã thì cả dòng cũng là đang làm', kq == ['dang'] * 2, kq)
+    ghi_ = lambda: next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ghi']  # noqa: E731
+    phien_ = lambda t: c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, json.dumps(json.loads(ma_co(nhanh={})) | {'phien': {t: {'sha': 'x', 'luc': luc(5)}}})))  # noqa: E731
+    phien_('claude/sua-yc-5-abc')
+    co_ma = ghi_()
+    phien_('claude/ten-bat-ky')
+    kt('phiên Claude không ghi mã việc thì nhắc mở xem; phiên ghi mã việc khác thì không nhắc', 'mở phiên xem' in ghi_() and 'mở phiên xem' not in co_ma, (co_ma, ghi_()))
+    kt('hai việc trùng câu mà không ai làm: bấm một lần thì cả hai cùng về', q.post(P + '/dau-vao', {'viec': 've', 'ids': xem()['bo']})[1]['so'] >= 2 and [r[0] for r in c.execute('SELECT tt FROM yc_muc WHERE id IN(77121,77122)')] == ['hang'] * 2)
+    c.execute('DELETE FROM yc_muc WHERE id IN(77121,77122)')
+    nen.nha()
     so_that = S.doc
     d_ = lambda ma, phut, nh='': dong(ma, 'dang', 'Việc thử ' + ma, phut=phut) | {'ma': nh, 'nguon': 'crm', 'van_de': '', 'giai_phap': ''}  # noqa: E731
     nen.DB_PATH = p
-    S.doc = lambda: [d_('qt-cu-lau', 40 * 60), d_('qt-moi-day', 90), d_('qt-co-nhanh', 40 * 60, 'viec/qt-co-nhanh')]
-    dat_ma(nhanh={'viec/qt-co-nhanh': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')}})
+    S.doc = lambda: [d_('qt-cu-lau', 40 * 60), d_('lc-phien', 40 * 60, 'claude/phien-dang-lam'), d_('lc-phien-cu', 40 * 60, 'claude/phien-cu'), d_('qt-moi-day', 90), d_('qt-co-nhanh', 40 * 60, 'viec/qt-co-nhanh')]
+    c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, json.dumps(json.loads(ma_co(nhanh={'viec/qt-co-nhanh': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')}})) | {'phien': {'claude/phien-dang-lam': {'sha': 'b', 'luc': luc(30)}, 'claude/phien-cu': {'sha': 'b', 'luc': ''}}})))
     kq = {v['ma']: v['ngan'] for v in L.gan(LT._mo()) if v['noi'] == 'so'}
+    S.doc = lambda: [d_('qt-thay-yc', 40 * 60) | {'duyet': ['YC-77130']}]
+    c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,gui,phien) VALUES(77130,'pl77130','tay','Việc sổ làm thay','gui',?,?,'https://claude.ai/code/session_01Thay')", (luc(3000), luc(2)))
+    thay_ = [L.gan(LT._mo())[0]['ngan']]
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77130', (luc(900),))
+    thay_.append(L.gan(LT._mo())[0]['ngan'])
+    c.execute('UPDATE yc_muc SET nhan=? WHERE id=77130', (luc(5),))
+    thay_.append(L.gan(LT._mo())[0]['ngan'])
+    c.execute('DELETE FROM yc_muc WHERE id=77130')
+    kt('dòng sổ làm cho một yêu cầu: tính cả lúc giao, lúc đội đọc của yêu cầu đó', thay_ == ['dang', 'bo', 'dang'], thay_)
     S.doc = so_that
     nen.nha()
-    kt('dòng sổ đang làm: cũ thì Bỏ dở, mới có tin hoặc nhánh còn đẩy mã thì vẫn đang làm', kq == {'qt-cu-lau': 'bo', 'qt-moi-day': 'dang', 'qt-co-nhanh': 'dang'}, kq)
+    kt('dòng sổ đang làm: cũ thì Chưa ai làm, mới có tin hoặc nhánh còn đẩy mã thì vẫn đang làm', kq == {'qt-cu-lau': 'bo', 'lc-phien': 'dang', 'lc-phien-cu': 'bo', 'qt-moi-day': 'dang', 'qt-co-nhanh': 'dang'}, kq)
     c.execute('DELETE FROM rieng WHERE khoa=?', (pl_git.KHOA,))
     if cu_ma:
         c.execute('INSERT INTO rieng VALUES(?,?)', (pl_git.KHOA, cu_ma[0]))

@@ -60,6 +60,25 @@ def gop(t):
     c.close()
 
 
+def bao_no(t, lay, oa, oc):
+    """Báo cáo nợ hàng: khớp danh sách đơn, khớp dòng hàng trong kho, đúng phạm vi người xem. oa đang nợ, oc thì chưa."""
+    ok, ql, s1, s2 = t.ok, t.ql, t.s1, t.s2
+    bao = lambda m=ql, **q: m.get('don/no_hang', **q)[1]  # noqa: E731
+    mot = bao()
+    ok('báo cáo nợ: chỉ đơn đang nợ', mot['don'] == 1 and mot['doanh_so'] == lay(no=1)['tien'] > 0, mot)
+    s1.post('don/danh_dau', id=oc, no_hang=1)
+    r, d = bao(), lay(no=1)
+    that = {m: (n, sd, tien) for m, n, sd, tien in t.sql('SELECT ma, SUM(so_luong), COUNT(DISTINCT order_id), SUM(so_luong*gia) FROM don_dong WHERE tang=0 AND order_id IN(?,?) GROUP BY ma', oa, oc)}
+    ok('báo cáo nợ: số đơn, doanh số bằng danh sách đang lọc', (r['don'], r['doanh_so']) == (2, d['tien']) == (d['tong'], sum(o['total'] for o in d['ds'])), (r, d['tong'], d['tien']))
+    ok('báo cáo nợ: số món, số đơn, tiền từng mã khớp dòng hàng', len(that) > 1 and {x['ma']: (x['mon'], x['don'], x['tien']) for x in r['ds']} == that and r['so_ma'] == len(that) and r['mon'] == sum(v[0] for v in that.values()), (r['ds'], that))
+    ok('báo cáo nợ: màu, size cộng lại bằng số món, mã nợ nhiều đứng trước', all(sum(l['mon'] for l in x['loai']) == x['mon'] for x in r['ds']) and [x['mon'] for x in r['ds']] == sorted((x['mon'] for x in r['ds']), reverse=True), r['ds'])
+    ok('báo cáo nợ: bấm mã nào ra đúng số đơn của mã đó', all(lay(no=1, ma_sp=x['ma'])['tong'] == x['don'] for x in r['ds']))
+    ok('báo cáo nợ: theo bộ lọc ngày', bao(den=ng(-1))['don'] == 0 and bao(tu=ng(0))['don'] == 2 and bao(no='0')['don'] == 2)
+    ok('báo cáo nợ: sale khác không thấy, chưa đăng nhập bị chặn', bao(s2)['don'] == 0 and bao(s2)['ds'] == [] and bao(s1)['don'] == 2 and t.la.get('don/no_hang')[0] == 401, bao(s2))
+    s1.post('don/danh_dau', id=oc, no_hang=0)
+    ok('báo cáo nợ: hết nợ thì số giảm ngay', bao() == mot, bao())
+
+
 def kiem(t):
     ham(t)
     gop(t)
@@ -129,6 +148,7 @@ def kiem(t):
         return sum('Đánh dấu đơn' in str(r) for r in t.sql('SELECT * FROM nhat_ky'))
     n = so_nk()
     ok('ghi nhật ký, gửi lại y cũ thì không ghi thêm', n == 2 and s1.post('don/danh_dau', id=oa, kenh='goi_dien')[0] == 200 and so_nk() == n, n)
+    bao_no(t, lay, oa, oc)
     r = s1.post('don/danh_dau', id=oa, kenh='', the=[], no_hang=0)[1]
     ok('trả nguồn về như cũ, bỏ thẻ, hết nợ', r == dict(ok=True, kenh='zalo', kenh_ten='Zalo', kenh_tay=0, the=[], no_hang=dict(co=0, ghi='', hen='')), r)
     ra = [s1.post('don/danh_dau', id=oa, **k)[0] for k in (dict(the='hoan'), dict(the=['x']), dict(kenh='x'), dict(no_hang=5), dict(no_hang=1, no_hen='mai'))]

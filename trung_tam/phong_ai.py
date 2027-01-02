@@ -5,7 +5,7 @@ import sqlite3
 import threading
 import time
 
-from . import goi_thue, lo_trinh, nen, phong_claude as P, so_yeu_cau as S, yc_quyet
+from . import goi_thue, lo_trinh, nen, phong_claude as P, pl_luong, so_yeu_cau as S, yc_quyet
 from .nen import bay_gio
 
 GIU = 10  # giây dùng lại số đã gom, hình hỏi 5 giây một lần
@@ -40,8 +40,8 @@ def den(d):
 
 
 def gom():
-    d, mo = P.tong(), lo_trinh._mo()
-    c, dem = d['chang'], {t: sum(r['tt'] == t for r in mo) for t in XEP}
+    d, mo = P.tong(), pl_luong.gan(lo_trinh._mo())
+    c, dem = d['chang'], {t: sum(r['tt'] == t and r['ngan'] != 'bo' for r in mo) for t in XEP}  # bo: đã giao mà không dấu vết ai làm, không đếm là đang làm
     g = c['golive']
     ngoai = [r for r in d['vua'] if r['kieu'] != 'golive'][:SO_TIN]  # bản đã lên thì nhịp chung đã báo
     ten = {p['ma']: p['ten'] for p in d['phien']}

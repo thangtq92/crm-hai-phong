@@ -17,9 +17,10 @@ from .nen import bay_gio, ghi, rows
 NHIP, SO_NHANH = 300, 3  # giây giữa hai lần đọc; số nhánh hỏi kỹ mỗi lần
 CU = 30  # quá chừng này phút chưa đọc lại thì coi là chưa đọc được
 MOI, BO = 60, 3  # đẩy trong chừng này phút là đang làm; im quá chừng này ngày thì thôi không hiện
-KHOA = 'pl_git'  # bảng rieng: {nhanh: {tên: đã biết gì}, loi, luc}
+KHOA = 'pl_git'  # bảng rieng: {nhanh: {tên: đã biết gì}, phien: {tên nhánh claude/: {sha, luc}}, loi, luc}
 MAY = ('github.com', 'raw.githubusercontent.com')  # gồm cả api.github.com
 NHANH = re.compile(rb'([0-9a-f]{40}) refs/heads/(main|viec/(?:qt|lc|th)-[a-z0-9-]{1,60})\n')
+PHIEN = re.compile(rb'([0-9a-f]{40}) refs/heads/(claude/[a-z0-9-]{1,60})\n')  # nhánh của một phiên Claude: chỉ cần biết có phần mới lúc nào
 SO = re.compile(r'trung_tam/nhat_ky_yeu_cau/[\w.-]+\.json')
 SAU = []  # việc chạy tiếp sau mỗi lần đọc xong, tệp lớp ngoài tự thêm (pl_doi_nguoi)
 HONG = ('failure', 'timed_out', 'startup_failure')
@@ -71,6 +72,15 @@ def chua_doc():
     """Phần đã biết về các nhánh có đang thiếu hay cũ không: GitHub hỏng, chưa đọc lần nào, quá CU phút chưa đọc lại, hoặc còn nhánh chờ lượt sau. Khi đó không thấy báo xong chưa có nghĩa là chưa xong."""
     s = da_biet()
     return bool(s['loi'] or s.get('cho') or s['luc'] < nen.lui_ngay(CU / 1440) or any(n['hon'] and 'xong' not in n for n in s['nhanh'].values()))
+
+
+def phien_moi(co, cu, chay):
+    """{nhánh claude/: {sha, luc}}. luc: lúc CRM thấy nhánh đổi, không tốn lượt hỏi GitHub. Đã từng đọc kho mã thì nhánh mới thấy là vừa có. Lần đọc đầu thì lấy giờ lượt kiểm gần nhất, không có thì để trống: chưa biết, không đoán là mới."""
+    kq = {}
+    for t, s in co.items():
+        c, k = cu.get(t), chay.get(t)
+        kq[t] = c if c and c['sha'] == s else {'sha': s, 'luc': bay_gio() if c else _gio(k['updated_at']).isoformat(timespec='seconds') if k else bay_gio() if cu else ''}
+    return kq
 
 
 def hoi_nhanh(kho, ten, sha, main):
@@ -137,9 +147,9 @@ def than(biet, chay, rieng):
     return {'phien': list(phien.values()), 'luong': moi, 'vua': sorted(vua, key=lambda r: r['luc'], reverse=True)[:P.TRAN['vua']], 'kiem': {k: dem[k] for k in ('dang', 'dat', 'hong')}}
 
 
-def _luu(biet, loi, cho=0):
+def _luu(biet, loi, cho=0, phien=None):
     with ghi() as d:
-        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, json.dumps({'nhanh': biet, 'loi': loi, 'luc': bay_gio(), 'cho': cho}, ensure_ascii=False)))
+        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, json.dumps({'nhanh': biet, 'phien': phien or {}, 'loi': loi, 'luc': bay_gio(), 'cho': cho}, ensure_ascii=False)))
 
 
 def _bao(biet, chay):
@@ -158,9 +168,11 @@ def _bao(biet, chay):
 def mot_lan():
     """Đọc một lần. Hỏng giữa chừng thì giữ phần đã biết, không báo là mới; quá 10 phút màn tự ghi là tin cũ."""
     kho = cau_hinh.lay('kho_ma').removeprefix('https://github.com/')
-    cu, loi, cho = da_biet()['nhanh'], '', 0
+    biet_, loi, cho = da_biet(), '', 0
+    cu, phien = biet_['nhanh'], biet_.get('phien', {})
     try:
-        co = {t.decode(): s.decode() for s, t in NHANH.findall(TAI(f'https://github.com/{kho}.git/info/refs?service=git-upload-pack'))}
+        ref = TAI(f'https://github.com/{kho}.git/info/refs?service=git-upload-pack')
+        co = {t.decode(): s.decode() for s, t in NHANH.findall(ref)}
         if 'main' not in co:
             raise ValueError('Không thấy bản chính trong kho mã')
         main = co.pop('main')
@@ -168,6 +180,7 @@ def mot_lan():
         for r in _json(f'https://api.github.com/repos/{kho}/actions/runs?per_page=50')['workflow_runs']:  # mới nhất đứng trước
             if r['conclusion'] not in ('cancelled', 'skipped'):
                 chay.setdefault(r['head_branch'], {k: r[k] for k in ('head_sha', 'status', 'conclusion', 'updated_at')})
+        phien = phien_moi({t.decode(): s.decode() for s, t in PHIEN.findall(ref)}, phien, chay)
         biet, moc = {t: cu[t] for t in co if t in cu}, dt.datetime.now() - dt.timedelta(days=BO)
         can = [t for t, s in co.items() if t not in biet or biet[t]['sha'] != s or biet[t]['hon'] and 'xong' not in biet[t] or biet[t]['hon'] and biet[t]['main'] != main and _gio(biet[t]['luc']) > moc]
         thu_tu = list(chay)
@@ -186,7 +199,7 @@ def mot_lan():
         loi = f'Chưa đọc được kho mã: {e}'[:200] if isinstance(e, tai_ngoai.Hong) else 'Kho mã trả về dữ liệu lạ'
         logging.warning('Đọc luồng việc từ kho mã: %s %s', type(e).__name__, e)
     finally:
-        _luu(cu, loi, cho)
+        _luu(cu, loi, cho, phien)
         nen.nha()
     for ham in () if loi else SAU:
         try:

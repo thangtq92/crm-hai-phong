@@ -4,7 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong mười mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js, loi/crm/nguon/pancake.py
+tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/web/js/don-no.js, loi/crm/don_no.py, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js, loi/crm/nguon/pancake.py
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -74,6 +74,18 @@ bo | Điều kiện đang lọc | Mỗi mã một thẻ, bấm dấu x để b�
 Tích lại lần nữa là bỏ mã đó, bấm [[Bỏ chọn]] là bỏ hết. Chọn nhiều mã thì hiện đơn có ít nhất một mã trong số đó.
 
 Trên điện thoại, bấm nút Lọc cạnh ô tìm để thấy các ô này. Một đơn có hai mã thì được đếm ở cả hai mã.
+
+## Đang nợ khách bao nhiêu hàng
+
+Bấm nút [[Nợ hàng]] ở hàng nút việc cần làm. Ngay trên bảng đơn hiện báo cáo gồm:
+- [[Tổng doanh số nợ]]: tổng tiền các đơn đang nợ, kèm số đơn nợ, số món nợ, số mã nợ.
+- [[Nợ theo từng mã]]: mỗi mã nợ bao nhiêu món, ở bao nhiêu đơn, bao nhiêu tiền, chia theo màu và size. Mã nợ nhiều đứng trước.
+
+Bấm một mã thì bảng bên dưới chỉ còn các đơn nợ mã đó, bấm lại là bỏ. Báo cáo tính theo khoảng ngày và các ô đang lọc. Đang xem hôm nay thì bấm [[Xem nợ của mọi ngày]] để thấy hết.
+
+:::luu-y
+Nợ hàng được đánh dấu cho cả đơn. Đơn có hai món mà chỉ thiếu một thì báo cáo vẫn đếm cả hai. Cần biết món nào thiếu thì xem ô [[Thiếu gì]] trên đơn.
+:::
 
 ## Mười mục theo thứ tự
 
