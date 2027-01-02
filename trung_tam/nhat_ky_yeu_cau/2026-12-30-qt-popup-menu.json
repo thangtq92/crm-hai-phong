@@ -8,7 +8,7 @@
   "luc": "2026-12-30T08:02",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Lỗi popup di động, menu bị nhấp nháy khi scroll chuột.",
   "ket_qua": "Thẻ báo nổi trên iPhone cao đúng bằng nội dung, nút không còn kéo dài hết màn; các khung nổi khác cũng được chặn cùng lỗi. Cuộn chuột trên menu bên trái thì các mục lướt qua dưới con trỏ không còn sáng tắt liên tục. Nằm trong bản 6.5.",
   "loai_vd": "gioi_han",
@@ -24,11 +24,12 @@
     "luc": "2026-12-30T08:06"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:07"
    }
   ],
-  "ma": "viec/qt-ban-65"
+  "ma": "viec/qt-ban-65",
+  "xong_luc": "2026-12-30T08:07"
  },
  {
   "phien": "Cloud 30/12, Popup và menu",
@@ -39,7 +40,7 @@
   "luc": "2026-12-30T08:07",
   "kieu": "yeu_cau",
   "nhom": "golive",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Xong phần này điều phối các coder gom gộp lên git, đẩy golive hết.",
   "ket_qua": "Gom năm nhánh thành bản 6.5: popup và menu, Roadmap dự án Dịch vụ, Giao việc cho đội, tối ưu Phòng Lập Trình, phép kiểm 15 đường ghi. Bản 6.5 gồm cả phần 6.4 chưa lên.",
   "loai_vd": "cho",
@@ -51,11 +52,12 @@
     "luc": "2026-12-30T08:11"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:12"
    }
   ],
-  "ma": "viec/qt-ban-65"
+  "ma": "viec/qt-ban-65",
+  "xong_luc": "2026-12-30T08:12"
  },
  {
   "phien": "Cloud 30/12, Popup và menu",
@@ -66,7 +68,7 @@
   "luc": "2026-12-30T08:10",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Trên di động mà vuốt xuống sẽ tải lại toàn trang mượt mà.",
   "ket_qua": "Ở đầu trang vuốt xuống rồi thả tay thì CRM lấy lại số của màn, menu và chuông, màn cũ đứng yên tới khi có số mới nên không chớp trắng. Có bản phần mềm mới thì mở lại hẳn trang. Có ở Trung tâm và mọi dự án.",
   "loai_vd": "gioi_han",
@@ -78,10 +80,11 @@
     "luc": "2026-12-30T08:13"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:13"
    }
   ],
-  "ma": "viec/qt-ban-65"
+  "ma": "viec/qt-ban-65",
+  "xong_luc": "2026-12-30T08:13"
  }
 ]

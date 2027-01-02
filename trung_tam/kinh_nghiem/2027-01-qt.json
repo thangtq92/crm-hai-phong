@@ -3,6 +3,10 @@
   "id": "kn-bai-hoc-khong-toi-tay",
   "tk": "qt",
   "mang": "quy_trinh",
+  "ten": "Bài học phải tự hiện ra đúng lúc",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Kho có 26 bài học nhưng không tệp vai agent nào nhắc tới, agent chỉ thấy khi tự chạy ai_lam.py.",
   "goc": "Bài học để ở lệnh riêng, trông vào việc người làm nhớ mở.",
   "lam": "Muốn mọi người đọc điều gì thì in nó ở lệnh ai cũng phải chạy, đừng thêm một lệnh phải nhớ.",
@@ -25,6 +29,11 @@
   "id": "kn-do-ma-khong-ghi",
   "tk": "qt",
   "mang": "quy_trinh",
+  "ten": "Đo lượng dùng AI thì phải ghi lại",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
   "loi": "69 lượt gọi agent từ 30/12 tới 01/01, không lượt nào để lại số token, nên không biết cách nào tốn, cách nào đỡ.",
   "goc": "Lệnh đo bỏ sót phiên chính, phải gọi tay, và Sổ không có chỗ ghi số.",
   "lam": "Cuối phiên chạy do_token.py --phien, chép trường do vào dòng Sổ, đọc các dòng Phí.",
@@ -47,6 +56,10 @@
   "id": "kn-bang-can-nang-cu",
   "tk": "qt",
   "mang": "kiem",
+  "ten": "Chia việc kiểm theo giờ đo mới nhất",
+  "cho": [
+   "ky_thuat"
+  ],
   "loi": "Các máy GitHub chia việc không đều, phần Trung tâm luôn xong sau cùng hơn một phút.",
   "goc": "Bảng số giây từng bài kiểm đo một lần rồi để đó, có bài ghi 28 giây mà thật là 95.",
   "lam": "Số đo viết cứng trong mã thì phải có chỗ tự so với thực tế và nhắc khi lệch.",

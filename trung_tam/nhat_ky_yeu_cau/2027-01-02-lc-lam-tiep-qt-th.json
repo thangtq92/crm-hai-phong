@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "https://claude.ai/code/session_01XARyJrnpCoWen3dXMGKbr1",
   "nhom": "golive",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "claude/project-thread-uo7bc9",
   "ban": "12.4",
@@ -37,8 +37,8 @@
     "luc": "2027-01-02T00:16"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:36"
    }
   ],
   "phieu": {
@@ -59,6 +59,7 @@
     "Bản chính có phần việc của qt và th"
    ],
    "vi_du": ""
-  }
+  },
+  "xong_luc": "2027-01-02T00:36"
  }
 ]

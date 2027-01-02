@@ -35,14 +35,14 @@ const veBaoCao = async (el, q) => {
 };
 
 const plbBai = (d, r) => html`<article class="plb-bai ${d.chan.loai}"><header><span class="tt ${PLB_CHAN[d.chan.loai][2]}">${r.ten_chan[d.chan.loai]}</span>${d.lan.length > 1 ? html`<span class="tt xau">Lặp ${d.lan.length} lần</span>` : ''}<small class="mo">${r.mang.find(m => m.k === d.mang)?.ten}</small></header>
-  <h3>${d.loi}</h3><dl><dt>Vì sao</dt><dd>${d.goc}</dd><dt>Lần sau</dt><dd><b>${d.lam}</b></dd>${d.chan.noi ? html`<dt>Chặn ở</dt><dd class="mo">${d.chan.noi}</dd>` : ''}</dl><footer class="mo"><i class="plb-hieu ${plbMau(d.tk)}">${d.tk}</i>gặp ngày ${d.lan.map(n => fmt.ngay(n)).join(', ')}</footer></article>`;
+  <h3>${d.ten}</h3><dl><dt>Đã gặp</dt><dd>${d.loi}</dd><dt>Vì sao</dt><dd>${d.goc}</dd><dt>Lần sau</dt><dd><b>${d.lam}</b></dd>${d.chan.noi ? html`<dt>Chặn ở</dt><dd class="mo">${d.chan.noi}</dd>` : ''}<dt>Dành cho</dt><dd class="mo">${d.cho.map(c => r.cho.find(x => x.k === c).ten).join('; ')}</dd></dl><footer class="mo"><i class="plb-hieu ${plbMau(d.tk)}">${d.tk}</i>gặp ngày ${d.lan.map(n => fmt.ngay(n)).join(', ')}</footer></article>`;
 const veKinhNghiem = async (el, q) => {
-  const r = await api.get(PLB + '/kinh-nghiem', { chan: q.chan, mang: q.mang, tim: q.tim }), di = plbDi(q), tong = Object.values(r.dem).reduce((a, b) => a + b, 0);
+  const r = await api.get(PLB + '/kinh-nghiem', { chan: q.chan, mang: q.mang, cho: q.cho, tim: q.tim }), di = plbDi(q), tong = Object.values(r.dem).reduce((a, b) => a + b, 0);
   ve(el, html`${plThe('phong-lap-trinh', 'kinh-nghiem')}<div class="dau"><div><h1>Kinh nghiệm</h1><p>Lỗi đã gặp và cách để không lặp lại. Phiên nào sắp sửa tệp có trong bài thì máy tự đưa bài đó ra trước khi sửa.</p></div></div>
     ${Tam.nhom({ thuoc: 'data-plb-chan', dang: q.chan || '', nhan: 'Đang được chặn thế nào', ds: [{ khoa: '', ten: 'Tất cả bài học', icon: 'chep', mau: 'xanh', so: tong }, ...['chua', 'quy_tac', 'kiem'].map(k => ({ khoa: k, ten: r.ten_chan[k], icon: PLB_CHAN[k][0], mau: PLB_CHAN[k][1], so: r.dem[k] })), { khoa: 'lap', ten: 'Đã lặp lại', icon: 'lap', mau: 'tim', so: r.lap }] })}
-    <div class="plb-loc">${chon('mang', r.mang.map(m => [m.k, `${m.ten} (${m.so})`]), q.mang, { rong: 'Tất cả mảng', nhan: 'Mảng' })}<input type="search" name="tim" placeholder="Tìm lỗi, tệp, cách làm" aria-label="Tìm bài học" value="${q.tim || ''}"></div>
+    <div class="plb-loc">${chon('mang', r.mang.map(m => [m.k, `${m.ten} (${m.so})`]), q.mang, { rong: 'Tất cả mảng', nhan: 'Mảng' })}${chon('cho', r.cho.map(m => [m.k, `${m.ten} (${m.so})`]), q.cho, { rong: 'Mọi người đọc', nhan: 'Dành cho' })}<input type="search" name="tim" placeholder="Tìm lỗi, tệp, cách làm" aria-label="Tìm bài học" value="${q.tim || ''}"></div>
     ${r.ds.length ? html`<div class="plb-luoi">${r.ds.map(d => plbBai(d, r))}</div>` : trong(tong ? 'Không có bài nào khớp' : 'Chưa có bài học nào')}`);
   on(el, 'click', '[data-plb-chan]', b => di({ chan: b.dataset.plbChan }));
-  on(el, 'change', '[name=mang]', s => di({ mang: s.value }));
+  on(el, 'change', '[name=mang]', s => di({ mang: s.value })); on(el, 'change', '[name=cho]', s => di({ cho: s.value }));
   on(el, 'change', '[name=tim]', i => di({ tim: i.value.trim() }));
 };

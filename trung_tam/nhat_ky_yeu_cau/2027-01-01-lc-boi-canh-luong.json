@@ -9,7 +9,7 @@
   "nhom": "tinh_nang",
   "id": "lc-0101-ba-boi-canh-luong-viec",
   "luc": "2027-01-01T08:39",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "các báo cáo luồng việc đưa thêm 3 bối cảnh nữa toàn hệ thống",
   "ket_qua": "Thêm Dây chuyền nhà máy, Đường lên đỉnh núi, Tuyến tàu điện cho Luồng GitHub, ba phòng Marketing, Media, Quảng cáo và Bản đồ 5D. Số liệu như nhau, máy nhớ cảnh đã chọn.",
   "van_de": "Ba màn dùng ba kiểu số liệu khác nhau. Ở cảnh mới, bấm một bước hoặc một cổng của phòng thì hình bị hỏng; bài kiểm mới bắt được trước khi đẩy. Người kiểm thấy việc kiểm hỏng bị máy kiểm che ở cảnh nhà máy, tên trạm hay bị ẩn.",
@@ -36,8 +36,8 @@
     "hong": 1
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T09:24"
    }
   ],
   "agent": [
@@ -53,7 +53,8 @@
    }
   ],
   "phat_sinh": "Mặt đất quá rộng làm hình trên điện thoại bị che một mảng, đã thu nhỏ. Hình ở phòng trước đây chưa có nút đổi cảnh nên làm thêm.",
-  "bai_hoc": "Thêm cảnh mới thì thử cả lúc đang chọn từng loại vật, không chỉ lúc mới mở."
+  "bai_hoc": "Thêm cảnh mới thì thử cả lúc đang chọn từng loại vật, không chỉ lúc mới mở.",
+  "xong_luc": "2027-01-01T09:24"
  },
  {
   "tk": "lc",
@@ -65,7 +66,7 @@
   "nhom": "tinh_nang",
   "id": "lc-0101-canh-luong-muot-hon",
   "luc": "2027-01-01T09:27",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Nhìn vẫn bị thô quá, cần làm mượt, công nghệ hơn như kiểu này rất đẹp (kèm ảnh Bản đồ 5D ban đêm)",
   "ket_qua": "Mọi cảnh luồng việc đổi sang nền xanh đêm, lưới, dây sáng, khối có viền sáng, nhãn có chấm màu như Bản đồ 5D ban đêm. Máy quay lướt nhẹ vào khi mở, nét vẽ mịn hơn.",
   "van_de": "Ba cảnh bản 11.1 dùng nền sáng, khối đặc màu, cây và xe trang trí nên trông thô, lệch với Bản đồ 5D mà chủ dự án thích.",
@@ -89,8 +90,8 @@
     "kq": "Không có lỗi nặng, ba lỗi nhẹ đã sửa"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T10:13"
    }
   ],
   "phat_sinh": "Sàn làm việc của ba phòng Marketing, Media, Quảng cáo cũng đổi màu theo cho cùng một kiểu.",
@@ -102,7 +103,8 @@
     "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng",
+  "xong_luc": "2027-01-01T10:13"
  },
  {
   "tk": "lc",
@@ -114,7 +116,7 @@
   "nhom": "tinh_nang",
   "id": "lc-0101-nut-toan-man-hinh",
   "luc": "2027-01-01T09:28",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tất cả các màn hình view trực quan trên hệ thống đều cần có Tính năng mở full màn hình ở góc trên bên phải trong màn hình hiển thị",
   "ket_qua": "Mọi hình trực quan có nút mở toàn màn hình ở góc trên bên phải, trên máy tính lẫn điện thoại: luồng việc, Bản đồ 5D, Đội agent, Phòng Claude, Sức khỏe hệ thống, Cấu trúc mã, Bản đồ bộ não, Văn phòng, Bản đồ giao hàng. Rê chuột vào nút vẫn thấy rõ hình nút.",
   "van_de": "Mỗi màn một kiểu, có màn không có nút. Ở Văn phòng, rê chuột vào thì nút trắng chữ trắng nên mất hình. iPhone không cho trang web mở toàn màn hình.",
@@ -138,8 +140,8 @@
     "kq": "Không có lỗi nặng, ba lỗi nhẹ đã sửa"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T10:13"
    }
   ],
   "phat_sinh": "Nút toàn màn hình của Văn phòng trên điện thoại trước đây nằm ở hàng dưới, đã đưa lên góc trên.",
@@ -151,7 +153,8 @@
     "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng",
+  "xong_luc": "2027-01-01T10:13"
  },
  {
   "tk": "lc",
@@ -163,7 +166,7 @@
   "nhom": "tinh_nang",
   "id": "lc-0101-van-phong-agent",
   "luc": "2027-01-01T09:30",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tôi cần 1 Màn hình Văn phòng trực quan nữa và đưa toàn bộ các Phòng Agent vào đó, có 5 bối cảnh chọn như giao diện Văn phòng cũ",
   "ket_qua": "Màn Văn phòng Agent: 54 agent của bốn phòng ngồi chung một văn phòng, ai làm thì gõ máy, ai chờ thì sang Phòng chờ. Lọc từng phòng, bấm từng người, danh sách đủ ở dưới. Có bảy bối cảnh như Văn phòng cũ.",
   "van_de": "Văn phòng cũ có bảy bối cảnh, yêu cầu ghi năm. Mặt bằng cũ không đủ bàn cho 54 agent nếu mỗi phòng AI chỉ một phòng.",
@@ -187,8 +190,8 @@
     "kq": "Không có lỗi nặng, ba lỗi nhẹ đã sửa"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T10:13"
    }
   ],
   "phat_sinh": "Tên phòng trên hình dài thì đè nhau, rút còn một hai chữ, chấm màu cho biết của phòng nào. Chủ dự án dặn thêm làm gì cũng cần luồng thực hiện đầy đủ, nên đầu màn có dãy sáu bước từ Giao việc tới Bài học.",
@@ -200,6 +203,7 @@
     "ket_qua": "không có lỗi nặng, ba lỗi nhẹ đã sửa"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent kiem-thu riêng",
+  "xong_luc": "2027-01-01T10:13"
  }
 ]

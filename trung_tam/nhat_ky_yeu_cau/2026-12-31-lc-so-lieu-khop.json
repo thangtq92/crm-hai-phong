@@ -9,7 +9,7 @@
   "nguon_ten": "Chat với Claude, dự án HPG",
   "nguon_link": "",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Vẫn còn rất nhiều lỗi và số liệu không giống nhau. (kèm ảnh Lịch sử Golive và Cấu trúc mã)",
   "ket_qua": "Lịch sử Golive, Lộ trình, Cấu trúc mã đếm mỗi mục một lần. Lỗi chưa sửa chỉ lấy ở bản đang chạy. Tính trên ghi chú 67 bản trong kho mã: 260 dòng lỗi chưa sửa chỉ có 47 dòng khác nhau, bản 9.3 còn 6. Cấu trúc mã ghi số lượt hỏng và số lỗi thật, gộp chức năng cùng chỗ hỏng.",
   "van_de": "Lỗi thật trong YC-148 chưa hết: phiên này đọc được yêu cầu nhưng CRM từ chối khóa xem Sổ lỗi, nên không biết nội dung lỗi số 15, 106, 113, 116 và lý do Sửa thiết lập dự án hỏng 5 trong 7 lượt.",
@@ -39,9 +39,10 @@
     "luc": "2026-12-31T20:51"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T21:16"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T21:16"
  }
 ]

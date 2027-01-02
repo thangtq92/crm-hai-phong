@@ -8,7 +8,7 @@
   "luc": "2026-12-30T00:36",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Đưa ID quảng cáo xuống dưới, sắp cho cân đối, vẫn giữ nút sao chép.",
   "ket_qua": "ID quảng cáo nằm dưới tên Page ở màn Đơn hàng, vẫn chép được đủ mã. Soát chéo đạt.",
   "loai_vd": "",
@@ -27,10 +27,11 @@
     "luc": "2026-12-30T01:25"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:26"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T01:26"
  },
  {
   "phien": "Cloud 30/12",
@@ -41,7 +42,7 @@
   "luc": "2026-12-30T00:36",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Đổi tên thành Tất cả nhân viên, ghi tên kèm chức vụ, người mới cũng hiện như vậy.",
   "ket_qua": "Ô chọn liệt kê mọi người đang làm theo kiểu Tên - Chức vụ. Soát chéo đạt.",
   "loai_vd": "",
@@ -60,9 +61,10 @@
     "luc": "2026-12-30T01:25"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:26"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T01:26"
  }
 ]

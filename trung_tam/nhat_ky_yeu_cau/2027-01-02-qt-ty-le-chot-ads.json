@@ -10,7 +10,7 @@
   "ma": "viec/qt-ty-le-chot-ads",
   "tk": "qt",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tỷ lệ chốt bằng số đơn chốt qua ads chia cho tổng tin nhắn mới từ ads",
   "ket_qua": "Ô Tỷ lệ chốt ở mười ô Dashboard Msmile tính theo đơn chốt qua ads chia tin nhắn mới từ ads, bằng Phân tích Ads. Mới thử bằng dữ liệu dựng.",
   "van_de": "Không có",
@@ -46,14 +46,15 @@
     "luc": "2027-01-02T16:07"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T16:08"
    }
   ],
   "ban": "15.4",
   "loai_vd": "",
   "phat_sinh": "Không có",
   "bai_hoc": "Không có",
-  "viec_nho": "Chỉ đổi cách tính một ô bằng số máy chủ đã trả sẵn."
+  "viec_nho": "Chỉ đổi cách tính một ô bằng số máy chủ đã trả sẵn.",
+  "xong_luc": "2027-01-02T16:08"
  }
 ]

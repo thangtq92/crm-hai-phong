@@ -10,7 +10,7 @@
   "ma": "viec/lc-loc-nhieu-du-an",
   "id": "lc-0101-loc-nhieu-du-an",
   "luc": "2027-01-01T10:49",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Các tùy chọn dự án luôn để mặc định Tất cả, và có checkbox chọn nhiều dự án 1 lúc, áp dụng cho toàn bộ báo cáo các phòng liên quan có phần lọc này. Có logo mỗi dự án ở đầu tên dễ nhận biết.",
   "ket_qua": "Phòng Marketing, Media, Quảng cáo mở lên là số của tất cả dự án. Ô lọc tích được nhiều dự án, có logo trước tên. Giao việc thì CRM hỏi giao vào dự án nào.",
   "loai_vd": "hieu",
@@ -41,14 +41,15 @@
     "luc": "2027-01-01T15:31"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T15:31"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T15:31"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng",
+  "xong_luc": "2027-01-01T15:31"
  }
 ]

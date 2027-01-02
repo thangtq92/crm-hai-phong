@@ -8,7 +8,7 @@
   "luc": "2026-12-30T11:18",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Cập nhật lại hồ sơ dự án, nhân viên, hợp đồng lao động, hợp đồng ký kết được phép tải bản word, pdf, excel lên hệ thống. Cảnh báo nếu dung lượng lớn hơn 10mb/file.",
   "ket_qua": "Tải được Word, Excel, PDF ở bốn chỗ: hồ sơ nhân viên (mục Tài liệu mới), từng hợp đồng lao động, từng hợp đồng của dự án Dịch vụ, tab Tài liệu ở Hồ sơ dự án. Tệp hơn 10 MB thì hiện cảnh báo ghi tên, dung lượng và không tải lên. Tệp chỉ tải về được khi đúng quyền, không có link mở chung.",
   "loai_vd": "gioi_han",
@@ -24,10 +24,11 @@
     "luc": "2026-12-30T11:33"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T12:06"
    }
   ],
-  "ma": "claude/project-thread-tpo68s"
+  "ma": "claude/project-thread-tpo68s",
+  "xong_luc": "2026-12-30T12:06"
  }
 ]

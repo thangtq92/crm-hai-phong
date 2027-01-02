@@ -9,7 +9,7 @@
   "nhom": "tinh_nang",
   "id": "lc-0101-ban-do-5d",
   "luc": "2027-01-01T06:22",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tự động hóa và show luồng xử lý lên Bản đồ 5D: hệ thống vận hành gửi nhận dữ liệu như thế nào, ở đâu, các Agent hoạt động ra sao",
   "ket_qua": "Thẻ Bản đồ 5D ở bước Thực hiện của Phòng Công nghệ: nơi gửi, nơi nhận, dự án, Trung tâm và bốn phòng AI trên một hình, số tự làm mới. Chạy thử được sáu luồng. Có danh sách chỗ vướng, chỗ chưa tự chạy và 50 agent đang làm gì.",
   "loai_vd": "hieu",
@@ -26,8 +26,8 @@
     "luc": "2027-01-01T06:50"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T07:27"
    }
   ],
   "agent": [
@@ -44,6 +44,7 @@
   ],
   "phat_sinh": "Bộ vẽ 5D có sẵn chưa cho máy quay bay theo từng chặng nên màn này có khung quay riêng, sau này nên gộp lại.",
   "bai_hoc": "Vẽ luồng dữ liệu thì chỉ lấy số màn khác đã đo. Chỗ chưa biết phải ghi chưa biết, không tô xanh.",
-  "ban": "10.6"
+  "ban": "10.6",
+  "xong_luc": "2027-01-01T07:27"
  }
 ]

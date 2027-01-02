@@ -8,7 +8,7 @@
   "luc": "2026-12-30T19:03",
   "id": "lc-3012-phieu-chat-vinalift",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "ma": "viec/lc-chat-vinalift",
   "duyet": [
    "YC-123"
@@ -32,9 +32,10 @@
     "luc": "2026-12-30T19:16"
    },
    {
-    "ten": "Gộp",
-    "luc": ""
+    "ten": "Gộp (giờ mã vào bản chính)",
+    "luc": "2026-12-30T19:29"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T19:29"
  }
 ]

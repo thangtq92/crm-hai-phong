@@ -8,7 +8,7 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Hiện tên nút khi rê chuột ở Chat nội bộ, ẩn dải AI đọc tin đã dừng, thêm nút xử lý hàng loạt cho MSmile.",
   "ket_qua": "Đã kiểm chéo đạt: hiện tên nút ở Chat nội bộ, dải AI dừng không báo khi tắt có chủ ý, tích đơn là có đủ nút.",
   "loai_vd": "",
@@ -24,15 +24,16 @@
     "luc": "2026-12-30T01:25"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:26"
    }
   ],
   "duyet": [
    "YC-16",
    "YC-19",
    "YC-115"
-  ]
+  ],
+  "xong_luc": "2026-12-30T01:26"
  },
  {
   "id": "lc-3012-cuu-don",
@@ -43,7 +44,7 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Đơn giao lỗi: giao người trong ca gọi, quá 2 giờ chưa ai liên hệ thì báo trưởng nhóm.",
   "ket_qua": "Phần giao người gọi đã viết. Phần báo trưởng nhóm có bản vá, chưa ghép. Đóng khi soát số liệu 02/01/2027: phần báo trưởng nhóm đã vào bản 9.2, dòng th-3112-cuu-don-bao-truong.",
   "loai_vd": "",
@@ -55,19 +56,20 @@
     "luc": "2026-12-30T01:10"
    },
    {
-    "ten": "Người khác kiểm",
-    "luc": ""
+    "ten": "Đóng theo dòng th-3112-cuu-don-bao-truong, bước người khác kiểm không có ghi chép",
+    "luc": "2027-01-02T17:43"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2027-01-02T17:43"
    }
   ],
   "duyet": [
    "YC-44"
   ],
   "phat_sinh": "Không có",
-  "bai_hoc": "Không có"
+  "bai_hoc": "Không có",
+  "xong_luc": "2027-01-02T17:43"
  },
  {
   "id": "lc-3012-tu-dong-bo",
@@ -78,7 +80,7 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Số liệu Sổ yêu cầu không đồng bộ, bấm Giao không chạy (kèm ảnh).",
   "ket_qua": "CRM tự lấy tài liệu yêu cầu mỗi 10 phút, hỏng thì màn báo ngay. Số ở Duyệt việc tự đổi trong khoảng 3 giây.",
   "loai_vd": "",
@@ -94,10 +96,11 @@
     "luc": "2026-12-30T01:25"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:26"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T01:26"
  },
  {
   "phien": "Cloud 30/12",
@@ -109,7 +112,7 @@
   "loai_vd": "loi",
   "id": "lc-3012-giao-thu-that",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Giao thì không thấy chạy, đề nghị test kỹ để chạy.",
   "ket_qua": "Cho lịch của đội chạy thật: phiên mở được, đọc được việc, nhưng GitHub từ chối khi đẩy mã.",
   "van_de": "Lịch của đội chưa gắn kho mã.",
@@ -124,13 +127,14 @@
     "luc": "2026-12-31T09:13"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:14"
    }
   ],
   "duyet": [
    "YC-126"
-  ]
+  ],
+  "xong_luc": "2026-12-31T09:14"
  },
  {
   "phien": "Cloud 30/12",
@@ -142,7 +146,7 @@
   "loai_vd": "loi",
   "id": "lc-3012-da-thu-cho-sang",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tìm thấy khi soát chéo: đơn thu hộ chờ sang POS Cake, ghi Đã thu tiền lúc tắt Đẩy đơn thì mất dấu.",
   "ket_qua": "CRM không cho ghi Đã thu tiền với đơn này, báo rõ lý do.",
   "van_de": "Bật Đẩy đơn lại thì đơn sang POS Cake vẫn đòi khách tiền lần nữa.",
@@ -153,10 +157,11 @@
     "luc": "2026-12-30T01:25"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:26"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T01:26"
  },
  {
   "phien": "Cloud 30/12",
@@ -168,7 +173,7 @@
   "loai_vd": "loi",
   "id": "lc-3012-chat-nb-vinalift",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "duyet": [
    "YC-123"
   ],
@@ -182,10 +187,11 @@
     "luc": "2026-12-30T19:16"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T19:29"
    }
   ],
-  "ma": "viec/lc-chat-vinalift"
+  "ma": "viec/lc-chat-vinalift",
+  "xong_luc": "2026-12-30T19:29"
  }
 ]

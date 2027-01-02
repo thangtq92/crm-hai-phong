@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJpwXHGmRbqui5LP1PT",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "claude/project-thread-12jvfz",
   "hoi": "Trưởng ở Agent cần thay bằng Leader, toàn bộ hệ thống.",
@@ -26,12 +26,12 @@
     "luc": "2027-01-01T10:06"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:26"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:26"
    }
   ],
   "ban": "12.1",
@@ -51,6 +51,7 @@
     "ten_ai_kiem.py đạt hết"
    ],
    "vi_du": "Trưởng Marketing thành Leader Marketing"
-  }
+  },
+  "xong_luc": "2027-01-02T00:26"
  }
 ]

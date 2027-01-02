@@ -15,7 +15,7 @@
   "luc": "2026-12-31T09:18",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "ma": "viec/qt-khoa-chi-chu",
   "hoi": "Chủ hệ thống mới được đổi. (Trả lời câu hỏi: quản lý dự án có được tự đổi khóa của dự án mình không)",
   "ket_qua": "Mọi đường đặt, đổi, bỏ khóa trong dự án giờ chỉ nhận Chủ hệ thống. Quản lý dự án thấy câu giải thích thay cho ô dán khóa. Đã thử cả trường hợp tự khai là Chủ: vẫn bị chặn.",
@@ -25,14 +25,15 @@
     "luc": "2026-12-31T09:24"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:52"
    },
    {
-    "ten": "Chủ dự án bấm Duyệt",
-    "luc": ""
+    "ten": "Chủ dự án bấm Duyệt (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:52"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T09:52"
  },
  {
   "phien": "Cloud 31/12, Luồng Code 1",

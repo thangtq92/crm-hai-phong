@@ -8,7 +8,7 @@
   "luc": "2026-12-30T05:57",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Làm 20 việc đã duyệt, việc Gấp trước, chưa rõ thì hỏi trước khi viết mã.",
   "ket_qua": "Đã đối chiếu cả 20 việc cùng phiên th và lc. YC-16, 19, 28, 29, 32, 106, 107, 108, 109, 122 đã có trong mã, vào bản 6.2. Còn YC-105 và YC-33 tới 41 chờ chủ dự án.",
   "van_de": "YC-105 có ảnh chưa tới phiên, và sửa đơn thật bên POS Cake nên phải chốt trạng thái. YC-33 cần chủ dự án nối Drive. YC-34 tới 41 là câu chat cũ.",
@@ -27,11 +27,12 @@
     "luc": "2026-12-31T09:13"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:14"
    }
   ],
-  "ma": "viec/qt-20-viec"
+  "ma": "viec/qt-20-viec",
+  "xong_luc": "2026-12-31T09:14"
  },
  {
   "phien": "Cloud 30/12, tài khoản qt",
@@ -42,7 +43,7 @@
   "luc": "2026-12-30T06:14",
   "kieu": "yeu_cau",
   "nhom": "golive",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Điều phối gom hết các phiên code ở git, 8 giờ xuất bản lên Golive.",
   "ket_qua": "Bản 6.4 gom phần xong của ba tài khoản, thêm duyệt hàng loạt và sổ việc, chốt để lên lúc 8 giờ. Không gom ba phần dở: tối ưu Phòng Lập Trình, địa chỉ máy chủ, các nhánh cũ lệch xa mã chính.",
   "van_de": "Phiên lc gộp bản 6.3 vào mã chính đúng lúc đang chốt, nên phải ghép lại và đổi số. Cloud không xem được máy chủ.",
@@ -54,11 +55,12 @@
     "luc": "2026-12-30T06:14"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
   ],
-  "ma": "viec/qt-gom-8h"
+  "ma": "viec/qt-gom-8h",
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "phien": "Cloud 30/12, tài khoản qt",
@@ -69,7 +71,7 @@
   "luc": "2026-12-30T06:16",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Thẻ Đầu vào: thêm tùy chọn duyệt hàng loạt, chọn box duyệt.",
   "ket_qua": "Có ô chọn từng việc, chọn cả trang, nút duyệt các việc đã chọn. Kiểm 35/35, đã bấm thử trên máy tính và khung điện thoại.",
   "van_de": "Lần đầu đặt ô chọn cạnh nút Duyệt làm nút bị cắt mép.",
@@ -81,11 +83,12 @@
     "luc": "2026-12-30T06:20"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:20"
    }
   ],
-  "ma": "viec/qt-gom-8h"
+  "ma": "viec/qt-gom-8h",
+  "xong_luc": "2026-12-30T06:20"
  },
  {
   "phien": "Cloud 30/12, tài khoản qt",
@@ -96,7 +99,7 @@
   "luc": "2026-12-30T10:23",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Địa chỉ giao: gợi ý khi gõ, tách số nhà đường và phường xã tỉnh, theo địa chỉ mới và cũ.",
   "ket_qua": "Gõ là gợi ý phường, xã mới và cũ, có dòng tách số nhà với phường xã tỉnh. Chủ dự án đã đồng ý gộp, vào bản 6.7.",
   "van_de": "Yêu cầu nói làm như hai ảnh, ảnh không tới phiên này.",
@@ -116,10 +119,11 @@
     "luc": "2026-12-30T11:47"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T11:54"
    }
   ],
-  "ma": "viec/qt-goi-y-dia-chi"
+  "ma": "viec/qt-goi-y-dia-chi",
+  "xong_luc": "2026-12-30T11:54"
  }
 ]

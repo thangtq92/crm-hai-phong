@@ -65,7 +65,23 @@ with C.May(8799) as m:
         return lenh('nap', t)
 
     ma, kq = chu.get('/tt/api/bo-nao')
-    m.kt('chưa nạp thì danh sách rỗng, không lỗi', ma == 200 and kq['ds'] == [] and not kq['cho'], kq)
+    m.kt('chưa nạp thì chỉ có bản đồ bài học máy tự dựng, không lỗi', ma == 200 and [x['ma'] for x in kq['ds']] == ['bai-hoc-crm'] and not kq['cho'], kq)
+    sys.path.insert(0, GOC)
+    from trung_tam import bo_nao_kn as BK, kinh_nghiem as K
+    bh = chu.get('/tt/api/bo-nao/xem?ma=bai-hoc-crm')[1]
+    mbh = {x['ten']: x for v in bh['vung'] for x in v['muc']}
+    m.kt('bản đồ bài học đủ mọi bài trong kho, mỗi mảng một vùng, chưa có gì chặn thì là còn trống', len(mbh) == len(K.doc()) and {v['ten'] for v in bh['vung']} == {K.MANG[d['mang']] for d in K.doc()} and all((mbh[d['ten']]['tt'] == 't') == (d['chan']['loai'] == 'chua') for d in K.doc()), len(mbh))
+    m.kt('mỗi bài nói lần sau làm gì, ai cần đọc, máy chặn hay phải nhớ', all(x['mo'].startswith('Lần sau: ') and 'Dành cho: ' in x['mo'] and x['ngay'] and ('Máy tự chặn' in x['mo'] or 'phải nhớ' in x['mo'] or 'Chưa có gì chặn' in x['mo']) for x in mbh.values()), [t for t, x in mbh.items() if 'Dành cho: ' not in x['mo']])
+    from trung_tam import bo_nao as BN
+    that = K.doc
+    lam = lambda ds: BN.lam_sach((setattr(K, 'doc', lambda: ds), BK.dung())[1], '2027-01-02')  # noqa: E731
+    cu, moi = lam(that()[1:]), lam(that())
+    K.doc = that
+    m.kt('thêm một bài thì chỉ đúng một mục mới, các mục khác giữ mã', BN.so_doi(cu, moi, 'x')[::2] == (1, 0), BN.so_doi(cu, moi, 'x'))
+    m.kt('bộ che số tiền không nuốt chữ của bài', not [t for t, x in mbh.items() if '[số ' in x['mo'] or '[địa chỉ' in x['mo']], [t for t, x in mbh.items() if '[số ' in x['mo']])
+    tm = BK.tom()
+    m.kt('phần Bạn nên nhớ: số cộng lại bằng cả kho, lúc nào cũng có câu nhắc, bài nêu ra đều có trên bản đồ', tm['may'] + tm['nho'] == len(K.doc()) and all(k['bai'] for k in tm['nhac']) and {d['id'] for k in tm['nhac'] for d in k['bai']} <= {x['id'] for x in mbh.values()}, tm)
+    m.kt('mỗi mảng đều có chỗ trên hình não', set(BK.VUNG) == set(K.MANG))
     ma, kq = nap({'ban': [ban('cong-ty', 'Cả công ty'), ban('mau', 'Dự án mẫu')]})
     m.kt('nạp hai bản đồ', ma == 0, kq)
     ma, d = chu.get('/tt/api/bo-nao/xem?ma=cong-ty')

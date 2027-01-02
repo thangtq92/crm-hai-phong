@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-dac-ta-san-pham",
   "hoi": "Chuyển hóa các yêu cầu đưa vào hệ thống thành cấu trúc bắt buộc agent phải theo trước khi làm. CRM Hải Phong Core cần đặc tả sản phẩm, kế hoạch, lộ trình, phân giao việc, tích hợp trực quan lên phần mềm để cùng duyệt và sửa từng phần.",
@@ -69,13 +69,14 @@
     "luc": "2027-01-01T18:56"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T18:56"
    },
    {
-    "ten": "Chủ dự án duyệt lên Golive",
-    "luc": ""
+    "ten": "Chủ dự án duyệt lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T18:56"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-01T18:56"
  }
 ]

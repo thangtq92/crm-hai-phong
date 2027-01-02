@@ -28,6 +28,7 @@ PHIEU_TU = '2027-01-02T00:00'  # từ giờ này, tính năng và sửa lỗi ph
 BAO_CAO_TU, TK = '2026-12-31T00:00', {'qt': 'Tài khoản chính', 'lc': 'Tài khoản thứ hai', 'th': 'Tài khoản thứ ba'}
 BAO_CAO = {'phat_sinh': 1000, 'bai_hoc': 1000}
 AGENT = ('phan-tich-nghiep-vu', 'trai-nghiem', 'kien-truc', 'thiet-ke', 'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len', 'dieu-phoi', 'pho-xay-dung', 'pho-chat-luong', 'so-cuu', 'canh-han-muc')
+BUOC_LEN = re.compile(r'golive|trang chính|đưa lên|vào main|^gộp|và gộp|lên bản|duyệt|cho gộp|github đạt', re.I)
 GIO = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d')
 
 
@@ -136,11 +137,18 @@ def _phut(d):
     return round((dt.datetime.fromisoformat(d['xong_luc']) - dt.datetime.fromisoformat(d['luc'])).total_seconds() / 60)
 
 
+def la_buoc_len(ten):
+    """Bước chỉ là đưa bản lên (gộp, duyệt, lên trang chính). Bước khác như thử thật, kiểm độc lập, cấu hình máy thì lên bản xong vẫn còn phải làm."""
+    return bool(BUOC_LEN.search(ten))
+
+
 def da_len(d):
-    """Dòng chờ lên đi cùng gói với phần mã của nó, nên đọc được nó trên máy chủ (có mã bản) nghĩa là đã lên."""
+    """Dòng chờ lên đi cùng gói với phần mã của nó, nên đọc được nó trên máy chủ (có mã bản) nghĩa là mã đã lên.
+    Chỉ còn bước lên bản thì là Xong. Còn việc khác thì vẫn là Đang làm, để màn không báo xong khi chưa xong."""
     if d['tt'] != 'cho_len' or not so_loi.BAN:
         return d
-    return {**d, 'tt': 'xong', 'tien_trinh': [{**b, 'xong': 1} for b in d['tien_trinh']]}
+    con = any(not b.get('luc') and not la_buoc_len(b['ten']) for b in d['tien_trinh'])
+    return {**d, 'tt': 'dang' if con else 'xong', 'tien_trinh': [{**b, 'xong': 1} if not con or la_buoc_len(b['ten']) else b for b in d['tien_trinh']]}
 
 
 def thong_ke(ds, nay):

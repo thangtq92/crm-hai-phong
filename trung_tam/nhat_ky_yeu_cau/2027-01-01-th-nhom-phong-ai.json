@@ -9,7 +9,7 @@
   "ma": "viec/th-nhom-phong-ai",
   "id": "th-0101-nhom-phong-ai",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "10.5",
   "tk": "th",
   "hoi": "Trong nhóm chat đội AI phải giao việc liên tục, không chỉ chào rồi thôi. Phòng Marketing, Media, Quảng cáo cũng cần có nhóm như vậy, tạo nhóm rồi triển khai.",
@@ -37,8 +37,8 @@
     "kq": "Tìm ra 10 chỗ, đã sửa hết, thêm 10 phép kiểm"
    },
    {
-    "ten": "Vào main",
-    "luc": "",
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T07:27",
     "ai": "dua-len"
    }
   ],
@@ -53,6 +53,7 @@
     "viec": "Kiểm độc lập",
     "ket_qua": "Tìm ra 10 chỗ, đã sửa hết"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-01T07:27"
  }
 ]

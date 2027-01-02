@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude, kèm ảnh màn Đề xuất làm tiếp",
   "nguon_link": "https://claude.ai/code/session_01XARyJqUzd2ykUcXCvsegKM",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "claude/project-thread-pf1abv",
   "ban": "12.5",
@@ -78,13 +78,14 @@
     "luc": "2027-01-02T00:38"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:38"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:38"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T00:38"
  }
 ]

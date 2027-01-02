@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-doi-dien-thoai",
   "duyet": [
@@ -38,9 +38,10 @@
     "luc": "2026-12-31T17:58"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T19:34"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T19:34"
  }
 ]

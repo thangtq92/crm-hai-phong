@@ -1,0 +1,120 @@
+[
+ {
+  "id": "lc-0201-phan-loai-tri-thuc",
+  "phien": "Cloud 02/01, lc, phân loại tri thức",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "luc": "2027-01-02T16:55",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Rà soát lại tri thức, phân loại cho người và máy hiểu, cập nhật vào bộ não trên CRM và bộ nhớ của Claude.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc hết các dòng Sổ có ghi bài học",
+    "luc": "2027-01-02T16:56"
+   },
+   {
+    "ten": "Viết, phân loại bài, nối vào Bản đồ bộ não",
+    "luc": "2027-01-02T16:58"
+   },
+   {
+    "ten": "Kiểm trọn bộ, thử tấn công",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Kho có 116 bài: 54 bài cũ được đặt tên dễ hiểu, 62 bài mới gộp từ các dòng chưa nối. Mỗi bài ghi ai cần đọc, máy chặn hay phải nhớ, tệp nào thì nhắc. Màn Bản đồ bộ não có bản đồ Bài học khi xây CRM.",
+  "van_de": "Hơn một trăm dòng ghi bài học nhưng không nối vào đâu, nên không ai và không máy nào đọc lại.",
+  "giai_phap": "Gộp ý trùng, nối đủ, rồi thêm phép kiểm chặn dòng có bài học mà chưa nối.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần dựng bản đồ từ kho bài",
+    "ket_qua": "xong"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Bài học đã trả giá tới được người cần đọc và tự hiện ra trước khi sửa mã",
+   "pham_vi": "Kho bài học, màn Bản đồ bộ não, màn Kinh nghiệm",
+   "phai": [
+    "Đọc hết các dòng có bài học, gộp ý trùng",
+    "Tên bài ai cũng hiểu, ghi ai cần đọc",
+    "Máy tìm được theo tệp và từ khóa",
+    "Hiện trên Bản đồ bộ não, đổi theo từng bản"
+   ],
+   "khong": [
+    "Không ghi máy tự chặn khi chưa có phép kiểm thật",
+    "Không cho khách thuê hay giám đốc dự án xem"
+   ],
+   "xong": [
+    "Không còn dòng có bài học nào chưa nối",
+    "Bản đồ đủ số bài trong kho"
+   ],
+   "vi_du": "Sắp sửa tệp quảng cáo thì máy nhắc bài Thiếu một ngày tiền chi là lãi đẹp giả"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, phân loại tri thức",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "nhom": "tinh_nang",
+  "id": "lc-0201-bo-nao-de-hieu",
+  "luc": "2027-01-02T17:21",
+  "tt": "dang",
+  "hoi": "Làm sao để tri thức đồng bộ lên cho Chủ hệ thống xem dễ hiểu nhất?",
+  "tien_trinh": [
+   {
+    "ten": "Xem màn, tìm chỗ khó hiểu",
+    "luc": "2027-01-02T17:22"
+   },
+   {
+    "ten": "Kiểm, thử tấn công",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Mở bản đồ là thấy phần Bạn nên nhớ: 14 câu nhắc bằng lời thường, xếp theo lúc xem số, duyệt, giao việc, bán hàng. Dưới đó là số bài máy tự chặn và số bài còn phải nhớ. Kho đổi thì bản đồ tự đổi theo bản đưa lên.",
+  "van_de": "Màn mở ra hơn trăm chấm trên hình não, không nói nên đọc gì trước.",
+  "giai_phap": "Viết riêng câu cho Chủ hệ thống, xếp theo lúc cần tới. Máy từ chối câu có tên tệp hay chữ nghề.",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết phần Đọc trước trên bản đồ",
+    "ket_qua": "xong"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Chủ hệ thống mở màn là biết nên đọc gì, không phải dò từng chấm",
+   "pham_vi": "Màn Bản đồ bộ não, bản đồ Bài học khi xây CRM",
+   "phai": [
+    "Câu nhắc bằng lời thường, xếp theo lúc cần tới",
+    "Tự đổi theo kho bài, không nhập tay"
+   ],
+   "khong": [
+    "Không đưa bài của đội kỹ thuật lên đầu",
+    "Không đổi các bản đồ dự án khác"
+   ],
+   "xong": [
+    "Số máy chặn cộng số phải nhớ bằng cả kho",
+    "Xem được trên máy tính và điện thoại"
+   ],
+   "vi_du": "Khi xem con số: thấy lãi đẹp bất thường thì xem đã nhập đủ tiền quảng cáo từng ngày chưa"
+  }
+ }
+]

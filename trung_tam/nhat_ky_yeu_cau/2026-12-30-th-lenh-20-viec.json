@@ -8,7 +8,7 @@
   "nguon_link": "",
   "id": "th-3012-doi-size",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Đổi size nhanh: từ đơn cũ tạo đơn đổi, tính sẵn tiền chênh và phí giao.",
   "ket_qua": "Đã có trong mã từ bản 3.88 cho MSmile. Kiểm lại ngày 30/12: nhóm kiểm liên quan đạt 113, hỏng 0.",
   "loai_vd": "cho",
@@ -23,10 +23,11 @@
     "luc": "2026-12-30T05:57"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:54",
@@ -37,7 +38,7 @@
   "nguon_link": "",
   "id": "th-3012-loi-khen",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "VH-01. Lời khen gắn với giá trị.",
   "ket_qua": "Đã có trong mã từ bản 3.89. Kiểm lại ngày 30/12: 47/47 đạt.",
   "loai_vd": "cho",
@@ -52,10 +53,11 @@
     "luc": "2026-12-30T05:57"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:54",
@@ -165,7 +167,7 @@
   "nguon_link": "",
   "id": "th-3012-thieu-anh",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Hai lỗi bấm vào mục thì nhảy sang mục khác, mô tả bằng ô khoanh đỏ trong ảnh.",
   "ket_qua": "Phiên lc đã tìm ra và sửa ở bản 6.2, xem dòng lc-3012-menu-nham. Phiên này không sửa gì.",
   "loai_vd": "loi",
@@ -185,10 +187,11 @@
     "luc": "2026-12-30T06:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:08"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T08:08"
  },
  {
   "luc": "2026-12-30T05:56",
@@ -199,7 +202,7 @@
   "nguon_link": "",
   "id": "th-3012-rui-ro-don",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "TL-02. Chấm rủi ro trước khi gửi.",
   "ket_qua": "Đã có trong mã: điểm rủi ro kèm lý do, giữ đơn dễ hoàn chờ gọi. Kiểm lại ngày 30/12 trên MSmile: 78 đạt, hỏng 0.",
   "loai_vd": "cho",
@@ -214,10 +217,11 @@
     "luc": "2026-12-30T06:03"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:56",
@@ -228,7 +232,7 @@
   "nguon_link": "",
   "id": "th-3012-lai-that",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "NV-01. Lãi thật theo đơn.",
   "ket_qua": "Đã có màn Lãi thật, khoản thiếu được ghi rõ. Kiểm lại ngày 30/12 trên MSmile: 55 đạt, hỏng 0.",
   "loai_vd": "cho",
@@ -243,10 +247,11 @@
     "luc": "2026-12-30T06:03"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:56",
@@ -257,7 +262,7 @@
   "nguon_link": "",
   "id": "th-3012-bai-hoc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "VH-04. Bài học từ sự cố.",
   "ket_qua": "Đã có bốn ô, duyệt vào Kho tri thức, 30 ngày sau hỏi lại. Kiểm lại ngày 30/12 trên Vinalift: 76 đạt, hỏng 0.",
   "loai_vd": "",
@@ -272,10 +277,11 @@
     "luc": "2026-12-30T06:03"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:56",
@@ -286,7 +292,7 @@
   "nguon_link": "",
   "id": "th-3012-video-lai",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "NV-05. Từ video tới lãi, tới mua lại.",
   "ket_qua": "Phòng Media có mục Đơn từ video: đơn, doanh thu, mua lại theo mã video. Nhóm kiểm media_don không có lỗi.",
   "loai_vd": "cho",
@@ -301,10 +307,11 @@
     "luc": "2026-12-30T06:03"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:56",
@@ -315,7 +322,7 @@
   "nguon_link": "",
   "id": "th-3012-mau-nham",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "NV-07. Mẫu quảng cáo sắp nhàm.",
   "ket_qua": "Đã có ở MSmile. Kiểm lại ngày 30/12: 44 đúng, sai 0.",
   "loai_vd": "",
@@ -330,10 +337,11 @@
     "luc": "2026-12-30T06:03"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:56",
@@ -344,7 +352,7 @@
   "nguon_link": "",
   "id": "th-3012-cot-day-don",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Cột Đẩy đơn cho các dự án, đồng bộ hai chiều với POS Cake.",
   "ket_qua": "Đã có cột Đẩy đơn cho mọi dự án nối POS Cake. Nhóm kiểm pos_day đạt trên MSmile và Thezela. Chưa đối chiếu được với ảnh.",
   "loai_vd": "cho",
@@ -359,10 +367,11 @@
     "luc": "2026-12-30T06:03"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:56",
@@ -373,7 +382,7 @@
   "nguon_link": "",
   "id": "th-3012-tin-tuc-dai",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tin tức: nội dung dài hơn, bài trước, bài sau, lưu chủ đề.",
   "ket_qua": "Đã có trong mã từ ngày 29/12. Kiểm lại ngày 30/12: 44/44 đạt. Chưa đối chiếu được với ảnh.",
   "loai_vd": "",
@@ -388,10 +397,11 @@
     "luc": "2026-12-30T06:03"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:14"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:14"
  },
  {
   "luc": "2026-12-30T05:56",

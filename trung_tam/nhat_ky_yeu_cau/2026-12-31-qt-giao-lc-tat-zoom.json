@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "viec/lc-bao-viec-xong",
   "hoi": "Trên di động đang zoom được, tắt chế độ zoom để không lộn xộn màn hình",
@@ -33,9 +33,10 @@
     "luc": "2026-12-31T13:15"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T14:08"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T14:08"
  }
 ]

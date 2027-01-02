@@ -9,7 +9,7 @@
   "nguon_ten": "Sổ yêu cầu, thẻ Duyệt việc, chủ dự án duyệt",
   "nguon_link": "",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Sửa chỗ đang hỏng: YC-138 Đơn hàng (An Cung); YC-148, 149, 150, 151, 152 chức năng đang lỗi hoặc chậm của Trung tâm, Vinalift, Msmile, Thezela, An Cung.",
   "ket_qua": "Trước đây lượt gọi trúng lúc dự án mở lại theo lệnh đều bị tính là hỏng: thử trên mã của main, 41 trên 41 lượt. Nay đếm riêng, ghi cạnh dòng Lượt mở bị hỏng ở Sức khỏe hệ thống. Dự án tự chết, quá lâu, bị cắt giữa chừng, lỗi 500, 502, 504 vẫn tính là hỏng. Cải tiến mỗi ngày: 365 xuống 11 mili giây từ lần mở thứ hai; gom số bảy ngày của Sức khỏe hệ thống: 319 xuống 182 mili giây, đo trên 48.600 dòng bịa. Bước duyệt hạng mục gửi sai kiểu trả 400 thay vì 500. Đã ghép vào bản 9.4. Bản ghép đạt 168 bộ, 112 cách tấn công bị chặn, 0 cách lọt.",
   "van_de": "Phiên cloud không đọc được Sổ lỗi ở máy chủ, nên bảy lỗi đánh số 15, 94, 96, 106, 107, 113, 116 không có nội dung, chưa sửa. Lượt hỏng của Tài khoản đang đăng nhập (/tt/api/toi) và Sửa thiết lập dự án chưa dựng lại được. Yêu cầu bị cắt chữ, còn mười đường không nêu tên. Số hỏng cũ vẫn nằm trong bảy ngày gần nhất.",
@@ -44,9 +44,10 @@
     "luc": "2026-12-31T20:35"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T20:35"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T20:35"
  }
 ]

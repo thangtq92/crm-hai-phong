@@ -1,8 +1,15 @@
-# 15.7: bảng lương không để rơi khoản thưởng, tạm ứng, nói rõ ai chưa được tính lương và vì sao; màn Website nói đúng việc nào chưa ai làm
+# 15.8: bài học khi xây CRM lên Bản đồ bộ não, phân loại cho người và máy cùng đọc; kèm 15.7 bảng lương không để rơi khoản thưởng, tạm ứng, nói rõ ai chưa được tính lương và vì sao; màn Website nói đúng việc nào chưa ai làm
 
 Cần hỏi: không
 
 **Cập nhật**
+- Bản đồ bộ não có thêm bản đồ Bài học khi xây CRM: 116 bài chia chín mảng, mỗi bài ghi lần sau làm gì, ai cần đọc, máy đã tự chặn hay còn phải nhớ. [màn: bo-nao; dự án: trung-tam]
+- Mở bản đồ Bài học khi xây CRM là thấy ngay phần Bạn nên nhớ: câu nhắc bằng lời thường, xếp theo lúc xem số, duyệt, giao việc, bán hàng. Nội dung tự đổi theo mỗi bản đưa lên. [màn: bo-nao; dự án: trung-tam]
+- Phòng Công nghệ, bước Kinh nghiệm: bài nào cũng có tên ngắn dễ hiểu, lọc được theo người cần đọc. [màn: phong-lap-trinh; dự án: trung-tam]
+- Msmile: Dashboard chọn Kỳ này thì so với cùng số ngày đầu của kỳ trước, trọn kỳ so trọn kỳ. Các khoảng ngày khác so như cũ. Kỳ 11 chưa so được vì CRM chỉ có số từ 27/11/2026, từ kỳ 12 so đủ. [màn: dashboard; dự án: msmile]
+- Tìm chức năng: gõ câu nói thường, có dấu hay không dấu. Màn chưa mở được thì ghi rõ lý do. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-172]
+- Phòng Công nghệ, bước Báo cáo có thẻ Chi phí: nhập hóa đơn AI và GitHub mỗi tháng, CRM chia ra mỗi việc và mỗi lượt kiểm. Chưa đủ số thì ghi Chưa có số. [màn: phong-lap-trinh; dự án: trung-tam; yêu cầu: YC-173]
+- Cấu trúc phần mềm có bảng tính năng theo từng dự án. [màn: cau-truc; dự án: trung-tam; yêu cầu: YC-174]
 - Bảng lương: người có ngày làm trong tháng mà bảng công đã chốt không có thì hiện ở Cần xử lý trước khi trình. Kế toán chốt lại công hoặc ghi không tính lương kèm lý do. [màn: nhan-su; dự án: trung-tam]
 - Tệp Excel lương có thêm dòng của người không tính lương, kèm lý do và người ghi. Tổng tiền không đổi. [màn: nhan-su; dự án: trung-tam]
 - Đổi số phép năm làm có người âm phép thì CRM hỏi lại, nói mấy người và âm bao nhiêu ngày. [màn: nhan-su; dự án: trung-tam]
@@ -15,6 +22,7 @@ Cần hỏi: không
 - Ngoài giờ của tháng đã chốt lấy đúng số lúc chốt. Lùi ngày vào làm sau khi chốt công thì Bảng lương nhắc ngày chưa tính lương. [màn: nhan-su; dự án: trung-tam]
 
 **Lỗi phát hiện, chưa sửa**
+- Kho bài học: phần lớn bài mới là lời nhắc, máy chưa tự chặn được. Số bài mỗi loại hiện ở màn Kinh nghiệm.
 - Website: tự thêm việc loại Website hoặc đổi loại của việc đã nạp thì số ở màn Website và màn Kế hoạch lệch nhau. Website chỉ đếm việc nạp từ mẫu.
 - Hiệu quả chăm lại của Msmile chưa ghi chú khi kỳ đem so thiếu số trước 27/11/2026, có từ trước.
 - Lãi, tiền chưa thu, kho, việc trễ Dịch vụ: các chỗ lệch đã tìm ra, sửa ở bản kế. Tệp xuất giao hàng ghi Thu hộ chưa trừ tiền khách trả trước, cần soát trước khi gửi hãng.

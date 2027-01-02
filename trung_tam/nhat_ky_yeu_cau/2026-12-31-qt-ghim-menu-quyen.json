@@ -21,7 +21,7 @@
   "luc": "2026-12-31T10:30",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "ma": "viec/qt-ghim-menu-quyen",
   "hoi": "Thêm tính năng cho phép ghim tối đa 6 menu hay sử dụng theo từng cấp độ tài khoản, dự án. Phần thông báo cũng chia quyền về từng dự án. Rà soát lại các nghiệp vụ khác nữa để không bị chồng chéo phân quyền",
   "ket_qua": "Ghim được 6 màn ở từng dự án và ở Trung tâm. Thông báo tắt, bật, đặt luật riêng từng dự án. Sửa ba lỗi quyền: màn Cuộc họp ẩn sai người, người làm rút tên rồi tự duyệt ở hạng mục và ở bài viết. Đã mở thử trên máy tính và cỡ điện thoại.",
@@ -31,13 +31,14 @@
     "luc": "2026-12-31T12:35"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2026-12-31T13:01"
    },
    {
-    "ten": "Chủ dự án bấm Duyệt",
-    "luc": ""
+    "ten": "Chủ dự án bấm Duyệt (giờ mã vào bản chính)",
+    "luc": "2026-12-31T13:01"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T13:01"
  }
 ]

@@ -9,7 +9,7 @@
   "nguon_ten": "Duyệt việc trên CRM: YC-148, 149, 150, 151, 152",
   "nguon_link": "",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Sửa các chức năng đang hỏng hoặc chậm: YC-148, 149, 150, 151, 152.",
   "ket_qua": "Đo trên máy thử, dữ liệu bịa. Sửa thiết lập dự án: dựng lại được một kiểu hỏng, dự án mở được nhưng đông người nên trả lời sau hơn 10 giây thì bị coi là hỏng và trả lại bản cũ; nay chờ tới hết 40 giây. Khai báo sai dạng thì báo rõ. Ảnh trong Tin nhắn khách thôi xếp hàng sau người đang lưu: có người lưu 3 giây thì từ 3,04 giây còn dưới 0,1 giây. Chăm lại khách hàng, đổi bộ lọc: 486 còn 239 phần nghìn giây. Phần cộng số của Sức khỏe hệ thống: 7 ngày 310 còn 77, 30 ngày 439 còn 92. Số trả ra giống hệt. Người kiểm độc lập so 93 lượt Chăm lại khách hàng và 900 bước Sức khỏe hệ thống với bản cũ, số giống hệt.",
   "van_de": "Chưa đọc được Sổ lỗi thật. Lỗi dữ liệu số 94 ở An Cung chưa dựng lại được: 24 người dùng cùng lúc, kèm sao lưu, thu nhỏ dữ liệu, đều không hỏng; chỉ hỏng khi có chương trình khác giữ tệp quá 15 giây. Các đường nhịp, đếm việc, đếm tin, phiếu giảm giá cũng không ra lỗi. Lấy yêu cầu từ Google chậm vì chờ Google trả tài liệu.",
@@ -44,9 +44,10 @@
     "luc": "2026-12-31T22:49"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T23:12"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T23:12"
  }
 ]

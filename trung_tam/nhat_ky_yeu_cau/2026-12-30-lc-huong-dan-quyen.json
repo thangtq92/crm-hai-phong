@@ -8,7 +8,7 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Cập nhật thêm hướng dẫn sử dụng phân quyền theo từng dự án, và phần dùng chung các dự án theo tính năng và nghiệp vụ mới nhất trên phần mềm. Áp dụng toàn bộ dự án.",
   "ket_qua": "Hai bài mới: Phân quyền theo từng loại dự án, và Phần dùng chung cho mọi dự án. Đủ quyền của cả năm dự án, ai mở được màn quản trị nào, việc nào mở màn nào. Bảng quyền tính thẳng từ phần mềm mỗi lần dựng.",
   "loai_vd": "loi",
@@ -24,9 +24,10 @@
     "luc": "2026-12-30T06:14"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:22"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:22"
  }
 ]

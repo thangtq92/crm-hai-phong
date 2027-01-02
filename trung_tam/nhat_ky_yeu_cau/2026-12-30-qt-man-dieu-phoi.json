@@ -72,7 +72,7 @@
   "id": "qt-3012-kem-thoi-gian",
   "luc": "2026-12-30T19:28",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Mỗi tiến trình phản hồi luôn kèm thời gian dự kiến và cách tối ưu để xong nhanh. Áp dụng cho toàn bộ câu lệnh, tài khoản ở hệ thống.",
   "ket_qua": "Thêm quy tắc vào CLAUDE.md mục 1, mọi tài khoản đọc khi mở phiên. Thẻ Điều phối hiện số phút còn lại của lượt GitHub kiểm, tính từ các lượt thật.",
   "loai_vd": "gioi_han",
@@ -89,10 +89,11 @@
     "luc": "2026-12-30T19:50"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-30T19:52"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T19:52"
  },
  {
   "phien": "Cloud 30/12, qt điều phối",
@@ -103,7 +104,7 @@
   "id": "qt-3012-ke-hoach-chuyen",
   "luc": "2026-12-30T19:33",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Chia đa luồng xử lý nhanh. Lần sau làm tuần tự có logic, đừng để lâu khi xử lý trên Git; chia kế hoạch và luồng gọi tối đa, chính xác để điều phối.",
   "ket_qua": "Gom phần của qt, lc, th vào một chuyến 7.5. Thêm mục Lên kế hoạch một chuyến vào CACH-LAM-VIEC.md. Bộ kiểm trước khi đẩy nay bắt được cả ba lỗi đã làm 7.4 hỏng: gọi ngược lớp, tệp bị .gitignore chặn, số liệu cấu trúc mã cũ.",
   "loai_vd": "kiem",
@@ -120,10 +121,11 @@
     "luc": "2026-12-30T19:50"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-30T19:52"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T19:52"
  },
  {
   "phien": "Cloud 30/12, qt điều phối",

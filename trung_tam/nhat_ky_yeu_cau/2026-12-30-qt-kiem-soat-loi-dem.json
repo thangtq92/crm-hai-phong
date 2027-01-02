@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "hoi": "Thêm một luồng agent chuyên kiểm soát lỗi của từng dự án, báo về Phòng phát triển. Chính xác cao, chạy khung 0h tới 5h. Trưởng team dev duyệt kỹ, đưa vào tạo việc phải có màn hình duyệt của tôi, không tự ý xử lý.",
   "ket_qua": "Thêm thẻ Lỗi soi ban đêm ở bước Kế hoạch: soi từng dự án hai lượt trong 0h tới 5h, soát năm điều, chủ dự án duyệt thì mới tạo việc. Đã thử bằng dữ liệu dựng sẵn, chưa chạy đêm nào trên máy chủ thật.",
@@ -23,11 +23,12 @@
     "luc": "2026-12-30T20:36"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T20:45"
    }
   ],
   "ma": "viec/qt-kiem-soat-loi-dem",
-  "tham_chieu": []
+  "tham_chieu": [],
+  "xong_luc": "2026-12-30T20:45"
  }
 ]

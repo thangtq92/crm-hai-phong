@@ -8,7 +8,7 @@
   "id": "qt-3112-len-khong-may",
   "luc": "2026-12-31T07:46",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Code đừng phụ thuộc vào máy cá nhân, đẩy lên đi.",
@@ -29,10 +29,11 @@
     "luc": "2026-12-31T07:54"
    },
    {
-    "ten": "Chủ dự án bấm Duyệt",
-    "luc": ""
+    "ten": "Chủ dự án bấm Duyệt (giờ mã vào bản chính)",
+    "luc": "2026-12-31T08:06"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:06"
  },
  {
   "phien": "Cloud 31/12, qt điều phối",
@@ -43,7 +44,7 @@
   "id": "qt-3112-vinalift-dung",
   "luc": "2026-12-31T08:03",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Dự án Hải Phong chưa thấy có. Ảnh kèm cho thấy Vinalift báo Gặp lỗi, dừng đột ngột mã 1.",
@@ -64,10 +65,11 @@
     "luc": "2026-12-31T08:11"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T08:26"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T08:26"
  },
  {
   "phien": "Cloud 31/12, qt điều phối",
@@ -154,7 +156,7 @@
   "id": "qt-3112-du-an-hai-phong",
   "luc": "2026-12-31T08:27",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Tạo luôn dự án mới cho chính Hải Phong.",
@@ -175,10 +177,11 @@
     "luc": "2026-12-31T08:36"
    },
    {
-    "ten": "Chủ dự án bấm tạo",
-    "luc": ""
+    "ten": "Dự án Hải Phong Global đã có trên CRM (chủ dự án gửi ảnh màn Website của dự án này ngày 02/01/2027)",
+    "luc": "2027-01-02T17:43"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T17:43"
  },
  {
   "phien": "Cloud 31/12, qt điều phối",
@@ -189,7 +192,7 @@
   "id": "qt-3112-yc-140",
   "luc": "2026-12-31T08:23",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-tu-len",
   "hoi": "Msmile: sale xử lý công việc rồi nhưng vẫn còn trạng thái đơn chưa xử lý.",
@@ -206,12 +209,13 @@
     "luc": "2026-12-31T09:13"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:14"
    }
   ],
   "duyet": [
    "YC-140"
-  ]
+  ],
+  "xong_luc": "2026-12-31T09:14"
  }
 ]

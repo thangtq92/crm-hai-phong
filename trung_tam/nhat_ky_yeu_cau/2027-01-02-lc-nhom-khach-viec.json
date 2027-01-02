@@ -10,7 +10,7 @@
   "ma": "viec/lc-nhom-khach-viec",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "(Ảnh màn Việc hôm nay của Msmile.) Phát triển dự án MSmile: phần danh sách ở Việc hôm nay phân loại khách hàng cho cụ thể. Tạo các mục, khi kích vào sẽ hiện ra danh sách tương ứng. Các mục gồm: Khách cũ chăm lại, Khách mới nhận hàng, Khách VIP, Khách vấn đề, Khách đăng ký chuyển hoàn.",
   "phieu": {
    "muc_tieu": "Người làm ở Msmile mở Việc hôm nay là chọn được đúng nhóm khách cần chăm, không phải dò trong danh sách dài",
@@ -65,8 +65,8 @@
     "kq": "2 lỗi vừa, đã sửa và chạy lại đạt"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T11:25"
    }
   ],
   "agent": [
@@ -92,6 +92,7 @@
    "ra": 77874,
    "luot": 47,
    "agent": 1
-  }
+  },
+  "xong_luc": "2027-01-02T11:25"
  }
 ]

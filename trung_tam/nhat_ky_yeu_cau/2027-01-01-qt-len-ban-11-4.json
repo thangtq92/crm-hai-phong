@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "nhom": "golive",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/lc-an-pham-menu",
   "hoi": "Phiên lc hết lượt giữa chừng, đẩy nốt lên Golive.",
@@ -31,9 +31,10 @@
     "luc": "2027-01-01T11:11"
    },
    {
-    "ten": "Chủ dự án bấm Duyệt đưa lên",
-    "luc": ""
+    "ten": "Chủ dự án bấm Duyệt đưa lên (giờ mã vào bản chính)",
+    "luc": "2027-01-01T15:22"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-01T15:22"
  }
 ]

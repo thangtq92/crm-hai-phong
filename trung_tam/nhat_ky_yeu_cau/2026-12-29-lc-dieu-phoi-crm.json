@@ -8,7 +8,7 @@
   "luc": "2026-12-29T23:28",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Mở điều phối trên CRM: đội tự nhận việc đã duyệt, màn Phòng 5D hiện tiến độ thật.",
   "ket_qua": "Claude trên cloud báo được tiến độ về CRM bằng khóa riêng. Chờ đưa lên trong bản 5.7.",
   "loai_vd": "gioi_han",
@@ -24,12 +24,13 @@
     "luc": "2026-12-30T00:28"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:30"
    }
   ],
   "tham_chieu": [],
-  "ma": "viec/lc-duong-tien-do"
+  "ma": "viec/lc-duong-tien-do",
+  "xong_luc": "2026-12-30T00:30"
  },
  {
   "phien": "Cloud 29/12",
@@ -40,7 +41,7 @@
   "luc": "2026-12-29T23:49",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Phòng Lập Trình không giao được việc, sao không chạy thử giả lập chức năng.",
   "ket_qua": "Bấm Giao là CRM mở ngay phiên Claude cho đội. Mới thử với máy giả, lần giao thật đầu cần khóa của chủ dự án. Chờ đưa lên trong bản 5.7.",
   "loai_vd": "loi",
@@ -56,11 +57,12 @@
     "luc": "2026-12-30T00:28"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:30"
    }
   ],
   "tham_chieu": [],
-  "ma": "viec/lc-giao-that"
+  "ma": "viec/lc-giao-that",
+  "xong_luc": "2026-12-30T00:30"
  }
 ]

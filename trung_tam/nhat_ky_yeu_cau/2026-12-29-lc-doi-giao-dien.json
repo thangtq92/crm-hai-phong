@@ -8,7 +8,7 @@
   "luc": "2026-12-29T23:25",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Duyệt xong rồi đội Agent làm tiếp, không phải trưởng dự án tự làm. Lượt đầu gồm bảy việc giao diện đã duyệt.",
   "ket_qua": "Bảy việc giao diện xong và đã soát chéo. Chờ đưa lên trong bản 5.7.",
   "loai_vd": "gioi_han",
@@ -28,8 +28,8 @@
     "luc": "2026-12-30T00:28"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:30"
    }
   ],
   "tham_chieu": [],
@@ -42,6 +42,7 @@
    "YC-113",
    "YC-114"
   ],
-  "ma": "viec/lc-doi-giao-dien"
+  "ma": "viec/lc-doi-giao-dien",
+  "xong_luc": "2026-12-30T00:30"
  }
 ]

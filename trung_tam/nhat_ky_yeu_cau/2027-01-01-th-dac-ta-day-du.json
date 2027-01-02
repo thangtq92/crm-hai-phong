@@ -11,7 +11,7 @@
   "loai_vd": "",
   "luc": "2027-01-01T20:30",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Nội dung sơ sài quá, trên CRM rất nhiều tính năng. Cần rà soát lại tính năng viết lại mô tả cho đúng",
   "ket_qua": "Viết lại SP-01, 02, 03, 06, 07, 12, bổ sung SP-04, thêm SP-19 cho phần chỉ Hải Phong dùng. Mỗi chức năng ghi làm được gì, thuộc gói nào. Hội đồng phản biện soi đủ hồ sơ, 30 ý lên màn chờ chủ dự án nhận hoặc bác, 7 ý về vận hành và pháp lý gửi riêng.",
   "van_de": "Đặc tả cũ ghi sai: khách thuê chưa tự nối được POS Cake hay Facebook như đã viết.",
@@ -31,8 +31,8 @@
     "ai": "bao-mat"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:36"
    }
   ],
   "phat_sinh": "Dự án mới của khách thuê không có màn Kết nối, Tồn kho, Hàng hoàn, Lãi thật, Đối chiếu POS, Tin nhắn khách. Phiên lc làm tiếp từ bước Hội đồng phản biện theo lời chủ dự án. Ba agent soi chín ghế, người điều phối chạy lại các ý xếp phải xong trước khi bán.",
@@ -64,7 +64,8 @@
     "ket_qua": "Không có lỗi nặng, 4 lỗi vừa và 5 nhóm lỗi nhẹ. Đã sửa các lỗi vừa và phần lớn lỗi nhẹ, có phép kiểm"
    }
   ],
-  "viec_nho": "Hai phiên th và lc tự viết trong phiên, phần soát đã giao agent bảo mật riêng"
+  "viec_nho": "Hai phiên th và lc tự viết trong phiên, phần soát đã giao agent bảo mật riêng",
+  "xong_luc": "2027-01-02T00:36"
  },
  {
   "id": "th-0101-khach-thue-tu-noi-pos",

@@ -8,7 +8,7 @@
   "luc": "2026-12-30T00:50",
   "kieu": "yeu_cau",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Việc nào xong rồi hoặc trùng thì cập nhật đúng trạng thái. Phần bán hàng.",
   "ket_qua": "Ba việc đã có từ các bản trước: bàn giao cuối ca, mức giảm còn lãi cho hàng chậm bán, nút Lên đơn ở đầu màn Đơn hàng.",
   "loai_vd": "",
@@ -25,10 +25,11 @@
     "luc": "2026-12-30T00:50"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:50"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T00:50"
  },
  {
   "phien": "Cloud 30/12",
@@ -39,7 +40,7 @@
   "luc": "2026-12-30T00:50",
   "kieu": "yeu_cau",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Việc nào xong rồi hoặc trùng thì cập nhật đúng trạng thái. Phần dự án dịch vụ.",
   "ket_qua": "Mười một việc đã có từ bản 3.99 tới 4.6: thu tiền theo hợp đồng, dữ liệu mẫu, báo cáo và kế hoạch theo kỳ, thay bảng Lark, lịch sử duyệt, ba cách xem kế hoạch.",
   "loai_vd": "",
@@ -64,9 +65,10 @@
     "luc": "2026-12-30T00:50"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:50"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T00:50"
  }
 ]

@@ -71,11 +71,11 @@ def bao_cao(x):
 
 @route('GET', '/tt/api/phong-lap-trinh/kinh-nghiem', vai=('chu',))
 def kinh_nghiem(x):
-    """?chan=kiem|quy_tac|chua&mang=&tim= -> {dem: {chan: số}, lap: số bài lặp lại, mang: [{k, ten, so}], ten_chan, ds: [{id, tk, mang, loi, goc, lam, chan, lan, so}]}."""
+    """?chan=kiem|quy_tac|chua&mang=&cho=&tim= -> {dem: {chan: số}, lap: số bài lặp lại, mang: [{k, ten, so}], ten_chan, cho: [{k, ten, so}], ds: [{id, tk, mang, ten, cho, loi, goc, lam, chan, lan, so}]}."""
     _quyen(x)
     q, het = x.q, K.doc()
-    ds = [d for d in het if (q.get('mang') not in K.MANG or d['mang'] == q['mang']) and all(t in d['_tim'] for t in K.bo_dau(chuoi(q.get('tim'), 60)).split())]
+    ds = [d for d in het if (q.get('mang') not in K.MANG or d['mang'] == q['mang']) and (q.get('cho') not in K.CHO or q['cho'] in d['cho']) and all(t in d['_tim'] for t in K.bo_dau(chuoi(q.get('tim'), 60)).split())]
     dem = {k: sum(d['chan']['loai'] == k for d in ds) for k in K.CHAN}
     lap = sum(len(d['lan']) > 1 for d in ds)
     ds = [d for d in ds if q.get('chan') not in (*K.CHAN, 'lap') or (len(d['lan']) > 1 if q['chan'] == 'lap' else d['chan']['loai'] == q['chan'])]
-    return {'dem': dem, 'lap': lap, 'mang': [{'k': k, 'ten': t, 'so': n} for k, t in K.MANG.items() if (n := sum(d['mang'] == k for d in het))], 'ten_chan': K.CHAN, 'ds': [{k: v for k, v in d.items() if k not in ('_tim', 'tu')} for d in ds]}
+    return {'dem': dem, 'lap': lap, 'mang': [{'k': k, 'ten': t, 'so': n} for k, t in K.MANG.items() if (n := sum(d['mang'] == k for d in het))], 'cho': [{'k': k, 'ten': t, 'so': sum(k in d['cho'] for d in het)} for k, t in K.CHO.items()], 'ten_chan': K.CHAN, 'ds': [{k: v for k, v in d.items() if k not in ('_tim', 'tu')} for d in ds]}

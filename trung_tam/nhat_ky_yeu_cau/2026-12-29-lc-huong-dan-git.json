@@ -37,7 +37,7 @@
   "luc": "2026-12-29T22:44",
   "kieu": "hoi",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Giờ cho đội Phòng Lập trình vận hành như thế nào hiệu quả.",
   "ket_qua": "Đề xuất: chọn cỡ đội theo việc, gom việc nhỏ thành một lượt, mỗi lúc một lượt lên Golive, chạy thử bằng nhóm sửa giao diện đang chờ.",
   "loai_vd": "cho",
@@ -53,14 +53,15 @@
     "luc": "2026-12-31T09:13"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:14"
    }
   ],
   "tham_chieu": [],
   "duyet": [
    "YC-128"
-  ]
+  ],
+  "xong_luc": "2026-12-31T09:14"
  },
  {
   "phien": "Cloud 29/12",
@@ -104,7 +105,7 @@
   "luc": "2026-12-29T23:16",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Làm cách A: giữ GitHub, làm phần kiểm nhanh hơn, kèm skill kiểm trước khi đẩy. Phân vai vào cho agent phù hợp. Chia đa luồng cho nhanh.",
   "ket_qua": "Mỗi phần kiểm chia hai máy, lõi chia tám khúc thay năm. Lệnh kiem_truoc.py tự chọn bài theo phần vừa sửa cộng các bài từng hay hỏng. Năm agent có phần việc rõ trong skill.",
   "loai_vd": "gioi_han",
@@ -116,11 +117,12 @@
     "luc": "2026-12-29T23:16"
    },
    {
-    "ten": "Gộp vào main",
-    "luc": ""
+    "ten": "Gộp vào main (giờ mã vào bản chính)",
+    "luc": "2026-12-29T23:16"
    }
   ],
   "tham_chieu": [],
-  "ma": "viec/lc-kiem-nhanh"
+  "ma": "viec/lc-kiem-nhanh",
+  "xong_luc": "2026-12-29T23:16"
  }
 ]

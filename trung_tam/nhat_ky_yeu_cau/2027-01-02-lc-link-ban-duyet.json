@@ -10,7 +10,7 @@
   "ma": "viec/lc-link-ban-duyet",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "(Ảnh hộp Duyệt bản mới.) Phát triển thông báo. Khi có thông báo duyệt gắn thêm link chức năng vào các update mới tương ứng để tôi bấm vào tiện theo dõi.",
   "phieu": {
    "muc_tieu": "Người duyệt bấm từ từng mục cập nhật là tới đúng màn vừa đổi, không phải tự tìm trong menu",
@@ -54,8 +54,8 @@
     "luc": "2027-01-02T10:50"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T10:52"
    }
   ],
   "ban": "14.3",
@@ -84,6 +84,7 @@
    "ra": 47875,
    "luot": 38,
    "agent": 1
-  }
+  },
+  "xong_luc": "2027-01-02T10:52"
  }
 ]

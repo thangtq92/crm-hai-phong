@@ -21,7 +21,7 @@
           <div class="bn-nut"><button type="button" class="chu" data-bcanh aria-expanded="false" title="Đổi bối cảnh" aria-label="Bối cảnh">${icon('hinh')}Bối cảnh</button><button type="button" data-xoay="-0.45" aria-label="Xoay sang trái" title="Xoay sang trái">${icon('trai')}</button><button type="button" data-ve0 aria-label="Về góc nhìn đầu" title="Về góc nhìn đầu">${icon('lap')}</button><button type="button" data-xoay="0.45" aria-label="Xoay sang phải" title="Xoay sang phải">${icon('phai')}</button></div></header>
         <div class="bn-khung"><div class="bn-cot">${ben.t.map(the)}</div><div class="bn-canh"></div><div class="bn-cot p">${ben.p.map(the)}</div><svg class="bn-day" aria-hidden="true"></svg></div>
         <footer>${coMoc ? html`<div class="bn-moc"><button type="button" data-phat aria-label="Xem tri thức lớn dần theo thời gian" title="Xem tri thức lớn dần theo thời gian"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><input type="range" min="0" max="${NG.length}" value="${NG.length}" aria-label="Xem tri thức tới ngày"><span data-moc></span></div>` : ''}<p class="bn-cg"><span><i class="bn-cham c"></i>Đã có</span><span><i class="bn-cham d"></i>Đề xuất</span><span><i class="bn-cham t"></i>Còn trống</span><span class="dam">Vùng rõ màu: đã có nhiều</span></p></footer></section>
-      <aside class="khoi bn-ben" aria-live="polite"></aside></div>`);
+      <aside class="khoi bn-ben ${b?.tom ? 'truoc' : ''}" aria-live="polite"></aside></div>`);
     const san = $('.bn-san', el), khung = $('.bn-khung', san), day = $('.bn-day', san), hop = $('.bn-ben', el);
 
     const veSo = () => {
@@ -33,6 +33,7 @@
     const veBen = () => {
       const v = b && V.find(x => x.id === vung);
       if (v) { const HG = { gap: 0, quan: 1, thuong: 2, de_sau: 3 }, ds = [...v.muc].sort((x, y) => (HG[x.uu?.m] ?? 5) - (HG[y.uu?.m] ?? 5) || (y.uu?.d || 0) - (x.uu?.d || 0)); ve(hop, html`<header><button type="button" class="nut-icon" data-lui aria-label="Về việc nên làm trước">${icon('trai')}</button><div><h2>${v.ten}</h2><p class="mo">${b.vung.find(x => x.id === vung).mo}</p></div></header>${ds.map(m => BN.dong(m, { da: false, vung: false }))}`); }
+      else if (b?.tom) ve(hop, BN.docTruoc(b));
       else {
         const viec = BN.viec(ma), g = gap(viec), gan = viec.filter(m => m.uu.han && soNgay(BN.D.nay, m.uu.han) <= 7).length, chua = viec.filter(m => m.uu.m === 'gap' && !m.uu.viec).length;
         ve(hop, viec.length ? html`<header><div><h2>Nên làm trước</h2><p class="mo">${g ? html`<b>${g} việc gấp</b>${gan ? `, ${gan} tới hạn trong 7 ngày` : ''}${chua ? `, ${chua} chưa giao` : ''}` : 'Không có việc gấp. Dưới đây là việc quan trọng nhất.'}</p></div></header>${viec.slice(0, 7).map(m => BN.dong(m, { da: !b, vung: !!b }))}<button type="button" class="nut bn-het" data-xem="uu-tien">Xem cả ${viec.length} việc${icon('phai')}</button>` : trong('Bản đồ này đã đầy', 'Không còn mục nào trống hay chờ duyệt.'));

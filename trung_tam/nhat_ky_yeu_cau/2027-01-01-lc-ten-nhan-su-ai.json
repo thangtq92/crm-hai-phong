@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJpwXHGmRbqui5LP1PT",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "claude/project-thread-12jvfz",
   "hoi": "các vị trí Nhân sự Agent cần đặt tên thật, kiểm tra đặt hết các tên lại cho tôi",
@@ -30,10 +30,11 @@
     "luc": "2027-01-01T08:59"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T08:59"
    }
   ],
-  "ban": "11.0"
+  "ban": "11.0",
+  "xong_luc": "2027-01-01T08:59"
  }
 ]

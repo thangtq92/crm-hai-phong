@@ -137,7 +137,8 @@ class PhatHanh:
             sau = ' '.join(f"'{x}'" for x in ts)
             return dict(ten=ten, lenh=['{PY}', '-X', 'utf8', '-B', os.path.join(bc, *f), *ts], cwd='{B}', uoc=uoc, het_gio=480, env={'CONG_BM': '{CONG}', 'PYTHONUTF8': '1'},
                         chay_lai=f"$env:CONG_BM='8850'; $env:PYTHONUTF8='1'; & '{{PY}}' -X utf8 -B '{os.path.join(o, *f)}' " + sau.replace('{CONG}', '8850'), **k)
-        ds = [bo(t, ('ra-soat', f), '{B}', '--tam', os.path.join(tam, f[:-3]), uoc=u) for t, f, u in (('Bảo mật', 'bao_mat.py', 170), ('Tấn công', 'tan_cong.py', 60))]
+        # Hai bộ này gọi mạng dồn dập: chạy trùng nhau thì Windows cạn cổng (WinError 10048, đo ngày 30/12/2026), nên chạy lần lượt ở cuối
+        ds = [bo(t, ('ra-soat', f), '{B}', '--tam', os.path.join(tam, f[:-3]), uoc=u, mot_minh=True) for t, f, u in (('Bảo mật', 'bao_mat.py', 170), ('Tấn công', 'tan_cong.py', 60))]
         return ds + [bo(t, ('xem-man.py',), '{B}', os.path.join(tam, n), '{CONG}', n, uoc=u, nang=3) for t, n, u in (('Xem màn An Cung, Msmile', 'ban-le', 200), ('Xem màn EIA, Vinalift', 'dich-vu', 150), ('Xem màn Trung tâm, Thezela', 'trung-tam', 150))]
 
     def kiem(self):

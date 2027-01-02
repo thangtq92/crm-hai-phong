@@ -1747,7 +1747,7 @@
   "loai_vd": "cho",
   "van_de": "Lời đồng ý trước đó nằm ở phiên cloud, phiên trên máy không dùng thay được nên phải hỏi lại.",
   "giai_phap": "Việc cần đồng ý thì hỏi ở đúng phiên sẽ đưa lên.",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "3.82",
   "tien_trinh": [
    {
@@ -1755,9 +1755,10 @@
     "luc": "2026-12-28T23:40"
    },
    {
-    "ten": "Lên Golive 3.82",
-    "luc": ""
+    "ten": "Lên Golive 3.82 (giờ mã vào bản chính)",
+    "luc": "2026-12-29T00:05"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T00:05"
  }
 ]

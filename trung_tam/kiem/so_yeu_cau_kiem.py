@@ -102,4 +102,12 @@ with May(8741) as m:
     from trung_tam import nen  # dòng sổ kèm ảnh nên đọc cả dữ liệu tạm
     nen.DB_PATH = os.path.join(m.tam, 'trung-tam', 'crm.db')
     kt('đã lên máy chủ thì dòng chờ lên thành Xong', not any(d['tt'] == 'cho_len' for d in S.xem(X)['ds']) and all(b.get('luc') or b.get('xong') for d in S.xem(X)['ds'] if d['tt'] == 'xong' for b in d['tien_trinh']))
+    buoc = lambda *t: S.da_len({**MAU, 'tt': 'cho_len', 'xong_luc': '', 'tien_trinh': [{'ten': 'Viết', 'luc': MAU['luc']}, *({'ten': k, 'luc': ''} for k in t)]})  # noqa: E731
+    kt('lên rồi mà còn bước thử thật, kiểm độc lập, cấu hình máy thì không báo Xong', all(buoc(k, 'Lên Golive')['tt'] == 'dang' and not buoc(k, 'Lên Golive')['tien_trinh'][1].get('xong') for k in ('Thử một đơn thật', 'Kiểm độc lập', 'Cấu hình máy chủ, tự kiểm bảo mật')))
+    kt('chỉ còn bước lên bản thì Xong', all(buoc(k)['tt'] == 'xong' for k in ('Lên Golive', 'Đưa lên', 'Vào main', 'Lên trang chính', 'Chủ dự án bấm Duyệt', 'Gộp')))
+    import importlib.util as iu
+    sp = iu.spec_from_file_location('chot_so', os.path.join(GOC, 'ban-cat', 'chot_so.py')); C = iu.module_from_spec(sp); sp.loader.exec_module(C)
+    d = {**MAU, 'tt': 'cho_len', 'xong_luc': '', 'tien_trinh': [{'ten': 'Viết', 'luc': MAU['luc']}, {'ten': 'Lên Golive', 'luc': ''}]}
+    kt('chốt sổ: dòng chốt hợp lệ, ghi rõ giờ là giờ vào bản chính; còn việc khác thì không chốt', not S.loi_dong(C.chot(d, '2027-01-01T10:00')) and 'giờ mã vào bản chính' in C.chot(d, '2027-01-01T10:00')['tien_trinh'][1]['ten']
+       and C.chot({**d, 'tien_trinh': [*d['tien_trinh'], {'ten': 'Thử một đơn thật', 'luc': ''}]}, '2027-01-01T10:00') is None)
     kt('mức giữa thời gian làm tính đúng', S.thong_ke([{**MAU, 'loai_vd': ''}, {**MAU, 'loai_vd': '', 'xong_luc': '2026-12-28T12:00'}, {**MAU, 'loai_vd': '', 'xong_luc': '2026-12-28T10:20'}], '2026-12-28')['phut'] == 20)

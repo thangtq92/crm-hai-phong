@@ -7,7 +7,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Đồng ý làm hết cho tôi. (Trả lời ba đề xuất: giữ người bấm; để sau bốn việc; mở rộng theo phương án A, làm Chặng 0 trước)",
   "loai_vd": "gioi_han",
   "phat_sinh": "Không có",
@@ -29,9 +29,10 @@
     "luc": "2026-12-31T19:30"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:57"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T00:57"
  }
 ]

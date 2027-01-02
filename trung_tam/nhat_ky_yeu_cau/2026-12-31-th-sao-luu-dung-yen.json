@@ -9,7 +9,7 @@
   "ma": "viec/th-sao-luu-dung-yen",
   "id": "th-3112-sao-luu-dung-yen",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Đồng ý làm hết cho tôi. Mở rộng theo phương án A, làm Chặng 0 trước. Việc 2: dữ liệu đứng yên thì khỏi sao lại.",
   "ket_qua": "Dữ liệu không đổi thì vòng tự động không chép lại, vẫn đủ 14 bản ngày và 8 bản tuần, mỗi ngày một tệp riêng. Đổi một dòng là chép. Khôi phục thật từ bản giữ lại: đủ mọi dòng. Người khác kiểm: không tìm được ca mất dữ liệu trên Linux, tìm ra 5 lỗi, đã sửa đủ; nặng nhất là bản sao hỏng trong ngày mà vẫn được coi là mới.",
   "loai_vd": "",
@@ -29,12 +29,13 @@
     "luc": "2026-12-31T20:11"
    },
    {
-    "ten": "Vào main, sau khi bản lõi trước chạy yên một ngày",
-    "luc": ""
+    "ten": "Vào main, sau khi bản lõi trước chạy yên một ngày (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:26"
    }
   ],
   "tk": "th",
   "phat_sinh": "Không có",
-  "bai_hoc": "Bỏ bớt một lần sao lưu thì vẫn phải đọc lại trọn bản đang giữ, đừng tin giờ tệp một mình."
+  "bai_hoc": "Bỏ bớt một lần sao lưu thì vẫn phải đọc lại trọn bản đang giữ, đừng tin giờ tệp một mình.",
+  "xong_luc": "2027-01-02T00:26"
  }
 ]

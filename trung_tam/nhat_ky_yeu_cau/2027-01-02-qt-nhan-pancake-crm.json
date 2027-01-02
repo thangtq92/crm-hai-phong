@@ -10,7 +10,7 @@
   "ma": "viec/qt-nhan-pancake-crm",
   "tk": "qt",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Phát triển dự án MSmile: thêm 2 lựa chọn vào mục nhắn tin ở hồ sơ khách: Nhắn tin qua Pancake, Nhắn tin qua hội thoại trên CRM.",
   "ket_qua": "Nút Nhắn ở hồ sơ khách có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. Đã bấm thử ở 1280 và 390 với dữ liệu dựng ở kho tạm, chưa thử link Pancake với tài khoản thật.",
   "van_de": "Mục mới và mục tìm cũ trùng ý nhau khi khách đã có hội thoại. GitHub báo hỏng bài khoa_ket_noi, bản 13.6 trên main cũng hỏng đúng bài này nên chưa gộp được.",
@@ -50,15 +50,16 @@
     "luc": "2027-01-02T08:58"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T10:18"
    }
   ],
   "loai_vd": "kiem",
   "phat_sinh": "Không có",
   "bai_hoc": "Menu trên điện thoại là hộp thoại, nút không có vai menuitem: script bấm thử phải tìm theo dialog.menu button.",
   "viec_nho": "Chỉ thêm hai mục vào một menu có sẵn và một trường đọc dùng lại phạm vi xem đã có, không đổi quyền hay dữ liệu.",
-  "ban": "13.9"
+  "ban": "13.9",
+  "xong_luc": "2027-01-02T10:18"
  },
  {
   "id": "qt-0201-sua-khoa-ket-noi",
@@ -71,7 +72,7 @@
   "tk": "qt",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "13.9",
   "hoi": "Sửa rồi đưa lên (bài kiểm khoa_ket_noi đang hỏng trên GitHub, rồi đưa bản có nút Nhắn lên trang chính).",
   "ket_qua": "Đã tìm đúng nguyên nhân và dựng lại được lỗi. Trong lúc chờ GitHub, tài khoản lc gộp trước bản sửa cùng cách vào main, nên bản 13.9 dùng bản của lc, bỏ bản sửa trùng.",
@@ -105,13 +106,14 @@
     "luc": "2027-01-02T09:17"
    },
    {
-    "ten": "GitHub đạt",
-    "luc": ""
+    "ten": "GitHub đạt (giờ mã vào bản chính)",
+    "luc": "2027-01-02T10:18"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T10:18"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T10:18"
  }
 ]

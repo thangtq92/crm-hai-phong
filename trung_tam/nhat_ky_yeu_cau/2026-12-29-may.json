@@ -218,7 +218,7 @@
  {
   "id": "may-2912-009",
   "luc": "2026-12-29T01:37",
-  "xong_luc": "",
+  "xong_luc": "2026-12-29T02:00",
   "phien": "Code CRM Hải Phong Global",
   "nguon": "claude",
   "nguon_ten": "Phiên Claude trên máy",
@@ -231,15 +231,15 @@
   "loai_vd": "gioi_han",
   "van_de": "Tệp tài liệu kèm ảnh nặng 12 MB, tải mất 12 tới 17 giây.",
   "giai_phap": "Chữ vẫn đọc bản nhẹ nên mã YC cũ không đổi. Ảnh tải ở luồng nền, trình duyệt nén một lần rồi gửi lại.",
-  "tt": "cho_len",
+  "tt": "xong",
   "tien_trinh": [
    {
     "ten": "Làm và kiểm xong ở nhánh riêng",
     "luc": "2026-12-29T01:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-29T02:00"
    }
   ],
   "duyet": [

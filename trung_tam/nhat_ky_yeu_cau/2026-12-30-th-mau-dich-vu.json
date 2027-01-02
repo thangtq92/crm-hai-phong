@@ -8,7 +8,7 @@
   "luc": "2026-12-30T00:16",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Kiểm tra lỗi trùng khi chạy mau_dich_vu.tao lần hai, có phép kiểm hỏng trước, đạt sau. Không sửa màn hình và không sửa trung_tam/. Sau đó: đẩy lên rồi ghép vào main.",
   "ket_qua": "Đã có mẫu thì hàm tạo trả về số đang có, không thêm dòng nào. Phép kiểm mới hỏng trên mã cũ, đạt trên mã mới. Trong trung_tam/ chỉ thêm dòng sổ này.",
   "van_de": "Lần hai chấm lại đúng những người phía khách của lần một nên trùng khóa dv_nl. Phần sửa nằm trong lõi mà chưa có mã duyệt YC.",
@@ -20,10 +20,11 @@
     "luc": "2026-12-30T00:47"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:22"
    }
   ],
-  "ma": "viec/th-mau-dich-vu-hai-lan"
+  "ma": "viec/th-mau-dich-vu-hai-lan",
+  "xong_luc": "2026-12-30T01:22"
  }
 ]

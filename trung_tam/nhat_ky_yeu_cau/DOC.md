@@ -47,7 +47,10 @@ Chủ dự án yêu cầu ngày 30/12/2026: coder nào, agent nào làm cũng ph
 `van_de` là khó khăn vướng phải, `giai_phap` là cách đã xử lý, như từ trước.
 
 **Bài học dùng lại được** thì ghi thêm vào `trung_tam/kinh_nghiem/<năm-tháng>-<mã>.json`:
-`{"id": "kn-<tên>", "tk", "mang", "loi": chuyện gì xảy ra, "goc": vì sao, "lam": lần sau làm gì, "chan": {"loai": "kiem|quy_tac|chua", "noi": nơi đang chặn}, "tu": [từ khóa, đầu đường dẫn tệp], "lan": [các ngày đã gặp], "so": [mã dòng trong sổ]}`. `mang`: `quy_trinh`, `git`, `kiem`, `ma`, `du_lieu`, `bao_mat`, `giao_dien`, `hieu`.
+`{"id": "kn-<tên>", "tk", "mang", "ten": một câu ngắn ai cũng hiểu, "cho": [quan_ly, ky_thuat, kinh_doanh], "loi": chuyện gì xảy ra, "goc": vì sao, "lam": lần sau làm gì, "chan": {"loai": "kiem|quy_tac|chua", "noi": nơi đang chặn}, "tu": [từ khóa, đầu đường dẫn tệp], "lan": [các ngày đã gặp], "so": [mã dòng trong sổ]}`. `mang`: `quy_trinh`, `git`, `kiem`, `ma`, `du_lieu`, `bao_mat`, `giao_dien`, `hieu`, `kinh_doanh`.
+- Dòng Sổ nào có `bai_hoc` thì phải nối: thêm mã dòng vào `so` của một bài, hoặc ghi mã `kn-...` trong `bai_hoc`. Không phải bài học thì ghi `Không có`. Bài kiểm chặn dòng chưa nối.
+- Bài nào Chủ hệ thống cũng nên nhớ thì thêm `"chu": {"khi": "so|duyet|giao|ban", "cau": câu nhắc 20 tới 110 chữ}`, viết bằng lời thường, không tên tệp, không chữ nghề. Câu này hiện ở phần Bạn nên nhớ.
+- Kho này tự lên màn Bản đồ bộ não, bản đồ Bài học khi xây CRM, mỗi khi máy chủ nhận bản mới.
 - Gặp lại lỗi đã có bài thì thêm ngày vào `lan`, không viết bài mới. Lặp lại nghĩa là cách chặn chưa đủ: nâng từ `quy_tac` lên `kiem`.
 - Ưu tiên để máy chặn. Chỉ ghi `quy_tac` khi máy không kiểm được.
 - Trước khi sửa mã, `ban-cat/ai_lam.py <tệp>` và `ban-cat/tim_ma.py <tệp hoặc từ>` tự in bài học dính tới tệp đó. Tìm theo từ: `ban-cat/kinh_nghiem.py <từ>`.

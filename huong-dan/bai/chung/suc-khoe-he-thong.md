@@ -516,7 +516,7 @@ Chú ý: ai trong nhóm cũng thấy việc đội đang làm, chỗ đang kẹt
 
 ### Kinh nghiệm: để không lặp lại lỗi cũ
 
-Mỗi bài ghi chuyện gì xảy ra, vì sao, lần sau làm gì. Đọc theo màu:
+Mỗi bài có một câu tên ngắn, rồi chuyện gì xảy ra, vì sao, lần sau làm gì, dành cho ai. Chọn ở ô [[Dành cho]] để chỉ xem bài của người quản lý, của đội kỹ thuật hoặc của người bán hàng, làm nội dung. Các bài này cũng có ở màn Bản đồ bộ não. Đọc theo màu:
 
 - [[Chưa có gì chặn]], màu đỏ: lỗi này có thể gặp lại. Nên xem trước.
 - [[Có quy tắc, phải nhớ]], màu vàng: đã có quy định nhưng máy chưa tự bắt được.

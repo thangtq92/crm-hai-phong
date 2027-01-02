@@ -7,7 +7,7 @@
   "nguon": "crm",
   "nguon_ten": "Sổ yêu cầu, Duyệt việc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "duyet": [
    "YC-142"
@@ -33,9 +33,10 @@
     "luc": "2026-12-31T09:25"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:52"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T09:52"
  }
 ]

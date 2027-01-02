@@ -137,7 +137,7 @@
   "nhom": "tu_van",
   "id": "lc-0101-phong-ai-theo-buoc",
   "luc": "2027-01-01T06:26",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Các phòng mới tạo áp dụng cách làm của Phòng Công nghệ: tab, luồng việc, trực quan rõ ràng, dễ dàng và khoa học",
   "ket_qua": "Ba phòng có dãy sáu bước, thẻ con, trang riêng từng bước (nhận gì, ai làm, trả gì, cổng nào) và hình luồng việc theo số thật.",
   "van_de": "Màn cũ dồn hết vào một trang dài, không thấy thứ tự làm.",
@@ -154,13 +154,14 @@
     "luc": "2027-01-01T06:35"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T06:43"
    }
   ],
   "agent": [],
   "phat_sinh": "Dời kiểu dãy bước sang tệp dùng chung để cả bốn phòng cùng một mẫu.",
   "bai_hoc": "Làm phòng mới thì lấy khung của phòng đã được khen, đừng vẽ kiểu riêng.",
-  "ban": "10.3"
+  "ban": "10.3",
+  "xong_luc": "2027-01-01T06:43"
  }
 ]

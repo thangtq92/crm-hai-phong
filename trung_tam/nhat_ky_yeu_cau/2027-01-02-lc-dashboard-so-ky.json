@@ -10,7 +10,7 @@
   "ma": "viec/lc-dashboard-so-ky",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Sửa Dashboard (trả lời câu: có muốn sửa Dashboard để Kỳ này so với cùng số ngày đầu của kỳ trước không).",
   "phieu": {
    "muc_tieu": "Xem Kỳ này của Msmile là biết nhanh hay chậm hơn kỳ trước ở cùng thời điểm",
@@ -47,8 +47,8 @@
     "luc": "2027-01-02T16:02"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T16:34"
    }
   ],
   "ban": "15.6",
@@ -75,6 +75,7 @@
    "ra": 256907,
    "luot": 225,
    "agent": 4
-  }
+  },
+  "xong_luc": "2027-01-02T16:34"
  }
 ]
