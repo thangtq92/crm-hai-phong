@@ -1,0 +1,59 @@
+[
+ {
+  "id": "lc-0201-bao-cao-no-hang",
+  "phien": "Cloud 02/01, lc, báo cáo nợ hàng Msmile",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Giao thẳng trong phiên lc",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtcRw7Hw9c8VEyNwN5",
+  "luc": "2027-01-02T08:53",
+  "ma": "viec/lc-bao-cao-no-hang",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "hoi": "Phát triển dự án MSmile: thêm mục báo cáo về đơn hàng nợ khi có trạng thái nợ hàng: số lượng đơn nợ, số lượng chi tiết từng mã nợ, tổng doanh số nợ. Sắp xếp vị trí cho phù hợp dễ đọc (kèm ảnh màn Đơn hàng)",
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "loai_vd": "",
+  "phieu": {
+   "muc_tieu": "Bấm Nợ hàng ở màn Đơn hàng thì thấy ngay bao nhiêu đơn nợ, từng mã nợ bao nhiêu món, tổng doanh số nợ",
+   "pham_vi": "Màn Đơn hàng: một khối báo cáo nằm giữa hàng nút lọc và bảng đơn, một API đọc",
+   "phai": [
+    "Số đơn nợ bằng đúng số trên nút Nợ hàng với cùng bộ lọc",
+    "Mỗi mã có số món, số đơn, tiền hàng, và số món theo màu, size",
+    "Bấm một mã thì bảng chỉ còn đơn nợ có mã đó",
+    "Sale chỉ thấy số của khách mình",
+    "Xem được trên điện thoại"
+   ],
+   "khong": [
+    "Không đổi cách xác định nợ hàng, cách tính doanh thu, quyền",
+    "Không ghi gì sang POS Cake",
+    "Không bịa số: CRM không biết món nào trong đơn đang thiếu thì nói rõ"
+   ],
+   "xong": [
+    "Phép kiểm máy chủ: số đơn, số món từng mã, tổng tiền khớp danh sách",
+    "Bấm thật trên trình duyệt ở 1280 và 390: khối hiện khi lọc nợ hàng, ẩn khi bỏ lọc"
+   ],
+   "vi_du": "Hai đơn nợ: BD358 Xanh L x1 và BD358 Xanh L x2, BD400 x1 thì BD358 nợ 3 món ở 2 đơn"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, ghi phiếu",
+    "luc": "2027-01-02T09:02"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
