@@ -474,6 +474,14 @@
  ],
  "cskh": [
   {
+   "moc": null,
+   "ten": "Ngày chốt",
+   "muc_tieu": "Bàn giao",
+   "loi": "Ghi nhận tình trạng ban đầu, kỳ vọng, sản phẩm mua, nhắc chi phí và lịch đồng ý hỗ trợ.",
+   "ghi": "Đơn hàng, nhu cầu, consent.",
+   "noi_bo": true
+  },
+  {
    "moc": 0,
    "ten": "Ngày nhận",
    "muc_tieu": "Hướng dẫn dùng",
@@ -516,14 +524,6 @@
    "muc_tieu": "Khách trung thành",
    "loi": "Chị thấy quy trình chăm sóc tới nay thế nào? Em ghi nhận phản hồi và tư vấn cách duy trì. Nếu chị quan tâm chương trình khách hàng thân thiết, em gửi thông tin chính thức nhé.",
    "ghi": "LTV, lượt mua, giới thiệu."
-  },
-  {
-   "moc": null,
-   "ten": "Ngày chốt",
-   "muc_tieu": "Bàn giao",
-   "loi": "Ghi nhận tình trạng ban đầu, kỳ vọng, sản phẩm mua, nhắc chi phí và lịch đồng ý hỗ trợ.",
-   "ghi": "Đơn hàng, nhu cầu, consent.",
-   "noi_bo": true
   },
   {
    "moc": null,

@@ -192,3 +192,6 @@ def camp(t, ng):
     pt = {x['k']: (x['so']['tien'], x['so']['so_don']) for x in r['dong'] if x['so']['so_don']}
     ok('YC-218: Quảng cáo và Phân tích cùng doanh số từng camp, theo UTM rồi tới hồ sơ khách', qc == {str(a['id']): (200000, 1), str(b['id']): (500000, 2)} and {k: v for k, v in pt.items() if k} == qc, (qc, pt))
     ok('YC-218: UTM không khớp camp nào thì nằm ở phần chưa gắn, hai màn cùng số', d['tong_chua']['doanh_thu'] == pt.get('', (0,))[0] == 800000 and [c['chien_dich'] for c in d['chua_gan'] if c['don']] == ['la-lam'], (d['tong_chua'], pt))
+
+
+kiem.chep = True  # có lưu quy trình chăm: làm trên bản chép, không đụng khai báo thật

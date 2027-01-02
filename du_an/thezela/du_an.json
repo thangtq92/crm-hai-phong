@@ -67,15 +67,5 @@
    "shop": "1329117571",
    "day": true
   }
- },
- "quy_trinh": {
-  "mua_lai": 30,
-  "dinh_ky": 60,
-  "hoi_lai": 30,
-  "mua_lai_cu": [],
-  "moc_cu": {
-   "follow": {},
-   "cskh": {}
-  }
  }
 }

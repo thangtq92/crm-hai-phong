@@ -16,6 +16,9 @@ Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. 
 | Doanh thu | Tiền của đơn lên trong kỳ, trừ đơn hủy và đơn hoàn |
 | Số đơn | Đơn bán còn hiệu lực, không đếm đơn đổi hàng |
 | [[Đã giao]] | Phần doanh thu mà khách đã nhận hàng |
+| Hoàn, hủy | Trong các đơn lên trong kỳ, bao nhiêu đơn đã hoàn hoặc hủy. Đơn mới lên còn đang giao nên số này có thể còn tăng |
+| Khách đã mua | Khách từng nhận hàng, gồm cả đơn ở sổ cũ trước khi dùng CRM |
+| Lãi | Chỉ tính khi mọi đơn đã nối đủ món và có giá vốn. Còn thiếu thì màn ghi thiếu bao nhiêu đơn |
 | [[Khách mua lại]] | Doanh thu từ đơn thứ hai trở đi của mỗi khách |
 
 Đơn đổi hàng không đếm là một đơn mới, nhưng tiền khách trả thêm vẫn cộng vào doanh thu. Số điện thoại khách vừa để lại mà chưa chọn món thì chưa phải đơn.
@@ -50,7 +53,7 @@ Người nói 41 triệu, người nói 23 triệu thì có thể cả hai đề
 2. **Đơn vừa hoàn.** Đơn lên tuần trước, hôm nay mới hoàn, thì doanh thu tuần trước giảm đi.
 3. **Khác bộ lọc.** Một màn xem cả đội, màn kia chỉ xem một người.
 4. **Đơn chờ xác nhận.** Đơn đã nằm trên POS nhưng chưa xác nhận thì chưa có trong doanh thu.
-5. **Quyền xem.** Nhân viên chỉ thấy số của mình nên thấp hơn số của quản lý.
+5. **Quyền xem.** Nhân viên chỉ thấy số của mình nên thấp hơn số của quản lý. Tiền và số đơn tính cho người đã bán đơn, không theo người đang phụ trách khách.
 6. **Món chưa khớp mã.** Món trên POS chưa nối với sản phẩm trong CRM thì tiền nằm ở dòng Chưa ghi mã của báo cáo Sản phẩm.
 
 :::vi-du
