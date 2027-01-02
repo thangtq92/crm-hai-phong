@@ -3,13 +3,13 @@
 Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
 **Cập nhật**
-- Nhóm chat của bốn đội AI: việc cần người làm được giao cho đúng người phụ trách của dự án đó, tin nêu dự án, việc gì, số đo lúc nào. Người đó bấm Tôi nhận thì mới tính là đã giao, không nhận được thì bấm trả lại kèm lý do. [màn: chat-nb; dự án: trung-tam]
+- Nhóm chat của bốn đội AI: việc cần người làm được giao cho đúng người phụ trách của dự án đó, tin nêu dự án, việc gì, số đo lúc nào. Người đó bấm Tôi nhận thì mới tính là đã giao, không nhận được thì bấm trả lại kèm lý do. [màn: chat-nb; dự án: tat-ca]
 - Chủ hệ thống chọn người phụ trách cho từng đội, từng dự án ở Phòng Công nghệ, thẻ Báo cáo đội AI. Đổi người lúc nào cũng được, người mới nhận chuông ngay. [màn: phong-lap-trinh; dự án: trung-tam]
-- Mỗi người chỉ có một dòng chuông cho các việc đang chờ mình nhận, bấm vào là mở đúng việc mới nhất. [màn: chat-nb; dự án: trung-tam]
+- Mỗi người chỉ có một dòng chuông cho các việc đang chờ mình nhận, bấm vào là mở đúng việc mới nhất. [màn: chat-nb; dự án: tat-ca]
 
 **Đã sửa lỗi**
 - Msmile: bấm Đổi hàng ở đơn đã giao thì hộp không mở được, có từ bản thêm ô Chênh lệch giảm giá. [màn: don; dự án: msmile]
-- Nhóm chat các đội AI nhắn việc chung chung, ghi đang làm mà không có ai nhận. [màn: chat-nb; dự án: trung-tam]
+- Nhóm chat các đội AI nhắn việc chung chung, ghi đang làm mà không có ai nhận. [màn: chat-nb; dự án: tat-ca]
 - Hai bài hướng dẫn nhắc thẳng tên một dự án.
 
 **Lỗi phát hiện, chưa sửa**
