@@ -55,7 +55,7 @@ excel | [[Tải Excel]] | Lấy bảng công về máy để đối chiếu. C�
 Tìm nhanh: gõ tên, chọn phòng hoặc dự án. Bấm chữ Công, Trễ, Nghỉ, Cần xem ở đầu bảng để xếp người nhiều nhất lên đầu. Trên điện thoại, các ô này nằm trong nút Lọc.
 
 - [[Thiếu công]] so công hưởng lương với mức phải có, cả hai đều tính tới hết hôm qua. Công hôm nay, ngày phép và ngày lễ sắp tới không bù vào. Nghỉ không lương cũng làm thiếu công.
-- [[Công chuẩn từ ngày vào làm]] là số công phải làm trong tháng. Người vào làm hay nghỉ việc giữa tháng chỉ đếm những ngày còn làm. Bảng lương thì chia cho công chuẩn của trọn tháng, nên hai số khác nhau với người vào giữa tháng.
+- [[Công chuẩn trong thời gian làm việc]] là số công phải làm trong tháng. Người vào làm hay nghỉ việc giữa tháng chỉ đếm những ngày còn làm. Bảng lương thì chia cho công chuẩn của trọn tháng, nên hai số khác nhau với người vào giữa tháng.
 - Bấm vào tên để mở lịch của một người, xem các [[Ngày cần xem]]. Bấm [[Người sau]] để sang người kế tiếp. Tháng đã chốt ghi hai số phép: [[Phép còn lúc chốt]] và [[Phép còn hiện nay]], số sau bằng số ở Hồ sơ và Đơn từ.
 - Khi lọc theo phòng, các ô số và biểu đồ của cả tháng chỉ tính người có phòng chính ở đó. Người kiêm nhiệm vẫn hiện trong bảng, nhưng không hiện khi bấm một ô số.
 - Lọc theo dự án lấy người đang vào được dự án đó lúc này. [[Tải Excel]] chỉ tải những người đang tìm, đang lọc theo phòng và dự án.
@@ -92,6 +92,7 @@ duyet | [[Duyệt lương]] | Duyệt xong thì nhân viên thấy phiếu lươ
 
 - Màn báo [[Cần xử lý trước khi trình]] thì bấm từng dòng để xử lý, ví dụ người chưa có mức lương.
 - Dòng [[Thiếu công]] là người có ngày vào làm trong tháng nhưng hồ sơ thêm sau khi chốt công. Người đó có làm thì mở chốt công, rồi chốt lại. Không tính lương tháng đó thì Kế toán bấm tên, chọn [[Ghi không tính lương tháng này]] và ghi lý do. Giám đốc thấy lý do khi duyệt. Tệp Excel cũng có dòng của người này kèm lý do.
+- Thêm khoản cho một người rồi mới đổi ngày vào làm hoặc ngày nghỉ của họ ra ngoài tháng thì Bảng lương báo còn khoản và chưa cho trình. Sửa lại ngày, hoặc mở tên người đó rồi bỏ khoản.
 - Người thiếu công còn khoản thưởng, tạm ứng trong tháng thì chưa ghi không tính lương được. Mở tên người đó, xem mục [[Khoản đang chờ trong tháng]], bỏ từng khoản rồi ghi lại. Đã ghi không tính lương thì muốn thêm khoản phải bấm [[Bỏ ghi không tính lương]] trước.
 - Khung [[Có ngày làm chưa tính lương]] hiện khi ngày vào làm được sửa sớm hơn sau lúc chốt công. Khung ghi rõ ai, mấy ngày, và hộp trình, hộp duyệt nhắc lại lần nữa. Cần tính các ngày đó thì mở chốt công rồi chốt lại. Không cần thì vẫn duyệt được.
 - Người nghỉ việc mà phép đang âm thì có dòng lưu ý. CRM không tự trừ tiền, Kế toán xem lại trước khi trả.

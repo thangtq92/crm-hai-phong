@@ -63,6 +63,12 @@ def _cau_khoan(ds):
     return ', '.join(f'{loai.count(i)} khoản {TEN_KHOAN[i]}' for i in dict.fromkeys(loai))
 
 
+def roi_khoan(t, ids, ho_so, khoan):
+    """Dòng chặn trình cho người còn khoản trong tháng mà bảng lương không có họ: thêm khoản xong mới đổi ngày vào làm hay ngày nghỉ. Không báo thì tiền mất khỏi bảng mà không ai biết."""
+    ds = N.gon([ho_so[i] for i in sorted(ids)], N.kiem_nhiem(*N.dau_cuoi(t))) if ids else []
+    return [{'nv': g, 'k': None, 'canh_bao': [], 'roi_khoan': 1, 'chan': [f"Còn {_cau_khoan(khoan[g['id']])} nhưng tháng này không thuộc thời gian làm việc. Sửa ngày vào làm, ngày nghỉ việc hoặc bỏ khoản"]} for g in ds]
+
+
 def chan_khoan(t, nv):
     """Gọi trong ghi(), trước khi thêm khoản: người đã ghi không tính lương thì khoản mới sẽ không được trả."""
     if any(r['nv'] == nv for r in khong_tinh(t)):

@@ -62,8 +62,8 @@ with May(0) as m:
     db.execute("UPDATE nhan_vien SET nghi_viec=0,ngay_nghi='' WHERE id=?", (v['tn'],))
     the = tn.get('/tt/api/trang-toi')[1]['cong']
     kt('làm đủ tháng: không có mốc giữa tháng', (the.get('tu_vao'), the.get('toi_nghi')) == ('', ''), the)
-    kt('màn Trang của tôi, Bảng công, Chấm công nói rõ tính từ ngày vào làm', 'từ ngày vào làm ${' in js('trang-toi') and js('ns-bang-cong').count('ông chuẩn từ ngày vào làm') >= 4 and 'công chuẩn từ ngày vào làm' in js('ns-cham-cong') and not re.search('chuẩn cả tháng|chuẩn của tháng', js('ns-bang-cong') + js('ns-cham-cong')))
-    kt('Excel công: cột ghi Công chuẩn từ ngày vào làm', 'Công chuẩn từ ngày vào làm' in doc_xlsx(hr.get(f'{B}excel?thang=2027-01')[1])[0])
+    kt('màn Trang của tôi, Bảng công, Chấm công nói rõ tính từ ngày vào làm', 'từ ngày vào làm ${' in js('trang-toi') and js('ns-bang-cong').count('ông chuẩn trong thời gian làm việc') >= 4 and 'công chuẩn trong thời gian làm việc' in js('ns-cham-cong') and not re.search('chuẩn cả tháng|chuẩn của tháng', js('ns-bang-cong') + js('ns-cham-cong')))
+    kt('Excel công: cột ghi Công chuẩn trong thời gian làm việc', 'Công chuẩn trong thời gian làm việc' in doc_xlsx(hr.get(f'{B}excel?thang=2027-01')[1])[0])
     kt('màn ghi rõ gồm lễ và phép', 'Công hưởng lương trên công chuẩn cả tháng, gồm cả ngày lễ và phép đã duyệt' in js('trang-toi'))
 
     # ---------- Trình bảng lương, phần so dấu nằm ở ns_luong_le_kiem.py ----------
@@ -199,6 +199,21 @@ with May(0) as m:
     db.execute("UPDATE nhan_vien SET nghi_viec=1,ngay_nghi='2027-03-20' WHERE id=?", (v['b'],))
     con, d_ = next(i for i in hr.get(P + '?nam=2027&moi=100')[1]['ds'] if i['nv']['id'] == v['b'])['con'], nguoi(v['b'], '2027-03')['dong']
     kt('nghỉ việc đang âm phép: Bảng lương cảnh báo, không tự trừ tiền', con < 0 and any('phép đang âm' in i and f'{-con:g}'.replace('.', ',') + ' ngày' in i for i in d_['canh_bao']) and not d_['chan'] and d_['k']['tru'] == 0 and d_['k']['thuc_linh'] == d_['k']['tong'], (con, d_['canh_bao']))
+
+    # ---------- Đổi ngày làm việc sau khi thêm khoản ----------
+    t3, x3 = '2027-03', hr.post('/tt/api/ns/ho-so/luu', {'ten': 'Người đổi ngày', 'ngay_vao': '2027-03-01'})[1]['id']
+    chu.post(L + 'muc', {'nv': x3, 'tu': '2027-03-01', 'luong': 9_000_000, 'pc': [], 'bh': False, 'luong_bh': 0, 'npt': 0, 'thue': 'khong'})
+    k3 = ktn.post(L + 'khoan', {'nv': x3, 'thang': t3, 'loai': 'thuong', 'tien': 777_000, 'ten': 'Thưởng nóng'})
+    viec3 = lambda ai=ktn: [i['viec'] for i in bang(ai, t3)['viec'] if i['nv'] == x3]  # noqa: E731
+    roi = {}
+    for ten, sua in (('vào làm', "ngay_vao='2027-04-01'"), ('nghỉ việc', "ngay_vao='2027-01-01',nghi_viec=1,ngay_nghi='2027-02-20'")):
+        db.execute(f'UPDATE nhan_vien SET {sua} WHERE id=?', (x3,))
+        roi[ten] = viec3()
+    kt('đổi ngày vào làm, ngày nghỉ làm khoản thưởng rơi khỏi bảng lương: chặn trình và nói còn khoản gì', k3[0] == 200 and all(len(i) == 1 and 'Còn 1 khoản thưởng' in i[0] for i in roi.values()), (k3, roi))
+    n3 = nguoi(x3, t3, ktn)
+    kt('mở người đó thấy khoản để bỏ, không có nút ghi không tính lương; Nhân sự không thấy tiền', [i['tien'] for i in n3['khoan_cho']] == [777_000] and not n3['ghi_khong_tinh'] and not nguoi(x3, t3, hr)['khoan_cho'], n3.get('khoan_cho'))
+    kt('người này không bị đếm là chưa có mức lương ở Tổng quan', toan_canh._tinh_luong(t3)['chua_muc'] == sum(not r['k'] and not r['thieu_cong'] for r in bang(t=t3)['ds']) - 1)
+    kt('bỏ khoản thì hết chặn', n3['khoan_cho'] and ktn.post(L + 'khoan-bo', {'nv': x3, 'id': n3['khoan_cho'][0]['id']})[0] == 200 and not viec3())
 
     # ---------- Nhãn ----------
     k = nguoi(v['a'])['dong']['k']

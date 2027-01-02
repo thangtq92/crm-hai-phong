@@ -91,7 +91,7 @@ Danh sách chung ở bảng `chuc_danh(id, ten, cap 1..5, phong_id, an)`. Hồ s
 - `GET ns/bang/thang?thang&phong`: lưới người × ngày (ký hiệu `hieu`, màu theo `tt`), tổng (`N.tong`), công chuẩn, số ngày bất thường. Tháng đã chốt đọc từ `chot.du_lieu`, không tính lại.
 - `GET ns/bang/o?nv&ngay`: chi tiết một ô: mọi lần chấm (kể cả dòng đã thay, ai sửa, lý do), đơn. `POST ns/bang/sua {nv, ngay, vao, ra, ly_do}`: `N.duoc_duyet`, lý do bắt buộc, qua `N.dat_gio(..., 'tay', ...)`. `{nv, ngay, bo_gio: true, ly_do}` bỏ mọi giờ của ngày (bấm nhầm) qua `N.bo_gio`: dòng cũ giữ với `bo=1`, thêm dòng `loai='bo'`.
 - `POST ns/bang/chot {thang}` (HR; tháng đã qua): từ chối khi còn đơn chờ hoặc ngày thiếu giờ, trả danh sách để bấm xử lý, cho chốt vẫn nếu gửi `van_chot: true` kèm lý do; lưu JSON đủ để vẽ lại bảng và làm lương sau này (từng người: thông tin gọn, ngày, tổng, chuẩn, phép còn). `POST ns/bang/mo-chot` (chỉ chủ, có lý do).
-- `GET ns/bang/excel?thang` (HR, lãnh đạo): `N.xlsx`: mã, tên, phòng, công chuẩn từ ngày vào làm, công làm, phép, lễ, công hưởng lương, chế độ, không lương, vắng, số lần và phút trễ, sớm, làm thêm, rồi từng ngày.
+- `GET ns/bang/excel?thang` (HR, lãnh đạo): `N.xlsx`: mã, tên, phòng, công chuẩn trong thời gian làm việc, công làm, phép, lễ, công hưởng lương, chế độ, không lương, vắng, số lần và phút trễ, sớm, làm thêm, rồi từng ngày.
 - Màn: tab Hôm nay (đếm trên, danh sách dưới, chọn ngày), Tháng (lưới cuộn ngang, cột tên đứng yên, bấm ô mở chi tiết và sửa; điện thoại đổi thành danh sách người, bấm vào thấy lịch của họ), chú giải ký hiệu.
 
 ## Gợi ý xếp ca

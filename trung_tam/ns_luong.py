@@ -211,8 +211,9 @@ def bang(t, nv=0, het=False):
                 cb.append(sot['cau'])
         kq.append({'nv': r['nv'], 'k': k, 'canh_bao': cb, 'chan': chan} | ({'ngay_thieu': sot} if sot else {}))
     ngoai = [g for g in S.thieu_cong(t, cong_chot, nv) if g['id'] not in muc or khoan.get(g['id']) or any(m['luong'] for m in muc[g['id']] if m['tu'] <= den)] if cong_chot else []  # người không nhận lương thì không báo
-    if ngoai:
-        kq = sorted(kq + [{'nv': g, 'k': None, 'canh_bao': [], 'chan': [S.THIEU_CONG], 'thieu_cong': 1} for g in ngoai], key=lambda r: (r['nv']['phong'], r['nv']['ma']))
+    roi = S.roi_khoan(t, {i for i in khoan if not nv or i == nv} - {r['nv']['id'] for r in kq} - {g['id'] for g in ngoai}, ho_so, khoan)
+    if ngoai or roi:
+        kq = sorted(kq + [{'nv': g, 'k': None, 'canh_bao': [], 'chan': [S.THIEU_CONG], 'thieu_cong': 1} for g in ngoai] + roi, key=lambda r: (r['nv']['phong'], r['nv']['ma']))
     return kq, None, bool(cong_chot)
 
 
@@ -303,7 +304,7 @@ def mot_nguoi(x):
     thieu, lap = bool(ds and ds[0].get('thieu_cong')), x.la('chu', *LAP) and not minh and not c
     return {'thang': t, 'nv': N.gon([n])[0] | {'ngay_vao': n['ngay_vao']}, 'dong': ds[0] if ds else None, 'muc': muc, 'chot': _chot_gon(c), 'cong_chot': cong_chot, 'qd': (c['du_lieu']['qd'] if c else quy_dinh(t)),
             'chi_muc': x.la(*MUC), 'tu_minh': minh, 'sua_muc': x.la('chu', *MUC) and not minh, 'sua_khoan': lap and bool(ds),
-            'khoan_cho': S.con_khoan(t, n['id']) if thieu else [], 'khong_tinh': bo_qua, 'ghi_khong_tinh': lap and (thieu or bool(bo_qua))}
+            'khoan_cho': S.con_khoan(t, n['id']) if thieu or ds and ds[0].get('roi_khoan') else [], 'khong_tinh': bo_qua, 'ghi_khong_tinh': lap and (thieu or bool(bo_qua))}
 
 
 def _tien(v, ten, am=False):

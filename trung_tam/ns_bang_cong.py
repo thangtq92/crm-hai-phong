@@ -489,7 +489,7 @@ def excel(x):
     ds, _, c = bang_thang(t, xem, _loc(x), phep=False)
     ngay = N.cac_ngay(*N.dau_cuoi(t))
     so = lambda v: round(v, 2)
-    cot = [('Mã', 9), ('Họ tên', 24), ('Phòng', 13), ('Công chuẩn từ ngày vào làm', 26), ('Công làm', 10), ('Nghỉ phép', 10), ('Ngày lễ', 9), ('Công hưởng lương', 17), ('Nghỉ chế độ', 12), ('Nghỉ không lương', 17), ('Vắng không đơn', 15), ('Ngày thiếu giờ', 14),
+    cot = [('Mã', 9), ('Họ tên', 24), ('Phòng', 13), ('Công chuẩn trong thời gian làm việc', 34), ('Công làm', 10), ('Nghỉ phép', 10), ('Ngày lễ', 9), ('Công hưởng lương', 17), ('Nghỉ chế độ', 12), ('Nghỉ không lương', 17), ('Vắng không đơn', 15), ('Ngày thiếu giờ', 14),
            ('Số lần trễ', 11), ('Phút trễ', 9), ('Số lần về sớm', 14), ('Phút về sớm', 12), ('Làm thêm (phút)', 16)] + [(f'{i[8:]} {THU[dt.date.fromisoformat(i).weekday()]}', 7) for i in ngay] + [('Kiêm nhiệm', 30)]
     dong = [[c_[0] for c_ in cot]]
     for r in ds:
