@@ -58,7 +58,7 @@
   "phat_sinh": "Không có",
   "bai_hoc": "Menu trên điện thoại là hộp thoại, nút không có vai menuitem: script bấm thử phải tìm theo dialog.menu button.",
   "viec_nho": "Chỉ thêm hai mục vào một menu có sẵn và một trường đọc dùng lại phạm vi xem đã có, không đổi quyền hay dữ liệu.",
-  "ban": "13.8"
+  "ban": "13.9"
  },
  {
   "id": "qt-0201-sua-khoa-ket-noi",
@@ -72,13 +72,13 @@
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
   "tt": "cho_len",
-  "ban": "13.8",
+  "ban": "13.9",
   "hoi": "Sửa rồi đưa lên (bài kiểm khoa_ket_noi đang hỏng trên GitHub, rồi đưa bản có nút Nhắn lên trang chính).",
-  "ket_qua": "Đã tìm đúng nguyên nhân và dựng lại được lỗi. Trong lúc chờ GitHub, tài khoản lc gộp trước bản sửa cùng cách vào main, nên bản 13.8 dùng bản của lc, bỏ bản sửa trùng.",
+  "ket_qua": "Đã tìm đúng nguyên nhân và dựng lại được lỗi. Trong lúc chờ GitHub, tài khoản lc gộp trước bản sửa cùng cách vào main, nên bản 13.9 dùng bản của lc, bỏ bản sửa trùng.",
   "van_de": "Bài kiểm tạo Page giả chưa có khóa trong kho mà máy chủ thử đang chạy. Vòng lấy tin nền gặp Page đó thì đánh dấu dừng, máy GitHub chậm nên hay trúng. Bản 13.6 trên main vì vậy không có dấu đạt.",
   "loai_vd": "kiem",
   "giai_phap": "Phần kiểm từng Page chạy trên bản chép riêng của kho tạm, không điều kiện kiểm nào bị bỏ hay nới.",
-  "phat_sinh": "Hai tài khoản cùng sửa một bài kiểm. Số 13.7 thuộc nhánh khác nên bản này là 13.8, giữ nguyên các ý của 13.6 chưa lên.",
+  "phat_sinh": "Hai tài khoản cùng sửa một bài kiểm. Số 13.7, 13.8 thuộc nhánh khác nên bản này là 13.9, giữ nguyên các ý chưa lên.",
   "bai_hoc": "kn-kiem-chung-kho-vong-nen",
   "viec_nho": "Chỉ đổi chỗ đặt dữ liệu của một bài kiểm, không đụng mã phần mềm, đã dựng lại lỗi trước và sau khi sửa.",
   "phieu": {
