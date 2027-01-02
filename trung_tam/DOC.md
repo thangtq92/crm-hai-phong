@@ -290,6 +290,7 @@ Mặc định tắt, khóa `hoi_tham` trong cài đặt hệ thống. Cách gi�
 - Chỉ phép có tên trong `VIEC_TT`, `VIEC_DA` thành việc. Phép thêm sau này mặc định không. Trần cho cả hệ thống: `MOI_NGAY` việc mỗi ngày, `MO_TOI_DA` việc còn mở mà còn lệch. Trần thứ hai không đếm việc `khop`, `het`. Mức `nguy` xếp trước và chỉ theo trần mỗi ngày.
 - `khop_hom_nay` và `khop_ngay` thấy cùng dự án, cùng ngày, có chung chỉ số thì cùng một việc (`chi` của việc nhớ chỉ số theo ngày).
 - Việc nhớ từng chỗ lệch (`cho`). Đã khớp chỉ ghi khi mọi chỗ đó so lại bằng nhau. Dự án chỉ gửi số đếm nên việc từ phép của dự án không bao giờ tự ghi đã khớp. Dự án kiểm lại báo 0 dòng và `bo` là 0 thì ghi `het`: dự án báo không còn dòng lệch, chờ người đóng. Còn dòng bỏ qua, hoặc dự án bản cũ không gửi `bo`, thì là `chua`. Việc bị loại, bị xóa: chỗ cũ không tạo lại, ngày lệch mới (phép của dự án: số dòng tăng) thì tạo việc mới.
+- Việc bị loại thì cả `khop_hom_nay` lẫn `khop_ngay` không tạo lại cho đúng ngày và chỉ số đó; chỉ số khác cùng ngày vẫn ra việc. Dự án mới, chưa lấy trọn lần nào, được chờ 36 giờ kể từ lúc thấy rồi mới báo quá hạn.
 - Việc là `yc_muc` khóa `tay:ks#...`, ngăn `moi`. Trạng thái ở dòng `kiem_so_viec` của bảng `rieng`, lịch sử ở `kiem_so_su`. Lượt đêm: kiểm lúc `GIO_CHAY` giờ, lập việc sau đó `SAU_DEM` phút. Câu việc chỉ lấy tên, mã phép, tên dự án, ngày, số đếm, không đưa chữ của từng dòng vào.
 
 ## Báo cáo sáng (`bao_cao_sang.py`, `bao_sang_chon.py`, màn `bao-sang`)

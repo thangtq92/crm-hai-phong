@@ -182,7 +182,8 @@ def _goc_tt(cho, kq, viec, loai, ten):
             noi.update({(da, ngay, k): o for k in o['chi'][ngay]})
 
     def duoc(i):
-        return cho[i]['chac'] and i[0] in VIEC_TT and i[1] in ten and [i[0], i[2]] not in loai.get(i[1], [])
+        bo = [c[2:] for c in loai.get(i[1], []) if c[:2] == [i[0], i[2]]]  # [] là bỏ cả ngày, [chỉ số] là chỉ bỏ chỉ số đó
+        return cho[i]['chac'] and i[0] in VIEC_TT and i[1] in ten and [] not in bo and not (bo and all([c] in bo for c in cho[i]['chi']))
 
     def goc(ma, da, ngay):
         """Mã phép làm gốc, None nếu gốc còn đang chờ, đã được xác nhận hoặc đã bị loại. Riêng lượt lấy trọn đã được xác nhận, bị loại thì chỗ lệch ngày cũ vẫn đứng riêng, không im theo."""
@@ -264,7 +265,8 @@ def dua_viec(kq, dang_bo, so, ten, chi=None):
                 if k.startswith('da:'):
                     st['loai_da'][k] = v['so']
                 else:
-                    loai.setdefault(da, []).extend(v['cho'])
+                    # Hai phép của MOT_SO thấy cùng chỗ: loại ở phép này thì phép kia cũng thôi, nhưng chỉ đúng chỉ số đã loại
+                    loai.setdefault(da, []).extend([*v['cho'], *([m, ngay, c] for ma, ngay in v['cho'] if ma in MOT_SO for m in MOT_SO if m != ma for c in v['chi'].get(ngay, []))])
         moi = [*(_goc_tt(cho, kq, viec, loai, ten) | _goc_da(so, viec, st)).items()]
         for k, v in viec.items():
             _kiem_lai(d, k, v, muc[v['khoa']], cho, kq, so, ten, luc, chi)

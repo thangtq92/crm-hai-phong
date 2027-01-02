@@ -107,7 +107,7 @@ def chua_tron(chi=None):
         else:
             khi = f'{luc[11:16]} ngày {_vn(luc)}' if luc else ''
             ds.append(dong(f'tron:{ma}', f"Lượt lấy trọn số của {d['ten']} chưa chạy xong" + (f' kể từ {khi}' if luc else ' lần nào'),
-                           f"Lượt lấy trọn gần nhất: {khi or 'chưa có'}. Mỗi đêm phải có một lượt, chờ tối đa {HAN_CHO} giờ", da=ma, ngay=luc[:10], luc=luc))
+                           f"Lượt lấy trọn gần nhất: {khi or 'chưa có'}. Mỗi đêm phải có một lượt, chờ tối đa {HAN_CHO} giờ", da=ma, ngay=luc[:10], luc=luc) | {'moi': not luc})
     return ds, loi, bang
 
 

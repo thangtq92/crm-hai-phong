@@ -78,8 +78,8 @@ def theo_doi(cu, ds, bang, luc):
         ngay, c = '' if 'luc' in r else r['ngay'], cu.get(r['khoa'])
         lan = c[2] if c else luc
         cho = phut(lan, luc)
-        # Ngày cũ: phải qua một lượt lấy trọn bắt đầu sau lúc thấy lệch. Lượt đó quá hạn thì không chờ nữa
-        chac = c and c[3] == 2 or cho >= CHO_DB and ('toan' not in r or r['toan'] > lan or cho >= HAN_CHO * 60 or tron_han(r['toan']))
+        # moi: dự án mới, chưa lấy trọn lần nào thì cho đủ HAN_CHO kể từ lúc thấy. Ngày cũ: phải qua một lượt lấy trọn bắt đầu sau lúc thấy lệch. Lượt đó quá hạn thì không chờ nữa
+        chac = c and c[3] == 2 or cho >= (HAN_CHO * 60 if r.get('moi') else CHO_DB) and ('toan' not in r or r['toan'] > lan or cho >= HAN_CHO * 60 or tron_han(r['toan']))
         o[r['khoa']] = [r['da'], ngay, lan, 2 if chac else 1]
     nay, xa = {(v[0], v[1]) for v in o.values()}, _cong(luc[:10], -XA)  # quá XA ngày thì thôi nhớ ở đây; việc đang mở vẫn giữ ngày đó và ghi không kiểm lại được
     return o | {k: [da, ngay, lan, 0] for k, (da, ngay, lan, _) in cu.items() if k not in o and (da, ngay) not in nay and ngay not in bang.get(da, ()) and not '' < ngay < xa}

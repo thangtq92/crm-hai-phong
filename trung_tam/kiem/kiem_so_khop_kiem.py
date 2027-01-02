@@ -660,6 +660,43 @@ try:
     n, ds = sai_hom_nay('khach_moi')
     kt('C: cùng ngày mà chỉ số khác thì là chuyện khác, việc riêng', n == 1 and len(ds) == 2 and 'khop_ngay (1 dòng)' in ds[1]['hoi'], [i['hoi'] for i in ds])
 
+    def loai_roi(k):
+        """Việc hôm nay bị loại, sang ngày mới thì phép của ngày cũ thấy chỉ số k lệch."""
+        dung()
+        SAI_GOM['ba', ng(0), 'doanh_so'] = TR
+        di(0)
+        K.chay()
+        di(31)
+        K.chay()
+        d, n = ng(0), len(viec())
+        for i in viec():
+            Y.dat(1, [i['id']], 'loai')
+        K.chay()
+        SAI_GOM.clear()
+        SAI_GOM['ba', d, k] = TR
+        ngay_moi()
+        for _ in range(2):
+            di(31)
+            K.chay()
+        return n, len(viec())
+    n, m = loai_roi('doanh_so')
+    kt('C: việc hôm nay đã loại thì sang ngày không tạo lại cho cùng chỉ số', (n, m, o_phep('khop_ngay')['so']) == (1, 0, 1), (n, m))
+    n, m = loai_roi('khach_moi')
+    kt('C: loại chỉ số này không giấu chỉ số khác cùng ngày', (n, m) == (1, 1), (n, m))
+    dung()
+    with nen.ghi() as d:
+        d.execute("UPDATE so_nay SET toan_bo=NULL WHERE du_an_id=(SELECT id FROM du_an WHERE ma='hai')")
+    K.chay()
+    di(31)
+    lay('hai').join()
+    K.chay()
+    kt('A: dự án mới chưa lấy trọn lần nào: chưa quá 36 giờ thì chờ, không có việc', o_phep('khop_tron')['tt'] == 'cho' and not viec(), (o_phep('khop_tron'), [i['tieu'] for i in viec()]))
+    di(36 * 60)
+    for ma in DU_AN:
+        lay(ma).join()
+    K.chay()
+    kt('A: quá 36 giờ vẫn chưa lấy trọn thì có việc', any('Dự án Hai chưa chạy xong lần nào' in i['tieu'] for i in viec()), [i['tieu'] for i in viec()])
+
     goi_cu, hoi = du_an.goi, []
 
     def ghi_hoi(ma, method, duong, *a, **k):
