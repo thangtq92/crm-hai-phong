@@ -38,9 +38,14 @@ def quyen_da(ma):
 def man_o(u, ma, q, bang):
     """Màn người này mở được ở một dự án. q: câu trả lời của quyen_da."""
     v = tai_khoan.vao_du_an(u, ma)
-    if not isinstance(q, dict) or not v:
+    return man_ho_so(v['nguoi_id'], ma, q, bang) if v else set()
+
+
+def man_ho_so(nguoi_id, ma, q, bang):
+    """Như man_o, khi đã biết mã hồ sơ của người này trong dự án."""
+    if not isinstance(q, dict):
         return set()
-    cua, co = set(q['quyen'].get(q['vai'].get(str(v['nguoi_id'])), ())), set()
+    cua, co = set(q['quyen'].get(q['vai'].get(str(nguoi_id)), ())), set()
     for man, noi in bang['man'].items():
         can = noi.get(ma, noi.get(q['loai']))
         if can is not None and man not in q['tat'] and (not can or cua & set(can)):

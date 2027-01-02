@@ -4,7 +4,7 @@ hoi: Đội Marketing, Media, Quảng cáo đang làm tới đâu, việc gì đ
 tom: Ba đội agent, mỗi đội đi theo sáu bước, hai cổng duyệt. Màn này cho biết bước nào đang kẹt, việc nào chờ duyệt, ngành nào ra khách.
 ai: giam_doc
 man: phong-marketing
-tep: trung_tam/mkt_gop.py, trung_tam/web/js/loc-da.js, trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, trung_tam/web/js/pmk-buoc.js, trung_tam/web/js/pmk-canh.js, trung_tam/web/js/luong-canh.js, loi/web/js/dv-tc.js
+tep: trung_tam/nv_ai_giao.py, trung_tam/nv_ai_phu_trach.py, trung_tam/nv_ai_nhan.py, trung_tam/web/js/trao-doi-ve.js, trung_tam/mkt_gop.py, trung_tam/web/js/loc-da.js, trung_tam/phong_marketing.py, trung_tam/phong_quang_cao.py, trung_tam/doi_marketing.py, trung_tam/doi_media.py, trung_tam/doi_quang_cao.py, trung_tam/web/js/phong-quang-cao.js, trung_tam/web/js/phong-marketing.js, trung_tam/web/js/pmk-buoc.js, trung_tam/web/js/pmk-canh.js, trung_tam/web/js/luong-canh.js, loi/web/js/dv-tc.js
 tiep: khach-tu-landing, lam-video-phong-media
 ---
 Làm nội dung mà không có thứ tự thì hay viết trước, nghĩ sau. Màn này đặt mọi việc lên sáu bước, và chừa hai chỗ để người thật duyệt.
@@ -131,9 +131,14 @@ Không còn khách mới nào quá một ngày chưa liên hệ, và hai cổng 
 
 CRM tự lập ba nhóm: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo. Chủ dự án làm trưởng nhóm, đủ nhân sự AI của phòng ở trong, mỗi người có tên riêng kèm vai. Muốn thêm người thì mở nhóm rồi thêm như nhóm thường.
 
-- Từ 7:30 đến 21:00, cứ 10 phút phòng xem số một lần. Chỗ nào mới kẹt thì Leader giao đúng người, kèm cách làm và nút mở. Mỗi lượt giao tối đa hai việc.
-- Số giảm hay tăng thì người giữ việc báo trong chủ đề của việc đó. Hết kẹt thì người soát xem lại một lần nữa rồi mới khép.
-- Mỗi ngày có gợi ý cho người bảy ngày chưa làm gì, tối đa ba gợi ý cùng lúc.
-- Sáng có tin việc ngày, đầu giờ chiều điểm việc, sau 17:30 tổng kết.
+- Từ 7:30 đến 21:00, cứ 10 phút phòng xem số một lần. Chỗ nào có số đang kẹt thì Leader nhắc người phụ trách, nêu dự án, số đo, giờ đo và gợi ý cách làm của một nhân sự AI. Mỗi lượt nhắc tối đa hai việc.
+- Người được nhắc bấm [[Tôi nhận]] ngay ở tin. Bấm rồi tin mới ghi ai nhận lúc mấy giờ, trước đó tin ghi Chưa ai nhận. Không làm được thì bấm [[Không nhận]] và ghi lý do, Chủ hệ thống nhận lý do đó ngay.
+- Quá 2 giờ làm việc chưa ai nhận thì Chủ hệ thống có chuông, mỗi việc một lần.
+- Chưa chọn người phụ trách thì mỗi ngày nhóm chỉ có một tin đếm số việc theo dự án, kèm nút [[Chọn người]].
+- Số giảm hay tăng thì có tin trong chủ đề của việc đó. Đo hai lượt liền đều về 0 thì tin ghi Đã hết kẹt, số từ mấy về 0, lúc mấy giờ.
+- Sáng, đầu giờ chiều và sau 17:30 có tin điểm việc: đã nhận, chưa ai nhận, hết kẹt. Không có chỗ nào kẹt thì không nhắn.
+- Người phụ trách không ở trong nhóm thì nhận tin riêng và chuông. Trong nhóm có người không vào được một dự án thì tin không nêu số của dự án đó.
 
-Chú ý: nhân sự AI không tự duyệt, không đăng bài, không đổi tiền quảng cáo. Dự án không trả lời, hoặc số quảng cáo đã cũ, thì phòng giữ nguyên việc, không báo là đã xong. Muốn tắt một phòng thì mời Leader của phòng đó ra khỏi nhóm.
+Chọn người phụ trách ở Phòng Công nghệ, thẻ Báo cáo đội AI, khối Người phụ trách. Chỉ Chủ hệ thống chọn được.
+
+Chú ý: nhân sự AI chỉ báo và gợi ý, người làm là người phụ trách. Nhân sự AI không tự duyệt, không đăng bài, không đổi tiền quảng cáo. Dự án không trả lời, hoặc số quảng cáo đã cũ, thì phòng giữ nguyên việc, không báo là đã hết kẹt. Muốn tắt một phòng thì mời Leader của phòng đó ra khỏi nhóm.

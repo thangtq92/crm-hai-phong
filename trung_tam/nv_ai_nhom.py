@@ -133,14 +133,15 @@ def chao_moi():
 
 
 def dau_ngay():
-    """Một tin mỗi sáng, do Điều phối gửi: ai làm tiếp việc gì, ai cần soát, việc nào đang vướng. Không còn việc nào thì không nhắn."""
-    from . import trao_doi as T
+    """Một tin mỗi sáng, do Điều phối gửi: ai làm tiếp việc gì, ai cần soát, việc nào đang vướng, rồi tới chỗ kẹt đã có người nhận hay chưa. Không còn gì thì không nhắn."""
+    from . import nv_ai_giao as GV, trao_doi as T
     d, nay = nen.db(), hom_nay()
     if not SANG[0] <= bay_gio()[11:16] < SANG[1] or not (pid := CHAT._nhom(d)):
         return
     with ghi() as d:
         ds = rows(d.execute("SELECT ma,duyet,ten,tt FROM ai_viec WHERE tt<>'xong' AND luc>=? ORDER BY id DESC LIMIT 500", (lui_ngay(CON_MO),)))
-        if not ds or not CHAT.mot_lan(d, 'ai_dau_ngay', nay):
+        ket = GV.ke(*GV.tinh_trang(d, 'cn', pid))
+        if not ds and not ket or not CHAT.mot_lan(d, 'ai_dau_ngay', nay):
             return
         tk, ten, gom = CHAT.tai_khoan(d), CHAT.goi_ten(d, pid), {}
         for v in ds:
@@ -151,5 +152,5 @@ def dau_ngay():
         dong = [f"{ten[ai]} {viec}: {t[0]}{f' và {len(t) - 1} việc nữa' if len(t) > 1 else ''}" for (ai, viec), t in sorted(gom.items(), key=lambda r: (xep.index(r[0][1]), -len(r[1])))]
         if len(dong) > DONG:
             dong[DONG:] = [f'Và {len(dong) - DONG} dòng nữa ở Báo cáo đội AI']
-        T.ghi_tin(d, pid, CHAT.nguoi_noi(d, pid), f'Việc ngày {nay[8:10]}/{nay[5:7]}\n' + '\n'.join(dong))
+        T.ghi_tin(d, pid, CHAT.nguoi_noi(d, pid), f'Việc ngày {nay[8:10]}/{nay[5:7]}\n' + '\n'.join(dong + ket))
     T.danh_thuc(T.nguoi_trong(pid))
