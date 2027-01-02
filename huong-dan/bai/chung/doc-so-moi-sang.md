@@ -36,6 +36,10 @@ Ai nhiều việc quá hạn thì hỏi người đó đang vướng gì trướ
 
 Dashboard mặc định xem hôm nay, so với hôm qua. Buổi sáng số luôn thấp vì ngày chưa hết, nên muốn đánh giá thì xem 7 ngày hoặc cả tháng.
 
+Dòng dưới tên Dashboard ghi rõ đang so với khoảng ngày nào. Dự án tính theo kỳ từ ngày 15 tới ngày 14 thì chọn [[Kỳ này]] sẽ so với cùng số ngày đầu của kỳ trước. Ví dụ 15/12 tới 02/01 so với 15/11 tới 03/12. Hết kỳ thì so trọn kỳ với trọn kỳ.
+
+Kỳ trước bắt đầu từ trước ngày CRM có số thì Dashboard ghi [[Chưa so được]] và không hiện mũi tên, để không báo tăng giả.
+
 :::hinh so-dash Hàng ô số ở đầu Dashboard
 ky | Khoảng ngày | Bấm để đổi sang 7 ngày hoặc cả tháng.
 tien | [[Doanh thu]] | Mũi tên cho biết tăng hay giảm so với kỳ trước.

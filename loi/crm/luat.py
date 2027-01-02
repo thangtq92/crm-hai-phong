@@ -136,6 +136,10 @@ class Luat:
                 g[2], g[3], g[4] = g[2] + c['chi'], g[3] + c['doanh_thu'], g[4] + c['don']
         return list(kq.values())
 
+    def ky_so(self, tu, den):
+        """(từ, đến) của kỳ trước để so, khi tu là ngày đầu kỳ riêng của dự án. None = so theo tháng hoặc lùi đúng số ngày."""
+        return None
+
     dashboard_quan_tri = False  # Dashboard có thêm phần Quản trị (quan_tri.py): sale, quảng cáo, hoa hồng, đơn nợ
 
     def ads_quan_tri(self, db, tu, den, truoc):

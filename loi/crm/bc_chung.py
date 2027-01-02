@@ -4,7 +4,7 @@ import datetime as dt
 
 from . import du_an, quyen
 from .core import Loi, cong_ngay, doc_int, doc_ngay, hom_nay
-from .doanh_so import DON, MUA  # noqa: F401  các báo cáo con lấy từ đây
+from .doanh_so import DON, MUA, TINH_TU  # noqa: F401  các báo cáo con lấy từ đây
 
 TOI_DA_NGAY = 366
 TOP_SP = 8  # danh mục tới số này thì hiện đủ, nhiều hơn thì hiện mấy mã bán chạy và gộp phần còn lại
@@ -50,8 +50,10 @@ def _gop(db, cte, tham, nhanh):
 
 
 def _ky_truoc(tu, den, so_ngay):
-    """Kỳ để so sánh. Từ đầu tháng thì so cùng ngày của tháng (quý) trước, trọn tháng thì so trọn tháng; còn lại lùi đúng số ngày."""
+    """Kỳ để so sánh. Từ đầu tháng thì so cùng ngày của tháng (quý) trước, trọn tháng thì so trọn tháng; dự án có kỳ riêng (luat.ky_so) thì theo kỳ đó; còn lại lùi đúng số ngày."""
     a, b = dt.date.fromisoformat(tu), dt.date.fromisoformat(den)
+    if so_ngay > 1 and (rieng := du_an.luat().ky_so(tu, den)):
+        return rieng
     if a.day != 1 or so_ngay == 1:  # một ngày, kể cả ngày 1, thì so với ngày liền trước
         return cong_ngay(tu, -so_ngay), cong_ngay(tu, -1)
     lui = (b.year - a.year) * 12 + b.month - a.month + 1
@@ -63,6 +65,11 @@ def _ky_truoc(tu, den, so_ngay):
         het = calendar.monthrange(y, m)[1]
         return dt.date(y, m, het if cuoi_thang else min(d.day, het)).isoformat()
     return truoc(a, False), truoc(b, b.day == calendar.monthrange(b.year, b.month)[1])
+
+
+def thieu_truoc(tu, den, truoc_tu):
+    """Ngày CRM bắt đầu tính số, khi kỳ đem so bắt đầu trước ngày đó nên thiếu số; '' là đủ. Màn thấy khác '' thì không ghi tăng giảm."""
+    return TINH_TU if tu != den and truoc_tu < TINH_TU else ''
 
 
 class Ky:

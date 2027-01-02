@@ -57,7 +57,7 @@ const Hinh = (() => {
   /* Xem một ngày: đường nhỏ là 7 ngày gần nhất, số còn 0 thì ghi số ngày trước bên cạnh */
   const oChinh = ({ nay, truoc, mot, phan, pos_goc }, [ten, cu], k) => {
     const duoc = { 'Khách mới': ['khach'], 'Tỷ lệ chốt': ['khach', 'don'] }, thay = t => (duoc[t] || ['don']).every(p => phan.includes(p));
-    const a = nay.tong, c = truoc.tong, b = mot?.cung_gio || c, nen = mot ? mot.nen : nay, { tia } = nen, cot = x => nen.theo_ngay.map(d => d[x]);
+    const a = nay.tong, c = truoc.tong, b = mot?.cung_gio || (truoc.thieu ? {} : c), nen = mot ? mot.nen : nay, { tia } = nen, cot = x => nen.theo_ngay.map(d => d[x]);
     const canh = (gt, chu, thuong = '') => mot && !gt ? `${cu} ${chu}` : thuong, thang = mot ? '. Đường nhỏ: 7 ngày gần nhất' : '';
     return html`<div class="dai-so db-so ${phan.includes('don') && phan.includes('khach') ? '' : 'it'}">${[
       { ten: 'Doanh thu', so: tienVua(a.doanh_thu), doi: doiKy(a.doanh_thu, b.doanh_thu), phu: mot ? `${cu} ${BD.tienGon(c.doanh_thu)}` : '', tia: nho(cot('doanh_thu')), href: bc('doanh-so', k), chinh: true,
@@ -138,12 +138,12 @@ const Hinh = (() => {
       moTa = `Doanh thu cộng dồn theo giờ, ${ten.toLowerCase()} ${fmt.tien(d.nay.tong.doanh_thu)}, ${cu.toLowerCase()} ${fmt.tien(d.truoc.tong.doanh_thu)}`;
     } else if (kieu === 'don') {
       const nay = d.nay.theo_ngay, a = cong(dt(nay)), b = cong(dt(d.truoc.theo_ngay)), n = Math.max(a.length, b.length), deu = m => Array.from({ length: n }, (_, i) => m[i] ?? null);
-      nhan = Array.from({ length: n }, (_, i) => nay[i] ? fmt.ngayNgan(nay[i].ngay) : String(i + 1)); loat = [{ ten, so: deu(a) }, { ten: cu, so: deu(b), truoc: true }];
-      bang = [{ ten: 'Trong ngày', so: deu(dt(nay)) }, ...loat.map(l => ({ ...l, ten: l.ten + ', cộng dồn' }))]; moTa = `Doanh thu cộng dồn, kỳ này ${fmt.tien(a.at(-1))}, kỳ trước ${fmt.tien(b.at(-1))}`;
+      nhan = Array.from({ length: n }, (_, i) => nay[i] ? fmt.ngayNgan(nay[i].ngay) : String(i + 1)); loat = [{ ten, so: deu(a) }, ...(d.truoc.thieu ? [] : [{ ten: cu, so: deu(b), truoc: true }])];
+      bang = [{ ten: 'Trong ngày', so: deu(dt(nay)) }, ...loat.map(l => ({ ...l, ten: l.ten + ', cộng dồn' }))]; moTa = `Doanh thu cộng dồn, kỳ này ${fmt.tien(a.at(-1))}${d.truoc.thieu ? '' : `, kỳ trước ${fmt.tien(b.at(-1))}`}`;
     } else { const ds = d.mot ? d.mot.nen.theo_ngay : d.nay.theo_ngay; nhan = ds.map(x => fmt.ngayNgan(x.ngay)); loat = bang = [{ ten: 'Trong ngày', so: dt(ds) }]; moTa = 'Doanh thu từng ngày'; }
     $$('[data-kieu]', khoi).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.kieu === kieu)));
     ve($('.db-giai', khoi), loat.length > 1 ? BD.chuGiai(loat) : '');
-    BD[loat.length > 1 ? 'duong' : 'cot']($('.db-do', khoi), { nhan, loat, dang: 'tien', cao: innerWidth <= 860 ? 190 : Math.max(150, Math.min(300, innerHeight - 652)), moTa });
+    BD[loat.length > 1 || kieu === 'don' ? 'duong' : 'cot']($('.db-do', khoi), { nhan, loat, dang: 'tien', cao: innerWidth <= 860 ? 190 : Math.max(150, Math.min(300, innerHeight - 652)), moTa });
     ve($('.db-so-ngay', khoi), BD.bangSo({ nhan, loat: bang, dang: 'tien', dau: kieu === 'gio' ? 'Giờ' : 'Ngày' }));
   };
 
@@ -165,9 +165,9 @@ const Hinh = (() => {
       const kieuNay = () => { const co = dl.mot ? KIEU_MOT : KIEU; return co.some(x => x[0] === kieu) ? kieu : dl.mot && !dl.nay.tong.doanh_thu ? 'tuan' : co[0][0]; };
       const veThan = () => {
         if (!dl.phan.length) return veLoi(than);
-        const { nay, truoc, mot, can, phan, rieng } = dl, co = p => phan.includes(p), [ten, cu] = goiKy(nay.tu, nay.den), tk = thamKy(k, nay.tu, nay.den), nen = mot?.nen, tkNen = nen && thamKy(nay.den === homNay() ? '7' : 'chon', nen.tu, nen.den);
+        const { nay, truoc, mot, can, phan, rieng } = dl, co = p => phan.includes(p), [ten, cuGoc] = goiKy(nay.tu, nay.den), cu = truoc.thieu ? `${cuGoc} (chỉ có số từ ${fmt.ngay(truoc.thieu)})` : cuGoc, tk = thamKy(k, nay.tu, nay.den), nen = mot?.nen, tkNen = nen && thamKy(nay.den === homNay() ? '7' : 'chon', nen.tu, nen.den);
         const p = $('.db-dau p', el);
-        p.textContent = (rieng ? 'Số của bạn. ' : '') + (mot?.cung_gio ? `So với hôm qua tới cùng giờ, ${mot.luc}` : `So với ${tu === den ? cu.toLowerCase() + ', ' : ''}${ky.chu(truoc.tu, truoc.den)}`); p.title = `Cập nhật lúc ${new Date().toTimeString().slice(0, 5)}, tự lấy số mới mỗi 5 phút`;
+        p.textContent = (rieng ? 'Số của bạn. ' : '') + (mot?.cung_gio ? `So với hôm qua tới cùng giờ, ${mot.luc}` : truoc.thieu ? `Chưa so được với ${ky.chu(truoc.tu, truoc.den)}: CRM có số từ ${fmt.ngay(truoc.thieu)}` : `So với ${tu === den ? cu.toLowerCase() + ', ' : ''}${ky.chu(truoc.tu, truoc.den)}`); p.title = `Cập nhật lúc ${new Date().toTimeString().slice(0, 5)}, tự lấy số mới mỗi 5 phút`;
         /* Trong ngày chưa có gì thì ba khối dưới lấy số 7 ngày gần nhất làm nền, có ghi rõ */
         const GHI = nay.den === homNay() ? '7 ngày gần nhất' : '7 ngày tới ' + fmt.ngayNgan(nay.den), coTien = nay.tong.doanh_thu || truoc.tong.doanh_thu || nen?.tong.doanh_thu, rong = !coSo(nay.tong);
         const lay = (ham, truong, du) => nen && !du && coSo(nen.tong) ? ham(nen[truong], tkNen, GHI, nen.nv_pos) : ham(nay[truong], tk, '', nay.nv_pos);
