@@ -1,17 +1,21 @@
-# 15.4: ô Tỷ lệ chốt ở Dashboard Msmile tính bằng đơn chốt qua ads chia tin nhắn mới từ ads
+# 15.5: mở màn không phải chờ người đang lưu, tìm chức năng bằng lời thường, chi phí AI và GitHub theo việc
 
-Cần hỏi: có. Bản này đổi cách tính tỷ lệ ads, hoa hồng ước tính ở Dashboard Msmile, không đổi lương thật. Không đổi quyền, không khai dự án mới, không mở cổng mới.
+Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng ra ngoài.
 
 **Cập nhật**
-- Msmile: ô Tỷ lệ chốt ở đầu Dashboard nay là số đơn chốt qua ads chia số tin nhắn mới từ ads, bằng Phân tích Ads. Tỷ lệ chốt theo khách mới vẫn xem ở Báo cáo, mục Hiệu quả. [màn: dashboard; dự án: msmile]
-- Msmile: đầu Dashboard là mười ô theo thứ tự: doanh số, chi phí ads, tỷ lệ ads, hoa hồng, tổng số tin nhắn, tỷ lệ chốt, khách mua lại, đơn đi hàng, doanh số hàng đi, đơn nợ chưa đi. Các số cũ còn đủ ở hàng nhỏ bên dưới. [màn: dashboard; dự án: msmile]
-- Msmile: ô Tỷ lệ hoàn ở Dashboard, gõ số rồi bấm Lưu. Mọi ngày và cả Phân tích Ads, Đào ads, Lên camp tính lại theo số đó. Chưa điền thì dùng 18% như trước. [màn: dashboard; dự án: msmile]
-- Msmile: hoa hồng và tỷ lệ ads ở Dashboard tính trên tổng doanh số, khớp bảng Báo cáo hằng ngày. Phân tích Ads vẫn tính trên doanh thu từ quảng cáo. [màn: dashboard; dự án: msmile]
+- Tìm chức năng: gõ câu nói thường, có dấu hay không dấu. Màn chưa mở được thì ghi rõ lý do. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-172]
+- Phòng Công nghệ, bước Báo cáo có thẻ Chi phí: nhập hóa đơn AI và GitHub mỗi tháng, CRM chia ra mỗi việc và mỗi lượt kiểm. Chưa đủ số thì ghi Chưa có số. [màn: phong-lap-trinh; dự án: trung-tam; yêu cầu: YC-173]
+- Cấu trúc phần mềm có bảng tính năng theo từng dự án. [màn: cau-truc; dự án: trung-tam; yêu cầu: YC-174]
 
 **Đã sửa lỗi**
-- Msmile: câu giải thích hoa hồng ở Đào ads, Lên camp ghi cứng 82%, nay ghi theo tỷ lệ hoàn đã điền. [màn: phan-tich; dự án: msmile]
+- Việc hôm nay, Lịch, Dashboard mở được ngay khi người khác đang lưu lâu, số việc quá hạn ở các màn bằng nhau. [màn: viec; dự án: an-cung, msmile, thezela; yêu cầu: YC-152, YC-202, YC-222, YC-223]
+- Bỏ ảnh trong Chat và trong ô giao việc không còn báo lỗi. [màn: chat-nb; dự án: tat-ca; yêu cầu: YC-186]
+- Nút Kiểm lại ở Sức khỏe hệ thống trả lời trong 10 giây. Lượt kiểm hỏng thì giữ số cũ và báo rõ. [màn: suc-khoe; dự án: trung-tam; yêu cầu: YC-198]
 
 **Lỗi phát hiện, chưa sửa**
+- Lãi, tiền chưa thu, kho, việc trễ Dịch vụ: 9 chỗ lệch đã tìm ra, sửa ở bản kế. Lương, công: các chỗ lệch số hiển thị cũng ở bản kế.
+- Tìm chức năng: câu lạ ra đúng ngay dòng đầu khoảng một nửa tới hai phần ba.
+- Chi phí: tháng đang chạy thì tiền mỗi việc có thể cao vì mới có ít việc xong. Mở hộp sửa hóa đơn thì con trỏ nằm ở nút Đóng.
 - Quản lý dự án vẫn tự duyệt được video, kịch bản do mình làm. Chuyển video cho người khác rồi tự duyệt cũng chưa chặn.
 - Đổi tiền thẳng trên Facebook, đổi đơn thẳng trên POS Cake thì CRM chỉ thấy sau, không chặn được.
 - Chia lại khách chỉ làm được với tài khoản đã khóa.
@@ -48,7 +52,6 @@ Cần hỏi: có. Bản này đổi cách tính tỷ lệ ads, hoa hồng ước
 - Báo cáo nợ hàng đếm mọi món trong đơn nợ, vì CRM chỉ đánh dấu nợ cho cả đơn. Mới thử với đơn dựng, lên rồi cần xem lại trên số thật.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
-- Lương, công, giá vốn, tồn kho và số của dự án Dịch vụ chưa được soát trong lượt soát số ngày 02/01.
 - Tự giao đội, trò chuyện AI và chuỗi bước mới thử với máy Claude giả. Lần bật đầu nên đặt trần thấp, xem trọn một việc rồi mới nâng.
 - Câu hỏi AI: máy chỉ chặn được câu có dấu hiệu dễ nhận. Tên khách viết thường, số tiền viết bằng chữ, mật khẩu không ghi rõ vẫn có thể gửi đi.
 - Đang hẹn giờ giao việc ở claude.ai thì tắt lịch đó trước khi bật tự giao, kẻo một việc có hai phiên.
