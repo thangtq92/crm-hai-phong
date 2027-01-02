@@ -23,6 +23,11 @@ _kho, _khoa, _dang = {}, threading.Lock(), set()  # (tài khoản, phần) -> (l
 
 
 # ---------- Từng nguồn, gọi hàm của màn gốc ----------
+def _vua_mo(ma):
+    """Trung tâm hoặc dự án vừa mở lại nên chưa tới lượt lấy số: cùng khoảng chờ với phép khop_gom ở màn Số liệu."""
+    return time.monotonic() - kiem_so_khop._MO < kiem_so_khop.TRE * 60 or du_an.nghi_theo_lenh(ma)
+
+
 def _thang(x):
     """Tổng quan: bán, dự báo, mục tiêu tháng này, bán GAN ngày gần đây. Số đã gom, không hỏi dự án trong lúc chờ."""
     nay = hom_nay()
@@ -31,7 +36,7 @@ def _thang(x):
     ids, dat = {d['ma']: d for d in du_an.danh_sach()}, tc._dat()
     t = tc._thang(x, [d | {'id': ids[d['ma']]['id']} for d in thang['ds']], lambda ma: tc.DAT0 | dat.get(ma, {}))
     g, ban = {d['ma']: d for d in gan['ds']}, {r['ma'] for r in t['theo']}
-    chung = lambda d: {k: d[k] for k in ('ma', 'ten', 'logo', 'tat', 'luc', 'vao')} | {'chay': d['trang_thai'] == 'chay', 'tre': not d['tat'] and kiem_so_khop._tre(d['luc'])}  # noqa: E731
+    chung = lambda d: {k: d[k] for k in ('ma', 'ten', 'logo', 'tat', 'luc', 'vao')} | {'chay': d['trang_thai'] == 'chay', 'tre': (tre := not d['tat'] and kiem_so_khop._tre(d['luc'])), 'cho_mo': tre and _vua_mo(d['ma'])}  # noqa: E731
     ds = [chung(d) | {'loai': 'ban', 'co_ban': d['ma'] in ban, 'ngay': g[d['ma']]['ngay'].get('doanh_so') or [], 'gan': g[d['ma']]['ky'].get('doanh_so')} for d in thang['ds']]
     ds += [chung(d) | {'loai': 'dich_vu', 'co_ban': False, 'ngay': [], 'gan': None} for d in thang['dv']]
     bat = [d for d in thang['ds'] if not d['tat'] and d['ma'] in ban]
@@ -41,17 +46,18 @@ def _thang(x):
         co = [s for s in v.values() if s is not None]
         if co:
             ngay.append({'ngay': n, 'so': round(sum(co)), 'thieu': [ten for ten, s in v.items() if s is None]})
-    return {'thang': t, 'du_an': ds, 'ngay': ngay, 'so_tu': min((d['luc'] for d in bat), default=''), 'gan_tu': gan['tu'], 'gan_den': gan['den']}
+    tuan = tc._so_sanh(x, [d | {'id': ids[d['ma']]['id']} for d in bat], lui_ngay(bao_sang_chon.SO_NGAY, nay)[:10], lui_ngay(1, nay)[:10])  # để biết việc doanh số giảm trong Báo cáo sáng còn đúng không
+    return {'thang': t, 'tuan': tuan, 'du_an': ds, 'ngay': ngay, 'so_tu': min((d['luc'] for d in bat), default=''), 'gan_tu': gan['tu'], 'gan_den': gan['den']}
 
 
 def _duyet(x):
-    """Duyệt việc: số ở từng ngăn. gap: số việc Gấp chờ duyệt; danh sách xếp việc Gấp trước nên trang đầu là đủ."""
+    """Duyệt việc: số ở từng ngăn. gap: số việc Gấp chờ duyệt; danh sách xếp việc Gấp trước nên trang đầu là đủ. doc_loi: giờ lần tự đọc tài liệu yêu cầu bị hỏng, '' khi đang tốt; hỏng thì có thể còn việc chưa thấy."""
     d = yc_duyet.danh_sach('moi', 1, so_yeu_cau.MOI_TOI_DA)
-    return {'moi': d['dem']['moi'], 'hang': d['dem']['hang'], 'gap': sum(r['uu'] == 1 for r in d['ds'])}
+    return {'moi': d['dem']['moi'], 'hang': d['dem']['hang'], 'gap': sum(r['uu'] == 1 for r in d['ds']), 'doc_loi': d['gom_loi']['luc'] if d['gom_loi']['cau'] else ''}
 
 
 def _doi(x):
-    """Vận hành, kỳ Từ đầu."""
+    """Vận hành, kỳ Từ đầu. Số nào Vận hành chưa có thì None."""
     s = van_hanh.tong(0)['so']
     return {'dang': s['tt:dang'], 'cho_len': s['tt:cho_len'], 'giao': s['giao'], 'chua_doc': s['nhan:thieu']}
 
@@ -68,19 +74,19 @@ def _so_lieu(x):
         k['cho'] += p.get('cho') or 0  # chỗ vừa lệch, đang chờ đồng bộ: chưa phải số sai, không cộng vào lệch
     for m in im:
         o[m]['chua'] += 1
-    nguy = [{'da': p.get('da') or '', 'ten_da': p.get('ten_da') or '', **{k: p[k] for k in ('ma', 'ten', 'so', 'tien')}} for p in d['ds'] if p['tt'] == 'co' and p['muc'] == 'nguy']
+    nguy = [{'da': p.get('da') or '', 'ten_da': p.get('ten_da') or '', **{k: p[k] for k in ('ma', 'ten', 'so', 'tien')}, 'luc': p['luc'] or d['luc']} for p in d['ds'] if p['tt'] == 'co' and p['muc'] == 'nguy']
     return {**{k: sum(v[k] for v in o.values()) for k in ('lech', 'dat', 'chua', 'dong', 'cho')}, 'theo': o, 'nguy': nguy, 'kiem_luc': d['luc'], 'dang_kiem': bool(d['dang'])}
 
 
 def _loi(x):
-    """Sổ lỗi, ô Chưa sửa. hom_nay: lỗi phần mềm chưa sửa có người hay máy gặp lại hôm nay, theo dự án."""
+    """Sổ lỗi, ô Chưa sửa. hom_nay: lỗi phần mềm chưa sửa có người hay máy gặp lại hôm nay, theo dự án. tai: nơi có lỗi đã sửa mà gặp lại."""
     d, nay = so_loi.xem(Ctx(x.user, {}, {}, b'', '')), {}
     for r in d['ds']:
         if r['muc'] == 'loi' and r['nay']:
             o = nay.setdefault(r['ma'], {'ma': r['ma'], 'ten': r['ten'], 'so': 0, 'nguoi': 0})
             o['so'] += 1
             o['nguoi'] = max(o['nguoi'], r['nguoi'])
-    return {'mo': d['dem']['mo'], 'phan_mem': d['dem']['phan_mem'], 'theo': d['hinh']['theo_da'], 'hom_nay': list(nay.values())}
+    return {'mo': d['dem']['mo'], 'phan_mem': d['dem']['phan_mem'], 'theo': d['hinh']['theo_da'], 'hom_nay': list(nay.values()), 'tai': sorted({r['ma'] for r in d['ds'] if r['muc'] == 'loi' and r['tt'] == 'tai_phat'})}
 
 
 def _khoa_kn(x):
@@ -102,7 +108,7 @@ def _sang(x):
 
 
 def _he(x):
-    """Sức khỏe hệ thống: mục nguy, sao lưu. gio: bản sao lưu mới nhất của nơi để lâu nhất, tính theo giờ."""
+    """Sức khỏe hệ thống: mọi mục nguy (mục nào đã có dòng riêng thì dieu_hanh_chon bỏ), sao lưu. gio: bản sao lưu mới nhất của nơi để lâu nhất, tính theo giờ."""
     h, c = tc._he_thong(x), suc_khoe.mo()
     try:
         _, dl = suc_khoe.doc_kiem(c, 'du_lieu')
@@ -111,8 +117,7 @@ def _he(x):
     ten = {'trung-tam': 'Trung tâm', **{d['ma']: d['ten'] for d in du_an.danh_sach()}}
     sao = {ten.get(ma, ma): suc_khoe._sao_cua(ma, r) for ma, r in dl.items()}
     co = [gio for _, gio in sao.values() if gio is not None]
-    bo = ('#so-loi', '#khoa-ket-noi', '#du-an')  # ba chuyện này đã có dòng riêng ở Nên xử lý trước
-    return {'muc': h['muc'], 'tot': h['tot'], 'tong': h['tong'], 'nguy': [{k: v[k] for k in ('ten', 'ct', 'man')} for v in h['viec'] if v['muc'] == 'nguy' and v['man'] not in bo],
+    return {'muc': h['muc'], 'tot': h['tot'], 'tong': h['tong'], 'nguy': [{k: v[k] for k in ('ten', 'ct', 'man')} for v in h['viec'] if v['muc'] == 'nguy'],
             'sao': {'noi': len(sao), 'gio': round(max(co)) if co else None, 'hong': [t for t, (hong, _) in sao.items() if hong], 'chua': [t for t, (_, gio) in sao.items() if gio is None]}, 'ngoai': kho_sao.doc(kho_sao.SO).get('luc') or ''}
 
 
@@ -208,7 +213,7 @@ def _du_an(p):
     for d in p['thang'].get('du_an', ()):
         t, s, ma = theo.get(d['ma'], {}), p['so_lieu'].get('theo', {}).get(d['ma']), d['ma']
         a = p['ai'].get('theo', {})
-        ra.append(d | {k: t.get(k) for k in ('da', 'du_bao', 'muc_tieu')} | {'so_lieu': s, 'loi': p['loi']['theo'].get(ma, 0) if p['loi']['tt'] == 'ok' else None, 'ai': a.get(ma), 'ai_tt': 'ok' if a.get(ma) else 'tat' if ma in a else 'chua'})
+        ra.append(d | {k: t.get(k) for k in ('da', 'du_bao', 'muc_tieu')} | {'chua_ban': bool(t) and luat.chua_ban(t, d), 'so_lieu': s, 'loi': p['loi']['theo'].get(ma, 0) if p['loi']['tt'] == 'ok' else None, 'ai': a.get(ma), 'ai_tt': 'ok' if a.get(ma) else 'tat' if ma in a else 'chua'})
     return sorted(ra, key=lambda d: (d['tat'], d['loai'] != 'ban'))
 
 
@@ -220,4 +225,4 @@ def xem(x):
     p, dang = lay(x)
     da_qua = int(hom_nay()[8:]) - 1
     return {'luc': bay_gio(), 'dang': dang, 'ket_luan': luat.ket_luan(p['thang'], da_qua), 'uu_tien': luat.uu_tien(p, da_qua), 'du_an': _du_an(p), 'chua': CHUA,
-            'phan': {ma: {k: v for k, v in r.items() if k not in ('du_an', 'viec', 'nguy', 'hom_nay')} for ma, r in p.items()}}
+            'phan': {ma: {k: v for k, v in r.items() if k not in ('du_an', 'viec', 'nguy', 'hom_nay', 'tai', 'tuan')} for ma, r in p.items()}}
