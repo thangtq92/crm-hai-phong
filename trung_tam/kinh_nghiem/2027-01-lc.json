@@ -506,5 +506,28 @@
   "so": [
    "lc-0201-sua-giao-ao"
   ]
+ },
+ {
+  "id": "kn-nguon-hong-phai-noi-thieu",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Màn đọc số từ tệp Sổ: một tệp hỏng thì số tụt lặng lẽ, Sổ trống thì hiện 0 như thật.",
+  "goc": "Hàm đọc bỏ qua tệp lỗi mà không báo lên, màn không phân biệt số 0 thật với không có nguồn.",
+  "lam": "Hàm đọc trả kèm số tệp, số dòng không đọc được. Không có nguồn thì ghi Chưa có số. Phần trăm luôn kèm số lượt và khoảng giờ của số liệu.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/van_hanh_kiem.py"
+  },
+  "tu": [
+   "trung_tam/van_hanh.py",
+   "so_yeu_cau.py",
+   "Chưa có số"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-van-hanh-so-that"
+  ]
  }
 ]
