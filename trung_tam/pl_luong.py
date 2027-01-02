@@ -109,7 +109,7 @@ def _lui(phut):
 
 def bo_do(v, nhanh, ma):
     """Việc đã giao, đã chép lệnh hoặc ghi là đang làm mà không có dấu vết ai làm thì sang Chưa ai làm, kèm lần cuối có tin. nhanh: {mã dòng sổ: nhánh}; ma: _phan_ma()."""
-    vang = v.pop('vang', False)
+    vang = v.pop('vang', False) and not v.get('co_chep')  # lệnh chép tay thì chờ tới BO giờ, người dán lệnh không báo về
     if v['ngan'] not in ('dang', 'chep') or v['song']:
         return v
     n = nhanh.get(v['ma'], '')

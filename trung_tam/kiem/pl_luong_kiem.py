@@ -187,6 +187,8 @@ with May(0) as m:
     c.execute("UPDATE yc_muc SET nhan='',gui=? WHERE id=77122", (luc(600),))
     c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(2),))
     kt('hai việc trùng câu, một việc vừa giao: cả dòng chưa phải Chưa ai làm, bấm đưa về không rút phiên mới', next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'] != 'bo' and q.post(P + '/dau-vao', {'viec': 've', 'ids': [77121, 77122]})[0] == 409)
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(60),))
+    kt('hai việc trùng câu, một việc mới chép lệnh một giờ: còn trong hạn 3 giờ', next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'] != 'bo')
     c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(26 * 60),))
     ghi_ = lambda: next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ghi']  # noqa: E731
     phien_ = lambda t: c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, json.dumps(json.loads(ma_co(nhanh={})) | {'phien': {t: {'sha': 'x', 'luc': luc(5)}}})))  # noqa: E731
