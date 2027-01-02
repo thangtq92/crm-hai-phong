@@ -89,9 +89,14 @@ def _chuyen_can(ai, tu, den):
 
 
 def _viec_giao(ai, db, tu, den):
-    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã nộp. Đúng hạn tính như viec_han.py."""
-    return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute(f"""SELECT v.ai,COUNT(*),SUM({viec_han.DUNG})
-        FROM giao_viec v WHERE v.bo=0 AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY v.ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
+    """Việc được giao ở Trung tâm có hạn trong kỳ, cùng một phép đếm với Điểm nhân sự và Văn phòng (viec_han.toi_han)."""
+    if den < viec_han.GOC_TU:  # kỳ trước ngày đổi luật giữ nguyên số đã công bố: còn tính việc tự giao, chưa tính việc trong chat
+        cu = db.execute(f"""SELECT v.ai,COUNT(*),SUM({viec_han.DUNG}) FROM giao_viec v
+            WHERE v.bo=0 AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY v.ai""", (tu, den, hom_nay()))
+        so = {r[0]: [r[1], r[2]] for r in cu if r[0] in ai.tk}
+    else:
+        so = {i: r[:2] for i, r in viec_han.toi_han(db, ai.tk, tu, den, hom_nay()).items()}
+    return [('', None, ai.tk[i]['ten'], r, i) for i, r in so.items()]
 
 
 def _tinh(db, ky):

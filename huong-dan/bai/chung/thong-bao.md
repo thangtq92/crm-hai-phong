@@ -188,6 +188,8 @@ bang | Bảng | Giờ nhận, giờ xem, lúc bắt đầu làm, lúc xong.
 
 "Chưa tới máy" nghĩa là người đó chưa mở CRM từ lúc bạn gửi. "Chưa xem" là máy đã nhận nhưng chưa mở chuông. Hai trường hợp này nên gọi điện nếu việc gấp.
 
+Xem theo người hoặc theo phòng thì có cột [[Xong đúng hạn]]. Cột này đếm việc gửi trong khoảng ngày đang chọn, tính theo lúc người làm nộp.
+
 Tích các dòng cần nhắc rồi bấm nút nhắc. Hai lần nhắc cách nhau ít nhất 10 phút.
 
 :::vi-du
