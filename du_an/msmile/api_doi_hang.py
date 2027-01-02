@@ -1,13 +1,14 @@
 """Đổi hàng: khách trả món đã nhận, lấy món khác. Đơn đổi (loai='Đổi') đi các bước giao như đơn bán, tiền chỉ gồm phần thu thêm và phí giao.
 
 Món đã trả ghi ở don_dong.tra của đơn gốc. Bảng settings, khóa 'doi_<id đơn đổi>', nhớ đã trừ món nào để hủy thì trả lại đúng món."""
+import copy
 import json
 from collections import Counter
 
 from crm import hang as san_pham
 from crm import nguon, rules
 from crm.api_don import BO, THANH_TOAN, _eta, _nguoi_nhan, loc_don
-from crm.core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, route, rows, sua, tien
+from crm.core import Loi, bay_gio, chen, chuoi, doc_int, hom_nay, nhat_ky, one, route, rows, sua, tien
 
 from . import chenh_giam, hang
 
@@ -145,9 +146,13 @@ def _vi_sao_chan(db):
 
 @route('GET', '/api/don/chenh_giam', quyen='don', nho_ca=True)
 def xem_chenh_giam(x):
-    """Tỷ lệ giảm giá vượt quy định của các đơn đang lọc ở màn Đơn hàng. Nhận đúng bộ lọc của /api/don."""
+    """Tỷ lệ giảm giá vượt quy định của các đơn đang lọc ở màn Đơn hàng. Nhận đúng bộ lọc của /api/don.
+    luy_ke: cùng bộ lọc, cùng phạm vi người xem, chỉ thay khoảng ngày bằng từ đầu kỳ tới ngày cuối đang xem."""
     x.q = {**x.q, 'chi_id': '1'}  # khỏi đếm cho các ô lọc
-    return chenh_giam.tinh(x.db, loc_don(x))
+    nay = chenh_giam.tinh(x.db, loc_don(x))  # đọc bộ lọc trước: ngày gõ sai thì báo ở đây
+    k, y = chenh_giam.ky_xem(x.q.get('den'), hom_nay()), copy.copy(x)
+    y.q = {**x.q, 'tu': k['tu'], 'den': k['den']}
+    return {**nay, 'luy_ke': {**k, **chenh_giam.tinh(x.db, loc_don(y))}}
 
 
 @route('GET', '/api/don/doi', quyen='don_tao')

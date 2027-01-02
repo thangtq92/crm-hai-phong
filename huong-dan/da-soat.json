@@ -510,8 +510,8 @@
   "loi/crm/api_don.py": "39e5e4065788",
   "loi/crm/phieu_giam.py": "008fb0837f38",
   "loi/crm/quyen.py": "fab54d5bd124",
-  "du_an/msmile/chenh_giam.py": "31ea764c4ea2",
-  "du_an/msmile/web/js/doi-hang.js": "6dc0241c1c56"
+  "du_an/msmile/chenh_giam.py": "91580120b5f6",
+  "du_an/msmile/web/js/doi-hang.js": "23a5de8554d3"
  },
  "khai-thac-khach": {
   "du_an/msmile/web/js/khai-thac.js": "0100d6e96e28",
@@ -1108,7 +1108,7 @@
   "trung_tam/cuu_don.py": "e8aeb5e10995",
   "du_an/msmile/web/js/hoan-hang.js": "16e80afd504a",
   "du_an/msmile/api_hoan.py": "bc4a6c3b4a80",
-  "du_an/msmile/web/js/doi-hang.js": "6dc0241c1c56",
-  "du_an/msmile/api_doi_hang.py": "576e7309c574"
+  "du_an/msmile/web/js/doi-hang.js": "23a5de8554d3",
+  "du_an/msmile/api_doi_hang.py": "8237858d1b74"
  }
 }

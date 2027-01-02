@@ -52,6 +52,7 @@ Dự án có quy định giảm giá theo số bộ thì màn Đơn hàng có ô
 - Tính theo ngày, nhân viên và các bộ lọc đang xem. Muốn xem riêng một sale thì chọn tên người đó.
 - Ô chuyển đỏ khi đạt {{du_an/msmile/chenh_giam.py:CANH_BAO}}%. Mức cho phép là dưới {{du_an/msmile/chenh_giam.py:TOI_DA}}%.
 - Bấm vào ô để xem số tiền giảm quá, doanh số, bao nhiêu đơn giảm quá và mức giảm theo từng số bộ.
+- Trong hộp đó có phần [[Lũy kế]]: cộng dồn từ đầu kỳ (ngày 15) tới ngày cuối đang xem, không quá hôm nay. Ví dụ Kỳ 11 chạy từ 15/12/2026 tới 14/01/2027. Các bộ lọc khác giữ nguyên.
 
 Ví dụ một bộ giá gốc 675.000đ, quy định giảm 5% thì bán 641.000đ. Sale bán 608.000đ thì đơn đó chênh 33.000đ.
 

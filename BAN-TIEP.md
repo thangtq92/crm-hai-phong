@@ -1,8 +1,9 @@
-# 14.4: năm nhóm khách ở Việc hôm nay Msmile; kèm 14.3 link tới màn vừa đổi ở hộp duyệt, 14.2 màn Điều hành, màn Số liệu, 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
+# 14.6: chênh lệch giảm giá Msmile có lũy kế theo kỳ; kèm 14.4 năm nhóm khách ở Việc hôm nay Msmile, 14.3 link tới màn vừa đổi ở hộp duyệt, 14.2 màn Điều hành, màn Số liệu, 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
 
 Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
 **Cập nhật**
+- Đơn hàng: bấm ô Chênh lệch giảm giá thấy thêm Lũy kế của kỳ, cộng dồn từ ngày 15 tới ngày cuối đang xem. Sang kỳ mới thì tự đổi. Lọc theo nhân viên, Page thì lũy kế cũng theo. [màn: don; dự án: msmile]
 - Việc hôm nay: thêm hàng Nhóm khách ngay trên danh sách, gồm Khách cũ chăm lại, Khách mới nhận hàng, Khách VIP, Khách vấn đề, Khách đăng ký chuyển hoàn. Mỗi ô có số việc, bấm là ra đúng danh sách đó, bấm lại là bỏ lọc. Mỗi dòng việc có nhãn nhóm. Việc giao hàng của khách đang vướng hoặc đang chuyển hoàn hiện ngay khi bấm nhóm, không đợi tới hẹn. [màn: viec; dự án: msmile]
 - Duyệt bản mới: mỗi mục có nút mở đúng màn vừa đổi ở thẻ mới, hộp duyệt còn nguyên. Mục đổi ở nhiều nơi thì bấm vào để thấy đủ nút. Lên bản rồi vẫn bấm được trong Lịch sử Golive. [màn: suc-khoe; dự án: trung-tam]
 - Màn Điều hành mới, đứng đầu nhóm Điều hành trong menu Trung tâm: một câu kết luận tháng này, sáu ô số, việc nên xử lý trước, từng dự án, đội phần mềm và hệ thống. Bấm là tới đúng chỗ làm. Mỗi khối ghi giờ lấy số, chỗ nào chưa có số thì ghi rõ. [màn: dieu-hanh; dự án: trung-tam]
