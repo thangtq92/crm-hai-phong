@@ -6,6 +6,7 @@ import os
 import sqlite3
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LUOT, DEM = [], [0]  # DEM không về 0: mã phiên không lặp giữa các phần, phiên đã dùng được khóa thì CRM nhớ
@@ -68,8 +69,8 @@ with May(0) as m:
         N.soi()
         c.execute("UPDATE yc_muc SET ve=?||substr(ve,20) WHERE ve<>''", (luc(4),))
 
-    def doc(ma, k):
-        return q.goi('GET', X, dau={'Authorization': 'Bearer ' + k, 'X-CRM-Noi': f'lc|cloud|{ma}|May'})[0]
+    def doc(ma, k, ten='May'):
+        return q.goi('GET', X, dau={'Authorization': 'Bearer ' + k, 'X-CRM-Noi': f'lc|cloud|{ma}|{ten}'})[0]
 
     dong = lambda i: c.execute('SELECT tt,phien FROM yc_muc WHERE id=?', (i,)).fetchone()  # noqa: E731
     ma_phien = lambda i: dong(i)[1].rsplit('/', 1)[-1]  # noqa: E731
@@ -118,8 +119,20 @@ with May(0) as m:
     t = chuong()
     kt('khóa bị từ chối: không quá hai phiên, công tắc tự tắt, chuông nêu lý do', len(LUOT) == 1 and dong(90010)[0] == 'hang' and not T.doc()['bat'] and 'từ chối khóa đọc' in t[0]['nd'] and 'tối đa một lần' not in t[0]['nd'], (LUOT, T.doc(), t))
 
-    # ---------- Đọc được ở lần giao lại; phiên cũ đọc trễ ----------
     doc('', khoa[1])
+    sach()
+    time.sleep(1.1)  # lượt bị từ chối phải sau hẳn lần dùng được gần nhất
+    them(90015, 'a: môi trường chưa gắn khóa')
+    T.mot_lan()
+    kt('môi trường chưa gắn khóa bị từ chối', doc(ma_phien(90015), 'giu-cho') == 401)
+    for _ in range(4):
+        troi()
+        T.mot_lan()
+    t = [x for x in chuong() if 'chưa đọc' in x['tieu']]
+    kt('chưa gắn khóa: mở đúng một phiên, chuông nói chưa gắn khóa và không hứa giao lại', len(LUOT) == 1 and not T.doc()['bat'] and len(t) == 1 and 'chưa gắn khóa' in t[0]['nd'] and 'tối đa một lần' not in t[0]['nd'], (LUOT, t))
+
+    # ---------- Đọc được ở lần giao lại; phiên cũ đọc trễ ----------
+    doc('', khoa[1], 'May2')  # tên khác: cùng một nơi dùng được khóa hai lần liền thì CRM chỉ ghi lần đầu
     sach()
     them(90020, 'a: lần hai mới đọc')
     T.mot_lan()

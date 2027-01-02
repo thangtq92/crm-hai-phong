@@ -41,15 +41,17 @@ def _doi_doc(cac, chu, nd, ngan):
     thong_bao.bao('yc_giao', nguoi_giao(), tieu, nd, f'{MAN_DUYET}&ngan={ngan}', 'Mở để xem', 'Sổ yêu cầu')
 
 
-def doi_khong_doc(cac, phut, cam, het=False, tu=False):
-    """Việc vừa tự về Chờ đội nhận. cam: những mã mà sau lúc giao có máy cầm khóa của CRM bị từ chối khi đọc. het: máy không tự giao nữa, chờ người. tu: đang bật tự giao và máy còn được giao lại."""
+def doi_khong_doc(cac, phut, cam, het=False, tu=False, chua=()):
+    """Việc vừa tự về Chờ đội nhận. cam: những mã mà sau lúc giao có máy cầm khóa của CRM bị từ chối khi đọc. het: máy không tự giao nữa, chờ người. tu: đang bật tự giao, không vướng khóa và máy còn được giao lại. chua: những mã mà sau lúc giao có máy gọi đọc bằng chữ giữ chỗ, tức môi trường chưa gắn khóa; ai cũng gửi được chữ đó nên chỉ nói là có dấu hiệu."""
     tu_choi = 'CRM đã từ chối khóa đọc của đội. Xem lý do ở Kết nối và khóa, sửa xong rồi giao lại.'
     im = f'Phiên đã mở nhưng quá {phut} phút không đọc việc. Xem lịch chạy trên Claude trước khi giao lại.'
-    nd = im if not cam else tu_choi if len(cam) == len(cac) else f"{', '.join(cam[:10])}: {tu_choi} Việc còn lại: {im}"
+    gan = f'Quá {phut} phút không đọc được việc. Có máy gọi đọc mà chưa gắn khóa của CRM, chưa xác minh là máy của đội. Mở Kết nối và khóa, gắn khóa theo từng bước rồi giao lại.'
+    phan = [(ma, cau) for ma, cau in ((cam, tu_choi), (chua, gan), ([m for m in cac if m not in {*cam, *chua}], im)) if ma]
+    nd = phan[0][1] if len(phan) == 1 else ' '.join(f"{', '.join(ma[:10])}: {cau}" for ma, cau in phan)
     if het:
         nd += ' Việc này đã giao hơn một lần nên CRM không tự giao nữa, chờ bạn bấm Giao.'
-    elif tu and not cam:
-        nd += ' Đang bật tự giao nên CRM tự giao lại tối đa một lần.'
+    elif tu:
+        nd += ' Đang bật tự giao nên CRM tự giao lại tối đa một lần, khi còn lượt trong ngày.'
     _doi_doc(cac, 'đội chưa đọc, đã về Chờ đội nhận', nd, 'hang')
 
 

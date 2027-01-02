@@ -182,6 +182,7 @@ kt('S1 hôm qua mới gom tới 20 giờ: tin sáng chưa coi là đủ', lambda
 bat(hai=0)
 dung(HOM_KIA, -2)
 kt('L2 dự án đã tắt không làm mất dự báo: dự báo, mục tiêu chỉ gồm dự án đang bật, ghi tên dự án đã tắt', lambda: (lambda r: ((r['du_bao'], r['muc_tieu'], r['da'], r['da_bat'], r['da_tat'], r['chua_du'], r['chua_bao']) == (310 * TR, 400 * TR, 230 * TR, 160 * TR, ['Dự án Hai'], [], []), r))(thang()))
+kt('L2 Tổng quan: có dự án tắt thì hiện cả số mà vòng tròn đang tính', lambda: (lambda t: ('data-da-bat' in t and 'Của dự án đang bật' in t, 'thiếu dòng'))(open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'tong-quan.js'), encoding='utf-8').read()))
 kt('L2 Trang của tôi: dự án đã tắt ghi đã tắt, không ghi thiếu số', lambda: (lambda r: (r['da_tat'] == ['Dự án Hai'] and r['thieu'] == [] and r['bay_thieu'] == {}, r))(cty(0)))
 kt('dự án tắt từ trước cả hai kỳ: vắng ở cả hai nên phần còn lại vẫn so được; tắt giữa chừng thì không so', lambda: (lambda r, q: (r['tien'] == r['tien_truoc'] == 10 * TR and q['tien'] == 10 * TR and q['tien_truoc'] is None, (r, q)))(cty(0), cty(-1)))
 def chu_y(tat):

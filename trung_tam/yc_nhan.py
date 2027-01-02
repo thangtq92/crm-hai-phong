@@ -117,6 +117,7 @@ def soi():
     # Phiên đã dùng được khóa mà việc chưa có giờ đọc (đọc trước lúc CRM ghi xong link, hoặc lần ghi đó hỏng): không chắc là chưa đọc, không được đưa về
     da_vao = {LINK + r['phien'] for r in noi if r['kq'] == khoa_noi_dung.TOT and r.get('phien')} | set(_da_nho(nen.db()))
     tu_choi = max((r['luc'] for r in noi if r['kq'] != khoa_noi_dung.TOT and not r['la']), default='')  # máy lạ gửi khóa bậy thì không đổ cho khóa của đội
+    chua_gan = max((r['luc'] for r in noi if r['kq'] == 'giu_cho' and r.get('may')), default='')  # môi trường chưa gắn khóa là ca hay gặp nhất. Chữ giữ chỗ công khai trong mã nên chuông ghi rõ là chưa xác minh
     ve, la, doc, luc = [], [], [], bay_gio()
     with ghi() as c:
         for r in _qua_han(c, xong):  # xem lại khi đã giữ khóa ghi, để không đè lên việc người vừa đổi
@@ -131,8 +132,9 @@ def soi():
             nhat_ky(None, 'Sổ yêu cầu', f'Quá {HAN} phút đội không đọc việc, tự đưa về Chờ đội nhận: ' + ', '.join(Y.ma(r['id']) for r in ve))
     if ve:
         con = {r['id'] for r in nen.db().execute(f'SELECT id FROM yc_muc WHERE {TU_GIAO} AND id IN(SELECT value FROM json_each(?))', (luc, so(ve)))}
+        tu = yc_tu_giao.dang_bat() and not yc_tu_giao.vuong()  # đang vướng khóa thì nhịp tới tự giao tắt, không hứa
         for lai in (True, False):  # việc máy còn được giao lại và việc phải chờ người: hai câu dặn khác nhau
             if ds := [r for r in ve if (r['id'] in con) is lai]:
-                yc_bao.doi_khong_doc([Y.ma(r['id']) for r in ds], HAN, [Y.ma(r['id']) for r in ds if tu_choi >= r['gui']], not lai, lai and yc_tu_giao.dang_bat())
+                yc_bao.doi_khong_doc([Y.ma(r['id']) for r in ds], HAN, [Y.ma(r['id']) for r in ds if tu_choi >= r['gui']], not lai, lai and tu, [Y.ma(r['id']) for r in ds if tu_choi < r['gui'] <= chua_gan])
     if la:
         yc_bao.doi_chua_ro([Y.ma(r['id']) for r in la])

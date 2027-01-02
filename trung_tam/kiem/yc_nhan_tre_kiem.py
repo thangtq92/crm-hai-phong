@@ -138,7 +138,8 @@ with May(8764) as m:
     kt('chữ giữ chỗ bị từ chối', doc('01La7777777', 'giu-cho', 'MayLa')[0] == 401)
     lui(90130)
     N.soi()
-    kt('lượt chưa xác minh thì không nói là khóa bị từ chối', len(co(90130, 'chưa đọc')) == 1 and LD not in co(90130, 'chưa đọc')[0]['nd'], co(90130, ''))
+    t = co(90130, 'chưa đọc')
+    kt('môi trường chưa gắn khóa: nói đúng là chưa gắn, ghi rõ chưa xác minh, không đổ cho khóa bị từ chối', len(t) == 1 and LD not in t[0]['nd'] and 'chưa gắn khóa' in t[0]['nd'] and 'chưa xác minh' in t[0]['nd'] and 'Kết nối và khóa' in t[0]['nd'], t)
     kt('khóa cũ bị từ chối', doc('01Cam888888', khoa_cu, 'MayCam')[0] == 401)
     o = json.loads(c.execute('SELECT gia_tri FROM rieng WHERE khoa=?', (khoa_noi_dung.O,)).fetchone()[0])
     for r in o['yc_tu_xa']:
