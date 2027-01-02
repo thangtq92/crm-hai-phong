@@ -1,0 +1,63 @@
+[
+ {
+  "id": "lc-0201-dashboard-quan-tri",
+  "phien": "Cloud 02/01, lc, Dashboard quản trị Msmile",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Giao thẳng trong phiên lc",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtcRw7Hw9c8VEyNwN5",
+  "luc": "2027-01-02T11:08",
+  "ma": "viec/lc-dashboard-tong-quan",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "tk": "lc",
+  "hoi": "Phát triển dự án MSmile: Dashboard thêm các tính năng để quản trị bao quát tổng thể dự án: báo cáo hiệu quả sale, chi phí ads, hoa hồng, đơn nợ chưa đi hàng, và một vài tính năng khác cho phù hợp. Sắp xếp bố cục cho dễ nhìn (kèm ảnh Dashboard)",
+  "ket_qua": "Đang làm.",
+  "van_de": "CRM chưa có mức hoa hồng của từng sale, chỉ có công thức hoa hồng ước tính của công ty trên doanh thu quảng cáo.",
+  "giai_phap": "Dùng đúng công thức đang có ở màn Phân tích Ads, ghi rõ là ước tính, không tự đặt mức cho sale.",
+  "loai_vd": "gioi_han",
+  "phieu": {
+   "muc_tieu": "Mở Dashboard Msmile là thấy sale, quảng cáo, hoa hồng, đơn nợ và việc cần làm, không phải mở nhiều màn",
+   "pham_vi": "Dashboard dự án Msmile, người xem được cả đội; một API đọc, một khối màn tải sau",
+   "phai": [
+    "Chi phí ads, hoa hồng bằng đúng số màn Phân tích Ads cùng khoảng ngày",
+    "Đơn nợ bằng đúng số khi bấm Nợ hàng, mọi ngày, ở màn Đơn hàng",
+    "Doanh số từng sale cộng dòng quản lý và chưa rõ người bán bằng doanh thu của Dashboard",
+    "Ngày chưa đủ số quảng cáo thì nói rõ, không so sánh",
+    "Xem được trên điện thoại"
+   ],
+   "khong": [
+    "Không đổi công thức, quyền, giá, lương, khai báo dự án",
+    "Không tự đặt mức hoa hồng cho từng sale",
+    "Người không có quyền xem cả đội, không có quyền Ads thì không nhận số đó"
+   ],
+   "xong": [
+    "Phép kiểm máy chủ khớp số với ba màn gốc và chặn đúng quyền",
+    "Bấm thật ở 1440, 1280 và 390, kể cả lúc lỗi mạng"
+   ],
+   "vi_du": "Chi 1 triệu, doanh thu từ ads 5 triệu thì hoa hồng ước tính bằng đúng ô cùng tên ở Phân tích Ads"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, ghi phiếu",
+    "luc": "2027-01-02T11:08"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phat_sinh": "",
+  "bai_hoc": "Không có",
+  "viec_nho": "Một khối chỉ đọc trên một màn, phiên chính tự viết, có phép kiểm riêng và bấm thử trên trình duyệt",
+  "ban": ""
+ }
+]
