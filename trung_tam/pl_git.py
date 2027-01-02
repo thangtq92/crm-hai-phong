@@ -21,6 +21,7 @@ KHOA = 'pl_git'  # bảng rieng: {nhanh: {tên: đã biết gì}, loi, luc}
 MAY = ('github.com', 'raw.githubusercontent.com')  # gồm cả api.github.com
 NHANH = re.compile(rb'([0-9a-f]{40}) refs/heads/(main|viec/(?:qt|lc|th)-[a-z0-9-]{1,60})\n')
 SO = re.compile(r'trung_tam/nhat_ky_yeu_cau/[\w.-]+\.json')
+SAU = []  # việc chạy tiếp sau mỗi lần đọc xong, tệp lớp ngoài tự thêm (pl_doi_nguoi)
 HONG = ('failure', 'timed_out', 'startup_failure')
 
 
@@ -187,6 +188,13 @@ def mot_lan():
     finally:
         _luu(cu, loi, cho)
         nen.nha()
+    for ham in () if loi else SAU:
+        try:
+            ham()
+        except Exception:  # việc phụ hỏng không được làm mất lần đọc
+            logging.exception('Việc sau khi đọc kho mã bị lỗi')
+        finally:
+            nen.nha()
     return not loi
 
 

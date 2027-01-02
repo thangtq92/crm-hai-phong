@@ -1,7 +1,8 @@
 """Kiểm các luật tính chủ dự án duyệt ngày 02/01/2027 ở phía Trung tâm: một luật thì mọi màn ra cùng một số. Dữ liệu bịa.
-YC-204 xong đúng hạn theo lúc nộp, YC-208 thiếu giờ thì không xếp hạng Chuyên cần.
+YC-204 xong đúng hạn theo lúc nộp, YC-208 thiếu giờ thì không xếp hạng Chuyên cần, YC-211 phiếu theo người mở nhánh làm thay.
 Chạy: python -X utf8 -B trung_tam/kiem/luat_duyet_kiem.py"""
 import datetime as dt
+import json
 import os
 import sys
 
@@ -66,5 +67,49 @@ with May360(0) as m:
     kt('YC-208: dữ liệu thử có hai người thiếu giờ một ngày, không vắng, không muộn', all(bang[f'Người {t}']['thieu'] == 1 and not bang[f'Người {t}']['vang'] and not bang[f'Người {t}']['lan_muon'] for t in 'bc'), bang)
     kt('YC-208: hạng Chuyên cần đúng bằng những người Bảng công không ghi Thiếu giờ', hang == du == {'Người tn'}, (hang, du))
     nsu.close()
+
+    # ---------- YC-211: người khác mở nhánh làm thay thì phiếu sang tên người đó ----------
+    from trung_tam import may_chu, pl_dieu_phoi as DP, pl_git  # noqa: F401  may_chu nạp mọi phần như máy chủ thật
+    utc = lambda p: (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=p)).strftime('%Y-%m-%dT%H:%M:%SZ')  # noqa: E731
+    phut = lambda p: (dt.datetime.now() - dt.timedelta(minutes=p)).isoformat(timespec='seconds')  # noqa: E731
+    nhanh, sha = {}, {}
+
+    def tai(u):
+        if '/info/refs' in u:
+            return ''.join(f'003f{s} refs/heads/{t}\n' for t, s in {'main': 'f' * 40, **sha}.items()).encode()
+        if '/actions/runs' in u:
+            return b'{"workflow_runs": []}'
+        cm = lambda p: {'commit': {'committer': {'date': utc(p)}}}  # noqa: E731
+        mo, day, n = nhanh[u.split('...')[1]]
+        return json.dumps({'ahead_by': n, 'commits': [cm(mo)] + [cm(day)] * (n - 1), 'merge_base_commit': cm(mo), 'files': []}).encode()
+
+    def doc(**ds):
+        """Kho mã có thêm các nhánh: tên = (phút từ lúc mở, phút từ lần đẩy cuối, số commit)."""
+        for t, v in ds.items():
+            t = 'viec/' + t.replace('_', '-')
+            nhanh[t], sha[t] = v, f'{len(sha) + 1:040x}'
+        for _ in range(4):  # mỗi lượt chỉ hỏi vài nhánh
+            kt('YC-211: đọc được kho mã', pl_git.mot_lan(), pl_git.da_biet()['loi'])
+    that, pl_git.TAI = pl_git.TAI, tai
+    for i in range(1, 7):
+        m.crm("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi) VALUES(?,?,'tay',?,'hang',?,?)", 91000 + i, f'kt#{i}', f'Việc thử {i}', phut(60), phut(60))
+        m.crm("INSERT INTO dp_phieu(id,tk,yc_id,viec,boi,luc) VALUES(?,'lc',?,?,?,?)", i, 91000 + i, f'Việc thử {i}', I['tn'], phut(60))
+    doc(th_yc_91001_nut=(30, 5, 2), th_yc_91002_cu=(900, 300, 2), lc_yc_91003_a=(40, 30, 2), th_yc_91003_b=(20, 5, 2), th_yc_91004_x=(20, 5, 2), qt_yc_91004_y=(30, 4, 2), th_yc_910051_khac=(20, 5, 2))
+    giu = DP.cho_coder()['yc']
+    kt('YC-211: th mở nhánh làm thay thì phiếu sang tên th', giu[91001] == 'th', giu)
+    kt('YC-211: nhánh bỏ dở từ trước lúc giao, số gần giống, người được giao đã có nhánh: phiếu giữ nguyên', [giu[91000 + i] for i in (2, 3, 5, 6)] == ['lc'] * 4, giu)
+    kt('YC-211: hai người cùng làm thay thì theo người mở nhánh trước', giu[91004] == 'qt', giu)
+    nk = [r[0] for r in m.crm("SELECT chi_tiet FROM nhat_ky WHERE chi_tiet LIKE 'Phiếu YC-91%' ORDER BY id")]
+    kt('YC-211: Nhật ký ghi ai giao cho ai, đọc lại không ghi lặp', len(nk) == 2 and sum('YC-91001' in x and 'từ lc sang th' in x for x in nk) == 1, nk)
+    gh = {'ref': {'main': 'f' * 40, **sha}, 'thay': {}, 'du': [], 'luc': phut(0), 'loi': '', 'so': {}, 'chay': {}}
+    m.crm('INSERT OR REPLACE INTO rieng VALUES(?,?)', 'pl_github', json.dumps(gh))
+    dp = DP.tong()
+    the = {v['ma']: v for v in dp['viec']}
+    kt('YC-211: thẻ Điều phối và lệnh đọc việc cùng một người giữ, thẻ nói chuyển từ ai', (the['th-yc-91001-nut']['tk'], the['th-yc-91001-nut']['tu_tk']) == (giu[91001], 'lc') and 'p1' not in the, the.get('th-yc-91001-nut'))
+    kt('YC-211: nhánh làm thay vẫn tính là lần đẩy cuối của th', next(t['phut'] for t in dp['tk'] if t['ma'] == 'th') <= 6, dp['tk'])
+    m.crm("UPDATE dp_phieu SET tk='lc',tu_tk='',luc=? WHERE id=1", phut(0))
+    doc()
+    kt('YC-211: chủ dự án giao lại sau đó thì theo chủ dự án, tới khi có lần đẩy mới', DP.cho_coder()['yc'][91001] == 'lc')
+    pl_git.TAI = that
 print(f'luat_duyet_kiem.py: {m.so - len(m.sai)}/{m.so} đạt')
 sys.exit(bool(m.sai))
