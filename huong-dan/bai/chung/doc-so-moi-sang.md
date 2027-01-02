@@ -4,7 +4,7 @@ hoi: Hôm nay công ty đang ổn hay đang có vấn đề?
 tom: Xem Dashboard theo thứ tự: việc cần xử lý, doanh thu, tỷ lệ chốt, rồi tới từng người. Cần biết vì sao thì mở Báo cáo.
 ai: quanly, giam_doc, truong_nhom
 man: dashboard, bao-cao
-tep: loi/web/js/dashboard.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py
+tep: loi/web/js/dashboard.js, loi/web/js/db-quan-tri.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py
 tiep: nhin-ca-cong-ty, vi-sao-so-khac-nhau, khach-bi-bo-quen
 ---
 Không cần mở hết báo cáo. Đi theo bốn câu hỏi dưới đây, câu nào có vấn đề mới bấm vào xem sâu.
@@ -52,6 +52,19 @@ hoan | [[Hoàn, hủy về trong ngày]] | Đơn bị hủy, hoàn về trong kh
 | Chốt tốt mà hoàn, hủy tăng | Xác nhận đơn, giao hàng | Mục Kiện vấn đề ở Đơn hàng |
 
 Tin tóm tắt mỗi sáng đếm khác ô này: chỉ đếm đơn lên hôm qua mà nay đã hủy, hoàn, giống màn Tổng quan của Trung tâm. Rê chuột vào ô ở Dashboard để thấy cả hai số.
+
+Dự án Msmile có thêm phần Quản trị cho người xem được cả đội. Hàng ô số và các việc nên xem nằm ngay dưới hàng doanh thu, bấm một ô là xuống đúng báo cáo.
+
+| Báo cáo | Dùng để biết |
+|---|---|
+| Hiệu quả sale | Ai bán được, ai chốt thấp, ai còn việc quá hạn và đơn nợ |
+| Chi phí ads | Tiền chi và doanh thu quảng cáo từng ngày, đã hòa vốn chưa |
+| Hoa hồng ước tính | Phần công ty ước tính từ quảng cáo, chưa phải tiền trả cho từng sale |
+| Đơn nợ chưa đi hàng | Nợ bao nhiêu đơn, mã nào, đã chờ mấy ngày |
+| Mã bán chạy | Mã nào bán tốt mà đang thiếu hàng |
+| Tiến độ tháng | Tháng này nhanh hay chậm hơn tháng trước |
+
+Số quảng cáo của hôm nay thường chưa đủ. CRM ghi rõ và không so với kỳ trước.
 
 ## Bước 3: Muốn biết vì sao, mở Báo cáo
 

@@ -85,7 +85,8 @@ class Luat:
 
     def so_ngay(self, db, tu, den, ca_mau=False):
         """Số nộp Trung tâm, xem GIAO-KEO.md mục 5. Không gồm khách mẫu; ca_mau: gồm cả mẫu, chỉ cho màn trong dự án. chi_mau: chưa có khách thật nên các số 0 nghĩa là chưa có. Cùng cách tính với màn Báo cáo: đếm đơn chỉ đếm loại Bán, tiền gồm cả tiền thu thêm của đơn đổi."""
-        ky, t, viec = (tu, cong_ngay(den, 1)), *(('1', '1') if ca_mau else (bo_mau(db), bo_mau(db, 'customer_id')))
+        ky = (tu, cong_ngay(den, 1))
+        t, viec = ('1', '1') if ca_mau else (bo_mau(db), bo_mau(db, 'customer_id'))
         ngay, d = {}, tu
         while d <= den:
             ngay[d] = dict.fromkeys(('khach_moi', 'don_moi', 'doanh_so', 'tien_giao', 'tien_thu', 'don_hoan', 'tien_hoan', 'lien_he'), 0)
@@ -134,6 +135,12 @@ class Luat:
                 g = kq.setdefault(ai[c['id']], [ai[c['id']], '', 0, 0, 0])
                 g[2], g[3], g[4] = g[2] + c['chi'], g[3] + c['doanh_thu'], g[4] + c['don']
         return list(kq.values())
+
+    dashboard_quan_tri = False  # Dashboard có thêm phần Quản trị (quan_tri.py): sale, quảng cáo, hoa hồng, đơn nợ
+
+    def ads_quan_tri(self, db, tu, den, truoc):
+        """Quảng cáo và hoa hồng ước tính cho phần Quản trị, dạng trả về xem du_an/msmile/toan_canh.py. Không có thì None."""
+        return None
 
     quyen_ads_ma = ('mkt-quang-cao',)  # ai thấy phần quảng cáo ở trang một sản phẩm, giống màn quảng cáo gốc
     man_ads_ma = 'mkt-quang-cao'
