@@ -43,7 +43,7 @@ def luu_khach(x):
 
 @route('GET', U + '/khoan', vai=CHU)
 def ds_khoan(x):
-    return T.ds_khoan(x.db, x.q)
+    return T.ds_khoan(x.db, x.q, x.user['id'])
 
 
 @route('GET', U + '/khoan/tinh', vai=CHU)

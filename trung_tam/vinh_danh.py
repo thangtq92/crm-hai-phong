@@ -5,7 +5,7 @@ import datetime as dt
 import threading
 import time
 
-from . import du_an, giao_viec, nen, phan_luong, tai_khoan, toan_canh
+from . import du_an, nen, phan_luong, tai_khoan, toan_canh, viec_han
 from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
@@ -15,7 +15,7 @@ IT_LUOT, IT_VIEC, IT_CHI, IT_DON = 20, 10, 1_000_000, 10  # dưới mức này t
 MAT = ('sale', 'ads', 'cong', 'tra_loi', 'viec')
 KY = ('tuan', 'thang', 'thang_truoc')
 XEM_TIEN = ('chu', 'lanh_dao', 'ke_toan')
-_kho, _khoa = {}, threading.Lock()
+_kho, _khoa = {}, {}  # _khoa: mỗi kỳ một khóa, kỳ này đang hỏi dự án thì người xem kỳ khác không phải chờ
 
 
 def khoang(ky):
@@ -89,9 +89,14 @@ def _chuyen_can(ai, tu, den):
 
 
 def _viec_giao(ai, db, tu, den):
-    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã nộp. Đúng hạn theo giao_viec.DUNG_HAN, như điểm Làm việc hiệu quả."""
-    return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute(f"""SELECT ai,COUNT(*),SUM({giao_viec.DUNG_HAN})
-        FROM giao_viec v WHERE bo=0 AND han BETWEEN ? AND ? AND (tt>=2 OR han<?) AND id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
+    """Việc được giao ở Trung tâm có hạn trong kỳ, cùng một phép đếm với Điểm nhân sự và Văn phòng (viec_han.toi_han)."""
+    if den < viec_han.GOC_TU:  # kỳ trước ngày đổi luật giữ nguyên số đã công bố: còn tính việc tự giao, chưa tính việc trong chat, việc thiếu ngày nộp tính đúng hạn
+        cu = db.execute(f"""SELECT v.ai,COUNT(*),SUM(COALESCE({viec_han.DUNG},1)) FROM giao_viec v
+            WHERE v.bo=0 AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY v.ai""", (tu, den, hom_nay()))
+        so = {r[0]: [r[1], r[2]] for r in cu if r[0] in ai.tk}
+    else:
+        so = {i: r[:2] for i, r in viec_han.toi_han(db, ai.tk, tu, den, hom_nay()).items()}
+    return [('', None, ai.tk[i]['ten'], r, i) for i, r in so.items()]
 
 
 def _tinh(db, ky):
@@ -140,9 +145,12 @@ def _tinh(db, ky):
 def tinh(db, ky):
     """Kết quả chung cả công ty, nhớ 2 phút. Chỉ đọc: phần che số tiền theo người xem nằm ở cua()."""
     k = (ky, hom_nay())
-    with _khoa:
-        if k in _kho and _kho[k][0] > time.monotonic():
-            return _kho[k][1]
+    co = lambda: (o := _kho.get(k)) and o[0] > time.monotonic() and o[1]  # noqa: E731
+    if kq := co():  # còn nhớ thì trả luôn, không qua khóa
+        return kq
+    with _khoa.setdefault(ky, threading.Lock()):
+        if kq := co():  # người trước vừa tính xong
+            return kq
         kq = _tinh(db, ky)
         _kho.clear() if len(_kho) > 6 else None
         _kho[k] = (time.monotonic() + NHO, kq)

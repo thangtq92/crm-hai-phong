@@ -4,7 +4,12 @@
   const S = { ngay: '', thang: '', ban: '', tuan: '', ky: {} }, kSo = (n, dv) => n == null ? '–' : dv === 'đồng' ? fmt.tien(n) : `${fmt.so(n)}${dv ? ' ' + dv : ''}`;
   App.page('bao-cao-tuan', {
     ten: 'Báo cáo dự án', icon: 'lich', quyen: ['xem_het'],
-    async render(el) {
+    async render(el, q = {}) {
+      /* Chuông mở thẳng một báo cáo: ?ban=tuan|thang|quy|nam|hd&ky=<mã kỳ> */
+      if (['tuan', 'thang', 'quy', 'nam', 'hd'].includes(q.ban) && q.ky) {
+        S.ban = q.ban; if (q.ban === 'tuan') { S.tuan = 'tuan'; S.ngay = q.ky; } else if (q.ban === 'thang') S.thang = q.ky; else S.ky[q.ban] = q.ky;
+        setTimeout(() => history.replaceState(history.state, '', '#bao-cao-tuan'));
+      }
       /* Đầu màn: chọn kỳ, kỳ trước, kỳ sau. Báo cáo tuần có thêm hai bản Nội bộ, Gửi khách. d của tháng có d.thang, của quý, năm, hợp đồng có d.loai */
       const LOAI = [['tuan', 'Tuần'], ['thang', 'Tháng'], ['quy', 'Quý'], ['nam', 'Năm'], ...(App.co('hop-dong') ? [['hd', 'Cả hợp đồng']] : [])], loai = S.ban || 'tuan', nhan = LOAI.find(l => l[0] === loai)[1];
       const dau = (d, nut = '') => {

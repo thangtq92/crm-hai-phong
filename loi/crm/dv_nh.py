@@ -150,11 +150,12 @@ def luu(x, b):
 
 
 def buoc(x, b):
-    """{id, viec, nd, ky_ten, ky_ngay, ky_link}: nơi duy nhất đổi trạng thái hồ sơ, trừ lần sửa làm mất hiệu lực lời duyệt."""
+    """{id, updated, viec, nd, ky_ten, ky_ngay, ky_link}: nơi duy nhất đổi trạng thái hồ sơ, trừ lần sửa làm mất hiệu lực lời duyệt."""
     from . import dich_vu
     k, viec, nd, db = lay(x, b.get('id')), b.get('viec'), chuoi(b.get('nd'), 1000), x.db
     if not isinstance(viec, str) or viec not in BUOC:
         raise Loi('Thao tác không hợp lệ')
+    M.khop_ban(k, b, 'Kênh')  # người khác vừa sửa chữ thì phải đọc lại rồi mới ghi đã duyệt
     if viec not in duoc_lam(k, x.user):
         raise Loi(f'Hồ sơ đang ở "{TT[k["tt"]]}", hoặc bạn không có quyền làm bước này', 409 if x.co('hm_giao') and (viec != 'duyet' or x.co('hm_khach')) else 403)
     if viec == 'gui':

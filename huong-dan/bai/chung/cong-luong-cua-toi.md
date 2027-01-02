@@ -26,6 +26,8 @@ cuoi | [[Thực lĩnh]] | Tổng thu nhập trừ các khoản trừ.
 Lương tháng 10.000.000đ, tháng có 27 công chuẩn, chị Lan có 26 công. Lương theo công là 10.000.000 chia 27 nhân 26, ra 9.629.630đ.
 :::
 
+Làm thêm vào ngày lễ trùng ngày nghỉ tuần thì CRM đang tính theo mức ngày nghỉ, tới khi kế toán xác nhận mức ngày lễ. Tháng đó có giờ làm thêm như vậy thì hỏi Kế toán đã xác nhận chưa.
+
 ## Khi thấy số chưa đúng
 
 1. Xem số công trên phiếu trước. So với lịch ở màn Chấm công của tháng đó.

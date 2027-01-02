@@ -7,10 +7,11 @@ Các nguyên tắc xuyên suốt:
 - Đơn đổi (loai='Đổi') không tính là một lần mua.
 """
 import json
+import sqlite3
 
 from . import ban_giao, cham_lai, du_an, mat_khach, quy_trinh, quyen
-from .core import (KENH, KET_QUA, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, Loi, bay_gio, cai_dat, chen,
-                   chuoi, cong_ngay, doc_gio, doc_ngay, hom_nay, ngay_vn, one, rows, sua)
+from .core import (KENH, KET_QUA, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, KetNoiDoc, Loi, bay_gio, cai_dat, chen,
+                   chuoi, cong_ngay, doc_gio, doc_ngay, ghi_chen, hom_nay, ngay_vn, one, rows, sua)
 from .doanh_so import nhap
 
 DUNG_HAN = ('Sai số', 'Không nhu cầu')  # dừng chăm, không cần việc tiếp theo
@@ -56,7 +57,8 @@ def don_cuoi(db, cid):
 
 
 def so_don_da_giao(db, cid):
-    return db.execute("SELECT COUNT(*) n FROM orders WHERE customer_id=? AND status='Giao thành công' AND loai<>'Đổi'", (cid,)).fetchone()['n']
+    """Số lần mua đã nhận: mấy đơn lên trong cùng một ngày là một lần, như khach_mua.py."""
+    return db.execute("SELECT COUNT(DISTINCT substr(created,1,10)) n FROM orders WHERE customer_id=? AND status='Giao thành công' AND loai<>'Đổi'", (cid,)).fetchone()['n']
 
 
 def _la_doi(db, oid):
@@ -196,10 +198,15 @@ def viec_runout(db, c, runout):
         tao_viec(db, c, 'khac', VIEC_RUNOUT, max(hom_nay(), cong_ngay(runout, -7)))
 
 
-def hen_ngay(db, c, ten, ngay, gio=''):
-    """Khách hẹn ngày cụ thể: tôn trọng ngày đó, không gọi trước hẹn. Mốc CSKH tới hạn trước hẹn thì dời tới ngày hẹn, không mất."""
+def hen_ngay(db, c, ten, ngay, gio='', moc=None):
+    """Khách hẹn ngày cụ thể: tôn trọng ngày đó, không gọi trước hẹn. Mốc CSKH tới hạn trước hẹn thì dời tới ngày hẹn, không mất.
+    moc: mốc chăm vừa gọi mà không nghe máy, chưa làm được nên chính nó dời tới ngày hẹn, không thêm việc gọi."""
     huy_viec(db, c['id'], ['goi'])
-    db.execute("UPDATE tasks SET status='huy' WHERE customer_id=? AND kind='follow' AND status IN('cho','tam_dung') AND due<=?", (c['id'], ngay))
+    if moc:
+        sua(db, 'tasks', moc['id'], dict(due=ngay, gio=gio))
+    db.execute("UPDATE tasks SET status='huy' WHERE customer_id=? AND kind='follow' AND status IN('cho','tam_dung') AND due<=? AND id<>?", (c['id'], ngay, moc['id'] if moc else 0))
+    if moc and moc['kind'] == 'follow':
+        return
     cs = rows(db.execute("""SELECT id,milestone,title FROM tasks WHERE customer_id=? AND kind='cskh' AND status IN('cho','tam_dung') AND due<=?
         ORDER BY due,id""", (c['id'], ngay)))
     if not cs:
@@ -242,7 +249,7 @@ def chan_lien_he(db, c, uid, ly_do='', mat='', mat_ghi='', nap=False):
     huy_viec(db, c['id'], LIEN_HE)
     sua(db, 'customers', c['id'], dict(dnc=1, consent='Từ chối', **dong))
     db.execute('INSERT OR IGNORE INTO chan_so(phone,created) VALUES(?,?)', (c['phone'], bay_gio()))
-    db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho'", (c['id'],))
+    db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho' AND don_id IS NULL", (c['id'],))
     c.update(dnc=1, **dong)
     _dat(db, c, 'Từ chối liên hệ', uid, mat_khach.chu(dong, ly_do))
 
@@ -368,7 +375,7 @@ def ghi_ket_qua(db, user, d):
         return doi_trang_thai(db, c, kq, user, note, ly_do, ly_ghi)
     viec_sau, sau = None, 0
     if kq == 'Không nghe máy':
-        viec_sau = None if hen else _nho_may(db, c, t, uid)
+        viec_sau = _nho_may(db, c, t, uid)  # có hẹn hay không thì vẫn là một cuộc nhỡ
     elif kq != 'Đã gửi tin nhắn':
         sua(db, 'customers', cid, dict(miss_count=0))
         if c['status'] in DUNG_HAN:
@@ -386,7 +393,7 @@ def ghi_ket_qua(db, user, d):
     if hen:
         if c['status'] in DUNG_HAN:  # có hẹn nghĩa là chăm tiếp
             _mo_lai(db, c, uid, 'Đã liên hệ')
-        hen_ngay(db, c, chuoi(d.get('next_title'), 200) or 'Gọi lại theo hẹn', hen, gio)
+        hen_ngay(db, c, chuoi(d.get('next_title'), 200) or 'Gọi lại theo hẹn', hen, gio, t if kq == 'Không nghe máy' and t and t['kind'] in ('follow', 'cskh') else None)
     elif viec_sau:
         huy_viec(db, cid, ['goi'])
         if not db.execute("SELECT 1 FROM tasks WHERE customer_id=? AND status IN('cho','tam_dung') AND kind IN('follow','cskh') AND due<=?",
@@ -425,6 +432,35 @@ def giao_khach(db, c, owner_id, uid):
     if c.get('trong_kho'):
         ra_kho(db, c, uid)
         giu_lich(db, c, 'Gọi lại khách cũ')
+
+
+def can_nguoi_nhan(db, giao):
+    """Người nhận bàn giao phải có thật và đang hoạt động. Gọi trước khi khóa, vì người nghỉ không giữ khách nào thì giao_khach không được gọi tới."""
+    if giao and not db.execute('SELECT 1 FROM users WHERE id=? AND active=1', (giao,)).fetchone():
+        raise Loi('Người nhận bàn giao không có hoặc đã khóa. Chọn người khác')
+
+
+def nguoi_thay(db):
+    """{người đã khóa: người đang làm nhận thay, None nếu không có ai}. Người nhận cũng đã khóa thì đi tiếp tới người nhận của họ. users.nhan_thay ghi lúc khóa, xóa lúc mở lại."""
+    u = {r[0]: (r[1], r[2]) for r in db.execute('SELECT id,active,nhan_thay FROM users')}
+    kq = {}
+    for i in (i for i, (dang, _) in u.items() if not dang):
+        di, qua = i, set()
+        while di in u and not u[di][0] and di not in qua:
+            qua.add(di)
+            di = u[di][1]
+        kq[i] = di if di in u and u[di][0] else None
+    return kq
+
+
+def chuyen_viec(db, cu, moi):
+    """Người cu nghỉ: việc còn dở ở khách của người khác, sự cố đang xử lý và hội thoại Page đang giữ sang người moi. Khách thì giao_khach lo. Việc đã xong giữ tên người làm."""
+    db.execute("UPDATE tasks SET owner_id=? WHERE owner_id=? AND status IN('cho','tam_dung')", (moi, cu))
+    db.execute("UPDATE incidents SET assignee_id=? WHERE assignee_id=? AND status='Đang xử lý'", (moi, cu))
+    if 'chat' in du_an.D['ket_noi']:
+        from .nguon import pk_chat
+        db.execute('UPDATE chat_hoi SET nhan=? WHERE COALESCE(nhan,uid)=?', (moi, cu))
+        pk_chat.doi()
 
 
 def doi_tam_dung(db, c, truoc, uid):
@@ -569,7 +605,23 @@ MOC_GOP = """status='cho' AND kind IN('follow','cskh') AND due<=?
 
 
 def quet(db):
-    """Chạy khi mở danh sách việc: gộp mốc quá hạn bị dồn, chuyển khách tới mốc mời mua lại sang 'Đến kỳ Resale'."""
+    """Chạy khi mở danh sách việc: gộp mốc quá hạn bị dồn, chuyển khách tới mốc mời mua lại sang 'Đến kỳ Resale'. Đang có người lưu lâu thì để lượt sau."""
+    if not isinstance(db, KetNoiDoc):
+        return _quet(db)
+    try:
+        _quet(db)
+    except sqlite3.OperationalError as e:
+        if 'readonly' not in str(e) or not db.nguoi_mo:  # lượt tính sẵn chạy ngầm không tự ghi: để người mở màn
+            raise
+        db.chua_gop = not ghi_chen(db, _quet)
+
+
+def bo_doi(db):
+    """(điều kiện trên tasks t, tham số) bỏ mốc dồn mà quet() chưa kịp gộp, để số và danh sách bằng lúc đã gộp. Gộp rồi thì không thêm gì."""
+    return ([f't.id NOT IN(SELECT id FROM tasks WHERE {MOC_GOP})'], [hom_nay()] * 2) if getattr(db, 'chua_gop', False) else ([], [])
+
+
+def _quet(db):
     nay = hom_nay()
     # Tìm trước, có mới ghi: lượt đọc bình thường không phải chờ người đang ghi
     if db.execute("""SELECT 1 FROM tasks WHERE status='cho' AND kind IN('follow','cskh') AND due<=?

@@ -133,7 +133,7 @@
       ve(el, html`<div class="dau"><div><h1>Hiệu quả chăm lại</h1><p class="cl-ky so" aria-live="polite"></p></div><button type="button" class="nut cl-nut-cach" data-cach>Cách tính</button></div>${thanhKy(st.ky, st.tu, st.den)}
         <div data-roi></div><div class="cl-than"><div data-tab></div><div data-dau></div><div data-ct></div></div>`);
       const than = $('.cl-than', el), ct = $('[data-ct]', el);
-      if (App.co('xem_het')) api.get('/api/quy_trinh/ngoai').then(r => ve($('[data-roi]', el), App.khachRoi(r))) /* không xét isConnected: số có sẵn thì về trước lúc màn gắn vào trang */.catch(() => { });
+      if (App.co('xem_het')) api.get('/api/quy_trinh/ngoai').then(r => App.khachRoi(r)).then(h => ve($('[data-roi]', el), h)) /* không xét isConnected: số có sẵn thì về trước lúc màn gắn vào trang */.catch(() => { });
 
       const goi = () => st.tu !== st.den ? 'Kỳ này' : st.tu === homNay() ? 'Hôm nay' : st.tu === congNgay(homNay(), -1) ? 'Hôm qua' : 'Ngày này';
       const nutThang = () => st.ky === 'thang' ? '' : html`<button type="button" class="nut be" data-sang-thang>Xem tháng này</button>`;

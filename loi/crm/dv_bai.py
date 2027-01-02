@@ -29,8 +29,47 @@ def lay(x, id_):
     return r
 
 
+def nguoi_duyet(db):
+    """Người thật duyệt được bài. Tài khoản mẫu, tài khoản khóa không tính."""
+    return quyen.nguoi_that(db, 'hm_duyet')
+
+
+def tu_lam(b, uid, duyet):
+    """Người này đang duyệt việc mình làm trong khi còn người khác duyệt được. Người làm là người viết và những người trong cột soan.
+    Mọi người duyệt đều là người làm thì chỉ người đụng vào sau cùng không duyệt được, để bài không bị kẹt."""
+    soan = json.loads(b['soan'])
+    lam = {b['viet_id'], *soan}
+    return uid in lam and (bool(duyet - lam) or uid == (soan[-1] if soan else b['viet_id']) and bool(duyet - {uid}))
+
+
+def them_soan(soan, *ai):
+    """Cột soan thêm người, người đụng vào sau cùng đứng cuối."""
+    ds = json.loads(soan)
+    for i in ai:
+        ds = [j for j in ds if j != i] + [i]
+    return json.dumps(ds)
+
+
+def _soan(cu, d, uid):
+    """Cột soan sau lần lưu này. Người soạn là ai đổi chữ, thiết kế, tên của bài đã có nội dung, hoặc đổi tên người viết. Người viết cũ của bài đã có nội dung vẫn là người soạn."""
+    if not cu:
+        return json.dumps([uid] if d['nd'] or d['thiet_ke'] else [])
+    co, doi_viet = bool(cu['nd'] or cu['thiet_ke']), bool(cu['viet_id']) and d['viet_id'] != cu['viet_id']
+    doi = doi_viet or any(d[k] != cu[k] for k in ('nd', 'thiet_ke')) or co and d['ten'] != cu['ten']
+    return them_soan(cu['soan'], *([cu['viet_id']] if doi_viet and co and cu['viet_id'] not in json.loads(cu['soan']) else []), *([uid] if doi else []))
+
+
+def khoa_duyet(b, x, duyet):
+    """Vì sao bài đang chờ duyệt mà người này không có nút Duyệt, '' là có nút hoặc bài chưa gửi duyệt."""
+    if b['tt'] != CHO or 'duyet' in duoc_lam(b, x.user, duyet):
+        return ''
+    if not x.co('hm_duyet') or not x.co('ghi'):
+        return 'Bài đang chờ người có quyền duyệt'
+    return f"Bạn {'là người viết bài này' if b['viet_id'] == x.user['id'] else 'đã sửa nội dung hoặc đổi người viết của bài này'} nên không tự duyệt được. Nhờ người duyệt khác"
+
+
 def duoc_lam(b, user, duyet):
-    """Nút người này bấm được. duyet: tập người duyệt được. Người viết không tự duyệt, trừ khi dự án không còn ai khác duyệt được."""
+    """Nút người này bấm được. duyet: tập người duyệt được. Người làm không tự duyệt, trừ khi dự án không còn ai khác duyệt được."""
     co, ds = (lambda k: quyen.co(user, k)), []
     if not co('ghi'):
         return ds
@@ -38,7 +77,7 @@ def duoc_lam(b, user, duyet):
     if b['tt'] <= THIET and (minh or ql):
         ds += ['chuyen', 'gui']
     if b['tt'] == CHO:
-        if co('hm_duyet') and (b['viet_id'] != user['id'] or not duyet - {user['id']}):
+        if co('hm_duyet') and not tu_lam(b, user['id'], duyet):
             ds += ['duyet', 'tra']
         if minh or ql:
             ds.append('rut')
@@ -53,7 +92,8 @@ def duoc_lam(b, user, duyet):
     return ds
 
 
-def luu(x, b):
+def luu(x, b, may=False):
+    """may: CRM tự dựng bài từ việc đã có người duyệt, x chỉ là người bấm nên không tính là người soạn."""
     from . import dich_vu, dv_web
     cu = lay(x, b['id']) if b.get('id') else None
     if cu and 'sua' not in duoc_lam(cu, x.user, set()):
@@ -87,6 +127,7 @@ def luu(x, b):
             raise Loi('Bài đã lên lịch thì phải có ngày đăng')
     if cu and d['kenh'] != cu['kenh']:
         dv_web.chan(db, cu, 'kenh')
+    d['soan'] = '[]' if may else _soan(cu, d, x.user['id'])
     i = M.ghi(db, 'bai', cu, d | ({} if cu else {'tt': VIET if d['nd'] else Y}), x.user['id'])
     M.nk(db, 'bai', i, x.user['id'], 'Sửa bài' if cu else 'Tạo bài', f"Đổi ngày đăng thành {d['ngay'][8:]}/{d['ngay'][5:7]}" if cu and d['ngay'] and d['ngay'] != cu['ngay'] else '')
     return i
@@ -106,9 +147,10 @@ def buoc(x, b):
     h, viec, db, uid = lay(x, b.get('id')), b.get('viec'), x.db, x.user['id']
     if viec != 'chuyen' and viec not in BUOC:
         raise Loi('Thao tác không hợp lệ')
-    if viec not in duoc_lam(h, x.user, dich_vu.nguoi_duyet(db)):
-        if viec == 'duyet' and h['tt'] == CHO and h['viet_id'] == uid:
-            raise Loi('Người viết không tự duyệt bài của mình', 403)
+    duyet = nguoi_duyet(db)
+    if viec not in duoc_lam(h, x.user, duyet):
+        if viec == 'duyet' and h['tt'] == CHO and x.co('hm_duyet') and tu_lam(h, uid, duyet) or viec == 'duyet' and h['tt'] == CHO and h['viet_id'] == uid:
+            raise Loi('Người viết không tự duyệt bài của mình. Người đã sửa nội dung hoặc đổi tên người viết cũng vậy. Nhờ người duyệt khác', 403)
         raise Loi(f'Bài đang ở bước "{TT[h["tt"]]}", hoặc bạn không có quyền làm bước này', 409)
     nd, ten = chuoi(b.get('nd'), 2000), BUOC.get(viec, '')
     d = {}
@@ -166,7 +208,7 @@ def nhan_ban(x, b):
     for k in dict.fromkeys(kenh):
         if k in co:
             continue
-        i = M.ghi(x.db, 'bai', None, dict(ten=h['ten'], kenh=k, nd=dv_web_chu.rut_anh(h['nd']), thiet_ke=h['thiet_ke'], ghi_chu=h['ghi_chu'], cd_id=h['cd_id'], hm_id=h['hm_id'], viet_id=h['viet_id'], duyet_id=h['duyet_id'], ngay=ngay, gio=h['gio'], tt=VIET, goc_id=goc, dt=h['dt']), x.user['id'])
+        i = M.ghi(x.db, 'bai', None, dict(ten=h['ten'], kenh=k, nd=dv_web_chu.rut_anh(h['nd']), thiet_ke=h['thiet_ke'], ghi_chu=h['ghi_chu'], cd_id=h['cd_id'], hm_id=h['hm_id'], viet_id=h['viet_id'], duyet_id=h['duyet_id'], ngay=ngay, gio=h['gio'], tt=VIET, goc_id=goc, dt=h['dt'], soan=h['soan']), x.user['id'])
         M.nk(x.db, 'bai', i, x.user['id'], 'Chép từ kênh khác', M.KENH[h['kenh']])
         so += 1
     if not so:
@@ -175,12 +217,13 @@ def nhan_ban(x, b):
 
 
 def trang_thai(x, ds):
-    """Thêm nut, tre (đáng lẽ đã đăng), gap (sắp tới ngày đăng mà chưa duyệt)."""
-    from . import dich_vu
-    duyet, nay = dich_vu.nguoi_duyet(x.db), hom_nay()
+    """Thêm nut, khoa_duyet (vì sao không có nút Duyệt), tre (đáng lẽ đã đăng), gap (sắp tới ngày đăng mà chưa duyệt)."""
+    duyet, nay = nguoi_duyet(x.db), hom_nay()
     han = cong_ngay(nay, NHAC)
     for b in ds:
         b['nut'] = duoc_lam(b, x.user, duyet)
+        b['khoa_duyet'] = khoa_duyet(b, x, duyet)
+        del b['soan']  # chỉ để máy chủ xét nút
         b['tre'] = b['tt'] < DANG and bool(b['ngay']) and b['ngay'] < nay
         b['gap'] = b['tt'] < LICH and bool(b['ngay']) and nay <= b['ngay'] <= han
     return bk.hien(x.db, ds)

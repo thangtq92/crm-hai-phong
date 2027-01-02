@@ -44,7 +44,8 @@ def pos_lech_ngay(db, ng):
     if not d.get('luc'):
         raise ChuaNguon('Chưa có lượt đối chiếu đêm nào với POS Cake')
     # Mỗi đêm so lại các ngày gần nhất và ghi đè, nên ngày cách lượt cuối từ 2 ngày mà còn lệch là đã lệch ít nhất hai đêm, không phải đơn vừa đổi trong đêm
-    tu, den = cong_ngay(hom_nay(), -ng['ngay']), cong_ngay(d['luc'], -2)
+    # Ngày cũ hơn đợt so lại thì giữ số lúc còn lệch dù hai bên đã khớp, nên không tin được. Đơn lệch thật để lâu đã có chuông Đối chiếu nhắc theo từng đơn
+    tu, den = max(cong_ngay(hom_nay(), -ng['ngay']), cong_ngay(d['luc'], -pc.QUET)), cong_ngay(d['luc'], -2)
     return [dict(khoa='ngay:' + r['ngay'], ten=f"Ngày {ngay_vn(r['ngay'])}", ct=f"POS Cake {r['so_pos']} đơn {tien(r['tien_pos'])}, CRM {r['so_crm']} đơn {tien(r['tien_crm'])}", tien=abs(r['tien_pos'] - r['tien_crm']), chu=None,
                  duong=f"#pos-doi-chieu?ky=chon&tu={r['ngay']}&den={r['ngay']}") for r in d.get('ds', []) if tu <= r['ngay'] <= den and (r['so_pos'], r['tien_pos']) != (r['so_crm'], r['tien_crm'])]
 

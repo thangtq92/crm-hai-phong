@@ -97,6 +97,41 @@ with May(8771) as m:
     vet = json.dumps([c.execute('SELECT * FROM nhat_ky').fetchall(), c.execute('SELECT * FROM tb_tin').fetchall()], ensure_ascii=False, default=str)
     kt('có chuông, không kèm tên hay số khách', 'khách mới từ landing' in vet or 'Có khách mới từ landing' in vet, vet[-300:])
     kt('nhật ký, chuông không lộ khách', not any(s in vet for s in ('Khách Thử', '0900000001', 'Công ty Thử')))
+    f4 = chu.post(F, {'ten': 'Trang D', 'trang': [TRANG], 'nguoi': []})[1]
+    chuong = lambda: c.execute("SELECT COALESCE(SUM(so),0) FROM tb_tin WHERE gop=?", (f"kw:{f4['id']}",)).fetchone()[0]  # noqa: E731
+    lan = lambda i, **k: gui(f4['ma'], tot(sdt='0903000001', **k), ip=f'198.51.101.{i}')[0]  # noqa: E731
+    lan(1)
+    c.execute("UPDATE kw_khach SET tt='rac' WHERE form_id=?", (f4['id'],))  # như khách gửi đúng lúc form bị gửi dồn
+    c.execute('DELETE FROM tb_tin WHERE gop=?', (f"kw:{f4['id']}",))
+    c.commit()
+    lan(2, nhu_cau='Cần gọi gấp')
+    k = xem(f4)['ds']
+    kt('khách ở ngăn rác gửi lại lúc hết dồn: về Mới, có chuông, giữ điều mới ghi', [(r['tt'], r['lan'], 'Cần gọi gấp' in r['nhu_cau']) for r in k] == [('moi', 2, True)] and chuong() == 1, (k, chuong()))
+    lan(3)
+    kt('gửi lần nữa thì không báo chuông lần hai', chuong() == 1 and xem(f4)['ds'][0]['lan'] == 3, chuong())
+    chu.post(G, {'id': k[0]['id'], 'sua': 0, 'tt': 'rac'})
+    lan(4)
+    kt('người đã tự xếp vào ngăn rác thì gửi lại vẫn ở đó', [r['tt'] for r in xem(f4)['ds']] == ['rac'] and chuong() == 1, xem(f4)['ds'])
+    # Ngăn rác sắp đầy: người nhận và Chủ biết trước khi lượt cũ bị bỏ. f3 đang bị gửi dồn từ phần trên
+    ichu, r3 = chu.get('/tt/api/toi')[1]['user']['id'], f3['id']
+    chu.post(F, {'id': r3, 'ten': 'Trang C', 'trang': [TRANG], 'nguoi': [ia]})
+    def day(n):  # đưa ngăn rác của f3 về đúng n dòng
+        c.execute("DELETE FROM kw_khach WHERE form_id=? AND tt='rac'", (r3,))
+        c.executemany("INSERT INTO kw_khach(form_id,ten,sdt,tt,luc,cuoi) VALUES(?,'Rác thử',?,'rac','2026-01-01T00:00:00','2026-01-01T00:00:00')", [(r3, f'0904{i:06d}') for i in range(n)])
+        c.commit()
+    keu = lambda: sorted(r[0] for r in c.execute("SELECT tai_khoan_id FROM tb_tin WHERE tieu LIKE 'Ngăn Nghi gửi rác%'"))  # noqa: E731
+    rac = lambda i: gui(f3['ma'], tot(sdt=f'0905{i:06d}'), ip=f'198.51.102.{i}')[0]  # noqa: E731
+    day(1598)
+    kq = [(rac(i), keu()) for i in (1, 2, 3)]
+    kt('ngăn rác tới 80%: người nhận và Chủ mỗi người một chuông trong ngày, lượt sau không kêu thêm', kq == [(200, []), (200, sorted((ia, ichu))), (200, sorted((ia, ichu)))], kq)
+    bo = lambda n: next((f.get('rac_bo') for f in n.get(G + f'?form={r3}')[1]['form'] if f['id'] == r3), None)  # noqa: E731
+    truoc = bo(a)
+    day(2000)
+    rac(4), rac(5)
+    d = xem(f3, '&tt=rac')
+    kt('đầy thì vẫn giữ trần, bỏ lượt cũ nhất, màn nói đã bỏ mấy lượt', (truoc, bo(a), bo(chu)) == (0, 2, 2) and d['tong'] == 2000 and xem(f3, '&tim=0904000001')['tong'] == 0 and xem(f3, '&tim=0905000005')['tong'] == 1 and len(keu()) == 2, (truoc, bo(a), d['tong']))
+    vet = json.dumps(c.execute("SELECT tieu,nd FROM tb_tin WHERE tieu LIKE 'Ngăn Nghi gửi rác%'").fetchall(), ensure_ascii=False)
+    kt('chuông ngăn rác không có tên, số khách', 'Trang C' in vet and not any(s in vet for s in ('Rác thử', 'Khách Thử', '0904', '0905')), vet)
     fid = f2['id']
     chu.post(F, {'id': fid, 'ten': 'Trang B', 'trang': [TRANG], 'nguoi': [], 'bat': False})
     kt('tạm dừng thì thôi nhận, mã giữ nguyên', m_()[0] == 403 and next(f for f in chu.get(F)[1]['ds'] if f['id'] == fid)['ma'] == f2['ma'])

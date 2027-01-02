@@ -1,11 +1,12 @@
 """Luật riêng của Msmile: số gộp của khách, đơn đổi hàng, số nộp Trung tâm ghép bảng Doanh số cũ với đơn trong CRM."""
+import datetime as dt
 import json
 
 from crm.core import cong_ngay, ngay_vn, one, rows, sua
 from crm.luat import Luat as Chung
 from crm.luat import bo_mau
 
-from . import gop, hang, mon_so, nhom_khach, van_don_pos  # noqa: F401  mon_so tự khai vào san_so, nhom_khach vào Việc hôm nay
+from . import ads, gop, hang, mon_so, nhom_khach, van_don_pos  # noqa: F401  mon_so tự khai vào san_so, nhom_khach vào Việc hôm nay
 
 
 class Luat(Chung):
@@ -100,11 +101,19 @@ class Luat(Chung):
                 kq['tu_nguon'] = 'Bảng Doanh số cũ' if den <= cuoi else 'Bảng Doanh số cũ và CRM'
         return kq
 
+    def ky_so(self, tu, den):
+        """Xem từ ngày 15 thì so từng ấy ngày đầu của kỳ trước, trọn kỳ thì so trọn kỳ. Kỳ trước ngắn hơn thì dừng ở ngày 14."""
+        k = ads.ky(tu)
+        if tu != k['tu'] or den > k['den']:
+            return None
+        t = ads.ky(cong_ngay(tu, -1))
+        return t['tu'], t['den'] if den == k['den'] else min(cong_ngay(t['tu'], (dt.date.fromisoformat(den) - dt.date.fromisoformat(tu)).days), t['den'])
+
     dashboard_quan_tri = True
 
-    def ads_quan_tri(self, db, tu, den, truoc):
+    def ads_quan_tri(self, db, tu, den, truoc, tien):
         from . import toan_canh  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
-        return toan_canh.ads_quan_tri(db, tu, den, truoc)
+        return toan_canh.ads_quan_tri(db, tu, den, truoc, tien)
 
     def page_so(self, db):
         from . import ads_that  # nạp muộn: tệp này cần các API lõi đã sẵn sàng

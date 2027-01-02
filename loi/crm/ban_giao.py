@@ -186,7 +186,8 @@ def giao(db, uid, nhan_id, ghi_chu, chon):
     dang = phieu(db, "g.giao_id=? AND g.tt='cho'", (uid,))
     if any(g['tt'] == 'cho' for g in dang):
         raise Loi('Bạn đang có một phiếu chờ người khác nhận. Rút phiếu đó lại rồi giao phiếu mới')
-    co = {m['khoa']: (loai, m) for loai in LOAI for m in soan(db, uid)[loai]}
+    ban = soan(db, uid)
+    co = {m['khoa']: (loai, m) for loai in LOAI for m in ban[loai]}
     if any(k not in co for k in chon):
         raise Loi('Có mục vừa được xử lý xong. Tải lại trang rồi giao', 409)
     if not chon and not ghi_chu:

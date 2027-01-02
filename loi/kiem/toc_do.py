@@ -58,7 +58,10 @@ def kiem(t):
     t.ok('một tệp chỉ nằm ở một gói tải sau', len(that) == len(set(that)), that)
     t.ok('gói tải sau cũng ở chế độ chặt', all(noi[g].startswith("'use strict';") for g in sau))
     kieu = _lay(t, css[0])[1].decode() + _lay(t, css[1])[1].decode()
-    for p in (*css, sau[0], js[0], js[1]):
+    # Trước đây lấy gói tải sau đầu tiên theo tên băm: mã đổi là rơi trúng gói vài nghìn byte, nén không tới một nửa. Giờ mọi gói phải giải nén đúng, mức một nửa đo ở gói lớn nhất
+    hong = [g for g in sau if gzip.decompress(_lay(t, g, **{'Accept-Encoding': 'gzip'})[1]).decode() != noi[g]]
+    t.ok('gói tải sau nào nén cũng giải ra y nguyên', not hong, hong)
+    for p in (*css, max(sau, key=lambda g: len(noi[g])), js[0], js[1]):
         st, d, r = _lay(t, p)
         t.ok(p[-4:] + ': giữ lâu ở trình duyệt', st == 200 and 'immutable' in r.getheader('Cache-Control'))
         st, nen, r = _lay(t, p, **{'Accept-Encoding': 'gzip'})

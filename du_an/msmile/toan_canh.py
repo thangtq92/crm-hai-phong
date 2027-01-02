@@ -42,7 +42,8 @@ def _tong(db, tu, den, g):
     if not so:
         return None
     don, dt = db.execute(f"SELECT COUNT(*),COALESCE(SUM(doanh_thu),0) FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ?", (tu, den)).fetchone()
-    return dict(chi=chi, dt=dt, don=don, tin=tin, ngay=ngay, roas=round(dt / chi, 4) if chi else None, hoa_von=round(pt.HOA_VON, 2)), pt.hoa_hong(chi, dt) if chi or dt else None
+    con = pt.con_lai(db)
+    return dict(chi=chi, dt=dt, don=don, tin=tin, ngay=ngay, roas=round(dt / chi, 4) if chi else None, hoa_von=round(pt.hoa_von(con), 2)), pt.hoa_hong(chi, dt, con) if chi or dt else None
 
 
 def _cac_nguon():
@@ -100,12 +101,12 @@ MA_TOI_DA = 60
 NEN = 7  # xem một ngày thì biểu đồ lấy 7 ngày gần nhất
 
 
-def _gon(t):
+def _gon(t, con):
     """(số, hoa hồng) của toan_canh._tong -> một dòng; không có dòng nào thì None."""
     if not t:
         return None
     a, hh = t
-    return dict(chi=a['chi'] or 0, dt=a['dt'], don=a['don'], roas=a['roas'], hoa_hong=hh, ty_le=pt.ty_le_ads(a['chi'] or 0, a['dt']))
+    return dict(chi=a['chi'] or 0, dt=a['dt'], don=a['don'], tin=a['tin'] or 0, roas=a['roas'], hoa_hong=hh, ty_le=pt.ty_le_ads(a['chi'] or 0, a['dt'], con))
 
 
 def _theo(db, g, cot, tu, den):
@@ -118,31 +119,40 @@ def _theo(db, g, cot, tu, den):
     return kq
 
 
-def _dong(ten, so):
+def _dong(ten, so, con):
     chi, dt, don = so
-    return dict(ten=ten, chi=chi, dt=dt, don=don, roas=round(dt / chi, 4) if chi else None, hoa_hong=pt.hoa_hong(chi, dt))
+    return dict(ten=ten, chi=chi, dt=dt, don=don, roas=round(dt / chi, 4) if chi else None, hoa_hong=pt.hoa_hong(chi, dt, con))
 
 
 def _ads_nguoi(db, tu, den, tong):
     """Người chạy quảng cáo, đọc từ tên chiến dịch. Phần không ghi người gộp một dòng, để các dòng cộng lại bằng tổng."""
-    ds = [_dong(ten, (chi, dt, don)) for _, ten, chi, dt, don in ads_theo_nguoi(db, tu, den)]
+    phan = pt.con_lai(db)
+    ds = [_dong(ten, (chi, dt, don), phan) for _, ten, chi, dt, don in ads_theo_nguoi(db, tu, den)]
     con = [tong[k] - sum(d[k] for d in ds) for k in ('chi', 'dt', 'don')]
-    return sorted(ds, key=lambda d: (-d['hoa_hong'], d['ten'])) + ([_dong('', con)] if any(con) else [])
+    return sorted(ds, key=lambda d: (-d['hoa_hong'], d['ten'])) + ([_dong('', con, phan)] if any(con) else [])
 
 
-def ads_quan_tri(db, tu, den, truoc):
-    """None khi chưa nạp quảng cáo. du: ngày cuối đã đủ số; tuan: 7 ngày đủ số gần nhất, để nhận định không bị ngày đang chạy dở làm lệch."""
+def ads_quan_tri(db, tu, den, truoc, tien):
+    """None khi chưa nạp quảng cáo. du: ngày cuối đã đủ số; tuan: 7 ngày đủ số gần nhất, để nhận định không bị ngày đang chạy dở làm lệch.
+    hoa_hong, ty_le tính trên doanh thu từ quảng cáo, bằng Phân tích Ads. chung trong nay, truoc, thang: cùng công thức nhưng trên tổng doanh số,
+    đúng bảng Báo cáo hằng ngày của chủ dự án. tien: {nay, truoc, thang} là doanh số Dashboard đang hiện, để hai ô không lệch nhau."""
     du = ads.ngay_du(db)
     if not du:
         return None
     g = next((g for g, *_ in _cac_nguon() if _tong(db, tu, den, g)), _cac_nguon()[0][0])
-    ky = lambda a, b: _gon(_tong(db, a, b, g))  # noqa: E731
-    nay, t7 = ky(tu, den), (cong_ngay(du, 1 - NEN), du)
+    con = pt.con_lai(db)
+
+    def ky(a, b, loai=''):
+        k = _gon(_tong(db, a, b, g), con)
+        if k and loai:
+            k['chung'] = dict(doanh_so=tien[loai], ty_le=pt.ty_le_ads(k['chi'], tien[loai], con), hoa_hong=pt.hoa_hong(k['chi'], tien[loai], con))
+        return k
+    nay, t7 = ky(tu, den, 'nay'), (cong_ngay(du, 1 - NEN), du)
     dau = cong_ngay(den, 1 - NEN) if tu == den else tu
     ngay, n = _theo(db, g, 'ngay', dau, den), []
     while dau <= den:
-        n.append(dict(_dong(dau, ngay.get(dau, (0, 0, 0))), ngay=dau))
+        n.append(dict(_dong(dau, ngay.get(dau, (0, 0, 0)), con), ngay=dau))
         dau = cong_ngay(dau, 1)
-    ma = lambda a, b: sorted((_dong(k, v) for k, v in _theo(db, g, 'ma', a, b).items()), key=lambda d: (-d['chi'], -d['dt'], d['ten']))[:MA_TOI_DA]  # noqa: E731
-    return dict(nay=nay, truoc=ky(*truoc), thang=ky(den[:8] + '01', den), ngay=n, nguoi=_ads_nguoi(db, tu, den, nay) if nay else [], ma=ma(tu, den),
-                tuan=dict(tu=t7[0], den=t7[1], tong=ky(*t7), ma=ma(*t7)), du=du, hoa_von=round(pt.HOA_VON, 2), muc=pt.MUC_LAI, nguong_chi=pt.nguong(db)['chi'])
+    ma = lambda a, b: sorted((_dong(k, v, con) for k, v in _theo(db, g, 'ma', a, b).items()), key=lambda d: (-d['chi'], -d['dt'], d['ten']))[:MA_TOI_DA]  # noqa: E731
+    return dict(nay=nay, truoc=ky(*truoc, 'truoc'), thang=ky(den[:8] + '01', den, 'thang'), ngay=n, nguoi=_ads_nguoi(db, tu, den, nay) if nay else [], ma=ma(tu, den),
+                tuan=dict(tu=t7[0], den=t7[1], tong=ky(*t7), ma=ma(*t7)), du=du, hoa_von=round(pt.hoa_von(con), 2), muc=pt.MUC_LAI, hoan=pt.muc_hoan.doc(db), nguong_chi=pt.nguong(db)['chi'])

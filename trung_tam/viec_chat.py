@@ -7,10 +7,12 @@ from .nen import Loi, route, rows, so_nguyen
 
 MOI_LAN = 50   # số việc bày ở Việc của tôi
 TREN_THE = 2   # số việc bày trên thẻ Văn phòng
-# Việc còn trong chat của người đang ở trong cuộc trò chuyện, cùng điều kiện với số việc trên menu Chat (trao_doi.so_chua)
+DA_DOI = 'Việc đã đổi lời sau khi bạn rời nhóm. Hỏi người giao để biết việc mới'
+# Người nhận đã rời nhóm thì việc người khác giao vẫn là của họ: còn đếm, còn nhắc, chỉ không mở được nhóm. Việc tự ghi thì thôi, vì không còn ai đánh dấu được.
+# Số trên menu Chat (trao_doi.so_chua) chỉ gồm việc mở được trong chat
 # Việc đã mở phiếu chi tiết (viec_id) thì đếm ở kho giao_viec, không đếm hai lần
 # CROSS JOIN: đi từ việc. Để máy tự chọn thì thẻ Văn phòng đọc hết tin của mọi nhóm người xem đang ở
-_TU = """FROM tc_viec w CROSS JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' AND w.viec_id IS NULL JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0"""
+_TU = """FROM tc_viec w CROSS JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' AND w.viec_id IS NULL JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND (v.ra='' OR w.boi<>w.tk_id) JOIN tc_phong p ON p.id=v.phong_id AND p.an=0"""
 _XEP = "ORDER BY w.han='',w.han,w.tin_id"  # việc không có hạn xuống cuối
 
 
@@ -18,23 +20,29 @@ def _luc():
     return N.gio().strftime('%Y-%m-%dT%H:%M')
 
 
+def loi_xem(nd, sua, ra):
+    """Lời việc mà người này được đọc. Lời sửa sau lúc họ rời nhóm (ra) là nội dung mới của nhóm nên không đưa ra."""
+    return DA_DOI if ra and sua >= ra else nd
+
+
 def _loi(ds):
     """Lời việc của cả danh sách, tên người được nhắc chỉ hỏi một lần."""
-    ten = T.ten_nguoi({int(i) for v in ds for i in T.NHAC.findall(v['nd']) if i != 'all'})
-    return [T.chu_thuong(v['nd'], ten) for v in ds]
+    nd = [loi_xem(v['nd'], v.get('sua', ''), v.get('ra', '')) for v in ds]
+    ten = T.ten_nguoi({int(i) for v in nd for i in T.NHAC.findall(v) if i != 'all'})
+    return [T.chu_thuong(v, ten) for v in nd]
 
 
 def cua_toi(uid):
-    """{tong, ds:[{tin, p, ten, han, tre, giao, phong}]}: việc trong chat mình chưa làm xong. phong rỗng: nhắn riêng."""
+    """{tong, ds:[{tin, p, ten, han, tre, giao, phong, roi}]}: việc trong chat mình chưa làm xong. phong rỗng: nhắn riêng. roi: mình đã rời nhóm, người giao đánh dấu xong giúp; lời việc sửa sau đó thì che."""
     d, luc = nen.db(), _luc()
-    ds = rows(d.execute(f"SELECT w.tin_id,w.han,w.boi,t.phong_id,t.nd,p.ten phong,k.ten giao {_TU} LEFT JOIN tai_khoan k ON k.id=w.boi WHERE w.tk_id=? AND w.xong='' {_XEP} LIMIT ?", (uid, MOI_LAN)))
+    ds = rows(d.execute(f"SELECT w.tin_id,w.han,w.boi,t.phong_id,t.nd,t.sua,p.ten phong,k.ten giao,v.ra {_TU} LEFT JOIN tai_khoan k ON k.id=w.boi WHERE w.tk_id=? AND w.xong='' {_XEP} LIMIT ?", (uid, MOI_LAN)))
     tong = len(ds) if len(ds) < MOI_LAN else d.execute(f"SELECT COUNT(*) {_TU} WHERE w.tk_id=? AND w.xong=''", (uid,)).fetchone()[0]
-    return {'tong': tong, 'ds': [{'tin': v['tin_id'], 'p': v['phong_id'], 'ten': ten, 'han': v['han'], 'tre': bool(v['han']) and v['han'] < luc, 'giao': '' if v['boi'] == uid else v['giao'] or '', 'phong': v['phong']} for v, ten in zip(ds, _loi(ds))]}
+    return {'tong': tong, 'ds': [{'tin': v['tin_id'], 'p': v['phong_id'], 'ten': ten, 'han': v['han'], 'tre': bool(v['han']) and v['han'] < luc, 'giao': '' if v['boi'] == uid else v['giao'] or '', 'phong': v['phong'], 'roi': bool(v['ra'])} for v, ten in zip(ds, _loi(ds))]}
 
 
 def xong_tu(uid, ngay):
     """Số việc trong chat mình đã xong từ ngày này."""
-    return nen.db().execute("SELECT COUNT(*) FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.viec_id IS NULL AND w.tk_id=? AND w.xong>=?", (uid, ngay)).fetchone()[0]
+    return nen.db().execute("SELECT COUNT(*) FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.viec_id IS NULL AND w.dong=0 AND w.tk_id=? AND w.xong>=?", (uid, ngay)).fetchone()[0]
 
 
 def cho_the(uid, ids):

@@ -48,7 +48,7 @@ ra = dict(trong=trong, r=r, macdinh=[da_.dao(X())[k] for k in ('tu', 'den')], ky
   ba=[da_.dao(X(ky='30'))[k] for k in ('tu', 'den')], ba_dung=[ng(-30), ng(-1)], thang=[da_.dao(X(ky='thang'))[k] for k in ('tu', 'den')],
   kyms=[da_.dao(X(ky=n))[k] for n in ('ky_nay', 'ky_truoc') for k in ('tu', 'den')], kyms_dung=[K1['tu'], ng(-1) if ng(-1) >= K1['tu'] else ng(0), K0['tu'], K0['den']],
   thang_dung=[ng(0)[:8] + '01', ng(-1) if ng(-1) >= ng(0)[:8] + '01' else ng(0)],
-  hv=p.hoa_hong(1000000, round(1000000 * da_.HOA_VON)), quyen=core.ROUTES[('GET', '/api/ads/dao')][1])
+  hv=p.hoa_hong(1000000, round(1000000 * p.hoa_von(.82)), .82), quyen=core.ROUTES[('GET', '/api/ads/dao')][1])
 print(json.dumps(ra, ensure_ascii=False))
 """
 

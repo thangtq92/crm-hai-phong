@@ -13,6 +13,7 @@ const NS = {
   hinh: loai => { const [i, m] = NS._hinh[loai] || ['chep', 'xanh']; return html`<i class="o-icon ${m}">${icon(i)}</i>`; },
   /* Thanh phép năm: đã nghỉ, đang chờ duyệt, còn lại */
   thanhPhep: p => html`<span class="ns-phep" aria-hidden="true">${[['dung', p.dung], ['cho', p.cho], ['con', p.con]].filter(x => x[1] > 0).map(([k, v]) => html`<i class="${k}" style="flex:${v}"></i>`)}</span>`,
+
   nhan: ([chu, mau]) => html`<span class="tt ${mau}">${chu}</span>`,
   /* Số công, số ngày: 1 -> "1", 0.5 -> "0,5" */
   cong: v => (Math.round((v || 0) * 100) / 100).toLocaleString('vi-VN'),

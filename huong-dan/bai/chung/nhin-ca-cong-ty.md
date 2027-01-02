@@ -96,7 +96,7 @@ Dự án nào chưa cần xem thì tắt ở [[Dự án được xét]]. Dự á
 
 ## Xem văn phòng đang làm gì
 
-Màn Văn phòng vẽ cả công ty nhìn từ trên cao: ai đang làm, đang ở phòng nào, phối hợp với ai. Có đơn mới thì số tiền nổi lên ở phòng Sale.
+Màn Văn phòng vẽ cả công ty nhìn từ trên cao: ai đang làm, đang ở phòng nào, phối hợp với ai. Có đơn mới thì số tiền nổi lên ở phòng Sale. Chủ hệ thống, Giám đốc và Kế toán mở được màn này. Giám đốc và Kế toán chỉ thấy số của dự án mình tham gia.
 
 Mỗi người đứng ở đâu là theo việc đang làm trên CRM:
 
@@ -125,7 +125,7 @@ nay | Kết quả hôm nay | Doanh số, đơn, cuộc liên hệ, việc đã x
 suat | Hiệu suất và hiệu quả | Tính trong 7 ngày gần nhất. Đúng hẹn cho biết làm việc có trễ không, Chốt được cho biết khách nhận về có thành đơn không. Vạch trên thanh là mức chung của nhóm đang xem.
 :::
 
-Doanh số, đơn và tỷ lệ chốt chỉ có trên thẻ của người phòng Sale. Người phòng khác thì thẻ nói về việc của phòng đó: việc đang giữ, việc trễ, việc đã xong, đúng hạn bao nhiêu, và con số của phòng.
+Doanh số, đơn và tỷ lệ chốt chỉ có trên thẻ của người phòng Sale. Người phòng khác thì thẻ nói về việc của phòng đó: việc đang giữ, việc trễ, việc đã xong, đúng hạn bao nhiêu, và con số của phòng. Đúng hạn chỉ đếm việc người khác giao tới hạn trong 7 ngày, còn việc đã xong thì đếm cả việc tự giao. Việc chờ duyệt mà CRM không biết nộp ngày nào thì thẻ ghi [[Chưa có số]] ở dòng riêng, không tính vào đúng hạn.
 
 Người chưa được giao việc, chưa đứng tên mục tiêu nào thì thẻ không có hai mục đầu. Không còn việc nào trong chat thì cũng không có mục Giao trong chat. Muốn giao việc ngay, bấm vào người đó rồi bấm [[Giao việc]], xem [Đặt mục tiêu quý và giao việc](giao-viec-theo-muc-tieu).
 
@@ -171,7 +171,7 @@ Bấm vào tên phòng để mở thẻ của phòng.
 
 :::hinh so-van-phong-phong Thẻ của phòng Marketing
 mo | Mô tả công việc | Phòng này lo những đầu việc nào.
-so | Số của phòng | Marketing là tiền quảng cáo, Vận hành là đơn chờ giao, sự cố. Phòng chưa có nguồn số thì không hiện mục này.
+so | Số của phòng | Marketing là tiền quảng cáo, Vận hành là đơn chờ giao, sự cố, đơn chưa thu tiền và đơn chờ xác nhận chuyển khoản nếu có. Phòng chưa có nguồn số thì không hiện mục này.
 o | [[Đang làm ở phòng]] | Người của phòng đang làm việc.
 chua | Chưa sẵn sàng | Người của phòng chưa vào ca, chưa mở CRM hoặc đang tạm dừng.
 sua | [[Sửa mô tả]] | Chủ hệ thống và Giám đốc sửa cho đúng việc của công ty mình.
@@ -193,7 +193,7 @@ Màn **Văn phòng Agent** nằm đầu nhóm **Phòng AI** trong menu Quản tr
 5. Bấm tên một phòng ở hàng nút dưới hình để chỉ xem phòng đó, bấm [[Cả văn phòng]] để xem lại tất cả.
 6. Bấm [[Bối cảnh]] để đổi cảnh, có đủ các cảnh như màn Văn phòng. Hai màn nhớ cảnh riêng.
 
-Danh sách đủ mọi agent nằm ngay dưới hình, máy không vẽ được hình vẫn đọc được. Agent ghi **Chưa nạp vào dự án** hay **Đang tắt** thì chưa nhận việc được, bấm [[Mở phòng]] để bật.
+Danh sách đủ mọi agent nằm ngay dưới hình, máy không vẽ được hình vẫn đọc được. Agent ghi **Chưa nạp vào dự án** hay **Đang tắt** thì chưa nhận việc được, bấm [[Mở phòng]] để bật. Màn ghi bạn không có quyền xem tình trạng của đội agent thì vẫn mở được các phòng bên dưới, cần xem thì hỏi Chủ hệ thống. Bạn là Chủ hệ thống mà vẫn không xem được thì màn ghi tên người xem được.
 - [[Bảng số]] là cùng số liệu đó ở dạng bảng. [[Nguồn số]] nói rõ từng số lấy từ đâu.
 
 :::luu-y

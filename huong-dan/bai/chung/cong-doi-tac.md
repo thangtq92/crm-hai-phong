@@ -75,7 +75,7 @@ chia | [[Cho khách xem]] | Bật thì khách thấy tên, hạn và link kết 
 
 | Muốn khách xem | Làm ở đâu |
 |---|---|
-| Hợp đồng, điều khoản | Màn Hợp đồng, bấm [[Cho khách xem]]. Bấm [[Thôi cho khách xem]] để gỡ |
+| Hợp đồng, điều khoản | Màn Hợp đồng, bấm [[Cho khách xem]]. Chia hợp đồng thì bạn phải xem được giá trị của nó. Bấm [[Thôi cho khách xem]] để gỡ. Sửa chỗ khách đang thấy thì mục tự gỡ, người chia được nhận chuông, mở đúng mục, đọc lại rồi bấm [[Cho khách xem]] lần nữa. Có người sửa đúng lúc bạn đang mở thì CRM chưa chia, tải bản mới để bạn đọc lại |
 | Chỉ số | Sửa chỉ số, bật [[Cho khách xem chỉ số này ở cổng đối tác]] |
 | Yêu cầu mình ghi hộ | Tích [[Cho khách theo dõi việc này ở cổng đối tác]] |
 | Hồ sơ | Phần đã chốt và đã chia ở màn [Hồ sơ dự án](ho-so-du-an) |
@@ -105,7 +105,7 @@ Khách không trả lời thì hạng mục vẫn chờ, không tự thành đã
 - Tên nhân viên, giờ làm, ghi chú nội bộ, chỗ đang vướng, mức ưu tiên, rủi ro.
 - Hạng mục, hợp đồng, chỉ số chưa chia.
 - Lý do Hải Phong trả sửa trong nội bộ và link bản đang làm dở.
-- Số tiền trong hợp đồng, trừ khi bật [[Cho khách xem số tiền trong hợp đồng]]. Bật thì chỉ người quyết định và đầu mối thấy.
+- Số tiền trong hợp đồng, trừ khi bật [[Cho khách xem số tiền trong hợp đồng]]. Bật thì chỉ người quyết định và đầu mối thấy. Hợp đồng, điều khoản thanh toán nào đã sửa số hoặc link từ lần chia gần nhất thì CRM kể tên trước khi bật. Hộp hiện luôn giá trị mới. Mở từng mục đọc lại, rồi bấm [[Đã xem lại, cho xem]]. Có ai sửa tiếp lúc hộp đang mở thì CRM chưa bật, hiện lại danh sách với số mới nhất.
 
 :::luu-y
 Lời viết ở ô nhắn cho khách thì khách đọc được. Chuyện nội bộ ghi vào Ghi chú nội bộ.

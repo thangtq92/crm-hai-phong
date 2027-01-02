@@ -85,11 +85,40 @@ def _mot(ds, ban, tt_ngay, ncc, dat_crm, lu, thieu_mon, giau):
     return {**r, 'tt': 'can', 'sl': max(1, math.ceil(round(tb * (han + lu['ban_them']) + no - con - ve, 6)))}
 
 
-def tinh(db, bts, tu_ngay):
-    """({mã: gợi ý}, số ngày trong mẫu, số ngày biết đủ còn hay hết). bts = tồn theo mẫu của màn Tồn kho; tu_ngay = CRM có đơn của nơi bán từ ngày nào."""
+def _mau(tu_ngay):
+    """Các ngày lấy mức bán: NGAY_BAN ngày đã trọn trước hôm nay, không lùi quá ngày CRM bắt đầu có đơn của nơi bán."""
     nay = hom_nay()
     dau = max(cong_ngay(nay, -NGAY_BAN), tu_ngay)
-    cac_ngay = [cong_ngay(dau, i) for i in range(NGAY_BAN) if cong_ngay(dau, i) < nay]
+    return dau, nay, [cong_ngay(dau, i) for i in range(NGAY_BAN) if cong_ngay(dau, i) < nay]
+
+
+def _thieu(ds):
+    """ds = [(mức bán, số còn bán được)] từng màu, size. Có size còn hàng mà chưa biết mức bán thì cả mã chưa có số; size đã hết sạch thì không ảnh hưởng."""
+    return any(tb is None and con > 0 for tb, con in ds)
+
+
+def toc_do(db, bts, tu_ngay):
+    """{mã: số món bán mỗi ngày} cho Tồn kho, Hàng chậm bán: tổng mức bán từng màu, size như tinh(). None: chưa đủ ngày có hàng để tính, kể cả khi chỉ một màu, size còn hàng chưa đủ (bỏ size đó ra thì số ngày còn bán dài hơn thật). Rỗng: CRM chưa đủ ngày có đơn.
+    Món bán ra mà không khớp màu, size nào ở nơi bán thì chia đều các ngày trong mẫu, vì không biết ngày nào món đó hết."""
+    dau, nay, cac_ngay = _mau(tu_ngay)
+    if len(cac_ngay) < IT_NHAT:
+        return {}
+    ls, ban, nhom, kq = LichSu(db, dau, nay), ban_theo_ngay(db, dau, nay), gop_mau(db, bts, True), {}
+    dang_ban = {k[0] for k, ds in nhom.items() if not all(b['ngung'] for b in ds)}
+    for k, ds in nhom.items():
+        ds = [b for b in ds if not b['ngung']] if k[0] in dang_ban else ds  # mẫu đã ngừng không cộng vào tồn thì cũng không cộng mức bán
+        if ds:
+            ids = [b['id'] for b in ds]
+            kq.setdefault(k[0], []).append((muc_ban(ban.get(k, {}), {n: ls.xem(ids, n) for n in cac_ngay})[0], sum(b['ban'] for b in ds)))
+    for k, n in ban.items():
+        if k not in nhom and k[0] in kq and (so := sum(n.values())) > 0:
+            kq[k[0]].append((so / len(cac_ngay), 0))
+    return {ma: None if all(tb is None for tb, _ in ds) or _thieu(ds) else sum(tb or 0 for tb, _ in ds) for ma, ds in kq.items()}
+
+
+def tinh(db, bts, tu_ngay):
+    """({mã: gợi ý}, số ngày trong mẫu, số ngày biết đủ còn hay hết). bts = tồn theo mẫu của màn Tồn kho; tu_ngay = CRM có đơn của nơi bán từ ngày nào."""
+    dau, nay, cac_ngay = _mau(tu_ngay)
     ls, ban, nhom, lu = LichSu(db, dau, nay), ban_theo_ngay(db, dau, nay), gop_mau(db, bts), luat(db)
     theo_ma, dat, ten = nhap_phieu.ncc_theo_ma(db), nhap_phieu.dang_dat(db, lu['du_phong']), {r[0]: r[1] or r[0] for r in db.execute('SELECT ma,ten FROM san_pham')}
     co_mau, lac = set(gop_mau(db, bts, True)), {}  # món bán ra mà nơi bán không có màu, size đó: không biết tính vào đâu
@@ -104,8 +133,9 @@ def tinh(db, bts, tu_ngay):
         m['bt'].append({'mau': mau, 'size': size, **_mot(ds, ban.get((ma, mau, size), {}), {n: ls.xem(ids, n) for n in cac_ngay}, ncc, dat.get((ma, mau, size), 0), lu, m['lac'], bool(giau & set(ids)))})
     for m in kq.values():
         co = {b['tt'] for b in m['bt']}
-        ngay = [b['ngay'] for b in m['bt'] if b['ngay'] is not None]
-        m.update(tt=next(t for t in THU_TU if t in co), ban=sum(b['ban'] for b in m['bt']), tb=round(sum(b['tb'] or 0 for b in m['bt']), 2), sl=sum(b['sl'] for b in m['bt']), ngay=min(ngay, default=None))
+        thieu = _thieu([(b['tb'], b['ban']) for b in m['bt']])
+        ngay = [] if thieu else [b['ngay'] for b in m['bt'] if b['ngay'] is not None]
+        m.update(tt=next(t for t in THU_TU if t in co), ban=sum(b['ban'] for b in m['bt']), tb=None if thieu else round(sum(b['tb'] or 0 for b in m['bt']), 2), sl=sum(b['sl'] for b in m['bt']), ngay=min(ngay, default=None))
         m['muc'] = {'', *(['can'] if 'can' in co else []), *(['dang_ve'] if 'dang_ve' in co else []), *(['chua_ro'] if co & CHUA_RO else []), *(['thieu_ncc'] if m['thieu'] else [])}
     return kq, len(cac_ngay), len(ls.du)
 
@@ -114,7 +144,7 @@ def loc(kq, tt, q):
     """Cần đặt lên trước, mã hết sớm hơn đứng trước; còn lại theo mức bán."""
     tim = bo_dau(q).split()
     ds = [m for m in kq.values() if tt in m['muc'] and all(t in bo_dau(f"{m['ma']} {m['ten']} {(m['ncc'] or {}).get('ten', '')}") for t in tim)]
-    return sorted(ds, key=lambda m: (m['tt'] != 'can', m['ngay'] if m['tt'] == 'can' else 0, -m['tb'], m['ma']))
+    return sorted(ds, key=lambda m: (m['tt'] != 'can', min((b['ngay'] for b in m['bt'] if b['tt'] == 'can'), default=0), -(m['tb'] or 0), m['ma']))
 
 
 def dong_can(kq, ncc):

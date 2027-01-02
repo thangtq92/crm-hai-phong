@@ -37,7 +37,7 @@ def kiem(t):
         if st != 401:
             sai.append(('chưa đăng nhập', m, p, st))
         for r, (ai, co) in may.items():
-            duoc = (not can or any(k in co for k in can)) and (m == 'GET' or p in server.KHONG_GHI or 'ghi' in co)  # KHONG_GHI: tùy chọn hiển thị của chính mình, người chỉ xem vẫn đổi được
+            duoc = (not can or any(k in co for k in can)) and (m == 'GET' or p in server.KHONG_GHI or p in core.CHI_XEM or 'ghi' in co)  # KHONG_GHI: tùy chọn hiển thị của chính mình; CHI_XEM: gửi lên chỉ để đọc
             if duoc and p in CUOI:
                 bo.append(p)
                 continue

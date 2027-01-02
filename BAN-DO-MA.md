@@ -22,7 +22,7 @@ Bài kiểm chạy bằng `KIEM_DU_AN=<mã> python3 -X utf8 -B loi/kiem_tra.py <
 | Nghiệp vụ | Bắt đầu đọc ở | Nhóm kiểm |
 |---|---|---|
 | Đơn hàng: tạo, sửa, phân loại | `loi/crm/api_don.py`, `loi/crm/don_kho.py`, `loi/crm/don_xl.py`, `loi/crm/don_no.py` | `don`, `don_xl`, `don_ds` |
-| Phần Quản trị trên Dashboard (Msmile) | `loi/crm/api_quan_tri.py`, `loi/crm/quan_tri.py`, `du_an/msmile/toan_canh.py` | `db-quan-tri` |
+| Phần Quản trị trên Dashboard (Msmile) | `loi/crm/api_quan_tri.py`, `loi/crm/quan_tri.py`, `du_an/msmile/toan_canh.py`, `du_an/msmile/muc_hoan.py` (tỷ lệ hoàn, công thức hoa hồng) | `db-quan-tri` |
 | Đơn nào tính vào doanh số | `loi/crm/doanh_so.py`, `loi/crm/bc_chung.py` | `khop_so`, `so_lieu` |
 | Khách, chăm lại, việc hôm nay | `loi/crm/api_khach.py`, `loi/crm/cham_lai.py`, `loi/crm/quy_trinh.py` | `khach`, `cham_lai`, `viec` |
 | Lấy và đẩy đơn với POS Cake | `loi/crm/nguon/pancake.py`, `loi/crm/nguon/pk_day.py` | `pancake`, `pos_day`, `pos_day_tien`, `dong_bo` |
@@ -33,7 +33,7 @@ Bài kiểm chạy bằng `KIEM_DU_AN=<mã> python3 -X utf8 -B loi/kiem_tra.py <
 | Ngày đầu, tuần đầu của công ty thuê | `loi/crm/api_ngay_dau.py`, `loi/crm/ngay_dau.py`, `loi/crm/tuan_dau.py` | `ngay_dau` |
 | Dữ liệu mẫu, xóa mẫu, số không gồm mẫu | `loi/crm/mau_kho.py`, `loi/crm/api_mau.py`, `loi/crm/luat.py` | `xoa_mau_an_toan`, `so_that` |
 | Sổ thử nghiệm quảng cáo (Msmile) | `du_an/msmile/so_thu_qc.py`, `du_an/msmile/api_so_thu_qc.py` | `du_an/msmile/kiem/kiem_so_thu_qc.py` |
-| Kỳ 15 tới 14 ở bảng chọn ngày (Msmile) | `du_an/msmile/web/js/chung-ms.js`, `loi/web/js/core.js` | `du_an/msmile/kiem/kiem_ky.py` |
+| Kỳ 15 tới 14 ở bảng chọn ngày (Msmile) | `du_an/msmile/web/js/chung-ms.js`, `loi/web/js/core.js`; so với kỳ trước: `ky_so` ở `du_an/msmile/luat.py`, `loi/crm/bc_chung.py` | `du_an/msmile/kiem/kiem_ky.py`, `kiem_luoi.py` |
 | Nhóm khách ở Việc hôm nay | `loi/crm/nhom_khach.py`, cách xếp của Msmile: `du_an/msmile/nhom_khach.py`, màn: `loi/web/js/viec.js` | `du_an/msmile/kiem/kiem_nhom_khach.py` |
 | Chênh lệch giảm giá so với quy định (Msmile) | `du_an/msmile/chenh_giam.py`, `du_an/msmile/web/js/doi-hang.js` | `du_an/msmile/kiem/kiem_luoi.py` |
 | Quảng cáo, lãi thật | `loi/crm/marketing.py`, `loi/crm/lai_don.py` | `marketing`, `lai_that` |
@@ -49,7 +49,8 @@ Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
 |---|---|---|
 | Đăng nhập, tài khoản, chặn truy cập lạ | `trung_tam/tai_khoan.py`, `trung_tam/cua_vao.py` | `trung_tam/kiem_tra.py`, `trung_tam/kiem/cua_vao_kiem.py` |
 | Chat nội bộ | `trung_tam/trao_doi.py` | `trung_tam/kiem/trao_doi_kiem.py` |
-| Giao việc, mục tiêu | `trung_tam/giao_viec.py`, `trung_tam/muc_tieu.py` | `trung_tam/kiem/muc_tieu_kiem.py` |
+| Nhóm đội AI giao việc cho người thật | `trung_tam/nv_ai_giao.py`, `trung_tam/nv_ai_tin.py`, `trung_tam/nv_ai_diem.py`, `trung_tam/nv_ai_chuong.py`, `trung_tam/nv_ai_phu_trach.py`, `trung_tam/nv_ai_nhan.py` | `trung_tam/kiem/nv_ai_nhan_kiem.py`, `trung_tam/kiem/nv_ai_chuyen_kiem.py`, `trung_tam/kiem/nv_ai_chuong_kiem.py` |
+| Giao việc, mục tiêu | `trung_tam/giao_viec.py`, `trung_tam/muc_tieu.py`, đúng hạn: `trung_tam/viec_han.py`, việc nhóm không còn ai theo: `trung_tam/viec_ket.py` | `trung_tam/kiem/muc_tieu_kiem.py` |
 | Nhân sự: công, đơn từ, lương | `trung_tam/ns_nen.py`, `trung_tam/ns_bang_cong.py`, `trung_tam/ns_luong.py` | `trung_tam/kiem/ns_quyen_kiem.py`, `trung_tam/kiem/ns_luong_kiem.py` |
 | Điểm, thứ hạng, bậc nhân sự | `trung_tam/ns_diem_tc.py` (đo), `trung_tam/ns_diem.py`, `trung_tam/ns_diem_ghi.py` | `trung_tam/kiem/ns_diem_kiem.py` |
 | Tệp trong hồ sơ nhân viên, hợp đồng lao động | `trung_tam/ns_tep.py`, `loi/crm/kho_tep.py` | `trung_tam/kiem/ns_tep_kiem.py` |

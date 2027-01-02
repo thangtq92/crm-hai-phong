@@ -5,7 +5,7 @@ from .core import chuoi, doc_int, hom_nay, one, rows
 
 
 def ds(x):
-    """?q= &loai=rr|vd &tt=0..2|mo|cao|tre &kha= &anh= &tg=<kỳ, theo hạn xử lý> &trang= &moi_trang= → {ds, tong, trang, moi, so {mo, cao, tre, xong, rr, vd}, o {"kha-anh": số rủi ro đang mở}}"""
+    """?q= &loai=rr|vd &tt=0..2|mo|cao|tre|den &kha= &anh= &tg=<kỳ, theo hạn xử lý> &trang= &moi_trang= (tre: đã qua hạn; den: qua hạn hoặc tới hạn hôm nay, đúng cách đếm của chuông) → {ds, tong, trang, moi, so {mo, cao, tre, den, xong, rr, vd}, o {"kha-anh": số rủi ro đang mở}}"""
     q, (dk, a) = x.q, rr.pham_vi(x)
     if t := chuoi(q.get('q'), 80):
         dk += ' AND instr(bo_dau(r.ten),bo_dau(?))>0'
@@ -13,20 +13,20 @@ def ds(x):
     k, ak = dv_loc_ky.loc(q, 'r.han')
     dk, a = dk + k, a + ak
     nay = hom_nay()
-    so = one(x.db.execute(f"""SELECT COALESCE(SUM(r.tt<2),0) mo, COALESCE(SUM(r.tt<2 AND {rr.DIEM}>=?),0) cao, COALESCE(SUM(r.tt<2 AND r.han<>'' AND r.han<?),0) tre, COALESCE(SUM(r.tt=2),0) xong,
-        COALESCE(SUM(r.tt<2 AND r.loai='rr'),0) rr, COALESCE(SUM(r.tt<2 AND r.loai='vd'),0) vd FROM dv_rr r WHERE {dk}""", (rr.CAO, nay, *a)))
+    so = one(x.db.execute(f"""SELECT COALESCE(SUM(r.tt<2),0) mo, COALESCE(SUM(r.tt<2 AND {rr.DIEM}>=?),0) cao, COALESCE(SUM(r.tt<2 AND r.han<>'' AND r.han<?),0) tre, COALESCE(SUM(r.tt<2 AND r.han<>'' AND r.han<=?),0) den, COALESCE(SUM(r.tt=2),0) xong,
+        COALESCE(SUM(r.tt<2 AND r.loai='rr'),0) rr, COALESCE(SUM(r.tt<2 AND r.loai='vd'),0) vd FROM dv_rr r WHERE {dk}""", (rr.CAO, nay, nay, *a)))
     o = {f'{r[0]}-{r[1]}': r[2] for r in x.db.execute(f"SELECT CASE r.loai WHEN 'vd' THEN 5 ELSE r.kha END,r.anh,COUNT(*) FROM dv_rr r WHERE {dk} AND r.tt<2 GROUP BY 1,2", a)}
     if q.get('loai'):
         dk += ' AND r.loai=?'
         a.append(M.doc_chon(q['loai'], rr.LOAI, 'Loại'))
     tt = q.get('tt') or ''
-    if tt in ('mo', 'cao', 'tre'):
+    if tt in ('mo', 'cao', 'tre', 'den'):
         dk += ' AND r.tt<2'
         if tt == 'cao':
             dk += f' AND {rr.DIEM}>=?'
             a.append(rr.CAO)
-        elif tt == 'tre':
-            dk += " AND r.han<>'' AND r.han<?"
+        elif tt in ('tre', 'den'):
+            dk += f" AND r.han<>'' AND r.han{'<' if tt == 'tre' else '<='}?"
             a.append(nay)
     elif tt:
         dk += ' AND r.tt=?'

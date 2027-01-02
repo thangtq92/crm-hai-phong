@@ -47,7 +47,7 @@
       on(d, 'click', '[data-buoc]', b => App.buocSx(s(), b.dataset.buoc, lai));
       on(d, 'click', '[data-sua]', b => App.lam(b, () => App.suaSx(s(), s().loai, lai)));
       on(d, 'click', '[data-hm]', () => App.moHangMuc(s().hm_id));
-      on(d, 'click', '[data-bo]', () => Mk.boMuc(s().ten, '/api/dv/sx/bo', id, 'Mục này không còn hiện ở bảng sản xuất. Nhật ký vẫn giữ.', async () => { d.dong(); await App.lamMoi(); }));
+      on(d, 'click', '[data-bo]', () => Mk.boMuc(s().ten, '/api/dv/sx/bo', id, 'Mục này không còn hiện ở bảng sản xuất. Nhật ký vẫn giữ.', async () => { d.dong(); await App.lamMoi(); }, s().updated));
     });
   };
 })();

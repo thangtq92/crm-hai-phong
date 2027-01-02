@@ -126,6 +126,11 @@ def _quang_cao(t, mkt, gd):
     for ten, m in (('Quản lý', ql), ('Marketing', mkt)):
         d = m.get('mkt/chi', tu=NAY, den=NAY, moi=1)[1]
         ok(f'{ten}: chi theo ngày, theo camp cộng lại bằng tổng chi mình được thấy', d['tien'] == sum(x['chi'] for x in d['theo_ngay']) == sum(x['chi'] for x in d['theo_camp']) == (570000 if m is ql else 70000), d)
+    nk = lambda: [r[0] for r in t.sql("SELECT chi_tiet FROM nhat_ky WHERE viec='Xóa chi quảng cáo' ORDER BY id")]  # noqa: E731
+    hom_qua, n0 = (dt.date.today() - NGAY).isoformat(), len(nk())
+    ql.post('mkt/chi/luu', ngay=hom_qua, ds=[dict(camp_id=b['id'], chi=1234567)])
+    xoa = [ql.post('mkt/chi/luu', ngay=hom_qua, ds=[dict(camp_id=b['id'], chi=None)])[1].get('so') for _ in range(2)]
+    ok('xóa số chi để lại một dòng nhật ký: camp nào, ngày nào, bao nhiêu tiền', xoa == [1, 0] and len(nk()) == n0 + 1 and all(c in nk()[-1] for c in (b['ma'], hom_qua, '1.234.567')), (xoa, nk()))
     mai = (dt.date.today() + NGAY).isoformat()
     ok('không nhập chi cho ngày mai', ql.post('mkt/chi/luu', ngay=mai, ds=[dict(camp_id=a['id'], chi=1)])[0] == 400)
     ok('camp có chi phí thì không xóa', ql.post('mkt/camp/xoa', id=a['id'])[0] == 400)
@@ -195,7 +200,52 @@ def _sheet(t, mkt, camp):
         g.bang = [['Ngày', 'Tên chiến dịch', 'Số tiền đã chi tiêu (VND)'], [f'{hom_kia:%d/%m/%Y}', a['ma'] + ' nhóm 1', '100.000'], [f'{hom_kia:%d/%m/%Y}', a['ma'] + ' nhóm 2', '50000'], [f'{dt.date.today():%d/%m/%Y}', a['ma'], '999'], [NAY, 'Không rõ', '5']]
         hai = [p('nap', loai='mkt_chi', link=LINK, bat='')[1]['vua_nap'][0] for _ in range(2)]
         ok('nạp chi: cộng dòng cùng camp, giữ số nhập tay, báo dòng không khớp', (hai[0]['moi'], hai[0]['giu'], hai[0]['bo'], hai[1]['moi'], hai[1]['doi']) == (1, 1, 1, 0, 0) and any('Không rõ' in s for s in hai[0]['canh_bao']), hai)
+        doc = {s: ms._so_tien(s) for s in ('150.000', '150,000', '150.000,00', '150,000.00', '1.234,56', '1,234.56', '1.234.567', '1.234.567,5', '150000', '150000.5', '150000,25', '150.000 ₫', '150.000đ.', '0', '1.234.56', '1.2.3', '-5', '', 'abc')}
+        ok('số tiền có dấu ngăn nghìn và phần lẻ đọc đúng, viết lạ thì bỏ chứ không đoán', list(doc.values()) == [150000, 150000, 150000, 150000, 1235, 1235, 1234567, 1234568, 150000, 150000, 150000, 150000, 150000, 0, None, None, None, None, None], doc)
         ok('số chi đúng', sorted(t.sql('SELECT chi FROM mkt_chi WHERE camp_id=?', a['id'])) == [(150000,), (500000,)])
+    # Bài nạp vào theo đúng luật duyệt ở màn: người nạp là người viết, còn người khác duyệt được thì không tự duyệt
+    lay = lambda ma: {c[len(ma):]: (tt, boi, bool(luc)) for c, tt, boi, luc in t.sql('SELECT caption,trang_thai,duyet_boi,duyet_luc FROM mkt_dang WHERE caption LIKE ?', ma + '%')}  # noqa: E731
+    uid, vai = t.sql("SELECT id FROM users WHERE role='quanly' AND active=1 ORDER BY id LIMIT 1")[0][0], t.sql('SELECT role FROM users WHERE id=?', t.id2)[0][0]
+    hang = lambda ma, tt1, tt2: [dau, phu, [str(900 + ord(ma[5])), '', '', '', f'Bài {ma}', DRIVE, f'{ma}một', tt1, '25/12/2030 11:30', f'{ma}hai', tt2, f'{hom_kia:%d/%m/%Y} 11:30']]  # noqa: E731
+    g.bang = {'Bai': hang('Luật A ', 'Đã duyệt', 'Đã đăng')}
+    p('nap', link=LINK, bat='')
+    ok('không còn ai khác duyệt được: bài nạp vào đã duyệt, ghi ai duyệt lúc nào', lay('Luật A ') == {'một': ('Đã duyệt', uid, True), 'hai': ('Đã đăng', uid, True)}, lay('Luật A '))
+    t.sql("UPDATE users SET role='quanly' WHERE id=?", t.id2)
+    p('nap')
+    ok('bài đã nạp từ trước giữ nguyên', lay('Luật A ') == {'một': ('Đã duyệt', uid, True), 'hai': ('Đã đăng', uid, True)}, lay('Luật A '))
+    g.bang = {'Bai': hang('Luật B ', 'Đã duyệt', 'Đã đăng')}
+    d = p('nap')[1]
+    ok('bài cũ Sheet ghi Đã đăng không tự vào Chờ duyệt, có đếm để hỏi', lay('Luật B ') == {'một': ('Chờ duyệt', None, False)} and d['vua_nap'][0]['da_dang'] == 1 and any('1 bài cũ' in s for s in d['vua_nap'][0]['canh_bao']), (lay('Luật B '), d))
+    d = p('nap')[1]
+    ok('chưa trả lời thì lần nạp sau vẫn hỏi, không tự vào', len(lay('Luật B ')) == 1 and d['vua_nap'][0]['da_dang'] == 1, d)
+    ok('xem trước có số bài cần hỏi', p('xem', link=LINK)[1]['muc'][0]['da_dang'] == 1)
+    t.sql("DELETE FROM mkt_dang WHERE caption LIKE 'Luật B %'")
+    t.sql("DELETE FROM mkt_bai WHERE chu_de='Bài Luật B'")
+    d = p('nap', da_dang='cho_duyet')[1]
+    ok('còn người khác duyệt được: bài của chính người nạp về Chờ duyệt, có báo', lay('Luật B ') == {'một': ('Chờ duyệt', None, False), 'hai': ('Chờ duyệt', None, False)} and any('2 bài' in s and 'Chờ duyệt' in s for s in d['vua_nap'][0]['canh_bao']), (lay('Luật B '), d))
+    t.sql("UPDATE mkt_dang SET trang_thai='Đã duyệt',duyet_boi=?,duyet_luc='2026-01-01T08:00:00' WHERE caption='Luật B một'", t.id2)
+    g.bang = {'Bai': hang('Luật B ', 'Đã đăng', 'Đã đăng')}
+    p('nap')
+    ok('bài người khác đã duyệt thì ghi Đã đăng được, giữ tên người duyệt', lay('Luật B ')['một'] == ('Đã đăng', t.id2, True) and lay('Luật B ')['hai'][0] == 'Chờ duyệt', lay('Luật B '))
+    t.sql("UPDATE mkt_bai SET nguoi=? WHERE chu_de='Bài Luật B'", t.id1)
+    t.sql("UPDATE mkt_dang SET goc=replace(goc,'Đã đăng','Chưa đăng') WHERE caption='Luật B hai'")
+    p('nap')
+    ok('bài người khác viết thì người nạp duyệt được, ghi tên và có nhật ký', lay('Luật B ')['hai'] == ('Đã đăng', uid, True) and t.sql("SELECT COUNT(*) FROM nhat_ky WHERE viec='Duyệt bài đăng' AND chi_tiet LIKE '%Luật B%'")[0][0] == 1, lay('Luật B '))
+    g.bang = {'Bai': hang('Luật C ', 'Đã đăng', 'Đã đăng')}
+    g.bang['Bai'][2][8] = f'{hom_kia:%d/%m/%Y} 09:00'
+    n_bai = lambda: t.sql("SELECT COUNT(*) FROM mkt_bai WHERE chu_de='Bài Luật C'")[0][0]  # noqa: E731
+    d = p('nap')[1]
+    ok('mọi kênh của bài đều là bài cũ: không tạo bài trống', n_bai() == 0 and d['vua_nap'][0]['da_dang'] == 2 and d['vua_nap'][0]['moi'] == 0, d)
+    g.bang['Bai'][2][7] = g.bang['Bai'][2][10] = 'Chưa đăng'
+    p('nap')
+    g.bang['Bai'][2][7] = g.bang['Bai'][2][10] = 'Đã đăng'
+    d = p('nap')[1]
+    ok('bài đang Chưa đăng, Sheet đổi thành Đã đăng: giữ nguyên rồi hỏi', {v[0] for v in lay('Luật C ').values()} == {'Chưa đăng'} and d['vua_nap'][0]['da_dang'] == 2, (lay('Luật C '), d))
+    p('nap', da_dang={'a': 1})
+    ok('câu trả lời lạ thì coi như chưa trả lời', {v[0] for v in lay('Luật C ').values()} == {'Chưa đăng'})
+    d = p('nap', da_dang='cho_duyet')[1]
+    ok('đồng ý thì mới vào Chờ duyệt, hết câu hỏi', {v[0] for v in lay('Luật C ').values()} == {'Chờ duyệt'} and d['vua_nap'][0]['da_dang'] == 0, (lay('Luật C '), d))
+    t.sql('UPDATE users SET role=? WHERE id=?', vai, t.id2)
     g.sv.shutdown()
 
 
@@ -234,6 +284,16 @@ def kiem(t):
     ok('Marketing không tự duyệt được', mkt.post('mkt/dang/duyet', ds=[dict(id=x1['id'], ban=x1['ban'])], dat=True)[0] == 403)
     v = ql.get('mkt/viec')[1]
     ok('việc ngay: tới giờ, chờ duyệt, kênh thiếu bài', v['so_toi_gio'] >= 1 and v['cho_duyet'] == 2 and {k['id']: k['thieu'] for k in v['kenh_thieu'] if k['id'] in kn} == {k: 2 for k in kn}, v)
+    so_tre = lambda: (ql.get('mkt/viec')[1]['so_toi_gio'], ql.get('mkt/bai', can='tre')[1]['tong'], len({x['bai_id'] for x in ql.get('mkt/viec')[1]['toi_gio']}), len(ql.get('mkt/viec')[1]['toi_gio']))  # noqa: E731
+    t.sql("UPDATE mkt_dang SET hen=? WHERE bai_id=?", hen[0], i)
+    tre = [so_tre()]
+    t.sql(f"UPDATE mkt_kenh SET trang_thai='Tạm ngưng' WHERE id={kn[0]}")
+    tre.append(so_tre())
+    t.sql(f"UPDATE mkt_kenh SET trang_thai='Tạm ngưng' WHERE id={kn[1]}")
+    tre.append(so_tre())
+    t.sql(f"UPDATE mkt_kenh SET trang_thai='Đang chạy' WHERE id IN({kn[0]},{kn[1]})")
+    t.sql("UPDATE mkt_dang SET hen=? WHERE bai_id=? AND kenh_id=?", hen[1], i, kn[1])
+    ok('ô Tới giờ, trễ đăng đếm bài, khớp danh sách bấm vào, kênh ngưng thì cả hai cùng bỏ', tre == [(1, 1, 1, 1), (1, 1, 1, 1), (0, 0, 0, 0)], tre)
     ok('duyệt bản đã đổi thì báo đọc lại', ql.post('mkt/dang/duyet', ds=[dict(id=x1['id'], ban=x1['ban'] - 1)], dat=True)[0] == 409)
     ok('trả lại phải có lý do', ql.post('mkt/dang/duyet', ds=[dict(id=x2['id'], ban=x2['ban'])], dat=False)[0] == 400)
     ok('duyệt', ql.post('mkt/dang/duyet', ds=[dict(id=x['id'], ban=x['ban']) for x in (x1, x2)], dat=True)[0] == 200)

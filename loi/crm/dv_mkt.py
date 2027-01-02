@@ -1,5 +1,6 @@
 """Quản trị marketing của dự án Dịch vụ: bảng dữ liệu và hàm dùng chung cho chiến dịch (dv_cd.py), bài nội dung (dv_bai.py), chỉ số tháng (dv_kpi.py), rủi ro và cuộc họp (dv_rr.py), sức khỏe dự án (dv_suc.py).
 Số tiền, chỉ tiêu, kết quả đều do người dùng nhập. Chưa nhập thì cột để NULL và màn ghi "Chưa nhập", không tự điền số."""
+import datetime as dt
 import json
 import re
 
@@ -12,7 +13,7 @@ CREATE TABLE IF NOT EXISTS dv_cd(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, muc_
 CREATE TABLE IF NOT EXISTS dv_cd_kpi(id INTEGER PRIMARY KEY, cd_id INTEGER NOT NULL, ten TEXT NOT NULL, don_vi TEXT NOT NULL DEFAULT '', muc REAL, thuc REAL);
 CREATE TABLE IF NOT EXISTS dv_bai(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, kenh TEXT NOT NULL, cd_id INTEGER, hm_id INTEGER, nd TEXT NOT NULL DEFAULT '', thiet_ke TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '',
   viet_id INTEGER, duyet_id INTEGER, ngay TEXT NOT NULL DEFAULT '', gio TEXT NOT NULL DEFAULT '', tt INTEGER NOT NULL DEFAULT 0, tra TEXT NOT NULL DEFAULT '', gui_luc TEXT NOT NULL DEFAULT '', dang_ngay TEXT NOT NULL DEFAULT '', goc_id INTEGER, dt TEXT NOT NULL DEFAULT '{}', nh_id INTEGER, tuyen_id INTEGER,
-  boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
+  boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0, soan TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS dv_kpi(id INTEGER PRIMARY KEY, thang TEXT NOT NULL, ten TEXT NOT NULL, don_vi TEXT NOT NULL DEFAULT '', cach TEXT NOT NULL DEFAULT 'cong', nguoc INTEGER NOT NULL DEFAULT 0, muc REAL, nhap_id INTEGER, thu_tu INTEGER NOT NULL DEFAULT 0,
   boi INTEGER, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_kpi_so(kpi_id INTEGER NOT NULL, tuan INTEGER NOT NULL, so REAL NOT NULL, boi INTEGER, luc TEXT NOT NULL, PRIMARY KEY(kpi_id, tuan)) WITHOUT ROWID;
@@ -34,6 +35,7 @@ CREATE INDEX IF NOT EXISTS dvkp_thang ON dv_kpi(thang, bo, thu_tu);
 CREATE INDEX IF NOT EXISTS dvrr_tt ON dv_rr(bo, loai, tt);
 CREATE INDEX IF NOT EXISTS dvho_ngay ON dv_hop(bo, ngay);
 CREATE INDEX IF NOT EXISTS dvnk_doi ON dv_nk(loai, doi_id, id);
+CREATE INDEX IF NOT EXISTS dvnk_tu_ve ON dv_nk(loai, doi_id, id) WHERE viec='Thôi cho khách xem, tự về nội bộ';
 """
 # cột thêm vào bảng cũ thì chỉ mục phải tạo sau khi đã thêm cột, xem core.mo_db
 core.CHI_MUC += """
@@ -121,9 +123,17 @@ def ghi(db, loai, cu, d, uid):
     if cu:
         doi = {k: v for k, v in d.items() if v != cu[k]}
         if doi:
-            sua(db, BANG[loai][0], cu['id'], doi | dict(updated=luc))
+            sua(db, BANG[loai][0], cu['id'], doi | dict(updated=luc_sau(cu)))
         return cu['id']
     return chen(db, BANG[loai][0], d | dict(boi=uid, updated=luc) | ({} if loai == 'kpi' else dict(created=luc)))
+
+
+def luc_sau(cu):
+    """Giờ sửa cho lần lưu này, luôn muộn hơn lần trước ít nhất một giây: giờ sửa cũng là dấu bản, hai lần lưu trong cùng một giây phải khác dấu."""
+    luc = bay_gio()
+    if cu and cu['updated'] >= luc:
+        luc = (dt.datetime.fromisoformat(cu['updated']) + dt.timedelta(seconds=1)).isoformat(timespec='seconds')
+    return luc
 
 
 def khop_ban(cu, b, ten):
@@ -165,17 +175,29 @@ def mot_lan(x, loai, lam):
 
 
 def bo(x, loai):
-    r = lay(x.db, loai, x.body.get('id'))
+    """{id, updated}: bỏ một mục. updated là bản màn đang hiện, lệch với kho thì 409 và nói ai vừa sửa."""
+    r, ten = lay(x.db, loai, x.body.get('id')), BANG[loai][1].capitalize()
+    if x.body.get('updated') and x.body['updated'] != r['updated']:
+        ai = x.db.execute('SELECT u.name FROM dv_nk k JOIN users u ON u.id=k.user_id WHERE k.loai=? AND k.doi_id=? AND k.luc>=? ORDER BY k.id DESC LIMIT 1', (loai, r['id'], r['updated'])).fetchone()
+        raise Loi(f"{ten} vừa được {ai[0] if ai else 'người khác'} sửa. Mở lại để xem bản mới rồi hãy bỏ", 409)
     sua(x.db, BANG[loai][0], r['id'], dict(bo=1, updated=bay_gio()))
     core.nhat_ky(x.db, x.user['id'], f'Bỏ {BANG[loai][1]}', r['ten'])
     return r
 
 
-def nghi(db, cu, moi):
-    """Người nghỉ: phần chưa xong chuyển cho người nhận, không có người nhận thì để trống."""
+def go_kenh(x, cot, id_, viec, ten):
+    """Người phía khách, đơn vị thuê ngoài vừa bị bỏ: kênh họ giữ về chưa ai giữ, để màn Hồ sơ dự án nhắc giao lại. cot là hằng số nội bộ."""
     luc = bay_gio()
-    for bang, cot, dk in (('dv_cd', 'lam_id', 'tt<3'), ('dv_bai', 'viet_id', 'tt<5'), ('dv_rr', 'xl_id', 'tt<2'), ('dv_sx', 'lam_id', 'xong=0'), ('dv_sx', 'lam2_id', 'xong=0'), ('dv_sx', 'dang_id', 'xong=0'), ('dv_kpi', 'nhap_id', 'bo=0'), ('dv_yc', 'xl_id', 'tt<4'), ('dv_dk', 'lam_id', 'bo=0'), ('dv_hd', 'lam_id', 'bo=0'), ('dv_kenh', 'lam_id', 'bo=0'), ('dv_dich', 'lam_id', 'bo=0'), ('dv_ag', 'lam_id', 'bo=0'), ('dv_mc', 'giu_id', '1'), ('dv_sk', 'giu_id', 'bo=0'), ('dv_bh', 'doi_id', 'doi=0'), ('dv_nh', 'viet_id', 'bo=0'), ('dv_abm', 'lam_id', 'gd<5'), ('dv_abm_cham', 'lam_id', 'kh=1'), ('dv_abm_cham', 'tiep_lam_id', 'tiep_xong=0'), ('dv_tc_luot', 'nguoi', "tt NOT IN('dat','huy')"), ('dv_tc_chuoi', 'nguoi', "tt='chay'"), ('dv_ap', 'phu_id', 'bo=0')):
-        db.execute(f'UPDATE {bang} SET {cot}=?,updated=? WHERE {cot}=? AND {dk}', (moi, luc, cu))
+    x.db.execute(f"INSERT INTO dv_nk(loai,doi_id,user_id,viec,nd,luc) SELECT 'kenh',id,?,?,?,? FROM dv_kenh WHERE {cot}=? AND bo=0", (x.user['id'], viec, f'{ten} không còn trong danh sách', luc, id_))
+    x.db.execute(f'UPDATE dv_kenh SET {cot}=NULL,updated=? WHERE {cot}=?', (luc, id_))
+
+
+def nghi(db, cu, moi):
+    """Người nghỉ: phần chưa xong chuyển cho người nhận, không có người nhận thì để trống. Bảng riêng của dự án khai ở CHUYEN_NGHI trong du_lieu.py: [(bảng, cột người, điều kiện còn phải làm)]."""
+    from .du_an import du_lieu
+    luc = bay_gio()
+    for bang, cot, dk in (*getattr(du_lieu(), 'CHUYEN_NGHI', ()), ('dv_cd', 'lam_id', 'tt<3'), ('dv_bai', 'viet_id', 'tt<5'), ('dv_rr', 'xl_id', 'tt<2'), ('dv_sx', 'lam_id', 'xong=0'), ('dv_sx', 'lam2_id', 'xong=0'), ('dv_sx', 'dang_id', 'xong=0'), ('dv_kpi', 'nhap_id', 'bo=0'), ('dv_yc', 'xl_id', 'tt<4'), ('dv_dk', 'lam_id', 'bo=0'), ('dv_hd', 'lam_id', 'bo=0'), ('dv_kenh', 'lam_id', 'bo=0'), ('dv_dich', 'lam_id', 'bo=0'), ('dv_ag', 'lam_id', 'bo=0'), ('dv_mc', 'giu_id', '1'), ('dv_sk', 'giu_id', 'bo=0'), ('dv_bh', 'doi_id', 'doi=0'), ('dv_nh', 'viet_id', 'bo=0'), ('dv_abm', 'lam_id', 'gd NOT IN(5,6)'), ('dv_abm_cham', 'lam_id', 'kh=1'), ('dv_abm_cham', 'tiep_lam_id', 'tiep_xong=0'), ('dv_tc_luot', 'nguoi', "tt NOT IN('dat','huy')"), ('dv_tc_chuoi', 'nguoi', "tt='chay'"), ('dv_ap', 'phu_id', 'bo=0')):
+        db.execute(f'UPDATE {bang} SET {cot}=?,updated=? WHERE {cot}=? AND ({dk})', (moi, luc, cu))
     db.execute('UPDATE dv_bai SET duyet_id=NULL WHERE duyet_id=? AND tt<4', (cu,))
     db.execute('UPDATE dv_nh SET duyet_id=NULL WHERE duyet_id IN(?,viet_id)', (cu,))
     db.execute('UPDATE dv_nh SET chu_ten=COALESCE((SELECT name FROM users WHERE id=chu_id),chu_ten),chu_id=NULL WHERE chu_id=?', (cu,))

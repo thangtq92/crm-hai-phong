@@ -101,7 +101,7 @@ def ds_phieu(x):
 
 @route('GET', GOC + '/phieu/mot', quyen=SUA)
 def mot_phieu(x):
-    return np.phieu_mot(x.db, doc_int(x.q.get('id'), 'Mã phiếu', 1))
+    return np.phieu_mot(x.db, doc_int(x.q.get('id'), 'Mã phiếu', 1), x.user['id'])
 
 
 @route('POST', GOC + '/phieu/soan', quyen=SUA)
@@ -126,7 +126,7 @@ def sua_phieu(x):
 
 @route('POST', GOC + '/phieu/duyet', quyen=SUA)
 def duyet(x):
-    """Chỉ đổi trạng thái trong CRM. Không gửi nhà cung cấp, không ghi sang POS Cake."""
+    """Người soạn, người sửa số lượng không tự duyệt khi còn người khác duyệt được. Chỉ đổi trạng thái trong CRM. Không gửi nhà cung cấp, không ghi sang POS Cake."""
     np.duyet(x.db, x.user['id'], _id(x), doc_int(x.body.get('ban'), 'Bản phiếu', 1))
     return {}
 

@@ -33,8 +33,8 @@ _THUONG = {'vao': '08:30', 'ra': '17:30', 'nghi_tu': '12:00', 'nghi_den': '13:30
 CA_DAU = {str(i): dict(_THUONG) for i in range(1, 7)}  # thứ Hai tới thứ Bảy; Chủ hệ thống sửa lại theo công ty
 CHUC_DAU = (('Giám đốc', 1), ('Trưởng dự án', 2), ('Trưởng phòng', 2), ('Trưởng nhóm', 3), ('Nhân viên', 4), ('Thử việc', 5), ('Cộng tác viên', 5))
 PHONG_DAU = ('Marketing', 'Sale', 'Vận hành', 'Media', 'IT')
-CAI_DAT = {'phep_nam': 12, 'tham_nien': 5, 'mang_vp': [], 'chi_vp': False, 'nhac_hd': 30, 'bat_buoc': True, 'dd_bat': False, 'dd_phut': 10,
-           'kd_bat': True, 'kd_phut': 60, 'kd_thu': True, 'vp_phong': {}, 'danh_gia': {}, 'dg_tu': ''}  # bat_buoc: phải bấm Bắt đầu mới dùng được CRM
+CAI_DAT = {'phep_nam': 12, 'tham_nien': 5, 'phep_moc': [], 'mang_vp': [], 'chi_vp': False, 'nhac_hd': 30, 'bat_buoc': True, 'dd_bat': False, 'dd_phut': 10,
+           'kd_bat': True, 'kd_phut': 60, 'kd_thu': True, 'vp_phong': {}, 'danh_gia': {}, 'dg_tu': ''}  # bat_buoc: phải bấm Bắt đầu mới dùng được CRM. phep_moc: [[năm bắt đầu, phép năm, thâm niên]] tăng dần, trống là chưa đổi lần nào
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS phong(id INTEGER PRIMARY KEY, ten TEXT NOT NULL UNIQUE, truong_id INTEGER, thu_tu INTEGER NOT NULL DEFAULT 100, an INTEGER NOT NULL DEFAULT 0);
@@ -253,6 +253,23 @@ def cap_duoi(nv_id):
     while them:
         them = {r['id'] for r in ds if (r['quan_ly_id'] in them or (r['truong_id'] in them and not r['quan_ly_id'])) and r['id'] not in kq and r['id'] not in tren}
         kq |= them
+    return kq
+
+
+def quan_ly_mo(ids):
+    """{nv_id: tài khoản của người quản lý gần nhất còn làm và đang mở tài khoản, None nếu không có}. Không khai quản lý thì lấy trưởng phòng; người đó đã nghỉ hoặc bị khóa thì lên người trên nữa.
+    Một cách tìm cho đơn từ, giải trình điểm danh và điểm nhân sự. Số câu không theo số người."""
+    ds = {r['id']: r for r in db().execute('SELECT n.id,n.tai_khoan_id tk,n.nghi_viec nghi,n.quan_ly_id ql,p.truong_id truong FROM nhan_vien n LEFT JOIN phong p ON p.id=n.phong_id')}
+    mo_ = {r[0] for r in nen.db().execute('SELECT id FROM tai_khoan WHERE hoat_dong=1')}
+    kq = {}
+    for i in ids:
+        qua, o, kq[i] = {i}, ds.get(i), None
+        while o and (tren := o['ql'] or o['truong']) and tren not in qua:
+            qua.add(tren)
+            o = ds.get(tren)
+            if o and not o['nghi'] and o['tk'] in mo_:
+                kq[i] = o['tk']
+                break
     return kq
 
 
@@ -544,9 +561,9 @@ def tong(ngay_):
     return t
 
 
-def chuan(n, tu, den):
-    """Công chuẩn: tổng công theo lịch ca trong khoảng (gồm cả ngày lễ), chỉ tính từ ngày vào làm tới ngày nghỉ việc."""
-    c = ca_cua(n)
+def chuan(n, tu, den, ca=None):
+    """Công chuẩn: tổng công theo lịch ca trong khoảng (gồm cả ngày lễ), chỉ tính từ ngày vào làm tới ngày nghỉ việc. ca: lich_ca() đã đọc sẵn, truyền vào khi tính cho nhiều người."""
+    c = ca_cua(n, ca)
     return sum((lich_ngay(c, i) or {'cong': 0})['cong'] for i in cac_ngay(tu, den) if dang_lam(n, i))
 
 
@@ -584,10 +601,20 @@ def dat_gio(d, nv_id, i, vao, ra, nguon, boi, ly_do='', don_id=None):
         nen.chen(d, 'cham', {'nv_id': nv_id, 'ngay': i, 'luc': luc, 'loai': loai, 'nguon': nguon, 'boi': boi, 'ly_do': ly_do, 'don_id': don_id, 'tao': tao})
 
 
+def bo_gio(d, nv_id, i, boi, ly_do):
+    """Bỏ mọi giờ đã bấm của một ngày, ví dụ bấm Bắt đầu nhầm. Dòng cũ vẫn giữ với bo=1, thêm một dòng loai='bo' ghi ai bỏ, vì sao. Gọi trong ghi(), sau chan_chot()."""
+    if not d.execute('UPDATE cham SET bo=1 WHERE nv_id=? AND ngay=? AND bo=0', (nv_id, i)).rowcount:
+        raise Loi('Ngày này không có giờ nào để bỏ')
+    luc = gio().isoformat()
+    nen.chen(d, 'cham', {'nv_id': nv_id, 'ngay': i, 'luc': luc, 'loai': 'bo', 'nguon': 'tay', 'boi': boi, 'ly_do': ly_do, 'bo': 1, 'tao': luc})
+    d.execute("UPDATE tam_dung SET den=tu WHERE nv_id=? AND ngay=? AND den=''", (nv_id, i))  # đang tạm dừng dở thì khép lại, kẻo bấm Bắt đầu lại vẫn bị coi là đang dừng
+
+
 # ---------- Phép năm ----------
-def so_cong_nghi(n, tu, den, buoi=''):
-    """Số công của đoạn nghỉ, bỏ ngày nghỉ tuần và ngày lễ."""
-    c, le = ca_cua(n), {r['ngay'] for r in db().execute('SELECT ngay FROM ngay_le WHERE ngay BETWEEN ? AND ?', (tu, den))}
+def so_cong_nghi(n, tu, den, buoi='', san=None):
+    """Số công của đoạn nghỉ, bỏ ngày nghỉ tuần và ngày lễ. san: xem _doc_san."""
+    c = ca_cua(n, san and san['ca'])
+    le = san['le'] if san else {r['ngay'] for r in db().execute('SELECT ngay FROM ngay_le WHERE ngay BETWEEN ? AND ?', (tu, den))}
     return sum(b[3] for i in cac_ngay(tu, den) if i not in le and dang_lam(n, i) and (l := lich_ngay(c, i)) for b in buoi_cua(l) if buoi in ('', b[0]) or b[0] == 'ca')
 
 
@@ -609,31 +636,80 @@ def quen_chot(thang):
     _nghi_chot.pop((nen.DB_PATH, thang), None)
 
 
-def cong_don(n, r, tu='', den=''):
+def _doc_san(tu, den, don):
+    """Đọc một lượt những thứ tính phép của mọi người cùng cần: ca, ngày lễ, tháng đã chốt trong khoảng, và các đơn {nv_id: [đơn]} đã lấy."""
+    return {'ca': lich_ca(), 'le': {r[0] for r in db().execute('SELECT ngay FROM ngay_le WHERE ngay BETWEEN ? AND ?', (tu, den))},
+            'chot': dict(db().execute('SELECT thang,luc FROM chot WHERE thang BETWEEN ? AND ?', (tu[:7], den[:7])).fetchall()), 'don': don}
+
+
+def _nua_ngay(n, r, ngay_, san):
+    """Số đơn nửa buổi cùng loại, đã duyệt, chạm ngày này."""
+    if san:
+        return sum(x['loai'] == r['loai'] and x['trang_thai'] == 'duyet' and x['buoi'] != '' and x['tu'] <= ngay_ <= x['den'] for x in san['don'].get(n['id'], ()))
+    return db().execute("SELECT COUNT(*) FROM don WHERE nv_id=? AND loai=? AND trang_thai='duyet' AND buoi<>'' AND tu<=? AND den>=?", (n['id'], r['loai'], ngay_, ngay_)).fetchone()[0]
+
+
+def cong_don(n, r, tu='', den='', san=None):
     """Số công của một đơn nghỉ trong khoảng tu tới den (trống là cả đơn). Ngày thuộc tháng đã chốt thì lấy đúng số đã khóa trong bảng công, ngày khác tính theo ca đang dùng."""
     tu, den = max(r['tu'], tu), min(r['den'], den or r['den'])
-    chot = dict(db().execute('SELECT thang,luc FROM chot WHERE thang BETWEEN ? AND ?', (tu[:7], den[:7])).fetchall()) if r['trang_thai'] == 'duyet' else {}
+    if r['trang_thai'] != 'duyet':
+        chot = {}
+    elif san:
+        chot = {t: luc for t, luc in san['chot'].items() if tu[:7] <= t <= den[:7]}
+    else:
+        chot = dict(db().execute('SELECT thang,luc FROM chot WHERE thang BETWEEN ? AND ?', (tu[:7], den[:7])).fetchall())
     if not chot:
-        return so_cong_nghi(n, tu, den, r['buoi'])
+        return so_cong_nghi(n, tu, den, r['buoi'], san)
     tong_ = 0
     for t in sorted({i[:7] for i in cac_ngay(tu, den)}):
         a, b = dau_cuoi(t)
         a, b = max(a, tu), min(b, den)
         nghi = _nghi_da_chot(t, chot[t]).get(str(n['id'])) if t in chot else None
         if nghi is None:  # tháng chưa chốt, hoặc bảng công đã chốt không có người này
-            tong_ += so_cong_nghi(n, a, b, r['buoi'])
+            tong_ += so_cong_nghi(n, a, b, r['buoi'], san)
             continue
         so = sum(nghi.get(i, {}).get(r['loai'], 0) for i in cac_ngay(a, b))
         if so and r['buoi']:  # hai đơn nửa buổi cùng ngày: bảng công chỉ giữ tổng của ngày
-            so /= max(1, db().execute("SELECT COUNT(*) FROM don WHERE nv_id=? AND loai=? AND trang_thai='duyet' AND buoi<>'' AND tu<=? AND den>=?", (n['id'], r['loai'], a, a)).fetchone()[0])
+            so /= max(1, _nua_ngay(n, r, a, san))
         tong_ += so
     return tong_
 
 
+def muc_phep(nam, cd=None):
+    """(phép chuẩn, số năm được thêm một ngày) của một năm: mức gần nhất bắt đầu từ năm đó trở về trước."""
+    cd = cd or cai_dat()
+    return tuple(next((m[1:] for m in reversed(cd['phep_moc']) if m[0] <= nam), (cd['phep_nam'], cd['tham_nien'])))
+
+
+def doi_muc_phep(so, tham_nien):
+    """Đổi mức chung từ năm nay. Các năm trước giữ mức đang có lúc đó. Gọi trong ghi()."""
+    cd, nam = cai_dat(), int(nay()[:4])
+    dat_cai('phep_moc', [m for m in cd['phep_moc'] or [[0, cd['phep_nam'], cd['tham_nien']]] if m[0] < nam] + [[nam, so, tham_nien]])
+    dat_cai('phep_nam', so)
+    dat_cai('tham_nien', tham_nien)
+
+
 def phep(n, nam):
-    """{quyen, sua, dung, cho, con, tich}: quyen = phép cả năm (theo số tháng làm trong năm), con = quyen + sua - dung - cho, tich = phần đã tích tới tháng này.
-    dung lấy theo từng ngày để đơn vắt qua hai năm vẫn đúng."""
-    cd, a, b = cai_dat(), f'{nam}-01-01', f'{nam}-12-31'
+    """Phép năm của một người, xem phep_nhieu."""
+    return phep_nhieu([n], nam)[n['id']]
+
+
+def phep_nhieu(ds, nam):
+    """{nv_id: {quyen, sua, dung, cho, con, tich}}: quyen = phép cả năm (theo số tháng làm trong năm), con = quyen + sua - dung - cho, tich = phần đã tích tới tháng này.
+    dung lấy theo từng ngày để đơn vắt qua hai năm vẫn đúng. Đọc dữ liệu của mọi người một lượt, số câu không theo số người."""
+    if not ds:
+        return {}
+    d, a, b, ids, don, sua = db(), f'{nam}-01-01', f'{nam}-12-31', json.dumps([n['id'] for n in ds]), {}, {}
+    for r in d.execute("SELECT nv_id,loai,trang_thai,tu,den,buoi FROM don WHERE loai='phep' AND trang_thai IN('duyet','cho') AND tu<=? AND den>=? AND nv_id IN(SELECT value FROM json_each(?))", (b, a, ids)):
+        don.setdefault(r['nv_id'], []).append(r)
+    for r in d.execute('SELECT nv_id,SUM(so) so FROM phep_sua WHERE nam=? AND nv_id IN(SELECT value FROM json_each(?)) GROUP BY nv_id', (nam, ids)):
+        sua[r['nv_id']] = r['so']
+    san, muc = _doc_san(a, b, don), muc_phep(nam)
+    return {n['id']: _phep_mot(n, nam, muc, don.get(n['id'], ()), sua.get(n['id'], 0), san) for n in ds}
+
+
+def _phep_mot(n, nam, muc, don, sua, san):
+    a, b = f'{nam}-01-01', f'{nam}-12-31'
     if n['ngay_vao'] > b or n['nghi_viec'] and n['ngay_nghi'] and n['ngay_nghi'] < a:
         return {'quyen': 0, 'sua': 0, 'dung': 0, 'cho': 0, 'con': 0, 'tich': 0}
     vao, het = dt.date.fromisoformat(n['ngay_vao']), dt.date.fromisoformat(b)
@@ -648,14 +724,13 @@ def phep(n, nam):
             kq += lam * 2 >= (cuoi - dau).days + 1
         return kq
     nam_lam = nam - vao.year - ((12, 31) < (vao.month, vao.day))
-    goc = n['phep_nam'] if n['phep_nam'] is not None else cd['phep_nam'] + (max(0, nam_lam) // cd['tham_nien'] if cd['tham_nien'] else 0)
+    goc = n['phep_nam'] if n['phep_nam'] is not None else muc[0] + (max(0, nam_lam) // muc[1] if muc[1] else 0)
 
     def tron(v):
         return int(v * 2 + .5) / 2
-    d, t = db(), {'duyet': 0, 'cho': 0}
-    for r in d.execute("SELECT loai,trang_thai,tu,den,buoi FROM don WHERE nv_id=? AND loai='phep' AND trang_thai IN('duyet','cho') AND tu<=? AND den>=?", (n['id'], b, a)).fetchall():
-        t[r['trang_thai']] += cong_don(n, r, a, b)
-    sua = d.execute('SELECT COALESCE(SUM(so),0) FROM phep_sua WHERE nv_id=? AND nam=?', (n['id'], nam)).fetchone()[0]
+    t = {'duyet': 0, 'cho': 0}
+    for r in don:
+        t[r['trang_thai']] += cong_don(n, r, a, b, san)
     quyen, tich = tron(goc * so_thang(het) / 12), tron(goc * so_thang(min(het, dt.date.fromisoformat(nay()))) / 12)
     return {'quyen': quyen, 'sua': sua, 'dung': t['duyet'], 'cho': t['cho'], 'con': quyen + sua - t['duyet'] - t['cho'], 'tich': tich}
 

@@ -3,11 +3,11 @@ import json
 import os
 import re
 
-from . import api_anh, du_an, hang, san_pham
+from . import api_anh, du_an, hang, quyen, san_pham
 from .core import Loi, bay_gio, bo_dau, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, route, sua, tien
 from .doanh_so import DON
 
-LOC_SP = {'': '1', 'ngoai_pos': "dang_ban=1 AND ma NOT IN(SELECT ma FROM sp_ngoai WHERE ma<>'')", 'ban': 'dang_ban=1', 'chua_duyet': 'dang_ban=1 AND gia_duyet=0', 'thieu_anh': "dang_ban=1 AND anh IN('','[]')", 'ngung': 'dang_ban=0'}
+LOC_SP = {'': '1', 'ngoai_pos': "dang_ban=1 AND ma NOT IN(SELECT ma FROM sp_ngoai WHERE ma<>'')", 'ban': 'dang_ban=1', 'chua_duyet': 'dang_ban=1 AND (gia_duyet=0 OR gia_cho IS NOT NULL)', 'thieu_anh': "dang_ban=1 AND anh IN('','[]')", 'ngung': 'dang_ban=0'}
 ANH_TOI_DA = 8
 TON = None  # hàm(db) -> ({mã: {ban, no, tt, muc}}, {bat, luc, cu}) hoặc None; api_pos_kho.py gắn vào khi dự án có nối nơi bán
 XEM = ('cd_gia', 'don')  # người lên đơn được xem danh mục, chỉ cd_gia mới sửa và thấy giá vốn
@@ -75,14 +75,16 @@ def _ban_chay(x, ds):
 def ds_san_pham(x):
     """q (mã, tên), loc ('' | ban | chua_duyet | thieu_anh | ngung | con | het), nhom, trang, moi_trang. Mỗi mã kèm vi_tri (thứ tự trong cả danh mục).
     Có số tồn từ nơi bán thì mỗi mã kèm ton {ban, no, tt}, lọc được còn hàng, hết hàng.
-    Người không quản lý giá chỉ thấy mã đang bán, không thấy giá vốn và ghi chú nội bộ."""
+    Người không quản lý giá chỉ thấy mã đang bán, không thấy giá vốn và ghi chú nội bộ.
+    Người quản lý giá thấy thêm: gia_cho (giá mới chờ duyệt, trong lúc chờ vẫn bán theo gia), gia_toi (mình là người đặt giá đang chờ), và nguoi_duyet (tên những người khác duyệt được)."""
     loc = x.q.get('loc') or ''
     if loc not in (*LOC_SP, 'con', 'het'):
         raise Loi('Bộ lọc không hợp lệ')
     moi, trang = doc_int(x.q.get('moi_trang') or 20, 'Số dòng', 1, 200), doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6)
     sua_duoc, nhom = x.co('cd_gia'), chuoi(x.q.get('nhom'), 60)
     ds = hang.danh_muc(x.db, sua_duoc)
-    dem = dict(tat_ca=len(ds), ban=sum(d['dang_ban'] for d in ds), chua_duyet=sum(d['dang_ban'] and not d['gia_duyet'] for d in ds),
+    cho_gia = hang.gia_cho(x.db)
+    dem = dict(tat_ca=len(ds), ban=sum(d['dang_ban'] for d in ds), chua_duyet=sum(d['dang_ban'] and d['ma'] in cho_gia for d in ds),
                thieu_anh=sum(d['dang_ban'] and not d['anh'] for d in ds), ngung=sum(not d['dang_ban'] for d in ds))
     ton, luc = TON and TON(x.db) or (None, None)
     if ton is not None:
@@ -105,6 +107,9 @@ def ds_san_pham(x):
         von = hang.gia_von(x.db)
         for d in kq:
             d['gia_von'] = von.get(d['ma'])
+            d['gia_cho'], boi = cho_gia.get(d['ma'], (None, None))
+            d['gia_toi'] = boi == x.user['id']
+        hinh['nguoi_duyet'] = [n['name'] for n in quyen.nguoi_khac(x.db, {x.user['id']}, 'cd_gia')]
     return {'ds': kq, 'tong': len(ds), 'trang': trang, 'dem': dem, 'nhom': cac_nhom, 'ton': luc, **hinh}
 
 
@@ -140,9 +145,37 @@ def anh_hang_loat(x):
     return {'so_ma': len(ma), 'so_anh': so, 'bo': bo}
 
 
+def _chan_tu_duyet(db, lam, uid):
+    """Người đặt giá không tự duyệt khi còn người khác duyệt được. Trả câu ghi thêm vào nhật ký: rỗng, hoặc nói rõ vì sao tự duyệt."""
+    kq = quyen.tu_duyet(db, lam, uid, 'cd_gia')
+    if kq == 'chan':
+        raise Loi(f"Bạn là người đặt giá này nên người khác phải duyệt. Người duyệt được: {quyen.ke_ten(quyen.nguoi_khac(db, lam, 'cd_gia'))}", 403)
+    return quyen.TU_DUYET if kq else ''
+
+
+def _xet_gia(db, goc, gia, duyet, uid):
+    """Giá và dấu duyệt sau khi lưu. gia: giá gửi lên, None là không đổi; duyet: True, False, hoặc None khi không gửi.
+    Mã đã duyệt mà đổi giá: giá cũ vẫn bán, giá mới nằm ở gia_cho tới khi được duyệt. Trả ({gia, gia_duyet, gia_cho, gia_boi}, câu tự duyệt)."""
+    dang, boi = goc['gia_cho'] if goc['gia_cho'] is not None else goc['gia'], goc['gia_boi']
+    moi = dang if gia is None else gia
+    if moi != dang:
+        boi = uid
+    if duyet is False or not (duyet or goc['gia_duyet']):  # chưa duyệt hoặc vừa bỏ duyệt: chỉ còn một giá
+        return dict(gia=moi, gia_duyet=0, gia_cho=None, gia_boi=boi), ''
+    if moi == goc['gia'] and goc['gia_duyet']:  # giữ giá đang bán, kể cả khi bỏ giá đang chờ
+        return dict(gia=moi, gia_duyet=1, gia_cho=None, gia_boi=boi), ''
+    if not moi:
+        raise Loi('Chưa có giá thì chưa duyệt được' if duyet else 'Mã đang bán thì giá phải lớn hơn 0. Muốn thôi bán thì chọn ngừng bán')
+    if not duyet:
+        return dict(gia=goc['gia'], gia_duyet=1, gia_cho=moi, gia_boi=boi), ''
+    return dict(gia=moi, gia_duyet=1, gia_cho=None, gia_boi=boi), _chan_tu_duyet(db, {boi}, uid)
+
+
 @route('POST', '/api/san_pham/luu', quyen='cd_gia')
 def luu_san_pham(x):
-    """moi=true: thêm mã mới. Sửa: trường nào không gửi thì giữ nguyên, mã không đổi được. Đổi giá thì phải duyệt lại, trừ khi gửi duyet=true."""
+    """moi=true: thêm mã mới. Sửa: trường nào không gửi thì giữ nguyên, mã không đổi được.
+    Đổi giá của mã đã duyệt: giá cũ vẫn bán, giá mới chờ duyệt ở gia_cho. duyet=true là duyệt luôn, chỉ được khi không phải người đặt giá hoặc không còn ai khác duyệt được.
+    Trả gia_duyet: giá vừa lưu đã được duyệt chưa; còn giá chờ thì kèm gia_cho."""
     b, db = x.body, x.db
     if b.get('moi') is True:
         ma = chuoi(b.get('ma'), 60)
@@ -152,11 +185,11 @@ def luu_san_pham(x):
         if trung:
             raise Loi(f"Mã {trung['ma']} đã có: {trung['ten']}")
         cu = None
-        goc = dict(ten='', ngan='', gia=0, gia_duyet=0, mau_sac='[]', size='[]', dang_ban=1, ngay_ve='', ghi_chu='', anh='[]', nhom='', thuoc_tinh='[]', gia_von=None)
+        goc = dict(ten='', ngan='', gia=0, gia_duyet=0, gia_cho=None, gia_boi=None, mau_sac='[]', size='[]', dang_ban=1, ngay_ve='', ghi_chu='', anh='[]', nhom='', thuoc_tinh='[]', gia_von=None)
     else:
         cu = goc = _sp(db, b.get('ma'))
         ma = cu['ma']
-    d = dict(ten=chuoi(b.get('ten', goc['ten']), 100), ngan=chuoi(b.get('ngan', goc['ngan']), 40), gia=doc_int(b.get('gia', goc['gia']), 'Giá bán', 0, 10**9),
+    d = dict(ten=chuoi(b.get('ten', goc['ten']), 100), ngan=chuoi(b.get('ngan', goc['ngan']), 40),
              dang_ban=int(_bat_tat(b.get('dang_ban', goc['dang_ban']), 'Trạng thái bán')), ngay_ve=doc_ngay(b.get('ngay_ve', goc['ngay_ve']), 'Ngày hàng về', False) or '',
              ghi_chu=chuoi(b.get('ghi_chu', goc['ghi_chu']), 500), nhom=chuoi(b.get('nhom', goc['nhom']), 60),
              thuoc_tinh=_thuoc_tinh(b['thuoc_tinh']) if 'thuoc_tinh' in b else goc['thuoc_tinh'],
@@ -166,42 +199,48 @@ def luu_san_pham(x):
     for k, ten in (('mau_sac', 'màu'), ('size', 'size')):
         d[k] = _ds_bien_the(b[k], ten) if k in b and k in du_an.D['bien_the'] else goc[k]
     d['anh'] = json.dumps(_ds_anh(b['anh'], json.loads(goc['anh'] or '[]'))) if 'anh' in b else goc['anh']
-    d['gia_duyet'] = int(_bat_tat(b['duyet'], 'Mục duyệt giá')) if 'duyet' in b else int(bool(goc['gia_duyet']) and d['gia'] == goc['gia'])
-    if d['gia_duyet'] and not d['gia']:
-        raise Loi('Chưa có giá thì chưa duyệt được')
+    gia, tu = _xet_gia(db, goc, doc_int(b['gia'], 'Giá bán', 0, 10**9) if 'gia' in b else None, _bat_tat(b['duyet'], 'Mục duyệt giá') if 'duyet' in b else None, x.user['id'])
+    d.update(gia)
     if cu:
         doi = {k: v for k, v in d.items() if v != goc[k]}
         if doi:
             db.execute(f"UPDATE san_pham SET {','.join(k + '=?' for k in doi)} WHERE ma=?", [*doi.values(), ma])
             chu = {'ten': 'tên', 'ngan': 'tên ngắn', 'mau_sac': 'màu', 'size': 'size', 'ngay_ve': 'ngày hàng về', 'ghi_chu': 'ghi chú', 'anh': 'ảnh', 'nhom': 'nhóm hàng', 'thuoc_tinh': 'thuộc tính', 'gia_von': 'giá vốn'}
+            doi.pop('gia_boi', None)
             nhat_ky(db, x.user['id'], 'Sửa sản phẩm', f'{ma}: ' + '; '.join(
                 f"giá {tien(goc['gia'])} → {tien(d['gia'])}" if k == 'gia' else ('duyệt giá' if v else 'giá chưa duyệt') if k == 'gia_duyet'
-                else ('bán lại' if v else 'ngừng bán') if k == 'dang_ban' else f'sửa {chu[k]}' for k, v in doi.items()))
+                else (f'giá mới {tien(v)} chờ duyệt' if v is not None else 'hết giá chờ duyệt') if k == 'gia_cho'
+                else ('bán lại' if v else 'ngừng bán') if k == 'dang_ban' else f'sửa {chu[k]}' for k, v in doi.items()) + tu)
     else:
         d['thu_tu'] = db.execute('SELECT COALESCE(MAX(thu_tu),-1)+1 FROM san_pham').fetchone()[0]
         db.execute(f"INSERT INTO san_pham(ma,{','.join(d)}) VALUES(?{',?' * len(d)})", [ma, *d.values()])
-        nhat_ky(db, x.user['id'], 'Thêm sản phẩm', f"{ma}: {d['ten']}, {tien(d['gia'])}")
-    return {'ma': ma, 'gia_duyet': d['gia_duyet']}
+        nhat_ky(db, x.user['id'], 'Thêm sản phẩm', f"{ma}: {d['ten']}, {tien(d['gia'])}{tu}")
+    return {'ma': ma, 'gia_duyet': int(bool(d['gia_duyet']) and d['gia_cho'] is None), **({'gia_cho': d['gia_cho']} if d['gia_cho'] is not None else {})}
 
 
 @route('POST', '/api/san_pham/duyet', quyen='cd_gia')
 def duyet_gia(x):
-    """ds: [{ma, gia}], giá là số quản lý đang nhìn thấy; giá đã bị người khác đổi thì không duyệt nhầm."""
+    """ds: [{ma, gia}], giá là số quản lý đang nhìn thấy; giá đã bị người khác đổi thì không duyệt nhầm.
+    Giá đang chờ là gia_cho nếu có, không thì gia. Người đặt giá không tự duyệt khi còn người khác duyệt được."""
     ds = x.body.get('ds')
     if not isinstance(ds, list) or not 0 < len(ds) <= 1000 or any(not isinstance(d, dict) for d in ds):
         raise Loi('Chọn sản phẩm cần duyệt giá')
     xong = []
     for d in ds:
         s = _sp(x.db, d.get('ma'))
-        if not s['gia']:
+        dang = s['gia_cho'] if s['gia_cho'] is not None else s['gia']
+        if not dang:
             raise Loi(f"{s['ten']} chưa có giá, nhập giá trước khi duyệt")
-        if doc_int(d.get('gia'), 'Giá') != s['gia']:
-            raise Loi(f"Giá {s['ten']} vừa được đổi thành {tien(s['gia'])}. Tải lại rồi duyệt", 409)
-        if not s['gia_duyet']:
-            xong.append(s)
-    x.db.executemany('UPDATE san_pham SET gia_duyet=1 WHERE ma=?', [(s['ma'],) for s in xong])
+        if doc_int(d.get('gia'), 'Giá') != dang:
+            raise Loi(f"Giá {s['ten']} vừa được đổi thành {tien(dang)}. Tải lại rồi duyệt", 409)
+        if not s['gia_duyet'] or s['gia_cho'] is not None:
+            xong.append({**s, 'gia': dang})
+    cua_toi = [s['ma'] for s in xong if s['gia_boi'] == x.user['id']]
+    tu = _chan_tu_duyet(x.db, {x.user['id']}, x.user['id']) if cua_toi else ''
+    x.db.executemany('UPDATE san_pham SET gia=?, gia_duyet=1, gia_cho=NULL WHERE ma=?', [(s['gia'], s['ma']) for s in xong])
     if xong:
-        nhat_ky(x.db, x.user['id'], 'Duyệt giá', f'{len(xong)} mã: ' + ', '.join(f"{s['ma']} {tien(s['gia'])}" for s in xong[:20]) + (' và các mã khác' if len(xong) > 20 else ''))
+        nhat_ky(x.db, x.user['id'], 'Duyệt giá', f'{len(xong)} mã: ' + ', '.join(f"{s['ma']} {tien(s['gia'])}" for s in xong[:20]) + (' và các mã khác' if len(xong) > 20 else '')
+                + (f". {', '.join(cua_toi[:20])}{tu}" if tu else ''))
     return {'so': len(xong)}
 
 

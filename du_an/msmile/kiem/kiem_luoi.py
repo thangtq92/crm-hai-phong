@@ -256,6 +256,54 @@ def ky_truoc():
     return dict(tu=(cuoi.replace(day=1) - dt.timedelta(days=1)).replace(day=15).isoformat(), den=cuoi.isoformat())
 
 
+def so_ky(db):
+    """Xem mốc kỳ (theo_ky) thì Dashboard, Báo cáo so đúng đoạn đó của kỳ trước; khoảng khác, kể cả 7 ngày tình cờ bắt đầu ngày 15, giữ cách cũ."""
+    r = chay_ma(db, """import datetime as dt
+from crm import du_an; du_an.nap_api()
+from crm.bc_chung import _ky_truoc
+n = lambda s: dt.date.fromisoformat(s)
+so = lambda a, b, k=True: _ky_truoc(a, b, (n(b) - n(a)).days + 1, k)
+for a, b, c in (('2026-12-15', '2027-01-02', ('2026-11-15', '2026-12-03')),   # kỳ 11 tới hôm nay
+                ('2026-12-15', '2027-01-14', ('2026-11-15', '2026-12-14')),   # trọn kỳ 31 ngày so trọn kỳ 30 ngày
+                ('2026-12-15', '2027-01-13', ('2026-11-15', '2026-12-14')),
+                ('2026-11-15', '2026-12-14', ('2026-10-15', '2026-11-14')),
+                ('2027-03-15', '2027-04-13', ('2027-02-15', '2027-03-14')),   # kỳ trước chỉ có 28 ngày thì dừng ở ngày 14
+                ('2027-01-15', '2027-01-16', ('2026-12-15', '2026-12-16')),
+                ('2026-12-15', '2026-12-15', ('2026-12-14', '2026-12-14')),   # một ngày vẫn so hôm trước
+                ('2026-12-16', '2027-01-02', ('2026-11-28', '2026-12-15')),   # không từ đầu kỳ thì lùi đúng số ngày
+                ('2026-11-15', '2027-01-02', ('2026-09-27', '2026-11-14')),   # dài hơn một kỳ cũng vậy
+                ('2027-01-01', '2027-01-02', ('2026-12-01', '2026-12-02'))):  # từ đầu tháng vẫn so tháng trước
+    assert so(a, b) == c, (a, b, so(a, b), c)
+assert so('2027-01-15', '2027-01-21', False) == ('2027-01-08', '2027-01-14')   # mốc 7 ngày
+from crm import doanh_so as s
+s.hom_nay = lambda: '2027-01-02'
+assert s.han_truoc('2026-12-15', '2026-11-15') == '2026-12-04'   # hàng đã giao của kỳ trước tính hết ngày 03/12
+from crm.bc_chung import thieu_truoc
+assert [thieu_truoc(*x) for x in (('2026-12-15', '2027-01-02', '2026-11-15'), ('2027-01-15', '2027-01-20', '2026-12-15'), ('2026-12-28', '2027-01-02', '2026-12-22'), ('2026-11-27', '2026-11-27', '2026-11-26'))] == ['2026-11-27', '', '', '']""", '2026-11-27')
+    ok('so kỳ: từ ngày 15 thì so cùng đoạn của kỳ trước, khoảng khác giữ cách cũ', not r.returncode, r.stderr[-400:])
+    k = ky_truoc()
+    lui = lambda d, n: (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
+    a = ky_truoc_cua(k['tu'])
+    for ten, den, den_truoc in (('một đoạn', lui(k['tu'], 11), lui(a, 11)), ('trọn kỳ', k['den'], lui(k['tu'], -1))):
+        q = f"tu={k['tu']}&den={den}&theo_ky=1"
+        d, b = goi('quanly', f'/api/dashboard?{q}')[1], goi('quanly', f'/api/bao_cao?{q}&so_sanh=1')[1]
+        dung = goi('quanly', f'/api/bao_cao?tu={a}&den={den_truoc}')[1]
+        ok(f'so kỳ, {ten}: Dashboard và Báo cáo cùng so với kỳ trước', [(x['truoc']['tu'], x['truoc']['den']) for x in (d, b)] == [(a, den_truoc)] * 2, (d['truoc']['tu'], d['truoc']['den'], a, den_truoc))
+        ok(f'so kỳ, {ten}: số đem so bằng số khi mở thẳng đoạn đó', [(x['truoc']['tong']['doanh_thu'], x['truoc']['tong']['so_don']) for x in (d, b)] == [(dung['tong']['doanh_thu'], dung['tong']['so_don'])] * 2 and dung['tong']['so_don'] > 0, (d['truoc']['tong'], dung['tong']))
+        t = goi('quanly', f'/api/dashboard/quan_tri?{q}')[1]
+        ok(f'so kỳ, {ten}: phần Quản trị so cùng đoạn, bảng sale cộng lại bằng số đó', t['truoc'] == [a, den_truoc] and t['sale']['tong']['truoc'] == dung['tong']['doanh_thu'], (t['truoc'], t['sale']['tong']))
+        m = [goi('quanly', f"{p}?tu={k['tu']}&den={den}&so_sanh=1")[1]['truoc'] for p in ('/api/dashboard', '/api/bao_cao')]
+        ok(f'so kỳ, {ten}: không gửi mốc kỳ thì lùi đúng số ngày như trước', all(x['den'] == lui(k['tu'], -1) for x in m), [(x['tu'], x['den']) for x in m])
+        sp = goi('quanly', '/api/bao_cao/mot_ma/chon')[1]['ds'][0]['ma']
+        ok(f'so kỳ, {ten}: trang một sản phẩm cũng báo thiếu số', (lambda y: y['thieu'] == ('2026-11-27' if y['truoc'][0] < '2026-11-27' else ''))(goi('quanly', f'/api/bao_cao/mot_ma?ma={sp}&{q}')[1]))
+        ok(f'so kỳ, {ten}: kỳ trước bắt đầu trước ngày CRM có số thì báo thiếu để màn không ghi tăng giảm', d['truoc']['thieu'] == b['truoc']['thieu'] == t['thieu'] == ('2026-11-27' if a < '2026-11-27' else ''), (d['truoc']['thieu'], t['thieu']))
+
+
+def ky_truoc_cua(tu):
+    """Ngày 15 của tháng liền trước ngày tu."""
+    return (dt.date.fromisoformat(tu).replace(day=1) - dt.timedelta(days=1)).replace(day=15).isoformat()
+
+
 def chenh_giam(db):
     """Ví dụ của chủ dự án: 1 bộ 675.000đ được giảm 5% còn 641.000đ, bán 608.000đ thì chênh 33.000đ. Đơn bịa dồn vào một ngày riêng để không lẫn đơn của phần khác."""
     ngay = ng(-1)
@@ -273,8 +321,8 @@ def don(i, kh, goc, giam, mon, st='Chờ giao', loai='Bán', ud=0, so=None, ship
 don(9001, 701, 675000, 67000, [('BD1', 1, 675000, 0)])                                  # 33.000
 don(9002, 701, 675000, 34000, [('BD1', 1, 675000, 0)])                                  # đúng quy định
 don(9003, 701, 1355000, 135500, [('BD1', 1, 675000, 0), ('BD2', 1, 680000, 0)])         # đúng 10%: cả hai giá đều 1.220.000
-don(9004, 702, 2700000, 540000, [('BD1', 4, 675000, 0)])                                # 15%, giảm 20%: 135.000
-don(9005, 702, 3375000, 675000, [('BD1', 5, 675000, 0), ('BD2', 1, 0, 1)])              # 5 bộ 20%, quà không đếm
+don(9004, 702, 3375000, 675000, [('BD1', 5, 675000, 0)])                                # 5 bộ 15%, giảm 20%: 2.869.000 - 2.700.000 = 169.000
+don(9005, 702, 4050000, 810000, [('BD1', 6, 675000, 0), ('BD2', 1, 0, 1)])              # 6 bộ 20%, quà không đếm
 don(9006, 702, 775000, 77500, [('BD1', 1, 675000, 0), ('LOT', 1, 100000, 0)])           # món khác không đếm là bộ: 736.000 - 698.000 = 38.000
 don(9007, 702, 1000000, 0, [('BD1', 1, 1000000, 0)], ud=150000)                         # giảm qua combo cũng là giảm: 100.000
 don(9008, 702, 675000, 300000, [('BD1', 1, 675000, 0)], so=2)                           # còn món chưa khớp mã
@@ -284,7 +332,7 @@ don(9012, 702, 608000, 0, [('BD971', 1, 608000, 0)])                            
 don(9013, 702, 1130500, 0, [('BD971', 1, 573000, 0), ('BD972', 1, 557500, 0)])          # gõ gộp -15%: 1.197.000 - 1.131.000 = 66.000
 don(9014, 702, 675000, 34000, [('BD973', 1, 675000, 0)])                                # giá danh mục chưa duyệt thì không dùng
 don(9015, 702, 742000, 34000, [('BD1', 1, 675000, 0)], ud=67000)                          # POS chép lại giá đủ, ưu đãi còn nguyên: không cộng hai lần, chênh 0
-for i, luc in ((9021, '{k['tu']}'), (9022, '{giua}'), (9023, '{truoc}'), (9024, '{sau}')):  # đầu kỳ, giữa kỳ, trước kỳ một ngày, sau ngày đang xem một ngày
+for i, luc in ((9021, '{k['tu']}'), (9022, '{giua}'), (9023, '{truoc}'), (9024, '{sau}'), (9025, '{ky_truoc_cua(k['tu'])}')):  # đầu kỳ, giữa kỳ, trước kỳ một ngày, sau ngày đang xem một ngày
     don(i, 701 if i == 9022 else 702, 675000, 67000, [('BD1', 1, 675000, 0)])
     db.execute("UPDATE orders SET created=? WHERE id=?", (luc + 'T00:00:00', i))
 don(9010, 702, 675000, 300000, [('BD1', 1, 675000, 0)], st='Hủy đơn')
@@ -294,7 +342,7 @@ db.commit()""")
     duong, mot = '/api/don/chenh_giam', f'tu={ngay}&den={ngay}'
     st, d = goi('quanly', f'{duong}?{mot}')
     man = goi('quanly', f'/api/don?{mot}')[1]
-    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo', 'thap')] == [33000 + 135000 + 38000 + 100000 + 33000 + 66000, 6, 11, 1, 1, 2], d)
+    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo', 'thap')] == [33000 + 169000 + 38000 + 100000 + 33000 + 66000, 6, 11, 1, 1, 2], d)
     ok('chênh giảm giá: doanh số bằng Doanh thu của màn, tỷ lệ đúng công thức', d['doanh_so'] == man['tinh']['doanh_thu'] > 0 and d['tl'] == round(d['tien'] / d['doanh_so'] * 100, 1) and d['canh'] is False, (d, man['tinh']))
     ok('chênh giảm giá: bấm ô trạng thái, ô Để lại số thì số giữ nguyên như các ô cạnh', all(goi('quanly', f'{duong}?{mot}&{k}')[1] == d for k in ('status=huy', 'status=cho', 'loc=de_so')))
     ok('chênh giảm giá: lọc theo mã, theo sale thì tính đúng phần đó', goi('quanly', f'{duong}?{mot}&ma_sp=LOT')[1]['tien'] == 38000 and goi('quanly', f'{duong}?{mot}&owner=2')[1]['tien'] == 33000)
@@ -320,7 +368,7 @@ db.commit()""")
 from unittest import mock
 from crm import du_an; du_an.nap_api()
 from da import chenh_giam as c
-assert [c.muc(n) for n in range(9)] == [None, 5, 10, 10, 15, 20, 20, 20, 20]
+assert [c.muc(n) for n in range(9)] == [None, 5, 10, 10, 15, 15, 20, 20, 20]
 assert [tuple(c.ky_xem(d, n).values()) for d, n in (('2027-01-02', '2027-01-02'), ('', '2027-01-02'), ('2027-02-01', '2027-01-02'), ('2026-12-14', '2027-01-02'), ('2027-01-15', '2027-01-20'))] == [
     *[('Kỳ 11', '2026-12-15', '2027-01-02', '2027-01-14')] * 3, ('Kỳ 10', '2026-11-15', '2026-12-14', '2026-12-14'), ('Kỳ 12', '2027-01-15', '2027-01-15', '2027-02-14')]
 assert [c.tron(x) for x in (641250, 641499, 641500, 641550, 607500)] == [641000, 641000, 642000, 642000, 608000]
@@ -364,6 +412,7 @@ def chinh():
                 chep(db)
                 tong_quan(db)
                 chenh_giam(db)
+                so_ky(db)
                 phan_tich(db)  # sau tổng quan: có số thì màn mới trả ngưỡng, sao
             finally:
                 p.kill()

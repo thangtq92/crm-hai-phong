@@ -12,7 +12,7 @@ import threading
 import time
 
 from . import cau_truc_da, nen
-from .cau_truc import _co
+from .cau_truc import _co, noi_bo
 from .ct_db_loai import VAI, vai
 from .ghi_dia import _ghi_tep
 from .nen import Loi, bay_gio, hom_nay, route
@@ -161,6 +161,7 @@ def xem(x):
 @route('GET', '/tt/api/cau-truc/db/ram', vai=('chu',))
 def ram(x):
     """-> {ds: [{ma, ten, byte, muc, trung, tinh}]}: nhớ đệm trong RAM của Trung tâm và các dự án đang chạy, tính từ lúc mở máy."""
+    noi_bo()
     from . import suc_khoe
     return {'ds': [dict(ma=r['ma'], ten=r['ten'], byte=round(r['nho_mb'] * 2**20) if 'nho_mb' in r else None, muc=r['muc'] + r['ham_muc'], trung=r['trung'] + r['ham_trung'], tinh=r['tinh'] + r['ham_tinh'])
                    for r in suc_khoe.bo_nho({'trung-tam': 'Trung tâm'})]}
@@ -169,6 +170,7 @@ def ram(x):
 @route('POST', '/tt/api/cau-truc/db/do', vai=('chu',))
 def do_lai(x):
     """Đo lại ngay, chạy nền. Mỗi phút tối đa một lượt."""
+    noi_bo()
     luc = da_do()['luc']
     if _dang.locked():
         return {'dang': True}

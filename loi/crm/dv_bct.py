@@ -5,12 +5,12 @@ Luật:
 - Chỉ hạng mục cần khách duyệt hoặc đã chia cho khách, bài đã đăng hoặc đã duyệt lịch, chỉ số đã bật chia. Họ tên nhân viên lỡ nằm trong chữ thì thay bằng tên công ty, cả lúc soạn lẫn lúc người sửa lưu.
 - Một tuần một bản (dv_bct.tuan là thứ Hai, không trùng). Sửa sau khi duyệt thì về đang soạn. Mỗi lần duyệt chép nguyên văn sang dv_bct_ban, không câu lệnh nào sửa lại dòng đó.
 - Báo cáo tháng (dv_bct_thang.py), quý, năm, cả hợp đồng (dv_bct_ky.py) nằm chung bảng, chung luật, chung đường ghi; khác nhau ở KY, tra theo loai_ky() của cột tuan.
-- Báo cáo tháng đã chốt số của tuần nào thì phần việc xong, bài đăng của tuần đó trích từ bản tháng, xem trich().
+- Báo cáo tháng đã lấy đủ số của tuần nào thì phần việc xong, bài đăng của tuần đó trích từ bản tháng, và chỉ trích khi bản tháng đang ở Đã duyệt. Chưa duyệt thì để trống, nhắc người soạn, xem trich(). Bản tuần có rồi thì không tự đổi theo bản tháng.
 - Ai đã đụng vào bản đang soạn thì không tự duyệt khi còn người duyệt khác, xem _duyet_duoc()."""
 import json
 import re
 
-from . import dich_vu as dv, dv_cong, dv_ky, dv_mkt as M, dv_suc, du_an, marketing, nhan, quyen
+from . import bao_tin, dich_vu as dv, dv_cong, dv_ky, dv_mkt as M, dv_suc, du_an, marketing, nhan, quyen
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 SOAN, CHO, DUYET = range(3)
@@ -61,11 +61,28 @@ def _chi_so(db, ky, loai='thang'):
 thang_cua = dv_suc.thang_cua
 
 
+TRICH = ('xong', 'bai')  # mục của báo cáo tuần trích từ báo cáo tháng
+
+
 def trich(db, tu):
-    """Phần của tuần này trong báo cáo tháng → {xong, bai}. Bản tháng lấy số khi tuần chưa hết thì chưa đủ, trả None."""
-    r = one(db.execute('SELECT nd,lay_ngay FROM dv_bct WHERE tuan=?', (thang_cua(tu),)))
+    """Phần của tuần này trong báo cáo tháng → (đã duyệt chưa, {xong, bai}). Bản tháng chưa duyệt thì hai mục để trống, không lấy chữ đang soạn.
+    Chưa có bản tháng, hoặc bản tháng lấy số khi tuần chưa hết, thì không có gì để trích: trả None, tuần tự lấy số gốc."""
+    r = one(db.execute('SELECT nd,lay_ngay,tt FROM dv_bct WHERE tuan=?', (thang_cua(tu),)))
     nd = json.loads(r['nd']) if r and r['lay_ngay'] > cong_ngay(tu, 6) else {}
-    return {k: nd[f'{k}_{tu}'] or TRONG[k] for k in ('xong', 'bai')} if f'xong_{tu}' in nd else None
+    if f'xong_{tu}' not in nd:
+        return None
+    return r['tt'] == DUYET, {k: (nd[f'{k}_{tu}'] or TRONG[k]) if r['tt'] == DUYET else '' for k in TRICH}
+
+
+def _thieu_thang(db, tu, nd):
+    """Lời nhắc khi báo cáo tuần còn trống mục đáng lẽ trích từ báo cáo tháng, hoặc đang có chữ trong khi bản tháng chưa duyệt: bản soạn từ trước có thể đã chép chữ của bản tháng. Không so từng chữ, vì bản tháng có thể đã sửa tiếp.
+    Chỉ người soạn, người duyệt đọc, không nằm trong bản gửi khách."""
+    t = trich(db, tu)
+    if not t:
+        return []
+    ten, co = f'báo cáo tháng {int(thang_cua(tu)[5:])}', [p[1] for p in PHAN if p[0] in TRICH and nd[p[0]] not in ('', TRONG[p[0]])]
+    ra = [f'{ten.capitalize()} chưa duyệt mà mục {", ".join(co)} đang có chữ, có thể lấy từ bản tháng đang soạn. Đối chiếu từng dòng trước khi duyệt'] if co and not t[0] else []
+    return ra if all(nd[k] for k in TRICH) else ra + [f'{ten.capitalize()} đã duyệt mà mục việc đã xong hoặc bài đã đăng còn trống, bấm Lấy lại số mới để trích' if t[0] else f'Chưa có {ten} đã duyệt nên việc đã xong, bài đã đăng không tự điền. Duyệt báo cáo tháng rồi bấm Lấy lại số mới, hoặc bấm Sửa để tự ghi']
 
 
 def _kem(h):
@@ -100,7 +117,7 @@ def soan(db, tu):
     """Chữ soạn sẵn cho tuần bắt đầu thứ Hai `tu` → {mục: chữ}. Trạng thái chờ và việc sắp tới tính lúc soạn."""
     den, nay = cong_ngay(tu, 6), hom_nay()
     ds = viec_tuan(db, tu) | {'so': list(_chi_so(db, dv_suc.thang_so(tu, nay))), 'cho': cho_khach(db), 'toi': sap_toi(db, max(tu, nay), cong_ngay(den, 7))}
-    return _che(db, ghep(ds) | (trich(db, tu) or {}))
+    return _che(db, ghep(ds) | (trich(db, tu) or (0, {}))[1])
 
 
 def _che(db, nd):
@@ -138,6 +155,10 @@ def _viet_bc(db, bc):
     return _ky(bc)['viet'](db, bc['tuan'], bc['lay_ngay'], bc['nd'])
 
 
+def _canh_bc(db, bc):
+    return (_thieu_thang(db, bc['tuan'], bc['nd']) if loai_ky(bc['tuan']) == 'tuan' else []) + canh(db, bc['nd'])
+
+
 # ---------- Đọc ----------
 def _tuan(ngay):
     tu = dv_suc._tuan(doc_ngay(ngay, 'Ngày', False) or hom_nay())[0]
@@ -161,9 +182,9 @@ def mo(x, id_):
     return bc
 
 
-def _duyet_duoc(db, bc, uid):
+def _duyet_duoc(bc, uid, duyet):
     """Chưa đụng vào thì duyệt được. Người duyệt nào cũng đã đụng vào thì chỉ người sửa sau cùng không được, trừ khi chỉ có một mình họ."""
-    khac = dv.nguoi_duyet(db) - {uid}
+    khac = duyet - {uid}
     return uid not in bc['tay'] or not khac or not khac - set(bc['tay']) and bc['sua_boi'] != uid
 
 
@@ -177,7 +198,7 @@ def nut(db, bc, user):
         ds.append('gui')
     if bc['tt'] == CHO and co('hm_duyet'):
         ds.append('tra')
-        if _duyet_duoc(db, bc, user['id']):
+        if _duyet_duoc(bc, user['id'], dv.nguoi_duyet(db)):
             ds.append('duyet')
     return ds
 
@@ -206,9 +227,11 @@ def _nhac(db):
 
 
 def xem(x, ngay=''):
-    """Bản của một tuần. `duyet` là lần duyệt gần nhất, nguyên văn; chỉ bản này được chép, tải khi tt là đã duyệt."""
+    """Bản của một tuần. `duyet` là lần duyệt gần nhất, nguyên văn; chỉ bản này được chép, tải khi tt là đã duyệt.
+    trich: tháng mà tuần này trích được, trich_cho: tháng có bản nhưng chưa duyệt nên chưa trích được."""
     tu = _tuan(ngay)
-    return {'tu': tu, 'den': cong_ngay(tu, 6), 'nay': hom_nay(), 'trich': thang_cua(tu) if trich(x.db, tu) else ''} | xem_ky(x, tu)
+    t = trich(x.db, tu)
+    return {'tu': tu, 'den': cong_ngay(tu, 6), 'nay': hom_nay(), 'trich': thang_cua(tu) if t and t[0] else '', 'trich_cho': thang_cua(tu) if t and not t[0] else ''} | xem_ky(x, tu)
 
 
 def xem_ky(x, tu):
@@ -220,7 +243,7 @@ def xem_ky(x, tu):
         return kq
     lan = rows(db.execute('SELECT lan,luc,duyet_ten ten FROM dv_bct_ban WHERE bct_id=? ORDER BY lan DESC LIMIT 50', (bc['id'],)))
     mo = bc['tt'] != DUYET
-    kq['bc'] = {k: bc[k] for k in ('id', 'so', 'tt', 'nd', 'tra', 'lay_ngay', 'sua_boi', 'updated')} | {'ten_tt': TT[bc['tt']], 'chu': _viet_bc(db, bc), 'nut': nut(db, bc, x.user), 'canh': canh(db, bc['nd']) if mo else [], 'nhac': _nhac(db) if mo else ''}
+    kq['bc'] = {k: bc[k] for k in ('id', 'so', 'tt', 'nd', 'tra', 'lay_ngay', 'sua_boi', 'updated')} | {'ten_tt': TT[bc['tt']], 'chu': _viet_bc(db, bc), 'nut': nut(db, bc, x.user), 'canh': _canh_bc(db, bc) if mo else [], 'nhac': _nhac(db) if mo else ''}
     return kq | {'duyet': ban(db, bc['id'], lan[0]['lan']) if lan else None, 'cu': lan, 'lich_su': M.ds_nk(db, 'bct', bc['id'])}
 
 
@@ -229,6 +252,27 @@ def ban(db, id_, lan):
     if not r:
         raise Loi('Không có bản duyệt này', 404)
     return r
+
+
+# ---------- Báo ở chuông ----------
+def tin(db, ng):
+    """Báo cáo chờ duyệt báo mọi người duyệt được nó; bị trả sửa thì báo người soạn, người đó nghỉ hay hết quyền thì báo mọi người soạn được. Không kèm nội dung, lời trả sửa.
+    Dùng loại tin dv_duyet: loại Trung tâm chưa khai thì bị bỏ qua. Mã tin có số bản nên gửi lại thì chuông reo lại."""
+    ds = rows(db.execute(f"SELECT id,tuan,so,tt,tay,sua_boi FROM dv_bct WHERE tt={CHO} OR tt={SOAN} AND tra<>'' ORDER BY id DESC LIMIT 100"))
+    if not ds:
+        return []
+    duyet, hop, cho, tra = set(ng.co('hm_duyet')), set(ng.co('hop-dong')), {}, {}
+    xem_duyet, xem_soan = set(ng.co('hm_duyet', 'xem_het', 'ghi')), set(ng.co('hm_giao', 'xem_het', 'ghi'))
+    for bc in ds:
+        bc['tay'], thay = json.loads(bc['tay']), (lambda ai, hd=loai_ky(bc['tuan']) == 'hd': ai & hop if hd else ai)
+        if bc['tt'] == CHO:
+            cua, ai = cho, {u for u in thay(xem_duyet) if _duyet_duoc(bc, u, duyet)}
+        else:
+            cua, ai = tra, thay(xem_soan) & {bc['sua_boi']} or thay(xem_soan)
+        for u in ai:
+            cua.setdefault(u, []).append(bc)
+    return [bao_tin.mo(khoa, 'dv_duyet', [u], [f"bct{b['id']}.{b['so']}" for b in bs], f'{len(bs)} {tieu}', nd, f"#bao-cao-tuan?ban={loai_ky(bs[0]['tuan'])}&ky={bs[0]['tuan']}", nut_, 30)
+            for khoa, cua, tieu, nd, nut_ in (('dv_bct_cho', cho, 'báo cáo gửi khách chờ bạn duyệt', 'Đọc hết bản khách nhận rồi bấm Duyệt hoặc Trả sửa.', 'Duyệt ngay'), ('dv_bct_tra', tra, 'báo cáo gửi khách bị trả sửa', 'Mở ra xem cần sửa gì, sửa xong thì gửi duyệt lại.', 'Xem')) for u, bs in cua.items()]
 
 
 # ---------- Ghi ----------
@@ -245,7 +289,8 @@ def _ghi(x, bc, viec, ghi_them='', **d):
 def tao(x, b):
     """{ngay}: soạn bản của tuần đó. Đã có thì trả bản đang có, không soạn đè."""
     tu = _tuan(b.get('ngay'))
-    return tao_ky(x, tu, f'Việc đã xong, bài đã đăng trích từ báo cáo tháng {int(thang_cua(tu)[5:])}' if trich(x.db, tu) else '')
+    t, so = trich(x.db, tu), int(thang_cua(tu)[5:])
+    return tao_ky(x, tu, '' if not t else f'Việc đã xong, bài đã đăng trích từ báo cáo tháng {so}' if t[0] else f'Chưa có báo cáo tháng {so} đã duyệt, việc đã xong và bài đã đăng để trống')
 
 
 def tao_ky(x, tu, ghi=''):
@@ -313,7 +358,7 @@ def buoc(x, b):
         if len(ly) < 5:
             raise Loi('Ghi rõ cần sửa gì')
         return _ghi(x, bc, 'Trả sửa', ly, tt=SOAN, tra=ly)
-    if (c := canh(x.db, bc['nd'])) and b.get('da_xem') is not True:
+    if (c := _canh_bc(x.db, bc)) and b.get('da_xem') is not True:
         raise Loi('Còn chỗ cần đọc lại: ' + '. '.join(c), 409)
     lan = x.db.execute('SELECT COALESCE(MAX(lan),0)+1 FROM dv_bct_ban WHERE bct_id=?', (bc['id'],)).fetchone()[0]
     chen(x.db, 'dv_bct_ban', dict(bct_id=bc['id'], lan=lan, nd=json.dumps(bc['nd'], ensure_ascii=False), chu=_viet_bc(x.db, bc), duyet_id=uid, duyet_ten=x.user['name'], luc=bay_gio()))

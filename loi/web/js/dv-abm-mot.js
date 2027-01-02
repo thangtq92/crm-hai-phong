@@ -87,7 +87,7 @@
       on(d, 'click', '[data-ban]', () => xemBan(r()));
       on(d, 'click', '[data-chuoi]', () => App.modal({ tieuDe: 'Tạo chuỗi 90 ngày', rong: 'nho', nut: 'Tạo 5 bước', than: html`<div class="luoi mot"><p class="mo">Năm bước mẫu: nghiên cứu, email nêu vấn đề kỹ thuật, gửi whitepaper hoặc case, tương tác LinkedIn, gặp kỹ thuật. Đây là mẫu gợi ý, sửa được từng bước.</p>${o('Bắt đầu từ ngày', oNgay('ngay', homNay()), { bat: true })}</div>`,
         luu: async f => { const { moi } = await api.post('/api/dv/abm/chuoi', { id, ...f }); App.toast(moi ? `Đã thêm ${moi} bước kế hoạch` : 'Khách này đang có chuỗi rồi, không thêm nữa'); await lai(); } }));
-      on(d, 'click', '[data-bo]', () => Mk.boMuc(r().ten, '/api/dv/abm/bo', id, 'Khách không còn trong danh sách. Nhật ký vẫn giữ.', async () => { d.dong(); await App.lamMoi(); }));
+      on(d, 'click', '[data-bo]', () => Mk.boMuc(r().ten, '/api/dv/abm/bo', id, 'Khách không còn trong danh sách. Nhật ký vẫn giữ.', async () => { d.dong(); await App.lamMoi(); }, r().updated));
     });
   };
 })();

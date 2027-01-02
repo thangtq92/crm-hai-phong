@@ -48,7 +48,7 @@ CAI_DAT = {'giam_toi_da_sale': 0, 'so_don_trung_thanh': 3, 'so_lan_goi_nho': 3, 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, username TEXT UNIQUE,
   role TEXT NOT NULL DEFAULT 'sale', pw TEXT, active INTEGER NOT NULL DEFAULT 1, mau INTEGER NOT NULL DEFAULT 0,
-  anh TEXT NOT NULL DEFAULT '', gioi TEXT NOT NULL DEFAULT '', tuy_chon TEXT NOT NULL DEFAULT '{}', khoa_boi TEXT NOT NULL DEFAULT '');
+  anh TEXT NOT NULL DEFAULT '', gioi TEXT NOT NULL DEFAULT '', tuy_chon TEXT NOT NULL DEFAULT '{}', khoa_boi TEXT NOT NULL DEFAULT '', nhan_thay INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, het_han TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS vai_tro(id TEXT PRIMARY KEY, ten TEXT NOT NULL, mo_ta TEXT NOT NULL DEFAULT '', quyen TEXT NOT NULL DEFAULT '[]', thu_tu INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, customer_id INTEGER NO
 CREATE TABLE IF NOT EXISTS san_pham(ma TEXT PRIMARY KEY, ten TEXT NOT NULL DEFAULT '', ngan TEXT NOT NULL DEFAULT '', gia INTEGER NOT NULL DEFAULT 0,
   gia_duyet INTEGER NOT NULL DEFAULT 0, mau_sac TEXT NOT NULL DEFAULT '[]', size TEXT NOT NULL DEFAULT '[]', dang_ban INTEGER NOT NULL DEFAULT 1,
   ngay_ve TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', thu_tu INTEGER NOT NULL DEFAULT 0, anh TEXT NOT NULL DEFAULT '[]', gia_von INTEGER,
-  nhom TEXT NOT NULL DEFAULT '', thuoc_tinh TEXT NOT NULL DEFAULT '[]');
+  nhom TEXT NOT NULL DEFAULT '', thuoc_tinh TEXT NOT NULL DEFAULT '[]', gia_cho INTEGER, gia_boi INTEGER);
 CREATE TABLE IF NOT EXISTS don_dong(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL, ma TEXT NOT NULL, mau_sac TEXT NOT NULL DEFAULT '',
   size TEXT NOT NULL DEFAULT '', so_luong INTEGER NOT NULL DEFAULT 1, gia INTEGER NOT NULL DEFAULT 0, tra INTEGER NOT NULL DEFAULT 0, tang INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS nguon_don(nguon TEXT NOT NULL, shop TEXT NOT NULL, ma_ngoai TEXT NOT NULL, order_id INTEGER, cap_nhat TEXT NOT NULL DEFAULT '',
@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS scores(id INTEGER PRIMARY KEY, user_id INTEGER NOT NU
   ngay_kem TEXT DEFAULT '', seen_at TEXT DEFAULT '');
 CREATE TABLE IF NOT EXISTS xin_giam(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
   discount INTEGER NOT NULL, ly_do TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'cho', reviewer_id INTEGER,
-  created TEXT NOT NULL, decided_at TEXT DEFAULT '');
+  created TEXT NOT NULL, decided_at TEXT DEFAULT '', don_id INTEGER);
 CREATE TABLE IF NOT EXISTS chia_dot(id INTEGER PRIMARY KEY, luc TEXT NOT NULL, user_id INTEGER, moi_ngay INTEGER NOT NULL, tu TEXT NOT NULL, den TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS chia_khach(dot INTEGER NOT NULL, customer_id INTEGER NOT NULL, owner_id INTEGER NOT NULL, nhom TEXT NOT NULL, ngay TEXT NOT NULL,
   thu_hoi INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(dot, customer_id)) WITHOUT ROWID;
@@ -180,6 +180,7 @@ CREATE TRIGGER IF NOT EXISTS t_tre_huy AFTER UPDATE OF status ON tasks WHEN NEW.
   BEGIN UPDATE tasks SET tre=1 WHERE id=NEW.id; END;
 CREATE INDEX IF NOT EXISTS o_goc ON orders(goc_id) WHERE goc_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS o_cham ON orders(cham_id) WHERE cham_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS g_don ON xin_giam(don_id) WHERE don_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS i_c ON incidents(customer_id, status);
 CREATE INDEX IF NOT EXISTS n_ngay ON nhat_ky(created);
 CREATE INDEX IF NOT EXISTS n_nguoi ON nhat_ky(user_id, created);
@@ -204,13 +205,15 @@ class Tep:
 
 
 ROUTES = {}
+CHI_XEM = set()  # lệnh gửi lên chỉ để đọc: người không có quyền Thêm và sửa dữ liệu vẫn gọi được, quyền của màn vẫn kiểm như thường
 NHO_CA = set()  # màn đọc nặng: nhớ nguyên câu trả lời theo người và bộ lọc, tới khi bảng nó đọc đổi
 LON = {'/api/nhap/xem', '/api/nhap/luu'}  # lệnh nhận tệp tới 12 MB (lệnh khác tối đa 1 MB); phần riêng của dự án thêm đường của mình vào đây
 
 
-def route(method, path, quyen=None, raw=False, nho_ca=False):
+def route(method, path, quyen=None, raw=False, nho_ca=False, chi_xem=False):
     """quyen='khoa' hoặc ('a','b') = cần một trong các quyền đó (xem quyen.py). raw=True = ctx.raw là bytes tệp tải lên.
-    nho_ca=True = nhớ nguyên câu trả lời. Chỉ dùng khi kết quả chỉ tùy vào bảng dữ liệu, người xem, bộ lọc và ngày hôm nay (không tùy giờ phút, biến đang chạy, mạng)."""
+    nho_ca=True = nhớ nguyên câu trả lời. Chỉ dùng khi kết quả chỉ tùy vào bảng dữ liệu, người xem, bộ lọc và ngày hôm nay (không tùy giờ phút, biến đang chạy, mạng).
+    chi_xem=True = đường POST chỉ để đọc, người chỉ được xem vẫn gọi được. Không khai cho đường nào sửa dữ liệu của người dùng."""
     def deco(fn):
         if (method, path) in ROUTES:
             raise RuntimeError(f'Trùng đường dẫn {method} {path}')
@@ -219,6 +222,8 @@ def route(method, path, quyen=None, raw=False, nho_ca=False):
         ROUTES[(method, path)] = (fn, (quyen,) if isinstance(quyen, str) else quyen, raw)
         if nho_ca:
             NHO_CA.add(path)
+        if chi_xem:
+            CHI_XEM.add(path)
         return fn
     return deco
 
@@ -250,6 +255,8 @@ class KetNoi(sqlite3.Connection):
 class KetNoiDoc(sqlite3.Connection):
     """Kết nối chỉ đọc. Dòng nhật ký phát sinh trong lúc đọc được xếp vào cho_ghi, server.py ghi ngay sau đó bằng kết nối ghi."""
     cho_ghi = ()
+    nguoi_mo = False  # server.py bật khi có người mở màn thật; lượt tính sẵn ngầm thì không, nên không được ghi chen
+    chua_gop = False  # lượt này chưa gộp được mốc dồn, xem rules.quet và rules.bo_doi
 
 
 NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
@@ -526,7 +533,7 @@ def doc():
             c = _noi(DB_PATH, KetNoiDoc, 4)  # hệ điều hành đã giữ sẵn tệp dữ liệu trong RAM. Đo 27/12/2026: 16 MB không nhanh hơn mà nhân lên theo số kết nối
             c.execute('PRAGMA query_only=1')
         try:
-            c.cho_ghi = []
+            c.cho_ghi, c.nguoi_mo, c.chua_gop = [], False, False
             c.execute('BEGIN')
             yield c
             c.rollback()
@@ -636,6 +643,31 @@ def ghi_kem(db, ds):
     else:
         for lenh, a in ds:
             db.execute(lenh, a)
+
+
+def ghi_chen(db, lam, cho=.5):
+    """Lượt đọc cần dọn vài dòng trước khi đếm: lam(kết nối ghi) chạy riêng, lưu xong thì db đọc ảnh dữ liệu mới. Không tính lại cả màn trong lúc giữ khóa ghi.
+    Quá `cho` giây chưa tới lượt (có người đang lưu lâu) thì thôi, màn vẫn mở theo số đang có, lượt mở sau dọn tiếp. Trả True nếu đã lưu."""
+    if not LOCK.acquire(timeout=cho):
+        return False
+    try:
+        c = globals()['db']()
+        try:
+            c.execute(f'PRAGMA busy_timeout={int(cho * 1000)}')  # chương trình khác giữ tệp dữ liệu thì cũng chỉ chờ ngần ấy
+            lam(c)
+            c.commit()
+        except BaseException as e:
+            c.rollback()
+            if isinstance(e, sqlite3.OperationalError) and 'locked' in str(e):
+                return False
+            raise
+        finally:
+            c.execute('PRAGMA busy_timeout=15000')  # như _noi
+    finally:
+        LOCK.release()
+    db.rollback()
+    db.execute('BEGIN')
+    return True
 
 
 def ghi_sau(ds):

@@ -1,5 +1,5 @@
 """Các câu đọc của màn Hợp đồng: cây hợp đồng, điều khoản đang hiệu lực, bảng cam kết từng kỳ, đợt thanh toán. Gọi từ api_dv_hd.py."""
-from . import dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_loc_ky, dv_mkt as M, dv_tep, dv_thu, dv_vuot
+from . import dich_vu, dv_chia_lai, dv_cong, dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_loc_ky, dv_mkt as M, dv_tep, dv_thu, dv_vuot
 from .core import Loi, bo_dau, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 
 KY_XEM = 13  # số kỳ hiện trong ngăn chi tiết của một điều khoản
@@ -11,9 +11,10 @@ def _cat(ds, q, macdinh=20):
     return {'ds': ds[(trang - 1) * moi:trang * moi], 'tong': len(ds), 'trang': trang, 'moi': moi}
 
 
-def _hop(x, h, nay):
+def _hop(x, h, nay, cha_tt=None):
+    h['cha_tt'] = cha_tt
     h['con'], h['con_het'], h['nhac'] = D.con_ngay(h, nay)
-    h.pop('bo', None)
+    h.pop('bo', None), h.pop('cha_tt')
     if not x.co('hd_tien'):
         h.pop('tien', None)
     return h
@@ -27,7 +28,9 @@ def ds(x):
     q, nay, loc = x.q, hom_nay(), x.q.get('loc') or ''
     if loc not in ('', 'hl', 'sap', 'nhap', 'het'):
         raise Loi('Bộ lọc không hợp lệ')
-    tat = [_hop(x, h, nay) for h in rows(x.db.execute('SELECT h.id,h.loai,h.cha_id,h.so,h.ten,h.ky,h.tu,h.den,h.bao_truoc,h.tt,h.tien,h.link,h.lam_id,h.chia,h.updated,(SELECT COUNT(*) FROM dv_dk d WHERE d.hd_id=h.id AND d.bo=0) dk FROM dv_hd h WHERE h.bo=0 ORDER BY h.tt=3,h.tt=0,h.tu DESC,h.id DESC LIMIT ?', (D.TOI_DA,)))]
+    tat = rows(x.db.execute('SELECT h.id,h.loai,h.cha_id,h.so,h.ten,h.ky,h.tu,h.den,h.bao_truoc,h.tt,h.tien,h.link,h.lam_id,h.chia,h.updated,(SELECT COUNT(*) FROM dv_dk d WHERE d.hd_id=h.id AND d.bo=0) dk FROM dv_hd h WHERE h.bo=0 ORDER BY h.tt=3,h.tt=0,h.tu DESC,h.id DESC LIMIT ?', (D.TOI_DA,)))
+    goc = {h['id']: h['tt'] for h in tat}
+    tat = [_hop(x, h, nay, goc.get(h['cha_id'])) for h in tat]
     khop = {'': lambda h: True, 'hl': lambda h: h['tt'] == K.HIEU_LUC, 'sap': lambda h: h['nhac'] is not None, 'nhap': lambda h: h['tt'] == K.NHAP, 'het': lambda h: h['tt'] in (K.DUNG, K.HET)}
     t, cay = chuoi(q.get('q'), 80), {}
     for h in tat:
@@ -42,13 +45,17 @@ def ds(x):
 
 def mot(x):
     db, nay = x.db, hom_nay()
-    h = _hop(x, M.lay(db, 'hd', x.q.get('id')), nay)
+    dau = dv_chia_lai.dau_ban(db, 'hd', doc_int(x.q.get('id'), 'Mã'))
+    h = M.lay(db, 'hd', x.q.get('id'))
+    h = _hop(x, h, nay, (one(db.execute('SELECT tt FROM dv_hd WHERE id=? AND bo=0', (h['cha_id'],))) or {}).get('tt'))
     ho = rows(db.execute('SELECT id,loai,so,ten,tt,tu,cha_id FROM dv_hd WHERE bo=0 AND (cha_id=? OR id=?) ORDER BY tu,id LIMIT 200', (h['id'], h['cha_id'])))
     _, theo = K.nap(db)
     h['dk'] = rows(db.execute('SELECT d.id,d.so,d.ten,d.nhom,d.ben,d.lam_id,d.dt_id,t.ten dt_ten,d.chu_ky,d.han,d.sl,d.don_vi,d.thay_id,d.chia,g.ten thay_ten,g.so thay_so FROM dv_dk d LEFT JOIN dv_dt t ON t.id=d.dt_id LEFT JOIN dv_dk g ON g.id=d.thay_id WHERE d.hd_id=? AND d.bo=0 ORDER BY d.thu_tu,d.id LIMIT ?', (h['id'], D.TOI_DA)))
     for d in h['dk']:
         d['hl'], d['bi_thay'] = bool(theo.get(d['id'], {}).get('hl')), bool(theo.get(d['id'], {}).get('thay_boi'))
     h['cha'], h['con_ds'], h['lich_su'] = next((c for c in ho if c['id'] == h['cha_id']), None), [c for c in ho if c['cha_id'] == h['id']], M.ds_nk(db, 'hd', h['id'])
+    theo_goc = {tt: K.phu_luc_theo(db, h, tt) for tt in (K.NHAP, K.DUNG, K.HET)}
+    h['pl_theo'], h['pl_ma'] = ({tt: [c[k] for c in ds] for tt, ds in theo_goc.items()} for k in ('ten', 'id'))
     if x.co('hd_tien'):
         h['dot'] = rows(db.execute('SELECT id,ten,tien,han,can,xong,updated FROM dv_dot WHERE hd_id=? AND bo=0 ORDER BY han=\'\',han,id LIMIT 100', (h['id'],)))
     h['gia_han'] = dv_vuot.gia_han(db, h) if h['loai'] == 'hd' and h['con_het'] is not None and h['con_het'] <= D.GIA_HAN else None
@@ -56,7 +63,12 @@ def mot(x):
         thay = {d['thay_id'] for d in h['dk']}
         h['ra'] = {'luc': next((n['luc'] for n in h['lich_su'] if n['viec'] == D.DA_RA), ''), 'ds': [_gon(d) | {'thay': d['id'] in thay} for d in theo.values() if d['goc_id'] == h['cha_id'] and d['hd_id'] != h['id'] and (d['hl'] or d['id'] in thay)]}
     h['tep'] = dv_tep.cua_hd(x, h['id'])
-    return h | {'ghi_dk': x.co('hd_sua') and h['tt'] != K.HET}
+    return h | _chia_lai(db, 'hd', h) | {'dau_ban': dau, 'ghi_dk': x.co('hd_sua') and h['tt'] != K.HET}
+
+
+def _chia_lai(db, loai, r):
+    """Đang chia cho khách thì kèm khach_thay [cột khách thấy, sửa vào là về nội bộ] và ai_chia [mã người chia lại được], để màn báo trước khi lưu."""
+    return {'khach_thay': dv_cong.khach_thay(db, loai, r), 'ai_chia': sorted(dich_vu.nguoi_duyet(db, 'dt_moi') & dich_vu.nguoi_duyet(db, 'hd_tien' if loai == 'hd' else 'hop-dong'))} if r['chia'] else {}
 
 
 def _gon(d):
@@ -102,12 +114,13 @@ def ds_dk(x):
 def mot_dk(x):
     """Một điều khoản: các bản cũ, từng kỳ, cả thời hạn hợp đồng, hạng mục đang gắn."""
     db, nay = x.db, hom_nay()
+    dau = dv_chia_lai.dau_ban(db, 'dk', doc_int(x.q.get('id'), 'Mã'))
     r = M.lay(db, 'dk', x.q.get('id'))
     r.pop('bo')
     h = one(db.execute('SELECT id,loai,so,ten,tt,tu,den,cha_id FROM dv_hd WHERE id=?', (r['hd_id'],)))
     _, theo = K.nap(db)
     d = theo.get(r['id'])
-    kq = r | {'hd': h, 'dt_ten': (one(db.execute('SELECT ten FROM dv_dt WHERE id=?', (r['dt_id'],))) or {}).get('ten'), 'hl': bool(d and d['hl']), 'moi': None, 'cu': [], 'ky': [], 'ca_hd': None, 'cam_ket': K.cam_ket(r), 'sua': x.co('hd_sua') and h['tt'] != K.HET,
+    kq = r | _chia_lai(db, 'dk', r) | {'dau_ban': dau, 'hd': h, 'dt_ten': (one(db.execute('SELECT ten FROM dv_dt WHERE id=?', (r['dt_id'],))) or {}).get('ten'), 'hl': bool(d and d['hl']), 'moi': None, 'cu': [], 'ky': [], 'ca_hd': None, 'cam_ket': K.cam_ket(r), 'sua': x.co('hd_sua') and h['tt'] != K.HET,
               'ghi': False, 'lich_su': M.ds_nk(db, 'dk', r['id'])}
     ma = [r['id']]
     if d:

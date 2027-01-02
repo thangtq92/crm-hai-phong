@@ -72,12 +72,18 @@ def tinh_han(ids, luc, phut):
 
 
 # ---------- Ghi nhận, gọi trong khóa ghi ----------
-def them(d, loai, ma, ai, giao):
-    """Bắt đầu chờ phản hồi từ những người vừa được giao. Việc tự giao cho mình thì không chờ."""
+def han_san(ai):
+    """(lúc giao, {tài khoản: hạn}) tính một lượt khi giao cho nhiều người, để đưa vào them(). Đang tắt thì không ai có hạn."""
     c, luc = cai(), N.gio()
+    return luc, tinh_han(ai, luc, c['phut']) if c['bat'] else {}
+
+
+def them(d, loai, ma, ai, giao, san=None):
+    """Bắt đầu chờ phản hồi từ những người vừa được giao. Việc tự giao cho mình thì không chờ. san: han_san() nếu đã tính."""
     ai = {i for i in ai if i != giao}
-    if c['bat'] and ai:
-        d.executemany('INSERT OR IGNORE INTO viec_phan_hoi(loai,ma,ai,giao,luc,han) VALUES(?,?,?,?,?,?)', [(loai, ma, i, giao, luc.isoformat(), h) for i, h in tinh_han(ai, luc, c['phut']).items()])
+    if ai:
+        luc, han = san or han_san(ai)
+        d.executemany('INSERT OR IGNORE INTO viec_phan_hoi(loai,ma,ai,giao,luc,han) VALUES(?,?,?,?,?,?)', [(loai, ma, i, giao, luc.isoformat(), h) for i, h in han.items() if i in ai])
 
 
 def tra(d, loai, ma, ai):

@@ -70,9 +70,9 @@ def pham_vi(x):
     return 'h.bo=0 AND (h.lam_id=? OR ? IN(h.duyet_id,h.duyet2_id,h.duyet3_id) OR h.boi=? OR EXISTS(SELECT 1 FROM dv_ph p WHERE p.hm_id=h.id AND p.loai<>\'dt\' AND p.ai=?))', [x.user['id']] * 4  # người hỗ trợ, giám sát cũng thấy
 
 
-def nguoi_duyet(db):
-    """Người đang hoạt động có quyền duyệt."""
-    return {r['id'] for r in db.execute('SELECT id,role FROM users WHERE active=1') if 'hm_duyet' in quyen.cua(db, r['role'])}
+def nguoi_duyet(db, khoa='hm_duyet'):
+    """Người đang hoạt động có quyền duyệt. khoa: quyền khác, như hs_chot chốt hồ sơ, dt_moi chia cho khách."""
+    return {r['id'] for r in db.execute('SELECT id,role FROM users WHERE active=1') if khoa in quyen.cua(db, r['role'])}
 
 
 SAU_XONG = []  # hàm (db, hạng mục) chạy khi một hạng mục được duyệt xong ở Kế hoạch
@@ -358,7 +358,7 @@ def dem(x):
         r['hp'] = sum(cap.cho_minh(h, x.user['id'], duyet) for h in rows(x.db.execute(f'SELECT h.id,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.tt,{cl.COT} FROM dv_hm h WHERE {dk} AND h.tt=1', a)))
     bai = 0
     if x.co('lich-noi-dung') and x.co('hm_duyet'):
-        bai = x.db.execute('SELECT COUNT(*) FROM dv_bai WHERE bo=0 AND tt=3 AND COALESCE(viet_id,0)<>? AND (duyet_id IS NULL OR duyet_id=?)', (x.user['id'],) * 2).fetchone()[0]
+        bai = x.db.execute('SELECT COUNT(*) FROM dv_bai WHERE bo=0 AND tt=3 AND COALESCE(viet_id,0)<>? AND (duyet_id IS NULL OR duyet_id=?) AND NOT EXISTS(SELECT 1 FROM json_each(soan) WHERE value=?)', (x.user['id'],) * 3).fetchone()[0]
     return {'bai_cho': bai, 'cho_duyet': (r['hp'] if x.co('hm_duyet') else 0) + (r['khach'] if x.co('hm_khach') else 0), 'ke_hoach': r['lam'], 'ke_hoach_tre': r['tre']}
 
 

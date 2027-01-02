@@ -161,7 +161,7 @@ with May(0) as m:
     c.execute("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,tu,luc,tin) VALUES('yc',?,'yc:1','mkt-bien-tap','VIECNGUOIKHAC giao','x','x',?)", (MK, i))
     sach()
     noi(a, ai + 'Vì sao nên viết ngắn hơn?')
-    kt('tên việc người khác giao không gửi cho AI', GOI and 'giao' not in GOI[0]['than']['messages'][0]['content'].split('</viec_dang_giu>')[0], GOI)
+    kt('tên việc người khác giao không gửi cho AI', GOI and 'giao' not in GOI[0]['than']['messages'][0]['content'].split('</viec_da_bao>')[0], GOI)
 
     # ---------- Câu trả lời không mang đường dẫn ----------
     sach()

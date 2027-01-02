@@ -18,6 +18,7 @@ from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
 from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kho_mau, kiem_so, man_hay, ngay_dau, noi_bo, page_so, quy_trinh, quyen, sao_luu, tu_lam
+from crm import bao_duong as vong_nen
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.mot_lan import MotLan
@@ -298,7 +299,7 @@ class H(BaseHTTPRequestHandler):
             raise Loi('Hãy đăng nhập lại', 401)
         if can and not quyen.co(us, *can):
             raise Loi('Tài khoản của bạn chưa được mở chức năng này', 403)
-        if method == 'POST' and not mo and duong not in KHONG_GHI and not quyen.co(us, 'ghi'):
+        if method == 'POST' and not mo and duong not in KHONG_GHI and duong not in core.CHI_XEM and not quyen.co(us, 'ghi'):
             raise Loi('Tài khoản của bạn chỉ được xem, không sửa được dữ liệu', 403)
         return us
 
@@ -364,6 +365,7 @@ class H(BaseHTTPRequestHandler):
             elif method == 'GET' or u.path in CHI_DOC:
                 try:
                     with _xep_nang((dt_ or {}).get('n') or 0) if method == 'GET' and u.path.startswith(NANG) else _KHONG_CHO, core.doc() as db:
+                        db.nguoi_mo = True
                         kq, extra = chay(db)
                         cho_ghi = db.cho_ghi
                     core.ghi_sau(cho_ghi)
@@ -483,7 +485,7 @@ def ip_mang():
 
 
 def bao_duong():
-    """Gộp sẵn giao diện, rồi 6 giờ một lần cập nhật số liệu chọn chỉ mục."""
+    """Gộp sẵn giao diện, dò sẵn tỉnh, rồi vào vòng nền mỗi giờ (crm/bao_duong.py)."""
     if not giao_dien.GO_LOI:
         giao_dien.trang()
     try:  # dò sẵn tỉnh của các địa chỉ, để người đầu tiên mở Bản đồ, Chăm lại khách hàng khỏi chờ
@@ -493,14 +495,9 @@ def bao_duong():
             tinh_cua(a)
             if i % 200 == 0:
                 time.sleep(.01)  # nhường người đang dùng
-    except sqlite3.Error:
+    except Exception:  # lỗi ở đây mà thoát ra thì vòng nền không bao giờ chạy
         logging.exception('Dò sẵn tỉnh')
-    while True:
-        time.sleep(6 * 3600)
-        try:
-            core.bao_duong()
-        except sqlite3.Error:
-            logging.exception('Bảo dưỡng dữ liệu')
+    vong_nen.vong_lap()
 
 
 def main():

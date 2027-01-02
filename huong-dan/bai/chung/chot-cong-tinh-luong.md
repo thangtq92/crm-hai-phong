@@ -29,7 +29,9 @@ dai | Dải giờ của từng người | Bấm vào dòng để xem các lần 
 
 Lọc theo phòng thì thấy cả người kiêm nhiệm ở phòng đó, có nhãn riêng. Riêng Bảng lương chỉ hiện người có phòng chính là phòng đang lọc.
 
-Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay.
+Quản lý, Quản trị nhân sự và Chủ hệ thống sửa được giờ. Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Không ai tự sửa công của mình, trừ Chủ hệ thống, mà gửi đơn bổ sung giờ. Tháng đã chốt thì phải mở chốt trước. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay.
+
+Có người bấm Bắt đầu nhầm, ví dụ vào ngày nghỉ: bấm vào ngày đó, chọn [[Bỏ giờ của ngày này]], ghi lý do. Ngày đó hết thiếu giờ. Giờ đã bấm vẫn còn trong danh sách các lần chấm.
 
 Mục [[Lỗi và điểm danh]] gom mọi lỗi trong tháng theo từng người, xem bài [Điểm danh trong ca](diem-danh).
 
@@ -59,12 +61,12 @@ Tìm nhanh: gõ tên, chọn phòng hoặc dự án. Bấm chữ Công, Trễ, N
 
 1. Duyệt hết đơn đang chờ của tháng.
 2. Xử lý từng ngày thiếu giờ và ngày vắng chưa có đơn.
-3. Hết tháng thì nút [[Chốt công]] hiện ra. Bấm nút, đọc danh sách việc còn sót, rồi chốt.
+3. Hết tháng thì nút [[Chốt công]] hiện ra. Bấm nút, đọc danh sách việc còn sót. Xử lý hết rồi chốt. Vẫn muốn chốt khi còn đơn chờ hoặc ngày thiếu giờ thì phải ghi lý do.
 
 Chốt công rồi thì sửa ca làm không đổi công và lương của tháng đó nữa, kể cả khi lương chưa duyệt. Muốn tính theo ca mới thì Chủ hệ thống mở chốt, rồi chốt lại. Tháng chốt từ trước ngày 02/01/2027 chưa lưu lịch ca, nên trước khi duyệt lương tháng đó thì đừng sửa ca.
 
 :::luu-y
-Chốt xong thì giờ công, đơn từ và ngày lễ của tháng đó không đổi được nữa. Cần mở lại thì chỉ Chủ hệ thống làm được, và chỉ khi lương tháng đó chưa duyệt.
+Chốt xong thì giờ công, đơn từ và ngày lễ của tháng đó không đổi được nữa. Cần mở lại thì chỉ Chủ hệ thống làm được, và chỉ khi lương tháng đó chưa duyệt. Mở chốt thì bản lương đã trình bị hủy, chốt lại xong Kế toán phải trình lại.
 :::
 
 ## Tính lương, trình và duyệt
@@ -88,10 +90,27 @@ duyet | [[Duyệt lương]] | Duyệt xong thì nhân viên thấy phiếu lươ
 | Kế toán | Trả lương xong thì bấm [[Ghi ngày trả]] |
 
 - Màn báo [[Cần xử lý trước khi trình]] thì bấm từng dòng để xử lý, ví dụ người chưa có mức lương.
-- [[Tải Excel]] tải đúng phòng đang lọc, tên tệp ghi rõ phòng. Cần cả công ty thì chọn Tất cả phòng trước.
+- [[Tải Excel]] tải đúng phòng đang lọc, tên tệp ghi rõ phòng. Cần cả công ty thì chọn Tất cả phòng trước. Mỗi lần tải bảng công, bảng lương có một dòng trong Nhật ký, mục Việc đã làm: ai tải, tháng nào, lúc nào.
 - Trên điện thoại, Cách tính, Mức đóng và Tải Excel nằm trong nút ba gạch ở đầu màn.
-- Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ.
-- Sửa số sau khi trình thì phải trình lại.
+- Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ. Tháng đã duyệt lương thì không đổi mức lùi về tháng đó được.
+- Không ai tự nhập mức lương, khoản thưởng của mình. Việc này nhờ Chủ hệ thống.
+- Chủ hệ thống duyệt thẳng được, không cần chờ Kế toán trình.
+- Duyệt rồi mới thấy sai thì Giám đốc hoặc Chủ hệ thống bấm [[Mở lại]], ghi lý do. Phiếu lương tạm ẩn với nhân viên tới khi duyệt lại.
+
+### Tiền làm thêm giờ
+
+Chỉ tính khi có đơn Làm thêm giờ đã duyệt. Tiền một giờ nhân với mức của ngày hôm đó:
+
+| Làm thêm vào | Mức đặt sẵn |
+|---|---|
+| Ngày thường | {{trung_tam/ns_luong.py:QUY_DINH[0][1][tl_thuong]}}% |
+| Ngày nghỉ trong tuần | {{trung_tam/ns_luong.py:QUY_DINH[0][1][tl_nghi]}}% |
+| Ngày lễ | {{trung_tam/ns_luong.py:QUY_DINH[0][1][tl_le]}}% |
+
+Kế toán và Chủ hệ thống xem, đổi mức ở [[Mức đóng, mức thuế]], không đặt thấp hơn mức đặt sẵn được.
+
+- Sửa số của bất kỳ ai sau khi trình thì phải trình lại, kể cả khi tổng cả công ty không đổi. Màn nêu tên người đã đổi, và Giám đốc chưa duyệt được. Bảng trình từ bản CRM cũ cũng phải trình lại một lần.
+- Làm thêm vào ngày lễ trùng ngày nghỉ tuần: lúc đầu tính như ngày nghỉ. Kế toán xem luật, mở Mức đóng, bấm nút xác nhận rồi chọn tháng bắt đầu, CRM điền sẵn tháng đang chạy. Từ tháng đó tính theo mức ngày lễ. Không chọn được tháng đã duyệt lương. Tháng đã duyệt giữ nguyên. Chưa xác nhận thì màn ghi [[Chờ kế toán xác nhận]].
 
 :::luu-y
 CRM chỉ ghi nhận ngày trả, không chuyển tiền. Kế toán vẫn chuyển khoản như thường.

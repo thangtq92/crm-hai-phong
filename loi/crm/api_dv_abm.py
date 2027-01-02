@@ -1,6 +1,6 @@
 """API Khách mục tiêu (ABM) của dự án Dịch vụ, chỉ dùng nội bộ. Luật ở dv_abm.py, dv_abm_cham.py, dv_abm_tra.py, dv_abm_nhap.py; câu đọc ở dv_abm_doc.py. Dùng chung quyền màn với Chiến dịch."""
 from . import core, dv_abm as A, dv_abm_cham as C, dv_abm_doc as doc, dv_abm_nhap as nhap, dv_abm_tra as T, dv_mkt as M
-from .core import Loi, route
+from .core import Loi, chuoi, route
 
 MAN = 'chien-dich'
 core.LON |= {'/api/dv/abm/nhap/xem'}
@@ -62,7 +62,9 @@ def bo(x):
 
 @route('POST', '/api/dv/abm/loi', quyen=MAN)
 def loi(x):
-    M.loi_ghi(x, 'abm', A.lay(x, x.body.get('id'))['id'])
+    k = A.lay(x, x.body.get('id'))
+    A.cam_lien_he((chuoi(x.body.get('nd'), 2000) if isinstance(x.body.get('nd'), str) and len(x.body['nd']) <= 2000 else '', ''))  # dài quá thì loi_ghi báo
+    M.loi_ghi(x, 'abm', k['id'])
 
 
 @route('POST', '/api/dv/abm/nguoi', quyen=MAN)

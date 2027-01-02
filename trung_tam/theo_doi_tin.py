@@ -2,7 +2,7 @@
 Bốn mức: cho (chưa tới máy), nhan (tới máy, chưa mở), xem (đã xem, chưa xử lý), lam (đang làm việc, chờ duyệt), xong."""
 import datetime as dt
 
-from . import cai_dat_ht, giao_viec, gio_nghi, nen, thong_bao
+from . import cai_dat_ht, giao_viec, gio_nghi, nen, thong_bao, viec_han
 from . import ns_nen as N
 from .gui_tin import GUI, ban_tin
 from .nen import Loi, bay_gio, ghi, lui_ngay, one, route, rows
@@ -42,7 +42,7 @@ def _loc(x):
 
 # Các con đếm dùng chung cho ô số, theo người, theo phòng
 _DEM = f"""COUNT(*) tong,SUM({_MUC}='cho') cho,SUM({_MUC}='nhan') nhan,SUM({_MUC}='xem') xem,SUM({_MUC}='lam') lam,SUM({_MUC}='xong') xong,COALESCE(SUM(v.tt<2 AND v.han<?),0) tre,
-    SUM(i.xem<>'') co_xem,COALESCE(SUM(CASE WHEN i.xem<>'' THEN (julianday(i.xem)-julianday(i.gui))*1440 END),0) phut_xem,COALESCE(SUM(v.tt=3),0) viec_xong,COALESCE(SUM(v.tt=3 AND {giao_viec.DUNG_HAN}),0) dung_han"""
+    SUM(i.xem<>'') co_xem,COALESCE(SUM(CASE WHEN i.xem<>'' THEN (julianday(i.xem)-julianday(i.gui))*1440 END),0) phut_xem,COALESCE(SUM(v.tt=3),0) viec_xong,COALESCE(SUM(v.tt=3 AND {viec_han.DUNG}),0) dung_han"""
 
 
 @route('GET', '/tt/api/gui-tb/theo-doi', vai=GUI)

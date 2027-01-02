@@ -4,7 +4,7 @@ hoi: Xem báo cáo bản đồ ở đâu, tỉnh nào mang về nhiều tiền, 
 tom: Bản đồ cho thấy tiền thu, tỷ lệ hoàn và thời gian giao của từng tỉnh. Cần số chính xác thì mở Bảng số.
 ai: quanly, giam_doc, truong_nhom
 man: ban-do
-tep: loi/web/js/ban-do.js, loi/web/js/ban-do-3d.js, loi/crm/ban_do.py, loi/crm/api_ban_do.py
+tep: loi/web/js/ban-do.js, loi/web/js/ban-do-3d.js, loi/crm/ban_do.py, loi/crm/api_ban_do.py, trung_tam/api_ban_do.py
 tiep: so-hay-hoan, don-dang-o-dau, vi-sao-so-khac-nhau
 ---
 Cùng một món hàng, có tỉnh giao là nhận, có tỉnh hoàn liên tục. Màn Bản đồ giao hàng chỉ ra những nơi đó để bạn biết chỗ nào nên bán thêm, chỗ nào cần gọi xác nhận kỹ trước khi gửi.
@@ -42,6 +42,21 @@ hoan | Tên cột | Bấm vào [[Tiền thu]], [[Tỷ lệ hoàn]] để xếp t
 :::
 
 Có thể lọc riêng một kênh bán hoặc một hãng giao ngay trên bảng.
+
+## Xem bản đồ của mọi dự án
+
+Ở khu Quản trị, nhóm Điều hành cũng có màn Bản đồ giao hàng, gộp các dự án bán hàng vào một chỗ.
+
+:::hinh ban-do-chung Chọn tất cả hoặc một dự án
+xem | Ba thẻ | Bản đồ, [[Bảng số]] và [[Nguồn số]].
+ky | Khoảng ngày | Dùng chung cho mọi dự án.
+da | [[Tất cả dự án]] | Bấm tên một dự án để xem riêng dự án đó.
+tien | Tiền thu | Cộng các dự án đang chọn.
+hoan | Tỷ lệ hoàn | Tính trên các dự án đang chọn.
+chay | Tốc độ chạy | Xem xe hàng chạy nhanh hay chậm.
+:::
+
+Chủ hệ thống thấy mọi dự án bán hàng. Lãnh đạo, Kế toán chỉ thấy dự án mình tham gia. Dự án nào chưa lấy được số thì màn ghi rõ tên, tổng chưa gồm dự án đó.
 
 ## Khi thấy số lạ
 

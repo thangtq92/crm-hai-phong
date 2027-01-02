@@ -160,6 +160,30 @@ DEM[:] = [0, 0]; TT['cho'] = 2.4; td = time.time(); l = t.lay_so(ng(-1), ng(-1))
 TT['cho'] = 0; HOI.clear(); TT['loi'] = (400, dict(code=17, message='limit'), 'act_'); ra['gioi_han'] = [t.lay_so(ng(-1), ng(-1)), len(HOI)]; TT['loi'] = None
 t.ghi_fb = goc_keo
 with core.LOCK: ghi_cau_hinh(db, 'ads_that', {**c0, 'dung': ''}); db.commit()
+# Một tài khoản hỏng lâu: chạy đúng vòng nền, mỗi lượt cách nhau 16 phút
+class HetVong(BaseException): pass
+def vong(phut=16):
+    lui = lambda s: (__import__('datetime').datetime.fromisoformat(s) - __import__('datetime').timedelta(minutes=phut)).isoformat(timespec='seconds') if s else s
+    c = cau_hinh(db, 'ads_that'); ghi_ch(kiem_luc=lui(c.get('kiem_luc', '')), luc_tk={i: lui(l) for i, l in c.get('luc_tk', {}).items()}); HOI.clear(); dem_ngu, that = [0], t.time
+    class Gio:
+        time = staticmethod(that.time)
+        @staticmethod
+        def sleep(s):
+            dem_ngu[0] += s == 60
+            if dem_ngu[0] > 1: raise HetVong
+    t.time = Gio
+    try: t._vong_lap()
+    except HetVong: pass
+    finally: t.time = that
+    hoi = {}
+    for h in HOI:
+        if h[0].endswith('/insights') and 'after' not in h[1]:
+            r = json.loads(h[1]['time_range']); hoi.setdefault(h[0][5:8], set()).add((core.dt.date.fromisoformat(r['until']) - core.dt.date.fromisoformat(r['since'])).days + 1)
+    return {k: max(v) for k, v in hoi.items()}
+TT['loi'] = (400, dict(code=100, message='x'), 'act_222'); t.lay_so(); ghi_ch(dem='', dem_tk={})
+ra['vong_hong'] = [vong() for _ in range(5)]; c = cau_hinh(db, 'ads_that'); ra['vong_loi'] = [c['loi'], [(h['id'], h['lan']) for h in c['hong']], t.ngay_du(db) == ng(-1)]
+TT['loi'] = None; ra['vong_lai'] = [vong(), cau_hinh(db, 'ads_that')['loi'], cau_hinh(db, 'ads_that')['hong'], vong(61), vong(16)]
+ghi_ch(dem=ng(-1), dem_tk={'111': ng(-1), '222': ng(-1)}); ra['vong_mai'] = [vong(61), vong(61)]
 t.lay_so(ng(-50), ng(-45)); ra['lui'] = cau_hinh(db, 'ads_that')['dau'] == ng(-50) and json.loads([h for h in HOI if h[0].endswith('/insights')][-1][1]['time_range'])['until'] >= ng(-30)
 goi(t.chon_tk, body=dict(tk=['111'])); ra['bo_tk'] = [db.execute("SELECT COUNT(*) FROM fb_qc_ngay WHERE camp_id='c2'").fetchone()[0], db.execute("SELECT bat FROM fb_camp WHERE id='c2'").fetchone()[0]]
 # Tạm dùng số của POS Cake khi không có khóa Facebook
@@ -250,6 +274,11 @@ ok('10 tài khoản lấy cùng lúc tối đa 4, ghi lần lượt một luồn
 ok('Facebook báo giới hạn thì thôi hỏi tiếp', 'giới hạn' in d['gioi_han'][0] and d['gioi_han'][1] <= 8, d['gioi_han'])
 ok('lịch tự lấy', d['moc'] == [True, False, False], d['moc'])
 ok('lấy khoảng cũ thì lấy liền, không hở ngày', d['lui'])
+h_ = d['vong_hong']
+ok('một tài khoản hỏng: 5 lượt thử lại, tài khoản tốt chỉ đọc 28 ngày một lần', [r.get('111') for r in h_].count(28) == 1 and sum('111' in r for r in h_) == 1, h_)
+ok('tài khoản hỏng vẫn được thử lại mỗi lượt, giữ lời báo và số lần hỏng', all(r.get('222') == 28 for r in h_) and d['vong_loi'][0] and d['vong_loi'][1] == [['222', 6]] and d['vong_loi'][2], (h_, d['vong_loi']))
+ok('tài khoản sống lại: bù 28 ngày riêng nó, hết báo lỗi, sau đó theo nhịp mỗi giờ 3 ngày', d['vong_lai'] == [{'222': 28}, '', [], {'111': 3, '222': 3}, {}], d['vong_lai'])
+ok('sang ngày mới mọi tài khoản đọc lại 28 ngày đúng một lần', d['vong_mai'] == [{'111': 28, '222': 28}, {'111': 3, '222': 3}], d['vong_mai'])
 ok('bỏ tài khoản thì bỏ số', d['bo_tk'] == [0, 0], d['bo_tk'])
 ok('chưa có Facebook: tạm dùng tiền chi của POS Cake', d['pos'] == ['', 30, 1000, 5, 'pos'], d['pos'])
 ok('có Facebook thì bỏ số tạm', d['bo_tam'] == [0, 210000], d['bo_tam'])

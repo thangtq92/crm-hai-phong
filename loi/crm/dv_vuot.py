@@ -2,6 +2,8 @@
 
 Hai loại: 'ky' là cam kết đã giao nhiều hơn số hai bên chốt trong một kỳ; 'hm' là hạng mục đang mở không gắn điều khoản nào còn hiệu lực.
 Mỗi việc cần một quyết định: nhận làm thêm, từ chối, hoặc báo phí. CRM chỉ ghi lại quyết định, không tự bỏ việc, không tự báo giá. Phần vượt tăng thêm sau khi quyết thì phải quyết lại."""
+import json
+
 from . import dich_vu as dv, dv_hd_ky as K, dv_ht as H, dv_mkt as M, nhan
 from .core import Loi, bay_gio, chuoi, cong_ngay, doc_int, ngay_vn, nhat_ky, rows
 
@@ -14,9 +16,9 @@ def _ky(d):
     return d['qua'] + ([d['o_nay']] if d['o_nay'] and d['o_nay'] not in d['qua'] else [])
 
 
-def tat(db):
-    """Mọi việc vượt phạm vi, việc mới trước. Chưa có điều khoản phạm vi nào hiệu lực thì chưa có gì để so nên không kể hạng mục."""
-    ds, theo, _ = K.tat(db)
+def tat(db, tinh=None):
+    """Mọi việc vượt phạm vi, việc mới trước. tinh: kết quả K.tat(db) nơi gọi đã có sẵn, khỏi tính lại. Chưa có điều khoản phạm vi nào hiệu lực thì chưa có gì để so nên không kể hạng mục."""
+    ds, theo = (tinh or K.tat(db))[:2]
     ra = [dict(loai='ky', doi_id=o['dk_id'], ky=o['ky'], ma=d['id'], ten=d['ten'], so=o['vuot'], han='', lam_id=d['lam_id'], tu_khach=False,
                chu=f"{H.ten_ky(o['ky'])}: giao {K.gon(o['giao'])}, cam kết {K.gon(o['cam'])}, vượt {K.gon(o['vuot'])} {d['don_vi']}".strip())
           for d in ds if d['ben'] != 'khach' for o in _ky(d)[::-1] if o['vuot'] > 0]
@@ -24,11 +26,11 @@ def tat(db):
     if pv:
         con = {c['id'] for d in ds for c in K.chuoi_ban(d, theo, True)}
         # yêu cầu đã nhận là ngoài phạm vi thì lúc nhận đã có người duyệt quyết kèm lý do
+        # lọc ngay ở câu đọc nên không cần cắt số dòng: trên 1.000 hạng mục mở vẫn đếm đủ
         for h in rows(db.execute("""SELECT h.id,h.ten,h.dk_id,h.lam_id,h.han,h.yc_id FROM dv_hm h LEFT JOIN dv_yc y ON y.id=h.yc_id AND y.bo=0
-                WHERE h.bo=0 AND h.tt<3 AND h.ben='hp' AND COALESCE(y.pham_vi,'')<>'ngoai' ORDER BY h.yc_id IS NULL,h.id DESC LIMIT 1000""")):
-            if h['dk_id'] not in con:
-                ra.append(dict(loai='hm', doi_id=h['id'], ky='', ma=h['id'], ten=h['ten'], so=0, han=h['han'], lam_id=h['lam_id'], tu_khach=bool(h['yc_id']),
-                               chu='Điều khoản đang gắn không còn hiệu lực' if h['dk_id'] else 'Khách yêu cầu, chưa gắn điều khoản nào' if h['yc_id'] else 'Chưa gắn điều khoản nào'))
+                WHERE h.bo=0 AND h.tt<3 AND h.ben='hp' AND COALESCE(y.pham_vi,'')<>'ngoai' AND (h.dk_id IS NULL OR h.dk_id NOT IN(SELECT value FROM json_each(?))) ORDER BY h.yc_id IS NULL,h.id DESC""", (json.dumps(sorted(con)),))):
+            ra.append(dict(loai='hm', doi_id=h['id'], ky='', ma=h['id'], ten=h['ten'], so=0, han=h['han'], lam_id=h['lam_id'], tu_khach=bool(h['yc_id']),
+                           chu='Điều khoản đang gắn không còn hiệu lực' if h['dk_id'] else 'Khách yêu cầu, chưa gắn điều khoản nào' if h['yc_id'] else 'Chưa gắn điều khoản nào'))
     da = {(r['loai'], r['doi_id'], r['ky']): r for r in rows(db.execute('SELECT loai,doi_id,ky,quyet,ly_do,so,boi,luc FROM dv_vuot'))}
     for v in ra:
         q = da.get((v['loai'], v['doi_id'], v['ky']))
@@ -40,6 +42,9 @@ def tat(db):
 def ds(x):
     het, loc = tat(x.db), x.q.get('loc') or 'cho'
     M.doc_chon(loc, LOC, 'Bộ lọc')
+    if loai := x.q.get('loai') or '':
+        M.doc_chon(loai, ('ky', 'hm'), 'Loại việc')
+        het = [v for v in het if v['loai'] == loai]
     chon, (moi, trang) = [v for v in het if (v['quyet'] or 'cho') == loc], M.trang(x.q)
     return {'ds': chon[(trang - 1) * moi:trang * moi], 'tong': len(chon), 'trang': trang, 'moi': moi, 'so': {k: sum((v['quyet'] or 'cho') == k for v in het) for k in LOC}, 'sua': x.co('hm_duyet') and x.co('ghi')}
 
@@ -67,9 +72,9 @@ def quyet(x, b):
     nhat_ky(x.db, x.user['id'], ten, v['ten'])
 
 
-def can_nhac(db):
+def can_nhac(db, tinh=None):
     """Mã việc cần báo người duyệt: cam kết làm vượt, và việc khách yêu cầu mà chưa gắn điều khoản. Hạng mục mình tự đặt ra chỉ hiện trên màn, không kêu chuông."""
-    return [f"{v['loai']}{v['doi_id']}" + (f":{v['ky']}:{K.gon(v['so'])}" if v['ky'] else '') for v in tat(db) if not v['quyet'] and (v['loai'] == 'ky' or v['tu_khach'])]
+    return [f"{v['loai']}{v['doi_id']}" + (f":{v['ky']}:{K.gon(v['so'])}" if v['ky'] else '') for v in tat(db, tinh) if not v['quyet'] and (v['loai'] == 'ky' or v['tu_khach'])]
 
 
 # ---------- Mời gia hạn ----------

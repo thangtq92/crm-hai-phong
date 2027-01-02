@@ -25,8 +25,9 @@ def ds_mc(x):
 
 @route('GET', '/api/dv/mc/mot', quyen='ho-so-da')
 def mot_mc(x):
-    """?id=khóa phần → một phần, kèm ban [{pb, tt, nguon, ly_do, boi, luc}], lich_su, khach [tên người phía khách để chọn khi chốt]"""
-    return mc.mot(x.db, x.q.get('id')) | {'sua': x.co('hs_sua'), 'chot': x.co('hs_chot'), 'duoc_chia': x.co('dt_moi'), 'khach': [d['ten'] for d in ht.ds_dt(x.db)] if x.co('hs_chot') else []}
+    """?id=khóa phần → một phần, kèm ban [{pb, tt, nguon, ly_do, boi, luc}], lich_su, khach [tên người phía khách], khach_chot [{id, ten, vai}: người phía khách chọn được khi chốt], tu_chot {duoc, mot_minh, ai [mã người chốt được]}"""
+    r = mc.mot(x.db, x.q.get('id'))
+    return r | {'tu_chot': mc.tu_chot(x.db, r['boi'], x.user['id']), 'khach_chot': mc.khach_chot(x.db) if x.co('hs_chot') else [], 'sua': x.co('hs_sua'), 'chot': x.co('hs_chot'), 'duoc_chia': x.co('dt_moi'), 'khach': [d['ten'] for d in ht.ds_dt(x.db)] if x.co('hs_chot') else []}
 
 
 @route('GET', '/api/dv/mc/khac', quyen='ho-so-da')

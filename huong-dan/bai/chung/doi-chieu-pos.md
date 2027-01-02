@@ -4,7 +4,7 @@ hoi: Vì sao số ở POS Cake và CRM khác nhau?
 tom: Màn Đối chiếu chỉ ra đúng đơn nào lệch, lệch chỗ nào. Màn Đồng bộ cho biết đơn nào chưa sang được và nên làm gì.
 ai: quanly, giam_doc
 man: pos-doi-chieu, dong-bo
-tep: loi/web/js/pos-doi-chieu.js, loi/web/js/pos-dc-don.js, loi/crm/api_pos_doi_chieu.py, loi/crm/nguon/dc_so.py, loi/crm/nguon/dc_vi_sao.py, loi/crm/nguon/dc_theo.py, loi/web/js/dong-bo.js, loi/crm/api_day.py, loi/crm/nguon/pk_dua.py, loi/web/js/di-don.js, loi/web/js/ket-noi.js
+tep: loi/web/js/pos-doi-chieu.js, loi/web/js/pos-dc-don.js, loi/crm/api_pos_doi_chieu.py, loi/crm/nguon/dc_so.py, loi/crm/nguon/dc_vi_sao.py, loi/crm/nguon/dc_theo.py, loi/web/js/dong-bo.js, loi/crm/api_day.py, loi/crm/nguon/pk_dua.py, loi/web/js/di-don.js, loi/web/js/ket-noi.js, loi/web/js/pos-ban.js
 tiep: noi-pos-cake, vi-sao-so-khac-nhau, ton-kho-dut-hang
 ---
 Hai nơi ra hai số doanh thu thì không ai dám quyết. Thay vì ngồi dò từng dòng, để CRM so từng đơn và chỉ ra đúng đơn cần sửa.
@@ -57,6 +57,21 @@ Mỗi bảng đếm một thứ. Cần biết đơn nào lệch thì dùng màn 
 | Màn Đối chiếu POS | Mọi đơn, gồm cả đơn hủy, đơn hoàn | Tổng tiền đơn, gồm phí giao, không tính đơn hủy, đơn hoàn |
 | Màn Kết nối, tab Đối chiếu | Đơn không hủy, không hoàn, gồm cả đơn chưa xác nhận | Tổng tiền đơn, gồm phí giao |
 | Báo cáo Nguồn bán, khối So với thống kê POS Cake | Đơn đã xác nhận, không hủy, không hoàn | Tiền hàng sau giảm giá, chưa gồm phí giao |
+
+## Đọc tab Nguồn bán
+
+Báo cáo, tab Nguồn bán cho biết đơn đến từ cửa hàng nào, trang nào, quảng cáo nào. Người xem được tab Hiệu quả thì xem được tab này.
+
+:::hinh bc-nguon-ban Từ tổng doanh số tới từng nguồn đơn
+cu | [[Tính cả đơn trước lúc nối]] | Bật lên thì gồm cả đơn cũ. Đơn cũ có thể thiếu nguồn.
+ds | [[Doanh số lên đơn]] | Tiền của đơn đã lên, kể cả đơn chưa giao. Không tính đơn hủy, đơn hoàn.
+giao | [[Đã giao thành công]] | Phần đã tới tay khách.
+bo | [[Hủy trên đơn lên]], [[Hoàn trên đơn lên]] | Phần mất đi, tính trên số đơn đã lên.
+chieu | [[Đơn đến từ đâu]] | Đổi giữa cửa hàng, trang, nguồn, chiến dịch, quảng cáo, bài viết, người làm quảng cáo.
+xep | Cách xếp | Mặc định doanh số cao đứng trước.
+:::
+
+Kéo xuống có khối [[Chi quảng cáo]] và khối [[So với thống kê POS Cake]]. Dự án chưa nối POS Cake thì chưa biết đơn đến từ trang hay quảng cáo nào.
 
 ## Lệch kiểu nào thì làm gì
 

@@ -83,7 +83,7 @@
     const cong = () => veCong(d, id, p); cong();
     on(d, 'click', '[data-hm]', h => { d.dong(); Dv.mo(+h.dataset.hm); });
     on(d, 'click', '[data-sua]', async () => { const n = await api.get('/api/dv/phoi/nguoi').catch(e => App.toast(e.message, 'loi')); if (n?.vai) suaDt(p(), n.vai, async () => { await lai(); await cong(); }); });
-    on(d, 'click', '[data-bo]', () => Mk.boMuc(p().ten, '/api/dv/phoi/dt/bo', id, p().viec.length ? `${p().viec.length} việc đang chờ người này sẽ thành chưa rõ ai. Người này không vào được cổng đối tác nữa.` : 'Người này không vào được cổng đối tác nữa.', async () => { d.dong(); await App.lamMoi(); }));
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(p().ten, '/api/dv/phoi/dt/bo', id, p().viec.length ? `${p().viec.length} việc đang chờ người này sẽ thành chưa rõ ai. Người này không vào được cổng đối tác nữa.` : 'Người này không vào được cổng đối tác nữa.', async () => { d.dong(); await App.lamMoi(); }, p().updated));
   });
   /* Cổng đối tác: mời, thu hồi, tạo lại link, xem như khách. Trung tâm giữ tài khoản của khách, dự án chỉ cho biết ai được quản lý. Phần mềm không tự gửi link đi đâu */
   const veCong = async (d, id, p) => {
@@ -103,7 +103,22 @@
       cong: async b => { if (await App.hoi(c.mo ? 'Tắt cổng đối tác?' : 'Bật cổng đối tác?', { nut: c.mo ? 'Tắt cổng' : 'Bật cổng', nguy: c.mo, giaiThich: c.mo ? 'Mọi người phía khách ở mọi dự án bị đăng xuất ngay và không vào lại được cho tới khi bật.' : 'Người có link mời sẽ vào được từ internet. Họ chỉ thấy phần đã chia sẻ. Áp dụng cho mọi dự án dịch vụ.' })) await App.lam(b, async () => { await goi('cong', { bat: !c.mo }); await veCong(d, id, p); }, c.mo ? 'Đã tắt cổng' : 'Đã bật cổng'); },
       thu: async b => { if (await App.hoi(`Thu hồi quyền của ${p().ten}?`, { nut: 'Thu hồi', nguy: true, giaiThich: 'Người này bị đăng xuất ngay và link đã gửi không dùng được nữa. Lời duyệt, yêu cầu cũ vẫn giữ.' })) await App.lam(b, async () => { await goi('thu-hoi'); await veCong(d, id, p); }, 'Đã thu hồi'); } };
     for (const b of $$('[data-c]', noi)) b.addEventListener('click', () => lam[b.dataset.c](b));
-    $('[data-c-tien]', noi).addEventListener('change', async e => { const o2 = e.target, bat = o2.checked; if (bat && !await App.hoi('Cho khách xem số tiền?', { nut: 'Cho xem', giaiThich: 'Giá trị hợp đồng, điều khoản thanh toán và link bản hợp đồng sẽ hiện ở cổng.' })) return void (o2.checked = false); if (!await App.lam(o2, () => goi('tien', { bat }), bat ? 'Khách đã xem được số tiền' : 'Đã ẩn số tiền')) o2.checked = !bat; });
+    /* Bật tiền: xác nhận kèm dấu bản của từng mục trong hộp. Mục đổi tiếp lúc hộp đang mở thì máy chủ trả 409, hỏi lại bằng danh sách mới */
+    const mucDoi = r => html`<br><a href="#hop-dong?${r.loai === 'dk' ? 'dk' : 'mo'}=${r.id}" target="_blank" rel="noopener">${r.loai === 'dk' ? 'Điều khoản' : 'Hợp đồng'}: ${r.ten}</a>${r.loai === 'dk' ? (r.nd ? html`<br>${r.nd.length < 300 ? r.nd : r.nd + '…'}` : '') : html`<br>Giá trị: ${r.an_tien ? 'bạn chưa được xem' : r.tien == null ? 'chưa nhập' : fmt.tien(r.tien)}${r.link ? html`, <a href="${r.link}" target="_blank" rel="noopener noreferrer">link bản hợp đồng</a>` : ''}`}`;
+    const hoiTien = (doi, lech) => App.hoi('Cho khách xem số tiền?', { nut: doi.length ? 'Đã xem lại, cho xem' : 'Cho xem', giaiThich: html`${lech ? html`<b>Có mục vừa được sửa tiếp nên chưa bật. Dưới đây là số mới nhất.</b><br><br>` : ''}Giá trị hợp đồng, điều khoản thanh toán và link bản hợp đồng sẽ hiện ở cổng.${doi.length ? html`<br><br><b>${doi.length} mục đã sửa số hoặc link từ lần chia gần nhất, khách sẽ thấy bản mới:</b>${doi.map(mucDoi)}<br><br>Mở từng mục, đọc lại rồi hãy bấm.` : ''}` });
+    $('[data-c-tien]', noi).addEventListener('change', async e => {
+      const o2 = e.target, bat = o2.checked; let doi = c.tien_doi || [], lech = false;
+      do {
+        if (bat && !await hoiTien(doi, lech)) { o2.checked = false; break; }
+        lech = false;
+        const xong = await App.lam(o2, async () => {
+          try { await goi('tien', { bat, xac_nhan: Object.fromEntries(doi.map(r => [r.khoa, r.dau_ban])) }); } catch (er) { if (er.ma !== 409 || !bat) throw er; doi = (await api.get('/tt/api/doi-tac', chung)).tien_doi || []; lech = true; }
+          if (!lech) App.toast(bat ? 'Khách đã xem được số tiền' : 'Đã ẩn số tiền');
+        });
+        if (!xong) o2.checked = !bat;
+      } while (lech);
+      await veCong(d, id, p);
+    });
   };
   /* Link chỉ hiện đúng một lần này: máy chủ chỉ giữ mã băm */
   const hienLink = (ten, link, r) => { const m = App.modal({ tieuDe: r.dat_lai ? 'Link đặt lại mật khẩu' : `Link mời ${ten}`, than: html`<p>Chép link rồi tự gửi cho ${ten}. Dùng một lần, hết hạn sau ${r.gio} giờ, và chỉ hiện ở đây một lần.</p><textarea readonly rows="3" class="ph-link" aria-label="Link">${link}</textarea><button type="button" class="nut chinh" data-chep>${icon('chep')}Chép link</button>` }); on(m, 'click', '[data-chep]', () => App.chep(link, 'Đã chép link')); $('textarea', m).addEventListener('focus', e => e.target.select()); };

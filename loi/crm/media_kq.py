@@ -2,7 +2,7 @@
 import json
 from urllib.parse import urlsplit
 
-from . import du_an, media_nghe, media_tep, media_viec
+from . import du_an, media_kb, media_nghe, media_tep, media_viec
 from . import media as M
 from .core import Loi, bay_gio, chen, chuoi, doc_gio, doc_int, doc_ngay, hom_nay, nhat_ky, one, rows, sua
 
@@ -125,11 +125,13 @@ def doc_nguon(d):
 
 
 def duyet(x, b):
-    """{id: mã phiên bản, nguon}: duyệt video. Phải có link xem được và trả lời đủ bảng nguồn. -> {nhac}: lời duyệt đã ghi nhưng chưa tự tạo được bài nháp."""
+    """{id: mã phiên bản, nguon}: duyệt video. Người làm không tự duyệt, cùng điều kiện với kịch bản. Phải có link xem được và trả lời đủ bảng nguồn. -> {nhac}: lời duyệt đã ghi nhưng chưa tự tạo được bài nháp."""
     k, v = lay(x, b.get('id'))
     db, uid = x.db, x.user['id']
     if v['buoc'] != M.XEM or k['tt'] != CHO:
         raise Loi('Phiên bản này không còn chờ duyệt', 409)
+    if media_kb.tu_lam(x, k['boi'], v):
+        raise Loi('Người làm, người tạo và người đang giữ không tự duyệt video của mình. Nhờ người duyệt khác', 403)
     if not k['link']:
         raise Loi('Phiên bản này chưa có link video nên chưa duyệt được')
     nguon = doc_nguon(b.get('nguon'))
@@ -200,7 +202,7 @@ def tao_bai(x, k, v, b):
     ngay, gio = doc_ngay(b.get('ngay') or v['han'], 'Ngày đăng', False), doc_gio(b.get('gio'))
     if du_an.DV:
         from . import dv_bai
-        i = dv_bai.luu(x, dict(ten=v['ten'], kenh=KENH_DV.get(v['kenh']) or KENH_DV.get(media_nghe.KENH.get(v['kenh'], {}).get('nen'), 'khac'), nd=cap or v['thong_diep'], thiet_ke=k['link'], ghi_chu=ghi_chu.strip(), viet_id=v['giu_id'], ngay=ngay, gio=gio))
+        i = dv_bai.luu(x, dict(ten=v['ten'], kenh=KENH_DV.get(v['kenh']) or KENH_DV.get(media_nghe.KENH.get(v['kenh'], {}).get('nen'), 'khac'), nd=cap or v['thong_diep'], thiet_ke=k['link'], ghi_chu=ghi_chu.strip(), viet_id=v['giu_id'], ngay=ngay, gio=gio), may=not cap)  # tự viết chữ đăng kèm thì là người soạn
     else:
         i = _bai_ban_le(db, uid, v, k, b.get('kenh'), cap, f"{ngay}T{gio or '09:00'}" if ngay else '', ghi_chu.strip())
     sua(db, 'md_kq', k['id'], dict(lich_id=i, lich_luc=bay_gio()))

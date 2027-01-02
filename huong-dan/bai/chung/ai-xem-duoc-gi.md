@@ -81,5 +81,5 @@ them | Nút ba chấm | Sửa vai trò, hoặc khóa tài khoản và giao khác
 :::
 
 :::luu-y
-Nhân viên nói thiếu màn hình hay thiếu số thì xem vai trò trước. Phần lớn là do quyền, không phải phần mềm mất dữ liệu. Người nghỉ việc thì khóa tài khoản ngay trong ngày. Khóa ở dự án thì phải mở lại ở dự án, mở ở Trung tâm không tự mở theo.
+Nhân viên nói thiếu màn hình hay thiếu số thì xem vai trò trước. Phần lớn là do quyền, không phải phần mềm mất dữ liệu. Người nghỉ việc thì ghi ngày làm cuối ở hồ sơ nhân viên, hết ngày đó CRM tự khóa tài khoản. Cần chặn sớm hơn thì khóa tay. Khóa ở dự án thì phải mở lại ở dự án, mở ở Trung tâm không tự mở theo.
 :::

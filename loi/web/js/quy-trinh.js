@@ -50,9 +50,10 @@
     const d = await api.get('/api/quy_trinh');
     /* Màn vẽ lại khi đang sửa dở thì giữ chỗ đang sửa */
     if (!(S && S.form?.isConnected && khac() && S.goc.phien === d.phien)) S = tuGoc(d);
-    ve(el, html`${App.khachRoi(d.ngoai)}<form class="qt-form" novalidate><div class="nhac qt-ghi">${icon('lich')}<span><b>Bấm vào một mốc để sửa.</b> Lịch nhắc, Việc hôm nay, Chia khách cũ và báo cáo đổi theo. Khách mua đơn mới thì tính lại từ đầu. Chỉ áp dụng cho lịch tạo từ lúc lưu${d.dang_cho ? `, ${fmt.so(d.dang_cho)} việc đã lên lịch giữ nguyên ngày` : ''}.</span></div>
+    ve(el, html`<div data-roi></div><form class="qt-form" novalidate><div class="nhac qt-ghi">${icon('lich')}<span><b>Bấm vào một mốc để sửa.</b> Lịch nhắc, Việc hôm nay, Chia khách cũ và báo cáo đổi theo. Khách mua đơn mới thì tính lại từ đầu. Chỉ áp dụng cho lịch tạo từ lúc lưu${d.dang_cho ? `, ${fmt.so(d.dang_cho)} việc đã lên lịch giữ nguyên ngày` : ''}.</span></div>
       <div class="qt-hai" data-hai></div>
       <div class="cai-dat-luu" hidden><span>Có thay đổi chưa lưu</span><button type="button" class="nut" data-bo-doi>Bỏ thay đổi</button><button class="nut chinh">Lưu</button></div></form>`);
+    const oRoi = $('[data-roi]', el); Promise.resolve(App.khachRoi(d.ngoai)).then(h => ve(oRoi, h)).catch(() => { });
     const f = S.form = $('.qt-form', el), hai = $('[data-hai]', f);
     const xem = () => { $('.cai-dat-luu', f).hidden = !khac(); };
     const veNhip = () => ve($('[data-nhip]', hai), nhip());

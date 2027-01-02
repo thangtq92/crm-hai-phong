@@ -207,6 +207,8 @@ def buoc(x, b):
         if pv == 'ngoai' and not dk:
             nhat_ky(db, uid, 'Nhận việc ngoài phạm vi, không tính phí', f"{y['ten']}: {chu}")
     elif viec == 'doi_hen':
+        if muon := [h for h in viec_cua(db, [y])[y['id']] if h['tt'] != dv.XONG and h['han'] > hen]:
+            raise Loi(f"{', '.join(h['ten'] + ' hạn ' + ngay_vn(h['han']) for h in muon[:3])}{f' và {len(muon) - 3} việc khác' if len(muon) > 3 else ''}: sau ngày hẹn mới. Đổi hạn của hạng mục trước, hoặc chọn ngày hẹn muộn hơn")
         ten, d = f"Đổi ngày hẹn từ {ngay_vn(y['hen'])} sang {ngay_vn(hen)}", dict(hen=hen, tra_loi=nd)
     elif viec == 'hoi':
         ten, d = 'Hỏi khách thêm', dict(tt=HOI, tra_loi=nd, tra_luc=luc)

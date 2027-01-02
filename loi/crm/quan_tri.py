@@ -44,6 +44,7 @@ def sale(db, tu, den, truoc, no):
     gom = dong(ql, id=-1, ten='Quản lý')
     tong = {c: sum(d[c] for d in (*ds, gom)) for c in ('so_don', 'nhan', 'chot', 'lien_he', 'qua_han', 'viec_han', 'dung_hen')}
     tong.update(doanh_thu=sum(d['doanh_thu'] for d in (*ds, gom)) + chua['doanh_thu'], so_don=tong['so_don'] + chua['so_don'])
+    tong['truoc'] = sum(d.get('doanh_thu', 0) for d in cu.values()) + chua_cu['doanh_thu']
     tong.update(ty_le=ns._chia(tong['chot'], tong['nhan'], 100), dung=ns._chia(tong['dung_hen'], tong['viec_han'], 100), tb_don=ns._chia(tong['doanh_thu'], tong['so_don'], 1, True))
     return dict(ds=ds, quan_ly=gom if any(gom[c] for c in ('doanh_thu', 'nhan', 'lien_he', 'no')) else None,
                 chua_ro=dict(chua, truoc=chua_cu['doanh_thu'], no=no.get(0, 0)) if chua['doanh_thu'] or no.get(0) else None, tong=tong)

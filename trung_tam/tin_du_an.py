@@ -106,7 +106,7 @@ def nhan(ma, ten, kq, chi_cho=False):
         d.execute('INSERT OR REPLACE INTO tb_du_an VALUES(?,?,?)', (ma, json.dumps(kq['moc']), json.dumps(kq['nhan'])))
     for t in kq['su_kien']:
         if not la(t):
-            thong_bao.bao(t['loai'], ai(t), t['nhieu'].replace('{n}', str(t['n'])), t['nd'], _duong(ma, t['duong']), t['nut'], ten, gop=f"{ma}:{t['nhieu'][:60]}", nhieu=t['nhieu'], cong=t['n'], giu_nd=True)
+            thong_bao.bao(t['loai'], ai(t), t['nhieu'].replace('{n}', str(t['n'])), t['nd'], _duong(ma, t['duong']), t['nut'], ten, gop=f"{ma}:{str(t.get('gop') or t['nhieu'])[:60]}", nhieu=t['nhieu'], cong=t['n'], giu_nd=True)
     trao_doi_ht.du_an(ma, ten, kq)
     nay = hom_nay()
     if dt.datetime.now().hour >= SANG or GIO[0] == 0:

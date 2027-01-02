@@ -95,7 +95,7 @@ def luu(x, b):
     for k, ten in O.items():
         if len(d[k]) < 5:
             raise Loi(f'Ghi rõ ô "{ten}"')
-    d |= dict(tt=CHO, tra='', updated=luc)
+    d |= dict(tt=CHO, tra='', updated=M.luc_sau(cu))
     if cu:
         sua(x.db, 'dv_bh', cu['id'], d)
         i = cu['id']

@@ -25,9 +25,10 @@ HAM = {'tu-lam': ('khoiTuLam',), 'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'n
 SAU['khach-360'], HAM['khach-360'] = ('khach-360',), ('khach360',)  # tab 360 độ trong hồ sơ khách
 SAU['cho-hang'], HAM['cho-hang'] = ('cho-hang',), ('choHang', 'boChoHang', 'veChoHang')
 SAU['don-chan-do'], HAM['don-chan-do'] = ('don-chan-do',), ('doChan',)  # hộp số đo đơn dễ hoàn, quản lý bấm mới mở
-SAU['don-no'], HAM['don-no'] = ('don-no',), ('baoNo',)  # báo cáo nợ hàng, bấm lọc Nợ hàng mới tải
+SAU['don-no'], HAM['don-no'], HAM['don-giu'] = ('don-no', 'don-giu'), ('baoNo',), ('hopGiu',)  # báo cáo nợ hàng, hộp duyệt đơn đổi thu thiếu: bấm mới tải
 SAU['db-quan-tri'], HAM['db-quan-tri'] = ('db-quan-tri',), ('quanTri',)  # phần Quản trị của Dashboard, chỉ quản lý ở dự án có bật mới tải
 SAU['chat-cham'], HAM['chat-cham'] = ('chat-cham',), ('doChat',)  # số đo AI trong Cài đặt tin nhắn khách, mở ra mới tải
+SAU['khach-roi'], HAM['khach-roi'] = ('khach-roi',), ('khachRoi',)  # khối Khách đang rơi khỏi quy trình: hai màn của quản lý mới cần
 SAU['bang-phi'], HAM['bang-phi'] = ('bang-phi',), ('bangPhi',)  # bảng phí vận chuyển, quản lý bấm mới mở
 SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh cũ lúc máy để yên
 SAU['phong-anh'], HAM['phong-anh'] = ('phong-anh',), ('phongAnh',)  # chụm, chạm đúp trên ảnh đang mở lớn
@@ -42,7 +43,7 @@ SAU['ngay-dau'], HAM['ngay-dau'] = ('ngay-dau',), ('ngayDau',)  # năm việc ng
 SAU['sau-mua'], HAM['sau-mua'], HAM['ban-kem'] = ('sau-mua', 'ban-kem'), ('moSauMua',), ('banKem',)  # chung một tệp css; gợi ý mua kèm chỉ cần khi mở form lên đơn
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
-CHUNG = {'chung', 'khung-app', 'bac-mau', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'ghim', 'chuc-nang', 'bao-may', 'trao-doi', 'khoi-dong'}
+CHUNG = {'chung', 'khung-app', 'bac-mau', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'phong-anh', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'ghim', 'chuc-nang', 'bao-may', 'trao-doi', 'khoi-dong'}
 DICH_VU = ('dv-em', 'dv-mau', *SAU['media'], 'dv-loc-ky', 'dv-ai', 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-kieu', 'dv-nguoi', 'dv-roadmap', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-ls-duyet', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'], *SAU['dv-tc'], *SAU['dv-web'])
 DICH_VU += ('o-tep',)  # danh sách tệp Word, Excel, PDF: màn Hợp đồng và Hồ sơ dự án cùng dùng
 

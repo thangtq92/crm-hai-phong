@@ -13,7 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import anh, cai_dat_ht, du_an, goi_thue, mk_yeu, nen, noi_rieng, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
+from . import anh, cai_dat_ht, du_an, goi_thue, mk_yeu, nen, noi_rieng, ns_ho_so, ns_nen, ns_nghi_khoa, ns_tu_ho_so, thong_bao
 from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, mk_can_doi, nhat_ky, one, route, rows, so_nguyen, sua
 
 MAY_NAY = ('127.0.0.1', '::1')
@@ -57,6 +57,8 @@ def theo_phien(tk, giu=True):
     b = bam_tk(tk)
     u = one(nen.db().execute("""SELECT t.id,t.ten,t.ten_dang_nhap,t.vai_he_thong,t.anh,t.gioi,p.het_han,p.vao FROM phien p JOIN tai_khoan t ON t.id=p.tai_khoan_id
         WHERE p.ma_bam=? AND p.het_han>? AND p.vao>? AND t.hoat_dong=1""", (b, bay_gio(), nen.lui_ngay(ngay_toi_da()))))
+    if u and ns_nghi_khoa.dang_khoa(u):  # đã qua ngày làm cuối: thoát ngay, không đợi vòng nền khóa
+        return None, False
     if not u or not giu or u['het_han'] > _han(gio_giu() - 1):
         return u, False
     han = min(_han(), nen.lui_ngay(-ngay_toi_da(), u['vao']))
@@ -323,7 +325,7 @@ def _noi_duoc(x, uid):
 @route('POST', '/tt/api/vao', mo=True)
 def vao(x):
     ten = chuoi(x.body.get('ten_dang_nhap'), 100).lower()
-    tim = lambda t: one(x.db.execute('SELECT id,mk FROM tai_khoan WHERE ten_dang_nhap=? AND hoat_dong=1', (t,)))
+    tim = lambda t: one(x.db.execute('SELECT id,mk,vai_he_thong FROM tai_khoan WHERE ten_dang_nhap=? AND hoat_dong=1', (t,)))
     u = tim(ten)
     if not u and _so_dt(ten):  # 0912 345 678 và +84912345678 là một; đếm lần sai cũng chung một tên
         ten = _so_dt(ten)
@@ -332,6 +334,8 @@ def vao(x):
         raise Loi(_sai_noi(x.ip), 401)
     if not _noi_duoc(x, u['id']):
         raise Loi(_sai_noi(x.ip), 401)
+    if ns_nghi_khoa.dang_khoa(u):
+        raise Loi('Đã qua ngày làm việc cuối cùng nên tài khoản này đã khóa. Nếu chưa đúng, nhờ Quản trị nhân sự kiểm tra hồ sơ', 403)
     if mk_can_doi(u['mk']):  # nâng cách băm lên mức mới, người dùng không phải làm gì. Đang có người đổi mật khẩu thì thôi
         x.db.execute('UPDATE tai_khoan SET mk=? WHERE id=? AND mk=?', (bam_mk(str(x.body['mat_khau'])[:200]), u['id'], u['mk']))
     nhat_ky(u['id'], 'Đăng nhập', f'Từ máy {x.ip}')
@@ -599,15 +603,21 @@ def _dat(v, doi, ds=None):
 
 
 def khoa_bu(ma):
-    """Dự án vừa mở: khóa nốt hồ sơ của những người bị khóa lúc nó đang tắt, gửi nốt tên và avatar đổi lúc đó."""
+    """Dự án vừa mở: khóa nốt hồ sơ của những người bị khóa lúc nó đang tắt, gửi nốt tên và avatar đổi lúc đó.
+    Lúc khóa không đếm được khách nên chưa hỏi giao cho ai: còn khách đứng tên thì báo người quản tài khoản."""
     for v in rows(nen.db().execute("""SELECT v.du_an_id,v.nguoi_id,d.ma,d.ten,t.ten ten_nguoi,t.anh,t.gioi FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id
             JOIN tai_khoan t ON t.id=v.tai_khoan_id WHERE d.ma=? AND v.cho_gui=1""", (ma,))):
         if not _dat(v, {'name': v['ten_nguoi'], 'anh': v['anh'], 'gioi': v['gioi']}):
             nen.db().execute('UPDATE thanh_vien SET cho_gui=0 WHERE du_an_id=? AND nguoi_id=?', (v['du_an_id'], v['nguoi_id']))
-    ds = rows(nen.db().execute("""SELECT v.du_an_id,v.nguoi_id,v.tai_khoan_id,d.ma,d.ten FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE d.ma=? AND v.cho_khoa=1""", (ma,)))
+    ds = rows(nen.db().execute("""SELECT v.du_an_id,v.nguoi_id,v.tai_khoan_id,d.ma,d.ten,t.ten ten_nguoi FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id JOIN tai_khoan t ON t.id=v.tai_khoan_id WHERE d.ma=? AND v.cho_khoa=1""", (ma,)))
+    n = nguoi_cua(ma) if ds else {}
+    if 'loi' in n:  # chưa trả lời: lượt gom số sau thử lại
+        return
     for v in ds:
-        if not _dat(v, {'active': 0}):
+        if not _dat(v, {'active': 0}, n['ds']):
             nen.db().execute('UPDATE thanh_vien SET cho_khoa=0 WHERE du_an_id=? AND nguoi_id=?', (v['du_an_id'], v['nguoi_id']))
+            if so := n['ds'][v['nguoi_id']].get('so_khach'):
+                thong_bao.bao('cong_ty', thong_bao.vai('chu', *QL), f"{v['ten']}: còn {so} khách đứng tên người đã khóa", f"{v['ten_nguoi']} bị khóa lúc dự án đang tắt nên chưa chọn được người nhận khách. Chia lại để khách có người chăm.", 'nhan-su', 'Mở Tài khoản', 'Tài khoản', khoa=f"khach-khoa:{v['du_an_id']}:{v['nguoi_id']}:{nen.hom_nay()}", muc='lam')
 
 
 def _con_khach(v):
@@ -663,10 +673,35 @@ def khoa(x):
     return {'loi': loi}
 
 
+@route('POST', '/tt/api/nhan-su/chia-khach', vai=QL)
+def chia_khach(x):
+    """{id, giao_cho: {mã dự án: người nhận, 0 là để sau}}: chia khách còn đứng tên một tài khoản đã khóa. Trả {loi, con: số khách còn lại}."""
+    t = lay_tk(x, x.body.get('id'), dung_minh=False)
+    if t['hoat_dong']:
+        raise Loi('Tài khoản này đang dùng. Chia khách của người đang làm thì làm trong dự án', 409)
+    chan_quan_ly(x, t, 'chia khách được')
+    with _lam:  # hai người cùng bấm: người sau đếm lại, không còn khách thì dừng
+        vs = {v['ma']: v for v in cho_trong(t['id']) if v['mo'] == 1}
+        ds = list(kho.map(_con_khach, vs.values()))
+        giao, loi = _nguoi_nhan(ds, x.body.get('giao_cho')), [f"{k['ten']}: {k['loi']}, chưa chia được khách ở đó" for k in ds if k['loi']]
+        if not giao:
+            raise Loi('. '.join(loi) or ('Chọn người nhận khách' if any(k['so_khach'] for k in ds) else 'Người này không còn khách nào cần chia'), 409)
+        con = {k['ma']: k['so_khach'] for k in ds}
+        for ma, nhan in giao.items():
+            if _dat(vs[ma], {'active': 0, 'giao_cho': nhan}):
+                loi.append(f"{vs[ma]['ten']}: chưa chia được khách, thử lại sau ít phút")
+                continue
+            nhat_ky(x.user['id'], 'Chia khách của người đã khóa', f"{t['ten']}, {con[ma]} khách, hồ sơ nhận số {nhan}", ma)
+            con[ma] = 0
+    return {'loi': loi, 'con': sum(con.values())}
+
+
 @route('POST', '/tt/api/nhan-su/mo', vai=QL)
 def mo(x):
     t = lay_tk(x, x.body.get('id'), dung_minh=False)
     chan_quan_ly(x, t, 'mở khóa được')
+    if ngay := ns_nghi_khoa.da_nghi(t['id']):
+        raise Loi(f"{t['ten']} đã ghi nghỉ việc, ngày cuối {'/'.join(reversed(ngay.split('-')))}. Vào hồ sơ nhân viên bấm Ghi đi làm lại trước, rồi mới mở khóa", 409)
     with ghi() as d:
         if not t['hoat_dong']:
             goi_thue.con_cho(d)
@@ -855,13 +890,16 @@ def noi(x):
 
 
 # ---------- Nhật ký ----------
+TIM_NGAY = 90
+
+
 @route('GET', '/tt/api/nhat-ky', vai=QL)
 def xem_nhat_ky(x):
     try:
         trang, moi = min(100_000, max(1, int(x.q.get('trang') or 1))), min(100, max(10, int(x.q.get('moi') or 10)))
     except ValueError:
         raise Loi('Số trang chưa đúng') from None
-    dk, a = ['1'], []
+    dk, a, tim_tu = ['1'], [], ''
     if x.q.get('ma'):
         dk.append('d.ma=?')
         a.append(x.q['ma'])
@@ -877,6 +915,11 @@ def xem_nhat_ky(x):
                 raise Loi('Ngày chưa đúng') from None
             dk.append(f'n.luc{so}?')
             a.append(ngay.isoformat())
+    if x.q.get('q') and not x.q.get('tu'):  # so chữ phải đọc từng dòng: không chọn ngày bắt đầu thì chỉ tìm trong TIM_NGAY ngày gần nhất, màn nói rõ
+        den = dt.date.fromisoformat(x.q.get('den') or dt.date.today().isoformat())
+        tim_tu = (den - dt.timedelta(min(TIM_NGAY, den.toordinal() - 1))).isoformat()
+        dk.append('n.luc>=?')
+        a.append(tim_tu)
     tu = f"FROM nhat_ky n LEFT JOIN tai_khoan t ON t.id=n.tai_khoan_id LEFT JOIN du_an d ON d.id=n.du_an_id WHERE {' AND '.join(dk)}"
-    return {'tong': x.db.execute('SELECT COUNT(*) ' + tu, a).fetchone()[0], 'du_an': rows(x.db.execute('SELECT ma,ten FROM du_an ORDER BY thu_tu,id')),
+    return {'tong': x.db.execute('SELECT COUNT(*) ' + tu, a).fetchone()[0], 'tim_tu': tim_tu, 'du_an': rows(x.db.execute('SELECT ma,ten FROM du_an ORDER BY thu_tu,id')),
             'ds': rows(x.db.execute(f'SELECT n.id,n.viec,n.chi_tiet,n.luc,t.ten nguoi,d.ten du_an {tu} ORDER BY n.id DESC LIMIT ? OFFSET ?', (*a, moi, (trang - 1) * moi)))}

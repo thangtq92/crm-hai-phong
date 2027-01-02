@@ -4,7 +4,7 @@ hoi: Có người mới, có người nghỉ, mở thêm dự án thì làm ở 
 tom: Mỗi người một tài khoản dùng cho mọi dự án. Người nghỉ thì khóa ngay và giao khách cho người khác trong cùng một lần.
 ai: quanly, giam_doc
 man: nhan-su, du-an, chon
-tep: trung_tam/web/js/nhan-su.js, trung_tam/web/js/du-an.js, trung_tam/web/js/du-an-ds.js, trung_tam/web/js/khoi-dong.js, trung_tam/web/js/ns-luong.js, trung_tam/web/js/dang-nhap.js, trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/cai_dat_ht.py
+tep: trung_tam/web/js/nhan-su.js, trung_tam/web/js/du-an.js, trung_tam/web/js/du-an-ds.js, trung_tam/web/js/khoi-dong.js, trung_tam/web/js/ns-luong.js, trung_tam/web/js/dang-nhap.js, trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/cai_dat_ht.py, loi/crm/quyen.py
 tiep: ai-xem-duoc-gi, nhat-ky-su-dung, cai-dat-he-thong
 ---
 Người mới chờ cả buổi mới có tài khoản là mất một buổi làm. Người đã nghỉ mà vẫn vào được là mất khách. Hai việc này đều làm ở màn Tài khoản, mỗi việc chừng một phút.
@@ -18,7 +18,7 @@ Trước hết, phân biệt hai loại vai:
 
 ## Nhìn nhanh ai đang có quyền gì
 
-Mở màn Tài khoản trong phần quản trị. Chủ hệ thống và Quản trị nhân sự dùng được màn này. Menu dài thì bấm tên nhóm để gập lại, máy nhớ cho lần sau.
+Mở màn Tài khoản trong phần quản trị. Chủ hệ thống và Quản trị nhân sự dùng được màn này, nhưng Quản trị nhân sự chỉ thêm, sửa được tài khoản [[Thành viên]]. Các vai hệ thống khác, vai Quản lý dự án và vai trò xem được khách cả đội thì chỉ Chủ hệ thống cấp. Menu dài thì bấm tên nhóm để gập lại, máy nhớ cho lần sau.
 
 :::hinh ht-tai-khoan Màn Tài khoản
 tim | Ô tìm và hai ô lọc | Tìm theo tên, lọc theo dự án hoặc trạng thái.
@@ -63,10 +63,26 @@ luu | [[Lưu]] | Có dự án chưa lưu được thì CRM nói rõ là dự án
 :::
 
 :::luu-y
-Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chia sau]] thì khách vẫn đứng tên người đã nghỉ và chưa có ai chăm.
+Khi khóa, nên chọn luôn người nhận khách. Việc đang chờ, sự cố đang xử lý và hội thoại người đó đang giữ cũng sang người nhận. Chọn [[Để nguyên, chia sau]] thì khách vẫn đứng tên người đã nghỉ và chưa có ai chăm. Khách mới nhắn mà Pancake vẫn gắn cho người đã nghỉ thì hội thoại sang người nhận; không chọn ai thì để trống cho quản lý chia. Người nhận phải đang hoạt động.
 :::
 
+Khóa ở Cài đặt, mục Nhân viên của dự án cũng được. Muốn giao khách ngay lúc đó thì bạn cần thêm quyền [[Giao, chia khách]]. Không ai tự khóa hay tự hạ vai của mình, và mỗi dự án phải còn ít nhất một quản lý đang hoạt động.
+
+Chia phần còn lại sau khi đã khóa:
+
+1. Ở màn Tài khoản, bấm ô [[Đã khóa]]. Dòng nào còn khách thì ghi rõ còn bao nhiêu khách chưa chia.
+2. Mở người đó, bấm [[Chia khách]].
+3. Chọn người nhận ở từng dự án, rồi bấm [[Chia khách]]. Khách và việc đang chờ của khách chuyển sang người nhận, tài khoản cũ vẫn khóa.
+
+Dự án đang tắt lúc bạn khóa thì CRM chưa đếm được khách ở đó. Khi dự án mở lại mà còn khách, Chủ hệ thống và Quản trị nhân sự nhận chuông để chia lại bằng nút [[Chia khách]].
+
 Đặt lại mật khẩu cho ai thì ghi chú [nói chuyện riêng](noi-chuyen-rieng) cũ của người đó tạm khóa, tới khi người còn lại trong buổi bấm mở lại.
+
+Quản trị nhân sự không đặt lại được mật khẩu cho cấp quản trị và cho người xem được khách cả đội, việc này nhờ Chủ hệ thống. Người đó thuộc một dự án đang tắt thì chờ mở dự án, hoặc cũng nhờ Chủ hệ thống.
+
+Đưa vào hay rút khỏi vai trò xem được khách cả đội cũng chỉ Chủ hệ thống làm được. Tài khoản đang khóa thì mở khóa trước rồi mới đưa vào dự án.
+
+Người đã [ghi nghỉ việc](ho-so-nhan-vien) thì tài khoản tự khóa khi hết ngày làm cuối. Muốn mở lại thì ghi đi làm lại ở hồ sơ trước.
 
 Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn. Dự án nào đã tự khóa người đó từ trước thì vẫn khóa ở dự án ấy, CRM nói rõ tên. Muốn mở thì vào Cài đặt, mục Nhân viên của dự án đó.
 
@@ -87,7 +103,8 @@ Hỏi theo thứ tự này, phần lớn xong ngay ở bước 1 hoặc 2:
 1. Trên trang có dòng [[Đang bật Caps Lock]] không? Có thì tắt phím đó rồi gõ lại.
 2. Bấm hình con mắt cạnh ô [[Mật khẩu]] để xem mình đã gõ đúng chưa. Chỉ bấm khi không có ai đứng cạnh.
 3. Vẫn không vào được thì bấm [[Sửa]] ở dòng của người đó và [[Đặt lại mật khẩu]]. CRM chưa tự gửi lại mật khẩu qua email.
-4. Màn hình chỉ có một câu báo và mã 8 ký tự thì CRM đang chặn nơi đó, thường do bật VPN hoặc đang ở nước ngoài. Bảo họ tắt VPN; vẫn không được thì gửi mã cho Chủ hệ thống tra ở [Sức khỏe hệ thống](suc-khoe-he-thong#hom-nay-crm-da-chan-nhung-ai).
+4. Gõ sai nhiều lần liền thì CRM tạm chặn. Chờ đủ số phút ghi trong câu báo rồi vào lại, đừng gõ tiếp. Tên đăng nhập bị gõ sai từ nhiều nơi thì vào từ máy, từ mạng vẫn hay dùng.
+5. Màn hình chỉ có một câu báo và mã 8 ký tự thì CRM đang chặn nơi đó, thường do bật VPN hoặc đang ở nước ngoài. Bảo họ tắt VPN; vẫn không được thì gửi mã cho Chủ hệ thống tra ở [Sức khỏe hệ thống](suc-khoe-he-thong#hom-nay-crm-da-chan-nhung-ai).
 
 ## Một người hiện hai lần trong danh sách
 
@@ -107,6 +124,8 @@ tl | [[Thiết lập]] | Hình bánh răng. Sửa tên, thông tin khách, mốc
 them | Nút ba chấm | Tắt dự án khi tạm ngừng. Nhân viên không vào được, dữ liệu vẫn giữ.
 tao | [[Tạo dự án]] | Mở dự án mới theo từng bước.
 :::
+
+Lưu [[Thiết lập]] xong thì dự án ngắt vài giây rồi chạy lại, nên đổi lúc ít người đang làm. Thiết lập mới làm dự án không chạy được thì CRM tự trả bản cũ và nói lý do. Có người vừa sửa trước thì CRM không lưu, bạn tải lại trang rồi sửa lại.
 
 Mỗi dự án ghi số khách hoặc hạng mục, số người vào được và việc cần xử lý. Bấm vào ô việc, ví dụ việc quá hạn, để mở đúng danh sách đó. Số được gom vài phút một lần.
 

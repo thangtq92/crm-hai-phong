@@ -8,7 +8,7 @@ from . import dv_nh_doc as nh
 from . import dv_web
 from .core import chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, one, rows
 
-COT = """SELECT b.id,b.ten,b.kenh,b.cd_id,c.ten cd,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt,b.tra,b.link,b.thiet_ke,b.nd<>'' co_nd,b.dang_ngay,b.goc_id,b.gui_luc,b.updated,b.dt,b.nh_id,k.ten nh
+COT = """SELECT b.id,b.ten,b.kenh,b.cd_id,c.ten cd,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt,b.tra,b.link,b.thiet_ke,b.nd<>'' co_nd,b.dang_ngay,b.goc_id,b.gui_luc,b.updated,b.dt,b.nh_id,b.soan,k.ten nh
     FROM dv_bai b LEFT JOIN dv_cd c ON c.id=b.cd_id AND c.bo=0 LEFT JOIN dv_nh k ON k.id=b.nh_id AND k.bo=0"""
 CHUA_DUYET, TRE = "b.tt<4 AND b.ngay<>'' AND b.ngay<=?", "b.tt<5 AND b.ngay<>'' AND b.ngay<?"
 MOI_COT, TOI_DA_THANG = 20, 400

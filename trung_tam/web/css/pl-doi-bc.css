@@ -6,3 +6,7 @@
 .pdb-nhom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; } .pdb-nhom > div:first-child { flex: 1 1 320px; } .pdb-nhom h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; } .pdb-nhom h2 .icon { width: 18px; } .pdb-nhom p { margin: 4px 0 0; } .pdb-nhom select { width: auto; max-width: 260px; }
 /* Câu phụ của ô có số đi kèm: xuống dòng cho đọc đủ, không cắt mất số */
 :is(.trang-phong-lap-trinh, .trang-so-yeu-cau) .tm-nhom small:last-child { white-space: normal; line-height: 1.3; }
+/* Người phụ trách của bốn đội (pl-phu-trach.js) */
+.pdb-pt { margin-bottom: 16px; scroll-margin-top: 80px; } .pdb-pt h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 15px; } .pdb-pt h2 .icon { width: 18px; } .pdb-pt > p { margin: 4px 0 12px; max-width: 75ch; }
+.pdb-pt-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px 28px; align-items: start; } .pdb-pt h3 { margin: 0 0 2px; font-size: 13px; color: var(--chu-mo); }
+.pdb-pt ul { list-style: none; margin: 0; padding: 0; } .pdb-pt li { padding: 8px 0; border-top: 1px solid #e8eef7; } .pdb-pt li > span { display: block; margin-bottom: 4px; } .pdb-pt select { width: 100%; } .pdb-pt small.xau { display: block; margin-top: 4px; color: #b42318; }

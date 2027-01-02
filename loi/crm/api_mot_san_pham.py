@@ -1,7 +1,7 @@
 """API trang một sản phẩm (màn mot-san-pham): bán, tồn, hoàn, quảng cáo, lãi, khách chê. Số lấy từ các báo cáo gốc, xem mot_san_pham.py."""
 from . import du_an, hang
 from . import mot_san_pham as m
-from .bc_chung import Ky
+from .bc_chung import Ky, thieu_truoc
 from .core import bo_dau, chuoi, route, rows
 
 CO_POS = du_an.D['ket_noi'].get('pancake') is not None
@@ -56,7 +56,7 @@ def mot_ma(x):
     k, s = Ky(x), m.san_pham(x.db, chuoi(x.q.get('ma'), 40))
     ma, xem_ban = s['ma'], x.co('bc_san_pham')
     lai = CO_POS and xem_ban and x.co(*LAI)
-    return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'sp': s | ({'gia_von': hang.gia_von(x.db).get(ma)} if x.co('cd_gia') else {}), 'cua_toi': int(not x.co('xem_het')), 'mot_nguoi': int(k.ai is not None),
+    return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'thieu': thieu_truoc(k.tu, k.den, k.truoc[0]), 'sp': s | ({'gia_von': hang.gia_von(x.db).get(ma)} if x.co('cd_gia') else {}), 'cua_toi': int(not x.co('xem_het')), 'mot_nguoi': int(k.ai is not None),
             'ban': m.ban(x, k, ma) if xem_ban else None, 'che': m.che(x, k, ma) if xem_ban else None, 'lai': m.lai(x, k, ma) if lai else None,
             'ton': _ton(x) if CO_POS and x.co(*TON) else None, 'hoan': _hoan(x, k, ma) if CO_POS and x.co('bc_doanh_so') else None, 'ads': _ads(x, k, ma)}
 

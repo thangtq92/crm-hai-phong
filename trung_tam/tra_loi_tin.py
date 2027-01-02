@@ -65,7 +65,7 @@ def _viec_cua(x):
 
 @route('POST', '/tt/api/tb/hoi')
 def hoi(x):
-    """{viec} hoặc {tin}, nd: hỏi lại người giao việc, người gửi thông báo."""
+    """{viec} hoặc {tin}, nd: hỏi lại người giao việc, người gửi thông báo. Người đó đã nghỉ thì câu hỏi tới người duyệt thay, như xin lùi hạn; không còn ai thì 409, không lưu."""
     u, nd = x.user, _loi(x.body.get('nd'))
     if len(nd) < 2:
         raise Loi('Ghi điều bạn muốn hỏi')
@@ -79,6 +79,10 @@ def hoi(x):
         den, ten, duong, o = t['nguoi_gui'], t['tieu'], '', {'ban_tin_id': t['id']}
     if den == u['id']:
         raise Loi('Đây là việc của chính bạn')
+    if not x.db.execute('SELECT 1 FROM tai_khoan WHERE id=? AND hoat_dong=1', (den,)).fetchone():
+        den = next((i for i in giao_viec._nguoi_duyet({'ai': u['id'], 'giao': den}) if i != u['id']), None)
+        if not den:
+            raise Loi('Người này không còn dùng CRM và chưa có ai thay. Hỏi trực tiếp quản lý của bạn', 409)
     with ghi() as d:
         i = _ghi(d, u['id'], o | {'kieu': 'hoi', 'den': den, 'nd': nd})
         if o.get('viec_id'):

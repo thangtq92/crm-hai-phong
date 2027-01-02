@@ -45,7 +45,7 @@ Cần đổi sang website khác thì xem phần Đổi sang website mới ở d�
 
 ## Đưa một bài lên web
 
-Phần cho Google được duyệt cùng nội dung, nên điền xong rồi mới gửi duyệt.
+Phần cho Google được duyệt cùng nội dung, nên điền xong rồi mới gửi duyệt. Ai sửa tiêu đề hoặc mô tả thì cũng là người soạn bài, còn người khác duyệt được thì không tự duyệt.
 
 1. Ở Lịch nội dung, mở bài kênh Website rồi bấm [[Lên website]].
 2. Điền [[Tiêu đề trên Google]], [[Mô tả]], [[Đường dẫn]], [[Từ khóa chính]] và chọn [[Chuyên mục]]. Ô xem trước đổi theo từng chữ. Đừng dùng dấu ngoặc nhọn hay kẹp chữ giữa hai dấu %, website hiểu đó là mã. Bấm [[Lưu phần này]].

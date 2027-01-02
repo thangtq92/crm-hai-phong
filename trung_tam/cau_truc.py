@@ -90,9 +90,14 @@ def doc():
     return d, _dang.locked()
 
 
-def _co():
+def noi_bo():
+    """Máy khách thuê không có phần Cấu trúc mã. Đường nào của nhóm này không gọi _co() thì gọi hàm này."""
     if goi_thue.LA_KHACH:
         raise Loi('Không có phần này', 404)
+
+
+def _co():
+    noi_bo()
     d, dang = doc()
     if not d:
         raise Loi('Đang đọc mã lần đầu, chờ chừng nửa phút', 409)
@@ -131,8 +136,7 @@ def khoi(d):
 @route('GET', '/tt/api/cau-truc', vai=('chu',))
 def xem(x):
     """{cho: true} khi chưa đọc xong lần đầu; không thì {luc, dang, tong, vung, lop, khoi, day, phep: [[mã, tên]] có chỗ}."""
-    if goi_thue.LA_KHACH:
-        raise Loi('Không có phần này', 404)
+    noi_bo()
     d, dang = doc()
     if not d:
         return {'cho': True}

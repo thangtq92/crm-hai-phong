@@ -146,11 +146,11 @@ def mot_lan(d, khoa, nay):
 
 
 def tong_ket():
-    """Một tin mỗi ngày có việc, do Điều phối gửi: ai xong mấy việc, còn chờ ai duyệt, ai đang vướng."""
+    """Một tin mỗi ngày có việc, do Điều phối gửi: ai xong mấy việc, còn chờ ai duyệt, ai đang vướng, chỗ kẹt nào đã có người nhận, chưa ai nhận, đã hết."""
     d, nay = nen.db(), hom_nay()
     if bay_gio()[11:16] < TONG_KET or not (pid := _nhom(d)):
         return
-    from . import trao_doi as T
+    from . import nv_ai_diem as DV, trao_doi as T
     with ghi() as d:
         if not mot_lan(d, 'ai_tong_ket', nay):
             return
@@ -161,6 +161,7 @@ def tong_ket():
         dong = [f'Đã xong {sum(r["n"] for r in xong)} việc: {ke(xong, "ma")}'] if xong else []
         dong += [f'Đang chờ duyệt: {ke(cho, "duyet")}'] if cho else []
         dong += [f'Đang vướng hoặc phải sửa lại: {ke(vuong, "ma")}'] if vuong else []
+        dong += DV.ke(*DV.tinh_trang(d, 'cn', pid))
         if dong:
             T.ghi_tin(d, pid, nguoi_noi(d, pid), f'Tổng kết ngày {nay[8:10]}/{nay[5:7]}\n' + '\n'.join(dong))
     if dong:
@@ -168,11 +169,12 @@ def tong_ket():
 
 
 def _vong():
-    from . import nv_ai_nghe as NG, nv_ai_nhom as N, nv_ai_noi as NOI, nv_ai_phong as PH, yc_tro_ly as TL
+    from . import nv_ai_diem as DV, nv_ai_giao as GV, nv_ai_nghe as NG, nv_ai_nhom as N, nv_ai_noi as NOI, nv_ai_phong as PH, yc_tro_ly as TL
     while True:
-        for lam in (N.lap_nhom, PH.bao_cach_goi, N.chao_moi, N.dau_ngay, tong_ket, NG.theo_doi, TL.mot_luot, NOI.don, NOI.bao_bat, PH.vong):
+        for lam in (N.lap_nhom, PH.bao_cach_goi, N.chao_moi, N.dau_ngay, tong_ket, NG.theo_doi, TL.mot_luot, NOI.don, NOI.bao_bat, PH.vong, GV.vong):
             try:
-                lam()
+                if lam not in (N.dau_ngay, tong_ket) or not DV.ngay_nghi():  # Chủ nhật, ngày lễ không nhắn
+                    lam()
             except Exception:
                 logging.exception('Đội AI: chưa nhắn được vào nhóm (%s)', lam.__name__)
         time.sleep(NHIP)

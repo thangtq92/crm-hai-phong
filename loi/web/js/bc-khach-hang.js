@@ -119,7 +119,7 @@
         <div class="dai-so bc-khach-hang-so">
           ${oSo({ ten: 'Khách mới', so: fmt.so(nay.moi), doi: doiKy(nay.moi, cu.moi), phu: `kỳ trước ${fmt.so(cu.moi)}`, chinh: true })}
           ${oSo({ ten: 'Đã chốt đơn', so: oTyLe(nay.chot, nay.moi), ...phu(doiTyLe(nay, cu, 'chot', 'moi'), `${fmt.so(nay.chot)} khách mới`, nay.moi), giai: 'Khách mới trong kỳ đã có đơn, không tính đơn hủy, hoàn. Khách kỳ trước có nhiều thời gian hơn để mua.' })}
-          ${oSo({ ten: 'Khách mua lại', so: fmt.so(nay.mua_lai), doi: doiKy(nay.mua_lai, cu.mua_lai), phu: `kỳ trước ${fmt.so(cu.mua_lai)}`, giai: 'Số khách có đơn mua lại tạo trong kỳ' })}
+          ${oSo({ ten: 'Khách mua lại', so: fmt.so(nay.mua_lai), doi: doiKy(nay.mua_lai, cu.mua_lai), phu: `kỳ trước ${fmt.so(cu.mua_lai)}`, giai: 'Số khách lên đơn trong kỳ vào ngày khác ngày mua đầu. Nhiều đơn cùng ngày là một lần mua. Gồm cả đơn chưa giao xong, còn khối Số lần mua chỉ đếm đơn đã nhận' })}
           ${oSo({ ten: 'Giá trị vòng đời', so: nay.da_mua ? BD.tienGon(nay.vong_doi) : '–', doi: it(nay.da_mua) || it(cu.da_mua) ? '' : doiKy(nay.vong_doi, cu.vong_doi), phu: `${fmt.so(nay.da_mua)} khách đã mua`, giai: `Trung bình mỗi khách đã nhận hàng chi tổng cộng ${fmt.tien(nay.vong_doi)}, tính tới ${fmt.ngay(d.den)}` })}
           ${oSo({ ten: 'Lâu chưa liên hệ', so: fmt.so(nay.lau), phu: 'từ 30 ngày, tới hôm nay', giai: 'Khách còn chăm được mà 30 ngày qua không ai gọi hay nhắn' })}
         </div>

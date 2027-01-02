@@ -1,10 +1,14 @@
 """Khách đã mua: một chỗ tính cho Tổng quan Trung tâm, Dashboard, Báo cáo Tổng quan và Báo cáo Khách hàng (YC-216).
 
 Đã mua = có đơn Bán giao thành công, gồm đơn cũ nhập từ tệp. Dự án mang sang danh sách khách cũ chỉ có số gộp (cột so_don_mua, không có từng đơn)
-thì khách đó cũng là khách đã mua: lấy số lớn hơn giữa số đơn đếm được và số gộp.
+thì khách đó cũng là khách đã mua: có đơn thì đếm theo đơn, không có đơn nào mới lấy số gộp.
+Nhiều đơn lên cùng một ngày là một lần mua, như khối Số lần mua và màn Chăm lại khách hàng.
 """
 GIAO_BAN = "o.loai='Bán' AND o.status='Giao thành công'"
 NGAY_NHAN = "CASE WHEN o.delivered<>'' THEN o.delivered ELSE o.created END"  # đơn cũ không ghi ngày nhận thì lấy ngày lên đơn
+
+# Số lần mua của khách c ở dự án có cột so_don_mua: đếm theo ngày lên đơn, không có đơn nào mới lấy số gộp
+LAN_MUA = f"COALESCE(NULLIF((SELECT COUNT(DISTINCT substr(o.created,1,10)) FROM orders o WHERE o.customer_id=c.id AND {GIAO_BAN}),0),c.so_don_mua)"
 
 
 def co_cot(db, bang, cot):
@@ -12,12 +16,12 @@ def co_cot(db, bang, cot):
 
 
 def dem(db, dk='', ts=(), don='', ngu=None):
-    """{da_mua, mua_lai (từ 2 đơn), và ngu (lần mua cuối trước ngày ngu) khi có truyền ngày}. dk, ts: điều kiện trên customers c, viết sẵn trong mã. don: điều kiện thêm trên orders o."""
+    """{da_mua, mua_lai (từ 2 lần mua, nhiều đơn lên cùng ngày là một lần), và ngu (lần mua cuối trước ngày ngu) khi có truyền ngày}. dk, ts: điều kiện trên customers c, viết sẵn trong mã. don: điều kiện thêm trên orders o."""
     gop = co_cot(db, 'customers', 'so_don_mua')
-    m = f"""WITH m AS (SELECT o.customer_id kh, COUNT(*) n, substr(MAX(CASE WHEN o.closed_at<>'' THEN o.closed_at ELSE {NGAY_NHAN} END),1,10) cuoi
+    m = f"""WITH m AS (SELECT o.customer_id kh, 1+(MIN(substr(o.created,1,10))<>MAX(substr(o.created,1,10))) n, substr(MAX(CASE WHEN o.closed_at<>'' THEN o.closed_at ELSE {NGAY_NHAN} END),1,10) cuoi
         FROM orders o WHERE {GIAO_BAN}{f' AND {don}' if don else ''} GROUP BY 1)"""
     if gop:
-        m += f""", g AS MATERIALIZED (SELECT MAX(COALESCE(m.n,0),c.so_don_mua) n, MAX(COALESCE(m.cuoi,''),substr(c.mua_cuoi,1,10)) cuoi
+        m += f""", g AS MATERIALIZED (SELECT COALESCE(m.n,c.so_don_mua) n, MAX(COALESCE(m.cuoi,''),substr(c.mua_cuoi,1,10)) cuoi
             FROM customers c LEFT JOIN m ON m.kh=c.id WHERE {dk or '1'})"""
     elif dk:
         m += f', g AS (SELECT m.n, m.cuoi FROM m JOIN customers c ON c.id=m.kh WHERE {dk})'

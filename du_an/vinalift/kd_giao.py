@@ -8,6 +8,9 @@ from crm.core import Loi, bay_gio, chen, chuoi, doc_int, hom_nay, one, rows, sua
 
 CHIN = {'nhu_cau': 'Biết khách cần gì', 'vai': f'Biết ít nhất {C.DU_VAI} vai quyết định', 'phan_hoi': 'Khách đã trả lời, quan tâm', 'diem': 'Đã chấm đủ điểm', 'tieu_chuan': 'Biết tiêu chuẩn, rào cản'}
 
+SAN = 60  # số khách đang nuôi hiện cùng lúc
+DIEM = ','.join('k.d_' + t for t in A.TIEU_CHI)
+
 
 def chin(db, ks):
     """{mã khách: [khóa còn thiếu]} cho cả lô, bằng hai câu hỏi."""
@@ -100,7 +103,7 @@ def pv(x):
 
 
 def ds(x):
-    """?tt=0..3 &trang= &moi_trang= → {ds, tong, so [4], san_sang}. san_sang: khách marketing đang nuôi, đủ chín hoặc còn thiếu một mục, chưa bàn giao."""
+    """?tt=0..3 &trang= &moi_trang= → {ds, tong, so [4], san_sang, so_san, so_chin}. san_sang: tới 60 khách marketing đang nuôi, chưa bàn giao, gần đủ nhất lên trước; so_san, so_chin: cả số đang nuôi, số đã đủ chín, không bị cắt."""
     dk, a = pv(x)
     goc, so = f'FROM vl_giao g JOIN dv_abm k ON k.id=g.abm_id AND k.bo=0 WHERE {dk}', [0] * len(K.GIAO)
     for t, n in x.db.execute(f'SELECT g.tt,COUNT(*) {goc} GROUP BY 1', a):
@@ -111,11 +114,13 @@ def ds(x):
         a = [*a, doc_int(x.q['tt'], 'Tình trạng', 0, 3)]
     n = x.db.execute(f'SELECT COUNT(*) {goc}', a).fetchone()[0]
     r = rows(x.db.execute(f'SELECT {COT} {goc} ORDER BY g.tt<>0, CASE WHEN g.tt=0 THEN g.han END, g.id DESC LIMIT ? OFFSET ?', (*a, moi, (trang - 1) * moi)))
-    return {'ds': gan(x, r), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'san_sang': san_sang(x)}
+    san = san_sang(x)
+    return {'ds': gan(x, r), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'san_sang': san[:SAN], 'so_san': len(san), 'so_chin': sum(not k['thieu'] for k in san)}
 
 
 def san_sang(x):
+    """Mọi khách đang nuôi, chưa bàn giao, gần đủ chín lên trước. Nơi gọi tự cắt để hiện."""
     dk, a = K.pv_khach(x)
-    ks = rows(x.db.execute(f"SELECT k.* FROM dv_abm k WHERE {dk} AND k.gd<{A.THANG} AND NOT EXISTS(SELECT 1 FROM vl_giao g WHERE g.abm_id=k.id AND g.tt=0) AND NOT EXISTS(SELECT 1 FROM vl_ch h WHERE h.abm_id=k.id AND h.bo=0 AND h.buoc<{K.THANG}) ORDER BY k.hang='',k.hang,k.id LIMIT 500", a))
+    ks = rows(x.db.execute(f"SELECT k.id,k.ten,k.hang,k.nuoc,k.lam_id,k.nhu_cau<>'' nhu_cau,k.tieu_chuan<>'' tieu_chuan,{DIEM} FROM dv_abm k WHERE {dk} AND k.gd<{A.THANG} AND NOT EXISTS(SELECT 1 FROM vl_giao g WHERE g.abm_id=k.id AND g.tt=0) AND NOT EXISTS(SELECT 1 FROM vl_ch h WHERE h.abm_id=k.id AND h.bo=0 AND h.buoc<{K.THANG}) ORDER BY k.hang='',k.hang,k.id", a))
     thieu = chin(x.db, ks)
-    return sorted(({'id': k['id'], 'ten': k['ten'], 'hang': k['hang'], 'nuoc': k['nuoc'], 'lam_id': k['lam_id'], 'thieu': [CHIN[t] for t in thieu[k['id']]], 'giao': duoc_giao(x, k)} for k in ks), key=lambda k: len(k['thieu']))[:60]
+    return sorted(({'id': k['id'], 'ten': k['ten'], 'hang': k['hang'], 'nuoc': k['nuoc'], 'lam_id': k['lam_id'], 'thieu': [CHIN[t] for t in thieu[k['id']]], 'giao': duoc_giao(x, k)} for k in ks), key=lambda k: len(k['thieu']))

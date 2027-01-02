@@ -71,7 +71,7 @@ def luu(x, b):
                 raise Loi(f'Mục tiêu con "{con["ten"]}" sẽ nằm ngoài kỳ mới. Đổi mục tiêu con trước')
     if not cu and db.execute('SELECT COUNT(*) FROM dv_dich WHERE bo=0').fetchone()[0] >= TOI_DA:
         raise Loi(f'Tối đa {TOI_DA} mục tiêu một dự án. Bỏ bớt mục tiêu cũ')
-    i = M.ghi(db, 'dich', cu, dv_mc.thoi_chia(x, cu, d), x.user['id'])
+    i = M.ghi(db, 'dich', cu, dv_mc.thoi_chia(cu, d), x.user['id'])
     doi = f"Đổi đích từ {_so(cu['den_so'])} thành {_so(d['den_so'])}" if cu and cu['den_so'] != d['den_so'] else f"Chuyển sang {TT[d['tt']].lower()}" if cu and cu['tt'] != d['tt'] else 'Sửa'
     M.nk(db, 'dich', i, x.user['id'], doi if cu else 'Thêm')
     nhat_ky(db, x.user['id'], 'Sửa mục tiêu' if cu else 'Thêm mục tiêu', d['ten'])
@@ -110,8 +110,11 @@ def tinh(r, nay):
     n = lambda s: dt.date.fromisoformat(s).toordinal()  # noqa: E731
     r['ten_ky'], r['qua'] = ten_ky(r['tam'], r['ky']), 0 if nay < a else 100 if nay > b else round((n(nay) - n(a) + 1) / (n(b) - n(a) + 1) * 100)
     r['dat'] = None if None in (tu, den, so) or tu == den else max(0, round((so - tu) / (den - tu) * 100))
-    r['muc'], r['chu'] = (('la', 'Đã đạt') if r['tt'] == 1 else ('do', 'Không đạt') if r['tt'] == 2 else ('xam', 'Dừng') if r['tt'] == 3 else ('xam', 'Chưa đo được') if r['dat'] is None else ('la', 'Đủ số, chờ xác nhận đạt') if r['dat'] >= 100
-                          else ('xam', 'Chưa tới kỳ') if not r['qua'] else ('do', 'Hết kỳ, chưa đủ') if nay > b else ('xam', 'Mới bắt đầu') if r['qua'] < SOM else (m := M.muc_do(r['dat'] / r['qua']), {'la': 'Đúng tiến độ', 'cam': 'Hơi chậm', 'do': 'Chậm'}[m]))
+    du, r['het_ky'] = r['dat'] is not None and (so >= den if den > tu else so <= den), nay > b
+    if r['dat'] is not None and not du:
+        r['dat'] = min(r['dat'], 99)  # 99,5 phần trăm vẫn là chưa đủ, không làm tròn thành 100
+    r['muc'], r['chu'] = (('la', 'Đã đạt') if r['tt'] == 1 else ('do', 'Không đạt') if r['tt'] == 2 else ('xam', 'Dừng') if r['tt'] == 3 else ('xam', 'Chưa đo được') if r['dat'] is None else ('la', 'Đủ số, chờ xác nhận đạt') if du
+                          else ('xam', 'Chưa tới kỳ') if not r['qua'] else ('do', 'Hết kỳ, chưa đủ') if r['het_ky'] else ('xam', 'Mới bắt đầu') if r['qua'] < SOM else (m := M.muc_do(r['dat'] / r['qua']), {'la': 'Đúng tiến độ', 'cam': 'Hơi chậm', 'do': 'Chậm'}[m]))
     r['cu'] = r['tt'] == 0 and 0 < r['qua'] < 100 and so is not None and bool(r['nay_luc']) and r['nay_luc'] < cong_ngay(nay, -CU)
     return r
 
@@ -139,7 +142,10 @@ def cay(db):
     return ra
 
 
-LOC = {'dai': lambda r: r['tam'] in DAI, 'ngan': lambda r: r['tam'] not in DAI, 'cham': lambda r: r['tt'] == 0 and r['muc'] in ('cam', 'do'), 'roi': lambda r: r['tt'] == 0 and not r['noi'], 'chua': lambda r: r['tt'] == 0 and r['dat'] is None}
+LOC = {'dai': lambda r: r['tam'] in DAI, 'ngan': lambda r: r['tam'] not in DAI, 'cham': lambda r: r['tt'] == 0 and r['muc'] in ('cam', 'do'), 'roi': lambda r: r['tt'] == 0 and not r['noi'], 'chua': lambda r: r['tt'] == 0 and r['dat'] is None,
+       # các nhóm của Chỗ dễ bỏ sót: lời nhắc đếm và danh sách mở ra cùng đọc từ đây nên luôn khớp nhau
+       'tre': lambda r: r['tt'] == 0 and r['muc'] == 'do' and not r['het_ky'], 'het_ky': lambda r: r['tt'] == 0 and r['het_ky'], 'thieu_so': lambda r: r['tt'] == 0 and (r['tu_so'] is None or r['den_so'] is None), 'vo_chu': lambda r: r['tt'] == 0 and not r['lam_id'],
+       'so_cu': lambda r: r['cu'], 'chua_buoc': lambda r: r['tt'] == 0 and r['tam'] in DAI and r['qua'] > 0 and not r['con']}
 
 
 def ds(x):
@@ -188,11 +194,11 @@ def diem_mu(db):
         ra.append(dict(muc='do' if ds_ else 'cam', chu='Chưa có mục tiêu năm hoặc 3 năm, việc hằng tháng không biết đang đi về đâu', duong='#ho-so-da?tab=dich'))
     for r in ds_:
         dem[r['tam'], r['ky']] = dem.get((r['tam'], r['ky']), 0) + 1
-    for muc, co, cau, loc in (('cam', [r for r in ds_ if not r['noi']], 'chưa nối lên mục tiêu năm', 'roi'), ('cam', [r for r in ds_ if r['tu_so'] is None or r['den_so'] is None], 'không có số đầu hoặc số đích nên không đo được', 'chua'),
-                              ('do', [r for r in ds_ if r['muc'] == 'do' and r['qua'] < 100], 'đang chậm so với thời gian', 'cham'), ('cam', [r for r in ds_ if not r['lam_id']], 'không có người chịu trách nhiệm', ''), ('cam', [r for r in ds_ if r['cu']], f'quá {CU} ngày chưa cập nhật số', ''),
-                              ('cam', [r for r in ds_ if r['tam'] in DAI and r['qua'] > 0 and not r['con']], 'dài hạn chưa có bước ngắn hạn nào', 'dai'), ('do', [r for r in ds_ if r['qua'] == 100], 'đã hết kỳ mà chưa ghi đạt hay không đạt', '')):
+    for muc, loc, cau in (('cam', 'roi', 'chưa nối lên mục tiêu năm'), ('cam', 'thieu_so', 'không có số đầu hoặc số đích nên không đo được'), ('do', 'tre', 'đang chậm so với thời gian'), ('cam', 'vo_chu', 'không có người chịu trách nhiệm'),
+                          ('cam', 'so_cu', f'quá {CU} ngày chưa cập nhật số'), ('cam', 'chua_buoc', 'dài hạn chưa có bước ngắn hạn nào'), ('do', 'het_ky', 'đã hết kỳ mà chưa ghi đạt hay không đạt')):
+        co = [r for r in ds_ if LOC[loc](r)]
         if co:
-            ra.append(dict(muc=muc, chu=f"{len(co)} mục tiêu {cau}: {', '.join(r['ten'] for r in co[:2])}" + (f' và {len(co) - 2} mục khác' if len(co) > 2 else ''), duong='#ho-so-da?tab=dich' + (f"&mo={co[0]['id']}" if len(co) == 1 else f'&tt={loc}' if loc else '')))
+            ra.append(dict(muc=muc, chu=f"{len(co)} mục tiêu {cau}: {', '.join(r['ten'] for r in co[:2])}" + (f' và {len(co) - 2} mục khác' if len(co) > 2 else ''), duong='#ho-so-da?tab=dich' + (f"&mo={co[0]['id']}" if len(co) == 1 else f'&tt={loc}')))
     for (tam, ky), n in dem.items():
         if n > NHIEU:
             ra.append(dict(muc='cam', chu=f'{ten_ky(tam, ky)} có {n} mục tiêu, nhiều quá thì không còn là ưu tiên', duong='#ho-so-da?tab=dich'))

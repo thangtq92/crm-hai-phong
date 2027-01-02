@@ -15,8 +15,8 @@
       if (!ma) return ve(el, html`<div class="dau"><h1>Một sản phẩm</h1></div>${trong('Chưa có sản phẩm nào', 'Thêm sản phẩm ở màn Sản phẩm trước.')}`);
       const d = await api.get('/api/bao_cao/mot_ma', { ma, tu, den }), { sp, ban, ton, hoan, ads, lai, che } = d, DV = App.meta.du_an.don_vi || 'món', kyQ = { ky: 'chon', tu, den };
       const o1 = [
-        ban && oSo({ ten: 'Đã bán', so: `${fmt.so(ban.mon)} ${DV}`, chinh: true, doi: doiKy(ban.mon, ban.truoc.mon), phu: `${fmt.so(ban.don)} đơn`, icon: 'hop' }),
-        ban && oSo({ ten: 'Tiền hàng', so: fmt.tien(ban.tien), doi: doiKy(ban.tien, ban.truoc.tien), phu: 'đã trừ giảm giá, chưa gồm phí giao' }),
+        ban && oSo({ ten: 'Đã bán', so: `${fmt.so(ban.mon)} ${DV}`, chinh: true, doi: d.thieu ? '' : doiKy(ban.mon, ban.truoc.mon), phu: `${fmt.so(ban.don)} đơn`, icon: 'hop' }),
+        ban && oSo({ ten: 'Tiền hàng', so: fmt.tien(ban.tien), doi: d.thieu ? '' : doiKy(ban.tien, ban.truoc.tien), phu: 'đã trừ giảm giá, chưa gồm phí giao' }),
         ton?.co && !ton.chua_nhap && oSo({ ten: 'Tồn bán được', so: fmt.so(ton.ban), phu: ton.no ? `nợ khách ${fmt.so(ton.no)}` : ton.ngay != null ? `đủ bán khoảng ${fmt.so(ton.ngay)} ngày` : 'số lúc này, không theo kỳ' }),
         hoan && oSo({ ten: 'Tỷ lệ hoàn', so: hoan.don ? fmt.pt(hoan.hoan, hoan.don) : '–', phu: hoan.don ? `${fmt.so(hoan.hoan)} trong ${fmt.so(hoan.don)} đơn đã xong${hoan.it ? ', còn ít đơn' : ''}` : 'chưa có đơn kết thúc', icon: 'lui', mau: 'do' }),
         ads?.co && ads.tien && oSo({ ten: 'Chi quảng cáo', so: fmt.tien(ads.chi), phu: ads.roas != null ? `ROAS ${fmt.so(ads.roas)}` : 'chưa có chi' }),

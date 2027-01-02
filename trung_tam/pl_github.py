@@ -1,7 +1,7 @@
 """Luồng vận hành trên GitHub: tài khoản nào vừa đẩy gì lên, GitHub kiểm tới đâu, phần nào đã vào bản chính, máy chủ đã nhận bản nào (thẻ của Phòng phát triển hệ thống).
 
 Chỉ đọc phần ai cũng xem được của kho mã, không cần khóa, không gửi gì đi. Có người mở màn thì đọc danh sách nhánh 15 giây một lần (không tính lượt); không ai mở thì 5 phút một lần.
-Lượt kiểm và so nhánh thì tính lượt: GitHub cho 60 lượt một giờ khi không có khóa, ở đây tự giữ dưới TRAN_LUOT để chừa phần cho chỗ khác."""
+Lượt kiểm và so nhánh thì tính lượt: GitHub cho 60 lượt một giờ khi không có khóa, ở đây tự giữ dưới TRAN_LUOT và lấy lượt ở sổ chung gh_luot.py để chừa phần cho pl_git.py."""
 import datetime as dt
 import hashlib
 import json
@@ -10,7 +10,7 @@ import re
 import threading
 import time
 
-from . import cau_hinh, goi_thue, len_ban, nen, phong_claude as P, so_loi, tai_ngoai
+from . import cau_hinh, chi_phi_dem, gh_luot, goi_thue, len_ban, nen, phong_claude as P, so_loi, so_yeu_cau as S, tai_ngoai
 from .nen import bay_gio, ghi, route
 from .pl_dau_vao import _quyen
 
@@ -34,7 +34,7 @@ def _tinh(url):
     """Một lượt có tính. Hết phần của giờ này, hay GitHub bảo hết lượt, thì trả None: danh sách nhánh vẫn đọc tiếp."""
     nay = time.monotonic()
     _luot[:] = [t for t in _luot if nay - t < 3600]
-    if len(_luot) >= TRAN_LUOT or nay < _nghi[0]:
+    if len(_luot) >= TRAN_LUOT or nay < _nghi[0] or not gh_luot.xin():
         return None
     _luot.append(nay)
     try:
@@ -55,17 +55,48 @@ def da_biet():
     return json.loads(r[0]) if r else {'ref': {}, 'thay': {}, 'du': [], 'chay': {}, 'so': {}, 'luc': '', 'loi': ''}
 
 
+def _luot_kiem(c):
+    """Một lượt GitHub kiểm một nhánh việc hoặc bản chính. None: nhánh lạ, lượt chạy theo lịch, lượt bị hủy, bỏ qua."""
+    ten = str(c['head_branch'])
+    if ten != 'main' and not re.fullmatch(r'viec/[a-z]{2}-[a-z0-9-]{1,60}', ten) or c['event'] != 'push' or c['conclusion'] in ('cancelled', 'skipped'):
+        return None
+    kq = 'dang' if c['status'] != 'completed' else 'dat' if c['conclusion'] == 'success' else 'hong' if c['conclusion'] in HONG else 'bo'
+    return {'nhanh': ten, 'sha': c['head_sha'], 'kq': kq, 'chu': ' '.join(str(c.get('display_title') or '').split())[:120], 'tu': _gio(c['created_at']), 'xong': '' if kq == 'dang' else _gio(c['updated_at'])}
+
+
+def _dem(ds, trang, lui=False):
+    """Đưa một trang lượt kiểm vào sổ đếm theo tháng. Lượt ở bản chính chỉ dùng lại kết quả của nhánh nên không đếm."""
+    if not ds and not lui:
+        return
+    gio = sorted(_gio(c['created_at']) for c in ds) or [chi_phi_dem.DAU]
+    v = [(str(c['id']), k) for c in ds if (k := _luot_kiem(c))]
+    chi_phi_dem.nhan([(i, k['tu'], k['kq']) for i, k in v if k['kq'] in ('dat', 'hong') and k['nhanh'] != 'main'], gio[0], gio[-1], len(ds) < trang, lui)
+
+
+def _lui_kiem(kho):
+    """Đọc lùi lượt kiểm cũ, mỗi lần một trang, tới đầu tháng Sổ yêu cầu bắt đầu ghi: báo cáo chi phí mới đếm đủ tháng."""
+    tu = chi_phi_dem.can_lui(S.doc()[-1]['luc'][:7] + '-01T00:00:00' if S.doc() else nen.hom_nay()[:7] + '-01T00:00:00')
+    if tu:
+        moc = dt.datetime.fromisoformat(tu).astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        try:
+            r = _tinh(f'https://api.github.com/repos/{kho}/actions/runs?per_page=100&created=%3C%3D{moc}')
+            if r is not None:
+                _dem(r['workflow_runs'], 100, lui=True)
+        except (tai_ngoai.Hong, ValueError, KeyError, TypeError, AttributeError) as e:  # lượt cũ chưa lấy được thì lần sau lấy tiếp, màn Luồng GitHub vẫn đúng
+            logging.warning('Đọc lùi lượt kiểm: %s %s', type(e).__name__, e)
+
+
 def _doc_kiem(kho, s):
     r = _tinh(f'https://api.github.com/repos/{kho}/actions/runs?per_page=30')
     if r is None:
         return
     for c in r['workflow_runs']:
-        ten = str(c['head_branch'])
-        if ten != 'main' and not re.fullmatch(r'viec/[a-z]{2}-[a-z0-9-]{1,60}', ten) or c['event'] != 'push' or c['conclusion'] in ('cancelled', 'skipped'):
+        v = _luot_kiem(c)
+        if v:
+            s['chay'][str(c['id'])] = v
+        else:
             s['chay'].pop(str(c['id']), None)
-            continue
-        kq = 'dang' if c['status'] != 'completed' else 'dat' if c['conclusion'] == 'success' else 'hong' if c['conclusion'] in HONG else 'bo'
-        s['chay'][str(c['id'])] = {'nhanh': ten, 'sha': c['head_sha'], 'kq': kq, 'chu': ' '.join(str(c.get('display_title') or '').split())[:120], 'tu': _gio(c['created_at']), 'xong': '' if kq == 'dang' else _gio(c['updated_at'])}
+    _dem(r['workflow_runs'], 30)
     s['kiem_luc'] = bay_gio()
     s['chay'] = dict(sorted(s['chay'].items(), key=lambda r: r[1]['tu'], reverse=True)[:GIU_CHAY])
 
@@ -125,6 +156,7 @@ def mot_lan():
             if moi and time.monotonic() - _hoi_kiem[0] > 20 or time.monotonic() - _hoi_kiem[0] >= cho:
                 _hoi_kiem[0] = time.monotonic()
                 _doc_kiem(kho, s)
+                _lui_kiem(kho)
             _so_nhanh(kho, s)
         except (tai_ngoai.Hong, nen.Loi, ValueError, KeyError, TypeError, AttributeError) as e:
             loi = f'Chưa đọc được GitHub: {e}'[:200] if isinstance(e, tai_ngoai.Hong) else 'GitHub trả về dữ liệu lạ'
@@ -212,5 +244,6 @@ def _vong():
 
 
 def khoi_tao():
+    chi_phi_dem.khoi_tao()
     if so_loi.BAN and not goi_thue.LA_KHACH:  # máy chạy thử, bài kiểm, khách thuê không tự gọi ra ngoài
         threading.Thread(target=_vong, daemon=True, name='pl-github').start()

@@ -1,0 +1,59 @@
+[
+ {
+  "id": "qt-0201-ty-le-chot-ads",
+  "luc": "2027-01-02T16:07",
+  "phien": "Cloud 02/01, qt, tỷ lệ chốt của ads",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-ty-le-chot-ads",
+  "tk": "qt",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Tỷ lệ chốt bằng số đơn chốt qua ads chia cho tổng tin nhắn mới từ ads",
+  "ket_qua": "Ô Tỷ lệ chốt ở mười ô Dashboard Msmile tính theo đơn chốt qua ads chia tin nhắn mới từ ads, bằng Phân tích Ads. Mới thử bằng dữ liệu dựng.",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "phieu": {
+   "muc_tieu": "Tỷ lệ chốt ở Dashboard nói đúng hiệu quả tin nhắn quảng cáo",
+   "pham_vi": "Một ô Tỷ lệ chốt ở mười ô Dashboard Msmile",
+   "phai": [
+    "Đơn chốt qua ads chia tin nhắn mới từ ads",
+    "Bằng số ở Phân tích Ads"
+   ],
+   "khong": [
+    "Đổi tỷ lệ chốt ở Báo cáo, bảng sale",
+    "Đổi dự án khác"
+   ],
+   "xong": [
+    "Ô bằng cột Tỷ lệ chốt của Phân tích Ads cùng ngày"
+   ],
+   "vi_du": "20 đơn qua ads, 216 tin nhắn: 9,26%"
+  },
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T16:07"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T16:07"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T16:07"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "15.4",
+  "loai_vd": "",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "viec_nho": "Chỉ đổi cách tính một ô bằng số máy chủ đã trả sẵn."
+ }
+]

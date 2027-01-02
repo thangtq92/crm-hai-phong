@@ -5,7 +5,7 @@ import re
 import unicodedata
 
 from . import nen
-from . import ns_don_tu as DT, ns_nen as N
+from . import ns_don_tu as DT, ns_nen as N, ns_nghi_khoa as NK
 from .nen import Loi, one, route, rows
 
 HR = ('nhan_su',)  # Chủ hệ thống luôn qua
@@ -388,6 +388,8 @@ def luu(x):
             if 'chuc_danh' in o:
                 o['chuc_danh'] = CD.chuan(d, o['chuc_danh'], cu['chuc_danh'])
             o = {k: v for k, v in o.items() if v != cu[k]}
+            if 'tai_khoan_id' in o and cu['nghi_viec']:
+                raise Loi('Người này đã ghi nghỉ việc nên không đổi tài khoản CRM được. Ghi đi làm lại trước')
             if o.keys() & {'cham', 'ca_id', 'ngay_vao', 'tai_khoan_id', 'ghi_chu', 'loai', 'ngay_chinh'}:
                 _chan_tu(x, cu, 'đổi ' + ', '.join(TEN_COT[k] for k in ('cham', 'ca_id', 'ngay_vao', 'tai_khoan_id', 'loai', 'ngay_chinh', 'ghi_chu') if k in o))
             if not o:
@@ -463,9 +465,18 @@ def tu_tai_khoan(x):
 
 
 # ---------- Nghỉ việc, đi làm lại ----------
+def _bao_khoa(tk, giu, ngay, nay):
+    """Câu nói rõ tài khoản CRM của người vừa ghi nghỉ sẽ ra sao."""
+    if not tk:
+        return []
+    if giu or tk['vai_he_thong'] == 'chu' and not NK.chu_khac(tk['id']):
+        return ['Đây là tài khoản Chủ hệ thống nên không tự khóa' + (', chỉ Chủ hệ thống khóa được' if giu else ' vì không còn Chủ hệ thống nào khác')]
+    return [f'Tài khoản CRM tự khóa từ 0 giờ ngày {_vn(_cong(ngay, 1))}' if ngay >= nay else 'Đã qua ngày làm cuối nên tài khoản CRM bị khóa ngay']
+
+
 @route('POST', '/tt/api/ns/ho-so/nghi-viec', vai=HR)
 def nghi_viec(x):
-    """ngay = ngày làm việc cuối cùng. giao_cho: người nhận cấp dưới, 0 = để trống. Không tự khóa tài khoản CRM."""
+    """ngay = ngày làm việc cuối cùng. giao_cho: người nhận cấp dưới, 0 = để trống. Qua ngày đó thì tài khoản CRM tự khóa, xem ns_nghi_khoa.py."""
     b, nay = x.body, N.nay()
     ngay, ly_do = N.ngay(b.get('ngay'), 'Ngày làm việc cuối'), _chu(b.get('ly_do'), 300)
     if not ly_do:
@@ -505,12 +516,15 @@ def nghi_viec(x):
         don = d.execute("UPDATE don SET trang_thai='huy',tra_loi='Đã nghỉ việc',duyet_boi=?,duyet_luc=? WHERE nv_id=? AND trang_thai='cho' AND tu>?", (x.user['id'], N.gio().isoformat(), n['id'], ngay)).rowcount
         nen.sua(d, 'nhan_vien', n['id'], {'nghi_viec': 1, 'ngay_nghi': ngay, 'ly_do_nghi': ly_do, 'sua': N.gio().isoformat()})
         thoi = KN.ket_thuc(d, n['id'], ngay)
+        tk = one(nen.db().execute('SELECT id,vai_he_thong FROM tai_khoan WHERE id=? AND hoat_dong=1', (n['tai_khoan_id'],))) if n['tai_khoan_id'] else None
+        giu = bool(tk) and tk['vai_he_thong'] == 'chu' and not x.la('chu')  # Quản trị nhân sự không khóa được Chủ hệ thống, kể cả qua đường ghi nghỉ việc
+        NK.dat(d, n['id'], ngay, x.user['id'], giu)
         moi_xong = {r['ten'] for r in d.execute("SELECT ten FROM viec_nv WHERE nv_id=? AND nhom='nghi' AND xong_luc>=?", (n['id'], _cong(nay, -30)))}  # ghi nhầm rồi ghi lại: việc vừa làm xong không phải làm lại
         for t in VIEC['nghi']:
             if t not in moi_xong:
                 nen.chen(d, 'viec_nv', {'nv_id': n['id'], 'nhom': 'nghi', 'ten': t})
     nen.nhat_ky(x.user['id'], 'Ghi nghỉ việc', f"{_ai(n)}, ngày cuối {_vn(ngay)}" + (f". {len(duoi)} người dưới quyền chuyển cho {nhan['ten'] if nhan else 'chưa ai'}" if duoi else '') + (f'. Kết thúc {thoi} vị trí kiêm nhiệm' if thoi else ''))
-    return {'bao': [f'Phòng {t} chưa có trưởng phòng mới' for t in phong] + ([f'Đã rút {don} đơn đang chờ sau ngày nghỉ'] if don else []) + ([f'{thoi} vị trí kiêm nhiệm kết thúc theo ngày nghỉ'] if thoi else [])}
+    return {'bao': _bao_khoa(tk, giu, ngay, nay) + [f'Phòng {t} chưa có trưởng phòng mới' for t in phong] + ([f'Đã rút {don} đơn đang chờ sau ngày nghỉ'] if don else []) + ([f'{thoi} vị trí kiêm nhiệm kết thúc theo ngày nghỉ'] if thoi else [])}
 
 
 @route('POST', '/tt/api/ns/ho-so/di-lam-lai', vai=HR)
@@ -538,6 +552,7 @@ def di_lam_lai(x):
             o |= {'ngay_vao': ngay, 'ngay_chinh': '', 'ghi_chu': (f"Đợt trước làm từ {_vn(n['ngay_vao'])} tới {_vn(n['ngay_nghi'])}.\n" + n['ghi_chu'])[:1000]}
             kieu = 'moi'
         nen.sua(d, 'nhan_vien', n['id'], o)
+        NK.bo(d, n['id'])
         d.execute("DELETE FROM viec_nv WHERE nv_id=? AND nhom='nghi' AND xong_luc=''", (n['id'],))
         if kieu == 'lien' and trong > 0:
             ho = [i for i in N.cac_ngay(dau, _cong(ngay, -1)) if not N.da_chot(i)]  # tháng đã chốt giữ nguyên, chỉ ghi phần chưa chốt
@@ -546,7 +561,8 @@ def di_lam_lai(x):
                                     'trang_thai': 'duyet', 'duyet_boi': x.user['id'], 'duyet_luc': luc, 'tao': luc})
             kieu = 'ngan'
     nen.nhat_ky(x.user['id'], 'Ghi đi làm lại', f'{_ai(n)}, từ {_vn(ngay)}')
-    return {'kieu': kieu, 'bao': [f'{thoi} vị trí kiêm nhiệm đã kết thúc lúc nghỉ, còn làm thì thêm lại'] if thoi else []}
+    khoa = n['tai_khoan_id'] and nen.db().execute("SELECT 1 FROM tai_khoan WHERE id=? AND hoat_dong=0 AND ai=''", (n['tai_khoan_id'],)).fetchone()
+    return {'kieu': kieu, 'bao': ([f'{thoi} vị trí kiêm nhiệm đã kết thúc lúc nghỉ, còn làm thì thêm lại'] if thoi else []) + (['Tài khoản CRM đang khóa. Vào Tài khoản bấm Mở khóa để người này đăng nhập được'] if khoa else [])}
 
 
 # ---------- Hợp đồng ----------
