@@ -670,5 +670,33 @@
    }
   ],
   "viec_nho": "Phiên điều phối tự viết vì chỉ sửa một hàm trong một tệp mã và thêm hai phép kiểm, người kiểm là agent khác"
+ },
+ {
+  "id": "lc-0201-kiem-khoa-chap-chon",
+  "luc": "2027-01-02T08:57",
+  "xong_luc": "2027-01-02T09:00",
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "kieu": "tu_hoc",
+  "nhom": "kiem",
+  "tt": "xong",
+  "ban": "13.6",
+  "hoi": "GitHub báo hỏng ba phép khóa từng Page trên bản chính, dù nhánh cùng mã vừa đạt.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại lỗi, sửa bài kiểm",
+    "luc": "2027-01-02T09:00"
+   }
+  ],
+  "ket_qua": "Chờ thêm 45 giây giữa bài: bài cũ hỏng đúng ba phép, bài mới đạt 31/31.",
+  "van_de": "Vòng lấy tin nền của máy chủ thử ghi đè lên dữ liệu của bài kiểm.",
+  "giai_phap": "Phần khóa từng Page chạy trên kho chép riêng, không đổi điều phải đạt.",
+  "loai_vd": "loi",
+  "phat_sinh": "Bản 13.6 lên chậm hơn vì phải kiểm lại từ đầu.",
+  "bai_hoc": "kn-kiem-chung-kho-vong-nen"
  }
 ]
