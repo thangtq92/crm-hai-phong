@@ -62,6 +62,7 @@ Có dự án bán hàng bật thêm phần Quản trị cho người xem đượ
 - [[Tỷ lệ hoàn]]: gõ số của bạn vào ô phía trên rồi bấm Lưu. Mọi ngày tính lại theo số mới, kể cả ngày cũ và màn Phân tích Ads. Ai được sửa camp quảng cáo mới đổi được, người khác chỉ xem.
 - [[Tỷ lệ ads]]: chi phí ads chia cho doanh số sau thuế 1,08 và sau hoàn.
 - [[Hoa hồng]] ở Dashboard tính trên tổng doanh số. Màn Phân tích Ads chỉ tính trên doanh thu từ quảng cáo nên số ở đó thấp hơn.
+- [[Tỷ lệ chốt]] ở mười ô này là số đơn chốt qua quảng cáo chia cho số tin nhắn mới từ quảng cáo, bằng màn Phân tích Ads. Tỷ lệ chốt theo khách mới xem ở Báo cáo, mục Hiệu quả.
 - [[Đơn đi hàng]] đếm theo ngày hãng vận chuyển lấy hàng, không theo ngày lên đơn.
 
 | Báo cáo | Dùng để biết |

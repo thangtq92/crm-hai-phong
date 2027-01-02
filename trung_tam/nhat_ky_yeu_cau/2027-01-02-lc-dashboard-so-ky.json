@@ -9,7 +9,7 @@
   "nguon_link": "https://claude.ai/code/session_01XARyJryWQJWieav5ehvcpW",
   "ma": "viec/lc-dashboard-so-ky",
   "tk": "lc",
-  "nhom": "cai_tien",
+  "nhom": "tinh_nang",
   "tt": "cho_len",
   "hoi": "Sửa Dashboard (trả lời câu: có muốn sửa Dashboard để Kỳ này so với cùng số ngày đầu của kỳ trước không).",
   "phieu": {
@@ -51,7 +51,7 @@
     "luc": ""
    }
   ],
-  "ban": "15.3",
+  "ban": "15.5",
   "loai_vd": "hieu",
   "van_de": "CRM chỉ tính đơn Msmile từ 27/11/2026 nên 12 ngày đầu của kỳ 10 không có số, so thẳng sẽ báo tăng giả.",
   "giai_phap": "Khoảng đem so bắt đầu trước ngày CRM có số thì bỏ mũi tên và ghi rõ lý do. Từ kỳ 12 so được đủ.",

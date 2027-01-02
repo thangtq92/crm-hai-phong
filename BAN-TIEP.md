@@ -1,16 +1,20 @@
-# 15.1: Dashboard Msmile xếp lại thành mười ô theo thứ tự chủ dự án chọn, thêm ô tự điền tỷ lệ hoàn để tính tỷ lệ ads và hoa hồng
+# 15.5: Dashboard Msmile chọn Kỳ này thì so với cùng đoạn của kỳ trước; kèm 15.4 ô Tỷ lệ chốt ở Dashboard Msmile tính bằng đơn chốt qua ads chia tin nhắn mới từ ads
 
-Cần hỏi: có. Bản này đổi cách tính tỷ lệ ads, hoa hồng ước tính ở Dashboard Msmile, không đổi lương thật. Không đổi quyền, không khai dự án mới, không mở cổng mới.
+Cần hỏi: có. Bản này đổi cách tính tỷ lệ ads, hoa hồng ước tính ở Dashboard Msmile, không đổi lương thật. Không đổi quyền, không khai dự án mới, không mở cổng mới. Phần 15.5 chỉ đổi khoảng ngày đem so.
 
 **Cập nhật**
+- Msmile: Dashboard chọn Kỳ này thì so với cùng số ngày đầu của kỳ trước, trọn kỳ so trọn kỳ. Các khoảng ngày khác so như cũ. Kỳ 11 chưa so được vì CRM chỉ có số từ 27/11/2026, từ kỳ 12 so đủ. [màn: dashboard; dự án: msmile]
+- Msmile: ô Tỷ lệ chốt ở đầu Dashboard nay là số đơn chốt qua ads chia số tin nhắn mới từ ads, bằng Phân tích Ads. Tỷ lệ chốt theo khách mới vẫn xem ở Báo cáo, mục Hiệu quả. [màn: dashboard; dự án: msmile]
 - Msmile: đầu Dashboard là mười ô theo thứ tự: doanh số, chi phí ads, tỷ lệ ads, hoa hồng, tổng số tin nhắn, tỷ lệ chốt, khách mua lại, đơn đi hàng, doanh số hàng đi, đơn nợ chưa đi. Các số cũ còn đủ ở hàng nhỏ bên dưới. [màn: dashboard; dự án: msmile]
 - Msmile: ô Tỷ lệ hoàn ở Dashboard, gõ số rồi bấm Lưu. Mọi ngày và cả Phân tích Ads, Đào ads, Lên camp tính lại theo số đó. Chưa điền thì dùng 18% như trước. [màn: dashboard; dự án: msmile]
 - Msmile: hoa hồng và tỷ lệ ads ở Dashboard tính trên tổng doanh số, khớp bảng Báo cáo hằng ngày. Phân tích Ads vẫn tính trên doanh thu từ quảng cáo. [màn: dashboard; dự án: msmile]
 
 **Đã sửa lỗi**
+- Msmile: Dashboard và trang một sản phẩm không còn báo tăng giả khi khoảng đem so bắt đầu trước 27/11/2026. Dashboard ghi rõ Chưa so được. [màn: dashboard; dự án: msmile]
 - Msmile: câu giải thích hoa hồng ở Đào ads, Lên camp ghi cứng 82%, nay ghi theo tỷ lệ hoàn đã điền. [màn: phan-tich; dự án: msmile]
 
 **Lỗi phát hiện, chưa sửa**
+- Hiệu quả chăm lại của Msmile chưa ghi chú khi kỳ đem so thiếu số trước 27/11/2026, có từ trước.
 - Quản lý dự án vẫn tự duyệt được video, kịch bản do mình làm. Chuyển video cho người khác rồi tự duyệt cũng chưa chặn.
 - Đổi tiền thẳng trên Facebook, đổi đơn thẳng trên POS Cake thì CRM chỉ thấy sau, không chặn được.
 - Chia lại khách chỉ làm được với tài khoản đã khóa.
@@ -29,6 +33,7 @@ Cần hỏi: có. Bản này đổi cách tính tỷ lệ ads, hoa hồng ước
 - Đơn hàng trên điện thoại: số đơn ở đầu màn của nhân viên đếm theo người bán, chưa ghi rõ, nên khác số ở nút Tất cả.
 
 **Nguy cơ còn lại**
+- Trang một sản phẩm chọn Kỳ này vẫn so với số ngày liền trước, khác Dashboard.
 - Lương ngày lễ, hai người duyệt, tự khóa người nghỉ việc mới thử bằng dữ liệu dựng. Lên rồi cần xem bảng lương tháng đang mở trước khi duyệt.
 - Người đã khóa trước bản này chưa có người nhận bàn giao, nên hội thoại và khách của họ để trống tới khi quản lý chọn.
 - Đối tác đã chấm dứt từ trước chưa có ngày chấm dứt, cần điền thì khoản cuối mới tính đúng.

@@ -30,6 +30,9 @@ App.quanTri = (() => {
       di && { don_di: { ten: 'Đơn đi hàng', icon: 'xe', mau: 'xanh', so: fmt.so(di.nay.don), doi: doDi || d.thieu ? '' : doiKy(di.nay.don, di.truoc.don), phu: doDi ? `Hôm qua ${fmt.so(di.truoc.don)}` : di.truoc.don ? '' : 'đã rời kho', href: kDi, giai: `Đơn hãng vận chuyển đã lấy trong ${mot ? 'ngày' : 'kỳ'}, kể cả đơn lên từ trước và đơn sau đó bị hoàn. ${diCu(fmt.so(di.truoc.don) + ' đơn')}` },
         tien_di: { ten: 'Doanh số hàng đi', icon: 'tien', mau: 'la', so: day(di.nay.tien), doi: doDi || d.thieu ? '' : doiKy(di.nay.tien, di.truoc.tien), phu: doDi ? `Hôm qua ${g(di.truoc.tien)}` : di.nay.don ? `${g(di.nay.tien / di.nay.don)} mỗi đơn` : '', href: kDi, giai: `${fmt.tien(di.nay.tien)}, tổng tiền của các đơn đã đi. ${diCu(fmt.tien(di.truoc.tien))}` } },
       no && { no: { ten: 'Đơn nợ chưa đi', icon: 'kho', mau: no.don ? 'do' : 'xam', so: fmt.so(no.don), phu: no.don ? g(no.doanh_so) : 'Không nợ đơn nào', href: man('don', '?no=1&ky=het'), giai: `Mọi đơn đang nợ tới lúc này, không theo kỳ. Doanh số ${fmt.tien(no.doanh_so)}` } });
+    /* Tỷ lệ chốt của quảng cáo: đơn chốt qua ads ÷ tin nhắn mới từ ads, bằng cột Tỷ lệ chốt ở Phân tích Ads. Không thấy phần Ads thì giữ ô tính theo khách mới */
+    const chot = x => x?.tin ? x.don / x.tin * 100 : null, cn = chot(n), cc = chot(c);
+    if (a) o1.chot = { ten: 'Tỷ lệ chốt', icon: 'diem', mau: 'tim', href: man('phan-tich', `?${khoang(d.tu, d.den)}`), ...(co(cn) ? { so: p2(cn), doi: co(cc) ? doiKy(cn, cc, { diem: true }) : '', phu: `${fmt.so(n.don)}/${fmt.so(n.tin)}${doDang ? ', ' + doDang : ' tin'}`, giai: `${fmt.so(n.don)} đơn chốt qua ads ÷ ${fmt.so(n.tin)} tin nhắn mới từ ads` } : n ? { so: '–', phu: 'Chưa có tin nhắn từ ads' } : trongO) };
     return html`<div class="dai-so db-so qt-muoi">${THU_TU.map(x => o1[x]).filter(Boolean).map(({ tia, ...x }) => oSo({ ...x, so: x.du || x.so }))}</div>`;
   };
   /* Các số còn lại của Dashboard, xếp nhỏ bên dưới */
@@ -133,7 +136,7 @@ App.quanTri = (() => {
     if (dangXem?.[0] !== than || dangXem[1].tu !== tu || dangXem[1].den !== den) nhap = null; /* sang kỳ khác, mở lại màn: bỏ số gõ dở */
     dangXem = [than, q];
     if (nhoLai?.khoa === khoa) veHet(than, nhoLai.d, q);
-    else ve($('[data-qt=tren]', than), html`<div class="dai-so db-so qt-muoi">${(q.o || []).filter(x => THU_TU.includes(x.khoa)).map(({ tia, ...x }) => oSo({ ...x, so: x.du || x.so, ten: x.khoa === 'doanh_so' ? tenSo(q) : x.ten }))}</div>`); /* tự lấy số mới mỗi 5 phút: giữ số cũ trên màn, không chớp */
+    else ve($('[data-qt=tren]', than), html`<div class="dai-so db-so qt-muoi">${(q.o || []).filter(x => THU_TU.includes(x.khoa) && x.khoa !== 'chot').map(({ tia, ...x }) => oSo({ ...x, so: x.du || x.so, ten: x.khoa === 'doanh_so' ? tenSo(q) : x.ten }))}</div>`); /* tự lấy số mới mỗi 5 phút: giữ số cũ trên màn, không chớp */
     let d;
     try { d = await api.get('/api/dashboard/quan_tri', { tu, den, ...soKy }); } catch (e) {
       const o = $('[data-qt=duoi]', than); if (l === luot && o?.isConnected && (moi || nhoLai?.khoa !== khoa)) { ve(o, html`<p class="nhac vang qt-loi">${icon('canh')}<span>Chưa tải được phần Quản trị. ${e.message}</span><button type="button" class="nut be">Tải lại</button></p>`); $('button', o).onclick = () => ve10(than, q); }
