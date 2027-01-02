@@ -1,5 +1,5 @@
 """Phân tích Ads: một bộ lọc áp cho mọi số trên màn, cách tính theo tab "Phân tích Ads MSmile" của Google Sheet.
-Chỉ tính quảng cáo tin nhắn (mess=1). Tỷ lệ ads thực, hoa hồng ước tính theo mức cố định của Sheet, khác luật chấm điểm ở ads.py (dùng tỷ lệ hoàn thật)."""
+Chỉ tính quảng cáo tin nhắn (mess=1). Tỷ lệ ads thực, hoa hồng ước tính theo tỷ lệ hoàn điền ở Dashboard (muc_hoan.py), khác luật chấm điểm ở ads.py (dùng tỷ lệ hoàn thật)."""
 import json
 import re
 from collections import defaultdict
@@ -9,13 +9,12 @@ from functools import lru_cache
 from crm import core
 from crm.core import Loi, bo_dau, chuoi, doc_int, nhat_ky, route
 
-from . import ads, ads_that, anh_qc, nguon_so
+from . import ads, ads_that, anh_qc, muc_hoan, nguon_so
 from .api_ads import _khoang, _nap_luc
 from .api_camp import _nguoi
 from .ads_that import KHOA_PAGE_TAY
+from .muc_hoan import MUC_LAI, con_lai, hoa_hong, hoa_von, ty_le_ads  # noqa: F401  toan_canh, bao_tin, api_dao_ads gọi qua đây
 
-# Công thức ghi ngay trên Sheet: CP ads ÷ (DT/1,08 × 82%) và DT/1,01 × 82% × (42% − tỷ lệ ads)
-CHIA_TY_LE, CHIA_HOA_HONG, CON_LAI, MUC_LAI = 1.08, 1.01, 0.82, 0.42
 CAP = {'camp': 'Chiến dịch', 'nhom': 'Nhóm quảng cáo', 'ma': 'Mã hàng', 'page': 'Page', 'tk': 'Tài khoản', 'ngay': 'Ngày', 'qc': 'Quảng cáo'}
 VAO = ('tk', 'page', 'ma', 'camp', 'nhom')  # bấm vào một dòng để xem bên trong: các nấc đã đi qua
 TUOI = {'1': (0, 1), '1-3': (0, 3), '2-3': (2, 3), '4-7': (4, 7), '8': (8, 10**6)}
@@ -47,15 +46,6 @@ THAT = Nguon(ads_that.ADS, ads_that.DON, ads_that.NGAN, ads_that.CU, ads_that.co
 # Nguồn của mọi màn: từ nguon_so.MOC là đơn POS Cake và Facebook, trước đó là bảng cũ
 CHUNG = Nguon(nguon_so.ADS, nguon_so.DON, nguon_so.NGAN, f"(CASE WHEN d.kh IS NULL THEN ({SHEET.cu}) ELSE {THAT.cu} END)", *(
     (ads_that.co_id, lambda db: _ten_pos(db) | ads_that.ten_page(db), ads_that.thieu_fb) if nguon_so.CO_POS else (SHEET.co_id, SHEET.ten_page)))
-
-
-def ty_le_ads(chi, dt):
-    return chi / (dt / CHIA_TY_LE * CON_LAI) if dt else None
-
-
-def hoa_hong(chi, dt):
-    """DT/1,01 × 82% × (42% − tỷ lệ ads), viết gọn lại để chi mà chưa có đơn thì ra số âm chứ không ra 0."""
-    return round((dt * CON_LAI * MUC_LAI - chi * CHIA_TY_LE) / CHIA_HOA_HONG)
 
 
 def nguong(db):
@@ -108,25 +98,24 @@ def _chia(a, b, le=4):
     return round(a / b, le) if b else None
 
 
-def chi_so(o):
-    """Các tỷ số suy ra từ số cộng. Không chia được thì None, màn hiện dấu gạch chứ không hiện 0."""
+def chi_so(o, con):
+    """con: phần còn lại sau hoàn (muc_hoan.con_lai). Các tỷ số suy ra từ số cộng. Không chia được thì None, màn hiện dấu gạch chứ không hiện 0."""
     c = o['chi']
     return dict(roas=_chia(o['dt'], c), roas_fb=_chia(o['dt_fb'], c), chi_don=_chia(c, o['don'], 0), chi_don_fb=_chia(c, o['don_fb'], 0),
                 chi_tin=_chia(c, o['tin_nhan'], 0), cpm=_chia(c * 1000, o['hien_thi'], 0), chot=_chia(o['don'], o['tin_nhan']),
                 tb_don=_chia(o['dt'], o['don'], 0), tb_don_fb=_chia(o['dt_fb'], o['don_fb'], 0),
-                ty_le=None if not o['dt'] else round(ty_le_ads(c, o['dt']), 4), hoa_hong=hoa_hong(c, o['dt']) if c or o['dt'] else None)
+                ty_le=None if not o['dt'] else round(ty_le_ads(c, o['dt'], con), 4), hoa_hong=hoa_hong(c, o['dt'], con) if c or o['dt'] else None)
 
 
-HOA_VON = CHIA_TY_LE / (CON_LAI * MUC_LAI)  # ROAS làm hoa hồng ước tính vừa bằng 0
 LECH = .3  # Facebook báo ít hoặc nhiều hơn đơn thật từ 30% doanh số thì nhắc
 CANH = ('khong', 'thieu', 'pos', 'nghi', 'du')  # thứ tự nặng trước
 
 
-def canh_tat(d, n, so_ngay):
+def canh_tat(d, n, so_ngay, hv):
     """Chỗ Facebook và đơn thật nói khác nhau, để không tắt nhầm camp. None nếu không có gì đáng nhắc.
     khong: có đơn thật mà Facebook báo 0. thieu: Facebook báo ít hơn hẳn. pos: Facebook có đơn, POS chưa thấy.
     nghi: khoảng xem dưới 3 ngày chưa ra đơn nhưng 3 ngày gần nhất vẫn đạt. du: Facebook báo nhiều hơn hẳn.
-    giu: số thật đủ tốt để đừng tắt, dù nhìn Facebook hay nhìn một ngày thấy xấu."""
+    hv: ROAS hòa vốn. giu: số thật đủ tốt để đừng tắt, dù nhìn Facebook hay nhìn một ngày thấy xấu."""
     ba = (d.get('ngan') or {}).get(NGAN[0]) or {}
     tot3 = ba.get('chi', 0) >= n['chi'] and (ba.get('roas') or 0) >= n['toi_thieu']
     if d['don']:
@@ -134,7 +123,7 @@ def canh_tat(d, n, so_ngay):
         loai = 'khong' if not d['don_fb'] or not d['dt_fb'] else 'thieu' if lech >= LECH * d['dt'] else 'du' if -lech >= LECH * d['dt'] else None
         if not loai:
             return None
-        giu = loai != 'du' and bool(d['roas'] >= HOA_VON if d['chi'] else d.get('bat'))  # camp tắt từ trước, nay đơn mới về: không gọi là tắt nhầm
+        giu = loai != 'du' and bool(d['roas'] >= hv if d['chi'] else d.get('bat'))  # camp tắt từ trước, nay đơn mới về: không gọi là tắt nhầm
         return dict(loai=loai, giu=giu, lech=lech, lech_don=d['don'] - d['don_fb'])
     if d['don_fb']:
         return dict(loai='pos', giu=False, lech=-d['dt_fb'], lech_don=-d['don_fb'])
@@ -227,7 +216,7 @@ def _luy_ke(db, den, dk, hop_camp, theo_camp, g=CHUNG, moc_id=ads.NGAY_CO_ID, he
     thieu = den < moc_id
     if not thieu:
         dau = max(dau, moc_id)
-    k, muc = ads.ky(den), []
+    k, muc, con = ads.ky(den), [], con_lai(db)
     for ma, ten, tu in (('ky', k['ten'], k['tu']), ('thang', f'Tháng {int(den[5:7])}', den[:8] + '01'), ('dau', 'Từ đầu', dau)):
         tu = max(tu, dau)
         if all(m['tu'] != tu for m in muc):
@@ -270,10 +259,10 @@ def _luy_ke(db, den, dk, hop_camp, theo_camp, g=CHUNG, moc_id=ads.NGAY_CO_ID, he
             o = theo.get(n) or dict(chi=0, phi=0, dt=0, don=0)
             for x in t:
                 t[x] += o[x]
-            ds.append(dict(ngay=n, **o, luy=dict(t, **_luy_so(t))))
+            ds.append(dict(ngay=n, **o, luy=dict(t, **_luy_so(t, con))))
             n = core.cong_ngay(n, 1)
         chac = sorted(((chi, c) for c, (chi, don) in tung.items() if chi and not don), reverse=True)
-        m.update(t, **_luy_so(t), den=den, thieu_id=thieu, dt_tong=t['dt'] + sum(v for n, v in khac.items() if n >= m['tu']),
+        m.update(t, **_luy_so(t, con), den=den, thieu_id=thieu, dt_tong=t['dt'] + sum(v for n, v in khac.items() if n >= m['tu']),
                  phi_chac=sum(chi for chi, _ in chac), camp_chac=len(chac), camp=sum(1 for chi, _ in tung.values() if chi),
                  ds_chac=[dict(ten=c[0], tk=c[1], chi=chi) for chi, c in chac[:5]], ngay=ds[-62:])
     return muc
@@ -324,9 +313,9 @@ def _doi(nay, truoc):
     return None if nay is None or not truoc else round(nay / truoc - 1, 4)
 
 
-def _luy_so(t):
-    return dict(roas=_chia(t['dt'], t['chi']), ty_le=round(ty_le_ads(t['chi'], t['dt']), 4) if t['dt'] else None,
-                hoa_hong=hoa_hong(t['chi'], t['dt']) if t['chi'] or t['dt'] else None, phi_pt=_chia(t['phi'], t['chi']))
+def _luy_so(t, con):
+    return dict(roas=_chia(t['dt'], t['chi']), ty_le=round(ty_le_ads(t['chi'], t['dt'], con), 4) if t['dt'] else None,
+                hoa_hong=hoa_hong(t['chi'], t['dt'], con) if t['chi'] or t['dt'] else None, phi_pt=_chia(t['phi'], t['chi']))
 
 
 def tinh(db, tu, den, loc, cap='camp', g=CHUNG, chi_don=False, ben_trong=None):
@@ -334,7 +323,7 @@ def tinh(db, tu, den, loc, cap='camp', g=CHUNG, chi_don=False, ben_trong=None):
     chi_don: chỉ trả danh sách đơn đứng sau các con số, cùng bộ lọc nên cộng lại luôn khớp với ô trên màn."""
     if cap not in CAP or (cap == 'qc' and not g.co_qc):
         raise Loi('Cấp xem không đúng')
-    n, ds_sao, goi, moc_id = nguong(db), sao(db), ten_goi(db, g), g.co_id(db)
+    con, n, ds_sao, goi, moc_id = con_lai(db), nguong(db), sao(db), ten_goi(db, g), g.co_id(db)
     loc = dict.fromkeys((*NHIEU, 'tt', 'tuoi', 'loai', 'kq', 'chi', 'tim'), '') | loc
     cuoi = db.execute(f'SELECT MAX(ngay) FROM {g.ads} WHERE mess=1').fetchone()[0] or ''
     tt = _trang_thai_camp(db, g)
@@ -453,7 +442,7 @@ def tinh(db, tu, den, loc, cap='camp', g=CHUNG, chi_don=False, ben_trong=None):
     so_fb = tu >= moc_id and not g.thieu_fb(db, tu, den)  # đơn chưa ghi đủ ID, hoặc chưa có số Facebook: so thì camp nào cũng lệch
 
     def dong(c, k, o):
-        d = dict(ten=k if isinstance(k, str) else k[0], **o, **chi_so(o), danh_gia=danh_gia(o, n))
+        d = dict(ten=k if isinstance(k, str) else k[0], **o, **chi_so(o, con), danh_gia=danh_gia(o, n))
         if c in CON:
             ck, p = k[-2:], phu[(c, k)]
             t = tt.get(ck, {})
@@ -466,7 +455,7 @@ def tinh(db, tu, den, loc, cap='camp', g=CHUNG, chi_don=False, ben_trong=None):
         if c in ngan:
             d['ngan'] = ngan[c][k]
         if c in ('camp', 'nhom') and so_fb:
-            d['canh'] = canh_tat(d, n, so_ngay)
+            d['canh'] = canh_tat(d, n, so_ngay, hoa_von(con))
         c, ten = ('camp', d['camp']) if c in ('nhom', 'qc') else (c, d['ten'])
         d['sao'] = ten in ds_sao.get(c, ())
         return d
@@ -480,7 +469,7 @@ def tinh(db, tu, den, loc, cap='camp', g=CHUNG, chi_don=False, ben_trong=None):
     them = [k for k in tt if k[0] in ds_sao['camp'] and khop(k)] if cap == 'camp' else [] if any(loc.values()) else ds_sao.get(cap, [])
     ds = sorted([*ds, *(dong(cap, k, trong) for k in them if k not in co_dong)], key=lambda d: not d['sao'])
     if ben_trong:
-        return dict(tu=tu, den=den, cap=cap, ds=ds, so_fb=so_fb, nguong=n, ten_goi=goi)
+        return dict(tu=tu, den=den, cap=cap, ds=ds, so_fb=so_fb, nguong=n, ten_goi=goi, hoan=muc_hoan.doc(db))
     top, yeu = [], []
     for c in ('tk', 'page', 'ma', 'camp'):
         du = sorted((d for d in xep(c) if d['chi'] >= n['chi'] and d['ten'] != 'Chưa rõ'), key=lambda d: (-d['roas'], -d['chi']))
@@ -511,10 +500,10 @@ def tinh(db, tu, den, loc, cap='camp', g=CHUNG, chi_don=False, ben_trong=None):
         d = sum(r['chi'] for r in db.execute(f'SELECT camp,tk,SUM(chi) chi FROM {g.ads} WHERE mess=1 AND ngay=? GROUP BY camp,tk', (cuoi,)) if (r['camp'], r['tk']) in co_ns)
         ns.update(tong=t, tieu=d, con=max(0, t - d))
 
-    return dict(tu=tu, den=den, cap=cap, tong=tong | chi_so(tong) | dict(danh_gia=danh_gia(tong, n)),
+    return dict(tu=tu, den=den, cap=cap, hoan=muc_hoan.doc(db), tong=tong | chi_so(tong, con) | dict(danh_gia=danh_gia(tong, n)),
                 dt_tong=tong['dt'] + khac['dt'] + sai['dt'] + doi, don_tong=tong['don'] + khac['don'] + sai['don'],
                 khac=None if theo_camp else khac, sai_id=sai, camp_la=la, doi=doi, khach_cu=cu, dt_cu=dt_cu, nguoi_cu=len(nguoi_cu), ngan_sach=ns, top=top, yeu=yeu,
-                canh=[{x: d[x] for x in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'chi', 'don', 'dt', 'roas', 'don_fb', 'dt_fb', 'roas_fb', 'hoa_hong', 'canh')} | dict(roas3=d['ngan'][NGAN[0]]['roas']) for d in canh], so_fb=so_fb, hoa_von=round(HOA_VON, 2),
+                canh=[{x: d[x] for x in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'chi', 'don', 'dt', 'roas', 'don_fb', 'dt_fb', 'roas_fb', 'hoa_hong', 'canh')} | dict(roas3=d['ngan'][NGAN[0]]['roas']) for d in canh], so_fb=so_fb, hoa_von=round(hoa_von(con), 2),
                 lang_phi=dict(chi=tien_phi, camp=len(phi), pt=_chia(tien_phi, tong['chi']), thieu_id=tu < moc_id, tu_id=moc_id,
                               ds=[{x: d[x] for x in ('ten', 'tk', 'ma', 'page', 'chi', 'tin_nhan', 'bat', 'tuoi')} | dict(canh=d.get('canh'), roas3=d['ngan'][NGAN[0]]['roas']) for d in phi[:5]]), luy=luy, ds=ds, nguong=n, ten_goi=goi,
                 chon={k: xep_chon(k, v | chon[k]) for k, v in co.items()}, dt_chon=dt_chon)
@@ -582,6 +571,12 @@ def don_sheet(x):
 @route('GET', ads_that.GOC + '/don', quyen='ms_ads')
 def don_that(x):
     return _ds_don(x, THAT)
+
+
+@route('POST', '/api/ads/ty_le_hoan', quyen='ms_camp')
+def dat_ty_le_hoan(x):
+    """Ô Tỷ lệ hoàn ở Dashboard, chung cho cả đội và mọi màn có hoa hồng ước tính."""
+    return {'hoan': muc_hoan.dat(x.db, x.user['id'], x.body.get('so'))}
 
 
 @route('POST', '/api/ads/phan_tich/nguong', quyen='ms_camp')

@@ -1,4 +1,4 @@
-# 15.1: mở màn không phải chờ người đang lưu, tìm chức năng bằng lời thường, chi phí AI và GitHub theo việc
+# 15.2: mở màn không phải chờ người đang lưu, tìm chức năng bằng lời thường, chi phí AI và GitHub theo việc
 
 Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng ra ngoài.
 
@@ -38,7 +38,7 @@ Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, k
 - Người đã khóa trước bản này chưa có người nhận bàn giao, nên hội thoại và khách của họ để trống tới khi quản lý chọn.
 - Đối tác đã chấm dứt từ trước chưa có ngày chấm dứt, cần điền thì khoản cuối mới tính đúng.
 - Nhóm chat giao người thật mới thử bằng dữ liệu dựng. Lên rồi cần chọn người phụ trách cho từng đội, từng dự án. Chưa chọn thì mỗi ngày nhóm chỉ có một tin đếm số việc.
-- Phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng là ước tính của công ty trên doanh thu quảng cáo, CRM chưa có mức hoa hồng của từng sale.
+- Mười ô và phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng ở Dashboard là ước tính của công ty trên tổng doanh số, CRM chưa có mức hoa hồng của từng sale.
 - Kỳ này của Msmile ở Dashboard so với số ngày liền trước, chưa so với cùng đoạn của kỳ trước.
 - Nhóm khách ở Việc hôm nay mới thử bằng dữ liệu dựng. Lên rồi cần mở từng nhóm xem có đúng khách không, nhất là nhóm chuyển hoàn vì dựa vào trạng thái hãng vận chuyển báo về.
 - Link ở hộp duyệt mở màn của bản đang chạy, phần mới chỉ thấy sau khi lên. Mục người viết bản không khai màn thì không có link. Nút của từng dự án mới thử bằng dữ liệu dựng.

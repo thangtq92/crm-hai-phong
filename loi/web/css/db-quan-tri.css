@@ -18,3 +18,8 @@
 .qt-gon tbody :is(th, td) { border-bottom: 1px solid var(--vien); } .qt-gon tbody tr:last-child :is(th, td) { border-bottom: 0; } .qt-gon thead th { font-size: 12.5px; white-space: nowrap; } .qt-gon :is(th, td) + :is(th, td) { padding-left: 6px; } .qt-gon.co-anh th:first-child { width: 36%; } .qt-lon + .qt-thang { margin-top: 12px; } .qt-luoi .nhac { margin-bottom: 8px; }
 @media (max-width: 1180px) { .qt-luoi > :is(.qt-5, .qt-3) { grid-column: span 6; } .qt-luoi > :last-child { grid-column: 1 / -1; } }
 @media (max-width: 860px) { .qt-luoi > :is(.qt-5, .qt-3) { grid-column: 1 / -1; } .qt-luoi .khoi-dau h2 { flex: 0 1 auto; } }
+.qt-muoi { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.qt-hoan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 14px; } .qt-hoan label { font-weight: 650; } .qt-hoan p { flex: 1 1 260px; margin: 0; } .qt-hoan-o { position: relative; } .qt-hoan-o input { width: 104px; min-height: 40px; padding-right: 30px; font-size: 18px; font-weight: 680; text-align: right; } .qt-hoan-o i { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--chu-mo); }
+@media (max-width: 1180px) { .qt-muoi { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .qt-muoi { grid-template-columns: 1fr 1fr; } .qt-muoi .o-so.chinh, .qt-muoi .o-so:nth-child(6) { grid-column: auto; } .qt-muoi .o-so.chinh b { font-size: 20px; line-height: 1.3; } .qt-hoan-o input, .qt-hoan .nut { min-height: 44px; } }
+@media (max-width: 380px) { .qt-muoi .o-so b, .qt-muoi .o-so.chinh b { font-size: 18px; } }
