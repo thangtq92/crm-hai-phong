@@ -582,11 +582,16 @@ def _bao(chu):
 DUYET_LAI = {'ngan_sach': 'ngân sách', 'tk': 'tài khoản', 'page': 'Page', 'camp_goc': 'camp gốc'}  # đổi một trong các mục này thì lời duyệt cũ không còn đúng
 
 
-def _doi_sau_duyet(cu, moi):
-    """Câu nói rõ dòng đã đổi gì sau khi duyệt, '' nếu không phải duyệt lại."""
+def khac_gi(cu, moi, muc=None):
+    """[câu nói rõ từng mục phải duyệt lại đã đổi từ gì thành gì]."""
     o = lambda r, c: core.tien(r[c]) if c == 'ngan_sach' else r[c] or 'để trống'  # noqa: E731
     gon = {'tk': chuan_tk, 'page': chuan_page, 'camp_goc': lambda v: ' '.join(v.split())}  # hộp Sửa gửi lại mọi ô: cùng một tên mà khác cách viết thì không phải là đổi
-    doi = [f'{ten} từ {o(cu, c)} thành {o(moi, c)}' for c, ten in DUYET_LAI.items() if moi[c] != cu[c] and (c not in gon or gon[c](moi[c]) != gon[c](cu[c]))]
+    return [f'{ten} từ {o(cu, c)} thành {o(moi, c)}' for c, ten in (muc or DUYET_LAI).items() if moi[c] != cu[c] and (c not in gon or gon[c](moi[c]) != gon[c](cu[c]))]
+
+
+def _doi_sau_duyet(cu, moi):
+    """Câu nói rõ dòng đã đổi gì sau khi duyệt, '' nếu không phải duyệt lại."""
+    doi = khac_gi(cu, moi)
     if not doi or cu['tt'] != 'duyet' and not cu['cho_lai']:
         return ''
     return (cu['cho_lai'] + '; ' if cu['cho_lai'] else 'Đã đổi sau khi duyệt: ')[:400] + ', '.join(doi)
@@ -646,9 +651,25 @@ def api_xoa(x):
     return dict(ok=True)
 
 
+def _khop_nhin(ds, thay):
+    """thay: {mã dòng: các mục người bấm đang nhìn}. Có dòng đã đổi thì 409 kèm số mới, không dòng nào được duyệt."""
+    if not isinstance(thay, dict):
+        raise Loi('Số đang xem gửi lên chưa đúng. Tải lại rồi duyệt')
+    muc, lech = {'ma': 'mã hàng', **DUYET_LAI}, []
+    for r in ds:
+        t = thay.get(str(r['id']))
+        if not isinstance(t, dict):
+            raise Loi(f"Chưa rõ bạn đang xem số nào của \"{r['ten_camp'] or r['ma']}\". Tải lại rồi duyệt", 409)
+        nhin = {c: doc_int(t[c], 'Ngân sách đang xem', 0) if c == 'ngan_sach' else chuoi(t[c], 300) for c in muc if c in t}
+        if doi := khac_gi({**r, **nhin}, r, muc):
+            lech.append(f"\"{r['ten_camp'] or r['ma']}\" đã đổi {', '.join(doi)}")
+    if lech:
+        raise Loi('. '.join(lech[:3]) + (f'. Còn {len(lech) - 3} dòng khác cũng đã đổi' if len(lech) > 3 else '') + '. Chưa duyệt dòng nào. Xem số mới rồi bấm lần nữa', 409)
+
+
 @route('POST', '/api/camp/duyet', quyen='ms_camp')
 def api_duyet(x):
-    """Dòng dự phòng được duyệt thì thành camp chính, tính vào tổng ngân sách."""
+    """Dòng dự phòng được duyệt thì thành camp chính, tính vào tổng ngân sách. thay: số người bấm đang nhìn, xem _khop_nhin; bỏ duyệt thì không cần khớp."""
     ids, tt = x.body.get('ids'), x.body.get('tt')
     if not isinstance(ids, list) or not 1 <= len(ids) <= 200:
         raise Loi('Chưa chọn camp nào')
@@ -656,6 +677,8 @@ def api_duyet(x):
         raise Loi('Trạng thái chưa đúng')
     luc = core.bay_gio()
     ds = [_dong(x.db, i) for i in ids]
+    if 'thay' in x.body and tt != 'de_xuat':
+        _khop_nhin(ds, x.body['thay'])
     for r in ds:
         d = dict(tt=tt, sua_luc=luc, cho_lai='', len_luc=(r['len_luc'] or luc) if tt == 'da_len' else '')
         sua(x.db, 'camp_ke_hoach', r['id'], d if tt == 'de_xuat' else d | dict(du_phong=0))

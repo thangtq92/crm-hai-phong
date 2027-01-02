@@ -61,6 +61,12 @@ Kéo xuống phần lên mới, bấm [[Lập đề xuất]]. CRM chọn mã hà
 
 Dòng đã duyệt mà đổi ngân sách, tài khoản, Page hoặc camp gốc thì tự về chờ duyệt, trên dòng ghi rõ đã đổi gì. Ví dụ duyệt 250.000đ rồi sửa thành 400.000đ thì phải duyệt lại mới đưa lên được.
 
+CRM duyệt đúng số bạn đang nhìn. Nếu có người vừa đổi dòng đó thì CRM chưa duyệt, báo số cũ, số mới và hiện lại bảng để bạn xem rồi bấm lần nữa.
+
+Camp đang đưa lên dở mà dòng bị xóa hoặc đổi ngân sách, tài khoản, Page, camp gốc thì CRM dừng. Bấm [[Làm tiếp]] cũng không chạy cho tới khi dòng về đúng số cũ và được duyệt lại.
+
+Hai người cùng tăng tiền một camp thì CRM làm lần lượt. Ví dụ mức cao nhất 1.000.000đ, camp đang 800.000đ, hai người cùng tăng 150.000đ: người đầu được, người sau bị báo vượt mức.
+
 CRM xem lại mức tiền cao nhất một lần nữa ngay trước khi bật camp. Vượt mức thì bản mới nằm tắt, chưa tiêu tiền. Hạ ngân sách hoặc nhờ quản lý nâng mức rồi bấm làm tiếp.
 
 Camp đang lãi có dòng nhắc nên nhân bản. Mở phần [[Nhân bản]] để chọn camp, bài và số bản. Phần này chỉ dùng được khi đã mở quyền điều khiển Facebook.

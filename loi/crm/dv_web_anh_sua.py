@@ -1,5 +1,5 @@
 """Người viết thêm, sửa, bỏ ảnh của bài kênh Website. Chỉ làm được lúc còn sửa được bài: đã gửi duyệt là khóa cùng chữ, nên ảnh lên website đúng là ảnh đã duyệt. Bảng và tệp ở dv_web_anh.py."""
-from . import dv_mkt as M, dv_web as V, dv_web_anh as A, dv_web_chu as C, kho_anh
+from . import dv_bai as bai, dv_mkt as M, dv_web as V, dv_web_anh as A, dv_web_chu as C, kho_anh
 from .core import Loi, Tep, bay_gio, chen, doc_int
 
 VIEC = ('alt', 'dai_dien', 'bo_dai_dien', 'chen', 'rut', 'bo')
@@ -62,5 +62,5 @@ def sua(x, b):
             db.execute('DELETE FROM dv_web_anh WHERE bai_id=? AND ma=?', (h['id'], ma))
             if w['dai_dien'] == ma:
                 V.ghi(db, h['id'], dict(dai_dien=''))
-        M.ghi(db, 'bai', h, dict(nd=nd), x.user['id'])
+        M.ghi(db, 'bai', h, dict(nd=nd) | ({'soan': bai.them_soan(h['soan'], x.user['id'])} if nd != h['nd'] else {}), x.user['id'])
     return dict(updated=_cham(x, h, {'alt': 'Sửa chữ thay thế của ảnh', 'dai_dien': 'Chọn ảnh đại diện', 'bo_dai_dien': 'Bỏ ảnh đại diện', 'chen': 'Đặt ảnh vào bài', 'rut': 'Lấy ảnh khỏi chữ', 'bo': 'Bỏ ảnh'}[viec]))

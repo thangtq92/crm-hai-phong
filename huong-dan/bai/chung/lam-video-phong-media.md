@@ -74,7 +74,7 @@ nut | Nút chính | Mỗi lúc chỉ một nút, đúng việc đang cần làm.
 
 ## Duyệt rồi đưa đi dựng
 
-1. Bấm [[Gửi duyệt kịch bản]]. Người viết không tự duyệt bản của mình, trừ Quản lý hoặc khi dự án không còn ai khác duyệt được.
+1. Bấm [[Gửi duyệt kịch bản]]. Người viết, người tạo và người đang giữ video không tự duyệt bản đó, trừ Quản lý hoặc khi dự án không còn ai khác duyệt được.
 2. Duyệt xong, CRM tự đưa vào hàng đợi theo cách dựng đã chọn ở đề bài. Muốn cách khác thì bấm [[Đưa vào hàng đợi]] và chọn lại.
 3. Cách ghi [[Tốn tiền, phải duyệt chi]] thì dừng ở [[Chờ duyệt chi]] tới khi có người duyệt mức chi.
 4. Người dựng chép lệnh ở mục hàng đợi, dán vào Claude trên máy của mình.
@@ -82,7 +82,7 @@ nut | Nút chính | Mỗi lúc chỉ một nút, đúng việc đang cần làm.
 ## Nhận video về, duyệt, đăng
 
 1. Dựng xong, để video trên Drive rồi bấm [[Nhận video về]] và dán link. CRM giữ link, không giữ tệp video.
-2. Người duyệt mở link, ghi góp ý theo từng giây, rồi [[Yêu cầu sửa]] hoặc [[Duyệt video]]. Lúc duyệt phải trả lời hình, nhạc, giọng lấy từ đâu để tránh bị gỡ. CRM chưa báo chuông cho người duyệt, nên nhắn họ một câu. Người làm video không tự duyệt video của mình, trừ Quản lý hoặc khi dự án không còn ai khác duyệt được.
+2. Người duyệt mở link, ghi góp ý theo từng giây, rồi [[Yêu cầu sửa]] hoặc [[Duyệt video]]. Lúc duyệt phải trả lời hình, nhạc, giọng lấy từ đâu để tránh bị gỡ. CRM chưa báo chuông cho người duyệt, nên nhắn họ một câu. Người dán link, người tạo và người đang giữ video không tự duyệt video đó, trừ Quản lý hoặc khi dự án không còn ai khác duyệt được.
 3. Dự án dịch vụ: duyệt video xong có ngay bài nháp ở Lịch nội dung, nếu người giữ video hoặc người duyệt mở được màn đó, rút lời duyệt thì bài nháp đó được bỏ. Dự án bán hàng: bấm [[Đưa vào lịch đăng]] rồi chọn kênh. Bài nháp vẫn phải duyệt và đăng như bài thường.
 
 Video đã duyệt mà muốn dựng lại thì người duyệt rút lời duyệt trước, rồi mới đưa vào hàng đợi được.

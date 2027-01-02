@@ -50,6 +50,8 @@ Người viết không tự duyệt bài của mình, kể cả khi chọn nhi�
 
 Bài nạp từ Google Sheet cũng theo luật này. Trong Sheet ghi Đã duyệt mà người nạp không được duyệt bài đó thì bài vào CRM ở Chờ duyệt.
 
+Bài cũ trong Sheet ghi Đã đăng, đã qua ngày đăng mà người nạp không được duyệt thì CRM không tự đưa vào. Bấm nạp thì CRM hỏi có đưa vào Chờ duyệt không. Lịch tự lấy không hỏi được nên để nguyên và báo số bài.
+
 ## Bước 3: Giữ nhịp từng kênh
 
 :::hinh mkt-nd-kenh Kênh nào đang bị bỏ quên
