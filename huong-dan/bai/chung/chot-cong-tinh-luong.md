@@ -31,6 +31,8 @@ Lọc theo phòng thì thấy cả người kiêm nhiệm ở phòng đó, có n
 
 Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay.
 
+Có người bấm Bắt đầu nhầm, ví dụ vào ngày nghỉ: bấm vào ngày đó, chọn [[Bỏ giờ của ngày này]], ghi lý do. Ngày đó hết thiếu giờ. Giờ đã bấm vẫn còn trong danh sách các lần chấm.
+
 Mục [[Lỗi và điểm danh]] gom mọi lỗi trong tháng theo từng người, xem bài [Điểm danh trong ca](diem-danh).
 
 ## Mỗi tháng: xem ai hay làm ngoài giờ
@@ -88,10 +90,11 @@ duyet | [[Duyệt lương]] | Duyệt xong thì nhân viên thấy phiếu lươ
 | Kế toán | Trả lương xong thì bấm [[Ghi ngày trả]] |
 
 - Màn báo [[Cần xử lý trước khi trình]] thì bấm từng dòng để xử lý, ví dụ người chưa có mức lương.
-- [[Tải Excel]] tải đúng phòng đang lọc, tên tệp ghi rõ phòng. Cần cả công ty thì chọn Tất cả phòng trước.
+- [[Tải Excel]] tải đúng phòng đang lọc, tên tệp ghi rõ phòng. Cần cả công ty thì chọn Tất cả phòng trước. Mỗi lần tải bảng công, bảng lương có một dòng trong Nhật ký, mục Việc đã làm: ai tải, tháng nào, lúc nào.
 - Trên điện thoại, Cách tính, Mức đóng và Tải Excel nằm trong nút ba gạch ở đầu màn.
 - Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ.
-- Sửa số sau khi trình thì phải trình lại.
+- Sửa số của bất kỳ ai sau khi trình thì phải trình lại, kể cả khi tổng cả công ty không đổi. Màn nêu tên người đã đổi, và Giám đốc chưa duyệt được. Bảng trình từ bản CRM cũ cũng phải trình lại một lần.
+- Làm thêm vào ngày lễ trùng ngày nghỉ tuần: lúc đầu tính như ngày nghỉ. Kế toán xem luật, mở Mức đóng, bấm nút xác nhận thì tính theo mức ngày lễ, từ tháng chưa duyệt lương. Tháng đã duyệt giữ nguyên. Chưa xác nhận thì màn ghi [[Chờ kế toán xác nhận]].
 
 :::luu-y
 CRM chỉ ghi nhận ngày trả, không chuyển tiền. Kế toán vẫn chuyển khoản như thường.

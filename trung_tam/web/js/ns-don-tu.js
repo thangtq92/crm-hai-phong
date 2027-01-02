@@ -193,7 +193,7 @@
         on(d, 'change', '[name=ngay]', i => { const e = $('[name=den]', d); e.min = i.value; if (e.value < i.value) { e.value = i.value; e.nextElementSibling.textContent = thuNgay(i.value); } });
       });
       on(el, 'click', '[data-chuan]', () => App.modal({
-        tieuDe: 'Mức phép chung', rong: 'nho', than: html`<div class="luoi nd-hai">${o('Số ngày mỗi năm', html`<input name="phep_nam" inputmode="decimal" value="${NS.cong(p.cai.phep_nam)}">`)}${o('Thêm 1 ngày sau mỗi (năm)', html`<input name="tham_nien" inputmode="numeric" value="${p.cai.tham_nien}">`, { goi: '0 là không cộng thâm niên' })}</div><p class="mo nho-chu tt-tren">Áp dụng cho mọi người chưa đặt mức riêng, tính lại cả năm trước. Người vào giữa năm được tính theo số tháng làm.</p>`,
+        tieuDe: 'Mức phép chung', rong: 'nho', than: html`<div class="luoi nd-hai">${o('Số ngày mỗi năm', html`<input name="phep_nam" inputmode="decimal" value="${NS.cong(p.cai_nay.phep_nam)}">`)}${o('Thêm 1 ngày sau mỗi (năm)', html`<input name="tham_nien" inputmode="numeric" value="${p.cai_nay.tham_nien}">`, { goi: '0 là không cộng thâm niên' })}</div><p class="mo nho-chu tt-tren">Áp dụng từ năm ${p.nam_nay} cho mọi người chưa đặt mức riêng. Các năm trước giữ mức cũ. Người vào giữa năm được tính theo số tháng làm.</p>`,
         luu: async f => { await api.post(U + 'phep', { viec: 'chuan', ...f }); App.toast('Đã lưu mức phép chung'); xong(); },
       }));
       on(el, 'click', 'tr[data-id]', t => suaPhep(p.ds.find(n => n.nv.id === +t.dataset.id), nam, p.cai, xong));

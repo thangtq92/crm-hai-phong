@@ -88,12 +88,12 @@
 
   /* ---------- Hướng dẫn cách tính ---------- */
   const hopCach = async () => {
-    const D = await api.get(U + 'quy-dinh'), q = D.qd, b = D.bac;
+    const D = await api.get(U + 'quy-dinh'), q = D.qd, b = D.bac, l = D.le_nghi;
     App.modal({
       tieuDe: 'Cách tính lương', keo: true, rong: 'nl-keo', than: html`<ol class="nl-cach">
         <li><b>Lương theo công</b><p>Lương tháng ÷ công chuẩn × công hưởng lương. Công chuẩn là số công theo lịch ca của tháng. Công hưởng lương gồm ngày đi làm, nghỉ phép năm và ngày lễ.</p></li>
         <li><b>Phụ cấp</b><p>Tính theo công hoặc cố định mỗi tháng, chọn ở từng khoản. Tiền ăn trưa được miễn thuế tới ${tien(q.an_ca)} mỗi tháng.</p></li>
-        <li><b>Làm thêm giờ</b><p>Chỉ tính đơn đã duyệt. Tiền một giờ × ${q.tl_thuong}% ngày thường, ${q.tl_nghi}% ngày nghỉ, ${q.tl_le}% ngày lễ. Khoản này không tính thuế.</p></li>
+        <li><b>Làm thêm giờ</b><p>Chỉ tính đơn đã duyệt. Tiền một giờ × ${q.tl_thuong}% ngày thường, ${q.tl_nghi}% ngày nghỉ, ${q.tl_le}% ngày lễ. Khoản này không tính thuế.</p><p>Ngày lễ trùng ngày nghỉ tuần: ${l.xac_nhan ? `tính ${q.tl_le}% từ ${NS.chuThang(l.tu).toLowerCase()}, ${l.boi || 'Kế toán'} đã xác nhận.` : `đang tính ${q.tl_nghi}% như ngày nghỉ. Chờ kế toán xác nhận mức ${q.tl_le}%.`}</p></li>
         <li><b>Hoa hồng, thưởng</b><p>Kế toán nhập từng khoản theo tháng. Có tính thuế, không đóng bảo hiểm.</p></li>
         <li><b>Trừ bảo hiểm ${pt(q.xh + q.yt + q.tn)}</b><p>Xã hội ${pt(q.xh)}, y tế ${pt(q.yt)}, thất nghiệp ${pt(q.tn)} trên lương đóng bảo hiểm. Công ty đóng thêm ${pt(q.dn_xh + q.dn_yt + q.dn_tn)} và ${pt(q.kpcd)} công đoàn. Không hưởng lương từ 14 ngày làm việc trong tháng thì tháng đó không đóng.</p></li>
         <li><b>Trừ thuế</b><p>Lấy thu nhập chịu thuế, trừ bảo hiểm, trừ ${tien(q.ban_than)} cho bản thân và ${tien(q.phu_thuoc)} mỗi người phụ thuộc. Phần còn lại tính theo bậc:</p>
@@ -106,8 +106,11 @@
   const O_QD = [['Người lao động đóng', [['xh', 'Bảo hiểm xã hội'], ['yt', 'Bảo hiểm y tế'], ['tn', 'Bảo hiểm thất nghiệp']]], ['Công ty đóng', [['dn_xh', 'Xã hội, tai nạn lao động'], ['dn_yt', 'Y tế'], ['dn_tn', 'Thất nghiệp'], ['kpcd', 'Kinh phí công đoàn']]],
     ['Mức trần', [['tran_xh', 'Lương đóng bảo hiểm tối đa'], ['toi_thieu_vung', 'Lương tối thiểu vùng']]], ['Thuế', [['ban_than', 'Giảm trừ bản thân'], ['phu_thuoc', 'Giảm trừ mỗi người phụ thuộc'], ['an_ca', 'Tiền ăn miễn thuế tối đa'], ['vang_lai', 'Trừ 10% khi trả từ']]],
     ['Làm thêm giờ', [['tl_thuong', 'Ngày thường'], ['tl_nghi', 'Ngày nghỉ'], ['tl_le', 'Ngày lễ']]]];
+  /* Luật chưa áp dụng cho tới khi người sửa được mức đóng bấm xác nhận. Mức lấy từ ô Ngày lễ đang khai */
+  const khoiLe = (l, q, sua) => html`<p class="nhac ${l.xac_nhan ? '' : 'vang'} tt-tren">${icon(l.xac_nhan ? 'xong' : 'canh')}<span><b>Làm thêm ngày lễ trùng ngày nghỉ tuần: ${l.xac_nhan ? 'đã xác nhận' : 'Chờ kế toán xác nhận'}.</b> ${l.xac_nhan ? `Tính ${q.tl_le}% như ngày lễ từ ${NS.chuThang(l.tu).toLowerCase()}. ${l.boi ? `${l.boi} xác nhận` : 'Xác nhận'} lúc ${fmt.gio(l.luc)}.` : `Đang tính ${q.tl_nghi}% như ngày nghỉ. Xác nhận rồi thì tính ${q.tl_le}% từ ${NS.chuThang(l.ap_tu).toLowerCase()}, tháng đã duyệt lương giữ nguyên.`}</span></p>
+    ${sua ? html`<button type="button" class="nut tt-tren" data-le-nghi>${l.xac_nhan ? 'Bỏ xác nhận' : `Xác nhận tính ${q.tl_le}%`}</button>` : ''}`;
   const hopQD = async t => {
-    const D = await api.get(U + 'quy-dinh', { thang: t }), laPT = k => D.qd[k] <= 1000;
+    const D = await api.get(U + 'quy-dinh', { thang: t }), l = D.le_nghi, laPT = k => D.qd[k] <= 1000;
     const d = App.modal({
       tieuDe: 'Mức đóng, mức thuế', keo: true, rong: 'nl-keo', nut: 'Lưu mức mới', luu: D.sua ? async f => {
         const qd = Object.fromEntries(Object.keys(D.qd).map(k => [k, laPT(k) ? Number(String(f[k]).replace(',', '.')) : f[k]]));
@@ -115,7 +118,12 @@
       } : undefined,
       than: html`<p class="mo">Đã điền sẵn theo luật đang áp dụng. Nhờ kế toán kiểm lại trước lần dùng đầu, nhất là lương tối thiểu vùng nơi công ty đặt trụ sở.</p>
         <div class="tt-tren">${o('Áp dụng từ tháng', html`<input type="month" name="thang" value="${t}">`, { goi: 'Các tháng trước giữ nguyên mức cũ' })}</div>
-        ${O_QD.map(([ten, ds]) => html`<h3 class="nb-h3">${ten}</h3><div class="luoi">${ds.map(([k, n]) => o(n, laPT(k) ? html`<span class="nl-tien"><input name="${k}" inputmode="decimal" value="${String(D.qd[k]).replace('.', ',')}"><i>%</i></span>` : oTien(k, D.qd[k])))}</div>`)}`,
+        ${O_QD.map(([ten, ds]) => html`<h3 class="nb-h3">${ten}</h3><div class="luoi">${ds.map(([k, n]) => o(n, laPT(k) ? html`<span class="nl-tien"><input name="${k}" inputmode="decimal" value="${String(D.qd[k]).replace('.', ',')}"><i>%</i></span>` : oTien(k, D.qd[k])))}</div>`)}${khoiLe(l, D.qd, D.sua)}`,
+    });
+    on(d, 'click', '[data-le-nghi]', async b => {
+      const co = !l.xac_nhan, tu = NS.chuThang(co ? l.ap_tu : l.tu).toLowerCase();
+      if (!await App.hoi(co ? `Xác nhận tính ${D.qd.tl_le}% cho ngày lễ trùng ngày nghỉ?` : 'Bỏ xác nhận mức này?', { nut: co ? 'Xác nhận' : 'Bỏ xác nhận', giaiThich: co ? `Áp dụng từ ${tu}. Bảng lương đã trình mà có người đổi số thì phải trình lại. Nhật ký ghi tên bạn và lúc bấm.` : `Từ ${tu} trở lại tính ${D.qd.tl_nghi}% như ngày nghỉ.` })) return;
+      App.lam(b, async () => { await api.post(U + 'le-nghi', { xac_nhan: co }); d.dong(); App.lamMoi(); hopQD(t).catch(loi); }, co ? 'Đã xác nhận' : 'Đã bỏ xác nhận');
     });
     ganTien(d); if (!D.sua) $$('.than input', d).forEach(i => { i.disabled = true; });
   };
@@ -147,7 +155,7 @@
       else ve(than, html`<div class="nl-tren">${NS.thanhThang(t, html`${loc}${NS.nutHinh('bang-luong')}`)}
         <ol class="nl-buoc">${buoc.map(([n, xong], i) => html`<li class="${xong ? 'xong' : i === dang ? 'dang' : ''}"><i>${xong ? icon('xong') : i + 1}</i>${n}${i === 3 && chot?.tra ? ` ${fmt.ngayNgan(chot.tra)}` : ''}</li>`)}</ol>${coKiem && q.phong ? html`<p class="mo nho-chu nl-kn">Người kiêm nhiệm được tính lương ở phòng chính, nên không có trong phòng đang lọc.</p>` : ''}</div>
         ${NS.khoiHinh('bang-luong', 'Tiền lương trong tháng', hinhLuong(D, q, q.phong && c.phong.find(p => p.id === +q.phong)?.ten))}
-        ${tr?.tra_lai && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Giám đốc trả lại: ${tr.tra_lai}</span></p>` : tr?.lech && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Bảng lương đã đổi sau khi trình. Kế toán cần trình lại.</span></p>` : ''}
+        ${tr?.tra_lai && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Giám đốc trả lại: ${tr.tra_lai}</span></p>` : tr?.lech && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>${tr.chua_dau ? 'Bảng này trình từ bản CRM cũ, chưa lưu dấu từng người nên không biết sau đó có đổi không. Kế toán xem lại rồi trình lại.' : `Bảng lương đã đổi sau khi trình${tr.so_doi ? `: ${tr.doi.join(', ')}${tr.so_doi > tr.doi.length ? ` và ${tr.so_doi - tr.doi.length} người nữa` : ''}` : ''}. Kế toán cần trình lại.`}</span></p>` : ''}
         ${!D.cong_chot ? html`<p class="nhac tt-duoi">${icon('lich')}<span>Đang tạm tính${t === D.nay.slice(0, 7) ? ' tới hôm nay' : ''} vì công ${thang} chưa chốt. <a href="#bang-cong?tab=thang&amp;thang=${t}">Mở bảng công</a></span></p>` : ''}
         ${D.viec.length ? html`<div class="nhac vang tt-duoi nl-viec">${icon('canh')}<div><b>Cần xử lý trước khi trình</b>${D.viec.map(v => html`<button type="button" data-id="${v.nv}">${v.ten}: ${v.viec}</button>`)}</div></div>` : ''}
         ${D.ds.length ? html`<div class="bang the nl-bang">${phanTrang({ tong: D.tong, trang, moi: soDong() })}<table><thead><tr><th>Nhân viên</th><th class="phai-chu">Công</th><th class="phai-chu">Lương theo công</th><th class="phai-chu">Phụ cấp</th><th class="phai-chu">Làm thêm</th><th class="phai-chu">Hoa hồng, thưởng</th><th class="phai-chu">Bảo hiểm</th><th class="phai-chu">Thuế</th><th class="phai-chu">Tạm ứng, trừ</th><th class="phai-chu">Thực lĩnh</th></tr></thead>
@@ -161,8 +169,8 @@
       on(el, 'click', '[data-them-viec]', b => App.menu(b, [['data-cach', 'Cách tính lương', 'viec'], ['data-qd', 'Mức đóng, mức thuế', 'khoa'], ['data-excel', 'Tải Excel', 'tai']].map(([k, ten, i]) => { const n = $(`[${k}]`, el); return n && { ten, icon: i, lam: () => n.click() }; })));
       on(el, 'click', '[data-cach]', () => hopCach().catch(loi));
       on(el, 'click', '[data-qd]', () => hopQD(t).catch(loi));
-      const hoi = (ten, tieuDe, giai, nut, xong) => App.modal({ tieuDe, rong: 'nho', nut, than: html`<p class="nl-lon so">${tien(D.tong_ct)}</p><p class="mo">${giai}</p>`, luu: async () => { await api.post(U + ten, { thang: t, tong: D.tong_ct }); App.toast(xong); App.lamMoi(); NS.dem(); } });
-      on(el, 'click', '[data-trinh]', () => hoi('trinh', `Trình lương ${thang}?`, 'Tổng thực lĩnh cả công ty. Giám đốc sẽ thấy và duyệt. Nếu sửa sau khi trình thì phải trình lại.', 'Trình duyệt', 'Đã trình Giám đốc'));
+      const hoi = (ten, tieuDe, giai, nut, xong) => App.modal({ tieuDe, rong: 'nho', nut, than: html`<p class="nl-lon so">${tien(D.tong_ct)}</p><p class="mo">${giai}</p>`, luu: async () => { await api.post(U + ten, { thang: t, tong: D.tong_ct, dau: D.dau }); App.toast(xong); App.lamMoi(); NS.dem(); } });
+      on(el, 'click', '[data-trinh]', () => hoi('trinh', `Trình lương ${thang}?`, 'Tổng thực lĩnh cả công ty. Giám đốc sẽ thấy và duyệt. Nếu sửa số của bất kỳ ai sau khi trình thì phải trình lại.', 'Trình duyệt', 'Đã trình Giám đốc'));
       on(el, 'click', '[data-chot]', () => hoi('chot', `Duyệt lương ${thang}?`, `Tổng thực lĩnh cả công ty.${tr && !tr.tra_lai && !tr.lech ? ` ${tr.boi} trình lúc ${fmt.gio(tr.luc)}.` : ' Kế toán chưa trình bảng này.'} Duyệt xong số liệu được khóa và nhân viên xem được phiếu lương của mình.`, 'Duyệt lương', 'Đã duyệt lương'));
       on(el, 'click', '[data-tra-lai]', () => lyDo('Trả lại cho Kế toán?', 'Trả lại', 'Kế toán sẽ thấy lý do và trình lại sau khi sửa.', 'tra-lai', t, 'Đã trả lại'));
       on(el, 'click', '[data-mo]', () => lyDo(`Mở lại lương ${thang}?`, 'Mở lại', 'Phiếu lương tạm ẩn với nhân viên cho tới khi duyệt lại. Bản đã duyệt vẫn được cất để đối chiếu.', 'mo-chot', t, 'Đã mở lại bảng lương'));
