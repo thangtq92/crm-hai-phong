@@ -498,5 +498,70 @@
   "viec_nho": "Chỉ ghi lựa chọn của chủ dự án, không viết mã.",
   "phat_sinh": "Không có.",
   "bai_hoc": "Chỗ sai làm đổi tiền thì nêu ca thử và chờ chủ dự án chọn, không tự sửa kèm việc khác."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-viec-web-treo",
+  "luc": "2027-01-02T12:53",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Những việc sửa web này đang diễn ra ntn, sao còn treo lâu thế",
+  "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Đang kiểm độc lập, chưa lên trang chính.",
+  "loai_vd": "loi",
+  "van_de": "Lượt sửa đầu làm hỏng nút Nạp vào Kế hoạch, bài kiểm dv_web_do bắt được và đã sửa. Chưa đọc được tình trạng 36 việc trên trang chính.",
+  "giai_phap": "Chỉ đánh dấu tích khi hạng mục thật đã Xong. Chủ dự án chọn người nhận từng nhóm việc.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân",
+    "luc": "2027-01-02T12:53"
+   },
+   {
+    "ten": "Sửa màn và bài kiểm",
+    "luc": "2027-01-02T12:53"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "Phiên lc tự sửa màn và phần đọc số",
+    "ket_qua": "dv_web_do đạt 47, hỏng 0 ở Vinalift và EIA"
+   }
+  ],
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Tạo đầu việc không phải là làm việc. Thanh tiến độ phải đo bằng việc đã xong.",
+  "phieu": {
+   "muc_tieu": "Màn Website nói đúng việc nào chưa ai làm, đang làm, trễ, xong.",
+   "pham_vi": "Tab Kế hoạch và Tổng quan của màn Website, dự án Dịch vụ.",
+   "phai": [
+    "Lấy tình trạng từ hạng mục thật",
+    "Có đường đi giao người"
+   ],
+   "khong": [
+    "Không tự giao người",
+    "Không đổi website thật",
+    "Không đổi dữ liệu Kế hoạch"
+   ],
+   "xong": [
+    "Vừa nạp thì báo 0 việc xong",
+    "Đếm đúng khi giao, trễ, chờ duyệt, xong"
+   ],
+   "vi_du": "36 việc vừa nạp: Đã xong 0/36, 36 việc chưa giao ai."
+  }
  }
 ]
