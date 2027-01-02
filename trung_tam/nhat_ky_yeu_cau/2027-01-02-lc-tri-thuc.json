@@ -147,7 +147,7 @@
   "duyet": [],
   "luc": "2027-01-02T17:28",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "dang",
   "hoi": "Cần một luồng đơn giản để quản lý mã, dự án, tài nguyên, tính năng lớn; xem đã từng làm chưa. Làm mẫu cho xem, tham khảo sơ đồ sáu bước, hỏi hội đồng, hiện số chưa xử lý chính xác và dễ dùng hơn.",
   "tien_trinh": [
    {
@@ -171,18 +171,17 @@
     "luc": "2027-01-02T17:57"
    },
    {
-    "ten": "Chủ dự án duyệt mẫu",
-    "luc": ""
+    "ten": "Chủ dự án dặn làm hết, không chờ hạn; rút màn còn một trang, giao viết màn thật",
+    "luc": "2027-01-02T18:13"
    },
    {
     "ten": "Viết vào CRM",
     "luc": ""
    }
   ],
-  "ket_qua": "Mới có mẫu, chưa viết mã. Mẫu cho thấy cả dự án: năm chặng tới lúc bán, 29 việc trong kế hoạch, 5 điều kiện bán, tám mảng. Số nhập tay, đối chiếu kế hoạch với mã.",
-  "van_de": "Dùng mẫu Cả dự án CRM này để viết màn thật không?",
-  "giai_phap": "Đề xuất duyệt. Mỗi tính năng khai một lần nhánh, màn và vùng rủi ro để máy tự đếm.",
-  "loai_vd": "cho",
+  "ket_qua": "Mẫu đã rút gọn: năm chặng, việc còn lại chia ba cụm, điều kiện bán, tám mảng. Đang viết màn thật, số do máy đếm.",
+  "van_de": "Các mẫu đầu soi từng tính năng, không cho thấy cả dự án, và dài khó đọc.",
+  "giai_phap": "Lấy kế hoạch 29 việc làm gốc, mỗi lúc chỉ hiện một phần.",
   "agent": [
    {
     "ma": "trai-nghiem",
@@ -217,6 +216,58 @@
     "Màn thật tự đếm, người khác kiểm đạt"
    ],
    "vi_du": "Chặng 1 còn 4 việc, cả 4 chờ chủ dự án"
+  }
+ },
+ {
+  "id": "lc-0201-lam-het-khong-cho-han",
+  "phien": "Cloud 02/01, lc, phân loại tri thức",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "tk": "lc",
+  "kieu": "yeu_cau",
+  "ma": "",
+  "duyet": [],
+  "luc": "2027-01-02T18:13",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Xử lý hết không chờ hạn, phần pháp lý để sau. Phần nào dài thì thiết kế lại UX, UI cho hợp lý.",
+  "tien_trinh": [
+   {
+    "ten": "Chia luồng, giao thiết kế bảy việc còn lại để bán",
+    "luc": "2027-01-02T18:13"
+   },
+   {
+    "ten": "Viết mã từng luồng",
+    "luc": ""
+   },
+   {
+    "ten": "Người khác kiểm, thử tấn công",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Đang chạy năm luồng: sửa Tiền cọc, thử phá Đăng nhập hai lớp, kiểm lần bốn Quản trị đội AI, thiết kế bảy việc còn lại để bán, viết màn Cả dự án.",
+  "van_de": "Một số việc cần chủ dự án chọn: điểm còn để ngỏ trong đặc tả, nối Google Drive, kho mã.",
+  "giai_phap": "Gửi sẵn đề xuất để chọn một lần. Việc pháp lý để sau.",
+  "phieu": {
+   "muc_tieu": "Xong hết việc phần mềm trong kế hoạch mà không chờ hạn từng chặng",
+   "pham_vi": "Các việc KH còn lại, trừ pháp lý và phần chỉ cần khi có 40 khách thuê",
+   "phai": [
+    "Người viết khác người kiểm",
+    "Bản đổi tiền, quyền, xóa dữ liệu, mở cổng thì hỏi trước khi lên"
+   ],
+   "khong": [
+    "Không bỏ bài kiểm để nhanh",
+    "Không tự quyết việc pháp lý"
+   ],
+   "xong": [
+    "Mỗi việc đạt đúng tiêu chí trong kế hoạch"
+   ],
+   "vi_du": "Khách tự đăng ký dùng thử: viết xong vẫn tắt, chủ dự án cho mở mới mở"
   }
  }
 ]
