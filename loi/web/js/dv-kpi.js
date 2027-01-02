@@ -139,7 +139,7 @@
   function datMuc(k, d, sau) {
     const con = k.phan.map(p => p.muc), du = con.length && con.every(Boolean) && k.cach !== 'cuoi' && k.cach !== 'tb', t = con.reduce((a, b) => a + (b || 0), 0);
     App.modal({ tieuDe: `Mục tiêu ${d.ten.toLowerCase()}`, rong: 'nho', nut: 'Lưu', than: html`<div class="luoi mot">${o(`${k.ten}${k.don_vi ? `, ${k.don_vi}` : ''}`, html`<input name="muc" inputmode="decimal" maxlength="16" autocomplete="off" value="${k.muc_tu === 'dat' ? k.muc.toLocaleString('vi-VN') : ''}">`, { goi: `${du ? `Cộng mục tiêu từng ${d.loai === 'nam' ? 'quý' : 'tháng'} được ${fmt.so(t)}. ` : ''}Để trống thì ${du ? 'dùng số cộng đó' : 'coi như chưa đặt'}.` })}</div>`,
-      luu: async f => { await api.post('/api/dv/ky/muc', { ten: k.ten, ky: d.ky, muc: f.muc, cu: k.muc_tu === 'dat' ? k.muc : null }); App.toast('Đã lưu mục tiêu'); await sau(); } });
+      luu: async f => { await Dv.khiLech(api.post('/api/dv/ky/muc', { ten: k.ten, ky: d.ky, muc: f.muc, cu: k.muc_tu === 'dat' ? k.muc : null }), sau); App.toast('Đã lưu mục tiêu'); await sau(); } });
   }
 
   async function suaHoSo(k, sau) {
@@ -150,7 +150,7 @@
       ${o('Cách tính', html`<textarea name="cong_thuc" rows="2" maxlength="500" placeholder="Đếm cái gì, bỏ cái gì">${h.cong_thuc || ''}</textarea>`, { ca: true })}${o('Lấy số từ đâu', html`<input name="nguon" maxlength="300" autocomplete="off" value="${h.nguon || ''}" placeholder="Tên công cụ, báo cáo hoặc người gửi số">`, { ca: true })}
       ${App.co('dt_moi') && 'chia' in (k.ho_so || { chia: 0 }) ? html`<label class="kiem ca"><input type="checkbox" name="chia" ${h.chia ? 'checked' : ''}><span>Cho khách xem chỉ số này ở cổng đối tác</span></label>` : ''}</div>`,
       mo: m => { const an = () => { const x = $('[data-o-dk]', m); if (x) x.hidden = $('[name=loai]', m).value !== 'cam_ket'; }; an(); on(m, 'change', '[name=loai]', an); },
-      luu: async f => { await api.post('/api/dv/ky/ho-so', { ...f, ten: k.ten, updated: h.updated, ma_gui: ma }); App.toast('Đã lưu hồ sơ'); await sau(); } });
+      luu: async f => { await Dv.khiLech(api.post('/api/dv/ky/ho-so', { ...f, ten: k.ten, updated: h.updated, ma_gui: ma }), sau); App.toast('Đã lưu hồ sơ'); await sau(); } });
   }
 
   /* Đổi tên thì đổi ở mọi tháng, để xu hướng không đứt. Người dùng thôi thì ném lỗi, hộp vẫn mở */
@@ -180,7 +180,7 @@
       mo: h => { for (const [s, tu] of [['[data-truoc]', 'truoc'], ['[data-co-san]', 'mau']]) on(h, 'click', s, b => App.lam(b, async () => { const r = await api.post('/api/dv/kpi/chep', { thang, tu }); App.toast(`Đã thêm ${r.so} chỉ số`); h.dong(); await App.lamMoi(); })); },
       luu: async f => {
         const doi = k && f.ten.trim() !== k.ten; if (doi) await hoiTen(k.ten, f.ten.trim());
-        await api.post('/api/dv/kpi', { ...f, thang, ...(k ? { id: k.id, updated: k.updated, ...(doi ? { moi_thang: true, gop: true } : {}) } : { ma_gui: ma }) }); App.toast('Đã lưu'); await sau(); } });
+        await Dv.khiLech(api.post('/api/dv/kpi', { ...f, thang, ...(k ? { id: k.id, updated: k.updated, ...(doi ? { moi_thang: true, gop: true } : {}) } : { ma_gui: ma }) }), sau); App.toast('Đã lưu'); await sau(); } });
   }
 
   function nhap(d, thang, tuanChu, chonTuan, sau) {
@@ -192,6 +192,6 @@
       /* Chỉ gửi ô đã đổi, kèm số đang thấy: người khác vừa nhập thì máy chủ báo, không đè mất số của họ */
       luu: async f => {
         const t = +f.tuan, doi = ds.filter(k => f['s' + k.id].trim() !== thay(k, t)); if (!doi.length) return App.toast('Chưa đổi số nào');
-        await api.post('/api/dv/kpi/so', { thang, tuan: t, so: Object.fromEntries(doi.map(k => [k.id, f['s' + k.id]])), cu: Object.fromEntries(doi.map(k => [k.id, k.so[t] ?? null])) }); App.toast('Đã lưu số'); await sau(); } });
+        await Dv.khiLech(api.post('/api/dv/kpi/so', { thang, tuan: t, so: Object.fromEntries(doi.map(k => [k.id, f['s' + k.id]])), cu: Object.fromEntries(doi.map(k => [k.id, k.so[t] ?? null])) }), sau); App.toast('Đã lưu số'); await sau(); } });
   }
 })();

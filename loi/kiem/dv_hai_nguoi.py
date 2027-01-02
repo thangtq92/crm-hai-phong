@@ -1,6 +1,7 @@
 """Dự án Dịch vụ: hai người cùng nhập số một tuần không mất số của nhau, trả lời và ghi chú trong hạng mục có chuông, câu báo thiếu quyền gọi đúng tên trên bảng phân quyền."""
 import json
 import os
+import time
 
 from kiem.dich_vu import ng, sua_khai
 from kiem.dv_han_goc import _chay
@@ -10,6 +11,7 @@ def kiem(t):
     _nhap_so(t)
     _trao_doi(t)
     _ten_quyen(t)
+    _dau_ban(t)
 
 
 def _nhap_so(t):
@@ -72,6 +74,16 @@ def _trao_doi(t):
     kq, d = moi(m)
     ok('D-10 tự trả lời dòng của mình thì không báo ai', not kq, kq)
 
+    # Hai việc tên giống nhau ở đầu: mỗi việc một chuông
+    dai = 'Viết bài giới thiệu thiết bị nâng hạ cho nhà máy tại khu công nghiệp số '
+    hai = [ql.post('dv/hm', ten=dai + n, lam_id=A, han=ng(3), khach_duyet=False)[1]['id'] for n in '12']
+    for i in hai:
+        ql.post('dv/hm/loi', id=i, nd='Xem lại')
+    s = tin(m)['su_kien']
+    gop = [str(x.get('gop') or x['nhieu'])[:60] for x in s]
+    ok('L2 hai hạng mục tên giống nhau ở đầu: khóa gộp khác nhau, có mã hạng mục', len(set(gop)) == 2 and all(any(str(i) in g for g in gop) for i in hai), gop)
+    d = tin(d['moc'])
+
     # Người đã khóa, người không còn xem được hạng mục
     m, c = d['moc'], t.sql("SELECT id FROM dv_buoc WHERE hm_id=? AND nd='Đã nhận'", h)[0][0]
     ql.post('dv/hm', id=h, ten='Việc trao đổi', lam_id=B, cung=[], han=ng(3), khach_duyet=False)
@@ -89,6 +101,41 @@ def _trao_doi(t):
     ok('D-10 kho vừa khôi phục bản cũ, mốc lạ: chỉ lấy mốc mới', not moi({'td': 10**9})[0] and not moi({'td': 'x'})[0] and not moi({'td': True})[0])
     ql.post('dv/hm/bo', id=h)
     ok('D-10 hạng mục đã bỏ: không báo', not moi(m)[0])
+
+
+def _dau_ban(t):
+    ok, ql, i2 = t.ok, t.ql, t.id2
+    o = dict(loai='so', ten='Số khách', nguon='Hợp đồng số 1', tt='dung')
+    i = ql.post('dv/tri', **o, nd='1')[1]['id']
+    hien = lambda: next(r for r in ql.get('dv/tri', loai='so')[1]['ds'] if r['id'] == i)  # noqa: E731
+    luu = lambda nd, u: ql.post('dv/tri', id=i, **o, nd=nd, updated=u)[0]  # noqa: E731
+    time.sleep(1.02 - time.time() % 1)  # đứng ở đầu một giây để hai lần lưu rơi vào cùng giây đó
+    mot = luu('2', hien()['updated'])
+    thay = hien()['updated']
+    hai, ba = luu('3', thay), luu('4', thay)
+    ok('L3 hai lần lưu trong cùng một giây: bản cũ vẫn bị nhận ra', (mot, hai, ba) == (200, 200, 409) and hien()['nd'] == '3', (mot, hai, ba, hien()))
+    u = hien()['updated']
+    t.sql('UPDATE dv_tri SET boi=? WHERE id=?', i2, i)
+    ok('L5 lưu lại đúng nội dung đang có từ bản cũ: thành công, không đổi người sửa', luu('3', thay) == 200 and hien()['updated'] == u and hien()['boi'] == i2, hien())
+    q = {k: 'Đủ dài để lưu' for k in ('xay_ra', 'anh_huong', 'de_lot', 'doi_gi')}
+    j = ql.post('dv/tri/bh', **q)[1]['id']
+    bh = lambda nd, u: ql.post('dv/tri/bh', id=j, **q | {'xay_ra': nd}, updated=u)[0]  # noqa: E731
+    gio = lambda: t.sql('SELECT updated FROM dv_bh WHERE id=?', j)[0][0]  # noqa: E731
+    time.sleep(1.02 - time.time() % 1)
+    bh('Bản thứ hai', gio())
+    thay = gio()
+    ok('L3 bài học cũng vậy', (bh('Bản thứ ba', thay), bh('Bản thứ tư', thay)) == (200, 409), gio())
+    kt = dict(ten='Tài liệu máy', nhom='Nhóm', link='https://example.com/a')
+    k = ql.post('dv/tl-kt', **kt)[1]['id']
+    tl = lambda nd, u: ql.post('dv/tl-kt', id=k, **kt, ghi_chu=nd, updated=u)[0]  # noqa: E731
+    gio = lambda: t.sql('SELECT updated FROM dv_tl_kt WHERE id=?', k)[0][0]  # noqa: E731
+    time.sleep(1.02 - time.time() % 1)
+    tl('hai', gio())
+    thay = gio()
+    ok('L3 tài liệu kỹ thuật cũng vậy', (tl('ba', thay), tl('bốn', thay)) == (200, 409), gio())
+    d = ql.get('dv/bct/thang')[1]
+    thu = lambda to, cc, dau: ql.post('dv/bct/thu', to=to, cc=cc, dau=dau)[0]  # noqa: E731
+    ok('L5 danh sách nhận: gửi lại đúng bản đang có thì thành công, khác thì vẫn chặn', [thu('Lan: a@example.com', 'b@example.com', d['thu_dau']), thu('Lan: a@example.com', 'b@example.com', d['thu_dau']), thu('c@example.com', '', d['thu_dau'])] == [200, 200, 409] and len(t.sql('SELECT 1 FROM dv_bc_thu')) == 2)
 
 
 def _ten_quyen(t):

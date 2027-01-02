@@ -1,5 +1,6 @@
 """Quản trị marketing của dự án Dịch vụ: bảng dữ liệu và hàm dùng chung cho chiến dịch (dv_cd.py), bài nội dung (dv_bai.py), chỉ số tháng (dv_kpi.py), rủi ro và cuộc họp (dv_rr.py), sức khỏe dự án (dv_suc.py).
 Số tiền, chỉ tiêu, kết quả đều do người dùng nhập. Chưa nhập thì cột để NULL và màn ghi "Chưa nhập", không tự điền số."""
+import datetime as dt
 import json
 import re
 
@@ -121,9 +122,17 @@ def ghi(db, loai, cu, d, uid):
     if cu:
         doi = {k: v for k, v in d.items() if v != cu[k]}
         if doi:
-            sua(db, BANG[loai][0], cu['id'], doi | dict(updated=luc))
+            sua(db, BANG[loai][0], cu['id'], doi | dict(updated=luc_sau(cu)))
         return cu['id']
     return chen(db, BANG[loai][0], d | dict(boi=uid, updated=luc) | ({} if loai == 'kpi' else dict(created=luc)))
+
+
+def luc_sau(cu):
+    """Giờ sửa cho lần lưu này, luôn muộn hơn lần trước ít nhất một giây: giờ sửa cũng là dấu bản, hai lần lưu trong cùng một giây phải khác dấu."""
+    luc = bay_gio()
+    if cu and cu['updated'] >= luc:
+        luc = (dt.datetime.fromisoformat(cu['updated']) + dt.timedelta(seconds=1)).isoformat(timespec='seconds')
+    return luc
 
 
 def khop_ban(cu, b, ten):

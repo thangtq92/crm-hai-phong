@@ -47,6 +47,6 @@
     const than = { tl: () => html`${chu('Tên tài liệu', 'ten', 160, r?.ten, { bat: true })}${chu('Link', 'nguon', 500, r?.nguon, { bat: true, goi: 'Link tài liệu gốc, bắt đầu bằng https://' })}${dai('Ghi chú')}`,
       so: () => html`${chu('Tên số liệu', 'ten', 160, r?.ten, { bat: true })}${dai('Giá trị', { bat: true })}${chu('Nguồn', 'nguon', 500, r?.nguon, { goi: 'Link hoặc tên tài liệu có số này' })}${o('Tình trạng', chon('tt', Object.entries(TT).map(([k, v]) => [k, v[0]]), r?.tt || 'cho'))}`,
       cam: () => html`${chu('Câu không được viết', 'ten', 160, r?.ten, { bat: true })}${dai('Viết thay bằng')}` }[loai];
-    App.modal({ tieuDe: `${r ? 'Sửa' : 'Thêm'} ${MUC[loai][1]}`, rong: 'nho', than: html`<div class="luoi mot">${than()}</div>`, luu: async f => { await api.post('/api/dv/tri', { ...f, loai, ...(r ? { id: r.id, updated: r.updated } : {}) }); App.toast('Đã lưu'); await App.lamMoi(); } });
+    App.modal({ tieuDe: `${r ? 'Sửa' : 'Thêm'} ${MUC[loai][1]}`, rong: 'nho', than: html`<div class="luoi mot">${than()}</div>`, luu: async f => { await Dv.khiLech(api.post('/api/dv/tri', { ...f, loai, ...(r ? { id: r.id, updated: r.updated } : {}) })); App.toast('Đã lưu'); await App.lamMoi(); } });
   }
 })();

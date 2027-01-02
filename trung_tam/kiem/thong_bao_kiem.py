@@ -302,6 +302,13 @@ with May(8729) as m:
     nhan(su_kien=[kh(4)])
     nhan(su_kien=[kh(2)])
     kt('chia hai lượt sát nhau cộng thành một dòng', [i['tieu'] for i in tin(a, 'khach_moi')] == ['Bạn được chia 6 khách mới'], tin(a))
+    td = lambda i: {'loai': 'khach_moi', 'ai': [11], 'n': 1, 'nhieu': '{n} trao đổi mới: Viết bài giới thiệu thiết bị nâng hạ cho nhà máy tại khu công nghiệp ' + str(i), 'gop': f'trao-doi-{i}', 'nd': '', 'duong': f'#ke-hoach?hm={i}', 'nut': 'Xem'}
+    a.post(T + 'tb/doc', {'het': True})
+    nhan(su_kien=[td(1), td(2)])
+    nhan(su_kien=[td(2)])
+    kt('tin có khóa gộp riêng: tên giống nhau ở đầu vẫn là hai dòng, mỗi dòng mở đúng việc', sorted((i['duong'][-4:], i['tieu'][:2]) for i in tin(a, 'khach_moi')) == [('hm=1', '1 '), ('hm=2', '2 ')], tin(a))
+    a.post(T + 'tb/doc', {'het': True})
+    nhan(su_kien=[kh(1)])
     cach = lambda u: (lambda r: ({i['loai'] for i in r['ds']}, {d['ma']: {i['loai']: i['bat'] for i in d['ds']} for d in r['du_an']}))(u.get(T + 'tb/cach')[1])  # noqa: E731
     k, k_da = cach(a)
     kt('tin dự án nằm riêng ở từng dự án', k_da == {'thu': {'khach_moi': True, 'don_vuong': True, 'ban_len': True}} and not {'khach_moi', 'don_vuong'} & k, (k, k_da))
