@@ -33,6 +33,16 @@ with May(0) as m:
     gui = lambda ai, duong, **k: ai.post(L + duong, {'thang': T, 'tong': bang()['tong_ct'], **k})  # noqa: E731
     chot_cong = lambda t: hr.post(B + 'chot', {'thang': t, 'van_chot': True, 'ly_do': 'Kiểm thử'})[1]['ok']  # noqa: E731
 
+    # ---------- Tháng bắt đầu áp dụng: người xác nhận chọn ----------
+    xt = lambda **k: ktn.post(L + 'le-nghi', {'xac_nhan': True, **k})  # noqa: E731
+    o = ktn.get(f'{L}quy-dinh?thang={T}')[1]['le_nghi']
+    kt('chưa duyệt lương tháng nào: chọn sẵn tháng đang chạy, không phải 01/2026', (o.get('ap_tu'), o.get('som_nhat'), o.get('muon_nhat')) == ('2026-12', '2026-01', '2027-12'), o)
+    kt('không gửi tháng thì áp dụng từ tháng đang chạy, các tháng trước giữ nguyên', xt()[1] == {'doi': 1, 'tu': '2026-12'} and set(them(T)) == {200, 300}, them(T))
+    ktn.post(L + 'le-nghi', {'xac_nhan': False})
+    kt('tháng sai dạng, sớm hơn mốc, xa quá một năm đều bị chặn', [xt(tu=i)[0] for i in ('2026-13', 'x', 5, '2025-12', '2028-01')] == [400] * 5)
+    kt('chọn tháng nào thì từ đúng tháng đó', xt(tu=T)[1] == {'doi': 1, 'tu': T} and set(them(T)) == {300} and set(them(CU)) == {200}, (them(T), them(CU)))
+    ktn.post(L + 'le-nghi', {'xac_nhan': False})
+
     # ---------- G-01: chưa xác nhận thì giữ cách cũ ----------
     x = them(T)
     kt('chưa xác nhận: lễ Chủ nhật 200%, lễ thứ Hai 300%', set(x) == {200, 300} and abs(x[300] - x[200] * 1.5) <= 1, x)
@@ -40,8 +50,10 @@ with May(0) as m:
     kt('chốt công, duyệt lương tháng cũ', chot_cong(CU) and chu.post(L + 'chot', {'thang': CU, 'tong': bang(t=CU)['tong_ct']})[0] == 200)
     cu = db.execute('SELECT du_lieu FROM luong_chot WHERE thang=?', (CU,)).fetchone()[0]
     o = ktn.get(f'{L}quy-dinh?thang={T}')[1].get('le_nghi') or {}
-    kt('màn có trạng thái Chờ xác nhận và tháng sẽ áp dụng', o.get('xac_nhan') is False and o.get('ap_tu') == T, o)
-    xn = lambda ai, v=True: ai.post(L + 'le-nghi', {'xac_nhan': v})  # noqa: E731
+    kt('màn có trạng thái Chờ xác nhận và tháng sẽ áp dụng', o.get('xac_nhan') is False and (o.get('som_nhat'), o.get('ap_tu')) == (T, '2026-12'), o)
+    r = xt(tu=CU)
+    kt('không chọn được tháng đã duyệt lương, câu báo nêu tháng sớm nhất', r[0] == 400 and '11/2026' in r[1]['loi'], r)
+    xn = lambda ai, v=True: ai.post(L + 'le-nghi', {'xac_nhan': v, 'tu': T})  # noqa: E731
     kt('chỉ Kế toán và Chủ xác nhận được', [xn(i)[0] for i in (hr, gd, a)] == [403] * 3 and them(T) == x)
     kt('giá trị lạ bị chặn', [xn(ktn, v)[0] for v in ('co', 1, None)] == [400] * 3)
     kt('không đi vòng qua đường sửa mức đóng', ktn.post(L + 'quy-dinh', {'thang': T, 'qd': {'le_trung_nghi': 1}})[0] == 400)
@@ -55,7 +67,7 @@ with May(0) as m:
     kt('ghi ai xác nhận, lúc nào, từ tháng nào', (o.get('xac_nhan'), o.get('boi'), o.get('tu')) == (True, 'Người c', T) and str(o.get('luc')).startswith('2026-12-22'), o)
     kt('bấm lại không đổi gì', xn(ktn)[1] == {'doi': 0} and len(db.execute("SELECT 1 FROM sqlite_master WHERE name='luat_luong'").fetchall()) == 1 and db.execute('SELECT COUNT(*) FROM luat_luong').fetchone()[0] == 1)
     nk = json.dumps(chu.get('/tt/api/nhat-ky?moi=100')[1], ensure_ascii=False)
-    kt('nhật ký một dòng xác nhận', nk.count('Xác nhận mức làm thêm ngày lễ trùng ngày nghỉ') == 1)
+    kt('nhật ký một dòng xác nhận', nk.count('"Xác nhận mức làm thêm ngày lễ trùng ngày nghỉ') == 3 and 'từ tháng 11/2026' in nk)  # hai lần ở phần chọn tháng, một lần ở đây
     kt('mức lấy từ số đang khai, không viết cứng', ktn.post(L + 'quy-dinh', {'thang': T, 'qd': {'tl_le': 350}})[1] == {'doi': 1} and set(them(T)) == {350}, them(T))
     ktn.post(L + 'quy-dinh', {'thang': T, 'qd': {'tl_le': 300}})
     kt('mở lại tháng đã duyệt thì vẫn theo luật cũ của tháng đó', gd.post(L + 'mo-chot', {'thang': CU, 'ly_do': 'Thử'})[0] == 200 and set(them(CU)) == {200}, them(CU))

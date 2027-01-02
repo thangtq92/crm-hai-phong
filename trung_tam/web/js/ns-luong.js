@@ -107,7 +107,7 @@
     ['Mức trần', [['tran_xh', 'Lương đóng bảo hiểm tối đa'], ['toi_thieu_vung', 'Lương tối thiểu vùng']]], ['Thuế', [['ban_than', 'Giảm trừ bản thân'], ['phu_thuoc', 'Giảm trừ mỗi người phụ thuộc'], ['an_ca', 'Tiền ăn miễn thuế tối đa'], ['vang_lai', 'Trừ 10% khi trả từ']]],
     ['Làm thêm giờ', [['tl_thuong', 'Ngày thường'], ['tl_nghi', 'Ngày nghỉ'], ['tl_le', 'Ngày lễ']]]];
   /* Luật chưa áp dụng cho tới khi người sửa được mức đóng bấm xác nhận. Mức lấy từ ô Ngày lễ đang khai */
-  const khoiLe = (l, q, sua) => html`<p class="nhac ${l.xac_nhan ? '' : 'vang'} tt-tren">${icon(l.xac_nhan ? 'xong' : 'canh')}<span><b>Làm thêm ngày lễ trùng ngày nghỉ tuần: ${l.xac_nhan ? 'đã xác nhận' : 'Chờ kế toán xác nhận'}.</b> ${l.xac_nhan ? `Tính ${q.tl_le}% như ngày lễ từ ${NS.chuThang(l.tu).toLowerCase()}. ${l.boi ? `${l.boi} xác nhận` : 'Xác nhận'} lúc ${fmt.gio(l.luc)}.` : `Đang tính ${q.tl_nghi}% như ngày nghỉ. Xác nhận rồi thì tính ${q.tl_le}% từ ${NS.chuThang(l.ap_tu).toLowerCase()}, tháng đã duyệt lương giữ nguyên.`}</span></p>
+  const khoiLe = (l, q, sua) => html`<p class="nhac ${l.xac_nhan ? '' : 'vang'} tt-tren">${icon(l.xac_nhan ? 'xong' : 'canh')}<span><b>Làm thêm ngày lễ trùng ngày nghỉ tuần: ${l.xac_nhan ? 'đã xác nhận' : 'Chờ kế toán xác nhận'}.</b> ${l.xac_nhan ? `Tính ${q.tl_le}% như ngày lễ từ ${NS.chuThang(l.tu).toLowerCase()}. ${l.boi ? `${l.boi} xác nhận` : 'Xác nhận'} lúc ${fmt.gio(l.luc)}.` : `Đang tính ${q.tl_nghi}% như ngày nghỉ. Xác nhận rồi thì tính ${q.tl_le}% từ tháng bạn chọn, tháng đã duyệt lương giữ nguyên.`}</span></p>
     ${sua ? html`<button type="button" class="nut tt-tren" data-le-nghi>${l.xac_nhan ? 'Bỏ xác nhận' : `Xác nhận tính ${q.tl_le}%`}</button>` : ''}`;
   const hopQD = async t => {
     const D = await api.get(U + 'quy-dinh', { thang: t }), l = D.le_nghi, laPT = k => D.qd[k] <= 1000;
@@ -120,10 +120,16 @@
         <div class="tt-tren">${o('Áp dụng từ tháng', html`<input type="month" name="thang" value="${t}">`, { goi: 'Các tháng trước giữ nguyên mức cũ' })}</div>
         ${O_QD.map(([ten, ds]) => html`<h3 class="nb-h3">${ten}</h3><div class="luoi">${ds.map(([k, n]) => o(n, laPT(k) ? html`<span class="nl-tien"><input name="${k}" inputmode="decimal" value="${String(D.qd[k]).replace('.', ',')}"><i>%</i></span>` : oTien(k, D.qd[k])))}</div>`)}${khoiLe(l, D.qd, D.sua)}`,
     });
+    const xongLe = () => { d.dong(); App.lamMoi(); hopQD(t).catch(loi); };
     on(d, 'click', '[data-le-nghi]', async b => {
-      const co = !l.xac_nhan, tu = NS.chuThang(co ? l.ap_tu : l.tu).toLowerCase();
-      if (!await App.hoi(co ? `Xác nhận tính ${D.qd.tl_le}% cho ngày lễ trùng ngày nghỉ?` : 'Bỏ xác nhận mức này?', { nut: co ? 'Xác nhận' : 'Bỏ xác nhận', giaiThich: co ? `Áp dụng từ ${tu}. Bảng lương đã trình mà có người đổi số thì phải trình lại. Nhật ký ghi tên bạn và lúc bấm.` : `Từ ${tu} trở lại tính ${D.qd.tl_nghi}% như ngày nghỉ.` })) return;
-      App.lam(b, async () => { await api.post(U + 'le-nghi', { xac_nhan: co }); d.dong(); App.lamMoi(); hopQD(t).catch(loi); }, co ? 'Đã xác nhận' : 'Đã bỏ xác nhận');
+      if (!l.xac_nhan) return App.modal({
+        tieuDe: `Tính ${D.qd.tl_le}% cho ngày lễ trùng ngày nghỉ`, rong: 'nho', nut: 'Xác nhận',
+        than: html`${o('Áp dụng từ tháng', html`<input type="month" name="tu" value="${l.ap_tu}" min="${l.som_nhat}" max="${l.muon_nhat}" required>`, { bat: true, goi: `Chọn được từ ${NS.chuThang(l.som_nhat).toLowerCase()}. Tháng đã duyệt lương giữ nguyên` })}
+          <p class="mo tt-tren">Bảng lương đã trình mà có người đổi số thì phải trình lại. Nhật ký ghi tên bạn và lúc bấm.</p>`,
+        luu: async f => { if (!f.tu) throw new Error('Chọn tháng bắt đầu áp dụng'); const r = await api.post(U + 'le-nghi', { xac_nhan: true, tu: f.tu }); App.toast(r.doi ? `Đã xác nhận, tính từ ${NS.chuThang(r.tu).toLowerCase()}` : 'Mức này đã được xác nhận từ trước'); xongLe(); },
+      });
+      if (!await App.hoi('Bỏ xác nhận mức này?', { nut: 'Bỏ xác nhận', giaiThich: `Từ ${NS.chuThang(l.tu).toLowerCase()} trở lại tính ${D.qd.tl_nghi}% như ngày nghỉ.` })) return;
+      App.lam(b, async () => { await api.post(U + 'le-nghi', { xac_nhan: false }); xongLe(); }, 'Đã bỏ xác nhận');
     });
     ganTien(d); if (!D.sua) $$('.than input', d).forEach(i => { i.disabled = true; });
   };

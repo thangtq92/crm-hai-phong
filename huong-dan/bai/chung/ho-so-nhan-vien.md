@@ -133,11 +133,14 @@ Mỗi tệp tối đa {{loi/crm/kho_tep.py:TOI_MB}} MB. Tệp nặng hơn thì C
 
 1. Mở hồ sơ, bấm nút ba gạch, chọn [[Ghi nghỉ việc]].
 2. Nhập ngày làm việc cuối và lý do. Người đó đang quản lý ai thì chọn người thay.
-3. Mở mục Việc cần làm, làm lần lượt: thu thiết bị, khóa tài khoản, bàn giao. Còn thiết bị chưa ghi trả thì chưa đánh dấu xong việc thu thiết bị được. Tài khoản còn mở thì chưa đánh dấu xong việc khóa tài khoản được.
+3. Vào [Tài khoản](tai-khoan-du-an), chia lại khách người đó đang giữ trước khi hết ngày cuối.
+4. Mở mục Việc cần làm, làm lần lượt: thu thiết bị, khóa tài khoản, bàn giao. Còn thiết bị chưa ghi trả thì chưa đánh dấu xong việc thu thiết bị được. Tài khoản còn mở thì chưa đánh dấu xong việc khóa tài khoản được.
 
 :::luu-y
-Ghi nghỉ việc chưa khóa tài khoản CRM. Phải khóa tài khoản và giao lại khách trong ngày làm việc cuối.
+Hết ngày làm việc cuối, từ 0 giờ hôm sau tài khoản CRM của người đó tự khóa, đang mở CRM cũng bị thoát. Chọn ngày đã qua thì khóa ngay. CRM không tự chia khách cho ai: còn khách thì Chủ hệ thống và Quản trị nhân sự nhận chuông kèm số khách cần chia lại.
 :::
+
+CRM không tự khóa Chủ hệ thống duy nhất. Quản trị nhân sự ghi nghỉ việc cho một Chủ hệ thống thì CRM chỉ báo Chủ hệ thống, không khóa. Người đã ghi nghỉ từ trước khi có tính năng này: Chủ hệ thống nhận danh sách trước, {{trung_tam/ns_nghi_khoa.py:CHO_CU}} giờ sau mới khóa.
 
 ### Ghi nhầm nghỉ việc, hoặc người cũ quay lại
 
@@ -148,6 +151,8 @@ ngay | [[Đi làm lại từ ngày]] | Ngày đầu tiên người đó làm tr�
 nham | Ba cách CRM tính | CRM tự chọn theo ngày bạn vừa điền.
 luu | Lưu | Lưu xong thì xem lại người quản lý và mở khóa tài khoản CRM.
 :::
+
+Ghi đi làm lại trước ngày tài khoản tự khóa thì không bị khóa. Đã khóa rồi thì vào Tài khoản bấm [[Mở khóa]]. Chưa ghi đi làm lại thì không mở khóa được.
 
 - Ghi nhầm thì chọn ngày liền sau ngày làm cuối. CRM coi như chưa nghỉ.
 - Nghỉ trong {{trung_tam/ns_ho_so.py:NGHI_NGAN}} ngày thì khoảng giữa thành nghỉ không lương, ngày vào làm giữ nguyên.

@@ -110,7 +110,7 @@ Chỉ tính khi có đơn Làm thêm giờ đã duyệt. Tiền một giờ nhâ
 Kế toán và Chủ hệ thống xem, đổi mức ở [[Mức đóng, mức thuế]], không đặt thấp hơn mức đặt sẵn được.
 
 - Sửa số của bất kỳ ai sau khi trình thì phải trình lại, kể cả khi tổng cả công ty không đổi. Màn nêu tên người đã đổi, và Giám đốc chưa duyệt được. Bảng trình từ bản CRM cũ cũng phải trình lại một lần.
-- Làm thêm vào ngày lễ trùng ngày nghỉ tuần: lúc đầu tính như ngày nghỉ. Kế toán xem luật, mở Mức đóng, bấm nút xác nhận thì tính theo mức ngày lễ, từ tháng chưa duyệt lương. Tháng đã duyệt giữ nguyên. Chưa xác nhận thì màn ghi [[Chờ kế toán xác nhận]].
+- Làm thêm vào ngày lễ trùng ngày nghỉ tuần: lúc đầu tính như ngày nghỉ. Kế toán xem luật, mở Mức đóng, bấm nút xác nhận rồi chọn tháng bắt đầu, CRM điền sẵn tháng đang chạy. Từ tháng đó tính theo mức ngày lễ. Không chọn được tháng đã duyệt lương. Tháng đã duyệt giữ nguyên. Chưa xác nhận thì màn ghi [[Chờ kế toán xác nhận]].
 
 :::luu-y
 CRM chỉ ghi nhận ngày trả, không chuyển tiền. Kế toán vẫn chuyển khoản như thường.

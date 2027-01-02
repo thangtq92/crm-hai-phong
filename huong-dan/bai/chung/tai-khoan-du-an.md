@@ -76,6 +76,8 @@ Quản trị nhân sự không đặt lại được mật khẩu cho cấp qu�
 
 Đưa vào hay rút khỏi vai trò xem được khách cả đội cũng chỉ Chủ hệ thống làm được. Tài khoản đang khóa thì mở khóa trước rồi mới đưa vào dự án.
 
+Người đã [ghi nghỉ việc](ho-so-nhan-vien) thì tài khoản tự khóa khi hết ngày làm cuối. Muốn mở lại thì ghi đi làm lại ở hồ sơ trước.
+
 Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn. Dự án nào đã tự khóa người đó từ trước thì vẫn khóa ở dự án ấy, CRM nói rõ tên. Muốn mở thì vào Cài đặt, mục Nhân viên của dự án đó.
 
 ## Đổi tên đăng nhập kiểu cũ

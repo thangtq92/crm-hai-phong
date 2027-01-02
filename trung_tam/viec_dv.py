@@ -23,21 +23,28 @@ def khoi_tao():
             d.execute(f'ALTER TABLE giao_viec ADD COLUMN {cot} INTEGER')
     if 'dv_duyet' not in co:  # ',3,8,': tài khoản duyệt được hạng mục đang chờ. Trống là chưa hỏi dự án
         d.execute("ALTER TABLE giao_viec ADD COLUMN dv_duyet TEXT NOT NULL DEFAULT ''")
+    if 'han_goc' not in co:  # hạn trước khi lùi, trống là chưa lùi. Chỉ điểm nhân sự dùng, xem viec_han.py
+        d.execute("ALTER TABLE giao_viec ADD COLUMN han_goc TEXT NOT NULL DEFAULT ''")
     d.executescript("""CREATE INDEX IF NOT EXISTS gv_hm ON giao_viec(da_id,hm_id) WHERE hm_id IS NOT NULL;
         CREATE TABLE IF NOT EXISTS dv_dong(du_an_id INTEGER PRIMARY KEY, v INTEGER NOT NULL);""")
+    if 'goc' not in {r['name'] for r in d.execute('PRAGMA table_info(dv_dong)')}:  # 1: đã đọc lại một lượt để lấy hạn gốc của việc cũ
+        d.execute('ALTER TABLE dv_dong ADD COLUMN goc INTEGER NOT NULL DEFAULT 0')
 
 
 def dong_bo(ma, ai=None):
     """Kéo các hạng mục vừa đổi về phiếu. ai: tài khoản vừa bấm, để lịch sử ghi đúng người. Gọi lại bao nhiêu lần cũng ra một kết quả."""
     da = du_an.theo_ma(ma)
     with _khoa.setdefault(ma, threading.Lock()):
-        r = nen.db().execute('SELECT v FROM dv_dong WHERE du_an_id=?', (da['id'],)).fetchone()
-        v = r[0] if r else 0
+        r = nen.db().execute('SELECT v,goc FROM dv_dong WHERE du_an_id=?', (da['id'],)).fetchone()
+        v, goc = (r[0], r[1]) if r else (0, 0)
         ng = {r[0]: r[1] for r in nen.db().execute('SELECT v.nguoi_id,v.tai_khoan_id FROM thanh_vien v JOIN tai_khoan t ON t.id=v.tai_khoan_id WHERE v.du_an_id=? AND v.nguoi_id IS NOT NULL AND v.mo>0 AND t.hoat_dong=1', (da['id'],))}
         while True:
             kq = du_an.goi(ma, 'GET', f'/noi-bo/dv/doi?v={v}')
             if kq['moi'] < v:  # dữ liệu dự án vừa được khôi phục về bản cũ: đọc lại từ đầu
                 v = 0
+                continue
+            if kq.get('co_goc') and not goc:  # dự án vừa lên bản có gửi hạn gốc: phiếu cũ chưa có, đọc lại từ đầu một lượt
+                v, goc = 0, 1
                 continue
             bao, moi = [], {}
             with ghi() as d:
@@ -50,7 +57,7 @@ def dong_bo(ma, ai=None):
                         sua(d, 'giao_viec', r['id'], {'dv_duyet': ai_duyet})
                 for i in (i for ds in moi.values() if len(ds) >= LOAT for i, _ in ds):
                     viec_phan_hoi.bo_cho(d, 'phieu', i)
-                d.execute('INSERT OR REPLACE INTO dv_dong VALUES(?,?)', (da['id'], v))
+                d.execute('INSERT OR REPLACE INTO dv_dong(du_an_id,v,goc) VALUES(?,?,?)', (da['id'], v, goc))
             for tk, ds in moi.items():
                 if len(ds) >= LOAT:
                     ten = ', '.join(t for _, t in ds[:3])
@@ -86,7 +93,7 @@ def _mot(d, da, h, ng, duyet, boi, bao, moi):
     dich = {0: LAM, 1: DUYET}.get(h['tt'], XONG)
     con = [i for i in duyet if i != ai]
     giao = next((i for i in (ng.get(h['duyet_id']), ng.get(h['boi']), *con) if i in con), ai)
-    o = {'ten': ten, 'xong_khi': (h['xong_khi'] or 'Người duyệt của dự án đồng ý')[:200], 'mo_ta': (h['mo_ta'] or '')[:2000], 'han': h['han'], 'giao': giao}
+    o = {'ten': ten, 'xong_khi': (h['xong_khi'] or 'Người duyệt của dự án đồng ý')[:200], 'mo_ta': (h['mo_ta'] or '')[:2000], 'han': h['han'], 'han_goc': h.get('han_goc') or '', 'giao': giao}
     if not cu:
         tt = CHO if dich == LAM and ai != boi else dich
         i = chen(d, 'giao_viec', o | {'ai': ai, 'tt': tt, 'tao': bay_gio(), 'da_id': da['id'], 'hm_id': h['id'], 'tra': h['tra'] or ''})

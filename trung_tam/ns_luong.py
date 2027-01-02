@@ -397,11 +397,11 @@ def xem_quy_dinh(x):
 
 @route('POST', '/tt/api/ns/luong/le-nghi', vai=LAP)
 def xac_nhan_le_nghi(x):
-    """{xac_nhan: true | false}: làm thêm ngày lễ trùng ngày nghỉ tuần tính theo mức ngày lễ, từ tháng chưa duyệt lương. Tháng đã duyệt giữ nguyên."""
+    """{xac_nhan: true | false, tu}: làm thêm ngày lễ trùng ngày nghỉ tuần tính theo mức ngày lễ từ tháng tu, trống là tháng đang chạy. Tháng đã duyệt lương giữ nguyên."""
     co = x.body.get('xac_nhan')
     if not isinstance(co, bool):
         raise Loi('Chọn xác nhận hoặc bỏ xác nhận')
-    tu = LL.dat(x.user['id'], co, QUY_DINH[0][0])
+    tu = LL.dat(x.user['id'], co, QUY_DINH[0][0], N.thang(x.body['tu']) if co and x.body.get('tu') else '')
     if not tu:
         return {'doi': 0}
     nen.nhat_ky(x.user['id'], ('Xác nhận' if co else 'Bỏ xác nhận') + ' mức làm thêm ngày lễ trùng ngày nghỉ', f"{'Tính theo mức ngày lễ' if co else 'Trở lại mức ngày nghỉ'} từ tháng {BC._thang_vn(tu)}")

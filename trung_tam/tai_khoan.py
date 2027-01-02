@@ -13,7 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import anh, cai_dat_ht, du_an, goi_thue, mk_yeu, nen, noi_rieng, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
+from . import anh, cai_dat_ht, du_an, goi_thue, mk_yeu, nen, noi_rieng, ns_ho_so, ns_nen, ns_nghi_khoa, ns_tu_ho_so, thong_bao
 from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, mk_can_doi, nhat_ky, one, route, rows, so_nguyen, sua
 
 MAY_NAY = ('127.0.0.1', '::1')
@@ -57,6 +57,8 @@ def theo_phien(tk, giu=True):
     b = bam_tk(tk)
     u = one(nen.db().execute("""SELECT t.id,t.ten,t.ten_dang_nhap,t.vai_he_thong,t.anh,t.gioi,p.het_han,p.vao FROM phien p JOIN tai_khoan t ON t.id=p.tai_khoan_id
         WHERE p.ma_bam=? AND p.het_han>? AND p.vao>? AND t.hoat_dong=1""", (b, bay_gio(), nen.lui_ngay(ngay_toi_da()))))
+    if u and ns_nghi_khoa.dang_khoa(u):  # đã qua ngày làm cuối: thoát ngay, không đợi vòng nền khóa
+        return None, False
     if not u or not giu or u['het_han'] > _han(gio_giu() - 1):
         return u, False
     han = min(_han(), nen.lui_ngay(-ngay_toi_da(), u['vao']))
@@ -323,7 +325,7 @@ def _noi_duoc(x, uid):
 @route('POST', '/tt/api/vao', mo=True)
 def vao(x):
     ten = chuoi(x.body.get('ten_dang_nhap'), 100).lower()
-    tim = lambda t: one(x.db.execute('SELECT id,mk FROM tai_khoan WHERE ten_dang_nhap=? AND hoat_dong=1', (t,)))
+    tim = lambda t: one(x.db.execute('SELECT id,mk,vai_he_thong FROM tai_khoan WHERE ten_dang_nhap=? AND hoat_dong=1', (t,)))
     u = tim(ten)
     if not u and _so_dt(ten):  # 0912 345 678 và +84912345678 là một; đếm lần sai cũng chung một tên
         ten = _so_dt(ten)
@@ -332,6 +334,8 @@ def vao(x):
         raise Loi(_sai_noi(x.ip), 401)
     if not _noi_duoc(x, u['id']):
         raise Loi(_sai_noi(x.ip), 401)
+    if ns_nghi_khoa.dang_khoa(u):
+        raise Loi('Đã qua ngày làm việc cuối cùng nên tài khoản này đã khóa. Nếu chưa đúng, nhờ Quản trị nhân sự kiểm tra hồ sơ', 403)
     if mk_can_doi(u['mk']):  # nâng cách băm lên mức mới, người dùng không phải làm gì. Đang có người đổi mật khẩu thì thôi
         x.db.execute('UPDATE tai_khoan SET mk=? WHERE id=? AND mk=?', (bam_mk(str(x.body['mat_khau'])[:200]), u['id'], u['mk']))
     nhat_ky(u['id'], 'Đăng nhập', f'Từ máy {x.ip}')
@@ -673,6 +677,8 @@ def khoa(x):
 def mo(x):
     t = lay_tk(x, x.body.get('id'), dung_minh=False)
     chan_quan_ly(x, t, 'mở khóa được')
+    if ngay := ns_nghi_khoa.da_nghi(t['id']):
+        raise Loi(f"{t['ten']} đã ghi nghỉ việc, ngày cuối {'/'.join(reversed(ngay.split('-')))}. Vào hồ sơ nhân viên bấm Ghi đi làm lại trước, rồi mới mở khóa", 409)
     with ghi() as d:
         if not t['hoat_dong']:
             goi_thue.con_cho(d)
