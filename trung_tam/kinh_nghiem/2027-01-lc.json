@@ -529,5 +529,28 @@
   "so": [
    "lc-0201-van-hanh-so-that"
   ]
+ },
+ {
+  "id": "kn-kiem-chung-kho-vong-nen",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Ba phép khóa từng Page lúc đạt lúc hỏng, nhánh đạt mà bản chính hỏng dù cùng một mã.",
+  "goc": "Bài kiểm ghi Page thử vào kho của máy chủ đang chạy, vòng lấy tin nền thấy Page chưa có khóa nên ghi lỗi đè lên.",
+  "lam": "Phép kiểm dựng dữ liệu mà vòng nền cũng đọc thì chạy trên kho chép riêng. Phép chập chờn thì chèn thời gian chờ để dựng lại, đừng bấm chạy lại cho qua.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/khoa_ket_noi.py"
+  },
+  "tu": [
+   "loi/kiem/khoa_ket_noi.py",
+   "chập chờn",
+   "_chep"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-kiem-khoa-chap-chon"
+  ]
  }
 ]
