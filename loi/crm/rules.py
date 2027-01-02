@@ -6,6 +6,8 @@ Các nguyên tắc xuyên suốt:
 - Khách cũ nạp vào chưa ai chăm (trong_kho=1) thì không tự sinh việc. Có người liên hệ, lên đơn, thêm việc hoặc được giao thì ra kho (ra_kho).
 - Đơn đổi (loai='Đổi') không tính là một lần mua.
 """
+import json
+
 from . import ban_giao, cham_lai, du_an, mat_khach, quy_trinh, quyen
 from .core import (KENH, KET_QUA, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, Loi, bay_gio, cai_dat, chen,
                    chuoi, cong_ngay, doc_gio, doc_ngay, hom_nay, ngay_vn, one, rows, sua)
@@ -205,6 +207,23 @@ def hen_ngay(db, c, ten, ngay, gio=''):
     giu = cs[0] if cs[0]['milestone'] == 0 else cs[-1]  # chưa hướng dẫn dùng thì phải hướng dẫn trước
     for v in cs:
         sua(db, 'tasks', v['id'], dict(due=ngay, gio=gio) if v is giu else dict(status='huy'))
+
+
+def xong_nhac_mua(db, c, uid, ket_qua):
+    """Khách vừa được nhắn mời mua lại: việc nhắc mua lại đã tới hạn của chính khách đó coi như xong, để không ai nhắn lần nữa (YC-212).
+    Giữ nguyên việc hẹn giờ, mốc hướng dẫn dùng (0), việc giao hàng, sự cố, việc người tự đặt tên khác. Trả số việc đã đóng."""
+    ds = rows(db.execute("""SELECT id,kind,milestone FROM tasks WHERE customer_id=? AND status='cho' AND due<=? AND gio=''
+        AND (kind='cskh' AND COALESCE(milestone,-1)<>0 OR title IN(?,?)) ORDER BY due DESC,id DESC""", (c['id'], hom_nay(), VIEC_DINH_KY, VIEC_RUNOUT)))
+    moc = [v for v in ds if v['kind'] == 'cskh']
+    cu = json.dumps([v['id'] for v in moc[1:]])  # mốc dồn: chỉ mốc mới nhất tính là xong, như quet()
+    db.execute("UPDATE tasks SET status='huy', result='Gộp vào mốc sau' WHERE id IN(SELECT value FROM json_each(?))", (cu,))
+    db.execute("UPDATE tasks SET status='xong', done_at=?, result=? WHERE id IN(SELECT value FROM json_each(?))",
+               (bay_gio(), ket_qua, json.dumps([v['id'] for v in ds if v not in moc[1:]])))
+    if ds:
+        if moc and moc[0]['milestone'] in quy_trinh.moc_mua_lai() and c['status'] == 'Đến kỳ Resale':
+            dat_tu_dong(db, c, tt_tu_don(db, c['id']), uid)
+        giu_lich(db, c, VIEC_DINH_KY, quy_trinh.dinh_ky())
+    return len(ds)
 
 
 def _viec_toi_han(db, cid):
