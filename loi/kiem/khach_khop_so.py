@@ -14,6 +14,7 @@ def kiem(t):
     _hen_lai(t)
     _khoa_nguoi(t, lambda cu, moi: t.ql.post('nhan_vien/luu', id=cu, name='sale1', username='sale1', role='sale', active=0, giao_cho=moi), 'dự án khóa')
     _khoa_nguoi(t, lambda cu, moi: _trung_tam(t, cu, moi), 'Trung tâm khóa')
+    _nguoi_nhan_sai(t)
     _phieu_diem(t)
     _ban_giao_mot_luot(t)
 
@@ -38,6 +39,12 @@ def _lan_mua(t):
     quay = sum(o['o'][0][1] for o in r['quay_lai']['hang'])
     t.ok('ba màn cùng số người quay lại', (quay, sum(o['lai'] for o in lai['dot']), tq['khach_mua_lai'], lan[2][0]) == (1, 1, 1, 1), (quay, [o['lai'] for o in lai['dot']], tq['khach_mua_lai'], lan))
     d = {o['id']: o['so_lan'] for k in (1, 2) for o in t.ql.get('bao_cao/khach_hang/ds', **ky, loai='so_lan', khoa=k)[1]['ds']}
+    t.ok('thẻ Khách mua lại đếm theo ngày như khối Số lần mua: chỉ người mua hai ngày', r['nay']['mua_lai'] == 1, r['nay'])
+    don(c, -50, -45, 100000)   # khách c cũng tách đơn trong ngày: cả ba màn vẫn không đổi
+    if 'so_don_mua' in {r[1] for r in t.sql('PRAGMA table_info(customers)')}:  # dự án tự gộp số đơn vào hồ sơ khách: gộp theo đơn, hai đơn cùng ngày là 2
+        t.sql('UPDATE customers SET so_don_mua=2 WHERE id IN(?,?)', a, c)
+    m = t.ql.get('bao_cao/khach_hang', **ky)[1]
+    t.ok('hai đơn cùng ngày: thẻ không đếm, khối ghi Mua 1 lần', (m['nay']['mua_lai'], m['so_lan'][0]['so'], t.ql.get('bao_cao', **ky)[1]['tong']['khach_mua_lai']) == (1, 2, 1), (m['nay'], m['so_lan']))
     t.ok('danh sách ghi đúng số lần như nhóm vừa bấm', d == {a: 1, b: 2, c: 1}, d)
     p = t.ql.get('bao_cao/hieu_qua', **ky)[1]['nay']['pheu']
     t.ok('bước Mua lại của phễu cũng đếm theo lần', p[4:] == [3, 3, 1], p)
@@ -100,6 +107,30 @@ def _khoa_nguoi(t, khoa, ten):
     t.sql("UPDATE users SET active=1, khoa_boi='' WHERE id=?", t.id1)
     t.sql("DELETE FROM tasks WHERE title='thu-khoa'")
     t.sql('DELETE FROM incidents')
+    t.s1.post('login', username='sale1', password=t.mk)
+
+
+def _nguoi_nhan_sai(t):
+    """Người nhận không có thật hoặc đã khóa: từ chối, không khóa ai, không việc nào đổi chủ. Cả khi người nghỉ không giữ khách nào."""
+    k = t.khach(t.s2)
+    t.sql("INSERT INTO tasks(customer_id,owner_id,kind,title,due,status,created) VALUES(?,?,'goi','thu-nhan',?,'cho',?)", k, t.id1, ng(0), ng(0))
+    khoa = t.sql("INSERT INTO users(name,username,role,active) VALUES('Đã nghỉ','danghi','sale',0) RETURNING id")[0][0]
+    chup = lambda: t.sql("SELECT (SELECT active FROM users WHERE id=?), (SELECT owner_id FROM tasks WHERE title='thu-nhan'), (SELECT COUNT(*) FROM customers WHERE owner_id=?)", t.id1, t.id1)  # noqa: E731
+    t.sql('UPDATE customers SET owner_id=? WHERE owner_id=?', t.id2, t.id1)
+    truoc = chup()
+    for ten, moi in (('không có thật', 987654), ('đã khóa', khoa)):
+        st, d = t.ql.post('nhan_vien/luu', id=t.id1, name='sale1', username='sale1', role='sale', active=0, giao_cho=moi)
+        t.ok(f'dự án: người nhận {ten} thì từ chối, không đổi gì', st == 400 and 'nhận' in d.get('loi', '') and chup() == truoc == [(1, t.id1, 0)], (st, d, chup()))
+        from crm.core import Loi
+        try:
+            d = _trung_tam(t, t.id1, moi)
+        except Loi as e:
+            d = str(e)
+        t.ok(f'Trung tâm: người nhận {ten} thì từ chối, không đổi gì', isinstance(d, str) and chup() == truoc, (d, chup()))
+        t.sql("UPDATE users SET active=1, khoa_boi='' WHERE id=?", t.id1)
+        t.sql("UPDATE tasks SET owner_id=? WHERE title='thu-nhan'", t.id1)
+    t.sql("DELETE FROM tasks WHERE title='thu-nhan'")
+    t.sql('DELETE FROM users WHERE id=?', khoa)
     t.s1.post('login', username='sale1', password=t.mk)
 
 

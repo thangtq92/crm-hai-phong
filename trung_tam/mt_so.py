@@ -18,7 +18,7 @@ NGUON = {
     'tien_cu': ('Doanh số từ khách mua lại', 'triệu', True, 'Tiền các đơn trong quý của khách đã từng mua', ''),
     'hoan': ('Tỷ lệ đơn hoàn, hủy', '%', False, 'Trong các đơn lên trong quý, bao nhiêu đơn đã hoàn hoặc hủy', ''),
     'dung_hen': ('Việc chăm khách làm đúng hẹn', '%', False, 'Việc làm đúng hẹn, chia cho việc tới hạn trong quý', ''),
-    'mua_lai': ('Khách đã mua quay lại mua tiếp', '%', False, 'Khách có từ 2 đơn thành công, chia cho mọi khách đã mua, tính tới hôm nay', ''),
+    'mua_lai': ('Khách đã mua quay lại mua tiếp', '%', False, 'Khách có từ 2 lần mua thành công (nhiều đơn cùng ngày là một lần), chia cho mọi khách đã mua, tính tới hôm nay', ''),
     'gia_don': ('Giá trị một đơn', 'nghìn', False, 'Doanh số chia cho số đơn bán trong kỳ', ''),
     'ads_ty': ('Tiền quảng cáo trên doanh số', '%', False, 'Tiền quảng cáo chia cho doanh số cả dự án trong kỳ', ''),
     'tin': ('Khách nhắn tin từ quảng cáo', 'khách', True, 'Cộng số người nhắn tin mà nguồn quảng cáo báo về', ''),

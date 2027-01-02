@@ -432,6 +432,25 @@ def giao_khach(db, c, owner_id, uid):
         giu_lich(db, c, 'Gọi lại khách cũ')
 
 
+def can_nguoi_nhan(db, giao):
+    """Người nhận bàn giao phải có thật và đang hoạt động. Gọi trước khi khóa, vì người nghỉ không giữ khách nào thì giao_khach không được gọi tới."""
+    if giao and not db.execute('SELECT 1 FROM users WHERE id=? AND active=1', (giao,)).fetchone():
+        raise Loi('Người nhận bàn giao không có hoặc đã khóa. Chọn người khác')
+
+
+def nguoi_thay(db):
+    """{người đã khóa: người đang làm nhận thay, None nếu không có ai}. Người nhận cũng đã khóa thì đi tiếp tới người nhận của họ. users.nhan_thay ghi lúc khóa, xóa lúc mở lại."""
+    u = {r[0]: (r[1], r[2]) for r in db.execute('SELECT id,active,nhan_thay FROM users')}
+    kq = {}
+    for i in (i for i, (dang, _) in u.items() if not dang):
+        di, qua = i, set()
+        while di in u and not u[di][0] and di not in qua:
+            qua.add(di)
+            di = u[di][1]
+        kq[i] = di if di in u and u[di][0] else None
+    return kq
+
+
 def chuyen_viec(db, cu, moi):
     """Người cu nghỉ: việc còn dở ở khách của người khác, sự cố đang xử lý và hội thoại Page đang giữ sang người moi. Khách thì giao_khach lo. Việc đã xong giữ tên người làm."""
     db.execute("UPDATE tasks SET owner_id=? WHERE owner_id=? AND status IN('cho','tam_dung')", (moi, cu))

@@ -220,8 +220,9 @@ def khach_hang(x):
         mua = [] if truoc else _da_mua(x.db, k, den)
         so, tien = _tong_da_mua(x.db, k, den) if truoc else (len(mua), sum(d['tien'] for d in mua))
         tg, a = k.trong('o.created', truoc)
+        # Mua vào ngày khác lần đầu mới là mua lại, như khối Số lần mua: nhiều đơn lên cùng một ngày là một lần
         lai = x.db.execute(f"""SELECT COUNT(DISTINCT o.customer_id) FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {MUA} AND {tg}{s}
-            AND o.id<>{DON_DAU}""", [*a, *b]).fetchone()[0]
+            AND substr(o.created,1,10)>(SELECT substr(d.created,1,10) FROM orders d WHERE d.id={DON_DAU})""", [*a, *b]).fetchone()[0]
         return ds, mua, dict(moi=len(ds), chot=sum(c['so_don'] > 0 for c in ds), mua_lai=lai, da_mua=so,
                              vong_doi=round(tien / so) if so else 0)
     ds, mua, nay = tong(False)

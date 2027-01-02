@@ -134,6 +134,8 @@ def _goi(duong, d, khoa, han):
         raise LoiAI(f'Claude từ chối yêu cầu (mã {ma})') from None
     except ValueError:
         raise LoiAI('Claude trả về nội dung không đọc được', tam=True, mat=True) from None
+    except urllib.error.URLError:  # hỏng lúc nối hoặc lúc đang gửi: Claude chưa nhận đủ yêu cầu nên không trừ lượt
+        raise LoiAI('Không kết nối được tới Claude', tam=True) from None
     except (OSError, http.client.HTTPException):
         raise LoiAI('Không kết nối được tới Claude', tam=True, mat=True) from None
 

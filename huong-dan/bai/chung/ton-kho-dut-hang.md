@@ -33,7 +33,7 @@ ban | Bán được | Cả mẫu còn nhiều vẫn có thể hết đúng màu 
 het | Ô đỏ | Màu và size này đã hết. Có chữ "về" là hàng hoàn đang trên đường quay lại.
 no | Nợ khách | Đã bán nhiều hơn số có. Các đơn này đang chờ hàng, đừng nhận thêm.
 sap | Ô vàng | Sắp hết. Hỏi khách chốt sớm, và báo nhập.
-con | [[Còn bán khoảng]] | Cùng cách tính với tab Gợi ý nhập: số bán mỗi ngày trong {{loi/crm/nhap_hang.py:NGAY_BAN}} ngày trước hôm nay, gồm cả đơn chờ xác nhận, bỏ những ngày hết hàng. Số này tính cho cả mẫu; Gợi ý nhập tính riêng từng màu, từng size nên màu bán nhanh có thể hết sớm hơn. Hàng mới về chưa đủ ngày bán thì chưa có số.
+con | [[Còn bán khoảng]] | Cùng cách tính với tab Gợi ý nhập: số bán mỗi ngày trong {{loi/crm/nhap_hang.py:NGAY_BAN}} ngày trước hôm nay, gồm cả đơn chờ xác nhận, bỏ những ngày hết hàng. Số này tính cho cả mẫu; Gợi ý nhập tính riêng từng màu, từng size nên màu bán nhanh có thể hết sớm hơn. Chỉ cần một màu, size còn hàng mà chưa đủ ngày có bán thì cả mẫu ghi [[Chưa có số]], ở cả hai tab.
 :::
 
 :::vi-du
@@ -63,7 +63,7 @@ Tab [[Xuất nhập tồn]] trả lời câu: đầu kỳ có bao nhiêu, nhập
 
 ## Món nào cần đặt thêm
 
-Tab [[Gợi ý nhập]] tính từng màu, từng size: còn bán được mấy ngày và nên đặt bao nhiêu. Mức bán lấy {{loi/crm/nhap_hang.py:NGAY_BAN}} ngày trước hôm nay, gồm cả đơn chờ xác nhận, bỏ những ngày hết hàng ra.
+Tab [[Gợi ý nhập]] tính từng màu, từng size: còn bán được mấy ngày và nên đặt bao nhiêu. Mức bán lấy {{loi/crm/nhap_hang.py:NGAY_BAN}} ngày trước hôm nay, gồm cả đơn chờ xác nhận, bỏ những ngày hết hàng ra. Mẫu ghi [[Chưa có số]] thì mở ra, size nào đủ ngày vẫn có số riêng.
 
 - [[Cần đặt]]: hàng còn lại không đủ bán tới lúc hàng mới về, tính cả ngày dự phòng.
 - [[Thiếu thông tin]]: mã chưa có nhà cung cấp, chưa có số ngày chờ hàng hoặc mức nhập tối thiểu. CRM chưa khuyên được.
