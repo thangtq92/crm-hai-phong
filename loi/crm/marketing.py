@@ -200,3 +200,11 @@ class Khop:
             ds = {i for i in ds if not n or self.nen[i] in (n, 'khac')}  # nguồn TikTok mà camp Facebook thì không gắn
             self.nho[k] = next(iter(ds)) if len(ds) == 1 else None
         return self.nho[k]
+
+    def cua_don(self, utm_camp, utm_nguon, nguon, chien_dich):
+        """(camp của một đơn hoặc None, tên chiến dịch đã dùng): theo UTM ghi trên đơn, đơn không có UTM mới theo nguồn và chiến dịch ở hồ sơ khách (YC-218).
+        Đơn có UTM mà không khớp camp nào thì là chưa gắn, không lấy hồ sơ khách đoán thay. Mọi nơi tính doanh số theo camp gọi hàm này."""
+        i = (utm_camp and self.tim('', utm_camp)) or (utm_nguon and self.tim('', utm_nguon))
+        if utm_camp or i:
+            return i or None, utm_camp or utm_nguon
+        return self.tim(nguon, chien_dich), chien_dich

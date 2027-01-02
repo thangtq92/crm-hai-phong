@@ -111,6 +111,26 @@ with ns_du_an.May360(0) as m:
     kt('tin người gửi có nút Còn lỗi, tin khác không có', d and d[0]['con_loi'] == 'yeu-cau?cua=toi&loi=91001' and not any(t['con_loi'] for t in N['tn'].get('/tt/api/tb')[1]['ds']), d)
     kt('gõ mã yêu cầu của người khác thì không ra', [len(N[t].get('/tt/api/so-yeu-cau/nv?id=91001')[1]['ds']) for t in ('a', 'b')] == [1, 0])
 
+    # ---------- Link tới màn vừa đổi, ở hộp duyệt và Lịch sử Golive ----------
+    U = lambda t: nen.one(nen.db().execute('SELECT * FROM tai_khoan WHERE id=?', (I[t],)))  # noqa: E731
+    D1, D2, D3, D4 = 'A [màn: don, khach; dự án: mot]', 'B [màn: cham-cong; dự án: trung-tam]', 'C [màn: man-chua-co; dự án: trung-tam]', 'D không khai'
+    lk = B.lien_ket(U('a'), [D1, D2, D3, D4])
+    kt('link: mỗi màn mở được một link đúng dự án, đúng màn', [i['duong'] for i in lk[D1]['mo']] == ['/mot/#don', '/mot/#khach'] and all(': ' in i['ten'] for i in lk[D1]['mo']) and [i['duong'] for i in lk[D2]['mo']] == ['/admin#cham-cong'], lk)
+    kt('link: màn bản đang chạy chưa có thì không có link, báo có sau khi lên; dòng không khai thì bỏ qua', lk[D3] == {'mo': [], 'sau': True} and D4 not in lk, lk)
+    kt('link: người không mở được màn, không thuộc dự án thì không có link', [B.lien_ket(U(t), [D1])[D1]['mo'] for t in ('b', 'c', 'la')] == [[], [], []])
+    hoi['mot'] = None
+    kt('link: dự án không trả lời thì không có link, không hỏng', B.lien_ket(U('a'), [D1])[D1] == {'mo': [], 'sau': False})
+    hoi['mot'] = QUYEN['mot']
+    may('', viec='', bat_dau='', moi={'ma': 'b' * 40, 'so': '9.3', 'tom': 'Thử', 'ghi': f'**Cập nhật**\n- Mục mới {D1}\n- Mục mới {D4}'})
+    g = L.ra(L.tinh_trang(), U('a'))['moi']['gon']['moi']
+    kt('hộp duyệt: mục có khai kèm link, mục không khai thì không', [len(i['mo']) for i in g] == [2, 0], g)
+    may('dang', moi={'ma': 'b' * 40, 'so': '9.3', 'tom': 'Thử', 'ghi': f'**Cập nhật**\n- Mục mới {D1}'})
+    kt('đang đổi bản: không hỏi dự án, không có link', L.ra(L.tinh_trang(), U('a'))['moi']['gon']['moi'][0]['mo'] == [])
+    lech = '## 9.1, 01/01/2027 08:00\n\n**Cập nhật**\n- Không có [màn: don; dự án: mot]\n- Dòng thường\n- Đơn mới [màn: don; dự án: mot]\n'
+    kt('đọc có và không có phần khai: cùng số dòng, cùng vị trí', [B.tach(d)[0] for d in golive.doc_chu(lech, khai=True)[0]['moi']] == golive.doc_chu(lech)[0]['moi'] == ['Dòng thường', 'Đơn mới'], golive.doc_chu(lech, khai=True))
+    h = golive.xem(type('X', (), {'user': U('a')}))['ds'][0]
+    kt('Lịch sử Golive: link đúng vị trí dòng, chữ vẫn không có phần khai', [i['duong'] for i in h['link']['moi'][0]] == ['/mot/#don'] and [i['duong'] for i in h['link']['sua'][0]] == ['/mot/#khach'] and 2 not in h['link']['moi'] and '[màn' not in json.dumps(h, ensure_ascii=False), h)
+
     # ---------- Bản sau: không có yêu cầu, có người tắt ----------
     def ban_sau(so):
         ban(so)

@@ -1,6 +1,7 @@
 """Kiểm màn Phân tích Ads trên dữ liệu bịa, thư mục tạm. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_phan_tich.py"""
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -193,5 +194,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('cấp nhóm, mã, đổi khoảng xem vẫn cùng số', khac[0] == a and khac[1] == a and khac[2] == a and khac[4] is False, khac)
         c = k['ngan_cu']
         ok('ngày đơn chưa đủ ID thì không so', c['7']['ss'] is None and c['5']['ss'] is not None and c['3']['ss_chi'] is not None and c['5']['ss_dt'] is None, c)
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'phan-tich.js'), encoding='utf-8') as f:
+    js = f.read()
+cot = js[js.index('const cotCua ='):js.index('const anhMau =')]
+nhom = list(dict.fromkeys(re.findall(r"nhom: '?(\w+)'?,", cot)))
+ok('bảng Chi tiết: nhóm cột Tin nhắn đứng ngay trước nhóm Facebook báo, mỗi nhóm liền một khối', nhom == ['xem', 'tin', 'fb', 'n', 'hq'] and re.findall(r"nhom: '(tin|fb)'", cot) == ['tin'] * 3 + ['fb'] * 3, nhom)
 print(f'Đúng {so[0]}, sai {so[1]}')
 sys.exit(bool(so[1]))

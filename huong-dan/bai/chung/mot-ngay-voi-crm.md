@@ -31,6 +31,16 @@ ghi | [[Ghi kết quả]] | Bấm ngay khi vừa gác máy.
 
 Chưa biết bắt đầu từ ai thì nhìn thẻ [[Việc kế tiếp]] ở đầu màn. Đó là khách nên làm trước nhất.
 
+Dự án Msmile có thêm hàng [[Nhóm khách]] ngay trên danh sách. Bấm một ô là chỉ còn việc của nhóm đó, bấm lại để xem hết:
+
+- Khách cũ chăm lại: lần nhận hàng gần nhất đã hơn {{du_an/msmile/gop.py:MOC_NHOM_MUA[0]}} ngày, hôm nay có việc gọi hoặc nhắn.
+- Khách mới nhận hàng: nhận hàng trong khoảng đó.
+- Khách VIP: cùng cách xếp hạng với màn Đơn hàng.
+- Khách vấn đề: có khiếu nại đang xử lý, hoặc hãng báo giao chưa được.
+- Khách đăng ký chuyển hoàn: hàng sắp hoặc đang quay về. Gọi sớm thì còn cứu được đơn.
+
+Một khách có thể nằm ở nhiều nhóm. Hai nhóm cuối hiện cả đơn chưa tới ngày hẹn, vì phải gọi liền.
+
 Có dải màu vàng báo đơn nên gọi trước khi gửi thì bấm [[Xem đơn]] và gọi sớm. Dải màu đỏ là đơn phải gọi xác nhận mới gửi được, chỉ có khi quản lý bật chặn. Xem [Nhận ra số hay hoàn hàng](so-hay-hoan).
 
 Nút [[Chăm sau mua]] ở đầu màn có sẵn khách tới lúc nên nhắn mua lại và tin để chép. Xem [Chăm sau mua để khách quay lại](khach-mua-mot-lan).

@@ -129,19 +129,26 @@ def theo_ngay(db, chieu, tu, den):
     return {k: {d: {x: v[d][x] for x in ('chi', 'dt', 'don')} for d in sorted(v)} for k, v in _ngay(db, chieu, tu, den).items()}
 
 
-def hoan(db, chieu=None, tu=None, den=None):
-    """{khóa: {pt, don, cod, thuc_thu, mau_nho}} theo tiền hàng (cod), thuc_thu = cod trừ tiền hoàn. chieu=None -> một khóa '' là số chung. Mặc định kỳ hiện tại."""
+def ty_le_hoan(cod, thuc_thu, bom):
+    """Phần trăm tiền hàng bị hoàn. Toàn đơn trả trước: 0 khi không đơn nào hoàn (bom = số đơn chuyển hoàn), None khi có hoàn mà không có tiền thu hộ để chia."""
+    return round((cod - thuc_thu) * 100 / cod, 2) if cod > 0 else None if bom else 0.0
+
+
+def hoan(db, chieu=None, tu=None, den=None, het=False):
+    """{khóa: {pt, don, cod, thuc_thu, mau_nho}} theo tiền hàng (cod), thuc_thu = cod trừ tiền hoàn. Đếm cả đơn khách trả trước (cod = 0, YC-217).
+    Nhóm chỉ có đơn trả trước: không đơn nào hoàn thì 0%, có đơn hoàn thì không có tiền thu hộ để chia, pt = None và chỉ có mặt khi het=True. chieu=None -> một khóa '' là số chung. Mặc định kỳ hiện tại."""
     if not tu or not den:
         k = ky(ngay_du(db) or cong_ngay(core.hom_nay(), -1))
         tu, den = tu or k['tu'], den or k['den']
     c = _cot(chieu) if chieu else ("''",)
     n, g = len(c), ','.join(c)
     ra = {}
-    for r in db.execute(f'''SELECT {g},COUNT(*),SUM(cod),SUM(cod-{TIEN_HOAN}) FROM van_don
+    for r in db.execute(f'''SELECT {g},COUNT(*),SUM(cod),SUM(cod-{TIEN_HOAN}),SUM({BOM}) FROM van_don
                             WHERE tinh_hoan=1 AND ngay>=? AND ngay<? GROUP BY {','.join(map(str, range(1, n + 1)))}''', (tu, cong_ngay(den, 1))):
         don, cod, thu = r[n], r[n + 1], r[n + 2]
-        if cod > 0:  # đơn đã trả tiền trước, không thu hộ: không tính được hoàn theo tiền
-            ra[_khoa(r, n)] = dict(pt=round((cod - thu) * 100 / cod, 2), don=don, cod=cod, thuc_thu=thu, mau_nho=don < MAU_NHO)
+        pt = ty_le_hoan(cod, thu, r[n + 3])
+        if het or pt is not None:
+            ra[_khoa(r, n)] = dict(pt=pt, don=don, cod=cod, thuc_thu=thu, mau_nho=don < MAU_NHO)
     return ra
 
 

@@ -287,6 +287,14 @@ db.commit()""")
     ok('chênh giảm giá: lọc theo mã, theo sale thì tính đúng phần đó', goi('quanly', f'{duong}?{mot}&ma_sp=LOT')[1]['tien'] == 38000 and goi('quanly', f'{duong}?{mot}&owner=2')[1]['tien'] == 33000)
     s = goi('sale', f'{duong}?{mot}')[1]
     ok('chênh giảm giá: sale chỉ thấy phần khách của mình', (s['tien'], s['xet']) == (33000, 3) and s['doanh_so'] == goi('sale', f'/api/don?{mot}')[1]['tinh']['doanh_thu'], s)
+    r = chay_ma(db, f"""from crm import core
+db = core.db()
+db.execute("UPDATE orders SET user_id=1 WHERE id=9002")  # người khác bán, khách nay do sale này phụ trách
+db.commit()""")
+    for ai in ('sale', 'quanly'):
+        s, m = goi(ai, f'{duong}?{mot}')[1], goi(ai, f'/api/don?{mot}&moi=100')[1]
+        bang = sum(o['total'] for o in m['ds'] if o['status'] not in ('Hủy đơn', 'Hoàn hàng') and not o.get('cu'))  # đơn mua từ trước khi dùng CRM màn cũng để riêng
+        ok(f'chênh giảm giá: khách đã đổi người, {ai} vẫn thấy doanh số bằng đúng các đơn trong bảng', not r.returncode and s['doanh_so'] == bang > 0 and (m['tinh']['doanh_thu'] == bang) is (ai == 'quanly'), (s, bang, m['tinh']))
     ok('chênh giảm giá: không có đơn thì chưa có tỷ lệ, không báo đỏ', [goi('quanly', f'{duong}?tu={ng(30)}&den={ng(30)}')[1][k] for k in ('tl', 'canh', 'tien')] == [None, False, 0])
     ok('chênh giảm giá: chưa đăng nhập, bộ lọc sai thì báo', goi('la', duong)[0] == 401 and bao(goi('quanly', f'{duong}?loc=bay'), 400))
     r = chay_ma(db, """from types import SimpleNamespace as N

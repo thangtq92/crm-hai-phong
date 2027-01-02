@@ -43,8 +43,9 @@ def doc_chu(chu, khai=False):
                     n = dang
             if not y or not n or KY_THUAT.search(t):
                 continue
-            t = re.sub(r'\*\*|`', '', t if khai else KHAI.sub('', t)).strip()
+            goc, t = t, re.sub(r'\*\*|`', '', KHAI.sub('', t)).strip()  # lọc trên chữ đã bỏ phần khai: hai cách đọc luôn cùng vị trí dòng
             if t and t.lower().rstrip('.') not in ('không có', 'không', 'chưa có') and not t.lower().startswith(('không có lỗi', 'không có tính năng')):
+                t = re.sub(r'\*\*|`', '', goc).strip() if khai else t
                 b[n].append(t[0].upper() + t[1:])
         kq.append(b)
     return kq
@@ -84,10 +85,15 @@ def tep_nguon():
 
 @route('GET', '/tt/api/golive', vai=('chu',))
 def xem(x):
-    """-> {ds: [bản như doc_chu, thêm dau: {moi, sua} là vị trí các dòng lần đầu có mặt]} mới nhất trước."""
+    """-> {ds: [bản như doc_chu, thêm dau: {moi, sua} là vị trí các dòng lần đầu có mặt, link: {moi, sua} là {vị trí dòng: [{ten, duong}]} màn mở được]} mới nhất trước."""
     p = tep_nguon()
     if not p:
         return {'ds': []}
+    from . import ban_len  # ban_len cần tệp này trước
     with open(p, encoding='utf-8') as f:
-        ds = doc_chu(f.read())
-    return {'ds': [b | {'dau': o, 'tom': tom_gon(b['tom'])} for b, o in zip(ds, lan_dau(ds))]}
+        chu = f.read()
+    ds, khai = doc_chu(chu), doc_chu(chu, khai=True)
+    dau = lan_dau(ds)
+    lk = ban_len.lien_ket(x.user, [b[k][i] for b, o in zip(khai, dau) for k in o for i in o[k]])
+    link = [{k: {i: v['mo'] for i in o[k] if (v := lk.get(b[k][i])) and v['mo']} for k in o} for b, o in zip(khai, dau)]
+    return {'ds': [b | {'dau': o, 'link': n, 'tom': tom_gon(b['tom'])} for b, o, n in zip(ds, dau, link)]}

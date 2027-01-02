@@ -28,7 +28,7 @@ def _tung_ngay(db, tu, den):
 
 @route('GET', '/api/ads/dao', quyen='ms_ads')
 def dao(x):
-    """Bỏ trống ngày là 7 ngày gần nhất đủ số. ky=3, 30, thang cũng dừng ở ngày cuối đủ số, để ngày còn thiếu số không làm lệch ROAS."""
+    """Bỏ trống ngày là 7 ngày gần nhất đủ số. ky=3, 30, thang, ky_nay, ky_truoc cũng dừng ở ngày cuối đủ số, để ngày còn thiếu số không làm lệch ROAS."""
     db, nd = x.db, ads.ngay_du(x.db)
     if not nd:
         return {'co_du_lieu': False, 'ngay_du': None, 'nap_luc': _nap_luc(db)}
@@ -41,6 +41,10 @@ def dao(x):
         tu = den = cong_ngay(hom_nay(), -1 if ky == 'qua' else 0)
     elif ky == 'thang':
         tu, den = dau_thang, nd if nd >= dau_thang else hom_nay()
+    elif ky in ('ky_nay', 'ky_truoc'):
+        k = ads.ky(hom_nay())
+        k = k if ky == 'ky_nay' else ads.ky(cong_ngay(k['tu'], -1))
+        tu, den = k['tu'], min(k['den'], nd if nd >= k['tu'] else hom_nay())
     else:
         tu, den = _khoang(x.q) if x.q.get('tu') or x.q.get('den') else ads.khoang(db, '7ngay')
     dai = (date.fromisoformat(den) - date.fromisoformat(tu)).days + 1

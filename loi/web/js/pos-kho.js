@@ -140,7 +140,7 @@
     let [k, tu, den] = ky.doc(q); if (soNgay(tu, den) >= NGAY_XNT) [k, tu, den] = ky.doc({});
     const S = { ky: k, tu, den, kho: q.kho || '', loai: q.loai === 'ban' ? 'ban' : 'that', xem: q.xem === 'het' ? 'het' : 'dong', q: q.q || '', trang: +q.trang || 1 }, mo = new Set();
     let d = null, luot = 0, moi = soDong();
-    ve(el, html`${thanhKy(k, tu, den, { ds: ['nay', 'qua', '3', '7', '14', '30', '90', 'tuan', 'tuan_truoc', 'thang', 'truoc'], toiDa: NGAY_XNT })}<div class="sp-loc" data-loc-thanh><input type="search" name="q" value="${S.q}" placeholder="Tìm mã, tên, màu" aria-label="Tìm sản phẩm" enterkeyhint="search"><select name="kho" aria-label="Kho" hidden></select>${chon('loai', LOAI, S.loai, { nhan: 'Tính theo' })}
+    ve(el, html`${thanhKy(k, tu, den, { ds: ['nay', 'qua', ...Object.keys(ky.RIENG), '3', '7', '14', '30', '90', 'tuan', 'tuan_truoc', 'thang', 'truoc'], toiDa: NGAY_XNT })}<div class="sp-loc" data-loc-thanh><input type="search" name="q" value="${S.q}" placeholder="Tìm mã, tên, màu" aria-label="Tìm sản phẩm" enterkeyhint="search"><select name="kho" aria-label="Kho" hidden></select>${chon('loai', LOAI, S.loai, { nhan: 'Tính theo' })}
       <div class="tab" role="group" aria-label="Mẫu nào">${[['dong', 'Có biến động'], ['het', 'Tất cả']].map(([v, t]) => html`<button type="button" data-xem="${v}" aria-pressed="${String(v === S.xem)}">${t}</button>`)}</div></div><div data-than-xnt><div data-so></div><div data-lech></div><div data-bang></div></div>`);
     const than = $('[data-than-xnt]', el), bang = $('[data-bang]', el);
 

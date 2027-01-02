@@ -1,12 +1,19 @@
 'use strict';
 /* Duyệt đưa bản mới lên: dải ở đầu thẻ Lịch sử Golive (golive.js gọi). Máy chủ tự kiểm lại rồi mới đổi bản */
+/* Link tới một màn nêu trong ghi chú bản. golive.js cũng dùng */
+const lkMan = (l, lop = '') => html`<a class="lk-man ${lop}" href="${l.duong}" target="_blank" rel="noopener" title="Mở ${l.ten} ở thẻ mới">${l.ten}${icon('phai')}</a>`;
 const veLenBan = async kh => {
   const D = '/tt/api/len-ban'; let S, hen = 0, rinh = 0;
   const oMk = (goi = 'Nhập lại để chắc là bạn đang duyệt') => o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi });
   const ghiChu = s => s.split('\n').filter(d => d.trim()).map(d => { const t = d.replace(/^[-*]\s+/, '').replace(/`/g, ''), m = t.match(/^\*\*(.+?)\*\*$/); return m ? html`<h3>${m[1]}</h3>` : html`<p>${t.replace(/\*\*/g, '')}</p>`; });
   const gui = async (viec, ma, f) => { await api.post(D, { viec, ma, cu: S.dang, mat_khau: f.mat_khau }); App.toast('Đã gửi máy chủ, CRM sẽ ngắt khoảng nửa phút'); S.lam = { ...S.lam, dang: true, viec }; ve_(); theo(); };
   /* Hộp duyệt: nhìn đầu hộp là đủ quyết. Mỗi mục một dòng, bấm mới mở chi tiết. Chỉ nêu phần mới so với bản đang chạy, phần đã có gom vào cuối */
-  const muc1 = mac => d => { const hinh = html`<i class="lb-hinh">${icon(d.hinh || mac)}</i>`, noi = d.noi.length ? html`<small class="lb-noi">${d.noi.slice(0, 2).join(', ')}${d.noi.length > 2 ? ` +${d.noi.length - 2}` : ''}</small>` : ''; return d.ct ? html`<li><details><summary>${hinh}<span>${d.ten}</span>${noi}${icon('xuong')}</summary><p>${d.ct}</p></details></li>` : html`<li><div>${hinh}<span>${d.ten}</span>${noi}</div></li>`; };
+  /* Link tới màn vừa đổi, mở thẻ mới để hộp duyệt và mật khẩu đang gõ còn nguyên. Nhiều nơi: nút đầu hàng mở nơi đầu, đủ cả khi bung mục */
+  const muc1 = mac => d => {
+    const hinh = html`<i class="lb-hinh">${icon(d.hinh || mac)}</i>`, mo = d.mo || [], dai = d.ct || mo.length > 1;
+    const noi = mo.length ? html`${lkMan(mo[0], 'lb-noi')}${mo.length > 1 ? html`<small class="lb-them-noi">+${mo.length - 1}</small>` : ''}${d.sau ? html`<small class="lb-them-noi">còn màn có sau khi lên</small>` : ''}` : d.sau ? html`<small class="lb-noi sau">Có sau khi lên</small>` : d.noi.length ? html`<small class="lb-noi">${d.noi.slice(0, 2).join(', ')}${d.noi.length > 2 ? ` +${d.noi.length - 2}` : ''}</small>` : '';
+    return html`<li>${dai ? html`<details><summary>${hinh}<span>${d.ten}</span>${icon('xuong')}</summary>${d.ct ? html`<p>${d.ct}</p>` : ''}${mo.length > 1 ? html`<p class="lb-mo">${mo.map(l => lkMan(l))}</p>` : ''}</details>` : html`<div>${hinh}<span>${d.ten}</span></div>`}${noi ? html`<aside>${noi}</aside>` : ''}</li>`;
+  };
   const nhomMuc = (ten, hinh, mau, ds, hien = 5) => ds.length ? html`<section class="lb-nhom ${mau}"><h3>${ten}<em>${ds.length}</em>${ds.filter(d => d.ct).length > 1 ? html`<button type="button" data-lb-het aria-expanded="false">Mở hết</button>` : ''}</h3><ul>${ds.slice(0, hien).map(muc1(hinh))}</ul>${ds.length > hien ? html`<details class="lb-con"><summary>Xem thêm ${ds.length - hien} mục</summary><ul>${ds.slice(hien).map(muc1(hinh))}</ul></details>` : ''}</section>` : '';
   const duyet = () => { const m = S.moi, g = m.gon; return App.modal({ tieuDe: 'Duyệt bản mới', nut: 'Duyệt đưa lên', huy: 'Để sau', rong: 'lb-hop', mo: d => on(d, 'click', '[data-lb-het]', b => { const mo = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(mo)); b.textContent = mo ? 'Thu gọn' : 'Mở hết'; $$('details', b.closest('.lb-nhom')).forEach(x => { x.open = mo; }); }), luu: f => gui('len', m.ma, f), than: html`
     <div class="lb-dau"><div class="lb-doi">${g.tu ? html`<span>Đang chạy <b>${g.tu}</b></span>${icon('phai')}` : ''}<span class="moi">Bản mới <b>${m.so}</b></span></div><p>${g.tom}</p></div>

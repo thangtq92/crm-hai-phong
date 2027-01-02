@@ -5,7 +5,7 @@ from crm.core import cong_ngay, ngay_vn, one, rows, sua
 from crm.luat import Luat as Chung
 from crm.luat import bo_mau
 
-from . import gop, hang, mon_so, van_don_pos  # noqa: F401  mon_so tự khai vào san_so
+from . import gop, hang, mon_so, nhom_khach, van_don_pos  # noqa: F401  mon_so tự khai vào san_so, nhom_khach vào Việc hôm nay
 
 
 class Luat(Chung):
@@ -99,6 +99,12 @@ class Luat(Chung):
             if tu <= cuoi:
                 kq['tu_nguon'] = 'Bảng Doanh số cũ' if den <= cuoi else 'Bảng Doanh số cũ và CRM'
         return kq
+
+    dashboard_quan_tri = True
+
+    def ads_quan_tri(self, db, tu, den, truoc):
+        from . import toan_canh  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
+        return toan_canh.ads_quan_tri(db, tu, den, truoc)
 
     def page_so(self, db):
         from . import ads_that  # nạp muộn: tệp này cần các API lõi đã sẵn sàng

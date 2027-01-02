@@ -24,7 +24,7 @@
       <dl><dt>Tiền giảm quá quy định</dt><dd>${fmt.tien(d.tien)}</dd><dt>Doanh số chốt</dt><dd>${fmt.tien(d.doanh_so)}</dd><dt>Đơn giảm quá quy định</dt><dd>${fmt.so(d.don)} trên ${fmt.so(d.xet)} đơn đã so</dd>
         ${d.thap ? html`<dt>Đơn ghi giá món thấp hơn danh mục</dt><dd>${fmt.so(d.thap)}</dd>` : ''}${d.chua_ro ? html`<dt>Đơn chưa so được</dt><dd>${fmt.so(d.chua_ro)}</dd>` : ''}${d.khong_bo ? html`<dt>Đơn không có bộ nào</dt><dd>${fmt.so(d.khong_bo)}</dd>` : ''}</dl>
       <h3>Quy định giảm giá</h3><dl>${chuMuc(d).map(([ten, giam]) => html`<dt>${ten}</dt><dd>${giam}%</dd>`)}</dl>
-      <p class="mo">Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Giá gốc là giá cao hơn giữa giá trong đơn và giá ở Sản phẩm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã. Các đơn này có trong doanh số mà chưa có tiền chênh, nên tỷ lệ thật có thể cao hơn.' : ''}</p></div>`,
+      <p class="mo">${App.co('xem_het') ? '' : 'Tính trên đơn của khách bạn đang phụ trách, kể cả đơn người khác bán, nên có thể khác ô Doanh thu bạn bán. '}Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Giá gốc là giá cao hơn giữa giá trong đơn và giá ở Sản phẩm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã. Các đơn này có trong doanh số mà chưa có tiền chênh, nên tỷ lệ thật có thể cao hơn.' : ''}</p></div>`,
   });
   App.oDon = {
     ve: cho => o(nhoO.get(cho)),

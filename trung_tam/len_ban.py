@@ -72,10 +72,11 @@ def nho_kiem(t):
         _xem['luc'] = time.time()
 
 
-def ra(t):
+def ra(t, u=None):
+    """u: người đang xem, để mỗi mục mới có link tới màn người đó mở được. Đang đổi bản thì thôi, lúc đó dự án nào cũng đang tắt."""
     m, bat = t.get('moi') or None, dang_cho() or dang_lam(t)
     return {'duoc': True, 'co': True, 'dang': t.get('dang') or '', 'truoc': t.get('truoc') or '', 'dang_kiem': t.get('dang_kiem') or 0, 'vuong': t.get('vuong') or '', 'tu': t.get('tu') is True, 'tu_het': t.get('tu_het') if isinstance(t.get('tu_het'), bool) else None, 'loi': t.get('loi') or '', 'xem_luc': t.get('xem_luc') or '', 'kiem_ngay': kiem_ngay(t),
-            'moi': m and {k: m.get(k) for k in ('ma', 'so', 'tom', 'ghi', 'sua', 'bo', 'phep', 'kiem_luc', 'hoi')} | {'ghi': '\n'.join(ban_len.tach(d)[0] for d in str(m.get('ghi') or '').split('\n')), 'gon': ban_len.tom_tat(m)},
+            'moi': m and {k: m.get(k) for k in ('ma', 'so', 'tom', 'ghi', 'sua', 'bo', 'phep', 'kiem_luc', 'hoi')} | {'ghi': '\n'.join(ban_len.tach(d)[0] for d in str(m.get('ghi') or '').split('\n')), 'gon': ban_len.tom_tat(m, None if bat else u)},
             'lam': {'dang': bat, 'viec': t.get('viec') or '', 'chay': t.get('chay') or '', 'ket': t.get('ket') or '', 'canh': t.get('canh') or [], 'luc': t.get('luc') or ''}}
 
 
@@ -140,7 +141,7 @@ def xem(x):
     if goi_thue.LA_KHACH or not duoc_xem(x.user):
         return {'duoc': False}
     t = tinh_trang()
-    return ra(t) if t else {'duoc': True, 'co': False}
+    return ra(t, x.user) if t else {'duoc': True, 'co': False}
 
 
 @route('POST', '/tt/api/len-ban', vai=('chu',))
