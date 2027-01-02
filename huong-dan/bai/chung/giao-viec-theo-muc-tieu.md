@@ -56,6 +56,8 @@ Mỗi quý, cả công ty đặt tối đa 3 mục tiêu. Từng dự án, từn
 | Bán hàng | Doanh số, số đơn bán, khách mới, doanh số từ khách mua lại, tỷ lệ đơn hoàn hủy, việc chăm khách đúng hẹn, khách đã mua quay lại mua tiếp, giá trị một đơn, tiền quảng cáo trên doanh số, khách nhắn tin từ quảng cáo |
 | Dịch vụ | Hạng mục được nghiệm thu, làm xong đúng hạn, được duyệt ngay lần đầu, chỉ số cam kết với khách đạt mức |
 
+Khách đã mua quay lại mua tiếp là khách có từ hai lần mua. Nhiều đơn cùng ngày là một lần.
+
 Con số khác, như số video, thì người đứng tên tự nhập. Mục tiêu của phòng, của người chỉ cộng phần họ làm ra, với số tách được theo người như doanh số, số đơn.
 
 :::vi-du

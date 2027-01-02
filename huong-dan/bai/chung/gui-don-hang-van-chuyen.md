@@ -29,7 +29,7 @@ gui | [[Gửi đơn]] | Nút ghi sẵn số đơn sẽ gửi. Bấm một lần,
 :::
 
 1. Một đơn thì bấm [[Đi đơn]] ngay trên dòng. Nhiều đơn thì tích từng đơn rồi bấm [[Gửi vận chuyển]].
-2. Đọc phần bị bỏ qua và phần thiếu hàng. Có gì chưa ổn thì đóng hộp, sửa đơn trước.
+2. Đọc phần bị bỏ qua và phần thiếu hàng. Có gì chưa ổn thì đóng hộp, sửa đơn trước. Đơn đổi hàng thu thiếu mà chưa được duyệt thì chưa gửi được, xem [Khách xin giảm giá](khach-xin-giam-gia).
 3. Chọn hãng rồi bấm [[Gửi đơn]].
 
 Khách từng hoàn hàng thì CRM nhắc ở hộp này. Nên gọi xác nhận lại, hoặc xin cọc rồi hãy gửi.

@@ -36,6 +36,8 @@ luu | [[Lưu kết quả]] | Việc này xong, CRM đặt việc kế tiếp.
 
 CRM nhắc gọi lại vào hôm sau, mặc định tối đa {{loi/crm/core.py:CAI_DAT[so_lan_goi_nho]}} lần gọi. Vẫn chưa được thì nhịp giãn ra và đổi thành nhắn Zalo hoặc gọi thử lại. Gọi mấy cuộc trong một ngày cũng chỉ tính là một lần.
 
+Bạn tự chọn ngày hẹn thì CRM nhắc đúng ngày đó, và lần gọi này vẫn tính là một lần không nghe máy.
+
 :::hinh ban-khong-nghe Gọi nhỡ thì gửi luôn một tin nhắn
 kq | [[Không nghe máy]] | Chọn khi chuông đổ mà không ai nghe.
 chep | [[Chép tin nhắn]] | Tin đã có tên khách, tên bạn. Dán vào Zalo để khách biết ai vừa gọi.
