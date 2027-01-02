@@ -1,18 +1,21 @@
-# 15.5: mở màn không phải chờ người đang lưu, tìm chức năng bằng lời thường, chi phí AI và GitHub theo việc
+# 15.6: Dashboard Msmile chọn Kỳ này thì so với cùng đoạn của kỳ trước; kèm 15.5 mở màn không phải chờ người đang lưu, tìm chức năng bằng lời thường, chi phí AI và GitHub theo việc
 
-Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng ra ngoài.
+Cần hỏi: không
 
 **Cập nhật**
+- Msmile: Dashboard chọn Kỳ này thì so với cùng số ngày đầu của kỳ trước, trọn kỳ so trọn kỳ. Các khoảng ngày khác so như cũ. Kỳ 11 chưa so được vì CRM chỉ có số từ 27/11/2026, từ kỳ 12 so đủ. [màn: dashboard; dự án: msmile]
 - Tìm chức năng: gõ câu nói thường, có dấu hay không dấu. Màn chưa mở được thì ghi rõ lý do. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-172]
 - Phòng Công nghệ, bước Báo cáo có thẻ Chi phí: nhập hóa đơn AI và GitHub mỗi tháng, CRM chia ra mỗi việc và mỗi lượt kiểm. Chưa đủ số thì ghi Chưa có số. [màn: phong-lap-trinh; dự án: trung-tam; yêu cầu: YC-173]
 - Cấu trúc phần mềm có bảng tính năng theo từng dự án. [màn: cau-truc; dự án: trung-tam; yêu cầu: YC-174]
 
 **Đã sửa lỗi**
+- Msmile: Dashboard và trang một sản phẩm không còn báo tăng giả khi khoảng đem so bắt đầu trước 27/11/2026. Dashboard ghi rõ Chưa so được. [màn: dashboard; dự án: msmile]
 - Việc hôm nay, Lịch, Dashboard mở được ngay khi người khác đang lưu lâu, số việc quá hạn ở các màn bằng nhau. [màn: viec; dự án: an-cung, msmile, thezela; yêu cầu: YC-152, YC-202, YC-222, YC-223]
 - Bỏ ảnh trong Chat và trong ô giao việc không còn báo lỗi. [màn: chat-nb; dự án: tat-ca; yêu cầu: YC-186]
 - Nút Kiểm lại ở Sức khỏe hệ thống trả lời trong 10 giây. Lượt kiểm hỏng thì giữ số cũ và báo rõ. [màn: suc-khoe; dự án: trung-tam; yêu cầu: YC-198]
 
 **Lỗi phát hiện, chưa sửa**
+- Hiệu quả chăm lại của Msmile chưa ghi chú khi kỳ đem so thiếu số trước 27/11/2026, có từ trước.
 - Lãi, tiền chưa thu, kho, việc trễ Dịch vụ: 9 chỗ lệch đã tìm ra, sửa ở bản kế. Lương, công: các chỗ lệch số hiển thị cũng ở bản kế.
 - Tìm chức năng: câu lạ ra đúng ngay dòng đầu khoảng một nửa tới hai phần ba.
 - Chi phí: tháng đang chạy thì tiền mỗi việc có thể cao vì mới có ít việc xong. Mở hộp sửa hóa đơn thì con trỏ nằm ở nút Đóng.
@@ -34,6 +37,7 @@ Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, k
 - Đơn hàng trên điện thoại: số đơn ở đầu màn của nhân viên đếm theo người bán, chưa ghi rõ, nên khác số ở nút Tất cả.
 
 **Nguy cơ còn lại**
+- Trang một sản phẩm chọn Kỳ này vẫn so với số ngày liền trước, khác Dashboard.
 - Lương ngày lễ, hai người duyệt, tự khóa người nghỉ việc mới thử bằng dữ liệu dựng. Lên rồi cần xem bảng lương tháng đang mở trước khi duyệt.
 - Người đã khóa trước bản này chưa có người nhận bàn giao, nên hội thoại và khách của họ để trống tới khi quản lý chọn.
 - Đối tác đã chấm dứt từ trước chưa có ngày chấm dứt, cần điền thì khoản cuối mới tính đúng.

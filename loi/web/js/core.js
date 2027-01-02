@@ -63,6 +63,8 @@ const ky = {
   /* Mốc riêng của dự án, đứng ngay sau Hôm qua: tinh(từ) -> { ten, gon: tên trên nút, tu, den } trọn kỳ chứa ngày từ, bỏ trống thì theo hôm nay; den được nằm sau hôm nay. Nút ngày tính theo ngày đầu của số đang hiện, nên mở trang qua đêm thì chữ vẫn khớp số. Số liệu lấy tới hôm nay như Tháng này */
   RIENG: Object.create(null),
   them(k, tinh) { if (!ky.RIENG[k]) ky.DS.splice(2 + Object.keys(ky.RIENG).length, 0, Object.defineProperty([k], 1, { get: () => tinh().ten })); ky.RIENG[k] = tinh; },
+  /* Tham số gửi máy chủ để so với kỳ riêng liền trước; mốc khác thì rỗng */
+  so: k => ky.RIENG[k] ? { theo_ky: 1 } : {},
   /* Đọc kỳ từ tham số đường dẫn: [mã kỳ, từ, đến]. Sai hoặc thiếu thì về mặc định */
   doc(q, md = ky.MD) { let k = ky.DS.some(x => x[0] === q.ky) ? q.ky : md; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = md; return k === 'chon' ? [k, q.tu, q.den] : [k, ...ky.khoang(k)]; },
   /* Tham số để ghi lại vào đường dẫn */
