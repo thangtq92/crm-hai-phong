@@ -792,6 +792,9 @@
   "loi/crm/quyen.py": "fab54d5bd124"
  },
  "suc-khoe-he-thong": {
+  "trung_tam/web/js/cau-truc-tinh-nang.js": "eeb47507ec22",
+  "trung_tam/ct_tinh_nang.py": "532983c8d1ee",
+  "trung_tam/man_du_an.py": "ba4084c872c0",
   "trung_tam/web/js/luong-canh.js": "776f571c6858",
   "trung_tam/web/js/pl-ban-do.js": "3dc0e595dab9",
   "trung_tam/web/js/pl-ban-do-canh.js": "88b52c439973",
@@ -902,7 +905,7 @@
   "trung_tam/cau_truc.py": "0660335e951f",
   "trung_tam/ct_phan_tich.py": "9973a180bc2d",
   "trung_tam/web/js/on-dinh.js": "924b8fb7a6da",
-  "trung_tam/web/js/cau-truc.js": "206bdf110f96",
+  "trung_tam/web/js/cau-truc.js": "c15e30ad5178",
   "trung_tam/web/js/cau-truc-tep.js": "a99add2b725f",
   "trung_tam/kd_chac.py": "d98827640bb4",
   "trung_tam/kd_tu_giao.py": "1341232569e4",
