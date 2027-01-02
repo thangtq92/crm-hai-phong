@@ -49,7 +49,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T08:15"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -60,7 +60,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Sửa CRM báo giao ảo",
   "phieu": {
    "muc_tieu": "Giao việc mà đội không đọc được việc thì CRM tự phát hiện, báo chuông và đưa việc về Chờ đội nhận",
@@ -104,7 +104,8 @@
   ],
   "loai_vd": "loi",
   "phat_sinh": "Bản 13.3 có tự giao đội nên phải nối thêm phần nhả chỗ phiên và giới hạn giao lại.",
-  "bai_hoc": "kn-va-qua-tay-mat-ca-hay-gap"
+  "bai_hoc": "kn-va-qua-tay-mat-ca-hay-gap",
+  "xong_luc": "2027-01-02T08:15"
  },
  {
   "id": "lc-0201-man-khoa",
@@ -127,7 +128,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T08:15"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -138,7 +139,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Xem lại chỗ nghiệp vụ quản lý khóa cho tôi, tôi thấy rất rối, riêng khóa đó phải hiển rõ khóa nào cần thiết, k cần bỏ đi, khóa nào đang chạy, trạng thái còn hạn hay phải làm mới gì không, khóa đó chạy để làm gì?",
   "phieu": {
    "muc_tieu": "Mỗi khóa nói rõ để làm gì, có đang chạy, có cần không, còn hạn hay phải làm mới",
@@ -184,7 +185,8 @@
   ],
   "loai_vd": "loi",
   "phat_sinh": "Bản 13.3, 13.4 cũng sửa màn này nên ghép lại hai lần.",
-  "bai_hoc": "kn-khoa-thu-khong-tinh-khoa-dang-dung"
+  "bai_hoc": "kn-khoa-thu-khong-tinh-khoa-dang-dung",
+  "xong_luc": "2027-01-02T08:15"
  },
  {
   "id": "lc-0201-man-so-lieu",
@@ -405,15 +407,22 @@
     "luc": "2027-01-02T06:17"
    },
    {
-    "ten": "Chủ dự án xem mẫu",
-    "luc": ""
-   },
-   {
     "ten": "Viết mã",
-    "luc": ""
+    "luc": "2027-01-02T07:45",
+    "ai": "lap-trinh-man"
    },
    {
-    "ten": "Kiểm",
+    "ten": "Sửa 6 lỗi người kiểm nêu",
+    "luc": "2027-01-02T08:27",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Kiểm lại",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Lên Golive",
     "luc": ""
    }
   ],
@@ -425,7 +434,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Tôi cần sâu hơn về các con số vận hành của hệ thống, hiệu quả agent, phân chia việc và báo cáo thực hiện, các kiến thức học nạp được trên số liệu thật, cấm giả dối qua mặt tôi",
   "phieu": {
    "muc_tieu": "Nhìn thấy số thật về đội, agent, chia việc, bài học, kèm bằng chứng và chỗ thiếu bằng chứng",
@@ -445,9 +454,25 @@
    ],
    "vi_du": "77 việc ghi đã giao, 60 việc không có dấu vết trong Sổ thì hiện đúng như vậy"
   },
-  "ket_qua": "Đang làm.",
-  "van_de": "Không có",
-  "giai_phap": "Đang làm theo phiếu"
+  "ket_qua": "Màn Vận hành: việc, bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm, bài học. Bấm số nào ra đúng danh sách của số đó, có mục Chưa đủ số để kết luận.",
+  "van_de": "Bản đầu: Sổ hỏng một tệp thì số tụt mà màn không báo, sổ trống hiện 0, lượt kiểm ghi 100% khi mới có số của một ngày.",
+  "giai_phap": "Đếm tệp, dòng không đọc được và báo đầu màn. Không có nguồn thì ghi Chưa có số. Phần trăm luôn kèm khoảng giờ và số lượt.",
+  "ban": "13.6",
+  "loai_vd": "loi",
+  "phat_sinh": "CRM chỉ đọc Sổ của bản đang chạy nên số khác mẫu đã xem, mẫu đọc mọi nhánh.",
+  "bai_hoc": "kn-nguon-hong-phai-noi-thieu",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết máy chủ, màn, sửa sau kiểm",
+    "ket_qua": "xong"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "tính tay lại số, thử quyền, nguồn hỏng",
+    "ket_qua": "vòng một 6 lỗi, đã sửa"
+   }
+  ]
  },
  {
   "id": "lc-0201-hoi-du-an-tat",
@@ -580,5 +605,67 @@
   "ket_qua": "Đang viết màn Vận hành theo bộ tấm số có hình của màn Sản phẩm.",
   "van_de": "Không có",
   "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-dashboard-an-cung",
+  "luc": "2027-01-02T08:04",
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "ban": "13.6",
+  "duyet": [
+   "YC-221"
+  ],
+  "hoi": "Sửa chỗ đang hỏng: Dashboard (An Cung), lỗi số 94 OperationalError.",
+  "phieu": {
+   "muc_tieu": "Lượt tính sẵn chạy ngầm không còn ghi lỗi giả vào Sổ lỗi",
+   "pham_vi": "loi/crm/tang_toc.py",
+   "phai": [
+    "Màn cần ghi thì bỏ qua, để người mở tự tính",
+    "Lỗi thật vẫn vào Sổ lỗi"
+   ],
+   "khong": [
+    "Ghi vào dữ liệu khi tính sẵn",
+    "Đổi dạng trả về"
+   ],
+   "xong": [
+    "Phép kiểm dựng lại đúng lỗi: mã cũ hỏng, mã mới đạt"
+   ],
+   "vi_du": "Khách có hai mốc chăm quá hạn: lượt tính sẵn bỏ qua Dashboard, không báo lỗi"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Sửa, thêm phép kiểm",
+    "luc": "2027-01-02T08:11"
+   },
+   {
+    "ten": "Kiểm lại",
+    "luc": "",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Lượt tính sẵn gặp mốc chăm cần gộp thì bỏ qua màn đó. Người mở Dashboard từ trước vẫn không bị lỗi này.",
+  "van_de": "Kết nối chỉ đọc mà Dashboard cần gộp mốc trước khi đếm, nên báo lỗi 50 lần.",
+  "giai_phap": "Nhận ra lỗi chỉ đọc và đếm riêng. Lỗi khác vẫn ghi.",
+  "loai_vd": "loi",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có bài mới",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "soát bản vá, chạy lại nhóm tang_toc ở An Cung",
+    "ket_qua": "đang kiểm"
+   }
+  ]
  }
 ]
