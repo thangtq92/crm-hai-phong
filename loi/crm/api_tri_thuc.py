@@ -36,6 +36,7 @@ def luu(x):
     cu = one(x.db.execute('SELECT * FROM dv_tri WHERE id=? AND bo=0', (doc_int(b['id'], 'Mã'),))) if b.get('id') else None
     if b.get('id') and not cu:
         raise Loi('Không có mục này', 404)
+    dv_mkt.khop_ban(cu, b, 'Mục này')
     loai = cu['loai'] if cu else b.get('loai')
     if loai not in LOAI:
         raise Loi('Chọn loại')

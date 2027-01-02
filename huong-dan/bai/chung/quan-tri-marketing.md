@@ -234,7 +234,7 @@ Chuyện đã xảy ra thì mở vấn đề đó, bấm [[Viết bài học]] �
 :::hinh mkt-rui-ro Màn Rủi ro và vấn đề
 bang | Bảng mức rủi ro | Càng lên góc phải trên càng nặng. Bấm một ô có số để lọc.
 muc | Mức | Khả năng nhân với ảnh hưởng. Từ {{loi/crm/dv_rr.py:CAO}} điểm là cao.
-ai | Người xử lý, hạn | Mục mức cao phải có đủ hai thứ này.
+ai | Người xử lý, hạn | Mục mức cao phải có đủ hai thứ này. Tới hạn thì người xử lý nhận chuông, mở ra đúng các mục quá hạn và hạn hôm nay.
 them | [[Ghi rủi ro, vấn đề]] | Ai trong dự án cũng ghi được.
 :::
 

@@ -141,7 +141,7 @@ def can_tien(x):
     """Bật Facebook thật, trần tiền quảng cáo, trần tiền AI, bật tắt chat và POS."""
     from .core import Loi  # core nạp tệp này trước
     if not co(x.user, CHU_GIU):
-        raise Loi('Chỉ Chủ hệ thống, hoặc người được Chủ mở quyền "Bật kết nối, đặt trần tiền", làm được việc này', 403)
+        raise Loi(f'Chỉ Chủ hệ thống, hoặc người được Chủ mở quyền "{TEN[CHU_GIU]}", làm được việc này', 403)
 
 
 def la_sale(db, role):

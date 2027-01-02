@@ -125,7 +125,7 @@ Bấm [[Xem dữ liệu mẫu]] ở góc trên các màn của dự án để m�
 
 ### Danh mục công việc
 
-Bấm [[Danh mục]] ở màn Kế hoạch để thêm, đổi tên, xếp thứ tự, tối đa hai cấp. Đổi tên thì mọi hạng mục đang dùng đổi theo. Bỏ danh mục đang dùng thì chọn danh mục nhận.
+Bấm [[Danh mục]] ở màn Kế hoạch để thêm, đổi tên, xếp thứ tự, tối đa hai cấp. Đổi tên thì mọi hạng mục đang dùng đổi theo. Bỏ danh mục còn hạng mục hoặc yêu cầu của khách đang dùng thì chọn danh mục nhận.
 
 ### Chuyển bảng từ Lark, Excel sang
 
@@ -166,13 +166,14 @@ ghi | Ghi chú nội bộ | Khách không thấy.
 
 - Người được chọn ở [[Báo cho ai]] mở được hạng mục đó dù không làm. Gỡ vướng xong thì họ thôi nhận chuông và thôi thấy hạng mục.
 - Ở [[Trao đổi, lịch sử]], bấm [[Trả lời]] dưới một dòng để nói đúng chuyện đó. Câu trả lời nằm ngay dưới dòng gốc.
+- Có ghi chú nội bộ mới thì người làm và người cùng làm nhận chuông. Có câu trả lời thì người viết dòng gốc nhận chuông. Không ai nhận chuông về chữ mình tự viết.
 - Trả lời dòng nội bộ thì khách không thấy. Trả lời dòng có nhãn [[Khách thấy]] thì khách đọc được, ô nhập nói rõ trước khi gửi.
 
 ### Người hỗ trợ, việc con, hoãn
 
 - [[Người hỗ trợ]] và [[Người giám sát]] thấy hạng mục và ghi chú được, nhưng không gửi duyệt thay người làm.
 - Việc lớn thì bấm [[Thêm việc con]], mỗi việc con có người và hạn riêng. Việc con lại chia nhỏ tiếp được, tối đa năm tầng. Dòng [[Thuộc việc]] cho biết đang đứng ở nhánh nào. Bỏ một việc ở giữa thì việc dưới nó lên thay chỗ.
-- Tạm dừng thì người điều phối bấm [[Hoãn]], ghi lý do và ngày làm lại. Ngày đó thành hạn mới, hạn gốc vẫn được giữ. Bấm [[Làm tiếp]] khi quay lại sớm hơn.
+- Tạm dừng thì người điều phối bấm [[Hoãn]], ghi lý do và ngày làm lại. Ngày đó thành hạn mới, hạn gốc vẫn được giữ. Tới ngày đó thì hạng mục tự hết hoãn. Bấm [[Làm tiếp]] khi quay lại sớm hơn.
 
 Ba ô nên điền khi thêm hạng mục: [[Ưu tiên]] để người làm biết làm gì trước, [[Giờ dự tính]] để thấy ai quá tải, [[Làm sau khi xong]] khi phải chờ một việc khác. Việc phía trước chưa xong thì hạng mục hiện nhãn Chờ việc khác, và CRM hỏi lại khi gửi duyệt. Vẫn gửi thì lịch sử ghi lại.
 
@@ -231,7 +232,7 @@ Mở màn [[Đội ngũ]] trước khi giao thêm việc.
 loc | Hàng ô phía trên | Bấm [[Quá tải]] hoặc [[Còn rảnh]] để lọc.
 tai | [[Phải xong trong 7 ngày tới]] | Có giờ dự tính thì so với {{loi/crm/dv_quan_ly.py:GIO_TUAN}} giờ một tuần, chưa có giờ thì đếm hạng mục.
 tre | Trễ, chưa gửi duyệt, và Vướng | Hỏi người này trước. Việc trễ đã gửi duyệt thì xem ở ô Trễ hạn của Kế hoạch.
-dung | [[Đúng hạn]] | Số hạng mục xong đúng hạn trên số đã xong có đặt hạn.
+dung | [[Đúng hạn]] | Số hạng mục gửi duyệt kịp hạn gốc trên số đã xong có đặt hạn. Lùi hạn rồi mới nộp thì không tính là đúng hạn, số lần lùi ghi ngay bên cạnh.
 :::
 
 Các số này để chia việc cho đều. CRM không nối chúng vào lương.
@@ -252,13 +253,13 @@ Màn Báo cáo công việc xem được theo ngày, tuần, tháng, quý, năm.
 
 ### Bản tháng, quý, năm, cả hợp đồng
 
-Bản tháng chia sẵn theo tuần, bản quý và năm chia theo tháng. Bản cả hợp đồng đối chiếu thêm từng cam kết đã cho khách xem, không có số tiền; chỉ người xem được hợp đồng mới mở được. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng. Bấm [[Danh sách nhận]] để nhập người nhận thư. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
+Bản tháng chia sẵn theo tuần, bản quý và năm chia theo tháng. Bản cả hợp đồng đối chiếu thêm từng cam kết đã cho khách xem, không có số tiền; chỉ người xem được hợp đồng mới mở được. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng. Bấm [[Danh sách nhận]] để nhập người nhận thư. Người khác vừa lưu danh sách thì CRM báo mở lại, không đè lên nhau. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
 
 ### Gửi báo cáo cho khách
 
 1. Mở tab gửi khách, bấm [[Soạn báo cáo]]. CRM lấy sẵn việc đã xong, bài đã đăng, chỉ số đã bật cho khách xem, việc đang chờ khách và việc sắp tới. Phần nào chưa có thì ghi là chưa có. Chỉ số còn thiếu số của tuần đã qua thì ghi rõ là chưa đủ số các tuần.
 2. Bấm [[Sửa]] để thêm lời mở đầu, bớt hoặc viết lại từng dòng. Mục để trống thì không có trong bản gửi.
-3. Bấm [[Gửi duyệt]]. Người khác có quyền duyệt đọc lại rồi bấm [[Duyệt]], hoặc [[Trả sửa]] kèm lý do. Ai đã sửa bản này thì để người duyệt khác chưa sửa bấm. Mọi người duyệt đều đã sửa thì chỉ người sửa sau cùng không được duyệt.
+3. Bấm [[Gửi duyệt]]. Người khác có quyền duyệt đọc lại rồi bấm [[Duyệt]], hoặc [[Trả sửa]] kèm lý do. Người duyệt nhận chuông khi có bản chờ, người soạn nhận chuông khi bị trả sửa. Ai đã sửa bản này thì để người duyệt khác chưa sửa bấm. Mọi người duyệt đều đã sửa thì chỉ người sửa sau cùng không được duyệt.
 4. Duyệt xong mới có nút [[Chép báo cáo]] và [[Tải về]]. Bạn tự gửi qua Zalo hay email.
 
 | Tình huống | CRM làm gì |
@@ -273,7 +274,7 @@ CRM không tự gửi báo cáo cho khách. Máy chỉ bắt được chữ quen
 
 ## Kho tri thức
 
-Nơi cả đội dùng chung một bản, để không ai viết sai về khách:
+Nơi cả đội dùng chung một bản, để không ai viết sai về khách. Hai người cùng sửa một mục thì người lưu sau được báo mở lại để xem bản mới.
 
 - Tài liệu: link tới bản gốc.
 - [[Tài liệu kỹ thuật]]: nhóm thiết bị, phiên bản, và được dùng công khai hay chỉ nội bộ.

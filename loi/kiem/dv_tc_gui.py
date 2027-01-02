@@ -4,7 +4,7 @@ import re
 import time
 
 from kiem.dich_vu import sua_khai
-from kiem.dv_tc import CHOT, NHAP, buoc, cho_xong, dung, goi, gui
+from kiem.dv_tc import CHOT, NHAP, _tin, buoc, cho_xong, dung, goi, gui
 from kiem.tc_gia import KHOA, bai_kiem
 
 P, URL, TK = '/api/dv/tc/tu-xa', 'https://api.anthropic.com/v1/claude_code/routines/trig_01ThuNghiem234/fire', 'sk-ant-' + 'oat01-KhoaGiaDeKiem_-7788'
@@ -116,6 +116,18 @@ def _chay(t, ok, g):
             tran = 1
             break
     ok('quá trần mỗi giờ thì ngừng gọi, lượt vẫn chờ', tran and '30' in d['cau'] and len(g.mo) == 30 and mot(j[1]['id'])['luot']['tt'] == 'cho_ai', (j, d, len(g.mo)))
+    ket = lambda: {u: x for x in _tin(t) if x['khoa'] == 'dv_tc_ket' for u in x['ai']}  # noqa: E731
+    r, u = j[1]['id'], t.sql('SELECT nguoi FROM dv_tc_luot WHERE id=?', j[1]['id'])[0][0]
+    x = ket()
+    ok('D-06 không mở được phiên: chuông báo đúng người gửi, mở đúng lượt', set(x) == {u} and x[u]['ids'] == [str(r)] and x[u]['duong'].endswith(f'luot={r}') and x[u]['loai'] == 'dv_tc', x)
+    ql.post('dv/tc/cong/tran', tran_lan=1, tran_usd=5, nguong=85)
+    q = gui(a, 'phien')
+    ok('D-06 hết lượt ngày: câu báo không hứa tự chạy tiếp', q[0] == 429 and 'chạy tiếp' not in q[1]['loi'] and 'Mai gửi lại' in q[1]['loi'], q)
+    t.sql("INSERT INTO dv_ai(hm_id,ai,tt,luot_id,created) VALUES(0,'mkt-bien-tap','dang',?,'2027-01-01')", r)
+    ok('lượt của đội AI, CRM tự mở lại: không báo', not ket())
+    t.sql('DELETE FROM dv_ai WHERE luot_id=?', r)
+    t.sql("UPDATE dv_tc_vong SET mo=json_set(mo,'$.tt','duoc') WHERE luot_id=?", r)
+    ok('gửi lại được thì hết chuông', not ket())
     ok('bỏ nối phải có mật khẩu, bỏ rồi thì thôi gửi', ql.post(V, viec='cat', mat_khau='x')[0] == 400 and ql.get(V)[1]['noi'] and ql.post(V, viec='cat', mat_khau=t.mk)[0] == 200 and not ql.get('dv/tc/tong')[1]['tu_gui'])
     ok('mã lượt là số', all(re.fullmatch(r'Lượt \d+', x[2]['text']) for x in g.mo))
 

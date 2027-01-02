@@ -193,13 +193,11 @@ def viec_van_phong(db, b, q):
 
 
 def tin(db, b, q):
-    if du_an.DV:
-        return dv_noi_bo.tin(db)
     try:
         moc = json.loads(q.get('moc') or '{}')
     except ValueError:
         moc = {}
-    return bao_tin.tat_ca(db, moc if isinstance(moc, dict) else {})
+    return (dv_noi_bo.tin if du_an.DV else bao_tin.tat_ca)(db, moc if isinstance(moc, dict) else {})
 
 
 def cho_tra_loi(db, b, q):

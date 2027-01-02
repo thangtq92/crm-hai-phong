@@ -10,7 +10,7 @@ Luật:
 import json
 import re
 
-from . import dich_vu as dv, dv_cong, dv_ky, dv_mkt as M, dv_suc, du_an, marketing, nhan, quyen
+from . import bao_tin, dich_vu as dv, dv_cong, dv_ky, dv_mkt as M, dv_suc, du_an, marketing, nhan, quyen
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 SOAN, CHO, DUYET = range(3)
@@ -161,9 +161,9 @@ def mo(x, id_):
     return bc
 
 
-def _duyet_duoc(db, bc, uid):
+def _duyet_duoc(bc, uid, duyet):
     """Chưa đụng vào thì duyệt được. Người duyệt nào cũng đã đụng vào thì chỉ người sửa sau cùng không được, trừ khi chỉ có một mình họ."""
-    khac = dv.nguoi_duyet(db) - {uid}
+    khac = duyet - {uid}
     return uid not in bc['tay'] or not khac or not khac - set(bc['tay']) and bc['sua_boi'] != uid
 
 
@@ -177,7 +177,7 @@ def nut(db, bc, user):
         ds.append('gui')
     if bc['tt'] == CHO and co('hm_duyet'):
         ds.append('tra')
-        if _duyet_duoc(db, bc, user['id']):
+        if _duyet_duoc(bc, user['id'], dv.nguoi_duyet(db)):
             ds.append('duyet')
     return ds
 
@@ -229,6 +229,27 @@ def ban(db, id_, lan):
     if not r:
         raise Loi('Không có bản duyệt này', 404)
     return r
+
+
+# ---------- Báo ở chuông ----------
+def tin(db, ng):
+    """Báo cáo chờ duyệt báo mọi người duyệt được nó; bị trả sửa thì báo người soạn, người đó nghỉ hay hết quyền thì báo mọi người soạn được. Không kèm nội dung, lời trả sửa.
+    Dùng loại tin dv_duyet: loại Trung tâm chưa khai thì bị bỏ qua. Mã tin có số bản nên gửi lại thì chuông reo lại."""
+    ds = rows(db.execute(f"SELECT id,tuan,so,tt,tay,sua_boi FROM dv_bct WHERE tt={CHO} OR tt={SOAN} AND tra<>'' ORDER BY id DESC LIMIT 100"))
+    if not ds:
+        return []
+    duyet, hop, cho, tra = set(ng.co('hm_duyet')), set(ng.co('hop-dong')), {}, {}
+    xem_duyet, xem_soan = set(ng.co('hm_duyet', 'xem_het', 'ghi')), set(ng.co('hm_giao', 'xem_het', 'ghi'))
+    for bc in ds:
+        bc['tay'], thay = json.loads(bc['tay']), (lambda ai, hd=loai_ky(bc['tuan']) == 'hd': ai & hop if hd else ai)
+        if bc['tt'] == CHO:
+            cua, ai = cho, {u for u in thay(xem_duyet) if _duyet_duoc(bc, u, duyet)}
+        else:
+            cua, ai = tra, thay(xem_soan) & {bc['sua_boi']} or thay(xem_soan)
+        for u in ai:
+            cua.setdefault(u, []).append(bc)
+    return [bao_tin.mo(khoa, 'dv_duyet', [u], [f"bct{b['id']}.{b['so']}" for b in bs], f'{len(bs)} {tieu}', nd, f"#bao-cao-tuan?ban={loai_ky(bs[0]['tuan'])}&ky={bs[0]['tuan']}", nut_, 30)
+            for khoa, cua, tieu, nd, nut_ in (('dv_bct_cho', cho, 'báo cáo gửi khách chờ bạn duyệt', 'Đọc hết bản khách nhận rồi bấm Duyệt hoặc Trả sửa.', 'Duyệt ngay'), ('dv_bct_tra', tra, 'báo cáo gửi khách bị trả sửa', 'Mở ra xem cần sửa gì, sửa xong thì gửi duyệt lại.', 'Xem')) for u, bs in cua.items()]
 
 
 # ---------- Ghi ----------

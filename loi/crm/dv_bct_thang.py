@@ -2,6 +2,8 @@
 
 Tuần thuộc tháng chứa thứ Năm của nó, nên một việc chỉ nằm trong một báo cáo tháng. Báo cáo tuần trích phần của tuần đó từ đây, xem dv_bct.trich().
 CRM không tự gửi thư. Người dùng mở thư soạn sẵn, tự gửi, rồi ghi lại là đã gửi. Địa chỉ nhận do người dùng nhập, chỉ người lập kế hoạch thấy."""
+import hashlib
+import json
 import re
 
 from . import core, dv_bct as R, dv_mkt as M, nhan
@@ -61,7 +63,7 @@ def _thang(v):
 
 
 def xem(x, thang):
-    """Như dv_bct.xem, thêm thang, da_gui, và thu {to, cc} cho người lập kế hoạch."""
+    """Như dv_bct.xem, thêm thang, da_gui, và thu {to, cc}, thu_dau cho người lập kế hoạch."""
     t = _thang(thang)
     return kem_thu(x, {'thang': t, 'nay': hom_nay(), 'tuan': cac_tuan(t)} | R.xem_ky(x, t), f'[{nhan.TEN}] Báo cáo {_ten(t)}')
 
@@ -70,7 +72,7 @@ def kem_thu(x, kq, tieu):
     """Thêm phần gửi thư vào một báo cáo. tieu: đầu tiêu đề thư."""
     kq['da_gui'] = rows(x.db.execute('SELECT lan,ngay,boi FROM dv_bct_gui WHERE bct_id=? ORDER BY lan DESC', (kq['bc']['id'],))) if kq['bc'] else []
     if x.co('hm_giao'):
-        kq |= {'thu': thu(x.db), 'tieu_de': f"{tieu}, {R.du_an.D['ten']}"}
+        kq |= {'thu': (ds := thu(x.db)), 'thu_dau': dau_thu(ds), 'tieu_de': f"{tieu}, {R.du_an.D['ten']}"}
     return kq
 
 
@@ -82,6 +84,11 @@ def tao(x, b):
 def thu(db):
     ds = rows(db.execute('SELECT email,loai,ten FROM dv_bc_thu ORDER BY thu_tu'))
     return {k: [dict(ten=r['ten'], email=r['email']) for r in ds if r['loai'] == k] for k in ('to', 'cc')}
+
+
+def dau_thu(ds):
+    """Dấu của danh sách đang có, để biết người khác đã sửa từ lúc mở."""
+    return hashlib.sha256(json.dumps(ds, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
 def _doc_thu(v, ten_o):
@@ -101,8 +108,10 @@ def _doc_thu(v, ten_o):
 
 
 def luu_thu(x, b):
-    """{to, cc}: chữ, mỗi dòng một người. Trùng ở cả hai ô thì chỉ giữ ở ô Tới."""
+    """{to, cc, dau?}: chữ, mỗi dòng một người. dau: thu_dau của danh sách đang mở, lệch thì 409, không đè lên bản người khác vừa lưu. Trùng ở cả hai ô thì chỉ giữ ở ô Tới."""
     to, cc = _doc_thu(b.get('to'), 'Tới'), _doc_thu(b.get('cc'), 'Đồng gửi')
+    if 'dau' in b and b['dau'] != dau_thu(thu(x.db)):
+        raise Loi('Danh sách nhận vừa được người khác sửa. Mở lại để xem bản mới', 409)
     x.db.execute('DELETE FROM dv_bc_thu')
     for i, (e, ten, loai) in enumerate([(e, t, 'to') for e, t in to.items()] + [(e, t, 'cc') for e, t in cc.items() if e not in to]):
         chen(x.db, 'dv_bc_thu', dict(email=e, loai=loai, ten=ten, thu_tu=i))

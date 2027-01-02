@@ -358,14 +358,17 @@ def dua(x, b):
 
 # ---------- Báo ở chuông ----------
 def tin(db, ng):
-    """Lượt chờ duyệt báo người duyệt (không báo người gửi duyệt bài mình, trừ khi chỉ có họ); lượt hỏng (trừ lượt CRM còn tự thử lại), lượt chờ duyệt từ lúc vừa xong báo người gửi."""
+    """Lượt chờ duyệt báo người duyệt (không báo người gửi duyệt bài mình, trừ khi chỉ có họ); lượt hỏng (trừ lượt CRM còn tự thử lại), lượt chờ duyệt từ lúc vừa xong, lượt không mở được phiên Claude (hết lượt giờ, lượt ngày, lỗi kết nối) báo người gửi. Lượt của đội AI thì CRM tự mở lại nên không báo."""
     cho = rows(db.execute("SELECT id,nguoi FROM dv_tc_luot WHERE tt='cho_duyet' ORDER BY id DESC LIMIT 200"))
     hong = rows(db.execute("SELECT id,nguoi FROM dv_tc_luot WHERE tt='hong' AND updated>=? AND NOT EXISTS(SELECT 1 FROM dv_tc_buoc b WHERE b.luot_id=dv_tc_luot.id AND b.vong=dv_tc_luot.vong AND b.thu_luc<>'') ORDER BY id DESC LIMIT 200", (cong_ngay(hom_nay(), -3),)))
+    ket = rows(db.execute("""SELECT l.id,l.nguoi FROM dv_tc_luot l JOIN dv_tc_vong v ON v.luot_id=l.id AND v.so=l.vong WHERE l.tt='cho_ai' AND v.mo<>'' AND json_extract(v.mo,'$.tt')='hong' AND json_extract(v.mo,'$.luc')>=?
+        AND NOT EXISTS(SELECT 1 FROM dv_ai a WHERE a.luot_id=l.id AND a.tt IN('dang','cho_lai')) ORDER BY l.id DESC LIMIT 200""", (cong_ngay(hom_nay(), -3),)))
     ra, duyet, vao = [], set(ng.co('hm_duyet', 'lich-noi-dung')), set(ng.co('lich-noi-dung'))
     for u in sorted(duyet):
         if ids := [r['id'] for r in cho if r['nguoi'] != u or not duyet - {u}]:
             ra.append(bao_tin.mo('dv_tc', 'dv_tc', [u], ids, f'{len(ids)} kết quả của trợ lý chờ bạn duyệt', 'Đã có người kiểm chéo, đọc bản chốt rồi bấm Đạt hoặc Trả lại.', '#tro-ly-cm?tab=duyet', 'Duyệt ngay', 30))
-    for ma, ds_, cau, nd in (('dv_tc_xong', cho, 'việc bạn nhờ trợ lý đã làm xong', 'Đang chờ người duyệt xem.'), ('dv_tc_hong', hong, 'việc bạn nhờ trợ lý bị dừng', 'Mở ra xem lý do rồi chạy lại bước đó.')):
+    for ma, ds_, cau, nd in (('dv_tc_xong', cho, 'việc bạn nhờ trợ lý đã làm xong', 'Đang chờ người duyệt xem.'), ('dv_tc_hong', hong, 'việc bạn nhờ trợ lý bị dừng', 'Mở ra xem lý do rồi chạy lại bước đó.'),
+                              ('dv_tc_ket', ket, 'việc bạn nhờ trợ lý chưa gửi được sang Claude', 'CRM không tự gửi lại. Mở ra xem lý do rồi bấm Gửi lại, hoặc chép tay.')):
         cua = {}
         for r in ds_:
             if r['nguoi'] in vao:

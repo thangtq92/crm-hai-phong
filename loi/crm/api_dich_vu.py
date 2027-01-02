@@ -2,7 +2,7 @@
 from . import dich_vu as dv, dv_ai, dv_ai_de, dv_ben_khach, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_loc_ky, dv_mkt, dv_suc, dv_trao_doi, dv_vai
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
-MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
+MAN = dv_trao_doi.MAN
 COT = f"""SELECT {dv_cung_lam.COT},h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.ben,h.chia,h.dt_lam,h.dt_duyet,h.dk_id,h.yc_id,h.khach_han,h.khach_lan,h.tre_khach,h.han_goc,h.lui,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,h.cha_id,h.hoan,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.ai,CASE WHEN h.ai<>'' AND h.tt=0 THEN (SELECT CASE WHEN MAX(v.tt='hong') THEN 'hong' WHEN MAX(v.tt='dang') THEN 'dang' WHEN MAX(v.tt='cho_lai') THEN 'cho_lai' WHEN MAX(v.tt='hang') THEN 'hang' END FROM dv_ai v WHERE v.hm_id=h.id) END ai_tt,{dv_ai_de.THEO_KHACH} theo_khach,c.ten cd,
     p.ten truoc_ten,p.tt truoc_tt,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id) muc,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id AND m.xong<>'') muc_xong
     FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 LEFT JOIN dv_cd c ON c.id=h.cd_id AND c.bo=0"""
@@ -189,7 +189,7 @@ def loi(x):
         raise Loi('Hạng mục này chưa cho khách xem nên khách không thấy lời nhắn')
     if chung and not x.co('hm_giao', 'hm_khach'):
         raise Loi('Bạn chưa có quyền nhắn cho khách. Nhờ người điều phối dự án', 403)
-    dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Nhắn cho khách' if chung else 'Trả lời' if tra else 'Ghi chú nội bộ', nd, '', int(chung), tra and tra['id'])
+    dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Nhắn cho khách' if chung else 'Trả lời' if tra else dv_trao_doi.GHI_CHU, nd, '', int(chung), tra and tra['id'])
 
 
 @route('POST', '/api/dv/hm/bo', quyen='hm_giao')
