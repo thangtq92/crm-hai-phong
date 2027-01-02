@@ -70,7 +70,7 @@ def _cong_don(ai, dong):
 
 
 def _chuyen_can(ai, tu, den):
-    """Người đi đủ công theo lịch, không vắng, không muộn. (có ai chấm công không, danh sách). Số công lấy từ Bảng công: tháng đã chốt thì theo bản chốt."""
+    """Người đi đủ công theo lịch, không vắng, không muộn, không ngày nào Thiếu giờ (bấm thiếu giờ vào hoặc giờ ra). (có ai chấm công không, danh sách). Số công lấy từ Bảng công: tháng đã chốt thì theo bản chốt."""
     d = N.db()
     if not d.execute('SELECT 1 FROM cham WHERE bo=0 AND ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
         return False, []
@@ -81,7 +81,7 @@ def _chuyen_can(ai, tu, den):
         if not r or not r['nv'].get('cham', n['cham']) or not N.dang_lam(n, den):  # có phải chấm công không cũng theo bảng công của tháng đó
             continue
         k = N.tong(r['ngay'])
-        if k['cong'] > 0 and not k['vang'] and not k['lan_muon']:
+        if k['cong'] > 0 and not k['vang'] and not k['lan_muon'] and not k['thieu']:
             p = ai.tk.get(n['tai_khoan_id']) or {'tk': None, 'ten': n['ten'], 'anh': '', 'gioi': n['gioi'], 'phong': '', 'mo': 1}
             if p['mo']:
                 ra.append((p, [k['cong'], k['lam']], set()))

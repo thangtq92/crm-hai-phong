@@ -1,5 +1,5 @@
 """Kiểm các luật tính chủ dự án duyệt ngày 02/01/2027 ở phía Trung tâm: một luật thì mọi màn ra cùng một số. Dữ liệu bịa.
-YC-204 xong đúng hạn theo lúc nộp.
+YC-204 xong đúng hạn theo lúc nộp, YC-208 thiếu giờ thì không xếp hạng Chuyên cần.
 Chạy: python -X utf8 -B trung_tam/kiem/luat_duyet_kiem.py"""
 import datetime as dt
 import os
@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC  # noqa: E402
 from ns_du_an import May360, goi, ng  # noqa: E402
 
-T = '/tt/api/'
+T, THANG = '/tt/api/', '2026-11'
 
 
 def ngay(n):
@@ -50,5 +50,21 @@ with May360(0) as m:
     tong = tn.get(T + 'viec/tong')[1]
     td = chu.get(f'{T}gui-tb/theo-doi?tu={den}&den={den}&kieu=viec')[1]['tong']
     kt('YC-204: Tổng hợp việc và Theo dõi tin cùng ra 1 trên 3 việc đã xong', (tong['dung'], tong['xong']) == (td['dung_han'], td['viec_xong']) == (1, 3), (tong, td))
+
+    # ---------- YC-208: thiếu giờ thì không xếp hạng Chuyên cần ----------
+    nsu, nv = m.db(), m.nv
+    nsu.isolation_level = None
+    for n in range(1, 31):
+        i = f'{THANG}-{n:02d}'
+        for t in ('tn', 'b', 'c'):
+            for loai, g in (('vao', '08:30'), ('ra', '17:30')):
+                if not (t == 'b' and n == 10 and loai == 'ra') and not (t == 'c' and n == 11 and loai == 'vao'):
+                    nsu.execute("INSERT INTO cham(nv_id,ngay,luc,loai,nguon,tao) VALUES(?,?,?,?,'web','x')", (nv[t], i, f'{i}T{g}:00', loai))
+    bang = {r['nv']['ten']: r['tong'] for r in chu.get(f'{T}ns/bang/thang?thang={THANG}&moi=100')[1]['ds']}
+    hang = {p['ten'] for p, *_ in vinh_danh._chuyen_can(vinh_danh._Nguoi(d), THANG + '-01', THANG + '-30')[1]}
+    du = {t for t, g in bang.items() if g['cong'] and not (g['vang'] or g['lan_muon'] or g['thieu'])} - {'Người chu'}  # Chủ không phải chấm công
+    kt('YC-208: dữ liệu thử có hai người thiếu giờ một ngày, không vắng, không muộn', all(bang[f'Người {t}']['thieu'] == 1 and not bang[f'Người {t}']['vang'] and not bang[f'Người {t}']['lan_muon'] for t in 'bc'), bang)
+    kt('YC-208: hạng Chuyên cần đúng bằng những người Bảng công không ghi Thiếu giờ', hang == du == {'Người tn'}, (hang, du))
+    nsu.close()
 print(f'luat_duyet_kiem.py: {m.so - len(m.sai)}/{m.so} đạt')
 sys.exit(bool(m.sai))
