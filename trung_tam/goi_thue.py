@@ -90,7 +90,7 @@ def bi_chan(method, d):
         return None
     if d.startswith(CAM_API):
         return 404, 'Không có chức năng này'
-    if (k := tinh_nang.cua(d)) and k not in tinh_nang_co():
+    if k := tinh_nang.duoc_goi(d, tinh_nang_co()):
         return 403, f'Gói đang dùng chưa có phần {tinh_nang.DS[k][1]}. Liên hệ đơn vị cung cấp phần mềm để thêm'
     if method == 'POST' and d != '/tt/api/cai' and not d.startswith(VAN_CHAY) and not TAI_BANG.fullmatch(d) and goi()['chi_xem']:
         return 403, 'Gói đã hết hạn nên chỉ xem và tải dữ liệu. Gia hạn xong là dùng tiếp được ngay, dữ liệu vẫn giữ nguyên'
