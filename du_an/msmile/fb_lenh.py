@@ -125,12 +125,12 @@ def _ngan_sach_camp(d, nhom):
 
 
 def _so_bai(db, dk, ts, tu, den):
-    """{ID bài: chi, đơn, doanh số} trong khoảng ngày. Đơn lấy từ POS Cake, ghép bằng ID quảng cáo."""
+    """{ID bài: chi, đơn, doanh số} trong khoảng ngày. Đơn lấy từ POS Cake, ghép bằng ID quảng cáo, cùng điều kiện đơn với Phân tích Ads."""
     ra = {}
     for r in db.execute(f'SELECT n.qc_id, SUM(n.chi) chi FROM fb_qc_ngay n JOIN fb_camp c ON c.id=n.camp_id WHERE n.ngay BETWEEN ? AND ? AND {dk} GROUP BY 1', (tu, den, *ts)):
         ra[r['qc_id']] = dict(chi=r['chi'] or 0, don=0, dt=0)
     for r in db.execute(f"""SELECT q.id, COUNT(*) don, SUM(o.total) dt FROM fb_qc q JOIN fb_camp c ON c.id=q.camp_id JOIN don_pos p ON p.quang_cao=q.id JOIN orders o ON o.id=p.order_id
-            WHERE {dk} AND o.loai='Bán' AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND NOT(o.hang='' AND o.total=0) AND substr(o.created,1,10) BETWEEN ? AND ? GROUP BY 1""", (*ts, tu, den)):
+            WHERE {dk} AND o.loai='Bán' AND {ads_that.DON_THAT} AND substr(o.created,1,10) BETWEEN ? AND ? GROUP BY 1""", (*ts, tu, den)):
         ra.setdefault(r['id'], dict(chi=0, don=0, dt=0)).update(don=r['don'], dt=r['dt'] or 0)
     return ra
 
@@ -698,6 +698,19 @@ def _con_mo(r):
         ch = _ch(db)
     if not ch['bat'] or r['tk_id'] not in ch['tk']:
         raise _Dung('Điều khiển Facebook đã bị khóa')
+    return ch
+
+
+def _con_trong_muc(goi, r, ts, moi):
+    """Ngay trước lúc bật: đọc lại mức cao nhất và tiền thật trên Facebook. Việc nằm chờ lâu thì mức có thể vừa hạ, hoặc việc trước vừa thêm nhóm vào cùng camp."""
+    ch = _con_mo(r)
+    if r['cap'] == 'bai' or r['cap'] == 'nhom' and not ts['abo']:  # không làm tiền của camp đổi
+        return
+    camp = moi if r['cap'] == 'camp' else ts['dich']
+    nhom = [g for g in goi.het_trang(f'/{camp}/adsets', fields=COT_NHOM, limit=100) if _hien(g)] if ts['abo'] else []
+    ns = sum(_ns(g) for g in nhom if _bat(g) or str(g['id']) == moi) if ts['abo'] else _ns(goi.get('/' + camp, fields=COT_CAMP))
+    if ns > ch['tran']:
+        raise _Dung(f"Bật lên thì camp này chạy {core.tien(ns)}/ngày, vượt mức cao nhất {core.tien(ch['tran'])}. Hạ ngân sách trên Facebook hoặc nhờ quản lý nâng mức, rồi bấm Làm tiếp")
 
 
 def _nhan_ban(goi, lid, r, ts, b, luu):
@@ -727,7 +740,7 @@ def _nhan_ban(goi, lid, r, ts, b, luu):
             _chep_nhom(goi, lid, ts, b, g, moi, True, luu)
         _soat(goi, moi, ts, len(ts['nhom']), len(b['bai']))
     if ts['chay'] != 'tat' and not b.get('bat'):
-        _con_mo(r)  # việc chạy lâu: quản lý khóa giữa chừng thì không bật
+        _con_trong_muc(goi, r, ts, moi)  # việc chạy lâu: quản lý khóa, hạ mức giữa chừng thì không bật
         truoc, b['gui_bat'] = b.get('gui_bat', False), True  # từ đây bản mới có thể đã bật dù chưa đọc lại được
         luu()
         try:
@@ -940,9 +953,13 @@ def nhan_ban(x):
         kh = _kh(x.db, x.body['ke_hoach'])
         if kh['tt'] != 'duyet':
             raise Loi('Camp đề xuất này chưa duyệt')
-        c = one(x.db.execute('SELECT tk FROM fb_camp WHERE id=?', (str(x.body.get('id') or ''),)))
+        c = one(x.db.execute('SELECT tk,ten FROM fb_camp WHERE id=?', (str(x.body.get('id') or ''),)))
         if not c or c['tk'] != kh['tk']:
             raise Loi(f"Camp làm khung phải nằm trong {kh['tk']}, đúng tài khoản đã đề xuất")
+        if doc_int(x.body.get('ngan_sach'), 'Ngân sách ngày', 0) != kh['ngan_sach']:
+            raise Loi(f"Dòng này được duyệt {core.tien(kh['ngan_sach'])}/ngày. Muốn số khác thì sửa ở dòng kế hoạch rồi duyệt lại", 409)
+        if kh['kieu'] == 'nb' and api_camp._chuan_ten(c['ten']) != api_camp._chuan_ten(kh['camp_goc']):
+            raise Loi(f"Dòng này được duyệt để nhân bản \"{kh['camp_goc']}\". Muốn camp gốc khác thì sửa ở dòng kế hoạch rồi duyệt lại", 409)
         x.body['cap'] = 'camp'
     return dict(id=_tao(x, ch, x.body, kh))
 
@@ -955,6 +972,9 @@ def tiep(x):
         raise Loi('Việc này không cần làm tiếp', 409)
     if r['ke_hoach']:
         _mot_lan(x.db, r['ke_hoach'], r['id'])
+        kh = one(x.db.execute('SELECT tt,ngan_sach FROM camp_ke_hoach WHERE id=?', (r['ke_hoach'],)))
+        if kh and (kh['tt'] == 'de_xuat' or kh['tt'] == 'duyet' and kh['ngan_sach'] != json.loads(r['tham_so']).get('ngan_sach')):
+            raise Loi('Dòng kế hoạch đã đổi sau khi tạo việc này. Sửa dòng về đúng số cũ và duyệt lại rồi mới làm tiếp được', 409)
     x.db.execute("UPDATE fb_lenh SET tt='cho', loi='' WHERE id=?", (r['id'],))
     _xep_hang(x.db, r['id'])
     return dict(id=r['id'])

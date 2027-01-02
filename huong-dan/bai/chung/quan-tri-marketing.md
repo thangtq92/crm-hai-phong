@@ -167,6 +167,8 @@ chu | Nội dung | Có câu cấm trong Kho tri thức thì CRM báo ngay trên 
 
 Bài kênh Website có thêm nút [[Lên website]] để điền phần cho Google và đưa bài lên web. Xem [Đưa bài lên website](dua-bai-len-website).
 
+Người viết, người soạn nội dung và người đã đổi tên người viết không tự duyệt bài đó. Khi dự án không còn ai khác duyệt được thì mới tự duyệt.
+
 CRM chỉ quản lý lịch, không tự đăng bài lên kênh nào.
 
 ## Kênh LinkedIn lãnh đạo

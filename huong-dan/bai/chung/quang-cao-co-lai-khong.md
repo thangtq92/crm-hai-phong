@@ -38,7 +38,7 @@ Bấm [[Nhập chi phí]]. Nên làm vào một giờ cố định, ví dụ đ�
 :::hinh mkt-qc-chi Một ngày, mỗi camp một ô
 ngay | [[Ngày]] | Chọn đúng ngày đã chi. Không nhập được cho ngày mai.
 camp | Camp đang chạy | Có mã đứng trước tên để khỏi nhầm.
-tien | Số tiền | Ghi đúng số đã tiêu. Để trống rồi lưu là xóa số của ngày đó.
+tien | Số tiền | Ghi đúng số đã tiêu. Để trống rồi lưu là xóa số của ngày đó, nhật ký ghi ai xóa và bao nhiêu tiền.
 luu | [[Lưu]] | Lưu một lần cho mọi camp.
 :::
 

@@ -798,6 +798,83 @@ s, d = nhieu([dict(cap='camp', id=i, ten='x', ngan_sach=300000) for i in ('10', 
 ok('Facebook trục trặc thì dừng ở việc đầu, không hỏi dồn', s == 200 and not d['xong'] and len(d['bo']) == 3 and len(F.get) <= 3 and not F.post, (d, len(F.get)))
 lam_moi()
 
+# ---------- Một camp, một con số ở mọi màn ----------
+from da import api_phan_tich as PT  # noqa: E402
+HQ = core.cong_ngay(NGAY, -1)
+ghi("UPDATE fb_qc_ngay SET chi=600000 WHERE camp_id='30'")
+for k_, tt_ in enumerate((3, 3, 0)):  # tt_goc 0: đơn mới, còn chờ xác nhận
+    ghi("INSERT INTO customers(name,phone,created,updated) VALUES('Khách thử',?,?,?)", f'090001110{k_}', HQ, HQ)
+    ghi("INSERT INTO orders(customer_id,subtotal,total,receiver,phone,address,pay,eta,status,created,hang,so_luong,loai,nguon,cu) VALUES((SELECT MAX(id) FROM customers),400000,400000,'A','0','x','COD',?,'Chờ giao',?,'BD577',1,'Bán','pancake',1)", HQ, HQ + 'T09:00:00')
+    ghi("INSERT INTO don_pos(order_id,shop,ma,tt_goc,quang_cao) SELECT MAX(id),'1','kq'||MAX(id),?,'311' FROM orders", tt_)
+with core.doc() as c_:
+    pt_ = {t_: next((r['don'], r['dt'], round(r['roas'], 2)) for r in PT.tinh(c_, HQ, HQ, {}, 'camp', n_)['ds'] if r['ten'] == 'Camp khác') for t_, n_ in (('chung', PT.CHUNG), ('pos_fb', PT.THAT))}
+so3 = lambda r: (r['don'], r['dt'], r['roas'])  # noqa: E731
+pt_['cay'], pt_['kho'] = so3(api('GET', 'cay', dict(id='30'))[1]), so3(next(r for r in api('GET', 'kho', dict(ky='7'))[1]['ds'] if r['id'] == '30'))
+pt_['kho_cay'] = so3(api('GET', 'kho_cay', dict(ids='30'))[1]['cay']['30']['nhom'][0])
+pt_['khung'] = so3(next(r for r in api('GET', 'khung', dict(ke_hoach=str(kh(kieu='moi', camp_goc=''))))[1]['camp'] if r['id'] == '30'))
+ok('đơn chờ xác nhận không tính: Cây camp, Kho nhân bản, khung lên camp, Phân tích Ads cùng ra ROAS 1,33', set(pt_.values()) == {(2, 800000, 1.33)}, pt_)
+# ---------- Chờ Facebook thì nhả chỗ đọc ----------
+cho_ = []; F.pha = [lambda *a: cho_.append(core._luot_doc._value)]
+du_ = core._luot_doc._value; api('GET', 'kho_cay', dict(ids='10')); F.pha = []
+ok('mở cây trong Kho nhân bản: lúc chờ Facebook không giữ chỗ đọc', cho_ == [du_], (du_, cho_))
+
+
+# ---------- Mức cao nhất một camp: kiểm lại ngay trước lúc bật ----------
+def xep_cho(*ds, giua=None):
+    """Nhiều việc cùng xếp hàng rồi mới chạy, như khi việc trước còn dài. giua: điều xảy ra lúc đang chờ."""
+    with L._viec:
+        kq = [api('POST', 'nhan_ban', dict(chay='ngay', ma=ma(), **d_)) for d_ in ds]
+        giua and giua()
+    cho()
+    return kq
+
+
+def dang_tieu(c_):
+    return sum(g_['daily_budget'] for g_ in F.con('nhom', campaign_id=c_) if g_['status'] == 'ACTIVE')
+
+
+lam_moi(); r_ = xep_cho(*(dict(cap='nhom', id='21', ten=f'Thêm {n}', bai=['211'], ngan_sach=500000) for n in (1, 2)))
+v1, v2 = (viec(d_[1]['id']) for d_ in r_)
+ok('hai việc cùng chờ thêm nhóm vào một camp: cộng lại không vượt mức 1.000.000', [s_ for s_, _ in r_] == [200, 200] and dang_tieu('20') == 700000 and (v1['tt'], v2['tt']) == ('xong', 'hong'), (dang_tieu('20'), v1, v2))
+ok('bản bị chặn để tắt, nói rõ số và cách làm tiếp', '1.200.000' in v2['loi'] and '1.000.000' in v2['loi'] and 'đang tắt, chưa tiêu tiền' in v2['loi'] and v2['tiep'], v2)
+dat(tran=2000000); s_, d_ = api('POST', 'tiep', dict(id=v2['id'])); cho()
+ok('nâng mức rồi bấm Làm tiếp thì bật, không tạo thêm nhóm', s_ == 200 and viec(v2['id'])['tt'] == 'xong' and dang_tieu('20') == 1200000 and len(moi('nhom')) == 2, (viec(v2['id']), dang_tieu('20')))
+lam_moi(); r_ = xep_cho(dict(cap='camp', id='10', ten='Camp chờ', ngan_sach=900000), giua=lambda: dat(tran=300000)); v1 = viec(r_[0][1]['id'])
+ok('hạ mức lúc việc đang chờ: camp mới để tắt', v1['tt'] == 'hong' and [c_['status'] for c_ in moi('camp')] == ['PAUSED'] and '900.000' in v1['loi'] and '300.000' in v1['loi'], (v1, moi('camp')))
+lam_moi(); r_ = xep_cho(dict(cap='nhom', id='21', ten='Nhóm chờ', bai=['211'], ngan_sach=400000), giua=lambda: dat(tran=500000)); v1 = viec(r_[0][1]['id'])
+ok('hạ mức lúc việc thêm nhóm đang chờ: nhóm mới để tắt', v1['tt'] == 'hong' and dang_tieu('20') == 200000, (v1, dang_tieu('20')))
+lam_moi(); r_ = xep_cho(dict(cap='camp', id='20', ten='ABO vừa mức', ngan_sach=1000000), dict(cap='nhom', id='11', ten='Nhóm CBO', bai=['111'])); ok('đúng bằng mức, nhóm của camp đặt tiền ở camp: vẫn bật như trước', [viec(d_[1]['id'])['tt'] for d_ in r_] == ['xong', 'xong'] and [v_['status'] for v_ in F.o.values() if v_['name'] in ('ABO vừa mức', 'Nhóm CBO')] == ['ACTIVE'] * 2, [viec(d_[1]['id']) for d_ in r_])
+
+
+# ---------- Dòng kế hoạch đã duyệt mà đổi thì duyệt lại ----------
+def camp_(duong, ai=QL, **d_):
+    try:
+        with core.LOCK:
+            kq = core.ROUTES[('POST', '/api/camp/' + duong)][0](core.Ctx(core.db(), dict(id=ai[1], quyen=ai[0], role='sale'), d_, {}, b'', '')); core.db().commit()
+            return 200, kq
+    except core.Loi as e:
+        return e.code, e.msg
+
+
+def dong_(i_):
+    return dict(zip(('tt', 'ngan_sach'), q('SELECT tt,ngan_sach FROM camp_ke_hoach WHERE id=?', i_)[0]))
+
+
+lam_moi(); i = kh(ngan_sach=250000); s_, d_ = camp_('sua', id=i, ngan_sach=400000)
+ok('dòng duyệt 250.000 sửa thành 400.000: về chờ duyệt, nói rõ vì sao', s_ == 200 and dong_(i) == dict(tt='de_xuat', ngan_sach=400000) and '250.000' in d_['dong'].get('cho_lai', '') and '400.000' in d_['dong']['cho_lai'], (s_, d_))
+ok('chưa duyệt lại thì không đường nào đưa lên được', nhan_ban('10', ke_hoach=i, ngan_sach=400000)[0] == 400 and api('POST', 'len', dict(ids=[i], ma=ma()))[1]['xong'] == [] and not F.post)
+camp_('duyet', ids=[i], tt='duyet'); ok('duyệt lại thì hết lời nhắc và đưa lên được', q('SELECT tt,cho_lai FROM camp_ke_hoach WHERE id=?', i) == [('duyet', '')] and nhan_ban('10', 'KH', ke_hoach=i, ngan_sach=400000)[0] == 200)
+ra_ = {}
+for k_, v_ in dict(tk='TK2', page='Page 3', camp_goc='Camp khác').items():
+    i = kh(stt=3); camp_('sua', id=i, **{k_: v_}); ra_[k_] = dong_(i)['tt']
+i = kh(stt=3); camp_('sua', id=i, kieu='moi'); ra_['kieu'] = dong_(i)['tt']
+ok('đổi tài khoản, Page, camp gốc, bỏ camp gốc cũng về chờ duyệt', set(ra_.values()) == {'de_xuat'}, ra_)
+i = kh(stt=4); camp_('sua', id=i, ngan_sach=250000, tk='TK1', page='Page 2', camp_goc='Camp CBO', ten_camp='Tên khác', ly_do='Ghi thêm'); j = kh(stt=5, tt='da_len'); camp_('sua', id=j, ngan_sach=300000)
+ok('lưu mà không đổi bốn mục đó thì vẫn đã duyệt; dòng đã lên giữ như cũ', (dong_(i)['tt'], dong_(j)) == ('duyet', dict(tt='da_len', ngan_sach=300000)), (dong_(i), dong_(j)))
+lam_moi(); i = kh(); n = len(F.post); ra_ = [nhan_ban('10', ke_hoach=i, ngan_sach=900000), nhan_ban('30', ke_hoach=i, ngan_sach=250000)]
+ok('gọi thẳng máy chủ với ngân sách hay camp gốc khác lời duyệt: bị chặn, chưa tạo gì', [r_[0] for r_ in ra_] == [409, 409] and len(F.post) == n and dong_(i)['tt'] == 'duyet' and 'duyệt lại' in ra_[0][1] and 'duyệt lại' in ra_[1][1], ra_)
+lam_moi()
+
 nhan_ban('10', 'Cuối', ngan_sach=300000); lenh('camp', '99999', 'tat')
 with core.LOCK:
     bang = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND sql NOT LIKE '%VIRTUAL%'")]

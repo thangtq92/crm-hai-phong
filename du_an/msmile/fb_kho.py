@@ -1,5 +1,7 @@
 """Kho quảng cáo để chọn nhân bản: cây chiến dịch, nhóm, bài kèm mẫu quảng cáo thật trên Facebook, và gửi nhiều việc nhân bản một lượt.
 Danh sách camp lấy từ số đã có trong CRM nên hiện ngay; cây và mẫu của các camp đang nhìn thì hỏi Facebook gộp trong một lần. Việc nhân bản chạy ở fb_lenh.py."""
+import json
+
 from crm import core
 from crm.core import Loi, cong_ngay, doc_int, hom_nay, ngoai_khoa, route
 from crm.nguon import facebook as fb, lay_khoa
@@ -45,11 +47,13 @@ def kho_cay(x):
     db, ch, ids, (tu, den) = x.db, L._mo(x), _ids(x.q.get('ids'), MOI_LAN), _ky(x)
     goi = fb.GoiLenh(lay_khoa(fb.NGUON), 40)
     try:
-        d = anh_qc.nhieu(goi, ids, COT_CAY)
+        with core.nha_doc(db):
+            d = anh_qc.nhieu(goi, ids, COT_CAY)
     except fb.LoiFacebook as e:
         raise L._loi_fb(e)
     so, n, kq, hong = L._so_bai(db, f"c.id IN({','.join('?' * len(ids))})", ids, tu, den), nguong(db), {}, []
-    anh = {r[0]: r[1] for r in db.execute("SELECT m.qc_id, m.anh FROM fb_mau m JOIN fb_qc q ON q.id=m.qc_id WHERE m.anh<>''")}
+    bai = [str(a['id']) for c in d.values() if isinstance(c, dict) for a in L._con(c, 'ads')]
+    anh = {r[0]: r[1] for r in db.execute("SELECT qc_id, anh FROM fb_mau WHERE qc_id IN(SELECT value FROM json_each(?)) AND anh<>''", (json.dumps(bai),))}
     for i in ids:
         c = d.get(i)
         if not isinstance(c, dict) or str(c.get('account_id') or '') not in ch['tk'] or not L._hien(c):

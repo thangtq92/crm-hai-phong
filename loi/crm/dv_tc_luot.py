@@ -330,7 +330,7 @@ def tao_nhap(x, l):
     db = x.db
     if not l['bai_id'] or not db.execute('SELECT 1 FROM dv_bai WHERE id=? AND bo=0', (l['bai_id'],)).fetchone():
         hm = l['hm_id'] and db.execute('SELECT id FROM dv_hm WHERE id=? AND bo=0', (l['hm_id'],)).fetchone()
-        l['bai_id'] = dv_bai.luu(x, dict(ten=l['de'].splitlines()[0][:150], kenh='khac', nd=_cat(_bai(db, l), 20_000, 'Lịch nội dung'), hm_id=hm[0] if hm and (x.co('xem_het') or dv_bai._thay(x, 'hm_id', hm[0])) else None))
+        l['bai_id'] = dv_bai.luu(x, dict(ten=l['de'].splitlines()[0][:150], kenh='khac', nd=_cat(_bai(db, l), 20_000, 'Lịch nội dung'), hm_id=hm[0] if hm and (x.co('xem_het') or dv_bai._thay(x, 'hm_id', hm[0])) else None), may=True)
         sua(db, 'dv_tc_luot', l['id'], dict(bai_id=l['bai_id']))
     return l['bai_id']
 

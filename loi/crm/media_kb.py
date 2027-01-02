@@ -157,6 +157,11 @@ def nguoi_duyet(db):
     return {r['id'] for r in rows(db.execute("SELECT id,role FROM users WHERE active=1")) if M.DUYET in quyen.cua(db, r['role'])}
 
 
+def tu_lam(x, boi):
+    """Người này đang duyệt việc mình làm (boi) trong khi còn người khác duyệt được. Kịch bản và video dùng chung. Quản lý dự án, hoặc người duyệt duy nhất, thì được."""
+    return boi == x.user['id'] and x.user['role'] != 'quanly' and bool(nguoi_duyet(x.db) - {boi})
+
+
 def gui(x, b):
     """{id: mã video}: gửi mọi bản đang viết đi duyệt. Còn lỗi đỏ thì chặn."""
     v, db = M.lay_sua(x, b.get('id')), x.db
@@ -184,7 +189,7 @@ def duyet(x, b):
     if b.get('dong_y'):
         if k['tt'] == DUYET:
             return
-        if k['boi'] == uid and x.user['role'] != 'quanly' and nguoi_duyet(db) - {uid}:
+        if tu_lam(x, k['boi']):
             raise Loi('Người viết không tự duyệt kịch bản của mình. Nhờ người duyệt khác', 403)
         kq = cham(db, v, json.loads(k['canh']))  # chấm lại lúc duyệt: câu cấm có thể vừa được thêm
         if not kq['dat']:

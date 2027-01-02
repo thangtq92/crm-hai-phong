@@ -358,7 +358,7 @@ def dem(x):
         r['hp'] = sum(cap.cho_minh(h, x.user['id'], duyet) for h in rows(x.db.execute(f'SELECT h.id,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.tt,{cl.COT} FROM dv_hm h WHERE {dk} AND h.tt=1', a)))
     bai = 0
     if x.co('lich-noi-dung') and x.co('hm_duyet'):
-        bai = x.db.execute('SELECT COUNT(*) FROM dv_bai WHERE bo=0 AND tt=3 AND COALESCE(viet_id,0)<>? AND (duyet_id IS NULL OR duyet_id=?)', (x.user['id'],) * 2).fetchone()[0]
+        bai = x.db.execute('SELECT COUNT(*) FROM dv_bai WHERE bo=0 AND tt=3 AND COALESCE(viet_id,0)<>? AND (duyet_id IS NULL OR duyet_id=?) AND NOT EXISTS(SELECT 1 FROM json_each(soan) WHERE value=?)', (x.user['id'],) * 3).fetchone()[0]
     return {'bai_cho': bai, 'cho_duyet': (r['hp'] if x.co('hm_duyet') else 0) + (r['khach'] if x.co('hm_khach') else 0), 'ke_hoach': r['lam'], 'ke_hoach_tre': r['tre']}
 
 

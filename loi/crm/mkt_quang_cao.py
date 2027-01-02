@@ -9,7 +9,7 @@ from . import hang
 from . import marketing as mk
 from .bc_chung import _ky
 from .doanh_so import DON, KHACH, MUA_LAI
-from .core import Loi, bay_gio, bo_dau, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
+from .core import Loi, bay_gio, bo_dau, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua, tien
 
 MAN = 'mkt-quang-cao'
 TT = ['Đang chuẩn bị', 'Đang chạy', 'Tạm dừng', 'Đã kết thúc']
@@ -216,7 +216,9 @@ def luu_chi(x):
         if cu and not co_tien and cu['nguoi'] != x.user['id']:
             raise Loi(f"{c['ma']} ngày này đã có số do người khác nhập. Nhờ quản lý sửa", 403)
         if d.get('chi') in (None, ''):
-            n += x.db.execute('DELETE FROM mkt_chi WHERE camp_id=? AND ngay=?', (c['id'], ngay)).rowcount
+            if cu:
+                n += x.db.execute('DELETE FROM mkt_chi WHERE camp_id=? AND ngay=?', (c['id'], ngay)).rowcount
+                nhat_ky(x.db, x.user['id'], 'Xóa chi quảng cáo', f"{c['ma'] or c['ten']} ngày {ngay}: {tien(cu['chi'])}")
             continue
         chi = doc_int(d['chi'], 'Chi phí')
         if cu and cu['chi'] == chi:

@@ -176,7 +176,7 @@
  "doc-ads-theo-ma": {
   "du_an/msmile/web/js/phan-tich.js": "3f2f731bc872",
   "du_an/msmile/api_phan_tich.py": "c32ba6a6980d",
-  "du_an/msmile/ads_that.py": "e552de42d391"
+  "du_an/msmile/ads_that.py": "322dd98854fd"
  },
  "doc-so-moi-sang": {
   "loi/web/js/dashboard.js": "8cf590de3035",
@@ -239,7 +239,7 @@
   "trung_tam/viec_dv.py": "6d956a097f8d",
   "trung_tam/du_an_dv.py": "553d30764f09",
   "loi/crm/dv_quyen.py": "562486692a77",
-  "loi/crm/dich_vu.py": "fba90a18114c",
+  "loi/crm/dich_vu.py": "911c6fa0d1c4",
   "loi/crm/api_dich_vu.py": "1111610447a3",
   "loi/crm/api_tri_thuc.py": "f93129159979",
   "loi/web/js/dv-chung.js": "58f77acb8aca",
@@ -414,9 +414,9 @@
   "loi/web/js/dv-hop-dong.js": "899d83c11a02"
  },
  "ke-hoach-noi-dung": {
-  "loi/web/js/marketing.js": "a1e362ae66ae",
+  "loi/web/js/marketing.js": "ef40b290e614",
   "loi/crm/marketing.py": "6dfea8546d79",
-  "loi/crm/api_marketing.py": "321bb214137f",
+  "loi/crm/api_marketing.py": "20cb084af03f",
   "loi/crm/page_so.py": "acc3e6c83fa5"
  },
  "ket-noi-va-khoa": {
@@ -495,11 +495,11 @@
   "trung_tam/khach_mau.py": "13c8a329ba06"
  },
  "khach-tu-landing": {
-  "trung_tam/chuyen_khach.py": "7a8abdd855a3",
-  "trung_tam/web/js/khach-web.js": "14f0e71df50f",
+  "trung_tam/chuyen_khach.py": "7f78528939cf",
+  "trung_tam/web/js/khach-web.js": "c54d3ffd1188",
   "trung_tam/web/js/khach-web-noi.js": "1ec93ebc7ca8",
   "trung_tam/web/js/khach-web-ma.js": "18c76056bbc8",
-  "trung_tam/khach_web.py": "e3068b5cb923",
+  "trung_tam/khach_web.py": "17d4e443c826",
   "trung_tam/api_khach_web.py": "0caea78b7e32",
   "trung_tam/nhan_khach.py": "dac6a01c2f27"
  },
@@ -523,11 +523,11 @@
   "loi/crm/media.py": "21d39462fb36",
   "loi/crm/media_mau.py": "7944f2cf7f95",
   "loi/crm/media_tep.py": "3b722eb8be0a",
-  "loi/crm/media_bai.py": "6d87cc8a46cd",
-  "loi/crm/media_kb.py": "6acb94041f14",
+  "loi/crm/media_bai.py": "3d198b5b09b1",
+  "loi/crm/media_kb.py": "6675a6a07002",
   "loi/crm/media_ke.py": "a7d44abb9c4c",
-  "loi/crm/media_viec.py": "ab1fffaadabe",
-  "loi/crm/media_kq.py": "9a3cc980e053",
+  "loi/crm/media_viec.py": "a83a0bc4f952",
+  "loi/crm/media_kq.py": "b2fc735615de",
   "loi/crm/media_noi.py": "87010e793c82",
   "loi/crm/api_media.py": "1013e286f765",
   "loi/crm/api_media_lam.py": "b1bdbd77d3eb",
@@ -535,7 +535,7 @@
   "loi/web/js/media-mau.js": "e602cc9d116c",
   "loi/web/js/media-them.js": "1d72b5479821",
   "loi/web/js/media-xem.js": "fb60f7fa51c5",
-  "loi/web/js/media-kq.js": "b0cba24857df",
+  "loi/web/js/media-kq.js": "d68f744c5675",
   "loi/crm/media_don.py": "b914373f6e16",
   "loi/crm/api_media_don.py": "8316eaa78530",
   "loi/web/js/media-don.js": "a28862fa1e66"
@@ -682,12 +682,12 @@
   "loi/crm/dv_tc_bang.py": "75a8b7f6a897",
   "loi/web/js/dv-tc-chuoi.js": "c5126f73bbc7",
   "loi/web/js/dv-mkt-chung.js": "85e1c65638d4",
-  "loi/crm/dv_mkt.py": "c16fda0d0026",
+  "loi/crm/dv_mkt.py": "bf5e67a77ef9",
   "loi/crm/dv_cd.py": "28148c82ae54",
-  "loi/crm/dv_bai.py": "6a38f0728434",
+  "loi/crm/dv_bai.py": "68638a53cc0d",
   "loi/crm/dv_kpi.py": "35a224206940",
   "loi/crm/dv_rr.py": "973fb6171471",
-  "loi/crm/dv_suc.py": "dffbfa05dbdd",
+  "loi/crm/dv_suc.py": "a9dc1f84081f",
   "loi/crm/dv_ke_mau.py": "d25eb1159ad7",
   "loi/web/js/dv-tong-quan.js": "8ef23ce0de25",
   "loi/web/js/dv-chien-dich.js": "b243210adf58",
@@ -736,7 +736,7 @@
   "loi/crm/dv_quyen.py": "562486692a77"
  },
  "quang-cao-co-lai-khong": {
-  "loi/crm/mkt_quang_cao.py": "d05742674c62",
+  "loi/crm/mkt_quang_cao.py": "aa53b28a7ebb",
   "loi/web/js/mkt-quang-cao.js": "a28318b190cd"
  },
  "quy-trinh-cham-lai": {
@@ -932,9 +932,9 @@
  },
  "tang-tat-len-camp": {
   "du_an/msmile/web/js/dao-ads.js": "f277711c6d8a",
-  "du_an/msmile/web/js/len-camp.js": "c43a7443ca83",
+  "du_an/msmile/web/js/len-camp.js": "36cec671d23c",
   "du_an/msmile/web/js/nhan-ban.js": "98ead6e3d0c0",
-  "du_an/msmile/api_camp.py": "922ca07b59d7",
+  "du_an/msmile/api_camp.py": "1085f1111e81",
   "du_an/msmile/ads.py": "97cdde5cac9b",
   "du_an/msmile/api_mau_qc.py": "e76abd8a34a0",
   "du_an/msmile/mau_qc.py": "9e3ebcebc923",
@@ -942,7 +942,7 @@
   "du_an/msmile/theo_khuyen.py": "9b1a6bfad3d7",
   "du_an/msmile/so_thu_qc.py": "10004559ac93",
   "du_an/msmile/api_so_thu_qc.py": "8fb7845f3a98",
-  "du_an/msmile/web/js/dieu-khien.js": "7350a15ba5d0"
+  "du_an/msmile/web/js/dieu-khien.js": "8ad485c1544d"
  },
  "thong-bao": {
   "trung_tam/web/js/trao-doi-soan.js": "181eb8711b7a",
