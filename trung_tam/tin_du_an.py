@@ -8,7 +8,7 @@ import logging
 import os
 from urllib.parse import quote
 
-from . import cai_dat_ht, cho_khach, cuu_don, du_an, gom, nen, tep, thong_bao, trao_doi_ht
+from . import cai_dat_ht, cho_khach, cuu_don, du_an, gom, nen, tai_khoan, tep, thong_bao, trao_doi_ht
 from .nen import Loi, bay_gio, ghi, hom_nay, rows
 
 GIO = (0, 24) if os.environ.get('HP_TB_NHIP') else (7, 21)  # ngoài giờ này không hỏi; việc trong đêm gom lại báo một lần lúc 7 giờ sáng. Bài kiểm thì chạy cả ngày
@@ -188,7 +188,7 @@ def _tom_dv(r, sep, nay):
 
 
 def tom_tat(nay=None):
-    """Quản lý nhận số của từng dự án mình phụ trách, Chủ hệ thống và Ban lãnh đạo nhận một tin gộp mọi dự án. Sau ngày nghỉ thì tính từ ngày làm gần nhất."""
+    """Quản lý nhận số của từng dự án mình phụ trách. Chủ hệ thống nhận một tin gộp mọi dự án, Ban lãnh đạo nhận một tin gộp các dự án mình tham gia, đúng như màn Tổng quan. Sau ngày nghỉ thì tính từ ngày làm gần nhất."""
     nay = nay or hom_nay()
     tu = den = _ngay(nay, -1)
     while not di_lam(tu) and tu > _ngay(nay, -10):
@@ -197,25 +197,23 @@ def tom_tat(nay=None):
     s, truoc = _so(tu, den), _so(_ngay(tu, -7), _ngay(den, -7))
     dau_so = dict(nen.db().execute("SELECT du_an_id,MIN(ngay) FROM so_ngay WHERE khoa='doanh_so' GROUP BY 1").fetchall())
     da = rows(nen.db().execute('SELECT d.id,d.ma,d.ten,b.nhan,y.nay,y.luc,y.khoa FROM du_an d LEFT JOIN tb_du_an b ON b.ma=d.ma LEFT JOIN so_nay y ON y.du_an_id=d.id WHERE d.bat=1 ORDER BY d.thu_tu,d.id'))
-    sep, dong, tong, tong_cu, thieu, so_duoc = set(thong_bao.vai('chu', 'lanh_dao')), [], 0, 0, [], True
+    sep, muc = set(thong_bao.vai('chu', 'lanh_dao')), []
     dv = [r for r in da if du_an.loai(r['ma']) == 'dich_vu']
     da = [r for r in da if r not in dv]
-    dong_dv = [c for c in (_tom_dv(r, sep, nay) for r in dv) if c]
+    dong_dv = [(r['ma'], c) for r in dv if (c := _tom_dv(r, sep, nay))]
     for r in da:
         o, cu, khoa = s.get(r['ma'], {}), truoc.get(r['ma'], {}).get('doanh_so') or 0, json.loads(r['khoa'] or '[]')
         nhan_ = json.loads(r['nhan'] or '{}').get('tom_tat', [])
         ai = {t for i, t in _nguoi(r['ma']).items() if i in nhan_} - sep
         duong = f"/{r['ma']}/#dashboard?ky=qua"
         if 'doanh_so' not in khoa or not gom.du_toi(r['luc'], den):  # chưa gom đủ thì không ghi 0đ, không cộng, không so
-            thieu.append(r['ten'])
-            dong.append(f"{r['ten']}: chưa có số {toi}.")
+            muc.append({'ma': r['ma'], 'ten': r['ten'], 'thieu': True, 'dong': f"{r['ten']}: chưa có số {toi}."})
             vi = 'Dự án chưa nộp doanh số về Trung tâm' if r['luc'] and 'doanh_so' not in khoa else f'Chưa lấy đủ số của dự án, {gom.toi_luc(r["luc"])}'
             tin = f'{dau}: chưa có số', f'{vi}. Mở dự án để xem số lúc này.', duong
         else:
             ds, don, moi, hong = (int(o.get(k) or 0) if k in khoa else None for k in ('doanh_so', 'don_moi', 'khach_moi', 'don_hoan'))
             co_cu = bool(dau_so.get(r['id'])) and dau_so[r['id']] <= _ngay(tu, -7)  # tuần trước dự án chưa có đủ số thì không so
-            tong, tong_cu, so_duoc = tong + ds, tong_cu + cu, so_duoc and (co_cu or not ds)
-            dong.append(f"{r['ten']}: {_tien(ds)}" + ('' if don is None else f', {don} đơn') + (f', hủy hoặc hoàn {hong}' if hong else '') + '.')
+            muc.append({'ma': r['ma'], 'ten': r['ten'], 'thieu': False, 'ds': ds, 'cu': cu, 'so_duoc': bool(co_cu or not ds), 'dong': f"{r['ten']}: {_tien(ds)}" + ('' if don is None else f', {don} đơn') + (f', hủy hoặc hoàn {hong}' if hong else '') + '.'})
             n = json.loads(r['nay'] or '{}')
             con = [f'{n[k]} {t}' for k, t in (('chua_giao_ai', 'khách chưa có ai nhận'), ('qua_han', 'việc quá hạn'), ('su_co_mo', 'sự cố chưa xong')) if n.get(k)]
             dem = [f'{v} {t}' for v, t in ((don, 'đơn'), (moi, 'khách mới')) if v is not None] + ([f'hủy hoặc hoàn {hong} đơn'] if hong else [])
@@ -223,9 +221,21 @@ def tom_tat(nay=None):
             tin = (f'{dau}: {_tien(ds)}', ' '.join(c for c in (cau and cau[0].upper() + cau[1:] + '.', f"Còn {', '.join(con)}." if con else '') if c), duong)
         trao_doi_ht.tom_tat(r['ma'], r['ten'], *tin)
         thong_bao.bao('tom_tat', ai, *tin, 'Xem số', r['ten'], khoa=f"tom-tat:{r['ma']}:{nay}")
-    if da:
-        thong_bao.bao('tom_tat', sep, f'{dau}: ' + ('chưa có số' if len(thieu) == len(da) else _tien(tong) + (f", chưa gồm {', '.join(thieu)}" if thieu else '')),
-                      (f'{len(da) - len(thieu)} trên {len(da)} dự án có đủ số' if thieu else f'{len(da)} dự án') + (_so_sanh(tong, tong_cu) if so_duoc and not thieu else '') + '. ' + ' '.join(dong + dong_dv), 'tong-quan?ky=qua', 'Xem tổng quan', 'Mọi dự án', khoa=f'tom-tat:tat-ca:{nay}')
+    chu, nhom = set(thong_bao.vai('chu')), {}
+    for uid in sep:  # ai tham gia cùng những dự án nào thì chung một tin
+        nhom.setdefault(frozenset(r['ma'] for r in [*da, *dv] if uid in chu or tai_khoan.la_thanh_vien(uid, r['ma'])), set()).add(uid)
+    for cua, ai in nhom.items():
+        if co := [m for m in muc if m['ma'] in cua]:
+            thong_bao.bao('tom_tat', ai, *_tin_gop(dau, co, [c for ma, c in dong_dv if ma in cua]), 'tong-quan?ky=qua', 'Xem tổng quan', 'Mọi dự án' if len(co) == len(muc) else 'Dự án của bạn', khoa=f'tom-tat:tat-ca:{nay}')
+
+
+def _tin_gop(dau, co, dong_dv):
+    """(tiêu đề, nội dung) của tin gộp nhiều dự án. co: các mục tom_tat() vừa tính."""
+    du, thieu = [m for m in co if not m['thieu']], [m['ten'] for m in co if m['thieu']]
+    tong, cu = sum(m['ds'] for m in du), sum(m['cu'] for m in du)
+    tieu = 'chưa có số' if not du else _tien(tong) + (f", chưa gồm {', '.join(thieu)}" if thieu else '')
+    so = f'{len(du)} trên {len(co)} dự án có đủ số' if thieu else f'{len(co)} dự án' + (_so_sanh(tong, cu) if all(m['so_duoc'] for m in du) else '')
+    return f'{dau}: {tieu}', f'{so}. ' + ' '.join([m['dong'] for m in co] + dong_dv)
 
 
 def sang():

@@ -1,6 +1,7 @@
 """Nhân sự, mảng 3: đơn từ, nghỉ phép, ngày lễ. Hợp đồng: NHAN-SU.md.
 Mọi luật nhận đơn nằm ở _soan(): biểu mẫu (ns/don/tinh) và lúc gửi (ns/don/gui) dùng chung, nên màn báo gì thì máy chủ đúng như vậy."""
 import datetime as dt
+import json
 import logging
 
 from . import nen, thong_bao
@@ -503,6 +504,32 @@ def _tinh_lai(d, cac):
     """Ngày lễ đổi: tính lại số công của đơn nghỉ còn hiệu lực chạm những ngày đó."""
     for r in rows(d.execute(f"SELECT * FROM don WHERE trang_thai IN('cho','duyet') AND loai IN({','.join('?' * len(NGHI))}) AND tu<=? AND den>=?", (*NGHI, max(cac), min(cac)))):
         nen.sua(d, 'don', r['id'], {'so_ngay': N.so_cong_nghi(N.nhan_vien(r['nv_id']), r['tu'], r['den'], r['buoi'])})
+
+
+def tinh_lai_ca(d, ids):
+    """Lịch ca của những người này vừa đổi: tính lại số công của đơn nghỉ còn hiệu lực. Gọi trong ghi(), sau khi đã lưu ca. Trả các đơn có số đổi, đưa cho bao_tinh_lai() sau khi ra khỏi ghi().
+    Đơn chạm tháng đã chốt công thì giữ nguyên, vì công tháng đó đã khóa."""
+    kq, khoa = [], {r[0] for r in d.execute('SELECT thang FROM chot')}
+    for r in rows(d.execute(f"SELECT * FROM don WHERE trang_thai IN('cho','duyet') AND loai IN({','.join('?' * len(NGHI))}) AND nv_id IN(SELECT value FROM json_each(?)) ORDER BY id", (*NGHI, json.dumps(sorted(ids))))):
+        if any(r['tu'][:7] <= t <= r['den'][:7] for t in khoa):
+            continue
+        n = N.nhan_vien(r['nv_id'])
+        so = N.so_cong_nghi(n, r['tu'], r['den'], r['buoi'])
+        if so != r['so_ngay']:
+            nen.sua(d, 'don', r['id'], {'so_ngay': so})
+            kq.append((r, n, so))
+    return kq
+
+
+def bao_tinh_lai(x, ds):
+    """Báo người có đơn đã duyệt: số công nghỉ vừa đổi theo ca mới. Đơn còn chờ thì lúc duyệt tính lại nên không báo."""
+    so = lambda v: f'{v:g}'.replace('.', ',')  # noqa: E731
+    for r, n, moi in ds:
+        if r['trang_thai'] == 'duyet':
+            _bao_nguoi_gui(x, r, n, 'tính lại theo ca mới', f"số công nghỉ từ {so(r['so_ngay'])} thành {so(moi)}")
+    if ds:
+        N.doi_cong()
+    return f'tính lại {len(ds)} đơn nghỉ' if ds else ''
 
 
 @route('GET', '/tt/api/ns/le')

@@ -265,6 +265,35 @@ with May(8723) as m:
     for than in ({}, {'id': 'x'}, {'id': []}):
         m.kt(f'rút bậy {than}', b.post(U + 'don/rut', than)[0] == 400)
     loi('rút đơn không có', b.post(U + 'don/rut', {'id': 99999}), 404)
+    # ----- Đổi ca sau khi đơn đã duyệt (YC-219)
+    don_ = lambda i: xem('SELECT so_ngay,trang_thai FROM don WHERE id=?', i)[0]['so_ngay']  # noqa: E731
+    lich = json.loads(xem('SELECT lich FROM ca ORDER BY id LIMIT 1')[0]['lich'])
+    nua = {k: o for k, o in lich.items() if k != '6'}  # ca không làm thứ Bảy
+    k = m.db()
+    cac = {}
+    for ten, tt, tu, den in (('duyet', 'duyet', '2027-03-05', '2027-03-08'), ('cho', 'cho', '2027-03-12', '2027-03-15'), ('khoa', 'duyet', '2026-08-07', '2026-08-10')):
+        cac[ten] = k.execute("INSERT INTO don(nv_id,loai,tu,den,buoi,so_ngay,ly_do,trang_thai,tao) VALUES(?,'phep',?,?,'',3,'',?,'x')", (nv['a'], tu, den, tt)).lastrowid
+    cac['khac'] = k.execute("INSERT INTO don(nv_id,loai,tu,den,buoi,so_ngay,ly_do,trang_thai,tao) VALUES(?,'phep','2027-03-05','2027-03-08','',3,'','duyet','x')", (nv['b'],)).lastrowid
+    k.execute("INSERT INTO chot VALUES('2026-08','x',1,'{}')")
+    k.commit()
+    k.close()
+    con_truoc = phep('a', 2027)['con']
+    ca_ = lambda **o: chu.post(U + 'cong/cai-dat', {'viec': 'ca', 'muon_cho': 5, **o})  # noqa: E731
+    ma, ca5 = ca_(ten='Ca năm ngày', lich=nua, nv=[nv['a']])
+    m.kt('chuyển sang ca nghỉ thứ Bảy: đơn đã duyệt, đơn chờ tính lại', ma == 200 and (don_(cac['duyet']), don_(cac['cho'])) == (2, 2), (ma, ca5, don_(cac['duyet']), don_(cac['cho'])))
+    m.kt('đơn ở tháng đã chốt công và đơn của người khác giữ nguyên', (don_(cac['khoa']), don_(cac['khac'])) == (3, 3))
+    m.kt('số phép còn lại khớp đơn', phep('a', 2027)['con'] == con_truoc + 2, (con_truoc, phep('a', 2027)))
+    tin = lambda: [t for t in a.get('/tt/api/tb?moi=50')[1]['ds'] if 'tính lại theo ca mới' in t['tieu']]  # noqa: E731
+    m.kt('người có đơn được báo số cũ, số mới, đơn chờ không báo', len(tin()) == 1 and 'từ 3 thành 2' in tin()[0]['nd'], tin())
+    ca_(id=ca5['id'], ten='Ca năm ngày', lich=nua)
+    m.kt('lưu ca không đổi giờ thì không báo thêm', len(tin()) == 1)
+    ca_(id=ca5['id'], ten='Ca năm ngày', lich=lich)
+    m.kt('sửa giờ của ca thì người đang làm ca đó cũng được tính lại', don_(cac['duyet']) == 3 and don_(cac['khac']) == 3)
+    ca_(id=ca5['id'], ten='Ca năm ngày', lich=nua)
+    r = hr.post(U + 'ho-so/luu', {'id': nv['b'], 'ca_id': ca5['id']})
+    m.kt('đổi ca trong Hồ sơ cũng tính lại', r[0] == 200 and don_(cac['khac']) == 2, r)
+    ghi_kho("DELETE FROM don WHERE id IN(SELECT value FROM json_each(?))", json.dumps(list(cac.values())))
+    ghi_kho("DELETE FROM chot WHERE thang='2026-08'")
     # ----- Số để vẽ: ô trạng thái, loại đơn, ai nghỉ 7 ngày tới
     d = ds(hr, 'xem=tat-ca')[1]
     m.kt('ô trạng thái, loại đơn cộng lại bằng tổng', sum(d['dem']['tt'].values()) == sum(d['dem']['loai'].values()) == d['tong'], d['dem'])

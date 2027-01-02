@@ -43,7 +43,7 @@ Hàng trên cùng còn ba ô:
 - Quy định ở đây là luật chung cho cả công ty. Quản lý từng dự án đặt luật riêng được cho dự án mình, trừ loại bạn đã đặt bắt buộc hoặc đã tắt. Xem [Thông báo](thong-bao).
 - [[Gộp thông báo giống nhau]]: nhiều đơn tới sát nhau thì chỉ hiện một dòng. Ban đầu là {{trung_tam/cai_dat_ht.py:MAC_DINH[gop]}} phút.
 - [[Giữ thông báo cũ]]: quá hạn thì tự xóa khỏi danh sách. Ban đầu là {{trung_tam/cai_dat_ht.py:MAC_DINH[giu]}} ngày.
-- [[Tóm tắt buổi sáng]]: quản lý nhận số của dự án mình, Chủ hệ thống nhận mọi dự án, vào ngày làm việc. Dự án chưa lấy đủ số thì tin ghi chưa có số, không cộng vào tổng.
+- [[Tóm tắt buổi sáng]]: quản lý nhận số của dự án mình, Giám đốc nhận một tin cộng các dự án mình tham gia, Chủ hệ thống nhận mọi dự án, vào ngày làm việc. Dự án chưa lấy đủ số thì tin ghi chưa có số, không cộng vào tổng.
 
 ## Giữ tài khoản an toàn
 

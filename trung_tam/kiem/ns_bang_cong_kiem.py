@@ -181,7 +181,7 @@ with May(8724) as m:
     kq = cung_luc(lambda: hr.post(B + 'chot', {'thang': T}), lambda: chu.post(B + 'chot', {'thang': T}))
     kt('chốt cùng lúc: một người được, một người được báo', sorted(i[0] for i in kq) == [200, 409], kq)
     dl = json.loads(db.execute('SELECT du_lieu FROM chot WHERE thang=?', (T,)).fetchone()[0])
-    kt('du_lieu đúng dạng đã hẹn với mảng 2', set(dl) == {'thang', 'nv', 'le', 'canh_bao', 'ly_do'} and set(dl['nv']) == {str(i) for i in v.values()} and all(set(i) == {'nv', 'ngay', 'tong', 'chuan', 'phep'} for i in dl['nv'].values()), list(dl))
+    kt('du_lieu đúng dạng đã hẹn với mảng 2', set(dl) == {'thang', 'nv', 'lich', 'le', 'canh_bao', 'ly_do'} and set(dl['lich']) == set(dl['nv']) and set(dl['nv']) == {str(i) for i in v.values()} and all(set(i) == {'nv', 'ngay', 'tong', 'chuan', 'phep'} for i in dl['nv'].values()), list(dl))
     i = dl['nv'][str(v['a'])]
     kt('du_lieu đủ để vẽ lại và làm lương', len(i['ngay']) == 30 and i['ngay']['2026-11-10']['muon'] == 20 and i['nv']['ma'] and 'con' in i['phep'] and dl['canh_bao'] == [] and dl['ly_do'] == '', i['tong'])
     sau = {i['nv']['id']: (i['tong'], i['chuan'], i['ngay']) for i in thang(hr, T)['ds']}

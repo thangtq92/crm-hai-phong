@@ -62,69 +62,6 @@
   ]
  },
  {
-  "id": "lc-0201-hoi-lam-luat-luong",
-  "luc": "2027-01-02T08:11",
-  "phien": "Cloud 02/01, lc, việc báo ảo",
-  "kieu": "yeu_cau",
-  "nguon": "claude",
-  "nguon_ten": "Chat với Claude Code",
-  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
-  "ma": "claude/happy-wozniak-cm7sal",
-  "tk": "lc",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
-  "hoi": "Hai luật đổi cách tính lương và phép",
-  "ket_qua": "Chưa làm, chờ chủ dự án chọn.",
-  "loai_vd": "cho",
-  "van_de": "Cho làm hai luật này không: lương giữ công chuẩn lúc chốt, đổi ca thì tính lại số công trên đơn phép đã duyệt?",
-  "giai_phap": "Nên làm. Bạn đã bấm duyệt đề xuất, nhưng bản có đổi lương thì phải hỏi riêng một lần nữa.",
-  "duyet": [
-   "YC-209",
-   "YC-219"
-  ],
-  "tien_trinh": [
-   {
-    "ten": "Đối chiếu việc đã giao",
-    "luc": "2027-01-02T08:13"
-   },
-   {
-    "ten": "Chủ dự án chọn",
-    "luc": ""
-   }
-  ]
- },
- {
-  "id": "lc-0201-hoi-lam-quyen-tin-sang",
-  "luc": "2027-01-02T08:11",
-  "phien": "Cloud 02/01, lc, việc báo ảo",
-  "kieu": "yeu_cau",
-  "nguon": "claude",
-  "nguon_ten": "Chat với Claude Code",
-  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
-  "ma": "claude/happy-wozniak-cm7sal",
-  "tk": "lc",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
-  "hoi": "Tin tóm tắt sáng chỉ gồm dự án Giám đốc tham gia",
-  "ket_qua": "Chưa làm, chờ chủ dự án chọn.",
-  "loai_vd": "cho",
-  "van_de": "Cho đổi để Giám đốc chỉ nhận số của dự án mình tham gia trong tin sáng không?",
-  "giai_phap": "Nên làm, vì tin đang cho xem cả dự án ngoài quyền. Việc này đổi quyền xem nên hỏi riêng.",
-  "duyet": [
-   "YC-207"
-  ],
-  "tien_trinh": [
-   {
-    "ten": "Đối chiếu việc đã giao",
-    "luc": "2027-01-02T08:13"
-   },
-   {
-    "ten": "Chủ dự án chọn",
-    "luc": ""
-   }
-  ]
- },
- {
   "id": "lc-0201-hoi-sau-chang-marketing",
   "luc": "2027-01-02T08:11",
   "phien": "Cloud 02/01, lc, việc báo ảo",
@@ -189,6 +126,67 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-lam-ca-ba-luat",
+  "luc": "2027-01-02T08:25",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Làm cả ba luật (YC-209 lương giữ công chuẩn lúc chốt, YC-219 đổi ca tính lại đơn phép, YC-207 tin sáng của Giám đốc)",
+  "phieu": {
+   "muc_tieu": "Lương, phép và tin sáng đúng theo ba luật chủ dự án đã duyệt",
+   "pham_vi": "Chốt công, bảng lương, đơn nghỉ, tin tóm tắt sáng",
+   "phai": [
+    "Chốt công rồi thì sửa ca không đổi lương chưa duyệt",
+    "Đổi ca thì đơn nghỉ tính lại số công và báo người có đơn đã duyệt",
+    "Giám đốc chỉ nhận số dự án mình tham gia"
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt công",
+    "Đổi tin của Chủ hệ thống",
+    "Đổi công thức lương"
+   ],
+   "xong": [
+    "Sửa ca sau chốt thì lương mọi người giữ nguyên, mở chốt thì tính theo ca mới",
+    "Đơn đã duyệt đổi đúng số, phép còn lại khớp, có tin báo",
+    "Giám đốc không thấy tên và số dự án ngoài phần mình"
+   ],
+   "vi_du": "Người vào làm giữa tháng, đã chốt công, sửa ca bỏ thứ Bảy thì công chuẩn đổi theo"
+  },
+  "ket_qua": "Đã viết xong cả ba, phép kiểm riêng đạt. Chờ kiểm độc lập rồi đưa lên.",
+  "loai_vd": "loi",
+  "van_de": "Tháng đã chốt công trước bản này không lưu lịch ca lúc chốt, nên sửa ca vẫn có thể đổi công chuẩn của người vào hoặc nghỉ giữa tháng.",
+  "giai_phap": "Từ bản này chốt công là lưu kèm lịch ca. Tháng cũ mở chốt rồi chốt lại thì có.",
+  "duyet": [
+   "YC-207",
+   "YC-209",
+   "YC-219"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án cho làm",
+    "luc": "2027-01-02T08:25"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T08:28"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
     "luc": ""
    }
   ]

@@ -153,10 +153,6 @@ def _chan(t):
         raise Loi(f'Lương tháng {BC._thang_vn(t)} đã duyệt. Nhờ Giám đốc mở lại nếu cần sửa')
 
 
-def _gio_thang(c, tu, den):
-    return sum(b - a for d in N.cac_ngay(tu, den) if (l := N.lich_ngay(c, d)) for _, a, b, _ in N.buoi_cua(l)) / 60
-
-
 def bang(t, nv=0, het=False):
     """(danh sách {nv, k, canh_bao, chan}, dòng chốt hoặc None, đã chốt công chưa). het: lúc chốt, tính lại dù thế nào."""
     c = None if het else _chot(t)
@@ -176,11 +172,13 @@ def bang(t, nv=0, het=False):
         c_ = N.ca_cua(n, ca)
         lich = {x: (N.lich_ngay(c_, x) or {'cong': 0})['cong'] for x in N.cac_ngay(tu, den)}
         tron_thang = n['ngay_vao'] <= tu and not (n['nghi_viec'] and n['ngay_nghi'] and n['ngay_nghi'] < den)
-        chuan = r['chuan'] if tron_thang else sum(lich.values())
+        luu = cong_chot['du_lieu'].get('lich', {}).get(str(i)) if cong_chot else None
+        ky = luu or BC.lich_thang(c_, tu, den)  # đã chốt công thì lấy lịch lúc chốt; tháng chốt trước bản có phần này thì chưa lưu, tính theo ca đang dùng
+        chuan = r['chuan'] if tron_thang and not luu else ky['cong']
         con_lai = 0 if cong_chot else sum(max(0, lich[x] - k['luong']) for x, k in r['ngay'].items() if x >= nay)
         if i in muc and not khoan.get(i) and not any(m['luong'] for m in muc[i] if m['tu'] <= max(r['ngay'], default=den)):
             continue
-        k = tinh_luong(muc.get(i, []), r['ngay'], chuan, _gio_thang(c_, tu, den), qd, khoan.get(i, []), con_lai)
+        k = tinh_luong(muc.get(i, []), r['ngay'], chuan, ky['gio'], qd, khoan.get(i, []), con_lai)
         cb, chan = [], []
         if not k:
             chan.append('Chưa nhập mức lương')

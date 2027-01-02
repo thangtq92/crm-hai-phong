@@ -4,7 +4,7 @@ import ipaddress
 import json
 
 from . import nen, thong_bao
-from . import ns_nen as N
+from . import ns_don_tu as DT, ns_nen as N
 from .nen import Loi, one, route, rows
 
 SANG_SOM = '05:00'  # ra ca trước giờ này vẫn có thể là của hôm qua
@@ -353,7 +353,7 @@ def _luu_ca(x):
             nen.sua(d, 'ca', id_, o)
         else:
             id_ = nen.chen(d, 'ca', o)
-        doi = []
+        doi, chuyen = [], set()
         if nv is not None:
             chon, dau = {nen.so_nguyen(i, 'Nhân viên') for i in nv}, min(N.lich_ca())
             for n in rows(d.execute('SELECT * FROM nhan_vien WHERE nghi_viec=0')):
@@ -366,6 +366,10 @@ def _luu_ca(x):
                     raise Loi('Bạn không tự đổi ca của mình được. Nhờ Chủ hệ thống đổi giúp', 403)
                 nen.sua(d, 'nhan_vien', n['id'], {'ca_id': moi})
                 doi.append(n['ten'])
+                chuyen.add(n['id'])
+        if cu and cu['lich'] != lich:
+            chuyen |= {n['id'] for n in rows(d.execute('SELECT id,ca_id FROM nhan_vien WHERE nghi_viec=0')) if (n['ca_id'] if n['ca_id'] in ca else min(ca)) == id_}
+        lai = DT.tinh_lai_ca(d, chuyen)
     khac = [] if cu else ['thêm mới']
     if cu and cu['ten'] != ten:
         khac.append(f"đổi tên từ {cu['ten']}")
@@ -375,6 +379,8 @@ def _luu_ca(x):
         khac.append(f"trễ cho phép {cu['muon_cho']} thành {cho} phút")
     if doi:
         khac.append('đổi ca cho ' + ', '.join(doi))
+    if c := DT.bao_tinh_lai(x, lai):
+        khac.append(c)
     if khac:
         nen.nhat_ky(x.user['id'], 'Sửa ca làm', f'{ten}: ' + '; '.join(khac))
     return {'id': id_}
