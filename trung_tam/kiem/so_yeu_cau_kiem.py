@@ -106,7 +106,7 @@ with May(8741) as m:
     kt('lên rồi mà còn bước thử thật, kiểm độc lập, cấu hình máy thì không báo Xong', all(buoc(k, 'Lên Golive')['tt'] == 'dang' and not buoc(k, 'Lên Golive')['tien_trinh'][1].get('xong') for k in ('Thử một đơn thật', 'Kiểm độc lập', 'Cấu hình máy chủ, tự kiểm bảo mật')))
     kt('chỉ còn bước lên bản thì Xong', all(buoc(k)['tt'] == 'xong' for k in ('Lên Golive', 'Đưa lên', 'Vào main', 'Lên trang chính', 'Chủ dự án bấm Duyệt', 'Gộp')))
     import importlib.util as iu
-    sp = iu.spec_from_file_location('chot_so', os.path.join(GOC, 'ban-cat', 'chot_so.py')); C = iu.module_from_spec(sp); sp.loader.exec_module(C)
+    sp = iu.spec_from_file_location('so_chot', os.path.join(GOC, 'ban-cat', 'so_chot.py')); C = iu.module_from_spec(sp); sp.loader.exec_module(C)
     d = {**MAU, 'tt': 'cho_len', 'xong_luc': '', 'tien_trinh': [{'ten': 'Viết', 'luc': MAU['luc']}, {'ten': 'Lên Golive', 'luc': ''}]}
     kt('chốt sổ: dòng chốt hợp lệ, ghi rõ giờ là giờ vào bản chính; còn việc khác thì không chốt', not S.loi_dong(C.chot(d, '2027-01-01T10:00')) and 'giờ mã vào bản chính' in C.chot(d, '2027-01-01T10:00')['tien_trinh'][1]['ten']
        and C.chot({**d, 'tien_trinh': [*d['tien_trinh'], {'ten': 'Thử một đơn thật', 'luc': ''}]}, '2027-01-01T10:00') is None)

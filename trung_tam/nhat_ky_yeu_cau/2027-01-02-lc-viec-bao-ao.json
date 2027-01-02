@@ -535,19 +535,11 @@
     "luc": "2027-01-02T17:07"
    },
    {
-<<<<<<< HEAD
     "ten": "Lên Golive",
     "luc": "2027-01-02T17:31"
    }
   ],
   "xong_luc": "2027-01-02T17:31",
-=======
-    "ten": "Lên Golive (giờ mã vào bản chính)",
-    "luc": "2027-01-02T17:09"
-   }
-  ],
-  "xong_luc": "2027-01-02T17:09",
->>>>>>> lc-chot-so
   "agent": [
    {
     "ma": "lap-trinh-man",
@@ -862,19 +854,11 @@
     "luc": "2027-01-02T17:02"
    },
    {
-<<<<<<< HEAD
     "ten": "Lên Golive",
     "luc": "2027-01-02T17:31"
    }
   ],
   "xong_luc": "2027-01-02T17:31",
-=======
-    "ten": "Lên Golive (giờ mã vào bản chính)",
-    "luc": "2027-01-02T17:09"
-   }
-  ],
-  "xong_luc": "2027-01-02T17:09",
->>>>>>> lc-chot-so
   "agent": [
    {
     "ma": "lap-trinh-may",
@@ -966,6 +950,79 @@
     "Kiểm độc lập đạt"
    ],
    "vi_du": "Chủ nhật mở CRM: vào thẳng, không hỏi. Thứ Hai dùng từ 08:30 tới 08:50 chưa điểm danh: hiện nhắc, bấm Hôm nay không điểm danh thì cả ngày không nhắc nữa."
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-don-no-ky-thuat",
+  "luc": "2027-01-02T17:34",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Số đếm trong kho mã: khoảng 170.000 dòng mã, 81 tệp dài quá 300 dòng, 35 nhánh chưa gộp, 201 dòng Sổ ghi chờ lên bản mà nhiều dòng đã lên. Dựa trên tri thức và quy trình đang có, chia đa luồng giải quyết dứt điểm.",
+  "ket_qua": "Đo lại: 173.501 dòng, 83 tệp quá 300 dòng, 34 nhánh chưa gộp, 227 nhánh đã gộp chưa dọn, 199 dòng chờ lên. Đã chốt dòng Sổ đã lên, sửa chỗ màn báo Xong khi còn việc, thêm bài kiểm chặn tệp dài thêm. Đang tách đợt 1 gồm 18 tệp.",
+  "loai_vd": "cho",
+  "van_de": "Màn tự ghi Xong cho cả dòng còn bước thử thật, kiểm độc lập. Xóa nhánh và ghép nhánh địa chỉ máy chủ cần chủ dự án đồng ý.",
+  "giai_phap": "Chốt Sổ bằng lệnh sau mỗi lần lên bản. Tách tệp theo đợt, chỉ dời mã, so từng hàm trước và sau. Máy chặn tệp dài thêm.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đo lại và chia luồng",
+    "luc": "2027-01-02T17:42"
+   },
+   {
+    "ten": "Chốt Sổ, thêm bài kiểm độ dài",
+    "luc": "2027-01-02T17:46"
+   },
+   {
+    "ten": "Tách tệp đợt 1",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Các đợt tách còn lại",
+    "luc": ""
+   },
+   {
+    "ten": "Dọn nhánh khi chủ dự án đồng ý",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [],
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Không có.",
+  "phieu": {
+   "muc_tieu": "Dọn hết nợ tồn: Sổ nói đúng, nhánh gọn, tệp dài được tách và không dài lại.",
+   "pham_vi": "Sổ yêu cầu, nhánh GitHub, tệp mã trên 300 dòng.",
+   "phai": [
+    "Dùng số đo thật",
+    "Tách chỉ dời mã, mỗi tệp một commit",
+    "Người khác kiểm"
+   ],
+   "khong": [
+    "Không xóa nhánh khi chưa được đồng ý",
+    "Không đổi cách tính, quyền, câu chữ khi tách",
+    "Không ghi xong dòng còn việc"
+   ],
+   "xong": [
+    "Không còn dòng chờ lên mà mã đã lên",
+    "Bài kiểm độ dài đạt, mốc giảm dần",
+    "Trọn bộ kiểm và thử tấn công đạt"
+   ],
+   "vi_du": "Dòng còn bước Thử một đơn thật thì hiện Đang làm, không hiện Xong."
   }
  }
 ]
