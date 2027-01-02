@@ -137,14 +137,16 @@ def _nho(t):
 def _ngay_con(t):
     """Món từng hết hàng: bán 2 món mỗi ngày trong 7 ngày có hàng, 7 ngày hết, nay còn 14 món. Hai màn cùng nói còn 7 ngày."""
     H, gia = 'kho-hn', Gia()
-    hang = [bt('A1', 'A1-T', '', '', {H: 14}), bt('B1', 'B1-T', '', '', {H: 30}), bt('C1', 'C1-T', '', '', {H: 8}), bt('D1', 'D1-T', '', '', {H: 5}), bt('E1', 'E1-DM', 'đỏ', 'M', {H: 20}), bt('E1', 'E1-DL', 'đỏ', 'L', {H: 10})]
+    hang = [bt('A1', 'A1-T', '', '', {H: 14}), bt('B1', 'B1-T', '', '', {H: 30}), bt('C1', 'C1-T', '', '', {H: 8}), bt('D1', 'D1-T', '', '', {H: 5}), bt('E1', 'E1-DM', 'đỏ', 'M', {H: 20}), bt('E1', 'E1-DL', 'đỏ', 'L', {H: 10}),
+            bt('F1', 'F1-DM', 'đỏ', 'M', {H: 14}), bt('F1', 'F1-DL', 'đỏ', 'L', {H: 100}), bt('G1', 'G1-DM', 'đỏ', 'M', {H: 14}), bt('G1', 'G1-DL', 'đỏ', 'L', {H: 0})]
     gia.them['/products/variations'] = lambda q: {'success': True, 'data': hang, 'total_pages': 1, 'total_entries': len(hang)}
     gia.them['/warehouses'] = lambda q: {'success': True, 'data': [{'id': H, 'name': 'Kho thử'}]}
     noi(t, gia)
     kh = t.khach()
     # mã: (màu, size, món mỗi ngày có hàng, các ngày có hàng tính lùi từ hôm qua)
     ban = {'A1-T': ('A1', '', '', 2, range(8, 15)), 'B1-T': ('B1', '', '', 3, range(1, 15)), 'C1-T': ('C1', '', '', 4, range(1, 3)), 'D1-T': ('D1', '', '', 0, range(1, 15)),
-           'E1-DM': ('E1', 'Đỏ', 'M', 2, range(1, 8)), 'E1-DL': ('E1', 'Đỏ', 'L', 1, range(1, 15))}
+           'E1-DM': ('E1', 'Đỏ', 'M', 2, range(1, 8)), 'E1-DL': ('E1', 'Đỏ', 'L', 1, range(1, 15)),
+           'F1-DM': ('F1', 'Đỏ', 'M', 1, range(1, 15)), 'F1-DL': ('F1', 'Đỏ', 'L', 10, range(1, 3)), 'G1-DM': ('G1', 'Đỏ', 'M', 1, range(1, 15)), 'G1-DL': ('G1', 'Đỏ', 'L', 10, range(13, 15))}
     t.sql('DELETE FROM pos_ton_ngay')
     t.sql('DELETE FROM pos_ton_luot')
     for i in range(1, 15):
@@ -161,6 +163,10 @@ def _ngay_con(t):
     t.ok('món luôn còn hàng không đổi', (ton['B1']['ngay'], goi_y['B1']['ngay']) == (10, 10), (ton['B1']['ngay'], goi_y['B1']['ngay']))
     t.ok('mới có hàng hai ngày: cả hai màn chưa có số', (ton['C1']['ngay'], goi_y['C1']['ngay']) == (None, None), (ton['C1']['ngay'], goi_y['C1']['ngay']))
     t.ok('mã nhiều size: mức bán bằng tổng mức bán từng size ở Gợi ý nhập', goi_y['E1']['tb'] == 3 and ton['E1']['ngay'] == 10, (goi_y['E1']['tb'], ton['E1']['ngay']))
+    t.ok('một size còn 100 món mà mới có hàng hai ngày: cả mã chưa có số ở hai màn, không ghi 114 ngày', (ton['F1']['ngay'], goi_y['F1']['ngay'], goi_y['F1']['tb']) == (None, None, None), (ton['F1']['ngay'], goi_y['F1']))
+    t.ok('mở mã ra vẫn thấy size nào có số, size nào chưa', {b['size']: b['ngay'] for b in goi_y['F1']['bt']} == {'M': 14, 'L': None}, goi_y['F1']['bt'])
+    t.ok('size chưa đủ ngày nhưng đã hết hàng thì không kéo dài số của mã', (ton['G1']['ngay'], goi_y['G1']['ngay']) == (14, 14), (ton['G1']['ngay'], goi_y['G1']))
+    t.ok('hỏi riêng mã chưa đủ dữ liệu cũng chưa có số', t.ql.get('pos/kho/ton', ma='F1')[1]['ngay'] is None)
     khong = {s['ma'] for s in t.ql.get('pos/kho', con='khong', moi_trang=100)[1]['ds']}
     t.ok('không bán được là món có hàng mà không ai mua, không gồm món chưa đủ ngày', 'D1' in khong and 'C1' not in khong, khong)
     cham = {r['ma'] for r in t.ql.get('lai/cham', moi_trang=100)[1]['ds']}

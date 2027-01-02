@@ -111,10 +111,10 @@ def loc_don(x):
     if theo_ban:
         loc_ban = lambda d, t: don_so.dem_tab([n for n in don_so.cong(x.db, d, t) if not loc_them or don_xl.khop(n[0], loc_them)], loc, tt, tach)  # noqa: E731
         s, tinh = loc_ban(don_so.theo_ban(dk), a)[2:4]
-        so = {**so, 'chua_thu': s['chua_thu'], 'tien_chua_thu': s['tien_chua_thu']}
-        if loc == 'chua_thu':  # số đơn mình bán = tong của danh sách - nguoi_khac + khac. Chỉ đưa ra số đếm, không mở đơn
+        so = {**so, **{k: s[k] for k in ('chua_thu', 'tien_chua_thu', 'cho_ck', 'tien_cho_ck')}}
+        if loc in ('chua_thu', 'cho_ck'):  # số đơn mình bán = tong của danh sách - nguoi_khac + khac. Chỉ đưa ra số đếm, không mở đơn
             di = loc_ban([*don_so.theo_ban(dk), 'COALESCE(c.owner_id,0)<>?'], [*a, x.user['id']])[2]
-            ban = dict(so=s['chua_thu'], tien=s['tien_chua_thu'], khac=di['chua_thu'], tien_khac=di['tien_chua_thu'], nguoi_khac=loc_ban([*dk, 'COALESCE(o.user_id,0)<>?'], [*a, x.user['id']])[2]['chua_thu'])
+            ban = dict(so=s[loc], tien=s['tien_' + loc], khac=di[loc], tien_khac=di['tien_' + loc], nguoi_khac=loc_ban([*dk, 'COALESCE(o.user_id,0)<>?'], [*a, x.user['id']])[2][loc])
     loc_moi = None if x.q.get('chi_id') else don_so.dem_loc(x.db, dk0, a0, chua_loc, loc_them, loc, tt, tach, None if khach else ma_sp)
     return SimpleNamespace(dk=dk, a=a, goc=goc, goc_ban=(don_so.theo_ban(goc[0]), *goc[1:]), theo_ban=theo_ban, ban=ban, khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom, moi_muc=nhom)  # moi_muc: các nhóm chưa lọc trạng thái
 
@@ -137,7 +137,7 @@ def ds_don(x):
     dk, a, loc, so, ds_nhom, tach = l.dk, l.a, l.loc, l.so, l.nhom, l.tach
     can_lam = don_so.can_lam(x.db, *l.goc)
     if not x.co('xem_het') and not l.khach:
-        can_lam['chua_thu'], can_lam['tien_chua_thu'] = don_so.chua_thu(x.db, *l.goc_ban[:2])
+        can_lam.update(don_so.so_thu(x.db, *l.goc_ban[:2]))
     hinh = don_so.hinh(x.db, *l.goc) | ({} if x.co('xem_het') or l.khach else {'ngay': don_so.hinh(x.db, *l.goc_ban)['ngay']}) if x.q.get('hinh') == '1' else None
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
         ids = don_so.lay_trang(x.db, dk, a, ds_nhom, so['tong'], loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', 500, 0)  # đúng thứ tự bảng đang xếp
@@ -167,7 +167,7 @@ def xem_don(x):
     nguon.kem(x.db, [o])
     don_xl.kem(x.db, [o])
     don_chan.kem(x.db, [o])
-    return {'dong': dong, 'muc': muc_don.cua(x.db, o['id']), **{k: o[k] for k in don_xl.COT_KEM}, **{k: o[k] for k in ('day', 'di', 'xn', 'rui_ro_gui') if k in o}, **({'pos': o['pos'], 'note': o['note'], 'lich_mua': don_pos.lich_mua(x.db, o['customer_id']), 'nhan_hoan': don_pos.nhan_hoan(x.db, c['phone'], c['id'])} if 'pos' in o else {}),
+    return {'dong': dong, 'muc': muc_don.cua(x.db, o['id']), **{k: o[k] for k in don_xl.COT_KEM}, **{k: o[k] for k in ('day', 'di', 'xn', 'rui_ro_gui', 'giu') if k in o}, **({'pos': o['pos'], 'note': o['note'], 'lich_mua': don_pos.lich_mua(x.db, o['customer_id']), 'nhan_hoan': don_pos.nhan_hoan(x.db, c['phone'], c['id'])} if 'pos' in o else {}),
             'doi': rows(x.db.execute("SELECT id,hang,total,status,created FROM orders WHERE goc_id=? AND loai='Đổi' ORDER BY id", (o['id'],)))}
 
 
@@ -198,7 +198,7 @@ def _kiem_giam(x, c, giam, toi_da, sua_don=None):
                            (c['id'], hom_nay(), sua_don['id'] if sua_don else 0)).fetchone()[0]
     if giam + da_giam <= toi_da:
         return None
-    p = one(x.db.execute("SELECT * FROM xin_giam WHERE customer_id=? AND status='duyet' AND discount>=? ORDER BY discount,id LIMIT 1", (c['id'], giam)))
+    p = one(x.db.execute("SELECT * FROM xin_giam WHERE customer_id=? AND status='duyet' AND don_id IS NULL AND discount>=? ORDER BY discount,id LIMIT 1", (c['id'], giam)))
     if not p:
         raise Loi(f'Bạn được giảm tối đa {tien(toi_da)} mỗi khách một ngày. Bấm "Xin duyệt giảm giá" để quản lý duyệt mức này')
     return p
@@ -338,7 +338,7 @@ def tao_don(x):
     if phieu:
         sua(db, 'xin_giam', phieu['id'], dict(status='da_dung'))
     elif giam and x.co('don_giam'):  # quản lý tự giảm thì phiếu đang chờ của khách này không cần duyệt nữa
-        db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho'", (c['id'],))
+        db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho' AND don_id IS NULL", (c['id'],))
     mo_ta = hang.ghi_dong(db, oid, dong)
     rules.ghi(db, c['id'], x.user['id'], 'don', f'Tạo đơn #{oid}: {mo_ta}. ' + ''.join(f"Ưu đãi {d['ten']}{', giảm ' + tien(d['tien'] + d['ship']) if d['tien'] + d['ship'] else ''}. " for d in ud['ds'])
               + (f'Giảm {tien(giam)}. ' if giam else '')
@@ -372,6 +372,8 @@ def doi_trang_thai(x):
     if moi not in BUOC.get(o['status'], ()):
         raise Loi(f'Đơn đang "{o["status"]}", không chuyển sang "{moi}" được')
 
+    if moi in ('Đang giao', 'Giao thành công'):
+        don_chan.kiem_giu(db, o['id'])
     if moi == 'Đang giao' and not getattr(x, 'da_gui', False):
         don_chan.qua_cua(db, o['id'], uid)
     d, them = {'status': moi, 'buoc_giao': ''}, ''
@@ -545,7 +547,7 @@ def sua_hang(x):
     if phieu:
         sua(db, 'xin_giam', phieu['id'], dict(status='da_dung'))
     elif giam > o['discount'] and x.co('don_giam'):
-        db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho'", (c['id'],))
+        db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho' AND don_id IS NULL", (c['id'],))
     gia_chu = lambda ds: ', '.join(f"{hang.mo_ta([s], ten)} giá {tien(s['gia'])}" for s in ds if not s.get('tang'))
     ten, ghi = hang.ten_sp(db), {k: tien(v) if k in ('subtotal', 'discount', 'ship', 'total') else v for k, v in d.items() if k in TEN_O}
     cu_chu = {k: tien(o[k]) if k in ('subtotal', 'discount', 'ship', 'total') else o[k] for k in ghi}
@@ -608,7 +610,7 @@ def xin(x):
     giam, ly_do = doc_int(x.body.get('discount'), 'Tiền giảm', 1000), chuoi(x.body.get('ly_do'), 500)
     if not ly_do:
         raise Loi('Ghi lý do xin giảm giá')
-    x.db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho'", (c['id'],))
+    x.db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho' AND don_id IS NULL", (c['id'],))
     gid = chen(x.db, 'xin_giam', dict(customer_id=c['id'], user_id=x.user['id'], discount=giam, ly_do=ly_do, created=bay_gio()))
     rules.ghi(x.db, c['id'], x.user['id'], 'don', f'Xin duyệt giảm {tien(giam)}: {ly_do}', 'Chờ duyệt')
     return {'id': gid}
@@ -623,17 +625,23 @@ def xem_giam(x):
             raise Loi('Bạn không có quyền duyệt giảm giá', 403)
         return {'ds': [{k: v for k, v in g.items() if k not in ('user_id', 'status', 'phone')} for g in phieu_giam.cho(x)]}
     c = rules.lay_khach(x.db, doc_int(x.q.get('customer_id'), 'Khách'), x.user)
-    return {'phieu': one(x.db.execute("SELECT * FROM xin_giam WHERE customer_id=? AND status<>'huy' ORDER BY status='cho' DESC, status='duyet' DESC, id DESC LIMIT 1", (c['id'],)))}
+    return {'phieu': one(x.db.execute("SELECT * FROM xin_giam WHERE customer_id=? AND don_id IS NULL AND status<>'huy' ORDER BY status='cho' DESC, status='duyet' DESC, id DESC LIMIT 1", (c['id'],)))}
 
 
 @route('POST', '/api/giam/duyet', quyen='don_giam')
 def duyet(x):
     g = phieu_giam.lay_cho(x, doc_int(x.body.get('id'), 'Mã phiếu'))
     ok = x.body.get('ok') is True
-    sua(x.db, 'xin_giam', g['id'], dict(status='duyet' if ok else 'tu_choi', reviewer_id=x.user['id'], decided_at=bay_gio()))
-    kq = 'Đồng ý' if ok else 'Không đồng ý'
-    rules.ghi(x.db, g['customer_id'], x.user['id'], 'don', f"{kq} giảm {tien(g['discount'])}", kq)
-    nhat_ky(x.db, x.user['id'], 'Duyệt giảm giá', f"{kq} {tien(g['discount'])}", g['customer_id'])
+    kq, viec = 'Đồng ý' if ok else 'Không đồng ý', 'giảm'
+    if g['don_id']:  # đơn đổi hàng thu thiếu đang giữ
+        phieu_giam.duyet_don(x.db, g, x.user['id'], ok)
+        viec = f"đơn đổi #{g['don_id']} thu thiếu"
+        if ok:
+            don_chan.tha_giu(x.db, g['don_id'])
+    else:
+        sua(x.db, 'xin_giam', g['id'], dict(status='duyet' if ok else 'tu_choi', reviewer_id=x.user['id'], decided_at=bay_gio()))
+    rules.ghi(x.db, g['customer_id'], x.user['id'], 'don', f"{kq} {viec} {tien(g['discount'])}", kq)
+    nhat_ky(x.db, x.user['id'], 'Duyệt giảm giá', f"{kq} {viec + ' ' if g['don_id'] else ''}{tien(g['discount'])}", g['customer_id'])
     return {'ok': True}
 
 

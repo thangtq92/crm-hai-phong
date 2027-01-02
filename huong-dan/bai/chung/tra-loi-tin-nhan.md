@@ -90,7 +90,7 @@ Ghép người bên Pancake với nhân viên CRM cũng ở [[Cài đặt]]. M�
 
 Tắt lấy tin mà vẫn cho trả lời thì tin gửi từ CRM vẫn tới khách, nhưng tin mới của khách không về màn này nữa. Mở Pancake để xem.
 
-AI đang tắt sẵn. Chủ hệ thống dán khóa Claude trước. Có khóa rồi thì Chủ, hoặc người được cấp quyền [[Bật kết nối, đặt trần tiền]], mở [[Cài đặt]], phần [[AI đọc tin, soạn đơn]], gạt công tắc sang [[Đang bật]]. Bật lên là nội dung chat được gửi sang Claude để đọc; CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt. AI trả lời sai mẫu thì CRM báo lỗi và giữ nguyên kết quả đọc lần trước.
+AI đang tắt sẵn. Chủ hệ thống dán khóa Claude trước. Có khóa rồi thì Chủ, hoặc người được cấp quyền [[Bật kết nối, đặt trần tiền]], mở [[Cài đặt]], phần [[AI đọc tin, soạn đơn]], gạt công tắc sang [[Đang bật]]. Bật lên là nội dung chat được gửi sang Claude để đọc; CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt. AI trả lời sai mẫu thì CRM báo lỗi và giữ nguyên kết quả đọc lần trước. Không nối được tới Claude thì CRM thử lại sau và không trừ lượt trong ngày.
 
 Đang bật mà khóa hỏng hay hết tiền thì AI tự tắt. Người có quyền trên thấy dải báo ở đầu màn, bấm [[Ẩn]] để đóng. Lý do vẫn nằm trong [[Cài đặt]].
 

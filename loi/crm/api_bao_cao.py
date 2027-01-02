@@ -7,7 +7,7 @@ import datetime as dt
 from . import don_pos, don_so, du_an, hang, khach_mua, quyen, rules
 from .bc_chung import TOP_SP, _co_nhu_cau, _gop, _ky, _ky_truoc, _nguoi
 from .core import bay_gio, cong_ngay, hom_nay, nho, route, rows
-from .doanh_so import CON_HIEU_LUC, HONG, KHACH, LA_CHO_RIENG, MUA, MUA_LAI, POS_GOC, TINH, han_truoc, sql_giao, sql_thu
+from .doanh_so import CON_HIEU_LUC, HONG, KHACH, MUA, MUA_LAI, POS_GOC, TINH, han_truoc, sql_giao, sql_thu
 
 
 
@@ -259,11 +259,10 @@ def dashboard(x):
     rules.quet(x.db)  # gộp mốc dồn trước khi đếm, như màn Việc hôm nay, để số quá hạn khớp danh sách mở ra
     nay, truoc = _hai_ky(x, ai)
     mot = _mot_ngay(x.db, ai, nay['den'], truoc['den']) if nay['tu'] == nay['den'] else None
-    ca, cua = (don_so.CA_SO, []), lambda dk: ([*don_so.CA_SO, dk], [ai])  # noqa: E731
-    don = don_so.cong(x.db, *(ca if ai is None else cua(don_so.CUA_KHACH)))  # như danh sách ở màn Đơn hàng
-    thu = don_so.chua_thu(x.db, *(ca if ai is None else cua(don_so.BAN_BOI)))  # số của người bán, như Báo cáo Doanh số
+    don = don_so.cong(x.db, *((don_so.CA_SO, []) if ai is None else ([*don_so.CA_SO, don_so.CUA_KHACH], [ai])))  # như danh sách ở màn Đơn hàng
+    thu = don_so.so_thu(x.db, *((don_so.CA_SO, []) if ai is None else ([*don_so.CA_SO, don_so.BAN_BOI], [ai])))  # số của người bán, như Báo cáo Doanh số
     that = [g for g in don if not g[0]['nhap']]
-    d = dict(chua_thu=thu[0], tien_chua_thu=thu[1], don_tre=sum(g[4] for g in that), don_so_hoan=sum(g[2] for g in that if g[0]['so_hoan']), **(don_so.dem_thu(don, 'cho_ck') if LA_CHO_RIENG else {}))
+    d = dict(thu, don_tre=sum(g[4] for g in that), don_so_hoan=sum(g[2] for g in that if g[0]['so_hoan']))
     qua_han = nay['tong']['viec_qua_han']
     if ai is None:
         can = {**d, **dict(x.db.execute("""SELECT (SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý') su_co, (SELECT COUNT(*) FROM xin_giam WHERE status='cho') xin_giam,

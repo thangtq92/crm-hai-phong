@@ -51,10 +51,10 @@ NHAN = {'thu': THU, 'buoi': BUOI, 'so_mon': SO_MON, 'xu_ly': XU_LY, 'khach': KHA
 
 DU_SO = 10  # kỳ trước có từ 10 đơn mới so tăng giảm, ít hơn thì phần trăm nhảy lung tung
 TRUNG = 7  # hủy mà khách có đơn khác không hủy trong 7 ngày trước hoặc sau: là đặt trùng, không phải mất khách
-GOC = ('tao', 'so_don', 'huy', 'hoan', 'cho', 'dang', 'giao', 'giao_het', 'gui', 'de_so', 'mua_lai', 'trung', 'huy_trung', 'don_phi', 'giao_n', 'gui_n', 'mon', 'thieu_von', 'thieu_phi', 'don_thieu',
+GOC = ('tao', 'so_don', 'huy', 'hoan', 'cho', 'dang', 'giao', 'giao_het', 'gui', 'de_so', 'mua_lai', 'trung', 'huy_trung', 'don_phi', 'giao_n', 'gui_n', 'mon', 'thieu_von', 'don_thieu', 'thieu_phi',
        'tien', 'hang', 'giam', 'ship', 'giao_tien', 'tien_huy', 'tien_hoan', 'phi', 'phi_hoan', 'von', 'giao_ngay', 'gui_gio')
 VT = {k: i for i, k in enumerate(GOC)}
-_TAO, _SO_DON, _HUY, _HOAN, _CHO, _DANG, _GIAO, _GIAO_HET, _GUI, _DE_SO, _MUA_LAI, _TRUNG, _HUY_TRUNG, _DON_PHI, _GIAO_N, _GUI_N, _MON, _THIEU_VON, _THIEU_PHI, _DON_THIEU, \
+_TAO, _SO_DON, _HUY, _HOAN, _CHO, _DANG, _GIAO, _GIAO_HET, _GUI, _DE_SO, _MUA_LAI, _TRUNG, _HUY_TRUNG, _DON_PHI, _GIAO_N, _GUI_N, _MON, _THIEU_VON, _DON_THIEU, _THIEU_PHI, \
     _TIEN, _HANG, _GIAM, _SHIP, _GIAO_TIEN, _TIEN_HUY, _TIEN_HOAN, _PHI, _PHI_HOAN, _VON, _GIAO_NGAY, _GUI_GIO = range(len(GOC))
 
 
@@ -614,7 +614,7 @@ def xem(x):
     if c['dong'] in THEO_MON or c['cot'] in THEO_MON:
         luu_y.append('Đơn có nhiều sản phẩm được đếm ở mỗi sản phẩm, nên cộng cột số đơn sẽ lớn hơn tổng. Tiền thì chia theo giá trị từng món.')
     return {'ch': c, 'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'tong': tinh(t, c['so'], t), 'tong_truoc': tinh(t0, c['so'], t0) if t0['tao'] >= DU_SO else None,
-            'dong': bang[:TOI_DA_DONG], 'so_dong': len(bang), 'thu_tu': thu_tu, 'cheo': cheo, 'luu_y': luu_y, 'thieu_von': t['thieu_von'] if CAN_VON & set(c['so']) else 0, 'thieu_phi': thieu_phi, 'don_thieu': t['don_thieu'] if CAN_VON & set(c['so']) else 0, 'co': int(t['tao'] + t['de_so'] > 0),
+            'dong': bang[:TOI_DA_DONG], 'so_dong': len(bang), 'thu_tu': thu_tu, 'cheo': cheo, 'luu_y': luu_y, 'thieu_von': t['thieu_von'] if CAN_VON & set(c['so']) else 0, 'don_thieu': t['don_thieu'] if CAN_VON & set(c['so']) else 0, 'thieu_phi': thieu_phi, 'co': int(t['tao'] + t['de_so'] > 0),
             'ten_loc': {q: [[v, ten(q, v)] for v in vs if q not in NHAN or v in map(str, range(len(NHAN[q])))] for q, vs in c['loc'].items()}}
 
 

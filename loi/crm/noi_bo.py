@@ -101,8 +101,11 @@ def luu_nguoi(db, b, q):
     giao = doc_int(b.get('giao_cho'), 'Người nhận khách') or None
     if giao and (not cu or giao == cu['id']):
         raise Loi('Chọn người khác để nhận khách')
+    rules.can_nguoi_nhan(db, giao)
     if b.get('gop') and (not giao or d['active']):
         raise Loi('Thiếu hồ sơ nhận')
+    if cu and (d['active'] != cu['active'] or not d['active'] and giao):
+        d['nhan_thay'] = None if d['active'] else giao
     if cu:
         uid = cu['id']
         if b.get('gop'):

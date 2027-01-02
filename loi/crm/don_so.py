@@ -99,9 +99,10 @@ def theo_ban(dk):
     return [BAN_BOI if i == CUA_KHACH else i for i in dk]
 
 
-def chua_thu(db, dk, a):
-    """(số đơn, tiền) chưa thu của các đơn khớp dk. Dashboard, nút Cần thu ở màn Đơn hàng cùng gọi."""
-    return tuple(dem_thu(cong(db, dk, a), 'chua_thu').values())
+def so_thu(db, dk, a):
+    """Cần thu, và dòng chờ xác nhận chuyển khoản ở dự án để riêng, của các đơn khớp dk. Dashboard, hai nút ở màn Đơn hàng cùng gọi."""
+    g = cong(db, dk, a)
+    return dem_thu(g, 'chua_thu') | (dem_thu(g, 'cho_ck') if LA_CHO_RIENG else {})
 
 
 def can_lam(db, dk, a, bo_nhap):

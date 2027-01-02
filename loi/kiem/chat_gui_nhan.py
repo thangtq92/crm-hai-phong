@@ -22,7 +22,9 @@ def kiem(t):
     _ghep_nguoi(t)
     _nhan_luc_gui(t, g)
     _khoa_nguoi(t)
+    _khoa_roi_khach_moi(t, g)
     _ai_mat_ket_noi(t, g)
+    _ai_chua_gui(t)
     _nghi_dan(t)
 
 
@@ -90,6 +92,45 @@ def _khoa_nguoi(t):
     st, d = t.ql.post('nhan_vien/luu', id=t.id1, name='sale1', username='sale1', role='sale', active=0, giao_cho=t.id2)
     t.ok('khóa xong thì người nhận thấy đủ hội thoại', st == 200 and thay() >= {'h-a', 'h-b', 'h-c', 'h-uid'}, (st, d, thay()))
     t.ok('hội thoại chưa ai nhận vẫn để trống', t.sql("SELECT nhan FROM chat_hoi WHERE id='h-d'")[0][0] is None)
+
+
+def _khoa_roi_khach_moi(t, g):
+    """Pancake vẫn gắn hội thoại mới cho người đã nghỉ: CRM đưa sang người nhận bàn giao, người nhận cũng nghỉ thì đi tiếp, không có ai thì để trống cho quản lý chia."""
+    def moi(h):
+        g.noi(h, 'Khách Mới', (-1, 'k', 'Còn size M không'), giao='nv-1')
+        cho(lambda: t.sql('SELECT 1 FROM chat_hoi WHERE id=? AND can_tai=0', h), 25)
+        return t.sql('SELECT uid, nhan FROM chat_hoi WHERE id=?', h)
+    t.ok('có ghép người để thử', t.sql("SELECT uid FROM chat_hoi WHERE id='h-uid'") == [(t.id1,)] and t.sql('SELECT active FROM users WHERE id=?', t.id1) == [(0,)])
+    t.ok('hội thoại mới về người nhận bàn giao', moi('h-moi1') == [(t.id2, None)], t.sql("SELECT uid,nhan FROM chat_hoi WHERE id='h-moi1'"))
+    st, d = t.ql.post('nhan_vien/luu', id=t.id2, active=0)
+    t.ok('người nhận cũng nghỉ, không giao ai: hội thoại mới để trống', st == 200 and moi('h-moi2') == [(None, None)], (st, d, t.sql("SELECT uid,nhan FROM chat_hoi WHERE id='h-moi2'")))
+    t.ok('quản lý lọc Chưa giao thấy hội thoại đó', 'h-moi2' in {h['id'] for h in t.ql.get('chat', nguoi='chua', loc='het', moi_trang=100)[1]['ds']})
+    for i in (t.id1, t.id2):
+        t.ql.post('nhan_vien/luu', id=i, active=1)
+    t.ok('mở khóa lại thì hội thoại mới về đúng người cũ', moi('h-moi3') == [(t.id1, None)], t.sql("SELECT uid,nhan FROM chat_hoi WHERE id='h-moi3'"))
+
+
+def _ai_chua_gui(t):
+    """Không nối được tới Claude thì chưa gửi gì: báo lỗi, không trừ lượt. Nối được, gửi xong rồi đứt thì mới trừ."""
+    import urllib.error
+    from crm.nguon import ai_chat as ai
+    giu = ai._mo
+
+    def thu(loi):
+        class Hong:
+            def open(self, *a, **k):
+                raise loi
+        ai._mo = Hong()
+        try:
+            ai.hoi('k', next(iter(ai.MODEL)), {'messages': []})
+        except ai.LoiAI as e:
+            return e.tam, e.mat
+        finally:
+            ai._mo = giu
+    chua = [thu(urllib.error.URLError(e)) for e in (ConnectionRefusedError(), OSError(-2, 'không tìm thấy máy'), TimeoutError())]
+    t.ok('từ chối nối, sai tên máy, nối quá lâu: thử lại sau, không trừ lượt', chua == [(True, False)] * 3, chua)
+    roi = [thu(e) for e in (ConnectionResetError(), TimeoutError())]
+    t.ok('gửi xong mới đứt: vẫn trừ lượt', roi == [(True, True)] * 2, roi)
 
 
 def _ai_mat_ket_noi(t, g):

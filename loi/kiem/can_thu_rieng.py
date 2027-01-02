@@ -43,6 +43,16 @@ def kiem(t):
     d = ql.get('don', loc='cho_ck')[1]
     ok('số trên nút bằng số dòng mở ra', d['tong'] == d['can_lam']['cho_ck'] == 1, (d['tong'], d['can_lam']))
     ok('doanh số giữ nguyên cách tính: không cộng đơn chờ', ql.get('don')[1]['tinh']['doanh_thu'] == 500000 + 800000, ql.get('don')[1]['tinh'])
+    # Khách đổi người phụ trách: số của nhân viên vẫn theo người bán, cả dòng chờ xác nhận (YC-210), và màn nói rõ phần không mở được
+    t.sql('UPDATE orders SET user_id=? WHERE phone=?', t.id1, '0916000002')
+    t.sql('UPDATE customers SET owner_id=? WHERE id=(SELECT customer_id FROM orders WHERE phone=?)', t.id2, '0916000002')
+    a, b, v = (m.get('don', loc='cho_ck')[1] for m in (t.s1, t.s2, ql))
+    so = lambda d: (d['can_lam']['cho_ck'], d['can_lam']['tien_cho_ck'])  # noqa: E731
+    bang = t.s1.get('dashboard', **KY)[1]['can']
+    ok('nhân viên: dòng chờ xác nhận theo người bán, nút, Dashboard cùng số', so(a) == (1, 300000) == (bang['cho_ck'], bang['tien_cho_ck']) and so(b) == (0, 0) and so(v) == (1, 300000), (a['can_lam'], b['can_lam'], bang))
+    ok('danh sách chỉ mở khách mình phụ trách, kèm câu nói rõ phần chênh', (a['tong'], b['tong']) == (0, 1) and [a['chua_thu_ban'][c] for c in ('so', 'khac', 'nguoi_khac')] == [1, 1, 0] and b['chua_thu_ban']['nguoi_khac'] == 1, (a.get('chua_thu_ban'), b.get('chua_thu_ban')))
+    t.sql('UPDATE orders SET user_id=NULL WHERE phone=?', '0916000002')
+    t.sql('UPDATE customers SET owner_id=NULL WHERE id=(SELECT customer_id FROM orders WHERE phone=?)', '0916000002')
     t.sql('UPDATE don_pos SET tt_goc=1 WHERE order_id IN(SELECT id FROM orders WHERE phone=?)', '0916000002')
     s = _cac_man(t)
     ok('xác nhận xong thì đơn sang Cần thu ở mọi màn', all(v == ((2, 800000), (0, 0)) for v in s.values()), s)

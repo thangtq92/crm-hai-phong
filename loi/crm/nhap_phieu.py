@@ -1,21 +1,26 @@
 """Nhà cung cấp (nhập tay) và phiếu đặt hàng do CRM soạn, người duyệt. Chỉ ghi trong CRM: không gửi nhà cung cấp, không ghi sang nơi bán."""
-from . import core
+import json
+
+from . import core, quyen
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, hom_nay, nhat_ky, one, rows, sua
 
 # nh_ncc.cho_ngay, toi_thieu: NULL = chưa có, khác với 0. toi_thieu tính bằng số món mỗi lần đặt
 # nh_phieu.tt: nhap (đang soạn) | duyet | ve (hàng đã về) | bo. ban tăng mỗi lần sửa, để không duyệt nhầm bản người khác vừa đổi
+# nh_phieu.nguoi_sua: mã những người đã đổi số lượng, cùng người soạn là người làm phiếu, không tự duyệt khi còn người khác duyệt được
 # nh_dong: goi_y, ton, tb, ngay_het là số lúc soạn; gia_von chép lại lúc duyệt
 core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS nh_ncc(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, cho_ngay INTEGER, toi_thieu INTEGER, ghi_chu TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS nh_ma(ma TEXT PRIMARY KEY, ncc INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS nh_phieu(id INTEGER PRIMARY KEY, ncc INTEGER NOT NULL, tt TEXT NOT NULL DEFAULT 'nhap', cho_ngay INTEGER NOT NULL, toi_thieu INTEGER NOT NULL,
-  tao_boi INTEGER, tao_luc TEXT NOT NULL, chot_boi INTEGER, chot_luc TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', ban INTEGER NOT NULL DEFAULT 1);
+  tao_boi INTEGER, tao_luc TEXT NOT NULL, chot_boi INTEGER, chot_luc TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', ban INTEGER NOT NULL DEFAULT 1,
+  nguoi_sua TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS nh_dong(id INTEGER PRIMARY KEY, phieu INTEGER NOT NULL, ma TEXT NOT NULL, mau TEXT NOT NULL DEFAULT '', size TEXT NOT NULL DEFAULT '',
   goi_y INTEGER NOT NULL, sl INTEGER NOT NULL, ton INTEGER NOT NULL, tb REAL NOT NULL, ngay_het REAL NOT NULL, gia_von INTEGER);
 CREATE UNIQUE INDEX IF NOT EXISTS nh_mot_nhap ON nh_phieu(ncc) WHERE tt='nhap';
 CREATE INDEX IF NOT EXISTS nh_phieu_tt ON nh_phieu(tt, id);
 CREATE INDEX IF NOT EXISTS nh_dong_phieu ON nh_dong(phieu);
 """
+QUYEN = 'cd_gia'  # sửa và duyệt phiếu
 TT = {'nhap': 'Chờ duyệt', 'duyet': 'Đã duyệt', 've': 'Hàng đã về', 'bo': 'Đã bỏ'}
 
 
@@ -102,23 +107,38 @@ def _phieu(db, id_, tt, ban=None):
 
 def sua_phieu(db, uid, id_, ban, sl, ghi_chu):
     """sl = {id dòng: số lượng}. Dòng không thuộc phiếu này thì từ chối cả lượt."""
-    _phieu(db, id_, ('nhap',), ban)
-    co = {r[0] for r in db.execute('SELECT id FROM nh_dong WHERE phieu=?', (id_,))}
-    if not set(sl) <= co:
+    p, co = _phieu(db, id_, ('nhap',), ban), dict(db.execute('SELECT id,sl FROM nh_dong WHERE phieu=?', (id_,)).fetchall())
+    if not set(sl) <= set(co):
         raise Loi('Có dòng không thuộc phiếu này')
     db.executemany('UPDATE nh_dong SET sl=? WHERE id=? AND phieu=?', [(n, d, id_) for d, n in sl.items()])
-    sua(db, 'nh_phieu', id_, dict(ghi_chu=ghi_chu, ban=ban + 1))
+    nguoi = set(json.loads(p['nguoi_sua'])) | ({uid} if any(n != co[d] for d, n in sl.items()) else set())  # chỉ sửa ghi chú thì không phải người làm
+    sua(db, 'nh_phieu', id_, dict(ghi_chu=ghi_chu, ban=ban + 1, nguoi_sua=json.dumps(sorted(nguoi))))
     nhat_ky(db, uid, 'Sửa phiếu đặt hàng', f"Phiếu {id_}")
     return ban + 1
 
 
+def _nguoi_lam(p):
+    return {p['tao_boi'], *json.loads(p['nguoi_sua'])} - {None}
+
+
+def _cau_chan(db, lam, uid):
+    """Vì sao uid chưa duyệt được phiếu do những người `lam` làm, rỗng là duyệt được."""
+    if quyen.tu_duyet(db, lam, uid, QUYEN) != 'chan':
+        return ''
+    return f"Bạn đã soạn hoặc sửa phiếu này nên người khác phải duyệt. Người duyệt được: {quyen.ke_ten(quyen.nguoi_khac(db, lam, QUYEN))}"
+
+
 def duyet(db, uid, id_, ban):
-    _phieu(db, id_, ('nhap',), ban)
+    p = _phieu(db, id_, ('nhap',), ban)
+    lam = _nguoi_lam(p)
+    chan = _cau_chan(db, lam, uid)
+    if chan:
+        raise Loi(chan, 403)
     if not db.execute('SELECT 1 FROM nh_dong WHERE phieu=? AND sl>0', (id_,)).fetchone():
         raise Loi('Phiếu chưa có món nào có số lượng')
     db.execute('UPDATE nh_dong SET gia_von=(SELECT NULLIF(s.gia_von,0) FROM san_pham s WHERE s.ma=nh_dong.ma) WHERE phieu=?', (id_,))
     sua(db, 'nh_phieu', id_, dict(tt='duyet', chot_boi=uid, chot_luc=bay_gio(), ban=ban + 1))
-    nhat_ky(db, uid, 'Duyệt phiếu đặt hàng', f"Phiếu {id_}. CRM không gửi cho nhà cung cấp")
+    nhat_ky(db, uid, 'Duyệt phiếu đặt hàng', f"Phiếu {id_}. CRM không gửi cho nhà cung cấp" + (quyen.TU_DUYET if uid in lam else ''))
 
 
 def bo(db, uid, id_, ban):
@@ -149,12 +169,17 @@ def phieu_ds(db, tt, trang, moi):
     return {'dem': dem, 'tong': tong, 'trang': trang, 'ds': ds}
 
 
-def phieu_mot(db, id_):
+def phieu_mot(db, id_, uid=None):
+    """uid: người đang xem. Phiếu chờ duyệt kèm duyet_chan (vì sao người đó chưa duyệt được) và sua_chan (câu đó nếu họ đổi số lượng)."""
     p = one(db.execute(f'{_TONG} WHERE p.id=? GROUP BY p.id', (id_,)))
     if not p:
         raise Loi('Không tìm thấy phiếu', 404)
     p['dong'] = rows(db.execute(f"""SELECT d.id,d.ma,d.mau,d.size,d.goi_y,d.sl,d.ton,d.tb,d.ngay_het,{_VON} gia_von,COALESCE(NULLIF(s.ten,''),d.ma) ten
         FROM nh_dong d JOIN nh_phieu p ON p.id=d.phieu LEFT JOIN san_pham s ON s.ma=d.ma WHERE d.phieu=? ORDER BY d.id""", (id_,)))
+    if p['tt'] == 'nhap':
+        lam = _nguoi_lam(p)
+        p['duyet_chan'], p['sua_chan'] = _cau_chan(db, lam, uid), _cau_chan(db, lam | {uid}, uid)
+    del p['nguoi_sua']
     return p
 
 

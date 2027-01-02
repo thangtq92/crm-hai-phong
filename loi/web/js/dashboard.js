@@ -85,7 +85,7 @@ const Hinh = (() => {
     /* Việc sự cố giao cho quản lý, nên người bán xem khách đang có sự cố ở màn Khách hàng; phiếu xin giảm chỉ người duyệt mới có chỗ mở */
     const muc = [
       [c.su_co, rieng ? 'khách có sự cố' : 'sự cố đang xử lý', rieng ? man('khach', '?loc=su_co') : man('viec', '?kind=su_co'), 'do', 'canh'], [c.qua_han, 'việc quá hạn', man('viec', '?muc=qua_han') || bc('nhan-su', k), 'do', 'dong_ho'], [c.xin_giam, 'phiếu xin giảm giá', App.co('don_giam') ? man('viec') : '', 'do', 'tien'],
-      [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do', 'xe'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do', 'lui'], [c.chua_thu, rieng ? 'đơn bạn bán chưa thu tiền' : 'đơn chưa thu tiền', rieng && bc('doanh-so', k) || man('don', '?loc=chua_thu'), 'cam', 'tien', BD.tienGon(c.tien_chua_thu)], [c.cho_ck || 0, 'đơn chờ xác nhận chuyển khoản', man('don', '?loc=cho_ck'), 'cam', 'tien', BD.tienGon(c.tien_cho_ck || 0)],
+      [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do', 'xe'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do', 'lui'], [c.chua_thu, rieng ? 'đơn bạn bán chưa thu tiền' : 'đơn chưa thu tiền', rieng && bc('doanh-so', k) || man('don', '?loc=chua_thu'), 'cam', 'tien', BD.tienGon(c.tien_chua_thu)], [c.cho_ck || 0, rieng ? 'đơn bạn bán chờ xác nhận chuyển khoản' : 'đơn chờ xác nhận chuyển khoản', man('don', '?loc=cho_ck'), 'cam', 'tien', BD.tienGon(c.tien_cho_ck || 0)],
       [c.chua_giao, 'khách chưa giao ai', man('khach', '?owner=0'), 'xanh', 'khach'],
       ...c.khoa.map(u => [u.so, `khách của ${u.name} (đã khóa)`, man('khach', '?owner=' + u.id), 'xam', 'khoa']),
     ].filter(m => m[0]);

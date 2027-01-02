@@ -12,7 +12,7 @@ import statistics
 import time
 from collections import Counter
 
-from . import ban_do, core, don_pos, don_xl, nguon
+from . import ban_do, core, don_pos, don_xl, nguon, phieu_giam
 from .core import Loi, bay_gio, bo_dau, cong_ngay, hom_nay, nhat_ky, nho, one, rows
 from .doanh_so import CHUA_LEN, LUC_XONG
 from .don_pos import HAY_HOAN
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS don_chan(order_id INTEGER PRIMARY KEY, vi TEXT NOT NU
 """
 CHO, KHOA_MOC = 'Chờ giao', 'chan_hoan_tu'  # settings: giờ đơn đầu tiên được gửi khi đã có cửa này, mốc để so trước và sau
 KHOA_BAT = 'chan_hoan_bat'  # settings: true là đang chặn, không có thì tắt
-DAU_CHAN = 'Phải gọi xác nhận trước khi gửi'
+DAU_CHAN, DAU_GIU = 'Phải gọi xác nhận trước khi gửi', 'Chưa gửi được'
 CONG = dict(hay_hoan=50, thieu_dc=25, gia_cao=15, tinh=10, quen=-30)
 MUC = (('cao', 'Rủi ro cao', 60), ('nen', 'Nên gọi', 30), ('thap', 'Rủi ro thấp', 0))
 TEN_MUC = {k: t for k, t, _ in MUC}
@@ -37,6 +37,12 @@ _XA = re.compile(r'\b(phuong|xa|thi tran|tt|p|x|f)\b|\bp\d|,.*,')  # hoặc đ�
 
 class Chan(Loi):
     """Đơn bị chặn gửi, để màn hình biết mà mở hộp gọi xác nhận."""
+    goi = True
+
+
+class ChoDuyet(Chan):
+    """Đơn đổi hàng thu thiếu chưa được duyệt: gọi khách không gỡ được, phải có người duyệt."""
+    goi = False
 
 
 # ---------- Công tắc ----------
@@ -169,11 +175,16 @@ def tinh(db, ids):
 
 
 def kem(db, ds):
-    """Gắn d['rui_ro_gui'] vào các đơn chưa gửi của trang đang xem."""
-    r = tinh(db, [d['id'] for d in ds if d['status'] == CHO])
+    """Gắn d['rui_ro_gui'], và d['giu'] của đơn đổi thu thiếu chờ duyệt, vào các đơn chưa gửi của trang đang xem."""
+    cho = [d['id'] for d in ds if d['status'] == CHO]
+    r, giu = tinh(db, cho), phieu_giam.dang_giu(db, cho)
+    ai = phieu_giam.ai_duyet(db) if giu else ''
     for d in ds:
         if d['id'] in r:
             d['rui_ro_gui'] = r[d['id']]
+        if d['id'] in giu:
+            g = giu[d['id']]
+            d['giu'] = dict(phieu=g['id'], thieu=g['discount'], ly_do=g['ly_do'], tt=g['status'], chu=phieu_giam.cau_giu(g, ai))
 
 
 # ---------- Cửa trước khi gửi ----------
@@ -183,7 +194,15 @@ def cau_chan(db, oid):
     return f"{DAU_CHAN}: {', '.join(d['ly_chan'])}. Gọi khách rồi bấm Đã gọi xác nhận" if d and d['chan'] else ''
 
 
+def kiem_giu(db, oid):
+    """Đơn đổi thu thiếu chưa được duyệt thì chưa đi bước nào. Không theo công tắc chặn đơn dễ hoàn."""
+    g = phieu_giam.dang_giu(db, [oid]).get(oid)
+    if g:
+        raise ChoDuyet(f'{DAU_GIU}: {phieu_giam.cau_giu(g, phieu_giam.ai_duyet(db))}')
+
+
 def kiem(db, oid):
+    kiem_giu(db, oid)
     c = cau_chan(db, oid)
     if c:
         raise Chan(c)
@@ -191,6 +210,7 @@ def kiem(db, oid):
 
 def qua_cua(db, oid, uid):
     """Gọi trong giao dịch gửi đơn, trước khi đổi bước. Chặn thì ném Chan; đơn thuộc luật mà qua được thì ghi lại để đo."""
+    kiem_giu(db, oid)
     if not bat(db):
         return
     kiem(db, oid)
@@ -215,11 +235,16 @@ def tha(db, oid):
     _tha(db, oid)
 
 
-def _tha(db, oid=None):
+def tha_giu(db, oid):
+    """Đơn đổi thu thiếu vừa được duyệt: việc tạo đơn ở nơi bán chạy tiếp."""
+    _tha(db, oid, DAU_GIU)
+
+
+def _tha(db, oid=None, dau=DAU_CHAN):
     """oid None: mọi đơn đang giữ. Trả số đơn được chạy tiếp."""
     if not nguon.day_bat(db):
         return 0
-    n = db.execute("UPDATE pos_day SET tt='cho', hen=0, lan=0, loi='', luc=? WHERE (? IS NULL OR order_id=?) AND tt='loi' AND loi LIKE ?", (bay_gio(), oid, oid, DAU_CHAN + '%')).rowcount
+    n = db.execute("UPDATE pos_day SET tt='cho', hen=0, lan=0, loi='', luc=? WHERE (? IS NULL OR order_id=?) AND tt='loi' AND loi LIKE ?", (bay_gio(), oid, oid, dau + '%')).rowcount
     if n:
         nguon.danh_thuc_sau()
     return n

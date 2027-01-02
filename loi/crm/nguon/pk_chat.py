@@ -19,7 +19,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
-from .. import core, du_an, kho_anh
+from .. import core, du_an, kho_anh, rules
 from ..core import bay_gio, bo_dau, chuoi, rows
 from ..doanh_so import CHUA_LEN
 from . import cau_hinh, ghi_cau_hinh, lay_khoa, nhip_api, pancake as pc
@@ -542,8 +542,14 @@ def noi_nguoi(db, page_ten, ds):
     ap_nguoi(db, nv)
 
 
+def nguoi_lam(db, nv):
+    """Bảng ghép người Pancake với nhân viên, người đã khóa thì thay bằng người nhận bàn giao hoặc để trống. Bảng đã lưu giữ nguyên, mở khóa là về người cũ."""
+    thay = rules.nguoi_thay(db)
+    return {k: {**v, 'uid': thay.get(v.get('uid'), v.get('uid'))} for k, v in nv.items()}
+
+
 def ap_nguoi(db, nv):
-    db.executemany('UPDATE chat_hoi SET uid=? WHERE giao=? AND uid IS NOT ?', [(v.get('uid'), k, v.get('uid')) for k, v in nv.items()])
+    db.executemany('UPDATE chat_hoi SET uid=? WHERE giao=? AND uid IS NOT ?', [(v['uid'], k, v['uid']) for k, v in nguoi_lam(db, nv).items()])
 
 
 # ---------- Lượt kéo ----------
@@ -607,7 +613,7 @@ def _keo_page(p, ngay):
             except (KeyError, ValueError, TypeError, AttributeError):
                 logging.error('Pancake chat: có hội thoại không đọc được')
         with pc._ghi() as db:
-            nv = cau_hinh(db, MA + '_nv')
+            nv = nguoi_lam(db, cau_hinh(db, MA + '_nv'))
             for d in gon:
                 if d['cap_nhat'] >= tu or db.execute('SELECT 1 FROM chat_hoi WHERE id=?', (d['id'],)).fetchone():
                     ghi_hoi(db, d, nv)
