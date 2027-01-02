@@ -18,6 +18,8 @@ gui | [[Gửi duyệt]] | Xong thì bấm, gửi kèm kết quả.
 them | [[Thêm việc của tôi]] | Tự đề xuất một việc. Quản lý trực tiếp sẽ duyệt.
 :::
 
+Màn bày tối đa 100 việc đang mở. Còn nhiều hơn thì cuối danh sách có nút mở Bảng việc để xem đủ.
+
 ## Từ lúc nhận tới lúc xong
 
 1. Có việc mới thì chuông báo. Bấm [[Xem việc]], đọc phần Xong khi, rồi bấm [[Nhận việc]]. Chưa rõ thì viết bình luận hỏi lại.
@@ -26,7 +28,7 @@ them | [[Thêm việc của tôi]] | Tự đề xuất một việc. Quản lý 
 
 ### Phản hồi trong 30 phút
 
-Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hay hỏi lại đều tính là phản hồi. Còn 10 phút CRM nhắc một lần. Quá hạn thì ghi một lần chậm, quản lý xem được. Được giao từ ba việc của dự án trong một lượt thì chỉ có một chuông chung và không tính hạn phản hồi từng việc.
+Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hay hỏi lại đều tính là phản hồi. Còn 10 phút CRM nhắc một lần. Người giao đã nghỉ thì câu hỏi lại tới người duyệt thay. Quá hạn thì ghi một lần chậm, quản lý xem được. Được giao từ ba việc của dự án trong một lượt thì chỉ có một chuông chung và không tính hạn phản hồi từng việc.
 
 Bận họp, đi gặp khách nên không kịp thì báo quản lý, họ bỏ lần chậm đó được. Tháng này có lần chậm thì đầu màn hiện một dòng nhắc. Xem từng lần ở tab [[Phản hồi việc]].
 

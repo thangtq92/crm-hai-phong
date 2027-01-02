@@ -599,15 +599,21 @@ def _dat(v, doi, ds=None):
 
 
 def khoa_bu(ma):
-    """Dự án vừa mở: khóa nốt hồ sơ của những người bị khóa lúc nó đang tắt, gửi nốt tên và avatar đổi lúc đó."""
+    """Dự án vừa mở: khóa nốt hồ sơ của những người bị khóa lúc nó đang tắt, gửi nốt tên và avatar đổi lúc đó.
+    Lúc khóa không đếm được khách nên chưa hỏi giao cho ai: còn khách đứng tên thì báo người quản tài khoản."""
     for v in rows(nen.db().execute("""SELECT v.du_an_id,v.nguoi_id,d.ma,d.ten,t.ten ten_nguoi,t.anh,t.gioi FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id
             JOIN tai_khoan t ON t.id=v.tai_khoan_id WHERE d.ma=? AND v.cho_gui=1""", (ma,))):
         if not _dat(v, {'name': v['ten_nguoi'], 'anh': v['anh'], 'gioi': v['gioi']}):
             nen.db().execute('UPDATE thanh_vien SET cho_gui=0 WHERE du_an_id=? AND nguoi_id=?', (v['du_an_id'], v['nguoi_id']))
-    ds = rows(nen.db().execute("""SELECT v.du_an_id,v.nguoi_id,v.tai_khoan_id,d.ma,d.ten FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE d.ma=? AND v.cho_khoa=1""", (ma,)))
+    ds = rows(nen.db().execute("""SELECT v.du_an_id,v.nguoi_id,v.tai_khoan_id,d.ma,d.ten,t.ten ten_nguoi FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id JOIN tai_khoan t ON t.id=v.tai_khoan_id WHERE d.ma=? AND v.cho_khoa=1""", (ma,)))
+    n = nguoi_cua(ma) if ds else {}
+    if 'loi' in n:  # chưa trả lời: lượt gom số sau thử lại
+        return
     for v in ds:
-        if not _dat(v, {'active': 0}):
+        if not _dat(v, {'active': 0}, n['ds']):
             nen.db().execute('UPDATE thanh_vien SET cho_khoa=0 WHERE du_an_id=? AND nguoi_id=?', (v['du_an_id'], v['nguoi_id']))
+            if so := n['ds'][v['nguoi_id']].get('so_khach'):
+                thong_bao.bao('cong_ty', thong_bao.vai('chu', *QL), f"{v['ten']}: còn {so} khách đứng tên người đã khóa", f"{v['ten_nguoi']} bị khóa lúc dự án đang tắt nên chưa chọn được người nhận khách. Chia lại để khách có người chăm.", 'nhan-su', 'Mở Tài khoản', 'Tài khoản', khoa=f"khach-khoa:{v['du_an_id']}:{v['nguoi_id']}:{nen.hom_nay()}", muc='lam')
 
 
 def _con_khach(v):

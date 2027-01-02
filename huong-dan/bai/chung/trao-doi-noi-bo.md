@@ -196,5 +196,5 @@ Trưởng nhóm mở [[Thông tin nhóm]], chọn [[Tin hệ thống vào nhóm]
 Nhóm của một dự án chỉ nhận được tin của chính dự án đó.
 
 :::quan-ly
-Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa.
+Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa. Việc người khác đã giao cho họ trong nhóm vẫn nằm ở Việc của tôi và vẫn nhắc hạn, tới khi người giao đánh dấu xong hoặc thu hồi.
 :::

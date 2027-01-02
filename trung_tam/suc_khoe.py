@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import reduce
 from operator import add
 
-from . import an_ninh, bat_thuong, cho_mo, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, so_that, soi_tien_trinh, tep
+from . import an_ninh, bat_thuong, cho_mo, du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, so_that, soi_tien_trinh, tep, thong_bao
 from .nen import Loi, bay_gio, lui_ngay, route, tu_gio
 from .noi import nen_tep
 
@@ -367,6 +367,8 @@ def soi(x, c, toc, may):
     them('van_hanh', 'nguy' if tat else 'tot', 'Dự án đang chạy', f"{', '.join(tat)} đang không chạy" if tat else f"{sum(d['trang_thai'] == 'chay' for d in ds)} dự án đều chạy", 'Mở mục Dự án, bấm Mở lại. Vẫn hỏng thì xem Sổ lỗi.', 'du-an')
     doi = [f'{ten.get(m.ma, m.ma)} {m.doi - 1} lần' for m in list(du_an._may.values()) if m.doi > 2]
     them('van_hanh', 'canh' if doi else 'tot', 'Dự án tự dừng rồi mở lại', ', '.join(doi) if doi else 'Không có từ lần khởi động gần nhất', 'Xem Sổ lỗi quanh giờ dừng, thường do thiếu RAM hoặc lỗi mã.', 'so-loi')
+    muc, ct = thong_bao.tinh_trang()
+    them('van_hanh', muc, 'Vòng thông báo', ct, 'Nhờ kỹ thuật xem nhật ký máy chủ. Vòng đã dừng thì mở lại máy chủ.')
     s = so_loi.mo()
     try:
         mo_, tai = s.execute("SELECT COUNT(*),COALESCE(SUM(tt='tai_phat'),0) FROM su_co WHERE tt IN('moi','tai_phat') AND muc='loi'").fetchone()

@@ -3,7 +3,7 @@ Ai thấy việc nào vẫn theo giao_viec._loc. Chỉ đọc."""
 import re
 
 from . import giao_viec as G
-from . import muc_tieu, nen
+from . import muc_tieu, nen, viec_han
 from . import ns_nen as N
 from . import trao_doi as T
 from .nen import Loi, route, rows, so_nguyen
@@ -85,7 +85,7 @@ def tong(x):
     nay = N.nay()
     lui = lambda n: nen.lui_ngay(n, nay)[:10]  # noqa: E731
     s = x.db.execute(f"""SELECT COALESCE(SUM(v.tt<2),0) mo,COALESCE(SUM(v.tt<2 AND v.han<?),0) tre,COALESCE(SUM(v.tt<2 AND v.han=?),0) nay,COALESCE(SUM(v.tt=2),0) duyet,
-        COALESCE(SUM(v.tt=3 AND v.xong_luc>=?),0) xong_nay,COALESCE(SUM(v.tt=3 AND v.xong_luc>=?),0) xong,COALESCE(SUM(v.tt=3 AND v.xong_luc>=? AND SUBSTR(v.xong_luc,1,10)<=v.han),0) dung,COALESCE(SUM(v.tt<3 AND v.kq_id IS NOT NULL),0) co_kq,COALESCE(SUM(v.tt<3),0) dang
+        COALESCE(SUM(v.tt=3 AND v.xong_luc>=?),0) xong_nay,COALESCE(SUM(v.tt=3 AND v.xong_luc>=?),0) xong,COALESCE(SUM(v.tt=3 AND v.xong_luc>=? AND {viec_han.DUNG}),0) dung,COALESCE(SUM(v.tt<3 AND v.kq_id IS NOT NULL),0) co_kq,COALESCE(SUM(v.tt<3),0) dang
         FROM giao_viec v WHERE {dk}""", (nay, nay, nay, lui(29), lui(29), *ts)).fetchone()
     dem = lambda cot: dict(tuple(r) for r in x.db.execute(f"SELECT SUBSTR(v.{cot},1,10),COUNT(*) FROM giao_viec v WHERE {dk} AND v.{cot}>=? {'AND v.tt=3' if cot == 'xong_luc' else ''} GROUP BY 1", (*ts, lui(13))))  # noqa: E731
     tao, xong = dem('tao'), dem('xong_luc')

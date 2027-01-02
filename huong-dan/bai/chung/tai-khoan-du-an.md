@@ -66,6 +66,8 @@ luu | [[Lưu]] | Có dự án chưa lưu được thì CRM nói rõ là dự án
 Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chia sau]] thì khách vẫn đứng tên người đã nghỉ và chưa có ai chăm.
 :::
 
+Dự án đang tắt lúc bạn khóa thì CRM chưa đếm được khách ở đó. Khi dự án mở lại mà còn khách, Chủ hệ thống và Quản trị nhân sự nhận chuông để chia lại.
+
 Đặt lại mật khẩu cho ai thì ghi chú [nói chuyện riêng](noi-chuyen-rieng) cũ của người đó tạm khóa, tới khi người còn lại trong buổi bấm mở lại.
 
 Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn. Dự án nào đã tự khóa người đó từ trước thì vẫn khóa ở dự án ấy, CRM nói rõ tên. Muốn mở thì vào Cài đặt, mục Nhân viên của dự án đó.

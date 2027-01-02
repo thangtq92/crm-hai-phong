@@ -65,17 +65,21 @@ def _sua_duoc(u, v, cap, khoa=None):
     return v['giao'] == u['id'] or _duyet_duoc(u, v, cap, khoa)
 
 
+def _cac_nguoi_duyet(ds):
+    """{(người làm, người giao): [ai nhận chuông khi việc chờ duyệt]} cho cả danh sách, số câu truy vấn không theo số việc."""
+    khoa, kq = _da_khoa(), {}
+    tim = {v['ai'] for v in ds if v['giao'] == v['ai'] or v['giao'] in khoa}
+    tren = {r[0]: r[1] for r in N.db().execute(f"SELECT n.tai_khoan_id,q.tai_khoan_id FROM nhan_vien n LEFT JOIN phong p ON p.id=n.phong_id JOIN nhan_vien q ON q.id=COALESCE(n.quan_ly_id,p.truong_id) WHERE q.id<>n.id AND n.tai_khoan_id IN({','.join('?' * len(tim))})", [*tim])} if tim else {}
+    thay = [thong_bao.vai('lanh_dao'), thong_bao.vai('chu')] if any(not tren.get(i) or tren[i] in khoa | {i} for i in tim) else []
+    for ai, giao in {(v['ai'], v['giao']) for v in ds}:
+        ql = tren.get(ai)
+        kq[ai, giao] = [giao] if ai not in tim or giao != ai and giao not in khoa else [ql] if ql and ql not in khoa | {ai} else next((c for n in thay if (c := [i for i in n if i != ai])), [])
+    return kq
+
+
 def _nguoi_duyet(v):
     """Ai nhận chuông khi việc chờ duyệt."""
-    khoa = _da_khoa()
-    if v['giao'] != v['ai'] and v['giao'] not in khoa:
-        return [v['giao']]
-    n = N.cua({'id': v['ai']})
-    r = n and N.db().execute('SELECT q.tai_khoan_id FROM nhan_vien n LEFT JOIN phong p ON p.id=n.phong_id JOIN nhan_vien q ON q.id=COALESCE(n.quan_ly_id,p.truong_id) WHERE n.id=? AND q.id<>n.id', (n['id'],)).fetchone()
-    if r and r[0] and r[0] not in khoa | {v['ai']}:
-        return [r[0]]
-    con = lambda vai: [i for i in thong_bao.vai(vai) if i != v['ai']]  # noqa: E731
-    return con('lanh_dao') or con('chu')
+    return _cac_nguoi_duyet([v])[v['ai'], v['giao']]
 
 
 # ---------- Đưa ra màn ----------
@@ -123,13 +127,14 @@ def ds_viec(x):
 
 @route('GET', '/tt/api/viec/toi')
 def cua_toi(x):
-    """Việc của mình: đang mở, giao trong chat, chờ mình duyệt, kết quả mình đứng tên. xong_tuan gồm cả việc trong chat."""
+    """Việc của mình: đang mở, giao trong chat, chờ mình duyệt, kết quả mình đứng tên. xong_tuan gồm cả việc trong chat. mo tối đa 100 việc; mo_tong, tre_tong là tổng thật."""
     u, nay = x.user, N.nay()
     mo = hien(rows(x.db.execute(f'{COT} WHERE v.bo=0 AND v.ai=? AND v.tt<3 ORDER BY v.uu DESC,v.han,v.id LIMIT 100', (u['id'],))), u)
+    tong = x.db.execute('SELECT COUNT(*),COALESCE(SUM(tt<2 AND han<?),0) FROM giao_viec WHERE bo=0 AND ai=? AND tt<3', (nay, u['id'])).fetchone()
     t2 = _tuan(nay)[0]
     xong = x.db.execute('SELECT COUNT(*) FROM giao_viec WHERE bo=0 AND ai=? AND tt=3 AND xong_luc>=?', (u['id'], t2)).fetchone()[0] + viec_chat.xong_tu(u['id'], t2)
     phoi = hien(rows(x.db.execute(f"{COT} JOIN giao_viec_nguoi g ON g.viec_id=v.id AND g.loai='phoi' AND g.ma=? WHERE v.bo=0 AND v.tt<3 ORDER BY v.han,v.id LIMIT 50", (u['id'],))), u)
-    return {'mo': mo, 'phoi': phoi, 'cham': viec_phan_hoi.cua_toi(u['id']), 'chat': viec_chat.cua_toi(u['id']), 'cho_duyet': hien(cho_duyet(u), u), 'kq': muc_tieu.hien(muc_tieu.cua_nguoi([u['id']]), u), 'xong_tuan': xong, 'quan_ly': het(u) or bool(duoi(u)), 'nay': nay}
+    return {'mo': mo, 'mo_tong': tong[0], 'tre_tong': tong[1], 'phoi': phoi, 'cham': viec_phan_hoi.cua_toi(u['id']), 'chat': viec_chat.cua_toi(u['id']), 'cho_duyet': hien(cho_duyet(u), u), 'kq': muc_tieu.hien(muc_tieu.cua_nguoi([u['id']]), u), 'xong_tuan': xong, 'quan_ly': het(u) or bool(duoi(u)), 'nay': nay}
 
 
 def cho_duyet(u):
@@ -137,10 +142,7 @@ def cho_duyet(u):
     cap = () if het(u) else tuple(duoi(u))
     tu_giao = '1' if het(u) else f"v.ai IN({','.join('?' * len(cap))})"
     ds = rows(nen.db().execute(f'{COT} WHERE v.bo=0 AND v.tt=2 AND v.ai<>? AND (v.giao=? AND (v.hm_id IS NULL OR length(v.dv_duyet)=0) OR v.hm_id IS NOT NULL AND instr(v.dv_duyet,?) OR v.hm_id IS NULL AND (v.giao=v.ai OR v.giao IN(SELECT id FROM tai_khoan WHERE hoat_dong=0)) AND {tu_giao}) ORDER BY v.han,v.id LIMIT 100', (u['id'], u['id'], f",{u['id']},", *cap)))
-    ai = {}  # mỗi cặp người làm, người giao chỉ tìm người duyệt một lần
-    for v in ds:
-        if (v['ai'], v['giao']) not in ai:
-            ai[v['ai'], v['giao']] = _nguoi_duyet(v)
+    ai = _cac_nguoi_duyet(ds)
     return [v for v in ds if v['hm_id'] or u['id'] in ai[v['ai'], v['giao']]]
 
 

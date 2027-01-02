@@ -4,7 +4,7 @@ import datetime as dt
 import json
 import re
 
-from . import giao_viec, nen, thong_bao
+from . import giao_viec, nen, thong_bao, viec_phan_hoi
 from . import ns_nen as N
 from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
@@ -67,13 +67,15 @@ def _giao(b, ai):
         return 0, 0
     v, duoc = json.loads(b['viec']), _giao_duoc(u)
     han = (dt.date.fromisoformat(N.nay()) + dt.timedelta(days=v['so_ngay'])).isoformat()
-    so = ha = 0
-    for i in (i for i in ai if i in duoc):
+    so, ha, ai = 0, 0, [i for i in ai if i in duoc]
+    cho = viec_phan_hoi.han_san(ai)  # tính một lượt, trước khi giữ khóa ghi
+    for i in ai:
         with ghi() as d:
             uu = v['uu'] and not giao_viec._da_du(d, i, han)
             ha += bool(v['uu'] and not uu)
             id_ = chen(d, 'giao_viec', {'ten': b['tieu'], 'xong_khi': v['xong_khi'], 'han': han, 'uu': int(uu), 'duyet': v['duyet'], 'giao': u['id'], 'ai': i, 'tt': giao_viec.CHO, 'tao': bay_gio()})
             giao_viec._buoc(d, id_, u['id'], 'giao', ' '.join(t for t in (b['nd'], b['link']) if t))
+            viec_phan_hoi.them(d, 'phieu', id_, [i], u['id'], cho)
         thong_bao.bao('viec_moi', [i], f'Bạn có việc mới, hạn {giao_viec._ngay(han)}', b['tieu'] + (f"\n{b['nd']}" if b['nd'] else ''), f'muc-tieu?tab=toi&viec={id_}', 'Xem việc', u['ten'], khoa=f'viec-moi:{id_}', ban_tin=b['id'], muc=b.get('muc') or '')
         so += 1
     return so, ha
@@ -125,8 +127,9 @@ def xem_gui(x):
     moi, t = thong_bao.trang(x.q)
     dk, ts = ('', ()) if x.la('chu') else ('AND b.nguoi_gui=?', (x.user['id'],))
     tong = x.db.execute(f'SELECT COUNT(*) FROM tb_ban_tin b WHERE bo=0 {dk}', ts).fetchone()[0]
-    ds = rows(x.db.execute(f"""SELECT b.id,b.tieu,b.cho,b.hen,b.gui_luc,b.nhac_luc,b.xac_nhan,b.kieu,b.muc,b.lap,t.ten nguoi_gui,COUNT(i.id) tong,COALESCE(SUM(i.nhan<>'' OR i.xem<>'' OR i.doc<>''),0) da_nhan,
-        COALESCE(SUM(i.xem<>'' OR i.doc<>''),0) da_xem,COALESCE(SUM(i.doc<>''),0) da_doc,COALESCE(SUM(v.tt=3),0) xong,COALESCE(SUM(v.tt<2 AND v.bo=0 AND v.han<?),0) tre
+    con = 'i.id IS NOT NULL AND v.bo IS NOT 1'  # việc đã hủy không đếm, như bảng theo dõi
+    ds = rows(x.db.execute(f"""SELECT b.id,b.tieu,b.cho,b.hen,b.gui_luc,b.nhac_luc,b.xac_nhan,b.kieu,b.muc,b.lap,t.ten nguoi_gui,COALESCE(SUM({con}),0) tong,COALESCE(SUM({con} AND (i.nhan<>'' OR i.xem<>'' OR i.doc<>'')),0) da_nhan,
+        COALESCE(SUM({con} AND (i.xem<>'' OR i.doc<>'')),0) da_xem,COALESCE(SUM({con} AND i.doc<>''),0) da_doc,COALESCE(SUM(v.tt=3 AND v.bo=0),0) xong,COALESCE(SUM(v.tt<2 AND v.bo=0 AND v.han<?),0) tre
         FROM (SELECT * FROM tb_ban_tin b WHERE b.bo=0 {dk} ORDER BY b.gui_luc<>'',CASE WHEN b.gui_luc='' THEN b.hen END,b.id DESC LIMIT ? OFFSET ?) b LEFT JOIN tai_khoan t ON t.id=b.nguoi_gui
         LEFT JOIN tb_tin i ON i.ban_tin_id=b.id LEFT JOIN giao_viec v ON b.kieu='viec' AND v.id=CAST(SUBSTR(i.khoa,10) AS INTEGER)
         GROUP BY b.id ORDER BY b.gui_luc<>'',CASE WHEN b.gui_luc='' THEN b.hen END,b.id DESC""", (N.nay(), *ts, moi, (t - 1) * moi)))
@@ -211,5 +214,13 @@ def luu_mau(x):
 
 # ---------- Vòng nền ----------
 def hen_gio():
-    for b in rows(nen.db().execute("SELECT * FROM tb_ban_tin WHERE gui_luc='' AND bo=0 AND hen<=?", (bay_gio()[:16],))):
-        phat(b)
+    for b in rows(nen.db().execute("""SELECT b.*,COALESCE(t.hoat_dong,0) con_lam,COALESCE(t.ten,'') ten_gui FROM tb_ban_tin b LEFT JOIN tai_khoan t ON t.id=b.nguoi_gui
+            WHERE b.gui_luc='' AND b.bo=0 AND b.hen<=?""", (bay_gio()[:16],))):
+        _dung_lap(b) if b['lap'] and not b['con_lam'] else phat(b)
+
+
+def _dung_lap(b):
+    """Người hẹn tin lặp đã nghỉ: dừng hẳn, báo Chủ hệ thống một lần để ai còn cần thì hẹn lại bằng tên mình."""
+    if nen.db().execute("UPDATE tb_ban_tin SET bo=1 WHERE id=? AND gui_luc='' AND bo=0", (b['id'],)).rowcount:
+        nhat_ky(None, 'Dừng thông báo lặp', f"{b['tieu']}. {b['ten_gui']} không còn dùng CRM")
+        thong_bao.bao('cong_ty', thong_bao.vai('chu'), 'Đã dừng một tin lặp vì người hẹn đã nghỉ', f"{b['tieu']}\n{b['ten_gui']} đã hẹn, lặp mỗi {'ngày' if b['lap'] == 'ngay' else 'tuần'}. Còn cần thì hẹn lại.", 'gui-tb', 'Mở Gửi thông báo', 'Hệ thống', khoa=f"lap-dung:{b['id']}")

@@ -5,7 +5,7 @@ import datetime as dt
 import threading
 import time
 
-from . import du_an, nen, phan_luong, tai_khoan, toan_canh
+from . import du_an, nen, phan_luong, tai_khoan, toan_canh, viec_han
 from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
@@ -15,7 +15,7 @@ IT_LUOT, IT_VIEC, IT_CHI, IT_DON = 20, 10, 1_000_000, 10  # dưới mức này t
 MAT = ('sale', 'ads', 'cong', 'tra_loi', 'viec')
 KY = ('tuan', 'thang', 'thang_truoc')
 XEM_TIEN = ('chu', 'lanh_dao', 'ke_toan')
-_kho, _khoa = {}, threading.Lock()
+_kho, _khoa = {}, {}  # _khoa: mỗi kỳ một khóa, kỳ này đang hỏi dự án thì người xem kỳ khác không phải chờ
 
 
 def khoang(ky):
@@ -89,9 +89,9 @@ def _chuyen_can(ai, tu, den):
 
 
 def _viec_giao(ai, db, tu, den):
-    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã xong. Đúng hạn tính theo lúc người làm báo xong, không bắt họ chịu thời gian chờ duyệt."""
-    return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute("""SELECT ai,COUNT(*),SUM(tt=3 AND substr(COALESCE((SELECT MAX(luc) FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.viec='xong'),xong_luc),1,10)<=han)
-        FROM giao_viec v WHERE bo=0 AND han BETWEEN ? AND ? AND (tt=3 OR han<?) AND id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
+    """Việc được giao ở Trung tâm có hạn trong kỳ: đã tới hạn hoặc đã nộp. Đúng hạn tính như viec_han.py."""
+    return [('', None, ai.tk[r[0]]['ten'], [r[1], r[2]], r[0]) for r in db.execute(f"""SELECT v.ai,COUNT(*),SUM({viec_han.DUNG})
+        FROM giao_viec v WHERE v.bo=0 AND v.han BETWEEN ? AND ? AND (v.tt>=2 OR v.han<?) AND v.id NOT IN(SELECT phieu_id FROM viec_ngay_vuong) GROUP BY v.ai""", (tu, den, hom_nay())) if r[0] in ai.tk]
 
 
 def _tinh(db, ky):
@@ -140,9 +140,12 @@ def _tinh(db, ky):
 def tinh(db, ky):
     """Kết quả chung cả công ty, nhớ 2 phút. Chỉ đọc: phần che số tiền theo người xem nằm ở cua()."""
     k = (ky, hom_nay())
-    with _khoa:
-        if k in _kho and _kho[k][0] > time.monotonic():
-            return _kho[k][1]
+    co = lambda: (o := _kho.get(k)) and o[0] > time.monotonic() and o[1]  # noqa: E731
+    if kq := co():  # còn nhớ thì trả luôn, không qua khóa
+        return kq
+    with _khoa.setdefault(ky, threading.Lock()):
+        if kq := co():  # người trước vừa tính xong
+            return kq
         kq = _tinh(db, ky)
         _kho.clear() if len(_kho) > 6 else None
         _kho[k] = (time.monotonic() + NHO, kq)
