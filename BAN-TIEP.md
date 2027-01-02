@@ -1,8 +1,9 @@
-# 14.7: chênh lệch giảm giá Msmile có lũy kế theo kỳ; kèm 14.6 Dashboard Msmile có phần Quản trị; 14.5 số theo kỳ 15 tới 14; 14.4 nhóm khách ở Việc hôm nay; 14.3 link tới màn vừa đổi; 14.2 màn Điều hành, Số liệu; 14.1 lương không đổi khi sửa ca sau chốt công; 14.0 chênh lệch giảm giá
+# 14.8: Msmile mua 5 bộ giảm 15%, từ 6 bộ mới 20%; kèm 14.7 lũy kế chênh lệch giảm giá; 14.6 Dashboard phần Quản trị; 14.5 số theo kỳ 15 tới 14; 14.4 nhóm khách ở Việc hôm nay; 14.3 link màn vừa đổi; 14.2 màn Điều hành, Số liệu; 14.1 lương giữ nguyên sau chốt công; 14.0 chênh lệch giảm giá
 
 Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới. Phần 14.5 chỉ thêm mốc chọn ngày, không đổi cách tính.
 
 **Cập nhật**
+- Đơn hàng: ô Chênh lệch giảm giá tính lại theo quy định mới. 1 bộ giảm 5%, 2 và 3 bộ 10%, 4 và 5 bộ 15%, từ 6 bộ 20%. Đơn 5 bộ giảm 20% nay bị tính là giảm quá. Số của các ngày trước và lũy kế cũng tính lại theo mức này. [màn: don; dự án: msmile]
 - Đơn hàng: bấm ô Chênh lệch giảm giá thấy thêm Lũy kế của kỳ, cộng dồn từ ngày 15 tới ngày cuối đang xem. Sang kỳ mới thì tự đổi. Lọc theo nhân viên, Page thì lũy kế cũng theo. [màn: don; dự án: msmile]
 - Dashboard: người quản lý có thêm hàng ô số và việc nên xem trước ở đầu màn, phía dưới là báo cáo Hiệu quả sale, Chi phí ads, Hoa hồng ước tính, Đơn nợ chưa đi hàng, Mã bán chạy và Tiến độ tháng. Bấm ô số là xuống đúng báo cáo. [màn: dashboard; dự án: msmile]
 - Chọn ngày: Msmile có thêm Kỳ này và Kỳ trước, ghi rõ số kỳ. Kỳ chạy từ ngày 15 tới ngày 14 tháng sau, kỳ 11 là 15/12/2026 tới 14/01/2027. Có ở mọi màn có nút chọn ngày. [màn: don; dự án: msmile]

@@ -273,8 +273,8 @@ def don(i, kh, goc, giam, mon, st='Chờ giao', loai='Bán', ud=0, so=None, ship
 don(9001, 701, 675000, 67000, [('BD1', 1, 675000, 0)])                                  # 33.000
 don(9002, 701, 675000, 34000, [('BD1', 1, 675000, 0)])                                  # đúng quy định
 don(9003, 701, 1355000, 135500, [('BD1', 1, 675000, 0), ('BD2', 1, 680000, 0)])         # đúng 10%: cả hai giá đều 1.220.000
-don(9004, 702, 2700000, 540000, [('BD1', 4, 675000, 0)])                                # 15%, giảm 20%: 135.000
-don(9005, 702, 3375000, 675000, [('BD1', 5, 675000, 0), ('BD2', 1, 0, 1)])              # 5 bộ 20%, quà không đếm
+don(9004, 702, 3375000, 675000, [('BD1', 5, 675000, 0)])                                # 5 bộ 15%, giảm 20%: 2.869.000 - 2.700.000 = 169.000
+don(9005, 702, 4050000, 810000, [('BD1', 6, 675000, 0), ('BD2', 1, 0, 1)])              # 6 bộ 20%, quà không đếm
 don(9006, 702, 775000, 77500, [('BD1', 1, 675000, 0), ('LOT', 1, 100000, 0)])           # món khác không đếm là bộ: 736.000 - 698.000 = 38.000
 don(9007, 702, 1000000, 0, [('BD1', 1, 1000000, 0)], ud=150000)                         # giảm qua combo cũng là giảm: 100.000
 don(9008, 702, 675000, 300000, [('BD1', 1, 675000, 0)], so=2)                           # còn món chưa khớp mã
@@ -294,7 +294,7 @@ db.commit()""")
     duong, mot = '/api/don/chenh_giam', f'tu={ngay}&den={ngay}'
     st, d = goi('quanly', f'{duong}?{mot}')
     man = goi('quanly', f'/api/don?{mot}')[1]
-    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo', 'thap')] == [33000 + 135000 + 38000 + 100000 + 33000 + 66000, 6, 11, 1, 1, 2], d)
+    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo', 'thap')] == [33000 + 169000 + 38000 + 100000 + 33000 + 66000, 6, 11, 1, 1, 2], d)
     ok('chênh giảm giá: doanh số bằng Doanh thu của màn, tỷ lệ đúng công thức', d['doanh_so'] == man['tinh']['doanh_thu'] > 0 and d['tl'] == round(d['tien'] / d['doanh_so'] * 100, 1) and d['canh'] is False, (d, man['tinh']))
     ok('chênh giảm giá: bấm ô trạng thái, ô Để lại số thì số giữ nguyên như các ô cạnh', all(goi('quanly', f'{duong}?{mot}&{k}')[1] == d for k in ('status=huy', 'status=cho', 'loc=de_so')))
     ok('chênh giảm giá: lọc theo mã, theo sale thì tính đúng phần đó', goi('quanly', f'{duong}?{mot}&ma_sp=LOT')[1]['tien'] == 38000 and goi('quanly', f'{duong}?{mot}&owner=2')[1]['tien'] == 33000)
@@ -312,7 +312,7 @@ db.commit()""")
 from unittest import mock
 from crm import du_an; du_an.nap_api()
 from da import chenh_giam as c
-assert [c.muc(n) for n in range(9)] == [None, 5, 10, 10, 15, 20, 20, 20, 20]
+assert [c.muc(n) for n in range(9)] == [None, 5, 10, 10, 15, 15, 20, 20, 20]
 assert [tuple(c.ky_xem(d, n).values()) for d, n in (('2027-01-02', '2027-01-02'), ('', '2027-01-02'), ('2027-02-01', '2027-01-02'), ('2026-12-14', '2027-01-02'), ('2027-01-15', '2027-01-20'))] == [
     *[('Kỳ 11', '2026-12-15', '2027-01-02', '2027-01-14')] * 3, ('Kỳ 10', '2026-11-15', '2026-12-14', '2026-12-14'), ('Kỳ 12', '2027-01-15', '2027-01-15', '2027-02-14')]
 assert [c.tron(x) for x in (641250, 641499, 641500, 641550, 607500)] == [641000, 641000, 642000, 642000, 608000]

@@ -1,0 +1,60 @@
+[
+ {
+  "id": "qt-0201-muc-giam-5-bo",
+  "luc": "2027-01-02T12:22",
+  "phien": "Cloud 02/01, qt, mức giảm theo số bộ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-muc-giam-5-bo",
+  "tk": "qt",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Theo quy định: mua 1 bộ giảm 5%, 2 hoặc 3 bộ giảm 10%, 4 hoặc 5 bộ giảm 15%, 6 bộ giảm 20%. Từ thông tin này tính lại.",
+  "ket_qua": "Đơn 5 bộ tính theo mức 15% thay cho 20%, từ 6 bộ mới 20%. Áp cho cả số đang xem và lũy kế. Mới thử bằng đơn dựng.",
+  "van_de": "Quy định chưa nói 7 bộ trở lên.",
+  "giai_phap": "Từ 7 bộ trở lên giữ 20% như 6 bộ, báo lại chủ dự án.",
+  "phieu": {
+   "muc_tieu": "Tỷ lệ chênh lệch giảm giá tính đúng quy định chủ dự án vừa chốt",
+   "pham_vi": "Bảng mức giảm ở chenh_giam.py của Msmile",
+   "phai": [
+    "1 bộ 5%, 2 và 3 bộ 10%, 4 và 5 bộ 15%, từ 6 bộ 20%"
+   ],
+   "khong": [
+    "Đổi giá bán, doanh số, quyền, khai báo dự án",
+    "Đổi công thức tỷ lệ, cách làm tròn"
+   ],
+   "xong": [
+    "5 bộ giá gốc 3.375.000đ bán 2.700.000đ thì chênh 169.000đ",
+    "6 bộ giảm 20% thì chênh 0đ",
+    "Hộp chi tiết ghi 4 đến 5 bộ 15%, Từ 6 bộ 20%"
+   ],
+   "vi_du": "5 bộ 675.000đ: quy định còn 2.869.000đ, bán 2.700.000đ thì chênh 169.000đ"
+  },
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T12:22"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T12:22"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T12:22"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "14.8",
+  "loai_vd": "hieu",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "viec_nho": "Chỉ đổi một mốc trong bảng mức giảm, công thức giữ nguyên."
+ }
+]
