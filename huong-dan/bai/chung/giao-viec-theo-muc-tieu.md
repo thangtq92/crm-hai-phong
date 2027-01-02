@@ -123,7 +123,7 @@ Trưởng nhóm giao cho người mình quản lý trong hồ sơ nhân viên. G
 :::hinh gv-giao Phiếu giao một việc
 viec | [[Việc chính]] | Một việc cụ thể, làm xong trong vài ngày.
 ai | [[Người phụ trách chính]] | Một người nhận việc, báo xong và chịu hạn.
-phoi | [[Người phối hợp]] | Chọn bao nhiêu người cũng được, tối đa {{trung_tam/viec_nguoi.py:PHOI}}. Họ xem, bình luận, tích việc cần làm và gửi tệp.
+phoi | [[Người phối hợp]] | Chọn bao nhiêu người cũng được, tối đa {{trung_tam/viec_nguoi.py:PHOI}}. Họ xem, bình luận, tích việc cần làm và gửi tệp. Ai rời nhóm chat của việc thì không thấy mô tả và việc cần làm nữa.
 xong | [[Thế nào là xong]] | Điều nhìn vào là biết xong hay chưa. Phần này giúp đỡ cãi nhau nhất.
 buoc | [[Việc cần làm]] | Bấm Enter để thêm dòng, hoặc dán cả danh sách. Người làm tích từng dòng.
 con | [[Việc con]] | Việc lớn thì chia cho từng người, mỗi người một phần.

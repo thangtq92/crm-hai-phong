@@ -36,7 +36,7 @@ tick | Ô chọn | Đánh dấu những khách muốn gọi.
 Bấm [[Khách này mua gì]] để mở phần thống kê. Quản lý mở trên máy tính thì phần này đã mở sẵn. Trên điện thoại, bấm nút hình biểu đồ cạnh tên màn.
 
 :::hinh so-khai-mua Bấm vào size, màu hay mẫu để lọc danh sách bên dưới
-tien | [[Đã mua]] | Nhóm này đã mua bao nhiêu tiền, bao nhiêu người mua từ 2 lần.
+tien | [[Đã mua]] | Nhóm này đã mua bao nhiêu tiền, bao nhiêu người mua từ 2 lần. Nhiều đơn lên cùng một ngày là một lần mua, như Dashboard.
 size | [[Size]] | Size khách mua nhiều nhất.
 mau | [[Màu]] | Màu khách hay chọn.
 ma | [[Mẫu mua nhiều]] | Mẫu bán chạy trong nhóm này.
@@ -70,7 +70,7 @@ Chị Lan mua 5 đơn, lần cuối cách đây 48 ngày, hay chọn màu đen. 
 
 ## Kéo khách mua lần 2
 
-Thẻ [[Kéo mua lần 2]] gom khách mới mua đúng 1 đơn, cách đây {{du_an/msmile/api_khai_thac.py:KEO[0]}} đến {{du_an/msmile/api_khai_thac.py:KEO[1]}} ngày. Thẻ này còn cho biết mẫu nào, Page nào kéo được khách quay lại nhiều hơn. Trên điện thoại, bấm dòng [[Theo tháng, theo mẫu, theo Page]] để mở phần đó.
+Thẻ [[Kéo mua lần 2]] gom khách mới mua đúng 1 lần, cách đây {{du_an/msmile/api_khai_thac.py:KEO[0]}} đến {{du_an/msmile/api_khai_thac.py:KEO[1]}} ngày. Thẻ này còn cho biết mẫu nào, Page nào kéo được khách quay lại nhiều hơn. Trên điện thoại, bấm dòng [[Theo tháng, theo mẫu, theo Page]] để mở phần đó.
 
 :::do
 Mỗi sale có danh sách khách cần gọi trong ngày, kèm mẫu để mời.

@@ -73,7 +73,7 @@ Việc ai đó giao cho bạn trong nhóm chat hay nhắn riêng cũng hiện �
 
 - Làm xong thì bấm [[Đã xong]] ngay tại đây và ghi kết quả, không cần quay lại nhóm. Loại việc này không phải chờ duyệt.
 - Chưa rõ thì bấm [[Mở chat]], CRM đưa tới đúng tin giao việc để hỏi lại.
-- Đã rời nhóm thì việc vẫn ở đây, nhưng bạn không đọc được lời sửa và bình luận viết sau lúc rời. Làm xong thì báo người giao đánh dấu giúp.
+- Đã rời nhóm thì việc vẫn ở đây, nhưng bạn không đọc được lời sửa và bình luận viết sau lúc rời. Nếu bạn chỉ phối hợp thì mô tả, việc cần làm cũng không hiện nữa. Làm xong thì báo người giao đánh dấu giúp.
 
 Gói phần mềm chỉ có Chat, chưa có phần Mục tiêu và giao việc, thì vẫn mở phiếu từ chat, nhận việc, báo xong và duyệt được. Phiếu không có nút [[Sửa]], [[Thêm việc con]], Chia sẻ.
 

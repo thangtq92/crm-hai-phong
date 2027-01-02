@@ -7,7 +7,7 @@ Cần hỏi: có. Bản này đổi cách tính lương ngày lễ, tiền đố
 - Điểm nhân sự từ tháng 01/2027 tính theo hạn ban đầu, bỏ việc tự giao cho mình. Kỳ cũ giữ nguyên. [màn: nhan-su; dự án: trung-tam]
 - Làm thêm ngày lễ trùng ngày nghỉ tuần được 300% sau khi kế toán xác nhận, chưa xác nhận thì 200%. Tháng đã chốt không đổi. [màn: nhan-su; dự án: trung-tam]
 - Nhân sự sửa giờ ca của chính mình thì Chủ hệ thống duyệt. [màn: nhan-su; dự án: trung-tam]
-- Ngày nghỉ việc đã tới thì Chủ hệ thống nhận báo, 24 giờ sau tài khoản tự khóa. [màn: nhan-su; dự án: trung-tam]
+- Hết ngày làm việc cuối thì tài khoản tự khóa. Người đã ghi nghỉ từ trước bản này thì Chủ hệ thống nhận báo, 24 giờ sau mới khóa. [màn: nhan-su; dự án: trung-tam]
 - Trả hoa hồng đối tác cần người thứ hai xác nhận. Đối tác chấm dứt vẫn được trả khoản có trước ngày chấm dứt. [màn: gioi-thieu; dự án: trung-tam]
 - Giá, phiếu nhập kho do một người lập, người khác duyệt. Giá cũ vẫn bán tới khi giá mới được duyệt. [màn: san-pham; dự án: tat-ca]
 - Đổi hàng mà thu thiếu tiền chênh thì phải ghi lý do và chờ duyệt. [màn: don; dự án: msmile]
