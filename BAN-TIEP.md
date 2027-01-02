@@ -9,7 +9,7 @@ Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, k
 
 **Đã sửa lỗi**
 - Việc hôm nay, Lịch, Dashboard mở được ngay khi người khác đang lưu lâu, số việc quá hạn ở các màn bằng nhau. [màn: viec; dự án: an-cung, msmile, thezela; yêu cầu: YC-152, YC-202, YC-222, YC-223]
-- Bỏ ảnh trong Chat và trong ô giao việc không còn báo lỗi. [màn: chat-nb; dự án: trung-tam; yêu cầu: YC-186]
+- Bỏ ảnh trong Chat và trong ô giao việc không còn báo lỗi. [màn: chat-nb; dự án: tat-ca; yêu cầu: YC-186]
 - Nút Kiểm lại ở Sức khỏe hệ thống trả lời trong 10 giây. Lượt kiểm hỏng thì giữ số cũ và báo rõ. [màn: suc-khoe; dự án: trung-tam; yêu cầu: YC-198]
 
 **Lỗi phát hiện, chưa sửa**
