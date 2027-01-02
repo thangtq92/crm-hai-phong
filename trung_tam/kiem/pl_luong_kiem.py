@@ -121,7 +121,7 @@ with May(0) as m:
     v = o(YC)
     kt('phiên im 20 phút: vẫn ở Đội đang làm nhưng không tính là có tin, có giờ tin cuối', (v['ngan'], v['song'], v['lam']) == ('dang', False, None) and v['tin'] <= luc(19) and xem()['song'] == 0 and q.get(P + '/dau-vao/nhip')[1]['dau'] != d1, v)
 
-    # ---------- Bỏ dở: quá 24 giờ không có phần mã hay tin mới ----------
+    # ---------- Chưa ai làm: quá 3 giờ không có phần mã hay tin mới ----------
     from trung_tam import pl_git  # noqa: E402
     ma_co = lambda nhanh, loi='', phut=1: json.dumps({'nhanh': nhanh, 'loi': loi, 'luc': luc(phut)})  # noqa: E731
     dat_ma = lambda **k: c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, ma_co(**k)))  # noqa: E731
@@ -130,23 +130,34 @@ with May(0) as m:
     c.execute('UPDATE pc_phien SET nhan=?', (luc(25 * 60),))
     c.execute('UPDATE pc_luong SET luc=?,tu=?', (luc(25 * 60), luc(25 * 60)))
     dat_ma(nhanh={}, loi='Chưa đọc được')
-    kt('chưa đọc được kho mã thì không kết luận bỏ dở', o(YC)['ngan'] == 'dang', o(YC))
+    kt('từng có tin mà chưa đọc được kho mã thì không kết luận là không ai làm', o(YC)['ngan'] == 'dang', o(YC))
     dat_ma(nhanh={})
     v = o(YC)
-    kt('im quá 24 giờ, không có phần mã: sang Bỏ dở, tách khỏi Đội đang làm', (v['ngan'], v['ten_tt']) == ('bo', 'Bỏ dở') and '24 giờ' in v['ghi'] and khop(xem()), v)
+    kt('im quá 3 giờ, không có phần mã: sang Chưa ai làm, tách khỏi Đội đang làm', (v['ngan'], v['ten_tt']) == ('bo', 'Chưa ai làm') and '3 giờ' in v['ghi'] and khop(xem()), v)
     dat_ma(nhanh={'viec/qt-nut-tai-yc-77001': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M:%SZ')}})
     kt('nhánh của việc có phần mã 2 giờ trước: vẫn là Đội đang làm', o(YC)['ngan'] == 'dang', o(YC))
     dat_ma(nhanh={'viec/qt-nut-tai-yc-7700': {'sha': 'a', 'hon': 1, 'luc': '2026-12-31T00:00:00Z'}})
     kt('nhánh của mã khác gần giống thì không tính', o(YC)['ngan'] == 'bo', o(YC))
+    # Ca thật sáng 02/01/2027: 69 việc ghi Đội đang làm, 27 việc Đã chép lệnh, không việc nào có người làm
+    for i, tt, ph, ph_gui, nhan in ((77101, 'gui', 'https://claude.ai/code/session_01KhongAiLam', 120, 'bo'), (77102, 'gui', '', 120, 'bo'), (77103, 'gui', 'https://claude.ai/code/session_01DaDoc', 120, luc(60)), (77104, 'gui', '', 26 * 60, 'bo'), (77105, 'gui', 'https://claude.ai/code/session_01VuaGiao', 2, '')):
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,gui,phien,nhan,theo) VALUES(?,?,'tay',?,?,?,?,?,?,?,?)", (i, f'pl{i}', f'Việc ảo {i}', tt, luc(3000), luc(2900), luc(ph_gui), ph, nhan, ph))
+    dat_ma(nhanh={}, loi='Chưa đọc được')
+    nay = {i: o(f'YC-{i}')['ngan'] for i in range(77101, 77106)}
+    kt('giao hai giờ mà không có dấu vết nào thì không được đếm là đội đang làm, kể cả khi chưa đọc được kho mã', nay == {77101: 'bo', 77102: 'chep', 77103: 'dang', 77104: 'bo', 77105: 'dang'} and khop(xem()), nay)
+    kt('màn nhận đúng các việc đưa về được', sorted(i for i in xem()['bo'] if i > 77100) == [77101, 77104], xem()['bo'])
+    kt('đưa về Sẵn sàng giao: người không có quyền bị từ chối, việc còn người làm thì không đụng tới', a.post(P + '/dau-vao', {'viec': 've', 'ids': [77101]})[0] == 403 and q.post(P + '/dau-vao', {'viec': 've', 'ids': [77103, 77105]})[0] == 409 and o('YC-77103')['ngan'] == 'dang')
+    truoc = Gia.so
+    kt('đưa về Sẵn sàng giao: đúng việc, không tự mở phiên mới', q.post(P + '/dau-vao', {'viec': 've', 'ids': [77101, 77104, 77103]})[1] == {'so': 2} and {o('YC-77101')['ngan'], o('YC-77104')['ngan']} == {'san'} and o('YC-77103')['ngan'] == 'dang' and Gia.so == truoc and khop(xem()))
+    c.execute('DELETE FROM yc_muc WHERE id BETWEEN 77101 AND 77105')
     so_that = S.doc
     d_ = lambda ma, phut, nh='': dong(ma, 'dang', 'Việc thử ' + ma, phut=phut) | {'ma': nh, 'nguon': 'crm', 'van_de': '', 'giai_phap': ''}  # noqa: E731
     nen.DB_PATH = p
-    S.doc = lambda: [d_('qt-cu-lau', 40 * 60), d_('qt-moi-day', 90), d_('qt-co-nhanh', 40 * 60, 'viec/qt-co-nhanh')]
-    dat_ma(nhanh={'viec/qt-co-nhanh': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')}})
+    S.doc = lambda: [d_('qt-cu-lau', 40 * 60), d_('lc-phien', 40 * 60, 'claude/phien-dang-lam'), d_('lc-phien-cu', 40 * 60, 'claude/phien-cu'), d_('qt-moi-day', 90), d_('qt-co-nhanh', 40 * 60, 'viec/qt-co-nhanh')]
+    c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, json.dumps(json.loads(ma_co(nhanh={'viec/qt-co-nhanh': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')}})) | {'phien': {'claude/phien-dang-lam': {'sha': 'b', 'luc': luc(30)}, 'claude/phien-cu': {'sha': 'b', 'luc': ''}}})))
     kq = {v['ma']: v['ngan'] for v in L.gan(LT._mo()) if v['noi'] == 'so'}
     S.doc = so_that
     nen.nha()
-    kt('dòng sổ đang làm: cũ thì Bỏ dở, mới có tin hoặc nhánh còn đẩy mã thì vẫn đang làm', kq == {'qt-cu-lau': 'bo', 'qt-moi-day': 'dang', 'qt-co-nhanh': 'dang'}, kq)
+    kt('dòng sổ đang làm: cũ thì Chưa ai làm, mới có tin hoặc nhánh còn đẩy mã thì vẫn đang làm', kq == {'qt-cu-lau': 'bo', 'lc-phien': 'dang', 'lc-phien-cu': 'bo', 'qt-moi-day': 'dang', 'qt-co-nhanh': 'dang'}, kq)
     c.execute('DELETE FROM rieng WHERE khoa=?', (pl_git.KHOA,))
     if cu_ma:
         c.execute('INSERT INTO rieng VALUES(?,?)', (pl_git.KHOA, cu_ma[0]))
@@ -224,7 +235,7 @@ with May(0) as m:
         so_loi.BAN = ''
         ds = {v['ma']: v for v in V.gom() if v['ngan'] != 'ma'}
         kt('có ở cả sổ lẫn Duyệt việc thì một dòng; một dòng làm cho hai yêu cầu có đủ mã', set(ds) == {'lc-1-hai', 'lc-1-hoi', 'YC-4', 'lc-1-len', 'lc-1-vuong', 'YC-5', 'YC-6'} and ds['lc-1-hai']['cac_ma'] == ['YC-1', 'YC-2'], set(ds))
-        kt('mỗi việc đúng ngăn của nó', {k: v['ngan'] for k, v in ds.items()} == {'lc-1-hai': 'dang', 'lc-1-hoi': 'duyet', 'YC-4': 'san', 'lc-1-len': 'len', 'lc-1-vuong': 'vuong', 'YC-5': 'chep', 'YC-6': 'sau'}, {k: v['ngan'] for k, v in ds.items()})
+        kt('mỗi việc đúng ngăn của nó', {k: v['ngan'] for k, v in ds.items()} == {'lc-1-hai': 'bo', 'lc-1-hoi': 'duyet', 'YC-4': 'san', 'lc-1-len': 'len', 'lc-1-vuong': 'vuong', 'YC-5': 'chep', 'YC-6': 'sau'}, {k: v['ngan'] for k, v in ds.items()})
         kt('sổ ghi đang làm mà không có nhịp thì không tính là có tin', not ds['lc-1-hai']['song'] and ds['lc-1-hai']['tin'] and luc(543)[:16] <= ds['lc-1-hai']['tu'] <= luc(540)[:16], ds['lc-1-hai'])
         c.execute("INSERT INTO pc_phien VALUES('px','x','chay',1,0,1,?,?)", (luc(), luc()))
         c.executemany("INSERT INTO pc_luong VALUES('px',?,?,'viet',?,?,'')", [('a', 'Làm YC-2', luc(3), luc(3)), ('b', 'Làm YC-50', luc(3), luc(3)), ('lc-1-vuong', 'Gỡ vướng', luc(3), luc(3)), ('d', 'Đội tự nhận YC-4', luc(3), luc(3)), ('e', 'Lượt cũ của YC-5', luc(600), luc(600))])

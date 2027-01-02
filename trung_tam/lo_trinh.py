@@ -132,7 +132,7 @@ def _mo():
     cac_ma: mã YC ghi trong dòng sổ, một dòng làm cho nhiều yêu cầu thì có đủ. tu: lúc bước cuối của dòng sổ xong, tức là lúc vào chặng đang đứng."""
     so = [d for d in map(S.da_len, S.doc()) if d['tt'] != 'xong' and d['kieu'] == 'yeu_cau']
     dang_lam = {int(m[3:]) for d in so if d['tt'] in DANG for m in d.get('duyet', [])}
-    muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
+    muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,nhan,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
     het = Y._da_xong() | dang_lam
     o_du_an = yc_tl_ghi.ids()  # đã duyệt thì nhân sự AI làm ở dự án, không vào hàng của đội phần mềm
     muc = [r for r in muc if r['id'] not in het and not (r['tt'] in ('hang', 'gui') and r['id'] in o_du_an)]
@@ -148,7 +148,7 @@ def _mo():
     da_co = {r['khoa'][3:] for r in nen.db().execute("SELECT khoa FROM yc_muc WHERE khoa LIKE 'so:%' LIMIT ?", (TOI_DA_MUC,))}
     ds = [{'tt': d['tt'], 'chu': d['hoi'], 'kq': d.get('ket_qua'), 'luc': d['luc'], 'noi': 'so', 'ma': d['id'], 'cac_ma': d.get('duyet', []), 'tu': max([d['luc'], *(b['luc'] for b in d.get('tien_trinh', []) if b.get('luc'))])}
           for d in so if d['tt'] in DANG or d['id'] not in da_co and d['id'] not in bo_so]
-    ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {}), **({'phien': r['phien']} if r['phien'] else {'ten_tt': CHEP} if r['tt'] == 'gui' else {})} for r in muc]
+    ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {}), **({'phien': r['phien'], 'nhan': r['nhan']} if r['phien'] else {'ten_tt': CHEP} if r['tt'] == 'gui' else {})} for r in muc]
     ds, xep = _gop(ds), list(DANG) + list(SAP)
     ds.sort(key=lambda d: xep.index(d['tt']))  # trong một trạng thái giữ thứ tự có sẵn: việc duyệt trước đứng trước
     return [{'nhom': 'dang' if d['tt'] in DANG else 'sap', 'ten_tt': (DANG | SAP)[d['tt']], 'mang': mang(d['chu']), **d} for d in ds]

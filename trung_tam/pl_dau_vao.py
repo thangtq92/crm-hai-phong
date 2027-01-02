@@ -2,6 +2,7 @@
 Không có bảng riêng: việc lấy từ lo_trinh._mo, ngăn và người đang giữ xếp ở pl_luong, đợt tái cấu trúc lấy từ ct_ke_hoach, phạm vi mã lấy từ bản đọc mã của cau_truc.
 Màn hỏi `/nhip` vài giây một lần, chỉ nhận về dấu; dấu đổi mới lấy lại danh sách.
 Đội đề xuất đoán theo chữ trong câu và theo số tệp của chức năng được nhắc tên. Đó là gợi ý cho Leader dự án, không phải lời duyệt."""
+import json
 import re
 import time
 
@@ -139,6 +140,7 @@ def danh_sach(ngan, mang, trang, moi, chon=()):
     return {'lo': lo, 'rieng': [Y.ma(i) for i in rieng], 'ds': ra, 'tong': len(loc), 'trang': trang, 'moi': moi, 'dang_xem': ngan, 'ngan': [{'k': k, 'ten': t, 'so': dem[k], 'chinh': c, 'lau': L.LAU.get(k, 0)} for k, t, c in L.NGAN],
             'song': sum(v['song'] for v in ds if v['ngan'] == 'dang'), 'xong': {'so': L.da_xong(), 'ngay': L.XONG_NGAY}, 'mang': cac, 'doc_ma': bool(d), 'dau': dau, 'luc': bay_gio(),
             'chon': [v['id'] for v in ds if v['ngan'] == 'san' and v['id'] in chon], 'chon_duyet': [v['id'] for v in ds if _duyet_duoc(v) and v['id'] in chon],
+            'bo': [v['id'] for v in ds if v['ngan'] == 'bo' and v['id']][:S.MOI_TOI_DA],
             'vai': {v['ma']: {'so': v['so'], 'ten': v['ten'], 'ngan': v['ngan'], 'nguoi': v['nguoi'], 'buoc': v['buoc'][0]} for v in DOI.VAI if v['so']}}
 
 
@@ -156,6 +158,15 @@ def giao(u, ids):
             cho.append(cho_sua(d, chu))
             dong.append(f"- {m}: cỡ {t['ten_co'].lower()}, {', '.join(t['vai'])}." + (f" Chức năng liên quan: {', '.join(c['ten'] for c in pv['cn'])}, {pv['tep']} tệp." if pv else '') + (' Hỏi chủ dự án trước khi đưa lên.' if t['hoi'] else ''))
     return r | {'chu': r['chu'] + '\n\nLàm theo .claude/commands/doi-ky-thuat.md. Đội máy gợi ý, Leader dự án đổi được nếu có lý do:\n' + '\n'.join(dong) + f"\nQuân số cho cả lượt: {B.cau(B.tinh(B.dem(doi_), B.tach(cho)))}."}
+
+
+def ve_hang(uid, ids):
+    """Đưa việc đã giao mà chưa ai làm về Sẵn sàng giao. Chỉ nhận việc đang ở đúng ngăn đó lúc bấm. Không tự giao lại, vì mỗi lần giao mở một phiên."""
+    con = {v['id'] for v in gom() if v['ngan'] == 'bo' and v['id']}
+    if not (ids := [i for i in ids if i in con]):
+        raise Loi('Các việc này không còn ở Chưa ai làm. Tải lại màn', 409)
+    lan = {str(r['id']): r['lan'] for r in nen.db().execute('SELECT id,lan FROM yc_muc WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),))}
+    return {'so': Y.dat(uid, ids, 'hang', lan)['so']}
 
 
 def _quyen(x):
@@ -195,6 +206,8 @@ def nhip(x):
 
 @route('POST', '/tt/api/phong-lap-trinh/dau-vao', vai=('chu',))
 def lam(x):
-    """{ids} -> {chu, so}: lệnh để tự dán, các việc chuyển sang Đã chép lệnh."""
+    """{ids} -> {chu, so}: lệnh để tự dán, các việc chuyển sang Đã chép lệnh. {viec: 've', ids} -> {so}: việc ở Chưa ai làm về lại Sẵn sàng giao."""
     _quyen(x)
+    if x.body.get('viec') == 've':
+        return ve_hang(x.user['id'], Y.cac_ma(x.body.get('ids'), S.MOI_TOI_DA))
     return giao(x.user, Y.cac_ma(x.body.get('ids'), GIAO_TOI_DA))
