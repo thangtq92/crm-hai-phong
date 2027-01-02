@@ -499,7 +499,9 @@ Mỗi việc là tiền AI cộng GitHub chia cho số yêu cầu đã xong tron
 Tháng có 2.600.000đ tiền AI, 500.000đ tiền GitHub, 100 việc xong và 250 lượt kiểm: mỗi việc 31.000đ, mỗi lượt kiểm 2.000đ.
 :::
 
-Ô ghi [[Chưa có số]] khi thiếu hóa đơn, tháng chưa có việc nào xong, hoặc CRM chưa đếm đủ lượt kiểm từ đầu tháng. CRM không ước thay. Tháng chưa hết thì số còn đổi.
+Ô ghi [[Chưa có số]] kèm lý do ngay bên dưới: thiếu hóa đơn, tháng chưa có việc nào xong, Sổ yêu cầu chưa ghi trọn tháng đó, hoặc CRM chưa đếm đủ lượt kiểm từ đầu tới cuối tháng. CRM không ước thay. Tháng đang chạy thì chưa có số mỗi lượt kiểm.
+
+Ô tiền chỉ nhận số đồng nguyên như 5000000 hoặc 5.000.000. Gõ kiểu khác thì CRM báo để bạn sửa, không tự đổi. Chọn một tháng đã nhập thì số cũ hiện sẵn để sửa tiếp.
 
 **Nhóm chat của đội:** lần đầu máy tự lập nhóm HPG - Phòng Công Nghệ, chủ dự án làm trưởng nhóm, cả 15 nhân sự AI vào và chào mọi người. Muốn dùng nhóm khác thì chọn nhóm rồi bấm **Dùng nhóm này**. Mỗi sáng sau 8:15 có một tin chia việc, ai mới vào nhóm được chào. Đội tự nhắn khi nhận việc, nhờ duyệt, trả lại, bị vướng, và một tin tổng kết sau 17:30. Mỗi việc một chủ đề. Tin của đội không rung điện thoại. Bấm **Rời nhóm** để tắt.
 

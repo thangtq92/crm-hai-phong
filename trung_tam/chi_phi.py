@@ -35,35 +35,75 @@ def _sau(th):
     return f'{n + t // 12}-{t % 12 + 1:02d}'
 
 
+def _vi_sao(h, th, viec, tu, n, m, du_dau, du_cuoi):
+    """Vì sao tháng này chưa chia được: (mỗi việc, mỗi lượt kiểm). '' khi chia được."""
+    gio = lambda t: f'{t[11:16]} {t[8:10]}/{t[5:7]}/{t[:4]}'  # noqa: E731
+    thieu = [ten for k, ten in (('ai', 'tiền AI'), ('github', 'tiền GitHub')) if h[k] is None]
+    so = f'{tu[8:10]}/{tu[5:7]}/{tu[:4]}'
+    viec_ = ('Chưa đọc được Sổ yêu cầu' if not tu else f'Sổ yêu cầu chỉ ghi từ {so}, tháng này chưa có Sổ' if th < tu[:7] else f'Sổ yêu cầu chỉ ghi từ {so}, chưa đủ cả tháng nên không chia' if th == tu[:7] and tu[8:10] != '01'
+             else 'Chưa nhập ' + ' và '.join(thieu) if thieu else '' if viec else 'Tháng này chưa có việc nào xong')
+    luot = ('Chưa nhập tiền GitHub' if h['github'] is None else 'Chưa đọc được lượt kiểm từ GitHub' if not m else f"Mới đếm được lượt kiểm từ {gio(m['tu'])}, chưa đủ từ đầu tháng" if not du_dau
+            else f"Mới đọc GitHub tới {gio(m['doc'])}, chưa qua hết tháng" if not du_cuoi else '' if n else 'Tháng này không có lượt kiểm nào')
+    return viec_, luot
+
+
+def mot_thang(th, h, viec, tu, luot, m, nay):
+    """Một dòng của bảng. viec null: tháng trước khi có Sổ. viec_tu, luot_toi: có khi số đếm chỉ gồm một phần tháng, khi đó không đem chia."""
+    h = h or {'ai': None, 'github': None, 'ghi_chu': '', 'phien': 0, 'luc': ''}
+    v = viec.get(th, 0) if tu and th >= tu[:7] else None
+    dau, du_viec = th + '-01T00:00:00', bool(tu) and tu <= th + '-01'
+    du_dau, du_cuoi = bool(m) and m['tu'] <= dau, bool(m) and m['doc'] >= _sau(th) + '-01T00:00:00'
+    k = luot.get(th, {'dat': 0, 'hong': 0}) if du_dau and m['doc'] > dau else None
+    n = k and k['dat'] + k['hong']
+    tong = None if h['ai'] is None or h['github'] is None else h['ai'] + h['github']
+    chia_v = v if du_viec else None
+    vi_viec, vi_luot = _vi_sao(h, th, v, tu, n, m, du_dau, du_cuoi)
+    return {x: h[x] for x in ('ai', 'github', 'ghi_chu', 'phien', 'luc')} | {
+        'thang': th, 'dang': th == nay[:7], 'tong': tong, 'viec': v, 'viec_tu': tu if v is not None and not du_viec else '', 'kiem': k, 'luot': n, 'luot_toi': m['doc'] if k and not du_cuoi else '',
+        'moi_viec': chia(tong, chia_v), 'ai_viec': chia(h['ai'], chia_v), 'gh_viec': chia(h['github'], chia_v), 'moi_luot': chia(h['github'], n) if du_cuoi else None, 'vi_viec': vi_viec, 'vi_luot': vi_luot}
+
+
 def bang(nay):
     """Mọi tháng từ tháng đầu có dữ liệu tới tháng này, mới nhất trước, và nguồn của từng con số."""
-    nhap, (viec, tu), luot, m = {r['thang']: r for r in rows(nen.db().execute('SELECT * FROM cp_thang'))}, viec_xong(), chi_phi_dem.theo_thang(), chi_phi_dem.moc()
+    nhap, (viec, tu), luot, m = {r['thang']: r for r in rows(nen.db().execute('SELECT * FROM cp_thang'))}, viec_xong(), chi_phi_dem.theo_thang(), _moc()
     dau, cac = min([nay[:7], *nhap, *viec, *luot]), []
     while dau <= nay[:7]:
         cac.append(dau)
         dau = _sau(dau)
-    ds = []
-    for th in reversed(cac):
-        h, v = nhap.get(th) or {'ai': None, 'github': None, 'ghi_chu': '', 'phien': 0, 'luc': ''}, viec.get(th, 0) if tu else None
-        du = bool(m) and m['tu'] <= th + '-01T00:00:00'
-        k = luot.get(th, {'dat': 0, 'hong': 0}) if du else None
-        n = k and k['dat'] + k['hong']
-        tong = None if h['ai'] is None or h['github'] is None else h['ai'] + h['github']
-        ds.append({x: h[x] for x in ('ai', 'github', 'ghi_chu', 'phien', 'luc')} | {'thang': th, 'dang': th == nay[:7], 'tong': tong, 'viec': v, 'kiem': k, 'luot': n,
-                  'moi_viec': chia(tong, v), 'ai_viec': chia(h['ai'], v), 'gh_viec': chia(h['github'], v), 'moi_luot': chia(h['github'], n)})
-    return ds, {'viec_tu': tu, 'kiem_tu': '' if not m or m['tu'] == chi_phi_dem.DAU else m['tu'], 'kiem_co': bool(m), 'kiem_het': bool(m) and m['tu'] == chi_phi_dem.DAU, 'kiem_toi': m['cuoi'] if m else ''}
+    het = bool(m) and m['tu'] == chi_phi_dem.DAU
+    return [mot_thang(th, nhap.get(th), viec, tu, luot, m, nay) for th in reversed(cac)], {'viec_tu': tu, 'kiem_tu': '' if not m or het else m['tu'], 'kiem_co': bool(m), 'kiem_het': het, 'kiem_toi': m['doc'] if m else ''}
+
+
+def _moc():
+    m = chi_phi_dem.moc()
+    return m and {**m, 'doc': m.get('doc') or m['cuoi']}
+
+
+def _thang(th):
+    if not isinstance(th, str) or not THANG.fullmatch(th) or not SOM <= th <= nen.hom_nay()[:7]:
+        raise Loi(f'Chọn tháng từ {SOM[5:]}/{SOM[:4]} tới tháng này')
+    return th
+
+
+def dang_luu(th):
+    """Số hóa đơn đang lưu của một tháng; chưa nhập thì trống, phiên 0."""
+    return one(nen.db().execute('SELECT thang,ai,github,ghi_chu,phien FROM cp_thang WHERE thang=?', (th,))) or {'thang': th, 'ai': None, 'github': None, 'ghi_chu': '', 'phien': 0}
 
 
 @route('GET', '/tt/api/phong-lap-trinh/chi-phi', vai=('chu',))
 def xem(x):
-    """?trang&moi (12, tối đa 60 tháng) -> {ds: [tháng], tong, trang, moi, nay, som, nguon}, xem DOC.md. Số nào thiếu thì null."""
+    """?trang&moi (12, tối đa 60 tháng) -> {ds: [tháng], dau: tháng mới nhất có số hóa đơn, không theo trang, tong, trang, moi, nay, som, nguon}, xem DOC.md. Số nào thiếu thì null.
+    ?thang=YYYY-MM -> {thang: số hóa đơn đang lưu của đúng tháng đó}, để nạp vào ô trước khi cho sửa."""
     _quyen(x)
+    if x.q.get('thang') is not None:
+        return {'thang': dang_luu(_thang(x.q['thang']))}
     trang, moi = so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 12, 'Số tháng')
     if moi > MOI_TOI_DA:
         raise Loi(f'Mỗi trang tối đa {MOI_TOI_DA} tháng')
     nay = nen.hom_nay()
     ds, nguon = bang(nay)
-    return {'ds': ds[(trang - 1) * moi:trang * moi], 'tong': len(ds), 'trang': trang, 'moi': moi, 'nay': nay[:7], 'som': SOM, 'nguon': nguon}
+    dau = next((r for r in ds if r['tong'] is not None), None) or next((r for r in ds if r['phien']), ds[0])
+    return {'ds': ds[(trang - 1) * moi:trang * moi], 'dau': dau, 'tong': len(ds), 'trang': trang, 'moi': moi, 'nay': nay[:7], 'som': SOM, 'nguon': nguon}
 
 
 def _tien(v, ten):
@@ -96,8 +136,9 @@ def nhap(x):
     _quyen(x)
     b = x.body if isinstance(x.body, dict) else {}
     th, phien, ghi_chu = b.get('thang'), b.get('phien'), '' if b.get('ghi_chu') is None else b['ghi_chu']
-    if not isinstance(th, str) or not THANG.fullmatch(th) or not SOM <= th <= nen.hom_nay()[:7]:
-        raise Loi(f'Chọn tháng từ {SOM[5:]}/{SOM[:4]} tới tháng này')
+    _thang(th)
+    if phien is None:
+        raise Loi('Chưa rõ bạn đang sửa bản nào của tháng này. Mở lại màn để nạp số đang có rồi sửa', 409)
     if type(phien) is not int or phien < 0 or not isinstance(ghi_chu, str) or len(ghi_chu) > 300:
         raise Loi('Ghi chú tối đa 300 chữ cái' if isinstance(ghi_chu, str) and len(ghi_chu) > 300 else 'Dữ liệu gửi lên chưa đúng, mở lại màn rồi nhập')
     return {'phien': luu(x.user['id'], th, _tien(b.get('ai'), 'Tiền AI'), _tien(b.get('github'), 'Tiền GitHub'), chuoi(ghi_chu, 300), phien)}

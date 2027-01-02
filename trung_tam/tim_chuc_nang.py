@@ -4,6 +4,7 @@ from . import goi_thue, huong_dan_quyen, man_du_an as M, nen, ns_nen, phan_luong
 from .nen import Loi, route, rows
 
 DAI, MUC, DONG, KEM = 120, 8, 24, .25  # độ dài câu hỏi; số chức năng, số dòng tối đa mỗi lần trả; kém kết quả đầu quá nhiều thì bỏ
+CAN_HO_SO = {'phieu-luong', 'ho-so-toi', 'noi-chuyen', 'cham-cong', 'don-tu'}  # có hồ sơ nhân viên mới có
 MO, CHUA, TAT, KHONG, HONG = 'mo', 'chua', 'tat', 'khong', 'hong'
 
 
@@ -44,6 +45,8 @@ class _TrungTam:
     def __init__(self, u):
         self.u, self.co, self.qt = u, set(tai_khoan.man_tt(u)), u['vai_he_thong'] != 'thanh_vien'
         self.ns, self.cm = ns_nen.cua_toi(u), tim_chi_muc.lay()
+        # Màn chỉ người giao việc có: chỉ nói với Chủ hệ thống khác, và chỉ khi đúng là thiếu vì thế
+        self.doi = set(tai_khoan.man_tt({**u, 'ten_dang_nhap': so_yeu_cau.NGUOI_XEM[0]})) - self.co if u['vai_he_thong'] == 'chu' and not goi_thue.LA_KHACH else set()
         self.biet = {m for v in ('lanh_dao', 'ke_toan', 'nhan_su') for m in tai_khoan.man_tt({**u, 'vai_he_thong': v})} if self.qt else set()
 
     def _the(self, q):
@@ -55,9 +58,22 @@ class _TrungTam:
         m = e['man']
         if m in self.co:
             return (MO, '') if self._the(e['quyen']) and (self.qt or m in self.cm['nd']) else None
-        if self.u['vai_he_thong'] == 'chu':
-            return None if so_yeu_cau.duoc_xem(self.u) or goi_thue.LA_KHACH else (CHUA, 'Chỉ người giao việc cho đội phát triển mở được màn này')
-        return (CHUA, 'Màn này ở khu Quản trị nhưng tài khoản của bạn chưa được mở, hỏi Chủ hệ thống.') if m in self.biet else None
+        if not goi_thue.loc_man([m]):  # công ty thuê không có màn này
+            return None
+        if vi := self._rieng(m):
+            return CHUA, vi
+        if m in self.doi:
+            return CHUA, 'Chỉ người giao việc cho đội phát triển mở được màn này'
+        # Màn có ở cả hai khu thì không chắc thiếu vì đâu, nên không nêu
+        return (CHUA, 'Màn này ở khu Quản trị nhưng tài khoản của bạn chưa được mở, hỏi Chủ hệ thống.') if m in self.biet and m in self.cm['qt'] - self.cm['nd'] else None
+
+    def _rieng(self, m):
+        """Màn của riêng từng người: thiếu vì hồ sơ nhân viên hoặc vì vai, cùng luật với ns_nen.man và noi_chuyen.man. '' khi không phải vì thế."""
+        if m == 'phieu-luong' and self.u['vai_he_thong'] == 'chu':
+            return 'Tài khoản Chủ hệ thống không có phiếu lương riêng.' + (' Lương của mọi người xem ở màn Bảng lương.' if 'bang-luong' in self.co else '')
+        if m == 'ho-so-toi' and self.ns['hr']:
+            return 'Tài khoản phụ trách nhân sự không có màn này. Hồ sơ của mọi người, kể cả của bạn, xem ở màn Nhân viên.'
+        return 'Tài khoản của bạn chưa gắn với hồ sơ nhân viên nào nên chưa có màn này, hỏi người phụ trách nhân sự.' if m in CAN_HO_SO and not self.ns['nv_id'] else ''
 
     def khu(self, m):
         """Màn có ở cả hai khu thì người quản trị mở ở Quản trị; khoi-dong.js tự chuyển nếu khu đó không hợp."""

@@ -93,6 +93,20 @@ with MayDuAn(0) as m:
     kt('chủ hệ thống không phải người giao việc: nói rõ vì sao chưa mở được', r and r[0]['tt'] == 'chua', r)
     kt('đường mở đúng khu: quản trị vào /admin, nhân viên vào trang làm việc', hoi(gd, 'tong quan')[0]['duong'] == '/admin#tong-quan' and hoi(a, 'don tu')[0]['duong'].startswith('/?o=1#don-tu'))
 
+    # Câu người kiểm độc lập nêu, hỏi bằng đúng vai hay hỏi câu đó: dòng đầu phải là màn đúng
+    VAI = ((a, 'em muốn xin về sớm', 'don-tu'), (a, 'hôm nay tôi phải gọi cho ai', 'viec'), (a, 'xem hoa hồng của tôi', 'phieu-luong'), (a, 'đơn hàng hôm nay', 'don'), (tn, 'xuất excel danh sách khách', 'khach'), (tn, 'tỷ lệ chốt đơn của sale', 'bao-cao'),
+           (hr, 'chấm công hôm nay của cả nhóm', 'bang-cong'), (hr, 'thêm người mới vào công ty', 'nhan-vien nhan-su'), (hr, 'khóa tài khoản người đã nghỉ việc', 'nhan-su'), (hr, 'hợp đồng lao động sắp hết hạn', 'nhan-vien'), (gd, 'công ty lãi hay lỗ', 'tong-quan'), (chu, 'xem lỗi của hệ thống', 'so-loi'))
+    sai = [(h, [x['man'] for x in hoi(n, h)[:3]]) for n, h, man in VAI if (hoi(n, h) or [{}])[0].get('man') not in man.split()]
+    kt('12 câu người kiểm nêu: hỏi bằng đúng vai thì dòng đầu đúng màn', not sai, sai)
+
+    # Lý do phải đúng với người hỏi; không chắc thì không nêu
+    def ly(n, cau, man):
+        return [x['vi'] for x in hoi(n, cau) if x['man'] == man]
+    kt('Chủ hệ thống hỏi phiếu lương, hồ sơ của tôi: không đổ cho đội phát triển', [('Tài khoản Chủ hệ thống không có phiếu lương riêng' in ly(chu, 'phiếu lương', 'phieu-luong')[0]), 'màn Nhân viên' in ly(chu, 'hồ sơ của tôi', 'ho-so-toi')[0]] == [True, True], [ly(chu, 'phiếu lương', 'phieu-luong'), ly(chu, 'hồ sơ của tôi', 'ho-so-toi')])
+    kt('nhân sự hỏi hồ sơ của tôi: chỉ sang màn Nhân viên, không nói khu Quản trị chưa mở', ['màn Nhân viên' in x and 'khu Quản trị' not in x for x in ly(hr, 'hồ sơ của tôi', 'ho-so-toi')] == [True], ly(hr, 'hồ sơ của tôi', 'ho-so-toi'))
+    kt('chưa có hồ sơ nhân viên thì nói đúng là vì chưa có hồ sơ', all(ly(la, x, m)[:1] and 'chưa gắn với hồ sơ nhân viên' in ly(la, x, m)[0] for x, m in (('phiếu lương', 'phieu-luong'), ('hồ sơ của tôi', 'ho-so-toi'), ('xin nghỉ phép', 'don-tu'))), ly(la, 'phiếu lương', 'phieu-luong'))
+    kt('câu về đội phát triển chỉ xuất hiện ở đúng các màn của đội', {x['man'] for h in HOI + ['phiếu lương', 'hồ sơ của tôi', 'sổ yêu cầu', 'phòng công nghệ', 'lộ trình phần mềm'] for x in hoi(chu, h) if 'đội phát triển' in x['vi']} <= {'van-hanh', 'phong-lap-trinh', 'so-yeu-cau', 'dac-ta', 'lo-trinh', 'phong-claude'})
+
     # Đổi tình trạng thì câu trả lời đổi theo
     c.execute("UPDATE thanh_vien SET mo=2 WHERE tai_khoan_id=? AND du_an_id=(SELECT id FROM du_an WHERE ma='an-cung')", (NS['tn']['id'],))
     r = {x['da']: x for x in hoi(tn, 'len don hang') if x['man'] == 'don'}

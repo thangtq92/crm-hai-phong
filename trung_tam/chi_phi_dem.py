@@ -3,7 +3,7 @@ GitHub chỉ trả mỗi lần một trang mới nhất, nên phải biết đã
 import json
 
 from . import nen
-from .nen import ghi
+from .nen import bay_gio, ghi
 
 KHOA, DAU = 'chi_phi_dem', '2000-01-01T00:00:00'  # DAU: đã đọc tới lượt đầu tiên của kho
 
@@ -13,14 +13,14 @@ def khoi_tao():
 
 
 def moc():
-    """{tu, cuoi, cu}: đếm liền mạch từ `tu` tới `cuoi`. cu: đoạn đếm trước lúc bị đứt, chờ nối lại. None khi chưa đếm lần nào."""
+    """{tu, cuoi, cu, doc}: đếm liền mạch từ `tu` tới `cuoi`, lượt mới nhất đã thấy. doc: lần cuối đọc trang mới nhất, tức là đã biết hết lượt tới giờ đó. cu: đoạn đếm trước lúc bị đứt, chờ nối lại. None khi chưa đếm lần nào."""
     r = nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (KHOA,)).fetchone()
     return json.loads(r[0]) if r else None
 
 
-def nhan(luot, dau, cuoi, het, lui=False):
+def nhan(luot, dau, cuoi, het, lui=False, doc=None):
     """luot: [(mã lượt, giờ bắt đầu, dat|hong)] của một trang; dau, cuoi: giờ lượt cũ nhất, mới nhất của trang; het: trang đã tới lượt đầu tiên của kho.
-    lui: trang đọc lùi về trước chỗ đã đếm. Đưa lại cùng trang không đếm hai lần."""
+    lui: trang đọc lùi về trước chỗ đã đếm. doc: giờ hỏi GitHub, không đưa thì là lúc này. Đưa lại cùng trang không đếm hai lần."""
     with ghi() as d:
         m = moc()
         dau = DAU if het else dau
@@ -34,6 +34,8 @@ def nhan(luot, dau, cuoi, het, lui=False):
             m.update(tu=min(m['tu'], dau), cuoi=max(m['cuoi'], cuoi))
         if m['cu'] and m['tu'] <= m['cu'][1]:
             m.update(tu=min(m['tu'], m['cu'][0]), cu=None)
+        if not lui:
+            m['doc'] = doc or bay_gio()
         d.executemany('INSERT INTO cp_kiem(id,tu,kq) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET tu=excluded.tu, kq=excluded.kq', luot)
         d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, json.dumps(m)))
 

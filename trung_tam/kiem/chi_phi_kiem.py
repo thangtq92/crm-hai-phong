@@ -3,7 +3,10 @@ Chạy: python3 -X utf8 -B trung_tam/kiem/chi_phi_kiem.py. Không gọi ra ngoà
 import datetime as dt
 import json
 import os
+import re
+import shutil
 import sqlite3
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +18,14 @@ A = '/tt/api/phong-lap-trinh/chi-phi'
 def viec(ma, luc, xong='', kieu='yeu_cau', tt='xong', buoc=None):
     return {'id': ma, 'luc': luc, 'phien': 'phiên thử', 'kieu': kieu, 'nguon': 'claude', 'nguon_ten': 'thử', 'nhom': 'kiem', 'tt': tt, 'hoi': 'a', 'ket_qua': 'b', 'van_de': 'c', 'giai_phap': 'd', 'xong_luc': xong, 'tk': 'lc', 'phat_sinh': 'không', 'bai_hoc': 'không',
             'tham_chieu': [{'ten': 'x'}], 'tien_trinh': buoc or [{'ten': 'Làm', 'luc': xong}]}
+
+
+def o_tien(cac):
+    """Chạy đúng hàm cphTien của màn: số đồng, None khi trống, 'LỖI' khi báo sai."""
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'pl-chi-phi.js'), encoding='utf-8') as f:
+        ham = re.search(r'^const cphTien = .*?^};', f.read(), re.S | re.M)[0]
+    r = subprocess.run(['node', '-'], input=ham + f"\nconsole.log(JSON.stringify({json.dumps(cac)}.map(x => {{ try {{ return cphTien(x, 'Tiền AI'); }} catch {{ return 'LỖI'; }} }})));", capture_output=True, text=True, encoding='utf-8', timeout=60)
+    return json.loads(r.stdout or 'null')
 
 
 with May(0) as m:
@@ -44,12 +55,30 @@ with May(0) as m:
     kt('sửa đúng phiên thì được, xóa trống một ô về chưa có số', q.post(A, DUNG | {'ai': None, 'phien': 1}) == (200, {'phien': 2}) and (lambda x: x['ai'] is None and x['tong'] is None and x['moi_viec'] is None and x['github'] == 500_000)(thang(q.get(A)[1], '2026-12')))
     kt('0 đồng là số thật, khác với để trống', q.post(A, DUNG | {'ai': 0, 'phien': 2})[0] == 200 and thang(q.get(A)[1], '2026-12')['tong'] == 500_000)
     q.post(A, DUNG | {'phien': 3})
-    SAI = [{'ai': -1}, {'ai': 1.5}, {'ai': '5'}, {'ai': True}, {'github': 10**11}, {'github': [1]}, {'thang': '2026-13'}, {'thang': '2099-01'}, {'thang': '2020-01'}, {'thang': None}, {'thang': "2026-12' --"}, {'phien': '4'}, {'phien': -1}, {'phien': None}, {'ghi_chu': 'a' * 301}, {'ghi_chu': {}}]
+    SAI = [{'ai': -1}, {'ai': 1.5}, {'ai': '5'}, {'ai': True}, {'github': 10**11}, {'github': [1]}, {'thang': '2026-13'}, {'thang': '2099-01'}, {'thang': '2020-01'}, {'thang': None}, {'thang': "2026-12' --"}, {'phien': '4'}, {'phien': -1}, {'ghi_chu': 'a' * 301}, {'ghi_chu': {}}]
     kt('số âm, số lẻ, chữ, quá lớn, tháng lạ, tháng chưa tới: từ chối, không đổi gì', [q.post(A, DUNG | {'phien': 4} | s)[0] for s in SAI] == [400] * len(SAI) and thang(q.get(A)[1], '2026-12')['phien'] == 4)
     kt('tháng mới mà để trống cả hai ô thì nhắc', q.post(A, {'thang': '2026-11', 'ai': None, 'github': None, 'ghi_chu': '', 'phien': 0})[0] == 400)
+    kt('không gửi kèm bản đang xem thì không cho ghi đè, số cũ còn nguyên', [q.post(A, {k: v for k, v in (DUNG | {'ai': 7} | s).items() if k != 'bo'})[0] for s in ({'phien': None}, {'phien': 0})] == [409, 409] and q.post(A, {k: v for k, v in DUNG.items() if k != 'phien'})[0] == 409 and thang(q.get(A)[1], '2026-12')['ai'] == 2_600_000)
+    kt('nạp được số đang có của đúng một tháng dù tháng đó ở trang khác; tháng chưa nhập thì trống, phiên 0', q.get(A + '?thang=2026-12&trang=9')[1] == {'thang': {k: v for k, v in DUNG.items()} | {'phien': 4}} and q.get(A + '?thang=2026-10')[1]['thang']['phien'] == 0 and [q.get(A + '?thang=' + t)[0] for t in ('2026-13', '2099-01')] == [400] * 2)
+    kt('người khác không nạp được số của một tháng', [m.nguoi(t).get(A + '?thang=2026-12')[0] for t in ('gd', 'hr', 'a')] == [403] * 3)
     nk = ' '.join(f'{a} {b}' for a, b in c.execute("SELECT viec,chi_tiet FROM nhat_ky WHERE viec LIKE '%chi phí%'"))
     kt('nhật ký có ghi ai sửa tháng nào nhưng không lộ số tiền', 'Tháng 12/2026' in nk and '2600000' not in nk and '2.600.000' not in nk, nk)
     kt('chia trang đúng, xin quá 60 tháng thì từ chối', len(q.get(A + '?moi=1')[1]['ds']) == 1 and q.get(A + '?moi=1&trang=2')[1]['ds'][0]['thang'] < r['nay'] and [q.get(A + s)[0] for s in ('?moi=61', '?trang=0', '?moi=x')] == [400] * 3)
+
+    q.post(A, {'thang': '2025-03', 'ai': 1, 'github': 1, 'ghi_chu': '', 'phien': 0})
+    r1, r2 = q.get(A + '?moi=3')[1], q.get(A + '?moi=3&trang=6')[1]
+    kt('ba ô đầu màn giữ tháng mới nhất có đủ hóa đơn, lật trang không đổi', r1['dau'] == r2['dau'] and r1['dau']['thang'] == '2026-12' and r2['ds'][0]['thang'] < '2026-01', (r1['dau'], r2['dau']))
+    c.execute("DELETE FROM cp_thang WHERE thang='2025-03'")
+
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'pl-chi-phi.js'), encoding='utf-8') as f:
+        js = f.read()
+    kt('ô tiền ở màn này không qua bộ lọc chung tự bỏ chữ, không cắt bớt chữ dán vào', 'o-tien' not in js and not re.search(r'name="\$\{k\}"[^>]*maxlength', js))
+    if shutil.which('node'):
+        SAI_TIEN = ['-5000', '5.000.000,50', '1,5 triệu', 'abc', '5.00', '5,000,000', '1e6', '5 000', '5.000.00', '9' * 12]
+        kt('gõ sai tiền thì báo, không tự đổi thành số khác', o_tien(SAI_TIEN) == ['LỖI'] * len(SAI_TIEN), o_tien(SAI_TIEN))
+        kt('gõ đúng thì ra đúng số, trống là chưa có hóa đơn', o_tien(['5000000', '5.000.000', ' 500 ', '0', '', '  ']) == [5_000_000, 5_000_000, 500, 0, None, None])
+    else:
+        print('  CHƯA KIỂM ô tiền: máy này không có node')
 
     # ---- Chia khớp số tính tay, trên sổ bịa ----
     S.NOI = os.path.join(m.tam, 'so')
@@ -69,9 +98,18 @@ with May(0) as m:
     kt('mỗi lượt kiểm = 500.000 / 12 = 41.667, 9 đạt 3 hỏng', (t['2026-12']['moi_luot'], t['2026-12']['kiem']) == (41_667, {'dat': 9, 'hong': 3}), t['2026-12'])
     C.luu(1, '2027-01', 900_000, 100_000, '', 0)
     C.luu(1, '2026-11', 900_000, 300_000, '', 0)
+    C.luu(1, '2026-10', 900_000, 300_000, '', 0)
     t = nhin()
     kt('tháng có hóa đơn mà chưa có việc xong, chưa có lượt kiểm: không chia', (t['2027-01']['tong'], t['2027-01']['viec'], t['2027-01']['moi_viec'], t['2027-01']['moi_luot']) == (1_000_000, 0, None, None), t['2027-01'])
-    kt('tháng chưa đếm đủ lượt kiểm từ đầu tháng thì là chưa có số; tiền mỗi việc vẫn chia', (t['2026-11']['luot'], t['2026-11']['moi_luot'], t['2026-11']['moi_viec']) == (None, None, 400_000), t['2026-11'])
+    kt('tháng chưa đếm đủ lượt kiểm từ đầu tháng thì là chưa có số, nói rõ vì sao', (t['2026-11']['luot'], t['2026-11']['moi_luot']) == (None, None) and 'chưa đủ từ đầu tháng' in t['2026-11']['vi_luot'], t['2026-11'])
+    kt('tháng Sổ chỉ ghi một phần: nói đếm từ ngày nào, không chia', (t['2026-11']['viec'], t['2026-11']['viec_tu'], t['2026-11']['moi_viec'], t['2026-11']['ai_viec'], t['2026-11']['gh_viec']) == (3, '2026-11-05', None, None, None) and '05/11/2026' in t['2026-11']['vi_viec'], t['2026-11'])
+    kt('tháng trước khi có Sổ: số việc là chưa có số, không phải 0, lý do là chưa có Sổ', (t['2026-10']['viec'], t['2026-10']['moi_viec']) == (None, None) and 'chỉ ghi từ 05/11/2026' in t['2026-10']['vi_viec'], t['2026-10'])
+    kt('tháng chia được thì không kèm lý do, tháng không chia được thì luôn có lý do', all(bool(x['vi_viec']) == (x['moi_viec'] is None) and bool(x['vi_luot']) == (x['moi_luot'] is None) for x in t.values()), t)
+    K.nhan([], '2026-12-12T08:00:00', '2026-12-12T08:00:00', False, doc='2026-12-20T09:00:00')
+    x = nhin()['2026-12']
+    kt('lần đọc GitHub cuối chưa qua hết tháng: mỗi lượt kiểm là chưa có số, vẫn nói đếm được mấy lượt tới lúc nào', (x['luot'], x['moi_luot'], x['luot_toi']) == (12, None, '2026-12-20T09:00:00') and '09:00 20/12/2026' in x['vi_luot'], x)
+    K.nhan([], '2026-12-12T08:00:00', '2026-12-12T08:00:00', False, doc='2027-01-01T00:00:00')
+    kt('đọc qua hết tháng thì chia được, dù cuối tháng không có lượt nào', nhin()['2026-12']['moi_luot'] == 41_667)
     so_loi.BAN = 'abc1234'
     kt('bản đã lên thì việc chờ lên bản được tính là xong, theo bước cuối có giờ', nhin()['2026-12']['viec'] == 8)
     so_loi.BAN = ''
@@ -88,7 +126,7 @@ with May(0) as m:
     K.nhan([('9', '2026-12-20T00:00:00', 'dat')], '2026-12-20T00:00:00', '2026-12-21T00:00:00', False)
     kt('đứt quãng thì biết là chưa đủ, cần đọc lùi từ chỗ đứt', K.can_lui('2026-12-01T00:00:00') == '2026-12-20T00:00:00' and K.moc()['cu'] == ['2026-12-10T00:00:00', '2026-12-12T00:00:00'])
     K.nhan([('5', '2026-12-15T00:00:00', 'dat')], '2026-12-11T12:00:00', '2026-12-20T00:00:00', False, lui=True)
-    kt('đọc lùi chạm đoạn cũ thì nối liền', K.moc() == {'tu': '2026-12-10T00:00:00', 'cuoi': '2026-12-21T00:00:00', 'cu': None}, K.moc())
+    kt('đọc lùi chạm đoạn cũ thì nối liền', {k: v for k, v in K.moc().items() if k != 'doc'} == {'tu': '2026-12-10T00:00:00', 'cuoi': '2026-12-21T00:00:00', 'cu': None}, K.moc())
     K.nhan([], K.DAU, K.DAU, True, lui=True)
     kt('đọc tới lượt đầu tiên của kho thì mọi tháng đều đủ', K.can_lui('2026-01-01T00:00:00') == '' and K.theo_thang() == {'2026-12': {'dat': 3, 'hong': 1}})
 
