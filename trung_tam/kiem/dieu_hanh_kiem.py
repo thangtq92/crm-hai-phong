@@ -35,8 +35,7 @@ def kt(ten, dung, ct=''):
     global so
     so += 1
     if not dung:
-        sai.append(ten)
-        print('  HỎNG ', ten, str(ct)[:700])
+        print('  HỎNG ', ten, str(ct)[:700], sai.append(ten) or '')
 
 
 def ng(n):
@@ -198,7 +197,6 @@ def chay():
     nen.db().execute('UPDATE du_an SET bat=1 WHERE id=2')
     TAT.clear()
     gom_het()
-
     # Từng nguồn hỏng, chậm
     cu = dict(D.NGUON)
     logging.disable(logging.CRITICAL)
@@ -225,8 +223,7 @@ def chay():
     while (d := xem())['phan']['khoa']['tt'] != 'ok' and time.monotonic() < het:
         time.sleep(.1)
     kt('nguồn chậm trả lời xong thì có số', d['phan']['khoa']['tt'] == 'ok')
-    D.CHO = cho_cu
-    D.NGUON['khoa'] = cu['khoa']
+    D.CHO, D.NGUON['khoa'] = cho_cu, cu['khoa']
     with D._khoa:
         D._kho[1, 'khoa'] = (time.monotonic() - 60, D._kho[1, 'khoa'][1] | {'lam': 77, 'luc': '2026-12-16T10:00:00'})
     d = xem()
@@ -236,6 +233,11 @@ def chay():
         time.sleep(.1)
     kt('tính lại xong thì thay số cũ', xem()['phan']['khoa']['lam'] != 77)
 
+    nen.db().execute("INSERT OR REPLACE INTO rieng VALUES('yc_gom_loi',?)", (json.dumps({'cau': 'x', 'luc': GIO[0]}),))
+    cu_ht, tc._he_thong = tc._he_thong, lambda x: {'muc': 'nguy', 'tot': 0, 'tong': 1, 'viec': [{'ten': 'Sao lưu Dự án Một', 'ct': 'x', 'muc': 'nguy', 'man': '#du-an'}]}
+    d, tc._he_thong = (moi(), xem())[1], cu_ht
+    kt('tài liệu yêu cầu đọc hỏng có cờ; mục máy chủ báo nguy lên danh sách', d['phan']['duyet']['doc_loi'] == GIO[0] and 'Sao lưu Dự án Một' in [v['ten'] for v in d['uu_tien']['ds'] + d['uu_tien']['con']], d['uu_tien'])
+
     # Mở màn này không được tính là đã mở Báo cáo sáng
     hom = ns_nen.gio().date().isoformat()
     nen.db().execute('INSERT OR REPLACE INTO bao_sang(ngay,tai_khoan_id,viec,thieu,luc) VALUES(?,?,?,?,?)', (hom, 1, json.dumps([{'da': 'ba', 'ten_da': 'Dự án Ba', 'loai': 'treo:cho', 'cau': 'Đơn để lâu', 'tien': 7 * TR, 'chu': 'đang treo', 'duong': '#a', 'nut': 'Mở', 'chua_chot': '', 'can': ''}]), '[]', GIO[0]))
@@ -244,8 +246,7 @@ def chay():
     kt('đọc được việc của Báo cáo sáng, giữ đúng số tiền', d['sang']['tt'] == 'ok' and d['sang']['viec'][0]['tien'] == 7 * TR, d['sang'])
     kt('không ghi là đã mở Báo cáo sáng', not BS._dong(1, hom)['mo_luc'], dict(BS._dong(1, hom)))
 
-    # Quyền
-    moi()
+    moi()  # quyền
     la = CHU | {'id': 2, 'ten_dang_nhap': 'chu-khac'}
     d = xem(la)
     kt('Chủ không giao việc cho đội: phần của đội ghi rõ không được xem, phần còn lại đủ', {k for k, v in d['phan'].items() if v['tt'] == 'khong'} == {'duyet', 'doi', 'ai_doi'} and d['phan']['thang']['tt'] == 'ok' and 'moi' not in d['phan']['duyet'], d['phan'])
@@ -265,7 +266,7 @@ try:
     ns_nen.khoi_tao()
     for m in (Y, BS, so_loi, KN, K, AI):
         getattr(m, 'khoi_tao', lambda: None)()
-    du_an.goi, K.CHO_DA = goi, 1
+    du_an.goi, K.CHO_DA, D._vua_mo = goi, 1, lambda ma: False  # coi như đã mở lâu; khoảng chờ vừa mở lại thử ở dieu_hanh_luat_kiem.py
     for m in [m for m in P.SO if not m.startswith('khop_')]:  # phép nhân sự, quyền có bài riêng
         P.SO.pop(m)
     du_an._khai.update({ma: {'ma': ma, 'ten': ten} for ma, (_, ten) in DU_AN.items()})
@@ -273,7 +274,6 @@ try:
 except Exception:  # noqa: BLE001
     traceback.print_exc()
     sai.append('dựng kho')
-
 
 if not sai:
     try:

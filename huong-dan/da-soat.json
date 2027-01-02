@@ -161,9 +161,9 @@
   "trung_tam/web/js/ns-diem-cai.js": "6de40d771a21"
  },
  "dieu-hanh-mot-man": {
-  "trung_tam/dieu_hanh.py": "f5e530a53338",
-  "trung_tam/dieu_hanh_chon.py": "13674809a92c",
-  "trung_tam/web/js/dieu-hanh.js": "e073f22e8122"
+  "trung_tam/dieu_hanh.py": "e4743ea45611",
+  "trung_tam/dieu_hanh_chon.py": "cbeeed3639ca",
+  "trung_tam/web/js/dieu-hanh.js": "6edf3d27ec27"
  },
  "do-cham-lai": {
   "loi/crm/bc_cham_lai_khach_hang.py": "17600c77b179",
@@ -618,7 +618,7 @@
  },
  "nhin-ca-cong-ty": {
   "trung_tam/web/js/tong-quan.js": "98370ab9ec8c",
-  "trung_tam/toan_canh.py": "4a57fe5449f3",
+  "trung_tam/toan_canh.py": "f31cb41fca22",
   "trung_tam/tai_khoan.py": "3f006e03fa5a",
   "trung_tam/web/js/vp-khung.js": "98a2fb34b408",
   "trung_tam/web/js/vp-phong.js": "9d0000c09770",

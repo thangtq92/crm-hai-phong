@@ -54,7 +54,7 @@ CRM không coi số chưa lấy được là 0. Bạn sẽ thấy:
 
 - Ô của dự án đó ghi [[Chưa có số]], kèm giờ của lần lấy gần nhất.
 - Dưới doanh số có dòng [[Chưa gồm đủ số của]] và tên dự án. Lúc này màn không ghi tăng hay giảm so với kỳ trước.
-- Dự báo hết tháng ghi chưa có, kèm dòng [[Chưa dự báo được cho]] dự án nào. Từ đầu tháng và mục tiêu vẫn hiện, kèm tên dự án chưa đủ số.
+- Dự báo hết tháng ghi chưa có, kèm dòng [[Chưa dự báo được cho]] dự án nào. Từ đầu tháng và mục tiêu vẫn hiện, kèm tên dự án chưa đủ số. Dự án đã đặt mục tiêu mà chưa có đơn nào cũng làm dự báo chung để trống, vì mục tiêu chung có tính cả dự án đó.
 - Biểu đồ [[Từng ngày]] có khung nét đứt ở ngày chưa đủ số. Bấm vào ngày đó để xem tên dự án còn thiếu.
 - Dự án đã tắt thì ghi đã tắt, không tính là thiếu số. Dự báo và mục tiêu tháng chỉ gồm dự án đang bật. Từ đầu tháng vẫn gồm phần dự án đó đã bán, nên có thêm dòng [[Của dự án đang bật]]: vòng tròn tính trên số này.
 - Người bán ở dự án không trả lời thì ghi [[Chưa lấy được số của]] dự án đó, không ghi Không bán hàng.

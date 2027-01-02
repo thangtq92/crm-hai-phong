@@ -29,7 +29,7 @@ da | Từng dự án | Vạch đứng là mục tiêu tháng.
 Bấm [[Cách xếp]] để xem ngay trên màn. Thứ tự là:
 
 1. Số liệu hỏng. Chỉ gồm dự án chưa gửi số và chỗ hai con số phải bằng nhau mà khác nhau. Số sai thì quyết sai, nên sửa trước.
-2. Việc đang chặn người dùng, như lỗi gặp hôm nay hoặc khóa kết nối bị từ chối.
+2. Việc đang chặn người dùng, như lỗi gặp hôm nay hoặc khóa kết nối bị từ chối. Mục [[Sức khỏe hệ thống]] báo nguy, như chưa có bản sao lưu, cũng ở nhóm này.
 3. Việc có số tiền, nhiều tiền đứng trước. Số tiền lấy nguyên từ Báo cáo sáng, Số liệu hoặc Tổng quan.
 4. Việc Số liệu báo phải xử lý ngay mà không kèm số tiền, như khách quá hẹn đã lâu.
 5. Việc đang chờ bạn.
@@ -42,15 +42,20 @@ Dự án B chưa gửi số từ 08:00. Câu đầu màn ghi chưa đủ số đ
 
 Chỗ vừa lệch có thể do số đang trên đường về. CRM chờ so lại rồi mới tính là sai, trong lúc đó ô [[Số đang lệch]] chỉ ghi thêm số chỗ đang chờ đồng bộ.
 
+Mỗi việc ghi giờ của số. Việc lấy từ Báo cáo sáng ghi giờ soạn. Việc về doanh số được tính lại lúc bạn mở màn, hết đúng thì tự bỏ.
+
 ## Khi nào CRM không kết luận
 
 - Có dự án chưa gửi số mới, hoặc chưa đủ ngày để dự báo.
+- Có dự án đã đặt mục tiêu mà chưa có đơn nào. Câu đầu màn nêu tên dự án đó, các dự án khác vẫn có dự báo riêng ở [[Từng dự án]].
 - Có dự án chưa đặt mục tiêu tháng. Đặt ở Tổng quan.
 - Tháng mới qua chưa tới {{trung_tam/dieu_hanh_chon.py:NGAY_IT}} ngày, dự báo còn lệch nhiều.
 
 ## Thấy Chưa có số
 
 Nghĩa là nguồn đó đang hỏng, đang chậm hoặc chưa có dữ liệu, không phải bằng 0. Lý do ghi ngay bên dưới, các phần khác vẫn xem bình thường. Bấm [[Lấy số mới]] để hỏi lại.
+
+Ghi [[Chưa đủ số]] là mới đọc được một phần. Ví dụ CRM chưa đọc được tài liệu yêu cầu thì có thể còn việc chờ duyệt mà màn chưa thấy. Dưới sáu ô và cuối mỗi khung có giờ lấy số.
 
 Phần [[Chưa có số để kết luận]] ở cuối màn ghi những điều CRM chưa đo được. Ví dụ hụt vì khâu gọi hay khâu chốt thì chưa có số để nói.
 
