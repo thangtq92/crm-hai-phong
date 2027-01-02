@@ -618,7 +618,8 @@ def ds_phep(x):
 
 @route('POST', '/tt/api/ns/phep')
 def sua_phep(x):
-    """viec: sua (nv_id, nam, so, ly_do) | rieng (nv_id, phep_nam; trống = theo mức chung) | chuan (phep_nam, tham_nien)"""
+    """viec: sua (nv_id, nam, so, ly_do) | rieng (nv_id, phep_nam; trống = theo mức chung; nam đang xem; van_luu) | chuan (phep_nam, tham_nien).
+    Mức riêng làm phép còn âm thì 409 kèm số âm và chưa lưu, gửi lại với van_luu=true mới lưu."""
     N.can_hr(x)
     b, viec, boi = x.body, x.body.get('viec'), x.user['id']
     if viec == 'chuan':
@@ -641,9 +642,13 @@ def sua_phep(x):
         raise Loi('Không tự sửa phép của mình được. Nhờ Chủ hệ thống', 403)
     if viec == 'rieng':
         v = None if b.get('phep_nam') in (None, '') else _nua(b.get('phep_nam'), 'Số phép năm', 0, 60)
+        nay = int(N.nay()[:4])
         with N.ghi() as d:
+            am = [(y, c) for y in sorted({nay, _nam(b.get('nam') or nay)}) if (c := N.phep(n | {'phep_nam': v}, y)['con']) < 0 and c < N.phep(n, y)['con']]
+            if am and b.get('van_luu') is not True:
+                raise Loi('Chưa lưu. Với mức này, ' + ', '.join(f"phép năm {y} của {n['ten']} âm {_so(-c)} ngày" for y, c in am) + ' vì số ngày đã duyệt và đang chờ nhiều hơn số được nghỉ', 409)
             nen.sua(d, 'nhan_vien', n['id'], {'phep_nam': v})
-        nen.nhat_ky(boi, 'Đổi số phép năm', f"{n['ten']}: {'theo mức chung' if v is None else _so(v) + ' ngày một năm'}")
+        nen.nhat_ky(boi, 'Đổi số phép năm', f"{n['ten']}: {'theo mức chung' if v is None else _so(v) + ' ngày một năm'}" + ''.join(f'. Vẫn lưu khi phép năm {y} âm {_so(-c)} ngày' for y, c in am))
         return
     nam, so, ly_do = _nam(b.get('nam')), _nua(b.get('so'), 'Số ngày cộng trừ', -60, 60), nen.chuoi(b.get('ly_do'), 200)
     if not so:

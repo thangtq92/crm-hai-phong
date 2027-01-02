@@ -209,7 +209,15 @@
       const doi = f.phep_nam !== (n.rieng != null ? NS.cong(n.rieng) : '');
       if (!f.so && !doi) throw new Error('Chưa có gì thay đổi');
       if (f.so && !f.ly_do) throw new Error('Ghi lý do cộng trừ phép');
-      if (doi) { await api.post(U + 'phep', { viec: 'rieng', nv_id: n.nv.id, phep_nam: f.phep_nam }); n.rieng = f.phep_nam === '' ? null : +f.phep_nam.replace(',', '.'); }
+      const rieng = van_luu => api.post(U + 'phep', { viec: 'rieng', nv_id: n.nv.id, nam, phep_nam: f.phep_nam, van_luu });
+      if (doi) {
+        try { await rieng(false); } catch (e) {
+          if (e.ma !== 409) throw e;
+          if (!await App.hoi('Phép còn sẽ bị âm, vẫn lưu?', { nut: 'Vẫn lưu', nguy: true, giaiThich: e.message + '.' })) throw new Error('Chưa lưu mức phép');
+          await rieng(true);
+        }
+        n.rieng = f.phep_nam === '' ? null : +f.phep_nam.replace(',', '.');
+      }
       if (f.so) await api.post(U + 'phep', { viec: 'sua', nv_id: n.nv.id, nam, so: f.so, ly_do: f.ly_do });
       App.toast('Đã lưu phép'); xong();
     },
