@@ -65,6 +65,7 @@ bo_kiem.append(('Trang hướng dẫn', B, r'trung_tam\kiem\huong_dan_kiem.py', 
 bo_kiem.append(('Trang hướng dẫn: ai đọc được bài nào', B, r'trung_tam\kiem\huong_dan_quyen_kiem.py', [], 0))
 bo_kiem.append(('Link từng màn, chặn Google', B, r'trung_tam\kiem\xem_man_kiem.py', [], 0))
 bo_kiem.append(('Kiểm tra dữ liệu', B, r'trung_tam\kiem\kiem_so_kiem.py', [], 0))
+bo_kiem.append(('Số liệu: so giữa các nơi, lệch thành việc', B, r'trung_tam\kiem\kiem_so_khop_kiem.py', [], 0))
 bo_kiem.append(('Kiểm dữ liệu quảng cáo Msmile', L, M + r'\kiem\kiem_so_qc.py', [], 1))
 bo_kiem.append(('Mọi màn Msmile cùng một nguồn số', L, M + r'\kiem\kiem_mot_nguon.py', [], 1))
 bo_kiem.append(('Thử mẫu quảng cáo, làm theo lời khuyên', L, M + r'\kiem\kiem_mau_qc.py', [], 1))

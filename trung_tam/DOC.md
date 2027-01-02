@@ -278,6 +278,12 @@ Mặc định tắt, khóa `hoi_tham` trong cài đặt hệ thống. Cách gi�
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
 
+## Số liệu (`kiem_so*.py`, màn `kiem-so`)
+- `kiem_so.py` chạy, lưu, lọc quyền. Phép khai ở `kiem_so_phep.py` (nhân sự, quyền, cấu hình) và `kiem_so_khop.py` (cùng một số ở hai nơi: `khop_gom`, `khop_ngay`, `khop_du_bao`, `khop_hom_nay`). Dòng của phép khớp có thêm `ngay` để xếp gốc chung.
+- GET `/tt/api/kiem-so` giữ dạng cũ, thêm: `du_an[].logo`; `ds[].con_nua` (phép của Trung tâm quá `TOI_DA` dòng); `goc: [{goc, da, ten, so, con:[{ma,ten,ct}]}]` chỉ gốc chưa gom có lệch bên dưới, `con` tối đa 20; `viec: [{goc, nguon: tt|da, da, ten_da, phep:[mã], nhom, yc, ten, tt, ten_tt, luc, khop: lúc máy thấy đã khớp hoặc '', duong: '' nếu người xem không vào được Duyệt việc}]`; `lich_su: [{ngay, so:[{da, nhom, n}], thieu:[mã dự án]}]` 14 ngày gần nhất, chỉ mức nguy và canh. Lãnh đạo chỉ nhận phần của dự án mình.
+- Việc tự tạo (`kiem_so_viec.py`, chỉ các nhóm trong `NHOM_VIEC`): `yc_muc` khóa `tay:ks#...`, ngăn `moi`. Nối gốc với việc ở dòng `kiem_so_viec` của bảng `rieng`, lịch sử ở `kiem_so_su`. Lượt đêm: kiểm lúc `GIO_CHAY` giờ, lập việc sau đó `SAU_DEM` phút để các dự án kiểm xong. Máy chủ khách thuê không tạo việc.
+- Câu việc chỉ lấy tên, mã phép, tên dự án, ngày, số đếm. Không đưa chữ của từng dòng (`ten`, `ct`) vào đó.
+
 ## Báo cáo sáng (`bao_cao_sang.py`, `bao_sang_chon.py`, màn `bao-sang`)
 - `soi()` nằm trong vòng của `thong_bao`, từ 7:30 ngày làm việc soạn cho mỗi Chủ hệ thống, Giám đốc một dòng `bao_sang` (khóa ngày + tài khoản, soạn xong không đổi). Mức mặc định `soan`: không gửi gì. Chủ hệ thống chọn `gui` thì thêm một tin chuông, chỉ gửi trước 12 giờ, tin không ghi số tiền.
 - Nguồn việc: Tổng quan 360 (doanh số giảm, quảng cáo dưới hòa vốn, dự báo thiếu mục tiêu tháng), `/noi-bo/viec-sang` của dự án, Kiểm tra dữ liệu mức nặng có số tiền. `xep()` giữ mỗi chuyện một dòng, bỏ khoản dưới `TOI_THIEU`, lấy `SO_VIEC` việc lớn nhất. Thêm nguồn mới: viết một hàm sinh `(loai, câu, tiền, chữ, đường, nút, ...)` rồi gọi ở `cua_nguoi`.

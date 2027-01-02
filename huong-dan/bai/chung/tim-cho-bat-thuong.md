@@ -4,7 +4,7 @@ hoi: Có đơn quên thu tiền, khách bị bỏ rơi hay số lệch mà mình
 tom: Mỗi đêm CRM tự soi tiền, đơn, kho, khách, phân quyền rồi xếp việc gấp lên trên. Bạn chỉ sửa từ trên xuống.
 ai: quanly, giam_doc, truong_nhom
 man: kiem-so
-tep: loi/web/js/kiem-so-chung.js, loi/web/js/kiem-so.js, loi/crm/api_kiem_so.py, loi/crm/kiem_so/__init__.py, trung_tam/kiem_so.py, trung_tam/kiem_so_phep.py
+tep: loi/web/js/kiem-so-chung.js, loi/web/js/kiem-so.js, loi/crm/api_kiem_so.py, loi/crm/kiem_so/__init__.py, trung_tam/web/js/kiem-so.js, trung_tam/kiem_so.py, trung_tam/kiem_so_phep.py, trung_tam/kiem_so_khop.py, trung_tam/kiem_so_viec.py
 tiep: doi-chieu-pos, vi-sao-so-khac-nhau, khach-bi-bo-quen
 ---
 Tiền thất thoát thường không nằm ở báo cáo, mà nằm ở vài đơn giao xong quên ghi thu, vài khách không ai gọi. Màn này tự đi tìm những chỗ đó thay bạn.
@@ -54,8 +54,28 @@ Bấm [[Đúng là vậy]], ghi một câu lý do. Dòng này thôi báo trong {
 - Phép chưa có nguồn số: chưa nối nơi có số đó, như chưa nối quảng cáo.
 
 :::quan-ly
-Chủ hệ thống và Giám đốc mở màn này ở phần quản trị thì thấy mọi dự án mình được xem, kèm phần nhân sự và cài đặt chung. Người thường chỉ mở được khi có quyền xem cả đội.
+Chủ hệ thống và Giám đốc mở màn [[Số liệu]] ở phần quản trị thì thấy mọi dự án mình được xem, kèm phần nhân sự và cài đặt chung. Người thường chỉ mở được khi có quyền xem cả đội.
 :::
+
+## Màn Số liệu ở phần quản trị
+
+Bốn ô trên cùng bấm được, bấm lại để bỏ:
+
+- [[Khớp]]: phép đã kiểm, không thấy lệch.
+- [[Lệch]]: phép có dòng cần xem.
+- [[Chưa kiểm được]]: chưa biết đúng hay sai. Dự án không trả lời cũng nằm ở đây.
+- [[Đã thành việc]]: việc CRM đã tạo từ chỗ lệch.
+
+Bấm tên dự án hoặc mảng số để lọc danh sách. Cột theo ngày chỉ có từ hôm CRM bắt đầu lưu.
+
+CRM còn so cùng một số ở hai nơi. Dự án quá {{trung_tam/kiem_so_khop.py:TRE}} phút chưa gom số thì các số lệch từ ngày đó xếp chung dưới một gốc. Xử lý gốc trước, số bên dưới tự khớp.
+
+## Chỗ lệch tự thành việc
+
+- Mức [[Cần xử lý ngay]] thành việc sau lượt kiểm đêm hoặc khi bấm [[Kiểm lại]]. Mức [[Cần chú ý]] phải còn nguyên qua hai lượt.
+- Chỉ lệch ở Giữa các nơi, Tiền và đơn, Kho và giá, Đồng bộ POS, Quảng cáo mới thành việc. Chăm khách, nhân sự, phân quyền, cấu hình thì người phụ trách tự xử lý theo cách ghi trong từng dòng.
+- Mỗi gốc một việc, mỗi lượt tối đa {{trung_tam/kiem_so_viec.py:MOI_LUOT}} việc. Việc nằm ở Duyệt việc, chờ chủ dự án duyệt mới làm.
+- Hết lệch thì CRM ghi giờ đã khớp vào việc. CRM không tự duyệt, không tự đóng, không tự sửa số.
 
 :::do
 Ô [[Cần xử lý ngay]] giảm dần từng tuần, và không loại nào nằm trên cùng quá hai ngày.

@@ -31,3 +31,12 @@
   .ks-than { padding: 12px 12px 6px; } .ks .bang.the td.dau-the { padding-right: 0 !important; } .ks-nut { justify-content: flex-start; } .ks-nut .nut, .ks-than > .nut { min-height: 44px; }
   .ks-dat ul { columns: 1; padding-inline: 14px; } .ks-dat summary { min-height: 48px; }
 }
+
+/* Màn Số liệu ở Trung tâm */
+.ks-logo { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-left: 4px; border-radius: 9px; object-fit: contain; background: var(--mat); color: var(--m1); font-style: normal; font-weight: 700; }
+.ks-loc { display: flex; align-items: center; gap: 10px; margin: -6px 0 12px; }
+.ks .ks-goc { border-left: 4px solid var(--do); }
+.ks-ds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; margin: 0; padding: 12px 18px 14px; border-top: 1px solid var(--vien); list-style: none; } .ks-ds b { display: block; font-weight: 620; } .ks-ds small { color: var(--chu-mo); }
+.ks-goc-duoi { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0 18px 14px; } .ks-goc-duoi small { color: var(--chu-mo); }
+.ks-viec { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; } .ks-viec > span { display: flex; align-items: center; gap: 8px; } .ks-yen .nut { flex: none; }
+@media (max-width: 860px) { .ks-ds { grid-template-columns: 1fr; padding-inline: 14px; } .ks-goc-duoi { flex-wrap: wrap; padding-inline: 14px; } .ks-loc { margin-top: 0; } .ks-loc .nut, .ks-viec .nut, .ks-yen .nut, .ks-goc-duoi .nut { min-height: 44px; } .ks-goc .ks-tieu, .ks-yen:has(.nut) { flex-wrap: wrap; } .ks-yen:has(.nut) .ks-ten { flex-basis: 100%; } }
