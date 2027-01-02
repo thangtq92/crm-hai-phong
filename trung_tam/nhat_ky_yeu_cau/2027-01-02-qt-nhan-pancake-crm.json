@@ -13,8 +13,8 @@
   "tt": "cho_len",
   "hoi": "Phát triển dự án MSmile: thêm 2 lựa chọn vào mục nhắn tin ở hồ sơ khách: Nhắn tin qua Pancake, Nhắn tin qua hội thoại trên CRM.",
   "ket_qua": "Nút Nhắn ở hồ sơ khách có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. Đã bấm thử ở 1280 và 390 với dữ liệu dựng ở kho tạm, chưa thử link Pancake với tài khoản thật.",
-  "van_de": "Mục mới và mục tìm cũ trùng ý nhau khi khách đã có hội thoại.",
-  "giai_phap": "Chủ dự án chọn: có hội thoại thì hai mục mới thay mục tìm cũ.",
+  "van_de": "Mục mới và mục tìm cũ trùng ý nhau khi khách đã có hội thoại. GitHub báo hỏng bài khoa_ket_noi, bản 13.6 trên main cũng hỏng đúng bài này nên chưa gộp được.",
+  "giai_phap": "Chủ dự án chọn: có hội thoại thì hai mục mới thay mục tìm cũ. Bài khoa_ket_noi chạy riêng ở phiên đạt 3 trên 3 lượt ở cả hai bản; nghi vòng lấy tin chạy nền chen vào lúc kiểm. Chưa sửa vì ngoài phạm vi, chờ chủ dự án.",
   "phieu": {
    "muc_tieu": "Từ nút Nhắn ở hồ sơ khách mở thẳng được đúng hội thoại của khách đó, trên Pancake hoặc ngay trong CRM.",
    "pham_vi": "Nút Nhắn trong hồ sơ khách, GET /api/khach/xem, bài kiểm và bài hướng dẫn liên quan.",
@@ -54,7 +54,7 @@
     "luc": ""
    }
   ],
-  "loai_vd": "hieu",
+  "loai_vd": "kiem",
   "phat_sinh": "Không có",
   "bai_hoc": "Menu trên điện thoại là hộp thoại, nút không có vai menuitem: script bấm thử phải tìm theo dialog.menu button.",
   "viec_nho": "Chỉ thêm hai mục vào một menu có sẵn và một trường đọc dùng lại phạm vi xem đã có, không đổi quyền hay dữ liệu."
