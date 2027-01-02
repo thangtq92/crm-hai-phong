@@ -865,7 +865,7 @@ ok('dòng duyệt 250.000 sửa thành 400.000: về chờ duyệt, nói rõ vì
 ok('chưa duyệt lại thì không đường nào đưa lên được', nhan_ban('10', ke_hoach=i, ngan_sach=400000)[0] == 400 and api('POST', 'len', dict(ids=[i], ma=ma()))[1]['xong'] == [] and not F.post)
 camp_('duyet', ids=[i], tt='duyet'); ok('duyệt lại thì hết lời nhắc và đưa lên được', q('SELECT tt,cho_lai FROM camp_ke_hoach WHERE id=?', i) == [('duyet', '')] and nhan_ban('10', 'KH', ke_hoach=i, ngan_sach=400000)[0] == 200)
 ra_ = {}
-for k_, v_ in dict(tk='TK2', page='Page 3', camp_goc='Camp khác').items():
+for k_, v_ in dict(ma='BD600', loai='ABO', tk='TK2', page='Page 3', camp_goc='Camp khác').items():
     i = kh(stt=3); camp_('sua', id=i, **{k_: v_}); ra_[k_] = dong_(i)['tt']
 i = kh(stt=3); camp_('sua', id=i, kieu='moi'); ra_['kieu'] = dong_(i)['tt']
 ok('đổi tài khoản, Page, camp gốc, bỏ camp gốc cũng về chờ duyệt', set(ra_.values()) == {'de_xuat'}, ra_)

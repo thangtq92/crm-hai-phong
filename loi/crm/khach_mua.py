@@ -7,6 +7,9 @@ Nhiều đơn lên cùng một ngày là một lần mua, như khối Số lần
 GIAO_BAN = "o.loai='Bán' AND o.status='Giao thành công'"
 NGAY_NHAN = "CASE WHEN o.delivered<>'' THEN o.delivered ELSE o.created END"  # đơn cũ không ghi ngày nhận thì lấy ngày lên đơn
 
+# Số lần mua của khách c ở dự án có cột so_don_mua: đếm theo ngày lên đơn, không có đơn nào mới lấy số gộp
+LAN_MUA = f"COALESCE(NULLIF((SELECT COUNT(DISTINCT substr(o.created,1,10)) FROM orders o WHERE o.customer_id=c.id AND {GIAO_BAN}),0),c.so_don_mua)"
+
 
 def co_cot(db, bang, cot):
     return any(r[1] == cot for r in db.execute(f'PRAGMA table_info({bang})'))

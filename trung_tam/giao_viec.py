@@ -89,13 +89,13 @@ COT = 'SELECT v.*,k.ten kq_ten FROM giao_viec v LEFT JOIN ket_qua k ON k.id=v.kq
 def hien(ds, u):
     cap, nay, them = duoi(u), N.nay(), viec_them.kem(ds, u['id'])
     ng = muc_tieu.nguoi({i for v in ds for i in (v['ai'], v['giao'], *them[v['id']]['phoi'])})
-    kq, noi, khoa = [], viec_dv.noi(ds), _da_khoa()
+    kq, noi, khoa, khuat = [], viec_dv.noi(ds), _da_khoa(), viec_them.khuat_ds(ds, u, cap)
     for v in ds:
         minh, duyet = v['ai'] == u['id'], _duyet_duoc(u, v, cap, khoa)
         lam = (['nhan'] if minh and v['tt'] == CHO else ['xong'] if minh and v['tt'] == LAM else ['duyet', 'tra'] if duyet and v['tt'] == DUYET else []) + (['sua', 'bo'] if v['tt'] < DUYET and _sua_duoc(u, v, cap, khoa) else [])
         if v['hm_id']:
             lam = viec_dv.nut(u, v)
-        kq.append({'da': noi[v['da_id']] | {'hm': v['hm_id']} if v['hm_id'] else None} | {k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam} | them[v['id']] | {'phoi': [ng[i] for i in them[v['id']]['phoi'] if i in ng]})
+        kq.append({'da': noi[v['da_id']] | {'hm': v['hm_id']} if v['hm_id'] else None} | {k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | ({'xong_khi': ''} if v['id'] in khuat else {}) | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam} | them[v['id']] | {'phoi': [ng[i] for i in them[v['id']]['phoi'] if i in ng]})
     return kq
 
 

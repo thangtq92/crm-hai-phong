@@ -5,7 +5,7 @@ import json
 from functools import lru_cache
 from itertools import groupby
 
-from crm import quyen, rules
+from crm import khach_mua, quyen, rules
 from crm.khach_cu import GOI_DUOC, NGHI_GOI, TIEN_TOI_DA, cach as _cach, diem_nhip
 from crm.core import Loi, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nho, route, rows
 
@@ -213,10 +213,11 @@ def _thong_ke(db, ds, loc, tu, nay):
     chac = [c for c in ds if c['so_don_mua'] and not c['xac_minh']]  # số đơn, số tiền cũ chưa chắc thì không lấy trung bình
     mua = [c for c in ds if c['so_don_mua']]
     don = sum(c['so_don_mua'] for c in chac)
+    nhieu = {r[0] for r in db.execute(f'SELECT c.id FROM customers c WHERE c.so_don_mua>1 AND {khach_mua.LAN_MUA}>1')}  # hai đơn cùng ngày là một lần mua, như Dashboard
     return dict(
         khach=len(ds), chua_giao=sum(c['owner_id'] is None for c in ds), da_mua=len(mua), tien=sum(c['tien_mua'] for c in ds),
         moi_don=round(sum(c['tien_mua'] for c in chac) / don) if don else None, bo_don=round(sum(c['so_bo'] for c in chac) / don, 2) if don else None,
-        mua_lai=sum(c['so_don_mua'] > 1 for c in mua), hoan_doi=sum(bool(c['so_hoan'] or c['so_doi']) for c in mua),
+        mua_lai=sum(c['id'] in nhieu for c in mua), hoan_doi=sum(bool(c['so_hoan'] or c['so_doi']) for c in mua),
         khong_mon=sum(c['id'] not in co_mon for c in mua),
         **{k: [dict(ten=t, **gon(g)) for t, g in sorted(d.items(), key=lambda x: (-x[1][0], x[0])) if g[0] > 0 or g[1]] for k, d in zip(CHIEU, gom)},
         thang=[dict(thang=t, **gon(g)) for t, g in thang.items()])
@@ -367,7 +368,7 @@ def lan_2(x):
     def bang(d, ten):
         return [{ten: k, **_ty_le(*v)} for k, v in sorted(d.items(), key=lambda kv: (-kv[1][0], kv[0]))]
     t = _ty_le(*chung)
-    keo = _xep(_goi_duoc(x, ' AND c.so_don_mua=1 AND c.mua_cuoi BETWEEN ? AND ?',
+    keo = _xep(_goi_duoc(x, f' AND c.so_don_mua>0 AND {khach_mua.LAN_MUA}=1 AND c.mua_cuoi BETWEEN ? AND ?',
                          [cong_ngay(nay.isoformat(), -KEO[1]), cong_ngay(nay.isoformat(), -KEO[0])]), nay)
     trang, hien = _trang(x, keo)
     return {

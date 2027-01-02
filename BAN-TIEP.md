@@ -13,7 +13,7 @@ Cần hỏi: có. Bản này đổi cách tính lương ngày lễ, tiền đố
 - Đổi hàng mà thu thiếu tiền chênh thì phải ghi lý do và chờ duyệt. [màn: don; dự án: msmile]
 - Msmile: đơn chờ xác nhận chuyển khoản có dòng riêng, không nằm trong Cần thu. [màn: don; dự án: msmile]
 - Giám đốc Msmile xem được mẫu quảng cáo. [màn: phan-tich; dự án: msmile]
-- Sửa ngân sách camp đã duyệt thì phải duyệt lại. Người làm video không tự duyệt video của mình. [màn: phan-tich; dự án: msmile]
+- Sửa ngân sách, mã hàng, tài khoản, Page của camp đã duyệt thì phải duyệt lại. Người làm video không tự duyệt video của mình. [màn: phan-tich; dự án: msmile]
 - Người bán đã khóa thì khách mới từ POS Cake về người nhận bàn giao, đơn vẫn đứng tên người bán. [màn: khach; dự án: tat-ca]
 - Hợp đồng, điều khoản đang cho khách xem mà sửa thì về nội bộ, người chia nhận chuông để xem lại. Chỉ người xem được giá trị mới chia hợp đồng. [màn: hop-dong; dự án: vinalift, eia]
 - Báo cáo tuần cho khách chỉ lấy số của tháng đã duyệt. [màn: bao-cao; dự án: vinalift, eia]
@@ -29,6 +29,7 @@ Cần hỏi: có. Bản này đổi cách tính lương ngày lễ, tiền đố
 - Quản lý dự án vẫn tự duyệt được video, kịch bản do mình làm. Chuyển video cho người khác rồi tự duyệt cũng chưa chặn.
 - Đổi tiền thẳng trên Facebook, đổi đơn thẳng trên POS Cake thì CRM chỉ thấy sau, không chặn được.
 - Chia lại khách chỉ làm được với tài khoản đã khóa.
+- Kế hoạch camp: đánh dấu Đã lên được cả với dòng chưa duyệt, có từ trước.
 - Người rời nhóm chat rồi vào lại thì đọc được cả lời nhắn lúc vắng mặt.
 - Đơn trả một phần bên POS Cake chưa trừ doanh số, chưa khóa số tháng cũ. Hai phần này nằm ở bản tiền đơn hàng, làm sau.
 - Nhóm chat: ba loại tin Việc ngày, Điểm việc, Tổng kết không ẩn lại tên dự án khi có người mới vào nhóm. Tin cũ quá 30 ngày cũng vậy.

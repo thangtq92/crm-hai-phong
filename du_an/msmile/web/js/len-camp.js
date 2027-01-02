@@ -102,7 +102,7 @@ Object.assign(_i, {
       <td class="ca-dong"><div class="qd-nut">${nutDong(r)}<button type="button" class="nut be phu" data-sua>Sửa</button>${r.tt === 'da_len' ? '' : html`<button type="button" class="nut-icon" data-xoa title="Xóa dòng" aria-label="Xóa ${r.ten_camp || r.ma}">${icon('dong')}</button>`}</div></td></tr>`;
     const dauMa = r => { const m = maTin(r.ma); return html`<tr class="qd-nhom qd-moi"><td colspan="5"><div>${icon('qd_moi')}<b>${r.ma}</b>${m ? html`<span class="so">ROAS kỳ <b>${rs(m.roas_ky)}</b></span><span class="so">3 ngày <b>${rs(m.roas3)}</b></span><span class="so">Doanh số kỳ <b>${gon(m.dt_ky)}</b></span>${m.hoan == null ? html`<span>Chưa có số hoàn</span>` : html`<span class="so ${m.hoan >= 15 ? 'qd-do' : m.hoan >= 10 ? 'qd-vang' : ''}">${m.hoan >= 15 ? icon('canh') : ''}Hoàn <b>${pt(m.hoan)}</b>${m.mau_nho ? ', ít đơn' : ''}</span>`}` : html`<span class="qd-vang">Mã này không còn trong nhóm nên lên, xem lại</span>`}</div></td></tr>`; };
     /* Số người bấm đang nhìn, ghi lúc vẽ bảng. d có thể mới hơn bảng, nên khi duyệt phải gửi đúng số này để máy chủ so */
-    let nhin = new Map(); const ghiNhin = r => nhin.set(r.id, { ma: r.ma, ngan_sach: r.ngan_sach, tk: r.tk, page: r.page, camp_goc: r.camp_goc });
+    let nhin = new Map(); const ghiNhin = r => nhin.set(r.id, { ma: r.ma, loai: r.loai, ngan_sach: r.ngan_sach, tk: r.tk, page: r.page, camp_goc: r.camp_goc });
     const veMoi = () => {
       nhin = new Map(); ds().forEach(ghiNhin);
       const n = ds().length, cho = choDuyet().length, ghi = (d.ghi_chu || []).filter(x => !x.startsWith('Số liệu mới đủ') && !x.includes('vượt mức')); vung('ghi').textContent = ghi.join('. '); vung('ghi').hidden = !ghi.length;

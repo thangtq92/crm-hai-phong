@@ -51,6 +51,14 @@ with May360(0) as m:
     for u, k in ((a, 'a'), (c, 'c'), (la, 'la')):
         roi(u, k, p)
     b.post(V + 'loi', {'id': v, 'nd': 'Tin 10:05 sau khi rời'})
+    m.crm("UPDATE giao_viec SET mo_ta='Mô tả mới',xong_khi='Xong kiểu mới' WHERE id=?", v)
+    b_muc = a.post(V + 'muc', {'id': v, 'viec': 'them', 'nd': 'Việc cần làm mới'})
+    r, ds_la = mot(la), str(la.get(T + 'viec?cua=phoi')) + str(la.get(T + 'viec/toi'))
+    kt('người phối hợp đã rời: mô tả, thế nào là xong, việc cần làm đổi sau đó đều không đưa', b_muc[0] == 200 and r[1]['khuat'] and not any(s in str(r) + ds_la for s in ('Mô tả mới', 'Xong kiểu mới', 'Việc cần làm mới')), r)
+    i_muc = mot(a)[1]['muc'][-1]['id']
+    kt('người phối hợp đã rời không sửa, không xóa được việc cần làm', r[1]['doi_muc'] is False and la.post(V + 'muc', {'id': v, 'viec': 'xoa', 'muc': i_muc})[0] == 403 and la.post(V + 'muc', {'id': v, 'viec': 'them', 'nd': 'x'})[0] == 403)
+    r = [mot(u)[1] for u in (a, c, gd)]
+    kt('người làm, người giao đã rời và Giám đốc vẫn đọc đủ để làm', all(x['mo_ta'] == 'Mô tả mới' and x['viec']['xong_khi'] == 'Xong kiểu mới' and x['muc'] for x in r), r)
     for u, k in ((a, 'người làm'), (c, 'người giao'), (la, 'người phối hợp')):
         r = mot(u)
         kt(f'{k} đã rời nhóm: vẫn mở được phiếu, đọc lời cũ, không thấy lời mới', r[0] == 200 and 'Lời lúc còn đủ người' in loi(u) and 'Tin 10:05' not in str(r[1]), r)

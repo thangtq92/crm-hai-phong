@@ -579,7 +579,7 @@ def _bao(chu):
     raise Loi(chu)
 
 
-DUYET_LAI = {'ngan_sach': 'ngân sách', 'tk': 'tài khoản', 'page': 'Page', 'camp_goc': 'camp gốc'}  # đổi một trong các mục này thì lời duyệt cũ không còn đúng
+DUYET_LAI = {'ma': 'mã hàng', 'loai': 'loại camp', 'ngan_sach': 'ngân sách', 'tk': 'tài khoản', 'page': 'Page', 'camp_goc': 'camp gốc'}  # đổi một trong các mục này thì lời duyệt cũ không còn đúng
 
 
 def khac_gi(cu, moi, muc=None):
@@ -655,7 +655,7 @@ def _khop_nhin(ds, thay):
     """thay: {mã dòng: các mục người bấm đang nhìn}. Có dòng đã đổi thì 409 kèm số mới, không dòng nào được duyệt."""
     if not isinstance(thay, dict):
         raise Loi('Số đang xem gửi lên chưa đúng. Tải lại rồi duyệt')
-    muc, lech = {'ma': 'mã hàng', **DUYET_LAI}, []
+    muc, lech = DUYET_LAI, []
     for r in ds:
         t = thay.get(str(r['id']))
         if not isinstance(t, dict):
