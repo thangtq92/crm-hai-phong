@@ -368,7 +368,7 @@ def _luu_ca(x):
                 doi.append(n['ten'])
                 chuyen.add(n['id'])
         if cu and cu['lich'] != lich:
-            chuyen |= {n['id'] for n in rows(d.execute('SELECT id,ca_id FROM nhan_vien WHERE nghi_viec=0')) if (n['ca_id'] if n['ca_id'] in ca else min(ca)) == id_}
+            chuyen |= {n['id'] for n in rows(d.execute('SELECT id,ca_id FROM nhan_vien')) if (n['ca_id'] if n['ca_id'] in ca else min(ca)) == id_}
         lai = DT.tinh_lai_ca(d, chuyen)
     khac = [] if cu else ['thêm mới']
     if cu and cu['ten'] != ten:

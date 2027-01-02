@@ -344,6 +344,14 @@ with May(8729) as m:
     kt('Chủ nhận một tin gộp mọi dự án', len(c_) == 1 and '3.500.000đ' in c_[0]['tieu'] and 'Dự án Hai: 500.000đ' in c_[0]['nd'], c_)
     g_ = tin(gd, 'tom_tat')
     kt('Giám đốc nhận một tin, chỉ cộng dự án mình tham gia', len(g_) == 1 and '3.000.000đ' in g_[0]['tieu'] and 'Dự án Thử' in g_[0]['nd'] and 'Dự án Hai' not in str(g_[0]) and '1 dự án' in g_[0]['nd'], g_)
+    that_, D.du_an.loai = D.du_an.loai, lambda ma: 'dich_vu' if ma == 'thu' else 'ban_le'
+    sql("UPDATE so_nay SET nay=json_set(nay,'$.dich_vu',json('{\"tong\":5,\"xong\":2}')) WHERE du_an_id=?", da['thu'])
+    sql("DELETE FROM tb_tin WHERE loai='tom_tat' AND tai_khoan_id=?", gd_id)
+    D.tom_tat('2026-12-28')
+    g_ = tin(gd, 'tom_tat')
+    D.du_an.loai = that_
+    sql("UPDATE so_nay SET nay=json_remove(nay,'$.dich_vu') WHERE du_an_id=?", da['thu'])
+    kt('Giám đốc chỉ tham gia dự án Dịch vụ thì nhận tiến độ, không có tiền', len(g_) == 1 and g_[0]['tieu'] == 'Tiến độ dự án' and 'xong 2 trên 5 hạng mục' in g_[0]['nd'] and 'đ.' not in g_[0]['nd'] and g_[0]['noi'] == 'Dự án của bạn', g_)
     kt('người khác không nhận số', not tin(a, 'tom_tat') and not tin(hr, 'tom_tat'))
     D.tom_tat('2026-12-30')
     kt('ngày thường chỉ tính hôm qua; chưa gom được hôm qua thì ghi chưa có số, không ghi 0đ', any(i['tieu'] == 'Tóm tắt hôm qua: chưa có số' for i in tin(b, 'tom_tat')) and not any(': 0đ' in i['tieu'] + i['nd'] for i in tin(b, 'tom_tat') + tin(chu, 'tom_tat')), tin(b, 'tom_tat'))

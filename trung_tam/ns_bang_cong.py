@@ -4,7 +4,7 @@ import datetime as dt
 import json
 
 from . import nen, ns_bang_loc
-from . import ns_nen as N
+from . import ns_don_tu as DT, ns_nen as N
 from .nen import Loi, one, route, rows
 
 NHOM = ('vang', 'chua', 'thieu', 'tre', 'nghi', 'dang')
@@ -452,7 +452,9 @@ def mo_chot(x):
         d.execute('DELETE FROM luong_trinh WHERE thang=?', (t,))
         nen.chen(d, 'chot_cu', r | {'mo_luc': N.gio().isoformat(), 'mo_boi': x.user['id'], 'ly_do': ly_do})
         d.execute('DELETE FROM chot WHERE thang=?', (t,))
-    nen.nhat_ky(x.user['id'], 'Mở chốt công', f'Tháng {_thang_vn(t)}. Lý do: {ly_do}')
+        lai = DT.tinh_lai_ca(d, {r[0] for r in d.execute('SELECT DISTINCT nv_id FROM don WHERE tu<=? AND den>=?', N.dau_cuoi(t)[::-1])})  # ca có thể đã đổi trong lúc tháng này còn khóa
+    doi = DT.bao_tinh_lai(x, lai)
+    nen.nhat_ky(x.user['id'], 'Mở chốt công', f'Tháng {_thang_vn(t)}. Lý do: {ly_do}' + (f'. {doi[0].upper()}{doi[1:]}' if doi else ''))
 
 
 # ---------- Excel ----------

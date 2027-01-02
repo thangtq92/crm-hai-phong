@@ -61,7 +61,7 @@ Tìm nhanh: gõ tên, chọn phòng hoặc dự án. Bấm chữ Công, Trễ, N
 2. Xử lý từng ngày thiếu giờ và ngày vắng chưa có đơn.
 3. Hết tháng thì nút [[Chốt công]] hiện ra. Bấm nút, đọc danh sách việc còn sót, rồi chốt.
 
-Chốt công rồi thì sửa ca làm không đổi công và lương của tháng đó nữa, kể cả khi lương chưa duyệt. Muốn tính theo ca mới thì Chủ hệ thống mở chốt, rồi chốt lại.
+Chốt công rồi thì sửa ca làm không đổi công và lương của tháng đó nữa, kể cả khi lương chưa duyệt. Muốn tính theo ca mới thì Chủ hệ thống mở chốt, rồi chốt lại. Tháng chốt từ trước ngày 02/01/2027 chưa lưu lịch ca, nên trước khi duyệt lương tháng đó thì đừng sửa ca.
 
 :::luu-y
 Chốt xong thì giờ công, đơn từ và ngày lễ của tháng đó không đổi được nữa. Cần mở lại thì chỉ Chủ hệ thống làm được, và chỉ khi lương tháng đó chưa duyệt.

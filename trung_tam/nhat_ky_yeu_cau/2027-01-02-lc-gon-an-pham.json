@@ -55,6 +55,11 @@
   ],
   "agent": [
    {
+    "ma": "lap-trinh-man",
+    "viec": "Viết mã, do phiên chính tự làm trong vai này",
+    "ket_qua": "Xong, đã sửa các lỗi người kiểm tìm ra"
+   },
+   {
     "ma": "kiem-thu",
     "viec": "Thử thẻ Ấn phẩm trên trình duyệt ở 1440 và 390, link cũ, người không có quyền",
     "ket_qua": "Tìm ra 2 lỗi, đã sửa"
@@ -157,6 +162,11 @@
    }
   ],
   "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "Viết mã, do phiên chính tự làm trong vai này",
+    "ket_qua": "Xong, đã sửa các lỗi người kiểm tìm ra"
+   },
    {
     "ma": "kiem-thu",
     "viec": "Thử ba cách ở Cổng AI, các trạng thái dở dang, so với mã cũ và luật ở máy chủ",

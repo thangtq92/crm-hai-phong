@@ -503,30 +503,35 @@ def rut(x):
 def _tinh_lai(d, cac):
     """Ngày lễ đổi: tính lại số công của đơn nghỉ còn hiệu lực chạm những ngày đó."""
     for r in rows(d.execute(f"SELECT * FROM don WHERE trang_thai IN('cho','duyet') AND loai IN({','.join('?' * len(NGHI))}) AND tu<=? AND den>=?", (*NGHI, max(cac), min(cac)))):
-        nen.sua(d, 'don', r['id'], {'so_ngay': N.so_cong_nghi(N.nhan_vien(r['nv_id']), r['tu'], r['den'], r['buoi'])})
+        nen.sua(d, 'don', r['id'], {'so_ngay': N.cong_don(N.nhan_vien(r['nv_id']), r)})
 
 
 def tinh_lai_ca(d, ids):
-    """Lịch ca của những người này vừa đổi: tính lại số công của đơn nghỉ còn hiệu lực. Gọi trong ghi(), sau khi đã lưu ca. Trả các đơn có số đổi, đưa cho bao_tinh_lai() sau khi ra khỏi ghi().
-    Đơn chạm tháng đã chốt công thì giữ nguyên, vì công tháng đó đã khóa."""
-    kq, khoa = [], {r[0] for r in d.execute('SELECT thang FROM chot')}
+    """Lịch ca của những người này vừa đổi, hoặc một tháng vừa mở chốt: tính lại số công của đơn nghỉ còn hiệu lực. Gọi trong ghi(), sau khi đã lưu. Trả các đơn có số đổi, đưa cho bao_tinh_lai() sau khi ra khỏi ghi().
+    Đơn nằm trọn trong tháng đã chốt công thì giữ nguyên. Đơn vắt qua tháng đã chốt thì phần đã chốt giữ số trong bảng công, phần còn lại theo ca mới."""
+    kq, khoa, nguoi = [], {r[0] for r in d.execute('SELECT thang FROM chot')}, {}
     for r in rows(d.execute(f"SELECT * FROM don WHERE trang_thai IN('cho','duyet') AND loai IN({','.join('?' * len(NGHI))}) AND nv_id IN(SELECT value FROM json_each(?)) ORDER BY id", (*NGHI, json.dumps(sorted(ids))))):
-        if any(r['tu'][:7] <= t <= r['den'][:7] for t in khoa):
+        if {i[:7] for i in N.cac_ngay(r['tu'], r['den'])} <= khoa:
             continue
-        n = N.nhan_vien(r['nv_id'])
-        so = N.so_cong_nghi(n, r['tu'], r['den'], r['buoi'])
-        if so != r['so_ngay']:
+        n = nguoi.get(r['nv_id']) or nguoi.setdefault(r['nv_id'], N.nhan_vien(r['nv_id']))
+        if (so := N.cong_don(n, r)) != r['so_ngay']:
             nen.sua(d, 'don', r['id'], {'so_ngay': so})
             kq.append((r, n, so))
     return kq
 
 
 def bao_tinh_lai(x, ds):
-    """Báo người có đơn đã duyệt: số công nghỉ vừa đổi theo ca mới. Đơn còn chờ thì lúc duyệt tính lại nên không báo."""
-    so = lambda v: f'{v:g}'.replace('.', ',')  # noqa: E731
+    """Báo người có đơn đã duyệt: số công nghỉ vừa đổi theo ca mới, mỗi người một tin dù bao nhiêu đơn. Đơn còn chờ thì lúc duyệt tính lại nên không báo."""
+    so, cua = lambda v: f'{v:g}'.replace('.', ','), {}  # noqa: E731
     for r, n, moi in ds:
         if r['trang_thai'] == 'duyet':
-            _bao_nguoi_gui(x, r, n, 'tính lại theo ca mới', f"số công nghỉ từ {so(r['so_ngay'])} thành {so(moi)}")
+            cua.setdefault(n['id'], []).append((r, n, f"số công nghỉ từ {so(r['so_ngay'])} thành {so(moi)}"))
+    for cac in cua.values():
+        r, n, chu = cac[-1]
+        if len(cac) == 1:
+            _bao_nguoi_gui(x, r, n, 'tính lại theo ca mới', chu)
+        elif n['tai_khoan_id'] and n['tai_khoan_id'] != x.user['id']:
+            thong_bao.bao('don_kq', [n['tai_khoan_id']], f'{len(cac)} đơn nghỉ tính lại theo ca mới', f'Gần nhất: ngày {_khoang(r)}, {chu}.', 'don-tu?tab=toi', 'Xem đơn', 'Nhân sự')
     if ds:
         N.doi_cong()
     return f'tính lại {len(ds)} đơn nghỉ' if ds else ''

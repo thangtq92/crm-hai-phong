@@ -70,7 +70,7 @@ bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì ng�
 :::
 
 :::luu-y
-Đổi giờ ca thì công của những tháng chưa chốt được tính lại theo giờ mới, đơn nghỉ cũng tính lại số công. Người có đơn đã duyệt nhận tin báo. Báo cho mọi người trước khi đổi.
+Đổi giờ ca thì công của những tháng chưa chốt được tính lại theo giờ mới, đơn nghỉ cũng tính lại số công. Người có đơn đã duyệt nhận một tin báo, dù nhiều đơn. Báo cho mọi người trước khi đổi.
 :::
 
 ## Xem gợi ý xếp ca

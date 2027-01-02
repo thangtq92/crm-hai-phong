@@ -294,6 +294,31 @@ with May(8723) as m:
     m.kt('đổi ca trong Hồ sơ cũng tính lại', r[0] == 200 and don_(cac['khac']) == 2, r)
     ghi_kho("DELETE FROM don WHERE id IN(SELECT value FROM json_each(?))", json.dumps(list(cac.values())))
     ghi_kho("DELETE FROM chot WHERE thang='2026-08'")
+    # Người kiểm tìm ra 02/01/2027: phép còn lại phải khớp công đã chốt, mở chốt sau khi sửa ca cũng phải tính lại
+    chu.post(U + 'ho-so/luu', {'id': nv['b'], 'ca_id': None})
+    chu.post(U + 'cong/cai-dat', {'viec': 'ca', 'muon_cho': 5, 'id': ca5['id'], 'ten': 'Ca năm ngày', 'lich': lich})
+    goc_ = phep('a', 2026)['dung']
+    k = m.db()
+    them_ = lambda tu, den, so, buoi='': k.execute("INSERT INTO don(nv_id,loai,tu,den,buoi,so_ngay,ly_do,trang_thai,tao) VALUES(?,'phep',?,?,?,?,'','duyet','x')", (nv['a'], tu, den, buoi, so)).lastrowid  # noqa: E731
+    cac = [them_('2026-08-07', '2026-08-10', 3), them_('2026-08-29', '2026-09-05', 7), them_('2026-08-12', '2026-08-12', .5, 'sang'), them_('2026-08-12', '2026-08-12', .5, 'chieu')]
+    ngay_ = {i: {'phep': 1} for i in ('2026-08-07', '2026-08-08', '2026-08-10', '2026-08-12', '2026-08-29', '2026-08-31')}
+    k.execute("INSERT INTO chot VALUES('2026-08','y',1,?)", (json.dumps({'nv': {str(nv['a']): {'ngay': ngay_}}}),))
+    k.commit()
+    k.close()
+    truoc = phep('a', 2026)['dung'] - goc_
+    so_tin = len(tin())
+    ca_(id=ca5['id'], ten='Ca năm ngày', lich=nua)
+    sau = phep('a', 2026)['dung'] - goc_
+    m.kt('sửa ca thì phép của tháng đã chốt giữ nguyên, đơn vắt tháng chỉ đổi phần chưa chốt', (don_(cac[0]), don_(cac[1]), don_(cac[2])) == (3, don_(cac[1]), .5) and sau == 4 + don_(cac[1]) == truoc - 1, (truoc, sau, [don_(i) for i in cac]))
+    r = chu.post(U + 'bang/mo-chot', {'thang': '2026-08', 'ly_do': 'Tính theo ca mới'})
+    m.kt('mở chốt sau khi sửa ca: đơn tính lại theo ca mới, khớp phép đã dùng', r[0] == 200 and don_(cac[0]) == 2 and phep('a', 2026)['dung'] - goc_ == sum(don_(i) for i in cac), (r, [don_(i) for i in cac]))
+    m.kt('nhiều đơn đổi một lần thì một tin', len(tin()) == so_tin + 2 and '2 đơn nghỉ' in tin()[0]['tieu'], tin()[:3])
+    ghi_kho("UPDATE nhan_vien SET nghi_viec=1,ngay_nghi='2027-12-31' WHERE id=?", nv['a'])
+    ghi_kho("UPDATE don SET so_ngay=9 WHERE id=?", cac[0])
+    ca_(id=ca5['id'], ten='Ca năm ngày', lich=lich)
+    m.kt('người đã ghi nghỉ việc mà ngày cuối chưa tới cũng được tính lại', don_(cac[0]) == 3)
+    ghi_kho("UPDATE nhan_vien SET nghi_viec=0,ngay_nghi='',ca_id=NULL WHERE id=?", nv['a'])
+    ghi_kho("DELETE FROM don WHERE id IN(SELECT value FROM json_each(?))", json.dumps(cac))
     # ----- Số để vẽ: ô trạng thái, loại đơn, ai nghỉ 7 ngày tới
     d = ds(hr, 'xem=tat-ca')[1]
     m.kt('ô trạng thái, loại đơn cộng lại bằng tổng', sum(d['dem']['tt'].values()) == sum(d['dem']['loai'].values()) == d['tong'], d['dem'])

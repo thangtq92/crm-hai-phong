@@ -225,12 +225,15 @@ def tom_tat(nay=None):
     for uid in sep:  # ai tham gia cùng những dự án nào thì chung một tin
         nhom.setdefault(frozenset(r['ma'] for r in [*da, *dv] if uid in chu or tai_khoan.la_thanh_vien(uid, r['ma'])), set()).add(uid)
     for cua, ai in nhom.items():
-        if co := [m for m in muc if m['ma'] in cua]:
-            thong_bao.bao('tom_tat', ai, *_tin_gop(dau, co, [c for ma, c in dong_dv if ma in cua]), 'tong-quan?ky=qua', 'Xem tổng quan', 'Mọi dự án' if len(co) == len(muc) else 'Dự án của bạn', khoa=f'tom-tat:tat-ca:{nay}')
+        co, cau = [m for m in muc if m['ma'] in cua], [c for ma, c in dong_dv if ma in cua]
+        if co or cau:
+            thong_bao.bao('tom_tat', ai, *_tin_gop(dau, co, cau), 'tong-quan?ky=qua', 'Xem tổng quan', 'Mọi dự án' if len(cua) == len(da) + len(dv) else 'Dự án của bạn', khoa=f'tom-tat:tat-ca:{nay}')
 
 
 def _tin_gop(dau, co, dong_dv):
     """(tiêu đề, nội dung) của tin gộp nhiều dự án. co: các mục tom_tat() vừa tính."""
+    if not co:  # chỉ tham gia dự án Dịch vụ: có tiến độ, không có doanh số
+        return 'Tiến độ dự án', ' '.join(dong_dv)
     du, thieu = [m for m in co if not m['thieu']], [m['ten'] for m in co if m['thieu']]
     tong, cu = sum(m['ds'] for m in du), sum(m['cu'] for m in du)
     tieu = 'chưa có số' if not du else _tien(tong) + (f", chưa gồm {', '.join(thieu)}" if thieu else '')
