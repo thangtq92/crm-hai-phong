@@ -53,7 +53,8 @@ def mot(x):
     for d in h['dk']:
         d['hl'], d['bi_thay'] = bool(theo.get(d['id'], {}).get('hl')), bool(theo.get(d['id'], {}).get('thay_boi'))
     h['cha'], h['con_ds'], h['lich_su'] = next((c for c in ho if c['id'] == h['cha_id']), None), [c for c in ho if c['cha_id'] == h['id']], M.ds_nk(db, 'hd', h['id'])
-    h['pl_theo'] = {tt: [c['ten'] for c in K.phu_luc_theo(db, h, tt)] for tt in (K.NHAP, K.DUNG, K.HET)}
+    theo_goc = {tt: K.phu_luc_theo(db, h, tt) for tt in (K.NHAP, K.DUNG, K.HET)}
+    h['pl_theo'], h['pl_ma'] = ({tt: [c[k] for c in ds] for tt, ds in theo_goc.items()} for k in ('ten', 'id'))
     if x.co('hd_tien'):
         h['dot'] = rows(db.execute('SELECT id,ten,tien,han,can,xong,updated FROM dv_dot WHERE hd_id=? AND bo=0 ORDER BY han=\'\',han,id LIMIT 100', (h['id'],)))
     h['gia_han'] = dv_vuot.gia_han(db, h) if h['loai'] == 'hd' and h['con_het'] is not None and h['con_het'] <= D.GIA_HAN else None

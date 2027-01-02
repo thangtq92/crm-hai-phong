@@ -127,7 +127,7 @@ CRM không tự lấy số từ mạng xã hội hay website. Số nào chưa c�
 
 Danh sách những công ty cần thắng, ai quyết định ở đó, đã tiếp cận tới đâu và việc tiếp theo là gì. Cả danh sách chỉ cấp quản lý dự án, trưởng nhóm và CEO thấy: người có cả quyền Xem cả dự án và quyền Duyệt. Những người khác chỉ thấy khách mình phụ trách hoặc được giao tiếp cận.
 
-1. Bấm [[Thêm khách]], hoặc [[Nhập từ Excel]] để đưa cả danh sách vào. Xem trước rồi mới ghi, khách khớp theo cột mã nên nhập lại không bị trùng. Số điện thoại, email trong tệp bị bỏ ra và có ghi ở phần xem trước.
+1. Bấm [[Thêm khách]], hoặc [[Nhập từ Excel]] để đưa cả danh sách vào. Xem trước rồi mới ghi, khách khớp theo cột mã nên nhập lại không bị trùng. Số điện thoại, email trong tệp bị bỏ ra và có ghi ở phần xem trước. Cột AVL chỉ thành Đã được duyệt khi chữ nói chắc, như "Đã duyệt AVL". Chữ chưa chắc thì CRM giữ nguyên để bạn tự chọn.
 2. Bấm tên khách, thêm người trong hội đồng mua hàng: ai quyết định, ai kỹ thuật, ai mua sắm. Ghi số điện thoại hay email của họ vào ghi chú thì CRM không lưu.
 3. Bấm [[Chấm điểm]]. Năm tiêu chí cộng thành 100. Máy chỉ cộng, không tự đổi hạng.
 4. Bấm [[Tạo chuỗi 90 ngày]] để có năm bước tiếp cận mẫu, sửa lại cho hợp từng khách.

@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from urllib.parse import parse_qsl
 
 from kiem.dich_vu import ng, sua_khai
@@ -48,7 +49,9 @@ def _avl(t):
     """H-01"""
     from crm import dv_abm_nhap as N
     for chu, kq in (('Không được duyệt', 'tu_choi'), ('Không duyệt', 'tu_choi'), ('Hồ sơ không được phê duyệt', 'tu_choi'), ('Chưa được duyệt', 'chua'), ('Hồ sơ chưa được duyệt', 'chua'), ('Đã nộp hồ sơ, chưa được duyệt', 'nop'), ('Đang chờ được duyệt', 'nop'), ('Chờ phê duyệt', 'nop'), ('Chưa nộp, chưa duyệt', 'chua'),
-                    ('Chưa rõ đã được duyệt hay chưa', ''), ('Cần được duyệt trước', ''), ('Đã duyệt', 'duyet'), ('Đã được phê duyệt', 'duyet'), ('Được duyệt 2026, không điều kiện', 'duyet'), ('Bị từ chối', 'tu_choi'), ('Đang thẩm định', 'nop')):
+                    ('Chưa rõ đã được duyệt hay chưa', ''), ('Cần được duyệt trước', ''), ('Đã duyệt', 'duyet'), ('Đã được phê duyệt', 'duyet'), ('Được duyệt 2026, không điều kiện', 'duyet'), ('Bị từ chối', 'tu_choi'), ('Đang thẩm định', 'nop'),
+                    ('Hồ sơ chưa từng được duyệt', ''), ('Không còn được duyệt', ''), ('Hồ sơ sẽ được duyệt tháng sau', ''), ('Dự kiến được duyệt quý 2', ''), ('Không phải đã được duyệt', ''), ('Được duyệt quý 2', ''), ('Nghe nói đã duyệt', ''), ('Đã được duyệt?', ''), ('Từng được duyệt', ''),
+                    ('Đã duyệt nhưng hết hạn', ''), ('Nếu được duyệt thì báo giá', ''), ('Đã được duyệt chưa', ''), ('Không bị từ chối', ''), ('Hồ sơ đã được duyệt ngày 05/03/2026', 'duyet'), ('Đã nộp hồ sơ, đã được duyệt', 'duyet'), ('Khách hàng đã phê duyệt, hạng A', 'duyet'), ('Đã duyệt quý 2/2026', 'duyet')):
         t.ok(f'ô AVL "{chu}" thành {kq or "để người xem lại"}', N.doc_avl(chu) == kq, N.doc_avl(chu))
     v = dict(ma='AV-1', ten='Khách duyệt', hang='A', avl='Không được duyệt')
     t.ok('nhập vào thành Bị từ chối, giữ nguyên chữ gốc', t.ql.post('dv/abm/nhap', bang='kh', ds=[v])[1].get('moi') == 1 and t.sql("SELECT avl,avl_chu FROM dv_abm WHERE ma='AV-1'") == [('tu_choi', 'Không được duyệt')], t.sql("SELECT avl,avl_chu FROM dv_abm WHERE ma='AV-1'"))
@@ -62,6 +65,19 @@ def _lien_lac(t):
         for o in ('ghi_chu', 'bang_chung', 'nhu_cau'):
             st, d = ql.post('dv/abm', ten='Khách có số', **{o: chu})
             ok(f'khách mới: liên lạc ở {o} bị chặn', st == 400 and 'điện thoại' in d.get('loi', ''), (st, d))
+    for chu in ('(090) 000 0001', 'Zalo0900000001', '84900000001', '(0900) 000 001', '+84 (0) 900 000 001', 'LH/0900000001', 'SĐT.0900000001', '0900000001,0900000002', '84 900 000 001', '0084900000001', 'https://zalo.me/0900000001', 'MST 0312345678 - 0900000001', 'Đơn hàng 0123456789 gọi 0900000001', '+81 (3) 0000-0001', '(024) 0000 0001'):
+        st, d = ql.post('dv/abm', ten='Khách có số', ghi_chu=chu)
+        ok(f'số viết kiểu "{chu}" bị chặn', st == 400 and 'điện thoại' in d.get('loi', ''), (st, d))
+    for chu in ('Mã số doanh nghiệp: 0312345678', 'Đơn hàng 0123456789', 'Số đơn: PO-0123456789', 'MSDN 0312345678-001', 'Hợp đồng số 0312345678', 'https://vidu.vn/tin/0900000001.html', 'Ngân sách 84.900.000.001 đồng', 'Sức nâng 50 tấn, khẩu độ 22.5 m, năm 2026'):
+        st, d = ql.post('dv/abm', ten='Khách có mã', ghi_chu=chu)
+        ok(f'"{chu}" không phải số điện thoại, lưu được', st == 200, (st, d))
+    from crm import dv_abm as A
+    ok('số trong mã thuế dính liền số điện thoại vẫn lộ ra', A.lien_he('MST 0312345678 090 000 0001') == {'0900000001'}, A.lien_he('MST 0312345678 090 000 0001'))
+    ok('bỏ đúng phần số, giữ chữ quanh nó', A.bo_lien_he('LH/0900000001 sau 9 giờ') == 'LH/[đã bỏ liên lạc] sau 9 giờ', A.bo_lien_he('LH/0900000001 sau 9 giờ'))
+    for ten, chu in (('chữ', 'a' * 30000), ('số', '0' * 30000), ('số cách', '0 ' * 15000), ('a.b', 'a.' * 15000), ('http', 'http://' * 4000), ('mã số', 'mã số ' * 5000), ('a@', 'a@' * 15000), ('gạch', 'a-' * 15000), ('dấu cộng', '+1' * 15000)):
+        luc = time.perf_counter()
+        A.lien_he(chu)
+        ok(f'30.000 ký tự liền kiểu {ten}: dưới nửa giây', time.perf_counter() - luc < .5, time.perf_counter() - luc)
     k = _thu(t, 'dv/abm', ten='Khách cũ', ghi_chu='Gặp ngày 05.06.2026 20 người. Mã số thuế: 0312345678')
     ok('ngày tháng, mã số thuế công ty không bị coi là số điện thoại', bool(k))
     cu = 'Số cũ 0900000001'
@@ -105,12 +121,25 @@ def _hop_dong(t):
     for v, ten in ((3, 'thanh lý'), (0, 'đưa về nháp'), (2, 'tạm dừng')):
         st, d = doi(g, v)
         ok(f'{ten} gốc khi phụ lục còn hiệu lực: báo và chờ xác nhận', st == 409 and 'phụ lục' in d.get('loi', '') and tt(g) == tt(p) == 1, (st, d, tt(g), tt(p)))
-        ok(f'{ten} gốc kèm phụ lục: hai bên cùng trạng thái, biên bản giữ nguyên', doi(g, v, kem=True)[0] == 200 and tt(g) == tt(p) == v and tt(b) == 1, (tt(g), tt(p), tt(b)))
+        ok(f'{ten} gốc kèm phụ lục: hai bên cùng trạng thái, biên bản giữ nguyên', doi(g, v, kem=[p])[0] == 200 and tt(g) == tt(p) == v and tt(b) == 1, (tt(g), tt(p), tt(b)))
         ok(f'{ten}: lịch sử phụ lục có ghi', any('hợp đồng gốc' in n['nd'] for n in ql.get('dv/hd/mot', id=p)[1]['lich_su']))
         for i in (g, p):
             if tt(i) != 1:
                 doi(i, 1)
-    ok('người chỉ xem không chuyển được', t.s1.post('dv/hd/tt', id=g, tt=3, ly_do='Biên bản số 1', kem=True)[0] == 403 and tt(g) == 1)
+    # Hộp thanh lý nêu tên phụ lục A, trong lúc đó có người thêm phụ lục B
+    m = ql.get('dv/hd/mot', id=g)[1]
+    ok('màn nhận mã kèm tên phụ lục sẽ chuyển', m.get('pl_ma', {}).get('3') == [p] and m['pl_theo']['3'] == ['Phụ lục'], (m.get('pl_ma'), m['pl_theo']))
+    p2 = _thu(t, 'dv/hd', loai='pl', cha_id=g, ten='Phụ lục thêm sau', tu=ng(-5), den=ng(40), bao_truoc=0)
+    doi(p2, 1)
+    for ten, kem in (('chỉ nêu phụ lục cũ', [p]), ('xác nhận chung, không nêu cái nào', True), ('thừa một mã', [p, p2, b]), ('sai kiểu', [[p], str(p2)])):
+        st, d = doi(g, 3, kem=kem)
+        ok(f'phụ lục vừa thêm, {ten}: báo 409, không thanh lý gì', st == 409 and (tt(g), tt(p), tt(p2)) == (1, 1, 1), (st, d))
+    ok('lời báo nêu tên phụ lục mới', 'Phụ lục thêm sau' in doi(g, 3, kem=[p])[1]['loi'])
+    doi(p2, 3)
+    st, d = doi(g, 3, kem=[p, p2])
+    ok('phụ lục vừa dừng trước: danh sách cũ cũng không dùng được', st == 409 and tt(g) == tt(p) == 1, (st, d))
+    t.sql('UPDATE dv_hd SET bo=1 WHERE id=?', p2)
+    ok('người chỉ xem không chuyển được', t.s1.post('dv/hd/tt', id=g, tt=3, ly_do='Biên bản số 1', kem=[p])[0] == 403 and tt(g) == 1)
     t.sql('UPDATE dv_hd SET tt=3 WHERE id=?', g)  # dữ liệu cũ: gốc đã thanh lý từ trước, phụ lục còn hiệu lực
     ok('phụ lục của gốc đã thanh lý không còn bị nhắc gia hạn', nhac()['han'] == [] and ql.get('dv/hd')[1]['so']['sap'] == 0, nhac()['han'])
     ok('chỗ lệch cũ được nêu ra để người xử lý', any('Phụ lục' in m['chu'] and 'hợp đồng gốc' in m['chu'] for m in ql.get('dv/hd')[1]['mu']), ql.get('dv/hd')[1]['mu'])

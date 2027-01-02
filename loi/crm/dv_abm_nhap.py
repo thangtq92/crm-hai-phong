@@ -79,14 +79,19 @@ def doc_hang(v):
 
 
 # Xét từ trên xuống, mẫu đầu tiên khớp thắng. Câu phủ định đứng trước câu đã duyệt, vì "không được duyệt" cũng có chữ "được duyệt"
-_KHONG, _DUYET, _NOP = r'\b{} (?:(?:duoc|phe|xet|ai|he|dong y) )*duyet', r'\b(?:da|duoc) (?:duoc )?(?:phe )?duyet', r'dang nop|da nop|tham dinh|\b(?:cho|doi) (?:duoc )?(?:phe |xet )?duyet|\bpqq\b'
-MAU_AVL = [(k, re.compile(m)) for k, m in (('', r'\b(?:khong|chua) (?:ro|biet|chac)\b|\b(?:can|phai|sap|de) duoc (?:phe )?duyet'), ('tu_choi', r'tu choi|bi loai|truot|' + _KHONG.format('khong')), ('chua', r'^chua nop|dang tiep can'),
-                                           ('nop', rf'(?:{_NOP}).*{_KHONG.format("chua")}|{_KHONG.format("chua")}.*(?:{_NOP})'), ('chua', '^chua|' + _KHONG.format('chua')), ('nop', r'\b(?:cho|doi) (?:duoc )?(?:phe |xet )?duyet'), ('duyet', _DUYET), ('nop', _NOP))]
+_KHONG, _NOP = r'\b{} (?:(?:duoc|phe|xet|ai|he|dong y) )*duyet', r'dang nop|da nop|tham dinh|\b(?:cho|doi) (?:duoc )?(?:phe |xet )?duyet|\bpqq\b'
+MAU_AVL = [(k, re.compile(m)) for k, m in (('', r'\b(?:khong|chua) (?:ro|biet|chac|phai)\b|\b(?:khong|chua) (?:he )?bi (?:tu choi|loai)\b|\b(?:can|phai|sap|de) duoc (?:phe )?duyet'), ('tu_choi', r'tu choi|bi loai|truot|' + _KHONG.format('khong')), ('chua', r'^chua nop|dang tiep can'),
+                                           ('nop', rf'(?:{_NOP}).*{_KHONG.format("chua")}|{_KHONG.format("chua")}.*(?:{_NOP})'), ('chua', '^chua|' + _KHONG.format('chua')), ('nop', r'\b(?:cho|doi) (?:duoc )?(?:phe |xet )?duyet'), ('nop', _NOP))]
+# Ghi Đã duyệt sai là tưởng đã được vào danh sách nhà cung cấp, nên chỉ nhận khi CẢ câu nằm trong mẫu: chủ ngữ quen, đã hoặc được duyệt, rồi ngày tháng, phạm vi. Thêm một chữ lạ (từng, còn, sẽ, dự kiến, nếu...) là để người xem lại
+DUYET = re.compile(r'(?:(?:ho so|nha cung cap|ncc|avl|trang thai|cong ty|hai phong|khach|khach hang|chu dau tu|tap doan|da nop) )*(?:(da) (?:duoc )?|duoc )(?:phe |xet )?duyet'
+                   r'(?P<sau>(?: (?:roi|xong|chinh thuc|khong dieu kien|vao|trong|danh sach|nha cung cap|ncc|avl|vendor list|du an|du an cu|hang [abc]|ngay|thang|nam|quy|tu|\d+))*)')
 
 
 def doc_avl(s):
     """Mức AVL, hoặc '' khi chữ trong ô chưa nói rõ: người nhập xem lại, máy không đoán."""
     y = bo_dau_cau(s)
+    if '?' not in s and (m := DUYET.fullmatch(y)) and (m[1] or not re.search(r'\b(?:thang|quy)\b', m['sau'])):  # "Được duyệt quý 2" thiếu chữ đã: có thể mới là dự tính
+        return 'duyet'
     return next((k for k, mau in MAU_AVL if mau.search(y)), '')
 
 

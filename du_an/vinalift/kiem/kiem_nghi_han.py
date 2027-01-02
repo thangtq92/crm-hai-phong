@@ -32,6 +32,21 @@ def nghi_han(t):
     ok('không chọn người nhận thì để trống', giu()[0] is None and giu()[2] is None and giu()[3] is None, giu())
     ok('và cấp quản lý được nhắc đủ phiếu, cơ hội, tài liệu', {('Chia người nhận', 'Cẩu bàn giao'), ('Chia người phụ trách', 'Cơ hội mở'), ('Chưa ai làm dự án đã làm', 'Dự án tương tự')} <= viec(t.tp), viec(t.tp))
 
+    # Người nhận còn làm việc nhưng vai trò không mở được màn Kinh doanh: việc nằm ở người không thấy, cấp quản lý phải được nhắc
+    kin = them_nguoi(t, 'khongmo', 'kinh_doanh')
+    t.sql("INSERT INTO vai_tro(id,ten,mo_ta,quyen) SELECT 'kin','Không mở Kinh doanh','',REPLACE(quyen,'\"kinh-doanh\"','\"x\"') FROM vai_tro WHERE id='nv'") if not t.sql("SELECT 1 FROM vai_tro WHERE id='kin'") else None
+    t.sql("UPDATE users SET role='kin' WHERE id=?", kin.id)
+    ok('người này không mở được màn Kinh doanh', kin.get('dv/kd/luong')[0] == 403, kin.get('dv/kd/luong'))
+    for b, c, i in (('vl_giao', 'den_id', g), ('vl_ch', 'lam_id', mo), ('vl_yc', 'lam_id', y), ('vl_bc', 'giu_id', bc)):
+        t.sql(f'UPDATE {b} SET {c}=? WHERE id=?', kin.id, i)
+    t.sql('UPDATE vl_bc SET tt=0,han=? WHERE id=?', ng(1), bc)
+    can = {('Chia người nhận', 'Cẩu bàn giao'), ('Chia người phụ trách', 'Cơ hội mở'), ('Chưa ai làm dự án đã làm', 'Dự án tương tự')}
+    ok('người nhận không mở được màn thì cấp quản lý được nhắc chia lại', can <= viec(t.tp) and any(v[0] == 'Chốt bằng chứng' for v in viec(t.tp)), viec(t.tp))
+    ok('người bán khác không bị nhắc', not can & viec(t.b2), viec(t.b2))
+    ok('lọc Chưa có người ra cơ hội đó', mo in [r['id'] for r in t.tp.get('dv/kd/ch', ai='-', moi_trang=100)[1]['ds']])
+    t.sql("UPDATE users SET role='kinh_doanh' WHERE id=?", kin.id)
+    ok('được cấp quyền mở màn thì người đó tự thấy, quản lý thôi bị nhắc', not can & viec(t.tp) and ('Nhận bàn giao', 'Cẩu bàn giao') in viec(kin), (viec(t.tp), viec(kin)))
+
     h = ch('Cơ hội có hạn', lam_id=t.b1.id, han_nop=ng(-5))
     xem = lambda: t.tp.get('dv/kd/ch/mot', id=h)[1]  # noqa: E731
     o_nop = lambda: h in [r['id'] for r in t.tp.get('dv/kd/ch', tt='nop', moi_trang=100)[1]['ds']]  # noqa: E731
