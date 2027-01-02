@@ -19,6 +19,7 @@ Cần hỏi: có. Phần 14.3 chỉ thêm mốc chọn ngày, không đổi các
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
 **Đã sửa lỗi**
+- Đơn hàng: chọn Tháng trước, Quý trước trên máy tính nhỏ thì nút ngày hết bị ô bên cạnh đè mất chữ.
 - Tổng quan: có dự án đặt mục tiêu mà chưa bán đơn nào thì cả công ty bị tính hụt nhiều hơn thật. Nay ghi Chưa có số và nêu tên dự án đó, từng dự án khác vẫn có dự báo riêng. [màn: tong-quan; dự án: trung-tam]
 - Dashboard An Cung bị ghi lỗi lặp lại trong Sổ lỗi do lượt tính sẵn chạy ngầm. Người mở màn không gặp lỗi này, số liệu không đổi.
 
@@ -33,6 +34,7 @@ Cần hỏi: có. Phần 14.3 chỉ thêm mốc chọn ngày, không đổi các
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
+- Kỳ này của Msmile ở Dashboard so với số ngày liền trước, chưa so với cùng đoạn của kỳ trước.
 - Màn Số liệu và Điều hành mới thử bằng dữ liệu dựng. Lên rồi cần xem số thật, nhất là ngày đầu có thể ra tới 5 việc chờ duyệt.
 - Dự án chưa chạy bản này thì màn Số liệu chưa phân biệt được đã hết lệch với đang bỏ qua, nên việc vẫn để mở chờ người đóng.
 - Tháng chốt công trước bản này chưa lưu lịch ca, nên lương tháng đó vẫn đổi nếu sửa ca trước khi duyệt lương.

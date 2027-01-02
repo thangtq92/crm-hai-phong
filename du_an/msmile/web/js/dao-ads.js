@@ -123,7 +123,7 @@
   });
   async function traCuu(host, q, the) {
       let k = DS.some(x => x[0] === q.ky) || ky.RIENG[q.ky] ? q.ky : ''; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = '';
-      const [tu, den] = k === 'chon' ? [q.tu, q.den] : k === 'truoc' || ky.RIENG[k] ? ky.khoang(k) : ['', ''];
+      const [tu, den] = k === 'chon' ? [q.tu, q.den] : k === 'truoc' ? ky.khoang(k) : ['', ''];
       const [d] = await Promise.all([api.get('/api/ads/dao', tu ? { tu, den } : k ? { ky: k } : {}), App.co('ms_camp') && DK.tai()]); el = host;
       const co = (ds, v, md) => ds.some(x => x[0] === v) ? v : md, o = String(q.o || '').split('~');
       S = { xem: co(XEM, q.xem, 'camp'), tt: co(TT, q.tt, 'het'), viec: THU.includes(q.viec) ? q.viec : '', xep: co(COT, q.xep, 'viec'), xuoi: q.xuoi === '1', tim: q.tim || '', o: o.length > 1 && XEM.some(x => x[0] === o[0]) ? [o[0], o.slice(1).join('~')] : null };
