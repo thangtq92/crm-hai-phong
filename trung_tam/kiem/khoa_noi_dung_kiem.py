@@ -56,6 +56,10 @@ with May(8769) as m:
         r = next((r for r in (dau(), *xem()['noi']) if r.get('ten') == ten), {})
         kt(f'bị từ chối vì {can}', ma == 401 and r.get('kq') == can and r.get('tk') == 'lc' and r['la'] is (can != 'cu') and bool(r.get('phien')) is (can == 'cu'), (ma, r))
     kt('có chỗ vướng ở màn và ở hộp giao việc', (xem()['vuong'] or {}).get('ten') in ('A1', 'A2') and (q.get(G)[1]['chan'] or {}).get('tk') == 'lc')
+    time.sleep(1.1)
+    goi('giu-cho', 'lc|cloud||A9')  # máy chưa xác minh gọi sau cùng
+    dau()
+    kt('máy lạ gọi sau không che máy thật đang bị từ chối, khóa vẫn ở Cần làm ngay', ((xem()['vuong'] or {}).get('ten'), xem()['vuong']['la'], xem()['nhom']) == ('A1', False, 'lam') and (q.get(G)[1]['chan'] or {}).get('ten') == 'A1', xem()['vuong'])
     c.execute("UPDATE rieng SET gia_tri=json_set(gia_tri,'$.het','2020-01-01T00:00:00') WHERE khoa='yc_tu_xa'")
     kt('khóa hết hạn', goi(k2, 'th|may||A7') == 401 and dau().get('kq') in ('het', 'la') and any(r.get('ten') == 'A7' and r['kq'] == 'het' for r in xem()['noi']), xem()['noi'])
     luu = c.execute("SELECT gia_tri FROM rieng WHERE khoa='khoa_noi_dung'").fetchone()[0]

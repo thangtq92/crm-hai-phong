@@ -103,9 +103,11 @@ def _doc(c):
 
 def cua(o):
     """-> {noi: [{kq, luc, tot_luc, ip, nuoc, tk?, may?, phien?, ten?}] mới nhất trước, vuong: dòng bị từ chối cần xử lý hoặc None}.
-    Cần xử lý: bị từ chối sau lần dùng được gần nhất, và máy cầm khóa thật của CRM, hoặc gửi chữ giữ chỗ của dự án (môi trường chưa gắn khóa). Chữ đó công khai trong mã nên trường hợp sau có la=true: màn ghi rõ là chưa xác minh."""
+    Cần xử lý: bị từ chối sau lần dùng được gần nhất, và máy cầm khóa thật của CRM, hoặc gửi chữ giữ chỗ của dự án (môi trường chưa gắn khóa). Chữ đó công khai trong mã nên trường hợp sau có la=true: màn ghi rõ là chưa xác minh.
+    Máy đã xác minh đứng trước: máy lạ gọi sau không được che mất máy thật đang hỏng."""
     ds = sorted(_doc(nen.db()).get(o, []), key=lambda r: r['luc'], reverse=True)
     tot = max((r['tot_luc'] for r in ds), default='')
     cua_minh = lambda r: not r['la'] or r['kq'] == 'giu_cho' and r.get('may')  # noqa: E731
     noi = [{k: v for k, v in r.items() if k != 'noi'} | {'la': r['kq'] not in THAT} for r in ds]
-    return {'noi': noi, 'vuong': next((r for r in noi if r['kq'] != TOT and r['luc'] > tot and cua_minh(r)), None)}
+    cho = [r for r in noi if r['kq'] != TOT and r['luc'] > tot and cua_minh(r)]
+    return {'noi': noi, 'vuong': next((r for r in cho if not r['la']), cho[0] if cho else None)}

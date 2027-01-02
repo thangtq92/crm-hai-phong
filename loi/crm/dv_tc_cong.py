@@ -8,6 +8,7 @@ import os
 import re
 import urllib.error
 import urllib.request
+from contextlib import nullcontext
 from urllib.parse import quote, urlsplit
 
 from . import che_lien_lac, core, dv_mkt as M, dv_tc as T, quyen
@@ -72,6 +73,7 @@ def _goi(cong, duong, than, k, han):
         if ma == 429 and any(t in dau_loi for t in ('insufficient_quota', 'credit_balance_exhausted', 'spend_limit_exceeded', 'usage_limit_exceeded')) or ma == 402:
             raise LoiAI(f'Tài khoản {ten} đã hết tiền hoặc chạm mức chi đặt bên đó', dung=True) from None
         if ma in (401, 403) or 'api key not valid' in dau_loi or 'api_key_invalid' in dau_loi:
+            nhip_api.khoa_hong(cong)
             raise LoiAI(f'{ten} không nhận khóa này. Kiểm tra lại khóa', dung=True) from None
         if ma == 404:
             raise LoiAI(f'Tài khoản {ten} chưa dùng được model đã chọn. Chọn model khác', dung=True) from None
@@ -205,7 +207,7 @@ def luu(x, b):
     if any(v != h.get(k) for k, v in gia.items()):  # giá 0 là trần tiền hết tác dụng
         quyen.can_tien(x)
     if dung and (moi or b.get('lam_moi')):
-        with core.ngoai_khoa():
+        with core.ngoai_khoa(), nhip_api.thu_khoa_moi() if moi else nullcontext():
             try:
                 if c == 'claude':
                     ai_chat.thu_khoa(dung, m)
@@ -220,6 +222,8 @@ def luu(x, b):
     T.luu_cai(db, cong=T.cai(db)['cong'] | {c: h | gia | dict(model=m)})
     if moi is not None:
         luu_khoa(KHOA[c], moi)
+        if moi:
+            nhip_api.khoa_moi(c)
         nhat_ky(db, x.user['id'], f'Lưu khóa {TEN[c]}' if moi else f'Xóa khóa {TEN[c]}', 'Từ Trợ lý chuyên môn')
     else:
         nhat_ky(db, x.user['id'], f'Sửa cổng {TEN[c]}', m)

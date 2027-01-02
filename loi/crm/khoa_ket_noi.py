@@ -4,10 +4,11 @@ Khóa vẫn nằm riêng ở từng dự án: Trung tâm chỉ chuyển lệnh, 
 Trung tâm đã kiểm người gọi là Chủ và mật khẩu. Không bao giờ trả khóa, chỉ 4 chữ cuối.
 Dự án có kết nối riêng thì thêm một mục vào KHAI."""
 from collections import namedtuple
+from contextlib import nullcontext
 
-from . import core, du_an
+from . import core, du_an, khoa_rieng
 from .core import Loi, nhat_ky
-from .nguon import ai_chat, lay_khoa, luu_khoa, pk_chat
+from .nguon import ai_chat, lay_khoa, luu_khoa, nhip_api, pk_chat
 
 # co(): dự án này có dùng kết nối này không. o: ô trong tệp khóa. dang(k): ném Loi khi sai dạng. thu: (doc, hoi), doc(db) đọc CSDL trước, hoi(k, đã đọc) gọi bên kia
 # lúc đã nhả khóa ghi nên không được đụng CSDL, trả (một câu ngắn, thứ cần cho luu). luu(db, k, thứ đó), bo(db): lưu, xóa khóa cùng những việc phải đổi theo
@@ -74,13 +75,13 @@ if du_an.DV:
 
 
 def xem(db, b, q):
-    """-> {ds: [{ma, co, duoi}]}, chỉ các kết nối dự án này có dùng và đặt được khóa từ Trung tâm."""
+    """-> {ds: [{ma, co, duoi}], them: khoa_rieng.xem}. ds: chỉ các kết nối dự án này có dùng và đặt được khóa từ Trung tâm."""
     ds = []
     for ma, m in KHAI.items():
         if m.co():
             k = lay_khoa(m.o)
             ds.append({'ma': ma, 'co': bool(k), 'duoi': k[-4:] if len(k) >= 16 else ''})
-    return {'ds': ds}
+    return {'ds': ds, 'them': khoa_rieng.xem(db)}
 
 
 def dat(db, b, q):
@@ -100,9 +101,10 @@ def dat(db, b, q):
     m.dang(k)
     doc, hoi = m.thu
     can = doc(db)
-    with core.ngoai_khoa():
+    with core.ngoai_khoa(), nhip_api.thu_khoa_moi() if viec == 'luu' else nullcontext():
         chu, kem = hoi(k, can)
     if viec == 'luu':
         m.luu(db, k, kem)
+        nhip_api.khoa_moi(b['ma'])
         nhat_ky(db, None, 'Kết nối và khóa', f"Đổi khóa {b['ma']} từ Trung tâm")
     return {'chu': chu}

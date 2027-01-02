@@ -15,7 +15,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import goi_thue, kho_sao, nen, nv_ai_loc, thong_bao, yc_bao
+from . import goi_thue, kho_sao, nen, nv_ai_hong, nv_ai_loc, thong_bao, yc_bao
 from .len_ban import can_mk
 from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, one, route
 
@@ -145,9 +145,12 @@ def _goc():
     return g if re.fullmatch(r'http://127\.0\.0\.1:\d{1,5}', g) else 'http://127.0.0.1:1'
 
 
+HET_TIEN = 'Tài khoản AI đã hết tiền hoặc chạm mức chi đặt bên đó'
+
+
 def _cau_loi(ma, than):
     if ma == 402 or re.search(rb'credit balance|usage limit|spend limit', than, re.I):
-        return 'Tài khoản AI đã hết tiền hoặc chạm mức chi đặt bên đó'
+        return HET_TIEN
     return {401: 'Claude không nhận khóa AI này', 403: 'Khóa AI này không được phép dùng', 404: 'Tài khoản chưa dùng được loại AI đã chọn'}.get(ma) or ('AI đang bận' if ma == 429 or ma >= 500 else 'AI không nhận câu này')
 
 
@@ -173,7 +176,10 @@ def hoi(model, he, nd):
             pass
         ma = e.code
         e.close()
-        raise LoiAI(_cau_loi(ma, doc), ma not in CO_THE_DA_TINH) from None
+        cau = _cau_loi(ma, doc)
+        if ma in (401, 403) or cau == HET_TIEN:
+            nv_ai_hong.nho(cau, _doc().get('luc', ''))
+        raise LoiAI(cau, ma not in CO_THE_DA_TINH) from None
     except urllib.error.URLError as e:  # lỗi lúc nối hoặc lúc gửi: quá giờ thì có thể đã tới nơi
         raise LoiAI('Chưa nối được tới AI', isinstance(e.reason, (ConnectionRefusedError, socket.gaierror))) from None
     except (OSError, http.client.HTTPException):
@@ -186,6 +192,7 @@ def hoi(model, he, nd):
         chu = ''.join(b['text'] for b in d['content'] if b.get('type') == 'text').strip()
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         raise LoiAI('Câu trả lời của AI không đọc được', False) from None
+    nv_ai_hong.nho('')
     return {'chu': chu, 'tien': math.ceil(vao * MODEL[model][1] + ra * MODEL[model][2]), 'vao': vao, 'ra': ra}
 
 
@@ -193,7 +200,7 @@ def hoi(model, he, nd):
 def tinh_trang():
     c, k, thang = cai(), _doc(), hom_nay()[:7]
     cau, ro = nen.db().execute("SELECT COUNT(*),COALESCE(SUM(tt IN('giu','chua_ro')),0) FROM ai_noi_so WHERE thang=? AND tt<>'hong'", (thang,)).fetchone()
-    return {'co': bool(k), 'khoa_luc': k.get('luc', ''), 'bat': c['bat'], 'chay': san(), 'het': bool(c['bat'] and het_muc()), 'tran': c['tran'] / 1e6, 'dung': da_dung() / 1e6, 'cau': cau, 'chua_ro': ro, 'thang': thang, 'goi_y': GOI_Y, 'cao_nhat': CAO_NHAT,
+    return {'co': bool(k), 'khoa_luc': k.get('luc', ''), 'bat': c['bat'], 'chay': san(), 'het': bool(c['bat'] and het_muc()), 'hong': nv_ai_hong.doc(k['luc']) if k else '', 'tran': c['tran'] / 1e6, 'dung': da_dung() / 1e6, 'cau': cau, 'chua_ro': ro, 'thang': thang, 'goi_y': GOI_Y, 'cao_nhat': CAO_NHAT,
             'model': c['model'], 'cac_model': [{'ma': m, 'ten': t, 'vao': v, 'ra': r} for m, (t, v, r) in MODEL.items()], 'moi_nguoi': MOI_NGUOI, 'moi_nhom': MOI_NHOM}
 
 
@@ -260,7 +267,7 @@ def thu(uid):
 
 @route('GET', '/tt/api/doi-ai/noi', vai=('chu',))
 def xem(x):
-    """-> {co: đã dán khóa, khoa_luc, bat, chay: đủ điều kiện trò chuyện, het: đang bật mà mức còn lại không đủ cho một câu, tran, dung: USD tháng này, cau, chua_ro: số câu chưa rõ tốn bao nhiêu nên tính mức cao, thang, goi_y, cao_nhat, model, cac_model:[{ma, ten, vao, ra}], moi_nguoi, moi_nhom}. Không bao giờ trả khóa."""
+    """-> {co: đã dán khóa, khoa_luc, bat, chay: đủ điều kiện trò chuyện, het: đang bật mà mức còn lại không đủ cho một câu, hong: câu lỗi khi bên kia vừa từ chối khóa hay tài khoản, tran, dung: USD tháng này, cau, chua_ro: số câu chưa rõ tốn bao nhiêu nên tính mức cao, thang, goi_y, cao_nhat, model, cac_model:[{ma, ten, vao, ra}], moi_nguoi, moi_nhom}. Không bao giờ trả khóa."""
     quyen(x)
     return tinh_trang()
 
