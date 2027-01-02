@@ -1054,5 +1054,68 @@
   "viec_nho": "Trả lời và hướng dẫn, không viết mã.",
   "phat_sinh": "Không có.",
   "bai_hoc": "kn-agent-chay-dai-ton-nhat"
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-giu-token-thap",
+  "luc": "2027-01-02T17:54",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Xử lý dứt điểm chỗ tốn token cho toàn bộ dự án, mỗi lần chạy lệnh tối ưu ít nhất: 23 trên 57 agent chạy quá dài chiếm 63% token mới, gần 9 phần 10 token vào là đọc lại nội dung cũ.",
+  "ket_qua": "Máy tự làm, không dựa vào lời nhắc: kết quả lệnh trên 8.000 ký tự tự rút gọn, bản đủ nằm ở tệp, dòng báo hỏng vẫn hiện; agent tự tóm tắt khi đạt 150.000 token và có trần 60 hoặc 100 lượt; phiếu quá 8 tệp mã bị chặn; tới 60 lệnh thì nhắc bàn giao. Ước trên nhật ký của chính phiên này: token đọc lại của agent từ 409 triệu còn khoảng 161 triệu. Đây là số ước, chưa phải số đo sau khi áp dụng.",
+  "loai_vd": "kiem",
+  "van_de": "1.116 lần lệnh in trên 8.000 ký tự, và agent để ngữ cảnh lên tới 368.000 token mới tóm tắt. Phiên chính mở đầu đã nặng 120.000 token vì nhiều kết nối đang bật.",
+  "giai_phap": "Rút gọn kết quả ngay sau lệnh, hạ ngưỡng tóm tắt của agent, chia phiếu nhỏ. Kết nối không dùng cho phần mềm thì chủ dự án tắt ở phiên mới.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đo nguồn tốn, viết phần máy tự chặn",
+    "luc": "2027-01-02T18:01"
+   },
+   {
+    "ten": "Người khác soát, đo lại sau đợt agent kế",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [],
+  "phat_sinh": "Không có.",
+  "bai_hoc": "kn-agent-chay-dai-ton-nhat"
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-hoi-lai-thieu-phi",
+  "luc": "2027-01-02T18:01",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Đơn chưa có phí trả hãng thì lãi cả kỳ ở Phân tích để trống hay vẫn tính với phí 0đ?",
+  "ket_qua": "Hai màn đang nói khác nhau: Lãi thật để trống đơn thiếu phí, Phân tích vẫn ra số lãi và ghi chú là cao hơn thật. Phần sửa đã viết xong, chưa đưa lên vì đây là cách tính tiền.",
+  "loai_vd": "cho",
+  "van_de": "Đơn chưa có phí trả hãng, khách trả lại một phần hoặc bán 0đ: để trống lãi cả kỳ như màn Lãi thật, đúng không?",
+  "giai_phap": "Đề xuất để trống, kèm câu nói rõ lãi của riêng các đơn đủ số và thiếu mấy đơn. Cần thêm ô ghi phí hãng cho đơn lên ngay ở CRM, nếu không các kỳ có đơn đó sẽ trống mãi.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Người kiểm độc lập phát hiện",
+    "luc": "2027-01-02T18:01"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "xong_luc": ""
  }
 ]
