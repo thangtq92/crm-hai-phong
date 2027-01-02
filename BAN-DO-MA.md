@@ -21,7 +21,7 @@ Bài kiểm chạy bằng `KIEM_DU_AN=<mã> python3 -X utf8 -B loi/kiem_tra.py <
 
 | Nghiệp vụ | Bắt đầu đọc ở | Nhóm kiểm |
 |---|---|---|
-| Đơn hàng: tạo, sửa, phân loại | `loi/crm/api_don.py`, `loi/crm/don_kho.py`, `loi/crm/don_xl.py` | `don`, `don_xl`, `don_ds` |
+| Đơn hàng: tạo, sửa, phân loại | `loi/crm/api_don.py`, `loi/crm/don_kho.py`, `loi/crm/don_xl.py`, `loi/crm/don_no.py` | `don`, `don_xl`, `don_ds` |
 | Đơn nào tính vào doanh số | `loi/crm/doanh_so.py`, `loi/crm/bc_chung.py` | `khop_so`, `so_lieu` |
 | Khách, chăm lại, việc hôm nay | `loi/crm/api_khach.py`, `loi/crm/cham_lai.py`, `loi/crm/quy_trinh.py` | `khach`, `cham_lai`, `viec` |
 | Lấy và đẩy đơn với POS Cake | `loi/crm/nguon/pancake.py`, `loi/crm/nguon/pk_day.py` | `pancake`, `pos_day`, `pos_day_tien`, `dong_bo` |
@@ -50,6 +50,7 @@ Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
 | Nhân sự: công, đơn từ, lương | `trung_tam/ns_nen.py`, `trung_tam/ns_bang_cong.py`, `trung_tam/ns_luong.py` | `trung_tam/kiem/ns_quyen_kiem.py`, `trung_tam/kiem/ns_luong_kiem.py` |
 | Điểm, thứ hạng, bậc nhân sự | `trung_tam/ns_diem_tc.py` (đo), `trung_tam/ns_diem.py`, `trung_tam/ns_diem_ghi.py` | `trung_tam/kiem/ns_diem_kiem.py` |
 | Tệp trong hồ sơ nhân viên, hợp đồng lao động | `trung_tam/ns_tep.py`, `loi/crm/kho_tep.py` | `trung_tam/kiem/ns_tep_kiem.py` |
+| Vận hành đội, lời khai và bằng chứng | `trung_tam/van_hanh.py`, `trung_tam/web/js/van-hanh.js` | `trung_tam/kiem/van_hanh_kiem.py` |
 | Sổ yêu cầu, duyệt việc | `trung_tam/so_yeu_cau.py`, `trung_tam/yc_duyet.py`, `trung_tam/yc_giao_doi.py`, `trung_tam/yc_tu_giao.py`, `trung_tam/yc_nhan.py`, `trung_tam/yc_quyet.py` | `trung_tam/kiem/so_yeu_cau_kiem.py`, `trung_tam/kiem/yc_duyet_kiem.py`, `trung_tam/kiem/yc_giao_doi_kiem.py`, `trung_tam/kiem/yc_tu_giao_kiem.py`, `trung_tam/kiem/yc_nhan_kiem.py`, `trung_tam/kiem/yc_nhan_tre_kiem.py`, `trung_tam/kiem/yc_nhan_tu_giao_kiem.py`, `trung_tam/kiem/yc_quyet_kiem.py` |
 | Sức khỏe hệ thống, Sổ lỗi | `trung_tam/suc_khoe.py`, `trung_tam/so_loi.py` | `trung_tam/kiem/suc_khoe_kiem.py`, `trung_tam/kiem/so_loi_kiem.py` |
 | Khách thuê, đối tác | `trung_tam/khach_thue.py`, `trung_tam/doi_tac.py` | `trung_tam/kiem/khach_thue_kiem.py`, `trung_tam/kiem/doi_tac_kiem.py` |

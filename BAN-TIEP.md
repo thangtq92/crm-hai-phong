@@ -1,163 +1,26 @@
-# 13.5: giao việc đội không đọc thì tự về hàng, màn khóa xếp lại, số thiếu thì nói thiếu; kèm 13.4 hướng dẫn gắn khóa, 13.3 màn Cổng AI, 13.2 ảnh lên website, tự giao đội, nhân sự AI trò chuyện, 13.1 tắt việc giao Kế hoạch cho nhân sự AI, 13.0 con số khớp nhau, 12.9 tải trọn dữ liệu
+# 13.8: báo cáo nợ hàng ở màn Đơn hàng; kèm 13.6 màn Vận hành xem đội, việc và bằng chứng; Dashboard An Cung hết báo lỗi giả
 
-Cần hỏi: có. Riêng 13.5: không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng mới. Khi bạn đã tự bật Tự giao đội thì việc đội không đọc được mở lại đúng một phiên nữa, tính vào trần phiên mỗi ngày. Doanh số ở màn Chia khách có thể thấp hơn trước, kể cả đợt cũ, vì nay đếm cùng điều kiện với Báo cáo. Riêng 13.4: chỉ sửa câu chữ hướng dẫn gắn khóa, không đổi khóa, quyền, giá, dữ liệu. Riêng 13.3: chỉ đổi cách bày và câu chữ ở hai màn, không đổi giá, trần, quyền, dữ liệu. Riêng 13.2: bản này mở ba lối mới ra ngoài, cả ba đều tắt hoặc chưa chạy cho tới khi bạn tự tay bật. Một, CRM tự mở phiên Claude cho đội sau khi bạn duyệt việc, tính vào gói Claude của bạn, có trần phiên mỗi ngày, bật phải gõ mật khẩu. Hai, câu nhân viên hỏi nhân sự AI được gửi sang Claude, tốn tiền API, chỉ chạy khi bạn dán khóa và đặt mức tiền tháng. Máy lọc thông tin khách nhưng không kín hết. Ba, ảnh trong bài được tải lên website WordPress đã nối. Việc viết bài, dựng video đã duyệt trong chat thì CRM tự mở ở dự án, dùng lượt và tiền của Trợ lý trong trần đang đặt; việc duyệt từ trước bản này không tự chạy. Chuỗi nhiều bước chỉ chạy khi người giao tích chọn. AI không tự duyệt, không tự đăng, không đổi tiền quảng cáo. Thêm vài bảng và cột, dữ liệu cũ tự nâng lúc mở. Không đổi giá, lương, quyền đang có, khai báo dự án, không xóa dữ liệu. Giao Kế hoạch cho nhân sự AI vẫn tắt như bản 13.1. Riêng 13.1: chỉ tắt phần giao hạng mục Kế hoạch cho nhân sự AI, không đổi giá, lương, quyền, dữ liệu. Riêng 13.0: chỉ sửa cách đếm, cách lọc và cách ghi số cho khớp nhau; sổ tính sẵn của đơn tự dựng lại một lần lúc mở, không mất dữ liệu; không đổi quyền, giá, công thức lương, khai báo dự án, không mở cổng. Chỗ cần đổi luật tính thì để ở Duyệt việc, chưa làm. Riêng 12.9: có nút xóa dữ liệu mẫu, chỉ chạy khi người có quyền tự bấm (ở Trung tâm chỉ Chủ hệ thống, trong dự án là người có quyền dữ liệu), sao lưu được mới xóa, không tự chạy khi lên bản. Có thêm đường tải trọn dữ liệu cho Chủ, phải gõ lại mật khẩu. Cổng API cho đối tác đang tắt, chưa nối với CRM. Phải chạy lại ban-cat/khach/cai.sh trên máy chủ thì phần khách thuê mới có số và nút Thử khôi phục. Lần mở đầu của mỗi dự án chờ khoảng 10 giây (đo ở kho thử 100.000 đơn: 9 tới 11 giây) vì sổ tính sẵn dựng lại. Không đổi giá, lương, quyền đang có. Riêng 12.8 trở về trước: bản này mở thêm một lối để Claude trên cloud lấy và nộp việc Trợ lý trong CRM. Chủ dự án đã duyệt mở lối ngày 01/01/2027, còn bước bấm cho lên. Lối chỉ mở khi có khóa đúng của dự án. Không đổi giá, lương, quyền, không xóa dữ liệu. Riêng 12.8: phần giao hạng mục Kế hoạch cho nhân sự AI (tốn tiền AI) đã tách ra và tắt hẳn theo lời chủ dự án, không hiện trên màn, không gọi AI. Thêm một cột, một bảng, dữ liệu cũ tự nâng lúc mở; không đổi quyền, giá, lương, không xóa dữ liệu. Riêng 12.7: chỉ thêm số đo, sửa một lỗi đọc tin và thêm bài kiểm; không đổi quyền, giá, lương, khai báo dự án, không xóa dữ liệu, không mở cổng, không xóa khách mẫu. Riêng 12.6: chỉ thêm lối tìm và cách gập menu, không đổi quyền, giá, lương, dữ liệu. Riêng 12.5: chỉ đổi cách xem đề xuất, không đổi quyền, giá, lương, dữ liệu. Riêng 12.4: thêm một màn chỉ chủ dự án thấy và che kín hơn ở khóa đọc yêu cầu đang có, không mở thêm lối ra ngoài, không đổi giá, quyền, dữ liệu. Riêng 12.3: chỉ vá phần Ấn phẩm, không đổi quyền, giá, dữ liệu. Riêng 12.2: thêm màn chấm điểm nhân sự, không tự trừ công, không đổi lương, không đổi quyền các màn cũ; thêm bốn bảng mới, không xóa dữ liệu. Trọng số và thang bậc là đề xuất, Chủ hệ thống sửa ngay trên màn. Riêng 12.0: mở thêm một lối ra ngoài, CRM gọi sang website WordPress của dự án để đăng, hẹn, gỡ bài và đo trang. Chỉ chạy sau khi Chủ hệ thống tự nối và gõ lại mật khẩu; Mật khẩu ứng dụng WordPress nằm trong tệp khóa của dự án. Vòng sao lưu tự động đổi cách làm, vẫn giữ 14 bản ngày và 8 bản tuần. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu. Riêng 11.9: thêm màn và cách viết lệnh giao việc, không mở thêm lối ra ngoài; khóa đọc yêu cầu đang có trả thêm phần phiếu của đúng các việc đã duyệt. Riêng 11.8: chỉ đổi cách trình bày hộp duyệt bản và tên bản trong Lịch sử Golive, không đổi điều kiện duyệt, mật khẩu hay cách đưa lên. Riêng 11.7: không tự bật đẩy đơn ở dự án nào, người được bật vẫn như cũ, chỉ đổi chỗ bấm và bố cục; không đổi quyền, giá, dữ liệu. Riêng 11.6: chỉ đổi cách lọc và cộng số ở ba phòng, không đổi quyền, dữ liệu. Riêng 11.5: chỉ đổi công cụ của đội làm phần mềm và một trường trong Sổ yêu cầu, không đổi màn, quyền, dữ liệu. Riêng 11.4: không đổi quyền, giá, lương hay khai báo dự án, không mở cổng mới. Hạng mục Kế hoạch có thêm một cột, dữ liệu cũ tự nâng lúc mở. Riêng 10.5: không đổi quyền, giá, lương hay khai báo dự án. CRM thêm 37 nhân sự AI, tài khoản khóa sẵn, không đăng nhập được. Việc giao trong chat luôn vào ngăn Chờ duyệt, không tự duyệt. Không gọi AI nên không tốn tiền.
+Cần hỏi: không
 
 **Cập nhật**
-- Kết nối và khóa: xếp thành bốn nhóm là Cần làm ngay, Đang chạy, Có thể bỏ, Chưa nối. Mỗi khóa ghi dùng để làm gì, còn hạn tới ngày nào, bỏ đi thì mất gì. [màn: khoa-ket-noi; dự án: trung-tam]
-- Duyệt việc: việc đã giao ghi rõ đội đã đọc lúc nào, đang chờ đọc hay chưa rõ. Quá 15 phút chắc chắn chưa đọc thì việc tự về Chờ đội nhận và báo chuông kèm lý do. [màn: so-yeu-cau; dự án: trung-tam]
-- Tổng quan, Trang của tôi: dự án chưa lấy đủ số thì màn nêu tên và chưa đưa dự báo. Ngày thiếu số trên biểu đồ có khung nét đứt. [màn: tong-quan, trang-toi; dự án: trung-tam]
-- Trợ lý chuyên môn, tab Cổng AI viết lại: hỏi bạn muốn AI chạy bằng cách nào, có ba cách kèm cách tính tiền, bấm cách nào thì mới hiện phần cần điền. Giá và mức giới hạn giữ như cũ. [màn: tro-ly-cm; dự án: tat-ca]
-- Phòng Marketing, Phòng Media, thẻ Ấn phẩm: chỉ còn một chỗ chọn dự án, hai lời nhắc gộp làm một. [màn: phong-marketing, phong-media; dự án: trung-tam]
-- Màn Website: ảnh trong bài và ảnh đại diện tự sang website cùng bài, có chữ thay thế và chỗ đặt từng ảnh. Một ảnh lỗi thì bài chưa lên và nói rõ ảnh nào. [màn: website, lich-noi-dung; dự án: tat-ca]
-- Bài hẹn giờ: tới giờ CRM tự hỏi website, lên rồi thì bài tự sang Đã đăng. Chừng mười phút chưa lên thì báo chuông. [màn: website, lich-noi-dung; dự án: tat-ca]
-- Đổi sang website khác thì bấm Bỏ theo dõi ở website cũ, từng bài hoặc tất cả, rồi đưa lên website mới. Bài cũ không bị xóa. Chỉ Chủ hệ thống bấm được. [màn: website; dự án: tat-ca]
-- Duyệt xong tự giao đội: bật một lần thì việc đã duyệt tự sang đội sau khoảng ba phút, có trần phiên mỗi ngày và số phiên cùng lúc. Mặc định tắt. Gặp lỗi hay chưa rõ kết quả thì tự dừng và báo chuông. [màn: so-yeu-cau; dự án: trung-tam]
-- Câu đội hỏi bạn trả lời ngay ở Duyệt việc: Đồng ý đề xuất hoặc Ý khác. Trả lời xong là đội đọc được. [màn: so-yeu-cau; dự án: trung-tam]
-- Nhân sự AI trò chuyện được trong nhóm chat: nhắc tên rồi hỏi bằng lời thường. Mặc định tắt, chạy khi người duyệt bản dán khóa AI và đặt mức tiền tháng. Đừng viết thông tin khách khi hỏi. [màn: phong-lap-trinh; dự án: trung-tam]
-- Giao nhân sự AI viết bài, làm video ngay trong chat: thiếu gì thì họ hỏi lại, duyệt xong CRM tự mở ở đúng dự án, rồi báo khi chờ duyệt, xong hoặc vướng. [màn: phong-marketing, phong-media; dự án: trung-tam]
-- Trợ lý làm cả chuỗi: xong một bước tự sang bước sau, dừng ở bước cần người duyệt, trả lại thì tự làm lại theo góp ý. Tích chọn khi giao, mặc định không tích. [màn: tro-ly-cm; dự án: tat-ca]
-- Duyệt kịch bản video thì có sẵn lệnh dựng, duyệt video thì có ngay bài nháp ở Lịch nội dung. CRM không tự đăng. [màn: tro-ly-cm; dự án: tat-ca]
-- AI bận hay mất mạng thì bước đó tự thử lại, có ghi giờ. Sai khóa hay hết tiền thì dừng và nói lý do. [màn: tro-ly-cm; dự án: tat-ca]
-- Hỏi nhân sự AI tới đâu rồi thì họ kể việc đang giữ. Chào cả nhóm thì Leader trả lời tình hình chung. Họ trả lời theo sổ việc.
-- Khách thuê phần mềm: nút ba chấm ở từng khách có thêm Sơ cứu. Hộp này gom tình trạng, số đếm, nói nguyên nhân hay gặp, việc nên làm và mở đúng phần hướng dẫn. [màn: khach-thue; dự án: trung-tam]
-- Khách thuê phần mềm: thêm cột Dùng gần nhất, số người dùng trong 7 ngày và ô lọc Cần hỏi thăm cho khách không ai vào 7 ngày. [màn: khach-thue; dự án: trung-tam]
-- Khách thuê phần mềm: thêm cột AI tháng này (tiền, số lượt, lượng chữ) của từng khách, báo khi có dự án dùng tới 80% trần AI trong ngày. [màn: khach-thue; dự án: trung-tam]
-- Khách thuê phần mềm: đổi chữ Người dùng thành tài khoản đang mở, người liên hệ hiện thẳng dưới tên công ty. [màn: khach-thue; dự án: trung-tam]
-- Bàn điều hành khách thuê có nút Thử khôi phục: mở bản sao gần nhất ở chỗ tạm, so với bản đang chạy, báo đạt hay hỏng kèm giờ thử. [màn: khach-thue; dự án: trung-tam]
-- Chủ công ty tải trọn dữ liệu về máy bằng một nút: khách, đơn, món trong đơn, việc, sản phẩm của mọi dự án, mở được bằng Excel. Tối đa 5 gói trong 24 giờ, mọi Chủ nhận chuông. Gói hết hạn vẫn tải được. [màn: cai-dat-ht; dự án: trung-tam]
-- Công ty thuê mới mở CRM: Dashboard của chủ công ty có năm việc ngày đầu (thêm người, nạp khách cũ, thêm sản phẩm, lên đơn đầu tiên, xem việc hôm nay). Việc nào có dữ liệu thật rồi thì tự đánh dấu, dữ liệu mẫu không tính, đủ năm thì tự ẩn.
-- Từ ngày thứ 7 có trang Kết quả tuần đầu: bao nhiêu khách được gọi, bao nhiêu đơn, khách nào chưa ai gọi. Số lấy từ Báo cáo.
-- Đội AI thêm bốn người: Tiếp nhận khách, Soạn tin trả lời khách, Sơ cứu sự cố khách thuê, Canh hạn mức AI. Soạn tin chỉ viết sẵn, người bấm mới gửi. [màn: van-phong-ai, phong-marketing, phong-lap-trinh; dự án: trung-tam]
-- Mô tả việc của các agent đang có được viết rõ hơn: nhận gì, trả gì, không làm gì. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
-- Cài đặt tin nhắn khách có thêm phần AI đọc đúng tới đâu: so món AI ghi với đơn thật, khách AI xếp nóng có mua không, giá trong câu soạn có khớp danh mục không. Mỗi số ghi rõ tính trên bao nhiêu mẫu. [màn: tin-nhan; dự án: msmile]
-- Sổ thử nghiệm quảng cáo: mỗi lần lên, nhân, tăng, giảm, tắt camp có một dòng để ghi giả thuyết và bài học, CRM tự điền kết quả sau 1, 3, 7 ngày. Xem ở Tăng, tắt, lên camp > Mẫu và theo dõi > Sổ thử nghiệm [màn: dao-ads; dự án: msmile]
-- Chuông báo khi camp chi quá 150% ngân sách ngày. CRM chỉ báo, không tự tắt [màn: dao-ads; dự án: msmile]
-- Số điện thoại, email được che ở mọi đường gửi cho AI, kể cả số viết cách như (0912) 345 678, số trong Cách tư vấn (trừ dòng hotline, tổng đài, số cửa hàng, số shop) và lệnh chép tay sang Claude. Giá tiền, mã hàng, số đo giữ nguyên. [màn: tin-nhan; dự án: msmile]
-- Trang của tôi và Bảng vinh danh chỉ còn số thật, chỗ chưa có thì ghi Chưa có số. [màn: trang-toi; dự án: trung-tam]
-- Đơn lấy từ POS Cake ghi rõ ngày hẹn giao và số trễ hẹn là ước tính. [màn: don; dự án: msmile]
-- Hoa hồng ở màn quảng cáo ghi rõ là ước tính. [màn: phan-tich; dự án: msmile]
-- Khách mẫu, đơn mẫu không còn tính vào số của công ty. Dự án đã có khách thật thì không tạo khách mẫu được.
-- Xóa dữ liệu mẫu có ghi rõ sẽ xóa bao nhiêu, và chỉ xóa khi đã sao lưu được. Khách mẫu đã sửa thành khách thật hoặc đã lên đơn thì được giữ. [màn: cai-dat; dự án: tat-ca]
-- Danh sách đơn khi xem mọi ngày và danh sách khách của từng nhân viên mở nhanh hơn. Số liệu, cách tính không đổi. [màn: don, khach; dự án: tat-ca]
-- Thêm mã nguồn cổng API cho đối tác ở `cong_api/`, chạy riêng, đang tắt, chưa nối với CRM.
-- Thêm kiểm thử: bài `chiu_loi`, `duong_hong` (lõi), `chiu_loi_kiem` (Trung tâm) dựng cảnh POS Cake, Pancake, Claude, máy đẩy tin, hộp thư hỏng.
-- Hồ sơ từng agent ở bốn phòng AI có thêm mục Chất lượng: bao nhiêu việc đạt ngay lần đầu, phải làm lại mấy lần. Dưới 10 việc thì ghi Chưa đủ số, không đoán. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
-- 19 tình huống bắt buộc đúng được kiểm tự động trên mã đang chạy trước mỗi bản.
-- Nút Tìm chức năng ở đầu menu: một hộp xếp đủ nhóm, màn và chức năng phụ nằm trong từng màn. Gõ vài chữ không dấu là ra, trên máy tính bấm Ctrl và K. Chức năng chưa được mở quyền thì không hiện. [màn: dashboard; dự án: tat-ca]
-- Quản trị cũng có nút Tìm chức năng, kèm lối sang từng dự án. [màn: tong-quan; dự án: trung-tam]
-- Menu dài thì các nhóm phía dưới gập sẵn, vào màn nào thì nhóm đó tự mở. Ai đã tự gập thì giữ như cũ. [màn: dashboard; dự án: tat-ca]
-- Đề xuất làm tiếp chia năm nhóm Chức năng, Hệ thống, Code, Quy trình, Giao diện, gắn mức Rất quan trọng, Quan trọng, Nên làm theo luật ghi rõ trên màn. [màn: suc-khoe; dự án: trung-tam]
-- Mỗi đề xuất có số đo thật, mốc đáng lo, ví dụ, link nguồn và cơ sở chuyên môn. Chưa đủ chứng cứ thì không đề xuất, chỉ ghi lý do. Đưa vào Sổ yêu cầu thì chứng cứ đi kèm, làm xong so được số trước và sau. [màn: suc-khoe; dự án: trung-tam]
-- Hội đồng phản biện ở Hồ sơ sản phẩm: cạnh mỗi phần có ý ngược lại từ chín góc nhìn, ý nào cũng kèm căn cứ và lúc nào thì sai. Bạn nhận, bác, rồi nhờ đội sửa theo ý đã nhận. Có sẵn 30 ý cho vòng đầu. [màn: dac-ta; dự án: trung-tam]
-- Đặc tả sản phẩm viết lại đủ tính năng, ghi rõ tính năng nào thuộc gói nào và chỗ nào khách thuê chưa có. Mỗi câu đối chiếu với bản khách thuê chạy thật. [màn: dac-ta; dự án: trung-tam]
-- AI điền phiếu ấn phẩm mà tự viết con số nào không có trong mô tả hay tài liệu thì CRM nêu đúng số đó để bạn kiểm trước khi gửi. [màn: an-pham; dự án: tat-ca]
-- Đặt báo cáo thì chỉ số sáu tháng của dự án nằm sẵn trong ô, xem và sửa được trước khi gửi. [màn: an-pham; dự án: tat-ca]
-- Đơn ấn phẩm đặt từ trước cũng tự có việc trong Kế hoạch khi chạy tiếp. Đổi tên việc ở Kế hoạch thì đơn đổi theo. [màn: an-pham, ke-hoach; dự án: tat-ca]
-- Màn Điểm và thứ hạng: CRM tự chấm mỗi người tám mặt từ dữ liệu thật: chuyên cần, làm việc hiệu quả, giao và xử lý việc nhanh, phối hợp qua chat, làm việc nhóm, sáng kiến, khai thác phần mềm, chăm chỉ. Mỗi điểm đều ghi rõ từ đâu ra và nên làm gì để nâng. [màn: thu-hang; dự án: trung-tam]
-- Quản lý rà điểm người dưới quyền, chỉnh có lý do, gửi nhận xét từ nháp CRM viết sẵn. Chủ hệ thống chốt tháng. Nhân viên gửi được đề nghị xem lại trong 7 ngày. [màn: thu-hang; dự án: trung-tam]
-- Thang năm bậc từ Tập sự tới Dẫn dắt: giữ đủ điểm mấy tháng liền thì CRM gợi ý lên bậc, Chủ hệ thống quyết. CRM không tự hạ bậc. [màn: thu-hang; dự án: trung-tam]
-- Chủ hệ thống tự đổi trọng số, mốc, mức xếp loại, bậc, và thêm tối đa bốn tiêu chí quản lý tự chấm. [màn: thu-hang; dự án: trung-tam]
-- Người đứng đầu bốn đội nhân sự AI gọi là Leader: Leader dự án, Leader Marketing, Leader Media, Leader Quảng cáo. Chức danh của nhân viên không đổi. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
-- Màn Website: nối website WordPress một lần, từ đó bài đã duyệt ở Lịch nội dung lên web bằng một nút, đưa bản nháp, hẹn giờ, đăng ngay hoặc gỡ. Bấm lại không sinh bài thứ hai. [màn: website, lich-noi-dung; dự án: tat-ca]
-- Mỗi bài có phần cho Google: tiêu đề, mô tả, đường dẫn, từ khóa, chuyên mục, xem trước như khách sẽ thấy và chấm bài kèm cách sửa. Người duyệt thấy đúng bản sẽ lên web. [màn: website, lich-noi-dung; dự án: tat-ca]
-- Đo sức khỏe website tối đa 20 trang một lượt: tốc độ, tìm trên Google, được AI nhắc tới, ai cũng xem được. CRM xếp sẵn việc nên sửa trước và phòng nào làm. [màn: website; dự án: tat-ca]
-- Kế hoạch website sáu đợt, 36 việc có sẵn người làm và thế nào là xong, chọn rồi nạp thẳng vào Kế hoạch của dự án. [màn: website, ke-hoach; dự án: tat-ca]
-- Dữ liệu không đổi thì vòng sao lưu tự động khỏi chép lại từ đầu, vẫn đủ bản từng ngày, từng tuần.
-- Hồ sơ sản phẩm CRM Hải Phong Core: đặc tả 18 phần và kế hoạch 20 việc theo 5 chặng, ghi rõ người làm, người kiểm, ngày hẹn. Phần nào cũng có nút Duyệt, Sửa, Nhờ đội sửa và lịch sử. Việc đã duyệt thì giao đội ngay tại chỗ. [màn: dac-ta; dự án: trung-tam]
-- Phiếu lệnh: mọi yêu cầu giao đội đều theo một mẫu gồm mục tiêu, phải làm, không được làm, xong khi nào. Xem và điền ở nút ba chấm của từng việc trong Duyệt việc. [màn: so-yeu-cau; dự án: trung-tam]
-- Từ 02/01/2027, tính năng và sửa lỗi chưa có phiếu đủ mục thì bài kiểm tự chặn, không gộp được.
-- Hộp duyệt bản mới gọn lại, nhìn là quyết được: từ bản nào sang bản nào, mấy cập nhật, mấy lỗi đã sửa. Mỗi mục một dòng có biểu tượng, bấm mới mở chi tiết, có nút mở hết và thu gọn, chỉ nêu phần mới so với bản đang chạy. Ô xác nhận và nút duyệt luôn thấy, không phải cuộn. [màn: suc-khoe; dự án: trung-tam]
-- Lịch sử Golive và thông báo chờ duyệt ghi tên ngắn của bản, không kể lại các bản gộp chung. [màn: suc-khoe; dự án: trung-tam]
-- Bấm Lên đơn khi dự án chưa bật đẩy đơn sang POS Cake thì bật được ngay tại chỗ: chọn kho, xác nhận khóa, phiếu lên đơn mở ra luôn. Từ đó đơn lên, sửa, hủy ở CRM tự sang POS Cake. Mỗi dự án bật một lần, chỉ Chủ hệ thống hoặc người được mở quyền. [màn: don; dự án: an-cung, msmile, thezela]
-- Trên máy tính, các dự án bỏ thanh trên cùng, mọi màn rộng thêm một hàng. Tìm khách và dấu cộng thêm khách nằm ở đầu menu trái, Chat trong menu, Tải lại ở nút tên của bạn. Điện thoại giữ như cũ. [màn: dashboard, khach; dự án: tat-ca]
-- Phòng Marketing, Media, Quảng cáo mở lên là số của tất cả dự án. Ô lọc tích được nhiều dự án cùng lúc, có logo trước tên. Chỗ kẹt ghi rõ thuộc dự án nào, giao việc thì CRM hỏi giao vào dự án nào. [màn: phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
-- Đội AI tra mã là thấy ngay bài học đã trả giá ở đúng chỗ đó, không phải nhớ đi tìm.
-- Cuối mỗi phiên có số đo token của cả phiên và các chỗ phí kèm cách sửa, ghi được vào Sổ yêu cầu để so giữa các lần.
-- GitHub chia phần Trung tâm ra ba máy, và tự nhắc khi bảng chia việc đã cũ.
-- Đặt ấn phẩm chỉ cần ghi tên sản phẩm và vài dòng mô tả, AI điền sẵn cả phiếu theo ba phương án. Chưa ưng thì Tạo lại cả phiếu hoặc đổi riêng từng ô, ô đã sửa tay được giữ nguyên. Giá, bằng chứng chưa có thì để trống, không tự nghĩ ra. [màn: an-pham; dự án: tat-ca]
-- Đặt xong, đơn tự có một hạng mục trong Kế hoạch và đi theo từng bước. Duyệt Đạt thì mở tiếp việc đem ra dùng, kèm ghi kết quả và bài học để lần sau AI gợi ý sát hơn. [màn: an-pham, ke-hoach; dự án: tat-ca]
-- Đặt và xem ấn phẩm ngay ở Phòng Marketing, Phòng Media trong Quản trị, không phải sang từng dự án. Thợ landing page chuyển về Phòng Marketing. [màn: phong-marketing, phong-media; dự án: trung-tam]
-- Menu dự án gom lại theo chủ đề: Hằng ngày, Triển khai dự án, Đơn và kho, Chăm khách, Marketing, Quảng cáo, Kinh doanh, Số liệu, Hồ sơ dự án, Kết nối và cài đặt. Màn, quyền, đường dẫn và mục đã ghim giữ nguyên. [màn: dashboard; dự án: tat-ca]
-- Menu Quản trị gom lại: các phòng AI ở một nhóm, dự án và khách ở một nhóm, phần cài đặt tách khỏi phần giám sát. [màn: tong-quan; dự án: trung-tam]
-- Văn phòng Agent: 58 agent của bốn phòng AI ngồi chung một văn phòng, đi theo sáu bước từ Giao việc tới Bài học, thấy ngay ai đang làm, ai đang chờ, ai đang vướng. Chọn bối cảnh như màn Văn phòng. [màn: van-phong-ai; dự án: trung-tam]
-- Mọi hình luồng việc đổi sang kiểu Bản đồ 5D ban đêm: nền xanh thẫm, lưới, dây sáng, nét mịn hơn. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
-- Mọi hình trực quan có nút mở toàn màn hình ở góc trên bên phải, trên máy tính lẫn điện thoại. [màn: van-phong, phong-lap-trinh, phong-marketing, phong-claude, suc-khoe, cau-truc, bo-nao; dự án: trung-tam]
-- Ba bối cảnh mới cho hình luồng việc: Dây chuyền nhà máy để thấy chỗ nghẽn, Đường lên đỉnh núi để thấy việc tới đâu, Tuyến tàu điện để thấy ai đi đường nào. Có ở Luồng GitHub, Bản đồ 5D và ba phòng Marketing, Media, Quảng cáo. [màn: phong-lap-trinh, phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
-- Cả 58 nhân sự AI của bốn phòng có tên người, vai ghi ngay cạnh tên: thẻ đội, bản đồ 5D, báo cáo, ô Nhân sự AI, nhóm chat. Trùng họ tên với nhân viên thật thì CRM tự ghi thêm vai sau tên. [màn: phong-lap-trinh, phong-marketing, phong-quang-cao, nhan-vien; dự án: trung-tam]
-- Xưởng ấn phẩm: đặt ảnh, landing page, báo cáo, slide ngay trong dự án. Thợ làm ra bản mở xem được bằng link, hai người soát chéo, rồi người có quyền duyệt. [màn: an-pham; dự án: tat-ca]
-- Ấn phẩm đã đạt dùng lại được làm khuôn, lần sau chọn khuôn là giữ đúng kiểu. Báo cáo lấy thẳng chỉ số của dự án hoặc đọc tệp CSV. [màn: an-pham; dự án: tat-ca]
-- Mỗi thợ có số đo: đang làm mấy đơn, mấy phần đạt ngay vòng đầu, mất bao lâu. [màn: an-pham; dự án: tat-ca]
-- Phòng Media thêm bốn thợ, có nút mở Xưởng ấn phẩm và giao việc thẳng cho từng thợ. [màn: phong-marketing; dự án: trung-tam]
-- Cả 13 nhân sự AI Phòng Công nghệ đều có phần việc trực riêng, lấy từ số đo thật: màn chậm, lượt hỏng, nút bấm vào bị từ chối, lỗi trên màn hình, việc mở quá hai ngày. Ai đang trống thì nhận trước. [màn: phong-lap-trinh; dự án: trung-tam]
-- Thẻ Gặp cả đội hiện việc đang trực và số việc trực đã khép. Người được ghi tên ở từng bước của Sổ yêu cầu cũng được tính điểm. [màn: phong-lap-trinh; dự án: trung-tam]
-- Sức khỏe hệ thống có khối Còn cách ngưỡng bao xa: mỗi đêm ghi số đơn nhiều nhất trong ngày, giờ, phút, RAM và cỡ dữ liệu của từng dự án, giữ lại để biết lúc nào máy chủ sắp chật. [màn: suc-khoe; dự án: trung-tam]
-- Hồ sơ dự án có nút Nạp một lần: dán cả tài liệu hoặc chọn một tệp chữ, CRM tự chia về từng phần Master Context, tách nguồn, đổi bảng thành chữ. Xem trước rồi mới ghi, phần nào cũng vào là Đề xuất. [màn: ho-so-da; dự án: tat-ca]
-- Bản đồ 5D ở Phòng Công nghệ: một hình cho thấy dữ liệu từ POS Cake, Facebook, landing page đi vào dự án nào, về Trung tâm ra sao, chỗ nào đang chạy, chỗ nào hỏng. Số tự làm mới. [màn: phong-lap-trinh; dự án: trung-tam]
-- Chạy thử sáu luồng, như một đơn hàng, một tin nhắn, để xem dữ liệu đi qua từng bước. Bước chưa nối được ghi rõ. [màn: phong-lap-trinh; dự án: trung-tam]
-- Danh sách chỗ đang vướng, chỗ còn phải bấm tay, và 58 agent của bốn phòng đang làm gì. [màn: phong-lap-trinh; dự án: trung-tam]
-- Ba nhóm chat mới tự lập: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòng Quảng cáo, đủ nhân sự AI của phòng. Leader chào, từng người tự giới thiệu. [màn: phong-marketing; dự án: trung-tam]
-- Bốn nhóm giao việc cả ngày, từ 7:30 tới 21:00, cứ 10 phút xem số thật một lần. Chỗ nào mới kẹt thì Leader giao đúng người, kèm cách làm và nút mở. Số đổi thì báo, hết kẹt thì có người soát lại rồi mới khép. [màn: phong-marketing, phong-quang-cao, phong-lap-trinh; dự án: trung-tam]
-- Nhắc tên một nhân sự AI kèm việc cần làm là việc vào ngăn Chờ duyệt của Sổ yêu cầu, có mã trả lời ngay. Được duyệt, đội nhận, làm xong đều báo lại trong chủ đề đó. [màn: so-yeu-cau; dự án: trung-tam]
-- Màn Nhân viên, ô Nhân sự AI có đủ bốn phòng. [màn: nhan-vien; dự án: trung-tam]
-- Phòng Marketing, Media, Quảng cáo dùng cùng cách xem với Phòng Công nghệ: dãy mũi tên sáu bước, thẻ con trong từng bước. Mỗi bước nói rõ nhận gì, ai làm, trả gì, qua cổng duyệt nào, rồi sang đâu. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
-- Toàn cảnh mỗi phòng có hình luồng việc theo số thật, tự đổi khi có việc mới. Nút Xem một việc đi qua phòng chạy bằng việc mẫu để hiểu cách đội phối hợp. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
-- Trợ lý chuyên môn tự gửi việc sang Claude, hết chép dán: CRM mở phiên Claude khi có việc tới lượt, Claude tự lấy lệnh, làm, kiểm chéo rồi nộp về, còn chờ người duyệt. Phải nối một lần ở tab Cổng AI. Chưa nối thì vẫn chép tay như trước. [màn: tro-ly-cm; dự án: tat-ca]
-- Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
+- Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile, thezela]
+- Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
+- Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
 **Đã sửa lỗi**
-- Tổng quan và Trang của tôi cộng doanh số công ty cùng một cách, hết lệch nhau khi có dự án chưa lấy được số. [màn: tong-quan, trang-toi; dự án: trung-tam]
-- Chia khách: số khách đã mua và doanh số của từng đợt đếm cùng điều kiện với Báo cáo, kể cả các đợt cũ nên có thể thấp hơn trước. [màn: chia-khach; dự án: an-cung, msmile, thezela]
-- Dán thử một khóa mới bị sai thì khóa đang dùng không còn bị báo hỏng. Đổi khóa POS Cake xong thì CRM lấy số ngay. [màn: khoa-ket-noi; dự án: trung-tam]
-- Khóa AI trò chuyện bị từ chối hoặc gần hết tiền thì màn báo ngay, không còn ghi đang bật. [màn: khoa-ket-noi; dự án: trung-tam]
-- Hướng dẫn gắn khóa CRM vào Claude: chỉ đúng chỗ mở cài đặt, và nói rõ cách thêm khóa thứ hai mà không làm mất khóa đang dùng. [màn: khoa-ket-noi, so-yeu-cau, phong-lap-trinh; dự án: trung-tam]
-- Bật đẩy đơn: hai người cùng bật thì người sau được báo kho nào đang dùng, không còn im lặng. [màn: don; dự án: an-cung, msmile, thezela]
-- Bật đẩy đơn: bấm Để sau khi đang gửi hoặc mất mạng thì màn tự hỏi lại đã bật hay chưa, rồi mở phiếu lên đơn. [màn: don; dự án: an-cung, msmile, thezela]
-- Mất mạng sau khi bấm Giao cho đội thì màn hỏi lại trạng thái thật, không báo nhầm là chưa giao. [màn: so-yeu-cau; dự án: trung-tam]
-- Hai lệnh mở việc Trợ lý cùng lúc mà một lệnh bị từ chối thì AI không chạy thừa, không lẫn bài.
-- Hai phiên cùng chạy bộ thử tấn công không còn đụng cổng rồi báo hỏng oan.
-- Danh sách việc làm phần mềm: một yêu cầu chia nhiều phiếu nay hiện một dòng, mở ra xem đủ từng phần. Việc đã lên bản không còn nằm ở Đang làm. [màn: suc-khoe; dự án: trung-tam]
-- Ô lọc ở màn Đơn đúng bằng số đơn khi bấm vào. Lọc được khách đang có sự cố. [màn: don, khach; dự án: tat-ca]
-- Đơn chưa thu đếm một cách ở mọi màn, tệp Excel có đủ mọi đơn chứ không dừng ở 100 dòng. [màn: bao-cao, dashboard; dự án: tat-ca]
-- Thiếu giá vốn thì ghi rõ thiếu, không còn hiện lãi cao hơn thật. [màn: bao-cao; dự án: tat-ca]
-- Phân tích: mỗi chiến dịch một dòng, tỉnh xếp theo 34 tỉnh mới, đơn chờ xác nhận không tính vào tỷ lệ hoàn. [màn: bao-cao; dự án: tat-ca]
-- Báo cáo Sản phẩm tách riêng món chưa khớp mã, cộng lại đúng bằng doanh thu. Xếp hạng nhân viên và doanh thu 6 tháng cộng đủ. [màn: bao-cao, dashboard; dự án: tat-ca]
-- Ô khách trống lịch, quá hạn liên hệ ra đúng số khách khi bấm vào. Khách đang có sự cố không còn nằm trong gợi ý mời mua. [màn: khach, cham-lai; dự án: msmile, thezela]
-- Tồn kho và Xuất nhập tồn mỗi mã một dòng, món bán trong 14 ngày khớp Báo cáo Sản phẩm. [màn: pos-kho, san-pham; dự án: msmile]
-- Hàng hoàn mỗi tỉnh một dòng, tỷ lệ hoàn của khách khớp giữa hồ sơ và báo cáo. [màn: bao-cao, khach; dự án: an-cung, msmile, thezela]
-- Dự án dịch vụ: số việc chưa giao, người đang giữ việc và phần trăm xong khớp với danh sách mở ra. [màn: dashboard, ke-hoach; dự án: vinalift]
-- Phần trăm ngân sách chiến dịch chỉ tính trên chiến dịch có ngân sách. Hợp đồng nháp không còn bị tính là nợ quá hạn. [màn: chien-dich, hop-dong; dự án: vinalift]
-- Bảng công tháng, Nhân viên, Bảng lương lọc theo phòng ra cùng số người. Công thức lương không đổi. [màn: bang-cong, nhan-vien, bang-luong; dự án: trung-tam]
-- Trang của tôi, Mục tiêu, Thông báo và Tổng quan đếm việc trễ, khách mới, doanh thu cùng một cách. [màn: trang-toi, muc-tieu, thong-bao, tong-quan; dự án: trung-tam]
-- Sức khỏe hệ thống, Sổ lỗi, Sổ yêu cầu và các phòng AI dùng chung một mốc 24 giờ, 7 ngày, 30 ngày. [màn: suc-khoe, so-loi, so-yeu-cau, phong-claude; dự án: trung-tam]
-- Dự án không nối POS có đơn đầu tiên thì màn Đơn hàng bị trắng, nay mở bình thường. [màn: don; dự án: tat-ca]
-- Công ty thuê hết hạn gói vẫn tải được bảng báo cáo ra Excel. Trước đây nút này bị chặn dù câu báo nói là tải được.
-- Tổng quan hiện chữ lạ ở ô Khách mới, Khách cũ mua lại khi chưa có số, nay hiện đúng.
-- Một sản phẩm có ô thuộc tính, màu, size hoặc ảnh hỏng định dạng không còn làm cả màn Sản phẩm không mở được.
-- AI đọc hội thoại trả lời sai mẫu thì báo lỗi và giữ kết quả cũ, trước đây có lúc ghi đè bằng kết quả trống. [màn: tin-nhan; dự án: an-cung, msmile, thezela]
-- Hình 3D ở Phòng Marketing, Media, Quảng cáo không hiện từ bản 11.6, nay xem lại được. [màn: phong-marketing, phong-media, phong-quang-cao; dự án: trung-tam]
-- Số việc phải làm lại vì giao diện chưa ưng bị đếm nhầm vài việc không liên quan, nay đếm đúng. [màn: suc-khoe; dự án: trung-tam]
-- Mật khẩu, khóa, số điện thoại lỡ ghi trong yêu cầu được che ở nhiều kiểu viết hơn trước khi đội AI đọc, kể cả khi nhắc lại ở tiêu đề.
-- Bài kiểm Hồ sơ được khóa bù lúc đạt lúc hỏng vì đọc tệp đang ghi dở. Nay chờ ghi xong mới đọc.
-- Bỏ việc của ấn phẩm ở Kế hoạch mà thợ vẫn chạy, và nhập bảng cũ đổi được bước của việc đó. Nay bước chỉ đổi ở đơn, muốn bỏ thì mở đơn bấm Bỏ đơn. [màn: ke-hoach, an-pham; dự án: tat-ca]
-- Nhiều người nhờ AI điền phiếu cùng lúc có thể chiếm hết lượt Claude của đơn thật. Nay điền phiếu chỉ dùng tối đa một phần ba. [màn: an-pham; dự án: tat-ca]
-- Mất mạng khi đang chờ AI điền phiếu thì hộp đặt chờ mãi. Nay báo rõ và cho bấm lại. [màn: an-pham; dự án: tat-ca]
-- Màn Văn phòng, Bản đồ giao hàng: rê chuột vào các nút ở góc trên thì chữ bị chìm mất. Nay nhìn rõ. [màn: van-phong; dự án: trung-tam]
-- Gõ @ trong nhóm chat không hiện nhân sự AI nên khó nhắc tên để giao việc. Nay gõ tên hoặc vai đều ra, ví dụ @kiên hay @kiểm thử. [màn: phong-lap-trinh, phong-marketing; dự án: trung-tam]
-- Đang xem bài của Trợ lý mà người khác vừa trả lại thì nút Duyệt có thể trúng bản mới chưa xem. Nay CRM báo có bản mới và chưa nhận duyệt. [màn: tro-ly-cm; dự án: tat-ca]
-- Tám trong 13 nhân sự AI luôn ghi chưa có ghi nhận, vì việc trực chỉ chia cho năm người và thẻ không đọc sổ việc trực. [màn: phong-lap-trinh; dự án: trung-tam]
-- Nhóm chat đội AI im lặng sau lời chào, và chào cả nhóm không ai trả lời. Nay có người trả lời ngay và giao việc cả ngày. [màn: phong-lap-trinh; dự án: trung-tam]
-- Chốt năm dòng Sổ yêu cầu của các bản 9.2 tới 10.2 đã lên trang.
-- Ba phòng trước đây dồn hết vào một trang dài nên khó thấy việc nào làm trước. [màn: phong-marketing, phong-quang-cao; dự án: trung-tam]
-- Mở một lượt Trợ lý bằng link hoặc từ chuông không còn kẹt ở Đang tải. [màn: tro-ly-cm; dự án: tat-ca]
-- Bài kiểm của bản nháp cũ không còn dính vào bản nháp vừa làm lại.
+- Dashboard An Cung bị ghi lỗi lặp lại trong Sổ lỗi do lượt tính sẵn chạy ngầm. Người mở màn không gặp lỗi này, số liệu không đổi.
 
 **Lỗi phát hiện, chưa sửa**
+- Nhóm chat các đội AI còn nhắn việc chung chung cho nhân sự AI mà không giao cho người thật. Chủ dự án đã duyệt cách sửa ngày 02/01, đang làm, chưa có trong bản này.
 - Bài sửa theo lời khách: màn duyệt trong dự án có nhắc, phiếu duyệt mở từ Trung tâm chưa nhắc.
 - Hai người cùng ghi khó khăn, giải pháp của một hạng mục trong cùng một giây thì người sau có thể đè người trước.
 - Khách thuê hết hạn không tải được bảng dữ liệu của mình, dù đặc tả hứa vẫn lấy được. Đang là một ý chờ bạn nhận ở Hội đồng phản biện.
 - Gói Cơ bản giao việc trong chat thì người nhận không mở được chi tiết. Cũng đang chờ bạn nhận.
+- Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
+- Báo cáo nợ hàng đếm mọi món trong đơn nợ, vì CRM chỉ đánh dấu nợ cho cả đơn. Mới thử với đơn dựng, lên rồi cần xem lại trên số thật.
+- Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
 - Lương, công, giá vốn, tồn kho và số của dự án Dịch vụ chưa được soát trong lượt soát số ngày 02/01.
 - Tự giao đội, trò chuyện AI và chuỗi bước mới thử với máy Claude giả. Lần bật đầu nên đặt trần thấp, xem trọn một việc rồi mới nâng.
