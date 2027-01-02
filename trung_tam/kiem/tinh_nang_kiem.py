@@ -4,20 +4,15 @@ Chạy: python3 -X utf8 -B trung_tam/kiem/tinh_nang_kiem.py"""
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
-import time
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [GOC, os.path.dirname(os.path.abspath(__file__))]
-from ns_chung import May, Nguoi  # noqa: E402
+from ns_chung import Nguoi  # noqa: E402
+from ns_da_that import CAC, MayDuAn  # noqa: E402
 
 A = '/tt/api/cau-truc/tinh-nang'
-DUNG = os.path.join(GOC, 'huong-dan', 'dung.py')
-if os.path.isfile(DUNG) and not any(os.path.isfile(os.path.join(GOC, *d, 'quyen-bai.json')) for d in (('trung_tam', 'web', 'huong-dan'), ('huong-dan', 'ra', 'trong-crm'))):
-    subprocess.run([sys.executable, '-X', 'utf8', '-B', DUNG], check=True, stdout=subprocess.DEVNULL)
-CAC = sorted(d for d in os.listdir(os.path.join(GOC, 'du_an')) if d != '_mau' and os.path.isfile(os.path.join(GOC, 'du_an', d, 'du_an.json')))
 # Trong tiến trình của dự án: {màn: có ai mở được không}, đọc từ trang thật và bảng quyền thật. Hai màn tính quyền lúc chạy thì tính lại đúng như tệp màn
 THAT = r'''
 import ast, json, re, sys
@@ -46,31 +41,6 @@ def that(thu_muc):
                        env={**{k: v for k, v in os.environ.items() if not k.startswith(('CRM_', 'HP_'))}, 'CRM_DU_AN': thu_muc})
     assert not r.returncode, r.stderr[-800:]
     return json.loads(r.stdout)
-
-
-class MayDuAn(May):
-    """Trung tâm thử có mọi dự án thật của kho, chép sang nơi tạm."""
-    def gio(self, s):
-        self.da = os.path.join(self.tam, 'du_an')
-        for x in (*CAC, '_mau'):
-            if not os.path.isdir(os.path.join(self.da, x)):
-                shutil.copytree(os.path.join(GOC, 'du_an', x), os.path.join(self.da, x), ignore=shutil.ignore_patterns('__pycache__', 'lich-su'))
-        return super().gio(s)
-
-    def mo_lai(self):
-        """Khai báo đọc lúc mở nên đổi xong phải mở lại Trung tâm trên đúng dữ liệu đó."""
-        self.p.kill()
-        self.p.wait()
-        self.p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'chay.py')], stdout=self.log, stderr=self.log,
-                                  env={**os.environ, 'HP_PORT': str(self.cong), 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': self.tam, 'HP_DU_AN': self.da, 'HP_NS_KIEM': '1'})
-        for _ in range(100):
-            try:
-                if Nguoi(self.cong).get('/tt/api/toi')[0] == 200:
-                    return
-            except OSError:
-                pass
-            time.sleep(.1)
-        raise SystemExit('Trung tâm không mở lại được')
 
 
 with MayDuAn(0) as m:

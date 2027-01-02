@@ -10,3 +10,6 @@
 .cn-man:hover, .cn-phu a:hover, .cn-kq a:hover, .cn-kq li:first-child a { background: var(--chinh-nhat); color: var(--chinh); }
 .cn-kq a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 12px; border-radius: 10px; color: var(--chu); text-decoration: none; } .cn-kq small { margin-left: auto; color: var(--chu-mo); text-align: right; }
 @media (max-width: 860px) { .cn-man { min-height: 44px; } .cn-phu { gap: 4px; } .cn-phu a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; background: var(--mat); } .cn-kq a { min-height: 52px; } }
+/* Kết quả hỏi cả hệ thống: nơi khác mở được, và màn chưa được mở kèm lý do */
+.cn-xa { margin: 16px 12px 6px; font-size: 13px; font-weight: 700; color: var(--chinh); } .cn-cho { margin: 12px; } .cn-kq :is(a, .cn-khoa) > span { min-width: 0; } .cn-kq em { display: block; margin-top: 2px; font-style: normal; font-size: 14px; line-height: 1.4; color: var(--chu-mo); }
+.cn-khoa { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 12px; } .cn-khoa .icon { color: var(--chu-mo); } .cn-khoa b { font-weight: 600; color: var(--chu-mo); } .cn-kq ~ [data-cn-xa] .cn-kq li:first-child a:not(:hover) { background: none; color: var(--chu); } /* Enter mở dòng đầu của nhóm trên, nên nhóm dưới không tô */

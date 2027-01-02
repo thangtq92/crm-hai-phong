@@ -39,6 +39,7 @@
     'bo-nao': [['Ưu tiên', 'xem=uu-tien'], ['Roadmap', 'xem=roadmap', 'lộ trình quý'], ['Tra cứu tri thức', 'xem=tra-cuu']],
     'gui-tb': [['Tin đã gửi', 'tab=da-gui'], ['Theo dõi đã nhận', 'tab=theo-doi']],
     'phong-lap-trinh': [['Điều phối', 'the=dieu-phoi', 'giao việc'], ['Đội agent', 'the=doi'], ['Bản đồ 5D', 'the=ban-do', 'luồng dữ liệu'], ['Luồng GitHub', 'the=github', 'nhánh'], ['Từng người làm', 'the=bao-cao', 'báo cáo đội'], ['Bài học', 'the=kinh-nghiem', 'kinh nghiệm']],
+    'cau-truc': [['So dự án', 'xem=tinh-nang', 'bảng tính năng dự án nào có đang bật tắt']],
     'so-yeu-cau': [['Duyệt việc', 'tab=duyet', 'chờ duyệt yêu cầu']],
     'phong-marketing': [['Ấn phẩm', 'the=an-pham', 'landing ảnh slide'], ['Đội Marketing', 'the=doi', 'agent'], ['Khách để lại tin', 'buoc=5&the=khach', 'landing'], ['Bán CRM theo ngành', 'buoc=6&the=nganh']],
     'phong-media': [['Ấn phẩm', 'the=an-pham', 'ảnh video'], ['Đội Media', 'the=doi', 'agent']],
@@ -53,8 +54,8 @@
   };
   /* Chữ nhân viên hay gõ cho từng màn, khi tên màn không có sẵn chữ đó. Chung cho hai khu, màn không có ở khu nào thì bỏ qua */
   const HAY_GO = {
-    'dashboard': 'doanh thu doanh số tổng quan trang chủ', 'viec': 'gọi khách nhắc việc', 'tin-nhan': 'chat khách inbox hội thoại', 'don': 'lên đơn tạo đơn chốt đơn giao hàng ship vận đơn phí ship', 'pos-hoan': 'bom hàng trả hàng', 'hoan-hang': 'bom hàng trả hàng vận đơn', 'khach': 'thêm khách tìm khách số điện thoại danh bạ', 'san-pham': 'mã hàng giá bán', 'pos-kho': 'kho hàng', 'so-khieu-nai': 'phàn nàn', 'lich': 'lịch hẹn', 'tro-ly': 'gọi điện kịch bản', 'chia-khach': 'phân khách giao khách', 'cham-diem': 'đánh giá nhân viên', 'lai-that': 'lợi nhuận lãi lỗ', 'cho-duyet': 'duyệt bài', 'lich-noi-dung': 'bài viết content đăng bài', 'chien-dich': 'campaign', 'cuoc-hop': 'họp biên bản',
-    'thu-hang': 'kpi chấm điểm nhân viên đánh giá', 'tong-quan': 'doanh thu doanh số dashboard trang chủ', 'chat-nb': 'nhắn tin trao đổi nhóm', 'nhan-su': 'phân quyền tạo tài khoản thêm nhân viên vai trò khóa tài khoản đổi mật khẩu', 'nhan-vien': 'thêm nhân viên hồ sơ hợp đồng lao động', 'don-tu': 'nghỉ phép xin nghỉ đi muộn đơn nghỉ', 'bang-cong': 'chấm công giờ làm', 'cham-cong': 'chấm công vào ca tan ca', 'bang-luong': 'tiền lương thưởng phiếu lương', 'du-an': 'thêm dự án tạo dự án', 'so-loi': 'báo lỗi lỗi phần mềm', 'khoa-ket-noi': 'api token facebook pos', 'nhat-ky': 'lịch sử thao tác', 'trang-toi': 'đổi mật khẩu thông tin cá nhân', 'so-yeu-cau': 'yêu cầu góp ý duyệt',
+    'dashboard': 'doanh thu doanh số tổng quan trang chủ', 'viec': 'gọi khách nhắc việc', 'tin-nhan': 'chat khách inbox hội thoại', 'don': 'lên đơn tạo đơn chốt đơn giao hàng ship vận đơn phí ship', 'pos-hoan': 'bom hàng trả hàng', 'hoan-hang': 'bom hàng trả hàng vận đơn', 'khach': 'hồ sơ khách 360 độ thêm khách tìm khách số điện thoại danh bạ', 'bao-cao': 'báo cáo 360 độ toàn cảnh dự án', 'san-pham': 'mã hàng giá bán', 'pos-kho': 'kho hàng', 'so-khieu-nai': 'phàn nàn', 'lich': 'lịch hẹn', 'tro-ly': 'gọi điện kịch bản', 'chia-khach': 'phân khách giao khách', 'cham-diem': 'đánh giá nhân viên', 'lai-that': 'lợi nhuận lãi lỗ', 'cho-duyet': 'duyệt bài', 'lich-noi-dung': 'bài viết content đăng bài', 'chien-dich': 'campaign', 'cuoc-hop': 'họp biên bản',
+    'thu-hang': 'kpi chấm điểm nhân viên đánh giá', 'tong-quan': 'báo cáo 360 độ toàn cảnh công ty doanh thu doanh số dashboard trang chủ', 'chat-nb': 'nhắn tin trao đổi nhóm', 'nhan-su': 'phân quyền tạo tài khoản thêm nhân viên vai trò khóa tài khoản đổi mật khẩu', 'nhan-vien': 'thêm nhân viên hồ sơ hợp đồng lao động', 'don-tu': 'nghỉ phép xin nghỉ đi muộn đơn nghỉ', 'bang-cong': 'chấm công giờ làm', 'cham-cong': 'chấm công vào ca tan ca', 'bang-luong': 'tiền lương thưởng phiếu lương', 'du-an': 'thêm dự án tạo dự án', 'so-loi': 'báo lỗi lỗi phần mềm', 'khoa-ket-noi': 'api token facebook pos', 'nhat-ky': 'lịch sử thao tác', 'trang-toi': 'đổi mật khẩu thông tin cá nhân', 'so-yeu-cau': 'yêu cầu góp ý duyệt',
   };
   const gon = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   /* Trong dự án hỏi quyền của dự án, ở Trung tâm hỏi vai của tài khoản. 'man:<mã>' là phải vào được màn đó */
@@ -75,13 +76,29 @@
       const tu = gon(chu).split(/\s+/).filter(Boolean), q = tu.join(' ');
       const diem = x => x.t1 === q ? 0 : x.t1.startsWith(q) ? 1 : x.t1.includes(q) ? 2 : tu.every(t => x.t1.includes(t)) ? 3 : 4;
       const ds = phang.filter(x => tu.every(t => x.t2.includes(' ' + t))).map(x => [diem(x), x]).sort((a, b) => a[0] - b[0]).slice(0, 30);
-      return ds.length ? html`<ul class="cn-kq">${ds.map(([, x]) => html`<li><a href="${x.duong}">${hinh(x)}<b>${x.ten}</b><small>${x.o}</small></a></li>`)}</ul>` : trong('Không có chức năng nào khớp', 'Thử gõ ngắn hơn, không cần dấu. Chức năng bạn chưa được mở quyền thì không hiện ở đây.');
+      return { duong: ds.map(([, x]) => x.duong), ve: ds.length ? html`<ul class="cn-kq">${ds.map(([, x]) => html`<li><a href="${x.duong}">${hinh(x)}<b>${x.ten}</b><small>${x.o}</small></a></li>`)}</ul>` : '' };
     };
+    /* Hỏi cả hệ thống: câu hỏi lời thường, màn ở dự án khác, màn chưa được mở kèm lý do (trung_tam/tim_chuc_nang.py). Đường dẫn của chính nơi đang đứng thì rút về phần sau dấu # */
+    const day = tt ? location.pathname === '/' ? '/?o=1#' : location.pathname + '#' : `/${document.documentElement.dataset.ma || ''}/#`, coTT = tt || App.trungTam;
+    const hoi = async chu => { const q = 'cua-toi/chuc-nang?q=' + encodeURIComponent(chu), d = await (tt ? api.get('/tt/api/' + q) : trungTam(q)); return d.ds.map(x => ({ ...x, duong: x.duong.startsWith(day) ? x.duong.slice(day.length - 1) : x.duong })); };
+    const veXa = (ds, co) => { const con = ds.filter(x => !x.duong || !co.includes(x.duong)); return con.length ? html`<h3 class="cn-xa">${co.length ? 'Ở nơi khác, hoặc bạn chưa mở được' : 'Có ở những nơi này'}</h3><ul class="cn-kq">${con.map(x => { const o = html`${icon(x.icon)}<span><b>${x.ten}</b>${x.vi ? html`<em>${x.vi}</em>` : ''}</span><small>${[x.noi, x.duoi].filter(Boolean).join(' › ')}</small>`; return x.duong ? html`<li><a href="${x.duong}">${o}</a></li>` : html`<li class="cn-khoa">${o}</li>`; })}</ul>` : ''; };
+    const KHONG = () => trong('Không có chức năng nào khớp', 'Thử gõ ngắn hơn hoặc gọi bằng tên khác, không cần dấu.');
     App.modal({
-      tieuDe: 'Chức năng, ' + noi, rong: 'rong cn-hop', than: html`<div class="cn-tim">${icon('tim')}<input type="search" placeholder="Gõ tên chức năng, không cần dấu" aria-label="Tìm chức năng" autocomplete="off" enterkeyhint="go"></div><div data-cn-than aria-live="polite"></div>`,
+      tieuDe: 'Chức năng, ' + noi, rong: 'rong cn-hop', than: html`<div class="cn-tim">${icon('tim')}<input type="search" placeholder="Hỏi: xem tồn kho ở đâu" maxlength="120" aria-label="Tìm chức năng" autocomplete="off" enterkeyhint="go"></div><div data-cn-than aria-live="polite"></div>`,
       mo: d => {
         const o = $('input', d), el = $('[data-cn-than]', d), di = a => { const u = a.getAttribute('href'); d.dong(); u[0] === '#' ? diHash(u) : App.roi(u); };
-        const veLai = () => ve(el, o.value.trim() ? kq(o.value) : bang());
+        let luot = 0, hen = 0;
+        const veLai = () => {
+          const chu = o.value.trim(), nay = ++luot; clearTimeout(hen);
+          if (!chu) return ve(el, bang());
+          const gan = kq(chu), xa = coTT && chu.length > 1;
+          ve(el, html`${gan.ve}<div data-cn-xa>${xa ? html`<p class="mo cn-cho">Đang tìm ở các nơi khác...</p>` : gan.ve ? '' : KHONG()}</div>`);
+          if (!xa) return;
+          hen = setTimeout(async () => {
+            let v; try { v = veXa(await hoi(chu), gan.duong) || (gan.ve ? '' : KHONG()); } catch (e) { v = html`<p class="mo cn-cho">Chưa tìm được ở các nơi khác: ${e.message}</p>`; }
+            if (nay === luot && d.open) ve($('[data-cn-xa]', el), v);
+          }, 300);
+        };
         veLai(); o.addEventListener('input', veLai);
         on(d, 'click', '[data-cn-than] a', (a, e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); di(a); });
         d.addEventListener('keydown', e => {

@@ -573,6 +573,8 @@
   "du_an/vinalift/web/js/kd-phan-tich.js": "c7f9cea8198b"
  },
  "mot-ngay-voi-crm": {
+  "loi/web/js/chuc-nang.js": "3de24b70a3df",
+  "trung_tam/tim_chuc_nang.py": "1072c5466206",
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tro-ly.js": "03dc867064cc",
