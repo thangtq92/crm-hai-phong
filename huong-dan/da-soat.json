@@ -972,13 +972,8 @@
   "loi/web/js/cho-hang.js": "1c967aefce82",
   "loi/crm/api_cho_hang.py": "6661c52cf820",
   "loi/crm/cho_hang.py": "cd151bc84356",
-<<<<<<< HEAD
   "loi/web/js/ho-so.js": "5dbfe0a1fd29",
-  "loi/web/js/don.js": "191470bfb5a8",
-=======
-  "loi/web/js/ho-so.js": "b7e2ef1cb269",
   "loi/web/js/don.js": "0f4abcb62dee",
->>>>>>> ad46afaa
   "loi/web/js/nhap-hang.js": "69a971100d6c",
   "loi/crm/nhap_hang.py": "4b94370b4ba3",
   "loi/crm/api_nhap_hang.py": "6787c673e060",

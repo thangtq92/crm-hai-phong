@@ -33,7 +33,7 @@
    ],
    "vi_du": "YC-223 ghi Đã chép lệnh 2 giờ nhưng không ai làm"
   },
-  "ket_qua": "Đã kiểm 82 việc trên CRM lúc 08:12: không việc nào có phiên đang làm. Màn Việc chờ làm đã sửa, lên ở bản 13.9. Các việc còn tồn đang làm, lên bản sau.",
+  "ket_qua": "Đã kiểm 82 việc trên CRM lúc 08:12: không việc nào có phiên đang làm. Màn Việc chờ làm đã sửa, lên ở bản 14.1. Các việc còn tồn đang làm, lên bản sau.",
   "loai_vd": "loi",
   "van_de": "CRM coi việc đã mở phiên là đang làm, chờ tới 24 giờ mới nghi ngờ. Các việc giao trước bản 13.5 không được theo dõi. CRM cũng không đọc nhánh của phiên Claude nên việc làm thật lại không thấy.",
   "giai_phap": "Chỉ tính đang làm khi có dấu vết: tin đội báo, lúc đội đọc việc, phần mã mới. Đọc thêm nhánh của phiên Claude.",
@@ -68,8 +68,8 @@
    },
    {
     "ma": "kiem-thu",
-    "viec": "Kiểm độc lập màn việc báo ảo ba vòng",
-    "ket_qua": "Vòng một, hai, ba trả lại; lỗi vòng ba đã sửa, đang soát vòng bốn"
+    "viec": "Kiểm độc lập màn việc báo ảo bốn vòng",
+    "ket_qua": "Ba vòng đầu trả lại, vòng bốn đạt"
    }
   ],
   "phat_sinh": "Nhóm việc trùng câu lấy giờ của việc đứng đầu nên bấm đưa về có thể rút nhầm phiên vừa giao. Người kiểm tìm ra, đã sửa và thêm phép kiểm.",
@@ -177,7 +177,7 @@
    ],
    "vi_du": "Người vào làm giữa tháng, đã chốt công, sửa ca bỏ thứ Bảy thì công chuẩn đổi theo"
   },
-  "ket_qua": "Cả ba luật đã viết, kiểm độc lập đạt. Lên ở bản 13.9.",
+  "ket_qua": "Cả ba luật đã viết, kiểm độc lập đạt. Lên ở bản 14.1.",
   "loai_vd": "loi",
   "van_de": "Tháng đã chốt công trước bản này không lưu lịch ca lúc chốt, nên sửa ca vẫn có thể đổi công chuẩn của người vào hoặc nghỉ giữa tháng.",
   "giai_phap": "Từ bản này chốt công là lưu kèm lịch ca. Tháng cũ mở chốt rồi chốt lại thì có.",
