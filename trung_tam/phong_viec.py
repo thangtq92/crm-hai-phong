@@ -87,7 +87,8 @@ def _vua(dk, ten):
 
 def _ds_nguoi(gap):
     """Việc chưa xong, gấp trước, rồi tới việc nhận trong 24 giờ đã xong."""
-    mo = lo_trinh._mo()
+    from . import pl_luong  # tệp đó đọc lại phong_claude, nơi nạp tệp này
+    mo = pl_luong.gan(lo_trinh._mo())  # việc không ai làm mang chữ Chưa ai làm
     xep = ('moi', 'cho_ban', 'vuong', 'hang', 'dang', 'gui', 'cho_len', 'tam')
     mo.sort(key=lambda d: (d['ma'] not in gap, xep.index(d['tt'])))
     toi = lambda noi, ma: f'{DUYET}&ma={ma}' if noi == 'duyet' else f'{SO}?ma={ma}'  # noqa: E731

@@ -4,7 +4,7 @@ import datetime as dt
 import json
 
 from . import nen, ns_bang_loc
-from . import ns_nen as N
+from . import ns_don_tu as DT, ns_nen as N
 from .nen import Loi, one, route, rows
 
 NHOM = ('vang', 'chua', 'thieu', 'tre', 'nghi', 'dang')
@@ -63,6 +63,12 @@ def _nhan_vien(tu, den):
 def _kiem(r, phong):
     """Đang lọc theo phòng và người này chỉ kiêm nhiệm ở đó. Số công của họ tính ở phòng chính."""
     return bool(phong) and r['nv']['phong_id'] != phong
+
+
+def lich_thang(c, tu, den):
+    """Công chuẩn và số giờ làm của trọn tháng theo lịch ca, không tính ngày vào hay ngày nghỉ việc. Bảng lương chia theo hai số này."""
+    lich = [l for d in N.cac_ngay(tu, den) if (l := N.lich_ngay(c, d))]
+    return {'cong': sum(l['cong'] for l in lich), 'gio': sum(b - a for l in lich for _, a, b, _ in N.buoi_cua(l)) / 60}
 
 
 def bang_thang(t, xem=None, phong=0, nv=0, phep=True):
@@ -424,7 +430,9 @@ def chot(x):
             return {'ok': False, 'so': {'don': len(don), 'thieu': len(thieu)}, 'don': don[:SO_LOI], 'thieu': thieu[:SO_LOI]}
         if con and len(ly_do) < 3:
             raise Loi('Ghi lý do vì sao vẫn chốt khi còn việc chưa xử lý')
-        du_lieu = {'thang': t, 'nv': {str(r['nv']['id']): r for r in ds}, 'le': le, 'canh_bao': con, 'ly_do': ly_do if con else ''}
+        ca, ho_so = N.lich_ca(), {n['id']: n for n in rows(d.execute('SELECT * FROM nhan_vien'))}
+        lich = {str(r['nv']['id']): lich_thang(N.ca_cua(ho_so[r['nv']['id']], ca), *N.dau_cuoi(t)) for r in ds}  # giữ lịch lúc chốt: sửa ca về sau không đổi lương của tháng này
+        du_lieu = {'thang': t, 'nv': {str(r['nv']['id']): r for r in ds}, 'lich': lich, 'le': le, 'canh_bao': con, 'ly_do': ly_do if con else ''}
         d.execute('INSERT INTO chot VALUES(?,?,?,?)', (t, N.gio().isoformat(), x.user['id'], json.dumps(du_lieu, ensure_ascii=False, separators=(',', ':'))))
     nen.nhat_ky(x.user['id'], 'Chốt công', f'Tháng {_thang_vn(t)}, {len(ds)} người' + (f'. Vẫn chốt khi còn {len(don)} đơn chờ, {len(thieu)} ngày thiếu giờ. Lý do: {ly_do}' if con else ''))
     return {'ok': True, 'nguoi': len(ds)}
@@ -444,7 +452,10 @@ def mo_chot(x):
         d.execute('DELETE FROM luong_trinh WHERE thang=?', (t,))
         nen.chen(d, 'chot_cu', r | {'mo_luc': N.gio().isoformat(), 'mo_boi': x.user['id'], 'ly_do': ly_do})
         d.execute('DELETE FROM chot WHERE thang=?', (t,))
-    nen.nhat_ky(x.user['id'], 'Mở chốt công', f'Tháng {_thang_vn(t)}. Lý do: {ly_do}')
+        lai = DT.tinh_lai_ca(d, {r[0] for r in d.execute('SELECT DISTINCT nv_id FROM don WHERE tu<=? AND den>=?', N.dau_cuoi(t)[::-1])})  # ca có thể đã đổi trong lúc tháng này còn khóa
+    N.quen_chot(t)
+    doi = DT.bao_tinh_lai(x, lai)
+    nen.nhat_ky(x.user['id'], 'Mở chốt công', f'Tháng {_thang_vn(t)}. Lý do: {ly_do}' + (f'. {doi[0].upper()}{doi[1:]}' if doi else ''))
 
 
 # ---------- Excel ----------

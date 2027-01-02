@@ -105,7 +105,7 @@ def loc_don(x):
     tach = don_pos.co() and not x.q.get('q') and not khach
     dem, muc, so, tinh, ds_nhom = don_so.dem_tab(nhom, loc, tt, tach)
     loc_moi = None if x.q.get('chi_id') else don_so.dem_loc(x.db, dk0, a0, chua_loc, loc_them, loc, tt, tach, None if khach else ma_sp)
-    return SimpleNamespace(dk=dk, a=a, goc=goc, khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom)
+    return SimpleNamespace(dk=dk, a=a, goc=goc, khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom, moi_muc=nhom)  # moi_muc: các nhóm chưa lọc trạng thái
 
 
 def dong_don(db, ids, ca_doi, canh=True):
@@ -624,4 +624,4 @@ def duyet(x):
     return {'ok': True}
 
 
-from . import api_don_loat, api_don_xl, api_don_chan, api_xuat  # noqa: E402,F401  xử lý hàng loạt, xuất tệp, dùng lại các hàm ở trên
+from . import api_don_loat, api_don_xl, api_don_chan, api_don_no, api_xuat  # noqa: E402,F401  xử lý hàng loạt, xuất tệp, dùng lại các hàm ở trên

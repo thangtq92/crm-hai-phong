@@ -506,5 +506,97 @@
   "so": [
    "lc-0201-sua-giao-ao"
   ]
+ },
+ {
+  "id": "kn-nguon-hong-phai-noi-thieu",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Màn đọc số từ tệp Sổ: một tệp hỏng thì số tụt lặng lẽ, Sổ trống thì hiện 0 như thật.",
+  "goc": "Hàm đọc bỏ qua tệp lỗi mà không báo lên, màn không phân biệt số 0 thật với không có nguồn.",
+  "lam": "Hàm đọc trả kèm số tệp, số dòng không đọc được. Không có nguồn thì ghi Chưa có số. Phần trăm luôn kèm số lượt và khoảng giờ của số liệu.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/van_hanh_kiem.py"
+  },
+  "tu": [
+   "trung_tam/van_hanh.py",
+   "so_yeu_cau.py",
+   "Chưa có số"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-van-hanh-so-that"
+  ]
+ },
+ {
+  "id": "kn-kiem-chung-kho-vong-nen",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Ba phép khóa từng Page lúc đạt lúc hỏng, nhánh đạt mà bản chính hỏng dù cùng một mã.",
+  "goc": "Bài kiểm ghi Page thử vào kho của máy chủ đang chạy, vòng lấy tin nền thấy Page chưa có khóa nên ghi lỗi đè lên.",
+  "lam": "Phép kiểm dựng dữ liệu mà vòng nền cũng đọc thì chạy trên kho chép riêng. Phép chập chờn thì chèn thời gian chờ để dựng lại, đừng bấm chạy lại cho qua.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/khoa_ket_noi.py"
+  },
+  "tu": [
+   "loi/kiem/khoa_ket_noi.py",
+   "chập chờn",
+   "_chep"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-kiem-khoa-chap-chon"
+  ]
+ },
+ {
+  "id": "kn-tong-thieu-so-voi-muc-tieu-du",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Một dự án chưa bán đơn nào làm màn sập, hoặc nói dự án khác kéo cả công ty xuống.",
+  "goc": "Dự báo cộng thiếu dự án đó nhưng mục tiêu vẫn cộng đủ, rồi lấy hiệu để kết luận.",
+  "lam": "Hai vế đem so phải cùng một phạm vi. Thiếu một phần thì tổng để trống và nêu tên phần thiếu. Lấy phần tử đầu danh sách phải chịu được danh sách rỗng.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/so_thieu_kiem.py"
+  },
+  "tu": [
+   "trung_tam/toan_canh.py",
+   "trung_tam/dieu_hanh_chon.py",
+   "dự báo"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-dashboard-dieu-hanh"
+  ]
+ },
+ {
+  "id": "kn-da-khop-phai-so-lai",
+  "tk": "lc",
+  "mang": "kiem",
+  "loi": "Việc lệch số tự ghi đã khớp dù chưa ai so lại ngày bị lệch.",
+  "goc": "Coi không còn thấy dòng lệch là đã khớp, trong khi dòng có thể trôi khỏi cửa sổ so hoặc nguồn không trả lời.",
+  "lam": "Nhớ từng ngày, từng chỉ số đang lệch và chỉ ghi khớp khi so lại đúng chỗ đó bằng nhau. Nơi chỉ gửi số đếm thì để người đóng.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/kiem_so_khop_kiem.py"
+  },
+  "tu": [
+   "trung_tam/kiem_so_viec.py",
+   "trung_tam/kiem_so_khop.py",
+   "đã khớp"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-man-so-lieu"
+  ]
  }
 ]

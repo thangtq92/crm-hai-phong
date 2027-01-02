@@ -10,7 +10,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "sua_loi",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "(Ảnh Phòng Marketing, thẻ Ấn phẩm, khoanh đỏ phần đầu màn.) Chọn: Gộp gọn cả khung",
   "phieu": {
    "muc_tieu": "Đầu thẻ Ấn phẩm còn một chỗ chọn dự án và một dòng nhắc",
@@ -30,7 +30,7 @@
    ],
    "vi_du": "Trên ghi Tất cả dự án, dưới lại đang chọn Hải Phong Global"
   },
-  "ket_qua": "Thẻ Ấn phẩm còn một chỗ chọn dự án, hai lời nhắc gộp làm một. Đã vào main ở bản 13.3, chờ chủ dự án bấm Duyệt ở Lịch sử Golive.",
+  "ket_qua": "Thẻ Ấn phẩm còn một chỗ chọn dự án, hai lời nhắc gộp làm một. Đã lên trang chính.",
   "loai_vd": "loi",
   "van_de": "Thẻ có hai chỗ chọn dự án lệch nhau và hai dải nhắc chồng nhau, đẩy phần làm việc xuống dưới.",
   "giai_phap": "Thẻ này chỉ xem một dự án một lúc nên bỏ ô lọc nhiều dự án, dùng một hàng nút cho cả trang.",
@@ -49,16 +49,23 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T08:24",
+    "kq": "Thấy trang chính đang chạy bản 13.5, có gồm phần này. Giờ ghi là giờ kiểm thấy."
    }
   ],
   "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "Viết mã, do phiên chính tự làm trong vai này",
+    "ket_qua": "Xong, đã sửa các lỗi người kiểm tìm ra"
+   },
    {
     "ma": "kiem-thu",
     "viec": "Thử thẻ Ấn phẩm trên trình duyệt ở 1440 và 390, link cũ, người không có quyền",
     "ket_qua": "Tìm ra 2 lỗi, đã sửa"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T08:24"
  },
  {
   "id": "lc-0201-hoi-cong-ai",
@@ -104,7 +111,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Viết lại Cổng AI",
   "phieu": {
    "muc_tieu": "Người không rành kỹ thuật tự chọn được cách chạy AI ở tab Cổng AI",
@@ -127,7 +134,7 @@
    ],
    "vi_du": "Thẻ cũ ghi Phiên Claude Code, Tạo khóa phiên, người xem không hiểu là gì"
   },
-  "ket_qua": "Màn hỏi muốn AI chạy bằng cách nào, có ba cách, bấm cách nào mới hiện phần cần điền. Đã vào main ở bản 13.3, chờ chủ dự án bấm Duyệt ở Lịch sử Golive.",
+  "ket_qua": "Màn hỏi muốn AI chạy bằng cách nào, có ba cách, bấm cách nào mới hiện phần cần điền. Đã lên trang chính.",
   "loai_vd": "loi",
   "van_de": "Màn cũ bày năm thẻ cổng theo tên kỹ thuật, không nói nên chọn cái nào.",
   "giai_phap": "Xếp theo việc người dùng muốn làm, chỉ hiện phần cần điền của cách đang chọn. Dùng lại mọi đường gọi cũ.",
@@ -150,15 +157,22 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T08:24",
+    "kq": "Thấy trang chính đang chạy bản 13.5, có gồm phần này. Giờ ghi là giờ kiểm thấy."
    }
   ],
   "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "Viết mã, do phiên chính tự làm trong vai này",
+    "ket_qua": "Xong, đã sửa các lỗi người kiểm tìm ra"
+   },
    {
     "ma": "kiem-thu",
     "viec": "Thử ba cách ở Cổng AI, các trạng thái dở dang, so với mã cũ và luật ở máy chủ",
     "ket_qua": "Vòng 1 tìm ra 6 lỗi, vòng 2 xác nhận đã hết và tìm ra nhãn dài tràn khỏi thẻ, đã sửa. Nhãn tràn do người viết đo lại ở bảy cỡ màn"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T08:24"
  }
 ]

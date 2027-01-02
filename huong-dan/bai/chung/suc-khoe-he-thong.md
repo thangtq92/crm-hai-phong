@@ -57,7 +57,7 @@ Bấm [[Bối cảnh]] trong hình để chọn một trong bốn cảnh: phòng
 
 Trạm gần bạn nhất là **Phòng AI**, chỉ sáng với người giao việc cho Claude. Nó gom Sổ yêu cầu, Phòng Claude và Golive về một chỗ, số lấy từ chính ba màn đó.
 
-- Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính. Đang làm đếm theo yêu cầu, gồm việc đang làm, đang vướng, đã giao đội; số luồng Claude đang chạy ghi riêng. Dấu gạch ngang là chưa có tin, không phải bằng 0. Bản chờ bạn duyệt lên có dòng riêng trong thẻ.
+- Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính. Đang làm đếm theo yêu cầu, gồm việc đang làm, đang vướng, đã giao đội; việc giao rồi mà không có dấu vết ai làm thì không đếm; số luồng Claude đang chạy ghi riêng. Dấu gạch ngang là chưa có tin, không phải bằng 0. Bản chờ bạn duyệt lên có dòng riêng trong thẻ.
 - Hai cột đèn hai bên: mỗi hàng là một luồng Claude. Đang chạy thì nháy, hỏng thì đỏ, xong thì xanh lá. Claude chưa báo gì về thì đèn tắt.
 - Bấm vào trạm để đọc từng việc. Việc chờ duyệt có nút [[Duyệt]], bấm là vào hàng chờ Claude ngay. Câu đội đang hỏi thì có nút [[Mở để trả lời]]. Bấm một ô số để mở đúng màn của chặng đó.
 
@@ -107,7 +107,7 @@ Duyệt ở đây là đồng ý kế hoạch. Tệp về quyền, lương, ti�
 
 Chức năng đang lỗi hoặc đang chậm thì không phải chờ kế hoạch.
 
-1. Bấm [[Giao Claude sửa]] cạnh tên chức năng. Hộp mở ra cho biết hướng xử lý, rủi ro và sửa xong phải thử lại gì.
+1. Bấm [[Giao Claude sửa]] cạnh tên chức năng. Hộp mở ra cho biết hướng xử lý, rủi ro và sửa xong phải thử lại gì. Chỗ hỏng đã nằm trong một việc đang mở thì CRM báo mã việc đó, không tạo thêm việc trùng.
 2. Đọc câu giao việc, sửa nếu cần, rồi bấm [[Duyệt và giao Claude]]. Nút đổi thành mã việc.
 3. Việc nằm ở ngăn [[Chờ đội nhận]]. Muốn làm ngay thì sang [[Duyệt việc]] bấm Giao, cách nối ở mục Nối đội với CRM. Chưa nối thì bấm [[Chép lệnh để chạy ngay]] rồi dán vào phiên Claude. CRM không tự sửa mã.
 
@@ -542,12 +542,14 @@ Dải ở đầu màn là đường đi của việc, từ trái sang phải. B�
 1. [[Chờ bạn duyệt]]: bấm [[Duyệt]] ngay tại dòng. Muốn duyệt nhiều việc thì đánh dấu ô ở đầu dòng hoặc [[Chọn cả trang]], rồi bấm nút duyệt các việc đã chọn. Câu đội đang hỏi thì bấm [[Mở để trả lời]], đọc rồi bấm [[Đồng ý đề xuất]] hoặc [[Ý khác]] ngay trong ngăn. Yêu cầu của nhân viên không có ô này, phải mở ra đọc.
 2. [[Sẵn sàng giao]]: việc bạn đã duyệt. Mở màn là đứng ở đây, trống thì đứng ở Chờ bạn duyệt.
 3. [[Đã chép lệnh]]: mới chép lệnh, CRM chưa biết ai nhận.
-4. [[Đội đang làm]]: hiện ai đang giữ và đang ở bước nào, theo tin đội báo về. Quá 10 phút không có tin thì ghi "Chưa có tin từ" kèm giờ.
+4. [[Đội đang làm]]: chỉ tính việc có dấu vết người làm: tin đội báo về, lúc đội đọc việc, phần mã mới. Quá 10 phút không có tin thì ghi "Chưa có tin từ" kèm giờ.
 5. [[Đang vướng]]: đội cần bạn trả lời hoặc đang gỡ lỗi.
 6. [[Chờ đưa lên]]: làm xong, chờ bản mới.
 7. [[Xong]]: việc giao trong 7 ngày qua đã xong, bấm để mở Sổ yêu cầu.
 
-[[Để sau]] và [[Từ cấu trúc mã]] nằm riêng ở hàng dưới, vì chưa vào đường đi này.
+Việc đã giao quá 15 phút mà không có dấu vết nào, hoặc im quá 3 giờ, thì không nằm ở Đội đang làm. Lộ trình và Phòng AI cũng đếm như vậy. Màn ghi rõ có mấy việc như vậy ở ngay dưới dải. Bấm [[Xem]] để đọc từng việc, hoặc bấm nút đưa các việc đó về [[Sẵn sàng giao]] rồi giao lại. CRM hỏi lại một lần trước khi đưa về, và không tự giao lại, vì mỗi lần giao mở một phiên Claude. Phiên cũ đọc việc trễ thì CRM trả việc cho phiên đó hoặc báo chuông.
+
+[[Chưa ai làm]], [[Để sau]] và [[Từ cấu trúc mã]] nằm riêng ở hàng dưới, vì chưa vào đường đi này.
 
 Không cần tải lại trang. Có gì đổi thì vài giây sau dòng đó tự đổi và sáng lên một nhịp, ô đang đánh dấu vẫn còn. Cạnh tên màn có giờ cập nhật; mất mạng thì chỗ đó ghi số có từ lúc nào.
 
