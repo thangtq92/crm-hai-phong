@@ -327,7 +327,7 @@ with May(8729) as m:
     # Tóm tắt: thứ Hai 28/12 gộp từ ngày làm gần nhất; so với đúng các ngày đó tuần trước
     kt('biết ngày nghỉ', D.di_lam('2026-12-28') and not D.di_lam('2026-12-27'))
     tu = next(i for i in ('2026-12-26', '2026-12-25') if D.di_lam(i))
-    for ma, ngay, khoa, so in (('thu', tu, 'doanh_so', 2000000), ('thu', '2026-12-27', 'doanh_so', 1000000), ('thu', tu, 'don_moi', 5), ('hai', tu, 'doanh_so', 500000),
+    for ma, ngay, khoa, so in (('thu', tu, 'doanh_so', 2000000), ('thu', '2026-12-27', 'doanh_so', 1000000), ('thu', tu, 'don_moi', 5), ('thu', tu, 'don_hoan', 2), ('hai', tu, 'doanh_so', 500000),
                                ('thu', D._ngay(tu, -7), 'doanh_so', 2000000), ('thu', D._ngay(tu, -1), 'doanh_so', 99000000)):
         sql("INSERT OR REPLACE INTO so_ngay VALUES(?,?,?,?,'')", da[ma], ngay, khoa, so)
     for ma, nay_ in (('thu', '{"qua_han":7,"su_co_mo":0}'), ('hai', '{}')):  # hai dự án đã gom sáng 28/12, từ đó tới 30/12 chưa gom được lần nào
@@ -341,6 +341,8 @@ with May(8729) as m:
     D.tom_tat('2026-12-28')
     t, c_ = tin(b, 'tom_tat'), tin(chu, 'tom_tat')
     kt('quản lý dự án nhận số dự án mình, một lần', len(t) == 1 and '3.000.000đ' in t[0]['tieu'] and 'tăng 50%' in t[0]['nd'] and '7 việc quá hạn' in t[0]['nd'] and 'sự cố' not in t[0]['nd'], t)
+    kt('YC-205: tin sáng nói rõ là đơn lên hôm đó đã hủy hoặc hoàn', '5 đơn' in t[0]['nd'] and '2 đơn khác lên' in t[0]['nd'] and 'tới hôm qua đã hủy hoặc hoàn' in t[0]['nd'] and '2 đơn khác đã hủy hoặc hoàn' in c_[0]['nd'], (t, c_))
+    kt('tin gộp nhiều ngày thì mở màn đúng các ngày đó', t[0]['duong'] == f'/thu/#dashboard?ky=chon&tu={tu}&den=2026-12-27' and c_[0]['duong'] == f'tong-quan?ky=chon&tu={tu}&den=2026-12-27', (t[0]['duong'], c_[0]['duong']))
     kt('Chủ nhận một tin gộp mọi dự án', len(c_) == 1 and '3.500.000đ' in c_[0]['tieu'] and 'Dự án Hai: 500.000đ' in c_[0]['nd'], c_)
     g_ = tin(gd, 'tom_tat')
     kt('Giám đốc nhận một tin, chỉ cộng dự án mình tham gia', len(g_) == 1 and '3.000.000đ' in g_[0]['tieu'] and 'Dự án Thử' in g_[0]['nd'] and 'Dự án Hai' not in str(g_[0]) and '1 dự án' in g_[0]['nd'], g_)

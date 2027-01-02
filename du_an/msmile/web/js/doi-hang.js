@@ -27,7 +27,7 @@
       <h3>Đang xem</h3>${phanChenh(d, 'bộ lọc đang xem')}
       ${d.luy_ke ? html`<section class="chenh-ky" data-luy-ke><h3>Lũy kế ${d.luy_ke.ten}</h3><p class="mo">Từ ${fmt.ngay(d.luy_ke.tu)} tới ${fmt.ngay(d.luy_ke.den)}. Kỳ hết ngày ${fmt.ngay(d.luy_ke.het)}</p>${phanChenh(d.luy_ke, 'kỳ này')}</section>` : ''}
       <h3>Quy định giảm giá</h3><dl>${chuMuc(d).map(([ten, giam]) => html`<dt>${ten}</dt><dd>${giam}%</dd>`)}</dl>
-      <p class="mo">Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Lũy kế giữ các bộ lọc khác, chỉ đổi khoảng ngày. Giá gốc là giá cao hơn giữa giá trong đơn và giá ở Sản phẩm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro || d.luy_ke?.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã. Các đơn này có trong doanh số mà chưa có tiền chênh, nên tỷ lệ thật có thể cao hơn.' : ''}</p></div>`,
+      <p class="mo">${App.co('xem_het') ? '' : 'Tính trên đơn của khách bạn đang phụ trách, kể cả đơn người khác bán, nên có thể khác ô Doanh thu bạn bán. '}Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Lũy kế giữ các bộ lọc khác, chỉ đổi khoảng ngày. Giá gốc là giá cao hơn giữa giá trong đơn và giá ở Sản phẩm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro || d.luy_ke?.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã. Các đơn này có trong doanh số mà chưa có tiền chênh, nên tỷ lệ thật có thể cao hơn.' : ''}</p></div>`,
   });
   App.oDon = {
     ve: cho => o(nhoO.get(cho)),

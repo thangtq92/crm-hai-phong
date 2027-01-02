@@ -258,5 +258,215 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-muoi-mot-luat-so",
+  "luc": "2027-01-02T08:11",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Làm các luật tính số đã duyệt trên CRM để con số giữa các màn khớp nhau (YC-204, 205, 208, 210, 211, 212, 214 tới 218)",
+  "phieu": {
+   "muc_tieu": "Cùng một con số thì mọi màn ra như nhau theo luật chủ dự án đã duyệt",
+   "pham_vi": "Tổng quan, Dashboard, Đơn hàng, Báo cáo, Phân tích, Quảng cáo, Khách hàng, Chăm sau mua, Điểm và Vinh danh",
+   "phai": [
+    "Mỗi luật tính ở một chỗ, các màn dùng chung",
+    "Số của nhân viên tính theo người bán đơn",
+    "Thiếu dữ liệu thì ghi thiếu, không ra số ước"
+   ],
+   "khong": [
+    "Đổi lương, giá, quyền, khai báo dự án",
+    "Cho nhân viên xem khách đã chuyển cho người khác",
+    "Ghi kết quả khi chưa kiểm"
+   ],
+   "xong": [
+    "Mỗi luật có phép kiểm so hai nơi bằng nhau",
+    "Người khác kiểm độc lập đạt",
+    "Tổng quan, Dashboard và tin sáng cùng số đơn hoàn, hủy"
+   ],
+   "vi_du": "Ngày có 10 đơn lên, 2 đơn hoàn và 3 đơn cũ về thì mọi nơi ghi 2 đơn hoàn"
+  },
+  "ket_qua": "Cả 11 luật đã viết, kiểm độc lập hai vòng, vòng hai đạt. Lên ở bản 14.8.",
+  "loai_vd": "loi",
+  "van_de": "Giá một khách theo camp lấy khách theo hồ sơ, đơn theo mã trên đơn. Camp có nhiều đơn của khách ghi camp khác vẫn có thể ra giá cao hơn thật.",
+  "giai_phap": "Đơn nhiều hơn khách của camp thì để trống. Phần còn lại ghi rõ cách tính trên màn.",
+  "duyet": [
+   "YC-204",
+   "YC-205",
+   "YC-208",
+   "YC-210",
+   "YC-211",
+   "YC-212",
+   "YC-214",
+   "YC-215",
+   "YC-216",
+   "YC-217",
+   "YC-218"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án duyệt trên CRM",
+    "luc": "2027-01-02T06:00"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T10:53"
+   },
+   {
+    "ten": "Kiểm độc lập đạt",
+    "luc": "2027-01-02T12:05"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết 11 luật tính số và phép kiểm",
+    "ket_qua": "Xong, sửa một vòng sau kiểm"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập 11 luật, hai vòng",
+    "ket_qua": "Vòng một trả lại 9 chỗ, vòng hai đạt"
+   }
+  ],
+  "phat_sinh": "Sửa tỷ lệ hoàn ở Tổng quan làm tin sáng lệch theo. Người kiểm tìm ra, đã thêm phép so ba nơi.",
+  "bai_hoc": "Đổi một luật tính thì so mọi nơi đang hiện con số đó, kể cả tin nhắn tự gửi, không chỉ màn được nêu."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-cot-tin-nhan-danh-sach-dai",
+  "luc": "2027-01-02T08:11",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Cột Tin nhắn đứng trước cột Facebook báo; nội dung quá dài thì thiết kế lại cho gọn (YC-162, YC-164)",
+  "phieu": {
+   "muc_tieu": "Bảng quảng cáo đọc đúng thứ tự cần xem, báo cáo công việc không kéo dài",
+   "pham_vi": "Bảng chi tiết ở màn Ads, màn Báo cáo công việc",
+   "phai": [
+    "Nhóm cột Tin nhắn đứng trước Facebook báo",
+    "Phần dài chỉ hiện 5 việc đầu, có nút xem thêm"
+   ],
+   "khong": [
+    "Đổi số liệu trong bảng",
+    "Cắt mất việc mà không báo"
+   ],
+   "xong": [
+    "Số nằm đúng cột sau khi chuyển",
+    "Số đếm đầu phần vẫn là tổng thật"
+   ],
+   "vi_du": "Phần có 45 việc hiện 5, bấm là mở thêm"
+  },
+  "ket_qua": "Cả hai đã làm, kiểm độc lập đạt. Lên ở bản 14.8.",
+  "loai_vd": "",
+  "van_de": "Câu YC-164 không nói rõ màn nào, ảnh kèm là màn Báo cáo công việc.",
+  "giai_phap": "Làm theo ảnh. Còn màn khác dài thì chủ dự án gửi thêm ảnh.",
+  "duyet": [
+   "YC-162",
+   "YC-164"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T08:17"
+   },
+   {
+    "ten": "Kiểm độc lập đạt",
+    "luc": "2027-01-02T12:05"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "Đổi thứ tự cột, thu gọn danh sách dài",
+    "ket_qua": "Xong"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm vị trí cột, số đếm, nút xem thêm ở hai cỡ màn",
+    "ket_qua": "Đạt, một chữ trên nút đã sửa"
+   }
+  ],
+  "phat_sinh": "Nút ghi tổng số việc nhưng chỉ mở thêm phần còn lại. Đã sửa chữ trên nút.",
+  "bai_hoc": "Chữ trên nút xem thêm ghi đúng số dòng sẽ mở ra."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-so-chuan-100",
+  "luc": "2027-01-02T12:12",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Số liệu ghi nhận đã chuẩn chỉnh 100% toàn hệ thống chưa, cấm được sai, sai phải chỉ ra rõ nguồn sai và cách khắc phục sửa",
+  "phieu": {
+   "muc_tieu": "Mỗi con số trên CRM đúng và nói được nguồn; chỗ nào sai thì có nguồn sai, cách sửa và được sửa",
+   "pham_vi": "Phần đã soát: bán hàng, khách, quảng cáo. Phần chưa soát: lương, công, phép, giá vốn, lãi, tồn kho, dự án Dịch vụ",
+   "phai": [
+    "Soát nốt các phần chưa soát",
+    "Mỗi chỗ sai ghi nguồn sai, ví dụ tính tay, cách sửa",
+    "Nói rõ phần nào chưa kiểm được trên số thật"
+   ],
+   "khong": [
+    "Nói đạt 100% khi chưa có bằng chứng",
+    "Báo số dựng như số thật",
+    "Đổi luật lương, giá khi chủ dự án chưa đồng ý"
+   ],
+   "xong": [
+    "Mọi phần có kết luận đúng hoặc sai kèm bằng chứng",
+    "Lỗi tính sai đã sửa, có bài kiểm chặn lặp lại",
+    "Màn Số liệu trên số thật không còn dòng lệch chưa rõ nguồn"
+   ],
+   "vi_du": "Đơn 3 món thiếu giá vốn 1 món thì lãi phải để trống, nếu ra số thì chỉ rõ hàm tính sai"
+  },
+  "ket_qua": "Chưa đạt 100%. Đang soát lương, công, phép, giá vốn, lãi, tồn kho và dự án Dịch vụ.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên Claude không đọc được kết quả màn Số liệu trên số thật, nên chỉ kiểm được cách tính.",
+  "giai_phap": "Chủ dự án bấm Kiểm lại ở màn Số liệu, hoặc cho phép mở đường chỉ đọc gồm tên phép và số đếm.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chia phần chưa soát cho hai người kiểm",
+    "luc": "2027-01-02T12:14"
+   },
+   {
+    "ten": "Soát xong, có danh sách nguồn sai",
+    "luc": ""
+   },
+   {
+    "ten": "Sửa và kiểm lại",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [],
+  "phat_sinh": "",
+  "bai_hoc": ""
  }
 ]
