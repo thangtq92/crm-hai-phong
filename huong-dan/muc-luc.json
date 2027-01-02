@@ -109,7 +109,7 @@
     "so-loi": "suc-khoe-he-thong#so-loi-cho-nao-cua-phan-mem-hay-hong",
     "so-yeu-cau": "suc-khoe-he-thong#so-yeu-cau-viec-da-giao-cho-claude",
     "dac-ta": "dac-ta-va-ke-hoach", "lo-trinh": "suc-khoe-he-thong#lo-trinh-phan-mem", "phong-claude": "suc-khoe-he-thong#phong-claude-claude-dang-lam-gi-luc-nay",
-    "cau-truc": "suc-khoe-he-thong#ma-phan-mem-noi-voi-nhau-ra-sao", "phong-lap-trinh": "suc-khoe-he-thong#phong-cong-nghe-sau-buoc", "van-hanh": "van-hanh-doi",
+    "cau-truc": "suc-khoe-he-thong#ma-phan-mem-noi-voi-nhau-ra-sao", "phong-lap-trinh": "suc-khoe-he-thong#phong-cong-nghe-sau-buoc", "van-hanh": "van-hanh-doi", "dieu-hanh": "dieu-hanh-mot-man",
     "nhat-ky": "nhat-ky-su-dung",
     "don-tu.gui": "don-tu#gui-don",
     "don-tu.duyet": "don-tu#duyet-don",
@@ -338,6 +338,7 @@
             "tai-tron-du-lieu",
             "nap-du-lieu-cu",
             "suc-khoe-he-thong",
+            "dieu-hanh-mot-man",
             "van-hanh-doi",
             "nhat-ky-su-dung"
           ]

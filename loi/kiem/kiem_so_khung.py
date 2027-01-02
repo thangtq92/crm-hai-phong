@@ -162,6 +162,7 @@ def kiem(t):
     ok('dòng không còn thì báo tải lại', bo('don:99')[0] == 409)
     ok('bỏ qua được', bo('don:1')[0] == 200 and con() == ['don:2', 'don:3'])
     d = xem()['thu_nguoi']
+    ok('Trung tâm nhận đúng số dòng đang bỏ qua', goi(t, ['/noi-bo/kiem-so', {}])[0]['bo']['thu_nguoi'] == 1)
     ok('số, tiền trừ dòng đã bỏ qua', (d['so'], d['tien'], d['bo']) == (2, 600, 1), d)
     s = xem(s1)['thu_nguoi']
     ok('sale có dòng duy nhất đã bỏ qua: đạt', (s['tt'], s['so'], s['tien']) == ('dat', 0, 0), s)
@@ -194,6 +195,8 @@ def kiem(t):
     r = goi(t, ['/noi-bo/kiem-so', {}])[0]
     n = {x['ma']: x for x in r['ds']}
     ok('Trung tâm chỉ nhận số đếm', all(set(x) == {'ma', 'ten', 'nhom', 'muc', 'tt', 'so', 'tien', 'loi', 'vi_sao', 'cach_sua'} for x in r['ds']) and n['thu_nhieu']['so'] == 700 and n['thu_pos']['so'] is None and 'sale1' not in json.dumps(r), r)
+    b = goi(t, ['/noi-bo/kiem-so', {}])[0]['bo']
+    ok('gửi kèm số dòng đang bỏ qua của từng phép, phép chưa kiểm được thì không có', b['thu_nhieu'] == 0 and 'thu_pos' not in b and 'thu_hong' not in b and all(isinstance(v, int) for v in b.values()), b)
     gia = [x for x in r['ds'] if x['ten'] == 'Bán dưới giá vốn']
     ok('phép về giá vốn không gửi tiền sang Trung tâm, phép thường vẫn gửi', len(gia) == 1 and gia[0]['tien'] is None and n['thu_nhieu']['tien'] is not None, gia)
     ok('Trung tâm bảo dự án kiểm lại được', goi(t, ['/noi-bo/kiem-so', {}, 'POST'])[0] == {'dang': True})
