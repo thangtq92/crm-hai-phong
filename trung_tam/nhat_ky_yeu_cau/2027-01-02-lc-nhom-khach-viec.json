@@ -1,0 +1,66 @@
+[
+ {
+  "id": "lc-0201-nhom-khach-viec",
+  "luc": "2027-01-02T10:26",
+  "phien": "Cloud 02/01, lc, nhóm khách ở Việc hôm nay",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJt7GVpZvN5kQQ8Pc8a",
+  "ma": "viec/lc-nhom-khach-viec",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "(Ảnh màn Việc hôm nay của Msmile.) Phát triển dự án MSmile: phần danh sách ở Việc hôm nay phân loại khách hàng cho cụ thể. Tạo các mục, khi kích vào sẽ hiện ra danh sách tương ứng. Các mục gồm: Khách cũ chăm lại, Khách mới nhận hàng, Khách VIP, Khách vấn đề, Khách đăng ký chuyển hoàn.",
+  "phieu": {
+   "muc_tieu": "Người làm ở Msmile mở Việc hôm nay là chọn được đúng nhóm khách cần chăm, không phải dò trong danh sách dài",
+   "pham_vi": "Màn Việc hôm nay, chỉ dự án Msmile",
+   "phai": [
+    "Năm ô đúng tên chủ dự án nêu, mỗi ô có số việc, bấm vào ra đúng danh sách đó, bấm lại thì bỏ lọc",
+    "Số trên ô bằng số dòng của danh sách mở ra",
+    "Mỗi dòng việc có nhãn cho biết khách thuộc nhóm nào",
+    "Khách vấn đề và khách chuyển hoàn hiện ngay cả khi việc giao hàng chưa tới hẹn",
+    "Cách xếp nhóm chỉ dùng dữ liệu thật đang có: đơn, khiếu nại, hạng khách, vận đơn"
+   ],
+   "khong": [
+    "Đổi hạng khách, trạng thái đơn, lịch việc, số trên menu",
+    "Hiện các ô này ở dự án khác",
+    "Sale thấy việc hoặc số của người khác"
+   ],
+   "xong": [
+    "Mỗi nhóm có khách thử đúng và khách thử sát ranh giới, số ô bằng danh sách",
+    "Sale chỉ thấy phần của mình, mã nhóm lạ báo lỗi",
+    "Ảnh 1440 và 390 không tràn, không lỗi JS",
+    "Dự án khác nhận dữ liệu và màn như cũ"
+   ],
+   "vi_du": "Khách đã nhận hàng cách đây 40 ngày, hôm nay có việc gọi thì nằm ở Khách cũ chăm lại. Nhận cách đây 10 ngày thì nằm ở Khách mới nhận hàng"
+  },
+  "ket_qua": "Đang làm.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "duyet": [],
+  "ban": "",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-02T10:37"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": []
+ }
+]
