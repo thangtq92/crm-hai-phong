@@ -563,5 +563,43 @@
    ],
    "vi_du": "36 việc vừa nạp: Đã xong 0/36, 36 việc chưa giao ai."
   }
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-giao-nguoi-va-gap-web",
+  "luc": "2027-01-02T13:12",
+  "nhom": "tu_van",
+  "tt": "dang",
+  "hoi": "Giao người của công ty",
+  "ket_qua": "Chủ dự án chọn giao 6 việc Vá gấp của website cho người của công ty. Đã soạn thứ tự, hạn đề xuất và bằng chứng cần nộp. Chưa giao vì chưa biết ai nhận.",
+  "loai_vd": "cho",
+  "van_de": "Chưa có tên người phụ trách kỹ thuật và nội dung. Phiên này không ghi được vào Kế hoạch trên trang chính.",
+  "giai_phap": "Chủ dự án cho tên, rồi giao ở Kế hoạch, lọc Chưa bắt đầu.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Soạn bảng giao việc",
+    "luc": "2027-01-02T13:12"
+   },
+   {
+    "ten": "Chủ dự án cho tên người nhận",
+    "luc": ""
+   },
+   {
+    "ten": "Giao trên CRM",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [],
+  "viec_nho": "Chỉ soạn bảng giao việc, không viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Việc nào cũng cần một người, một hạn và bằng chứng xong."
  }
 ]
