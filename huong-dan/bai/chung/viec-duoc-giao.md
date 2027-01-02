@@ -78,7 +78,7 @@ Việc ai đó giao cho bạn trong nhóm chat hay nhắn riêng cũng hiện �
 
 Bạn được gán vào một hạng mục của dự án dịch vụ thì hạng mục đó tự hiện thành một việc, có ghi tên dự án. Nhận việc và gửi duyệt ngay trên phiếu như việc thường. Bấm [[Mở hạng mục]] để xem đủ nội dung và lịch sử.
 
-Tên việc, người làm và hạn đi theo kế hoạch của dự án nên không sửa trên phiếu. Cần thêm ngày thì nhắn người lập kế hoạch.
+Tên việc, người làm và hạn đi theo kế hoạch của dự án nên không sửa trên phiếu. Cần thêm ngày thì nhắn người lập kế hoạch. Hạn mới là ngày bạn phải nộp và CRM nhắc theo ngày đó. Còn đúng hạn hay không, từ tháng 01/2027 tính theo hạn đặt lúc đầu.
 
 ## Mục tiêu và con số mình đứng tên
 

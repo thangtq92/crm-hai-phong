@@ -23,7 +23,7 @@ def khoi_tao():
             d.execute(f'ALTER TABLE giao_viec ADD COLUMN {cot} INTEGER')
     if 'dv_duyet' not in co:  # ',3,8,': tài khoản duyệt được hạng mục đang chờ. Trống là chưa hỏi dự án
         d.execute("ALTER TABLE giao_viec ADD COLUMN dv_duyet TEXT NOT NULL DEFAULT ''")
-    if 'han_goc' not in co:  # hạn trước khi lùi, trống là chưa lùi. Chỉ điểm nhân sự dùng, xem viec_han.py
+    if 'han_goc' not in co:  # hạn trước khi lùi, trống là chưa lùi. Dùng để tính đúng hạn, xem viec_han.py
         d.execute("ALTER TABLE giao_viec ADD COLUMN han_goc TEXT NOT NULL DEFAULT ''")
     d.executescript("""CREATE INDEX IF NOT EXISTS gv_hm ON giao_viec(da_id,hm_id) WHERE hm_id IS NOT NULL;
         CREATE TABLE IF NOT EXISTS dv_dong(du_an_id INTEGER PRIMARY KEY, v INTEGER NOT NULL);""")

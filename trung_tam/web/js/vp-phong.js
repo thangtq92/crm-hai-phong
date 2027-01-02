@@ -28,7 +28,7 @@
 
   /* ---------- Thẻ của người ngoài phòng Sale ---------- */
   const o4 = (p, D) => html`<dl>${D.nay ? html`<div><dt>Việc đang giữ</dt><dd>${thay(p) ? so(viecCua(p)) : '–'}</dd></div><div><dt>Trễ hạn</dt><dd class="${treCua(p) ? 'tre' : ''}">${thay(p) ? so(treCua(p)) : '–'}</dd></div>` : ''}<div><dt>${D.nay ? 'Xong hôm nay' : 'Xong trong ngày'}</dt><dd>${thay(p) ? so(p.giao_xong.nay) : '–'}</dd></div><div><dt>Vào ca</dt><dd>${p.vao || '–'}</dd></div></dl>`;
-  function bay(p, thanh) { const x = p.giao_xong; return x ? html`<h4>Việc được giao, 7 ngày</h4>${thanh('Xong đúng hạn', x.dung, x.han, 'việc tới hạn', null)}${hang([['Đã xong', so(x.bay)]])}` : ''; }
+  function bay(p, thanh) { const x = p.giao_xong; return x ? html`<h4>Việc được giao, 7 ngày</h4>${thanh('Xong đúng hạn', x.dung, x.han, 'việc tới hạn', null)}${hang([['Đã xong', so(x.bay)]])}<p class="mo2">Đúng hạn đếm việc người khác giao tới hạn trong 7 ngày, không tính việc tự giao. Đã xong đếm mọi việc xong trong 7 ngày.</p>` : ''; }
   const cuaPhong = (p, D, da) => { const s = soPhong(p.ph, D, da); return s.length ? html`<h4>Số của phòng ${ten(p.ph)}</h4>${hang(s)}` : ''; };
   /* Màn vừa mở trong ngày: chỉ Chủ hệ thống có dữ liệu này */
   const vuaMo = (p, luc, phut) => { const ds = p.man.filter(m => phut(m[0]) <= luc).slice(-5).reverse(); return ds.length ? html`<h4>Vừa mở</h4><ul>${ds.map(m => html`<li><time>${m[0].slice(0, 5)}</time><span>${m[1]}<small>${m[2]}</small></span></li>`)}</ul>` : ''; };
