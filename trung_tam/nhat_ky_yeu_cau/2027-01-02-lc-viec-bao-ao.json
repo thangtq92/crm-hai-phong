@@ -218,5 +218,45 @@
   ],
   "phat_sinh": "Bài kiểm thông báo chập chờn vì tin nhắc chấm công chạy nền xen vào lúc đếm. Đã sửa bài kiểm.",
   "bai_hoc": "Bài kiểm đếm tin thì tắt các tin chạy nền trước khi đếm."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-sau-ma-da-co-ban",
+  "luc": "2027-01-02T09:35",
+  "nhom": "tu_van",
+  "tt": "cho_len",
+  "hoi": "Sáu việc trên CRM đã được phiên khác làm mà không ghi mã: báo cáo nợ hàng, nút Nhắn, ô chênh lệch giảm giá",
+  "ket_qua": "Đã đối chiếu nội dung từng việc. YC-178, 180 là báo cáo nợ hàng ở bản 13.8. YC-179, 181 là nút Nhắn ở bản 13.9. YC-182, 183 là ô chênh lệch giảm giá ở bản 14.0.",
+  "loai_vd": "loi",
+  "van_de": "Việc giao thẳng trong chat không ghi mã nên CRM vẫn hiện là chưa ai làm, và một phiên khác làm trùng.",
+  "giai_phap": "Nhận việc trong chat thì tìm việc cùng câu trong Duyệt việc trước, rồi ghi mã vào trường duyet.",
+  "phat_sinh": "Ba phần làm trùng của phiên này đã bỏ, dùng bản của phiên kia.",
+  "bai_hoc": "Trước khi giao agent viết, xem nhánh đang mở và việc cùng câu trên CRM.",
+  "agent": [],
+  "viec_nho": "Chỉ đối chiếu câu chữ sáu việc với mã đã có, không viết mã nên không cần người kiểm riêng.",
+  "duyet": [
+   "YC-178",
+   "YC-179",
+   "YC-180",
+   "YC-181",
+   "YC-182",
+   "YC-183"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu sáu việc",
+    "luc": "2027-01-02T09:52"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
  }
 ]
