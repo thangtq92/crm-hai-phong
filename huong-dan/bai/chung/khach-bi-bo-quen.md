@@ -57,6 +57,8 @@ tab | Các phần | Lịch sử, đơn hàng, việc, sự cố của riêng kh�
 gan | [[Gần đây]] | Những lần nói chuyện gần nhất và ai đã nói.
 :::
 
+Bấm [[Nhắn]] để nhắn khách. Khách đã nhắn Page thì có [[Nhắn tin qua Pancake]] và [[Nhắn tin qua hội thoại trên CRM]], bấm là mở đúng hội thoại gần nhất của khách đó. Chưa có hội thoại, hoặc hội thoại do người khác giữ, thì chỗ này là [[Tìm hội thoại trên Page]].
+
 Khách không nhu cầu hoặc từ chối liên hệ thì hồ sơ ghi [[Vì sao dừng]]. Sửa hồ sơ, đổi [[Đồng ý liên hệ]] sang Từ chối thì phải chọn một lý do mới lưu được.
 
 ## Xem khách 360 độ trước khi gọi

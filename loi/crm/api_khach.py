@@ -1,7 +1,7 @@
 """API khách hàng và bảng tiến trình."""
 import json
 
-from . import api_anh, cho_hang, don_pos, du_an, hang, ho_so, khach_cu, khach_so, khach_vang, mat_khach, nguon, quyen, rules
+from . import api_anh, cho_hang, don_pos, du_an, hang, ho_so, khach_360, khach_cu, khach_so, khach_vang, mat_khach, nguon, quyen, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
 from .doanh_so import CHUA_LEN
@@ -288,7 +288,8 @@ def xem(x):
         'su_co': rows(x.db.execute("""SELECT i.*,c.name,c.phone,u.name user_name,a.name assignee_name FROM incidents i
             JOIN customers c ON c.id=i.customer_id LEFT JOIN users u ON u.id=i.user_id LEFT JOIN users a ON a.id=i.assignee_id
             WHERE i.customer_id=? ORDER BY i.id DESC""", (cid,))),
-        'mua': mua, 'tam_dung_ban': can, 'chan_ban': chan, 'goi_y': khach_vang.cua_khach(x.db, c) if du_an.D['ket_noi'] else None}
+        'mua': mua, 'tam_dung_ban': can, 'chan_ban': chan, 'goi_y': khach_vang.cua_khach(x.db, c) if du_an.D['ket_noi'] else None,
+        'hoi': khach_360.hoi_moi(x, c)}
 
 
 def _doc_ho_so(b, cu=False):
