@@ -45,6 +45,15 @@ MUA_LAI = f"(o.loai='Bán' AND o.id<>{DON_DAU})"
 LUC_XONG = "COALESCE(NULLIF(o.closed_at,''),o.delivered,'')"
 
 
+
+def hong_lo(db, tu, den, them='1', ts=()):
+    """{huy, hoan}: trong các đơn bán tạo từ ngày tu tới hết ngày den, tới lúc này đã hủy, hoàn bao nhiêu đơn. Tử số của mọi tỷ lệ hoàn, hủy; mẫu là số đó cộng số đơn còn hiệu lực của cùng kỳ.
+    Chủ dự án chọn ngày 02/01/2027 (YC-205): một lô đơn, không lấy đơn hoàn của kỳ này chia đơn tạo kỳ này. them, ts: điều kiện thêm trên bảng o."""
+    r = db.execute(f"SELECT COALESCE(SUM(o.status='Hủy đơn'),0), COALESCE(SUM(o.status='Hoàn hàng'),0) FROM orders o WHERE {HONG} AND o.loai='Bán' AND {them} AND o.created>=? AND o.created<?",
+                   (*ts, tu, cong_ngay(den, 1))).fetchone()
+    return dict(huy=r[0], hoan=r[1])
+
+
 def han_truoc(tu, truoc_tu):
     """Kỳ trước chỉ tính hàng đã giao, tiền đã thu trước mốc này, tức cùng thời điểm như hôm nay của kỳ đang xem. Không cắt thì kỳ trước luôn cao hơn."""
     return cong_ngay(hom_nay(), 1 - (dt.date.fromisoformat(tu) - dt.date.fromisoformat(truoc_tu)).days)

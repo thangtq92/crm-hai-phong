@@ -83,8 +83,7 @@ def kiem(t):
     nay, cu = kq['nay'], kq['truoc']
     tong = lambda s, k: sum(n[k] for n in s['ngay'].values())  # noqa: E731
     for ten, x, s in (('kỳ này', nay, so), ('kỳ trước', cu, so_cu)):
-        ok(f'{ten} khớp so_ngay', [x[k] for k in ('don', 'tien', 'da_giao', 'da_thu', 'tien_hoan')] == [tong(s, k) for k in ('don_moi', 'doanh_so', 'tien_giao', 'tien_thu')] + [tong(s, 'tien_hoan') - x['tien_huy']]
-           and x['hoan'] + x['huy'] == tong(s, 'don_hoan'), x)
+        ok(f'{ten} khớp so_ngay', [x[k] for k in ('don', 'tien', 'da_giao', 'da_thu', 'tien_hoan')] == [tong(s, k) for k in ('don_moi', 'doanh_so', 'tien_giao', 'tien_thu')] + [tong(s, 'tien_hoan') - x['tien_huy']], x)
     ok('đúng số tự tính tay', (nay['tien'], nay['don'], nay['da_thu'], cu['tien'], cu['don']) == (1300000, 3, 700000, 500000, 1), (nay, cu))
     ok('hủy và hoàn tách riêng', [nay[k] for k in ('huy', 'tien_huy', 'hoan', 'tien_hoan')] == [1, 110000, 1, 120000], nay)
     ok('tiền giảm', nay['giam'] == 20000 and cu['giam'] == 0, nay)

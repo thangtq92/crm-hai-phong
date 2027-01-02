@@ -5,7 +5,7 @@ Không số nào gồm khách mẫu (luat.bo_mau). Dự án mới chỉ có khá
 Tỷ lệ quay lại (don_dem, don_cu, tien_cu) đếm đúng các đơn đã tính vào doanh số. Riêng kỳ có doanh số lấy từ bảng ngoài thì đếm trên mọi đơn CRM có, nên don_dem không bằng số đơn của kỳ."""
 from . import don_pos, du_an, quyen, rules
 from .core import bo_dau, cong_ngay, hom_nay, nho
-from .doanh_so import CHO_XN, CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, LA_CHO_RIENG, MUA, nhap
+from .doanh_so import CHO_XN, CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, LA_CHO_RIENG, MUA, hong_lo, nhap
 from .luat import bo_mau, chi_mau
 
 NGU = 90  # đã mua mà quá từng này ngày chưa mua lại
@@ -29,10 +29,9 @@ def _ky(db, luat, tu, den):
     tong = lambda k: sum(n[k] for n in so['ngay'].values())  # noqa: E731
     k, t = (tu, cong_ngay(den, 1)), bo_mau(db)
     d = dict(don=tong('don_moi'), tien=tong('doanh_so'), da_giao=tong('tien_giao'), da_thu=tong('tien_thu'))
-    d.update(dict.fromkeys(('hoan', 'tien_hoan', 'huy', 'tien_huy'), 0))
-    for r in db.execute(f"SELECT o.status, SUM(o.loai='Bán') so, SUM(o.total) tien FROM orders o WHERE {HONG} AND {t} AND o.closed_at>=? AND o.closed_at<? GROUP BY 1", k):
-        ten = 'huy' if r['status'] == 'Hủy đơn' else 'hoan'
-        d[ten], d['tien_' + ten] = r['so'], r['tien']
+    d.update(hong_lo(db, tu, den, t), tien_hoan=0, tien_huy=0)  # số đơn: trong các đơn tạo trong kỳ. Tiền: đơn hủy, hoàn xảy ra trong kỳ, khớp so_ngay
+    for r in db.execute(f"SELECT o.status, SUM(o.total) tien FROM orders o WHERE {HONG} AND {t} AND o.closed_at>=? AND o.closed_at<? GROUP BY 1", k):
+        d['tien_huy' if r['status'] == 'Hủy đơn' else 'tien_hoan'] = r['tien']
     d['giam'] = db.execute(f'SELECT COALESCE(SUM(o.discount),0) FROM orders o WHERE {DON} AND {t} AND o.created>=? AND o.created<?', k).fetchone()[0]
     if so.get('tu_nguon') and 'CRM' not in so['tu_nguon']:  # doanh số cả kỳ lấy từ bảng ngoài, bảng đó không ghi tiền giảm
         d['giam'] = None
