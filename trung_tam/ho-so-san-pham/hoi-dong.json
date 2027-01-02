@@ -39,7 +39,7 @@
  },
  "vong": [
   {
-   "luc": "2027-01-01",
+   "luc": "2027-01-01", "da_sua": "2027-01-02, chủ dự án chốt mười điểm còn để ngỏ trong đặc tả nên vài câu trích không còn nguyên văn",
    "ten": "Vòng 1, cả hồ sơ",
    "chu": "Chín ghế, chia cho ba agent soi riêng, không xem ý của nhau. Người điều phối tự chạy lại hoặc mở lại nguồn của các ý xếp phải xong trước khi bán. Ba agent cùng một loại AI nên có thể cùng chỗ mù, chưa có người thật soi. Có 7 ý về vận hành, pháp lý gửi riêng cho chủ dự án, không để ở kho mã công khai."
   }

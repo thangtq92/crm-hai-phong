@@ -269,5 +269,36 @@
    ],
    "vi_du": "Khách tự đăng ký dùng thử: viết xong vẫn tắt, chủ dự án cho mở mới mở"
   }
+ },
+ {
+  "phien": "Cloud 02/01, lc, phân loại tri thức",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "tk": "lc",
+  "id": "lc-0201-chot-muoi-diem-dac-ta",
+  "kieu": "yeu_cau",
+  "ma": "claude/relaxed-einstein-om9900",
+  "duyet": [],
+  "luc": "2027-01-02T18:14",
+  "nhom": "tu_van",
+  "tt": "cho_len",
+  "hoi": "Đồng ý cả mười đề xuất cho các điểm còn để ngỏ trong đặc tả.",
+  "tien_trinh": [
+   {
+    "ten": "Ghi mười điểm vào đặc tả",
+    "luc": "2027-01-02T18:14"
+   },
+   {
+    "ten": "Lên Golive cùng bản kế",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Mười điểm đã ghi vào đặc tả. Còn một điểm pháp lý về thời hạn giữ dữ liệu sau khi dừng thuê, chủ dự án dặn để sau.",
+  "van_de": "Lúc đề xuất chưa nói rõ hội đồng từng khuyên khác ở hai điểm: chưa nhận khách một người bán, và dùng thử 7 ngày.",
+  "giai_phap": "Ghi theo quyết định của chủ dự án, báo lại hai ý khác đó để đổi nếu muốn. Giá và số khách dự kiến không ghi vì kho công khai.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "loai_vd": "hieu"
  }
 ]

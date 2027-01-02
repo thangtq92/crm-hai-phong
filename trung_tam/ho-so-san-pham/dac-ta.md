@@ -46,7 +46,7 @@ Từng chức năng xem SP-06. Phần chỉ Hải Phong dùng xem SP-19. Khi tư
 
 Mỗi người một tài khoản dùng cho mọi dự án, mỗi dự án giữ một vai riêng. Hàng hoàn, Tồn kho, Đối chiếu POS chỉ hiện ở dự án đã nối POS Cake. Người không có quyền thì không thấy màn và cũng không gọi được dữ liệu.
 
-**Khách hợp nhất lúc đầu:** shop bán online hoặc bán qua điện thoại, có từ 2 người bán trở lên, đang ghi khách bằng bảng tính hoặc đang dùng POS Cake mà thiếu phần chăm khách. CẦN CHỐT: có nhận khách chỉ có một người bán hay không.
+**Khách hợp nhất lúc đầu:** shop bán online hoặc bán qua điện thoại, có từ 2 người bán trở lên, đang ghi khách bằng bảng tính hoặc đang dùng POS Cake mà thiếu phần chăm khách. Khách chỉ có một người bán vẫn nhận, không làm tính năng riêng.
 
 ## SP-03 | Sản phẩm | Phạm vi: có, chưa có, không làm
 ### Khách thuê dùng được ngay
@@ -62,13 +62,13 @@ Kê đủ từng phần ở SP-06.
 - Nối POS Cake, kèm theo các màn Tồn kho, Hàng hoàn, Lãi thật, Đối chiếu POS, Đồng bộ.
 - Tin nhắn khách qua Pancake.
 
-Dự án tạo mới chưa khai kết nối nào nên khách chưa thấy các màn này, và chưa có nút để họ tự bật. Nên làm nút tự bật trước khi mở bán. CẦN CHỐT.
+Dự án tạo mới chưa khai kết nối nào nên khách chưa thấy các màn này, và chưa có nút để họ tự bật. Chốt: làm nút để chủ công ty thuê tự bật và tự dán khóa POS Cake, xong trước khi mở bán.
 
 ### Có rồi nhưng chỉ bản của Hải Phong dùng
 - Dự án loại Dịch vụ: kế hoạch, hợp đồng, duyệt hai lần, nội dung, website, trợ lý AI.
 - Các phòng AI, khách từ landing, đối tác giới thiệu, trông máy chủ.
 
-Kê đủ ở SP-19. CẦN CHỐT: có bán dự án loại Dịch vụ cho công ty agency hay không.
+Kê đủ ở SP-19. Chốt: chưa bán dự án loại Dịch vụ cho công ty agency, bán bản bán hàng trước.
 
 ### Có ở một dự án, chưa dùng chung
 - Tăng, tắt, lên chiến dịch và phân tích quảng cáo tới từng mã hàng.
@@ -108,7 +108,7 @@ Gói gồm ba mức: số người, số dự án, danh sách tính năng. Sửa
 - Phần luôn có ở mọi gói: khách, đơn, việc, lịch, sản phẩm, cài đặt, nhập và tải dữ liệu. Kê đủ ở SP-06.
 - Tắt một tính năng thì dữ liệu vẫn giữ, bật lại là thấy.
 
-CẦN CHỐT: giá từng gói, thời hạn dùng thử, giảm giá khi trả theo năm. Giá không ghi ở đây, nhập ở màn gói.
+Chốt: dùng thử 14 ngày. Giá từng gói và mức giảm khi trả theo năm do chủ dự án nhập ở màn gói, không ghi ở đây.
 
 ## SP-05 | Trải nghiệm | Hành trình của một khách thuê
 | Bước | Khách thấy gì | Hiện nay |
@@ -121,7 +121,7 @@ CẦN CHỐT: giá từng gói, thời hạn dùng thử, giảm giá khi trả 
 | 6. Trả tiền, gia hạn | Nhận báo phí, trả, dùng tiếp | Gia hạn làm tay, phần mềm chỉ nhắc khi còn 7 ngày |
 | 7. Rời đi | Lấy hết dữ liệu về | Tải được từng danh sách, chưa có gói dữ liệu trọn bộ |
 
-**Mốc đo:** khách coi là đã dùng thật khi có ít nhất 2 người đăng nhập và ghi việc trong 3 ngày của tuần đầu. Mốc này là đề xuất, CẦN CHỐT.
+**Mốc đo:** khách coi là đã dùng thật khi có ít nhất 2 người đăng nhập và ghi việc trong 3 ngày của tuần đầu. Mốc này đã chốt ngày 02/01/2027.
 
 ## SP-06 | Trải nghiệm | Chức năng lõi của bản khách thuê
 Cột Gói ghi **luôn có** là gói nào cũng có. **Cần mở kết nối** là chỉ hiện khi Hải Phong khai kết nối cho dự án đó. Còn lại là tên tính năng bật tắt theo gói ở SP-04.
@@ -241,7 +241,7 @@ Bốn phòng Công nghệ, Marketing, Media, Quảng cáo, mỗi phòng đi theo
 - Bản đồ bộ não: tri thức mọi dự án, việc nên làm trước, lộ trình từng quý.
 - Sổ yêu cầu và Duyệt việc: nhân viên góp ý, chủ dự án duyệt, đội làm, báo lại khi xong.
 
-CẦN CHỐT: phần nào đem bán, theo thứ tự nào, ai trả phí AI.
+Chốt: chưa bán Phòng AI và phần điều hành của Hải Phong. Phí AI do khách thuê tự trả bằng khóa của họ.
 
 ## SP-08 | Kỹ thuật | Kiến trúc và ngăn dữ liệu
 - Mỗi khách thuê là một bản chạy riêng: tài khoản máy, kho dữ liệu, cổng và tên miền riêng, cùng bộ mã.
@@ -270,7 +270,7 @@ Số đo trên máy thử 4 nhân, 16 GB, chưa phải máy chủ thật:
 
 **Chỗ gãy trước là RAM và thời gian lên bản**, không phải ghi đơn. Hướng đề xuất: khách không ai dùng thì ngủ, có người vào thì mở; sau đó chia nhiều máy. Mốc bắt đầu: 40 khách thuê, hoặc RAM trên 70% suốt 3 ngày.
 
-CẦN CHỐT: số khách thuê dự kiến trong quý 1 và quý 2. Con số này quyết định làm chặng mở rộng khi nào.
+Chốt: số khách dự kiến trong quý 1 và quý 2 năm 2027 đều dưới mốc 40, nên chưa làm chặng mở rộng trong hai quý này.
 
 ## SP-10 | Kỹ thuật | Bảo mật và phân quyền
 - Mọi đường đọc, sửa, xóa đều khai quyền và kiểm người gọi có được đụng bản ghi đó không.
@@ -291,7 +291,7 @@ CẦN CHỐT: số khách thuê dự kiến trong quý 1 và quý 2. Con số n�
 | Lên bản mới | Sao lưu rồi lên, hỏng thì tự về bản cũ | Lên cho nhóm khách thử trước, một ngày sau mới lên hết |
 | Báo trước cho khách | Chưa có | Báo trước ít nhất một ngày nếu phải dừng |
 
-**Đề xuất, CẦN CHỐT:** mất tối đa 24 giờ dữ liệu, mở lại trong 4 giờ kể từ lúc phát hiện. Chưa cam kết với khách trước khi thử khôi phục đạt.
+**Mục tiêu nội bộ, đã chốt:** mất tối đa 24 giờ dữ liệu, mở lại trong 4 giờ kể từ lúc phát hiện. Chưa cam kết với khách trước khi thử khôi phục đạt.
 
 ## SP-12 | Kỹ thuật | Kết nối bên ngoài
 | Kết nối | Dùng để | Hiện nay | Với khách thuê |
@@ -302,7 +302,7 @@ CẦN CHỐT: số khách thuê dự kiến trong quý 1 và quý 2. Con số n�
 | Google Drive | Gửi bản sao lưu đã khóa mỗi đêm | Có | Do Hải Phong lo |
 | Landing page | Khách để lại số tự về CRM | Có, chỉ bản Hải Phong | Chưa có |
 | Website WordPress | Đưa bài đã duyệt lên web, đo sức khỏe trang | Có, chỉ dự án Dịch vụ | Chưa có |
-| AI | Trợ lý viết, dịch, soi bài | Có, chỉ dự án Dịch vụ | CẦN CHỐT: ai trả phí, trần mỗi tháng |
+| AI | Trợ lý viết, dịch, soi bài | Có, chỉ dự án Dịch vụ | Khách tự trả bằng khóa của họ, mặc định tắt, khách tự đặt trần mỗi tháng |
 | Tên miền | Mỗi khách một tên | Có | Tên phụ của Hải Phong, hoặc tên riêng của khách |
 
 Kết nối nào hỏng thì phần còn lại vẫn chạy, và màn báo rõ hỏng ở đâu, sửa thế nào.
@@ -310,11 +310,11 @@ Kết nối nào hỏng thì phần còn lại vẫn chạy, và màn báo rõ h
 ## SP-13 | Vận hành | Hỗ trợ khách thuê
 | Mức | Ví dụ | Trả lời trong | Xử lý trong |
 |---|---|---|---|
-| Gấp | Cả công ty không vào được | 30 phút | 4 giờ |
+| Gấp | Cả công ty không vào được | 30 phút trong giờ làm | 4 giờ |
 | Cao | Không lên được đơn, số sai | 2 giờ làm việc | 1 ngày |
 | Thường | Hỏi cách dùng, lỗi nhỏ | 1 ngày làm việc | Bản kế tiếp |
 
-Các mức này là đề xuất, CẦN CHỐT theo số người trực thật. Khách gửi yêu cầu ngay trong phần mềm, kèm ảnh. Người của Hải Phong không đăng nhập vào bản của khách khi chưa được khách đồng ý.
+Các mức này đã chốt, tính trong giờ làm. Khách gửi yêu cầu ngay trong phần mềm, kèm ảnh. Người của Hải Phong không đăng nhập vào bản của khách khi chưa được khách đồng ý.
 
 ## SP-14 | Vận hành | Hợp đồng và dữ liệu cá nhân
 - Dữ liệu là của công ty thuê. Hải Phong Global chỉ lưu giữ và xử lý để chạy phần mềm.
