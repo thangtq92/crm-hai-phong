@@ -43,6 +43,8 @@ with May(1) as m:
     kt('mọi tháng cộng lại đủ', sum(lay('?thang=' + t)['tong'] for t in d['thang']) == d['tong'])
     kt('tham số lạ bị từ chối hoặc về mặc định, không hỏng', [q.get(A + s)[0] for s in ('?thang=2026-13', '?thang=x', '?phan=la', '?trang=x', '?trang=-4', '?moi=0', '?moi=9999')] == [400] * 7 and [q.get(A + s)[0] for s in ('?cd=la', '?trang=99999', '?tim=' + 'a' * 500)] == [200] * 3)
 
+    DO = ('?tim=0912', '?tim=buoi+nguyen+thi')  # Sổ có sẵn dòng chứa các chữ này thì cũng không tính, chỉ xem dòng vừa thêm có lộ ra không
+    truoc = [lay(s)['tong'] for s in DO]
     # Việc gõ trong CRM: có mặt, che thông tin riêng, việc nhân viên gửi thì không
     bay = [('tay:a', 'tay', 'Khách Nguyễn Thị Bưởi số 0912 345 678, thu.bi@vidu.vn, mật khẩu: Abc12345 báo lỗi màn khách hàng', 'moi'), ('tay:b', 'tay', '<img src=x onerror=alert(1)> đổi giao diện màn khách', 'moi'), ('nv:c', 'nv', 'Nhân viên gửi góp ý zzz', 'moi'), ('tay:d', 'tay', 'Việc đã xóa zzz', 'xoa')]
     for i, (k, n, h, t) in enumerate(bay):
@@ -50,7 +52,7 @@ with May(1) as m:
     kt('thêm đúng hai việc chủ dự án gõ', lay()['tong'] == d['tong'] + 2 and lay('?tim=zzz')['tong'] == 0)
     r = json.dumps(lay('?tim=bao+loi+man+khach+hang&thang=2027-01'), ensure_ascii=False)
     kt('che số điện thoại, email, mật khẩu, tên khách', 'YC-90000' in r and not re.search(r'0912|345 678|thu\.bi|Abc12345|Bưởi|Nguyễn', r), r[:600])
-    kt('không dò lại được bằng ô tìm', lay('?tim=0912')['tong'] == 0 and lay('?tim=buoi+nguyen+thi')['tong'] == 0)
+    kt('không dò lại được bằng ô tìm', [lay(s)['tong'] for s in DO] == truoc, (truoc, [lay(s)['tong'] for s in DO]))
     het = json.dumps([lay(p) for p in PHAN] + [lay(f"?cd={x['ma']}&moi=100") for x in d['cd']], ensure_ascii=False)
     kt('không phần nào lộ email, số điện thoại, khóa', not re.search(r'[\w.+-]+@[\w-]+\.\w+|(?<![\w.])(?:\+84|0)\d{9}(?!\d)|\bsk-[\w-]{16,}', het))
 
