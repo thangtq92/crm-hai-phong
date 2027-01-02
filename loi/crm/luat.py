@@ -85,7 +85,8 @@ class Luat:
 
     def so_ngay(self, db, tu, den, ca_mau=False):
         """Số nộp Trung tâm, xem GIAO-KEO.md mục 5. Không gồm khách mẫu; ca_mau: gồm cả mẫu, chỉ cho màn trong dự án. chi_mau: chưa có khách thật nên các số 0 nghĩa là chưa có. Cùng cách tính với màn Báo cáo: đếm đơn chỉ đếm loại Bán, tiền gồm cả tiền thu thêm của đơn đổi."""
-        ky, t, viec = (tu, cong_ngay(den, 1)), *(('1', '1') if ca_mau else (bo_mau(db), bo_mau(db, 'customer_id')))
+        ky = (tu, cong_ngay(den, 1))
+        t, viec = ('1', '1') if ca_mau else (bo_mau(db), bo_mau(db, 'customer_id'))
         ngay, d = {}, tu
         while d <= den:
             ngay[d] = dict.fromkeys(('khach_moi', 'don_moi', 'doanh_so', 'tien_giao', 'tien_thu', 'don_hoan', 'tien_hoan', 'lien_he'), 0)
