@@ -173,9 +173,11 @@ const Hinh = (() => {
         const lay = (ham, truong, du) => nen && !du && coSo(nen.tong) ? ham(nen[truong], tkNen, GHI, nen.nv_pos) : ham(nay[truong], tk, '', nay.nv_pos);
         ve(than, html`${rong ? html`<div class="nhac db-nhac db-rong">${icon('lich')}<span>${ten} chưa có đơn hay khách mới.${nen && coSo(nen.tong) ? ` Các khối bên dưới là số ${GHI}.` : ''}</span>${k === 'thang' ? '' : html`<button type="button" class="nut be" data-sang-thang>Xem tháng này</button>`}</div>` : ''}
           ${co('don') || co('khach') ? oChinh(dl, [ten, cu], tk) : ''}
+          ${dl.quan_tri ? html`<div data-qt="tren"></div>` : ''}
           <div class="db-luoi ${rieng ? 'rieng' : ''}">${co('don') ? html`<section class="khoi db-dt"><div class="khoi-dau">${BD.tieu('Doanh thu')}${!mot && nay.den === homNay() ? html`<small class="so">Hôm nay <b title="${fmt.tien(nay.theo_ngay.at(-1).doanh_thu)}" data-du>${BD.tienThe(nay.theo_ngay.at(-1).doanh_thu)}</b></small>` : ''}<div class="db-giai"></div>${coTien ? html`<div class="tab" role="group" aria-label="Cách xem doanh thu">${(mot ? KIEU_MOT : KIEU).map(([i, t]) => html`<button type="button" data-kieu="${i}">${t}</button>`)}</div>` : ''}</div>
             ${coTien ? html`<div class="db-do"></div><div class="db-so-ngay"></div>` : trong(`${ten} chưa có doanh thu`)}</section>` : ''}
-            ${co('viec') || co('don') ? canXuLy(can, tk, rieng) : ''}${rieng ? '' : lay(nhanVien, 'theo_sale', nay.tong.doanh_thu)}${co('don') && co('khach') ? lay(nguon, 'theo_nguon', !rong) : ''}${co('khach') ? lay(pheu, 'pheu', nay.tong.data_moi) : ''}</div>`);
+            ${co('viec') || co('don') ? canXuLy(can, tk, rieng) : ''}${rieng ? '' : lay(nhanVien, 'theo_sale', nay.tong.doanh_thu)}${co('don') && co('khach') ? lay(nguon, 'theo_nguon', !rong) : ''}${co('khach') ? lay(pheu, 'pheu', nay.tong.data_moi) : ''}</div>${dl.quan_tri ? html`<div data-qt="duoi"></div>` : ''}`);
+        if (dl.quan_tri) App.quanTri(than, { tu: nay.tu, den: nay.den, sp: nay.san_pham });
         if (coTien && co('don')) veBieuDo($('.db-dt', than), dl, kieuNay());
       };
       const tai = async () => {

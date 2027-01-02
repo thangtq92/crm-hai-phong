@@ -22,6 +22,7 @@ Bài kiểm chạy bằng `KIEM_DU_AN=<mã> python3 -X utf8 -B loi/kiem_tra.py <
 | Nghiệp vụ | Bắt đầu đọc ở | Nhóm kiểm |
 |---|---|---|
 | Đơn hàng: tạo, sửa, phân loại | `loi/crm/api_don.py`, `loi/crm/don_kho.py`, `loi/crm/don_xl.py`, `loi/crm/don_no.py` | `don`, `don_xl`, `don_ds` |
+| Phần Quản trị trên Dashboard (Msmile) | `loi/crm/api_quan_tri.py`, `loi/crm/quan_tri.py`, `du_an/msmile/toan_canh.py` | `db-quan-tri` |
 | Đơn nào tính vào doanh số | `loi/crm/doanh_so.py`, `loi/crm/bc_chung.py` | `khop_so`, `so_lieu` |
 | Khách, chăm lại, việc hôm nay | `loi/crm/api_khach.py`, `loi/crm/cham_lai.py`, `loi/crm/quy_trinh.py` | `khach`, `cham_lai`, `viec` |
 | Lấy và đẩy đơn với POS Cake | `loi/crm/nguon/pancake.py`, `loi/crm/nguon/pk_day.py` | `pancake`, `pos_day`, `pos_day_tien`, `dong_bo` |
