@@ -697,6 +697,12 @@
   "giai_phap": "Phần khóa từng Page chạy trên kho chép riêng, không đổi điều phải đạt.",
   "loai_vd": "loi",
   "phat_sinh": "Bản 13.6 lên chậm hơn vì phải kiểm lại từ đầu.",
-  "bai_hoc": "kn-kiem-chung-kho-vong-nen"
+  "bai_hoc": "kn-kiem-chung-kho-vong-nen",
+  "tham_chieu": [
+   {
+    "ten": "Lượt kiểm GitHub của bản chính 6fe34281",
+    "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/53231818120"
+   }
+  ]
  }
 ]
