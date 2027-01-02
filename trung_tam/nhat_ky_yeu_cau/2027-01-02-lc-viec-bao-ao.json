@@ -33,7 +33,7 @@
    ],
    "vi_du": "YC-223 ghi Đã chép lệnh 2 giờ nhưng không ai làm"
   },
-  "ket_qua": "Đã kiểm 82 việc trên CRM lúc 08:12: không việc nào có phiên đang làm. Đã sửa cách xếp ngăn, đang làm các việc còn tồn.",
+  "ket_qua": "Đã kiểm 82 việc trên CRM lúc 08:12: không việc nào có phiên đang làm. Màn Việc chờ làm đã sửa, lên ở bản 13.9. Các việc còn tồn đang làm, lên bản sau.",
   "loai_vd": "loi",
   "van_de": "CRM coi việc đã mở phiên là đang làm, chờ tới 24 giờ mới nghi ngờ. Các việc giao trước bản 13.5 không được theo dõi. CRM cũng không đọc nhánh của phiên Claude nên việc làm thật lại không thấy.",
   "giai_phap": "Chỉ tính đang làm khi có dấu vết: tin đội báo, lúc đội đọc việc, phần mã mới. Đọc thêm nhánh của phiên Claude.",
@@ -59,7 +59,21 @@
     "ten": "Lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Xếp lại ngăn việc, đọc nhánh phiên Claude, nút đưa về",
+    "ket_qua": "Xong, sửa qua bốn vòng"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập màn việc báo ảo ba vòng",
+    "ket_qua": "Vòng một, hai, ba trả lại; lỗi vòng ba đã sửa, đang soát vòng bốn"
+   }
+  ],
+  "phat_sinh": "Nhóm việc trùng câu lấy giờ của việc đứng đầu nên bấm đưa về có thể rút nhầm phiên vừa giao. Người kiểm tìm ra, đã sửa và thêm phép kiểm.",
+  "bai_hoc": "Gộp nhiều việc thành một dòng thì dấu vết của mọi việc trong dòng đều phải tính, không chỉ việc đứng đầu."
  },
  {
   "id": "lc-0201-hoi-sau-chang-marketing",
@@ -141,7 +155,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Làm cả ba luật (YC-209 lương giữ công chuẩn lúc chốt, YC-219 đổi ca tính lại đơn phép, YC-207 tin sáng của Giám đốc)",
   "phieu": {
    "muc_tieu": "Lương, phép và tin sáng đúng theo ba luật chủ dự án đã duyệt",
@@ -163,7 +177,7 @@
    ],
    "vi_du": "Người vào làm giữa tháng, đã chốt công, sửa ca bỏ thứ Bảy thì công chuẩn đổi theo"
   },
-  "ket_qua": "Đã viết xong cả ba, phép kiểm riêng đạt. Chờ kiểm độc lập rồi đưa lên.",
+  "ket_qua": "Cả ba luật đã viết, kiểm độc lập đạt. Lên ở bản 13.9.",
   "loai_vd": "loi",
   "van_de": "Tháng đã chốt công trước bản này không lưu lịch ca lúc chốt, nên sửa ca vẫn có thể đổi công chuẩn của người vào hoặc nghỉ giữa tháng.",
   "giai_phap": "Từ bản này chốt công là lưu kèm lịch ca. Tháng cũ mở chốt rồi chốt lại thì có.",
@@ -183,12 +197,26 @@
    },
    {
     "ten": "Kiểm độc lập",
-    "luc": ""
+    "luc": "2027-01-02T09:20"
    },
    {
     "ten": "Lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết ba luật lương, phép, tin sáng",
+    "ket_qua": "Xong, sửa sau hai vòng kiểm"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập ba luật hai vòng, so lương chín chặng",
+    "ket_qua": "Đạt, lương bằng bản trước từng đồng"
+   }
+  ],
+  "phat_sinh": "Bài kiểm thông báo chập chờn vì tin nhắc chấm công chạy nền xen vào lúc đếm. Đã sửa bài kiểm.",
+  "bai_hoc": "Bài kiểm đếm tin thì tắt các tin chạy nền trước khi đếm."
  }
 ]
