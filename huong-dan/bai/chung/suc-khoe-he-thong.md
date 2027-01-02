@@ -547,7 +547,7 @@ Dải ở đầu màn là đường đi của việc, từ trái sang phải. B�
 6. [[Chờ đưa lên]]: làm xong, chờ bản mới.
 7. [[Xong]]: việc giao trong 7 ngày qua đã xong, bấm để mở Sổ yêu cầu.
 
-Việc đã giao mà không ai làm thì không nằm ở Đội đang làm. Màn ghi rõ có mấy việc như vậy ở ngay dưới dải. Bấm [[Xem]] để đọc từng việc, hoặc bấm nút đưa các việc đó về [[Sẵn sàng giao]] rồi giao lại. CRM không tự giao lại, vì mỗi lần giao mở một phiên Claude.
+Việc đã giao quá 15 phút mà không có dấu vết nào, hoặc im quá 3 giờ, thì không nằm ở Đội đang làm. Lộ trình và Phòng AI cũng đếm như vậy. Màn ghi rõ có mấy việc như vậy ở ngay dưới dải. Bấm [[Xem]] để đọc từng việc, hoặc bấm nút đưa các việc đó về [[Sẵn sàng giao]] rồi giao lại. CRM hỏi lại một lần trước khi đưa về, và không tự giao lại, vì mỗi lần giao mở một phiên Claude. Phiên cũ đọc việc trễ thì CRM trả việc cho phiên đó hoặc báo chuông.
 
 [[Chưa ai làm]], [[Để sau]] và [[Từ cấu trúc mã]] nằm riêng ở hàng dưới, vì chưa vào đường đi này.
 

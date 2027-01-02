@@ -6,7 +6,7 @@ import json
 import re
 import time
 
-from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, nen, pl_dinh_bien as B, pl_luong as L, so_yeu_cau as S, yc_duyet as Y, yc_quyet as Q
+from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, nen, pl_dinh_bien as B, pl_luong as L, so_yeu_cau as S, yc_duyet as Y, yc_nhan, yc_quyet as Q
 from .kd_tu_giao import lo_giao
 from .nen import Loi, bay_gio, route, so_nguyen
 
@@ -162,11 +162,12 @@ def giao(u, ids):
 
 def ve_hang(uid, ids):
     """Đưa việc đã giao mà chưa ai làm về Sẵn sàng giao. Chỉ nhận việc đang ở đúng ngăn đó lúc bấm. Không tự giao lại, vì mỗi lần giao mở một phiên."""
-    con = {v['id'] for v in gom() if v['ngan'] == 'bo' and v['id']}
-    if not (ids := [i for i in ids if i in con]):
+    thay = {r['id']: (r['gui'], r['phien'], r['nhan']) for r in nen.db().execute("SELECT id,gui,phien,nhan FROM yc_muc WHERE tt='gui'")}  # lấy trước khi xét ngăn, để biết dòng nào đổi giữa chừng
+    con = {v['id']: [v['id'], *(int(m[3:]) for m in v['cac_ma'])] for v in gom() if v['ngan'] == 'bo' and v['id']}  # việc gộp vì trùng câu thì về cùng nhau
+    so = yc_nhan.rut(uid, sorted({i for k in ids for i in con.get(k, ())}), thay)
+    if not so:
         raise Loi('Các việc này không còn ở Chưa ai làm. Tải lại màn', 409)
-    lan = {str(r['id']): r['lan'] for r in nen.db().execute('SELECT id,lan FROM yc_muc WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),))}
-    return {'so': Y.dat(uid, ids, 'hang', lan)['so']}
+    return {'so': so}
 
 
 def _quyen(x):

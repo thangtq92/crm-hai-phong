@@ -74,11 +74,11 @@ def chua_doc():
 
 
 def phien_moi(co, cu, chay):
-    """{nhánh claude/: {sha, luc}}. luc: lúc CRM thấy nhánh đổi, không tốn lượt hỏi GitHub. Nhánh mới gặp lần đầu thì lấy giờ lượt kiểm gần nhất, không có thì để trống: chưa biết, không đoán là mới."""
+    """{nhánh claude/: {sha, luc}}. luc: lúc CRM thấy nhánh đổi, không tốn lượt hỏi GitHub. Đã từng đọc kho mã thì nhánh mới thấy là vừa có. Lần đọc đầu thì lấy giờ lượt kiểm gần nhất, không có thì để trống: chưa biết, không đoán là mới."""
     kq = {}
     for t, s in co.items():
         c, k = cu.get(t), chay.get(t)
-        kq[t] = c if c and c['sha'] == s else {'sha': s, 'luc': bay_gio() if c else _gio(k['updated_at']).isoformat(timespec='seconds') if k else ''}
+        kq[t] = c if c and c['sha'] == s else {'sha': s, 'luc': bay_gio() if c else _gio(k['updated_at']).isoformat(timespec='seconds') if k else bay_gio() if cu else ''}
     return kq
 
 

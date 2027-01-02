@@ -8,7 +8,7 @@ import time
 from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ns_chung import May  # noqa: E402
+from ns_chung import GOC, May  # noqa: E402
 
 A, D = '/tt/api/cau-truc', '/tt/api/so-yeu-cau/duyet'
 with May(8769) as m:
@@ -93,6 +93,11 @@ with May(8769) as m:
     gui_ = lambda mu: q.post(A + '/sua', {'loai': 'cn', 'muc': mu, 'hoi': xem(q, 'cn', mu)[1]['hoi'], 'uu': 1})  # noqa: E731
     mot, hai_ = gui_(hai[0]), gui_(hai[1])
     kt('chỗ hỏng đã nằm trong việc đang mở thì màn khác không giao thành việc thứ hai', mot[0] == 200 and hai_[0] == 409 and mot[1]['ma'] in hai_[1]['loi'], (hai, mot, hai_))
+    sys.path.insert(0, GOC)
+    from trung_tam import ct_sua as CS  # noqa: E402
+    cho_ = lambda d, k='hỏng 2 trong 5 lượt', t='loi/x.py', n=3: f'{d}, {t} dòng {n}: {k}'  # noqa: E731
+    trung = lambda cu, moi: bool(CS._dau_cho(moi).search('   Ở: ' + cu))  # noqa: E731
+    kt('so chỗ hỏng: cùng đường khác dòng là một; khác phương thức, khác đường, khác kiểu thì không', [trung(a, b) for a, b in ((cho_('GET /api/don'), cho_('GET /api/don', n=9)), (cho_('POST /api/don'), cho_('GET /api/don')), (cho_('GET /api/don-hang'), cho_('GET /api/don')), (cho_('GET /api/don.csv'), cho_('GET /api/don')), (cho_('GET /api/don', 'lúc chậm 3000 ms'), cho_('GET /api/don')), ('Lỗi số 51, x, gặp 1 lần', 'Lỗi số 5, x, gặp 1 lần'), ('Lỗi số 5, x, gặp 1 lần', 'Lỗi số 5, x, gặp 9 lần'))] == [True] + [False] * 5 + [True])
     q.post(D, {'viec': 'dat', 'ids': [mot[1]['id']], 'tt': 'loai'})
     sau = gui_(hai[1])
     kt('việc trước bị loại trừ thì giao được', sau[0] == 200, sau)

@@ -108,14 +108,22 @@ def da_giao():
     return ra
 
 
+def _dau_cho(c):
+    """Mẫu tìm một chỗ hỏng trong câu của việc khác: đúng đường, đúng tệp, đúng kiểu (hỏng hay chậm). Số dòng đổi theo bản nên không so."""
+    m = re.match(r'(.+?, \S+ dòng )\d+: (hỏng|lúc chậm)', c)
+    return re.compile(r'(?<![\w/])' + (re.escape(m[1]) + rf'\d+: {m[2]}' if m else re.escape(c.split(', ')[0]) + ','))
+
+
 def nam_trong(r):
     """Việc đang mở đã nêu đủ mọi chỗ hỏng của mục này, cùng dự án. None là còn chỗ chưa ai giao.
     Một đường API hỏng hiện ở nhiều màn, không có phần này thì mỗi màn thành một việc và đội sửa đi sửa lại một chỗ."""
     ma = r['khoa'].partition(':')[2].partition('|')[0]
-    cho = {re.split(r', |: hỏng', c)[0] for v in r['viec'] for c in v['cho']}
+    cho = [_dau_cho(c) for v in r['viec'] for c in v['cho']]
+    if not cho:
+        return None
     con = {v['id']: v for k, v in da_giao().items() if v['tt'] != 'xong' and k.partition(':')[2].partition('|')[0] == ma}
     for m in nen.db().execute(f"SELECT id,hoi FROM yc_muc WHERE id IN({','.join('?' * len(con))}) ORDER BY id", tuple(con)):
-        if all(re.search(re.escape(c) + r'(?![\w/])', m['hoi']) for c in cho):
+        if all(c.search(m['hoi']) for c in cho):
             return con[m['id']]
     return None
 

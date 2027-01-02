@@ -30,6 +30,7 @@ TEN = {k: t for k, t, _ in MANG} | {KHAC: 'Việc khác'}
 _DO = [(k, re.compile(rf'\b(?:{c})\b')) for k, _, c in MANG]
 # Trạng thái của việc chưa xong: (nhóm, câu hiện trên màn)
 DANG = {'dang': 'Đang làm', 'vuong': 'Đang vướng', 'cho_len': 'Chờ lên bản', 'gui': 'Đã giao đội'}
+BO = 'Chưa ai làm'
 SAP = {'hang': 'Đã duyệt, chờ làm', 'moi': 'Chờ duyệt', 'cho_ban': 'Chờ bạn', 'tam': 'Để sau'}
 CHEP = 'Đã chép lệnh'  # ở ngăn Đã giao đội nhưng chưa có phiên nào nhận
 NHOM = ('xong', 'dang', 'sap')
@@ -119,8 +120,8 @@ def _gop(ds):
     for g in nhom:
         d = min(g['ds'], key=lambda x: UU_TIEN.index(x['tt']))
         if len(g['ds']) > 1:
-            phien = next((x['phien'] for x in g['ds'] if x.get('phien')), '')
-            d = {**d, 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': phien} if phien else {}),
+            co = max((x for x in g['ds'] if x.get('phien')), key=lambda x: (x.get('nhan', '')[:1].isdigit(), x.get('nhan', '')), default={})  # phiên đã đọc việc gần nhất, để cả nhóm không bị coi là chưa ai làm
+            d = {**d, 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': co['phien'], 'nhan': co.get('nhan', '')} if co else {}),
                  'phan': [{'ma': x['ma'], 'noi': x['noi'], 'chu': (x.get('kq') or x['chu'])[:200], 'luc': x['luc'], 'ten_tt': x.get('ten_tt') or DANG[x['tt']]} for x in g['ds']]}
         ra.append(d)
     return [{k: v for k, v in d.items() if k != 'kq'} for d in ra]
@@ -154,22 +155,29 @@ def _mo():
     return [{'nhom': 'dang' if d['tt'] in DANG else 'sap', 'ten_tt': (DANG | SAP)[d['tt']], 'mang': mang(d['chu']), **d} for d in ds]
 
 
+def mo():
+    """Như _mo(), nhưng việc đã giao mà không dấu vết ai làm thì vào Sắp làm với chữ Chưa ai làm, cùng cách đếm với Đầu vào và Phòng AI."""
+    from . import pl_luong  # tệp đó đọc việc ở đây
+    ds = _mo()
+    return [d | {'nhom': 'sap', 'tt': 'bo', 'ten_tt': BO} if v['ngan'] == 'bo' else d for d, v in zip(ds, pl_luong.gan(ds))]
+
+
 # ---------- Cho màn ----------
 def tong():
-    gd, mo = da_lam(), _mo()
-    dem = {n: collections.Counter(d['mang'] for d in mo if d['nhom'] == n) for n in ('dang', 'sap')}
+    gd, mo_ = da_lam(), mo()
+    dem = {n: collections.Counter(d['mang'] for d in mo_ if d['nhom'] == n) for n in ('dang', 'sap')}
     xong = sum((g['mang'] for g in gd), collections.Counter())
     moi_nhat = {}
     for g in gd:
         for b in g['ban']:
             for v in b['viec']:
                 moi_nhat.setdefault(v['mang'], b['so'])
-    tt = collections.Counter(d['tt'] for d in mo)
+    tt = collections.Counter(d['tt'] for d in mo_)
     return {'giai_doan': [{k: v for k, v in g.items() if k != 'ban'} | {'so_ban': len(g['ban'])} for g in gd],
             'nay': {k: gd[0]['ban'][0][k] for k in ('so', 'luc', 'tom')} if gd else None,
             'so': {'ban': sum(len(g['ban']) for g in gd), 'moi': sum(g['moi'] for g in gd), 'sua': sum(g['sua'] for g in gd), 'dang': sum(dem['dang'].values()), 'sap': sum(dem['sap'].values())},
             'mang': [{'k': k, 'ten': t, 'xong': xong[k], 'dang': dem['dang'][k], 'sap': dem['sap'][k], 'ban': moi_nhat.get(k, '')} for k, t in TEN.items() if xong[k] or dem['dang'][k] or dem['sap'][k]],
-            'tt': [{'k': k, 'ten': t, 'so': tt[k]} for k, t in (DANG | SAP).items() if tt[k]]}
+            'tt': [{'k': k, 'ten': t, 'so': tt[k]} for k, t in (DANG | {'bo': BO} | SAP).items() if tt[k]]}
 
 
 def viec(nhom, mang_, gd, tim, trang, moi):
@@ -177,7 +185,7 @@ def viec(nhom, mang_, gd, tim, trang, moi):
     if nhom == 'xong':
         ds = [{**v, 'ban': b['so'], 'luc': b['luc']} for g in da_lam() if not gd or g['k'] == gd for b in g['ban'] for v in b['viec']]
     else:
-        ds = [d for d in _mo() if d['nhom'] == nhom]
+        ds = [d for d in mo() if d['nhom'] == nhom]
     tu = S._khong_dau(tim).split()
     ds = [d for d in ds if (not mang_ or d['mang'] == mang_) and (not tu or all(t in S._khong_dau(d['chu']) for t in tu))]
     return {'ds': ds[(trang - 1) * moi:trang * moi], 'tong': len(ds), 'trang': trang, 'moi': moi}
