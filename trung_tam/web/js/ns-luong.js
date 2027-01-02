@@ -18,9 +18,9 @@
     const giam = k.giam.ban_than + k.giam.npt;
     return html`<ul class="nl-phieu">
       <li class="nl-muc">Thu nhập</li>
-      ${k.luong.map(x => d(nhieu ? `Lương theo công, mức ${tien(x.luong)}` : 'Lương theo công', tien(x.tien), `${tien(x.luong)} ÷ ${cong(k.chuan)} công chuẩn × ${cong(x.cong)} công`))}
+      ${k.luong.map(x => d(nhieu ? `Lương theo công, mức ${tien(x.luong)}` : 'Lương theo công', tien(x.tien), `${tien(x.luong)} ÷ ${cong(k.chuan)} công chuẩn cả tháng × ${cong(x.cong)} công`))}
       ${k.pc.map(x => d(x.ten, tien(x.tien), x.theo_cong ? `${tien(x.muc)} ÷ ${cong(k.chuan)} × ${cong(x.cong)} công` : 'Cố định mỗi tháng'))}
-      ${k.them.map(x => d('Làm thêm giờ', tien(x.tien), `${NS.phut(x.phut)} × ${tien(x.gia_gio)} mỗi giờ × ${x.he_so}%`))}
+      ${k.them.map(x => d('Làm thêm giờ', tien(x.tien), x.luong ? `${NS.phut(x.phut)} × (${tien(x.luong)} ÷ ${NS.phut(Math.round(k.gio * 60))} của tháng) × ${x.he_so}%` : `${NS.phut(x.phut)} × khoảng ${tien(x.gia_gio)} mỗi giờ × ${x.he_so}%`))}
       ${khoan(1)}${d('Tổng thu nhập', tien(k.tong), '', 'nl-tong')}
       <li class="nl-muc">Các khoản trừ</li>
       ${k.bh.tong ? d('Bảo hiểm', '−' + tien(k.bh.tong), `Đóng trên ${tien(k.bh.nen)}: xã hội ${pt(qd.xh)}, y tế ${pt(qd.yt)}, thất nghiệp ${pt(qd.tn)}`) : d('Bảo hiểm', '0đ', k.bh.nghi14 ? 'Không hưởng lương từ 14 ngày nên tháng này không đóng' : 'Không tham gia')}
@@ -73,13 +73,19 @@
       return html`${NS.thanhThang(R.thang, R.chot ? html`<span class="tt tot">Đã duyệt</span>` : html`<span class="tt chu-y">Tạm tính</span>`)}
         ${r ? html`${[...r.chan, ...r.canh_bao].map(c => html`<p class="nhac ${r.chan.includes(c) ? 'vang' : ''} tt-duoi">${icon('canh')}<span>${c}</span></p>`)}${r.k ? phieu(r.k, R.qd, R.sua_khoan) : ''}
           ${R.sua_khoan && r.k ? html`<button type="button" class="nut" data-khoan>${icon('them')}Thêm hoa hồng, thưởng, tạm ứng</button>` : ''}
-          ${r.k ? html`<p class="mo nho-chu tt-tren">Công ty đóng thêm ${tien(r.k.bh.dn + r.k.bh.kpcd)} bảo hiểm và công đoàn. Tổng chi phí cho người này: ${tien(r.k.chi_phi)}.</p>` : ''}` : trong('Người này không có trong bảng lương tháng này')}
+          ${r.k ? html`<p class="mo nho-chu tt-tren">Công ty đóng thêm ${tien(r.k.bh.dn + r.k.bh.kpcd)} bảo hiểm và công đoàn. Tổng chi phí cho người này: ${tien(r.k.chi_phi)}.</p>` : ''}` : R.khong_tinh ? html`<p class="nhac tt-duoi">${icon('viec')}<span>Không tính lương tháng này: ${R.khong_tinh.ly_do} (${R.khong_tinh.boi} ghi)</span></p>` : trong('Người này không có trong bảng lương tháng này')}
+        ${R.ghi_khong_tinh ? html`<button type="button" class="nut tt-duoi" data-khong-tinh>${R.khong_tinh ? 'Bỏ ghi không tính lương' : 'Ghi không tính lương tháng này'}</button>` : ''}
         ${R.tu_minh ? html`<p class="nhac tt-tren">${icon('khoa')}<span>Đây là lương của bạn, nhờ Chủ hệ thống nhập và sửa.</span></p>` : ''}${muc}`;
     };
     const d = App.modal({ tieuDe: R.nv.ten, keo: true, rong: 'nl-keo', than: html`<div data-noi>${than()}</div>` }), noi = $('[data-noi]', d);
     const lai = async (t = R.thang) => { try { R = await App.nap(noi, () => api.get(U + 'nguoi', { nv, thang: t })); ve(noi, than()); } catch (e) { loi(e); } }, sua = () => { doi = true; lai(); };
     NS.ganThang(d, lai);
     on(d, 'click', '[data-muc]', () => hopMuc(R.nv, R.muc[0], R.thang, sua));
+    on(d, 'click', '[data-khong-tinh]', async () => {
+      if (R.khong_tinh) { if (await App.hoi('Bỏ ghi không tính lương?', { nut: 'Bỏ ghi', giaiThich: 'Người này hiện lại ở phần cần xử lý trước khi trình.' })) api.post(U + 'khong-tinh', { nv, thang: R.thang, bo: true }).then(sua, loi); return; }
+      App.modal({ tieuDe: `Không tính lương ${NS.chuThang(R.thang).toLowerCase()}`, rong: 'nho', nut: 'Lưu', than: html`<p class="mo">${R.nv.ten} không có trong bảng công đã chốt. Chỉ ghi khi người này thật sự không nhận lương tháng đó. Giám đốc sẽ thấy lý do khi duyệt.</p><div class="tt-tren">${o('Lý do', html`<input name="ly_do" maxlength="300" autocomplete="off" placeholder="Ví dụ: tháng đó chưa đi làm">`, { bat: true })}</div>`,
+        luu: async f => { await api.post(U + 'khong-tinh', { nv, thang: R.thang, ly_do: f.ly_do }); App.toast('Đã ghi'); setTimeout(sua); } });
+    });
     on(d, 'click', '[data-khoan]', () => hopKhoan(R.nv, R.thang, sua));
     on(d, 'click', '[data-bo-khoan]', async b => { if (await App.hoi('Bỏ khoản này?', { nut: 'Bỏ khoản', nguy: true, giaiThich: 'Lương tháng này được tính lại ngay.' })) api.post(U + 'khoan-bo', { nv, id: +b.dataset.boKhoan }).then(sua, loi); });
     on(d, 'click', '[data-bo-muc]', async b => { if (await App.hoi('Bỏ mức lương này?', { nut: 'Bỏ mức lương', nguy: true, giaiThich: 'Chỉ bỏ khi nhập sai. Tăng lương thì bấm Đổi mức lương, mức cũ vẫn được giữ.' })) api.post(U + 'muc-bo', { nv, id: +b.dataset.boMuc }).then(sua, loi); });
@@ -91,9 +97,9 @@
     const D = await api.get(U + 'quy-dinh'), q = D.qd, b = D.bac;
     App.modal({
       tieuDe: 'Cách tính lương', keo: true, rong: 'nl-keo', than: html`<ol class="nl-cach">
-        <li><b>Lương theo công</b><p>Lương tháng ÷ công chuẩn × công hưởng lương. Công chuẩn là số công theo lịch ca của tháng. Công hưởng lương gồm ngày đi làm, nghỉ phép năm và ngày lễ.</p></li>
+        <li><b>Lương theo công</b><p>Lương tháng ÷ công chuẩn cả tháng × công hưởng lương. Công chuẩn cả tháng là số công theo lịch ca của trọn tháng, người vào hay nghỉ giữa tháng cũng chia cho số này. Công hưởng lương gồm ngày đi làm, nghỉ phép năm và ngày lễ.</p></li>
         <li><b>Phụ cấp</b><p>Tính theo công hoặc cố định mỗi tháng, chọn ở từng khoản. Tiền ăn trưa được miễn thuế tới ${tien(q.an_ca)} mỗi tháng.</p></li>
-        <li><b>Làm thêm giờ</b><p>Chỉ tính đơn đã duyệt. Tiền một giờ × ${q.tl_thuong}% ngày thường, ${q.tl_nghi}% ngày nghỉ, ${q.tl_le}% ngày lễ. Khoản này không tính thuế.</p></li>
+        <li><b>Làm thêm giờ</b><p>Chỉ tính đơn đã duyệt. Tiền một giờ là lương tháng ÷ số giờ làm của tháng, nhiều nhất 208 giờ, rồi × ${q.tl_thuong}% ngày thường, ${q.tl_nghi}% ngày nghỉ, ${q.tl_le}% ngày lễ. Khoản này không tính thuế.</p></li>
         <li><b>Hoa hồng, thưởng</b><p>Kế toán nhập từng khoản theo tháng. Có tính thuế, không đóng bảo hiểm.</p></li>
         <li><b>Trừ bảo hiểm ${pt(q.xh + q.yt + q.tn)}</b><p>Xã hội ${pt(q.xh)}, y tế ${pt(q.yt)}, thất nghiệp ${pt(q.tn)} trên lương đóng bảo hiểm. Công ty đóng thêm ${pt(q.dn_xh + q.dn_yt + q.dn_tn)} và ${pt(q.kpcd)} công đoàn. Không hưởng lương từ 14 ngày làm việc trong tháng thì tháng đó không đóng.</p></li>
         <li><b>Trừ thuế</b><p>Lấy thu nhập chịu thuế, trừ bảo hiểm, trừ ${tien(q.ban_than)} cho bản thân và ${tien(q.phu_thuoc)} mỗi người phụ thuộc. Phần còn lại tính theo bậc:</p>
@@ -147,12 +153,13 @@
       else ve(than, html`<div class="nl-tren">${NS.thanhThang(t, html`${loc}${NS.nutHinh('bang-luong')}`)}
         <ol class="nl-buoc">${buoc.map(([n, xong], i) => html`<li class="${xong ? 'xong' : i === dang ? 'dang' : ''}"><i>${xong ? icon('xong') : i + 1}</i>${n}${i === 3 && chot?.tra ? ` ${fmt.ngayNgan(chot.tra)}` : ''}</li>`)}</ol>${coKiem && q.phong ? html`<p class="mo nho-chu nl-kn">Người kiêm nhiệm được tính lương ở phòng chính, nên không có trong phòng đang lọc.</p>` : ''}</div>
         ${NS.khoiHinh('bang-luong', 'Tiền lương trong tháng', hinhLuong(D, q, q.phong && c.phong.find(p => p.id === +q.phong)?.ten))}
-        ${tr?.tra_lai && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Giám đốc trả lại: ${tr.tra_lai}</span></p>` : tr?.lech && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Bảng lương đã đổi sau khi trình. Kế toán cần trình lại.</span></p>` : ''}
-        ${!D.cong_chot ? html`<p class="nhac tt-duoi">${icon('lich')}<span>Đang tạm tính${t === D.nay.slice(0, 7) ? ' tới hôm nay' : ''} vì công ${thang} chưa chốt. <a href="#bang-cong?tab=thang&amp;thang=${t}">Mở bảng công</a></span></p>` : ''}
+        ${tr?.tra_lai && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Giám đốc trả lại: ${tr.tra_lai}</span></p>` : tr?.lech && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>${tr.cau}.${tr.ai?.length ? ` Gồm: ${tr.ai.join(', ')}.` : ''}</span></p>` : ''}
+        ${!D.cong_chot ? html`<p class="nhac tt-duoi">${icon('lich')}<span>Đang tạm tính${t === D.nay.slice(0, 7) ? ' tới hôm nay, gồm cả ngày lễ và phép đã duyệt sắp tới,' : ''} vì công ${thang} chưa chốt. <a href="#bang-cong?tab=thang&amp;thang=${t}">Mở bảng công</a></span></p>` : ''}
         ${D.viec.length ? html`<div class="nhac vang tt-duoi nl-viec">${icon('canh')}<div><b>Cần xử lý trước khi trình</b>${D.viec.map(v => html`<button type="button" data-id="${v.nv}">${v.ten}: ${v.viec}</button>`)}</div></div>` : ''}
+        ${D.khong_tinh?.length ? html`<div class="nhac tt-duoi nl-viec">${icon('viec')}<div><b>Không tính lương tháng này</b>${D.khong_tinh.map(v => html`<button type="button" data-id="${v.nv}">${v.ten}: ${v.ly_do} (${v.boi} ghi)</button>`)}</div></div>` : ''}
         ${D.ds.length ? html`<div class="bang the nl-bang">${phanTrang({ tong: D.tong, trang, moi: soDong() })}<table><thead><tr><th>Nhân viên</th><th class="phai-chu">Công</th><th class="phai-chu">Lương theo công</th><th class="phai-chu">Phụ cấp</th><th class="phai-chu">Làm thêm</th><th class="phai-chu">Hoa hồng, thưởng</th><th class="phai-chu">Bảo hiểm</th><th class="phai-chu">Thuế</th><th class="phai-chu">Tạm ứng, trừ</th><th class="phai-chu">Thực lĩnh</th></tr></thead>
           <tbody>${D.ds.map(r => { const k = r.k, s = (n, v, am) => html`<td class="phai-chu so" ${v ? html`data-nhan="${n}"` : ''}>${v ? (am ? '−' : '') + fmt.so(v) : html`<span class="mo nl-khong">0</span>`}</td>`; return html`<tr data-id="${r.nv.id}"><td class="dau-the"><button type="button" class="nb-ten">${NS.nguoi(r.nv)}</button></td>
-            ${k ? html`<td class="phai-chu so" data-nhan="Công">${cong(k.cong)}<span class="mo">/${cong(k.chuan)}</span></td>${s('Lương công', k.t_luong)}${s('Phụ cấp', k.t_pc)}${s('Làm thêm', k.t_them)}${s('Hoa hồng, thưởng', k.t_khoan)}${s('Bảo hiểm', k.bh, 1)}${s('Thuế', k.thue, 1)}${s('Tạm ứng, trừ', k.tam_ung + k.tru, 1)}<td class="phai-chu so goc-the"><b class="${k.thuc_linh < 0 ? 'qua-han' : ''}">${tien(k.thuc_linh)}</b>${r.canh_bao.length ? html`<small title="${r.canh_bao.join('. ')}">${r.canh_bao.length} lưu ý</small>` : ''}</td>` : html`<td colspan="9" class="ca-dong"><span class="tt chu-y">${r.chan[0]}</span></td>`}</tr>`; })}</tbody></table></div>` : html`<div class="khoi">${trong('Tháng này chưa có ai trong bảng lương')}</div>`}`);
+            ${k ? html`<td class="phai-chu so" data-nhan="Công">${cong(k.cong)}<span class="mo">/${cong(k.chuan)}</span></td>${s('Lương công', k.t_luong)}${s('Phụ cấp', k.t_pc)}${s('Làm thêm', k.t_them)}${s('Hoa hồng, thưởng', k.t_khoan)}${s('Bảo hiểm', k.bh, 1)}${s('Thuế', k.thue, 1)}${s('Tạm ứng, trừ', k.tam_ung + k.tru, 1)}<td class="phai-chu so goc-the"><b class="${k.thuc_linh < 0 ? 'qua-han' : ''}">${tien(k.thuc_linh)}</b>${r.canh_bao.length ? html`<small title="${r.canh_bao.join('. ')}">${r.canh_bao.length} lưu ý</small>` : ''}</td>` : html`<td colspan="9" class="ca-dong"><span class="tt chu-y">${r.thieu_cong ? 'Thiếu công' : r.chan[0]}</span></td>`}</tr>`; })}</tbody></table></div>` : html`<div class="khoi">${trong('Tháng này chưa có ai trong bảng lương')}</div>`}`);
       NS.ganThang(el, x => di({ thang: x === D.nay.slice(0, 7) ? '' : x }));
       on(el, 'change', '[name=phong]', s => di({ phong: s.value })); NS.ganHinh(el); on(el, 'click', '[data-loc-phong]', b => di({ phong: b.dataset.locPhong === q.phong ? '' : b.dataset.locPhong }));
       on(el, 'click', '.phan-trang [data-trang]', b => di({ trang: b.dataset.trang }));
@@ -161,9 +168,9 @@
       on(el, 'click', '[data-them-viec]', b => App.menu(b, [['data-cach', 'Cách tính lương', 'viec'], ['data-qd', 'Mức đóng, mức thuế', 'khoa'], ['data-excel', 'Tải Excel', 'tai']].map(([k, ten, i]) => { const n = $(`[${k}]`, el); return n && { ten, icon: i, lam: () => n.click() }; })));
       on(el, 'click', '[data-cach]', () => hopCach().catch(loi));
       on(el, 'click', '[data-qd]', () => hopQD(t).catch(loi));
-      const hoi = (ten, tieuDe, giai, nut, xong) => App.modal({ tieuDe, rong: 'nho', nut, than: html`<p class="nl-lon so">${tien(D.tong_ct)}</p><p class="mo">${giai}</p>`, luu: async () => { await api.post(U + ten, { thang: t, tong: D.tong_ct }); App.toast(xong); App.lamMoi(); NS.dem(); } });
+      const hoi = (ten, tieuDe, giai, nut, xong) => App.modal({ tieuDe, rong: 'nho', nut, than: html`<p class="nl-lon so">${tien(D.tong_ct)}</p><p class="mo">${giai}</p>`, luu: async () => { await api.post(U + ten, { thang: t, tong: D.tong_ct, dau: D.dau }); App.toast(xong); App.lamMoi(); NS.dem(); } });
       on(el, 'click', '[data-trinh]', () => hoi('trinh', `Trình lương ${thang}?`, 'Tổng thực lĩnh cả công ty. Giám đốc sẽ thấy và duyệt. Nếu sửa sau khi trình thì phải trình lại.', 'Trình duyệt', 'Đã trình Giám đốc'));
-      on(el, 'click', '[data-chot]', () => hoi('chot', `Duyệt lương ${thang}?`, `Tổng thực lĩnh cả công ty.${tr && !tr.tra_lai && !tr.lech ? ` ${tr.boi} trình lúc ${fmt.gio(tr.luc)}.` : ' Kế toán chưa trình bảng này.'} Duyệt xong số liệu được khóa và nhân viên xem được phiếu lương của mình.`, 'Duyệt lương', 'Đã duyệt lương'));
+      on(el, 'click', '[data-chot]', () => hoi('chot', `Duyệt lương ${thang}?`, `Tổng thực lĩnh cả công ty.${tr && !tr.tra_lai && !tr.lech ? ` ${tr.boi} trình lúc ${fmt.gio(tr.luc)}.` : tr?.lech && !tr.tra_lai ? ` Lưu ý: ${tr.cau}.` : ' Kế toán chưa trình bảng này.'} Duyệt xong số liệu được khóa và nhân viên xem được phiếu lương của mình.`, 'Duyệt lương', 'Đã duyệt lương'));
       on(el, 'click', '[data-tra-lai]', () => lyDo('Trả lại cho Kế toán?', 'Trả lại', 'Kế toán sẽ thấy lý do và trình lại sau khi sửa.', 'tra-lai', t, 'Đã trả lại'));
       on(el, 'click', '[data-mo]', () => lyDo(`Mở lại lương ${thang}?`, 'Mở lại', 'Phiếu lương tạm ẩn với nhân viên cho tới khi duyệt lại. Bản đã duyệt vẫn được cất để đối chiếu.', 'mo-chot', t, 'Đã mở lại bảng lương'));
       on(el, 'click', '[data-tra]', () => App.modal({ tieuDe: 'Ngày trả lương', rong: 'nho', nut: 'Lưu', than: html`<p class="mo">Phần mềm chỉ ghi nhận, không chuyển tiền.</p><div class="tt-tren">${o('Đã trả ngày', html`<input type="date" name="ngay" value="${chot.tra || D.nay}" max="${D.nay}">`, { goi: 'Để trống là bỏ đánh dấu' })}</div>`, luu: async f => { await api.post(U + 'tra', { thang: t, ...f }); App.toast('Đã lưu'); App.lamMoi(); } }));
