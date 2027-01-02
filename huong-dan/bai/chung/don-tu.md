@@ -68,7 +68,7 @@ duyet | [[Duyệt]] | Đơn bổ sung giờ được duyệt thì giờ tự và
 :::quan-ly
 Phần này dành cho Quản trị nhân sự và Chủ hệ thống, trong trang Quản trị, màn Đơn từ, mục [[Ngày lễ và phép]].
 
-- Mức phép chung lúc đầu là {{trung_tam/ns_nen.py:CAI_DAT[phep_nam]}} ngày một năm. Bấm [[Đổi mức chung]] để sửa.
+- Mức phép chung lúc đầu là {{trung_tam/ns_nen.py:CAI_DAT[phep_nam]}} ngày một năm. Bấm [[Đổi mức chung]] để sửa. Mức mới tính từ năm nay, các năm trước giữ mức cũ.
 - Người vào làm giữa năm được tính phép theo số tháng làm việc.
 - Đổi ca của một người thì đơn nghỉ của họ tự tính lại số công theo ca mới. Ngày nghỉ thuộc tháng đã chốt công giữ nguyên, phép còn lại cũng vậy. Mở chốt thì tính lại.
 - Bấm vào tên một người để cộng, trừ phép hoặc đặt mức riêng.

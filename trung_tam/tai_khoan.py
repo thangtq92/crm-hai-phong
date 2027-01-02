@@ -861,13 +861,16 @@ def noi(x):
 
 
 # ---------- Nhật ký ----------
+TIM_NGAY = 90
+
+
 @route('GET', '/tt/api/nhat-ky', vai=QL)
 def xem_nhat_ky(x):
     try:
         trang, moi = min(100_000, max(1, int(x.q.get('trang') or 1))), min(100, max(10, int(x.q.get('moi') or 10)))
     except ValueError:
         raise Loi('Số trang chưa đúng') from None
-    dk, a = ['1'], []
+    dk, a, tim_tu = ['1'], [], ''
     if x.q.get('ma'):
         dk.append('d.ma=?')
         a.append(x.q['ma'])
@@ -883,6 +886,11 @@ def xem_nhat_ky(x):
                 raise Loi('Ngày chưa đúng') from None
             dk.append(f'n.luc{so}?')
             a.append(ngay.isoformat())
+    if x.q.get('q') and not x.q.get('tu'):  # so chữ phải đọc từng dòng: không chọn ngày bắt đầu thì chỉ tìm trong TIM_NGAY ngày gần nhất, màn nói rõ
+        den = dt.date.fromisoformat(x.q.get('den') or dt.date.today().isoformat())
+        tim_tu = (den - dt.timedelta(min(TIM_NGAY, den.toordinal() - 1))).isoformat()
+        dk.append('n.luc>=?')
+        a.append(tim_tu)
     tu = f"FROM nhat_ky n LEFT JOIN tai_khoan t ON t.id=n.tai_khoan_id LEFT JOIN du_an d ON d.id=n.du_an_id WHERE {' AND '.join(dk)}"
-    return {'tong': x.db.execute('SELECT COUNT(*) ' + tu, a).fetchone()[0], 'du_an': rows(x.db.execute('SELECT ma,ten FROM du_an ORDER BY thu_tu,id')),
+    return {'tong': x.db.execute('SELECT COUNT(*) ' + tu, a).fetchone()[0], 'tim_tu': tim_tu, 'du_an': rows(x.db.execute('SELECT ma,ten FROM du_an ORDER BY thu_tu,id')),
             'ds': rows(x.db.execute(f'SELECT n.id,n.viec,n.chi_tiet,n.luc,t.ten nguoi,d.ten du_an {tu} ORDER BY n.id DESC LIMIT ? OFFSET ?', (*a, moi, (trang - 1) * moi)))}

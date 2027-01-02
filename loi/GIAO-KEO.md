@@ -382,6 +382,11 @@ Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền vớ
 - GET /tt/api/ns/bang/ngay và /thang nhận thêm `tim` (tên, mã, không dấu) và `du_an` (mã dự án; dự án ngoài nhóm người được xem thì 404), trả thêm `du_an` [{ma, ten}] để lọc. /thang nhận thêm `nhom=hut` (thiếu từ nửa công; công chuẩn và công hưởng lương đều tính tới hết hôm qua), `xep=hut|tre|can_xem|nghi`; mỗi người có `hut`, `gop.hut` {so, nguoi}. /excel nhận `tim`, `du_an`.
 - GET /tt/api/du-an/ds mỗi dự án thêm `nguoi` (số tài khoản đang vào được), `viec` {qua_han, su_co_mo, chua_giao_ai} và `luc` theo lần gom số gần nhất; chưa gom lần nào thì `viec` là {}.
 - GET /tt/api/ns/luong/thang thêm `co_luong`, `theo_phong` [{id, ten, nguoi, chi_phi}] cả công ty, `truoc` tới 5 tháng đã duyệt [{thang, thuc_linh, nguoi}] theo `phong`. Nhân sự (chỉ xem mức lương) không nhận các trường này.
+- GET /tt/api/ns/luong/thang thêm `dau` (dấu của cả bảng, rỗng khi đã duyệt); `trinh` thêm `chua_dau` (trình từ bản cũ), `doi` [tên] tới 5 người khác với lúc trình, `so_doi`. `trinh.lech` nay đúng cả khi tổng không đổi mà có người đổi số. POST `ns/luong/trinh`, `ns/luong/chot` nhận thêm `dau` (không bắt buộc): khác bảng đang có thì 409.
+- GET /tt/api/ns/luong/quy-dinh thêm `le_nghi` {xac_nhan, tu, boi, luc, ap_tu}: làm thêm ngày lễ trùng ngày nghỉ tuần. POST /tt/api/ns/luong/le-nghi {xac_nhan: true|false} (Kế toán, Chủ) trả {doi: 0|1, tu}; đã duyệt lương một tháng theo mức mới thì không bỏ xác nhận được (400).
+- POST /tt/api/ns/bang/sua nhận thêm `bo_gio: true` (kèm `ly_do`, `moc`, không kèm `vao`, `ra`): bỏ mọi giờ của ngày. GET ns/bang/o: `cham` có thể có dòng `loai: 'bo'`.
+- GET /tt/api/ns/phep: `cai` là mức chung của năm đang xem, thêm `cai_nay` (mức đang áp dụng) và `nam_nay`. POST `viec: chuan` chỉ áp dụng từ năm nay.
+- GET /tt/api/nhat-ky thêm `tim_tu`: có `q` mà không có `tu` thì chỉ tìm từ ngày này (90 ngày trước `den` hoặc hôm nay); còn lại là rỗng.
 - GET /tt/api/so-loi thêm `hinh` {theo_ngay 14 ngày [{ngay, lan}] theo `ma`; theo_da {ma: số lỗi} ở mục đang xem}.
 
 ## Dự án loại Dịch vụ (27/12)

@@ -52,7 +52,7 @@ Không ai tự chỉnh điểm của mình. Quản lý chỉ thấy người dư
 
 ## Chủ hệ thống chốt và đặt cách chấm
 
-Hết tháng, bấm nút Chốt ở thẻ [[Rà và chốt]]. Mọi người có chuông báo. Sót gì thì bấm [[Mở chốt]], ghi lý do, sửa rồi chốt lại.
+Hết tháng, bấm nút Chốt ở thẻ [[Rà và chốt]]. Mọi người có chuông báo. Sót gì thì bấm [[Mở chốt]], ghi lý do, sửa rồi chốt lại. Nhân viên đề nghị xem lại sau khi chốt thì quản lý chỉ trả lời được, muốn sửa điểm phải nhờ Chủ hệ thống mở chốt.
 
 :::hinh dg-cai Thẻ Cách chấm
 tong | Thanh trọng số | Tổng phải đúng 100 mới lưu được.

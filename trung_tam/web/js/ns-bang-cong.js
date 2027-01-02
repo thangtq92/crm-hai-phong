@@ -27,6 +27,7 @@
   const hopO = async (nv, ngay, xong) => {
     const r = await api.get('/tt/api/ns/bang/o', { nv, ngay }), k = r.kq;
     const dong = c => {
+      if (c.loai === 'bo') return html`<li><b class="so">${c.luc.slice(11, 16)}</b><div>Bỏ giờ của ngày này<small>${c.boi || 'Quản lý'}: ${c.ly_do} (${fmt.gio(c.tao)})</small></div></li>`;
       const ai = c.nguon === 'tay' ? `${c.boi || 'Quản lý'} sửa` : c.nguon === 'don' ? `Theo đơn, ${c.boi || 'quản lý'} duyệt` : ['Tự bấm', c.may, c.vp ? '' : 'ngoài văn phòng'].filter(Boolean).join(', ');
       return html`<li class="${c.bo ? 'nb-bo' : ''}"><b class="so">${c.luc.slice(11, 16)}</b><div>${c.loai === 'vao' ? 'Bắt đầu' : 'Kết thúc'}${c.luc.slice(0, 10) !== ngay ? ' (sang hôm sau)' : ''}${c.bo ? html` <span class="nho-chu">đã thay</span>` : ''}<small>${ai}${c.ly_do ? `: ${c.ly_do}` : ''}${c.nguon === 'web' ? '' : ` (${fmt.gio(c.tao)})`}</small></div></li>`;
     };
@@ -43,10 +44,13 @@
         ${r.sua ? html`<h3 class="nb-h3">Sửa giờ công</h3>${cho.some(x => x.loai === 'sua_cong') ? html`<p class="nhac vang tt-duoi">Người này đã gửi đơn bổ sung giờ. Duyệt đơn là giờ tự cập nhật, không cần sửa tay.</p>` : ''}
           <div class="luoi nb-gio">${o('Giờ vào', html`<input type="time" name="vao" value="${k.vao}">`)}${o('Giờ ra', html`<input type="time" name="ra" value="${k.ra}">`)}
           <div class="ca">${o('Lý do', html`<input name="ly_do" maxlength="300" autocomplete="off" placeholder="Ghi ngắn gọn">`, { bat: true })}<div class="nhom-nut nb-nhanh">${LY_DO.map(t => html`<button type="button" class="nut be" data-ly="${t}">${t}</button>`)}</div></div></div>
-          <p class="mo nho-chu tt-tren">Giờ cũ vẫn được giữ lại, có ghi ai sửa và lúc nào.</p>` : html`<p class="nhac tt-tren">${icon(/chốt/.test(r.vi_sao) ? 'khoa' : 'canh')}<span>${r.vi_sao}</span></p>`}`,
+          <p class="mo nho-chu tt-tren">Giờ cũ vẫn được giữ lại, có ghi ai sửa và lúc nào.</p>
+          ${k.vao || k.ra ? html`<button type="button" class="nut be tt-tren" data-bo-gio>Bỏ giờ của ngày này</button>` : ''}` : html`<p class="nhac tt-tren">${icon(/chốt/.test(r.vi_sao) ? 'khoa' : 'canh')}<span>${r.vi_sao}</span></p>`}`,
       luu: r.sua ? async f => { await api.post('/tt/api/ns/bang/sua', { nv, ngay, ...f, moc: r.moc }); App.toast('Đã sửa giờ công'); setTimeout(xong); } : undefined,
     });
     on(d, 'click', '[data-ly]', b => { const i = $('[name=ly_do]', d); i.value = b.dataset.ly; i.dispatchEvent(new Event('input', { bubbles: true })); });
+    on(d, 'click', '[data-bo-gio]', () => App.modal({ tieuDe: 'Bỏ giờ của ngày này?', rong: 'nho', nut: 'Bỏ giờ', than: html`<p class="mo">Dùng khi bấm Bắt đầu nhầm. Ngày này trở lại như chưa chấm: ngày làm thì thành vắng, trừ khi có đơn. Giờ đã bấm vẫn được giữ lại để xem.</p><div class="tt-tren">${o('Lý do', html`<input name="ly_do" maxlength="300" autocomplete="off" placeholder="Ví dụ: bấm nhầm vào ngày nghỉ">`, { bat: true })}</div>`,
+      luu: async f => { await api.post('/tt/api/ns/bang/sua', { nv, ngay, bo_gio: true, ly_do: f.ly_do, moc: r.moc }); App.toast('Đã bỏ giờ của ngày này'); d.dong(); setTimeout(xong); } }));
     on(d, 'click', '[data-duyet]', () => { d.dong(); App.diToi('don-tu', { tab: 'duyet' }); });
   };
   const moO = (nv, ngay, xong) => hopO(+nv, ngay, xong).catch(e => App.toast(e.message, 'loi'));
