@@ -41,6 +41,17 @@ const MS = {
   ganXem: (el, doi) => on(el, 'click', '[data-xem]', b => { const v = b.dataset.xem; if (v === 'thang') { const [tu, den] = ky.khoang(v); return doi({ ky: v, tu, den }); } doi({ ky: v === homNay() ? 'nay' : v === congNgay(homNay(), -1) ? 'qua' : 'chon', tu: v, den: v }); }),
 };
 App.nhanHang = MS.nhanHang;
+/* Kỳ của Msmile: từ ngày 15 tới ngày 14 tháng sau, kỳ 11 là 15/12/2026 tới 14/01/2027. Cùng công thức với ky() ở ads.py, bài kiểm kiem_ky.py so hai bên */
+MS.kyCua = ngay => {
+  let [y, m, d] = ngay.split('-').map(Number); if (d < 15) m -= 1; if (!m) { y -= 1; m = 12; }
+  const n = (a, b) => `${a}-${String(b).padStart(2, '0')}`;
+  return { so: (y - 2026) * 12 + m - 1, tu: n(y, m) + '-15', den: (m === 12 ? n(y + 1, 1) : n(y, m + 1)) + '-14' };
+};
+{
+  const moc = (ten, k) => ({ ...k, ten: `${ten} (kỳ ${k.so})`, gon: `Kỳ ${k.so}` });
+  ky.them('ky_nay', tu => moc('Kỳ này', MS.kyCua(tu || homNay())));
+  ky.them('ky_truoc', tu => moc('Kỳ trước', MS.kyCua(tu || congNgay(MS.kyCua(homNay()).tu, -1))));
+}
 Object.assign(_i, {
   dao_ads: 'M12 4v16M4 9l4-4 4 4M12 15l4 4 4-4',
   vuong_mien: 'M4 18h16M4 15L3 7l5 3.500L12 5l4 5.500L21 7l-1 8z', tim_yeu: 'M12 20C6 16 3.500 12.500 3.500 9A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 20.500 9c0 3.500-2.500 7-8.500 11', mam: 'M12 20v-9M12 13C12 8 9 6 4 6c0 5 3 7 8 7M12 11c0-4 2.500-6 8-6 0 4.500-3 6.500-8 6.500',

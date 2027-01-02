@@ -60,6 +60,9 @@ const hanChu = due => { const n = soNgay(homNay(), due); return n < 0 ? `Quá h�
 const ky = {
   MD: 'nay', // mặc định ở mọi màn
   DS: [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['3', '3 ngày'], ['5', '5 ngày'], ['7', '7 ngày'], ['14', '14 ngày'], ['30', '30 ngày'], ['90', '90 ngày'], ['tuan', 'Tuần này'], ['tuan_truoc', 'Tuần trước'], ['thang', 'Tháng này'], ['truoc', 'Tháng trước'], ['quy', 'Quý này'], ['quy_truoc', 'Quý trước'], ['nam', 'Năm nay'], ['chon', 'Chọn ngày']],
+  /* Mốc riêng của dự án, đứng ngay sau Hôm qua: tinh(từ) -> { ten, gon: tên trên nút, tu, den } trọn kỳ chứa ngày từ, bỏ trống thì theo hôm nay; den được nằm sau hôm nay. Nút ngày tính theo ngày đầu của số đang hiện, nên mở trang qua đêm thì chữ vẫn khớp số. Số liệu lấy tới hôm nay như Tháng này */
+  RIENG: Object.create(null),
+  them(k, tinh) { if (!ky.RIENG[k]) ky.DS.splice(2 + Object.keys(ky.RIENG).length, 0, Object.defineProperty([k], 1, { get: () => tinh().ten })); ky.RIENG[k] = tinh; },
   /* Đọc kỳ từ tham số đường dẫn: [mã kỳ, từ, đến]. Sai hoặc thiếu thì về mặc định */
   doc(q, md = ky.MD) { let k = ky.DS.some(x => x[0] === q.ky) ? q.ky : md; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = md; return k === 'chon' ? [k, q.tu, q.den] : [k, ...ky.khoang(k)]; },
   /* Tham số để ghi lại vào đường dẫn */
@@ -67,6 +70,7 @@ const ky = {
   khoang(k) {
     const nay = homNay(), dau = s => s.slice(0, 8) + '01';
     if (k === 'nay') return [nay, nay];
+    if (ky.RIENG[k]) { const r = ky.RIENG[k](); return [r.tu, r.den < nay ? r.den : nay]; }
     if (k === 'qua') return [congNgay(nay, -1), congNgay(nay, -1)];
     if (k === 'nam') return [nay.slice(0, 5) + '01-01', nay];
     if (+k) return [congNgay(nay, 1 - k), nay];
@@ -712,7 +716,7 @@ document.addEventListener('change', e => {
    Vẽ: ${thanhKy(k, tu, den, { them: html`ô lọc khác` })}. Gắn một lần: ganKy(el, ({ ky, tu, den }) => ...).
    het = có thêm mốc Mọi ngày (ky 'het', tu và den rỗng). ds = chỉ các mốc này. toiDa = số ngày dài nhất được chọn */
 const tenKy = k => k === 'het' ? 'Mọi ngày' : ky.DS.find(x => x[0] === k)?.[1] || '';
-const kyGon = (k, tu, den) => { const n = s => s.slice(0, 4) === homNay().slice(0, 4) ? fmt.ngayNgan(s) : fmt.ngay(s); return html`${icon('lich')}${k === 'chon' ? '' : html`<b>${tenKy(k) || 'Chọn ngày'}</b>`}${tu ? html`<span class="so">${tu === den ? n(tu) : `${n(tu)} – ${n(den)}`}</span>` : ''}${icon('xuong')}`; };
+const kyGon = (k, tu, den) => { const r = ky.RIENG[k]?.(tu); if (r) ({ tu, den } = r); const nam = homNay().slice(0, 4), n = s => s.slice(0, 4) === nam || s !== den && s.slice(0, 4) === den.slice(0, 4) ? fmt.ngayNgan(s) : fmt.ngay(s); /* hai đầu cùng năm thì ghi năm một lần */ return html`${icon('lich')}${k === 'chon' ? '' : html`<b>${r?.gon || tenKy(k) || 'Chọn ngày'}</b>`}${tu ? html`<span class="so">${tu === den ? n(tu) : `${n(tu)} – ${n(den)}`}</span>` : ''}${icon('xuong')}`; };
 const thanhKy = (k, tu, den, { them = '', het = false, ds, toiDa = 366 } = {}) => html`<div class="thanh-ky" data-k="${k}" data-tu="${tu}" data-den="${den}" data-ds="${(ds || [...(het ? ['het'] : []), ...ky.DS.map(x => x[0]).filter(x => x !== 'chon' && x !== '5')]).join()}" data-toi-da="${toiDa}"><button type="button" class="nut ky-gon" data-ky-gon aria-haspopup="dialog" aria-label="Khoảng ngày">${kyGon(k, tu, den)}</button>${them}</div>`;
 const moLich = (nut, doi) => {
   if (Date.now() - (nut._lich || 0) < 250) return; /* bấm lại đúng nút đang mở thì chỉ đóng */
@@ -734,7 +738,7 @@ const moLich = (nut, doi) => {
     ve($('.lk-lich', d), ds.map((m, i) => thang(m, i, ds.length)));
     for (const [x, v] of [['tu', a], ['den', b]]) { const o = $(`[data-lk-o=${x}]`, d); if (o !== document.activeElement) o.value = v || ''; }
     $$('[data-lk]', d).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.lk === S.k)));
-    const g = $('.lk-ghi', d); g.textContent = l || (S.cho ? 'Bấm thêm ngày cuối, hoặc Cập nhật để xem một ngày' : a === b ? thuNgay(a) : `${fmt.ngay(a)} – ${fmt.ngay(b)}, ${fmt.so(soNgay(a, b) + 1)} ngày`); g.classList.toggle('sai', !!l && !!a);
+    const r = ky.RIENG[S.k]?.(S.tu), g = $('.lk-ghi', d); g.textContent = l || (r && `${r.ten}: ${ky.chu(r.tu, r.den)}${r.den > nay ? ', số tính tới hôm nay' : ''}`) || (S.cho ? 'Bấm thêm ngày cuối, hoặc Cập nhật để xem một ngày' : a === b ? thuNgay(a) : `${fmt.ngay(a)} – ${fmt.ngay(b)}, ${fmt.so(soNgay(a, b) + 1)} ngày`); g.classList.toggle('sai', !!l && !!a);
     if (nho) $(`[data-lk-ngay="${nho}"]`, d)?.focus({ preventScroll: true });
   };
   const gan = () => {

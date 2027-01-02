@@ -1,8 +1,11 @@
-# 14.4: năm nhóm khách ở Việc hôm nay Msmile; kèm 14.3 link tới màn vừa đổi ở hộp duyệt, 14.2 màn Điều hành, màn Số liệu, 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
+# 14.7: chênh lệch giảm giá Msmile có lũy kế theo kỳ; kèm 14.6 Dashboard Msmile có phần Quản trị; 14.5 số theo kỳ 15 tới 14; 14.4 nhóm khách ở Việc hôm nay; 14.3 link tới màn vừa đổi; 14.2 màn Điều hành, Số liệu; 14.1 lương không đổi khi sửa ca sau chốt công; 14.0 chênh lệch giảm giá
 
-Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
+Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới. Phần 14.5 chỉ thêm mốc chọn ngày, không đổi cách tính.
 
 **Cập nhật**
+- Đơn hàng: bấm ô Chênh lệch giảm giá thấy thêm Lũy kế của kỳ, cộng dồn từ ngày 15 tới ngày cuối đang xem. Sang kỳ mới thì tự đổi. Lọc theo nhân viên, Page thì lũy kế cũng theo. [màn: don; dự án: msmile]
+- Dashboard: người quản lý có thêm hàng ô số và việc nên xem trước ở đầu màn, phía dưới là báo cáo Hiệu quả sale, Chi phí ads, Hoa hồng ước tính, Đơn nợ chưa đi hàng, Mã bán chạy và Tiến độ tháng. Bấm ô số là xuống đúng báo cáo. [màn: dashboard; dự án: msmile]
+- Chọn ngày: Msmile có thêm Kỳ này và Kỳ trước, ghi rõ số kỳ. Kỳ chạy từ ngày 15 tới ngày 14 tháng sau, kỳ 11 là 15/12/2026 tới 14/01/2027. Có ở mọi màn có nút chọn ngày. [màn: don; dự án: msmile]
 - Việc hôm nay: thêm hàng Nhóm khách ngay trên danh sách, gồm Khách cũ chăm lại, Khách mới nhận hàng, Khách VIP, Khách vấn đề, Khách đăng ký chuyển hoàn. Mỗi ô có số việc, bấm là ra đúng danh sách đó, bấm lại là bỏ lọc. Mỗi dòng việc có nhãn nhóm. Việc giao hàng của khách đang vướng hoặc đang chuyển hoàn hiện ngay khi bấm nhóm, không đợi tới hẹn. [màn: viec; dự án: msmile]
 - Duyệt bản mới: mỗi mục có nút mở đúng màn vừa đổi ở thẻ mới, hộp duyệt còn nguyên. Mục đổi ở nhiều nơi thì bấm vào để thấy đủ nút. Lên bản rồi vẫn bấm được trong Lịch sử Golive. [màn: suc-khoe; dự án: trung-tam]
 - Màn Điều hành mới, đứng đầu nhóm Điều hành trong menu Trung tâm: một câu kết luận tháng này, sáu ô số, việc nên xử lý trước, từng dự án, đội phần mềm và hệ thống. Bấm là tới đúng chỗ làm. Mỗi khối ghi giờ lấy số, chỗ nào chưa có số thì ghi rõ. [màn: dieu-hanh; dự án: trung-tam]
@@ -20,6 +23,7 @@ Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
 **Đã sửa lỗi**
+- Đơn hàng: chọn Tháng trước, Quý trước trên máy tính nhỏ thì nút ngày hết bị ô bên cạnh đè mất chữ.
 - Tổng quan: có dự án đặt mục tiêu mà chưa bán đơn nào thì cả công ty bị tính hụt nhiều hơn thật. Nay ghi Chưa có số và nêu tên dự án đó, từng dự án khác vẫn có dự báo riêng. [màn: tong-quan; dự án: trung-tam]
 - Dashboard An Cung bị ghi lỗi lặp lại trong Sổ lỗi do lượt tính sẵn chạy ngầm. Người mở màn không gặp lỗi này, số liệu không đổi.
 
@@ -35,6 +39,8 @@ Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
+- Phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng là ước tính của công ty trên doanh thu quảng cáo, CRM chưa có mức hoa hồng của từng sale.
+- Kỳ này của Msmile ở Dashboard so với số ngày liền trước, chưa so với cùng đoạn của kỳ trước.
 - Nhóm khách ở Việc hôm nay mới thử bằng dữ liệu dựng. Lên rồi cần mở từng nhóm xem có đúng khách không, nhất là nhóm chuyển hoàn vì dựa vào trạng thái hãng vận chuyển báo về.
 - Link ở hộp duyệt mở màn của bản đang chạy, phần mới chỉ thấy sau khi lên. Mục người viết bản không khai màn thì không có link. Nút của từng dự án mới thử bằng dữ liệu dựng.
 - Màn Số liệu và Điều hành mới thử bằng dữ liệu dựng. Lên rồi cần xem số thật, nhất là ngày đầu có thể ra tới 5 việc chờ duyệt.
