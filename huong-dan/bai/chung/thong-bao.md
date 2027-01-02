@@ -168,8 +168,6 @@ mau | Mẫu hay dùng | Bấm một cái là có sẵn chữ. Bấm [[Lưu làm 
 1. Chọn [[Giao việc]]. Chủ hệ thống và Giám đốc giao được cho mọi người. Quản trị nhân sự chỉ giao được cho người mình quản lý, trực tiếp hoặc qua cấp dưới, theo Hồ sơ nhân viên.
 2. Viết việc cần làm và thế nào là xong. Ví dụ: "Đủ 40 cuộc, có ghi chú từng khách".
 3. Chọn hạn. Bật [[Ưu tiên của tuần]] nếu cần làm trước.
-4. Bấm giao. Mỗi người nhận một việc riêng, bấm [[Xem việc]] trên chuông để đọc rồi nhận. Việc giao ở đây hiện chưa tính hạn phản hồi 30 phút. Cần họ trả lời ngay thì giao ở màn Mục tiêu và việc.
-
 4. Bấm giao. Mỗi người nhận một việc riêng, bấm [[Xem việc]] trên chuông để đọc rồi nhận trong 30 phút giờ làm.
 
 :::luu-y

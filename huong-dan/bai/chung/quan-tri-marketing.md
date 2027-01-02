@@ -167,7 +167,7 @@ chu | Nội dung | Có câu cấm trong Kho tri thức thì CRM báo ngay trên 
 
 Bài kênh Website có thêm nút [[Lên website]] để điền phần cho Google và đưa bài lên web. Xem [Đưa bài lên website](dua-bai-len-website).
 
-Bài chưa có ngày đăng thì chưa duyệt được. Người viết không tự duyệt bài của mình khi dự án còn người duyệt khác.
+Bài chưa có ngày đăng thì chưa duyệt được.
 
 Người viết, người soạn nội dung và người đã đổi tên người viết không tự duyệt bài đó. Khi dự án không còn ai khác duyệt được thì mới tự duyệt.
 

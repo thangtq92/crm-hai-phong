@@ -58,12 +58,10 @@ buoc | [[Chuyển bước]] | Thắng, thua, hoãn đều phải ghi lý do.
 
 - [[Đánh giá chiều sâu]] có tám câu. Mỗi câu chọn chưa rõ, mới nghe nói hoặc có bằng chứng, kèm căn cứ.
 - Ghi thắng thì phải có giá trị chốt trước. Cơ hội đã đóng thì nhờ quản lý kinh doanh mở lại.
-- Báo giá có từng bản. Người lập không tự duyệt được bản của mình. Người duyệt trả lại thì phải ghi cần sửa gì.
+- Báo giá có từng bản. Người lập không tự duyệt được bản của mình. Người duyệt trả lại thì phải ghi cần sửa gì. Bản đã hết hiệu lực thì không ghi đã gửi được, lập bản mới.
 - Báo giá được duyệt thì bạn tự gửi cho khách, rồi bấm [[Ghi đã gửi khách]]. CRM không tự gửi.
 - Cần bảng thông số, video, bản dịch thì bấm [[Nhờ marketing]]. Yêu cầu hiện ở việc chờ của marketing. Không chọn người làm thì người giữ khách bên marketing nhận. Làm xong phải gắn link hoặc ghi chỗ lấy tài liệu.
 
-- Báo giá có từng bản. Người lập không tự duyệt được bản của mình. Bản đã hết hiệu lực thì không ghi đã gửi được, lập bản mới.
-- Cần bảng thông số, video, bản dịch thì bấm [[Nhờ marketing]]. Yêu cầu hiện ở việc chờ của marketing.
 - Gửi báo giá hoặc thắng thì khách bên marketing tự lên giai đoạn tương ứng.
 - Một người nghỉ việc thì phiếu bàn giao, cơ hội đang mở, tài liệu đang làm sang người nhận. Chưa chọn người nhận thì trưởng phòng thấy ở việc chờ để chia lại.
 

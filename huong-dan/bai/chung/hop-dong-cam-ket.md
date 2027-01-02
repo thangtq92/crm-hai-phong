@@ -33,8 +33,7 @@ dk | [[Thêm]] | Thêm điều khoản cho chính bản này.
 
 Phụ lục chỉ hiệu lực được khi hợp đồng gốc đã hiệu lực. Chuyển hợp đồng gốc trước.
 
-2. Muốn thêm phụ lục, thỏa thuận bảo mật hay biên bản thì mở hợp đồng gốc, bấm dấu ba chấm rồi chọn loại.
-3. Tạm dừng, thanh lý hoặc đưa hợp đồng gốc về nháp thì phụ lục chuyển cùng. CRM hiện tên các phụ lục đó trước khi bạn xác nhận. Cho hợp đồng hiệu lực lại thì mở từng phụ lục.
+Tạm dừng, thanh lý hoặc đưa hợp đồng gốc về nháp thì phụ lục chuyển cùng. CRM hiện tên các phụ lục đó trước khi bạn xác nhận. Cho hợp đồng hiệu lực lại thì mở từng phụ lục.
 
 Biên bản không có gia hạn nên CRM không nhắc.
 

@@ -163,8 +163,6 @@ Biểu tượng bên cạnh để chép link. Người mở link vẫn phải c�
 
 Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn. Đúng hạn tính theo ngày người làm nộp, bạn duyệt muộn thì họ không bị tính trễ. Ô [[Đang mở]] gồm cả việc chờ nhận và chờ duyệt. Bấm [[Xong hôm nay]] thì danh sách chỉ có việc xong trong hôm nay.
 
-Đúng hạn hiện tính theo ngày bạn bấm duyệt, không theo ngày nhân viên gửi duyệt. Việc không cần duyệt thì tính theo ngày báo xong. Duyệt trễ là việc bị tính trễ, nên duyệt ngay trong ngày.
-
 - Việc ai giao thì người đó duyệt. Giám đốc và Chủ hệ thống duyệt được mọi việc.
 - Hạng mục của dự án dịch vụ thì ai có quyền duyệt trong dự án đó đều có nút [[Duyệt]] ngay trên phiếu. Người làm thì không.
 - Việc nhân viên tự đề xuất thì quản lý trực tiếp duyệt, không ai tự duyệt việc của mình. Người giao đã nghỉ thì cũng chuyển sang quản lý trực tiếp.
