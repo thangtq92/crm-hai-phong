@@ -784,7 +784,7 @@
   "trung_tam/web/js/luong-canh.js": "776f571c6858",
   "trung_tam/web/js/pl-ban-do.js": "3dc0e595dab9",
   "trung_tam/web/js/pl-ban-do-canh.js": "88b52c439973",
-  "trung_tam/pl_ban_do_so.py": "8828fa231bad",
+  "trung_tam/pl_ban_do_so.py": "6e2e69ec3df7",
   "trung_tam/pl_ban_do_khai.py": "1a3f0df67f1f",
   "trung_tam/nv_ai.py": "fc4db7a9c8b2",
   "trung_tam/nv_ai_git.py": "6d0a05471058",
@@ -837,7 +837,7 @@
   "trung_tam/yc_giao_doi.py": "74816f06cbfd",
   "trung_tam/web/js/yc-giao-doi.js": "d1c7dc2476c4",
   "trung_tam/xem_tu_xa.py": "eb8ae33708d6",
-  "trung_tam/web/js/xem-tu-xa.js": "1f233594368f",
+  "trung_tam/web/js/xem-tu-xa.js": "ad1815e38f3c",
   "trung_tam/web/js/yc-duyet.js": "52bce1636c10",
   "trung_tam/yc_sua.py": "450e8f2c40de",
   "trung_tam/yc_lich_su.py": "08dc83314208",
@@ -851,7 +851,7 @@
   "trung_tam/ct_ke_hoach.py": "a49c30da2459",
   "trung_tam/web/js/cau-truc-ke-hoach.js": "a150f875c7a3",
   "trung_tam/web/js/viec-chung.js": "9da68e29766f",
-  "trung_tam/web/js/suc-khoe.js": "215bc46d231d",
+  "trung_tam/web/js/suc-khoe.js": "f015df7ac22e",
   "trung_tam/web/js/so-that.js": "002a736450f0",
   "trung_tam/so_that.py": "e7998e1b231e",
   "trung_tam/nv_ai_ca_cn.py": "ddb026d3b355",
@@ -950,15 +950,16 @@
   "trung_tam/theo_doi_tin.py": "c56d65bfdaa3"
  },
  "tim-cho-bat-thuong": {
-  "loi/web/js/kiem-so-chung.js": "df5c96280658",
+  "loi/web/js/kiem-so-chung.js": "e300247e5c98",
   "loi/web/js/kiem-so.js": "f2ab980e8b70",
   "loi/crm/api_kiem_so.py": "b14acdb159c4",
   "loi/crm/kiem_so/__init__.py": "c7829d233c4e",
-  "trung_tam/web/js/kiem-so.js": "4f4cc44e46b3",
-  "trung_tam/kiem_so.py": "56cdcb6c4f05",
+  "trung_tam/web/js/kiem-so.js": "6c97d627b45a",
+  "trung_tam/kiem_so.py": "d4f0c82206c1",
   "trung_tam/kiem_so_phep.py": "915568e88188",
-  "trung_tam/kiem_so_khop.py": "2d280a293cc5",
-  "trung_tam/kiem_so_viec.py": "b232524b0960"
+  "trung_tam/kiem_so_khop.py": "4a39d78c35d0",
+  "trung_tam/kiem_so_viec.py": "fd684bb85e13",
+  "trung_tam/kiem_so_su.py": "2e0ffc4b023f"
  },
  "ton-kho-dut-hang": {
   "loi/web/js/pos-kho.js": "951af4a4d5ac",

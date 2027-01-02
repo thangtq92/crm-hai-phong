@@ -1,5 +1,6 @@
 """Màn Số liệu ở Quản trị (#kiem-so): gom kết quả kiểm của từng dự án (/noi-bo/kiem-so) và chạy các phép riêng của Trung tâm (kiem_so_phep.py, so giữa các nơi ở kiem_so_khop.py).
-Xong lượt thì chỗ lệch thành việc chờ duyệt và lưu số dòng theo ngày (kiem_so_viec.py).
+Xong lượt thì chỗ lệch thành việc chờ duyệt (kiem_so_viec.py) và lưu số dòng theo ngày (kiem_so_su.py).
+Phép so giữa các nơi: lệch mới thấy thì ghi đang chờ đồng bộ (cho), còn nguyên qua CHO_DB phút và hai lượt mới tính là sai. Còn lệch nào chỉ chờ lượt hai thì _vong tự kiểm thêm một lượt.
 Phép của dự án: chỉ số đếm, muốn xem dòng thì sang dự án. Phép của Trung tâm: chạy nền mỗi ngày sau GIO_CHAY giờ hoặc khi bấm Kiểm lại, kết quả giữ trong bảng rieng.
 Lãnh đạo chỉ thấy dự án của mình; không trả số tiền lương nào, kể cả cho người được xem lương."""
 import datetime as dt
@@ -10,14 +11,14 @@ import threading
 import time
 
 from . import du_an, nen, phan_luong, tai_khoan
-from . import kiem_so_khop, kiem_so_viec as V  # noqa: F401 - kiem_so_khop tự khai phép vào P.SO
+from . import goi_thue, kiem_so_khop as KH, kiem_so_su as SU, kiem_so_viec as V  # kiem_so_khop tự khai phép vào P.SO
 from . import kiem_so_phep as P
 from .nen import Loi, bay_gio, chuoi, ghi, hom_nay, lui_ngay, nhat_ky, route
 
 CHO, NHO = 6, 20            # giây chờ mỗi dự án; giây nhớ số của dự án
 GIO_CHAY, TOI_DA, MOI_TRANG, HAN_BO = 3, 500, 20, 90
 CHO_DA, SAU_DEM = 60, 30  # giây chờ dự án kiểm xong mới lập việc; phút sau GIO_CHAY thì lập việc của lượt đêm, lúc đó dự án nào cũng đã kiểm
-KHOA_KQ, KHOA_BO, KHOA_LUOT = 'kiem_so_kq', 'kiem_so_bo', 'kiem_so_luot'
+KHOA_KQ, KHOA_BO, KHOA_LUOT = KH.KHOA_KQ, 'kiem_so_bo', 'kiem_so_luot'
 HONG = 'Phép này đang hỏng, chưa kiểm được. Lỗi đã ghi vào sổ lỗi'
 _dang, _nen, _kho = threading.Lock(), {}, {}
 
@@ -42,9 +43,7 @@ def _hoi_het(cac_ma, hoi=None):
 
 
 # ---------- Phép riêng của Trung tâm: chạy, lưu ----------
-def _doc(khoa):
-    r = nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (khoa,)).fetchone()
-    return json.loads(r[0]) if r else {}
+_doc = KH.doc
 
 
 def _ghi(c, khoa, v):
@@ -56,29 +55,38 @@ def _dau(r):
     return re.sub(r'\d+ (giờ|ngày|tháng)', '', r['ct'])
 
 
-def _tinh(p, cu):
-    luc = bay_gio()
+def _tinh(p, truoc):
+    """Kết quả một phép. bang: {mã dự án: [ngày đã so lại và bằng nhau]}; o: xem KH.theo_doi; du, du_da: số dòng quá TOI_DA không lưu từng dòng, du_da {mã dự án: [lệch, đang chờ]}."""
+    luc, so_khop = bay_gio(), p.nhom == 'khop'
+    cu, rong = truoc.get('o', {}), {'luc': luc, 'loi_da': {}, 'bang': {}, 'ds': []}
     try:
         kq = p.ham()
-        ds, loi_da = kq if isinstance(kq, tuple) else (kq, {})
+        ds, loi_da, bang = (*kq, {})[:3] if isinstance(kq, tuple) else (kq, {}, {})
         if len({r['khoa'] for r in ds}) != len(ds):
             raise ValueError('khóa dòng bị trùng')
-        ds = [{'da': '', 'duong': p.duong, **r, 'lan_dau': cu.get(r['khoa'], luc)} for r in ds]
-        return {'tt': 'xong', 'luc': luc, 'loi': '', 'loi_da': loi_da, 'ds': ds[:TOI_DA], 'du': max(0, len(ds) - TOI_DA)}
+        o = KH.theo_doi(cu, ds, bang, luc) if so_khop else {}
+        lan = {k: v[2] for k, v in o.items()} or {r['khoa']: r['lan_dau'] for r in truoc.get('ds', [])}
+        ds = [{'da': '', 'duong': p.duong, **r, 'lan_dau': lan.get(r['khoa'], luc)} | ({'cho': True} if so_khop and o[r['khoa']][3] == 1 else {}) for r in ds]
+        ds.sort(key=lambda r: 'cho' in r)
+        du_da = {}
+        for r in ds[TOI_DA:]:
+            du_da.setdefault(r['da'], [0, 0])['cho' in r] += 1
+        return rong | {'tt': 'xong', 'loi': '', 'loi_da': loi_da, 'bang': bang, 'ds': ds[:TOI_DA], 'du': max(0, len(ds) - TOI_DA), 'du_da': du_da} | ({'o': o} if so_khop else {})
     except P.ChuaNguon as e:
-        return {'tt': 'chua_nguon', 'luc': luc, 'loi': str(e), 'loi_da': {}, 'ds': []}
+        kq = {'tt': 'chua_nguon', 'loi': str(e)}
     except Exception as e:  # noqa: BLE001  chỉ ghi loại lỗi và chỗ hỏng: câu lỗi có thể chứa tên người
         tb = e.__traceback__
         while tb.tb_next:
             tb = tb.tb_next
         logging.error('Kiểm tra dữ liệu, phép %s hỏng: %s ở %s:%s', p.ma, type(e).__name__, tb.tb_frame.f_code.co_name, tb.tb_lineno)
-        return {'tt': 'hong', 'luc': luc, 'loi': HONG, 'loi_da': {}, 'ds': []}
+        kq = {'tt': 'hong', 'loi': HONG}
+    return rong | kq | ({'o': KH.theo_doi(cu, [], {}, luc)} if so_khop else {})
 
 
-def _con_lech(kq, bo):
-    """{mã phép: các dòng chưa ai ghi là đúng}."""
+def _dang_bo(kq, bo):
+    """{mã phép: {khóa dòng: lúc có người ghi dòng này đúng}}, chỉ dòng chưa đổi số và còn hạn."""
     nay = hom_nay()
-    return {ma: [d for d in kq[ma]['ds'] if not ((b := bo.get(ma, {}).get(d['khoa'])) and b['dau'] == _dau(d) and b['den'] >= nay)] for ma in P.SO if kq.get(ma, {}).get('tt') == 'xong'}
+    return {ma: {d['khoa']: b['luc'] for d in kq[ma]['ds'] if (b := bo.get(ma, {}).get(d['khoa'])) and b['dau'] == _dau(d) and b['den'] >= nay} for ma in P.SO if ma in kq and ma in bo}
 
 
 def sau_luot():
@@ -93,7 +101,10 @@ def sau_luot():
                 break
             time.sleep(2)
         kq = _doc(KHOA_KQ)
-        V.sau_luot(_con_lech(kq, _doc(KHOA_BO)), kq, so, ten, _dau)
+        dang_bo = _dang_bo(kq, _doc(KHOA_BO))
+        SU.luu_ngay(kq, dang_bo, so)
+        if not goi_thue.LA_KHACH:  # máy chủ của khách thuê không có Duyệt việc
+            V.dua_viec(kq, dang_bo, so, ten)
         with ghi() as c:
             _ghi(c, KHOA_LUOT, bay_gio())
     except Exception:
@@ -108,7 +119,7 @@ def chay(dem=False):
         _nen.update(xong=0, tong=len(P.SO))
         cu, moi = _doc(KHOA_KQ), {}
         for ma, p in P.SO.items():
-            moi[ma] = _tinh(p, {r['khoa']: r['lan_dau'] for r in cu.get(ma, {}).get('ds', [])})
+            moi[ma] = _tinh(p, cu.get(ma, {}))
             _nen['xong'] += 1
         with ghi() as c:
             _ghi(c, KHOA_KQ, moi)
@@ -126,6 +137,23 @@ def chay_nen():
         threading.Thread(target=chay, daemon=True, name='kiem-so').start()
 
 
+def _kiem_lai_dong_loat(cac_ma):
+    """Bảo các dự án kiểm lại, không chờ kiểm xong."""
+    _hoi_het(cac_ma, lambda ma: du_an.goi(ma, 'POST', '/noi-bo/kiem-so', {}, cho=CHO))
+    _kho.clear()
+
+
+def kiem_luot_hai():
+    """Còn lệch chỉ chờ lượt hai mà đã đủ CHO_DB phút thì kiểm thêm một lượt, khỏi đợi tới đêm sau. Trả có chạy hay không."""
+    nay, kq, da = bay_gio(), _doc(KHOA_KQ), V.cho_luot_hai()
+    cho = any(v[3] == 1 and KH.phut(v[2], r['luc']) < KH.CHO_DB <= KH.phut(v[2], nay) for r in kq.values() for v in r.get('o', {}).values())
+    bat = {d['ma'] for d in P._dang_bat()}
+    if not cho and not da & bat:
+        return False
+    _kiem_lai_dong_loat(sorted(da & bat))
+    return chay()
+
+
 def _vong():
     time.sleep(150)  # vừa mở máy: chờ các dự án lên đủ
     while True:
@@ -135,6 +163,7 @@ def _vong():
                 chay(True)
             if bay_gio() >= moc_viec and (_doc(KHOA_LUOT) or '') < moc_viec:
                 sau_luot()
+            kiem_luot_hai()
         except Exception:
             logging.exception('Kiểm tra dữ liệu, lượt đêm')
         nen.nghi(600)
@@ -176,22 +205,24 @@ def _gon(x, p, r, da, bo):
     o |= {'luc': r['luc'], 'loi': r['loi']}
     if r['tt'] != 'xong':
         return o | {'tt': r['tt']}
-    con, qua = _dong(x, r, da, bo)
+    het, qua = _dong(x, r, da, bo)
+    con = [d for d in het if not d.get('cho')]
+    du = [v for m, v in r.get('du_da', {}).items() if x.la('chu') or not m or m in da]  # phần quá TOI_DA không lưu từng dòng
+    so, cho = len(con) + sum(v[0] for v in du), len(het) - len(con) + sum(v[1] for v in du)
     hut = ', '.join(da[m] for m in r['loi_da'] if m in da)
     if hut:
         o['loi'] = 'Chưa đọc được: ' + hut
-    if not con and hut:
+    if not so and not cho and hut:
         return o
     if hut:
         o['vi_sao'] += f' Chưa đọc được {hut}, có thể còn thiếu dòng.'
-    du = r.get('du', 0) if x.la('chu') else 0  # phần quá TOI_DA không lưu từng dòng
-    return o | {'tt': 'co' if con else 'dat', 'so': len(con) + du, 'tien': 0, 'bo': len(qua), 'con_nua': bool(du)}
+    return o | {'tt': 'co' if so else 'cho' if cho else 'dat', 'so': so, 'cho': cho, 'tien': 0, 'bo': len(qua), 'con_nua': bool(du)}
 
 
 # ---------- API ----------
 @route('GET', '/tt/api/kiem-so', vai=('lanh_dao',))
 def tom_tat(x):
-    """Dạng cũ giữ nguyên; thêm goc, viec, lich_su (kiem_so_viec.cho_man) và logo của từng dự án."""
+    """Dạng cũ giữ nguyên; thêm goc, viec, chua_viec, lich_su (kiem_so_su.cho_man), pham_vi, tao_viec, logo của từng dự án, và với phép so giữa các nơi: tt 'cho', cho (số dòng đang chờ đồng bộ, không cộng vào so)."""
     cua, kq, bo = _cua(x), _doc(KHOA_KQ), _doc(KHOA_BO)
     ten, so = {d['ma']: d['ten'] for d in cua}, _hoi_het([d['ma'] for d in cua])
     vao = {d['ma'] for d in tai_khoan.du_an_cua(x.user['id'])}
@@ -207,7 +238,7 @@ def tom_tat(x):
     dang = dict(_nen)
     cho = not kq or any(not isinstance(s, str) and s.get('dang') for s in so.values())  # dự án còn đang kiểm
     thay = {p.ma: _dong(x, kq[p.ma], ten, bo.get(p.ma, {}))[0] for p in P.SO.values() if kq.get(p.ma, {}).get('tt') == 'xong' and (x.la('chu') or not p.chu)}
-    return {**V.cho_man(x, ten, thay), 'ds': ds, 'du_an': da, 'luc': max((r['luc'] for r in kq.values()), default=''), 'dang': dang if dang.get('tong') else {'xong': 0, 'tong': 0} if cho else None, 'duoc_bo': True, 'han_bo': HAN_BO}
+    return {**SU.cho_man(x, ten, thay), 'pham_vi': KH.pham_vi(), 'tao_viec': not goi_thue.LA_KHACH, 'ds': ds, 'du_an': da, 'luc': max((r['luc'] for r in kq.values()), default=''), 'dang': dang if dang.get('tong') else {'xong': 0, 'tong': 0} if cho else None, 'duoc_bo': True, 'han_bo': HAN_BO}
 
 
 @route('GET', '/tt/api/kiem-so/dong', vai=('lanh_dao',))
@@ -219,7 +250,7 @@ def dong(x):
         raise Loi('Số trang chưa đúng') from None
     r, bo, xem_bo = _doc(KHOA_KQ).get(p.ma), _doc(KHOA_BO).get(p.ma, {}), x.q.get('bo') == '1'
     ds = _dong(x, r, {d['ma'] for d in _cua(x)}, bo)[xem_bo] if r else []
-    cat = [{**{k: d[k] for k in ('khoa', 'ten', 'ct', 'duong', 'lan_dau')}, 'tien': 0} for d in ds[(trang - 1) * MOI_TRANG:trang * MOI_TRANG]]
+    cat = [{**{k: d[k] for k in ('khoa', 'ten', 'ct', 'duong', 'lan_dau')}, 'cho': bool(d.get('cho')), 'tien': 0} for d in ds[(trang - 1) * MOI_TRANG:trang * MOI_TRANG]]
     if xem_bo and cat:
         ten = dict(x.db.execute('SELECT id,ten FROM tai_khoan').fetchall())
         for d in cat:
@@ -231,8 +262,7 @@ def dong(x):
 @route('POST', '/tt/api/kiem-so/chay', vai=('lanh_dao',))
 def chay_lai(x):
     """Kiểm lại phần chung và mọi dự án người này xem được. Dự án không trả lời thì màn đã có dòng báo riêng."""
-    _hoi_het([d['ma'] for d in _cua(x)], lambda ma: du_an.goi(ma, 'POST', '/noi-bo/kiem-so', {}, cho=CHO))
-    _kho.clear()
+    _kiem_lai_dong_loat([d['ma'] for d in _cua(x)])
     chay_nen()  # sau khi dự án đã nhận lệnh, để lúc lập việc thấy dự án nào còn đang kiểm
     return {'ok': True}
 

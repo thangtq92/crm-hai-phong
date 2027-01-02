@@ -1,80 +1,32 @@
-"""Sau mỗi lượt kiểm: chỗ lệch thành việc chờ duyệt ở Duyệt việc (yc_muc), và lưu số dòng lệch theo ngày cho màn Số liệu.
+"""Sau mỗi lượt kiểm: chỗ lệch thành việc chờ duyệt ở Duyệt việc (yc_muc). Lịch sử và phần đưa ra màn ở kiem_so_su.py.
 
-Một gốc một việc. Dự án chưa gom đúng giờ thì mọi lệch giữa các nơi của dự án đó, từ ngày ấy trở đi, nằm chung dưới nó.
-Mức nguy thành việc ngay; mức canh phải còn nguyên qua hai lượt; gợi ý thì không. Việc chưa xong, hay đã loại trừ, xóa mà chỗ đó vẫn lệch, thì không tạo lại.
-Hết lệch thì ghi một dòng vào việc, không tự đóng. Không tự duyệt, không giao đội, không sửa số.
+Chỉ phép có tên trong VIEC_TT, VIEC_DA mới thành việc: phép nói hai con số phải bằng nhau mà khác nhau. Phép khác, kể cả phép thêm sau này, chỉ hiện trên màn.
+Một gốc một việc. Dự án chưa lấy được số thì mọi lệch giữa các nơi của dự án đó, từ ngày ấy trở đi, nằm chung dưới nó. Lệch phải còn nguyên qua CHO_DB phút và hai lượt (KH.theo_doi).
+Việc nhớ đúng từng chỗ lệch của nó (cho: [[mã phép, ngày]]). Chỉ ghi đã khớp khi mọi chỗ đó đều được so lại và bằng nhau; không so lại được, hay có người bấm Đúng là vậy, thì việc còn mở và ghi lý do.
+Việc bị loại, bị xóa thì các chỗ của nó không tạo lại; ngày lệch mới thì tạo việc mới. Không tự đóng, không tự duyệt, không giao đội, không sửa số.
 Câu việc chỉ có tên và mã phép, tên dự án, ngày, số đếm: tuyệt đối không lấy chữ trong từng dòng lệch."""
-import hashlib
 import json
 import re
 
-from . import goi_thue, nen, so_yeu_cau as S, yc_duyet as Y, yc_phieu, yc_sua
-from .gom import _cong
-from .kiem_so_khop import GOC
+from . import yc_duyet as Y, yc_phieu, yc_sua
+from .kiem_so_khop import CHO_DB, GOC, KHOA_VIEC as KHOA, doc as _doc, phut
 from .kiem_so_phep import SO, _vn
 from .nen import bay_gio, ghi, hom_nay, nhat_ky, rows
 
-MOI_LUOT, GIU, VE = 5, 60, 14  # việc mới mỗi lượt; số ngày giữ lịch sử; số ngày gần nhất gửi cho màn
-DAU, KHOA, KHOA_SU = 'tay:ks', 'kiem_so_viec', 'kiem_so_su'  # đầu khóa của việc trong yc_muc; hai dòng trong bảng rieng
-NHOM_VIEC = ('khop', 'tien', 'kho', 'pos', 'qc')  # chỉ lệch số liệu mới thành việc của đội; chăm khách, nhân sự, quyền, cấu hình là việc của người phụ trách, chỉ hiện trên màn
+MOI_NGAY, MO_TOI_DA = 5, 10  # việc tự tạo mỗi ngày; việc tự tạo còn mở cùng lúc. Cả hai tính cho cả hệ thống
+DAU = 'tay:ks'  # đầu khóa của việc trong yc_muc
+VIEC_TT = ('khop_gom', 'khop_ngay', 'khop_hom_nay')  # phép của Trung tâm
+VIEC_DA = ('tong_lech', 'mon_lech', 'pos_lech_ngay')  # phép của dự án: tổng đơn khác phép cộng, tiền món khác tiền hàng, doanh số ngày khác POS Cake
 UU, MO = {'nguy': 2, 'canh': 3}, ('moi', 'hang', 'gui', 'tam')
-KHOP = 'Máy kiểm lại: '
-_bam = lambda s: hashlib.sha256(s.encode()).hexdigest()[:10]  # noqa: E731
+KHOP, PHEP, NGAY = 'Máy kiểm lại: ', 'Phép kiểm: ', 'Ngày bị lệch: '
 
 
-def _doc(khoa):
-    r = nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (khoa,)).fetchone()
-    return json.loads(r[0]) if r else {}
-
-
-def _ghi(d, khoa, v):
+def ghi_rieng(d, khoa, v):
     d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (khoa, json.dumps(v, ensure_ascii=False)))
 
 
 def _khoa(nguon, ma, da):
     return f'{nguon}:{ma}:{da}'
-
-
-# ---------- Gốc chung ----------
-def goc(dong, dau=lambda r: r['ct']):
-    """dong: {mã phép Trung tâm: [dòng còn lệch]} -> ({khóa: {nguon, ma, da, dong: [(mã phép, dòng)]}}, {khóa các gốc đã xếp hết vào dưới gốc chưa gom})."""
-    ra, nhap = {}, set()
-    tre = {r['da']: r for r in dong.get(GOC, [])}
-    for ma, ds in sorted(dong.items(), key=lambda o: o[0] != GOC):
-        for r in ds:
-            da = '' if r['da'] == 'tt' else r['da']
-            cha = ma != GOC and SO[ma].nhom == 'khop' and da in tre and r.get('ngay', '') >= tre[da].get('ngay', '')
-            k = _khoa('tt', GOC if cha else ma, da)
-            if cha:
-                nhap.add(_khoa('tt', ma, da))
-            o = ra.setdefault(k, {'nguon': 'tt', 'ma': GOC if cha else ma, 'da': da, 'dong': [], 'dau': set()})
-            o['dong'].append((ma, r))
-            o['dau'].add(_bam(f"{ma}|{r['khoa']}|{dau(r)}"))
-    return ra, nhap - set(ra)
-
-
-def _gom_lai(dong, kq, so, dau):
-    """Mọi gốc của lượt này, và hàm cho biết một khóa có đang không kiểm được không."""
-    ra, nhap = goc(dong, dau)
-    for k, o in ra.items():
-        p = SO[o['ma']]
-        o.update(ten=p.ten, muc=p.muc, nhom=p.nhom, luc=kq[o['ma']]['luc'], phep={m: sum(a == m for a, _ in o['dong']) for m in dict.fromkeys(a for a, _ in o['dong'])}, ngay=sorted({r['ngay'] for _, r in o['dong'] if r.get('ngay')}))
-    hong = set()
-    for da, s in so.items():
-        for p in [] if isinstance(s, str) else s['ds']:
-            k = _khoa('da', p['ma'], da)
-            if s.get('dang') or not s.get('luc') or p['tt'] not in ('co', 'dat'):
-                hong.add(k)
-            elif p['tt'] == 'co':
-                ra[k] = {'nguon': 'da', 'ma': p['ma'], 'da': da, 'ten': p['ten'], 'muc': p['muc'], 'nhom': p['nhom'], 'luc': s['luc'], 'phep': {p['ma']: p['so'] or 0}, 'ngay': [], 'dau': {'*'}, 'dong': []}
-
-    def chua_ro(k):
-        nguon, ma, da = k.split(':', 2)
-        if nguon == 'da':
-            return k in hong or isinstance(so.get(da, ''), str) or ma not in {p['ma'] for p in so[da]['ds']}
-        r = kq.get(ma)
-        return not r or r['tt'] != 'xong' or bool(r.get('du')) or (da in r['loi_da'] if da else bool(r['loi_da']))
-    return ra, nhap, chua_ro
 
 
 # ---------- Câu việc ----------
@@ -87,117 +39,207 @@ def _gio(luc):
     return f'{luc[11:16]} ngày {_vn(luc)}'
 
 
+def _dong_phep(phep):
+    return PHEP + ', '.join(f'{m} ({n} dòng)' for m, n in phep.items()) + '.'
+
+
+def _dong_ngay(ngay):
+    return f"{NGAY}{_vn(ngay[0])}{' tới ' + _vn(ngay[-1]) if ngay[-1] != ngay[0] else ''}{f', {len(ngay)} ngày' if len(ngay) > 1 else ''}." if ngay else ''
+
+
 def cau(o, ten, luc):
     """(tiêu đề, mô tả)."""
-    da = _sach(ten.get(o['da'], '')) if o['da'] else ''
-    if o['nguon'] == 'tt' and o['ma'] == GOC:
-        tu = next(r for m, r in o['dong'] if m == GOC)['luc']
-        tieu = f"{da} chưa gom số {'từ ' + _gio(tu) if tu else 'lần nào'}"
-    else:
-        tieu = _sach(o['ten']) + (f', {da}' if da else '')
-    ngay = o['ngay']
-    mo = ['Máy kiểm số liệu thấy chỗ lệch. Duyệt rồi mới xử lý.', 'Phép kiểm: ' + ', '.join(f'{m} ({n} dòng)' for m, n in o['phep'].items()) + '.',
-          f'Dự án: {da}.' if da else '', f"Ngày bị lệch: {_vn(ngay[0])}{' tới ' + _vn(ngay[-1]) if ngay[-1] != ngay[0] else ''}." if ngay else '',
+    da = _sach(ten.get(o['da'], ''))
+    tieu = f"Chưa lấy được số từ {da} {'kể từ ' + _gio(o['tu']) if o['tu'] else 'lần nào'}" if o['ma'] == GOC else f"{_sach(o['ten'])}, {da}"
+    mo = ['Máy kiểm số liệu thấy chỗ lệch. Duyệt rồi mới xử lý.', _dong_phep(o['phep']), f'Dự án: {da}.', _dong_ngay(o['ngay']),
           f'Thấy lúc {_gio(luc)}. Xem từng dòng ở màn Số liệu của Quản trị.', 'Tìm nguyên nhân rồi sửa chỗ gốc, không sửa tay con số. Xong khi bấm Kiểm lại mà các phép trên không còn lệch.']
     return tieu[:yc_sua.TIEU], '\n'.join(c for c in mo if c)
 
 
-def _ghi_kiem_lai(d, r, chu):
-    """Thay dòng Máy kiểm lại ở cuối câu việc, giữ nguyên ngăn. Phiếu người duyệt đã chỉnh vẫn gắn với việc này."""
-    cu, moi = r['hoi'], re.sub(rf'\n\n{KHOP}[^\n]*$', '', r['hoi'])[:Y.DAI - 120] + f'\n\n{KHOP}{chu}'
-    d.execute('UPDATE yc_muc SET hoi=? WHERE id=?', (moi, r['id']))
-    d.execute('UPDATE yc_phieu SET cau=? WHERE id=? AND cau=?', (yc_phieu.dau(moi), r['id'], yc_phieu.dau(cu)))
-    nhat_ky(None, 'Sổ yêu cầu', f"{Y.ma(r['id'])}, máy kiểm lại: {chu}")
+def _cap_nhat(d, r, phep, ngay, chu):
+    """Cập nhật dòng phép kiểm, dòng ngày, và dòng Máy kiểm lại ở cuối câu việc; giữ nguyên ngăn. Phiếu người duyệt đã chỉnh vẫn gắn với việc này. Dòng nào người duyệt đã bỏ thì không thêm lại."""
+    cu, moi = r['hoi'], r['hoi']
+    for dau, dong in ((PHEP, _dong_phep(phep) if phep else ''), (NGAY, _dong_ngay(ngay))):
+        if dong:
+            moi = re.sub(rf'^{dau}.*$', lambda _, c=dong: c, moi, count=1, flags=re.M)
+    if chu:
+        duoi = f'\n\n{KHOP}{chu}'
+        moi = re.sub(rf'\n\n{KHOP}[^\n]*$', '', moi)[:Y.DAI - len(duoi)] + duoi
+        nhat_ky(None, 'Sổ yêu cầu', f"{Y.ma(r['id'])}, máy kiểm lại: {chu}")
+    if moi != cu:
+        d.execute('UPDATE yc_muc SET hoi=? WHERE id=?', (moi, r['id']))
+        d.execute('UPDATE yc_phieu SET cau=? WHERE id=? AND cau=?', (yc_phieu.dau(moi), r['id'], yc_phieu.dau(cu)))
+        r['hoi'] = moi
 
 
-def _muc(d, khoa):
+def cac_muc(d, khoa):
     """{khóa yc_muc: dòng kèm mo: việc còn mở}."""
     xong = Y._da_xong()
     return {r['khoa']: r | {'mo': r['tt'] in MO and r['id'] not in xong} for r in rows(d.execute('SELECT id,khoa,hoi,tieu,tt FROM yc_muc WHERE khoa IN(SELECT value FROM json_each(?))', (json.dumps(khoa),)))}
 
 
-def dua_viec(dong, kq, so, ten, dau):
-    """Trả các mã YC vừa tạo. Không hỏi dự án, không gọi mạng ở đây."""
-    ra, nhap, chua_ro = _gom_lai(dong, kq, so, dau)
-    luc, tao = bay_gio(), []
+def _dang_mo(d):
+    """Số việc máy tự tạo còn mở, của cả hệ thống."""
+    xong = Y._da_xong()
+    return sum(r[0] not in xong for r in d.execute('SELECT id FROM yc_muc WHERE khoa>=? AND khoa<? AND tt IN(SELECT value FROM json_each(?))', (DAU + '#', DAU + '$', json.dumps(MO))))
+
+
+# ---------- Từng chỗ lệch ----------
+def _cac_cho(kq, dang_bo):
+    """{(mã phép, mã dự án, ngày): {n: số dòng, chac: đã qua thời gian chờ, bo: lúc có người ghi đúng, '' nếu còn dòng chưa ai ghi}} của mọi chỗ lượt này thấy lệch."""
+    ra = {}
+    for ma, r in kq.items():
+        for khoa, (da, ngay, _, muc) in r.get('o', {}).items() if ma in SO else ():
+            if muc:
+                c, bo = ra.setdefault((ma, da, ngay), {'n': 0, 'chac': False, 'bo': []}), dang_bo.get(ma, {}).get(khoa, '')
+                c['n'] += not bo
+                c['chac'] |= muc == 2 and not bo
+                c['bo'].append(bo)
+    return {k: c | {'bo': max(c['bo']) if all(c['bo']) else ''} for k, c in ra.items()}
+
+
+def _vi_sao(ma, da, kq, ten):
+    """Vì sao một chỗ của Trung tâm lượt này chưa so lại được."""
+    r = kq.get(ma) or {}
+    if da not in ten:
+        return 'dự án đang tắt'
+    return {'hong': 'phép kiểm đang hỏng', 'chua_nguon': 'chưa có nguồn số'}.get(r.get('tt')) or _sach(r.get('loi_da', {}).get(da, ''), 120) or 'lượt này chưa so tới ngày đó'
+
+
+def _xet(k, v, cho, kq, so, ten):
+    """(lech | khop | xac_nhan | chua, lý do) của một việc đang mở, None nếu dự án còn đang kiểm. Bỏ khỏi v['cho'] chỗ đã so lại thấy bằng nhau."""
+    nguon, ma, da = k.split(':', 2)
+    if nguon == 'da':
+        s = so.get(da)
+        if not isinstance(s, dict):
+            return 'chua', 'dự án đang tắt' if s is None else _sach(s, 120)
+        p = next((p for p in s['ds'] if p['ma'] == ma), None)
+        if s.get('dang'):
+            return None
+        if p and p['tt'] == 'co':
+            v['so'] = p['so'] or 0
+            return 'lech', ''
+        # Dự án chỉ gửi số đếm: hết dòng có thể do đã sửa, do có người bỏ qua, hay do quá số ngày phép này xét
+        return 'chua', 'dự án báo không còn dòng nào nhưng chỉ gửi số đếm, mở dự án xem dòng đó đã sửa hay đang bỏ qua' if p and p['tt'] == 'dat' else 'phép kiểm ở dự án chưa chạy được'
+    v['cho'] = [c for c in v['cho'] if c[1] not in kq.get(c[0], {}).get('bang', {}).get(da, ())]
+    if not v['cho']:
+        return 'khop', ''
+    lech = [cho[i] for m, n in v['cho'] if (i := (m, da, n)) in cho]
+    if any(not c['bo'] for c in lech):
+        return 'lech', ''
+    if len(lech) == len(v['cho']):
+        return 'xac_nhan', f"có người xác nhận dòng này đúng lúc {_gio(max(c['bo'] for c in lech))}"
+    return 'chua', next(_vi_sao(m, da, kq, ten) for m, n in v['cho'] if (m, da, n) not in cho)
+
+
+def _kiem_lai(d, k, v, r, cho, kq, so, ten, luc):
+    """Ghi vào việc đang mở điều lượt này thấy. Không đổi gì thì không ghi."""
+    xet = _xet(k, v, cho, kq, so, ten)
+    if not xet:
+        return
+    kiem, ly = xet
+    chu = {'khop': f'đã khớp lúc {_gio(luc)}.', 'lech': f"{'lệch trở lại' if v['khop'] else 'vẫn còn lệch'} lúc {_gio(luc)}.", 'xac_nhan': f'{ly}, việc còn mở.', 'chua': f'chưa kiểm lại được lúc {_gio(luc)}, việc còn mở. Lý do: {ly}.'}[kiem]
+    doi = (kiem, ly) != (v['kiem'], v['ly'])
+    v.update(kiem=kiem, ly=ly, khop=v['khop'] or luc if kiem == 'khop' else '')
+    _, ma, da = k.split(':', 2)
+    phep = {}
+    for m, n in v['cho']:
+        if so_dong := cho.get((m, da, n), {}).get('n'):
+            phep[m] = phep.get(m, 0) + so_dong
+    if k.startswith('da:') and kiem == 'lech':
+        phep = {ma: v['so']}
+    v['phep'] = list(phep) or v['phep']
+    _cap_nhat(d, r, phep, sorted({n for _, n in v['cho'] if n}), chu if doi else '')
+
+
+# ---------- Chỗ nào được thành việc ----------
+def _goc_tt(cho, kq, viec, loai, ten):
+    """Gốc mới từ các phép của Trung tâm: {khóa: gốc}. Chỗ lệch mới thuộc gốc đang có việc mở thì ghi thẳng vào việc đó."""
+    tre, ra = {r['da']: r for r in kq.get(GOC, {}).get('ds', [])}, {}
+    cua = {(m, k.split(':', 2)[2], n) for k, v in viec.items() for m, n in v['cho']}
+
+    def duoc(i):
+        return cho[i]['chac'] and i[0] in VIEC_TT and i[1] in ten and [i[0], i[2]] not in loai.get(i[1], [])
+    for i in sorted(cho):
+        ma, da, ngay = i
+        if i in cua or not duoc(i):
+            continue
+        g = GOC if da in tre and ngay >= tre[da]['ngay'] else ma
+        k, goc = _khoa('tt', g, da), (GOC, da, '')
+        if g == GOC and ma != GOC and k not in viec and not (goc in cho and duoc(goc)):
+            continue  # gốc còn đang chờ, đã được xác nhận hoặc đã bị loại: lệch bên dưới cũng vậy
+        if k in viec:
+            viec[k]['cho'].append([ma, ngay])
+            continue
+        o = ra.setdefault(k, {'ma': g, 'da': da, 'ten': SO[g].ten, 'muc': SO[g].muc, 'nhom': 'khop', 'tu': tre[da]['luc'] if g == GOC else '', 'phep': {}, 'cho': []})
+        o['phep'][ma] = o['phep'].get(ma, 0) + cho[i]['n']
+        o['cho'].append([ma, ngay])
+    for o in ra.values():
+        o['phep'] = dict(sorted(o['phep'].items(), key=lambda p: p[0] != GOC))
+        o['ngay'] = sorted({n for _, n in o['cho'] if n})
+    return ra
+
+
+def _goc_da(so, viec, st):
+    """Gốc mới từ phép của các dự án, và nhớ mỗi phép thấy lệch từ lượt nào. Dự án chỉ gửi số đếm nên việc đã loại chỉ tạo lại khi số dòng tăng."""
+    thay, loai, ra = st['thay'], st['loai_da'], {}
+    for da, s in so.items():
+        for p in s['ds'] if isinstance(s, dict) and s.get('luc') and not s.get('dang') else ():
+            k = _khoa('da', p['ma'], da)
+            if p['ma'] not in VIEC_DA or p['tt'] not in ('co', 'dat'):
+                continue
+            if p['tt'] == 'dat':
+                thay.pop(k, None)
+                loai.pop(k, None)
+                continue
+            n, t = p['so'] or 0, thay.setdefault(k, [s['luc'], s['luc']])
+            t[1] = max(t[1], s['luc'])
+            if k in loai and n <= loai[k]:
+                loai[k] = n
+            elif k not in viec and phut(*t) >= CHO_DB:
+                ra[k] = {'ma': p['ma'], 'da': da, 'ten': p['ten'], 'muc': p['muc'], 'nhom': p['nhom'], 'tu': '', 'phep': {p['ma']: n}, 'cho': [], 'ngay': []}
+    return ra
+
+
+def cho_luot_hai():
+    """Các dự án có phép thấy lệch một lượt, đã đủ CHO_DB phút mà chưa có lượt hai."""
+    nay = bay_gio()
+    return {k.split(':', 2)[2] for k, (a, b) in _doc(KHOA).get('thay', {}).items() if phut(a, b) < CHO_DB <= phut(a, nay)}
+
+
+def dua_viec(kq, dang_bo, so, ten):
+    """kq: kết quả các phép của Trung tâm; dang_bo: {mã phép: {khóa dòng: lúc có người ghi đúng}}; so: {mã dự án: kết quả hoặc câu báo lỗi}; ten: {mã: tên} dự án đang bật.
+    Trả các mã YC vừa tạo. Không hỏi dự án, không gọi mạng ở đây."""
+    luc, nay, tao, cho = bay_gio(), hom_nay(), [], _cac_cho(kq, dang_bo)
     with ghi() as d:
-        st = _doc(KHOA)
-        viec, thay = st.get('viec', {}), st.get('thay', {})
-        muc = _muc(d, [v['khoa'] for v in viec.values()])
+        st = {'viec': {}, 'thay': {}, 'loai': {}, 'loai_da': {}, 'tao': {}} | _doc(KHOA)
+        viec = st['viec']
+        loai = {da: [c for c in ds if c[1] not in kq.get(c[0], {}).get('bang', {}).get(da, ())] for da, ds in st['loai'].items()}  # so lại đã bằng thì quên, lệch lần mới là chuyện mới
+        muc = cac_muc(d, [v['khoa'] for v in viec.values()])
         for k, v in list(viec.items()):
             r = muc.get(v['khoa'])
-            if k in ra or k in nhap:
-                if r and r['mo'] and v['khop']:
-                    v['khop'] = ''
-                    _ghi_kiem_lai(d, r, f'lệch trở lại lúc {_gio(luc)}.')
-                elif r and not r['mo'] and r['tt'] in MO:  # đội báo xong mà vẫn lệch thì được tạo việc mới
-                    del viec[k]
-            elif chua_ro(k):
+            if r and r['mo']:
                 continue
-            elif r and r['mo']:
-                if not v['khop']:
-                    v['khop'] = luc
-                    _ghi_kiem_lai(d, r, f'đã khớp lúc {_gio(luc)}.')
-            else:
-                del viec[k]
-        moi = [(k, o) for k, o in ra.items() if k not in viec and o['nhom'] in NHOM_VIEC and (o['muc'] == 'nguy' or o['muc'] == 'canh' and k in thay and thay[k]['luc'] < o['luc'] and o['dau'] & set(thay[k]['dau']))]
+            del viec[k]
+            if not r or r['tt'] not in MO:  # bị loại, bị xóa. Còn đội báo xong mà vẫn lệch thì được tạo việc mới
+                da = k.split(':', 2)[2]
+                if k.startswith('da:'):
+                    st['loai_da'][k] = v['so']
+                else:
+                    loai.setdefault(da, []).extend(v['cho'])
+        moi = [*(_goc_tt(cho, kq, viec, loai, ten) | _goc_da(so, viec, st)).items()]
+        for k, v in viec.items():
+            _kiem_lai(d, k, v, muc[v['khoa']], cho, kq, so, ten, luc)
         moi.sort(key=lambda i: (i[1]['ma'] != GOC, i[1]['nhom'] != 'khop', i[1]['muc'] != 'nguy', -sum(i[1]['phep'].values()), i[0]))
-        for k, o in moi[:MOI_LUOT]:
-            tieu, mo = cau(o, ten, luc)
-            v = yc_sua.them(None, Y.ghep(tieu, mo), UU[o['muc']], 'moi', dau=DAU, tieu=tieu, loai='sua')
+        mo, hom = _dang_mo(d), st['tao'].get(nay, 0)
+        duoc = max(0, min(MOI_NGAY - hom, MO_TOI_DA - mo))
+        for k, o in moi[:duoc]:
+            tieu, mo_ta = cau(o, ten, luc)
+            v = yc_sua.them(None, Y.ghep(tieu, mo_ta), UU.get(o['muc'], 3), 'moi', dau=DAU, tieu=tieu, loai='sua')
             khoa = d.execute('SELECT khoa FROM yc_muc WHERE id=?', (v['id'],)).fetchone()[0]
-            viec[k] = {'khoa': khoa, 'luc': luc, 'khop': '', 'phep': list(o['phep'])}
+            viec[k] = {'khoa': khoa, 'luc': luc, 'khop': '', 'kiem': 'lech', 'ly': '', 'phep': list(o['phep']), 'cho': o['cho'], 'so': sum(o['phep'].values())}
             tao.append(v['ma'])
-        # Lượt này không kiểm được thì nhớ lượt trước, khỏi tính lại từ đầu
-        thay = {k: v for k, v in thay.items() if k not in ra and chua_ro(k)} | {k: {'luc': o['luc'], 'dau': sorted(o['dau'])} for k, o in ra.items() if o['muc'] == 'canh'}
-        _ghi(d, KHOA, {'viec': viec, 'thay': thay})
+        het = 'mo' if mo + len(tao) >= MO_TOI_DA else 'ngay'
+        con = [{'goc': k, 'da': o['da'], 'dong': sum(o['phep'].values()), 'ly': het} for k, o in moi[duoc:]]
+        ghi_rieng(d, KHOA, st | {'loai': {da: ds for da, ds in loai.items() if ds}, 'tao': {nay: hom + len(tao)}, 'con': con})
     return tao
-
-
-# ---------- Lịch sử theo ngày ----------
-def luu_ngay(dong, so):
-    """Số dòng lệch (nguy, canh) của hôm nay, lượt cuối trong ngày thay lượt trước. thieu: dự án không lấy được kết quả."""
-    dem = {}
-    for ma, ds in dong.items():
-        for r in ds if SO[ma].muc != 'goi_y' else ():
-            k = ('tt', ma, r['da'], SO[ma].nhom)
-            dem[k] = dem.get(k, 0) + 1
-    for da, s in so.items():
-        dem |= {('da', p['ma'], da, p['nhom']): p['so'] or 0 for p in ([] if isinstance(s, str) else s['ds']) if p['tt'] == 'co' and p['muc'] != 'goi_y'}
-    nay, moc = hom_nay(), _cong(hom_nay(), -GIU)
-    with ghi() as d:
-        su = {n: v for n, v in _doc(KHOA_SU).items() if n >= moc}
-        su[nay] = {'so': [[*k, n] for k, n in sorted(dem.items())], 'thieu': sorted(da for da, s in so.items() if isinstance(s, str) or not s.get('luc'))}
-        _ghi(d, KHOA_SU, su)
-
-
-def sau_luot(dong, kq, so, ten, dau):
-    """Gọi sau mỗi lượt kiểm. so: {mã dự án: kết quả hoặc câu báo lỗi}, ten: {mã dự án: tên}. Máy chủ của khách thuê không có Duyệt việc nên chỉ lưu lịch sử."""
-    luu_ngay(dong, so)
-    return [] if goi_thue.LA_KHACH else dua_viec(dong, kq, so, ten, dau)
-
-
-# ---------- Cho màn Số liệu ----------
-def _thay_duoc(chu, cua, nguon, ma, da):
-    return chu or (nguon == 'da' or ma in SO and not SO[ma].chu) and (da in cua or nguon == 'tt' and not da)
-
-
-def cho_man(x, ten, dong):
-    """{goc, viec, lich_su} theo đúng phần người này được xem. dong: dòng còn lệch người này thấy. ten: {mã: tên} dự án được xem."""
-    chu, d = x.la('chu'), x.db
-    viec = _doc(KHOA).get('viec', {})
-    muc, mo_duoc, ds = _muc(d, [v['khoa'] for v in viec.values()]), S.duoc_xem(x.user), []
-    for k, v in viec.items():
-        nguon, ma, da = k.split(':', 2)
-        r = muc.get(v['khoa'])
-        if r and r['mo'] and _thay_duoc(chu, ten, nguon, ma, da):
-            yc = Y.ma(r['id'])
-            ds.append({'goc': k, 'nguon': nguon, 'da': da, 'ten_da': ten.get(da, ''), 'phep': v['phep'], 'nhom': SO[ma].nhom if nguon == 'tt' else '', 'yc': yc, 'ten': r['tieu'], 'tt': r['tt'], 'ten_tt': Y.TT[r['tt']],
-                       'luc': v['luc'], 'khop': v['khop'], 'duong': f'#so-yeu-cau?tab=duyet&ma={yc}' if mo_duoc else ''})
-    ra = []
-    for k, o in goc(dong)[0].items():
-        con = [(m, r) for m, r in o['dong'] if m != GOC]
-        if o['ma'] == GOC and con:
-            ra.append({'goc': k, 'da': o['da'], 'ten': next(r for m, r in o['dong'] if m == GOC)['ten'], 'so': len(con), 'con': [{'ma': m, 'ten': r['ten'], 'ct': r['ct']} for m, r in con[:20]]})
-    su = [{'ngay': n, 'so': [{'da': da or 'tt', 'nhom': nhom, 'n': so} for nguon, ma, da, nhom, so in v['so'] if _thay_duoc(chu, ten, nguon, ma, da)], 'thieu': [m for m in v['thieu'] if m in ten]} for n, v in sorted(_doc(KHOA_SU).items())[-VE:]]
-    return {'goc': ra, 'viec': sorted(ds, key=lambda v: (v['khop'] != '', v['luc'])), 'lich_su': su}
