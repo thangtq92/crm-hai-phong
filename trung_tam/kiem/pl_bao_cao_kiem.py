@@ -56,6 +56,9 @@ with May(1) as m:
     noi = {s for d in K.doc() for s in d['so']}
     sot = [d['id'] for d in S.doc() if (b := (d.get('bai_hoc') or '').strip()) and not b.startswith('Không có') and d['id'] not in noi and not any(d2['id'] in b for d2 in K.doc())]
     kt('dòng Sổ có bài học phải nối vào kho (thêm mã dòng vào so của một bài, hoặc ghi mã kn- trong bai_hoc; không phải bài học thì ghi Không có)', not sot, sot)
+    ma_so = {d['id'] for d in S.doc()}
+    lac = {d['id']: ma for d in K.doc() if (ma := [s for s in d['so'] if s not in ma_so])}
+    kt('bài học chỉ nối tới dòng Sổ có thật', not lac, lac)
     chu = json.dumps(r, ensure_ascii=False)
     kt('bài học không có số điện thoại, khóa', not re.search(r'(?<!\d)0[35789]\d{8}(?!\d)|\bhp[a-z]_[\w-]{12}|\bghp_|\bsk-', chu))
 

@@ -225,7 +225,7 @@
    "quan_ly",
    "ky_thuat"
   ],
-  "loi": "Cùng tên một con số mà hai màn ra hai giá trị: đơn chờ, đơn chưa thu, việc quá hạn, giá vốn 0đ.",
+  "loi": "Cùng tên một con số mà hai màn ra hai giá trị: đơn chờ, đơn chưa thu, việc quá hạn, giá vốn bằng không.",
   "goc": "Mỗi màn tự viết điều kiện đếm, sửa luật ở một nơi thì nơi khác giữ luật cũ.",
   "lam": "Lấy điều kiện từ doanh_so.DON, rules.MOC_GOP, rules.CO_SU_CO, hang.von_that, don_so.CHUA_THU. Ô bấm được thì có phép kiểm số trên ô bằng số dòng mở ra.",
   "chan": {
@@ -442,7 +442,11 @@
   "so": [
    "lc-0201-gan-khoa-xem",
    "lc-0201-sua-huong-dan-khoa"
-  ]
+  ],
+  "chu": {
+   "khi": "duyet",
+   "cau": "Dán khóa mới có thể làm mất khóa cũ. Hỏi chỗ đó đã có khóa chưa rồi mới dán."
+  }
  },
  {
   "id": "kn-da-gui-chua-phai-da-nhan",
@@ -472,7 +476,11 @@
    "lc-0201-kiem-giao-ao",
    "lc-0201-sua-giao-nguoi-that",
    "lc-0201-viec-bao-ao"
-  ]
+  ],
+  "chu": {
+   "khi": "giao",
+   "cau": "Đã gửi việc chưa phải là có người làm. Chỉ yên tâm khi CRM ghi Đã nhận."
+  }
  },
  {
   "id": "kn-phieu-agent-phai-co-the-task",
@@ -536,7 +544,7 @@
    "ky_thuat"
   ],
   "loi": "Ghép phần của ba người xong thì gói tải đầu của Trung tâm vượt trần, dù từng phần riêng đều đạt.",
-  "goc": "Gói đầu nằm sát trần 102 nghìn byte, và vẫn chở ten-gon.js mà không màn nào của Trung tâm gọi.",
+  "goc": "Gói đầu nằm sát trần 102.000 byte, và vẫn chở ten-gon.js mà không màn nào của Trung tâm gọi.",
   "lam": "Trước khi bớt chữ của mình, đo cỡ từng tệp trong gói đầu và tìm tệp không ai gọi. Màn mới để ở gói tải sau.",
   "chan": {
    "loai": "kiem",
@@ -813,7 +821,11 @@
    "th-3012-theo-doi-ngoai",
    "th-3012-muc-tu-lam",
    "th-3112-mo-rong"
-  ]
+  ],
+  "chu": {
+   "khi": "giao",
+   "cau": "Việc cần bạn chọn mà chưa trả lời thì đứng chờ. Mỗi ngày xem mục chờ bạn một lần."
+  }
  },
  {
   "id": "kn-chot-dong-so-ngay",
@@ -903,7 +915,7 @@
   "lam": "Không có dữ liệu thì ghi chưa rõ. Một trạng thái hiện ở nhiều chỗ thì lấy từ một hàm. Tin tới muộn không được đè điều đã biết.",
   "chan": {
    "loai": "kiem",
-   "noi": "trung_tam/kiem/pl_bao_cao_kiem.py, phép dòng không ghi ai làm thì để trống"
+   "noi": "trung_tam/kiem/pl_bang_chung_kiem.py và trung_tam/kiem/pl_git_kiem.py, các phép chưa rõ ai làm"
   },
   "tu": [
    "chua ro",
@@ -1064,7 +1076,11 @@
   "so": [
    "lc-0201-viec-web-treo",
    "lc-0201-giao-nguoi-va-gap-web"
-  ]
+  ],
+  "chu": {
+   "khi": "giao",
+   "cau": "Giao việc thì nêu đúng một người, một hạn và thế nào là xong."
+  }
  },
  {
   "id": "kn-doi-thu-mot-ngay",
@@ -1193,7 +1209,7 @@
   "lam": "Dùng danh sách cho phép, số do máy chủ tự đo. Không chắc thì để trống. Điều cấm phải có lệnh từ chối, lời dặn không chặn được ai.",
   "chan": {
    "loai": "kiem",
-   "noi": "trung_tam/kiem/yc_tu_giao_kiem.py, nhóm phép không tự giao"
+   "noi": "trung_tam/kiem/kd_tu_giao_kiem.py, các phép không tự giao"
   },
   "tu": [
    "tu giao",
@@ -1355,7 +1371,7 @@
   ],
   "loi": "Chặn ở nút Duyệt rồi mà đổi tên người làm lúc đang chờ thì vẫn tự duyệt được.",
   "goc": "Chỉ nghĩ tới nút, không nghĩ tới các đường sửa khác.",
-  "lam": "Liệt kê mọi đường đổi được người xin, người làm, số tiền khi đang chờ duyệt, chặn hết.",
+  "lam": "Liệt kê mọi đường đổi được người làm khi đang chờ duyệt, chặn hết.",
   "chan": {
    "loai": "quy_tac",
    "noi": "Máy nhắc trước khi sửa tệp liên quan, bằng ban-cat/ai_lam.py"
@@ -1399,7 +1415,11 @@
   ],
   "so": [
    "lc-3112-bai-toan-tong-quat"
-  ]
+  ],
+  "chu": {
+   "khi": "duyet",
+   "cau": "Ghi chép của đội phần mềm người ngoài xem được. Đừng nhờ ghi giá, mục tiêu hay tên khách vào đó."
+  }
  },
  {
   "id": "kn-them-loai-tai-khoan",
@@ -1413,8 +1433,8 @@
   "goc": "Nhiều chỗ đọc bảng tài khoản và ngầm coi ai cũng là người thật. Cổng khách còn lối duyệt thứ hai.",
   "lam": "Tìm mọi chỗ đọc bảng tài khoản và dữ liệu mẫu. Hai lối cùng một hành động thì gọi chung một hàm.",
   "chan": {
-   "loai": "kiem",
-   "noi": "trung_tam/kiem/nv_ai_kiem.py, các phép về tài khoản AI"
+   "loai": "quy_tac",
+   "noi": "Nhân sự AI đã có phép kiểm, kiểu tài khoản khác còn phải nhớ"
   },
   "tu": [
    "tai_khoan",
@@ -1499,8 +1519,8 @@
   "goc": "Đơn về trước, tiền chi về sau.",
   "lam": "Đếm số ngày có tiền chi trước khi kết luận lãi lỗ. Thiếu ngày thì ghi là chưa biết.",
   "chan": {
-   "loai": "kiem",
-   "noi": "trung_tam/kiem/nv_ai_phong_kiem.py, phép thiếu ngày tiền chi"
+   "loai": "quy_tac",
+   "noi": "Phòng Quảng cáo đã có phép kiểm, màn lãi lỗ khác còn phải nhớ"
   },
   "tu": [
    "lai lo",
@@ -1513,7 +1533,11 @@
   ],
   "so": [
    "th-3112-phong-quang-cao"
-  ]
+  ],
+  "chu": {
+   "khi": "so",
+   "cau": "Thấy lãi đẹp bất thường thì xem đã nhập đủ tiền quảng cáo từng ngày chưa."
+  }
  },
  {
   "id": "kn-don-san-ve-tre",
@@ -1541,7 +1565,11 @@
   ],
   "so": [
    "th-0101-so-that-moi-ngay"
-  ]
+  ],
+  "chu": {
+   "khi": "so",
+   "cau": "Số vài ngày gần nhất còn đổi vì đơn trên sàn về trễ. Chờ đơn về đủ rồi hãy chốt lãi lỗ."
+  }
  },
  {
   "id": "kn-so-tren-nut",
@@ -1687,7 +1715,11 @@
   ],
   "so": [
    "lc-3112-phan-tich-sau"
-  ]
+  ],
+  "chu": {
+   "khi": "ban",
+   "cau": "Khách mua lại chưa chắc là nhờ chăm. Giữ một nhóm không gọi để so."
+  }
  },
  {
   "id": "kn-mat-tra-loi-la-chua-ro",
@@ -2231,7 +2263,7 @@
    "quan_ly",
    "ky_thuat"
   ],
-  "loi": "Quy định giảm giá chưa nói 5, 6 bộ, đơn có món khác, số lẻ 500 đồng. Chỗ khác sửa là đổi tiền của người thật.",
+  "loi": "Quy định giảm giá chưa nói 5, 6 bộ, đơn có món khác, số lẻ đúng nửa nghìn. Chỗ khác sửa là đổi tiền của người thật.",
   "goc": "Câu giao chỉ nêu ca thường gặp.",
   "lam": "Hỏi giá gốc lấy ở đâu, làm tròn thế nào, các ca giáp ranh. Chỗ sai làm đổi tiền thì nêu ca thử và chờ chọn, không sửa kèm việc khác.",
   "chan": {
@@ -2250,7 +2282,11 @@
   "so": [
    "lc-0201-chenh-giam-gia",
    "lc-0201-ba-luat-luong-phep-chua-sua"
-  ]
+  ],
+  "chu": {
+   "khi": "duyet",
+   "cau": "Duyệt luật giá, lương thì hỏi thêm: tính từ giá gốc nào, làm tròn ra sao."
+  }
  },
  {
   "id": "kn-camp-duoc-tu-duyet",
@@ -2334,7 +2370,11 @@
   ],
   "so": [
    "lc-0101-cach-dung-doi"
-  ]
+  ],
+  "chu": {
+   "khi": "ban",
+   "cau": "Đổi giá hay ưu đãi thì báo đội AI ngay trong ngày, không thì AI vẫn dùng giá cũ."
+  }
  },
  {
   "id": "kn-thi-truong-moi-soat-luat",
@@ -2390,7 +2430,11 @@
   "so": [
    "lc-3112-tinh-nang-chinh",
    "lc-3112-mot-giai-phap"
-  ]
+  ],
+  "chu": {
+   "khi": "ban",
+   "cau": "Chào CRM cho khách thì nói một việc khách đang đau, đừng kể danh sách tính năng."
+  }
  },
  {
   "id": "kn-dung-thu-thay-so-cua-minh",
@@ -2428,8 +2472,8 @@
   "cho": [
    "kinh_doanh"
   ],
-  "loi": "Kịch bản nghe như đọc bài.",
-  "goc": "Viết từ khung, không từ lời người bán, người mua.",
+  "loi": "Kịch bản còn giọng AI, chưa giống lời người bán nói.",
+  "goc": "Viết từ khung kịch bản, không từ lời thật của một người.",
   "lam": "Lấy lời thật của một người cụ thể. Vật ở cảnh mở đầu nên quay lại ở cuối để người xem ở lại.",
   "chan": {
    "loai": "quy_tac",
@@ -2530,7 +2574,11 @@
   ],
   "so": [
    "lc-0201-dashboard-so-ky"
-  ]
+  ],
+  "chu": {
+   "khi": "so",
+   "cau": "Thấy tăng mạnh so với kỳ trước thì xem kỳ trước CRM đã có đủ số chưa."
+  }
  },
  {
   "id": "kn-bo-dong-tien-phai-bao",
@@ -2559,6 +2607,10 @@
   ],
   "so": [
    "lc-0201-luong-cong-khop"
-  ]
+  ],
+  "chu": {
+   "khi": "duyet",
+   "cau": "Bảng lương thiếu một người hay một khoản thì phải ghi lý do. Không thấy lý do thì chưa duyệt."
+  }
  }
 ]

@@ -9,9 +9,10 @@ import re
 import unicodedata
 
 NOI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kinh_nghiem')
-MANG = {'quy_trinh': 'Quy trình, phối hợp', 'git': 'Git, đưa lên', 'kiem': 'Bài kiểm', 'ma': 'Viết mã', 'du_lieu': 'Dữ liệu', 'bao_mat': 'Bảo mật', 'giao_dien': 'Giao diện', 'hieu': 'Hiểu yêu cầu', 'kinh_doanh': 'Bán hàng, nội dung'}
+MANG = {'quy_trinh': 'Quy trình, phối hợp', 'git': 'Đưa bản lên', 'kiem': 'Kiểm trước khi lên', 'ma': 'Viết phần mềm', 'du_lieu': 'Dữ liệu', 'bao_mat': 'Bảo mật', 'giao_dien': 'Giao diện', 'hieu': 'Hiểu yêu cầu', 'kinh_doanh': 'Bán hàng, nội dung'}
 CHAN = {'kiem': 'Máy tự chặn', 'quy_tac': 'Có quy tắc, phải nhớ', 'chua': 'Chưa có gì chặn'}  # mạnh trước
 CHO = {'quan_ly': 'Người quản lý', 'ky_thuat': 'Đội kỹ thuật, agent', 'kinh_doanh': 'Bán hàng, nội dung, quảng cáo'}  # bài này ai cần đọc
+KHI = {'so': 'Khi xem con số', 'duyet': 'Khi duyệt', 'giao': 'Khi giao việc', 'ban': 'Khi bán hàng'}  # lời nhắc cho Chủ hệ thống, xếp theo lúc cần tới
 DAI = {'loi': 400, 'goc': 400, 'lam': 400}
 TK = ('qt', 'lc', 'th')
 
@@ -33,6 +34,9 @@ def loi_bai(d):
         return 'ten là một câu ngắn từ 8 tới 90 chữ, người không biết mã cũng hiểu'
     if not isinstance(d.get('cho'), list) or not d['cho'] or not set(d['cho']) <= set(CHO):
         return 'cho phải là danh sách người cần đọc: ' + ', '.join(CHO)
+    u = d.get('chu')
+    if u is not None and (not isinstance(u, dict) or u.get('khi') not in KHI or not isinstance(u.get('cau'), str) or not 20 <= len(u['cau']) <= 110 or re.search(r'[_/`]|\.(py|js|json|md)\b|\b(agent|main|git|API|commit)\b', u['cau'])):
+        return 'chu phải là {khi: so|duyet|giao|ban, cau}, câu từ 20 tới 110 chữ, không có tên tệp hay chữ nghề'
     c = d.get('chan')
     if not isinstance(c, dict) or c.get('loai') not in CHAN or not isinstance(c.get('noi'), str) or (c['loai'] != 'chua') != bool(c['noi'].strip()):
         return 'chan phải là {loai: kiem|quy_tac|chua, noi}, có chặn thì phải nêu nơi'

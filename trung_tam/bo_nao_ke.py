@@ -85,6 +85,8 @@ def het(x):
     viec, quy = _viec(x.db, ke, nay), U.cac_quy(nay)
     for b in ban:
         _gan(b, nay, ke.get(b['ma'], {}), viec)
+        if b['ma'] == bo_nao_kn.MA:
+            b['tom'] = bo_nao_kn.tom()
         if not chu:
             bo_nao.giau_goc(b)
     return {'nay': nay, 'quy': quy, 'chang': _chang(x.db, ban, chu), 'ban': ban, 'okr': _okr(x.db, quy), **bo_nao.tinh_trang()}

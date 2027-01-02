@@ -75,7 +75,11 @@ Gõ vài chữ vào ô tìm, không cần dấu. CRM tìm trong tên, mô tả, 
 
 ## Bản đồ Bài học khi xây CRM
 
-Bản đồ này CRM tự dựng từ kho bài học của đội làm phần mềm, chỉ Chủ hệ thống xem. Mỗi vùng là một mảng: hiểu yêu cầu, quy trình, dữ liệu, bảo mật, giao diện, viết mã, bài kiểm, đưa lên, bán hàng. Mở một bài thì thấy:
+Bản đồ này CRM tự dựng từ kho bài học của đội làm phần mềm, chỉ Chủ hệ thống xem.
+
+Đọc phần [[Bạn nên nhớ]] trước. Đó là các câu nhắc ngắn, xếp theo bốn lúc: khi xem con số, khi duyệt, khi giao việc, khi bán hàng. Bấm một câu để xem chuyện đã xảy ra. Trên điện thoại, phần này nằm trên hình não.
+
+Mỗi vùng trên hình não là một mảng: hiểu yêu cầu, quy trình, dữ liệu, bảo mật, giao diện, viết phần mềm, kiểm trước khi lên, đưa bản lên, bán hàng. Mở một bài thì thấy:
 
 - [[Lần sau]]: việc cần làm để không gặp lại.
 - Chuyện đã xảy ra và vì sao.

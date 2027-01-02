@@ -48,6 +48,14 @@
     "luc": "2027-01-02T14:05"
    },
    {
+    "ten": "Ghép tiền cọc với 15.1, 15.4, phần dự án đã tắt; giao người khác kiểm; mở phần xóa dữ liệu khách",
+    "luc": "2027-01-02T16:31"
+   },
+   {
+    "ten": "Cập nhật trang sơ đồ, hồ sơ thẩm định theo 15.5 (lên trang chính lúc 16:42)",
+    "luc": "2027-01-02T16:44"
+   },
+   {
     "ten": "Kiểm lại độc lập, soát 64 bài hướng dẫn",
     "luc": ""
    },
@@ -165,9 +173,9 @@
   "id": "lc-0201-hoi-chia-hop-dong",
   "luc": "2027-01-02T13:20",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi khắc phục điểm mù: Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
-  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đã lên ở bản 15.0.",
   "loai_vd": "quyen",
   "van_de": "Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
   "giai_phap": "Nên không. Chỉ người xem được giá trị mới chia, để không ai gửi con số mình chưa thấy.",
@@ -181,8 +189,8 @@
     "luc": "2027-01-02T13:27"
    },
    {
-    "ten": "Viết, kiểm, đưa lên",
-    "luc": ""
+    "ten": "Lên Golive bản 15.0",
+    "luc": "2027-01-02T15:25"
    }
   ],
   "phieu": {
@@ -200,7 +208,11 @@
     "Các màn cùng một số"
    ],
    "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
-  }
+  },
+  "xong_luc": "2027-01-02T15:25",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Kiểm lại dòng Sổ ngay khi bản lên, dòng này đã lên từ 15.0 mà còn ghi đang làm.",
+  "viec_nho": "Dòng này chỉ ghi câu hỏi và lựa chọn của chủ dự án, không viết mã trong dòng này"
  },
  {
   "phien": "Cloud 02/01, lc, khắc phục điểm mù",
@@ -513,5 +525,141 @@
     "luc": "2027-01-02T15:25"
    }
   ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-dua-len-151",
+  "luc": "2027-01-02T15:53",
+  "nhom": "golive",
+  "tt": "xong",
+  "hoi": "Đưa 15.1 lên.",
+  "tien_trinh": [
+   {
+    "ten": "Gộp vào trang chính",
+    "luc": "2027-01-02T15:53"
+   },
+   {
+    "ten": "GitHub đạt hết, kèm thử tấn công",
+    "luc": "2027-01-02T15:59"
+   },
+   {
+    "ten": "Chủ dự án bấm duyệt trên CRM",
+    "luc": "2027-01-02T16:10"
+   },
+   {
+    "ten": "Máy chủ nhận bản",
+    "luc": "2027-01-02T16:21"
+   }
+  ],
+  "ket_qua": "Bản 15.1 chạy trên trang chính từ 16:21, Sổ lỗi vẫn 28 dòng mở như trước khi lên.",
+  "van_de": "GitHub xong lúc 15:59 mà tới 16:21 máy chủ mới nhận, vì bản khai Cần hỏi: có nên chờ bấm duyệt trên CRM.",
+  "giai_phap": "Bản có khai Cần hỏi thì nhắc chủ dự án bấm duyệt ngay khi GitHub đạt.",
+  "phat_sinh": "Claude báo nhầm là máy chủ tự nhận bản, phải đính chính và nhờ chủ dự án bấm duyệt.",
+  "bai_hoc": "Chủ dự án đồng ý trong chat chưa đủ. Ghi chú có Cần hỏi: có thì còn một lần duyệt có mật khẩu trên CRM, phải nói ngay lúc gộp.",
+  "agent": [],
+  "xong_luc": "2027-01-02T16:21",
+  "loai_vd": "hieu"
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-tam-lua-chon-bao-mat",
+  "luc": "2027-01-02T16:13",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Đồng ý cả tám lựa chọn về đăng nhập hai lớp và xóa dữ liệu cá nhân của một khách.",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T16:13"
+   },
+   {
+    "ten": "Viết, kiểm chéo",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Đang viết phần máy chủ của đăng nhập hai lớp. Xóa dữ liệu khách chờ phần tiền cọc xong.",
+  "van_de": "Có mật khẩu của Chủ là vào được CRM. Khách đã có đơn thì chưa xóa được dữ liệu cá nhân.",
+  "giai_phap": "Thêm mã 6 số từ ứng dụng trên điện thoại. Ẩn danh khách tại chỗ, giữ nguyên đơn và doanh thu.",
+  "agent": [
+   {
+    "ma": "kien-truc",
+    "viec": "thiết kế hai phần",
+    "ket_qua": "xong"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết máy chủ đăng nhập hai lớp",
+    "ket_qua": "đang làm"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Chỉ có mật khẩu của Chủ hay quản lý thì không vào được CRM; xóa được dữ liệu cá nhân của một khách mà số đơn, doanh thu không đổi",
+   "pham_vi": "Đăng nhập Trung tâm, hồ sơ khách các dự án bán lẻ",
+   "phai": [
+    "Bắt buộc hai lớp với Chủ, vai quản trị, người xem khách cả đội, hạn 14 ngày",
+    "Tin máy 30 ngày nhưng vẫn phải nhập mật khẩu",
+    "Mất điện thoại vẫn có đường vào lại",
+    "Xóa khách do một người xin, Chủ khác người xin duyệt",
+    "Xóa cả hội thoại, đồng bộ lại không đưa tên cũ về"
+   ],
+   "khong": [
+    "Không bắt ai nhập mã ngay ngày lên bản",
+    "Không đổi số đơn, doanh thu",
+    "Không lộ khóa, mã trong nhật ký hay bản sao lưu chưa mã hóa"
+   ],
+   "xong": [
+    "Đúng mật khẩu, thiếu mã thì không vào được",
+    "Ẩn khách rồi tìm tên, số ở mọi nơi không còn",
+    "Người khác kiểm và thử tấn công đạt"
+   ],
+   "vi_du": "Khách có 3 đơn 2.400.000đ, xóa dữ liệu xong vẫn 3 đơn 2.400.000đ nhưng không còn tên và số"
+  },
+  "loai_vd": "quyen"
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "kieu": "hoi",
+  "id": "lc-0201-hoi-tri-thuc-de-xuat",
+  "luc": "2027-01-02T16:51",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "xong_luc": "2027-01-02T16:51",
+  "hoi": "Tri thức đã chọn lọc kỹ hết chưa, và đề xuất gì tiếp theo cho quản trị, dữ liệu, bảo mật, hạ tầng.",
+  "tien_trinh": [
+   {
+    "ten": "Đếm lại kho bài học, Sổ lỗi, danh sách điểm mù rồi trả lời",
+    "luc": "2027-01-02T16:51"
+   }
+  ],
+  "ket_qua": "Trả lời là chưa. 54 bài đã lọc, 31 bài có phép kiểm chặn, 22 bài mới là quy tắc, 1 bài chưa chặn được. 168 trong 193 dòng Sổ có ghi bài học chưa nối vào bài nào. Đề xuất thứ tự: kho mã riêng tư, tự thử khôi phục, khóa kỳ doanh thu, soát lương và kho, thuê ngoài rà bảo mật.",
+  "van_de": "Bài học ghi vào Sổ nhiều hơn số được lọc thành bài dùng lại.",
+  "giai_phap": "Lọc hết 168 dòng, gộp bài trùng, bài nào máy chặn được thì viết phép kiểm.",
+  "phat_sinh": "Máy chủ đọc GitHub không kèm khóa, nên đổi kho sang riêng tư phải sửa phần này trước.",
+  "bai_hoc": "Đếm số dòng đã nối vào bài học trước khi nói tri thức đã lọc xong.",
+  "agent": []
  }
 ]

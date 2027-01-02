@@ -113,6 +113,10 @@
   "so": [
    "lc-3112-hoc-moi-ngay",
    "lc-3112-soat-cach-qt"
-  ]
+  ],
+  "chu": {
+   "khi": "giao",
+   "cau": "Nghe báo đã xong thì hỏi xem ở đâu. Không có gì để xem thì coi như chưa xong."
+  }
  }
 ]

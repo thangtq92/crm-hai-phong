@@ -4,6 +4,7 @@ Cần hỏi: không
 
 **Cập nhật**
 - Bản đồ bộ não có thêm bản đồ Bài học khi xây CRM: 116 bài chia chín mảng, mỗi bài ghi lần sau làm gì, ai cần đọc, máy đã tự chặn hay còn phải nhớ. [màn: bo-nao; dự án: trung-tam]
+- Mở bản đồ Bài học khi xây CRM là thấy ngay phần Bạn nên nhớ: câu nhắc bằng lời thường, xếp theo lúc xem số, duyệt, giao việc, bán hàng. Nội dung tự đổi theo mỗi bản đưa lên. [màn: bo-nao; dự án: trung-tam]
 - Phòng Công nghệ, bước Kinh nghiệm: bài nào cũng có tên ngắn dễ hiểu, lọc được theo người cần đọc. [màn: phong-lap-trinh; dự án: trung-tam]
 - Msmile: Dashboard chọn Kỳ này thì so với cùng số ngày đầu của kỳ trước, trọn kỳ so trọn kỳ. Các khoảng ngày khác so như cũ. Kỳ 11 chưa so được vì CRM chỉ có số từ 27/11/2026, từ kỳ 12 so đủ. [màn: dashboard; dự án: msmile]
 - Tìm chức năng: gõ câu nói thường, có dấu hay không dấu. Màn chưa mở được thì ghi rõ lý do. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-172]

@@ -35,6 +35,12 @@ window.BN = (() => {
   /* Một dòng việc; bấm vào mở khung chi tiết */
   B.dong = (m, { da = true, vung = true, lyDo = 1 } = {}) => html`<button type="button" class="bn-dong ${m.uu?.m || m.tt}" data-muc="${m.k}">${m.uu ? html`<i class="bn-vach ${m.uu.m}" aria-hidden="true"></i>` : B.cham(m.tt)}<span><b>${m.ten}</b>${da || vung || !m.uu ? html`<small>${[da && m.b.ten, vung && m.v.ten].filter(Boolean).join(' · ') || TT[m.tt]}</small>` : ''}${m.uu && lyDo ? html`<em>${m.uu.ly.slice(0, lyDo).join(' · ')}</em>` : ''}</span>${m.uu?.viec ? html`<u class="bn-ai" title="Đã giao ${m.uu.viec.ai}">${chuDau(m.uu.viec.ai, 'be')}</u>` : m.uu?.han ? html`<time class="${soNgay(B.D.nay, m.uu.han) <= 7 ? 'gan' : ''}">${B.con(m.uu.han)}</time>` : ''}</button>`;
 
+  /* Bản đồ bài học: câu nhắc bằng lời thường, xếp theo lúc Chủ hệ thống cần tới, để không phải dò từng chấm */
+  B.docTruoc = b => { const t = b.tom, n = B.viec(b.ma).length; return html`<header><div><h2>Bạn nên nhớ</h2><p class="mo">Bấm một câu để xem chuyện đã xảy ra.</p></div></header>
+    ${t.nhac.map(k => k.bai.length ? html`<h3 class="bn-khi">${k.ten}</h3>${k.bai.map(d => html`<button type="button" class="bn-dong" data-muc="${b.ma}/${d.id}"><span>${d.cau}</span></button>`)}` : '')}
+    <section class="bn-tom"><h3>Cả kho bài học</h3><p><b>${t.may}</b> bài máy tự chặn, không cần nhớ</p><p><b>${t.nho}</b> bài còn phải nhớ, phần lớn của đội kỹ thuật</p><p><b>${t.lap}</b> bài đã gặp lại từ hai lần</p><p class="mo">Tự đổi theo mỗi bản đưa lên, không ai phải nhập.</p></section>
+    <a class="nut bn-het" href="#phong-lap-trinh?the=kinh-nghiem">Xem cả kho${icon('phai')}</a>${n ? html`<button type="button" class="nut bn-het" data-xem="uu-tien">${n} bài chưa có gì chặn${icon('phai')}</button>` : ''}`; };
+
   /* ---- Khung chi tiết ---- */
   B.chiTiet = m => {
     const u = m.uu, v = u?.viec, q = m.quyet, lien = [...m.lien].map(i => B.theo[m.b.ma + '/' + i]).filter(Boolean).sort((a, b) => (a.tt === 'c') - (b.tt === 'c'));
