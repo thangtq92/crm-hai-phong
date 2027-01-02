@@ -1,8 +1,9 @@
-# 15.1: Dashboard Msmile xếp lại thành mười ô theo thứ tự chủ dự án chọn, thêm ô tự điền tỷ lệ hoàn để tính tỷ lệ ads và hoa hồng
+# 15.4: ô Tỷ lệ chốt ở Dashboard Msmile tính bằng đơn chốt qua ads chia tin nhắn mới từ ads
 
 Cần hỏi: có. Bản này đổi cách tính tỷ lệ ads, hoa hồng ước tính ở Dashboard Msmile, không đổi lương thật. Không đổi quyền, không khai dự án mới, không mở cổng mới.
 
 **Cập nhật**
+- Msmile: ô Tỷ lệ chốt ở đầu Dashboard nay là số đơn chốt qua ads chia số tin nhắn mới từ ads, bằng Phân tích Ads. Tỷ lệ chốt theo khách mới vẫn xem ở Báo cáo, mục Hiệu quả. [màn: dashboard; dự án: msmile]
 - Msmile: đầu Dashboard là mười ô theo thứ tự: doanh số, chi phí ads, tỷ lệ ads, hoa hồng, tổng số tin nhắn, tỷ lệ chốt, khách mua lại, đơn đi hàng, doanh số hàng đi, đơn nợ chưa đi. Các số cũ còn đủ ở hàng nhỏ bên dưới. [màn: dashboard; dự án: msmile]
 - Msmile: ô Tỷ lệ hoàn ở Dashboard, gõ số rồi bấm Lưu. Mọi ngày và cả Phân tích Ads, Đào ads, Lên camp tính lại theo số đó. Chưa điền thì dùng 18% như trước. [màn: dashboard; dự án: msmile]
 - Msmile: hoa hồng và tỷ lệ ads ở Dashboard tính trên tổng doanh số, khớp bảng Báo cáo hằng ngày. Phân tích Ads vẫn tính trên doanh thu từ quảng cáo. [màn: dashboard; dự án: msmile]
