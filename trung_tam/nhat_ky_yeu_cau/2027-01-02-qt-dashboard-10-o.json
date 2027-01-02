@@ -10,7 +10,7 @@
   "ma": "viec/qt-dashboard-10-o",
   "tk": "qt",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "(Ảnh Dashboard Msmile.) Sắp xếp lại: 1 Doanh số ngày, 2 Chi phí, 3 Tỷ lệ ads, 4 Hoa hồng, 5 Tổng số tin nhắn theo trình quảng cáo, 6 Tỷ lệ chốt, 7 Khách mua lại, 8 Đơn đi hàng, 9 Doanh số hàng đi, 10 Đơn nợ chưa đi. Thêm một ô điền tỷ lệ hoàn. Trả lời thêm: tính trên tổng doanh số; đổi tỷ lệ hoàn thì mọi ngày tính lại; Phân tích Ads dùng chung ô này.",
   "ket_qua": "Mười ô đúng thứ tự, ô tỷ lệ hoàn tự điền dùng chung mọi ngày và mọi màn quảng cáo. Công thức khớp từng đồng năm dòng trong bảng Báo cáo hằng ngày của chủ dự án. Mới thử bằng dữ liệu dựng.",
   "van_de": "Dashboard tính hoa hồng trên tổng doanh số, Phân tích Ads tính trên doanh thu quảng cáo nên hai màn khác số.",
@@ -53,10 +53,11 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T16:21",
+    "kq": "Giờ lên do phiên lc báo lại"
    }
   ],
-  "ban": "14.11",
+  "ban": "15.1",
   "loai_vd": "hieu",
   "phat_sinh": "Bảng của chủ dự án tính tỷ lệ chốt bằng số đơn chia tổng tin nhắn, CRM tính theo khách mới. Giữ cách của CRM, hỏi lại chủ dự án.",
   "bai_hoc": "Sửa câu giải thích ở màn khác cũng phải mở màn đó lên xem, vì lúc đang tải dữ liệu còn trống.",
@@ -71,6 +72,7 @@
     "viec": "Bấm thử ở 1280 và 390, quyền từng vai, mạng chậm, đổi kỳ giữa chừng, so Dashboard hai dự án khác với bản cũ",
     "ket_qua": "Tìm ra 8 lỗi, nặng nhất là thẻ Tổng quan màn Lên camp không mở được. Đã sửa, phiên chính dựng lại để thử"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T16:21"
  }
 ]

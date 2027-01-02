@@ -1,6 +1,6 @@
 'use strict';
 /* Báo tin cho dễ thấy, dùng chung cho Trung tâm và mọi dự án: tiếng "ting ting", thẻ báo nổi trong trang, thông báo ra màn hình điện thoại, máy tính.
-   App.BM: ting(khoa), the(tin), bat(), tat(), dang(), co(), dangKy(). chuong.js, trao-doi.js, diem-danh.js gọi vào đây.
+   App.BM: ting(khoa, thử, trầm), trầm là tiếng riêng của tin cập nhật phần mềm, the(tin), bat(), tat(), dang(), co(), dangKy(). chuong.js, trao-doi.js, diem-danh.js gọi vào đây.
    Đã đóng CRM vẫn báo được là nhờ sw.js (trình duyệt đánh thức, sw.js tự hỏi /tt/api/tb/day). Khóa nhớ theo máy, chung cho mọi dự án */
 (() => {
   const TT = document.documentElement.dataset.ma === 'tt', goi = (d, than) => TT ? than ? api.post('/tt/api/' + d, than) : api._goi('/tt/api/' + d) : trungTam(d, than);
@@ -11,13 +11,13 @@
   let am = null;
   const mo = () => { try { am ||= new (window.AudioContext || window.webkitAudioContext)(); if (am.state === 'suspended') am.resume().catch(() => { }); } catch { /* máy không phát được tiếng */ } };
   for (const k of ['pointerdown', 'keydown']) addEventListener(k, mo, { capture: true, passive: true }); /* trình duyệt chỉ cho kêu sau khi người dùng chạm vào trang */
-  const not = (f, t, to) => { for (const [k, v, dai] of [[1, to, .9], [2.76, to * .32, .45], [5.4, to * .12, .2]]) { const o_ = am.createOscillator(), g = am.createGain(); o_.type = 'sine'; o_.frequency.value = f * k; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dai); o_.connect(g).connect(am.destination); o_.start(t); o_.stop(t + dai + .05); } };
-  /* khoa: mã của tin. Mở nhiều thẻ thì chỉ một thẻ kêu, một tin chỉ kêu một lần */
-  const ting = (khoa = '', thu = false) => {
+  const not = (f, t, to) => { for (const [k, v, dai] of [[1, to, .9], [2.76, to * .32, .45], [5.4, to * .12, .2]]) { const o_ = am.createOscillator(), g = am.createGain(); o_.frequency.value = f * k; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dai); o_.connect(g).connect(am.destination); o_.start(t); o_.stop(t + dai + .05); } };
+  /* khoa: mã của tin. Mở nhiều thẻ thì chỉ một thẻ kêu, một tin chỉ kêu một lần. tram: tin cập nhật phần mềm, ba nốt trầm chậm đi xuống, khác hẳn hai tiếng ting cao của việc, khách, đơn */
+  const ting = (khoa = '', thu = false, tram) => {
     if (!thu && nhoM('tieng') === '0') return false;
     if (!am || am.state !== 'running') return false;
     const [cu, luc] = (nhoM('ting') || '').split('|'); if (!thu && (Date.now() - (+luc || 0) < 1200 || khoa && cu === String(khoa))) return false;
-    nhoM('ting', `${khoa}|${Date.now()}`); const t = am.currentTime + .02; not(1318.5, t, .3); not(1760, t + .19, .34); return true;
+    nhoM('ting', `${khoa}|${Date.now()}`); const t = am.currentTime + .02; (tram ? [[587, 0], [440, .28], [330, .56]] : [[1318.5, 0], [1760, .19]]).forEach(([f, s]) => not(f, t + s, .34)); return true;
   };
 
   /* ---------- Thẻ báo nổi trong trang ---------- */

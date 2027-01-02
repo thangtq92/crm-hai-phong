@@ -30,7 +30,7 @@ def _dung_tat(db):
     """Camp đang bật, nhìn Facebook thì thấy lỗ nhưng đơn thật 3 ngày nay vẫn trên hòa vốn."""
     if not ads_that.nap_luc(db):
         return []
-    hv = pt.hoa_von(pt.con_lai(db))
+    hv = pt.hoa_von(pt.con_lai(db, hom_nay()))
     t = pt.tinh(db, cong_ngay(hom_nay(), -2), hom_nay(), pt._loc({}), 'camp', pt.THAT)
     return [(d['ten'], d['tk']) for d in t['canh'] if d['bat'] and d['canh']['giu'] and (d['roas_fb'] or 0) < hv]
 

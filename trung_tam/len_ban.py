@@ -120,7 +120,7 @@ def soi():
     elif moi_day and t.get('chay') == 'xong':
         ban_len.bao(t, _quan_ly())
     if phai_duyet(t):
-        thong_bao.bao('cong_ty', toi, f"Bản {m.get('so')} chờ bạn duyệt", golive.tom_gon(m.get('tom')) + (f". Phải hỏi vì: {m['hoi']}" if m.get('hoi') else ''), 'suc-khoe?the=golive', 'Xem và duyệt', 'Hệ thống', khoa=f"cho-duyet:{m['ma'][:12]}")
+        thong_bao.bao('cong_ty', toi, f"Bản {m.get('so')} chờ bạn duyệt", golive.tom_gon(m.get('tom')) + (f". Phải hỏi vì: {m['hoi']}" if m.get('hoi') else ''), 'suc-khoe?the=golive', 'Xem và duyệt', 'Bản mới CRM', khoa=f"cho-duyet:{m['ma'][:12]}")
 
 
 def dung_mk(x):

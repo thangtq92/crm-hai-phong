@@ -4,7 +4,7 @@ hoi: Hôm nay công ty đang ổn hay đang có vấn đề?
 tom: Xem Dashboard theo thứ tự: việc cần xử lý, doanh thu, tỷ lệ chốt, rồi tới từng người. Cần biết vì sao thì mở Báo cáo.
 ai: quanly, giam_doc, truong_nhom
 man: dashboard, bao-cao
-tep: loi/web/js/dashboard.js, loi/web/js/db-quan-tri.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py, loi/web/js/bc-hieu-qua.js
+tep: loi/web/js/dashboard.js, loi/web/js/db-quan-tri.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py, loi/web/js/bc-hieu-qua.js, loi/web/js/cai-dat.js, loi/crm/quyen.py
 tiep: nhin-ca-cong-ty, vi-sao-so-khac-nhau, khach-bi-bo-quen
 ---
 Không cần mở hết báo cáo. Đi theo bốn câu hỏi dưới đây, câu nào có vấn đề mới bấm vào xem sâu.
@@ -59,17 +59,18 @@ Tin tóm tắt mỗi sáng đếm khác ô này: chỉ đếm đơn lên hôm qu
 
 Có dự án bán hàng bật thêm phần Quản trị cho người xem được cả đội. Đầu Dashboard khi đó là mười ô: doanh số, chi phí ads, tỷ lệ ads, hoa hồng, tổng số tin nhắn, tỷ lệ chốt, khách mua lại, đơn đi hàng, doanh số hàng đi, đơn nợ chưa đi. Các số còn lại xếp nhỏ ở hàng dưới.
 
-- [[Tỷ lệ hoàn]]: gõ số của bạn vào ô phía trên rồi bấm Lưu. Mọi ngày tính lại theo số mới, kể cả ngày cũ và màn Phân tích Ads. Ai được sửa camp quảng cáo mới đổi được, người khác chỉ xem.
+- [[Tỷ lệ hoàn]]: mỗi kỳ một số, kỳ tính từ ngày 15 tới ngày 14 tháng sau. Điền ở Cài đặt, mục Tỷ lệ hoàn. Sửa kỳ nào thì chỉ kỳ đó tính lại. Kỳ chưa điền thì CRM tạm dùng một số chung và ghi rõ. Dashboard chỉ ghi số đang dùng. Chỉ Quản lý sửa được; muốn người khác sửa thì bật quyền [[Sửa tỷ lệ hoàn từng kỳ]] cho vai trò của họ ở Phân quyền.
 - [[Tỷ lệ ads]]: chi phí ads chia cho doanh số sau thuế 1,08 và sau hoàn.
-- [[Hoa hồng]] ở Dashboard tính trên tổng doanh số. Màn Phân tích Ads chỉ tính trên doanh thu từ quảng cáo nên số ở đó thấp hơn.
+- [[Hoa hồng]] tính trên tổng doanh số. Cùng khoảng ngày thì Dashboard, Phân tích Ads, Đào ads, Lên camp ra một số.
+- Ô doanh số đầu Dashboard giữ cả đơn sau đó bị hoàn, chỉ bỏ đơn hủy, vì tỷ lệ hoàn đã trừ phần hoàn rồi. Bảng từng sale, Đơn hàng, Báo cáo trừ đơn hoàn nên số ở đó thấp hơn. Rê chuột vào ô để thấy phần đã hoàn.
 - [[Tỷ lệ chốt]] ở mười ô này là số đơn chốt qua quảng cáo chia cho số tin nhắn mới từ quảng cáo, bằng màn Phân tích Ads. Tỷ lệ chốt theo khách mới xem ở Báo cáo, mục Hiệu quả.
-- [[Đơn đi hàng]] đếm theo ngày hãng vận chuyển lấy hàng, không theo ngày lên đơn.
+- [[Đơn đi hàng]] đếm theo ngày hãng vận chuyển lấy hàng, không theo ngày lên đơn. POS Cake không ghi bước gửi hàng thì lấy dòng đầu tiên hãng báo đã cầm hàng.
 
 | Báo cáo | Dùng để biết |
 |---|---|
 | Hiệu quả sale | Ai bán được, ai chốt thấp, ai còn việc quá hạn và đơn nợ |
 | Chi phí ads | Tiền chi và doanh thu quảng cáo từng ngày, đã hòa vốn chưa |
-| Hoa hồng ước tính | Phần công ty ước tính trên tổng doanh số, chưa phải tiền trả cho từng sale |
+| Hoa hồng | Phần công ty ước tính trên tổng doanh số, chưa phải tiền trả cho từng sale |
 | Đơn nợ chưa đi hàng | Nợ bao nhiêu đơn, mã nào, đã chờ mấy ngày |
 | Mã bán chạy | Mã nào bán tốt mà đang thiếu hàng |
 | Tiến độ tháng | Tháng này nhanh hay chậm hơn tháng trước |

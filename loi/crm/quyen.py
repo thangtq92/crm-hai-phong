@@ -45,6 +45,8 @@ if CO_CHAT:
 CO_ADS_RIENG = 'api_ads' in D['api']  # dự án đã có nhóm Quảng cáo riêng (Msmile): không dùng màn quảng cáo chung
 if CO_ADS_RIENG:
     NHOM = [(n, [q for q in ds if q[0] not in ('mkt-quang-cao', 'mkt_tien')]) for n, ds in NHOM]
+    # Số này đổi hoa hồng của cả đội nên để quyền riêng. Lúc đầu chỉ Quản lý có, vai trò khác quản lý bật ở Phân quyền
+    next(ds for n, ds in NHOM if n == 'Cài đặt').insert(1, ('cd_hoan', 'Sửa tỷ lệ hoàn từng kỳ', 'Số dùng tính tỷ lệ ads, hoa hồng của mọi người'))
 if DV:
     from . import dv_quyen
     NHOM = list(dv_quyen.NHOM)
@@ -64,7 +66,7 @@ MAN_KHACH = ['khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'viec']
 # Quyền cần có quyền khác đi kèm; thiếu thì coi như không có
 CAN = {'media_ghi': ['phong-media', 'ghi'], 'media_duyet': ['phong-media', 'ghi'], 'mkt_duyet': ['mkt-noi-dung', 'ghi'], 'mkt_tien': ['mkt-quang-cao'], 'cham-lai': ['xem_het'], 'ban-do': ['xem_het'], 'khach_xuat': ['xem_het'], 'khach_giao': ['xem_het', 'ghi'],
        **{k: ['ghi'] for k in ('khach_nhap', 'khach_xoa', 'khach_mo_lai', 'don_tao', 'don_giam', 'don_lui', 'su_co_xong', 'diem_cham',
-                               'cd_gia', 'cd_nhan_vien', 'cd_du_lieu')},
+                               'cd_gia', 'cd_hoan', 'cd_nhan_vien', 'cd_du_lieu')},
        'cd_tien': ['cd_du_lieu', 'ghi']}
 
 _MAN = [*(['tin-nhan'] if CO_CHAT else []), 'viec', 'khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'cham-diem']

@@ -77,5 +77,59 @@
   "so": [
    "qt-0101-toi-uu-phien"
   ]
+ },
+ {
+  "id": "kn-doi-kieu-cai-dat",
+  "tk": "qt",
+  "mang": "du_lieu",
+  "ten": "Đổi kiểu một cài đặt thì lưu ở khóa mới",
+  "cho": [
+   "ky_thuat"
+  ],
+  "loi": "Cài đặt đang là một số, bản mới lưu thành bảng theo kỳ ở cùng khóa. Lùi bản thì Dashboard báo lỗi 500.",
+  "goc": "Mã cũ đọc khóa đó và chỉ hiểu một số.",
+  "lam": "Kiểu mới lưu ở khóa mới, khóa cũ giữ nguyên làm số chung. Thử mã cũ với dữ liệu mới trước khi lên.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "Máy nhắc trước khi sửa tệp liên quan, bằng ban-cat/ai_lam.py"
+  },
+  "tu": [
+   "settings",
+   "lui ban",
+   "muc_hoan"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "qt-0201-hoan-theo-ky"
+  ]
+ },
+ {
+  "id": "kn-hoi-truoc-khi-ve",
+  "tk": "qt",
+  "mang": "giao_dien",
+  "ten": "Hỏi chưa lưu phải chạy trước lần vẽ màn mới",
+  "cho": [
+   "ky_thuat"
+  ],
+  "loi": "Đang sửa dở ở Cài đặt mà bấm sang màn khác thì mất số, hộp hỏi không hiện.",
+  "goc": "Tệp cai-dat.js tải sau nên phần nghe đổi màn của nó chạy sau khi màn mới đã vẽ.",
+  "lam": "khoi-dong.js gọi App.chanDi trước khi vẽ. Thử cả lúc vào từ màn khác, không chỉ lúc mở thẳng.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "Máy nhắc trước khi sửa tệp liên quan, bằng ban-cat/ai_lam.py"
+  },
+  "tu": [
+   "hashchange",
+   "giulai",
+   "cai-dat.js"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "qt-0201-hoan-cai-dat"
+  ]
  }
 ]

@@ -15,6 +15,12 @@ def _di(x, tu, den):
     return dict(don=sum(g[2] for g in nhom), tien=sum(g[3] for g in nhom))
 
 
+def _chot(luat, db, tu, den, truoc):
+    """Doanh số chốt của kỳ này, kỳ trước: {nay, truoc} mỗi phần {tien, don, hoan_tien, hoan_don}. None khi dự án không khai doanh_so_chot."""
+    ky = [luat.doanh_so_chot(db, *k) for k in ((tu, den), truoc)]
+    return None if ky[0] is None else dict(zip(('nay', 'truoc'), ({k: sum(n[k] for n in t.values()) for k in ('tien', 'don', 'hoan_tien', 'hoan_don')} for t in ky)))
+
+
 @route('GET', '/api/dashboard/quan_tri', quyen='dashboard', nho_ca=True)
 def xem(x):
     """{co: False} khi dự án không bật hoặc người gọi chỉ xem được số của mình. Thiếu quyền phần nào thì phần đó là None."""
@@ -28,5 +34,5 @@ def xem(x):
     no, nguoi = quan_tri.no_hang(x.db, loc_don(y)) if x.co('don') else (None, {})
     sale, thang, ads = quan_tri.sale(x.db, tu, den, truoc, nguoi), quan_tri.thang(x.db, den), None
     if luat.quyen_ads_ma and x.co(*luat.quyen_ads_ma):
-        ads = luat.ads_quan_tri(x.db, tu, den, truoc, dict(nay=sale['tong']['doanh_thu'], truoc=sale['tong']['truoc'], thang=thang['tien']))
-    return dict(co=True, tu=tu, den=den, truoc=truoc, thieu=thieu_truoc(tu, den, truoc[0]), sale=sale, no=no, di=dict(nay=_di(x, tu, den), truoc=_di(x, *truoc)) if x.co('don') else None, thang=thang, ads=ads)
+        ads = luat.ads_quan_tri(x.db, tu, den, truoc)
+    return dict(co=True, tu=tu, den=den, truoc=truoc, thieu=thieu_truoc(tu, den, truoc[0]), sale=sale, chot=_chot(luat, x.db, tu, den, truoc), no=no, di=dict(nay=_di(x, tu, den), truoc=_di(x, *truoc)) if x.co('don') else None, thang=thang, ads=ads)

@@ -117,12 +117,13 @@
     try { const n = new Notification(t.tieu, { body: t.nd, icon: '/favicon.ico', tag: 'tin-' + t.id, requireInteraction: t.muc === 'gap' }); n.onclick = () => { focus(); n.close(); if (t.viec) xemViec(t); else if (t.duong && !t.xac_nhan) di(t.duong); else moBang($('[data-chuong]')); }; } catch { /* trình duyệt không cho */ }
   };
   const xemTin = async t => { if (t.xac_nhan || !t.duong) return moBang($('[data-chuong]')); await goi('tb/doc', { id: t.id }).then(dat).catch(() => { }); if (t.viec) xemViec(t); else di(t.duong); };
+  /* Tin về bản mới của CRM (lên bản, bản chờ duyệt): ban_len.py, len_ban.py gửi. Lên bản hỏng vẫn kêu như tin gấp */
   const baoMoi = t => {
     let cu; try { cu = localStorage.getItem('tb-moi'); } catch { return; }
     if (!t || cu && dau(t) <= cu) return;
     ghiMoi(t);
     if (cu === null || Date.now() - Date.parse(t.luc) > 600000) return;
-    raMay(t); App.BM?.ting('tin-' + t.id);
+    raMay(t); App.BM?.ting('tin-' + t.id, false, t.noi === 'Bản mới CRM');
     if (bang) return void (t.muc === 'gap' && App.toast(t.tieu, 'ok', { lau: 9000 })); /* bảng chuông đang mở thì tin đã nằm ngay đó */
     App.BM?.the({ khoa: 'tin-' + t.id, tieu: t.tieu, nd: t.nd, noi: `${t.noi}, vừa xong`, mau: t.muc === 'gap' ? 'do' : t.muc === 'lam' ? 'vang' : '', gap: t.muc === 'gap', lau: t.muc === 'gap' ? 0 : t.muc === 'lam' ? 14 : 8, mo: () => xemTin(t), nut: [[t.xac_nhan ? 'Đọc tin' : t.viec ? 'Xem việc' : t.nut || 'Xem', () => xemTin(t)], ...(t.xac_nhan ? [] : [['Đã đọc', () => App.lam(null, async () => dat(await goi('tb/doc', { id: t.id })))]]), ...(t.muc === 'biet' ? [] : [['Để sau']])] });
   };

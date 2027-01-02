@@ -1,0 +1,343 @@
+[
+ {
+  "id": "qt-0201-hoan-theo-ky",
+  "luc": "2027-01-02T16:30",
+  "phien": "Cloud 02/01, qt, tỷ lệ hoàn theo kỳ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-hoan-theo-ky",
+  "tk": "qt",
+  "tt": "cho_len",
+  "duyet": [],
+  "ban": "15.9",
+  "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
+  "bai_hoc": "Đổi kiểu của một cài đặt đang dùng thì lưu ở khóa mới, để lùi bản mã cũ vẫn đọc được",
+  "nhom": "tinh_nang",
+  "hoi": "Tỷ lệ hoàn ở đây là tính theo kỳ, vì mỗi kì có tỷ lệ hoàn khác nhau nên b ghi nhớ điều này.",
+  "ket_qua": "Mỗi kỳ 15 tới 14 có một tỷ lệ hoàn riêng. Sửa kỳ nào chỉ kỳ đó tính lại. Mới thử bằng dữ liệu dựng.",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "loai_vd": "",
+  "phieu": {
+   "muc_tieu": "Hoa hồng, tỷ lệ ads mỗi kỳ tính đúng theo tỷ lệ hoàn của kỳ đó",
+   "pham_vi": "Ô Tỷ lệ hoàn ở Dashboard Msmile và mọi màn dùng số này",
+   "phai": [
+    "Ghi rõ đang sửa kỳ nào",
+    "Khoảng ngày qua hai kỳ thì mỗi ngày dùng số của kỳ mình"
+   ],
+   "khong": [
+    "Đổi số kỳ khác khi sửa một kỳ",
+    "Mất số đã điền trước đây"
+   ],
+   "xong": [
+    "Sửa Kỳ 11, Kỳ 10 giữ nguyên"
+   ],
+   "vi_du": "Kỳ 11 điền 20%, Kỳ 10 vẫn 18%"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T16:30"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần tính, quyền và các màn, do phiên chính làm",
+    "ket_qua": "xong, bài kiểm đạt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "hai lượt kiểm riêng: đọc mã, dựng dữ liệu, bấm màn ở 1280 và 390",
+    "ket_qua": "lượt đầu hoa hồng khớp tính tay ở mọi màn, lượt sau mục Cài đặt và quyền chạy đúng; các lỗi tìm ra đã sửa, phiên chính thử lại"
+   }
+  ]
+ },
+ {
+  "id": "qt-0201-hoa-hong-mot-so",
+  "luc": "2027-01-02T16:31",
+  "phien": "Cloud 02/01, qt, tỷ lệ hoàn theo kỳ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-hoan-theo-ky",
+  "tk": "qt",
+  "tt": "cho_len",
+  "duyet": [],
+  "ban": "15.9",
+  "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
+  "bai_hoc": "Không có",
+  "nhom": "tinh_nang",
+  "hoi": "Các báo cáo về hoa hồng trong dự án phải đồng nhất với nhau",
+  "ket_qua": "Dashboard, Phân tích Ads, Đào ads, Lên camp lấy hoa hồng từ một hàm, tính trên tổng doanh số. Bảng chi tiết có thêm phần đơn không từ ads.",
+  "van_de": "Trước đây Dashboard tính trên tổng doanh số, màn ads tính trên doanh thu từ ads nên hai số khác nhau",
+  "giai_phap": "Hỏi chủ dự án, chọn theo tổng doanh số ở mọi màn",
+  "loai_vd": "hieu",
+  "phieu": {
+   "muc_tieu": "Cùng khoảng ngày thì màn nào cũng ra một số hoa hồng",
+   "pham_vi": "Các màn có hoa hồng của Msmile",
+   "phai": [
+    "Số đầu màn tính trên tổng doanh số",
+    "Các dòng cộng đơn không từ ads bằng số đầu màn"
+   ],
+   "khong": [
+    "Đổi công thức",
+    "Đổi ROAS"
+   ],
+   "xong": [
+    "Bài kiểm so số giữa các màn báo đạt"
+   ],
+   "vi_du": "Doanh số 15.773.000đ, chi 3.036.076đ, hoàn 18%: hoa hồng khoảng 2.131.940đ ở mọi màn"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T16:31"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần tính, quyền và các màn, do phiên chính làm",
+    "ket_qua": "xong, bài kiểm đạt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "hai lượt kiểm riêng: đọc mã, dựng dữ liệu, bấm màn ở 1280 và 390",
+    "ket_qua": "lượt đầu hoa hồng khớp tính tay ở mọi màn, lượt sau mục Cài đặt và quyền chạy đúng; các lỗi tìm ra đã sửa, phiên chính thử lại"
+   }
+  ]
+ },
+ {
+  "id": "qt-0201-doanh-so-sheet",
+  "luc": "2027-01-02T16:31",
+  "phien": "Cloud 02/01, qt, tỷ lệ hoàn theo kỳ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-hoan-theo-ky",
+  "tk": "qt",
+  "tt": "cho_len",
+  "duyet": [],
+  "ban": "15.9",
+  "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
+  "bai_hoc": "Không có",
+  "nhom": "sua_loi",
+  "hoi": "Hiện tại đang thấy doanh số đang chênh lệch với sheet",
+  "ket_qua": "Doanh số ở Dashboard giữ đơn sau đó bị hoàn, bỏ đơn hủy, như cách ghi của Sheet. Sửa luôn ô Đơn đi hàng chỉ đếm được 1 đơn.",
+  "van_de": "Chưa mở được Sheet và dữ liệu thật từ phiên này nên chưa đối chiếu từng đơn",
+  "giai_phap": "Hỏi chủ dự án cách Sheet tính rồi làm theo, nhờ xem lại sau khi lên bản",
+  "loai_vd": "gioi_han",
+  "phieu": {
+   "muc_tieu": "Doanh số CRM khớp cách tính của Sheet",
+   "pham_vi": "Ô Doanh số và các số tính từ nó, ngày đi đơn",
+   "phai": [
+    "Giữ đơn hoàn, bỏ đơn hủy",
+    "Đơn hoàn không bị trừ hai lần"
+   ],
+   "khong": [
+    "Đổi số ở Báo cáo, bảng từng sale",
+    "Sửa Sheet"
+   ],
+   "xong": [
+    "Đơn chuyển sang Hoàn hàng thì doanh số giữ nguyên, chuyển sang Hủy thì giảm"
+   ],
+   "vi_du": "Đơn 500.000đ bị hoàn: doanh số giữ nguyên, ô ghi rõ gồm 500k đã hoàn"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T16:31"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần tính, quyền và các màn, do phiên chính làm",
+    "ket_qua": "xong, bài kiểm đạt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "hai lượt kiểm riêng: đọc mã, dựng dữ liệu, bấm màn ở 1280 và 390",
+    "ket_qua": "lượt đầu hoa hồng khớp tính tay ở mọi màn, lượt sau mục Cài đặt và quyền chạy đúng; các lỗi tìm ra đã sửa, phiên chính thử lại"
+   }
+  ]
+ },
+ {
+  "id": "qt-0201-chuong-cap-nhat",
+  "luc": "2027-01-02T16:39",
+  "phien": "Cloud 02/01, qt, tỷ lệ hoàn theo kỳ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-hoan-theo-ky",
+  "tk": "qt",
+  "tt": "cho_len",
+  "duyet": [],
+  "ban": "15.9",
+  "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
+  "bai_hoc": "Không có",
+  "nhom": "tinh_nang",
+  "hoi": "Chuông thông báo về cập nhật phần mềm đổi chuông khác đi cho đỡ lẫn với các chuông thông báo khác",
+  "ket_qua": "Tin cập nhật phần mềm kêu ba nốt trầm, chậm. Có nút nghe thử hai tiếng ở Cách nhận.",
+  "van_de": "Khi đã đóng CRM thì tiếng do máy người dùng quyết định, trang web không đổi được",
+  "giai_phap": "Đổi tiếng khi CRM đang mở, ghi rõ giới hạn trong hướng dẫn",
+  "loai_vd": "gioi_han",
+  "phieu": {
+   "muc_tieu": "Nghe chuông là biết tin cập nhật phần mềm hay việc cần làm",
+   "pham_vi": "Tiếng báo trong CRM",
+   "phai": [
+    "Tin lên bản, bản chờ duyệt kêu tiếng riêng",
+    "Nghe thử được"
+   ],
+   "khong": [
+    "Đổi tiếng của khách, đơn, việc",
+    "Giảm độ gấp của tin lên bản hỏng"
+   ],
+   "xong": [
+    "Hai tiếng khác nhau khi bấm nghe thử"
+   ],
+   "vi_du": "CRM đã lên bản 15.9: ba nốt trầm đi xuống thay cho ting ting"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T16:39"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần tính, quyền và các màn, do phiên chính làm",
+    "ket_qua": "xong, bài kiểm đạt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "hai lượt kiểm riêng: đọc mã, dựng dữ liệu, bấm màn ở 1280 và 390",
+    "ket_qua": "lượt đầu hoa hồng khớp tính tay ở mọi màn, lượt sau mục Cài đặt và quyền chạy đúng; các lỗi tìm ra đã sửa, phiên chính thử lại"
+   }
+  ]
+ },
+ {
+  "id": "qt-0201-hoan-cai-dat",
+  "luc": "2027-01-02T16:52",
+  "phien": "Cloud 02/01, qt, tỷ lệ hoàn theo kỳ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-hoan-theo-ky",
+  "tk": "qt",
+  "tt": "cho_len",
+  "duyet": [],
+  "ban": "15.9",
+  "phat_sinh": "Người kiểm thấy lùi bản thì Dashboard hỏng vì đổi kiểu dữ liệu ở khóa cũ, đã chuyển sang khóa riêng",
+  "bai_hoc": "Tệp giao diện tải sau thì nghe đổi màn chạy sau lần vẽ, muốn chặn rời đi phải để nơi vẽ màn hỏi trước",
+  "nhom": "tinh_nang",
+  "hoi": "Phần ghi tỷ lệ hoàn chuyển vào phần cài đặt và thêm tính năng phân quyền cho ai mới được điều chỉnh số đó. Và lưu vào cài đặt theo từng kì",
+  "ket_qua": "Cài đặt có mục Tỷ lệ hoàn, mỗi kỳ một ô. Phân quyền có quyền Sửa tỷ lệ hoàn từng kỳ, lúc đầu chỉ Quản lý có. Dashboard chỉ ghi số đang dùng.",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "loai_vd": "",
+  "phieu": {
+   "muc_tieu": "Chỉ người được phép mới đổi được tỷ lệ hoàn, và đổi đúng kỳ",
+   "pham_vi": "Cài đặt, Phân quyền, Dashboard của Msmile",
+   "phai": [
+    "Mỗi kỳ một ô trong Cài đặt",
+    "Có quyền riêng, bật theo vai trò"
+   ],
+   "khong": [
+    "Cho người lên camp tự sửa khi chưa được cấp",
+    "Đổi quyền khác"
+   ],
+   "xong": [
+    "Vai trò chưa được cấp thì không thấy mục, gọi thẳng cũng bị chặn",
+    "Bật quyền là sửa được ngay"
+   ],
+   "vi_du": "Bật quyền cho vai Marketing thì người đó thấy Cài đặt, Tỷ lệ hoàn"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T16:30"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T17:13"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần tính, quyền và các màn, do phiên chính làm",
+    "ket_qua": "xong, bài kiểm đạt"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "hai lượt kiểm riêng: đọc mã, dựng dữ liệu, bấm màn ở 1280 và 390",
+    "ket_qua": "lượt đầu hoa hồng khớp tính tay ở mọi màn, lượt sau mục Cài đặt và quyền chạy đúng; các lỗi tìm ra đã sửa, phiên chính thử lại"
+   }
+  ]
+ }
+]
