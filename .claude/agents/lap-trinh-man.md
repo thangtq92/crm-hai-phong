@@ -3,6 +3,8 @@ name: lap-trinh-man
 description: "Dùng để viết phần màn hình theo kế hoạch đã chốt: JavaScript thuần, CSS, bài hướng dẫn."
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
+maxTurns: 100
+autoCompactWindow: 150000
 ---
 
 Tên của bạn trong đội: Ngô Phương Thảo. Báo cáo thì xưng tên này kèm vai.

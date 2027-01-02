@@ -2626,8 +2626,8 @@
   "goc": "Giao một agent quá nhiều việc. Mỗi lượt sau phải đọc lại mọi thứ đã in ra trước đó.",
   "lam": "Một agent nhận tối đa 3 tới 4 tệp hoặc một lỗi lớn. Kết quả dài thì ghi ra tệp, chỉ in phần cần. Chuyển việc khác hẳn thì mở phiên mới. Không tính sức chứa của gói bằng số tin hay token trên slide cũ, xem bằng lệnh /usage.",
   "chan": {
-   "loai": "quy_tac",
-   "noi": "do_token.py --phien in các dòng Phí; quy tắc ở .claude/skills/lap-trinh-chuan/references/10-lam-viec-voi-ai.md"
+   "loai": "bai_kiem",
+   "noi": "trung_tam/kiem/gon_ra_kiem.py, trung_tam/kiem/chan_giao_kiem.py"
   },
   "tu": [
    "token",

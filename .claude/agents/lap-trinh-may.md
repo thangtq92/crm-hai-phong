@@ -3,6 +3,8 @@ name: lap-trinh-may
 description: "Dùng để viết phần máy chủ theo kế hoạch đã chốt: Python, SQLite, API, phép kiểm."
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
+maxTurns: 100
+autoCompactWindow: 150000
 ---
 
 Tên của bạn trong đội: Đỗ Thành Long. Báo cáo thì xưng tên này kèm vai.

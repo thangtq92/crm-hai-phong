@@ -44,6 +44,9 @@ with tempfile.TemporaryDirectory() as d:
             f.write(p)
     ok('dẫn tới tệp phiếu đủ thì được giao, tệp thiếu thì bị chặn', chay(goi(f'Đọc và làm theo {d}/du.md'))[0] == 0 and chay(goi(f'Đọc và làm theo {d}/thieu.md'))[0] == 2)
 ok('dẫn tới tệp không có thật thì bị chặn', chay(goi('Đọc và làm theo /khong/co/that.md'))[0] == 2)
+nhieu = [f'Sửa trung_tam/t{i}.py' for i in range(9)]
+ok('phiếu ôm quá 8 tệp mã thì bị chặn, bảo chia nhỏ', (r := chay(goi(phieu({**DU, 'phai': nhieu}))))[0] == 2 and 'Chia thành nhiều phiếu' in r[1])
+ok('đúng 8 tệp, hoặc tệp chỉ nằm ở mục cấm đụng, thì được giao', chay(goi(phieu({**DU, 'phai': nhieu[:8]})))[0] == 0 and chay(goi(phieu({**DU, 'khong': nhieu})))[0] == 0)
 luc = time.time()
 ok('lệnh dài một chuỗi liền không làm chốt chạy quá hạn 10 giây', chay(goi('a' * 200_000))[0] == 2 and time.time() - luc < 3)
 ok('agent chỉ tra cứu thì không cần phiếu', chay(goi('Tìm chỗ tính hoa hồng', 'Explore'))[0] == 0)

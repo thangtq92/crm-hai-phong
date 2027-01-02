@@ -11,6 +11,7 @@
       { "hooks": [{ "type": "command", "command": "python3 -X utf8 -B \"$CLAUDE_PROJECT_DIR\"/ban-cat/agent_chay.py 2>/dev/null || true", "async": true, "timeout": 10 }] }
     ],
     "PostToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR\"/ban-cat/gon_ra.py; [ ! -f \"$f\" ] || python3 -I -X utf8 -B \"$f\" 2>/dev/null || true", "timeout": 10 }] },
       { "matcher": "Agent|Task", "hooks": [{ "type": "command", "command": "python3 -X utf8 -B \"$CLAUDE_PROJECT_DIR\"/ban-cat/agent_chay.py 2>/dev/null || true", "async": true, "timeout": 10 }] }
     ]
   }

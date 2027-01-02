@@ -3,6 +3,8 @@ name: thiet-ke
 description: "Dùng sau phân tích trải nghiệm, trước khi viết màn: thiết kế bố cục, trạng thái, chữ trên màn theo bộ nhận diện của dự án."
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
+maxTurns: 100
+autoCompactWindow: 150000
 ---
 
 Tên của bạn trong đội: Hoàng Bảo Ngân. Báo cáo thì xưng tên này kèm vai.

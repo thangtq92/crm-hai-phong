@@ -75,6 +75,9 @@ with May(8763) as m:
     chan = cd['hooks'].pop('PreToolUse')  # chốt phiếu chuẩn, cố ý chặn: chỉ đúng một lệnh này, hành vi kiểm ở chan_giao_kiem.py
     kt('hook được chặn phiên chỉ có một: chốt phiếu chuẩn trước khi giao agent', [(g['matcher'], [h['command'] for h in g['hooks']]) for g in chan] == [
         ('Agent|Task', ['f="$CLAUDE_PROJECT_DIR"/ban-cat/chan_giao.py; [ ! -f "$f" ] || python3 -X utf8 -B "$f"'])], chan)
+    gon = cd['hooks']['PostToolUse'].pop(0)  # rút gọn kết quả lệnh: phải chạy trước khi kết quả vào phiên nên không chạy nền, hành vi kiểm ở gon_ra_kiem.py
+    kt('hook rút gọn kết quả lệnh: đúng một lệnh, hỏng thì bỏ qua, không chặn phiên', (gon['matcher'], [h['command'] for h in gon['hooks']]) == (
+        'Bash', ['f="$CLAUDE_PROJECT_DIR"/ban-cat/gon_ra.py; [ ! -f "$f" ] || python3 -I -X utf8 -B "$f" 2>/dev/null || true']), gon)
     lenh = [h for k in cd['hooks'].values() for g in k for h in g['hooks']]
     kt('hook khai đúng sự kiện, chạy nền, không chặn phiên', set(cd) == {'$schema', 'hooks'} and set(cd['hooks']) == {'SubagentStart', 'SubagentStop', 'PostToolUse'} and cd['hooks']['PostToolUse'][0]['matcher'] == 'Agent|Task' and all(h['async'] is True and h['command'].endswith('|| true') and 'ban-cat/agent_chay.py' in h['command'] for h in lenh))
     if os.name != 'nt':

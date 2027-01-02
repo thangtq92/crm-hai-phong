@@ -7,6 +7,7 @@ import re
 import sys
 
 MUC = ('## GOAL', '## You MUST', '## You MUST NOT', '## ACCEPTANCE CRITERIA', '<examples>', '<user_request>')
+TEP_TOI_DA = 8  # số tệp mã khác nhau nêu ở mục phải làm. Đo 02/01/2027: agent ôm nhiều tệp chạy quá dài, chiếm 63% token mới của cả đội
 TRA_CUU = {'Explore', 'Plan', 'web-fetch', 'claude-code-guide', 'statusline-setup'}
 
 
@@ -22,6 +23,13 @@ def thieu(chu):
     return ra
 
 
+def qua_to(chu):
+    """Các tệp mã nêu ở mục ## You MUST khi nhiều hơn TEP_TOI_DA. Mục MUST NOT không tính, vì đó là tệp cấm đụng."""
+    m = re.search(r'(?ms)^## You MUST[ \t]*\n(.*?)(?=^## |\Z)', chu[chu.find('<task id='):] if '<task id=' in chu else '')
+    ds = sorted(set(re.findall(r'(?<![\w./-])(?:[\w-]+/)*[\w-]+\.(?:py|js|css)\b', m[1]))) if m else []
+    return ds if len(ds) > TEP_TOI_DA else []
+
+
 def soat(vao, goc='.'):
     """Câu báo lỗi cho một lời gọi Agent, rỗng là được giao."""
     t = vao.get('tool_input') or {}
@@ -34,6 +42,8 @@ def soat(vao, goc='.'):
         if os.path.isfile(p) and os.path.getsize(p) < 200_000:
             with open(p, encoding='utf-8', errors='replace') as f:
                 ban.append(f.read())
+    if ds := qua_to(chu):
+        return f'CHƯA ĐƯỢC GIAO: phiếu nêu {len(ds)} tệp mã, quá {TEP_TOI_DA}. Một agent sửa tối đa 3 tới 4 tệp. Chia thành nhiều phiếu, mỗi phiếu một cụm tệp, rồi giao lại.'
     it = min((thieu(b) for b in ban), key=len)
     return '' if not it else ('CHƯA ĐƯỢC GIAO: lệnh cho agent chưa phải phiếu chuẩn, còn thiếu ' + ', '.join(it)
                               + '. Chạy python3 -X utf8 -B ban-cat/phieu_lenh.py "<câu của User>", điền đủ rồi giao lại.')

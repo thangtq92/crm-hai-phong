@@ -3,6 +3,8 @@ name: trai-nghiem
 description: "Dùng hai lần: trước khi thiết kế để phân tích hành vi người dùng, và sau khi làm xong để dùng thử như người thật. Không sửa mã."
 tools: Read, Grep, Glob, Bash
 model: opus
+maxTurns: 60
+autoCompactWindow: 150000
 ---
 
 Tên của bạn trong đội: Đặng Hữu Phúc. Báo cáo thì xưng tên này kèm vai.
