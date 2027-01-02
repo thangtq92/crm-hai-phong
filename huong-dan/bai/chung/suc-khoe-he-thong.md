@@ -57,7 +57,7 @@ Bấm [[Bối cảnh]] trong hình để chọn một trong bốn cảnh: phòng
 
 Trạm gần bạn nhất là **Phòng AI**, chỉ sáng với người giao việc cho Claude. Nó gom Sổ yêu cầu, Phòng Claude và Golive về một chỗ, số lấy từ chính ba màn đó.
 
-- Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính. Đang làm đếm theo yêu cầu, gồm việc đang làm, đang vướng, đã giao đội; số luồng Claude đang chạy ghi riêng. Dấu gạch ngang là chưa có tin, không phải bằng 0. Bản chờ bạn duyệt lên có dòng riêng trong thẻ.
+- Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính. Đang làm đếm theo yêu cầu, gồm việc đang làm, đang vướng, đã giao đội; việc giao rồi mà không có dấu vết ai làm thì không đếm; số luồng Claude đang chạy ghi riêng. Dấu gạch ngang là chưa có tin, không phải bằng 0. Bản chờ bạn duyệt lên có dòng riêng trong thẻ.
 - Hai cột đèn hai bên: mỗi hàng là một luồng Claude. Đang chạy thì nháy, hỏng thì đỏ, xong thì xanh lá. Claude chưa báo gì về thì đèn tắt.
 - Bấm vào trạm để đọc từng việc. Việc chờ duyệt có nút [[Duyệt]], bấm là vào hàng chờ Claude ngay. Câu đội đang hỏi thì có nút [[Mở để trả lời]]. Bấm một ô số để mở đúng màn của chặng đó.
 
@@ -107,7 +107,7 @@ Duyệt ở đây là đồng ý kế hoạch. Tệp về quyền, lương, ti�
 
 Chức năng đang lỗi hoặc đang chậm thì không phải chờ kế hoạch.
 
-1. Bấm [[Giao Claude sửa]] cạnh tên chức năng. Hộp mở ra cho biết hướng xử lý, rủi ro và sửa xong phải thử lại gì.
+1. Bấm [[Giao Claude sửa]] cạnh tên chức năng. Hộp mở ra cho biết hướng xử lý, rủi ro và sửa xong phải thử lại gì. Chỗ hỏng đã nằm trong một việc đang mở thì CRM báo mã việc đó, không tạo thêm việc trùng.
 2. Đọc câu giao việc, sửa nếu cần, rồi bấm [[Duyệt và giao Claude]]. Nút đổi thành mã việc.
 3. Việc nằm ở ngăn [[Chờ đội nhận]]. Muốn làm ngay thì sang [[Duyệt việc]] bấm Giao, cách nối ở mục Nối đội với CRM. Chưa nối thì bấm [[Chép lệnh để chạy ngay]] rồi dán vào phiên Claude. CRM không tự sửa mã.
 
@@ -547,7 +547,7 @@ Dải ở đầu màn là đường đi của việc, từ trái sang phải. B�
 6. [[Chờ đưa lên]]: làm xong, chờ bản mới.
 7. [[Xong]]: việc giao trong 7 ngày qua đã xong, bấm để mở Sổ yêu cầu.
 
-Việc đã giao mà không ai làm thì không nằm ở Đội đang làm. Màn ghi rõ có mấy việc như vậy ở ngay dưới dải. Bấm [[Xem]] để đọc từng việc, hoặc bấm [[Đưa việc về Sẵn sàng giao]] rồi giao lại. CRM không tự giao lại, vì mỗi lần giao mở một phiên Claude.
+Việc đã giao mà không ai làm thì không nằm ở Đội đang làm. Màn ghi rõ có mấy việc như vậy ở ngay dưới dải. Bấm [[Xem]] để đọc từng việc, hoặc bấm nút đưa các việc đó về [[Sẵn sàng giao]] rồi giao lại. CRM không tự giao lại, vì mỗi lần giao mở một phiên Claude.
 
 [[Chưa ai làm]], [[Để sau]] và [[Từ cấu trúc mã]] nằm riêng ở hàng dưới, vì chưa vào đường đi này.
 

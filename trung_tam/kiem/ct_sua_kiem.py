@@ -87,6 +87,16 @@ with May(8769) as m:
     kt('giao xong có mã, vào thẳng ngăn Chờ đội nhận, báo chưa có khóa đọc', g[0] == 200 and g[1]['khoa_doc'] is False and any(x['id'] == g[1]['id'] for x in q.get(D + '?tt=hang&moi=50')[1]['ds']), g)
     lai = q.post(A + '/sua', than)
     kt('giao lần nữa thì báo mã cũ', lai[0] == 409 and g[1]['ma'] in lai[1]['loi'], lai)
+    # Ca thật 02/01/2027: một đường hỏng giao thành bốn việc ở bốn màn. Dựng hai màn cùng chạy qua GET /api/toi
+    viec_ = {f"tt|{f['id']}": [c.split(',')[0] for v_ in xem(q, 'cn', f"tt|{f['id']}")[1]['viec'] for c in v_['cho']] for f in dung}
+    hai = [k for k, c in viec_.items() if c == ['GET /tt/api/toi']][:2]
+    gui_ = lambda mu: q.post(A + '/sua', {'loai': 'cn', 'muc': mu, 'hoi': xem(q, 'cn', mu)[1]['hoi'], 'uu': 1})  # noqa: E731
+    mot, hai_ = gui_(hai[0]), gui_(hai[1])
+    kt('chỗ hỏng đã nằm trong việc đang mở thì màn khác không giao thành việc thứ hai', mot[0] == 200 and hai_[0] == 409 and mot[1]['ma'] in hai_[1]['loi'], (hai, mot, hai_))
+    q.post(D, {'viec': 'dat', 'ids': [mot[1]['id']], 'tt': 'loai'})
+    sau = gui_(hai[1])
+    kt('việc trước bị loại trừ thì giao được', sau[0] == 200, sau)
+    q.post(D, {'viec': 'dat', 'ids': [sau[1]['id']], 'tt': 'loai'})
     kt('màn biết mục nào đã giao', q.get(A + '/sua')[1]['da']['cn:' + muc]['ma'] == g[1]['ma'])
     kt('lấy được lệnh cho Claude', g[1]['ma'] in q.post(D, {'viec': 'gui', 'ids': [g[1]['id']]})[1]['chu'])
     q.post(D, {'viec': 'dat', 'ids': [g[1]['id']], 'tt': 'loai'})
