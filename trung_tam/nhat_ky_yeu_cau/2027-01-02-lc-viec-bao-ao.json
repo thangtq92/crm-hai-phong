@@ -609,9 +609,9 @@
   "id": "lc-0201-ban-15-1",
   "luc": "2027-01-02T08:11",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Làm nốt các việc báo ảo: lỗi hỏng, chậm và ba màn Tìm chức năng, Chi phí AI và GitHub, Bảng tính năng",
-  "ket_qua": "Mở Việc hôm nay, Lịch, Dashboard không chờ người đang lưu. Bỏ ảnh không báo lỗi. Kiểm lại trả lời trong 10 giây. Có tìm chức năng bằng lời thường, thẻ Chi phí, bảng tính năng theo dự án.",
+  "ket_qua": "Mở Việc hôm nay, Lịch, Dashboard không chờ người đang lưu. Bỏ ảnh không báo lỗi. Kiểm lại trả lời trong 10 giây. Có tìm chức năng bằng lời thường, thẻ Chi phí, bảng tính năng theo dự án. Trang chính chạy bản 15.5 từ khoảng 16:42.",
   "loai_vd": "loi",
   "van_de": "Ghép với bản 15.0 có 7 tệp chồng nhau. Câu tìm lạ chỉ đúng dòng đầu khoảng một nửa tới hai phần ba. Chưa thử với GitHub và hóa đơn thật. GitHub báo hỏng ba bài kiểm: hai bài cùng dựng một thư mục hướng dẫn, một bài báo nhầm vì chữ trong Sổ.",
   "giai_phap": "Chỗ bản 15.0 đã làm tốt hơn thì giữ bản đó. Câu tìm còn trượt ghi trong tim_cau_kiem.py để bổ sung dần. Hướng dẫn dựng ở thư mục tạm rồi đổi tên, bài kiểm chỉ xét dòng vừa thêm.",
@@ -644,10 +644,10 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T16:42"
    }
   ],
-  "xong_luc": "",
+  "xong_luc": "2027-01-02T16:42",
   "agent": [
    {
     "ma": "lap-trinh-may",
