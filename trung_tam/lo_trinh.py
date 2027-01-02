@@ -121,7 +121,7 @@ def _gop(ds):
         d = min(g['ds'], key=lambda x: UU_TIEN.index(x['tt']))
         if len(g['ds']) > 1:
             co = max((x for x in g['ds'] if x.get('phien')), key=lambda x: (x.get('nhan', '')[:1].isdigit(), x.get('nhan', '')), default={})  # phiên đã đọc việc gần nhất, để cả nhóm không bị coi là chưa ai làm
-            d = {**d, 'luc_moi': max(max(x['luc'], x.get('tu', '')) for x in g['ds']), 'co_chep': any(x['tt'] == 'gui' and not x.get('phien') for x in g['ds']), 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': co['phien'], 'nhan': co.get('nhan', '')} if co else {}),
+            d = {**d, 'luc_moi': max(max(x['luc'], x.get('tu', ''), x.get('luc_moi', '')) for x in g['ds']), 'co_chep': any(x['tt'] == 'gui' and not x.get('phien') for x in g['ds']), 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': co['phien'], 'nhan': co.get('nhan', '')} if co else {}),
                  'phan': [{'ma': x['ma'], 'noi': x['noi'], 'chu': (x.get('kq') or x['chu'])[:200], 'luc': x['luc'], 'ten_tt': x.get('ten_tt') or DANG[x['tt']]} for x in g['ds']]}
         ra.append(d)
     return [{k: v for k, v in d.items() if k != 'kq'} for d in ra]
@@ -136,6 +136,7 @@ def _mo():
     muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,nhan,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
     het = Y._da_xong() | dang_lam
     o_du_an = yc_tl_ghi.ids()  # đã duyệt thì nhân sự AI làm ở dự án, không vào hàng của đội phần mềm
+    vet = {r['id']: max(r['gui'], r['nhan'] if r['nhan'][:1].isdigit() else '') for r in muc if r['tt'] == 'gui'}  # lúc giao, lúc đội đọc của yêu cầu, kể cả yêu cầu không hiện vì dòng sổ đã đại diện
     muc = [r for r in muc if r['id'] not in het and not (r['tt'] in ('hang', 'gui') and r['id'] in o_du_an)]
     # dòng Chờ bạn làm cho một yêu cầu còn mở ở Duyệt việc: đội đang cầm mà hỏi lại thì giữ dòng sổ, còn lại quyết định nằm ở Duyệt việc
     cua, bo_so, bo_muc = {r['id']: r['tt'] for r in muc}, set(), set()
@@ -147,7 +148,8 @@ def _mo():
     muc = [r for r in muc if r['id'] not in bo_muc]
     # dòng Chờ bạn đã lấy sang Duyệt việc, kể cả đã loại trừ, thì quyết định nằm ở đó
     da_co = {r['khoa'][3:] for r in nen.db().execute("SELECT khoa FROM yc_muc WHERE khoa LIKE 'so:%' LIMIT ?", (TOI_DA_MUC,))}
-    ds = [{'tt': d['tt'], 'chu': d['hoi'], 'kq': d.get('ket_qua'), 'luc': d['luc'], 'noi': 'so', 'ma': d['id'], 'cac_ma': d.get('duyet', []), 'tu': max([d['luc'], *(b['luc'] for b in d.get('tien_trinh', []) if b.get('luc'))])}
+    ds = [{'tt': d['tt'], 'chu': d['hoi'], 'kq': d.get('ket_qua'), 'luc': d['luc'], 'noi': 'so', 'ma': d['id'], 'cac_ma': d.get('duyet', []), 'tu': max([d['luc'], *(b['luc'] for b in d.get('tien_trinh', []) if b.get('luc'))]),
+           **({'luc_moi': m} if (m := max((vet.get(int(i[3:]), '') for i in d.get('duyet', [])), default='')) else {})}
           for d in so if d['tt'] in DANG or d['id'] not in da_co and d['id'] not in bo_so]
     ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {}), **({'phien': r['phien'], 'nhan': r['nhan']} if r['phien'] else {'ten_tt': CHEP} if r['tt'] == 'gui' else {})} for r in muc]
     ds, xep = _gop(ds), list(DANG) + list(SAP)

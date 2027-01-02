@@ -113,15 +113,17 @@ def bo_do(v, nhanh, ma):
     if v['ngan'] not in ('dang', 'chep') or v['song']:
         return v
     n = nhanh.get(v['ma'], '')
+    cua_so = {nhanh[i] for i in (v['ma'], *v.get('cac_dong', ())) if nhanh.get(i)}
+    ma_yc = '|'.join(m.lower() for m in {*v.get('cac_ma', ()), *([v['ma']] if v['noi'] == 'duyet' else ())})
     if ma is None and (n.startswith(('viec/', 'claude/')) or v.get('phien') and not vang):
         return v
-    cua = [g[:16] for t, g in (ma or {}).items() if t == n or v['noi'] == 'duyet' and re.search(rf"-{v['ma'].lower()}(?:-|$)", t)]
+    cua = [g[:16] for t, g in (ma or {}).items() if t in cua_so or ma_yc and re.search(rf'[/-](?:{ma_yc})(?:-|$)', t)]  # mọi mã của dòng gộp, không chỉ mã đứng đầu
     tin = max([max(v['tin'], v['tu'], v.get('luc_moi', ''))[:16], *cua])
     han = yc_nhan.HAN if vang and not cua else BO * 60
     if tin >= _lui(han):
         return v
     ghi = 'Đã giao nhưng chưa thấy đội làm gì' if vang and not cua else 'Đã chép lệnh nhưng chưa thấy ai làm' if v['ngan'] == 'chep' else f'Quá {BO} giờ không có phần mã hay tin mới'
-    if v['noi'] == 'duyet' and any(t.startswith('claude/') and t != n and t not in nhanh.values() and not re.search(r'-yc-\d', t) and g[:16] >= _lui(BO * 60) for t, g in (ma or {}).items()):
+    if v['noi'] == 'duyet' and any(t.startswith('claude/') and t != n and t not in nhanh.values() and not re.search(r'[/-]yc-\d', t) and g[:16] >= _lui(BO * 60) for t, g in (ma or {}).items()):
         ghi += '. Có phiên Claude vừa đẩy mã mà không ghi làm việc nào, mở phiên xem trước khi đưa về'
     return v | {'ngan': 'bo', 'ten_tt': 'Chưa ai làm', 'tu': tin, 'tin': tin, 'ghi': ghi}
 

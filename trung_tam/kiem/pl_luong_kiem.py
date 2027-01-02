@@ -190,6 +190,12 @@ with May(0) as m:
     c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(60),))
     kt('hai việc trùng câu, một việc mới chép lệnh một giờ: còn trong hạn 3 giờ', next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'] != 'bo')
     c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(26 * 60),))
+    day_ = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    kq = []
+    for i in (77121, 77122):
+        dat_ma(nhanh={f'viec/lc-x-yc-{i}': {'sha': 'a', 'hon': 1, 'luc': day_}})
+        kq.append(next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'])
+    kt('hai việc trùng câu: nhánh của việc nào vừa đẩy mã thì cả dòng cũng là đang làm', kq == ['dang'] * 2, kq)
     ghi_ = lambda: next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ghi']  # noqa: E731
     phien_ = lambda t: c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, json.dumps(json.loads(ma_co(nhanh={})) | {'phien': {t: {'sha': 'x', 'luc': luc(5)}}})))  # noqa: E731
     phien_('claude/sua-yc-5-abc')
@@ -205,6 +211,15 @@ with May(0) as m:
     S.doc = lambda: [d_('qt-cu-lau', 40 * 60), d_('lc-phien', 40 * 60, 'claude/phien-dang-lam'), d_('lc-phien-cu', 40 * 60, 'claude/phien-cu'), d_('qt-moi-day', 90), d_('qt-co-nhanh', 40 * 60, 'viec/qt-co-nhanh')]
     c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, json.dumps(json.loads(ma_co(nhanh={'viec/qt-co-nhanh': {'sha': 'a', 'hon': 1, 'luc': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')}})) | {'phien': {'claude/phien-dang-lam': {'sha': 'b', 'luc': luc(30)}, 'claude/phien-cu': {'sha': 'b', 'luc': ''}}})))
     kq = {v['ma']: v['ngan'] for v in L.gan(LT._mo()) if v['noi'] == 'so'}
+    S.doc = lambda: [d_('qt-thay-yc', 40 * 60) | {'duyet': ['YC-77130']}]
+    c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,gui,phien) VALUES(77130,'pl77130','tay','Việc sổ làm thay','gui',?,?,'https://claude.ai/code/session_01Thay')", (luc(3000), luc(2)))
+    thay_ = [L.gan(LT._mo())[0]['ngan']]
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77130', (luc(900),))
+    thay_.append(L.gan(LT._mo())[0]['ngan'])
+    c.execute('UPDATE yc_muc SET nhan=? WHERE id=77130', (luc(5),))
+    thay_.append(L.gan(LT._mo())[0]['ngan'])
+    c.execute('DELETE FROM yc_muc WHERE id=77130')
+    kt('dòng sổ làm cho một yêu cầu: tính cả lúc giao, lúc đội đọc của yêu cầu đó', thay_ == ['dang', 'bo', 'dang'], thay_)
     S.doc = so_that
     nen.nha()
     kt('dòng sổ đang làm: cũ thì Chưa ai làm, mới có tin hoặc nhánh còn đẩy mã thì vẫn đang làm', kq == {'qt-cu-lau': 'bo', 'lc-phien': 'dang', 'lc-phien-cu': 'bo', 'qt-moi-day': 'dang', 'qt-co-nhanh': 'dang'}, kq)
@@ -285,7 +300,7 @@ with May(0) as m:
         so_loi.BAN = ''
         ds = {v['ma']: v for v in V.gom() if v['ngan'] != 'ma'}
         kt('có ở cả sổ lẫn Duyệt việc thì một dòng; một dòng làm cho hai yêu cầu có đủ mã', set(ds) == {'lc-1-hai', 'lc-1-hoi', 'YC-4', 'lc-1-len', 'lc-1-vuong', 'YC-5', 'YC-6'} and ds['lc-1-hai']['cac_ma'] == ['YC-1', 'YC-2'], set(ds))
-        kt('mỗi việc đúng ngăn của nó', {k: v['ngan'] for k, v in ds.items()} == {'lc-1-hai': 'bo', 'lc-1-hoi': 'duyet', 'YC-4': 'san', 'lc-1-len': 'len', 'lc-1-vuong': 'vuong', 'YC-5': 'chep', 'YC-6': 'sau'}, {k: v['ngan'] for k, v in ds.items()})
+        kt('mỗi việc đúng ngăn của nó', {k: v['ngan'] for k, v in ds.items()} == {'lc-1-hai': 'dang', 'lc-1-hoi': 'duyet', 'YC-4': 'san', 'lc-1-len': 'len', 'lc-1-vuong': 'vuong', 'YC-5': 'chep', 'YC-6': 'sau'}, {k: v['ngan'] for k, v in ds.items()})
         kt('sổ ghi đang làm mà không có nhịp thì không tính là có tin', not ds['lc-1-hai']['song'] and ds['lc-1-hai']['tin'] and luc(543)[:16] <= ds['lc-1-hai']['tu'] <= luc(540)[:16], ds['lc-1-hai'])
         c.execute("INSERT INTO pc_phien VALUES('px','x','chay',1,0,1,?,?)", (luc(), luc()))
         c.executemany("INSERT INTO pc_luong VALUES('px',?,?,'viet',?,?,'')", [('a', 'Làm YC-2', luc(3), luc(3)), ('b', 'Làm YC-50', luc(3), luc(3)), ('lc-1-vuong', 'Gỡ vướng', luc(3), luc(3)), ('d', 'Đội tự nhận YC-4', luc(3), luc(3)), ('e', 'Lượt cũ của YC-5', luc(600), luc(600))])
