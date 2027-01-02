@@ -662,11 +662,12 @@
   "loi/web/js/dv-yeu-cau.js": "6d2e55ad869c"
  },
  "phong-marketing-va-media": {
-  "trung_tam/nv_ai_giao.py": "4d38bedd378e",
+  "trung_tam/nv_ai_giao.py": "a58fe96c8c2e",
   "trung_tam/nv_ai_tin.py": "09fcd6afdb79",
+  "trung_tam/nv_ai_chuong.py": "4b27836d58af",
   "trung_tam/nv_ai_diem.py": "6e49770f4f6b",
   "trung_tam/nv_ai_phu_trach.py": "edc628b3614f",
-  "trung_tam/nv_ai_nhan.py": "fcd0c256e28a",
+  "trung_tam/nv_ai_nhan.py": "8c7e25798b52",
   "trung_tam/web/js/trao-doi-ve.js": "d0db2dc5ba8d",
   "trung_tam/mkt_gop.py": "60d298c90bcd",
   "trung_tam/web/js/loc-da.js": "1cfce52dc967",
@@ -1041,9 +1042,10 @@
   "trung_tam/web/js/yc-nv.js": "cada98edd7f2"
  },
  "trao-doi-noi-bo": {
-  "trung_tam/nv_ai_giao.py": "4d38bedd378e",
+  "trung_tam/nv_ai_giao.py": "a58fe96c8c2e",
   "trung_tam/nv_ai_tin.py": "09fcd6afdb79",
-  "trung_tam/nv_ai_nhan.py": "fcd0c256e28a",
+  "trung_tam/nv_ai_chuong.py": "4b27836d58af",
+  "trung_tam/nv_ai_nhan.py": "8c7e25798b52",
   "trung_tam/nv_ai_nhom.py": "67a44f3e6aca",
   "trung_tam/xem_link.py": "4ff1742603a0",
   "trung_tam/trao_doi_link.py": "042f1a571bae",

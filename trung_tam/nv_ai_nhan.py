@@ -1,5 +1,5 @@
 """Nút Tôi nhận, Không nhận, Trả lại việc ở tin giao việc của đội AI. Chỉ người được giao bấm được, kiểm ở máy chủ. Giao ở nv_ai_giao.py."""
-from . import goi_thue, nen, nv_ai_chat as CHAT, nv_ai_diem as DV, nv_ai_phu_trach as PT, nv_ai_tin as TN, thong_bao
+from . import goi_thue, nen, nv_ai_chat as CHAT, nv_ai_chuong as CG, nv_ai_diem as DV, nv_ai_phu_trach as PT, nv_ai_tin as TN, thong_bao
 from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen, sua
 
 LY = 200  # chữ của lý do không nhận, trả lại
@@ -32,6 +32,7 @@ def tra_loi(uid, i, nhan, ly=''):
         phong = TN.viet(d, v, cuoi=f'{ten} nhận lúc {TN.gio(luc)}.' if nhan else f'{ten} {sao}. {TN.CHUA}', loai=3 if nhan else 2)
         ai = [r[0] for p in phong for r in d.execute("SELECT tk_id FROM tc_tv WHERE phong_id=? AND ra=''", (p,))]
     CHAT.danh_thuc(ai)
+    CG.soat(uid)
     if not nhan:
         thong_bao.bao('viec_cham', DV.nguoi_bao(), f"{ten} {sao.removesuffix(' này').removesuffix(' việc')}: {TN.cau(v, b)}", f'Lý do: {ly}', TN.CHON_NGUOI, 'Chọn người khác', 'Đội AI')
     return v | o

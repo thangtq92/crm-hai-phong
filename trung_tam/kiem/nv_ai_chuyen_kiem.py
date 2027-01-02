@@ -228,7 +228,7 @@ with May(8798) as m:
         luot(x)
     e = viec(x['khoa'])
     kt('đã nhận, về 0 rồi kẹt lại ba lần trong ngày: cùng việc, vẫn ghi đã nhận lúc cũ, không tin mới, không chuông', co == 'xong' and (e['id'], e['nhan'], e['lan'], e['tt'], e['tin']) == (d['id'], d['nhan'], d['lan'], 'lam', d['tin']) and len(tin(QC)) == n and so('SELECT COUNT(*) FROM tb_tin WHERE tai_khoan_id=?', A) == n2
-       and nd(e['tin'])['nd'].endswith(f"Người a nhận lúc {d['nhan'][11:16]}.") and nut(e['tin']) == 3, (d, e, nd(e['tin'])))
+       and nd(e['tin'])['nd'].endswith(f"Người a nhận lúc {d['nhan'][11:16]}.") and nut(e['tin']) == 3, (co, [(i, d[i], e[i]) for i in d if d[i] != e[i]], len(tin(QC)) - n, n2, [dict(r) for r in k.c.execute('SELECT id,loai,tieu FROM tb_tin WHERE tai_khoan_id=? ORDER BY id DESC LIMIT 3', (A,))], nd(e['tin'])))
     y = v('qc:da-mot:lai2', 2, 'camp nên tắt')
     luot(x, y)
     d = viec(y['khoa'])

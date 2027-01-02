@@ -1049,14 +1049,14 @@
     "luc": ""
    }
   ],
-  "ket_qua": "Tìm ra 97 lỗi: 1 nặng, 38 vừa, 58 nhẹ. Bảy luồng đang sửa.",
+  "ket_qua": "Tìm ra 114 điểm cần sửa: 1 nặng, 42 vừa, 71 nhẹ. Năm nhánh đã sửa xong đang kiểm chéo, ba nhánh còn sửa.",
   "van_de": "Nhiều màn tự viết điều kiện đếm riêng nên cùng một thứ ra hai số.",
   "giai_phap": "Dùng chung một chỗ tính. Chủ dự án đã chốt: việc lùi hạn tính theo hạn gốc; làm thêm ngày lễ trùng ngày nghỉ 300% sau khi kế toán xác nhận; camp đã duyệt mà sửa thì duyệt lại; không tự duyệt video của mình; đơn chờ xác nhận chuyển khoản để dòng riêng; đối tác đã chấm dứt vẫn trả khoản cũ.",
   "agent": [
    {
     "ma": "phan-tich-nghiep-vu",
     "viec": "rà lỗi tám nhóm",
-    "ket_qua": "97 lỗi"
+    "ket_qua": "114 điểm"
    },
    {
     "ma": "lap-trinh-may",
@@ -1180,6 +1180,76 @@
     "Không còn câu trái với mã"
    ],
    "vi_du": "Bài ghi ai duyệt giảm giá phải đúng với quyền trong mã"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-muoi-de-xuat",
+  "luc": "2027-01-02T12:11",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Đồng ý cả mười đề xuất.",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án duyệt",
+    "luc": "2027-01-02T12:11"
+   },
+   {
+    "ten": "Viết ba luồng",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm chéo",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Đã nhận lời duyệt, đang giao người làm.",
+  "van_de": "Mười chỗ hở về kiểm soát và số liệu mà sửa là đổi quyền, tiền, lương nên phải chờ chủ dự án.",
+  "giai_phap": "Làm theo đúng mười điều đã duyệt, mỗi điều có phép kiểm riêng, người khác kiểm lại trước khi lên.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết mười điều đã duyệt",
+    "ket_qua": "đang làm"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Mười luật kiểm soát chủ dự án đã duyệt chạy đúng trên CRM",
+   "pham_vi": "Dịch vụ, Msmile, đối tác, nhân sự Trung tâm, giá và kho",
+   "phai": [
+    "Báo cáo tuần gửi khách chỉ lấy số từ báo cáo tháng đã duyệt",
+    "Giám đốc Msmile xem được mẫu quảng cáo, không sửa",
+    "Trả hoa hồng đối tác cần người thứ hai xác nhận",
+    "Xóa khách Msmile giữ hội thoại Page tới hết hạn và ghi rõ lúc xóa",
+    "Nhân sự sửa giờ ca mình đang làm thì Chủ duyệt mới áp dụng",
+    "Nhân viên đã ghi nghỉ thì tự khóa sau ngày làm cuối, báo Chủ và Nhân sự",
+    "Đổi hàng thu thấp hơn tiền chênh phải có người duyệt, kèm lý do",
+    "Giá, phiếu nhập, chốt hồ sơ do người khác duyệt; chỉ có một người thì được tự duyệt, ghi nhật ký",
+    "Sửa hợp đồng, điều khoản đang chia thì về nội bộ",
+    "Điểm nhân sự tính đúng hạn theo hạn gốc từ tháng 01/2027"
+   ],
+   "khong": [
+    "Không đổi tháng đã chốt",
+    "Không khóa nhầm người nghỉ rồi đi làm lại",
+    "Không để dự án chỉ có một người duyệt bị kẹt"
+   ],
+   "xong": [
+    "Mỗi điều có phép kiểm hỏng trước, đạt sau",
+    "Kiểm chéo đạt",
+    "Trọn bộ và thử tấn công đạt"
+   ],
+   "vi_du": "Ghi ngày làm cuối 10/01 thì từ 11/01 tài khoản không đăng nhập được"
   }
  }
 ]

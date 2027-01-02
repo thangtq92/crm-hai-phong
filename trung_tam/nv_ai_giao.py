@@ -7,7 +7,7 @@ Chưa có người phụ trách thì mỗi đội mỗi ngày một tin đếm s
 import datetime as dt
 import json
 
-from . import kd_tu_giao, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_diem as DV, nv_ai_phong as PH, nv_ai_phu_trach as PT, nv_ai_tin as TN, thong_bao
+from . import kd_tu_giao, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_chuong as CG, nv_ai_diem as DV, nv_ai_phong as PH, nv_ai_phu_trach as PT, nv_ai_tin as TN, thong_bao
 from .nen import bay_gio, chen, ghi, hom_nay, lui_ngay, rows, sua
 
 GIO, NHIP = ('07:30', '21:00'), 600
@@ -83,29 +83,17 @@ def _gui_rieng(d, doi, i, n, ai, b, do, truoc, cuoi=TN.CHUA, loai=1):
     return T.ghi_tin(d, TP.phong_rieng(d, truong, ai), truong, TN.dau_giao(n, b._replace(mo=None), '', do, truoc) + '\n' + cuoi, chuyen=json.dumps(kem, ensure_ascii=False))[0]
 
 
-def _chuong_giao(doi, n, ai, b, do, tin):
-    """Chưa gửi ngay: nhiều việc cho một người trong một lượt thì _gui_chuong gộp thành một chuông."""
-    return ai, TN.cau(n, b._replace(mo=None)), f'Đo lúc {TN.gio(do)}. {TN.goi_y(n)}', tin, TN.ten_ai(CA.TRUONG[doi])
-
-
 def _gui_chuong(ds):
-    """Gửi sau ghi(). ds: hàm gửi, hoặc gói của _chuong_giao."""
+    """Gửi sau ghi(). ds: hàm gửi, hoặc (người, việc, lần giao); nhiều việc cho một người trong một lượt là một chuông."""
     theo = {}
     for c in ds:
         if callable(c):
             c()
         else:
-            theo.setdefault(c[0], []).append(c)
-    for ds in theo.values():
-        _gui_mot(ds)
-
-
-def _gui_mot(ds, gop=True):
-    """Một chuông cho các việc của cùng một người. gop: còn chuông chưa đọc trỏ vào cùng phòng chat thì dồn vào đó, không thêm dòng."""
-    (ai, viec, nd, tin, tu), n = ds[0], len(ds)
-    duong = TN.toi_tin(tin)
-    thong_bao.bao('viec_moi', [ai], f'{n} việc chờ bạn nhận' if n > 1 else f'Việc chờ bạn nhận: {viec}', '. '.join(c[1] for c in ds[:5]) + (f'. Và {n - 5} việc nữa.' if n > 5 else '.') if n > 1 else nd, duong, 'Mở chat', tu,
-                  gop='ai-viec:' + duong.split('&')[0] if gop else '', nhieu='{n} việc chờ bạn nhận', khoa=f'ai-ca-giao:{tin}.{n}', cong=n)
+            theo.setdefault(c[0], []).append(c[1:])
+    for ai, moi in theo.items():
+        CG.gui(ai, moi)
+    CG.soat()
 
 
 def _giao(d, doi, pid, n, cu, ai, b, luc, han):
@@ -141,7 +129,7 @@ def _giao(d, doi, pid, n, cu, ai, b, luc, han):
     if moi and trong and not TN.kin(n, b):
         nhom, truong = nen.one(d.execute('SELECT id,kieu,ten,da FROM tc_phong WHERE id=?', (pid,))), CHAT.tai_khoan(d, None)[CA.TRUONG[doi]]
         return lambda: trao_doi_chuong._bao_nhac({'id': truong, 'ten': TN.ten_ai(CA.TRUONG[doi])}, nhom, tin, [ai], '')
-    return _chuong_giao(doi, n, ai, b, do, rieng or tin)
+    return ai, i, o['lan']
 
 
 def _ngoai_nhom(d, doi, pid, v, n, b, luc):
@@ -156,8 +144,7 @@ def _ngoai_nhom(d, doi, pid, v, n, b, luc):
     sua(d, 'ai_ca', v['id'], {'tin_rieng': t})
     if TN.kin(n, b):
         TN.viet(d, v | {'tin_rieng': t}, mo=TN.duong_nhom(n, b, t))
-    goi = _chuong_giao(doi, n, v['nguoi'], b, do, t)
-    return lambda: _gui_mot([goi], False) if loai == 1 and not trong else None  # không dồn: chuông phải trỏ đúng vào tin riêng này
+    return (v['nguoi'], v['id'], v['lan']) if loai == 1 and not trong else lambda: None
 
 
 def _dem_chua_nguoi(d, doi, pid, thieu, vuong, b):
