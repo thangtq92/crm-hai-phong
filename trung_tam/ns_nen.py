@@ -33,8 +33,8 @@ _THUONG = {'vao': '08:30', 'ra': '17:30', 'nghi_tu': '12:00', 'nghi_den': '13:30
 CA_DAU = {str(i): dict(_THUONG) for i in range(1, 7)}  # thứ Hai tới thứ Bảy; Chủ hệ thống sửa lại theo công ty
 CHUC_DAU = (('Giám đốc', 1), ('Trưởng dự án', 2), ('Trưởng phòng', 2), ('Trưởng nhóm', 3), ('Nhân viên', 4), ('Thử việc', 5), ('Cộng tác viên', 5))
 PHONG_DAU = ('Marketing', 'Sale', 'Vận hành', 'Media', 'IT')
-CAI_DAT = {'phep_nam': 12, 'tham_nien': 5, 'phep_moc': [], 'mang_vp': [], 'chi_vp': False, 'nhac_hd': 30, 'bat_buoc': True, 'dd_bat': False, 'dd_phut': 10,
-           'kd_bat': True, 'kd_phut': 60, 'kd_thu': True, 'vp_phong': {}, 'danh_gia': {}, 'dg_tu': ''}  # bat_buoc: phải bấm Bắt đầu mới dùng được CRM. phep_moc: [[năm bắt đầu, phép năm, thâm niên]] tăng dần, trống là chưa đổi lần nào
+CAI_DAT = {'phep_nam': 12, 'tham_nien': 5, 'phep_moc': [], 'mang_vp': [], 'chi_vp': False, 'nhac_hd': 30, 'nhac_dd_bat': True, 'nhac_dd_phut': 20, 'dd_bat': False, 'dd_phut': 10,
+           'kd_bat': True, 'kd_phut': 60, 'kd_thu': True, 'vp_phong': {}, 'danh_gia': {}, 'dg_tu': ''}  # nhac_dd_*: nhắc nhẹ khi dùng CRM trong giờ làm mà chưa bấm Bắt đầu. Khóa cũ bat_buoc còn nằm trong kho thì không ai đọc nữa. phep_moc: [[năm bắt đầu, phép năm, thâm niên]] tăng dần, trống là chưa đổi lần nào
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS phong(id INTEGER PRIMARY KEY, ten TEXT NOT NULL UNIQUE, truong_id INTEGER, thu_tu INTEGER NOT NULL DEFAULT 100, an INTEGER NOT NULL DEFAULT 0);
@@ -70,6 +70,8 @@ CREATE INDEX IF NOT EXISTS ch_ngay ON cham(ngay, nv_id);
 -- Tạm dừng trong ngày công. den trống = đang dừng; đã kết thúc ngày thì coi như dừng tới lúc kết thúc
 CREATE TABLE IF NOT EXISTS tam_dung(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), ngay TEXT NOT NULL, tu TEXT NOT NULL, den TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS td_ngay ON tam_dung(ngay, nv_id);
+-- Ngày người này chọn Hôm nay không điểm danh: chỉ để thôi nhắc, không đụng công. Luật ở ns_nhac_cham.py
+CREATE TABLE IF NOT EXISTS khong_nhac(nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), ngay TEXT NOT NULL, luc TEXT NOT NULL, PRIMARY KEY(nv_id, ngay)) WITHOUT ROWID;
 -- trang_thai: cho | duyet | tu_choi | huy. duyet_boi = id tài khoản Trung tâm. so_ngay = số công nghỉ tính lúc gửi
 CREATE TABLE IF NOT EXISTS don(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), loai TEXT NOT NULL, tu TEXT NOT NULL, den TEXT NOT NULL, buoi TEXT NOT NULL DEFAULT '',
   gio_vao TEXT NOT NULL DEFAULT '', gio_ra TEXT NOT NULL DEFAULT '', phut INTEGER NOT NULL DEFAULT 0, so_ngay REAL NOT NULL DEFAULT 0, ly_do TEXT NOT NULL DEFAULT '', trang_thai TEXT NOT NULL DEFAULT 'cho',

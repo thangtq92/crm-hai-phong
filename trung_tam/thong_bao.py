@@ -58,7 +58,7 @@ LOAI = {
     'dv_rr': ('Dự án dịch vụ', 'Rủi ro, vấn đề tới hạn xử lý', '', 'canh', 'do', 'lam', 'Người xử lý', 0),
     'dv_bh': ('Dự án dịch vụ', 'Bài học chờ duyệt, tới ngày hỏi lại', 'Sau 30 ngày hỏi người nhận việc đã đổi quy trình chưa', 'viec', 'vang', 'lam', 'Người viết, người duyệt, người nhận việc đổi', 0),
     'dv_tc': ('Dự án dịch vụ', 'Trợ lý chuyên môn: có bài chờ duyệt, lượt bị hỏng', 'Báo khi các luồng làm xong hoặc có luồng dừng giữa chừng', 'nao', 'vang', 'lam', 'Người gửi, người duyệt của dự án', 0),
-    'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
+    'nhac_ca': ('Nhân sự', 'Nhắc kết thúc làm việc', 'Quá giờ tan 15 phút mà chưa bấm Kết thúc', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
     'diem_danh': ('Nhân sự', 'Điểm danh trong ca, lỡ điểm danh', 'Mỗi ngày làm một lần, phải bấm Tôi có mặt trên máy tính', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'khong_dung': ('Nhân sự', 'Lâu không thao tác trên CRM', 'Trong ca, sau khi đã bấm Bắt đầu. Có thể kèm email của Nhân sự', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
@@ -443,7 +443,7 @@ def _dat_nhieu(uid, b):
 
 # ---------- Vòng nền ----------
 def _nhac_ca():
-    """Tới giờ làm mà chưa bấm Bắt đầu; quá giờ tan 15 phút mà chưa bấm Kết thúc. Mỗi việc mỗi ngày một lần."""
+    """Quá giờ tan 15 phút mà chưa bấm Kết thúc. Mỗi ngày một lần. Chưa bấm Bắt đầu thì nhắc ngay trên màn khi dùng CRM (ns_nhac_cham.py), không đẩy tin."""
     if not luat()['nhac_ca']['bat']:
         return
     from . import ns_cham_cong as C
@@ -452,10 +452,7 @@ def _nhac_ca():
     ds = rows(N.db().execute('SELECT * FROM nhan_vien WHERE nghi_viec=0 AND cham=1 AND tai_khoan_id IS NOT NULL'))
     can = C.can_nhac(ds, luc)
     for n in ds:
-        viec = can.get(n['id'])
-        if viec == 'vao':
-            bao('nhac_ca', [n['tai_khoan_id']], 'Bạn chưa bấm Bắt đầu làm việc', 'Bấm trên máy tính. Nếu nghỉ hoặc đi muộn, gửi đơn để không bị tính vắng.', 'cham-cong', 'Mở chấm công', 'Nhân sự', khoa=f'ca-vao:{luc.date()}')
-        elif viec:
+        if viec := can.get(n['id']):
             bao('nhac_ca', [n['tai_khoan_id']], 'Bạn chưa bấm Kết thúc làm việc', 'Quên bấm thì ngày công bị thiếu giờ ra.', 'cham-cong', 'Mở chấm công', 'Nhân sự', khoa=f'ca-ra:{viec}')
 
 

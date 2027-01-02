@@ -1,0 +1,9 @@
+/* Nhắc điểm danh ở góc màn (js/nhac-diem-danh.js): không che giữa màn, nằm dưới mọi hộp thoại, trên thanh dưới của điện thoại */
+.ndd { position: fixed; z-index: 7; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + var(--cao-duoi)); display: grid; gap: 10px; width: min(360px, calc(100vw - 24px)); padding: 14px 16px 16px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); box-shadow: var(--bong-noi); }
+.ndd header { display: flex; align-items: center; gap: 10px; } .ndd h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.3; } .ndd header i { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--vang-nhat); color: var(--vang); } .ndd header .icon { width: 19px; height: 19px; }
+.ndd p { margin: 0; color: var(--chu-mo); font-size: 14px; line-height: 1.45; } .ndd > div { display: flex; flex-wrap: wrap; gap: 8px; } .ndd .nut { flex: 1 1 auto; justify-content: center; min-height: 44px; padding-inline: 12px; } .ndd .nut-icon { flex: none; min-width: 44px; min-height: 44px; margin: -6px -8px -6px 0; }
+/* Màn chat: nhấc lên khỏi ô soạn và nút Gửi, chừa chỗ cho tin dài nhiều dòng */
+@media (min-width: 861px) { :root:has(:is(.cnb-soan, .tnk-soan)) .ndd { bottom: 176px; } }
+@media (max-width: 860px) { .ndd { right: 12px; left: 12px; bottom: calc(10px + var(--cao-duoi)); width: auto; } }
+@media (prefers-reduced-motion: no-preference) { html:not(.nhe) .ndd { animation: ndd-vao .24s ease-out; } @keyframes ndd-vao { from { transform: translateY(12px); opacity: 0; } } }
+@media print { .ndd { display: none; } }

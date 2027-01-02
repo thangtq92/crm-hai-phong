@@ -4,7 +4,7 @@ hoi: Chấm công thế nào, quên bấm thì sao?
 tom: Bấm Bắt đầu và Kết thúc trên máy tính. Quên bấm thì bổ sung giờ ngay trên lịch công.
 ai: moi_nguoi
 man: cham-cong, xep-ca
-tep: trung_tam/ns_cham_cong.py, trung_tam/ns_xep_ca.py, trung_tam/web/js/ns-xep-ca.js, trung_tam/web/js/ns-cham-cong.js, trung_tam/ns_khong_dung.py, trung_tam/gui_thu.py, trung_tam/web/js/ns-khong-dung.js, loi/web/js/cham-nhanh.js
+tep: trung_tam/ns_cham_cong.py, trung_tam/ns_xep_ca.py, trung_tam/web/js/ns-xep-ca.js, trung_tam/web/js/ns-cham-cong.js, trung_tam/ns_khong_dung.py, trung_tam/gui_thu.py, trung_tam/web/js/ns-khong-dung.js, loi/web/js/cham-nhanh.js, trung_tam/ns_nhac_cham.py, loi/web/js/nhac-diem-danh.js
 tiep: diem-danh, don-tu, cong-luong-cua-toi
 ---
 Công của bạn tính từ giờ bấm trên CRM. Bấm đủ hai đầu thì cuối tháng không phải giải trình.
@@ -23,7 +23,19 @@ quen | [[Bổ sung giờ công]] | Đã tới từ sớm mà quên bấm thì g�
 
 Đang ở màn nào cũng bấm được các nút này. Trong dự án thì nút nằm ở đầu menu bên trái, ở Trung tâm thì nằm trên thanh đầu trang.
 
-Mở CRM trên máy tính mà chưa bấm thì màn [[Xác nhận bắt đầu làm việc]] hiện ra trước, ngày nào cũng vậy, kể cả Chủ nhật, ngày lễ và buổi tối. Ngày không có ca thì gửi thêm đơn [[Làm thêm giờ]] để được tính tăng ca.
+Chưa bấm vẫn dùng CRM bình thường. Ngày nghỉ, ngày lễ, ngoài giờ thì CRM không hỏi gì. Ngày không có ca mà muốn tính tăng ca thì bấm [[Bắt đầu làm việc]] và gửi thêm đơn [[Làm thêm giờ]].
+
+### Khi CRM nhắc bạn điểm danh
+
+Trong giờ ca, dùng CRM trên máy tính đủ 20 phút mà chưa bấm thì góc màn hiện lời nhắc nhỏ. Việc đang làm dở vẫn còn nguyên. Giờ nghỉ trưa và lúc không động tới CRM thì không tính vào 20 phút.
+
+- [[Điểm danh]]: mở hộp [[Xác nhận bắt đầu làm việc]]. Giờ vào là giờ bạn bấm. Tới sớm hơn mà quên bấm thì chọn [[Tôi quên bấm lúc đến]] để gửi đơn đúng giờ.
+- [[Hôm nay không điểm danh]]: cả ngày không nhắc nữa, ở mọi máy và mọi dự án.
+- Dấu X: máy đang dùng không nhắc nữa trong hôm nay, máy khác vẫn nhắc.
+
+Không điểm danh thì ngày đó chưa có giờ vào trong bảng công. Có đi làm thì gửi đơn [[Bổ sung giờ công]] sau. Nghỉ thì vẫn phải gửi đơn nghỉ, bấm [[Hôm nay không điểm danh]] không thay được đơn.
+
+Đang Tạm dừng mà dùng CRM lại đủ từng đó phút trong giờ ca thì lời nhắc có nút [[Tiếp tục làm việc]].
 
 :::luu-y
 Bấm kết thúc trước giờ hết ca là tính về sớm. Nếu chỉ ra ngoài một lúc thì dùng Tạm dừng.
@@ -66,7 +78,7 @@ them | [[Thêm ca]] | Tạo ca mới khi có nhóm làm giờ khác.
 gio | Giờ của ca | Ngày làm trong tuần, giờ vào, giờ ra, nghỉ trưa.
 tre | Mức trễ cho phép | Tới trễ trong số phút này thì không tính trễ.
 sua | [[Sửa]] | Đổi giờ, đổi mức trễ, chọn người làm ca này.
-bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì ngày nào mở CRM trên máy tính cũng phải bấm Bắt đầu trước, cả Chủ nhật và ngoài giờ ca. Người đang nghỉ hoặc làm ngoài có đơn đã duyệt thì không bị hỏi.
+bat | [[Nhắc điểm danh khi dùng CRM trong giờ làm]] | Ban đầu đang bật, nhắc sau 20 phút dùng CRM. Đổi được từ {{trung_tam/ns_nhac_cham.py:IT}} tới {{trung_tam/ns_nhac_cham.py:NHIEU}} phút. Chỉ nhắc, không chặn ai dùng CRM.
 :::
 
 :::luu-y

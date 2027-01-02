@@ -4,7 +4,7 @@ import ipaddress
 import json
 
 from . import nen, thong_bao
-from . import ns_ca_de_nghi as DN, ns_don_tu as DT, ns_nen as N
+from . import ns_ca_de_nghi as DN, ns_don_tu as DT, ns_nen as N, ns_nhac_cham as NC
 from .nen import Loi, one, route, rows
 
 SANG_SOM = '05:00'  # ra ca trước giờ này vẫn có thể là của hôm qua
@@ -118,27 +118,14 @@ def _dang_dung(nv_id, d):
     return (r['id'], r['tu']) if r else (0, '')
 
 
-def _can_vao(lich, don, luc):
-    """(giờ phải có mặt 'HH:MM', có cần chặn để bắt đầu lúc này không). Bỏ buổi đã được duyệt nghỉ hoặc làm ngoài; chặn từ một giờ trước buổi làm tới hết buổi."""
-    p = luc.hour * 60 + luc.minute
-    con = [(a, b) for ten, a, b, _ in N.buoi_cua(lich) if not any((i['loai'] == 'ngoai' or N.LOAI_DON[i['loai']].get('nghi')) and (i['buoi'] in ('', ten) or ten == 'ca') for i in don)]
-    return f'{con[0][0] // 60:02d}:{con[0][0] % 60:02d}' if con else '', any(a - 60 <= p < b for a, b in con)
-
-
-def _phai_bam(lich, don, luc, trong_ca):
-    """Lúc này mở CRM trên máy tính có phải bấm Bắt đầu trước không. Chủ nhật, ngày lễ, ngoài giờ ca cũng phải, vì vẫn có người tăng ca.
-    Chỉ thôi khi đang trong buổi có đơn nghỉ hoặc làm ngoài đã duyệt, và từ 00:00 tới 05:00: bấm lúc đó sẽ thành giờ vào của ca sáng, sai công cả ngày."""
-    if trong_ca:
-        return True
-    phep = [i for i in don if i['loai'] == 'ngoai' or N.LOAI_DON[i['loai']].get('nghi')]
-    if luc.strftime('%H:%M') < SANG_SOM or any(not i['buoi'] for i in phep):
-        return False
-    p = luc.hour * 60 + luc.minute
-    return not any(a - 60 <= p < b and any(i['buoi'] == ten or ten == 'ca' for i in phep) for ten, a, b, _ in (N.buoi_cua(lich) if lich else ()))
+def _can_vao(lich, don):
+    """Giờ phải có mặt 'HH:MM', '' nếu không buổi nào. Bỏ buổi đã được duyệt nghỉ hoặc làm ngoài."""
+    con = [a for ten, a, _, _ in N.buoi_cua(lich) if not any((i['loai'] == 'ngoai' or N.LOAI_DON[i['loai']].get('nghi')) and (i['buoi'] in ('', ten) or ten == 'ca') for i in don)]
+    return f'{con[0] // 60:02d}:{con[0] % 60:02d}' if con else ''
 
 
 def can_nhac(ds, luc):
-    """{nhân viên: việc cần nhắc}: 'vao' nếu đã tới giờ làm mà chưa bấm Bắt đầu; ngày công 'YYYY-MM-DD' nếu quá giờ tan 15 phút mà chưa bấm Kết thúc.
+    """{nhân viên: ngày công 'YYYY-MM-DD'} của người đã quá giờ tan 15 phút mà chưa bấm Kết thúc. Chưa bấm Bắt đầu thì không đẩy tin, đã có lời nhắc lúc dùng CRM (ns_nhac_cham.py).
     Gọi mỗi phút nên đọc giờ chấm, đơn, ngày lễ, ca một lượt cho mọi người."""
     d, c, cham, don, kq = luc.date().isoformat(), N.db(), {}, {}, {}
     for r in rows(c.execute('SELECT nv_id,loai,luc FROM cham WHERE ngay=? AND bo=0 ORDER BY luc', (d,))):
@@ -153,16 +140,10 @@ def can_nhac(ds, luc):
 
 
 def _nhac_gi(luc, lich, don, vao, ra, le):
-    d = luc.date().isoformat()
-    if vao:
-        het = _ra_tu(d, lich, vao, don, le)
-        return d if lich and not ra and dt.timedelta(minutes=15) <= luc - dt.datetime.fromisoformat(het) < dt.timedelta(hours=3) else ''
-    if not lich or le:
+    if not vao or ra or not lich:
         return ''
-    # Buổi đang diễn ra và đã bắt đầu; có đơn đi muộn được duyệt thì đợi tới giờ đã xin
-    dau = _can_vao(lich, don, luc)[0]
-    dau = max([dau, *(i['gio_vao'] for i in don if i['loai'] == 'muon' and i['gio_vao'])]) if dau else ''
-    return 'vao' if dau and 0 <= luc.hour * 60 + luc.minute - N.phut(dau) < 120 else ''
+    d = luc.date().isoformat()
+    return d if dt.timedelta(minutes=15) <= luc - dt.datetime.fromisoformat(_ra_tu(d, lich, vao, don, le)) < dt.timedelta(hours=3) else ''
 
 
 def trang_thai(x, n, gon=False):
@@ -174,16 +155,12 @@ def trang_thai(x, n, gon=False):
     kq = {'co_ho_so': True, 'gio': luc.isoformat(), 'hom_nay': hom, 'ngay': d, 'khong': _vi_sao_khong(n, hom), 'ca': lich and {'ten': ca['ten'], 'muon_cho': ca['muon_cho'], **lich},
           'vao': vao, 'ra': ra, 'ra_tu': _ra_tu(d, lich, vao, don), 'vp': vp, 'chan_mang': bool(cd['chi_vp'] and not vp and not any(i['loai'] == 'ngoai' for i in don))}
     # Hôm nay không phải đi làm: nút chấm nhanh trong dự án không mời vào ca
-    kq['nghi'] = not lich or bool(N.db().execute('SELECT 1 FROM ngay_le WHERE ngay=?', (d,)).fetchone()) or any(N.LOAI_DON[i['loai']].get('nghi') and not i['buoi'] for i in don)
+    le = bool(N.db().execute('SELECT 1 FROM ngay_le WHERE ngay=?', (d,)).fetchone())
+    kq['nghi'] = not lich or le or any(N.LOAI_DON[i['loai']].get('nghi') and not i['buoi'] for i in don)
     kq['dung'] = _dang_dung(n['id'], d)[1] if vao and not ra else ''
-    # buoc: việc phải làm trước khi dùng CRM. Không chấm được (ngoài mạng, chưa vào làm) thì không chặn
-    kq['bat_dau'], trong_ca = _can_vao(lich, don, luc) if lich and not kq['nghi'] else ('', False)
-    can = _phai_bam(lich, don, luc, trong_ca)
-    kq['buoc'] = '' if not cd['bat_buoc'] or kq['khong'] or ra else 'dung' if kq['dung'] else 'vao' if not vao and can and not kq['chan_mang'] else ''
-    # Điện thoại, máy tính bảng: không chấm được nên không chặn màn hình, chỉ nhắc, và chỉ nhắc trong giờ ca
-    kq['chan_may'], kq['nhac'] = x.di_dong, kq['buoc'] if trong_ca or kq['buoc'] != 'vao' else ''
-    if x.di_dong:
-        kq['buoc'] = ''
+    kq['bat_dau'] = _can_vao(lich, don) if lich and not kq['nghi'] else ''
+    # buoc, nhac: từ 02/01/2027 không bắt điểm danh mới dùng được CRM nên luôn trống, giữ trường cho trang còn mở bản cũ. Nhắc nhẹ thì theo nhac_dd
+    kq['buoc'], kq['nhac'], kq['chan_may'], kq['nhac_dd'] = '', '', x.di_dong, NC.nhac(x, n, kq, lich, don, le, cd)
     if gon:
         return kq
     dau = _lui(hom, LUI_SUA)
@@ -289,6 +266,14 @@ def cham(x):
     return {**trang_thai(x, n, True), 'moi': moi, 'bao': bao, 'muon': k['muon'] if loai == 'vao' and moi else 0}
 
 
+@route('POST', '/tt/api/ns/cong/khong-nhac')
+def khong_nhac(x):
+    """Hôm nay không điểm danh: chỉ thôi nhắc cho chính người gọi trong hôm nay. Không ghi công, không tính nghỉ. Trả trạng thái như cong/nay?gon=1."""
+    n = _toi(x)
+    NC.tat(n['id'], N.nay())
+    return trang_thai(x, n, True)
+
+
 # ---------- Lịch tháng của mình ----------
 @route('GET', '/tt/api/ns/cong/thang')
 def thang(x):
@@ -313,7 +298,7 @@ def cai_dat(x):
     nv = rows(N.db().execute('SELECT * FROM nhan_vien WHERE nghi_viec=0 ORDER BY ten'))
     thuoc = {n['id']: n['ca_id'] if n['ca_id'] in ca else dau for n in nv}
     return {'ca': [{'id': i, **c, 'mac_dinh': i == dau, 'nv': [k for k, v in thuoc.items() if v == i]} for i, c in ca.items()], 'nv': N.gon(nv),
-            'mang_vp': cd['mang_vp'], 'chi_vp': bool(cd['chi_vp']), 'bat_buoc': bool(cd['bat_buoc']), 'dd_bat': bool(cd['dd_bat']), 'dd_phut': cd['dd_phut'], 'ip': mang_cua(x.ip), 'vp': trong_vp(x.ip, cd['mang_vp']), 'chu': x.la('chu'),
+            'mang_vp': cd['mang_vp'], 'chi_vp': bool(cd['chi_vp']), 'nhac_dd_bat': bool(cd['nhac_dd_bat']), 'nhac_dd_phut': cd['nhac_dd_phut'], 'dd_bat': bool(cd['dd_bat']), 'dd_phut': cd['dd_phut'], 'ip': mang_cua(x.ip), 'vp': trong_vp(x.ip, cd['mang_vp']), 'chu': x.la('chu'),
             **{k: v for f in THEM_CAI for k, v in f().items()}}
 
 
@@ -437,16 +422,7 @@ def _luu_mang(x):
         nen.nhat_ky(x.user['id'], 'Đổi mạng văn phòng', f"{', '.join(mang) or 'Chưa khai mạng'}; {'chỉ chấm tại văn phòng' if chi else 'chấm được mọi nơi'}")
 
 
-def _luu_bat_buoc(x):
-    bat = x.body.get('bat') is True
-    with N.ghi():
-        cu = bool(N.cai_dat()['bat_buoc'])
-        N.dat_cai('bat_buoc', bat)
-    if cu != bat:
-        nen.nhat_ky(x.user['id'], 'Đổi cách chấm công', 'Phải bắt đầu làm việc mới dùng CRM' if bat else 'Không bắt buộc bắt đầu làm việc khi vào CRM')
-
-
-LUU = {'ca': _luu_ca, 'xoa_ca': _xoa_ca, 'mang': _luu_mang, 'bat_buoc': _luu_bat_buoc}  # ns_diem_danh.py thêm 'diem_danh', ns_khong_dung.py thêm 'khong_dung'
+LUU = {'ca': _luu_ca, 'xoa_ca': _xoa_ca, 'mang': _luu_mang, 'nhac_dd': NC.luu}  # ns_diem_danh.py thêm 'diem_danh', ns_khong_dung.py thêm 'khong_dung'
 THEM_CAI = []  # hàm trả thêm các mục cho màn cài đặt, mảng khác tự gắn vào
 
 

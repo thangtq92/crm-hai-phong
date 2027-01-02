@@ -20,5 +20,5 @@
 .cn-than { display: grid; gap: 8px; justify-items: center; text-align: center; } .cn-than p { margin: 0; } .cn-than .nhac { text-align: left; }
 .cn-gio { margin: 6px 0; line-height: 1.1; color: var(--chinh-dam); } .cn-gio b { font-size: 50px; font-weight: 680; letter-spacing: -.03em; } .cn-gio i { font-style: normal; font-size: 20px; color: var(--chu-mo); }
 .cn-loi { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; padding-top: 6px; } .cn-loi button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--chinh); font: 600 14px/1.3 var(--phong-so), sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.cn-buoc [data-dong] { display: none !important; } .cn-hop footer .chinh { min-height: 48px; font-size: 16px; } .cn-buoc footer .chinh { flex: 1; justify-content: center; } dialog.cn-buoc::backdrop { background: var(--lam-129-mo-85); backdrop-filter: blur(5px); }
+.cn-vao footer .chinh { min-height: 48px; font-size: 16px; }
 @media print { .cn { display: none; } }
