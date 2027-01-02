@@ -181,7 +181,7 @@ class Khach:
 
     def theo_don(self, chua_co='Đang CSKH'):
         """Trạng thái theo số đơn đã nhận, như rules.tt_tu_don."""
-        n = sum(d['status'] == 'Giao thành công' for d in self.don)
+        n = len({d['created'][:10] for d in self.don if d['status'] == 'Giao thành công'})
         return chua_co if not n else 'Đang CSKH' if n < 2 else 'Khách trung thành' if n >= self.cd['so_don_trung_thanh'] else 'Khách mua lại'
 
     def xong_ky(self):

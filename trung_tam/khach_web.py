@@ -123,25 +123,32 @@ def _trung(c, fid, d):
     moc, ra = lui_ngay(GOP_NGAY), []
     for o in ('sdt', 'email'):  # hai câu riêng để mỗi câu dùng đúng chỉ mục của nó
         if d[o]:
-            ra += rows(c.execute(f"SELECT id,sdt,email,nhu_cau FROM kw_khach WHERE form_id=? AND {o}=? AND {o}<>'' AND luc>? AND tt NOT IN('chot','thoi') ORDER BY id DESC LIMIT 20", (fid, d[o], moc)))
+            ra += rows(c.execute(f"SELECT id,sdt,email,nhu_cau,tt,sua FROM kw_khach WHERE form_id=? AND {o}=? AND {o}<>'' AND luc>? AND tt NOT IN('chot','thoi') ORDER BY id DESC LIMIT 20", (fid, d[o], moc)))
     return next((r for r in ra if all(not r[o] or not d[o] or r[o] == d[o] for o in ('sdt', 'email'))), None)
 
 
 def _ghi(f, d, don):
     nay = bay_gio()
     with ghi() as c:
-        if cu := _trung(c, f['id'], d):
-            moi = d['nhu_cau'] if d['nhu_cau'] and d['nhu_cau'] not in cu['nhu_cau'] else ''
-            c.execute('UPDATE kw_khach SET lan=lan+1,luot=luot+?,cuoi=?,nhu_cau=?,sdt=?,email=? WHERE id=?', (int(not don and bool(moi or d['sdt'] and not cu['sdt'])), nay, '\n'.join(filter(None, (cu['nhu_cau'], moi)))[:4000], cu['sdt'] or d['sdt'], cu['email'] or d['email'], cu['id']))
-            return
-        so = c.execute("SELECT COUNT(*) FROM kw_khach WHERE form_id=? AND (tt='rac')=?", (f['id'], int(don))).fetchone()[0]
-        if don and so >= SO_RAC:
-            c.execute("DELETE FROM kw_khach WHERE id=(SELECT MIN(id) FROM kw_khach WHERE form_id=? AND tt='rac')", (f['id'],))
-        elif not don and so >= SO_KHACH:
+        cu = _trung(c, f['id'], d)
+        ve = bool(cu) and not don and cu['tt'] == 'rac' and not cu['sua']  # vào ngăn rác chỉ vì lúc đó form bị gửi dồn: nay hết dồn thì là khách mới. Người đã tự xếp vào rác thì để yên
+        so = 0 if cu and not ve else c.execute("SELECT COUNT(*) FROM kw_khach WHERE form_id=? AND (tt='rac')=?", (f['id'], int(don))).fetchone()[0]
+        if (ve or not cu and not don) and so >= SO_KHACH:
             raise Loi('Chưa nhận được, gọi trực tiếp cho chúng tôi giúp nhé', 503)
-        i = chen(c, 'kw_khach', d | {'form_id': f['id'], 'dong_y': 1, 'luc': nay, 'cuoi': nay, 'tt': 'rac' if don else 'moi'})
+        if cu:
+            moi = d['nhu_cau'] if d['nhu_cau'] and d['nhu_cau'] not in cu['nhu_cau'] else ''
+            c.execute('UPDATE kw_khach SET lan=lan+1,luot=luot+?,cuoi=?,nhu_cau=?,sdt=?,email=?,tt=? WHERE id=?', (int(not don and bool(moi or d['sdt'] and not cu['sdt'])), nay, '\n'.join(filter(None, (cu['nhu_cau'], moi)))[:4000], cu['sdt'] or d['sdt'], cu['email'] or d['email'], 'moi' if ve else cu['tt'], cu['id']))
+            if not ve:
+                return
+        elif don and so >= SO_RAC:
+            c.execute("DELETE FROM kw_khach WHERE id=(SELECT MIN(id) FROM kw_khach WHERE form_id=? AND tt='rac')", (f['id'],))
+            c.execute('UPDATE kw_form SET rac_bo=rac_bo+1 WHERE id=?', (f['id'],))
+        i = cu['id'] if cu else chen(c, 'kw_khach', d | {'form_id': f['id'], 'dong_y': 1, 'luc': nay, 'cuoi': nay, 'tt': 'rac' if don else 'moi'})
     if don:
         thong_bao.bao('khach_web', thong_bao.vai('chu'), 'Một landing đang bị gửi dồn', f"{f['ten']}. Khách gửi lúc này nằm ở ngăn Nghi gửi rác, xem lại kẻo sót khách thật.", 'khach-web?tt=rac', 'Xem', VIEC, khoa=f"kw-don:{f['id']}:{nay[:13]}")
+        if so + 1 >= SO_RAC * .8:
+            thong_bao.bao('khach_web', {*nguoi_nhan(f), *thong_bao.vai('chu')}, 'Ngăn Nghi gửi rác sắp đầy' if so < SO_RAC else 'Ngăn Nghi gửi rác đã đầy', f"{f['ten']} có {min(so + 1, SO_RAC)} lượt trên {SO_RAC}. Đầy thì lượt cũ nhất bị bỏ. Xem và đưa khách thật về Mới.",
+                          f"khach-web?tt=rac&form={f['id']}", 'Xem ngăn này', VIEC, khoa=f"kw-rac-day:{f['id']}:{nay[:10]}")
         return
     if so + 1 >= SO_KHACH * .8:
         thong_bao.bao('khach_web', thong_bao.vai('chu'), 'Nơi nhận khách sắp đầy', f"{f['ten']} đã giữ {so + 1} khách trên {SO_KHACH}. Đầy thì thôi nhận.", 'khach-web', 'Xem', VIEC, khoa=f"kw-day:{f['id']}:{nay[:10]}")
@@ -158,7 +165,7 @@ def _ten_nguoi(ids):
 
 
 def ds(x):
-    """?tt=&form=&tim=&id=&trang=&moi= -> {ds, tong, trang, moi, dem: {tt: số}, ten, form: [{id, ten}], nguoi: [{id, ten}], chu}."""
+    """?tt=&form=&tim=&id=&trang=&moi= -> {ds, tong, trang, moi, dem: {tt: số}, ten, form: [{id, ten, rac_bo: số lượt nghi rác đã bỏ vì ngăn đầy}], nguoi: [{id, ten}], chu}."""
     ids, q = _can(x), x.q
     dk, a = ['k.form_id IN(SELECT value FROM json_each(?))'], [json.dumps(ids)]
     if q.get('form'):
@@ -177,7 +184,7 @@ def ds(x):
         w, a = w + ' AND k.tt=?', [*a, tt]
     trang, moi = min(max(int(q.get('trang') or 1) if str(q.get('trang') or 1).isdecimal() else 1, 1), 10_000), min(max(int(q.get('moi') or 20) if str(q.get('moi') or 20).isdecimal() else 20, 1), 100)
     kq = rows(x.db.execute(f"SELECT k.*,f.ten form,COALESCE(d.ma,'') ma_da,COALESCE(d.ten,'') ten_da FROM kw_khach k JOIN kw_form f ON f.id=k.form_id LEFT JOIN du_an d ON d.id=f.du_an_id WHERE {w} ORDER BY k.id DESC LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
-    form = rows(x.db.execute('SELECT id,ten,nguoi FROM kw_form WHERE id IN(SELECT value FROM json_each(?)) ORDER BY id', (json.dumps(ids),)))
+    form = rows(x.db.execute('SELECT id,ten,nguoi,rac_bo FROM kw_form WHERE id IN(SELECT value FROM json_each(?)) ORDER BY id', (json.dumps(ids),)))
     duoc = {f['id']: json.loads(f['nguoi']) for f in form}
     ten = _ten_nguoi([*(k['phu_trach'] for k in kq), *(i for v in duoc.values() for i in v), x.user['id']])
     for k in kq:
@@ -185,7 +192,7 @@ def ds(x):
         k['chuyen'] = chuyen_khach.nut(k, k['ma_da'])
         k['phu_trach_ten'] = ten.get(k['phu_trach'], '')
         k['chon'] = [[i, ten[i]] for i in dict.fromkeys([*duoc[k['form_id']], k['phu_trach'], x.user['id']]) if i in ten]
-    return {'ds': kq, 'tong': dem[tt] if tt else sum(dem.values()), 'trang': trang, 'moi': moi, 'dem': dem, 'ten': TT, 'form': [{'id': f['id'], 'ten': f['ten']} for f in form], 'chu': x.la('chu'), 'nay': bay_gio()}
+    return {'ds': kq, 'tong': dem[tt] if tt else sum(dem.values()), 'trang': trang, 'moi': moi, 'dem': dem, 'ten': TT, 'form': [{'id': f['id'], 'ten': f['ten'], 'rac_bo': f['rac_bo']} for f in form], 'chu': x.la('chu'), 'nay': bay_gio()}
 
 
 def luu(x):

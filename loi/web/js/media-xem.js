@@ -39,7 +39,7 @@
       const b = x.bai, cho = x.kb.find(k => k.tt === 1), chay = x.lenh.some(l => ['cho_duyet_chi', 'cho_tram', 'dang_lam'].includes(l.tt));
       if (b.buoc === 0 && x.sua) return html`<button type="button" class="nut chinh" data-sua-de>Làm tiếp đề bài</button>`;
       if (b.buoc === 1 && x.sua) return x.kb.length ? html`<button type="button" class="nut chinh" data-gui>Gửi duyệt kịch bản</button>` : html`<button type="button" class="nut chinh" data-khung>Dựng khung kịch bản</button>`;
-      if (b.buoc === 2) return x.duyet && cho ? html`<button type="button" class="nut" data-tra="${cho.id}">Trả lại</button><button type="button" class="nut chinh" data-duyet="${cho.id}">Duyệt bản ${cho.ban}</button>` : html`<span class="mo">Đang chờ người duyệt</span>`;
+      if (b.buoc === 2) return x.duyet && cho && x.khoa_kb?.includes(cho.id) ? html`<span class="mo">Bạn làm video này nên người duyệt khác sẽ duyệt kịch bản</span>` : x.duyet && cho ? html`<button type="button" class="nut" data-tra="${cho.id}">Trả lại</button><button type="button" class="nut chinh" data-duyet="${cho.id}">Duyệt bản ${cho.ban}</button>` : html`<span class="mo">Đang chờ người duyệt</span>`;
       if (b.buoc === 3 && x.sua && !chay) return html`<button type="button" class="nut chinh" data-hang>Đưa vào hàng đợi</button>`;
       return Md.kqNut(x, D);
     };

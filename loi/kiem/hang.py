@@ -5,9 +5,9 @@ import hashlib
 import hmac
 import json
 import os
+import random
 import secrets
 import http.client
-import socket
 import sqlite3
 import subprocess
 import sys
@@ -24,26 +24,38 @@ NAY = dt.date.today().isoformat()
 @contextmanager
 def _may_chu(t, db, du_an, **moi):
     """Máy chủ phụ trên dữ liệu tạm khác. Trả cổng."""
-    with socket.socket() as s:
-        s.bind(('127.0.0.1', 0))
-        port = s.getsockname()[1]
-    env = {**os.environ, 'CRM_DU_AN': du_an, 'CRM_DB': db, 'CRM_PORT': str(port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', **moi}
-    sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(5):
+        port = random.randrange(20000, 32000)  # ngoài dải máy tự cấp cho kết nối đi, như cong_trong ở kiem_tra.py
+        env = {**os.environ, 'CRM_DU_AN': du_an, 'CRM_DB': db, 'CRM_PORT': str(port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', **moi}
+        sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if _cho_len(sv, port):
+            break
+        sv.kill()
+        if sv.wait() != 3:  # mã 3 là cổng vừa bị máy khác chiếm, thử cổng khác. Lý do khác thì báo ngay, không che
+            raise RuntimeError(f'Máy chủ phụ không lên được, mã {sv.returncode}, cổng {port}')
+    else:
+        raise RuntimeError('Năm cổng liền đều bị chiếm')
     try:
-        for _ in range(150):
-            try:
-                # Cổng mở trước khi nâng cấp dữ liệu xong, nên phải đợi máy chủ trả lời chứ không chỉ đợi nối được
-                c = http.client.HTTPConnection('127.0.0.1', port, timeout=20)
-                c.request('GET', '/api/me')
-                c.getresponse().read()
-                c.close()
-                break
-            except OSError:
-                time.sleep(.1)
         yield port
     finally:
         sv.terminate()
         sv.wait()
+
+
+def _cho_len(sv, port):
+    """Cổng mở trước khi nâng cấp dữ liệu xong, nên đợi máy chủ trả lời chứ không chỉ đợi nối được."""
+    het = time.time() + 60
+    while time.time() < het and sv.poll() is None:
+        try:
+            c = http.client.HTTPConnection('127.0.0.1', port, timeout=20)
+            c.request('GET', '/api/me')
+            c.getresponse().read()
+            c.close()
+            time.sleep(.05)
+            return sv.poll() is None  # máy mình đã tắt thì vừa rồi là máy khác trả lời
+        except (OSError, http.client.HTTPException):
+            time.sleep(.1)
+    return False
 
 
 def _thu_muc(t, ten):

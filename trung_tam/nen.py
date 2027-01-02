@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS so_nay(
 CREATE TABLE IF NOT EXISTS nhat_ky(
   id INTEGER PRIMARY KEY, tai_khoan_id INTEGER, du_an_id INTEGER, viec TEXT NOT NULL, chi_tiet TEXT, luc TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS nk_luc ON nhat_ky(luc);
+CREATE INDEX IF NOT EXISTS nk_ai ON nhat_ky(tai_khoan_id, viec, luc);
 -- Nơi từng đăng nhập đúng, lưu dạng băm có khóa. Dùng khi một tài khoản đang bị dò mật khẩu (tai_khoan.kiem_mk)
 CREATE TABLE IF NOT EXISTS dia_chi_quen(
   tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), dau TEXT NOT NULL, luc TEXT NOT NULL, PRIMARY KEY(tai_khoan_id, dau)) WITHOUT ROWID;

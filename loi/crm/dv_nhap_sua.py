@@ -101,7 +101,7 @@ def _hm_tt(k, v):
         nay = hom_nay()
         k.cot |= dict(tt=tt, tra='') | {dv.XONG: dict(xong_luc=f"{min(k.nay('han') or nay, nay)}T17:00:00", hoan=''), dv.KHACH: dict(duyet_luc=luc), dv.HP: dict(gui_luc=luc, lan=cu['lan'] + 1, **cap.VE_DAU)}[tt]
     elif y(v.get('tt', '')) == 'hoan' and cu['tt'] == dv.LAM and not cu['hoan']:
-        k.cot['hoan'] = 'Bảng cũ ghi hoãn hoặc dừng'
+        k.cot['hoan'] = dv_ht.HOAN_CU
         return k.ghi('Trạng thái', dv.TT[cu['tt']], 'Đang hoãn')
     else:
         return

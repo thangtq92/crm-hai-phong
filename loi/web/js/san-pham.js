@@ -20,13 +20,17 @@
   /* ---------- Danh mục sản phẩm ---------- */
   const ANH_TOI_DA = 8, laAnh = f => /^image\/(?!svg)/.test(f.type);
   const oTep = html`<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-tep>`;
-  const ttSP = s => !s.dang_ban ? html`<span class="tt">Ngừng bán</span>` : s.gia_duyet ? html`<span class="tt tot">Đang bán</span>` : html`<span class="tt chu-y">Chưa duyệt giá</span>`;
+  /* Mã đã duyệt mà đổi giá: vẫn bán giá cũ (gia), giá mới chờ ở gia_cho. Người đặt giá không tự duyệt khi còn người khác duyệt được */
+  let nguoiDuyet = [];
+  const giaMoi = s => s.gia_cho ?? s.gia, choDuyet = s => s.gia_cho != null || !s.gia_duyet, tenDuyet = () => nguoiDuyet.slice(0, 3).join(', ') + (nguoiDuyet.length > 3 ? ` và ${nguoiDuyet.length - 3} người khác` : '');
+  const cuaToi = s => choDuyet(s) && !!s.gia_toi && nguoiDuyet.length > 0, viSaoChua = () => `Bạn là người đặt giá này nên người khác phải duyệt. Người duyệt được: ${tenDuyet()}`;
+  const ttSP = s => !s.dang_ban ? html`<span class="tt">Ngừng bán</span>` : !s.gia_duyet ? html`<span class="tt chu-y">Chưa duyệt giá</span>` : s.gia_cho != null ? html`<span class="tt chu-y">Giá mới ${fmt.tien(s.gia_cho)} chờ duyệt</span>` : html`<span class="tt tot">Đang bán</span>`;
   let chuaNhapTon = false; /* cửa hàng không quản kho ở POS Cake thì số 0 không có nghĩa là hết hàng */
   const tonChu = t => t.tt === 'ngung' ? html`<span class="mo">Ngừng bán ở POS Cake</span>` : t.tt === 'an' ? html`<span class="mo">${chuaNhapTon ? 'POS Cake chưa nhập tồn' : 'Chưa rõ số tồn'}</span>`
     : t.ban > 0 ? html`<span class="${t.tt === 'sap' ? 'sp-ton-sap' : 'sp-ton-con'}">Còn <b class="so">${fmt.so(t.ban)}</b>${t.tt === 'sap' ? ', sắp hết' : t.tt === 'thieu' ? ', thiếu màu, size' : ''}</span>`
     : html`<span class="qua-han">Hết hàng${t.no ? `, nợ khách ${fmt.so(t.no)}` : ''}</span>`;
   const giaChu = s => s.gia ? fmt.tien(s.gia) : html`<span class="qua-han">Chưa có giá</span>`;
-  const duyetDuoc = s => s.dang_ban && !s.gia_duyet && s.gia > 0;
+  const duyetDuoc = s => s.dang_ban && choDuyet(s) && giaMoi(s) > 0 && !cuaToi(s);
   /* Bản nhỏ 400 điểm: đủ nét cho thẻ sản phẩm */
   const guiAnhSP = tep => App.taiAnh(tep, { nho: 400 });
   /* Chạy hết danh sách, mỗi lúc tối đa n việc */
@@ -59,7 +63,7 @@
     };
   };
 
-  const GAP = App.gapHinh('sp-hinh'), LOAI_TT = { '': ['hop', 'xanh', 'trong danh mục'], ban: ['don', 'ngoc', 'sale thấy khi lên đơn'], con: ['xong', 'la', 'còn bán được'], het: ['canh', 'do', 'theo POS Cake'], ngoai_pos: ['khoa', 'cam', 'chưa khớp mã'], chua_duyet: ['tien', 'vang', 'sale chưa bán được'], thieu_anh: ['tai', 'tim', 'nên thêm ảnh'], ngung: ['dong', 'xam', 'đã cất đi'] };
+  const GAP = App.gapHinh('sp-hinh'), LOAI_TT = { '': ['hop', 'xanh', 'trong danh mục'], ban: ['don', 'ngoc', 'sale thấy khi lên đơn'], con: ['xong', 'la', 'còn bán được'], het: ['canh', 'do', 'theo POS Cake'], ngoai_pos: ['khoa', 'cam', 'chưa khớp mã'], chua_duyet: ['tien', 'vang', 'giá mới hoặc mã mới'], thieu_anh: ['tai', 'tim', 'nên thêm ảnh'], ngung: ['dong', 'xam', 'đã cất đi'] };
   const locSP = { q: '', loc: '', nhom: '', trang: 1 }; /* giữ bộ lọc sau khi lưu */
   async function veSanPham(el, nut) {
     const BT = App.meta.du_an.bien_the, sua = App.co('cd_gia'), dt = dienThoai(), chon1 = new Map(); /* mã đang chọn để duyệt: mã -> giá đang thấy */
@@ -69,8 +73,10 @@
       <div class="sp-duyet" data-duyet-thanh hidden></div><div class="sp-ds" data-bang></div>`);
     const bang = $('[data-bang]', el);
     const veDuyet = () => {
-      const co = sua ? d.ds.filter(duyetDuoc) : [], t = $('[data-duyet-thanh]', el); t.hidden = !co.length || (dt && !chon1.size && locSP.loc !== 'chua_duyet'); /* điện thoại: đánh dấu một mã, hoặc lọc Chưa duyệt giá thì thanh này mới hiện */
-      if (co.length) ve(t, html`<label class="kiem"><input type="checkbox" data-ca-trang ${co.every(s => chon1.has(s.ma)) ? 'checked' : ''}><span>${chon1.size ? `Đã chọn ${fmt.so(chon1.size)} trong ${fmt.so(co.length)} mã` : html`<b>${fmt.so(co.length)} mã chưa duyệt giá</b><span class="sp-may">, sale chưa lên đơn được</span>`}</span></label>${chon1.size ? html`<button type="button" class="nut chinh" data-duyet>Duyệt giá</button>` : html`<small>Chọn để duyệt</small>`}`);
+      const co = sua ? d.ds.filter(duyetDuoc) : [], t = $('[data-duyet-thanh]', el), toi = sua && !co.length && locSP.loc === 'chua_duyet' ? d.ds.filter(s => s.dang_ban && cuaToi(s)) : [];
+      if (toi.length) { t.hidden = false; return ve(t, html`<span><b>${fmt.so(toi.length)} mã do bạn đặt giá, chờ người khác duyệt</b></span><small>Người duyệt được: ${tenDuyet()}</small>`); }
+      t.hidden = !co.length || (dt && !chon1.size && locSP.loc !== 'chua_duyet'); /* điện thoại: đánh dấu một mã, hoặc lọc Chưa duyệt giá thì thanh này mới hiện */
+      if (co.length) ve(t, html`<label class="kiem"><input type="checkbox" data-ca-trang ${co.every(s => chon1.has(s.ma)) ? 'checked' : ''}><span>${chon1.size ? `Đã chọn ${fmt.so(chon1.size)} trong ${fmt.so(co.length)} mã` : html`<b>${fmt.so(co.length)} mã chờ bạn duyệt giá</b><span class="sp-may">, mã mới thì sale chưa lên đơn được</span>`}</span></label>${chon1.size ? html`<button type="button" class="nut chinh" data-duyet>Duyệt giá</button>` : html`<small>Chọn để duyệt</small>`}`);
     };
     const the = s => { const bt = [...BT].sort((a, b) => (b === 'size') - (a === 'size')).map(k => s[k].join(', ')).filter(Boolean).join(' · '); return html`<article class="sp-the ${s.dang_ban ? '' : 'ngung'}" data-ma="${s.ma}">
       <div class="sp-the-anh"><button type="button" data-xem aria-label="Xem ${s.ten}">${s.anh.length ? html`<img class="anh-sp lon" src="${anhUrl(s.anh[0])}" alt="" loading="lazy" decoding="async">` : html`<span class="anh-sp lon trong-anh">${icon('hop')}<small>Chưa có ảnh</small></span>`}</button>
@@ -81,7 +87,7 @@
     const tai = async () => {
       const l = ++luot, kq = await App.nap(bang, () => api.get('/api/san_pham', { q: locSP.q, loc: locSP.loc, nhom: locSP.nhom, trang: locSP.trang, moi_trang: moi, ...(GAP.mo() ? { hinh: 1 } : {}) }));
       if (l !== luot) return;
-      d = kq; chuaNhapTon = !!kq.ton?.chua_nhap; locSP.trang = d.trang; chon1.clear();
+      d = kq; nguoiDuyet = kq.nguoi_duyet || []; chuaNhapTon = !!kq.ton?.chua_nhap; locSP.trang = d.trang; chon1.clear();
       const oTT = $('[data-tt]', el), tt = [['', 'Tất cả', 'tat_ca'], ['ban', 'Đang bán', 'ban'], ['con', 'Còn hàng', 'con'], ['het', 'Hết hàng', 'het'], ['ngoai_pos', 'Không có ở POS Cake', 'ngoai_pos'], ['chua_duyet', 'Chưa duyệt giá', 'chua_duyet'], ['thieu_anh', 'Chưa có ảnh', 'thieu_anh'], ['ngung', 'Ngừng bán', 'ngung']].filter(([k, , n]) => d.dem[n] != null && (sua || ['', 'con', 'het'].includes(k)) && (!k || d.dem[n] || locSP.loc === k));
       /* Mọi mã đều đang bán thì ô Đang bán chỉ lặp lại ô Tất cả */
       ve(oTT, dt ? tt.map(([k, t, n]) => html`<option value="${k}" ${locSP.loc === k ? 'selected' : ''}>${t} (${fmt.so(d.dem[n])})</option>`)
@@ -105,7 +111,7 @@
     const xong = async () => { await App.taiMeta(); await tai(); };
     const cua = n => d.ds.find(s => s.ma === n.closest('[data-ma]').dataset.ma);
     const gui = (b, duong, du, bao) => App.lam(b, async () => { try { await api.post('/api/san_pham/' + duong, du); } finally { await xong(); } }, bao);
-    const duyet1 = s => gui(null, 'duyet', { ds: [{ ma: s.ma, gia: s.gia }] }, 'Đã duyệt giá');
+    const duyet1 = s => gui(null, 'duyet', { ds: [{ ma: s.ma, gia: giaMoi(s) }] }, 'Đã duyệt giá');
     on(nut, 'click', '[data-them]', () => suaSP(null, xong));
     on(nut, 'click', '[data-loat]', b => App.lam(b, () => anhHangLoat(xong)));
     on(el, 'input', '[name=q]', tre(i => { if (locSP.q !== i.value.trim()) doi({ q: i.value.trim() }); }));
@@ -117,17 +123,18 @@
     on(el, 'change', '[name=nhom]', s => doi({ nhom: s.value }));
     on(el, 'click', '[data-trang]', b => doi({ trang: +b.dataset.trang }));
     on(el, 'change', '[name=moi]', s => { moi = +s.value; doi(); });
-    on(el, 'change', '[data-chon]', i => { const s = cua(i); if (i.checked) chon1.set(s.ma, s.gia); else chon1.delete(s.ma); veDuyet(); });
-    on(el, 'change', '[data-ca-trang]', i => { chon1.clear(); $$('[data-chon]', el).forEach(o1 => { o1.checked = i.checked; const s = cua(o1); if (i.checked) chon1.set(s.ma, s.gia); }); veDuyet(); });
+    on(el, 'change', '[data-chon]', i => { const s = cua(i); if (i.checked) chon1.set(s.ma, giaMoi(s)); else chon1.delete(s.ma); veDuyet(); });
+    on(el, 'change', '[data-ca-trang]', i => { chon1.clear(); $$('[data-chon]', el).forEach(o1 => { o1.checked = i.checked; const s = cua(o1); if (i.checked) chon1.set(s.ma, giaMoi(s)); }); veDuyet(); });
     on(el, 'click', '[data-duyet]', async b => {
       const ds = [...chon1].map(([ma, gia]) => ({ ma, gia }));
-      if (await App.hoi(`Duyệt giá ${fmt.so(ds.length)} mã?`, { nut: 'Duyệt giá', giaiThich: 'Sale sẽ bán theo giá đang hiện trên màn.' })) gui(b, 'duyet', { ds }, `Đã duyệt giá ${fmt.so(ds.length)} mã`);
+      if (await App.hoi(`Duyệt giá ${fmt.so(ds.length)} mã?`, { nut: 'Duyệt giá', giaiThich: 'Sale sẽ bán theo giá đang chờ duyệt hiện trên màn.' })) gui(b, 'duyet', { ds }, `Đã duyệt giá ${fmt.so(ds.length)} mã`);
     });
     on(el, 'click', '[data-viec]', b => {
       const s = cua(b), xep = !locSP.q && !locSP.loc && !locSP.nhom, xepToi = vi_tri => gui(null, 'xep', { ma: s.ma, vi_tri });
       App.menu(b, [
         { ten: 'Sửa', icon: 'sua', lam: () => suaSP(s, xong) },
-        duyetDuoc(s) && { ten: `Duyệt giá ${fmt.tien(s.gia)}`, icon: 'xong', lam: () => duyet1(s) },
+        duyetDuoc(s) && { ten: `Duyệt giá ${fmt.tien(giaMoi(s))}`, icon: 'xong', lam: () => duyet1(s) },
+        s.dang_ban && cuaToi(s) && { ten: 'Chờ người khác duyệt giá', icon: 'khoa', lam: () => App.toast(viSaoChua()) },
         xep && s.vi_tri > 2 && { ten: 'Đưa lên đầu', icon: 'len', lam: () => xepToi(1) },
         xep && s.vi_tri > 1 && { ten: 'Đưa lên trước', icon: 'trai', lam: () => xepToi(s.vi_tri - 1) },
         xep && s.vi_tri < d.tong && { ten: 'Đưa ra sau', icon: 'phai', lam: () => xepToi(s.vi_tri + 1) },
@@ -150,7 +157,7 @@
           ${n > 1 ? html`<button type="button" data-buoc="-1" aria-label="Ảnh trước">${icon('trai')}</button><button type="button" data-buoc="1" aria-label="Ảnh sau">${icon('phai')}</button><span class="so" data-so>1/${n}</span>` : ''}</div>
           ${n > 1 ? html`<div class="xem-sp-nho">${s.anh.map((a, i) => html`<button type="button" data-toi="${i}" aria-label="Ảnh ${i + 1}" ${i ? '' : html`aria-current="true"`}><img class="anh-sp" src="${anhUrl(a)}" alt=""></button>`)}</div>` : ''}`
         : html`<span class="anh-sp lon trong-anh">${icon('hop')}<small>Chưa có ảnh</small></span>`}</div>
-        <div class="xem-sp-phai"><b class="xem-sp-gia so">${giaChu(s)}</b>${ttSP(s)}<dl>${dong.map(([t, v]) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>
+        <div class="xem-sp-phai"><b class="xem-sp-gia so">${giaChu(s)}</b>${ttSP(s)}${sua && s.dang_ban && cuaToi(s) ? html`<p class="mo" data-vi-sao>${viSaoChua()}</p>` : ''}<dl>${dong.map(([t, v]) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>
           ${App.duocVao('mot-san-pham') ? html`<p><a href="#mot-san-pham?ma=${encodeURIComponent(s.ma)}" data-dong>Xem bán, tồn, hoàn, quảng cáo của mã này</a></p>` : ''}
           ${sua || duyet ? html`<div class="nhom-nut">${duyet ? html`<button type="button" class="nut" data-duyet1>Duyệt giá</button>` : ''}${sua ? html`<button type="button" class="nut chinh" data-sua>${icon('sua')}${n ? 'Sửa' : 'Sửa, thêm ảnh'}</button>` : ''}</div>` : ''}</div>`,
     });
@@ -223,13 +230,13 @@
       than: html`<div class="luoi"><section class="ca sp-anh" data-khu-anh></section>${oTep}
         ${s ? '' : o('Mã', html`<input name="ma" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">`, { bat: true, goi: 'Viết liền, sau này không đổi được' })}
         ${o('Tên', html`<input name="ten" maxlength="100" autocomplete="off" value="${s?.ten || ''}">`, { bat: true })}
-        ${o('Giá bán', oTien('gia', s?.gia || ''), { bat: true })}
+        ${o('Giá bán', oTien('gia', (s && giaMoi(s)) || ''), { bat: true })}
         ${o('Giá vốn', oTien('gia_von', s?.gia_von ?? ''), { goi: 'Chỉ người quản lý giá thấy' })}
         ${o('Nhóm hàng', html`<input name="nhom" maxlength="60" autocomplete="off" list="sp-ds-nhom" value="${s?.nhom || ''}"><datalist id="sp-ds-nhom">${[...new Set(App.meta.san_pham.map(x => x.nhom).filter(Boolean))].map(n => html`<option value="${n}"></option>`)}</datalist>`)}
         ${oBT('mau_sac', 'Màu')}${oBT('size', 'Cỡ')}
         <section class="ca sp-tt"><h3>Thuộc tính</h3><div data-tt></div><button type="button" class="nut be" data-them-tt>${icon('them')}Thêm thuộc tính</button>
           <datalist id="sp-ds-tt">${[...new Set([...App.meta.san_pham.flatMap(x => x.thuoc_tinh.map(a => a[0])), 'Dung tích', 'Chất liệu', 'Xuất xứ'])].map(n => html`<option value="${n}"></option>`)}</datalist></section>
-        <label class="cong-tac ca"><span>Giá đã duyệt<small class="mo sp-ghi">Chưa duyệt thì sale chưa lên đơn được</small></span><input type="checkbox" role="switch" name="duyet" ${s?.gia_duyet ? 'checked' : ''}></label>
+        <label class="cong-tac ca"><span>Giá đã duyệt<small class="mo sp-ghi" data-ghi-duyet></small></span><input type="checkbox" role="switch" name="duyet" ${s && !choDuyet(s) ? 'checked' : ''}></label>
         <details class="ca sp-them" ${s?.ghi_chu || s?.ngay_ve ? 'open' : ''}><summary>Thông tin thêm</summary><div class="luoi">
           ${o('Tên gọi ngắn', html`<input name="ngan" maxlength="40" autocomplete="off" value="${s && s.ngan !== s.ten ? s.ngan : ''}" placeholder="Để trống thì dùng tên">`)}
           ${BT.length ? o('Ngày hàng về', oNgay('ngay_ve', s?.ngay_ve)) : ''}
@@ -237,9 +244,15 @@
       mo: dlg => {
         form = $('form', dlg); anh = khuAnh(dlg, s?.anh || []);
         const gia = $('[name=gia]', dlg), duyet = $('[name=duyet]', dlg), so = () => Number(gia.value.replace(/\D/g, '') || 0);
-        /* Đổi giá thì bỏ dấu duyệt, trả lại giá cũ thì dấu cũng trở lại */
-        let cu = s?.gia || 0;
-        gia.addEventListener('input', () => { if (so() !== cu) { duyet.checked = !!s && so() === s.gia && !!s.gia_duyet; cu = so(); } });
+        /* Đổi giá thì bỏ dấu duyệt, trả lại giá đang bán thì dấu cũng trở lại. Giá mình đặt mà còn người khác duyệt được thì khóa dấu */
+        let cu = (s && giaMoi(s)) || 0;
+        const veKhoa = () => {
+          const dangBan = !!s?.gia_duyet && so() === s.gia, toi = !dangBan && nguoiDuyet.length > 0 && !(s && so() === giaMoi(s) && !s.gia_toi);
+          duyet.disabled = toi; if (toi) duyet.checked = false;
+          $('[data-ghi-duyet]', dlg).textContent = [dangBan || duyet.checked ? '' : s?.gia_duyet ? `Trong lúc chờ duyệt vẫn bán theo giá ${fmt.tien(s.gia)}.` : 'Chưa duyệt thì sale chưa lên đơn được.', toi && viSaoChua()].filter(Boolean).join(' ');
+        };
+        gia.addEventListener('input', () => { if (so() !== cu) { duyet.checked = !!s && so() === s.gia && !!s.gia_duyet; cu = so(); } veKhoa(); });
+        duyet.addEventListener('change', veKhoa); veKhoa();
         const xemGoiY = () => $$('[data-goi-y]', dlg).forEach(h => { const co = tach($(`[name=${h.dataset.goiY}]`, dlg).value); $$('button', h).forEach(b => b.setAttribute('aria-pressed', co.includes(b.dataset.gt))); });
         xemGoiY(); dlg.addEventListener('input', xemGoiY);
         on(dlg, 'click', '[data-gt]', b => { const i = $(`[name=${b.parentElement.dataset.goiY}]`, dlg), co = tach(i.value), v = b.dataset.gt; i.value = (co.includes(v) ? co.filter(x => x !== v) : [...co, v]).join(', '); xemGoiY(); });
@@ -258,11 +271,12 @@
         if (!$('[name=gia_von]', dlg).value.trim()) d1.gia_von = null;
         d1.thuoc_tinh = docTT();
         if (d1.thuoc_tinh.some(v => !v[0] || !v[1])) throw new Error('Mỗi thuộc tính cần cả tên và giá trị');
+        if (!d1.duyet && s?.gia_duyet && d1.gia !== s.gia) delete d1.duyet; /* giá mới chờ duyệt, không phải bỏ duyệt giá đang bán */
         await anh.doiGui();
         if (anh.doi()) d1.anh = anh.ma();
         const kq = await api.post('/api/san_pham/luu', s ? { ...d1, ma: s.ma } : { ...d1, moi: true });
         await xong();
-        App.toast(kq.gia_duyet ? 'Đã lưu sản phẩm' : 'Đã lưu. Giá chưa duyệt nên sale chưa lên đơn được');
+        App.toast(kq.gia_duyet ? 'Đã lưu sản phẩm' : kq.gia_cho != null ? `Đã lưu. Giá mới chờ duyệt${nguoiDuyet.length ? ', người duyệt được: ' + tenDuyet() : ''}. Vẫn bán theo giá cũ` : 'Đã lưu. Giá chưa duyệt nên sale chưa lên đơn được');
       },
     });
     giuHop(d, () => anh.doi() || docHet() !== goc, 'Bỏ thay đổi?', 'Ảnh và nội dung vừa sửa chưa được lưu.');

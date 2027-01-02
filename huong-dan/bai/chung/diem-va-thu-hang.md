@@ -32,7 +32,11 @@ tc | [[Từng tiêu chí]] | Mỗi dòng nói rõ điểm từ đâu ra.
 
 Mặt nào chưa đủ dữ liệu thì để trống, không tính là 0. Trọng số chia lại cho các mặt còn lại. Phải có số ở ít nhất 60% trọng số mới được xếp hạng. Nghỉ có đơn thì việc tới hạn hôm đó không tính là trễ, mốc số lượng cũng giảm theo.
 
-Thấy chưa đúng thì bấm [[Đề nghị xem lại điểm]], ghi rõ mục nào, vì sao. Sau khi chốt còn {{trung_tam/ns_diem_ghi.py:HOI_NGAY}} ngày để gửi.
+Mặt Làm việc hiệu quả đếm việc người khác giao, gồm phiếu việc và việc trong chat. Văn phòng dùng cùng cách đếm này, tính trong 7 ngày. Hiệu suất công việc ở [Trang của tôi](trang-cua-toi) cộng thêm việc chăm khách ở các dự án, nên người có chăm khách thì hai số khác nhau.
+
+Từ tháng 01/2027, việc của dự án dịch vụ tính theo hạn đặt lúc đầu. Lùi hạn rồi mới nộp thì vẫn là trễ, và việc thuộc về tháng của hạn đầu. Điểm các tháng trước giữ nguyên.
+
+Thấy chưa đúng thì bấm [[Đề nghị xem lại điểm]], ghi rõ mục nào, vì sao. Sau khi chốt còn {{trung_tam/ns_diem_ghi.py:HOI_NGAY}} ngày để gửi. Lúc này quản lý chỉ trả lời được. Muốn sửa điểm thì nhờ Chủ hệ thống bấm [[Mở chốt]] trước.
 
 ## Quản lý rà điểm
 
@@ -52,7 +56,7 @@ Không ai tự chỉnh điểm của mình. Quản lý chỉ thấy người dư
 
 ## Chủ hệ thống chốt và đặt cách chấm
 
-Hết tháng, bấm nút Chốt ở thẻ [[Rà và chốt]]. Mọi người có chuông báo. Sót gì thì bấm [[Mở chốt]], ghi lý do, sửa rồi chốt lại.
+Hết tháng, bấm nút Chốt ở thẻ [[Rà và chốt]]. Mọi người có chuông báo. Sót gì thì bấm [[Mở chốt]], ghi lý do, sửa rồi chốt lại. Nhân viên đề nghị xem lại sau khi chốt thì quản lý chỉ trả lời được, muốn sửa điểm phải nhờ Chủ hệ thống mở chốt.
 
 :::hinh dg-cai Thẻ Cách chấm
 tong | Thanh trọng số | Tổng phải đúng 100 mới lưu được.

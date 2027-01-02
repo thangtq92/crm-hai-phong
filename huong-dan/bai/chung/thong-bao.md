@@ -160,15 +160,15 @@ mau | Mẫu hay dùng | Bấm một cái là có sẵn chữ. Bấm [[Lưu làm 
 
 1. Chọn người nhận, viết tiêu đề đủ ý: việc gì, lúc nào.
 2. Bật [[Cần xác nhận đã đọc]] cho quy định, lịch họp.
-3. Muốn gửi sau thì đổi ô [[Gửi ngay]] thành sáng mai hoặc ngày giờ khác. Tin hẹn giờ có thể lặp mỗi ngày hoặc mỗi tuần, và còn [[Hủy]] được.
+3. Muốn gửi sau thì đổi ô [[Gửi ngay]] thành sáng mai hoặc ngày giờ khác. Tin hẹn giờ có thể lặp mỗi ngày hoặc mỗi tuần, và còn [[Hủy]] được. Người hẹn nghỉ việc thì tin lặp tự dừng, Chủ hệ thống được báo để hẹn lại nếu còn cần.
 4. Bấm nút gửi, trên nút ghi sẵn số người nhận. Tin đã gửi thì không thu lại được.
 
 ## Giao việc cho nhiều người một lần
 
-1. Chọn [[Giao việc]]. Danh sách chỉ có người do bạn quản lý trực tiếp, theo Hồ sơ nhân viên.
+1. Chọn [[Giao việc]]. Chủ hệ thống và Giám đốc giao được cho mọi người. Quản trị nhân sự chỉ giao được cho người mình quản lý, trực tiếp hoặc qua cấp dưới, theo Hồ sơ nhân viên.
 2. Viết việc cần làm và thế nào là xong. Ví dụ: "Đủ 40 cuộc, có ghi chú từng khách".
 3. Chọn hạn. Bật [[Ưu tiên của tuần]] nếu cần làm trước.
-4. Bấm giao. Mỗi người nhận một việc riêng, bấm [[Xem việc]] trên chuông để đọc rồi nhận.
+4. Bấm giao. Mỗi người nhận một việc riêng, bấm [[Xem việc]] trên chuông để đọc rồi nhận trong 30 phút giờ làm.
 
 :::luu-y
 Mỗi người tối đa 3 việc ưu tiên mỗi tuần. Ai đã đủ thì việc mới vào ở mức bình thường, CRM báo lại cho bạn có mấy người như vậy.
@@ -187,6 +187,8 @@ bang | Bảng | Giờ nhận, giờ xem, lúc bắt đầu làm, lúc xong.
 :::
 
 "Chưa tới máy" nghĩa là người đó chưa mở CRM từ lúc bạn gửi. "Chưa xem" là máy đã nhận nhưng chưa mở chuông. Hai trường hợp này nên gọi điện nếu việc gấp.
+
+Xem theo người hoặc theo phòng thì có cột [[Xong đúng hạn]]. Cột này đếm việc gửi trong khoảng ngày đang chọn, tính theo lúc người làm nộp.
 
 Tích các dòng cần nhắc rồi bấm nút nhắc. Hai lần nhắc cách nhau ít nhất 10 phút.
 

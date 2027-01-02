@@ -37,7 +37,7 @@
   Md.kqNut = (x, D) => {
     const b = x.bai, k = x.kq[0], chay = x.lenh.find(l => ['cho_duyet_chi', 'cho_tram', 'dang_lam'].includes(l.tt));
     if (b.buoc === 3 && x.sua && chay?.tt === 'dang_lam' && chay.cach === 'chep') return html`<button type="button" class="nut chinh" data-nhan-video>Nhận video về</button>`;
-    if (b.buoc === 4) return x.duyet && k?.tt === 0 ? html`<button type="button" class="nut" data-kq-sua>Yêu cầu sửa</button><button type="button" class="nut chinh" data-kq-duyet>Duyệt video</button>` : html`<span class="mo">Đang chờ người duyệt</span>`;
+    if (b.buoc === 4) return x.duyet && k?.tt === 0 ? html`<button type="button" class="nut" data-kq-sua>Yêu cầu sửa</button>${x.duyet_kq ? html`<button type="button" class="nut chinh" data-kq-duyet>Duyệt video</button>` : html`<span class="mo">Bạn làm video này nên người duyệt khác sẽ duyệt</span>`}` : html`<span class="mo">Đang chờ người duyệt</span>`;
     if (b.buoc >= 5 && x.sua && k) return html`${b.buoc === 5 && !k.lich_id ? html`<button type="button" class="nut" data-kq-so>Nhập số</button><button type="button" class="nut chinh" data-kq-lich>Đưa vào lịch đăng</button>` : html`<button type="button" class="nut ${b.buoc === 5 ? 'chinh' : ''}" data-kq-so>${b.buoc === 5 ? 'Nhập số sau khi đăng' : 'Sửa số'}</button>`}`;
     return '';
   };

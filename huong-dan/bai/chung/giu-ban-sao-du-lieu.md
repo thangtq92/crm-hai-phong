@@ -46,7 +46,7 @@ Tệp khóa chỉ tải về một lần, CRM không giữ lại. Mất tệp ho
 
 Bấm [[Sao lưu ngay]], chờ báo xong rồi bấm [[Xem trên Drive]]. Thấy tệp mới của hôm nay là được. Từ đó mỗi đêm CRM tự gửi.
 
-Thấy ô đỏ và nút [[Kết nối lại]] thì bấm nút đó, nhập mật khẩu của bạn, đồng ý lại với Google.
+Gửi hỏng {{trung_tam/kho_sao.py:HONG_LAU}} ngày liền thì Chủ hệ thống nhận chuông, ghi rõ vì sao. Thấy ô đỏ và nút [[Kết nối lại]] thì bấm nút đó, nhập mật khẩu của bạn, đồng ý lại với Google.
 
 Đổi hay ngắt Google Drive, tạo khóa mới thì mọi Chủ hệ thống đều nhận được chuông. Thấy chuông mà không phải người của mình làm thì vào ngắt ngay và đổi mật khẩu.
 

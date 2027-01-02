@@ -197,6 +197,7 @@
           "tom": "Từ lúc gửi hàng tới khi khách nhận.",
           "bai": [
             "don-dang-o-dau",
+            "gui-don-hang-van-chuyen",
             "so-hay-hoan",
             "xu-ly-don-hoan",
             "khach-khieu-nai"
@@ -263,7 +264,8 @@
           "ten": "Đọc số để ra quyết định",
           "tom": "Xem nhanh, hiểu đúng cách tính.",
           "bai": [
-            "doc-so-moi-sang", "bao-cao-sang",
+            "doc-so-moi-sang",
+            "doc-cac-tab-bao-cao", "bao-cao-sang",
             "nhin-ca-cong-ty",
             "ban-do-bo-nao",
             "ban-do-giao-hang",
@@ -285,6 +287,7 @@
           "tom": "Làm cho khách là công ty: đã hứa gì, ai làm, ai duyệt, đang chờ bên nào.",
           "bai": [
             "du-an-dich-vu",
+            "giao-viec-cho-nhan-su-ai",
             "phoi-hop-hai-ben",
             "cong-doi-tac",
             "hop-dong-cam-ket",

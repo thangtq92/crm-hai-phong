@@ -37,6 +37,10 @@ khac | [[Chỉ hiện chỗ khác nhau]] | Bật lên thì chỉ còn những qu
 vai | Tên vai trò | Bấm vào tên để mở vai trò đó ra sửa.
 :::
 
+## Người làm không tự duyệt việc của mình
+
+Người đặt giá, soạn phiếu nhập kho, viết bài đăng không tự duyệt phần đó khi còn người khác duyệt được. Nên cấp quyền duyệt cho ít nhất hai người. Dự án chỉ có một người duyệt được thì người đó tự duyệt, Nhật ký có ghi lại.
+
 ## Dự án bán hàng
 
 {{quyen:ban-hang:vai}}

@@ -122,12 +122,12 @@ try:
     t = threading.Thread(target=lambda: ra.append(suc_khoe.nhip(None)), daemon=True)
     t.start()
     t.join(1)
-    kt('máy vừa mở, đang gộp giao diện: nhịp trả lời ngay, chưa báo bản', ra == [{'ban': ''}], ra)
+    kt('máy vừa mở, đang gộp giao diện: nhịp trả lời ngay, đã báo bản', len(ra) == 1 and len(ra[0]['ban']) == 8, ra)
 finally:
     khoa.release()
 t.join(20)
 tep.trang()
-kt('gộp xong: nhịp báo đúng bản của trang', suc_khoe.nhip(None) == {'ban': tep.ban()} and len(tep.ban()) == 8, suc_khoe.nhip(None))
+kt('gộp xong: nhịp báo đúng bản của trang', suc_khoe.nhip(None) == {'ban': tep.ban()} == ra[0] and len(tep.ban()) == 8, suc_khoe.nhip(None))
 if NODE:
     d = re.search(r'ban && d\.ban[^;]*coBan\(\)[^;]*;', doc('loi/web/js/core.js'))
     NHAN = r"""const v = JSON.parse(require('fs').readFileSync(0, 'utf8')), f = new Function('ban', 'd', 'let n = 0; const coBan = () => { n = 1; }; ' + v.dong + ' return [ban, n];');

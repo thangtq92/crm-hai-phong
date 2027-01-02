@@ -2,7 +2,7 @@
 
 Mỗi nhánh viec/<mã tài khoản>-<việc> chưa gộp là một việc. Tên và tình trạng lấy ở dòng Sổ yêu cầu nằm trong nhánh, bước suy từ lượt kiểm và giờ đẩy cuối.
 Chỉ đọc phần ai cũng xem được, không cần khóa, không gửi gì đi. Ghi vào đúng chỗ báo cáo tiến độ vẫn ghi (phong_claude.luu), mỗi tài khoản một phiên 'git-<mã>'.
-GitHub cho hỏi 60 lượt một giờ khi không có khóa: danh sách nhánh không tính lượt, còn lại mỗi nhịp tối đa 1 + SO_NHANH lượt."""
+GitHub cho hỏi 60 lượt một giờ khi không có khóa: danh sách nhánh không tính lượt, còn lại mỗi nhịp tối đa 1 + SO_NHANH lượt, lấy ở sổ chung gh_luot.py. Hết lượt thì đợi nhịp sau, không báo là hỏng."""
 import collections
 import datetime as dt
 import json
@@ -11,7 +11,7 @@ import re
 import threading
 import time
 
-from . import cau_hinh, goi_thue, nen, nv_ai_git, phong_claude as P, so_loi, tai_ngoai
+from . import cau_hinh, gh_luot, goi_thue, nen, nv_ai_git, phong_claude as P, so_loi, tai_ngoai
 from .nen import bay_gio, ghi, rows
 
 NHIP, SO_NHANH = 300, 3  # giây giữa hai lần đọc; số nhánh hỏi kỹ mỗi lần
@@ -166,7 +166,9 @@ def _bao(biet, chay):
 
 
 def mot_lan():
-    """Đọc một lần. Hỏng giữa chừng thì giữ phần đã biết, không báo là mới; quá 10 phút màn tự ghi là tin cũ."""
+    """Đọc một lần. Hỏng giữa chừng thì giữ phần đã biết, không báo là mới; quá 10 phút màn tự ghi là tin cũ. Hết lượt hỏi của giờ này thì thôi, giữ nguyên mọi thứ."""
+    if not gh_luot.xin():  # lượt cho danh sách lượt kiểm ở dưới
+        return False
     kho = cau_hinh.lay('kho_ma').removeprefix('https://github.com/')
     biet_, loi, cho = da_biet(), '', 0
     cu, phien = biet_['nhanh'], biet_.get('phien', {})
@@ -185,8 +187,11 @@ def mot_lan():
         can = [t for t, s in co.items() if t not in biet or biet[t]['sha'] != s or biet[t]['hon'] and 'xong' not in biet[t] or biet[t]['hon'] and biet[t]['main'] != main and _gio(biet[t]['luc']) > moc]
         thu_tu = list(chay)
         can.sort(key=lambda t: (t in biet, thu_tu.index(t) if t in chay else len(thu_tu)))
-        cho = len(can[SO_NHANH:])
+        cho = len(can)
         for t in can[:SO_NHANH]:
+            if not gh_luot.xin():
+                break
+            cho -= 1
             try:
                 biet[t] = hoi_nhanh(kho, t, co[t], main)
                 _gio(biet[t]['luc'])

@@ -3,7 +3,7 @@
 import datetime as dt
 
 from .bc_chung import _gop
-from .don_so import CHUA_THU
+from .don_so import CHO_CK, CHUA_THU, LA_CHO_RIENG
 from .bc_chung import DON, Ky
 from .core import bo_dau, cong_ngay, doc_int, hom_nay, route, rows
 from .doanh_so import HONG, MUA_LAI, han_truoc, sql_giao, sql_thu
@@ -123,7 +123,8 @@ def doanh_so(x):
 
 
 def _no(x, k, trang=1, moi=TOI_DA_DS):
-    """Đơn chưa thu tới hôm nay, không theo kỳ. Tuổi tính từ ngày khách nhận hàng (COD) hoặc ngày đặt (chuyển khoản)."""
+    """Đơn chưa thu tới hôm nay, không theo kỳ. Tuổi tính từ ngày khách nhận hàng (COD) hoặc ngày đặt (chuyển khoản).
+    cho_ck {so, tien}: đơn chờ xác nhận chuyển khoản, không nằm trong các số trên; chỉ dự án để riêng đơn chờ mới có."""
     s, a = k.cua('o.user_id')
     tu = f"FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {CHUA_THU}{s}"
     tuoi = "CAST(julianday(?)-julianday(CASE WHEN o.pay<>'Chuyển khoản' AND o.delivered<>'' THEN o.delivered ELSE substr(o.created,1,10) END) AS INTEGER)"
@@ -133,4 +134,5 @@ def _no(x, k, trang=1, moi=TOI_DA_DS):
         o[r['i']].update(so=r['so'], tien=r['tien'])
     ds = _an_khach(x, rows(x.db.execute(f"""SELECT o.id, o.total, o.pay, o.status, {tuoi} tuoi, o.customer_id, c.name, c.owner_id,
         (SELECT name FROM users WHERE id=o.user_id) nv {tu} ORDER BY tuoi DESC, o.total DESC, o.id LIMIT ? OFFSET ?""", [hom_nay(), *a, moi, (trang - 1) * moi])))
-    return dict(nhom=o, ds=ds, so=sum(g['so'] for g in o), tien=sum(g['tien'] for g in o))
+    cho = {'cho_ck': dict(x.db.execute(f'SELECT COUNT(*) so, COALESCE(SUM(o.total),0) tien FROM orders o WHERE {CHO_CK}{s}', a).fetchone())} if LA_CHO_RIENG else {}
+    return dict(nhom=o, ds=ds, so=sum(g['so'] for g in o), tien=sum(g['tien'] for g in o), **cho)

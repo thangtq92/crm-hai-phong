@@ -4,7 +4,7 @@ hoi: Làm sao biết nhân viên có dùng CRM thật không, và ai đã sửa 
 tom: Xem ai dùng bao lâu, vào từ đâu, đã sửa gì. Hỏi thăm đúng người thay vì nhắc cả đội.
 ai: quanly, giam_doc
 man: nhat-ky, cai-dat
-tep: trung_tam/web/js/nhat-ky.js, trung_tam/su_dung.py, loi/web/js/cai-dat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
+tep: trung_tam/web/js/nhat-ky.js, trung_tam/su_dung.py, trung_tam/tai_khoan.py, loi/web/js/cai-dat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: tai-khoan-du-an, ai-xem-duoc-gi
 ---
 Mua phần mềm mà nhân viên vẫn ghi sổ tay thì số trên CRM không tin được. Ngược lại, khi một đơn bị sửa hay một khách bị chuyển, bạn cần biết ai làm và lúc nào. Nhật ký trả lời cả hai câu.
@@ -26,6 +26,8 @@ bang | Tên nhân viên | Bấm vào để xem riêng người đó.
 cuoi | [[Lần cuối]] | Quá {{trung_tam/su_dung.py:LAU}} ngày chưa dùng thì có nhãn nhắc ở đây.
 xuat | [[Xuất Excel]] | Tải bảng về để họp hoặc lưu lại.
 :::
+
+Người đã khóa tài khoản không nằm trong bảng. Dòng [[Tài khoản đã khóa]] ngay dưới bảng ghi giờ dùng của họ, cộng với bảng là đúng bằng ô tổng.
 
 Cũng ở thẻ này có tính năng nào dùng nhiều, giờ nào hay dùng, tính năng chưa ai mở, và khung [[Ít vào gần đây]] gom sẵn những người lâu chưa dùng để bạn hỏi thăm trước.
 
@@ -49,7 +51,7 @@ may | [[Thiết bị]] | Máy tính hay điện thoại.
 la | [[Nơi mới]] | Người đó chưa vào từ mạng này trong 30 ngày trước.
 :::
 
-[[Ngoài giờ]] là vào trước {{trung_tam/su_dung.py:SOM}}:00 hoặc từ {{trung_tam/su_dung.py:MUON}}:00. Một nhãn riêng lẻ thường không sao, ví dụ nhân viên về quê. Gặp cả hai nhãn cùng lúc thì hỏi người đó. Không phải họ thì [đặt lại mật khẩu](tai-khoan-du-an) ngay.
+[[Ngoài giờ]] là vào trước {{trung_tam/sd_noi.py:SOM}}:00 hoặc từ {{trung_tam/sd_noi.py:MUON}}:00. Một nhãn riêng lẻ thường không sao, ví dụ nhân viên về quê. Gặp cả hai nhãn cùng lúc thì hỏi người đó. Không phải họ thì [đặt lại mật khẩu](tai-khoan-du-an) ngay.
 
 ## Có ai mở hoặc xuất quá nhiều không
 
@@ -62,7 +64,7 @@ Có tệp Excel mà không biết từ đâu ra thì mở trang [[Nguồn tệp]
 
 ## Ai đã sửa gì
 
-Việc quản trị như thêm tài khoản, khóa người, đổi cài đặt nằm ở thẻ [[Việc đã làm]], xếp theo từng ngày, mới nhất ở trên. Một việc làm cùng lúc ở nhiều dự án thì gộp một dòng, ghi rõ tên các dự án. Việc với khách và đơn thì xem trong dự án: mở Cài đặt, mục Nhật ký.
+Việc quản trị như thêm tài khoản, khóa người, đổi cài đặt nằm ở thẻ [[Việc đã làm]], xếp theo từng ngày, mới nhất ở trên. Một việc làm cùng lúc ở nhiều dự án thì gộp một dòng, ghi rõ tên các dự án. Gõ chữ để tìm mà chưa chọn ngày thì CRM chỉ tìm trong {{trung_tam/tai_khoan.py:TIM_NGAY}} ngày gần nhất, chọn khoảng ngày để tìm xa hơn. Việc với khách và đơn thì xem trong dự án: mở Cài đặt, mục Nhật ký.
 
 :::hinh ht-nhat-ky-du-an Nhật ký trong một dự án
 muc | Mục Nhật ký | Nằm trong Cài đặt của dự án. Khó thấy thì gõ vào ô [[Tìm mục cài đặt]].

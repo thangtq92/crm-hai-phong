@@ -6,13 +6,15 @@
   const xong = chu => { App.toast(chu); App.lamMoi(); };
   const noiSo = (nhan, name, v) => o(nhan, html`<input name="${name}" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${v / 100}">`, { bat: true });
 
-  const doiTac = (HD, p = {}) => App.modal({ tieuDe: p.id ? 'Sửa đối tác' : 'Thêm đối tác', huongDan: 'gioi-thieu', than: html`<div class="luoi">${o('Tên đối tác', html`<input name="ten" maxlength="80" autocomplete="off" value="${p.ten || ''}">`, { bat: true })}
+  const doiTac = (HD, p = {}) => { const d = App.modal({ tieuDe: p.id ? 'Sửa đối tác' : 'Thêm đối tác', huongDan: 'gioi-thieu', than: html`<div class="luoi">${o('Tên đối tác', html`<input name="ten" maxlength="80" autocomplete="off" value="${p.ten || ''}">`, { bat: true })}
       ${o('Liên hệ', html`<input name="lien_he" maxlength="120" autocomplete="off" value="${p.lien_he || ''}" placeholder="Số điện thoại, email">`)}
-      ${o('Hợp đồng cộng tác viên', chon('tt_hd', Object.entries(HD), p.tt_hd || 'chua'), { goi: 'Đang hiệu lực mới duyệt được hoa hồng' })}
+      ${o('Hợp đồng cộng tác viên', chon('tt_hd', Object.entries(HD), p.tt_hd || 'chua'), { goi: 'Đang hiệu lực mới duyệt được hoa hồng. Đã chấm dứt thì vẫn duyệt, trả khoản thu tới hết ngày chấm dứt' })}
       ${o('Số hợp đồng', html`<input name="so_hd" maxlength="60" autocomplete="off" value="${p.so_hd || ''}">`)}
       ${o('Ngày ký', html`<input name="ngay_ky" type="date" max="${homNay()}" value="${p.ngay_ky || ''}">`)}
+      <div data-het ${p.tt_hd === 'cham_dut' ? '' : 'hidden'}>${o('Ngày chấm dứt', html`<input name="ngay_het" type="date" max="${homNay()}" value="${p.ngay_het || ''}">`, { bat: true, goi: 'Khoản thu sau ngày này không tính hoa hồng' })}</div>
       ${o('Ghi chú', html`<textarea name="ghi_chu" rows="2" maxlength="500">${p.ghi_chu || ''}</textarea>`, { ca: true, goi: 'Chỉ Chủ hệ thống thấy. Đừng ghi số giấy tờ tùy thân, số tài khoản ngân hàng' })}</div>`,
     luu: async f => { await api.post(U + '/luu', { ...f, id: p.id }); xong('Đã lưu'); } });
+    on(d, 'change', '[name=tt_hd]', s => { $('[data-het]', d).hidden = s.value !== 'cham_dut'; }); };
 
   const khach = async (dt, k = {}) => { const C = await api.get(U + '/chon'); if (!C.dt.length) return App.toast('Thêm đối tác trước đã', 'loi');
     const thue = [...C.thue.map(t => [t.id, t.ten]), ...(k.khach_thue_id ? [[k.khach_thue_id, `${k.ten} (đang gắn)`]] : [])];

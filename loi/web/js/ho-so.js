@@ -405,7 +405,7 @@
       xoa: async () => {
         const c = S.d.khach;
         if (S.d.don.length) return App.toast('Khách đã có đơn hàng nên không xóa được', 'loi');
-        if (!await App.hoi(`Xóa ${c.name}?`, { nut: 'Xóa khách', nguy: true, giaiThich: 'Hồ sơ, lịch hẹn và lịch sử của khách sẽ mất hẳn, không lấy lại được.' })) return;
+        if (!await App.hoi(`Xóa ${c.name}?`, { nut: 'Xóa khách', nguy: true, giaiThich: 'Hồ sơ, lịch hẹn và lịch sử của khách sẽ mất hẳn, không lấy lại được.' + (S.d.giu_chat ? ` Hội thoại Page của khách không xóa theo: mỗi tin còn giữ trong CRM tới đủ ${S.d.giu_chat} ngày kể từ lúc nhắn rồi tự xóa.` : '') })) return;
         if (await App.lam(null, () => api.post('/api/khach/xoa', { id: S.id }), 'Đã xóa khách')) { S.doi = true; dlg.dong(); }
       },
     };

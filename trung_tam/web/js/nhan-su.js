@@ -12,6 +12,9 @@
   const MAU_VAI = { chu: 'chu-y', lanh_dao: 'dang', ke_toan: 'moi', nhan_su: 'tot' }; /* thành viên thường thì không cần nhãn */
   const hienTai = (t, ma) => { const v = t?.du_an.find(x => x.ma === ma); return !v ? KHONG : v.chi_xem ? XEM : v.vai_tro; };
 
+  /* Khách còn đứng tên tài khoản đã khóa, mọi dự án */
+  const conKhach = t => !t || t.hoat_dong ? 0 : t.du_an.reduce((a, v) => a + (v.so_khach || 0), 0);
+
   /* Hỏi người nhận khách ở các dự án trong cac (bỏ trống = mọi dự án). Trả {ma: id} hoặc null nếu thôi */
   const hoiKhach = async (t, { cac, tieuDe, giai, nut }) => {
     const ds = (await api.get('/tt/api/nhan-su/khach', { id: t.id })).ds.filter(x => !cac || cac.includes(x.ma)), con = ds.filter(x => x.so_khach);
@@ -67,7 +70,7 @@
     };
     const d = App.modal({
       tieuDe: t ? t.ten : 'Thêm người', huongDan: 'nhan-su', keo: true, rong: 'ns-keo', nut: t ? 'Lưu' : 'Tạo tài khoản', luu: sua ? luu : undefined,
-      than: html`<p class="nhac do tt-duoi" role="alert" data-bao data-loi hidden></p>${khoa ? html`<p class="nhac do tt-duoi">${icon('khoa')}Tài khoản đang khóa, không vào được dự án nào.</p>` : ''}
+      than: html`<p class="nhac do tt-duoi" role="alert" data-bao data-loi hidden></p>${khoa ? html`<p class="nhac do tt-duoi">${icon('khoa')}Tài khoản đang khóa, không vào được dự án nào.${conKhach(t) ? ` Còn ${fmt.so(conKhach(t))} khách đứng tên người này, chưa có ai chăm.` : ''}</p>` : ''}
         ${sua ? html`<div class="ns-anh">${oAnh('anh', t?.anh || '', mac(t?.ten, t?.gioi))}</div>` : ''}
         <div class="luoi tt-cach">${o('Tên', html`<input name="ten" value="${t?.ten || ''}" autocomplete="off" ${sua ? '' : 'disabled'}>`, { bat: !t })}${o('Giới tính', sua ? chon('gioi', GIOI, t?.gioi || '', { rong: 'Chưa chọn' }) : html`<input value="${Object.fromEntries(GIOI)[t.gioi] || 'Chưa chọn'}" disabled>`)}
           ${o('Tên đăng nhập', html`<input name="ten_dang_nhap" value="${t?.ten_dang_nhap || ''}" autocomplete="off" autocapitalize="none" ${sua ? khoaTen ? 'readonly' : '' : 'disabled'}>`, { bat: !t, goi: chu ? 'Chỉ Chủ hệ thống đổi được' : khoaTen ? 'Không tự đổi được tên đăng nhập của mình' : t?.kieu_cu ? 'Tên kiểu cũ, nên đổi sang email hoặc số điện thoại. Mật khẩu giữ nguyên' : 'Email hoặc số điện thoại' })}
@@ -78,7 +81,7 @@
         <ul class="ns-da">${D.du_an.map(p => { const v = t?.du_an.find(x => x.ma === p.ma); return html`<li><div class="co-dd">${ttLogo(p)}<div><b>${p.ten}</b><small class="${p.loi || v?.khoa ? 'qua-han' : 'mo'}">${p.loi || (v?.khoa ? 'Hồ sơ đang khóa trong dự án, đổi vai trò để mở lại' : v?.so_khach ? `Đang giữ ${fmt.so(v.so_khach)} khách` : '')}</small></div></div>
           <span data-o="${p.ma}">${vaiO(p, t?.vai_he_thong || 'thanh_vien')}</span></li>`; })}</ul>
         ${!t ? '' : chu ? html`<p class="mo tt-tren">${t.ten} là ${chu}, xem được khách cả đội. Chỉ Chủ hệ thống đổi vai trò, đặt lại mật khẩu hoặc khóa được.</p>` : sua ? html`<h3 class="ns-h3">Đăng nhập</h3><div class="nhom-nut">${minh ? html`<button type="button" class="nut" data-doi>Đổi mật khẩu</button>` : html`<button type="button" class="nut" data-mk>Đặt lại mật khẩu</button>
-          <button type="button" class="nut ${khoa ? '' : 'ns-khoa'}" data-khoa>${khoa ? 'Mở khóa' : 'Khóa tài khoản'}</button>`}</div>` : html`<p class="mo tt-tren">Chỉ Chủ hệ thống sửa được tài khoản này.</p>`}`,
+          <button type="button" class="nut ${khoa ? '' : 'ns-khoa'}" data-khoa>${khoa ? 'Mở khóa' : 'Khóa tài khoản'}</button>${conKhach(t) ? html`<button type="button" class="nut chinh" data-chia-khach>Chia khách</button>` : ''}`}</div>` : html`<p class="mo tt-tren">Chỉ Chủ hệ thống sửa được tài khoản này.</p>`}`,
     });
     d.addEventListener('close', () => { if (doiRoi) lai(); });
     if (!sua) return;
@@ -91,6 +94,13 @@
     on(d, 'click', '[data-mk]', () => App.modal({
       tieuDe: 'Đặt lại mật khẩu', huongDan: 'nhan-su', rong: 'nho', nut: 'Đặt mật khẩu', than: html`<p class="mo">${t.ten} sẽ bị đăng xuất ở mọi máy và dùng mật khẩu này để vào lại.</p><div class="tt-tren">${o('Mật khẩu mới', html`<input name="mat_khau" type="text" autocomplete="off">`, { goi: `Ít nhất ${t.vai_he_thong === 'thanh_vien' ? 8 : 10} ký tự` })}</div>`,
       luu: async f => { await api.post('/tt/api/nhan-su/mk', { id: t.id, ...f }); App.toast('Đã đặt lại mật khẩu'); },
+    }));
+    on(d, 'click', '[data-chia-khach]', b => App.lam(b, async () => {
+      const giao = await hoiKhach(t, { tieuDe: `Chia khách của ${t.ten}`, giai: 'Khách và việc đang chờ của từng khách chuyển sang người nhận. Tài khoản này vẫn khóa.', nut: 'Chia khách' });
+      if (!giao) return;
+      if (!Object.values(giao).some(Boolean)) throw new Error('Chưa chọn ai nhận khách nên chưa chia');
+      const kq = await api.post('/tt/api/nhan-su/chia-khach', { id: t.id, giao_cho: giao });
+      kq.loi.length ? baoLoi(kq) : App.toast(kq.con ? `Đã chia khách, còn ${fmt.so(kq.con)} khách để chia sau` : 'Đã chia hết khách'); xong();
     }));
     on(d, 'click', '[data-khoa]', b => App.lam(b, async () => {
       if (d.dangBan()) throw new Error('Bạn đang sửa dở. Bấm Lưu hoặc Hủy trước');
@@ -173,7 +183,7 @@
       const doi = App.chiaTrang($('[data-ds]', than), loc(), ds => ds.length ? html`<table><thead><tr><th>Người</th><th>Vai hệ thống</th><th>Dự án và vai trò</th><th>Vào gần nhất</th><th></th></tr></thead><tbody>${ds.map(t => html`<tr data-id="${t.id}" ${t.hoat_dong ? '' : html`class="ns-tat" tabindex="0" data-enter`}>
         <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small>${t.kieu_cu && t.hoat_dong && t.sua ? html`<small class="mo">Nên đổi sang email hoặc số điện thoại</small>` : ''}</div></div></td><td class="${!t.hoat_dong || !MAU_VAI[t.vai_he_thong] ? 'bo-dd' : 'goc-the'}">${MAU_VAI[t.vai_he_thong] ? html`<span class="tt ${MAU_VAI[t.vai_he_thong]}">${vaiHT(t.vai_he_thong)}</span>` : html`<span class="mo">${vaiHT(t.vai_he_thong)}</span>`}</td>
         <td class="ca-dong"><div class="ns-chip">${t.du_an.length ? t.du_an.map(v => html`<span class="${v.khoa ? 'ns-loi' : ''}" title="${v.khoa ? 'Hồ sơ đang khóa trong dự án' : ''}">${da(v.ma).logo ? html`<img class="logo-da" src="${da(v.ma).logo}" alt="">` : ''}<b>${da(v.ma).ten}</b> ${tenVai(v)}${v.khoa ? ', đang khóa' : ''}</span>`) : html`<i class="mo">Chưa vào dự án nào</i>`}</div></td>
-        <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="${t.hoat_dong ? 'bo-dd' : 'goc-the'} phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));
+        <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="${t.hoat_dong ? 'bo-dd' : 'goc-the'} phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>${conKhach(t) ? html`<small class="qua-han">Còn ${fmt.so(conKhach(t))} khách chưa chia</small>` : ''}`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));
       const locLai = () => doi(loc());
       on(than, 'input', '[name=tim]', tre(locLai, 120)); on(than, 'change', '.loc select', locLai); on(than, 'click', '[data-nhom-tk]', b => { xem = b.dataset.nhomTk; locLai(); });
       on(than, 'click', 'tr[data-id]', r => hopNguoi(D.ds.find(t => t.id === +r.dataset.id), lai));

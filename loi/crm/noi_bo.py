@@ -72,8 +72,7 @@ def gop(db, cu, moi):
     db.execute('UPDATE customers SET owner_id=? WHERE owner_id=? AND trong_kho=1', (moi, cu['id']))  # khách trong kho chưa ai chăm: chỉ đổi người, không gọi ra khỏi kho
     for r in db.execute('SELECT * FROM customers WHERE owner_id=?', (cu['id'],)).fetchall():
         rules.giao_khach(db, dict(r), moi, None)
-    db.execute("UPDATE tasks SET owner_id=? WHERE owner_id=? AND status IN('cho','tam_dung')", (moi, cu['id']))  # việc ở khách của người khác, việc xử lý sự cố
-    db.execute("UPDATE incidents SET assignee_id=? WHERE assignee_id=? AND status='Đang xử lý'", (moi, cu['id']))
+    rules.chuyen_viec(db, cu['id'], moi)
 
 
 def luu_nguoi(db, b, q):
@@ -102,8 +101,11 @@ def luu_nguoi(db, b, q):
     giao = doc_int(b.get('giao_cho'), 'Người nhận khách') or None
     if giao and (not cu or giao == cu['id']):
         raise Loi('Chọn người khác để nhận khách')
+    rules.can_nguoi_nhan(db, giao)
     if b.get('gop') and (not giao or d['active']):
         raise Loi('Thiếu hồ sơ nhận')
+    if cu and (d['active'] != cu['active'] or not d['active'] and giao):
+        d['nhan_thay'] = None if d['active'] else giao
     if cu:
         uid = cu['id']
         if b.get('gop'):
@@ -116,6 +118,7 @@ def luu_nguoi(db, b, q):
             if giao and not b.get('gop'):
                 for r in db.execute('SELECT * FROM customers WHERE owner_id=?', (uid,)).fetchall():
                     rules.giao_khach(db, dict(r), giao, None)
+                rules.chuyen_viec(db, uid, giao)
         if d != {k: cu[k] for k in d}:
             nhat_ky(db, None, 'Gộp hồ sơ trùng từ Trung tâm' if b.get('gop') else 'Sửa nhân viên từ Trung tâm', d['name'])
     else:
@@ -193,13 +196,11 @@ def viec_van_phong(db, b, q):
 
 
 def tin(db, b, q):
-    if du_an.DV:
-        return dv_noi_bo.tin(db)
     try:
         moc = json.loads(q.get('moc') or '{}')
     except ValueError:
         moc = {}
-    return bao_tin.tat_ca(db, moc if isinstance(moc, dict) else {})
+    return (dv_noi_bo.tin if du_an.DV else bao_tin.tat_ca)(db, moc if isinstance(moc, dict) else {})
 
 
 def cho_tra_loi(db, b, q):

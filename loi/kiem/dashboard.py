@@ -24,6 +24,9 @@ def kiem(t):
     tien = {r[0]: r[1] for r in t.sql('SELECT id,total FROM orders')}
 
     q = dict(tu=ng(-6), den=ng(0))
+    m = ql.get('bao_cao', **q)[1]
+    ok('khách có hai đơn lên cùng ngày: chưa có tiền mua lại', (sum(m['tia']['mua_lai']), m['tong']['doanh_thu_mua_lai']) == (0, 0), m['tia'])
+    t.sql('UPDATE orders SET created=? WHERE id=?', ng(-1) + 'T09:00:00', o1)  # từ đây hai đơn cách nhau một ngày
     x = ql.get('bao_cao', **q, so_sanh=1)[1]
     tg, tia = x['tong'], x['tia']
     ok('ba phần tiền', (tg['doanh_thu'], tg['da_nhan_tien'], tg['giao_chua_thu']) == (tien[o1] + tien[o2] + tien[o3], tien[o1], tien[o3]), tg)
@@ -70,6 +73,7 @@ def kiem(t):
     with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'dashboard.js'), encoding='utf-8') as f:
         js = f.read()
     ok('thẻ của sale: mở đúng lối lọc sự cố, ghi rõ đơn chưa thu là đơn mình bán', "man('khach', '?loc=su_co')" in js and "rieng ? 'đơn bạn bán chưa thu tiền'" in js)
+    t.sql('UPDATE orders SET created=? WHERE id=?', ng(0) + 'T00:00:01', o1)
     m = s1.get('dashboard', tu=ng(0), den=ng(0))[1]['mot']
     m7 = ql.get('dashboard', tu=ng(-7), den=ng(-7))[1]
     ok('một ngày: theo giờ và 7 ngày nền cũng của mình', sum(m['gio']['nay']) == tien[o1] + tien[o2] + tien[o3] and sum(s1.get('dashboard', tu=ng(-7), den=ng(-7))[1]['mot']['gio']['nay']) == 0

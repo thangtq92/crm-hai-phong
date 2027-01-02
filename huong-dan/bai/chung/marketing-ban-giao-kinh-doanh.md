@@ -38,12 +38,14 @@ Khách đủ chín khi có đủ năm điều: biết nhu cầu, biết ít nh�
 thieu | Phần còn thiếu | Hai phòng cùng thấy, không phải hỏi lại.
 han | Hạn trả lời | Hai ngày làm việc. Quá hạn thì phiếu đỏ.
 nut | Nhận, trả lại hoặc chia | Trưởng phòng chia phiếu chưa có người nhận.
-san | [[Khách marketing đang nuôi]] | Khách gần đủ điều kiện xếp trước.
+san | [[Khách marketing đang nuôi]] | Khách gần đủ điều kiện xếp trước, kèm tổng số khách đã đủ chín.
 :::
 
 1. Ở tab Bàn giao, chọn khách rồi bấm [[Bàn giao]].
 2. Ghi dự án khách cần và tóm tắt đã nói chuyện tới đâu.
 3. Kinh doanh bấm [[Nhận, mở cơ hội]], hoặc [[Trả lại]] kèm lý do.
+
+Người phụ trách khách bên marketing hoặc cấp quản lý bàn giao được. Mỗi khách chỉ có một phiếu chờ. Gửi nhầm thì bấm [[Rút phiếu]] khi kinh doanh chưa trả lời.
 
 ## Kinh doanh theo cơ hội
 
@@ -55,9 +57,13 @@ buoc | [[Chuyển bước]] | Thắng, thua, hoãn đều phải ghi lý do.
 :::
 
 - [[Đánh giá chiều sâu]] có tám câu. Mỗi câu chọn chưa rõ, mới nghe nói hoặc có bằng chứng, kèm căn cứ.
-- Báo giá có từng bản. Người lập không tự duyệt được bản của mình.
-- Cần bảng thông số, video, bản dịch thì bấm [[Nhờ marketing]]. Yêu cầu hiện ở việc chờ của marketing.
+- Ghi thắng thì phải có giá trị chốt trước. Cơ hội đã đóng thì nhờ quản lý kinh doanh mở lại.
+- Báo giá có từng bản. Người lập không tự duyệt được bản của mình. Người duyệt trả lại thì phải ghi cần sửa gì. Bản đã hết hiệu lực thì không ghi đã gửi được, lập bản mới.
+- Báo giá được duyệt thì bạn tự gửi cho khách, rồi bấm [[Ghi đã gửi khách]]. CRM không tự gửi.
+- Cần bảng thông số, video, bản dịch thì bấm [[Nhờ marketing]]. Yêu cầu hiện ở việc chờ của marketing. Không chọn người làm thì người giữ khách bên marketing nhận. Làm xong phải gắn link hoặc ghi chỗ lấy tài liệu.
+
 - Gửi báo giá hoặc thắng thì khách bên marketing tự lên giai đoạn tương ứng.
+- Một người nghỉ việc thì phiếu bàn giao, cơ hội đang mở, tài liệu đang làm sang người nhận. Chưa chọn người nhận, hoặc người nhận chưa được mở màn Kinh doanh, thì trưởng phòng thấy ở việc chờ để chia lại.
 
 :::luu-y
 Giá ngoại tệ chưa ghi tỷ giá thì không cộng vào tổng. Màn luôn nói còn bao nhiêu cơ hội chưa tính được.

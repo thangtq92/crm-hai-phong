@@ -14,23 +14,25 @@ Người quản lý giá thêm, sửa và duyệt được. Người khác mở 
 ## Nhìn chỗ nào trước
 
 :::hinh kho-san-pham Màn Sản phẩm
-loc | Lọc theo tình trạng | Xem [[Chưa duyệt giá]] trước. Mã chưa duyệt thì sale chưa lên đơn được.
+loc | Lọc theo tình trạng | Xem [[Chưa duyệt giá]] trước. Mã mới chưa duyệt thì sale chưa lên đơn được. Mã đổi giá thì vẫn bán giá cũ trong lúc chờ.
 tab | Ba tab | Sản phẩm, Combo và Khuyến mại.
 them | [[Thêm sản phẩm]] | Khai mã mới.
 anh | [[Tải ảnh hàng loạt]] | Đưa ảnh nhiều mã lên một lượt.
 menu | Nút ba chấm | Sửa, duyệt giá, ngừng bán hoặc bán lại.
 :::
 
-Khung [[Đã bán]] đếm món trong 14 ngày qua, chỉ gồm đơn được tính doanh thu, như Báo cáo Sản phẩm.
+Khung [[Đã bán]] đếm món trong 14 ngày qua, chỉ gồm đơn được tính doanh thu, như Báo cáo Sản phẩm. Người không có quyền xem cả đội thì khung ghi [[Bạn đã bán]], chỉ đếm đơn của mình.
 
 ## Thêm một sản phẩm
 
 1. Bấm [[Thêm sản phẩm]], nhập mã, tên và giá bán. Mã không đổi được về sau, nên đặt ngắn và dễ nhớ.
 2. Hàng có màu, size thì khai đủ để sale chọn đúng lúc lên đơn.
 3. Thêm ảnh để sale gửi khách.
-4. Bật [[Giá đã duyệt]] khi giá đã chốt, rồi lưu.
+4. Bấm lưu, rồi nhờ người quản lý giá khác duyệt. Công ty chỉ có một người duyệt được thì bạn tự bật [[Giá đã duyệt]].
 
-Sửa giá thì dấu duyệt tự bỏ, phải duyệt lại. Nhờ vậy không ai bán theo giá mới khi quản lý chưa xem. Đơn đã lên vẫn giữ giá cũ.
+Người đặt giá không tự duyệt giá của mình khi còn người khác duyệt được. Màn ghi rõ ai duyệt được. Chỉ còn một mình bạn thì bạn tự duyệt, và Nhật ký ghi lại điều đó.
+
+Sửa giá của mã đang bán thì giá mới phải chờ duyệt. Trong lúc chờ, sale vẫn bán theo giá cũ. Duyệt xong thì giá mới mới có hiệu lực. Muốn bỏ giá mới thì sửa ô [[Giá bán]] về giá đang bán rồi lưu. Đơn đã lên vẫn giữ giá cũ.
 
 :::luu-y
 Không bán nữa thì chọn ngừng bán, đừng xóa. Mã đã có trong đơn không xóa hẳn được, vì xóa là mất lịch sử của khách.
@@ -40,7 +42,7 @@ Không bán nữa thì chọn ngừng bán, đừng xóa. Mã đã có trong đ�
 
 Bấm vào một sản phẩm, rồi bấm [[Xem bán, tồn, hoàn, quảng cáo của mã này]]. Trang này gom số bán, tồn kho, lý do hoàn, quảng cáo và lời khách chê vào một chỗ. Số nào cũng bằng đúng báo cáo gốc, bấm tên báo cáo ở góc mỗi khung để mở.
 
-Phần nào bạn chưa được giao quyền xem thì không hiện, ví dụ giá vốn và lãi. Mã chưa khai giá vốn, hoặc giá vốn ghi 0đ, thì phần lãi ghi [[Chưa tính được]].
+Phần nào bạn chưa được giao quyền xem thì không hiện, ví dụ giá vốn và lãi. Mã chưa khai giá vốn, giá vốn ghi 0đ, hoặc đơn có món chưa nối mã thì phần lãi ghi [[Chưa tính được]].
 
 ## Tạo combo
 

@@ -42,7 +42,8 @@ const Mk = (() => {
     xem(); gan(d, () => r, lai);
     return d;
   };
-  const boMuc = async (ten, duong, id, giaiThich, sau) => { if (await App.hoi(`Bỏ "${ten}"?`, { nut: 'Bỏ', nguy: true, giaiThich })) await App.lam(null, async () => { await api.post(duong, { id }); await sau(); }, 'Đã bỏ'); };
+  /* updated: bản đang hiện, người khác vừa sửa thì máy chủ báo thay vì bỏ */
+  const boMuc = async (ten, duong, id, giaiThich, sau, updated) => { if (await App.hoi(`Bỏ "${ten}"?`, { nut: 'Bỏ', nguy: true, giaiThich })) await App.lam(null, async () => { await api.post(duong, { id, updated }); await sau(); }, 'Đã bỏ'); };
   /* Tải lại danh sách mà hỏng (mất mạng) thì nói ngay trong vùng đó, có nút Thử lại; lượt cũ hỏng không đè lượt mới */
   const taiBao = (el, noi, tai) => {
     let luot = 0;

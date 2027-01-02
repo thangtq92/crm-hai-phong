@@ -1,0 +1,452 @@
+[
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-diem-mu",
+  "luc": "2027-01-02T12:35",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Tôi đã lọc tài liệu và tìm ra nhiều điểm mù đưa bạn khắc phục ngay tránh rủi ro hệ thống, đề nghị nghiêm túc thực hiện và xử lý dứt điểm các vấn đề.",
+  "phieu": {
+   "muc_tieu": "Đóng hết điểm mù về tiền, quyền, dữ liệu khách và vận hành mà chủ dự án đã lọc ra",
+   "pham_vi": "Lõi, Trung tâm, dự án bán lẻ và dịch vụ, chia thành 26 phiếu DM-01 tới DM-26",
+   "phai": [
+    "Mỗi phiếu có phép kiểm hỏng trước, đạt sau",
+    "Người viết và người kiểm khác nhau",
+    "Việc đổi quyền, tiền, lương, đăng nhập, xóa dữ liệu thì hỏi trước khi đưa lên"
+   ],
+   "khong": [
+    "Viết lại nền tảng, gộp kho, thêm thư viện ngoài",
+    "Đổi luật doanh thu đã duyệt",
+    "Nâng mốc hoặc nới bài kiểm"
+   ],
+   "xong": [
+    "26 phiếu đều có trạng thái và bằng chứng",
+    "Trọn bộ kiểm và thử tấn công đạt"
+   ],
+   "vi_du": "Đơn 1.000.000đ cọc 300.000đ thì Cần thu còn 700.000đ"
+  },
+  "ket_qua": "Chưa xong. Bản gộp 15.0 đã ghép đủ các nhánh và sửa các lỗi kiểm chéo lần một, đang được người kiểm khác soi lại. Sổ thu tiền, hoàn tiền và quản trị đội AI đang viết mã. Khóa doanh thu tháng đã có thiết kế.",
+  "loai_vd": "hieu",
+  "van_de": "Năm chỗ trong bản lệnh không khớp mã đang chạy: thêm tenant_id, doanh thu chỉ tính đơn đã giao, pytest, số nền cũ, tên bảng.",
+  "giai_phap": "Giữ luật và cấu trúc đã duyệt, ghi rõ năm chỗ đổi trong bộ phiếu. Ghép các nhánh vào một bản rồi kiểm trọn một lần.",
+  "phat_sinh": "Ghép nhánh bán hàng làm lộ thêm một chỗ trừ tiền lượt AI khi chưa nối được ở dự án dịch vụ, đã sửa. Kiểm chéo bản gộp tìm thêm: doanh thu mua lại đếm theo đơn trong khi số khách đếm theo ngày, khách từ POS Cake gắn cho người đã khóa, màn đầu vượt mức tải, nút bị gói chặn vẫn hiện. Đều đã sửa và có phép kiểm, trừ màn đầu dùng phép đo có sẵn.",
+  "bai_hoc": "Nhiều nhánh sửa cùng một luật tính thì chốt hàm chung trước khi chia luồng, không thì lúc ghép phải chọn lại.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chia phiếu, đối chiếu mã",
+    "luc": "2027-01-02T12:50"
+   },
+   {
+    "ten": "Viết, kiểm chéo lần một, sửa",
+    "luc": "2027-01-02T14:05"
+   },
+   {
+    "ten": "Kiểm lại độc lập, soát 64 bài hướng dẫn",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "sửa khách, đơn, kho",
+    "ket_qua": "năm lỗi có phép kiểm, các bài đã chạy đạt"
+   },
+   {
+    "ma": "kien-truc",
+    "viec": "thiết kế cọc, trả nhiều lần, hoàn tiền",
+    "ket_qua": "xong thiết kế, bốn điểm chờ chủ dự án chọn"
+   },
+   {
+    "ma": "kien-truc",
+    "viec": "thiết kế khóa doanh thu tháng, bút toán, phí giao",
+    "ket_qua": "xong thiết kế, nêu năm điểm cần chủ dự án chọn"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-tai-lieu-14-9",
+  "luc": "2027-01-02T13:10",
+  "xong_luc": "2027-01-02T13:17",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "update đi bạn, 14.9 bản mới nhất rồi (kèm ảnh thông báo CRM đã lên bản 14.9)",
+  "ket_qua": "Hồ sơ thẩm định, trang sơ đồ chức năng và bản PDF đã theo bản 14.9.",
+  "loai_vd": "hieu",
+  "van_de": "Không có",
+  "giai_phap": "Chỉ sửa chỗ bản 14.9 làm đổi, câu kể lịch sử của 14.8 giữ nguyên.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Tài liệu ghi số bản thì cập nhật ngay sau mỗi bản lên, không gom.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu 14.9 với 14.8",
+    "luc": "2027-01-02T13:12"
+   },
+   {
+    "ten": "Cập nhật hai tài liệu và PDF",
+    "luc": "2027-01-02T13:17"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-khoa-ky-doanh-thu",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Có khóa doanh thu từng tháng không?",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
+  "loai_vd": "cho",
+  "van_de": "Có khóa doanh thu từng tháng không?",
+  "giai_phap": "Nên khóa sau ngày 5 tháng sau. Sửa sau khi khóa thì ghi bút toán điều chỉnh, có lý do và người thứ hai duyệt.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
+    "luc": ""
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Có khóa doanh thu từng tháng không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên khóa sau ngày 5 tháng sau. Sửa sau khi khóa thì ghi bút toán điều chỉnh, có lý do và người thứ hai duyệt."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-chia-hop-dong",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
+  "loai_vd": "quyen",
+  "van_de": "Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
+  "giai_phap": "Nên không. Chỉ người xem được giá trị mới chia, để không ai gửi con số mình chưa thấy.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
+    "luc": ""
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên không. Chỉ người xem được giá trị mới chia, để không ai gửi con số mình chưa thấy."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-tra-mon-ky-cu",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Khách trả một phần đơn thì trừ doanh số vào tháng nào?",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
+  "loai_vd": "cho",
+  "van_de": "Khách trả một phần đơn thì trừ doanh số vào tháng nào?",
+  "giai_phap": "Nên trừ vào tháng lên đơn, như luật hoàn đang chạy. Tháng đã khóa thì ghi bút toán điều chỉnh.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
+    "luc": ""
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Khách trả một phần đơn thì trừ doanh số vào tháng nào?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên trừ vào tháng lên đơn, như luật hoàn đang chạy. Tháng đã khóa thì ghi bút toán điều chỉnh."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-duyet-hoan-tien",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Ai được duyệt hoàn tiền cho khách?",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
+  "loai_vd": "quyen",
+  "van_de": "Ai được duyệt hoàn tiền cho khách?",
+  "giai_phap": "Nên là người có quyền lùi đơn và khác người xin. Nơi chỉ có một người duyệt thì thêm người thứ hai.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
+    "luc": ""
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Ai được duyệt hoàn tiền cho khách?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên là người có quyền lùi đơn và khác người xin. Nơi chỉ có một người duyệt thì thêm người thứ hai."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-coc-don-pos",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: CRM có đẩy số tiền cọc sang POS Cake không?",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
+  "loai_vd": "cho",
+  "van_de": "CRM có đẩy số tiền cọc sang POS Cake không?",
+  "giai_phap": "Nên có, để hãng giao hàng chỉ thu hộ phần còn lại. Không đẩy thì khách bị thu cả phần đã cọc.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
+    "luc": ""
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: CRM có đẩy số tiền cọc sang POS Cake không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên có, để hãng giao hàng chỉ thu hộ phần còn lại. Không đẩy thì khách bị thu cả phần đã cọc."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-khach-bo-coc",
+  "luc": "2027-01-02T13:20",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Khách bỏ cọc, shop giữ tiền thì có tính doanh số không?",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
+  "loai_vd": "cho",
+  "van_de": "Khách bỏ cọc, shop giữ tiền thì có tính doanh số không?",
+  "giai_phap": "Nên chưa tính. Tiền để ở dòng riêng cho kế toán xử lý.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:20"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
+    "luc": ""
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Khách bỏ cọc, shop giữ tiền thì có tính doanh số không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên chưa tính. Tiền để ở dòng riêng cho kế toán xử lý."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-tu-duyet-camp",
+  "luc": "2027-01-02T13:42",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi khắc phục điểm mù: Người tạo camp có được tự duyệt camp của mình không?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "loai_vd": "quyen",
+  "van_de": "Người tạo camp có được tự duyệt camp của mình không?",
+  "giai_phap": "Nên không, khi còn người khác có quyền duyệt. Chỉ có một người thì vẫn cho, để camp không bị kẹt.",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T13:42"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-prompt-xong-chua",
+  "luc": "2027-01-02T13:45",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "xong_luc": "2027-01-02T14:05",
+  "hoi": "Phần đề xuất tôi yêu cầu ở trên xử lý chưa (bản lệnh Full Blind-Spot Remediation & Agent Governance)?",
+  "ket_qua": "Trả lời chưa xong, nêu phần đã viết, phần đang làm và phần chờ chọn.",
+  "loai_vd": "hieu",
+  "van_de": "Bản lệnh gồm 26 phiếu, chưa phiếu mới nào lên trang chính.",
+  "giai_phap": "Đưa bản gộp 15.0 lên trước, phần tiền đơn hàng và quản trị đội AI lên sau.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Việc nhiều phiếu thì báo theo phiếu: xong, đang làm, chờ ai.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu từng phiếu",
+    "luc": "2027-01-02T14:05"
+   }
+  ]
+ }
+]

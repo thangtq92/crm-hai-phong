@@ -2,7 +2,7 @@
 
 Hợp đồng đã qua bước nháp thì sửa con số, ngày, nội dung phải có lý do: đổi thật thì thêm phụ lục, sửa tại chỗ chỉ dành cho gõ sai.
 Tiền (dv_hd.tien, dv_dot) chỉ đọc, ghi được khi có hd_tien. Lịch sử của hợp đồng không ghi con số tiền, vì người không có hd_tien cũng đọc được."""
-from . import dich_vu, dv_ht as H, dv_mkt as M, dv_hd_ky as K, dv_thu, dv_vuot
+from . import dich_vu, dv_chia_lai, dv_cong, dv_ht as H, dv_mkt as M, dv_hd_ky as K, dv_thu, dv_vuot
 from .core import Loi, bay_gio, bo_dau_cau, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows
 from .dv_hd_ky import BEN, HET, HIEU_LUC, LOAI, NHAP, NHOM, TT
 
@@ -38,6 +38,16 @@ def _ly_do(tt, cu, d, nhan, b):
     return '. '.join([f'{nhan[k]}: đã đổi' if k in ('tien', 'nd') else f'{nhan[k]}: {_chu(k, cu[k])} thành {_chu(k, d[k])}' for k in doi] + [ly_do] * bool(ly_do))
 
 
+def _thoi_chia(db, loai, cu, d):
+    """Đang chia mà đổi chỗ khách thấy thì về nội bộ, người có dt_moi đọc lại rồi chia lại. Áp cho mọi người sửa. Đổi chỗ khách không thấy thì giữ chia.
+    Trả (có về nội bộ không, tên việc ghi vào lịch sử). Số đổi lúc khách chưa xem được tiền có tên riêng, để nêu lại khi bật cho xem tiền."""
+    doi = {k for k in dv_cong.KHACH_THAY[loai] if k in d and d[k] != cu[k]} if cu['chia'] else set()
+    if doi & set(dv_cong.khach_thay(db, loai, cu)):
+        d['chia'] = 0
+        return True, 'Sửa'
+    return False, 'Sửa' if not cu['chia'] else dv_chia_lai.SUA_SO if doi else dv_chia_lai.SUA_TRONG
+
+
 def luu(x, b):
     db, cu = x.db, M.lay(x.db, 'hd', b['id']) if b.get('id') else None
     M.khop_ban(cu, b, 'Hợp đồng')
@@ -50,9 +60,11 @@ def luu(x, b):
     if d['tu'] and d['den'] and d['tu'] > d['den']:
         raise Loi('Ngày hết phải sau ngày bắt đầu')
     if cu:
-        ly_do = _ly_do(cu['tt'], cu, d, CU_HD, b)
+        ly_do, (thoi, viec) = _ly_do(cu['tt'], cu, d, CU_HD, b), _thoi_chia(db, 'hd', cu, d)
         i = M.ghi(db, 'hd', cu, d, x.user['id'])
-        M.nk(db, 'hd', i, x.user['id'], 'Sửa', ly_do)
+        M.nk(db, 'hd', i, x.user['id'], viec, ly_do)
+        if thoi:
+            dv_chia_lai.tu_ve(x, 'hd', i)
     else:
         if db.execute('SELECT COUNT(*) FROM dv_hd WHERE bo=0').fetchone()[0] >= TOI_DA:
             raise Loi(f'Tối đa {TOI_DA} hợp đồng')
@@ -70,7 +82,18 @@ def luu(x, b):
     return i
 
 
+def _khop_kem(con, kem):
+    """Người bấm chỉ đồng ý với những phụ lục đã nêu tên. Có phụ lục vừa thêm, vừa mở lại hay vừa dừng thì phải xem lại danh sách."""
+    if kem is not None and not (isinstance(kem, list) and len(kem) <= TOI_DA and all(type(i) is int for i in kem)):
+        raise Loi('Danh sách phụ lục chưa đúng. Mở lại hợp đồng rồi chuyển', 409)
+    if {c['id'] for c in con} != set(kem or ()):
+        ten = ', '.join(c['ten'] for c in con[:5]) + (f' và {len(con) - 5} phụ lục khác' if len(con) > 5 else '')
+        dau = 'Danh sách phụ lục vừa đổi. ' if kem else ''
+        raise Loi(dau + (f'Còn {len(con)} phụ lục chưa dừng theo: {ten}. Mở lại hợp đồng, xem đủ tên rồi xác nhận chuyển cùng' if con else 'Không còn phụ lục nào phải chuyển cùng. Mở lại hợp đồng rồi chuyển'), 409)
+
+
 def doi_tt(x, b):
+    """{id, tt, ly_do, updated, kem}. Gốc rời Hiệu lực mà còn phụ lục chưa dừng thì phải gửi kem: [mã các phụ lục đã nêu cho người bấm]; lệch với danh sách lúc này thì 409, không chuyển gì."""
     h, tt, ly_do = M.lay(x.db, 'hd', b.get('id')), doc_int(b.get('tt'), 'Trạng thái', 0, HET), chuoi(b.get('ly_do'), 500)
     M.khop_ban(h, b, 'Hợp đồng')
     if tt == h['tt']:
@@ -79,11 +102,18 @@ def doi_tt(x, b):
         raise Loi('Hợp đồng gốc chưa hiệu lực, chuyển hợp đồng gốc trước')
     if tt == NHAP and x.db.execute('SELECT 1 FROM dv_dk_ky k JOIN dv_dk d ON d.id=k.dk_id WHERE d.hd_id=? LIMIT 1', (h['id'],)).fetchone():
         raise Loi('Đã có số từng kỳ, không đưa về nháp được')
+    con = K.phu_luc_theo(x.db, h, tt)
+    _khop_kem(con, b.get('kem'))
+    if con and tt == NHAP and x.db.execute('SELECT 1 FROM dv_dk_ky k JOIN dv_dk d ON d.id=k.dk_id JOIN dv_hd h ON h.id=d.hd_id WHERE h.cha_id=? AND h.bo=0 LIMIT 1', (h['id'],)).fetchone():
+        raise Loi('Phụ lục đã có số từng kỳ, không đưa về nháp được')
     if (h['tt'], tt) != (NHAP, HIEU_LUC) and len(ly_do) < 5:
         raise Loi('Ghi lý do, ví dụ biên bản thanh lý số mấy')
     M.ghi(x.db, 'hd', h, dict(tt=tt), x.user['id'])
     M.nk(x.db, 'hd', h['id'], x.user['id'], f'Chuyển sang {TT[tt].lower()}', ly_do)
-    nhat_ky(x.db, x.user['id'], f'Hợp đồng chuyển sang {TT[tt].lower()}', h['ten'])
+    for c in con:  # mỗi hợp đồng chỉ có vài phụ lục
+        M.ghi(x.db, 'hd', c, dict(tt=tt), x.user['id'])
+        M.nk(x.db, 'hd', c['id'], x.user['id'], f'Chuyển sang {TT[tt].lower()}', f'Theo hợp đồng gốc. {ly_do}')
+    nhat_ky(x.db, x.user['id'], f'Hợp đồng chuyển sang {TT[tt].lower()}', h['ten'] + (f', kèm {len(con)} phụ lục' if con else ''))
 
 
 def bo(x, b):
@@ -105,9 +135,13 @@ def da_ra(x, b):
 
 
 def chia(x, b):
-    """{loai: hd|dk, id, chia}: cho khách thấy ở cổng đối tác hay không. Chỉ người có dt_moi."""
+    """{loai: hd|dk, id, chia, dau_ban}: cho khách thấy ở cổng đối tác hay không. Chỉ người có dt_moi. Bật hợp đồng thì phải xem được giá trị (hd_tien), vì cổng có thể cho khách thấy số đó. Bật thì phải kèm dau_ban của bản đang mở, gỡ thì không cần."""
     loai = M.doc_chon(b.get('loai'), ('hd', 'dk'), 'Loại')
     r, c = M.lay(x.db, loai, b.get('id')), 1 if b.get('chia') is True else 0
+    if c and loai == 'hd' and not x.co('hd_tien'):
+        raise Loi('Bạn chưa được xem giá trị hợp đồng nên không chia cho khách được. Nhờ người xem được giá trị chia', 403)
+    if c:
+        dv_chia_lai.khop(b.get('dau_ban'), dv_chia_lai.dau_ban(x.db, loai, r['id']))
     if c != r['chia']:
         M.ghi(x.db, loai, r, dict(chia=c), x.user['id'])
         M.nk(x.db, loai, r['id'], x.user['id'], 'Cho khách xem' if c else 'Thôi cho khách xem')
@@ -150,14 +184,16 @@ def luu_dk(x, b):
     if cu:
         if d['chu_ky'] != cu['chu_ky'] and db.execute('SELECT 1 FROM dv_dk_ky WHERE dk_id=?', (cu['id'],)).fetchone():
             raise Loi('Điều khoản đã có số từng kỳ nên không đổi chu kỳ được. Thêm phụ lục có điều khoản thay thế')
-        ly_do = _ly_do(h['tt'], cu, d, CU_DK, b)
+        ly_do, (thoi, viec) = _ly_do(h['tt'], cu, d, CU_DK, b), _thoi_chia(db, 'dk', cu, d)
     else:
         n = one(db.execute('SELECT COUNT(*) so,COALESCE(MAX(thu_tu),0) cuoi FROM dv_dk WHERE hd_id=? AND bo=0', (h['id'],)))
         if n['so'] >= TOI_DA:
             raise Loi(f'Tối đa {TOI_DA} điều khoản một hợp đồng')
-        d |= dict(hd_id=h['id'], thu_tu=n['cuoi'] + 1)
+        d, ly_do, thoi, viec = d | dict(hd_id=h['id'], thu_tu=n['cuoi'] + 1), '', False, 'Thêm điều khoản'
     i = M.ghi(db, 'dk', cu, d, x.user['id'])
-    M.nk(db, 'dk', i, x.user['id'], 'Sửa' if cu else 'Thêm điều khoản', ly_do if cu else '')
+    M.nk(db, 'dk', i, x.user['id'], viec, ly_do)
+    if thoi:
+        dv_chia_lai.tu_ve(x, 'dk', i)
     if d['thay_id'] and not (cu and cu['thay_id'] == d['thay_id']):
         M.nk(db, 'dk', d['thay_id'], x.user['id'], 'Có bản thay ở phụ lục', h['ten'])
     nhat_ky(db, x.user['id'], 'Sửa điều khoản' if cu else 'Thêm điều khoản', d['ten'])
@@ -249,16 +285,16 @@ def xong_dot(x, b):
 # ---------- Cho phần khác gọi ----------
 def con_ngay(h, nay=None):
     """(ngày còn lại tới hạn phải báo, tới ngày hết, mức nhắc 7|30|60|90 hoặc None). Đếm từ ngày hết trừ số ngày báo trước, vì qua hạn báo là mất quyền dừng hoặc thương lượng lại."""
-    if h['tt'] not in (HIEU_LUC, K.DUNG) or not h['den']:
+    if h['tt'] not in (HIEU_LUC, K.DUNG) or not h['den'] or K.lac_goc(h):
         return None, None, None
     het = (K._d(h['den']) - K._d(nay or hom_nay())).days
     con = het - h['bao_truoc']
-    return con, het, next((m for m in MUC_NHAC if con <= m), None)
+    return con, het, None if h['loai'] == 'bb' else next((m for m in MUC_NHAC if con <= m), None)  # biên bản không gia hạn
 
 
 def dang_chay(db):
     """Hợp đồng, phụ lục, thỏa thuận chưa thanh lý, kể cả bản nháp."""
-    return rows(db.execute('SELECT h.id,h.loai,h.cha_id,h.so,h.ten,h.ky,h.tu,h.den,h.bao_truoc,h.tt,h.link,h.lam_id,h.tien,c.den cha_den FROM dv_hd h LEFT JOIN dv_hd c ON c.id=h.cha_id WHERE h.bo=0 AND h.tt<3 ORDER BY h.id LIMIT 500'))
+    return rows(db.execute('SELECT h.id,h.loai,h.cha_id,h.so,h.ten,h.ky,h.tu,h.den,h.bao_truoc,h.tt,h.link,h.lam_id,h.tien,c.den cha_den,c.tt cha_tt FROM dv_hd h LEFT JOIN dv_hd c ON c.id=h.cha_id WHERE h.bo=0 AND h.tt<3 ORDER BY h.id LIMIT 500'))
 
 
 def chon(db):
@@ -268,13 +304,13 @@ def chon(db):
 
 def can_nhac(db):
     """Cho chuông. han: hợp đồng tới hạn báo trước [{id, ten, con, het, muc, lam_id}]; ky: cam kết sắp hết kỳ hoặc sắp tới hạn mà chưa đủ, và kỳ đã qua chưa ghi [{id, ten, lam_id, chu}]; dot: đợt thanh toán cần báo, xem dv_thu.can_nhac; vuot: việc vượt phạm vi chưa ai quyết [mã]. Không kèm số tiền."""
-    han, nay = [], hom_nay()
+    han, nay, tinh = [], hom_nay(), K.tat(db)  # tính cam kết từng kỳ là phần nặng nhất, tính một lần rồi dùng chung
     for h in dang_chay(db):
         con, het, muc = con_ngay(h, nay)
         if muc:
             han.append(dict(id=h['id'], ten=h['ten'], con=con, het=het, muc=muc, lam_id=h['lam_id']))
-    ky = [dict(id=d['id'], ten=d['ten'], lam_id=d['lam_id'], chu=f"{d['chua_ghi']} kỳ đã qua chưa ghi" if d['chua_ghi'] else 'Sắp hết kỳ mà chưa đủ' if d['chu_ky'] else 'Sắp tới hạn') for d in K.tat(db)[0] if d['sap'] or d['chua_ghi']]
-    return {'han': han, 'ky': ky, 'dot': dv_thu.can_nhac(db, nay), 'vuot': dv_vuot.can_nhac(db)}
+    ky = [dict(id=d['id'], ten=d['ten'], lam_id=d['lam_id'], chu=f"{d['chua_ghi']} kỳ đã qua chưa ghi" if d['chua_ghi'] else 'Sắp hết kỳ mà chưa đủ' if d['chu_ky'] else 'Sắp tới hạn') for d in tinh[0] if d['sap'] or d['chua_ghi']]
+    return {'han': han, 'ky': ky, 'dot': dv_thu.can_nhac(db, nay), 'vuot': dv_vuot.can_nhac(db, tinh)}
 
 
 def diem_mu(db, tien=False):

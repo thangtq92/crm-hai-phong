@@ -8,6 +8,7 @@ import json
 
 from crm import quyen
 from kiem.dich_vu import ng
+from kiem.media import LINK, NGUON
 
 DE = dict(san_pham='Gói thử', muc_tieu='tin_nhan', khach='Người 30 tuổi', noi_dau='Làm mãi chưa xong', thong_diep='Làm gọn trong một buổi', bang_chung='Hình quay thật', kenh='tiktok', giay=30, tran_chi=0)
 MA_SAI = (('không có', 999999, 404), ('là chữ', 'abc', 400), ('kiểu lạ', {'a': 1}, 400), ('số âm', -1, 400), ('trống', None, 404))
@@ -39,6 +40,75 @@ def _dung_kb(t, m, v):
     r = m.post('media/kb/luu', id=k, canh=canh)
     t.ok('kịch bản thử lưu được, đạt', r[0] == 200 and r[1]['dat'], r)
     return k
+
+
+def _tu_duyet(t):
+    """Người làm video có quyền duyệt cũng không tự duyệt video của mình; cùng điều kiện với kịch bản."""
+    ok, ql, ko = t.ok, t.ql, _ko(t)
+    q = ('phong-media', 'media_ghi', 'media_duyet', 'ghi')
+    (c, idc), (d, idd) = _nguoi(t, 'vua-lam-vua-duyet', *q), _nguoi(t, 'duyet-khac', *q)
+
+    def video(so, m=c):
+        v = m.post('media/bai', ten=f'Video tự duyệt {so}', han=ng(20), dang='review', nguyen_lieu=['canh_that'], **DE)[1]['id']
+        kb = _dung_kb(t, m, v)
+        m.post('media/kb/gui', id=v)
+        return v, kb
+
+    def kq(m, v):
+        x = m.get('media/bai', id=v)[1]
+        return x['kq'][0]['id'], x['bai']['buoc'], x.get('duyet_kq')
+    v, kb = video(1)
+    ko('kịch bản: người viết không tự duyệt', c.post('media/kb/duyet', id=kb, dong_y=True), 403)
+    ok('người khác duyệt kịch bản', d.post('media/kb/duyet', id=kb, dong_y=True)[0] == 200)
+    c.post('media/kq', id=v, link=LINK.format('tuduyet1'))
+    k = kq(c, v)[0]
+    r = c.post('media/kq/duyet', id=k, nguon=NGUON)
+    ko('video: người làm không tự duyệt, dù có quyền duyệt', r, 403)
+    ok('video còn chờ duyệt, màn biết ai bấm được', kq(c, v)[1:] == (4, False) and kq(d, v)[1:] == (4, True), (kq(c, v), kq(d, v)))
+    ok('người khác duyệt được', d.post('media/kq/duyet', id=k, nguon=NGUON)[0] == 200 and kq(d, v)[1] == 5)
+    # Không còn ai khác duyệt được, và Quản lý dự án: xử lý như kịch bản
+    v, kb = video(2)
+    d.post('media/kb/duyet', id=kb, dong_y=True)
+    c.post('media/kq', id=v, link=LINK.format('tuduyet2'))
+    giu = [i for i, in t.sql('SELECT id FROM users WHERE active=1 AND id<>?', idc)]
+    t.sql(f"UPDATE users SET active=0 WHERE id IN({','.join(map(str, giu))})")
+    r = c.post('media/kq/duyet', id=kq(c, v)[0], nguon=NGUON), kq(c, v)
+    t.sql(f"UPDATE users SET active=1 WHERE id IN({','.join(map(str, giu))})")
+    ok('chỉ còn một người duyệt được thì họ tự duyệt, như kịch bản', r[0][0] == 200 and r[1][1] == 5, r)
+    v, kb = video(3, ql)
+    ql.post('media/kb/duyet', id=kb, dong_y=True)
+    ql.post('media/kq', id=v, link=LINK.format('tuduyet3'))
+    ok('Quản lý dự án tự duyệt được, như kịch bản', kq(ql, v)[2] is True and ql.post('media/kq/duyet', id=kq(ql, v)[0], nguon=NGUON)[0] == 200)
+    # Người tạo video, người đang giữ cũng là người làm, dù link do người khác dán
+    e, ide = _nguoi(t, 'chi-lam', 'phong-media', 'media_ghi', 'xem_het', 'ghi')
+    v = e.post('media/bai', ten='Video c giữ', han=ng(20), dang='review', nguyen_lieu=['canh_that'], **DE)[1]['id']
+    t.sql('UPDATE md_bai SET boi=?,giu_id=? WHERE id=?', ide, idc, v)
+    kb = _dung_kb(t, e, v)
+    e.post('media/kb/gui', id=v)
+    ko('kịch bản: người đang giữ không tự duyệt', c.post('media/kb/duyet', id=kb, dong_y=True), 403)
+    ok('kịch bản: màn biết ai bị chặn', (c.get('media/bai', id=v)[1].get('khoa_kb'), d.get('media/bai', id=v)[1].get('khoa_kb')) == ([kb], []), c.get('media/bai', id=v)[1].get('khoa_kb'))
+    ok('kịch bản: người ngoài việc duyệt được', d.post('media/kb/duyet', id=kb, dong_y=True)[0] == 200)
+    r = e.post('media/kq', id=v, link=LINK.format('tuduyet4'))
+    ok('người khác dán link video', r[0] == 200, r)
+    k = kq(d, v)[0]
+    ko('video: người đang giữ không tự duyệt', c.post('media/kq/duyet', id=k, nguon=NGUON), 403)
+    t.sql('UPDATE md_bai SET boi=?,giu_id=? WHERE id=?', idc, ide, v)
+    ko('video: người tạo không tự duyệt', c.post('media/kq/duyet', id=k, nguon=NGUON), 403)
+    ok('màn cũng ẩn nút với người tạo', kq(c, v)[2] is False and kq(d, v)[2] is True)
+    # Chỉ đếm người duyệt thật: tài khoản mẫu, tài khoản khóa không duyệt thay được
+    giu = [i for i, in t.sql('SELECT id FROM users WHERE active=1 AND id NOT IN(?,?)', idc, idd)]
+    t.sql(f"UPDATE users SET active=0 WHERE id IN({','.join(map(str, giu))})")
+    t.sql('UPDATE users SET mau=1 WHERE id=?', idd)
+    r = kq(c, v)[2]
+    t.sql('UPDATE users SET mau=0 WHERE id=?', idd)
+    hai = kq(c, v)[2]
+    # Hai người duyệt đều là người làm: người không dán link duyệt được, không ai bị kẹt
+    t.sql('UPDATE md_bai SET giu_id=? WHERE id=?', idd, v)
+    t.sql('UPDATE md_kq SET boi=? WHERE id=?', idc, k)
+    ket = kq(c, v)[2], kq(d, v)[2]
+    t.sql(f"UPDATE users SET active=1 WHERE id IN({','.join(map(str, giu))})")
+    ok('người duyệt còn lại là tài khoản mẫu thì coi như không có ai khác', (r, hai) == (True, False), (r, hai))
+    ok('hai người duyệt cùng làm video: đúng một người duyệt được', ket == (False, True), ket)
 
 
 def _bai(t, a, ida, b, idb, xem):
@@ -258,6 +328,7 @@ def kiem(t):
     _kich_ban(t, a, b, xem)
     if t.kb.get('loai') == 'dich_vu':
         return _tri_thuc(t)
+    _tu_duyet(t)
     mkt, _ = _nguoi(t, 'nguoi-mkt', 'dashboard', *(q for q in ('mkt-noi-dung', 'mkt-quang-cao', 'ghi') if q in quyen.TEN))
     _kenh(t, mkt)
     _quang_cao(t, mkt)

@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS su_co(
 CREATE INDEX IF NOT EXISTS sc_cuoi ON su_co(cuoi);
 CREATE TABLE IF NOT EXISTS su_co_ngay(su_co_id INTEGER NOT NULL, ngay TEXT NOT NULL, lan INTEGER NOT NULL, PRIMARY KEY(su_co_id, ngay)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS su_co_nguoi(su_co_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, PRIMARY KEY(su_co_id, tk_id)) WITHOUT ROWID;
+-- tệp lỗi của từng nơi đã vào sổ: dau = số hiệu, giờ sửa, cỡ của tệp
+CREATE TABLE IF NOT EXISTS da_doc(ma TEXT PRIMARY KEY, dau TEXT NOT NULL) WITHOUT ROWID;
 """
 _cho = queue.Queue(maxsize=500)
 _dem = {}
@@ -71,33 +73,47 @@ BAN = _ban()
 
 
 # ---------- Ghi ----------
-def ghi(c, ma, d, tk_id=None):
-    """Một lần xảy ra. Cùng dấu vân thì cộng vào lỗi đã có."""
-    van = hashlib.sha256(f"{ma}|{d['nguon']}|{d['van']}".encode()).hexdigest()[:20]
-    luc, lan, goi = str(d.get('luc') or bay_gio())[:19], min(max(int(d.get('lan') or 1), 1), 100_000), str((d.get('kem') or {}).get('goi') or '')
+def _mot_lan_ghi(c, lam):
+    """lam() trong một lần ghi: xong cả hoặc không gì cả."""
     c.execute('BEGIN IMMEDIATE')
     try:
-        r = c.execute('SELECT * FROM su_co WHERE van=?', (van,)).fetchone()
-        if not r:
-            if c.execute('SELECT COUNT(*) FROM su_co').fetchone()[0] >= TOI_DA:
-                c.execute('COMMIT')
-                return
-            i = c.execute('INSERT INTO su_co(van,ma,nguon,muc,loai,noi,loi,dau,kem,dau_tien,cuoi,lan,ban) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                          (van, ma, d['nguon'], d['muc'], d['loai'], d['noi'], d['loi'], json.dumps(d['dau'], ensure_ascii=False), json.dumps(d.get('kem') or {}, ensure_ascii=False), luc, luc, lan, BAN)).lastrowid
-        else:
-            i, tt = r['id'], r['tt']
-            # Đã sửa mà gặp lại thì là tái phát. Trừ trang mở từ trước bản sửa: trình duyệt đó vẫn đang chạy mã cũ
-            if tt == 'da_sua' and luc > r['sua_luc'] and not (goi and goi == r['sua_goi']):
-                tt = 'tai_phat'
-            c.execute('UPDATE su_co SET lan=lan+?, cuoi=MAX(cuoi,?), tt=?, noi=?, loi=?, dau=?, kem=?, ban=? WHERE id=?',
-                      (lan, luc, tt, d['noi'], d['loi'], json.dumps(d['dau'], ensure_ascii=False), json.dumps(d.get('kem') or {}, ensure_ascii=False), BAN, i))
-        c.execute('INSERT INTO su_co_ngay VALUES(?,?,?) ON CONFLICT DO UPDATE SET lan=lan+excluded.lan', (i, luc[:10], lan))
-        if tk_id:
-            c.execute('INSERT OR IGNORE INTO su_co_nguoi VALUES(?,?)', (i, tk_id))
+        lam()
         c.execute('COMMIT')
     except BaseException:
         c.execute('ROLLBACK')
         raise
+
+
+def ghi(c, ma, d, tk_id=None):
+    """Một lần xảy ra. Cùng dấu vân thì cộng vào lỗi đã có."""
+    _mot_lan_ghi(c, lambda: _them(c, ma, d, tk_id))
+
+
+def _them(c, ma, d, tk_id=None):
+    """Gọi trong một lần ghi đang mở. Sổ đủ TOI_DA lỗi khác nhau thì lỗi mới không vào được: màn Sổ lỗi, Sức khỏe nói rõ (day)."""
+    van = hashlib.sha256(f"{ma}|{d['nguon']}|{d['van']}".encode()).hexdigest()[:20]
+    luc, lan, goi = str(d.get('luc') or bay_gio())[:19], min(max(int(d.get('lan') or 1), 1), 100_000), str((d.get('kem') or {}).get('goi') or '')
+    r = c.execute('SELECT * FROM su_co WHERE van=?', (van,)).fetchone()
+    if not r:
+        if c.execute('SELECT COUNT(*) FROM su_co').fetchone()[0] >= TOI_DA:
+            return
+        i = c.execute('INSERT INTO su_co(van,ma,nguon,muc,loai,noi,loi,dau,kem,dau_tien,cuoi,lan,ban) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                      (van, ma, d['nguon'], d['muc'], d['loai'], d['noi'], d['loi'], json.dumps(d['dau'], ensure_ascii=False), json.dumps(d.get('kem') or {}, ensure_ascii=False), luc, luc, lan, BAN)).lastrowid
+    else:
+        i, tt = r['id'], r['tt']
+        # Đã sửa mà gặp lại thì là tái phát. Trừ trang mở từ trước bản sửa: trình duyệt đó vẫn đang chạy mã cũ
+        if tt == 'da_sua' and luc > r['sua_luc'] and not (goi and goi == r['sua_goi']):
+            tt = 'tai_phat'
+        c.execute('UPDATE su_co SET lan=lan+?, cuoi=MAX(cuoi,?), tt=?, noi=?, loi=?, dau=?, kem=?, ban=? WHERE id=?',
+                  (lan, luc, tt, d['noi'], d['loi'], json.dumps(d['dau'], ensure_ascii=False), json.dumps(d.get('kem') or {}, ensure_ascii=False), BAN, i))
+    c.execute('INSERT INTO su_co_ngay VALUES(?,?,?) ON CONFLICT DO UPDATE SET lan=lan+excluded.lan', (i, luc[:10], lan))
+    if tk_id:
+        c.execute('INSERT OR IGNORE INTO su_co_nguoi VALUES(?,?)', (i, tk_id))
+
+
+def day(c):
+    """Sổ đã đủ TOI_DA lỗi khác nhau: lỗi mới không ghi vào được nữa."""
+    return c.execute('SELECT COUNT(*) FROM su_co').fetchone()[0] >= TOI_DA
 
 
 def gom(c):
@@ -109,16 +125,36 @@ def gom(c):
         try:
             if not os.path.exists(goc + '.doc'):  # còn tệp của lượt trước bị ngắt giữa chừng thì đọc nốt đã
                 os.replace(goc, goc + '.doc')
-            with open(goc + '.doc', encoding='utf-8', errors='replace') as f:
-                for dong in f:
-                    try:
-                        d = json.loads(dong)
-                        ghi(c, e.name, {**{k: str(d.get(k) or '')[:400] for k in ('nguon', 'muc', 'loai', 'noi', 'loi', 'van', 'luc')}, 'lan': d.get('lan'), 'dau': [str(x)[:200] for x in d.get('dau') or []][:14]})
-                    except (ValueError, TypeError, AttributeError):
-                        continue
+            dau, ds = _dau_tep(goc + '.doc'), []
+            if c.execute('SELECT 1 FROM da_doc WHERE ma=? AND dau=?', (e.name, dau)).fetchone() is None:
+                with open(goc + '.doc', encoding='utf-8', errors='replace') as f:
+                    for dong in f:
+                        try:
+                            d = json.loads(dong)
+                            ds.append({**{k: _chu(d.get(k))[:400] for k in ('nguon', 'muc', 'loai', 'noi', 'loi', 'van', 'luc')}, 'lan': max(int(d.get('lan') or 1), 1), 'dau': [_chu(x)[:200] for x in d.get('dau') or []][:14]})
+                        except (ValueError, TypeError, AttributeError, OverflowError):
+                            continue
+                _mot_lan_ghi(c, lambda ds=ds, ma=e.name, dau=dau: _ca_tep(c, ma, dau, ds))
             os.remove(goc + '.doc')
         except OSError:
             continue
+
+
+def _chu(v):
+    """Chữ ghi được vào sổ. Nửa ký tự hỏng trong một dòng không được chặn cả tệp."""
+    return str(v or '').encode('utf-8', 'replace').decode()
+
+
+def _dau_tep(t):
+    s = os.stat(t)
+    return f'{s.st_ino}:{s.st_mtime_ns}:{s.st_size}'
+
+
+def _ca_tep(c, ma, dau, ds):
+    """Ghi cả tệp cùng lúc với dấu đã đọc: kho bận thì không dòng nào vào, xóa tệp chưa kịp thì lượt sau không cộng lại."""
+    for d in ds:
+        _them(c, ma, d)
+    c.execute('INSERT OR REPLACE INTO da_doc VALUES(?,?)', (ma, dau))
 
 
 def don(c):
@@ -260,7 +296,7 @@ def xem(x):
             return {'noi': noi, 'loi': d['loi']} if d['muc'] != 'canh-bao' else {k: ma_da.sub(lambda m: ten[m[1]], v) for k, v in (('noi', noi), ('loi', d['loi']))}
 
         return {'ds': [{**d, 'ten': ten.get(d['ma']) or 'Dự án đã gỡ', **chu(d)} for d in ds_loi(c, tt, ma)], 'dem': {'mo': dem['moi'] + dem['tai_phat'], 'da_sua': dem['da_sua'], 'bo_qua': dem['bo_qua'], 'tai_phat': dem['tai_phat'], 'phan_mem': phan_mem},
-                'nay': c.execute('SELECT COALESCE(SUM(lan),0) FROM su_co_ngay WHERE ngay=?', (hom_nay(),)).fetchone()[0], 'du_an': [{'ma': k, 'ten': v} for k, v in ten.items()], 'ban': BAN, 'hinh': _hinh(c, tt, ma)}
+                'nay': c.execute('SELECT COALESCE(SUM(lan),0) FROM su_co_ngay WHERE ngay=?', (hom_nay(),)).fetchone()[0], 'du_an': [{'ma': k, 'ten': v} for k, v in ten.items()], 'ban': BAN, 'hinh': _hinh(c, tt, ma), 'day': TOI_DA if day(c) else 0}
     finally:
         c.close()
 

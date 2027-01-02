@@ -22,7 +22,7 @@
       on(el, 'click', '[data-them]', () => sua());
       on(el, 'click', '[data-hm]', b => App.moHangMuc(+b.dataset.hm));
       on(el, 'click', '[data-them-viec]', b => { const h = tim(b.dataset.themViec); App.modal({ tieuDe: 'Thêm việc sau họp', nut: 'Thêm việc', than: html`<p class="mo">${h.ten}</p>${khungViec()}`, mo: ganViec, luu: async (f, hop) => { const r = await api.post('/api/dv/hop/viec', { id: h.id, viec: docViec(hop) }); App.toast(`Đã thêm ${r.so} hạng mục vào kế hoạch`); await App.lamMoi(); } }); });
-      on(el, 'click', '[data-viec]', b => { const h = tim(b.dataset.viec); App.menu(b, [{ ten: 'Sửa biên bản', icon: 'sua', lam: () => sua(h) }, { ten: 'Bỏ biên bản', icon: 'xoa', do: true, lam: () => Mk.boMuc(h.ten, '/api/dv/hop/bo', h.id, 'Hạng mục đã tạo từ cuộc họp vẫn còn trong kế hoạch.', () => App.lamMoi()) }]); });
+      on(el, 'click', '[data-viec]', b => { const h = tim(b.dataset.viec); App.menu(b, [{ ten: 'Sửa biên bản', icon: 'sua', lam: () => sua(h) }, { ten: 'Bỏ biên bản', icon: 'xoa', do: true, lam: () => Mk.boMuc(h.ten, '/api/dv/hop/bo', h.id, 'Hạng mục đã tạo từ cuộc họp vẫn còn trong kế hoạch.', () => App.lamMoi(), h.updated) }]); });
       await tai();
     },
   });

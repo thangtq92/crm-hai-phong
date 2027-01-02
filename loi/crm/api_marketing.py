@@ -10,6 +10,7 @@ from .core import Loi, bay_gio, chen, chuoi, cong_ngay, dk_tim, doc_int, doc_nga
 MAN = 'mkt-noi-dung'
 NGUNG = 3  # kênh đang chạy mà quá số ngày này không có bài thì báo
 CON = "d.trang_thai<>'Đã đăng'"
+TRE = f"{CON} AND d.hen<>'' AND d.hen<=? AND k.trang_thai<>'Tạm ngưng'"  # tới giờ hoặc trễ đăng: ô đầu màn và kho bài dùng chung, tham số là sap_toi()
 TU_BAI = 'mkt_dang d JOIN mkt_bai b ON b.id=d.bai_id AND b.xoa=0 JOIN mkt_kenh k ON k.id=d.kenh_id'
 
 
@@ -24,6 +25,11 @@ def doc_hen(v, ten='Giờ đăng'):
     except ValueError:
         raise Loi(f'{ten} chưa đúng') from None
     return v
+
+
+def sap_toi():
+    """Bài hẹn trước mốc này là tới giờ: chừa 30 phút để chuẩn bị."""
+    return (dt.datetime.now() + dt.timedelta(minutes=30)).isoformat(timespec='minutes')
 
 
 def _nhan_vien(db, v):
@@ -62,11 +68,11 @@ def ds_kenh(db):
 # ---------- Đọc ----------
 @route('GET', '/api/mkt/viec', quyen=MAN)
 def viec(x):
-    """Việc phải làm ngay, tính tới lúc này."""
-    sap = (dt.datetime.now() + dt.timedelta(minutes=30)).isoformat(timespec='minutes')
-    ds = rows(x.db.execute(f"""SELECT d.id, d.bai_id, d.hen, d.trang_thai, b.chu_de, k.ten kenh, k.nen FROM {TU_BAI}
-        WHERE {CON} AND d.hen<>'' AND d.hen<=? AND k.trang_thai<>'Tạm ngưng' ORDER BY d.hen DESC LIMIT 5""", (sap,)))
-    so = x.db.execute(f"SELECT COUNT(*) FROM {TU_BAI} WHERE {CON} AND d.hen<>'' AND d.hen<=? AND k.trang_thai<>'Tạm ngưng'", (sap,)).fetchone()[0]
+    """Việc phải làm ngay, tính tới lúc này. Bài tới giờ: mỗi bài một dòng là kênh có giờ hẹn mới nhất, so_kenh là số kênh của bài đang tới giờ."""
+    sap = sap_toi()
+    ds = rows(x.db.execute(f"""SELECT d.id, d.bai_id, MAX(d.hen) hen, d.trang_thai, b.chu_de, k.ten kenh, k.nen, COUNT(*) so_kenh FROM {TU_BAI}
+        WHERE {TRE} GROUP BY d.bai_id ORDER BY 3 DESC LIMIT 5""", (sap,)))
+    so = x.db.execute(f'SELECT COUNT(DISTINCT d.bai_id) FROM {TU_BAI} WHERE {TRE}', (sap,)).fetchone()[0]
     cho = x.db.execute(f"SELECT COUNT(*) FROM {TU_BAI} WHERE d.trang_thai='Chờ duyệt'").fetchone()[0]
     link = x.db.execute(f"SELECT COUNT(DISTINCT b.id) FROM {TU_BAI} WHERE b.link='' AND {CON}").fetchone()[0]
     kenh = [{k: v[k] for k in ('id', 'ten', 'nen', 'chi_tieu', 'hom_nay', 'con_hen', 'thieu', 'ngung', 'bao_ngung')} for v in ds_kenh(x.db) if v['thieu']]
@@ -105,13 +111,13 @@ def ds_bai(x):
         con.append('d.trang_thai=?')
         ca.append(q['tt'])
     if q.get('can') == 'tre':
-        con += [CON, "d.hen<>''", 'd.hen<=?']
-        ca.append((dt.datetime.now() + dt.timedelta(minutes=30)).isoformat(timespec='minutes'))
+        con.append(TRE)
+        ca.append(sap_toi())
     if q.get('can') == 'link':
         dk.append("b.link=''")
         con.append(CON)
     if con:
-        dk.append(f"EXISTS(SELECT 1 FROM mkt_dang d WHERE d.bai_id=b.id AND {' AND '.join(con)})")
+        dk.append(f"EXISTS(SELECT 1 FROM mkt_dang d JOIN mkt_kenh k ON k.id=d.kenh_id WHERE d.bai_id=b.id AND {' AND '.join(con)})")
         a += ca
     moi = doc_int(q.get('moi') or 10, 'Số dòng', 1, 100)
     trang, dk = doc_int(q.get('trang') or 1, 'Trang', 1, 10**6), ' AND '.join(dk)

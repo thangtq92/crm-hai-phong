@@ -23,7 +23,7 @@ Làm thay | Ghi đã làm gì với từng khách
 3. Ghi vào ô [[Dặn thêm]] nếu khách có điều cần để ý, ví dụ "khách bận buổi trưa".
 4. Chọn [[Người ca sau]] rồi bấm [[Giao ca]].
 
-Người đó bấm nhận thì phiếu mới thành ca của họ. Chưa ai nhận thì bạn bấm [[Rút lại]] được. Bị từ chối thì chuông báo bạn kèm lý do.
+Người đó bấm nhận thì phiếu mới thành ca của họ. Chưa ai nhận thì bạn bấm [[Rút lại]] được. Mỗi người chỉ có một phiếu chờ nhận, nên rút phiếu cũ trước khi giao phiếu khác. Bị từ chối thì chuông báo bạn kèm lý do.
 
 :::luu-y
 Việc trễ hơn 3 ngày không nằm trong phiếu. Phần đó bạn tự làm ở màn Việc hôm nay.

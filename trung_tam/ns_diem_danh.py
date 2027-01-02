@@ -244,9 +244,8 @@ def giai_trinh(x):
         raise Loi(f'Đã quá {GT_NGAY} ngày, không gửi giải trình được nữa. Trao đổi trực tiếp với người quản lý của bạn')
     if not N.db().execute("UPDATE diem_danh SET giai_trinh=?,gt_luc=? WHERE id=? AND gt_luc='' AND bo_luc=''", (nd, N.gio().isoformat(), r['id'])).rowcount:
         raise Loi('Lỗi này đã có giải trình hoặc đã được xem xét', 409)
-    ql = one(N.db().execute('SELECT tai_khoan_id FROM nhan_vien WHERE id=? AND nghi_viec=0', (n['quan_ly_id'],))) if n['quan_ly_id'] else None
-    mo = ql and nen.db().execute('SELECT 1 FROM tai_khoan WHERE id=? AND hoat_dong=1', (ql['tai_khoan_id'],)).fetchone()
-    ai = [ql['tai_khoan_id']] if mo else [i for i in thong_bao.vai('nhan_su') if i != x.user['id']] or thong_bao.vai('chu')
+    ql = N.quan_ly_mo([n['id']])[n['id']]
+    ai = [ql] if ql else [i for i in thong_bao.vai('nhan_su') if i != x.user['id']] or thong_bao.vai('chu')
     thong_bao.bao('diem_danh', ai, f"{n['ten']} giải trình lỡ điểm danh", f"Ngày {B._ngay_vn(r['ngay'])}, gọi lúc {r['goi'][11:16]}. Xem rồi bỏ lỗi hoặc giữ nguyên.", f"bang-cong?tab=loi&thang={r['ngay'][:7]}&nv={n['id']}&loai=dd", 'Xem', 'Nhân sự', khoa=f"dd-gt:{r['id']}")
 
 

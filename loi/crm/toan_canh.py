@@ -5,7 +5,7 @@ Không số nào gồm khách mẫu (luat.bo_mau). Dự án mới chỉ có khá
 Tỷ lệ quay lại (don_dem, don_cu, tien_cu) đếm đúng các đơn đã tính vào doanh số. Riêng kỳ có doanh số lấy từ bảng ngoài thì đếm trên mọi đơn CRM có, nên don_dem không bằng số đơn của kỳ."""
 from . import don_pos, du_an, khach_mua, quyen, rules
 from .core import bo_dau, cong_ngay, hom_nay, nho
-from .doanh_so import CHO_XN, CON_HIEU_LUC, DON, DON_DAU, HONG, KHACH, LA_CHO_RIENG, MUA, hong_lo, nhap
+from .doanh_so import CHO_XN, CON_HIEU_LUC, DON, HONG, KHACH, LA_CHO_RIENG, MUA, MUA_LAI, hong_lo, nhap
 from .luat import bo_mau, chi_mau
 from .khach_mua import co_cot
 
@@ -18,7 +18,7 @@ BAN = f"o.loai='Bán' AND o.{CON_HIEU_LUC} AND NOT {nhap()}" + (f' AND NOT {CHO_
 def khach_cu(db):
     """Điều kiện: đơn o là của khách đã có đơn trước đó, trong bảng đơn hoặc trong danh sách khách cũ dự án mang sang."""
     them = " OR EXISTS(SELECT 1 FROM customers k WHERE k.id=o.customer_id AND k.mua_dau<>'' AND substr(k.mua_dau,1,10)<substr(o.created,1,10))" if co_cot(db, 'customers', 'mua_dau') else ''
-    return f"(o.loai='Bán' AND (o.id<>{DON_DAU}{them}))"
+    return f"(o.loai='Bán' AND ({MUA_LAI}{them}))"
 
 
 def _ky(db, luat, tu, den):
@@ -100,13 +100,14 @@ def _khach(db):
 
 
 def _ton(db):
-    from .don_so import CHUA_THU  # muộn để khỏi vòng
+    from .don_so import CHO_CK, CHUA_THU  # muộn để khỏi vòng
     t = bo_mau(db)
     don = {r['status']: dict(so=r['so'], tien=r['tien']) for r in db.execute(
         f"SELECT o.status, COUNT(*) so, SUM(o.total) tien FROM orders o WHERE o.status IN('Chờ giao','Đang giao') AND {t} AND NOT {nhap()} GROUP BY 1")}
     khong = dict(so=0, tien=0)
     return dict(cho_giao=don.get('Chờ giao', khong), dang_giao=don.get('Đang giao', khong),
                 chua_thu=dict(db.execute(f'SELECT COUNT(*) so, COALESCE(SUM(o.total),0) tien FROM orders o WHERE {CHUA_THU} AND {t}').fetchone()),
+                **({'cho_ck': dict(db.execute(f'SELECT COUNT(*) so, COALESCE(SUM(o.total),0) tien FROM orders o WHERE {CHO_CK} AND {t}').fetchone())} if LA_CHO_RIENG else {}),
                 su_co=db.execute(f"SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý' AND {bo_mau(db, 'customer_id')}").fetchone()[0])
 
 

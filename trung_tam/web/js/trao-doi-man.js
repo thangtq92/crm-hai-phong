@@ -256,6 +256,11 @@
       const t = tinO(b), l = b.dataset.lam; if (!t) return;
       if (l === 'icon') return NB.chonIcon(b, i => thaIcon(t, i)); if (l === 'trich') return NB.o.trich(t, nhomO(b)); if (l === 'tl') return den({ p: t.p, cd: t.goc_id || t.id }); if (l === 'chuyen') return NB.hopChuyen([t]); if (l === 'ai-xem') return NB.hopXem(t, S.phong.get(t.p));
       if (l === 'them') return NB.moLenh(t, nhomO(b), b); if (l === 'mo-ht') { const c = JSON.parse(t.chuyen); return c.viec ? den({ p: t.p, tin: c.viec }) : App.TB.di(c.duong); }
+      if (l === 'nhan-viec' || l === 'khong-nhan') { /* việc đội AI giao cho tôi: máy chủ kiểm đúng người, nv_ai_nhan.py */
+        const { id, nut } = JSON.parse(t.chuyen).ca, gui = async k => { NB.nhanTin((await api.post('/tt/api/doi-ai/nhan', { id, ...k })).tin); App.toast(k.nhan ? 'Đã ghi là bạn nhận' : 'Đã báo Chủ hệ thống'); };
+        if (l === 'nhan-viec') return App.lam(b, () => gui({ nhan: true }));
+        return App.modal({ tieuDe: nut === 3 ? 'Trả lại việc này' : 'Không nhận việc này', rong: 'nho', nut: 'Gửi', than: o('Lý do', html`<input name="ly" maxlength="200" minlength="3" required autocomplete="off" placeholder="Ví dụ: tuần này tôi nghỉ">`, { bat: true, goi: 'Chủ hệ thống nhận lý do này để chọn người khác' }), luu: f => gui({ nhan: false, ly: f.ly }) });
+      }
       if (l === 'gui-lai') return NB.L.guiLai1(t); if (l === 'bo') { NB.L.xong(t.khoa); veTin(); veCd(); }
     });
     NB.ganCuChi(goc, { tinO, nhomO }); NB.ganDs(goc);

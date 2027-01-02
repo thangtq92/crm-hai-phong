@@ -20,12 +20,12 @@ def nuoc_ngoai(h):
 
 
 def canh(h, cuoi, so_nguoi, bg):
-    """[{m: do|cam, t}] những chỗ dễ mất cơ hội, tính từ số liệu đã ghi. bg: báo giá đã gửi gần nhất."""
+    """[{m: do|cam, t}] những chỗ dễ mất cơ hội, tính từ số liệu đã ghi. bg: báo giá đã gửi gần nhất, som là ngày gửi bản đầu tiên."""
     nay, r = hom_nay(), []
     if h['buoc'] >= K.THANG:
         return r
     them = lambda m, t: r.append(dict(m=m, t=t))  # noqa: E731
-    if h['han_nop'] and h['buoc'] <= K.THAU and not (bg and bg['gui_ngay'] <= h['han_nop']):
+    if h['han_nop'] and h['buoc'] <= K.THAU and not (bg and bg['som'] <= h['han_nop']):
         n = K.cach(nay, h['han_nop'])
         if n < 0:
             them('do', f'Quá hạn nộp hồ sơ {-n} ngày mà chưa ghi đã gửi báo giá')
@@ -59,7 +59,7 @@ def gan(x, ds):
     ma, ma_k = json.dumps([h['id'] for h in ds]), json.dumps([h['abm_id'] for h in ds])
     cuoi = dict(x.db.execute('SELECT abm_id,MAX(ngay) FROM dv_abm_cham WHERE bo=0 AND kh=0 AND abm_id IN(SELECT value FROM json_each(?)) GROUP BY 1', (ma_k,)).fetchall())
     nguoi = dict(x.db.execute('SELECT abm_id,COUNT(*) FROM dv_abm_nguoi WHERE bo=0 AND abm_id IN(SELECT value FROM json_each(?)) GROUP BY 1', (ma_k,)).fetchall())
-    bg = {b['ch_id']: b for b in rows(x.db.execute('SELECT ch_id,ban,gui_ngay,hieu_luc FROM vl_bg WHERE tt=3 AND ch_id IN(SELECT value FROM json_each(?)) ORDER BY ban', (ma,)))}
+    bg = {b['ch_id']: b for b in rows(x.db.execute('SELECT ch_id,ban,gui_ngay,hieu_luc,MIN(gui_ngay) OVER(PARTITION BY ch_id) som FROM vl_bg WHERE tt=3 AND ch_id IN(SELECT value FROM json_each(?)) ORDER BY ban', (ma,)))}
     tien, pts = x.co('kd_tien'), T.theo_lo(x.db, ds)
     for h in ds:
         h['canh'], h['cham_cuoi'], h['so_nguoi'] = canh(h, cuoi.get(h['abm_id'], ''), nguoi.get(h['abm_id'], 0), bg.get(h['id'])), cuoi.get(h['abm_id'], ''), nguoi.get(h['abm_id'], 0)
@@ -78,8 +78,8 @@ def _dk(x):
         dk += f" AND ({' OR '.join(f'instr(bo_dau({c}),bo_dau(?))>0' for c in ('h.ten', 'h.ma', 'k.ten', 'h.thiet_bi', 'h.noi', 'h.doi_thu'))})"
         a = a + [t] * 6
     if v := q.get('ai'):
-        dk += ' AND (h.lam_id IS NULL OR h.lam_id NOT IN(SELECT id FROM users WHERE active=1))' if v == '-' else ' AND h.lam_id=?'
-        a = a + ([] if v == '-' else [x.user['id'] if v == 'toi' else doc_int(v, 'Người phụ trách')])
+        o, ts = K.vo_chu(x.db, 'h.lam_id') if v == '-' else ('h.lam_id=?', [x.user['id'] if v == 'toi' else doc_int(v, 'Người phụ trách')])
+        dk, a = f'{dk} AND {o}', a + ts
     if v := q.get('kieu_mua'):
         dk, a = dk + ' AND h.kieu_mua=?', a + [M.doc_chon(v, K.KIEU_MUA, 'Cách mua')]
     return dk, a
@@ -152,19 +152,20 @@ def luong(x):
     nam = nay[:4] + '-01-01'
     h = one(db.execute(f'SELECT COALESCE(SUM({MO}),0) mo,COALESCE(SUM(h.buoc>={K.BAO_GIA} AND {MO}),0) bg,COALESCE(SUM(h.buoc={K.THANG} AND h.dong_ngay>=?),0) thang,COALESCE(SUM(h.buoc={K.THUA} AND h.dong_ngay>=?),0) thua FROM vl_ch h JOIN dv_abm k ON k.id=h.abm_id WHERE {dh}', (nam, nam, *b)))
     tb = one(db.execute(f'SELECT COUNT(*) n,COUNT(DISTINCT t.abm_id) k FROM vl_tb t JOIN dv_abm k ON k.id=t.abm_id WHERE t.bo=0 AND t.cua_minh=1 AND {dk}', a))
-    du = sum(1 for k in giao['san_sang'] if not k['thieu'])
     dk_g, a_g = G.pv(x)
     qua = db.execute(f'SELECT COUNT(*) FROM vl_giao g JOIN dv_abm k ON k.id=g.abm_id AND k.bo=0 WHERE g.tt=0 AND g.han<? AND {dk_g}', (nay, *a_g)).fetchone()[0]
-    chang = [dict(khoa='nuoi', so=mkt, phu=f'{du} khách đủ chín, chưa bàn giao'), dict(khoa='giao', so=giao['so'][0], phu=f'{qua} phiếu quá hạn trả lời'),
+    chang = [dict(khoa='nuoi', so=mkt, phu=f"{giao['so_chin']} khách đủ chín, chưa bàn giao"), dict(khoa='giao', so=giao['so'][0], phu=f'{qua} phiếu quá hạn trả lời'),
              dict(khoa='ban', so=h['mo'], phu=f"{h['bg']} đã tới bước báo giá"), dict(khoa='chot', so=h['thang'], phu=f"thắng trong năm, thua {h['thua']}"), dict(khoa='sau', so=tb['n'], phu=f"thiết bị ở {tb['k']} khách")]
     return {'chang': chang, 'viec': viec(x, uid, nay)}
 
 
 def viec(x, uid, nay):
     """Việc chờ chính người này, gấp trước: [{loai, m, ten, nd, ngay, ch_id|abm_id|giao_id}] tới 30 dòng."""
-    db, r = x.db, []
-    for g in rows(db.execute('SELECT g.id,g.ten,g.han,g.abm_id,g.den_id,k.ten khach FROM vl_giao g JOIN dv_abm k ON k.id=g.abm_id AND k.bo=0 WHERE g.tt=0 AND (g.den_id=? OR ? AND g.den_id IS NULL)', (uid, K.la_ql(x)))):
-        r.append(dict(loai='Nhận bàn giao' if g['den_id'] else 'Chia người nhận', m='do' if g['han'] < nay else 'cam', ten=g['khach'], nd=g['ten'], ngay=g['han'], giao=1))
+    db, r, ql = x.db, [], K.la_ql(x)
+    vo = {c: K.vo_chu(db, c) for c in ('g.den_id', 'h.lam_id', 'y.lam_id')} if ql else {}  # người giữ đã nghỉ hoặc không mở được màn này thì cấp quản lý phải chia
+    dg, ag = vo.get('g.den_id', ('0', []))
+    for g in rows(db.execute('SELECT g.id,g.ten,g.han,g.abm_id,g.den_id,k.ten khach FROM vl_giao g JOIN dv_abm k ON k.id=g.abm_id AND k.bo=0 WHERE g.tt=0 AND (g.den_id=? OR ' + dg + ')', (uid, *ag))):
+        r.append(dict(loai='Nhận bàn giao' if g['den_id'] == uid else 'Chia người nhận', m='do' if g['han'] < nay else 'cam', ten=g['khach'], nd=g['ten'], ngay=g['han'], giao=1))
     for h in rows(db.execute(f"SELECT h.id,h.ten,h.tiep,h.tiep_ngay,k.ten khach FROM vl_ch h JOIN dv_abm k ON k.id=h.abm_id AND k.bo=0 WHERE h.bo=0 AND {MO} AND h.lam_id=? AND (h.tiep='' OR h.tiep_ngay<=?)", (uid, cong_ngay(nay, 7)))):
         r.append(dict(loai='Việc tiếp theo', m='do' if h['tiep'] and h['tiep_ngay'] < nay else 'cam' if not h['tiep'] else 'xam', ten=h['khach'], nd=h['tiep'] or f"{h['ten']}: chưa có việc tiếp theo", ngay=h['tiep_ngay'], ch_id=h['id']))
     if x.co('kd_duyet') and x.co('kd_tien') and x.co('ghi'):
@@ -173,5 +174,10 @@ def viec(x, uid, nay):
             r.append(dict(loai='Duyệt báo giá', m='cam', ten=b['khach'], nd=f"{b['ten']}, bản {b['ban']}", ngay=b['ngay'], ch_id=b['id']))
     for y in rows(db.execute('SELECT y.loai,y.nd,y.han,h.id,k.ten khach FROM vl_yc y JOIN vl_ch h ON h.id=y.ch_id AND h.bo=0 JOIN dv_abm k ON k.id=h.abm_id AND k.bo=0 WHERE y.bo=0 AND y.tt<2 AND y.lam_id=?', (uid,))):
         r.append(dict(loai='Làm ' + K.YC[y['loai']].lower(), m='do' if y['han'] and y['han'] < nay else 'xam', ten=y['khach'], nd=y['nd'][:160], ngay=y['han'], ch_id=y['id'], yc=1))
+    if ql:
+        for h in rows(db.execute(f"SELECT h.id,h.ten,h.tiep_ngay,k.ten khach FROM vl_ch h JOIN dv_abm k ON k.id=h.abm_id AND k.bo=0 WHERE h.bo=0 AND {MO} AND {vo['h.lam_id'][0]} ORDER BY h.id LIMIT 30", vo['h.lam_id'][1])):
+            r.append(dict(loai='Chia người phụ trách', m='cam', ten=h['khach'], nd=h['ten'], ngay=h['tiep_ngay'], ch_id=h['id']))
+        for y in rows(db.execute(f"SELECT y.loai,y.nd,y.han,h.id,k.ten khach FROM vl_yc y JOIN vl_ch h ON h.id=y.ch_id AND h.bo=0 JOIN dv_abm k ON k.id=h.abm_id AND k.bo=0 WHERE y.bo=0 AND y.tt<2 AND {vo['y.lam_id'][0]} ORDER BY y.id LIMIT 30", vo['y.lam_id'][1])):
+            r.append(dict(loai='Chưa ai làm ' + K.YC[y['loai']].lower(), m='do' if y['han'] and y['han'] < nay else 'cam', ten=y['khach'], nd=y['nd'][:160], ngay=y['han'], ch_id=y['id'], yc=1))
     r += C.viec(x)
     return sorted(r, key=lambda v: (['do', 'cam', 'xam'].index(v['m']), v['ngay'] or '9999'))[:30]

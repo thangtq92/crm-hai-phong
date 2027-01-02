@@ -1,6 +1,6 @@
 """Đọc nguồn lực cho màn: tổng hợp cả dự án, bảng kỹ năng x người, một người. Luật chấm ở dv_luc.py."""
 from . import dv_ht as ht, dv_luc as luc, dv_mkt as M
-from .core import Loi, cong_ngay, hom_nay, rows
+from .core import Loi, bo_dau, cong_ngay, hom_nay, rows
 from .dv_luc import BEN, CU_NGAY, TU_LAM
 
 
@@ -47,7 +47,7 @@ def mot(x):
         if r:
             d |= {i: r[i] for i in ('muc', 'can', 'bang', 'huong', 'chan', 'xn', 'boi', 'ngay', 'updated')} | {'cu': r['ngay'] < cu, 'tu': loai == 'u' and r['boi'] == r['ai']}
         ds.append(d)
-    ls = rows(db.execute("SELECT k.user_id,k.viec,k.nd,k.luc FROM dv_nl n JOIN dv_nk k ON k.loai='nl' AND k.doi_id=n.id WHERE n.loai=? AND n.ai=? ORDER BY k.id DESC LIMIT 60", (loai, ng['id'])))
+    ls = rows(db.execute("SELECT user_id,viec,nd,luc FROM dv_nk WHERE loai='nl' AND doi_id IN(SELECT id FROM dv_nl WHERE loai=? AND ai=?) OR loai=? AND doi_id=? ORDER BY id DESC LIMIT 60", (loai, ng['id'], luc.LS + loai, ng['id'])))
     viec = db.execute(f"SELECT COUNT(*) FROM dv_hm WHERE bo=0 AND tt<3 AND {'lam_id' if loai == 'u' else 'dt_lam'}=?", (ng['id'],)).fetchone()[0]
     return {'loai': loai, 'ai': ng['id'], 'ten': ng['ten'], 'chuc': ng['chuc'], 'vai': ht.VAI[ng['vai']][0] if loai == 'dt' else '', 'viec': viec, 'ds': ds, 'lich_su': ls, 'sua': x.co('nl_sua')}
 
@@ -60,4 +60,4 @@ def ky_nang(x):
         raise Loi('Kỹ năng này không còn trong khung', 404)
     ng = rows(db.execute(f"""SELECT n.loai,n.ai,COALESCE(u.name,t.ten) ten,COALESCE(t.chuc,'') chuc,n.muc,n.can,n.huong,n.chan,n.bang,n.ngay FROM dv_nl n LEFT JOIN users u ON n.loai='u' AND u.id=n.ai LEFT JOIN dv_dt t ON n.loai='dt' AND t.id=n.ai
         WHERE n.ky_nang=? AND {luc.CON_LAM.replace('(loai', '(n.loai').replace('ai IN', 'n.ai IN')} ORDER BY n.muc DESC,ten LIMIT 200""", (ten,)))
-    return k | {'nguoi': ng, 'don_vi': rows(db.execute('SELECT id,ten FROM dv_ag WHERE bo=0 AND tt=1 AND mang=? ORDER BY ten LIMIT 20', (k['mang'],)))}
+    return k | {'nguoi': ng, 'don_vi': luc.don_vi(db).get(bo_dau(k['mang']), [])[:20]}

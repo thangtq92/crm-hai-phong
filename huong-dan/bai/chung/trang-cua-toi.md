@@ -99,7 +99,7 @@ mat | Các mục còn lại | Mỗi mục có luật xếp hạng ghi ở cuối
 | [[Phản hồi nhanh]] | Khách nhắn tin phải chờ ít nhất | {{trung_tam/vinh_danh.py:IT_LUOT}} lượt trả lời |
 | [[Hiệu suất công việc]] | Tỷ lệ việc xong đúng hẹn cao nhất | {{trung_tam/vinh_danh.py:IT_VIEC}} việc tới hạn |
 
-Việc được giao tính đúng hẹn theo lúc bạn nộp, quản lý duyệt chậm không làm bạn bị trễ. Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Số công ở mục Chuyên cần lấy từ Bảng công, tháng đã chốt thì theo bản chốt. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
+Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Số công ở mục Chuyên cần lấy từ Bảng công, tháng đã chốt thì theo bản chốt. Hiệu suất công việc tính theo ngày bạn nộp, quản lý duyệt muộn không làm bạn bị tính trễ. Mục này đếm việc người khác giao cho bạn và việc chăm khách ở các dự án, không đếm việc bạn tự giao cho mình. Riêng tháng 12/2026 còn đếm cả việc tự giao. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
 
 :::luu-y
 Có dự án chưa trả lời thì đầu bảng ghi rõ xếp hạng chưa gồm phần đó. Mở lại sau vài phút để xem đủ. Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.
@@ -116,7 +116,7 @@ Lãnh đạo đọc góp ý nguyên văn. Đừng ghi tên mình hay chuyện ch
 :::
 
 :::quan-ly
-Ban đầu phần này tắt. Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]], dòng [[Hỏi thăm hằng tháng]], nút [[Bật]]. Bật rồi cũng chưa hỏi ai: Chủ hệ thống hoặc Giám đốc phải tự mở từng đợt. Hai vai trò này đọc kết quả, đọc kết quả, rồi đăng một việc sẽ đổi trong {{trung_tam/hoi_tham.py:HAN_VIEC}} ngày để mọi người cùng thấy. Chưa đăng thì không mở được đợt sau.
+Ban đầu phần này tắt. Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]], dòng [[Hỏi thăm hằng tháng]], nút [[Bật]]. Bật rồi cũng chưa hỏi ai: Chủ hệ thống hoặc Giám đốc phải tự mở từng đợt. Hai vai trò này đọc kết quả, rồi đăng một việc sẽ đổi trong {{trung_tam/hoi_tham.py:HAN_VIEC}} ngày để mọi người cùng thấy. Chưa đăng thì không mở được đợt sau.
 :::
 
 ## Chỗ ghi Chưa có số là gì

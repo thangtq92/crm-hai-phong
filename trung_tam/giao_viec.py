@@ -10,9 +10,6 @@ from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_n
 CHO, LAM, DUYET, XONG = range(4)
 UU_TIEN = 3  # số việc ưu tiên mỗi người mỗi tuần
 MOI_LAN = 20  # số việc mỗi cột mỗi lần lấy
-# Xong đúng hạn tính theo lúc người làm nộp lần cuối, quản lý duyệt chậm không làm họ bị trễ. Mọi màn lấy luật ở đây. v: tên bảng giao_viec trong câu lệnh
-NOP_LUC = "COALESCE((SELECT MAX(nb.luc) FROM giao_viec_buoc nb WHERE nb.viec_id=v.id AND nb.viec IN('gui','xong')),v.xong_luc)"
-DUNG_HAN = f"(v.tt>=2 AND substr({NOP_LUC},1,10)<=v.han)"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS giao_viec(
   id INTEGER PRIMARY KEY, ten TEXT NOT NULL, kq_id INTEGER REFERENCES ket_qua(id), giao INTEGER NOT NULL REFERENCES tai_khoan(id), ai INTEGER NOT NULL REFERENCES tai_khoan(id),
@@ -68,17 +65,21 @@ def _sua_duoc(u, v, cap, khoa=None):
     return v['giao'] == u['id'] or _duyet_duoc(u, v, cap, khoa)
 
 
+def _cac_nguoi_duyet(ds):
+    """{(người làm, người giao): [ai nhận chuông khi việc chờ duyệt]} cho cả danh sách, số câu truy vấn không theo số việc."""
+    khoa, kq = _da_khoa(), {}
+    tim = {v['ai'] for v in ds if v['giao'] == v['ai'] or v['giao'] in khoa}
+    tren = {r[0]: r[1] for r in N.db().execute(f"SELECT n.tai_khoan_id,q.tai_khoan_id FROM nhan_vien n LEFT JOIN phong p ON p.id=n.phong_id JOIN nhan_vien q ON q.id=COALESCE(n.quan_ly_id,p.truong_id) WHERE q.id<>n.id AND n.tai_khoan_id IN({','.join('?' * len(tim))})", [*tim])} if tim else {}
+    thay = [thong_bao.vai('lanh_dao'), thong_bao.vai('chu')] if any(not tren.get(i) or tren[i] in khoa | {i} for i in tim) else []
+    for ai, giao in {(v['ai'], v['giao']) for v in ds}:
+        ql = tren.get(ai)
+        kq[ai, giao] = [giao] if ai not in tim or giao != ai and giao not in khoa else [ql] if ql and ql not in khoa | {ai} else next((c for n in thay if (c := [i for i in n if i != ai])), [])
+    return kq
+
+
 def _nguoi_duyet(v):
     """Ai nhận chuông khi việc chờ duyệt."""
-    khoa = _da_khoa()
-    if v['giao'] != v['ai'] and v['giao'] not in khoa:
-        return [v['giao']]
-    n = N.cua({'id': v['ai']})
-    r = n and N.db().execute('SELECT q.tai_khoan_id FROM nhan_vien n LEFT JOIN phong p ON p.id=n.phong_id JOIN nhan_vien q ON q.id=COALESCE(n.quan_ly_id,p.truong_id) WHERE n.id=? AND q.id<>n.id', (n['id'],)).fetchone()
-    if r and r[0] and r[0] not in khoa | {v['ai']}:
-        return [r[0]]
-    con = lambda vai: [i for i in thong_bao.vai(vai) if i != v['ai']]  # noqa: E731
-    return con('lanh_dao') or con('chu')
+    return _cac_nguoi_duyet([v])[v['ai'], v['giao']]
 
 
 # ---------- Đưa ra màn ----------
@@ -88,13 +89,13 @@ COT = 'SELECT v.*,k.ten kq_ten FROM giao_viec v LEFT JOIN ket_qua k ON k.id=v.kq
 def hien(ds, u):
     cap, nay, them = duoi(u), N.nay(), viec_them.kem(ds, u['id'])
     ng = muc_tieu.nguoi({i for v in ds for i in (v['ai'], v['giao'], *them[v['id']]['phoi'])})
-    kq, noi, khoa = [], viec_dv.noi(ds), _da_khoa()
+    kq, noi, khoa, khuat = [], viec_dv.noi(ds), _da_khoa(), viec_them.khuat_ds(ds, u, cap)
     for v in ds:
         minh, duyet = v['ai'] == u['id'], _duyet_duoc(u, v, cap, khoa)
         lam = (['nhan'] if minh and v['tt'] == CHO else ['xong'] if minh and v['tt'] == LAM else ['duyet', 'tra'] if duyet and v['tt'] == DUYET else []) + (['sua', 'bo'] if v['tt'] < DUYET and _sua_duoc(u, v, cap, khoa) else [])
         if v['hm_id']:
             lam = viec_dv.nut(u, v)
-        kq.append({'da': noi[v['da_id']] | {'hm': v['hm_id']} if v['hm_id'] else None} | {k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam} | them[v['id']] | {'phoi': [ng[i] for i in them[v['id']]['phoi'] if i in ng]})
+        kq.append({'da': noi[v['da_id']] | {'hm': v['hm_id']} if v['hm_id'] else None} | {k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | ({'xong_khi': ''} if v['id'] in khuat else {}) | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam} | them[v['id']] | {'phoi': [ng[i] for i in them[v['id']]['phoi'] if i in ng]})
     return kq
 
 
@@ -126,13 +127,14 @@ def ds_viec(x):
 
 @route('GET', '/tt/api/viec/toi')
 def cua_toi(x):
-    """Việc của mình: đang mở, giao trong chat, chờ mình duyệt, kết quả mình đứng tên. xong_tuan gồm cả việc trong chat."""
+    """Việc của mình: đang mở, giao trong chat, chờ mình duyệt, kết quả mình đứng tên. xong_tuan gồm cả việc trong chat. mo tối đa 100 việc; mo_tong, tre_tong là tổng thật."""
     u, nay = x.user, N.nay()
     mo = hien(rows(x.db.execute(f'{COT} WHERE v.bo=0 AND v.ai=? AND v.tt<3 ORDER BY v.uu DESC,v.han,v.id LIMIT 100', (u['id'],))), u)
+    tong = x.db.execute('SELECT COUNT(*),COALESCE(SUM(tt<2 AND han<?),0) FROM giao_viec WHERE bo=0 AND ai=? AND tt<3', (nay, u['id'])).fetchone()
     t2 = _tuan(nay)[0]
     xong = x.db.execute('SELECT COUNT(*) FROM giao_viec WHERE bo=0 AND ai=? AND tt=3 AND xong_luc>=?', (u['id'], t2)).fetchone()[0] + viec_chat.xong_tu(u['id'], t2)
     phoi = hien(rows(x.db.execute(f"{COT} JOIN giao_viec_nguoi g ON g.viec_id=v.id AND g.loai='phoi' AND g.ma=? WHERE v.bo=0 AND v.tt<3 ORDER BY v.han,v.id LIMIT 50", (u['id'],))), u)
-    return {'mo': mo, 'phoi': phoi, 'cham': viec_phan_hoi.cua_toi(u['id']), 'chat': viec_chat.cua_toi(u['id']), 'cho_duyet': hien(cho_duyet(u), u), 'kq': muc_tieu.hien(muc_tieu.cua_nguoi([u['id']]), u), 'xong_tuan': xong, 'quan_ly': het(u) or bool(duoi(u)), 'nay': nay}
+    return {'mo': mo, 'mo_tong': tong[0], 'tre_tong': tong[1], 'phoi': phoi, 'cham': viec_phan_hoi.cua_toi(u['id']), 'chat': viec_chat.cua_toi(u['id']), 'cho_duyet': hien(cho_duyet(u), u), 'kq': muc_tieu.hien(muc_tieu.cua_nguoi([u['id']]), u), 'xong_tuan': xong, 'quan_ly': het(u) or bool(duoi(u)), 'nay': nay}
 
 
 def cho_duyet(u):
@@ -140,10 +142,7 @@ def cho_duyet(u):
     cap = () if het(u) else tuple(duoi(u))
     tu_giao = '1' if het(u) else f"v.ai IN({','.join('?' * len(cap))})"
     ds = rows(nen.db().execute(f'{COT} WHERE v.bo=0 AND v.tt=2 AND v.ai<>? AND (v.giao=? AND (v.hm_id IS NULL OR length(v.dv_duyet)=0) OR v.hm_id IS NOT NULL AND instr(v.dv_duyet,?) OR v.hm_id IS NULL AND (v.giao=v.ai OR v.giao IN(SELECT id FROM tai_khoan WHERE hoat_dong=0)) AND {tu_giao}) ORDER BY v.han,v.id LIMIT 100', (u['id'], u['id'], f",{u['id']},", *cap)))
-    ai = {}  # mỗi cặp người làm, người giao chỉ tìm người duyệt một lần
-    for v in ds:
-        if (v['ai'], v['giao']) not in ai:
-            ai[v['ai'], v['giao']] = _nguoi_duyet(v)
+    ai = _cac_nguoi_duyet(ds)
     return [v for v in ds if v['hm_id'] or u['id'] in ai[v['ai'], v['giao']]]
 
 
@@ -158,10 +157,14 @@ def _mot(x, id_):
 @route('GET', '/tt/api/viec/mot')
 def mot(x):
     v = _mot(x, x.q.get('id'))
-    buoc = viec_them.lich_su(x.db, v['id'])
+    buoc = viec_them.lich_su(x.db, v, x.user)
     ng = muc_tieu.nguoi({b['ai'] for b in buoc})
-    from . import loi_khen, tra_loi_tin
-    return viec_them.chi_tiet(x, v) | {'khen': loi_khen.khen_phieu_duoc(x.user['id'], v), 'viec': hien([v], x.user)[0], 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
+    from . import goi_thue, loi_khen, tra_loi_tin
+    ct, w = viec_them.chi_tiet(x, v), hien([v], x.user)[0]
+    if not goi_thue.co('muc-tieu'):  # mở phiếu từ Chat ở gói chưa có Mục tiêu và giao việc: bỏ các nút mà gói sẽ chặn
+        ct |= {'them_con': False, 'chia_duoc': False}
+        w['lam'] = [k for k in w['lam'] if k != 'sua']
+    return ct | {'khen': loi_khen.khen_phieu_duoc(x.user['id'], v), 'viec': w, 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
 
 
 def _kq_giao(u, quy):

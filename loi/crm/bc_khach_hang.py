@@ -39,22 +39,24 @@ def khach_moi(db, k, truoc=False):
           {'c.' + ho_so.O_NHOM['khoa'] if ho_so.O_NHOM else 'NULL'} nhom_khach, c.wish, c.age, c.area, c.xung_ho, {_co_nhu_cau()} nhu_cau,
           (SELECT MIN(created) FROM activities WHERE customer_id=c.id AND type='lien_he') goi_dau,
           EXISTS(SELECT 1 FROM activities WHERE customer_id=c.id AND type='lien_he' AND {DA_NOI}) noi_chuyen,
-          (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND {MUA}) so_don,
+          (SELECT COUNT(DISTINCT substr(o.created,1,10)) FROM orders o WHERE o.customer_id=c.id AND {MUA}) so_don,
           EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id AND {TINH} AND o.loai='Bán' AND o.status='Giao thành công') nhan
         FROM customers c WHERE {KHACH} AND {tg}{s}""", [*a, *b]))
 
 
 def _da_mua(db, k, den):
-    """Khách đã nhận hàng tính tới hết ngày den: {id, ngay: [ngày nhận, tăng dần], tien, lan: số lần mua, cuoi: lần cuối}. Khách chỉ có số gộp thì ngay rỗng, cuoi có thể rỗng."""
+    """Khách đã nhận hàng tính tới hết ngày den: {id, ngay: [ngày nhận, tăng dần], tien, lan: số lần mua, cuoi: lần cuối}.
+    Nhiều đơn lên cùng một ngày là một lần mua, như màn Chăm lại khách hàng; tiền vẫn cộng đủ từng đơn. Khách chỉ có số gộp thì ngay rỗng, cuoi có thể rỗng."""
     s, b = k.cua('c.owner_id')
     kq, truoc = [], None
     # Đi theo từng khách trên chỉ mục, khỏi xếp lại mọi đơn theo ngày
-    for i, ngay, tien, ban in db.execute(f"""SELECT o.customer_id, substr({khach_mua.NGAY_NHAN},1,10), o.total, o.loai='Bán' FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
+    for i, ngay, tien, ban, len_ in db.execute(f"""SELECT o.customer_id, substr({khach_mua.NGAY_NHAN},1,10), o.total, o.loai='Bán', substr(o.created,1,10) FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
         WHERE o.status='Giao thành công' AND {khach_mua.NGAY_NHAN}<?{s} ORDER BY o.customer_id, o.delivered, o.id""", [cong_ngay(den, 1), *b]):
         if i != truoc:
-            d, truoc = dict(id=i, ngay=[], tien=0), i
+            d, truoc, da = dict(id=i, ngay=[], tien=0), i, set()
             kq.append(d)
-        if ban:  # đơn đổi hàng chỉ góp tiền thu thêm, không phải một lần mua
+        if ban and len_ not in da:  # đơn đổi hàng chỉ góp tiền thu thêm, không phải một lần mua
+            da.add(len_)
             d['ngay'].append(ngay)
         d['tien'] += tien
     kq = [d for d in kq if d['ngay']]
@@ -218,8 +220,9 @@ def khach_hang(x):
         mua = [] if truoc else _da_mua(x.db, k, den)
         so, tien = _tong_da_mua(x.db, k, den) if truoc else (len(mua), sum(d['tien'] for d in mua))
         tg, a = k.trong('o.created', truoc)
+        # Mua vào ngày khác lần đầu mới là mua lại, như khối Số lần mua: nhiều đơn lên cùng một ngày là một lần
         lai = x.db.execute(f"""SELECT COUNT(DISTINCT o.customer_id) FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {MUA} AND {tg}{s}
-            AND o.id<>{DON_DAU}""", [*a, *b]).fetchone()[0]
+            AND substr(o.created,1,10)>(SELECT substr(d.created,1,10) FROM orders d WHERE d.id={DON_DAU})""", [*a, *b]).fetchone()[0]
         return ds, mua, dict(moi=len(ds), chot=sum(c['so_don'] > 0 for c in ds), mua_lai=lai, da_mua=so,
                              vong_doi=round(tien / so) if so else 0)
     ds, mua, nay = tong(False)
@@ -275,7 +278,7 @@ def dong_khach(x, ids, xep):
     lon = lambda cau, cot: f'MAX({cau},c.{cot})' if gop else cau
     return {'tong': len(ids), 'ds': rows(x.db.execute(f"""SELECT c.id, c.name, c.phone, c.dnc, c.status, c.anh, c.xung_ho, u.name owner_name, c.created,
           (SELECT MAX(created) FROM activities WHERE customer_id=c.id AND type='lien_he') lien_he,
-          {lon("(SELECT COUNT(*) FROM orders WHERE customer_id=c.id AND loai='Bán' AND status='Giao thành công')", 'so_don_mua')} so_lan,
+          COALESCE(NULLIF((SELECT COUNT(DISTINCT substr(created,1,10)) FROM orders WHERE customer_id=c.id AND loai='Bán' AND status='Giao thành công'),0),{'c.so_don_mua' if gop else 0}) so_lan,
           (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND {LAN_MUA} AND o.status<>'Giao thành công') dang_di,
           {lon("(SELECT COALESCE(SUM(total),0) FROM orders WHERE customer_id=c.id AND status='Giao thành công')", 'tien_mua')} tien
         FROM customers c LEFT JOIN users u ON u.id=c.owner_id WHERE c.id IN(SELECT value FROM json_each(?))

@@ -220,7 +220,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T10:55"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -231,7 +231,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Kiểm tra lại toàn bộ dữ liệu hệ thống cần chính xác tuyệt đối, các con số hiển thị ra phải kiểm tra lại đồng bộ hết. Tôi không chấp nhận việc số liệu ảo, gian lận, biết sai vẫn làm, số không chính xác. Cho tôi riêng 1 màn hình quản lý số liệu trên hệ thống, xem bất thường ở đâu, và tự đưa vào luồng việc xử lý.",
   "phieu": {
    "muc_tieu": "Mọi con số có một cách tính, có nguồn, được đối chiếu hằng ngày trên dữ liệu thật; lệch thì thành việc có người xử lý",
@@ -272,7 +272,8 @@
    }
   ],
   "bai_hoc": "kn-da-khop-phai-so-lai",
-  "phat_sinh": "Ba câu về cách tính tiền chờ chủ dự án chọn ở Duyệt việc, chưa đổi."
+  "phat_sinh": "Ba câu về cách tính tiền chờ chủ dự án chọn ở Duyệt việc, chưa đổi.",
+  "xong_luc": "2027-01-02T10:55"
  },
  {
   "id": "lc-0201-dashboard-dieu-hanh",
@@ -296,7 +297,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T10:55"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -307,7 +308,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Hiện tại hệ thống CRM tổng đang phình rất to, tôi cần màn hình Dashboard tổng hợp đầy đủ để có thể hiểu và điều phối toàn bộ dự án. Bạn tư duy thêm đề xuất làm cho tôi cho phù hợp.",
   "phieu": {
    "muc_tieu": "Mở một màn là hiểu tình hình mọi dự án và giao việc được ngay",
@@ -346,7 +347,8 @@
     "ket_qua": "vòng một 3 lỗi nặng, vòng hai đạt"
    }
   ],
-  "bai_hoc": "kn-tong-thieu-so-voi-muc-tieu-du"
+  "bai_hoc": "kn-tong-thieu-so-voi-muc-tieu-du",
+  "xong_luc": "2027-01-02T10:55"
  },
  {
   "id": "lc-0201-tri-thuc-lien-tuc",
@@ -413,7 +415,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T10:55"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -424,7 +426,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "nhìn sơ sài quá, tôi cần chuyên nhiệp và đẹp hơn, logic có trí tuệ hơn",
   "phieu": {
    "muc_tieu": "Mẫu màn đẹp như màn thật, biết chỉ nguyên nhân và việc nên làm",
@@ -459,7 +461,8 @@
    }
   ],
   "phat_sinh": "Không có",
-  "bai_hoc": "kn-tong-thieu-so-voi-muc-tieu-du"
+  "bai_hoc": "kn-tong-thieu-so-voi-muc-tieu-du",
+  "xong_luc": "2027-01-02T10:55"
  },
  {
   "id": "lc-0201-van-hanh-so-that",
@@ -549,6 +552,10 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
   ],
@@ -558,12 +565,28 @@
   "nguon_ten": "Claude tự đề xuất",
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi soát số: Dự án đã tắt có tính vào tổng công ty không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "van_de": "Dự án đã tắt có tính vào tổng công ty không?",
-  "giai_phap": "Nên tính phần đã bán trong kỳ và ghi tên dự án tắt, mọi màn như nhau."
+  "giai_phap": "Nên tính phần đã bán trong kỳ và ghi tên dự án tắt, mọi màn như nhau.",
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Dự án đã tắt có tính vào tổng công ty không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên tính phần đã bán trong kỳ và ghi tên dự án tắt, mọi màn như nhau."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "id": "lc-0201-hoi-don-hai-dot-chia",
@@ -575,6 +598,10 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
   ],
@@ -584,12 +611,28 @@
   "nguon_ten": "Claude tự đề xuất",
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi soát số: Khách ở hai đợt chia thì đơn tính cho đợt nào?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "van_de": "Khách ở hai đợt chia thì đơn tính cho đợt nào?",
-  "giai_phap": "Nên tính cho đợt gần nhất trước ngày lên đơn."
+  "giai_phap": "Nên tính cho đợt gần nhất trước ngày lên đơn.",
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Khách ở hai đợt chia thì đơn tính cho đợt nào?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên tính cho đợt gần nhất trước ngày lên đơn."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "id": "lc-0201-hoi-phi-ship-don-huy",
@@ -601,6 +644,10 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
   ],
@@ -610,12 +657,28 @@
   "nguon_ten": "Claude tự đề xuất",
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi soát số: Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "van_de": "Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
-  "giai_phap": "Nên tách thành hai số, hiện đang cộng chung."
+  "giai_phap": "Nên tách thành hai số, hiện đang cộng chung.",
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên tách thành hai số, hiện đang cộng chung."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "id": "lc-0201-theo-kieu-san-pham",
@@ -639,7 +702,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T10:55"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -650,7 +713,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "định dạng thêm theo dạng này cho trực quan. Làm xong đẩy lên luôn đi bạn (kèm ảnh màn Sản phẩm)",
   "phieu": {
    "muc_tieu": "Ba màn mới nhìn trực quan như màn Sản phẩm, đạt kiểm thì đưa lên",
@@ -687,7 +750,8 @@
    }
   ],
   "phat_sinh": "Không có",
-  "bai_hoc": "kn-nguon-hong-phai-noi-thieu"
+  "bai_hoc": "kn-nguon-hong-phai-noi-thieu",
+  "xong_luc": "2027-01-02T10:55"
  },
  {
   "id": "lc-0201-dashboard-an-cung",
@@ -787,5 +851,469 @@
     "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/53231818120"
    }
   ]
+ },
+ {
+  "id": "lc-0201-ho-so-tham-dinh",
+  "luc": "2027-01-02T10:30",
+  "xong_luc": "2027-01-02T10:45",
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "kieu": "yeu_cau",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Xuất tri thức, hướng dẫn, nghiệp vụ CRM để nhờ chuyên gia thẩm định và lập kế hoạch mở rộng.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc đặc tả, số đo, kế hoạch, mã",
+    "luc": "2027-01-02T10:40"
+   },
+   {
+    "ten": "Viết 13 phần, 3 hình, đối chiếu lại mã",
+    "luc": "2027-01-02T10:45"
+   }
+  ],
+  "ket_qua": "Có tài liệu Hồ sơ thẩm định CRM Hải Phong, 13 phần, 3 hình, kèm câu hỏi và phiếu chấm cho chuyên gia.",
+  "van_de": "Danh sách điểm yếu do AI phản biện, chưa có người thật soi. Chưa có số đo của máy chủ thật.",
+  "giai_phap": "Ghi rõ nguồn và chỗ chưa kiểm trong tài liệu, tìm lại trong mã các phần nói là chưa có.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "phieu": {
+   "muc_tieu": "Chuyên gia ngoài đọc một tài liệu là thẩm định được CRM",
+   "pham_vi": "Tài liệu riêng, không sửa mã",
+   "phai": [
+    "Đủ công nghệ, nghiệp vụ, quy trình, cách tổ chức, ưu điểm, điểm yếu, hướng mở rộng",
+    "Số nào cũng có nguồn"
+   ],
+   "khong": [
+    "Không ghi tên khách, số điện thoại, khóa, doanh thu",
+    "Không tự chia sẻ ra ngoài"
+   ],
+   "xong": [
+    "Đủ 13 phần",
+    "Có câu hỏi theo từng loại chuyên gia"
+   ],
+   "vi_du": "Chuyên gia bảo mật mở phần Bảo mật, trả lời câu dành cho mình"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-chat-giao-dung-nguoi",
+  "luc": "2027-01-02T08:19",
+  "nhom": "kiem",
+  "tt": "xong",
+  "hoi": "Việc trong nhóm chat Phòng Quảng cáo có giao đúng việc, đúng người không.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu tin nhóm với mã và số thật",
+    "luc": "2027-01-02T08:20"
+   }
+  ],
+  "xong_luc": "2027-01-02T08:20",
+  "ket_qua": "Chưa đúng. Tin nhắn việc cho nhân sự AI, không có người thật nào được giao hay phải nhận.",
+  "van_de": "Tin ghi như đã giao nhưng không có người chịu trách nhiệm.",
+  "giai_phap": "Chọn người phụ trách thật cho từng đội, từng dự án, bấm nhận mới tính là đã giao.",
+  "loai_vd": "loi",
+  "phat_sinh": "Mở việc Sửa giao người thật.",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "phieu": {
+   "muc_tieu": "Biết việc trong nhóm chat giao đúng việc, đúng người chưa",
+   "pham_vi": "Nhóm chat các đội AI",
+   "phai": [
+    "Nói thật chỗ nào không có người nhận"
+   ],
+   "khong": [
+    "Không nhắn thử vào nhóm thật"
+   ],
+   "xong": [
+    "Có câu trả lời kèm gốc trong mã"
+   ],
+   "vi_du": "Tin ghi giao camp hỏng cho nhân sự AI, không ai là người thật"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-sua-giao-nguoi-that",
+  "luc": "2027-01-02T08:20",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Sửa giao người thật: việc trong nhóm chat phải giao cho người thật và người đó bấm nhận.",
+  "tien_trinh": [
+   {
+    "ten": "Viết, kiểm ba vòng",
+    "luc": "2027-01-02T11:25"
+   },
+   {
+    "ten": "Kiểm độc lập vòng 3",
+    "luc": "2027-01-02T11:25",
+    "ai": "kiem-thu"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": "2027-01-02T13:35"
+   }
+  ],
+  "ket_qua": "Chủ hệ thống chọn người phụ trách theo đội và dự án. Người đó bấm Tôi nhận mới tính là đã giao, quá 2 giờ làm việc chưa nhận thì Chủ có chuông. Đã lên bản 14.10 lúc 13:35. Mới thử bằng dữ liệu dựng.",
+  "van_de": "Hai vòng đầu còn lộ tên dự án cho người không được vào và kêu chuông lại nhiều lần khi việc chập chờn.",
+  "giai_phap": "Che tên dự án theo người yếu quyền nhất trong nhóm, chi tiết gửi riêng. Kẹt lại trong ngày là việc cũ.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết và sửa ba vòng",
+    "ket_qua": "chuông ca xấu nhất từ 27 xuống 1 mỗi ngày trên kho thử"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập ba vòng",
+    "ket_qua": "vòng 3 đạt, còn hai lỗi nhẹ đang sửa"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Việc trong nhóm chat có người thật chịu trách nhiệm",
+   "pham_vi": "Nhóm chat bốn đội AI, màn Người phụ trách",
+   "phai": [
+    "Chủ hệ thống chọn người phụ trách",
+    "Chỉ người được giao bấm nhận",
+    "Quá hạn báo Chủ một lần"
+   ],
+   "khong": [
+    "AI không tự nhận việc",
+    "Không tự cấp quyền, không tự thêm người vào nhóm",
+    "Không lộ số dự án cho người không được xem"
+   ],
+   "xong": [
+    "Người kiểm độc lập kết luận đạt",
+    "Trọn bộ và thử tấn công đạt"
+   ],
+   "vi_du": "Camp kẹt ở Msmile: nhắc đúng người phụ trách, người đó bấm Tôi nhận lúc 9:05"
+  },
+  "xong_luc": "2027-01-02T13:35",
+  "ban": "14.10",
+  "phat_sinh": "Tìm và sửa thêm hộp Đổi hàng Msmile không mở được.",
+  "bai_hoc": "Nhắn tên trong nhóm chưa phải là đã giao. Phải có người bấm nhận và ghi giờ nhận."
+ },
+ {
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-so-do-chuc-nang",
+  "luc": "2027-01-02T10:55",
+  "nhom": "tu_van",
+  "tt": "dang",
+  "hoi": "Hồ sơ cần chi tiết hơn: kiểm hết chức năng, vẽ sơ đồ luồng xử lý từng chức năng, chia nhiều luồng cho nhanh.",
+  "tien_trinh": [
+   {
+    "ten": "Lấy 1.220 đường, 103 màn từ phần mềm, giao tám luồng",
+    "luc": "2027-01-02T10:59"
+   },
+   {
+    "ten": "Vẽ 348 sơ đồ",
+    "luc": "2027-01-02T11:25"
+   },
+   {
+    "ten": "Dò lại với mã, sửa chỗ sai",
+    "luc": ""
+   },
+   {
+    "ten": "Soát mẫu lần hai",
+    "luc": ""
+   },
+   {
+    "ten": "Đăng trang, xuất PDF",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Đã có 348 sơ đồ, phủ đủ đường và màn. Chưa gửi chuyên gia.",
+  "van_de": "Soát mẫu 48 sơ đồ thì 24 sai nghiệp vụ, chủ yếu ghi sai ai được duyệt và thiếu ngoại lệ.",
+  "giai_phap": "Dò lại toàn bộ với mã mới nhất, tách phần điểm yếu bảo mật khỏi bản gửi ra ngoài, soát mẫu lần hai.",
+  "agent": [
+   {
+    "ma": "phan-tich-nghiep-vu",
+    "viec": "tám luồng vẽ sơ đồ, rà lỗi",
+    "ket_qua": "348 chức năng, 97 lỗi"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "soát mẫu 48 sơ đồ",
+    "ket_qua": "24 sai nghiệp vụ, 17 thiếu chi tiết, 7 đúng"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Chuyên gia đọc sơ đồ là hiểu đúng từng chức năng",
+   "pham_vi": "Mọi đường và màn của CRM",
+   "phai": [
+    "Phủ đủ đường, màn",
+    "Mỗi sơ đồ dẫn về mã thật",
+    "Nói thật chỗ thiếu"
+   ],
+   "khong": [
+    "Không ghi tên khách, khóa",
+    "Không mô tả cách lách bảo mật trong bản gửi ra ngoài"
+   ],
+   "xong": [
+    "Máy soát 0 lỗi",
+    "Soát mẫu độc lập đạt"
+   ],
+   "vi_du": "Duyệt giảm giá: ai xin, ai duyệt, bị từ chối thì sao"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-ra-soat-nang-cap",
+  "luc": "2027-01-02T10:59",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Trong lúc làm tài liệu tự rà soát để nâng cấp: còn lỗi nhiều, số lệch, logic chưa tối ưu, chậm.",
+  "tien_trinh": [
+   {
+    "ten": "Rà tám nhóm nghiệp vụ",
+    "luc": "2027-01-02T11:25"
+   },
+   {
+    "ten": "Sửa theo bảy luồng",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm chéo",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Tìm ra 114 điểm cần sửa: 1 nặng, 42 vừa, 71 nhẹ. Năm nhánh đã sửa xong đang kiểm chéo, ba nhánh còn sửa.",
+  "van_de": "Nhiều màn tự viết điều kiện đếm riêng nên cùng một thứ ra hai số.",
+  "giai_phap": "Dùng chung một chỗ tính. Chủ dự án đã chốt: việc lùi hạn tính theo hạn gốc; làm thêm ngày lễ trùng ngày nghỉ 300% sau khi kế toán xác nhận; camp đã duyệt mà sửa thì duyệt lại; không tự duyệt video của mình; đơn chờ xác nhận chuyển khoản để dòng riêng; đối tác đã chấm dứt vẫn trả khoản cũ.",
+  "agent": [
+   {
+    "ma": "phan-tich-nghiep-vu",
+    "viec": "rà lỗi tám nhóm",
+    "ket_qua": "114 điểm"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "bảy luồng sửa",
+    "ket_qua": "đang làm"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Hết lỗi nặng, vừa tìm thấy; cùng một thứ thì cùng một số",
+   "pham_vi": "Tám nhóm nghiệp vụ",
+   "phai": [
+    "Mỗi lỗi có phép kiểm hỏng trước, đạt sau",
+    "Người khác kiểm lại"
+   ],
+   "khong": [
+    "Không tự đổi giá, lương, quyền khi chưa hỏi",
+    "Không nới bài kiểm"
+   ],
+   "xong": [
+    "Kiểm chéo đạt",
+    "Trọn bộ và thử tấn công đạt"
+   ],
+   "vi_du": "Cùng một camp, hai màn cùng ra ROAS 1,33"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-ho-so-dem-lai",
+  "luc": "2027-01-02T11:08",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Số liệu trong hồ sơ thẩm định chưa đúng, thiếu Hải Phong Global, agent và nhân viên AI.",
+  "tien_trinh": [
+   {
+    "ten": "Đếm lại, sửa hồ sơ",
+    "luc": "2027-01-02T11:14"
+   }
+  ],
+  "xong_luc": "2027-01-02T11:14",
+  "ket_qua": "Hồ sơ ghi 6 dự án, 58 nhân viên AI ở bốn phòng, 103 màn, 1.220 đường.",
+  "van_de": "Lần đầu chỉ đếm thư mục dự án trong mã.",
+  "giai_phap": "Đếm thêm dự án khai sẵn và danh sách đội. Số chỉ có ở trang chính thì ghi chưa lấy được.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "phieu": {
+   "muc_tieu": "Bảng quy mô đúng và đủ",
+   "pham_vi": "Hồ sơ thẩm định",
+   "phai": [
+    "Đếm từ nguồn thật"
+   ],
+   "khong": [
+    "Không đoán số chưa có"
+   ],
+   "xong": [
+    "Có Hải Phong Global và đội AI"
+   ],
+   "vi_du": "Nhân viên AI: 4 Leader và 54 agent"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-huong-dan-khop",
+  "luc": "2027-01-02T11:16",
+  "nhom": "tu_van",
+  "tt": "dang",
+  "hoi": "Tài liệu hướng dẫn phải khớp từng chức năng, nghiệp vụ, quy trình, lấy bản mới nhất.",
+  "tien_trinh": [
+   {
+    "ten": "Ghép bài với chức năng",
+    "luc": "2027-01-02T11:25"
+   },
+   {
+    "ten": "So từng bài với mã",
+    "luc": ""
+   },
+   {
+    "ten": "Sửa bài",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Đang so 84 bài với 348 chức năng trên mã bản 14.4.",
+  "van_de": "Trang hướng dẫn đòi đăng nhập, phiên cloud không mở được bản đang chạy.",
+  "giai_phap": "Dùng bài đi kèm mã mới nhất, so lại lần cuối trước khi lên.",
+  "agent": [
+   {
+    "ma": "phan-tich-nghiep-vu",
+    "viec": "hai luồng so bài với mã",
+    "ket_qua": "đang làm"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Bài hướng dẫn nói đúng phần mềm đang chạy",
+   "pham_vi": "84 bài hướng dẫn",
+   "phai": [
+    "So từng chức năng",
+    "Sai thì có câu thay kèm tệp, dòng"
+   ],
+   "khong": [
+    "Không đánh dấu đã soát khi chưa đọc"
+   ],
+   "xong": [
+    "Không còn câu trái với mã"
+   ],
+   "vi_du": "Bài ghi ai duyệt giảm giá phải đúng với quyền trong mã"
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-muoi-de-xuat",
+  "luc": "2027-01-02T12:11",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Đồng ý cả mười đề xuất.",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án duyệt",
+    "luc": "2027-01-02T12:11"
+   },
+   {
+    "ten": "Viết ba luồng",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm chéo",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Đã nhận lời duyệt, đang giao người làm.",
+  "van_de": "Mười chỗ hở về kiểm soát và số liệu mà sửa là đổi quyền, tiền, lương nên phải chờ chủ dự án.",
+  "giai_phap": "Làm theo đúng mười điều đã duyệt, mỗi điều có phép kiểm riêng, người khác kiểm lại trước khi lên.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết mười điều đã duyệt",
+    "ket_qua": "đang làm"
+   }
+  ],
+  "phieu": {
+   "muc_tieu": "Mười luật kiểm soát chủ dự án đã duyệt chạy đúng trên CRM",
+   "pham_vi": "Dịch vụ, Msmile, đối tác, nhân sự Trung tâm, giá và kho",
+   "phai": [
+    "Báo cáo tuần gửi khách chỉ lấy số từ báo cáo tháng đã duyệt",
+    "Giám đốc Msmile xem được mẫu quảng cáo, không sửa",
+    "Trả hoa hồng đối tác cần người thứ hai xác nhận",
+    "Xóa khách Msmile giữ hội thoại Page tới hết hạn và ghi rõ lúc xóa",
+    "Nhân sự sửa giờ ca mình đang làm thì Chủ duyệt mới áp dụng",
+    "Nhân viên đã ghi nghỉ thì tự khóa sau ngày làm cuối, báo Chủ và Nhân sự",
+    "Đổi hàng thu thấp hơn tiền chênh phải có người duyệt, kèm lý do",
+    "Giá, phiếu nhập, chốt hồ sơ do người khác duyệt; chỉ có một người thì được tự duyệt, ghi nhật ký",
+    "Sửa hợp đồng, điều khoản đang chia thì về nội bộ",
+    "Điểm nhân sự tính đúng hạn theo hạn gốc từ tháng 01/2027"
+   ],
+   "khong": [
+    "Không đổi tháng đã chốt",
+    "Không khóa nhầm người nghỉ rồi đi làm lại",
+    "Không để dự án chỉ có một người duyệt bị kẹt"
+   ],
+   "xong": [
+    "Mỗi điều có phép kiểm hỏng trước, đạt sau",
+    "Kiểm chéo đạt",
+    "Trọn bộ và thử tấn công đạt"
+   ],
+   "vi_du": "Ghi ngày làm cuối 10/01 thì từ 11/01 tài khoản không đăng nhập được"
+  }
  }
 ]

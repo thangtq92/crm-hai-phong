@@ -153,8 +153,14 @@ def bo(x, b):
     M.nk(x.db, v['id'], x.user['id'], f"Xóa kịch bản {k['ban']}")
 
 
-def nguoi_duyet(db):
-    return {r['id'] for r in rows(db.execute("SELECT id,role FROM users WHERE active=1")) if M.DUYET in quyen.cua(db, r['role'])}
+def tu_lam(x, boi, v):
+    """Người này đang duyệt việc mình làm trong khi còn người khác duyệt được. Kịch bản và video dùng chung. boi: người làm ra bản này. v: video, người tạo và người đang giữ cũng là người làm.
+    Quản lý dự án thì được. Mọi người duyệt đều là người làm thì chỉ người làm ra bản này không được, để không ai bị kẹt."""
+    uid, lam = x.user['id'], {boi, v['boi'], v['giu_id']}
+    if uid not in lam or x.user['role'] == 'quanly':
+        return False
+    duyet = quyen.nguoi_that(x.db, M.DUYET)
+    return bool(duyet - lam) or uid == boi and bool(duyet - {uid})
 
 
 def gui(x, b):
@@ -176,7 +182,7 @@ def gui(x, b):
 
 
 def duyet(x, b):
-    """{id: mã kịch bản, dong_y, ly_do}. Người có quyền duyệt. Người viết không tự duyệt, trừ Quản lý dự án hoặc khi không còn ai khác duyệt được."""
+    """{id: mã kịch bản, dong_y, ly_do}. Người có quyền duyệt. Người viết, người tạo, người đang giữ video không tự duyệt, trừ Quản lý dự án hoặc khi không còn ai khác duyệt được."""
     k, v = lay(x, b.get('id'))
     db, uid = x.db, x.user['id']
     if v['buoc'] not in (M.DKB, M.LAM) or k['tt'] == NHAP:
@@ -184,8 +190,8 @@ def duyet(x, b):
     if b.get('dong_y'):
         if k['tt'] == DUYET:
             return
-        if k['boi'] == uid and x.user['role'] != 'quanly' and nguoi_duyet(db) - {uid}:
-            raise Loi('Người viết không tự duyệt kịch bản của mình. Nhờ người duyệt khác', 403)
+        if tu_lam(x, k['boi'], v):
+            raise Loi('Người viết, người tạo và người đang giữ video không tự duyệt kịch bản của mình. Nhờ người duyệt khác', 403)
         kq = cham(db, v, json.loads(k['canh']))  # chấm lại lúc duyệt: câu cấm có thể vừa được thêm
         if not kq['dat']:
             do = next(e for e in kq['loi'] if e['muc'] == 'do')

@@ -128,6 +128,7 @@ def luu_nhan_vien(x):
     giao = doc_int(b.get('giao_cho'), 'Người nhận khách') or None
     if giao and (not cu or giao == cu['id']):
         raise Loi('Chọn người khác để nhận khách')
+    rules.can_nguoi_nhan(x.db, giao)
     if giao and not x.co('khach_giao', 'hm_giao'):
         raise Loi('Bạn chưa được mở quyền giao khách', 403)
 
@@ -137,6 +138,8 @@ def luu_nhan_vien(x):
         d.update(pw=bam, mau=0)
     if cu and active != cu['active']:
         d['khoa_boi'] = '' if active else 'da'  # dự án khóa thì Trung tâm mở khóa không tự mở lại ở đây
+    if cu and (active != cu['active'] or not active and giao):
+        d['nhan_thay'] = None if active else giao  # khách mới gắn cho người đã nghỉ thì về người này
     if cu:
         uid = cu['id']
         sua(x.db, 'users', uid, d)
@@ -149,6 +152,7 @@ def luu_nhan_vien(x):
         if not active and giao:  # nghỉ việc: chuyển khách và việc cho người khác luôn
             for r in x.db.execute('SELECT * FROM customers WHERE owner_id=?', (uid,)).fetchall():
                 rules.giao_khach(x.db, dict(r), giao, x.user['id'])
+            rules.chuyen_viec(x.db, uid, giao)
     else:
         uid = chen(x.db, 'users', d)
     viec = 'Thêm nhân viên' if not cu else 'Khóa tài khoản' if cu['active'] and not active else 'Sửa nhân viên'

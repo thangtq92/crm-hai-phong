@@ -29,6 +29,7 @@ MA_GOC, CO_BANG = '', False  # May() điền: thư mục mã đang thử, có b�
 BAN_CAT = os.path.dirname(O_DAY)
 MAU = os.environ.get('MAU_THU') or next(p for p in (os.path.join(BAN_CAT, *['..'] * n, 'slide-crm-hai-phong') for n in range(1, 6)) if os.path.isdir(p))  # chạy được cả ở thư mục việc riêng
 CONG = int(os.environ.get('CONG_BM', 8842))  # hai phiên chạy cùng lúc thì đặt CONG_BM khác nhau
+CHI_XEM_QC = ('/api/ads/pos_fb/mau', '/api/ads/pos_fb/cay')  # chỉ đọc mẫu, cây quảng cáo: chủ dự án duyệt ngày 02/01/2027 cho Giám đốc Msmile xem. Quyền màn vẫn kiểm
 CHI_XEM_DUOC = ('/api/tuy_chon', '/api/tuy_chon/ghim', '/api/xuat/bang', '/api/xuat/cot')  # lệnh gửi lên mà người chỉ xem dùng được: tùy chọn, menu ghim, cột xuất của chính mình; đóng bảng đang xem thành tệp
 CHAN = ('Tài khoản của bạn chưa được mở chức năng này', 'Tài khoản của bạn chỉ được xem, không sửa được dữ liệu')
 kq = []
@@ -297,7 +298,7 @@ def chay(may):
         co = {v: set(ai.g(f'/{k}/api/me')[1]['user']['quyen']) for v, ai in nguoi.items()}
 
         def mot(v, ai, m, p, can):
-            duoc = (not can or any(c in co[v] for c in can)) and (m == 'GET' or p in CHI_XEM_DUOC or 'ghi' in co[v])
+            duoc = (not can or any(c in co[v] for c in can)) and (m == 'GET' or p in CHI_XEM_DUOC or p in CHI_XEM_QC or 'ghi' in co[v])
             s, b, _ = goi(ai.tk, m, f'/{k}{p}')
             chan = s == 403 and json.loads(b).get('loi') in CHAN
             return (k, v, m, p, s, b[:120].decode('utf-8', 'replace')) if (chan == duoc and not (chan and p.startswith('/api/nhap_sheet'))) or s == 401 or s >= 500 else None

@@ -76,29 +76,17 @@ def _trong_tap(ids):
 
 def _dem_cho(x):
     dk, ts = _pham_vi(x.user)
-    return N.db().execute(f"SELECT COUNT(*) FROM don WHERE trang_thai='cho' AND {dk}", ts).fetchone()[0]
+    return N.db().execute(f"SELECT COUNT(*) FROM don WHERE trang_thai='cho' AND {dk}", ts).fetchone()[0] + sum(f(x.user) for f in CHO_THEM)
 
 
+CHO_THEM = []  # hàm(tài khoản) trả số việc khác đang chờ người này ở tab Chờ duyệt, ns_ca_de_nghi.py tự gắn vào
 N.DEM['don'] = _dem_cho
 
 
 # ---------- Báo cho người liên quan ----------
 def _nguoi_duyet(n, tru=()):
     """Tài khoản cần được báo khi n gửi đơn: người quản lý gần nhất có tài khoản đang mở, và Quản trị nhân sự. Không có ai thì báo Chủ hệ thống."""
-    d, tk = N.db(), set(thong_bao.vai('nhan_su'))
-    mo_ = {r[0] for r in nen.db().execute('SELECT id FROM tai_khoan WHERE hoat_dong=1')}
-    i, qua = n, {n['id']}
-    while i:
-        p = d.execute('SELECT truong_id FROM phong WHERE id=?', (i['phong_id'],)).fetchone()
-        tren = i['quan_ly_id'] or (p and p[0])
-        if not tren or tren in qua:
-            break
-        qua.add(tren)
-        i = one(d.execute('SELECT * FROM nhan_vien WHERE id=? AND nghi_viec=0', (tren,)))
-        if i and i['tai_khoan_id'] in mo_:
-            tk.add(i['tai_khoan_id'])
-            break
-    tk -= {n['tai_khoan_id'], *tru}
+    tk = {*thong_bao.vai('nhan_su'), N.quan_ly_mo([n['id']])[n['id']]} - {None, n['tai_khoan_id'], *tru}
     return tk or set(thong_bao.vai('chu')) - {*tru}
 
 
@@ -113,7 +101,7 @@ def _het_viec():
         ds = rows(nen.db().execute("SELECT id,vai_he_thong FROM tai_khoan WHERE id IN(SELECT tai_khoan_id FROM tb_tin WHERE loai='don_cho' AND doc='')"))
         for u in ds:
             dk, ts = _pham_vi(u)
-            if not N.db().execute(f"SELECT 1 FROM don WHERE trang_thai='cho' AND {dk} LIMIT 1", ts).fetchone():
+            if not N.db().execute(f"SELECT 1 FROM don WHERE trang_thai='cho' AND {dk} LIMIT 1", ts).fetchone() and not any(f(u) for f in CHO_THEM):
                 thong_bao.xong([u['id']], 'don_cho')
     except Exception:  # noqa: BLE001 - đơn đã xử lý xong, phần báo hỏng thì thôi
         logging.exception('Không dọn được thông báo đơn chờ duyệt')
@@ -568,6 +556,7 @@ def sua_le(x):
             if them:
                 _tinh_lai(d, them)
         if them:
+            N.doi_cong()
             nen.nhat_ky(x.user['id'], 'Thêm ngày lễ', f'Điền sẵn năm {nam}: ' + ', '.join(map(_ngan, them)))
         return {'them': len(them), 'khoa': len(khoa)}
     tu = N.ngay(b.get('ngay'))
@@ -579,6 +568,7 @@ def sua_le(x):
                 raise Loi('Ngày này không còn trong danh sách ngày lễ', 404)
             d.execute('DELETE FROM ngay_le WHERE ngay=?', (tu,))
             _tinh_lai(d, [tu])
+        N.doi_cong()
         nen.nhat_ky(x.user['id'], 'Bỏ ngày lễ', f"{r['ten']} {_ngan(tu)}/{tu[:4]}")
         return None
     if viec != 'them':
@@ -597,6 +587,7 @@ def sua_le(x):
             raise Loi(f"Ngày {_ngan(co['ngay'])} đã có trong danh sách: {co['ten']}")
         d.executemany('INSERT INTO ngay_le VALUES(?,?)', [(i, ten) for i in cac])
         _tinh_lai(d, cac)
+    N.doi_cong()
     nen.nhat_ky(x.user['id'], 'Thêm ngày lễ', f"{ten} {_khoang({'tu': tu, 'den': den})}/{den[:4]}")
     return {'them': len(cac)}
 
@@ -612,8 +603,10 @@ def ds_phep(x):
     ten, sua = {r['id']: r['ten'] for r in nen.db().execute('SELECT id,ten FROM tai_khoan')}, {}
     for r in rows(N.db().execute(f"SELECT * FROM phep_sua WHERE nam=? AND nv_id IN({','.join('?' * len(ds))}) ORDER BY id DESC", (nam, *[n['id'] for n in ds]))):
         sua.setdefault(r['nv_id'], []).append({'so': r['so'], 'ly_do': r['ly_do'], 'luc': r['luc'], 'boi': ten.get(r['boi'], '')})
-    return {'nam': nam, 'tong': N.db().execute(f'SELECT COUNT(*) {noi}', ts).fetchone()[0], 'cai': {k: cd[k] for k in ('phep_nam', 'tham_nien')},
-            'ds': [{'nv': g, 'ngay_vao': n['ngay_vao'], 'rieng': n['phep_nam'], **N.phep(n, nam), 'lich_su': sua.get(n['id'], [])} for n, g in zip(ds, N.gon(ds))]}
+    phep = N.phep_nhieu(ds, nam)
+    # cai: mức chung của năm đang xem; cai_nay: mức đang áp dụng, đổi mức chung thì tính từ nam_nay
+    return {'nam': nam, 'tong': N.db().execute(f'SELECT COUNT(*) {noi}', ts).fetchone()[0], 'cai': dict(zip(('phep_nam', 'tham_nien'), N.muc_phep(nam, cd))), 'cai_nay': {k: cd[k] for k in ('phep_nam', 'tham_nien')}, 'nam_nay': int(N.nay()[:4]),
+            'ds': [{'nv': g, 'ngay_vao': n['ngay_vao'], 'rieng': n['phep_nam'], **phep[n['id']], 'lich_su': sua.get(n['id'], [])} for n, g in zip(ds, N.gon(ds))]}
 
 
 @route('POST', '/tt/api/ns/phep')
@@ -630,9 +623,8 @@ def sua_phep(x):
         if not 0 <= tn <= 20:
             raise Loi('Số năm thâm niên phải từ 0 tới 20, 0 là không cộng')
         with N.ghi():
-            N.dat_cai('phep_nam', so)
-            N.dat_cai('tham_nien', tn)
-        nen.nhat_ky(boi, 'Đổi phép chuẩn', f"{_so(so)} ngày một năm, {f'thêm 1 ngày mỗi {tn} năm làm việc' if tn else 'không cộng thâm niên'}")
+            N.doi_muc_phep(so, tn)
+        nen.nhat_ky(boi, 'Đổi phép chuẩn', f"{_so(so)} ngày một năm, {f'thêm 1 ngày mỗi {tn} năm làm việc' if tn else 'không cộng thâm niên'}, từ năm {N.nay()[:4]}")
         return
     if viec not in ('sua', 'rieng'):
         raise Loi('Việc chưa đúng')

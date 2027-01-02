@@ -5,10 +5,11 @@ Nhận ra lượt theo phần chữ không có tên công ty, vì tên hai bên 
 Đổi câu lịch sử ở dich_vu.BUOC, dv_duyet_cap.qua, dv_cong_bam, dv_bai.BUOC, dv_sx.BUOC, dv_bct.buoc, dv_bh thì sửa điều kiện nhận ra lượt ở đây; bài kiểm dv_ls_duyet đi qua từng nút thật nên sẽ báo.
 Chờ bao lâu: nội bộ tính từ lần gửi duyệt gần nhất trước đó, khách tính từ lúc nội bộ duyệt xong. Không có dấu lần gửi (việc nhập từ bảng cũ) thì để trống, không đoán.
 Lần đầu: quyết định đầu tiên khép lại một lần gửi của mục đó. Duyệt mới qua một cấp, hoặc còn chờ người khác cùng cấp, thì chưa khép. Mục sản xuất tính riêng từng bước duyệt."""
+import json
 import re
 
 from . import dich_vu as dv, dv_bai as bai, dv_bct, dv_bh, dv_cung_lam as cl, dv_loc_ky, dv_mkt as M, dv_sx as sx
-from .core import chuoi, doc_int, rows
+from .core import chuoi, doc_int
 
 LOAI = {'hm': 'Hạng mục', 'bai': 'Bài nội dung', 'sx': 'Sản xuất', 'bct': 'Báo cáo gửi khách', 'bh': 'Bài học'}
 KQ = {'duyet': 'Duyệt', 'tra': 'Trả sửa', 'khach_duyet': 'Khách duyệt', 'khach_tra': 'Khách trả sửa'}
@@ -127,13 +128,21 @@ def ds(x):
     Thống kê theo mọi ô lọc trừ kq, để số trên các thẻ không đổi theo chính thẻ đang bấm."""
     nguon = _nguon(x)
     (dau, a0), (dk, a), (moi, trang) = _luot(nguon), _loc(x), M.trang(x.q)
-    tk, nguoi = _thong_ke(rows(x.db.execute(f"""{dau} SELECT CASE WHEN {KHACH} THEN NULL ELSE ai END ai,kq,COUNT(*) so,SUM(dau) dau,SUM(dau AND kq='duyet') dat,COUNT(tu) co_cho,SUM((julianday(luc)-julianday(tu))*1440) phut
-        FROM luot WHERE {dk} GROUP BY 1,2""", (*a0, *a))))
-    tong = tk['tong']
+    dk_kq, a_kq = '', []
     if x.q.get('kq'):
         kq = NHOM_KQ[M.doc_chon(x.q['kq'], NHOM_KQ, 'Kết quả')]
-        dk, a, tong = f"{dk} AND kq IN({','.join('?' * len(kq))})", [*a, *kq], sum(tk[k] for k in kq)
-    d = rows(x.db.execute(f"""{dau} SELECT loai,id,doi,ten,viec,nd,luc,ai,dt_id,lam,lam_ngoai,buoc,kq,dau,CAST(ROUND((julianday(luc)-julianday(tu))*1440) AS INTEGER) cho
-        FROM luot WHERE {dk} ORDER BY luc DESC,loai,id DESC LIMIT ? OFFSET ?""", (*a0, *a, moi, (trang - 1) * moi)))
-    chon = [r[0] for r in x.db.execute(f'{dau} SELECT DISTINCT ai FROM luot WHERE ai IS NOT NULL AND NOT {KHACH} ORDER BY ai LIMIT 200', a0)]
+        dk_kq, a_kq = f" AND kq IN({','.join('?' * len(kq))})", list(kq)
+    # Một câu cho cả ba phần, để bảng luot chỉ dựng một lần: 0 là thống kê, 1 là trang đang xem, 2 là người duyệt để chọn
+    phan = [[], [], []]
+    for p, d in x.db.execute(f"""{dau} SELECT 0,json_object('ai',ai,'kq',kq,'so',so,'dau',dau,'dat',dat,'co_cho',co_cho,'phut',phut) FROM(SELECT CASE WHEN {KHACH} THEN NULL ELSE ai END ai,kq,COUNT(*) so,SUM(dau) dau,SUM(dau AND kq='duyet') dat,COUNT(tu) co_cho,SUM((julianday(luc)-julianday(tu))*1440) phut
+        FROM luot WHERE {dk} GROUP BY 1,2)
+        UNION ALL SELECT 1,json_object('loai',loai,'id',id,'doi',doi,'ten',ten,'viec',viec,'nd',nd,'luc',luc,'ai',ai,'dt_id',dt_id,'lam',lam,'lam_ngoai',lam_ngoai,'buoc',buoc,'kq',kq,'dau',dau,'cho',CAST(ROUND((julianday(luc)-julianday(tu))*1440) AS INTEGER))
+        FROM(SELECT * FROM luot WHERE {dk}{dk_kq} ORDER BY luc DESC,loai,id DESC LIMIT ? OFFSET ?)
+        UNION ALL SELECT 2,ai FROM(SELECT DISTINCT ai FROM luot WHERE ai IS NOT NULL AND NOT {KHACH} ORDER BY ai LIMIT 200)""", (*a0, *a, *a, *a_kq, moi, (trang - 1) * moi)):
+        phan[p].append(d if p == 2 else json.loads(d))
+    (tk, nguoi), d, chon = _thong_ke(phan[0]), phan[1], sorted(phan[2])
+    d.sort(key=lambda r: -r['id'])  # câu gộp không hứa giữ thứ tự từng phần: xếp lại đúng luc giảm, loai tăng, id giảm
+    d.sort(key=lambda r: r['loai'])
+    d.sort(key=lambda r: r['luc'], reverse=True)
+    tong = sum(tk[k] for k in a_kq) if a_kq else tk['tong']
     return {'ds': _hien(x.db, d), 'tong': tong, 'trang': trang, 'moi': moi, 'tk': tk, 'nguoi': nguoi, 'nguoi_duyet': chon, 'loai': {k: LOAI[k] for k, *_ in nguon}, 'xem_het': x.co('xem_het')}

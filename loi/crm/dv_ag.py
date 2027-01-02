@@ -70,6 +70,11 @@ def cham(x, b):
     return ky
 
 
+def bo(x):
+    a = M.bo(x, 'ag')
+    M.go_kenh(x, 'ag_id', a['id'], 'Gỡ đơn vị thuê ngoài', a['ten'])
+
+
 # ---------- Tính ----------
 def chung(r):
     """Điểm chung theo trọng số của các tiêu chí đã chấm. {diem: 3.8, co: 4, tong: 6}"""

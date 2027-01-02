@@ -29,6 +29,8 @@ tt | [[Thông tin]] | Khách muốn gì, ghi chú, các đơn đã mua.
 3. Khách chưa mua ngay thì gắn thẻ và ghi chú, để người sau đọc là hiểu.
 4. Xong câu chuyện thì bấm [[Xong]]. Khách nhắn tiếp thì tự hiện lại.
 
+Tìm theo tên, số điện thoại hoặc chữ trong tin thì kết quả chỉ gồm khách bạn phụ trách và khách chưa ai nhận, tối đa 500 khách mới nhất. Nhiều hơn thì gõ thêm chữ.
+
 Khách chờ quá {{trung_tam/cho_khach.py:NGUONG}} phút mà chưa ai trả lời thì chuông báo người phụ trách. Khách chưa ai phụ trách thì báo mọi người đang trong ca. Quá {{trung_tam/cho_khach.py:NGUONG_TRUONG}} phút thì báo thêm trưởng nhóm. Trả lời hoặc bấm [[Xong]] là tin tự hết. Khách nhắn ngoài giờ thì tính từ đầu ca sau. Bấm [[Báo ra máy]] để nhận báo cả khi đang mở trang khác.
 
 :::luu-y
@@ -84,9 +86,11 @@ Khách [[Bỏ sót]] là khách chờ quá {{trung_tam/cho_khach.py:NGUONG_TRUON
 :::quan-ly
 Nối Page, bật lấy tin và cho phép trả lời ở nút [[Cài đặt]] ngay trên màn này. Các công tắc đó do Chủ hệ thống, hoặc người được cấp quyền [[Bật kết nối, đặt trần tiền]]. Nội dung tin tự xóa sau {{loi/crm/nguon/pk_chat.py:GIU}} ngày. Khách và đơn hàng vẫn giữ.
 
+Ghép người bên Pancake với nhân viên CRM cũng ở [[Cài đặt]]. Mỗi lần ghép hay bỏ ghép đều ghi vào Nhật ký: ai làm, ghép ai với ai.
+
 Tắt lấy tin mà vẫn cho trả lời thì tin gửi từ CRM vẫn tới khách, nhưng tin mới của khách không về màn này nữa. Mở Pancake để xem.
 
-AI đang tắt sẵn. Chủ hệ thống dán khóa Claude trước. Có khóa rồi thì Chủ, hoặc người được cấp quyền [[Bật kết nối, đặt trần tiền]], mở [[Cài đặt]], phần [[AI đọc tin, soạn đơn]], gạt công tắc sang [[Đang bật]]. Bật lên là nội dung chat được gửi sang Claude để đọc; CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt. AI trả lời sai mẫu thì CRM báo lỗi và giữ nguyên kết quả đọc lần trước.
+AI đang tắt sẵn. Chủ hệ thống dán khóa Claude trước. Có khóa rồi thì Chủ, hoặc người được cấp quyền [[Bật kết nối, đặt trần tiền]], mở [[Cài đặt]], phần [[AI đọc tin, soạn đơn]], gạt công tắc sang [[Đang bật]]. Bật lên là nội dung chat được gửi sang Claude để đọc; CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt. AI trả lời sai mẫu thì CRM báo lỗi và giữ nguyên kết quả đọc lần trước. Không nối được tới Claude thì CRM thử lại sau và không trừ lượt trong ngày.
 
 Đang bật mà khóa hỏng hay hết tiền thì AI tự tắt. Người có quyền trên thấy dải báo ở đầu màn, bấm [[Ẩn]] để đóng. Lý do vẫn nằm trong [[Cài đặt]].
 

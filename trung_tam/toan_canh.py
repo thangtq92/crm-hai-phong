@@ -83,13 +83,18 @@ def _vong():
     while True:
         nen.nghi(NHIP)
         try:
-            for r in rows(nen.db().execute('SELECT ma FROM du_an WHERE bat=1')):
-                if du_an.dang_chay(r['ma']):
-                    _hoi(r['ma'], hom_nay(), hom_nay())
-        except Loi:
-            pass
+            cac_ma = [r['ma'] for r in rows(nen.db().execute('SELECT ma FROM du_an WHERE bat=1'))]
         except Exception:  # noqa: BLE001 - hỏng một lượt thì lượt sau làm tiếp
             logging.exception('Vòng tính sẵn Tổng quan')
+            continue
+        for ma in cac_ma:  # bắt lỗi từng dự án: một dự án hỏng không kéo các dự án sau
+            try:
+                if du_an.dang_chay(ma):
+                    _hoi(ma, hom_nay(), hom_nay())
+            except Loi:
+                pass
+            except Exception:  # noqa: BLE001
+                logging.exception('Tính sẵn Tổng quan, dự án %s', ma)
 
 
 def chay():

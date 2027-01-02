@@ -13,7 +13,7 @@
     <div class="dv-viec">${App.co('ghi') ? html`<button type="button" class="nut" data-viet>${icon('them')}Thêm bài cho kênh</button>` : ''}<a class="nut" href="#lich-noi-dung?nh=${k.id}">Xem ở Lịch nội dung</a></div>${Mk.lichSu(k.lich_su)}`;
 
   const buoc = async (k, viec, sau) => {
-    const gui = f => api.post('/api/dv/nh/buoc', { id: k.id, viec, ...f });
+    const gui = f => api.post('/api/dv/nh/buoc', { id: k.id, updated: k.updated, viec, ...f });
     if (viec === 'gui' || viec === 'tiep') return App.lam(null, async () => { await gui({}); await sau(); }, viec === 'gui' ? 'Đã chuyển sang chờ duyệt' : 'Đã mở lại');
     if (viec === 'dung') { if (await App.hoi(`Tạm dừng "${k.ten}"?`, { nut: 'Tạm dừng', giaiThich: 'Kênh không bị nhắc thiếu bài nữa. Bài đã có vẫn giữ nguyên.' })) await App.lam(null, async () => { await gui({}); await sau(); }, 'Đã tạm dừng'); return; }
     App.modal({ tieuDe: NUT[viec], rong: 'nho', nut: viec === 'duyet' ? 'Ghi đã duyệt' : 'Lưu', than: html`<div class="luoi mot"><p class="mo">${k.ten}</p>${viec === 'duyet' ? html`${o('Người đã duyệt', html`<input name="ky_ten" maxlength="80" autocomplete="off" value="${tenChu(k)}">`, { bat: true })}${o('Ngày duyệt', oNgay('ky_ngay', homNay(), { max: homNay() }), { bat: true })}${o('Link bằng chứng', html`<input name="ky_link" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://">`, { goi: 'Email, tin nhắn xác nhận. Không có link thì ghi ở ô dưới' })}${o('Hoặc ghi xác nhận ở đâu', html`<textarea name="nd" rows="2" maxlength="1000"></textarea>`)}` : o('Chủ kênh muốn sửa gì', html`<textarea name="nd" rows="3" maxlength="1000"></textarea>`, { bat: true })}</div>`,
@@ -47,7 +47,7 @@
     on(d, 'click', '[data-bai]', b => { d.dong(); App.moBai(+b.dataset.bai); });
     on(d, 'click', '[data-viet]', b => App.lam(b, () => App.suaBai(null, { kenh: 'in', nh_id: id }, lai)));
     on(d, 'click', 'a[href^="#"]', () => d.dong());
-    on(d, 'click', '[data-bo]', () => Mk.boMuc(k().ten, '/api/dv/nh/bo', id, 'Bài đang làm vẫn còn trong Lịch nội dung nhưng không gắn kênh này nữa.', async () => { d.dong(); await App.lamMoi(); }));
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(k().ten, '/api/dv/nh/bo', id, 'Bài đang làm vẫn còn trong Lịch nội dung nhưng không gắn kênh này nữa.', async () => { d.dong(); await App.lamMoi(); }, k().updated));
   });
 
   App.nhapSoNh = (b, sau) => App.modal({ tieuDe: b.so_ngay ? 'Sửa kết quả' : 'Nhập kết quả', rong: 'nho', than: html`<div class="luoi"><p class="mo ca">${b.ten}. Ô nào chưa có số thì để trống.${b.so_ngay ? ` Số đang có lấy ngày ${fmt.ngay(b.so_ngay)}.` : ''}</p>${SO.map(([k, t]) => o(t, html`<input name="${k}" inputmode="numeric" maxlength="13" autocomplete="off" value="${b[k] == null ? '' : fmt.so(b[k])}">`))}${o('Ngày lấy số', oNgay('ngay', homNay(), { min: b.dang_ngay, max: homNay() }), { bat: true })}</div>`,

@@ -55,6 +55,10 @@ Dự án đang tắt hay báo lỗi thì khách vẫn ở nguyên đây, có ch�
 
 Một trang nhận quá nhiều lượt trong một giờ thì các lượt sau vào ngăn [[Nghi gửi rác]], không báo từng khách. Chủ hệ thống nhận một chuông. Xem lướt ngăn này, khách thật thì đổi trạng thái sang [[Mới]], còn lại bấm [[Xóa hết ngăn này]].
 
+Ngăn này của mỗi trang giữ tối đa {{trung_tam/khach_web.py:SO_RAC}} lượt. Gần đầy thì người nhận khách và Chủ hệ thống có chuông, mỗi ngày một lần. Đầy thì CRM bỏ lượt cũ nhất, và ghi ngay trên ngăn đã bỏ bao nhiêu lượt. Thấy chuông này thì xem ngăn sớm.
+
+Khách trong ngăn này gửi lại khi trang đã hết bị gửi dồn thì CRM tự đưa về [[Mới]] và báo chuông. Khách do bạn tự xếp vào ngăn rác thì vẫn nằm yên ở đó.
+
 Khách yêu cầu xóa thông tin của họ: Chủ hệ thống mở khách đó, bấm [[Xóa khách này]]. Xóa rồi không lấy lại được.
 
 ## Ai xem được

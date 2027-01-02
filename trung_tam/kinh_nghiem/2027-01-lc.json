@@ -598,5 +598,51 @@
   "so": [
    "lc-0201-man-so-lieu"
   ]
+ },
+ {
+  "id": "kn-tron-bo-mot-noi-chay",
+  "tk": "lc",
+  "mang": "quy_trinh",
+  "loi": "Chín lượt kiểm trọn bộ cùng xếp hàng trên một máy, một lượt chạy, tám lượt đứng chờ. Bản nhóm chat chờ hơn 20 phút mà chưa chạy bài nào, trong lúc đó main đã có bản mới nên phải ghép và kiểm lại.",
+  "goc": "Mỗi người kiểm tự chạy trọn bộ trên nhánh chưa ghép, trong khi máy chỉ cho một bộ chạy mỗi lúc. Kết quả trên nhánh chưa ghép cũng phải bỏ sau khi ghép.",
+  "lam": "Người viết, người kiểm chỉ chạy bài liên quan. Trọn bộ và thử tấn công do điều phối chạy một lần trên bản đã ghép main mới nhất. Ghi câu này vào mục You MUST NOT của mọi phiếu giao.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "trung_tam/kinh_nghiem/2027-01-lc.json"
+  },
+  "tu": [
+   "ban-cat/kiem_truoc.py",
+   "ban-cat/kiem_linux.py",
+   "xếp hàng",
+   "phiếu kiểm chéo"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-ra-soat-nang-cap"
+  ]
+ },
+ {
+  "id": "kn-gia-ham-ve-o-nhap",
+  "tk": "lc",
+  "mang": "giao_dien",
+  "loi": "Hộp Đổi hàng Msmile không mở được sau khi một tệp đặt tên o cho hàm riêng, che mất hàm vẽ ô nhập dùng chung. Phép kiểm vẫn đạt.",
+  "goc": "Phép kiểm màn thay hàm o bằng hàm rỗng nhận gì cũng được, nên không biết hàm nào đang được gọi.",
+  "lam": "Hàm giả phải ghi lại tên ô đã vẽ, bài kiểm so với danh sách ô cần có. Không đặt tên biến trùng hàm chung một chữ cái.",
+  "chan": {
+   "loai": "kiem",
+   "noi": "loi/kiem/doi_hang_pos.py"
+  },
+  "tu": [
+   "du_an/msmile/web/js/doi-hang.js",
+   "loi/kiem/doi_hang_pos.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-muoi-de-xuat"
+  ]
  }
 ]

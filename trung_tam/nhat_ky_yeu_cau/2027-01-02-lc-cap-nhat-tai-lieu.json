@@ -1,0 +1,62 @@
+[
+ {
+  "phien": "Cloud 02/01, lc, cập nhật tài liệu",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-vi-sao-lau",
+  "luc": "2027-01-02T12:40",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Sao lâu thế? Bạn học được gì để tối ưu lần sau chưa?",
+  "xong_luc": "2027-01-02T13:06",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2027-01-02T13:06"
+   }
+  ],
+  "ket_qua": "Đã nêu nguyên nhân: nhiều agent cùng xếp hàng chạy trọn bộ kiểm trên một máy.",
+  "van_de": "Chín lượt trọn bộ nối đuôi nhau, mỗi lượt chờ lượt trước.",
+  "giai_phap": "Agent chỉ chạy bài liên quan, điều phối chạy trọn bộ một lần trên bản đã ghép. Ghi vào lệnh của các vai agent.",
+  "loai_vd": "gioi_han",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Trọn bộ kiểm chỉ chạy một lần, ở bản đã ghép với main mới nhất."
+ },
+ {
+  "phien": "Cloud 02/01, lc, cập nhật tài liệu",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "duyet": [],
+  "id": "lc-0201-cap-nhat-hai-tai-lieu",
+  "luc": "2027-01-02T13:00",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Cập nhật bản mới nhất cho tôi, còn chờ gì nữa (Trang sơ đồ chức năng và Hồ sơ thẩm định).",
+  "xong_luc": "2027-01-02T13:06",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu mã 14.8",
+    "luc": "2027-01-02T13:06"
+   },
+   {
+    "ten": "Cập nhật hai tài liệu",
+    "luc": "2027-01-02T13:06"
+   }
+  ],
+  "ket_qua": "Hai tài liệu đã theo bản 14.8: 379 chức năng, 1.221 đường xử lý, 229 bộ kiểm. Sửa 30 sơ đồ, thêm 3. Hồ sơ có thêm mục thay đổi sau 14.2 và mục đã viết chưa lên. Sơ đồ sửa lần này chưa qua người kiểm thứ hai.",
+  "van_de": "Tài liệu ghi bản 14.2 và 14.4 trong khi trang chính đã chạy 14.8, vì đợi gộp với bản sửa lớn.",
+  "giai_phap": "Cập nhật theo bản đang chạy, phần chưa lên ghi riêng.",
+  "loai_vd": "cho",
+  "phat_sinh": "Vinh danh và Điểm nhân sự đếm việc khác nhóm nên tỷ lệ đúng hạn vẫn có thể lệch, đã ghi vào sơ đồ. Hai agent phụ chia nhau đối chiếu sơ đồ.",
+  "bai_hoc": "Tài liệu cập nhật theo từng bản đã lên, không đợi bản đang sửa."
+ }
+]
