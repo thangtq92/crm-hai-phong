@@ -77,5 +77,5 @@ Phần này dành cho Quản trị nhân sự và Chủ hệ thống, trong tran
 :::
 
 :::do
-Mục Chờ duyệt về 0 trước khi hết ngày.
+Mục Chờ duyệt về 0 trước khi hết ngày. Chủ hệ thống còn thấy ở đây đề nghị đổi giờ ca của người đang làm chính ca đó: xem giờ cũ, giờ mới rồi bấm [[Duyệt]] hoặc [[Từ chối]].
 :::

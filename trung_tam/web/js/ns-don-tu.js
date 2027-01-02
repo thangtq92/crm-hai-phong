@@ -146,13 +146,14 @@
       ganBang(el, d, () => App.lamMoi());
     },
     async duyet(el, q, di) {
-      const trang = +q.trang || 1, moi = soDong(), d = await api.get(U + 'don', { xem: 'duyet', trang, moi }), xong = () => App.lamMoi(), tim = b => d.ds.find(r => r.id === +b.closest('[data-id]').dataset.id), nhieu = d.ds.filter(r => !r.khoa).length > 1;
+      const trang = +q.trang || 1, moi = soDong(), [d, dn] = await Promise.all([api.get(U + 'don', { xem: 'duyet', trang, moi }), App.la('chu') ? api.get(U + 'cong/ca-de-nghi') : { ds: [] }]), xong = () => App.lamMoi(), tim = b => d.ds.find(r => r.id === +b.closest('[data-id]').dataset.id), nhieu = d.ds.filter(r => !r.khoa).length > 1;
       if (!d.ds.length && trang > 1) return di({ trang: '' });
-      ve(el, d.ds.length ? html`${tuanNghi(d.tuan)}${phanTrang({ tong: d.tong, trang, moi })}${nhieu ? html`<div class="nd-chon"><label class="kiem"><input type="checkbox" data-het>Chọn hết</label><button type="button" class="nut chinh be" data-nhieu hidden></button></div>` : ''}
+      ve(el, html`<div data-de-nghi></div>${d.ds.length ? html`${tuanNghi(d.tuan)}${phanTrang({ tong: d.tong, trang, moi })}${nhieu ? html`<div class="nd-chon"><label class="kiem"><input type="checkbox" data-het>Chọn hết</label><button type="button" class="nut chinh be" data-nhieu hidden></button></div>` : ''}
         <div class="nd-luoi">${d.ds.map(r => html`<article class="khoi nd-the" data-id="${r.id}"><header>${NS.nguoi(r.nv)}${nhieu && !r.khoa ? html`<label class="nd-tick"><input type="checkbox" data-c aria-label="Chọn đơn của ${r.nv.ten}"></label>` : ''}</header>
           <div class="nd-viec">${NS.hinh(r.loai)}<div><span class="nd-loai">${NS.DON[r.loai]}</span><b class="nd-ngay">${khoang(r)}</b>${rieng(r) ? html`<span>${rieng(r)}</span>` : ''}</div></div>${r.ly_do ? html`<p class="tt-xuong">${r.ly_do}</p>` : ''}<ul class="nd-nc">${nguCanh(r)}</ul>
           <footer><button type="button" class="nut" data-tu-choi>Từ chối</button><button type="button" class="nut chinh" data-duyet ${r.khoa ? 'disabled' : ''}>Duyệt</button></footer></article>`)}</div>`
-        : html`${tuanNghi(d.tuan)}<div class="khoi">${trong('Không còn đơn nào chờ bạn', 'Có đơn mới thì số sẽ hiện ở mục Đơn từ trên menu.')}</div>`);
+        : html`${tuanNghi(d.tuan)}${dn.ds.length ? '' : html`<div class="khoi">${trong('Không còn đơn nào chờ bạn', 'Có đơn mới thì số sẽ hiện ở mục Đơn từ trên menu.')}</div>`}`}`);
+      NS.deNghiCa($('[data-de-nghi]', el), dn.ds, () => { NS.bo(); App.demViec(); xong(); });
       on(el, 'click', '[data-mo-tuan]', b => { const mo = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(mo)); nho.dat('nd-tuan', mo ? '1' : '0'); });
       const chon_ = () => $$('[data-c]:checked', el), dat = () => { const n = chon_().length, b = $('[data-nhieu]', el); b.hidden = !n; b.textContent = `Duyệt ${n} đơn đã chọn`; $('[data-het]', el).checked = n === $$('[data-c]', el).length; };
       on(el, 'change', '[data-c]', dat); on(el, 'change', '[data-het]', h => { for (const c of $$('[data-c]', el)) c.checked = h.checked; dat(); });

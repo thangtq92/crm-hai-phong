@@ -20,9 +20,10 @@ def cho_duyet(db, duyet):
 
 
 def doi(db, b, q):
-    """GET /noi-bo/dv/doi?v= : hạng mục đổi sau số v, kể cả đã bỏ. moi = số lớn nhất hiện có; nhỏ hơn v nghĩa là dữ liệu vừa được khôi phục, Trung tâm phải đọc lại từ đầu."""
+    """GET /noi-bo/dv/doi?v= : hạng mục đổi sau số v, kể cả đã bỏ. moi = số lớn nhất hiện có; nhỏ hơn v nghĩa là dữ liệu vừa được khôi phục, Trung tâm phải đọc lại từ đầu.
+    han_goc: hạn trước khi lùi, trống là chưa lùi. co_goc: bản này có gửi han_goc, Trung tâm thấy lần đầu thì đọc lại từ đầu một lượt."""
     v = doc_int(q.get('v'), 'Số')
-    ds = rows(db.execute("SELECT h.id,h.ten,h.mo_ta,h.xong_khi,h.link,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.boi,h.han,h.tt,h.tra,h.lan,h.v,h.bo,g.ten gd," + cl.COT + """,
+    ds = rows(db.execute("SELECT h.id,h.ten,h.mo_ta,h.xong_khi,h.link,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.boi,h.han,h.han_goc,h.tt,h.tra,h.lan,h.v,h.bo,g.ten gd," + cl.COT + """,
         (SELECT nd FROM dv_buoc WHERE hm_id=h.id AND viec='Gửi duyệt' ORDER BY id DESC LIMIT 1) bao FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0
         WHERE h.v>? ORDER BY h.v LIMIT ?""", (v, TOI_DA)))
     muc, duyet = {}, dv.nguoi_duyet(db)
@@ -35,7 +36,7 @@ def doi(db, b, q):
     for h in ds:  # phiếu ở Trung tâm chỉ có mô tả, nên việc cần làm được ghi nối vào đó
         if h['id'] in muc:
             h['mo_ta'] = (h['mo_ta'] + '\n\nViệc cần làm:\n' + '\n'.join(muc[h['id']])).strip()
-    return {'ds': ds, 'moi': db.execute('SELECT COALESCE(MAX(v),0) FROM dv_hm').fetchone()[0], 'duyet': sorted(duyet), 'cho': cho_duyet(db, duyet)}
+    return {'ds': ds, 'co_goc': True, 'moi': db.execute('SELECT COALESCE(MAX(v),0) FROM dv_hm').fetchone()[0], 'duyet': sorted(duyet), 'cho': cho_duyet(db, duyet)}
 
 
 def buoc(db, b, q):

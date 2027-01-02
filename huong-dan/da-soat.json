@@ -63,10 +63,10 @@
   "loi/crm/nd_doc_mau.py": "6116db462dbd"
  },
  "cham-cong": {
-  "trung_tam/ns_cham_cong.py": "5d8186bc664e",
+  "trung_tam/ns_cham_cong.py": "606ecd1d5a46",
   "trung_tam/ns_xep_ca.py": "00c142173925",
   "trung_tam/web/js/ns-xep-ca.js": "3eeaa47246e7",
-  "trung_tam/web/js/ns-cham-cong.js": "b16129ca0ca2",
+  "trung_tam/web/js/ns-cham-cong.js": "4a5b6bd62e52",
   "trung_tam/ns_khong_dung.py": "4c09f3e7bed7",
   "trung_tam/gui_thu.py": "4c333d035eef",
   "trung_tam/web/js/ns-khong-dung.js": "63300657fa56",

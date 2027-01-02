@@ -73,6 +73,8 @@ bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì ng�
 Đổi giờ ca thì công của những tháng chưa chốt được tính lại theo giờ mới, đơn nghỉ cũng tính lại số công. Người có đơn đã duyệt nhận một tin báo, dù nhiều đơn. Báo cho mọi người trước khi đổi.
 :::
 
+Sửa giờ hoặc mức trễ của chính ca mình đang làm thì chưa áp dụng ngay. CRM gửi đề nghị cho Chủ hệ thống, giờ cũ vẫn dùng tới khi được duyệt. Đề nghị hiện ngay đầu màn này, người gửi rút lại được. Chủ hệ thống tự sửa ca của mình thì áp dụng ngay và có ghi nhật ký.
+
 Ca còn người đang làm thì chưa xóa được, chuyển họ sang ca khác trước. Ca mặc định không xóa được, chỉ sửa giờ.
 
 ## Chỉ cho chấm công tại văn phòng

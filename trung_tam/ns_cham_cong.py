@@ -4,7 +4,7 @@ import ipaddress
 import json
 
 from . import nen, thong_bao
-from . import ns_don_tu as DT, ns_nen as N
+from . import ns_ca_de_nghi as DN, ns_don_tu as DT, ns_nen as N
 from .nen import Loi, one, route, rows
 
 SANG_SOM = '05:00'  # ra ca trước giờ này vẫn có thể là của hôm qua
@@ -353,6 +353,7 @@ def _luu_ca(x):
         raise Loi('Số phút trễ cho phép từ 0 tới 120')
     if nv is not None and not isinstance(nv, list):
         raise Loi('Danh sách người làm ca chưa đúng')
+    de_nghi = None
     with N.ghi() as d:
         ca = N.lich_ca()
         id_ = nen.so_nguyen(b['id'], 'Ca') if b.get('id') else None
@@ -362,6 +363,12 @@ def _luu_ca(x):
             raise Loi('Đã có ca tên này, đặt tên khác')
         o = {'ten': ten, 'lich': json.dumps(lich), 'muon_cho': cho}
         cu = ca.get(id_)
+        doi_gio = bool(cu) and (cu['lich'] != lich or cu['muon_cho'] != cho)
+        minh = doi_gio and DN.ca_minh(x.user, ca, id_)
+        cho_duyet = minh and not DN.tu_duyet(x.user)
+        if cho_duyet:  # giờ và phút trễ của ca mình đang làm: giữ nguyên số cũ, chờ Chủ hệ thống duyệt
+            de_nghi = DN.gui(d, x.user, id_, cu, {'lich': lich, 'muon_cho': cho})
+            o = {'ten': ten}
         if id_:
             nen.sua(d, 'ca', id_, o)
         else:
@@ -380,23 +387,25 @@ def _luu_ca(x):
                 nen.sua(d, 'nhan_vien', n['id'], {'ca_id': moi})
                 doi.append(n['ten'])
                 chuyen.add(n['id'])
-        if cu and cu['lich'] != lich:
+        if cu and cu['lich'] != lich and not cho_duyet:
             chuyen |= {n['id'] for n in rows(d.execute('SELECT id,ca_id FROM nhan_vien')) if (n['ca_id'] if n['ca_id'] in ca else min(ca)) == id_}
         lai = DT.tinh_lai_ca(d, chuyen)
     khac = [] if cu else ['thêm mới']
     if cu and cu['ten'] != ten:
         khac.append(f"đổi tên từ {cu['ten']}")
-    if cu and cu['lich'] != lich:
-        khac.append('đổi giờ làm')
-    if cu and cu['muon_cho'] != cho:
-        khac.append(f"trễ cho phép {cu['muon_cho']} thành {cho} phút")
+    if doi_gio and not cho_duyet:
+        khac.append(DN.chu_khac(cu, {'lich': lich, 'muon_cho': cho}) or 'đổi giờ làm')
+        if minh:
+            khac.append('ca của chính mình, Chủ hệ thống tự duyệt' + (' vì không còn ai khác duyệt được' if DN.tu_duyet(x.user) == 'mot_minh' else ''))
     if doi:
         khac.append('đổi ca cho ' + ', '.join(doi))
     if c := DT.bao_tinh_lai(x, lai):
         khac.append(c)
     if khac:
         nen.nhat_ky(x.user['id'], 'Sửa ca làm', f'{ten}: ' + '; '.join(khac))
-    return {'id': id_}
+    if de_nghi:
+        DN.bao_gui(x.user, ten, DN.chu_khac(cu, {'lich': lich, 'muon_cho': cho}))
+    return {'id': id_} | ({'cho_duyet': True} if cho_duyet else {})
 
 
 def _xoa_ca(x):
@@ -410,6 +419,7 @@ def _xoa_ca(x):
         if d.execute('SELECT 1 FROM nhan_vien WHERE ca_id=?', (id_,)).fetchone():
             raise Loi('Còn người làm ca này. Chuyển họ sang ca khác trước')
         d.execute('DELETE FROM ca WHERE id=?', (id_,))
+        DN.huy(d, id_)
     nen.nhat_ky(x.user['id'], 'Xóa ca làm', ca[id_]['ten'])
 
 

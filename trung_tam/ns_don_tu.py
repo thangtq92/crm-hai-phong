@@ -76,9 +76,10 @@ def _trong_tap(ids):
 
 def _dem_cho(x):
     dk, ts = _pham_vi(x.user)
-    return N.db().execute(f"SELECT COUNT(*) FROM don WHERE trang_thai='cho' AND {dk}", ts).fetchone()[0]
+    return N.db().execute(f"SELECT COUNT(*) FROM don WHERE trang_thai='cho' AND {dk}", ts).fetchone()[0] + sum(f(x.user) for f in CHO_THEM)
 
 
+CHO_THEM = []  # hàm(tài khoản) trả số việc khác đang chờ người này ở tab Chờ duyệt, ns_ca_de_nghi.py tự gắn vào
 N.DEM['don'] = _dem_cho
 
 
@@ -100,7 +101,7 @@ def _het_viec():
         ds = rows(nen.db().execute("SELECT id,vai_he_thong FROM tai_khoan WHERE id IN(SELECT tai_khoan_id FROM tb_tin WHERE loai='don_cho' AND doc='')"))
         for u in ds:
             dk, ts = _pham_vi(u)
-            if not N.db().execute(f"SELECT 1 FROM don WHERE trang_thai='cho' AND {dk} LIMIT 1", ts).fetchone():
+            if not N.db().execute(f"SELECT 1 FROM don WHERE trang_thai='cho' AND {dk} LIMIT 1", ts).fetchone() and not any(f(u) for f in CHO_THEM):
                 thong_bao.xong([u['id']], 'don_cho')
     except Exception:  # noqa: BLE001 - đơn đã xử lý xong, phần báo hỏng thì thôi
         logging.exception('Không dọn được thông báo đơn chờ duyệt')

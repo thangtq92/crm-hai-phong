@@ -1,5 +1,5 @@
 """Nhân sự, mảng 5: hai phần luật của bảng lương, không có đường gọi. Hợp đồng: NHAN-SU.md
-1. Làm thêm vào ngày lễ trùng ngày nghỉ tuần: mặc định tính như ngày nghỉ (cách đang chạy). Kế toán xác nhận thì tính mức ngày lễ đang khai (tl_le), từ tháng chưa duyệt lương.
+1. Làm thêm vào ngày lễ trùng ngày nghỉ tuần: mặc định tính như ngày nghỉ (cách đang chạy). Kế toán xác nhận thì tính mức ngày lễ đang khai (tl_le), từ tháng họ chọn, không chạm tháng đã duyệt lương.
 2. Dấu nội dung từng người lúc trình: đổi bất kỳ ai, kể cả khi tổng cả công ty không đổi, thì phải trình lại."""
 import hashlib
 import json
@@ -23,6 +23,10 @@ def khoi_tao():
 
 
 # ---------- Ngày lễ trùng ngày nghỉ tuần ----------
+def _vn(t):
+    return f'{t[5:]}/{t[:4]}'
+
+
 def _dong():
     return one(N.db().execute('SELECT * FROM luat_luong WHERE ma=?', (LE_TRUNG_NGHI,)))
 
@@ -33,27 +37,42 @@ def ap_dung(t):
     return int(bool(r) and r['tu'] <= t)
 
 
-def _ap_tu(dau):
-    """Tháng ngay sau tháng đã duyệt lương gần nhất; chưa duyệt tháng nào thì từ tháng dau."""
+XA = 12  # tháng, chọn trước xa nhất
+
+
+def _cong_thang(t, n):
+    y, m = divmod(int(t[:4]) * 12 + int(t[5:]) - 1 + n, 12)
+    return f'{y}-{m + 1:02d}'
+
+
+def khoang(dau):
+    """(sớm nhất, mặc định, muộn nhất) của tháng bắt đầu áp dụng. Sớm nhất là tháng sau tháng đã duyệt lương gần nhất, chưa duyệt tháng nào thì là tháng dau.
+    Mặc định là tháng đang chạy, trừ khi lương tháng này đã duyệt."""
     t = N.db().execute('SELECT MAX(thang) FROM luong_chot').fetchone()[0]
-    return (f'{int(t[:4]) + 1}-01' if t[5:] == '12' else f'{t[:5]}{int(t[5:]) + 1:02d}') if t else dau
+    nay, som = N.nay()[:7], _cong_thang(t, 1) if t else dau
+    return som, max(nay, som), _cong_thang(max(nay, som), XA)
 
 
 def trang_thai(dau):
-    """{xac_nhan, tu, boi, luc, ap_tu}: ap_tu là tháng bắt đầu áp dụng nếu xác nhận lúc này."""
-    r = _dong()
+    """{xac_nhan, tu, boi, luc, ap_tu, som_nhat, muon_nhat}: ap_tu là tháng chọn sẵn nếu xác nhận lúc này."""
+    r, (som, chon, muon) = _dong(), khoang(dau)
     ten = r and nen.db().execute('SELECT ten FROM tai_khoan WHERE id=?', (r['boi'],)).fetchone()
-    return {'xac_nhan': bool(r), 'tu': r['tu'] if r else '', 'boi': ten[0] if ten else '', 'luc': r['luc'] if r else '', 'ap_tu': _ap_tu(dau)}
+    return {'xac_nhan': bool(r), 'tu': r['tu'] if r else '', 'boi': ten[0] if ten else '', 'luc': r['luc'] if r else '', 'ap_tu': chon, 'som_nhat': som, 'muon_nhat': muon}
 
 
-def dat(uid, co, dau):
-    """Xác nhận hoặc bỏ xác nhận. Trả tháng bắt đầu áp dụng, '' nếu không có gì đổi."""
+def dat(uid, co, dau, tu=''):
+    """Xác nhận từ tháng tu (trống là tháng đang chạy) hoặc bỏ xác nhận. Trả tháng bắt đầu áp dụng, '' nếu không có gì đổi."""
     with N.ghi() as d:
         r = _dong()
         if bool(r) == co:
             return ''
         if co:
-            tu = _ap_tu(dau)
+            som, chon, muon = khoang(dau)
+            tu = tu or chon
+            if tu < som:
+                raise Loi(f'Lương tới hết tháng {_vn(_cong_thang(som, -1))} đã duyệt. Chọn từ tháng {_vn(som)} trở đi' if som != dau else f'Chọn từ tháng {_vn(som)} trở đi')
+            if tu > muon:
+                raise Loi(f'Tháng áp dụng xa nhất là {_vn(muon)}')
             d.execute('INSERT INTO luat_luong VALUES(?,?,?,?)', (LE_TRUNG_NGHI, tu, uid, N.gio().isoformat()))
             return tu
         t = d.execute('SELECT MAX(thang) FROM luong_chot WHERE thang>=?', (r['tu'],)).fetchone()[0]

@@ -111,7 +111,7 @@
       tieuDe: `Ghi nghỉ việc: ${n.ten}`, nut: 'Ghi nghỉ việc',
       than: html`<div class="luoi mot">${o('Ngày làm việc cuối cùng', oNgay('ngay', h.nay), { bat: true, goi: 'Chọn trước ngày tới được. Người này vẫn chấm công bình thường tới hết ngày đó' })}${o('Lý do', html`<input name="ly_do" autocomplete="off">`, { bat: true })}
         ${c ? o(`Ai quản lý thay ${h.cap_duoi.length} người dưới quyền?`, NS.chonNV('giao_cho', [...c.nv.filter(i => !i.nghi_viec && i.id !== n.id), { id: 0, ten: 'Để trống, xếp sau' }], '', { rong: 'Chọn người' }), { bat: true, goi: h.cap_duoi.join(', ') + '. Chuyển ngay khi lưu' }) : ''}</div>
-        ${h.truong.length ? html`<p class="nhac vang tt-tren">${n.ten} đang là trưởng phòng ${h.truong.join(', ')}. Lưu xong phòng này sẽ trống trưởng phòng.</p>` : ''}<p class="mo tt-tren">Tài khoản CRM chưa bị khóa. Lưu xong, phần mềm mở danh sách việc cần làm khi nghỉ: thu thiết bị, khóa tài khoản, bàn giao.</p>`,
+        ${h.truong.length ? html`<p class="nhac vang tt-tren">${n.ten} đang là trưởng phòng ${h.truong.join(', ')}. Lưu xong phòng này sẽ trống trưởng phòng.</p>` : ''}<p class="mo tt-tren">Từ 0 giờ ngày kế tiếp, tài khoản CRM của người này tự khóa và phiên đang mở bị thoát. Chọn ngày đã qua thì khóa ngay. Chia lại khách họ đang giữ trước ngày đó. Lưu xong, phần mềm mở danh sách việc cần làm khi nghỉ.</p>`,
       luu: async f => { const kq = await api.post(A + '/nghi-viec', { id: n.id, ...f }); NS.bo(); baoThem('Đã ghi nghỉ việc', kq.bao); xong('viec'); },
     });
   };
