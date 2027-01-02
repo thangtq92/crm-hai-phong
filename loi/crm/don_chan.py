@@ -13,7 +13,7 @@ import time
 from collections import Counter
 
 from . import ban_do, core, don_pos, don_xl, nguon
-from .core import Loi, bay_gio, bo_dau, cong_ngay, hom_nay, nhat_ky, one, rows
+from .core import Loi, bay_gio, bo_dau, cong_ngay, hom_nay, nhat_ky, nho, one, rows
 from .doanh_so import CHUA_LEN, LUC_XONG
 from .don_pos import HAY_HOAN
 
@@ -255,9 +255,17 @@ def danh_sach(db, owner=None, ids=None, trang=1, moi=20):
     if ids is not None:
         dk.append('o.id IN(SELECT value FROM json_each(?))')
         a.append(json.dumps(ids))
-    ung = [r[0] for r in db.execute(f"SELECT o.id FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {' AND '.join(dk)}", a)]
-    r = tinh(db, ung)
-    can = sorted((i for i in ung if r[i]['chan'] or ids is None and r[i]['muc'] == 'cao' and not r[i]['qua'] and not r[i]['da_goi']), key=lambda i: (-r[i]['chan'], -r[i]['diem'], i))
+
+    def xep():
+        ung = [r[0] for r in db.execute(f"SELECT o.id FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {' AND '.join(dk)}", a)]
+        r = tinh(db, ung)
+        can = sorted((i for i in ung if r[i]['chan'] or ids is None and r[i]['muc'] == 'cao' and not r[i]['qua'] and not r[i]['da_goi']), key=lambda i: (-r[i]['chan'], -r[i]['diem'], i))
+        return can, {i: r[i] for i in can}
+    if ids is None:  # chấm cả nghìn đơn mới xếp được: nhớ tới khi đơn, khách đổi hoặc mức chung tính lại, sang trang khỏi chấm lại
+        _nen(db)
+        can, r = nho(db, 'don_chan', (owner, hom_nay(), _nho_nen[''][0]), xep, 12)
+    else:
+        can, r = xep()
     trang = min(trang, max(1, -(-len(can) // moi)))
     lay = can[(trang - 1) * moi:trang * moi]
     ct = {d['id']: d for d in rows(db.execute("""SELECT o.id, o.receiver ten, o.phone sdt, o.address dia_chi, o.hang, o.total tong, o.pay, o.customer_id, c.dnc, COALESCE(x.goi_tt,'chua') goi_tt, COALESCE(x.goi_lan,0) goi_lan

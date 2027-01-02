@@ -16,8 +16,9 @@ core.LOCK.acquire()
 db.executemany("INSERT INTO users(id,name,username,role) VALUES(?,?,?,'sale')", [(91, 'A', 'a91'), (92, 'B', 'b92')])
 db.executemany("INSERT INTO customers(id,name,phone,owner_id,trong_kho,status,created,updated) VALUES(?,?,?,?,?,'Đang CSKH',?,?)",
                [(i, f'K{i}', f'09{i:08d}', R.choice([91, 92, None]), int(i % 9 == 0), n, n) for i in range(1, 301)])
+# đơn rải ba ngày: có khách mua hai đơn một ngày, có khách mua hai ngày
 db.executemany("INSERT INTO orders(id,customer_id,user_id,hang,subtotal,total,receiver,phone,address,pay,eta,status,created) VALUES(?,?,91,'A',1,1,'','','','COD',?,?,?)",
-               [(i, R.randint(1, 300), n[:10], R.choice(['Giao thành công', 'Giao thành công', 'Chờ giao', 'Hủy đơn']), n) for i in range(1, 901)])
+               [(i, R.randint(1, 300), n[:10], R.choice(['Giao thành công', 'Giao thành công', 'Chờ giao', 'Hủy đơn']), core.cong_ngay(n[:10], -(i % 3)) + n[10:]) for i in range(1, 901)])
 # một đơn có thể có hai dòng cùng mã (khác màu), có dòng tặng kèm
 db.executemany('INSERT INTO don_dong(order_id,ma,mau_sac,tang) VALUES(?,?,?,?)', [(i, f'M{R.randint(1, 12)}', str(k), int(R.random() < .25)) for i in range(1, 901) for k in range(R.randint(0, 4))])
 db.commit()
@@ -63,8 +64,8 @@ def mua(c, ai):
     return tuple(api_bao_cao._chung(c, ai)['mua'])
 
 
-def that(c, ai):
-    so = Counter(r[0] for r in c.execute("SELECT o.customer_id, COALESCE(c.owner_id,0) FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.status='Giao thành công' AND o.loai='Bán'") if ai is None or r[1] == ai)
+def that(c, ai):  # mỗi ngày mua là một lần, như màn Chăm lại khách hàng
+    so = Counter(r[0] for r in c.execute("SELECT DISTINCT o.customer_id, COALESCE(c.owner_id,0), substr(o.created,1,10) FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.status='Giao thành công' AND o.loai='Bán'") if ai is None or r[1] == ai)
     return len(so), sum(v > 1 for v in so.values())
 
 

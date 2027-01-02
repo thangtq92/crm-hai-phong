@@ -73,7 +73,7 @@
     };
     const veBang = () => {
       const loc = S.q || S.tt || S.kho || S.con;
-      ve(bang, d.ds.length ? html`<div class="bang the">${phanTrang({ tong: d.tong, trang: d.trang, moi })}<table><thead><tr><th>Sản phẩm</th><th class="phai-chu">Bán được</th><th class="phai-chu">Có thật trong kho</th><th class="phai-chu">Đang hoàn về</th><th class="phai-chu" title="Theo số bán ra mỗi ngày trong 14 ngày gần nhất, gồm cả đơn chờ xác nhận">Còn bán khoảng</th><th>Tình trạng</th></tr></thead><tbody>${d.ds.map(dong)}</tbody></table></div>`
+      ve(bang, d.ds.length ? html`<div class="bang the">${phanTrang({ tong: d.tong, trang: d.trang, moi })}<table><thead><tr><th>Sản phẩm</th><th class="phai-chu">Bán được</th><th class="phai-chu">Có thật trong kho</th><th class="phai-chu">Đang hoàn về</th><th class="phai-chu" title="Theo số bán ra mỗi ngày trong 14 ngày trước hôm nay, bỏ ngày hết hàng, gồm cả đơn chờ xác nhận. Cùng cách tính với Gợi ý nhập">Còn bán khoảng</th><th>Tình trạng</th></tr></thead><tbody>${d.ds.map(dong)}</tbody></table></div>`
         : html`<div class="bang">${trong(loc ? 'Không có sản phẩm nào khớp' : 'POS Cake chưa có sản phẩm nào', loc ? '' : 'Thêm sản phẩm ở POS Cake, CRM tự lấy về sau ít phút.', loc ? html`<button type="button" class="nut" data-bo-loc>Xem tất cả</button>` : '')}</div>`);
     };
     const tai = async () => {
@@ -96,7 +96,7 @@
       const hang = (ten, ic, ds, phu, chu) => ds.length ? Tam.hang({ icon: ic, ten, phu, thuoc: 'data-ma-hinh', dang: S.q, ds: ds.slice(0, 3).map(r => ({ khoa: r.ma, ten: r.ma, hinh: anhSP(r.ma), phu: chu(r), giai: `${r.ten}, còn ${fmt.so(r.ban)}. Bấm để xem màu, size` })) }) : '';
       ve($('[data-so]', el), !mo_ ? '' : Tam.luoi([
         Tam.tien({ icon: 'hop', ten: 'Bán được', so: fmt.so(so.ban), phu: 'cái, còn hứa với khách được', duoi: [[fmt.so(so.that), 'có thật trong kho'], [fmt.so(so.ve), 'đang hoàn về'], [fmt.so(so.loi), 'hàng lỗi']] }),
-        h ? Tam.cot({ icon: 'lich', ten: 'Còn bán được bao lâu', phu: 'gồm cả đơn chờ xác nhận', thuoc: 'data-con', dang: S.con || null, ds: CON.map(([k, t, g]) => ({ khoa: k, ten: t, so: h.dem[k], giai: `${g}. Tính theo số bán ra trong 14 ngày qua, gồm cả đơn chờ xác nhận` })) }) : '',
+        h ? Tam.cot({ icon: 'lich', ten: 'Còn bán được bao lâu', phu: 'gồm cả đơn chờ xác nhận', thuoc: 'data-con', dang: S.con || null, ds: CON.map(([k, t, g]) => ({ khoa: k, ten: t, so: h.dem[k], giai: `${g}. Tính theo số bán ra trong 14 ngày trước hôm nay, bỏ ngày hết hàng, gồm cả đơn chờ xác nhận` })) }) : '',
         h ? hang('Hết sớm nhất', 'canh', h.gap, 'nên nhập trước', r => `còn ${ngayChu(r.ngay)}`) : '',
         h ? hang('Nằm lâu', 'kho', h.lau, '14 ngày không bán, tính theo mã', r => `${fmt.so(r.ban)} cái`) : '',
       ]));

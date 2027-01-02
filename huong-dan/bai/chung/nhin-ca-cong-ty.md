@@ -171,7 +171,7 @@ Bấm vào tên phòng để mở thẻ của phòng.
 
 :::hinh so-van-phong-phong Thẻ của phòng Marketing
 mo | Mô tả công việc | Phòng này lo những đầu việc nào.
-so | Số của phòng | Marketing là tiền quảng cáo, Vận hành là đơn chờ giao, sự cố. Phòng chưa có nguồn số thì không hiện mục này.
+so | Số của phòng | Marketing là tiền quảng cáo, Vận hành là đơn chờ giao, sự cố, đơn chưa thu tiền và đơn chờ xác nhận chuyển khoản nếu có. Phòng chưa có nguồn số thì không hiện mục này.
 o | [[Đang làm ở phòng]] | Người của phòng đang làm việc.
 chua | Chưa sẵn sàng | Người của phòng chưa vào ca, chưa mở CRM hoặc đang tạm dừng.
 sua | [[Sửa mô tả]] | Chủ hệ thống và Giám đốc sửa cho đúng việc của công ty mình.

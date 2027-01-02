@@ -89,7 +89,7 @@ def danh_sach(x):
         ts.append(_lui(days=MO))
     q = chuoi(x.q.get('q'), 60)
     if q:
-        ids = _tim(x.db, q)
+        ids = _tim(x.db, q, ' AND '.join(dk), ts)
         dk.append(f"h.id IN({','.join('?' * len(ids))})")
         ts += ids
     them, moi = ' AND '.join(dk), min(doc_int(x.q.get('moi_trang') or 20, 'Số dòng', 1), 100)
@@ -131,10 +131,11 @@ def _tinh_trang(x, c):
             'gui': c.get('gui') is not False, 'ai': a['bat'], 'ai_dung': a['dung'] if bao else '', 'ai_dung_luc': a['tu_dung'] if bao else '', 'thu': not ch.goc().startswith('https:')}
 
 
-def _tim(db, q):
-    """Hội thoại khớp tên, số, hoặc chữ trong tin nhắn của khách. Mới nhất trước, tối đa 500."""
+def _tim(db, q, dk, ts):
+    """Hội thoại khớp tên, số, hoặc chữ trong tin nhắn của khách. Mới nhất trước, tối đa 500.
+    dk, ts: quyền xem và bộ lọc đang chọn (dùng với ch.TU). Lọc trước rồi mới cắt, để hội thoại của người khác không chiếm chỗ."""
     t, so = bo_dau(q), re.sub(r'\D', '', q)
-    kq = [r['id'] for r in db.execute('SELECT id,ten,sdt,trich FROM chat_hoi ORDER BY khach_luc DESC') if t in bo_dau(r['ten']) or t in bo_dau(r['trich']) or len(so) >= 3 and so in r['sdt']]
+    kq = [r['id'] for r in db.execute(f'SELECT h.id,h.ten,h.sdt,h.trich FROM {ch.TU} WHERE {dk} ORDER BY h.khach_luc DESC', ts) if t in bo_dau(r['ten']) or t in bo_dau(r['trich']) or len(so) >= 3 and so in r['sdt']]
     return kq[:500]
 
 
@@ -300,9 +301,11 @@ def _gui_tin(x, h, than, chu, dinh):
     goi, ai_gui = _page(h), _nguoi_pc(x)
     kq = _goi_pc(lambda: goi.post(f"/conversations/{ch.quote(h['id'], safe='')}/messages", {**than, **({'sender_id': ai_gui} if ai_gui else {})}))
     x.db.execute('INSERT OR IGNORE INTO chat_tin(id,hoi_id,luc,ben,ten,chu,dinh,tam) VALUES(?,?,?,?,?,?,?,1)', (chuoi(kq.get('id'), 200) or 'crm-' + secrets.token_hex(12), h['id'], bay_gio(), 'shop', x.user['name'], chu, json.dumps(dinh, ensure_ascii=False)))
-    # Khách chưa ai phụ trách thì sale trả lời đầu tiên là người nhận
-    nhan_ = x.user['id'] if not (h['nhan'] or h['uid'] or h['owner_id']) and x.co('nhan_khach') and not x.co('xem_het') else h['nhan']
-    x.db.execute("UPDATE chat_hoi SET trich=?,cuoi_shop=1,da_xem=1,cap_nhat=MAX(cap_nhat,?),nhan=?,can_tai=1 WHERE id=?", (chu[:300] or 'Ảnh', bay_gio(), nhan_, h['id']))
+    x.db.execute("UPDATE chat_hoi SET trich=?,cuoi_shop=1,da_xem=1,cap_nhat=MAX(cap_nhat,?),can_tai=1 WHERE id=?", (chu[:300] or 'Ảnh', bay_gio(), h['id']))
+    if x.co('nhan_khach') and not x.co('xem_het'):
+        # Khách chưa ai phụ trách thì sale trả lời đầu tiên là người nhận. Xét theo dữ liệu lúc này, không theo h: trong lúc chờ Pancake có thể đã có người nhận
+        x.db.execute("""UPDATE chat_hoi SET nhan=? WHERE id=? AND COALESCE(nhan,uid,0)=0
+            AND NOT EXISTS(SELECT 1 FROM customers c WHERE chat_hoi.sdt<>'' AND c.phone=chat_hoi.sdt AND COALESCE(c.owner_id,0)<>0)""", (x.user['id'], h['id']))
     ch.tinh_lai(x.db, h['id'])
     ai_soan.da_gui(x.db, h['id'])
     ch.doi()
@@ -615,6 +618,8 @@ def noi_nv(x):
     nv[k] = {**nv[k], 'uid': u, 'tay': True}
     ghi_cau_hinh(x.db, ch.MA + '_nv', nv)
     ch.ap_nguoi(x.db, {k: nv[k]})
+    ai_ghep = x.db.execute('SELECT name FROM users WHERE id=?', (u,)).fetchone() if u else None
+    nhat_ky(x.db, x.user['id'], 'Tin nhắn khách', f"Ghép người Pancake {nv[k]['ten']} với nhân viên {ai_ghep[0]}" if ai_ghep else f"Bỏ ghép người Pancake {nv[k]['ten']}")
     return {'ok': True}
 
 

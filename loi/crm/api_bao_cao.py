@@ -7,7 +7,7 @@ import datetime as dt
 from . import don_pos, don_so, hang, quyen, rules
 from .bc_chung import TOP_SP, _co_nhu_cau, _gop, _ky, _ky_truoc, _nguoi
 from .core import bay_gio, cong_ngay, hom_nay, nho, route, rows
-from .doanh_so import CON_HIEU_LUC, HONG, KHACH, MUA, MUA_LAI, POS_GOC, TINH, han_truoc, sql_giao, sql_thu
+from .doanh_so import CON_HIEU_LUC, HONG, KHACH, LA_CHO_RIENG, MUA, MUA_LAI, POS_GOC, TINH, han_truoc, sql_giao, sql_thu
 
 
 
@@ -15,9 +15,9 @@ def _chung(db, ai):
     """Phần không theo kỳ xem: khách mua lại từ trước tới nay, việc quá hạn, nhân viên."""
     # Không lọc người thì khỏi nối bảng khách: đơn nào cũng có khách
     noi, a = ('', []) if ai is None else (' JOIN customers c ON c.id=o.customer_id AND COALESCE(c.owner_id,0)=?', [ai])
-    # Nhớ riêng: ghi cuộc gọi, xong việc không đụng tới đơn thì khỏi đếm lại mọi đơn
-    mua = nho(db, 'bc_mua', ai, lambda: db.execute(f"""SELECT COUNT(*) da_mua, COALESCE(SUM(n>=2),0) mua_lai FROM (
-          SELECT COUNT(*) n FROM orders o{noi} WHERE o.status='Giao thành công' AND o.loai='Bán' GROUP BY o.customer_id)""", a).fetchone(), 12)
+    # Nhớ riêng: ghi cuộc gọi, xong việc không đụng tới đơn thì khỏi đếm lại mọi đơn. Nhiều đơn lên cùng ngày là một lần mua
+    mua = nho(db, 'bc_mua', ai, lambda: db.execute(f"""SELECT COUNT(*) da_mua, COALESCE(SUM(dau<>cuoi),0) mua_lai FROM (
+          SELECT MIN(substr(o.created,1,10)) dau, MAX(substr(o.created,1,10)) cuoi FROM orders o{noi} WHERE o.status='Giao thành công' AND o.loai='Bán' GROUP BY o.customer_id)""", a).fetchone(), 12)
     s, a = _loc(ai, 'owner_id')
     qua_han = {r['ai']: r['n'] for r in db.execute(f"""SELECT COALESCE(owner_id,0) ai, COUNT(*) n FROM tasks
         WHERE status='cho' AND due<? AND NOT ({rules.MOC_GOP}){s} GROUP BY 1""", [*[hom_nay()] * 3, *a])}
@@ -263,8 +263,9 @@ def dashboard(x):
     nay, truoc = _hai_ky(x, ai)
     mot = _mot_ngay(x.db, ai, nay['den'], truoc['den']) if nay['tu'] == nay['den'] else None
     don = don_so.cong(x.db, *((don_so.CA_SO, []) if ai is None else ([*don_so.CA_SO, 'c.owner_id=?'], [ai])))  # như danh sách ở màn Đơn hàng
-    thu, that = [g for g in don if g[0]['thu']], [g for g in don if not g[0]['nhap']]
-    d = dict(chua_thu=sum(g[2] for g in thu), tien_chua_thu=sum(g[3] for g in thu), don_tre=sum(g[4] for g in that), don_so_hoan=sum(g[2] for g in that if g[0]['so_hoan']))
+    that = [g for g in don if not g[0]['nhap']]
+    d = {k: v for loc in ('chua_thu', *(['cho_ck'] if LA_CHO_RIENG else [])) for k, v in don_so.dem_thu(don, loc).items()}
+    d.update(don_tre=sum(g[4] for g in that), don_so_hoan=sum(g[2] for g in that if g[0]['so_hoan']))
     qua_han = nay['tong']['viec_qua_han']
     if ai is None:
         can = {**d, **dict(x.db.execute("""SELECT (SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý') su_co, (SELECT COUNT(*) FROM xin_giam WHERE status='cho') xin_giam,

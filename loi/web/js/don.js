@@ -30,7 +30,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
   const KENH = { ads_fb: 'Ads Facebook', ads_khac: 'Ads khác', zalo: 'Zalo', tu_nhien: 'Tự nhiên', goi_dien: 'Gọi điện', khac: 'Khác' };
   const LOC_MOI = { kenh: 'Tất cả nguồn', page: 'Tất cả Page', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro', mang: 'Tất cả nhà mạng' }, NHAN_MOI = { kenh: 'Nguồn khách', page: 'Page ra đơn', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro', mang: 'Nhà mạng', ma_sp: 'Mã sản phẩm' };
   const XEP = ['di', 'tien', 'cod', 'so_don'];
-  const LOC = ['tre', 'chua_thu'], LOC_POS = ['giao_vuong', 'so_hoan', 'de_so']; /* các cái sau chỉ dự án nối POS Cake */
+  const LOC = ['tre', 'chua_thu'], LOC_POS = ['giao_vuong', 'so_hoan', 'de_so', 'cho_ck']; /* các cái sau chỉ dự án nối POS Cake */
   const ETA_TOI_DA = 60;
   const KHONG_HEN = 'Khách chưa đồng ý';
   const nhanDon = d => { const [ten, mau] = MUC[mucCua(d)]; return html`<span class="tt ${mau}">${ten}</span>`; };
@@ -372,6 +372,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
           ['goi', 'chua', html`Chưa gọi<i class="don-du"> xác nhận</i>`, soCua('goi', 'chua'), 'cho', 'goi', 'Đơn chưa ghi kết quả gọi xác nhận'],
           ['no', '1', 'Nợ hàng', lm?.no ?? null, 'cho', 'kho', 'Đơn chờ hàng, chưa gửi được'],
           ['loc', 'chua_thu', 'Cần thu', canLam.chua_thu, 'cho', 'tien', 'COD đã giao chưa thu về, hoặc chuyển khoản chưa vào. Tính mọi ngày', canLam.tien_chua_thu],
+          ['loc', 'cho_ck', 'Chờ xác nhận chuyển khoản', canLam.cho_ck ?? null, 'cho', 'tien', 'Đơn chuyển khoản còn chờ xác nhận ở POS Cake, chưa cộng doanh số nên không nằm trong Cần thu. Tính mọi ngày', canLam.tien_cho_ck],
           ['loc', 'tre', 'Trễ hẹn' + (coPos() ? UOC : ''), canLam.tre, 'do', 'lich', 'Quá ngày hẹn mà khách chưa nhận. Tính mọi ngày'],
           ['loc', 'giao_vuong', 'Giao vướng', coPos() ? canLam.giao_vuong : null, 'do', 'xe', 'Giao chưa được hoặc đang quay về, gọi khách ngay. Tính mọi ngày'],
           lm?.rui_ro ? ['rui_ro', 'co', html`<i class="don-du">Khách </i>bom, hoàn`, canLam.rui_ro, 'do', 'canh', 'Khách bom, hoàn: đơn chưa gửi của khách từng hoàn, hay hủy, bị POS Cake báo xấu. Nên xin cọc. Tính mọi ngày'] : ['loc', 'so_hoan', 'SĐT từng hoàn', coPos() ? canLam.so_hoan : null, 'do', 'canh', 'Đơn chưa gửi của số từng hoàn hàng. Tính mọi ngày'],
@@ -414,7 +415,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
         const mocKy = loc.ky === 'nay' ? 'Hôm nay' : loc.ky === 'qua' ? 'Hôm qua' : `Từ ${fmt.ngay(loc.tu)} đến ${fmt.ngay(loc.den)}`, chiKy = !dangLoc && !loc.status && !loc.khach;
         const nutKy = html`<div class="nhom-nut don-trong-nut">${loc.ky === 'thang' ? '' : html`<button type="button" class="nut" data-xem-ky="thang">Xem Tháng này</button>`}${chiKy && canLam.cho_giao ? html`<button type="button" class="nut" data-xem-cho>Đơn chờ chuyển hàng ${dem(canLam.cho_giao)}</button>` : html`<button type="button" class="nut" data-xem-ky="het">Xem mọi ngày</button>`}${dangLoc ? html`<button type="button" class="nut" data-xoa-loc>Bỏ lọc</button>` : ''}</div>`;
         const rong = loc.ky !== 'het' ? trong(chiKy ? `${mocKy} chưa có đơn nào` : `${mocKy} không có đơn nào khớp`, chiKy ? loc.ngay_theo ? 'Đang xem theo ngày đi đơn.' : 'Đơn được xếp theo ngày tạo.' : 'Thử xem khoảng ngày rộng hơn hoặc đổi trạng thái.', nutKy)
-          : loc.loc === 'tre' && !loc.status ? trong('Không có đơn nào trễ hẹn') : loc.loc === 'chua_thu' && !loc.status ? trong('Không còn đơn nào chưa thu')
+          : loc.loc === 'tre' && !loc.status ? trong('Không có đơn nào trễ hẹn') : loc.loc === 'chua_thu' && !loc.status ? trong('Không còn đơn nào chưa thu') : loc.loc === 'cho_ck' && !loc.status ? trong('Không có đơn chuyển khoản nào chờ xác nhận')
             : dangLoc || loc.status ? trong('Không có đơn nào khớp', 'Thử đổi trạng thái hoặc bỏ bớt điều kiện lọc.', dangLoc ? html`<button type="button" class="nut" data-xoa-loc>Bỏ lọc</button>` : '')
               : trong(loc.khach ? 'Khách chưa có đơn nào' : 'Chưa có đơn nào', App.lenDon() ? `Bấm Lên đơn để tạo đơn đầu tiên.${App.dayBat() ? ` Đơn lên ở ${App.meta.don_ngoai.ten} cũng tự hiện ở đây.` : ''}` : App.meta.don_ngoai ? `Đơn lên ở ${App.meta.don_ngoai.ten} sẽ tự hiện ở đây.` : '');
         ve($('[data-cho-pt]', el), ds.length ? phanTrang({ tong: d.tong, trang: loc.trang, moi: loc.moi }) : '');

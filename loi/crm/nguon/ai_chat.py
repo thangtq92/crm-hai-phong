@@ -226,6 +226,12 @@ def con_luot(db, c):
     return not r or r['lan'] < c['tran_lan'] and r['usd'] < c['tran_usd']
 
 
+def _cong_luot(db, loi, vao=0, ra=0, usd=0):
+    """Cộng một lượt gọi vào sổ trong ngày, để trần lượt và trần tiền tính đúng."""
+    db.execute('INSERT INTO chat_ai_ngay(ngay,lan,loi,vao,ra,usd) VALUES(?,1,?,?,?,?) ON CONFLICT(ngay) DO UPDATE SET lan=lan+1,loi=loi+excluded.loi,vao=vao+excluded.vao,ra=ra+excluded.ra,usd=usd+excluded.usd',
+               (hom_nay(), loi, vao, ra, usd))
+
+
 def doc_hoi_thoai(hid):
     """Gọi ngoài core.LOCK. Ghi kết quả vào chat_ai rồi chấm lại hội thoại. Lỗi thì ném LoiAI."""
     with _mot:
@@ -252,12 +258,14 @@ def doc_hoi_thoai(hid):
         except (ValueError, IndexError, TypeError, KeyError, AttributeError, OverflowError):
             loi = 'AI trả lời chưa đúng mẫu'
         except LoiAI as e:
+            if e.mat:  # đã gửi mà không nhận được trả lời: có thể vẫn bị tính tiền nên cộng một lượt hỏng. Số tiền thật không biết, không đoán
+                with pc._ghi() as db:
+                    _cong_luot(db, 1)
             if e.dung or e.tam:
                 raise
             loi = e.msg
         with pc._ghi() as db:
-            db.execute('INSERT INTO chat_ai_ngay(ngay,lan,loi,vao,ra,usd) VALUES(?,1,?,?,?,?) ON CONFLICT(ngay) DO UPDATE SET lan=lan+1,loi=loi+excluded.loi,vao=vao+excluded.vao,ra=ra+excluded.ra,usd=usd+excluded.usd',
-                       (hom_nay(), int(bool(loi)), sum(int(u.get(k) or 0) for k in ('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens')), int(u.get('output_tokens') or 0), tien_usd(c['model'], u)))
+            _cong_luot(db, int(bool(loi)), sum(int(u.get(k) or 0) for k in ('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens')), int(u.get('output_tokens') or 0), tien_usd(c['model'], u))
             if kq:
                 ai_soan.dong(db, hid)
             db.execute("""INSERT INTO chat_ai(hoi_id,luc,den_luc,model,kq,loi,lan,ngay) VALUES(?,?,?,?,?,?,1,?) ON CONFLICT(hoi_id) DO UPDATE SET luc=excluded.luc,den_luc=excluded.den_luc,model=excluded.model,
@@ -291,6 +299,9 @@ def _do_soan():
         logging.error('Đo câu AI soạn gặp lỗi (%s)', type(e).__name__)
 
 
+_hong = [0]  # số lượt hỏng liên tiếp vì mạng hoặc Claude bận
+
+
 def luot():
     with core.doc() as db:
         c = cai(db)
@@ -298,13 +309,15 @@ def luot():
     for hid in ds:
         try:
             doc_hoi_thoai(hid)
+            _hong[0] = 0
         except LoiAI as e:
             if e.dung:
                 with pc._ghi() as db:
                     if cai(db)['bat']:  # người vừa tắt trong lúc chờ Claude thì là tắt có chủ ý
                         luu_cai(db, bat=False, dung=e.msg, tu_dung=dt.datetime.now().isoformat(timespec='seconds'))
             if e.dung or e.tam:
-                return 90
+                _hong[0] += 1
+                return min(90 * 2 ** min(_hong[0] - 1, 6), 3600)  # hỏng liên tiếp thì thử lại thưa dần, tối đa một giờ
     return 5 if ds else 20
 
 

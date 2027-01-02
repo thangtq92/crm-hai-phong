@@ -110,7 +110,7 @@ def _theo_thang(db, den):
     return kq
 
 
-@route('GET', '/api/bao_cao/nhan_su', quyen='bc_nhan_su')
+@route('GET', '/api/bao_cao/nhan_su', quyen='bc_nhan_su', nho_ca=True)
 def nhan_su(x):
     k = Ky(x)
     db, het = x.db, x.co('xem_het')

@@ -3,7 +3,7 @@ import json
 
 from . import bai_luyen
 from .diem import CHUA_DU, TOI_DA, xep_loai
-from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, one, route, rows, sua
+from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, route, rows, sua
 
 # Điểm tối đa từng tiêu chí, theo sổ tay của dự án (kich_ban.json, mục cham_diem); thiếu thì theo khung chung
 XEP_LOAI = ('Xuất sắc', 'Tốt', 'Đạt', 'Chưa đạt', 'Không đạt', CHUA_DU)
@@ -140,6 +140,12 @@ def bai_luyen_tuan(x):
     return {**bai_luyen.tuan_nay(x.db, uid, trang, moi), 'ca_doi': ca_doi}
 
 
+def _ghi_lai(x, viec, s, diem):
+    """Dấu vết khi sửa, xóa phiếu: phiếu của ai, ngày gọi nào, điểm cũ."""
+    ten = x.db.execute('SELECT name FROM users WHERE id=?', (s['user_id'],)).fetchone()
+    nhat_ky(x.db, x.user['id'], viec, f"Phiếu {s['id']} của {ten[0] if ten else 'người đã xóa'}, ngày gọi {ngay_vn(s['call_date'])}: {diem}")
+
+
 @route('POST', '/api/diem/luu', quyen='diem_cham')
 def luu_diem(x):
     b = x.body
@@ -167,6 +173,7 @@ def luu_diem(x):
              commitment=chuoi(b.get('commitment')), ngay_kem=doc_ngay(b.get('ngay_kem'), 'Ngày kèm lại', False), seen_at='')
     if cu:
         sua(x.db, 'scores', cu['id'], d)
+        _ghi_lai(x, 'Sửa phiếu điểm', cu, f"{cu['total']} sang {tong} điểm, {cu['rank']} sang {loai}")
         id_ = cu['id']
     else:
         id_ = chen(x.db, 'scores', {**d, 'reviewer_id': x.user['id'], 'created': bay_gio()})
@@ -177,4 +184,5 @@ def luu_diem(x):
 def xoa_diem(x):
     s = _lay(x.db, x.body.get('id'))
     x.db.execute('DELETE FROM scores WHERE id=?', (s['id'],))
+    _ghi_lai(x, 'Xóa phiếu điểm', s, f"{s['total']} điểm, {s['rank']}")
     return {'ok': True}

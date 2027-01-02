@@ -35,6 +35,8 @@ Xem cột [[Thu COD]], đó là số tiền còn phải thu khi giao.
 - Ghi [[Chưa rõ]] là CRM chưa có số tiền. Hỏi lại trước khi báo khách, đừng hiểu là không phải thu.
 - Dòng nhỏ ghi Tổng là tiền cả đơn, chỉ hiện khi khác số phải thu. Bấm chữ Thu COD ở đầu cột để xếp đơn theo số phải thu.
 
+Muốn xem mọi đơn còn phải thu thì bấm nút [[Cần thu]]. Dự án đếm riêng đơn chờ xác nhận có thêm nút [[Chờ xác nhận chuyển khoản]] khi có đơn như vậy. Xem [Cần thu gồm những đơn nào](vi-sao-so-khac-nhau).
+
 ## Xử lý nhiều đơn một lần
 
 Tích ô vuông đầu dòng. Thanh nút hiện ngay trên bảng, thay chỗ hàng nút việc cần làm, và đứng yên khi cuộn. Trên điện thoại bấm [[Chọn]] trước, thanh nút nằm ở cuối màn. Xong thì bấm dấu x để bỏ chọn.

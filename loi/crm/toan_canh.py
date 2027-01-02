@@ -109,13 +109,14 @@ def _khach(db):
 
 
 def _ton(db):
-    from .don_so import CHUA_THU  # muộn để khỏi vòng
+    from .don_so import CHO_CK, CHUA_THU  # muộn để khỏi vòng
     t = bo_mau(db)
     don = {r['status']: dict(so=r['so'], tien=r['tien']) for r in db.execute(
         f"SELECT o.status, COUNT(*) so, SUM(o.total) tien FROM orders o WHERE o.status IN('Chờ giao','Đang giao') AND {t} AND NOT {nhap()} GROUP BY 1")}
     khong = dict(so=0, tien=0)
     return dict(cho_giao=don.get('Chờ giao', khong), dang_giao=don.get('Đang giao', khong),
                 chua_thu=dict(db.execute(f'SELECT COUNT(*) so, COALESCE(SUM(o.total),0) tien FROM orders o WHERE {CHUA_THU} AND {t}').fetchone()),
+                **({'cho_ck': dict(db.execute(f'SELECT COUNT(*) so, COALESCE(SUM(o.total),0) tien FROM orders o WHERE {CHO_CK} AND {t}').fetchone())} if LA_CHO_RIENG else {}),
                 su_co=db.execute(f"SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý' AND {bo_mau(db, 'customer_id')}").fetchone()[0])
 
 

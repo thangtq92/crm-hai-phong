@@ -572,3 +572,11 @@ Chỉ vai Quản lý (`role='quanly'`), như Phân quyền; người khác 403 (
 - Tệp: `/css/nhan-dien.css?v=` là css của bộ đang dùng, `/img/nhan-dien?v=` là logo của bộ đang dùng (mở được khi chưa đăng nhập, để hiện ở trang đăng nhập). Bộ mặc định thì trang không nạp thêm gì. `ban` của `/api/nhip` đổi theo bộ nên người đang mở được mời tải lại.
 - Cổng đối tác: câu trả lời `tong` có thêm `nhan_dien`: null hoặc {bien, logo: data URI hoặc ''}.
 - Màn mới chỉ dùng biến màu ở `:root` của `chung.css`; viết cứng màu xanh navy thì bộ khác sẽ lệch màu.
+
+## Khách, đơn, kho cùng một số (02/01/2027)
+
+- **Cần thu** (`don_so.CHUA_THU`): `chua_thu, tien_chua_thu` ở `GET /api/don` (và `can_lam`), `dashboard.can`, `bao_cao/doanh_so.no`, `/noi-bo/toan-canh` `ton.chua_thu`. Dự án khai `cho_rieng` thì bỏ đơn còn chờ xác nhận ở POS Cake (`doanh_so.CHO_XN`) và có thêm dòng riêng, cộng lại bằng số trước khi tách: `cho_ck, tien_cho_ck` ở `don`, `don.can_lam`, `dashboard.can`; `no.cho_ck: {so, tien}`; `ton.cho_ck: {so, tien}`; `/tt/api/van-phong` `so.ton.cho_ck` (số đơn). Dự án khác không có các trường này, số giữ nguyên. `GET /api/don?loc=cho_ck` ra đúng các đơn đó.
+- `bao_cao/khach_hang` (`so_lan`, lứa khách, số lần mua) và `bao_cao.tong.khach_mua_lai`: các đơn lên cùng một ngày là một lần mua, tiền vẫn cộng đủ. `doanh_thu_mua_lai` vẫn là tiền từ đơn thứ hai trở đi.
+- `bao_cao/tuy_chinh` thêm `thieu_phi`: số đơn đã giao hoặc hoàn mà chưa có phí trả hãng, kèm câu trong `luu_y`; 0 khi không xem các số cần phí.
+- Tồn kho: số ngày còn bán dùng `nhap_hang.toc_do` như Gợi ý nhập, bỏ ngày hết hàng. Chưa đủ ngày có hàng thì null.
+- `GET /api/chat?q=`: lọc quyền xem, Page và các bộ lọc trước, rồi mới lấy 500 hội thoại mới nhất; `tong` vì vậy tối đa 500. `POST /api/chat/cai/nv`: dạng trả về giữ nguyên, mỗi lần ghép hay bỏ ghép ghi một dòng Nhật ký.

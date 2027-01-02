@@ -149,6 +149,7 @@ def luu_nhan_vien(x):
         if not active and giao:  # nghỉ việc: chuyển khách và việc cho người khác luôn
             for r in x.db.execute('SELECT * FROM customers WHERE owner_id=?', (uid,)).fetchall():
                 rules.giao_khach(x.db, dict(r), giao, x.user['id'])
+            rules.chuyen_viec(x.db, uid, giao)
     else:
         uid = chen(x.db, 'users', d)
     viec = 'Thêm nhân viên' if not cu else 'Khóa tài khoản' if cu['active'] and not active else 'Sửa nhân viên'

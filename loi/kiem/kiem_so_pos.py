@@ -65,6 +65,11 @@ def cac_ca(t):
     t.dat('nguon_pancake_doi', dict(luc=luc(0, '02:00:00'), ds=[so(-1, 5, 4), so(-3, 5, 4), so(-4, 5, 5), so(-50, 5, 4)]))
     r = t.xet('pos_lech_ngay', {'ngay:' + ngay(-3)})
     t.ok('pos_lech_ngay: tiền lệch, mở đúng ngày', t.tien == 100000 and f'tu={ngay(-3)}&den={ngay(-3)}' in r['ngay:' + ngay(-3)]['duong'], r)
+    # Mỗi đêm chỉ so lại 7 ngày: ngày cũ hơn giữ số lúc còn lệch, hai bên đã khớp cũng không ai sửa lại
+    t.dat('nguon_pancake_doi', dict(luc=luc(0, '02:00:00'), ds=[so(-5, 5, 5), so(-7, 5, 4), so(-8, 5, 4), so(-10, 5, 4)]))
+    t.xet('pos_lech_ngay', {'ngay:' + ngay(-7)}, 'ngày ngoài đợt vừa so lại thì không báo')
+    t.dat('nguon_pancake_doi', dict(luc=luc(-4, '02:00:00'), ds=[so(-10, 5, 4), so(-12, 5, 4)]))
+    t.xet('pos_lech_ngay', {'ngay:' + ngay(-10)}, 'lượt so cuối cách mấy ngày thì tính từ lượt đó')
 
     for i, loi in enumerate(('Thiếu số điện thoại', '', 'Bỏ qua')):
         t.them('nguon_don', nguon='pancake', shop='S1', ma_ngoai=f'N{i}', loi=loi, so=f'{i}')

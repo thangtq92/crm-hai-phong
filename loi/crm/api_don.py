@@ -138,7 +138,7 @@ def ds_don(x):
     _kem_anh(x.db, [s for d in ds for s in d['dong']])
     nguon.kem(x.db, ds)
     return {'ds': ds, 'loc_moi': l.loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else so['tien'], 'dem': l.dem, 'muc': l.muc, 'tinh': l.tinh,
-            'tre': so['tre'], 'chua_thu': so['chua_thu'], 'tien_chua_thu': so['tien_chua_thu'], 'khach': l.khach, 'can_lam': can_lam, **({'hinh': hinh} if hinh else {}), **({'de_so': so['de_so']} if tach or loc == 'de_so' else {})}
+            'tre': so['tre'], 'chua_thu': so['chua_thu'], 'tien_chua_thu': so['tien_chua_thu'], **({k: so[k] for k in ('cho_ck', 'tien_cho_ck')} if don_so.LA_CHO_RIENG else {}), 'khach': l.khach, 'can_lam': can_lam, **({'hinh': hinh} if hinh else {}), **({'de_so': so['de_so']} if tach or loc == 'de_so' else {})}
 
 
 @route('GET', '/api/don/xem', quyen='don')

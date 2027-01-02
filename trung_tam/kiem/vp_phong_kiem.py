@@ -48,6 +48,11 @@ with May360(0) as m:
     # ---------- Số của phòng ----------
     so = {x['ma']: x['so'] for x in chu.get(VP)[1]['du_an']}
     kt('dự án có nguồn mới có số quảng cáo, đơn chờ giao; dự án khác để trống', so['mot'] == {'ads': {'chi': 1000, 'dt': 5000, 'don': 2}, 'ton': {'cho_giao': 7, 'dang_giao': 4, 'chua_thu': 2, 'su_co': 3}} and so['hai'] == {}, so)
+    import json
+    import subprocess
+    lenh = "import json,sys; from trung_tam.vp_phong import so_du_an as s; t=json.loads(sys.argv[1]); print(json.dumps([s({'ton': t}, True)['ton'].get('cho_ck'), s({'ton': {**t, 'cho_ck': {'so': 5, 'tien': 9}}}, True)['ton']['cho_ck']]))"
+    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', lenh, json.dumps(ton)], capture_output=True, text=True, encoding='utf-8', cwd=os.path.dirname(GOC), env=dict(os.environ))
+    kt('dự án để riêng đơn chờ: có thêm số đơn chờ xác nhận chuyển khoản, dự án khác không có', r.stdout.strip() == '[null, 5]', r.stdout + r.stderr[-300:])
     kt('số lỗi phần mềm chỉ Chủ hệ thống thấy', isinstance(chu.get(VP)[1]['chung']['loi'], int) and gd.get(VP)[1]['chung']['loi'] is None)
     kt('Lãnh đạo chỉ có số dự án mình là thành viên', [x['ma'] for x in gd.get(VP)[1]['du_an']] == ['mot'])
     cu = chu.get(VP + '?ngay=' + ngay(-3))[1]
