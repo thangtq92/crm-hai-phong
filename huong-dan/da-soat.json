@@ -426,9 +426,9 @@
   "trung_tam/cau_hinh.py": "fd0b067d6071"
  },
  "khach-bi-bo-quen": {
-  "loi/web/js/ho-so.js": "b7e2ef1cb269",
+  "loi/web/js/ho-so.js": "5dbfe0a1fd29",
   "loi/web/js/khach-360.js": "b6815f50b993",
-  "loi/crm/khach_360.py": "2f37814b5786",
+  "loi/crm/khach_360.py": "0f7a602918b7",
   "loi/crm/khach_360_goi_y.py": "e886313779f5",
   "loi/crm/api_quy_trinh.py": "ecf42cdc2e69",
   "loi/web/js/khach-roi.js": "c67788c207e0",
@@ -442,7 +442,7 @@
   "loi/crm/api_su_co.py": "cf0ff71e2a31",
   "loi/crm/loi_lo.py": "a9af780e9663",
   "loi/web/js/so-khieu-nai.js": "fc05245a9da6",
-  "loi/web/js/ho-so.js": "b7e2ef1cb269",
+  "loi/web/js/ho-so.js": "5dbfe0a1fd29",
   "loi/crm/rules.py": "98dbecd47bab"
  },
  "khach-khong-nghe-may": {
@@ -972,7 +972,7 @@
   "loi/web/js/cho-hang.js": "1c967aefce82",
   "loi/crm/api_cho_hang.py": "6661c52cf820",
   "loi/crm/cho_hang.py": "cd151bc84356",
-  "loi/web/js/ho-so.js": "b7e2ef1cb269",
+  "loi/web/js/ho-so.js": "5dbfe0a1fd29",
   "loi/web/js/don.js": "0f4abcb62dee",
   "loi/web/js/nhap-hang.js": "69a971100d6c",
   "loi/crm/nhap_hang.py": "4b94370b4ba3",

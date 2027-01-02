@@ -1,9 +1,10 @@
-# 13.9: ô chênh lệch giảm giá ở màn Đơn hàng Msmile; kèm 13.8 báo cáo nợ hàng ở màn Đơn hàng; kèm 13.6 màn Vận hành xem đội, việc và bằng chứng; Dashboard An Cung hết báo lỗi giả
+# 14.0: ô chênh lệch giảm giá ở màn Đơn hàng Msmile; kèm 13.9 nút Nhắn ở hồ sơ khách mở thẳng hội thoại trên Pancake hoặc trên CRM, 13.8 báo cáo nợ hàng, 13.6 màn Vận hành xem đội, việc và bằng chứng; Dashboard An Cung hết báo lỗi giả
 
 Cần hỏi: không
 
 **Cập nhật**
 - Đơn hàng: thêm ô Chênh lệch giảm giá sau ô Đã hủy, cho biết sale giảm quá quy định bao nhiêu phần trăm doanh số chốt. Đạt 9% thì ô chuyển đỏ. Giá sau giảm làm tròn về nghìn đồng. Bấm vào ô để xem chi tiết. [màn: don; dự án: msmile]
+- Hồ sơ khách: nút Nhắn có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, bấm là mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. [màn: khach; dự án: msmile]
 - Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile, thezela]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
@@ -21,6 +22,7 @@ Cần hỏi: không
 
 **Nguy cơ còn lại**
 - Chênh lệch giảm giá: giá gốc lấy giá danh mục hôm nay khi giá trên đơn thấp hơn. Mới tăng giá thì đơn cũ có thể bị tính giảm quá tay. Đơn có món chưa khớp mã chưa so được, số này mới thử bằng đơn dựng.
+- Nút Nhắn mở Pancake mới thử bằng dữ liệu dựng. Lên rồi nên bấm thử một khách thật. Người mở phải đang đăng nhập Pancake và có quyền ở Page đó.
 - Báo cáo nợ hàng đếm mọi món trong đơn nợ, vì CRM chỉ đánh dấu nợ cho cả đơn. Mới thử với đơn dựng, lên rồi cần xem lại trên số thật.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
