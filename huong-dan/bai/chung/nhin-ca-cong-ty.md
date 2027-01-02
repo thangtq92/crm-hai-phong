@@ -27,7 +27,7 @@ canh | [[Cần chú ý]] | Chỗ bất thường, nặng đứng trước. Bấm
 tien | [[Đã giao xong]] | Tiền các đơn khách đã nhận.
 duong | [[Đang trên đường]] | Tiền các đơn đang giao, chưa chắc thu được.
 dubao | [[Dự báo hết tháng]] | Bán theo nhịp này thì cuối tháng được bao nhiêu, so với mục tiêu.
-hoan | [[Hoàn, hủy]] | Phần trăm đơn hoàn, hủy trong kỳ, kể cả đơn lên từ kỳ trước.
+hoan | [[Hoàn, hủy]] | Trong các đơn lên trong kỳ, bao nhiêu phần trăm đã hoàn hoặc hủy. Đơn mới lên còn đang giao nên số này có thể còn tăng.
 :::
 
 Khối [[Cần chú ý]] do máy tự soi: doanh số giảm mạnh, đơn hoàn tăng, quảng cáo dưới hòa vốn, việc quá hạn dồn lại, dữ liệu POS chưa về. Mục nào có nút Mở thì bấm để vào thẳng nơi cần xử lý.

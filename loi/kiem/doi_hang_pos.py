@@ -9,15 +9,15 @@ from .pos_gia_ghi import GiaGhi, cho, cho_phep, noi_day
 
 # Chạy hộp đổi hàng với khung giả, bấm nút cuối như App.form gửi tới: ô tiền là số, không phải chữ
 JS = r"""
-const rong = () => '';
+const rong = () => '', oDa = [];
 const x = { chan: 'Đơn lên ở nơi bán', goc: { status: 'Giao thành công', receiver: '', phone: '', address: '' }, khach: { name: 'Khách' }, dong: [{ id: 1, ma: 'AO', mau_sac: 'Đỏ', size: 'M', so_luong: 1, tra: 0, gia: 300000 }] };
 let hop, chep = '', loi = {};
-Object.assign(globalThis, { html: rong, icon: rong, o: rong, chon: rong, ddKhach: rong, soMang: rong, oNgay: rong, homNay: rong, congNgay: rong, MS: { oNguoi: rong, oMa: rong, ly_do_doi: [] }, fmt: { tien: n => n + 'đ', so: String },
+Object.assign(globalThis, { html: rong, icon: rong, o: ten => { oDa.push(ten); return ''; }, chon: rong, ddKhach: rong, soMang: rong, oNgay: rong, homNay: rong, congNgay: rong, MS: { oNguoi: rong, oMa: rong, ly_do_doi: [] }, fmt: { tien: n => n + 'đ', so: String },
   $: () => loi, $$: () => [], api: { get: async p => p.endsWith('/doi') ? x : {} },
   App: { co: () => true, taiMeta: async () => {}, meta: { san_pham: [], du_an: {} }, toast: rong, modal: h => { hop = h; }, chep: async s => { chep = s; } } });
 eval(require('fs').readFileSync(process.argv[2], 'utf8'));
 App.doiHang({ id: 7 }).then(() => hop.luu({ ly_do: 'Không vừa', receiver: 'Hoa', phone: '0900000001', address: '1 Phố Mẫu', pay: 'COD', note: '', thu_them: 200000, ship: 30000 }, {}))
-  .catch(e => { loi.textContent = e.message; }).then(() => console.log(JSON.stringify([chep, loi.textContent || ''])));
+  .catch(e => { loi.textContent = e.message; }).then(() => console.log(JSON.stringify([chep, loi.textContent || '', oDa])));
 """
 
 
@@ -28,7 +28,8 @@ def kiem(t):
         return
     if shutil.which('node'):
         r = subprocess.run(['node', '-', os.path.join(t.du_an, 'web', 'js', 'doi-hang.js')], input=JS, capture_output=True, text=True, encoding='utf-8', timeout=60)
-        chep, loi = json.loads(r.stdout or '["", ""]')
+        chep, loi, o_da = json.loads(r.stdout or '["", "", []]')
+        ok('hộp đổi hàng vẽ đủ ô nhập', {'Lý do đổi', 'Thu thêm', 'Phí giao'} <= set(o_da), (o_da, r.stderr[-300:]))
         ok('nút chép nội dung đơn đổi chép được, có tiền thu thêm và phí giao', 'Thu thêm 200000đ, phí giao 30000đ' in chep and not loi, (loi, r.stderr[-300:]))
     gia = GiaGhi()
     for ma, size, tien in (('BD901', 'M', 400000), ('BD901', 'L', 400000), ('BD902', 'M', 500000)):

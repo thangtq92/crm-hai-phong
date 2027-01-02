@@ -69,7 +69,7 @@ def kiem(t):
     ok('sale khác không thấy khách có sự cố của người này', s2.get('khach', loc='su_co')[1]['tong'] == s2.get('dashboard', **q)[1]['can']['su_co'] == 0)
     with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'dashboard.js'), encoding='utf-8') as f:
         js = f.read()
-    ok('thẻ của sale: mở đúng lối lọc sự cố, ghi rõ đơn chưa thu là của khách mình phụ trách', "man('khach', '?loc=su_co')" in js and "rieng ? 'đơn chưa thu của khách bạn phụ trách'" in js)
+    ok('thẻ của sale: mở đúng lối lọc sự cố, ghi rõ đơn chưa thu là đơn mình bán', "man('khach', '?loc=su_co')" in js and "rieng ? 'đơn bạn bán chưa thu tiền'" in js)
     m = s1.get('dashboard', tu=ng(0), den=ng(0))[1]['mot']
     m7 = ql.get('dashboard', tu=ng(-7), den=ng(-7))[1]
     ok('một ngày: theo giờ và 7 ngày nền cũng của mình', sum(m['gio']['nay']) == tien[o1] + tien[o2] + tien[o3] and sum(s1.get('dashboard', tu=ng(-7), den=ng(-7))[1]['mot']['gio']['nay']) == 0

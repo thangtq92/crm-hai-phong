@@ -4,7 +4,7 @@ import json
 from . import api_anh, cho_hang, don_pos, du_an, hang, ho_so, khach_360, khach_cu, khach_so, khach_vang, mat_khach, nguon, quyen, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
-from .doanh_so import CHUA_LEN
+from .doanh_so import CHUA_LEN, KHACH
 from .quyen import MAN_KHACH
 
 CONSENT = ('Chưa hỏi', 'Đồng ý', 'Từ chối')
@@ -73,6 +73,11 @@ LUC_DE_SO = '(SELECT MAX(o.created) FROM orders o WHERE o.customer_id=c.id)'
 TOI_DA_CHON = 2000  # số khách chọn một lượt để giao
 
 
+def _dem_khach(x, loc):
+    """Danh sách chung đếm như Tổng khách, Khách mới (doanh_so.KHACH). Lọc theo người, theo việc thì chỉ khách đang chăm, như các ô đếm mở ra đó."""
+    return KHACH if x.co('xem_het') and not x.q.get('owner') and not loc else 'c.trong_kho=0'
+
+
 def loc_khach(x, ca_kho=False, loc=None):
     """Bộ lọc của danh sách khách, dùng cả khi xuất tệp: (điều kiện, tham số, các trạng thái được chọn hoặc None).
     ca_kho: lấy cả khách cũ chưa chăm. loc: đếm cho một lối lọc khác lối đang chọn."""
@@ -97,7 +102,7 @@ def loc_khach(x, ca_kho=False, loc=None):
     elif x.q.get('kho') == '1':
         dk += ' AND c.trong_kho=1'
     elif not x.q.get('q') and loc not in ('de_so', 'su_co', 'tre_lien_he', 'tre_lau'):  # khách để lại số từ trước khi nối cũng phải lọc ra, giao được; đang có sự cố, trễ hẹn thì ô đếm tính mọi khách
-        dk += ' AND c.trong_kho=0'
+        dk += f' AND {_dem_khach(x, loc)}'
     han = f"EXISTS(SELECT 1 FROM tasks WHERE customer_id=c.id AND status='cho' AND due{{}}? AND NOT ({rules.MOC_GOP}))"  # mốc dồn sắp gộp thì không tính, như ô đếm
     if loc == 'khong_lich':
         dk += ' AND ' + rules.CHUA_LICH
@@ -159,7 +164,7 @@ def ds_khach(x):
             kq['nv'] = dict(x.db.execute("""SELECT owner_id,COUNT(*) FROM customers WHERE trong_kho=0 AND owner_id IN(SELECT id FROM users
                 WHERE bo_dau(name) IN(SELECT bo_dau(name) FROM users GROUP BY 1 HAVING COUNT(*)>1)) GROUP BY owner_id""").fetchall())
         tong = sum(n.values())
-        kq['tat_ca'] = x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {dk_k} AND c.trong_kho=0', ts_k).fetchone()[0] if x.q.get('kho') == '1' else tong
+        kq['tat_ca'] = x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {dk_k} AND {_dem_khach(x, '')}', ts_k).fetchone()[0] if x.q.get('kho') == '1' else tong
         kq['tong'] = tong if tt is None else sum(n.get(s, 0) for s in tt)
     else:
         kq['tong'] = x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {dk_tt}', ts_tt).fetchone()[0]

@@ -22,6 +22,7 @@ MAY = ('github.com', 'raw.githubusercontent.com')  # gồm cả api.github.com
 NHANH = re.compile(rb'([0-9a-f]{40}) refs/heads/(main|viec/(?:qt|lc|th)-[a-z0-9-]{1,60})\n')
 PHIEN = re.compile(rb'([0-9a-f]{40}) refs/heads/(claude/[a-z0-9-]{1,60})\n')  # nhánh của một phiên Claude: chỉ cần biết có phần mới lúc nào
 SO = re.compile(r'trung_tam/nhat_ky_yeu_cau/[\w.-]+\.json')
+SAU = []  # việc chạy tiếp sau mỗi lần đọc xong, tệp lớp ngoài tự thêm (pl_doi_nguoi)
 HONG = ('failure', 'timed_out', 'startup_failure')
 
 
@@ -205,6 +206,13 @@ def mot_lan():
     finally:
         _luu(cu, loi, cho, phien)
         nen.nha()
+    for ham in () if loi else SAU:
+        try:
+            ham()
+        except Exception:  # việc phụ hỏng không được làm mất lần đọc
+            logging.exception('Việc sau khi đọc kho mã bị lỗi')
+        finally:
+            nen.nha()
     return not loi
 
 

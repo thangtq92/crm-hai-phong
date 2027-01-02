@@ -369,7 +369,7 @@ def _cach(luc):
 
 
 def _hong(k):
-    """(tỷ lệ hoàn, hủy; số đơn hoàn, hủy; mẫu). KY.don đã trừ đơn hoàn, hủy nên mẫu phải cộng lại."""
+    """(tỷ lệ hoàn, hủy; số đơn hoàn, hủy; mẫu) của các đơn tạo trong kỳ. KY.don đã trừ đơn hoàn, hủy nên mẫu phải cộng lại."""
     if not k or any(k.get(i) is None for i in ('don', 'hoan', 'huy')):
         return None, 0, 0
     h = k['hoan'] + k['huy']
@@ -404,7 +404,7 @@ def canh(kq, sosanh, ngay_qua, man):
             them('nguy' if a['roas'] < a['hoa_von'] * .7 else 'canh', ma, f'{ten}: quảng cáo dưới hòa vốn', f"ROAS {_so(a['roas'], 2)}, cần {_so(a['hoa_von'], 2)} mới hòa vốn. Đã chi {tien(a['chi'])}", man(ma, 'dao-ads', 'ads-pos', 'mkt-quang-cao'))
         (t1, h1, m1), (t0, _, m0) = _hong(nay), _hong(d['truoc'])
         if m1 >= MAU and m0 >= MAU and t1 - t0 >= 5 and t1 >= t0 * 1.3:
-            them('nguy' if t1 - t0 >= 15 else 'canh', ma, f'{ten}: đơn hoàn, hủy tăng', f'{_so(t1)}% số đơn, kỳ trước {_so(t0)}%. Kỳ này {h1} đơn hoàn, hủy', man(ma, 'hoan-hang', 'pos-hoan', 'don'))
+            them('nguy' if t1 - t0 >= 15 else 'canh', ma, f'{ten}: đơn hoàn, hủy tăng', f'{_so(t1)}% số đơn, kỳ trước {_so(t0)}%. Đơn lên kỳ này đã hoàn, hủy {h1} đơn', man(ma, 'hoan-hang', 'pos-hoan', 'don'))
         if ma in sosanh:
             moi, cu, don_cu, doan = sosanh[ma]
             if don_cu >= MAU and cu > 0 and abs(moi - cu) >= cu * .3:

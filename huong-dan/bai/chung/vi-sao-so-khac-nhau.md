@@ -16,6 +16,10 @@ Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. 
 | Doanh thu | Tiền của đơn lên trong kỳ, trừ đơn hủy và đơn hoàn |
 | Số đơn | Đơn bán còn hiệu lực, không đếm đơn đổi hàng |
 | [[Đã giao]] | Phần doanh thu mà khách đã nhận hàng |
+| Hoàn, hủy ở Tổng quan, tin mỗi sáng | Trong các đơn lên trong kỳ, bao nhiêu đơn đã hoàn hoặc hủy. Đơn mới lên còn đang giao nên số này có thể còn tăng |
+| [[Hoàn, hủy về trong kỳ]] | Đơn bị hủy, hoàn về trong kỳ đó, kể cả đơn lên từ trước. Có ở Dashboard và Báo cáo |
+| Khách đã mua | Khách từng nhận hàng, gồm cả đơn ở sổ cũ trước khi dùng CRM |
+| Lãi | Chỉ tính khi mọi đơn đã nối đủ món và có giá vốn. Còn thiếu thì màn ghi thiếu bao nhiêu đơn |
 | [[Khách mua lại]] | Doanh thu từ đơn thứ hai trở đi của mỗi khách |
 
 Đơn đổi hàng không đếm là một đơn mới, nhưng tiền khách trả thêm vẫn cộng vào doanh thu. Số điện thoại khách vừa để lại mà chưa chọn món thì chưa phải đơn.
@@ -39,7 +43,7 @@ Mở Báo cáo, tìm khối [[Tiền của kỳ]]. Ba phần trên thanh màu c�
 thu | [[Đã thu]] | Tiền đã ghi nhận thu.
 giao | [[Đã giao, chưa thu]] | Khách đã nhận hàng, tiền chưa về công ty.
 chua | [[Chưa giao, chưa thu]] | Đơn còn đang chuẩn bị hoặc đang trên đường.
-hoan | [[Hoàn, hủy]] | Đơn không thành. Số này nằm ngoài doanh thu.
+hoan | [[Hoàn, hủy về trong kỳ]] | Đơn không thành. Số này nằm ngoài doanh thu.
 :::
 
 Người nói 41 triệu, người nói 23 triệu thì có thể cả hai đều đúng: một người đọc doanh thu, một người đọc tiền đã thu.
@@ -60,7 +64,7 @@ Một đơn đã xác nhận còn thu 500.000đ, một đơn chuyển khoản ch
 2. **Đơn vừa hoàn.** Đơn lên tuần trước, hôm nay mới hoàn, thì doanh thu tuần trước giảm đi.
 3. **Khác bộ lọc.** Một màn xem cả đội, màn kia chỉ xem một người.
 4. **Đơn chờ xác nhận.** Đơn đã nằm trên POS nhưng chưa xác nhận thì chưa có trong doanh thu.
-5. **Quyền xem.** Nhân viên chỉ thấy số của mình nên thấp hơn số của quản lý.
+5. **Quyền xem.** Nhân viên chỉ thấy số của mình nên thấp hơn số của quản lý. Tiền và số đơn tính cho người đã bán đơn, không theo người đang phụ trách khách. Khi nhân viên gõ tìm ở màn Đơn hàng thì số tiền đổi thành [[Tiền các đơn đang hiện]], tức cộng đúng các đơn tìm ra.
 6. **Món chưa khớp mã.** Món trên POS chưa nối với sản phẩm trong CRM thì tiền nằm ở dòng Chưa ghi mã của báo cáo Sản phẩm.
 
 :::vi-du

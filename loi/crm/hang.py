@@ -57,6 +57,12 @@ def von_that(db):
     return {ma: v for ma, v in gia_von(db).items() if v > 0}
 
 
+def thieu_mon(so_luong, dat):
+    """Đơn có món mà CRM không biết là món gì: không có dòng hàng, hoặc dòng hàng (dat = số đặt từng dòng) ít hơn số món ghi trên đơn.
+    Đơn như vậy chưa tính được giá vốn, lãi (YC-214). Mọi chỗ tính lãi xét ở đây."""
+    return not dat or so_luong > sum(dat)
+
+
 def doc_dong(db, dong, duoc_ban_chua_duyet=False, cu=None, sua_gia=False):
     """Kiểm các dòng khách đặt, giá lấy từ danh mục (không tin giá trình duyệt gửi). Trả [{ma, mau_sac, size, so_luong, gia}].
     cu = dòng đang có của đơn được sửa: mã đã ngừng bán vẫn giữ được, giá đã báo khách giữ được cho đúng số món đã đặt. sua_gia: được đặt giá khác danh mục."""

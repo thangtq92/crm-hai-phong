@@ -1,7 +1,7 @@
 """Báo cáo Khách hàng, và danh sách khách đứng sau mỗi con số (dùng chung với bc_hieu_qua.py).
 
 Khách tính theo người phụ trách. Khách mới, chốt, lý do chưa mua: giống bao_cao() trong api_bao_cao.py.
-"Đã mua", số lần mua, giá trị vòng đời: đơn Giao thành công, gồm đơn cũ nhập từ tệp, giống khach_da_mua và mục mua trong hồ sơ khách.
+"Đã mua", số lần mua, giá trị vòng đời: đơn Giao thành công, gồm đơn cũ nhập từ tệp và khách cũ chỉ có số gộp, cùng cách đếm với khach_da_mua (khach_mua.py).
 """
 import datetime as dt
 import json
@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from functools import lru_cache
 
-from . import ho_so, quy_trinh
+from . import ho_so, khach_mua, quy_trinh
 from .bc_chung import _co_nhu_cau
 from .bc_chung import MUA, Ky
 from .cham_lai import DA_NOI, NGUOI
@@ -45,13 +45,13 @@ def khach_moi(db, k, truoc=False):
 
 
 def _da_mua(db, k, den):
-    """Khách đã nhận hàng tính tới hết ngày den: {id, ngay: [ngày nhận của từng lần mua, tăng dần], tien}.
-    Nhiều đơn lên cùng một ngày là một lần mua, như màn Chăm lại khách hàng; tiền vẫn cộng đủ từng đơn."""
+    """Khách đã nhận hàng tính tới hết ngày den: {id, ngay: [ngày nhận, tăng dần], tien, lan: số lần mua, cuoi: lần cuối}.
+    Nhiều đơn lên cùng một ngày là một lần mua, như màn Chăm lại khách hàng; tiền vẫn cộng đủ từng đơn. Khách chỉ có số gộp thì ngay rỗng, cuoi có thể rỗng."""
     s, b = k.cua('c.owner_id')
     kq, truoc = [], None
     # Đi theo từng khách trên chỉ mục, khỏi xếp lại mọi đơn theo ngày
-    for i, ngay, tien, ban, len_ in db.execute(f"""SELECT o.customer_id, substr(o.delivered,1,10), o.total, o.loai='Bán', substr(o.created,1,10) FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
-        WHERE o.status='Giao thành công' AND o.delivered<>'' AND o.delivered<?{s} ORDER BY o.customer_id, o.delivered, o.id""", [cong_ngay(den, 1), *b]):
+    for i, ngay, tien, ban, len_ in db.execute(f"""SELECT o.customer_id, substr({khach_mua.NGAY_NHAN},1,10), o.total, o.loai='Bán', substr(o.created,1,10) FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
+        WHERE o.status='Giao thành công' AND {khach_mua.NGAY_NHAN}<?{s} ORDER BY o.customer_id, o.delivered, o.id""", [cong_ngay(den, 1), *b]):
         if i != truoc:
             d, truoc, da = dict(id=i, ngay=[], tien=0), i, set()
             kq.append(d)
@@ -59,14 +59,20 @@ def _da_mua(db, k, den):
             da.add(len_)
             d['ngay'].append(ngay)
         d['tien'] += tien
-    return [d for d in kq if d['ngay']]
+    kq = [d for d in kq if d['ngay']]
+    for d in kq:
+        d['ngay'].sort()  # đơn không ghi ngày nhận đứng trước theo chỉ mục
+        d.update(lan=len(d['ngay']), cuoi=d['ngay'][-1])
+    return kq + [dict(id=i, ngay=[], tien=tien, lan=n, cuoi=cuoi) for i, n, tien, cuoi in khach_mua.chi_so_gop(db, den, '1' + s, b)]
 
 
 def _tong_da_mua(db, k, den):
     """(số khách, tổng tiền) của _da_mua(), để so kỳ trước mà không phải đọc từng đơn."""
     s, b = k.cua('c.owner_id')
-    return db.execute(f"""SELECT COUNT(*), COALESCE(SUM(t),0) FROM (SELECT SUM(o.total) t FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
-        WHERE o.status='Giao thành công' AND o.delivered<>'' AND o.delivered<?{s} GROUP BY o.customer_id HAVING SUM(o.loai='Bán')>0)""", [cong_ngay(den, 1), *b]).fetchone()
+    so, tien = db.execute(f"""SELECT COUNT(*), COALESCE(SUM(t),0) FROM (SELECT SUM(o.total) t FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
+        WHERE o.status='Giao thành công' AND {khach_mua.NGAY_NHAN}<?{s} GROUP BY o.customer_id HAVING SUM(o.loai='Bán')>0)""", [cong_ngay(den, 1), *b]).fetchone()
+    gop = khach_mua.chi_so_gop(db, den, '1' + s, b)
+    return so + len(gop), tien + sum(g[2] for g in gop)
 
 
 def _lau(db, k, dem=False):
@@ -108,12 +114,14 @@ def _bac(n, moc):
 
 
 def nhom_mua(d, den, nguong=None):
-    n, (lai, het) = _cach(d['ngay'][-1], den), nguong or _nguong()  # xếp cả nghìn khách thì nơi gọi tính ngưỡng một lần rồi đưa vào
+    if not d['cuoi']:
+        return ''  # sổ cũ không ghi ngày mua: không đoán, để riêng
+    n, (lai, het) = _cach(d['cuoi'], den), nguong or _nguong()  # xếp cả nghìn khách thì nơi gọi tính ngưỡng một lần rồi đưa vào
     if n > MAT:
         return 'nguoi'
     if n > het:
         return 'sap'
-    if len(d['ngay']) > 1 or d['tien'] >= TIEN_CAO:
+    if d['lan'] > 1 or d['tien'] >= TIEN_CAO:
         return 'tot'
     return 'moi' if n <= lai else 'nhac'
 
@@ -186,7 +194,7 @@ def _theo_thoi_gian(k, ds):
 def _quay_lai(mua, den):
     """Theo tháng mua đầu: trong số khách đã đủ N ngày kể từ lần đầu, bao nhiêu người đã mua lần hai trong N ngày đó."""
     thang = {}
-    for d in mua:
+    for d in (d for d in mua if d['ngay']):  # chỉ có số gộp thì không biết lần đầu, lần hai cách nhau bao lâu
         thang.setdefault(d['ngay'][0][:7], []).append(d)
     kq = []
     for t in sorted(thang)[-9:]:
@@ -199,7 +207,7 @@ def _quay_lai(mua, den):
 
 
 def _so_lan(d):
-    return min(len(d['ngay']), 3)
+    return min(d['lan'], 3)
 
 
 @route('GET', '/api/bao_cao/khach_hang', quyen='bc_khach_hang', nho_ca=True)
@@ -221,6 +229,7 @@ def khach_hang(x):
     for n, so in lau.items():
         bac[_bac(n, LAU)] += so
     nhom = {n: dict(khoa=n, ten=t, mo=m, so=0, tien=0) for n, (t, m) in ten_nhom().items()}
+    nhom[''] = dict(so=0, tien=0)  # đã mua nhưng sổ cũ không ghi ngày
     lan = {n: dict(khoa=n, ten=t, so=0, tien=0) for n, t in ((1, 'Mua 1 lần'), (2, 'Mua 2 lần'), (3, 'Từ 3 lần'))}
     ng = _nguong()
     for d in mua:
@@ -231,7 +240,7 @@ def khach_hang(x):
     return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'it_mau': IT_MAU, 'nay': {**nay, 'lau': sum(lau.values())}, 'cu': tong(True)[2],
             'thoi_gian': _theo_thoi_gian(k, ds),
             'chia': {n: chia(ds, n, [t for _, t in TUOI] if n == 'tuoi' else None) for n in CHIA},
-            'nhom': list(nhom.values()), 'so_lan': list(lan.values()), 'quay_lai': dict(moc=QUAY_LAI, hang=_quay_lai(mua, k.den)),
+            'chua_ro_ngay': nhom.pop('')['so'], 'nhom': list(nhom.values()), 'so_lan': list(lan.values()), 'quay_lai': dict(moc=QUAY_LAI, hang=_quay_lai(mua, k.den)),
             'lau': [dict(khoa=m, ten=t, so=bac[t]) for m, t in LAU],
             'trang_thai': [dict(ten=t, ds=[[n, tt[n]] for n in ds_ if tt.get(n)]) for t, ds_ in TT_NHOM]}
 
@@ -264,11 +273,13 @@ def ds_sau_so(x):
 def dong_khach(x, ids, xep):
     """Một trang danh sách khách, dùng chung cho mọi báo cáo có bấm vào con số. xep là câu xếp viết sẵn trong mã, không lấy từ người dùng."""
     trang, moi = doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), doc_int(x.q.get('moi_trang') or 20, 'Số dòng', 1, 100)
+    gop = khach_mua.co_cot(x.db, 'customers', 'so_don_mua')  # khách cũ chỉ có số gộp
+    lon = lambda cau, cot: f'MAX({cau},c.{cot})' if gop else cau
     return {'tong': len(ids), 'ds': rows(x.db.execute(f"""SELECT c.id, c.name, c.phone, c.dnc, c.status, c.anh, c.xung_ho, u.name owner_name, c.created,
           (SELECT MAX(created) FROM activities WHERE customer_id=c.id AND type='lien_he') lien_he,
-          (SELECT COUNT(DISTINCT substr(created,1,10)) FROM orders WHERE customer_id=c.id AND loai='Bán' AND status='Giao thành công') so_lan,
+          {lon("(SELECT COUNT(DISTINCT substr(created,1,10)) FROM orders WHERE customer_id=c.id AND loai='Bán' AND status='Giao thành công')", 'so_don_mua')} so_lan,
           (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND {LAN_MUA} AND o.status<>'Giao thành công') dang_di,
-          (SELECT COALESCE(SUM(total),0) FROM orders WHERE customer_id=c.id AND status='Giao thành công') tien
+          {lon("(SELECT COALESCE(SUM(total),0) FROM orders WHERE customer_id=c.id AND status='Giao thành công')", 'tien_mua')} tien
         FROM customers c LEFT JOIN users u ON u.id=c.owner_id WHERE c.id IN(SELECT value FROM json_each(?))
         ORDER BY {xep}, c.id DESC LIMIT ? OFFSET ?""", (json.dumps(ids), moi, (trang - 1) * moi)))}
 
