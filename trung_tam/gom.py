@@ -89,7 +89,10 @@ def _vong():
             den_luot = time.time() >= tiep
             if den_luot:
                 tiep = time.time() + NHIP
-                sao_luu()
+                try:
+                    sao_luu()
+                except Exception:  # đầy ổ, bản sao hỏng: ghi Sổ lỗi, số của các dự án vẫn phải lấy tiếp
+                    logging.exception('Sao lưu Trung tâm')
             for r in rows(nen.db().execute('SELECT d.ma,s.toan_bo FROM du_an d LEFT JOIN so_nay s ON s.du_an_id=d.id WHERE d.bat=1')):
                 m = du_an.dang_chay(r['ma'])
                 if not m:

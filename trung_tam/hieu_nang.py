@@ -39,9 +39,7 @@ def xem(x):
     try:
         suc_khoe.ghi(c)
         t = suc_khoe._toc(c, tu)
-        tong = [0] * (len(suc_khoe.MOC) + 1)
-        for r in c.execute("SELECT o FROM duong WHERE gio>=? AND duong NOT LIKE '%Tệp giao diện%'", (tu,)):
-            tong = suc_khoe._cong_o(tong, json.loads(r[0]))
+        tong = t['o']
     finally:
         c.close()
     d = su_dung.mo()
