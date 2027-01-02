@@ -4,7 +4,7 @@ hoi: Ngày mai nên dồn tiền vào đâu và dừng chỗ nào?
 tom: Xử lý camp lỗ trước, tăng camp lãi sau, rồi lên camp mới trong mức tiền cho phép.
 ai: marketing, quanly
 man: dao-ads
-tep: du_an/msmile/web/js/dao-ads.js, du_an/msmile/web/js/len-camp.js, du_an/msmile/web/js/nhan-ban.js, du_an/msmile/api_camp.py, du_an/msmile/ads.py, du_an/msmile/api_mau_qc.py, du_an/msmile/mau_qc.py, du_an/msmile/mau_nham.py, du_an/msmile/theo_khuyen.py, du_an/msmile/so_thu_qc.py, du_an/msmile/api_so_thu_qc.py, du_an/msmile/web/js/dieu-khien.js
+tep: du_an/msmile/web/js/dao-ads.js, du_an/msmile/web/js/len-camp.js, du_an/msmile/web/js/nhan-ban.js, du_an/msmile/api_camp.py, du_an/msmile/ads.py, du_an/msmile/api_mau_qc.py, du_an/msmile/mau_qc.py, du_an/msmile/mau_nham.py, du_an/msmile/theo_khuyen.py, du_an/msmile/so_thu_qc.py, du_an/msmile/api_so_thu_qc.py, du_an/msmile/web/js/dieu-khien.js, du_an/msmile/fb_lenh.py, loi/crm/quyen.py
 tiep: doc-ads-theo-ma, quang-cao-co-lai-khong, xu-ly-don-hoan
 ---
 Để camp lỗ chạy thêm một ngày là mất thêm một ngày tiền. Màn này xếp sẵn việc cho ngày mai và nói rõ vì sao, bạn chỉ cần xem lại rồi làm.
@@ -60,6 +60,40 @@ Kéo xuống phần lên mới, bấm [[Lập đề xuất]]. CRM chọn mã hà
 4. Lên xong thì đánh dấu đã lên.
 
 Camp đang lãi có dòng nhắc nên nhân bản. Mở phần [[Nhân bản]] để chọn camp, bài và số bản. Phần này chỉ dùng được khi đã mở quyền điều khiển Facebook.
+
+## Bật, tắt, nhân bản camp ngay trên CRM
+
+Ban đầu phần này khóa. Khi chưa mở, bạn làm trên Facebook rồi đánh dấu Đã làm.
+
+### Mở quyền điều khiển
+
+Người mở cần hai quyền: [[Sao lưu, dữ liệu mẫu]] và [[Bật kết nối, đặt trần tiền]]. Ban đầu chỉ Chủ hệ thống có quyền thứ hai. Dự án phải nối Facebook trước, xem [Đọc quảng cáo tới từng mã hàng](doc-ads-theo-ma). Sau đó bấm [[Thiết lập]] ở khung điều khiển. Mở rồi thì nút này tên là [[Thiết lập quyền]], nằm trong mục [[Việc trên Facebook]].
+
+:::hinh fb-quyen Ai được bấm, tới mức tiền nào
+mo | [[Cho CRM điều khiển Facebook]] | Khóa Facebook cần có thêm quyền sửa quảng cáo.
+tk | [[Tài khoản được điều khiển]] | Chỉ tích tài khoản muốn bấm từ CRM.
+tran | [[Ngân sách cao nhất cho một camp]] | Lệnh nào vượt mức này thì CRM không gửi.
+ai | [[Ai được bấm]] | Chỉ quản lý, hoặc mọi người có quyền lên camp.
+page | [[Kiểm tra quyền Page]] | Xem trang nào đã đủ quyền để nhân bản bài.
+:::
+
+Muốn dừng khẩn thì vào lại hộp này, tắt ô đầu tiên rồi lưu. Tắt không cần quyền tiền.
+
+### Bấm lệnh
+
+:::luu-y
+Lệnh đổi thật trên Facebook ngay khi bạn xác nhận. Đọc lại tên camp và số tiền trước khi bấm.
+:::
+
+- Bật, tắt, đổi ngân sách ngày: bấm ngay trên dòng của camp. Ngân sách ngày từ {{du_an/msmile/fb_lenh.py:IT_NHAT}}đ trở lên.
+- Lỡ tay thì bấm [[Hoàn tác]] trong 24 giờ. Có người đổi tiếp camp đó rồi thì không hoàn tác được nữa.
+- Camp đặt ngân sách trọn đời thì chỉnh trên Facebook.
+
+### Nhân bản camp
+
+Bản mới mặc định để tắt, bạn xem lại trên Facebook rồi bật. Cũng hẹn được ngày chạy, từ ngày mai tới 14 ngày sau. Mỗi lần tối đa 30 bài. Đang chạy mà đứt giữa chừng thì bấm [[Làm tiếp]], CRM làm nốt phần còn thiếu.
+
+Nhân bản không có hoàn tác. Nhân nhầm thì tắt hoặc xóa bản mới trên Facebook.
 
 ## Xem lại camp cũ
 

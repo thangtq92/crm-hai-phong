@@ -14,6 +14,25 @@ Màn này chỉ hiện ở dự án có bật phần quảng cáo theo mã hàng
 - **Ads từ POS, Facebook**: có thêm phần nối Facebook và nút lấy số mới.
 - **Phân tích Ads**: chỉ để xem. Những ngày trước khi nối Facebook vẫn xem được, theo số đã nạp từ bảng cũ.
 
+## Nối Facebook để lấy tiền chi
+
+Chỉ Chủ hệ thống làm, mỗi dự án một lần. Mở màn Ads từ POS, Facebook, bấm [[Nối]] ở ô Facebook.
+
+:::hinh fb-noi Hộp Nối Facebook
+cach | Cách tạo khóa | Bốn bước, làm theo thứ tự. Khóa này chỉ để đọc số.
+khoa | [[Khóa Facebook]] | Dán khóa vừa tạo. Lưu rồi thì không ai xem lại được.
+mk | Mật khẩu của bạn | Để chắc đúng là bạn đang làm.
+kiem | [[Kiểm tra khóa]] | Đúng thì CRM hỏi tiếp lấy số của tài khoản nào.
+:::
+
+1. Ở hộp [[Chọn tài khoản quảng cáo]], tích những tài khoản của dự án này. Chỉ chọn được tài khoản dùng tiền Việt.
+2. Bấm [[Lưu và lấy số]]. Lần đầu CRM lấy 30 ngày gần nhất.
+3. Sau này muốn thêm, bớt thì bấm [[Tài khoản]].
+
+:::luu-y
+Bỏ tài khoản nào thì tiền chi của tài khoản đó cũng ra khỏi báo cáo. Khi thay khóa mới, khóa đó phải xem được đủ các tài khoản đang lấy số.
+:::
+
 ## Bước 1: Nhìn bốn số lớn
 
 :::hinh mkt-ads-pos Chọn khoảng ngày trước, rồi đọc từ trên xuống

@@ -91,6 +91,21 @@ Nút cuối là [[Tạo đơn đổi]] thì đơn đổi lên ngay ở CRM. Dự
 Bật ở màn [[Đồng bộ POS]], phần đẩy đơn: bấm nút ba chấm, chọn [[Đẩy cả đơn đổi hàng]]. Ban đầu phần này tắt, và do Chủ hệ thống bật.
 :::
 
+## Đọc báo cáo Hàng hoàn
+
+Báo cáo, tab [[Hàng hoàn]] cho biết đang hoàn bao nhiêu và vì sao. Ai xem được tab Doanh số thì xem được tab này.
+
+:::hinh bc-hang-hoan Tỷ lệ trước, lý do sau
+tl | [[Hoàn trên đơn đã xong]] | Chỉ tính đơn đã có kết quả, đơn đang đi chưa tính.
+phan | [[Hoàn một phần]] | Khách giữ một món, trả một món. Đơn này vẫn tính là giao xong.
+lam | [[Nên làm]] | Việc nên làm trước, rút từ số bên dưới.
+vi | [[Vì sao hoàn]] | Lý do nhiều nhất nằm trên cùng.
+ch | Cửa hàng | So các cửa hàng, nơi bán với nhau.
+chu | Chú thích | Số này tính theo ngày nào, gồm những đơn nào.
+:::
+
+Tab này tính theo ngày đơn giao xong hoặc hoàn xong. Nguồn bán và Phân tích tính theo ngày khác nên tỷ lệ không giống nhau. Nhóm dưới {{loi/crm/api_pos_hoan.py:IT}} đơn có ghi "ít đơn", đừng kết luận vội.
+
 ## Mã nào, nơi nào hay bị hoàn
 
 Người quản lý có thêm phần [[Tỷ lệ hoàn]] ở màn Hoàn hàng.

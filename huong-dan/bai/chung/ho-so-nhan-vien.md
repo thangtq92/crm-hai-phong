@@ -133,11 +133,28 @@ Mỗi tệp tối đa {{loi/crm/kho_tep.py:TOI_MB}} MB. Tệp nặng hơn thì C
 
 1. Mở hồ sơ, bấm nút ba gạch, chọn [[Ghi nghỉ việc]].
 2. Nhập ngày làm việc cuối và lý do. Người đó đang quản lý ai thì chọn người thay.
-3. Mở mục Việc cần làm, làm lần lượt: thu thiết bị, khóa tài khoản, bàn giao.
+3. Mở mục Việc cần làm, làm lần lượt: thu thiết bị, khóa tài khoản, bàn giao. Còn thiết bị chưa ghi trả thì chưa đánh dấu xong việc thu thiết bị được. Tài khoản còn mở thì chưa đánh dấu xong việc khóa tài khoản được.
 
 :::luu-y
 Ghi nghỉ việc chưa khóa tài khoản CRM. Phải khóa tài khoản và giao lại khách trong ngày làm việc cuối.
 :::
+
+### Ghi nhầm nghỉ việc, hoặc người cũ quay lại
+
+Mở hồ sơ ở nhóm đã nghỉ, bấm nút ba gạch, chọn [[Ghi đi làm lại]].
+
+:::hinh ns-di-lam-lai Chọn ngày đi làm lại
+ngay | [[Đi làm lại từ ngày]] | Ngày đầu tiên người đó làm trở lại.
+nham | Ba cách CRM tính | CRM tự chọn theo ngày bạn vừa điền.
+luu | Lưu | Lưu xong thì xem lại người quản lý và mở khóa tài khoản CRM.
+:::
+
+- Ghi nhầm thì chọn ngày liền sau ngày làm cuối. CRM coi như chưa nghỉ.
+- Nghỉ trong {{trung_tam/ns_ho_so.py:NGHI_NGAN}} ngày thì khoảng giữa thành nghỉ không lương, ngày vào làm giữ nguyên.
+- Nghỉ lâu hơn thì tính là đợt làm mới. Ngày vào làm đổi theo ngày bạn chọn.
+- Tháng có ngày đi làm lại đã chốt công thì mở chốt trước.
+- Nghỉ lâu mà còn tháng đi làm chưa chốt công thì chốt tháng đó trước.
+- Vị trí kiêm nhiệm đã kết thúc lúc nghỉ. Còn làm thì thêm lại.
 
 :::do
 Ô Cần xử lý không còn dòng nào quá hạn.

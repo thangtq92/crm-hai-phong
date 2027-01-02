@@ -4,7 +4,7 @@ hoi: Tiền quảng cáo có đang đẻ ra lãi không?
 tom: Gắn khách, đơn về đúng chiến dịch rồi so chi phí với doanh thu đã trừ hoàn.
 ai: marketing, quanly, giam_doc
 man: mkt-quang-cao
-tep: loi/crm/mkt_quang_cao.py, loi/web/js/mkt-quang-cao.js
+tep: loi/crm/mkt_quang_cao.py, loi/web/js/mkt-quang-cao.js, loi/crm/mkt_sheet.py, loi/crm/quyen.py
 tiep: tang-tat-len-camp, doc-ads-theo-ma, vi-sao-so-khac-nhau
 ---
 Nhiều khách nhắn tin chưa chắc đã có lãi. Màn Quảng cáo ghép tiền chi với khách, đơn, doanh thu có sẵn trong CRM, rồi cho biết từng chiến dịch (gọi tắt là camp) đang lãi hay lỗ.
@@ -42,7 +42,9 @@ tien | Số tiền | Ghi đúng số đã tiêu. Để trống rồi lưu là x�
 luu | [[Lưu]] | Lưu một lần cho mọi camp.
 :::
 
-Đang ghi chi phí ở Google Sheet thì bấm [[Nạp chi từ Sheet]], khỏi gõ lại.
+Đang ghi chi phí ở Google Sheet thì bấm [[Nạp chi từ Sheet]], khỏi gõ lại. Bảng cần ba cột: Ngày, Mã camp hoặc Tên chiến dịch, Chi phí. CRM cho xem trước rồi mới nạp. Số đã nhập tay thì giữ nguyên.
+
+Số do người khác nhập thì chỉ người có quyền [[Xem chi phí, lợi nhuận quảng cáo]] sửa được.
 
 ## Bước 3: Đọc kết quả
 

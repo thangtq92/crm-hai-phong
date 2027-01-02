@@ -295,6 +295,8 @@ Bấm [[Tự sửa lỗi]] trước, rồi đọc kết quả:
 - [[Chưa xong, lát nữa bấm lại]]: chờ một lúc rồi thử lại.
 - [[Cần sửa mã, đã xếp hàng chờ]]: phải có người sửa phần mềm. Báo người phụ trách kỹ thuật.
 
+Mỗi lần bấm, CRM xét nhiều nhất 100 lỗi. Nhiều hơn thì lọc từng dự án rồi bấm. Lỗi không cần sửa thì bấm vào tên lỗi, chọn [[Bỏ qua lỗi này]]. Bỏ qua nhầm thì mở lỗi đó ở thẻ Bỏ qua, bấm [[Mở lại]].
+
 Số lỗi phần mềm ở ô [[Chưa sửa]] khi xem tất cả dự án bằng số ở dòng Lỗi phần mềm chưa sửa của Sức khỏe hệ thống. Nhiều lỗi quá thì danh sách hiện 500 dòng cần xem trước và ghi rõ tổng số lỗi.
 
 Lỗi được giữ {{trung_tam/so_loi.py:GIU}} ngày. Lỗi đã sửa mà gặp lại thì tự quay về danh sách chưa sửa.

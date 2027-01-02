@@ -4,7 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong mười mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: du_an/msmile/web/js/chung-ms.js, loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/web/js/don-no.js, loi/crm/don_no.py, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js, loi/crm/nguon/pancake.py
+tep: du_an/msmile/web/js/chung-ms.js, loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/web/js/don-no.js, loi/crm/don_no.py, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js, loi/crm/nguon/pancake.py, loi/crm/quyen.py, loi/crm/api_don_loat.py, loi/crm/api_don.py
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -37,9 +37,50 @@ Xem cột [[Thu COD]], đó là số tiền còn phải thu khi giao.
 - Ghi [[Chưa rõ]] là CRM chưa có số tiền. Hỏi lại trước khi báo khách, đừng hiểu là không phải thu.
 - Dòng nhỏ ghi Tổng là tiền cả đơn, chỉ hiện khi khác số phải thu. Bấm chữ Thu COD ở đầu cột để xếp đơn theo số phải thu.
 
+## Đổi bước của đơn
+
+Đơn đi theo thứ tự Chờ giao, Đang giao, Giao thành công. Bấm nút việc nên làm trên dòng, hoặc nút ba chấm để chọn bước khác.
+
+- Hủy hoặc hoàn thì phải ghi lý do. Đơn đã hủy, đã hoàn thì không ghi thu tiền được.
+- Bấm nhầm thì người có quyền [[Sửa đơn đã xong]] đưa đơn lùi lại từng bước, có ghi lý do. Bỏ ghi nhận đã thu tiền cũng cần quyền này.
+- Đơn của POS Cake thì bước giao hàng do POS Cake quyết, CRM tự cập nhật theo.
+
+Muốn gửi hàng cho hãng ngay trên CRM thì xem [Gửi đơn cho hãng vận chuyển](gui-don-hang-van-chuyen).
+
+## Sửa đơn đã lên
+
+Khách đổi size, đổi địa chỉ thì không cần hủy đơn. Mở nút ba chấm của đơn, chọn [[Sửa đơn]].
+
+:::hinh don-sua Sửa đơn còn chờ giao
+dc | Người nhận, địa chỉ | Sửa được tới khi đơn giao xong.
+gia | Giá và số lượng | Chỉ sửa khi đơn còn chờ giao.
+tt | Cách thanh toán | Đã ghi thu tiền thì bỏ ghi thu trước.
+mon | Món trong đơn | Đổi màu, size hoặc thêm món.
+tong | Tổng tiền mới | CRM tính lại. Đọc lại con số này cho khách nghe.
+luu | [[Lưu đơn]] | Lịch sử ghi rõ ai sửa gì.
+:::
+
+| Đơn đang ở | Nút trong ba chấm | Sửa được gì |
+|---|---|---|
+| Chờ giao, chưa có mã vận đơn | [[Sửa đơn]] | Món, giá, phí, cách trả tiền, người nhận, ngày hẹn, ghi chú |
+| Đang giao | [[Sửa thông tin giao]] | Người nhận, địa chỉ, ngày hẹn, ghi chú |
+| Giao thành công | [[Sửa ngày nhận]] | Chỉ ngày khách nhận, cần quyền [[Sửa đơn đã xong]] |
+
+Đơn đổi hàng và đơn cũ nạp vào thì không sửa món và tiền ở đây. Ở dự án nối POS Cake, hai dòng cuối bảng do POS Cake quyết nên không có nút. Đơn đã có mã vận đơn thì hủy vận đơn ở POS Cake trước rồi mới sửa. Đơn lấy từ POS Cake mà dự án chưa bật đẩy đơn thì sửa ở POS Cake.
+
 ## Xử lý nhiều đơn một lần
 
 Tích ô vuông đầu dòng. Thanh nút hiện ngay trên bảng, thay chỗ hàng nút việc cần làm, và đứng yên khi cuộn. Trên điện thoại bấm [[Chọn]] trước, thanh nút nằm ở cuối màn. Xong thì bấm dấu x để bỏ chọn.
+
+:::hinh don-viec-loat Thanh nút hiện khi đã tích đơn
+chon | Ô chọn | Tích từng đơn. Xem lại số đơn ở chữ Đã chọn trước khi bấm.
+ca | [[Chọn cả trang]] | Tích mọi đơn đang hiện.
+gui | [[Gửi vận chuyển]] | Dự án đẩy đơn sang POS Cake thì gửi thẳng cho hãng. Dự án khác thì ghi tên hãng, dán mã vận đơn. Bên cạnh là [[Đã giao]] và [[Đã thu tiền]].
+huy | [[Hủy đơn]] | Một lý do dùng chung cho cả lượt.
+xoa | [[Xóa đơn tạo nhầm]] | Nằm trong nút [[Khác]], cần quyền [[Xóa khách]].
+:::
+
+Mỗi lượt tối đa {{loi/crm/api_don_loat.py:TOI_DA}} đơn. Chỉ xóa được đơn lên ở CRM, còn chờ giao, chưa thu tiền, chưa có mã vận đơn. Đơn đổi hàng, đơn có phiếu duyệt giảm giá thì chỉ hủy được. Làm xong nếu thấy nút [[Hoàn tác]] thì bấm ngay khi lỡ tay.
 
 Dự án lấy đơn từ POS Cake mà chưa bật đẩy đơn thì các nút này chỉ làm được với đơn lên ở CRM. Đơn của POS Cake được bỏ qua, CRM ghi rõ từng số đơn và lý do trước khi bạn xác nhận. Đơn thu hộ đang chờ sang POS Cake thì chưa ghi [[Đã thu tiền]] được, để khách không bị đòi tiền hai lần.
 
@@ -121,6 +162,15 @@ Tệp nào tải về cũng có thêm trang [[Nguồn tệp]], ghi [[Người xu
 Không thấy nút là vai trò của bạn chưa được bật quyền xuất. Với danh sách khách, chỉ Chủ hệ thống bật được.
 
 ## Tỉnh nào nên gửi hãng nào
+
+Tab [[Phân tích]] trong Báo cáo trả lời những câu cần ghép nhiều số, như mã nào hay hoàn ở tỉnh nào.
+
+:::hinh bc-phan-tich Chọn một câu hỏi có sẵn, hoặc tự ghép bảng
+lam | [[Nên làm gì]] | Việc rút ra từ số, đọc trước khi xem bảng.
+bc | Chọn báo cáo | Các báo cáo dựng sẵn.
+chinh | [[Tự chỉnh]] | Tự chọn hàng, cột, số cần xem.
+bang | Bảng số | Bấm tên cột để xếp lại.
+:::
 
 Dự án nối POS Cake và có màn Báo cáo thì vào mục [[Phân tích]], chọn báo cáo [[Hãng nào hợp tỉnh nào]]. Phần đầu so các hãng ở từng tỉnh: tỷ lệ hoàn, số ngày từ lúc gửi tới lúc khách nhận, phí trả hãng. Phí chỉ hiện với người được xem số cả đội. Các báo cáo theo tỉnh ở mục này đều gộp tên tỉnh cũ vào 34 tỉnh mới.
 

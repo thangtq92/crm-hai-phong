@@ -96,7 +96,7 @@ Dự án nào chưa cần xem thì tắt ở [[Dự án được xét]]. Dự á
 
 ## Xem văn phòng đang làm gì
 
-Màn Văn phòng vẽ cả công ty nhìn từ trên cao: ai đang làm, đang ở phòng nào, phối hợp với ai. Có đơn mới thì số tiền nổi lên ở phòng Sale.
+Màn Văn phòng vẽ cả công ty nhìn từ trên cao: ai đang làm, đang ở phòng nào, phối hợp với ai. Có đơn mới thì số tiền nổi lên ở phòng Sale. Chủ hệ thống, Giám đốc và Kế toán mở được màn này. Giám đốc và Kế toán chỉ thấy số của dự án mình tham gia.
 
 Mỗi người đứng ở đâu là theo việc đang làm trên CRM:
 

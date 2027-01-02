@@ -28,7 +28,7 @@ tt | [[Đề xuất]] | Mới là ý của đội, khách chưa xác nhận.
 
 Đã có sẵn tài liệu đủ các phần thì không phải dán từng phần. Bấm [[Nạp một lần]], dán cả tài liệu hoặc chọn tệp chữ. CRM chia theo tên phần, đưa dòng ghi nguồn sang ô [[Nguồn]] và cho xem trước. Phần đang có chữ khác thì phải tự tích mới thay. Phần đã chốt thì giữ nguyên.
 
-Người viết không tự chốt bài của mình, trừ khi đã có người phía khách xác nhận. Sửa phần đã chốt phải ghi lý do, và phần đó quay về [[Đề xuất]]. Bản cũ vẫn còn để so lại.
+Chưa ghi nguồn thì chưa chốt được. Người viết không tự chốt bài của mình, trừ khi đã có người phía khách xác nhận. Sửa phần đã chốt phải ghi lý do, và phần đó quay về [[Đề xuất]]. Bản cũ vẫn còn để so lại.
 
 :::luu-y
 Bản cho AI đã giấu số điện thoại, email và tên người phía khách. Số tiền bạn tự gõ thì vẫn còn, nên đọc lại trước khi dán ra ngoài.
@@ -71,7 +71,7 @@ Ai mở được Hồ sơ dự án đều thấy các tệp này, nên hợp đ�
 
 ## Khách có thấy không
 
-Mặc định là không. Quản lý hoặc điều phối bấm [[Cho khách thấy]] ở từng phần Master Context đã chốt thì khách mới thấy phần đó. Gói, kênh, mục tiêu, tài liệu hiện chưa đưa ra cổng của khách.
+Mặc định là không. Quản lý hoặc điều phối bấm [[Cho khách thấy]] ở từng phần Master Context đã chốt thì khách mới thấy phần đó. Người không có quyền chia mà sửa phần khách đang thấy thì phần đó tự về nội bộ, chờ quản lý chốt và chia lại. Gói, kênh, mục tiêu, tài liệu hiện chưa đưa ra cổng của khách.
 
 :::do
 Người mới vào dự án đọc hồ sơ trong 15 phút là trả lời được: khách bán gì, cho ai, và điều gì không được nói.
