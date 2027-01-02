@@ -28,6 +28,7 @@
   App.oDon = {
     ve: o,
     tai: async (cho, q) => {
+      if (!cho.dataset.ganChenh) { cho.dataset.ganChenh = 1; on(cho, 'click', '[data-chenh]', () => { if (so.d) xemChenh(so.d); else so.lai?.(); }); }
       const { status: _, trang: _t, ...loc } = q, khoa = JSON.stringify(loc), l = ++luot, hien = () => { const b = $('[data-chenh]', cho); if (b) b.outerHTML = String(o()); };
       if (so.khoa !== khoa) { so = { khoa }; hien(); }
       let d = null; try { d = await api.get('/api/don/chenh_giam', loc); } catch { /* ô hiện dấu gạch, bấm để thử lại */ }
@@ -35,7 +36,6 @@
       so = { khoa, d, lai: () => App.oDon.tai(cho, q) }; hien();
     },
   };
-  on(document, 'click', '[data-chenh]', () => { if (so.d) xemChenh(so.d); else so.lai?.(); });
 
   App.doiHang = async (don, xong) => {
     let x, len;
