@@ -424,7 +424,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T09:35"
    }
   ],
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
@@ -435,7 +435,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tôi cần sâu hơn về các con số vận hành của hệ thống, hiệu quả agent, phân chia việc và báo cáo thực hiện, các kiến thức học nạp được trên số liệu thật, cấm giả dối qua mặt tôi",
   "phieu": {
    "muc_tieu": "Nhìn thấy số thật về đội, agent, chia việc, bài học, kèm bằng chứng và chỗ thiếu bằng chứng",
@@ -460,7 +460,7 @@
   "giai_phap": "Đếm tệp, dòng không đọc được và báo đầu màn. Không có nguồn thì ghi Chưa có số. Phần trăm luôn kèm khoảng giờ và số lượt.",
   "ban": "13.6",
   "loai_vd": "loi",
-  "phat_sinh": "CRM chỉ đọc Sổ của bản đang chạy nên số khác mẫu đã xem, mẫu đọc mọi nhánh.",
+  "phat_sinh": "Lên trang chính cùng bản 13.8, giờ ghi là lúc thấy CRM chạy bản đó.",
   "bai_hoc": "kn-nguon-hong-phai-noi-thieu",
   "agent": [
    {
@@ -473,7 +473,8 @@
     "viec": "tính tay lại số, thử quyền, nguồn hỏng",
     "ket_qua": "vòng một 6 lỗi, vòng hai đạt"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T09:35"
  },
  {
   "id": "lc-0201-hoi-du-an-tat",
@@ -618,7 +619,7 @@
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "13.6",
   "duyet": [
    "YC-221"
@@ -653,14 +654,14 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T09:35"
    }
   ],
   "ket_qua": "Lượt tính sẵn gặp mốc chăm cần gộp thì bỏ qua màn đó. Người mở Dashboard từ trước vẫn không bị lỗi này.",
   "van_de": "Kết nối chỉ đọc mà Dashboard cần gộp mốc trước khi đếm, nên báo lỗi 50 lần.",
   "giai_phap": "Nhận ra lỗi chỉ đọc và đếm riêng. Lỗi khác vẫn ghi.",
   "loai_vd": "loi",
-  "phat_sinh": "Không có",
+  "phat_sinh": "Lên trang chính cùng bản 13.8, giờ ghi là lúc thấy CRM chạy bản đó.",
   "bai_hoc": "Không có bài mới",
   "agent": [
    {
@@ -669,7 +670,8 @@
     "ket_qua": "đạt, nhóm tang_toc 22/22 ở An Cung"
    }
   ],
-  "viec_nho": "Phiên điều phối tự viết vì chỉ sửa một hàm trong một tệp mã và thêm hai phép kiểm, người kiểm là agent khác"
+  "viec_nho": "Phiên điều phối tự viết vì chỉ sửa một hàm trong một tệp mã và thêm hai phép kiểm, người kiểm là agent khác",
+  "xong_luc": "2027-01-02T09:35"
  },
  {
   "id": "lc-0201-kiem-khoa-chap-chon",
