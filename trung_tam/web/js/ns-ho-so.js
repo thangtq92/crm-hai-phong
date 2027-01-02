@@ -214,7 +214,7 @@
       luu: async f => {
         const gui = ds.filter(t => f['p' + t.id]).map(t => ({ tai_khoan_id: t.id, phong_id: +f['p' + t.id], ngay_vao: f['v' + t.id] }));
         if (!gui.length) throw new Error('Chọn phòng cho ít nhất một người');
-        const kq = await api.post(A + '/tu-tai-khoan', { ds: gui }); NS.bo(); App.toast(`Đã tạo ${kq.so} hồ sơ`); App.lamMoi();
+        const kq = await api.post(A + '/tu-tai-khoan', { ds: gui }); NS.bo(); baoThem(`Đã tạo ${kq.so} hồ sơ`, kq.bao); App.lamMoi();
       },
     });
   };

@@ -47,7 +47,7 @@ can | [[Cần bổ sung]] | Ngày thiếu giờ thì gửi đơn được ngay t
 dung | [[Tạm dừng]] | Dùng khi ra ngoài giữa ca.
 ra | [[Kết thúc làm việc]] | Bấm khi về.
 can | [[Cần bổ sung]] | Xem chỗ này trước. Đây là những ngày thiếu giờ hoặc vắng chưa có đơn.
-tong | Tổng của tháng | Công làm, công hưởng lương, ngày nghỉ, số lần trễ.
+tong | Tổng của tháng | Công làm trên công chuẩn, công hưởng lương, ngày nghỉ, số lần trễ. Vào làm giữa tháng thì công chuẩn đếm từ ngày vào làm.
 ngay | Ngày thiếu giờ | Dấu hỏi là thiếu giờ. Bấm vào ngày để xem chi tiết và gửi đơn.
 :::
 

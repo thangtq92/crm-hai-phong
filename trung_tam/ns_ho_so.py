@@ -423,6 +423,8 @@ def luu(x):
                 kiem = KN.them_nhieu(d, N.nhan_vien(id_), b['kiem'])
         n = N.nhan_vien(id_)
     DT.bao_tinh_lai(x, lai)
+    if not cu or 'ngay_vao' in o:
+        bao += SO.nhac_chot(n)
     nen.nhat_ky(x.user['id'], 'Sửa hồ sơ nhân viên' if cu else 'Thêm nhân viên', _ai(n) + (': ' + ', '.join(TEN_COT[k] for k in o) if cu else f". Kiêm nhiệm {'; '.join(kiem)}" if kiem else ''))
     return {'id': id_, 'ma': n['ma'], 'bao': bao}
 
@@ -442,7 +444,7 @@ def sua_toi(x):
 @route('POST', '/tt/api/ns/ho-so/tu-tai-khoan', vai=HR)
 def tu_tai_khoan(x):
     """{ds: [{tai_khoan_id, phong_id, ngay_vao}]}. Không sinh việc nhận người vì những người này đang làm sẵn rồi."""
-    ds, luc, ten = x.body.get('ds'), N.gio().isoformat(), []
+    ds, luc, ten, moi = x.body.get('ds'), N.gio().isoformat(), [], []  # moi: [(tên, ngày vào)]
     if not isinstance(ds, list) or not ds or len(ds) > 200 or not all(isinstance(i, dict) for i in ds):
         raise Loi('Chọn ít nhất một tài khoản')
     with N.ghi() as d:
@@ -459,9 +461,12 @@ def tu_tai_khoan(x):
             except Loi as e:
                 raise Loi(f"{t['ten']}: {e.msg[0].lower()}{e.msg[1:]}", e.code) from None
             nen.chen(d, 'nhan_vien', o | {'ma': _ma_moi(), 'tao': luc, 'sua': luc})
+            moi.append((t['ten'], o['ngay_vao']))
             ten.append(t['ten'])
     nen.nhat_ky(x.user['id'], 'Tạo hồ sơ từ tài khoản', f"{len(ten)} người: {', '.join(ten)}")
-    return {'so': len(ten)}
+    chot = N.db().execute('SELECT MAX(thang) FROM chot').fetchone()[0] or ''
+    vuong = [t for t, vao in moi if vao[:7] <= chot]
+    return {'so': len(ten), 'bao': [f"{len(vuong)} người có ngày vào làm thuộc tháng đã chốt công: {', '.join(vuong[:5])}. Xem dòng báo thiếu công ở Bảng lương"] if vuong else []}
 
 
 # ---------- Nghỉ việc, đi làm lại ----------
@@ -719,4 +724,5 @@ def luu_phong(x):
 
 from . import ns_chuc_danh as CD  # noqa: E402
 from . import ns_kiem_nhiem as KN  # noqa: E402
+from . import ns_luong_soat as SO  # noqa: E402
 from . import ns_tep as TEP  # noqa: E402  để cuối vì ba tệp này dùng lại các hàm kiểm dữ liệu ở trên
