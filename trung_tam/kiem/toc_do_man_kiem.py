@@ -139,26 +139,47 @@ with open(hieu_nang.__file__, encoding='utf-8') as f:
 
 # ---------- Văn phòng Agent ----------
 GIA = r"""
-const fs = require('fs'), vm = require('vm'), [tep, ma] = process.argv.slice(2);
+const fs = require('fs'), vm = require('vm'), [tep, ma, vai, loi] = process.argv.slice(2);
 const chu = v => v instanceof Array ? v.map(chu).join('') : v == null || v === false || typeof v === 'function' ? '' : String(v);
 let man, nhip = 0, ba = 0; const el = { innerHTML: '' }, nut = { innerHTML: '', scrollIntoView() { } };
 const w = { console, Promise, Object, Array, String, Error, html: (s, ...v) => s.reduce((a, t, i) => a + t + (i < v.length ? chu(v[i]) : ''), ''), ve: (e, t) => { e.innerHTML = chu(t); }, icon: () => '', $: () => nut, on() { }, plVa: (e, t) => { e.innerHTML = chu(t); }, plMat: () => '', plLuc() { }, plHoi() { nhip++; },
   PLT: { css: async () => { }, js: async () => { ba++; throw new Error('3D'); }, anh: async () => { ba++; } }, VP: {},
-  App: { pages: { 'phong-lap-trinh': { ten: 'Phòng Công nghệ' }, 'phong-media': { ten: 'Phòng Media' } }, duocVao: i => i === 'phong-media', page: (m, k) => { man = k; } },
-  api: { _goi: async () => { if (ma !== '200') throw Object.assign(new Error('Bạn không có quyền'), { ma: +ma }); return { dau: 'x', phong: [] }; } } };
+  App: { me: { vai }, pages: { 'phong-lap-trinh': { ten: 'Phòng Công nghệ' }, 'phong-media': { ten: 'Phòng Media' } }, duocVao: i => i === 'phong-media', page: (m, k) => { man = k; } },
+  api: { _goi: async () => { if (ma !== '200') throw Object.assign(new Error(loi || 'Bạn không có quyền'), { ma: +ma }); return { dau: 'x', phong: [] }; } } };
 w.window = w; vm.runInContext(fs.readFileSync(tep, 'utf8'), vm.createContext(w));
 man.render(el).then(() => new Promise(r => setTimeout(r, 20))).then(() => console.log(JSON.stringify({ chu: el.innerHTML, nhip, ba })), e => console.log(JSON.stringify({ loi: e.message })));
 """
 
 
-def man(ma):
-    r = subprocess.run(['node', '-', os.path.join(GOC, 'trung_tam', 'web', 'js', 'van-phong-ai.js'), ma], input=GIA, capture_output=True, text=True, encoding='utf-8', timeout=60)
+def man(ma, vai='lanh_dao', loi=''):
+    r = subprocess.run(['node', '-', os.path.join(GOC, 'trung_tam', 'web', 'js', 'van-phong-ai.js'), ma, vai, loi], input=GIA, capture_output=True, text=True, encoding='utf-8', timeout=60)
     return json.loads(r.stdout) if r.returncode == 0 and r.stdout else {'loi': r.stderr}
 
 
 k = man('403')
 kt('thiếu quyền ở nguồn số: màn vẫn mở, nói rõ không có quyền ở phần đó', 'Văn phòng Agent' in k.get('chu', '') and 'không có quyền' in k['chu'], k)
 kt('thiếu quyền: chỉ hiện phòng vào được, không hỏi nhịp, không tải phần 3D', 'Phòng Media' in k.get('chu', '') and 'Phòng Công nghệ' not in k['chu'] and (k['nhip'], k['ba']) == (0, 0), k)
+kt('người quản trị khác vẫn được chỉ hỏi Chủ hệ thống', 'hỏi Chủ hệ thống' in k.get('chu', ''), k)
+# Chủ hệ thống không nằm trong danh sách giao việc cho Claude: nói tên người xem được, không bảo hỏi Chủ hệ thống
+from trung_tam import pl_dau_vao, so_yeu_cau  # noqa: E402
+for i, (ten, tk, vai, mo) in enumerate((('Chủ Một', so_yeu_cau.NGUOI_XEM[0], 'chu', 1), ('Chủ Hai', 'chuhai', 'chu', 1), ('Người Khóa', so_yeu_cau.NGUOI_XEM[0] + '@cu', 'chu', 0))):
+    db.execute('DELETE FROM tai_khoan WHERE ten_dang_nhap=?', (tk,))
+    nen.chen(db, 'tai_khoan', {'id': 900 + i, 'ten': ten, 'ten_dang_nhap': tk, 'mk': 'x', 'vai_he_thong': vai, 'hoat_dong': mo, 'tao': 'x'})
+
+
+def tu_choi(vai, tk):
+    try:
+        pl_dau_vao._quyen(types.SimpleNamespace(user={'id': 901, 'vai_he_thong': vai, 'ten_dang_nhap': tk}))
+    except nen.Loi as e:
+        return e.code, e.msg
+    return 200, ''
+
+
+r = tu_choi('chu', 'chuhai')
+kt('máy chủ nói đúng ai xem được, không kể người đã khóa', r[0] == 403 and 'Chủ Một' in r[1] and 'Chủ Hai' not in r[1] and 'Người Khóa' not in r[1], r)
+kt('người không phải Chủ hệ thống thì không lộ tên', (q := tu_choi('lanh_dao', 'gd'))[0] == 403 and 'Chủ Một' not in q[1], q)
+k = man('403', 'chu', r[1])
+kt('Chủ hệ thống thấy tên người xem được, không bị bảo hỏi Chủ hệ thống', 'Chủ Một' in k.get('chu', '') and 'hỏi Chủ hệ thống' not in k['chu'], k)
 k = man('200')
 kt('đủ quyền thì như cũ', k.get('nhip') == 1 and 'không có quyền' not in k['chu'], k)
 kt('lỗi khác 403 vẫn báo như cũ để bấm Thử lại', man('502').get('loi'))

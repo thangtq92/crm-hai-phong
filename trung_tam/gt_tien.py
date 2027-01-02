@@ -134,7 +134,7 @@ def ghi_hoan(uid, b):
 
 
 def doi_tt(uid, b):
-    """{ids, viec: duyet|bo_duyet|tra|bo_tra, ngay: ngày trả}. Cả lượt cùng xong hoặc cùng không."""
+    """{ids, viec: duyet|bo_duyet|tra|bo_tra, ngay: ngày trả, chac}. Cả lượt cùng xong hoặc cùng không. chac: câu cảnh báo ở lời 409 khi bỏ ghi đã trả, xem _thanh_khong_tinh."""
     ids, viec = b.get('ids'), b.get('viec')
     if not isinstance(ids, list) or not 0 < len(ids) <= 200 or not isinstance(viec, str) or viec not in BUOC:
         raise Loi('Chọn từ 1 đến 200 khoản')
@@ -152,9 +152,24 @@ def doi_tt(uid, b):
         if viec == 'tra':
             o |= {'tra_ngay': _ngay_tra(d, ds, ids, hoi, b), 'tra_boi': uid}
         d.execute(f"UPDATE gt_khoan SET {','.join(c + '=?' for c in o)} WHERE id IN({hoi})", [*o.values(), *ids])
+        mat = _thanh_khong_tinh(d, ids, hoi, b.get('chac')) if viec == 'bo_tra' else []
         nhat_ky(uid, ten, f"{len(ids)} khoản, thực nhận {sum(k['thuc_nhan'] for k in ds)}đ" + (f", ngày {o['tra_ngay']}" if viec == 'tra' else '') + f". Số: {', '.join(map(str, ids))}"
-                + (f". Người ghi hoặc duyệt tự ghi đã trả khoản {', '.join(map(str, mot_minh))} vì không còn Chủ hệ thống nào khác chưa ghi, chưa duyệt khoản đó" if mot_minh else ''))
+                + (f". Người ghi hoặc duyệt tự ghi đã trả khoản {', '.join(map(str, mot_minh))} vì không còn Chủ hệ thống nào khác chưa ghi, chưa duyệt khoản đó" if mot_minh else '')
+                + (f". Thành Không tính: {', '.join(map(str, mat))}" if mat else ''))
     return {'so': len(ids), 'thuc_nhan': sum(k['thuc_nhan'] for k in ds)}
+
+
+def _thanh_khong_tinh(d, ids, hoi, chac):
+    """Gọi sau khi đã ghi, trong cùng giao dịch: khoản nào vừa mất dấu đã trả mà thu sau ngày chấm dứt thì thành Không tính, kể cả khoản hoàn của nó.
+    Không ghi đã trả lại được nên phải xác nhận: chac là đúng câu cảnh báo người bấm vừa đọc. Chưa có, hoặc câu đã khác, thì bỏ cả lượt và trả câu lúc này."""
+    ds = rows(d.execute(f'SELECT n.id,n.thuc_nhan,p.ten,p.ngay_het FROM gt_khoan n JOIN gt_dt p ON p.id=n.dt_id WHERE (n.id IN({hoi}) OR n.goc_id IN({hoi})) AND {G.KHONG_TINH} ORDER BY n.id', (*ids, *ids)))
+    if ds:
+        so, tien = ', '.join(str(k['id']) for k in ds[:10]) + (f' và {len(ds) - 10} khoản khác' if len(ds) > 10 else ''), f"{sum(k['thuc_nhan'] for k in ds):,}".replace(',', '.')
+        ben = '; '.join(sorted({f"{k['ten']} chấm dứt hợp đồng ngày {_vn(k['ngay_het'])}" for k in ds}))
+        cau = f'Khoản số {so} thu sau ngày đối tác chấm dứt hợp đồng ({ben}). Bỏ ghi đã trả thì thành Không tính: {tien}đ thôi nằm trong Đã trả, và không ghi đã trả lại được nữa'
+        if chac != cau:
+            raise Loi(cau, 409)
+    return [k['id'] for k in ds]
 
 
 def nguoi_tra(d):
@@ -241,16 +256,18 @@ def ds_khoan(d, q, uid=0):
 
 
 def bang_thang(d, q):
-    """Tệp Excel cho kế toán. gom=1: mỗi đối tác một dòng; không thì mỗi khoản một dòng."""
+    """Tệp Excel cho kế toán. gom=1: mỗi đối tác một dòng, mọi cột chỉ cộng khoản được tính, khoản Không tính có cột riêng ở cuối; không thì mỗi khoản một dòng."""
     thang, theo, gom = thang_dung(q.get('thang')), q.get('theo') or 'thu', q.get('gom') == '1'
     if not thang:
         raise Loi('Chọn tháng')
     dk, ts = _loc({'thang': thang, 'theo': theo})
     ten = f"Hoa hồng giới thiệu {thang[5:]}-{thang[:4]} theo ngày {'trả' if theo == 'tra' else 'thu'}"
     if gom:
-        ds = d.execute(f'SELECT p.ten,p.so_hd,p.ngay_ky,{TONG},COALESCE(SUM(CASE WHEN {G.KHONG_TINH} THEN n.thuc_nhan END),0) kt FROM gt_khoan n JOIN gt_dt p ON p.id=n.dt_id WHERE {dk} GROUP BY p.id ORDER BY p.ten,p.id LIMIT ?', (*ts, DONG_XUAT)).fetchall()
-        n = 10 if any(r['kt'] for r in ds) else 9  # cột Không tính chỉ có khi tháng đó có khoản như vậy
-        return xlsx(ten, [['Đối tác', 'Số hợp đồng', 'Ngày ký', 'Số khoản', 'Doanh số trước VAT', 'Hoa hồng', 'Thuế khấu trừ', 'Thực nhận', 'Đã trả', KHONG][:n], *(list(r)[:n] for r in ds)], (28, 18, 12, 10, 20, 16, 16, 16, 16, 16)[:n])
+        cong = ','.join(f'COALESCE(SUM(CASE WHEN n.kt=0 THEN n.{c} END),0)' for c in ('truoc_vat', 'hoa_hong', 'thue', 'thuc_nhan'))
+        ds = d.execute(f"""SELECT p.ten,p.so_hd,p.ngay_ky,SUM(n.kt=0),{cong},COALESCE(SUM(CASE WHEN n.tt='tra' THEN n.thuc_nhan END),0),COALESCE(SUM(CASE WHEN n.kt=1 THEN n.thuc_nhan END),0),SUM(n.kt) so_kt
+          FROM (SELECT n.*,{G.KHONG_TINH} kt FROM gt_khoan n WHERE {dk}) n JOIN gt_dt p ON p.id=n.dt_id GROUP BY p.id ORDER BY p.ten,p.id LIMIT ?""", (*ts, DONG_XUAT)).fetchall()
+        n = 10 if any(r['so_kt'] for r in ds) else 9  # cột Không tính chỉ có khi tháng đó có khoản như vậy
+        return xlsx(ten, [['Đối tác', 'Số hợp đồng', 'Ngày ký', 'Số khoản', 'Doanh số trước VAT', 'Hoa hồng', 'Thuế khấu trừ', 'Thực nhận', 'Đã trả', KHONG + ', đã loại khỏi các cột trước'][:n], *(list(r)[:n] for r in ds)], (28, 18, 12, 10, 20, 16, 16, 16, 16, 34)[:n])
     ds = d.execute(f"""SELECT n.id,p.ten,p.so_hd,k.ten,n.loai,n.goc_id,n.ngay,n.so_ct,n.truoc_vat,n.vat,n.ty_le,n.hoa_hong,n.ty_thue,n.thue,n.thuc_nhan,n.tt,n.tra_ngay,n.ghi_chu,{G.KHONG_TINH}
       FROM gt_khoan n JOIN gt_khach k ON k.id=n.khach_id JOIN gt_dt p ON p.id=n.dt_id WHERE {dk} ORDER BY p.ten,p.id,n.ngay,n.id LIMIT ?""", (*ts, DONG_XUAT)).fetchall()
     dau = ['Khoản số', 'Đối tác', 'Số hợp đồng', 'Khách', 'Loại', 'Hoàn cho khoản', 'Ngày thu', 'Số phiếu, hóa đơn', 'Trước VAT', 'VAT', 'Tỷ lệ %', 'Hoa hồng', 'Thuế %', 'Thuế khấu trừ', 'Thực nhận', 'Tình trạng', 'Ngày trả', 'Ghi chú']

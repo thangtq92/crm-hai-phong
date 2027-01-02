@@ -16,14 +16,15 @@
 
   /* Người xem không có quyền ở nguồn số: nói rõ ở đúng phần đó, đường sang các phòng họ vào được vẫn hiện */
   const PHONG = ['phong-lap-trinh', 'phong-marketing', 'phong-media', 'phong-quang-cao'];
-  const khongQuyen = () => html`<p class="nhac vang" data-va-cam>${icon('canh')}<span>Bạn không có quyền xem tình trạng của đội agent nên phần này để trống. Cần xem thì hỏi Chủ hệ thống.</span></p>
+  /* Chủ hệ thống cũng có thể không xem được: chỉ người giao việc cho Claude mới xem. Khi đó nói đúng tên máy chủ trả về, không bảo họ đi hỏi chính họ */
+  const khongQuyen = e => html`<p class="nhac vang" data-va-cam>${icon('canh')}<span>Bạn không có quyền xem tình trạng của đội agent nên phần này để trống. ${App.me?.vai === 'chu' ? `${e.message}.` : 'Cần xem thì hỏi Chủ hệ thống.'}</span></p>
     <nav class="pl-sau" aria-label="Các phòng AI">${PHONG.filter(i => App.duocVao(i)).map(i => html`<a href="#${i}"><span><b>${App.pages[i].ten}</b><small>Mở phòng</small></span></a>`)}</nav>`;
 
   App.page('van-phong-ai', {
     ten: 'Văn phòng Agent', icon: 'van_phong',
     async render(el) {
-      let [d] = await Promise.all([api._goi(NGUON).catch(e => { if (e.ma !== 403) throw e; return null; }), PLT.css('ban-do').then(() => PLT.css('van-phong')).then(() => PLT.css('phong-lap-trinh')).then(() => PLT.css('van-phong-ai'))]), S = null, loc = 0;
-      if (!d) return ve(el, html`<div class="dau"><div><h1>Văn phòng Agent</h1></div></div>${khongQuyen()}`);
+      let cam = null, [d] = await Promise.all([api._goi(NGUON).catch(e => { if (e.ma !== 403) throw e; cam = e; return null; }), PLT.css('ban-do').then(() => PLT.css('van-phong')).then(() => PLT.css('phong-lap-trinh')).then(() => PLT.css('van-phong-ai'))]), S = null, loc = 0;
+      if (!d) return ve(el, html`<div class="dau"><div><h1>Văn phòng Agent</h1></div></div>${khongQuyen(cam)}`);
       ve(el, html`<div class="dau"><div><h1>Văn phòng Agent</h1><p data-va-luc></p></div></div><div data-va-luong></div><div data-va-san><div class="khung-cho va-cho"></div></div><div class="va-ds" data-va-ds></div>`);
       const veDs = () => { plVa($('[data-va-luong]', el), luong(d, loc)); plVa($('[data-va-ds]', el), danhSach(d, loc)); }, cho = $('[data-va-san]', el); veDs();
       plHoi(el, NGUON + '/nhip', { dau: d.dau, lay: async () => { d = (await plDoc(NGUON)).d; veDs(); S?.dat(d); return d.dau; }, bao: (tot, luc) => { const o = $('[data-va-luc]', el); if (o) plLuc(o, tot, luc); } });
