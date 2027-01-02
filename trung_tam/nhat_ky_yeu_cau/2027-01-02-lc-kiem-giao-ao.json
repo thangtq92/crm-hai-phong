@@ -552,6 +552,10 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
   ],
@@ -561,12 +565,28 @@
   "nguon_ten": "Claude tự đề xuất",
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi soát số: Dự án đã tắt có tính vào tổng công ty không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "van_de": "Dự án đã tắt có tính vào tổng công ty không?",
-  "giai_phap": "Nên tính phần đã bán trong kỳ và ghi tên dự án tắt, mọi màn như nhau."
+  "giai_phap": "Nên tính phần đã bán trong kỳ và ghi tên dự án tắt, mọi màn như nhau.",
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Dự án đã tắt có tính vào tổng công ty không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên tính phần đã bán trong kỳ và ghi tên dự án tắt, mọi màn như nhau."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "id": "lc-0201-hoi-don-hai-dot-chia",
@@ -578,6 +598,10 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
   ],
@@ -587,12 +611,28 @@
   "nguon_ten": "Claude tự đề xuất",
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi soát số: Khách ở hai đợt chia thì đơn tính cho đợt nào?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "van_de": "Khách ở hai đợt chia thì đơn tính cho đợt nào?",
-  "giai_phap": "Nên tính cho đợt gần nhất trước ngày lên đơn."
+  "giai_phap": "Nên tính cho đợt gần nhất trước ngày lên đơn.",
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Khách ở hai đợt chia thì đơn tính cho đợt nào?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên tính cho đợt gần nhất trước ngày lên đơn."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "id": "lc-0201-hoi-phi-ship-don-huy",
@@ -604,6 +644,10 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
   ],
@@ -613,12 +657,28 @@
   "nguon_ten": "Claude tự đề xuất",
   "ma": "claude/relaxed-einstein-om9900",
   "tk": "lc",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi soát số: Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "van_de": "Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
-  "giai_phap": "Nên tách thành hai số, hiện đang cộng chung."
+  "giai_phap": "Nên tách thành hai số, hiện đang cộng chung.",
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên tách thành hai số, hiện đang cộng chung."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "id": "lc-0201-theo-kieu-san-pham",

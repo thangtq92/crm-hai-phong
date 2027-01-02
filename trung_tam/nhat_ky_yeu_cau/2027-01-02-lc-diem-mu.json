@@ -107,10 +107,10 @@
   "tk": "lc",
   "id": "lc-0201-hoi-khoa-ky-doanh-thu",
   "luc": "2027-01-02T13:20",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi khắc phục điểm mù: Có khóa doanh thu từng tháng không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "loai_vd": "cho",
   "van_de": "Có khóa doanh thu từng tháng không?",
   "giai_phap": "Nên khóa sau ngày 5 tháng sau. Sửa sau khi khóa thì ghi bút toán điều chỉnh, có lý do và người thứ hai duyệt.",
@@ -121,9 +121,29 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
-  ]
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Có khóa doanh thu từng tháng không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên khóa sau ngày 5 tháng sau. Sửa sau khi khóa thì ghi bút toán điều chỉnh, có lý do và người thứ hai duyệt."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "phien": "Cloud 02/01, lc, khắc phục điểm mù",
@@ -135,10 +155,10 @@
   "tk": "lc",
   "id": "lc-0201-hoi-chia-hop-dong",
   "luc": "2027-01-02T13:20",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi khắc phục điểm mù: Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "loai_vd": "quyen",
   "van_de": "Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
   "giai_phap": "Nên không. Chỉ người xem được giá trị mới chia, để không ai gửi con số mình chưa thấy.",
@@ -149,9 +169,29 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
-  ]
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Người không xem được giá trị hợp đồng có được chia hợp đồng đó cho khách không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên không. Chỉ người xem được giá trị mới chia, để không ai gửi con số mình chưa thấy."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "phien": "Cloud 02/01, lc, khắc phục điểm mù",
@@ -163,10 +203,10 @@
   "tk": "lc",
   "id": "lc-0201-hoi-tra-mon-ky-cu",
   "luc": "2027-01-02T13:20",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi khắc phục điểm mù: Khách trả một phần đơn thì trừ doanh số vào tháng nào?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "loai_vd": "cho",
   "van_de": "Khách trả một phần đơn thì trừ doanh số vào tháng nào?",
   "giai_phap": "Nên trừ vào tháng lên đơn, như luật hoàn đang chạy. Tháng đã khóa thì ghi bút toán điều chỉnh.",
@@ -177,9 +217,29 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
-  ]
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Khách trả một phần đơn thì trừ doanh số vào tháng nào?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên trừ vào tháng lên đơn, như luật hoàn đang chạy. Tháng đã khóa thì ghi bút toán điều chỉnh."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "phien": "Cloud 02/01, lc, khắc phục điểm mù",
@@ -191,10 +251,10 @@
   "tk": "lc",
   "id": "lc-0201-hoi-duyet-hoan-tien",
   "luc": "2027-01-02T13:20",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi khắc phục điểm mù: Ai được duyệt hoàn tiền cho khách?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "loai_vd": "quyen",
   "van_de": "Ai được duyệt hoàn tiền cho khách?",
   "giai_phap": "Nên là người có quyền lùi đơn và khác người xin. Nơi chỉ có một người duyệt thì thêm người thứ hai.",
@@ -205,9 +265,29 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
-  ]
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Ai được duyệt hoàn tiền cho khách?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên là người có quyền lùi đơn và khác người xin. Nơi chỉ có một người duyệt thì thêm người thứ hai."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "phien": "Cloud 02/01, lc, khắc phục điểm mù",
@@ -219,10 +299,10 @@
   "tk": "lc",
   "id": "lc-0201-hoi-coc-don-pos",
   "luc": "2027-01-02T13:20",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi khắc phục điểm mù: CRM có đẩy số tiền cọc sang POS Cake không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "loai_vd": "cho",
   "van_de": "CRM có đẩy số tiền cọc sang POS Cake không?",
   "giai_phap": "Nên có, để hãng giao hàng chỉ thu hộ phần còn lại. Không đẩy thì khách bị thu cả phần đã cọc.",
@@ -233,9 +313,29 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
-  ]
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: CRM có đẩy số tiền cọc sang POS Cake không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên có, để hãng giao hàng chỉ thu hộ phần còn lại. Không đẩy thì khách bị thu cả phần đã cọc."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  },
  {
   "phien": "Cloud 02/01, lc, khắc phục điểm mù",
@@ -247,10 +347,10 @@
   "tk": "lc",
   "id": "lc-0201-hoi-khach-bo-coc",
   "luc": "2027-01-02T13:20",
-  "nhom": "tu_van",
-  "tt": "cho_ban",
+  "nhom": "tinh_nang",
+  "tt": "dang",
   "hoi": "Claude đề xuất khi khắc phục điểm mù: Khách bỏ cọc, shop giữ tiền thì có tính doanh số không?",
-  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "ket_qua": "Chủ dự án đồng ý làm theo đề xuất. Đang làm, chưa lên.",
   "loai_vd": "cho",
   "van_de": "Khách bỏ cọc, shop giữ tiền thì có tính doanh số không?",
   "giai_phap": "Nên chưa tính. Tiền để ở dòng riêng cho kế toán xử lý.",
@@ -261,8 +361,28 @@
    },
    {
     "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T13:27"
+   },
+   {
+    "ten": "Viết, kiểm, đưa lên",
     "luc": ""
    }
-  ]
+  ],
+  "phieu": {
+   "muc_tieu": "Một luật thống nhất cho câu hỏi: Khách bỏ cọc, shop giữ tiền thì có tính doanh số không?",
+   "pham_vi": "Mọi màn, báo cáo, API dùng con số hoặc quyền này",
+   "phai": [
+    "Nên chưa tính. Tiền để ở dòng riêng cho kế toán xử lý."
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt khi không có bút toán",
+    "Để hai màn ra hai số khác nhau"
+   ],
+   "xong": [
+    "Có phép kiểm hỏng trước, đạt sau",
+    "Các màn cùng một số"
+   ],
+   "vi_du": "Chủ dự án trả lời: Đồng ý cả chín"
+  }
  }
 ]
