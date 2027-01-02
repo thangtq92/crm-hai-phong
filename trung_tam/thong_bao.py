@@ -78,6 +78,7 @@ LOAI = {
     'viec_chat': ('Chat nội bộ', 'Việc được giao trong chat', 'Lúc được giao, trước hạn 30 phút và khi tới hạn', 'viec', 'vang', 'lam', 'Người nhận việc, người giao', 0),
     'khen': ('Chat nội bộ', 'Có người khen bạn', 'Kèm giá trị công ty và câu họ viết', 'xong', 'tot', 'biet', 'Người được khen', 0),
     'yc_moi': ('Hệ thống', 'Nhân viên gửi yêu cầu vào Sổ yêu cầu', 'Góp ý, báo lỗi, đề xuất đang chờ duyệt', 'chep', 'vang', 'lam', 'Người giao việc cho Claude', 0),
+    'yc_giao': ('Hệ thống', 'Việc đã giao mà đội chưa đọc', 'Việc tự về Chờ đội nhận, hoặc CRM chưa rõ đội đã đọc chưa', 'chep', 'vang', 'lam', 'Người giao việc cho Claude', 0),
     'yc_kq': ('Hệ thống', 'Yêu cầu của bạn được duyệt, không làm, đã xong', 'Kèm lý do khi không làm', 'chep', 'xanh', 'biet', 'Người gửi yêu cầu', 0),
     'ban_len': ('Hệ thống', 'Bản mới đổi phần bạn dùng', 'Mỗi bản nhiều nhất một tin, chỉ khi có màn bạn mở được vừa đổi', 'may', 'xanh', 'biet', 'Người mở được màn vừa đổi ở dự án đó', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
@@ -190,7 +191,7 @@ def nhan_duoc(u):
         kq.append('diem')
     if N.la_hr(u):
         kq.append('hop_dong')
-    return kq + ['nhac_ten', 'viec_chat'] + (['khen'] if loi_khen.bat() else []) + ([] if goi_thue.LA_KHACH else ['yc_kq', 'ban_len'] + ['yc_moi'] * so_yeu_cau.duoc_xem(u)) + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
+    return kq + ['nhac_ten', 'viec_chat'] + (['khen'] if loi_khen.bat() else []) + ([] if goi_thue.LA_KHACH else ['yc_kq', 'ban_len'] + ['yc_moi', 'yc_giao'] * so_yeu_cau.duoc_xem(u)) + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
 
 
 # ---------- Phát tin ----------
@@ -492,11 +493,11 @@ def _don():
 
 
 def _vong():
-    from . import bao_cao_sang, cho_khach, chuyen_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, ns_diem_ghi, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nv
+    from . import bao_cao_sang, cho_khach, chuyen_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, ns_diem_ghi, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nhan, yc_nv
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gio_nghi.bao_gop, gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, viec_ngay.nhac, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, bao_cao_sang.soi, len_ban.soi, noi_chuyen.nhac, hoi_tham.soi, ns_diem_ghi.soi):
+        for viec in (gio_nghi.bao_gop, gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, viec_ngay.nhac, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, bao_cao_sang.soi, len_ban.soi, noi_chuyen.nhac, hoi_tham.soi, ns_diem_ghi.soi, yc_nhan.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

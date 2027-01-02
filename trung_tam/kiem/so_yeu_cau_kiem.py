@@ -1,6 +1,7 @@
 """Kiểm Sổ yêu cầu: ai được xem, dòng nào cũng đủ cột, lọc, thống kê, phân trang, không lộ dữ liệu khách hay khóa.
 Chạy: python -X utf8 -B trung_tam/kiem/so_yeu_cau_kiem.py"""
 import glob
+import datetime as dt
 import json
 import os
 import re
@@ -41,6 +42,10 @@ with May(8741) as m:
     kt('không trùng mã dòng', len(ma) == len(set(ma)), [i for i in ma if ma.count(i) > 1])
     lo = re.findall(r'(?<![\d.])0\d{9}(?!\d)|[\w.+-]+@[\w-]+\.\w+|cshk_\w+|sk-[\w-]{8,}|EAA\w{10,}|gh[po]_\w+|-----BEGIN', tho)
     kt('không có số điện thoại, email, khóa', not lo, lo[:3])
+    # Giờ trong Sổ phải chép từ đồng hồ. Ghi ước chừng thì số thời gian làm việc thành số giả (chủ dự án dặn 02/01/2027). Nới 5 phút cho máy lệch giờ
+    nay = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7, minutes=5)).strftime('%Y-%m-%dT%H:%M')
+    sau = [d['id'] for d in S.doc() if max(d['luc'], d['xong_luc'], *(b.get('luc') or '' for b in d['tien_trinh'])) > nay]
+    kt('không dòng nào ghi giờ ở tương lai', not sau, sau)
     kt('đọc được hết, mới nhất trước', len(S.doc()) == len(ma) and [d['luc'] for d in S.doc()] == sorted((d['luc'] for d in S.doc()), reverse=True))
 
     # ---------- Dòng sai thì bị bắt ----------

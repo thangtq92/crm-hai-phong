@@ -2,7 +2,7 @@
 
 Mặc định TẮT. Chỉ người giao việc cho Claude bật được, phải nhập mật khẩu, vì mỗi phiên tính vào lượt dùng của gói Claude.
 Mỗi phút xem một lần, mỗi lần mở nhiều nhất một phiên, luôn qua yc_giao_doi.giao(). Việc cùng chỗ sửa đi chung một phiên (chỉ mục của pl_nhom.py), chỗ sửa trùng phiên đang chạy thì chờ. Việc chưa rõ chỗ sửa đi một mình một phiên, lúc không có phiên nào chạy.
-Không tự giao: việc mới chép lệnh, việc có phiếu ghi tên tài khoản, việc đã có nhánh, việc từng gọi mà chưa rõ kết quả, việc từng giao, kể cả đã đưa lại vào hàng. Chưa đọc được nhánh trên GitHub thì chờ.
+Không tự giao: việc mới chép lệnh, việc có phiếu ghi tên tài khoản, việc đã có nhánh, việc từng gọi mà chưa rõ kết quả, việc từng giao, kể cả đã đưa lại vào hàng. Riêng việc CRM tự đưa về vì đội không đọc thì tự giao lại đúng một lần (yc_nhan.TU_GIAO). Chưa đọc được nhánh trên GitHub thì chờ.
 Việc CRM tự tạo (kd_tu_giao.py) đi phiên riêng, không chung với việc chủ dự án duyệt: nhánh có việc đó bị chặn gộp tới khi chủ dự án cho lên bản.
 Hết lượt, khóa hỏng, chưa rõ phiên đã mở chưa, hoặc hỏng ba lần liền thì tự tắt và báo chuông một lần. Người bật lại thì mới chạy tiếp."""
 import datetime as dt
@@ -12,7 +12,7 @@ import re
 import threading
 import time
 
-from . import kd_tu_giao as KD, lo_trinh as LT, nen, pl_chia as C, pl_dau_vao as V, pl_git, pl_luong as L, pl_nhom as N, thong_bao, yc_bao, yc_duyet as Y, yc_giao_doi as G, yc_phien_song as PS, yc_quyet as Q, yc_tl_ghi
+from . import kd_tu_giao as KD, lo_trinh as LT, nen, pl_chia as C, pl_dau_vao as V, pl_git, pl_luong as L, pl_nhom as N, thong_bao, yc_bao, yc_duyet as Y, yc_giao_doi as G, yc_nhan, yc_phien_song as PS, yc_quyet as Q, yc_tl_ghi
 from .len_ban import can_mk
 from .nen import Loi, bay_gio, ghi, hom_nay, nhat_ky, route, rows
 
@@ -104,20 +104,19 @@ def cho_giao(hoan=0):
     """[{id, khoa, hoi, uu, doi}] việc tự giao được, việc gấp trước. hoan: bỏ qua việc vừa duyệt chưa đủ bấy nhiêu giây."""
     hoi, cung, bo = Q.cho(), Q.cung_viec(), _co_nguoi()
     moc = (dt.datetime.now() - dt.timedelta(seconds=hoan)).isoformat(timespec='seconds')
-    # từng giao hoặc chép lệnh thì người quyết, kể cả đưa lại vào hàng. Câu của sổ mà đội hỏi lại thì lượt giao trước lần hỏi đó không tính
-    ds = rows(nen.db().execute("""SELECT id,khoa,hoi,uu,doi,tra_dau FROM yc_muc WHERE tt='hang' AND phien='' AND doi<=? AND id IN(SELECT value FROM json_each(?))
-        AND NOT EXISTS(SELECT 1 FROM yc_ls l WHERE l.khoa=yc_muc.khoa AND l.den='gui' AND NOT (l.nguon='so' AND l.id<(SELECT COALESCE(MAX(x.id),0) FROM yc_ls x WHERE x.khoa=l.khoa AND x.den='moi')))
-        ORDER BY uu,doi,id LIMIT ?""", (moc, json.dumps([i for i in _san() if i not in bo]), XET)))
+    # từng giao hoặc chép lệnh thì người quyết, kể cả đưa lại vào hàng. Ngoại lệ: yc_nhan.TU_GIAO
+    ds = rows(nen.db().execute(f"""SELECT id,khoa,hoi,uu,doi,tra_dau FROM yc_muc WHERE tt='hang' AND phien='' AND doi<=? AND id IN(SELECT value FROM json_each(?)) AND {yc_nhan.TU_GIAO}
+        ORDER BY uu,doi,id LIMIT ?""", (moc, json.dumps([i for i in _san() if i not in bo]), moc, XET)))
     # yêu cầu mà đội đang hỏi chủ dự án: đi cùng câu trả lời (_kem). Phiên đang cầm việc đó còn chạy thì nó tự đọc câu trả lời; việc đó đã có nhánh, có phiếu thì người quyết giao ai
     ban = {r['id'] for v in phien_mo().values() for r in v} if cung else set()
     return [r for r in ds if (Q.khop(r, hoi) and r['id'] not in ban and not cung[r['khoa']] - {r['id']} & (ban | bo) if r['khoa'].startswith('so:') else not any(r['id'] in v for v in cung.values()))]
 
 
 def _kem(viec, ids):
-    """Các yêu cầu cùng một việc với câu đã trả lời, chưa giao lần nào: đi chung phiên để không thành hai phiên."""
+    """Các yêu cầu cùng một việc với câu đã trả lời, máy còn được tự giao: đi chung phiên để không thành hai phiên."""
     cung = Q.cung_viec()
     them = {i for v in viec if v['id'] in ids for i in cung.get(v['khoa'], ())} - set(ids) - _co_nguoi()
-    return [r['id'] for r in nen.db().execute("SELECT id FROM yc_muc WHERE tt='hang' AND phien='' AND khoa NOT LIKE ? AND id IN(SELECT value FROM json_each(?)) AND NOT EXISTS(SELECT 1 FROM yc_ls l WHERE l.khoa=yc_muc.khoa AND l.den='gui') ORDER BY id", (KD.DAU + '#%', json.dumps(sorted(them))))]
+    return [r['id'] for r in nen.db().execute(f"SELECT id FROM yc_muc WHERE tt='hang' AND phien='' AND khoa NOT LIKE ? AND id IN(SELECT value FROM json_each(?)) AND {yc_nhan.TU_GIAO} ORDER BY id", (KD.DAU + '#%', json.dumps(sorted(them)), bay_gio()))]
 
 
 def _xep(cm, viec):

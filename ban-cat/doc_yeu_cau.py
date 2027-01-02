@@ -29,6 +29,9 @@ Báo chủ dự án đúng các bước sau, không đoán nội dung việc:
 1. Mở CRM > Quản trị > Kết nối và khóa, phần Khóa đọc yêu cầu: màn ghi rõ máy này bị từ chối vì sao và cách sửa.
 2. Thường gặp nhất là môi trường cloud chưa gắn khóa: trên claude.ai/code mở môi trường của lịch chạy, mục Network secrets, Add secret,
    website crm.haiphongglobal.com, header Authorization, prefix Bearer, value là Khóa đọc yêu cầu tạo ở màn trên.
+   Claude chỉ cho một bí mật mỗi địa chỉ. Đã có dòng crm.haiphongglobal.com thì không bấm Add secret, không xóa dòng đó:
+   bấm bút chì, thêm tiêu đề trên, dán lại đủ mọi khóa đang có vì giá trị cũ bị xóa trống.
+   Phiên Claude không mở biểu mẫu gắn khóa cho địa chỉ đã có khóa: khóa cũ sẽ bị thay mất.
 3. Thử lại bằng lệnh này với --thu.'''
 
 

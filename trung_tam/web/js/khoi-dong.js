@@ -3,7 +3,7 @@
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
 const NHOM_QT = [
-  ['Điều hành', ['tong-quan', 'bao-sang', 'muc-tieu', 'bo-nao', 'ban-do']],
+  ['Điều hành', ['dieu-hanh', 'tong-quan', 'bao-sang', 'van-hanh', 'muc-tieu', 'bo-nao', 'ban-do']],
   ['Trao đổi', ['chat-nb', 'gui-tb', 'van-phong']],
   ['Phòng AI', ['van-phong-ai', 'phong-lap-trinh', 'so-yeu-cau', 'dac-ta', 'lo-trinh', 'cau-truc', 'phong-claude', 'phong-marketing', 'phong-media', 'phong-quang-cao']],
   ['Dự án và khách', ['du-an', 'khach-web', 'khach-thue', 'gioi-thieu']],

@@ -1,6 +1,8 @@
 """Kiểm các chỗ hở hai lần soát bảo mật tìm ra ở phần tự giao đội và câu chủ dự án trả lời: câu trả lời không gắn nhầm câu hỏi, phiên còn sống hay chưa rõ vẫn giữ chỗ, một việc chỉ một phiên.
 Hai phần khác của lần soát: duyệt loạt kèm dấu câu hỏi ở yc_quyet_kiem.py, che mật khẩu ở yc_tu_xa_kiem.py.
 Không gọi mạng: phần gọi Claude được thay. Chạy: python -X utf8 -B trung_tam/kiem/yc_tu_giao_soat_kiem.py"""
+import email.message
+import types
 import datetime as dt
 import os
 import sys
@@ -8,6 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import May  # noqa: E402
 from yc_giao_khung import dung, luc  # noqa: E402
+GOI = types.SimpleNamespace(tieu_de=email.message.Message(), q={})  # lượt gọi không khai phiên nào
 
 with May(0) as m:
     k_ = dung(m)
@@ -22,11 +25,11 @@ with May(0) as m:
     Y.dat(uid, [90101], 'hang')
     Y.dat(uid, [90102], 'loai')
     lui()
-    r = X.tu_xa(None)
+    r = X.tu_xa(GOI)
     kt('1 đúng câu thì đội đọc được cả ba quyết định', {x['so']: x['kq'] for x in r['quyet']} == {'lc-a': 'tra_loi', 'lc-b': 'duyet', 'lc-c': 'khong_lam'} and r['tong'] == 2, r['quyet'])
     for ma in list(so):
         dong(ma, 'Xóa dữ liệu cũ không')
-    r = X.tu_xa(None)
+    r = X.tu_xa(GOI)
     kt('1a đội hỏi câu khác: khóa đọc không trả câu cũ, kể cả trước lần gom', r['quyet'] == [] and r['ds'] == [], r)
     kt('1a máy không tự giao theo quyết định cũ', T.cho_giao() == [])
 

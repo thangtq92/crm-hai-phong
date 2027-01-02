@@ -28,3 +28,9 @@ def luu(ds):
 def them(phien, gui, ds):
     """Gọi trong ghi(), lúc phiên vừa mở. ds: các việc đã giao, giữ câu lúc giao vì phiên làm theo câu đó."""
     luu([*doc(), {'phien': phien, 'gui': gui, 'viec': [{k: r[k] for k in ('id', 'hoi', 'uu')} for r in ds]}])
+
+
+def nha(phien_ids):
+    """Gọi trong ghi(), lúc việc về hàng vì phiên không đọc. phien_ids: {(link phiên, số việc)}. Phiên không còn việc nào thì bỏ khỏi danh sách, thôi giữ chỗ."""
+    ds = [p | {'viec': [v for v in p['viec'] if (p['phien'], v['id']) not in phien_ids]} for p in doc()]
+    luu([p for p in ds if p['viec']])

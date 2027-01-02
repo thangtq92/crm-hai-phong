@@ -5,7 +5,7 @@ import json
 import re
 import unicodedata
 
-from . import nen, phieu_lenh as P, trao_doi_anh, yc_anh as A, yc_duyet as Y, yc_phieu, yc_quyet as Q, yc_tl_ghi
+from . import khoa_noi_dung, nen, phieu_lenh as P, trao_doi_anh, yc_anh as A, yc_duyet as Y, yc_phieu, yc_quyet as Q, yc_tl_ghi
 from .nen import Loi, bay_gio, route, rows
 from .xem_tu_xa import Khoa
 
@@ -168,7 +168,7 @@ def _sach(r, p, chot):
 def _dang_lam():
     """Mọi mục đã duyệt mà sổ chưa ghi xong, việc gấp trước, cùng mức thì duyệt trước đứng trước. Bỏ việc quyết cho câu hỏi cũ, đội đã hỏi sang câu khác, và việc nhân sự AI làm ở dự án."""
     hoi = Q.cho()
-    return [r for r in rows(nen.db().execute("SELECT m.id,m.khoa,m.hoi,m.tt,m.uu,m.doi,m.gui,m.tieu,m.loai,m.nguoi,m.nguon,m.tra,m.tra_dau,t.vai_he_thong vai FROM yc_muc m LEFT JOIN tai_khoan t ON t.id=m.nguoi WHERE m.tt IN('hang','gui') AND m.id NOT IN(SELECT value FROM json_each(?)) ORDER BY m.uu,m.doi,m.id",
+    return [r for r in rows(nen.db().execute("SELECT m.id,m.khoa,m.hoi,m.tt,m.uu,m.doi,m.gui,m.tieu,m.loai,m.nguoi,m.nguon,m.tra,m.tra_dau,m.phien,m.ve,t.vai_he_thong vai FROM yc_muc m LEFT JOIN tai_khoan t ON t.id=m.nguoi WHERE m.tt IN('hang','gui') AND m.id NOT IN(SELECT value FROM json_each(?)) ORDER BY m.uu,m.doi,m.id",
                                  (json.dumps(sorted(Y._da_xong() | yc_tl_ghi.ids())),))) if not r['tra_dau'] or r['khoa'] not in hoi or Q.khop(r, hoi)]
 
 
@@ -179,6 +179,14 @@ def _quyet():
     ds = [r for r in ds if Q.khop(r, cho)]
     phieu = yc_phieu.cua(ds)
     return [{'so': r['khoa'][3:], 'ma': Y.ma(r['id']), 'kq': 'khong_lam' if r['tt'] == 'loai' else 'tra_loi' if r['tra'] else 'duyet', 'tra_loi': che(r['tra'], lo_ra(r, phieu[r['id']][0])), 'luc': r['doi']} for r in ds]
+
+
+def _tra_ve(khai):
+    """-> (các việc trả về, tổng số, phần Điều phối). Việc giao cho chính phiên đang gọi đứng trước, rồi tới việc đã chỉ đích danh ai làm: hai loại này không bao giờ bị cắt."""
+    from . import pl_dieu_phoi, yc_nhan  # các tệp đó đọc lại khóa ở đây
+    ds, dp, cua = _dang_lam(), pl_dieu_phoi.cho_coder(), yc_nhan.link(khai)
+    ds.sort(key=lambda r: (not cua or cua not in (r['phien'], yc_nhan.phien_cu(r)), r['id'] not in dp['yc']))
+    return ds[:TOI_DA], len(ds), dp
 
 
 @route('GET', '/tt/api/so-yeu-cau/khoa', vai=('chu',))
@@ -196,13 +204,15 @@ def dat(x):
 @route('GET', '/tt/api/so-yeu-cau/tu-xa', mo=True)
 def tu_xa(x):
     """Cần dòng Authorization: Bearer <khóa>. -> {luc, tong, chuyen:[{tk, tu, nhanh, viec, luc}], thu_tu:[mã nhánh], tu_giao_cho:[mã việc tự giao chưa được cho lên bản], ds:[{ma, tu_giao: CRM tự tạo nên dừng ở nhánh, giao_cho, tt, muc, tieu, loai, nguoi_gui, hoi, duyet_luc, gui, so: mã dòng sổ nếu việc lấy từ sổ, tra_loi: câu chủ dự án trả lời, anh:[{ten, ma}]}], quyet:[{so, ma, kq: tra_loi|duyet|khong_lam, tra_loi, luc}]}. nguoi_gui: vai trò và mã, không có tên."""
-    from . import kd_tu_giao, pl_dieu_phoi  # tệp đó đọc lại khóa ở đây
+    from . import kd_tu_giao, yc_nhan  # các tệp đó đọc lại khóa ở đây
     DOC.kiem(x)
-    ds, dp = _dang_lam(), pl_dieu_phoi.cho_coder()
-    ds.sort(key=lambda r: r['id'] not in dp['yc'])  # việc đã chỉ đích danh ai làm thì không bao giờ bị cắt
-    anh, phieu = A.cua([r['khoa'] for r in ds[:TOI_DA]]), yc_phieu.cua(ds[:TOI_DA])
-    return {'luc': bay_gio(), 'tong': len(ds), 'tu_giao_cho': kd_tu_giao.chua_cho_len(), 'chuyen': [c | {'viec': che(c['viec'])} for c in dp['chuyen']], 'thu_tu': dp['thu_tu'], 'quyet': _quyet(), 'ds': [{'ma': Y.ma(r['id']), 'giao_cho': dp['yc'].get(r['id'], ''), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), **_sach(r, *phieu[r['id']]), 'phieu_chot': phieu[r['id']][1], 'duyet_luc': r['doi'], 'gui': r['gui'], 'so': r['khoa'][3:] if r['nguon'] == 'so' else '', 'tu_giao': r['khoa'].startswith(kd_tu_giao.DAU + '#'),
-            'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds[:TOI_DA]]}
+    khai = khoa_noi_dung.khai(x.tieu_de)
+    ds, tong, dp = _tra_ve(khai)
+    anh, phieu = A.cua([r['khoa'] for r in ds]), yc_phieu.cua(ds)
+    kq = {'luc': bay_gio(), 'tong': tong, 'tu_giao_cho': kd_tu_giao.chua_cho_len(), 'chuyen': [c | {'viec': che(c['viec'])} for c in dp['chuyen']], 'thu_tu': dp['thu_tu'], 'quyet': _quyet(), 'ds': [{'ma': Y.ma(r['id']), 'giao_cho': dp['yc'].get(r['id'], ''), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), **_sach(r, *phieu[r['id']]), 'phieu_chot': phieu[r['id']][1], 'duyet_luc': r['doi'], 'gui': r['gui'], 'so': r['khoa'][3:] if r['nguon'] == 'so' else '', 'tu_giao': r['khoa'].startswith(kd_tu_giao.DAU + '#'),
+            'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds]}
+    yc_nhan.da_doc(khai, [r['id'] for r in ds])  # dựng xong câu trả lời mới tính là đã đọc
+    return kq
 
 
 @route('GET', '/tt/api/so-yeu-cau/tu-xa/anh', mo=True)
@@ -210,6 +220,6 @@ def anh_tu_xa(x):
     """?ma= : tệp ảnh, chỉ ảnh của việc đang trả ở đường trên."""
     DOC.kiem(x)
     ma = x.q.get('ma') or ''
-    if not any(a['ma'] == ma for ds in A.cua([r['khoa'] for r in _dang_lam()[:TOI_DA]]).values() for a in ds):
+    if not any(a['ma'] == ma for ds in A.cua([r['khoa'] for r in _tra_ve(khoa_noi_dung.khai(x.tieu_de))[0]]).values() for a in ds):
         raise Loi('Không có ảnh', 404)
     return trao_doi_anh.dua(x, A.THU_MUC, ma)

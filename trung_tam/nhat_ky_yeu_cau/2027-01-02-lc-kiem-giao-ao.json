@@ -1,0 +1,674 @@
+[
+ {
+  "id": "lc-0201-kiem-giao-ao",
+  "luc": "2027-01-02T05:56",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu lịch, phiên, nhánh GitHub với 77 việc Đã giao đội",
+    "luc": "2027-01-02T05:58"
+   },
+   {
+    "ten": "Chủ dự án nối lại lịch giao việc",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Kiểm tra xem có bị giao ảo, không chạy ngầm không (kèm ảnh Đội đã nhận 10 việc, và ảnh Không tìm thấy phiên này)",
+  "ket_qua": "Lệnh giao có mở phiên thật, nhưng chưa thấy việc được làm. Lịch CRM đang gọi không nằm trong các lịch đang bật của tài khoản lc nên lc không mở được link. Từ 22:30 ngày 31/12 có 54 việc đã giao: 18 việc (YC-160 tới YC-177) phiên tự ghi là bị CRM từ chối khóa đọc rồi dừng, 36 việc (YC-178 tới YC-213) chưa có dấu vết nào trên GitHub lúc 05:57. Riêng 10 việc giao lúc 05:54 mới qua ba phút nên chưa kết luận được.",
+  "van_de": "Bạn có đồng ý chuyển nút Giao cho đội sang lịch Đội agent nhận việc từ Sổ yêu cầu CRM của tài khoản lc không? CRM ghi Đã giao ngay khi Claude mở phiên, không kiểm đội có đọc được việc hay không, và lịch mỗi giờ của lc chỉ xét việc ở Chờ đội nhận nên các việc này không ai nhặt lại.",
+  "giai_phap": "Đề xuất: thêm kho vào lịch của lc (lượt 05:29 bị GitHub từ chối quyền đẩy), lấy địa chỉ gọi và khóa của lịch đó dán vào Đổi khóa, giao thử một việc trước. Sau đó sửa CRM: quá 15 phút chưa thấy đội nhận thì đưa việc về Chờ đội nhận và báo chuông.",
+  "loai_vd": "quyen",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Mở được phiên không có nghĩa là đội đã nhận việc. Phải thấy phiên đọc được việc và có nhánh trên GitHub mới tính là đã nhận."
+ },
+ {
+  "id": "lc-0201-sua-giao-ao",
+  "luc": "2027-01-02T06:00",
+  "tien_trinh": [
+   {
+    "ten": "Chốt phiếu",
+    "luc": "2027-01-02T06:02"
+   },
+   {
+    "ten": "Viết mã",
+    "luc": "2027-01-02T07:42",
+    "ai": "lap-trinh-may"
+   },
+   {
+    "ten": "Kiểm",
+    "luc": "2027-01-02T07:42",
+    "ai": "kiem-thu",
+    "hong": 0
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": "2027-01-02T08:15"
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "xong",
+  "hoi": "Sửa CRM báo giao ảo",
+  "phieu": {
+   "muc_tieu": "Giao việc mà đội không đọc được việc thì CRM tự phát hiện, báo chuông và đưa việc về Chờ đội nhận",
+   "pham_vi": "Duyệt việc ở Trung tâm: giao đội, đường đọc việc từ xa, chuông",
+   "phai": [
+    "Chỉ ghi đội đã đọc việc khi đúng phiên được giao gọi đường đọc việc bằng khóa đúng",
+    "Quá 15 phút chắc chắn phiên chưa đọc thì việc về Chờ đội nhận, có dòng lịch sử và một chuông gộp, nói lý do nếu CRM đã từ chối khóa",
+    "Có máy không khai phiên đã đọc, hoặc không biết mã phiên, thì chỉ báo chưa rõ, không tự đưa về hàng",
+    "Hộp sau khi giao và từng việc nói đúng trạng thái: chờ đội đọc, đã đọc lúc nào, chưa rõ"
+   ],
+   "khong": [
+    "Tự giao lại, tự gọi Claude",
+    "Động tới việc đã giao trước khi có bản này",
+    "Đổi quyền, khóa, đường mở ra ngoài, xóa dữ liệu"
+   ],
+   "xong": [
+    "Phiên không đọc trong 15 phút: việc về hàng, một chuông",
+    "Đúng phiên đọc: có giờ đọc, không bị đưa về",
+    "Phiên khác đọc: không tính là đã nhận",
+    "Máy không khai phiên đọc: giữ nguyên ngăn, báo chưa rõ một lần",
+    "Việc giao từ trước bản này giữ nguyên",
+    "Bài kiểm liên quan đạt hết"
+   ],
+   "vi_du": "Giao YC-204 lúc 05:54, phiên bị từ chối khóa: 06:09 việc về Chờ đội nhận và người giao có chuông"
+  },
+  "ket_qua": "Quá 15 phút đội chưa đọc thì việc tự về Chờ đội nhận và báo chuông đúng lý do. Đang bật tự giao thì giao lại đúng một lần rồi chờ người.",
+  "van_de": "Vòng hai ra lỗi chuông nói sai lý do khi môi trường chưa gắn khóa. Mới thử với máy Claude giả, chưa thử một lần giao thật.",
+  "giai_phap": "Chuông nói rõ chưa gắn khóa và ghi là chưa xác minh. Lên bản rồi thì giao một việc thật và xem trọn.",
+  "ban": "13.5",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phần theo dõi đội đọc việc, ghép vào tự giao đội của 13.3",
+    "ket_qua": "xong, có ba bài kiểm mới"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập hai vòng",
+    "ket_qua": "vòng một 6 lỗi, vòng hai 1 lỗi vừa, đã vá; bản vá cuối do phiên điều phối viết, có phép kiểm che"
+   }
+  ],
+  "loai_vd": "loi",
+  "phat_sinh": "Bản 13.3 có tự giao đội nên phải nối thêm phần nhả chỗ phiên và giới hạn giao lại.",
+  "bai_hoc": "kn-va-qua-tay-mat-ca-hay-gap",
+  "xong_luc": "2027-01-02T08:15"
+ },
+ {
+  "id": "lc-0201-man-khoa",
+  "luc": "2027-01-02T06:01",
+  "tien_trinh": [
+   {
+    "ten": "Rà màn đang có, chốt phiếu",
+    "luc": "2027-01-02T06:02"
+   },
+   {
+    "ten": "Viết mã",
+    "luc": "2027-01-02T07:42",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Kiểm",
+    "luc": "2027-01-02T07:42",
+    "ai": "bao-mat",
+    "hong": 0
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": "2027-01-02T08:15"
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Xem lại chỗ nghiệp vụ quản lý khóa cho tôi, tôi thấy rất rối, riêng khóa đó phải hiển rõ khóa nào cần thiết, k cần bỏ đi, khóa nào đang chạy, trạng thái còn hạn hay phải làm mới gì không, khóa đó chạy để làm gì?",
+  "phieu": {
+   "muc_tieu": "Mỗi khóa nói rõ để làm gì, có đang chạy, có cần không, còn hạn hay phải làm mới",
+   "pham_vi": "Màn Kết nối và khóa ở Trung tâm",
+   "phai": [
+    "Xếp mỗi khóa vào một trong bốn nhóm: Cần làm ngay, Đang chạy, Có thể bỏ, Chưa nối",
+    "Câu Có thể bỏ kèm lý do lấy từ dữ liệu thật",
+    "Không biết hạn thì nói không biết"
+   ],
+   "khong": [
+    "Tự bỏ, tự đổi khóa",
+    "Đổi quyền, lộ khóa",
+    "Gọi ra ngoài khi mở màn"
+   ],
+   "xong": [
+    "Mỗi khóa đúng một nhóm, tổng khớp",
+    "Còn 14 ngày vào Cần làm ngay",
+    "Nút Thử, Đổi, Bỏ vẫn chạy",
+    "Bài kiểm liên quan đạt"
+   ],
+   "vi_du": "Gemini có khóa mà dự án chưa bật: nằm ở Có thể bỏ, ghi bỏ thì không mất gì đang chạy"
+  },
+  "ket_qua": "Màn Kết nối và khóa xếp bốn nhóm: Cần làm ngay, Đang chạy, Có thể bỏ, Chưa nối. Mỗi khóa ghi dùng làm gì, còn hạn tới đâu, bỏ thì mất gì.",
+  "van_de": "Lỗi của khóa này bị tính sang khóa khác ở POS Cake, Facebook, Pancake, website.",
+  "giai_phap": "Lượt thử khóa mới không tính vào khóa đang dùng, mỗi khóa một bộ đếm.",
+  "ban": "13.5",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết màn và cách xếp nhóm",
+    "ket_qua": "xong"
+   },
+   {
+    "ma": "lap-trinh-may",
+    "viec": "vá các chỗ báo nhầm giữa khóa",
+    "ket_qua": "xong"
+   },
+   {
+    "ma": "bao-mat",
+    "viec": "soát ba vòng",
+    "ket_qua": "không thấy lộ khóa, vượt quyền; hai lỗi vừa vòng ba đã vá, có phép kiểm che"
+   }
+  ],
+  "loai_vd": "loi",
+  "phat_sinh": "Bản 13.3, 13.4 cũng sửa màn này nên ghép lại hai lần.",
+  "bai_hoc": "kn-khoa-thu-khong-tinh-khoa-dang-dung",
+  "xong_luc": "2027-01-02T08:15"
+ },
+ {
+  "id": "lc-0201-man-so-lieu",
+  "luc": "2027-01-02T06:05",
+  "tien_trinh": [
+   {
+    "ten": "Soát mọi con số trên màn",
+    "luc": "2027-01-02T06:15",
+    "ai": "phan-tich-nghiep-vu"
+   },
+   {
+    "ten": "Sửa chỗ sai chắc",
+    "luc": "",
+    "ai": "lap-trinh-may"
+   },
+   {
+    "ten": "Chủ dự án xem mẫu màn",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Kiểm tra lại toàn bộ dữ liệu hệ thống cần chính xác tuyệt đối, các con số hiển thị ra phải kiểm tra lại đồng bộ hết. Tôi không chấp nhận việc số liệu ảo, gian lận, biết sai vẫn làm, số không chính xác. Cho tôi riêng 1 màn hình quản lý số liệu trên hệ thống, xem bất thường ở đâu, và tự đưa vào luồng việc xử lý.",
+  "phieu": {
+   "muc_tieu": "Mọi con số có một cách tính, có nguồn, được đối chiếu hằng ngày trên dữ liệu thật; lệch thì thành việc có người xử lý",
+   "pham_vi": "Màn Kiểm tra dữ liệu ở Trung tâm và máy kiểm của từng dự án",
+   "phai": [
+    "Liệt kê mọi con số chính, nơi hiện, cách tính, nguồn",
+    "So cùng một số giữa các màn và với nguồn gốc trên dữ liệu thật",
+    "Bất thường tự thành việc, không tạo trùng, kiểm lại thấy hết mới đóng",
+    "Số chưa kiểm được thì ghi chưa kiểm, không ghi đúng"
+   ],
+   "khong": [
+    "Tự sửa dữ liệu thật để số khớp",
+    "Đổi cách tính tiền khi chủ dự án chưa chọn",
+    "Báo số dữ liệu dựng như số thật"
+   ],
+   "xong": [
+    "Cố ý làm lệch một số trong kho tạm thì màn báo đúng chỗ và sinh đúng một việc",
+    "Sửa xong, lượt kiểm sau tự xác nhận hết",
+    "Nguồn chết thì ghi chưa kiểm được"
+   ],
+   "vi_du": "Doanh số hôm qua ở Tổng quan khác Dashboard dự án: màn ghi hai số, hai cách tính, tạo một việc"
+  },
+  "ket_qua": "Đã sửa các chỗ số sai tìm được, đi cùng bản 13.5. Màn Số liệu đang viết ở nhánh riêng, đi bản sau.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-dashboard-dieu-hanh",
+  "luc": "2027-01-02T06:05",
+  "tien_trinh": [
+   {
+    "ten": "Xem phần đã có, dựng mẫu màn",
+    "luc": ""
+   },
+   {
+    "ten": "Chủ dự án xem mẫu",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Hiện tại hệ thống CRM tổng đang phình rất to, tôi cần màn hình Dashboard tổng hợp đầy đủ để có thể hiểu và điều phối toàn bộ dự án. Bạn tư duy thêm đề xuất làm cho tôi cho phù hợp.",
+  "phieu": {
+   "muc_tieu": "Mở một màn là hiểu tình hình mọi dự án và giao việc được ngay",
+   "pham_vi": "Trung tâm, khu Điều hành",
+   "phai": [
+    "Gom số từ các màn đang có, không tính lại theo cách riêng",
+    "Mỗi khối có câu kết luận và nút làm tiếp",
+    "Mỗi con số có nguồn, giờ lấy, tình trạng đã đối chiếu"
+   ],
+   "khong": [
+    "Thêm một bản số liệu thứ hai",
+    "Xóa màn cũ khi chủ dự án chưa đồng ý"
+   ],
+   "xong": [
+    "Số trên màn bằng số ở màn gốc",
+    "Dự án không trả lời thì ghi chưa có số",
+    "Chủ dự án duyệt mẫu trước khi viết"
+   ],
+   "vi_du": "Dự án có doanh số giảm và đang có ba việc trễ: một dòng, bấm là giao việc"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-tri-thuc-lien-tuc",
+  "luc": "2027-01-02T06:05",
+  "tien_trinh": [
+   {
+    "ten": "Ghi bài học của phiên này",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Các tri thức trong quá trình làm được update liên tục để lần sau làm tốt hơn, tiết kiệm hơn, ...",
+  "phieu": {
+   "muc_tieu": "Mỗi lỗi, mỗi chỗ tốn đều thành bài học được đọc lại đúng lúc",
+   "pham_vi": "Sổ bài học trung_tam/kinh_nghiem",
+   "phai": [
+    "Ghi bài học ngay khi gặp",
+    "Bài nào máy chặn được thì có phép kiểm"
+   ],
+   "khong": [
+    "Ghi trùng bài cũ",
+    "Ghi khóa, tên khách"
+   ],
+   "xong": [
+    "Bài học mới hiện ra khi chạy ai_lam.py với tệp liên quan"
+   ],
+   "vi_du": "Sửa luồng giao đội thì máy nhắc: đã gửi chưa phải là đã nhận"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-mau-chuyen-nghiep",
+  "luc": "2027-01-02T06:09",
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại mẫu",
+    "luc": "2027-01-02T06:17"
+   },
+   {
+    "ten": "Chủ dự án xem mẫu",
+    "luc": ""
+   },
+   {
+    "ten": "Viết mã",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "nhìn sơ sài quá, tôi cần chuyên nhiệp và đẹp hơn, logic có trí tuệ hơn",
+  "phieu": {
+   "muc_tieu": "Mẫu màn đẹp như màn thật, biết chỉ nguyên nhân và việc nên làm",
+   "pham_vi": "Mẫu màn Điều hành và Số liệu",
+   "phai": [
+    "Theo bộ nhận diện CRM",
+    "Mỗi đề xuất có cách tính và mức chắc chắn"
+   ],
+   "khong": [
+    "Để số minh họa lẫn với số thật"
+   ],
+   "xong": [
+    "Xem được ở máy tính và điện thoại",
+    "Chủ dự án duyệt"
+   ],
+   "vi_du": "Hụt đích thì chỉ ra khâu nào kéo xuống bao nhiêu"
+  },
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-van-hanh-so-that",
+  "luc": "2027-01-02T06:09",
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại mẫu",
+    "luc": "2027-01-02T06:17"
+   },
+   {
+    "ten": "Viết mã",
+    "luc": "2027-01-02T07:45",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Sửa 6 lỗi người kiểm nêu",
+    "luc": "2027-01-02T08:27",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Kiểm lại",
+    "luc": "2027-01-02T08:34",
+    "ai": "kiem-thu",
+    "hong": 0
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Tôi cần sâu hơn về các con số vận hành của hệ thống, hiệu quả agent, phân chia việc và báo cáo thực hiện, các kiến thức học nạp được trên số liệu thật, cấm giả dối qua mặt tôi",
+  "phieu": {
+   "muc_tieu": "Nhìn thấy số thật về đội, agent, chia việc, bài học, kèm bằng chứng và chỗ thiếu bằng chứng",
+   "pham_vi": "Màn Vận hành ở Phòng Công nghệ",
+   "phai": [
+    "Số lấy từ Sổ, GitHub, sổ bài học, nói rõ nguồn",
+    "So lời khai với bằng chứng",
+    "Nói rõ điều chưa đo được"
+   ],
+   "khong": [
+    "Chấm điểm agent khi chưa có số đo",
+    "Dùng số minh họa"
+   ],
+   "xong": [
+    "Mỗi số chạy lại ra đúng",
+    "Chỗ thiếu bằng chứng hiện rõ"
+   ],
+   "vi_du": "77 việc ghi đã giao, 60 việc không có dấu vết trong Sổ thì hiện đúng như vậy"
+  },
+  "ket_qua": "Màn Vận hành: việc, bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm, bài học. Bấm số nào ra đúng danh sách của số đó, có mục Chưa đủ số để kết luận.",
+  "van_de": "Bản đầu: Sổ hỏng một tệp thì số tụt mà màn không báo, sổ trống hiện 0, lượt kiểm ghi 100% khi mới có số của một ngày.",
+  "giai_phap": "Đếm tệp, dòng không đọc được và báo đầu màn. Không có nguồn thì ghi Chưa có số. Phần trăm luôn kèm khoảng giờ và số lượt.",
+  "ban": "13.6",
+  "loai_vd": "loi",
+  "phat_sinh": "CRM chỉ đọc Sổ của bản đang chạy nên số khác mẫu đã xem, mẫu đọc mọi nhánh.",
+  "bai_hoc": "kn-nguon-hong-phai-noi-thieu",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết máy chủ, màn, sửa sau kiểm",
+    "ket_qua": "xong"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "tính tay lại số, thử quyền, nguồn hỏng",
+    "ket_qua": "vòng một 6 lỗi, vòng hai đạt"
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-du-an-tat",
+  "luc": "2027-01-02T06:16",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T06:16"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Dự án đã tắt có tính vào tổng công ty không?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "van_de": "Dự án đã tắt có tính vào tổng công ty không?",
+  "giai_phap": "Nên tính phần đã bán trong kỳ và ghi tên dự án tắt, mọi màn như nhau."
+ },
+ {
+  "id": "lc-0201-hoi-don-hai-dot-chia",
+  "luc": "2027-01-02T06:16",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T06:16"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Khách ở hai đợt chia thì đơn tính cho đợt nào?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "van_de": "Khách ở hai đợt chia thì đơn tính cho đợt nào?",
+  "giai_phap": "Nên tính cho đợt gần nhất trước ngày lên đơn."
+ },
+ {
+  "id": "lc-0201-hoi-phi-ship-don-huy",
+  "luc": "2027-01-02T06:16",
+  "tien_trinh": [
+   {
+    "ten": "Nêu câu hỏi",
+    "luc": "2027-01-02T06:16"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "tu_tim",
+  "nguon_ten": "Claude tự đề xuất",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Claude đề xuất khi soát số: Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
+  "ket_qua": "Chưa đổi, chờ chủ dự án chọn.",
+  "van_de": "Phí vận chuyển của đơn hủy, hoàn có tính vào phí không?",
+  "giai_phap": "Nên tách thành hai số, hiện đang cộng chung."
+ },
+ {
+  "id": "lc-0201-theo-kieu-san-pham",
+  "luc": "2027-01-02T07:06",
+  "tien_trinh": [
+   {
+    "ten": "Viết màn Vận hành",
+    "luc": "",
+    "ai": "lap-trinh-man"
+   },
+   {
+    "ten": "Viết Điều hành, Số liệu",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "định dạng thêm theo dạng này cho trực quan. Làm xong đẩy lên luôn đi bạn (kèm ảnh màn Sản phẩm)",
+  "phieu": {
+   "muc_tieu": "Ba màn mới nhìn trực quan như màn Sản phẩm, đạt kiểm thì đưa lên",
+   "pham_vi": "Vận hành, Điều hành, Số liệu",
+   "phai": [
+    "Dùng bộ tấm số Tam có sẵn",
+    "Ô màu bấm là lọc",
+    "Kiểm đủ rồi đưa lên"
+   ],
+   "khong": [
+    "Tạo bộ kiểu mới",
+    "Đưa lên khi còn phép kiểm hỏng"
+   ],
+   "xong": [
+    "Màn lên trang chính",
+    "Chủ dự án mở thấy đúng kiểu trong ảnh"
+   ],
+   "vi_du": "Hàng ô màu trên cùng, tấm xanh đậm có cột, tấm xếp hạng bên cạnh"
+  },
+  "ket_qua": "Đang viết màn Vận hành theo bộ tấm số có hình của màn Sản phẩm.",
+  "van_de": "Không có",
+  "giai_phap": "Đang làm theo phiếu"
+ },
+ {
+  "id": "lc-0201-dashboard-an-cung",
+  "luc": "2027-01-02T08:04",
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "ban": "13.6",
+  "duyet": [
+   "YC-221"
+  ],
+  "hoi": "Sửa chỗ đang hỏng: Dashboard (An Cung), lỗi số 94 OperationalError.",
+  "phieu": {
+   "muc_tieu": "Lượt tính sẵn chạy ngầm không còn ghi lỗi giả vào Sổ lỗi",
+   "pham_vi": "loi/crm/tang_toc.py",
+   "phai": [
+    "Màn cần ghi thì bỏ qua, để người mở tự tính",
+    "Lỗi thật vẫn vào Sổ lỗi"
+   ],
+   "khong": [
+    "Ghi vào dữ liệu khi tính sẵn",
+    "Đổi dạng trả về"
+   ],
+   "xong": [
+    "Phép kiểm dựng lại đúng lỗi: mã cũ hỏng, mã mới đạt"
+   ],
+   "vi_du": "Khách có hai mốc chăm quá hạn: lượt tính sẵn bỏ qua Dashboard, không báo lỗi"
+  },
+  "tien_trinh": [
+   {
+    "ten": "Sửa, thêm phép kiểm",
+    "luc": "2027-01-02T08:11"
+   },
+   {
+    "ten": "Kiểm lại",
+    "luc": "2027-01-02T08:34",
+    "ai": "kiem-thu",
+    "hong": 0
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ket_qua": "Lượt tính sẵn gặp mốc chăm cần gộp thì bỏ qua màn đó. Người mở Dashboard từ trước vẫn không bị lỗi này.",
+  "van_de": "Kết nối chỉ đọc mà Dashboard cần gộp mốc trước khi đếm, nên báo lỗi 50 lần.",
+  "giai_phap": "Nhận ra lỗi chỉ đọc và đếm riêng. Lỗi khác vẫn ghi.",
+  "loai_vd": "loi",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có bài mới",
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "soát bản vá, chạy lại nhóm tang_toc ở An Cung",
+    "ket_qua": "đạt, nhóm tang_toc 22/22 ở An Cung"
+   }
+  ],
+  "viec_nho": "Phiên điều phối tự viết vì chỉ sửa một hàm trong một tệp mã và thêm hai phép kiểm, người kiểm là agent khác"
+ }
+]
