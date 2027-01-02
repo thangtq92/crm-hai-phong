@@ -94,7 +94,6 @@ duyet | [[Duyệt lương]] | Duyệt xong thì nhân viên thấy phiếu lươ
 - Trên điện thoại, Cách tính, Mức đóng và Tải Excel nằm trong nút ba gạch ở đầu màn.
 - Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ. Tháng đã duyệt lương thì không đổi mức lùi về tháng đó được.
 - Không ai tự nhập mức lương, khoản thưởng của mình. Việc này nhờ Chủ hệ thống.
-- Sửa số sau khi trình thì phải trình lại.
 - Chủ hệ thống duyệt thẳng được, không cần chờ Kế toán trình.
 - Duyệt rồi mới thấy sai thì Giám đốc hoặc Chủ hệ thống bấm [[Mở lại]], ghi lý do. Phiếu lương tạm ẩn với nhân viên tới khi duyệt lại.
 
@@ -108,9 +107,8 @@ Chỉ tính khi có đơn Làm thêm giờ đã duyệt. Tiền một giờ nhâ
 | Ngày nghỉ trong tuần | {{trung_tam/ns_luong.py:QUY_DINH[0][1][tl_nghi]}}% |
 | Ngày lễ | {{trung_tam/ns_luong.py:QUY_DINH[0][1][tl_le]}}% |
 
-Ngày lễ rơi đúng ngày nghỉ trong tuần thì CRM đang tính theo mức ngày nghỉ. Kế toán và Chủ hệ thống xem, đổi mức ở [[Mức đóng, mức thuế]], không đặt thấp hơn mức đặt sẵn được.
+Kế toán và Chủ hệ thống xem, đổi mức ở [[Mức đóng, mức thuế]], không đặt thấp hơn mức đặt sẵn được.
 
-- Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ.
 - Sửa số của bất kỳ ai sau khi trình thì phải trình lại, kể cả khi tổng cả công ty không đổi. Màn nêu tên người đã đổi, và Giám đốc chưa duyệt được. Bảng trình từ bản CRM cũ cũng phải trình lại một lần.
 - Làm thêm vào ngày lễ trùng ngày nghỉ tuần: lúc đầu tính như ngày nghỉ. Kế toán xem luật, mở Mức đóng, bấm nút xác nhận thì tính theo mức ngày lễ, từ tháng chưa duyệt lương. Tháng đã duyệt giữ nguyên. Chưa xác nhận thì màn ghi [[Chờ kế toán xác nhận]].
 
