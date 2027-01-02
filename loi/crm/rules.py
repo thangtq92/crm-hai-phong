@@ -7,10 +7,11 @@ Các nguyên tắc xuyên suốt:
 - Đơn đổi (loai='Đổi') không tính là một lần mua.
 """
 import json
+import sqlite3
 
 from . import ban_giao, cham_lai, du_an, mat_khach, quy_trinh, quyen
-from .core import (KENH, KET_QUA, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, Loi, bay_gio, cai_dat, chen,
-                   chuoi, cong_ngay, doc_gio, doc_ngay, hom_nay, ngay_vn, one, rows, sua)
+from .core import (KENH, KET_QUA, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, KetNoiDoc, Loi, bay_gio, cai_dat, chen,
+                   chuoi, cong_ngay, doc_gio, doc_ngay, ghi_chen, hom_nay, ngay_vn, one, rows, sua)
 from .doanh_so import nhap
 
 DUNG_HAN = ('Sai số', 'Không nhu cầu')  # dừng chăm, không cần việc tiếp theo
@@ -569,7 +570,23 @@ MOC_GOP = """status='cho' AND kind IN('follow','cskh') AND due<=?
 
 
 def quet(db):
-    """Chạy khi mở danh sách việc: gộp mốc quá hạn bị dồn, chuyển khách tới mốc mời mua lại sang 'Đến kỳ Resale'."""
+    """Chạy khi mở danh sách việc: gộp mốc quá hạn bị dồn, chuyển khách tới mốc mời mua lại sang 'Đến kỳ Resale'. Đang có người lưu lâu thì để lượt sau."""
+    if not isinstance(db, KetNoiDoc):
+        return _quet(db)
+    try:
+        _quet(db)
+    except sqlite3.OperationalError as e:
+        if 'readonly' not in str(e) or not db.nguoi_mo:  # lượt tính sẵn chạy ngầm không tự ghi: để người mở màn
+            raise
+        db.chua_gop = not ghi_chen(db, _quet)
+
+
+def bo_doi(db):
+    """(điều kiện trên tasks t, tham số) bỏ mốc dồn mà quet() chưa kịp gộp, để số và danh sách bằng lúc đã gộp. Gộp rồi thì không thêm gì."""
+    return ([f't.id NOT IN(SELECT id FROM tasks WHERE {MOC_GOP})'], [hom_nay()] * 2) if getattr(db, 'chua_gop', False) else ([], [])
+
+
+def _quet(db):
     nay = hom_nay()
     # Tìm trước, có mới ghi: lượt đọc bình thường không phải chờ người đang ghi
     if db.execute("""SELECT 1 FROM tasks WHERE status='cho' AND kind IN('follow','cskh') AND due<=?

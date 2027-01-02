@@ -231,8 +231,10 @@ class BoGoi:
         """('0123456789abcdef.js', 120) -> ('ns-luong.js', 35): dòng này của gói nằm ở đâu trong mã gốc. Không biết thì None."""
         return tim_dong(self.trong.get(self._dau_goi + ma) or [], dong)
 
-    def ban(self):
-        """Dấu của bản giao diện đang chạy, nhớ 10 giây."""
+    def ban(self, cho=True):
+        """Dấu của bản giao diện đang chạy, nhớ 10 giây. cho=False: chưa gộp xong lần đầu (phần mềm vừa mở) thì trả '' ngay, không đứng chờ."""
+        if not cho and self._trang is None:
+            return ''
         if time.monotonic() - self._ban[0] > 10 or not self._ban[1]:
             self._ban = time.monotonic(), self.trang().the[1:9]
         return self._ban[1]

@@ -24,7 +24,7 @@
     const f = $('input[type=file]', khoi), i = $('.vc-o-link input', khoi);
     const v = that => {
       const a = $('[data-ds-anh]', khoi), l = $('[data-ds-link]', khoi); a.hidden = !A.length; l.hidden = !L.length; $('[data-so-anh]', khoi).textContent = `${A.length}/${anh}`; $('[data-chon-anh]', khoi).disabled = A.length >= anh;
-      ve(a, A.map((x, k) => html`<span class="${x.hong ? 'hong' : x.ma ? '' : 'dang'}"><img src="${x.xem}" alt="Ảnh ${k + 1}"><button type="button" data-bo-anh="${k}" aria-label="Bỏ ảnh ${k + 1}">${icon('dong')}</button></span>`));
+      ve(a, A.map((x, k) => html`<span class="${x.hong ? 'hong' : x.ma ? '' : 'dang'}"><img src="${x.xem}" alt="Ảnh ${k + 1}"><button type="button" data-go-anh="${k}" aria-label="Bỏ ảnh ${k + 1}">${icon('dong')}</button></span>`));
       ve(l, L.map((x, k) => html`<li>${icon('link')}<span>${x.url}</span><button type="button" class="nut-icon" data-bo-link="${k}" aria-label="Bỏ link này">${icon('dong')}</button></li>`));
       if (that) { khoi.dispatchEvent(new CustomEvent('doi-anh', { bubbles: true })); doi?.(); }
     };
@@ -36,7 +36,7 @@
     const themLink = () => { const u = i?.value.trim(); if (!u) return; const ds = u.split(/\s+/), sai = ds.find(x => !/^https?:\/\/\S{3,}$/i.test(x)); if (sai) throw new Error('Link phải bắt đầu bằng https://'); if (L.length + ds.length > link) throw new Error(`Tối đa ${link} link`); ds.forEach(x => L.some(y => y.url === x) || L.push({ url: x })); i.value = ''; v(true); };
     const thuLink = () => { try { themLink(); } catch (e) { App.toast(e.message, 'loi'); } };
     on(khoi, 'click', '[data-chon-anh]', () => f.click()); f.addEventListener('change', () => { them(f.files); f.value = ''; });
-    on(khoi, 'click', '[data-bo-anh]', b => { URL.revokeObjectURL(A.splice(b.dataset.boAnh, 1)[0].xem); v(true); }); on(khoi, 'click', '[data-bo-link]', b => { L.splice(b.dataset.boLink, 1); v(true); }); on(khoi, 'click', '[data-them-link]', thuLink);
+    on(khoi, 'click', '[data-go-anh]', b => { URL.revokeObjectURL(A.splice(b.dataset.goAnh, 1)[0].xem); v(true); }); on(khoi, 'click', '[data-bo-link]', b => { L.splice(b.dataset.boLink, 1); v(true); }); on(khoi, 'click', '[data-them-link]', thuLink);
     i?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); thuLink(); } });
     const hop = khoi.closest('dialog') || khoi, dan = e => { const ds = [...(e.clipboardData || e.dataTransfer)?.files || []]; if (ds.length) { e.preventDefault(); them(ds); } };
     hop.addEventListener('paste', dan); hop.addEventListener('drop', dan); hop.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });

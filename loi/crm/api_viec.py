@@ -19,8 +19,9 @@ COT = f"""SELECT t.*, c.name, c.phone, c.xung_ho, c.anh, c.status c_status, c.dn
 
 
 def _loc(x, owner=None, kind=None):
-    """Điều kiện chung: phạm vi được xem của người đăng nhập + lọc người phụ trách, loại việc."""
-    dk, a = ['1=1'], []
+    """Điều kiện chung: phạm vi được xem của người đăng nhập + lọc người phụ trách, loại việc. Gọi sau rules.quet."""
+    dk, a = rules.bo_doi(x.db)
+    dk.append('1=1')
     if not x.co('xem_het'):
         # Khách đã giao người khác thì chỉ còn thấy việc chưa xong mà chính mình đang giữ
         dk.append("(c.owner_id=? OR (t.owner_id=? AND t.status IN('cho','tam_dung')))")
