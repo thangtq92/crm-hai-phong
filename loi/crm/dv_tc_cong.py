@@ -82,6 +82,8 @@ def _goi(cong, duong, than, k, han):
         raise LoiAI(f'{ten} từ chối yêu cầu (mã {ma})') from None
     except ValueError:
         raise LoiAI(f'{ten} trả về nội dung không đọc được', tam=True, mat=True) from None
+    except urllib.error.URLError:  # hỏng lúc nối hoặc đang gửi: bên kia chưa nhận đủ yêu cầu nên không trừ lượt
+        raise LoiAI(f'Không kết nối được tới {ten}', tam=True) from None
     except (OSError, http.client.HTTPException):
         raise LoiAI(f'Không kết nối được tới {ten}, hoặc chờ quá lâu', tam=True, mat=True) from None
 
