@@ -17,6 +17,7 @@ LAM_TRON = 1000  # đồng: giá sau giảm làm tròn về nghìn
 # Tiền hàng trước mọi khoản giảm: subtotal đã trừ ưu đãi, combo của CRM (uu_dai_ct), nên cộng lại. discount gồm cả giảm theo từng món ở POS Cake
 _UU = "COALESCE((SELECT SUM(json_extract(value,'$.tien')) FROM json_each(COALESCE(NULLIF(g.uu_dai_ct,''),'[]'))),0)"
 _THIEU = """COALESCE((SELECT SUM(d.so_luong*(s.gia-d.gia)) FROM don_dong d JOIN san_pham s ON s.ma=d.ma AND s.gia_duyet=1 WHERE d.order_id=g.id AND d.tang=0 AND d.gia>0 AND s.gia>d.gia),0)"""
+_DONG = 'COALESCE((SELECT SUM(d.so_luong*d.gia) FROM don_dong d WHERE d.order_id=g.id AND d.tang=0),0)'
 _MON = 'SELECT COALESCE(SUM({}),0) FROM don_dong d WHERE d.order_id=g.id'
 
 
@@ -40,14 +41,15 @@ def _cong(db, dk, a, nhom, tre):
     dk, a = [*dk, '+o.nhom IN(SELECT value FROM json_each(?))', *(['o.han<?'] if tre else [])], [*a, json.dumps(nhom), *([hom_nay()] if tre else [])]
     nguon = don_so.bang(dk).replace('don_so o', 'don_so o JOIN orders g ON g.id=o.id', 1)
     kq = dict(tien=0, don=0, xet=0, chua_ro=0, khong_bo=0, thap=0)
-    for sau_uu, uu, thieu, giam, so_mon, mon, bo in db.execute(f"""SELECT g.subtotal, {_UU}, {_THIEU}, g.discount, g.so_luong, ({_MON.format('d.so_luong')}),
+    for sau_uu, uu, dong, thieu, giam, so_mon, mon, bo in db.execute(f"""SELECT g.subtotal, {_UU}, {_DONG}, {_THIEU}, g.discount, g.so_luong, ({_MON.format('d.so_luong')}),
           ({_MON.format("CASE WHEN d.tang=0 AND d.gia>0 AND d.ma LIKE 'BD%' THEN d.so_luong END")}) {nguon}""", a):
         if sau_uu + uu <= 0 or mon != so_mon:  # đơn cũ không có tiền hàng, hoặc còn món chưa khớp mã: đếm bộ sẽ sai
             kq['chua_ro'] += 1
         elif not bo:
             kq['khong_bo'] += 1
         else:
-            t = chenh(sau_uu + uu + thieu, sau_uu - giam, bo)
+            truoc = min(sau_uu + uu, max(sau_uu, dong))  # POS Cake chép lại tiền đơn thì subtotal có khi đã là giá đủ, cộng ưu đãi nữa là hai lần
+            t = chenh(truoc + thieu, sau_uu - giam, bo)
             kq['xet'] += 1
             kq['don'] += t > 0
             kq['tien'] += t
