@@ -209,6 +209,9 @@
       { k: 'don', ten: 'Đơn', nhom: 'xem', giai: 'Đơn đã chốt có ID quảng cáo', v: r => r.don, o: r => html`<b title="Facebook báo ${s0(r.don_fb)} đơn">${s0(r.don)}</b>` },
       { k: 'dt', ten: 'Doanh thu', nhom: 'xem', vd: '1tr', v: r => r.dt, o: r => o2(r.dt, `. Facebook báo ${t0(r.dt_fb)}`) },
       { k: 'roas', ten: 'ROAS', nhom: 'xem', vd: '4', v: r => r.roas, o: r => html`<b class="pt-r ${r.danh_gia}" title="Facebook báo ${roas(r.roas_fb)}">${roas(r.roas)}</b>` },
+      { k: 'tin_nhan', ten: 'Số tin', day: 'Số tin nhắn', nhom: 'tin', v: r => r.tin_nhan, o: r => s0(r.tin_nhan) },
+      { k: 'chi_tin', ten: 'Giá mỗi tin', nhom: 'tin', vd: '30k', v: r => r.chi_tin, o: r => html`<span title="${t0(r.chi_tin)}">${tg(r.chi_tin)}</span>` },
+      { k: 'chot', ten: 'Tỷ lệ chốt', nhom: 'tin', loai: 'pt', v: r => r.chot, o: r => ptr(r.chot) },
       { k: 'don_fb', ten: 'Đơn', day: 'Đơn Facebook báo', nhom: 'fb', v: r => r.don_fb, o: r => html`<span class="${r.canh && r.don_fb !== r.don ? 'pt-lech' : ''}">${s0(r.don_fb)}</span>` },
       { k: 'dt_fb', ten: 'Doanh thu', day: 'Doanh thu Facebook báo', nhom: 'fb', vd: '1tr', v: r => r.dt_fb, o: r => html`<span class="${r.canh?.lech ? 'pt-lech' : ''}" title="${t0(r.dt_fb)}">${tg(r.dt_fb)}</span>` },
       { k: 'roas_fb', ten: 'ROAS', day: 'ROAS Facebook báo', nhom: 'fb', vd: '4', v: r => r.roas_fb, o: r => roas(r.roas_fb) },
@@ -219,9 +222,6 @@
       { k: 'hoa_hong', ten: 'Hoa hồng ước tính', nhom: 'hq', vd: '100k', v: r => r.hoa_hong, o: r => o2(r.hoa_hong, '', mauHH(r.hoa_hong)) },
       { k: 'ty_le', ten: 'Tỷ lệ ads', nhom: 'hq', loai: 'pt', v: r => r.ty_le, o: r => ptr(r.ty_le) },
       { k: 'chi_don', ten: 'Chi mỗi đơn', nhom: 'hq', vd: '100k', v: r => r.chi_don, o: r => html`<span title="${t0(r.chi_don)}">${tg(r.chi_don)}</span>` },
-      { k: 'tin_nhan', ten: 'Số tin', day: 'Số tin nhắn', nhom: 'tin', v: r => r.tin_nhan, o: r => s0(r.tin_nhan) },
-      { k: 'chi_tin', ten: 'Giá mỗi tin', nhom: 'tin', vd: '30k', v: r => r.chi_tin, o: r => html`<span title="${t0(r.chi_tin)}">${tg(r.chi_tin)}</span>` },
-      { k: 'chot', ten: 'Tỷ lệ chốt', nhom: 'tin', loai: 'pt', v: r => r.chot, o: r => ptr(r.chot) },
     ];
   };
   const anhMau = (r, co) => anhSP(r.anh ? { ma: r.ten, anh: [r.anh] } : '', co);
