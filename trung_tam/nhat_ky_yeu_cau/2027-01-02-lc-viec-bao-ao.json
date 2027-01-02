@@ -966,9 +966,9 @@
   "tt": "dang",
   "hoi": "Số đếm trong kho mã: khoảng 170.000 dòng mã, 81 tệp dài quá 300 dòng, 35 nhánh chưa gộp, 201 dòng Sổ ghi chờ lên bản mà nhiều dòng đã lên. Dựa trên tri thức và quy trình đang có, chia đa luồng giải quyết dứt điểm.",
   "ket_qua": "Đo lại: 173.501 dòng, 83 tệp quá 300 dòng, 34 nhánh chưa gộp, 227 nhánh đã gộp chưa dọn, 199 dòng chờ lên. Đã chốt dòng Sổ đã lên, sửa chỗ màn báo Xong khi còn việc, thêm bài kiểm chặn tệp dài thêm. Đang tách đợt 1 gồm 18 tệp.",
-  "loai_vd": "cho",
-  "van_de": "Màn tự ghi Xong cho cả dòng còn bước thử thật, kiểm độc lập. Xóa nhánh và ghép nhánh địa chỉ máy chủ cần chủ dự án đồng ý.",
-  "giai_phap": "Chốt Sổ bằng lệnh sau mỗi lần lên bản. Tách tệp theo đợt, chỉ dời mã, so từng hàm trước và sau. Máy chặn tệp dài thêm.",
+  "loai_vd": "quyen",
+  "van_de": "Chủ dự án đã đồng ý xóa 200 nhánh cũ nhưng phiên cloud bị GitHub từ chối lệnh xóa (403), chưa nhánh nào bị xóa. Màn từng tự ghi Xong cho dòng còn việc, đã sửa.",
+  "giai_phap": "Xóa nhánh từ máy của chủ dự án theo danh sách ban-giao/nhanh-cho-xoa-2027-01-02.txt. Chốt Sổ bằng lệnh sau mỗi lần lên bản. Tách tệp theo đợt, chỉ dời mã. Máy chặn tệp dài thêm.",
   "duyet": [],
   "tien_trinh": [
    {
@@ -992,7 +992,7 @@
     "luc": ""
    },
    {
-    "ten": "Dọn nhánh khi chủ dự án đồng ý",
+    "ten": "Xóa 200 nhánh cũ từ máy có quyền",
     "luc": ""
    },
    {
