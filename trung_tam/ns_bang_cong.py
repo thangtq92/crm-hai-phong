@@ -71,6 +71,12 @@ def lich_thang(c, tu, den):
     return {'cong': sum(l['cong'] for l in lich), 'gio': sum(b - a for l in lich for _, a, b, _ in N.buoi_cua(l)) / 60}
 
 
+def lich_luc_chot(c, nv_id):
+    """Ca của một người lúc chốt công, dạng như N.ca_cua. None: tháng chốt từ trước bản có phần này, chưa giữ giờ ca."""
+    ca = c['du_lieu'].get('lich', {}).get(str(nv_id), {}).get('ca')
+    return ca and {'lich': ca}
+
+
 def bang_thang(t, xem=None, phong=0, nv=0, phep=True):
     """(danh sách {nv, ngay, tong, chuan, phep}, {ngày lễ: tên}, dòng chốt hoặc None). Đã chốt thì lấy nguyên bản đã lưu."""
     tu, den = N.dau_cuoi(t)
@@ -301,6 +307,9 @@ def theo_thang(x):
         # Hai vế cùng tính tới hết hôm qua: công hôm nay, phép và ngày lễ sắp tới không bù cho ngày đã thiếu
         r['hut'] = max(0, round(r['chuan_nay'] - sum(k['luong'] for d, k in r['ngay'].items() if d < nay), 2)) if t <= nay[:7] else 0
         r['can_xem'] = sum(_can_xem(k, d, nay) for d, k in r['ngay'].items())
+    for r in ds if nv else ():
+        # Tháng đã chốt giữ số phép lúc chốt; kèm số của năm nay để khớp Hồ sơ, Đơn từ
+        r['phep_nam'], r['phep_nay'] = int(t[:4]), {'nam': int(nay[:4]), **N.phep(N.nhan_vien(nv), int(nay[:4]))} if c else None
     dang_hut = [r for r in chinh if r['hut'] >= ns_bang_loc.HUT and t <= nay[:7]]
     gop = {'nguoi': len(chinh), 'kiem': len(ds) - len(chinh), 'luong': sum(r['tong']['luong'] for r in chinh), 'chuan': sum(r['chuan'] for r in chinh)} | {n: {'so': sum(f(r['tong']) for r in chinh), 'nguoi': sum(f(r['tong']) > 0 for r in chinh)} for n, f in NHOM_THANG.items()}
     gop['hut'] = {'so': sum(r['hut'] for r in dang_hut), 'nguoi': len(dang_hut)}
@@ -431,7 +440,8 @@ def chot(x):
         if con and len(ly_do) < 3:
             raise Loi('Ghi lý do vì sao vẫn chốt khi còn việc chưa xử lý')
         ca, ho_so = N.lich_ca(), {n['id']: n for n in rows(d.execute('SELECT * FROM nhan_vien'))}
-        lich = {str(r['nv']['id']): lich_thang(N.ca_cua(ho_so[r['nv']['id']], ca), *N.dau_cuoi(t)) for r in ds}  # giữ lịch lúc chốt: sửa ca về sau không đổi lương của tháng này
+        cua = {r['nv']['id']: N.ca_cua(ho_so[r['nv']['id']], ca) for r in ds}
+        lich = {str(i): lich_thang(c, *N.dau_cuoi(t)) | {'ca': c['lich']} for i, c in cua.items()}  # giữ lịch lúc chốt: sửa ca về sau không đổi lương của tháng này
         du_lieu = {'thang': t, 'nv': {str(r['nv']['id']): r for r in ds}, 'lich': lich, 'le': le, 'canh_bao': con, 'ly_do': ly_do if con else ''}
         d.execute('INSERT INTO chot VALUES(?,?,?,?)', (t, N.gio().isoformat(), x.user['id'], json.dumps(du_lieu, ensure_ascii=False, separators=(',', ':'))))
     nen.nhat_ky(x.user['id'], 'Chốt công', f'Tháng {_thang_vn(t)}, {len(ds)} người' + (f'. Vẫn chốt khi còn {len(don)} đơn chờ, {len(thieu)} ngày thiếu giờ. Lý do: {ly_do}' if con else ''))
