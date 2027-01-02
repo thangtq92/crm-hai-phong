@@ -12,10 +12,10 @@
   "tt": "dang",
   "tk": "lc",
   "hoi": "Phát triển dự án MSmile: thêm mục báo cáo về đơn hàng nợ khi có trạng thái nợ hàng: số lượng đơn nợ, số lượng chi tiết từng mã nợ, tổng doanh số nợ. Sắp xếp vị trí cho phù hợp dễ đọc (kèm ảnh màn Đơn hàng)",
-  "ket_qua": "Đang làm.",
-  "van_de": "Không có",
-  "giai_phap": "Không có",
-  "loai_vd": "",
+  "ket_qua": "Bấm Nợ hàng ở màn Đơn hàng thì hiện báo cáo: tổng doanh số nợ, số đơn, số món, số mã, và từng mã nợ theo màu, size. Bấm mã để lọc đơn. Đã kiểm trên dữ liệu dựng, chưa gộp, chưa lên trang chính, chưa xem trên số thật.",
+  "van_de": "CRM đánh dấu nợ cho cả đơn, không biết món nào trong đơn đang thiếu. Tệp don.js đang được nhánh viec/lc-chenh-giam-gia sửa.",
+  "giai_phap": "Đếm mọi món trong đơn nợ và ghi rõ điều đó ngay trên màn. Phần mới để ở tệp riêng, don.js chỉ thêm một dòng ở chỗ nhánh kia không đụng.",
+  "loai_vd": "gioi_han",
   "phieu": {
    "muc_tieu": "Bấm Nợ hàng ở màn Đơn hàng thì thấy ngay bao nhiêu đơn nợ, từng mã nợ bao nhiêu món, tổng doanh số nợ",
    "pham_vi": "Màn Đơn hàng: một khối báo cáo nằm giữa hàng nút lọc và bảng đơn, một API đọc",
@@ -44,16 +44,20 @@
    },
    {
     "ten": "Viết xong",
-    "luc": ""
+    "luc": "2027-01-02T09:04"
    },
    {
     "ten": "Kiểm và bấm thử",
-    "luc": ""
+    "luc": "2027-01-02T09:04",
+    "hong": 0
    },
    {
     "ten": "Lên Golive",
     "luc": ""
    }
-  ]
+  ],
+  "phat_sinh": "Màn mặc định xem hôm nay nên dễ tưởng nhầm là tổng nợ: thêm nút Xem nợ của mọi ngày.",
+  "bai_hoc": "Không có",
+  "viec_nho": "Một khối báo cáo chỉ đọc, phiên chính tự viết, có phép kiểm riêng và bấm thử trên trình duyệt ở ba cỡ màn"
  }
 ]
