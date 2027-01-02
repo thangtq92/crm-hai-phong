@@ -27,11 +27,12 @@ select.co-hinh { padding-left: 38px !important; padding-right: 26px !important; 
 
 /* Đơn hàng có tới bảy món: màn vừa thì hai hàng bốn cột (ô tìm chiếm hai cột), màn rộng thì một hàng */
 @media (min-width: 861px) and (max-width: 1439px) {
-  .trang .don-loc :is(.don-ky, .don-theo > select, .don-chinh > select, .don-nut-them) { flex: 1 1 calc(25% - 6px); min-width: 0; max-width: none; } .trang .don-loc .don-tim-o { flex: 1 1 calc(50% - 4px); }
+  .trang .don-loc { --bot: 26px; } .trang .don-loc :is(.don-ky, .don-theo > select, .don-chinh > select, .don-nut-them) { flex: 1 1 calc(25% - var(--bot)); min-width: 0; max-width: none; } .trang .don-loc .don-tim-o { flex: 2 1 calc(50% - 44px); }
+  .trang .khoi.don-loc .don-ky { min-width: max-content; } /* chữ ngày dài thì nút ngày rộng ra, các ô cạnh hẹp lại, không đè lên nhau */
 }
 .trang .khoi.don-loc .nut { margin: 0; } /* có màn riêng đặt lề cho mọi nút, làm thanh lệch hàng */
 @media (min-width: 861px) {
-  .trang .khoi.don-loc { margin-bottom: 12px; } .trang .don-loc:not(:has(.don-chinh > select ~ select)) :is(.don-ky, .don-tim-o, .don-theo > select, .don-chinh > select) { flex: 1 1 calc(25% - 6px); }
+  .trang .khoi.don-loc { margin-bottom: 12px; } .trang .don-loc:not(:has(.don-chinh > select ~ select)) :is(.don-ky, .don-tim-o, .don-theo > select, .don-chinh > select) { flex: 1 1 calc(25% - var(--bot, 6px)); }
   .trang .don-loc .thanh-ky > .ky-gon { flex: 1; }
   .trang :is(.loc:not(.dv-loc), .thanh-ky, .sp-loc, .sl-loc, .hq-loc, .tien-trinh-loc) > select, .trang .hq-loc div.hq-may > select { flex: 0 1 210px; width: 210px; min-width: 130px; max-width: 210px; margin-left: 0; }
 }

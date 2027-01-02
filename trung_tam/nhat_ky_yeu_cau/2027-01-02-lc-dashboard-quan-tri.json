@@ -12,7 +12,7 @@
   "tt": "cho_len",
   "tk": "lc",
   "hoi": "Phát triển dự án MSmile: Dashboard thêm các tính năng để quản trị bao quát tổng thể dự án: báo cáo hiệu quả sale, chi phí ads, hoa hồng, đơn nợ chưa đi hàng, và một vài tính năng khác cho phù hợp. Sắp xếp bố cục cho dễ nhìn (kèm ảnh Dashboard)",
-  "ket_qua": "Dashboard Msmile có thêm hàng ô số và ba nhận định ở trên, sáu báo cáo ở dưới: hiệu quả sale, chi phí ads, hoa hồng ước tính, đơn nợ chưa đi hàng, mã bán chạy, tiến độ tháng. Đã kiểm trên dữ liệu dựng, chưa xem trên số thật, chưa xin đưa lên.",
+  "ket_qua": "Dashboard Msmile có thêm hàng ô số và ba nhận định ở trên, sáu báo cáo ở dưới: hiệu quả sale, chi phí ads, hoa hồng ước tính, đơn nợ chưa đi hàng, mã bán chạy, tiến độ tháng. Đã kiểm trên dữ liệu dựng, được đồng ý đưa lên ngày 02/01/2027, chưa xem trên số thật.",
   "van_de": "CRM chưa có mức hoa hồng của từng sale, chỉ có công thức hoa hồng ước tính của công ty trên doanh thu quảng cáo.",
   "giai_phap": "Dùng đúng công thức đang có ở màn Phân tích Ads, ghi rõ là ước tính, không tự đặt mức cho sale.",
   "loai_vd": "gioi_han",
@@ -59,6 +59,6 @@
   "phat_sinh": "Hôm nay bán chưa hết ngày nên so với cả ngày hôm qua luôn thành giảm: đổi sang ghi số hôm qua, tiến độ tháng chỉ so các ngày đã trọn. Bộ quét bảo mật báo nhầm một chỗ do cách gán biến ở loi/crm/luat.py, đã tách dòng.",
   "bai_hoc": "Không có",
   "viec_nho": "Một khối chỉ đọc trên một màn, phiên chính tự viết, có phép kiểm riêng và bấm thử trên trình duyệt",
-  "ban": "14.5"
+  "ban": "14.6"
  }
 ]
