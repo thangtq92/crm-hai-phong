@@ -36,10 +36,13 @@ with May(8791) as m:
         r = n.post('/khach-a/api/dv/' + duong, k)
         assert r[0] == 200, (duong, r)
         return r[1]
+    def chia(loai, i, c=True):
+        r = tn.get(f'/khach-a/api/dv/{loai}/mot?id={i}')[1]
+        goi(tn, 'hd/chia', loai=loai, id=i, chia=c, dau_ban=r.get('dau_ban'))
     hd = goi(tn, 'hd', loai='hd', ten='Hợp đồng thử', tien=1000000, tu='2026-12-01', den='2027-12-01')['id']
     dk = goi(tn, 'dk', hd_id=hd, ten='Điều khoản thử', nd='Chữ cũ')['id']
     for loai, i in (('hd', hd), ('dk', dk)):
-        goi(tn, 'hd/chia', loai=loai, id=i, chia=True)
+        chia(loai, i)
     for n in range(3):
         goi(a, 'dk', id=dk, ten='Điều khoản thử', nd=f'Chữ mới {n}')
         if n == 0:
@@ -47,7 +50,7 @@ with May(8791) as m:
     time.sleep(3)  # đủ vài nhịp hỏi để lộ dòng thừa, nếu có
     d, dung = dong(), (I['tn'], f'/khach-a/#hop-dong?dk={dk}', 0)
     kt('sửa ba lần: quản lý có đúng một dòng chưa đọc, mở đúng điều khoản; người sửa và nhân viên không có dòng nào', d == [dung], d)
-    goi(tn, 'hd/chia', loai='dk', id=dk, chia=True)
+    chia('dk', dk)
     d = cho(lambda d: all(x[2] for x in d))
     kt('chia lại thì dòng đó tự thành đã đọc', d == [(*dung[:2], 1)], d)
     goi(a, 'dk', id=dk, ten='Điều khoản thử', nd='Sửa đợt sau')
@@ -65,5 +68,12 @@ with May(8791) as m:
     kt('người không được quản lý cổng không nhận danh sách', 'tien_doi' not in xem(a), xem(a))
     r = bat()
     kt('chưa xác nhận thì không bật, báo rõ', r[0] == 409 and 'Hợp đồng thử' in r[1].get('loi', '') and xem()['tien'] is False, r)
-    r = bat(xac_nhan=[f'hd{hd}'])
+    cu = d['tien_doi'][0]
+    kt('hộp nêu đúng giá trị khách sắp thấy', cu.get('tien') == 2000000 and isinstance(cu.get('dau_ban'), int), cu)
+    goi(a, 'hd', id=hd, ten='Hợp đồng thử', tu='2026-12-01', den='2027-12-01', link='https://example.com/ban-ky')
+    goi(tn, 'hd', id=hd, ten='Hợp đồng thử', tien=99000000, tu='2026-12-01', den='2027-12-01', link='https://example.com/ban-ky')
+    r = bat(xac_nhan={cu['khoa']: cu.get('dau_ban')})
+    d = xem()
+    kt('số đổi tiếp sau lúc mở hộp: 409, không bật, mở lại thấy số mới', r[0] == 409 and d['tien'] is False and [v.get('tien') for v in d['tien_doi']] == [99000000], (r, d))
+    r = bat(xac_nhan={v['khoa']: v.get('dau_ban') for v in d['tien_doi']})
     kt('xác nhận đủ thì bật', r[1] == {'tien': True} and xem()['tien'] is True and xem()['tien_doi'] == [], r)

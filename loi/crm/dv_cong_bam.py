@@ -102,16 +102,17 @@ def goi(db, b, q):
 
 
 def dat_tien(db, b, q):
-    """POST /noi-bo/dv/cong-tien {nguoi, chu, bat, xac_nhan}: cho người quyết định, đầu mối phía khách thấy số tiền hợp đồng hay không.
-    Mục đang chia mà số đã đổi từ lần chia gần nhất (dv_chia_lai.doi_so) thì phải gửi kèm xac_nhan: [khoa của từng mục đã xem lại], thiếu một mục là không bật."""
+    """POST /noi-bo/dv/cong-tien {nguoi, chu, bat, xac_nhan: {khoa: dau_ban}}: cho người quyết định, đầu mối phía khách thấy số tiền hợp đồng hay không.
+    Mục đang chia mà số đã đổi từ lần chia gần nhất (dv_chia_lai.doi_so) thì phải xác nhận từng mục kèm dấu bản đã xem. Thiếu một mục, hoặc mục đổi tiếp sau lúc mở hộp, là không bật."""
     u = one(db.execute('SELECT id,role FROM users WHERE id=? AND active=1', (b.get('nguoi') or 0,)))
     if b.get('chu') is not True and not (u and u['role'] == 'quanly'):
         raise Loi('Chỉ Chủ hệ thống hoặc Quản lý dự án đổi được mục này', 403)
     bat = '1' if b.get('bat') is True else '0'
     if bat == '1' and not C.thay_tien(db) and (doi := dv_chia_lai.doi_so(db)):
         da = b.get('xac_nhan')
-        if sot := [r for r in doi if not isinstance(da, list) or r['khoa'] not in da]:
-            raise Loi(f'{len(sot)} mục đang chia đã sửa số, link sau lần chia gần nhất: {", ".join(r["ten"] for r in sot[:3])}. Mở lại người này, đọc danh sách rồi xác nhận', 409)
+        da = da if isinstance(da, dict) else {}
+        if sot := [r for r in doi if type(da.get(r['khoa'])) is not int or da[r['khoa']] != r['dau_ban']]:
+            raise Loi(f'{len(sot)} mục đang chia đã sửa số, link mà bạn chưa xem bản mới nhất: {", ".join(r["ten"] for r in sot[:3])}. Đọc lại danh sách rồi xác nhận', 409)
         dv_chia_lai.da_xem_so(db, doi, u and u['id'])
     db.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (C.KHOA_TIEN, bat))
     nhat_ky(db, u and u['id'], 'Cho khách xem số tiền hợp đồng' if bat == '1' else 'Thôi cho khách xem số tiền hợp đồng', 'Cổng đối tác')

@@ -71,7 +71,7 @@ def luu(x, b):
                 raise Loi(f'Mục tiêu con "{con["ten"]}" sẽ nằm ngoài kỳ mới. Đổi mục tiêu con trước')
     if not cu and db.execute('SELECT COUNT(*) FROM dv_dich WHERE bo=0').fetchone()[0] >= TOI_DA:
         raise Loi(f'Tối đa {TOI_DA} mục tiêu một dự án. Bỏ bớt mục tiêu cũ')
-    i = M.ghi(db, 'dich', cu, dv_mc.thoi_chia(x, cu, d), x.user['id'])
+    i = M.ghi(db, 'dich', cu, dv_mc.thoi_chia(cu, d), x.user['id'])
     doi = f"Đổi đích từ {_so(cu['den_so'])} thành {_so(d['den_so'])}" if cu and cu['den_so'] != d['den_so'] else f"Chuyển sang {TT[d['tt']].lower()}" if cu and cu['tt'] != d['tt'] else 'Sửa'
     M.nk(db, 'dich', i, x.user['id'], doi if cu else 'Thêm')
     nhat_ky(db, x.user['id'], 'Sửa mục tiêu' if cu else 'Thêm mục tiêu', d['ten'])

@@ -208,7 +208,7 @@ def kiem(t):
     ko('không có quyền tiền thì không ghi được đợt thanh toán', cmo.post('dv/dot', hd_id=h1, ten='x'), (403,))
     ok('kế toán xem được tiền, không sửa được', kt.get('dv/dot')[0] == 200 and 'tien' in kt.get('dv/hd/mot', id=h1)[1] and all(kt.post(p, id=h1)[0] == 403 for p in POST if not p.endswith('/loi') and 'dk/ky' not in p) and kt.post('dv/dk/ky/loat', ky=thang[0], ds=[dict(id=t1, giao=1)])[0] == 403 and ghi(kt, t1, thang[0], giao=1)[0] == 403)
     ko('sửa hợp đồng được nhưng không có quyền đối tác thì không chia ra ngoài được', cmo.post('dv/hd/chia', loai='hd', id=h1, chia=True), (403,))
-    ok('người có quyền đối tác chia được, tắt được', dp.post('dv/hd/chia', loai='dk', id=t1, chia=True)[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 1 and dp.post('dv/hd/chia', loai='dk', id=t1, chia=False)[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 0)
+    ok('người có quyền đối tác chia được, tắt được', dp.post('dv/hd/chia', loai='dk', id=t1, chia=True, dau_ban=dp.get('dv/dk/mot', id=t1)[1].get('dau_ban'))[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 1 and dp.post('dv/hd/chia', loai='dk', id=t1, chia=False)[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 0)
     ok('gửi chia hay tiền kèm lúc sửa điều khoản thì không lọt', sua(cmo, 'dv/dk', t1, chia=1, mau=1, boi=99)[0] == 200 and ql.get('dv/dk/mot', id=t1)[1]['chia'] == 0)
     ok('điều phối xem được mà không sửa được hợp đồng', dp.get('dv/hd')[0] == 200 and dp.post('dv/hd', ten='x')[0] == 403)
     dpid = dp.get('me')[1]['user']['id']

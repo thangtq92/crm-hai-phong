@@ -75,12 +75,14 @@ def trich(db, tu):
 
 
 def _thieu_thang(db, tu, nd):
-    """Lời nhắc khi báo cáo tuần còn trống mục đáng lẽ trích từ báo cáo tháng. Chỉ người soạn, người duyệt đọc, không nằm trong bản gửi khách."""
-    t = None if all(nd[k] for k in TRICH) else trich(db, tu)
+    """Lời nhắc khi báo cáo tuần còn trống mục đáng lẽ trích từ báo cáo tháng, hoặc đang có chữ trong khi bản tháng chưa duyệt: bản soạn từ trước có thể đã chép chữ của bản tháng. Không so từng chữ, vì bản tháng có thể đã sửa tiếp.
+    Chỉ người soạn, người duyệt đọc, không nằm trong bản gửi khách."""
+    t = trich(db, tu)
     if not t:
         return []
-    ten = f'báo cáo tháng {int(thang_cua(tu)[5:])}'
-    return [f'{ten.capitalize()} đã duyệt mà mục việc đã xong hoặc bài đã đăng còn trống, bấm Lấy lại số mới để trích' if t[0] else f'Chưa có {ten} đã duyệt nên việc đã xong, bài đã đăng không tự điền. Duyệt báo cáo tháng rồi bấm Lấy lại số mới, hoặc bấm Sửa để tự ghi']
+    ten, co = f'báo cáo tháng {int(thang_cua(tu)[5:])}', [p[1] for p in PHAN if p[0] in TRICH and nd[p[0]] not in ('', TRONG[p[0]])]
+    ra = [f'{ten.capitalize()} chưa duyệt mà mục {", ".join(co)} đang có chữ, có thể lấy từ bản tháng đang soạn. Đối chiếu từng dòng trước khi duyệt'] if co and not t[0] else []
+    return ra if all(nd[k] for k in TRICH) else ra + [f'{ten.capitalize()} đã duyệt mà mục việc đã xong hoặc bài đã đăng còn trống, bấm Lấy lại số mới để trích' if t[0] else f'Chưa có {ten} đã duyệt nên việc đã xong, bài đã đăng không tự điền. Duyệt báo cáo tháng rồi bấm Lấy lại số mới, hoặc bấm Sửa để tự ghi']
 
 
 def _kem(h):

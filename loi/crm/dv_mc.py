@@ -57,9 +57,9 @@ def doc_dai(v, ten, dai):
     return s
 
 
-def thoi_chia(x, cu, d):
-    """Người không quản lý phần chia mà đổi mục khách đang thấy thì mục về nội bộ, chờ chia lại."""
-    if cu and cu['chia'] and not x.co('dt_moi') and any(cu[k] != v for k, v in d.items()):
+def thoi_chia(cu, d):
+    """Mục khách đang thấy mà đổi thì về nội bộ, chờ đọc lại rồi chia lại. Áp cho mọi người sửa, như hợp đồng."""
+    if cu and cu['chia'] and any(cu[k] != v for k, v in d.items()):
         d['chia'] = 0
     return d
 
@@ -91,7 +91,7 @@ def luu(x, b):
         raise Loi('Phần này đã chốt. Ghi vì sao phải đổi, rồi nhờ người có quyền chốt lại')
     if doi:
         d |= dict(tt=DE if d['nd'] else TRONG, pb=c['pb'] + 1, boi=uid, chot_boi=None, chot_ten='', chot_ngay='', ra_lai='')
-        thoi_chia(x, cu, d)
+        thoi_chia(cu, d)
     if cu and all(cu[i] == v for i, v in d.items()):
         return cu['id']
     if cu:

@@ -73,7 +73,7 @@ Ai mở được Hồ sơ dự án đều thấy các tệp này, nên hợp đ�
 
 ## Khách có thấy không
 
-Mặc định là không. Quản lý hoặc điều phối bấm [[Cho khách thấy]] ở từng phần Master Context đã chốt thì khách mới thấy phần đó. Người không có quyền chia mà sửa phần khách đang thấy thì phần đó tự về nội bộ, chờ quản lý chốt và chia lại. Người chia lại được có chuông mở đúng phần đó. Gói, kênh, mục tiêu, tài liệu hiện chưa đưa ra cổng của khách.
+Mặc định là không. Quản lý hoặc điều phối bấm [[Cho khách thấy]] ở từng phần Master Context đã chốt thì khách mới thấy phần đó. Ai sửa nội dung hoặc nguồn của phần khách đang thấy, kể cả quản lý, thì phần đó tự về nội bộ. Muốn khách thấy lại thì người khác bấm [[Chốt]], rồi bấm [[Cho khách thấy]]. Người chia lại được có chuông mở đúng phần đó. Có người sửa đúng lúc bạn đang mở thì CRM chưa chia, tải bản mới để bạn đọc lại. Gói, kênh, mục tiêu, tài liệu hiện chưa đưa ra cổng của khách.
 
 :::do
 Người mới vào dự án đọc hồ sơ trong 15 phút là trả lời được: khách bán gì, cho ai, và điều gì không được nói.
