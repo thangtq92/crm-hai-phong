@@ -787,5 +787,53 @@
     "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/53231818120"
    }
   ]
+ },
+ {
+  "id": "lc-0201-ho-so-tham-dinh",
+  "luc": "2027-01-02T10:30",
+  "xong_luc": "2027-01-02T10:45",
+  "phien": "Cloud 02/01, lc, kiểm giao ảo",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "kieu": "yeu_cau",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Xuất tri thức, hướng dẫn, nghiệp vụ CRM để nhờ chuyên gia thẩm định và lập kế hoạch mở rộng.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc đặc tả, số đo, kế hoạch, mã",
+    "luc": "2027-01-02T10:40"
+   },
+   {
+    "ten": "Viết 13 phần, 3 hình, đối chiếu lại mã",
+    "luc": "2027-01-02T10:45"
+   }
+  ],
+  "ket_qua": "Có tài liệu Hồ sơ thẩm định CRM Hải Phong, 13 phần, 3 hình, kèm câu hỏi và phiếu chấm cho chuyên gia.",
+  "van_de": "Danh sách điểm yếu do AI phản biện, chưa có người thật soi. Chưa có số đo của máy chủ thật.",
+  "giai_phap": "Ghi rõ nguồn và chỗ chưa kiểm trong tài liệu, tìm lại trong mã các phần nói là chưa có.",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Không có",
+  "agent": [],
+  "phieu": {
+   "muc_tieu": "Chuyên gia ngoài đọc một tài liệu là thẩm định được CRM",
+   "pham_vi": "Tài liệu riêng, không sửa mã",
+   "phai": [
+    "Đủ công nghệ, nghiệp vụ, quy trình, cách tổ chức, ưu điểm, điểm yếu, hướng mở rộng",
+    "Số nào cũng có nguồn"
+   ],
+   "khong": [
+    "Không ghi tên khách, số điện thoại, khóa, doanh thu",
+    "Không tự chia sẻ ra ngoài"
+   ],
+   "xong": [
+    "Đủ 13 phần",
+    "Có câu hỏi theo từng loại chuyên gia"
+   ],
+   "vi_du": "Chuyên gia bảo mật mở phần Bảo mật, trả lời câu dành cho mình"
+  }
  }
 ]
