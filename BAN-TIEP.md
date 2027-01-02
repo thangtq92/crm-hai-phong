@@ -3,8 +3,8 @@
 Cần hỏi: không. 11 luật tính số đã được chủ dự án duyệt trên CRM ngày 02/01/2027 (YC-204, 205, 208, 210, 211, 212, 214 tới 218). Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng ra ngoài.
 
 **Cập nhật**
-- Tổng quan và tin buổi sáng: số hoàn, hủy tính trên đơn lên trong kỳ, như Dashboard của dự án. Đơn cũ về trong kỳ ghi riêng. Tỷ lệ có thể khác số bạn từng thấy. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-205]
-- Dashboard: số hoàn, hủy tính trên đơn lên trong kỳ, đơn cũ về trong ngày ghi riêng. [màn: dashboard; dự án: an-cung, msmile, thezela; yêu cầu: YC-205]
+- Tổng quan và tin buổi sáng: số hoàn, hủy tính trên đơn lên trong kỳ, hai nơi cùng một số. Tỷ lệ có thể khác số bạn từng thấy. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-205]
+- Dashboard: ô hoàn, hủy ghi rõ là đơn về trong ngày hoặc trong kỳ, kể cả đơn lên từ trước. Rê chuột vào ô để thấy thêm số tính trên đơn lên trong kỳ, là số của Tổng quan. [màn: dashboard; dự án: an-cung, msmile, thezela; yêu cầu: YC-205]
 - Đơn hàng: nhân viên thấy doanh thu và đơn Cần thu theo đơn chính mình bán, khớp Dashboard. Đơn mình bán mà khách đã chuyển người khác thì ghi số đơn và tổng tiền. [màn: don; dự án: an-cung, msmile, thezela; yêu cầu: YC-210]
 - Chăm sau mua: bấm Đã gửi thì việc mời mua lại đã tới hạn của khách đó xong theo, không phải nhắn hai lần. Việc chăm khác giữ nguyên. [màn: viec; dự án: msmile; yêu cầu: YC-212]
 - Khách hàng: khách trong kho đã có đơn được tính vào Tổng khách. Khách đã mua gồm cả khách trong sổ đơn cũ. Các số này có thể tăng. [màn: khach; dự án: an-cung, msmile, thezela; yêu cầu: YC-215, YC-216]

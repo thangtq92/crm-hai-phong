@@ -292,7 +292,7 @@
   "nhom": "tu_van",
   "tt": "cho_len",
   "hoi": "Claude đề xuất khi soát số: Ô Hoàn, hủy ở Tổng quan lấy đơn hoàn trong kỳ chia đơn tạo trong kỳ, khác Dashboard dự án",
-  "ket_qua": "Chủ dự án đã duyệt YC-205. Tổng quan và tin sáng tính hoàn, hủy trên đơn lên trong kỳ, như Dashboard.",
+  "ket_qua": "Chủ dự án đã duyệt YC-205. Tổng quan và tin sáng tính hoàn, hủy trên đơn lên trong kỳ. Dashboard ghi rõ ô của mình đếm đơn về trong ngày.",
   "loai_vd": "cho",
   "van_de": "Tỷ lệ Hoàn, hủy ở Tổng quan có đổi sang tính trên cùng một đợt đơn không?",
   "giai_phap": "Nên đổi: đơn tạo trong kỳ, bao nhiêu đơn hoàn, hủy. Mục tiêu đang đặt theo số này sẽ đổi theo, nên cần xem lại đích.",
