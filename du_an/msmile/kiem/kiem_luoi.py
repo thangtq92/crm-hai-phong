@@ -248,6 +248,54 @@ def tong_quan(db):
     ok('tổng quan khớp màn Phân tích Ads', (pt['tong']['chi'], pt['dt_tong']) == (500000, 2300000), pt.get('tong'))
 
 
+# ---------- Chênh lệch giảm giá ----------
+def chenh_giam(db):
+    """Ví dụ của chủ dự án: 1 bộ 675.000đ được giảm 5% còn 641.000đ, bán 608.000đ thì chênh 33.000đ. Đơn bịa dồn vào một ngày riêng để không lẫn đơn của phần khác."""
+    ngay = ng(-1)
+    r = chay_ma(db, f"""import json
+from crm import core
+db = core.db()
+db.execute("INSERT INTO customers(id,name,phone,owner_id,status,created,updated) VALUES(701,'K1','0911000701',2,'Data mới','{ngay}','{ngay}'),(702,'K2','0911000702',1,'Data mới','{ngay}','{ngay}')")
+def don(i, kh, goc, giam, mon, st='Chờ giao', loai='Bán', ud=0, so=None, ship=30000):
+    db.execute("INSERT INTO orders(id,customer_id,user_id,loai,hang,so_luong,subtotal,discount,ship,total,uu_dai,uu_dai_ct,receiver,phone,address,pay,eta,status,created) VALUES(?,?,?,?,'x',?,?,?,?,?,?,?,'x','0','x','COD','{ng(3)}',?,'{ngay}T09:00:00')",
+               (i, kh, 2 if kh == 701 else 1, loai, so or sum(m[1] for m in mon), goc - ud, giam, ship, goc - ud - giam + ship, ud, json.dumps([dict(ten='c', tien=ud, ship=0)]) if ud else '', st))
+    for ma, n, gia, tang in mon: db.execute('INSERT INTO don_dong(order_id,ma,so_luong,gia,tang) VALUES(?,?,?,?,?)', (i, ma, n, gia, tang))
+don(9001, 701, 675000, 67000, [('BD1', 1, 675000, 0)])                                  # 33.000
+don(9002, 701, 675000, 34000, [('BD1', 1, 675000, 0)])                                  # đúng quy định
+don(9003, 701, 1355000, 135500, [('BD1', 1, 675000, 0), ('BD2', 1, 680000, 0)])         # đúng 10%, lẻ 500đ do làm tròn
+don(9004, 702, 2700000, 540000, [('BD1', 4, 675000, 0)])                                # 15%, giảm 20%: 135.000
+don(9005, 702, 3375000, 675000, [('BD1', 5, 675000, 0), ('BD2', 1, 0, 1)])              # 5 bộ 20%, quà không đếm
+don(9006, 702, 775000, 77500, [('BD1', 1, 675000, 0), ('LOT', 1, 100000, 0)])           # món khác không đếm là bộ: 736.000 - 697.500 = 38.500
+don(9007, 702, 1000000, 0, [('BD1', 1, 1000000, 0)], ud=150000)                         # giảm qua combo cũng là giảm: 100.000
+don(9008, 702, 675000, 300000, [('BD1', 1, 675000, 0)], so=2)                           # còn món chưa khớp mã
+don(9009, 702, 100000, 50000, [('LOT', 1, 100000, 0)])                                  # không có bộ
+don(9010, 702, 675000, 300000, [('BD1', 1, 675000, 0)], st='Hủy đơn')
+don(9011, 702, 675000, 300000, [('BD1', 1, 675000, 0)], loai='Đổi')
+db.commit()""")
+    ok('chênh giảm giá: dựng đơn bịa', not r.returncode, r.stderr[-800:])
+    duong, mot = '/api/don/chenh_giam', f'tu={ngay}&den={ngay}'
+    st, d = goi('quanly', f'{duong}?{mot}')
+    man = goi('quanly', f'/api/don?{mot}')[1]
+    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo')] == [33000 + 135000 + 38500 + 100000, 4, 7, 1, 1], d)
+    ok('chênh giảm giá: doanh số bằng Doanh thu của màn, tỷ lệ đúng công thức', d['doanh_so'] == man['tinh']['doanh_thu'] > 0 and d['tl'] == round(d['tien'] / d['doanh_so'] * 100, 1) and d['canh'] is False, (d, man['tinh']))
+    ok('chênh giảm giá: bấm ô trạng thái, ô Để lại số thì số giữ nguyên như các ô cạnh', all(goi('quanly', f'{duong}?{mot}&{k}')[1] == d for k in ('status=huy', 'status=cho', 'loc=de_so')))
+    ok('chênh giảm giá: lọc theo mã, theo sale thì tính đúng phần đó', goi('quanly', f'{duong}?{mot}&ma_sp=LOT')[1]['tien'] == 38500 and goi('quanly', f'{duong}?{mot}&owner=2')[1]['tien'] == 33000)
+    s = goi('sale', f'{duong}?{mot}')[1]
+    ok('chênh giảm giá: sale chỉ thấy phần khách của mình', (s['tien'], s['xet']) == (33000, 3) and s['doanh_so'] == goi('sale', f'/api/don?{mot}')[1]['tinh']['doanh_thu'], s)
+    ok('chênh giảm giá: không có đơn thì chưa có tỷ lệ, không báo đỏ', [goi('quanly', f'{duong}?tu={ng(30)}&den={ng(30)}')[1][k] for k in ('tl', 'canh', 'tien')] == [None, False, 0])
+    ok('chênh giảm giá: chưa đăng nhập, bộ lọc sai thì báo', goi('la', duong)[0] == 401 and bao(goi('quanly', f'{duong}?loc=bay'), 400))
+    r = chay_ma(db, """from types import SimpleNamespace as N
+from unittest import mock
+from crm import du_an; du_an.nap_api()
+from da import chenh_giam as c
+assert [c.muc(n) for n in range(9)] == [None, 5, 10, 10, 15, 20, 20, 20, 20]
+def tl(tien, ds):
+    with mock.patch.object(c.don_so, 'dem_tab', lambda *a: (0, 0, 0, dict(doanh_thu=ds), [])), mock.patch.object(c.don_so, 'cac_nhom', lambda d: {}), mock.patch.object(c, 'nho', lambda *a: dict(tien=tien, xet=1)):
+        k = c.tinh(None, N(loc='', moi_muc=[], tach=True, dk=[], a=[])); return k['tl'], k['canh']
+assert [tl(x, 1000) for x in (89, 90, 120)] == [(8.9, False), (9.0, True), (12.0, True)], tl(90, 1000)""")
+    ok('chênh giảm giá: mức theo số bộ, 8,9% chưa đỏ, 9% đỏ', not r.returncode, r.stderr[-800:])
+
+
 def chinh():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         db = os.path.join(tam, 't.db')
@@ -279,6 +327,7 @@ def chinh():
                 khach_cu(db, xlsx)
                 chep(db)
                 tong_quan(db)
+                chenh_giam(db)
                 phan_tich(db)  # sau tổng quan: có số thì màn mới trả ngưỡng, sao
             finally:
                 p.kill()

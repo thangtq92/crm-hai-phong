@@ -4,7 +4,7 @@ hoi: Khách mặc cả thì sale được quyết tới đâu?
 tom: Trong mức quản lý cho phép thì sale tự giảm. Quá mức thì xin duyệt ngay trên đơn, quản lý trả lời một chạm.
 ai: sale, truong_nhom, quanly
 man: don, viec, cai-dat
-tep: loi/web/js/cai-dat.js, loi/web/js/don.js, loi/web/js/viec.js, loi/crm/api_don.py, loi/crm/phieu_giam.py, loi/crm/quyen.py
+tep: loi/web/js/cai-dat.js, loi/web/js/don.js, loi/web/js/viec.js, loi/crm/api_don.py, loi/crm/phieu_giam.py, loi/crm/quyen.py, du_an/msmile/chenh_giam.py
 tiep: len-don-dung, doc-so-moi-sang
 ---
 Giảm giá không ai kiểm thì lãi mất dần mà không biết mất ở đâu. CRM để sale chủ động trong một mức, phần vượt mức có người duyệt và có lý do.
@@ -44,3 +44,15 @@ Nên từ chối nếu lý do chỉ là khách đòi. Nên đồng ý nếu gi�
 :::do
 Cuối tháng, đơn giảm sâu nào cũng có người duyệt và lý do.
 :::
+
+## Sale có giảm quá quy định không
+
+Dự án có quy định giảm giá theo số bộ thì màn Đơn hàng có ô [[Chênh lệch giảm giá]], đứng sau ô Đã hủy. Ô cho biết phần giảm vượt quy định chiếm bao nhiêu phần trăm doanh số chốt.
+
+- Tính theo ngày, nhân viên và các bộ lọc đang xem. Muốn xem riêng một sale thì chọn tên người đó.
+- Ô chuyển đỏ khi đạt {{du_an/msmile/chenh_giam.py:CANH_BAO}}%. Mức cho phép là dưới {{du_an/msmile/chenh_giam.py:TOI_DA}}%.
+- Bấm vào ô để xem số tiền giảm quá, doanh số, bao nhiêu đơn giảm quá và mức giảm theo từng số bộ.
+
+Ví dụ một bộ giá gốc 675.000đ, quy định giảm 5% thì bán 641.000đ. Sale bán 608.000đ thì đơn đó chênh 33.000đ.
+
+Quà tặng và món không phải bộ thì không được đếm là bộ. Đơn còn món chưa khớp mã thì chưa so được, hộp chi tiết ghi rõ có mấy đơn như vậy.

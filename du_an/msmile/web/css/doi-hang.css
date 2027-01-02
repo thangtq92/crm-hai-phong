@@ -8,3 +8,7 @@
 .dh-tong { display: flex; justify-content: space-between; align-items: baseline; } .dh-tong b { font-size: 22px; }
 @media (max-width: 860px) { .dh { grid-template-columns: minmax(0, 1fr); } .dh-tinh { position: static; } }
 .dh-ton { color: var(--tot); font-weight: 600; } .dh-ton.het { color: var(--do); }
+/* Ô Chênh lệch giảm giá ở màn Đơn hàng: thêm một ô thành 13 nên khi xếp lưới thì bảy cột */
+.don-chay .o-chenh.canh { border-color: var(--m); }
+@media (min-width: 861px) and (max-width: 1860px) { .don-chay:has(.o-chenh) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.chenh-hop dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 12px 0; } .chenh-hop dd { margin: 0; text-align: right; font-weight: 600; } .chenh-so b { font-size: 26px; } .chenh-so.do { color: var(--do); }
