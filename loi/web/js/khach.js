@@ -1,4 +1,6 @@
 'use strict';
+/* Nhãn hạng khách. Dự án có hình, màu riêng thì thay hàm này */
+App.nhanHang = h => h ? html`<span class="tt">${h}</span>` : '';
 /* Trang Khách hàng: tìm, lọc, xếp, phân trang máy chủ, chọn nhiều để giao.
    Khung vẽ một lần; đổi bộ lọc chỉ tải lại phần bảng nên ô tìm không mất con trỏ. Mọi lựa chọn nằm trên đường dẫn:
    #khach?q&nhom&status&o_<ô hồ sơ>&source&owner&loc&kho&ky&tu&den&xep&trang (ky, tu, den = ngày thêm khách, trống là mọi ngày) */

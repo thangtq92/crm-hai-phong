@@ -42,6 +42,8 @@ def chay(m, kt):
     i = gon['ds'][0]['id']
     ma, r = a.get(f'{V}/mot?id={i}')
     kt('người nhận mở được phiếu, đọc được thế nào là xong', ma == 200 and r['viec']['xong_khi'] == 'Có ảnh kệ hàng', (ma, r))
+    r = chu.get(f'{V}/mot?id={i}')[1]
+    kt('phiếu không bày nút mà gói chặn: Sửa, Thêm việc con, Chia sẻ', 'sua' not in r['viec']['lam'] and not r['them_con'] and not r['chia_duoc'], (r['viec']['lam'], r['them_con'], r['chia_duoc']))
     buoc = [n.post(V + '/buoc', {'id': i, 'viec': v, 'ly_do': l})[0] for n, v, l in ((a, 'nhan', ''), (a, 'xong', 'Đã xếp xong ba kệ'), (chu, 'duyet', ''))]
     kt('nhận, gửi kết quả, duyệt đều chạy', buoc == [200] * 3 and chu.get(f'{V}/mot?id={i}')[1]['viec']['tt'] == 3, buoc)
     kt('viết lời trong phiếu được', a.post(V + '/loi', {'id': i, 'nd': 'Cảm ơn anh'})[0] == 200)
@@ -58,6 +60,8 @@ def chay(m, kt):
     kt('gói không có Chat thì phiếu cũng bị chặn', a.get(f'{V}/mot?id={i2}')[0] == 403)
     dat_goi(['chat', 'muc-tieu'])
     kt('mua thêm Mục tiêu và giao việc thì bảng việc mở lại', chu.get(V)[0] == 200)
+    r = chu.get(f'{V}/mot?id={i2}')[1]
+    kt('gói có đủ thì nút Sửa, Chia sẻ có lại', 'sua' in r['viec']['lam'] and r['chia_duoc'], (r['viec']['lam'], r['chia_duoc']))
 
 
 if __name__ == '__main__':

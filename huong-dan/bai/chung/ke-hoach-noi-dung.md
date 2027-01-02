@@ -1,6 +1,6 @@
 ---
 ten: Đăng bài đều, đúng giờ, không sót kênh
-hoi: Hôm nay phải đăng bài nào, ở đâu, ai duyệt?
+hoi: Lên kế hoạch đăng bài thế nào, hôm nay phải đăng bài nào, ở đâu, ai duyệt?
 tom: Soạn một lần cho nhiều kênh, gửi duyệt, đăng đúng giờ rồi dán link bài.
 ai: marketing, quanly
 man: mkt-noi-dung

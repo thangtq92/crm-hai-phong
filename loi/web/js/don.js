@@ -95,13 +95,6 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
   const soTien = i => Number(i.value.replace(/\D/g, '') || 0);
   /* Đơn đi hai chiều với nơi bán (App.donPos): các bước giao do nơi đó quyết, ở đây chỉ còn hủy lúc chưa gửi */
   const buocCua = d => d.cu || App.donKhoa(d) ? [] : App.donPos(d) ? (d.status === 'Chờ giao' ? ['Hủy đơn'] : []) : d.giu ? ['Hủy đơn'] : BUOC[d.status] || [];
-  /* Đơn đổi hàng thu thiếu: đứng lại tới khi có người duyệt. Người duyệt được thì quyết ngay trong hộp này */
-  const hopGiu = (d, xong) => {
-    const duyet = App.co('don_giam') && d.giu.tt === 'cho';
-    const quyet = async ok => { await api.post('/api/giam/duyet', { id: d.giu.phieu, ok }); App.toast(ok ? 'Đã đồng ý, đơn đi tiếp được' : 'Đã từ chối'); (xong || App.lamMoi)(); };
-    const h = App.modal({ tieuDe: `Đơn đổi #${d.id} thu thiếu`, rong: 'nho', nut: duyet ? 'Đồng ý' : undefined, huy: 'Đóng', than: html`<p><b class="so">${fmt.tien(d.giu.thieu)}</b></p><p>${d.giu.ly_do}</p><p class="mo">${d.giu.chu}</p>${duyet ? html`<p><button type="button" class="nut" data-tu-choi>Từ chối</button></p>` : ''}`, luu: duyet ? () => quyet(true) : undefined });
-    on(h, 'click', '[data-tu-choi]', b => App.lam(b, async () => { await quyet(false); h.dong(); }));
-  };
   const DANG_DI = ['cho', 'dang', 'cho_ma'];
   const sanDi = d => d.status === 'Chờ giao' && !!spGon(d) && !d.ma_vd && !DANG_DI.includes(d.di?.tt), diDuoc = d => App.donPos(d) && sanDi(d);
   /* Dự án có chiều đẩy mà đang tắt: người bật được vẫn thấy đủ nút, bấm vào thì được chỉ chỗ bật */
@@ -144,7 +137,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
   /* Một việc nên làm tiếp */
   const viecKe = d => {
     if (!App.co('don_tao') || d.pos?.de_so) return null;
-    if (d.giu) return { ten: d.giu.tt === 'cho' ? App.co('don_giam') ? 'Duyệt thu thiếu' : 'Chờ duyệt' : 'Không được duyệt', lam: async xong => hopGiu(d, xong) };
+    if (d.giu) return { ten: d.giu.tt === 'cho' ? App.co('don_giam') ? 'Duyệt thu thiếu' : 'Chờ duyệt' : 'Không được duyệt', lam: async xong => App.hopGiu(d, xong) };
     if (dayTat() && (d.nguon ? sanDi(d) : App.dayTay(d))) return { ten: d.nguon ? 'Đi đơn' : 'Đẩy đơn', lam: async () => App.dayDangTat(d.nguon ? 'Đi đơn' : 'Đẩy đơn') };
     if (App.donKhoa(d)) return null;
     /* Máy chủ sẽ không cho gửi: đưa thẳng tới hộp gọi xác nhận */

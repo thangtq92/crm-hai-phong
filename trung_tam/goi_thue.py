@@ -59,6 +59,11 @@ def tinh_nang_co():
     return list(tinh_nang.DS) if ds is None else tinh_nang.sach(ds)
 
 
+def co(k):
+    """Nơi này có dùng tính năng k không. Máy chủ của mình thì luôn có."""
+    return not LA_KHACH or k in tinh_nang_co()
+
+
 def loc_man(ds):
     """Bỏ các màn khách không có khỏi menu Trung tâm."""
     if not LA_KHACH:

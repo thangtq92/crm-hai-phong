@@ -43,7 +43,8 @@ HONG = f"{TINH} AND o.status IN('Hủy đơn','Hoàn hàng')"  # đơn hủy, ho
 # Đơn đầu của khách, tính cả đơn cũ. Theo ngày lên đơn chứ không theo số thứ tự: đơn nạp từ nơi khác có thể vào CRM ngược thứ tự.
 # Lấy từ sổ khách (khach_so.LAN_MUA) nên khỏi dò lại đơn của từng khách
 DON_DAU = "(SELECT NULLIF(s.lan_don,0) FROM khach_so s WHERE s.id=o.customer_id)"
-MUA_LAI = f"(o.loai='Bán' AND o.id<>{DON_DAU})"
+# Đơn mua lại: lên ở một ngày sau ngày mua đầu. Khách tách mấy đơn trong ngày đầu là một lần mua, cùng cách đếm với khach_mua.py
+MUA_LAI = "(o.loai='Bán' AND substr(o.created,1,10)>(SELECT substr(NULLIF(s.lan_luc,''),1,10) FROM khach_so s WHERE s.id=o.customer_id))"
 LUC_XONG = "COALESCE(NULLIF(o.closed_at,''),o.delivered,'')"
 
 

@@ -509,11 +509,16 @@ def _ghi_dong(db, oid, n):
 
 
 # ---------- Ghi một đơn ----------
+def _giu_khach(db, uid):
+    """Ai giữ khách của đơn do uid bán: chính họ, hoặc người nhận bàn giao khi họ đã khóa, không có ai thì None. Đơn vẫn đứng tên người bán."""
+    return rules.nguoi_thay(db).get(uid, uid) if uid else None
+
+
 def _khach_moi(db, n, sdt, uid, cu):
     nay = bay_gio()
     src = 'Facebook Ads' if n['quang_cao'] and 'Facebook Ads' in core.NGUON else n['utm'][0] or n['nguon'] or 'POS Cake'
     cid = chen(db, 'customers', dict(name=n['ten'] or 'Khách ' + sdt[-4:], phone=sdt, area=n['tinh'], dia_chi=n['dia_chi'], source=src, campaign=n['utm'][1],
-                                     ad_content=n['utm'][2] or n['quang_cao'], owner_id=None if cu else uid, trong_kho=int(cu), created=n['tao'], updated=nay))
+                                     ad_content=n['utm'][2] or n['quang_cao'], owner_id=None if cu else _giu_khach(db, uid), trong_kho=int(cu), created=n['tao'], updated=nay))
     c = rules.lay_khach(db, cid)
     rules.ghi(db, cid, None, 'he_thong', 'Thêm từ đơn POS Cake')
     if db.execute('SELECT 1 FROM chan_so WHERE phone=?', (sdt,)).fetchone():
@@ -617,8 +622,8 @@ def _don_moi(db, ch, n, sdt, uid):
         du_an.luat().sau_don(db, c['id'])
     else:
         _chot(db, c, uid, oid, eta, 'Đổi hàng' if goc else 'Chốt đơn')
-    if uid and not c['owner_id'] and db.execute('SELECT 1 FROM users WHERE id=? AND active=1', (uid,)).fetchone():
-        rules.giao_khach(db, c, uid, None)
+    if not c['owner_id'] and (giu := _giu_khach(db, uid)):
+        rules.giao_khach(db, c, giu, None)
     _doi_tt(db, c, one(db.execute('SELECT * FROM orders WHERE id=?', (oid,))), n, uid)
     return oid, thieu
 
@@ -653,8 +658,8 @@ def _don_cu(db, ch, o, n, uid):
     du_an.luat().don_ngoai(db, o['id'], n, ch.get('page', {}).get(n['page']) or '')
     if 'total' in d:
         rules.ghi(db, c['id'], uid, 'don', f"Đơn #{o['id']}: tổng tiền {core.tien(o['total'])} → {core.tien(n['tong'])} (theo POS Cake)", o['status'])
-    if uid and not c['owner_id'] and not o['cu'] and db.execute('SELECT 1 FROM users WHERE id=? AND active=1', (uid,)).fetchone():
-        rules.giao_khach(db, c, uid, None)
+    if not c['owner_id'] and not o['cu'] and (giu := _giu_khach(db, uid)):
+        rules.giao_khach(db, c, giu, None)
     if n['tt'] == o['status'] and dau != _dau(db, o['id']):  # sửa tiền, sửa món, trả một phần: số gộp của khách phải tính lại
         du_an.luat().sau_don(db, c['id'])
     if o['nguon'] == NGUON and o['status'] == CHO and not o['hang'] and not o['total'] and n['tt'] != HUY and not _de_so(n) and not (o['cu'] and c['trong_kho']) \

@@ -1,5 +1,5 @@
 'use strict';
-/* Khách đang nằm ngoài quy trình chăm lại: dùng ở Cài đặt > Quy trình chăm lại và Hiệu quả chăm lại. d lấy từ /api/quy_trinh/ngoai */
+/* Khách đang nằm ngoài quy trình chăm lại: dùng ở Cài đặt > Quy trình chăm lại và Hiệu quả chăm lại. d lấy từ /api/quy_trinh/ngoai. Tệp ở gói tải sau: nơi gọi phải chờ kết quả */
 App.khachRoi = d => {
   if (!d) return '';
   if (!d.cho_chia && !d.trong_lich && !d.qua_han) return html`<p class="nhac qt-roi-het">${icon('xong')}<span>Mọi khách gọi được đều đã có người phụ trách và có lịch chăm.</span></p>`;
@@ -15,5 +15,3 @@ App.khachRoi = d => {
     </div>
     ${cau || (giao && d.cho_chia) ? html`<div class="qt-roi-lam"><p>${cau}</p>${giao && d.cho_chia && d.nguoi ? html`<a class="nut chinh" href="#chia-khach">${icon('nguoi')}Chia khách cho sale</a>` : ''}</div>` : ''}</section>`;
 };
-/* Nhãn hạng khách. Dự án có hình, màu riêng thì thay hàm này */
-App.nhanHang = h => h ? html`<span class="tt">${h}</span>` : '';

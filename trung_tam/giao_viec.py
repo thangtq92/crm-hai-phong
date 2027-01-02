@@ -159,8 +159,12 @@ def mot(x):
     v = _mot(x, x.q.get('id'))
     buoc = viec_them.lich_su(x.db, v, x.user)
     ng = muc_tieu.nguoi({b['ai'] for b in buoc})
-    from . import loi_khen, tra_loi_tin
-    return viec_them.chi_tiet(x, v) | {'khen': loi_khen.khen_phieu_duoc(x.user['id'], v), 'viec': hien([v], x.user)[0], 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
+    from . import goi_thue, loi_khen, tra_loi_tin
+    ct, w = viec_them.chi_tiet(x, v), hien([v], x.user)[0]
+    if not goi_thue.co('muc-tieu'):  # mở phiếu từ Chat ở gói chưa có Mục tiêu và giao việc: bỏ các nút mà gói sẽ chặn
+        ct |= {'them_con': False, 'chia_duoc': False}
+        w['lam'] = [k for k in w['lam'] if k != 'sua']
+    return ct | {'khen': loi_khen.khen_phieu_duoc(x.user['id'], v), 'viec': w, 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
 
 
 def _kq_giao(u, quy):

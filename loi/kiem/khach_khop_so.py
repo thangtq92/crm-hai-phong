@@ -19,6 +19,11 @@ def kiem(t):
     _ban_giao_mot_luot(t)
 
 
+def _tim(o, k):
+    """Giá trị đầu tiên của khóa k trong kết quả lồng nhau."""
+    return o[k] if k in o else next((v for x in o.values() if isinstance(x, dict) and (v := _tim(x, k)) is not None), None)
+
+
 def _lan_mua(t):
     """Một khách tách hai đơn trong một ngày là một lần mua, ở cả báo cáo Khách hàng, Tổng quan và Chăm lại khách hàng."""
     def don(c, tao, nhan, tien):
@@ -40,6 +45,8 @@ def _lan_mua(t):
     t.ok('ba màn cùng số người quay lại', (quay, sum(o['lai'] for o in lai['dot']), tq['khach_mua_lai'], lan[2][0]) == (1, 1, 1, 1), (quay, [o['lai'] for o in lai['dot']], tq['khach_mua_lai'], lan))
     d = {o['id']: o['so_lan'] for k in (1, 2) for o in t.ql.get('bao_cao/khach_hang/ds', **ky, loai='so_lan', khoa=k)[1]['ds']}
     t.ok('thẻ Khách mua lại đếm theo ngày như khối Số lần mua: chỉ người mua hai ngày', r['nay']['mua_lai'] == 1, r['nay'])
+    ds = t.ql.get('bao_cao/doanh_so', **ky)[1]
+    t.ok('tiền mua lại chỉ tính đơn lên ở ngày sau, không tính đơn tách trong ngày đầu', (tq['doanh_thu_mua_lai'], _tim(ds, 'tien_lai')) == (300000, 300000), (tq['doanh_thu_mua_lai'], str(ds)[:300]))
     don(c, -50, -45, 100000)   # khách c cũng tách đơn trong ngày: cả ba màn vẫn không đổi
     if 'so_don_mua' in {r[1] for r in t.sql('PRAGMA table_info(customers)')}:  # dự án tự gộp số đơn vào hồ sơ khách: gộp theo đơn, hai đơn cùng ngày là 2
         t.sql('UPDATE customers SET so_don_mua=2 WHERE id IN(?,?)', a, c)

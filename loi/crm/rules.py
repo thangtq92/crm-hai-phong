@@ -56,7 +56,8 @@ def don_cuoi(db, cid):
 
 
 def so_don_da_giao(db, cid):
-    return db.execute("SELECT COUNT(*) n FROM orders WHERE customer_id=? AND status='Giao thành công' AND loai<>'Đổi'", (cid,)).fetchone()['n']
+    """Số lần mua đã nhận: mấy đơn lên trong cùng một ngày là một lần, như khach_mua.py."""
+    return db.execute("SELECT COUNT(DISTINCT substr(created,1,10)) n FROM orders WHERE customer_id=? AND status='Giao thành công' AND loai<>'Đổi'", (cid,)).fetchone()['n']
 
 
 def _la_doi(db, oid):
