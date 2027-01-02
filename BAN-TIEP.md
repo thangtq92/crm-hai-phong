@@ -1,8 +1,14 @@
-# 13.6: màn Vận hành xem đội, việc và bằng chứng; Dashboard An Cung hết báo lỗi giả
+# 13.7: việc giao mà không ai làm thì hiện đúng là Chưa ai làm; lương, phép không đổi khi sửa ca sau chốt công; kèm 13.6 màn Vận hành
 
-Cần hỏi: không
+Cần hỏi: có. Bản này đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
 **Cập nhật**
+- Việc chờ làm có ngăn Chưa ai làm: việc đã giao quá 15 phút không có dấu vết nào, hoặc im quá 3 giờ. Một nút đưa các việc đó về Sẵn sàng giao, CRM không tự giao lại. [màn: phong-lap-trinh; dự án: trung-tam]
+- Các màn của Phòng Công nghệ và Phòng AI đếm Đang làm như nhau. Việc không ai làm đứng ở Sắp làm. [màn: lo-trinh, phong-lap-trinh; dự án: trung-tam]
+- Cấu trúc mã: chỗ hỏng đã nằm trong một việc đang mở thì không giao thành việc thứ hai. [màn: cau-truc; dự án: trung-tam]
+- Chốt công xong thì sửa ca không làm đổi lương của tháng đó nữa, kể cả khi lương chưa duyệt. [màn: bang-luong; dự án: trung-tam]
+- Đổi ca thì đơn nghỉ đang chờ và đã duyệt tự tính lại số công, phép còn lại đổi theo, mỗi người nhận một tin. Tháng đã chốt giữ nguyên. [màn: don-tu; dự án: trung-tam]
+- Tóm tắt buổi sáng: Giám đốc chỉ nhận số của dự án mình tham gia. Chưa tham gia dự án nào thì không nhận. [màn: cai-dat-ht; dự án: trung-tam]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
@@ -18,6 +24,9 @@ Cần hỏi: không
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
+- Tháng chốt công trước bản này chưa lưu lịch ca, nên lương tháng đó vẫn đổi nếu sửa ca trước khi duyệt lương.
+- Đơn nghỉ sáng và chiều cùng một ngày, sau đó đổi sang ca không nghỉ trưa, thì phép bị trừ hai công. Có từ trước, chưa sửa.
+- Nhánh của một phiên Claude không ghi mã việc thì CRM không biết phiên đó làm việc nào. Dòng Chưa ai làm có nhắc mở phiên xem trước khi đưa về.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
 - Lương, công, giá vốn, tồn kho và số của dự án Dịch vụ chưa được soát trong lượt soát số ngày 02/01.
