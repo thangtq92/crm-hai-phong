@@ -31,6 +31,9 @@ def kiem(t):
     ok('hãng ghi riêng bưu tá thì ưu tiên', (x['buu_ta'], x['buu_ta_sdt']) == ('Trần Mẫu', '0977000222'), x)
     ok('không nhận nhầm số của khách, số bị che', doc({'delivery_tel': '097***222', 'extend_update': [dong('undeliverable', -1, 'Bưu tá: gọi 0907000001 không nghe')]})['buu_ta_sdt'] == ''
        and ht.buu_ta('Nhân viên giao hàng gọi khách 0901234567') == ('', '') and ht.buu_ta('Bưu tá: A, SĐT: 0901234567') == ('A', '0901234567') and ht.buu_ta('Bưu tá: A - 09012345678901') == ('', ''))
+    vc = lambda *d: {'extend_update': [dong(*x) for x in d]}  # noqa: E731
+    ok('ngày đi đơn: dòng đầu tiên hàng ở trong tay hãng, hãng mới nhận yêu cầu thì chưa tính', ht.lay_hang(vc(('delivered', -1, 'Đã giao'), ('picked_up', -9, 'Đã lấy'), ('request_received', -20, 'Nhận yêu cầu'))) == pc.gio_vn(dong('picked_up', -9, 'x')['update_at'])
+       and ht.lay_hang(vc(('request_received', -20, 'Nhận yêu cầu'))) == ht.lay_hang({}) == '', vc(('picked_up', -9, 'x')))
     ok('tối đa 15 dòng, dòng lặp bỏ', len(json.loads(doc({'extend_update': [dong('on_the_way', -i, f'Trạm {i}') for i in range(40)]})['hanh_trinh'])) == 15 and len(json.loads(doc({'extend_update': [ds[0], dict(ds[0])]})['hanh_trinh'])) == 1)
     ok('dữ liệu lạ không làm hỏng', all(isinstance(doc(vc), dict) for vc in ({}, {'extend_update': 'x'}, {'extend_update': [None, 3, {}, {'status': None, 'note': 5, 'update_at': 'hôm qua'}], 'first_undeliverable_at': 'x', 'partner_status': 7})))
     ok('số hay hoàn: khóa +84, khóa hỏng, thiếu', ht.theo_so({'reports_by_phone': {'+84905000001': {'order_success': 3, 'order_fail': 2, 'warning': None}, 'abc': {'order_fail': 9}, '0905000002': None}}) == {'0905000001': [3, 2, 0]}

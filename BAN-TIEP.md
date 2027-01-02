@@ -1,14 +1,21 @@
-# 15.6: Dashboard Msmile chọn Kỳ này thì so với cùng đoạn của kỳ trước; kèm 15.5 mở màn không phải chờ người đang lưu, tìm chức năng bằng lời thường, chi phí AI và GitHub theo việc
+# 15.8: Msmile tỷ lệ hoàn từng kỳ điền ở Cài đặt, có quyền riêng; hoa hồng mọi màn ra một số, doanh số giữ đơn hoàn như Sheet; chuông riêng cho tin cập nhật phần mềm; kèm 15.5, 15.6
 
-Cần hỏi: không
+Cần hỏi: có. Bản này đổi cách tính doanh số, tỷ lệ ads, hoa hồng đang hiện ở Msmile, không đổi lương thật. Thêm quyền Sửa tỷ lệ hoàn từng kỳ, lúc đầu chỉ Quản lý dự án và Chủ hệ thống có. Người lên camp trước đây sửa được thì nay phải được cấp. Không khai dự án mới, không mở cổng mới.
 
 **Cập nhật**
+- Msmile: tỷ lệ hoàn điền ở Cài đặt, mục Tỷ lệ hoàn, mỗi kỳ một số. Sửa Kỳ 11 thì kỳ khác giữ nguyên. Dashboard chỉ ghi số đang dùng. [màn: cai-dat, dashboard; dự án: msmile]
+- Msmile: Phân quyền có thêm quyền Sửa tỷ lệ hoàn từng kỳ. Lúc đầu chỉ Quản lý có, bật thêm cho vai trò nào thì vai trò đó sửa được. [màn: cai-dat; dự án: msmile]
+- Msmile: Dashboard, Phân tích Ads, Đào ads, Lên camp ra cùng một số hoa hồng, tính trên tổng doanh số. Bảng chi tiết ghi thêm phần đơn không từ ads để cộng lại đúng số tổng. [màn: dashboard, phan-tich, dao-ads; dự án: msmile]
+- Tin cập nhật phần mềm kêu tiếng riêng, trầm và chậm hơn. Nghe thử ở Thông báo, Cách nhận. [màn: thong-bao; dự án: trung-tam]
 - Msmile: Dashboard chọn Kỳ này thì so với cùng số ngày đầu của kỳ trước, trọn kỳ so trọn kỳ. Các khoảng ngày khác so như cũ. Kỳ 11 chưa so được vì CRM chỉ có số từ 27/11/2026, từ kỳ 12 so đủ. [màn: dashboard; dự án: msmile]
 - Tìm chức năng: gõ câu nói thường, có dấu hay không dấu. Màn chưa mở được thì ghi rõ lý do. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-172]
 - Phòng Công nghệ, bước Báo cáo có thẻ Chi phí: nhập hóa đơn AI và GitHub mỗi tháng, CRM chia ra mỗi việc và mỗi lượt kiểm. Chưa đủ số thì ghi Chưa có số. [màn: phong-lap-trinh; dự án: trung-tam; yêu cầu: YC-173]
 - Cấu trúc phần mềm có bảng tính năng theo từng dự án. [màn: cau-truc; dự án: trung-tam; yêu cầu: YC-174]
 
 **Đã sửa lỗi**
+- Cài đặt: sửa dở mà bấm sang màn khác thì CRM hỏi lại, không mất số đang sửa. Trên điện thoại nút Lưu không còn bị nút Về đầu trang che. [màn: cai-dat; dự án: an-cung, msmile, thezela]
+- Msmile: doanh số ở Dashboard giữ đơn sau đó bị hoàn, chỉ bỏ đơn hủy. Trước đây đơn hoàn bị trừ hai lần nên thấp hơn Sheet. [màn: dashboard; dự án: msmile]
+- Đơn đi hàng, Doanh số hàng đi đếm cả đơn mà POS Cake không ghi bước gửi hàng, lấy giờ hãng cầm hàng. [màn: dashboard, don; dự án: msmile]
 - Msmile: Dashboard và trang một sản phẩm không còn báo tăng giả khi khoảng đem so bắt đầu trước 27/11/2026. Dashboard ghi rõ Chưa so được. [màn: dashboard; dự án: msmile]
 - Việc hôm nay, Lịch, Dashboard mở được ngay khi người khác đang lưu lâu, số việc quá hạn ở các màn bằng nhau. [màn: viec; dự án: an-cung, msmile, thezela; yêu cầu: YC-152, YC-202, YC-222, YC-223]
 - Bỏ ảnh trong Chat và trong ô giao việc không còn báo lỗi. [màn: chat-nb; dự án: tat-ca; yêu cầu: YC-186]
@@ -37,6 +44,9 @@ Cần hỏi: không
 - Đơn hàng trên điện thoại: số đơn ở đầu màn của nhân viên đếm theo người bán, chưa ghi rõ, nên khác số ở nút Tất cả.
 
 **Nguy cơ còn lại**
+- Msmile: chưa đối chiếu được từng đơn với Sheet, đơn chờ xác nhận vẫn chưa cộng vào doanh số nên có thể còn lệch phần đó.
+- Lượt lấy đơn đầu tiên sau khi lên bản phải đọc lại mọi đơn POS Cake nên chậm hơn, số Đơn đi hàng đúng dần sau lượt đó.
+- Khi đã đóng CRM, tiếng báo do máy của người dùng quyết định nên tin cập nhật vẫn giống tin khác.
 - Trang một sản phẩm chọn Kỳ này vẫn so với số ngày liền trước, khác Dashboard.
 - Lương ngày lễ, hai người duyệt, tự khóa người nghỉ việc mới thử bằng dữ liệu dựng. Lên rồi cần xem bảng lương tháng đang mở trước khi duyệt.
 - Người đã khóa trước bản này chưa có người nhận bàn giao, nên hội thoại và khách của họ để trống tới khi quản lý chọn.

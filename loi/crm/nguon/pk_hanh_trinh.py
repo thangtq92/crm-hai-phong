@@ -69,6 +69,15 @@ def _chu(e):
     return kq[:300]
 
 
+DA_LAY = ('picked_up', 'on_the_way', DI, HUT, 'delivered', 'returning', 'returned')
+
+
+def lay_hang(vc):
+    """Giờ hãng ghi dòng đầu tiên khi hàng đã ở trong tay hãng, '' nếu chưa có dòng nào. Nhiều đơn ở POS Cake không qua bước Đã gửi hàng nên lấy giờ này làm ngày đi đơn."""
+    ds = vc.get('extend_update') if isinstance(vc.get('extend_update'), list) else []
+    return min((g for e in ds if isinstance(e, dict) and _ma(unicodedata.normalize('NFC', chuoi(e.get('status'), 300))) in DA_LAY and (g := _gio(e.get('update_at') or e.get('updated_at')))), default='')
+
+
 def doc(o, vc):
     """Các cột hành trình của don_pos. o: đơn thô, vc: phần partner."""
     tt = chuoi(vc.get('partner_status'), 40).lower()

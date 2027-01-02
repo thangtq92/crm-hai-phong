@@ -37,8 +37,8 @@ for i in range(60): db.execute("INSERT INTO ads_ngay(ngay,tk,camp,ma,chi,tin_nha
 for i in range(30): sheet(-(4 + i % 6), 'Thảo', R.randint(1, 9) * 100000, camp=f'c{i % 5}', kh=20 + i)
 db.commit()
 def so_tong(k, g, tu, den):
-    t = p.tinh(db, tu, den, {}, g=g)['tong']; a = k['ads']
-    return [[a['chi'], a['dt'], a['don'], a['tin'], a['roas'], k['hoa_hong'], a['hoa_von']], [t['chi'], t['dt'], t['don'], t['tin_nhan'], t['roas'], t['hoa_hong'], round(p.hoa_von(.82), 2)]]
+    t = p.tinh(db, tu, den, {}, g=g); c = t['chung']['hoa_hong']; t = t['tong']; a = k['ads']
+    return [[a['chi'], a['dt'], a['don'], a['tin'], a['roas'], k['hoa_hong'], a['hoa_von']], [t['chi'], t['dt'], t['don'], t['tin_nhan'], t['roas'], c, round(p.hoa_von(.82), 2)]]
 x = goi('/noi-bo/toan-canh', **ky); kq['sheet'] = [so_tong(x['nay'], p.SHEET, ky['tu'], ky['den']), so_tong(x['truoc'], p.SHEET, ky['ttu'], ky['tden']), x['ads_nguon']]
 db.execute("INSERT INTO settings(key,value) VALUES('nguon_ads_that',?)", (json.dumps(dict(luc=ng(0) + 'T10:20:00')),))
 for i in range(4): db.execute('INSERT INTO fb_camp(id,ten,tk,mess) VALUES(?,?,?,?)', (f'k{i}', f'camp {i}', 'TK 1', i < 3)); db.execute('INSERT INTO fb_qc(id,camp_id) VALUES(?,?)', (f'q{i}', f'k{i}'))

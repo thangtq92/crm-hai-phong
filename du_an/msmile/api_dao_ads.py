@@ -15,13 +15,16 @@ TOI_DA = 200  # số ngày nhiều nhất một lần xem
 
 
 def _tung_ngay(db, tu, den):
-    """{(camp, tk): {ngày: [chi, doanh thu, đơn]}}, cùng điều kiện với api_phan_tich.tinh."""
-    ra = defaultdict(lambda: defaultdict(lambda: [0, 0, 0]))
+    """{(camp, tk): {ngày: [chi, doanh thu, đơn, phần giữ lại sau hoàn x 10.000]}}, cùng điều kiện với api_phan_tich.tinh."""
+    ra = defaultdict(lambda: defaultdict(lambda: [0, 0, 0, 0]))
+    phan = pt.muc_hoan.phan(db)
     for r in db.execute(f'SELECT camp,tk,ngay,SUM(chi) FROM {nguon_so.ADS} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ngay', (tu, den)):
         ra[(r[0], r[1])][r[2]][0] = r[3] or 0
     for r in db.execute(f"""SELECT camp,tk,ngay,SUM(doanh_thu),COUNT(*) FROM {nguon_so.DON}
                            WHERE chot=1 AND mess=1 AND camp<>'' AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ngay""", (tu, den)):
-        ra[(r[0], r[1])][r[2]][1:] = [r[3] or 0, r[4]]
+        ra[(r[0], r[1])][r[2]][1:] = [r[3] or 0, r[4], (r[3] or 0) * phan(r[2])]
+    for r in db.execute(f"SELECT camp,tk,ngay,SUM(doanh_thu) FROM {nguon_so.HOAN} WHERE chot=1 AND mess=1 AND camp<>'' AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ngay", (tu, den)):
+        ra[(r[0], r[1])][r[2]][3] += (r[3] or 0) * phan(r[2])
     return ra
 
 
@@ -55,13 +58,13 @@ def dao(x):
     khuyen = {(r['camp'], r['tk']): dict(hanh_dong=r['hanh_dong'], pt=r['pt']) | {k: v for k, v in api_camp.viec(r).items() if k in ('nhom', 'noi')} for r in s.dang_chay()}
     camp = []
     for d in t['ds']:
-        if not (d['chi'] or d['dt'] or d['don']):
+        if not (d['chi'] or d['dt'] or d['don'] or d['dt_hoan']):
             continue  # camp gắn sao mà khoảng này không có số
         o = tung.get((d['camp'], d['tk']), {})
-        chi, dt, don = zip(*(o.get(n, (0, 0, 0)) for n in ngay))
-        camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach', 'tin_nhan')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don, khuyen=khuyen.get((d['camp'], d['tk']))))
+        chi, dt, don, giu = zip(*(o.get(n, (0, 0, 0, 0)) for n in ngay))
+        camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach', 'tin_nhan')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don, giu=giu, khuyen=khuyen.get((d['camp'], d['tk']))))
     camp.sort(key=lambda c: (-sum(c['chi']), -sum(c['dt']), c['ten']))
-    return dict(co_du_lieu=True, ngay_du=nd, nap_luc=_nap_luc(db), tu=tu, den=den, thieu_id=tu < ads.NGAY_CO_ID, ngay=ngay, hoa_von=round(pt.hoa_von(pt.con_lai(db)), 4), hoan=t['hoan'],
+    return dict(co_du_lieu=True, ngay_du=nd, nap_luc=_nap_luc(db), tu=tu, den=den, thieu_id=tu < ads.NGAY_CO_ID, ngay=ngay, hoa_von=round(pt.hoa_von(pt.con_lai(db, den)), 4), hoan=t['hoan'], hoan_ky=t['hoan_ky'], chung=t['chung'],
                 nguong=t['nguong'], camp=camp, tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'hoa_hong')}, khac=t['khac'], sai_id=t['sai_id'], ten_goi=t['ten_goi'], anh_qc=anh_qc.cua_ma(db))
 
 
@@ -79,5 +82,5 @@ def tong_quan(x):
         return {'co': False, 'tu': tu, 'den': den}
     t = pt.tinh(db, tu, den, pt._loc({}), 'camp')
     co_don = (db.execute(f'SELECT MAX(ngay) FROM {nguon_so.DON}').fetchone()[0] or '') >= tu  # có chi mà chưa nạp đơn thì chưa thể nói lỗ hay lãng phí
-    return dict(co=True, co_don=co_don, tu=tu, den=den, dt_tong=t['dt_tong'], don_tong=t['don_tong'], hoa_von=t['hoa_von'], hoan=t['hoan'], lang_phi={k: t['lang_phi'][k] for k in ('chi', 'camp', 'pt')},
+    return dict(co=True, co_don=co_don, tu=tu, den=den, dt_tong=t['dt_tong'], don_tong=t['don_tong'], hoa_von=t['hoa_von'], hoan=t['hoan'], hoan_ky=t['hoan_ky'], chung=t['chung'], lang_phi={k: t['lang_phi'][k] for k in ('chi', 'camp', 'pt')},
                 tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'chi_don', 'tb_don', 'ty_le', 'hoa_hong', 'danh_gia')})

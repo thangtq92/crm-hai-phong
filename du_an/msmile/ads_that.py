@@ -32,14 +32,16 @@ _CHO = f' AND NOT {CHO_XN}' if TINH_TU else ''  # đơn chờ xác nhận chưa 
 _HET = "('Hủy đơn','Hoàn hàng')"
 DON_THAT = f"o.status NOT IN{_HET} AND NOT(o.hang='' AND o.total=0){_CHO}"  # đơn o được tính cho quảng cáo; màn nào tự đếm đơn cũng dùng đúng câu này
 _PAGE = "COALESCE(NULLIF(g.page,'Chưa rõ'),NULLIF(c.page,'Chưa rõ'){})"
+HOAN_THAT = f"o.status='Hoàn hàng' AND NOT(o.hang='' AND o.total=0){_CHO}"  # đơn đã chốt rồi bị hoàn: chỉ góp vào doanh số tính hoa hồng (muc_hoan.py)
 ADS = f"""(SELECT n.ngay, c.ten camp, c.tk, c.tk_id, COALESCE(g.ten,'') nhom_qc, n.nhom_id, n.qc_id, COALESCE(NULLIF(g.ma,''),c.ma) ma, {_PAGE.format(",'Chưa rõ'")} page,
   CASE WHEN c.bat=1 AND COALESCE(g.bat,1)=1 THEN 'Đang chạy' ELSE '' END trang_thai, COALESCE(g.toi_uu,'') toi_uu, c.mess, n.chi, n.hien_thi, n.click, n.tin_nhan, n.don_fb, n.dt_fb
   FROM fb_qc_ngay n JOIN fb_camp c ON c.id=n.camp_id LEFT JOIN fb_nhom g ON g.id=n.nhom_id)"""
 # Đơn thật ở POS Cake: đã lên món, chưa hủy, chưa hoàn. Người mới để lại số không phải đơn
-DON = f"""(SELECT o.id, o.customer_id kh, substr(o.created,1,10) ngay, k.phone sdt, COALESCE((SELECT ma FROM don_dong WHERE order_id=o.id ORDER BY id LIMIT 1),'') ma, o.so_luong, o.total doanh_thu,
+_DON = f"""(SELECT o.id, o.customer_id kh, substr(o.created,1,10) ngay, k.phone sdt, COALESCE((SELECT ma FROM don_dong WHERE order_id=o.id ORDER BY id LIMIT 1),'') ma, o.so_luong, o.total doanh_thu,
   o.loai='Bán' chot, o.loai='Đổi' doi, COALESCE(p.quang_cao,'') qc_id, COALESCE(c.ten,'') camp, COALESCE(c.tk,'') tk, COALESCE(g.ten,'') nhom_qc, {_PAGE.format(",pg.so,NULLIF(p.page,''),'Chưa rõ'")} page, COALESCE(c.mess,1) mess
   FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id JOIN customers k ON k.id=o.customer_id LEFT JOIN fb_qc q ON q.id=p.quang_cao LEFT JOIN fb_camp c ON c.id=q.camp_id
-  LEFT JOIN fb_nhom g ON g.id=q.nhom_id LEFT JOIN fb_page pg ON pg.ten=p.page WHERE (p.order_id IS NOT NULL OR o.cu=0) AND {DON_THAT})"""
+  LEFT JOIN fb_nhom g ON g.id=q.nhom_id LEFT JOIN fb_page pg ON pg.ten=p.page WHERE (p.order_id IS NOT NULL OR o.cu=0) AND {{}})"""
+DON, HOAN = _DON.format(DON_THAT), _DON.format(HOAN_THAT)
 NGAN = """(SELECT c.tk, c.ten camp, '' nhom_qc, CASE WHEN c.ngan_sach>0 THEN c.ngan_sach ELSE (SELECT COALESCE(SUM(ngan_sach),0) FROM fb_nhom WHERE camp_id=c.id AND bat=1) END ngan_sach, c.ma, c.page, c.mess FROM fb_camp c WHERE c.bat=1
   UNION ALL SELECT c.tk, c.ten, g.ten, g.ngan_sach, COALESCE(NULLIF(g.ma,''),c.ma), COALESCE(NULLIF(g.page,'Chưa rõ'),c.page), c.mess FROM fb_nhom g JOIN fb_camp c ON c.id=g.camp_id WHERE g.bat=1 AND c.bat=1)"""
 # Khách đã có đơn thật ở ngày trước đó

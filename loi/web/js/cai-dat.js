@@ -4,6 +4,7 @@
   const MUC = [
     ['chinh-sach', 'Chính sách', 'chat', 'Mức giảm, ưu đãi, đổi trả', () => App.co('cd_gia'), 'Bán hàng', 'vang', 'Lưu xong là áp dụng cho cả đội.'],
     ['quy-trinh', 'Quy trình chăm lại', 'lap', 'Ngày nào gọi khách, nói gì', () => App.co('cd_gia'), 'Bán hàng', 'ngoc', 'Đổi mốc là đổi lịch nhắc gọi khách của cả đội.'],
+    ['ty-le-hoan', 'Tỷ lệ hoàn', 'lui', 'Mỗi kỳ một số, tính hoa hồng', () => App.co('cd_hoan'), 'Bán hàng', 'la', 'Sửa kỳ nào thì tỷ lệ ads, hoa hồng của kỳ đó tính lại ở mọi màn. Kỳ khác giữ nguyên.'],
     ['nhan-vien', 'Nhân viên', 'khach', 'Tài khoản, vai trò', () => App.co('cd_nhan_vien'), 'Con người', 'xanh', 'Đổi vai trò là đổi ngay phần người đó thấy và làm được.'],
     ['phan-quyen', 'Phân quyền', 'khoa', 'Mỗi vai trò thấy và làm được gì', () => App.me.role === 'quanly', 'Con người', 'do', 'Lưu xong là áp dụng ngay cho mọi người trong vai trò.'],
     ['nhan-dien', 'Bộ nhận diện', 'bang_mau', 'Màu, logo, kiểu dáng của dự án', () => App.me.role === 'quanly', 'Hệ thống', 'tim', 'Xem thử chỉ mình bạn thấy. Bấm Dùng cho dự án thì cả đội thấy sau khi tải lại trang.'],
@@ -15,6 +16,7 @@
     ['chinh-sach', 'Mức sale tự giảm', 'giảm giá khuyến mại xin duyệt', 'giam_toi_da_sale'], ['chinh-sach', 'Khách trung thành từ mấy đơn', 'vip thân thiết', 'so_don_trung_thanh'], ['chinh-sach', 'Số lần gọi không nghe máy', 'gọi nhỡ gọi lại', 'so_lan_goi_nho'],
     ['chinh-sach', 'Nội dung ưu đãi', 'khuyến mại quà', 'chinh_sach_uu_dai'], ['chinh-sach', 'Nội dung đổi trả', 'bảo hành hoàn', 'chinh_sach_doi_tra'], ['chinh-sach', 'Nội dung giao hàng', 'phí ship vận chuyển', 'chinh_sach_giao_hang'],
     ['quy-trinh', 'Ngày gọi khách chưa mua', 'mốc lịch nhắc tư vấn', 'follow'], ['quy-trinh', 'Ngày gọi khách đã mua', 'mốc lịch nhắc chăm sóc', 'cskh'], ['quy-trinh', 'Ngày mời mua lại, lời nhắn mẫu', 'zalo tin nhắn', 'cskh'],
+    ['ty-le-hoan', 'Tỷ lệ hoàn từng kỳ', 'phần trăm hoàn hoa hồng ads'],
     ['nhan-vien', 'Đổi vai trò, khóa tài khoản', 'nghỉ việc mật khẩu thêm người'], ['phan-quyen', 'Quyền xem, quyền sửa', 'mở màn hình báo cáo cho phép'], ['phan-quyen', 'Thêm, nhân bản vai trò', 'chức vụ'],
     ['nhan-dien', 'Đổi màu, logo của dự án', 'thương hiệu giao diện theme style font'], ['nhan-dien', 'Tạo bộ riêng từ logo, bảng màu', 'hướng dẫn nhận diện brand guideline'],
     ['du-lieu', 'Sao lưu ngay, lấy lại dữ liệu cũ', 'khôi phục backup'], ...(document.documentElement.dataset.loai === 'dich_vu' ? [] : [['du-lieu', 'Nhập khách từ Excel, xuất danh sách', 'tải tệp file'], ['du-lieu', 'Dữ liệu mẫu', 'xóa thử demo']]), ['nhat-ky', 'Xem ai đã sửa gì', 'lịch sử'],
@@ -24,7 +26,7 @@
   const khongDau = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
   App.page('cai-dat', {
-    ten: 'Cài đặt', icon: 'caidat', quyen: ['cd_gia', 'cd_nhan_vien', 'cd_du_lieu', 'cd_nhat_ky'],
+    ten: 'Cài đặt', icon: 'caidat', quyen: ['cd_gia', 'cd_hoan', 'cd_nhan_vien', 'cd_du_lieu', 'cd_nhat_ky'],
     async render(el, q) {
       /* Sản phẩm đã tách thành màn riêng, đường dẫn cũ vẫn mở đúng chỗ */
       if (q.tab === 'san-pham') { location.replace('#san-pham'); return new Promise(r => setTimeout(r, 300)); }
@@ -47,7 +49,7 @@
       on(el, 'input', '[data-tim-cd]', i => ve($('.cai-dat-muc', el), html`${timMuc(i.value)}`));
       const noi = $('[data-than]', el), nut = $('[data-nut]', el);
       await Promise.all([
-        { 'chinh-sach': veChinhSach, 'quy-trinh': App.veQuyTrinh, 'nhan-vien': veNhanVien, 'phan-quyen': App.vePhanQuyen, 'nhan-dien': App.veNhanDien, 'du-lieu': veDuLieu, 'nhat-ky': veNhatKy }[tab](noi, q, nut),
+        { 'chinh-sach': veChinhSach, 'quy-trinh': App.veQuyTrinh, 'ty-le-hoan': veTyLeHoan, 'nhan-vien': veNhanVien, 'phan-quyen': App.vePhanQuyen, 'nhan-dien': App.veNhanDien, 'du-lieu': veDuLieu, 'nhat-ky': veNhatKy }[tab](noi, q, nut),
         nhieu && batDau($('[data-bat-dau]', el)),
       ]);
       /* Tới từ ô tìm: đưa đúng ô cần sửa vào giữa màn và làm sáng nhẹ */
@@ -62,17 +64,19 @@
   App.giuLai = (el, ban) => { giu = el ? { el, ban } : null; };
   const dangDo = () => !!giu && giu.el.isConnected && giu.ban();
   addEventListener('beforeunload', e => { if (dangDo()) e.preventDefault(); });
-  addEventListener('hashchange', async e => {
-    if (!dangDo()) return;
-    e.stopImmediatePropagation(); /* khoi-dong.js nghe sau tệp này nên màn chưa bị vẽ lại */
-    const toi = location.hash;
-    history.replaceState(null, '', new URL(e.oldURL).hash || '#cai-dat');
+  /* khoi-dong.js gọi trước khi vẽ màn mới; trả true là đang hỏi, chưa vẽ. Tệp này tải sau nên tự nghe hashchange thì chậm hơn lần vẽ */
+  App.chanDi = e => {
+    if (!dangDo()) return false;
+    e.stopImmediatePropagation(); hoiDi(location.hash, e.oldURL); return true;
+  };
+  async function hoiDi(toi, cu) {
+    history.replaceState(null, '', new URL(cu).hash || '#cai-dat');
     if (dangHoi) return;
     dangHoi = true;
     const bo = await App.hoi('Rời đi mà chưa lưu?', { nut: 'Bỏ thay đổi', nguy: true, giaiThich: 'Những thay đổi vừa rồi chưa được lưu.' });
     dangHoi = false;
     if (bo) { App.giuLai(); diHash(toi); }
-  });
+  }
 
   /* ---------- Bắt đầu dùng: chỉ quản lý thấy, xong hết thì ẩn hẳn ---------- */
   async function batDau(el) {
@@ -137,6 +141,26 @@
         App.giuLai();
         await App.lamMoi();
         App.toast('Đã lưu cài đặt');
+      });
+    });
+  }
+
+  /* ---------- Tỷ lệ hoàn từng kỳ: chỉ dự án có quyền cd_hoan ---------- */
+  async function veTyLeHoan(el) {
+    const { ds, toi_da } = await api.get('/api/ads/ty_le_hoan'), chu = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 2, useGrouping: false });
+    ve(el, html`<form class="cai-dat-form" novalidate><section class="khoi"><h2>Tỷ lệ hoàn từng kỳ</h2>
+      ${ds.map(k => oDat('lich', k.nay ? 'la' : 'xanh', k.ten + (k.nay ? ', kỳ đang chạy' : k.tu > homNay() ? ', kỳ sau' : ''), `${fmt.ngay(k.tu)} đến ${fmt.ngay(k.den)}. ${k.dien ? 'Đã điền' : `Chưa điền, đang tạm dùng ${chu(k.hoan)}%`}`, html`<span class="cai-dat-tien"><input name="${k.tu}" inputmode="decimal" autocomplete="off" maxlength="6" value="${k.dien ? chu(k.hoan) : ''}" placeholder="${chu(k.hoan)}"><i>%</i></span>`))}</section>
+      <div class="cai-dat-luu" hidden><span>Có thay đổi chưa lưu</span><button type="button" class="nut" data-bo>Bỏ thay đổi</button><button class="nut chinh">Lưu</button></div></form>`);
+    const f = $('form', el), doi = () => $$('input', f).filter(i => i.value.trim() !== i.defaultValue), ten = i => ds.find(k => k.tu === i.name).ten;
+    App.giuLai(f, () => doi().length > 0);
+    f.addEventListener('input', () => { $('.cai-dat-luu', f).hidden = !doi().length; });
+    on(f, 'click', '[data-bo]', () => { App.giuLai(); App.lamMoi(); });
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); const d = doi(); if (!d.length) return;
+      await App.lam($('.cai-dat-luu .chinh', f), async () => {
+        for (const i of d) { const t = i.value.trim().replace('%', '').replace(',', '.'); if (!/^[0-9]+([.][0-9]+)?$/.test(t) || +t > toi_da) { i.focus(); throw new Error(`${ten(i)}: điền số từ 0 tới ${toi_da}, ví dụ 18 hoặc 18,5`); } }
+        await api.post('/api/ads/ty_le_hoan', { ds: d.map(i => ({ ngay: i.name, so: i.value })) });
+        App.giuLai(); await App.lamMoi(); App.toast(`Đã lưu tỷ lệ hoàn ${d.map(ten).join(', ')}. Kỳ khác giữ nguyên`);
       });
     });
   }

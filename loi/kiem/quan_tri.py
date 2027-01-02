@@ -7,6 +7,39 @@ def ng(n):
     return (dt.date.today() + dt.timedelta(days=n)).isoformat()
 
 
+def kiem_ky(t, ok, ql, lay, q, o, so, tinh, k):
+    """Mỗi kỳ một tỷ lệ hoàn; mọi màn có hoa hồng ra một số; đơn hoàn giữ trong doanh số chốt, đơn hủy thì bỏ."""
+    truoc = (dt.date.fromisoformat(k['tu']) - dt.timedelta(days=1)).isoformat()
+    cu = lay(tu=truoc, den=truoc)[1]['ads']
+    ql.post('ads/ty_le_hoan', so=30, ngay=truoc)
+    moi, nay = lay(tu=truoc, den=truoc)[1]['ads'], lay(tu=ng(0), den=ng(0))[1]['ads']
+    ok('sửa tỷ lệ hoàn kỳ trước: kỳ này giữ nguyên', moi['hoan'] == 30 and moi['hoan_ky'][0]['dien'] and nay['hoan'] == 25.5 and moi['hoan_ky'][0]['ten'] != nay['hoan_ky'][0]['ten'], (cu['hoan'], moi['hoan_ky'], nay['hoan_ky']))
+    hai = lay(tu=truoc, den=ng(0))[1]['ads']
+    ok('khoảng nằm trên hai kỳ: kể đủ từng kỳ, kỳ mới đứng đầu', [x['hoan'] for x in hai['hoan_ky']][:1] == [25.5] and hai['hoan_ky'][-1]['hoan'] == 30, hai['hoan_ky'])
+    ok('ngày sai thì không nhận', ql.post('ads/ty_le_hoan', so=10, ngay='2026-13-40')[0] == 400)
+    for i in range(-3, 1):
+        ql.post('ads/ty_le_hoan', so='25,5', ngay=ng(i))
+
+    def cac_man():
+        d = lay(**q)[1]
+        p, a = ql.get('ads/phan_tich', **q)[1], ql.get('ads/dao', **q)[1]
+        p2 = ql.get('ads/phan_tich', **q, cap='ngay')[1]
+        return d, [[c['doanh_so'], c['hoa_hong'], round(c['ty_le'], 6)] for c in (d['ads']['nay']['chung'], p['chung'], a['chung'], p2['chung'])], p
+    d, so_man, p = cac_man()
+    ok('Dashboard, Phân tích Ads, Đào ads: một doanh số, một hoa hồng, một tỷ lệ ads', all(s == so_man[0] for s in so_man), so_man)
+    a = d['ads']
+    ok('từng người cộng đơn không từ ads thì bằng hoa hồng đầu màn', abs(sum(r['hoa_hong'] for r in a['nguoi']) + a['nay']['chung']['ngoai']['hoa_hong'] - a['nay']['chung']['hoa_hong']) <= len(a['nguoi']), (a['nguoi'], a['nay']['chung']))
+    goc, dt_ads = d['chot']['nay'], p['tong']['dt']
+    t.sql("UPDATE orders SET status='Hoàn hàng' WHERE id=?", o[0])
+    d2, man2, p2 = cac_man()
+    ok('đơn bị hoàn: doanh số chốt, hoa hồng giữ nguyên ở mọi màn, ghi rõ phần đã hoàn', d2['chot']['nay']['tien'] == goc['tien'] and d2['chot']['nay']['hoan_don'] == goc['hoan_don'] + 1 and man2 == so_man, (goc, d2['chot'], man2))
+    ok('đơn bị hoàn: doanh thu, ROAS vẫn trừ, hoa hồng của riêng ads giữ nguyên', p2['tong']['dt'] < dt_ads and p2['tong']['hoa_hong'] == p['tong']['hoa_hong'] == d2['ads']['nay']['hoa_hong'], (p2['tong'], p['tong']))
+    t.sql("UPDATE orders SET status='Hủy đơn' WHERE id=?", o[0])
+    d3, man3, _ = cac_man()
+    ok('đơn hủy: bỏ khỏi doanh số chốt ở mọi màn', d3['chot']['nay']['tien'] == goc['tien'] - t.sql('SELECT total FROM orders WHERE id=?', o[0])[0][0] and all(s == man3[0] for s in man3) and man3 != so_man, (d3['chot'], man3))
+    t.sql("UPDATE orders SET status='Chờ giao' WHERE id=?", o[0])
+
+
 def kiem(t):
     ok, ql, s1, s2 = t.ok, t.ql, t.s1, t.s2
     lay = lambda ai=ql, **q: ai.get('dashboard/quan_tri', **q)  # noqa: E731
@@ -31,7 +64,7 @@ def kiem(t):
     ok('đơn nợ bằng màn Đơn hàng bấm Nợ hàng, mọi ngày, không theo kỳ', n['don'] == ql.get('don', no=1)[1]['tong'] == 2 and {k: n[k] for k in goc} == goc == {k: lay(tu=ng(-40), den=ng(-40))[1]['no'][k] for k in goc}, (n, goc))
     ok('số ngày chờ: một đơn mới, một đơn từ 7 ngày', [r['don'] for r in n['cho']] == [1, 0, 1] and sum(r['tien'] for r in n['cho']) == n['doanh_so'], n['cho'])
     th = x['thang']
-    ok('tháng này bằng Dashboard từ ngày 1, phần so sánh bỏ hôm nay đang dở', th['tien'] == ql.get('dashboard', tu=ng(0)[:8] + '01', den=ng(0))[1]['nay']['tong']['doanh_thu'] and th['tron']['ngay'] == dt.date.today().day - 1, th)
+    ok('tháng này bằng Dashboard từ ngày 1, phần so sánh bỏ hôm nay đang dở', th['tien'] == lay(tu=ng(0)[:8] + '01', den=ng(0))[1]['chot']['nay']['tien'] and th['tron']['ngay'] == dt.date.today().day - 1, th)
 
     # Quảng cáo: ba ngày đủ số, hôm nay còn dở
     t.sql("INSERT OR REPLACE INTO settings(key,value) VALUES('nguon_ads_that',?)", json.dumps(dict(luc=ng(0) + 'T08:00:00')))
@@ -55,15 +88,30 @@ def kiem(t):
     hoan = lambda so, ai=ql: ai.post('ads/ty_le_hoan', so=so)  # noqa: E731
     tinh = lambda dt_, c, h: [round(c / (dt_ / 1.08 * (100 - h) / 100), 6), round(dt_ / 1.01 * (100 - h) / 100 * (.42 - c / (dt_ / 1.08 * (100 - h) / 100)))]  # noqa: E731
     so = lambda d: [round(d['ty_le'], 6), d['hoa_hong']]  # noqa: E731
-    c, dt0 = y['nay']['chung'], tong['doanh_thu']
-    ok('chưa điền tỷ lệ hoàn thì 18%; hoa hồng tính trên tổng doanh số Dashboard đang hiện', y['hoan'] == 18 and c['doanh_so'] == dt0 and so(c) == tinh(dt0, 720000, 18), (c, tinh(dt0, 720000, 18)))
+    c, dt0 = y['nay']['chung'], x['chot']['nay']['tien']
+    ok('chưa điền tỷ lệ hoàn thì 18%; hoa hồng tính trên doanh số chốt Dashboard đang hiện', y['hoan'] == 18 and c['doanh_so'] == dt0 and so(c) == tinh(dt0, 720000, 18), (c, tinh(dt0, 720000, 18)))
     ok('tin nhắn bằng màn Phân tích Ads', y['nay']['tin'] == g['tin_nhan'] == 8, y['nay'])
     ok('tỷ lệ chốt của ads: đơn chia tin nhắn, bằng màn Phân tích Ads', y['nay']['don'] > 0 and round(y['nay']['don'] / y['nay']['tin'], 4) == g['chot'], (y['nay'], g))
-    ok('điền tỷ lệ hoàn 25,5: lưu được', hoan('25,5') == (200, {'hoan': 25.5}), hoan('25,5'))
+    luu = hoan('25,5')
+    ok('điền tỷ lệ hoàn 25,5: lưu được, nói rõ kỳ nào', luu[0] == 200 and luu[1]['hoan'] == 25.5 and luu[1]['ky']['tu'] <= ng(0) <= luu[1]['ky']['den'], luu)
+    for i in range(-3, 1):
+        hoan('25,5') if i == 0 else ql.post('ads/ty_le_hoan', so='25,5', ngay=ng(i))  # mấy ngày đang xem có thể nằm ở hai kỳ
     z, pt = lay(**q)[1]['ads'], ql.get('ads/phan_tich', **q, cap='ma')[1]
     ok('đổi tỷ lệ hoàn: kỳ đang xem, kỳ trước, tháng này và Phân tích Ads cùng tính lại', z['hoan'] == pt['hoan'] == 25.5 and so(z['nay']['chung']) == tinh(dt0, 720000, 25.5)
        and z['nay']['hoa_hong'] == pt['tong']['hoa_hong'] != y['nay']['hoa_hong'] and z['hoa_von'] == pt['hoa_von'] > y['hoa_von'] and z['thang']['chung'] != y['thang']['chung'], (z['nay'], pt['tong']))
+    kiem_ky(t, ok, ql, lay, q, o, so, tinh, luu[1]['ky'])
     ok('số sai thì không nhận, giữ số cũ', [hoan(v)[0] for v in ('', 'abc', '-1', '91', 'nan', 'inf')] == [400] * 6 and lay(**q)[1]['ads']['hoan'] == 25.5)
+    ma = ql.post('vai_tro/luu', ten='Thử quảng cáo', quyen=['ms_ads', 'ms_camp', 'dashboard', 'xem_het', 'ghi'])
+    vai = t.sql('SELECT id FROM vai_tro WHERE ten=?', 'Thử quảng cáo')[0][0]
+    cu_vai = t.sql('SELECT role FROM users WHERE id=?', t.id1)[0][0]
+    t.sql('UPDATE users SET role=? WHERE id=?', vai, t.id1)
+    ok('người lên camp mà chưa được cấp quyền riêng thì không xem, không sửa được ở Cài đặt', ma[0] == 200 and hoan(10, s1)[0] == 403 and s1.get('ads/ty_le_hoan')[0] == 403 and lay(s1, **q)[1]['ads']['hoan'] == 25.5)
+    ql.post('vai_tro/luu', id=vai, ten='Thử quảng cáo', quyen=['ms_ads', 'ms_camp', 'dashboard', 'xem_het', 'ghi', 'cd_hoan'])
+    ds = s1.get('ads/ty_le_hoan')
+    ok('bật quyền ở Phân quyền là sửa được ngay; bảng có kỳ sau, kỳ đang chạy', ds[0] == 200 and hoan('25,5', s1)[0] == 200 and [k['nay'] for k in ds[1]['ds']][:2] == [False, True], ds)
+    hai = [{'ngay': k['tu'], 'so': v} for k, v in zip(ds[1]['ds'], (21, 'abc'))]
+    ok('lưu nhiều kỳ một lần: sai một kỳ thì không ghi kỳ nào', s1.post('ads/ty_le_hoan', ds=hai)[0] == 400 and not s1.get('ads/ty_le_hoan')[1]['ds'][0]['dien'] and s1.post('ads/ty_le_hoan', ds=[])[0] == 400)
+    t.sql('UPDATE users SET role=? WHERE id=?', cu_vai, t.id1)
     ok('sale không sửa được tỷ lệ hoàn', hoan(10, s1)[0] == 403 and lay(**q)[1]['ads']['hoan'] == 25.5, hoan(10, s1))
     ok('không có đơn rời kho thì là 0', x['di']['nay'] == dict(don=0, tien=0), x['di'])
     t.sql("UPDATE don_xl SET di_luc=? WHERE order_id=?", ng(0) + 'T09:00:00', o[1])

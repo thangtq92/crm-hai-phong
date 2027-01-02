@@ -31,14 +31,14 @@ def cua_ky(db, tu, den):
         luat = du_an.luat()
         so, qc = luat.so_ngay(db, tu, den), luat.quang_cao(db, tu, den)['ads']
         ngay = so['ngay'].values()
-        return dict(cho=cho_xac_nhan(db, tu, den), bang_cu='Bảng Doanh số cũ' in (so.get('tu_nguon') or ''), don=sum(n['don_moi'] for n in ngay), tien=sum(n['doanh_so'] for n in ngay), ads=qc and {k: qc[k] for k in ('don', 'dt', 'chi')})
+        return dict(chot=luat.doanh_so_chot(db, tu, den) is not None, cho=cho_xac_nhan(db, tu, den), bang_cu='Bảng Doanh số cũ' in (so.get('tu_nguon') or ''), don=sum(n['don_moi'] for n in ngay), tien=sum(n['doanh_so'] for n in ngay), ads=qc and {k: qc[k] for k in ('don', 'dt', 'chi')})
     return g | nho(db, 'nguon_so', (tu, den, hom_nay()), tinh, 8)
 
 
 def _dong(k):
     cau = [f"Nguồn: {k['chu']}"]
     if 'don' in k:
-        cau += [f"Tổng doanh thu: {tien(k['tien'])}, {k['don']} đơn{', gồm bảng Doanh số cũ' if k['bang_cu'] else ''}", k['ads'] and f"Từ ads: {tien(k['ads']['dt'])}, {k['ads']['don']} đơn", k['cho']['chu']]
+        cau += [f"Tổng doanh thu{' đã trừ đơn hoàn' if k.get('chot') else ''}: {tien(k['tien'])}, {k['don']} đơn{', gồm bảng Doanh số cũ' if k['bang_cu'] else ''}", k['ads'] and f"Từ ads: {tien(k['ads']['dt'])}, {k['ads']['don']} đơn", k['cho']['chu']]
     return [c for c in cau if c]
 
 

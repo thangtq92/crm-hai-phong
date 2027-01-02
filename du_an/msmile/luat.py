@@ -111,9 +111,13 @@ class Luat(Chung):
 
     dashboard_quan_tri = True
 
-    def ads_quan_tri(self, db, tu, den, truoc, tien):
+    def doanh_so_chot(self, db, tu, den):
+        from . import nguon_so  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
+        return nguon_so.chot_ngay(db, tu, den)
+
+    def ads_quan_tri(self, db, tu, den, truoc):
         from . import toan_canh  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
-        return toan_canh.ads_quan_tri(db, tu, den, truoc, tien)
+        return toan_canh.ads_quan_tri(db, tu, den, truoc)
 
     def page_so(self, db):
         from . import ads_that  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
