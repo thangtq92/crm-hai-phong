@@ -32,7 +32,9 @@ LA_CHO_RIENG = bool((_POS or {}).get('cho_rieng'))
 CHO_XN = "EXISTS(SELECT 1 FROM don_pos dx WHERE dx.order_id=o.id AND dx.tt_goc IN(0,17))"
 TRONG = f"(o.cu=0 OR {_CO_POS})" if TINH_TU else "(o.cu=0 OR o.nguon='pancake')" if POS_GOC else 'o.cu=0'  # thuộc phần CRM tính số, gồm cả lượt để lại số
 TINH = TRONG if _POS is None else f'{TRONG} AND NOT {CHUA_LEN}' + (f' AND NOT {CHO_XN}' if LA_CHO_RIENG else '')  # là một đơn thật
-KHACH = "(c.trong_kho=0 OR EXISTS(SELECT 1 FROM orders k WHERE k.customer_id=c.id AND k.nguon='pancake'))" if POS_GOC else 'c.trong_kho=0'
+# Khách được đếm ở Khách mới và Tổng khách: đang chăm, hoặc còn trong kho mà đã có đơn CRM tính số (YC-215)
+KHACH = ("(c.trong_kho=0 OR EXISTS(SELECT 1 FROM orders k WHERE k.customer_id=c.id AND k.nguon='pancake'))" if POS_GOC
+         else f"(c.trong_kho=0 OR EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id AND {TINH}))" if TINH_TU else 'c.trong_kho=0')
 
 CON_HIEU_LUC = "status NOT IN('Hủy đơn','Hoàn hàng')"
 DON = f"{TINH} AND o.{CON_HIEU_LUC}"    # đơn được tính doanh thu

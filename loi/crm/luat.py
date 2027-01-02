@@ -108,7 +108,7 @@ class Luat:
             return db.execute(lenh, a).fetchone()[0]
         that, trong = '1' if ca_mau else 'mau=0', not ca_mau and chi_mau(db)
         return {'ngay': ngay, 'nay': {} if trong else {
-            'khach_tong': mot(f'SELECT COUNT(*) FROM customers WHERE trong_kho=0 AND {that}'), 'khach_kho': mot(f'SELECT COUNT(*) FROM customers WHERE trong_kho=1 AND {that}'),
+            'khach_tong': mot(f'SELECT COUNT(*) FROM customers c WHERE {KHACH} AND {that}'), 'khach_kho': mot(f'SELECT COUNT(*) FROM customers c WHERE NOT {KHACH} AND {that}'),
             'qua_han': mot(f"SELECT COUNT(*) FROM tasks WHERE status='cho' AND due<? AND NOT ({rules.MOC_GOP}) AND {viec}", *[hom_nay()] * 3),
             'su_co_mo': mot(f"SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý' AND {viec}"),
             'chua_giao_ai': mot(f'SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0 AND {that}')},
