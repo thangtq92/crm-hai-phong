@@ -81,6 +81,7 @@ Sửa hồ sơ đối tác, chọn [[Đã chấm dứt]] và điền [[Ngày ch�
 
 - Khoản thu tới hết ngày chấm dứt: vẫn duyệt, vẫn trả như thường.
 - Khoản thu sau ngày đó: không tính. CRM không cho ghi thêm. Khoản đã lỡ ghi thì hiện [[Không tính]], không nằm trong số còn lại chưa trả.
+- Khoản thu sau ngày đó mà đã ghi trả: bấm [[Bỏ ghi đã trả]] thì nó thành Không tính và không ghi trả lại được. CRM nêu rõ khoản nào, bao nhiêu tiền rồi mới hỏi bạn.
 - Khách lấy lại tiền của khoản cũ: vẫn ghi hoàn và trừ như bình thường.
 
 :::vi-du
@@ -96,6 +97,8 @@ Ghi nhầm cũng làm như vậy: hoàn hết số tiền, rồi ghi lại kho�
 ## Bảng cho kế toán
 
 Ở tab [[Hoa hồng]], chọn tháng, chọn [[Theo ngày thu]] hoặc [[Theo ngày trả]], bấm [[Tải Excel]]. [[Mỗi đối tác một dòng]] để xem tổng, [[Từng khoản]] để đối chiếu.
+
+Ở bảng mỗi đối tác một dòng, khoản Không tính đã được loại khỏi mọi cột và nằm riêng ở cột cuối, không phải tự trừ. Ở bảng từng khoản, khoản đó vẫn có dòng riêng, cột Tình trạng ghi Không tính.
 
 ## Đổi tỷ lệ, sửa chính sách
 

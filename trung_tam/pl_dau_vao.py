@@ -172,7 +172,8 @@ def ve_hang(uid, ids):
 
 def _quyen(x):
     if goi_thue.LA_KHACH or not S.duoc_xem(x.user):
-        raise Loi('Màn này chỉ dành cho người giao việc cho Claude', 403)
+        ten = [] if goi_thue.LA_KHACH or x.user['vai_he_thong'] != 'chu' else S.ai_xem()  # tên người chỉ nói với Chủ hệ thống
+        raise Loi('Màn này chỉ dành cho người giao việc cho Claude' + (f", hiện là {', '.join(ten)}" if ten else ''), 403)
 
 
 def _cac_so(chu):

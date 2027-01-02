@@ -3,6 +3,7 @@ Chạy: python -X utf8 -B trung_tam/kiem/doi_tac_het_hd_kiem.py. Mọi thứ tro
 import datetime as dt
 import io
 import os
+import re
 import secrets
 import sqlite3
 import sys
@@ -85,6 +86,17 @@ with May(0) as m:
         r = chu.get(U + f'/excel?thang={th}&theo=thu{gom}')
         kt('tệp Excel ghi rõ khoản không tính' + (', bảng gộp' if gom else ''), r[0] == 200 and any('Không tính' in zipfile.ZipFile(io.BytesIO(r[1])).read(t).decode() for t in zipfile.ZipFile(io.BytesIO(r[1])).namelist() if t.endswith('.xml')), r[0])
 
+    # Bảng gộp cho kế toán: cộng cột Thực nhận là ra số phải trả, không phải tự trừ khoản Không tính
+    def gop(thang, **q):
+        r = chu.get(U + f'/excel?thang={thang}&gom=1' + ''.join(f'&{k}={v}' for k, v in q.items()))
+        d = [[a or b_ for a, b_ in re.findall(r'<v>([^<]*)</v>|<t [^>]*>([^<]*)</t>', x)] for x in re.findall('<row>(.*?)</row>', zipfile.ZipFile(io.BytesIO(r[1])).read('xl/worksheets/sheet1.xml').decode())]
+        return d[0], {x[1]: dict(zip(d[0], x)) for x in d[1:]}
+    dau, ds_gop = gop(th)
+    tinh = [k for k in lay('/khoan', dt=A, thang=th)['ds'] if not k['khong_tinh']]
+    a_ = ds_gop['CTV-01']
+    kt('bảng gộp: số khoản, doanh số, hoa hồng, thuế, thực nhận chỉ gồm khoản được tính', [int(a_[c]) for c in dau[3:8]] == [len(tinh), *(sum(k[c] for k in tinh) for c in ('truoc_vat', 'hoa_hong', 'thue', 'thuc_nhan'))], a_)
+    kt('bảng gộp: Hoa hồng trừ Thuế bằng Thực nhận, khoản Không tính ở cột riêng cuối bảng', int(a_['Hoa hồng']) - int(a_['Thuế khấu trừ']) == int(a_['Thực nhận']) and dau[-1].startswith('Không tính') and int(a_[dau[-1]]) == tien[sau], (dau, a_))
+
     # ---------- Hồ sơ chấm dứt từ bản trước chưa có ngày; các tình trạng khác giữ như cũ ----------
     B = doi_tac('Đối tác B', 'CTV-02')
     b1 = thu(khach(B, 'Khách B'), 'moi', -20, 5_000_000, 'PT6')
@@ -97,6 +109,28 @@ with May(0) as m:
     ghi('/luu', id=B, ten='Đối tác B', so_hd='CTV-02', ngay_ky=ngay(-300), tt_hd='hieu_luc', ngay_het=ngay(-50))
     kt('mở lại hợp đồng thì bỏ ngày chấm dứt, duyệt như thường', buoc('duyet', b1)[0] == 200 and not next(p for p in lay()['ds'] if p['id'] == B).get('ngay_het'))
     kt('người không phải Chủ hệ thống không duyệt được', m.nguoi('a').post(U + '/khoan/buoc', {'ids': [cu], 'viec': 'duyet'})[0] == 403)
+
+    # ---------- Bỏ ghi đã trả của khoản sẽ thành Không tính ----------
+    F = doi_tac('Đối tác F', 'CTV-06')
+    KF = khach(F, 'Khách F')
+    f1, f2 = thu(KF, 'moi', -20, 3_000_000, 'PT31'), thu(KF, 'gia_han', -5, 2_000_000, 'PT32')
+    fh = hoan(f2, -4, 500_000, 'PC31')
+    buoc('duyet', f1, f2, fh)
+    kt('trả trước khi ghi chấm dứt', buoc('tra', f1, f2, fh, ngay=ngay(0))[0] == 200)
+    ghi('/luu', id=F, ten='Đối tác F', so_hd='CTV-06', ngay_ky=ngay(-300), tt_hd='cham_dut', ngay_het=ngay(-10))
+    giu = lambda: [khoan(i)['tt'] for i in (f1, f2, fh)]  # noqa: E731
+    kt('khoản thu trước ngày chấm dứt: bỏ ghi đã trả như thường, không hỏi', buoc('bo_tra', f1)[0] == 200 and buoc('tra', f1, ngay=ngay(0))[0] == 200)
+    r = buoc('bo_tra', f1, f2)
+    vn = lambda *i: f"{sum(khoan(j)['thuc_nhan'] for j in i):,}đ".replace(',', '.')  # noqa: E731
+    kt('câu báo nêu khoản, số tiền và hậu quả, không kể khoản vẫn được tính', all(c in loi(r) for c in (f'số {f2} ', 'Không tính', vn(f2), 'không ghi đã trả lại được')) and f'số {f1}' not in loi(r), loi(r))
+    kt('bỏ riêng khoản hoàn khi khoản gốc còn Đã trả thì không hỏi', buoc('bo_tra', fh)[0] == 200 and khoan(fh)['ten_tt'] == 'Đã duyệt', khoan(fh))
+    q = buoc('bo_tra', f2)
+    kt('khoản hoàn chờ trừ cũng thành Không tính theo khoản gốc: câu báo nêu cả hai', q[0] == 409 and f'{f2}, {fh}' in loi(q) and vn(f2, fh) in loi(q), q)
+    sql("UPDATE gt_khoan SET tt='tra',tra_ngay=? WHERE id=?", ngay(0), fh)
+    kt('xác nhận chung chung, hoặc câu của lượt khác thì vẫn chặn', [buoc('bo_tra', f2, chac=c)[0] for c in (True, 'có', [f2], loi(r) + ' ')] == [409] * 4 and giu() == ['tra'] * 3, giu())
+    r = buoc('bo_tra', f1, f2, fh, chac=loi(buoc('bo_tra', f1, f2, fh)))
+    kt('gửi lại đúng câu vừa đọc thì làm, nhật ký ghi khoản thành Không tính', r[0] == 200 and khoan(f2)['ten_tt'] == 'Không tính' and sql("SELECT chi_tiet FROM nhat_ky ORDER BY id DESC LIMIT 1")[0][0].endswith(f'Thành Không tính: {f2}, {fh}'), r)
+    kt('đúng như đã báo: không ghi đã trả lại được', buoc('tra', f2, fh, ngay=ngay(0))[0] == 409)
 
     # ---------- Trùng tên ----------
     C, D = doi_tac('Đối tác Trùng', 'CTV-03'), doi_tac('Đối tác Trùng', 'CTV-04')

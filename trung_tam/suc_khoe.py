@@ -311,7 +311,10 @@ def _vong():
             if lan % 60 == 5 and not goi_thue.LA_KHACH and (m['ram'] or 0) < 80 and (1 <= dt.datetime.now().hour < 5 or not doc_kiem(c, 'ma')[0]):
                 _do_ma_nen()  # đọc cả bộ mã tốn gần 200 MB trong nửa phút: để đêm. Muốn có ngay thì bấm Kiểm lại
             if lan == 1:
-                nho_san(c)
+                try:
+                    nho_san(c)
+                except Exception:  # noqa: BLE001 - chỉ để mở màn nhanh hơn: hỏng thì màn tự cộng lúc mở. Không được giữ lan ở 1, vì cảnh báo, dọn dữ liệu, đo mã đều chạy theo lan
+                    logging.warning('Chưa cộng sẵn được số các ngày đã qua', exc_info=True)
             lan += 1
             nen.nghi(NHIP)  # trả kết nối dữ liệu trong lúc ngủ
         except Exception:  # noqa: BLE001 - phần đo hỏng thì nghỉ rồi thử lại, không kéo theo phần mềm

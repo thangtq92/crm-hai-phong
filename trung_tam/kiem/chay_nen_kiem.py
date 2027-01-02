@@ -89,6 +89,28 @@ chay_vong(toan_canh._vong, 1)
 kt('dự án trả lỗi không chặn lượt tính sẵn của dự án sau', lo == list(MA), lo)
 du_an.dang_chay = giu_chay
 
+# ---------- Cộng sẵn số hỏng không làm kẹt bộ đếm lượt ----------
+giu_vong = {n: getattr(suc_khoe, n) for n in ('nho_san', 'kiem_du_lieu', 'kiem_https', 'do_may', '_do_ma_nen', 'ghi')}
+giu_gs = {n: getattr(giam_sat, n) for n in ('phut', 'dung_luong')}
+luot, nho, nghi = [], [], []
+
+
+def nho_hong(_):
+    nho.append(1)
+    raise ValueError('số lạ trong bảng đường')
+
+
+suc_khoe.nho_san, suc_khoe.kiem_du_lieu, suc_khoe.kiem_https, suc_khoe._do_ma_nen, suc_khoe.ghi = nho_hong, dict, lambda _: {}, lambda: None, lambda _: None
+suc_khoe.do_may = lambda: {'cpu': 1, 'ram': 1, 'dia': 1, 'trao': 0, 'them': {}}
+giam_sat.phut, giam_sat.dung_luong = lambda c, m, lan: luot.append(lan), dict
+chay_vong(suc_khoe._vong, 4)
+kt('cộng sẵn số hỏng: cảnh báo vẫn chạy đủ, bộ đếm lượt vẫn tăng', luot == [0, 1, 2, 3, 4], luot)
+kt('không thử lại mãi mỗi lượt', len(nho) == 1, nho)
+for n, f in giu_vong.items():
+    setattr(suc_khoe, n, f)
+for n, f in giu_gs.items():
+    setattr(giam_sat, n, f)
+
 # ---------- Cảnh báo ----------
 c = suc_khoe.mo()
 trang_thai = {ma: 'chay' for ma in MA}
