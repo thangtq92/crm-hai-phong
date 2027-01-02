@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, cau-truc, so-loi, so-yeu-cau, phong-claude, phong-lap-trinh, lo-trinh
-tep: trung_tam/web/js/luong-canh.js, trung_tam/web/js/pl-ban-do.js, trung_tam/web/js/pl-ban-do-canh.js, trung_tam/pl_ban_do_so.py, trung_tam/pl_ban_do_khai.py, trung_tam/nv_ai.py, trung_tam/nv_ai_git.py, trung_tam/nv_ai_chat.py, trung_tam/nv_ai_bc.py, trung_tam/web/js/pl-doi-bc.js, trung_tam/pl_bang_chung.py, trung_tam/tri_thuc.py, trung_tam/tri_thuc_bai.py, trung_tam/web/js/tri-thuc.js, trung_tam/dx_bai.py, trung_tam/dx_do.py, trung_tam/dx_xep.py, trung_tam/web/js/de-xuat.js, trung_tam/kiem_dem.py, trung_tam/kd_soi.py, trung_tam/web/js/pl-kiem-dem.js, trung_tam/pl_bao_cao.py, trung_tam/kinh_nghiem.py, trung_tam/web/js/pl-bao-cao.js, trung_tam/pl_dieu_phoi.py, trung_tam/web/js/pl-dieu-phoi.js, trung_tam/pl_dau_vao.py, trung_tam/pl_luong.py, trung_tam/pl_nhom.py, trung_tam/web/js/pl-dau-vao.js, trung_tam/web/js/pl-github.js, trung_tam/web/js/cau-truc-loi.js, trung_tam/web/js/cau-truc-bang.js, trung_tam/web/js/cau-truc-db.js, trung_tam/web/js/pl-github-canh.js, trung_tam/web/js/pl-nhip.js, trung_tam/web/js/pl-the.js, trung_tam/phong_lap_trinh.py, trung_tam/doi_lap_trinh.py, trung_tam/web/js/phong-lap-trinh.js, trung_tam/web/js/pl-doi.js, trung_tam/web/js/pl-san.js, trung_tam/phong_claude.py, trung_tam/phong_viec.py, trung_tam/web/js/phong-claude-hop.js, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/yc_giao_doi.py, trung_tam/web/js/yc-giao-doi.js, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_lich_su.py, trung_tam/web/js/yc-lich-su.js, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/ct_sua.py, trung_tam/web/js/cau-truc-sua.js, trung_tam/ct_ke_hoach.py, trung_tam/web/js/cau-truc-ke-hoach.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-that.js, trung_tam/so_that.py, trung_tam/nv_ai_ca_cn.py, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py, trung_tam/cau_truc.py, trung_tam/ct_phan_tich.py, trung_tam/web/js/on-dinh.js, trung_tam/web/js/cau-truc.js, trung_tam/web/js/cau-truc-tep.js, trung_tam/kd_chac.py, trung_tam/kd_tu_giao.py, trung_tam/kd_soan.py
+tep: trung_tam/web/js/luong-canh.js, trung_tam/web/js/pl-ban-do.js, trung_tam/web/js/pl-ban-do-canh.js, trung_tam/pl_ban_do_so.py, trung_tam/pl_ban_do_khai.py, trung_tam/nv_ai.py, trung_tam/nv_ai_git.py, trung_tam/nv_ai_chat.py, trung_tam/nv_ai_bc.py, trung_tam/web/js/pl-doi-bc.js, trung_tam/pl_bang_chung.py, trung_tam/tri_thuc.py, trung_tam/tri_thuc_bai.py, trung_tam/web/js/tri-thuc.js, trung_tam/dx_bai.py, trung_tam/dx_do.py, trung_tam/dx_xep.py, trung_tam/web/js/de-xuat.js, trung_tam/kiem_dem.py, trung_tam/kd_soi.py, trung_tam/web/js/pl-kiem-dem.js, trung_tam/pl_bao_cao.py, trung_tam/kinh_nghiem.py, trung_tam/web/js/pl-bao-cao.js, trung_tam/pl_dieu_phoi.py, trung_tam/web/js/pl-dieu-phoi.js, trung_tam/pl_dau_vao.py, trung_tam/pl_luong.py, trung_tam/pl_nhom.py, trung_tam/web/js/pl-dau-vao.js, trung_tam/web/js/pl-github.js, trung_tam/web/js/cau-truc-loi.js, trung_tam/web/js/cau-truc-bang.js, trung_tam/web/js/cau-truc-db.js, trung_tam/web/js/pl-github-canh.js, trung_tam/web/js/pl-nhip.js, trung_tam/web/js/pl-the.js, trung_tam/phong_lap_trinh.py, trung_tam/doi_lap_trinh.py, trung_tam/web/js/phong-lap-trinh.js, trung_tam/web/js/pl-doi.js, trung_tam/web/js/pl-san.js, trung_tam/phong_claude.py, trung_tam/phong_viec.py, trung_tam/web/js/phong-claude-hop.js, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/yc_giao_doi.py, trung_tam/web/js/yc-giao-doi.js, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_lich_su.py, trung_tam/web/js/yc-lich-su.js, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/ct_sua.py, trung_tam/web/js/cau-truc-sua.js, trung_tam/ct_ke_hoach.py, trung_tam/web/js/cau-truc-ke-hoach.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-that.js, trung_tam/so_that.py, trung_tam/nv_ai_ca_cn.py, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py, trung_tam/cau_truc.py, trung_tam/ct_phan_tich.py, trung_tam/web/js/on-dinh.js, trung_tam/web/js/cau-truc.js, trung_tam/web/js/cau-truc-tep.js, trung_tam/kd_chac.py, trung_tam/kd_tu_giao.py, trung_tam/kd_soan.py, trung_tam/yc_tu_giao.py, trung_tam/yc_phien_song.py, trung_tam/yc_phien_mo.py, trung_tam/yc_quyet.py, trung_tam/web/js/yc-tu-giao.js
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -59,7 +59,7 @@ Trạm gần bạn nhất là **Phòng AI**, chỉ sáng với người giao vi�
 
 - Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính. Đang làm đếm theo yêu cầu, gồm việc đang làm, đang vướng, đã giao đội; số luồng Claude đang chạy ghi riêng. Dấu gạch ngang là chưa có tin, không phải bằng 0. Bản chờ bạn duyệt lên có dòng riêng trong thẻ.
 - Hai cột đèn hai bên: mỗi hàng là một luồng Claude. Đang chạy thì nháy, hỏng thì đỏ, xong thì xanh lá. Claude chưa báo gì về thì đèn tắt.
-- Bấm vào trạm để đọc từng việc. Việc chờ duyệt có nút [[Duyệt]], bấm là vào hàng chờ Claude ngay. Bấm một ô số để mở đúng màn của chặng đó.
+- Bấm vào trạm để đọc từng việc. Việc chờ duyệt có nút [[Duyệt]], bấm là vào hàng chờ Claude ngay. Câu đội đang hỏi thì có nút [[Mở để trả lời]]. Bấm một ô số để mở đúng màn của chặng đó.
 
 Muốn biết RAM hay ổ đĩa đang bị gì chiếm thì bấm thẳng vào đồng hồ đó. Khung hiện ra ghi đang dùng bao nhiêu MB, còn bao nhiêu, phần nào nặng nhất.
 
@@ -329,20 +329,44 @@ Sổ chỉ có dòng mới sau mỗi lần đưa bản mới lên.
 
 1. Mở thẻ [[Duyệt việc]]. CRM tự lấy yêu cầu mới trong tài liệu, việc đang chờ bạn và đề xuất của Claude mỗi 10 phút. Cần ngay thì bấm [[Tổng hợp yêu cầu]]. Lần lấy nào không được thì dòng dưới tên màn ghi giờ và lý do.
 2. Bấm một yêu cầu để đọc đủ và xem ảnh. Ảnh trong tài liệu tự về sau chừng nửa phút, nằm đúng câu đứng cạnh nó. Muốn thêm ảnh khác thì bấm [[Thêm ảnh]] hoặc dán ảnh vừa chụp, rồi bấm [[Lưu ảnh]].
-3. Bấm [[Duyệt]]. Muốn [[Lưu tạm]], [[Loại trừ]], [[Sửa]] hay [[Xóa]] thì bấm nút ba chấm cuối dòng. Nhiều việc cùng lúc thì tick các dòng rồi bấm một lần. Có gì đổi ở nơi khác thì vài giây sau ô đếm và danh sách tự đổi, dấu tick vẫn còn. Dòng dưới tên màn ghi giờ cập nhật và lần lấy tài liệu cuối.
+3. Bấm [[Duyệt]]. Muốn [[Lưu tạm]], [[Loại trừ]], [[Sửa]] hay [[Xóa]] thì bấm nút ba chấm cuối dòng. Nhiều việc cùng lúc thì tick các dòng rồi bấm một lần. Có gì đổi ở nơi khác thì vài giây sau ô đếm và danh sách tự đổi, dấu tick vẫn còn. Đội vừa đổi câu hỏi thì CRM không nhận lượt duyệt đó, đọc lại rồi duyệt. Dòng dưới tên màn ghi giờ cập nhật và lần lấy tài liệu cuối.
    Muốn tự ghi việc thì bấm [[Thêm yêu cầu]], ghi tiêu đề, chọn loại và mức **Gấp**, **Cao**, **Thường** hoặc **Khi rảnh**. Hình bút để sửa câu chữ và đổi mức, hình thùng rác để xóa hẳn. Việc gấp luôn đứng trước và được giao trước.
-4. Mở ô [[Chờ đội nhận]], bấm nút Giao. CRM mở ngay một phiên Claude trên cloud cho đội. Muốn giao vài việc thì tick các việc đó trước.
+4. Mở ô [[Chờ đội nhận]], bấm nút Giao. CRM mở ngay một phiên Claude trên cloud cho đội. Muốn giao vài việc thì tick các việc đó trước. Việc CRM tự tạo không nằm trong lô này, mã của chúng hiện ngay trong khối: tick riêng rồi bấm Giao.
 5. Giao được thì việc sang ô [[Đã giao đội]], kèm link [[Mở phiên đang làm]]. Không được thì việc ở nguyên chỗ cũ và hộp báo lý do.
 
 Mỗi lần giao là một lượt chạy tính vào gói Claude của bạn, tối đa {{trung_tam/yc_giao_doi.py:MOI_GIO}} lần một giờ. CRM chỉ gửi mã việc, đội tự đọc nội dung và ảnh. Báo chưa rõ phiên đã mở hay chưa thì mở claude.ai/code xem trước, để không giao trùng. Lần đầu dùng thì làm theo mục Nối đội với CRM ở dưới.
 
-Cách phụ là bấm [[Chép lệnh]] rồi tự dán vào phiên Claude Code. Việc có ảnh thì bấm thêm nút tải ảnh ở hộp đó. Việc có dấu [[Mới chép lệnh]], vì CRM không biết bạn đã dán chưa. Chưa dán mà muốn giao lại thì bấm [[Đưa lại vào hàng]].
+Cách phụ là bấm nút ba chấm cạnh nút Giao, chọn [[Chép lệnh để tự dán]], rồi dán vào phiên Claude Code. Chưa nối đội thì nút [[Chép lệnh]] hiện sẵn. Việc có ảnh thì bấm thêm nút tải ảnh ở hộp đó. Việc có dấu [[Mới chép lệnh]], vì CRM không biết bạn đã dán chưa. Chưa dán mà muốn giao lại thì bấm [[Đưa lại vào hàng]].
 
 Có khóa đọc yêu cầu còn hạn thì đội tự nhận việc theo lịch cả khi bạn không bấm Giao. Cách này chạy được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa đọc yêu cầu chỉ đọc được việc đã duyệt và ảnh của các việc đó, nên đừng để số điện thoại hay tên khách trong ảnh. Việc chờ duyệt, lưu tạm, loại trừ thì không đọc được. Khóa dùng 90 ngày, nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]].
 
 Câu và ảnh đã duyệt giữ nguyên như lúc duyệt. Ai sửa câu đó trong tài liệu thì nó thành mục mới, phải duyệt lại. Loại nhầm thì mở ô [[Loại trừ]], bấm [[Lấy lại]].
 
 Yêu cầu nhân viên gửi cũng nằm ở ô [[Chờ duyệt]], có tên người gửi, loại và mức họ đề nghị. Có yêu cầu mới thì chuông báo cho bạn. Không làm thì phải ghi lý do, người gửi và cả công ty đọc được câu đó. Người gửi vừa sửa chữ mà bạn bấm Duyệt thì CRM báo để bạn đọc lại. Xóa hẳn thì người gửi không được báo.
+
+### Duyệt xong tự giao đội
+
+Bật một lần thì duyệt xong là đội tự nhận, không phải bấm Giao. Mặc định đang tắt, vì mỗi phiên tính vào gói Claude của bạn.
+
+1. Nối đội với CRM trước, theo mục ở dưới.
+2. Mở ô [[Chờ đội nhận]], ở khối [[Duyệt xong tự giao đội]] bấm [[Bật]].
+3. Chọn [[Tối đa mỗi ngày]] và [[Chạy cùng lúc]], nhập mật khẩu của bạn.
+
+Duyệt xong khoảng ba phút thì CRM mở phiên, kịp để bạn đổi ý. Việc gấp đi trước, việc cùng chỗ sửa đi chung một phiên. Việc chưa rõ chỗ sửa đi riêng, khi không có phiên nào chạy. Việc CRM tự tạo sau đêm soi lỗi cũng đi riêng, sửa xong vẫn dừng lại chờ bạn cho lên bản.
+
+CRM không tự giao việc đã chép lệnh, việc đã có người hoặc có nhánh đang làm, việc đội đang chờ bạn trả lời, việc từng gọi mà chưa rõ phiên đã mở chưa, và việc từng giao rồi, kể cả khi bạn sửa chữ hay đưa lại vào hàng. Câu bạn trả lời cho một việc đã có nhánh hoặc đã có người nhận cũng chờ bạn bấm. Việc nhân sự AI làm ở dự án không bao giờ giao cho đội, câu đội hỏi gắn với việc đó cũng chờ bạn bấm. Khối này kể tên các việc đội phải chờ bạn. Muốn làm lại thì tự bấm Giao khi phiên cũ đã dừng.
+
+Bạn rút việc về, sửa chữ hay xóa việc thì phiên đang chạy vẫn tính vào số phiên cùng lúc, tới khi phiên báo xong hoặc im quá lâu.
+
+Phiên im quá {{trung_tam/yc_phien_mo.py:HAN}} giờ, không báo tiến độ và không có phần mã mới, thì CRM báo chuông một lần rồi giao việc tiếp theo. Chưa đọc được GitHub thì CRM tạm chờ.
+
+Việc do CRM tự tạo không giao chung với việc khác, kể cả khi bạn tự bấm Giao. Hộp báo mã nào thì tick riêng mã đó.
+
+Hết lượt dùng, khóa hỏng, hoặc chưa rõ phiên đã mở hay chưa thì CRM tự dừng và báo chuông một lần. Khối này ghi lý do và việc nào cần xem. Đủ số phiên trong ngày thì mai CRM giao tiếp. Đang phải chờ phiên cũ thì dưới khối có tên việc và link phiên đó. Xử lý xong thì bấm [[Bật lại]]. Muốn dừng ngay thì bấm [[Tắt]], không cần mật khẩu.
+
+### Trả lời câu đội hỏi
+
+Việc đội đang chờ bạn quyết nằm ở ô [[Chờ duyệt]], có [[Đội hỏi]] và [[Đề xuất]]. Bấm [[Đồng ý đề xuất]], hoặc [[Ý khác]] rồi gõ câu trả lời. Trả lời xong là việc đã duyệt, đội đọc được đúng câu đó, không phải nhắn lại trong chat. Đội hỏi sang câu khác thì việc về lại [[Chờ duyệt]].
 
 ### Xem lại ai đã duyệt gì
 
@@ -365,10 +389,11 @@ Khóa thứ hai để CRM mở được phiên cho đội:
 4. Về CRM, tại khối [[Khóa giao việc cho đội]] bấm [[Dán khóa]]. Bấm [[Chép câu]], dán câu đó vào phần Instructions của lịch rồi lưu lịch. Thiếu câu này thì đội mở phiên nhưng không biết phải làm việc nào.
 5. Dán địa chỉ, khóa, nhập mật khẩu của bạn, bấm [[Lưu]].
 
-Bấm [[Giao cho đội]] xong, hộp cho biết một trong ba điều:
+Bấm [[Giao cho đội]] xong, hộp cho biết một trong các điều sau:
 
 - Ô xanh: đang mở phiên, có lúc mất gần một phút.
-- Ô vàng [[Chưa rõ đội đã nhận việc chưa]]: đừng giao lại ngay. Bấm [[Xem các phiên]], có phiên vừa tạo thì bấm [[Đã thấy phiên]] để CRM ghi là đã giao. Không có thì 5 phút nữa giao lại.
+- Ô vàng [[Chưa rõ đội đã nhận việc chưa]]: đừng giao lại ngay. Bấm [[Xem các phiên]], có phiên vừa tạo thì bấm [[Đã thấy phiên]] để CRM ghi là đã giao. Không có thì 5 phút nữa giao lại. Mất mạng ngay sau khi bấm Giao thì cứ để hộp đó mở: CRM tự hỏi lại rồi báo đội đã nhận hay chưa.
+- Ô vàng [[Phiên cũ của việc này chưa báo xong]]: bấm [[Mở phiên cũ]] xem trước. Chắc chắn phiên cũ đã dừng thì bấm [[Vẫn mở phiên mới]].
 - Ô đỏ [[Chưa giao được]]: chưa có phiên nào mở, việc vẫn ở Chờ đội nhận. Làm theo câu trong ô rồi giao lại.
 
 Claude không có cách thử miễn phí, nên lần giao đầu tiên chính là lần thử. Hãy tick một việc nhỏ để giao trước. Nghi khóa giao việc bị lộ thì xóa khóa ở lịch chạy trên Claude, rồi bấm [[Bỏ khóa]] ở CRM.
@@ -503,7 +528,7 @@ Thẻ [[Việc chờ làm]] ở bước [[Kế hoạch]] gom việc chưa xong c
 
 Dải ở đầu màn là đường đi của việc, từ trái sang phải. Bấm chặng nào thì xem việc ở chặng đó, số trên chặng đúng bằng số dòng:
 
-1. [[Chờ bạn duyệt]]: bấm [[Duyệt]] ngay tại dòng. Muốn duyệt nhiều việc thì đánh dấu ô ở đầu dòng hoặc [[Chọn cả trang]], rồi bấm nút duyệt các việc đã chọn. Yêu cầu của nhân viên không có ô này, phải mở ra đọc.
+1. [[Chờ bạn duyệt]]: bấm [[Duyệt]] ngay tại dòng. Muốn duyệt nhiều việc thì đánh dấu ô ở đầu dòng hoặc [[Chọn cả trang]], rồi bấm nút duyệt các việc đã chọn. Câu đội đang hỏi thì bấm [[Mở để trả lời]], đọc rồi bấm [[Đồng ý đề xuất]] hoặc [[Ý khác]] ngay trong ngăn. Yêu cầu của nhân viên không có ô này, phải mở ra đọc.
 2. [[Sẵn sàng giao]]: việc bạn đã duyệt. Mở màn là đứng ở đây, trống thì đứng ở Chờ bạn duyệt.
 3. [[Đã chép lệnh]]: mới chép lệnh, CRM chưa biết ai nhận.
 4. [[Đội đang làm]]: hiện ai đang giữ và đang ở bước nào, theo tin đội báo về. Quá 10 phút không có tin thì ghi "Chưa có tin từ" kèm giờ.
@@ -566,7 +591,7 @@ Thẻ [[Bản đồ 5D]] ở bước Thực hiện vẽ cả hệ thống trên 
 
 1. Nhìn màu: xanh lá là chạy tốt, cam là cần xem, đỏ là đang hỏng, xám là chưa nối hoặc đang tắt. Hạt sáng chạy trên dây là có dữ liệu đi qua trong 10 phút vừa rồi.
 2. Bấm một nơi trên hình, hoặc một dòng ở [[Luồng dữ liệu]], để xem nó gửi gì, gửi lần cuối lúc nào, tự chạy hay chờ người bấm.
-3. Ở [[Chạy thử một luồng]], bấm [[Một đơn hàng]] để xem một đơn đi qua những đâu. Có sáu luồng. Đây là minh họa đường đi, không phải số thật. Bước nào ghi **Chưa nối** thì ngoài đời đang đứt ở đó.
+3. Ở [[Chạy thử một luồng]], bấm [[Một đơn hàng]] để xem một đơn đi qua những đâu. Có tám luồng, gồm cả [[Một việc giao nhân sự AI]], [[Một câu hỏi cho nhân sự AI]]. Đây là minh họa đường đi, không phải số thật. Bước nào ghi **Chưa nối** thì ngoài đời đang đứt ở đó.
 4. Xem [[Đang vướng]] trước, mỗi dòng có cách xử lý và nút mở đúng nơi. [[Chỗ chưa tự chạy]] là những chỗ còn phải nối hoặc phải bấm tay.
 5. Ở [[Agent đang làm gì]], bấm một agent để xem nhận gì, trả gì, đang giữ bao nhiêu việc.
 

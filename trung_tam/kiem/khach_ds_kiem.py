@@ -69,13 +69,13 @@ def dem_khach(m):
     d, ra = dem(goc)
     a = d.get('ai') or {}
     kt('cộng đủ hai sổ AI của mọi dự án, bỏ tháng trước', (a.get('vao'), a.get('ra'), a.get('usd')) == (1307, 83, 2.7), ra)
-    from loi.crm import dv_tc, dv_tc_chay
+    from loi.crm import dv_tc, dv_tc_so
     from loi.crm.nguon import ai_chat
     hoi = lambda ma, lam: lam(sqlite3.connect(tep(ma, 'crm.db')))  # noqa: E731
     cau = re.search(r"'thang': one\(db\.execute\('(SELECT .*?chat_ai_ngay WHERE ngay>=\?)'", ma_nguon('loi', 'crm', 'api_chat.py'))[1]
     man_chat = hoi('cua-hang', lambda c: c.execute(cau, (dau,)).fetchone())
-    dv_tc_chay.hom_nay = lambda: ngay(0)
-    man_tro_ly = hoi('dich-vu', dv_tc_chay.da_dung)
+    dv_tc_so.hom_nay = lambda: ngay(0)
+    man_tro_ly = hoi('dich-vu', dv_tc_so.da_dung)
     kt('khớp với số mà hai màn của chính khách đang hiện', (a['lan'] - 1, a['usd']) == (man_chat[0] + man_tro_ly[0], round(man_chat[1] + man_tro_ly[1], 4)), (a, man_chat, man_tro_ly))  # bớt 1: lần nhờ điền phiếu không tính vào lượt ở màn của khách
     kt('một vòng nhiều lần gọi là một lượt, lần nhờ điền phiếu tính thêm một', a.get('lan') == 10 + 2 + 1, a)
     kt('lần gọi chưa có giá được nói ra', a.get('thieu') == 1, a)

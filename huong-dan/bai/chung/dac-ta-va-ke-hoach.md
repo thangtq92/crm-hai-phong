@@ -56,6 +56,6 @@ Dòng việc hiện **Chờ đội nhận**. Bấm vào chữ đó là mở đú
 
 Mọi yêu cầu giao cho đội đều thành phiếu có mục tiêu, phải làm, không được làm, xong khi nào. CRM tự xếp các câu bạn đã viết vào đúng mục, không tự nghĩ thêm.
 
-Ở [[Duyệt việc]], mở nút ba chấm của một việc rồi chọn [[Phiếu lệnh]] để xem và điền mục còn thiếu. Để trống cũng được, đội phải điền đủ trước khi làm. Việc đã giao đội thì phiếu không đổi được nữa.
+Ở [[Duyệt việc]], mở nút ba chấm của một việc rồi chọn [[Phiếu lệnh]] để xem và điền mục còn thiếu. Để trống cũng được, đội phải điền đủ trước khi làm. Việc đã giao đội thì phiếu không đổi được nữa. Việc bạn đã trả lời câu đội hỏi thì câu đó đi kèm phiếu.
 
 Muốn câu tự vào đúng mục, mở đầu dòng bằng "Phải", "Không được" hoặc "Xong khi".

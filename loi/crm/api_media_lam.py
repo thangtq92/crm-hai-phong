@@ -35,7 +35,7 @@ def kq_bo_gop(x):
 
 @route('POST', '/api/media/kq/duyet', quyen=DUYET)
 def kq_duyet(x):
-    media_kq.duyet(x, x.body)
+    return media_kq.duyet(x, x.body)
 
 
 @route('POST', '/api/media/kq/sua', quyen=DUYET)

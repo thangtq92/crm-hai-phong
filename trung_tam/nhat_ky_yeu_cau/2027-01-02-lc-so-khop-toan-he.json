@@ -33,11 +33,11 @@
    ],
    "vi_du": "Năm dòng giống hệt câu hỏi về tài khoản thứ ba ở ngăn Đang làm còn một dòng Gồm mấy phần"
   },
-  "ket_qua": "Việc trùng ở danh sách việc gộp một dòng, chỉ gộp khi câu giống hệt hoặc cùng mã yêu cầu. Các số lệch tìm thấy giữa Tổng quan, Dashboard, Đơn, Khách, Báo cáo, Kho, Nhân sự, Giao việc, dự án dịch vụ đã về một cách đếm, hoặc màn ghi rõ vì sao khác. Trọn bộ 200 bộ đạt; 2 bộ hỏng vì thư mục tạm không đọc được, chạy lại ở kho chính thì đạt. Thử tấn công 112 cách đều bị chặn. Chưa vào main, chưa lên Golive.",
+  "ket_qua": "Việc trùng ở danh sách việc gộp một dòng, chỉ gộp khi câu giống hệt hoặc cùng mã yêu cầu. Các số lệch tìm thấy giữa Tổng quan, Dashboard, Đơn, Khách, Báo cáo, Kho, Nhân sự, Giao việc, dự án dịch vụ đã về một cách đếm, hoặc màn ghi rõ vì sao khác. Trọn bộ 200 bộ đạt; 2 bộ hỏng vì thư mục tạm không đọc được, chạy lại ở kho chính thì đạt. Thử tấn công 112 cách đều bị chặn. Đã vào main, GitHub đạt đủ cả bộ khách thuê và thử tấn công. Chờ chủ dự án bấm Duyệt ở Lịch sử Golive.",
   "loai_vd": "loi",
   "van_de": "Một câu giao chia cho nhiều người thì mỗi phiếu chép nguyên câu, nên Lộ trình đếm nhiều lần. Nhiều màn tự viết câu đếm riêng nên lệch ở đơn chờ xác nhận, khách để lại số, mốc chăm dồn, giá vốn 0đ.",
   "giai_phap": "Gộp theo câu và mã việc. Đưa cách đếm về một chỗ dùng chung, chỗ nào khác cách tính thì màn ghi rõ. Chỗ đụng luật tính tiền, thành tích, quyền thì gửi Duyệt việc.",
-  "phat_sinh": "Ghép thêm bản 12.9 của phiên khác, 15 tệp gộp tay. Chưa sửa: dòng trong đó N đã có người làm ở Duyệt việc, vì trùng với nhánh viec/lc-doi-tu-giao; ô chọn số dòng ở Golive bị cắt chữ trên máy rộng 360; Sổ lỗi quá 500 dòng chưa lật tiếp. Bài khach_thue chưa chạy vì máy này dùng quyền root, chờ GitHub chạy.",
+  "phat_sinh": "Ghép thêm bản 12.9 của phiên khác, 15 tệp gộp tay. Chưa sửa: dòng trong đó N đã có người làm ở Duyệt việc, vì trùng với nhánh viec/lc-doi-tu-giao; ô chọn số dòng ở Golive bị cắt chữ trên máy rộng 360; Sổ lỗi quá 500 dòng chưa lật tiếp.",
   "bai_hoc": "kn-chep-nguyen-cau-giao, kn-dem-rieng-moi-man",
   "duyet": [],
   "ban": "13.0",
@@ -82,7 +82,7 @@
    },
    {
     "ten": "Vào main",
-    "luc": ""
+    "luc": "2027-01-02T05:36"
    },
    {
     "ten": "Lên Golive",
@@ -159,7 +159,43 @@
    },
    {
     "ten": "Vào main",
+    "luc": "2027-01-02T05:36"
+   },
+   {
+    "ten": "Lên Golive",
     "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-dua-13-0-len",
+  "luc": "2027-01-02T05:29",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Đưa bản 13.0 lên",
+  "ket_qua": "Đã gộp vào main sau khi GitHub kiểm đạt ở nhánh. Trên main đạt đủ, có thử tấn công. Thử nâng dữ liệu thử từ 12.9: cả năm dự án mở được, số đơn và tiền giữ nguyên. Còn bước chủ dự án bấm Duyệt trong CRM.",
+  "loai_vd": "cho",
+  "van_de": "Ghi chú bản có mục Cần hỏi còn lại từ 12.9 trở về trước nên máy chủ không tự lên. Hai phiên cùng ghi số 13.0.",
+  "giai_phap": "Chủ dự án bấm Duyệt đưa lên ở Lịch sử Golive. Bản vào main sau lấy số kế tiếp và ghép phần này.",
+  "phat_sinh": "Phiên khác đang làm bản tắt việc giao Kế hoạch cho nhân sự AI, chưa có trong bản này.",
+  "bai_hoc": "Xem số bản ở các nhánh chưa gộp trước khi lấy số.",
+  "duyet": [],
+  "ban": "13.0",
+  "tien_trinh": [
+   {
+    "ten": "GitHub kiểm nhánh",
+    "luc": "2027-01-02T05:29"
+   },
+   {
+    "ten": "Vào main",
+    "luc": "2027-01-02T05:36"
    },
    {
     "ten": "Lên Golive",

@@ -117,6 +117,14 @@ def kiem(t):
     ok('lưu không đổi được trạng thái', luu(id=i, ten='Đổi tên', tt=3)[0] == 200 and ql.get('dv/hm/mot', id=i)[1]['tt'] == 0)
     t.sql("UPDATE dv_hm SET updated='2020-01-01T00:00:00' WHERE id=?", i)
     ok('sửa đè bản người khác vừa sửa bị chặn', luu(id=i, updated=h['updated'], ten='Đè lên')[0] == 409)
+    mot = lambda j: ql.get('dv/hm/mot', id=j)[1]  # noqa: E731
+    h = mot(i)
+    ok('sửa kèm đúng số lần đổi thì lưu được', luu(id=i, updated=h['updated'], v=h['v'], ten=h['ten'] + ' a')[0] == 200)
+    t.sql('UPDATE dv_hm SET updated=? WHERE id=?', h['updated'], i)  # hai người lưu trong cùng một giây
+    r = luu(id=i, updated=h['updated'], v=h['v'], ten='Đè cùng giây')
+    ok('hai lần lưu cùng một giây: lần sau bị chặn, không đè', r[0] == 409 and mot(i)['ten'] == h['ten'] + ' a', r)
+    ok('số lần đổi sai kiểu thì 400, không lưu', [luu(id=i, updated=h['updated'], v=v, ten='x')[0] for v in ('a', [1], {'a': 1})] == [400] * 3 and mot(i)['ten'] == h['ten'] + ' a')
+    luu(id=i, updated=h['updated'], v=mot(i)['v'], ten=h['ten'])
 
     # Lọc
     for k in ('', 'mo', 'tre', 'cho', '0', '3'):

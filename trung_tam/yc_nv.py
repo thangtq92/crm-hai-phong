@@ -7,7 +7,7 @@ import json
 import secrets
 import unicodedata
 
-from . import chan_don, goi_thue, nen, so_yeu_cau as S, trao_doi_anh, yc_anh as A, yc_bao, yc_duyet as Y, yc_ls_ghi as G
+from . import chan_don, goi_thue, nen, so_yeu_cau as S, trao_doi_anh, yc_anh as A, yc_bao, yc_duyet as Y, yc_ls_ghi as G, yc_phien_mo
 from .nen import Loi, bay_gio, chuoi, ghi, hom_nay, nhat_ky, one, route, rows, so_nguyen
 
 TT = {'cho': 'Chờ duyệt', 'duyet': 'Đã duyệt', 'dang': 'Đang làm', 'xong': 'Đã xong', 'khong': 'Không làm'}
@@ -121,6 +121,7 @@ def rut(uid, i):
         d.execute("UPDATE yc_muc SET tt='xoa',hoi='',tieu='',ly='',doi=?,doi_boi=? WHERE id=?", (luc, uid, i))
         G.ghi_doi(d, [r], 'xoa', uid, luc)
         A.bo_theo_muc(d, [r['khoa']])
+        yc_phien_mo.bo_chu([i])
         nhat_ky(uid, 'Sổ yêu cầu', f'Người gửi rút {Y.ma(i)}')
     yc_bao.het_cho()
     return {'id': i}

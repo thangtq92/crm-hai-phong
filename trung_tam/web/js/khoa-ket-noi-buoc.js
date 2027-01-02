@@ -26,5 +26,6 @@ const KKN_BUOC = {
   sheet: ['bieudo', '#2b8a4b', '', '', [html`Bấm <b>Mở chỗ cài</b> ở dự án cần nối.`, 'Làm theo các bước hiện ở đó: dán đoạn mã vào Apps Script của bảng tính, rồi dán đường dẫn vào CRM.'], ''],
   drive: ['kho', '#b07a12', '', '', [html`Vào <b>Cài đặt hệ thống › Sao lưu</b>, bấm Nối lại hoặc Đổi ứng dụng.`, 'Đăng nhập tài khoản Google của công ty và bấm đồng ý.', 'Lưu tệp khóa mở bản sao ở nơi ngoài máy chủ. Mất tệp này thì không mở lại được bản sao.'], ''],
   thu: ['chat', '#5b6f8c', '', '', [html`Trong tài khoản Google gửi thư: bật xác minh hai bước, rồi tạo <b>mật khẩu ứng dụng</b> ở ${KKN_NGOAI('https://myaccount.google.com/apppasswords', 'trang Mật khẩu ứng dụng')}.`, html`Vào màn <b>Chấm công</b>, phần Hộp thư gửi, dán mật khẩu ứng dụng đó rồi bấm Kiểm tra và lưu.`], 'Không dùng mật khẩu Gmail thường.'],
+  'ai-noi': ['chat', '#c2633a', '', '', [html`Vào <b>Phòng Công nghệ</b>, thẻ Báo cáo đội AI, khối Trò chuyện bằng AI, bấm Dán khóa AI.`, 'Dán khóa, bấm Bật trò chuyện, đặt mức tiền mỗi tháng rồi bấm Thử một câu.'], ''],
   'giao-doi': ['nao', '#7a5bd0', '', '', [html`Vào <b>Sổ yêu cầu</b>, tab Chờ bạn quyết, bấm nối đội với CRM.`, 'Làm theo các bước hiện ở đó: dán địa chỉ lịch chạy và khóa của lịch.'], ''],
 };

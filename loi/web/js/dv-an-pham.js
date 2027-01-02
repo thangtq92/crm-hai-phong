@@ -28,22 +28,24 @@ const Ap = (() => {
     ${l.co ? html`<dl>${[['Đang làm', l.so.dang], ['Chờ duyệt', l.so.cho], ['Bị dừng', l.so.hong]].map(([t, n]) => html`<div class="${n ? '' : 'rong'} ${t === 'Bị dừng' && n ? 'xau' : ''}"><dd class="so">${fmt.so(n || 0)}</dd><dt>${t}</dt></div>`)}</dl>
       <p class="ap-do">${l.so.dat ? html`<b>${fmt.so(l.so.dat)} bài đạt</b> cả dự án, trong ${ngay} ngày. ${Math.round(l.so.ngay1 / l.so.dat * 100)}% đạt ngay vòng đầu${l.so.gio == null ? '' : `, trung bình ${gio(l.so.gio)}`}.` : 'Chưa có bài nào'}</p>
       ${q.dat ? html`<button type="button" class="nut" data-dat="${l.ma}">${icon('them')}Đặt</button>` : ''}` : html`<p class="ap-do"><b>Chưa có thợ</b></p>${q.ql ? html`<a class="nut" href="${Ap.den('tro-ly-cm?tab=kho')}">Nhập gói</a>` : ''}`}</article>`;
-  const nhac = d => d.tu_gui ? '' : html`<p class="nhac vang ap-nhac">${icon('canh')}<span>${d.ly_do.replace(/\.$/, '')}. Đơn vẫn đặt được, phải chép tay lệnh sang Claude.${d.quyen.ql ? html` <a href="${Ap.den('tro-ly-cm?tab=cong')}">Nối với Claude</a>` : ''}</span></p>`;
+  const nhac = (d, them) => d.tu_gui && !them ? '' : html`<p class="nhac vang ap-nhac">${icon('canh')}<span>${d.tu_gui ? '' : html`${d.ly_do.replace(/\.$/, '')}${them ? ', phải chép tay lệnh.' : '. Đơn vẫn đặt được, phải chép tay lệnh sang Claude.'}${d.quyen.ql ? html` <a href="${Ap.den('tro-ly-cm?tab=cong&cach=phien')}">Nối với Claude</a>` : ''}`}${d.tu_gui || !them ? '' : d.quyen.ql ? '. ' : ' '}${them || ''}</span></p>`;
   const the = a => html`<article class="ap-don" data-mo="${a.id}"><p class="ap-dau"><span class="ap-loai">${Ap.hinh(a.loai)}${Ap.loai(a.loai).ten}</span>${Ap.nhan(a.tt)}${a.tre ? html`<em class="mk-co do">Trễ</em>` : ''}${a.la_khuon ? html`<em class="mk-co">Khuôn</em>` : ''}</p>
     <div class="ap-ten"><button type="button" class="dv-ten">${a.ten}</button>${Tc.diem(a.diem, { nang: a.loi_nang })}</div>
     ${a.link.length ? html`${Ap.links(a.link.slice(0, 2))}${a.link.length > 2 ? html`<p class="mo ap-con">Còn ${a.link.length - 2} link, mở đơn để xem</p>` : ''}` : html`<p class="mo ap-con">Chưa có sản phẩm</p>`}
     <footer>${a.phu_id ? chuDau(a.ten_phu || '?', 'be') : ''}<span>${a.ten_phu || 'Chưa có người đứng tên'}</span>${a.vong > 1 ? html`<span>Vòng ${a.vong}</span>` : ''}${a.han ? html`<span class="ap-han ${a.tre ? 'qua-han' : ''}">${a.tre ? hanChu(a.han) : `Hạn ${fmt.ngay(a.han).slice(0, 5)}`}</span>` : ''}</footer></article>`;
 
-  /* goc: '' ở trong dự án, '/<mã>' khi mở từ Trung tâm */
-  Ap.man = async (el, q, goc = '') => {
+  /* goc: '' ở trong dự án, '/<mã>' khi mở từ Trung tâm. nut: chỗ đặt nút Đặt ấn phẩm khi màn ngoài đã có hàng nút, lúc đó không vẽ tên màn. them: câu nhắc của màn ngoài, ghép chung một dòng */
+  Ap.man = async (el, q, goc = '', { nut, them } = {}) => {
     Ap.dat_goc(goc);
     const L = { tt: LOC.some(x => x[0] === q.tt) ? q.tt : '', loai: '', cua: '', q: '', trang: 1, moi_trang: soDong() };
     let T = await Ap.nap(), d, luot = 0;
     if (Ap.loai(q.loai)) L.loai = q.loai;
-    ve(el, html`<div class="dau">${goc ? html`<h2>Xưởng ấn phẩm</h2>` : html`<h1>Xưởng ấn phẩm</h1>`}<div class="nhom-nut">${T.quyen.dat ? html`<button type="button" class="nut chinh" data-dat="">${icon('them')}Đặt ấn phẩm</button>` : ''}</div></div>
+    const nutDat = T.quyen.dat ? html`<button type="button" class="nut chinh" data-dat="">${icon('them')}Đặt ấn phẩm</button>` : '';
+    if (nut) { ve(nut, nutDat); nut.onclick = e => { if (e.target.closest('[data-dat]')) Ap.dat({ loai: '' }); }; }
+    ve(el, html`${nut ? html`<h2 class="an-chu">Xưởng ấn phẩm</h2>` : html`<div class="dau"><h1>Xưởng ấn phẩm</h1><div class="nhom-nut">${nutDat}</div></div>`}
       <div data-nhac></div><section class="ap-tho-luoi" aria-label="Các thợ" data-tho-luoi></section><div class="dv-tt-dau" data-o></div>
       <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm tên ấn phẩm" aria-label="Tìm" enterkeyhint="search">${chon('loai', T.loai.map(l => [l.ma, l.ten]), L.loai, { rong: 'Mọi loại', nhan: 'Loại' })}${chon('cua', [['toi', 'Của tôi']], '', { rong: 'Của mọi người', nhan: 'Của ai' })}</div><div data-noi></div>`);
-    const noi = $('[data-noi]', el), veTho = () => { veEm($('[data-nhac]', el), nhac(T)); veEm($('[data-tho-luoi]', el), html`${T.loai.map(l => tho(l, L.loai, T.quyen, T.ngay))}`); };
+    const noi = $('[data-noi]', el), veTho = () => { veEm($('[data-nhac]', el), nhac(T, them)); veEm($('[data-tho-luoi]', el), html`${T.loai.map(l => tho(l, L.loai, T.quyen, T.ngay))}`); };
     const themKhuon = () => L.tt === 'khuon' && T.quyen.khuon ? html`<button type="button" class="nut" data-them-khuon>${icon('them')}Thêm khuôn bằng link</button>` : '';
     const rong = () => L.tt === 'khuon' && !L.q && !L.loai && !L.cua ? trong('Chưa có khuôn nào', 'Mở một ấn phẩm đã đạt rồi bấm Dùng làm khuôn. Đơn sau sẽ làm theo đúng kiểu đó.', themKhuon())
       : L.tt || L.q || L.loai || L.cua ? trong('Không có ấn phẩm nào khớp', 'Bỏ bớt bộ lọc để thấy thêm.', html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>`)

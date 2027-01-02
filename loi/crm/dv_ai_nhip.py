@@ -61,7 +61,7 @@ def _goi_lai(db, v):
     d = M.doc(db, l)
     if M.dang_song(d) or A.chan(db):
         return
-    ban = 'trong một giờ' in d.get('cau', '')  # hết chỗ trong giờ này, không phải lỗi của bước
+    ban = any(c in d.get('cau', '') for c in ('trong một giờ', 'quá trần'))  # hết chỗ trong giờ, trong ngày, không phải lỗi của bước
     if not ban and v['thu'] >= A.THU_LAI:
         return A._dung(db, v, d.get('cau') or 'Claude nhận việc nhưng không nộp bài')
     sua(db, 'dv_ai', v['id'], dict(sau=A._sau(A.CHO_LAI), thu=v['thu'] + (not ban), **A.dem_mo(db, v)))

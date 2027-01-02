@@ -13,8 +13,8 @@ const _pldChang = (v, chinh) => { const i = chinh.findIndex(n => n.k === v.ngan)
 /* Việc đã vào tay đội: chỉ hiện người và bước mà nhịp báo về. Không có nhịp thì để trống */
 const _pldGiu = (v, vai) => v.lam ? html`<span class="pld-giu">${v.lam.ai ? plMat({ ma: v.lam.ai, buoc: vai[v.lam.ai]?.buoc }) : ''}<span>${v.lam.ai ? html`<b>${vai[v.lam.ai] ? `${vai[v.lam.ai].nguoi}, ${vai[v.lam.ai].ten}` : 'Leader dự án'}</b>` : ''}<small>${PLD_BUOC[v.lam.buoc] || ''}: ${v.lam.viec}</small></span></span>` : '';
 const _pldDe = (v, vai) => html`${pldDoi(v, vai)}<small class="mo">Cỡ ${v.doi.ten_co.toLowerCase()}. ${v.doi.vi.join('. ')}.</small>`;
-const _pldDuyet = v => v.ngan === 'duyet' && v.tt === 'moi' && v.id && !v.nv;
-const _pldNut = v => v.ngan === 'san' && v.id ? html`<label class="pld-tick"><input type="checkbox" data-chon="${v.id}">Chọn giao</label>` : _pldDuyet(v) ? html`<button type="button" class="nut" data-duyet="${v.id}">Duyệt</button>` : html`<a class="nut" href="${v.dich}">${v.ngan === 'ma' ? 'Xem kế hoạch' : v.ngan === 'duyet' ? 'Mở để quyết' : 'Mở'}</a>`;
+const _pldDuyet = v => v.ngan === 'duyet' && v.tt === 'moi' && v.id && !v.nv && !v.dau_hoi;
+const _pldNut = v => v.ngan === 'san' && v.id ? html`<label class="pld-tick"><input type="checkbox" data-chon="${v.id}">Chọn giao</label>` : _pldDuyet(v) ? html`<button type="button" class="nut" data-duyet="${v.id}">Duyệt</button>` : html`<a class="nut" href="${v.dich}">${v.ngan === 'ma' ? 'Xem kế hoạch' : v.dau_hoi ? 'Mở để trả lời' : v.ngan === 'duyet' ? 'Mở để quyết' : 'Mở'}</a>`;
 const _pldDong = (v, d, chinh, lau) => {
   const giao = ['dang', 'vuong', 'len'].includes(v.ngan), ma = v.cac_ma.length ? 'Làm cho ' + v.cac_ma.join(', ') : v.id ? v.ma : '';
   return html`<td class="dau-the${_pldDuyet(v) ? ' pld-co-o' : ''}">${_pldDuyet(v) ? html`<label class="pld-o-chon"><input type="checkbox" data-chon-duyet="${v.id}" aria-label="Chọn ${v.ma} để duyệt"></label>` : ''}<a class="pld-ten" href="${v.dich}"><b class="yc-gon">${v.chu}</b></a><small class="pld-phu">${_pldTT(v)}${v.phien ? gdLink(v.phien) : ''}<span class="mo">${ma ? ma + ', ' : ''}${v.ten_mang}</span></small>${v.ghi ? html`<small class="pld-ghi">${v.ghi}</small>` : ''}</td>
@@ -36,10 +36,10 @@ const veDauVao = async (el, q) => {
   const url = them => { const p = new URLSearchParams(Object.entries({ ngan: xem.ngan === 'het' ? '' : xem.ngan, mang: xem.mang, trang: xem.trang, moi: soDong(), chon: [...chon_, ...duyet_].slice(0, 100).join(','), ...them }).filter(([, v]) => v !== '')); return PLD + '?' + p; };
   let d = await api._goi(url()); const g = await gdTai(), sanSang = () => d.ngan.find(n => n.k === 'san').so;
   ve(el, html`${plThe('phong-lap-trinh', 'dau-vao')}<div class="dau pld-dau"><div><h1>Đầu vào cho đội</h1><p>Đội do máy gợi ý. <span class="pld-luc so" data-luc></span></p></div>
-      <a class="nut" href="#so-yeu-cau?tab=duyet">${icon('them')}<span>Thêm yêu cầu</span></a><button type="button" class="nut pld-gon" data-chep-lenh aria-label="Chép lệnh" title="Chép lệnh để tự dán" hidden>${icon('chep')}</button><span class="pld-giao" data-o-giao></span></div>
+      <a class="nut" href="#so-yeu-cau?tab=duyet">${icon('them')}<span>Thêm yêu cầu</span></a><span data-chep-lenh hidden>${gdPhu(g)}</span><span class="pld-giao" data-o-giao></span></div>
     <div data-dai></div><div class="pld-hang"><div data-ben></div><div data-loc></div></div><div data-doc></div><div class="pld-loat" data-loat hidden><label class="pld-tick"><input type="checkbox" data-het-duyet>Chọn cả trang</label><span class="mo so" data-so-duyet aria-live="polite"></span><button type="button" class="nut" data-bo-chon>Bỏ chọn</button><button type="button" class="nut chinh" data-duyet-loat>Duyệt</button></div><div data-ds></div>`);
   const [oGiao, oDai, oBen, oLoc, oDoc, oDs, oLuc] = ['o-giao', 'dai', 'ben', 'loc', 'doc', 'ds', 'luc'].map(k => $(`[data-${k}]`, el));
-  const chuGiao = () => { const n = Math.min(chon_.size || sanSang(), sauGiao), s = $('[data-giao-doi] span', oGiao), chu = chon_.size ? `Giao ${n} việc đã chọn` : `Giao ${n} việc cho đội`; if (s && s.textContent !== chu) s.textContent = chu; };
+  const chuGiao = () => { const n = chon_.size ? Math.min(chon_.size, sauGiao) : d.lo.length, s = $('[data-giao-doi] span', oGiao), chu = chon_.size ? `Giao ${n} việc đã chọn` : `Giao ${n} việc cho đội`; if (s && s.textContent !== chu) s.textContent = chu; };
   /* Duyệt nhiều việc một lần. Đánh dấu giữ qua các trang; việc vừa đổi ngăn ở nơi khác thì tự rời khỏi danh sách đánh dấu */
   const veLoat = () => {
     const co = d.ds.filter(_pldDuyet), n = duyet_.size, tren = co.filter(v => duyet_.has(v.id)).length, het = $('[data-het-duyet]', el), nut = $('[data-duyet-loat]', el);
@@ -89,13 +89,14 @@ const veDauVao = async (el, q) => {
   on(el, 'change', '[data-chon-duyet]', o => { danhDuyet(+o.dataset.chonDuyet, o.checked); veLoat(); });
   on(el, 'change', '[data-het-duyet]', o => { for (const v of d.ds.filter(_pldDuyet)) danhDuyet(v.id, o.checked); veLoat(); });
   on(el, 'click', '[data-bo-chon]', () => { duyet_.clear(); veLoat(); });
-  on(el, 'click', '[data-duyet-loat]', b => App.lam(b, async () => { const ids = [...duyet_]; await api.post('/tt/api/so-yeu-cau/duyet', { viec: 'dat', ids, tt: 'hang', ly: '', lan: {} }); duyet_.clear(); App.toast(`Đã duyệt ${ids.length} việc, chuyển sang Sẵn sàng giao`); await nhip.ngay(); veLoat(); }));
-  const cacViec = async () => chon_.size ? [...chon_].slice(0, sauGiao) : (await api._goi(`${PLD}?ngan=san&moi=${sauGiao}`)).ds.map(v => v.id).filter(Boolean);
+  on(el, 'click', '[data-duyet-loat]', b => App.lam(b, async () => { const ids = [...duyet_]; try { await api.post('/tt/api/so-yeu-cau/duyet', { viec: 'dat', ids, tt: 'hang', ly: '', lan: {} }); } catch (e) { if (e.ma === 409) { duyet_.clear(); await lay(); } throw e; } duyet_.clear(); App.toast(`Đã duyệt ${ids.length} việc, chuyển sang Sẵn sàng giao`); await nhip.ngay(); veLoat(); }));
+  const cacViec = async () => chon_.size ? [...chon_].slice(0, sauGiao) : (await api._goi(`${PLD}?ngan=san&moi=${sauGiao}`)).lo;
   on(el, 'click', '[data-giao-doi]', b => App.lam(b, async () => { gdGiao(await cacViec(), () => { chon_.clear(); return nhip.ngay(); }); }));
   /* Cách phụ: tự dán lệnh. CRM không biết đã dán chưa nên việc nằm riêng ở Đã chép lệnh */
-  on(el, 'click', '[data-chep-lenh]', b => App.lam(b, async () => {
+  const chepLenh = async () => {
     const ids = await cacViec();
     App.modal({ tieuDe: 'Chép lệnh để tự dán', huongDan: 'phong-lap-trinh', rong: 'nho', nut: 'Chép lệnh', than: html`<p>Chép lệnh của <b>${ids.length} việc</b> rồi dán vào phiên Claude Code. Lệnh kèm đội đề xuất và phần mã liên quan của từng việc.</p><p>Các việc này chuyển sang Đã chép lệnh. Ảnh đi kèm thì tải ở <a href="#so-yeu-cau?tab=duyet&ngan=hang">Duyệt việc</a> trước khi chép.</p>`,
       luu: async () => { const r = await api.post(PLD, { ids }); await App.chep(r.chu, `Đã chép lệnh ${r.so} việc, dán vào Claude Code`); chon_.clear(); nhip.ngay(); } });
-  }));
+  };
+  on(el, 'click', '[data-goi]', b => App.lam(b, chepLenh)); on(el, 'click', '[data-goi-phu]', b => gdMenuPhu(b, chepLenh));
 };

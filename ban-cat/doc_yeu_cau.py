@@ -87,7 +87,7 @@ def phieu(v):
     if v.get('tu_giao'):
         dau = 'TỰ GIAO: CRM tự tạo, chủ dự án CHƯA ĐỌC. You MUST dừng ở nhánh, You MUST NOT gộp vào main.\n' + dau
     anh = ', '.join(x['ten'] for x in v.get('anh') or [] if re.fullmatch(r'YC-\d+-\d+\.jpg', x['ten']))
-    return P.mot(v['ma'], v.get('hoi', ''), p, dau + '\n' if dau else '', f"\nẢnh của {v['ma']}: {anh}" if anh else '', v.get('phieu_chot') is True)
+    return P.mot(v['ma'], v.get('hoi', ''), p, dau + '\n' if dau else '', f"\nẢnh của {v['ma']}: {anh}" if anh else '', v.get('phieu_chot') is True, str(v.get('tra_loi') or ''))
 
 
 def main(a, goc=GOC):

@@ -1,0 +1,156 @@
+[
+ {
+  "id": "lc-0201-gon-khung-an-pham",
+  "luc": "2027-01-02T05:42",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "(Ảnh Phòng Marketing, thẻ Ấn phẩm, khoanh đỏ phần đầu màn.) Chọn: Gộp gọn cả khung",
+  "phieu": {
+   "muc_tieu": "Đầu thẻ Ấn phẩm còn một chỗ chọn dự án và một dòng nhắc",
+   "pham_vi": "Thẻ Ấn phẩm ở Phòng Marketing, Phòng Media",
+   "phai": [
+    "Một hàng chọn dự án, chung hàng với nút Đặt ấn phẩm",
+    "Số ở hàng bước theo đúng dự án đang mở",
+    "Hai lời nhắc ghép một dòng, vẫn có đường bấm để xử lý"
+   ],
+   "khong": [
+    "Đổi quyền, dữ liệu",
+    "Đổi màn Ấn phẩm trong dự án"
+   ],
+   "xong": [
+    "Ảnh 1440 và 390 không tràn, không lỗi JS",
+    "Link cũ có xuong vẫn mở đúng dự án"
+   ],
+   "vi_du": "Trên ghi Tất cả dự án, dưới lại đang chọn Hải Phong Global"
+  },
+  "ket_qua": "Đã viết xong, đang chờ gom với màn Cổng AI để lên một bản.",
+  "loai_vd": "loi",
+  "van_de": "Thẻ có hai chỗ chọn dự án lệch nhau và hai dải nhắc chồng nhau, đẩy phần làm việc xuống dưới.",
+  "giai_phap": "Thẻ này chỉ xem một dự án một lúc nên bỏ ô lọc nhiều dự án, dùng một hàng nút cho cả trang.",
+  "phat_sinh": "Người không có quyền ở một dự án vẫn bấm sang dự án khác được. Người kiểm độc lập tìm ra ghé thẻ này làm cả phòng bị lọc còn một dự án; đã tách dự án đang mở khỏi bộ lọc.",
+  "bai_hoc": "Một trang chỉ có một chỗ chọn dự án, mọi số trên trang theo chỗ đó.",
+  "duyet": [],
+  "ban": "",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T05:51"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "Thử thẻ Ấn phẩm trên trình duyệt ở 1440 và 390, link cũ, người không có quyền",
+    "ket_qua": "Tìm ra 2 lỗi, đã sửa"
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-cong-ai",
+  "luc": "2027-01-02T05:48",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "(Ảnh Trợ lý chuyên môn, tab Cổng AI.) mấy cái này là gì sao khó hiểu thế",
+  "ket_qua": "Đã giải thích từng ô trong chat. Chủ dự án chọn viết lại màn.",
+  "loai_vd": "cho",
+  "van_de": "Viết lại màn Cổng AI theo câu hỏi Bạn muốn AI chạy bằng cách nào, được không?",
+  "giai_phap": "Nên viết lại: ba lựa chọn bằng chữ thường, bấm cách nào mới hiện ô cần điền. Giữ nguyên cách tính tiền và mức trần.",
+  "phat_sinh": "Chủ dự án chọn viết lại màn, tách thành dòng lc-0201-viet-lai-cong-ai.",
+  "bai_hoc": "Tên nút, tên ô viết theo việc người dùng muốn làm, không theo tên kỹ thuật.",
+  "duyet": [],
+  "ban": "",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2027-01-02T05:48"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": "2027-01-02T05:55"
+   }
+  ],
+  "xong_luc": "2027-01-02T05:55"
+ },
+ {
+  "id": "lc-0201-viet-lai-cong-ai",
+  "luc": "2027-01-02T05:55",
+  "phien": "Cloud 02/01, lc, số khớp toàn hệ",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Viết lại Cổng AI",
+  "phieu": {
+   "muc_tieu": "Người không rành kỹ thuật tự chọn được cách chạy AI ở tab Cổng AI",
+   "pham_vi": "Tab Cổng AI của Trợ lý chuyên môn và tên cách chạy ở các ô chọn liên quan",
+   "phai": [
+    "Mở đầu bằng câu hỏi Bạn muốn AI chạy bằng cách nào",
+    "Ba cách, mỗi cách nói CRM làm gì và tốn tiền ra sao",
+    "Bấm cách nào mới hiện phần cần điền của cách đó",
+    "Nói rõ việc mới đang chạy theo cách nào"
+   ],
+   "khong": [
+    "Đổi cách tính tiền, mức trần, quyền",
+    "Đổi dạng trả về của API",
+    "Gọi AI thật tốn tiền khi thử"
+   ],
+   "xong": [
+    "Ba cách mở đúng ở 1440 và 390, không tràn, không lỗi JS",
+    "Kiểm Trợ lý, khóa, ấn phẩm đạt hết",
+    "Người không phải Chủ không thấy nút khóa"
+   ],
+   "vi_du": "Thẻ cũ ghi Phiên Claude Code, Tạo khóa phiên, người xem không hiểu là gì"
+  },
+  "ket_qua": "Đã viết xong, đang kiểm.",
+  "loai_vd": "loi",
+  "van_de": "Màn cũ bày năm thẻ cổng theo tên kỹ thuật, không nói nên chọn cái nào.",
+  "giai_phap": "Xếp theo việc người dùng muốn làm, chỉ hiện phần cần điền của cách đang chọn. Dùng lại mọi đường gọi cũ.",
+  "phat_sinh": "Tên cách chạy ở các ô chọn khác, câu báo quá trần đổi theo cho khớp với màn mới. Người kiểm độc lập tìm ra sáu chỗ ở màn này, đã sửa hết: nhãn sai khi có khóa mà chưa chọn bản AI, câu về giới hạn nói quá phạm vi, chưa nối mà như đang tự gửi, khóa hết hạn, mất số đang gõ, tên gọi lệch. Sửa thêm lỗi có từ trước: bỏ trống ô giới hạn là tắt AI mà không báo. Bản 13.2 của phiên khác vừa đổi luật: Claude đang thuê cũng tính số lượt; đã viết lại câu giới hạn theo luật mới khi ghép.",
+  "bai_hoc": "Màn cài đặt hỏi mục đích trước, hiện ô điền sau. Câu chữ trên màn phải đối chiếu với luật ở máy chủ, thử cả trạng thái dở dang.",
+  "duyet": [],
+  "ban": "",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T05:57"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "kiem-thu",
+    "viec": "Thử ba cách ở Cổng AI, các trạng thái dở dang, so với mã cũ và luật ở máy chủ",
+    "ket_qua": "Vòng 1 tìm ra 6 lỗi, vòng 2 xác nhận đã hết và tìm ra nhãn dài tràn khỏi thẻ, đã sửa"
+   }
+  ]
+ }
+]

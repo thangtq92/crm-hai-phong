@@ -8,15 +8,16 @@ import hashlib
 import json
 import logging
 import re
+import secrets
 import threading
 
-from . import core, dv_ap as A, dv_ap_ke_hoach as KH, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo
+from . import core, dv_ap as A, dv_ap_ke_hoach as KH, dv_tc as T, dv_tc_chay as R, dv_tc_cong as C, dv_tc_lenh as L, dv_tc_may, dv_tc_mo, dv_tc_so as S
 from .chong_don import ChongDon
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
 from .nguon import goi_lich
 
 core.SCHEMA += """
-CREATE TABLE IF NOT EXISTS dv_ap_gy(id INTEGER PRIMARY KEY, nguoi INTEGER, loai TEXT NOT NULL, sp TEXT NOT NULL, mo_ta TEXT NOT NULL, vao TEXT NOT NULL DEFAULT '{}', cong TEXT NOT NULL, tt TEXT NOT NULL DEFAULT 'dang', kq TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS dv_ap_gy(id INTEGER PRIMARY KEY, nguoi INTEGER, loai TEXT NOT NULL, sp TEXT NOT NULL, mo_ta TEXT NOT NULL, vao TEXT NOT NULL DEFAULT '{}', cong TEXT NOT NULL, tt TEXT NOT NULL DEFAULT 'dang', kq TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', ma TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS dvapg_nguoi ON dv_ap_gy(nguoi, id);
 """
 GOC = R.GOC_GOI_Y  # mã việc gợi ý gửi cho phiên và ghi ở sổ tiền = GOC + id
@@ -147,17 +148,17 @@ def hoi(x, b):
     if db.execute('SELECT COUNT(*) FROM dv_ap_gy WHERE luc>=?', (hom_nay(),)).fetchone()[0] >= MOI_NGAY:
         raise Loi(f'Hôm nay cả dự án đã nhờ AI điền {MOI_NGAY} lần. Tự điền, hoặc mai hỏi tiếp', 429)
     db.execute('DELETE FROM dv_ap_gy WHERE luc<?', (cong_ngay(hom_nay(), -GIU_NGAY),))
-    g = dict(nguoi=x.user['id'], loai=loai, sp=sp, mo_ta=mo_ta, vao=T.gon(vao), cong=c, luc=bay_gio())
+    g = dict(nguoi=x.user['id'], loai=loai, sp=sp, mo_ta=mo_ta, vao=T.gon(vao), cong=c, luc=bay_gio(), ma=secrets.token_hex(8))
     g['id'] = chen(db, 'dv_ap_gy', g)
+    nhat_ky(db, x.user['id'], 'Nhờ AI điền phiếu ấn phẩm', sp)  # trước khi mở luồng: sau đó không còn gì có thể hỏng
     if c == 'mau':
         sua(db, 'dv_ap_gy', g['id'], dict(tt='xong', xong=bay_gio(), kq=T.gon(_mau(s, sp, loai))))
     elif c == 'phien':
         soan(db, g)  # bối cảnh quá dài thì báo ngay, không mở phiên vô ích
         dv_tc_mo.nhip_phu()
-        threading.Thread(target=_nen_phien, args=(g['id'],), daemon=True, name='ap-goi-y').start()
+        threading.Thread(target=_nen_phien, args=(g['id'], g['ma']), daemon=True, name='ap-goi-y').start()
     else:
         _hoi_api(db, g)
-    nhat_ky(db, x.user['id'], 'Nhờ AI điền phiếu ấn phẩm', sp)
     return dict(id=g['id'])
 
 
@@ -168,7 +169,7 @@ def _hoi_api(db, g):
     cao = C.tien(db, c, m, sum(map(len, s.values())) // R.CHU_MOT_TOKEN + 1000, C.RA_TOI_DA)
     if q := R.qua_tran(db, cao, True):
         raise Loi(q, 429)
-    so = chen(db, 'dv_tc_goi', dict(buoc_id=n, luot_id=n, vong=1, ngay=hom_nay(), cong=c, model=m, usd=cao, luc=bay_gio()))
+    so = S.ghi(db, buoc_id=n, luot_id=n, vong=1, cong=c, model=m, usd=cao)
     threading.Thread(target=_nen_api, args=(g['id'], so, c, m, C.khoa(c), s), daemon=True, name='ap-goi-y').start()
 
 
@@ -193,8 +194,8 @@ def _ghi(i, lam):
 
 
 def _nen_api(i, so, c, m, khoa, s):
-    with core.LOCK:  # chờ được khóa là lệnh hỏi đã lưu xong; lệnh đó hỏng thì không có dòng, không gọi ra ngoài
-        if not _con(core.db(), i):
+    with core.LOCK:  # chờ được khóa là lệnh hỏi đã lưu xong; lệnh đó hỏng thì không có dòng sổ, không gọi ra ngoài. Mã gợi ý có thể đã cấp lại cho lần hỏi sau nên phải xét mã sổ
+        if not _con(core.db(), i) or not core.db().execute('SELECT 1 FROM dv_tc_goi WHERE id=?', (so,)).fetchone():
             return
     r, loi, mat = None, '', False
     try:
@@ -220,9 +221,10 @@ def _xong(db, i, chu):
         return dict(tt='hong', loi=e.msg)
 
 
-def _nen_phien(i):
-    with core.LOCK:
-        if not _con(core.db(), i):
+def _nen_phien(i, ma):
+    with core.LOCK:  # lệnh hỏi bị hoàn lại thì mã gợi ý được cấp lại cho lần hỏi sau: phải đúng mã ngẫu nhiên của lần này mới mở phiên
+        g = _con(core.db(), i)
+        if not g or g['ma'] != ma:
             return
     try:
         goi_lich.goi(f'Lượt {GOC + i}')

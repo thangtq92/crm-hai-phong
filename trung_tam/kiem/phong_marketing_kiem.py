@@ -99,6 +99,8 @@ with May(8761) as m:
     kt('chưa có số thì màn ghi Chưa có số, không ghi 0 hay phần trăm', all('Chưa có số' in v['chat']['chu'] and v['chat']['pt'] is None for v in r['vai']), [v['chat'] for v in r['vai']][:2])
     rong = {'vai': {}, 'video': {'buoc': [0] * 6, 'tre': 0, 'cho_chi': 0}, 'cong': '', 'tre': 0, 'cho_lau': 0, 'cd': [0, 0]}
     kt('gộp nhiều dự án đều chưa nạp đội thì vẫn nhắc nạp, có dự án đã nạp thì mới bỏ bớt câu nhắc', any('thiếu 14 vai' in k['chu'] for k in PM.nghen_da('a', 'mkt', rong, 14, 'A', False)) and not PM.nghen_da('a', 'mkt', rong, 14, 'A'))
+    js = open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'phong-marketing.js'), encoding='utf-8').read()
+    kt('thẻ Ấn phẩm một chỗ chọn dự án, số hàng bước theo đúng dự án đó, nhắc thiếu vai ghép chung một dòng', "anPham && d.da ? chonXuong(d, q.da) :" in js and 'xem = ma; d = await' in js and "{ da: loc, the: 'an-pham', xuong: x.ma }" in js and 'q.da = d.da.ma' not in js and '!(anPham && d.da)' in js and 'aria-label="Xưởng của dự án"' not in js)
     kt('bảng chọn dự án chuyển trang qua App.roi, App.diToi: gán location.href thì điện thoại bấm không đi đâu', 'pmkMo(b.dataset.pmkDen' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'phong-marketing.js'), encoding='utf-8').read() and not any('location.href =' in open(os.path.join(GOC, 'trung_tam', 'web', 'js', t), encoding='utf-8').read() for t in ('phong-marketing.js', 'loc-da.js')))
     kt('một mã lạ trong nhiều mã thì báo, không lặng lẽ bỏ qua; quá nhiều mã thì từ chối', chu.get(D + '?da=tiep-thi,khong-co')[0] == 404 and chu.get(D + '?da=' + ','.join(f'x{i}' for i in range(41)))[0] == 400)
     chu.post('/tt/api/du-an/bat', {'ma': 'tiep-hai', 'bat': False})

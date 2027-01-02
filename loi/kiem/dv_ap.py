@@ -2,6 +2,7 @@
 import json
 
 from kiem.dich_vu import ng, sua_khai
+from kiem.dv_tc import dat as bam_dat
 from kiem.tc_gia import bai_kiem
 
 TRANG = 'https://claude.ai/artifact/AbC123xyz'
@@ -65,7 +66,7 @@ def kiem(t):
     ok('trả lại: thấy góp ý, vẫn xem được bản trước', d['don']['vong'] == 2 and 'Chữ nhỏ quá' in d['gop_y'] and len(d['don']['link']) == 3 and d['soat'] == [], d)
     _lam(a, lu)
     ko('đang nhìn bản cũ thì không duyệt trúng bản mới', b.post('dv/tc/luot/duyet', id=lu, dat=True, vong=1), 409)
-    b.post('dv/tc/luot/duyet', id=lu, dat=True, vong=2)
+    bam_dat(b, lu, vong=2)
     s = next(v for v in a.get('dv/ap/tong')[1]['loai'] if v['ma'] == 'anh')['so']
     ok('duyệt Đạt: hết trễ, số đo của thợ đúng', not mot(i)['don']['tre'] and (s['dat'], s['ngay1'], s['vong']) == (1, 0, 2), s)
 

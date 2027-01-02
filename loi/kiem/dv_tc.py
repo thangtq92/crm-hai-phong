@@ -57,6 +57,11 @@ def chat_luong(ok):
     db.close()
 
 
+def dat(m, i, **k):
+    """Bấm Đạt như màn: đọc bản đang chờ rồi gửi kèm dấu của bản đó."""
+    return m.post('dv/tc/luot/duyet', id=i, dat=True, dau=m.get('dv/tc/luot/mot', id=i)[1]['luot'].get('dau'), **k)
+
+
 def kiem(t):
     ok = t.ok
     chat_luong(ok)
@@ -275,7 +280,7 @@ def _dua(t, ok, ko):
     i = a.get('dv/tc/luot', tt='cho_duyet')[1]['ds'][0]['id']
     ko('chưa duyệt thì chưa đưa đi', a.post('dv/tc/luot/dua', id=i, noi='lich'), (409,))
     ok('người duyệt thấy tin chờ duyệt', any(x['khoa'] == 'dv_tc' and x['ai'] == [t.id2] for x in _tin(t)))
-    b.post('dv/tc/luot/duyet', id=i, dat=True)
+    dat(b, i)
     n = lambda: ql.get('dv/bai')[1]['tong']  # noqa: E731
     truoc = n()
     r = [a.post('dv/tc/luot/dua', id=i, noi='lich') for _ in range(2)]

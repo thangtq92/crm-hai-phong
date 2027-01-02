@@ -35,7 +35,7 @@ CRM kiểm khóa trước khi lưu. Khóa POS phải xem được đúng cửa h
 
 ## Kết nối phải mở chỗ khác để đổi
 
-Tin nhắn Pancake có khóa riêng từng Page. Google Sheet, Google Drive, hộp thư gửi có nhiều bước riêng. Các thẻ này có nút [[Mở chỗ cài]] đưa bạn tới đúng màn.
+Tin nhắn Pancake có khóa riêng từng Page. Google Sheet, Google Drive, hộp thư gửi có nhiều bước riêng. Khóa AI trò chuyện của nhân sự AI đi kèm mức tiền mỗi tháng nên đặt ở Báo cáo đội AI, chỉ người duyệt bản thấy. Các thẻ này có nút [[Mở chỗ cài]] đưa bạn tới đúng màn.
 
 ## Khóa CRM cấp cho máy khác
 

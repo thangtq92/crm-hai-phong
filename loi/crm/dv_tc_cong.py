@@ -15,7 +15,7 @@ from .core import Loi, chuoi, nhat_ky
 from .nguon import ai_chat, can_mk, lay_khoa, luu_khoa, nhip_api, pancake as pc
 from .nguon.ai_chat import LoiAI
 
-TEN = {'claude': 'Claude', 'gpt': 'ChatGPT', 'gemini': 'Gemini', 'phien': 'Phiên Claude Code', 'chep': 'Chép sang AI khác'}
+TEN = {'claude': 'Claude', 'gpt': 'ChatGPT', 'gemini': 'Gemini', 'phien': 'Claude đang thuê', 'chep': 'Tự chép rồi dán'}
 API = ('claude', 'gpt', 'gemini')
 KHOA = {'claude': ai_chat.KHOA, 'gpt': 'openai', 'gemini': 'gemini'}
 DANG = {'claude': (ai_chat.DANG_KHOA, 'sk-ant-'), 'gpt': (re.compile(r'sk-(?!ant-)[\w-]{20,300}', re.A), 'sk-'), 'gemini': (re.compile(r'(?:AIza|AQ\.)[\w.-]{20,300}', re.A), 'AIza hoặc AQ.')}
@@ -23,7 +23,7 @@ MAC_CLAUDE = 'claude-opus-5-6'
 RA_TOI_DA = 16_000  # token trả lời tối đa một luồng, gồm cả phần AI tự nghĩ
 HAN = 240           # giây chờ một luồng
 _KHONG_VIET = re.compile(r'embed|whisper|tts|dall|image|audio|realtime|moderation|transcri|sora|video|search|babbage|davinci|instruct|aqa|imagen|veo|lyria|live', re.I)
-CHAN_MAU = 'Đang xem dữ liệu mẫu nên không gọi AI thật. Dùng cổng Chép sang AI khác để thử'
+CHAN_MAU = 'Đang xem dữ liệu mẫu nên không gọi AI thật. Chọn Tự chép rồi dán để thử'
 
 
 def _goc(bien, that):
@@ -150,10 +150,10 @@ def tien(db, cong, m, vao, ra):
 def san(db, cong):
     """'' là dùng được, còn lại là vì sao chưa."""
     if cong in API:
-        return CHAN_MAU if not kho_that(db) else f'Chưa có khóa {TEN[cong]}' if not khoa(cong) else 'Chưa chọn model' if not model(db, cong) else ''
+        return CHAN_MAU if not kho_that(db) else f'Chưa có khóa {TEN[cong]}' if not khoa(cong) else 'Chưa chọn bản AI' if not model(db, cong) else ''
     if cong == 'phien':
         from . import dv_tc_phien
-        return CHAN_MAU if not kho_that(db) else '' if dv_tc_phien.con_han(dv_tc_phien.doc(db)) else 'Chưa tạo khóa cho phiên Claude Code'
+        return CHAN_MAU if not kho_that(db) else '' if dv_tc_phien.con_han(dv_tc_phien.doc(db)) else 'Chưa nối Claude đang thuê'
     return ''
 
 
@@ -215,7 +215,7 @@ def luu(x, b):
                 raise Loi(e.msg) from None
     if c != 'claude' and m and m not in {d['ma'] for d in h['ds']}:
         if b.get('model'):
-            raise Loi('Model này không có trong tài khoản. Chọn lại trong danh sách')
+            raise Loi('Bản AI này không có trong tài khoản. Chọn lại trong danh sách')
         m = ''
     T.luu_cai(db, cong=T.cai(db)['cong'] | {c: h | gia | dict(model=m)})
     if moi is not None:

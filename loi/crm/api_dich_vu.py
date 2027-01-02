@@ -1,9 +1,9 @@
 """API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
-from . import dich_vu as dv, dv_ai, dv_ben_khach, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_loc_ky, dv_mkt, dv_suc, dv_trao_doi, dv_vai
+from . import dich_vu as dv, dv_ai, dv_ai_de, dv_ben_khach, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_loc_ky, dv_mkt, dv_suc, dv_trao_doi, dv_vai
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
-COT = f"""SELECT {dv_cung_lam.COT},h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.ben,h.chia,h.dt_lam,h.dt_duyet,h.dk_id,h.yc_id,h.khach_han,h.khach_lan,h.tre_khach,h.han_goc,h.lui,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,h.cha_id,h.hoan,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.ai,CASE WHEN h.ai<>'' AND h.tt=0 THEN (SELECT CASE WHEN MAX(v.tt='hong') THEN 'hong' WHEN MAX(v.tt='dang') THEN 'dang' WHEN MAX(v.tt='cho_lai') THEN 'cho_lai' WHEN MAX(v.tt='hang') THEN 'hang' END FROM dv_ai v WHERE v.hm_id=h.id) END ai_tt,c.ten cd,
+COT = f"""SELECT {dv_cung_lam.COT},h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.ben,h.chia,h.dt_lam,h.dt_duyet,h.dk_id,h.yc_id,h.khach_han,h.khach_lan,h.tre_khach,h.han_goc,h.lui,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,h.cha_id,h.hoan,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.ai,CASE WHEN h.ai<>'' AND h.tt=0 THEN (SELECT CASE WHEN MAX(v.tt='hong') THEN 'hong' WHEN MAX(v.tt='dang') THEN 'dang' WHEN MAX(v.tt='cho_lai') THEN 'cho_lai' WHEN MAX(v.tt='hang') THEN 'hang' END FROM dv_ai v WHERE v.hm_id=h.id) END ai_tt,{dv_ai_de.THEO_KHACH} theo_khach,c.ten cd,
     p.ten truoc_ten,p.tt truoc_tt,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id) muc,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id AND m.xong<>'') muc_xong
     FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 LEFT JOIN dv_cd c ON c.id=h.cd_id AND c.bo=0"""
 TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
@@ -153,7 +153,8 @@ def mot(x):
     p['cd'] = (one(x.db.execute('SELECT ten FROM dv_cd WHERE id=? AND bo=0', (h['cd_id'],))) or {}).get('ten')
     muc = rows(x.db.execute('SELECT id,ten,xong,xong_boi FROM dv_muc WHERE hm_id=? ORDER BY id', (h['id'],)))
     p |= dv_ht.ten_hai_ben(x.db, h, x.co('hop-dong')) | dv_vai.chi_tiet(x, h)
-    return nut(x, [h | p])[0] | {'nhan_khach': bool(h['chia']) and x.co('ghi') and x.co('hm_giao', 'hm_khach'), 'ds_muc': muc, 'ai_viec': dv_ai.cua_hm(x.db, h['id']), 'ket_qua': dv_ket_qua.ds(x.db, h['id']), 'ghi_nx': dv_ket_qua.duoc_ghi(x, h), 'gd': g and g['ten'], 'lich_su': ls, 'nho': dv_trao_doi.dang_nho(x.db, h['id']) if h['vuong'] else [], 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
+    viec = dv_ai.cua_hm(x.db, h['id'])
+    return nut(x, [h | p])[0] | {'nhan_khach': bool(h['chia']) and x.co('ghi') and x.co('hm_giao', 'hm_khach'), 'ds_muc': muc, 'ai_viec': viec, 'theo_khach': dv_ai_de.theo_khach(h, viec), 'ket_qua': dv_ket_qua.ds(x.db, h['id']), 'ghi_nx': dv_ket_qua.duoc_ghi(x, h), 'gd': g and g['ten'], 'lich_su': ls, 'nho': dv_trao_doi.dang_nho(x.db, h['id']) if h['vuong'] else [], 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
 
 
 @route('GET', '/api/dv/chon', quyen='hm_giao')
@@ -166,7 +167,7 @@ def chon(x):
 
 @route('POST', '/api/dv/hm', quyen='hm_giao')
 def luu(x):
-    return dv_mkt.mot_lan(x, 'hm', lambda: {'id': dv_vai.ghi(x.db, x.user, dv.luu(x.db, x.user, x.body, True), x.body)})
+    return dv_mkt.mot_lan(x, 'hm', lambda: dv_ai.luu(x.db, x.user, x.body))
 
 
 @route('POST', '/api/dv/hm/buoc', quyen=MAN)
