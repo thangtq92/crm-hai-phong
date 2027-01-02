@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from types import SimpleNamespace as O
@@ -165,5 +166,47 @@ try:
     kt('kiểm hỏng khi người bấm còn chờ: báo lỗi, không kẹt khóa', cau == 'ổ đĩa đầy' and not suc_khoe._dang_kiem.locked(), cau)
 finally:
     suc_khoe._kiem_het, suc_khoe.CHO_TRA = cu
+
+# ---------- Lượt Kiểm lại hỏng, tắt máy giữa chừng: giữ trọn kết quả cũ, màn nói rõ ----------
+cu = {k: getattr(suc_khoe, k) for k in ('_tep', 'kiem_du_lieu', '_https', '_do_ma_nen')}, suc_khoe.giam_sat.dung_luong, suc_khoe.giam_sat.soi_ma
+with tempfile.TemporaryDirectory() as tam:
+    try:
+        suc_khoe._tep = lambda: os.path.join(tam, 'do.db')
+        suc_khoe._https, suc_khoe._do_ma_nen, suc_khoe.giam_sat.soi_ma = lambda c, x: None, lambda: None, lambda: None
+        lan = [1]
+        suc_khoe.kiem_du_lieu = lambda: {'lan': lan[0]}
+        suc_khoe.giam_sat.dung_luong = lambda *a: {'lan': lan[0], 'ngoai': {'a': 1}}
+        c = suc_khoe.mo()
+        xem = lambda: (suc_khoe.doc_kiem(c, 'du_lieu')[1].get('lan'), suc_khoe.doc_kiem(c, 'dung_luong')[1].get('lan'))  # noqa: E731
+        luot = lambda: suc_khoe._luot_kiem(c)  # noqa: E731
+        kt('chưa kiểm lần nào: không báo hỏng', luot() == {'kiem_luc': '', 'kiem_dang': False, 'kiem_hong': ''}, luot())
+        suc_khoe.kiem_ngay(x)
+        kt('kiểm xong: có giờ xong, không báo hỏng', xem() == (1, 1) and luot()['kiem_luc'] and not luot()['kiem_hong'], luot())
+        c.execute("UPDATE kiem SET luc='2020-01-01T08:00:00'")
+
+        def hong_sau(*a):
+            raise OSError('ổ đĩa lỗi')
+        lan[0] = 2
+        for ten, noi, ham in (('đo ổ đĩa', suc_khoe.giam_sat, 'dung_luong'), ('soi mã', suc_khoe.giam_sat, 'soi_ma')):
+            giu = getattr(noi, ham)
+            setattr(noi, ham, hong_sau)
+            try:
+                suc_khoe.kiem_ngay(x)
+            except OSError:
+                pass
+            setattr(noi, ham, giu)
+            kt(f'hỏng ở bước {ten}: giữ trọn kết quả cũ, giờ xong là lượt cũ, báo lượt vừa rồi hỏng', xem() == (1, 1) and luot()['kiem_luc'] == '2020-01-01T08:00:00' and luot()['kiem_hong'] > '2026', (xem(), luot()))
+        suc_khoe._dang_kiem.acquire()
+        kt('đang chạy thì báo đang kiểm, chưa báo hỏng', luot()['kiem_dang'] and not luot()['kiem_hong'], luot())
+        suc_khoe._dang_kiem.release()
+        suc_khoe.kiem_ngay(x)
+        kt('kiểm lại xong: hết báo hỏng, kết quả mới đủ cả hai', xem() == (2, 2) and not luot()['kiem_hong'] and luot()['kiem_luc'] > '2026', (xem(), luot()))
+        c.close()
+    finally:
+        for k, v in cu[0].items():
+            setattr(suc_khoe, k, v)
+        suc_khoe.giam_sat.dung_luong, suc_khoe.giam_sat.soi_ma = cu[1:]
+js = doc('trung_tam/web/js/suc-khoe.js')
+kt('màn Sức khỏe ghi giờ kiểm xong và câu báo lượt hỏng', 'luc(d.kiem_luc)' in js and 'luc(d.kiem_hong)' in js)
 print(f'loi_man_kiem.py: {dat}/{tong} đạt')
 sys.exit(dat != tong)
