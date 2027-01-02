@@ -556,9 +556,14 @@ def quet(db):
     try:
         _quet(db)
     except sqlite3.OperationalError as e:
-        if 'readonly' not in str(e):
+        if 'readonly' not in str(e) or not db.nguoi_mo:  # lượt tính sẵn chạy ngầm không tự ghi: để người mở màn
             raise
-        ghi_chen(db, _quet)
+        db.chua_gop = not ghi_chen(db, _quet)
+
+
+def bo_doi(db):
+    """(điều kiện trên tasks t, tham số) bỏ mốc dồn mà quet() chưa kịp gộp, để số và danh sách bằng lúc đã gộp. Gộp rồi thì không thêm gì."""
+    return ([f't.id NOT IN(SELECT id FROM tasks WHERE {MOC_GOP})'], [hom_nay()] * 2) if getattr(db, 'chua_gop', False) else ([], [])
 
 
 def _quet(db):

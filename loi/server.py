@@ -364,6 +364,7 @@ class H(BaseHTTPRequestHandler):
             elif method == 'GET' or u.path in CHI_DOC:
                 try:
                     with _xep_nang((dt_ or {}).get('n') or 0) if method == 'GET' and u.path.startswith(NANG) else _KHONG_CHO, core.doc() as db:
+                        db.nguoi_mo = True
                         kq, extra = chay(db)
                         cho_ghi = db.cho_ghi
                     core.ghi_sau(cho_ghi)
