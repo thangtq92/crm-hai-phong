@@ -1,0 +1,60 @@
+[
+ {
+  "id": "qt-0201-dashboard-10-o",
+  "luc": "2027-01-02T13:41",
+  "phien": "Cloud 02/01, qt, Dashboard 10 mục và ô tỷ lệ hoàn",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-dashboard-10-o",
+  "tk": "qt",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "(Ảnh Dashboard Msmile.) Sắp xếp lại: 1 Doanh số ngày, 2 Chi phí, 3 Tỷ lệ ads, 4 Hoa hồng, 5 Tổng số tin nhắn theo trình quảng cáo, 6 Tỷ lệ chốt, 7 Khách mua lại, 8 Đơn đi hàng, 9 Doanh số hàng đi, 10 Đơn nợ chưa đi. Thêm một ô điền tỷ lệ hoàn. Trả lời thêm: tính trên tổng doanh số; đổi tỷ lệ hoàn thì mọi ngày tính lại; Phân tích Ads dùng chung ô này.",
+  "ket_qua": "Đang làm.",
+  "van_de": "Không có",
+  "giai_phap": "Không có",
+  "phieu": {
+   "muc_tieu": "Mở Dashboard Msmile thấy ngay 10 số theo đúng thứ tự chủ dự án cần, hoa hồng theo tỷ lệ hoàn tự điền",
+   "pham_vi": "Dashboard người xem cả đội của Msmile, công thức dùng chung ở Phân tích Ads, Đào ads, Lên camp",
+   "phai": [
+    "10 ô đúng thứ tự đã giao",
+    "Tỷ lệ ads = chi phí ads / (doanh số / 1,08 x (100% - tỷ lệ hoàn))",
+    "Hoa hồng = doanh số / 1,01 x (100% - tỷ lệ hoàn) x (42% - tỷ lệ ads)",
+    "Dashboard tính trên tổng doanh số",
+    "Một ô tỷ lệ hoàn dùng chung, đổi là mọi ngày tính lại, chưa điền thì 18% như đang dùng"
+   ],
+   "khong": [
+    "Đổi quyền, khai báo dự án, lương, xóa dữ liệu",
+    "Hiện số cả đội cho sale",
+    "Đổi Dashboard của dự án khác"
+   ],
+   "xong": [
+    "Doanh số 15.773.000đ, chi 3.036.076đ, hoàn 18% thì tỷ lệ ads 25,35%, hoa hồng khoảng 2,13 triệu",
+    "Đổi tỷ lệ hoàn ở Dashboard thì Phân tích Ads đổi theo",
+    "Ảnh 1280 và 390 không tràn, không lỗi JS"
+   ],
+   "vi_du": "Doanh số 15.773.000đ, chi ads 3.036.076đ, tỷ lệ hoàn 18%: tỷ lệ ads 25,35%"
+  },
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T13:41"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
