@@ -486,6 +486,7 @@ def don(t):
     ok('phiếu chỉ dùng một lần', t.don(h, discount=50000, them_don=True)[0] == 400)
     # giá theo cài đặt
     ok('đổi giá thì tự bỏ duyệt', ql.post('san_pham/luu', ma='goi', gia=300000)[1]['gia_duyet'] == 0)
+    ql.post('san_pham/luu', ma='goi', duyet=False)  # bỏ cả dấu duyệt của giá cũ: nếu không, trong lúc chờ sale vẫn bán theo giá cũ (nhóm tu_duyet kiểm)
     k = t.khach()
     ok('giá chưa duyệt: sale chưa lên đơn', t.don(k)[0] == 400)
     ql.post('san_pham/duyet', ds=[dict(ma='goi', gia=300000)])

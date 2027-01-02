@@ -909,6 +909,8 @@ def _nap_sp(db, ma, ds, nhan, thay):
     if s:
         ma = s['ma']
         d = {**chu, **({'gia': gia, 'gia_duyet': 1} if _theo_gia_pos(s, gia, truoc) else {}), **(_theo_pos(db, s, tin) if con else {})}
+        if s['gia_cho'] is not None and s['gia_cho'] == d.get('gia', s['gia']):  # nơi bán đã theo đúng giá đang chờ duyệt
+            d['gia_cho'] = None
         d = {k: v for k, v in d.items() if v != s[k]}
         if d:
             db.execute(f"UPDATE san_pham SET {','.join(k + '=?' for k in d)} WHERE ma=?", [*d.values(), ma])

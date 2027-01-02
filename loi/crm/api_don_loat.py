@@ -168,7 +168,7 @@ def loat(x):
             xong.append({k: o[k] for k in ('id', 'receiver', 'phone', 'total', 'status', 'ma_vd')})
         except Loi as e:
             db.execute('ROLLBACK TO mot_don')
-            bo.append(dict(id=oid, ten=o['receiver'] if o else '', vi=e.msg, **({'chan': 1} if isinstance(e, don_chan.Chan) else {})))
+            bo.append(dict(id=oid, ten=o['receiver'] if o else '', vi=e.msg, **({'chan': 1} if isinstance(e, don_chan.Chan) and e.goi else {})))
         db.execute('RELEASE mot_don')
     if thu:
         db.execute('ROLLBACK TO ca_luot')

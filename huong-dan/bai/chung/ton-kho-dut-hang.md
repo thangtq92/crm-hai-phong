@@ -73,7 +73,7 @@ Mặc định CRM cộng thêm {{loi/crm/nhap_hang.py:MAC_DINH[du_phong]}} ngày
 
 Người lên đơn xem được mã nào cần đặt. Tiền dự kiến, nhà cung cấp và phiếu đặt chỉ hiện với người có quyền Giá và chính sách, ban đầu là Quản lý. Người này bấm [[Sửa mức]] để đổi hai số ngày ở trên.
 
-Đặt hàng: bấm [[Soạn phiếu]], sửa số cho đúng rồi bấm [[Duyệt phiếu]]. CRM không gửi gì cho nhà cung cấp, duyệt xong bạn tự đặt hàng. Khi hàng tới, mở phiếu và bấm [[Hàng đã về]].
+Đặt hàng: bấm [[Soạn phiếu]], sửa số cho đúng rồi nhờ người khác bấm [[Duyệt phiếu]]. Người soạn phiếu và người đổi số đặt không tự duyệt khi còn người khác duyệt được, phiếu ghi rõ ai duyệt được. CRM không gửi gì cho nhà cung cấp, duyệt xong bạn tự đặt hàng. Khi hàng tới, mở phiếu và bấm [[Hàng đã về]].
 
 Hai tab [[Combo]] và [[Khuyến mại]] cho xem ưu đãi đang chạy ở POS Cake, cũng chỉ để xem.
 

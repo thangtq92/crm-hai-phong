@@ -94,7 +94,14 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
   const khiDong = (dlg, fn) => dlg.addEventListener('close', () => fn(), { once: true });
   const soTien = i => Number(i.value.replace(/\D/g, '') || 0);
   /* Đơn đi hai chiều với nơi bán (App.donPos): các bước giao do nơi đó quyết, ở đây chỉ còn hủy lúc chưa gửi */
-  const buocCua = d => d.cu || App.donKhoa(d) ? [] : App.donPos(d) ? (d.status === 'Chờ giao' ? ['Hủy đơn'] : []) : BUOC[d.status] || [];
+  const buocCua = d => d.cu || App.donKhoa(d) ? [] : App.donPos(d) ? (d.status === 'Chờ giao' ? ['Hủy đơn'] : []) : d.giu ? ['Hủy đơn'] : BUOC[d.status] || [];
+  /* Đơn đổi hàng thu thiếu: đứng lại tới khi có người duyệt. Người duyệt được thì quyết ngay trong hộp này */
+  const hopGiu = (d, xong) => {
+    const duyet = App.co('don_giam') && d.giu.tt === 'cho';
+    const quyet = async ok => { await api.post('/api/giam/duyet', { id: d.giu.phieu, ok }); App.toast(ok ? 'Đã đồng ý, đơn đi tiếp được' : 'Đã từ chối'); (xong || App.lamMoi)(); };
+    const h = App.modal({ tieuDe: `Đơn đổi #${d.id} thu thiếu`, rong: 'nho', nut: duyet ? 'Đồng ý' : undefined, huy: 'Đóng', than: html`<p><b class="so">${fmt.tien(d.giu.thieu)}</b></p><p>${d.giu.ly_do}</p><p class="mo">${d.giu.chu}</p>${duyet ? html`<p><button type="button" class="nut" data-tu-choi>Từ chối</button></p>` : ''}`, luu: duyet ? () => quyet(true) : undefined });
+    on(h, 'click', '[data-tu-choi]', b => App.lam(b, async () => { await quyet(false); h.dong(); }));
+  };
   const DANG_DI = ['cho', 'dang', 'cho_ma'];
   const sanDi = d => d.status === 'Chờ giao' && !!spGon(d) && !d.ma_vd && !DANG_DI.includes(d.di?.tt), diDuoc = d => App.donPos(d) && sanDi(d);
   /* Dự án có chiều đẩy mà đang tắt: người bật được vẫn thấy đủ nút, bấm vào thì được chỉ chỗ bật */
@@ -137,6 +144,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
   /* Một việc nên làm tiếp */
   const viecKe = d => {
     if (!App.co('don_tao') || d.pos?.de_so) return null;
+    if (d.giu) return { ten: d.giu.tt === 'cho' ? App.co('don_giam') ? 'Duyệt thu thiếu' : 'Chờ duyệt' : 'Không được duyệt', lam: async xong => hopGiu(d, xong) };
     if (dayTat() && (d.nguon ? sanDi(d) : App.dayTay(d))) return { ten: d.nguon ? 'Đi đơn' : 'Đẩy đơn', lam: async () => App.dayDangTat(d.nguon ? 'Đi đơn' : 'Đẩy đơn') };
     if (App.donKhoa(d)) return null;
     /* Máy chủ sẽ không cho gửi: đưa thẳng tới hộp gọi xác nhận */
@@ -627,7 +635,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
     let ke = viecKe(d);
     const moc = [['Lên đơn', true, fmt.ngayNgan(d.created)], ['Gửi hàng', d.status !== 'Chờ giao', d.pos?.gui_luc ? fmt.ngayNgan(d.pos.gui_luc) : ''], ['Khách nhận', daNhan, daNhan ? fmt.ngayNgan(d.delivered) : `Hẹn ${fmt.ngayNgan(d.eta)}${henTam(d)}`], ['Thu tiền', !!(d.paid_at || d.cu && (!d.pos || daNhan)), d.paid_at ? fmt.ngayNgan(d.paid_at) : d.pay]];
     const tien = (t, v, lop = '') => html`<div class="${lop}"><span>${t}</span><span class="so">${v}</span></div>`;
-    const nguoi = [d.created_by && `${d.nguoi_tao || App.tenNV(d.created_by)} tạo`, d.user_id && d.user_id !== d.created_by && `${d.user_name || App.tenNV(d.user_id)} phụ trách`, d.discount && d.duyet_boi && `${App.tenNV(d.duyet_boi)} duyệt giảm giá`].filter(Boolean).join(', ');
+    const nguoi = [d.created_by && `${d.nguoi_tao || App.tenNV(d.created_by)} tạo`, d.user_id && d.user_id !== d.created_by && `${d.user_name || App.tenNV(d.user_id)} phụ trách`, (d.discount || d.loai === 'Đổi') && d.duyet_boi && `${App.tenNV(d.duyet_boi)} duyệt ${d.loai === 'Đổi' ? 'thu thiếu' : 'giảm giá'}`].filter(Boolean).join(', ');
     const uuDai = d.uu_dai_ct ? JSON.parse(d.uu_dai_ct) : [], phi = d.ship + uuDai.reduce((a, u) => a + u.ship, 0); /* phí giao trước khi được miễn */
     const veDong = ds => !ds ? html`<div class="mo">Đang tải sản phẩm…</div>` : ds.length
       ? ds.map(s => tien(html`<span class="don-dong-sp">${anhDong(s)}<span>${tenDong(s, s.ten)} <span class="mo so">${s.so_luong}${s.gia ? ` × ${fmt.tien(s.gia)}` : ''}${s.tra ? `, đã trả lại ${s.tra}` : ''}</span></span></span>`, s.tang ? 'Quà tặng' : s.gia ? fmt.tien(s.so_luong * s.gia) : ''))
@@ -637,6 +645,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
       than: html`<div class="don-xem-dau">${nhanDon(d)}${d.loai === 'Đổi' ? html`<span class="tt">Đổi hàng</span>` : ''}${d.cu ? html`<span class="tt">Đơn cũ</span>` : ''}<span class="mo">Tạo ${fmt.ngay(d.created)}</span></div>
         ${d.nguon in tenNguon() ? html`<p class="mo">${tenNguon()[d.nguon]}, mã <b class="so">${d.ma_ngoai}</b>${d.cua_hang ? `, ${d.cua_hang}` : ''}${App.donKhoa(d) ? '. Cần sửa thì sửa ở đó, CRM tự cập nhật theo.' : App.donPos(d) ? `. Sửa ở CRM thì ${App.meta.don_ngoai.ten} đổi theo; bước giao và mã vận đơn do ${App.meta.don_ngoai.ten} cập nhật.` : ''}</p>` : ''}${App.dayBat() ? html`<div class="don-nhan-pos" data-nhan-pos>${nhanPos(d)}</div>` : ''}
         ${d.reason ? html`<p class="nhac ${dung ? 'do' : 'vang'}">${icon('canh')}<span>${d.reason}</span></p>` : ''}
+        ${d.giu ? html`<p class="nhac vang" data-giu>${icon('khoa')}<span>${d.giu.chu}. Lý do: ${d.giu.ly_do}</span></p>` : ''}
         ${dung ? '' : html`<ol class="don-moc">${moc.map(([t, xong, phu]) => html`<li class="${xong ? 'xong' : ''}"><i>${xong ? icon('xong') : ''}</i><b>${t}</b><small class="so">${phu}</small></li>`)}</ol>`}
         <div class="don-hoa-don"><div data-dong-hang>${veDong(d.dong)}</div>
           ${uuDai.map(u => tien(`Ưu đãi: ${u.ten}`, u.tien + u.ship ? `-${fmt.tien(u.tien + u.ship)}` : 'Có quà tặng', 'don-ud'))}${d.discount ? tien('Giảm giá', `-${fmt.tien(d.discount)}`) : ''}${tien('Phí giao', phi ? fmt.tien(phi) : 'Miễn phí')}

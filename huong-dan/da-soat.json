@@ -471,7 +471,8 @@
   "trung_tam/cau_hinh.py": "fd0b067d6071"
  },
  "khach-bi-bo-quen": {
-  "loi/web/js/ho-so.js": "5dbfe0a1fd29",
+  "loi/crm/nguon/pk_chat.py": "472b53f19131",
+  "loi/web/js/ho-so.js": "b7b56cb1b035",
   "loi/web/js/khach-360.js": "b6815f50b993",
   "loi/crm/khach_360.py": "0f7a602918b7",
   "loi/crm/khach_360_goi_y.py": "e886313779f5",
@@ -479,11 +480,11 @@
   "loi/web/js/khach-roi.js": "c67788c207e0",
   "loi/web/js/cham-lai.js": "9c9da9316d77",
   "loi/web/js/quy-trinh.js": "0099b660ff21",
-  "loi/web/js/viec.js": "5b627af4004b",
+  "loi/web/js/viec.js": "2e9b2ecd1d5d",
   "loi/web/js/khach.js": "69aa17d6d493",
   "loi/web/js/mat-khach.js": "4e6dff14584b",
-  "loi/crm/quyen.py": "fab54d5bd124",
-  "loi/crm/api_khach.py": "a2fbd65a41b0"
+  "loi/crm/quyen.py": "8b97906c394b",
+  "loi/crm/api_khach.py": "993dd59e62b0"
  },
  "khach-khieu-nai": {
   "loi/crm/api_su_co.py": "cf0ff71e2a31",
@@ -552,13 +553,13 @@
  },
  "khach-xin-giam-gia": {
   "loi/web/js/cai-dat.js": "0ae25d840116",
-  "loi/web/js/don.js": "0f4abcb62dee",
-  "loi/web/js/viec.js": "5b627af4004b",
-  "loi/crm/api_don.py": "39e5e4065788",
-  "loi/crm/phieu_giam.py": "008fb0837f38",
-  "loi/crm/quyen.py": "fab54d5bd124",
+  "loi/web/js/don.js": "63239b84e807",
+  "loi/web/js/viec.js": "2e9b2ecd1d5d",
+  "loi/crm/api_don.py": "f6be07f48546",
+  "loi/crm/phieu_giam.py": "f9e4e4dc92e6",
+  "loi/crm/quyen.py": "8b97906c394b",
   "du_an/msmile/chenh_giam.py": "31ea764c4ea2",
-  "du_an/msmile/web/js/doi-hang.js": "6dc0241c1c56"
+  "du_an/msmile/web/js/doi-hang.js": "4947e76d0c57"
  },
  "khai-thac-khach": {
   "du_an/msmile/web/js/khai-thac.js": "0100d6e96e28",
@@ -808,14 +809,14 @@
   "loi/web/js/cai-dat.js": "0ae25d840116"
  },
  "san-pham-gia-combo": {
-  "loi/web/js/san-pham.js": "7214c6dc52f1",
-  "loi/crm/api_san_pham.py": "db0b56afca96",
+  "loi/web/js/san-pham.js": "e56de460c6c3",
+  "loi/crm/api_san_pham.py": "cd90fa31fbd3",
   "loi/web/js/mot-san-pham.js": "10814e8aae97",
   "loi/crm/mot_san_pham.py": "ea69656fadbe",
   "loi/web/js/lai-that.js": "bf392fc219d7",
   "loi/crm/lai_don.py": "95c0cfef372d",
   "loi/crm/api_lai.py": "653a9e5fa111",
-  "loi/crm/quyen.py": "fab54d5bd124"
+  "loi/crm/quyen.py": "8b97906c394b"
  },
  "skill-soan-lenh-ai": {
   "loi/crm/dv_skill.py": "757eff11d21a",
@@ -1029,21 +1030,21 @@
   "trung_tam/kiem_so_su.py": "3e65a853e48b"
  },
  "ton-kho-dut-hang": {
-  "loi/web/js/pos-kho.js": "29ab2ff816eb",
-  "loi/crm/api_pos_kho.py": "fc1bbef817a3",
+  "loi/web/js/pos-kho.js": "f825c6398b27",
+  "loi/crm/api_pos_kho.py": "0275f9216771",
   "loi/crm/api_pos_xnt.py": "1c7667dfe89c",
   "loi/crm/nguon/pk_ton.py": "5452faa7aa5c",
   "loi/web/js/cho-hang.js": "1c967aefce82",
   "loi/crm/api_cho_hang.py": "6661c52cf820",
   "loi/crm/cho_hang.py": "cd151bc84356",
-  "loi/web/js/ho-so.js": "5dbfe0a1fd29",
-  "loi/web/js/don.js": "0f4abcb62dee",
-  "loi/web/js/nhap-hang.js": "69a971100d6c",
-  "loi/crm/nhap_hang.py": "4b94370b4ba3",
-  "loi/crm/api_nhap_hang.py": "6787c673e060",
-  "loi/crm/nhap_phieu.py": "c20631f3826e",
+  "loi/web/js/ho-so.js": "b7b56cb1b035",
+  "loi/web/js/don.js": "63239b84e807",
+  "loi/web/js/nhap-hang.js": "5026031c334f",
+  "loi/crm/nhap_hang.py": "4b1f7f100ae7",
+  "loi/crm/api_nhap_hang.py": "552d8fa3a4f4",
+  "loi/crm/nhap_phieu.py": "b745e44f69cd",
   "loi/web/js/kiem-so.js": "f2ab980e8b70",
-  "loi/crm/kiem_so/pos_kho.py": "774eb156c6cc"
+  "loi/crm/kiem_so/pos_kho.py": "642c9b289161"
  },
  "tra-loi-tin-nhan": {
   "loi/web/js/chat.js": "054fbe8ca0bf",
@@ -1160,11 +1161,11 @@
   "loi/web/js/pos-hoan.js": "6c377aab5e7f",
   "loi/web/js/dong-bo.js": "c40b72da076a",
   "loi/crm/api_pos_hoan.py": "0dc09332e817",
-  "loi/crm/cuu_don.py": "460e4b0396bc",
+  "loi/crm/cuu_don.py": "a8dba6e2ca23",
   "trung_tam/cuu_don.py": "e8aeb5e10995",
   "du_an/msmile/web/js/hoan-hang.js": "16e80afd504a",
   "du_an/msmile/api_hoan.py": "bc4a6c3b4a80",
-  "du_an/msmile/web/js/doi-hang.js": "6dc0241c1c56",
-  "du_an/msmile/api_doi_hang.py": "576e7309c574"
+  "du_an/msmile/web/js/doi-hang.js": "4947e76d0c57",
+  "du_an/msmile/api_doi_hang.py": "5b854ec759a7"
  }
 }

@@ -298,7 +298,7 @@ class H(BaseHTTPRequestHandler):
             raise Loi('Hãy đăng nhập lại', 401)
         if can and not quyen.co(us, *can):
             raise Loi('Tài khoản của bạn chưa được mở chức năng này', 403)
-        if method == 'POST' and not mo and duong not in KHONG_GHI and not quyen.co(us, 'ghi'):
+        if method == 'POST' and not mo and duong not in KHONG_GHI and duong not in core.CHI_XEM and not quyen.co(us, 'ghi'):
             raise Loi('Tài khoản của bạn chỉ được xem, không sửa được dữ liệu', 403)
         return us
 

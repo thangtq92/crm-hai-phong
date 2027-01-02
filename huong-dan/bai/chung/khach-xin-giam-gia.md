@@ -26,6 +26,14 @@ xin | [[Xin duyệt]] | Gửi cho quản lý. Bấm [[Kiểm tra lại]] để x
 
 Phiếu xin giảm hiện ở Việc hôm nay, mục [[Cần bạn quyết]]. Đọc lý do rồi bấm [[Đồng ý]] hoặc [[Từ chối]]. Người không có quyền [[Xem khách và số liệu cả đội]] thì chỉ thấy phiếu của khách mình phụ trách.
 
+## Đổi hàng mà thu thiếu
+
+Dự án có đổi hàng ở CRM thì CRM so giá món trả với món mới. Thu thấp hơn tiền chênh thì phải ghi [[Lý do thu thiếu]], và đơn đổi đứng ở Chờ giao tới khi có người duyệt.
+
+Ví dụ món mới đắt hơn 120.000đ mà chỉ thu thêm 50.000đ: phiếu ghi thu thiếu 70.000đ, kèm lý do. Người duyệt bấm [[Đồng ý]] ở Việc hôm nay, hoặc mở đơn rồi bấm [[Duyệt thu thiếu]]. Đồng ý thì đơn đi tiếp được. Từ chối thì hủy đơn đổi đó rồi tạo lại với tiền đúng.
+
+Người có quyền [[Giảm giá, duyệt xin giảm]] tự tạo đơn đổi thu thiếu thì đơn đi luôn, nhưng vẫn phải ghi lý do.
+
 ## Đặt mức và chính sách
 
 Mở Cài đặt, mục Chính sách. Đặt một lần, sale nào cũng theo cùng một mức và trả lời khách giống nhau.

@@ -13,7 +13,7 @@
   const nhoO = new WeakMap();
   const pt = n => `${n.toLocaleString('vi-VN')}%`;
   const chuMuc = d => d.muc.map(([tu, giam], i) => { const den = d.muc[i + 1]?.[0] - 1; return [!den ? `Từ ${tu} bộ` : den > tu ? `${tu} đến ${den} bộ` : `${tu} bộ`, giam]; });
-  const o = (so = {}) => {
+  const oChenh = (so = {}) => { // đừng đặt tên o: che mất ô nhập chung, hộp đổi hàng không mở được
     const d = so.d, co = d && d.tl != null, giai = so.d === undefined ? 'Đang tính' : !d ? 'Chưa tải được, bấm để thử lại' : !co ? 'Chưa có đơn nào đủ dữ liệu để so'
       : `${d.canh ? 'Cảnh báo: đã' : 'Chưa'} tới mức ${d.canh_bao}%. Giảm quá quy định ${fmt.tien(d.tien)} trên doanh số ${fmt.tien(d.doanh_so)}. Bấm để xem cách tính`;
     return html`<button type="button" class="o-chenh tm-${co && d.canh ? 'do canh' : 'la'} ${co ? '' : 'khong'}" data-chenh title="${giai}"><i>${icon(co && d.canh ? 'canh' : 'tien')}</i><b class="so">${co ? pt(d.tl) : so.d === undefined ? '…' : '–'}</b><span>Chênh lệch giảm giá</span><em style="--c:${co ? Math.min(100, d.tl / d.toi_da * 100).toFixed(1) : 0}%"></em></button>`;
@@ -27,9 +27,9 @@
       <p class="mo">Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Giá gốc là giá cao hơn giữa giá trong đơn và giá ở Sản phẩm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã. Các đơn này có trong doanh số mà chưa có tiền chênh, nên tỷ lệ thật có thể cao hơn.' : ''}</p></div>`,
   });
   App.oDon = {
-    ve: cho => o(nhoO.get(cho)),
+    ve: cho => oChenh(nhoO.get(cho)),
     tai: async (cho, q) => {
-      const { status: _, trang: _t, ...loc } = q, khoa = JSON.stringify(loc), hien = () => { const b = $('[data-chenh]', cho), dung = b && b === document.activeElement; if (b) b.outerHTML = String(o(nhoO.get(cho))); if (dung) $('[data-chenh]', cho).focus({ preventScroll: true }); };
+      const { status: _, trang: _t, ...loc } = q, khoa = JSON.stringify(loc), hien = () => { const b = $('[data-chenh]', cho), dung = b && b === document.activeElement; if (b) b.outerHTML = String(oChenh(nhoO.get(cho))); if (dung) $('[data-chenh]', cho).focus({ preventScroll: true }); };
       if (!nhoO.has(cho)) on(cho, 'click', '[data-chenh]', () => { const s = nhoO.get(cho); if (s.d) xemChenh(s.d); else if (s.d === null) App.oDon.tai(cho, s.q); });
       const cu = nhoO.get(cho), so = { khoa, q, d: cu?.khoa === khoa && cu.d ? cu.d : undefined };
       nhoO.set(cho, so); hien();
@@ -49,7 +49,7 @@
     const suaGia = App.co('cd_gia'), sp = App.meta.san_pham.filter(s => suaGia || s.gia_duyet), kho = new Map(sp.map(s => [s.ma, s]));
     const tra = new Map(x.dong.length === 1 && con(x.dong[0]) === 1 ? [[x.dong[0].id, 1]] : []);
     const noiDung = d => [`Đổi hàng cho đơn ${don.ma_ngoai || '#' + don.id}`, `Khách trả: ${x.dong.filter(m => tra.get(m.id)).map(m => `${tenMon(m)} x${tra.get(m.id)}`).join(', ')}`, `Gửi khách: ${moi.map(m => `${tenMon(m)} x${m.so_luong}`).join(', ')}`,
-      `Người nhận: ${d.receiver}, ${d.phone}`, `Địa chỉ: ${d.address}`, `Thu thêm ${fmt.tien(d.thu_them)}, phí giao ${fmt.tien(d.ship)}, khách trả bằng ${d.pay}`, `Lý do: ${d.ly_do}`, d.note && `Ghi chú: ${d.note}`].filter(Boolean).join('\n');
+      `Người nhận: ${d.receiver}, ${d.phone}`, `Địa chỉ: ${d.address}`, `Thu thêm ${fmt.tien(d.thu_them)}, phí giao ${fmt.tien(d.ship)}, khách trả bằng ${d.pay}`, `Lý do: ${d.ly_do}`, d.ly_do_thu && `Thu thiếu vì: ${d.ly_do_thu}`, d.note && `Ghi chú: ${d.note}`].filter(Boolean).join('\n');
     const moi = [], maGui = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
     /* Phí giao: theo bảng phí của hãng hay dùng, giống lúc lên đơn. Chưa khai bảng phí thì để người bán nhập */
     const hang = (len.hang || []).find(h => h.id === len.mac_hang), goi = hang?.goi[0], ton = new Map();
@@ -74,6 +74,7 @@
           ${x.chan ? html`<p class="nhac vang" data-chan>${icon('canh')}<span>Đơn đổi vẫn lên ở POS Cake. Tính tiền ở đây rồi chép nội dung, dán vào ghi chú của đơn mới ở POS Cake.</span></p>` : ''}
           <p data-chenh role="status"></p>
           ${o('Thu thêm', html`<input class="o-tien so" name="thu_them" inputmode="numeric" placeholder="0" autocomplete="off">`, { goi: x.goc.discount ? `Đơn cũ có giảm giá ${fmt.tien(x.goc.discount)}, chưa tính vào tiền chênh` : '' })}
+          <div data-o-thieu hidden>${o('Lý do thu thiếu', html`<input name="ly_do_thu" maxlength="300" autocomplete="off">`, { bat: true, goi: x.chan ? 'Chép kèm vào nội dung đơn đổi' : App.co('don_giam') ? 'Ghi vào nhật ký cùng tên bạn' : 'Đơn sẽ đứng ở Chờ giao tới khi người có quyền giảm giá duyệt' })}</div>
           ${o('Phí giao', html`<input class="o-tien so" name="ship" inputmode="numeric" placeholder="Nhập số, miễn phí thì ghi 0" autocomplete="off">`, { bat: true, goi: goi ? `Theo bảng phí ${hang.ten}, ${goi.ten}` : '' })}
           <div class="dh-tong"><span>Khách trả</span><b class="so" data-tong></b></div>
           <p class="mo" data-thieu role="status"></p><p class="nhac do" data-loi hidden></p></aside></div>`,
@@ -113,14 +114,15 @@
           const soTra = [...tra.values()].reduce((a, n) => a + n, 0);
           const chenh = soTra && moi.length ? tinhChenh() : null, soDuoc = chenh != null;
           if (!thuTay) f('thu_them').value = chenh > 0 ? fmt.so(chenh) : '';
-          const thu = soTien(f('thu_them'));
+          const thu = soTien(f('thu_them')), thuThieu = soDuoc && chenh > thu;
+          $('[data-o-thieu]', dlg).hidden = !thuThieu; f('ly_do_thu').disabled = !thuThieu;
           if (!phiTay && goi) f('ship').value = fmt.so(goi.mien_tu && thu >= goi.mien_tu ? 0 : goi.phi);
           $('[data-tong]', dlg).textContent = fmt.tien(thu + soTien(f('ship')));
           ve($('[data-chenh]', dlg), html`Trả ${soTra} bộ, lấy ${moi.reduce((a, m) => a + m.so_luong, 0)} bộ. ${!soDuoc ? soTra && moi.length ? 'Chưa so được giá, hỏi lại rồi nhập tiền thu thêm.' : '' : chenh > 0 ? html`Món mới đắt hơn ${fmt.tien(chenh)}. ${thu === chenh ? '' : html`<button type="button" class="nut be" data-lay="${chenh}">Thu thêm ${fmt.tien(chenh)}</button>`}` : chenh < 0 ? `Món mới rẻ hơn ${fmt.tien(-chenh)}, không thu thêm.` : 'Không chênh tiền hàng.'}`);
           const thieu = [!tra.size && 'món khách trả', x.dong.some(d => tra.has(d.id) && !(tra.get(d.id) >= 1 && tra.get(d.id) <= con(d))) && 'số bộ trả cho đúng', !moi.length && 'món mới',
             ...moi.flatMap(m => [['mau_sac', 'màu'], ['size', 'size']].map(([k, t]) => (kho.get(m.ma)?.[k] || []).length && !m[k] && `${t} của ${m.ma}`)), moi.some(m => !(m.so_luong >= 1 && m.so_luong <= 50)) && 'số bộ mới cho đúng',
-            !f('ly_do').value.trim() && 'lý do đổi', !f('receiver').value.trim() && 'người nhận', !f('phone').value.trim() && 'số điện thoại', !f('address').value.trim() && 'địa chỉ', !f('eta').value && 'ngày giao', !f('ship').value && 'phí giao'].filter(Boolean);
-          $('[data-thieu]', dlg).textContent = thieu.length ? 'Còn thiếu: ' + thieu.join(', ') : x.chan ? 'Đủ thông tin, có thể chép' : 'Đủ thông tin, có thể tạo đơn đổi';
+            !f('ly_do').value.trim() && 'lý do đổi', thuThieu && !f('ly_do_thu').value.trim() && 'lý do thu thiếu', !f('receiver').value.trim() && 'người nhận', !f('phone').value.trim() && 'số điện thoại', !f('address').value.trim() && 'địa chỉ', !f('eta').value && 'ngày giao', !f('ship').value && 'phí giao'].filter(Boolean);
+          $('[data-thieu]', dlg).textContent = thieu.length ? 'Còn thiếu: ' + thieu.join(', ') : x.chan ? 'Đủ thông tin, có thể chép' : thuThieu && !App.co('don_giam') ? 'Đủ thông tin. Tạo xong đơn sẽ chờ duyệt tiền thu thiếu' : 'Đủ thông tin, có thể tạo đơn đổi';
           $('[data-loi]', dlg).hidden = true;
           nut.disabled = thieu.length > 0; veTon();
         };
@@ -155,9 +157,9 @@
       luu: async (d, dlg) => {
         try {
           if (x.chan) return void await App.chep(noiDung(d), 'Đã chép nội dung đơn đổi');
-          const r = await api.post('/api/don/doi', { ...Object.fromEntries(['ly_do', 'receiver', 'phone', 'address', 'eta', 'pay', 'note', 'thu_them', 'ship'].map(k => [k, d[k]])),
+          const r = await api.post('/api/don/doi', { ...Object.fromEntries(['ly_do', 'receiver', 'phone', 'address', 'eta', 'pay', 'note', 'thu_them', 'ly_do_thu', 'ship'].map(k => [k, d[k]])),
             goc_id: don.id, tra: [...tra].map(([dong_id, so_luong]) => ({ dong_id, so_luong })), dong: moi, ma_gui: maGui });
-          App.toast(`Đã tạo đơn đổi #${r.id}`); (xong || App.lamMoi)();
+          App.toast(r.cho_duyet ? `Đã tạo đơn đổi #${r.id}, chờ duyệt tiền thu thiếu` : `Đã tạo đơn đổi #${r.id}`); (xong || App.lamMoi)();
         } catch (e) { const l = $('[data-loi]', dlg); l.textContent = e.message; l.hidden = false; throw e; }
       },
     });

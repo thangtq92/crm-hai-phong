@@ -80,12 +80,14 @@ Chỉ có ở dự án bật đổi hàng, và chỉ với đơn khách đã nh�
 
 1. Mở đơn cũ, bấm [[Đổi hàng]]. Khách, địa chỉ và món đã mua điền sẵn.
 2. Chọn màu, size mới. Món hết hàng thì CRM báo ngay bên cạnh.
-3. Xem [[Thu thêm]] và [[Phí giao]]. Đổi size cùng mã thì không chênh tiền hàng. Phí giao lấy theo bảng phí, chưa có bảng thì bạn tự nhập. Sửa được cả hai.
+3. Xem [[Thu thêm]] và [[Phí giao]]. Đổi size cùng mã thì không chênh tiền hàng. Phí giao lấy theo bảng phí, chưa có bảng thì bạn tự nhập. Sửa được cả hai. Thu thấp hơn tiền chênh thì phải ghi [[Lý do thu thiếu]].
 4. Chọn lý do đổi, rồi bấm nút cuối hộp.
 
 Đơn đổi đang lên ở POS Cake thì nút cuối là [[Chép nội dung đơn đổi]]: chép xong, dán vào ghi chú của đơn mới bên POS Cake.
 
 Nút cuối là [[Tạo đơn đổi]] thì đơn đổi lên ngay ở CRM. Dự án có bật đẩy đơn đổi thì đơn tự sang POS Cake, đừng lên lại bên đó kẻo trùng. Món khách trả về vẫn nhận ở POS Cake.
+
+Đơn đổi thu thiếu đứng lại chờ người có quyền giảm giá duyệt, chưa gửi đi được. Mở đơn để xem đang chờ ai. Xem [Khách xin giảm giá](khach-xin-giam-gia).
 
 :::quan-ly
 Bật ở màn [[Đồng bộ POS]], phần đẩy đơn: bấm nút ba chấm, chọn [[Đẩy cả đơn đổi hàng]]. Ban đầu phần này tắt, và do Chủ hệ thống bật.

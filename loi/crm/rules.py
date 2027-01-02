@@ -226,7 +226,7 @@ def chan_lien_he(db, c, uid, ly_do='', mat='', mat_ghi='', nap=False):
     huy_viec(db, c['id'], LIEN_HE)
     sua(db, 'customers', c['id'], dict(dnc=1, consent='Từ chối', **dong))
     db.execute('INSERT OR IGNORE INTO chan_so(phone,created) VALUES(?,?)', (c['phone'], bay_gio()))
-    db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho'", (c['id'],))
+    db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho' AND don_id IS NULL", (c['id'],))
     c.update(dnc=1, **dong)
     _dat(db, c, 'Từ chối liên hệ', uid, mat_khach.chu(dong, ly_do))
 

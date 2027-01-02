@@ -22,7 +22,8 @@ def danh_muc(db, ca_ngung=False):
         for k in ('mau_sac', 'size', 'anh', 'thuoc_tinh'):
             d[k] = _danh_sach(d[k])
         d['ngan'] = d['ngan'] or d['ten'] or d['ma']
-        del d['gia_von']  # số nội bộ, không gửi xuống mọi máy; ai được xem thì lấy qua gia_von()
+        for k in ('gia_von', 'gia_cho', 'gia_boi'):  # số nội bộ, không gửi xuống mọi máy; ai được xem thì lấy qua gia_von(), gia_cho()
+            del d[k]
     return ds
 
 
@@ -50,6 +51,11 @@ def tim_ma(db, ma):
 def gia_von(db):
     """{mã: giá vốn một món} của các mã đã khai. Chỉ trả ra ngoài cho người có quyền xem lãi."""
     return {r['ma']: r['gia_von'] for r in db.execute('SELECT ma,gia_von FROM san_pham WHERE gia_von IS NOT NULL')}
+
+
+def gia_cho(db):
+    """{mã: (giá mới đang chờ duyệt hoặc None, mã người đặt giá gần nhất hoặc None)} của các mã còn phải duyệt giá. Chỉ trả cho người quản lý giá."""
+    return {r['ma']: (r['gia_cho'], r['gia_boi']) for r in db.execute('SELECT ma,gia_cho,gia_boi FROM san_pham WHERE gia_duyet=0 OR gia_cho IS NOT NULL')}
 
 
 def von_that(db):

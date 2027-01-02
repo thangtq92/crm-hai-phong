@@ -289,7 +289,7 @@ def xem(x):
             JOIN customers c ON c.id=i.customer_id LEFT JOIN users u ON u.id=i.user_id LEFT JOIN users a ON a.id=i.assignee_id
             WHERE i.customer_id=? ORDER BY i.id DESC""", (cid,))),
         'mua': mua, 'tam_dung_ban': can, 'chan_ban': chan, 'goi_y': khach_vang.cua_khach(x.db, c) if du_an.D['ket_noi'] else None,
-        'hoi': khach_360.hoi_moi(x, c)}
+        'hoi': khach_360.hoi_moi(x, c), 'giu_chat': nguon.giu_chat()}  # giu_chat: số ngày giữ hội thoại Page, để hộp xóa khách nói rõ
 
 
 def _doc_ho_so(b, cu=False):

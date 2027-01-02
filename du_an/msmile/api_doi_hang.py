@@ -5,7 +5,7 @@ import json
 from collections import Counter
 
 from crm import hang as san_pham
-from crm import nguon, rules
+from crm import nguon, phieu_giam, rules
 from crm.api_don import BO, THANH_TOAN, _eta, _nguoi_nhan, loc_don
 from crm.core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, route, rows, sua, tien
 
@@ -44,6 +44,7 @@ def _tru(db, goc_id, tra):
 def dong_bo(db, cid):
     """Gọi sau mỗi lần đơn đổi bước. Đơn đổi bị hủy, hoàn khi chưa giao xong: khách vẫn giữ món cũ nên trả lại số đã trừ; mở lại đơn đổi thì trừ lại.
     Đơn gốc còn đơn đổi thì chưa hoàn, chưa lùi bước được, trừ khi bước đó do POS Cake báo về."""
+    phieu_giam.theo_don(db, cid)
     for o in rows(db.execute("""SELECT o.id,o.goc_id,o.created,o.status,o.delivered,g.status goc_tt,EXISTS(SELECT 1 FROM nguon_don n WHERE n.order_id=g.id) theo_pos FROM orders o JOIN orders g ON g.id=o.goc_id
             WHERE o.customer_id=? AND o.loai='Đổi' AND o.cu=0""", (cid,))):
         d = _nho(db, o)
@@ -92,9 +93,9 @@ def _khoa(dong):
     return kq
 
 
-def _chenh(goc, tra, dong):
-    """Món mới đắt hơn món trả bao nhiêu. Đổi màu, size cùng mã thì giữ giá đã mua, nên không chênh."""
-    kho, chenh = {}, 0
+def _chenh(goc, tra, dong, la_don_doi=False):
+    """Món mới đắt hơn món trả bao nhiêu. Đổi màu, size cùng mã thì giữ giá đã mua, nên không chênh. None: chưa so được giá. Cùng luật với tinhChenh ở doi-hang.js."""
+    kho, chenh, ro = {}, 0, True
     for i, n in tra.items():
         kho.setdefault(goc[i]['ma'], []).append([goc[i]['gia'], n])
         chenh -= goc[i]['gia'] * n
@@ -104,7 +105,12 @@ def _chenh(goc, tra, dong):
             n = min(con, g[1])
             chenh, con, g[1] = chenh + g[0] * n, con - n, g[1] - n
         chenh += d['gia'] * con
-    return chenh
+        ro = ro and (d['gia'] > 0 or not con)
+    du = [g for ds in kho.values() for g in ds if g[1]]
+    # giá dòng của đơn đổi chỉ là phần thu thêm nên không so được, trừ khi đổi cùng mã
+    if any(not g[0] for g in du) or la_don_doi and (du or chenh):
+        ro = False
+    return chenh if ro else None
 
 
 def _chia_thu(dong, thu, khop):
@@ -160,7 +166,8 @@ def xem(x):
 
 @route('POST', '/api/don/doi', quyen='don_tao')
 def doi_hang(x):
-    """Đang có sự cố vẫn đổi được, vì đổi hàng thường là cách xử lý sự cố."""
+    """Đang có sự cố vẫn đổi được, vì đổi hàng thường là cách xử lý sự cố.
+    Thu thấp hơn tiền chênh: bắt buộc có ly_do_thu. Người không có quyền don_giam thì đơn bị giữ tới khi có người duyệt (phieu_giam), trả thêm cho_duyet."""
     b, db, uid = x.body, x.db, x.user['id']
     g, c = _don_goc(x, doc_int(b.get('goc_id'), 'Đơn gốc'))
     dong, tra = _doc_mon(x, b.get('dong')), {}
@@ -181,7 +188,7 @@ def doi_hang(x):
         if (cu['customer_id'], cu['loai'], cu['goc_id'], cu['total'], cu['address'], _khoa(san_pham.dong_cua(db, [cu['id']])[cu['id']]), _nho(db, cu).get('tra')) != (
                 c['id'], 'Đổi', g['id'], thu_them + ship, nhan['address'], _khoa(dong), tra):
             raise Loi(f"Đơn #{cu['id']} đã được tạo ở lần bấm trước. Đóng hộp này rồi sửa ở đơn đó", 409)
-        return {'id': cu['id']}
+        return {'id': cu['id'], **({'cho_duyet': True} if phieu_giam.dang_giu(db, [cu['id']]) else {})}
 
     chan, sang_pos = _vi_sao_chan(db), nguon.doi_bat(db)
     if chan:
@@ -201,18 +208,25 @@ def doi_hang(x):
 
     goc = {str(d['id']): d for d in _gia_tra(g, san_pham.dong_cua(db, [g['id']])[g['id']])}
     mon_tra, mon_moi = hang.mo_ta([{**goc[i], 'so_luong': n} for i, n in tra.items()]), hang.mo_ta(dong)
-    chenh = _chenh(goc, tra, dong)
+    chenh = _chenh(goc, tra, dong, g['loai'] == 'Đổi')
+    thieu, ly_do_thu = max((chenh or 0) - thu_them, 0), chuoi(b.get('ly_do_thu'), 300)
+    if thieu and not ly_do_thu:
+        raise Loi(f'Món mới đắt hơn {tien(chenh)}, đang thu thêm {tien(thu_them)}. Ghi lý do thu thiếu {tien(thieu)}')
+    giu = thieu and not x.co('don_giam')
     luc = bay_gio()
     oid = chen(db, 'orders', dict(
         customer_id=c['id'], user_id=c['owner_id'] or uid, created_by=uid, loai='Đổi', goc_id=g['id'], page=g['page'],
-        subtotal=thu_them, ship=ship, total=thu_them + ship, **nhan, pay=pay, eta=eta, note=chuoi(b.get('note')) or f'Đổi hàng: {ly_do}', ma_gui=ma, created=luc))
+        subtotal=thu_them, ship=ship, total=thu_them + ship, **nhan, pay=pay, eta=eta, note=chuoi(b.get('note')) or f'Đổi hàng: {ly_do}', ma_gui=ma, duyet_boi=uid if thieu and not giu else None, created=luc))
     san_pham.ghi_dong(db, oid, _chia_thu(dong, thu_them, sang_pos))
     _ghi_nho(db, oid, {'goc_id': g['id'], 'created': luc, 'tra': tra})
     mo_ta = f"Đổi hàng đơn #{g['id']}, tạo đơn #{oid}: trả {mon_tra}, lấy {mon_moi}. Lý do: {ly_do}. Thu {tien(thu_them + ship)}"
-    rules.ghi(db, c['id'], uid, 'don', mo_ta, 'Chờ giao')
-    nhat_ky(db, uid, 'Đổi hàng', mo_ta + (f'. Món mới đắt hơn {tien(chenh)}, chỉ thu thêm {tien(thu_them)}' if chenh > thu_them else ''), c['id'])
+    if giu:
+        phieu_giam.giu_don(db, oid, c['id'], uid, thieu, f'Đổi hàng đơn #{oid}, thu thêm {tien(thu_them)} thay vì {tien(chenh)}: {ly_do_thu}')
+    thu_chu = f". Món mới đắt hơn {tien(chenh)}, chỉ thu thêm {tien(thu_them)}. Lý do thu thiếu: {ly_do_thu}. {'Chờ duyệt' if giu else 'Người tạo đơn tự duyệt được mức này'}" if thieu else '. Chưa so được giá món trả và món mới' if chenh is None else ''
+    rules.ghi(db, c['id'], uid, 'don', mo_ta + thu_chu, 'Chờ giao')
+    nhat_ky(db, uid, 'Đổi hàng', mo_ta + thu_chu, c['id'])
     sua(db, 'customers', c['id'], dict(updated=luc))
     rules.chot_don(db, c, uid, oid, eta, doc_int(b.get('task_id'), 'Mã việc') or None)
     if sang_pos:
         nguon.xep_day(db, {'id': oid, 'nguon': ''}, uid, 'tao')
-    return {'id': oid}
+    return {'id': oid, **({'cho_duyet': True} if giu else {})}

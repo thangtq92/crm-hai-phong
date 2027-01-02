@@ -120,7 +120,10 @@ def quen():
 
 
 def cua(db, role):
-    r = db.execute('SELECT quyen FROM vai_tro WHERE id=?', (role,)).fetchone()
+    return _cua(role, db.execute('SELECT quyen FROM vai_tro WHERE id=?', (role,)).fetchone())
+
+
+def _cua(role, r):
     if role == 'quanly':  # luôn đủ quyền, trừ quyền Chủ giữ: có khi Chủ đã bật
         return frozenset(TAT_CA if r and CHU_GIU in json.loads(r[0]) else QUAN_LY)
     return _tinh(r[0]) if r else frozenset()  # vai trò lạ: không có quyền gì
@@ -135,6 +138,27 @@ def cua_nguoi(db, role, chu):
 def nhay(db, role):
     """Vai chỉ Chủ hệ thống cấp được: Quản lý, hoặc vai xem hết, xuất khách, giữ trần tiền."""
     return role == 'quanly' or bool(NHAY & cua(db, role))
+
+
+def nguoi_khac(db, lam, *khoa):
+    """[{id, name}] người duyệt được mà không phải người làm: đang hoạt động, không phải tài khoản mẫu, vai có đủ các quyền này. lam: mã những người đã làm."""
+    ds = db.execute('SELECT u.id,u.name,u.role,v.quyen FROM users u LEFT JOIN vai_tro v ON v.id=u.role WHERE u.active=1 AND u.mau=0 ORDER BY u.name,u.id').fetchall()
+    return [{'id': i, 'name': ten} for i, ten, vai, q in ds if i not in lam and all(k in _cua(vai, q and (q,)) for k in khoa)]
+
+
+def tu_duyet(db, lam, uid, *khoa):
+    """Luật tự duyệt chung (bài đăng, giá bán, phiếu nhập kho): '' khi uid không nằm trong người làm; 'chan' khi có làm và còn người khác duyệt được; 'mot_minh' khi không còn ai khác."""
+    if uid not in lam:
+        return ''
+    return 'chan' if nguoi_khac(db, lam, *khoa) else 'mot_minh'
+
+
+TU_DUYET = ', tự duyệt vì không còn ai khác duyệt được'  # câu ghi vào Nhật ký khi người làm tự duyệt
+
+
+def ke_ten(ds, toi_da=3):
+    """'Lan, Hoa và 2 người khác' từ [{name}]."""
+    return ', '.join(d['name'] for d in ds[:toi_da]) + (f' và {len(ds) - toi_da} người khác' if len(ds) > toi_da else '')
 
 
 def can_tien(x):

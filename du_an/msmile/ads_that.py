@@ -499,7 +499,7 @@ def xem_nguon(x):
 _bat_nho, NHO_BAT = core.NHO_KHAC.setdefault('qc_dang_chay', {}), 600  # {quảng cáo: (lúc hỏi, đang chạy)}: mở lại trong 10 phút thì khỏi hỏi Facebook
 
 
-@route('POST', GOC + '/mau', quyen='ms_ads')
+@route('POST', GOC + '/mau', quyen='ms_ads', chi_xem=True)
 def mau(x):
     """Ảnh mẫu và trạng thái của các quảng cáo đang nhìn. Chỉ đọc. Facebook bận hay bị giới hạn thì trả phần đã có, không báo hỏng cả màn."""
     ids = x.body.get('ids')

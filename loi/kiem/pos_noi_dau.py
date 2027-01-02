@@ -39,6 +39,9 @@ def kiem(t):
     ql.post('san_pham/luu', ma=ma, gia=cu + 5000, duyet=True)
     gia.bien_the[0]['retail_price'] = cu - 9000
     ok('quản lý đã đặt giá khác thì giữ', lay() == (cu + 5000, 1))
+    ql.post('san_pham/luu', ma=ma, gia=cu + 9000)
+    cho = lambda: t.sql('SELECT gia_cho FROM san_pham WHERE ma=?', ma)[0][0]  # noqa: E731
+    ok('giá đang chờ duyệt còn nguyên sau lượt lấy của POS Cake, giá bán vẫn là giá cũ', lay() == (cu + 5000, 1) and cho() == cu + 9000)
     if tao_duoc:
         ok('đang nối thì không tạo mẫu', ql.get('mau/co')[1]['tao_duoc'] is False and ql.post('mau/tao')[0] == 404)
     if not khai.get('giu_don_cu'):
