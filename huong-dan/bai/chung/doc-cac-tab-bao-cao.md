@@ -26,15 +26,15 @@ nv | Chọn nhân viên | Xem cả đội hoặc riêng một người.
 dt | [[Doanh thu]] | Kèm mức tăng giảm so với kỳ trước.
 thu | [[Đã thu tiền]] | Phần tiền đã về. Cách xa doanh thu là còn nhiều đơn chưa thu.
 tb | [[Trung bình mỗi đơn]] | Giảm thì nghĩ tới mời khách mua thêm món.
-huy | [[Hủy, hoàn]] | Tăng nhanh thì đọc phần lý do bên dưới.
+huy | [[Hủy, hoàn về trong kỳ]] | Tăng nhanh thì đọc phần lý do bên dưới.
 :::
 
 Kéo xuống để trả lời từng câu:
 
-- [[Khách mới hay mua lại]]: doanh thu đang dựa vào khách mới hay khách cũ.
+- [[Khách mới hay mua lại]]: doanh thu đang dựa vào khách mới hay khách cũ. Mua lại là mua vào một ngày sau ngày đầu, nhiều đơn trong cùng ngày là một lần mua.
 - [[Khách đến từ nguồn nào]], [[Thứ nào bán tốt]]: nên dồn người và tiền vào đâu.
-- [[Vì sao hủy, hoàn]]: lý do nào nhiều nhất thì sửa khâu đó trước.
-- [[Đơn chưa thu tiền]]: bấm vào để đòi từng đơn.
+- [[Vì sao hủy, hoàn về trong kỳ]]: lý do nào nhiều nhất thì sửa khâu đó trước.
+- [[Đơn chưa thu tiền]]: bấm vào để đòi từng đơn. Đơn đang chờ xác nhận chuyển khoản có dòng riêng bên dưới.
 - [[Giảm giá]]: đang cho đi bao nhiêu tiền để chốt đơn.
 
 ## Tab Khách hàng: ai sắp mất, ai nên gọi
@@ -48,7 +48,7 @@ nhac | [[Nên nhắc mua lại]] | Nhóm nên gọi trước, khách còn nhớ 
 ly | [[Lý do chưa mua]] | Khách đang vướng điều gì nhiều nhất.
 :::
 
-Nhóm khách đã mua đi từ tốt tới nguội: [[Khách tốt]], [[Mới mua]], [[Nên nhắc mua lại]], [[Sắp mất]], [[Đã nguội]]. Gọi nhóm nên nhắc và nhóm sắp mất trước. Để tới lúc đã nguội thì kéo lại khó hơn nhiều.
+Nhóm khách đã mua đi từ tốt tới nguội: [[Khách tốt]], [[Mới mua]], [[Nên nhắc mua lại]], [[Sắp mất]], [[Đã nguội]]. Gọi nhóm nên nhắc và nhóm sắp mất trước. Để tới lúc đã nguội thì kéo lại khó hơn nhiều. Khách đưa từ sổ cũ sang chỉ có số tổng cũng tính là đã mua, nhưng không có ngày mua thì chưa xếp vào nhóm nào.
 
 Dưới {{loi/crm/bc_khach_hang.py:IT_MAU}} khách thì CRM chỉ đếm số khách, không nói tỷ lệ, vì ít quá dễ hiểu sai.
 

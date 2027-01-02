@@ -62,6 +62,8 @@ luu | [[Lưu]] | Gói đang có khách thì CRM hỏi lại và nói rõ mấy k
 Lưu xong, phần mềm của khách dùng gói đó mở lại trong vài giây để đổi menu. Nên đổi ngoài giờ bán hàng. Dữ liệu của tính năng bị tắt vẫn giữ, bật lại là thấy.
 :::
 
+Gói có Chat nội bộ mà chưa có Mục tiêu và giao việc thì khách vẫn giao, nhận, báo xong và duyệt việc từ chat. Phiếu việc không có nút Sửa, Thêm việc con, Chia sẻ. Khách cần các nút đó thì bật thêm tính năng Mục tiêu và giao việc.
+
 ## Bật tắt riêng cho một khách
 
 1. Ở thẻ [[Khách]], bấm [[Sửa gói]] ở dòng của khách.

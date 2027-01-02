@@ -4,7 +4,7 @@ hoi: Làm sao biết nhân viên có dùng CRM thật không, và ai đã sửa 
 tom: Xem ai dùng bao lâu, vào từ đâu, đã sửa gì. Hỏi thăm đúng người thay vì nhắc cả đội.
 ai: quanly, giam_doc
 man: nhat-ky, cai-dat
-tep: trung_tam/web/js/nhat-ky.js, trung_tam/su_dung.py, loi/web/js/cai-dat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
+tep: trung_tam/web/js/nhat-ky.js, trung_tam/su_dung.py, trung_tam/tai_khoan.py, loi/web/js/cai-dat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: tai-khoan-du-an, ai-xem-duoc-gi
 ---
 Mua phần mềm mà nhân viên vẫn ghi sổ tay thì số trên CRM không tin được. Ngược lại, khi một đơn bị sửa hay một khách bị chuyển, bạn cần biết ai làm và lúc nào. Nhật ký trả lời cả hai câu.
@@ -64,7 +64,7 @@ Có tệp Excel mà không biết từ đâu ra thì mở trang [[Nguồn tệp]
 
 ## Ai đã sửa gì
 
-Việc quản trị như thêm tài khoản, khóa người, đổi cài đặt nằm ở thẻ [[Việc đã làm]], xếp theo từng ngày, mới nhất ở trên. Một việc làm cùng lúc ở nhiều dự án thì gộp một dòng, ghi rõ tên các dự án. Việc với khách và đơn thì xem trong dự án: mở Cài đặt, mục Nhật ký.
+Việc quản trị như thêm tài khoản, khóa người, đổi cài đặt nằm ở thẻ [[Việc đã làm]], xếp theo từng ngày, mới nhất ở trên. Một việc làm cùng lúc ở nhiều dự án thì gộp một dòng, ghi rõ tên các dự án. Gõ chữ để tìm mà chưa chọn ngày thì CRM chỉ tìm trong {{trung_tam/tai_khoan.py:TIM_NGAY}} ngày gần nhất, chọn khoảng ngày để tìm xa hơn. Việc với khách và đơn thì xem trong dự án: mở Cài đặt, mục Nhật ký.
 
 :::hinh ht-nhat-ky-du-an Nhật ký trong một dự án
 muc | Mục Nhật ký | Nằm trong Cài đặt của dự án. Khó thấy thì gõ vào ô [[Tìm mục cài đặt]].

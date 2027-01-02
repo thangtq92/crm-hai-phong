@@ -20,7 +20,7 @@ Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. 
 | [[Hoàn, hủy về trong kỳ]] | Đơn bị hủy, hoàn về trong kỳ đó, kể cả đơn lên từ trước. Có ở Dashboard và Báo cáo |
 | Khách đã mua | Khách từng nhận hàng, gồm cả đơn ở sổ cũ trước khi dùng CRM |
 | Lãi | Chỉ tính khi mọi đơn đã nối đủ món và có giá vốn. Còn thiếu thì màn ghi thiếu bao nhiêu đơn |
-| [[Khách mua lại]] | Doanh thu từ đơn thứ hai trở đi của mỗi khách |
+| [[Khách mua lại]] | Doanh thu từ đơn lên sau ngày mua đầu của mỗi khách. Nhiều đơn trong ngày đầu là một lần mua |
 
 Đơn đổi hàng không đếm là một đơn mới, nhưng tiền khách trả thêm vẫn cộng vào doanh thu. Số điện thoại khách vừa để lại mà chưa chọn món thì chưa phải đơn.
 

@@ -4,7 +4,7 @@ hoi: Hôm nay sếp giao gì, việc nào phải làm trước?
 tom: Mở Việc của tôi. Nhận việc trong 30 phút, làm việc ưu tiên trước, xong thì gửi kèm kết quả.
 ai: moi_nguoi
 man: muc-tieu
-tep: trung_tam/viec_dv.py, trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/viec_ngay.py, trung_tam/web/js/viec-ngay.js, trung_tam/tra_loi_tin.py, loi/web/js/chuong.js, loi/web/js/chuong-viec.js
+tep: trung_tam/viec_dv.py, trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/viec_ngay.py, trung_tam/web/js/viec-ngay.js, trung_tam/tra_loi_tin.py, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, trung_tam/web/js/viec-ket.js
 tiep: mot-ngay-voi-crm, thong-bao
 ---
 Việc giao miệng thì dễ quên, nhắn trong nhóm chat thì trôi. Trong CRM, việc được giao nằm một chỗ, có hạn và ghi rõ thế nào là xong.
@@ -74,6 +74,10 @@ Việc ai đó giao cho bạn trong nhóm chat hay nhắn riêng cũng hiện �
 - Làm xong thì bấm [[Đã xong]] ngay tại đây và ghi kết quả, không cần quay lại nhóm. Loại việc này không phải chờ duyệt.
 - Chưa rõ thì bấm [[Mở chat]], CRM đưa tới đúng tin giao việc để hỏi lại.
 - Đã rời nhóm thì việc vẫn ở đây, nhưng bạn không đọc được lời sửa và bình luận viết sau lúc rời. Làm xong thì báo người giao đánh dấu giúp.
+
+Gói phần mềm chỉ có Chat, chưa có phần Mục tiêu và giao việc, thì vẫn mở phiếu từ chat, nhận việc, báo xong và duyệt được. Phiếu không có nút [[Sửa]], [[Thêm việc con]], Chia sẻ.
+
+Bạn là trưởng nhóm mà thấy mục [[Việc nhóm không còn ai theo]]: người giao và người nhận đều đã rời nhóm. Bấm [[Giao lại]] để chọn người trong nhóm, hoặc [[Đóng việc]] và ghi lý do. Đóng thì thôi nhắc hạn, không tính là đã làm xong.
 
 ## Việc từ kế hoạch của dự án
 

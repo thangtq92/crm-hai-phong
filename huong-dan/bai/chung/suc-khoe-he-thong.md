@@ -526,7 +526,7 @@ Bấm một gương mặt để mở hồ sơ:
 - [[Huy hiệu]] và [[Việc gần đây]]: huy hiệu nào đã đạt, huy hiệu nào còn thiếu bao nhiêu, năm việc mới nhất kèm kết quả.
 - [[Giao việc]]: mở phiếu yêu cầu đã ghi sẵn tên agent. [[Xem trong phòng 3D]] đưa bạn tới chỗ người đó ngồi.
 
-Có năm cấp: Lính mới, Vào guồng, Cứng tay, Cao thủ, Huyền thoại. Điểm lấy từ Sổ yêu cầu, không ai chấm tay: việc đã lên bản 10 điểm, làm xong chờ lên bản 5 điểm, có ghi bài học thêm 3 điểm. Người được ghi tên ở từng bước của việc cũng được tính. Việc trực không tính điểm. Sổ chưa ghi tên ai thì người đó chưa có điểm, nên còn ở cấp Lính mới.
+Có năm cấp: Lính mới, Vào guồng, Cứng tay, Cao thủ, Huyền thoại. Điểm lấy từ Sổ yêu cầu, không ai chấm tay: việc đã lên bản 10 điểm, làm xong chờ lên bản 5 điểm, có ghi bài học thêm 3 điểm. Người được ghi tên ở từng bước của việc cũng được tính. Việc giao trong nhóm chat không tính điểm. Sổ chưa ghi tên ai thì người đó chưa có điểm, nên còn ở cấp Lính mới.
 
 Khối [[Chia việc theo khối lượng]] cho biết lúc này mỗi vai cần mấy người. Máy tính từ việc đang làm và việc đã duyệt sẵn sàng giao: mỗi người tối đa 3 việc, dồn hơn thì thêm người, không có việc thì không gọi cho đỡ tốn. Người viết mã cộng lại không quá 3, và chỉ thêm khi các việc không chung chỗ sửa; kiểm thử và bảo mật có việc là luôn có người. Lệnh giao đội dùng đúng con số này.
 
