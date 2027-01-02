@@ -138,8 +138,8 @@ class Luat:
 
     dashboard_quan_tri = False  # Dashboard có thêm phần Quản trị (quan_tri.py): sale, quảng cáo, hoa hồng, đơn nợ
 
-    def ads_quan_tri(self, db, tu, den, truoc):
-        """Quảng cáo và hoa hồng ước tính cho phần Quản trị, dạng trả về xem du_an/msmile/toan_canh.py. Không có thì None."""
+    def ads_quan_tri(self, db, tu, den, truoc, tien):
+        """tien: {nay, truoc, thang} là doanh số Dashboard đang hiện. Quảng cáo và hoa hồng ước tính cho phần Quản trị, dạng trả về xem du_an/msmile/toan_canh.py. Không có thì None."""
         return None
 
     quyen_ads_ma = ('mkt-quang-cao',)  # ai thấy phần quảng cáo ở trang một sản phẩm, giống màn quảng cáo gốc

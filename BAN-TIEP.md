@@ -1,8 +1,11 @@
-# 14.10: nhóm chat các đội AI giao việc cho người thật, người đó bấm nhận mới tính là đã giao, sửa hộp Đổi hàng Msmile không mở được
+# 14.11: Dashboard Msmile xếp lại thành mười ô theo thứ tự chủ dự án chọn, thêm ô tự điền tỷ lệ hoàn để tính tỷ lệ ads và hoa hồng
 
 Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
 **Cập nhật**
+- Msmile: đầu Dashboard là mười ô theo thứ tự: doanh số, chi phí ads, tỷ lệ ads, hoa hồng, tổng số tin nhắn, tỷ lệ chốt, khách mua lại, đơn đi hàng, doanh số hàng đi, đơn nợ chưa đi. Các số cũ còn đủ ở hàng nhỏ bên dưới. [màn: dashboard; dự án: msmile]
+- Msmile: ô Tỷ lệ hoàn ở Dashboard, gõ số rồi bấm Lưu. Mọi ngày và cả Phân tích Ads, Đào ads, Lên camp tính lại theo số đó. Chưa điền thì dùng 18% như trước. [màn: dashboard; dự án: msmile]
+- Msmile: hoa hồng và tỷ lệ ads ở Dashboard tính trên tổng doanh số, khớp bảng Báo cáo hằng ngày. Phân tích Ads vẫn tính trên doanh thu từ quảng cáo. [màn: dashboard; dự án: msmile]
 - Nhóm chat của bốn đội AI: việc cần người làm được giao cho đúng người phụ trách của dự án đó, tin nêu dự án, việc gì, số đo lúc nào. Người đó bấm Tôi nhận thì mới tính là đã giao, không nhận được thì bấm trả lại kèm lý do. [màn: chat-nb; dự án: tat-ca]
 - Chủ hệ thống chọn người phụ trách cho từng đội, từng dự án ở Phòng Công nghệ, thẻ Báo cáo đội AI. Đổi người lúc nào cũng được, người mới nhận chuông ngay. [màn: phong-lap-trinh; dự án: trung-tam]
 - Mỗi người chỉ có một dòng chuông cho các việc đang chờ mình nhận, bấm vào là mở đúng việc mới nhất. [màn: chat-nb; dự án: tat-ca]
@@ -27,7 +30,7 @@ Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, k
 
 **Nguy cơ còn lại**
 - Nhóm chat giao người thật mới thử bằng dữ liệu dựng. Lên rồi cần chọn người phụ trách cho từng đội, từng dự án. Chưa chọn thì mỗi ngày nhóm chỉ có một tin đếm số việc.
-- Phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng là ước tính của công ty trên doanh thu quảng cáo, CRM chưa có mức hoa hồng của từng sale.
+- Phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng ở Dashboard là ước tính của công ty trên tổng doanh số, CRM chưa có mức hoa hồng của từng sale.
 - Kỳ này của Msmile ở Dashboard so với số ngày liền trước, chưa so với cùng đoạn của kỳ trước.
 - Nhóm khách ở Việc hôm nay mới thử bằng dữ liệu dựng. Lên rồi cần mở từng nhóm xem có đúng khách không, nhất là nhóm chuyển hoàn vì dựa vào trạng thái hãng vận chuyển báo về.
 - Link ở hộp duyệt mở màn của bản đang chạy, phần mới chỉ thấy sau khi lên. Mục người viết bản không khai màn thì không có link. Nút của từng dự án mới thử bằng dữ liệu dựng.

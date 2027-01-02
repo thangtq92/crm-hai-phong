@@ -174,13 +174,13 @@
   "loi/crm/api_cham_lai.py": "62e76233cda6"
  },
  "doc-ads-theo-ma": {
-  "du_an/msmile/web/js/phan-tich.js": "90d3cc9ce14c",
-  "du_an/msmile/api_phan_tich.py": "c32ba6a6980d",
+  "du_an/msmile/web/js/phan-tich.js": "4c5bbafe3fb9",
+  "du_an/msmile/api_phan_tich.py": "9680f1e3fb13",
   "du_an/msmile/ads_that.py": "e552de42d391"
  },
  "doc-so-moi-sang": {
-  "loi/web/js/dashboard.js": "5c7f76727158",
-  "loi/web/js/db-quan-tri.js": "4b25d235f77a",
+  "loi/web/js/dashboard.js": "dd2f53d511ae",
+  "loi/web/js/db-quan-tri.js": "12fdc9dd9e68",
   "loi/web/js/bc-tong-quan.js": "d4d11e295717",
   "loi/web/js/bieu-do.js": "9137f290eb2c",
   "loi/web/js/ten-gon.js": "720464a71d55",
@@ -211,7 +211,7 @@
   "trung_tam/doi_tac_moi.py": "6473cb206285"
  },
  "don-dang-o-dau": {
-  "du_an/msmile/web/js/chung-ms.js": "4c725ff002de",
+  "du_an/msmile/web/js/chung-ms.js": "aa77ba58af10",
   "loi/crm/muc_don.py": "9174beabf490",
   "loi/web/js/don.js": "1cf2f2f1a0b9",
   "loi/web/js/don-loc-ma.js": "951d9ca71278",
@@ -578,7 +578,7 @@
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "5b627af4004b",
   "loi/web/js/tro-ly.js": "03dc867064cc",
-  "loi/web/js/dashboard.js": "5c7f76727158",
+  "loi/web/js/dashboard.js": "dd2f53d511ae",
   "loi/web/js/khoi-dong.js": "ebb82391a272",
   "loi/crm/rules.py": "87fcadfa4bca",
   "loi/web/js/huong-dan.js": "a251ddbe6fee",
@@ -599,7 +599,7 @@
  },
  "ngay-dau-tuan-dau": {
   "loi/web/js/ngay-dau.js": "d98b239e807e",
-  "loi/web/js/dashboard.js": "5c7f76727158",
+  "loi/web/js/dashboard.js": "dd2f53d511ae",
   "loi/crm/ngay_dau.py": "e9b60f463d02",
   "loi/crm/tuan_dau.py": "f15ecc44df63",
   "loi/crm/api_ngay_dau.py": "5a862bb36d8a"
@@ -942,8 +942,8 @@
   "trung_tam/web/js/cai-dat-ht.js": "2554e9a3e256"
  },
  "tang-tat-len-camp": {
-  "du_an/msmile/web/js/dao-ads.js": "8a612e1b4f19",
-  "du_an/msmile/web/js/len-camp.js": "c43a7443ca83",
+  "du_an/msmile/web/js/dao-ads.js": "02edb3f86167",
+  "du_an/msmile/web/js/len-camp.js": "10dab64eb07c",
   "du_an/msmile/web/js/nhan-ban.js": "98ead6e3d0c0",
   "du_an/msmile/api_camp.py": "922ca07b59d7",
   "du_an/msmile/ads.py": "2a7ad6d787e5",
