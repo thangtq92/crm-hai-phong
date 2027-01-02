@@ -210,6 +210,7 @@
   "trung_tam/doi_tac_moi.py": "6473cb206285"
  },
  "don-dang-o-dau": {
+  "du_an/msmile/web/js/chung-ms.js": "10906480a714",
   "loi/crm/muc_don.py": "9174beabf490",
   "loi/web/js/don.js": "0f4abcb62dee",
   "loi/web/js/don-loc-ma.js": "951d9ca71278",
@@ -584,7 +585,7 @@
   "loi/web/js/loc-hinh.js": "366832b19dab",
   "loi/web/js/sau-mua.js": "536ea998d89d",
   "loi/web/js/ghim.js": "9e765d21dc28",
-  "loi/web/js/core.js": "3711b5d94ff0"
+  "loi/web/js/core.js": "577f425606b8"
  },
  "nap-du-lieu-cu": {
   "du_an/msmile/web/js/nap-so-lieu.js": "580c9fb620a3",
@@ -931,7 +932,7 @@
   "trung_tam/web/js/cai-dat-ht.js": "2554e9a3e256"
  },
  "tang-tat-len-camp": {
-  "du_an/msmile/web/js/dao-ads.js": "f277711c6d8a",
+  "du_an/msmile/web/js/dao-ads.js": "583801dc0ea8",
   "du_an/msmile/web/js/len-camp.js": "c43a7443ca83",
   "du_an/msmile/web/js/nhan-ban.js": "98ead6e3d0c0",
   "du_an/msmile/api_camp.py": "922ca07b59d7",
@@ -976,7 +977,7 @@
   "trung_tam/kiem_so_su.py": "3e65a853e48b"
  },
  "ton-kho-dut-hang": {
-  "loi/web/js/pos-kho.js": "951af4a4d5ac",
+  "loi/web/js/pos-kho.js": "29ab2ff816eb",
   "loi/crm/api_pos_kho.py": "fc1bbef817a3",
   "loi/crm/api_pos_xnt.py": "1c7667dfe89c",
   "loi/crm/nguon/pk_ton.py": "5452faa7aa5c",

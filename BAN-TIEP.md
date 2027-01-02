@@ -1,8 +1,9 @@
-# 14.2: màn Điều hành xem cả công ty và việc cần xử lý trước, màn Số liệu chỉ chỗ số lệch và tự đưa thành việc; kèm 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
+# 14.3: Msmile xem số theo kỳ 15 tới 14; kèm 14.2 màn Điều hành xem cả công ty và việc cần xử lý trước, màn Số liệu chỉ chỗ số lệch và tự đưa thành việc, 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
 
-Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
+Cần hỏi: có. Phần 14.3 chỉ thêm mốc chọn ngày, không đổi cách tính. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
 **Cập nhật**
+- Chọn ngày: Msmile có thêm Kỳ này và Kỳ trước, ghi rõ số kỳ. Kỳ chạy từ ngày 15 tới ngày 14 tháng sau, kỳ 11 là 15/12/2026 tới 14/01/2027. Có ở mọi màn có nút chọn ngày. [màn: don; dự án: msmile]
 - Màn Điều hành mới, đứng đầu nhóm Điều hành trong menu Trung tâm: một câu kết luận tháng này, sáu ô số, việc nên xử lý trước, từng dự án, đội phần mềm và hệ thống. Bấm là tới đúng chỗ làm. Mỗi khối ghi giờ lấy số, chỗ nào chưa có số thì ghi rõ. [màn: dieu-hanh; dự án: trung-tam]
 - Màn Kiểm tra dữ liệu đổi tên thành Số liệu: so cùng một con số giữa Trung tâm và từng dự án, gom các chỗ lệch theo gốc, cho biết số nào tin được. Lệch chắc thì tự thành việc chờ bạn duyệt, mỗi gốc một việc, nhiều nhất 5 việc một ngày. [màn: kiem-so; dự án: trung-tam]
 - Việc chờ làm có ngăn Chưa ai làm: việc đã giao quá 15 phút không có dấu vết nào, hoặc im quá 3 giờ. Một nút đưa các việc đó về Sẵn sàng giao, CRM không tự giao lại. [màn: phong-lap-trinh; dự án: trung-tam]

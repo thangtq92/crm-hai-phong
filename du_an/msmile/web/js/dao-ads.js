@@ -122,8 +122,8 @@
     },
   });
   async function traCuu(host, q, the) {
-      let k = DS.some(x => x[0] === q.ky) ? q.ky : ''; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = '';
-      const [tu, den] = k === 'chon' ? [q.tu, q.den] : k === 'truoc' ? ky.khoang(k) : ['', ''];
+      let k = DS.some(x => x[0] === q.ky) || ky.RIENG[q.ky] ? q.ky : ''; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = '';
+      const [tu, den] = k === 'chon' ? [q.tu, q.den] : k === 'truoc' || ky.RIENG[k] ? ky.khoang(k) : ['', ''];
       const [d] = await Promise.all([api.get('/api/ads/dao', tu ? { tu, den } : k ? { ky: k } : {}), App.co('ms_camp') && DK.tai()]); el = host;
       const co = (ds, v, md) => ds.some(x => x[0] === v) ? v : md, o = String(q.o || '').split('~');
       S = { xem: co(XEM, q.xem, 'camp'), tt: co(TT, q.tt, 'het'), viec: THU.includes(q.viec) ? q.viec : '', xep: co(COT, q.xep, 'viec'), xuoi: q.xuoi === '1', tim: q.tim || '', o: o.length > 1 && XEM.some(x => x[0] === o[0]) ? [o[0], o.slice(1).join('~')] : null };
@@ -133,7 +133,7 @@
       if (!d.co_du_lieu) return ve(el, html`<div class="dau"><h1>Tăng, tắt, lên camp</h1>${the}</div>${App.ads.chuaCo}`);
       doc(d); const t = d.tong, am = t.hoa_hong < 0;
       ve(el, html`<div class="dau"><div><h1>Tăng, tắt, lên camp</h1><p class="mo">${ky.chu(d.tu, d.den)}. Số đủ tới ${fmt.ngay(d.ngay_du)}${d.nap_luc ? `, nạp lúc ${fmt.gio(d.nap_luc)}` : ''}</p></div>
-          ${the}</div>${thanhKy(k || '7', d.tu, d.den, { ds: ['nay', 'qua', '3', '7', '30', 'thang', 'truoc'], toiDa: TOI_DA })}
+          ${the}</div>${thanhKy(k || '7', d.tu, d.den, { ds: ['nay', 'qua', ...Object.keys(ky.RIENG), '3', '7', '30', 'thang', 'truoc'], toiDa: TOI_DA })}
         ${k === 'nay' || (k === 'qua' && d.ngay_du < d.den) ? html`<p class="nhac">${icon('dong_ho')}<span>${k === 'nay' ? 'Hôm nay' : 'Hôm qua'} chưa đủ số, đơn còn về thêm. Chỉ để theo dõi, chưa nên tăng hay tắt theo số này.</span></p>` : ''}${d.thieu_id ? html`<p class="nhac vang">${icon('canh')}<span>Trước 09/12/2026 nhiều đơn chưa ghi ID quảng cáo, nên camp chạy những ngày đó trông xấu hơn thật.</span></p>` : ''}
         <div class="dai-so">${oSo({ ten: 'Tiền chi', so: MS.tienThe(t.chi || 0), phu: 'Mọi camp, kể cả đã tắt' })}${oSo({ ten: 'Doanh thu từ quảng cáo', so: MS.tienThe(t.dt || 0), phu: `${so(t.don || 0)} đơn đã chốt có gắn camp` })}${oSo({ ten: 'ROAS', so: rs(t.roas), phu: `Hòa vốn ${rs(d.hoa_von)}, tốt từ ${rs(d.nguong.tot)}` })}${oSo({ ten: 'Hoa hồng ước tính', so: html`<span class="${am && !d.thieu_id ? 'kd-xau' : am ? '' : 'kd-tot'}">${fmt.tien(t.hoa_hong || 0)}</span>`, phu: am ? d.thieu_id ? 'Chưa đủ ID đơn để kết luận' : 'Đang lỗ' : 'Đang lãi, chưa trừ đơn hoàn' })}</div>
         <div class="loc ta-loc"><div class="tab" role="group" aria-label="Xem theo">${XEM.map(([i, c]) => html`<button type="button" data-xem="${i}">${c}</button>`)}</div><div class="tab" role="group" aria-label="Trạng thái camp" data-nhom-tt>${TT.map(([i, c]) => html`<button type="button" data-tt="${i}">${c}</button>`)}</div>
