@@ -2,7 +2,7 @@
 import calendar
 import re
 
-from . import du_an, ho_so, ngay_dau, nhip_chung, phieu_giam, quyen, rules, sao_luu
+from . import du_an, ho_so, ngay_dau, nhip_chung, nhom_khach, phieu_giam, quyen, rules, sao_luu
 from .core import (Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, ngay_vn, one, phien_ban_cai_dat, route, rows,
                    sua)
 from .quyen import MAN_KHACH
@@ -106,7 +106,8 @@ MUC = {'can_lam': ('qua_han', 'hom_nay'), 'qua_han': ('qua_han',), 'sap_toi': ('
 
 def _man_viec(x):
     """Một trang việc đã xếp thứ tự nên làm trước, kèm số đếm đủ theo ngày và loại (không phụ thuộc trang, loại đang lọc)."""
-    muc, loai = x.q['muc'], x.q.get('kind') or ''
+    du_an.luat()  # dự án tự khai nhóm khách khi nạp luật
+    muc, loai, nhom = x.q['muc'], x.q.get('kind') or '', nhom_khach.lay(x.q.get('nhom'))
     if muc not in MUC:
         raise Loi('Mục việc không hợp lệ')
     nay, gio = hom_nay(), bay_gio()[11:16]
@@ -131,26 +132,36 @@ def _man_viec(x):
     for r in x.db.execute('SELECT t.kind,COUNT(*) n' + BANG + ' AND '.join(dk_xong) + ' GROUP BY 1', [*a, nay]):
         so['xong'][r['kind']] = r['n']
 
-    tong = sum(n for k in MUC[muc] for loai_, n in so[k].items() if loai in ('', loai_))
+    NGAY = {'can_lam': ('t.due<=?', [nay]), 'qua_han': ('t.due<?', [nay]), 'sap_toi': ('t.due>? AND t.due<=?', [nay, cong_ngay(nay, 3)])}
+    goc, ngay_dk, ts = (dk_xong, '1', []) if muc == 'xong' else ([*dk, "t.status='cho'"], *NGAY[muc])
+    a_goc = [*a, nay] if muc == 'xong' else a
+    nhom_kh = nhom_khach.dem(x.db, BANG, goc, a_goc, muc, ngay_dk, ts)
+    dk, a = [*goc, nhom_khach.dk_ngay(nhom, muc, ngay_dk) if nhom else ngay_dk], [*a_goc, *ts]
+    if loai:
+        dk, a = [*dk, 't.kind=?'], [*a, loai]
+    if nhom:
+        dk.append(nhom['dk'](nay))
+        uu_so = dict(x.db.execute(f'SELECT {uu} uu,COUNT(*)' + BANG + ' AND '.join(dk) + ' GROUP BY 1', a).fetchall())
+        tong = sum(uu_so.values())
+    else:
+        tong = sum(n for k in MUC[muc] for loai_, n in so[k].items() if loai in ('', loai_))
     moi = doc_int(x.q.get('moi_trang') or 20, 'Số dòng', 1, 200)
     trang = min(doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), max(1, -(-tong // moi)))  # vừa làm xong việc cuối của trang cuối thì lùi về trang trước
     if muc == 'xong':
-        dk, a, xep = dk_xong, [*a, nay], 't.done_at DESC,t.id DESC'
+        xep = 't.done_at DESC,t.id DESC'
     else:
-        ngay_dk, ts = {'can_lam': ('t.due<=?', [nay]), 'qua_han': ('t.due<?', [nay]), 'sap_toi': ('t.due>? AND t.due<=?', [nay, cong_ngay(nay, 3)])}[muc]
-        dk, a = [*dk, "t.status='cho'", ngay_dk], [*a, *ts]
         xep = "t.due,t.gio='',t.gio,t.id"
         if muc != 'sap_toi':
             xep = "CASE uu WHEN 'den_gio' THEN 0 WHEN 'su_co' THEN 1 WHEN 'qua_han' THEN 2 ELSE 3 END,CASE muc WHEN 'Nặng' THEN 0 WHEN 'Vừa' THEN 1 ELSE 2 END," + xep
-    if loai:
-        dk, a = [*dk, 't.kind=?'], [*a, loai]
-    ds = rows(x.db.execute(f'{COT},{uu} uu' + BANG + ' AND '.join(dk) + f' ORDER BY {xep} LIMIT {moi} OFFSET {(trang - 1) * moi}', a)) if tong else []
+    ds = rows(x.db.execute(f'{COT},{uu} uu{nhom_khach.cot(nay)}' + BANG + ' AND '.join(dk) + f' ORDER BY {xep} LIMIT {moi} OFFSET {(trang - 1) * moi}', a)) if tong else []
     for v in ds:
         ho_so.tach(v)
+        if 'nhom_kh' in v:
+            v['nhom_kh'] = v['nhom_kh'].split(',')[:-1]
     n = None if ai in (None, '', 'ql') else doc_int(ai, 'Người phụ trách')
     s, ac = quyen.loc_quan_ly(x.db, 'c.owner_id') if ai == 'ql' else ('', [])
     dc, ac = (f' AND {s}' if s else '', ac) if n is None else (' AND c.owner_id=?', [n]) if n else (' AND c.owner_id IS NULL', [])
-    return {'ds': ds, 'tong': tong, 'trang': trang, 'so': so, 'uu': uu_so, 'qua_nv': sorted(qua_nv.values(), key=lambda v: -v['n']),
+    return {'ds': ds, 'tong': tong, 'trang': trang, 'so': so, 'uu': uu_so, **({'nhom_kh': nhom_kh} if nhom_kh else {}), 'qua_nv': sorted(qua_nv.values(), key=lambda v: -v['n']),
             'chua_lich': x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {rules.CHUA_LICH}{dc}', ac).fetchone()[0],
             'chua_giao': x.db.execute('SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0').fetchone()[0] if x.co('khach_giao') else 0,
             'sao_luu_loi': sao_luu.loi_gan_nhat if x.co('cd_du_lieu') else ''}

@@ -53,7 +53,7 @@ def thang(db, den):
     """Doanh số từ đầu tháng của ngày den. tron: các ngày đã trọn so với đúng từng ấy ngày của tháng trước, để hôm nay đang dở không thành giảm.
     uoc: cả tháng theo nhịp các ngày đã trọn, chưa đủ NGAY_DU_NHIP ngày thì None."""
     luat, dau, nay = du_an.luat(), den[:8] + '01', hom_nay()
-    cong = lambda a, b: [sum(n[k] for n in luat.so_ngay(db, a, b, ca_mau=True)['ngay'].values()) for k in ('doanh_so', 'don_moi')]  # noqa: E731
+    cong = lambda a, b: [sum(n[k] for n in luat.so_ngay(db=db, tu=a, den=b, ca_mau=True)['ngay'].values()) for k in ('doanh_so', 'don_moi')]  # noqa: E731
     cuoi_truoc = cong_ngay(dau, -1)
     tien, don = cong(dau, den)
     so = calendar.monthrange(int(den[:4]), int(den[5:7]))[1]

@@ -33,6 +33,7 @@ Bài kiểm chạy bằng `KIEM_DU_AN=<mã> python3 -X utf8 -B loi/kiem_tra.py <
 | Ngày đầu, tuần đầu của công ty thuê | `loi/crm/api_ngay_dau.py`, `loi/crm/ngay_dau.py`, `loi/crm/tuan_dau.py` | `ngay_dau` |
 | Dữ liệu mẫu, xóa mẫu, số không gồm mẫu | `loi/crm/mau_kho.py`, `loi/crm/api_mau.py`, `loi/crm/luat.py` | `xoa_mau_an_toan`, `so_that` |
 | Sổ thử nghiệm quảng cáo (Msmile) | `du_an/msmile/so_thu_qc.py`, `du_an/msmile/api_so_thu_qc.py` | `du_an/msmile/kiem/kiem_so_thu_qc.py` |
+| Nhóm khách ở Việc hôm nay | `loi/crm/nhom_khach.py`, cách xếp của Msmile: `du_an/msmile/nhom_khach.py`, màn: `loi/web/js/viec.js` | `du_an/msmile/kiem/kiem_nhom_khach.py` |
 | Chênh lệch giảm giá so với quy định (Msmile) | `du_an/msmile/chenh_giam.py`, `du_an/msmile/web/js/doi-hang.js` | `du_an/msmile/kiem/kiem_luoi.py` |
 | Quảng cáo, lãi thật | `loi/crm/marketing.py`, `loi/crm/lai_don.py` | `marketing`, `lai_that` |
 | Dự án Dịch vụ: kế hoạch, duyệt hai bên, thu tiền | `loi/crm/dich_vu.py`, `loi/crm/dv_quyen.py` | `dich_vu`, `dv_nhieu_tang`, `dv_roadmap`, `dv_thu_tien` |
