@@ -66,21 +66,23 @@ def _cong_ty(x, tu, den):
 
 
 def _cong_cua(u):
-    """Công tháng này và chuỗi ngày đi làm đúng giờ của mình. Không phải chấm công thì None."""
+    """Công tháng này và chuỗi ngày đi làm đúng giờ của mình. Không phải chấm công thì None.
+    cong, chuan: công hưởng lương trên công chuẩn của cả tháng, cùng nghĩa và cùng số với Bảng công."""
     n, nay = N.cua(u), N.nay()
     if not n or not n['cham'] or not N.dang_lam(n, nay):
         return None
-    ngay = N.tinh([n], _cong(nay, -45), nay).get(n['id'], {})
+    tu, den = N.dau_cuoi(nay[:7])
+    ngay = N.tinh([n], min(tu, _cong(nay, -45)), den).get(n['id'], {})
     thang = {k: v for k, v in ngay.items() if k[:7] == nay[:7]}
     t, chuoi = N.tong(thang), 0
     for k in sorted(ngay, reverse=True):
         v = ngay[k]
-        if v['tt'] in ('nghi', 'le', 'nghi_don', 'sau') or k == nay and not v['vao']:
+        if k > nay or v['tt'] in ('nghi', 'le', 'nghi_don', 'sau') or k == nay and not v['vao']:
             continue
         if v['muon'] or v['vang'] or not v['vao']:
             break
         chuoi += 1
-    return {'cong': round(t['cong'], 1), 'chuan': round(N.chuan(n, nay[:8] + '01', nay), 1), 'muon': t['lan_muon'], 'gio': round(t['lam'] / 60), 'chuoi': chuoi}
+    return {'cong': round(t['luong'], 2), 'chuan': round(N.chuan(n, tu, den), 2), 'muon': t['lan_muon'], 'gio': round(t['lam'] / 60), 'chuoi': chuoi}
 
 
 @route('GET', '/tt/api/trang-toi')
