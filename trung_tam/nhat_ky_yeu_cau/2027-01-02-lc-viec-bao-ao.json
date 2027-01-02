@@ -510,9 +510,9 @@
   "id": "lc-0201-viec-web-treo",
   "luc": "2027-01-02T12:53",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Những việc sửa web này đang diễn ra ntn, sao còn treo lâu thế",
-  "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Kiểm độc lập đạt sau một vòng trả lại 6 lỗi, chờ lên ở bản 15.7.",
+  "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Kiểm độc lập đạt sau một vòng trả lại 6 lỗi. Đã lên trang chính ở bản 15.7 lúc 17:31.",
   "loai_vd": "loi",
   "van_de": "Lượt sửa đầu làm hỏng nút Nạp vào Kế hoạch, bài kiểm dv_web_do bắt được và đã sửa. Chưa đọc được tình trạng 36 việc trên trang chính.",
   "giai_phap": "Chỉ đánh dấu tích khi hạng mục thật đã Xong. Chủ dự án chọn người nhận từng nhóm việc.",
@@ -532,10 +532,10 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T17:31"
    }
   ],
-  "xong_luc": "",
+  "xong_luc": "2027-01-02T17:31",
   "agent": [
    {
     "ma": "lap-trinh-man",
@@ -833,9 +833,9 @@
   "id": "lc-0201-luong-cong-khop",
   "luc": "2027-01-02T12:12",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Số lương, công, phép giữa các màn phải đúng và khớp, chỗ sai phải chỉ rõ nguồn và cách sửa",
-  "ket_qua": "Khoản thưởng, tạm ứng không còn rơi khỏi bảng lương. Người thiếu trong bảng công đã chốt được báo và chặn trình. Công tháng này bằng Bảng công. Hạ số phép làm âm thì hỏi lại. Lương và số phép từng người bằng nhau trước và sau trên dữ liệu dựng.",
+  "ket_qua": "Khoản thưởng, tạm ứng không còn rơi khỏi bảng lương. Người thiếu trong bảng công đã chốt được báo và chặn trình. Công tháng này bằng Bảng công. Hạ số phép làm âm thì hỏi lại. Lương và số phép từng người bằng nhau trước và sau trên dữ liệu dựng. Đã lên trang chính ở bản 15.7 lúc 17:31.",
   "loai_vd": "loi",
   "van_de": "Người kiểm trả lại một vòng vì một đường làm rơi khoản thưởng và một nhãn sai. Vòng hai tìm thêm lỗi có từ trước: đổi ngày vào làm thì khoản biến mất không báo.",
   "giai_phap": "Còn khoản mà không có trong bảng lương thì chặn trình và nói còn khoản gì. Ba chỗ chủ dự án dặn chưa sửa thì giữ nguyên.",
@@ -851,10 +851,10 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T17:31"
    }
   ],
-  "xong_luc": "",
+  "xong_luc": "2027-01-02T17:31",
   "agent": [
    {
     "ma": "lap-trinh-may",
@@ -885,6 +885,67 @@
     "Kiểm độc lập đạt"
    ],
    "vi_du": "Thêm thưởng rồi đổi ngày vào làm sang tháng sau: Bảng lương báo còn 1 khoản thưởng, chưa cho trình."
+  }
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-diem-danh-khong-bat-buoc",
+  "luc": "2027-01-02T17:18",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Việc điểm danh cần check lại theo quy trình. Không bắt buộc điểm danh đầu ca, do ngày nghỉ hoặc ngoài giờ nhân viên muốn vào và không cần điểm danh. Trong giờ hành chính các ngày đi làm, dùng phần mềm được 20 phút thì cảnh báo cần điểm danh, có nút không điểm danh hoặc tắt thông báo là được.",
+  "ket_qua": "Đã tìm ra nguồn: cài đặt Phải bấm Bắt đầu mới dùng CRM che màn mọi ngày từ 05:00, cả Chủ nhật, ngày lễ, ngoài giờ. Đang sửa thành nhắc nhẹ sau 20 phút dùng trong giờ làm.",
+  "loai_vd": "",
+  "van_de": "Luật cũ làm theo quy định ngày 27/12/2026, nay chủ dự án đổi.",
+  "giai_phap": "Bỏ che màn. Chỉ nhắc trong giờ làm của ngày có ca, có nút Hôm nay không điểm danh và đóng được.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguồn",
+    "luc": "2027-01-02T17:20"
+   },
+   {
+    "ten": "Sửa và viết phép kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [],
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Không có.",
+  "phieu": {
+   "muc_tieu": "Nhân viên vào CRM lúc nào cũng dùng được ngay, trong giờ làm mà quên điểm danh thì được nhắc nhẹ.",
+   "pham_vi": "Hộp Bắt đầu làm việc ở Trung tâm và mọi dự án, màn Chấm công, Cài đặt, thông báo nhắc ca.",
+   "phai": [
+    "Không che màn khi chưa điểm danh",
+    "Trong giờ làm của ngày có ca, dùng đủ 20 phút mới nhắc",
+    "Có nút Hôm nay không điểm danh và đóng được",
+    "Ngày nghỉ, lễ, ngoài giờ, nghỉ trưa, có đơn nghỉ thì không nhắc"
+   ],
+   "khong": [
+    "Không đổi cách tính công, lương, trễ, vắng",
+    "Không tự ghi giờ vào thay người dùng"
+   ],
+   "xong": [
+    "Phép kiểm đạt các ca trên",
+    "Bấm thử ở 1280 và 390",
+    "Kiểm độc lập đạt"
+   ],
+   "vi_du": "Chủ nhật mở CRM: vào thẳng, không hỏi. Thứ Hai dùng từ 08:30 tới 08:50 chưa điểm danh: hiện nhắc, bấm Hôm nay không điểm danh thì cả ngày không nhắc nữa."
   }
  }
 ]
