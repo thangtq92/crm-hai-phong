@@ -405,7 +405,7 @@ const dsNguoi = gt => [...App.meta.users.filter(u => u.active || String(u.id) ==
         /* Đơn chờ giao đang ở bước nào bên POS Cake, mọi ngày. Chỉ hiện bước có đơn */
         const buoc = canLam.buoc || [];
         ve($('.don-cho', el), !buoc.length || loc.rui_ro || !(loc.status === 'cho' || /^buoc_/.test(loc.loc)) ? '' : html`<b>Đang ở bước</b><div class="tab" role="group" aria-label="Đơn chờ giao theo bước ở POS Cake, mọi ngày">${buoc.map(b => html`<button type="button" data-buoc="buoc_${b.ma}" aria-pressed="${String(loc.loc === `buoc_${b.ma}`)}" title="${b.lau ? `${b.lau} đơn đứng ở bước này từ ${DUNG_LAU} ngày` : 'Đơn mọi ngày. Bấm để lọc'}">${b.ten} ${dem(b.so)}${b.lau ? html` <span class="qua-han">${fmt.so(b.lau)} đứng lâu</span>` : ''}</button>`)}</div>`);
-        ve($('.don-chay', el), ['', ...Object.keys(MUC)].map(t => oChay(t, t ? MUC[t][0] : 'Tất cả', t ? d.muc[t] : tatCa, tatCa, loc.loc !== 'de_so' && loc.status === t, GIAI_MUC[t] || 'Mọi đơn, mọi mục', html`data-tt="${t}"`)).concat(App.oDon ? App.oDon.ve() : [],
+        ve($('.don-chay', el), ['', ...Object.keys(MUC)].map(t => oChay(t, t ? MUC[t][0] : 'Tất cả', t ? d.muc[t] : tatCa, tatCa, loc.loc !== 'de_so' && loc.status === t, GIAI_MUC[t] || 'Mọi đơn, mọi mục', html`data-tt="${t}"`)).concat(App.oDon ? App.oDon.ve($('.don-chay', el)) : [],
           d.de_so != null ? oChay('de_so', 'Để lại số', d.de_so, 0, loc.loc === 'de_so', 'Khách để lại số mà chưa mua: đơn ở POS Cake chưa có sản phẩm, đang chờ hoặc đã hủy', html`data-de-so`) : []));
         App.oDon?.tai($('.don-chay', el), thamSo()); /* ô riêng của dự án, đứng sau ô Đã hủy, tự lấy số */
         /* Điện thoại: tab đang chọn nằm khuất thì cuộn tới */

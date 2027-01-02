@@ -55,4 +55,6 @@ Dự án có quy định giảm giá theo số bộ thì màn Đơn hàng có ô
 
 Ví dụ một bộ giá gốc 675.000đ, quy định giảm 5% thì bán 641.000đ. Sale bán 608.000đ thì đơn đó chênh 33.000đ.
 
+Giá gốc là giá cao hơn giữa giá ghi trong đơn và giá ở màn Sản phẩm. Gõ thẳng 608.000đ vào đơn mà không ghi ở ô Giảm giá thì vẫn tính chênh 33.000đ. Vừa tăng giá ở màn Sản phẩm thì đơn bán theo giá cũ cũng bị tính là bán thấp, xem dòng [[Đơn ghi giá món thấp hơn danh mục]] trong hộp chi tiết để soát.
+
 Quà tặng và món không phải bộ thì không được đếm là bộ. Đơn còn món chưa khớp mã thì chưa so được, hộp chi tiết ghi rõ có mấy đơn như vậy.

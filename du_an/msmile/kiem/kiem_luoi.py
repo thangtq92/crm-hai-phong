@@ -269,6 +269,10 @@ don(9006, 702, 775000, 77500, [('BD1', 1, 675000, 0), ('LOT', 1, 100000, 0)])   
 don(9007, 702, 1000000, 0, [('BD1', 1, 1000000, 0)], ud=150000)                         # giảm qua combo cũng là giảm: 100.000
 don(9008, 702, 675000, 300000, [('BD1', 1, 675000, 0)], so=2)                           # còn món chưa khớp mã
 don(9009, 702, 100000, 50000, [('LOT', 1, 100000, 0)])                                  # không có bộ
+db.execute("INSERT OR REPLACE INTO san_pham(ma,ten,gia,gia_duyet) VALUES('BD971','BD971',675000,1),('BD972','BD972',655000,1),('BD973','BD973',900000,0)")
+don(9012, 702, 608000, 0, [('BD971', 1, 608000, 0)])                                    # gõ thẳng giá đã giảm: 33.000
+don(9013, 702, 1130500, 0, [('BD971', 1, 573000, 0), ('BD972', 1, 557500, 0)])          # gõ gộp -15%: 1.197.000 - 1.130.500 = 66.500
+don(9014, 702, 675000, 34000, [('BD973', 1, 675000, 0)])                                # giá danh mục chưa duyệt thì không dùng
 don(9010, 702, 675000, 300000, [('BD1', 1, 675000, 0)], st='Hủy đơn')
 don(9011, 702, 675000, 300000, [('BD1', 1, 675000, 0)], loai='Đổi')
 db.commit()""")
@@ -276,7 +280,7 @@ db.commit()""")
     duong, mot = '/api/don/chenh_giam', f'tu={ngay}&den={ngay}'
     st, d = goi('quanly', f'{duong}?{mot}')
     man = goi('quanly', f'/api/don?{mot}')[1]
-    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo')] == [33000 + 135000 + 38500 + 100000, 4, 7, 1, 1], d)
+    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo', 'thap')] == [33000 + 135000 + 38500 + 100000 + 33000 + 66500, 6, 10, 1, 1, 2], d)
     ok('chênh giảm giá: doanh số bằng Doanh thu của màn, tỷ lệ đúng công thức', d['doanh_so'] == man['tinh']['doanh_thu'] > 0 and d['tl'] == round(d['tien'] / d['doanh_so'] * 100, 1) and d['canh'] is False, (d, man['tinh']))
     ok('chênh giảm giá: bấm ô trạng thái, ô Để lại số thì số giữ nguyên như các ô cạnh', all(goi('quanly', f'{duong}?{mot}&{k}')[1] == d for k in ('status=huy', 'status=cho', 'loc=de_so')))
     ok('chênh giảm giá: lọc theo mã, theo sale thì tính đúng phần đó', goi('quanly', f'{duong}?{mot}&ma_sp=LOT')[1]['tien'] == 38500 and goi('quanly', f'{duong}?{mot}&owner=2')[1]['tien'] == 33000)

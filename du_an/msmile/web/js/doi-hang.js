@@ -8,32 +8,34 @@
   App.viecDon = (d, xong) => d.status === 'Giao thành công' && App.co('don_tao') ? [{ ten: 'Đổi size, đổi hàng', gon: 'Đổi hàng', icon: 'lap', chan: true, lam: () => App.doiHang(d, xong) }] : [];
 
   /* Ô Chênh lệch giảm giá ở màn Đơn hàng: sale bán thấp hơn giá quy định bao nhiêu phần trăm doanh số. Theo đúng bộ lọc đang xem, tự lấy số sau danh sách.
-     so: {khoa: bộ lọc, d: kết quả hoặc null khi lỗi}; đổi bộ lọc thì hiện dấu chờ, không để số của bộ lọc cũ */
-  let so = {}, luot = 0;
+     Mỗi lần mở màn giữ số riêng theo hàng ô (cho), để câu trả lời chậm của lần mở trước không đè lên.
+     so: {khoa: bộ lọc, d: kết quả, null khi lỗi, undefined khi đang tính}; đổi bộ lọc thì hiện dấu chờ, không để số của bộ lọc cũ */
+  const nhoO = new WeakMap();
   const pt = n => `${n.toLocaleString('vi-VN')}%`;
   const chuMuc = d => d.muc.map(([tu, giam], i) => { const den = d.muc[i + 1]?.[0] - 1; return [!den ? `Từ ${tu} bộ` : den > tu ? `${tu} đến ${den} bộ` : `${tu} bộ`, giam]; });
-  const o = () => {
+  const o = (so = {}) => {
     const d = so.d, co = d && d.tl != null, giai = so.d === undefined ? 'Đang tính' : !d ? 'Chưa tải được, bấm để thử lại' : !co ? 'Chưa có đơn nào đủ dữ liệu để so'
       : `${d.canh ? 'Cảnh báo: đã' : 'Chưa'} tới mức ${d.canh_bao}%. Giảm quá quy định ${fmt.tien(d.tien)} trên doanh số ${fmt.tien(d.doanh_so)}. Bấm để xem cách tính`;
     return html`<button type="button" class="o-chenh tm-${co && d.canh ? 'do canh' : 'la'} ${co ? '' : 'khong'}" data-chenh title="${giai}"><i>${icon(co && d.canh ? 'canh' : 'tien')}</i><b class="so">${co ? pt(d.tl) : so.d === undefined ? '…' : '–'}</b><span>Chênh lệch giảm giá</span><em style="--c:${co ? Math.min(100, d.tl / d.toi_da * 100).toFixed(1) : 0}%"></em></button>`;
   };
   const xemChenh = d => App.modal({
     tieuDe: 'Chênh lệch giảm giá', rong: 'nho', than: html`<div class="chenh-hop">
-      ${d.tl == null ? html`<p>Chưa có đơn nào đủ dữ liệu để so trong bộ lọc đang xem.</p>` : html`<p class="chenh-so ${d.canh ? 'do' : ''}"><b>${pt(d.tl)}</b> ${d.canh ? `Đã tới mức cảnh báo ${d.canh_bao}%` : `Dưới mức cảnh báo ${d.canh_bao}%`}, mức cho phép là dưới ${d.toi_da}%</p>`}
+      ${d.tl == null ? html`<p>Chưa có đơn nào đủ dữ liệu để so trong bộ lọc đang xem.</p>` : html`<p class="chenh-so ${d.canh ? 'do' : ''}"><b>${pt(d.tl)}</b> ${d.tl >= d.toi_da ? 'Đã vượt mức cho phép' : d.canh ? `Đã tới mức cảnh báo ${d.canh_bao}%` : `Dưới mức cảnh báo ${d.canh_bao}%`}, mức cho phép là dưới ${d.toi_da}%</p>`}
       <dl><dt>Tiền giảm quá quy định</dt><dd>${fmt.tien(d.tien)}</dd><dt>Doanh số chốt</dt><dd>${fmt.tien(d.doanh_so)}</dd><dt>Đơn giảm quá quy định</dt><dd>${fmt.so(d.don)} trên ${fmt.so(d.xet)} đơn đã so</dd>
-        ${d.chua_ro ? html`<dt>Đơn chưa so được</dt><dd>${fmt.so(d.chua_ro)}</dd>` : ''}${d.khong_bo ? html`<dt>Đơn không có bộ nào</dt><dd>${fmt.so(d.khong_bo)}</dd>` : ''}</dl>
+        ${d.thap ? html`<dt>Đơn ghi giá món thấp hơn danh mục</dt><dd>${fmt.so(d.thap)}</dd>` : ''}${d.chua_ro ? html`<dt>Đơn chưa so được</dt><dd>${fmt.so(d.chua_ro)}</dd>` : ''}${d.khong_bo ? html`<dt>Đơn không có bộ nào</dt><dd>${fmt.so(d.khong_bo)}</dd>` : ''}</dl>
       <h3>Quy định giảm giá</h3><dl>${chuMuc(d).map(([ten, giam]) => html`<dt>${ten}</dt><dd>${giam}%</dd>`)}</dl>
-      <p class="mo">Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã.' : ''}</p></div>`,
+      <p class="mo">Tính theo bộ lọc đang xem, không theo ô trạng thái đang bấm. Giá gốc là giá cao hơn giữa giá trong đơn và giá ở Sản phẩm. Chỉ đếm mã BD là bộ, không đếm quà tặng. Đơn hủy, đơn hoàn và đơn đổi hàng không so.${d.chua_ro ? ' Đơn chưa so được là đơn thiếu tiền hàng hoặc còn món chưa khớp mã. Các đơn này có trong doanh số mà chưa có tiền chênh, nên tỷ lệ thật có thể cao hơn.' : ''}</p></div>`,
   });
   App.oDon = {
-    ve: o,
+    ve: cho => o(nhoO.get(cho)),
     tai: async (cho, q) => {
-      if (!cho.dataset.ganChenh) { cho.dataset.ganChenh = 1; on(cho, 'click', '[data-chenh]', () => { if (so.d) xemChenh(so.d); else so.lai?.(); }); }
-      const { status: _, trang: _t, ...loc } = q, khoa = JSON.stringify(loc), l = ++luot, hien = () => { const b = $('[data-chenh]', cho); if (b) b.outerHTML = String(o()); };
-      if (so.khoa !== khoa) { so = { khoa }; hien(); }
+      const { status: _, trang: _t, ...loc } = q, khoa = JSON.stringify(loc), hien = () => { const b = $('[data-chenh]', cho), dung = b && b === document.activeElement; if (b) b.outerHTML = String(o(nhoO.get(cho))); if (dung) $('[data-chenh]', cho).focus({ preventScroll: true }); };
+      if (!nhoO.has(cho)) on(cho, 'click', '[data-chenh]', () => { const s = nhoO.get(cho); if (s.d) xemChenh(s.d); else if (s.d === null) App.oDon.tai(cho, s.q); });
+      const cu = nhoO.get(cho), so = { khoa, q, d: cu?.khoa === khoa && cu.d ? cu.d : undefined };
+      nhoO.set(cho, so); hien();
       let d = null; try { d = await api.get('/api/don/chenh_giam', loc); } catch { /* ô hiện dấu gạch, bấm để thử lại */ }
-      if (l !== luot) return;
-      so = { khoa, d, lai: () => App.oDon.tai(cho, q) }; hien();
+      if (nhoO.get(cho) !== so) return;
+      so.d = d; hien();
     },
   };
 

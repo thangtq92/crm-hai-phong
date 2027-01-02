@@ -1,7 +1,9 @@
 """Chênh lệch giảm giá: sale bán thấp hơn giá theo quy định của Msmile bao nhiêu, so với doanh số chốt.
 
 Quy định chủ dự án giao ngày 02/01/2027: đếm số bộ (mã BD, không kể quà tặng), ra một mức giảm, áp lên tiền hàng cả đơn kể cả món không phải bộ.
-Ví dụ 1 bộ 675.000đ: quy định giảm 5% còn 641.000đ. Bán 608.000đ thì chênh 33.000đ. Bán bằng hoặc cao hơn giá quy định thì chênh 0đ."""
+Ví dụ 1 bộ 675.000đ: quy định giảm 5% còn 641.000đ. Bán 608.000đ thì chênh 33.000đ. Bán bằng hoặc cao hơn giá quy định thì chênh 0đ.
+Giá gốc từng món là giá cao hơn giữa giá ghi trong đơn và giá đã duyệt ở danh mục Sản phẩm, vì người bán hay gõ thẳng giá đã giảm vào đơn.
+Danh mục giữ giá cao nhất trong các size và là giá hôm nay, nên đếm riêng số đơn phải lấy giá danh mục để người xem soát lại."""
 import json
 
 from crm import don_so
@@ -14,6 +16,7 @@ LAM_TRON = 1000  # giá bán làm tròn nghìn đồng, nên chênh dưới mộ
 
 # Tiền hàng trước mọi khoản giảm: subtotal đã trừ ưu đãi, combo của CRM (uu_dai_ct), nên cộng lại. discount gồm cả giảm theo từng món ở POS Cake
 _UU = "COALESCE((SELECT SUM(json_extract(value,'$.tien')) FROM json_each(COALESCE(NULLIF(g.uu_dai_ct,''),'[]'))),0)"
+_THIEU = """COALESCE((SELECT SUM(d.so_luong*(s.gia-d.gia)) FROM don_dong d JOIN san_pham s ON s.ma=d.ma AND s.gia_duyet=1 WHERE d.order_id=g.id AND d.tang=0 AND d.gia>0 AND s.gia>d.gia),0)"""
 _MON = 'SELECT COALESCE(SUM({}),0) FROM don_dong d WHERE d.order_id=g.id'
 
 
@@ -29,21 +32,22 @@ def chenh(goc, ban, so_bo):
 
 
 def _cong(db, dk, a, nhom, tre):
-    """{tien, don: số đơn giảm quá, xet, chua_ro, khong_bo} của các đơn bán thuộc nhom."""
+    """{tien, don: số đơn giảm quá, xet, chua_ro, khong_bo, thap: số đơn đã so có món ghi giá thấp hơn danh mục} của các đơn bán thuộc nhom."""
     dk, a = [*dk, '+o.nhom IN(SELECT value FROM json_each(?))', *(['o.han<?'] if tre else [])], [*a, json.dumps(nhom), *([hom_nay()] if tre else [])]
     nguon = don_so.bang(dk).replace('don_so o', 'don_so o JOIN orders g ON g.id=o.id', 1)
-    kq = dict(tien=0, don=0, xet=0, chua_ro=0, khong_bo=0)
-    for sau_uu, uu, giam, so_mon, mon, bo in db.execute(f"""SELECT g.subtotal, {_UU}, g.discount, g.so_luong, ({_MON.format('d.so_luong')}),
+    kq = dict(tien=0, don=0, xet=0, chua_ro=0, khong_bo=0, thap=0)
+    for sau_uu, uu, thieu, giam, so_mon, mon, bo in db.execute(f"""SELECT g.subtotal, {_UU}, {_THIEU}, g.discount, g.so_luong, ({_MON.format('d.so_luong')}),
           ({_MON.format("CASE WHEN d.tang=0 AND d.gia>0 AND d.ma LIKE 'BD%' THEN d.so_luong END")}) {nguon}""", a):
         if sau_uu + uu <= 0 or mon != so_mon:  # đơn cũ không có tiền hàng, hoặc còn món chưa khớp mã: đếm bộ sẽ sai
             kq['chua_ro'] += 1
         elif not bo:
             kq['khong_bo'] += 1
         else:
-            t = chenh(sau_uu + uu, sau_uu - giam, bo)
+            t = chenh(sau_uu + uu + thieu, sau_uu - giam, bo)
             kq['xet'] += 1
             kq['don'] += t > 0
             kq['tien'] += t
+            kq['thap'] += thieu > 0
     return kq
 
 

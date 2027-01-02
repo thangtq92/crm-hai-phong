@@ -12,3 +12,4 @@
 .don-chay .o-chenh.canh { border-color: var(--m); }
 @media (min-width: 861px) and (max-width: 1860px) { .don-chay:has(.o-chenh) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 .chenh-hop dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 12px 0; } .chenh-hop dd { margin: 0; text-align: right; font-weight: 600; } .chenh-so b { font-size: 26px; } .chenh-so.do { color: var(--do); }
+@media (min-width: 861px) { .don-chay .o-chenh span { white-space: normal; } }
