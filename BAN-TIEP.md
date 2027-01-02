@@ -1,4 +1,4 @@
-# 13.9: việc giao mà không ai làm thì hiện đúng là Chưa ai làm; lương, phép không đổi khi sửa ca sau chốt công; kèm 13.8 báo cáo nợ hàng, 13.6 màn Vận hành
+# 14.1: việc giao mà không ai làm thì hiện đúng là Chưa ai làm; lương, phép không đổi khi sửa ca sau chốt công; kèm 14.0 ô chênh lệch giảm giá, 13.9 nút Nhắn, 13.8 báo cáo nợ hàng, 13.6 màn Vận hành
 
 Cần hỏi: có. Bản này đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
@@ -9,6 +9,7 @@ Cần hỏi: có. Bản này đổi luật lương, phép và người nhận ti
 - Chốt công xong thì sửa ca không làm đổi lương của tháng đó nữa, kể cả khi lương chưa duyệt. [màn: bang-luong; dự án: trung-tam]
 - Đổi ca thì đơn nghỉ đang chờ và đã duyệt tự tính lại số công, phép còn lại đổi theo, mỗi người nhận một tin. Tháng đã chốt giữ nguyên. [màn: don-tu; dự án: trung-tam]
 - Tóm tắt buổi sáng: Giám đốc chỉ nhận số của dự án mình tham gia. Chưa tham gia dự án nào thì không nhận. [màn: cai-dat-ht; dự án: trung-tam]
+- Hồ sơ khách: nút Nhắn có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, bấm là mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. [màn: khach; dự án: msmile]
 - Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile, thezela]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
@@ -28,6 +29,7 @@ Cần hỏi: có. Bản này đổi luật lương, phép và người nhận ti
 - Tháng chốt công trước bản này chưa lưu lịch ca, nên lương tháng đó vẫn đổi nếu sửa ca trước khi duyệt lương.
 - Đơn nghỉ sáng và chiều cùng một ngày, sau đó đổi sang ca không nghỉ trưa, thì phép bị trừ hai công. Có từ trước, chưa sửa.
 - Nhánh của một phiên Claude không ghi mã việc thì CRM không biết phiên đó làm việc nào. Dòng Chưa ai làm có nhắc mở phiên xem trước khi đưa về.
+- Nút Nhắn mở Pancake mới thử bằng dữ liệu dựng. Lên rồi nên bấm thử một khách thật. Người mở phải đang đăng nhập Pancake và có quyền ở Page đó.
 - Báo cáo nợ hàng đếm mọi món trong đơn nợ, vì CRM chỉ đánh dấu nợ cho cả đơn. Mới thử với đơn dựng, lên rồi cần xem lại trên số thật.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
