@@ -72,7 +72,8 @@ class _TrungTam:
         if m == 'phieu-luong' and self.u['vai_he_thong'] == 'chu':
             return 'Tài khoản Chủ hệ thống không có phiếu lương riêng.' + (' Lương của mọi người xem ở màn Bảng lương.' if 'bang-luong' in self.co else '')
         if m == 'ho-so-toi' and self.ns['hr']:
-            return 'Tài khoản phụ trách nhân sự không có màn này. Hồ sơ của mọi người, kể cả của bạn, xem ở màn Nhân viên.'
+            ai = 'Tài khoản Chủ hệ thống' if self.u['vai_he_thong'] == 'chu' else 'Tài khoản phụ trách nhân sự'
+            return ai + ' không có màn này. Hồ sơ của mọi người, kể cả của bạn, xem ở màn Nhân viên.'
         return 'Tài khoản của bạn chưa gắn với hồ sơ nhân viên nào nên chưa có màn này, hỏi người phụ trách nhân sự.' if m in CAN_HO_SO and not self.ns['nv_id'] else ''
 
     def khu(self, m):

@@ -510,9 +510,9 @@
   "id": "lc-0201-viec-web-treo",
   "luc": "2027-01-02T12:53",
   "nhom": "sua_loi",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Những việc sửa web này đang diễn ra ntn, sao còn treo lâu thế",
-  "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Đang kiểm độc lập, chưa lên trang chính.",
+  "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Kiểm độc lập đạt sau một vòng trả lại 6 lỗi, chờ lên ở bản 15.7.",
   "loai_vd": "loi",
   "van_de": "Lượt sửa đầu làm hỏng nút Nạp vào Kế hoạch, bài kiểm dv_web_do bắt được và đã sửa. Chưa đọc được tình trạng 36 việc trên trang chính.",
   "giai_phap": "Chỉ đánh dấu tích khi hạng mục thật đã Xong. Chủ dự án chọn người nhận từng nhóm việc.",
@@ -528,7 +528,7 @@
    },
    {
     "ten": "Kiểm độc lập",
-    "luc": ""
+    "luc": "2027-01-02T17:10"
    },
    {
     "ten": "Lên Golive",
@@ -539,8 +539,13 @@
   "agent": [
    {
     "ma": "lap-trinh-man",
-    "viec": "Phiên lc tự sửa màn và phần đọc số",
-    "ket_qua": "dv_web_do đạt 47, hỏng 0 ở Vinalift và EIA"
+    "viec": "Sửa màn Website theo người kiểm",
+    "ket_qua": "dv_web_do 60/60, dv_web 104/104 ở hai dự án"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập hai vòng",
+    "ket_qua": "Đạt ở 11234cca, còn ba lỗi nhẹ"
    }
   ],
   "phat_sinh": "Không có.",

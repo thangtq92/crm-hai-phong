@@ -1,7 +1,11 @@
 """Màn Website, phần không đăng bài: chặn địa chỉ nội bộ, chữ thành HTML, bảng chấm, đo sức khỏe (cả khi trang chết), nạp kế hoạch mẫu. Website giả trên máy này."""
 import datetime as dt
+import json
+import os
 import re
+import shutil
 import socket
+import subprocess
 import time
 
 from kiem.dich_vu import sua_khai
@@ -144,7 +148,7 @@ def _ke_hoach(t, ok):
     ok('tệp kế hoạch mẫu đúng dạng, sáu đợt', not _mau_sai(dv_web_kh.mau()) and len(dv_web_kh.mau()) == 6, _mau_sai(dv_web_kh.mau()))
     d = ql.get('dv/web/ke-hoach')[1]['dot']
     ma = [v['ma'] for x in d for v in x['viec']]
-    ok('xem kế hoạch: chưa có việc nào', len(ma) >= 30 and not any(v['da_co'] for x in d for v in x['viec']) and ql.get('dv/web')[1]['ke_hoach'] == dict(tong=len(ma), da_co=0))
+    ok('xem kế hoạch: chưa có việc nào', len(ma) >= 30 and not any(v['da_co'] for x in d for v in x['viec']) and ql.get('dv/web')[1]['ke_hoach'] == dict(tong=len(ma), da_co=0, xong=0, chua_giao=0, tre=0, khach_tre=0))
     ok('nhân viên không nạp được', a.post('dv/web/ke-hoach', ma=ma[:1])[0] == 403)
     ok('mã lạ, sai dạng bị chặn', [ql.post('dv/web/ke-hoach', ma=m)[0] for m in (['la'], [], 'sao-luu', [1], None, [['x']])] == [400] * 6)
     n, gd = t.sql('SELECT COUNT(*) FROM dv_hm')[0][0], t.sql('SELECT COUNT(*) FROM dv_gd')[0][0]
@@ -153,8 +157,86 @@ def _ke_hoach(t, ok):
     ok('nạp lần hai không sinh trùng', ql.post('dv/web/ke-hoach', ma=ma)[1] == {'so': 0} and t.sql('SELECT COUNT(*) FROM dv_hm')[0][0] == n + len(ma) and t.sql('SELECT COUNT(*) FROM dv_gd')[0][0] == gd + 6)
     h = t.sql("SELECT h.id,h.mo_ta,h.xong_khi,h.nhom,h.khach_duyet,h.lam_id FROM dv_hm h JOIN dv_web_kh k ON k.doi_id=h.id WHERE k.ma='cap-nhat'")[0]
     ok('hạng mục có người, cách làm, thế nào là xong, cần duyệt', 'Phòng Công nghệ' in h[1] and 'chủ dự án duyệt' in h[1] and h[2] and h[3:] == ('Website', 0, None), h)
+    # Nạp rồi chưa phải là làm: màn phải nói đúng tình trạng thật của từng việc, không được báo như đã xong
+    so = lambda: ql.get('dv/web')[1]['ke_hoach']
+    mot = lambda m: next(v for x in ql.get('dv/web/ke-hoach')[1]['dot'] for v in x['viec'] if v['ma'] == m)
+    ok('vừa nạp: chưa việc nào xong, tất cả chưa giao ai', so() == dict(tong=len(ma), da_co=len(ma), xong=0, chua_giao=len(ma), tre=0, khach_tre=0) and mot('cap-nhat')['buoc'] == 'chua', so())
+    ids = [t.sql('SELECT doi_id FROM dv_web_kh WHERE ma=?', m)[0][0] for m in ma[:3]]
+    lam = t.sql('SELECT id FROM users WHERE active=1 LIMIT 1')[0][0]
+    t.sql("UPDATE dv_hm SET lam_id=?, han='2020-01-01' WHERE id=?", lam, ids[0])
+    t.sql('UPDATE dv_hm SET lam_id=?, tt=1 WHERE id=?', lam, ids[1])
+    t.sql("UPDATE dv_hm SET lam_ngoai='Đội ngoài', tt=3 WHERE id=?", ids[2])
+    ok('giao người, quá hạn, chờ duyệt, xong: đếm đúng', so() == dict(tong=len(ma), da_co=len(ma), xong=1, chua_giao=len(ma) - 3, tre=1, khach_tre=0), so())
+    ok('từng việc ghi đúng bước', [(mot(m)['buoc'], mot(m)['tre']) for m in ma[:3]] == [('lam', True), ('duyet', False), ('xong', False)], [mot(m) for m in ma[:3]])
+    _khop_ke_hoach(t, ok, so, mot, ma, lam)
     ql.post('dv/hm/bo', id=h[0])
     ok('bỏ hạng mục thì thêm lại được đúng một', ql.get('dv/web')[1]['ke_hoach']['da_co'] == len(ma) - 1 and ql.post('dv/web/ke-hoach', ma=ma)[1] == {'so': 1})
+
+
+def _khop_ke_hoach(t, ok, so, mot, ma, lam):
+    """Mọi tình trạng của một việc: số ở Website phải bằng số màn Kế hoạch đếm cho nhóm Website."""
+    dat = lambda m, cot, *a: t.sql(f'UPDATE dv_hm SET {cot} WHERE id=(SELECT doi_id FROM dv_web_kh WHERE ma=?)', *a, m)  # noqa: E731
+    cu = ma[3:10]
+    dat(cu[0], 'tt=1')  # chờ duyệt mà không còn người làm
+    dat(cu[1], "lam_id=?, tt=2, khach_han='2020-01-02'", lam)
+    dat(cu[2], "lam_id=?, ben='khach', han='2020-01-03'", lam)
+    dat(cu[3], "lam_id=?, hoan='chờ mùa sau'", lam)
+    dat(cu[4], "lam_id=?, vuong='thiếu ảnh'", lam)
+    dat(cu[5], "vuong='thiếu ảnh', han='2020-01-04'")  # chưa giao ai, đã trễ, đang vướng
+    dat(cu[6], 'lam_id=?, tt=2', lam)
+    v = {m: mot(m) for m in cu}
+    ok('chờ duyệt mà bỏ người làm vẫn là chờ duyệt', v[cu[0]]['buoc'] == 'duyet', v[cu[0]])
+    ok('chờ bên khách, hoãn, vướng ghi đúng', [(v[m]['buoc'], v[m].get('khach_tre'), v[m].get('hoan'), v[m].get('vuong')) for m in cu[1:]] ==
+       [('khach', True, False, False), ('khach', True, False, False), ('lam', False, True, False), ('lam', False, False, True), ('chua', False, False, True), ('khach', False, False, False)], v)
+    ok('chờ khách duyệt thì hạn là hạn khách trả lời', v[cu[1]]['han'] == '2020-01-02', v[cu[1]])
+    s, k = so(), t.ql.get('dv/hm', nhom='Website')[1]['so']
+    ok('chưa giao, trễ, khách trễ, xong bằng màn Kế hoạch', [s.get(x) for x in ('da_co', 'chua_giao', 'tre', 'khach_tre', 'xong')] == [k[x] for x in ('tong', 'chua', 'tre', 'khach_tre', 'xong')] and s['tre'] == s.get('khach_tre') == 2, (s, k))
+    mo = t.ql.get('dv/hm', nhom='Website', tt='chua')[1]
+    ok('nút Giao người làm mở ra đúng bấy nhiêu việc', mo['tong'] == s['chua_giao'], (mo['tong'], s))
+    _ve_man(t, ok, t.ql.get('dv/web')[1], t.ql.get('dv/web/ke-hoach')[1])
+
+
+# Chạy đúng mã của màn với dữ liệu thật vừa đọc, phần khung (core.js) thay bằng bản rút gọn
+VE = r"""
+const fs = require('fs'), vm = require('vm'), { dir, tong, ke } = JSON.parse(fs.readFileSync(0, 'utf8'));
+const gop = v => Array.isArray(v) ? v.map(gop).join('') : v === false || v == null ? '' : String(v), html = (s, ...v) => s.reduce((a, x, i) => a + x + (i < v.length ? gop(v[i]) : ''), '');
+const ra = {}, o = { html, icon: () => '', fmt: { ngay: x => x, gio: x => x, so: String }, Mk: { thanh: () => '' }, Tam: { nhom: () => '' }, trong: (...a) => a.join(' '), ve: (k, t) => { k.h = t; }, veEm: (k, t) => { k.h = t; }, on() { }, $: () => null, $$: () => [], URLSearchParams, URL, console, setTimeout, clearTimeout,
+  App: { page() { }, co: () => o.het }, api: { get: async u => u.endsWith('ke-hoach') ? o.ke : o.tong } };
+vm.createContext(o); vm.runInContext(['dv-web.js', 'dv-web-kh.js'].map(f => fs.readFileSync(dir + '/' + f, 'utf8')).join('\n') + '\nthis.Wb = Wb;', o);
+const ve = async (so, quyen, dot = ke.dot, them = {}) => {
+  o.het = quyen; o.tong = { ...tong, ...them, quyen: { noi: quyen, do: quyen, ke_hoach: quyen }, ke_hoach: { ...tong.ke_hoach, ...so } }; o.ke = { so: o.tong.ke_hoach, dot };
+  await o.Wb.nap(); const a = { firstElementChild: 1 }, b = {}; await o.Wb.TAB.ke.dung(a); o.Wb.TAB.tong.dung(b); return [a.h, b.h];
+};
+(async () => {
+  const v = (ma, x) => ({ ma, ten: ma, nguoi: 'a', cach: '', xong_khi: 'b', can_duyet: false, da_co: true, buoc: 'lam', han: '', tre: false, ...x }), moi = { ma: 'm', ten: 'm', nguoi: 'a', cach: '', xong_khi: 'b', can_duyet: false, da_co: false };
+  ra.that = await ve({}, true); ra.khong = await ve({}, false);
+  ra.phan = await ve({ da_co: 8, xong: 1, chua_giao: 0, tre: 1, khach_tre: 0 }, true, [{ ten: 'A', viec: [moi] }, { ten: 'B', viec: [v('z', { buoc: 'xong' }), ...'abcdef'.split('').map(x => v(x)), moi] }, { ten: 'C', viec: [v('y', { tre: true, han: '2020-01-01' })] }]);
+  ra.du = await ve({ da_co: 2, xong: 0, chua_giao: 0, tre: 1, khach_tre: 0 }, true, [{ ten: 'A', viec: [v('x')] }, { ten: 'B', viec: [v('y', { tre: true, han: '2020-01-01' })] }]);
+  ra.on = await ve({ chua_giao: 5 }, true, ke.dot, { noi: { co: true, dia_chi: 'https://web-gia.example', luc: '' }, so: { loi: 0, cho: 0, nhap: 0, hen: 0, dang: 0 }, do: { luc: '', diem: {}, viec: [] }, cu: [] });
+  console.log(JSON.stringify(ra));
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+
+
+def _ve_man(t, ok, tong, ke):
+    node = shutil.which('node')
+    if not node:
+        return print('  CHƯA KIỂM phần vẽ tab Kế hoạch: máy này không có node')
+    from crm import core
+    r = subprocess.run([node, '-e', VE], input=json.dumps(dict(dir=os.path.join(core.ROOT, 'web', 'js'), tong=tong, ke=ke)), capture_output=True, text=True, encoding='utf-8', timeout=60)
+    ok('vẽ được tab Kế hoạch và Tổng quan', r.returncode == 0, r.stderr[-900:])
+    if r.returncode:
+        return
+    k, s = json.loads(r.stdout), tong['ke_hoach']
+    chu = lambda x: re.sub(r'\s+', ' ', re.sub('<[^>]+>', ' ', x))  # noqa: E731
+    nut = re.compile(r'href="([^"]*)">Giao người làm')
+    ok('có việc trễ thì đầu tab và thẻ Tổng quan đều nói số trễ', all(f"{s['tre']} việc đang trễ hạn. {s['khach_tre']} việc khách đang trễ hạn." in chu(x) for x in k['that']) and all('1 việc đang trễ hạn.' in chu(x) for x in k['phan'] + k['du']), [chu(x)[:300] for x in k['phan']])
+    ok('nạp một phần: câu đầu đúng như mẫu', 'Đã xong 1/8 việc website 1 việc đang trễ hạn. ' in chu(k['phan'][0]), chu(k['phan'][0])[:200])
+    ok('đợt có việc trễ thì mở sẵn', [re.findall(r'data-dot="(\d)" open', k[x][0]) for x in ('phan', 'du')] == [['0', '2'], ['0', '1']], [re.findall(r'data-dot="\d"[^>]*>', k[x][0]) for x in ('phan', 'du')])
+    ok('Giao người làm mở đúng việc website chưa giao', [nut.findall(x) for x in k['that']] == [['#ke-hoach?tt=chua&nhom=Website']] * 2, [nut.findall(x) for x in k['that']])
+    ok('không có quyền giao: không có nút, ghi rõ số của cả dự án', not any('Giao người làm' in x for x in k['khong']) and all('Số của cả dự án' in x for x in k['khong']) and not any('Số của cả dự án' in x for x in k['that']), [nut.findall(x) for x in k['khong']])
+    ok('việc chưa giao không tính là chỗ phải sửa của website', 'Website đang ổn' in k['on'][1] and '5 việc website chưa giao ai' in k['on'][1], chu(k['on'][1])[:200])
+    ok('nhãn từng việc đúng chữ', [c in k['that'][0] for c in ('>Chờ khách<', '>Đang hoãn<', '>Đang vướng<', '>Khách trễ hạn 2020-01-02<', '>Trễ hạn 2020-01-04<')] == [True] * 5 and k['that'][0].count('>Chờ duyệt<') == 2)
 
 
 def _mau(t, g, ok):

@@ -1,4 +1,4 @@
-# 15.7: bảng lương không để rơi khoản thưởng, tạm ứng, nói rõ ai chưa được tính lương và vì sao
+# 15.7: bảng lương không để rơi khoản thưởng, tạm ứng, nói rõ ai chưa được tính lương và vì sao; màn Website nói đúng việc nào chưa ai làm
 
 Cần hỏi: không
 
@@ -6,17 +6,20 @@ Cần hỏi: không
 - Bảng lương: người có ngày làm trong tháng mà bảng công đã chốt không có thì hiện ở Cần xử lý trước khi trình. Kế toán chốt lại công hoặc ghi không tính lương kèm lý do. [màn: nhan-su; dự án: trung-tam]
 - Tệp Excel lương có thêm dòng của người không tính lương, kèm lý do và người ghi. Tổng tiền không đổi. [màn: nhan-su; dự án: trung-tam]
 - Đổi số phép năm làm có người âm phép thì CRM hỏi lại, nói mấy người và âm bao nhiêu ngày. [màn: nhan-su; dự án: trung-tam]
+- Website, tab Kế hoạch: mỗi việc ghi đúng tình trạng, có nút Giao người làm mở thẳng danh sách việc chưa có người nhận. [màn: website; dự án: vinalift, eia]
 
 **Đã sửa lỗi**
+- Website: việc vừa nạp vào Kế hoạch không còn hiện như đã xong. Thanh tiến độ chỉ tính việc đã xong thật. [màn: website; dự án: vinalift, eia]
 - Bảng lương: thêm khoản thưởng, tạm ứng rồi đổi ngày vào làm hoặc ngày nghỉ thì khoản không còn biến mất, CRM báo và chưa cho trình. [màn: nhan-su; dự án: trung-tam]
 - Trang của tôi: Công tháng này bằng Bảng công, gồm cả ngày lễ và phép đã duyệt. Người vào hoặc nghỉ giữa tháng thấy rõ tính từ ngày nào. [màn: nhan-su; dự án: trung-tam]
 - Ngoài giờ của tháng đã chốt lấy đúng số lúc chốt. Lùi ngày vào làm sau khi chốt công thì Bảng lương nhắc ngày chưa tính lương. [màn: nhan-su; dự án: trung-tam]
 
 **Lỗi phát hiện, chưa sửa**
+- Website: tự thêm việc loại Website hoặc đổi loại của việc đã nạp thì số ở màn Website và màn Kế hoạch lệch nhau. Website chỉ đếm việc nạp từ mẫu.
 - Hiệu quả chăm lại của Msmile chưa ghi chú khi kỳ đem so thiếu số trước 27/11/2026, có từ trước.
 - Lãi, tiền chưa thu, kho, việc trễ Dịch vụ: các chỗ lệch đã tìm ra, sửa ở bản kế. Tệp xuất giao hàng ghi Thu hộ chưa trừ tiền khách trả trước, cần soát trước khi gửi hãng.
 - Tìm chức năng: câu lạ ra đúng ngay dòng đầu khoảng một nửa tới hai phần ba.
-- Chi phí: tháng đang chạy thì tiền mỗi việc có thể cao vì mới có ít việc xong. Mở hộp sửa hóa đơn thì con trỏ nằm ở nút Đóng.
+- Chi phí: tháng đang chạy thì tiền mỗi việc có thể cao vì mới có ít việc xong.
 - Quản lý dự án vẫn tự duyệt được video, kịch bản do mình làm. Chuyển video cho người khác rồi tự duyệt cũng chưa chặn.
 - Đổi tiền thẳng trên Facebook, đổi đơn thẳng trên POS Cake thì CRM chỉ thấy sau, không chặn được.
 - Chia lại khách chỉ làm được với tài khoản đã khóa.

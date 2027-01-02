@@ -21,6 +21,10 @@ const Wb = (() => {
     async nap() { tong = await api.get(G); return tong; },
     nhan: w => { const [t, m] = TT[w?.tt || ''] || [w.tt, 'xam']; return html`<span class="tc-chip cham ${m}">${t}</span>`; },
     nguoi: t => html`<span class="wb-nguoi">${icon('nguoi')}${t}</span>`,
+    /* Kế hoạch website: số trễ luôn nói ra; đường tới đúng các việc nhóm Website chưa giao; người chỉ thấy phần mình ở Kế hoạch thì biết số này là của cả dự án */
+    GIAO: '#ke-hoach?tt=chua&nhom=Website',
+    treKe: s => s.tre || s.khach_tre ? html`<p class="qua-han">${[s.tre && `${s.tre} việc đang trễ hạn.`, s.khach_tre && `${s.khach_tre} việc khách đang trễ hạn.`].filter(Boolean).join(' ')}</p>` : '',
+    caDuAn: () => tong?.quyen.ke_hoach && App.co('xem_het') ? '' : html`<p class="mo">Số của cả dự án, không riêng việc của bạn.</p>`,
     xepViec: ds => [...ds].sort((a, b) => THU.indexOf(a.muc) - THU.indexOf(b.muc)),
   };
 })();
@@ -29,7 +33,7 @@ const Wb = (() => {
   let E, dang = 'tong';
   /* Một câu trả lời: website có ổn không */
   const ketLuan = T => {
-    const v = viecKe(T), gap = v.filter(x => x.muc === 'do').length, vua = v.filter(x => x.muc === 'cam' && x.khoa !== 'cho').length;
+    const v = viecKe(T), gap = v.filter(x => x.muc === 'do').length, vua = v.filter(x => x.muc === 'cam' && !['cho', 'giao'].includes(x.khoa)).length; /* bài chờ, việc chưa giao không phải lỗi của website */
     if (!T.noi.co) return ['xam', 'hai_chieu', 'Chưa nối website', T.quyen.noi ? 'Nối xong thì đo được sức khỏe web và đưa bài từ CRM lên thẳng website.' : 'Chủ hệ thống nối xong thì đo được sức khỏe web và đưa bài từ CRM lên thẳng website.'];
     if (!T.do) return ['xam', 'dong_ho', 'Đã nối, chưa đo lần nào', 'Đo một lượt để biết website nhanh hay chậm, thiếu gì.'];
     if (gap) return ['do', 'canh', `Website có ${gap} việc cần làm ngay`, ''];
@@ -45,6 +49,7 @@ const Wb = (() => {
     if (T.noi.co && T.so.cho) ds.push({ khoa: 'cho', muc: 'cam', ten: `${T.so.cho} bài đã duyệt, chờ đưa lên web`, cach: 'Mở bài, xem lại phần Google rồi hẹn giờ hoặc đăng.', nguoi: 'Phòng Marketing', nut: { ten: 'Xem bài chờ', ...den('bai', { tt: 'cho' }) } });
     if (T.noi.co && !T.do) ds.push({ khoa: 'chua-do', muc: 'cam', ten: 'Đo sức khỏe website lần đầu', cach: 'CRM mở tối đa 20 trang như người xem thường, không sửa gì trên web.', nguoi: q.do ? 'Bạn' : 'Quản lý dự án', nut: { ten: 'Sang phần đo', ...den('do') } });
     if (T.ke_hoach.tong && !T.ke_hoach.da_co) ds.push({ khoa: 'ke', muc: 'xanh', ten: 'Chọn việc website đưa vào Kế hoạch', cach: `Có sẵn ${T.ke_hoach.tong} việc chia sáu đợt, ghi rõ ai làm, thế nào là xong.`, nguoi: 'Quản lý dự án', nut: { ten: 'Xem kế hoạch', ...den('ke') } });
+    if (T.ke_hoach.chua_giao) ds.push({ khoa: 'giao', muc: 'cam', ten: `${T.ke_hoach.chua_giao} việc website chưa giao ai${q.ke_hoach ? '' : ', tính cả dự án'}`, cach: 'Việc đã nằm trong Kế hoạch nhưng chưa có người làm nên chưa chạy. Giao người và đặt hạn cho đợt Vá gấp trước.', nguoi: 'Quản lý dự án', nut: q.ke_hoach ? { ten: 'Giao người làm', href: Wb.GIAO } : null });
     return Wb.xepViec(ds);
   };
   const nutViec = (n, lop = '') => !n ? '' : n.noi ? html`<button type="button" class="nut ${lop}" data-noi>${n.ten}</button>` : html`<a class="nut ${lop}" href="${n.href}">${n.ten}</a>`;
@@ -63,7 +68,7 @@ const Wb = (() => {
         ${con.length ? html`<section class="khoi wb-con" data-khoa="con"><h2>Sau đó</h2><ul class="wb-viec">${con.slice(0, 5).map(motViec)}</ul>${con.length > 5 ? html`<p class="wb-het"><a href="#website?tab=do">Xem cả ${con.length} việc</a></p>` : ''}</section>` : ''}
       </div><div>
         <section class="khoi" data-khoa="bai"><div class="khoi-dau"><h2>Bài lên web</h2><a href="#website?tab=bai">Xem tất cả</a></div>${s.cho + s.nhap + s.hen + s.dang + s.loi ? Tam.nhom({ nhan: 'Bài theo trạng thái', ds: [o1('cho', 'Chờ đưa lên', s.cho, 'dong_ho', 'cam'), o1('nhap', 'Bản nháp', s.nhap, 'sua', 'tim'), o1('hen', 'Đã hẹn giờ', s.hen, 'lich', 'troi'), o1('dang', 'Đang hiện', s.dang, 'xong', 'la'), ...(s.loi ? [o1('loi', 'Bị lỗi', s.loi, 'canh', 'do')] : [])] }) : html`<p class="mo">Chưa có bài kênh Website nào được duyệt. Bài duyệt xong ở Lịch nội dung sẽ hiện ở đây.</p>`}</section>
-        ${T.ke_hoach.tong ? html`<section class="khoi" data-khoa="kh"><div class="khoi-dau"><h2>Kế hoạch website</h2><a href="#website?tab=ke">Mở</a></div><p><b class="so">${T.ke_hoach.da_co}/${T.ke_hoach.tong}</b> việc đã đưa vào Kế hoạch của dự án</p>${Mk.thanh(T.ke_hoach.da_co / T.ke_hoach.tong * 100)}</section>` : ''}
+        ${T.ke_hoach.tong ? html`<section class="khoi" data-khoa="kh"><div class="khoi-dau"><h2>Kế hoạch website</h2><a href="#website?tab=ke">Mở</a></div>${T.ke_hoach.da_co ? html`<p><b class="so">${T.ke_hoach.xong}/${T.ke_hoach.da_co}</b> việc đã xong</p>${Wb.treKe(T.ke_hoach)}${Mk.thanh(T.ke_hoach.xong / T.ke_hoach.da_co * 100)}${T.ke_hoach.chua_giao ? html`<p class="mo">${T.ke_hoach.chua_giao} việc chưa giao ai</p>` : ''}${Wb.caDuAn()}` : html`<p class="mo">${T.ke_hoach.tong} việc có sẵn, chưa đưa việc nào vào Kế hoạch</p>`}</section>` : ''}
         ${theNoi(T)}</div></div>`;
   };
   Wb.TAB.tong = { ten: 'Tổng quan', dung(k) { k._ve = () => veEm(k, than(Wb.T())); k._ve(); } };
