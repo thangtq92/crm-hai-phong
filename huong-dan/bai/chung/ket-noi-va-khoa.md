@@ -63,7 +63,7 @@ Bấm [[Nơi đang dùng khóa này]] để xem dây nối tới từng máy v�
 ## Đội báo không đọc được việc
 
 1. Mở màn này. Đầu màn có dải đỏ ghi máy nào bị từ chối và vì sao. Bấm [[Sửa ngay]]. Không có dải đỏ thì mở [[Nơi đang dùng khóa này]] hoặc [[Máy đang gọi vào]] ở dòng của khóa. Máy ghi chưa xác minh mà đúng là của bạn thì bấm [[Đúng là máy của tôi, xem cách gắn khóa]]. Không phải máy của bạn thì bỏ qua.
-2. Làm bốn ô từ trái sang: Lấy khóa, Mở đúng môi trường, Gắn khóa, Thử lại. Ô nào cần dán thì có nút chép sẵn.
+2. Làm bốn ô từ trái sang: Lấy khóa, Mở đúng môi trường, Gắn khóa, Thử lại. Ô nào cần dán thì có nút chép sẵn. Claude chỉ cho một bí mật mỗi địa chỉ: đã có dòng địa chỉ CRM thì bấm bút chì, thêm tiêu đề rồi dán lại đủ mọi khóa, đừng thêm bí mật mới và đừng xóa dòng cũ.
 3. Bấm [[Chép câu thử]], dán vào một phiên Claude mới ở đúng môi trường đó.
 4. Dây nối chuyển từ đỏ sang xanh, ghi [[Dùng được]] là xong. Lúc này mới giao việc lại.
 

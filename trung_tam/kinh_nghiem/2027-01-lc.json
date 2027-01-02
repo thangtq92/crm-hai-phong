@@ -345,5 +345,31 @@
   "so": [
    "lc-0201-dut-diem-9-loi"
   ]
+ },
+ {
+  "id": "kn-bieu-mau-thay-khoa",
+  "tk": "lc",
+  "mang": "quy_trinh",
+  "loi": "Mở biểu mẫu gắn khóa từ phiên cho một địa chỉ đã có khóa, khóa cũ bị thay mất dù khác header",
+  "goc": "Claude chỉ cho một bí mật mỗi địa chỉ. Không xem danh sách khóa của môi trường trước khi mở biểu mẫu",
+  "lam": "Địa chỉ đã có khóa thì không mở biểu mẫu từ phiên. Nhờ chủ tài khoản bấm bút chì ở địa chỉ đó, Thêm tiêu đề, dán lại đủ mọi khóa vì giá trị cũ bị xóa trống, rồi thử lại mọi khóa",
+  "chan": {
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/khoa_noi_dung_kiem.py"
+  },
+  "tu": [
+   "Network secrets",
+   "X-Xem-Key",
+   "khóa xem từ xa",
+   "ban-cat/doc_so_loi.py",
+   "ban-cat/doc_yeu_cau.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-gan-khoa-xem",
+   "lc-0201-sua-huong-dan-khoa"
+  ]
  }
 ]

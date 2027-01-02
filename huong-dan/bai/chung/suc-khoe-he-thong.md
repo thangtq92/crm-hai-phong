@@ -305,7 +305,9 @@ Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc m�
 
 1. Kéo xuống cuối màn Sổ lỗi, ở khối [[Khóa xem từ xa]] bấm [[Tạo khóa]], nhập mật khẩu của bạn.
 2. Bấm [[Chép khóa]]. Đừng dán vào chat.
-3. Trên claude.ai/code, mở môi trường của phiên, vào Network secrets, bấm Add secret. Website là địa chỉ CRM, Header là `X-Xem-Key`, Prefix để trống, Value là khóa vừa chép.
+3. Trên claude.ai/code, mở phiên đang chạy ở môi trường cần gắn, bấm hình đám mây trên thanh tiêu đề, bấm Edit, vào Network secrets.
+4. Chưa có dòng địa chỉ CRM thì bấm Add secret. Website là địa chỉ CRM, Header là `X-Xem-Key`, Prefix để trống, Value là khóa vừa chép.
+5. Đã có dòng địa chỉ CRM thì bấm bút chì ở dòng đó, bấm Thêm tiêu đề, điền `X-Xem-Key` và khóa vừa chép. Claude xóa trống giá trị cũ, nên phải dán lại cả khóa đang có, ví dụ Khóa đọc yêu cầu ở `Authorization`, Prefix `Bearer`.
 
 Khóa chỉ đọc lỗi, tốc độ, CPU, RAM. Không đọc được khách, đơn, nhân sự và không sửa được gì. Có khóa đúng thì Claude trên cloud xem được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa dùng 90 ngày. Nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]], khóa cũ hỏng ngay. Chỉ người duyệt bản mới thấy khối này.
 
@@ -388,7 +390,7 @@ Các lượt trước khi có thẻ này được lấy lại từ nhật ký h�
 Cần hai khóa. Khóa thứ nhất để đội đọc được việc:
 
 1. Ở ngăn [[Chờ đội nhận]] kéo xuống cuối, tại khối [[Khóa đọc yêu cầu]] bấm [[Tạo khóa]], nhập mật khẩu của bạn.
-2. Bấm [[Chép khóa]] rồi dán vào ô bảo mật Claude mở ra. Đừng dán vào chat.
+2. Bấm [[Chép khóa]] rồi gắn vào môi trường Claude theo các bước hiện trong hộp đó. Đừng dán vào chat.
 
 Khóa thứ hai để CRM mở được phiên cho đội:
 
@@ -420,7 +422,7 @@ Các biển [[Nhận việc]], [[Kiểm]], [[Ghép]], [[Lên trang chính]] luô
 
 Muốn lọc bảng [[Từng luồng]] theo một phiên thì bấm tủ của phiên đó rồi bấm [[Xem trong bảng Từng luồng]]. Số xong của mỗi phiên chỉ tính 24 giờ qua, bằng đúng danh sách hiện ra. Bảng liệt kê tối đa 120 luồng, nhiều hơn thì ghi rõ trên tổng bao nhiêu.
 
-Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật Claude mở ra, đừng dán vào chat. Khóa này chỉ để Claude báo tiến độ, không đọc và không sửa được gì khác. Cách này chạy được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa dùng 90 ngày, nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]].
+Lần đầu dùng, bấm [[Tạo khóa]] rồi gắn khóa vào môi trường Claude theo các bước hiện trong hộp, đừng dán vào chat. Khóa này chỉ để Claude báo tiến độ, không đọc và không sửa được gì khác. Cách này chạy được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa dùng 90 ngày, nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]].
 
 Thấy câu "Claude chưa báo về từ" là số của Claude đã cũ quá 10 phút. Yêu cầu và bản đang chạy vẫn là số thật.
 

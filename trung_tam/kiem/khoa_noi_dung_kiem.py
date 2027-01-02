@@ -88,6 +88,14 @@ with May(8769) as m:
     kt('thử khóa', lenh('--thu', '--tk', 'qt', khoa=k3)[0] == 0)
     ma, _, loi = lenh('--thu', '--tk', 'qt')
     kt('chưa gắn khóa thì in cách sửa', ma == 1 and 'Network secrets' in loi and 'Kết nối và khóa' in loi, loi)
+    # Claude chỉ cho một bí mật mỗi địa chỉ (02/01/2027): chỉ bảo Add secret là người đã có một khóa CRM mất khóa đang dùng
+    thieu = []
+    for t in ('ban-cat/doc_yeu_cau.py', 'ban-cat/doc_so_loi.py', 'trung_tam/web/js/khoa-ket-noi-noi.js', 'trung_tam/web/js/pl-dieu-phoi.js', 'trung_tam/web/js/xem-tu-xa.js', 'trung_tam/web/js/phong-claude.js'):
+        with open(os.path.join(GOC, t), encoding='utf-8') as f:
+            chu = f.read()
+        if ('Add secret' in chu and 'bút chì' not in chu) or 'ô bảo mật Claude mở ra' in chu or (t.endswith(('pl-dieu-phoi.js', 'xem-tu-xa.js')) and 'kknGan()' not in chu):
+            thieu.append(t)
+    kt('chỗ nào dạy gắn khóa cũng nói cách thêm khóa thứ hai', not thieu, thieu)
     os.environ['CRM_NOI'] = 'Đội <làm> việc.vn'
     kt('tên môi trường được làm sạch, tài khoản sai mẫu thì bỏ', doc_yeu_cau.noi('qtx').split('|')[0] == '' and '%3C' not in doc_yeu_cau.noi('qt') and '.' not in doc_yeu_cau.noi('qt'))
 

@@ -2,7 +2,7 @@
 /* Màn Phòng Claude: mở ra là thấy Claude đang làm gì, việc nào tới bước nào, cái gì chờ mình, bản nào sắp lên. Số lấy từ /tt/api/phong-claude (phong_claude.py).
    Cảnh ở phong-claude-canh.js, hộp sự vụ của từng biển ở phong-claude-hop.js, bảng luồng ở phong-claude-bang.js. Hỏi lại 15 giây một lần, thẻ trình duyệt bị ẩn thì nghỉ. */
 const PC = '/tt/api/phong-claude', PC_NHIP = 15000;
-const PC_KHOA = { D: PC + '/khoa', ten: 'Khóa báo tiến độ', mo: 'Để Claude báo việc đang làm về màn này', tao: 'Claude dùng khóa này để báo tiến độ về đây. Khóa chỉ ghi được tiến độ, không đọc và không sửa được gì khác.', bo: 'Claude không báo tiến độ về đây được nữa.' };
+const PC_KHOA = { D: PC + '/khoa', ten: 'Khóa báo tiến độ', mo: 'Để Claude báo việc đang làm về màn này', tao: 'Claude dùng khóa này để báo tiến độ về đây. Khóa chỉ ghi được tiến độ, không đọc và không sửa được gì khác.', bo: 'Claude không báo tiến độ về đây được nữa.', dong: 'X-Nhip-Key' };
 let _pcTai = null;
 /* Bộ vẽ phòng máy chỉ tải khi mở màn. Hỏng thì bảng luồng vẫn dùng được */
 const pcTai = () => _pcTai ||= Promise.all([$('link[href^="/tt/css/sa-ban.css"]') || new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }),
@@ -24,7 +24,7 @@ App.page('phong-claude', {
       const chu = !im || mat ? '' : !d.khoa.co ? 'tao' : im; if (o_.dataset.k !== chu) { o_.dataset.k = chu; ve(o_, !chu ? '' : chu === 'tao' ? huongDan() : html`<p class="nhac vang">${icon('dong_ho')}<span><b>${im}.</b> Phần yêu cầu và bản đang chạy vẫn là số thật lúc này, phần việc của Claude là số cũ.</span></p>`); }
       if (coKhoa !== d.khoa.co) { coKhoa = d.khoa.co; veKhoaXem($('[data-o-khoa]', el), PC_KHOA); }
     };
-    const huongDan = () => html`<section class="khoi pc-hd"><h2>${d.bao_luc ? pcIm(d) : 'Nối Claude vào phòng này'}</h2><ol><li>Bấm Tạo khóa, nhập mật khẩu của bạn.</li><li>Chép khóa, dán vào ô bảo mật Claude mở ra. Đừng dán vào chat.</li><li>Claude tự báo về, hình sáng lên sau vài phút.</li></ol><button type="button" class="nut chinh" data-tao-khoa>${icon('khoa')}<span>Tạo khóa</span></button></section>`;
+    const huongDan = () => html`<section class="khoi pc-hd"><h2>${d.bao_luc ? pcIm(d) : 'Nối Claude vào phòng này'}</h2><ol><li>Bấm Tạo khóa, nhập mật khẩu của bạn.</li><li>Chép khóa, gắn vào môi trường Claude theo các bước hiện trong hộp. Đừng dán vào chat.</li><li>Claude tự báo về, hình sáng lên sau vài phút.</li></ol><button type="button" class="nut chinh" data-tao-khoa>${icon('khoa')}<span>Tạo khóa</span></button></section>`;
     const hoi = async () => {
       clearTimeout(hen); if (daHien && !el.isConnected) return don(); if (document.hidden || dangHoi) return; dangHoi = true;
       try { d = await api._goi(PC); mat = false; luc = Date.now(); ve_(); } catch (e) { if (e.ma === 401 || e.ma === 403) return don(); if (!mat) { mat = true; canh?.dat(d, true); } veLuc(); } finally { dangHoi = false; }

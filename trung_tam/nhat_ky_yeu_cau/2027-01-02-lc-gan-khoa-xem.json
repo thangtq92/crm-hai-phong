@@ -1,0 +1,86 @@
+[
+ {
+  "id": "lc-0201-gan-khoa-xem",
+  "luc": "2027-01-02T06:09",
+  "phien": "Cloud 02/01, lc, gắn khóa xem từ xa",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJregK4iHfa1FkPXKqy",
+  "ma": "claude/vigilant-ritchie-4qnjzl",
+  "tk": "lc",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Gửi hai ảnh, không kèm lời: màn Kết nối và khóa báo môi trường cloud chưa gắn Khóa xem từ xa, và trang Đã lên lịch trong Thư viện Claude",
+  "ket_qua": "Môi trường Default đã có cả Khóa xem từ xa và Khóa đọc yêu cầu. Thử lại cả hai đều đọc được.",
+  "loai_vd": "loi",
+  "van_de": "Biểu mẫu gắn khóa mở từ phiên đã thay mục khóa cũ cùng địa chỉ CRM, làm mất Khóa đọc yêu cầu từ khoảng 06:10 tới 07:17. Chỉ đường vào cài đặt sai hai lần.",
+  "giai_phap": "Claude chỉ cho một bí mật mỗi địa chỉ, nên gắn hai tiêu đề X-Xem-Key và Authorization vào cùng một bí mật. Chủ dự án tự dán khóa, phiên thử lại.",
+  "phat_sinh": "Trong khoảng đó lịch nhận việc mỗi giờ không đọc được việc mới. Hướng dẫn gắn khóa của CRM cũng dạy sai, đã sửa ở dòng lc-0201-sua-huong-dan-khoa.",
+  "bai_hoc": "kn-bieu-mau-thay-khoa",
+  "tien_trinh": [
+   {
+    "ten": "Gắn Khóa xem từ xa",
+    "luc": "2027-01-02T06:11"
+   },
+   {
+    "ten": "Gắn lại Khóa đọc yêu cầu",
+    "luc": "2027-01-02T07:17"
+   }
+  ],
+  "xong_luc": "2027-01-02T07:17"
+ },
+ {
+  "id": "lc-0201-sua-huong-dan-khoa",
+  "luc": "2027-01-02T07:20",
+  "phien": "Cloud 02/01, lc, gắn khóa xem từ xa",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJregK4iHfa1FkPXKqy",
+  "ma": "viec/lc-huong-dan-khoa",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Sửa hướng dẫn khóa",
+  "phieu": {
+   "muc_tieu": "Người đã có sẵn một khóa CRM làm theo hướng dẫn là gắn được khóa thứ hai, không mất khóa cũ",
+   "pham_vi": "Câu chữ hướng dẫn gắn khóa ở màn Kết nối và khóa, Điều phối, hộp tạo khóa, hai lệnh đọc, bài hướng dẫn",
+   "phai": [
+    "Nói rõ hai trường hợp: chưa có dòng CRM và đã có dòng CRM",
+    "Chỉ đúng lối vào cài đặt môi trường",
+    "Các màn dùng chung một câu chỉ dẫn"
+   ],
+   "khong": [
+    "Đổi khóa, quyền, đường gọi, cách CRM kiểm khóa"
+   ],
+   "xong": [
+    "Không còn chỗ nào chỉ bảo bấm Add secret cho địa chỉ CRM",
+    "Bài kiểm liên quan đạt, màn mở được không lỗi"
+   ],
+   "vi_du": "Môi trường đã có Khóa đọc yêu cầu, muốn thêm Khóa xem từ xa thì bấm bút chì rồi thêm tiêu đề"
+  },
+  "ket_qua": "Hướng dẫn gắn khóa nói rõ hai trường hợp và chỉ đúng lối vào cài đặt, ở màn Kết nối và khóa, thẻ Điều phối, hộp tạo của cả ba loại khóa, hai lệnh đọc và hai bài hướng dẫn. Đã chụp màn rộng 1300 và 390, không tràn. Chủ dự án bảo gộp và đưa lên sáng 02/01.",
+  "van_de": "Hộp tạo Khóa đọc yêu cầu và Khóa báo tiến độ còn bảo dán vào ô bảo mật Claude mở ra, đúng cách đã làm mất khóa.",
+  "giai_phap": "Gom câu chỉ dẫn về kknGan và KKN_MO, mọi màn dùng chung. Thêm phép kiểm bắt chỗ nào chỉ bảo Add secret.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T07:24"
+   },
+   {
+    "ten": "Kiểm",
+    "luc": "2027-01-02T07:24"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "loai_vd": "loi",
+  "phat_sinh": "Ghép main bản 13.3, gộp tay tệp bài học.",
+  "bai_hoc": "kn-bieu-mau-thay-khoa",
+  "viec_nho": "Chỉ đổi câu chữ hướng dẫn, không đổi cách kiểm khóa hay dữ liệu, có phép kiểm và ảnh chụp màn thật nên không gọi hai người.",
+  "ban": "13.4"
+ }
+]

@@ -18,6 +18,9 @@ Báo chủ dự án đúng các bước sau, không đoán nội dung lỗi:
 1. Mở CRM > Quản trị > Kết nối và khóa, phần Khóa xem từ xa: màn ghi rõ máy này bị từ chối vì sao. Chưa có khóa thì tạo ở đó.
 2. Trên claude.ai/code mở môi trường của phiên, mục Network secrets, Add secret,
    website crm.haiphongglobal.com, header X-Xem-Key, prefix để trống, value là Khóa xem từ xa.
+   Claude chỉ cho một bí mật mỗi địa chỉ. Đã có dòng crm.haiphongglobal.com thì không bấm Add secret, không xóa dòng đó:
+   bấm bút chì, thêm tiêu đề trên, dán lại đủ mọi khóa đang có vì giá trị cũ bị xóa trống.
+   Phiên Claude không mở biểu mẫu gắn khóa cho địa chỉ đã có khóa: khóa cũ sẽ bị thay mất.
 3. Mở phiên mới, thử lại bằng lệnh này với --thu.'''
 
 
