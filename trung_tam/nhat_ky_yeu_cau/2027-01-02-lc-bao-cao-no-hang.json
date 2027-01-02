@@ -9,10 +9,10 @@
   "luc": "2027-01-02T08:53",
   "ma": "viec/lc-bao-cao-no-hang",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "hoi": "Phát triển dự án MSmile: thêm mục báo cáo về đơn hàng nợ khi có trạng thái nợ hàng: số lượng đơn nợ, số lượng chi tiết từng mã nợ, tổng doanh số nợ. Sắp xếp vị trí cho phù hợp dễ đọc (kèm ảnh màn Đơn hàng)",
-  "ket_qua": "Bấm Nợ hàng ở màn Đơn hàng thì hiện báo cáo: tổng doanh số nợ, số đơn, số món, số mã, và từng mã nợ theo màu, size. Bấm mã để lọc đơn. Đã kiểm trên dữ liệu dựng, chưa gộp, chưa lên trang chính, chưa xem trên số thật.",
+  "ket_qua": "Bấm Nợ hàng ở màn Đơn hàng thì hiện báo cáo: tổng doanh số nợ, số đơn, số món, số mã, và từng mã nợ theo màu, size. Bấm mã để lọc đơn. Đã kiểm trên dữ liệu dựng, được đồng ý đưa lên ngày 02/01/2027, chưa xem trên số thật.",
   "van_de": "CRM đánh dấu nợ cho cả đơn, không biết món nào trong đơn đang thiếu. Tệp don.js đang được nhánh viec/lc-chenh-giam-gia sửa.",
   "giai_phap": "Đếm mọi món trong đơn nợ và ghi rõ điều đó ngay trên màn. Phần mới để ở tệp riêng, don.js chỉ thêm một dòng ở chỗ nhánh kia không đụng.",
   "loai_vd": "gioi_han",
@@ -56,8 +56,9 @@
     "luc": ""
    }
   ],
-  "phat_sinh": "Màn mặc định xem hôm nay nên dễ tưởng nhầm là tổng nợ: thêm nút Xem nợ của mọi ngày.",
+  "phat_sinh": "Màn mặc định xem hôm nay nên dễ tưởng nhầm là tổng nợ: thêm nút Xem nợ của mọi ngày. main đang đỏ vì bài kiểm khoa_ket_noi chập chờn: chờ bản sửa của phiên kiểm giao ảo vào main rồi mới gộp.",
   "bai_hoc": "Không có",
-  "viec_nho": "Một khối báo cáo chỉ đọc, phiên chính tự viết, có phép kiểm riêng và bấm thử trên trình duyệt ở ba cỡ màn"
+  "viec_nho": "Một khối báo cáo chỉ đọc, phiên chính tự viết, có phép kiểm riêng và bấm thử trên trình duyệt ở ba cỡ màn",
+  "ban": "13.8"
  }
 ]
