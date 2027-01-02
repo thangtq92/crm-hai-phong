@@ -185,5 +185,5 @@ kt('đủ quyền thì như cũ', k.get('nhip') == 1 and 'không có quyền' no
 kt('lỗi khác 403 vẫn báo như cũ để bấm Thử lại', man('502').get('loi'))
 
 nen.nha()
-print(f'toc_do_man_kiem.py: {so - len(sai)}/{so} đạt')
+print(f'toc_do_man_kiem.py: {so - len(sai)}/{so} đạt', flush=True)  # os._exit không tự đẩy chữ ra tệp
 os._exit(1 if sai else 0)

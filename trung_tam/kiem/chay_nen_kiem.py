@@ -248,6 +248,6 @@ kt('một giờ dồn dập: hai việc cộng lại không quá 60 lượt', 30
 kt('hết lượt thì giữ phần đã biết, không báo hỏng', pl_git.mot_lan() is False and pl_git.da_biet()['nhanh'] and not pl_git.da_biet()['loi'], pl_git.da_biet()['loi'])
 
 nen.nha()
-print(f'chay_nen_kiem.py: {so - len(sai)}/{so} đạt')
+print(f'chay_nen_kiem.py: {so - len(sai)}/{so} đạt', flush=True)  # os._exit không tự đẩy chữ ra tệp
 time.sleep(.1)
 os._exit(1 if sai else 0)

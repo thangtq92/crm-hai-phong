@@ -451,8 +451,11 @@ def don(t):
     s1.post('khach/luu', id=a, runout=ng(20), remaining='nửa chai')
     ok('nhắc trước khi hết hàng 7 ngày', due(a, 'khac') == [ng(13)])
     for n, tt in ((2, 'Khách mua lại'), (3, 'Khách trung thành')):
+        t.sql("UPDATE orders SET created=? WHERE id=(SELECT MAX(id) FROM orders WHERE customer_id=?)", ng(n - 4) + 'T08:00:00', a)  # mỗi lần mua một ngày khác nhau
         t.giao(t.don(a)[1].get('id'))
         ok(f'đơn {n}: {tt}, không chồng lịch', t.tt(a) == tt and len(t.viec(a)) == len(MOC_SAU_BAN) and not t.viec(a, 'khac'), (t.tt(a), len(t.viec(a))))
+    tach = t.da_mua(3)
+    ok('ba đơn lên cùng ngày là một lần mua, chưa thành Khách mua lại', t.tt(tach) not in ('Khách mua lại', 'Khách trung thành'), t.tt(tach))
     # nhập ngày nhận đã lâu
     b = t.khach()
     ob = t.don(b)[1]['id']
@@ -527,15 +530,15 @@ def so_lieu(t):
     d = ql.get('bao_cao', tu=ng(0), den=ng(0))[1]
     tg = d['tong']
     ok('doanh thu không gồm hoàn hàng', tg['doanh_thu'] == 1938000 and tg['so_don'] == 2 and tg['hoan_huy'] == 1 and tg['hoan_trong_ky'] == 1 and tg['tien_hoan'] == 969000, tg)
-    # Hai đơn lên cùng ngày là một lần mua, chưa phải quay lại (A-01, như màn Chăm lại khách hàng). Tiền từ đơn thứ hai trở đi vẫn theo đơn
-    ok('hai đơn cùng ngày chưa phải khách mua lại', (tg['khach_da_mua'], tg['khach_mua_lai']) == (1, 0), tg)
+    # Hai đơn lên cùng ngày là một lần mua, chưa phải quay lại (A-01, như màn Chăm lại khách hàng), nên cũng chưa có tiền mua lại
+    ok('hai đơn cùng ngày chưa phải khách mua lại, chưa có tiền mua lại', (tg['khach_da_mua'], tg['khach_mua_lai'], tg['doanh_thu_mua_lai']) == (1, 0, 0), tg)
     od = t.sql('SELECT MIN(id) FROM orders WHERE customer_id=?', a)[0][0]
     luc = t.sql('SELECT created FROM orders WHERE id=?', od)[0][0]
     t.sql('UPDATE orders SET created=? WHERE id=?', ng(-1) + luc[10:], od)
-    lai = ql.get('bao_cao', tu=ng(0), den=ng(0))[1]['tong']['khach_mua_lai']
+    lai = ql.get('bao_cao', tu=ng(0), den=ng(0))[1]['tong']
     t.sql('UPDATE orders SET created=? WHERE id=?', luc, od)
-    ok('hai đơn khác ngày là khách mua lại', lai == 1, lai)
-    ok('mua lại, đã thu tiền', tg['doanh_thu_mua_lai'] == 969000 and tg['da_nhan_tien'] == 0 and tg['da_giao'] == 1938000, tg)
+    ok('hai đơn khác ngày là khách mua lại, tiền đơn sau là tiền mua lại', (lai['khach_mua_lai'], lai['doanh_thu_mua_lai']) == (1, 969000), lai)
+    ok('đã thu tiền', tg['da_nhan_tien'] == 0 and tg['da_giao'] == 1938000, tg)
     ok('theo ngày, nguồn, chiến dịch', d['theo_ngay'] == [dict(ngay=ng(0), data_moi=3, doanh_thu=1938000)] and {n['name']: n['doanh_thu'] for n in d['theo_nguon']}['TikTok'] == 1938000
        and {n['name']: n['doanh_thu'] for n in d['theo_chien_dich']}['C1'] == 1938000, d['theo_ngay'])
     ok('lý do chưa mua', d['ly_do'] == [dict(name='Giá cao', so=1)])
