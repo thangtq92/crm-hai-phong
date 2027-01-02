@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJovNJcqkHaBozHVRG5",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "claude/project-thread-8nqazk",
   "hoi": "Tiếp tục các việc cũ: phần Ấn phẩm AI tự điền, tự vào Kế hoạch, đang dở ở bước sửa các chỗ soát ra.",
@@ -66,13 +66,14 @@
     "luc": "2027-01-02T00:20"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:36"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:36"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T00:36"
  }
 ]

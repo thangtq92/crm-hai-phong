@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "nhom": "golive",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-len-ban-11-7",
   "hoi": "Có bản nào mới trên Git thì đẩy lên Golive. Sau khi nghe 11.7 còn thiếu kiểm thử: đẩy lên đi.",
@@ -38,13 +38,14 @@
     "ai": "kiem-thu"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T16:37"
    },
    {
-    "ten": "Chủ dự án duyệt lên Golive",
-    "luc": ""
+    "ten": "Chủ dự án duyệt lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T16:37"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-01T16:37"
  }
 ]

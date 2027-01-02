@@ -7,7 +7,7 @@
   "luc": "2027-01-01T07:25",
   "ma": "viec/th-so-that-moi-ngay",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "10.8",
   "tk": "th",
   "id": "th-0101-chia-du-13-vai",
@@ -46,8 +46,8 @@
     "kq": "Năm chỗ cần sửa, đã sửa hết"
    },
    {
-    "ten": "Vào main",
-    "luc": "",
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T07:50",
     "ai": "dua-len"
    }
   ],
@@ -67,7 +67,8 @@
     "viec": "Đi thử hai màn trên máy tính và điện thoại",
     "ket_qua": "Tìm ra năm chỗ, đã sửa"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-01T07:50"
  },
  {
   "phien": "Cloud 01/01, th",
@@ -77,7 +78,7 @@
   "luc": "2027-01-01T07:25",
   "ma": "viec/th-so-that-moi-ngay",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "10.8",
   "tk": "th",
   "id": "th-0101-so-that-moi-ngay",
@@ -116,8 +117,8 @@
     "kq": "Năm chỗ cần sửa, đã sửa hết"
    },
    {
-    "ten": "Vào main",
-    "luc": "",
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T07:50",
     "ai": "dua-len"
    }
   ],
@@ -137,6 +138,7 @@
     "viec": "Đi thử hai màn trên máy tính và điện thoại",
     "ket_qua": "Tìm ra năm chỗ, đã sửa"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-01T07:50"
  }
 ]

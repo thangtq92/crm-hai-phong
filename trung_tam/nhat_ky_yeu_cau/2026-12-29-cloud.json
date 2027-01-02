@@ -634,9 +634,9 @@
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "có mấy yêu cầu tôi mới gửi lấy và ưu tiên làm luôn đi\nBổ sung: trên Sổ yêu cầu thôi\nBổ sung: Làm khóa chỉ đọc",
-  "ket_qua": "Xong phần mã: khóa chỉ đọc để Claude trên cloud lấy việc đã duyệt kèm ảnh. Chưa lấy được các yêu cầu mới, phải lên trang chính và tạo khóa trước.",
+  "ket_qua": "Xong phần mã: khóa chỉ đọc để Claude trên cloud lấy việc đã duyệt kèm ảnh. Chưa lấy được các yêu cầu mới, phải lên trang chính và tạo khóa trước. Chốt sổ 02/01/2027: khóa đọc đang dùng hằng ngày.",
   "loai_vd": "quyen",
   "van_de": "Sổ yêu cầu nằm sau đăng nhập, phiên cloud không đọc được việc chủ dự án vừa duyệt.",
   "giai_phap": "Thêm khóa riêng chỉ mở hai đường đọc: việc đã duyệt chưa xong và ảnh của các việc đó.",
@@ -646,16 +646,17 @@
     "luc": "2026-12-29T07:56"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2027-01-02T17:43"
    },
    {
-    "ten": "Tạo khóa, lấy việc",
-    "luc": ""
+    "ten": "Khóa đã có, đọc được yêu cầu (xác nhận lúc chốt sổ)",
+    "luc": "2027-01-02T17:43"
    }
   ],
   "tham_chieu": [],
-  "ban": "3.91"
+  "ban": "3.91",
+  "xong_luc": "2027-01-02T17:43"
  },
  {
   "id": "cloud-2912-phong-ai",
@@ -1228,7 +1229,7 @@
   "nhom": "tinh_nang",
   "id": "cloud-2912-viec-gap",
   "luc": "2026-12-29T15:38",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Bốn việc Gấp trên sổ: nút kiểm tra bản mới, Phòng Claude có số và hộp chi tiết, Sổ yêu cầu cho nhân viên, đối tác giới thiệu.\nBổ sung: Đưa 4.4 lên",
   "ket_qua": "Xong phần mã cả bốn việc. Bản 4.3 có YC-80, YC-81 đã gộp. Bản 4.4 có YC-84, YC-86, chủ dự án đồng ý đưa lên, đang chờ GitHub kiểm.",
   "loai_vd": "cho",
@@ -1244,8 +1245,8 @@
     "luc": "2026-12-29T16:03"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-29T16:33"
    }
   ],
   "tham_chieu": [],
@@ -1255,7 +1256,8 @@
    "YC-84",
    "YC-86"
   ],
-  "ban": "4.4"
+  "ban": "4.4",
+  "xong_luc": "2026-12-29T16:33"
  },
  {
   "phien": "Cloud 29/12",
@@ -1266,7 +1268,7 @@
   "nhom": "tinh_nang",
   "id": "cloud-2912-tin-va-link",
   "luc": "2026-12-29T15:38",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Ba việc trên sổ: thêm báo cho tin tức, xem trước link trong Chat nội bộ, đọc tin dễ hơn.\nBổ sung: Đưa 4.5 lên",
   "ket_qua": "Xong phần mã YC-82, YC-85 và một phần YC-83. Tóm tắt dài 1000 từ của YC-83 chưa làm.",
   "loai_vd": "quyen",
@@ -1282,8 +1284,8 @@
     "luc": "2026-12-29T16:25"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-29T16:56"
    }
   ],
   "tham_chieu": [],
@@ -1291,7 +1293,8 @@
    "YC-82",
    "YC-85"
   ],
-  "ban": "4.5"
+  "ban": "4.5",
+  "xong_luc": "2026-12-29T16:56"
  },
  {
   "id": "cloud-2912-het-phut-github",

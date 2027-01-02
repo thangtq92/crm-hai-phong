@@ -8,7 +8,7 @@
   "luc": "2026-12-30T00:31",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "duyet": [
    "YC-116"
   ],
@@ -27,10 +27,11 @@
     "luc": "2026-12-30T06:19"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:08"
    }
   ],
-  "ma": "viec/th-luoi-ban-hang"
+  "ma": "viec/th-luoi-ban-hang",
+  "xong_luc": "2026-12-30T08:08"
  }
 ]

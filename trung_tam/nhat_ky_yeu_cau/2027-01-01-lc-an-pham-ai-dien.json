@@ -10,7 +10,7 @@
   "ma": "claude/project-thread-8nqazk",
   "id": "lc-0101-ap-ai-dien",
   "luc": "2027-01-01T09:45",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Viết lại tính năng ấn phẩm: nhập tên sản phẩm và mô tả, sau đó AI tự điền gợi ý và người dùng sửa lại, có nút tạo lại thì mới tự động hóa.",
   "ket_qua": "AI điền sẵn cả phiếu, đưa ba phương án, tạo lại cả phiếu hoặc từng ô, ô đã sửa tay thì giữ. Không có AI vẫn gửi được.",
   "loai_vd": "hieu",
@@ -46,15 +46,16 @@
     "luc": "2027-01-01T10:58"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng",
+  "xong_luc": "2027-01-01T11:05"
  },
  {
   "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
@@ -67,7 +68,7 @@
   "ma": "claude/project-thread-8nqazk",
   "id": "lc-0101-ap-quan-tri",
   "luc": "2027-01-01T09:47",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Ấn phẩm này sao không đặt ở Admin, khu vực Phòng Marketing hoặc Media luôn?",
   "ket_qua": "Thẻ Ấn phẩm có ngay trong Phòng Marketing, Phòng Media ở Quản trị.",
   "loai_vd": "hieu",
@@ -103,15 +104,16 @@
     "luc": "2027-01-01T10:58"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng",
+  "xong_luc": "2027-01-01T11:05"
  },
  {
   "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
@@ -124,7 +126,7 @@
   "ma": "claude/project-thread-8nqazk",
   "id": "lc-0101-ap-hoc",
   "luc": "2027-01-01T09:47",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Liên tục rút ra bài học để tối ưu hơn?",
   "ket_qua": "AI đọc phiếu đã đạt, lý do trả lại, kết quả sau khi dùng rồi mới gợi ý; thợ nhận lý do trả lại gần nhất.",
   "loai_vd": "hieu",
@@ -160,15 +162,16 @@
     "luc": "2027-01-01T10:58"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng",
+  "xong_luc": "2027-01-01T11:05"
  },
  {
   "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
@@ -181,7 +184,7 @@
   "ma": "claude/project-thread-8nqazk",
   "id": "lc-0101-ap-ke-hoach",
   "luc": "2027-01-01T09:48",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Sau khi đặt thì tự đưa vào kế hoạch việc, thực thi. Làm cái gì cũng cần có luồng thực hiện bài bản đầy đủ.",
   "ket_qua": "Đặt đơn là có hạng mục trong Kế hoạch, tự theo từng bước; duyệt Đạt thì mở việc đem ra dùng. Hạng mục có người duyệt riêng, cần khách duyệt thì duyệt nốt ở Kế hoạch.",
   "loai_vd": "hieu",
@@ -217,15 +220,16 @@
     "luc": "2027-01-01T10:58"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng",
+  "xong_luc": "2027-01-01T11:05"
  },
  {
   "phien": "Cloud 01/01, lc, Ấn phẩm AI tự điền",
@@ -238,7 +242,7 @@
   "ma": "claude/project-thread-8nqazk",
   "id": "lc-0101-landing-mkt",
   "luc": "2027-01-01T09:49",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Chuyển đi, landing và website phải để MKT.",
   "ket_qua": "Thợ landing nằm ở Phòng Marketing, gói đã nạp vẫn dùng được.",
   "loai_vd": "hieu",
@@ -274,14 +278,15 @@
     "luc": "2027-01-01T10:58"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng",
+  "xong_luc": "2027-01-01T11:05"
  }
 ]

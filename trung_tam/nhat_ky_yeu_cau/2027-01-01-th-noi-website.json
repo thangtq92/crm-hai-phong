@@ -9,7 +9,7 @@
   "luc": "2027-01-01T10:47",
   "ma": "viec/th-noi-website",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "th",
   "hoi": "Đưa tất cả các nội dung bạn đề xuất thành kế hoạch và chức năng trên CRM, sau đó tổ chức Agent làm và giao việc thực hiện. Cần gì tôi sẽ duyệt và hỗ trợ.",
   "ket_qua": "Màn Website trong mọi dự án Dịch vụ: nối WordPress, đưa bài đã duyệt lên bằng một nút, chấm bài cho Google và AI tìm kiếm, đo sức khỏe trang, nạp kế hoạch sáu đợt 36 việc. Gom kèm nhánh sao lưu khi dữ liệu đứng yên.",
@@ -42,12 +42,12 @@
     "ai": "kiem-thu"
    },
    {
-    "ten": "Chủ dự án duyệt mở cổng ra website",
-    "luc": ""
+    "ten": "Chủ dự án duyệt mở cổng ra website (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:26"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:26"
    }
   ],
   "phat_sinh": "Soát bảo mật lần đầu thấy 9 lỗi, lần hai thấy 4 lỗi nhẹ, đã sửa hết. Trung tâm thiếu hai đường xác nhận mật khẩu nên Chủ không nối được website, chỉ lộ khi chạy qua Trung tâm thật. Kiểm thử đi tay thấy 5 đường làm mất phần sửa tay hoặc báo sai trạng thái, đã sửa và có phép kiểm.",
@@ -105,6 +105,7 @@
   },
   "duyet": [
    "YC-147"
-  ]
+  ],
+  "xong_luc": "2027-01-02T00:26"
  }
 ]

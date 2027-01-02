@@ -6,7 +6,7 @@
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "loai_vd": "gioi_han",
   "tham_chieu": [],
   "ma": "viec/lc-chia-viec",
@@ -22,10 +22,11 @@
     "luc": "2026-12-29T23:59"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:30"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T00:30"
  },
  {
   "phien": "Cloud 29/12",
@@ -34,7 +35,7 @@
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "loai_vd": "gioi_han",
   "tham_chieu": [],
   "ma": "viec/lc-chia-viec",
@@ -50,10 +51,11 @@
     "luc": "2026-12-29T23:59"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:30"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T00:30"
  },
  {
   "phien": "Cloud 29/12",
@@ -62,7 +64,7 @@
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "loai_vd": "loi",
   "tham_chieu": [],
   "ma": "viec/lc-ban-moi",
@@ -82,10 +84,11 @@
     "luc": "2026-12-30T01:25"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:26"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T01:26"
  },
  {
   "phien": "Cloud 29/12",
@@ -94,7 +97,7 @@
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "loai_vd": "loi",
   "tham_chieu": [],
   "ma": "viec/lc-ban-moi",
@@ -114,10 +117,11 @@
     "luc": "2026-12-30T01:25"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:26"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T01:26"
  },
  {
   "phien": "Cloud 29/12",
@@ -126,7 +130,7 @@
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "kieu": "yeu_cau",
   "nhom": "golive",
-  "tt": "cho_len",
+  "tt": "xong",
   "loai_vd": "cho",
   "tham_chieu": [],
   "ma": "viec/lc-ban-moi",
@@ -142,10 +146,11 @@
     "luc": "2026-12-30T00:17"
    },
    {
-    "ten": "Kiểm đủ và gộp",
-    "luc": ""
+    "ten": "Đã gộp ở bản 5.7 (xác nhận lúc chốt sổ)",
+    "luc": "2027-01-02T17:43"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T17:43"
  },
  {
   "phien": "Cloud 29/12",
@@ -154,7 +159,7 @@
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "loai_vd": "loi",
   "tham_chieu": [],
   "luc": "2026-12-30T00:24",
@@ -173,9 +178,10 @@
     "luc": "2026-12-30T00:28"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:30"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T00:30"
  }
 ]

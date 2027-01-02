@@ -8,7 +8,7 @@
   "id": "qt-2912-kiem-nhanh",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Làm sao để Git kiểm nhanh hơn và hiệu quả hơn",
   "ket_qua": "Mã đã đạt đủ ở nhánh thì main dùng lại kết quả, không kiểm lần hai. Phần chia hai máy và lệnh kiểm trước khi đẩy dùng bản của tài khoản thứ hai ở 5.5, vì bản đó nhanh hơn.",
   "van_de": "Hai tài khoản cùng làm một việc: nhánh giữ chỗ đẩy lên khi chưa có commit nên lệnh ai_lam.py không hiện.",
@@ -20,11 +20,12 @@
     "luc": "2026-12-29T23:20"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:17"
    }
   ],
-  "ma": "viec/qt-kiem-nhanh"
+  "ma": "viec/qt-kiem-nhanh",
+  "xong_luc": "2026-12-30T00:17"
  },
  {
   "luc": "2026-12-29T23:20",
@@ -58,7 +59,7 @@
   "id": "qt-2912-dieu-phoi",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Bạn là leader phải hướng dẫn chia luồng và điều khiển cho nhịp nhàng tối ưu",
   "ket_qua": "Viết cách chia luồng vào CACH-LAM-VIEC.md: chia theo vùng mã, tối đa hai nhánh mỗi tài khoản, một chuyến một lúc, có thứ tự lên.",
   "van_de": "Hai phiên ở hai tài khoản không nhắn được cho nhau.",
@@ -70,11 +71,12 @@
     "luc": "2026-12-29T23:20"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:17"
    }
   ],
-  "ma": "viec/qt-kiem-nhanh"
+  "ma": "viec/qt-kiem-nhanh",
+  "xong_luc": "2026-12-30T00:17"
  },
  {
   "phien": "Cloud 29/12, code chung",
@@ -85,7 +87,7 @@
   "luc": "2026-12-30T00:04",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Thêm tài khoản code thứ ba. Chủ dự án đưa yêu cầu, hai tài khoản tự chia việc, cùng đẩy lên Git và Golive khi xong.",
   "ket_qua": "Thêm mã th, vùng giữ của từng tài khoản và cách giao việc qua nhánh. Mã th được tự gộp và đưa lên như hai tài khoản kia.",
   "van_de": "Hai phiên không nhắn thẳng cho nhau được, chủ dự án phải mở phiên bên kia.",
@@ -97,10 +99,11 @@
     "luc": "2026-12-30T00:04"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T00:17"
    }
   ],
-  "ma": "viec/qt-kiem-nhanh"
+  "ma": "viec/qt-kiem-nhanh",
+  "xong_luc": "2026-12-30T00:17"
  }
 ]

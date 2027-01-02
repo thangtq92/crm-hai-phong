@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "viec/lc-bao-viec-xong",
   "hoi": "Các tính năng mới được fix, update thì Phần mềm thông báo về các thành viên của job đó phụ trách và người gửi yêu cầu để họ nắm được",
@@ -33,9 +33,10 @@
     "luc": "2026-12-31T13:25"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T14:00"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T14:00"
  }
 ]

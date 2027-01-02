@@ -8,7 +8,7 @@
   "luc": "2026-12-30T11:23",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Chỗ Agent này tôi vẫn không thấy hoạt động, hãy kiểm tra lại cho tôi xem nào.",
   "ket_qua": "Tìm ra hai nguyên nhân. Đội có chạy mỗi giờ và đọc được 35 việc đã duyệt, nhưng dừng vì lịch chạy không có quyền đẩy lên kho mã. Bảng Việc của từng agent chưa có nguồn số thật, bản sửa đã có mà chưa gộp. Đã thử bản sửa với dữ liệu thật trên GitHub, đưa vào bản 6.6 để chờ duyệt.",
   "loai_vd": "quyen",
@@ -24,13 +24,14 @@
     "luc": "2026-12-31T09:13"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:14"
    }
   ],
   "ma": "claude/project-thread-mpu5bp",
   "duyet": [
    "YC-136"
-  ]
+  ],
+  "xong_luc": "2026-12-31T09:14"
  }
 ]

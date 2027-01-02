@@ -7,7 +7,7 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "claude/project-thread-dqzwtg",
   "hoi": "Sao không giao được. Tôi muốn thêm toàn bộ agent đã có xử lý, chứ không có nhân viên người thật. Xử lý tiếp để tự động các agent xử lý, giao việc cho nhau được.",
@@ -30,12 +30,12 @@
     "luc": "2027-01-02T01:05"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-02T01:50"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T01:50"
    }
   ],
   "phieu": {
@@ -84,6 +84,7 @@
     "viec": "rà quyền, trần tiền, lái AI, chèn mã",
     "ket_qua": "không có lỗ hổng nặng; 3 vừa, 1 nhẹ, đã vá"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T01:50"
  }
 ]

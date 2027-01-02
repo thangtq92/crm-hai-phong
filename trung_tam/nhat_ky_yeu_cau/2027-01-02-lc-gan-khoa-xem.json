@@ -41,7 +41,7 @@
   "ma": "viec/lc-huong-dan-khoa",
   "tk": "lc",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Sửa hướng dẫn khóa",
   "phieu": {
    "muc_tieu": "Người đã có sẵn một khóa CRM làm theo hướng dẫn là gắn được khóa thứ hai, không mất khóa cũ",
@@ -73,14 +73,15 @@
     "luc": "2027-01-02T07:24"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T09:02"
    }
   ],
   "loai_vd": "loi",
   "phat_sinh": "Ghép main bản 13.3, gộp tay tệp bài học.",
   "bai_hoc": "kn-bieu-mau-thay-khoa",
   "viec_nho": "Chỉ đổi câu chữ hướng dẫn, không đổi cách kiểm khóa hay dữ liệu, có phép kiểm và ảnh chụp màn thật nên không gọi hai người.",
-  "ban": "13.4"
+  "ban": "13.4",
+  "xong_luc": "2027-01-02T09:02"
  }
 ]

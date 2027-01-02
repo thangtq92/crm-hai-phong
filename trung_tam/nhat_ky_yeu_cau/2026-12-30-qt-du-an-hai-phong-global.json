@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmgGPesgwv9JoqeTy8C",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Khởi tạo dự án triển khai cho Hải Phong Global.",
   "ket_qua": "Đã soạn thông tin dự án loại Dịch vụ, 3 giai đoạn, 8 hạng mục nháp lấy từ việc còn dở trong sổ. Đã tạo thử trọn vẹn qua đúng form trên máy mẫu, dữ liệu bịa: dự án mở được, kế hoạch có đủ 8 hạng mục. Trên trang chính chưa tạo.",
   "loai_vd": "quyen",
@@ -24,12 +24,13 @@
     "luc": "2026-12-31T09:13"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:14"
    }
   ],
   "duyet": [
    "YC-144"
-  ]
+  ],
+  "xong_luc": "2026-12-31T09:14"
  }
 ]

@@ -53,7 +53,7 @@
   "id": "qt-3112-lc-vinalift-len-golive",
   "luc": "2026-12-31T09:32",
   "nhom": "golive",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "xong hết tự đẩy lên hệ thống Golive và báo tôi duyệt",
   "ket_qua": "Bổ sung cho phiếu qt-3112-giao-lc-vinalift-ho-so, thay câu chờ chọn rồi mới viết mã. lc tự làm hết các đề xuất viết được bằng mã, theo thứ tự đã xếp, rồi đưa lên tới bước chờ chủ dự án duyệt.\nLÊN BẢN: đủ bài kiểm và thử tấn công, theo mục Xếp lượt lên Golive trong CACH-LAM-VIEC.md. Dòng Cần hỏi trong BAN-TIEP.md phải ghi: chủ dự án muốn xem và duyệt trước khi lên. Không ghi 'không', vì máy chủ sẽ tự lên mà không chờ duyệt.\nBÁO DUYỆT: khi bản đã kiểm đạt và hiện ở màn Đưa bản lên, báo trong phiên lc: số bản, có gì mới, mở màn nào để xem, còn thiếu gì. Chỉ nói đã lên khi thấy bản đang chạy ở Lịch sử Golive.\nĐÃ VIẾT (bản 8.5, màn Kinh doanh của Vinalift): phiếu thông số kỹ thuật trong cơ hội, tab Bằng chứng, bảng AVL ở Phân tích. Không đổi giá, lương, quyền, khai báo dự án. Đã thử nâng từ bản đang ở main trên dữ liệu cũ: mọi dự án mở được, dữ liệu cũ còn nguyên. Các đề xuất đụng loi/ chỉ gửi chủ dự án xem.",
   "loai_vd": "gioi_han",
@@ -72,13 +72,14 @@
     "luc": "2026-12-31T09:55"
    },
    {
-    "ten": "Vào main, chờ duyệt, báo chủ dự án",
-    "luc": ""
+    "ten": "Vào main, chờ duyệt, báo chủ dự án (giờ mã vào bản chính)",
+    "luc": "2026-12-31T10:00"
    },
    {
-    "ten": "Chủ dự án duyệt, lên Golive",
-    "luc": ""
+    "ten": "Chủ dự án duyệt, lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T10:00"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T10:00"
  }
 ]

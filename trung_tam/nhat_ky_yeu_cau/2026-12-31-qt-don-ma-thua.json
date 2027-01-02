@@ -8,7 +8,7 @@
   "id": "qt-3112-don-ma-thua",
   "luc": "2026-12-31T09:15",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-yc-117-don-ma-thua",
   "duyet": [
@@ -36,13 +36,14 @@
     "luc": "2026-12-31T09:40"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:57"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:57"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T00:57"
  }
 ]

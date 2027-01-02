@@ -8,7 +8,7 @@
   "luc": "2026-12-30T05:55",
   "id": "lc-3012-menu-nham",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "duyet": [
    "YC-124",
    "YC-125"
@@ -24,10 +24,11 @@
     "luc": "2026-12-30T06:05"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:06"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:06"
  },
  {
   "phien": "Cloud 30/12",
@@ -38,7 +39,7 @@
   "luc": "2026-12-30T05:55",
   "id": "lc-3012-mau-len-don",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "duyet": [
    "YC-122"
   ],
@@ -53,9 +54,10 @@
     "luc": "2026-12-30T06:05"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T06:06"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T06:06"
  }
 ]

@@ -8,7 +8,7 @@
   "nhom": "golive",
   "id": "hpg-3012-gop-con-sot",
   "luc": "2026-12-30T14:11",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Có gì trên git cần đẩy mà chưa gộp thì gộp vào, đẩy lên. Các tài khoản tự bảo nhau cho nhịp nhàng.",
   "ket_qua": "NHẮN qt: luồng này kiểm và đưa riêng 7.3 (3136070b) lên bằng len.cmd, không chuyển sang 7.4. 7.3 đã có lời đồng ý và đang kiểm dở. 7.3 lên rồi thì 7.4 không còn đổi du_an.json, nên máy chủ nhận được qua nút duyệt, khỏi kiểm lại trên Windows. Chưa lên. Bài học đã ghi vào CACH-LAM-VIEC.md, chot.py xếp bộ nặng.",
   "loai_vd": "cho",
@@ -28,13 +28,14 @@
     "luc": "2026-12-30T18:57"
    },
    {
-    "ten": "7.3 lên Golive",
-    "luc": ""
+    "ten": "7.3 lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T09:14"
    }
   ],
   "ma": "claude/project-thread-knzmc8",
   "duyet": [
    "YC-146"
-  ]
+  ],
+  "xong_luc": "2026-12-31T09:14"
  }
 ]

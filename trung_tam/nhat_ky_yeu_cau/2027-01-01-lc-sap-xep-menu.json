@@ -10,7 +10,7 @@
   "ma": "viec/lc-an-pham-menu",
   "id": "lc-0101-sap-xep-menu",
   "luc": "2027-01-01T10:35",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Sắp xếp lại danh mục chức năng của hệ thống, các chức năng phụ để tăng UX, UI và gom các chức năng vào đúng Module, chủ đề, dự án. Làm ấn phẩm và menu trước, xong thì đẩy Golive luôn.",
   "ket_qua": "Menu Quản trị và menu dự án gom đúng chủ đề. Không mất màn nào, quyền và đường dẫn giữ nguyên.",
   "loai_vd": "hieu",
@@ -41,15 +41,16 @@
     "luc": "2027-01-01T10:58"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T11:05"
    }
   ],
-  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng"
+  "viec_nho": "Việc không nhỏ, nhưng phiên chính tự viết mã chứ không giao agent lập trình; người kiểm vẫn là agent riêng",
+  "xong_luc": "2027-01-01T11:05"
  },
  {
   "phien": "Cloud 01/01, lc, Ấn phẩm và menu",

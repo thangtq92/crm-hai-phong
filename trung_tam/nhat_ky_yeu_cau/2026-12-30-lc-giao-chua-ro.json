@@ -8,7 +8,7 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Bấm Giao 30 việc cho đội thì CRM báo Claude chưa trả lời rõ (kèm ảnh).",
   "ket_qua": "CRM chờ Claude lâu hơn, từ 20 lên 45 giây, và báo rõ vì sao chưa biết kết quả.",
   "loai_vd": "loi",
@@ -20,9 +20,10 @@
     "luc": "2026-12-30T01:07"
    },
    {
-    "ten": "Đưa lên",
-    "luc": ""
+    "ten": "Đưa lên (giờ mã vào bản chính)",
+    "luc": "2026-12-30T01:07"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-30T01:07"
  }
 ]

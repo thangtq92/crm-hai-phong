@@ -8,7 +8,7 @@
   "luc": "2026-12-30T08:48",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Màn Việc của từng agent vẫn không có luồng việc chính xác.",
   "ket_qua": "CRM tự đọc nhánh, kết quả kiểm và Sổ yêu cầu trên GitHub 5 phút một lần, nên Phòng Lập Trình và Phòng Claude hiện đúng ai đang làm việc gì, không cần khóa, không chờ ai gửi báo cáo.",
   "loai_vd": "gioi_han",
@@ -24,10 +24,11 @@
     "luc": "2026-12-30T08:52"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:52"
    }
   ],
-  "ma": "viec/qt-luong-viec-that"
+  "ma": "viec/qt-luong-viec-that",
+  "xong_luc": "2026-12-30T08:52"
  }
 ]

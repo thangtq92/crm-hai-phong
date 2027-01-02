@@ -10,7 +10,7 @@
   "ma": "viec/qt-muc-giam-5-bo",
   "tk": "qt",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Theo quy định: mua 1 bộ giảm 5%, 2 hoặc 3 bộ giảm 10%, 4 hoặc 5 bộ giảm 15%, 6 bộ giảm 20%. Từ thông tin này tính lại.",
   "ket_qua": "Đơn 5 bộ tính theo mức 15% thay cho 20%, từ 6 bộ mới 20%. Áp cho cả số đang xem và lũy kế. Mới thử bằng đơn dựng.",
   "van_de": "Quy định chưa nói 7 bộ trở lên.",
@@ -47,14 +47,15 @@
     "luc": "2027-01-02T12:22"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "ban": "14.9",
   "loai_vd": "hieu",
   "phat_sinh": "Không có",
   "bai_hoc": "Không có",
-  "viec_nho": "Chỉ đổi một mốc trong bảng mức giảm, công thức giữ nguyên."
+  "viec_nho": "Chỉ đổi một mốc trong bảng mức giảm, công thức giữ nguyên.",
+  "xong_luc": "2027-01-02T13:19"
  }
 ]

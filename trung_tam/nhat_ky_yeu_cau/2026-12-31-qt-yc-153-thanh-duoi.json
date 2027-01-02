@@ -9,7 +9,7 @@
   "nguon_ten": "Sổ yêu cầu, Duyệt việc",
   "nguon_link": "",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tối ưu UX, UI menu chức năng bản di động. Phần menu dưới chân màn hình cần động cho từng chức năng, ưu tiên hiển thị tính năng hay dùng. Thay hẳn khối menu chung hiện tại đi.",
   "ket_qua": "Thanh dưới trên điện thoại đổi theo nhóm chức năng đang mở, bỏ nút Thêm và khối cố định cũ. Ưu tiên màn đã ghim, rồi màn mở nhiều trên máy đó. Ô cuối là màn hay dùng nhất ở nhóm khác. Menu đủ màn mở ở góc trên bên trái, Chat ở góc trên bên phải. Dùng chung cho Trung tâm và mọi dự án. Chưa gộp, chưa lên Golive. Đóng khi soát số liệu 02/01/2027: đã vào bản 9.1 (7ab5f82a). YC-154 là bản chép lại của YC-153.",
   "loai_vd": "kiem",
@@ -21,12 +21,12 @@
     "luc": "2026-12-31T14:35"
    },
    {
-    "ten": "Chủ dự án xem và cho gộp",
-    "luc": ""
+    "ten": "Chủ dự án xem và cho gộp (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:57"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:57"
    }
   ],
   "ma": "claude/affectionate-curie-kxlzjk",
@@ -35,6 +35,7 @@
    "YC-154"
   ],
   "phat_sinh": "Thêm bài kiểm toc_do vào lệnh kiểm trước khi đẩy, vì lệnh này đã bỏ sót lỗi quá trần. Sửa các chỗ hướng dẫn, cài đặt còn nhắc nút Thêm. Ghép main 9.0 giữa chừng, trùng bốn tệp, đã giữ đủ hai bên.",
-  "bai_hoc": "Thêm mã vào khung dùng chung thì đo gói tải đầu ngay, vì chỉ còn trống khoảng 200 byte."
+  "bai_hoc": "Thêm mã vào khung dùng chung thì đo gói tải đầu ngay, vì chỉ còn trống khoảng 200 byte.",
+  "xong_luc": "2027-01-02T00:57"
  }
 ]

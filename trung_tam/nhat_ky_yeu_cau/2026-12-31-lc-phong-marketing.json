@@ -9,7 +9,7 @@
   "nguon_ten": "Chat với Claude, dự án HPG",
   "nguon_link": "",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Dự án của Hải Phong Global tôi cần làm luồng quy trình Marketing đa kênh Từ chiến lược tới thực thi bài bản đầy đủ và built đội Agent như Phòng Phát triển Dev. (21:27 chủ dự án chọn: Duyệt, dựng đủ đội ngay)",
   "ket_qua": "Màn Marketing và Media ở Quản trị: đội Marketing 11 vai, sáu bước, hai cổng duyệt, chỗ đang kẹt, khách từ landing. Số thật lấy từ Trợ lý chuyên môn, Chiến dịch, Lịch nội dung của dự án Dịch vụ. Có bài hướng dẫn và 26 phép kiểm.",
   "van_de": "Lần đầu dự án tắt bị hiện như chưa nạp đội.",
@@ -30,8 +30,8 @@
     "luc": "2026-12-31T21:55"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T22:14"
    }
   ],
   "agent": [
@@ -47,7 +47,8 @@
    }
   ],
   "phat_sinh": "Kho mã công khai nên hướng dẫn 24 agent và bối cảnh công ty không đưa vào kho, đóng thành gói nhập qua Trợ lý chuyên môn.",
-  "bai_hoc": "Số trên nút phải đếm đúng thứ mà màn mở ra đang hiện. Tắt dự án rồi xem lại màn trước khi giao kiểm."
+  "bai_hoc": "Số trên nút phải đếm đúng thứ mà màn mở ra đang hiện. Tắt dự án rồi xem lại màn trước khi giao kiểm.",
+  "xong_luc": "2026-12-31T22:14"
  },
  {
   "tk": "lc",
@@ -59,7 +60,7 @@
   "nhom": "tinh_nang",
   "id": "lc-3112-ban-crm-theo-nganh",
   "luc": "2026-12-31T21:30",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "mục đích chính giai đoạn này tôi cần làm để Bán CRM và các giải pháp cho từng ngành",
   "ket_qua": "Màn có bảng Bán CRM theo ngành: mã gắn vào cuối link landing, đếm khách để lại tin và khách chốt của từng ngành. Bối cảnh giải pháp 11 ngành nằm trong gói nhập.",
   "van_de": "Không có",
@@ -76,8 +77,8 @@
     "luc": "2026-12-31T21:55"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T22:14"
    }
   ],
   "agent": [
@@ -93,7 +94,8 @@
    }
   ],
   "phat_sinh": "Kho mã công khai nên hướng dẫn 24 agent và bối cảnh công ty không đưa vào kho, đóng thành gói nhập qua Trợ lý chuyên môn.",
-  "bai_hoc": "Số trên nút phải đếm đúng thứ mà màn mở ra đang hiện. Tắt dự án rồi xem lại màn trước khi giao kiểm."
+  "bai_hoc": "Số trên nút phải đếm đúng thứ mà màn mở ra đang hiện. Tắt dự án rồi xem lại màn trước khi giao kiểm.",
+  "xong_luc": "2026-12-31T22:14"
  },
  {
   "tk": "lc",
@@ -105,7 +107,7 @@
   "nhom": "tinh_nang",
   "id": "lc-3112-phong-media-agent",
   "luc": "2026-12-31T21:32",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tôi cũng cần giải quyết rất sâu về việc làm video xây kênh, chạy quảng cáo, các agent và kỹ năng về Media (ảnh, video) => Lập Phòng Media chuyên sâu như Phòng Dev",
   "ket_qua": "Thẻ Phòng Media trong cùng màn: Trưởng Media và 12 agent, sáu bước, hai cổng duyệt, số lấy từ màn Phòng Media có sẵn của dự án.",
   "van_de": "Không có",
@@ -122,8 +124,8 @@
     "luc": "2026-12-31T21:55"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T22:14"
    }
   ],
   "agent": [
@@ -139,7 +141,8 @@
    }
   ],
   "phat_sinh": "Kho mã công khai nên hướng dẫn 24 agent và bối cảnh công ty không đưa vào kho, đóng thành gói nhập qua Trợ lý chuyên môn.",
-  "bai_hoc": "Số trên nút phải đếm đúng thứ mà màn mở ra đang hiện. Tắt dự án rồi xem lại màn trước khi giao kiểm."
+  "bai_hoc": "Số trên nút phải đếm đúng thứ mà màn mở ra đang hiện. Tắt dự án rồi xem lại màn trước khi giao kiểm.",
+  "xong_luc": "2026-12-31T22:14"
  },
  {
   "tk": "lc",
@@ -151,7 +154,7 @@
   "nhom": "tinh_nang",
   "id": "lc-3112-phong-cho-hpg",
   "luc": "2026-12-31T21:59",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tôi làm mảng công nghệ trước. Nhớ phòng đó cho dự án Hải Phong để bán CRM trước",
   "ket_qua": "Mở màn Marketing và Media là vào thẳng dự án Hải Phong Global. Trong dự án, màn Trợ lý chuyên môn có nút sang Phòng Marketing và Media, chỉ Chủ hệ thống thấy.",
   "van_de": "Trước đó màn tự chọn dự án nạp nhiều vai nhất, chưa nạp thì có thể mở nhầm dự án khách.",
@@ -168,13 +171,14 @@
     "luc": "2026-12-31T22:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T22:14"
    }
   ],
   "agent": [],
   "phat_sinh": "Chủ dự án xác nhận mảng công nghệ là mảng phần mềm của công ty.",
-  "bai_hoc": "Màn dùng chung cho nhiều dự án phải có một dự án mặc định rõ ràng, không để máy chọn theo thứ tự."
+  "bai_hoc": "Màn dùng chung cho nhiều dự án phải có một dự án mặc định rõ ràng, không để máy chọn theo thứ tự.",
+  "xong_luc": "2026-12-31T22:14"
  },
  {
   "tk": "lc",
@@ -186,7 +190,7 @@
   "nhom": "tinh_nang",
   "id": "lc-3112-tep-khach-crm",
   "luc": "2026-12-31T21:59",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "tệp đối tượng là CEO, chủ shop trong nước và người việt ở nước ngoài theo từng ngành nghề ....",
   "ket_qua": "Tệp khách ghi vào bối cảnh của đội và kế hoạch chiến dịch, tách hai nhóm: trong nước và người Việt ở nước ngoài.",
   "van_de": "Chưa xác nhận CRM dùng được với tiền tệ, múi giờ, luật dữ liệu ở nước ngoài.",
@@ -203,13 +207,14 @@
     "luc": "2026-12-31T22:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-31T22:14"
    }
   ],
   "agent": [],
   "phat_sinh": "Không có",
-  "bai_hoc": "Thêm thị trường mới thì soát tiền tệ, múi giờ, luật dữ liệu trước khi viết lời chào."
+  "bai_hoc": "Thêm thị trường mới thì soát tiền tệ, múi giờ, luật dữ liệu trước khi viết lời chào.",
+  "xong_luc": "2026-12-31T22:14"
  },
  {
   "tk": "lc",
@@ -413,7 +418,7 @@
   "nhom": "tinh_nang",
   "id": "lc-3112-bai-toan-tong-quat",
   "luc": "2026-12-31T22:58",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Cần bài toán tổng quát hơn từ phần nội dung này, đưa lên Roadmap dự án để kiểm tra, phê duyệt, làm xong báo lên Thông báo",
   "ket_qua": "Bài toán tổng quát và năm chặng năm 2027 vào Lộ trình, Duyệt việc ở ngăn Chờ duyệt. Việc mới vào Chờ duyệt thì chuông báo người giao việc.",
   "van_de": "CRM chưa báo chuông khi có đề xuất mới. Kho mã công khai nên không ghi mục tiêu, tiền vào đây.",
@@ -431,13 +436,14 @@
     "luc": "2026-12-31T23:12"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T04:23"
    }
   ],
   "agent": [],
   "viec_nho": "Phần mã chỉ thêm một tin chuông ở luồng có sẵn, đã có bài kiểm che đủ.",
   "phat_sinh": "Tệp Duyệt việc đang có nhánh khác sửa nên đặt phần mới ở tệp lấy tự động.",
-  "bai_hoc": "Trước khi ghi đề xuất vào Sổ, bỏ con số nội bộ vì kho mã ai cũng đọc được."
+  "bai_hoc": "Trước khi ghi đề xuất vào Sổ, bỏ con số nội bộ vì kho mã ai cũng đọc được.",
+  "xong_luc": "2027-01-01T04:23"
  }
 ]

@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude, kèm ảnh",
   "nguon_link": "",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-hop-duyet-ban",
   "hoi": "Hộp Đưa bản 11.7 lên nhìn rất rối, nhiều chữ. Điều chỉnh thông số, chi tiết, trải nghiệm và giao diện lại cho đẹp, chuyên nghiệp hơn. Thêm lúc 17:23: biểu tượng nhẹ cho dễ xem, phần dài mở ra thu gọn được, cố định ô nhập mật khẩu, mượt hơn.",
@@ -32,13 +32,14 @@
     "luc": "2027-01-01T17:19"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T17:22"
    },
    {
-    "ten": "Chủ dự án duyệt lên Golive",
-    "luc": ""
+    "ten": "Chủ dự án duyệt lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T17:22"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-01T17:22"
  }
 ]

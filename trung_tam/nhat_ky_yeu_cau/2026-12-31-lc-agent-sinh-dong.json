@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJs7eHkv9aF26yE51BW",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "viec/lc-agent-sinh-dong",
   "hoi": "Các avatar của đội Agent cần làm sinh động, chuyển động nhiều hơn, phong cách Gen Z hơn. phải thu hút hấp dẫn khi người dùng vào xem, và có báo cáo công việc, giao việc, tiến độ thực hiện đầy đủ như 1 người thật, phân hạng Agent và đưa thêm ý tưởng có huy hiệu, cấp bậc nhìn vào là biết trình độ ....",
@@ -29,9 +29,10 @@
     "luc": "2026-12-31T13:48"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính (giờ mã vào bản chính)",
+    "luc": "2026-12-31T14:07"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-31T14:07"
  }
 ]

@@ -10,7 +10,7 @@
   "ma": "viec/lc-chenh-giam-gia",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "(Ảnh màn Đơn hàng Msmile.) Từ đơn đã chốt hằng ngày tính tỷ lệ % giảm giá chênh lệch theo quy định, đưa số vào sau ô Đã hủy. Mua 1 bộ giảm 5%, 2 hoặc 3 bộ 10%, 4 bộ 15%, trên 6 bộ 20%. Tỷ lệ = Tổng doanh số chênh lệch / Tổng doanh số chốt * 100. Mức cho phép dưới 10%, cảnh báo đỏ khi đạt 9%. Trả lời thêm: là chủ dự án, duyệt; 5 và 6 bộ đều 20%; đếm bộ, giảm cả đơn; không có giảm ít hơn. Bổ sung sau: giá giảm % lẻ thì làm tròn về nghìn, số đầu sau dấu phẩy nhỏ hơn 5 làm tròn xuống, lớn hơn 5 làm tròn lên (641,250 thành 641k; 641,550 thành 642k).",
   "phieu": {
    "muc_tieu": "Quản lý Msmile nhìn màn Đơn hàng là biết sale đang giảm giá quá quy định bao nhiêu phần trăm doanh số",
@@ -58,8 +58,8 @@
     "luc": "2027-01-02T09:17"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T10:18"
    }
   ],
   "agent": [
@@ -85,6 +85,7 @@
    "ra": 108189,
    "luot": 75,
    "agent": 2
-  }
+  },
+  "xong_luc": "2027-01-02T10:18"
  }
 ]

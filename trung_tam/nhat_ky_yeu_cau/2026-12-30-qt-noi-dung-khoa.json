@@ -72,7 +72,7 @@
   "nguon_ten": "Claude tự tìm khi chạy thử tấn công",
   "nguon_link": "",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tiến trình phụ của Trung tâm có lúc kẹt mãi và giữ cổng mạng.",
   "ket_qua": "Đã sửa: tiến trình phụ mở qua uu_tien.py, không còn preexec_fn, có bài kiểm uu_tien_kiem.py chặn dùng lại.",
   "loai_vd": "loi",
@@ -84,8 +84,8 @@
     "luc": "2026-12-30T14:56"
    },
    {
-    "ten": "Sửa",
-    "luc": ""
+    "ten": "Sửa (xác nhận lúc chốt sổ)",
+    "luc": "2027-01-02T17:43"
    }
   ],
   "tham_chieu": [
@@ -93,6 +93,7 @@
     "ten": "Tài liệu Python, subprocess: preexec_fn không an toàn khi có nhiều luồng",
     "link": "https://docs.python.org/3/library/subprocess.html"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T17:43"
  }
 ]

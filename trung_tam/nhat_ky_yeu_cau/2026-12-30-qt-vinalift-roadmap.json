@@ -8,7 +8,7 @@
   "luc": "2026-12-30T07:44",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Job Vinalift bổ sung thêm Roadmap như nghiệp vụ Hải Phong, chia mấy layout.",
   "ket_qua": "Kế hoạch của dự án Dịch vụ (Vinalift, EIA) có thẻ Roadmap: quý này và bốn quý sau, phần trăm đã xong, việc gấp, đích từng quý. Ba kiểu Hành trình, Cột quý, Dải, dùng được cả trên điện thoại. Kéo thẻ sang quý khác thì đổi hạn. Nằm trong bản 6.5.",
   "loai_vd": "gioi_han",
@@ -24,10 +24,11 @@
     "luc": "2026-12-30T07:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:08"
    }
   ],
-  "ma": "viec/qt-vinalift-roadmap"
+  "ma": "viec/qt-vinalift-roadmap",
+  "xong_luc": "2026-12-30T08:08"
  }
 ]

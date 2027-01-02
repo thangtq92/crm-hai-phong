@@ -155,7 +155,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Làm cả ba luật (YC-209 lương giữ công chuẩn lúc chốt, YC-219 đổi ca tính lại đơn phép, YC-207 tin sáng của Giám đốc)",
   "phieu": {
    "muc_tieu": "Lương, phép và tin sáng đúng theo ba luật chủ dự án đã duyệt",
@@ -200,8 +200,8 @@
     "luc": "2027-01-02T09:20"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T10:23"
    }
   ],
   "agent": [
@@ -217,7 +217,8 @@
    }
   ],
   "phat_sinh": "Bài kiểm thông báo chập chờn vì tin nhắc chấm công chạy nền xen vào lúc đếm. Đã sửa bài kiểm.",
-  "bai_hoc": "Bài kiểm đếm tin thì tắt các tin chạy nền trước khi đếm."
+  "bai_hoc": "Bài kiểm đếm tin thì tắt các tin chạy nền trước khi đếm.",
+  "xong_luc": "2027-01-02T10:23"
  },
  {
   "phien": "Cloud 02/01, lc, việc báo ảo",
@@ -230,7 +231,7 @@
   "id": "lc-0201-sau-ma-da-co-ban",
   "luc": "2027-01-02T09:35",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Sáu việc trên CRM đã được phiên khác làm mà không ghi mã: báo cáo nợ hàng, nút Nhắn, ô chênh lệch giảm giá",
   "ket_qua": "Đã đối chiếu nội dung từng việc. YC-178, 180 là báo cáo nợ hàng ở bản 13.8. YC-179, 181 là nút Nhắn ở bản 13.9. YC-182, 183 là ô chênh lệch giảm giá ở bản 14.0.",
   "loai_vd": "loi",
@@ -254,10 +255,11 @@
     "luc": "2027-01-02T09:52"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T10:23"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T10:23"
  },
  {
   "phien": "Cloud 02/01, lc, việc báo ảo",
@@ -270,7 +272,7 @@
   "id": "lc-0201-muoi-mot-luat-so",
   "luc": "2027-01-02T08:11",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Làm các luật tính số đã duyệt trên CRM để con số giữa các màn khớp nhau (YC-204, 205, 208, 210, 211, 212, 214 tới 218)",
   "phieu": {
    "muc_tieu": "Cùng một con số thì mọi màn ra như nhau theo luật chủ dự án đã duyệt",
@@ -323,8 +325,8 @@
     "luc": "2027-01-02T12:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "agent": [
@@ -340,7 +342,8 @@
    }
   ],
   "phat_sinh": "Sửa tỷ lệ hoàn ở Tổng quan làm tin sáng lệch theo. Người kiểm tìm ra, đã thêm phép so ba nơi.",
-  "bai_hoc": "Đổi một luật tính thì so mọi nơi đang hiện con số đó, kể cả tin nhắn tự gửi, không chỉ màn được nêu."
+  "bai_hoc": "Đổi một luật tính thì so mọi nơi đang hiện con số đó, kể cả tin nhắn tự gửi, không chỉ màn được nêu.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "phien": "Cloud 02/01, lc, việc báo ảo",
@@ -353,7 +356,7 @@
   "id": "lc-0201-cot-tin-nhan-danh-sach-dai",
   "luc": "2027-01-02T08:11",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Cột Tin nhắn đứng trước cột Facebook báo; nội dung quá dài thì thiết kế lại cho gọn (YC-162, YC-164)",
   "phieu": {
    "muc_tieu": "Bảng quảng cáo đọc đúng thứ tự cần xem, báo cáo công việc không kéo dài",
@@ -390,8 +393,8 @@
     "luc": "2027-01-02T12:05"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "agent": [
@@ -407,7 +410,8 @@
    }
   ],
   "phat_sinh": "Nút ghi tổng số việc nhưng chỉ mở thêm phần còn lại. Đã sửa chữ trên nút.",
-  "bai_hoc": "Chữ trên nút xem thêm ghi đúng số dòng sẽ mở ra."
+  "bai_hoc": "Chữ trên nút xem thêm ghi đúng số dòng sẽ mở ra.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "phien": "Cloud 02/01, lc, việc báo ảo",
@@ -510,7 +514,7 @@
   "id": "lc-0201-viec-web-treo",
   "luc": "2027-01-02T12:53",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Những việc sửa web này đang diễn ra ntn, sao còn treo lâu thế",
   "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Kiểm độc lập đạt sau một vòng trả lại 6 lỗi, chờ lên ở bản 15.7.",
   "loai_vd": "loi",
@@ -531,11 +535,11 @@
     "luc": "2027-01-02T17:07"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T17:09"
    }
   ],
-  "xong_luc": "",
+  "xong_luc": "2027-01-02T17:09",
   "agent": [
    {
     "ma": "lap-trinh-man",
@@ -833,7 +837,7 @@
   "id": "lc-0201-luong-cong-khop",
   "luc": "2027-01-02T12:12",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Số lương, công, phép giữa các màn phải đúng và khớp, chỗ sai phải chỉ rõ nguồn và cách sửa",
   "ket_qua": "Khoản thưởng, tạm ứng không còn rơi khỏi bảng lương. Người thiếu trong bảng công đã chốt được báo và chặn trình. Công tháng này bằng Bảng công. Hạ số phép làm âm thì hỏi lại. Lương và số phép từng người bằng nhau trước và sau trên dữ liệu dựng.",
   "loai_vd": "loi",
@@ -850,11 +854,11 @@
     "luc": "2027-01-02T17:02"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T17:09"
    }
   ],
-  "xong_luc": "",
+  "xong_luc": "2027-01-02T17:09",
   "agent": [
    {
     "ma": "lap-trinh-may",

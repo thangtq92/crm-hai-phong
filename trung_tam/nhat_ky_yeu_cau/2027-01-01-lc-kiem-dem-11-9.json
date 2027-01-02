@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "nhom": "kiem",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "lc",
   "ma": "viec/lc-kiem-dem-11-9",
   "hoi": "Không kiểm nữa, gộp vào bản chính rồi Golive. Kiểm thêm sau 12 giờ đêm nay, ở tài khoản lc.",
@@ -50,8 +50,8 @@
     "ai": "bao-mat"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T00:36"
    }
   ],
   "phat_sinh": "Người soát độc lập thấy lỗi ngay trong lượt vá đầu, đã vá lại và thêm phép kiểm.",
@@ -62,6 +62,7 @@
     "viec": "Rà độc lập phần che mật khẩu, phiếu lệnh, hội đồng phản biện",
     "ket_qua": "Không có lỗi nặng, 4 lỗi vừa và 5 nhóm lỗi nhẹ. Đã sửa các lỗi vừa và phần lớn lỗi nhẹ, có phép kiểm"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T00:36"
  }
 ]

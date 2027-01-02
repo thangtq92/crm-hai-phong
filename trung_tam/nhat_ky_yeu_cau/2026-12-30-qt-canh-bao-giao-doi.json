@@ -5,7 +5,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "kieu": "yeu_cau",
-  "tt": "cho_len",
+  "tt": "xong",
   "ma": "viec/qt-canh-bao-giao-doi",
   "tien_trinh": [
    {
@@ -13,8 +13,8 @@
     "luc": "2026-12-30T06:36"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:08"
    }
   ],
   "id": "qt-3012-canh-bao-giao-doi",
@@ -24,7 +24,8 @@
   "ket_qua": "Hộp Giao cho đội có ba trạng thái riêng: đang mở phiên, chưa rõ, chưa giao được. Chưa rõ thì ẩn nút giao và có nút Đã thấy phiên để ghi là đã giao.",
   "van_de": "Claude mở phiên thật nhưng CRM không đọc được mã phiên nên báo chưa rõ. Phía Claude thấy mã phiên mở đầu bằng cse_, CRM chỉ nhận session_. Chưa xem được câu trả lời gốc nên đây là suy đoán.",
   "loai_vd": "loi",
-  "giai_phap": "Nhận cả hai dạng mã. Claude xác nhận đã chạy mà mã lạ thì vẫn ghi là đã giao, link dẫn tới danh sách phiên."
+  "giai_phap": "Nhận cả hai dạng mã. Claude xác nhận đã chạy mà mã lạ thì vẫn ghi là đã giao, link dẫn tới danh sách phiên.",
+  "xong_luc": "2026-12-30T08:08"
  },
  {
   "phien": "Chat 30/12, tài khoản qt",
@@ -32,7 +33,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "kieu": "yeu_cau",
-  "tt": "cho_len",
+  "tt": "xong",
   "ma": "viec/qt-canh-bao-giao-doi",
   "tien_trinh": [
    {
@@ -40,8 +41,8 @@
     "luc": "2026-12-30T06:36"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T08:08"
    }
   ],
   "id": "qt-3012-luong-viec-tu-doi",
@@ -51,6 +52,7 @@
   "ket_qua": "Khối Việc vào đội tiếp theo hỏi máy chủ 3 giây một lần, việc đổi chặng thì cả màn đổi theo. Thêm số việc ở từng chặng và giờ cập nhật.",
   "van_de": "Khối này chỉ lấy số một lần lúc mở màn. Các việc đã giao không được ghi vì lỗi mã phiên nên vẫn hiện chờ làm.",
   "loai_vd": "loi",
-  "giai_phap": "Dùng lại cách hỏi dấu của thẻ Đầu vào, không thêm đường API mới."
+  "giai_phap": "Dùng lại cách hỏi dấu của thẻ Đầu vào, không thêm đường API mới.",
+  "xong_luc": "2026-12-30T08:08"
  }
 ]

@@ -10,7 +10,7 @@
   "ma": "viec/lc-loc-ca-ky",
   "tk": "lc",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "(Ảnh bảng chọn ngày ở màn Đơn hàng.) Phát triển dự án MSmile. Thêm bộ lọc cả kỳ. Cả kỳ được tính từ ngày 15 tháng này đến 14 tháng sau. Ví dụ như Kỳ này của MSmile là kỳ 11 từ 15/12/2026 đến 14/01/2027",
   "phieu": {
    "muc_tieu": "Người dùng Msmile bấm một lần là xem đúng số của kỳ 15 tới 14, không phải tự chọn hai ngày",
@@ -54,8 +54,8 @@
     "luc": "2027-01-02T11:03"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T11:58"
    }
   ],
   "agent": [
@@ -76,6 +76,7 @@
    "ra": 170231,
    "luot": 132,
    "agent": 3
-  }
+  },
+  "xong_luc": "2027-01-02T11:58"
  }
 ]

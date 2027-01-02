@@ -8,7 +8,7 @@
   "nguon_ten": "Chat với Claude",
   "nguon_link": "",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "tk": "qt",
   "ma": "viec/qt-toi-uu-phien",
   "hoi": "Luôn tối ưu tốc độ xử lý sau mỗi phiên làm việc để hiệu năng và token tốt hơn. Các agent và nhân sự cũng vậy, học rút kinh nghiệm liên tục, rà soát lại cả hệ thống và đẩy lên hệ thống.",
@@ -42,14 +42,15 @@
     "ai": "kiem-thu"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-01T15:22"
    },
    {
-    "ten": "Chủ dự án duyệt lên Golive",
-    "luc": ""
+    "ten": "Chủ dự án duyệt lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-01T15:22"
    }
   ],
-  "viec_nho": "Chủ dự án giao thẳng phiên này nên phiên chính tự viết, người kiểm là agent riêng"
+  "viec_nho": "Chủ dự án giao thẳng phiên này nên phiên chính tự viết, người kiểm là agent riêng",
+  "xong_luc": "2027-01-01T15:22"
  }
 ]

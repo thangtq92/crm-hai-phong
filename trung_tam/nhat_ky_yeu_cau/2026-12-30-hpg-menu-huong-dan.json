@@ -8,7 +8,7 @@
   "luc": "2026-12-30T11:37",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Cuộn chuột tới đâu thì Active đúng menu đó.",
   "ket_qua": "Trang hướng dẫn: cuộn tới mục nào thì mục đó sáng xanh đậm ở cây bên trái, cây tự trượt theo. Bấm mục nào thì sáng đúng mục đó, kể cả mục ngắn ở cuối bài.",
   "loai_vd": "loi",
@@ -20,11 +20,12 @@
     "luc": "2026-12-30T11:39"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T12:30"
    }
   ],
-  "ma": "claude/project-thread-ytgmds"
+  "ma": "claude/project-thread-ytgmds",
+  "xong_luc": "2026-12-30T12:30"
  },
  {
   "phien": "Cloud 30/12, dự án HPG - CTY",
@@ -58,7 +59,7 @@
   "luc": "2026-12-30T11:42",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Chọn cách phân quyền cho 73 bài hướng dẫn CRM: Lọc theo quyền mở màn.",
   "ket_qua": "Mỗi người chỉ thấy phần lõi và bài của các màn mình mở được, tính theo từng dự án. Bài vận hành chỉ Chủ hệ thống đọc. Áp cho mục lục, bài, ô tìm, ảnh, nút Hướng dẫn, thẻ link trong chat và Trợ lý hỏi cách dùng. Không đổi quyền của ai trong CRM.",
   "loai_vd": "cho",
@@ -74,10 +75,11 @@
     "luc": "2026-12-30T12:04"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2026-12-30T12:30"
    }
   ],
-  "ma": "claude/project-thread-ytgmds"
+  "ma": "claude/project-thread-ytgmds",
+  "xong_luc": "2026-12-30T12:30"
  }
 ]

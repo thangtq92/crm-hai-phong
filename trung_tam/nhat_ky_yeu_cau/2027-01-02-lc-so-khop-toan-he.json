@@ -10,7 +10,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Loại bỏ những nội dung trùng nhau. Kiểm soát toàn bộ dữ liệu chính xác trên hệ thống, các báo cáo, con số cần phải khớp nhau. (kèm ảnh Lộ trình phần mềm, Đang làm 67)",
   "phieu": {
    "muc_tieu": "Mỗi việc hiện một lần, một con số ở mọi màn, báo cáo đều ra cùng giá trị",
@@ -85,8 +85,8 @@
     "luc": "2027-01-02T05:36"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T05:36"
    }
   ],
   "do": {
@@ -95,7 +95,8 @@
    "ra": 1037493,
    "luot": 874,
    "agent": 32
-  }
+  },
+  "xong_luc": "2027-01-02T05:36"
  },
  {
   "id": "lc-0201-chia-20-luong",
@@ -108,7 +109,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Chia 20 luồng xử lý cho nhanh",
   "ket_qua": "20 luồng soi cùng lúc, rồi 11 luồng sửa song song, mỗi luồng giữ tệp riêng. Phần nào xong ghép trước.",
   "loai_vd": "gioi_han",
@@ -162,10 +163,11 @@
     "luc": "2027-01-02T05:36"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T05:36"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T05:36"
  },
  {
   "id": "lc-0201-dua-13-0-len",
@@ -178,7 +180,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Đưa bản 13.0 lên",
   "ket_qua": "Đã gộp vào main sau khi GitHub kiểm đạt ở nhánh. Trên main đạt đủ, có thử tấn công. Thử nâng dữ liệu thử từ 12.9: cả năm dự án mở được, số đơn và tiền giữ nguyên. Còn bước chủ dự án bấm Duyệt trong CRM.",
   "loai_vd": "cho",
@@ -198,10 +200,11 @@
     "luc": "2027-01-02T05:36"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T05:41"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T05:41"
  },
  {
   "id": "lc-0201-hoi-mot-khach-hai-hang-viec",
@@ -214,7 +217,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Khách Msmile vừa ở Chăm sau mua vừa có việc mời mua",
   "ket_qua": "Chủ dự án đã duyệt YC-212. Bấm Đã gửi ở Chăm sau mua thì việc mời mua lại đã tới hạn của khách đó đóng theo. Việc chăm khác giữ nguyên.",
   "loai_vd": "cho",
@@ -233,13 +236,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-xong-dung-han",
@@ -252,7 +256,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Xong đúng hạn: màn Điểm tính lúc nộp, Vinh danh và Văn phòng tính lúc duyệt",
   "ket_qua": "Chủ dự án đã duyệt YC-204. Mọi màn tính đúng hạn theo lúc nộp.",
   "loai_vd": "cho",
@@ -271,13 +275,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-ty-le-hoan-huy",
@@ -290,7 +295,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Ô Hoàn, hủy ở Tổng quan lấy đơn hoàn trong kỳ chia đơn tạo trong kỳ, khác Dashboard dự án",
   "ket_qua": "Chủ dự án đã duyệt YC-205. Tổng quan và tin sáng tính hoàn, hủy trên đơn lên trong kỳ. Dashboard ghi rõ ô của mình đếm đơn về trong ngày.",
   "loai_vd": "cho",
@@ -309,13 +314,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-khach-da-mua-so-cu",
@@ -328,7 +334,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Khách đã mua, mua lại của Msmile: Tổng quan tính cả sổ đơn cũ, Báo cáo thì không",
   "ket_qua": "Chủ dự án đã duyệt YC-216. Mọi màn tính cả sổ đơn cũ.",
   "loai_vd": "cho",
@@ -347,13 +353,14 @@
     "luc": "2027-01-02T06:00"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-tin-sang-giam-doc",
@@ -366,7 +373,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Tin tóm tắt sáng gửi Giám đốc cộng mọi dự án, màn Tổng quan chỉ cộng dự án người đó tham gia",
   "ket_qua": "Chủ dự án đã duyệt YC-207. Đã lên ở bản 14.1.",
   "loai_vd": "cho",
@@ -385,13 +392,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-so-cua-sale-theo-ai",
@@ -404,7 +412,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Đơn chưa thu và biểu đồ Sản phẩm của nhân viên: nơi tính theo người bán, nơi theo người phụ trách khách",
   "ket_qua": "Chủ dự án đã duyệt YC-210. Số của nhân viên tính theo người bán đơn.",
   "loai_vd": "cho",
@@ -423,13 +431,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-gan-doanh-so-camp",
@@ -442,7 +451,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Doanh số theo camp: Quảng cáo gán theo hồ sơ khách, Phân tích gán theo UTM trên đơn POS Cake",
   "ket_qua": "Chủ dự án đã duyệt YC-218. Doanh số theo camp tính theo mã camp ghi trên đơn ở cả hai màn. Khách mới của camp vẫn theo hồ sơ khách, màn ghi rõ.",
   "loai_vd": "cho",
@@ -461,13 +470,14 @@
     "luc": "2027-01-02T06:00"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-sua-ca-sau-chot-cong",
@@ -480,7 +490,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Công đã chốt mà sửa ca thì công chuẩn của bảng lương chưa duyệt vẫn đổi",
   "ket_qua": "Chủ dự án đã duyệt YC-209. Đã lên ở bản 14.1.",
   "loai_vd": "cho",
@@ -499,13 +509,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-doi-ca-tinh-lai-phep",
@@ -518,7 +529,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Đổi ca sau khi đơn phép đã duyệt thì số công trên đơn không tính lại",
   "ket_qua": "Chủ dự án đã duyệt YC-219. Đã lên ở bản 14.1.",
   "loai_vd": "cho",
@@ -537,13 +548,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-thieu-gio-chuyen-can",
@@ -556,7 +568,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Người thiếu giờ một ngày vẫn có thể đứng hạng Chuyên cần",
   "ket_qua": "Chủ dự án đã duyệt YC-208. Tháng có ngày thiếu giờ thì không xếp hạng Chuyên cần.",
   "loai_vd": "cho",
@@ -575,13 +587,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-hoan-theo-ma-tra-truoc",
@@ -594,7 +607,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Tỷ lệ hoàn theo mã của Msmile bỏ đơn trả trước, ô tổng thì có",
   "ket_qua": "Chủ dự án đã duyệt YC-217. Tỷ lệ hoàn theo mã đếm cả đơn khách trả trước.",
   "loai_vd": "cho",
@@ -613,13 +626,14 @@
     "luc": "2027-01-02T06:00"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-toc-do-ban-don-cho",
@@ -632,7 +646,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Tốc độ bán dùng gợi ý nhập hàng đang gồm đơn chờ xác nhận",
   "ket_qua": "Chủ dự án đã duyệt YC-206. Giữ cách tính đang dùng, không sửa mã.",
   "loai_vd": "cho",
@@ -651,13 +665,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-lai-don-thieu-mon",
@@ -670,7 +685,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Đơn không ghi món hoặc có món chưa nối mã: Phân tích vẫn ra lãi, Lãi thật và Quảng cáo ghi thiếu",
   "ket_qua": "Chủ dự án đã duyệt YC-214. Đơn thiếu món hoặc chưa nối mã thì lãi để trống, ghi thiếu mấy đơn.",
   "loai_vd": "cho",
@@ -689,13 +704,14 @@
     "luc": "2027-01-02T06:00"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-khach-moi-trong-kho",
@@ -708,7 +724,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Khách mới của An Cung, Thezela gồm cả khách trong kho có đơn POS Cake, Tổng khách thì không",
   "ket_qua": "Chủ dự án đã duyệt YC-215. Khách trong kho đã có đơn được tính vào cả Khách mới và Tổng khách.",
   "loai_vd": "cho",
@@ -727,13 +743,14 @@
     "luc": "2027-01-02T06:00"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-may-giao-7-ngay",
@@ -746,7 +763,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Máy tự giao việc sửa lỗi xét lỗi trong 7 lần 24 giờ, còn các màn đếm 7 ngày lịch kể cả hôm nay",
   "ket_qua": "Chủ dự án đã duyệt YC-213. Giữ cách tính đang dùng, không sửa mã.",
   "loai_vd": "cho",
@@ -765,13 +782,14 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  },
  {
   "id": "lc-0201-hoi-phieu-nguoi-khac-lam",
@@ -784,7 +802,7 @@
   "ma": "claude/happy-wozniak-cm7sal",
   "tk": "lc",
   "nhom": "tu_van",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Claude đề xuất khi soát số: Phiếu giao cho tài khoản này nhưng tài khoản khác mở nhánh làm thay",
   "ket_qua": "Chủ dự án đã duyệt YC-211. Phiếu tự sang tên người mở nhánh làm thay, Nhật ký ghi ai giao cho ai.",
   "loai_vd": "cho",
@@ -803,12 +821,13 @@
     "luc": "2027-01-02T05:54"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T13:19"
    }
   ],
   "viec_nho": "Dòng này chỉ là câu hỏi chờ chọn. Phần viết mã và người kiểm ghi ở dòng làm việc cùng mã.",
   "phat_sinh": "Không có.",
-  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ."
+  "bai_hoc": "Câu hỏi chờ chọn được duyệt thì ghi mã vào dòng ngay, để màn không báo còn chờ.",
+  "xong_luc": "2027-01-02T13:19"
  }
 ]
