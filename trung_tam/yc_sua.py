@@ -64,7 +64,7 @@ def sua(uid, i, hoi, uu, tieu=None, loai=None):
             raise Loi(TL.CHUA_RO if tl[0] == 'cho' else 'Việc này đã mở ở dự án, sửa đề bài ở đó')
         tieu = (r['tieu'] if hoi.startswith(r['tieu']) else '') if tieu is None else tieu
         luc, doi, ve_hang = bay_gio(), hoi != r['hoi'], hoi != r['hoi'] and r['tt'] == 'gui'
-        d.execute("UPDATE yc_muc SET hoi=?,uu=?,tieu=?,loai=?,sua=CASE WHEN ? THEN ? ELSE sua END,tt=CASE WHEN ? THEN 'hang' ELSE tt END,gui=CASE WHEN ? THEN '' ELSE gui END,phien=CASE WHEN ? THEN '' ELSE phien END WHERE id=?", (hoi, uu, tieu, r['loai'] if loai is None else loai, doi, luc, ve_hang, ve_hang, ve_hang, i))
+        d.execute("UPDATE yc_muc SET hoi=?,uu=?,tieu=?,loai=?,sua=CASE WHEN ? THEN ? ELSE sua END,tt=CASE WHEN ? THEN 'hang' ELSE tt END,gui=CASE WHEN ? THEN '' ELSE gui END,phien=CASE WHEN ? THEN '' ELSE phien END,nhan=CASE WHEN ? THEN '' ELSE nhan END WHERE id=?", (hoi, uu, tieu, r['loai'] if loai is None else loai, doi, luc, ve_hang, ve_hang, ve_hang, ve_hang, i))
         if ve_hang:
             G.ghi_doi(d, [r], 'hang', uid, luc)
         nhat_ky(uid, 'Sổ yêu cầu', f'Sửa {Y.ma(i)}, mức {Y.UU[uu]}')

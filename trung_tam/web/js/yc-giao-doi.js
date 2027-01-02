@@ -11,7 +11,9 @@ const gdPhu = g => gdDuoc(g) ? html`<button type="button" class="nut-icon" data-
 const gdMenuPhu = (b, lam) => App.menu(b, [{ ten: 'Chép lệnh để tự dán', icon: 'chep', lam: () => App.lam(b, lam) }]);
 const GD_CODE = 'https://claude.ai/code';
 const gdLink = url => html`<a href="${url}" target="_blank" rel="noopener noreferrer">${url === GD_CODE ? 'Tìm phiên trên Claude' : 'Mở phiên đang làm'}</a>`;
-const gdNhan = r => r.tt !== 'gui' ? '' : r.phien ? gdLink(r.phien) : html`<span class="tt chu-y" title="Chưa có phiên nào nhận qua CRM">Mới chép lệnh</span>`;
+/* nhan do yc_nhan.py ghi: '' chờ đội đọc, giờ là lúc đúng phiên đó đọc, 'mo' và 'la' là chưa rõ, 'bo' là không theo dõi */
+const gdDoc = n => n === 'bo' ? '' : n === 'mo' || n === 'la' ? html`<span class="tt chu-y" title="Mở phiên xem trước khi giao lại">Chưa rõ đội đọc chưa</span>` : html`<small class="mo so">${n ? `Đội đã đọc ${fmt.gio(n)}` : 'Chờ đội đọc việc'}</small>`;
+const gdNhan = r => r.tt !== 'gui' ? '' : r.phien ? html`${gdLink(r.phien)}${gdDoc(r.nhan)}` : html`<span class="tt chu-y" title="Chưa có phiên nào nhận qua CRM">Mới chép lệnh</span>`;
 /* Lỗi hiện ngay trong hộp và hộp không đóng, để người bấm đọc hết lý do */
 const gdLoi = async (h, fn) => { const e = $('[data-loi]', h); e.hidden = true; try { return await fn(); } catch (l) { e.textContent = l.message; e.hidden = false; throw l; } };
 const gdOLoi = html`<p class="nhac do gd-loi" data-loi role="alert" hidden></p>`;
@@ -38,7 +40,7 @@ const gdHoiLai = async (h, ids, xong) => {
 const gdBaoLoi = (h, l) => {
   const link = (l.message.match(/https:\/\/claude\.ai\/code\/session_\w+/) || [GD_CODE])[0];
   if (l.ma === 424) {
-    gdBao(h, 'vang', 'canh', link === GD_CODE ? 'Chưa rõ đội đã nhận việc chưa' : 'Đội đã nhận, CRM chưa ghi lại được', 'Đừng giao lần nữa, kẻo hai phiên làm trùng một việc. Mở Claude xem có phiên vừa tạo không. Có thì bấm Đã thấy phiên. Không có thì 5 phút nữa giao lại.',
+    gdBao(h, 'vang', 'canh', link === GD_CODE ? 'Chưa rõ đội đã nhận việc chưa' : 'Đã mở phiên, CRM chưa ghi lại được', 'Đừng giao lần nữa, kẻo hai phiên làm trùng một việc. Mở Claude xem có phiên vừa tạo không. Có thì bấm Đã thấy phiên. Không có thì 5 phút nữa giao lại.',
       html`<a class="nut" href="${link}" target="_blank" rel="noopener noreferrer">${link === GD_CODE ? 'Xem các phiên' : 'Mở phiên đang làm'}</a> <button type="button" class="nut chinh" data-da-giao>Đã thấy phiên</button>`);
     $('footer .chinh', h).hidden = true; $('footer [data-dong]', h).textContent = 'Đóng';
   } else if (l.ma === 409 && /claude\.ai\/code/.test(l.message)) {
@@ -74,7 +76,7 @@ const gdGui = async (h, ids, xong, lai = false) => {
     let r; try { r = await api.post(GD, { viec: 'giao', ids, ...(lai ? { xac_nhan: true } : {}) }, { signal: AbortSignal.timeout(60000) }); } catch (l) { if (gdMatTra(l, coMang)) gdHoiLai(h, ids, xong); else gdBaoLoi(h, l); throw l; }
     xong(); gdNhanRoi(r);
 };
-const gdNhanRoi = r => setTimeout(() => App.modal({ tieuDe: `Đội đã nhận ${r.so} việc`, rong: 'nho', than: html`<p>${r.phien === GD_CODE ? 'Claude đã nhận nhưng không cho biết mã phiên. Phiên mới nhất trong danh sách là phiên của đội.' : 'Mở phiên để xem đội làm tới đâu. Link này cũng nằm ở từng việc.'}</p><p><a class="nut chinh" data-phien href="${r.phien}" target="_blank" rel="noopener noreferrer">${r.phien === GD_CODE ? 'Xem các phiên' : 'Mở phiên đang làm'}</a></p>` }));
+const gdNhanRoi = r => setTimeout(() => App.modal({ tieuDe: `Đã mở phiên cho ${r.so} việc`, rong: 'nho', than: html`<p>${r.phien === GD_CODE ? 'Claude đã mở phiên nhưng không cho biết mã phiên. Phiên mới nhất trong danh sách là phiên của đội. CRM không tự biết đội đã đọc việc chưa, sau 15 phút sẽ có chuông nhắc bạn xem.' : 'CRM đang chờ đội đọc việc. Quá 15 phút chưa đọc thì việc tự về Chờ đội nhận và có chuông. Link này cũng nằm ở từng việc.'}</p><p class="mo">Link báo Không tìm thấy phiên này thì lịch có thể thuộc tài khoản Claude khác. Đăng nhập đúng tài khoản đó để xem.</p><p><a class="nut chinh" data-phien href="${r.phien}" target="_blank" rel="noopener noreferrer">${r.phien === GD_CODE ? 'Xem các phiên' : 'Mở phiên đang làm'}</a></p>` }));
 /* Ô tên đăng nhập ẩn đứng ngay trước ô mật khẩu: trình duyệt điền tên vào đây, không điền nhầm lên ô phía trên. Không có name nên không gửi đi */
 const gdMk = () => html`<input type="text" class="an-chu" autocomplete="username" value="${App.me?.ten_dang_nhap || ''}" readonly tabindex="-1" aria-hidden="true">${o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Nhập lại để chắc là bạn' })}`;
 const gdDan = (g, lai) => App.modal({ tieuDe: g.noi ? 'Đổi khóa giao việc' : 'Nối đội với CRM', huongDan: 'phong-lap-trinh', nut: 'Lưu',

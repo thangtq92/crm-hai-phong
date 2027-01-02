@@ -35,7 +35,7 @@ _khoa, _giu, _luot = threading.Lock(), {}, []  # _giu: {số việc: (hết gi�
 DANG = 'Việc này đang được giao, chờ một chút'
 CHUA_RO = 'Chưa biết Claude đã mở phiên chưa. Việc vẫn ở ngăn cũ. Mở claude.ai/code xem đã có phiên mới chưa, chưa có thì 5 phút nữa giao lại'
 
-CHUA_GHI = 'Đội đã nhận việc nhưng CRM đang bận nên chưa ghi lại được. Đừng giao lần nữa. Phiên đang làm: '
+CHUA_GHI = 'Đã mở phiên nhưng CRM đang bận nên chưa ghi lại được. Đừng giao lần nữa. Phiên vừa mở: '
 
 DAU = 'yc_giao_dau'  # bảng rieng: {số việc: {doi, luc}}, ghi TRƯỚC khi gọi, chỉ gỡ khi chắc chắn mở được hoặc chắc chắn chưa mở
 
@@ -212,6 +212,12 @@ def _go_dau(ids, lai):
         logging.warning('Chưa gỡ được dấu đang giao', exc_info=True)
 
 
+def dang_giao(ids):
+    """Những việc đang được giữ chỗ: đang mở phiên, hoặc chưa rõ đã mở chưa."""
+    with _khoa:
+        return {i for i in ids if i in _giu and _giu[i][0] > time.monotonic()}
+
+
 def _viec(ids):
     yc_tl_ghi.chan(ids)
     ds, xong = Y._cac_muc(nen.db(), ids), Y._da_xong()
@@ -329,7 +335,7 @@ def _ghi_giao(uid, ids, ds, phien, may=False):
     with ghi() as c:
         yc_phien_mo.them(phien, luc, ds)  # phiên đã mở thật, dù việc vừa bị đổi ngăn
         con = rows(c.execute("SELECT id,khoa,nguon,tt FROM yc_muc WHERE tt IN('hang','gui') AND phien='' AND id IN(SELECT value FROM json_each(?))", (so,)))  # đổi ngăn trong lúc gọi thì theo người vừa đổi
-        c.execute("UPDATE yc_muc SET tt='gui',gui=?,phien=? WHERE tt IN('hang','gui') AND phien='' AND id IN(SELECT value FROM json_each(?))", (luc, phien, so))
+        c.execute("UPDATE yc_muc SET tt='gui',gui=?,phien=?,theo=?,nhan='' WHERE tt IN('hang','gui') AND phien='' AND id IN(SELECT value FROM json_each(?))", (luc, phien, phien, so))
         G.ghi_doi(c, con, 'gui', uid, luc)
         _dat_dau(c, (), ids)
         nhat_ky(uid, 'Sổ yêu cầu', ('Tự giao đội' if may else 'Giao đội') + ' trên cloud: ' + ', '.join(Y.ma(r['id']) for r in ds))

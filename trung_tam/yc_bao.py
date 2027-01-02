@@ -1,4 +1,4 @@
-"""Chuông của Sổ yêu cầu: báo người giao việc khi nhân viên gửi yêu cầu, báo người gửi khi được duyệt, không làm, đã xong. Gọi SAU khi ra khỏi ghi()."""
+"""Chuông của Sổ yêu cầu: báo người giao việc khi nhân viên gửi yêu cầu, báo người gửi khi được duyệt, không làm, đã xong; báo người giao việc khi đội chưa đọc việc đã giao. Gọi SAU khi ra khỏi ghi()."""
 from . import nen, so_yeu_cau as S, thong_bao
 from .nen import rows
 
@@ -33,3 +33,34 @@ def ket_qua(ds, tt, ly=''):
     for ai, cac in theo.items():
         tieu = f"Yêu cầu của bạn {chu}: {cac[0]['tieu']}" if len(cac) == 1 else f'{len(cac)} yêu cầu của bạn {chu}: ' + ', '.join(r['ma'] for r in cac[:10])
         thong_bao.bao('yc_kq', [ai], tieu, f'Lý do: {ly}' if ly else mo, MAN_NV, 'Mở Sổ yêu cầu', 'Sổ yêu cầu')
+
+
+def _doi_doc(cac, chu, nd, ngan):
+    """cac: mã các việc. Mỗi lần gọi là một tin cho cả nhóm việc."""
+    tieu = f'{cac[0]} {chu}' if len(cac) == 1 else f'{len(cac)} việc {chu}: ' + ', '.join(cac[:10]) + (' và việc khác' if len(cac) > 10 else '')
+    thong_bao.bao('yc_giao', nguoi_giao(), tieu, nd, f'{MAN_DUYET}&ngan={ngan}', 'Mở để xem', 'Sổ yêu cầu')
+
+
+def doi_khong_doc(cac, phut, cam, het=False, tu=False):
+    """Việc vừa tự về Chờ đội nhận. cam: những mã mà sau lúc giao có máy cầm khóa của CRM bị từ chối khi đọc. het: máy không tự giao nữa, chờ người. tu: đang bật tự giao và máy còn được giao lại."""
+    tu_choi = 'CRM đã từ chối khóa đọc của đội. Xem lý do ở Kết nối và khóa, sửa xong rồi giao lại.'
+    im = f'Phiên đã mở nhưng quá {phut} phút không đọc việc. Xem lịch chạy trên Claude trước khi giao lại.'
+    nd = im if not cam else tu_choi if len(cam) == len(cac) else f"{', '.join(cam[:10])}: {tu_choi} Việc còn lại: {im}"
+    if het:
+        nd += ' Việc này đã giao hơn một lần nên CRM không tự giao nữa, chờ bạn bấm Giao.'
+    elif tu and not cam:
+        nd += ' Đang bật tự giao nên CRM tự giao lại tối đa một lần.'
+    _doi_doc(cac, 'đội chưa đọc, đã về Chờ đội nhận', nd, 'hang')
+
+
+def doi_doc_tre(cac):
+    _doi_doc(cac, 'đội vừa đọc, đã trở lại Đã giao đội', 'Phiên đọc trễ nhưng đã lấy được việc. Đừng giao lại.', 'gui')
+
+
+def phien_cu_doc(cac, link, ngan):
+    """Phiên từng bị coi là không đọc nay lại đọc, khi việc đã giao nơi khác hoặc đã có người đổi."""
+    _doi_doc(cac, 'phiên cũ cũng vừa đọc, mở xem để tránh làm trùng', f'Phiên cũ: {link}', ngan)
+
+
+def doi_chua_ro(cac):
+    _doi_doc(cac, 'chưa rõ đội đã đọc chưa', 'Việc vẫn ở Đã giao đội. Mở phiên trên Claude xem trước khi giao lại, kẻo hai phiên làm trùng một việc.', 'gui')

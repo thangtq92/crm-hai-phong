@@ -23,7 +23,7 @@ def don():
 
 
 def tim():
-    """({(phiên, lúc giao): [{id, hoi, uu}]} các phiên đang giữ chỗ, như vậy nhưng đã im quá HAN). Tính theo phiên, không theo ngăn: việc đang vướng, vừa xong hay đã rút về mà phiên chưa xong thì vẫn giữ chỗ. Phiên người bấm tay mở cũng tính.
+    """({(phiên, lúc giao): [{id, hoi, uu}]} các phiên đang giữ chỗ, như vậy nhưng đã im quá HAN). Tính theo phiên, không theo ngăn: việc đang vướng, vừa xong hay đã rút về mà phiên chưa xong thì vẫn giữ chỗ. Riêng việc CRM tự đưa về vì phiên không đọc thì yc_nhan.py đã gỡ khỏi danh sách. Phiên người bấm tay mở cũng tính.
     Chỉ phiên tự báo xong, hoặc mọi việc của nó sổ đã ghi xong, mới trả chỗ ngay. Còn lại, kể cả phiên báo đang nghỉ hay chưa báo lần nào, thì coi như còn chạy tới khi im quá HAN.
     Việc đã gọi mà chưa rõ kết quả cũng giữ chỗ tới khi người giao xử lý; đã rút việc đó về thì giữ tới HAN."""
     d, treo, song, im = nen.db(), G.treo(), {}, {}

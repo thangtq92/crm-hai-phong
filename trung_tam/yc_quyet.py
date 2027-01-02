@@ -53,7 +53,7 @@ def hoi_lai(c, uid):
     Việc chưa giao mà không rõ đã quyết câu nào (duyệt từ bản cũ) cũng về. -> số mục."""
     ds, luc = cho(), bay_gio()
     lai = [r for r in rows(c.execute("SELECT id,khoa,nguon,tt,tra_dau FROM yc_muc WHERE nguon='so' AND (tra_dau<>'' OR tt='hang') AND tt IN('hang','gui','tam','loai')")) if r['khoa'] in ds and dau(ds[r['khoa']]) != r['tra_dau']]
-    c.executemany("UPDATE yc_muc SET tt='moi',doi=?,gui='',phien='',tra='',tra_dau='' WHERE id=?", [(luc, r['id']) for r in lai])
+    c.executemany("UPDATE yc_muc SET tt='moi',doi=?,gui='',phien='',nhan='',tra='',tra_dau='' WHERE id=?", [(luc, r['id']) for r in lai])
     G.ghi_doi(c, lai, 'moi', uid, luc)
     return len(lai)
 
@@ -97,7 +97,7 @@ def tra(uid, i, dau_, chu):
         if dau_ != dau(d):
             raise Loi('Đội vừa đổi câu hỏi. Tải lại, đọc rồi trả lời', 409)
         luc = bay_gio()
-        c.execute("UPDATE yc_muc SET tt='hang',doi=?,doi_boi=?,gui='',phien='',tra=?,tra_dau=? WHERE id=?", (luc, uid, chu or f"{DONG_Y}: {d['giai_phap']}", dau_, i))
+        c.execute("UPDATE yc_muc SET tt='hang',doi=?,doi_boi=?,gui='',phien='',nhan='',tra=?,tra_dau=? WHERE id=?", (luc, uid, chu or f"{DONG_Y}: {d['giai_phap']}", dau_, i))
         G.ghi_doi(c, [r], 'hang', uid, luc)
         nhat_ky(uid, 'Sổ yêu cầu', f"Trả lời YC-{i}: {'ý khác' if chu else DONG_Y.lower()}")
     return {'ma': f'YC-{i}'}
