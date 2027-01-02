@@ -468,5 +468,35 @@
   "agent": [],
   "phat_sinh": "",
   "bai_hoc": ""
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-ba-luat-luong-phep-chua-sua",
+  "luc": "2027-01-02T12:42",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "B. Sửa thì đổi tiền hoặc số phép, cần bạn đồng ý => Chưa sửa",
+  "ket_qua": "Giữ nguyên ba chỗ: mức làm thêm ngày lễ trùng ngày nghỉ tuần, cách trừ phép nửa buổi khi đổi sang ca không nghỉ trưa, đơn phép năm trước ở tháng chưa chốt. Không phiên nào được sửa tới khi chủ dự án nói lại.",
+  "loai_vd": "cho",
+  "van_de": "Ba chỗ này vẫn có thể ra số khác với mức đã khai, chủ dự án đã biết.",
+  "giai_phap": "Khi chốt lương tháng có lễ trùng ngày nghỉ, hoặc có đơn nửa buổi rồi đổi ca, thì Kế toán xem tay những người đó.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án chọn chưa sửa",
+    "luc": "2027-01-02T12:42"
+   }
+  ],
+  "xong_luc": "2027-01-02T12:42",
+  "agent": [],
+  "viec_nho": "Chỉ ghi lựa chọn của chủ dự án, không viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Chỗ sai làm đổi tiền thì nêu ca thử và chờ chủ dự án chọn, không tự sửa kèm việc khác."
  }
 ]
