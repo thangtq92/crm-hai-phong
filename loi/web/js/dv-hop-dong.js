@@ -115,7 +115,7 @@
     on(d, 'click', '[data-dk]', (r, e) => { if (!e.target.closest('[data-thay]')) moDk(+r.dataset.dk, lai); }); on(d, 'click', '[data-hd]', r => mo(+r.dataset.hd));
     on(d, 'click', '[data-ra]', b => App.lam(b, async () => { await api.post('/api/dv/hd/ra', { id }); await lai(); }, 'Đã ghi'));
     on(d, 'click', '[data-menu]', b => { const r = h(); App.menu(b, [r.tt === 1 && sua0() && { ten: 'Tạm dừng', icon: 'dong_ho', lam: () => doiTt(r, 2, lai) }, r.tt > 0 && r.tt < 3 && sua0() && { ten: 'Hết hạn, thanh lý', icon: 'khoa', lam: () => doiTt(r, 3, lai) }, r.tt === 3 && sua0() && { ten: 'Mở lại, cho hiệu lực', icon: 'lap', lam: () => doiTt(r, 1, lai) },
-      r.loai === 'hd' && sua0() && { ten: 'Thêm thỏa thuận bảo mật', icon: 'them', lam: () => suaHd(null, { loai: 'bm', cha_id: id }, lai) }, r.loai === 'hd' && sua0() && { ten: 'Thêm biên bản', icon: 'them', lam: () => suaHd(null, { loai: 'bb', cha_id: id }, lai) }, App.co('dt_moi') && { ten: r.chia ? 'Thôi cho khách xem' : 'Cho khách xem', icon: 'hai_ben', lam: () => doiChia('hd', r, lai) },
+      r.loai === 'hd' && sua0() && { ten: 'Thêm thỏa thuận bảo mật', icon: 'them', lam: () => suaHd(null, { loai: 'bm', cha_id: id }, lai) }, r.loai === 'hd' && sua0() && { ten: 'Thêm biên bản', icon: 'them', lam: () => suaHd(null, { loai: 'bb', cha_id: id }, lai) }, App.co('dt_moi') && (r.chia || App.co('hd_tien')) && { ten: r.chia ? 'Thôi cho khách xem' : 'Cho khách xem', icon: 'hai_ben', lam: () => doiChia('hd', r, lai) },
       sua0() && { ten: 'Bỏ', icon: 'xoa', do: true, lam: () => Mk.boMuc(r.ten, '/api/dv/hd/bo', id, 'Chỉ bỏ khi ghi nhầm. Hợp đồng đã xong thì chuyển sang Hết hạn, thanh lý.', async () => { d.dong(); await App.lamMoi(); }, r.updated) }]); });
   });
 

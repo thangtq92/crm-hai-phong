@@ -135,9 +135,11 @@ def da_ra(x, b):
 
 
 def chia(x, b):
-    """{loai: hd|dk, id, chia, dau_ban}: cho khách thấy ở cổng đối tác hay không. Chỉ người có dt_moi. Bật thì phải kèm dau_ban của bản đang mở, gỡ thì không cần."""
+    """{loai: hd|dk, id, chia, dau_ban}: cho khách thấy ở cổng đối tác hay không. Chỉ người có dt_moi. Bật hợp đồng thì phải xem được giá trị (hd_tien), vì cổng có thể cho khách thấy số đó. Bật thì phải kèm dau_ban của bản đang mở, gỡ thì không cần."""
     loai = M.doc_chon(b.get('loai'), ('hd', 'dk'), 'Loại')
     r, c = M.lay(x.db, loai, b.get('id')), 1 if b.get('chia') is True else 0
+    if c and loai == 'hd' and not x.co('hd_tien'):
+        raise Loi('Bạn chưa được xem giá trị hợp đồng nên không chia cho khách được. Nhờ người xem được giá trị chia', 403)
     if c:
         dv_chia_lai.khop(b.get('dau_ban'), dv_chia_lai.dau_ban(x.db, loai, r['id']))
     if c != r['chia']:

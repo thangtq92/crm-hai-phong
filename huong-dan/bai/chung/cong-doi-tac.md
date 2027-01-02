@@ -75,7 +75,7 @@ chia | [[Cho khách xem]] | Bật thì khách thấy tên, hạn và link kết 
 
 | Muốn khách xem | Làm ở đâu |
 |---|---|
-| Hợp đồng, điều khoản | Màn Hợp đồng, bấm [[Cho khách xem]]. Bấm [[Thôi cho khách xem]] để gỡ. Sửa chỗ khách đang thấy thì mục tự gỡ, người chia được nhận chuông, mở đúng mục, đọc lại rồi bấm [[Cho khách xem]] lần nữa. Có người sửa đúng lúc bạn đang mở thì CRM chưa chia, tải bản mới để bạn đọc lại |
+| Hợp đồng, điều khoản | Màn Hợp đồng, bấm [[Cho khách xem]]. Chia hợp đồng thì bạn phải xem được giá trị của nó. Bấm [[Thôi cho khách xem]] để gỡ. Sửa chỗ khách đang thấy thì mục tự gỡ, người chia được nhận chuông, mở đúng mục, đọc lại rồi bấm [[Cho khách xem]] lần nữa. Có người sửa đúng lúc bạn đang mở thì CRM chưa chia, tải bản mới để bạn đọc lại |
 | Chỉ số | Sửa chỉ số, bật [[Cho khách xem chỉ số này ở cổng đối tác]] |
 | Yêu cầu mình ghi hộ | Tích [[Cho khách theo dõi việc này ở cổng đối tác]] |
 | Hồ sơ | Phần đã chốt và đã chia ở màn [Hồ sơ dự án](ho-so-du-an) |
