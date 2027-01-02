@@ -156,8 +156,12 @@ def da_gui(t, ng):
     tt = {r[0]: r[1:] for r in t.sql('SELECT title,status,owner_id FROM tasks WHERE customer_id=?', c)}
     ok('YC-212: bấm Đã gửi thì việc mời mua lại của khách đó đóng theo, việc khác và việc hẹn giờ còn nguyên', st == 200 and sorted(nhac()) == ['Gọi theo hẹn', 'Hỏi cỡ áo cho con', 'Mốc trước'], (st, d, nhac()))
     ok('YC-212: lần mời mới nhất tính là xong một lần, lần mời dồn lại là gộp, mốc chăm khác còn chờ', [tt[k][0] for k in ('Mời mua lại', 'Mời mua lại lần trước', 'Mốc trước')] == ['xong', 'huy', 'cho'], tt)
-    ok('YC-212: việc xong ghi cho người bấm Đã gửi, không ghi cho người đang giữ việc', tt['Mời mua lại'] == ('xong', t.id1), tt)
+    ok('YC-212: việc đã quá hạn thì phần trễ ở lại người đang giữ việc, không chuyển sang người bấm hộ', tt['Mời mua lại'] == ('xong', t.id2), tt)
     ok('YC-212: bấm lần nữa không đóng thêm, không tính thêm tin', s1.post('sau_mua/gui', id=c)[0] == 409 and t.sql('SELECT COUNT(*) FROM sm_tin WHERE customer_id=?', c)[0][0] == 1)
+    t.sql('DELETE FROM sm_tin WHERE customer_id=?', c)
+    t.sql("UPDATE tasks SET status='cho',done_at=NULL,due=?,owner_id=? WHERE customer_id=? AND title='Mời mua lại'", ng(0), t.id2, c)
+    st, d = s1.post('sau_mua/gui', id=c)
+    ok('YC-212: việc đúng hạn thì ghi cho người bấm Đã gửi', st == 200 and t.sql("SELECT status,owner_id FROM tasks WHERE customer_id=? AND title='Mời mua lại'", c)[0][:2] == ('xong', t.id1), (st, d))
 
 
 def thieu_lai(t, ng):

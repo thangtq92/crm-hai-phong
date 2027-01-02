@@ -46,7 +46,7 @@ const man = async (teps, tra, q = {}) => {
   const dai = await man(['dv-bc-nguoi.js'], { 'bc-nguoi': { ky: 'ngay', tu: '2026-06-10', den: '2026-06-10', sau: '2026-06-11', nay: '2026-06-10', het: true, ghi: false, nguoi: [{ id: 3, ghi: '', phan: { xong: viec(6), gui: viec(21), lam: p, tre: p, vuong: p, toi: p } }] } });
   const nutHet = { dataset: { het: '3-gui', n: '21' }, setAttribute(k, v) { this[k] = v; }, scrollIntoView() { } }, chuHet = [];
   for (let i = 0; i < 2; i++) { dai.nut.filter(x => x[1] === '[data-het]').forEach(x => x[2](nutHet)); chuHet.push(nutHet.textContent, nutHet['aria-expanded']); }
-  kq.dai = [(dai.chu.match(/<li /g) || []).length, (dai.chu.match(/data-dai hidden/g) || []).length, (dai.chu.match(/data-het=/g) || []).length, dai.chu.includes('>Xem hết 21 việc<'), chuHet];
+  kq.dai = [(dai.chu.match(/<li /g) || []).length, (dai.chu.match(/data-dai hidden/g) || []).length, (dai.chu.match(/data-het=/g) || []).length, dai.chu.includes('>Xem thêm 16 việc<'), chuHet];
   const dn = await man(['dv-doi-ngu.js'], { 'doi-ngu': { ds: [{ id: 1, mo: 1, lam: 1, tre: 1, gap: 0, vuong: 0, tuan: 0, gio: 0, xong: 0, co_han: 0, dung: 0, sua: 0, cho_duyet: 0, muc: 'vua' }], chua_giao: 0, ngoai: 0, gio_tuan: 40, nhieu: 8, ngay: 30 } });
   kq.dn = dn.chu.includes('>Trễ, chưa gửi duyệt</th>');
   console.log(JSON.stringify(kq));
@@ -69,7 +69,7 @@ def kiem(t):
     ok('bấm một dòng đã thu: bản nháp mở mục nháp, hợp đồng khác mở mục chưa thanh toán, bấm lại thì bỏ', k['nhap'] == 1 and k['bam'] == [['nhap', '5'], ['mo', '6'], ['mo', '']], (k['nhap'], k['bam']))
     ok('Ai đang giữ việc: ghi làm chính và mở đúng bộ lọc làm chính', [[p, unquote(h)] for p, h in k['tq']] == [['1 đang làm chính', '#ke-hoach?tt=mo&lam=c7'], ['1 đang mở', '#ke-hoach?tt=mo&lam=chua'], ['1 đang mở', '#ke-hoach?tt=mo&lam=nĐội A & B']], k['tq'])
     ok('cột trễ hẹp có tên riêng ở Báo cáo công việc, Đội ngũ', k['bc'] == ['Trễ, chưa gửi duyệt', True] and k['dn'], (k['bc'], k['dn']))
-    ok('Báo cáo công việc: phần 21 việc chỉ hiện 5, có nút xem hết rồi thu gọn; phần 6 việc hiện đủ', k['dai'] == [27, 16, 1, True, ['Thu gọn', 'true', 'Xem hết 21 việc', 'false']], k['dai'])
+    ok('Báo cáo công việc: phần 21 việc chỉ hiện 5, có nút xem thêm rồi thu gọn; phần 6 việc hiện đủ', k['dai'] == [27, 16, 1, True, ['Thu gọn', 'true', 'Xem thêm 16 việc', 'false']], k['dai'])
 
 
 kiem.dich_vu = True

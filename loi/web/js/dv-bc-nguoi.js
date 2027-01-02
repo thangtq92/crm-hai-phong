@@ -2,7 +2,7 @@
 /* Báo cáo công việc nội bộ, từng thành viên, theo ngày, tuần, tháng, quý, năm. Việc do CRM gom, mỗi người tự ghi thêm nhận xét của mình. Nhân viên chỉ thấy phần của mình (máy chủ quyết, d.het). */
 (() => {
   /* Phần dài hơn GON + 1 việc thì thu gọn, bấm mới mở hết. DANG_MO nhớ phần đang mở để vẽ lại màn không bị gập */
-  const GON = 5, DANG_MO = {}, chuGap = (mo, n) => mo ? 'Thu gọn' : `Xem hết ${n} việc`;
+  const GON = 5, DANG_MO = {}, chuGap = (mo, n) => mo ? 'Thu gọn' : `Xem thêm ${n - GON} việc`;
   const KY = { ngay: 'Ngày', tuan: 'Tuần', thang: 'Tháng', quy: 'Quý', nam: 'Năm' }, S = { ky: 'ngay', ngay: '', ai: '' }, MO = { hm: i => Dv.mo(i), sx: i => App.moSx(i), bai: i => App.moBai(i) };
   App.page('bao-cao-nguoi', {
     ten: 'Báo cáo công việc', icon: 'viec', quyen: ['ke-hoach'],
