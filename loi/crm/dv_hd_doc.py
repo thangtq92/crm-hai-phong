@@ -66,7 +66,7 @@ def mot(x):
 
 def _chia_lai(db, loai, r):
     """Đang chia cho khách thì kèm khach_thay [cột khách thấy, sửa vào là về nội bộ] và ai_chia [mã người chia lại được], để màn báo trước khi lưu."""
-    return {'khach_thay': dv_cong.khach_thay(db, loai, r), 'ai_chia': sorted(dich_vu.nguoi_duyet(db, 'dt_moi'))} if r['chia'] else {}
+    return {'khach_thay': dv_cong.khach_thay(db, loai, r), 'ai_chia': sorted(dich_vu.nguoi_duyet(db, 'dt_moi') & dich_vu.nguoi_duyet(db, 'hop-dong'))} if r['chia'] else {}
 
 
 def _gon(d):

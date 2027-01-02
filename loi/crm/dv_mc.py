@@ -6,7 +6,7 @@ Nơi khác cần ngữ cảnh cho AI thì gọi cho_ai(db, phan), không tự gh
 import difflib
 import re
 
-from . import che_lien_lac, dich_vu, dv_cong, dv_hs, marketing, dv_mkt as M  # noqa: F401 dv_hs khai bảng
+from . import che_lien_lac, dich_vu, dv_chia_lai, dv_cong, dv_hs, marketing, dv_mkt as M  # noqa: F401 dv_hs khai bảng
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 # (khóa, tên, câu hỏi gợi ý, bắt buộc). Đổi tên, câu hỏi thì được; không đổi khóa vì dữ liệu cũ và skill trỏ vào khóa
@@ -102,6 +102,8 @@ def luu(x, b):
         chen(db, 'dv_mc_pb', dict(mc_id=cu['id'], pb=d['pb'], nd=d['nd'], tt=d['tt'], nguon=d['nguon'], ly_do=ly_do, boi=uid, luc=luc))
         M.nk(db, 'mc', cu['id'], uid, f"{'Sửa phần đã chốt, về đề xuất' if c['tt'] == CHOT else 'Viết'}, bản {d['pb']}", ly_do)
         nhat_ky(db, uid, 'Sửa Master Context', KHOA[k][1])
+        if c['chia'] and d.get('chia') == 0:
+            dv_chia_lai.tu_ve(x, 'mc', cu['id'])
     elif d['giu_id'] != c['giu_id']:
         M.nk(db, 'mc', cu['id'], uid, 'Đổi người giữ')
     return cu['id']

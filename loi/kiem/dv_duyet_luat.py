@@ -5,7 +5,7 @@ from kiem.dich_vu import ng, sua_khai
 
 
 def kiem(t):
-    for phan in (_bao_cao, _chot, _hop_dong):
+    for phan in (_bao_cao, _chot, _hop_dong, _chuong, _bat_tien):
         phan(t)
 
 
@@ -141,6 +141,117 @@ def _hop_dong(t):
     sua(hd, link='https://example.com/b')
     ok('khách đang xem được link thì đổi link là về nội bộ', lay(hd)['chia'] == 0)
     db.close()
+
+
+def _dung_hd(t, ten):
+    """Một hợp đồng đang hiệu lực có một điều khoản thường, một điều khoản thanh toán, tất cả đang chia."""
+    ql = t.ql
+    hd = ql.post('dv/hd', loai='hd', ten=ten, tu=ng(-30), den=ng(300), tien=1_000_000)[1]['id']
+    dk, tt = (ql.post('dv/dk', hd_id=hd, ten=f'{ten} {n}', nd='Chữ cũ', nhom=n)[1]['id'] for n in ('pham_vi', 'thanh_toan'))
+    ql.post('dv/hd/tt', id=hd, tt=1)
+    for loai, i in (('hd', hd), ('dk', dk), ('dk', tt)):
+        ql.post('dv/hd/chia', loai=loai, id=i, chia=True)
+    return hd, dk, tt
+
+
+def _sua(m, loai, i, **k):
+    r = m.get(f'dv/{loai}/mot', id=i)[1]
+    return m.post('dv/' + loai, **{**{c: v for c, v in r.items() if not isinstance(v, (dict, list))}, 'ly_do': 'Gõ sai lúc nhập', **k})
+
+
+def _chuong(t):
+    ok, ql, A, B = t.ok, t.ql, t.id1, t.id2
+    from crm import core, dv_noi_bo
+    Q = t.sql("SELECT id FROM users WHERE username='quanly'")[0][0]
+    t.sql("DELETE FROM settings WHERE key='dv_cong_tien'")
+    t.sql("UPDATE users SET role='cmo' WHERE id=?", A)
+    t.sql("UPDATE users SET role='dieu_phoi' WHERE id=?", B)
+    t.sql('UPDATE dv_hd SET bo=1')  # hợp đồng của phần trước đang về nội bộ, gác ra để chỉ đếm chuông của phần này
+    hd, dk, _ = _dung_hd(t, 'Tên kín')
+
+    def tin():
+        db = core.mo_db(t.db_path)
+        try:
+            d = dv_noi_bo.tin(db)
+            return [v for v in d['tin'] if v['khoa'].startswith('dv_chia:')], d['nhan']
+        finally:
+            db.close()
+    ok('đang chia thì chưa có chuông', tin()[0] == [], tin()[0])
+    luot = []
+    for n in range(3):
+        r = _sua(t.s1, 'dk', dk, nd=f'Chữ mới {n}')
+        luot.append(tin()[0])
+    v = (luot[2] or [{}])[0]
+    ok('sửa điều khoản ba lần: một dòng, mã không đổi nên không reo lại', r[0] == 200 and [len(x) for x in luot] == [1, 1, 1] and luot[0] == luot[2], luot)
+    ok('chuông mở đúng điều khoản, tới người chia lại được, không tới người vừa sửa', v.get('duong') == f'#hop-dong?dk={dk}' and sorted(v['ai']) == sorted([Q, B]), v)
+    ok('chuông không có tên mục, số tiền', 'Tên kín' not in str(v) and 'Chữ mới' not in str(v), v)
+    ok('người nhận nằm trong danh sách nhận loại tin đó', {Q, B} <= set(tin()[1].get(v.get('loai'), ())), tin()[1])
+    _sua(ql, 'dk', dk, nd='Quản lý sửa tiếp')
+    ok('quản lý tự sửa tiếp thì thôi nhận chuông của mục đó', [x['ai'] for x in tin()[0]] == [[B]], tin()[0])
+    ql.post('dv/hd/chia', loai='dk', id=dk, chia=True)
+    ok('chia lại rồi thì hết chuông', luot[0] and tin()[0] == [], tin()[0])
+    _sua(t.s1, 'dk', dk, nd='Sửa lần sau')
+    _sua(t.s1, 'hd', hd, ten='Tên kín khác')
+    ok('hai mục thì hai dòng, mỗi dòng mở đúng mục', {x['duong'] for x in tin()[0]} == {f'#hop-dong?dk={dk}', f'#hop-dong?mo={hd}'}, tin()[0])
+    t.sql('UPDATE dv_dk SET bo=1 WHERE id=?', dk)
+    ok('mục đã bỏ thì hết chuông', [x['duong'] for x in tin()[0]] == [f'#hop-dong?mo={hd}'], tin()[0])
+    ql.post('dv/hd/chia', loai='hd', id=hd, chia=True)
+    ql.post('dv/hd/chia', loai='hd', id=hd, chia=False)
+    ok('người tự bấm thôi chia thì không báo', tin()[0] == [] and ql.get('dv/hd/mot', id=hd)[1]['chia'] == 0, tin()[0])
+    ql.post('dv/mc', id='giong', nd='Phần đang chia')
+    ql.post('dv/hs/chia', loai='mc', id='giong', chia=1)
+    t.s1.post('dv/mc', id='giong', nd='Phần vừa sửa', pb=1)
+    ok('hồ sơ tự về nội bộ cũng có chuông mở đúng phần', [(x['duong'], sorted(x['ai'])) for x in tin()[0]] == [('#ho-so-da?mo=giong', sorted([Q, B]))], tin()[0])
+    ql.post('dv/hs/chia', loai='mc', id='giong', chia=1)
+    ok('chia lại hồ sơ thì hết chuông', ql.get('dv/mc/mot', id='giong')[1]['chia'] == 1 and tin()[0] == [], tin()[0])
+
+
+def _bat_tien(t):
+    ok, Q = t.ok, t.sql("SELECT id FROM users WHERE username='quanly'")[0][0]
+    from crm import core, dv_cong as C, dv_cong_bam as CB
+    hd, dk, tt = _dung_hd(t, 'Hợp đồng số')
+    KH = t.sql("SELECT id FROM dv_dt WHERE bo=0 LIMIT 1")[0][0]
+
+    def goi(fn, *b):
+        db = core.mo_db(t.db_path)
+        try:
+            with db:
+                return fn(db, *b)
+        except core.Loi as e:
+            return {'loi': e.msg, 'ma': e.ma if hasattr(e, 'ma') else 0}
+        finally:
+            db.close()
+    bat = lambda b=True, **k: goi(CB.dat_tien, {'nguoi': Q, 'bat': b, **k}, {})  # noqa: E731
+    doi = lambda: {r['khoa'] for r in goi(C.quyen_moi, {}, {'nguoi': str(Q), 'dt': str(KH)}).get('tien_doi', ())}  # noqa: E731
+    dang = lambda: goi(C.thay_tien)  # noqa: E731
+    cua = {f'hd{hd}', f'dk{tt}'}
+    ok('chưa đổi số thì không nêu mục nào của hợp đồng này', not doi() & cua, doi())
+    _sua(t.ql, 'hd', hd, ghi_chu='Ghi chú trong nhà')
+    ok('chỉ đổi ghi chú thì không nêu', not doi() & cua, doi())
+    _sua(t.ql, 'hd', hd, tien=9_000_000)
+    _sua(t.ql, 'dk', tt, nd='Trả trước một nửa')
+    ok('đổi giá trị, điều khoản thanh toán thì vẫn chia và màn nêu đúng hai mục', cua <= doi() and t.ql.get('dv/hd/mot', id=hd)[1]['chia'] == 1, doi())
+    r = bat()
+    ok('bật mà chưa xác nhận thì không bật, nói rõ mục nào', not dang() and 'Hợp đồng số' in r.get('loi', ''), r)
+    bat(False)
+    r = bat(xac_nhan=sorted(doi() - {f'dk{tt}'}))
+    ok('xác nhận thiếu một mục thì không bật', not dang() and 'loi' in r, r)
+    bat(False)
+    r = bat(xac_nhan='tat-ca')
+    ok('xác nhận sai khuôn thì không bật', not dang() and 'loi' in r, r)
+    bat(False)
+    r = bat(xac_nhan=sorted(doi()))
+    ok('xác nhận đủ thì bật được, lịch sử từng mục có ghi', r == {'tien': True} and dang() and 'Đã xem lại số' in str(t.ql.get('dv/hd/mot', id=hd)[1]['lich_su']), r)
+    bat(False)
+    ok('tắt rồi bật lại mà không đổi số thì không hỏi lại', not doi() and bat() == {'tien': True}, doi())
+    bat(False)
+    _sua(t.ql, 'hd', hd, link='https://example.com/moi')
+    ok('đổi link sau đó thì lại phải xác nhận', doi() == {f'hd{hd}'}, doi())
+    for c in (False, True):
+        t.ql.post('dv/hd/chia', loai='hd', id=hd, chia=c)
+    ok('chia lại thì coi như đã xem', not doi(), doi())
+    t.sql("INSERT INTO dv_nk(loai,doi_id,viec,luc) VALUES('hd',?,'Sửa','2027-01-01')", hd)
+    ok('lần sửa của bản cũ không ghi rõ sửa gì thì vẫn bắt xem lại', doi() == {f'hd{hd}'}, doi())
 
 
 kiem.chep, kiem.sua_khai, kiem.vai, kiem.dich_vu = True, sua_khai, 'nv', True
