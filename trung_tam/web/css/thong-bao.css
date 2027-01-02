@@ -8,7 +8,7 @@
 .ch-khung nav a b { flex: 1; min-width: 0; font-weight: 600; } .ch-khung nav a { position: relative; } .ch-khung nav h2 { padding: 8px 10px 2px; font-size: 12.5px; font-weight: 650; color: var(--chu-mo); } .ch-khung nav a ~ h2 { margin-top: 6px; }
 .ch-khung nav em { position: absolute; top: 12px; right: 12px; width: 9px; height: 9px; border-radius: 50%; background: var(--do); } .ch-khung nav a:hover { background: var(--nen); } .ch-khung nav [aria-current] { background: var(--chinh-nhat); } .ch-khung nav [aria-current] :is(b, .icon) { color: var(--chinh); } .ch-khung [data-than] > .khoi:has(> .ch-dong) { padding-block: 8px; }
 .ch-mo { padding-top: 10px; } .ch-dong { display: flex; align-items: center; gap: 14px; min-height: 50px; padding: 7px 0; border-top: 1px solid var(--vien); } .ch-dong:first-child, .ch-mo + .ch-dong { border-top: 0; } .ch-dong > div { flex: 1; min-width: 0; } .ch-dong > :not(div) { flex: none; }
-.ch-dong small { display: block; font-size: 13px; } .ch-dong > select { width: auto; min-width: 118px; } .ch-dong b { font-weight: 600; } p.ch-mo { margin: 0; } .ch-ten { display: flex; gap: 8px; }
+.ch-dong small { display: block; font-size: 13px; } .ch-dong > select { width: auto; min-width: 118px; } .ch-dong b { font-weight: 600; } p.ch-mo { margin: 0; } .ch-ten { display: flex; gap: 8px; } .ch-phut { display: flex; align-items: center; gap: 8px; color: var(--chu-mo); } .ch-phut input { width: 76px; }
 .ch-ten input { width: 230px; }
 /* Mục có nhiều khối (Sao lưu, Trợ lý): xếp hai cột cho khỏi cuộn */
 @media (min-width: 1280px) { .ch-hai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .ch-hai > .khoi { margin: 0; } }

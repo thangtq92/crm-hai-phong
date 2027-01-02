@@ -106,6 +106,22 @@ def thuat_toan(kt):
     DD.soi()
     kt('làm tiếp thì được hẹn', (dong('chi') or {}).get('tt') == 'hen')
 
+    # ----- Chưa bấm Bắt đầu, chọn Hôm nay không điểm danh: cả ngày không gọi, không ghi lỗi, không báo -----
+    lam_lai()
+    d.execute('INSERT INTO khong_nhac(nv_id,ngay,luc) VALUES(?,?,?)', (nv['an'], HOM, HOM + 'T09:00:00'))
+    for p in range(0, 9 * 60 + 40):
+        gio(phut_sau('08:26', p))
+        DD.soi()
+    kt('không điểm danh hôm nay, chưa bấm Bắt đầu: cả ngày không gọi, không ghi lỗi', d.execute('SELECT COUNT(*) FROM diem_danh').fetchone()[0] == 0 and nen.db().execute('SELECT COUNT(*) FROM tb_tin').fetchone()[0] == 0)
+    for n in ('2026-12-20', HOM):
+        for g in ('06:00', '18:30', '21:00') if n == HOM else ('09:00', '14:00'):
+            d.execute('DELETE FROM cham')
+            vao('an', g, n)
+            for p in range(0, 120, 3):
+                gio(phut_sau(g, p), n)
+                DD.soi()
+    kt('làm Chủ nhật, làm ngoài giờ ca: không gọi, không ghi lỗi', not d.execute("SELECT 1 FROM diem_danh WHERE tt IN('goi','lo')").fetchone())
+
     # ----- Cả ngày, mỗi phút một lượt: đúng một lần -----
     lam_lai()
     for t in ('an', 'binh', 'chi', 'em'):

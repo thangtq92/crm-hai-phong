@@ -56,7 +56,7 @@ def xem(x):
     return {k: v for k, v in lay().items() if k not in ('luat', 'luat_da', 'ghim_vai', 'nguong')} | {
         'chon': {k: v[2] for k, v in CHON.items()}, 'phong': N.db().execute('SELECT COUNT(*) FROM phong WHERE an=0').fetchone()[0],
         'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'tt': d['trang_thai'], 'bat': d['bat'], 'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else ''} for d in ds],
-        'ca': [{'ten': i['ten'], 'lich': i['lich']} for i in ca.values()], 'bat_buoc': bool(c['bat_buoc']), 'chi_vp': bool(c['chi_vp']), 'mang': len(c['mang_vp']),
+        'ca': [{'ten': i['ten'], 'lich': i['lich']} for i in ca.values()], 'nhac_dd_bat': bool(c['nhac_dd_bat']), 'nhac_dd_phut': c['nhac_dd_phut'], 'chi_vp': bool(c['chi_vp']), 'mang': len(c['mang_vp']),
         'le': N.db().execute('SELECT COUNT(*) FROM ngay_le WHERE ngay>=?', (N.nay(),)).fetchone()[0],
         'phien': x.db.execute('SELECT COUNT(*) FROM phien WHERE het_han>? AND vao>?', (nen.bay_gio(), nen.lui_ngay(lay()['phien_ngay']))).fetchone()[0],
         'sao': {'kiem': luc, 'hong': [k for k, r in dl.items() if (r['chinh'] or 'ok') != 'ok' or (r['sao'] or 'ok') != 'ok'], 'so': len(dl)}}

@@ -94,20 +94,19 @@ with May(8729) as m:
     kt('không tắt được loại hệ thống', chu.post(T + 'tb/luat', {'loai': 'he_thong', 'bat': False})[0] == 400 and chu.post(T + 'tb/luat', {'loai': 'he_thong', 'muc': 'x'})[0] == 400)
     # ---------- Nhắc giờ làm ----------
     m.gio('2026-12-22T08:30:00')
-    kt('8:30 chưa bấm thì được nhắc', doi(lambda: tin(c, 'nhac_ca')) and len(tin(c, 'nhac_ca')) == 1)
-    kt('người không phải chấm công thì không nhắc', not tin(chu, 'nhac_ca'))
-    c.post(T + 'ns/cong/cham', {'loai': 'vao', 'may': 'pc'})
-    kt('bấm Bắt đầu thì tin tự hết', not tin(c, 'nhac_ca'))
     time.sleep(2.5)
-    kt('không nhắc lại trong ngày', len(tin(c, 'nhac_ca', 'tat')) == 1)
+    kt('8:30 chưa bấm Bắt đầu: không đẩy tin cho ai (từ 02/01/2027 nhắc nhẹ trên màn)', not any(tin(u, 'nhac_ca', 'tat') for u in (c, tn, chu)))
+    c.post(T + 'ns/cong/cham', {'loai': 'vao', 'may': 'pc'})
     m.gio('2026-12-22T17:40:00')
     time.sleep(2.5)
     kt('mới quá giờ tan 10 phút thì chưa nhắc', not tin(c, 'nhac_ca'))
     m.gio('2026-12-22T17:46:00')
     kt('quá 15 phút thì nhắc Kết thúc', 'Kết thúc' in str(doi(lambda: tin(c, 'nhac_ca'))))
+    time.sleep(2.5)
+    kt('không nhắc lại trong ngày, người không phải chấm công không nhắc', len(tin(c, 'nhac_ca', 'tat')) == 1 and not tin(chu, 'nhac_ca', 'tat'))
     m.gio('2026-12-27T09:00:00')  # Chủ nhật
     time.sleep(2.5)
-    kt('ngày nghỉ không nhắc', not [i for i in tin(tn, 'nhac_ca', 'tat') if 'Bắt đầu' in i['tieu']][1:])
+    kt('ngày nghỉ không nhắc', not tin(tn, 'nhac_ca', 'tat') and len(tin(c, 'nhac_ca', 'tat')) == 1)
     m.gio('2026-12-22T09:00:00')
     # ---------- Gửi thông báo ----------
     s = hr.get(T + 'gui-tb')[1]
@@ -145,7 +144,7 @@ with May(8729) as m:
     # ---------- Máy lạ, máy đang vào ----------
     kt('vào từ chính máy chủ thì không báo', not tin(b, 'may_la'))
     cai = chu.get(T + 'cai-dat-ht')[1]
-    kt('cài đặt mặc định như cũ', (cai['phien_gio'], cai['phien_ngay'], cai['mk'], cai['bat_buoc'], cai['chi_vp']) == (12, 7, 8, True, False), cai)
+    kt('cài đặt mặc định như cũ', (cai['phien_gio'], cai['phien_ngay'], cai['mk'], cai['nhac_dd_bat'], cai['nhac_dd_phut'], cai['chi_vp']) == (12, 7, 8, True, 20, False), cai)
     b2 = m.nguoi('b')
     p = b2.get(T + 'phien')[1]['ds']
     kt('thấy hai máy của mình, biết máy nào là máy này', len(p) == 2 and [i['nay'] for i in p].count(True) == 1 and {i['ten'] for i in p} == {'Người b'}, p)

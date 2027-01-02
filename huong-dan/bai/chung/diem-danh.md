@@ -4,7 +4,7 @@ hoi: Đang làm thì CRM hỏi điểm danh, phải làm gì?
 tom: Mỗi ngày làm CRM hỏi một lần vào phút bất kỳ trong ca. Bấm Tôi có mặt trên máy tính là xong. Lỡ thì gửi giải trình.
 ai: moi_nguoi
 man: cham-cong
-tep: trung_tam/ns_diem_danh.py, trung_tam/ns_loi_ngay.py, loi/web/js/diem-danh.js, trung_tam/web/js/ns-loi.js, trung_tam/web/js/ns-cham-cong.js, trung_tam/web/js/ns-bang-cong.js
+tep: trung_tam/ns_diem_danh.py, trung_tam/ns_loi_ngay.py, loi/web/js/diem-danh.js, loi/web/js/cham-nhanh.js, loi/web/js/nhac-diem-danh.js, trung_tam/web/js/ns-loi.js, trung_tam/web/js/ns-cham-cong.js, trung_tam/web/js/ns-bang-cong.js
 tiep: cham-cong, chot-cong-tinh-luong
 ---
 Chỉ có khi công ty đã bật điểm danh. Lỗi ở đây dùng để theo dõi, không tự trừ công hay lương.
@@ -21,7 +21,7 @@ nut | [[Tôi có mặt]] | Bấm một lần là xong cả ngày.
 2. Đang cầm điện thoại thì hộp chỉ nhắc. Bấm [[Tắt trên điện thoại này]] thì điện thoại thôi hỏi lượt đó, nhưng chưa tính là đã điểm danh. Mở CRM trên máy tính rồi bấm [[Tôi có mặt]].
 3. Hết giờ mà chưa bấm thì CRM ghi lỗi vào ngày hôm đó.
 
-CRM không hỏi trong giờ nghỉ trưa, lúc bạn đang tạm dừng, ngày lễ, và buổi nghỉ hoặc làm ngoài đã được duyệt đơn. Không ai biết trước giờ hỏi, kể cả quản lý.
+CRM chỉ hỏi người đã bấm [[Bắt đầu làm việc]] hôm đó. Chưa bấm, hoặc đã chọn [[Hôm nay không điểm danh]], thì không hỏi và không ghi lỗi trượt. CRM cũng không hỏi ngoài giờ ca, trong giờ nghỉ trưa, lúc bạn đang tạm dừng, ngày lễ, và buổi nghỉ hoặc làm ngoài đã được duyệt đơn. Không ai biết trước giờ hỏi, kể cả quản lý.
 
 :::luu-y
 Rời máy lâu giữa ca thì bấm Tạm dừng trước khi đi. Bấm sau khi hộp đã hiện thì vẫn tính theo giờ hết hạn.

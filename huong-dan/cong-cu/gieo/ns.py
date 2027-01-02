@@ -2,7 +2,7 @@
 Tháng trước nữa đã trả lương, tháng trước chờ Giám đốc duyệt, tháng này đang làm. Thêm tài khoản mau-ns (nhân sự), mau-kt (kế toán) và vài nhân viên.
 
 Chụp ảnh nhóm ns thì đặt HP_NS_KIEM=1 trước khi mở máy mẫu: giờ của phần Nhân sự đứng ở 15:05 ngày làm việc gần nhất, nên hôm nào chụp bảng công cũng có người.
-Không đặt thì chạy theo giờ thật và tắt việc bắt bấm Bắt đầu, để không chặn màn của nhóm khác."""
+Không đặt thì chạy theo giờ thật và tắt lời nhắc điểm danh, để không chen vào ảnh của nhóm khác."""
 import datetime as dt
 import os
 import subprocess
@@ -55,7 +55,7 @@ def main():
         d.execute("INSERT OR IGNORE INTO chuc_danh(ten,cap,phong_id) SELECT chuc_danh,CASE WHEN chuc_danh LIKE 'Giám đốc%' THEN 1 WHEN chuc_danh LIKE 'Trưởng%' THEN 2 ELSE 4 END,CASE WHEN chuc_danh LIKE 'Giám đốc%' OR chuc_danh LIKE 'Trưởng%' THEN NULL ELSE phong_id END FROM nhan_vien WHERE chuc_danh NOT IN('','Viết nội dung','Kỹ thuật') GROUP BY chuc_danh")
         d.execute("INSERT OR IGNORE INTO chuc_danh(ten,cap) VALUES('Trực tin nhắn',4),('Người mẫu ảnh',5)")
         d.execute("UPDATE nhan_vien SET dia_chi='Số 12 phố Mẫu',khan_ten='Người nhà mẫu, chị gái',khan_sdt='0900000199' WHERE ma IN('HP04','HP05')")
-        # Nhân viên mẫu A: một ngày quên bấm lúc về để thấy khối Cần bổ sung. Quản trị mẫu đã vào ca để không bị chặn màn
+        # Nhân viên mẫu A: một ngày quên bấm lúc về để thấy khối Cần bổ sung. Quản trị mẫu đã vào ca để không bị nhắc điểm danh
         d.execute("DELETE FROM cham WHERE nv_id=? AND ngay=? AND loai='ra'", (ma['HP04'], lam_gan(3)))
         if nay.isoweekday() < 7 and nay.hour >= 9:
             nen.chen(d, 'cham', {'nv_id': ma['HP01'], 'ngay': nay.date().isoformat(), 'luc': f'{nay.date()}T08:24:10', 'loai': 'vao', 'vp': 1, 'tao': nay.isoformat()})
@@ -64,7 +64,7 @@ def main():
             i = lam_gan(n)
             nen.chen(d, 'diem_danh', {'nv_id': ma[m], 'ngay': i, 'hen': f'{i}T10:20:00', 'goi': f'{i}T10:20:00', 'het': f'{i}T10:30:00', 'tt': 'lo', 'giai_trinh': gt, 'gt_luc': gt and f'{i}T11:00:00'})
         if not gia:
-            N.dat_cai('bat_buoc', False)
+            N.dat_cai('nhac_dd_bat', False)
     ns_mau.chot_so(nen, N, ns_bang_cong, ns_luong, tk)
     # Nhật ký, thông báo tự sinh lúc chốt lương giả: bỏ, để màn Nhật ký và Thông báo của nhóm khác không bị chen
     for b, i in moc.items():

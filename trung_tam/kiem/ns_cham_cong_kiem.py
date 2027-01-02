@@ -48,9 +48,9 @@ with May(8722) as m:
     kt('iPad tự khai là máy tính vẫn bị từ chối', ma == 403, d)
     kt('điện thoại không để lại dòng công nào', not dong('a', '2026-12-22') and not sql('SELECT 1 FROM tam_dung'))
     ma, d = a.goi('GET', A + 'nay?gon=1', None, DD['iPhone'])
-    kt('điện thoại: không khóa CRM, chỉ nhắc', ma == 200 and d['chan_may'] and d['buoc'] == '' and d['nhac'] == 'vao', d)
+    kt('điện thoại: không khóa CRM, không tự nhắc', ma == 200 and d['chan_may'] and d['buoc'] == '' and d['nhac'] == '' and d['nhac_dd'] is None, d)
     ma, d = a.goi('GET', A + 'nay?gon=1', None, {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0 Safari/537.36', 'Sec-CH-UA-Mobile': '?0'})
-    kt('máy tính vẫn phải bấm bắt đầu', ma == 200 and not d['chan_may'] and d['buoc'] == 'vao', d)
+    kt('máy tính: không khóa CRM, được nhắc nhẹ trong ca', ma == 200 and not d['chan_may'] and d['buoc'] == '' and d['nhac_dd']['viec'] == 'vao', d)
     ma, d = chu.get('/tt/api/nhat-ky?viec=')
     kt('nhật ký ghi một dòng cho cả ngày', json.dumps(d, ensure_ascii=False).count('Chấm công bằng điện thoại, không ghi nhận') >= 1 and ma == 200, str(d)[:300])
 
@@ -84,30 +84,28 @@ with May(8722) as m:
     ma, d = bam(b, 'vao', '2026-12-22T08:52:00')
     kt('vào trễ báo số phút', d['muon'] == 22 and 'trễ 22 phút' in d['bao'], d)
 
-    # ---------- Màn xác nhận bắt buộc ----------
+    # ---------- Không bắt điểm danh mới dùng được CRM (quy định 02/01/2027, thay quy định 27/12/2026). Luật nhắc nhẹ: ns_nhac_cham_kiem.py ----------
     def buoc(u, luc):
+        """(việc bắt buộc, việc nhắc nhẹ nếu lúc này đang trong giờ làm)."""
         m.gio(luc)
-        return u.get(A + 'nay?gon=1')[1]['buoc']
-    kt('buộc: trong ca chưa bắt đầu thì phải bắt đầu', buoc(c, '2026-12-21T09:00:00') == 'vao' and c.get(A + 'nay?gon=1')[1]['bat_dau'] == '08:30')
-    kt('buộc: cả ngoài giờ ca, chỉ trừ 00:00 tới 05:00', [buoc(c, f'2026-12-21T{g}:00') for g in ('00:30', '04:59', '05:00', '07:29', '07:30', '12:10', '17:30', '22:00')] == ['', ''] + ['vao'] * 6)
-    kt('buộc: Chủ nhật cũng hỏi', buoc(c, '2026-12-20T09:00:00') == 'vao' and c.get(A + 'nay?gon=1')[1]['nghi'])
+        d = u.get(A + 'nay?gon=1')[1]
+        return d['buoc'], d['nhac_dd'] and d['nhac_dd']['trong'] and d['nhac_dd']['viec'] or None
+    kt('không bắt: trong ca chưa bắt đầu thì chỉ nhắc', buoc(c, '2026-12-21T09:00:00') == ('', 'vao') and c.get(A + 'nay?gon=1')[1]['bat_dau'] == '08:30')
+    kt('không bắt: ngoài giờ ca không hỏi, không nhắc', [buoc(c, f'2026-12-21T{g}:00') for g in ('00:30', '04:59', '05:00', '07:29', '07:30', '12:10', '17:30', '22:00')] == [('', None)] * 8)
+    kt('không bắt: Chủ nhật không hỏi, không nhắc', buoc(c, '2026-12-20T09:00:00') == ('', None) and c.get(A + 'nay?gon=1')[1]['nghi'])
     sql("INSERT INTO ngay_le VALUES('2026-12-18','Lễ thử')")
-    kt('buộc: ngày lễ cũng hỏi', buoc(c, '2026-12-18T09:00:00') == 'vao')
+    kt('không bắt: ngày lễ không hỏi, không nhắc', buoc(c, '2026-12-18T09:00:00') == ('', None))
     sql("DELETE FROM ngay_le WHERE ngay='2026-12-18'")
-    def dt_nhac(luc):
-        m.gio(luc)
-        d = c.goi('GET', A + 'nay?gon=1', None, DD['iPhone'])[1]
-        return d['buoc'], d['nhac']
-    kt('điện thoại chỉ nhắc trong giờ ca', [dt_nhac(i) for i in ('2026-12-21T09:00:00', '2026-12-21T20:00:00', '2026-12-20T09:00:00')] == [('', 'vao'), ('', ''), ('', '')])
     don('c', 'phep', '2026-12-17')
     don('c', 'ngoai', '2026-12-16')
     don('c', 'phep', '2026-12-15', buoi='sang')
     don('c', 'phep', '2026-12-14', tt='cho')
-    kt('buộc: nghỉ cả ngày, làm ngoài có đơn thì không hỏi', [buoc(c, f'2026-12-{i}T{g}:00:00') for i in (17, 16) for g in ('09', '19')] == [''] * 4)
-    kt('buộc: nghỉ buổi sáng thì chỉ hỏi buổi chiều', [buoc(c, f'2026-12-15T{g}:00') for g in ('09:00', '13:00')] == ['', 'vao'] and c.get(A + 'nay?gon=1')[1]['bat_dau'] == '13:30')
-    kt('buộc: đơn chờ duyệt vẫn hỏi', buoc(c, '2026-12-14T09:00:00') == 'vao')
-    kt('buộc: không phải HR thì không tắt được', a.post(A + 'cai-dat', {'viec': 'bat_buoc', 'bat': False})[0] == 403 and hr.get(A + 'cai-dat')[1]['bat_buoc'] is True)
-    kt('buộc: tắt thì không hỏi, bật lại thì hỏi', hr.post(A + 'cai-dat', {'viec': 'bat_buoc', 'bat': False})[0] == 200 and buoc(c, '2026-12-14T09:01:00') == '' and hr.post(A + 'cai-dat', {'viec': 'bat_buoc', 'bat': True})[0] == 200 and buoc(c, '2026-12-14T09:01:00') == 'vao')
+    kt('nhắc: nghỉ cả ngày, làm ngoài có đơn thì không', [buoc(c, f'2026-12-{i}T{g}:00:00') for i in (17, 16) for g in ('09', '19')] == [('', None)] * 4)
+    kt('nhắc: nghỉ buổi sáng thì chỉ buổi chiều', [buoc(c, f'2026-12-15T{g}:00') for g in ('09:00', '13:30')] == [('', None), ('', 'vao')] and c.get(A + 'nay?gon=1')[1]['bat_dau'] == '13:30')
+    kt('nhắc: đơn chờ duyệt vẫn nhắc', buoc(c, '2026-12-14T09:00:00') == ('', 'vao'))
+    nhac_dd = lambda u, bat: u.post(A + 'cai-dat', {'viec': 'nhac_dd', 'bat': bat, 'phut': 20})[0]  # noqa: E731
+    kt('nhắc: không phải HR thì không tắt được', nhac_dd(a, False) == 403 and hr.get(A + 'cai-dat')[1]['nhac_dd_bat'] is True)
+    kt('nhắc: tắt thì không nhắc, bật lại thì nhắc', nhac_dd(hr, False) == 200 and buoc(c, '2026-12-14T09:01:00') == ('', None) and nhac_dd(hr, True) == 200 and buoc(c, '2026-12-14T09:01:00') == ('', 'vao'))
     sql("DELETE FROM don WHERE nv_id=? AND tu BETWEEN '2026-12-14' AND '2026-12-17'", m.nv['c'])
 
     # ---------- Tạm dừng ----------
@@ -115,15 +113,15 @@ with May(8722) as m:
         return u.get(A + 'thang?thang=2026-12')[1]['ngay'][ngay]
     kt('dừng: chưa bắt đầu thì không được', bam(c, 'dung', '2026-12-21T08:20:00')[0] == 400 and bam(c, 'tiep')[0] == 400)
     bam(c, 'vao', '2026-12-21T08:30:00')
-    kt('buộc: bắt đầu rồi thì thôi', buoc(c, '2026-12-21T08:31:00') == '')
+    kt('bắt đầu rồi thì thôi nhắc', buoc(c, '2026-12-21T08:31:00') == ('', None))
     ma, d = bam(c, 'dung', '2026-12-21T10:00:00')
-    kt('dừng: ghi lúc dừng và chờ tiếp tục', ma == 200 and d['moi'] and d['dung'] == '2026-12-21T10:00:00' and d['buoc'] == 'dung' and '10:00' in d['bao'], d)
+    kt('dừng: ghi lúc dừng và chờ tiếp tục', ma == 200 and d['moi'] and d['dung'] == '2026-12-21T10:00:00' and d['buoc'] == '' and d['nhac_dd']['viec'] == 'dung' and '10:00' in d['bao'], d)
     ma, d = bam(c, 'dung', '2026-12-21T10:05:00')
     kt('dừng: bấm lại không thêm dòng', ma == 200 and not d['moi'] and d['dung'][11:16] == '10:00' and len(sql('SELECT * FROM tam_dung WHERE nv_id=?', m.nv['c'])) == 1, d)
     k = kq(c)
     kt('dừng: đang dừng thì đếm tới lúc này', k['dang_dung'] == 1 and k['dung'] == 5, k)
     ma, d = bam(c, 'tiep', '2026-12-21T10:20:00')
-    kt('dừng: tiếp tục báo số phút', ma == 200 and d['dung'] == '' and d['buoc'] == '' and '20 phút' in d['bao'], d)
+    kt('dừng: tiếp tục báo số phút', ma == 200 and d['dung'] == '' and d['buoc'] == '' and d['nhac_dd'] is None and '20 phút' in d['bao'], d)
     kt('dừng: tiếp tục hai lần vẫn yên', bam(c, 'tiep')[1]['moi'] is False)
     bam(c, 'dung', '2026-12-21T11:50:00')
     bam(c, 'tiep', '2026-12-21T13:40:00')

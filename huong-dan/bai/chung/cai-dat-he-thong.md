@@ -92,7 +92,7 @@ Nhân viên bật phần mềm đổi mạng (VPN) sang nước khác thì CRM t
 
 ## Giờ làm và chấm công
 
-Ở mục [[Giờ làm]], bật [[Phải bấm Bắt đầu mới dùng CRM]] nếu muốn nhân viên chấm công trước khi làm. Quy định này áp dụng trên máy tính, ngày nào cũng vậy, cả Chủ nhật, ngày lễ và ngoài giờ ca. Người đang nghỉ hoặc làm ngoài có đơn đã duyệt thì không bị hỏi. Ca làm và ngày lễ có nút mở sang đúng màn để sửa.
+Ở mục [[Giờ làm]], phần [[Nhắc điểm danh khi dùng CRM trong giờ làm]] ban đầu đang bật, nhắc sau 20 phút. Ai dùng CRM trên máy tính đủ số phút đó trong giờ ca mà chưa bấm Bắt đầu thì thấy lời nhắc nhỏ ở góc màn, tắt được. Không ai bị chặn, ngày nghỉ và ngoài giờ không nhắc. Đổi số phút ngay cạnh công tắc. Ca làm và ngày lễ có nút mở sang đúng màn để sửa.
 
 Cũng ở đây có [[Để yên chuông ngoài ca]], ban đầu đang bật: tin nội bộ tới lúc nhân viên nghỉ thì không kêu, [đầu ca sau báo gộp một lần](thong-bao). Tin mức Gấp, khách, đơn và sự cố vẫn kêu ngay. Tắt thì mọi tin kêu ngay, kể cả ban đêm. Tin đang để yên lúc bạn tắt được báo gộp ngay cho từng người, nên tránh tắt lúc khuya.
 
