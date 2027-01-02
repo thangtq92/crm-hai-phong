@@ -2612,5 +2612,34 @@
    "khi": "duyet",
    "cau": "Bảng lương thiếu một người hay một khoản thì phải ghi lý do. Không thấy lý do thì chưa duyệt."
   }
+ },
+ {
+  "id": "kn-agent-chay-dai-ton-nhat",
+  "tk": "lc",
+  "mang": "quy_trinh",
+  "ten": "Agent chạy quá dài là chỗ tốn nhất",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
+  "loi": "Đo phiên lc ngày 02/01/2027: 23 trên 57 agent chạy quá 25 lượt, chiếm 63% token mới và 75% token đọc lại của mọi agent.",
+  "goc": "Giao một agent quá nhiều việc. Mỗi lượt sau phải đọc lại mọi thứ đã in ra trước đó.",
+  "lam": "Một agent nhận tối đa 3 tới 4 tệp hoặc một lỗi lớn. Kết quả dài thì ghi ra tệp, chỉ in phần cần. Chuyển việc khác hẳn thì mở phiên mới. Không tính sức chứa của gói bằng số tin hay token trên slide cũ, xem bằng lệnh /usage.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "do_token.py --phien in các dòng Phí; quy tắc ở .claude/skills/lap-trinh-chuan/references/10-lam-viec-voi-ai.md"
+  },
+  "tu": [
+   "token",
+   "han muc",
+   "ban-cat/do_token.py",
+   "ban-cat/chia_viec.py"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-nap-han-muc-claude"
+  ]
  }
 ]

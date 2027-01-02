@@ -32,6 +32,14 @@ Ví dụ tốt: "Màn Đơn hàng trên điện thoại bị cắt nút Lọc (�
 - Quy tắc lặp lại thì viết vào `CLAUDE.md`: ngắn, cụ thể, kiểm được. "Tệp mới dưới 300 dòng" tốt hơn "viết mã sạch". Quy tắc quan trọng thì thêm phép kiểm tự động.
 - Quy trình nhiều bước hay dùng thì đóng thành skill.
 
+## Hạn mức và token
+Đối chiếu trang trợ giúp của Claude ngày 02/01/2027. Số liệu này hay đổi, quá ba tháng thì đọc lại trang gốc.
+- Gói Pro, Max có hai hạn mức: theo phiên 5 giờ và theo tuần. Claude và Claude Code dùng chung. Trang chính thức không còn nêu số tin mỗi 5 giờ và không quy đổi ra token, nên đừng lập kế hoạch bằng con số 45, 225, 900 tin của bản tháng 01/2026. Xem phần còn lại bằng `/usage`.
+- Chia nhiều luồng thì nhanh hơn nhưng không rẻ hơn: agent cũng trừ vào cùng hạn mức.
+- Phí nằm ở độ dài, không ở số câu hỏi. Một agent nhận tối đa 3 tới 4 tệp hoặc một lỗi lớn. Kết quả dài ghi ra tệp, chỉ in phần cần.
+- Việc đọc, kiểm, dò thì dùng model nhẹ hơn. Việc đổi cách tính, bảo mật, kiến trúc thì giữ model mạnh.
+- Nguồn: support.claude.com bài 11647753, 11049741, 11145838; code.claude.com/docs/en/costs.
+
 ## Chia nhiều luồng
 - Chỉ chia khi các việc không đụng cùng tệp. Mỗi luồng một nhánh, một thư mục, một người ghép.
 - Thêm luồng không nhanh gấp đôi: chung máy, chung hạn mức, và phải ghép. Thường 3 tới 6 luồng là vừa.

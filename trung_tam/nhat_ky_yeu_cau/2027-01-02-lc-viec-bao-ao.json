@@ -1024,5 +1024,35 @@
    ],
    "vi_du": "Dòng còn bước Thử một đơn thật thì hiện Đang làm, không hiện Xong."
   }
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-nap-han-muc-claude",
+  "luc": "2027-01-02T17:51",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Nạp thêm dữ liệu này (ảnh giới hạn gói Pro, Max của Claude) xem có tác dụng tối ưu token và quy trình làm không.",
+  "ket_qua": "Con số trong ảnh là bản tháng 01/2026, trang hiện hành đã bỏ nên không nạp làm căn cứ. Đã nạp phần còn đúng và số đo thật của phiên: 23 trên 57 agent chạy dài chiếm 63% token mới. Quy tắc mới: một agent tối đa 3 tới 4 tệp.",
+  "loai_vd": "",
+  "van_de": "Hai đường dẫn trong ảnh không còn mở được bản hiện hành.",
+  "giai_phap": "Đọc ba trang thay thế của Claude, ghi ngày đối chiếu để lần sau biết khi nào phải đọc lại.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu trang hiện hành, đo phiên, nạp bài học",
+    "luc": "2027-01-02T17:51"
+   }
+  ],
+  "xong_luc": "2027-01-02T17:51",
+  "agent": [],
+  "viec_nho": "Trả lời và hướng dẫn, không viết mã.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "kn-agent-chay-dai-ton-nhat"
  }
 ]
