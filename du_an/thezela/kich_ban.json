@@ -324,14 +324,6 @@
  ],
  "cskh": [
   {
-   "moc": null,
-   "ten": "Ngày chốt",
-   "muc_tieu": "Bàn giao",
-   "loi": "Ghi lại nhu cầu, sản phẩm đã mua và kênh khách đồng ý nhận chăm sóc.",
-   "ghi": "Đơn hàng, nhu cầu, sự đồng ý.",
-   "noi_bo": true
-  },
-  {
    "moc": 0,
    "ten": "Ngày nhận",
    "muc_tieu": "Hướng dẫn dùng",
@@ -370,6 +362,14 @@
    "loi": "Chào chị [Tên KH], em hỏi thăm mình ạ. Khi nào cần hỗ trợ về sản phẩm đã mua, chị cứ nhắn em nhé.",
    "ghi": "Lần liên hệ tiếp theo.",
    "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Ngày chốt",
+   "muc_tieu": "Bàn giao",
+   "loi": "Ghi lại nhu cầu, sản phẩm đã mua và kênh khách đồng ý nhận chăm sóc.",
+   "ghi": "Đơn hàng, nhu cầu, sự đồng ý.",
+   "noi_bo": true
   },
   {
    "moc": null,

@@ -233,19 +233,92 @@
   "canh_da_on": "Hồ sơ ghi da đầu đã ổn định. Hỏi lại khách trước khi tư vấn mua."
  },
  "kenh_san": [
-  ["Thang Thảo Mộc An Cung", "facebook", 2, "11:30, 20:00", "Đang chạy"],
-  ["Thang Thảo Mộc Cung Đình", "facebook", 2, "11:30, 20:00", "Đang chạy"],
-  ["Dầu Gội Cung Đình Huế", "facebook", 2, "11:30, 20:00", "Đang chạy"],
-  ["YouTube", "youtube", 0, "", "Đang chạy"],
-  ["TikTok", "tiktok", 0, "", "Đang chuẩn bị"],
-  ["TikTok Shop", "tiktok_shop", 0, "", "Đang chuẩn bị"],
-  ["Shopee", "shopee", 0, "", "Đang chuẩn bị"],
-  ["Google", "google", 0, "", "Đang chuẩn bị"]
+  [
+   "Thang Thảo Mộc An Cung",
+   "facebook",
+   2,
+   "11:30, 20:00",
+   "Đang chạy"
+  ],
+  [
+   "Thang Thảo Mộc Cung Đình",
+   "facebook",
+   2,
+   "11:30, 20:00",
+   "Đang chạy"
+  ],
+  [
+   "Dầu Gội Cung Đình Huế",
+   "facebook",
+   2,
+   "11:30, 20:00",
+   "Đang chạy"
+  ],
+  [
+   "YouTube",
+   "youtube",
+   0,
+   "",
+   "Đang chạy"
+  ],
+  [
+   "TikTok",
+   "tiktok",
+   0,
+   "",
+   "Đang chuẩn bị"
+  ],
+  [
+   "TikTok Shop",
+   "tiktok_shop",
+   0,
+   "",
+   "Đang chuẩn bị"
+  ],
+  [
+   "Shopee",
+   "shopee",
+   0,
+   "",
+   "Đang chuẩn bị"
+  ],
+  [
+   "Google",
+   "google",
+   0,
+   "",
+   "Đang chuẩn bị"
+  ]
  ],
  "ket_noi": {
   "pancake": {
    "shop": "",
    "day": true
+  }
+ },
+ "moc_follow": {
+  "1": "Gửi Zalo thông tin",
+  "3": "Giải đáp băn khoăn",
+  "7": "Chia sẻ kiến thức",
+  "15": "Khai thác lại nhu cầu",
+  "30": "Tái tiếp cận"
+ },
+ "moc_cskh": {
+  "0": "Hướng dẫn dùng sản phẩm",
+  "7": "Hỏi trải nghiệm tuần đầu",
+  "15": "Đồng hành sử dụng",
+  "30": "Đánh giá, hỏi lượng còn",
+  "45": "Duy trì, hỏi mua bổ sung",
+  "90": "Chăm sóc khách trung thành"
+ },
+ "quy_trinh": {
+  "mua_lai": 45,
+  "dinh_ky": 60,
+  "hoi_lai": 30,
+  "mua_lai_cu": [],
+  "moc_cu": {
+   "follow": {},
+   "cskh": {}
   }
  }
 }

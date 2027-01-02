@@ -263,14 +263,28 @@
   "api_nap_khach",
   "api_doi_hang"
  ],
- "js_sau": {"ads": ["phan-tich.js", "dao-ads.js", "dieu-khien.js", "nhan-ban.js", "cay-qc.js", "len-camp.js"], "khach-cu": ["khai-thac.js", "nap-khach.js", "nap-so-lieu.js"]},
+ "js_sau": {
+  "ads": [
+   "phan-tich.js",
+   "dao-ads.js",
+   "dieu-khien.js",
+   "nhan-ban.js",
+   "cay-qc.js",
+   "len-camp.js"
+  ],
+  "khach-cu": [
+   "khai-thac.js",
+   "nap-khach.js",
+   "nap-so-lieu.js"
+  ]
+ },
  "js": [
   "chung-ms.js",
   "phan-tich.js",
   "dao-ads.js",
   "dieu-khien.js",
   "nhan-ban.js",
-    "cay-qc.js",
+  "cay-qc.js",
   "len-camp.js",
   "khai-thac.js",
   "hoan-hang.js",
@@ -284,7 +298,7 @@
   "dao-ads.css",
   "len-camp.css",
   "nhan-ban.css",
-    "cay-qc.css",
+  "cay-qc.css",
   "khai-thac.css",
   "hoan-hang.css",
   "doi-hang.css",
@@ -293,5 +307,15 @@
  "luu_y_bao_cao": "Từ 27/11/2026 số lấy từ POS Cake. Ngày trước đó xem ở Phân tích Ads.",
  "tat_man": [
   "bao-cao"
- ]
+ ],
+ "quy_trinh": {
+  "mua_lai": 45,
+  "dinh_ky": 60,
+  "hoi_lai": 30,
+  "mua_lai_cu": [],
+  "moc_cu": {
+   "follow": {},
+   "cskh": {}
+  }
+ }
 }

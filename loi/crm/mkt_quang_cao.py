@@ -314,7 +314,7 @@ def tinh(db, tu, den, ca_mau=True):
         von_don, thieu_don = sum(von.get(ma, 0) * so for ma, so, _ in mon), {ma for ma, so, _ in mon if so and ma not in von}
         if not mon:
             thieu_don.add('Đơn không ghi rõ sản phẩm')
-        elif r['so_luong'] > sum(dat for *_, dat in mon):  # món chưa nối với sản phẩm thì chỉ có trong số món của đơn, không có dòng hàng
+        elif hang.thieu_mon(r['so_luong'], [dat for *_, dat in mon]):  # món chưa nối với sản phẩm thì chỉ có trong số món của đơn, không có dòng hàng
             thieu_don.add('Món chưa nối với sản phẩm trong CRM')
         cac = vao(r['nguon'], r['cd'])
         if id(cac[0]) in cua_camp:

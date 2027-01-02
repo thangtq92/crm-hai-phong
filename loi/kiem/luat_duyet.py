@@ -1,6 +1,8 @@
 """Các luật tính chủ dự án duyệt ngày 02/01/2027, phía dự án: một luật thì mọi màn ra cùng một số.
 
-YC-205 tỷ lệ hoàn, hủy trên đơn tạo trong kỳ. YC-210 số của nhân viên theo người bán đơn."""
+YC-205 tỷ lệ hoàn, hủy trên đơn tạo trong kỳ. YC-210 số của nhân viên theo người bán đơn. YC-212 Đã gửi thì đóng việc nhắc mua lại. YC-214 thiếu món thì lãi để trống."""
+import json
+
 from .toan_canh import goi
 
 
@@ -8,6 +10,8 @@ def kiem(t):
     ng = lambda n: t.sql("SELECT date('now','localtime',?)", f'{n:+d} day')[0][0]  # noqa: E731
     tao(t, ng)
     nguoi_ban(t, ng)
+    thieu_lai(t, ng)
+    da_gui(t, ng)
 
 
 def dat_don(t, kh, tien, ngay, tt='Chờ giao', xong=None, nv=0, **k):
@@ -63,3 +67,59 @@ def nguoi_ban(t, ng):
     ok('YC-210: biểu đồ Sản phẩm bằng báo cáo Sản phẩm, theo người bán', len(set(a['mon'].values())) == 1 and them(a, truoc[0], 'mon')['san_pham'] == 3 and b['mon'] == truoc[1]['mon'], (a['mon'], b['mon']))
     ds = s1.get('don', **ky)[1]['ds']
     ok('YC-210: quyền xem không đổi, người bán cũ không thấy đơn của khách đã chuyển', o not in [d['id'] for d in ds] and s1.get('don/xem', id=o)[0] in (403, 404) and o in [d['id'] for d in s2.get('don', **ky)[1]['ds']], ds)
+
+
+def da_gui(t, ng):
+    """YC-212: bấm Đã gửi ở Chăm sau mua thì khách đó thôi hiện ở Việc hôm nay; việc khác của khách giữ nguyên."""
+    ok, ql, s1 = t.ok, t.ql, t.s1
+    q = ql.get('quy_trinh')[1]
+    n = ql.get('sau_mua')[1]['mac_dinh'] or 45
+    ql.post('quy_trinh/luu', **{k: q[k] for k in ('phien', 'dinh_ky', 'hoi_lai')}, mua_lai=n, chon=True,
+            **{b: [dict(n=m['n'], ten=m['ten'], loi=m['loi'], cu=m['n']) for m in q[b]] for b in ('follow', 'cskh')})
+    for _ in range(40):  # một phần khách để riêng làm nhóm so sánh, không bao giờ vào danh sách
+        c = t.khach()
+        st, d = t.don(c)
+        t.giao(d['id'])
+        t.sql('UPDATE orders SET created=?,delivered=? WHERE customer_id=?', ng(-n - 1) + ' 08:00:00', ng(-n - 1) + ' 09:00:00', c)
+        t.sql('UPDATE activities SET created=? WHERE customer_id=?', ng(-20) + ' 08:00:00', c)
+        t.sql('UPDATE customers SET runout=? WHERE id=?', ng(4), c)
+        if c in [r['id'] for r in s1.get('sau_mua', moi_trang=100)[1]['ds']]:
+            break
+    t.sql("DELETE FROM tasks WHERE customer_id=?", c)
+    viec = lambda kind, ten, han, **k: t.sql(f"INSERT INTO tasks(customer_id,owner_id,kind,milestone,title,due,gio,created) VALUES(?,?,?,?,?,?,?,?)", c, t.id1, kind, k.get('moc'), ten, han, k.get('gio', ''), ng(-46))  # noqa: E731,F541
+    viec('cskh', 'Mốc trước', ng(-16), moc=14)
+    viec('cskh', 'Mời mua lại', ng(-1), moc=n)
+    viec('khac', 'Hỏi cỡ áo cho con', ng(0))
+    viec('goi', 'Gọi theo hẹn', ng(0), gio='23:50')
+    nhac = lambda: [v['title'] for m in ('qua_han', 'hom_nay') for v in s1.get('viec/hom_nay')[1][m] if v['customer_id'] == c]  # noqa: E731
+    ok('YC-212: trước khi bấm, khách hiện ở cả hai nơi', 'Mời mua lại' in nhac(), nhac())
+    st, d = s1.post('sau_mua/gui', id=c)
+    ok('YC-212: bấm Đã gửi thì việc mời mua lại của khách đó đóng theo, việc khác và việc hẹn giờ còn nguyên', st == 200 and sorted(nhac()) == ['Gọi theo hẹn', 'Hỏi cỡ áo cho con'], (st, d, nhac()))
+    tt = dict(t.sql('SELECT title,status FROM tasks WHERE customer_id=?', c))
+    ok('YC-212: mốc mới nhất tính là xong một lần, mốc dồn là gộp', (tt['Mời mua lại'], tt['Mốc trước']) == ('xong', 'huy'), tt)
+    ok('YC-212: bấm lần nữa không đóng thêm, không tính thêm tin', s1.post('sau_mua/gui', id=c)[0] == 409 and t.sql('SELECT COUNT(*) FROM sm_tin WHERE customer_id=?', c)[0][0] == 1)
+
+
+def thieu_lai(t, ng):
+    """YC-214: đơn thiếu món hoặc món chưa nối mã thì lãi để trống và nói thiếu mấy đơn, ở Phân tích cũng như Lãi từng đơn, Quảng cáo."""
+    ok, ql, c = t.ok, t.ql, t.khach()
+    if ql.get('bao_cao/tuy_chinh/khai')[0] == 404:
+        return  # dự án không nối nơi bán thì không có màn Phân tích
+    t.sql('UPDATE san_pham SET gia_von=NULL WHERE gia_von=0')
+    t.sql('UPDATE san_pham SET gia_von=COALESCE(gia_von,10000)')
+    n = -200  # kỳ riêng, không dính đơn của các luật khác
+    ky = dict(tu=ng(n - 3), den=ng(n))
+    xem = lambda dong='': ql.get('bao_cao/tuy_chinh', **ky, ch=json.dumps(dict(dong=dong or 'ngay', so=['tien', 'von', 'lai', 'tl_lai', 'tran_qc'])))[1]  # noqa: E731
+    mot = lambda ngay, sl: dat_don(t, c, 500000, ng(ngay), 'Giao thành công', ng(ngay), so_luong=sl)  # noqa: E731
+    dong = lambda o, sl: t.sql("INSERT INTO don_dong(order_id,ma,so_luong,gia) VALUES(?,(SELECT MIN(ma) FROM san_pham),?,250000)", o, sl)  # noqa: E731
+    dong(mot(n, 2), 2)
+    r = xem()
+    ok('YC-214: đơn đủ món, đủ giá vốn thì có lãi', r['tong']['lai'] is not None and r.get('don_thieu', 0) == 0, r)
+    dong(mot(n - 1, 3), 2)  # một món chưa nối mã: chỉ nằm trong số món của đơn
+    mot(n - 2, 1)           # không có dòng hàng nào
+    r = xem()
+    lai = {d['k']: d['so']['lai'] for d in r['dong']}
+    ok('YC-214: tổng để trống lãi, nói thiếu 2 đơn, dòng đủ số vẫn ra lãi', [r['tong'][k] for k in ('von', 'lai', 'tl_lai', 'tran_qc')] == [None] * 4 and r.get('don_thieu') == 2 and any('2 đơn thiếu món' in c for c in r['luu_y'])
+       and lai[ng(n)] is not None and lai[ng(n - 1)] is None and lai[ng(n - 2)] is None, r)
+    d = ql.get('lai/don', **ky)[1]
+    ok('YC-214: Lãi từng đơn và Phân tích đếm cùng số đơn thiếu giá vốn', d['thieu']['khoan']['gia_von'] == r.get('don_thieu') == 2, d)

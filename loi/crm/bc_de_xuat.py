@@ -150,11 +150,11 @@ def tim(x):
     # Lãi theo nguồn, sản phẩm
     if coi_lai and t['tao'] >= DU_LEN:
         lai = lambda g: g['tien'] - g['von'] - g['phi']
-        chung = 0 if t['thieu_von'] else lai(t) / (t['tao'] + t['de_so'])  # còn mã thiếu giá vốn thì chưa có mức chung để so
+        chung = 0 if t['don_thieu'] else lai(t) / (t['tao'] + t['de_so'])  # còn đơn thiếu món, thiếu giá vốn thì chưa có mức chung để so
         for c, dan in (('nguon', 'Nguồn'), ('san_pham', 'Sản phẩm')):
             for ma, t_, g in nhom.get(c, []):
                 n = g['tao'] + g['de_so']
-                if not ma or n < DU_LEN or g['thieu_von']:
+                if not ma or n < DU_LEN or g['don_thieu']:
                     continue
                 if lai(g) <= 0:
                     kq.append(dict(nhom='Marketing' if c == 'nguon' else 'Kinh doanh', muc='gap', tieu=f'{dan} {t_}: lỗ ngay cả khi chưa tính quảng cáo', chac=2, loai='lai', khoa=(c, ma), tien=-round(lai(g)),
