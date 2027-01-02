@@ -64,28 +64,5 @@
   "so": [
    "qt-0101-toi-uu-phien"
   ]
- },
- {
-  "id": "kn-vong-nen-chen-bai-kiem",
-  "tk": "qt",
-  "mang": "kiem",
-  "loi": "Bài kiểm đạt ở phiên nhưng hỏng trên GitHub, làm bản 13.6 không lên được.",
-  "goc": "Bài ghi dữ liệu giả vào kho mà máy chủ thử đang chạy, vòng chạy nền đọc và sửa dữ liệu đó giữa lúc kiểm.",
-  "lam": "Dữ liệu giả mà vòng nền cũng đọc thì đặt ở bản chép riêng. Nghi do tốc độ máy thì thêm lệnh chờ lâu hơn nhịp nền để dựng lại lỗi.",
-  "chan": {
-   "loai": "kiem",
-   "noi": "loi/kiem/khoa_ket_noi.py, phần từng Page chạy trên bản chép"
-  },
-  "tu": [
-   "loi/kiem/",
-   "chat_page",
-   "vong_lap"
-  ],
-  "lan": [
-   "2027-01-02"
-  ],
-  "so": [
-   "qt-0201-sua-khoa-ket-noi"
-  ]
  }
 ]

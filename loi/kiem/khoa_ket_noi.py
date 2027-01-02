@@ -161,15 +161,13 @@ def them(t, env):
     ok('khóa thêm: dự án Dịch vụ đủ sáu loại, dự án khác không có', dv in ([], ['claude', 'gpt', 'gemini', 'website', 'lich-tro-ly', 'phien-tro-ly']) and bool(dv) == bool(t.sql("SELECT 1 FROM sqlite_master WHERE name='dv_tc_vong'")), ds)
     ok('khóa thêm: chưa có gì thì không báo lỗi, không có giờ chạy', all(d['muc'] == 'tat' and not d['noi'] and not d['luc'] for d in ds if d['ma'] != 'chat'), ds)
     if t.sql("SELECT 1 FROM sqlite_master WHERE name='chat_page'") and chat:
-        # Trên bản chép: máy chủ thử đang chạy cũng kéo tin, gặp Page giả chưa có khóa là đánh dấu dừng ngay giữa bài
-        tep = os.path.join(_thu_muc(t, 'khoa-page'), 'crm.db')
-        with contextlib.closing(sqlite3.connect(t.db_path, timeout=10)) as goc, contextlib.closing(sqlite3.connect(tep)) as chep:
-            goc.backup(chep)
-        env = {**env, 'CRM_DB': tep}
+        kho = os.path.join(_thu_muc(t, 'khoa-page'), 'crm.db')  # kho chép riêng: vòng lấy tin của máy chủ thử chạy song song, thấy Page chưa có khóa là ghi lỗi đè lên
+        _chep(t.db_path, kho).close()
+        env = {**env, 'CRM_DB': kho}
 
         def sql(s, *a):
-            with contextlib.closing(sqlite3.connect(tep, timeout=10)) as c, c:
-                c.execute(s, a)
+            with contextlib.closing(sqlite3.connect(kho, timeout=10)) as c, c:
+                return c.execute(s, a).fetchall()
         sql("INSERT OR REPLACE INTO settings(key,value) VALUES('nguon_chat','{\"bat\": true}')")
         sql("INSERT INTO chat_page(id,ten,bat,luc,loi,dung) VALUES('kx-1','Page thu A',1,?,'',0),('kx-2','Page thu B',1,'','Page không nhận khóa',1),('kx-3','Page thu C',0,'','',0)", time.strftime('%Y-%m-%dT%H:%M:%S'))
         r = goi(t, env, *[['CU', [f'chat:kx-{i}', 'khoa-page-bia-0123456789']] for i in (1, 2, 3)], ['GET', 0], *[['CU', [f'chat:kx-{i}', '']] for i in (1, 2, 3)])[3]
