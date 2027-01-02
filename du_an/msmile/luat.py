@@ -100,6 +100,12 @@ class Luat(Chung):
                 kq['tu_nguon'] = 'Bảng Doanh số cũ' if den <= cuoi else 'Bảng Doanh số cũ và CRM'
         return kq
 
+    dashboard_quan_tri = True
+
+    def ads_quan_tri(self, db, tu, den, truoc):
+        from . import toan_canh  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
+        return toan_canh.ads_quan_tri(db, tu, den, truoc)
+
     def page_so(self, db):
         from . import ads_that  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
         return ads_that.so_page(db)

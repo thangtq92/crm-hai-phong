@@ -1,8 +1,9 @@
-# 14.3: hộp duyệt bản mới có link tới từng màn vừa đổi; kèm 14.2 màn Điều hành xem cả công ty và việc cần xử lý trước, màn Số liệu chỉ chỗ số lệch và tự đưa thành việc; kèm 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
+# 14.4: Dashboard Msmile có phần Quản trị gồm sale, quảng cáo, hoa hồng, đơn nợ; kèm 14.3 hộp duyệt bản mới có link tới từng màn vừa đổi; kèm 14.2 màn Điều hành xem cả công ty và việc cần xử lý trước, màn Số liệu chỉ chỗ số lệch và tự đưa thành việc; kèm 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
 
 Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
 **Cập nhật**
+- Dashboard: người quản lý có thêm hàng ô số và việc nên xem trước ở đầu màn, phía dưới là báo cáo Hiệu quả sale, Chi phí ads, Hoa hồng ước tính, Đơn nợ chưa đi hàng, Mã bán chạy và Tiến độ tháng. Bấm ô số là xuống đúng báo cáo. [màn: dashboard; dự án: msmile]
 - Duyệt bản mới: mỗi mục có nút mở đúng màn vừa đổi ở thẻ mới, hộp duyệt còn nguyên. Mục đổi ở nhiều nơi thì bấm vào để thấy đủ nút. Lên bản rồi vẫn bấm được trong Lịch sử Golive. [màn: suc-khoe; dự án: trung-tam]
 - Màn Điều hành mới, đứng đầu nhóm Điều hành trong menu Trung tâm: một câu kết luận tháng này, sáu ô số, việc nên xử lý trước, từng dự án, đội phần mềm và hệ thống. Bấm là tới đúng chỗ làm. Mỗi khối ghi giờ lấy số, chỗ nào chưa có số thì ghi rõ. [màn: dieu-hanh; dự án: trung-tam]
 - Màn Kiểm tra dữ liệu đổi tên thành Số liệu: so cùng một con số giữa Trung tâm và từng dự án, gom các chỗ lệch theo gốc, cho biết số nào tin được. Lệch chắc thì tự thành việc chờ bạn duyệt, mỗi gốc một việc, nhiều nhất 5 việc một ngày. [màn: kiem-so; dự án: trung-tam]
@@ -33,6 +34,7 @@ Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
+- Phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng là ước tính của công ty trên doanh thu quảng cáo, CRM chưa có mức hoa hồng của từng sale.
 - Link ở hộp duyệt mở màn của bản đang chạy, phần mới chỉ thấy sau khi lên. Mục người viết bản không khai màn thì không có link. Nút của từng dự án mới thử bằng dữ liệu dựng.
 - Màn Số liệu và Điều hành mới thử bằng dữ liệu dựng. Lên rồi cần xem số thật, nhất là ngày đầu có thể ra tới 5 việc chờ duyệt.
 - Dự án chưa chạy bản này thì màn Số liệu chưa phân biệt được đã hết lệch với đang bỏ qua, nên việc vẫn để mở chờ người đóng.

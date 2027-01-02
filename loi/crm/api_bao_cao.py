@@ -4,7 +4,7 @@ Chỉ đơn loai='Bán' là một lần mua: số đơn, chốt, đơn đầu, m
 Đơn đổi hàng (loai='Đổi') chỉ góp tiền thu thêm vào doanh thu."""
 import datetime as dt
 
-from . import don_pos, don_so, hang, quyen, rules
+from . import don_pos, don_so, du_an, hang, quyen, rules
 from .bc_chung import TOP_SP, _co_nhu_cau, _gop, _ky, _ky_truoc, _nguoi
 from .core import bay_gio, cong_ngay, hom_nay, nho, route, rows
 from .doanh_so import CON_HIEU_LUC, HONG, KHACH, MUA, MUA_LAI, POS_GOC, TINH, han_truoc, sql_giao, sql_thu
@@ -270,7 +270,7 @@ def dashboard(x):
         can = {**d, **dict(x.db.execute("""SELECT (SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý') su_co, (SELECT COUNT(*) FROM xin_giam WHERE status='cho') xin_giam,
               (SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0) chua_giao""").fetchone()),
               'khoa': rows(x.db.execute('SELECT u.id, u.name, COUNT(*) so FROM users u JOIN customers c ON c.owner_id=u.id WHERE u.active=0 AND c.trong_kho=0 GROUP BY u.id ORDER BY so DESC'))}
-        return {'phan': phan, 'rieng': False, 'pos_goc': POS_GOC, 'nay': nay, 'truoc': truoc, 'mot': mot, 'can': {'qua_han': qua_han, **can}}
+        return {'phan': phan, 'rieng': False, 'quan_tri': du_an.luat().dashboard_quan_tri, 'pos_goc': POS_GOC, 'nay': nay, 'truoc': truoc, 'mot': mot, 'can': {'qua_han': qua_han, **can}}
     viec, don = 'viec' in phan, 'don' in phan
     can = {k: v if don else 0 for k, v in d.items()}
     can |= {'qua_han': qua_han if viec else 0, 'chua_giao': 0, 'khoa': [],

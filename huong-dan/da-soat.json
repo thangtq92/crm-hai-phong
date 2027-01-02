@@ -179,7 +179,8 @@
   "du_an/msmile/ads_that.py": "e552de42d391"
  },
  "doc-so-moi-sang": {
-  "loi/web/js/dashboard.js": "8cf590de3035",
+  "loi/web/js/dashboard.js": "9f406be71bf6",
+  "loi/web/js/db-quan-tri.js": "4b25d235f77a",
   "loi/web/js/bc-tong-quan.js": "ca80cf7883d1",
   "loi/web/js/bieu-do.js": "9137f290eb2c",
   "loi/web/js/ten-gon.js": "720464a71d55",
@@ -576,7 +577,7 @@
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/web/js/tro-ly.js": "03dc867064cc",
-  "loi/web/js/dashboard.js": "8cf590de3035",
+  "loi/web/js/dashboard.js": "9f406be71bf6",
   "loi/web/js/khoi-dong.js": "ebb82391a272",
   "loi/crm/rules.py": "98dbecd47bab",
   "loi/web/js/huong-dan.js": "a251ddbe6fee",
@@ -597,7 +598,7 @@
  },
  "ngay-dau-tuan-dau": {
   "loi/web/js/ngay-dau.js": "d98b239e807e",
-  "loi/web/js/dashboard.js": "8cf590de3035",
+  "loi/web/js/dashboard.js": "9f406be71bf6",
   "loi/crm/ngay_dau.py": "e9b60f463d02",
   "loi/crm/tuan_dau.py": "f15ecc44df63",
   "loi/crm/api_ngay_dau.py": "5a862bb36d8a"

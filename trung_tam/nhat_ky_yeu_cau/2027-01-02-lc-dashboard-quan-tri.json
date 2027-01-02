@@ -9,10 +9,10 @@
   "luc": "2027-01-02T11:08",
   "ma": "viec/lc-dashboard-tong-quan",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "tk": "lc",
   "hoi": "Phát triển dự án MSmile: Dashboard thêm các tính năng để quản trị bao quát tổng thể dự án: báo cáo hiệu quả sale, chi phí ads, hoa hồng, đơn nợ chưa đi hàng, và một vài tính năng khác cho phù hợp. Sắp xếp bố cục cho dễ nhìn (kèm ảnh Dashboard)",
-  "ket_qua": "Đang làm.",
+  "ket_qua": "Dashboard Msmile có thêm hàng ô số và ba nhận định ở trên, sáu báo cáo ở dưới: hiệu quả sale, chi phí ads, hoa hồng ước tính, đơn nợ chưa đi hàng, mã bán chạy, tiến độ tháng. Đã kiểm trên dữ liệu dựng, chưa xem trên số thật, chưa xin đưa lên.",
   "van_de": "CRM chưa có mức hoa hồng của từng sale, chỉ có công thức hoa hồng ước tính của công ty trên doanh thu quảng cáo.",
   "giai_phap": "Dùng đúng công thức đang có ở màn Phân tích Ads, ghi rõ là ước tính, không tự đặt mức cho sale.",
   "loai_vd": "gioi_han",
@@ -44,11 +44,12 @@
    },
    {
     "ten": "Viết xong",
-    "luc": ""
+    "luc": "2027-01-02T11:13"
    },
    {
     "ten": "Kiểm và bấm thử",
-    "luc": ""
+    "luc": "2027-01-02T11:13",
+    "hong": 0
    },
    {
     "ten": "Lên Golive",
@@ -58,6 +59,6 @@
   "phat_sinh": "",
   "bai_hoc": "Không có",
   "viec_nho": "Một khối chỉ đọc trên một màn, phiên chính tự viết, có phép kiểm riêng và bấm thử trên trình duyệt",
-  "ban": ""
+  "ban": "14.4"
  }
 ]
