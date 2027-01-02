@@ -163,6 +163,10 @@
     "luc": "2027-01-02T17:50"
    },
    {
+    "ten": "Làm lại lấy luồng sáu bước làm chính, theo góp ý",
+    "luc": "2027-01-02T17:55"
+   },
+   {
     "ten": "Chủ dự án duyệt mẫu",
     "luc": ""
    },
@@ -171,7 +175,7 @@
     "luc": ""
    }
   ],
-  "ket_qua": "Mới có mẫu, chưa viết mã. Mẫu hiện việc chưa xong của tám tính năng, chờ ai, và số tồn chung của CRM. Số nhập tay từ Sổ, kho mã, Sổ lỗi.",
+  "ket_qua": "Mới có mẫu, chưa viết mã. Mẫu vẽ luồng sáu bước, mỗi tính năng nằm ở bước đang đứng, bấm vào thấy việc còn lại theo từng bước. Số nhập tay.",
   "van_de": "Dùng mẫu này để viết màn Tính năng lớn vào CRM không?",
   "giai_phap": "Đề xuất duyệt. Mỗi tính năng khai một lần nhánh, màn và vùng rủi ro để máy tự đếm.",
   "loai_vd": "cho",
