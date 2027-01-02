@@ -1,10 +1,12 @@
 """Khóa kết nối đặt từ Trung tâm (/noi-bo/khoa): thử trước khi lưu, khóa hỏng thì khóa cũ còn nguyên, không trả khóa, người ngoài không gọi được."""
 import base64
+import contextlib
 import hashlib
 import hmac
 import json
 import os
 import secrets
+import sqlite3
 import subprocess
 import sys
 import time
@@ -159,25 +161,31 @@ def them(t, env):
     ok('khóa thêm: dự án Dịch vụ đủ sáu loại, dự án khác không có', dv in ([], ['claude', 'gpt', 'gemini', 'website', 'lich-tro-ly', 'phien-tro-ly']) and bool(dv) == bool(t.sql("SELECT 1 FROM sqlite_master WHERE name='dv_tc_vong'")), ds)
     ok('khóa thêm: chưa có gì thì không báo lỗi, không có giờ chạy', all(d['muc'] == 'tat' and not d['noi'] and not d['luc'] for d in ds if d['ma'] != 'chat'), ds)
     if t.sql("SELECT 1 FROM sqlite_master WHERE name='chat_page'") and chat:
-        cu = t.sql("SELECT value FROM settings WHERE key='nguon_chat'")
-        t.sql("INSERT OR REPLACE INTO settings(key,value) VALUES('nguon_chat','{\"bat\": true}')")
-        t.sql("INSERT INTO chat_page(id,ten,bat,luc,loi,dung) VALUES('kx-1','Page thu A',1,?,'',0),('kx-2','Page thu B',1,'','Page không nhận khóa',1),('kx-3','Page thu C',0,'','',0)", time.strftime('%Y-%m-%dT%H:%M:%S'))
+        # Trên bản chép: máy chủ thử đang chạy cũng kéo tin, gặp Page giả chưa có khóa là đánh dấu dừng ngay giữa bài
+        tep = os.path.join(_thu_muc(t, 'khoa-page'), 'crm.db')
+        with contextlib.closing(sqlite3.connect(t.db_path, timeout=10)) as goc, contextlib.closing(sqlite3.connect(tep)) as chep:
+            goc.backup(chep)
+        env = {**env, 'CRM_DB': tep}
+
+        def sql(s, *a):
+            with contextlib.closing(sqlite3.connect(tep, timeout=10)) as c, c:
+                c.execute(s, a)
+        sql("INSERT OR REPLACE INTO settings(key,value) VALUES('nguon_chat','{\"bat\": true}')")
+        sql("INSERT INTO chat_page(id,ten,bat,luc,loi,dung) VALUES('kx-1','Page thu A',1,?,'',0),('kx-2','Page thu B',1,'','Page không nhận khóa',1),('kx-3','Page thu C',0,'','',0)", time.strftime('%Y-%m-%dT%H:%M:%S'))
         r = goi(t, env, *[['CU', [f'chat:kx-{i}', 'khoa-page-bia-0123456789']] for i in (1, 2, 3)], ['GET', 0], *[['CU', [f'chat:kx-{i}', '']] for i in (1, 2, 3)])[3]
         ok('từng Page: đang chạy, đã dừng, tắt lấy tin mà vẫn trả lời khách được; không lộ khóa', [(d['muc'], d['noi'], d['co'], d.get('chi_gui')) for d in r['them'] if d.get('page', '').startswith('Page thu')] == [('tot', True, True, False), ('nguy', True, True, False), ('tot', True, True, True)] and 'khoa-page-bia' not in json.dumps(r), r['them'])
         for ten, cai, can in (('tắt lấy tin toàn kết nối, vẫn cho trả lời: khóa vẫn đang dùng, Page bị từ chối khóa vẫn báo', {'bat': False}, [('tot', True), ('nguy', True), ('tot', True)]),
                               ('tắt trả lời: Page tắt lấy tin mới là không dùng', {'bat': True, 'gui': False}, [('tot', True), ('nguy', True), ('tat', False)]),
                               ('tắt cả lấy tin và trả lời: không khóa nào đang dùng', {'bat': False, 'gui': False}, [('tat', False)] * 3)):
-            t.sql("UPDATE settings SET value=? WHERE key='nguon_chat'", json.dumps(cai))
+            sql("UPDATE settings SET value=? WHERE key='nguon_chat'", json.dumps(cai))
             r = goi(t, env, *[['CU', [f'chat:kx-{i}', 'khoa-page-bia-0123456789']] for i in (1, 2, 3)], ['GET', 0], *[['CU', [f'chat:kx-{i}', '']] for i in (1, 2, 3)])[3]
             ok(ten, [(d['muc'], d['noi']) for d in r['them'] if d.get('page', '').startswith('Page thu')] == can, r['them'])
-        t.sql("UPDATE settings SET value='{\"bat\": true}' WHERE key='nguon_chat'")
+        sql("UPDATE settings SET value='{\"bat\": true}' WHERE key='nguon_chat'")
         pk, p3 = ChatGia(), lambda r: next(d for d in r['them'] if d.get('page') == 'Page thu C')
         pk.page['kx-3'] = ('Page thu C', KHOA_PAGE)
         r = goi(t, {**env, 'PANCAKE_CHAT_GOC': pk.goc}, ['CU', ['chat:kx-3', 'khoa-page-bia-0123456789']], ['GOI', ['page', 'kx-3']], ['GET', 0], ['CU', ['chat:kx-3', KHOA_PAGE]], ['GOI', ['page', 'kx-3']], ['GET', 0], ['CU', ['chat:kx-3', '']])
         ok('Page chỉ còn trả lời khách bị từ chối khóa lúc gửi: báo phải đổi khóa', r[1] == 'LoiPancake' and (p3(r[2])['muc'], p3(r[2])['chi_gui']) == ('nguy', True) and 'khóa' in p3(r[2])['ct'], p3(r[2]))
         ok('gửi được: hết báo, có giờ chạy lần cuối', r[4] == '' and p3(r[5])['muc'] == 'tot' and p3(r[5])['luc'] and not p3(r[5])['ct'], p3(r[5]))
-        t.sql("DELETE FROM chat_page WHERE id LIKE 'kx-%'")
-        t.sql("DELETE FROM settings WHERE key='nguon_chat'") if not cu else t.sql("UPDATE settings SET value=? WHERE key='nguon_chat'", cu[0][0])
 
 
 def chi_chu(t, co):
