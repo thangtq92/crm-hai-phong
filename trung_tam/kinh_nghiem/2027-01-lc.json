@@ -236,8 +236,8 @@
   "tk": "lc",
   "mang": "quy_trinh",
   "loi": "Mở biểu mẫu gắn khóa từ phiên cho một địa chỉ đã có khóa, khóa cũ bị thay mất dù khác header",
-  "goc": "Tưởng khác header thì hai khóa nằm song song, không xem danh sách khóa của môi trường trước khi mở biểu mẫu",
-  "lam": "Địa chỉ đã có khóa trong môi trường thì không mở biểu mẫu từ phiên. Nhờ chủ tài khoản thêm tay ở Network secrets, xong thử lại mọi khóa của địa chỉ đó",
+  "goc": "Claude chỉ cho một bí mật mỗi địa chỉ. Không xem danh sách khóa của môi trường trước khi mở biểu mẫu",
+  "lam": "Địa chỉ đã có khóa thì không mở biểu mẫu từ phiên. Nhờ chủ tài khoản bấm bút chì ở địa chỉ đó, Thêm tiêu đề, dán lại đủ mọi khóa vì giá trị cũ bị xóa trống, rồi thử lại mọi khóa",
   "chan": {
    "loai": "quy_tac",
    "noi": "trung_tam/kinh_nghiem"

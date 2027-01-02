@@ -10,13 +10,13 @@
   "ma": "claude/vigilant-ritchie-4qnjzl",
   "tk": "lc",
   "nhom": "cong_cu",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Gửi hai ảnh, không kèm lời: màn Kết nối và khóa báo môi trường cloud chưa gắn Khóa xem từ xa, và trang Đã lên lịch trong Thư viện Claude",
-  "ket_qua": "Khóa xem từ xa đã gắn vào môi trường Default, thử đọc Sổ lỗi được. Khóa đọc yêu cầu không còn trong môi trường, thử lại bị từ chối, cần gắn lại.",
+  "ket_qua": "Môi trường Default đã có cả Khóa xem từ xa và Khóa đọc yêu cầu. Thử lại cả hai đều đọc được.",
   "loai_vd": "loi",
-  "van_de": "Biểu mẫu gắn khóa mở từ phiên đã thay mục khóa cũ cùng địa chỉ CRM, làm mất Khóa đọc yêu cầu. Bạn gắn lại Khóa đọc yêu cầu giúp được không?",
-  "giai_phap": "Gắn lại bằng tay ở Network secrets: website là địa chỉ CRM, header Authorization, prefix Bearer, value là Khóa đọc yêu cầu. Giữ nguyên mục X-Xem-Key. Xong thì thử lại cả hai khóa.",
-  "phat_sinh": "Lịch đội tự nhận việc mỗi giờ chưa đọc được việc mới cho tới khi gắn lại khóa.",
+  "van_de": "Biểu mẫu gắn khóa mở từ phiên đã thay mục khóa cũ cùng địa chỉ CRM, làm mất Khóa đọc yêu cầu từ khoảng 06:10 tới 07:17. Chỉ đường vào cài đặt sai hai lần.",
+  "giai_phap": "Claude chỉ cho một bí mật mỗi địa chỉ, nên gắn hai tiêu đề X-Xem-Key và Authorization vào cùng một bí mật. Chủ dự án tự dán khóa, phiên thử lại.",
+  "phat_sinh": "Trong khoảng đó lịch nhận việc mỗi giờ không đọc được việc mới. Hướng dẫn trên màn Kết nối và khóa, DOC.md và lệnh đọc Sổ lỗi còn bảo bấm Add secret, sai khi địa chỉ đã có khóa, chưa sửa.",
   "bai_hoc": "kn-bieu-mau-thay-khoa",
   "tien_trinh": [
    {
@@ -25,8 +25,9 @@
    },
    {
     "ten": "Gắn lại Khóa đọc yêu cầu",
-    "luc": ""
+    "luc": "2027-01-02T07:17"
    }
-  ]
+  ],
+  "xong_luc": "2027-01-02T07:17"
  }
 ]
