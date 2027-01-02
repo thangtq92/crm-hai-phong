@@ -85,11 +85,35 @@ def _mot(ds, ban, tt_ngay, ncc, dat_crm, lu, thieu_mon, giau):
     return {**r, 'tt': 'can', 'sl': max(1, math.ceil(round(tb * (han + lu['ban_them']) + no - con - ve, 6)))}
 
 
-def tinh(db, bts, tu_ngay):
-    """({mã: gợi ý}, số ngày trong mẫu, số ngày biết đủ còn hay hết). bts = tồn theo mẫu của màn Tồn kho; tu_ngay = CRM có đơn của nơi bán từ ngày nào."""
+def _mau(tu_ngay):
+    """Các ngày lấy mức bán: NGAY_BAN ngày đã trọn trước hôm nay, không lùi quá ngày CRM bắt đầu có đơn của nơi bán."""
     nay = hom_nay()
     dau = max(cong_ngay(nay, -NGAY_BAN), tu_ngay)
-    cac_ngay = [cong_ngay(dau, i) for i in range(NGAY_BAN) if cong_ngay(dau, i) < nay]
+    return dau, nay, [cong_ngay(dau, i) for i in range(NGAY_BAN) if cong_ngay(dau, i) < nay]
+
+
+def toc_do(db, bts, tu_ngay):
+    """{mã: số món bán mỗi ngày} cho Tồn kho, Hàng chậm bán: tổng mức bán từng màu, size như tinh(). None: chưa đủ ngày có hàng để tính. Rỗng: CRM chưa đủ ngày có đơn.
+    Món bán ra mà không khớp màu, size nào ở nơi bán thì chia đều các ngày trong mẫu, vì không biết ngày nào món đó hết."""
+    dau, nay, cac_ngay = _mau(tu_ngay)
+    if len(cac_ngay) < IT_NHAT:
+        return {}
+    ls, ban, nhom, kq = LichSu(db, dau, nay), ban_theo_ngay(db, dau, nay), gop_mau(db, bts, True), {}
+    dang_ban = {k[0] for k, ds in nhom.items() if not all(b['ngung'] for b in ds)}
+    for k, ds in nhom.items():
+        ds = [b for b in ds if not b['ngung']] if k[0] in dang_ban else ds  # mẫu đã ngừng không cộng vào tồn thì cũng không cộng mức bán
+        if ds:
+            ids = [b['id'] for b in ds]
+            kq.setdefault(k[0], []).append(muc_ban(ban.get(k, {}), {n: ls.xem(ids, n) for n in cac_ngay})[0])
+    for k, n in ban.items():
+        if k not in nhom and k[0] in kq and (so := sum(n.values())) > 0:
+            kq[k[0]].append(so / len(cac_ngay))
+    return {ma: None if all(tb is None for tb in ds) else sum(tb or 0 for tb in ds) for ma, ds in kq.items()}
+
+
+def tinh(db, bts, tu_ngay):
+    """({mã: gợi ý}, số ngày trong mẫu, số ngày biết đủ còn hay hết). bts = tồn theo mẫu của màn Tồn kho; tu_ngay = CRM có đơn của nơi bán từ ngày nào."""
+    dau, nay, cac_ngay = _mau(tu_ngay)
     ls, ban, nhom, lu = LichSu(db, dau, nay), ban_theo_ngay(db, dau, nay), gop_mau(db, bts), luat(db)
     theo_ma, dat, ten = nhap_phieu.ncc_theo_ma(db), nhap_phieu.dang_dat(db, lu['du_phong']), {r[0]: r[1] or r[0] for r in db.execute('SELECT ma,ten FROM san_pham')}
     co_mau, lac = set(gop_mau(db, bts, True)), {}  # món bán ra mà nơi bán không có màu, size đó: không biết tính vào đâu

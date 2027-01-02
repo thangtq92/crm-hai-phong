@@ -63,7 +63,7 @@ luu | [[Lưu]] | Có dự án chưa lưu được thì CRM nói rõ là dự án
 :::
 
 :::luu-y
-Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chia sau]] thì khách vẫn đứng tên người đã nghỉ và chưa có ai chăm.
+Khi khóa, nên chọn luôn người nhận khách. Việc đang chờ, sự cố đang xử lý và hội thoại người đó đang giữ cũng sang người nhận. Chọn [[Để nguyên, chia sau]] thì khách vẫn đứng tên người đã nghỉ và chưa có ai chăm.
 :::
 
 Khóa ở Cài đặt, mục Nhân viên của dự án cũng được. Muốn giao khách ngay lúc đó thì bạn cần thêm quyền [[Giao, chia khách]]. Không ai tự khóa hay tự hạ vai của mình, và mỗi dự án phải còn ít nhất một quản lý đang hoạt động.

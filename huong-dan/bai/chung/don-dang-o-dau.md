@@ -68,6 +68,8 @@ luu | [[Lưu đơn]] | Lịch sử ghi rõ ai sửa gì.
 
 Đơn đổi hàng và đơn cũ nạp vào thì không sửa món và tiền ở đây. Ở dự án nối POS Cake, hai dòng cuối bảng do POS Cake quyết nên không có nút. Đơn đã có mã vận đơn thì hủy vận đơn ở POS Cake trước rồi mới sửa. Đơn lấy từ POS Cake mà dự án chưa bật đẩy đơn thì sửa ở POS Cake.
 
+Muốn xem mọi đơn còn phải thu thì bấm nút [[Cần thu]]. Dự án đếm riêng đơn chờ xác nhận có thêm nút [[Chờ xác nhận chuyển khoản]] khi có đơn như vậy. Xem [Cần thu gồm những đơn nào](vi-sao-so-khac-nhau).
+
 ## Xử lý nhiều đơn một lần
 
 Tích ô vuông đầu dòng. Thanh nút hiện ngay trên bảng, thay chỗ hàng nút việc cần làm, và đứng yên khi cuộn. Trên điện thoại bấm [[Chọn]] trước, thanh nút nằm ở cuối màn. Xong thì bấm dấu x để bỏ chọn.

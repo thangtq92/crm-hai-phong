@@ -75,8 +75,9 @@ def kem(db, ds, ca_doi=False, du=False, canh=True):
         LEFT JOIN nguon_cho c ON c.nguon='{pc.NGUON}' AND c.shop=p.shop AND c.ma_ngoai=p.ma""", (json.dumps([d['id'] for d in ds]),)))}
     cho = [d for d in ds if canh and d.get('status') == pc.CHO and d.get('customer_id')]
     so = dict(db.execute('SELECT id, phone FROM customers WHERE id IN(SELECT value FROM json_each(?))', (json.dumps([d['customer_id'] for d in cho]),)).fetchall()) if cho else {}
+    hoan = _nhan_hoan_lo(db, so) if so else {}
     for d in cho:
-        r = nhan_hoan(db, so.get(d['customer_id']), d['customer_id'])
+        r = hoan.get(d['customer_id'])
         if r and r['canh_bao']:
             d['so_hoan'] = r
     for d in ds:
@@ -118,6 +119,14 @@ def nhan_hoan(db, sdt, cid=None, moi=None):
     if sdt and not cid:
         cid = (db.execute('SELECT id FROM customers WHERE phone=?', (sdt,)).fetchone() or [None])[0]
     return xet_hoan(p, lich_mua(db, cid) if cid else None)
+
+
+def _nhan_hoan_lo(db, so):
+    """{khách: như nhan_hoan} cho cả trang, hỏi kho hai câu dù trang dài bao nhiêu. so: {khách: số điện thoại}."""
+    pos = {r['sdt']: r for r in db.execute('SELECT sdt, nhan, hoan, canh_bao FROM pos_sdt WHERE sdt IN(SELECT value FROM json_each(?))', (json.dumps([s for s in so.values() if s]),))}
+    crm = {r['customer_id']: r for r in db.execute(f"""SELECT customer_id, SUM(status='Giao thành công') nhan, SUM(status='Hoàn hàng') hoan FROM orders o
+        WHERE customer_id IN(SELECT value FROM json_each(?)) AND loai<>'Đổi' AND NOT {CHUA_LEN} GROUP BY customer_id""", (json.dumps(list(so)),))}
+    return {k: xet_hoan(pos.get(s), crm.get(k)) for k, s in so.items()}
 
 
 def phan_tram(so, tong):

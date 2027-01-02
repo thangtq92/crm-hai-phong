@@ -77,7 +77,7 @@ def _tuoi(a):
     return max(t for t, _ in TUOI if a['nghi'] >= t)
 
 
-@route('GET', '/api/cham_lai', quyen='cham-lai')
+@route('GET', '/api/cham_lai', quyen='cham-lai', nho_ca=True)
 def bao_cao_cham_lai(x):
     tu, den, so_ngay = _ky(x.q)
     t2, d2 = _ky_truoc(tu, den, so_ngay)

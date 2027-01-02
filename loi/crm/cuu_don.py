@@ -7,7 +7,7 @@ import json
 import re
 
 from . import du_an
-from .core import bo_dau, cong_ngay, hom_nay, one
+from .core import bo_dau, cong_ngay, hom_nay, rows
 from .nguon.pk_hanh_trinh import _BUU_TA, CUU, DI
 from .nguon.pk_hanh_trinh import HUT as HUT_MA
 
@@ -58,14 +58,16 @@ def xep(db, bang, dk, a):
 
 def them(db, ds):
     """Gắn vào từng dòng: nhóm lý do, tin soạn sẵn, lần gọi mới nhất."""
+    hut = [[r['id'], r['hut_luc'] or r['loi_giao']] for r in ds]
+    goi_cuoi = {g.pop('order_id'): g for g in rows(db.execute("""SELECT g.order_id, g.tt, g.ghi, g.luc, u.name ai FROM don_goi g LEFT JOIN users u ON u.id=g.user_id WHERE g.id IN(
+        SELECT MAX(k.id) FROM json_each(?) i JOIN don_goi k ON k.order_id=json_extract(i.value,'$[0]') AND k.luc>=json_extract(i.value,'$[1]') GROUP BY k.order_id)""", (json.dumps(hut),)))}
     for r in ds:
         r['nhom'] = nhom(r['hut_ly_do'])
         goi, ten = (r['xung_ho'] or 'anh chị').lower(), re.sub(r'^Khách \d{4}$', '', r['name'].strip())  # 'Khách 1234' là tên CRM tự đặt khi nơi bán không ghi tên
         ten = f"{goi} {ten[len(goi):].strip() if ten.lower().startswith(goi + ' ') else ten}".strip()
         cua = f" bên {r['cua_hang']}" if r['cua_hang'] else ''
         r['tin'] = f"Chào {ten}, em{cua} nhắn về đơn hàng của mình. {TIN[r['nhom']]}"
-        hut = r['hut_luc'] or r['loi_giao']
-        g = one(db.execute('SELECT g.tt, g.ghi, g.luc, u.name ai FROM don_goi g LEFT JOIN users u ON u.id=g.user_id WHERE g.order_id=? AND g.luc>=? ORDER BY g.id DESC LIMIT 1', (r['id'], hut)))
+        g = goi_cuoi.get(r['id'])
         r['goi'] = g if g and g['tt'] != 'chua' else None
     return ds
 

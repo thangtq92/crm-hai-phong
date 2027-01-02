@@ -79,7 +79,7 @@ def _tieu_chi(db, k, truoc=False):
     return len(ds), [round(sum(p.get(str(i), 0) for p in ds) / (m * len(ds)) * 100, 1) if ds else None for i, m in enumerate(TOI_DA)]
 
 
-@route('GET', '/api/bao_cao/hoi_thoai', quyen='bc_hoi_thoai')
+@route('GET', '/api/bao_cao/hoi_thoai', quyen='bc_hoi_thoai', nho_ca=True)
 def hoi_thoai(x):
     k = Ky(x)
     db, het = x.db, x.co('xem_het')

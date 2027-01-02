@@ -526,7 +526,15 @@ def so_lieu(t):
     d = ql.get('bao_cao', tu=ng(0), den=ng(0))[1]
     tg = d['tong']
     ok('doanh thu không gồm hoàn hàng', tg['doanh_thu'] == 1938000 and tg['so_don'] == 2 and tg['hoan_huy'] == 1 and tg['hoan_trong_ky'] == 1 and tg['tien_hoan'] == 969000, tg)
-    ok('mua lại, đã thu tiền', tg['khach_mua_lai'] == 1 and tg['doanh_thu_mua_lai'] == 969000 and tg['da_nhan_tien'] == 0 and tg['da_giao'] == 1938000, tg)
+    # Hai đơn lên cùng ngày là một lần mua, chưa phải quay lại (A-01, như màn Chăm lại khách hàng). Tiền từ đơn thứ hai trở đi vẫn theo đơn
+    ok('hai đơn cùng ngày chưa phải khách mua lại', (tg['khach_da_mua'], tg['khach_mua_lai']) == (1, 0), tg)
+    od = t.sql('SELECT MIN(id) FROM orders WHERE customer_id=?', a)[0][0]
+    luc = t.sql('SELECT created FROM orders WHERE id=?', od)[0][0]
+    t.sql('UPDATE orders SET created=? WHERE id=?', ng(-1) + luc[10:], od)
+    lai = ql.get('bao_cao', tu=ng(0), den=ng(0))[1]['tong']['khach_mua_lai']
+    t.sql('UPDATE orders SET created=? WHERE id=?', luc, od)
+    ok('hai đơn khác ngày là khách mua lại', lai == 1, lai)
+    ok('mua lại, đã thu tiền', tg['doanh_thu_mua_lai'] == 969000 and tg['da_nhan_tien'] == 0 and tg['da_giao'] == 1938000, tg)
     ok('theo ngày, nguồn, chiến dịch', d['theo_ngay'] == [dict(ngay=ng(0), data_moi=3, doanh_thu=1938000)] and {n['name']: n['doanh_thu'] for n in d['theo_nguon']}['TikTok'] == 1938000
        and {n['name']: n['doanh_thu'] for n in d['theo_chien_dich']}['C1'] == 1938000, d['theo_ngay'])
     ok('lý do chưa mua', d['ly_do'] == [dict(name='Giá cao', so=1)])

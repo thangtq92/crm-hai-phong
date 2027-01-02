@@ -18,7 +18,7 @@
   function soPhong(ph, D, da) {
     const ds = D.du_an.filter((a, i) => da < 0 || i === da).map(a => a.so || {}), ton = ds.map(a => a.ton).filter(Boolean), ads = ds.map(a => a.ads).filter(Boolean), C = D.chung, cong = (d, k) => d.reduce((t, a) => t + (a[k] || 0), 0), kq = [];
     if (ph === 'mkt' && ads.length) { const chi = cong(ads, 'chi'), dt = ads.every(a => a.dt != null) ? cong(ads, 'dt') : null; kq.push(['Đã chi quảng cáo', gon(chi), chi ? `chi ${gon(chi)}` : '']); if (ads.every(a => a.don != null)) kq.push(['Đơn từ quảng cáo', so(cong(ads, 'don'))]); if (chi && dt != null) kq.push(['Doanh thu trên mỗi đồng chi', (dt / chi).toFixed(2).replace('.', ',')]); }
-    if (ph === 'vh') { if (ton.length) { const c = cong(ton, 'cho_giao'); kq.push(['Đơn chờ giao', so(c), c ? `${so(c)} chờ giao` : ''], ['Đơn đang giao', so(cong(ton, 'dang_giao'))], ['Sự cố đang xử lý', so(cong(ton, 'su_co'))], ['Đơn chưa thu tiền', so(cong(ton, 'chua_thu'))]); } if (C) kq.push(['Đơn từ chờ duyệt', so(C.don_tu)]); }
+    if (ph === 'vh') { if (ton.length) { const c = cong(ton, 'cho_giao'); kq.push(['Đơn chờ giao', so(c), c ? `${so(c)} chờ giao` : ''], ['Đơn đang giao', so(cong(ton, 'dang_giao'))], ['Sự cố đang xử lý', so(cong(ton, 'su_co'))], ['Đơn chưa thu tiền', so(cong(ton, 'chua_thu'))]); if (cong(ton, 'cho_ck')) kq.push(['Chờ xác nhận chuyển khoản', so(cong(ton, 'cho_ck'))]); } if (C) kq.push(['Đơn từ chờ duyệt', so(C.don_tu)]); }
     if (ph === 'it' && C?.loi != null) kq.push(['Lỗi phần mềm chưa sửa', so(C.loi), C.loi ? `${so(C.loi)} lỗi` : '']);
     if (ph === 'gd' && C) kq.push(['Việc chờ bạn duyệt', so(C.cho_duyet)], ['Đơn từ chờ duyệt', so(C.don_tu), C.don_tu ? `${so(C.don_tu)} chờ duyệt` : '']);
     return kq;

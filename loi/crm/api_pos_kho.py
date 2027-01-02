@@ -3,9 +3,9 @@ import datetime as dt
 import json
 import re
 
-from . import api_san_pham, du_an, hang
+from . import api_san_pham, du_an, hang, nhap_hang
 from .api_san_pham import XEM
-from .core import Loi, bo_dau, chuoi, doc_int, hom_nay, route, rows
+from .core import Loi, bo_dau, chuoi, doc_int, hom_nay, nho, route, rows
 from .nguon import cau_hinh, pancake as pc, pk_len
 from .nguon.pk_ton import SO, bien_the as _bien_the, chua_nhap, tinh_hinh as _tinh_hinh
 
@@ -35,18 +35,13 @@ def _xep_size(s):
 
 
 def _toc_do(db):
-    """{mã CRM: số bán ra mỗi ngày}, tính từ đơn trong 14 ngày gần nhất. Không dùng selling_avg của POS Cake: tài liệu không nói số đó tính theo kỳ nào."""
-    nay = dt.date.fromisoformat(hom_nay())
-    dau = max((nay - dt.timedelta(days=14)).isoformat(), cau_hinh(db, pc.NGUON).get('tu_ngay', ''))
-    so_ngay = (nay - dt.date.fromisoformat(dau)).days
-    if so_ngay < 3:
-        return {}
-    return {r[0]: r[1] / so_ngay for r in db.execute("""SELECT d.ma, SUM(d.so_luong-d.tra) FROM don_dong d JOIN orders o ON o.id=d.order_id
-        WHERE o.created>=? AND o.created<? AND o.status NOT IN('Hủy đơn','Hoàn hàng') GROUP BY d.ma""", (dau, nay.isoformat()))}
+    """{mã CRM: số bán ra mỗi ngày}, cùng cách tính với Gợi ý nhập (nhap_hang.toc_do): bỏ ngày hết hàng. None: chưa đủ ngày có hàng.
+    Không dùng selling_avg của POS Cake: tài liệu không nói số đó tính theo kỳ nào."""
+    return nho(db, 'toc_do_ban', hom_nay(), lambda: nhap_hang.toc_do(db, _bien_the(db), cau_hinh(db, pc.NGUON).get('tu_ngay', '')))
 
 
 def _ngay_con(ban, tb):
-    return int(ban / tb) if tb > 0 and ban > 0 else None
+    return int(ban / tb) if tb and ban > 0 else None
 
 
 def _tt(b):
@@ -93,7 +88,7 @@ CON = (('d7', 0, 7), ('d14', 8, 14), ('d30', 15, 30), ('d90', 31, 90), ('dai', 9
 
 def _con_lau(s, toc):
     """(nhóm, số ngày) của một sản phẩm: bán hết trong mấy ngày, 'khong' là còn hàng mà 14 ngày không bán được. None: hết hàng, ngừng bán, chưa khớp với CRM hay chưa đủ ngày để tính."""
-    if not toc or not s['ma'] or 'con' not in s['muc']:
+    if not toc or not s['ma'] or 'con' not in s['muc'] or toc.get(s['ma'], 0) is None:
         return None, None
     n = _ngay_con(sum(b['ban'] for b in _dang_tinh(s['bt'])), toc.get(s['ma'], 0))
     return ('khong', None) if n is None else (next(k for k, tu, den in CON if tu <= n <= den), n)

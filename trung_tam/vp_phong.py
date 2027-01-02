@@ -73,7 +73,7 @@ def so_du_an(k, nay):
     if ads.get('chi') is not None:
         kq['ads'] = {c: ads.get(c) for c in ('chi', 'dt', 'don')}
     if nay and ton:
-        kq['ton'] = {c: (ton.get(c) or {}).get('so', 0) for c in ('cho_giao', 'dang_giao', 'chua_thu')} | {'su_co': ton.get('su_co') or 0}
+        kq['ton'] = {c: (ton.get(c) or {}).get('so', 0) for c in ('cho_giao', 'dang_giao', 'chua_thu')} | {'su_co': ton.get('su_co') or 0} | ({'cho_ck': ton['cho_ck'].get('so', 0)} if ton.get('cho_ck') else {})
     return kq
 
 

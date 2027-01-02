@@ -39,22 +39,24 @@ def khach_moi(db, k, truoc=False):
           {'c.' + ho_so.O_NHOM['khoa'] if ho_so.O_NHOM else 'NULL'} nhom_khach, c.wish, c.age, c.area, c.xung_ho, {_co_nhu_cau()} nhu_cau,
           (SELECT MIN(created) FROM activities WHERE customer_id=c.id AND type='lien_he') goi_dau,
           EXISTS(SELECT 1 FROM activities WHERE customer_id=c.id AND type='lien_he' AND {DA_NOI}) noi_chuyen,
-          (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND {MUA}) so_don,
+          (SELECT COUNT(DISTINCT substr(o.created,1,10)) FROM orders o WHERE o.customer_id=c.id AND {MUA}) so_don,
           EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id AND {TINH} AND o.loai='Bán' AND o.status='Giao thành công') nhan
         FROM customers c WHERE {KHACH} AND {tg}{s}""", [*a, *b]))
 
 
 def _da_mua(db, k, den):
-    """Khách đã nhận hàng tính tới hết ngày den: {id, ngay: [ngày nhận, tăng dần], tien}."""
+    """Khách đã nhận hàng tính tới hết ngày den: {id, ngay: [ngày nhận của từng lần mua, tăng dần], tien}.
+    Nhiều đơn lên cùng một ngày là một lần mua, như màn Chăm lại khách hàng; tiền vẫn cộng đủ từng đơn."""
     s, b = k.cua('c.owner_id')
     kq, truoc = [], None
     # Đi theo từng khách trên chỉ mục, khỏi xếp lại mọi đơn theo ngày
-    for i, ngay, tien, ban in db.execute(f"""SELECT o.customer_id, substr(o.delivered,1,10), o.total, o.loai='Bán' FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
+    for i, ngay, tien, ban, len_ in db.execute(f"""SELECT o.customer_id, substr(o.delivered,1,10), o.total, o.loai='Bán', substr(o.created,1,10) FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
         WHERE o.status='Giao thành công' AND o.delivered<>'' AND o.delivered<?{s} ORDER BY o.customer_id, o.delivered, o.id""", [cong_ngay(den, 1), *b]):
         if i != truoc:
-            d, truoc = dict(id=i, ngay=[], tien=0), i
+            d, truoc, da = dict(id=i, ngay=[], tien=0), i, set()
             kq.append(d)
-        if ban:  # đơn đổi hàng chỉ góp tiền thu thêm, không phải một lần mua
+        if ban and len_ not in da:  # đơn đổi hàng chỉ góp tiền thu thêm, không phải một lần mua
+            da.add(len_)
             d['ngay'].append(ngay)
         d['tien'] += tien
     return [d for d in kq if d['ngay']]
@@ -264,7 +266,7 @@ def dong_khach(x, ids, xep):
     trang, moi = doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), doc_int(x.q.get('moi_trang') or 20, 'Số dòng', 1, 100)
     return {'tong': len(ids), 'ds': rows(x.db.execute(f"""SELECT c.id, c.name, c.phone, c.dnc, c.status, c.anh, c.xung_ho, u.name owner_name, c.created,
           (SELECT MAX(created) FROM activities WHERE customer_id=c.id AND type='lien_he') lien_he,
-          (SELECT COUNT(*) FROM orders WHERE customer_id=c.id AND loai='Bán' AND status='Giao thành công') so_lan,
+          (SELECT COUNT(DISTINCT substr(created,1,10)) FROM orders WHERE customer_id=c.id AND loai='Bán' AND status='Giao thành công') so_lan,
           (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND {LAN_MUA} AND o.status<>'Giao thành công') dang_di,
           (SELECT COALESCE(SUM(total),0) FROM orders WHERE customer_id=c.id AND status='Giao thành công') tien
         FROM customers c LEFT JOIN users u ON u.id=c.owner_id WHERE c.id IN(SELECT value FROM json_each(?))

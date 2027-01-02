@@ -7,7 +7,7 @@ from collections import Counter
 
 from . import core, don_pos, don_xl, hang, muc_don, san_so
 from .core import cong_ngay, hom_nay, nho
-from .doanh_so import CHUA_LEN, CON_HIEU_LUC, TINH, TRONG, nhap  # noqa: F401
+from .doanh_so import CHO_XN, CHUA_LEN, CON_HIEU_LUC, LA_CHO_RIENG, TINH, TRONG, nhap  # noqa: F401
 from .nguon import pancake as pc
 
 core.SCHEMA += """
@@ -21,7 +21,10 @@ CREATE INDEX IF NOT EXISTS ds_di ON don_so(di) WHERE di IS NOT NULL;
 """
 BO = ('Hủy đơn', 'Hoàn hàng')
 # Lượt khách để lại số chưa lên món thì chưa có gì để thu
-CHUA_THU = f"o.paid_at='' AND o.cu=0 AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND (o.pay='Chuyển khoản' OR o.status='Giao thành công') AND NOT {CHUA_LEN}"
+_THU = f"o.paid_at='' AND o.cu=0 AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND (o.pay='Chuyển khoản' OR o.status='Giao thành công') AND NOT {CHUA_LEN}"
+# Dự án để riêng đơn chờ xác nhận: đơn chưa cộng doanh số thì chưa gọi là cần thu, đứng dòng riêng. Hai điều kiện cộng lại luôn bằng _THU
+CHUA_THU = _THU + (f' AND NOT {CHO_XN}' if LA_CHO_RIENG else '')
+CHO_CK = f'{_THU} AND {CHO_XN}' if LA_CHO_RIENG else '0'  # chờ xác nhận chuyển khoản
 # Nhãn của một nhóm, đúng thứ tự lưu trong don_nhom.khoa
 NHAN = ('status', 'muc', 'ban', 'thu', 'tinh', 'trong', 'nhap', 'so_hoan', 'buoc', 'kenh', 'page', 'page_ten', 'goi', 'no', 'the', 'hang', 'canh', 'rui_ro', 'de_so', 'mang')
 _COT = ('id', 'customer_id', 'user_id', 'cua_hang', 'created', 'han', 'total', 'nhom', 'di', 'cod', 'so_don')
@@ -36,7 +39,7 @@ def tinh(db, ids):
     ch = 'o.cua_hang' if 'cua_hang' in don_xl._cot(db, 'orders') else "''"
     kho, dong = {}, []
     for r in db.execute(f"""SELECT o.id, o.customer_id, o.user_id, {ch} cua_hang, o.created, o.eta, o.total, o.status, o.loai='Bán' ban, o.paid_at, o.pay, o.nguon, o.cu, {muc_don.case()} muc,
-          ({CHUA_THU}) thu, ({TINH}) tinh, ({TRONG}) trong, {nhap()} nhap, {don_pos.SO_HOAN if don_pos.co() else 0} so_hoan, p.tt_goc, p.order_id co_pos, p.da_tra, p.cod, {don_xl._DI} di
+          ({_THU}) thu, ({TINH}) tinh, ({TRONG}) trong, {nhap()} nhap, {don_pos.SO_HOAN if don_pos.co() else 0} so_hoan, p.tt_goc, p.order_id co_pos, p.da_tra, p.cod, {don_xl._DI} di
         FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN don_xl x ON x.order_id=o.id WHERE {trong}""", (ma,)).fetchall():
         l = pl[r['id']]
         khoa = (r['status'], r['muc'], r['ban'], r['thu'], r['tinh'], r['trong'], r['nhap'], r['so_hoan'], r['tt_goc'] if r['co_pos'] and r['status'] == pc.CHO else None,
@@ -77,17 +80,26 @@ def cong(db, dk, a):
 
 CA_SO = ['1=1']  # điều kiện khi không lọc gì. Các màn cùng viết một kiểu thì dùng chung được một kết quả đang nhớ của cong()
 TRE = "o.status IN('Chờ giao','Đang giao') AND o.eta<?"  # quá ngày hẹn giao mà chưa xong, cho câu đọc thẳng bảng orders; cột han của sổ theo đúng luật này
-LOC_NHOM = {'': lambda p: True, 'tre': lambda p: True, 'chua_thu': lambda p: p['thu']}
-LOC_POS = {'giao_vuong': lambda p: p['muc'] in ('van_de', 've'), 'so_hoan': lambda p: p['so_hoan'], 'de_so': lambda p: p['de_so'],
+LOC_NHOM = {'': lambda p: True, 'tre': lambda p: True, 'chua_thu': lambda p: p['thu'] and p['tinh']}
+# Đơn có nhãn thu mà không có nhãn tinh thì chỉ có thể vì còn chờ xác nhận (_THU đã bỏ đơn cũ, lượt để lại số): đúng bằng CHO_CK. Dự án không để riêng thì luôn là 0
+LOC_POS = {'cho_ck': lambda p: p['thu'] and not p['tinh'], 'giao_vuong': lambda p: p['muc'] in ('van_de', 've'), 'so_hoan': lambda p: p['so_hoan'], 'de_so': lambda p: p['de_so'],
            **{f'buoc_{k}': (lambda p, k=k: p['buoc'] == k) for k in don_pos.BUOC}, f'buoc_{don_pos.BUOC_KHAC}': lambda p: p['buoc'] is not None and p['buoc'] not in don_pos.BUOC}
 
 
+def dem_thu(g, loc):
+    """{chua_thu, tien_chua_thu} hoặc {cho_ck, tien_cho_ck} cộng từ các nhóm của cong()."""
+    chon = [d for d in g if {**LOC_NHOM, **LOC_POS}[loc](d[0])]
+    return {loc: sum(d[2] for d in chon), 'tien_' + loc: sum(d[3] for d in chon)}
+
+
 def can_lam(db, dk, a, bo_nhap):
-    """Đơn cần xử lý ở mọi ngày: chờ giao, trễ hẹn, chưa thu tiền."""
+    """Đơn cần xử lý ở mọi ngày: chờ giao, trễ hẹn, chưa thu tiền. cho_ck: chờ xác nhận chuyển khoản, chỉ dự án để riêng đơn chờ mới có."""
     g = [d for d in cong(db, dk, a) if not (bo_nhap and d[0]['nhap'])]
     dem = lambda khop, cot=2: sum(d[cot] for d in g if khop(d[0]))
-    kq = dict(cho_giao=dem(lambda p: p['status'] == pc.CHO), tre=dem(lambda p: True, 4), chua_thu=dem(LOC_NHOM['chua_thu']), tien_chua_thu=dem(LOC_NHOM['chua_thu'], 3))
+    kq = dict(cho_giao=dem(lambda p: p['status'] == pc.CHO), tre=dem(lambda p: True, 4), **dem_thu(g, 'chua_thu'))
     if don_pos.co():
+        if LA_CHO_RIENG:
+            kq.update(dem_thu(g, 'cho_ck'))
         kq.update(giao_vuong=dem(LOC_POS['giao_vuong']), so_hoan=dem(LOC_POS['so_hoan']), buoc=don_pos.dem_buoc(db, dk, a, [d[1] for d in g if d[0]['buoc'] is not None]))
     kq['rui_ro'] = dem(lambda p: p['status'] == pc.CHO and not p['de_so'] and p['rui_ro'])
     return kq
@@ -114,7 +126,7 @@ def dem_tab(g, loc, tt, tach):
     """Số trên các tab và phần tiền của danh sách đang xem, cộng từ các nhóm. tt: trạng thái hoặc mục đang chọn. tach: lượt khách để lại số đứng tab riêng.
     Tab trạng thái đếm theo mọi điều kiện trừ chính trạng thái; số trễ hẹn và chưa thu theo mọi điều kiện trừ chính hai bộ lọc đó."""
     dem, muc = dict.fromkeys(core.DON_TT, 0), dict.fromkeys(muc_don.MUC, 0)
-    kq = dict(tong=0, tien=0, tre=0, chua_thu=0, tien_chua_thu=0, de_so=0)
+    kq = dict(tong=0, tien=0, tre=0, chua_thu=0, tien_chua_thu=0, cho_ck=0, tien_cho_ck=0, de_so=0)
     tinh_ = dict(so_don=0, doanh_thu=0, doi=0, huy=0, hoan=0, cu=0, tien_cu=0)
     khop, nhom = {**LOC_NHOM, **LOC_POS}[loc], []
     for p, so_nhom, n, t, tre, tien_tre in g:
@@ -131,8 +143,9 @@ def dem_tab(g, loc, tt, tach):
         kq['tien'] += 0 if p['status'] in BO else tien_tab
         kq['tre'] += tre if giu else 0
         if p['thu']:
-            kq['chua_thu'] += n
-            kq['tien_chua_thu'] += t
+            o = 'chua_thu' if p['tinh'] else 'cho_ck'
+            kq[o] += n
+            kq['tien_' + o] += t
         if not so or not (giu or loc == 'de_so'):
             continue
         nhom.append(so_nhom)
