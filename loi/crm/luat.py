@@ -85,7 +85,8 @@ class Luat:
 
     def so_ngay(self, db, tu, den, ca_mau=False):
         """Số nộp Trung tâm, xem GIAO-KEO.md mục 5. Không gồm khách mẫu; ca_mau: gồm cả mẫu, chỉ cho màn trong dự án. chi_mau: chưa có khách thật nên các số 0 nghĩa là chưa có. Cùng cách tính với màn Báo cáo: đếm đơn chỉ đếm loại Bán, tiền gồm cả tiền thu thêm của đơn đổi."""
-        ky, t, viec = (tu, cong_ngay(den, 1)), *(('1', '1') if ca_mau else (bo_mau(db), bo_mau(db, 'customer_id')))
+        ky = (tu, cong_ngay(den, 1))
+        t, viec = ('1', '1') if ca_mau else (bo_mau(db), bo_mau(db, 'customer_id'))
         ngay, d = {}, tu
         while d <= den:
             ngay[d] = dict.fromkeys(('khach_moi', 'don_moi', 'doanh_so', 'tien_giao', 'tien_thu', 'don_hoan', 'tien_hoan', 'lien_he'), 0)
@@ -99,8 +100,9 @@ class Luat:
             AND created>=? AND created<? GROUP BY 1""", 'don_moi', 'doanh_so')
         nap(f"""SELECT substr(closed_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND {t} AND status='Giao thành công' AND closed_at>=? AND closed_at<?
             GROUP BY 1""", 'tien_giao')
-        nap(f"""SELECT substr(closed_at,1,10), SUM(loai='Bán'), SUM(total) FROM orders o WHERE {HONG} AND {t} AND closed_at>=? AND closed_at<?
-            GROUP BY 1""", 'don_hoan', 'tien_hoan')
+        # Số đơn hủy, hoàn: trong các đơn lên ngày đó, cùng luật với Tổng quan (doanh_so.hong_lo, YC-205). Tiền: hủy, hoàn xảy ra trong ngày
+        nap(f"SELECT substr(created,1,10), SUM(loai='Bán') FROM orders o WHERE {HONG} AND {t} AND created>=? AND created<? GROUP BY 1", 'don_hoan')
+        nap(f"SELECT substr(closed_at,1,10), SUM(total) FROM orders o WHERE {HONG} AND {t} AND closed_at>=? AND closed_at<? GROUP BY 1", 'tien_hoan')
         nap(f"SELECT substr(paid_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND {t} AND paid_at>=? AND paid_at<? GROUP BY 1", 'tien_thu')
         nap(f"SELECT substr(created,1,10), COUNT(*) FROM activities WHERE type='lien_he' AND {viec} AND created>=? AND created<? GROUP BY 1", 'lien_he')
 
@@ -108,7 +110,7 @@ class Luat:
             return db.execute(lenh, a).fetchone()[0]
         that, trong = '1' if ca_mau else 'mau=0', not ca_mau and chi_mau(db)
         return {'ngay': ngay, 'nay': {} if trong else {
-            'khach_tong': mot(f'SELECT COUNT(*) FROM customers WHERE trong_kho=0 AND {that}'), 'khach_kho': mot(f'SELECT COUNT(*) FROM customers WHERE trong_kho=1 AND {that}'),
+            'khach_tong': mot(f'SELECT COUNT(*) FROM customers c WHERE {KHACH} AND {that}'), 'khach_kho': mot(f'SELECT COUNT(*) FROM customers c WHERE NOT {KHACH} AND {that}'),
             'qua_han': mot(f"SELECT COUNT(*) FROM tasks WHERE status='cho' AND due<? AND NOT ({rules.MOC_GOP}) AND {viec}", *[hom_nay()] * 3),
             'su_co_mo': mot(f"SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý' AND {viec}"),
             'chua_giao_ai': mot(f'SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0 AND {that}')},
@@ -133,6 +135,12 @@ class Luat:
                 g = kq.setdefault(ai[c['id']], [ai[c['id']], '', 0, 0, 0])
                 g[2], g[3], g[4] = g[2] + c['chi'], g[3] + c['doanh_thu'], g[4] + c['don']
         return list(kq.values())
+
+    dashboard_quan_tri = False  # Dashboard có thêm phần Quản trị (quan_tri.py): sale, quảng cáo, hoa hồng, đơn nợ
+
+    def ads_quan_tri(self, db, tu, den, truoc):
+        """Quảng cáo và hoa hồng ước tính cho phần Quản trị, dạng trả về xem du_an/msmile/toan_canh.py. Không có thì None."""
+        return None
 
     quyen_ads_ma = ('mkt-quang-cao',)  # ai thấy phần quảng cáo ở trang một sản phẩm, giống màn quảng cáo gốc
     man_ads_ma = 'mkt-quang-cao'

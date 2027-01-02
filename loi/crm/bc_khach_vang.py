@@ -72,14 +72,14 @@ def _mon(x, k):
 def khach_vang(x):
     k, von = Ky(x), hang.von_that(x.db)
     dem = _dem(x, k)
-    lai = lambda g: round((g['tien'] - g['von'] - g['phi']) / g['khach']) if g['khach'] and not g['thieu_von'] else None  # thiếu giá vốn thì không ra lãi
+    lai = lambda g: round((g['tien'] - g['von'] - g['phi']) / g['khach']) if g['khach'] and not g['don_thieu'] else None  # đơn thiếu món, thiếu giá vốn thì không ra lãi
     so = []
     for truoc in (False, True):
         t, don, nhieu = _ky(x, k, truoc, von)
         tu, den = k.truoc if truoc else (k.tu, k.den)
         n, l, c, d = _mua_lai_cuu(x, k, tu, den)
         so.append(dict(khach=t['khach'], so_don=t['so_don'], gt_don=round(t['tien'] / t['so_don']) if t['so_don'] else None, len_=t['tao'] - t['huy_trung'], mat=t['huy'] - t['huy_trung'], trung=t['trung'],
-                       don_mon=don, nhieu=nhieu, dau=n, lai=l, hut=c, cuu=d, **({'lai_khach': lai(t), 'thieu_von': t['thieu_von']} if _duoc(x, LAI) else {})))
+                       don_mon=don, nhieu=nhieu, dau=n, lai=l, hut=c, cuu=d, **({'lai_khach': lai(t), 'thieu_von': t['thieu_von'], 'don_thieu': t['don_thieu']} if _duoc(x, LAI) else {})))
     return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'nhom': [dict(k=n, ten=t, lam=l, gap=g, so=dem[n][0], da=dem[n][1]) for n, (t, l, g) in kv.NHOM.items()],
             'nay': so[0], 'cu': so[1] if so[1]['len_'] >= DU_SO else None, 'mon': _mon(x, k), 'xem_ds': int(x.co('khach')), 'da_cham': kv.DA_CHAM}
 

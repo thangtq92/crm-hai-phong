@@ -38,12 +38,15 @@ p.dat_sao(type('Y', (), dict(db=db, user={'id': None}, body=dict(loai='camp', te
 r = da_.dao(X(tu=ng(-7), den=ng(-1)))
 hai = da_.dao(X(tu=ng(-1), den=ng(-1)))
 goc = p.tinh(db, ng(-7), ng(-1), p._loc({}), 'camp')
+from da import ads
+K1 = ads.ky(ng(0)); K0 = ads.ky(core.cong_ngay(K1['tu'], -1))
 ra = dict(trong=trong, r=r, macdinh=[da_.dao(X())[k] for k in ('tu', 'den')], ky=[ng(-7), ng(-1)], hai=[len(hai['ngay']), len(hai['camp']), hai['tong']['chi']],
   tong={k: goc['tong'][k] for k in r['tong']}, dong=[[x['ten'], x['tk'], x['chi'], x['dt'], x['don']] for x in goc['ds'] if x['chi'] or x['don']],
   sql=[list(x) for x in db.execute('''SELECT n.ngay, (SELECT TOTAL(chi) FROM ads_ngay t WHERE t.mess=1 AND t.ngay=n.ngay), (SELECT TOTAL(doanh_thu) FROM ds_dong t WHERE t.chot=1 AND t.mess=1 AND t.camp<>'' AND t.ngay=n.ngay)
      FROM (SELECT DISTINCT ngay FROM ads_ngay WHERE ngay BETWEEN ? AND ?) n ORDER BY 1''', (ng(-7), ng(-1)))],
   rong=da_.dao(X(tu=ng(-60), den=ng(-58))), loi=[loi(lambda: da_.dao(X(tu=ng(-200), den=ng(0)))), loi(lambda: da_.dao(X(tu=ng(0), den=ng(-1))))], du200=loi(lambda: da_.dao(X(tu=ng(-199), den=ng(0)))),
   ba=[da_.dao(X(ky='30'))[k] for k in ('tu', 'den')], ba_dung=[ng(-30), ng(-1)], thang=[da_.dao(X(ky='thang'))[k] for k in ('tu', 'den')],
+  kyms=[da_.dao(X(ky=n))[k] for n in ('ky_nay', 'ky_truoc') for k in ('tu', 'den')], kyms_dung=[K1['tu'], ng(-1) if ng(-1) >= K1['tu'] else ng(0), K0['tu'], K0['den']],
   thang_dung=[ng(0)[:8] + '01', ng(-1) if ng(-1) >= ng(0)[:8] + '01' else ng(0)],
   hv=p.hoa_hong(1000000, round(1000000 * da_.HOA_VON)), quyen=core.ROUTES[('GET', '/api/ads/dao')][1])
 print(json.dumps(ra, ensure_ascii=False))
@@ -137,6 +140,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         r, c = k['r'], {(x['ten'], x['tk']): x for x in k['r']['camp']}
         ok('chưa nạp số thì báo chưa có', k['trong']['co_du_lieu'] is False, k['trong'])
         ok('mặc định là 7 ngày gần nhất đủ số', k['macdinh'] == k['ky'], k['macdinh'])
+        ok('Kỳ này dừng ở ngày cuối đủ số, Kỳ trước lấy trọn 15 tới 14', k['kyms'] == k['kyms_dung'], (k['kyms'], k['kyms_dung']))
         ok('30 ngày, Tháng này cũng dừng ở ngày cuối đủ số', k['ba'] == k['ba_dung'] and k['thang'] == k['thang_dung'], (k['ba'], k['thang']))
         ok('đủ mọi ngày trong khoảng, cột nào cũng dài bằng nhau', len(r['ngay']) == 7 and all(len(x[t]) == 7 for x in r['camp'] for t in ('chi', 'dt', 'don')), r['ngay'])
         ok('tổng đúng tính tay', (r['tong']['chi'], r['tong']['dt'], r['tong']['don']) == (150000 * 7 + 70000 + 90000, 2000000, 5), r['tong'])

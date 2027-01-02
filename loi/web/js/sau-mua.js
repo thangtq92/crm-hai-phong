@@ -23,7 +23,7 @@
         App.co('cd_gia') ? html`<div class="nhom-nut sm-moc"><button type="button" class="nut chinh" data-sm-moc>Dùng ngày ${d.mac_dinh}</button><a class="nut" href="#cai-dat?tab=quy-trinh">Chọn ngày khác</a></div>` : '')
       : html`${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}<ul class="sm-ds">${d.ds.map(dong)}</ul>` : trong('Chưa có khách nào cần nhắn', 'Khách tới mốc sẽ tự hiện ở đây.')}
         ${d.so_sanh ? html`<div class="sm-so"><b>Nhắn tin có giúp khách mua lại không?</b><p>${chuSoSanh(d.so_sanh)}</p><small>Cứ 10 khách thì khoảng 1 khách được để riêng để so, không hiện trong danh sách.</small></div>` : ''}`;
-    const hop = App.modal({ tieuDe: 'Chăm sau mua', rong: 'rong sm-hop', than: html`<p class="mo sm-dan">Chép tin, gửi cho khách bằng Zalo hoặc Facebook, gửi xong thì bấm Đã gửi.</p><div class="sm-than"></div>` });
+    const hop = App.modal({ tieuDe: 'Chăm sau mua', rong: 'rong sm-hop', than: html`<p class="mo sm-dan">Chép tin, gửi cho khách bằng Zalo hoặc Facebook, gửi xong thì bấm Đã gửi. Việc nhắc mua lại tới hạn của khách đó ở Việc hôm nay cũng đóng theo.</p><div class="sm-than"></div>` });
     const host = $('.sm-than', hop);
     const tai = async () => {
       const l = ++luot, r = await api.get('/api/sau_mua', { trang, moi_trang: moi });

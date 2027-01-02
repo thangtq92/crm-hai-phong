@@ -26,6 +26,7 @@ SAU['khach-360'], HAM['khach-360'] = ('khach-360',), ('khach360',)  # tab 360 đ
 SAU['cho-hang'], HAM['cho-hang'] = ('cho-hang',), ('choHang', 'boChoHang', 'veChoHang')
 SAU['don-chan-do'], HAM['don-chan-do'] = ('don-chan-do',), ('doChan',)  # hộp số đo đơn dễ hoàn, quản lý bấm mới mở
 SAU['don-no'], HAM['don-no'] = ('don-no',), ('baoNo',)  # báo cáo nợ hàng, bấm lọc Nợ hàng mới tải
+SAU['db-quan-tri'], HAM['db-quan-tri'] = ('db-quan-tri',), ('quanTri',)  # phần Quản trị của Dashboard, chỉ quản lý ở dự án có bật mới tải
 SAU['chat-cham'], HAM['chat-cham'] = ('chat-cham',), ('doChat',)  # số đo AI trong Cài đặt tin nhắn khách, mở ra mới tải
 SAU['bang-phi'], HAM['bang-phi'] = ('bang-phi',), ('bangPhi',)  # bảng phí vận chuyển, quản lý bấm mới mở
 SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh cũ lúc máy để yên

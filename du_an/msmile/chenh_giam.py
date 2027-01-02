@@ -59,7 +59,7 @@ def _cong(db, dk, a, nhom, tre):
 
 def tinh(db, l):
     """l: bộ lọc đã đọc và kiểm phạm vi người xem (api_don.loc_don). Không theo ô trạng thái đang bấm, giống số trên các ô cạnh nó.
-    Trả thêm doanh_so (bằng Doanh thu của màn Đơn hàng), tl (%, một số lẻ, None khi chưa có doanh số), canh (đã đạt mức báo đỏ)."""
+    Trả thêm doanh_so (của các đơn trong danh sách đang xem; với người xem cả đội thì bằng Doanh thu của màn Đơn hàng), tl (%, một số lẻ, None khi chưa có doanh số), canh (đã đạt mức báo đỏ)."""
     loc = '' if l.loc == 'de_so' else l.loc
     t, ds_nhom = don_so.dem_tab(l.moi_muc, loc, '', l.tach)[3:]
     nhan = don_so.cac_nhom(db)
