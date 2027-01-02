@@ -9,7 +9,7 @@
   const MUC = { phi: ['Không ra đơn', 'xau'], yeu: ['Yếu', 'xau'], tot: ['Tốt', 'tot'], dat: ['Đạt', 'dang'], it: ['Chi còn ít', ''] }, THU = Object.keys(MUC);
   const COT = [['viec', 'Kết quả'], ['roas', 'ROAS'], ['chi', 'Tiền chi'], ['dt', 'Doanh thu'], ['don', 'Đơn'], ['hh', 'Hoa hồng ước tính']];
   const so = v => fmt.so(Math.round(v)), rs = v => v == null ? '–' : v.toLocaleString('vi-VN', { maximumFractionDigits: v < 10 ? 2 : 1 });
-  const hoaHong = o => o.chi || o.dt ? Math.round((o.dt * .82 * .42 - o.chi * 1.08) / 1.01) : 0, roas = o => o.chi ? o.dt / o.chi : null; // cùng công thức với api_phan_tich.py
+  const hoaHong = o => o.chi || o.dt ? Math.round((o.dt * (100 - D.hoan) / 100 * .42 - o.chi * 1.08) / 1.01) : 0, roas = o => o.chi ? o.dt / o.chi : null; // cùng công thức với api_phan_tich.py
   let D = null, S = null, el = null, doi = null;
 
   /* ---------- Số ---------- */
@@ -85,7 +85,7 @@
     const T = them({ chi: tong(D.ds.map(c => c.chi)), dt: tong(D.ds.map(c => c.dt)), don: tong(D.ds.map(c => c.don)) }), g = D.nguong, khop = ['chi', 'dt', 'don'].every(k => T[k] === D.tong[k]);
     return html`<details class="khoi ta-nguon"><summary>Cách tính và nguồn số</summary><dl>${[
       ['ROAS', `Doanh thu đơn đã chốt có gắn camp, chia tiền chi. Vạch đứng trên thanh là mức hòa vốn ${rs(D.hoa_von)}, dưới mức đó hoa hồng ước tính bị âm.`],
-      ['Hoa hồng ước tính', '(Doanh thu × 82% × 42% − tiền chi × 1,08) chia 1,01, đúng công thức của Phân tích Ads. Chưa trừ đơn hoàn thật.'],
+      ['Hoa hồng ước tính', `(Doanh thu × ${MS.conLai(D.hoan)} × 42% − tiền chi × 1,08) chia 1,01, đúng công thức của Phân tích Ads, theo tỷ lệ hoàn điền ở Dashboard.`],
       ['Tốt, Đạt, Yếu', `ROAS của cả kỳ: tốt từ ${rs(g.tot)}, đạt từ ${rs(g.toi_thieu)}, thấp hơn là yếu. Chi dưới ${fmt.tien(g.chi)} thì chưa kết luận.`],
       ['Nên làm', 'Lấy từ thẻ Quyết định ngày mai: tính trên 3 ngày gần nhất, có trừ hoàn hàng. Vì vậy camp ROAS tốt vẫn có thể không nên tăng.'],
       ['Đơn chưa tính', `${so(D.khac?.don || 0)} đơn (${fmt.tien(D.khac?.dt || 0)}) không gắn camp nào, ${so(D.sai_id?.don || 0)} đơn (${fmt.tien(D.sai_id?.dt || 0)}) có ID nhưng không tìm ra camp.`],

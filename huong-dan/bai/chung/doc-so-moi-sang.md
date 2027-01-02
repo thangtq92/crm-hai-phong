@@ -57,13 +57,18 @@ hoan | [[Hoàn, hủy về trong ngày]] | Đơn bị hủy, hoàn về trong kh
 
 Tin tóm tắt mỗi sáng đếm khác ô này: chỉ đếm đơn lên hôm qua mà nay đã hủy, hoàn, giống màn Tổng quan của Trung tâm. Rê chuột vào ô ở Dashboard để thấy cả hai số.
 
-Có dự án bán hàng bật thêm phần Quản trị cho người xem được cả đội. Hàng ô số và các việc nên xem nằm ngay dưới hàng doanh thu, bấm một ô là xuống đúng báo cáo.
+Có dự án bán hàng bật thêm phần Quản trị cho người xem được cả đội. Đầu Dashboard khi đó là mười ô: doanh số, chi phí ads, tỷ lệ ads, hoa hồng, tổng số tin nhắn, tỷ lệ chốt, khách mua lại, đơn đi hàng, doanh số hàng đi, đơn nợ chưa đi. Các số còn lại xếp nhỏ ở hàng dưới.
+
+- [[Tỷ lệ hoàn]]: gõ số của bạn vào ô phía trên rồi bấm Lưu. Mọi ngày tính lại theo số mới, kể cả ngày cũ và màn Phân tích Ads. Ai được sửa camp quảng cáo mới đổi được, người khác chỉ xem.
+- [[Tỷ lệ ads]]: chi phí ads chia cho doanh số sau thuế 1,08 và sau hoàn.
+- [[Hoa hồng]] ở Dashboard tính trên tổng doanh số. Màn Phân tích Ads chỉ tính trên doanh thu từ quảng cáo nên số ở đó thấp hơn.
+- [[Đơn đi hàng]] đếm theo ngày hãng vận chuyển lấy hàng, không theo ngày lên đơn.
 
 | Báo cáo | Dùng để biết |
 |---|---|
 | Hiệu quả sale | Ai bán được, ai chốt thấp, ai còn việc quá hạn và đơn nợ |
 | Chi phí ads | Tiền chi và doanh thu quảng cáo từng ngày, đã hòa vốn chưa |
-| Hoa hồng ước tính | Phần công ty ước tính từ quảng cáo, chưa phải tiền trả cho từng sale |
+| Hoa hồng ước tính | Phần công ty ước tính trên tổng doanh số, chưa phải tiền trả cho từng sale |
 | Đơn nợ chưa đi hàng | Nợ bao nhiêu đơn, mã nào, đã chờ mấy ngày |
 | Mã bán chạy | Mã nào bán tốt mà đang thiếu hàng |
 | Tiến độ tháng | Tháng này nhanh hay chậm hơn tháng trước |

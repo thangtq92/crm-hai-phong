@@ -1,6 +1,6 @@
 'use strict';
 /* Các tấm số có hình, bấm được, dùng chung cho mọi màn (kiểu tấm: css/tam.css). Mọi hàm trả html, màn tự gắn sự kiện theo thuộc tính data của mình.
-   Tam.nhom({thuoc:'data-nhom', dang, nhan, ds:[{khoa, ten, khi?, so, phu?, icon?, mau?, href?, chay?}]})   hàng ô lọc có màu; bấm ô nào thì lọc ô đó. so là số hoặc chữ đã viết sẵn
+   Tam.nhom({thuoc:'data-nhom', dang, nhan, ds:[{khoa, ten, khi?, so, phu?, icon?, mau?, href?, chay?, xem?}]})   hàng ô lọc có màu; bấm ô nào thì lọc ô đó. so là số hoặc chữ đã viết sẵn; xem: ô này chỉ để xem
    Tam.luoi([tấm, tấm, ...])   xếp 1 đến 4 tấm một hàng, tự xuống hàng khi hẹp; tấm rỗng ('') tự bỏ
    Tam.tien({icon?, ten, so, phu?, cot?:[{nhan, so, chu}], duoi?:[[số, chữ, giải thích?]], href?})   tấm xanh đậm: MỘT con số chính của màn, kèm cột theo thời gian; cột cuối màu vàng
    Tam.cot({icon, ten, phu?, ds:[{khoa, ten, so, chu?}], thuoc?, dang?})   cột đứng tới 8 cột, cột cao nhất đậm
@@ -18,7 +18,7 @@ const Tam = (() => {
   const khongCo = html`<p class="mo">Chưa có số.</p>`;
   /* Phần tử bấm được khi có thuoc, đường dẫn khi có href, còn lại chỉ để xem */
   const o1 = (x, { thuoc, dang }, lop, trongNut) => x.href ? html`<a class="${lop}" href="${x.href}" title="${x.giai || ''}">${trongNut}</a>`
-    : thuoc ? html`<button type="button" class="${lop}" ${new An(thuoc)}="${x.khoa ?? ''}" aria-pressed="${String(String(x.khoa ?? '') === String(dang ?? ''))}" title="${x.giai || ''}">${trongNut}</button>` : html`<div class="${lop}" title="${x.giai || ''}">${trongNut}</div>`;
+    : thuoc && !x.xem ? html`<button type="button" class="${lop}" ${new An(thuoc)}="${x.khoa ?? ''}" aria-pressed="${String(String(x.khoa ?? '') === String(dang ?? ''))}" title="${x.giai || ''}">${trongNut}</button>` : html`<div class="${lop}" title="${x.giai || ''}">${trongNut}</div>`;
   return {
     MAU, the,
     nhom: ({ ds, nhan = '', ...o }) => html`<div class="tm-nhom" style="--n:${ds.length}" role="group" aria-label="${nhan}">${ds.map(x => { const [i, m] = loaiSo(x.ten); return o1(x, o, `tm-${x.mau || O[m]} ${x.so === 0 && x.khoa ? 'rong' : ''}`, html`<i>${icon(x.icon || i)}</i><span><small>${x.ten}${x.khi ? html`<span class="khi">, ${x.khi}</span>` : ''}</small><b class="so" ${x.chay ? html`data-chay="${x.chay}"` : ''}>${chu(x)}</b>${x.phu ? html`<small class="so">${x.phu}</small>` : ''}</span>`); })}</div>`,
