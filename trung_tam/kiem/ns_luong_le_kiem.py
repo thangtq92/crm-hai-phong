@@ -60,6 +60,7 @@ with May(0) as m:
     ktn.post(L + 'quy-dinh', {'thang': T, 'qd': {'tl_le': 300}})
     kt('mở lại tháng đã duyệt thì vẫn theo luật cũ của tháng đó', gd.post(L + 'mo-chot', {'thang': CU, 'ly_do': 'Thử'})[0] == 200 and set(them(CU)) == {200}, them(CU))
     kt('bỏ xác nhận khi chưa duyệt tháng nào theo mức mới', xn(ktn, False)[0] == 200 and them(T) == x and xn(ktn)[0] == 200)
+    kt('xác nhận lúc tháng cũ đang mở lại: tháng từng duyệt vẫn giữ mức cũ', set(them(CU)) == {200} and set(them(T)) == {300}, (them(CU), them(T)))
     kt('duyệt lại tháng cũ', chu.post(L + 'chot', {'thang': CU, 'tong': bang(t=CU)['tong_ct']})[0] == 200)
 
     # ---------- G-02: đổi từng người sau khi trình ----------

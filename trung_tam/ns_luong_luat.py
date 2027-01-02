@@ -23,6 +23,10 @@ def khoi_tao():
 
 
 # ---------- Ngày lễ trùng ngày nghỉ tuần ----------
+# Tháng từng duyệt, kể cả đã mở lại để sửa: vẫn tính là đã duyệt, luật mới không lùi về đó
+DA_DUYET = '(SELECT thang FROM luong_chot UNION SELECT thang FROM luong_chot_cu)'
+
+
 def _dong():
     return one(N.db().execute('SELECT * FROM luat_luong WHERE ma=?', (LE_TRUNG_NGHI,)))
 
@@ -35,7 +39,7 @@ def ap_dung(t):
 
 def _ap_tu(dau):
     """Tháng ngay sau tháng đã duyệt lương gần nhất; chưa duyệt tháng nào thì từ tháng dau."""
-    t = N.db().execute('SELECT MAX(thang) FROM luong_chot').fetchone()[0]
+    t = N.db().execute(f'SELECT MAX(thang) FROM {DA_DUYET}').fetchone()[0]
     return (f'{int(t[:4]) + 1}-01' if t[5:] == '12' else f'{t[:5]}{int(t[5:]) + 1:02d}') if t else dau
 
 
@@ -56,7 +60,7 @@ def dat(uid, co, dau):
             tu = _ap_tu(dau)
             d.execute('INSERT INTO luat_luong VALUES(?,?,?,?)', (LE_TRUNG_NGHI, tu, uid, N.gio().isoformat()))
             return tu
-        t = d.execute('SELECT MAX(thang) FROM luong_chot WHERE thang>=?', (r['tu'],)).fetchone()[0]
+        t = d.execute(f'SELECT MAX(thang) FROM {DA_DUYET} WHERE thang>=?', (r['tu'],)).fetchone()[0]
         if t:
             raise Loi(f'Lương tháng {t[5:]}/{t[:4]} đã duyệt theo mức này nên không bỏ xác nhận được')
         d.execute('DELETE FROM luat_luong WHERE ma=?', (LE_TRUNG_NGHI,))
