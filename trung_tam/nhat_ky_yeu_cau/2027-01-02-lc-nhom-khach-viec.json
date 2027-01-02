@@ -1,0 +1,97 @@
+[
+ {
+  "id": "lc-0201-nhom-khach-viec",
+  "luc": "2027-01-02T10:26",
+  "phien": "Cloud 02/01, lc, nhóm khách ở Việc hôm nay",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJt7GVpZvN5kQQ8Pc8a",
+  "ma": "viec/lc-nhom-khach-viec",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "(Ảnh màn Việc hôm nay của Msmile.) Phát triển dự án MSmile: phần danh sách ở Việc hôm nay phân loại khách hàng cho cụ thể. Tạo các mục, khi kích vào sẽ hiện ra danh sách tương ứng. Các mục gồm: Khách cũ chăm lại, Khách mới nhận hàng, Khách VIP, Khách vấn đề, Khách đăng ký chuyển hoàn.",
+  "phieu": {
+   "muc_tieu": "Người làm ở Msmile mở Việc hôm nay là chọn được đúng nhóm khách cần chăm, không phải dò trong danh sách dài",
+   "pham_vi": "Màn Việc hôm nay, chỉ dự án Msmile",
+   "phai": [
+    "Năm ô đúng tên chủ dự án nêu, mỗi ô có số việc, bấm vào ra đúng danh sách đó, bấm lại thì bỏ lọc",
+    "Số trên ô bằng số dòng của danh sách mở ra",
+    "Mỗi dòng việc có nhãn cho biết khách thuộc nhóm nào",
+    "Khách vấn đề và khách chuyển hoàn hiện ngay cả khi việc giao hàng chưa tới hẹn",
+    "Cách xếp nhóm chỉ dùng dữ liệu thật đang có: đơn, khiếu nại, hạng khách, vận đơn"
+   ],
+   "khong": [
+    "Đổi hạng khách, trạng thái đơn, lịch việc, số trên menu",
+    "Hiện các ô này ở dự án khác",
+    "Sale thấy việc hoặc số của người khác"
+   ],
+   "xong": [
+    "Mỗi nhóm có khách thử đúng và khách thử sát ranh giới, số ô bằng danh sách",
+    "Sale chỉ thấy phần của mình, mã nhóm lạ báo lỗi",
+    "Ảnh 1440 và 390 không tràn, không lỗi JS",
+    "Dự án khác nhận dữ liệu và màn như cũ"
+   ],
+   "vi_du": "Khách đã nhận hàng cách đây 40 ngày, hôm nay có việc gọi thì nằm ở Khách cũ chăm lại. Nhận cách đây 10 ngày thì nằm ở Khách mới nhận hàng"
+  },
+  "ket_qua": "Việc hôm nay của Msmile có năm ô nhóm khách đúng tên đã nêu, mỗi ô có số việc, bấm ra đúng danh sách, mỗi dòng có nhãn nhóm. Khách cũ: lần mua gần nhất quá 30 ngày. Mới nhận hàng: nhận trong 30 ngày. VIP: từ 4 đơn, hoặc 2 đơn từ 5 triệu, hoặc đang xếp hạng VIP. Vấn đề: khiếu nại đang xử lý hoặc đơn đang giao bị vướng. Chuyển hoàn: đơn đăng ký hoặc đang chuyển hoàn. Một khách có thể ở nhiều nhóm.",
+  "loai_vd": "loi",
+  "van_de": "Người kiểm tìm ra hai lỗi vừa: đơn hãng giao lại kẹt ở nhóm chuyển hoàn, và trên điện thoại ô đang chọn trôi khỏi màn. Chưa thử trên dữ liệu thật vì phiên này không mở được CRM đang chạy.",
+  "giai_phap": "Đơn đã về mục Đang giao thì không xét trạng thái hoàn cũ của vận đơn. Ba hàng ô giữ chỗ vuốt khi vẽ lại. Lên rồi mở từng nhóm trên số thật để đối chiếu.",
+  "phat_sinh": "Bấm một nhóm từng kéo cả đơn bình thường của cùng khách lên sớm, đã sửa và thêm phép kiểm. Khách vừa nhận hàng đổi mà đơn gốc quá 30 ngày vẫn ở nhóm Khách cũ, giữ nguyên vì CRM không tính đơn Đổi là lần mua.",
+  "bai_hoc": "Tắt máy chủ thử thì tắt cả tiến trình con, rồi xem cổng đã trống chưa. Lần này máy cũ còn sống nên một lượt xem màn chạy nhầm mã cũ, phải làm lại.",
+  "duyet": [],
+  "ban": "14.4",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-02T10:37"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T10:39",
+    "ai": [
+     "lap-trinh-may",
+     "lap-trinh-man"
+    ],
+    "kq": "Năm nhóm chạy trên máy thử"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": "2027-01-02T10:49",
+    "ai": "kiem-thu",
+    "hong": 1,
+    "kq": "2 lỗi vừa, đã sửa và chạy lại đạt"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết cách xếp nhóm, API và phép kiểm; phiên chính tự làm phần này, không gọi agent riêng",
+    "ket_qua": "46 phép của nhóm khách đạt"
+   },
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết hàng ô nhóm, nhãn và bài hướng dẫn; phiên chính tự làm phần này, không gọi agent riêng",
+    "ket_qua": "ba cỡ màn 1440, 1280, 390 không tràn, số ô bằng số dòng"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập: đối chiếu 400 khách dựng ngẫu nhiên, xem màn, dự án khác",
+    "ket_qua": "2 vừa, 1 nhẹ; đã sửa 2 vừa, 1 nhẹ giữ nguyên vì giống cách lọc loại việc đang có"
+   }
+  ],
+  "do": {
+   "moi": 581638,
+   "lai": 9723169,
+   "ra": 77874,
+   "luot": 47,
+   "agent": 1
+  }
+ }
+]
