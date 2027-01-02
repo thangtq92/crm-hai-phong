@@ -1,8 +1,9 @@
-# 13.6: màn Vận hành xem đội, việc và bằng chứng; Dashboard An Cung hết báo lỗi giả
+# 13.8: báo cáo nợ hàng ở màn Đơn hàng; kèm 13.6 màn Vận hành xem đội, việc và bằng chứng; Dashboard An Cung hết báo lỗi giả
 
 Cần hỏi: không
 
 **Cập nhật**
+- Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile, thezela]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
@@ -18,6 +19,7 @@ Cần hỏi: không
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
+- Báo cáo nợ hàng đếm mọi món trong đơn nợ, vì CRM chỉ đánh dấu nợ cho cả đơn. Mới thử với đơn dựng, lên rồi cần xem lại trên số thật.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
 - Lương, công, giá vốn, tồn kho và số của dự án Dịch vụ chưa được soát trong lượt soát số ngày 02/01.
