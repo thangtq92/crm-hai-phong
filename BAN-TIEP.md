@@ -1,4 +1,4 @@
-# 14.9: nhóm chat các đội AI giao việc cho người thật, người đó bấm nhận mới tính là đã giao, sửa hộp Đổi hàng Msmile không mở được
+# 14.10: nhóm chat các đội AI giao việc cho người thật, người đó bấm nhận mới tính là đã giao, sửa hộp Đổi hàng Msmile không mở được
 
 Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
@@ -20,7 +20,6 @@ Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, k
 - Số liệu: việc hôm nay đã loại, số khớp lại rồi lệch lần nữa trước khi máy kịp so ngày đó thì không ra việc mới.
 - Bài sửa theo lời khách: màn duyệt trong dự án có nhắc, phiếu duyệt mở từ Trung tâm chưa nhắc.
 - Hai người cùng ghi khó khăn, giải pháp của một hạng mục trong cùng một giây thì người sau có thể đè người trước.
-- Khách thuê hết hạn không tải được bảng dữ liệu của mình, dù đặc tả hứa vẫn lấy được. Đang là một ý chờ bạn nhận ở Hội đồng phản biện.
 - Gói Cơ bản giao việc trong chat thì người nhận không mở được chi tiết. Cũng đang chờ bạn nhận.
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 - Quảng cáo: camp có nhiều đơn của khách thuộc camp khác mà số đơn chưa vượt số khách thì giá một khách vẫn có thể cao hơn thật.
