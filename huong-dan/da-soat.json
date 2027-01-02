@@ -192,8 +192,8 @@
   "loi/crm/bc_hoi_thoai.py": "508152c301a0"
  },
  "doc-so-moi-sang": {
-  "loi/web/js/dashboard.js": "c313bdb06375",
-  "loi/web/js/db-quan-tri.js": "1c8bb2b1ac88",
+  "loi/web/js/dashboard.js": "dc178d4dd4ae",
+  "loi/web/js/db-quan-tri.js": "2e3245573d80",
   "loi/web/js/bc-tong-quan.js": "b231db765b53",
   "loi/web/js/bieu-do.js": "9137f290eb2c",
   "loi/web/js/ten-gon.js": "720464a71d55",
@@ -624,7 +624,7 @@
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "2e9b2ecd1d5d",
   "loi/web/js/tro-ly.js": "03dc867064cc",
-  "loi/web/js/dashboard.js": "c313bdb06375",
+  "loi/web/js/dashboard.js": "dc178d4dd4ae",
   "loi/web/js/khoi-dong.js": "ebb82391a272",
   "loi/crm/rules.py": "4518080876b0",
   "loi/web/js/huong-dan.js": "a251ddbe6fee",
@@ -632,7 +632,7 @@
   "loi/web/js/loc-hinh.js": "366832b19dab",
   "loi/web/js/sau-mua.js": "65576a5fff0d",
   "loi/web/js/ghim.js": "9e765d21dc28",
-  "loi/web/js/core.js": "f21465f45858"
+  "loi/web/js/core.js": "53af2a959352"
  },
  "nap-du-lieu-cu": {
   "du_an/msmile/web/js/nap-so-lieu.js": "580c9fb620a3",
@@ -646,7 +646,7 @@
  },
  "ngay-dau-tuan-dau": {
   "loi/web/js/ngay-dau.js": "d98b239e807e",
-  "loi/web/js/dashboard.js": "c313bdb06375",
+  "loi/web/js/dashboard.js": "dc178d4dd4ae",
   "loi/crm/ngay_dau.py": "e9b60f463d02",
   "loi/crm/tuan_dau.py": "f15ecc44df63",
   "loi/crm/api_ngay_dau.py": "5a862bb36d8a"
@@ -819,7 +819,7 @@
  "san-pham-gia-combo": {
   "loi/web/js/san-pham.js": "1fdb0862e0b0",
   "loi/crm/api_san_pham.py": "e5e8f22a1245",
-  "loi/web/js/mot-san-pham.js": "36552f9bb5ad",
+  "loi/web/js/mot-san-pham.js": "d104cdeb971a",
   "loi/crm/mot_san_pham.py": "85752b703353",
   "loi/web/js/lai-that.js": "bf392fc219d7",
   "loi/crm/lai_don.py": "068c3a590af3",

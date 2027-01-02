@@ -257,12 +257,12 @@ def ky_truoc():
 
 
 def so_ky(db):
-    """Xem từ ngày 15 thì Dashboard, Báo cáo so đúng đoạn đó của kỳ trước, không lùi theo số ngày."""
+    """Xem mốc kỳ (theo_ky) thì Dashboard, Báo cáo so đúng đoạn đó của kỳ trước; khoảng khác, kể cả 7 ngày tình cờ bắt đầu ngày 15, giữ cách cũ."""
     r = chay_ma(db, """import datetime as dt
 from crm import du_an; du_an.nap_api()
 from crm.bc_chung import _ky_truoc
 n = lambda s: dt.date.fromisoformat(s)
-so = lambda a, b: _ky_truoc(a, b, (n(b) - n(a)).days + 1)
+so = lambda a, b, k=True: _ky_truoc(a, b, (n(b) - n(a)).days + 1, k)
 for a, b, c in (('2026-12-15', '2027-01-02', ('2026-11-15', '2026-12-03')),   # kỳ 11 tới hôm nay
                 ('2026-12-15', '2027-01-14', ('2026-11-15', '2026-12-14')),   # trọn kỳ 31 ngày so trọn kỳ 30 ngày
                 ('2026-12-15', '2027-01-13', ('2026-11-15', '2026-12-14')),
@@ -274,6 +274,10 @@ for a, b, c in (('2026-12-15', '2027-01-02', ('2026-11-15', '2026-12-03')),   # 
                 ('2026-11-15', '2027-01-02', ('2026-09-27', '2026-11-14')),   # dài hơn một kỳ cũng vậy
                 ('2027-01-01', '2027-01-02', ('2026-12-01', '2026-12-02'))):  # từ đầu tháng vẫn so tháng trước
     assert so(a, b) == c, (a, b, so(a, b), c)
+assert so('2027-01-15', '2027-01-21', False) == ('2027-01-08', '2027-01-14')   # mốc 7 ngày
+from crm import doanh_so as s
+s.hom_nay = lambda: '2027-01-02'
+assert s.han_truoc('2026-12-15', '2026-11-15') == '2026-12-04'   # hàng đã giao của kỳ trước tính hết ngày 03/12
 from crm.bc_chung import thieu_truoc
 assert [thieu_truoc(*x) for x in (('2026-12-15', '2027-01-02', '2026-11-15'), ('2027-01-15', '2027-01-20', '2026-12-15'), ('2026-12-28', '2027-01-02', '2026-12-22'), ('2026-11-27', '2026-11-27', '2026-11-26'))] == ['2026-11-27', '', '', '']""", '2026-11-27')
     ok('so kỳ: từ ngày 15 thì so cùng đoạn của kỳ trước, khoảng khác giữ cách cũ', not r.returncode, r.stderr[-400:])
@@ -281,13 +285,17 @@ assert [thieu_truoc(*x) for x in (('2026-12-15', '2027-01-02', '2026-11-15'), ('
     lui = lambda d, n: (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
     a = ky_truoc_cua(k['tu'])
     for ten, den, den_truoc in (('một đoạn', lui(k['tu'], 11), lui(a, 11)), ('trọn kỳ', k['den'], lui(k['tu'], -1))):
-        q = f"tu={k['tu']}&den={den}"
+        q = f"tu={k['tu']}&den={den}&theo_ky=1"
         d, b = goi('quanly', f'/api/dashboard?{q}')[1], goi('quanly', f'/api/bao_cao?{q}&so_sanh=1')[1]
         dung = goi('quanly', f'/api/bao_cao?tu={a}&den={den_truoc}')[1]
         ok(f'so kỳ, {ten}: Dashboard và Báo cáo cùng so với kỳ trước', [(x['truoc']['tu'], x['truoc']['den']) for x in (d, b)] == [(a, den_truoc)] * 2, (d['truoc']['tu'], d['truoc']['den'], a, den_truoc))
         ok(f'so kỳ, {ten}: số đem so bằng số khi mở thẳng đoạn đó', [(x['truoc']['tong']['doanh_thu'], x['truoc']['tong']['so_don']) for x in (d, b)] == [(dung['tong']['doanh_thu'], dung['tong']['so_don'])] * 2 and dung['tong']['so_don'] > 0, (d['truoc']['tong'], dung['tong']))
         t = goi('quanly', f'/api/dashboard/quan_tri?{q}')[1]
-        ok(f'so kỳ, {ten}: phần Quản trị so cùng đoạn', t['truoc'] == [a, den_truoc])
+        ok(f'so kỳ, {ten}: phần Quản trị so cùng đoạn, bảng sale cộng lại bằng số đó', t['truoc'] == [a, den_truoc] and t['sale']['tong']['truoc'] == dung['tong']['doanh_thu'], (t['truoc'], t['sale']['tong']))
+        m = [goi('quanly', f"{p}?tu={k['tu']}&den={den}&so_sanh=1")[1]['truoc'] for p in ('/api/dashboard', '/api/bao_cao')]
+        ok(f'so kỳ, {ten}: không gửi mốc kỳ thì lùi đúng số ngày như trước', all(x['den'] == lui(k['tu'], -1) for x in m), [(x['tu'], x['den']) for x in m])
+        sp = goi('quanly', '/api/bao_cao/mot_ma/chon')[1]['ds'][0]['ma']
+        ok(f'so kỳ, {ten}: trang một sản phẩm cũng báo thiếu số', (lambda y: y['thieu'] == ('2026-11-27' if y['truoc'][0] < '2026-11-27' else ''))(goi('quanly', f'/api/bao_cao/mot_ma?ma={sp}&{q}')[1]))
         ok(f'so kỳ, {ten}: kỳ trước bắt đầu trước ngày CRM có số thì báo thiếu để màn không ghi tăng giảm', d['truoc']['thieu'] == b['truoc']['thieu'] == t['thieu'] == ('2026-11-27' if a < '2026-11-27' else ''), (d['truoc']['thieu'], t['thieu']))
 
 

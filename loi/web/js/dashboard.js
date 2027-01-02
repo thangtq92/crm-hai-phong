@@ -177,12 +177,12 @@ const Hinh = (() => {
           <div class="db-luoi ${rieng ? 'rieng' : ''}">${co('don') ? html`<section class="khoi db-dt"><div class="khoi-dau">${BD.tieu('Doanh thu')}${!mot && nay.den === homNay() ? html`<small class="so">Hôm nay <b title="${fmt.tien(nay.theo_ngay.at(-1).doanh_thu)}" data-du>${BD.tienThe(nay.theo_ngay.at(-1).doanh_thu)}</b></small>` : ''}<div class="db-giai"></div>${coTien ? html`<div class="tab" role="group" aria-label="Cách xem doanh thu">${(mot ? KIEU_MOT : KIEU).map(([i, t]) => html`<button type="button" data-kieu="${i}">${t}</button>`)}</div>` : ''}</div>
             ${coTien ? html`<div class="db-do"></div><div class="db-so-ngay"></div>` : trong(`${ten} chưa có doanh thu`)}</section>` : ''}
             ${co('viec') || co('don') ? canXuLy(can, tk, rieng) : ''}${rieng ? '' : lay(nhanVien, 'theo_sale', nay.tong.doanh_thu)}${co('don') && co('khach') ? lay(nguon, 'theo_nguon', !rong) : ''}${co('khach') ? lay(pheu, 'pheu', nay.tong.data_moi) : ''}</div>${dl.quan_tri ? html`<div data-qt="duoi"></div>` : ''}`);
-        if (dl.quan_tri) App.quanTri(than, { tu: nay.tu, den: nay.den, sp: nay.san_pham, o: dsChinh(dl, [ten, cu], tk), k: tk });
+        if (dl.quan_tri) App.quanTri(than, { tu: nay.tu, den: nay.den, sp: nay.san_pham, o: dsChinh(dl, [ten, cu], tk), k: tk, soKy: ky.so(k) });
         if (coTien && co('don')) veBieuDo($('.db-dt', than), dl, kieuNay());
       };
       const tai = async () => {
         const l = ++luot; if (k !== 'chon') [tu, den] = ky.khoang(k); /* mở qua nửa đêm thì sang ngày mới */
-        const d = await App.nap(than, () => api.get('/api/dashboard', { tu, den }));
+        const d = await App.nap(than, () => api.get('/api/dashboard', { tu, den, ...ky.so(k) }));
         if (l === luot) { dl = d; veThan(); App.nguonSo($('.thanh-ky', el), tu, den); }
       };
       const danhDau = (ghi = true) => { datKy(el, k, tu, den); if (ghi) history.replaceState(null, '', '#dashboard?' + thamKy(k, tu, den)); };

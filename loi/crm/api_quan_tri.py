@@ -22,7 +22,7 @@ def xem(x):
     if not luat.dashboard_quan_tri or not x.co('xem_het'):
         return {'co': False}
     tu, den, so = _ky(x.q)
-    truoc = _ky_truoc(tu, den, so)
+    truoc = _ky_truoc(tu, den, so, bool(x.q.get('theo_ky')))
     y = copy.copy(x)
     y.q = {'no': '1', 'chi_id': '1'}  # đúng bộ lọc của màn Đơn hàng khi bấm Nợ hàng, mọi ngày
     no, nguoi = quan_tri.no_hang(x.db, loc_don(y)) if x.co('don') else (None, {})

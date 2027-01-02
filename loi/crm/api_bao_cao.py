@@ -185,16 +185,16 @@ def _san_pham(db, ai, ky):
 
 def _hai_ky(x, ai, so_sanh=True):
     """(số kỳ này, số kỳ trước). Phần không theo kỳ chỉ tính một lần. Kết quả được nhớ, nơi gọi không sửa thẳng vào đó."""
-    tu, den, so_ngay = _ky(x.q)
-    return nho(x.db, 'bc_hai_ky', (ai, tu, den, so_sanh, hom_nay()), lambda: _hai_ky_tinh(x.db, ai, tu, den, so_ngay, so_sanh), 12)
+    (tu, den, so_ngay), theo_ky = _ky(x.q), bool(x.q.get('theo_ky'))
+    return nho(x.db, 'bc_hai_ky', (ai, tu, den, so_sanh, theo_ky, hom_nay()), lambda: _hai_ky_tinh(x.db, ai, tu, den, so_ngay, so_sanh, theo_ky), 12)
 
 
-def _hai_ky_tinh(db, ai, tu, den, so_ngay, so_sanh):
+def _hai_ky_tinh(db, ai, tu, den, so_ngay, so_sanh, theo_ky):
     chung = nho(db, 'bc_chung', (ai, hom_nay()), lambda: _chung(db, ai), 12)
     nay = {**_tinh(db, ai, tu, den, so_ngay, chung), 'tu': tu, 'den': den}
     if not so_sanh:
         return nay, None
-    a, b = _ky_truoc(tu, den, so_ngay)
+    a, b = _ky_truoc(tu, den, so_ngay, theo_ky)
     truoc = _tinh(db, ai, a, b, (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days + 1, chung, False, han=han_truoc(tu, a))
     return nay, {'tu': a, 'den': b, 'thieu': thieu_truoc(tu, den, a), 'tong': truoc['tong'], 'theo_ngay': truoc['theo_ngay']}
 

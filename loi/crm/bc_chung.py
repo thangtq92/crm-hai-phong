@@ -49,10 +49,10 @@ def _gop(db, cte, tham, nhanh):
     return kq
 
 
-def _ky_truoc(tu, den, so_ngay):
-    """Kỳ để so sánh. Từ đầu tháng thì so cùng ngày của tháng (quý) trước, trọn tháng thì so trọn tháng; dự án có kỳ riêng (luat.ky_so) thì theo kỳ đó; còn lại lùi đúng số ngày."""
+def _ky_truoc(tu, den, so_ngay, theo_ky=False):
+    """Kỳ để so sánh. Từ đầu tháng thì so cùng ngày của tháng (quý) trước, trọn tháng thì so trọn tháng; theo_ky: màn đang xem mốc kỳ riêng của dự án thì so theo luat.ky_so; còn lại lùi đúng số ngày."""
     a, b = dt.date.fromisoformat(tu), dt.date.fromisoformat(den)
-    if so_ngay > 1 and (rieng := du_an.luat().ky_so(tu, den)):
+    if theo_ky and so_ngay > 1 and (rieng := du_an.luat().ky_so(tu, den)):
         return rieng
     if a.day != 1 or so_ngay == 1:  # một ngày, kể cả ngày 1, thì so với ngày liền trước
         return cong_ngay(tu, -so_ngay), cong_ngay(tu, -1)

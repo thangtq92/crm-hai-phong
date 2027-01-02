@@ -1,6 +1,6 @@
 'use strict';
 /* Phần Quản trị của Dashboard, chỉ cho người xem được cả đội ở dự án có bật (Luat.dashboard_quan_tri). Gói tải sau, kiểu ở css/db-quan-tri.css.
-   App.quanTri(than, {tu, den, sp, o, k}): than có hai chỗ trống [data-qt=tren] (ô tỷ lệ hoàn, mười ô số, nhận định) và [data-qt=duoi] (các báo cáo).
+   App.quanTri(than, {tu, den, sp, o, k, soKy}): soKy = ky.so(mốc). than có hai chỗ trống [data-qt=tren] (ô tỷ lệ hoàn, mười ô số, nhận định) và [data-qt=duoi] (các báo cáo).
    sp: món bán ra trong kỳ [{ma, ten, so}]; o: các ô số gốc của Dashboard (dsChinh); k: tham số kỳ đã ghép sẵn */
 App.quanTri = (() => {
   let luot = 0, nhoLai = null, mo = false, nhap = null, dangXem = null; /* nhap: tỷ lệ hoàn đang gõ dở; dangXem: [than, tham số] của lần vẽ cuối */
@@ -129,13 +129,13 @@ App.quanTri = (() => {
   };
   /* moi: vừa lưu tỷ lệ hoàn, số đang nhớ đã cũ. Trả false khi không tải được */
   const ve10 = async (than, q, moi = false) => {
-    const { tu, den } = q, l = ++luot, khoa = `${tu}|${den}`;
+    const { tu, den, soKy } = q, l = ++luot, khoa = `${tu}|${den}|${JSON.stringify(soKy)}`;
     if (dangXem?.[0] !== than || dangXem[1].tu !== tu || dangXem[1].den !== den) nhap = null; /* sang kỳ khác, mở lại màn: bỏ số gõ dở */
     dangXem = [than, q];
     if (nhoLai?.khoa === khoa) veHet(than, nhoLai.d, q);
     else ve($('[data-qt=tren]', than), html`<div class="dai-so db-so qt-muoi">${(q.o || []).filter(x => THU_TU.includes(x.khoa)).map(({ tia, ...x }) => oSo({ ...x, so: x.du || x.so, ten: x.khoa === 'doanh_so' ? tenSo(q) : x.ten }))}</div>`); /* tự lấy số mới mỗi 5 phút: giữ số cũ trên màn, không chớp */
     let d;
-    try { d = await api.get('/api/dashboard/quan_tri', { tu, den }); } catch (e) {
+    try { d = await api.get('/api/dashboard/quan_tri', { tu, den, ...soKy }); } catch (e) {
       const o = $('[data-qt=duoi]', than); if (l === luot && o?.isConnected && (moi || nhoLai?.khoa !== khoa)) { ve(o, html`<p class="nhac vang qt-loi">${icon('canh')}<span>Chưa tải được phần Quản trị. ${e.message}</span><button type="button" class="nut be">Tải lại</button></p>`); $('button', o).onclick = () => ve10(than, q); }
       if (moi) nhoLai = null;
       return false;
