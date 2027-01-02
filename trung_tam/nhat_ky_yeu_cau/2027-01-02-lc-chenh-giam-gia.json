@@ -1,0 +1,90 @@
+[
+ {
+  "id": "lc-0201-chenh-giam-gia",
+  "luc": "2027-01-02T08:37",
+  "phien": "Cloud 02/01, lc, chênh lệch giảm giá",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJryWQJWieav5ehvcpW",
+  "ma": "viec/lc-chenh-giam-gia",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "(Ảnh màn Đơn hàng Msmile.) Từ đơn đã chốt hằng ngày tính tỷ lệ % giảm giá chênh lệch theo quy định, đưa số vào sau ô Đã hủy. Mua 1 bộ giảm 5%, 2 hoặc 3 bộ 10%, 4 bộ 15%, trên 6 bộ 20%. Tỷ lệ = Tổng doanh số chênh lệch / Tổng doanh số chốt * 100. Mức cho phép dưới 10%, cảnh báo đỏ khi đạt 9%. Trả lời thêm: là chủ dự án, duyệt; 5 và 6 bộ đều 20%; đếm bộ, giảm cả đơn; không có giảm ít hơn. Bổ sung sau: giá giảm % lẻ thì làm tròn về nghìn, số đầu sau dấu phẩy nhỏ hơn 5 làm tròn xuống, lớn hơn 5 làm tròn lên (641,250 thành 641k; 641,550 thành 642k).",
+  "phieu": {
+   "muc_tieu": "Quản lý Msmile nhìn màn Đơn hàng là biết sale đang giảm giá quá quy định bao nhiêu phần trăm doanh số",
+   "pham_vi": "Ô mới sau ô Đã hủy ở màn Đơn hàng, chỉ dự án Msmile",
+   "phai": [
+    "Mức quy định theo số bộ mã BD: 1 bộ 5%, 2 tới 3 bộ 10%, 4 bộ 15%, từ 5 bộ 20%, áp lên cả tiền hàng của đơn",
+    "Chênh lệch = giá theo quy định trừ giá đã bán, không âm",
+    "Tỷ lệ = tổng chênh lệch / doanh số chốt của đúng các đơn đang lọc",
+    "Đạt 9% thì ô chuyển đỏ",
+    "Đơn không đủ dữ liệu để so thì đếm riêng, nói rõ",
+    "Giá quy định và giá đã bán đều làm tròn về nghìn đồng rồi mới trừ"
+   ],
+   "khong": [
+    "Đổi giá, doanh số, quyền, khai báo dự án",
+    "Hiện ô này ở dự án khác",
+    "Sale thấy số của người khác"
+   ],
+   "xong": [
+    "Đơn 1 bộ 675.000đ bán 641.000đ thì chênh 0đ, bán 608.000đ thì chênh 33.000đ",
+    "Tổng doanh số trong ô bằng Doanh thu trên màn cùng bộ lọc",
+    "8,9% chưa đỏ, 9% đỏ",
+    "Ảnh 1440 và 390 không tràn, không lỗi JS"
+   ],
+   "vi_du": "1 bộ giá gốc 675.000đ: quy định giảm 5% còn 641.000đ, sale giảm 10% còn 608.000đ, chênh 33.000đ"
+  },
+  "ket_qua": "Màn Đơn hàng Msmile có ô Chênh lệch giảm giá sau ô Đã hủy, đỏ khi đạt 9%. Bấm vào xem số tiền, số đơn, mức giảm theo số bộ. Mới thử bằng đơn dựng.",
+  "loai_vd": "hieu",
+  "van_de": "Quy định chưa nói 5 và 6 bộ, đơn có thêm món khác, giá gốc lấy ở đâu, số lẻ đúng 500 đồng.",
+  "giai_phap": "Đã hỏi, chủ dự án chốt trong chat. Giá gốc lấy giá cao hơn giữa đơn và danh mục đã duyệt. Đúng 500 đồng thì tạm làm tròn lên, chờ chủ dự án nói.",
+  "phat_sinh": "Người kiểm thấy gõ thẳng giá đã giảm vào đơn thì chênh bằng 0, và ưu đãi bị cộng hai lần khi POS Cake chép lại tiền đơn. Đã sửa cả hai, có bài kiểm. Ở điện thoại phải vuốt ngang mới thấy ô.",
+  "bai_hoc": "Tính giảm giá thì hỏi ngay giá gốc lấy ở đâu và làm tròn thế nào, trước khi viết.",
+  "duyet": [],
+  "ban": "13.9",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án chốt cách tính",
+    "luc": "2027-01-02T08:42"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T08:47"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": "2027-01-02T09:17"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phép tính, đường lấy số và bài kiểm",
+    "ket_qua": "phiên chính tự viết, 131 phép của Msmile đúng"
+   },
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết ô và hộp chi tiết",
+    "ket_qua": "phiên chính tự viết, xem ở 5 cỡ màn"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập hai lượt",
+    "ket_qua": "lượt một 4 lỗi, lượt hai 1 lỗi vừa và 1 điểm nhẹ. Lỗi đã sửa, trừ đơn chưa khớp mã thì ghi rõ trong hộp. Bản sửa cuối do phiên chính tự thử"
+   }
+  ],
+  "do": {
+   "moi": 809371,
+   "lai": 14777885,
+   "ra": 108189,
+   "luot": 75,
+   "agent": 2
+  }
+ }
+]

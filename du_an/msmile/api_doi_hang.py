@@ -6,10 +6,10 @@ from collections import Counter
 
 from crm import hang as san_pham
 from crm import nguon, rules
-from crm.api_don import BO, THANH_TOAN, _eta, _nguoi_nhan
+from crm.api_don import BO, THANH_TOAN, _eta, _nguoi_nhan, loc_don
 from crm.core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, route, rows, sua, tien
 
-from . import hang
+from . import chenh_giam, hang
 
 DI = ('Chờ giao', 'Đang giao')
 
@@ -141,6 +141,13 @@ def _vi_sao_chan(db):
     except Loi as e:
         return e.msg
     return ''
+
+
+@route('GET', '/api/don/chenh_giam', quyen='don', nho_ca=True)
+def xem_chenh_giam(x):
+    """Tỷ lệ giảm giá vượt quy định của các đơn đang lọc ở màn Đơn hàng. Nhận đúng bộ lọc của /api/don."""
+    x.q = {**x.q, 'chi_id': '1'}  # khỏi đếm cho các ô lọc
+    return chenh_giam.tinh(x.db, loc_don(x))
 
 
 @route('GET', '/api/don/doi', quyen='don_tao')

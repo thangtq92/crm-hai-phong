@@ -10,6 +10,7 @@ Cần hỏi: có. Bản này đổi luật lương, phép và người nhận ti
 - Đổi ca thì đơn nghỉ đang chờ và đã duyệt tự tính lại số công, phép còn lại đổi theo, mỗi người nhận một tin. Tháng đã chốt giữ nguyên. [màn: don-tu; dự án: trung-tam]
 - Tóm tắt buổi sáng: Giám đốc chỉ nhận số của dự án mình tham gia. Chưa tham gia dự án nào thì không nhận. [màn: cai-dat-ht; dự án: trung-tam]
 - Hồ sơ khách: nút Nhắn có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, bấm là mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. [màn: khach; dự án: msmile]
+- Đơn hàng: thêm ô Chênh lệch giảm giá sau ô Đã hủy, cho biết sale giảm quá quy định bao nhiêu phần trăm doanh số chốt. Đạt 9% thì ô chuyển đỏ. Giá sau giảm làm tròn về nghìn đồng. Bấm vào ô để xem chi tiết. [màn: don; dự án: msmile]
 - Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile, thezela]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
@@ -30,6 +31,7 @@ Cần hỏi: có. Bản này đổi luật lương, phép và người nhận ti
 - Đơn nghỉ sáng và chiều cùng một ngày, sau đó đổi sang ca không nghỉ trưa, thì phép bị trừ hai công. Có từ trước, chưa sửa.
 - Nhánh của một phiên Claude không ghi mã việc thì CRM không biết phiên đó làm việc nào. Dòng Chưa ai làm có nhắc mở phiên xem trước khi đưa về.
 - Nút Nhắn mở Pancake mới thử bằng dữ liệu dựng. Lên rồi nên bấm thử một khách thật. Người mở phải đang đăng nhập Pancake và có quyền ở Page đó.
+- Chênh lệch giảm giá: giá gốc lấy giá danh mục hôm nay khi giá trên đơn thấp hơn. Mới tăng giá thì đơn cũ có thể bị tính giảm quá tay. Đơn có món chưa khớp mã chưa so được, số này mới thử bằng đơn dựng.
 - Báo cáo nợ hàng đếm mọi món trong đơn nợ, vì CRM chỉ đánh dấu nợ cho cả đơn. Mới thử với đơn dựng, lên rồi cần xem lại trên số thật.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
