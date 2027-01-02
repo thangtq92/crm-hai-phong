@@ -9,7 +9,7 @@
   "luc": "2027-01-02T00:32",
   "ma": "claude/youthful-pascal-pbaiu3",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "xong",
   "tk": "lc",
   "hoi": "Giải quyết dứt điểm 9 mục ở phần Lỗi chưa sửa của bản 12.2.",
   "ket_qua": "Đã viết, soát và bấm thử xong cả chín mục. Đã ghép bản 13.0, kiểm lại rồi gộp, chưa lên trang chính.",
@@ -61,12 +61,12 @@
     "luc": "2027-01-02T05:26"
    },
    {
-    "ten": "Vào main",
-    "luc": ""
+    "ten": "Vào main (giờ mã vào bản chính)",
+    "luc": "2027-01-02T06:38"
    },
    {
-    "ten": "Lên Golive",
-    "luc": ""
+    "ten": "Lên Golive (giờ mã vào bản chính)",
+    "luc": "2027-01-02T06:38"
    }
   ],
   "agent": [
@@ -115,6 +115,7 @@
    "ra": 1604774,
    "luot": 964,
    "agent": 13
-  }
+  },
+  "xong_luc": "2027-01-02T06:38"
  }
 ]

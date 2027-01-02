@@ -37,7 +37,7 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 2. Có dòng in ra thì lấy `origin/main` vào nhánh mình. Viết `BAN-TIEP.md` với số bản kế tiếp số đang có trong tệp đó trên `main`. Dòng `Cần hỏi:` khai thật. Nếu bản trong tệp chưa lên Golive thì giữ nguyên các ý chưa lên của bên kia, thêm ý của mình vào, và giữ cả lý do `Cần hỏi` của họ.
 3. Kiểm, đẩy nhánh, chờ GitHub xanh trên đúng mã đó, rồi `python3 -X utf8 -B ban-cat/chan_tu_giao.py && git push origin HEAD:main`. Lệnh đầu báo DỪNG là nhánh có việc CRM tự giao mà chủ dự án chưa bấm Cho lên bản, hoặc Sổ hỏng: không gộp. Mã đã đạt đủ ở nhánh, có `[tan-cong]`, thì `main` dùng lại kết quả, không kiểm lần hai. Trên Windows dùng `viec.py gop`.
 4. GitHub từ chối vì `main` đã đổi: bên kia vừa gộp trước. Làm lại từ bước 1, không bao giờ `--force`.
-5. Bản đủ điều kiện thì máy chủ tự lên hoặc chờ bấm duyệt trong CRM. Chỉ báo "đã lên" khi thấy bản đó đang chạy ở thẻ Lịch sử Golive.
+5. Bản đủ điều kiện thì máy chủ tự lên hoặc chờ bấm duyệt trong CRM. Chỉ báo "đã lên" khi thấy bản đó đang chạy ở thẻ Lịch sử Golive. Rồi chốt Sổ luôn: `python3 -X utf8 -B ban-cat/chot_so.py <mã bản đang chạy> --ghi`. Dòng nó in `CÒN VIỆC` thì làm nốt, không tự ghi xong.
 
 **Để không trùng số, không làm kẹt nhau** (bổ sung ngày 30/12/2026)
 - **Số bản thuộc nhánh đẩy lên trước.** Trước khi lấy số, xem số đang có trên `main` và trên các nhánh chưa gộp, rồi lấy số kế tiếp: `for b in $(git branch -r --no-merged origin/main); do echo "$b $(git show $b:BAN-TIEP.md | head -1 | cut -c1-60)"; done`.
