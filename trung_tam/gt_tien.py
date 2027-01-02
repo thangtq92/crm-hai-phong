@@ -14,6 +14,7 @@ from .ns_nen import xlsx
 
 LOAI = {'moi': 'Ký mới', 'gia_han': 'Gia hạn', 'hoan': 'Hoàn tiền'}
 TT = {'cho': 'Chờ duyệt', 'duyet': 'Đã duyệt', 'tra': 'Đã trả'}
+KHONG = 'Không tính'  # thu sau ngày chấm dứt hợp đồng
 TOI_DA = 100_000_000_000  # đồng, chặn gõ thừa số 0
 BUOC = {'duyet': ('cho', 'duyet', 'Duyệt hoa hồng giới thiệu'), 'bo_duyet': ('duyet', 'cho', 'Bỏ duyệt hoa hồng giới thiệu'), 'tra': ('duyet', 'tra', 'Ghi đã trả hoa hồng giới thiệu'), 'bo_tra': ('tra', 'duyet', 'Bỏ ghi đã trả hoa hồng giới thiệu')}
 TONG = "COUNT(*) khoan,COALESCE(SUM(n.truoc_vat),0) doanh_so,COALESCE(SUM(n.hoa_hong),0) hoa_hong,COALESCE(SUM(n.thue),0) thue,COALESCE(SUM(n.thuc_nhan),0) thuc_nhan,COALESCE(SUM(CASE WHEN n.tt='tra' THEN n.thuc_nhan END),0) da_tra"
@@ -36,6 +37,10 @@ def _dong(v, ten, it=0):
     if type(v) is not int or not it <= v <= TOI_DA:
         raise Loi(f'{ten} phải là số nguyên đồng' + (', lớn hơn 0' if it else ''))
     return v
+
+
+def _vn(ngay):
+    return f'{ngay[8:]}/{ngay[5:7]}/{ngay[:4]}'
 
 
 def _ngay_thu(v, ten='Ngày thu'):
@@ -91,6 +96,9 @@ def ghi_thu(uid, b):
             raise Loi('Khách này đã có khoản ký mới. Lần thu sau ghi là gia hạn', 409)
         if loai == 'gia_han' and not (ky and ky['ngay'] <= ngay):
             raise Loi('Chưa có khoản ký mới trước ngày này. Ghi khoản ký mới trước', 409)
+        p = G.mot_dt(d, k['dt_id'])
+        if G.co_hieu_luc(p['tt_hd'], p['ngay_het'], ngay) is False and p['tt_hd'] == 'cham_dut':
+            raise Loi(f"Hợp đồng của {p['ten']} đã chấm dứt ngày {_vn(p['ngay_het'])}. Khoản thu sau ngày đó không tính hoa hồng", 409)
         m = G.muc(d, ngay)
         o = tinh(tv, m[loai], m['thue'])
         id_ = chen(d, 'gt_khoan', dict(khach_id=k['id'], dt_id=k['dt_id'], loai=loai, ngay=ngay, truoc_vat=tv, vat=vat, ty_le=m[loai], ty_thue=m['thue'], **o, so_ct=so_ct, ghi_chu=chuoi(b.get('ghi_chu'), 300), ma_gui=ma, boi=uid, tao=bay_gio()))
@@ -133,19 +141,53 @@ def doi_tt(uid, b):
     ids, (tu, toi, ten) = sorted({so_nguyen(i, 'Khoản') for i in ids}), BUOC[viec]
     hoi = ','.join('?' * len(ids))
     with ghi() as d:
-        ds = rows(d.execute(f'SELECT n.id,n.dt_id,n.ngay,n.tt,n.thuc_nhan,p.ten,p.tt_hd FROM gt_khoan n JOIN gt_dt p ON p.id=n.dt_id WHERE n.id IN({hoi})', ids))
+        ds = rows(d.execute(f'SELECT n.id,n.dt_id,n.ngay,n.tt,n.thuc_nhan,n.boi,n.duyet_boi,p.ten,p.so_hd,p.tt_hd,p.ngay_het,{G.NGAY_GOC} ngay_goc FROM gt_khoan n JOIN gt_dt p ON p.id=n.dt_id WHERE n.id IN({hoi})', ids))
         if len(ds) != len(ids):
             raise Loi('Có khoản không còn trong danh sách, tải lại màn', 404)
         if any(k['tt'] != tu for k in ds):
             raise Loi(f'Chỉ làm được với khoản đang ở bước {TT[tu]}. Tải lại màn rồi chọn lại', 409)
-        if viec == 'duyet' and (chua := next((k['ten'] for k in ds if k['tt_hd'] != 'hieu_luc'), None)):
-            raise Loi(f'Hợp đồng của {chua} chưa có hiệu lực nên chưa duyệt được', 409)
+        mot_minh = viec == 'tra' and _xet_hai_nguoi(d, uid, ds)
+        _xet_hd(viec, ds)
         o = {'tt': toi} | {'duyet': {'duyet_luc': bay_gio(), 'duyet_boi': uid}, 'bo_duyet': {'duyet_luc': '', 'duyet_boi': None}, 'bo_tra': {'tra_ngay': '', 'tra_boi': None}, 'tra': {}}[viec]
         if viec == 'tra':
             o |= {'tra_ngay': _ngay_tra(d, ds, ids, hoi, b), 'tra_boi': uid}
         d.execute(f"UPDATE gt_khoan SET {','.join(c + '=?' for c in o)} WHERE id IN({hoi})", [*o.values(), *ids])
-        nhat_ky(uid, ten, f"{len(ids)} khoản, thực nhận {sum(k['thuc_nhan'] for k in ds)}đ" + (f", ngày {o['tra_ngay']}" if viec == 'tra' else '') + f". Số: {', '.join(map(str, ids))}")
+        nhat_ky(uid, ten, f"{len(ids)} khoản, thực nhận {sum(k['thuc_nhan'] for k in ds)}đ" + (f", ngày {o['tra_ngay']}" if viec == 'tra' else '') + f". Số: {', '.join(map(str, ids))}"
+                + (f". Người ghi hoặc duyệt tự ghi đã trả khoản {', '.join(map(str, mot_minh))} vì không còn Chủ hệ thống nào khác chưa ghi, chưa duyệt khoản đó" if mot_minh else ''))
     return {'so': len(ids), 'thuc_nhan': sum(k['thuc_nhan'] for k in ds)}
+
+
+def nguoi_tra(d):
+    """{id: tên} những người ghi được đã trả: Chủ hệ thống đang hoạt động."""
+    return {r['id']: r['ten'] for r in d.execute("SELECT id,ten FROM tai_khoan WHERE vai_he_thong='chu' AND hoat_dong=1 ORDER BY ten,id")}
+
+
+def cho_nguoi_khac(uid, k, nguoi):
+    """Tên những người phải ghi đã trả khoản k thay uid; [] thì uid tự ghi được. Người ghi hoặc duyệt khoản không tự ghi đã trả khi còn người chưa dính tới khoản đó.
+    Khoản hoàn là số âm, chỉ làm giảm tiền chi, lại bắt buộc trả cùng lượt khoản gốc, nên không xét riêng."""
+    dinh = {k['boi'], k['duyet_boi']}
+    return [t for i, t in nguoi.items() if i not in dinh] if uid in dinh and k['thuc_nhan'] > 0 else []
+
+
+def _xet_hai_nguoi(d, uid, ds):
+    """Chặn tự trả khoản của mình. Trả số các khoản phải cho tự làm vì không còn ai khác, để ghi nhật ký."""
+    nguoi = nguoi_tra(d)
+    for k in ds:
+        if ai := cho_nguoi_khac(uid, k, nguoi):
+            raise Loi(f"Khoản số {k['id']} do bạn ghi hoặc duyệt nên cần người khác ghi đã trả: {', '.join(ai[:5])}", 403)
+    return [k['id'] for k in ds if uid in (k['boi'], k['duyet_boi']) and k['thuc_nhan'] > 0]
+
+
+def _xet_hd(viec, ds):
+    """Duyệt: hợp đồng phải bao được khoản. Trả: chỉ chặn khoản thu sau ngày chấm dứt. Khoản thu trước ngày chấm dứt vẫn duyệt, vẫn trả."""
+    for k in ds if viec in ('duyet', 'tra') else ():
+        co = G.co_hieu_luc(k['tt_hd'], k['ngay_het'], k['ngay_goc'])
+        if k['tt_hd'] == 'cham_dut' and co is False:
+            raise Loi(f"Khoản số {k['id']} thu sau ngày {k['ten']} chấm dứt hợp đồng ({_vn(k['ngay_het'])}) nên không tính. Bỏ chọn khoản này", 409)
+        if viec == 'duyet' and co is None:
+            raise Loi(f"Hợp đồng của {k['ten']} đã chấm dứt mà chưa ghi ngày. Sửa hồ sơ đối tác, điền ngày chấm dứt rồi duyệt", 409)
+        if viec == 'duyet' and not co:
+            raise Loi(f"Hợp đồng của {k['ten']} chưa có hiệu lực nên chưa duyệt được", 409)
 
 
 def _ngay_tra(d, ds, ids, hoi, b):
@@ -154,10 +196,11 @@ def _ngay_tra(d, ds, ids, hoi, b):
         raise Loi('Ngày trả trước ngày thu tiền')
     if sot := d.execute(f"SELECT goc_id FROM gt_khoan WHERE goc_id IN({hoi}) AND tt<>'tra' AND id NOT IN({hoi}) LIMIT 1", (*ids, *ids)).fetchone():
         raise Loi(f'Khoản số {sot[0]} có hoàn tiền chưa trừ. Duyệt khoản hoàn rồi chọn cùng lượt', 409)
-    cong = {}
-    for k in ds:
-        cong[k['ten']] = cong.get(k['ten'], 0) + k['thuc_nhan']
-    if am := next((t for t, v in cong.items() if v < 0), None):
+    cong, ten = {}, {}
+    for k in ds:  # cộng theo mã: hai đối tác trùng tên vẫn là hai người
+        cong[k['dt_id']] = cong.get(k['dt_id'], 0) + k['thuc_nhan']
+        ten[k['dt_id']] = k['ten'] + (f", hợp đồng {k['so_hd']}," if k['so_hd'] else '')
+    if am := next((ten[i] for i, v in cong.items() if v < 0), None):
         raise Loi(f'Tổng của {am} đang âm. Để khoản hoàn lại, trừ vào lần trả sau', 409)
     return ngay
 
@@ -181,17 +224,20 @@ def _loc(q):
 
 
 def tong(d, dk='1', ts=()):
+    """khong_tinh: thực nhận của các khoản thu sau ngày chấm dứt hợp đồng, không nằm trong con_lai."""
     o = one(d.execute(f'SELECT {TONG} FROM gt_khoan n WHERE {dk}', ts))
-    return o | {'con_lai': o['thuc_nhan'] - o['da_tra']}
+    kt = d.execute(f'SELECT COALESCE(SUM(n.thuc_nhan),0) FROM gt_khoan n WHERE ({dk}) AND {G.KHONG_TINH}', ts).fetchone()[0]
+    return o | {'khong_tinh': kt, 'con_lai': o['thuc_nhan'] - o['da_tra'] - kt}
 
 
-def ds_khoan(d, q):
-    """?trang=&thang=&theo=&dt=&khach=&tt= . con, con_vat: phần còn hoàn được của khoản gốc."""
+def ds_khoan(d, q, uid=0):
+    """?trang=&thang=&theo=&dt=&khach=&tt= . con, con_vat: phần còn hoàn được của khoản gốc. cho_ai: khoản Đã duyệt mà người xem không tự ghi đã trả được thì là tên những người ghi được."""
     trang, (dk, ts) = so_trang(q), _loc(q)
     t = tong(d, dk, ts)
-    ds = rows(d.execute(f"""SELECT n.id,n.khach_id,n.dt_id,n.loai,n.goc_id,n.ngay,n.truoc_vat,n.vat,n.ty_le,n.ty_thue,n.hoa_hong,n.thue,n.thuc_nhan,n.so_ct,n.ghi_chu,n.tt,n.tra_ngay,k.ten khach,p.ten dt,
+    ds = rows(d.execute(f"""SELECT n.id,n.khach_id,n.dt_id,n.loai,n.goc_id,n.ngay,n.truoc_vat,n.vat,n.ty_le,n.ty_thue,n.hoa_hong,n.thue,n.thuc_nhan,n.so_ct,n.ghi_chu,n.tt,n.tra_ngay,n.boi,n.duyet_boi,k.ten khach,p.ten dt,{G.KHONG_TINH} khong_tinh,
       n.truoc_vat+{DA_HOAN.format('truoc_vat')} con,n.vat+{DA_HOAN.format('vat')} con_vat FROM gt_khoan n JOIN gt_khach k ON k.id=n.khach_id JOIN gt_dt p ON p.id=n.dt_id WHERE {dk} ORDER BY n.ngay DESC,n.id DESC LIMIT ? OFFSET ?""", (*ts, G.MOI, (trang - 1) * G.MOI)))
-    return {'moi': G.MOI, 'trang': trang, 'tong': t['khoan'], 'so': t, 'ds': [k | {'ten_loai': LOAI[k['loai']], 'ten_tt': TT[k['tt']]} for k in ds]}
+    nguoi = nguoi_tra(d)
+    return {'moi': G.MOI, 'trang': trang, 'tong': t['khoan'], 'so': t, 'ds': [{c: v for c, v in k.items() if c not in ('boi', 'duyet_boi')} | {'cho_ai': cho_nguoi_khac(uid, k, nguoi) if k['tt'] == 'duyet' else [], 'ten_loai': LOAI[k['loai']], 'ten_tt': KHONG if k['khong_tinh'] else TT[k['tt']]} for k in ds]}
 
 
 def bang_thang(d, q):
@@ -202,12 +248,13 @@ def bang_thang(d, q):
     dk, ts = _loc({'thang': thang, 'theo': theo})
     ten = f"Hoa hồng giới thiệu {thang[5:]}-{thang[:4]} theo ngày {'trả' if theo == 'tra' else 'thu'}"
     if gom:
-        ds = d.execute(f'SELECT p.ten,p.so_hd,p.ngay_ky,{TONG} FROM gt_khoan n JOIN gt_dt p ON p.id=n.dt_id WHERE {dk} GROUP BY p.id ORDER BY p.ten,p.id LIMIT ?', (*ts, DONG_XUAT)).fetchall()
-        return xlsx(ten, [['Đối tác', 'Số hợp đồng', 'Ngày ký', 'Số khoản', 'Doanh số trước VAT', 'Hoa hồng', 'Thuế khấu trừ', 'Thực nhận', 'Đã trả'], *(list(r) for r in ds)], (28, 18, 12, 10, 20, 16, 16, 16, 16))
-    ds = d.execute(f"""SELECT n.id,p.ten,p.so_hd,k.ten,n.loai,n.goc_id,n.ngay,n.so_ct,n.truoc_vat,n.vat,n.ty_le,n.hoa_hong,n.ty_thue,n.thue,n.thuc_nhan,n.tt,n.tra_ngay,n.ghi_chu
+        ds = d.execute(f'SELECT p.ten,p.so_hd,p.ngay_ky,{TONG},COALESCE(SUM(CASE WHEN {G.KHONG_TINH} THEN n.thuc_nhan END),0) kt FROM gt_khoan n JOIN gt_dt p ON p.id=n.dt_id WHERE {dk} GROUP BY p.id ORDER BY p.ten,p.id LIMIT ?', (*ts, DONG_XUAT)).fetchall()
+        n = 10 if any(r['kt'] for r in ds) else 9  # cột Không tính chỉ có khi tháng đó có khoản như vậy
+        return xlsx(ten, [['Đối tác', 'Số hợp đồng', 'Ngày ký', 'Số khoản', 'Doanh số trước VAT', 'Hoa hồng', 'Thuế khấu trừ', 'Thực nhận', 'Đã trả', KHONG][:n], *(list(r)[:n] for r in ds)], (28, 18, 12, 10, 20, 16, 16, 16, 16, 16)[:n])
+    ds = d.execute(f"""SELECT n.id,p.ten,p.so_hd,k.ten,n.loai,n.goc_id,n.ngay,n.so_ct,n.truoc_vat,n.vat,n.ty_le,n.hoa_hong,n.ty_thue,n.thue,n.thuc_nhan,n.tt,n.tra_ngay,n.ghi_chu,{G.KHONG_TINH}
       FROM gt_khoan n JOIN gt_khach k ON k.id=n.khach_id JOIN gt_dt p ON p.id=n.dt_id WHERE {dk} ORDER BY p.ten,p.id,n.ngay,n.id LIMIT ?""", (*ts, DONG_XUAT)).fetchall()
     dau = ['Khoản số', 'Đối tác', 'Số hợp đồng', 'Khách', 'Loại', 'Hoàn cho khoản', 'Ngày thu', 'Số phiếu, hóa đơn', 'Trước VAT', 'VAT', 'Tỷ lệ %', 'Hoa hồng', 'Thuế %', 'Thuế khấu trừ', 'Thực nhận', 'Tình trạng', 'Ngày trả', 'Ghi chú']
-    return xlsx(ten + ' chi tiết', [dau, *([*r[:4], LOAI[r[4]], *r[5:10], r[10] / 100, r[11], r[12] / 100, *r[13:15], TT[r[15]], *r[16:]] for r in ds)], (10, 26, 16, 26, 11, 12, 12, 18, 16, 14, 9, 16, 9, 16, 16, 12, 12, 30))
+    return xlsx(ten + ' chi tiết', [dau, *([*r[:4], LOAI[r[4]], *r[5:10], r[10] / 100, r[11], r[12] / 100, *r[13:15], KHONG if r[18] else TT[r[15]], *r[16:18]] for r in ds)], (10, 26, 16, 26, 11, 12, 12, 18, 16, 14, 9, 16, 9, 16, 16, 12, 12, 30))
 
 
 def da_ghi(d):

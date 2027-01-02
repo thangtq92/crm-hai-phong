@@ -147,7 +147,8 @@ class BoGoi:
     def __init__(self, trang, doc, moc, phu, anh, sau, ham=None, goc='', dau_goi='/goi/', cuoi='', chu_quyen='Phần mềm có bản quyền. Không sao chép, dịch ngược, dùng để huấn luyện máy.'):
         self._html, self._doc, self._moc, self._phu, self._anh, self._sau = trang, doc, moc, phu, anh, sau
         self._ham, self._goc, self._dau_goi, self._cuoi, self._quyen = ham or {}, goc, dau_goi, cuoi, f' /*! {chu_quyen} */'
-        self._khoa, self._goi, self._trang, self._ban = threading.Lock(), {}, None, (0, '')
+        self._khoa, self._goi, self._trang, self._ban = threading.Lock(), {}, None, (0, '', None)
+        self._khoa_ban = threading.Lock()
         self.trong, self._le = {}, []  # đường của gói -> [(dòng đầu, tệp)], xếp theo dòng; các tệp js của trang, cho mã dự phòng
         self.so = {'tep_dau': 0, 'tep_sau': 0, 'tep_goc': 0}  # cỡ sau nén của gói đầu, gói tải sau; cỡ trước nén
 
@@ -204,12 +205,16 @@ class BoGoi:
         html = thay(JS, html, ''.join(f'<script src="{goc}{t}"></script>\n' for t in j) + f'<script src="{goc}{d}" data-le="{goc}{self._dau_goi}le- {len(js)}"></script>\n')
         return Phan(anh(html).encode(), MIME['.html']), goi
 
-    def trang(self):
-        """Trang chính. Xem ngày sửa của mọi tệp nguồn, có tệp đổi thì gộp lại."""
+    def _dau_nay(self):
+        """(trang chưa gộp, css, js, dấu của mọi tệp nguồn)."""
         html = self._html()
         css, js = CSS.findall(html), JS.findall(html)
+        return html, css, js, [html, *(self._moc(p) for p in css + js), *self._phu()]
+
+    def trang(self):
+        """Trang chính. Xem ngày sửa của mọi tệp nguồn, có tệp đổi thì gộp lại."""
         try:
-            moc = [html, *(self._moc(p) for p in css + js), *self._phu()]
+            html, css, js, moc = self._dau_nay()
             with self._khoa:
                 if self._trang is None or self._trang[0] != moc:
                     p, goi = self._dung(html, css, js)
@@ -217,7 +222,7 @@ class BoGoi:
                     self._trang = (moc, p)
                 return self._trang[1]
         except FileNotFoundError:
-            return Phan(html.encode(), MIME['.html'])  # thiếu tệp: trình duyệt nạp từng tệp, báo đúng tệp thiếu
+            return Phan(self._html().encode(), MIME['.html'])  # thiếu tệp: trình duyệt nạp từng tệp, báo đúng tệp thiếu
 
     def goi(self, p):
         """Gói theo đường dẫn, None nếu không có. <dau_goi>le-<số>.js: một tệp lẻ, chỉ mã dự phòng gọi khi gói hỏng."""
@@ -232,10 +237,28 @@ class BoGoi:
         return tim_dong(self.trong.get(self._dau_goi + ma) or [], dong)
 
     def ban(self):
-        """Dấu của bản giao diện đang chạy, nhớ 10 giây."""
+        """Dấu của bản giao diện đang chạy, nhớ 10 giây. Mọi trang đang mở hỏi câu này đều đặn nên tính thẳng từ chữ của các tệp nguồn, không chờ gộp và nén. Chữ như cũ thì mở lại máy vẫn ra dấu cũ."""
         if time.monotonic() - self._ban[0] > 10 or not self._ban[1]:
-            self._ban = time.monotonic(), self.trang().the[1:9]
+            with self._khoa_ban:
+                luc, dau_, cu = self._ban
+                if time.monotonic() - luc > 10 or not dau_:
+                    try:
+                        html, css, js, moc = self._dau_nay()
+                        if moc != cu or not dau_:
+                            dau_ = self._dau_chu([html, *map(self._doc, css + js)])
+                    except FileNotFoundError:
+                        moc, dau_ = None, self.trang().the[1:9]
+                    self._ban = time.monotonic(), dau_, moc
         return self._ban[1]
+
+    def _dau_chu(self, chu):
+        """Dấu của mọi thứ làm nên các gói: chữ nguồn kèm mã của ảnh, cách chia gói, và chính mã gộp."""
+        h = hashlib.sha256(self._anh()('\0'.join(chu)).encode())
+        h.update(repr((sorted((k, sorted(v)) for k, v in self._sau().items()), sorted(self._ham.items()), self._goc, self._cuoi, self._quyen)).encode())
+        for t in (__file__, gon_ma.__file__):
+            with open(t, 'rb') as f:
+                h.update(f.read())
+        return h.hexdigest()[:8]
 
     def so_lieu(self):
         self.trang()
@@ -243,4 +266,4 @@ class BoGoi:
 
     def xoa_nho(self):
         with self._khoa:
-            self._trang, self._ban = None, (0, '')
+            self._trang, self._ban = None, (0, '', None)

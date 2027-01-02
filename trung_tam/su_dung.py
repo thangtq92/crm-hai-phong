@@ -12,7 +12,7 @@ import sqlite3
 import threading
 import time
 
-from . import du_an, nen, tai_khoan
+from . import du_an, nen, sd_noi, tai_khoan
 from .nen import Loi, bay_gio, chuoi, hom_nay, lui_ngay, route, rows, so_nguyen
 from .tai_khoan import QL
 
@@ -20,7 +20,6 @@ GIU_CHI_TIET, GIU_TONG = 90, 365  # ngày
 NGHI = 30     # phút không dùng thì lần sau tính là lượt truy cập mới
 DANG = 3      # phút: còn gửi trong khoảng này là đang dùng
 LAU = 7       # ngày không dùng thì nhắc
-SOM, MUON = 7, 21  # trước 7:00, từ 21:00 là ngoài giờ
 MOI_GIO = 400      # lượt gửi mỗi người mỗi giờ; một thẻ trình duyệt gửi khoảng 60 lượt
 GIAY_GOI = 300     # một lượt gửi không tính quá 5 phút dùng
 DUYET = ('Chrome', 'Edge', 'Safari', 'Firefox', 'Cốc Cốc', 'Zalo', 'Facebook')
@@ -231,7 +230,8 @@ def _ten_da(x):
 
 
 def _vao_cuoi(x):
-    return {r[0]: r[1] for r in x.db.execute("SELECT tai_khoan_id,MAX(luc) FROM nhat_ky WHERE viec='Đăng nhập' GROUP BY 1")}
+    """{tài khoản: lần đăng nhập gần nhất}. Mỗi người một lần tra chỉ mục nk_ai, không đọc hết Nhật ký."""
+    return {r[0]: r[1] for r in x.db.execute("SELECT id,(SELECT MAX(luc) FROM nhat_ky WHERE tai_khoan_id=t.id AND viec='Đăng nhập') l FROM tai_khoan t WHERE l IS NOT NULL")}
 
 
 def _tong(x, c):
@@ -260,6 +260,9 @@ def _tong(x, c):
                       'hay': [k for k, _ in sorted(hay.items(), key=lambda v: -v[1])[:3]], 'cuoi': c_, 'lau': c_ < moc_lau,
                       'nghi': (dt.date.fromisoformat(hom_nay()) - dt.date.fromisoformat(c_[:10])).days if c_ else None})
     nguoi.sort(key=lambda n: (-n['giay'], -n['lan'], not n['cuoi'], n['ten']))
+    mo_ = {t['id'] for t in tk}
+    ngoai = [r for r in so.values() if r['tk_id'] not in mo_]
+    khoa = {'nguoi': len(ngoai)} | {k: sum(r[k] for r in ngoai) for k in ('giay', 'lan', 'viec')}  # tài khoản đã khóa: danh sách cộng dòng này là đúng bằng ô tổng
     man = {}
     for r in c.execute(f'SELECT ma,man,tk_id,SUM(giay) giay,SUM(lan) lan FROM dung WHERE {dk} GROUP BY 1,2,3', a):
         m = man.setdefault(_goi_ten(r['ma'], r['man']), {'giay': 0, 'lan': 0, 'ai': set(), 'noi': set()})
@@ -278,6 +281,7 @@ def _tong(x, c):
     for r in c.execute(f"SELECT (CAST(strftime('%w',ngay) AS INTEGER)+6)%7 thu,gio,SUM(giay) giay FROM dung WHERE {dk} GROUP BY 1,2", a):
         luoi[r['thu']][r['gio']] = r['giay']
     return {'nguoi': nguoi, 'man': ds_man, 'chua': [{'ten': k, 'noi': v} for k, v in chua.items()], 'luoi': luoi,
+            'khoa': khoa,
             'so': {'giay': sum(r['giay'] for r in so.values()), 'lan': sum(r['lan'] for r in so.values()), 'viec': sum(r['viec'] for r in so.values()),
                    'nguoi': sum(1 for n in nguoi if n['lan'] or n['giay']), 'tk': len(nguoi)}}
 
@@ -301,27 +305,6 @@ def tong(x):
         return {**_tong(x, c), 'dang': list(dang.values()), 'bat_dau': c.execute('SELECT MIN(ngay) FROM dung').fetchone()[0], 'du_an': _du_an(x)}
     da = _ten_da(x)
     return _voi(lam)
-
-
-def _mang(ip, la_dt):
-    """Phần đầu địa chỉ, để so nơi mới. Điện thoại đổi địa chỉ liên tục khi dùng 4G nên so rộng hơn."""
-    if ':' in ip:
-        return ':'.join(ip.split(':')[:2 if la_dt else 3]) + ':'
-    return '.'.join(ip.split('.')[:2 if la_dt else 3]) + '.'
-
-
-def _nhan_la(x, c, r):
-    """Nhãn của một lượt truy cập: ngoài giờ, nơi 30 ngày trước đó chưa thấy. Người chưa có gì để so thì không gắn nơi mới."""
-    gio, kq = int(r['dau'][11:13]), []
-    if gio < SOM or gio >= MUON:
-        kq.append('ngoai_gio')
-    if r['ip']:
-        tu, truoc = lui_ngay(30, r['dau']), lui_ngay(10 / 1440, r['dau'])  # lần đăng nhập mở ra chính lượt này không tính là đã thấy
-        cu = {v[0] for v in c.execute('SELECT DISTINCT ip FROM phien WHERE tk_id=? AND dau<? AND cuoi>=?', (r['tk_id'], r['dau'], tu))}
-        cu |= {v[0][7:] for v in x.db.execute("SELECT DISTINCT chi_tiet FROM nhat_ky WHERE tai_khoan_id=? AND viec='Đăng nhập' AND chi_tiet LIKE 'Từ máy %' AND luc>=? AND luc<?", (r['tk_id'], tu, truoc))}
-        if cu and not any(i.startswith(_mang(r['ip'], r['dt'])) for i in cu):
-            kq.append('noi_moi')
-    return kq
 
 
 def _truy_cap(x, c, moi, bo, mot=None):
@@ -350,10 +333,10 @@ def _truy_cap(x, c, moi, bo, mot=None):
                    for r in x.db.execute(f'SELECT tai_khoan_id,luc,chi_tiet FROM nhat_ky WHERE {dk} ORDER BY luc DESC,id DESC LIMIT ? OFFSET ?', (*a, moi - len(ds), max(0, bo - n1)))]
     ten = {r['id']: dict(r) for r in x.db.execute('SELECT id,ten,anh,gioi FROM tai_khoan')}
     moc = lui_ngay(DANG / 1440)
-    for r in ds:
+    for r, la in zip(ds, sd_noi.nhan(x.db, c, ds)):
         t = ten.get(r['tk_id']) or {}
         r.pop('cac_ma', None)
-        r.update(ten=t.get('ten', 'Tài khoản đã xóa'), anh=t.get('anh', ''), gioi=t.get('gioi', ''), la=_nhan_la(x, c, r), dang=r['cuoi'] >= moc)
+        r.update(ten=t.get('ten', 'Tài khoản đã xóa'), anh=t.get('anh', ''), gioi=t.get('gioi', ''), la=la, dang=r['cuoi'] >= moc)
     return n1 + n2, ds
 
 
@@ -416,4 +399,5 @@ def excel(x):
                         ('Điện thoại' if r['dt'] else 'Máy tính') if r['id'] else '', r['may'], r['ip'], ', '.join(NHAN[k] for k in r['la'])] for r in ds], [20, 24, 13, 14, 12, 13, 16, 20, 22])
     d = _voi(lambda c: _tong(x, c))
     return xlsx(f'Nhân viên dùng CRM {ky}', [['Người', 'Vai trò', 'Dùng (phút)', 'Lượt mở', 'Số lần lưu', 'Hay dùng', 'Lần cuối']]
-                + [[n['ten'], n['vai'], _phut(n['giay']), n['lan'], n['viec'], ', '.join(n['hay']), n['cuoi'].replace('T', ' ')] for n in d['nguoi']], [24, 20, 13, 12, 12, 48, 20])
+                + [[n['ten'], n['vai'], _phut(n['giay']), n['lan'], n['viec'], ', '.join(n['hay']), n['cuoi'].replace('T', ' ')] for n in d['nguoi']]
+                + ([[f"Tài khoản đã khóa ({d['khoa']['nguoi']} người)", '', _phut(d['khoa']['giay']), d['khoa']['lan'], d['khoa']['viec'], '', '']] if d['khoa']['nguoi'] else []), [24, 20, 13, 12, 12, 48, 20])

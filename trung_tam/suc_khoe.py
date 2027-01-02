@@ -310,6 +310,8 @@ def _vong():
                     noi.don_may.thu_nho(t)
             if lan % 60 == 5 and not goi_thue.LA_KHACH and (m['ram'] or 0) < 80 and (1 <= dt.datetime.now().hour < 5 or not doc_kiem(c, 'ma')[0]):
                 _do_ma_nen()  # đọc cả bộ mã tốn gần 200 MB trong nửa phút: để đêm. Muốn có ngay thì bấm Kiểm lại
+            if lan == 1:
+                nho_san(c)
             lan += 1
             nen.nghi(NHIP)  # trả kết nối dữ liệu trong lúc ngủ
         except Exception:  # noqa: BLE001 - phần đo hỏng thì nghỉ rồi thử lại, không kéo theo phần mềm
@@ -372,9 +374,12 @@ def soi(x, c, toc, may):
     s = so_loi.mo()
     try:
         mo_, tai = s.execute("SELECT COUNT(*),COALESCE(SUM(tt='tai_phat'),0) FROM su_co WHERE tt IN('moi','tai_phat') AND muc='loi'").fetchone()
+        day = so_loi.day(s)
     finally:
         s.close()
     them('van_hanh', 'nguy' if tai else 'canh' if mo_ else 'tot', 'Lỗi phần mềm chưa sửa', f'{mo_} lỗi' + (f', {tai} lỗi đã sửa mà gặp lại' if tai else '') if mo_ else 'Không có', 'Mở Sổ lỗi, sửa lỗi nhiều người gặp trước.', 'so-loi')
+    if day:
+        them('van_hanh', 'canh', 'Sổ lỗi đã đầy', f'Đủ {so_loi.TOI_DA} lỗi khác nhau, lỗi mới không ghi vào được', 'Mở Sổ lỗi, xử lý các lỗi đang có. Lỗi quá 90 ngày không gặp lại thì tự bỏ.', 'so-loi')
     for muc, ten_, ct, lam in ket_noi_api.muc_kiem():
         them('van_hanh', muc, ten_, ct, lam)
 
@@ -528,8 +533,14 @@ def _cac_doan(c, tu, den):
     yield _cong_doan(c, ngay[-1] + 'U', den)
 
 
+def nho_san(c):
+    """Cộng sẵn số của các ngày đã qua, một phút sau khi mở máy. Không có lượt này thì người đầu tiên mở Sức khỏe, Hiệu năng, Cải tiến sau mỗi lần cập nhật phải chờ cộng cả tuần."""
+    for _ in _cac_doan(c, lui_ngay(NHO_NGAY)[:10], '9'):
+        pass
+
+
 def _toc(c, tu, den='9', dai=13):
-    """dai: theo_gio gộp theo giờ (13) hay theo ngày (10). lan, hong không tính tệp giao diện; tệp giao diện hỏng đếm riêng ở hong_tep."""
+    """dai: theo_gio gộp theo giờ (13) hay theo ngày (10). o: ô đếm cộng của mọi đường. o, lan, hong không tính tệp giao diện; tệp giao diện hỏng đếm riêng ở hong_tep."""
     ma, dg, gio = {}, {}, {}
     for theo_duong, theo_gio in _cac_doan(c, tu, den):
         for k, v in theo_duong.items():
@@ -543,7 +554,8 @@ def _toc(c, tu, den='9', dai=13):
     def gon(v):
         return dict(lan=v[0], tb=round(v[1] / v[0]), lau=round(v[2]), hong=v[3], p50=phan_vi(v[4], 50, v[2]), p95=phan_vi(v[4], 95, v[2]), tong=round(v[1]))
     hong = sum(v[3] for v in ma.values())
-    return dict(lan=sum(v[0] for v in ma.values()), hong=hong, hong_tep=sum(v[3] for v in dg.values()) - hong, theo_ma={k: gon(v) for k, v in sorted(ma.items())}, theo_gio={k: gon(v) for k, v in sorted(gio.items())},
+    o = reduce(_cong_o, (v[4] for v in ma.values()), [0] * (len(MOC) + 1))
+    return dict(lan=sum(v[0] for v in ma.values()), o=o, hong=hong, hong_tep=sum(v[3] for v in dg.values()) - hong, theo_ma={k: gon(v) for k, v in sorted(ma.items())}, theo_gio={k: gon(v) for k, v in sorted(gio.items())},
                 duong=sorted(({'ma': k[0], 'duong': k[1], **gon(v)} for k, v in dg.items()), key=lambda r: -r['tong']))
 
 

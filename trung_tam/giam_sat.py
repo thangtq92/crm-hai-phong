@@ -15,7 +15,7 @@ import ssl
 import threading
 import time
 
-from . import cai_dat_ht, du_an, goi_thue, nen, soi_tien_trinh, thong_bao
+from . import cai_dat_ht, du_an, goi_thue, kho_sao, nen, soi_tien_trinh, thong_bao
 from .nen import Loi, bay_gio, chuoi, lui_ngay, nhat_ky, route
 from .noi import nen_tep
 
@@ -254,8 +254,9 @@ def xet(c, m):
     tat = [d['ten'] for d in ds if d['bat'] and d['trang_thai'] != 'chay']
     if tat:
         kq['tat'] = ('nguy', f"{', '.join(tat)} đang không chạy", 'Người trong dự án chưa vào được.', 2)
-    elif _hong_web:
-        kq['web'] = ('nguy', 'Không mở được trang CRM', doc(c, 'web')[1].get('loi') or 'Trang trả lời chậm quá 10 giây hoặc báo lỗi.', 2)
+    loi_web = doc(c, 'web')[1] if _hong_web else {}
+    if _hong_web and not (tat and loi_web.get('ma') == 503):  # 503: trang vẫn mở được, chỉ báo có dự án dừng, đã nói ở dòng trên
+        kq['web'] = ('nguy', 'Không mở được trang CRM', loi_web.get('loi') or 'Trang trả lời chậm quá 10 giây hoặc báo lỗi.', 2)
     con = f"{m['them'].get('dia_con') or 0:g}".replace('.', ',')
     them('cpu', 'cpu', m['cpu'], f"CPU máy chủ đang dùng {m['cpu'] or 0:.0f}%", 'Mọi màn có thể mở chậm.')
     them('ram', 'ram', m['ram'], f"RAM máy chủ đang dùng {m['ram'] or 0:.0f}%", 'Hết RAM thì dự án có thể tự dừng.')
@@ -272,17 +273,33 @@ def xet(c, m):
     if het:
         n = (dt.date.fromisoformat(het) - dt.date.today()).days
         them('ssl', 'ssl', n, f'Chứng chỉ https còn {n} ngày', 'Hết hạn là không ai mở được CRM.')
-    for ma, r in doc(c, 'du_lieu')[1].items():
+    dl, khong_sao, bat = doc(c, 'du_lieu')[1], {}, {'trung-tam', *(d['ma'] for d in ds if d['bat'])}
+    for ma, r in dl.items():
         hong, gio = sk._sao_cua(ma, r)
         if hong:
             kq[f'hong-{ma}'] = ('nguy', f'{ten.get(ma, ma)}: {hong[0].lower()}{hong[1:]}', 'Dừng nhập liệu và gọi kỹ thuật ngay.', 2)
         elif gio and ma in ten:
             them(f'sao-{ma}', 'sao', gio, f'Sao lưu {ten[ma]} chưa chạy', f'Bản gần nhất từ {gio:.0f} giờ trước.')
+        elif ma in bat:
+            khong_sao[ma] = bool(r.get('sao'))
+    for ma in _mat_sao(c, khong_sao):
+        kq[f'sao-{ma}'] = ('nguy', f'{ten[ma]} chưa có bản sao lưu nào', 'Hỏng ổ là mất hết dữ liệu. Kiểm ổ đĩa còn chỗ, rồi mở lại dự án để nó tự sao lưu.', 2)
+    if ngoai := kho_sao.hong_lau():
+        kq['sao-ngoai'] = ('nguy', f'Sao lưu ra ngoài máy chủ hỏng {ngoai[0]} ngày liền', f'{ngoai[1]}. Mở Cài đặt hệ thống, mục Sao lưu, xử lý rồi bấm Sao lưu ngay.', 2)
     for noi, tep, vi in soi_khoa():
         kq[f'khoa-{noi}-{tep}'] = ('nguy', f'Tệp giữ khóa của {ten.get(noi, noi)} có vấn đề', f'{tep}: {vi}. Kết nối có thể dừng. Mở Kết nối và khóa bấm Thử, hỏng thì dán lại khóa.', 2)
     if _ma_sai:
         kq['ma'] = ('nguy', f'{len(_ma_sai)} tệp mã phần mềm bị sửa', 'Không qua cập nhật bản mới: ' + ', '.join(_ma_sai[:3]), 1)
     return kq, chua
+
+
+def _mat_sao(c, khong):
+    """Các nơi trong khong {mã: lần kiểm gần nhất từng thấy bản sao} phải báo vì không còn bản sao lưu nào. Nơi vừa mở trong ngày thì chưa báo: bản đầu tiên chưa kịp có."""
+    cu = doc(c, 'chua_sao')[1]
+    moi = {ma: cu[ma] if ma in cu else '' if tung else bay_gio() for ma, tung in khong.items()}  # '': từng có bản sao nay mất, báo ngay
+    if moi != cu:
+        luu(c, 'chua_sao', moi)
+    return [ma for ma, tu in moi.items() if tu < lui_ngay(1)]
 
 
 def _keu(k, tieu, ct, dau):

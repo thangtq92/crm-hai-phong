@@ -17,7 +17,7 @@ CRM đứng một buổi là cả đội không lên được đơn. Phần lớ
 | Vàng, [[Nên xem]] | Chưa ảnh hưởng, để lâu có thể thành chuyện | Nhắn người phụ trách kỹ thuật, xử lý trong tuần |
 | Đỏ, [[Cần xử lý ngay]] | Có thể sắp chậm, dừng hoặc không lưu được | Gọi người phụ trách kỹ thuật ngay |
 
-Chủ hệ thống nhận chuông khi có cảnh báo đỏ. Mức vàng chỉ hiện ở màn này, nên mỗi tuần mở xem một lần.
+Chủ hệ thống nhận chuông khi có cảnh báo đỏ, gồm cả khi một dự án không có bản sao lưu nào, hoặc sao lưu ra ngoài máy chủ hỏng {{trung_tam/kho_sao.py:HONG_LAU}} ngày liền. Mức vàng chỉ hiện ở màn này, nên mỗi tuần mở xem một lần.
 
 ## Đọc màn này trong một phút
 
@@ -299,7 +299,7 @@ Mỗi lần bấm, CRM xét nhiều nhất 100 lỗi. Nhiều hơn thì lọc t�
 
 Số lỗi phần mềm ở ô [[Chưa sửa]] khi xem tất cả dự án bằng số ở dòng Lỗi phần mềm chưa sửa của Sức khỏe hệ thống. Nhiều lỗi quá thì danh sách hiện 500 dòng cần xem trước và ghi rõ tổng số lỗi.
 
-Lỗi được giữ {{trung_tam/so_loi.py:GIU}} ngày. Lỗi đã sửa mà gặp lại thì tự quay về danh sách chưa sửa.
+Lỗi được giữ {{trung_tam/so_loi.py:GIU}} ngày. Lỗi đã sửa mà gặp lại thì tự quay về danh sách chưa sửa. Đầu danh sách ghi [[Sổ lỗi đã đầy]] khi đủ {{trung_tam/so_loi.py:TOI_DA}} lỗi khác nhau: lỗi mới không ghi vào được nữa, báo người phụ trách kỹ thuật.
 
 :::luu-y
 Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc mấy giờ, có ai khác bị không. Ba câu này đủ để tìm đúng dòng trong Sổ lỗi.

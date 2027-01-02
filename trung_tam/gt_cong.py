@@ -25,7 +25,7 @@ def tong(p, q):
     """?thang= : doanh số, hoa hồng của tháng thu tiền đó, bỏ trống là từ đầu tới nay."""
     d, m = nen.db(), G.muc(nen.db(), nen.hom_nay())
     t = T.tong(d, *_loc(p, q))
-    return {'ten': p['ten'], 'hd': {'so': p['so_hd'], 'ngay_ky': p['ngay_ky'], 'tt': p['tt_hd'], 'ten_tt': G.HD[p['tt_hd']]}, 'muc': m, 'so': {k: t[k] for k in ('doanh_so', 'hoa_hong', 'thue', 'thuc_nhan', 'da_tra', 'con_lai')},
+    return {'ten': p['ten'], 'hd': {'so': p['so_hd'], 'ngay_ky': p['ngay_ky'], 'tt': p['tt_hd'], 'ngay_het': p['ngay_het'], 'ten_tt': G.HD[p['tt_hd']]}, 'muc': m, 'so': {k: t[k] for k in ('doanh_so', 'hoa_hong', 'thue', 'thuc_nhan', 'da_tra', 'con_lai', 'khong_tinh')},
             'khach': d.execute('SELECT COUNT(*) FROM gt_khach WHERE dt_id=?', (p['id'],)).fetchone()[0], 'thang': [r[0] for r in d.execute('SELECT DISTINCT substr(ngay,1,7) t FROM gt_khoan WHERE dt_id=? ORDER BY t DESC LIMIT 60', (p['id'],))]}
 
 
@@ -36,8 +36,8 @@ def khach(p, q):
     loc, tl = f'FROM gt_khach k WHERE k.dt_id=? {co}', (p['id'], *(ts if co else ()))
     ds = rows(d.execute(f'SELECT k.id,k.ten,k.ngay {loc} ORDER BY k.ngay DESC,k.id DESC LIMIT ? OFFSET ?', (*tl, MOI, (trang - 1) * MOI)))
     khoan = {}
-    for r in rows(d.execute(f"SELECT n.khach_id,n.loai,n.ngay,n.truoc_vat,n.ty_le,n.hoa_hong,n.thue,n.thuc_nhan,n.tt,n.tra_ngay FROM gt_khoan n WHERE {dk} AND n.khach_id IN({','.join('?' * len(ds))}) ORDER BY n.ngay,n.id", (*ts, *(k['id'] for k in ds)))):
-        khoan.setdefault(r.pop('khach_id'), []).append(r | {'ten_loai': T.LOAI[r['loai']], 'ten_tt': T.TT[r['tt']]})
+    for r in rows(d.execute(f"SELECT n.khach_id,n.loai,n.ngay,n.truoc_vat,n.ty_le,n.hoa_hong,n.thue,n.thuc_nhan,n.tt,n.tra_ngay,{G.KHONG_TINH} kt FROM gt_khoan n WHERE {dk} AND n.khach_id IN({','.join('?' * len(ds))}) ORDER BY n.ngay,n.id", (*ts, *(k['id'] for k in ds)))):
+        khoan.setdefault(r.pop('khach_id'), []).append(r | {'ten_loai': T.LOAI[r['loai']], 'ten_tt': T.KHONG if r.pop('kt') else T.TT[r['tt']]})
     return {'moi': MOI, 'trang': trang, 'tong': d.execute('SELECT COUNT(*) ' + loc, tl).fetchone()[0], 'ds': [{'ten': k['ten'], 'ngay': k['ngay'], 'khoan': khoan.get(k['id'], [])} for k in ds]}
 
 

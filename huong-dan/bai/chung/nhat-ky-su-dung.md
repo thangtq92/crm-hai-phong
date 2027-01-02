@@ -27,6 +27,8 @@ cuoi | [[Lần cuối]] | Quá {{trung_tam/su_dung.py:LAU}} ngày chưa dùng th
 xuat | [[Xuất Excel]] | Tải bảng về để họp hoặc lưu lại.
 :::
 
+Người đã khóa tài khoản không nằm trong bảng. Dòng [[Tài khoản đã khóa]] ngay dưới bảng ghi giờ dùng của họ, cộng với bảng là đúng bằng ô tổng.
+
 Cũng ở thẻ này có tính năng nào dùng nhiều, giờ nào hay dùng, tính năng chưa ai mở, và khung [[Ít vào gần đây]] gom sẵn những người lâu chưa dùng để bạn hỏi thăm trước.
 
 :::vi-du
@@ -49,7 +51,7 @@ may | [[Thiết bị]] | Máy tính hay điện thoại.
 la | [[Nơi mới]] | Người đó chưa vào từ mạng này trong 30 ngày trước.
 :::
 
-[[Ngoài giờ]] là vào trước {{trung_tam/su_dung.py:SOM}}:00 hoặc từ {{trung_tam/su_dung.py:MUON}}:00. Một nhãn riêng lẻ thường không sao, ví dụ nhân viên về quê. Gặp cả hai nhãn cùng lúc thì hỏi người đó. Không phải họ thì [đặt lại mật khẩu](tai-khoan-du-an) ngay.
+[[Ngoài giờ]] là vào trước {{trung_tam/sd_noi.py:SOM}}:00 hoặc từ {{trung_tam/sd_noi.py:MUON}}:00. Một nhãn riêng lẻ thường không sao, ví dụ nhân viên về quê. Gặp cả hai nhãn cùng lúc thì hỏi người đó. Không phải họ thì [đặt lại mật khẩu](tai-khoan-du-an) ngay.
 
 ## Có ai mở hoặc xuất quá nhiều không
 

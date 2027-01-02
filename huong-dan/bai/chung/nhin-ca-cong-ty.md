@@ -193,7 +193,7 @@ Màn **Văn phòng Agent** nằm đầu nhóm **Phòng AI** trong menu Quản tr
 5. Bấm tên một phòng ở hàng nút dưới hình để chỉ xem phòng đó, bấm [[Cả văn phòng]] để xem lại tất cả.
 6. Bấm [[Bối cảnh]] để đổi cảnh, có đủ các cảnh như màn Văn phòng. Hai màn nhớ cảnh riêng.
 
-Danh sách đủ mọi agent nằm ngay dưới hình, máy không vẽ được hình vẫn đọc được. Agent ghi **Chưa nạp vào dự án** hay **Đang tắt** thì chưa nhận việc được, bấm [[Mở phòng]] để bật.
+Danh sách đủ mọi agent nằm ngay dưới hình, máy không vẽ được hình vẫn đọc được. Agent ghi **Chưa nạp vào dự án** hay **Đang tắt** thì chưa nhận việc được, bấm [[Mở phòng]] để bật. Màn ghi bạn không có quyền xem tình trạng của đội agent thì vẫn mở được các phòng bên dưới, cần xem thì hỏi Chủ hệ thống.
 - [[Bảng số]] là cùng số liệu đó ở dạng bảng. [[Nguồn số]] nói rõ từng số lấy từ đâu.
 
 :::luu-y

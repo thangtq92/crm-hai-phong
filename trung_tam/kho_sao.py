@@ -27,6 +27,7 @@ API = os.environ.get('HP_GOOGLE_API') or 'https://www.googleapis.com'
 TOKEN = os.environ.get('HP_GOOGLE_TOKEN') or 'https://oauth2.googleapis.com/token'
 THU_MUC = 'CRM - Sao lưu mã hóa'
 GIU_NGAY, GIU_TUAN, GIU_THANG = 14, 8, 12  # chưa nối Drive: số bản ngày, bản tuần trên máy; trên Drive: số bản đầu tháng
+HONG_LAU = 2  # ngày: sao lưu hỏng liền quá mức này thì kêu chuông Chủ hệ thống (giam_sat.xet)
 MOI = 3 * 86400  # giây: lần gửi gần nhất cũ hơn thế thì không dọn nữa
 _TT = os.path.join(nen.DU_LIEU, 'trung-tam')
 KHOA, QUYEN, SO = (os.path.join(_TT, t) for t in ('khoa-sao-luu.pem', 'bi-mat-drive.json', 'kho-sao.json'))
@@ -304,6 +305,15 @@ def gui(so, giu_drive):
     so['drive'] = {'so': len(ds), 'byte': sum(int(f.get('size') or 0) for f in ds), 'goi': sum(f['name'].startswith('crm-') for f in ds)}
 
 
+def hong_lau(ngay=HONG_LAU):
+    """(số ngày hỏng liền, câu lỗi) khi sao lưu hỏng quá `ngay` ngày chưa lượt nào xong, không thì None."""
+    so = doc(SO)
+    if not so.get('loi') or not so.get('hong_tu'):
+        return None
+    n = (dt.datetime.now() - dt.datetime.fromisoformat(so['hong_tu'])).total_seconds() / 86400
+    return (int(n), so['loi'].rstrip('.')) if n >= ngay else None
+
+
 def main(giu_may, giu_drive):
     so = doc(SO) | {'chay': dt.datetime.now().isoformat(timespec='seconds')}
     for t in glob.glob(os.path.join(_TT, 'tam-sao-*')):  # sót lại nếu lần trước bị tắt giữa chừng
@@ -322,6 +332,7 @@ def main(giu_may, giu_drive):
     except Exception:  # lỗi gì cũng phải ghi lại, không thì lịch chạy lại mỗi phút
         logging.exception('Kho sao lưu')
         so['loi'] = 'Sao lưu gặp lỗi lạ, chưa xóa bản nào ở bước bị lỗi. Báo người phụ trách phần mềm'
+    so['hong_tu'] = so['loi'] and (so.get('hong_tu') or so['chay'])  # lúc bắt đầu hỏng liền, xong một lượt thì xóa
     ghi(SO, so)
     return 1 if so['loi'] else 0
 

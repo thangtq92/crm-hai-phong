@@ -13,7 +13,7 @@ tiep: khach-thue-phan-mem, cong-doi-tac
 Thêm đối tác | Tên, số hợp đồng cộng tác viên
 Gắn khách | Mỗi khách một đối tác
 Ghi khoản thu | Chỉ khi tiền đã về
-Duyệt | Khi hợp đồng đang hiệu lực
+Duyệt | Khi hợp đồng bao được khoản đó
 Trả | Tự chuyển tiền, rồi ghi ngày trả
 :::
 
@@ -71,7 +71,21 @@ tai | [[Tải Excel]] | Bảng của một tháng cho kế toán.
 2. Chuyển tiền cho đối tác như bình thường. CRM không chuyển tiền.
 3. Tích lại các khoản đó, bấm [[Ghi đã trả]], chọn ngày trả.
 
+Người ghi hoặc duyệt một khoản thì không tự ghi đã trả khoản đó. Một Chủ hệ thống khác bấm giúp, màn ghi sẵn tên người bấm được. Công ty chỉ có một Chủ hệ thống, hoặc mọi Chủ hệ thống đều đã ghi hay duyệt khoản đó, thì vẫn tự bấm được và nhật ký ghi rõ lý do.
+
 Bấm nhầm thì tích lại khoản đó, bấm [[Bỏ duyệt]] hoặc [[Bỏ ghi đã trả]]. Lần bấm nào cũng có trong nhật ký.
+
+## Đối tác thôi hợp tác
+
+Sửa hồ sơ đối tác, chọn [[Đã chấm dứt]] và điền [[Ngày chấm dứt]].
+
+- Khoản thu tới hết ngày chấm dứt: vẫn duyệt, vẫn trả như thường.
+- Khoản thu sau ngày đó: không tính. CRM không cho ghi thêm. Khoản đã lỡ ghi thì hiện [[Không tính]], không nằm trong số còn lại chưa trả.
+- Khách lấy lại tiền của khoản cũ: vẫn ghi hoàn và trừ như bình thường.
+
+:::vi-du
+Hợp đồng chấm dứt ngày 20. Khoản thu ngày 15 vẫn duyệt, vẫn trả. Khoản thu ngày 25 không tính.
+:::
 
 ## Khách lấy lại tiền
 
@@ -106,8 +120,9 @@ Trang này dùng chung [cổng đối tác](cong-doi-tac), đang tắt thì chư
 
 ## Hay gặp
 
-- **Không duyệt được.** Hợp đồng của đối tác chưa ở tình trạng [[Đang hiệu lực]]. Sửa hồ sơ đối tác trước.
+- **Không duyệt được.** Hợp đồng của đối tác chưa ký hoặc đang tạm dừng, hoặc đã chấm dứt mà chưa ghi ngày. Sửa hồ sơ đối tác trước.
 - **Không ghi trả được.** Khoản đó có hoàn tiền chưa trừ. Duyệt khoản hoàn rồi tích cả hai.
+- **Hai đối tác trùng tên.** Ô chọn có thêm số hợp đồng sau tên. CRM tính tiền riêng từng người.
 - **CRM báo số phiếu đã ghi.** Tìm số đó ở tab [[Hoa hồng]] trước khi ghi thêm.
 
 :::do
