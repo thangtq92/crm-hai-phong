@@ -576,7 +576,7 @@
  },
  "mot-ngay-voi-crm": {
   "loi/web/js/chuc-nang.js": "5ed001f83f35",
-  "trung_tam/tim_chuc_nang.py": "5f8003832758",
+  "trung_tam/tim_chuc_nang.py": "437848b72cf4",
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "5b627af4004b",
   "loi/web/js/tro-ly.js": "03dc867064cc",
@@ -796,7 +796,7 @@
   "loi/crm/quyen.py": "fab54d5bd124"
  },
  "suc-khoe-he-thong": {
-  "trung_tam/web/js/pl-chi-phi.js": "6d223266b0b6",
+  "trung_tam/web/js/pl-chi-phi.js": "966e3b7e11d1",
   "trung_tam/chi_phi.py": "2f426b912951",
   "trung_tam/chi_phi_dem.py": "44a4133eac83",
   "trung_tam/web/js/cau-truc-tinh-nang.js": "eeb47507ec22",

@@ -7,6 +7,8 @@ const cphTien = (chu, ten) => {
   if (!/^(\d{1,11}|\d{1,3}(\.\d{3})+)$/.test(s)) throw new Error(`${ten} chưa đúng. Nhập số đồng nguyên, ví dụ 5000000 hoặc 5.000.000`);
   return Number(s.replaceAll('.', ''));
 };
+/* Lúc hộp vừa mở, các ô còn khóa nên trình duyệt để con trỏ ở nút Đóng. Nạp xong thì đưa vào ô Tiền AI; người dùng đang đứng ở ô khác thì để yên, máy cảm ứng thì không bật bàn phím */
+const cphVaoO = o => { if (!camUng() && (!document.activeElement || document.activeElement.matches('body, dialog, [data-dong], .nut-hd'))) o.focus({ preventScroll: true }); };
 const veChiPhi = async (el, q) => {
   const d = await api.get(CPH, { trang: q.trang || 1, moi: q.moi || 12 }), ten = t => `${+t.slice(5)}/${t.slice(0, 4)}`, tien = v => v == null ? html`<span class="mo">${CPH_TRONG}</span>` : fmt.tien(v), so = v => v == null ? html`<span class="mo">${CPH_TRONG}</span>` : fmt.so(v), ng = d.nguon;
   const gan = d.dau, di = o => App.diToi('phong-lap-trinh', Object.fromEntries(Object.entries({ the: 'chi-phi', trang: q.trang, moi: q.moi, ...o }).filter(([, v]) => v)));
@@ -28,7 +30,7 @@ const veChiPhi = async (el, q) => {
     const nap = async f => {
       const n = ++luot, t = th || $('[name=thang]', f).value, cac = ['ai', 'github', 'ghi_chu'].map(k => $(`[name=${k}]`, f)), bao = $('[data-cph-nap]', f); dang = null; for (const i of cac) { i.disabled = true; i.value = ''; } bao.textContent = t ? 'Đang nạp số đang có...' : 'Chọn tháng trước';
       if (!t) return;
-      try { const r = (await api.get(CPH, { thang: t })).thang; if (n !== luot) return; cac[0].value = r.ai == null ? '' : fmt.so(r.ai); cac[1].value = r.github == null ? '' : fmt.so(r.github); cac[2].value = r.ghi_chu; for (const i of cac) i.disabled = false; dang = r; bao.textContent = r.phien ? 'Tháng này đã có số, bạn đang sửa số cũ.' : 'Tháng này chưa nhập.'; }
+      try { const r = (await api.get(CPH, { thang: t })).thang; if (n !== luot) return; cac[0].value = r.ai == null ? '' : fmt.so(r.ai); cac[1].value = r.github == null ? '' : fmt.so(r.github); cac[2].value = r.ghi_chu; for (const i of cac) i.disabled = false; dang = r; bao.textContent = r.phien ? 'Tháng này đã có số, bạn đang sửa số cũ.' : 'Tháng này chưa nhập.'; cphVaoO(cac[0]); }
       catch (e) { if (n === luot) bao.textContent = `Chưa nạp được số đang có: ${e.message}`; }
     };
     App.modal({ tieuDe: th ? `Hóa đơn tháng ${ten(th)}` : 'Nhập hóa đơn', rong: 'nho', than: html`<div class="cph-o">${th ? '' : o('Tháng', html`<input type="month" name="thang" required min="${d.som}" max="${d.nay}" value="${(d.ds.find(r => !r.phien) || d.ds[0]).thang}">`)}
