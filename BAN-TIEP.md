@@ -102,6 +102,7 @@ Cần hỏi: có. Riêng 13.3: chỉ đổi cách bày và câu chữ ở hai m�
 - Lối cho phiên Claude vào CRM chỉ lấy lệnh và nộp bài của Trợ lý ở đúng dự án có khóa. Khóa dùng 90 ngày, bỏ khóa là đóng ngay.
 
 **Đã sửa lỗi**
+- Hướng dẫn gắn khóa CRM vào Claude: chỉ đúng chỗ mở cài đặt, và nói rõ cách thêm khóa thứ hai mà không làm mất khóa đang dùng. [màn: khoa-ket-noi, so-yeu-cau, phong-lap-trinh; dự án: trung-tam]
 - Bật đẩy đơn: hai người cùng bật thì người sau được báo kho nào đang dùng, không còn im lặng. [màn: don; dự án: an-cung, msmile, thezela]
 - Bật đẩy đơn: bấm Để sau khi đang gửi hoặc mất mạng thì màn tự hỏi lại đã bật hay chưa, rồi mở phiếu lên đơn. [màn: don; dự án: an-cung, msmile, thezela]
 - Mất mạng sau khi bấm Giao cho đội thì màn hỏi lại trạng thái thật, không báo nhầm là chưa giao. [màn: so-yeu-cau; dự án: trung-tam]

@@ -354,8 +354,8 @@
   "goc": "Claude chỉ cho một bí mật mỗi địa chỉ. Không xem danh sách khóa của môi trường trước khi mở biểu mẫu",
   "lam": "Địa chỉ đã có khóa thì không mở biểu mẫu từ phiên. Nhờ chủ tài khoản bấm bút chì ở địa chỉ đó, Thêm tiêu đề, dán lại đủ mọi khóa vì giá trị cũ bị xóa trống, rồi thử lại mọi khóa",
   "chan": {
-   "loai": "quy_tac",
-   "noi": "trung_tam/kinh_nghiem"
+   "loai": "kiem",
+   "noi": "trung_tam/kiem/khoa_noi_dung_kiem.py"
   },
   "tu": [
    "Network secrets",
@@ -368,7 +368,8 @@
    "2027-01-02"
   ],
   "so": [
-   "lc-0201-gan-khoa-xem"
+   "lc-0201-gan-khoa-xem",
+   "lc-0201-sua-huong-dan-khoa"
   ]
  }
 ]
