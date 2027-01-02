@@ -122,7 +122,7 @@ Xem mục [[3 ngày tới]] để biết mai có đông không. Trưởng nhóm 
 Khối [[Cần bạn quyết]] nằm sẵn ở cột bên phải trên máy tính. Màn hẹp hoặc điện thoại thì bấm nút cùng tên để mở. Trả lời sớm thì sale không phải để khách chờ.
 
 :::hinh ban-quyet Mọi việc đang chờ quản lý, gom một chỗ
-so | Phiếu xin giảm giá | Số tiền, lý do, tên sale và khách đã mua mấy đơn.
+so | Phiếu xin giảm giá, thu thiếu | Số tiền, lý do, tên sale và khách đã mua mấy đơn. Đơn đổi hàng thu thiếu cũng nằm ở đây.
 nut | [[Từ chối]], [[Đồng ý]] | Chạm một lần là sale nhận được trả lời.
 giao | [[Giao khách]] | Khách chưa có ai phụ trách. Giao ngay kẻo không ai gọi.
 don | [[Đang dồn việc quá hạn]] | Ai đang trễ nhiều. Hỏi xem cần san bớt việc không.

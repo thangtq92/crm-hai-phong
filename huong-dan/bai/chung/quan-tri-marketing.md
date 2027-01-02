@@ -221,7 +221,7 @@ muc | Đánh giá | Đúng tiến độ, hơi chậm hay chậm.
 dong | Một chỉ số | Bấm để xem biểu đồ từng tuần và 6 tháng gần đây.
 :::
 
-Tháng đầu bấm [[Lấy bộ có sẵn]] để có 8 chỉ số hay dùng, tháng sau bấm [[Chép tháng trước]]. Số bài đăng đúng hẹn CRM tự đếm từ Lịch nội dung. Xem quý, năm và gắn chỉ số với hợp đồng thì đọc [Chỉ số theo tuần, tháng, quý, năm](chi-so-cac-ky).
+Tháng đầu bấm [[Lấy bộ có sẵn]] để có 8 chỉ số hay dùng, tháng sau bấm [[Chép tháng trước]]. Nhập số tuần thì CRM chỉ lưu ô bạn đổi. Ô nào có người vừa đổi trước bạn thì CRM báo và chưa lưu ô nào, mở lại để xem số mới. Số bài đăng đúng hẹn CRM tự đếm từ Lịch nội dung. Xem quý, năm và gắn chỉ số với hợp đồng thì đọc [Chỉ số theo tuần, tháng, quý, năm](chi-so-cac-ky).
 
 | Cách tính | Dùng cho |
 |---|---|
