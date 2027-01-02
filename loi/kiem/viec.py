@@ -43,6 +43,8 @@ def kiem(t):
     k = man(s1, kind='goi')
     ok('lọc loại: danh sách theo loại, đếm theo loại vẫn toàn bộ', k['tong'] == len(k['ds']) == 3 and k['so'] == d['so'] and k['uu'] == {'den_gio': 1, 'qua_han': 1, 'hom_nay': 1})
     ok('mục, loại lạ báo lỗi', s1.get('viec', muc='x')[0] == 400 and s1.get('viec', muc='can_lam', kind='x')[0] == 400)
+    from crm import du_an, nhom_khach
+    ok('nhóm khách: dự án không khai thì dữ liệu như cũ, mã lạ báo lỗi', ('nhom_kh' in d) == bool(du_an.luat() and nhom_khach.NHOM) == ('nhom_kh' in d['ds'][0]) and s1.get('viec', muc='can_lam', nhom='x')[0] == 400, list(d))
     ok('phân trang kiểu thường', (lambda r: r['tong'] == 6 and len(r['ds']) == 2)(s1.get('viec', trang=3, moi_trang=2)[1]))
 
     # Sự cố lên trước quá hạn, nặng trước nhẹ
