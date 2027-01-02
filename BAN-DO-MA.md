@@ -52,6 +52,7 @@ Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
 | Vận hành đội, lời khai và bằng chứng | `trung_tam/van_hanh.py`, `trung_tam/web/js/van-hanh.js` | `trung_tam/kiem/van_hanh_kiem.py` |
 | Sổ yêu cầu, duyệt việc | `trung_tam/so_yeu_cau.py`, `trung_tam/yc_duyet.py`, `trung_tam/yc_giao_doi.py`, `trung_tam/yc_tu_giao.py`, `trung_tam/yc_nhan.py`, `trung_tam/yc_quyet.py` | `trung_tam/kiem/so_yeu_cau_kiem.py`, `trung_tam/kiem/yc_duyet_kiem.py`, `trung_tam/kiem/yc_giao_doi_kiem.py`, `trung_tam/kiem/yc_tu_giao_kiem.py`, `trung_tam/kiem/yc_nhan_kiem.py`, `trung_tam/kiem/yc_nhan_tre_kiem.py`, `trung_tam/kiem/yc_nhan_tu_giao_kiem.py`, `trung_tam/kiem/yc_quyet_kiem.py` |
 | Sức khỏe hệ thống, Sổ lỗi | `trung_tam/suc_khoe.py`, `trung_tam/so_loi.py` | `trung_tam/kiem/suc_khoe_kiem.py`, `trung_tam/kiem/so_loi_kiem.py` |
+| Số liệu, kiểm tra dữ liệu ở Quản trị | `trung_tam/kiem_so.py`, `trung_tam/kiem_so_phep.py`, `trung_tam/kiem_so_khop.py`, `trung_tam/kiem_so_viec.py` | `trung_tam/kiem/kiem_so_kiem.py`, `trung_tam/kiem/kiem_so_khop_kiem.py` |
 | Khách thuê, đối tác | `trung_tam/khach_thue.py`, `trung_tam/doi_tac.py` | `trung_tam/kiem/khach_thue_kiem.py`, `trung_tam/kiem/doi_tac_kiem.py` |
 | Sơ cứu, thử khôi phục khách thuê | `trung_tam/so_cuu.py`, `trung_tam/khach_ds.py` | `trung_tam/kiem/so_cuu_kiem.py`, `trung_tam/kiem/thu_khoi_phuc_kiem.py`, `trung_tam/kiem/khach_ds_kiem.py` |
 | Tải trọn dữ liệu khi công ty rời đi | `trung_tam/goi_roi_di.py`, `loi/crm/goi_ra.py` | `trung_tam/kiem/goi_roi_di_kiem.py` |
