@@ -1,18 +1,36 @@
-# 14.10: nhóm chat các đội AI giao việc cho người thật, người đó bấm nhận mới tính là đã giao, sửa hộp Đổi hàng Msmile không mở được
+# 15.0: số liệu và duyệt chặt hơn: một luật đúng hạn, khách mua lại theo ngày, hai người duyệt tiền và giá, nghỉ việc tự khóa, hợp đồng đang chia mà sửa thì về nội bộ
 
-Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
+Cần hỏi: có. Bản này đổi cách tính lương ngày lễ, tiền đối tác, quyền duyệt và quyền chia hợp đồng. Không khai dự án mới, không mở cổng mới.
 
 **Cập nhật**
-- Nhóm chat của bốn đội AI: việc cần người làm được giao cho đúng người phụ trách của dự án đó, tin nêu dự án, việc gì, số đo lúc nào. Người đó bấm Tôi nhận thì mới tính là đã giao, không nhận được thì bấm trả lại kèm lý do. [màn: chat-nb; dự án: tat-ca]
-- Chủ hệ thống chọn người phụ trách cho từng đội, từng dự án ở Phòng Công nghệ, thẻ Báo cáo đội AI. Đổi người lúc nào cũng được, người mới nhận chuông ngay. [màn: phong-lap-trinh; dự án: trung-tam]
-- Mỗi người chỉ có một dòng chuông cho các việc đang chờ mình nhận, bấm vào là mở đúng việc mới nhất. [màn: chat-nb; dự án: tat-ca]
+- Việc tính đúng hạn theo hạn giao ban đầu và ngày nộp. Lùi hạn thì phiếu ghi số lần lùi, mọi màn dùng chung một cách tính. [màn: muc-tieu; dự án: trung-tam]
+- Điểm nhân sự từ tháng 01/2027 tính theo hạn ban đầu, bỏ việc tự giao cho mình. Kỳ cũ giữ nguyên. [màn: nhan-su; dự án: trung-tam]
+- Làm thêm ngày lễ trùng ngày nghỉ tuần được 300% sau khi kế toán xác nhận, chưa xác nhận thì 200%. Tháng đã chốt không đổi. [màn: nhan-su; dự án: trung-tam]
+- Nhân sự sửa giờ ca của chính mình thì Chủ hệ thống duyệt. [màn: nhan-su; dự án: trung-tam]
+- Ngày nghỉ việc đã tới thì Chủ hệ thống nhận báo, 24 giờ sau tài khoản tự khóa. [màn: nhan-su; dự án: trung-tam]
+- Trả hoa hồng đối tác cần người thứ hai xác nhận. Đối tác chấm dứt vẫn được trả khoản có trước ngày chấm dứt. [màn: gioi-thieu; dự án: trung-tam]
+- Giá, phiếu nhập kho do một người lập, người khác duyệt. Giá cũ vẫn bán tới khi giá mới được duyệt. [màn: san-pham; dự án: tat-ca]
+- Đổi hàng mà thu thiếu tiền chênh thì phải ghi lý do và chờ duyệt. [màn: don; dự án: msmile]
+- Msmile: đơn chờ xác nhận chuyển khoản có dòng riêng, không nằm trong Cần thu. [màn: don; dự án: msmile]
+- Giám đốc Msmile xem được mẫu quảng cáo. [màn: phan-tich; dự án: msmile]
+- Sửa ngân sách camp đã duyệt thì phải duyệt lại. Người làm video không tự duyệt video của mình. [màn: phan-tich; dự án: msmile]
+- Người bán đã khóa thì khách mới từ POS Cake về người nhận bàn giao, đơn vẫn đứng tên người bán. [màn: khach; dự án: tat-ca]
+- Hợp đồng, điều khoản đang cho khách xem mà sửa thì về nội bộ, người chia nhận chuông để xem lại. Chỉ người xem được giá trị mới chia hợp đồng. [màn: hop-dong; dự án: vinalift, eia]
+- Báo cáo tuần cho khách chỉ lấy số của tháng đã duyệt. [màn: bao-cao; dự án: vinalift, eia]
 
 **Đã sửa lỗi**
-- Msmile: bấm Đổi hàng ở đơn đã giao thì hộp không mở được, có từ bản thêm ô Chênh lệch giảm giá. [màn: don; dự án: msmile]
-- Nhóm chat các đội AI nhắn việc chung chung, ghi đang làm mà không có ai nhận. [màn: chat-nb; dự án: tat-ca]
-- Hai bài hướng dẫn nhắc thẳng tên một dự án.
+- Khách mua lại đếm theo ngày: hai đơn cùng ngày là một lần mua, ở mọi màn và báo cáo. Số khách mua lại, doanh thu mua lại có thể giảm so với trước. [màn: bao-cao; dự án: tat-ca]
+- Mã hàng chưa đủ số nhập, xuất thì tồn kho ghi Chưa có số, không đoán. [màn: pos-kho; dự án: tat-ca]
+- Gói chỉ có Chat: người nhận mở, nhận, báo xong được việc giao trong chat.
+- AI hỏng ngay lúc nối thì không trừ lượt.
+- Hơn một trăm lỗi khác về khách, đơn, kho, công, lương, việc, thông báo, quảng cáo, hợp đồng tìm thấy khi rà từng chức năng.
 
 **Lỗi phát hiện, chưa sửa**
+- Quản lý dự án vẫn tự duyệt được video, kịch bản do mình làm. Chuyển video cho người khác rồi tự duyệt cũng chưa chặn.
+- Đổi tiền thẳng trên Facebook, đổi đơn thẳng trên POS Cake thì CRM chỉ thấy sau, không chặn được.
+- Chia lại khách chỉ làm được với tài khoản đã khóa.
+- Người rời nhóm chat rồi vào lại thì đọc được cả lời nhắn lúc vắng mặt.
+- Đơn trả một phần bên POS Cake chưa trừ doanh số, chưa khóa số tháng cũ. Hai phần này nằm ở bản tiền đơn hàng, làm sau.
 - Nhóm chat: ba loại tin Việc ngày, Điểm việc, Tổng kết không ẩn lại tên dự án khi có người mới vào nhóm. Tin cũ quá 30 ngày cũng vậy.
 - Nhóm chat: người bị chuyển việc đi khi chưa bấm nhận thì không có chuông riêng, dòng chờ nhận của họ tự hết.
 - Việc hôm nay Msmile: khách vừa nhận hàng đổi mà đơn gốc đã quá 30 ngày thì vẫn nằm ở Khách cũ chăm lại, vì CRM không tính đơn Đổi là lần mua mới.
@@ -20,12 +38,14 @@ Cần hỏi: không. Không đổi giá, lương, quyền, khai báo dự án, k
 - Số liệu: việc hôm nay đã loại, số khớp lại rồi lệch lần nữa trước khi máy kịp so ngày đó thì không ra việc mới.
 - Bài sửa theo lời khách: màn duyệt trong dự án có nhắc, phiếu duyệt mở từ Trung tâm chưa nhắc.
 - Hai người cùng ghi khó khăn, giải pháp của một hạng mục trong cùng một giây thì người sau có thể đè người trước.
-- Gói Cơ bản giao việc trong chat thì người nhận không mở được chi tiết. Cũng đang chờ bạn nhận.
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 - Quảng cáo: camp có nhiều đơn của khách thuộc camp khác mà số đơn chưa vượt số khách thì giá một khách vẫn có thể cao hơn thật.
 - Đơn hàng trên điện thoại: số đơn ở đầu màn của nhân viên đếm theo người bán, chưa ghi rõ, nên khác số ở nút Tất cả.
 
 **Nguy cơ còn lại**
+- Lương ngày lễ, hai người duyệt, tự khóa người nghỉ việc mới thử bằng dữ liệu dựng. Lên rồi cần xem bảng lương tháng đang mở trước khi duyệt.
+- Người đã khóa trước bản này chưa có người nhận bàn giao, nên hội thoại và khách của họ để trống tới khi quản lý chọn.
+- Đối tác đã chấm dứt từ trước chưa có ngày chấm dứt, cần điền thì khoản cuối mới tính đúng.
 - Nhóm chat giao người thật mới thử bằng dữ liệu dựng. Lên rồi cần chọn người phụ trách cho từng đội, từng dự án. Chưa chọn thì mỗi ngày nhóm chỉ có một tin đếm số việc.
 - Phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng là ước tính của công ty trên doanh thu quảng cáo, CRM chưa có mức hoa hồng của từng sale.
 - Kỳ này của Msmile ở Dashboard so với số ngày liền trước, chưa so với cùng đoạn của kỳ trước.

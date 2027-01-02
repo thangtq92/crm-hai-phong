@@ -31,11 +31,11 @@
    ],
    "vi_du": "Đơn 1.000.000đ cọc 300.000đ thì Cần thu còn 700.000đ"
   },
-  "ket_qua": "Chia 26 phiếu. 1 phiếu đã xong từ trước, 11 phiếu đã viết mã và đang kiểm chéo, 1 phiếu đang thiết kế, 7 phiếu chưa viết, 6 phiếu chờ chủ dự án.",
+  "ket_qua": "Chưa xong. Bản gộp 15.0 đã ghép đủ các nhánh và sửa các lỗi kiểm chéo lần một, đang được người kiểm khác soi lại. Sổ thu tiền, hoàn tiền và quản trị đội AI đang viết mã. Khóa doanh thu tháng đã có thiết kế.",
   "loai_vd": "hieu",
   "van_de": "Năm chỗ trong bản lệnh không khớp mã đang chạy: thêm tenant_id, doanh thu chỉ tính đơn đã giao, pytest, số nền cũ, tên bảng.",
   "giai_phap": "Giữ luật và cấu trúc đã duyệt, ghi rõ năm chỗ đổi trong bộ phiếu. Ghép các nhánh vào một bản rồi kiểm trọn một lần.",
-  "phat_sinh": "Ghép nhánh bán hàng làm lộ thêm một chỗ trừ tiền lượt AI khi chưa nối được ở dự án dịch vụ, đã sửa.",
+  "phat_sinh": "Ghép nhánh bán hàng làm lộ thêm một chỗ trừ tiền lượt AI khi chưa nối được ở dự án dịch vụ, đã sửa. Kiểm chéo bản gộp tìm thêm: doanh thu mua lại đếm theo đơn trong khi số khách đếm theo ngày, khách từ POS Cake gắn cho người đã khóa, màn đầu vượt mức tải, nút bị gói chặn vẫn hiện. Đều đã sửa và có phép kiểm, trừ màn đầu dùng phép đo có sẵn.",
   "bai_hoc": "Nhiều nhánh sửa cùng một luật tính thì chốt hàm chung trước khi chia luồng, không thì lúc ghép phải chọn lại.",
   "duyet": [],
   "tien_trinh": [
@@ -44,7 +44,11 @@
     "luc": "2027-01-02T12:50"
    },
    {
-    "ten": "Viết, kiểm chéo",
+    "ten": "Viết, kiểm chéo lần một, sửa",
+    "luc": "2027-01-02T14:05"
+   },
+   {
+    "ten": "Kiểm lại độc lập, soát 64 bài hướng dẫn",
     "luc": ""
    },
    {
@@ -62,6 +66,11 @@
     "ma": "kien-truc",
     "viec": "thiết kế cọc, trả nhiều lần, hoàn tiền",
     "ket_qua": "xong thiết kế, bốn điểm chờ chủ dự án chọn"
+   },
+   {
+    "ma": "kien-truc",
+    "viec": "thiết kế khóa doanh thu tháng, bút toán, phí giao",
+    "ket_qua": "xong thiết kế, nêu năm điểm cần chủ dự án chọn"
    }
   ]
  },
@@ -410,6 +419,33 @@
    {
     "ten": "Chủ dự án chọn",
     "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 02/01, lc, khắc phục điểm mù",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJr8PABwSTXGXDiRrW5",
+  "ma": "claude/relaxed-einstein-om9900",
+  "tk": "lc",
+  "id": "lc-0201-hoi-prompt-xong-chua",
+  "luc": "2027-01-02T13:45",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "xong_luc": "2027-01-02T14:05",
+  "hoi": "Phần đề xuất tôi yêu cầu ở trên xử lý chưa (bản lệnh Full Blind-Spot Remediation & Agent Governance)?",
+  "ket_qua": "Trả lời chưa xong, nêu phần đã viết, phần đang làm và phần chờ chọn.",
+  "loai_vd": "hieu",
+  "van_de": "Bản lệnh gồm 26 phiếu, chưa phiếu mới nào lên trang chính.",
+  "giai_phap": "Đưa bản gộp 15.0 lên trước, phần tiền đơn hàng và quản trị đội AI lên sau.",
+  "phat_sinh": "Không có.",
+  "bai_hoc": "Việc nhiều phiếu thì báo theo phiếu: xong, đang làm, chờ ai.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu từng phiếu",
+    "luc": "2027-01-02T14:05"
    }
   ]
  }
