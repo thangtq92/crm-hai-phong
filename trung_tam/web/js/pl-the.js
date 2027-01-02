@@ -5,7 +5,7 @@ const PL_BUOC = [
   ['Giao việc', 'Ai làm, thứ tự nào', [['phong-lap-trinh', 'dieu-phoi', 'Điều phối']]],
   ['Thực hiện', 'Đang làm tới đâu', [['phong-lap-trinh', 'doi', 'Đội agent'], ['phong-lap-trinh', 'ban-do', 'Bản đồ 5D'], ['phong-claude', '', 'Phòng Claude']]],
   ['Lên bản', 'Kiểm rồi đưa lên', [['phong-lap-trinh', 'github', 'Luồng GitHub'], ['suc-khoe', 'golive', 'Lịch sử Golive']]],
-  ['Báo cáo', 'Kết quả, chỗ vướng', [['phong-lap-trinh', 'bao-cao', 'Từng người làm'], ['phong-lap-trinh', 'doi-bc', 'Đội AI'], ['so-yeu-cau', '', 'Sổ yêu cầu']]],
+  ['Báo cáo', 'Kết quả, chỗ vướng', [['phong-lap-trinh', 'bao-cao', 'Từng người làm'], ['phong-lap-trinh', 'doi-bc', 'Đội AI'], ['phong-lap-trinh', 'chi-phi', 'Chi phí'], ['so-yeu-cau', '', 'Sổ yêu cầu']]],
   ['Kinh nghiệm', 'Không lặp lại lỗi', [['phong-lap-trinh', 'kinh-nghiem', 'Bài học']]]];
 const plDuong = ([m, t]) => `#${m}${t ? (m === 'so-yeu-cau' ? '?tab=' : '?the=') + t : ''}`;
 const plThe = (man, the = '') => {

@@ -1,0 +1,6 @@
+/* Thẻ Chi phí của Phòng Công nghệ (pl-chi-phi.js) */
+.cph-tren { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; } .cph-tren > .cph-the { margin: 0; } .cph-the h2 { margin: 0; font-size: 15px; } .cph-the p { margin: 6px 0 2px; font-size: 26px; font-weight: 700; } .cph-the p.mo { font-size: 20px; }
+.cph-bang td small { display: block; } .cph-bang td b + small { display: inline; } .cph-bang td .cph-ghi { display: block !important; max-width: 260px; white-space: normal; }
+.cph-o { display: grid; gap: 12px; } .cph-o p { margin: 0; }
+.cph-nguon ul { margin: 0; padding-left: 20px; } .cph-nguon li { margin: 6px 0; line-height: 1.5; }
+@media (max-width: 860px) { .cph-tren { grid-template-columns: minmax(0, 1fr); gap: 10px; } .cph-the p { font-size: 22px; } }

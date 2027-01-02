@@ -29,6 +29,7 @@
       if (q.the === 'dieu-phoi' || !q.the && !q.xem) return Promise.all([css('phong-lap-trinh').then(() => css('pl-dieu-phoi')), taiJs('/tt/js/pl-dieu-phoi.js')]).then(() => veDieuPhoi(el));
       if (q.the === 'kiem-dem') return Promise.all([css('phong-lap-trinh').then(() => css('pl-kiem-dem')), taiJs('/tt/js/pl-kiem-dem.js')]).then(() => veKiemDem(el, q));
       if (q.the === 'doi-bc') return Promise.all([css('phong-lap-trinh').then(() => css('pl-doi-bc')), taiJs('/tt/js/pl-doi-bc.js'), taiJs('/tt/js/pl-ai-noi.js')]).then(() => veDoiBC(el, q));
+      if (q.the === 'chi-phi') return Promise.all([css('phong-lap-trinh').then(() => css('pl-chi-phi')), taiJs('/tt/js/pl-chi-phi.js')]).then(() => veChiPhi(el, q));
       if (q.the === 'github') return Promise.all([css('phong-lap-trinh'), css('cau-truc'), plTaiTheo(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d-san', 'luong-canh', 'pl-github-canh', 'pl-github'])]).then(() => veGitHub(el, q));
       if (q.the === 'ban-do') return Promise.all([css('phong-lap-trinh').then(() => css('cau-truc')).then(() => css('pl-ban-do')), plTaiTheo(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'luong-canh', 'pl-ban-do-canh', 'pl-ban-do'])]).then(() => veBanDo(el, q));
       const nap = Promise.all([css('phong-lap-trinh').then(() => css('pl-doi')), taiJs('/tt/js/pl-doi.js')]);

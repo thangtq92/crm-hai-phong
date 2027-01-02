@@ -573,7 +573,7 @@
   "du_an/vinalift/web/js/kd-phan-tich.js": "c7f9cea8198b"
  },
  "mot-ngay-voi-crm": {
-  "loi/web/js/chuc-nang.js": "3de24b70a3df",
+  "loi/web/js/chuc-nang.js": "6f5bbeb98d65",
   "trung_tam/tim_chuc_nang.py": "1072c5466206",
   "loi/web/js/khung-app.js": "39141801b872",
   "loi/web/js/viec.js": "d18ecf9ec456",
@@ -794,6 +794,9 @@
   "loi/crm/quyen.py": "fab54d5bd124"
  },
  "suc-khoe-he-thong": {
+  "trung_tam/web/js/pl-chi-phi.js": "c18f8324da03",
+  "trung_tam/chi_phi.py": "a4c1d1b8fc05",
+  "trung_tam/chi_phi_dem.py": "d3719fdbacbf",
   "trung_tam/web/js/cau-truc-tinh-nang.js": "eeb47507ec22",
   "trung_tam/ct_tinh_nang.py": "532983c8d1ee",
   "trung_tam/man_du_an.py": "ba4084c872c0",
@@ -833,10 +836,10 @@
   "trung_tam/web/js/cau-truc-db.js": "de2c27435c20",
   "trung_tam/web/js/pl-github-canh.js": "18a02ec2615a",
   "trung_tam/web/js/pl-nhip.js": "1c2c83b3040d",
-  "trung_tam/web/js/pl-the.js": "b202c28e51d6",
+  "trung_tam/web/js/pl-the.js": "5b81faa6fbad",
   "trung_tam/phong_lap_trinh.py": "c564a9ad8bf7",
   "trung_tam/doi_lap_trinh.py": "4995fdf7e51d",
-  "trung_tam/web/js/phong-lap-trinh.js": "d53c4a29c507",
+  "trung_tam/web/js/phong-lap-trinh.js": "9a5b28058d76",
   "trung_tam/web/js/pl-doi.js": "b16ce96ff8e5",
   "trung_tam/web/js/pl-san.js": "54177573bfe3",
   "trung_tam/phong_claude.py": "3135b358be3f",

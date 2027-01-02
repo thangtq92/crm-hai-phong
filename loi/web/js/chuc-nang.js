@@ -38,7 +38,7 @@
     'muc-tieu': [['Việc của tôi', 'tab=toi'], ['Việc hôm nay', 'tab=ngay'], ['Mục tiêu', 'tab=muc-tieu', 'kpi chỉ tiêu'], ['Bảng việc', 'tab=giao', 'giao việc kanban'], ['Phản hồi việc', 'tab=phan-hoi'], ['Tổng hợp mục tiêu', 'tab=tong', '', 'ql'], ['Mẫu làm theo', 'tab=mau']],
     'bo-nao': [['Ưu tiên', 'xem=uu-tien'], ['Roadmap', 'xem=roadmap', 'lộ trình quý'], ['Tra cứu tri thức', 'xem=tra-cuu']],
     'gui-tb': [['Tin đã gửi', 'tab=da-gui'], ['Theo dõi đã nhận', 'tab=theo-doi']],
-    'phong-lap-trinh': [['Điều phối', 'the=dieu-phoi', 'giao việc'], ['Đội agent', 'the=doi'], ['Bản đồ 5D', 'the=ban-do', 'luồng dữ liệu'], ['Luồng GitHub', 'the=github', 'nhánh'], ['Từng người làm', 'the=bao-cao', 'báo cáo đội'], ['Bài học', 'the=kinh-nghiem', 'kinh nghiệm']],
+    'phong-lap-trinh': [['Điều phối', 'the=dieu-phoi', 'giao việc'], ['Đội agent', 'the=doi'], ['Bản đồ 5D', 'the=ban-do', 'luồng dữ liệu'], ['Luồng GitHub', 'the=github', 'nhánh'], ['Từng người làm', 'the=bao-cao', 'báo cáo đội'], ['Chi phí AI, GitHub', 'the=chi-phi', 'hóa đơn tiền mỗi việc mỗi lượt kiểm'], ['Bài học', 'the=kinh-nghiem', 'kinh nghiệm']],
     'cau-truc': [['So dự án', 'xem=tinh-nang', 'bảng tính năng dự án nào có đang bật tắt']],
     'so-yeu-cau': [['Duyệt việc', 'tab=duyet', 'chờ duyệt yêu cầu']],
     'phong-marketing': [['Ấn phẩm', 'the=an-pham', 'landing ảnh slide'], ['Đội Marketing', 'the=doi', 'agent'], ['Khách để lại tin', 'buoc=5&the=khach', 'landing'], ['Bán CRM theo ngành', 'buoc=6&the=nganh']],
