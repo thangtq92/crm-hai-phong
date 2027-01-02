@@ -38,7 +38,7 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01XARyJregK4iHfa1FkPXKqy",
-  "ma": "claude/vigilant-ritchie-4qnjzl",
+  "ma": "viec/lc-huong-dan-khoa",
   "tk": "lc",
   "nhom": "sua_loi",
   "tt": "cho_len",
@@ -60,7 +60,7 @@
    ],
    "vi_du": "Môi trường đã có Khóa đọc yêu cầu, muốn thêm Khóa xem từ xa thì bấm bút chì rồi thêm tiêu đề"
   },
-  "ket_qua": "Hướng dẫn gắn khóa nói rõ hai trường hợp và chỉ đúng lối vào cài đặt, ở màn Kết nối và khóa, thẻ Điều phối, hộp tạo của cả ba loại khóa, hai lệnh đọc và hai bài hướng dẫn. Đã chụp màn rộng 1300 và 390, không tràn. Chưa vào main, chưa lên Golive.",
+  "ket_qua": "Hướng dẫn gắn khóa nói rõ hai trường hợp và chỉ đúng lối vào cài đặt, ở màn Kết nối và khóa, thẻ Điều phối, hộp tạo của cả ba loại khóa, hai lệnh đọc và hai bài hướng dẫn. Đã chụp màn rộng 1300 và 390, không tràn. Chủ dự án bảo gộp và đưa lên sáng 02/01.",
   "van_de": "Hộp tạo Khóa đọc yêu cầu và Khóa báo tiến độ còn bảo dán vào ô bảo mật Claude mở ra, đúng cách đã làm mất khóa.",
   "giai_phap": "Gom câu chỉ dẫn về kknGan và KKN_MO, mọi màn dùng chung. Thêm phép kiểm bắt chỗ nào chỉ bảo Add secret.",
   "tien_trinh": [
@@ -80,6 +80,7 @@
   "loai_vd": "loi",
   "phat_sinh": "Ghép main bản 13.3, gộp tay tệp bài học.",
   "bai_hoc": "kn-bieu-mau-thay-khoa",
-  "viec_nho": "Chỉ đổi câu chữ hướng dẫn, không đổi cách kiểm khóa hay dữ liệu, có phép kiểm và ảnh chụp màn thật nên không gọi hai người."
+  "viec_nho": "Chỉ đổi câu chữ hướng dẫn, không đổi cách kiểm khóa hay dữ liệu, có phép kiểm và ảnh chụp màn thật nên không gọi hai người.",
+  "ban": "13.4"
  }
 ]
