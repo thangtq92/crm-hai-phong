@@ -28,7 +28,7 @@ with May(8769) as m:
     s.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (time.strftime('%Y-%m-%dT%H'), 'trung-tam', 'GET /api/cau-truc/ds', 60, 60000, 3000, 4, json.dumps(o)))
     muc = 'tt|suc-khoe'
     han = time.time() + 40
-    while not (r := xem(chu, 'cn', muc)[1])['viec'] and time.time() < han:  # số chạy được nhớ một lúc
+    while not (r := xem(chu, 'cn', muc)[1]).get('viec') and time.time() < han:  # số chạy được nhớ một lúc; máy bận thì bản đọc mã chưa xong, trả câu báo chứ chưa có viec
         time.sleep(1)
     # Một đường hỏng dùng ở nhiều chức năng, một lỗi, một lần báo chậm, một lỗi cũ: số tổng chỉ đếm một lần
     s.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (time.strftime('%Y-%m-%dT%H'), 'trung-tam', 'GET /api/toi', 60, 600, 30, 16, json.dumps([60] + [0] * 13)))

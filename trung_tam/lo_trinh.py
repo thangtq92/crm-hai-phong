@@ -106,7 +106,7 @@ def _cau(chu):
 
 def _gop(ds):
     """Việc đang làm cùng một câu hoặc cùng mã YC là một dòng, dù sổ chia nhiều phiếu hay yêu cầu gửi hai lần. Việc chờ người quyết thì giữ riêng vì mỗi mục phải bấm riêng.
-    Dòng gộp có thêm: cac_ma đủ mọi mã YC, cac_dong mã các phần còn lại, phan: [{ma, noi, chu, luc, ten_tt}] đủ các phần, kể cả phần đứng đầu."""
+    Dòng gộp có thêm: cac_ma đủ mọi mã YC, cac_dong mã các phần còn lại, phan: [{ma, noi, chu, luc, ten_tt}] đủ các phần, kể cả phần đứng đầu; luc_moi: lúc mới nhất trong các phần, để một phần vừa giao thì cả dòng không bị coi là bỏ."""
     nhom, ra = [], []
     for d in ds:
         if d['tt'] not in DANG:
@@ -121,7 +121,7 @@ def _gop(ds):
         d = min(g['ds'], key=lambda x: UU_TIEN.index(x['tt']))
         if len(g['ds']) > 1:
             co = max((x for x in g['ds'] if x.get('phien')), key=lambda x: (x.get('nhan', '')[:1].isdigit(), x.get('nhan', '')), default={})  # phiên đã đọc việc gần nhất, để cả nhóm không bị coi là chưa ai làm
-            d = {**d, 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': co['phien'], 'nhan': co.get('nhan', '')} if co else {}),
+            d = {**d, 'luc_moi': max(max(x['luc'], x.get('tu', '')) for x in g['ds']), 'cac_ma': sorted(g['yc']), 'cac_dong': [x['ma'] for x in g['ds'] if x is not d], **({'phien': co['phien'], 'nhan': co.get('nhan', '')} if co else {}),
                  'phan': [{'ma': x['ma'], 'noi': x['noi'], 'chu': (x.get('kq') or x['chu'])[:200], 'luc': x['luc'], 'ten_tt': x.get('ten_tt') or DANG[x['tt']]} for x in g['ds']]}
         ra.append(d)
     return [{k: v for k, v in d.items() if k != 'kq'} for d in ra]

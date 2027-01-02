@@ -184,7 +184,16 @@ with May(0) as m:
     them(77121, 26 * 60, 'bo', cau, '')
     them(77122, 120, luc(50), cau)
     kt('hai việc trùng câu: một việc có đội đọc thì cả dòng là đang làm', next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'] == 'dang')
-    c.execute("UPDATE yc_muc SET nhan='' WHERE id=77122")
+    c.execute("UPDATE yc_muc SET nhan='',gui=? WHERE id=77122", (luc(600),))
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(2),))
+    kt('hai việc trùng câu, một việc vừa giao: cả dòng chưa phải Chưa ai làm, bấm đưa về không rút phiên mới', next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ngan'] != 'bo' and q.post(P + '/dau-vao', {'viec': 've', 'ids': [77121, 77122]})[0] == 409)
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77121', (luc(26 * 60),))
+    ghi_ = lambda: next(v for v in xem()['ds'] if 'YC-77122' in v['cac_ma'])['ghi']  # noqa: E731
+    phien_ = lambda t: c.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (pl_git.KHOA, json.dumps(json.loads(ma_co(nhanh={})) | {'phien': {t: {'sha': 'x', 'luc': luc(5)}}})))  # noqa: E731
+    phien_('claude/sua-yc-5-abc')
+    co_ma = ghi_()
+    phien_('claude/ten-bat-ky')
+    kt('phiên Claude không ghi mã việc thì nhắc mở xem; phiên ghi mã việc khác thì không nhắc', 'mở phiên xem' in ghi_() and 'mở phiên xem' not in co_ma, (co_ma, ghi_()))
     kt('hai việc trùng câu mà không ai làm: bấm một lần thì cả hai cùng về', q.post(P + '/dau-vao', {'viec': 've', 'ids': xem()['bo']})[1]['so'] >= 2 and [r[0] for r in c.execute('SELECT tt FROM yc_muc WHERE id IN(77121,77122)')] == ['hang'] * 2)
     c.execute('DELETE FROM yc_muc WHERE id IN(77121,77122)')
     nen.nha()

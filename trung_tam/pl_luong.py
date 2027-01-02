@@ -91,7 +91,7 @@ def xep_ngan(v, nhip, mot=()):
         doc = v.get('nhan', '') if v.get('nhan', '')[:1].isdigit() else ''  # lúc đúng phiên được giao đọc việc, xem yc_nhan.py
         co = [r['nhan'] for r in im] + ([p['nhan']] if p else []) + ([doc] if doc else [])
         tin = max(co + ([v['luc']] if v.get('phien') else []), default=tu)
-        kq |= {'ngan': 'dang', 'tin': tin, 'vang': v['tt'] == 'gui' and not co and v.get('nhan') not in ('mo', 'la'), 'song': bool(p and p['song']) or bool(v.get('phien')) and v['luc'] >= _moc()}
+        kq |= {'ngan': 'dang', 'tin': tin, 'vang': v['tt'] == 'gui' and not co and v.get('nhan') not in ('mo', 'la'), 'song': bool(p and p['song']) or bool(v.get('phien')) and v.get('luc_moi', v['luc']) >= _moc()}
     return v | kq
 
 
@@ -116,12 +116,12 @@ def bo_do(v, nhanh, ma):
     if ma is None and (n.startswith(('viec/', 'claude/')) or v.get('phien') and not vang):
         return v
     cua = [g[:16] for t, g in (ma or {}).items() if t == n or v['noi'] == 'duyet' and re.search(rf"-{v['ma'].lower()}(?:-|$)", t)]
-    tin = max([max(v['tin'], v['tu'])[:16], *cua])
+    tin = max([max(v['tin'], v['tu'], v.get('luc_moi', ''))[:16], *cua])
     han = yc_nhan.HAN if vang and not cua else BO * 60
     if tin >= _lui(han):
         return v
     ghi = 'Đã giao nhưng chưa thấy đội làm gì' if vang and not cua else 'Đã chép lệnh nhưng chưa thấy ai làm' if v['ngan'] == 'chep' else f'Quá {BO} giờ không có phần mã hay tin mới'
-    if v.get('phien') and any(t.startswith('claude/') and t != n and t not in nhanh.values() and g[:16] >= _lui(BO * 60) for t, g in (ma or {}).items()):
+    if v['noi'] == 'duyet' and any(t.startswith('claude/') and t != n and t not in nhanh.values() and not re.search(r'-yc-\d', t) and g[:16] >= _lui(BO * 60) for t, g in (ma or {}).items()):
         ghi += '. Có phiên Claude vừa đẩy mã mà không ghi làm việc nào, mở phiên xem trước khi đưa về'
     return v | {'ngan': 'bo', 'ten_tt': 'Chưa ai làm', 'tu': tin, 'tin': tin, 'ghi': ghi}
 
