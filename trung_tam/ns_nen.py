@@ -604,6 +604,11 @@ def _nghi_da_chot(thang, luc):
     return _nghi_chot[o][1]
 
 
+def quen_chot(thang):
+    """Vừa mở chốt: bỏ số đang nhớ, kẻo chốt lại ngay trong cùng một giây thì đọc nhầm số cũ."""
+    _nghi_chot.pop((nen.DB_PATH, thang), None)
+
+
 def cong_don(n, r, tu='', den=''):
     """Số công của một đơn nghỉ trong khoảng tu tới den (trống là cả đơn). Ngày thuộc tháng đã chốt thì lấy đúng số đã khóa trong bảng công, ngày khác tính theo ca đang dùng."""
     tu, den = max(r['tu'], tu), min(r['den'], den or r['den'])

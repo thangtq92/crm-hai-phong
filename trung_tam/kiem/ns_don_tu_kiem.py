@@ -312,7 +312,7 @@ with May(8723) as m:
     m.kt('sửa ca thì phép của tháng đã chốt giữ nguyên, đơn vắt tháng chỉ đổi phần chưa chốt', (don_(cac[0]), don_(cac[1]), don_(cac[2])) == (3, don_(cac[1]), .5) and sau == 4 + don_(cac[1]) == truoc - 1, (truoc, sau, [don_(i) for i in cac]))
     r = chu.post(U + 'bang/mo-chot', {'thang': '2026-08', 'ly_do': 'Tính theo ca mới'})
     m.kt('mở chốt sau khi sửa ca: đơn tính lại theo ca mới, khớp phép đã dùng', r[0] == 200 and don_(cac[0]) == 2 and phep('a', 2026)['dung'] - goc_ == sum(don_(i) for i in cac), (r, [don_(i) for i in cac]))
-    m.kt('nhiều đơn đổi một lần thì một tin', len(tin()) == so_tin + 2 and '2 đơn nghỉ' in tin()[0]['tieu'], tin()[:3])
+    m.kt('nhiều đơn đổi một lần thì một tin', len(tin()) == so_tin + 2 and '2 đơn nghỉ' in tin()[0]['tieu'] and '29/08' in tin()[0]['nd'], tin()[:3])
     ghi_kho("UPDATE nhan_vien SET nghi_viec=1,ngay_nghi='2027-12-31' WHERE id=?", nv['a'])
     ghi_kho("UPDATE don SET so_ngay=9 WHERE id=?", cac[0])
     ca_(id=ca5['id'], ten='Ca năm ngày', lich=lich)

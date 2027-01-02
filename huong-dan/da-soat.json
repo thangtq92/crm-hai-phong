@@ -95,7 +95,7 @@
   "loi/web/js/chia-khach.js": "1266a3859dde"
  },
  "chot-cong-tinh-luong": {
-  "trung_tam/ns_bang_cong.py": "51dad3cac405",
+  "trung_tam/ns_bang_cong.py": "39831844af78",
   "trung_tam/ngoai_gio.py": "5838d4d6f714",
   "trung_tam/ns_luong.py": "1ca784a614a3",
   "trung_tam/web/js/ns-bang-cong.js": "c89f3907b8e3",
@@ -221,8 +221,8 @@
   "loi/crm/nguon/pancake.py": "006369f07b15"
  },
  "don-tu": {
-  "trung_tam/ns_don_tu.py": "ba7ffe40f30e",
-  "trung_tam/ns_nen.py": "c0b50148a2e6",
+  "trung_tam/ns_don_tu.py": "b29ebba5affb",
+  "trung_tam/ns_nen.py": "75cdeb023550",
   "trung_tam/web/js/ns-don-tu.js": "aa3e36a6f7e1"
  },
  "du-an-dich-vu": {
@@ -388,7 +388,7 @@
   "trung_tam/ns_kiem_nhiem.py": "7a317bc5b081",
   "trung_tam/ns_chuc_danh.py": "cd6e6711202a",
   "trung_tam/ns_tep.py": "48a52277ddb4",
-  "trung_tam/ns_nen.py": "c0b50148a2e6",
+  "trung_tam/ns_nen.py": "75cdeb023550",
   "trung_tam/web/js/ns-ho-so.js": "f7af056ea511",
   "trung_tam/web/js/ns-chuc-danh.js": "e97cfb955e4e",
   "trung_tam/nguoi_moi.py": "eb0419299877",

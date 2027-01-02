@@ -379,9 +379,11 @@ with May(8729) as m:
     r = a.get(T + 'tb?da=')[1]
     kt('lọc theo dự án', noi(a, '&da=thu') == ['thu'] and noi(a, '&da=hai') == ['hai'] and noi(a, '&da=chung') == [] and noi(a, '&da=la') == [] and sorted(d['ma'] for d in r['du_an']) == ['hai', 'thu'], r)
     chua = lambda u: u.get(T + 'tb/dem')[1]['chua']  # noqa: E731
+    assert a.post(T + 'tb/cach', {'loai': 'nhac_ca', 'bat': False})[0] == 200  # vòng nền nhắc chấm công xen vào giữa hai lần đếm thì số lệch
     truoc = chua(a)
     sql('UPDATE thanh_vien SET mo=0 WHERE tai_khoan_id=? AND du_an_id=?', tk['a'], da['hai'])
     kt('rút khỏi dự án thì không thấy, không đếm tin của dự án đó', noi(a) == ['thu'] and chua(a) == truoc - 1 and a.get(T + 'tb/day')[1]['chua'] == truoc - 1 and 'hai' not in cach(a)[1], (noi(a), chua(a), truoc))
+    a.post(T + 'tb/cach', {'loai': 'nhac_ca', 'bat': True})
     sql('UPDATE thanh_vien SET mo=1 WHERE tai_khoan_id=? AND du_an_id=?', tk['a'], da['hai'])
     kt('thêm lại thì thấy lại', sorted(noi(a)) == ['hai', 'thu'])
     # Luật riêng của dự án: b là quản lý của "thu", không phải của "hai"

@@ -527,7 +527,7 @@ def bao_tinh_lai(x, ds):
         if r['trang_thai'] == 'duyet':
             cua.setdefault(n['id'], []).append((r, n, f"số công nghỉ từ {so(r['so_ngay'])} thành {so(moi)}"))
     for cac in cua.values():
-        r, n, chu = cac[-1]
+        r, n, chu = max(cac, key=lambda v: v[0]['tu'])
         if len(cac) == 1:
             _bao_nguoi_gui(x, r, n, 'tính lại theo ca mới', chu)
         elif n['tai_khoan_id'] and n['tai_khoan_id'] != x.user['id']:
