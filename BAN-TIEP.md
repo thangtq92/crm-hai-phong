@@ -3,7 +3,7 @@
 Cần hỏi: không
 
 **Cập nhật**
-- Đơn hàng: thêm ô Chênh lệch giảm giá sau ô Đã hủy, cho biết sale giảm quá quy định bao nhiêu phần trăm doanh số chốt. Đạt 9% thì ô chuyển đỏ. Bấm vào ô để xem số tiền, số đơn và mức giảm theo số bộ. [màn: don; dự án: msmile]
+- Đơn hàng: thêm ô Chênh lệch giảm giá sau ô Đã hủy, cho biết sale giảm quá quy định bao nhiêu phần trăm doanh số chốt. Đạt 9% thì ô chuyển đỏ. Giá sau giảm làm tròn về nghìn đồng. Bấm vào ô để xem chi tiết. [màn: don; dự án: msmile]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 

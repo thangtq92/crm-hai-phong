@@ -262,16 +262,16 @@ def don(i, kh, goc, giam, mon, st='Chờ giao', loai='Bán', ud=0, so=None, ship
     for ma, n, gia, tang in mon: db.execute('INSERT INTO don_dong(order_id,ma,so_luong,gia,tang) VALUES(?,?,?,?,?)', (i, ma, n, gia, tang))
 don(9001, 701, 675000, 67000, [('BD1', 1, 675000, 0)])                                  # 33.000
 don(9002, 701, 675000, 34000, [('BD1', 1, 675000, 0)])                                  # đúng quy định
-don(9003, 701, 1355000, 135500, [('BD1', 1, 675000, 0), ('BD2', 1, 680000, 0)])         # đúng 10%, lẻ 500đ do làm tròn
+don(9003, 701, 1355000, 135500, [('BD1', 1, 675000, 0), ('BD2', 1, 680000, 0)])         # đúng 10%: cả hai giá đều 1.220.000
 don(9004, 702, 2700000, 540000, [('BD1', 4, 675000, 0)])                                # 15%, giảm 20%: 135.000
 don(9005, 702, 3375000, 675000, [('BD1', 5, 675000, 0), ('BD2', 1, 0, 1)])              # 5 bộ 20%, quà không đếm
-don(9006, 702, 775000, 77500, [('BD1', 1, 675000, 0), ('LOT', 1, 100000, 0)])           # món khác không đếm là bộ: 736.000 - 697.500 = 38.500
+don(9006, 702, 775000, 77500, [('BD1', 1, 675000, 0), ('LOT', 1, 100000, 0)])           # món khác không đếm là bộ: 736.000 - 698.000 = 38.000
 don(9007, 702, 1000000, 0, [('BD1', 1, 1000000, 0)], ud=150000)                         # giảm qua combo cũng là giảm: 100.000
 don(9008, 702, 675000, 300000, [('BD1', 1, 675000, 0)], so=2)                           # còn món chưa khớp mã
 don(9009, 702, 100000, 50000, [('LOT', 1, 100000, 0)])                                  # không có bộ
 db.execute("INSERT OR REPLACE INTO san_pham(ma,ten,gia,gia_duyet) VALUES('BD971','BD971',675000,1),('BD972','BD972',655000,1),('BD973','BD973',900000,0)")
 don(9012, 702, 608000, 0, [('BD971', 1, 608000, 0)])                                    # gõ thẳng giá đã giảm: 33.000
-don(9013, 702, 1130500, 0, [('BD971', 1, 573000, 0), ('BD972', 1, 557500, 0)])          # gõ gộp -15%: 1.197.000 - 1.130.500 = 66.500
+don(9013, 702, 1130500, 0, [('BD971', 1, 573000, 0), ('BD972', 1, 557500, 0)])          # gõ gộp -15%: 1.197.000 - 1.131.000 = 66.000
 don(9014, 702, 675000, 34000, [('BD973', 1, 675000, 0)])                                # giá danh mục chưa duyệt thì không dùng
 don(9010, 702, 675000, 300000, [('BD1', 1, 675000, 0)], st='Hủy đơn')
 don(9011, 702, 675000, 300000, [('BD1', 1, 675000, 0)], loai='Đổi')
@@ -280,10 +280,10 @@ db.commit()""")
     duong, mot = '/api/don/chenh_giam', f'tu={ngay}&den={ngay}'
     st, d = goi('quanly', f'{duong}?{mot}')
     man = goi('quanly', f'/api/don?{mot}')[1]
-    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo', 'thap')] == [33000 + 135000 + 38500 + 100000 + 33000 + 66500, 6, 10, 1, 1, 2], d)
+    ok('chênh giảm giá: tổng tiền, số đơn đúng theo quy định', st == 200 and [d.get(k) for k in ('tien', 'don', 'xet', 'chua_ro', 'khong_bo', 'thap')] == [33000 + 135000 + 38000 + 100000 + 33000 + 66000, 6, 10, 1, 1, 2], d)
     ok('chênh giảm giá: doanh số bằng Doanh thu của màn, tỷ lệ đúng công thức', d['doanh_so'] == man['tinh']['doanh_thu'] > 0 and d['tl'] == round(d['tien'] / d['doanh_so'] * 100, 1) and d['canh'] is False, (d, man['tinh']))
     ok('chênh giảm giá: bấm ô trạng thái, ô Để lại số thì số giữ nguyên như các ô cạnh', all(goi('quanly', f'{duong}?{mot}&{k}')[1] == d for k in ('status=huy', 'status=cho', 'loc=de_so')))
-    ok('chênh giảm giá: lọc theo mã, theo sale thì tính đúng phần đó', goi('quanly', f'{duong}?{mot}&ma_sp=LOT')[1]['tien'] == 38500 and goi('quanly', f'{duong}?{mot}&owner=2')[1]['tien'] == 33000)
+    ok('chênh giảm giá: lọc theo mã, theo sale thì tính đúng phần đó', goi('quanly', f'{duong}?{mot}&ma_sp=LOT')[1]['tien'] == 38000 and goi('quanly', f'{duong}?{mot}&owner=2')[1]['tien'] == 33000)
     s = goi('sale', f'{duong}?{mot}')[1]
     ok('chênh giảm giá: sale chỉ thấy phần khách của mình', (s['tien'], s['xet']) == (33000, 3) and s['doanh_so'] == goi('sale', f'/api/don?{mot}')[1]['tinh']['doanh_thu'], s)
     ok('chênh giảm giá: không có đơn thì chưa có tỷ lệ, không báo đỏ', [goi('quanly', f'{duong}?tu={ng(30)}&den={ng(30)}')[1][k] for k in ('tl', 'canh', 'tien')] == [None, False, 0])
@@ -293,6 +293,8 @@ from unittest import mock
 from crm import du_an; du_an.nap_api()
 from da import chenh_giam as c
 assert [c.muc(n) for n in range(9)] == [None, 5, 10, 10, 15, 20, 20, 20, 20]
+assert [c.tron(x) for x in (641250, 641499, 641500, 641550, 607500)] == [641000, 641000, 642000, 642000, 608000]
+assert [c.chenh(675000, x, 1) for x in (608000, 607500, 641250, 640600, 640400, 675000)] == [33000, 33000, 0, 0, 1000, 0]
 def tl(tien, ds):
     with mock.patch.object(c.don_so, 'dem_tab', lambda *a: (0, 0, 0, dict(doanh_thu=ds), [])), mock.patch.object(c.don_so, 'cac_nhom', lambda d: {}), mock.patch.object(c, 'nho', lambda *a: dict(tien=tien, xet=1)):
         k = c.tinh(None, N(loc='', moi_muc=[], tach=True, dk=[], a=[])); return k['tl'], k['canh']

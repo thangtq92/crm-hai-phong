@@ -4,7 +4,7 @@ hoi: Khách mặc cả thì sale được quyết tới đâu?
 tom: Trong mức quản lý cho phép thì sale tự giảm. Quá mức thì xin duyệt ngay trên đơn, quản lý trả lời một chạm.
 ai: sale, truong_nhom, quanly
 man: don, viec, cai-dat
-tep: loi/web/js/cai-dat.js, loi/web/js/don.js, loi/web/js/viec.js, loi/crm/api_don.py, loi/crm/phieu_giam.py, loi/crm/quyen.py, du_an/msmile/chenh_giam.py
+tep: loi/web/js/cai-dat.js, loi/web/js/don.js, loi/web/js/viec.js, loi/crm/api_don.py, loi/crm/phieu_giam.py, loi/crm/quyen.py, du_an/msmile/chenh_giam.py, du_an/msmile/web/js/doi-hang.js
 tiep: len-don-dung, doc-so-moi-sang
 ---
 Giảm giá không ai kiểm thì lãi mất dần mà không biết mất ở đâu. CRM để sale chủ động trong một mức, phần vượt mức có người duyệt và có lý do.
@@ -54,6 +54,8 @@ Dự án có quy định giảm giá theo số bộ thì màn Đơn hàng có ô
 - Bấm vào ô để xem số tiền giảm quá, doanh số, bao nhiêu đơn giảm quá và mức giảm theo từng số bộ.
 
 Ví dụ một bộ giá gốc 675.000đ, quy định giảm 5% thì bán 641.000đ. Sale bán 608.000đ thì đơn đó chênh 33.000đ.
+
+Giá sau giảm làm tròn về nghìn đồng: 641.250đ thành 641.000đ, 641.550đ thành 642.000đ. Giá đã bán cũng làm tròn như vậy trước khi so.
 
 Giá gốc là giá cao hơn giữa giá ghi trong đơn và giá ở màn Sản phẩm. Gõ thẳng 608.000đ vào đơn mà không ghi ở ô Giảm giá thì vẫn tính chênh 33.000đ. Vừa tăng giá ở màn Sản phẩm thì đơn bán theo giá cũ cũng bị tính là bán thấp, xem dòng [[Đơn ghi giá món thấp hơn danh mục]] trong hộp chi tiết để soát.
 

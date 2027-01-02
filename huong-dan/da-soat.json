@@ -206,7 +206,7 @@
  },
  "don-dang-o-dau": {
   "loi/crm/muc_don.py": "9174beabf490",
-  "loi/web/js/don.js": "0719fabe0b62",
+  "loi/web/js/don.js": "d639fbf38967",
   "loi/web/js/don-loc-ma.js": "951d9ca71278",
   "loi/crm/don_so.py": "82134b5dfc47",
   "loi/crm/don_pos.py": "7ee992c3a99c",
@@ -498,12 +498,13 @@
  },
  "khach-xin-giam-gia": {
   "loi/web/js/cai-dat.js": "0ae25d840116",
-  "loi/web/js/don.js": "0719fabe0b62",
+  "loi/web/js/don.js": "d639fbf38967",
   "loi/web/js/viec.js": "d18ecf9ec456",
   "loi/crm/api_don.py": "fb8bc6975516",
   "loi/crm/phieu_giam.py": "008fb0837f38",
   "loi/crm/quyen.py": "fab54d5bd124",
-  "du_an/msmile/chenh_giam.py": "9c10c5dde97d"
+  "du_an/msmile/chenh_giam.py": "bcc6853f05d7",
+  "du_an/msmile/web/js/doi-hang.js": "6dc0241c1c56"
  },
  "khai-thac-khach": {
   "du_an/msmile/web/js/khai-thac.js": "0100d6e96e28",
@@ -533,7 +534,7 @@
   "loi/web/js/media-don.js": "a28862fa1e66"
  },
  "len-don-dung": {
-  "loi/web/js/don.js": "0719fabe0b62",
+  "loi/web/js/don.js": "d639fbf38967",
   "loi/web/js/dong-bo.js": "c40b72da076a",
   "loi/web/js/ban-kem.js": "75ebb3f523a3",
   "loi/crm/ban_kem.py": "532630c8a148",
@@ -779,7 +780,7 @@
   "loi/crm/don_pos.py": "7ee992c3a99c",
   "loi/crm/don_xl.py": "22861ecd77a0",
   "loi/crm/muc_don.py": "9174beabf490",
-  "loi/web/js/don.js": "0719fabe0b62",
+  "loi/web/js/don.js": "d639fbf38967",
   "loi/crm/api_don_chan.py": "87df019af019",
   "loi/crm/quyen.py": "fab54d5bd124"
  },
@@ -970,7 +971,7 @@
   "loi/crm/api_cho_hang.py": "6661c52cf820",
   "loi/crm/cho_hang.py": "cd151bc84356",
   "loi/web/js/ho-so.js": "b7e2ef1cb269",
-  "loi/web/js/don.js": "0719fabe0b62",
+  "loi/web/js/don.js": "d639fbf38967",
   "loi/web/js/nhap-hang.js": "69a971100d6c",
   "loi/crm/nhap_hang.py": "4b94370b4ba3",
   "loi/crm/api_nhap_hang.py": "6787c673e060",
@@ -1067,7 +1068,7 @@
  "vi-sao-so-khac-nhau": {
   "loi/crm/doanh_so.py": "41bc82edafe4",
   "loi/web/js/bc-tong-quan.js": "ca80cf7883d1",
-  "loi/web/js/don.js": "0719fabe0b62"
+  "loi/web/js/don.js": "d639fbf38967"
  },
  "viec-duoc-giao": {
   "trung_tam/viec_dv.py": "6d956a097f8d",
@@ -1094,7 +1095,7 @@
   "trung_tam/cuu_don.py": "e8aeb5e10995",
   "du_an/msmile/web/js/hoan-hang.js": "16e80afd504a",
   "du_an/msmile/api_hoan.py": "bc4a6c3b4a80",
-  "du_an/msmile/web/js/doi-hang.js": "3f05fbdca646",
+  "du_an/msmile/web/js/doi-hang.js": "6dc0241c1c56",
   "du_an/msmile/api_doi_hang.py": "576e7309c574"
  }
 }

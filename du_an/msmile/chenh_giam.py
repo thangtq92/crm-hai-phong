@@ -12,7 +12,7 @@ from crm.core import hom_nay, nho
 MUC = ((5, 20), (4, 15), (2, 10), (1, 5))  # (từ mấy bộ, giảm bao nhiêu %), nhiều bộ trước
 CANH_BAO = 9   # %: đạt mức này thì báo đỏ
 TOI_DA = 10    # %: tỷ lệ phải dưới mức này
-LAM_TRON = 1000  # giá bán làm tròn nghìn đồng, nên chênh dưới một nghìn là do làm tròn
+LAM_TRON = 1000  # đồng: giá sau giảm làm tròn về nghìn
 
 # Tiền hàng trước mọi khoản giảm: subtotal đã trừ ưu đãi, combo của CRM (uu_dai_ct), nên cộng lại. discount gồm cả giảm theo từng món ở POS Cake
 _UU = "COALESCE((SELECT SUM(json_extract(value,'$.tien')) FROM json_each(COALESCE(NULLIF(g.uu_dai_ct,''),'[]'))),0)"
@@ -25,10 +25,14 @@ def muc(so_bo):
     return next((pt for tu, pt in MUC if so_bo >= tu), None)
 
 
+def tron(tu, mau=1):
+    """tu/mau đồng làm tròn về nghìn: 641.250 thành 641.000, 641.550 thành 642.000. Chủ dự án chốt 02/01/2027, chưa nói đúng 500 đồng, ở đây làm tròn lên."""
+    return (2 * tu + LAM_TRON * mau) // (2 * LAM_TRON * mau) * LAM_TRON
+
+
 def chenh(goc, ban, so_bo):
-    """Số tiền bán thấp hơn giá quy định. goc: tiền hàng trước giảm, ban: tiền hàng sau giảm, đều chưa gồm phí giao."""
-    dung = (goc * (100 - muc(so_bo)) + 50 * LAM_TRON) // (100 * LAM_TRON) * LAM_TRON
-    return dung - ban if dung - ban >= LAM_TRON else 0
+    """Số tiền bán thấp hơn giá quy định. goc: tiền hàng trước giảm, ban: tiền hàng sau giảm, đều chưa gồm phí giao. Làm tròn cả hai giá rồi mới trừ."""
+    return max(0, tron(goc * (100 - muc(so_bo)), 100) - tron(ban))
 
 
 def _cong(db, dk, a, nhom, tre):
