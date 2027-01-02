@@ -1,0 +1,117 @@
+[
+ {
+  "id": "qt-0201-nhan-pancake-crm",
+  "luc": "2027-01-02T08:43",
+  "phien": "Cloud 02/01, qt, nút Nhắn ở hồ sơ khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-nhan-pancake-crm",
+  "tk": "qt",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Phát triển dự án MSmile: thêm 2 lựa chọn vào mục nhắn tin ở hồ sơ khách: Nhắn tin qua Pancake, Nhắn tin qua hội thoại trên CRM.",
+  "ket_qua": "Nút Nhắn ở hồ sơ khách có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. Đã bấm thử ở 1280 và 390 với dữ liệu dựng ở kho tạm, chưa thử link Pancake với tài khoản thật.",
+  "van_de": "Mục mới và mục tìm cũ trùng ý nhau khi khách đã có hội thoại. GitHub báo hỏng bài khoa_ket_noi, bản 13.6 trên main cũng hỏng đúng bài này nên chưa gộp được.",
+  "giai_phap": "Chủ dự án chọn: có hội thoại thì hai mục mới thay mục tìm cũ. Bài khoa_ket_noi sửa ở dòng qt-0201-sua-khoa-ket-noi.",
+  "phieu": {
+   "muc_tieu": "Từ nút Nhắn ở hồ sơ khách mở thẳng được đúng hội thoại của khách đó, trên Pancake hoặc ngay trong CRM.",
+   "pham_vi": "Nút Nhắn trong hồ sơ khách, GET /api/khach/xem, bài kiểm và bài hướng dẫn liên quan.",
+   "phai": [
+    "Mở đúng hội thoại gần nhất của khách, ưu tiên tin nhắn hơn bình luận",
+    "Chỉ đưa ra hội thoại người đang xem được phép thấy, cùng phạm vi màn Tin nhắn khách",
+    "Khách chưa có hội thoại thì giữ mục Tìm hội thoại trên Page"
+   ],
+   "khong": [
+    "Không đổi quyền, không đổi dạng trả về đang dùng, chỉ thêm trường",
+    "Không đưa tên hay số hội thoại của người khác giữ ra trình duyệt",
+    "Không gọi mạng khi mở hồ sơ"
+   ],
+   "xong": [
+    "Khách có hội thoại: menu có hai mục mới, bấm mục Pancake mở đúng link, bấm mục CRM mở đúng hội thoại",
+    "Khách không có hội thoại, hoặc hội thoại do người khác giữ: không có hai mục mới, còn mục tìm",
+    "Dự án không nối tin nhắn: menu như cũ"
+   ],
+   "vi_du": "Mở hồ sơ một khách đã nhắn Page, bấm Nhắn, chọn Nhắn tin qua Pancake thì thẻ mới mở đúng hội thoại đó."
+  },
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T08:52"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T08:58"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T08:58"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "loai_vd": "kiem",
+  "phat_sinh": "Không có",
+  "bai_hoc": "Menu trên điện thoại là hộp thoại, nút không có vai menuitem: script bấm thử phải tìm theo dialog.menu button.",
+  "viec_nho": "Chỉ thêm hai mục vào một menu có sẵn và một trường đọc dùng lại phạm vi xem đã có, không đổi quyền hay dữ liệu.",
+  "ban": "13.9"
+ },
+ {
+  "id": "qt-0201-sua-khoa-ket-noi",
+  "luc": "2027-01-02T09:17",
+  "phien": "Cloud 02/01, qt, nút Nhắn ở hồ sơ khách",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-nhan-pancake-crm",
+  "tk": "qt",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "ban": "13.9",
+  "hoi": "Sửa rồi đưa lên (bài kiểm khoa_ket_noi đang hỏng trên GitHub, rồi đưa bản có nút Nhắn lên trang chính).",
+  "ket_qua": "Đã tìm đúng nguyên nhân và dựng lại được lỗi. Trong lúc chờ GitHub, tài khoản lc gộp trước bản sửa cùng cách vào main, nên bản 13.9 dùng bản của lc, bỏ bản sửa trùng.",
+  "van_de": "Bài kiểm tạo Page giả chưa có khóa trong kho mà máy chủ thử đang chạy. Vòng lấy tin nền gặp Page đó thì đánh dấu dừng, máy GitHub chậm nên hay trúng. Bản 13.6 trên main vì vậy không có dấu đạt.",
+  "loai_vd": "kiem",
+  "giai_phap": "Phần kiểm từng Page chạy trên bản chép riêng của kho tạm, không điều kiện kiểm nào bị bỏ hay nới.",
+  "phat_sinh": "Hai tài khoản cùng sửa một bài kiểm. Số 13.7, 13.8 thuộc nhánh khác nên bản này là 13.9, giữ nguyên các ý chưa lên.",
+  "bai_hoc": "kn-kiem-chung-kho-vong-nen",
+  "viec_nho": "Chỉ đổi chỗ đặt dữ liệu của một bài kiểm, không đụng mã phần mềm, đã dựng lại lỗi trước và sau khi sửa.",
+  "phieu": {
+   "muc_tieu": "GitHub đạt lại để bản mới lên được.",
+   "pham_vi": "loi/kiem/khoa_ket_noi.py",
+   "phai": [
+    "Tìm ra nguyên nhân và dựng lại được lỗi",
+    "Giữ nguyên mọi điều kiện kiểm"
+   ],
+   "khong": [
+    "Không nới hay bỏ bài kiểm",
+    "Không sửa mã phần mềm"
+   ],
+   "xong": [
+    "Cho chờ 40 giây giữa bài vẫn đạt",
+    "GitHub đạt cả bộ"
+   ],
+   "vi_du": "Máy chậm, vòng nền chạy giữa bài thì kết quả vẫn đúng."
+  },
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại lỗi, sửa xong",
+    "luc": "2027-01-02T09:17"
+   },
+   {
+    "ten": "GitHub đạt",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]
