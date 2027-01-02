@@ -528,7 +528,7 @@
    },
    {
     "ten": "Kiểm độc lập",
-    "luc": "2027-01-02T17:10"
+    "luc": "2027-01-02T17:07"
    },
    {
     "ten": "Lên Golive",
@@ -864,7 +864,7 @@
    {
     "ma": "kiem-thu",
     "viec": "Kiểm độc lập hai vòng, so lương từng người",
-    "ket_qua": "Đạt ở 354a8e7f, thử tấn công 0 lọt"
+    "ket_qua": "Đạt ở 354a8e7f và 91b00150, thử tấn công 0 lọt"
    }
   ],
   "phat_sinh": "Sửa thêm lỗi có từ trước do người kiểm tìm ra.",

@@ -212,6 +212,7 @@ with May(0) as m:
     kt('đổi ngày vào làm, ngày nghỉ làm khoản thưởng rơi khỏi bảng lương: chặn trình và nói còn khoản gì', k3[0] == 200 and all(len(i) == 1 and 'Còn 1 khoản thưởng' in i[0] for i in roi.values()), (k3, roi))
     n3 = nguoi(x3, t3, ktn)
     kt('mở người đó thấy khoản để bỏ, không có nút ghi không tính lương; Nhân sự không thấy tiền', [i['tien'] for i in n3['khoan_cho']] == [777_000] and not n3['ghi_khong_tinh'] and not nguoi(x3, t3, hr)['khoan_cho'], n3.get('khoan_cho'))
+    kt('dòng trong bảng ghi nhãn ngắn, câu đủ ở khung Cần xử lý', next(r for r in bang(t=t3)['ds'] if r['nv']['id'] == x3)['roi_khoan'] == 1 and "r.roi_khoan ? 'Còn khoản" in js('ns-luong'))
     kt('người này không bị đếm là chưa có mức lương ở Tổng quan', toan_canh._tinh_luong(t3)['chua_muc'] == sum(not r['k'] and not r['thieu_cong'] for r in bang(t=t3)['ds']) - 1)
     kt('bỏ khoản thì hết chặn', n3['khoan_cho'] and ktn.post(L + 'khoan-bo', {'nv': x3, 'id': n3['khoan_cho'][0]['id']})[0] == 200 and not viec3())
 

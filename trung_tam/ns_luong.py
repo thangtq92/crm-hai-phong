@@ -287,7 +287,7 @@ def theo_thang(x):
     tr = None if c else _trinh(t, ca_ct, bo_qua)
     san = not c and cong_chot and not viec and bool(ca_ct)
     cho = bool(tr and not tr['tra_lai'] and not tr['lech'])
-    gon = [{'nv': r['nv'], 'canh_bao': r['canh_bao'], 'chan': r['chan'], 'thieu_cong': r.get('thieu_cong', 0), 'k': r['k'] and {i: r['k'][i] for i in ('chuan', 'cong', *COT_TONG)} | {'bh': r['k']['bh']['tong']}} for r in ds]
+    gon = [{'nv': r['nv'], 'canh_bao': r['canh_bao'], 'chan': r['chan'], 'thieu_cong': r.get('thieu_cong', 0), 'roi_khoan': r.get('roi_khoan', 0), 'k': r['k'] and {i: r['k'][i] for i in ('chuan', 'cong', *COT_TONG)} | {'bh': r['k']['bh']['tong']}} for r in ds]
     return {'thang': t, 'nay': nay, 'ds': BC._trang(x, gon), 'tong': len(gon), 'cong_tien': _tong(ds), 'viec': viec, 'cong_chot': cong_chot, 'chot': _chot_gon(c),
             'tong_ct': _tong(ca_ct)['thuc_linh'], 'dau': '' if c else LL.dau_bang(S.de_so(ca_ct, bo_qua)), 'khong_tinh': bo_qua, 'chua_tinh': S.chua_tinh(ca_ct), 'trinh': tr, 'co_luong': sum(bool(r['k']) for r in ds), 'theo_phong': _theo_phong(ca_ct), 'truoc': _thang_truoc(t, phong),
             'duoc': {'trinh': x.la('chu', *LAP) and san and not cho, 'chot': san and (x.la('chu') or x.la(*DUYET) and cho), 'tra_lai': x.la('chu', *DUYET) and cho, 'mo': x.la('chu', *DUYET) and bool(c), 'tra': x.la('chu', *LAP) and bool(c), 'qd': x.la('chu', *LAP)}}
