@@ -1,7 +1,7 @@
 'use strict';
 /* Lộ trình phần mềm: đã làm, đang làm, sắp làm trên một màn, xem theo thời gian hoặc theo mảng tính năng. Chỉ đọc: số lấy từ lịch sử Golive, Sổ yêu cầu, Duyệt việc (lo_trinh.py) */
 const LT = '/tt/api/lo-trinh', LT_TEN = { sap: 'Sắp làm', dang: 'Đang làm', xong: 'Đã làm' };
-const LT_TT = { dang: 'dang', vuong: 'xau', cho_len: 'moi', gui: 'dang', hang: 'tot', moi: 'chu-y', cho_ban: 'chu-y', tam: '' };
+const LT_TT = { dang: 'dang', vuong: 'xau', cho_len: 'moi', gui: 'dang', bo: 'xau', hang: 'tot', moi: 'chu-y', cho_ban: 'chu-y', tam: '' };
 const ltNgay = g => !g.den ? '' : !g.tu || g.tu === g.den ? fmt.ngay(g.den) : `${fmt.ngay(g.tu)} đến ${fmt.ngay(g.den)}`;
 App.page('lo-trinh', {
   ten: 'Lộ trình phần mềm', icon: 'lich',
@@ -19,7 +19,7 @@ App.page('lo-trinh', {
       ${r.ds.length ? html`<ul class="lt-viec">${r.ds.map(v => html`<li><p class="yc-gon">${v.chu}</p><small>${nhan(v)}<span class="mo">${TEN[v.mang] || ''}</span></small>${phan(v)}</li>`)}</ul>` : html`<p class="mo">${n === 'dang' ? 'Lúc này không có việc nào đang làm dở.' : 'Chưa có việc nào chờ.'}</p>`}
       ${r.tong > r.ds.length ? html`<button type="button" class="nut be" data-xem="${n}">Xem cả ${fmt.so(r.tong)} việc</button>` : ''}</section></li>`;
     const gd1 = (g, i) => { const nhieu = Object.entries(g.mang).sort((a, b) => b[1] - a[1]).slice(0, 3); return html`<li class="lt-moc xong"><details class="tm-the" data-gd="${g.k}" ${i ? '' : 'open'}><summary><span class="lt-gd"><b>${g.ten}</b><small class="mo">${ltNgay(g)}</small></span><span class="lt-dem"><span><b class="so">${fmt.so(g.moi)}</b> cập nhật</span><span><b class="so">${fmt.so(g.sua)}</b> lỗi đã sửa</span></span><span class="lt-mang">${nhieu.map(([k, n]) => html`<em>${TEN[k]} <b class="so">${n}</b></em>`)}</span></summary><div data-ban></div></details></li>`; };
-    const thoiGian = () => { const [sap, dang] = them; return html`<ol class="lt-duong">${mo1('sap', sap, 'Việc đã duyệt đứng trước, rồi tới việc còn chờ bạn quyết.')}${mo1('dang', dang, 'Việc trong sổ chưa xong và việc đã giao đội.')}
+    const thoiGian = () => { const [sap, dang] = them; return html`<ol class="lt-duong">${mo1('sap', sap, 'Việc đã giao mà chưa ai làm, việc đã duyệt, rồi tới việc còn chờ bạn quyết.')}${mo1('dang', dang, 'Việc trong sổ chưa xong và việc đã giao đội.')}
       ${d.nay ? html`<li class="lt-moc nay"><section class="tm-the"><h2>Đang chạy: bản ${d.nay.so}</h2><p>${d.nay.tom}</p><small class="mo">Lên lúc ${d.nay.luc}</small></section></li>` : ''}${d.giai_doan.map(gd1)}</ol>`; };
     /* ---------- Theo mảng ---------- */
     const theoMang = () => { const max = Math.max(1, ...d.mang.map(m => m.xong)), gd = [...d.giai_doan].reverse(), dam = Math.max(1, ...gd.flatMap(g => Object.values(g.mang)));

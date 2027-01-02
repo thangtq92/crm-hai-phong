@@ -108,6 +108,26 @@ def da_giao():
     return ra
 
 
+def _dau_cho(c):
+    """Mẫu tìm một chỗ hỏng trong câu của việc khác: đúng đường, đúng tệp, đúng kiểu (hỏng hay chậm). Số dòng đổi theo bản nên không so."""
+    m = re.match(r'(.+?, \S+ dòng )\d+: (hỏng|lúc chậm)', c)
+    return re.compile(r'(?<![\w/])' + (re.escape(m[1]) + rf'\d+: {m[2]}' if m else re.escape(c.split(', ')[0]) + ','))
+
+
+def nam_trong(r):
+    """Việc đang mở đã nêu đủ mọi chỗ hỏng của mục này, cùng dự án. None là còn chỗ chưa ai giao.
+    Một đường API hỏng hiện ở nhiều màn, không có phần này thì mỗi màn thành một việc và đội sửa đi sửa lại một chỗ."""
+    ma = r['khoa'].partition(':')[2].partition('|')[0]
+    cho = [_dau_cho(c) for v in r['viec'] for c in v['cho']]
+    if not cho:
+        return None
+    con = {v['id']: v for k, v in da_giao().items() if v['tt'] != 'xong' and k.partition(':')[2].partition('|')[0] == ma}
+    for m in nen.db().execute(f"SELECT id,hoi FROM yc_muc WHERE id IN({','.join('?' * len(con))}) ORDER BY id", tuple(con)):
+        if all(c.search(m['hoi']) for c in cho):
+            return con[m['id']]
+    return None
+
+
 def chan_khach():
     if goi_thue.LA_KHACH:
         raise Loi('Không có phần này', 404)
@@ -149,4 +169,6 @@ def giao(x):
     cu = da_giao().get(r['khoa'])
     if cu and cu['tt'] != 'xong':
         raise Loi(f"Mục này đã giao rồi, mã {cu['ma']}, {cu['ten_tt'].lower()}", 409)
+    if co := nam_trong(r):
+        raise Loi(f"Chỗ hỏng này đã nằm trong việc {co['ma']}, {co['ten_tt'].lower()}. Không cần giao thêm", 409)
     return YS.them(x.user['id'], YS._hoi(x.body.get('hoi')), YS._uu(x.body.get('uu')), 'hang', DAU + r['khoa']) | {'khoa_doc': co_khoa(x)}

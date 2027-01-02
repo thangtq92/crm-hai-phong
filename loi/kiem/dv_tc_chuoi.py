@@ -52,8 +52,9 @@ def chuoi(t, c):
 
 
 def toi(t, c, so, tt):
-    """Chờ chuỗi có đủ `so` lượt và lượt cuối ở trạng thái tt."""
-    return doi(lambda: chuoi(t, c), lambda v: len(v[1]) == so and v[1][-1]['tt'] == tt)
+    """Chờ chuỗi có đủ `so` lượt và lượt cuối ở trạng thái tt. Máy chủ ghi lượt trước, ghi lý do dừng của chuỗi ngay sau đó:
+    máy bận mà đọc vào giữa thì thấy lý do còn trống, nên chờ cả hai. Không bao giờ có lý do thì hết giờ, phép kiểm vẫn báo hỏng."""
+    return doi(lambda: chuoi(t, c), lambda v: len(v[1]) == so and v[1][-1]['tt'] == tt and (tt != 'cho_duyet' or bool(v[0]['ly'])))
 
 
 def mo(t, m, **k):

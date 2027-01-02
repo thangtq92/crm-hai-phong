@@ -37,8 +37,9 @@ def ngay(n, gio):
     return f'{dt.date.today() - dt.timedelta(days=n)}T{gio}'
 
 
+# Giờ trong Sổ chỉ tới phút; để lọt giây thì Python 3.14 trên GitHub báo hỏng
 def dong(i, tt='xong', l=None, **k):
-    return {'id': f'kt-{i}', 'luc': l or ngay(0, '00:00'), 'xong_luc': '', 'phien': 'x', 'kieu': 'yeu_cau', 'nguon': 'claude', 'nguon_ten': 'x', 'nguon_link': '', 'nhom': 'kiem', 'tt': tt, 'hoi': f'Việc {i}', 'ket_qua': '', 'van_de': '', 'giai_phap': '',
+    return {'id': f'kt-{i}', 'luc': (l or ngay(0, '00:00'))[:16], 'xong_luc': '', 'phien': 'x', 'kieu': 'yeu_cau', 'nguon': 'claude', 'nguon_ten': 'x', 'nguon_link': '', 'nhom': 'kiem', 'tt': tt, 'hoi': f'Việc {i}', 'ket_qua': '', 'van_de': '', 'giai_phap': '',
             'loai_vd': '', 'ban': '', 'ma': '', 'tk': 'lc', 'tham_chieu': [], 'tien_trinh': [], '_tim': '', **k}
 
 
@@ -59,7 +60,7 @@ with May(0) as m:
     for i, tt in enumerate(('hang', 'hang', 'hang', 'moi', 'moi', 'gui')):
         c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,uu) VALUES(?,?,'tay',?,?,?,3)", (90_000 + i, f'tay:kt{i}', f'Việc duyệt {i}', tt, luc()))
     c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,uu) VALUES(90010,'so:kt-c1','so','Câu hỏi đã gom','loai',?,3)", (luc(),))
-    S.doc = lambda: [dong('d', 'dang', duyet=['YC-90000']), dong('x', duyet=['YC-90001']), dong('c1', 'cho_ban'), dong('c2', 'cho_ban', duyet=['YC-90003']), dong('c3', 'cho_ban'), dong('c4', 'cho_ban', ngay(40, '08:00'), duyet=['YC-90004'])]
+    S.doc = lambda: [dong('d', 'dang', luc(), duyet=['YC-90000']), dong('b', 'dang', ngay(1, '08:00')), dong('x', duyet=['YC-90001']), dong('c1', 'cho_ban'), dong('c2', 'cho_ban', duyet=['YC-90003']), dong('c3', 'cho_ban'), dong('c4', 'cho_ban', ngay(40, '08:00'), duyet=['YC-90004'])]
     yc, so = P.yeu_cau(), S.xem(X())
     kt('dữ liệu thử: một việc chờ làm, hai việc chờ duyệt, một câu còn ở sổ', (yc['duyet'], yc['moi'], yc['ban']) == (1, 2, 1), yc)
     cho = next(r['so'] for r in so['tk']['tt'] if r['khoa'] == 'cho_ban')
@@ -85,6 +86,7 @@ with May(0) as m:
     kt('chưa có tin kiểm thì nói là chưa, có tin thì số 0 là thật', (a0['cu'], a0['kiem']['co'], a1['kiem']['co'], a1['kiem']['dang']) == (False, False, True, 0), (a0['kiem'], a1['kiem']))
     lt = {r['k']: r['so'] for r in LT.tong()['tt']}
     kt('dữ liệu thử: luồng nhiều hơn yêu cầu', a1['lam'] == 5 > a1['dang'] == sum(lt.get(k, 0) for k in ('dang', 'gui', 'vuong')) == 2, (a1['lam'], a1['dang'], lt))
+    kt('việc trong sổ bỏ từ hôm qua: Lộ trình, Phòng AI, Đầu vào đều không đếm là đang làm', lt['bo'] == 1 == sum(v['ngan'] == 'bo' for v in DV.gom()) and LT.viec('sap', '', '', 'Việc b', 1, 20)['ds'][0]['ten_tt'] == 'Chưa ai làm', lt)
 
     # ---------- Một phiên, bảng luồng ----------
     bao('pb', ['xong'] * 5 + ['viet'])

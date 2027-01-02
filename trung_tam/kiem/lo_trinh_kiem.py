@@ -78,7 +78,7 @@ with May(8747) as m:
     for i, khoa, hoi, tt, doi in ((1, 'doc:1', 'Đã duyệt sau', 'hang', '2026-12-22T09:00'), (2, 'doc:2', 'Đã duyệt trước', 'hang', '2026-12-21T09:00'), (3, 'doc:3', 'Đã gửi', 'gui', ''), (4, 'doc:4', 'Làm xong rồi', 'gui', ''), (5, 'so:cho-1', 'Chờ bạn đã lấy sang', 'moi', ''),
                                   (6, 'doc:6', 'Bỏ', 'loai', ''), (7, 'doc:7', 'Để sau', 'tam', ''), (8, 'doc:8', 'Đang có người làm', 'gui', ''), (9, 'so:cho-3', 'Chờ bạn đã loại', 'loai', '')):
         sql('INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,gui) VALUES(?,?,?,?,?,?,?,?)', i, khoa, 'doc', hoi, tt, '2026-12-20T08:00', doi, '')
-    so = [dong('d-1', 'dang', 'Dòng đang làm', duyet=['YC-8']), dong('x-1', 'xong', 'Dòng xong', duyet=['YC-4']), dong('cho-1', 'cho_ban', 'Chờ bạn đã lấy sang'), dong('cho-2', 'cho_ban', 'Chờ bạn chưa lấy'), dong('cho-3', 'cho_ban', 'Chờ bạn đã loại'), dong('h-1', 'dang', 'Tự học', kieu='tu_hoc'), dong('v-1', 'vuong', 'Dòng vướng')]
+    so = [dong('d-1', 'dang', 'Dòng đang làm', duyet=['YC-8']) | {'luc': nen.bay_gio()}, dong('x-1', 'xong', 'Dòng xong', duyet=['YC-4']), dong('cho-1', 'cho_ban', 'Chờ bạn đã lấy sang'), dong('cho-2', 'cho_ban', 'Chờ bạn chưa lấy'), dong('cho-3', 'cho_ban', 'Chờ bạn đã loại'), dong('h-1', 'dang', 'Tự học', kieu='tu_hoc'), dong('v-1', 'vuong', 'Dòng vướng')]
     that, S.doc = S.doc, lambda: so
     try:
         ds = L._mo()
@@ -86,7 +86,8 @@ with May(8747) as m:
         kt('đang làm: sổ và việc đã gửi, việc có ở cả hai nơi chỉ một dòng', ten('dang') == ['Dòng đang làm', 'Dòng vướng', 'Đã gửi'], ten('dang'))
         kt('sắp làm: duyệt trước đứng trước, rồi chờ duyệt, chờ bạn, để sau; việc loại không hiện', ten('sap') == ['Đã duyệt trước', 'Đã duyệt sau', 'Chờ bạn đã lấy sang', 'Chờ bạn chưa lấy', 'Để sau'], ten('sap'))
         t = L.tong()
-        kt('số tổng khớp danh sách', (t['so']['dang'], t['so']['sap']) == (3, 5) == (sum(x['dang'] for x in t['mang']), sum(x['sap'] for x in t['mang'])) and sum(x['so'] for x in t['tt']) == 8, t['so'])
+        kt('việc giao lâu mà không ai làm thì đứng ở Sắp làm, chữ Chưa ai làm', [(d['chu'], d['ten_tt']) for d in L.viec('sap', '', '', '', 1, 20)['ds'] if d['tt'] == 'bo'] == [('Đã gửi', 'Chưa ai làm')] and {'k': 'bo', 'ten': 'Chưa ai làm', 'so': 1} in t['tt'], t['tt'])
+        kt('số tổng khớp danh sách', (t['so']['dang'], t['so']['sap']) == (2, 6) == (sum(x['dang'] for x in t['mang']), sum(x['sap'] for x in t['mang'])) and sum(x['so'] for x in t['tt']) == 8, t['so'])
     finally:
         S.doc = that
     # ---------- Một yêu cầu một dòng ----------

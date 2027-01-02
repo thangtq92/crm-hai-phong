@@ -1,0 +1,262 @@
+[
+ {
+  "id": "lc-0201-viec-bao-ao",
+  "luc": "2027-01-02T08:11",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Kiểm tra lại toàn bộ việc này đang báo ảo, không thấy thực hiện, thực hiện ngay cho tôi (kèm ảnh Việc chờ làm: Đã chép lệnh 27, Đội đang làm 69)",
+  "phieu": {
+   "muc_tieu": "Màn Việc chờ làm chỉ ghi đang làm khi có người làm thật, và các việc còn tồn được làm",
+   "pham_vi": "82 việc đã giao ở Duyệt việc, thẻ Việc chờ làm",
+   "phai": [
+    "Đối chiếu từng việc với kho mã và Sổ",
+    "Việc không có dấu vết ai làm thì ghi Chưa ai làm",
+    "Có nút đưa về Sẵn sàng giao",
+    "Làm ngay việc đã rõ, việc cần chủ dự án chọn thì hỏi"
+   ],
+   "khong": [
+    "Tự mở phiên Claude tốn lượt khi chưa bấm",
+    "Đổi lương, quyền, giá khi chưa hỏi riêng",
+    "Ghi xong khi chưa làm"
+   ],
+   "xong": [
+    "Giao quá 10 phút không dấu vết thì không nằm ở Đội đang làm",
+    "Kiểm dòng chảy việc đạt hết",
+    "Đủ 82 việc có kết luận trong Sổ"
+   ],
+   "vi_du": "YC-223 ghi Đã chép lệnh 2 giờ nhưng không ai làm"
+  },
+  "ket_qua": "Đã kiểm 82 việc trên CRM lúc 08:12: không việc nào có phiên đang làm. Màn Việc chờ làm đã sửa, lên ở bản 14.1. Các việc còn tồn đang làm, lên bản sau.",
+  "loai_vd": "loi",
+  "van_de": "CRM coi việc đã mở phiên là đang làm, chờ tới 24 giờ mới nghi ngờ. Các việc giao trước bản 13.5 không được theo dõi. CRM cũng không đọc nhánh của phiên Claude nên việc làm thật lại không thấy.",
+  "giai_phap": "Chỉ tính đang làm khi có dấu vết: tin đội báo, lúc đội đọc việc, phần mã mới. Đọc thêm nhánh của phiên Claude.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu 82 việc",
+    "luc": "2027-01-02T08:13"
+   },
+   {
+    "ten": "Sửa màn Việc chờ làm",
+    "luc": "2027-01-02T08:18"
+   },
+   {
+    "ten": "Làm các việc còn tồn",
+    "luc": ""
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Xếp lại ngăn việc, đọc nhánh phiên Claude, nút đưa về",
+    "ket_qua": "Xong, sửa qua bốn vòng"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập màn việc báo ảo bốn vòng",
+    "ket_qua": "Ba vòng đầu trả lại, vòng bốn đạt"
+   }
+  ],
+  "phat_sinh": "Nhóm việc trùng câu lấy giờ của việc đứng đầu nên bấm đưa về có thể rút nhầm phiên vừa giao. Người kiểm tìm ra, đã sửa và thêm phép kiểm.",
+  "bai_hoc": "Gộp nhiều việc thành một dòng thì dấu vết của mọi việc trong dòng đều phải tính, không chỉ việc đứng đầu."
+ },
+ {
+  "id": "lc-0201-hoi-sau-chang-marketing",
+  "luc": "2027-01-02T08:11",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Sáu việc Marketing bán CRM 2027",
+  "ket_qua": "Chưa làm, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Giao sáu chặng Marketing này cho ai?",
+  "giai_phap": "Nên chuyển sang màn Mục tiêu và việc, giao cho người phụ trách Marketing. Đây là việc của người: hỏi luật sư, quay phim, thu tiền. Đội phần mềm không làm thay được.",
+  "duyet": [
+   "YC-165",
+   "YC-166",
+   "YC-167",
+   "YC-168",
+   "YC-169",
+   "YC-170"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu việc đã giao",
+    "luc": "2027-01-02T08:13"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-hoi-ba-viec-nua-cau",
+  "luc": "2027-01-02T08:11",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Ba việc chỉ còn nửa câu: Chưa cần trả phí Zalo, Quản lý, Dự án dịch vụ",
+  "ket_qua": "Chưa làm, chờ chủ dự án chọn.",
+  "loai_vd": "cho",
+  "van_de": "Bỏ ba việc này được không?",
+  "giai_phap": "Nên bỏ. Đây là mẩu câu cắt từ chat cũ, không đủ ý để làm. Cần gì thì ghi lại thành yêu cầu mới.",
+  "duyet": [
+   "YC-87",
+   "YC-88",
+   "YC-89"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu việc đã giao",
+    "luc": "2027-01-02T08:13"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "lc-0201-lam-ca-ba-luat",
+  "luc": "2027-01-02T08:25",
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Làm cả ba luật (YC-209 lương giữ công chuẩn lúc chốt, YC-219 đổi ca tính lại đơn phép, YC-207 tin sáng của Giám đốc)",
+  "phieu": {
+   "muc_tieu": "Lương, phép và tin sáng đúng theo ba luật chủ dự án đã duyệt",
+   "pham_vi": "Chốt công, bảng lương, đơn nghỉ, tin tóm tắt sáng",
+   "phai": [
+    "Chốt công rồi thì sửa ca không đổi lương chưa duyệt",
+    "Đổi ca thì đơn nghỉ tính lại số công và báo người có đơn đã duyệt",
+    "Giám đốc chỉ nhận số dự án mình tham gia"
+   ],
+   "khong": [
+    "Đổi số của tháng đã chốt công",
+    "Đổi tin của Chủ hệ thống",
+    "Đổi công thức lương"
+   ],
+   "xong": [
+    "Sửa ca sau chốt thì lương mọi người giữ nguyên, mở chốt thì tính theo ca mới",
+    "Đơn đã duyệt đổi đúng số, phép còn lại khớp, có tin báo",
+    "Giám đốc không thấy tên và số dự án ngoài phần mình"
+   ],
+   "vi_du": "Người vào làm giữa tháng, đã chốt công, sửa ca bỏ thứ Bảy thì công chuẩn đổi theo"
+  },
+  "ket_qua": "Cả ba luật đã viết, kiểm độc lập đạt. Lên ở bản 14.1.",
+  "loai_vd": "loi",
+  "van_de": "Tháng đã chốt công trước bản này không lưu lịch ca lúc chốt, nên sửa ca vẫn có thể đổi công chuẩn của người vào hoặc nghỉ giữa tháng.",
+  "giai_phap": "Từ bản này chốt công là lưu kèm lịch ca. Tháng cũ mở chốt rồi chốt lại thì có.",
+  "duyet": [
+   "YC-207",
+   "YC-209",
+   "YC-219"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án cho làm",
+    "luc": "2027-01-02T08:25"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T08:28"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": "2027-01-02T09:20"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Viết ba luật lương, phép, tin sáng",
+    "ket_qua": "Xong, sửa sau hai vòng kiểm"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập ba luật hai vòng, so lương chín chặng",
+    "ket_qua": "Đạt, lương bằng bản trước từng đồng"
+   }
+  ],
+  "phat_sinh": "Bài kiểm thông báo chập chờn vì tin nhắc chấm công chạy nền xen vào lúc đếm. Đã sửa bài kiểm.",
+  "bai_hoc": "Bài kiểm đếm tin thì tắt các tin chạy nền trước khi đếm."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-sau-ma-da-co-ban",
+  "luc": "2027-01-02T09:35",
+  "nhom": "tu_van",
+  "tt": "cho_len",
+  "hoi": "Sáu việc trên CRM đã được phiên khác làm mà không ghi mã: báo cáo nợ hàng, nút Nhắn, ô chênh lệch giảm giá",
+  "ket_qua": "Đã đối chiếu nội dung từng việc. YC-178, 180 là báo cáo nợ hàng ở bản 13.8. YC-179, 181 là nút Nhắn ở bản 13.9. YC-182, 183 là ô chênh lệch giảm giá ở bản 14.0.",
+  "loai_vd": "loi",
+  "van_de": "Việc giao thẳng trong chat không ghi mã nên CRM vẫn hiện là chưa ai làm, và một phiên khác làm trùng.",
+  "giai_phap": "Nhận việc trong chat thì tìm việc cùng câu trong Duyệt việc trước, rồi ghi mã vào trường duyet.",
+  "phat_sinh": "Ba phần làm trùng của phiên này đã bỏ, dùng bản của phiên kia.",
+  "bai_hoc": "Trước khi giao agent viết, xem nhánh đang mở và việc cùng câu trên CRM.",
+  "agent": [],
+  "viec_nho": "Chỉ đối chiếu câu chữ sáu việc với mã đã có, không viết mã nên không cần người kiểm riêng.",
+  "duyet": [
+   "YC-178",
+   "YC-179",
+   "YC-180",
+   "YC-181",
+   "YC-182",
+   "YC-183"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu sáu việc",
+    "luc": "2027-01-02T09:52"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ }
+]

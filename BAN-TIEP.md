@@ -1,12 +1,18 @@
-# 14.2: màn Điều hành xem cả công ty và việc cần xử lý trước, màn Số liệu chỉ chỗ số lệch và tự đưa thành việc; kèm 14.0 chênh lệch giảm giá, 13.9 nút Nhắn ở hồ sơ khách, 13.8 báo cáo nợ hàng, 13.6 màn Vận hành
+# 14.2: màn Điều hành xem cả công ty và việc cần xử lý trước, màn Số liệu chỉ chỗ số lệch và tự đưa thành việc; kèm 14.1 việc không ai làm hiện đúng, lương không đổi khi sửa ca sau chốt công, 14.0 chênh lệch giảm giá
 
-Cần hỏi: không
+Cần hỏi: có. Phần 14.1 đi kèm đổi luật lương, phép và người nhận tin sáng (YC-207, YC-209, YC-219). Chủ dự án đã đồng ý cả ba luật ngày 02/01/2027. Không đổi giá, khai báo dự án, không xóa dữ liệu, không mở cổng mới.
 
 **Cập nhật**
 - Màn Điều hành mới, đứng đầu nhóm Điều hành trong menu Trung tâm: một câu kết luận tháng này, sáu ô số, việc nên xử lý trước, từng dự án, đội phần mềm và hệ thống. Bấm là tới đúng chỗ làm. Mỗi khối ghi giờ lấy số, chỗ nào chưa có số thì ghi rõ. [màn: dieu-hanh; dự án: trung-tam]
 - Màn Kiểm tra dữ liệu đổi tên thành Số liệu: so cùng một con số giữa Trung tâm và từng dự án, gom các chỗ lệch theo gốc, cho biết số nào tin được. Lệch chắc thì tự thành việc chờ bạn duyệt, mỗi gốc một việc, nhiều nhất 5 việc một ngày. [màn: kiem-so; dự án: trung-tam]
-- Đơn hàng: thêm ô Chênh lệch giảm giá sau ô Đã hủy, cho biết sale giảm quá quy định bao nhiêu phần trăm doanh số chốt. Đạt 9% thì ô chuyển đỏ. Giá sau giảm làm tròn về nghìn đồng. Bấm vào ô để xem chi tiết. [màn: don; dự án: msmile]
+- Việc chờ làm có ngăn Chưa ai làm: việc đã giao quá 15 phút không có dấu vết nào, hoặc im quá 3 giờ. Một nút đưa các việc đó về Sẵn sàng giao, CRM không tự giao lại. [màn: phong-lap-trinh; dự án: trung-tam]
+- Các màn của Phòng Công nghệ và Phòng AI đếm Đang làm như nhau. Việc không ai làm đứng ở Sắp làm. [màn: lo-trinh, phong-lap-trinh; dự án: trung-tam]
+- Cấu trúc mã: chỗ hỏng đã nằm trong một việc đang mở thì không giao thành việc thứ hai. [màn: cau-truc; dự án: trung-tam]
+- Chốt công xong thì sửa ca không làm đổi lương của tháng đó nữa, kể cả khi lương chưa duyệt. [màn: bang-luong; dự án: trung-tam]
+- Đổi ca thì đơn nghỉ đang chờ và đã duyệt tự tính lại số công, phép còn lại đổi theo, mỗi người nhận một tin. Tháng đã chốt giữ nguyên. [màn: don-tu; dự án: trung-tam]
+- Tóm tắt buổi sáng: Giám đốc chỉ nhận số của dự án mình tham gia. Chưa tham gia dự án nào thì không nhận. [màn: cai-dat-ht; dự án: trung-tam]
 - Hồ sơ khách: nút Nhắn có thêm Nhắn tin qua Pancake và Nhắn tin qua hội thoại trên CRM, bấm là mở đúng hội thoại gần nhất của khách. Khách chưa có hội thoại thì vẫn là Tìm hội thoại trên Page. [màn: khach; dự án: msmile]
+- Đơn hàng: thêm ô Chênh lệch giảm giá sau ô Đã hủy, cho biết sale giảm quá quy định bao nhiêu phần trăm doanh số chốt. Đạt 9% thì ô chuyển đỏ. Giá sau giảm làm tròn về nghìn đồng. Bấm vào ô để xem chi tiết. [màn: don; dự án: msmile]
 - Màn Đơn hàng: bấm Nợ hàng là thấy tổng doanh số nợ, số đơn nợ và từng mã nợ bao nhiêu món theo màu, size. Bấm một mã để xem đúng các đơn nợ mã đó, bấm Xem nợ của mọi ngày để thấy hết. [màn: don; dự án: an-cung, msmile, thezela]
 - Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
@@ -16,6 +22,8 @@ Cần hỏi: không
 - Dashboard An Cung bị ghi lỗi lặp lại trong Sổ lỗi do lượt tính sẵn chạy ngầm. Người mở màn không gặp lỗi này, số liệu không đổi.
 
 **Lỗi phát hiện, chưa sửa**
+- Điều hành: ngày 2, 3 đầu tháng, dự án nghỉ bán ngày 1 bị dự báo gần 0. Câu đầu màn có ghi còn sớm để kết luận, dòng của dự án thì chưa nhắc.
+- Số liệu: việc hôm nay đã loại, số khớp lại rồi lệch lần nữa trước khi máy kịp so ngày đó thì không ra việc mới.
 - Nhóm chat các đội AI còn nhắn việc chung chung cho nhân sự AI mà không giao cho người thật. Chủ dự án đã duyệt cách sửa ngày 02/01, đang làm, chưa có trong bản này.
 - Bài sửa theo lời khách: màn duyệt trong dự án có nhắc, phiếu duyệt mở từ Trung tâm chưa nhắc.
 - Hai người cùng ghi khó khăn, giải pháp của một hạng mục trong cùng một giây thì người sau có thể đè người trước.
@@ -23,14 +31,14 @@ Cần hỏi: không
 - Gói Cơ bản giao việc trong chat thì người nhận không mở được chi tiết. Cũng đang chờ bạn nhận.
 - Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
-- Điều hành: ngày 2, 3 đầu tháng, dự án nghỉ bán ngày 1 bị dự báo gần 0. Câu đầu màn có ghi còn sớm để kết luận, dòng của dự án thì chưa nhắc.
-- Số liệu: việc hôm nay đã loại, số khớp lại rồi lệch lần nữa trước khi máy kịp so ngày đó thì không ra việc mới.
-
 **Nguy cơ còn lại**
 - Màn Số liệu và Điều hành mới thử bằng dữ liệu dựng. Lên rồi cần xem số thật, nhất là ngày đầu có thể ra tới 5 việc chờ duyệt.
 - Dự án chưa chạy bản này thì màn Số liệu chưa phân biệt được đã hết lệch với đang bỏ qua, nên việc vẫn để mở chờ người đóng.
-- Chênh lệch giảm giá: giá gốc lấy giá danh mục hôm nay khi giá trên đơn thấp hơn. Mới tăng giá thì đơn cũ có thể bị tính giảm quá tay. Đơn có món chưa khớp mã chưa so được, số này mới thử bằng đơn dựng.
+- Tháng chốt công trước bản này chưa lưu lịch ca, nên lương tháng đó vẫn đổi nếu sửa ca trước khi duyệt lương.
+- Đơn nghỉ sáng và chiều cùng một ngày, sau đó đổi sang ca không nghỉ trưa, thì phép bị trừ hai công. Có từ trước, chưa sửa.
+- Nhánh của một phiên Claude không ghi mã việc thì CRM không biết phiên đó làm việc nào. Dòng Chưa ai làm có nhắc mở phiên xem trước khi đưa về.
 - Nút Nhắn mở Pancake mới thử bằng dữ liệu dựng. Lên rồi nên bấm thử một khách thật. Người mở phải đang đăng nhập Pancake và có quyền ở Page đó.
+- Chênh lệch giảm giá: giá gốc lấy giá danh mục hôm nay khi giá trên đơn thấp hơn. Mới tăng giá thì đơn cũ có thể bị tính giảm quá tay. Đơn có món chưa khớp mã chưa so được, số này mới thử bằng đơn dựng.
 - Báo cáo nợ hàng đếm mọi món trong đơn nợ, vì CRM chỉ đánh dấu nợ cho cả đơn. Mới thử với đơn dựng, lên rồi cần xem lại trên số thật.
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
 - Việc tự về hàng khi đội không đọc mới thử với máy Claude giả. Lần đầu nên giao một việc và xem trọn. Phiên cũ đọc trễ sau khi CRM đã giao lại thì có thể có hai phiên cùng việc, CRM báo chuông.
