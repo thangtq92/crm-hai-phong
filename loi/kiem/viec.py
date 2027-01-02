@@ -97,5 +97,5 @@ def kiem(t):
     ok('dashboard của sale: khách có sự cố bằng danh sách khách Khiếu nại', can['su_co'] == s1.get('khach', status='Khiếu nại')[1]['tong'] == 1 and man(s1, kind='su_co')['tong'] == 0, can)
     db, vi, li = _man('dashboard'), _man('viec'), _man('lich')
     ok('dashboard của sale: thẻ sự cố mở màn Khách hàng, phiếu xin giảm chỉ người duyệt mới bấm được', "rieng ? man('khach', '?loc=su_co')" in db and "App.co('don_giam') ? man('viec') : ''" in db)
-    ok('số đầu nhóm chỉ bớt việc kế tiếp khi việc đó thuộc loại đang lọc', '(!kind || ke.kind === kind)' in vi and 'danhSach(d, muc, caDoi, ke, loc.kind)' in vi)
+    ok('số đầu nhóm chỉ bớt việc kế tiếp khi việc đó thuộc loại đang lọc', '(!kind || ke.kind === kind)' in vi and 'keDs = loc.nhom ? null : ke' in vi and 'danhSach(d, muc, caDoi, keDs, loc.kind, loc.nhom)' in vi)
     ok('lịch: đổi người rồi bấm ngày ngay thì không giữ số của người cũ', "'|' + loc().owner" in li and 'if (dangTai !== khoa()) luotLuoi++' in li)
