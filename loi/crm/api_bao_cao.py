@@ -5,7 +5,7 @@ Chỉ đơn loai='Bán' là một lần mua: số đơn, chốt, đơn đầu, m
 import datetime as dt
 
 from . import don_pos, don_so, du_an, hang, khach_mua, quyen, rules
-from .bc_chung import TOP_SP, _co_nhu_cau, _gop, _ky, _ky_truoc, _nguoi
+from .bc_chung import TOP_SP, _co_nhu_cau, _gop, _ky, _ky_truoc, _nguoi, thieu_truoc
 from .core import bay_gio, cong_ngay, hom_nay, nho, route, rows
 from .doanh_so import CON_HIEU_LUC, HONG, KHACH, MUA, MUA_LAI, POS_GOC, TINH, han_truoc, sql_giao, sql_thu
 
@@ -185,18 +185,18 @@ def _san_pham(db, ai, ky):
 
 def _hai_ky(x, ai, so_sanh=True):
     """(số kỳ này, số kỳ trước). Phần không theo kỳ chỉ tính một lần. Kết quả được nhớ, nơi gọi không sửa thẳng vào đó."""
-    tu, den, so_ngay = _ky(x.q)
-    return nho(x.db, 'bc_hai_ky', (ai, tu, den, so_sanh, hom_nay()), lambda: _hai_ky_tinh(x.db, ai, tu, den, so_ngay, so_sanh), 12)
+    (tu, den, so_ngay), theo_ky = _ky(x.q), bool(x.q.get('theo_ky'))
+    return nho(x.db, 'bc_hai_ky', (ai, tu, den, so_sanh, theo_ky, hom_nay()), lambda: _hai_ky_tinh(x.db, ai, tu, den, so_ngay, so_sanh, theo_ky), 12)
 
 
-def _hai_ky_tinh(db, ai, tu, den, so_ngay, so_sanh):
+def _hai_ky_tinh(db, ai, tu, den, so_ngay, so_sanh, theo_ky):
     chung = nho(db, 'bc_chung', (ai, hom_nay()), lambda: _chung(db, ai), 12)
     nay = {**_tinh(db, ai, tu, den, so_ngay, chung), 'tu': tu, 'den': den}
     if not so_sanh:
         return nay, None
-    a, b = _ky_truoc(tu, den, so_ngay)
+    a, b = _ky_truoc(tu, den, so_ngay, theo_ky)
     truoc = _tinh(db, ai, a, b, (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days + 1, chung, False, han=han_truoc(tu, a))
-    return nay, {'tu': a, 'den': b, 'tong': truoc['tong'], 'theo_ngay': truoc['theo_ngay']}
+    return nay, {'tu': a, 'den': b, 'thieu': thieu_truoc(tu, den, a), 'tong': truoc['tong'], 'theo_ngay': truoc['theo_ngay']}
 
 
 @route('GET', '/api/bao_cao', quyen='bc_tong_quan', nho_ca=True)
@@ -239,7 +239,7 @@ def _che(ky, phan):
         return ky
     giu = CUA_KHACH if 'khach' in phan else set() if 'don' not in phan else {
         'doanh_thu', 'da_giao', 'da_nhan_tien', 'giao_chua_thu', 'doanh_thu_mua_lai', 'hoan_trong_ky', 'tien_hoan', 'so_don', 'tb_don', 'hoan_huy'}
-    kq = {k: ky[k] for k in ('tu', 'den') if k in ky}
+    kq = {k: ky[k] for k in ('tu', 'den', 'thieu') if k in ky}
     kq['tong'] = {k: v if k in giu else 0 for k, v in ky['tong'].items()}
     kq['theo_ngay'] = [{k: v if k == 'ngay' or k in giu else 0 for k, v in n.items()} for n in ky['theo_ngay']]
     if 'tia' in ky:
