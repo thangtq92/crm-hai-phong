@@ -2,73 +2,16 @@
 Chạy: python3 -X utf8 -B trung_tam/kiem/nv_ai_nhan_kiem.py"""
 import json
 import os
-import sqlite3
-import subprocess
 import sys
 import threading
-import time
 
-if os.name != 'nt':
-    os.environ['TZ'] = 'Asia/Ho_Chi_Minh'
-    time.tzset()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ns_chung import GOC, May  # noqa: E402
-
-HOM = time.strftime('%Y-%m-%d')
-NHAN, PT = '/tt/api/doi-ai/nhan', '/tt/api/doi-ai/phu-trach'
-# Dự án trong bài này chỉ có dòng ở kho tạm, câu trả lời quyền là giả: TRA[mã] = câu trả lời, thiếu mã là dự án không trả lời
-DAU = f'''import sys, json, datetime as dt
-sys.path[:0] = [{GOC!r}, {os.path.join(GOC, 'huong-dan')!r}]
-import doc_ma
-from trung_tam import du_an, huong_dan_quyen as HQ, nen, nv_ai, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_giao as GV, nv_ai_nghe as NG, nv_ai_nhan as NH, nv_ai_nhom as N, nv_ai_noi as NOI, nv_ai_phong as PH, nv_ai_phu_trach as PT
-BANG = {{'man': doc_ma.quyen_man({GOC!r}), 'bai': {{}}}}
-HQ.bang = lambda: BANG
-TRA = {{m: {{'loai': 'bl', 'tat': [], 'vai': {{'1': 'x', '5': 'x', '6': 'x', '7': 'khong'}}, 'quyen': {{'x': sorted({{q for v in BANG['man'].values() for q in v.get('bl') or ()}}), 'khong': []}}}} for m in ('da-mot', 'da-hai')}}
-def goi(ma, *a, **k):
-    assert not nen.db().in_transaction, 'hỏi dự án khi đang giữ khóa ghi'
-    if ma not in TRA:
-        raise nen.Loi('Dự án đang tắt')
-    return TRA[ma]
-du_an.goi = goi
-du_an.danh_sach = lambda: [{{'ma': m, 'ten': t, 'loai': 'ban_le', 'trang_thai': 'chay', 'bat': 1, 'chat': False, 'mau': '', 'logo': '', 'mo_ta': '', 'loi': '', 'cong': 0, 'thu_tu': 1, 'id': i}} for i, m, t in ((1, 'da-mot', 'Dự án Một'), (2, 'da-hai', 'Dự án Hai'))]
-CA.nha = lambda: None
-'''
-
-
-def v(khoa, so=1, ten='camp đáng tăng tiền', da='da-mot', **k):
-    return {'khoa': khoa, 'ma': 'qc-nhan-ban', 'so': so, 'dem': True, 'ten': f'{so} {ten}', 'cach': 'Tăng từng bước, xem trần chi trước', 'dich': f'/{da}/#mkt-quang-cao' if da else '/admin#so-yeu-cau', 'gap': 0, 'da': da, 'luc': HOM + 'T07:30:00'} | k
-
+from nv_ai_giao_chung import A, B, C, CHU, HOM, LA, NHAN, PT, Kho, May, v  # noqa: E402
 
 with May(8794) as m:
-    kt = m.kt
-    c = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=10, isolation_level=None)
-    c.row_factory = sqlite3.Row
-    c.execute("UPDATE tai_khoan SET ten_dang_nhap='quyetthang' WHERE ten_dang_nhap='chu'")
+    kt, k0 = m.kt, Kho(m)
+    c, so, mot, tin, viec, chuong, chay, luot, chon, nhom = k0.c, k0.so, k0.mot, k0.tin, k0.viec, k0.chuong, k0.chay, k0.luot, k0.chon, k0.nhom
     q, a, b = m.nguoi('quyetthang'), m.nguoi('a'), m.nguoi('b')
-    CHU, A, B, C, LA = 1, 5, 6, 7, 8
-    c.executemany('INSERT INTO du_an(id,ma,ten) VALUES(?,?,?)', [(1, 'da-mot', 'Dự án Một'), (2, 'da-hai', 'Dự án Hai')])
-    c.executemany('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id) VALUES(?,?,?)', [(t, d, t) for t in (A, B, C) for d in (1, 2)])
-    so = lambda s, *t: c.execute(s, t).fetchone()[0]  # noqa: E731
-    mot = lambda s, *t: dict(c.execute(s, t).fetchone() or {})  # noqa: E731
-    tin = lambda p: [dict(r) for r in c.execute("SELECT id,tk_id,nd,goc_id,chuyen FROM tc_tin WHERE phong_id=? AND kieu='tin' ORDER BY id", (p,))]  # noqa: E731
-    viec = lambda k: mot('SELECT * FROM ai_ca WHERE khoa=? ORDER BY id DESC LIMIT 1', k)  # noqa: E731
-    chuong = lambda tk, loai: [dict(r) for r in c.execute('SELECT tieu,nd,duong FROM tb_tin WHERE tai_khoan_id=? AND loai=? ORDER BY id', (tk, loai))]  # noqa: E731
-
-    def chay(lenh):
-        r = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', DAU + lenh], env={**os.environ, 'HP_DU_LIEU': m.tam, 'HP_DU_AN': os.path.join(m.tam, 'du_an')}, capture_output=True, text=True, encoding='utf-8', timeout=60)
-        if r.returncode:
-            kt('chạy không lỗi', False, r.stderr[-380:])
-            return None
-        return json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else None
-
-    def luot(*ds, truoc='', doi='qc'):
-        chay(f'{truoc}\nCA.do = lambda d: {list(ds)!r}\nGV.mot_luot({doi!r})')
-
-    def chon(da, tk, doi='qc'):
-        return chay(f"try:\n    PT.dat(1, {doi!r}, {da!r}, {tk!r}); print('\"\"')\nexcept nen.Loi as e: print(json.dumps(e.msg))")
-
-    def nhom(d):
-        return int(so('SELECT gia_tri FROM rieng WHERE khoa=?', 'ai_nhom_' + d))
 
     def xoa_dem():
         c.execute("DELETE FROM rieng WHERE khoa LIKE 'ai_chua_nguoi%'")
@@ -93,7 +36,7 @@ with May(8794) as m:
     for _ in 1, 2:
         luot(*ds)
     t = tin(QC)[n:]
-    kt('chưa chọn ai: một tin một ngày, đếm theo dự án, nút Chọn người, không giao việc nào', len(t) == 1 and t[0]['nd'].startswith('4 việc chưa có người phụ trách: Dự án Một 3, Dự án Hai 1') and json.loads(t[0]['chuyen']) == {'duong': '/admin#phong-lap-trinh?the=doi-bc&khoi=phu-trach', 'nut': 'Chọn người'} and not viec('qc:da-mot:1'), t)
+    kt('chưa chọn ai: một tin một ngày, đếm theo dự án, nút Chọn người, không giao việc nào', len(t) == 1 and t[0]['nd'].startswith('4 việc chưa có người phụ trách: Dự án Một 3, Dự án Hai 1') and json.loads(t[0]['chuyen']) == {'duong': '/admin#phong-lap-trinh?the=doi-bc&khoi=phu-trach', 'nut': 'Chọn người', 'chu': 1} and not viec('qc:da-mot:1'), t)
     n = len(tin(QC))
     luot(v('qc:da-mot:1', 0))
     kt('không có chỗ kẹt thì không nhắn', len(tin(QC)) == n)
@@ -116,14 +59,14 @@ with May(8794) as m:
     d = viec('qc:da-mot:tang')
     kt('bấm cùng lúc: chỉ người được giao ghi được, bấm đôi cùng một giờ', all(r[1] == (200 if r[0] else 403) for r in kq) and {r[2]['nhan'] for r in kq if r[0]} == {d['nhan']} and d['nhan'], kq)
     t = mot('SELECT nd,chuyen FROM tc_tin WHERE id=?', d['tin'])
-    kt('tin đổi thành ai nhận lúc mấy giờ, hết nút', f"Người a nhận lúc {d['nhan'][11:16]}." in t['nd'] and 'Chưa ai nhận' not in t['nd'] and json.loads(t['chuyen'])['ca']['nut'] == 0, t)
+    kt('tin đổi thành ai nhận lúc mấy giờ, chỉ còn nút Trả lại việc', f"Người a nhận lúc {d['nhan'][11:16]}." in t['nd'] and 'Chưa ai nhận' not in t['nd'] and json.loads(t['chuyen'])['ca']['nut'] == 3, t)
     c.execute("UPDATE ai_ca SET nhan=?||'T08:05:00' WHERE id=?", (HOM, d['id']))
     r = a.post(NHAN, {'id': d['id'], 'nhan': True})
-    kt('bấm lại giữ nguyên giờ cũ; đã nhận rồi thì không đổi thành Không nhận', r[1]['nhan'] == HOM + 'T08:05:00' and a.post(NHAN, {'id': d['id'], 'nhan': False, 'ly': 'bận việc khác'})[0] == 409, r)
+    kt('bấm lại giữ nguyên giờ cũ', r[1]['nhan'] == HOM + 'T08:05:00', r)
 
     # ---------- Điểm việc, hỏi tình hình ----------
     luot(v('qc:da-mot:tang', 4), v('qc:da-mot:hai', 2))
-    r = chay(f"print(json.dumps([NG._tinh_hinh(nen.db(), 'qc', x) for x in ('qc-truong', 'qc-nhan-ban')] + [GV.ke(*GV.tinh_trang(nen.db(), 'qc', {QC}))]))")
+    r = chay(f"print(json.dumps([NG._tinh_hinh(nen.db(), 'qc', x) for x in ('qc-truong', 'qc-nhan-ban')] + [DV.ke(*DV.tinh_trang(nen.db(), 'qc', {QC}))]))")
     kt('tình hình chia đã nhận và chưa ai nhận, agent chỉ nói đã báo', '1 việc đã có người nhận, 1 việc chưa ai nhận' in r[0] and 'đã báo cho người phụ trách' in r[1] and 'đang giữ' not in r[1] and any('Người a' in i for i in r[2]), r)
 
     # ---------- Hết kẹt ----------
@@ -131,8 +74,8 @@ with May(8794) as m:
     luot(v('qc:da-mot:tang', 0), v('qc:da-mot:hai', 2))
     kt('số rớt về 0 một lượt: chờ đo lại, chưa nói gì', len(tin(QC)) == n and viec('qc:da-mot:tang')['tt'] == 'soat')
     luot(v('qc:da-mot:tang', 0), v('qc:da-mot:hai', 2))
-    t = tin(QC)[-1]
-    kt('hết kẹt: số từ mấy về 0, giờ đo, ai đã nhận lúc nào, không nói là họ làm', len(tin(QC)) == n + 1 and 'Đã hết kẹt, số từ 4 về 0, đo lúc' in t['nd'] and 'Người a đã nhận việc này lúc 08:05' in t['nd'] and not any(i in t['nd'] for i in ('làm xong', 'hoàn thành')) and t['goc_id'] == d['tin'] and viec('qc:da-mot:tang')['tt'] == 'xong', t)
+    t = mot('SELECT nd,chuyen FROM tc_tin WHERE id=?', d['tin'])
+    kt('hết kẹt: sửa ngay ở tin giao, không nhắn thêm, hết nút; số từ mấy về 0, giờ đo, ai đã nhận lúc nào, không nói là họ làm', len(tin(QC)) == n and 'Đã hết kẹt, số từ 4 về 0, đo lúc' in t['nd'] and 'Người a đã nhận việc này lúc 08:05' in t['nd'] and not any(i in t['nd'] for i in ('làm xong', 'hoàn thành')) and json.loads(t['chuyen'])['ca']['nut'] == 0 and viec('qc:da-mot:tang')['tt'] == 'xong', t)
     kt('việc đã khép thì không nhận được nữa', a.post(NHAN, {'id': d['id'], 'nhan': True})[0] == 409)
     r = chay('print(json.dumps(nv_ai.ho_so()))')
     ho = json.dumps(r, ensure_ascii=False)
@@ -173,7 +116,7 @@ with May(8794) as m:
     kt('hạn tính theo giờ làm, đặt một chỗ', chay("""from trung_tam import viec_phan_hoi as VP
 goi = []
 VP.tinh_han = lambda ids, luc, phut: (goi.append(phut), {5: 'x'})[1]
-print(json.dumps([GV._han([5, 6])[5], goi == [GV.HAN_NHAN], GV.HAN_NHAN]))""") == ['x', True, 120])
+print(json.dumps([DV.han([5, 6])[5], goi == [DV.HAN_NHAN], DV.HAN_NHAN]))""") == ['x', True, 120])
 
     # ---------- Kiểm lại quyền lúc giao ----------
     xoa_dem()
@@ -194,7 +137,7 @@ print(json.dumps([GV._han([5, 6])[5], goi == [GV.HAN_NHAN], GV.HAN_NHAN]))""") =
     r = chay("print(json.dumps(PT.bang_chon()))")
     n2 = next(n for o in r['doi'] if o['ma'] == 'qc' for n in o['noi'] if n['da'] == 'da-hai')
     luot(v('qc:da-hai:tre', 3, da='da-hai'))
-    kt('người bị khóa tài khoản: việc về chưa có người, màn chọn báo lỗi', d['nguoi'] == B and viec('qc:da-hai:tre')['nguoi'] is None and n2['loi'] == 'Tài khoản đã khóa' and B not in n2['chon'] and 'không còn phụ trách' in mot('SELECT nd FROM tc_tin WHERE id=?', d['tin'])['nd'], (d, n2))
+    kt('người bị khóa tài khoản: việc về chưa có người, màn chọn báo lỗi', d['nguoi'] == B and viec('qc:da-hai:tre')['nguoi'] is None and n2['loi'].startswith('Tài khoản đã khóa') and B not in n2['chon'] and 'không còn phụ trách' in mot('SELECT nd FROM tc_tin WHERE id=?', d['tin'])['nd'], (d, n2))
     c.execute('UPDATE tai_khoan SET hoat_dong=1 WHERE id=?', (B,))
     chon('da-hai', A)
     luot(v('qc:da-hai:tre', 3, da='da-hai'))
@@ -215,8 +158,8 @@ print(json.dumps([GV._han([5, 6])[5], goi == [GV.HAN_NHAN], GV.HAN_NHAN]))""") =
     luot(v('qc:da-hai:tre', 41, 'camp mật', da='da-hai'))
     for _ in 1, 2:
         luot(v('qc:da-hai:tre', 0, 'camp mật', da='da-hai'))
-    t = tin(QC)[n:]
-    kt('số đổi không báo vào nhóm; hết kẹt không nêu số', len(t) == 1 and t[0]['nd'].startswith('Đã hết kẹt, đo lúc') and '41' not in t[0]['nd'] and 'Chưa có ai bấm nhận' in t[0]['nd'], t)
+    t, r = (mot('SELECT nd FROM tc_tin WHERE id=?', d[i])['nd'] for i in ('tin', 'tin_rieng'))
+    kt('dự án kín: số đổi, hết kẹt đều không nhắn thêm, tin nhóm không nêu số, tin riêng nêu đủ', len(tin(QC)) == n and '\nĐã hết kẹt, đo lúc' in t and '41' not in t and 'Chưa có ai bấm nhận' in t and '41 camp mật' in r, (t, r))
 
     # ---------- Giới hạn mỗi lượt ----------
     c.execute('UPDATE thanh_vien SET mo=1 WHERE tai_khoan_id=?', (A,))
@@ -234,13 +177,13 @@ print(json.dumps([GV._han([5, 6])[5], goi == [GV.HAN_NHAN], GV.HAN_NHAN]))""") =
 
     # ---------- Dữ liệu cũ ----------
     MK = nhom('mkt')
-    cot = [r[1] for r in c.execute('PRAGMA table_info(ai_ca)') if r[1] in ('da', 'do_luc', 'han', 'nhan', 'ly', 'bao', 'nguoi', 'tin_rieng')]
+    cot = [r[1] for r in c.execute('PRAGMA table_info(ai_ca)') if r[1] in ('da', 'do_luc', 'han', 'nhan', 'ly', 'bao', 'nguoi', 'tin_rieng', 'truoc', 'moc', 'lan', 'them')]
     for i in cot:
         c.execute(f'ALTER TABLE ai_ca DROP COLUMN {i}')
     c.executemany("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,so,nhe,tu,luc,tin) VALUES('mkt',?,?,'mkt-bien-tap','việc cũ',5,?,?,?,NULL)", [(MK, k, n, '2026-12-31T08:00:00', '2026-12-31T08:00:00') for k, n in (('da:da-mot:cu', 0), ('da:da-mot:cu2', 0), ('da:da-mot:cu3', 0), ('kh:tre', 0), ('da:da-mot:im', 1))])
     k, n = so('SELECT COUNT(*) FROM ai_ca'), len(tin(MK))
     chay('PH.khoi_tao(); PH.khoi_tao()')
-    kt('thêm cột không mất dòng nào, việc cũ chưa có người, dự án suy từ khóa, khách chưa rõ dự án', so('SELECT COUNT(*) FROM ai_ca') == k and len(cot) == 8 and viec('da:da-mot:cu')['da'] == 'da-mot' and viec('da:da-mot:cu')['nguoi'] is None and viec('kh:tre')['da'] == '?', viec('kh:tre'))
+    kt('thêm cột không mất dòng nào, việc cũ chưa có người, dự án suy từ khóa, khách chưa rõ dự án', so('SELECT COUNT(*) FROM ai_ca') == k and len(cot) == 12 and viec('da:da-mot:cu')['da'] == 'da-mot' and viec('da:da-mot:cu')['nguoi'] is None and viec('kh:tre')['da'] == '?', viec('kh:tre'))
     ds = [v(f'da:da-mot:{i}', 5) | {'ma': 'mkt-bien-tap'} for i in ('cu', 'cu2', 'cu3')]
     for _ in 1, 2:
         luot(*ds, doi='mkt')

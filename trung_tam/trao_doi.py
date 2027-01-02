@@ -208,6 +208,10 @@ def xep_tin(ds, uid=0):
             viec[r[0]].setdefault('phoi', []).append(r[1])
         for r in d.execute(f"SELECT w.tin_id,MAX(v.han) FROM tc_viec w JOIN giao_viec v ON v.id=w.viec_id AND v.bo=0 WHERE w.tin_id IN({dau_hoi(viec)}) GROUP BY 1", list(viec)):
             viec[r[0]]['han_phieu'] = r[1]
+    if any('"chu": 1' in (r['chuyen'] or '') for r in ds):  # nút chỉ dành cho Chủ hệ thống, ví dụ Chọn người: người khác không nhận được
+        from . import so_yeu_cau
+        if not so_yeu_cau.duoc_xem(nen.one(d.execute('SELECT * FROM tai_khoan WHERE id=?', (uid,)))):
+            ds = [{**r, 'chuyen': ''} if '"chu": 1' in (r['chuyen'] or '') else r for r in ds]
     trich, link = _trich(d, uid, {r['trich_id'] for r in ds if r['trich_id']}), xem_link.cua_tin(ds, uid)
     kq = []
     for r in ds:

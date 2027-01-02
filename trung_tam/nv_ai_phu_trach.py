@@ -38,6 +38,15 @@ def dang_chon(doi):
     return {r[0]: r[1] for r in nen.db().execute('SELECT da,tk FROM ai_phu_trach WHERE doi=?', (doi,))}
 
 
+def con_lam():
+    """Tài khoản người thật còn dùng được: chưa khóa, chưa nghỉ việc. Kiểm ngay ở Trung tâm, không cần dự án trả lời."""
+    from . import ns_nen as N
+    nay, nv = nen.hom_nay(), {}
+    for n in rows(N.db().execute('SELECT tai_khoan_id,ngay_vao,nghi_viec,ngay_nghi FROM nhan_vien WHERE nghi_viec=1 AND tai_khoan_id IS NOT NULL')):
+        nv[n['tai_khoan_id']] = bool(n['ngay_nghi']) and nay <= n['ngay_nghi']
+    return {r[0] for r in nen.db().execute("SELECT id FROM tai_khoan WHERE ai='' AND hoat_dong=1") if nv.get(r[0], True)}
+
+
 # ---------- Người này làm được việc này không ----------
 def _man(dich):
     """('admin' hoặc mã dự án, mã màn) của đường mở."""
@@ -49,7 +58,8 @@ def duoc(cap):
     """cap: {(tài khoản, dự án, đường mở)} -> {bộ ba: True | False | None}. None: dự án không trả lời nên chưa biết. Gọi NGOÀI ghi()."""
     if not cap:
         return {}
-    ids, vao, bang = sorted({c[0] for c in cap}), ho_so(), HQ.bang()
+    vao, bang, con = ho_so(), HQ.bang(), con_lam()
+    ids = sorted({c[0] for c in cap} & con)
     nguoi = {u['id']: u for u in rows(nen.db().execute(f"SELECT * FROM tai_khoan WHERE hoat_dong=1 AND ai='' AND id IN({','.join('?' * len(ids))})", ids))}
     noi = {c: _man(c[2]) for c in cap}
     can = {(c[0], noi[c][0]) for c in cap if c[0] in nguoi and noi[c][0] != 'admin' and c[0] in vao.get(noi[c][0], {})}
@@ -77,16 +87,16 @@ def ghi_vuong(d, doi, dem):
 
 # ---------- Màn chọn ----------
 def bang_chon():
-    d, vao = nen.db(), ho_so()
+    d, vao, lam = nen.db(), ho_so(), con_lam()
     tk = {r['id']: r for r in rows(d.execute("SELECT id,ten,ten_dang_nhap,hoat_dong FROM tai_khoan WHERE ai='' ORDER BY ten,id"))}
     trung = [r['ten'] for r in tk.values()]
     ten = {i: r['ten'] + (f" ({r['ten_dang_nhap']})" if trung.count(r['ten']) > 1 else '') for i, r in tk.items()}
     dang = {(r['doi'], r['da']): r for r in rows(d.execute('SELECT * FROM ai_phu_trach'))}
-    con = [i for i, r in tk.items() if r['hoat_dong']]
+    con = [i for i in tk if i in lam]
 
     def mot(doi, da, ten_da):
         r, chon = dang.get((doi, da)), [i for i in con if not da or i in vao.get(da, {})]
-        loi = '' if not r or r['tk'] in chon else 'Tài khoản đã khóa' if r['tk'] not in con else 'Không còn vào được dự án này'
+        loi = '' if not r or r['tk'] in chon else 'Tài khoản đã khóa hoặc đã nghỉ việc' if r['tk'] not in con else 'Không còn vào được dự án này'
         return {'da': da, 'ten': ten_da, 'tk': r['tk'] if r else 0, 'loi': loi, 'vuong': r['vuong'] if r else 0, 'chon': chon}
     ds = [{'ma': k, 'ten': TEN[k], 'noi': [mot(k, *n) for n in v]} for k, v in noi_cua().items()]
     return {'doi': ds, 'nguoi': {i: ten[i] for i in {i for o in ds for n in o['noi'] for i in (*n['chon'], n['tk']) if i in ten}}}
@@ -97,7 +107,7 @@ def dat(uid, doi, da, tk):
     noi = dict(noi_cua().get(doi, ()))
     if da not in noi:
         raise Loi('Đội này không có việc ở dự án đó')
-    con = {r[0] for r in nen.db().execute("SELECT id FROM tai_khoan WHERE ai='' AND hoat_dong=1")} if not da else ho_so().get(da, {})
+    con = con_lam() & set(ho_so().get(da, ())) if da else con_lam()
     if tk and tk not in con:
         raise Loi('Chỉ chọn được người đang làm và đang vào được dự án này')
     with ghi() as d:

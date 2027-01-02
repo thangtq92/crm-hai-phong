@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
 
 sys.path.insert(0, GOC)
-from trung_tam import nv_ai as NV, nv_ai_ca as CA, nv_ai_giao as GV, nv_ai_nghe as NG, nv_ai_phong as PH  # noqa: E402
+from trung_tam import nv_ai as NV, nv_ai_ca as CA, nv_ai_diem as DV, nv_ai_giao as GV, nv_ai_nghe as NG, nv_ai_phong as PH  # noqa: E402
 
 T = '/tt/api/tc/'
 kho = lambda **k: {'loi': None, 'cu': False, 'viec': None, 'nay': None, 'ten': 'X', 'ma': 'x', 'du': 7, 'dich': '/x', 'dich_viec': '/x', 'dich_duyet': '/x'} | k  # noqa: E731
@@ -34,7 +34,7 @@ with May(8793) as m:
     tin = lambda p: [dict(r) for r in c.execute("SELECT id,tk_id,nd,goc_id,ca_nhom,chuyen FROM tc_tin WHERE phong_id=? AND kieu='tin' ORDER BY id", (p,))]  # noqa: E731
 
     def chay(ma):
-        r = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f'import sys; sys.path.insert(0,{GOC!r})\nfrom trung_tam import nv_ai_phong as PH, nv_ai_ca as CA, nv_ai_giao as GV, nv_ai_nghe as NG, nv_ai_nhom as N, nen\n{ma}'],
+        r = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f'import sys; sys.path.insert(0,{GOC!r})\nfrom trung_tam import nv_ai_phong as PH, nv_ai_ca as CA, nv_ai_diem as DV, nv_ai_giao as GV, nv_ai_nghe as NG, nv_ai_nhom as N, nen\n{ma}'],
                            env={**os.environ, 'HP_DU_LIEU': m.tam, 'HP_DU_AN': os.path.join(m.tam, 'du_an')}, capture_output=True, text=True, encoding='utf-8', timeout=60)
         if r.returncode:
             kt('chạy không lỗi', False, r.stderr[-900:])
@@ -73,20 +73,20 @@ with May(8793) as m:
     luot([ca('v:a', 'mkt-bien-tap', 5), ca('v:c', 'mkt-cham-khach', 3, gap=1)])
     kt('số không đổi thì không nhắn lại', len(tin(MK)) == n + 2)
     luot([ca('v:a', 'mkt-bien-tap', 2), ca('v:c', 'mkt-cham-khach', 3, gap=1)])
-    t, goc = tin(MK)[-1], tin(MK)[n + 1]['id']
-    kt('số giảm: đúng agent báo trong chủ đề của việc', t['tk_id'] == AI['mkt-bien-tap'] and 'từ 5 còn 2' in t['nd'] and t['goc_id'] == goc, t)
+    t, goc = tin(MK)[n + 1], tin(MK)[n + 1]['id']
+    kt('số giảm: sửa tại chỗ tin đang mở, không nhắn thêm', len(tin(MK)) == n + 2 and '2 việc v:a' in t['nd'] and '5 việc' not in t['nd'] and t['nd'].endswith('Chưa ai nhận.'), t)
     k = len(tin(MK))
     luot([], ())
     kt('dự án không trả lời: giữ nguyên, không báo xong', len(tin(MK)) == k and so("SELECT COUNT(*) FROM ai_ca WHERE tt='lam'") == 2)
     luot([ca('v:c', 'mkt-cham-khach', 3, gap=1)])
     kt('số vừa về 0: chờ đo lại, chưa nhắn, chưa khép', len(tin(MK)) == k and so("SELECT tt FROM ai_ca WHERE khoa='v:a'") == 'soat', tin(MK)[k:])
     luot([ca('v:a', 'mkt-bien-tap', 4), ca('v:c', 'mkt-cham-khach', 3, gap=1)])
-    t = tin(MK)[-1]
-    kt('đo lại vẫn còn: báo số mới, việc vẫn mở', t['tk_id'] == AI['mkt-bien-tap'] and 'từ 2 lên 4' in t['nd'] and so("SELECT tt FROM ai_ca WHERE khoa='v:a'") == 'lam', t)
+    t = tin(MK)[n + 1]
+    kt('đo lại vẫn còn: sửa số mới tại chỗ, việc vẫn mở', len(tin(MK)) == k and '4 việc v:a' in t['nd'] and so("SELECT tt FROM ai_ca WHERE khoa='v:a'") == 'lam', t)
     for _ in 1, 2:
         luot([ca('v:c', 'mkt-cham-khach', 3, gap=1)])
-    t = tin(MK)[-1]
-    kt('đo lại hai lần đều hết: ghi Đã hết kẹt, số từ mấy về 0, không nói ai làm xong', 'Đã hết kẹt, số từ 4 về 0' in t['nd'] and 'Chưa có ai bấm nhận' in t['nd'] and t['goc_id'] == goc and so("SELECT tt FROM ai_ca WHERE khoa='v:a'") == 'xong', t)
+    t = tin(MK)[n + 1]
+    kt('đo lại hai lần đều hết: tin giao ghi Đã hết kẹt, số từ mấy về 0, không nói ai làm xong', 'Đã hết kẹt, số từ 4 về 0' in t['nd'] and 'Chưa có ai bấm nhận' in t['nd'] and t['id'] == goc and len(tin(MK)) == k and so("SELECT tt FROM ai_ca WHERE khoa='v:a'") == 'xong', t)
     luot([ca('v:a', 'mkt-bien-tap', 1), ca('v:c', 'mkt-cham-khach', 3, gap=1)])
     kt('kẹt lại thì mở việc mới', so("SELECT COUNT(*) FROM ai_ca WHERE khoa='v:a'") == 2 and so("SELECT COUNT(*) FROM ai_ca WHERE khoa='v:a' AND tt='lam'") == 1)
     # Gợi ý chung chung của bản cũ còn mở trong kho: đóng, không nhắn
@@ -95,7 +95,7 @@ with May(8793) as m:
     luot([ca('v:c', 'mkt-cham-khach', 3, gap=1), ca('v:a', 'mkt-bien-tap', 1)])
     kt('gợi ý chung chung của bản cũ: đóng hết, không nhắn, không ghi là xong', len(tin(MK)) == k and so("SELECT COUNT(*) FROM ai_ca WHERE nhe=1 AND tt='thoi'") == 3 and not so("SELECT COUNT(*) FROM ai_ca WHERE nhe=1 AND tt<>'thoi'"))
     k = len(tin(MK))
-    chay("GV.GIUA=('00:00','99:99'); N.SANG=('00:00','99:99'); N.dau_ngay=None\nimport trung_tam.nv_ai_chat as C; C.TONG_KET='00:00'\nGV.diem_viec(); GV.diem_viec()")
+    chay("DV.GIUA=('00:00','99:99'); N.SANG=('00:00','99:99'); N.dau_ngay=None\nimport trung_tam.nv_ai_chat as C; C.TONG_KET='00:00'\nDV.diem_viec(); DV.diem_viec()")
     t = tin(MK)[k:]
     kt('điểm việc sáng, giữa ngày, tổng kết: mỗi thứ một tin một ngày do Leader gửi', len(t) == 3 and all(i['tk_id'] == AI['mkt-truong'] and 'Chưa ai nhận 2 việc:' in i['nd'] and 'Hôm nay hết kẹt 1 chỗ' in i['nd'] for i in t), t)
     kt('đội chưa có việc gì thì không điểm việc', len(tin(P['qc'])) == 13)

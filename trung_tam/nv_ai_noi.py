@@ -9,7 +9,7 @@ import logging
 import re
 import threading
 
-from . import nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_giao as GV, nv_ai_khoa as K, nv_ai_loc as LOC, nv_ai_phong as PH
+from . import nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_khoa as K, nv_ai_loc as LOC, nv_ai_phong as PH, nv_ai_tin as TN
 from .nen import ghi, one, rows
 
 TIN, MOI_TIN, CAU, DAI = 12, 500, 2000, 1200  # số tin kèm theo, chữ mỗi tin, chữ câu hỏi, chữ câu trả lời
@@ -52,8 +52,8 @@ def _chu_de(d, t, goc, b, ten):
 
 def _viec(d, phong, ma, b):
     """Chỗ kẹt agent này đã báo cho người phụ trách, người ta làm chứ không phải agent. Câu trả lời vào nhóm nên dự án nhóm không xem được thì không có số. doi='yc' là lời người giao viết, không gửi."""
-    ds, lo = rows(d.execute(f"SELECT ten,da FROM ai_ca WHERE ma=? AND doi<>'yc' AND {GV.MO_VIEC} ORDER BY id LIMIT 6", (ma,))), GV.boi(d, phong)
-    return [c[:160] for v in ds if (c := LOC.loc(GV.cau(v, lo), b))]
+    ds, lo = rows(d.execute(f"SELECT ten,da FROM ai_ca WHERE ma=? AND doi<>'yc' AND {TN.MO_VIEC} ORDER BY id LIMIT 6", (ma,))), TN.boi(d, phong)
+    return [c[:160] for v in ds if (c := LOC.loc(TN.cau(v, lo), b))]
 
 
 def soan(d, t, doi, ma, chu, goc):

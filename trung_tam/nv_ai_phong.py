@@ -10,8 +10,9 @@ from .nen import bay_gio, ghi
 
 TEN = {'mkt': 'HPG - Phòng Marketing', 'media': 'HPG - Phòng Media', 'qc': 'HPG - Phòng Quảng cáo'}
 # Cột thêm 02/01/2027, khi việc được giao cho người thật. da: dự án ('' là việc chung, '?' là dòng cũ chưa rõ dự án). nguoi: người được giao, trống là chưa có ai. do_luc: giờ của số đo.
+# truoc: người giữ việc liền trước. lan: lần giao thứ mấy, hạn và chuông tính theo từng lần. moc: số ở tin gần nhất, them: ngày gần nhất việc này được thêm tin.
 # han: quá giờ này chưa nhận thì báo Chủ hệ thống. nhan: lúc bấm Tôi nhận. ly: lý do không nhận. bao: lúc đã báo Chủ hệ thống. tin_rieng: tin gửi riêng khi người đó không ở trong nhóm
-COT = [(c, "TEXT NOT NULL DEFAULT ''") for c in ('da', 'do_luc', 'han', 'nhan', 'ly', 'bao')] + [('nguoi', 'INTEGER'), ('tin_rieng', 'INTEGER')]
+COT = [(c, "TEXT NOT NULL DEFAULT ''") for c in ('da', 'do_luc', 'han', 'nhan', 'ly', 'bao')] + [(c, 'INTEGER') for c in ('nguoi', 'tin_rieng', 'truoc')] + [(c, 'INTEGER NOT NULL DEFAULT 0') for c in ('moc', 'lan')] + [('them', "TEXT NOT NULL DEFAULT ''")]
 
 
 def khoi_tao():
@@ -29,7 +30,8 @@ CREATE INDEX IF NOT EXISTS ai_ca_ma ON ai_ca(ma,tu);""")
         for cot, kieu in COT:
             if cot not in co:
                 d.execute(f'ALTER TABLE ai_ca ADD COLUMN {cot} {kieu}')
-        d.execute("UPDATE ai_ca SET da=CASE WHEN khoa GLOB 'kh:*' THEN '?' ELSE substr(khoa,4,instr(substr(khoa,4),':')-1) END WHERE khoa GLOB 'kh:*' OR khoa GLOB 'da:?*:*' OR khoa GLOB 'qc:?*:*'")
+        if 'da' not in co:
+            d.execute("UPDATE ai_ca SET da=CASE WHEN khoa GLOB 'kh:*' THEN '?' ELSE substr(khoa,4,instr(substr(khoa,4),':')-1) END WHERE khoa GLOB 'kh:*' OR khoa GLOB 'da:?*:*' OR khoa GLOB 'qc:?*:*'")
 
 
 def nhom(d, doi):
@@ -45,13 +47,13 @@ def doi_cua(d, pid):
     return next((k for k in CA.TRUONG if nhom(d, k) == pid), None)
 
 
-def noi(d, pid, ma, nd, goc=None, dich='', nut='Mở để làm', ca=None):
-    """Một tin của agent. Trả mã tin, None khi agent đã bị mời ra. Trong chủ đề thì hiện thêm ở dòng chính khi hôm nay còn suất. ca: phần nút Tôi nhận, xem nv_ai_giao._nut."""
+def noi(d, pid, ma, nd, goc=None, dich='', nut='Mở để làm', ca=None, chinh=True, chi_chu=False):
+    """Một tin của agent. Trả mã tin, None khi agent đã bị mời ra. Trong chủ đề thì hiện thêm ở dòng chính khi hôm nay còn suất. ca: phần nút Tôi nhận, xem nv_ai_tin.nut. chinh=False: chỉ nằm trong chủ đề. chi_chu: nút chỉ gửi cho Chủ hệ thống (trao_doi.xep_tin)."""
     from . import trao_doi as T
     tk = CHAT.tai_khoan(d, None).get(ma)
     if tk not in T.nguoi_trong(pid, d):
         return None
-    return T.ghi_tin(d, pid, tk, nd[:1500], goc=goc, ca_nhom=bool(goc) and CHAT.con_lai(d, pid) > 0, chuyen=json.dumps({'duong': dich, 'nut': nut} | ({'ca': ca} if ca else {}), ensure_ascii=False) if dich else '')[0]
+    return T.ghi_tin(d, pid, tk, nd[:1500], goc=goc, ca_nhom=bool(goc) and chinh and CHAT.con_lai(d, pid) > 0, chuyen=json.dumps({'duong': dich, 'nut': nut} | ({'ca': ca} if ca else {}) | ({'chu': 1} if chi_chu else {}), ensure_ascii=False) if dich else '')[0]
 
 
 # ---------- Lập nhóm ----------
@@ -74,9 +76,10 @@ def lap(doi):
         if them:
             TP._them(d, pid, them)
         d.execute('UPDATE rieng SET gia_tri=? WHERE khoa=?', (str(pid), khoa))
+        CHAT.mot_lan(d, 'ai_cach_moi_' + doi, bay_gio())  # lời chào này đã nói cách làm mới
         truong = CA.TRUONG[doi]
         goc = noi(d, pid, truong, '\n'.join([f"Chào mừng <@{chu}>{f', <@{kem}>' if kem else ''} và {len(tk)} nhân sự AI vào nhóm {TEN[doi]}.",
-                                             'Trong ngày, chỗ nào có số báo kẹt thì tôi nhắc người phụ trách, mỗi việc một chủ đề, kèm gợi ý cách làm. Người đó bấm Tôi nhận thì mới tính là đã có người làm.', cach_goi()]
+                                             CACH_NHAC, cach_goi()]
                                             + ([] if kem else [f'<@{chu}> bấm Thêm người giúp tôi nhé, tôi chưa tìm được đúng tài khoản của người cần mời cùng.'])))
         for v in CA.DOI[doi].VAI if goc else ():
             if v['ma'] != truong:
@@ -109,6 +112,7 @@ def vao_them(doi):
     T.danh_thuc(ai)
 
 
+CACH_NHAC = 'Trong ngày, chỗ nào có số báo kẹt thì tôi nhắc người phụ trách, mỗi việc một tin, kèm gợi ý cách làm. Người đó bấm Tôi nhận thì mới tính là đã có người làm, không làm được thì bấm Không nhận hoặc Trả lại việc.'
 CACH_GIAO = 'Nhắc tên một nhân sự AI kèm việc cần làm: việc vào Sổ yêu cầu, có người duyệt là đội nhận. Hỏi "tới đâu rồi" thì trả lời theo sổ việc.'
 
 
@@ -126,6 +130,18 @@ def bao_cach_goi():
     with ghi() as d:
         if d.execute("INSERT OR IGNORE INTO rieng VALUES('ai_bao_nghe',?)", (bay_gio(),)).rowcount:
             noi(d, pid, 'truong', 'Từ hôm nay đội đọc được tin nhắc tên. ' + cach_goi())
+    T.danh_thuc(T.nguoi_trong(pid))
+
+
+def bao_cach_moi(doi):
+    """Nhóm lập từ bản trước còn nghe là nhân sự AI giao việc cho nhau: nói cách làm mới đúng một lần. Nhóm mới thì lời chào đã nói."""
+    from . import trao_doi as T
+    d, khoa = nen.db(), 'ai_cach_moi_' + doi
+    if not (pid := nhom(d, doi)) or d.execute('SELECT 1 FROM rieng WHERE khoa=?', (khoa,)).fetchone():
+        return
+    with ghi() as d:
+        if d.execute('INSERT OR IGNORE INTO rieng VALUES(?,?)', (khoa, bay_gio())).rowcount:
+            noi(d, pid, CA.TRUONG[doi], 'Từ hôm nay đổi cách nhắc việc. ' + CACH_NHAC + ' Số đổi thì tôi sửa ngay ở tin đó, không nhắn thêm.')
     T.danh_thuc(T.nguoi_trong(pid))
 
 

@@ -83,9 +83,11 @@ def _chao_dau(d, pid, chu, kem):
     """Leader dự án AI chào cả nhóm, mỗi agent tự giới thiệu một câu trong chủ đề đó để dòng chính không bị trôi."""
     from . import doi_lap_trinh as DOI, nv_ai, nv_ai_phong as PH, trao_doi as T
     tk = CHAT.tai_khoan(d)
+    d.execute("INSERT OR IGNORE INTO rieng VALUES('ai_cach_moi_cn',?)", (bay_gio(),))
     d.execute("INSERT OR IGNORE INTO rieng VALUES('ai_bao_nghe',?)", (bay_gio(),))  # lời chào này đã nói cách gọi
     loi = [f"Chào mừng <@{chu}>{f', <@{kem}>' if kem else ''} và {len(tk) - 1} nhân sự AI vào nhóm {TEN}.",
-           'Mỗi việc một chủ đề: tôi giao, người nhận báo khi xong, người soát trả lời đạt hay chưa. Vướng thì nhắc tên nhau ngay tại đây.',
+           'Việc của nhân sự AI, mỗi việc một chủ đề: ai nhận thì báo khi xong, người soát trả lời đạt hay chưa.',
+           PH.CACH_NHAC,
            'Sáng có danh sách việc, cuối ngày có tổng kết.',
            f'<@{chu}> giữ hai cổng: duyệt yêu cầu và duyệt đưa lên. ' + PH.cach_goi()]
     if not kem:
@@ -134,13 +136,13 @@ def chao_moi():
 
 def dau_ngay():
     """Một tin mỗi sáng, do Điều phối gửi: ai làm tiếp việc gì, ai cần soát, việc nào đang vướng, rồi tới chỗ kẹt đã có người nhận hay chưa. Không còn gì thì không nhắn."""
-    from . import nv_ai_giao as GV, trao_doi as T
+    from . import nv_ai_diem as DV, trao_doi as T
     d, nay = nen.db(), hom_nay()
     if not SANG[0] <= bay_gio()[11:16] < SANG[1] or not (pid := CHAT._nhom(d)):
         return
     with ghi() as d:
         ds = rows(d.execute("SELECT ma,duyet,ten,tt FROM ai_viec WHERE tt<>'xong' AND luc>=? ORDER BY id DESC LIMIT 500", (lui_ngay(CON_MO),)))
-        ket = GV.ke(*GV.tinh_trang(d, 'cn', pid))
+        ket = DV.ke(*DV.tinh_trang(d, 'cn', pid))
         if not ds and not ket or not CHAT.mot_lan(d, 'ai_dau_ngay', nay):
             return
         tk, ten, gom = CHAT.tai_khoan(d), CHAT.goi_ten(d, pid), {}

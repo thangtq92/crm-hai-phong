@@ -8,7 +8,7 @@ import queue
 import re
 import threading
 
-from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_giao as GV, nv_ai_noi as NOI, nv_ai_phong as PH, nv_ai_y as Y_, so_yeu_cau as S, yc_duyet as Y, yc_nv, yc_sua, yc_tl_ghi, yc_tro_ly as TL
+from . import goi_thue, nen, nv_ai_ca as CA, nv_ai_chat as CHAT, nv_ai_diem as DV, nv_ai_noi as NOI, nv_ai_phong as PH, nv_ai_y as Y_, so_yeu_cau as S, yc_duyet as Y, yc_nv, yc_sua, yc_tl_ghi, yc_tro_ly as TL
 from .nen import Loi, bay_gio, chen, ghi, one, rows, sua
 
 NGAN = 14  # chữ: ngắn hơn thì chưa phải một việc
@@ -46,15 +46,15 @@ def _goi(d, t):
 def _tinh_hinh(d, doi, ma):
     """Câu trả lời theo sổ việc. Leader thì kể cả đội. Chỗ kẹt là việc của người phụ trách: chia đã nhận, chưa ai nhận, hết kẹt; agent chỉ nói mình đã báo."""
     pid, truong = PH.nhom(d, doi), ma == CA.TRUONG[doi]
-    nhan, chua, het = GV.tinh_trang(d, doi, pid, '' if truong else ma)
+    nhan, chua, het = DV.tinh_trang(d, doi, pid, '' if truong else ma)
     moc = nen.lui_ngay(14)
     if truong:
         ds = [f"{r['ten']} ({'chờ soát' if r['tt'] == 'duyet' else 'đang vướng' if r['tt'] == 'vuong' else 'đang làm'})" for r in rows(d.execute("SELECT ten,tt FROM ai_viec WHERE tt IN('lam','duyet','vuong','tra') AND luc>=? ORDER BY id DESC LIMIT 5", (moc,)))] if doi == 'cn' else []
-        dau = [f'Chỗ đang kẹt: {len(nhan)} việc đã có người nhận, {len(chua)} việc chưa ai nhận. Hôm nay hết kẹt {het} chỗ.'] + GV.ke(nhan, chua, 0) + (['Việc nhân sự AI đang làm:'] if ds else [])
+        dau = [f'Chỗ đang kẹt: {len(nhan)} việc đã có người nhận, {len(chua)} việc chưa ai nhận. Hôm nay hết kẹt {het} chỗ.'] + DV.ke(nhan, chua, 0) + (['Việc nhân sự AI đang làm:'] if ds else [])
     else:
         ds = [r['ten'] for r in rows(d.execute("SELECT ten FROM ai_ca WHERE ma=? AND doi='yc' AND tt='lam' ORDER BY id LIMIT 6", (ma,)))]
         ds += [r['ten'] for r in rows(d.execute("SELECT ten FROM ai_viec WHERE ma=? AND tt IN('lam','duyet','vuong','tra') AND luc>=? ORDER BY id DESC LIMIT 5", (ma, moc)))]
-        bao = GV.ke(nhan, chua, het)
+        bao = DV.ke(nhan, chua, het)
         dau = (['Chỗ kẹt tôi đã báo cho người phụ trách.', *bao] if bao else []) + ([f'Tôi đang giữ {len(ds)} việc:'] if ds else [])
     return '\n'.join([*dau, *('- ' + CHAT.sach(i, 160) for i in ds)]) or KHONG_GIU
 

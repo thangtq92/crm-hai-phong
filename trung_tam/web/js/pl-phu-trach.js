@@ -23,5 +23,9 @@ const vePhuTrach = async (el, toi) => {
     await App.lam(s, async () => { d = await api.post(PPT, { doi: s.closest('[data-doi]').dataset.doi, da: s.dataset.da, tk }); App.toast(tk ? 'Đã chọn người phụ trách' : 'Đã bỏ chọn'); });
     hien();
   };
-  if (toi) el.scrollIntoView({ block: 'start' });
+  if (!toi) return;
+  /* Khung màn gắn vào trang rồi mới cuộn về đầu, khối phía trên còn cao thêm khi có số: cuộn lại tới khi yên, người dùng đã tự cuộn thì thôi */
+  const dung = new AbortController(); ['wheel', 'touchstart', 'keydown'].forEach(s => addEventListener(s, () => dung.abort(), { once: true, passive: true, signal: dung.signal }));
+  for (const cho of [0, 150, 400, 900, 1600]) { await new Promise(r => setTimeout(r, cho)); if (dung.signal.aborted) return; if (el.isConnected) el.scrollIntoView({ block: 'start' }); }
+  dung.abort();
 };
