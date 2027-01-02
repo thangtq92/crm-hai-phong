@@ -138,7 +138,8 @@ CRM tự lập ba nhóm: HPG - Phòng Marketing, HPG - Phòng Media, HPG - Phòn
 - Chưa chọn người phụ trách thì mỗi ngày nhóm chỉ có một tin đếm số việc. Dự án nào cả nhóm đều vào được thì tin ghi tên, các dự án khác chỉ ghi chung số việc. Nút [[Chọn người]] chỉ Chủ hệ thống thấy.
 - Số đổi thì số và giờ đo sửa ngay ở tin đang mở, không nhắn thêm. Tăng từ gấp đôi trở lên mới có một tin trong chủ đề, mỗi việc tối đa một tin một ngày. Nhóm đã nhiều tin trong ngày thì việc mới gửi riêng cho người phụ trách. Đo hai lượt liền đều về 0 thì tin đó ghi Đã hết kẹt, số từ mấy về 0, lúc mấy giờ.
 - Sáng, đầu giờ chiều và sau 17:30 có tin điểm việc: đã nhận, chưa ai nhận, hết kẹt. Không có chỗ nào kẹt, Chủ nhật, ngày lễ thì không nhắn.
-- Người phụ trách không ở trong nhóm thì nhận tin riêng và chuông. Trong nhóm có người không vào được một dự án thì tin không nêu số của dự án đó.
+- Người phụ trách không ở trong nhóm thì nhận tin riêng và chuông. Trong nhóm có người không vào được một dự án thì tin nhóm chỉ ghi là việc ở dự án khác, không nêu tên và số. Người phụ trách xem chi tiết ở tin riêng, bấm [[Mở tin riêng]].
+- Việc hết kẹt rồi kẹt lại trong ngày thì vẫn là việc cũ: đã nhận thì không phải nhận lại, không có chuông mới. Sang ngày khác mới tính là lần giao mới.
 
 Chọn người phụ trách ở Phòng Công nghệ, thẻ Báo cáo đội AI, khối Người phụ trách. Chỉ Chủ hệ thống chọn được.
 

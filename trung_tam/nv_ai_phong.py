@@ -10,9 +10,9 @@ from .nen import bay_gio, ghi
 
 TEN = {'mkt': 'HPG - Phòng Marketing', 'media': 'HPG - Phòng Media', 'qc': 'HPG - Phòng Quảng cáo'}
 # Cột thêm 02/01/2027, khi việc được giao cho người thật. da: dự án ('' là việc chung, '?' là dòng cũ chưa rõ dự án). nguoi: người được giao, trống là chưa có ai. do_luc: giờ của số đo.
-# truoc: người giữ việc liền trước. lan: lần giao thứ mấy, hạn và chuông tính theo từng lần. moc: số ở tin gần nhất, them: ngày gần nhất việc này được thêm tin.
+# cach, dich: gợi ý và màn mở ở lần đo gần nhất, để gửi được tin riêng khi dự án không trả lời. truoc: người giữ việc liền trước. lan: lần giao thứ mấy, hạn và chuông tính theo từng lần. moc: số ở tin gần nhất, them: ngày gần nhất việc này được thêm tin.
 # han: quá giờ này chưa nhận thì báo Chủ hệ thống. nhan: lúc bấm Tôi nhận. ly: lý do không nhận. bao: lúc đã báo Chủ hệ thống. tin_rieng: tin gửi riêng khi người đó không ở trong nhóm
-COT = [(c, "TEXT NOT NULL DEFAULT ''") for c in ('da', 'do_luc', 'han', 'nhan', 'ly', 'bao')] + [(c, 'INTEGER') for c in ('nguoi', 'tin_rieng', 'truoc')] + [(c, 'INTEGER NOT NULL DEFAULT 0') for c in ('moc', 'lan')] + [('them', "TEXT NOT NULL DEFAULT ''")]
+COT = [(c, "TEXT NOT NULL DEFAULT ''") for c in ('da', 'do_luc', 'han', 'nhan', 'ly', 'bao', 'cach', 'dich')] + [(c, 'INTEGER') for c in ('nguoi', 'tin_rieng', 'truoc')] + [(c, 'INTEGER NOT NULL DEFAULT 0') for c in ('moc', 'lan')] + [('them', "TEXT NOT NULL DEFAULT ''")]
 
 
 def khoi_tao():
@@ -47,13 +47,13 @@ def doi_cua(d, pid):
     return next((k for k in CA.TRUONG if nhom(d, k) == pid), None)
 
 
-def noi(d, pid, ma, nd, goc=None, dich='', nut='Mở để làm', ca=None, chinh=True, chi_chu=False):
-    """Một tin của agent. Trả mã tin, None khi agent đã bị mời ra. Trong chủ đề thì hiện thêm ở dòng chính khi hôm nay còn suất. ca: phần nút Tôi nhận, xem nv_ai_tin.nut. chinh=False: chỉ nằm trong chủ đề. chi_chu: nút chỉ gửi cho Chủ hệ thống (trao_doi.xep_tin)."""
+def noi(d, pid, ma, nd, goc=None, dich='', nut='Mở để làm', ca=None, chinh=True, chi_chu=False, kin=False):
+    """Một tin của agent. Trả mã tin, None khi agent đã bị mời ra. Trong chủ đề thì hiện thêm ở dòng chính khi hôm nay còn suất. ca: phần nút Tôi nhận, xem nv_ai_tin.nut. chinh=False: chỉ nằm trong chủ đề. chi_chu: nút chỉ gửi cho Chủ hệ thống (trao_doi.xep_tin). kin: xem nv_ai_tin.duong_nhom."""
     from . import trao_doi as T
     tk = CHAT.tai_khoan(d, None).get(ma)
     if tk not in T.nguoi_trong(pid, d):
         return None
-    return T.ghi_tin(d, pid, tk, nd[:1500], goc=goc, ca_nhom=bool(goc) and chinh and CHAT.con_lai(d, pid) > 0, chuyen=json.dumps({'duong': dich, 'nut': nut} | ({'ca': ca} if ca else {}) | ({'chu': 1} if chi_chu else {}), ensure_ascii=False) if dich else '')[0]
+    return T.ghi_tin(d, pid, tk, nd[:1500], goc=goc, ca_nhom=bool(goc) and chinh and CHAT.con_lai(d, pid) > 0, chuyen=json.dumps({'duong': dich, 'nut': nut} | ({'ca': ca} if ca else {}) | ({'chu': 1} if chi_chu else {}) | ({'kin': 1} if kin else {}), ensure_ascii=False) if dich else '')[0]
 
 
 # ---------- Lập nhóm ----------

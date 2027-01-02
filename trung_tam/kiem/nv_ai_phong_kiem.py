@@ -88,7 +88,9 @@ with May(8793) as m:
     t = tin(MK)[n + 1]
     kt('đo lại hai lần đều hết: tin giao ghi Đã hết kẹt, số từ mấy về 0, không nói ai làm xong', 'Đã hết kẹt, số từ 4 về 0' in t['nd'] and 'Chưa có ai bấm nhận' in t['nd'] and t['id'] == goc and len(tin(MK)) == k and so("SELECT tt FROM ai_ca WHERE khoa='v:a'") == 'xong', t)
     luot([ca('v:a', 'mkt-bien-tap', 1), ca('v:c', 'mkt-cham-khach', 3, gap=1)])
-    kt('kẹt lại thì mở việc mới', so("SELECT COUNT(*) FROM ai_ca WHERE khoa='v:a'") == 2 and so("SELECT COUNT(*) FROM ai_ca WHERE khoa='v:a' AND tt='lam'") == 1)
+    kt('kẹt lại trong ngày thì mở lại đúng việc cũ, không tin mới', len(tin(MK)) == k and so("SELECT COUNT(*) FROM ai_ca WHERE khoa='v:a'") == 1 and so("SELECT COUNT(*) FROM ai_ca WHERE khoa='v:a' AND tt='lam'") == 1)
+    for so_d in 1, 0, 0:  # một chỗ khác hết kẹt thật
+        luot([ca('v:c', 'mkt-cham-khach', 3, gap=1), ca('v:a', 'mkt-bien-tap', 1), ca('v:d', 'mkt-website', so_d)])
     # Gợi ý chung chung của bản cũ còn mở trong kho: đóng, không nhắn
     c.executemany("INSERT INTO ai_ca(doi,phong,khoa,ma,ten,so,nhe,tu,luc) VALUES('mkt',?,?,'mkt-website','gợi ý',1,1,'2026-12-31T08:00:00','2026-12-31T08:00:00')", [(MK, f'n:{i}') for i in range(3)])
     k = len(tin(MK))

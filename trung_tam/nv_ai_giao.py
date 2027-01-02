@@ -2,7 +2,7 @@
 
 Mười phút một lượt, trong giờ GIO, trừ ngày nghỉ: đo số thật (nv_ai_ca.py), chỗ nào kẹt thì Leader nhắc người phụ trách (nv_ai_phu_trach.py), nhân sự AI chỉ gợi ý cách làm. Bấm Tôi nhận (nv_ai_nhan.py) mới là đã giao.
 Mỗi việc luôn có nhiều nhất một người giữ. Chủ hệ thống đổi người, người giữ bị khóa, nghỉ việc, mất quyền, rút khỏi dự án thì lượt kế tiếp việc rời người đó, kể cả khi đã nhận.
-Nhóm không ngập tin: số đổi, hết kẹt thì sửa tại chỗ tin đang mở (nv_ai_tin.viet). Tin mới chỉ khi giao lần đầu, chuyển người, tăng gấp đôi; hết suất trong ngày thì gửi riêng cho người được giao.
+Nhóm không ngập tin: số đổi, hết kẹt thì sửa tại chỗ tin đang mở (nv_ai_tin.viet). Cùng người mà kẹt lại trong ngày thì mở lại đúng việc cũ, không chuông, không bắt nhận lại. Tin mới chỉ khi giao lần đầu, chuyển người, tăng gấp đôi; hết suất trong ngày thì gửi riêng cho người được giao.
 Chưa có người phụ trách thì mỗi đội mỗi ngày một tin đếm số việc. Không gọi AI. Hỏi dự án, tính giờ làm, gửi chuông đều ở ngoài ghi()."""
 import datetime as dt
 import json
@@ -14,7 +14,7 @@ GIO, NHIP = ('07:30', '21:00'), 600
 MO, GAP = 10, 5        # việc đã giao cùng mở trong một nhóm; việc gấp được giao thêm khi đã đủ
 MOI = 2                # việc giao mới mỗi lượt, để tin không dồn một lúc
 BO = 7                 # ngày không đo được thì thôi theo
-SUAT, THEM = 11, 20    # mỗi nhóm một ngày: tin giao ở dòng chính (cùng tin đếm và ba tin điểm việc là 15); việc được thêm tin (chuyển người, tăng gấp đôi, kẹt lại)
+SUAT, THEM = 11, 20    # mỗi nhóm một ngày: tin giao ở dòng chính (cùng tin đếm và ba tin điểm việc là 15); việc được thêm tin (chuyển người, tăng gấp đôi)
 _luot = {'luc': None}
 
 
@@ -31,13 +31,16 @@ def _cu(d, doi, pid, v, n, b, luc):
         sua(d, 'ai_ca', v['id'], {'tt': 'xong', 'luc': luc, 'xong': luc, 'do_luc': do})
         so = f", số từ {v['so']} về 0" if dem and not TN.kin(n, b) else ''
         return TN.viet(d, v, cuoi=f'Đã hết kẹt{so}, đo lúc {TN.gio(do)}. ' + (f"{ten} đã nhận việc này lúc {TN.gio(v['nhan'])}." if v['nhan'] else 'Chưa có ai bấm nhận việc này.'), loai=0) if co_tin else []
-    sua(d, 'ai_ca', v['id'], {'tt': 'lam', 'so': n['so'], 'ten': n['ten'], 'da': n['da'], 'do_luc': do, 'luc': luc})
-    if not (v['nguoi'] and co_tin) or n['so'] == v['so'] or not dem:
+    sua(d, 'ai_ca', v['id'], {'tt': 'lam', 'xong': '', 'so': n['so'], 'ten': n['ten'], 'da': n['da'], 'cach': n['cach'], 'dich': n['dich'], 'do_luc': do, 'luc': luc})
+    lai = v['tt'] == 'xong'  # kẹt lại trong ngày: trả tin về đúng tình trạng trước lúc hết kẹt
+    mo_lai = not TN.kin(n, b) and '"kin": 1' in (v['kem'] or '')  # mọi người lại vào được dự án
+    if not (v['nguoi'] and co_tin) or not (lai or mo_lai or dem and n['so'] != v['so']):
         return []
+    cuoi, loai = TN.tinh_trang(v, b) if lai else (None, None)
     trong = v['nguoi'] in T.nguoi_trong(pid, d)
     goi = f"<@{v['nguoi']}>" if trong else ten
-    phong = TN.viet(d, v, dau=(TN.dau_giao(n, b, goi, do, v['truoc']), TN.dau_giao(n, b._replace(mo=None), '', do, v['truoc'])))
-    if v['tin'] and v['moc'] and n['so'] >= 2 * v['moc'] and not TN.kin(n, b) and _con_them(d, doi, v['them']):
+    phong = TN.viet(d, v, dau=(TN.dau_giao(n, b, goi, do, v['truoc']), TN.dau_giao(n, b._replace(mo=None), '', do, v['truoc'])), cuoi=cuoi, loai=loai, mo=TN.duong_nhom(n, b, v['tin_rieng']))
+    if dem and v['tin'] and v['moc'] and n['so'] >= 2 * v['moc'] and not TN.kin(n, b) and _con_them(d, doi, v['them']):
         nd = f"{goi}, tăng từ {v['moc']} lên {n['so']}, đo lúc {TN.gio(do)}: {TN.cau(n, b)}."
         if PH.noi(d, pid, v['ma'], nd, v['tin'], chinh=False) or PH.noi(d, pid, CA.TRUONG[doi], nd, v['tin'], chinh=False):
             sua(d, 'ai_ca', v['id'], {'them': hom_nay(), 'moc': n['so']})
@@ -62,12 +65,7 @@ def _roi(d, v, n, chon, duoc, con, b):
     if not v['nhan']:
         return lambda: None
     tieu, tin = f"Việc đã chuyển, bạn không cần làm nữa: {TN.cau(v, b._replace(mo=None))}", v['tin_rieng'] or v['tin']
-    return lambda: thong_bao.bao('viec_moi', [ai], tieu, 'Chủ hệ thống đã đổi người phụ trách, hoặc bạn không còn mở được màn của việc này.', _toi_tin(tin), 'Mở chat', 'Đội AI', khoa=f"ai-ca-roi:{v['id']}.{v['lan']}")
-
-
-def _toi_tin(tin):
-    r = nen.db().execute('SELECT phong_id FROM tc_tin WHERE id=?', (tin,)).fetchone()
-    return f'chat-nb?p={r[0]}&tin={tin}' if r else 'chat-nb'
+    return lambda: thong_bao.bao('viec_moi', [ai], tieu, 'Chủ hệ thống đã đổi người phụ trách, hoặc bạn không còn mở được màn của việc này.', TN.toi_tin(tin), 'Mở chat', 'Đội AI', khoa=f"ai-ca-roi:{v['id']}.{v['lan']}")
 
 
 # ---------- Giao ----------
@@ -81,12 +79,8 @@ def _gui_rieng(d, doi, i, n, ai, b, do, truoc, cuoi=TN.CHUA, loai=1):
     """Tin riêng của Leader AI cho người được giao, đủ nút. Trả mã tin."""
     from . import trao_doi as T, trao_doi_phong as TP
     truong = CHAT.tai_khoan(d, None)[CA.TRUONG[doi]]
-    kem = {'duong': _dich(n), 'nut': 'Mở để làm', 'ca': TN.nut(i, ai, loai)}
+    kem = {'duong': TN.dich(n) or 'chat-nb', 'nut': 'Mở để làm', 'ca': TN.nut(i, ai, loai)}
     return T.ghi_tin(d, TP.phong_rieng(d, truong, ai), truong, TN.dau_giao(n, b._replace(mo=None), '', do, truoc) + '\n' + cuoi, chuyen=json.dumps(kem, ensure_ascii=False))[0]
-
-
-def _dich(n):
-    return n['dich'].removeprefix('/admin#')  # chỉ mã màn: màn tự sang đúng khu theo vai, nhân viên thường không vào được /admin
 
 
 def _chuong_giao(doi, n, ai, b, do, tin):
@@ -102,39 +96,47 @@ def _gui_chuong(ds):
             c()
         else:
             theo.setdefault(c[0], []).append(c)
-    for ai, ds in theo.items():
-        _, viec, nd, tin, tu = ds[0]
-        dai = len(ds) > 1
-        thong_bao.bao('viec_moi', [ai], f'{len(ds)} việc chờ bạn nhận' if dai else f'Việc chờ bạn nhận: {viec}', '. '.join(c[1] for c in ds[:5]) + (f'. Và {len(ds) - 5} việc nữa.' if len(ds) > 5 else '.') if dai else nd, _toi_tin(tin), 'Mở chat', tu)
+    for ds in theo.values():
+        _gui_mot(ds)
+
+
+def _gui_mot(ds, gop=True):
+    """Một chuông cho các việc của cùng một người. gop: còn chuông chưa đọc trỏ vào cùng phòng chat thì dồn vào đó, không thêm dòng."""
+    (ai, viec, nd, tin, tu), n = ds[0], len(ds)
+    duong = TN.toi_tin(tin)
+    thong_bao.bao('viec_moi', [ai], f'{n} việc chờ bạn nhận' if n > 1 else f'Việc chờ bạn nhận: {viec}', '. '.join(c[1] for c in ds[:5]) + (f'. Và {n - 5} việc nữa.' if n > 5 else '.') if n > 1 else nd, duong, 'Mở chat', tu,
+                  gop='ai-viec:' + duong.split('&')[0] if gop else '', nhieu='{n} việc chờ bạn nhận', khoa=f'ai-ca-giao:{tin}.{n}', cong=n)
 
 
 def _giao(d, doi, pid, n, cu, ai, b, luc, han):
     """Ghi việc đã giao cho người ai và nhắn. cu: dòng ai_ca đang mở mà chưa có người, hoặc None. Trả chuông để _gui_chuong gửi SAU ghi()."""
     from . import trao_doi as T, trao_doi_chuong
     do, trong, nay = n.get('luc') or luc, ai in T.nguoi_trong(pid, d), hom_nay()
-    if not cu:  # kẹt lại trong cùng ngày thì dùng tiếp tin cũ, không mở tin mới hoài
-        cu = nen.one(d.execute("SELECT NULL id,tin,NULL tin_rieng,them,NULL truoc,0 lan FROM ai_ca WHERE doi=? AND khoa=? AND phong=? AND tt='xong' AND xong>=? AND tin IS NOT NULL AND lan>0 ORDER BY id DESC LIMIT 1", (doi, n['khoa'], pid, nay)))
-        cu = cu or {'id': None, 'tin': None, 'tin_rieng': None, 'them': '', 'truoc': None, 'lan': 0}
+    if not cu:
+        cu = {'id': None, 'tin': None, 'tin_rieng': None, 'them': '', 'truoc': None, 'lan': 0}
     if not cu['lan']:  # tin của bản cũ nhắc nhân sự AI, không có nút: nhắn tin mới
         cu = cu | {'tin': None}
     truoc = cu['truoc'] if cu['truoc'] != ai else None
-    o = {'phong': pid, 'da': n['da'], 'ma': n['ma'], 'ten': n['ten'], 'so': n['so'], 'moc': n['so'], 'tt': 'lam', 'luc': luc, 'do_luc': do, 'nguoi': ai, 'truoc': truoc, 'lan': cu['lan'] + 1, 'han': han, 'nhan': '', 'ly': '', 'bao': '', 'tin_rieng': None, 'them': cu['them']}
+    o = {'phong': pid, 'da': n['da'], 'ma': n['ma'], 'ten': n['ten'], 'so': n['so'], 'moc': n['so'], 'tt': 'lam', 'luc': luc, 'do_luc': do, 'cach': n['cach'], 'dich': n['dich'], 'nguoi': ai, 'truoc': truoc, 'lan': cu['lan'] + 1, 'han': han, 'nhan': '', 'ly': '', 'bao': '', 'tin_rieng': None, 'them': cu['them']}
     if cu['id']:
         sua(d, 'ai_ca', cu['id'], o)
     i = cu['id'] or chen(d, 'ai_ca', o | {'doi': doi, 'khoa': n['khoa'], 'tu': luc})
-    dau, tin = TN.dau_giao(n, b, f'<@{ai}>' if trong else b.ten[ai], do, truoc), None
+    dau, tin, rieng = TN.dau_giao(n, b, f'<@{ai}>' if trong else b.ten[ai], do, truoc), None, None
+    if not trong or TN.kin(n, b):
+        rieng = _gui_rieng(d, doi, i, n, ai, b, do, truoc)
+    mo = TN.duong_nhom(n, b, rieng)
     suat = SUAT - d.execute("""SELECT COUNT(*) FROM tc_tin WHERE phong_id=? AND kieu='tin' AND luc>=? AND goc_id IS NULL AND chuyen LIKE '%"ca": {%'""", (pid, nay)).fetchone()[0]
     if suat > 0 and CHAT.con_lai(d, pid) > 0 and (not cu['tin'] or _con_them(d, doi, cu['them'])):
         if cu['tin']:
             o['them'] = nay
             if truoc:
                 TN.viet(d, cu, cuoi=f'Đã chuyển cho {b.ten[ai]}.', loai=0)
-        tin = PH.noi(d, pid, CA.TRUONG[doi], dau + '\n' + TN.CHUA, dich=_dich(n), ca=TN.nut(i, ai, 1))
+        tin = PH.noi(d, pid, CA.TRUONG[doi], dau + '\n' + TN.CHUA, dich=mo['duong'], nut=mo['nut'], ca=TN.nut(i, ai, 1), kin=TN.kin(n, b))
     moi = bool(tin)
     if not moi and cu['tin']:  # hết suất: viết lại tin đang có cho người mới
-        TN.viet(d, cu | {'id': i, 'nguoi': ai, 'tin_rieng': None}, (dau, dau), TN.CHUA, 1, ai)
+        TN.viet(d, cu | {'id': i, 'nguoi': ai, 'tin_rieng': None}, (dau, dau), TN.CHUA, 1, ai, mo)
         tin = cu['tin']
-    rieng = None if trong and tin else _gui_rieng(d, doi, i, n, ai, b, do, truoc)
+    rieng = rieng or (None if tin else _gui_rieng(d, doi, i, n, ai, b, do, truoc))
     sua(d, 'ai_ca', i, {'tin': tin, 'tin_rieng': rieng, 'them': o['them']})
     if moi and trong and not TN.kin(n, b):
         nhom, truong = nen.one(d.execute('SELECT id,kieu,ten,da FROM tc_phong WHERE id=?', (pid,))), CHAT.tai_khoan(d, None)[CA.TRUONG[doi]]
@@ -143,15 +145,19 @@ def _giao(d, doi, pid, n, cu, ai, b, luc, han):
 
 
 def _ngoai_nhom(d, doi, pid, v, n, b, luc):
-    """Người đang giữ đã ra khỏi nhóm nên không thấy tin trong nhóm nữa: gửi tin riêng đủ nút. Trả chuông cần gửi, None khi không có tin nào mới."""
+    """Người đang giữ đã ra khỏi nhóm, hoặc tin nhóm vừa phải che: gửi tin riêng đủ nút. n: số vừa đo, hoặc None khi dự án không trả lời thì lấy lần đo trước ở v. Trả chuông cần gửi, None khi không có tin nào mới."""
     from . import trao_doi as T
-    if not v['nguoi'] or v['tin_rieng'] or v['nguoi'] in T.nguoi_trong(pid, d):
+    n = n or v | {'luc': v['do_luc'], 'dich': v['dich'] or json.loads(v['kem'] or '{}').get('duong', '')}
+    trong = v['nguoi'] in T.nguoi_trong(pid, d)
+    if not v['nguoi'] or v['tin_rieng'] or trong and not TN.kin(n, b):
         return None
-    ten, do = b.ten[v['nguoi']], n.get('luc') or luc
-    cuoi, loai = (f"{ten} nhận lúc {TN.gio(v['nhan'])}.", 3) if v['nhan'] else (f'{ten} không nhận việc này. {TN.CHUA}', 2) if v['ly'] else (TN.CHUA, 1)
+    (cuoi, loai), do = TN.tinh_trang(v, b), n.get('luc') or luc
     t = _gui_rieng(d, doi, v['id'], n, v['nguoi'], b, do, v['truoc'], cuoi, loai)
     sua(d, 'ai_ca', v['id'], {'tin_rieng': t})
-    return _chuong_giao(doi, n, v['nguoi'], b, do, t) if loai == 1 else lambda: None
+    if TN.kin(n, b):
+        TN.viet(d, v | {'tin_rieng': t}, mo=TN.duong_nhom(n, b, t))
+    goi = _chuong_giao(doi, n, v['nguoi'], b, do, t)
+    return lambda: _gui_mot([goi], False) if loai == 1 and not trong else None  # không dồn: chuông phải trỏ đúng vào tin riêng này
 
 
 def _dem_chua_nguoi(d, doi, pid, thieu, vuong, b):
@@ -174,13 +180,18 @@ def mot_luot(doi, cham=True):
         return
     ds, luc = CA.do(doi), bay_gio()
     theo, chon = {v['khoa']: v for v in ds}, PT.dang_chon(doi)
-    giu = {r[0]: r[1] for r in nen.db().execute(f'SELECT khoa,nguoi FROM ai_ca WHERE doi=? AND {TN.MO_VIEC}', (doi,))}
+    giu = {r[0]: r[1] for r in nen.db().execute("SELECT khoa,nguoi FROM ai_ca WHERE doi=? AND nhe=0 AND (tt IN('lam','soat') OR tt='xong' AND xong>=?) ORDER BY id", (doi, hom_nay()))}
     duoc = PT.duoc({(ai, v['da'], v['dich']) for v in ds if v['so'] for ai in {giu.get(v['khoa']), chon.get(v['da'])} if ai})
     han, chuong, phong, thieu, vuong, la = DV.han(set(chon.values())), [], set(), {}, {}, PT.con_lam()
     with ghi() as d:
         if not (pid := PH.nhom(d, doi)):
             return
-        mo = rows(d.execute("SELECT * FROM ai_ca WHERE doi=? AND tt IN('lam','soat') ORDER BY id", (doi,)))
+        b = TN.boi(d, pid)
+        phong |= {pid} if TN.che(d, doi, pid, b) else set()
+        mo = rows(d.execute("SELECT c.*,t.chuyen kem FROM ai_ca c LEFT JOIN tc_tin t ON t.id=c.tin WHERE c.doi=? AND c.tt IN('lam','soat') ORDER BY c.id", (doi,)))
+        dang_mo = {v['khoa'] for v in mo}
+        nghi = {v['khoa']: v for v in rows(d.execute("SELECT c.*,t.chuyen kem FROM ai_ca c LEFT JOIN tc_tin t ON t.id=c.tin WHERE c.doi=? AND c.tt='xong' AND c.nhe=0 AND c.xong>=? AND c.phong=? AND c.nguoi IS NOT NULL AND c.lan>0 ORDER BY c.id", (doi, hom_nay(), pid)))}
+        mo += [v for k, v in nghi.items() if k not in dang_mo and theo.get(k, {}).get('so')]  # kẹt lại trong ngày: mở lại đúng việc cũ
         b, con, vao = TN.boi(d, pid, {*(v[k] for v in mo for k in ('nguoi', 'truoc')), *chon.values()}), {}, PT.ho_so(d)
         la = {(i, da) for i in la for da in ('', '?')} | {(i, da) for da, ng in vao.items() for i in ng if i in la}
         for v in mo:
@@ -198,9 +209,9 @@ def mot_luot(doi, cham=True):
                 v |= {'nguoi': None, 'truoc': v['nguoi'], 'nhan': '', 'roi': True}
             if n:
                 phong |= set(_cu(d, doi, pid, v, n, b, luc))
-                if n['so'] and (gui := _ngoai_nhom(d, doi, pid, v, n, b, luc)):
-                    chuong.append(gui)
-                    phong |= {pid}
+            if (not n or n['so']) and (gui := _ngoai_nhom(d, doi, pid, v, n, b, luc)):
+                chuong.append(gui)
+                phong |= {pid}
             if not n or n['so'] or v['tt'] == 'lam':
                 con[v['khoa']] = v
         sap, chuyen = [], []

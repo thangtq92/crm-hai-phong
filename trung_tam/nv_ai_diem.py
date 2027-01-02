@@ -53,12 +53,12 @@ def bao_cham(doi=''):
 
 
 def tinh_trang(d, doi, pid, ma=''):
-    """([(dự án, việc đã nhận)], [(dự án, việc chưa ai nhận)], số chỗ hết kẹt hôm nay). ma: chỉ những việc agent này gợi ý."""
+    """([(dự án, None là phải che, việc đã nhận)], [(dự án, việc chưa ai nhận)], số chỗ hết kẹt hôm nay). ma: chỉ những việc agent này gợi ý."""
     them, a = ' AND ma=?' if ma else '', (doi, *([ma] if ma else []))
     ds = rows(d.execute(f'SELECT * FROM ai_ca WHERE doi=? AND {TN.MO_VIEC}{them} ORDER BY id', a))
     b, nhan, chua = TN.boi(d, pid, {v['nguoi'] for v in ds}), [], []
     for v in ds:
-        ten, viec = TN.ten_da(v, b), TN.cau(v, b, 110, False)
+        ten, viec = None if TN.kin(v, b) else TN.ten_da(v, b), TN.cau(v, b, 110, False)
         if v['nguoi'] and v['nhan']:
             nhan.append((ten, f"{viec}, {b.ten[v['nguoi']]} nhận"))
         else:  # đã từ chối hoặc trả lại thì không còn là việc đang giao cho người đó
@@ -67,13 +67,13 @@ def tinh_trang(d, doi, pid, ma=''):
 
 
 def _gom(ds):
-    """Mỗi dự án một dòng, tên dự án chỉ viết một lần."""
-    theo = {}
-    for da, viec in ds:
+    """Mỗi dự án một dòng, tên dự án chỉ viết một lần. Dự án phải che (tên là None) thì chỉ đếm."""
+    theo, khac = {}, sum(da is None for da, _ in ds)
+    for da, viec in ((da, viec) for da, viec in ds if da is not None):
         theo.setdefault(da, []).append(viec)
     dong = [f"- {da + ': ' if da else ''}{'; '.join(v[:MOI_DONG])}" + (f'; và {len(v) - MOI_DONG} việc nữa' if len(v) > MOI_DONG else '') for da, v in theo.items()]
     con = sum(len(v) for v in list(theo.values())[DONG:])
-    return dong[:DONG] + ([f'- và {con} việc ở {len(theo) - DONG} dự án nữa'] if con else [])
+    return dong[:DONG] + ([f'- và {con} việc ở {len(theo) - DONG} dự án nữa'] if con else []) + ([f'- {khac} việc ở dự án khác'] if khac else [])
 
 
 def ke(nhan, chua, het):

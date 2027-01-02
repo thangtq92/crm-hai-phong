@@ -148,6 +148,7 @@ print(json.dumps([DV.han([5, 6])[5], goi == [DV.HAN_NHAN], DV.HAN_NHAN]))""") ==
 
     # ---------- Dự án kín ----------
     chon('da-hai', B)  # A còn trong nhóm mà không vào Dự án Hai nữa
+    c.execute("UPDATE tb_tin SET doc='x'")  # đã đọc thì việc mới là dòng chuông mới
     k = len(chuong(B, 'viec_moi'))
     luot(v('qc:da-hai:tre', 37, 'camp mật', da='da-hai'))
     d = viec('qc:da-hai:tre')
