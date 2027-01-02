@@ -33,18 +33,25 @@ def dung(c):
           (14, 0, 0, '', None, 'giao', 0, 1, ''),                      # vận đơn còn ghi vướng nhưng POS đã cho giao lại
           (15, 0, 0, '', None, 'giao', 0, 2, 've'),                    # hãng báo duyệt hoàn, POS chưa đổi trạng thái
           (16, 1, 500000, 'Mới', -40, 'goi', 0, 2, 'cu'),              # đơn từng chuyển hoàn nay đã giao xong: không còn là chuyển hoàn
-          (17, 0, 0, '', None, 'giao', 2, 2, '')]                      # việc giao bình thường chưa tới hẹn: không lẫn vào Cần làm
+          (17, 0, 0, '', None, 'giao', 2, 2, ''),                      # việc giao bình thường chưa tới hẹn: không lẫn vào Cần làm
+          (18, 0, 0, '', None, 'giao', 0, 1, ''),                      # từng chuyển hoàn, hãng đã cho giao lại: vận đơn còn kẹt ở Đang chuyển hoàn
+          (19, 0, 0, '', None, 'giao', 0, 1, '')]                      # không có ở POS, tệp ghi đăng ký chuyển hoàn nhưng sale tự ghi Đang giao hàng
     for i, don, tien, hang, cuoi, loai, han, ai, _ in kh:
         c.execute("INSERT INTO customers(id,name,phone,owner_id,status,created,updated,so_don_mua,tien_mua,hang,mua_cuoi) VALUES(?,?,?,?,'Đang CSKH',?,?,?,?,?,?)",
                   (i, f'Khách {i}', f'09110000{i:02d}', ai, ng(-200), ng(0), don, tien, hang, '' if cuoi is None else ng(cuoi)))
         c.execute("INSERT INTO tasks(customer_id,owner_id,kind,title,due,order_id,status,created) VALUES(?,?,?,?,?,?,'cho',?)", (i, ai, loai, 'Cập nhật giao hàng' if loai == 'giao' else 'Gọi', ng(han), i if loai == 'giao' else None, ng(-1)))
     c.execute("INSERT INTO incidents(customer_id,product,occurred,severity,description,created) VALUES(9,'x',?,'Vừa','x',?)", (ng(0), ng(0)))
-    for i, tt in [(k, 'Đang giao') for k in (7, 10, 11, 12, 13, 14, 15, 17)] + [(16, 'Giao thành công')]:
+    for i, tt in [(k, 'Đang giao') for k in (7, 10, 11, 12, 13, 14, 15, 17, 18, 19)] + [(16, 'Giao thành công')]:
         c.execute("INSERT INTO orders(id,customer_id,hang,so_luong,subtotal,total,receiver,phone,address,pay,eta,status,created,ma_vd) VALUES(?,?,'x',1,1,1,'x','0','x','COD',?,?,?,?)", (i, i, ng(2), tt, ng(-3), f'V{i}'))
-    for i, goc, loi, lai, hang in ((10, 2, 'Không liên lạc được', 0, ''), (11, 4, '', 0, ''), (14, 2, 'x', 1, ''), (15, 2, 'x', 0, 'returning')):
+    for i, goc, loi, lai, hang in ((10, 2, 'Không liên lạc được', 0, ''), (11, 4, '', 0, ''), (14, 2, 'x', 1, ''), (15, 2, 'x', 0, 'returning'), (18, 2, 'x', 1, 'out_for_delivery')):
         c.execute("INSERT INTO don_pos(order_id,shop,ma,tt_goc,loi_giao,giao_lai,hang_tt) VALUES(?,'s',?,?,?,?,?)", (i, f'M{i}', goc, loi, lai, hang))
-    for i, tt in ((12, 'Đăng ký chuyển hoàn'), (13, 'Kiện vấn đề'), (14, 'Kiện vấn đề'), (16, 'Đang chuyển hoàn')):
+    for i, tt in ((12, 'Đăng ký chuyển hoàn'), (13, 'Kiện vấn đề'), (14, 'Kiện vấn đề'), (16, 'Đang chuyển hoàn'), (18, 'Đang chuyển hoàn'), (19, 'Đăng ký chuyển hoàn')):
         c.execute("INSERT INTO van_don(ma_vd,ngay,tt_goc) VALUES(?,?,?)", (f'V{i}', ng(-2), tt))
+    c.execute("UPDATE orders SET buoc_giao='giao' WHERE id=19")
+    # Khách đang có đơn hoàn, khách đang khiếu nại, mỗi người thêm một đơn bình thường chưa tới hẹn: không được kéo lên
+    for i, k in ((31, 11), (32, 9)):
+        c.execute("INSERT INTO orders(id,customer_id,hang,so_luong,subtotal,total,receiver,phone,address,pay,eta,status,created) VALUES(?,?,'x',1,1,1,'x','0','x','COD',?,'Đang giao',?)", (i, k, ng(6), ng(0)))
+        c.execute("INSERT INTO tasks(customer_id,owner_id,kind,title,due,order_id,status,created) VALUES(?,2,'giao','Đơn thường',?,?,'cho',?)", (k, ng(6), i, ng(0)))
     return {n: {k[0] for k in kh if n in k[-1].split()} for n in NHOM}, {k[0]: k[7] for k in kh}
 
 
@@ -52,11 +59,12 @@ def xem(dung_la, giu):
     d = goi('quanly', '/api/viec?muc=can_lam&moi_trang=200')[1]
     o = {n['ma']: n['so'] for n in d['nhom_kh']}
     ok('đủ năm ô, đúng thứ tự', tuple(o) == NHOM and all(n['ten'] and n['phu'] and n['giai'] for n in d['nhom_kh']), d['nhom_kh'])
-    ok('chưa lọc thì Cần làm như cũ: không kéo việc chưa tới hẹn vào', d['tong'] == len(d['ds']) == 14 and not {10, 11, 17} & {v['customer_id'] for v in d['ds']}, d['tong'])
+    ok('chưa lọc thì Cần làm như cũ: không kéo việc chưa tới hẹn vào', d['tong'] == len(d['ds']) == 16 and not {10, 11, 17} & {v['customer_id'] for v in d['ds']}, d['tong'])
     for n in NHOM:
         st, k = goi('quanly', f'/api/viec?muc=can_lam&nhom={n}&moi_trang=200')
         ra = {v['customer_id'] for v in k['ds']}
         ok(f'nhóm {n}: đúng khách', st == 200 and ra == dung_la[n], (n, sorted(ra), sorted(dung_la[n])))
+        ok(f'nhóm {n}: không kéo đơn bình thường của cùng khách lên sớm', all(v['title'] != 'Đơn thường' for v in k['ds']))
         ok(f'nhóm {n}: số trên ô bằng danh sách, đếm theo ngày cộng lại bằng tổng', o[n] == k['tong'] == len(k['ds']) == sum(k['uu'].values()), (o[n], k['tong'], k['uu']))
         ok(f'nhóm {n}: đang lọc thì số các ô và số theo loại giữ nguyên', k['nhom_kh'] == d['nhom_kh'] and k['so'] == d['so'])
         ok(f'nhóm {n}: nhãn trên dòng có nhóm đang lọc', all(n in v['nhom_kh'] for v in k['ds']))

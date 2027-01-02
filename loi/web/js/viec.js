@@ -141,10 +141,15 @@
         try {
           const kq = await App.nap($('.viec-bang', el), () => tai(l, trang, moi));
           if (!con()) return;
-          const cuon = $('.viec-tren .tm-chu', el)?.scrollLeft || 0;
+          const HANG = ['.tm-nhom[aria-label="Xem việc theo hạn"]', '.viec-tren .tm-chu', '.viec-nhom-kh .tm-nhom'], cuon = HANG.map(h => $(h, el)?.scrollLeft || 0);
           veLai(l, kq[0].trang, moi, kq);
-          const t = $('.viec-tren .tm-chu', el), b = t && $('[aria-pressed=true]', t);
-          if (b) { t.scrollLeft = cuon; const x = b.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft; if (x < t.scrollLeft || x + b.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = x - 60; } // loại đang chọn luôn trong tầm nhìn khi vuốt ngang
+          /* Hàng nào vuốt ngang thì giữ chỗ đang vuốt, ô đang chọn luôn trong tầm nhìn */
+          HANG.forEach((h, i) => {
+            const t = $(h, el), b = t && $('[aria-pressed=true]', t); if (!t) return;
+            t.scrollLeft = cuon[i]; if (!b) return;
+            const x = b.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft;
+            if (x < t.scrollLeft || x + b.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = x - 60;
+          });
           if (tieu) $(tieu, el)?.focus({ preventScroll: true });
         } catch (e) {
           if (!con()) return;

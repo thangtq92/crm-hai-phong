@@ -6,9 +6,9 @@ from .core import Loi, hom_nay
 NHOM = []  # [{ma, ten, phu, giai, mau, icon, dk, som}] theo thứ tự hiện trên màn
 
 
-def khai(ma, ten, phu, giai, dk, mau='xanh', icon='nguoi', som=False):
+def khai(ma, ten, phu, giai, dk, mau='xanh', icon='nguoi', som=''):
     """dk(nay) trả điều kiện SQL trên tasks t, customers c, chỉ ghép từ hằng số trong mã. phu: dòng nhỏ trên ô, giai: lời giải thích đầy đủ.
-    som: việc giao hàng của nhóm này hiện ở Cần làm ngay cả khi chưa tới ngày hẹn, vì phải gọi khách liền."""
+    som: điều kiện SQL trên tasks t của việc giao hàng phải gọi liền, hiện ở Cần làm dù chưa tới ngày hẹn. Xét đúng đơn của việc đó, không kéo đơn khác của khách."""
     NHOM.append(dict(ma=ma, ten=ten, phu=phu, giai=giai, mau=mau, icon=icon, dk=dk, som=som))
 
 
@@ -24,7 +24,7 @@ def lay(ma):
 
 def dk_ngay(n, muc, ngay):
     """Điều kiện ngày của mục đang xem, nới cho việc giao hàng của nhóm phải gọi sớm."""
-    return f"({ngay} OR t.kind='giao')" if n['som'] and muc == 'can_lam' else ngay
+    return f"({ngay} OR t.kind='giao' AND {n['som']})" if n['som'] and muc == 'can_lam' else ngay
 
 
 def dem(db, bang, dk, a, muc, ngay, ts):
@@ -33,8 +33,8 @@ def dem(db, bang, dk, a, muc, ngay, ts):
         return []
     nay, som = hom_nay(), any(n['som'] for n in NHOM) and muc == 'can_lam'
     # Mỗi việc xét một lần cho mọi nhóm; việc chưa tới hẹn chỉ đếm cho nhóm phải gọi sớm
-    cot = ','.join(f"COALESCE(SUM(({'1' if n['som'] or not som else 'trong'}) AND {n['ma']}),0)" for n in NHOM)
-    xet = ','.join(f"({n['dk'](nay)}) {n['ma']}" for n in NHOM)
+    cot = ','.join(f"COALESCE(SUM(({'trong' + (f" OR som_{n['ma']}" if n['som'] else '') if som else '1'}) AND {n['ma']}),0)" for n in NHOM)
+    xet = ','.join([f"({n['dk'](nay)}) {n['ma']}" for n in NHOM] + [f"(t.kind='giao' AND {n['som']}) som_{n['ma']}" for n in NHOM if n['som'] and som])
     rong = f"({ngay} OR t.kind='giao')" if som else ngay
     dau = f'({ngay})' if som else '1'
     so = db.execute(f"SELECT {cot} FROM (SELECT {dau} trong,{xet}{bang}{' AND '.join([*dk, rong])})", [*(ts if som else []), *a, *ts]).fetchone()

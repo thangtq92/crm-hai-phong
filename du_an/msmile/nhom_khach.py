@@ -13,16 +13,17 @@ _VE = "'dang ky chuyen hoan','dang chuyen hoan'"
 _VUONG = "'kien van de','giao khong thanh cong','giao that bai','giao loi','phat khong thanh cong'"
 
 
-def _don(dk):
-    return f"EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id AND o.status='Đang giao' AND {dk})"
+def _don(dk, cua='o.customer_id=c.id'):
+    return f"EXISTS(SELECT 1 FROM orders o WHERE {cua} AND o.status='Đang giao' AND {dk})"
 
 
 def _van_don(tt):
-    return f"o.ma_vd<>'' AND EXISTS(SELECT 1 FROM van_don v WHERE v.ma_vd=o.ma_vd AND bo_dau(v.tt_goc) IN({tt}))"
+    # Hãng đang giao lại (POS Cake báo hoặc sale tự ghi chặng) thì bỏ qua bảng vận đơn: bảng đó không lùi trạng thái
+    return f"o.ma_vd<>'' AND {muc_don.case()}<>'giao' AND EXISTS(SELECT 1 FROM van_don v WHERE v.ma_vd=o.ma_vd AND bo_dau(v.tt_goc) IN({tt}))"
 
 
 _DANG_VE = f"({muc_don.case()}='ve' OR EXISTS(SELECT 1 FROM don_pos WHERE order_id=o.id AND hang_tt='returning') OR {_van_don(_VE)})"
-# Đơn có ở POS Cake thì tin POS Cake: bảng vận đơn không lùi trạng thái khi hãng giao lại
+# Đơn có ở POS Cake thì giao vướng hay không là theo POS Cake
 _GIAO_VUONG = f"({muc_don.case()}='van_de' OR NOT EXISTS(SELECT 1 FROM don_pos WHERE order_id=o.id) AND {_van_don(_VUONG)}) AND NOT {_DANG_VE}"
 
 khai('cu', 'Khách cũ chăm lại', f'Mua đã hơn {MOI_NHAN} ngày', f'Việc gọi, nhắn khách từng mua, lần nhận hàng gần nhất đã hơn {MOI_NHAN} ngày',
@@ -33,6 +34,6 @@ khai('vip', 'Khách VIP', ', '.join(f'{n} đơn' if not t else f'{n} đơn từ 
      + ' hoặc '.join(f'đã mua từ {n} đơn' if not t else f'từ {n} đơn và tổng tiền từ {t // 1_000_000} triệu' for n, t in _VIP),
      lambda nay: "(c.hang='VIP' OR " + ' OR '.join(f'c.so_don_mua>={n} AND c.tien_mua>={t}' for n, t in _VIP) + ')', 'cam', 'diem')
 khai('van_de', 'Khách vấn đề', 'Khiếu nại, giao chưa được', 'Khách có khiếu nại đang xử lý, hoặc đơn đang giao bị hãng báo vướng',
-     lambda nay: f'({rules.CO_SU_CO} OR {_don(_GIAO_VUONG)})', 'do', 'canh', som=True)
+     lambda nay: f'({rules.CO_SU_CO} OR {_don(_GIAO_VUONG)})', 'do', 'canh', som=_don(_GIAO_VUONG, 'o.id=t.order_id'))
 khai('ve', 'Khách đăng ký chuyển hoàn', 'Gọi cứu trước khi về kho', 'Đơn đã đăng ký chuyển hoàn hoặc đang trên đường về, chưa về tới kho',
-     lambda nay: _don(_DANG_VE), 'tim', 'lui', som=True)
+     lambda nay: _don(_DANG_VE), 'tim', 'lui', som=_don(_DANG_VE, 'o.id=t.order_id'))
