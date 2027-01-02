@@ -510,9 +510,9 @@
   "id": "lc-0201-viec-web-treo",
   "luc": "2027-01-02T12:53",
   "nhom": "sua_loi",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Những việc sửa web này đang diễn ra ntn, sao còn treo lâu thế",
-  "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Đang kiểm độc lập, chưa lên trang chính.",
+  "ket_qua": "Nút Nạp vào Kế hoạch chỉ tạo 36 đầu việc, không giao người, không đặt hạn. Màn lại hiện dấu tích và thanh đầy như đã xong. Đã sửa để hiện Chưa giao ai, Đang làm, Chờ duyệt, Xong, Trễ hạn theo hạng mục thật, có nút Giao người làm. Kiểm độc lập đạt sau một vòng trả lại 6 lỗi, chờ lên ở bản 15.7.",
   "loai_vd": "loi",
   "van_de": "Lượt sửa đầu làm hỏng nút Nạp vào Kế hoạch, bài kiểm dv_web_do bắt được và đã sửa. Chưa đọc được tình trạng 36 việc trên trang chính.",
   "giai_phap": "Chỉ đánh dấu tích khi hạng mục thật đã Xong. Chủ dự án chọn người nhận từng nhóm việc.",
@@ -528,7 +528,7 @@
    },
    {
     "ten": "Kiểm độc lập",
-    "luc": ""
+    "luc": "2027-01-02T17:07"
    },
    {
     "ten": "Lên Golive",
@@ -539,8 +539,13 @@
   "agent": [
    {
     "ma": "lap-trinh-man",
-    "viec": "Phiên lc tự sửa màn và phần đọc số",
-    "ket_qua": "dv_web_do đạt 47, hỏng 0 ở Vinalift và EIA"
+    "viec": "Sửa màn Website theo người kiểm",
+    "ket_qua": "dv_web_do 60/60, dv_web 104/104 ở hai dự án"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập hai vòng",
+    "ket_qua": "Đạt ở 11234cca, còn ba lỗi nhẹ"
    }
   ],
   "phat_sinh": "Không có.",
@@ -609,9 +614,9 @@
   "id": "lc-0201-ban-15-1",
   "luc": "2027-01-02T08:11",
   "nhom": "sua_loi",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Làm nốt các việc báo ảo: lỗi hỏng, chậm và ba màn Tìm chức năng, Chi phí AI và GitHub, Bảng tính năng",
-  "ket_qua": "Mở Việc hôm nay, Lịch, Dashboard không chờ người đang lưu. Bỏ ảnh không báo lỗi. Kiểm lại trả lời trong 10 giây. Có tìm chức năng bằng lời thường, thẻ Chi phí, bảng tính năng theo dự án.",
+  "ket_qua": "Mở Việc hôm nay, Lịch, Dashboard không chờ người đang lưu. Bỏ ảnh không báo lỗi. Kiểm lại trả lời trong 10 giây. Có tìm chức năng bằng lời thường, thẻ Chi phí, bảng tính năng theo dự án. Trang chính chạy bản 15.5 từ khoảng 16:42.",
   "loai_vd": "loi",
   "van_de": "Ghép với bản 15.0 có 7 tệp chồng nhau. Câu tìm lạ chỉ đúng dòng đầu khoảng một nửa tới hai phần ba. Chưa thử với GitHub và hóa đơn thật. GitHub báo hỏng ba bài kiểm: hai bài cùng dựng một thư mục hướng dẫn, một bài báo nhầm vì chữ trong Sổ.",
   "giai_phap": "Chỗ bản 15.0 đã làm tốt hơn thì giữ bản đó. Câu tìm còn trượt ghi trong tim_cau_kiem.py để bổ sung dần. Hướng dẫn dựng ở thư mục tạm rồi đổi tên, bài kiểm chỉ xét dòng vừa thêm.",
@@ -644,10 +649,10 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T16:42"
    }
   ],
-  "xong_luc": "",
+  "xong_luc": "2027-01-02T16:42",
   "agent": [
    {
     "ma": "lap-trinh-may",
@@ -816,5 +821,70 @@
   "viec_nho": "Trả lời và hướng dẫn, không viết mã.",
   "phat_sinh": "Không có.",
   "bai_hoc": "Lấy khóa trước rồi mới mở ô nhập, vì nhắn tin khác thì ô tự đóng."
+ },
+ {
+  "phien": "Cloud 02/01, lc, việc báo ảo",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJtJjZiTcf2ZCdrxsxc",
+  "ma": "claude/happy-wozniak-cm7sal",
+  "tk": "lc",
+  "id": "lc-0201-luong-cong-khop",
+  "luc": "2027-01-02T12:12",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Số lương, công, phép giữa các màn phải đúng và khớp, chỗ sai phải chỉ rõ nguồn và cách sửa",
+  "ket_qua": "Khoản thưởng, tạm ứng không còn rơi khỏi bảng lương. Người thiếu trong bảng công đã chốt được báo và chặn trình. Công tháng này bằng Bảng công. Hạ số phép làm âm thì hỏi lại. Lương và số phép từng người bằng nhau trước và sau trên dữ liệu dựng.",
+  "loai_vd": "loi",
+  "van_de": "Người kiểm trả lại một vòng vì một đường làm rơi khoản thưởng và một nhãn sai. Vòng hai tìm thêm lỗi có từ trước: đổi ngày vào làm thì khoản biến mất không báo.",
+  "giai_phap": "Còn khoản mà không có trong bảng lương thì chặn trình và nói còn khoản gì. Ba chỗ chủ dự án dặn chưa sửa thì giữ nguyên.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Tìm chỗ lệch và sửa",
+    "luc": "2027-01-02T16:45"
+   },
+   {
+    "ten": "Kiểm độc lập đạt",
+    "luc": "2027-01-02T17:02"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "xong_luc": "",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "Sửa lương, công và phép kiểm",
+    "ket_qua": "kiem_truoc đạt 56 bộ"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Kiểm độc lập hai vòng, so lương từng người",
+    "ket_qua": "Đạt ở 354a8e7f và 91b00150, thử tấn công 0 lọt"
+   }
+  ],
+  "phat_sinh": "Sửa thêm lỗi có từ trước do người kiểm tìm ra.",
+  "bai_hoc": "Dòng nào bị bỏ khỏi bảng tiền thì phải báo lý do, không bỏ im lặng.",
+  "phieu": {
+   "muc_tieu": "Bảng lương không để rơi tiền, số công phép khớp giữa các màn.",
+   "pham_vi": "Bảng lương, Bảng công, Chấm công, Trang của tôi, Ngoài giờ, Đơn từ.",
+   "phai": [
+    "Người hoặc khoản bị bỏ khỏi bảng phải được báo",
+    "Có phép kiểm hỏng ở mã cũ"
+   ],
+   "khong": [
+    "Không đổi cách tính lương, phép",
+    "Không đụng ba chỗ chủ dự án dặn chưa sửa"
+   ],
+   "xong": [
+    "Lương từng người bằng nhau trước và sau",
+    "Kiểm độc lập đạt"
+   ],
+   "vi_du": "Thêm thưởng rồi đổi ngày vào làm sang tháng sau: Bảng lương báo còn 1 khoản thưởng, chưa cho trình."
+  }
  }
 ]

@@ -28,6 +28,29 @@ def o_tien(cac):
     return json.loads(r.stdout or 'null')
 
 
+
+def con_tro():
+    """Mở hộp nhập hóa đơn bằng đúng mã của màn, khung (core.js) rút gọn: nạp xong thì con trỏ đang ở đâu."""
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'pl-chi-phi.js'), encoding='utf-8') as f:
+        ma = f.read()
+    r = subprocess.run(['node', '-'], input=ma + r"""
+const html = () => '', ve = () => { }, icon = html, plThe = html, phanTrang = html, o = html, fmt = { so: String, tien: String, ngay: String, gio: String };
+let cham = false, hong = false, bam, hop; const camUng = () => cham, document = { activeElement: null }, $ = (s, f) => f[s] || null, on = (_e, _v, s, h) => { if (s === '[data-cph-nhap]') bam = h; };
+const api = { get: async (_u, q) => { if (!q.thang) return { dau: { thang: '2026-12' }, ds: [], nguon: {} }; await 0; if (hong) throw new Error('mất mạng'); return { thang: { thang: q.thang, ai: 5, github: null, ghi_chu: '', phien: 1 } }; } };
+const App = { modal: x => { hop = x; } };
+(async () => {
+  await veChiPhi({}, {}); const kq = [];
+  for (const [dung, c, h] of [['[data-dong]', false, false], ['[name=ghi_chu]', false, false], ['[data-dong]', true, false], ['[data-dong]', false, true]]) {
+    cham = c; hong = h; bam({ dataset: { cphNhap: '2026-12' } });
+    const f = {}; for (const k of ['[name=ai]', '[name=github]', '[name=ghi_chu]', '[data-cph-nap]', '[data-dong]']) f[k] = { ten: k, disabled: false, matches: s => s.split(', ').includes(k), focus() { if (!this.disabled) document.activeElement = this; } };
+    document.activeElement = f[dung]; hop.mo(f); await new Promise(r => setTimeout(r, 5)); kq.push(document.activeElement.ten);
+  }
+  console.log(JSON.stringify(kq));
+})().catch(e => { console.error(e); process.exit(1); });
+""", capture_output=True, text=True, encoding='utf-8', timeout=60)
+    return json.loads(r.stdout) if not r.returncode else r.stderr[-400:]
+
+
 with May(0) as m:
     os.environ['HP_DU_LIEU'] = m.tam
     sys.path.insert(0, GOC)
@@ -77,6 +100,7 @@ with May(0) as m:
         SAI_TIEN = ['-5000', '5.000.000,50', '1,5 triệu', 'abc', '5.00', '5,000,000', '1e6', '5 000', '5.000.00', '9' * 12]
         kt('gõ sai tiền thì báo, không tự đổi thành số khác', o_tien(SAI_TIEN) == ['LỖI'] * len(SAI_TIEN), o_tien(SAI_TIEN))
         kt('gõ đúng thì ra đúng số, trống là chưa có hóa đơn', o_tien(['5000000', '5.000.000', ' 500 ', '0', '', '  ']) == [5_000_000, 5_000_000, 500, 0, None, None])
+        kt('nạp xong số của tháng thì con trỏ vào ô Tiền AI; đang đứng ô khác, máy cảm ứng, nạp hỏng thì để yên', (o := con_tro()) == ['[name=ai]', '[name=ghi_chu]', '[data-dong]', '[data-dong]'], o)
     else:
         print('  CHƯA KIỂM ô tiền: máy này không có node')
 

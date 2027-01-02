@@ -307,7 +307,7 @@ def _nguoi(x, ds, so, thay):
 
 
 def _luong(x, thang):
-    """Quỹ lương của tháng, gồm cả bảo hiểm, công đoàn công ty đóng. Tháng đang chạy là số tính tới hôm nay."""
+    """Quỹ lương của tháng, gồm cả bảo hiểm, công đoàn công ty đóng. Tháng đang chạy (dang_chay): công tới hôm nay, cộng ngày lễ và phép đã duyệt của cả tháng. chua_muc, thieu_cong: số người chưa có trong tổng này."""
     if not x.la('chu', *ns_luong.XEM):
         return None
     t = min(thang, N.nay()[:7])
@@ -319,8 +319,9 @@ def _luong(x, thang):
 
 def _tinh_luong(t):
     ds, chot, _ = ns_luong.bang(t)
-    s = ns_luong._tong(ds)
-    return {'thang': t, 'tong': s['chi_phi'], 'thuc_linh': s['thuc_linh'], 'chot': bool(chot)} if s['chi_phi'] else None
+    s, thieu = ns_luong._tong(ds), [r for r in ds if not r['k'] and not r.get('roi_khoan')]
+    ngoai = sum(bool(r.get('thieu_cong')) for r in thieu)
+    return {'thang': t, 'tong': s['chi_phi'], 'thuc_linh': s['thuc_linh'], 'chot': bool(chot), 'dang_chay': t == N.nay()[:7], 'chua_muc': len(thieu) - ngoai, 'thieu_cong': ngoai} if s['chi_phi'] else None
 
 
 # ---------- Sức khỏe hệ thống ----------

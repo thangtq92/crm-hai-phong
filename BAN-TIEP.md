@@ -1,27 +1,32 @@
-# 15.8: bài học khi xây CRM lên Bản đồ bộ não, phân loại cho người và máy cùng đọc; kèm 15.6 Dashboard Msmile so Kỳ này với cùng đoạn của kỳ trước; 15.5 mở màn không phải chờ người đang lưu
+# 15.8: bài học khi xây CRM lên Bản đồ bộ não, phân loại cho người và máy cùng đọc; kèm 15.7 bảng lương không để rơi khoản thưởng, tạm ứng, nói rõ ai chưa được tính lương và vì sao; màn Website nói đúng việc nào chưa ai làm
 
 Cần hỏi: không
 
 **Cập nhật**
-- Bản đồ bộ não có thêm bản đồ Bài học khi xây CRM: 115 bài chia chín mảng, mỗi bài ghi lần sau làm gì, ai cần đọc, máy đã tự chặn hay còn phải nhớ. [màn: bo-nao; dự án: trung-tam]
+- Bản đồ bộ não có thêm bản đồ Bài học khi xây CRM: 116 bài chia chín mảng, mỗi bài ghi lần sau làm gì, ai cần đọc, máy đã tự chặn hay còn phải nhớ. [màn: bo-nao; dự án: trung-tam]
 - Phòng Công nghệ, bước Kinh nghiệm: bài nào cũng có tên ngắn dễ hiểu, lọc được theo người cần đọc. [màn: phong-lap-trinh; dự án: trung-tam]
 - Msmile: Dashboard chọn Kỳ này thì so với cùng số ngày đầu của kỳ trước, trọn kỳ so trọn kỳ. Các khoảng ngày khác so như cũ. Kỳ 11 chưa so được vì CRM chỉ có số từ 27/11/2026, từ kỳ 12 so đủ. [màn: dashboard; dự án: msmile]
 - Tìm chức năng: gõ câu nói thường, có dấu hay không dấu. Màn chưa mở được thì ghi rõ lý do. [màn: tong-quan; dự án: trung-tam; yêu cầu: YC-172]
 - Phòng Công nghệ, bước Báo cáo có thẻ Chi phí: nhập hóa đơn AI và GitHub mỗi tháng, CRM chia ra mỗi việc và mỗi lượt kiểm. Chưa đủ số thì ghi Chưa có số. [màn: phong-lap-trinh; dự án: trung-tam; yêu cầu: YC-173]
 - Cấu trúc phần mềm có bảng tính năng theo từng dự án. [màn: cau-truc; dự án: trung-tam; yêu cầu: YC-174]
+- Bảng lương: người có ngày làm trong tháng mà bảng công đã chốt không có thì hiện ở Cần xử lý trước khi trình. Kế toán chốt lại công hoặc ghi không tính lương kèm lý do. [màn: nhan-su; dự án: trung-tam]
+- Tệp Excel lương có thêm dòng của người không tính lương, kèm lý do và người ghi. Tổng tiền không đổi. [màn: nhan-su; dự án: trung-tam]
+- Đổi số phép năm làm có người âm phép thì CRM hỏi lại, nói mấy người và âm bao nhiêu ngày. [màn: nhan-su; dự án: trung-tam]
+- Website, tab Kế hoạch: mỗi việc ghi đúng tình trạng, có nút Giao người làm mở thẳng danh sách việc chưa có người nhận. [màn: website; dự án: vinalift, eia]
 
 **Đã sửa lỗi**
-- Msmile: Dashboard và trang một sản phẩm không còn báo tăng giả khi khoảng đem so bắt đầu trước 27/11/2026. Dashboard ghi rõ Chưa so được. [màn: dashboard; dự án: msmile]
-- Việc hôm nay, Lịch, Dashboard mở được ngay khi người khác đang lưu lâu, số việc quá hạn ở các màn bằng nhau. [màn: viec; dự án: an-cung, msmile, thezela; yêu cầu: YC-152, YC-202, YC-222, YC-223]
-- Bỏ ảnh trong Chat và trong ô giao việc không còn báo lỗi. [màn: chat-nb; dự án: tat-ca; yêu cầu: YC-186]
-- Nút Kiểm lại ở Sức khỏe hệ thống trả lời trong 10 giây. Lượt kiểm hỏng thì giữ số cũ và báo rõ. [màn: suc-khoe; dự án: trung-tam; yêu cầu: YC-198]
+- Website: việc vừa nạp vào Kế hoạch không còn hiện như đã xong. Thanh tiến độ chỉ tính việc đã xong thật. [màn: website; dự án: vinalift, eia]
+- Bảng lương: thêm khoản thưởng, tạm ứng rồi đổi ngày vào làm hoặc ngày nghỉ thì khoản không còn biến mất, CRM báo và chưa cho trình. [màn: nhan-su; dự án: trung-tam]
+- Trang của tôi: Công tháng này bằng Bảng công, gồm cả ngày lễ và phép đã duyệt. Người vào hoặc nghỉ giữa tháng thấy rõ tính từ ngày nào. [màn: nhan-su; dự án: trung-tam]
+- Ngoài giờ của tháng đã chốt lấy đúng số lúc chốt. Lùi ngày vào làm sau khi chốt công thì Bảng lương nhắc ngày chưa tính lương. [màn: nhan-su; dự án: trung-tam]
 
 **Lỗi phát hiện, chưa sửa**
 - Kho bài học: phần lớn bài mới là lời nhắc, máy chưa tự chặn được. Số bài mỗi loại hiện ở màn Kinh nghiệm.
+- Website: tự thêm việc loại Website hoặc đổi loại của việc đã nạp thì số ở màn Website và màn Kế hoạch lệch nhau. Website chỉ đếm việc nạp từ mẫu.
 - Hiệu quả chăm lại của Msmile chưa ghi chú khi kỳ đem so thiếu số trước 27/11/2026, có từ trước.
-- Lãi, tiền chưa thu, kho, việc trễ Dịch vụ: 9 chỗ lệch đã tìm ra, sửa ở bản kế. Lương, công: các chỗ lệch số hiển thị cũng ở bản kế.
+- Lãi, tiền chưa thu, kho, việc trễ Dịch vụ: các chỗ lệch đã tìm ra, sửa ở bản kế. Tệp xuất giao hàng ghi Thu hộ chưa trừ tiền khách trả trước, cần soát trước khi gửi hãng.
 - Tìm chức năng: câu lạ ra đúng ngay dòng đầu khoảng một nửa tới hai phần ba.
-- Chi phí: tháng đang chạy thì tiền mỗi việc có thể cao vì mới có ít việc xong. Mở hộp sửa hóa đơn thì con trỏ nằm ở nút Đóng.
+- Chi phí: tháng đang chạy thì tiền mỗi việc có thể cao vì mới có ít việc xong.
 - Quản lý dự án vẫn tự duyệt được video, kịch bản do mình làm. Chuyển video cho người khác rồi tự duyệt cũng chưa chặn.
 - Đổi tiền thẳng trên Facebook, đổi đơn thẳng trên POS Cake thì CRM chỉ thấy sau, không chặn được.
 - Chia lại khách chỉ làm được với tài khoản đã khóa.
@@ -40,13 +45,14 @@ Cần hỏi: không
 - Đơn hàng trên điện thoại: số đơn ở đầu màn của nhân viên đếm theo người bán, chưa ghi rõ, nên khác số ở nút Tất cả.
 
 **Nguy cơ còn lại**
+- Bảng lương tháng đang chờ duyệt mà thiếu người hoặc còn khoản chưa vào lương thì bị giữ lại tới khi Kế toán xử lý. Kế toán nên mở Bảng lương xem ngay sau khi lên.
+- Lương và số phép từng người mới so bằng dữ liệu dựng, bằng nhau trước và sau bản này. Lên rồi cần xem bảng lương tháng đang mở.
 - Trang một sản phẩm chọn Kỳ này vẫn so với số ngày liền trước, khác Dashboard.
 - Lương ngày lễ, hai người duyệt, tự khóa người nghỉ việc mới thử bằng dữ liệu dựng. Lên rồi cần xem bảng lương tháng đang mở trước khi duyệt.
 - Người đã khóa trước bản này chưa có người nhận bàn giao, nên hội thoại và khách của họ để trống tới khi quản lý chọn.
 - Đối tác đã chấm dứt từ trước chưa có ngày chấm dứt, cần điền thì khoản cuối mới tính đúng.
 - Nhóm chat giao người thật mới thử bằng dữ liệu dựng. Lên rồi cần chọn người phụ trách cho từng đội, từng dự án. Chưa chọn thì mỗi ngày nhóm chỉ có một tin đếm số việc.
 - Mười ô và phần Quản trị ở Dashboard mới thử với dữ liệu dựng, lên rồi cần so với số thật. Hoa hồng ở Dashboard là ước tính của công ty trên tổng doanh số, CRM chưa có mức hoa hồng của từng sale.
-- Kỳ này của Msmile ở Dashboard so với số ngày liền trước, chưa so với cùng đoạn của kỳ trước.
 - Nhóm khách ở Việc hôm nay mới thử bằng dữ liệu dựng. Lên rồi cần mở từng nhóm xem có đúng khách không, nhất là nhóm chuyển hoàn vì dựa vào trạng thái hãng vận chuyển báo về.
 - Link ở hộp duyệt mở màn của bản đang chạy, phần mới chỉ thấy sau khi lên. Mục người viết bản không khai màn thì không có link. Nút của từng dự án mới thử bằng dữ liệu dựng.
 - Màn Số liệu và Điều hành mới thử bằng dữ liệu dựng. Lên rồi cần xem số thật, nhất là ngày đầu có thể ra tới 5 việc chờ duyệt.

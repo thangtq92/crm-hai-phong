@@ -2531,5 +2531,34 @@
   "so": [
    "lc-0201-dashboard-so-ky"
   ]
+ },
+ {
+  "id": "kn-bo-dong-tien-phai-bao",
+  "tk": "lc",
+  "mang": "du_lieu",
+  "ten": "Bỏ dòng nào khỏi bảng tiền thì phải báo lý do",
+  "cho": [
+   "quan_ly",
+   "ky_thuat"
+  ],
+  "loi": "Một đường tính lương làm rơi khoản thưởng. Đổi ngày vào làm thì một khoản biến mất mà không báo.",
+  "goc": "Dòng không hợp điều kiện bị bỏ qua im lặng.",
+  "lam": "Dòng bị bỏ thì hiện kèm lý do. So tổng và số dòng trước, sau mỗi lần tính lại.",
+  "chan": {
+   "loai": "quy_tac",
+   "noi": "Máy nhắc trước khi sửa tệp liên quan, bằng ban-cat/ai_lam.py"
+  },
+  "tu": [
+   "luong",
+   "thuong",
+   "bang luong",
+   "trung_tam/ns_luong"
+  ],
+  "lan": [
+   "2027-01-02"
+  ],
+  "so": [
+   "lc-0201-luong-cong-khop"
+  ]
  }
 ]
