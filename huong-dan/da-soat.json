@@ -420,14 +420,14 @@
   "loi/crm/quyen.py": "fab54d5bd124"
  },
  "ho-so-du-an": {
-  "loi/crm/dv_mc.py": "9ca7566ce4c7",
+  "loi/crm/dv_mc.py": "d403aa597adc",
   "loi/crm/dv_mc_nap.py": "5be1baaf445c",
   "loi/crm/dv_ho_so.py": "4cf78ed20dea",
   "loi/crm/dv_dich.py": "b22692e2b91a",
-  "loi/crm/api_dv_ho_so.py": "ae3ce2631738",
+  "loi/crm/api_dv_ho_so.py": "c0d8b642e7cf",
   "loi/crm/dv_tep.py": "ec7fb7cd9bb9",
   "loi/crm/api_dv_tep.py": "c60a0bc72c87",
-  "loi/web/js/dv-ho-so.js": "8350a3d5c1df"
+  "loi/web/js/dv-ho-so.js": "08cd2cc15737"
  },
  "ho-so-nhan-vien": {
   "trung_tam/ns_ho_so.py": "36b0fca4c09e",
@@ -444,13 +444,13 @@
   "loi/crm/dv_thu.py": "31435ba9cfd9",
   "loi/crm/dv_vuot.py": "e7d958d65eb5",
   "loi/web/js/dv-thu-tien.js": "ef404c19d269",
-  "loi/crm/dv_hd.py": "505ebd702bae",
+  "loi/crm/dv_hd.py": "9b0d3b81bb3e",
   "loi/crm/dv_hd_ky.py": "db90b4473384",
-  "loi/crm/dv_hd_doc.py": "158297c5a8c8",
+  "loi/crm/dv_hd_doc.py": "dbb178828fc4",
   "loi/crm/dv_hd_soi.py": "ac6a913427de",
   "loi/crm/api_dv_hd.py": "b784bdef7202",
   "loi/crm/dv_tep.py": "ec7fb7cd9bb9",
-  "loi/web/js/dv-hop-dong.js": "4a069752bd02"
+  "loi/web/js/dv-hop-dong.js": "6ab0d0c46ff8"
  },
  "ke-hoach-noi-dung": {
   "loi/web/js/marketing.js": "a1e362ae66ae",

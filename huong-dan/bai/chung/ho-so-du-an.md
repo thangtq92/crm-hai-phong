@@ -23,12 +23,12 @@ tt | [[Đề xuất]] | Mới là ý của đội, khách chưa xác nhận.
 
 1. Phần chưa ai viết nằm cuối trang. Bấm vào, trả lời câu hỏi gợi ý, ghi luôn nguồn: ai nói, tài liệu nào.
 2. Lưu xong, phần đó là [[Đề xuất]], chưa phải sự thật.
-3. Mở lại phần đó, bấm [[Chốt]], ghi tên người phía khách đã xác nhận và chọn ngày rà lại. Để trống ngày thì CRM hẹn {{loi/crm/dv_mc.py:RA_LAI}} ngày nữa.
+3. Mở lại phần đó, bấm [[Chốt]], chọn người phía khách đã xác nhận và chọn ngày rà lại. Để trống ngày thì CRM hẹn {{loi/crm/dv_mc.py:RA_LAI}} ngày nữa.
 4. Tới ngày rà lại mà nội dung không đổi thì bấm [[Vẫn đúng]].
 
 Đã có sẵn tài liệu đủ các phần thì không phải dán từng phần. Bấm [[Nạp một lần]], dán cả tài liệu hoặc chọn tệp chữ. CRM chia theo tên phần, đưa dòng ghi nguồn sang ô [[Nguồn]] và cho xem trước. Phần đang có chữ khác thì phải tự tích mới thay. Phần đã chốt thì giữ nguyên.
 
-Chưa ghi nguồn thì chưa chốt được. Người viết không tự chốt bài của mình, trừ khi đã có người phía khách xác nhận. Sửa phần đã chốt phải ghi lý do, và phần đó quay về [[Đề xuất]]. Bản cũ vẫn còn để so lại.
+Chưa ghi nguồn thì chưa chốt được. Người viết không tự chốt, không tự rà lại bài của mình khi còn người khác chốt được, kể cả khi khách đã xác nhận. Màn ghi tên người chốt được. Chỉ còn một mình bạn có quyền chốt thì bạn tự chốt, nhật ký ghi rõ điều đó. Người phía khách phải chọn trong danh sách, chỉ gồm người quyết định và đầu mối. Chưa có tên thì thêm ở màn Phối hợp. Sửa phần đã chốt phải ghi lý do, và phần đó quay về [[Đề xuất]]. Bản cũ vẫn còn để so lại.
 
 :::luu-y
 Bản cho AI đã giấu số điện thoại, email và tên người phía khách. Số tiền bạn tự gõ thì vẫn còn, nên đọc lại trước khi dán ra ngoài.

@@ -151,6 +151,17 @@ def yeu_cau(db, t, b):
     return {'ds': d, 'tong': db.execute(f'SELECT COUNT(*) FROM dv_yc WHERE {dk}', a).fetchone()[0], 'trang': trang, 'moi': MOI, 'gui': bool(t['lam'])}
 
 
+# Cột của hợp đồng, điều khoản mà hop_dong() đưa ra và người sửa đổi được. Đưa thêm cột ra cổng thì khai ở đây, dv_hd.py dựa vào để đưa mục vừa sửa về nội bộ
+KHACH_THAY = {'hd': ('ten', 'so', 'tu', 'den', 'link', 'tien'), 'dk': ('ten', 'so', 'nd', 'nhom', 'ben', 'chu_ky', 'han', 'sl', 'don_vi')}
+
+
+def khach_thay(db, loai, r):
+    """Các cột khách đang thấy ở bản ghi này. Chưa bật cho xem tiền thì giá trị, link, điều khoản thanh toán không ra cổng."""
+    if thay_tien(db):
+        return list(KHACH_THAY[loai])
+    return ['nhom'] if r.get('nhom') == 'thanh_toan' else [k for k in KHACH_THAY[loai] if k not in ('link', 'tien')]
+
+
 def thay_tien(db):
     return db.execute("SELECT 1 FROM settings WHERE key=? AND value='1'", (KHOA_TIEN,)).fetchone() is not None
 

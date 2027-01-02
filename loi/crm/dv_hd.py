@@ -2,7 +2,7 @@
 
 Hợp đồng đã qua bước nháp thì sửa con số, ngày, nội dung phải có lý do: đổi thật thì thêm phụ lục, sửa tại chỗ chỉ dành cho gõ sai.
 Tiền (dv_hd.tien, dv_dot) chỉ đọc, ghi được khi có hd_tien. Lịch sử của hợp đồng không ghi con số tiền, vì người không có hd_tien cũng đọc được."""
-from . import dich_vu, dv_ht as H, dv_mkt as M, dv_hd_ky as K, dv_thu, dv_vuot
+from . import dich_vu, dv_cong, dv_ht as H, dv_mkt as M, dv_hd_ky as K, dv_thu, dv_vuot
 from .core import Loi, bay_gio, bo_dau_cau, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows
 from .dv_hd_ky import BEN, HET, HIEU_LUC, LOAI, NHAP, NHOM, TT
 
@@ -38,6 +38,18 @@ def _ly_do(tt, cu, d, nhan, b):
     return '. '.join([f'{nhan[k]}: đã đổi' if k in ('tien', 'nd') else f'{nhan[k]}: {_chu(k, cu[k])} thành {_chu(k, d[k])}' for k in doi] + [ly_do] * bool(ly_do))
 
 
+def _thoi_chia(db, loai, cu, d):
+    """Đang chia mà đổi chỗ khách thấy thì về nội bộ, người có dt_moi đọc lại rồi chia lại. Áp cho mọi người sửa. Đổi chỗ khách không thấy thì giữ chia."""
+    doi = bool(cu['chia']) and any(k in d and d[k] != cu[k] for k in dv_cong.khach_thay(db, loai, cu))
+    if doi:
+        d['chia'] = 0
+    return doi
+
+
+def _nk_thoi_chia(x, loai, i):
+    M.nk(x.db, loai, i, x.user['id'], 'Thôi cho khách xem', 'Tự về nội bộ vì vừa sửa chỗ khách đang xem. Đọc lại rồi chia lại')
+
+
 def luu(x, b):
     db, cu = x.db, M.lay(x.db, 'hd', b['id']) if b.get('id') else None
     M.khop_ban(cu, b, 'Hợp đồng')
@@ -50,9 +62,11 @@ def luu(x, b):
     if d['tu'] and d['den'] and d['tu'] > d['den']:
         raise Loi('Ngày hết phải sau ngày bắt đầu')
     if cu:
-        ly_do = _ly_do(cu['tt'], cu, d, CU_HD, b)
+        ly_do, thoi = _ly_do(cu['tt'], cu, d, CU_HD, b), _thoi_chia(db, 'hd', cu, d)
         i = M.ghi(db, 'hd', cu, d, x.user['id'])
         M.nk(db, 'hd', i, x.user['id'], 'Sửa', ly_do)
+        if thoi:
+            _nk_thoi_chia(x, 'hd', i)
     else:
         if db.execute('SELECT COUNT(*) FROM dv_hd WHERE bo=0').fetchone()[0] >= TOI_DA:
             raise Loi(f'Tối đa {TOI_DA} hợp đồng')
@@ -159,14 +173,16 @@ def luu_dk(x, b):
     if cu:
         if d['chu_ky'] != cu['chu_ky'] and db.execute('SELECT 1 FROM dv_dk_ky WHERE dk_id=?', (cu['id'],)).fetchone():
             raise Loi('Điều khoản đã có số từng kỳ nên không đổi chu kỳ được. Thêm phụ lục có điều khoản thay thế')
-        ly_do = _ly_do(h['tt'], cu, d, CU_DK, b)
+        ly_do, thoi = _ly_do(h['tt'], cu, d, CU_DK, b), _thoi_chia(db, 'dk', cu, d)
     else:
         n = one(db.execute('SELECT COUNT(*) so,COALESCE(MAX(thu_tu),0) cuoi FROM dv_dk WHERE hd_id=? AND bo=0', (h['id'],)))
         if n['so'] >= TOI_DA:
             raise Loi(f'Tối đa {TOI_DA} điều khoản một hợp đồng')
-        d |= dict(hd_id=h['id'], thu_tu=n['cuoi'] + 1)
+        d, thoi = d | dict(hd_id=h['id'], thu_tu=n['cuoi'] + 1), False
     i = M.ghi(db, 'dk', cu, d, x.user['id'])
     M.nk(db, 'dk', i, x.user['id'], 'Sửa' if cu else 'Thêm điều khoản', ly_do if cu else '')
+    if thoi:
+        _nk_thoi_chia(x, 'dk', i)
     if d['thay_id'] and not (cu and cu['thay_id'] == d['thay_id']):
         M.nk(db, 'dk', d['thay_id'], x.user['id'], 'Có bản thay ở phụ lục', h['ten'])
     nhat_ky(db, x.user['id'], 'Sửa điều khoản' if cu else 'Thêm điều khoản', d['ten'])
