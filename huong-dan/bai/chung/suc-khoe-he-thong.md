@@ -245,8 +245,10 @@ Muốn biết ngay có bản mới không, bấm [[Kiểm tra bản mới]]. Má
 
 1. Bấm [[Xem và duyệt]]. Đầu hộp cho biết đang từ bản nào sang bản nào, mấy cập nhật mới, mấy lỗi đã sửa, bao nhiêu phép kiểm đạt.
 2. Lướt [[Có gì mới]] và [[Cần biết trước khi lên]]. Mỗi mục một dòng, bấm vào mới hiện chi tiết, hoặc bấm [[Mở hết]] để đọc cả nhóm. Hai phần này chỉ nêu điều mới so với bản đang chạy; phần đã có nằm ở [[Đã có từ bản trước]], bản gốc ở [[Ghi chú đầy đủ]].
-3. Nhập mật khẩu của bạn ở ô cuối hộp, lúc nào cũng thấy, rồi bấm [[Duyệt đưa lên]].
-4. CRM ngắt khoảng nửa phút rồi tự nối lại. Nên bấm lúc ít người dùng.
+3. Muốn xem tận nơi thì bấm nút tên màn ở mục đó, ví dụ [[Phòng Công nghệ]]. Màn mở ở thẻ mới, hộp duyệt và mật khẩu đang gõ còn nguyên. Mục đổi ở nhiều nơi có dấu +1, +2: bấm vào mục để thấy đủ các nút. Lúc này màn vẫn là bản đang chạy, phần mới chỉ thấy sau khi lên. Màn chưa có ở bản đang chạy thì ghi Có sau khi lên.
+4. Nhập mật khẩu của bạn ở ô cuối hộp, lúc nào cũng thấy, rồi bấm [[Duyệt đưa lên]].
+5. CRM ngắt khoảng nửa phút rồi tự nối lại. Nên bấm lúc ít người dùng.
+6. Lên xong, bấm số bản trong bảng [[Lịch sử Golive]]: mỗi mục cũng có link tới màn vừa đổi, bấm để xem thử từng phần.
 
 Máy chủ sao lưu trước khi đổi. Bản mới không chạy được thì máy tự về bản cũ và báo lý do trên thanh này. Lên rồi mới thấy lỗi thì bấm [[Quay lại bản trước]]: đơn, khách, tin nhắn giữ nguyên.
 
