@@ -211,16 +211,18 @@ def hen_ngay(db, c, ten, ngay, gio=''):
 
 def xong_nhac_mua(db, c, uid, ket_qua):
     """Khách vừa được nhắn mời mua lại: việc nhắc mua lại đã tới hạn của chính khách đó coi như xong, để không ai nhắn lần nữa (YC-212).
-    Giữ nguyên việc hẹn giờ, mốc hướng dẫn dùng (0), việc giao hàng, sự cố, việc người tự đặt tên khác. Trả số việc đã đóng."""
+    Chỉ đóng mốc mời mua lại, việc gợi ý mua lại định kỳ, việc hỏi lượng còn để bán thêm. Mốc chăm khác, việc hẹn giờ, giao hàng, sự cố, việc tự đặt tên giữ nguyên.
+    Việc xong ghi cho uid, người đã nhắn, dù việc đang giao cho ai. Trả số việc đã đóng."""
     ds = rows(db.execute("""SELECT id,kind,milestone FROM tasks WHERE customer_id=? AND status='cho' AND due<=? AND gio=''
-        AND (kind='cskh' AND COALESCE(milestone,-1)<>0 OR title IN(?,?)) ORDER BY due DESC,id DESC""", (c['id'], hom_nay(), VIEC_DINH_KY, VIEC_RUNOUT)))
+        AND (kind='cskh' AND milestone IN(SELECT value FROM json_each(?)) OR title IN(?,?)) ORDER BY due DESC,id DESC""",
+                         (c['id'], hom_nay(), json.dumps(quy_trinh.moc_mua_lai()), VIEC_DINH_KY, VIEC_RUNOUT)))
     moc = [v for v in ds if v['kind'] == 'cskh']
     cu = json.dumps([v['id'] for v in moc[1:]])  # mốc dồn: chỉ mốc mới nhất tính là xong, như quet()
     db.execute("UPDATE tasks SET status='huy', result='Gộp vào mốc sau' WHERE id IN(SELECT value FROM json_each(?))", (cu,))
-    db.execute("UPDATE tasks SET status='xong', done_at=?, result=? WHERE id IN(SELECT value FROM json_each(?))",
-               (bay_gio(), ket_qua, json.dumps([v['id'] for v in ds if v not in moc[1:]])))
+    db.execute("UPDATE tasks SET status='xong', done_at=?, result=?, owner_id=? WHERE id IN(SELECT value FROM json_each(?))",
+               (bay_gio(), ket_qua, uid, json.dumps([v['id'] for v in ds if v not in moc[1:]])))
     if ds:
-        if moc and moc[0]['milestone'] in quy_trinh.moc_mua_lai() and c['status'] == 'Đến kỳ Resale':
+        if moc and c['status'] == 'Đến kỳ Resale':
             dat_tu_dong(db, c, tt_tu_don(db, c['id']), uid)
         giu_lich(db, c, VIEC_DINH_KY, quy_trinh.dinh_ky())
     return len(ds)

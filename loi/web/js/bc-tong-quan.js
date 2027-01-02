@@ -53,7 +53,7 @@
           ['Đã giao', BD.tienThe(a.da_giao), a.doanh_thu ? `${fmt.pt(a.da_giao, a.doanh_thu)} doanh thu` : '', `${fmt.tien(a.da_giao)}. Phần doanh thu trong kỳ mà khách đã nhận hàng. Kỳ trước tính tới cùng thời điểm như hôm nay`],
           App.meta.don_ngoai && a.giao_chua_thu ? ['Đã giao, chưa thu', BD.tienThe(a.giao_chua_thu), 'gồm đơn cũ', `${fmt.tien(a.giao_chua_thu)}. Gồm cả đơn có từ trước khi nối ${App.meta.don_ngoai.ten}, vì nơi đó không ghi lúc nào tiền về. Ô Chưa thu ở màn Đơn hàng không tính các đơn cũ này nên thấp hơn`] : null,
           ['Khách mua lại', BD.tienThe(a.doanh_thu_mua_lai), doiKy(a.doanh_thu_mua_lai, b.doanh_thu_mua_lai), `${fmt.tien(a.doanh_thu_mua_lai)}. Doanh thu trong kỳ từ đơn thứ hai trở đi của mỗi khách`],
-          ['Hoàn, hủy', `${fmt.so(a.hoan_trong_ky)} đơn`, a.hoan_trong_ky || b.hoan_trong_ky ? html`${a.tien_hoan ? BD.tienGon(a.tien_hoan) + ' ' : ''}${doiKy(a.hoan_trong_ky, b.hoan_trong_ky, { nguoc: true })}` : '', `Đơn bị hủy hoặc hoàn trong kỳ, kể cả đơn đã tạo từ kỳ trước, trị giá ${fmt.tien(a.tien_hoan)}`],
+          ['Hoàn, hủy về trong kỳ', `${fmt.so(a.hoan_trong_ky)} đơn`, a.hoan_trong_ky || b.hoan_trong_ky ? html`${a.tien_hoan ? BD.tienGon(a.tien_hoan) + ' ' : ''}${doiKy(a.hoan_trong_ky, b.hoan_trong_ky, { nguoc: true })}` : '', `Đơn bị hủy hoặc hoàn về trong kỳ, kể cả đơn đã lên từ kỳ trước, trị giá ${fmt.tien(a.tien_hoan)}. Riêng các đơn lên trong kỳ, tới lúc này ${fmt.so(a.hoan_huy)} đơn đã hủy, hoàn`],
         ])}`);
 
       const [sale, ql] = tachQL(d.theo_sale, ['doanh_thu', 'so_don']), nv = App.co('xem_het') && !st.owner ? sale.filter(x => x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.lien_he)) : [], dNV = den('nhan-su'), dHQ = den('hieu-qua'), dKH = den('khach-hang');

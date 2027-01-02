@@ -75,12 +75,24 @@ def cong(db, dk, a):
     return nho(db, 'don_cong', (hom_nay(), *dk, *a), lam, 8)
 
 
+CUA_KHACH = 'c.owner_id=?'  # danh sách đơn một nhân viên được xem: đơn của khách mình phụ trách
 BAN_BOI = 'o.user_id=?'  # số của một nhân viên tính theo người bán đơn, không theo người đang phụ trách khách (YC-210)
 CA_SO = ['1=1']  # điều kiện khi không lọc gì. Các màn cùng viết một kiểu thì dùng chung được một kết quả đang nhớ của cong()
 TRE = "o.status IN('Chờ giao','Đang giao') AND o.eta<?"  # quá ngày hẹn giao mà chưa xong, cho câu đọc thẳng bảng orders; cột han của sổ theo đúng luật này
 LOC_NHOM = {'': lambda p: True, 'tre': lambda p: True, 'chua_thu': lambda p: p['thu']}
 LOC_POS = {'giao_vuong': lambda p: p['muc'] in ('van_de', 've'), 'so_hoan': lambda p: p['so_hoan'], 'de_so': lambda p: p['de_so'],
            **{f'buoc_{k}': (lambda p, k=k: p['buoc'] == k) for k in don_pos.BUOC}, f'buoc_{don_pos.BUOC_KHAC}': lambda p: p['buoc'] is not None and p['buoc'] not in don_pos.BUOC}
+
+
+def theo_ban(dk):
+    """Cùng bộ lọc nhưng lấy đơn người đó bán, thay cho đơn của khách người đó phụ trách. Chỉ dùng để đếm và cộng tiền, không dùng để mở danh sách đơn."""
+    return [BAN_BOI if i == CUA_KHACH else i for i in dk]
+
+
+def chua_thu(db, dk, a):
+    """(số đơn, tiền) chưa thu của các đơn khớp dk. Dashboard, nút Cần thu ở màn Đơn hàng cùng gọi."""
+    g = [d for d in cong(db, dk, a) if d[0]['thu']]
+    return sum(d[2] for d in g), sum(d[3] for d in g)
 
 
 def can_lam(db, dk, a, bo_nhap):

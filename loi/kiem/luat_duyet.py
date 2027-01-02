@@ -4,6 +4,7 @@ YC-205 tỷ lệ hoàn, hủy trên đơn tạo trong kỳ. YC-210 số của nh
 YC-215 khách trong kho đã có đơn vào Khách mới, Tổng khách. YC-216 khách đã mua gồm sổ đơn cũ.
 YC-218 doanh số camp theo UTM trên đơn rồi mới tới hồ sơ khách."""
 import json
+import os
 
 from .toan_canh import goi
 
@@ -11,11 +12,23 @@ from .toan_canh import goi
 def kiem(t):
     ng = lambda n: t.sql("SELECT date('now','localtime',?)", f'{n:+d} day')[0][0]  # noqa: E731
     tao(t, ng)
+    tin_sang(t, ng)
     nguoi_ban(t, ng)
+    chua_thu(t, ng)
     thieu_lai(t, ng)
     khach_kho(t, ng)
     camp(t, ng)
     da_gui(t, ng)
+    chu_man(t)
+
+
+def chu_man(t):
+    """Chữ trên màn đúng với cách tính: số về trong kỳ thì nói về trong kỳ, thiếu món thì không đổ cho giá vốn."""
+    js = lambda ten: open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', ten + '.js'), encoding='utf-8').read()  # noqa: E731
+    t.ok('YC-205: ô đếm theo ngày hủy, hoàn ở Dashboard, Báo cáo đều ghi về trong ngày, trong kỳ', "'Hoàn, hủy về trong ngày' : 'Hoàn, hủy về trong kỳ'" in js('dashboard') and "'Hoàn, hủy về trong kỳ'" in js('bc-tong-quan') and "'Hủy, hoàn về trong kỳ'" in js('bc-doanh-so'))
+    t.ok('YC-210: màn Đơn hàng nói số đơn bạn bán nay do người khác phụ trách', 'đơn bạn bán nay do người khác phụ trách' in js('don') and 'Tiền các đơn đang hiện' in js('don'))
+    t.ok('YC-214: bảng Quảng cáo và tệp tải của Phân tích không ghi Thiếu giá vốn khi thiếu món', not any('Thiếu giá vốn' in js(m) for m in ('mkt-quang-cao', 'bc-tuy-chinh')))
+    t.ok('YC-218: bảng Quảng cáo nói khách theo hồ sơ, đơn theo UTM', all(c in js('mkt-quang-cao') for c in ("'theo hồ sơ'", "'theo UTM'", 'UTM trên đơn, hoặc chiến dịch ở hồ sơ khách')))
 
 
 def dat_don(t, kh, tien, ngay, tt='Chờ giao', xong=None, nv=0, **k):
@@ -43,6 +56,45 @@ def tao(t, ng):
               don=(don['huy'] + don['hoan'], don['so_don']), doanh_so=(sum(r['hoan_huy'] for r in tra), sum(r['so_don'] for r in tra)))
     ok('YC-205: Tổng quan, Dashboard, Báo cáo, Đơn hàng, Doanh số cùng ra 1 đơn hủy trên 3 đơn lên trong kỳ', set(so.values()) == {(1, 2)}, so)
     ok('YC-205: tách hủy và hoàn đúng, tiền hoàn vẫn theo ngày hoàn', (nay['huy'], nay['hoan'], nay['tien_huy'], nay['tien_hoan']) == (1, 0, 200000, 280000), nay)
+
+
+def tin_sang(t, ng):
+    """YC-205: số Trung tâm gom để nhắn tin sáng bằng ô Hoàn, hủy ở Tổng quan của đúng ngày đó."""
+    c, n = t.khach(), ng(-5)  # Msmile: trước mốc nối nơi bán thì doanh số lấy từ bảng cũ, không có số hoàn
+    for i in range(10):
+        dat_don(t, c, 100000, n, *(('Hoàn hàng', n) if i < 2 else ()))
+    for _ in range(3):
+        dat_don(t, c, 70000, ng(-20), 'Hoàn hàng', n)  # lên từ kỳ trước, về đúng ngày này
+    bang = t.ql.get('dashboard', tu=n, den=n)[1]['nay']['tong']  # đọc qua máy chủ trước: goi() là tiến trình khác, nó tính sổ hộ thì máy chủ thử không biết
+    nop = goi(t, ['/noi-bo/so-ngay', dict(tu=n, den=n)])[0]['ngay'][n]
+    nay = goi(t, ['/noi-bo/toan-canh', dict(tu=n, den=n, ttu=ng(-6), tden=ng(-6))])[0]['nay']
+    t.ok('YC-205: ngày có 10 đơn lên, 2 đơn hoàn, thêm 3 đơn cũ về: tin sáng, Tổng quan, Dashboard cùng ra 2', (nop['don_hoan'], nay['hoan'] + nay['huy'], bang['hoan_huy']) == (2, 2, 2), (nop, nay['hoan'], nay['huy'], bang['hoan_huy']))
+    t.ok('YC-205: số về trong ngày vẫn là 5 đơn, tiền đủ 5 đơn', bang['hoan_trong_ky'] == 5 and nop['tien_hoan'] == bang['tien_hoan'] == 410000, (bang, nop))
+
+
+def chua_thu(t, ng):
+    """YC-210: nút Cần thu bằng Dashboard; danh sách chỉ có đơn được xem và nói rõ phần chênh. Tìm chữ thì tiền cộng đúng đơn đang hiện."""
+    ok, s1, s2, c = t.ok, t.s1, t.s2, t.khach(phone='0955500210')
+    o = dat_don(t, c, 650000, ng(-3), 'Giao thành công', ng(-2))
+    t.sql('UPDATE customers SET owner_id=? WHERE id=?', t.id2, c)
+    for m, ten, i, mo in ((s1, 'người bán', t.id1, False), (s2, 'người nhận khách', t.id2, True)):
+        ca, d = m.get('dashboard')[1]['can'], m.get('don', loc='chua_thu', moi=100)[1]
+        n = d.get('chua_thu_ban') or {}
+        ok(f'YC-210: {ten}: Dashboard, nút Cần thu cùng số đơn, cùng tiền', (ca['chua_thu'], ca['tien_chua_thu']) == (d['can_lam']['chua_thu'], d['can_lam']['tien_chua_thu']) == (n.get('so'), n.get('tien')) == (d['chua_thu'], d['tien_chua_thu']), (ca, d['can_lam'], n))
+        ok(f'YC-210: {ten}: số dòng danh sách cộng trừ phần ghi chú ra đúng số trên nút', bool(n) and d['tong'] - n['nguoi_khac'] + n['khac'] == n['so'] and n['khac' if i == t.id1 else 'nguoi_khac'] >= 1, (d['tong'], n))
+        ok(f'YC-210: {ten}: ghi chú chỉ có số đếm, danh sách không mở thêm đơn', all(isinstance(v, int) for v in n.values()) and (o in [r['id'] for r in d['ds']]) is mo and m.get('don/xem', id=o)[0] == (200 if mo else 404), n)
+    q = t.ql.get('don', loc='chua_thu')[1]
+    ok('YC-210: quản lý xem cả đội thì nút bằng đúng danh sách, không cần ghi chú', q['can_lam']['chua_thu'] == q['tong'] == t.ql.get('dashboard')[1]['can']['chua_thu'] and 'chua_thu_ban' not in q, q['can_lam'])
+    for m, tien in ((s1, 0), (s2, 650000)):
+        d = m.get('don', q='0955500210')[1]
+        ok('YC-210: đang tìm thì Doanh thu cộng đúng đơn đang hiện, báo cách tính cho màn đổi chú thích', d['tinh']['doanh_thu'] == sum(r['total'] for r in d['ds']) == tien and d.get('tinh_theo') == 'ds' and 'chua_thu_ban' not in d, (d['tinh'], d.get('tinh_theo')))
+    ok('YC-210: không tìm thì Doanh thu theo người bán', s1.get('don')[1].get('tinh_theo') == 'ban')
+    # Báo cáo nợ hàng đứng cạnh bảng nên phải khớp bảng, không theo người bán
+    o = dat_don(t, c, 330000, ng(0))
+    t.sql('INSERT INTO don_xl(order_id,no_hang) VALUES(?,1) ON CONFLICT(order_id) DO UPDATE SET no_hang=1', o)
+    for m, ten in ((s1, 'người bán'), (s2, 'người nhận khách'), (t.ql, 'quản lý')):
+        b, d = m.get('don/no_hang')[1], m.get('don', no=1, moi=100)[1]
+        ok(f'Nợ hàng: {ten}: số đơn, doanh số bằng bảng đang hiện', (b['don'], b['doanh_so']) == (d['tong'], sum(r['total'] for r in d['ds'])) and (o in [r['id'] for r in d['ds']]) is (m is not s1), (b['don'], b['doanh_so'], d['tong']))
 
 
 def nguoi_ban(t, ng):
@@ -91,16 +143,20 @@ def da_gui(t, ng):
             break
     t.sql("DELETE FROM tasks WHERE customer_id=?", c)
     viec = lambda kind, ten, han, **k: t.sql(f"INSERT INTO tasks(customer_id,owner_id,kind,milestone,title,due,gio,created) VALUES(?,?,?,?,?,?,?,?)", c, t.id1, kind, k.get('moc'), ten, han, k.get('gio', ''), ng(-46))  # noqa: E731,F541
-    viec('cskh', 'Mốc trước', ng(-16), moc=14)
     viec('cskh', 'Mời mua lại', ng(-1), moc=n)
     viec('khac', 'Hỏi cỡ áo cho con', ng(0))
     viec('goi', 'Gọi theo hẹn', ng(0), gio='23:50')
-    nhac = lambda: [v['title'] for m in ('qua_han', 'hom_nay') for v in s1.get('viec/hom_nay')[1][m] if v['customer_id'] == c]  # noqa: E731
+    nhac = lambda m=s1: [v['title'] for k in ('qua_han', 'hom_nay') for v in m.get('viec/hom_nay')[1][k] if v['customer_id'] == c]  # noqa: E731
     ok('YC-212: trước khi bấm, khách hiện ở cả hai nơi', 'Mời mua lại' in nhac(), nhac())
+    # Việc mời mua đang giao cho người khác, còn một mốc chăm thường và một lần mời cũ cùng tới hạn
+    t.sql("UPDATE tasks SET owner_id=? WHERE customer_id=? AND title='Mời mua lại'", t.id2, c)
+    viec('cskh', 'Mốc trước', ng(-16), moc=next(m['n'] for m in q['cskh'] if m['n'] and m['n'] != n))
+    viec('cskh', 'Mời mua lại lần trước', ng(-5), moc=n)
     st, d = s1.post('sau_mua/gui', id=c)
-    ok('YC-212: bấm Đã gửi thì việc mời mua lại của khách đó đóng theo, việc khác và việc hẹn giờ còn nguyên', st == 200 and sorted(nhac()) == ['Gọi theo hẹn', 'Hỏi cỡ áo cho con'], (st, d, nhac()))
-    tt = dict(t.sql('SELECT title,status FROM tasks WHERE customer_id=?', c))
-    ok('YC-212: mốc mới nhất tính là xong một lần, mốc dồn là gộp', (tt['Mời mua lại'], tt['Mốc trước']) == ('xong', 'huy'), tt)
+    tt = {r[0]: r[1:] for r in t.sql('SELECT title,status,owner_id FROM tasks WHERE customer_id=?', c)}
+    ok('YC-212: bấm Đã gửi thì việc mời mua lại của khách đó đóng theo, việc khác và việc hẹn giờ còn nguyên', st == 200 and sorted(nhac()) == ['Gọi theo hẹn', 'Hỏi cỡ áo cho con', 'Mốc trước'], (st, d, nhac()))
+    ok('YC-212: lần mời mới nhất tính là xong một lần, lần mời dồn lại là gộp, mốc chăm khác còn chờ', [tt[k][0] for k in ('Mời mua lại', 'Mời mua lại lần trước', 'Mốc trước')] == ['xong', 'huy', 'cho'], tt)
+    ok('YC-212: việc xong ghi cho người bấm Đã gửi, không ghi cho người đang giữ việc', tt['Mời mua lại'] == ('xong', t.id1), tt)
     ok('YC-212: bấm lần nữa không đóng thêm, không tính thêm tin', s1.post('sau_mua/gui', id=c)[0] == 409 and t.sql('SELECT COUNT(*) FROM sm_tin WHERE customer_id=?', c)[0][0] == 1)
 
 
@@ -179,18 +235,29 @@ def camp(t, ng):
         return
 
     def don(tien, utm, cd, n):
-        o = dat_don(t, t.khach(source='Facebook Ads', campaign=cd), tien, ng(-301), 'Giao thành công', ng(-300))
+        kh = t.khach(source='Facebook Ads', campaign=cd)
+        t.sql('UPDATE customers SET created=? WHERE id=?', ng(-301) + 'T07:00:00', kh)
+        o = dat_don(t, kh, tien, ng(-301), 'Giao thành công', ng(-300))
         if utm is not None:
             t.sql('INSERT INTO don_pos(order_id,shop,ma,utm_camp,tt_goc) VALUES(?,?,?,?,3)', o, 's', f'thu-218-{n}', utm)
     don(100000, b['ma'], a['ma'], 1)     # UTM nói B, hồ sơ nói A: theo đơn
     don(200000, '', a['ma'], 2)          # đơn không có UTM: theo hồ sơ
     don(400000, None, b['ma'], 3)        # đơn lên tay, không ở POS Cake
     don(800000, 'la-lam', a['ma'], 4)    # UTM lạ: chưa gắn, không đoán theo hồ sơ
+    # Camp D: hồ sơ ghi 1 khách, còn 3 đơn tới theo UTM là của khách ghi camp A. Camp E: có đơn, không khách nào
+    d4, d5 = (ql.post('mkt/camp/luu', ten=ten, nen='facebook', o={})[1] for ten in ('Camp duyệt D', 'Camp duyệt E'))
+    don(50000, None, d4['ma'], 5)
+    for n in (6, 7, 8):
+        don(50000, d4['ma'], a['ma'], n)
+    don(50000, d5['ma'], a['ma'], 9)
+    ql.post('mkt/chi/luu', ngay=ng(-301), ds=[dict(camp_id=x['id'], chi=600000) for x in (a, d4, d5)])
     d = ql.get('mkt/hieu_qua', **ky)[1]
+    gia = {c['id']: (c['khach'], c['don'], c['gia_khach']) for c in d['camp']}
+    ok('YC-218: giá một khách để trống khi đơn theo UTM và khách theo hồ sơ lệch hẳn nhau; camp khớp vẫn ra', gia[a['id']][2] == round(600000 / gia[a['id']][0]) and gia[d4['id']] == (1, 4, None) and gia[d5['id']] == (0, 1, None), gia)
     r = ql.get('bao_cao/tuy_chinh', **ky, ch=json.dumps(dict(dong='camp_crm', so=['tien', 'so_don'])))[1]
     qc = {str(c['id']): (c['doanh_thu'], c['don']) for c in d['camp'] if c['don']}
     pt = {x['k']: (x['so']['tien'], x['so']['so_don']) for x in r['dong'] if x['so']['so_don']}
-    ok('YC-218: Quảng cáo và Phân tích cùng doanh số từng camp, theo UTM rồi tới hồ sơ khách', qc == {str(a['id']): (200000, 1), str(b['id']): (500000, 2)} and {k: v for k, v in pt.items() if k} == qc, (qc, pt))
+    ok('YC-218: Quảng cáo và Phân tích cùng doanh số từng camp, theo UTM rồi tới hồ sơ khách', qc == {str(a['id']): (200000, 1), str(b['id']): (500000, 2), str(d4['id']): (200000, 4), str(d5['id']): (50000, 1)} and {k: v for k, v in pt.items() if k} == qc, (qc, pt))
     ok('YC-218: UTM không khớp camp nào thì nằm ở phần chưa gắn, hai màn cùng số', d['tong_chua']['doanh_thu'] == pt.get('', (0,))[0] == 800000 and [c['chien_dich'] for c in d['chua_gan'] if c['don']] == ['la-lam'], (d['tong_chua'], pt))
 
 

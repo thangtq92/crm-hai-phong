@@ -99,8 +99,9 @@ class Luat:
             AND created>=? AND created<? GROUP BY 1""", 'don_moi', 'doanh_so')
         nap(f"""SELECT substr(closed_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND {t} AND status='Giao thành công' AND closed_at>=? AND closed_at<?
             GROUP BY 1""", 'tien_giao')
-        nap(f"""SELECT substr(closed_at,1,10), SUM(loai='Bán'), SUM(total) FROM orders o WHERE {HONG} AND {t} AND closed_at>=? AND closed_at<?
-            GROUP BY 1""", 'don_hoan', 'tien_hoan')
+        # Số đơn hủy, hoàn: trong các đơn lên ngày đó, cùng luật với Tổng quan (doanh_so.hong_lo, YC-205). Tiền: hủy, hoàn xảy ra trong ngày
+        nap(f"SELECT substr(created,1,10), SUM(loai='Bán') FROM orders o WHERE {HONG} AND {t} AND created>=? AND created<? GROUP BY 1", 'don_hoan')
+        nap(f"SELECT substr(closed_at,1,10), SUM(total) FROM orders o WHERE {HONG} AND {t} AND closed_at>=? AND closed_at<? GROUP BY 1", 'tien_hoan')
         nap(f"SELECT substr(paid_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND {t} AND paid_at>=? AND paid_at<? GROUP BY 1", 'tien_thu')
         nap(f"SELECT substr(created,1,10), COUNT(*) FROM activities WHERE type='lien_he' AND {viec} AND created>=? AND created<? GROUP BY 1", 'lien_he')
 

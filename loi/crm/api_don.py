@@ -47,7 +47,7 @@ def loc_don(x):
     dk, a = [*don_so.CA_SO], []
     rieng = not x.co('xem_het')
     if rieng:
-        dk.append('c.owner_id=?')
+        dk.append(don_so.CUA_KHACH)
         a.append(x.user['id'])
     elif x.q.get('owner') == 'ql':  # đơn của mọi người cấp quản lý
         s, t = quyen.loc_quan_ly(x.db, 'o.user_id')
@@ -105,11 +105,18 @@ def loc_don(x):
     # Lượt khách để lại số đứng tab riêng; tìm chữ hay xem đơn của một khách thì vẫn thấy hết
     tach = don_pos.co() and not x.q.get('q') and not khach
     dem, muc, so, tinh, ds_nhom = don_so.dem_tab(nhom, loc, tt, tach)
-    ban_boi = lambda d: [don_so.BAN_BOI if i == 'c.owner_id=?' else i for i in d]  # danh sách theo khách mình được xem, còn doanh thu là số của người bán, như Dashboard
-    if rieng and not khach and not x.q.get('q'):
-        tinh = don_so.dem_tab([d for d in don_so.cong(x.db, ban_boi(dk), a) if not loc_them or don_xl.khop(d[0], loc_them)], loc, tt, tach)[3]
+    # Danh sách theo khách mình được xem, còn tiền và đơn chưa thu là số của người bán, như Dashboard (YC-210).
+    # Đang tìm chữ hay xem một khách thì cộng đúng các đơn đang hiện: tìm trong đơn của khách đã chuyển đi là dò được khách không còn của mình
+    theo_ban, ban = rieng and not khach and not x.q.get('q'), None
+    if theo_ban:
+        loc_ban = lambda d, t: don_so.dem_tab([n for n in don_so.cong(x.db, d, t) if not loc_them or don_xl.khop(n[0], loc_them)], loc, tt, tach)  # noqa: E731
+        s, tinh = loc_ban(don_so.theo_ban(dk), a)[2:4]
+        so = {**so, 'chua_thu': s['chua_thu'], 'tien_chua_thu': s['tien_chua_thu']}
+        if loc == 'chua_thu':  # số đơn mình bán = tong của danh sách - nguoi_khac + khac. Chỉ đưa ra số đếm, không mở đơn
+            di = loc_ban([*don_so.theo_ban(dk), 'COALESCE(c.owner_id,0)<>?'], [*a, x.user['id']])[2]
+            ban = dict(so=s['chua_thu'], tien=s['tien_chua_thu'], khac=di['chua_thu'], tien_khac=di['tien_chua_thu'], nguoi_khac=loc_ban([*dk, 'COALESCE(o.user_id,0)<>?'], [*a, x.user['id']])[2]['chua_thu'])
     loc_moi = None if x.q.get('chi_id') else don_so.dem_loc(x.db, dk0, a0, chua_loc, loc_them, loc, tt, tach, None if khach else ma_sp)
-    return SimpleNamespace(dk=dk, a=a, goc=goc, goc_ban=(ban_boi(goc[0]), *goc[1:]), khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom, moi_muc=nhom)  # moi_muc: các nhóm chưa lọc trạng thái
+    return SimpleNamespace(dk=dk, a=a, goc=goc, goc_ban=(don_so.theo_ban(goc[0]), *goc[1:]), theo_ban=theo_ban, ban=ban, khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom, moi_muc=nhom)  # moi_muc: các nhóm chưa lọc trạng thái
 
 
 def dong_don(db, ids, ca_doi, canh=True):
@@ -129,6 +136,8 @@ def ds_don(x):
     l = loc_don(x)
     dk, a, loc, so, ds_nhom, tach = l.dk, l.a, l.loc, l.so, l.nhom, l.tach
     can_lam = don_so.can_lam(x.db, *l.goc)
+    if not x.co('xem_het') and not l.khach:
+        can_lam['chua_thu'], can_lam['tien_chua_thu'] = don_so.chua_thu(x.db, *l.goc_ban[:2])
     hinh = don_so.hinh(x.db, *l.goc) | ({} if x.co('xem_het') or l.khach else {'ngay': don_so.hinh(x.db, *l.goc_ban)['ngay']}) if x.q.get('hinh') == '1' else None
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
         ids = don_so.lay_trang(x.db, dk, a, ds_nhom, so['tong'], loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', 500, 0)  # đúng thứ tự bảng đang xếp
@@ -142,7 +151,7 @@ def ds_don(x):
     _kem_anh(x.db, [s for d in ds for s in d['dong']])
     nguon.kem(x.db, ds)
     return {'ds': ds, 'loc_moi': l.loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else so['tien'], 'dem': l.dem, 'muc': l.muc, 'tinh': l.tinh,
-            'tre': so['tre'], 'chua_thu': so['chua_thu'], 'tien_chua_thu': so['tien_chua_thu'], 'khach': l.khach, 'can_lam': can_lam, **({'hinh': hinh} if hinh else {}), **({'de_so': so['de_so']} if tach or loc == 'de_so' else {})}
+            'tre': so['tre'], 'chua_thu': so['chua_thu'], 'tien_chua_thu': so['tien_chua_thu'], 'khach': l.khach, 'can_lam': can_lam, 'tinh_theo': 'ban' if l.theo_ban else 'ds', **({'chua_thu_ban': l.ban} if l.ban else {}), **({'hinh': hinh} if hinh else {}), **({'de_so': so['de_so']} if tach or loc == 'de_so' else {})}
 
 
 @route('GET', '/api/don/xem', quyen='don')

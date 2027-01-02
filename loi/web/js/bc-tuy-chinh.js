@@ -7,7 +7,7 @@
   let khai = null;
   const cs = k => khai.chi_so.find(c => c.k === k), chieu = k => khai.chieu.find(c => c[0] === k)?.[1] || '';
   const so = (k, v) => { const d = cs(k)?.dang; return v == null ? '–' : d === 'tien' ? fmt.tien(v) : d === 'pt' ? v.toLocaleString('vi-VN') + '%' : d === 'le' ? v.toLocaleString('vi-VN') : fmt.so(v); };
-  /* Còn món thiếu giá vốn thì các số này để trống, nói rõ là thiếu chứ không ra lãi */
+  /* Còn đơn thiếu món, món chưa nối mã hoặc chưa có giá vốn thì các số này để trống, nói rõ là thiếu chứ không ra lãi */
   const VON = ['von', 'lai', 'tl_lai', 'tran_qc', 'lai_sau_qc'], thieuVon = (k, v, thieu) => v == null && thieu && VON.includes(k), soVon = (k, v, thieu) => thieuVon(k, v, thieu) ? html`<span class="mo" title="Đơn thiếu món, món chưa nối mã hoặc chưa có giá vốn">Thiếu ${fmt.so(thieu)} đơn</span>` : so(k, v);
   const gon = (k, v) => v == null ? '–' : cs(k).dang === 'tien' ? BD.tienGon(v) : so(k, v);
   const doi = (k, nay, cu) => nay == null || cu == null ? '' : doiKy(nay, cu, { nguoc: !!cs(k).nguoc, diem: cs(k).dang === 'pt' });
@@ -112,7 +112,7 @@
       on(than, 'click', '[data-chinh-bc]', () => moChinh(loc, async () => { khai ||= await api.get('/api/bao_cao/tuy_chinh/khai'); tai(); }));
       on(than, 'click', '[data-xoa-bc]', async () => { if (!await App.hoi(`Xóa báo cáo ${xem.ten}?`, { nut: 'Xóa', nguy: true, giaiThich: 'Chỉ xóa cách xem đã lưu, đơn hàng giữ nguyên.' })) return; if (await App.lam(nutXoa, () => api.post('/api/bao_cao/tuy_chinh/xoa', { id: xem.id }), 'Đã xóa')) { khai = await api.get('/api/bao_cao/tuy_chinh/khai'); mo(''); tai(); } });
       on(than, 'click', '[data-dong-don]', b => { const k = b.dataset.dongDon, r = d.dong.find(x => x.k === k); moDon(r.ten, loc, { ...d.ch, loc: { ...d.ch.loc, [d.ch.dong]: [k] } }); });
-      on(than, 'click', '[data-tai-bc]', () => { if (!d?.dong.length) return App.toast('Chưa có số để tải', 'loi'); BCB.taiBang('phan-tich', `${xem.ten || ''}-${d.tu}-${d.den}`, [{ ten: chieu(d.ch.dong), v: r => r.ten }, ...(d.cheo ? d.cheo.cot.map((c, i) => ({ ten: c[1], v: r => d.cheo.so[r.k][i]?.[0] ?? '' })) : []), ...d.ch.so.map(k => ({ ten: cs(k).ten, v: r => r.so[k] ?? (thieuVon(k, r.so[k], r.thieu) ? 'Thiếu giá vốn' : '') }))], d.dong); });
+      on(than, 'click', '[data-tai-bc]', () => { if (!d?.dong.length) return App.toast('Chưa có số để tải', 'loi'); BCB.taiBang('phan-tich', `${xem.ten || ''}-${d.tu}-${d.den}`, [{ ten: chieu(d.ch.dong), v: r => r.ten }, ...(d.cheo ? d.cheo.cot.map((c, i) => ({ ten: c[1], v: r => d.cheo.so[r.k][i]?.[0] ?? '' })) : []), ...d.ch.so.map(k => ({ ten: cs(k).ten, v: r => r.so[k] ?? (thieuVon(k, r.so[k], r.don_thieu) ? `Thiếu ${r.don_thieu} đơn` : '') }))], d.dong); });
 
       const hv = $('[data-viec]', than);
       App.nap(hv, async () => {

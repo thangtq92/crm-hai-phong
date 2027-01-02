@@ -52,6 +52,18 @@ with May360(0) as m:
     td = chu.get(f'{T}gui-tb/theo-doi?tu={den}&den={den}&kieu=viec')[1]['tong']
     kt('YC-204: Tổng hợp việc và Theo dõi tin cùng ra 1 trên 3 việc đã xong', (tong['dung'], tong['xong']) == (td['dung_han'], td['viec_xong']) == (1, 3), (tong, td))
 
+    # Người đã nghỉ (tài khoản khóa): việc cũ vẫn nằm trong Tổng hợp việc với đúng kết quả lúc nộp, chỉ thôi lên bảng Vinh danh
+    I['b'] = m.nguoi('b').get(T + 'toi')[1]['user']['id']
+    for n in range(vinh_danh.IT_VIEC):
+        m.crm("INSERT INTO giao_viec(ten,giao,ai,han,tt,tao,xong_luc) VALUES(?,?,?,?,3,?,?)", f'Việc của người sắp nghỉ {n}', I['tn'], I['b'], ngay(0), ngay(-1) + 'T08:00:00', ngay(0) + 'T08:30:00')
+        m.crm("INSERT INTO giao_viec_buoc(viec_id,ai,viec,luc) SELECT MAX(id),?,'gui',? FROM giao_viec", I['b'], ngay(0) + 'T08:00:00')
+    len_bang = lambda: [(p['ten'], s) for p, s, _ in vinh_danh._tinh(nen.db(), 'thang')['mat']['viec'][1] if p['tk'] == I['b']]  # noqa: E731
+    con, tong_con = len_bang(), tn.get(T + 'viec/tong')[1]
+    m.crm('UPDATE tai_khoan SET hoat_dong=0 WHERE id=?', I['b'])
+    nghi, tong_nghi = len_bang(), tn.get(T + 'viec/tong')[1]
+    m.crm('UPDATE tai_khoan SET hoat_dong=1 WHERE id=?', I['b'])
+    kt('YC-204: người đã nghỉ thôi lên bảng Việc đúng hẹn, Tổng hợp việc không đổi số đúng hạn', con == [('Người b', [10, 10])] and nghi == [] and (tong_con['dung'], tong_con['xong']) == (tong_nghi['dung'], tong_nghi['xong']) == (11, 13), (con, nghi, tong_con, tong_nghi))
+
     # ---------- YC-208: thiếu giờ thì không xếp hạng Chuyên cần ----------
     nsu, nv = m.db(), m.nv
     nsu.isolation_level = None
@@ -66,6 +78,12 @@ with May360(0) as m:
     du = {t for t, g in bang.items() if g['cong'] and not (g['vang'] or g['lan_muon'] or g['thieu'])} - {'Người chu'}  # Chủ không phải chấm công
     kt('YC-208: dữ liệu thử có hai người thiếu giờ một ngày, không vắng, không muộn', all(bang[f'Người {t}']['thieu'] == 1 and not bang[f'Người {t}']['vang'] and not bang[f'Người {t}']['lan_muon'] for t in 'bc'), bang)
     kt('YC-208: hạng Chuyên cần đúng bằng những người Bảng công không ghi Thiếu giờ', hang == du == {'Người tn'}, (hang, du))
+    # tn nghỉ giữa tháng: Bảng công giữ đủ các ngày đã làm, không ghi thiếu giờ, nhưng cuối tháng không còn làm nên không xếp hạng
+    nsu.execute("UPDATE nhan_vien SET nghi_viec=1,ngay_nghi=? WHERE id=?", (THANG + '-20', nv['tn']))
+    g = next(r['tong'] for r in chu.get(f'{T}ns/bang/thang?thang={THANG}&moi=100')[1]['ds'] if r['nv']['ten'] == 'Người tn')
+    hang = {p['ten'] for p, *_ in vinh_danh._chuyen_can(vinh_danh._Nguoi(d), THANG + '-01', THANG + '-30')[1]}
+    kt('YC-208: người đã nghỉ giữa tháng không lên hạng Chuyên cần, Bảng công vẫn giữ công và không báo thiếu giờ', g['cong'] > 0 and not g['thieu'] and not g['vang'] and hang == set(), (g, hang))
+    nsu.execute("UPDATE nhan_vien SET nghi_viec=0,ngay_nghi='' WHERE id=?", (nv['tn'],))
     nsu.close()
 
     # ---------- YC-211: người khác mở nhánh làm thay thì phiếu sang tên người đó ----------
