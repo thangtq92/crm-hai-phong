@@ -9,7 +9,7 @@ tiep: tang-tat-len-camp, vi-sao-so-khac-nhau, noi-pos-cake
 ---
 Số đơn Facebook báo thường khác số đơn thật. Hai màn này ghép tiền quảng cáo với đơn thật, để bạn biết mã hàng, trang và tài khoản nào đang có lãi.
 
-Màn này chỉ hiện ở dự án có bật phần quảng cáo theo mã hàng. Hai màn dùng chung một nguồn: đơn lấy từ POS Cake, tiền chi lấy từ Facebook. Đơn hủy, đơn hoàn đã trừ ra, đơn chờ xác nhận chưa cộng.
+Màn này chỉ hiện ở dự án có bật phần quảng cáo theo mã hàng. Hai màn dùng chung một nguồn: đơn lấy từ POS Cake, tiền chi lấy từ Facebook. Đơn hủy, đơn chờ xác nhận không cộng. Doanh thu từ ads, số đơn, ROAS trừ đơn hoàn. Tổng doanh số, tỷ lệ ads, hoa hồng giữ đơn hoàn vì tỷ lệ hoàn đã trừ phần đó.
 
 - **Ads từ POS, Facebook**: có thêm phần nối Facebook và nút lấy số mới.
 - **Phân tích Ads**: chỉ để xem. Những ngày trước khi nối Facebook vẫn xem được, theo số đã nạp từ bảng cũ.
@@ -40,7 +40,7 @@ nguon | Nguồn số | Xem đã nối chưa, lấy số lúc nào. Bấm [[Đồ
 ky | Khoảng ngày | Nên xem 3 hoặc 7 ngày. Số hôm nay còn đang về.
 loc | [[Thêm lọc]] | Lọc nhanh camp nên tắt, nên tăng tiền, hoặc cần xem lại khâu tư vấn.
 roas | [[ROAS thật]] | Tiền bán được từ đơn thật trên mỗi đồng quảng cáo.
-hh | [[Hoa hồng ước tính]] | Phần còn lại sau khi trừ tiền ads, theo tỷ lệ hoàn điền ở Dashboard. Số âm là đang lỗ.
+hh | [[Hoa hồng]] | Tính trên tổng doanh số, bằng ô Hoa hồng ở Dashboard, theo tỷ lệ hoàn từng kỳ điền ở Cài đặt. Cột Hoa hồng từ ads ở bảng chỉ tính đơn của dòng đó. Số âm là đang lỗ.
 muc | Bốn mục bên dưới | [[Tổng quan]], [[Lãng phí]], [[Cần xem]], [[Chi tiết]]. Mỗi lần chỉ mở một mục cho dễ đọc.
 :::
 

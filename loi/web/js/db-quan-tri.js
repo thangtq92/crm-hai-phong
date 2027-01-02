@@ -1,9 +1,9 @@
 'use strict';
 /* Phần Quản trị của Dashboard, chỉ cho người xem được cả đội ở dự án có bật (Luat.dashboard_quan_tri). Gói tải sau, kiểu ở css/db-quan-tri.css.
-   App.quanTri(than, {tu, den, sp, o, k, soKy}): soKy = ky.so(mốc). than có hai chỗ trống [data-qt=tren] (ô tỷ lệ hoàn, mười ô số, nhận định) và [data-qt=duoi] (các báo cáo).
+   App.quanTri(than, {tu, den, sp, o, k, soKy}): soKy = ky.so(mốc). than có hai chỗ trống [data-qt=tren] (dòng tỷ lệ hoàn đang dùng, mười ô số, nhận định) và [data-qt=duoi] (các báo cáo).
    sp: món bán ra trong kỳ [{ma, ten, so}]; o: các ô số gốc của Dashboard (dsChinh); k: tham số kỳ đã ghép sẵn */
 App.quanTri = (() => {
-  let luot = 0, nhoLai = null, mo = false, nhap = null, dangXem = null; /* nhap: tỷ lệ hoàn đang gõ dở; dangXem: [than, tham số] của lần vẽ cuối */
+  let luot = 0, nhoLai = null, mo = false;
   const TOI = 5, g = BD.tienThe, co = v => v != null, r1 = v => co(v) ? v.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) : '–', pt = v => co(v) ? r1(v) + '%' : '–', mau = v => v < 0 ? 'qt-am' : '';
   const man = (id, q = '') => App.duocVao(id) ? `#${id}${q}` : '';
   const khoang = (tu, den) => `ky=chon&tu=${tu}&den=${den}`;
@@ -15,17 +15,17 @@ App.quanTri = (() => {
   const THU_TU = ['doanh_so', 'chi', 'ty_le', 'hoa_hong', 'tin', 'chot', 'mua_lai', 'don_di', 'tien_di', 'no'];
   const tenSo = d => d.tu === d.den ? 'Doanh số ngày' : 'Doanh số kỳ';
   const day = v => Math.abs(v) < 1e9 ? fmt.tien(v) : g(v); /* từ một tỷ thì viết gọn cho vừa ô */
-  const suaHoan = () => App.co('ms_camp') && App.co('ghi');
-  const chuHoan = a => nhap != null && nhap.trim() !== fmtHoan(a.hoan) ? `Chưa lưu. Các ô bên dưới vẫn tính theo ${fmtHoan(a.hoan)}%.` : 'Dùng để tính Tỷ lệ ads, Hoa hồng của mọi ngày và cả màn Phân tích Ads.';
-  const oHoan = a => html`<form class="khoi qt-hoan"><label for="qt-hoan">Tỷ lệ hoàn</label><span class="qt-hoan-o"><input id="qt-hoan" name="so" inputmode="decimal" autocomplete="off" maxlength="6" value="${nhap ?? fmtHoan(a.hoan)}" ${suaHoan() ? '' : new An('disabled')}><i aria-hidden="true">%</i></span>${suaHoan() ? html`<button class="nut chinh">Lưu</button>` : ''}<p class="mo" aria-live="polite">${chuHoan(a)}</p></form>`;
+  const conLai = a => new Set(a.hoan_ky.map(k => k.hoan)).size > 1 ? '(100% − tỷ lệ hoàn của từng kỳ)' : `${fmtHoan(100 - a.hoan)}%`;
+  /* Chỉ nói đang tính theo số nào. Sửa ở Cài đặt, ai có quyền mới thấy đường sang đó */
+  const oHoan = a => html`<p class="mo qt-hoan">Tỷ lệ hoàn đang dùng: ${a.hoan_ky.slice(0, 4).map((k, i) => html`${i ? ', ' : ''}${k.ten} <b class="so">${fmtHoan(k.hoan)}%</b>${k.dien ? '' : ' (chưa điền, tạm dùng)'}`)}${a.hoan_ky.length > 4 ? '...' : ''}.${App.co('cd_hoan') ? html` <a href="#cai-dat?tab=ty-le-hoan">Sửa ở Cài đặt</a>` : ''}</p>`;
   const fmtHoan = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 2, useGrouping: false });
   const muoiO = (d, o, k) => {
     const { ads: a, no, di } = d, n = a?.nay, c = chuaDu(d) || d.thieu ? null : a?.truoc, ch = n?.chung, cu = c?.chung, doDang = chuaDu(d) ? 'chưa đủ số' : '', trongO = { so: '–', phu: 'Kỳ này chưa có số' };
     const mot = d.tu === d.den, diCu = chu => d.thieu ? `Kỳ trước chỉ có số từ ${fmt.ngay(d.thieu)} nên chưa so` : `${mot ? 'Ngày' : 'Kỳ'} trước ${chu}`, doDi = d.tu === homNay() /* ngày chưa hết: chỉ ghi số hôm qua, không tính tăng giảm */, kDi = man('don', `?${k}&ngay_theo=di`), o1 = Object.fromEntries(o.map(x => [x.khoa, x])), p2 = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '%';
-    Object.assign(o1, o1.doanh_so && { doanh_so: { ...o1.doanh_so, ten: tenSo(d) } },
+    Object.assign(o1, o1.doanh_so && { doanh_so: { ...o1.doanh_so, ten: tenSo(d), ...chotSo(d, o1.doanh_so) } },
       a && { chi: { ten: 'Chi phí ads', icon: 'loa', mau: 'vang', href: man('phan-tich', `?${khoang(d.tu, d.den)}`), ...(n ? { so: day(n.chi), doi: c ? doiKy(n.chi, c.chi, { nguoc: true }) : '', phu: doDang, giai: `${fmt.tien(n.chi)} tiền quảng cáo tin nhắn, lấy từ trình quảng cáo Facebook` } : trongO) },
-        ty_le: { ten: 'Tỷ lệ ads', icon: 'diem', mau: ch?.ty_le > a.muc ? 'do' : 'tim', ...(co(ch?.ty_le) ? { so: p2(ch.ty_le * 100), doi: co(cu?.ty_le) ? doiKy(ch.ty_le * 100, cu.ty_le * 100, { nguoc: true, diem: true }) : '', phu: doDang || `tối đa ${pt(a.muc * 100)}`, giai: `Chi phí ads ÷ (tổng doanh số ÷ 1,08 × ${fmtHoan(100 - a.hoan)}%)` } : trongO) },
-        hoa_hong: { ten: 'Hoa hồng', icon: 'tien', mau: ch?.hoa_hong < 0 ? 'do' : 'la', ...(ch ? { so: day(ch.hoa_hong), doi: cu?.hoa_hong > 0 && ch.hoa_hong > 0 ? doiKy(ch.hoa_hong, cu.hoa_hong) : '', phu: doDang || (ch.hoa_hong < 0 ? 'đang âm' : 'ước tính'), giai: `${fmt.tien(ch.hoa_hong)}. Tổng doanh số ÷ 1,01 × ${fmtHoan(100 - a.hoan)}% × (${pt(a.muc * 100)} − tỷ lệ ads)` } : trongO) },
+        ty_le: { ten: 'Tỷ lệ ads', icon: 'diem', mau: ch?.ty_le > a.muc ? 'do' : 'tim', ...(co(ch?.ty_le) ? { so: p2(ch.ty_le * 100), doi: co(cu?.ty_le) ? doiKy(ch.ty_le * 100, cu.ty_le * 100, { nguoc: true, diem: true }) : '', phu: doDang || `tối đa ${pt(a.muc * 100)}`, giai: `Chi phí ads ÷ (tổng doanh số ÷ 1,08 × ${conLai(a)})` } : trongO) },
+        hoa_hong: { ten: 'Hoa hồng', icon: 'tien', mau: ch?.hoa_hong < 0 ? 'do' : 'la', ...(ch ? { so: day(ch.hoa_hong), doi: cu?.hoa_hong > 0 && ch.hoa_hong > 0 ? doiKy(ch.hoa_hong, cu.hoa_hong) : '', phu: doDang || (ch.hoa_hong < 0 ? 'đang âm' : 'ước tính'), giai: `${fmt.tien(ch.hoa_hong)}. Tổng doanh số ÷ 1,01 × ${conLai(a)} × (${pt(a.muc * 100)} − tỷ lệ ads)` } : trongO) },
         tin: { ten: 'Tổng số tin nhắn', icon: 'goi', mau: 'ngoc', ...(n ? { so: fmt.so(n.tin), doi: c ? doiKy(n.tin, c.tin) : '', phu: doDang || (n.tin ? `${g(n.chi / n.tin)} mỗi tin` : ''), giai: 'Số cuộc trò chuyện bắt đầu từ quảng cáo, theo trình quảng cáo Facebook' } : trongO) } },
       di && { don_di: { ten: 'Đơn đi hàng', icon: 'xe', mau: 'xanh', so: fmt.so(di.nay.don), doi: doDi || d.thieu ? '' : doiKy(di.nay.don, di.truoc.don), phu: doDi ? `Hôm qua ${fmt.so(di.truoc.don)}` : di.truoc.don ? '' : 'đã rời kho', href: kDi, giai: `Đơn hãng vận chuyển đã lấy trong ${mot ? 'ngày' : 'kỳ'}, kể cả đơn lên từ trước và đơn sau đó bị hoàn. ${diCu(fmt.so(di.truoc.don) + ' đơn')}` },
         tien_di: { ten: 'Doanh số hàng đi', icon: 'tien', mau: 'la', so: day(di.nay.tien), doi: doDi || d.thieu ? '' : doiKy(di.nay.tien, di.truoc.tien), phu: doDi ? `Hôm qua ${g(di.truoc.tien)}` : di.nay.don ? `${g(di.nay.tien / di.nay.don)} mỗi đơn` : '', href: kDi, giai: `${fmt.tien(di.nay.tien)}, tổng tiền của các đơn đã đi. ${diCu(fmt.tien(di.truoc.tien))}` } },
@@ -34,6 +34,13 @@ App.quanTri = (() => {
     const chot = x => x?.tin ? x.don / x.tin * 100 : null, cn = chot(n), cc = chot(c);
     if (a) o1.chot = { ten: 'Tỷ lệ chốt', icon: 'diem', mau: 'tim', href: man('phan-tich', `?${khoang(d.tu, d.den)}`), ...(co(cn) ? { so: p2(cn), doi: co(cc) ? doiKy(cn, cc, { diem: true }) : '', phu: `${fmt.so(n.don)}/${fmt.so(n.tin)}${doDang ? ', ' + doDang : ' tin'}`, giai: `${fmt.so(n.don)} đơn chốt qua ads ÷ ${fmt.so(n.tin)} tin nhắn mới từ ads` } : n ? { so: '–', phu: 'Chưa có tin nhắn từ ads' } : trongO) };
     return html`<div class="dai-so db-so qt-muoi">${THU_TU.map(x => o1[x]).filter(Boolean).map(({ tia, ...x }) => oSo({ ...x, so: x.du || x.so }))}</div>`;
+  };
+  /* Doanh số chốt: giữ đơn sau đó bị hoàn, bỏ đơn hủy, vì tỷ lệ hoàn đã trừ phần hoàn. Cùng số dùng để tính Tỷ lệ ads, Hoa hồng */
+  const chotSo = (d, goc) => {
+    if (!d.chot) return {};
+    const { nay: n, truoc: c } = d.chot, mot = d.tu === d.den;
+    return { so: day(n.tien), du: '', doi: d.thieu || mot && d.den === homNay() ? '' : doiKy(n.tien, c.tien), phu: n.hoan_don ? `gồm ${g(n.hoan_tien)} đã hoàn` : mot ? `${d.den === homNay() ? 'Hôm qua' : 'Ngày trước'} ${g(c.tien)}` : `${fmt.so(n.don)} đơn`,
+      giai: `${fmt.tien(n.tien)}, ${fmt.so(n.don)} đơn đã chốt, kể cả ${fmt.so(n.hoan_don)} đơn sau đó bị hoàn (${fmt.tien(n.hoan_tien)}), bỏ đơn hủy, chưa cộng đơn chờ xác nhận. Màn Đơn hàng, Báo cáo và bảng từng sale trừ đơn hoàn nên thấp hơn` };
   };
   /* Các số còn lại của Dashboard, xếp nhỏ bên dưới */
   const oPhu = (d, o) => {
@@ -48,22 +55,22 @@ App.quanTri = (() => {
     const { ads: a, no, sale: s } = d, t = a?.tuan, tt = t?.tong, lau = no?.cho.at(-1), tan = s.ds.slice().sort((x, y) => y.qua_han - x.qua_han)[0];
     const phi = t ? t.ma.filter(m => m.ten && m.chi >= a.nguong_chi && !m.don) : [];
     return BD.ket([
-      tt?.chi && tt.hoa_hong < 0 && { muc: 'xau', chu: `Quảng cáo đang dưới hòa vốn, ROAS ${r1(tt.roas)}`, phu: `7 ngày đủ số gần nhất, cần từ ${r1(a.hoa_von)}. Hoa hồng tính riêng trên doanh thu ads ${g(tt.hoa_hong)}`, href: man('phan-tich', '?' + khoang(t.tu, t.den)) },
+      tt?.chi && tt.roas < a.hoa_von && { muc: 'xau', chu: `Quảng cáo đang dưới hòa vốn, ROAS ${r1(tt.roas)}`, phu: `7 ngày đủ số gần nhất, cần từ ${r1(a.hoa_von)}. Hoa hồng trên tổng doanh số ${g(tt.chung.hoa_hong)}`, href: man('phan-tich', '?' + khoang(t.tu, t.den)) },
       lau?.don && { muc: 'xau', chu: `${fmt.so(lau.don)} đơn nợ đã chờ từ 7 ngày`, phu: `${g(lau.tien)} dễ bị khách hủy${no.qua_hen ? `. ${fmt.so(no.qua_hen)} đơn quá ngày hẹn có hàng` : ''}`, href: man('don', '?no=1&ky=het') },
       phi.length && { muc: 'y', chu: `Xem lại ${fmt.so(phi.length)} mã tốn ads chưa ra đơn`, phu: `${g(phi.reduce((x, m) => x + m.chi, 0))} trong 7 ngày: ${phi.slice(0, 3).map(m => m.ten).join(', ')}${phi.length > 3 ? '...' : ''}`, href: man('phan-tich', `?cap=ma&kq=phi&${khoang(t.tu, t.den)}`) },
       tan?.qua_han >= 5 && { muc: 'y', chu: `${tan.ten} còn ${fmt.so(tan.qua_han)} việc quá hạn`, phu: `Cả đội còn ${fmt.so(s.tong.qua_han)} việc`, href: man('viec', '?muc=qua_han') },
-      tt?.chi && tt.hoa_hong >= 0 && { muc: 'tot', chu: `Quảng cáo trên hòa vốn, ROAS ${r1(tt.roas)}`, phu: `7 ngày đủ số gần nhất. Hoa hồng tính riêng trên doanh thu ads ${g(tt.hoa_hong)}`, href: man('phan-tich', '?' + khoang(t.tu, t.den)) },
+      tt?.chi && tt.roas >= a.hoa_von && { muc: 'tot', chu: `Quảng cáo trên hòa vốn, ROAS ${r1(tt.roas)}`, phu: `7 ngày đủ số gần nhất. Hoa hồng trên tổng doanh số ${g(tt.chung.hoa_hong)}`, href: man('phan-tich', '?' + khoang(t.tu, t.den)) },
     ]);
   };
 
   /* ---------- Hiệu quả sale ---------- */
-  const sale = ({ sale: s, no, tu, thieu }, ghi) => {
+  const sale = ({ sale: s, no, tu, thieu, chot }, ghi) => {
     const motNay = tu === homNay(); /* hôm nay còn đang bán: ghi số hôm qua, không tính tăng giảm */
     const max = Math.max(1, ...s.ds.map(x => x.doanh_thu)), tb = s.tong.ty_le;
     const dong = (x, ten, lop = '') => html`<tr class="${lop}"><th scope="row">${ten}</th><td>${BD.oVach(html`<b class="so" title="${fmt.tien(x.doanh_thu)}">${g(x.doanh_thu)}</b>`, x.doanh_thu, max)}</td><td>${motNay ? html`<span class="mo so" title="Trọn ngày hôm qua ${fmt.tien(x.truoc || 0)}">${g(x.truoc || 0)}</span>` : (!thieu && doiKy(x.doanh_thu, x.truoc)) || html`<span class="mo" title="${thieu ? `Kỳ trước chỉ có số từ ${fmt.ngay(thieu)} nên chưa so` : `Kỳ trước ${fmt.tien(x.truoc || 0)}`}">–</span>`}</td><td class="so">${fmt.so(x.so_don)}</td><td class="so">${co(x.tb_don) ? g(x.tb_don) : '–'}</td>
       <td class="so">${co(x.nhan) ? fmt.so(x.nhan) : '–'}</td><td class="so ${co(x.ty_le) && co(tb) && x.nhan >= 10 && x.ty_le < tb * .7 ? 'qt-am' : ''}">${pt(x.ty_le)}</td><td class="so">${co(x.lien_he) ? fmt.so(x.lien_he) : '–'}</td><td class="so">${pt(x.dung)}</td><td class="so ${x.qua_han ? 'qt-am' : ''}">${co(x.qua_han) ? fmt.so(x.qua_han) : '–'}</td>${no ? html`<td class="so">${fmt.so(x.no || 0)}</td>` : ''}</tr>`;
     const chua = s.chua_ro && { ...s.chua_ro, tb_don: s.chua_ro.so_don ? s.chua_ro.doanh_thu / s.chua_ro.so_don : null };
-    return khoi('sale', 'qt-12', 'Hiệu quả sale', s.ds.length || s.quan_ly || chua ? html`<div class="qt-cuon" tabindex="0" role="region" aria-label="Bảng hiệu quả sale"><table class="qt-bang"><thead><tr><th>Nhân viên</th><th>Doanh số</th><th>${motNay ? 'Hôm qua' : 'So kỳ trước'}</th><th>Đơn</th><th title="Doanh số chia số đơn">TB đơn</th><th title="Khách được giao, tạo trong kỳ">Khách nhận</th><th title="Khách nhận trong kỳ đã có đơn. Chữ đỏ: nhận từ 10 khách mà thấp hơn mức chung từ 30%">Chốt</th><th title="Lần gọi, nhắn trong kỳ">Liên hệ</th><th title="Việc tới hạn trong kỳ làm đúng ngày hẹn">Đúng hẹn</th><th title="Việc quá hạn lúc này">Quá hạn</th>${no ? html`<th title="Đơn nợ hàng lúc này">Đang nợ</th>` : ''}</tr></thead>
+    return khoi('sale', 'qt-12', 'Hiệu quả sale', s.ds.length || s.quan_ly || chua ? html`<div class="qt-cuon" tabindex="0" role="region" aria-label="Bảng hiệu quả sale"><table class="qt-bang"><thead><tr><th>Nhân viên</th><th ${chot ? new An('title="Đã trừ đơn hoàn, nên thấp hơn ô Doanh số ở đầu màn"') : ''}>${chot ? 'Sau hoàn' : 'Doanh số'}</th><th>${motNay ? 'Hôm qua' : 'So kỳ trước'}</th><th>Đơn</th><th title="Doanh số chia số đơn">TB đơn</th><th title="Khách được giao, tạo trong kỳ">Khách nhận</th><th title="Khách nhận trong kỳ đã có đơn. Chữ đỏ: nhận từ 10 khách mà thấp hơn mức chung từ 30%">Chốt</th><th title="Lần gọi, nhắn trong kỳ">Liên hệ</th><th title="Việc tới hạn trong kỳ làm đúng ngày hẹn">Đúng hẹn</th><th title="Việc quá hạn lúc này">Quá hạn</th>${no ? html`<th title="Đơn nợ hàng lúc này">Đang nợ</th>` : ''}</tr></thead>
       <tbody>${s.ds.map(x => dong(x, html`<span class="co-dd">${ddNV(x.id)}<span class="cat">${x.ten}</span></span>`))}${s.quan_ly ? dong(s.quan_ly, 'Quản lý', 'mo') : ''}${chua ? dong(chua, 'Chưa rõ người bán', 'mo') : ''}</tbody><tfoot>${dong({ ...s.tong, truoc: [...s.ds, s.quan_ly, s.chua_ro].reduce((t, x) => t + (x?.truoc || 0), 0), no: no?.don }, 'Cả đội')}</tfoot></table></div>` : html`<p class="mo">Chưa có số liệu nhân viên</p>`, { ghi, icon: 'diem', mau: 'tim' });
   };
 
@@ -82,11 +89,11 @@ App.quanTri = (() => {
   };
   const hoaHong = (d, ghi) => {
     const { nay, thang: th, nguoi, muc } = d.ads, n = lay(nay, 'chung'), t = lay(th, 'chung');
-    return khoi('hoa_hong', 'qt-4', 'Hoa hồng ước tính', html`<p class="qt-lon so ${mau(lay(n, 'hoa_hong'))}" title="${n ? fmt.tien(n.hoa_hong || 0) : ''}">${n && co(n.hoa_hong) ? fmt.tien(n.hoa_hong) : '–'}</p>
+    return khoi('hoa_hong', 'qt-4', 'Hoa hồng', html`<p class="qt-lon so ${mau(lay(n, 'hoa_hong'))}" title="${n ? fmt.tien(n.hoa_hong || 0) : ''}">${n && co(n.hoa_hong) ? fmt.tien(n.hoa_hong) : '–'}</p>
       <div class="qt-muc" role="img" aria-label="Tỷ lệ ads ${n && co(n.ty_le) ? pt(n.ty_le * 100) : 'chưa có'}, mức tối đa ${pt(muc * 100)}"><i class="${n?.ty_le > muc ? 'vuot' : ''}" style="width:${Math.min(100, (n?.ty_le || 0) / muc * 100).toFixed(1)}%"></i></div>
       <p class="mo nho-chu">Tỷ lệ ads <b class="so">${n && co(n.ty_le) ? pt(n.ty_le * 100) : '–'}</b>, dưới ${pt(muc * 100)} là có hoa hồng${t && co(t.hoa_hong) ? html`. Từ đầu tháng <b class="so ${mau(t.hoa_hong)}">${g(t.hoa_hong)}</b>` : ''}</p>
-      ${nguoi.length ? html`<table class="qt-gon"><thead><tr><th>Người chạy</th><th>Chi</th><th>ROAS</th><th title="Tính trên doanh thu từ ads của người đó">Từ ads</th></tr></thead><tbody>${nguoi.slice(0, 6).map(x => html`<tr><th scope="row"><span class="cat">${x.ten || 'Không ghi người'}</span></th><td class="so">${g(x.chi)}</td><td class="so">${r1(x.roas)}</td><td class="so ${mau(x.hoa_hong)}"><b>${g(x.hoa_hong)}</b></td></tr>`)}</tbody></table>` : ''}
-      <p class="mo nho-chu">Số lớn tính trên tổng doanh số, tỷ lệ hoàn ${fmtHoan(d.ads.hoan)}%. Bảng từng người chỉ tính trên doanh thu từ ads, bằng Phân tích Ads, nên cộng lại không bằng số lớn. Chưa phải tiền trả cho từng sale: CRM chưa có mức hoa hồng của sale.</p>`, { ghi: ghi || (chuaDu(d) ? 'chưa đủ số' : ''), href: man('phan-tich', `?${khoang(d.tu, d.den)}`), toi: 'Mở Phân tích Ads', icon: 'tien', mau: 'la' });
+      ${nguoi.length ? html`<table class="qt-gon"><thead><tr><th>Người chạy</th><th>Chi</th><th>ROAS</th><th title="Tính trên đơn từ ads của người đó">Hoa hồng</th></tr></thead><tbody>${nguoi.slice(0, 6).map(x => html`<tr><th scope="row"><span class="cat">${x.ten || 'Không ghi người'}</span></th><td class="so">${g(x.chi)}</td><td class="so">${r1(x.roas)}</td><td class="so ${mau(x.hoa_hong)}"><b>${g(x.hoa_hong)}</b></td></tr>`)}${nguoi.length > 6 ? html`<tr><th scope="row">${fmt.so(nguoi.length - 6)} người khác</th><td class="so">${g(nguoi.slice(6).reduce((t, x) => t + x.chi, 0))}</td><td>–</td><td class="so"><b>${g(nguoi.slice(6).reduce((t, x) => t + x.hoa_hong, 0))}</b></td></tr>` : ''}<tr><th scope="row">Đơn không từ ads</th><td>–</td><td>–</td><td class="so"><b>${g(n.ngoai.hoa_hong)}</b></td></tr></tbody></table>` : ''}
+      <p class="mo nho-chu">Số lớn tính trên tổng doanh số, tỷ lệ hoàn ${d.ads.hoan_ky.map(k => `${k.ten} ${fmtHoan(k.hoan)}%`).join(', ')}, bằng Phân tích Ads, Đào ads, Lên camp. Các dòng cộng lại bằng số lớn. Chưa phải tiền trả cho từng sale: CRM chưa có mức hoa hồng của sale.</p>`, { ghi: ghi || (chuaDu(d) ? 'chưa đủ số' : ''), href: man('phan-tich', `?${khoang(d.tu, d.den)}`), toi: 'Mở Phân tích Ads', icon: 'tien', mau: 'la' });
   };
 
   /* ---------- Đơn nợ, mã bán, tháng ---------- */
@@ -105,23 +112,12 @@ App.quanTri = (() => {
       <p class="mo nho-chu">${co(t.uoc) ? 'Ước tính: lấy trung bình các ngày đã trọn nhân số ngày của tháng.' : `Ngày ${t.ngay}/${t.so_ngay} của tháng. Đủ 5 ngày trọn mới ước cả tháng.`}</p>`, { icon: 'lich', mau: 'xanh' });
   };
 
-  const ganHoan = (than, d) => {
-    const f = $('.qt-hoan', than); if (!f || !suaHoan()) return;
-    f.so.oninput = () => { nhap = f.so.value; $('p', f).textContent = chuHoan(d.ads); };
-    f.onsubmit = async e => {
-      e.preventDefault(); const b = $('button', f); if (b.disabled) return; b.disabled = true;
-      try { const r = await api.post('/api/ads/ty_le_hoan', { so: f.so.value }); nhap = null; f.so.blur(); const du = await ve10(...dangXem, true); App.toast(`Đã lưu tỷ lệ hoàn ${fmtHoan(r.hoan)}%. ${du ? 'Mọi ngày đã tính lại' : 'Chưa tải lại được số, bấm Tải lại'}`, du ? '' : 'loi'); }
-      catch (l) { App.toast(l.message, 'loi'); } finally { b.disabled = false; }
-    };
-  };
-
   const veHet = (than, d, q) => {
     const { sp = [], o = [], k: thamSo = '' } = q;
     const tren = $('[data-qt=tren]', than), duoi = $('[data-qt=duoi]', than); if (!tren || !duoi) return;
     if (!d.co) { ve(tren, ''); ve(duoi, ''); return; }
     const ghi = ky.chu(d.tu, d.den);
     ve(tren, html`${d.ads ? oHoan(d.ads) : ''}${muoiO(d, o, thamSo)}${oPhu(d, o)}${nhanDinh(d)}`);
-    ganHoan(than, d);
     ve(duoi, html`<h2 class="qt-ten">Báo cáo quản trị</h2><div class="qt-luoi">${sale(d, ghi)}${d.ads ? html`${ads(d, d.tu === d.den ? 'biểu đồ 7 ngày' : ghi)}${hoaHong(d, '')}` : ''}${d.no ? no(d) : ''}${ma(d, sp, ghi)}${thang(d)}</div>`);
     if (d.ads) veAds(duoi, d);
     than.onclick = e => {
@@ -131,21 +127,18 @@ App.quanTri = (() => {
     };
   };
   /* moi: vừa lưu tỷ lệ hoàn, số đang nhớ đã cũ. Trả false khi không tải được */
-  const ve10 = async (than, q, moi = false) => {
+  const ve10 = async (than, q) => {
     const { tu, den, soKy } = q, l = ++luot, khoa = `${tu}|${den}|${JSON.stringify(soKy)}`;
-    if (dangXem?.[0] !== than || dangXem[1].tu !== tu || dangXem[1].den !== den) nhap = null; /* sang kỳ khác, mở lại màn: bỏ số gõ dở */
-    dangXem = [than, q];
     if (nhoLai?.khoa === khoa) veHet(than, nhoLai.d, q);
     else ve($('[data-qt=tren]', than), html`<div class="dai-so db-so qt-muoi">${(q.o || []).filter(x => THU_TU.includes(x.khoa) && x.khoa !== 'chot').map(({ tia, ...x }) => oSo({ ...x, so: x.du || x.so, ten: x.khoa === 'doanh_so' ? tenSo(q) : x.ten }))}</div>`); /* tự lấy số mới mỗi 5 phút: giữ số cũ trên màn, không chớp */
     let d;
     try { d = await api.get('/api/dashboard/quan_tri', { tu, den, ...soKy }); } catch (e) {
-      const o = $('[data-qt=duoi]', than); if (l === luot && o?.isConnected && (moi || nhoLai?.khoa !== khoa)) { ve(o, html`<p class="nhac vang qt-loi">${icon('canh')}<span>Chưa tải được phần Quản trị. ${e.message}</span><button type="button" class="nut be">Tải lại</button></p>`); $('button', o).onclick = () => ve10(than, q); }
-      if (moi) nhoLai = null;
-      return false;
+      const o = $('[data-qt=duoi]', than); if (l === luot && o?.isConnected && nhoLai?.khoa !== khoa) { ve(o, html`<p class="nhac vang qt-loi">${icon('canh')}<span>Chưa tải được phần Quản trị. ${e.message}</span><button type="button" class="nut be">Tải lại</button></p>`); $('button', o).onclick = () => ve10(than, q); }
+      return;
     }
     for (let i = 0; i < 60 && !than.isConnected; i++) await new Promise(r => setTimeout(r, 16)); /* câu trả lời có sẵn trong bộ nhớ thì về trước khi màn được gắn vào trang */
-    if (l !== luot || !than.isConnected) return true;
-    nhoLai = { khoa, d }; veHet(than, d, q); return true;
+    if (l !== luot || !than.isConnected) return;
+    nhoLai = { khoa, d }; veHet(than, d, q);
   };
   return ve10;
 })();

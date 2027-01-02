@@ -52,9 +52,14 @@ def sale(db, tu, den, truoc, no):
 
 def thang(db, den):
     """Doanh số từ đầu tháng của ngày den. tron: các ngày đã trọn so với đúng từng ấy ngày của tháng trước, để hôm nay đang dở không thành giảm.
+    Dự án có doanh_so_chot thì lấy số đó, để ô tháng và ô doanh số kỳ cùng một cách đếm.
     uoc: cả tháng theo nhịp các ngày đã trọn, chưa đủ NGAY_DU_NHIP ngày thì None."""
     luat, dau, nay = du_an.luat(), den[:8] + '01', hom_nay()
-    cong = lambda a, b: [sum(n[k] for n in luat.so_ngay(db, a, b, ca_mau=True)['ngay'].values()) for k in ('doanh_so', 'don_moi')]  # noqa: E731
+
+    def cong(a, b):
+        chot = luat.doanh_so_chot(db, a, b)
+        ngay, cot = (luat.so_ngay(db, a, b, ca_mau=True)['ngay'], ('doanh_so', 'don_moi')) if chot is None else (chot, ('tien', 'don'))
+        return [sum(n[k] for n in ngay.values()) for k in cot]
     cuoi_truoc = cong_ngay(dau, -1)
     tien, don = cong(dau, den)
     so = calendar.monthrange(int(den[:4]), int(den[5:7]))[1]

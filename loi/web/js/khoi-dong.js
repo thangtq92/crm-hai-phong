@@ -216,7 +216,7 @@ App._ve = async giuCuon => {
   await App.veMan(k, Object.fromEntries(new URLSearchParams(qs)), { conDung: () => luot === _luot, giuCuon });
 };
 
-addEventListener('hashchange', () => { App.dongTim?.(); App._ve(); });
+addEventListener('hashchange', e => { if (App.chanDi?.(e)) return; App.dongTim?.(); App._ve(); });
 addEventListener('click', e => { if (!e.target.closest('.tim, [data-mo-tim]')) { const k = $('#kq-tim'); if (!dienThoai()) App.dongTim?.(); else if (k) k.hidden = true; } });
 addEventListener('keydown', e => { if (e.key === '/' && !e.target.closest('input,textarea,select,dialog')) { const nut = $('.ben [data-mo-tim]'), cua = $$('#trang input[type=search]').find(x => x.offsetParent), rieng = document.documentElement.classList.contains('khong-khach'); const n = rieng && cua || nut?.offsetParent && nut || cua; if (n) { e.preventDefault(); n === nut ? nut.click() : n.focus(); } } }); /* màn làm việc với khách: phím / mở ô tìm khách; màn khác: vào ô tìm của chính màn đó */
 addEventListener('input', e => { if (e.target.matches?.('.o-ngay input')) e.target.nextElementSibling.textContent = thuNgay(e.target.value); });

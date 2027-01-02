@@ -175,7 +175,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('lũy kế: chỉ từ ngày đơn đủ ID, không thiếu ngày', len(l['ngay']) == 6 and l['chi'] == 628663 + 5 * 100000 and l['dt'] == 3851000, l)
         ok('lũy kế lãng phí: cộng từng ngày không ra đơn', l['phi'] == 138382 + 5 * 100000 and l['phi_chac'] == 138382 and l['camp_chac'] == 1 and l['camp'] == 3 and [(x['ten'], x['chi'], x['bat']) for x in l['ds_chac']] == [('3-MSmile-BD533-CBO', 138382, False)], l)
         ok('tỷ lệ ads, hoa hồng đúng từng đồng với bảng Báo cáo hằng ngày của chủ dự án, tỷ lệ hoàn 18%', k['bang'] == [[30.64, 1907218], [50.14, -803139], [42.62, -89307], [25.35, 2131940], [27.0, 52115731]], k['bang'])
-        ok('lũy kế: tỷ lệ ads, hoa hồng tính trên số cộng dồn', gan(l['ty_le'], l['chi'] / (3851000 / 1.08 * .82), .0001) and gan(l['hoa_hong'], 3851000 / 1.01 * .82 * (.42 - l['chi'] / (3851000 / 1.08 * .82)), 2), l)
+        ok('lũy kế: tỷ lệ ads, hoa hồng tính trên tổng doanh số cộng dồn, cả đơn Shopee', gan(l['ty_le'], l['chi'] / (l['ds'] / 1.08 * .82), .0001) and gan(l['hoa_hong'], l['ds'] / 1.01 * .82 * (.42 - l['chi'] / (l['ds'] / 1.08 * .82)), 2) and l['ds'] == l['dt_tong'] + 900000, l)
         ok('lũy kế: ngày cuối bằng tổng, doanh thu gồm đơn tự nhiên', l['ngay'][-1]['luy']['phi'] == l['phi'] and l['dt_tong'] == 3851000 + 400000 + 500000 + 300000 + 50000, l)
         ok('lũy kế theo bộ lọc', k['luy_loc']['chi'] == k['luy_loc']['phi'] == 138382 and k['luy_tat']['chi'] == 138382 and k['luy_loc']['ty_le'] is None, (k['luy_loc'], k['luy_tat']))
         ok('khoảng cũ thiếu ID thì báo', k['luy_thieu']['thieu_id'] and not l['thieu_id'], k['luy_thieu'])

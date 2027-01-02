@@ -15,7 +15,7 @@ async function bao() {
   if (!ds) return hien('CRM có thông báo mới', { body: 'Mở CRM và đăng nhập để xem.', tag: 'tin-chung', renotify: true, data: { mo: '/' } });
   if (!ds.length) return PHAI_HIEN ? hien('CRM', { body: 'Bạn đã đọc hết thông báo.', tag: 'tin-chung', data: { mo: '/' } }) : undefined;
   const nay = Date.now(), moi = ds.filter((t, i) => !i || nay - Date.parse(t.luc) < MOI).reverse();
-  for (const t of moi) await hien(t.tieu, { body: t.nd, tag: 'tin-' + t.id, renotify: true, requireInteraction: t.muc === 'gap', timestamp: Date.parse(t.luc) || nay, data: { mo: t.mo } });
+  for (const t of moi) await hien(t.tieu, { body: t.nd, tag: 'tin-' + t.id, renotify: true, requireInteraction: t.muc === 'gap', ...(t.noi === 'Bản mới CRM' ? { vibrate: [400] } : {}), timestamp: Date.parse(t.luc) || nay, data: { mo: t.mo } });
 }
 self.addEventListener('push', e => e.waitUntil(bao()));
 

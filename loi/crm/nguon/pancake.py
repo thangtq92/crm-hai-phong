@@ -43,7 +43,7 @@ TU_POS = 'Lấy từ POS Cake'
 CAN_SDT = 'Số điện thoại bị che hoặc chưa đúng'
 LOI_LA = 'CRM chưa đọc được đơn này'
 BO_QUA = 'Bỏ qua'
-BAN_DOC = 5         # cách đọc đơn đổi thì tăng số này: CRM tự đọc lại mọi đơn đã có một lần
+BAN_DOC = 6         # cách đọc đơn đổi thì tăng số này: CRM tự đọc lại mọi đơn đã có một lần
 KHONG_THEO = '-'  # sp_ngoai.ma: hàng tặng, túi... không theo dõi trong CRM
 
 # Đơn còn thiếu gì đó (SĐT, sản phẩm hay nhân viên chưa khớp): giữ bản gọn để khớp xong là ghi lại ngay, khỏi gọi mạng
@@ -381,7 +381,7 @@ def _them(o, vc, kho, ma_tt, nhan):
             'san': chuoi(o.get('marketplace_id'), 60), 'quang_cao': chuoi(o.get('ad_id'), 60), 'bai_viet': chuoi(o.get('post_id'), 80), 'utm_nguon': chuoi(o.get('p_utm_source'), 200),
             'utm_camp': chuoi(o.get('p_utm_campaign'), 200), 'utm_noi_dung': chuoi(o.get('p_utm_content'), 200), 'marketer': chuoi(mk.get('name'), 100),
             'the': json.dumps([chuoi(x.get('name'), 60) for x in o.get('tags') or [] if isinstance(x, dict) and x.get('name')][:20], ensure_ascii=False),
-            'gui_luc': luc((2,)), 've_luc': luc((4,)), 'hoan_luc': luc((5, 15)), 'lan_giao': so(vc.get('count_of_delivery')), 'loi_giao': gio_vn(vc['first_undeliverable_at']) if vc.get('first_undeliverable_at') else '',
+            'gui_luc': _luc_dau(o, (2,)) or ht.lay_hang(vc) or luc((2,)), 've_luc': luc((4,)), 'hoan_luc': luc((5, 15)), 'lan_giao': so(vc.get('count_of_delivery')), 'loi_giao': gio_vn(vc['first_undeliverable_at']) if vc.get('first_undeliverable_at') else '',
             'ly_do_hoan': chuoi(o.get('returned_reason_name'), 300), 'phi_vc': max(so(o.get('partner_fee')), 0) * nhan, **ht.doc(o, vc), 'theo_so': ht.theo_so(o), 'so_gop': ht.so_gop(o)}
 
 

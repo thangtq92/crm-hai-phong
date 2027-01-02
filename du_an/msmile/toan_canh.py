@@ -37,13 +37,14 @@ def ban_theo_nguoi(db, tu, den):
 
 
 def _tong(db, tu, den, g):
-    """Bằng đúng 'tong' của api_phan_tich.tinh() khi không lọc gì, nhưng cộng thẳng nên nhanh hơn nhiều. Bảng không có dòng nào trong kỳ thì None."""
+    """Bằng đúng 'tong' của api_phan_tich.tinh() khi không lọc gì, nhưng cộng thẳng nên nhanh hơn nhiều. Bảng không có dòng nào trong kỳ thì None.
+    (số, hoa hồng của riêng quảng cáo, phần giữ lại)."""
     so, chi, tin, ngay = db.execute(f'SELECT COUNT(*),SUM(chi),SUM(tin_nhan),COUNT(DISTINCT CASE WHEN chi>0 THEN ngay END) FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ?', (tu, den)).fetchone()
     if not so:
         return None
-    don, dt = db.execute(f"SELECT COUNT(*),COALESCE(SUM(doanh_thu),0) FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ?", (tu, den)).fetchone()
-    con = pt.con_lai(db)
-    return dict(chi=chi, dt=dt, don=don, tin=tin, ngay=ngay, roas=round(dt / chi, 4) if chi else None, hoa_von=round(pt.hoa_von(con), 2)), pt.hoa_hong(chi, dt, con) if chi or dt else None
+    _, dt, don, giu = [sum(v) for v in zip((0, 0, 0, 0), *_theo(db, g, "''", tu, den).values())]
+    hv = pt.hoa_von(pt.con_lai(db, den))
+    return dict(chi=chi, dt=dt, don=don, tin=tin, ngay=ngay, roas=round(dt / chi, 4) if chi else None, hoa_von=round(hv, 2)), pt.hoa_hong(chi or 0, giu / pt.HE) if chi or giu else None, giu
 
 
 def _cac_nguon():
@@ -54,20 +55,22 @@ def _cac_nguon():
 
 
 def ads_theo_nguoi(db, tu, den):
-    """[[mã người hoặc None, tên, chi, doanh thu, đơn]]. Người làm lấy từ tên chiến dịch (125-MSmile-<mã>-<người>-Mess-...); chiến dịch không ghi người thì bỏ qua.
+    return [r[:5] for r in _theo_nguoi(db, tu, den)]
+
+
+def _theo_nguoi(db, tu, den):
+    """[[mã người hoặc None, tên, chi, doanh thu, đơn, phần giữ lại]]. Người làm lấy từ tên chiến dịch (125-MSmile-<mã>-<người>-Mess-...); chiến dịch không ghi người thì bỏ qua.
     Cùng nguồn với quang_cao(): không cộng hai nguồn."""
     nv = [(r['id'], bo_dau(r['name']).split()) for r in db.execute('SELECT id,name FROM users')]
     for g, *_ in _cac_nguon():
-        camp = db.execute(f'SELECT camp,SUM(chi) FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp', (tu, den)).fetchall()
-        if not camp:
+        if not db.execute(f'SELECT 1 FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
             continue
-        thu, kq = {r[0]: r for r in db.execute(f"SELECT camp,SUM(doanh_thu),COUNT(*) FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp", (tu, den))}, {}
-        for ten_camp, chi in camp:
+        kq = {}
+        for ten_camp, so in _theo(db, g, 'camp', tu, den).items():
             ten = _nguoi(ten_camp)
-            if ten and chi:
-                o = kq.setdefault(bo_dau(ten), [ai_ban(nv, ten)['id'], ten, 0, 0, 0])
-                _, dt, don = thu.get(ten_camp) or (0, 0, 0)
-                o[2], o[3], o[4] = o[2] + chi, o[3] + (dt or 0), o[4] + don
+            if ten and so[0]:
+                o = kq.setdefault(bo_dau(ten), [ai_ban(nv, ten)['id'], ten, 0, 0, 0, 0])
+                o[2:] = [a + b for a, b in zip(o[2:], so)]
         return list(kq.values())
     return []
 
@@ -84,75 +87,77 @@ def ngay_chi(db, tu, den):
 
 
 def quang_cao(db, tu, den):
-    """Cùng số tổng với Phân tích Ads và Ads từ POS, Facebook. Không cộng hai nguồn."""
+    """Cùng số tổng với Phân tích Ads và Ads từ POS, Facebook. hoa_hong tính trên tổng doanh số, bằng Dashboard. Không cộng hai nguồn."""
     for g, ten, luc in _cac_nguon():
         t = _tong(db, tu, den, g)
         if t:
             if g.thieu_fb(db, tu, den):
                 ten = 'Chi phí tạm từ POS Cake'
             luc = luc(db)
-            return dict(ads=t[0], hoa_hong=t[1], nguon=ten + (f', cập nhật {luc[11:16]} {ngay_vn(luc)}' if luc else ''))
+            return dict(ads=t[0], hoa_hong=pt.muc_hoan.chung(db, tu, den, t[0]['chi'])['hoa_hong'], nguon=ten + (f', cập nhật {luc[11:16]} {ngay_vn(luc)}' if luc else ''))
     return dict(ads=None, hoa_hong=None, nguon='')
 
 
 # ---------- Phần Quản trị trên Dashboard ----------
-# Cùng nguồn, điều kiện, công thức với Phân tích Ads nên hai màn luôn một số. Hoa hồng là phần công ty ước tính trên doanh thu quảng cáo, không phải tiền trả cho từng sale
+# Cùng nguồn, điều kiện, công thức với Phân tích Ads nên hai màn luôn một số. Hoa hồng là phần công ty ước tính, không phải tiền trả cho từng sale: số lớn trên tổng doanh số, từng dòng trên đơn của dòng đó
 MA_TOI_DA = 60
 NEN = 7  # xem một ngày thì biểu đồ lấy 7 ngày gần nhất
 
 
-def _gon(t, con):
+def _gon(t):
     """(số, hoa hồng) của toan_canh._tong -> một dòng; không có dòng nào thì None."""
     if not t:
         return None
-    a, hh = t
-    return dict(chi=a['chi'] or 0, dt=a['dt'], don=a['don'], tin=a['tin'] or 0, roas=a['roas'], hoa_hong=hh, ty_le=pt.ty_le_ads(a['chi'] or 0, a['dt'], con))
+    a, hh, giu = t
+    return dict(chi=a['chi'] or 0, dt=a['dt'], don=a['don'], tin=a['tin'] or 0, roas=a['roas'], hoa_hong=hh, ty_le=pt.ty_le_ads(a['chi'] or 0, giu / pt.HE))
 
 
 def _theo(db, g, cot, tu, den):
-    """{giá trị của cột: [chi, doanh thu, đơn]}."""
-    kq = {}
+    """{giá trị của cột: [chi, doanh thu, đơn, phần giữ lại sau hoàn]}."""
+    kq, phan = {}, pt.muc_hoan.phan(db)
     for k, chi in db.execute(f'SELECT {cot}, SUM(chi) FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY 1', (tu, den)):
-        kq[k or ''] = [chi or 0, 0, 0]
-    for k, dt, don in db.execute(f"SELECT {cot}, SUM(doanh_thu), COUNT(*) FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY 1", (tu, den)):
-        kq.setdefault(k or '', [0, 0, 0])[1:] = [dt or 0, don]
+        kq[k or ''] = [chi or 0, 0, 0, 0]
+    for bang, tinh in ((g.don, 1), (g.hoan, 0)):  # đơn hoàn chỉ góp vào phần tính hoa hồng, không vào doanh thu, số đơn
+        for k, ngay, dt, don in db.execute(f"SELECT {cot}, ngay, SUM(doanh_thu), COUNT(*) FROM {bang} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY 1, 2", (tu, den)):
+            o = kq.setdefault(k or '', [0, 0, 0, 0])
+            o[1:] = [o[1] + (dt or 0) * tinh, o[2] + don * tinh, o[3] + (dt or 0) * phan(ngay)]
     return kq
 
 
-def _dong(ten, so, con):
-    chi, dt, don = so
-    return dict(ten=ten, chi=chi, dt=dt, don=don, roas=round(dt / chi, 4) if chi else None, hoa_hong=pt.hoa_hong(chi, dt, con))
+def _dong(ten, so):
+    chi, dt, don, giu = so
+    return dict(ten=ten, chi=chi, dt=dt, don=don, roas=round(dt / chi, 4) if chi else None, hoa_hong=pt.hoa_hong(chi, giu / pt.HE))
 
 
 def _ads_nguoi(db, tu, den, tong):
     """Người chạy quảng cáo, đọc từ tên chiến dịch. Phần không ghi người gộp một dòng, để các dòng cộng lại bằng tổng."""
-    phan = pt.con_lai(db)
-    ds = [_dong(ten, (chi, dt, don), phan) for _, ten, chi, dt, don in ads_theo_nguoi(db, tu, den)]
-    con = [tong[k] - sum(d[k] for d in ds) for k in ('chi', 'dt', 'don')]
-    return sorted(ds, key=lambda d: (-d['hoa_hong'], d['ten'])) + ([_dong('', con, phan)] if any(con) else [])
+    nguoi = [r[1:] for r in _theo_nguoi(db, tu, den)]
+    con = [t - sum(r[i] for r in nguoi) for i, t in enumerate(tong, 1)]
+    return sorted((_dong(r[0], r[1:]) for r in nguoi), key=lambda d: (-d['hoa_hong'], d['ten'])) + ([_dong('', con)] if any(con) else [])
 
 
-def ads_quan_tri(db, tu, den, truoc, tien):
+def ads_quan_tri(db, tu, den, truoc):
     """None khi chưa nạp quảng cáo. du: ngày cuối đã đủ số; tuan: 7 ngày đủ số gần nhất, để nhận định không bị ngày đang chạy dở làm lệch.
-    hoa_hong, ty_le tính trên doanh thu từ quảng cáo, bằng Phân tích Ads. chung trong nay, truoc, thang: cùng công thức nhưng trên tổng doanh số,
-    đúng bảng Báo cáo hằng ngày của chủ dự án. tien: {nay, truoc, thang} là doanh số Dashboard đang hiện, để hai ô không lệch nhau."""
+    hoa_hong, ty_le của từng phần tính trên đơn từ quảng cáo. chung trong nay, truoc, thang, tuan.tong: cùng công thức trên tổng doanh số, đúng bảng
+    Báo cáo hằng ngày của chủ dự án; đây là số đầu màn của mọi màn có hoa hồng. chung.ngoai: phần đơn không từ quảng cáo, cộng với các dòng là ra chung."""
     du = ads.ngay_du(db)
     if not du:
         return None
     g = next((g for g, *_ in _cac_nguon() if _tong(db, tu, den, g)), _cac_nguon()[0][0])
-    con = pt.con_lai(db)
 
-    def ky(a, b, loai=''):
-        k = _gon(_tong(db, a, b, g), con)
-        if k and loai:
-            k['chung'] = dict(doanh_so=tien[loai], ty_le=pt.ty_le_ads(k['chi'], tien[loai], con), hoa_hong=pt.hoa_hong(k['chi'], tien[loai], con))
+    def ky(a, b):
+        t = _tong(db, a, b, g)
+        k = _gon(t)
+        if k:
+            c = k['chung'] = pt.muc_hoan.chung(db, a, b, k['chi'])
+            c['ngoai'] = dict(hoa_hong=c['hoa_hong'] - (k['hoa_hong'] or 0))
         return k
-    nay, t7 = ky(tu, den, 'nay'), (cong_ngay(du, 1 - NEN), du)
+    nay, t7 = ky(tu, den), (cong_ngay(du, 1 - NEN), du)
     dau = cong_ngay(den, 1 - NEN) if tu == den else tu
     ngay, n = _theo(db, g, 'ngay', dau, den), []
     while dau <= den:
-        n.append(dict(_dong(dau, ngay.get(dau, (0, 0, 0)), con), ngay=dau))
+        n.append(dict(_dong(dau, ngay.get(dau, (0, 0, 0, 0))), ngay=dau))
         dau = cong_ngay(dau, 1)
-    ma = lambda a, b: sorted((_dong(k, v, con) for k, v in _theo(db, g, 'ma', a, b).items()), key=lambda d: (-d['chi'], -d['dt'], d['ten']))[:MA_TOI_DA]  # noqa: E731
-    return dict(nay=nay, truoc=ky(*truoc, 'truoc'), thang=ky(den[:8] + '01', den, 'thang'), ngay=n, nguoi=_ads_nguoi(db, tu, den, nay) if nay else [], ma=ma(tu, den),
-                tuan=dict(tu=t7[0], den=t7[1], tong=ky(*t7), ma=ma(*t7)), du=du, hoa_von=round(pt.hoa_von(con), 2), muc=pt.MUC_LAI, hoan=pt.muc_hoan.doc(db), nguong_chi=pt.nguong(db)['chi'])
+    ma = lambda a, b: sorted((_dong(k, v) for k, v in _theo(db, g, 'ma', a, b).items()), key=lambda d: (-d['chi'], -d['dt'], d['ten']))[:MA_TOI_DA]  # noqa: E731
+    return dict(nay=nay, truoc=ky(*truoc), thang=ky(den[:8] + '01', den), ngay=n, nguoi=_ads_nguoi(db, tu, den, [sum(v) for v in zip((0, 0, 0, 0), *_theo(db, g, "''", tu, den).values())]) if nay else [], ma=ma(tu, den),
+                tuan=dict(tu=t7[0], den=t7[1], tong=ky(*t7), ma=ma(*t7)), du=du, hoa_von=round(pt.hoa_von(pt.con_lai(db, den)), 2), muc=pt.MUC_LAI, hoan=pt.muc_hoan.doc(db, den), hoan_ky=pt.muc_hoan.cac_ky(db, tu, den), nguong_chi=pt.nguong(db)['chi'])

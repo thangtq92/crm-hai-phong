@@ -54,7 +54,8 @@
       <p class="mo tb-noi">${da ? 'Tắt ở đây chỉ tắt tin của dự án này, dự án khác vẫn báo. Chỉ hiện loại tin mà vai trò của bạn ở dự án được nhận.' : 'Tin của từng dự án chỉnh riêng: chọn dự án ở trên.'}</p>` : ''}${da && !da.ds.length ? trong('Bạn không nhận tin nào của dự án này', 'Tin đi theo vai trò của bạn trong dự án.') : ''}${theoNhom((da || D).ds).map(([n, ds]) => html`<h3 class="tb-nhom">${n}</h3>${ds.map(i => html`<div class="tb-cach">${loai(i)}<span class="tt ${i.bat_buoc ? 'chu-y' : 'an-tt'}">${i.bat_buoc ? 'Bắt buộc' : ''}</span>${congTac(i.ten, i.bat, i.bat_buoc, `data-loai="${i.loai}"`)}</div>`)}`)}</section>
       <aside class="khoi"><h2>Nhận ở đâu</h2><p>Có tin mới thì CRM kêu ting ting và hiện thẻ báo ở góc trên. Tin gấp nằm lại tới khi bạn bấm.</p>
         <p>Hết ca thì các loại ghi Để im ngoài ca vẫn vào chuông nhưng không kêu, đầu ca sau CRM báo gộp một lần. Tin gấp, tin khẩn và mọi loại còn lại vẫn kêu ngay.</p>
-        <label class="cong-tac tb-ra"><input type="checkbox" data-tieng ${App.BM.nhoM('tieng') === '0' ? '' : 'checked'}><span>Kêu ting ting trên máy này<small class="mo">Khi CRM đang mở</small></span></label>
+        <label class="cong-tac tb-ra"><input type="checkbox" data-tieng ${App.BM.nhoM('tieng') === '0' ? '' : 'checked'}><span>Kêu ting ting trên máy này<small class="mo">Khi CRM đang mở. Tin cập nhật phần mềm có tiếng riêng, trầm và chậm hơn</small></span></label>
+        <button type="button" class="nut be" data-nghe="">Nghe tiếng thường</button> <button type="button" class="nut be" data-nghe="ban">Nghe tiếng cập nhật</button>
         ${App.BM.iPhone ? html`<p class="nhac">${icon('chuong')}<span>Muốn iPhone báo cả khi đóng CRM: bấm nút Chia sẻ của Safari, chọn Thêm vào Màn hình chính, mở CRM từ biểu tượng đó rồi vào lại đây để bật.</span></p>` : html`<label class="cong-tac tb-ra"><input type="checkbox" data-ra-may ${App.BM.dang() ? 'checked' : ''}><span>Hiện lên màn hình ${dienThoai() ? 'điện thoại' : 'máy tính'} này<small class="mo">Kể cả khi đang ở phần mềm khác hoặc đã đóng CRM. Mỗi máy bật một lần. Tin để biết thì chỉ nằm ở chuông</small></span></label>`}
         <button type="button" class="nut" data-thu>${icon('chuong')}Báo thử</button>
         <button type="button" class="nut" data-may-vao>${icon('khoa')}Máy đang đăng nhập</button></aside></div>`);
@@ -62,6 +63,7 @@
     on(el, 'change', '[name=noi]', s => App.diToi('thong-bao', { tab: 'cach', ...(s.value ? { da: s.value } : {}) }));
     on(el, 'click', '[data-luat-da]', () => luatDA(ma));
     on(el, 'change', '[data-tieng]', c => { App.BM.nhoM('tieng', c.checked ? '1' : '0'); if (c.checked) App.BM.ting('', true); });
+    on(el, 'click', '[data-nghe]', b => { if (!App.BM.ting('', true, b.dataset.nghe)) App.toast('Trình duyệt chưa cho phát tiếng. Bấm lại lần nữa', 'loi'); });
     on(el, 'change', '[data-ra-may]', async c => { const bat = c.checked; if (!await App.lam(null, async () => { await (bat ? App.BM.bat() : App.BM.tat()); return true; }, bat ? 'Đã bật trên máy này' : 'Đã tắt trên máy này')) c.checked = !bat; });
     on(el, 'click', '[data-thu]', b => App.lam(b, async () => { App.BM.ting('', true); if (!App.BM.day()) return App.BM.the({ khoa: 'thu', noi: 'Thông báo', tieu: 'Tin mới sẽ hiện như thế này', nd: 'Bật Hiện lên màn hình để thấy cả khi đã đóng CRM.', lau: 8 }); await api.post('/tt/api/tb/may/thu', {}); App.toast('5 giây nữa có tin thử. Khóa màn hình hoặc sang cửa sổ khác để xem', 'ok', { lau: 5000 }); }));
     on(el, 'click', '[data-may-vao]', () => App.mayDangVao());

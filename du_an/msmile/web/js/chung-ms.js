@@ -9,7 +9,6 @@ const MS = {
   /* Mảnh html tính lúc vẽ, vì lúc nạp tệp chưa biết ai đang đăng nhập */
   muon: fn => Object.defineProperty(new An(''), 's', { get: () => _v(fn()) }),
   /* Chỉ người có quyền nạp mới thấy nút; người khác được nhắc nhờ quản lý */
-  conLai: hoan => hoan == null ? '(100% − tỷ lệ hoàn)' : `${(100 - hoan).toLocaleString('vi-VN')}%`, /* phần còn lại sau hoàn, trong các câu giải thích công thức */
   nutNap: (chu = 'Nạp dữ liệu cũ', lop = 'nut chinh') => App.co('ms_nap') ? html`<a class="${lop}" href="#nap-so-lieu">${chu}</a>` : html`<span class="mo">Nhờ quản lý nạp số</span>`,
   /* Ghi bộ lọc vào đường dẫn mà không vẽ lại màn. Chỉ gọi khi người dùng bấm, không gọi trong lúc render */
   sach: q => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== '' && v != null)),

@@ -63,6 +63,8 @@ Số tin chưa đọc hiện cả trên tên thẻ trình duyệt, đang ở th�
 
 Đang mở CRM mà có tin mới thì máy kêu ting ting và một thẻ báo hiện ở góc trên. Tin gấp nằm lại tới khi bạn bấm.
 
+Tin cập nhật phần mềm có tiếng riêng: ba nốt trầm, chậm, đi xuống. Nghe tiếng đó thì biết CRM có bản mới, không phải khách hay việc gấp. Bấm [[Nghe tiếng thường]], [[Nghe tiếng cập nhật]] ở Cách nhận để nghe thử. Khi đã đóng CRM thì tiếng do điện thoại, máy tính quyết định nên vẫn giống nhau.
+
 | Bấm trên thẻ báo | Kết quả |
 |---|---|
 | Tiêu đề tin, hoặc nút đầu tiên | Mở đúng đơn, đúng việc, đúng cuộc chat. Tin tự thành đã đọc |
