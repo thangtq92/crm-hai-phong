@@ -42,10 +42,11 @@ db.commit()
 K = {k: '' for k in ('ma','tk','page','tt','tuoi','tim')}
 t = lambda cap='camp', tu=NAY, **l: p.tinh(db, tu, NAY, K | l, cap)
 def canh(chi=300000, don=0, dt=0, don_fb=0, dt_fb=0, bat=True, roas3=0, ngay=1):
-    c = p.canh_tat(dict(chi=chi, don=don, dt=dt, don_fb=don_fb, dt_fb=dt_fb, bat=bat, roas=dt / chi if chi else None, ngan={p.NGAN[0]: dict(chi=500000, roas=roas3)}), dict(tot=6, toi_thieu=4, chi=150000), ngay)
+    c = p.canh_tat(dict(chi=chi, don=don, dt=dt, don_fb=don_fb, dt_fb=dt_fb, bat=bat, roas=dt / chi if chi else None, ngan={p.NGAN[0]: dict(chi=500000, roas=roas3)}), dict(tot=6, toi_thieu=4, chi=150000), ngay, p.hoa_von(.82))
     return c and [c['loai'], c['giu']]
 goc = t()
-ra = dict(canh=[canh(don=2, dt=2000000), canh(don=2, dt=2000000, don_fb=1, dt_fb=1000000), canh(don=2, dt=2000000, don_fb=2, dt_fb=1500000), canh(don=1, dt=500000), canh(don=1, dt=1000000, don_fb=3, dt_fb=3000000), canh(don_fb=1, dt_fb=600000),
+bang = [[round(p.ty_le_ads(c, d, .82) * 100, 2), p.hoa_hong(c, d, .82)] for d, c in ((20677000, 4810064), (12148000, 4624946), (17778000, 5752725), (15773000, 3036076), (427810000, 87685996))]
+ra = dict(bang=bang, canh=[canh(don=2, dt=2000000), canh(don=2, dt=2000000, don_fb=1, dt_fb=1000000), canh(don=2, dt=2000000, don_fb=2, dt_fb=1500000), canh(don=1, dt=500000), canh(don=1, dt=1000000, don_fb=3, dt_fb=3000000), canh(don_fb=1, dt_fb=600000),
   canh(roas3=5), canh(roas3=3), canh(roas3=5, ngay=3), canh(chi=0, don=1, dt=500000, bat=False), canh(chi=0, don=1, dt=500000), canh()], goc=goc, ma=t('ma'), nhom=t('nhom'), loc={k: [r['tong']['chi'], r['tong']['don'], r['khac']] for k, r in dict(tat=t(tt='tat'), bat=t(tt='bat'), t1=t(tuoi='1'), t8=t(tuoi='8'), page2=t(page='Page 2'), tk2=t(tk='TK 2'), hai=t(tk='TK 2|TK 10'), ma2=t(ma='BD522')).items()},
           ns=dict(ma=t(ma='BD577')['ngan_sach'], tuan=t(tu=ng(-6))['ngan_sach']), trong=t(ma='BD999')['tong'], nap=[[m[k] for k in ('moi','doi','giu')] for m in ra_ns], nsp=t(page='Page 2')['ngan_sach'], kieu=json.dumps(goc) is not None)
 d(5,0,'0900000005','BD600',500000)                                  # khách tự nhiên
@@ -173,6 +174,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         l = min(k['luy'], key=lambda m: m['tu'])  # kỳ dài nhất. Ngày đầu tháng thì mục cuối là tháng mới, chỉ có một ngày
         ok('lũy kế: chỉ từ ngày đơn đủ ID, không thiếu ngày', len(l['ngay']) == 6 and l['chi'] == 628663 + 5 * 100000 and l['dt'] == 3851000, l)
         ok('lũy kế lãng phí: cộng từng ngày không ra đơn', l['phi'] == 138382 + 5 * 100000 and l['phi_chac'] == 138382 and l['camp_chac'] == 1 and l['camp'] == 3 and [(x['ten'], x['chi'], x['bat']) for x in l['ds_chac']] == [('3-MSmile-BD533-CBO', 138382, False)], l)
+        ok('tỷ lệ ads, hoa hồng đúng từng đồng với bảng Báo cáo hằng ngày của chủ dự án, tỷ lệ hoàn 18%', k['bang'] == [[30.64, 1907218], [50.14, -803139], [42.62, -89307], [25.35, 2131940], [27.0, 52115731]], k['bang'])
         ok('lũy kế: tỷ lệ ads, hoa hồng tính trên số cộng dồn', gan(l['ty_le'], l['chi'] / (3851000 / 1.08 * .82), .0001) and gan(l['hoa_hong'], 3851000 / 1.01 * .82 * (.42 - l['chi'] / (3851000 / 1.08 * .82)), 2), l)
         ok('lũy kế: ngày cuối bằng tổng, doanh thu gồm đơn tự nhiên', l['ngay'][-1]['luy']['phi'] == l['phi'] and l['dt_tong'] == 3851000 + 400000 + 500000 + 300000 + 50000, l)
         ok('lũy kế theo bộ lọc', k['luy_loc']['chi'] == k['luy_loc']['phi'] == 138382 and k['luy_tat']['chi'] == 138382 and k['luy_loc']['ty_le'] is None, (k['luy_loc'], k['luy_tat']))

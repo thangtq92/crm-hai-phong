@@ -12,7 +12,6 @@ from . import api_phan_tich as pt
 from .api_ads import _khoang, _nap_luc
 
 TOI_DA = 200  # số ngày nhiều nhất một lần xem
-HOA_VON = pt.HOA_VON
 
 
 def _tung_ngay(db, tu, den):
@@ -62,7 +61,7 @@ def dao(x):
         chi, dt, don = zip(*(o.get(n, (0, 0, 0)) for n in ngay))
         camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach', 'tin_nhan')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don, khuyen=khuyen.get((d['camp'], d['tk']))))
     camp.sort(key=lambda c: (-sum(c['chi']), -sum(c['dt']), c['ten']))
-    return dict(co_du_lieu=True, ngay_du=nd, nap_luc=_nap_luc(db), tu=tu, den=den, thieu_id=tu < ads.NGAY_CO_ID, ngay=ngay, hoa_von=round(HOA_VON, 4),
+    return dict(co_du_lieu=True, ngay_du=nd, nap_luc=_nap_luc(db), tu=tu, den=den, thieu_id=tu < ads.NGAY_CO_ID, ngay=ngay, hoa_von=round(pt.hoa_von(pt.con_lai(db)), 4), hoan=t['hoan'],
                 nguong=t['nguong'], camp=camp, tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'hoa_hong')}, khac=t['khac'], sai_id=t['sai_id'], ten_goi=t['ten_goi'], anh_qc=anh_qc.cua_ma(db))
 
 
@@ -80,5 +79,5 @@ def tong_quan(x):
         return {'co': False, 'tu': tu, 'den': den}
     t = pt.tinh(db, tu, den, pt._loc({}), 'camp')
     co_don = (db.execute(f'SELECT MAX(ngay) FROM {nguon_so.DON}').fetchone()[0] or '') >= tu  # có chi mà chưa nạp đơn thì chưa thể nói lỗ hay lãng phí
-    return dict(co=True, co_don=co_don, tu=tu, den=den, dt_tong=t['dt_tong'], don_tong=t['don_tong'], hoa_von=round(HOA_VON, 2), lang_phi={k: t['lang_phi'][k] for k in ('chi', 'camp', 'pt')},
+    return dict(co=True, co_don=co_don, tu=tu, den=den, dt_tong=t['dt_tong'], don_tong=t['don_tong'], hoa_von=t['hoa_von'], hoan=t['hoan'], lang_phi={k: t['lang_phi'][k] for k in ('chi', 'camp', 'pt')},
                 tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'chi_don', 'tb_don', 'ty_le', 'hoa_hong', 'danh_gia')})

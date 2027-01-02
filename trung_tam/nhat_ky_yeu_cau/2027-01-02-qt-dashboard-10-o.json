@@ -1,0 +1,76 @@
+[
+ {
+  "id": "qt-0201-dashboard-10-o",
+  "luc": "2027-01-02T13:41",
+  "phien": "Cloud 02/01, qt, Dashboard 10 mục và ô tỷ lệ hoàn",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJpNLjuzuGQrkAbJRur",
+  "ma": "viec/qt-dashboard-10-o",
+  "tk": "qt",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "(Ảnh Dashboard Msmile.) Sắp xếp lại: 1 Doanh số ngày, 2 Chi phí, 3 Tỷ lệ ads, 4 Hoa hồng, 5 Tổng số tin nhắn theo trình quảng cáo, 6 Tỷ lệ chốt, 7 Khách mua lại, 8 Đơn đi hàng, 9 Doanh số hàng đi, 10 Đơn nợ chưa đi. Thêm một ô điền tỷ lệ hoàn. Trả lời thêm: tính trên tổng doanh số; đổi tỷ lệ hoàn thì mọi ngày tính lại; Phân tích Ads dùng chung ô này.",
+  "ket_qua": "Mười ô đúng thứ tự, ô tỷ lệ hoàn tự điền dùng chung mọi ngày và mọi màn quảng cáo. Công thức khớp từng đồng năm dòng trong bảng Báo cáo hằng ngày của chủ dự án. Mới thử bằng dữ liệu dựng.",
+  "van_de": "Dashboard tính hoa hồng trên tổng doanh số, Phân tích Ads tính trên doanh thu quảng cáo nên hai màn khác số.",
+  "giai_phap": "Giữ cả hai cách, ghi rõ ở từng màn và trong hướng dẫn.",
+  "phieu": {
+   "muc_tieu": "Mở Dashboard Msmile thấy ngay 10 số theo đúng thứ tự chủ dự án cần, hoa hồng theo tỷ lệ hoàn tự điền",
+   "pham_vi": "Dashboard người xem cả đội của Msmile, công thức dùng chung ở Phân tích Ads, Đào ads, Lên camp",
+   "phai": [
+    "10 ô đúng thứ tự đã giao",
+    "Tỷ lệ ads = chi phí ads / (doanh số / 1,08 x (100% - tỷ lệ hoàn))",
+    "Hoa hồng = doanh số / 1,01 x (100% - tỷ lệ hoàn) x (42% - tỷ lệ ads)",
+    "Dashboard tính trên tổng doanh số",
+    "Một ô tỷ lệ hoàn dùng chung, đổi là mọi ngày tính lại, chưa điền thì 18% như đang dùng"
+   ],
+   "khong": [
+    "Đổi quyền, khai báo dự án, lương, xóa dữ liệu",
+    "Hiện số cả đội cho sale",
+    "Đổi Dashboard của dự án khác"
+   ],
+   "xong": [
+    "Khớp năm dòng bảng Báo cáo hằng ngày, như doanh số 15.773.000đ, chi 3.036.076đ, hoàn 18% thì tỷ lệ ads 25,35%, hoa hồng 2.131.940đ",
+    "Đổi tỷ lệ hoàn ở Dashboard thì Phân tích Ads đổi theo",
+    "Ảnh 1280 và 390 không tràn, không lỗi JS"
+   ],
+   "vi_du": "Doanh số 15.773.000đ, chi ads 3.036.076đ, tỷ lệ hoàn 18%: tỷ lệ ads 25,35%"
+  },
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án giao thẳng trong phiên",
+    "luc": "2027-01-02T13:41"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T13:47"
+   },
+   {
+    "ten": "Kiểm và bấm thử",
+    "luc": "2027-01-02T13:47"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "14.11",
+  "loai_vd": "hieu",
+  "phat_sinh": "Bảng của chủ dự án tính tỷ lệ chốt bằng số đơn chia tổng tin nhắn, CRM tính theo khách mới. Giữ cách của CRM, hỏi lại chủ dự án.",
+  "bai_hoc": "Sửa câu giải thích ở màn khác cũng phải mở màn đó lên xem, vì lúc đang tải dữ liệu còn trống.",
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "Viết mã máy chủ và màn, do phiên chính tự làm trong vai này",
+    "ket_qua": "Xong, đã sửa các lỗi người kiểm tìm ra"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "Bấm thử ở 1280 và 390, quyền từng vai, mạng chậm, đổi kỳ giữa chừng, so Dashboard hai dự án khác với bản cũ",
+    "ket_qua": "Tìm ra 8 lỗi, nặng nhất là thẻ Tổng quan màn Lên camp không mở được. Đã sửa, phiên chính dựng lại để thử"
+   }
+  ]
+ }
+]

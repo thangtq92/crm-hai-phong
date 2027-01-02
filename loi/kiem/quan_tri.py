@@ -51,9 +51,30 @@ def kiem(t):
     mot = lay(tu=ng(0), den=ng(0))[1]['ads']
     ok('xem một ngày: số của ngày đó, biểu đồ 7 ngày', mot['nay']['chi'] == 180000 and len(mot['ngay']) == 7 and sum(r['chi'] for r in mot['ngay']) == 720000, mot)
 
+    # Mười ô đầu Dashboard: hoa hồng trên tổng doanh số, tin nhắn theo trình quảng cáo, đơn rời kho trong kỳ
+    hoan = lambda so, ai=ql: ai.post('ads/ty_le_hoan', so=so)  # noqa: E731
+    tinh = lambda dt_, c, h: [round(c / (dt_ / 1.08 * (100 - h) / 100), 6), round(dt_ / 1.01 * (100 - h) / 100 * (.42 - c / (dt_ / 1.08 * (100 - h) / 100)))]  # noqa: E731
+    so = lambda d: [round(d['ty_le'], 6), d['hoa_hong']]  # noqa: E731
+    c, dt0 = y['nay']['chung'], tong['doanh_thu']
+    ok('chưa điền tỷ lệ hoàn thì 18%; hoa hồng tính trên tổng doanh số Dashboard đang hiện', y['hoan'] == 18 and c['doanh_so'] == dt0 and so(c) == tinh(dt0, 720000, 18), (c, tinh(dt0, 720000, 18)))
+    ok('tin nhắn bằng màn Phân tích Ads', y['nay']['tin'] == g['tin_nhan'] == 8, y['nay'])
+    ok('điền tỷ lệ hoàn 25,5: lưu được', hoan('25,5') == (200, {'hoan': 25.5}), hoan('25,5'))
+    z, pt = lay(**q)[1]['ads'], ql.get('ads/phan_tich', **q, cap='ma')[1]
+    ok('đổi tỷ lệ hoàn: kỳ đang xem, kỳ trước, tháng này và Phân tích Ads cùng tính lại', z['hoan'] == pt['hoan'] == 25.5 and so(z['nay']['chung']) == tinh(dt0, 720000, 25.5)
+       and z['nay']['hoa_hong'] == pt['tong']['hoa_hong'] != y['nay']['hoa_hong'] and z['hoa_von'] == pt['hoa_von'] > y['hoa_von'] and z['thang']['chung'] != y['thang']['chung'], (z['nay'], pt['tong']))
+    ok('số sai thì không nhận, giữ số cũ', [hoan(v)[0] for v in ('', 'abc', '-1', '91', 'nan', 'inf')] == [400] * 6 and lay(**q)[1]['ads']['hoan'] == 25.5)
+    ok('sale không sửa được tỷ lệ hoàn', hoan(10, s1)[0] == 403 and lay(**q)[1]['ads']['hoan'] == 25.5, hoan(10, s1))
+    ok('không có đơn rời kho thì là 0', x['di']['nay'] == dict(don=0, tien=0), x['di'])
+    t.sql("UPDATE don_xl SET di_luc=? WHERE order_id=?", ng(0) + 'T09:00:00', o[1])
+    t.sql('INSERT OR IGNORE INTO don_xl(order_id,di_luc) VALUES(?,?)', o[3], ng(-1) + 'T09:00:00')
+    t.sql('UPDATE don_xl SET di_luc=? WHERE order_id=?', ng(-1) + 'T09:00:00', o[3])
+    di, dh = lay(**q)[1]['di'], ql.get('don', **q, ngay_theo='di')[1]
+    ok('đơn đi hàng, doanh số hàng đi: theo ngày rời kho, kể cả đơn lên từ kỳ trước, bằng màn Đơn hàng', di['nay'] == dict(don=2, tien=t.sql('SELECT SUM(total) FROM orders WHERE id IN(?,?)', o[1], o[3])[0][0]) and dh['tong'] == 2
+       and lay(tu=ng(0), den=ng(0))[1]['di']['nay']['don'] == lay(tu=ng(0), den=ng(0))[1]['di']['truoc']['don'] == 1, (di, dh.get('tong')))
+
     ok('sale chỉ xem số của mình: không nhận phần này', 'quan_tri' not in s1.get('dashboard', **q)[1] and lay(s1, **q) == (200, {'co': False}), lay(s1, **q))
     ma = ql.post('vai_tro/luu', ten='Trưởng ca', quyen=['dashboard', 'xem_het'])[1]['id']
     t.sql('UPDATE users SET role=? WHERE id=?', ma, t.id2)
     z = lay(s2, **q)[1]
-    ok('xem cả đội mà không có quyền Ads, Đơn hàng: hai phần đó để trống', z['co'] and z['ads'] is None and z['no'] is None and z['sale']['tong']['doanh_thu'] == tong['doanh_thu'], z)
+    ok('xem cả đội mà không có quyền Ads, Đơn hàng: hai phần đó để trống', z['co'] and z['ads'] is None and z['no'] is None and z['di'] is None and z['sale']['tong']['doanh_thu'] == tong['doanh_thu'], z)
     ok('ngày sai thì báo, không lỗi máy', lay(tu='x')[0] == 400)

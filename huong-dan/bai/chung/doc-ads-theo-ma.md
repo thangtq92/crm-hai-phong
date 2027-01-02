@@ -40,7 +40,7 @@ nguon | Nguồn số | Xem đã nối chưa, lấy số lúc nào. Bấm [[Đồ
 ky | Khoảng ngày | Nên xem 3 hoặc 7 ngày. Số hôm nay còn đang về.
 loc | [[Thêm lọc]] | Lọc nhanh camp nên tắt, nên tăng tiền, hoặc cần xem lại khâu tư vấn.
 roas | [[ROAS thật]] | Tiền bán được từ đơn thật trên mỗi đồng quảng cáo.
-hh | [[Hoa hồng ước tính]] | Phần còn lại theo mức cố định của đội, chưa trừ đơn hoàn thật. Số âm là đang lỗ.
+hh | [[Hoa hồng ước tính]] | Phần còn lại sau khi trừ tiền ads, theo tỷ lệ hoàn điền ở Dashboard. Số âm là đang lỗ.
 muc | Bốn mục bên dưới | [[Tổng quan]], [[Lãng phí]], [[Cần xem]], [[Chi tiết]]. Mỗi lần chỉ mở một mục cho dễ đọc.
 :::
 
