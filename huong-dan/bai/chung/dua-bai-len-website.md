@@ -111,4 +111,8 @@ Chỗ ghi Chưa đo được là lượt đó CRM không mở được trang ho�
 
 Tab Kế hoạch có sẵn sáu đợt việc, mỗi việc ghi ai làm và thế nào là xong. Chọn việc hợp với website của bạn, hoặc bấm [[Chọn cả đợt]], rồi bấm [[Nạp vào Kế hoạch]]. Việc vào màn Kế hoạch của dự án, ở đó bạn giao người và đặt hạn. Việc đã nạp thì không nạp lại lần hai.
 
-Nạp vào Kế hoạch mới chỉ là tạo đầu việc, CRM không tự sửa website. Mỗi việc đã nạp ghi đúng tình trạng ở màn Kế hoạch: Chưa giao ai, Đang làm, Chờ duyệt hoặc Xong, kèm hạn. Quá hạn thì hiện nhãn đỏ Trễ hạn. Còn việc chưa giao thì bấm [[Giao người làm]] ở đầu tab để giao người và đặt hạn.
+Nạp vào Kế hoạch mới chỉ là tạo đầu việc, CRM không tự sửa website. Mỗi việc đã nạp ghi đúng tình trạng ở màn Kế hoạch: Chưa giao ai, Đang làm, Đang hoãn, Đang vướng, Chờ duyệt, Chờ khách hoặc Xong, kèm hạn.
+
+- **Có việc trễ.** Số việc trễ hiện ở đầu tab và ở màn Tổng quan của Website, đợt có việc trễ mở sẵn. Nhãn đỏ Trễ hạn là phần mình trễ, Khách trễ hạn là đang chờ bên khách mà đã quá hạn.
+- **Còn việc chưa giao.** Người có quyền giao việc bấm [[Giao người làm]] ở đầu tab. Màn Kế hoạch mở ra đúng các việc website chưa giao để giao người và đặt hạn.
+- **Không có quyền giao việc.** Bạn không thấy nút này. Số ở đây là của cả dự án, nên có thể nhiều hơn số việc bạn thấy ở màn Kế hoạch.
