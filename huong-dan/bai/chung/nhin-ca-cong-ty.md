@@ -7,7 +7,7 @@ man: tong-quan, bao-sang, van-phong, van-phong-ai
 tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/web/js/van-phong-ai.js, trung_tam/web/js/va-san.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/ten-nhanh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py, trung_tam/web/js/bao-sang.js, trung_tam/bao_cao_sang.py, trung_tam/bao_sang_chon.py
 tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
-Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
+Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này. Chủ hệ thống muốn biết ngay nên xử lý việc gì trước thì mở [Điều hành](dieu-hanh-mot-man).
 
 Mở ra là số của hôm nay. Muốn xem cả tuần, cả tháng thì bấm ô ngày ở đầu trang. Xem hôm nay thì mức tăng giảm so với cả ngày hôm qua, nên buổi sáng thường thấy giảm. Dashboard của từng dự án so tới cùng giờ.
 
