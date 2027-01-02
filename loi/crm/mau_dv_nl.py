@@ -55,6 +55,7 @@ def tao(db, ql, nv):
 def xoa(db):
     """Dòng thật đang trỏ vào dòng mẫu thì gỡ liên kết, không xóa."""
     db.execute("DELETE FROM dv_nk WHERE loai='nl' AND doi_id IN(SELECT id FROM dv_nl WHERE mau=1 OR (loai='u' AND ai IN(SELECT id FROM users WHERE mau=1)) OR (loai='dt' AND ai IN(SELECT id FROM dv_dt WHERE mau=1)))")
+    db.execute("DELETE FROM dv_nk WHERE loai='nl_u' AND doi_id IN(SELECT id FROM users WHERE mau=1) OR loai='nl_dt' AND doi_id IN(SELECT id FROM dv_dt WHERE mau=1)")
     db.execute("DELETE FROM dv_nl WHERE mau=1 OR (loai='u' AND ai IN(SELECT id FROM users WHERE mau=1)) OR (loai='dt' AND ai IN(SELECT id FROM dv_dt WHERE mau=1))")
     db.execute('DELETE FROM dv_ag_diem WHERE ag_id IN(SELECT id FROM dv_ag WHERE mau=1)')
     db.execute('DELETE FROM dv_sk_dung WHERE mau=1 OR sk_id IN(SELECT id FROM dv_sk WHERE mau=1)')

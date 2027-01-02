@@ -9,7 +9,7 @@ LAM_THEM = "y.tt IN(2,4) AND y.pham_vi='ngoai' AND y.dk_id IS NULL"
 # việc của yêu cầu: hạng mục sinh ra từ nó, hoặc hạng mục gắn tay
 CON = 'SELECT 1 FROM dv_hm h WHERE h.bo=0 AND (h.yc_id=y.id OR h.id=y.hm_id)'
 # khóa lọc: (điều kiện, số lần cần ngày hôm nay)
-LOC = {'': ('1', 0), 'mo': ('y.tt<3', 0), 'tra': ('y.tt=0', 0), 'qua': (QUA, 1), '1': ('y.tt=1', 0), '2': ('y.tt=2', 0), '3': ('y.tt=3', 0), '4': ('y.tt=4', 0), 'khep': ('y.tt>2', 0), 'ngoai': (LAM_THEM, 0),
+LOC = {'': ('1', 0), 'mo': ('y.tt<3', 0), 'tra': ('y.tt=0', 0), 'qua': (QUA, 1), '1': ('y.tt=1', 0), '2': ('y.tt=2', 0), '3': ('y.tt=3', 0), '4': ('y.tt=4', 0), 'khep': ('y.tt>2', 0), 'ngoai': (LAM_THEM, 0), 'ngoai90': (f"{LAM_THEM} AND y.created>=date(?,'-90 day')", 1),
        'khong_dk': ("y.tt=2 AND y.pham_vi='trong' AND y.dk_id IS NULL", 0), 'bao': (f'y.tt=2 AND EXISTS({CON}) AND NOT EXISTS({CON} AND h.tt<3)', 0), 'hen': (f"y.tt=2 AND y.hen<>'' AND y.hen<? AND (NOT EXISTS({CON}) OR EXISTS({CON} AND h.tt<3))", 1)}
 
 
@@ -27,7 +27,7 @@ def _tron(x, ds):
 
 
 def ds(x):
-    """?q= &tt=''|mo|tra|qua|1..4|khep|ngoai|khong_dk|bao|hen &nhom= &dt= &tg=<kỳ, theo ngày hẹn> &trang= &moi_trang= → {ds, tong, trang, moi, so {mo, tra, qua, hoi, nhan, bao, ngoai, khep}, nhom []}"""
+    """?q= &tt=''|mo|tra|qua|1..4|khep|ngoai|ngoai90|khong_dk|bao|hen &nhom= &dt= &tg=<kỳ, theo ngày hẹn> &trang= &moi_trang= → {ds, tong, trang, moi, so {mo, tra, qua, hoi, nhan, bao, ngoai, khep}, nhom []}"""
     q, nay, (dk, a) = x.q, hom_nay(), yc.pham_vi(x)
     if t := chuoi(q.get('q'), 80):
         dk += ' AND (instr(bo_dau(y.ten),bo_dau(?))>0 OR instr(bo_dau(y.nd),bo_dau(?))>0)'

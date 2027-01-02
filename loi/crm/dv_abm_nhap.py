@@ -78,12 +78,16 @@ def doc_hang(v):
     return m[1].upper() if m else '', 'C' if '1 many' in c else 'B' if '1 few' in c else 'A' if '1 1' in c else ''
 
 
+# Xét từ trên xuống, mẫu đầu tiên khớp thắng. Câu phủ định đứng trước câu đã duyệt, vì "không được duyệt" cũng có chữ "được duyệt"
+_KHONG, _DUYET, _NOP = r'\b{} (?:(?:duoc|phe|xet|ai|he|dong y) )*duyet', r'\b(?:da|duoc) (?:duoc )?(?:phe )?duyet', r'dang nop|da nop|tham dinh|\b(?:cho|doi) (?:duoc )?(?:phe |xet )?duyet|\bpqq\b'
+MAU_AVL = [(k, re.compile(m)) for k, m in (('', r'\b(?:khong|chua) (?:ro|biet|chac)\b|\b(?:can|phai|sap|de) duoc (?:phe )?duyet'), ('tu_choi', r'tu choi|bi loai|truot|' + _KHONG.format('khong')), ('chua', r'^chua nop|dang tiep can'),
+                                           ('nop', rf'(?:{_NOP}).*{_KHONG.format("chua")}|{_KHONG.format("chua")}.*(?:{_NOP})'), ('chua', '^chua|' + _KHONG.format('chua')), ('nop', r'\b(?:cho|doi) (?:duoc )?(?:phe |xet )?duyet'), ('duyet', _DUYET), ('nop', _NOP))]
+
+
 def doc_avl(s):
+    """Mức AVL, hoặc '' khi chữ trong ô chưa nói rõ: người nhập xem lại, máy không đoán."""
     y = bo_dau_cau(s)
-    for k, mau in (('tu_choi', r'tu choi|bi loai|truot'), ('chua', r'^chua|dang tiep can'), ('duyet', r'da (phe )?duyet|duoc duyet'), ('nop', r'dang nop|da nop|tham dinh|cho duyet|\bpqq\b')):
-        if re.search(mau, y):
-            return k
-    return ''
+    return next((k for k, mau in MAU_AVL if mau.search(y)), '')
 
 
 def _kh(v, nguoi):
@@ -96,6 +100,10 @@ def _kh(v, nguoi):
         d['nhom'] = A.chuan_nhom(d['nhom'])
     if 'thi_truong' in d:
         d['thi_truong'] = A.chuan_tt(d['thi_truong'])
+    for k in A.DAI:
+        if k in d and A.lien_he(d[k]):
+            d[k] = A.bo_lien_he(d[k])
+            canh.append(f'Bỏ số điện thoại, email ở {A.TEN[k]}: CRM không giữ liên lạc của người bên khách')
     hang, cap = doc_hang(v)
     if hang or cap:
         d['hang'] = hang or cap
@@ -103,7 +111,7 @@ def _kh(v, nguoi):
         canh.append(f'Hạng {hang} nhưng cách tiếp cận là của hạng {cap}. Lấy theo cột hạng')
     if v.get('avl'):
         d['avl'] = doc_avl(v['avl'])
-        d['avl_chu'] = '' if bo_dau(v['avl']) == bo_dau(A.AVL.get(d['avl'], '')) else chuoi(v['avl'], A.DAI['avl_chu'])
+        d['avl_chu'] = '' if bo_dau(v['avl']) == bo_dau(A.AVL.get(d['avl'], '')) else A.bo_lien_he(chuoi(v['avl'], A.DAI['avl_chu']))
         if not d['avl']:
             d.pop('avl')
             canh.append('Trạng thái AVL chưa khớp mức nào, giữ nguyên chữ để xem lại')
@@ -144,6 +152,10 @@ def tinh(db, bang, ds, hang=()):
             if k in thay:
                 raise Loi(f"Trùng với dòng {hang[thay[k]] if hang else thay[k] + 1} trong tệp")
             thay[k] = n
+            if cu and la_kh:  # ghi chú cũ còn số điện thoại mà tệp vẫn y như cũ: để nguyên, máy không tự xóa chữ người đã ghi
+                r['d'] = d = {m: t for m, t in d.items() if m not in A.DAI or t == cu[m] or not A.lien_he(cu[m]) or t != A.bo_lien_he(cu[m])}
+            elif la_kh and A.lien_he(f"{v.get('du', '')}\n{v.get('lam', '')}"):
+                r['canh'].append('Bỏ số điện thoại, email ở các cột chép vào Ghi chú: CRM không giữ liên lạc của người bên khách')
         except Loi as e:
             r['loi'] = e.msg
             continue
@@ -177,7 +189,7 @@ def ghi(x, b):
             T.luu(x, bang, d, im=True)
         else:
             if not r['id']:
-                d['ghi_chu'] = '\n'.join(t for t in (d.get('ghi_chu'), v.get('du'), f"Người phụ trách trên bảng cũ: {v['lam']}" if v.get('lam') and 'lam_id' not in d else '') if t)
+                d['ghi_chu'] = A.bo_lien_he('\n'.join(t for t in (d.get('ghi_chu'), v.get('du'), f"Người phụ trách trên bảng cũ: {v['lam']}" if v.get('lam') and 'lam_id' not in d else '') if t))
             A.luu(x, d, 'Cập nhật từ bảng nhập' if r['id'] else 'Nhập từ bảng', im=True)
         so['cap_nhat' if r['id'] else 'moi'] += 1
     if so['moi'] or so['cap_nhat']:

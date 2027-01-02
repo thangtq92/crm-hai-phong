@@ -1,6 +1,6 @@
 """Chỗ dễ bỏ sót của hợp đồng: hạn báo trước, phạm vi, người giữ, kỳ chưa ghi, chờ nghiệm thu, làm vượt, phụ lục chưa rà, đợt thanh toán. Chỉ đọc. Gọi qua dv_hd.diem_mu."""
 from . import dv_hd as D, dv_hd_ky as K, dv_vuot
-from .core import cong_ngay, hom_nay, ngay_vn, one, rows
+from .core import cong_ngay, hom_nay, ngay_vn, rows
 
 GAN = 30          # còn chừng này ngày tới hạn báo trước thì đưa vào chỗ dễ bỏ sót, xa hơn chỉ hiện ở dòng hợp đồng
 NHAP_LAU = 30     # bản nháp để quá chừng này ngày thì hỏi lại
@@ -23,6 +23,9 @@ def _hop_dong(hd, dk, da_ra, nay):
         if h['tt'] == K.NHAP:
             if h['tu'] and h['tu'] <= cong_ngay(nay, -NHAP_LAU):
                 yield 'cam', f'"{h["ten"]}" ghi bắt đầu từ {ngay_vn(h["tu"])} mà vẫn là bản nháp', mo
+            continue
+        if K.lac_goc(h):
+            yield 'cam', f'Phụ lục "{h["ten"]}" vẫn ghi {K.TT[h["tt"]].lower()} trong khi hợp đồng gốc {"còn là bản nháp" if h["cha_tt"] == K.NHAP else "đã hết hạn, thanh lý"}', mo
             continue
         if con is not None and h['tt'] == K.HIEU_LUC and h['loai'] != 'bb':
             if het < 0:
@@ -54,7 +57,8 @@ def _dieu_khoan(db, dk, theo):
     mat = [d for d in theo.values() if d['thay_boi'] and d['hd_tt'] == K.HIEU_LUC and (m := theo[d['thay_boi']])['hd_tt'] != K.HIEU_LUC and not m['thay_boi']]
     if mat:
         yield 'do', f'{len(mat)} điều khoản không còn bản nào hiệu lực vì phụ lục thay nó đã dừng hoặc hết hạn: {_ke(mat)}', f"#hop-dong?dk={mat[0]['id']}"
-    vuot = {v['ma'] for v in dv_vuot.tat(db) if v['loai'] == 'ky' and not v['quyet']}  # đã quyết nhận, từ chối, báo phí thì thôi nhắc
+    cho = [v for v in dv_vuot.tat(db, (dk, theo)) if not v['quyet']]
+    vuot = {v['ma'] for v in cho if v['loai'] == 'ky'}  # đã quyết nhận, từ chối, báo phí thì thôi nhắc
     for loc, muc, ds, chu in (('thieu', 'do', [d for d in dk if d['chua_ghi']], 'cam kết có kỳ đã qua chưa ghi đã giao bao nhiêu'), ('thieu', 'do', [d for d in dk if d['thieu']], 'cam kết giao thiếu ở kỳ đã qua'),
                               ('cho_nt', 'cam', [d for d in dk if d['lau']], f'cam kết chờ nghiệm thu quá {K.CHO_NT} ngày làm việc. Không trả lời không phải là đã nghiệm thu'), ('khong_giu', 'cam', [d for d in dk if K.cam_ket(d) and K.thieu_nguoi(d)], 'cam kết chưa có người giữ'),
                               ('vuot', 'cam', [d for d in dk if d['id'] in vuot], 'cam kết đang làm vượt khối lượng, cần phụ lục hoặc bớt việc')):
@@ -62,12 +66,11 @@ def _dieu_khoan(db, dk, theo):
             yield muc, f'{len(ds)} {chu}: {_ke(ds)}', tab + loc if loc == 'khong_giu' else '#hop-dong?tab=vuot' if loc == 'vuot' else f'#hop-dong?tab=ky&loc={loc}'
     pv = [d for d in dk if d['nhom'] == 'pham_vi' and d['ben'] != 'khach']
     if pv:
-        r = one(db.execute('SELECT COUNT(*) so,COALESCE(SUM(dk_id IS NOT NULL),0) co FROM dv_hm WHERE bo=0 AND tt<3'))
         co = {i for (i,) in db.execute('SELECT DISTINCT dk_id FROM dv_hm WHERE bo=0 AND dk_id IS NOT NULL')}
         if trong := [d for d in pv if not co & {c['id'] for c in K.chuoi_ban(d, theo, True)}]:
             yield 'cam', f'{len(trong)} điều khoản phạm vi chưa có hạng mục nào làm: {_ke(trong)}', tab + 'chua_viec'
-        if r['so'] > r['co']:
-            yield 'cam', f"{r['so'] - r['co']} hạng mục đang mở chưa gắn điều khoản, có thể đang làm ngoài hợp đồng", '#ke-hoach?tt=mo'
+        if n := sum(v['loai'] == 'hm' for v in cho):  # cùng điều kiện với tab Vượt phạm vi: bỏ việc khách làm, việc đã có người quyết
+            yield 'cam', f'{n} hạng mục đang mở chưa gắn điều khoản, có thể đang làm ngoài hợp đồng', '#hop-dong?tab=vuot&loai=hm'
 
 
 def _tien(db, dk, nay):

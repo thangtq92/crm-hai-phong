@@ -6,6 +6,7 @@
 - Cam kết hợp đồng (luật từng kỳ ở dv_hd_ky.py): kỳ đã qua còn thiếu, kỳ này sắp hết mà chưa đủ, và phần đã giao chờ bên kia nghiệm thu. Riêng điều khoản cả hai bên cùng làm thì hiện ở cả hai cột."""
 import datetime as dt
 import re
+from collections import Counter
 
 from . import dich_vu as dv, dv_cung_lam as cl, dv_hd_ky as K, dv_ht as H, dv_mkt as M, dv_phoi_mang as G, dv_yc
 from .core import Loi, bo_dau, chuoi, doc_int, hom_nay, one, rows
@@ -143,7 +144,7 @@ def nguoi(x):
     lam = {r['ai']: r for r in rows(db.execute(f"SELECT h.dt_lam ai,COUNT(*) n,SUM({tre}) q FROM dv_hm h WHERE {dk} AND h.ben='khach' AND h.tt=0 GROUP BY 1", (nay, *a)))}
     duyet = {r['ai']: r for r in rows(db.execute(f'SELECT h.dt_duyet ai,SUM(h.tt=2) n,SUM(h.tt=2 AND {tre}) q,SUM(h.tre_khach) tre FROM dv_hm h WHERE {dk} AND h.ben=? GROUP BY 1', (nay, *a, 'hp')))}
     gui = dict(db.execute(f'SELECT y.dt_id,COUNT(*) FROM dv_yc y WHERE {dy} AND y.tt<3 GROUP BY 1', ay).fetchall())
-    giu = dict(db.execute('SELECT dt_id,COUNT(*) FROM dv_dk WHERE bo=0 GROUP BY 1').fetchall()) if x.co('hop-dong') else {}
+    giu = Counter(d['dt_id'] for d in K.nap(db)[0] if d['hl']) if x.co('hop-dong') else {}  # chỉ điều khoản đang hiệu lực, như Cam kết từng kỳ
     so = lambda d, i, k: (d.get(i) or {}).get(k) or 0  # noqa: E731
     khach = [p | dict(ten_vai=H.VAI[p['vai']][0], y_nghia=H.VAI[p['vai']][1], duyet_duoc=bool(H.VAI[p['vai']][2]), lam=so(lam, p['id'], 'n'), duyet=so(duyet, p['id'], 'n'), qua=so(lam, p['id'], 'q') + so(duyet, p['id'], 'q'), tre=so(duyet, p['id'], 'tre'), yc=gui.get(p['id'], 0), dk=giu.get(p['id'], 0)) for p in H.ds_dt(db)]
     ta = {r['ai']: r for r in rows(db.execute(f"SELECT n.ai,SUM(h.tt=0) n,SUM(h.tt=0 AND h.han<>'' AND h.han<?) q FROM {cl.MOI_NGUOI} n JOIN dv_hm h ON h.id=n.hm WHERE {dk} AND h.ben='hp' AND h.tt<3 GROUP BY 1", (nay, *a)))}
@@ -196,7 +197,7 @@ def diem_mu(db):
     them(nhac['hen'], 'do', f"{len(nhac['hen'])} yêu cầu đã nhận, qua ngày hẹn mà chưa xong", '#phoi-hop?tab=yc&tt=hen')
     them(nhac['bao'], 'cam', f"{len(nhac['bao'])} yêu cầu làm xong mà chưa báo lại khách", '#phoi-hop?tab=yc&tt=bao')
     them(nhac['im'], 'cam', f"{len(nhac['im'])} yêu cầu chờ khách bổ sung quá {dv_yc.CHO_BO_SUNG} ngày làm việc", '#phoi-hop?tab=yc&tt=1')
-    them((n := dv_yc.lam_them(db)) >= LAM_THEM, 'cam', f'{n} yêu cầu ngoài phạm vi làm thêm không tính phí trong 90 ngày. Nên bàn phụ lục', '#phoi-hop?tab=yc&tt=ngoai')
+    them((n := dv_yc.lam_them(db)) >= LAM_THEM, 'cam', f'{n} yêu cầu ngoài phạm vi làm thêm không tính phí trong 90 ngày. Nên bàn phụ lục', '#phoi-hop?tab=yc&tt=ngoai90')
     them(n := dem("SELECT COUNT(*) FROM dv_yc WHERE bo=0 AND tt=2 AND pham_vi='trong' AND dk_id IS NULL"), 'cam', f'{n} yêu cầu ghi trong phạm vi mà không chỉ ra điều khoản nào', '#phoi-hop?tab=yc&tt=khong_dk')
     them(vai and not dem("SELECT COUNT(*) FROM settings WHERE key='_dv_ma_tran' AND value LIKE '%\"ten\"%'"), 'cam', 'Chưa thống nhất vai nào làm, vai nào duyệt từng nhóm việc', '#phoi-hop?tab=ma-tran')
     return ds

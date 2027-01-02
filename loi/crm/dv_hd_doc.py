@@ -11,9 +11,10 @@ def _cat(ds, q, macdinh=20):
     return {'ds': ds[(trang - 1) * moi:trang * moi], 'tong': len(ds), 'trang': trang, 'moi': moi}
 
 
-def _hop(x, h, nay):
+def _hop(x, h, nay, cha_tt=None):
+    h['cha_tt'] = cha_tt
     h['con'], h['con_het'], h['nhac'] = D.con_ngay(h, nay)
-    h.pop('bo', None)
+    h.pop('bo', None), h.pop('cha_tt')
     if not x.co('hd_tien'):
         h.pop('tien', None)
     return h
@@ -27,7 +28,9 @@ def ds(x):
     q, nay, loc = x.q, hom_nay(), x.q.get('loc') or ''
     if loc not in ('', 'hl', 'sap', 'nhap', 'het'):
         raise Loi('Bộ lọc không hợp lệ')
-    tat = [_hop(x, h, nay) for h in rows(x.db.execute('SELECT h.id,h.loai,h.cha_id,h.so,h.ten,h.ky,h.tu,h.den,h.bao_truoc,h.tt,h.tien,h.link,h.lam_id,h.chia,h.updated,(SELECT COUNT(*) FROM dv_dk d WHERE d.hd_id=h.id AND d.bo=0) dk FROM dv_hd h WHERE h.bo=0 ORDER BY h.tt=3,h.tt=0,h.tu DESC,h.id DESC LIMIT ?', (D.TOI_DA,)))]
+    tat = rows(x.db.execute('SELECT h.id,h.loai,h.cha_id,h.so,h.ten,h.ky,h.tu,h.den,h.bao_truoc,h.tt,h.tien,h.link,h.lam_id,h.chia,h.updated,(SELECT COUNT(*) FROM dv_dk d WHERE d.hd_id=h.id AND d.bo=0) dk FROM dv_hd h WHERE h.bo=0 ORDER BY h.tt=3,h.tt=0,h.tu DESC,h.id DESC LIMIT ?', (D.TOI_DA,)))
+    goc = {h['id']: h['tt'] for h in tat}
+    tat = [_hop(x, h, nay, goc.get(h['cha_id'])) for h in tat]
     khop = {'': lambda h: True, 'hl': lambda h: h['tt'] == K.HIEU_LUC, 'sap': lambda h: h['nhac'] is not None, 'nhap': lambda h: h['tt'] == K.NHAP, 'het': lambda h: h['tt'] in (K.DUNG, K.HET)}
     t, cay = chuoi(q.get('q'), 80), {}
     for h in tat:
@@ -42,13 +45,15 @@ def ds(x):
 
 def mot(x):
     db, nay = x.db, hom_nay()
-    h = _hop(x, M.lay(db, 'hd', x.q.get('id')), nay)
+    h = M.lay(db, 'hd', x.q.get('id'))
+    h = _hop(x, h, nay, (one(db.execute('SELECT tt FROM dv_hd WHERE id=? AND bo=0', (h['cha_id'],))) or {}).get('tt'))
     ho = rows(db.execute('SELECT id,loai,so,ten,tt,tu,cha_id FROM dv_hd WHERE bo=0 AND (cha_id=? OR id=?) ORDER BY tu,id LIMIT 200', (h['id'], h['cha_id'])))
     _, theo = K.nap(db)
     h['dk'] = rows(db.execute('SELECT d.id,d.so,d.ten,d.nhom,d.ben,d.lam_id,d.dt_id,t.ten dt_ten,d.chu_ky,d.han,d.sl,d.don_vi,d.thay_id,d.chia,g.ten thay_ten,g.so thay_so FROM dv_dk d LEFT JOIN dv_dt t ON t.id=d.dt_id LEFT JOIN dv_dk g ON g.id=d.thay_id WHERE d.hd_id=? AND d.bo=0 ORDER BY d.thu_tu,d.id LIMIT ?', (h['id'], D.TOI_DA)))
     for d in h['dk']:
         d['hl'], d['bi_thay'] = bool(theo.get(d['id'], {}).get('hl')), bool(theo.get(d['id'], {}).get('thay_boi'))
     h['cha'], h['con_ds'], h['lich_su'] = next((c for c in ho if c['id'] == h['cha_id']), None), [c for c in ho if c['cha_id'] == h['id']], M.ds_nk(db, 'hd', h['id'])
+    h['pl_theo'] = {tt: [c['ten'] for c in K.phu_luc_theo(db, h, tt)] for tt in (K.NHAP, K.DUNG, K.HET)}
     if x.co('hd_tien'):
         h['dot'] = rows(db.execute('SELECT id,ten,tien,han,can,xong,updated FROM dv_dot WHERE hd_id=? AND bo=0 ORDER BY han=\'\',han,id LIMIT 100', (h['id'],)))
     h['gia_han'] = dv_vuot.gia_han(db, h) if h['loai'] == 'hd' and h['con_het'] is not None and h['con_het'] <= D.GIA_HAN else None

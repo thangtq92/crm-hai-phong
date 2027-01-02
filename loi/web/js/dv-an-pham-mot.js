@@ -81,7 +81,7 @@
     on(d, 'click', '[data-sua]', () => sua(r, lai));
     on(d, 'click', '[data-theo-khuon]', () => { d.dong(); Ap.dat({ loai: r.don.loai, khuon_id: r.don.id }); });
     on(d, 'click', '[data-tuong-tu]', () => { d.dong(); tuongTu(r); });
-    on(d, 'click', '[data-bo]', async b => { if (await App.hoi(`Bỏ "${r.don.ten}"?`, { nut: 'Bỏ đơn', nguy: true, giaiThich: chay(r.don) ? 'Việc thợ đang làm cũng dừng lại. Không lấy lại được.' : 'Đơn không còn hiện trong xưởng. Không lấy lại được.' })) App.lam(b, async () => { await api.post(Ap.u('/api/dv/ap/bo'), { id: r.don.id }); d.dong(); await Ap.lai(); }, 'Đã bỏ đơn'); });
+    on(d, 'click', '[data-bo]', async b => { if (await App.hoi(`Bỏ "${r.don.ten}"?`, { nut: 'Bỏ đơn', nguy: true, giaiThich: chay(r.don) ? 'Việc thợ đang làm cũng dừng lại. Không lấy lại được.' : 'Đơn không còn hiện trong xưởng. Không lấy lại được.' })) App.lam(b, async () => { await api.post(Ap.u('/api/dv/ap/bo'), { id: r.don.id, updated: r.don.updated }); d.dong(); await Ap.lai(); }, 'Đã bỏ đơn'); });
     return d;
   };
 })();

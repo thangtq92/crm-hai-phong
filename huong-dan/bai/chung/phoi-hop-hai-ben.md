@@ -69,7 +69,7 @@ Làm xong hạng mục, yêu cầu hiện [[Cần báo khách]]. Bấm [[Xong, b
 
 1. Mở tab [[Người hai bên]], bấm [[Thêm người]] để ghi người quyết định, đầu mối, người duyệt chuyên môn phía khách.
 2. Chưa rõ chọn vai nào thì bấm [[Mỗi vai làm được gì]].
-3. Bấm một người để xem họ đang giữ việc nào. Danh sách dài thì gõ tên, chức danh, mảng vào ô tìm, hoặc chọn vai ở ô [[Tất cả vai trò]]. Người nghỉ việc thì bỏ khỏi danh sách, rồi gán lại việc của họ.
+3. Bấm một người để xem họ đang giữ việc nào. Danh sách dài thì gõ tên, chức danh, mảng vào ô tìm, hoặc chọn vai ở ô [[Tất cả vai trò]]. Người nghỉ việc thì bỏ khỏi danh sách, rồi gán lại việc của họ. Kênh họ đang giữ cũng về chưa ai giữ.
 4. Muốn khách tự vào xem và duyệt thì mời họ ngay trong hộp này, cách làm ở bài [Cổng đối tác](cong-doi-tac).
 
 ## Ma trận việc
@@ -90,7 +90,8 @@ Ma trận để hai bên thống nhất với nhau. Bảng này không cấp quy
 
 - **Không thấy nút Nhận.** Bạn chưa có quyền giao hạng mục, nhờ quản lý dự án.
 - **Không khép được yêu cầu.** Còn hạng mục của yêu cầu chưa xong.
-- **Báo có người vừa sửa.** Mở lại để xem bản mới rồi sửa tiếp.
+- **Không đổi được ngày hẹn.** Ngày mới sớm hơn hạn của việc đang làm. Đổi hạn của việc đó trước.
+- **Báo có người vừa sửa.** Mở lại để xem bản mới rồi sửa hoặc bỏ tiếp.
 - **Bỏ nhầm một mục.** Màn chưa có nút lấy lại. Dữ liệu vẫn còn, nhờ người quản trị phần mềm khôi phục.
 
 :::do

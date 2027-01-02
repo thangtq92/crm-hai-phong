@@ -53,6 +53,8 @@ tk | [[Tài khoản đứng tên]] | Phải là doanh nghiệp khách. Đứng t
 xet | Quá ngày xét | Đã tới lúc quyết giữ, sửa hay dừng kênh này.
 :::
 
+Chọn nhóm khách hoặc chặng thì các ô số đổi theo. Bảng kênh theo chặng vẫn hiện đủ để thấy chỗ trống.
+
 ## Mục tiêu
 
 :::hinh hs-dich Mục tiêu lớn chia thành mục tiêu nhỏ
@@ -61,7 +63,7 @@ thanh | [[So với thời gian]] | Vạch đứng là thời gian đã qua. Than
 con | Mục tiêu con | Thụt vào dưới mục tiêu mà nó phục vụ.
 :::
 
-Người chịu trách nhiệm bấm [[Ghi số]] để cập nhật, nên làm ít nhất mỗi tháng một lần. Mục tiêu không có số đầu hoặc số đích thì hiện [[Chưa đo được]].
+Người chịu trách nhiệm bấm [[Ghi số]] để cập nhật, nên làm ít nhất mỗi tháng một lần. Mục tiêu không có số đầu hoặc số đích thì hiện [[Chưa đo được]]. Thanh chỉ tới 100% khi số thật đã đủ, thiếu một chút vẫn ghi 99%.
 
 ## Tài liệu
 

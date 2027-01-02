@@ -71,6 +71,7 @@ def luu(x, b):
 
 
 def doi_tt(x, b):
+    """{id, tt, ly_do, updated, kem}. Gốc rời Hiệu lực mà còn phụ lục chưa dừng thì 409, gửi lại kèm kem: true để chuyển cùng."""
     h, tt, ly_do = M.lay(x.db, 'hd', b.get('id')), doc_int(b.get('tt'), 'Trạng thái', 0, HET), chuoi(b.get('ly_do'), 500)
     M.khop_ban(h, b, 'Hợp đồng')
     if tt == h['tt']:
@@ -79,11 +80,19 @@ def doi_tt(x, b):
         raise Loi('Hợp đồng gốc chưa hiệu lực, chuyển hợp đồng gốc trước')
     if tt == NHAP and x.db.execute('SELECT 1 FROM dv_dk_ky k JOIN dv_dk d ON d.id=k.dk_id WHERE d.hd_id=? LIMIT 1', (h['id'],)).fetchone():
         raise Loi('Đã có số từng kỳ, không đưa về nháp được')
+    con = K.phu_luc_theo(x.db, h, tt)
+    if con and b.get('kem') is not True:
+        raise Loi(f'Còn {len(con)} phụ lục chưa dừng theo: {", ".join(c["ten"] for c in con[:3])}. Xác nhận chuyển cùng hợp đồng gốc', 409)
+    if con and tt == NHAP and x.db.execute('SELECT 1 FROM dv_dk_ky k JOIN dv_dk d ON d.id=k.dk_id JOIN dv_hd h ON h.id=d.hd_id WHERE h.cha_id=? AND h.bo=0 LIMIT 1', (h['id'],)).fetchone():
+        raise Loi('Phụ lục đã có số từng kỳ, không đưa về nháp được')
     if (h['tt'], tt) != (NHAP, HIEU_LUC) and len(ly_do) < 5:
         raise Loi('Ghi lý do, ví dụ biên bản thanh lý số mấy')
     M.ghi(x.db, 'hd', h, dict(tt=tt), x.user['id'])
     M.nk(x.db, 'hd', h['id'], x.user['id'], f'Chuyển sang {TT[tt].lower()}', ly_do)
-    nhat_ky(x.db, x.user['id'], f'Hợp đồng chuyển sang {TT[tt].lower()}', h['ten'])
+    for c in con:  # mỗi hợp đồng chỉ có vài phụ lục
+        M.ghi(x.db, 'hd', c, dict(tt=tt), x.user['id'])
+        M.nk(x.db, 'hd', c['id'], x.user['id'], f'Chuyển sang {TT[tt].lower()}', f'Theo hợp đồng gốc. {ly_do}')
+    nhat_ky(x.db, x.user['id'], f'Hợp đồng chuyển sang {TT[tt].lower()}', h['ten'] + (f', kèm {len(con)} phụ lục' if con else ''))
 
 
 def bo(x, b):
@@ -249,16 +258,16 @@ def xong_dot(x, b):
 # ---------- Cho phần khác gọi ----------
 def con_ngay(h, nay=None):
     """(ngày còn lại tới hạn phải báo, tới ngày hết, mức nhắc 7|30|60|90 hoặc None). Đếm từ ngày hết trừ số ngày báo trước, vì qua hạn báo là mất quyền dừng hoặc thương lượng lại."""
-    if h['tt'] not in (HIEU_LUC, K.DUNG) or not h['den']:
+    if h['tt'] not in (HIEU_LUC, K.DUNG) or not h['den'] or K.lac_goc(h):
         return None, None, None
     het = (K._d(h['den']) - K._d(nay or hom_nay())).days
     con = het - h['bao_truoc']
-    return con, het, next((m for m in MUC_NHAC if con <= m), None)
+    return con, het, None if h['loai'] == 'bb' else next((m for m in MUC_NHAC if con <= m), None)  # biên bản không gia hạn
 
 
 def dang_chay(db):
     """Hợp đồng, phụ lục, thỏa thuận chưa thanh lý, kể cả bản nháp."""
-    return rows(db.execute('SELECT h.id,h.loai,h.cha_id,h.so,h.ten,h.ky,h.tu,h.den,h.bao_truoc,h.tt,h.link,h.lam_id,h.tien,c.den cha_den FROM dv_hd h LEFT JOIN dv_hd c ON c.id=h.cha_id WHERE h.bo=0 AND h.tt<3 ORDER BY h.id LIMIT 500'))
+    return rows(db.execute('SELECT h.id,h.loai,h.cha_id,h.so,h.ten,h.ky,h.tu,h.den,h.bao_truoc,h.tt,h.link,h.lam_id,h.tien,c.den cha_den,c.tt cha_tt FROM dv_hd h LEFT JOIN dv_hd c ON c.id=h.cha_id WHERE h.bo=0 AND h.tt<3 ORDER BY h.id LIMIT 500'))
 
 
 def chon(db):
@@ -268,13 +277,13 @@ def chon(db):
 
 def can_nhac(db):
     """Cho chuông. han: hợp đồng tới hạn báo trước [{id, ten, con, het, muc, lam_id}]; ky: cam kết sắp hết kỳ hoặc sắp tới hạn mà chưa đủ, và kỳ đã qua chưa ghi [{id, ten, lam_id, chu}]; dot: đợt thanh toán cần báo, xem dv_thu.can_nhac; vuot: việc vượt phạm vi chưa ai quyết [mã]. Không kèm số tiền."""
-    han, nay = [], hom_nay()
+    han, nay, tinh = [], hom_nay(), K.tat(db)  # tính cam kết từng kỳ là phần nặng nhất, tính một lần rồi dùng chung
     for h in dang_chay(db):
         con, het, muc = con_ngay(h, nay)
         if muc:
             han.append(dict(id=h['id'], ten=h['ten'], con=con, het=het, muc=muc, lam_id=h['lam_id']))
-    ky = [dict(id=d['id'], ten=d['ten'], lam_id=d['lam_id'], chu=f"{d['chua_ghi']} kỳ đã qua chưa ghi" if d['chua_ghi'] else 'Sắp hết kỳ mà chưa đủ' if d['chu_ky'] else 'Sắp tới hạn') for d in K.tat(db)[0] if d['sap'] or d['chua_ghi']]
-    return {'han': han, 'ky': ky, 'dot': dv_thu.can_nhac(db, nay), 'vuot': dv_vuot.can_nhac(db)}
+    ky = [dict(id=d['id'], ten=d['ten'], lam_id=d['lam_id'], chu=f"{d['chua_ghi']} kỳ đã qua chưa ghi" if d['chua_ghi'] else 'Sắp hết kỳ mà chưa đủ' if d['chu_ky'] else 'Sắp tới hạn') for d in tinh[0] if d['sap'] or d['chua_ghi']]
+    return {'han': han, 'ky': ky, 'dot': dv_thu.can_nhac(db, nay), 'vuot': dv_vuot.can_nhac(db, tinh)}
 
 
 def diem_mu(db, tien=False):

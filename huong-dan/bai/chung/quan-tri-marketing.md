@@ -127,8 +127,8 @@ CRM không tự lấy số từ mạng xã hội hay website. Số nào chưa c�
 
 Danh sách những công ty cần thắng, ai quyết định ở đó, đã tiếp cận tới đâu và việc tiếp theo là gì. Cả danh sách chỉ cấp quản lý dự án, trưởng nhóm và CEO thấy: người có cả quyền Xem cả dự án và quyền Duyệt. Những người khác chỉ thấy khách mình phụ trách hoặc được giao tiếp cận.
 
-1. Bấm [[Thêm khách]], hoặc [[Nhập từ Excel]] để đưa cả danh sách vào. Xem trước rồi mới ghi, khách khớp theo cột mã nên nhập lại không bị trùng.
-2. Bấm tên khách, thêm người trong hội đồng mua hàng: ai quyết định, ai kỹ thuật, ai mua sắm. Không ghi số điện thoại hay email của họ.
+1. Bấm [[Thêm khách]], hoặc [[Nhập từ Excel]] để đưa cả danh sách vào. Xem trước rồi mới ghi, khách khớp theo cột mã nên nhập lại không bị trùng. Số điện thoại, email trong tệp bị bỏ ra và có ghi ở phần xem trước.
+2. Bấm tên khách, thêm người trong hội đồng mua hàng: ai quyết định, ai kỹ thuật, ai mua sắm. Ghi số điện thoại hay email của họ vào ghi chú thì CRM không lưu.
 3. Bấm [[Chấm điểm]]. Năm tiêu chí cộng thành 100. Máy chỉ cộng, không tự đổi hạng.
 4. Bấm [[Tạo chuỗi 90 ngày]] để có năm bước tiếp cận mẫu, sửa lại cho hợp từng khách.
 5. Mỗi lần gặp, gọi hay gửi thư thì bấm [[Ghi tiếp cận]], ghi phản hồi và việc tiếp theo kèm ngày.
@@ -176,7 +176,7 @@ CRM chỉ quản lý lịch, không tự đăng bài lên kênh nào.
 Mỗi trang công ty hoặc lãnh đạo có một hồ sơ kênh riêng: giọng điệu, điều không được đăng, số bài mỗi tuần, cơ cấu nội dung. Bài vẫn viết và duyệt ở Lịch nội dung, chỉ gắn thêm kênh.
 
 1. Bấm [[Thêm kênh]], điền hồ sơ, người viết, người duyệt. Tỷ lệ các tuyến nội dung cộng lại phải đủ 100%.
-2. Bấm [[Gửi chủ kênh duyệt]]. Chủ kênh đồng ý thì bấm [[Ghi chủ kênh đã duyệt]], ghi tên và bằng chứng. Sau này đổi dòng tiêu đề, giọng điệu hoặc điều không được đăng thì phải duyệt lại.
+2. Bấm [[Gửi chủ kênh duyệt]]. Chủ kênh đồng ý thì bấm [[Ghi chủ kênh đã duyệt]], ghi tên và bằng chứng. Có người vừa sửa hồ sơ thì CRM nhắc tải lại để đọc bản mới. Sau này đổi dòng tiêu đề, giọng điệu hoặc điều không được đăng thì phải duyệt lại.
 3. Ở [[Ma trận tuần]], ghi trục chủ đề của tuần rồi ghi góc nhìn cho từng kênh. Bấm [[Tạo bài]] trong ô thì bài có sẵn kênh, người viết, người duyệt và ngày đăng theo lịch.
 4. Bài đăng xong thì vào [[Kết quả]], bấm [[Nhập số]]. Số nào chưa có thì để trống, đừng ghi 0.
 

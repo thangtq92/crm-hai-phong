@@ -5,7 +5,7 @@ import re
 
 import da.kd_chung as K
 from crm import dv_abm as A, dv_mkt as M
-from crm.core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, sua
+from crm.core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, sua
 from crm.dich_vu import doc_link
 
 CHU = {'thiet_bi': 200, 'noi': 200, 'noi_giao': 200, 'thanh_toan': 300, 'chung_chi': 300, 'doi_thu': 300, 'tiep': 500}
@@ -175,6 +175,8 @@ def buoc_bg(x, b):
         raise Loi('Báo giá phải được duyệt rồi mới ghi là đã gửi khách', 409)
     if h['buoc'] >= K.THANG:
         raise Loi('Cơ hội đã đóng', 409)
+    if g['hieu_luc'] and g['hieu_luc'] < hom_nay():
+        raise Loi(f"Báo giá bản {g['ban']} đã hết hiệu lực từ ngày {ngay_vn(g['hieu_luc'])}. Lập bản mới với ngày hiệu lực mới rồi gửi", 409)
     sua(db, 'vl_bg', g['id'], dict(tt=3, gui_ngay=hom_nay(), updated=luc))
     sua(db, 'vl_ch', h['id'], dict(gia_tri=g['gia'], tien_te=g['tien_te'], **({} if g['tien_te'] == h['tien_te'] else {'ty_gia': None}), updated=luc))
     K.ghi_nk(x, 'vl_ch', h['id'], f"Đã gửi khách báo giá bản {g['ban']}")
