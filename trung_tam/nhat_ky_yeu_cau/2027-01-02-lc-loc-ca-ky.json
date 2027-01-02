@@ -1,0 +1,81 @@
+[
+ {
+  "id": "lc-0201-loc-ca-ky",
+  "luc": "2027-01-02T10:54",
+  "phien": "Cloud 02/01, lc, bộ lọc cả kỳ Msmile",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01XARyJryWQJWieav5ehvcpW",
+  "ma": "viec/lc-loc-ca-ky",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "(Ảnh bảng chọn ngày ở màn Đơn hàng.) Phát triển dự án MSmile. Thêm bộ lọc cả kỳ. Cả kỳ được tính từ ngày 15 tháng này đến 14 tháng sau. Ví dụ như Kỳ này của MSmile là kỳ 11 từ 15/12/2026 đến 14/01/2027",
+  "phieu": {
+   "muc_tieu": "Người dùng Msmile bấm một lần là xem đúng số của kỳ 15 tới 14, không phải tự chọn hai ngày",
+   "pham_vi": "Bảng chọn ngày dùng chung, chỉ khi chạy dự án Msmile",
+   "phai": [
+    "Thêm mốc Kỳ này và Kỳ trước, có ghi số kỳ",
+    "Kỳ chạy từ ngày 15 tới ngày 14 tháng sau, số kỳ khớp công thức kỳ ở quảng cáo (ads.ky)",
+    "Nút ngày hiện đủ ngày đầu và ngày cuối của kỳ"
+   ],
+   "khong": [
+    "Dự án khác thấy mốc này",
+    "Đổi mốc ngày mặc định, đổi cách tính số đang có",
+    "Sửa khai báo dự án"
+   ],
+   "xong": [
+    "Ngày 02/01/2027: Kỳ này là kỳ 11, 15/12/2026 tới 14/01/2027; Kỳ trước là kỳ 10, 15/11 tới 14/12/2026",
+    "Ngày 14 còn ở kỳ cũ, ngày 15 sang kỳ mới, qua năm vẫn đúng",
+    "Tải lại trang, gửi đường dẫn vẫn giữ mốc kỳ"
+   ],
+   "vi_du": "Kỳ 11 từ 15/12/2026 đến 14/01/2027"
+  },
+  "ket_qua": "Bảng chọn ngày của Msmile có Kỳ này (kỳ 11) và Kỳ trước (kỳ 10), dùng được ở mọi màn có nút ngày. Mới thử bằng đơn dựng.",
+  "loai_vd": "hieu",
+  "van_de": "Yêu cầu chưa nói số kỳ sau kỳ 12 và Kỳ này lấy số tới đâu.",
+  "giai_phap": "Số kỳ theo đúng công thức đang dùng ở quảng cáo, kỳ 13 từ 15/02/2027. Kỳ này lấy số tới hôm nay như Tháng này, nút vẫn ghi trọn kỳ.",
+  "phat_sinh": "Người kiểm thấy nút ngày bị ô cạnh đè ở màn 1280, mở qua đêm thì chữ lệch số, tra cứu quảng cáo tính cả ngày chưa đủ số. Đã sửa cả ba, có bài kiểm cho hai lỗi sau.",
+  "bai_hoc": "Thêm mốc ngày thì thử luôn mốc có chữ dài nhất ở màn 1280 và lúc qua đêm.",
+  "duyet": [],
+  "ban": "14.5",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc",
+    "luc": "2027-01-02T10:54"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T11:03"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": "2027-01-02T11:03"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "agent": [
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết mốc kỳ và bài kiểm",
+    "ket_qua": "phiên chính tự viết"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập",
+    "ket_qua": "3 lỗi vừa đã sửa, 2 điểm nhẹ. Bản sửa do phiên chính tự thử"
+   }
+  ],
+  "do": {
+   "moi": 1186670,
+   "lai": 27012005,
+   "ra": 170231,
+   "luot": 132,
+   "agent": 3
+  }
+ }
+]
