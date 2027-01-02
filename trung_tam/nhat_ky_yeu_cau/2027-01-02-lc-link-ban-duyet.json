@@ -1,0 +1,89 @@
+[
+ {
+  "id": "lc-0201-link-ban-duyet",
+  "luc": "2027-01-02T10:35",
+  "phien": "Cloud 02/01, lc, link chức năng ở hộp duyệt",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code, kèm ảnh",
+  "nguon_link": "https://claude.ai/code/session_01XARyJqCiaS4jpuHdGVGZBw",
+  "ma": "viec/lc-link-ban-duyet",
+  "tk": "lc",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "(Ảnh hộp Duyệt bản mới.) Phát triển thông báo. Khi có thông báo duyệt gắn thêm link chức năng vào các update mới tương ứng để tôi bấm vào tiện theo dõi.",
+  "phieu": {
+   "muc_tieu": "Người duyệt bấm từ từng mục cập nhật là tới đúng màn vừa đổi, không phải tự tìm trong menu",
+   "pham_vi": "Hộp Duyệt bản mới và hộp chi tiết một bản ở Lịch sử Golive; mục Cập nhật và Đã sửa lỗi có khai màn",
+   "phai": [
+    "Lấy màn, dự án từ phần khai sẵn ở cuối dòng ghi chú, không đoán từ chữ",
+    "Link mở thẻ mới, hộp duyệt và mật khẩu đang gõ còn nguyên",
+    "Mục dùng ở nhiều dự án thì có link cho từng dự án",
+    "Màn mới chưa có ở bản đang chạy thì ghi Có sau khi lên, không đưa link hỏng",
+    "Lên bản rồi thì vẫn bấm được link đó trong Lịch sử Golive"
+   ],
+   "khong": [
+    "Đổi cách duyệt, mật khẩu, quyền",
+    "Đưa link tới màn hoặc dự án người xem không mở được",
+    "Bỏ trường đang có trong API"
+   ],
+   "xong": [
+    "Dòng khai don, msmile có link /msmile/#don; dòng khai trung-tam có link /admin#<màn>",
+    "Dòng khai màn chưa có thì không có link, có chữ Có sau khi lên",
+    "Dòng không khai thì như cũ",
+    "Bấm thật ở 1280 và 390: mở thẻ mới, hộp duyệt còn mở, không tràn ngang"
+   ],
+   "vi_du": "Mục Việc chờ làm có ngăn Chưa ai làm có nút Phòng Lập trình, bấm là mở /admin#phong-lap-trinh ở thẻ mới"
+  },
+  "ket_qua": "Mỗi mục ở hộp Duyệt bản mới có nút mở đúng màn vừa đổi ở thẻ mới; màn chưa có thì ghi Có sau khi lên. Lịch sử Golive cũng có link để xem lại sau khi lên. Chỉ đưa link màn người xem mở được.",
+  "loai_vd": "hieu",
+  "van_de": "Hộp duyệt chỉ ghi nơi dùng bằng chữ, người duyệt phải tự tìm màn trong menu.",
+  "giai_phap": "Dùng lại phần khai màn, dự án ở cuối dòng ghi chú và phép tính quyền của tin báo bản mới, không đoán từ chữ.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, viết phiếu",
+    "luc": "2027-01-02T10:39"
+   },
+   {
+    "ten": "Viết xong",
+    "luc": "2027-01-02T10:50"
+   },
+   {
+    "ten": "Kiểm độc lập",
+    "luc": "2027-01-02T10:50"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ban": "14.3",
+  "phat_sinh": "Biểu tượng link không có ở Trung tâm, điện thoại tràn ngang: thấy khi chụp màn, đã sửa. Người kiểm thấy link lệch một dòng khi có dòng Không có kèm phần khai, đã sửa và có phép kiểm. Dự án đứng hẳn thì hộp duyệt chờ thêm 3 giây.",
+  "bai_hoc": "Ghép hai danh sách theo vị trí thì phải lọc cùng một điều kiện ở cả hai cách đọc.",
+  "agent": [
+   {
+    "ma": "lap-trinh-may",
+    "viec": "viết phép tính link và bài kiểm",
+    "ket_qua": "phiên chính tự viết"
+   },
+   {
+    "ma": "lap-trinh-man",
+    "viec": "viết nút link, chỉnh điện thoại",
+    "ket_qua": "phiên chính tự viết, chụp 1280 và 390"
+   },
+   {
+    "ma": "kiem-thu",
+    "viec": "kiểm độc lập, mở 134 link với ba dự án thật kho trống",
+    "ket_qua": "đạt bốn tiêu chí, 1 lỗi nhẹ và 4 điểm nhỏ; đã sửa lỗi và 1 điểm"
+   }
+  ],
+  "do": {
+   "moi": 388839,
+   "lai": 7223149,
+   "ra": 47875,
+   "luot": 38,
+   "agent": 1
+  }
+ }
+]

@@ -43,6 +43,8 @@ def kiem(t):
     k = man(s1, kind='goi')
     ok('lọc loại: danh sách theo loại, đếm theo loại vẫn toàn bộ', k['tong'] == len(k['ds']) == 3 and k['so'] == d['so'] and k['uu'] == {'den_gio': 1, 'qua_han': 1, 'hom_nay': 1})
     ok('mục, loại lạ báo lỗi', s1.get('viec', muc='x')[0] == 400 and s1.get('viec', muc='can_lam', kind='x')[0] == 400)
+    from crm import du_an, nhom_khach
+    ok('nhóm khách: dự án không khai thì dữ liệu như cũ, mã lạ báo lỗi', ('nhom_kh' in d) == bool(du_an.luat() and nhom_khach.NHOM) == ('nhom_kh' in d['ds'][0]) and s1.get('viec', muc='can_lam', nhom='x')[0] == 400, list(d))
     ok('phân trang kiểu thường', (lambda r: r['tong'] == 6 and len(r['ds']) == 2)(s1.get('viec', trang=3, moi_trang=2)[1]))
 
     # Sự cố lên trước quá hạn, nặng trước nhẹ
@@ -95,5 +97,5 @@ def kiem(t):
     ok('dashboard của sale: khách có sự cố bằng danh sách khách Khiếu nại', can['su_co'] == s1.get('khach', status='Khiếu nại')[1]['tong'] == 1 and man(s1, kind='su_co')['tong'] == 0, can)
     db, vi, li = _man('dashboard'), _man('viec'), _man('lich')
     ok('dashboard của sale: thẻ sự cố mở màn Khách hàng, phiếu xin giảm chỉ người duyệt mới bấm được', "rieng ? man('khach', '?loc=su_co')" in db and "App.co('don_giam') ? man('viec') : ''" in db)
-    ok('số đầu nhóm chỉ bớt việc kế tiếp khi việc đó thuộc loại đang lọc', '(!kind || ke.kind === kind)' in vi and 'danhSach(d, muc, caDoi, ke, loc.kind)' in vi)
+    ok('số đầu nhóm chỉ bớt việc kế tiếp khi việc đó thuộc loại đang lọc', '(!kind || ke.kind === kind)' in vi and 'keDs = loc.nhom ? null : ke' in vi and 'danhSach(d, muc, caDoi, keDs, loc.kind, loc.nhom)' in vi)
     ok('lịch: đổi người rồi bấm ngày ngay thì không giữ số của người cũ', "'|' + loc().owner" in li and 'if (dangTai !== khoa()) luotLuoi++' in li)

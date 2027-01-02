@@ -4,7 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong mười mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/web/js/don-no.js, loi/crm/don_no.py, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js, loi/crm/nguon/pancake.py
+tep: du_an/msmile/web/js/chung-ms.js, loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/web/js/don-no.js, loi/crm/don_no.py, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js, loi/crm/nguon/pancake.py
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -22,6 +22,8 @@ len | [[Lên đơn]] | Tạo đơn mới.
 :::
 
 Nhân viên thấy danh sách đơn của khách mình phụ trách, còn tổng tiền, biểu đồ theo ngày và nút [[Cần thu]] chỉ tính đơn chính mình bán. Khách đã chuyển cho người khác thì đơn đó không mở được nữa. Bấm Cần thu, CRM ghi rõ có mấy đơn bạn bán nay do người khác phụ trách, để hai số khớp nhau.
+
+Dự án tính theo kỳ từ ngày 15 tới ngày 14 tháng sau thì bảng chọn ngày có thêm mốc Kỳ này và Kỳ trước, ghi rõ kỳ số mấy. Kỳ này tính tới hôm nay, nút ngày vẫn ghi đủ ngày đầu và ngày cuối của kỳ. Mốc này có ở mọi màn có nút chọn ngày.
 
 Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng nào, bao nhiêu đơn trễ. Không cần thì bấm nút Ẩn biểu đồ, muốn xem lại thì bấm lại nút đó.
 

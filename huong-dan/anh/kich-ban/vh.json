@@ -1,3 +1,4 @@
 [
- {"ten": "vh-man", "vai": "quyetthang", "trang": "/admin?o=1#van-hanh?ngay=0", "cho": 3000, "cao": 900, "cat": "#trang", "diem": {"ky": ".vh-ky .tab", "o": ".tm-nhom", "so": ".tm-tien", "vai": ".tm-hang", "vong": ".vh-deu"}}
+ {"ten": "vh-man", "vai": "quyetthang", "trang": "/admin?o=1#van-hanh?ngay=0", "cho": 3000, "cao": 900, "cat": "#trang", "diem": {"ky": ".vh-ky .tab", "o": ".tm-nhom", "so": ".tm-tien", "vai": ".tm-hang", "vong": ".vh-deu"}},
+ {"ten": "dh-man", "vai": "quyetthang", "trang": "/admin?o=1#dieu-hanh", "cho": 4000, "cao": 1280, "cat": "#trang", "diem": {"ket": ".dh-ket h1", "o": ".dh .tm-nhom", "ban": ".dh-ban", "viec": ".dh-viec", "da": ".dh-bang"}}
 ]
