@@ -955,7 +955,7 @@
   "id": "lc-0201-sua-giao-nguoi-that",
   "luc": "2027-01-02T08:20",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Sửa giao người thật: việc trong nhóm chat phải giao cho người thật và người đó bấm nhận.",
   "tien_trinh": [
    {
@@ -969,7 +969,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2027-01-02T13:35"
    }
   ],
   "ket_qua": "Chủ hệ thống chọn người phụ trách theo đội và dự án. Người đó bấm Tôi nhận mới tính là đã giao, quá 2 giờ làm việc chưa nhận thì Chủ có chuông. Chưa lên trang chính.",
@@ -1005,7 +1005,9 @@
     "Trọn bộ và thử tấn công đạt"
    ],
    "vi_du": "Camp kẹt ở Msmile: nhắc đúng người phụ trách, người đó bấm Tôi nhận lúc 9:05"
-  }
+  },
+  "xong_luc": "2027-01-02T13:35",
+  "ban": "14.10"
  },
  {
   "phien": "Cloud 02/01, lc, kiểm giao ảo",
