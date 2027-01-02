@@ -145,7 +145,7 @@ CRM nhắc trước hạn 30 phút và khi tới hạn. Người nhận thả �
 
 Việc này cũng hiện ở màn Việc của tôi của người làm, chung chỗ với việc quản lý giao, xem [Nhận và báo xong việc được giao](viec-duoc-giao). Đánh dấu xong ở chỗ nào thì chỗ kia cũng xong.
 
-Đã giao nhanh rồi mới cần ghi thêm thì bấm [[Chi tiết]] cạnh tên người làm. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo.
+Đã giao nhanh rồi mới cần ghi thêm thì bấm [[Chi tiết]] cạnh tên người làm. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo. Gói phần mềm chỉ có Chat thì phiếu không có nút Sửa, Thêm việc con, Chia sẻ.
 
 :::luu-y
 Phiếu chép lại lời việc trong chat. Quản lý của người làm, Giám đốc và Chủ hệ thống đọc được phiếu, kể cả khi việc giao qua tin nhắn riêng.

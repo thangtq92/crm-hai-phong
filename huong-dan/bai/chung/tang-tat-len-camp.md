@@ -59,7 +59,7 @@ Kéo xuống phần lên mới, bấm [[Lập đề xuất]]. CRM chọn mã hà
 3. Bấm [[Chép bảng]] để gửi cho người lên camp.
 4. Lên xong thì đánh dấu đã lên.
 
-Dòng đã duyệt mà đổi ngân sách, tài khoản, Page hoặc camp gốc thì tự về chờ duyệt, trên dòng ghi rõ đã đổi gì. Ví dụ duyệt 250.000đ rồi sửa thành 400.000đ thì phải duyệt lại mới đưa lên được.
+Dòng đã duyệt mà đổi ngân sách, tài khoản, Page hoặc camp gốc thì tự về chờ duyệt, trên dòng ghi rõ đã đổi gì. Ví dụ duyệt 250.000đ rồi sửa thành 400.000đ thì phải duyệt lại mới đưa lên được. Hộp Đưa lên Facebook lấy đúng số đã duyệt, không sửa ở đó được. Muốn đổi thì sửa ở dòng kế hoạch rồi duyệt lại.
 
 CRM duyệt đúng số bạn đang nhìn. Nếu có người vừa đổi dòng đó thì CRM chưa duyệt, báo số cũ, số mới và hiện lại bảng để bạn xem rồi bấm lần nữa.
 
