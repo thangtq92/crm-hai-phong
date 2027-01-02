@@ -418,8 +418,9 @@
    },
    {
     "ten": "Kiểm lại",
-    "luc": "",
-    "ai": "kiem-thu"
+    "luc": "2027-01-02T08:34",
+    "ai": "kiem-thu",
+    "hong": 0
    },
    {
     "ten": "Lên Golive",
@@ -470,7 +471,7 @@
    {
     "ma": "kiem-thu",
     "viec": "tính tay lại số, thử quyền, nguồn hỏng",
-    "ket_qua": "vòng một 6 lỗi, đã sửa"
+    "ket_qua": "vòng một 6 lỗi, vòng hai đạt"
    }
   ]
  },
@@ -646,8 +647,9 @@
    },
    {
     "ten": "Kiểm lại",
-    "luc": "",
-    "ai": "kiem-thu"
+    "luc": "2027-01-02T08:34",
+    "ai": "kiem-thu",
+    "hong": 0
    },
    {
     "ten": "Lên Golive",
@@ -664,7 +666,7 @@
    {
     "ma": "kiem-thu",
     "viec": "soát bản vá, chạy lại nhóm tang_toc ở An Cung",
-    "ket_qua": "đang kiểm"
+    "ket_qua": "đạt, nhóm tang_toc 22/22 ở An Cung"
    }
   ]
  }

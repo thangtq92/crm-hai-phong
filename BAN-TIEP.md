@@ -3,7 +3,7 @@
 Cần hỏi: không
 
 **Cập nhật**
-- Màn Vận hành mới ở nhóm Phòng Công nghệ: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
+- Màn Vận hành mới ở nhóm Điều hành trong menu Trung tâm: việc của đội, việc nào có bằng chứng, chia việc theo tài khoản, agent được gọi, lượt kiểm và bài học. Bấm số nào cũng ra đúng danh sách của số đó. [màn: van-hanh; dự án: trung-tam]
 - Màn Vận hành nói rõ chỗ chưa đo được. Tệp Sổ không đọc được thì báo thiếu ngay đầu màn. [màn: van-hanh; dự án: trung-tam]
 
 **Đã sửa lỗi**
@@ -15,6 +15,7 @@ Cần hỏi: không
 - Hai người cùng ghi khó khăn, giải pháp của một hạng mục trong cùng một giây thì người sau có thể đè người trước.
 - Khách thuê hết hạn không tải được bảng dữ liệu của mình, dù đặc tả hứa vẫn lấy được. Đang là một ý chờ bạn nhận ở Hội đồng phản biện.
 - Gói Cơ bản giao việc trong chat thì người nhận không mở được chi tiết. Cũng đang chờ bạn nhận.
+- Màn Vận hành: việc giao lại mà mã đã có ở một dòng Sổ cũ thì bị tính là đã nhận. CRM đọc GitHub cách nhau hơn 30 lượt kiểm thì lịch sử lượt kiểm hở ở giữa mà màn chưa báo.
 
 **Nguy cơ còn lại**
 - Màn Vận hành mới thử với Sổ trong kho mã và bản chụp việc đã giao. Lên rồi cần xem lại số Chưa ai nhận và số tự đưa về trên dữ liệu thật.
